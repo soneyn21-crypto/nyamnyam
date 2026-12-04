@@ -146,7 +146,7 @@ const ACT={boss:['beam','line'],mob:['nova','rain'],ctrl:['freeze','pull','stunA
 const ULT={boss:'judg',mob:'meteor',ctrl:'glacier',sup:'bless'};
 const AURA={boss:'boss',mob:'atk',ctrl:'slow',sup:'spd'};
 const SKN={bossx:'보스 사냥꾼',exec:'처형',crit:'급소 찌르기',armor:'갑옷 깨기',splash:'튀김 피해',chain:'연쇄 공격',burn:'불붙이기',multi:'추가 발사',frost:'얼려 버리기',stun:'쿵 기절',slow:'끈적끈적',poison:'중독',coin:'코인 줍기',mana:'빠른 충전',
- beam:'일격 광선',line:'관통 돌진',nova:'대폭발',rain:'소나기',freeze:'얼음 감옥',pull:'소용돌이',stunAll:'충격파',buff:'응원가',judg:'심판의 일격',meteor:'유성 낙하',glacier:'빙하기',bless:'축복의 빛',
+ beam:'일격 광선',line:'관통 돌진',nova:'대폭발',rain:'소나기',freeze:'꼼짝 마 일격',pull:'소용돌이',stunAll:'충격파',buff:'응원가',judg:'심판의 일격',meteor:'유성 낙하',glacier:'빙하기',bless:'축복의 빛',
  aboss:'보스 약점 표시',aatk:'공격 오라',aslow:'끈적 장판',aspd:'신나는 박자'};
 const SKT={proc:'공격 시',aura:'패시브',act:'스킬',ult:'광역기'};
 const SKD={bossx:p=>`보스에게 피해 +${Math.round(p*100)}%`,exec:p=>`${Math.round(p*100)}% 확률로 체력 15% 이하 일반몹 즉시 처치`,crit:p=>`치명타 확률 +${Math.round(p*100)}%`,armor:p=>`${Math.round(p*100)}% 확률로 4초간 받는 피해 +25%`,

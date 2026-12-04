@@ -284,7 +284,7 @@ function castSkill(i){
   case'dome':case'stop':case'roar':case'quake':all.forEach(o=>{o.stun=Math.max(o.stun,{dome:2,stop:3,roar:2,quake:1.5}[u.sk]*(o.boss?.5:1));if(u.sk!=='stop'&&u.sk!=='dome')hurt(o,dm,u,i);if(u.sk==='dome')hurt(o,dm,u,i)});G.flash=.3;break;
   case'vortex':{const tp=tg.p;near(tg,150).forEach(o=>{if(!o.boss)o.p=tp+(Math.random()*20-10);hurt(o,dm,u,i);o.slow=2;o.sv=.5});efx(tg,140);break}
   case'aurora':case'flood':case'cross':all.forEach(o=>{hurt(o,dm,u,i);if(u.sk!=='cross'){o.slow=u.sk==='flood'?4:3;o.sv=u.sk==='flood'?.5:.4}efx(o,40)});G.flash=.3;break;
-  case'orbs':for(let k=0;k<9;k++){const o=all[Math.floor(Math.random()*all.length)];const[a,b]=ppos(o.p);G.shots.push({x,y,t:o,tx:a,ty:b,k:c.k,i,dm,spd:420,sz:30,img:'fx_heart',raw:1})}break;
+  case'orbs':for(let k=0;k<9;k++){const o=all[Math.floor(Math.random()*all.length)];const[a,b]=ppos(o.p);G.shots.push({x,y,t:o,tx:a,ty:b,k:c.k,i,dm,spd:420,sz:34,img:UNOP.has(c.k)?null:'fx_heart',raw:1})}break;
   case'tornado':near(tg,150).forEach(o=>{hurt(o,dm,u,i);o.burn=3;o.bdm=dm*.1;efx(o,60)});break;
   case'tentacle':for(let k=0;k<4;k++){const o=all[Math.floor(Math.random()*all.length)];near(o,80).forEach(q=>hurt(q,dm,u,i));efx(o,110)}break;
   case'wish':{const w=Math.floor(Math.random()*3);if(w===0){const gc=Math.round(80+G.r*8);G.coins+=gc;txt(x,y-70,'코인 +'+fmt(gc),'#ffd23f',18,1.4)}else if(w===1)all.forEach(o=>hurt(o,dm,u,i));else all.forEach(o=>{o.stun=o.boss?2:4;o.frz=1});G.flash=.3;break}
@@ -360,24 +360,24 @@ const SFX_OF={beam:'fx_spark',line:'fx_splash',nova:'fx_firework',rain:'sk_u52',
 function castGen(i,s){const c=G.cells[i],u=U[c.k],[x,y]=cellC(i);
  if(s.e==='sig'){castSkill(i);return}
  const all=G.mons.filter(targetable);if(!all.length&&s.e!=='buff'&&s.e!=='bless')return;
- const dm=unitDmg(i)*s.p,big=s.k==='ult',img=(big&&u.ufx)||SFX_OF[s.e]||'fx_firework';SFX.skill();({freeze:SFX.freeze,glacier:SFX.freeze,beam:SFX.zap,judg:SFX.zap,stunAll:SFX.stomp,nova:SFX.fire,meteor:SFX.fire}[s.e]||(()=>0))();
+ const dm=unitDmg(i)*s.p,big=s.k==='ult',own=UNOP.has(u.id)&&!(s.e==='rain'&&u.id==='u52')&&!(/freeze|glacier|pull/.test(s.e)&&u.id==='u51')&&!['buff','bless','stunAll'].includes(s.e),img=(big&&u.ufx)||(own?'us_'+u.id:SFX_OF[s.e]||'fx_firework'),cl=own&&!(big&&u.ufx)?(s.e==='rain'||s.e==='line'?6:7):undefined;SFX.skill();({freeze:SFX.freeze,glacier:SFX.freeze,beam:SFX.zap,judg:SFX.zap,stunAll:SFX.stomp,nova:SFX.fire,meteor:SFX.fire}[s.e]||(()=>0))();
  txt(x,y-46,s.n+'!',GC[u.g],big?22:18,1.2);if(big){G.flash=.35;G.shake=Math.max(G.shake||0,.5)}
- const at=(m,sz)=>{const[a,b]=ppos(m.p);fx(a,b,img,sz||90,.55)};
+ const at=(m,sz)=>{const[a,b]=ppos(m.p);fx(a,b,img,sz||90,.55,0,cl)};
  const dense=()=>{let best=all[0],bn=0;for(const m of all.slice(0,30)){const[a,b]=ppos(m.p);const n=inArea(a,b,100).length;if(n>bn){bn=n;best=m}}return best};
  const strong=()=>all.reduce((a,b)=>b.hp>a.hp?b:a);
  switch(s.e){
   case'beam':{const t=strong();hurt(t,dm*(t.boss?2:1),u,i,true);at(t,130);break}
   case'line':{const t=strong(),sg=ppos(t.p)[2];all.filter(o=>ppos(o.p)[2]===sg).forEach(o=>{hurt(o,dm,u,i);at(o,60)});break}
-  case'nova':{const t=dense();const[a,b]=ppos(t.p);inArea(a,b,110).forEach(o=>hurt(o,dm,u,i));fx(a,b,img,170,.6);break}
+  case'nova':{const t=dense();const[a,b]=ppos(t.p);inArea(a,b,110).forEach(o=>hurt(o,dm,u,i));fx(a,b,img,170,.6,0,cl);break}
   case'rain':for(let k=0;k<Math.max(6,s.p*3);k++){const o=all[Math.floor(Math.random()*all.length)];if(o){hurt(o,dm*.45,u,i);at(o,50)}}break;
-  case'freeze':{const t=dense();const[a,b]=ppos(t.p);inArea(a,b,130).forEach(o=>{hurt(o,dm,u,i);o.stun=Math.max(o.stun,o.boss?.4:1.5);o.frz=1});fx(a,b,img,160,.7);break}
-  case'pull':{const t=dense(),tp=t.p;const[a,b]=ppos(t.p);inArea(a,b,150).forEach(o=>{if(!o.boss)o.p=tp+(Math.random()*20-10);hurt(o,dm,u,i);o.slow=2;o.sv=.5});fx(a,b,img,160,.7);break}
-  case'stunAll':all.forEach(o=>{o.stun=Math.max(o.stun,o.boss?.2:.8);hurt(o,dm*.5,u,i)});fx(200,250,img,220,.6);break;
-  case'buff':G.buffT=5;G.buffV=s.p/10;G.cells.forEach((cc,j)=>{if(cc){const[a,b]=cellC(j);fx(a,b,img,60,.6)}});break;
+  case'freeze':{const t=dense();const[a,b]=ppos(t.p);inArea(a,b,130).forEach(o=>{hurt(o,dm,u,i);o.stun=Math.max(o.stun,o.boss?.4:1.5);o.frz=1});fx(a,b,img,160,.7,0,cl);break}
+  case'pull':{const t=dense(),tp=t.p;const[a,b]=ppos(t.p);inArea(a,b,150).forEach(o=>{if(!o.boss)o.p=tp+(Math.random()*20-10);hurt(o,dm,u,i);o.slow=2;o.sv=.5});fx(a,b,img,160,.7,0,cl);break}
+  case'stunAll':all.forEach(o=>{o.stun=Math.max(o.stun,o.boss?.2:.8);hurt(o,dm*.5,u,i)});fx(200,250,img,220,.6,0,cl);break;
+  case'buff':G.buffT=5;G.buffV=s.p/10;G.cells.forEach((cc,j)=>{if(cc){const[a,b]=cellC(j);fx(a,b,img,60,.6,0,cl)}});break;
   case'judg':all.slice().sort((a,b)=>b.hp-a.hp).slice(0,3).forEach(o=>{hurt(o,dm*(o.boss?2.5:1),u,i,true);at(o,170)});break;
   case'meteor':for(let k=0;k<20;k++){const o=all[Math.floor(Math.random()*all.length)];if(o){hurt(o,dm*.35,u,i);at(o,70)}}break;
-  case'glacier':all.forEach(o=>{o.stun=Math.max(o.stun,o.boss?.6:2);o.frz=1;hurt(o,dm*.6,u,i)});fx(200,250,img,300,.8);break;
-  case'bless':G.buffT=8;G.buffV=s.p/8;if(all.length){const t=dense();const[a,b]=ppos(t.p);inArea(a,b,120).forEach(o=>hurt(o,dm,u,i))}fx(200,250,img,260,.8);break;
+  case'glacier':all.forEach(o=>{o.stun=Math.max(o.stun,o.boss?.6:2);o.frz=1;hurt(o,dm*.6,u,i)});fx(200,250,img,300,.8,0,cl);break;
+  case'bless':G.buffT=8;G.buffV=s.p/8;if(all.length){const t=dense();const[a,b]=ppos(t.p);inArea(a,b,120).forEach(o=>hurt(o,dm,u,i))}fx(200,250,img,260,.8,0,cl);break;
  }}
 function applyProcs(u,m,dm,ci,x,y){if(!u.sks)return;
  for(const s of u.sks){if(s.k!=='proc')continue;const hit=Math.random()<s.p;
