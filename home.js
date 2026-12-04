@@ -43,6 +43,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
   <button class="mb" id="h_deco"><img src="${src('d_sd_coral1')}" alt="">꾸미기</button>
   <button class="mb" id="h_tower"><img src="${src('ic_m_tower')}" alt="">보스 탑${(towerTickets(),M.tt)>0?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_theme"><img src="${src('ic_m_theme')}" alt="">간식 테마</button>
+  <button class="mb" id="h_mail"><img src="${src('ic_m_mail')}" alt="">선물함${(M.mail||[]).length?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_how2"><img src="${src('ic_m_how')}" alt="">방법</button>
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
@@ -52,7 +53,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  if(new Date().getHours()>=19||new Date().getHours()<6)st.classList.add('night');
  stageAnim(st);
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
- bind({h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();bgmMute();home()}});
+ bind({h_mail:mailPanel,h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();bgmMute();home()}});
 }
 
 /* ---------- 홈 무대 연출: 유닛이 몬스터를 막는 작은 장면 ---------- */
@@ -92,11 +93,11 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
   g.font='15px Jua';g.textAlign='center';g.lineJoin='round';for(const t2 of txts){g.globalAlpha=1-t2.t/.6;g.lineWidth=4;g.strokeStyle='rgba(90,40,60,.8)';g.strokeText(t2.s,t2.x,t2.y);g.fillStyle=t2.c||'#fff';g.fillText(t2.s,t2.x,t2.y);g.globalAlpha=1}
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop)}
-function play(){HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs();if(AC)bgm('play')}
+function play(){HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs();if(G&&!M.tut&&G.r<=1)G.tutS=0;if(AC)bgm('play')}
 function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.push(m*100+1);
- if(opts.length===1){store.del(KR());newRun(1);play();if(!M.seen1){M.seen1=1;saveMeta();howPanel()}return}
+ if(opts.length===1){store.del(KR());newRun(1);play();if(!M.seen1){M.seen1=1;saveMeta()}return}
  show(`<h2>어디서 시작할까요?</h2><p class="sm">정복한 맵은 다음 맵부터 시작할 수 있어요 (지원 코인·유닛 포함)</p><p class="sm">일반 게임은 가진 카드 중에서 무작위로 소환돼요 (덱은 보스 탑 전용)</p>${opts.map(o=>`<div class="row"><div class="t">${MAPS[mapOf(o)].n}<small>라운드 ${o}부터</small></div><button class="b" id="s${o}">출발</button></div>`).join('')}<button class="b gray" id="x">닫기</button>`);
- const m={x:hide};opts.forEach(o=>m['s'+o]=()=>{store.del(KR());newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta();howPanel()}});bind(m)}
+ const m={x:hide};opts.forEach(o=>m['s'+o]=()=>{store.del(KR());newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta()}});bind(m)}
 function howPanel(){paused=true;
  show(`<h2>이렇게 해요</h2>
  <div class="row"><img class="ic" src="${src('f4')}" alt=""><div class="t">아래 통에 간식 톡!<small>같은 간식이 닿으면 커지며 코인. 생일케이크 둘 = 잭팟. 보스가 있으면 합친 간식이 보스에게 날아가요</small></div></div>
@@ -152,13 +153,13 @@ function applyRecommend(mi){const r=recommendDeck(mi);M.deck=r.deck.map(d=>d.sli
  return `${MAPS[mi].n} 맞춤 · ${TAGS[r.tag]?TAGS[r.tag].n+' 시너지 중심':''}${tips.length?' · '+tips.join(', '):''}`}
 
 /* ---------- 보스 탑 ---------- */
-const TT_MAX=5,TT_MIN=30;
+const TT_MAX=6,TT_MIN=20;
 function towerTickets(){const now=Date.now();if(M.tt==null){M.tt=3;M.ttT=now}if(M.tt>=TT_MAX){M.ttT=now;return}const n=Math.floor((now-(M.ttT||now))/(TT_MIN*60000));if(n>0){M.tt=Math.min(TT_MAX,M.tt+n);M.ttT=M.tt>=TT_MAX?now:M.ttT+n*TT_MIN*60000;saveMeta()}}
 function towerPanel(){towerTickets();const left=M.tt>=TT_MAX?0:Math.max(0,TT_MIN*60000-(Date.now()-M.ttT)),mm=Math.ceil(left/60000);
  const mi=Math.min(9,Math.floor((M.towerBest||0)/4));
  show(`<div class="gbg gacha" style="background:linear-gradient(135deg,#6a5cff,#c48cff 55%,#ff9ec0)"><i></i><i></i><i></i></div><h2>보스 탑</h2>
  <p class="sm">층마다 보스 하나! 제한 시간 안에 잡으면 다음 층 · 덱에 넣은 유닛만 나와요</p>
- <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">입장권 ${M.tt}/${TT_MAX}<small>${M.tt>=TT_MAX?'가득 찼어요':mm+'분 뒤 1장 충전 (30분마다)'} · 최고 ${M.towerBest||0}층</small></div></div>
+ <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">입장권 ${M.tt}/${TT_MAX}<small>${M.tt>=TT_MAX?'가득 찼어요':mm+'분 뒤 1장 충전 (20분마다)'} · 최고 ${M.towerBest||0}층</small></div></div>
  <div class="row"><i class="tkt big"></i><div class="t">층 돌파 보상<small>층마다 뽑기권 1장+ (3층마다 +1장 더) · 3층마다 보석 2 · 5층마다 고급 뽑기권</small></div></div>
  <button class="b yel" id="rec" style="width:100%">✨ 추천 덱 넣기</button><p class="sm" id="recm">${M.deck.map((d,g)=>GN[g]+' '+d.filter(k=>M.un.includes(k)).length).join(' · ')}</p>
  <button class="b sky" id="dk">덱 직접 고치기</button><button class="b" id="go" ${M.tt<1?'disabled':''}>도전! (입장권 1)</button><br><button class="b mint" id="x">닫기</button>`);
@@ -354,11 +355,18 @@ function endRun(win){if(state!=='play')return;
  <div class="row"><img class="ic" src="${src('u_rw_coin')}" alt=""><div class="t">진주 +${fmt(pearl)}<small>깬 라운드 ${cl}</small></div></div>${G.st.gems?`<div class="row"><img class="ic" src="${src('u_ic2_drop')}" alt=""><div class="t">보석 +${G.st.gems}</div></div>`:''}
  ${G.st.tk||G.st.gtk?`<div class="row"><i class="tkt big"></i><div class="t">뽑기권 +${G.st.tk}${G.st.gtk?' · 고급 +'+G.st.gtk:''}<small>홈의 뽑기에서 새 유닛을!</small></div></div>`:''}<p class="sm">뽑기로 유닛을 모으고, 카드에서 강화·덱을 바꿔 다시 도전해요</p><button class="b" id="h">홈으로</button>`);slot('big',ucv(M.deck[4][0]||'u31',50));bind({h:home})}
 
-function eventGift(){const pick=g=>UD.filter(u=>u.g===g&&!M.un.includes(u.id)).sort(()=>Math.random()-.5).slice(0,2).map(u=>u.id);const got=[...pick(LEG),...pick(3)];
+function eventGift(fromMail,quiet){const pick=g=>UD.filter(u=>u.g===g&&!M.un.includes(u.id)).sort(()=>Math.random()-.5).slice(0,2).map(u=>u.id);const got=[...pick(LEG),...pick(3)];
+ if(quiet){got.forEach(k=>{M.un.push(k);const gg=U[k].g;M.deck[gg]=M.deck[gg].filter(x=>M.un.includes(x));if(M.deck[gg].length>=DECK_SLOTS[gg])M.deck[gg].shift();M.deck[gg].push(k)});return}
  got.forEach(k=>{M.un.push(k);const gg=U[k].g;M.deck[gg]=M.deck[gg].filter(x=>M.un.includes(x));if(M.deck[gg].length>=DECK_SLOTS[gg])M.deck[gg].shift();M.deck[gg].push(k)});M.evt1=1;saveMeta();SFX.win();
  show(`<div class="gbg gacha"><i></i><i></i><i></i></div><h2>오픈 기념 이벤트!</h2><p>전설 2마리 + 영웅 2마리를 선물로 드려요<br><span class="sm">덱에 바로 넣어 두었어요 · 영웅 이상은 뽑기로 얻은 카드만 쓸 수 있어요</span></p><div class="cgrid" style="grid-template-columns:repeat(2,110px);justify-content:center">${got.map(k=>cardHTML(k,'','e')).join('')}</div><button class="b yel" id="x">고마워요!</button>`);
- fillCards(got,k=>cardPanel(k),'e');bind({x:()=>{hide();home()}})}
-function afterLogin(){const rr0=store.get(KR());if(!M.evt1)eventGift();else if(rr0&&rr0.r)contPrompt(rr0)}
+ fillCards(got,k=>cardPanel(k),'e');bind({x:()=>{fromMail?mailPanel():(hide(),home())}})}
+function afterLogin(){const rr0=store.get(KR());M.mail=M.mail||[];if(!M.evt1){M.evt1=1;M.mail.push({id:'evt1',t:'오픈 기념 이벤트 선물',d:'전설 2마리 + 영웅 2마리',k:'evt'});saveMeta();home();toast2('선물함에 선물이 도착했어요!')}
+ if(M.lastDay!==today()){M.lastDay=today();M.mail.push({id:'d'+today(),t:'오늘의 출석 선물',d:'뽑기권 2장 · 진주 50',k:'daily'});saveMeta();home()}
+ if(rr0&&rr0.r)contPrompt(rr0)}
+function toast2(s){const e=document.createElement('div');e.className='htoast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function mailPanel(){M.mail=M.mail||[];const draw=()=>{show(`<h2>선물함</h2>${M.mail.length?M.mail.map((m,i)=>`<div class="row"><img class="ic" src="${src('ic_m_mail')}" alt=""><div class="t">${m.t}<small>${m.d}</small></div><button class="b yel" id="m${i}">받기</button></div>`).join(''):'<p class="sm">받을 선물이 없어요</p>'}${M.mail.length>1?'<button class="b" id="all">모두 받기</button>':''}<button class="b mint" id="x">닫기</button>`);
+ const m={x:()=>{hide();home()},all:()=>{while(M.mail.length)take(0,true);saveMeta();SFX.win();draw()}};M.mail.forEach((_,i)=>m['m'+i]=()=>{take(i)});bind(m)};
+ const take=(i,quiet)=>{const ml=M.mail.splice(i,1)[0];if(!ml)return;if(ml.k==='evt'){saveMeta();if(!quiet){eventGift(true);return}else eventGift(true,true)}else if(ml.k==='daily'){M.tk.n+=2;M.pearl+=50;saveMeta();if(!quiet){SFX.coin();draw()}}};draw()}
 function profPick(){show(`<h2>누가 할까요?</h2><p class="sm">사람마다 따로 저장돼요 (이 폰 기준)</p><div class="profs">${PROFS.map(p=>`<button class="prof ${p===PROF?'on':''}" id="p_${p}"><span>${p==='주형'?'🐻':'🐰'}</span>${p}</button>`).join('')}</div>`);
  const m={};PROFS.forEach(p=>m['p_'+p]=()=>{if(p===PROF){hide();home();afterLogin()}else{store.set('fd_prof',p);location.reload()}});bind(m)}
 function contPrompt(run){show(`<h2>하던 판이 있어요</h2><p>라운드 <b>${run.r}</b> · ${MAPS[mapOf(run.r)].n}</p><button class="b mint" id="y" style="font-size:22px;padding:14px 40px">▶ 이어하기</button><br><button class="b gray" id="n">나중에</button>`);bind({y:()=>{loadRun(store.get(KR()));play();paused=false},n:home})}

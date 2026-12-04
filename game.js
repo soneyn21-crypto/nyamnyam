@@ -2,7 +2,7 @@
 const W=400;let H=760,EX=0;
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 let S=1,OX=0,OY=0,DPR=1;
-const PT=432,JL=20,JR=380,JT=470,DY=452,DANGER=496;let JB=676;
+const PT=432,JL=20,JR=380,JT=470,DY=480,DANGER=500;let JB=676;
 const BAR=[{id:'sum',x:8,y:715,w:114,h:41},{id:'all',x:128,y:715,w:108,h:41},{id:'upg',x:242,y:715,w:48,h:41},{id:'myth',x:296,y:715,w:48,h:41},{id:'syn',x:350,y:715,w:44,h:41}];
 const TOPB=[{id:'spd',x:306,y:12,w:40,h:36},{id:'pau',x:350,y:12,w:40,h:36}];
 function fit(){const sa=document.getElementById('sa'),cs=sa?getComputedStyle(sa):null,st=cs?parseFloat(cs.paddingTop)||0:0,sb=cs?parseFloat(cs.paddingBottom)||0:0;
@@ -14,7 +14,7 @@ const UART=new Set(UD.map(u=>u.id).filter(k=>!['L12','L16','L18','A70'].includes
 const NOART=new Set();
 const UNOP=new Set(UD.map(u=>u.id).filter(k=>!NOART.has(k)&&!NOPROJ_IDS.includes(k)));
 const rngN=(p,n)=>Array.from({length:n},(_,i)=>p+String(i).padStart(2,'0'));
-const EXTRA_IMG=['home_bg','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
+const EXTRA_IMG=['home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
 // 유닛마다 고유 색(헷갈리지 않게): 황금각으로 퍼뜨림
 UD.forEach((u,i)=>{u.hue=Math.round((i*137.508)%360)});
 
@@ -333,6 +333,19 @@ function castPS(s){G.pcd=G.pcd||{};if(!psReady(s)){toast(G.pcd[s.id]>0?s.n+' 쿨
   G.met={x:best[0],y:best[1],t:.55};setTimeout(()=>{if(!G)return;inArea(best[0],best[1],130).forEach(o=>{hurt(o,o.boss?Math.min(base*12,o.mh*.1):base*9,null,null,true);o.burn=4;o.bdm=base*.4});fx(best[0],best[1],'fx_firework',260,.8);G.shake=1.4;SFX.fire();SFX.stomp()},550);banner('메테오 낙하!','#ff7a3d')}}
 function drawPSFx(){if(G.bolts){for(const b of G.bolts){cx.globalAlpha=Math.max(0,b.t/.35);cx.strokeStyle='#fff6a0';cx.lineWidth=4;cx.beginPath();let x=b.x,y=0;cx.moveTo(x,y);while(y<b.y){y+=24;x=b.x+(Math.random()-.5)*26;cx.lineTo(x,Math.min(y,b.y))}cx.stroke();cx.strokeStyle='#ffd23f';cx.lineWidth=2;cx.stroke();cx.globalAlpha=1}}
  if(G.met){const k=1-G.met.t/.55;const x=G.met.x+80*(1-k),y=G.met.y-260*(1-k);cx.beginPath();cx.arc(x,y,18+10*k,0,7);const gr=cx.createRadialGradient(x,y,2,x,y,30);gr.addColorStop(0,'#fff6c0');gr.addColorStop(.5,'#ff9a3d');gr.addColorStop(1,'rgba(255,80,40,0)');cx.fillStyle=gr;cx.fill();cx.strokeStyle='rgba(255,140,60,.5)';cx.lineWidth=10;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+60,y-150);cx.stroke()}}
+
+/* ---------- 첫 판 안내 (한 번만) ---------- */
+const TUT=[{s:'소환을 눌러 보세요!',at:()=>{const b=BAR[0];return[b.x+b.w/2,b.y]},ok:()=>G.st.summons>=2},
+ {s:'같은 유닛끼리 끌어서 겹치거나\n"모두 합성"을 눌러요',at:()=>{const b=BAR[1];return[b.x+b.w/2,b.y]},ok:()=>G.st.merges>=1,skip:12},
+ {s:'통을 톡 눌러 간식을 떨어뜨려요\n같은 간식이 닿으면 코인!',at:()=>[200,JT+70],ok:()=>(G.st.drops||0)>=2},
+ {s:'기력이 차면 내 스킬 한 방!\n얼음 땡 · 번개 · 메테오',at:()=>[PSX[1],PSY-18],ok:()=>G.tutT>5}];
+function tutTick(dt){if(M.tut||G.mode==='tower'||G.tutS==null)return;G.tutT=(G.tutT||0)+dt;const st=TUT[G.tutS];if(!st){M.tut=1;saveMeta();G.tutS=null;toast('준비 끝! 즐거운 냠냠 디펜스 되세요',2);return}
+ if(st.ok()||(st.skip&&G.tutT>st.skip&&!G.cells.some((a,i)=>a&&G.cells.some((b,j)=>b&&j!==i&&b.k===a.k)))){G.tutS++;G.tutT=0;SFX.coin()}}
+function drawTut(){if(M.tut||G.tutS==null||G.mode==='tower')return;const st=TUT[G.tutS];if(!st)return;const[x,y]=st.at();const by=Math.sin(T*6)*6;
+ const lines=st.s.split('\n');cx.font='15px Jua';const w=Math.max(...lines.map(l=>cx.measureText(l).width))+28,h=lines.length*20+16;let bx=Math.max(8,Math.min(392-w,x-w/2)),byy=y-58-h;
+ rr(bx,byy,w,h,14);cx.fillStyle='rgba(255,92,138,.95)';cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke();lines.forEach((l,i)=>label(l,bx+w/2,byy+18+i*20,15,'#fff','center',0));
+ cx.beginPath();cx.arc(x,y-10,22+Math.sin(T*6)*3,0,7);cx.strokeStyle='rgba(255,92,138,.7)';cx.lineWidth=3;cx.stroke();
+ cx.font='32px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('👆',x+6,y+22+by)}
 /* ---------- 스킬 엔진 ---------- */
 function castNext(i){const c=G.cells[i],u=U[c.k];const acts=u.sks.filter(s=>s.k==='act'),ults=u.sks.filter(s=>s.k==='ult');
  c.cn=(c.cn||0)+1;let s;if(ults.length&&(c.cn%3===0||!acts.length))s=ults[(c.un=(c.un||0)+1)%ults.length];else s=acts[(c.an=(c.an||0)+1)%acts.length];if(s)castGen(i,s)}
@@ -394,7 +407,7 @@ function fruitReward(t){G.made=G.made||{};const first=!G.made[t];G.made[t]=(G.ma
  if(r.tk&&first){M.tk.n+=r.tk;s.push('뽑기권 +'+r.tk);saveMeta()}if(r.gtk&&first){M.tk.g+=r.gtk;s.push('고급 뽑기권 +'+r.gtk);saveMeta()}
  banner(FD[t].n+' 완성! '+s.join(' · '),'#ffd23f');G.shake=Math.max(G.shake||0,.3+t*.05)}
 /* ---------- 수박게임 ---------- */
-function dropFruit(){if(G.dropCd>0)return;const t=G.next,r=FD[t].r,x=Math.max(JL+r,Math.min(JR-r,G.aimX));G.fruits.push({t,x,y:DY,vx:0,vy:0,r,age:0,ov:0,sq:0});G.next=G.next2;G.next2=rnd5();G.dropCd=.5;SFX.drop()}
+function dropFruit(){if(G.dropCd>0)return;G.st.drops=(G.st.drops||0)+1;const t=G.next,r=FD[t].r,x=Math.max(JL+r,Math.min(JR-r,G.aimX));G.fruits.push({t,x,y:DY,vx:0,vy:0,r,age:0,ov:0,sq:0});G.next=G.next2;G.next2=rnd5();G.dropCd=.5;SFX.drop()}
 function suikaTick(dt){
  G.dropCd=Math.max(0,G.dropCd-dt);const F=G.fruits,N=5,h=dt/N;
  for(let s=0;s<N;s++){
@@ -419,6 +432,7 @@ function mergeFruit(a,b){const x=(a.x+b.x)/2,y=(a.y+b.y)/2;G.st.merges++;
 function update(dt){
  T+=dt;if(G.toast){G.toast.t-=dt;if(G.toast.t<=0)G.toast=null}if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}G.flash=Math.max(0,G.flash-dt);G.buffT=Math.max(0,(G.buffT||0)-dt);G.msT=(G.msT||0)-dt;if(G.msT<=0){G.msT=.5;checkMissions()}G.shake=Math.max(0,(G.shake||0)-dt*2.2);
  if(G.hs>0){G.hs-=dt;return}
+ tutTick(dt);
  {const sd=dt*speed;G.en=Math.min(100,(G.en||0)+sd*1.1);if(G.pcd)for(const k in G.pcd)G.pcd[k]=Math.max(0,G.pcd[k]-sd);if(G.bolts){G.bolts.forEach(b=>b.t-=dt);G.bolts=G.bolts.filter(b=>b.t>0)}if(G.met){G.met.t-=dt;if(G.met.t<=0)G.met=null}}
  if(G.cmT>0){G.cmT-=dt;if(G.cmT<=0)G.cm=0}
  G.bt-=dt;if(G.bt<=0||!G.B){G.bt=.25;calcBuffs()}
@@ -545,11 +559,12 @@ function drawBar(){for(const b of BAR){rr(b.x,b.y,b.w,b.h,16);const can=b.id==='
   if(b.id==='syn'){const n=G.B?Object.values(G.B.syn).filter(s=>s.l>0).length:0;label('시너지',b.x+b.w/2,b.y+16,10,'#c0405f','center',0);label(String(n),b.x+b.w/2,b.y+31,16,n?'#ff7a3d':'#c9b','center',0)}
   if(b.id==='spd')label(speed+'x',b.x+b.w/2,b.y+22,15,speed>1?'#e2557f':'#9a7480','center',0);if(b.id==='pau')label('Ⅱ',b.x+b.w/2,b.y+22,17,'#9a7480','center',0)}}
 function draw(){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#ffd6e4';cx.fillRect(0,0,cv.width,cv.height);if(!G||state!=='play'&&state!=='over')return;
- const shx=G.shake>0?(Math.random()-.5)*G.shake*14:0,shy=G.shake>0?(Math.random()-.5)*G.shake*14:0;cx.setTransform(DPR*S,0,0,DPR*S,DPR*(OX+shx*S),DPR*(OY+shy*S));drawBg();drawHud();drawUnits();drawMons();drawShots();drawPSFx();drawPuzzle();drawBossBar();drawFx();drawBar();
+ const shx=G.shake>0?(Math.random()-.5)*G.shake*14:0,shy=G.shake>0?(Math.random()-.5)*G.shake*14:0;cx.setTransform(DPR*S,0,0,DPR*S,DPR*(OX+shx*S),DPR*(OY+shy*S));drawBg();drawHud();drawUnits();drawMons();drawShots();drawPSFx();if(G.boss){rr(212,14,92,32,14);cx.fillStyle='rgba(255,255,255,.92)';cx.fill();fitImg('u_rw_coin',226,30,22);label(fmt(G.coins),240,30,17,'#d48a00','left',0)}drawPuzzle();drawBossBar();drawFx();drawBar();
  if(G.flash>0){cx.fillStyle='rgba(255,255,255,'+G.flash*.8+')';cx.fillRect(0,0,W,H)}
  if(G.banner){const a=Math.min(1,G.banner.t*2);cx.globalAlpha=a;rr(30,200,340,56,24);cx.fillStyle='rgba(90,40,60,.88)';cx.fill();label(G.banner.s,200,228,21,G.banner.c,'center',0);cx.globalAlpha=1}
  if(G.toast){const a=Math.min(1,G.toast.t*3);cx.globalAlpha=a;cx.font='16px Jua';const w=Math.min(380,cx.measureText(G.toast.s).width+36);rr(200-w/2,268,w,38,19);cx.fillStyle='rgba(90,40,60,.85)';cx.fill();label(G.toast.s,200,287,16,'#fff','center',0);cx.globalAlpha=1}
  if(G.phase==='pre')label(Math.ceil(G.wt)||'',200,250,60,'#ff5c8a','center','#fff');
+ drawTut();
  if(G.cnt>0){cx.fillStyle='rgba(60,20,40,.25)';cx.fillRect(0,0,W,H);label(Math.ceil(G.cnt/.5)+'',200,300,90-((G.cnt%.5)/.5)*20,'#fff','center','#ff5c8a')}}
 
 /* ---------- 입력 ---------- */
