@@ -126,14 +126,14 @@ function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.
  const m={x:hide};opts.forEach(o=>m['s'+o]=()=>{store.del(KR());newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta()}});bind(m)}
 function howPanel(){paused=true;
  show(`<h2>이렇게 해요</h2>
- <div class="row"><img class="ic" src="${src('f4')}" alt=""><div class="t">아래 통에 간식 톡!<small>같은 간식이 닿으면 커지며 코인. 생일케이크 둘 = 잭팟. 보스가 있으면 합친 간식이 보스에게 날아가요</small></div></div>
+ <div class="row"><img class="ic" src="${src('f4')}" alt=""><div class="t">아래 통에 간식 톡!<small>같은 간식이 닿으면 커지며 코인. ${FD[10].n} 둘 = 잭팟. 보스가 있으면 합친 간식이 보스에게 날아가요</small></div></div>
  <div class="row"><img class="ic" src="${src('u_rw_gift')}" alt=""><div class="t">코인으로 랜덤 소환<small>가진 카드 중에서 무작위로 나와요. 같은 유닛 둘을 끌어 겹치면 윗등급(유니크·영웅은 ★2 먼저). "모두 합성"을 누르면 한 번에 합치고 근거리는 앞, 원거리는 안쪽으로 정리해요</small></div></div>
  <div class="row"><img class="ic" src="${src('u_rw_crown')}" alt=""><div class="t">신화·초월은 조합으로<small>뽑기로 얻은 카드만 조합할 수 있어요. 히든은 재료가 비밀(???)</small></div></div>
  <div class="row"><img class="ic" src="${src('sk_u51')}" alt=""><div class="t">내 스킬 · 기력<small>통 위 왼쪽 동그라미: 얼음 땡·번개·메테오. 기력이 차면 한 번씩, 쿨타임이 길어요</small></div></div>
  <div class="row"><img class="ic" src="${src('fx_star')}" alt=""><div class="t">계열 시너지<small>과일·마법·메카·야생·하늘 서로 다른 유닛을 모을수록 보너스. 비행 몬스터는 하늘 계열로!</small></div></div>
  <div class="row"><img class="ic" src="${src('fx_spark')}" alt=""><div class="t">전설 이상은 스킬 자동 발동<small>공격할수록 게이지가 차요. 패시브는 붙은 칸이나 전체에 효과</small></div></div>
  <div class="row"><i class="tkt big"></i><div class="t">뽑기권·히든 미션<small>5라운드마다·보스 처치 때 뽑기권! 특정 유닛이 판에 모이면 히든 미션 달성(도감 → 미션에서 힌트)</small></div></div>
- <div class="row"><img class="ic" src="${src('f10')}" alt=""><div class="t">간식 성장도<small>통 아래 줄 오른쪽 끝 ! 를 누르면 단계별 보상을 볼 수 있어요. 피자·케이크·생일케이크는 만들 때마다 보상</small></div></div>
+ <div class="row"><img class="ic" src="${src('f10')}" alt=""><div class="t">간식 성장도<small>통 아래 줄 오른쪽 끝 ! 를 누르면 단계별 보상을 볼 수 있어요. ${FD[8].n}·${FD[9].n}·${FD[10].n}는 만들 때마다 보상</small></div></div>
  <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">라운드 1~1000<small>10라운드마다 보스, 100라운드마다 새 맵. 몬스터 100마리 쌓이면 끝</small></div></div>
  <button class="b mint" id="ok">알겠어요</button>`);bind({ok:()=>{hide();paused=state!=='play'}})}
 
