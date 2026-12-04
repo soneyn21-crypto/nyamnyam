@@ -233,7 +233,7 @@ function startRound(){
  if(G.mode==='tower'){towerFloor();return}
  G.r++;const r=G.r;G.phase='wave';calcBuffs();
  if(r>G.startR&&(r-1)%3===0&&!isBoss(r-1)){M.tk.n++;G.st.tk++;saveMeta();toast('라운드 '+(r-1)+' 클리어! 뽑기권 +1',1.8)}
- if(r>1&&G.fruits.length>2){if((r-1)%5===0)blender('라운드 '+(r-1)+' 클리어! 과일 믹서기');else jarSort()}
+ if(r>1&&G.fruits.length>2){if((r-1)%10===0)blender('라운드 '+(r-1)+' 클리어! 과일 믹서기');else if((r-1)%5===0)jarSort()}
  if(r%100===1&&r>1){banner(MAPS[mapOf(r)].n+' 도착!','#fff');bgm('play')}if(!isBoss(r))SFX.wave();
  if(isBoss(r)){const big=r%100===0,mi=mapOf(r);let b;
   if(big)b=MAPS[mi].boss;else{const pl=MAPS[mi].pool;b=pl[(Math.floor(r/10)-1)%pl.length]}
