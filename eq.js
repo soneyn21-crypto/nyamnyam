@@ -61,5 +61,5 @@ function petGain(p,inGame){M.pets=M.pets||{};const was=petLv(p.id);M.pets[p.id]=
  const s=was?(was>=5?p.n+' (최대 레벨) · 진주 +100':p.n+' 레벨 업! Lv'+M.pets[p.id]):'새 펫! '+p.n;if(was>=5)M.pearl+=100;
  if(inGame&&G)banner(s,GC[p.g]);else if(typeof toast2==='function')toast2(s);return s}
 function drawPet(c,x,y,sz,t){const p=myPet();if(!p)return;const im=IM['ms_'+p.img];if(!im||!im.width)return;const cw=im.width/3,ch=im.height/3,f=Math.floor(t*3)%2,b=Math.abs(Math.sin(t*4))*sz*.12;
- c.save();c.globalAlpha=.25;c.fillStyle='#5a3a46';c.beginPath();c.ellipse(x,y,sz*.3,sz*.08,0,0,7);c.fill();c.restore();
+ c.save();c.globalAlpha=.25;c.fillStyle='#5a473a';c.beginPath();c.ellipse(x,y,sz*.3,sz*.08,0,0,7);c.fill();c.restore();
  c.drawImage(im,f*cw,0,cw,ch,x-sz/2,y-sz-b,sz,sz);if(p.g>=5){c.globalAlpha=.5+.5*Math.sin(t*5);c.fillStyle=p.g===8?'#ffd23f':GC[p.g];c.beginPath();c.arc(x+sz*.35,y-sz*.9-b,sz*.06,0,7);c.fill();c.globalAlpha=1}}
