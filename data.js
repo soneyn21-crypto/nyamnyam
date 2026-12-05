@@ -314,6 +314,8 @@ const MT={
  rbird:{n:'무지개새',hp:2.4,spd:68,sz:42,fly:1,dodge:.2,u:880,d:'빠른 비행 · 회피'},
  moon:{n:'달빛정령',hp:3,spd:50,sz:44,fly:1,stealth:1,healer:1,u:930,d:'비행 · 투명 · 회복'},
 };
+// 그림이 깨진 몬스터는 새 그림이 올 때까지 출현에서 뺌 (도감·펫 그림은 유지)
+const MBROKEN=['goat','chest','cpanda','unicorn','cloud'];MBROKEN.forEach(k=>delete MT[k]);
 const MAPS=[
  {n:'딸기 언덕',bg:['#ffd6e4','#ff9ebd'],road:'#ffe2b8',in:'#fff4f8',boss:{n:'딸기 아기용 대왕',img:'sdragon',sk:'dash'}},
  {n:'사과 과수원',bg:['#d8f5c8','#8fd68a'],road:'#f3dcae',in:'#f4fff0',boss:{n:'꿀꿀이 장군',img:'boar',sk:'dash'}},

@@ -255,6 +255,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#8fd0f
 .skg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.skc{background:#fff;border-radius:18px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 0 0 2px #f0e3d2}.skc.on{box-shadow:inset 0 0 0 3px #ff8a1a,0 0 14px rgba(255,138,26,.45)}
 .skv{position:relative;width:100%;aspect-ratio:1;background:radial-gradient(circle at 50% 60%,#fff6e4,#ffe2bd 70%);border-radius:14px;overflow:hidden}.skv img{width:100%;height:100%;object-fit:contain}.skv .sko{position:absolute;right:4px;bottom:4px;width:34%;height:34%;background:#fffd;border-radius:10px;box-shadow:0 1px 4px #0002}
 .skc b{font-size:15px}.skc small{font-size:11px;color:#8a6a54}.skc .skd{min-height:2.4em}.skc .b{margin:4px 0 0;min-width:96px}
+.god{position:relative;margin:-20px -18px -16px;padding:30px 10px 20px;min-height:460px;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 42%,var(--ac) 0,#2a1838 62%,#140b1e 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.god .grays{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,#fff3 0 6deg,#fff0 6deg 18deg);animation:grot 9s linear infinite;pointer-events:none}
+.god .gtg{position:absolute;left:50%;top:42%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:linear-gradient(160deg,#d8323c 50%,#1f4fb8 50%);opacity:.35;animation:grot 6s linear infinite;box-shadow:0 0 60px #ffd23f}
+.god .gart{position:relative;width:260px;height:260px;animation:gin .7s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 18px var(--ac))}.god .gart img,.god .gart canvas{width:100%;height:100%;object-fit:contain}
+.god .gname{position:relative;font-size:24px;color:#fff;margin-top:8px;text-shadow:0 2px 6px #000a;animation:gup .6s .35s both}.god .gname .gnt{font-size:24px;filter:drop-shadow(0 0 4px #000)}
+.god .gsub{position:relative;font-size:40px;color:#fff;letter-spacing:4px;text-shadow:0 0 18px var(--ac),0 3px 0 #0006;animation:gup .6s .55s both,gpl 1.2s 1.2s ease-in-out infinite}
+@keyframes grot{to{transform:rotate(360deg)}}@keyframes gin{0%{transform:scale(.2) translateY(60px);opacity:0}100%{transform:none;opacity:1}}@keyframes gup{0%{transform:translateY(20px);opacity:0}100%{transform:none;opacity:1}}@keyframes gpl{50%{transform:scale(1.08)}}
 </style>
 </head>
 <body>
