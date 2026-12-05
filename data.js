@@ -1,7 +1,7 @@
 // 냠냠 디펜스 데이터: 유닛 50종, 몬스터, 보스, 맵, 시너지, 꾸미기, 퀘스트
-const GN=['일반','희귀','유니크','영웅','전설','신화','초월','히든'];
-const GC=['#8f9cab','#3d9bff','#22b573','#a35cff','#ffb000','#ff4fa0','#22c4d6','#ff6a3d'];
-const LEG=4,HID=7; // 전설 등급 번호, 히든 등급 번호
+const GN=['일반','희귀','유니크','영웅','전설','신화','초월','고대','태초'];
+const GC=['#8f9cab','#3d9bff','#22b573','#a35cff','#ffb000','#ff4fa0','#22c4d6','#d4932e','#ff6a3d'];
+const LEG=4,HID=8; // 전설 등급 번호, 최고 등급(태초) — 비밀 조합으로 발견
 const TAGS={
  fruit:{n:'과일',ic:'ic_tag_fruit',c:'#ff6b8a',th:[2,4,6],d:['공격력 +10%','공격력 +25%','공격력 +45%'],v:[.1,.25,.45]},
  magic:{n:'마법',ic:'ic_tag_magic',c:'#a35cff',th:[2,4,6],d:['스킬 충전 +25%','스킬 충전 +50%','스킬 충전 +100%'],v:[.25,.5,1]},
@@ -75,6 +75,12 @@ const UD=[
 // 기존 등급 번호 이동(유니크 추가): 영웅 이상 +1
 UD.forEach(u=>{if(u.g>=2)u.g++});
 ['u16','u17','u18','u19','u20'].forEach(id=>{const u=UD.find(x=>x.id===id);u.g=2;u.dmg=Math.round(u.dmg*1.7)});
+// 2026-12 생김새 기준 등급 다시 매김 (일반 → 태초). 공격력은 등급 평균에 맞춰 비례 조정
+{const REG={u07:0,u09:0,u15:0,u08:0,u02:0,u06:0,u20:0,u10:0,u01:1,u03:1,u04:1,u05:1,u12:1,u14:1,u13:1,u16:1,u18:2,u19:2,u21:2,u30:2,u22:2,u25:2,u27:2,
+ u11:3,u23:3,u24:3,u26:3,u28:3,u29:3,u33:3,u35:4,u37:4,u39:4,u52:4,u32:4,u49:4,u41:5,u45:5,u50:5,u47:5,u40:6,u48:6,u51:6,u43:7,u44:7,u42:8,u46:8};
+ const OLD={},cnt={};UD.forEach(u=>{OLD[u.g]=(OLD[u.g]||0)+u.dmg*u.rate;cnt[u.g]=(cnt[u.g]||0)+1});for(const g in OLD)OLD[g]/=cnt[g];
+ const MEAN=[10.3,28,42,88.9,213.8,608.7,1677.7,2400,3400];
+ UD.forEach(u=>{const ng=REG[u.id];if(ng==null)return;const f=MEAN[ng]/(OLD[u.g]||MEAN[u.g]);u.dmg=Math.round(u.dmg*f*10)/10;if(u.dmg>=10)u.dmg=Math.round(u.dmg);u.g=ng})}
 // ── 새 유닛 98종 (A01~A70 일반~영웅, L01~L28 전설~히든) ──
 const REMAKE=[]; // 그림 다시 받을 유닛(지금은 게임에서 뺌)
 const NEWU=[
@@ -174,7 +180,7 @@ function genSkills(u){const r=seedR(u.id),R=u.role,g=u.g,pre=u.n.split(' ')[0];
  if(g>=3)L.push(ac(g>=4&&acts[1]?acts[1]:ACT[other[Math.floor(r()*3)]][0]));
  if(g>=4){L.push(mk('aura','a'+AURA[R],{boss:.08,atk:.05,slow:.05,spd:.05}[AURA[R]]+(g-4)*.03));}
  if(g>=5){const nm=UNAME[u.id]||[];L.push(mk('ult',ULT[R],8+(g-5)*4,nm[0]||pre+' '+SKN[ULT[R]]));L[L.length-1].t=g===5?'광역기':'초월기'}
- if(g===6){const nm=UNAME[u.id]||[];const o=ULT[other[Math.floor(r()*3)]];L.push(mk('ult',o,12,nm[1]||pre+' '+SKN[o]));L[L.length-1].t='초월기'}
+ if(g>=6&&g!==HID){const nm=UNAME[u.id]||[];const o=ULT[other[Math.floor(r()*3)]];L.push(mk('ult',o,12,nm[1]||pre+' '+SKN[o]));L[L.length-1].t='초월기'}
  return L}
 UD.forEach(u=>{u.sks=genSkills(u);u.ufx=null;u.hasMana=u.sks.some(s=>s.k==='act'||s.k==='ult');
  u.bossB=0;u.critB=0;u.sks.forEach(s=>{if(s.e==='bossx')u.bossB+=s.p;if(s.e==='crit')u.critB+=s.p});
@@ -193,11 +199,14 @@ const RECIPES=[
  {k:'L24',need:['L11','u43','L04'],c:1200},{k:'L25',need:['L13','L19','L05'],c:1200},
  {k:'L26',need:['A04','A45','u17'],c:500,hid:1},{k:'L27',need:['A39','A68','A62'],c:500,hid:1},{k:'L28',need:['A13','A47','A48'],c:500,hid:1}
 ];
-RECIPES.splice(0,RECIPES.length,...RECIPES.filter(r=>U[r.k]&&r.need.every(n=>U[n])));
-const MERGE_OK=[1,1,1,1,0,0,0,0]; // 등급별 합성 성공률 (영웅★2 + 아무 영웅★2 → 전설 확정)
+RECIPES.splice(0,RECIPES.length);
+{const byG=g=>UD.filter(u=>u.g===g);const C=[0,0,0,0,0,300,600,1200,2400];const used={};
+ UD.filter(u=>u.g>=5).sort((a,b)=>a.g-b.g).forEach(u=>{const pick=(g,n,skip)=>{const L=byG(g).filter(x=>!skip.includes(x.id)).sort((a,b)=>((a.t===u.t?0:1)-(b.t===u.t?0:1))||((used[a.id]||0)-(used[b.id]||0))||(a.id<b.id?-1:1));return L.slice(0,n).map(x=>{used[x.id]=(used[x.id]||0)+1;return x.id})};
+  const a=pick(u.g-1,2,[u.id]),b=pick(u.g-2,1,a);RECIPES.push({k:u.id,need:[...a,...b],c:C[u.g],hid:u.g===HID?1:0})})}
+const MERGE_OK=[1,1,1,1,0,0,0,0,0]; // 등급별 합성 성공률 (영웅★2 + 아무 영웅★2 → 전설 확정)
 const SUMMON_P=[70,22,5.6,2,.35,.05]; // 일반/희귀/유니크/영웅/전설/신화(%)
 const DECK_SLOTS=[3,3,2,2,2]; // 덱: 일반3 희귀3 유니크2 영웅2 전설2
-const START_UNLOCK=['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14','u15','u16','u17'];
+const START_UNLOCK=['u07','u09','u15','u08','u02','u06','u20','u10','u01','u03','u04','u05','u12','u14','u13','u16','u18','u19'];
 
 
 // 몬스터 특성: fly 비행(비행 유닛 아니면 60% 피해) dig 땅속(주기적 무적) regen 회복 armor 방어 split 분열 rage 분노 hop 점프 fog 주변 보호
@@ -354,11 +363,11 @@ const MISSIONS=[
  {id:'m_leg3',n:'전설의 집결',h:'전설이 셋이나!',ok:ids=>ids.filter(k=>U[k].g>=LEG).length>=3,rw:{tk:5,unit:3}},
  {id:'m_rainbow',n:'무지개 농장',h:'등급을 고루 다',ok:ids=>[0,1,2,3,4].every(g=>ids.some(k=>U[k].g===g)),rw:{gtk:1}},
  {id:'m_four',n:'사신수 강림',h:'동서남북의 수호신',ok:(ids,s)=>['L20','L21','L22','L23'].every(k=>s.has(k)),rw:{gem:15,gtk:2}},
- {id:'m_hidden',n:'비밀 친구',h:'히든을 불러내면',ok:ids=>ids.some(k=>U[k].g===HID),rw:{gem:5,tk:5}}
+ {id:'m_hidden',n:'비밀 친구',h:'태초 친구를 불러내면',ok:ids=>ids.some(k=>U[k].g===HID),rw:{gem:5,tk:5}}
 ];
 // 뽑기
 const GACHA={n:{name:'뽑기권',p:[40,28,16,10,6],ic:'pd_04'},g:{name:'고급 뽑기권',p:[0,14,28,32,20,5,1],ic:'pd_05'}};
-const SHARD_DUP=[5,6,8,10,15,20,25,25];
+const SHARD_DUP=[5,6,8,10,15,20,25,30,40];
 
 // 간식 테마: 기본 과일, 진주로 개방, 개방한 테마마다 늘 켜지는 보너스(사용 중이 아니어도 개방만 하면 적용)
 const THEMES={
