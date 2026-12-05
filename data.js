@@ -77,10 +77,11 @@ UD.forEach(u=>{if(u.g>=2)u.g++});
 ['u16','u17','u18','u19','u20'].forEach(id=>{const u=UD.find(x=>x.id===id);u.g=2;u.dmg=Math.round(u.dmg*1.7)});
 // 2026-12 생김새 기준 등급 다시 매김 (일반 → 태초). 공격력은 등급 평균에 맞춰 비례 조정
 {const REG={u07:0,u09:0,u15:0,u08:0,u02:0,u06:0,u20:0,u10:0,u01:1,u03:1,u04:1,u05:1,u12:1,u14:1,u13:1,u16:1,u18:2,u19:2,u21:2,u30:2,u22:2,u25:2,u27:2,
- u11:3,u23:3,u24:3,u26:3,u28:3,u29:3,u33:3,u35:4,u37:4,u39:4,u52:4,u32:4,u49:4,u41:5,u45:5,u50:5,u47:5,u40:6,u48:6,u51:6,u43:7,u44:7,u42:8,u46:8};
+ u11:3,u24:3,u26:3,u28:3,u29:3,u33:3,u35:4,u37:4,u39:4,u52:4,u49:4,u50:4,u48:4,u23:5,u32:5,u40:5,u47:5,u46:5,u41:6,u45:6,u51:6,u43:7,u44:7,u42:8};
  const OLD={},cnt={};UD.forEach(u=>{OLD[u.g]=(OLD[u.g]||0)+u.dmg*u.rate;cnt[u.g]=(cnt[u.g]||0)+1});for(const g in OLD)OLD[g]/=cnt[g];
  const MEAN=[10.3,28,42,88.9,213.8,608.7,1677.7,2400,3400];
- UD.forEach(u=>{const ng=REG[u.id];if(ng==null)return;const f=MEAN[ng]/(OLD[u.g]||MEAN[u.g]);u.dmg=Math.round(u.dmg*f*10)/10;if(u.dmg>=10)u.dmg=Math.round(u.dmg);u.g=ng})}
+ UD.forEach(u=>{const ng=REG[u.id];if(ng==null)return;const f=MEAN[ng]/(OLD[u.g]||MEAN[u.g]);u.dmg=Math.round(u.dmg*f*10)/10;if(u.dmg>=10)u.dmg=Math.round(u.dmg);u.g=ng})
+ const RN={u23:'칠리 화룡',u43:'흑요석 흑룡',u44:'불꽃 주작',u42:'천둥 해태 신수',u45:'심해 크라켄',u41:'벚꽃 구미호'};UD.forEach(u=>{if(RN[u.id])u.n=RN[u.id]})}
 // ── 새 유닛 98종 (A01~A70 일반~영웅, L01~L28 전설~히든) ──
 const REMAKE=[]; // 그림 다시 받을 유닛(지금은 게임에서 뺌)
 const NEWU=[
