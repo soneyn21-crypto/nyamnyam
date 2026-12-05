@@ -15,7 +15,7 @@ const NOART=new Set();
 const UNOP=new Set(UD.map(u=>u.id).filter(k=>!NOART.has(k)&&!NOPROJ_IDS.includes(k)));
 const rngN=(p,n)=>Array.from({length:n},(_,i)=>p+String(i).padStart(2,'0'));
 const GEAR_ART=[];// 그림이 오면 'mt_mt8','wg_wg5' 처럼 추가
-const UC_ART=['u53','u44','u54','u55','u56','u57','u58','u59','u60','u61','u62','u63'];
+const UC_ART=['u53','u44','u54','u55','u56','u57','u58','u59','u60','u61','u62','u63','u64'];
 const EXTRA_IMG=['sk_matcha',...UC_ART.map(k=>'uc_'+k),'sk_beam','sk_wave','sk_breath','sk_meteor','sk_claw','sk_vortex','sk_tornado','sk_tent','sk_wish','sk_orbs','sk_aurora',...GEAR_ART,'sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
 // 유닛마다 고유 색(헷갈리지 않게): 황금각으로 퍼뜨림
 UD.forEach((u,i)=>{u.hue=Math.round((i*137.508)%360)});
@@ -447,7 +447,7 @@ function castSkill(i){
  const all=G.mons.filter(targetable);if(!all.length&&!['wish'].includes(u.sk))return;
  const tg=all.length?all.reduce((a,b)=>b.hp>a.hp?b:a):null;
  let nEfx=0;const efx=(m,s)=>{if(nEfx++>5)return;const[a,b]=ppos(m.p);sparks(a,b,u.g>LEG?'#fcd09d':GC[u.g],8,220,3.5);ring(a,b,GC[u.g],(s||70)*.8,.4,5);fx(a,b,UART.has(c.k)?'us_'+c.k:'fx_firework',s||70,.5,0,UART.has(c.k)?7:null)};
- const nm={dragonking:'천제의 잔치',honeyrain:'꿀비 폭풍',charge:'막무가내 돌진',taotie:'대식',soda:'탄산 해일',kirin:'오색 서광',qiongqi:'젤리 급습',icewing:'천익 아이스 혜성',berry:'딸기 불꽃',matcha:'말차 방벽',sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'}[u.sk];
+ const nm={chaos:'태초의 혼돈',dragonking:'천제의 잔치',honeyrain:'꿀비 폭풍',charge:'막무가내 돌진',taotie:'대식',soda:'탄산 해일',kirin:'오색 서광',qiongqi:'젤리 급습',icewing:'천익 아이스 혜성',berry:'딸기 불꽃',matcha:'말차 방벽',sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'}[u.sk];
  skAura(x,y,u.g>LEG?'#ff9a56':GC[u.g],nm+'!',true);
  const near=(m,r)=>inArea(...ppos(m.p).slice(0,2),r);
  {const SI={beam:'sk_beam',wave:'sk_wave',breath:'sk_breath',meteor:'sk_meteor',claw:'sk_claw',vortex:'sk_vortex',tornado:'sk_tornado',tentacle:'sk_tent',wish:'sk_wish',orbs:'sk_orbs',aurora:'sk_aurora'}[u.sk];
@@ -466,6 +466,7 @@ function castSkill(i){
   case'tornado':near(tg,150).forEach(o=>{hurt(o,dm,u,i);o.burn=3;o.bdm=dm*.1;efx(o,60)});break;
   case'tentacle':for(let k=0;k<4;k++){const o=all[Math.floor(Math.random()*all.length)];near(o,80).forEach(q=>hurt(q,dm,u,i));efx(o,110)}break;
   case'wish':{const w=Math.floor(Math.random()*3);if(w===0){const gc=Math.round(80+G.r*8);G.coins+=gc;txt(x,y-70,'코인 +'+fmt(gc),'#ffd23f',18,1.4)}else if(w===1)all.forEach(o=>hurt(o,dm,u,i));else all.forEach(o=>{o.stun=o.boss?2:4;o.frz=1});break}
+  case'chaos':{const[a,b]=ppos(tg.p);fx(a,b,'us_u64',200,.9,0,6);all.forEach((o,j)=>{hurt(o,dm*1.1,u,i);if(!o.boss)o.p=Math.max(0,o.p-120);else o.stun=Math.max(o.stun||0,.6);if(j<5){const[x2,y2]=ppos(o.p);fx(x2,y2,'us_u64',70,.5,0,7)}});ring(a,b,'#b06bff',130,.7,8);ring(a,b,'#5fe0d0',90,.6,5);if(!M.lowfx)G.shake=Math.max(G.shake||0,.35)}break;
   case'dragonking':{all.forEach((o,j)=>{hurt(o,dm*1.2,u,i);if(j<5){const[a,b]=ppos(o.p);fx(a,b,'us_u63',70,.45,0,7)}});G.cells.forEach(c=>{if(c&&U[c.k].hasMana)c.mana=Math.min(100,(c.mana||0)+60)});const[a,b]=ppos(tg.p);ring(a,b,'#ffd23f',120,.6,7);ring(a,b,'#d8323c',80,.5,5);if(!M.lowfx)G.flash=Math.max(G.flash||0,.35)}break;
   case'honeyrain':{all.forEach((o,j)=>{hurt(o,dm*.6,u,i);o.slow=Math.max(o.slow||0,4);o.sv=Math.max(o.sv||0,.45);if(j<6){const[a,b]=ppos(o.p);fx(a,b,'us_u62',64,.5,0,7)}});const[a,b]=ppos(tg.p);ring(a,b,'#ffc21a',100,.5,6)}break;
   case'charge':{const L=all.filter(o=>o.p>=tg.p-30&&o.p<=tg.p+160);L.forEach(o=>{hurt(o,dm,u,i);if(!o.boss)o.p=Math.max(0,o.p-60);o.stun=Math.max(o.stun||0,o.boss?.4:.9);const[a,b]=ppos(o.p);fx(a,b,'fx_puff',70,.4)});const[a,b]=ppos(tg.p);ring(a,b,'#ffffff',90,.45,7);ring(a,b,'#222222',60,.4,5);if(!M.lowfx)G.shake=Math.max(G.shake||0,.25)}break;
@@ -785,7 +786,7 @@ function pedDraw(g,hue,x,y){const sc=_tsc(),key=g+'|'+hue+'|'+sc;let cv=_ped[key
  q.beginPath();q.ellipse(X,Y+24,23,7,0,0,7);if(g>LEG){const gr=q.createLinearGradient(X-24,0,X+24,0);['#ff9a56','#ffd23f','#6fe3c0','#7ab8ff','#c48cff'].forEach((c2,j)=>gr.addColorStop(j/4,c2));q.fillStyle=gr}else q.fillStyle=GC[g];q.globalAlpha=.25;q.fill();q.globalAlpha=1;
   _ped[key]=cv}
  cx.drawImage(cv,x-32,y+11,64,30)}
-const UDECO={u63:['#ffd23f','dango'],u62:['#ffc21a','honey'],u61:['#ffffff','snow'],u60:['#e0782a','yakgwa'],u59:['#4fc3ff','bubble'],u57:['#c06bff','grape'],u58:['#ff9ad5','cube'],u56:['#8fd4ff','scoop'],u53:['#bfe8ff','snow'],u55:['#8fd16a','leaf'],u54:['#ff6b7a','petal'],u41:['#ffb7d5','petal'],u44:['#ffb347','ember'],u43:['#a06bff','ember'],u42:['#ffe14d','bolt'],u45:['#5fc8ff','bubble'],u23:['#ff7a3d','ember'],u51:['#bde7ff','snow']};
+const UDECO={u64:['#b06bff','planet'],u63:['#ffd23f','dango'],u62:['#ffc21a','honey'],u61:['#ffffff','snow'],u60:['#e0782a','yakgwa'],u59:['#4fc3ff','bubble'],u57:['#c06bff','grape'],u58:['#ff9ad5','cube'],u56:['#8fd4ff','scoop'],u53:['#bfe8ff','snow'],u55:['#8fd16a','leaf'],u54:['#ff6b7a','petal'],u41:['#ffb7d5','petal'],u44:['#ffb347','ember'],u43:['#a06bff','ember'],u42:['#ffe14d','bolt'],u45:['#5fc8ff','bubble'],u23:['#ff7a3d','ember'],u51:['#bde7ff','snow']};
 function decoItem(c,ty,col,k,s,t){c.fillStyle=col;c.strokeStyle=col;
  if(ty==='grape'){[[0,0],[-3,-3],[3,-3],[0,-6]].forEach(p=>{c.beginPath();c.arc(p[0]*s,p[1]*s+3*s,2.6*s,0,7);c.fillStyle='#9b3fe0';c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(p[0]*s-.8*s,p[1]*s+2*s,.8*s,0,7);c.fill()});c.fillStyle='#8fd16a';c.beginPath();c.ellipse(0,-5*s,3*s,1.3*s,.5,0,7);c.fill()}
  else if(ty==='cube'){const cs=['#ffa66b','#ffd84d','#8fe39a','#8fc8ff','#c79bff'][k%5];c.fillStyle=cs;c.beginPath();c.roundRect(-3.6*s,-3.6*s,7.2*s,7.2*s,2*s);c.fill();c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-2.4*s,-2.6*s,4*s,1.3*s)}
@@ -798,6 +799,7 @@ function decoItem(c,ty,col,k,s,t){c.fillStyle=col;c.strokeStyle=col;
  else if(ty==='honey'&&k%2===0){c.rotate(t*.6+k);c.fillStyle='#ffb000';c.strokeStyle='#c97a00';c.lineWidth=.9*s;c.beginPath();for(let p=0;p<6;p++){const a=p*Math.PI/3;c[p?'lineTo':'moveTo'](Math.cos(a)*3.6*s,Math.sin(a)*3.6*s)}c.closePath();c.fill();c.stroke();c.fillStyle='rgba(255,240,170,.8)';c.beginPath();c.arc(-.9*s,-.9*s,1*s,0,7);c.fill()}
  else if(ty==='drop'||ty==='honey'){if(ty==='honey')col='#ffc21a';c.fillStyle=col;c.beginPath();c.moveTo(0,-4.5*s);c.quadraticCurveTo(3.4*s,0,0,3.4*s);c.quadraticCurveTo(-3.4*s,0,0,-4.5*s);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(-1*s,.4*s,.9*s,0,7);c.fill()}
  else if(ty==='dango'){const cs=['#4a8cff','#ffffff','#e8364f','#2a2a33','#ffd23f'][k%5];c.fillStyle=cs;c.beginPath();c.arc(0,0,3.3*s,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.15)';c.lineWidth=.6*s;c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(-1*s,-1*s,1*s,0,7);c.fill()}
+ else if(ty==='planet'){const cs=['#ff8fd0','#6fe0d0','#b06bff','#ffd23f'][k%4];c.fillStyle=cs;c.beginPath();c.arc(0,0,2.8*s,0,7);c.fill();c.strokeStyle='#ffd23f';c.lineWidth=.8*s;c.beginPath();c.ellipse(0,0,5*s,1.6*s,-.4,0,7);c.stroke()}
  else if(ty==='bubble'){c.lineWidth=1.1*s;c.strokeStyle='rgba(200,240,255,.9)';c.beginPath();c.arc(0,0,3.4*s,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(-1.2*s,-1.2*s,.9*s,0,7);c.fill()}}
 function unitDeco(c,k,x,y,s,seed,t){const sid=skinOf(k),sd=sid&&SKINS.find(z=>z.id===sid);const D=sd&&sd.deco||UDECO[k];if(!D||M.lowfx)return;const TT=t==null?T:t,n=D[1]==='dango'?5:4;c.save();
  for(let i=0;i<n;i++){const a=TT*.9+i*Math.PI*2/n+seed,sn=Math.sin(a),px=x+Math.cos(a)*26*s,py=y+sn*8*s-6*s+Math.sin(TT*2.3+i)*3*s;
