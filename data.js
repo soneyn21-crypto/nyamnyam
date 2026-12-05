@@ -319,7 +319,7 @@ const MT={
 // 그림이 깨진 몬스터는 새 그림이 올 때까지 출현에서 뺌 (도감·펫 그림은 유지)
 const MBROKEN=['goat','chest','cpanda','unicorn','cloud'];MBROKEN.forEach(k=>delete MT[k]);
 const MAPS=[
- {n:'딸기 언덕',bg:['#ffd6e4','#ff9ebd'],road:'#ffe2b8',in:'#fff4f8',boss:{n:'딸기 아기용 대왕',img:'sdragon',sk:'dash'}},
+ {n:'딸기 언덕',bg:['#d6f0c8','#7cc46a'],road:'#ffe2b8',in:'#fbfff4',boss:{n:'딸기 아기용 대왕',img:'sdragon',sk:'dash'}},
  {n:'사과 과수원',bg:['#d8f5c8','#8fd68a'],road:'#f3dcae',in:'#f4fff0',boss:{n:'꿀꿀이 장군',img:'boar',sk:'dash'}},
  {n:'포도 덩굴길',bg:['#e6d8ff','#b49cf0'],road:'#f0dcc0',in:'#faf6ff',boss:{n:'포도유령 여왕',img:'grape',sk:'web'}},
  {n:'바나나 정글',bg:['#fff1b8','#c9e27a'],road:'#e9d39a',in:'#fffbe8',boss:{n:'감귤몽키 두목',img:'tmonkey',sk:'stun'}},
