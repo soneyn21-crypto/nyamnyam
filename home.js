@@ -134,10 +134,10 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop)}
 function play(){HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs();if(G&&!M.tut&&G.r<=1)G.tutS=0;if(AC)bgm('play')}
-function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.push(m*100+1);
- if(opts.length===1){store.del(KR());newRun(1);play();if(!M.seen1){M.seen1=1;saveMeta()}return}
- show(`<h2>어디서 시작할까요?</h2><p class="sm">정복한 맵은 다음 맵부터 시작할 수 있어요 (지원 코인·유닛 포함)</p><p class="sm">일반 게임은 가진 카드 중에서 무작위로 소환돼요 (덱은 보스 탑 전용)</p>${opts.map(o=>`<div class="row"><div class="t">${MAPS[mapOf(o)].n}<small>라운드 ${o}부터</small></div><button class="b" id="s${o}">출발</button></div>`).join('')}<button class="b gray" id="x">닫기</button>`);
- const m={x:hide};opts.forEach(o=>m['s'+o]=()=>{store.del(KR());newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta()}});bind(m)}
+function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.push(m*100+1);const dly=todayDaily(),ddone=M.dailyDone===dayKey();
+ if(opts.length===1&&ddone){store.del(KR());newRun(1);play();if(!M.seen1){M.seen1=1;saveMeta()}return}
+ show(`<h2>어디서 시작할까요?</h2><p class="sm">정복한 맵은 다음 맵부터 시작할 수 있어요 (지원 코인·유닛 포함)</p><p class="sm">일반 게임은 가진 카드 중에서 무작위로 소환돼요 (덱은 보스 탑 전용)</p><div class="row" style="background:linear-gradient(90deg,#fff0f6,#fff8e6);box-shadow:0 0 0 3px #ffb3cf inset"><div class="t">🌟 오늘의 도전 · ${dly.n}<small>${dly.d}<br>30라운드까지 버티면 ${ddone?'성공 (오늘 보상 받음)':'진주 300 · 보석 5 · 뽑기권 2'}</small></div><button class="b yel" id="dly">도전</button></div>${opts.map(o=>`<div class="row"><div class="t">${MAPS[mapOf(o)].n}<small>라운드 ${o}부터</small></div><button class="b" id="s${o}">출발</button></div>`).join('')}<button class="b gray" id="x">닫기</button>`);
+ const m={x:hide,dly:()=>{store.del(KR());newDaily();play()}};opts.forEach(o=>m['s'+o]=()=>{store.del(KR());newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta()}});bind(m)}
 function howPanel(pg){paused=true;pg=pg||0;const C=g=>`<span class="gch" style="background:${GC[g]}">${GN[g]}</span>`;
  const P=[`<h2>이렇게 해요 <small style="font-size:14px">1/3</small></h2><p class="sm">딱 세 가지만 기억해요!</p>
  <div class="hstep"><b>1</b><div><b>뽑기·합성</b> 버튼만 계속 눌러요<small>코인으로 친구를 부르고, 같은 친구가 있으면 알아서 합쳐요. 칸이 꽉 차면 가장 약한 친구를 팔고 새로 뽑아요</small></div></div>
@@ -208,13 +208,13 @@ function towerTickets(){const now=Date.now();if(M.tt==null){M.tt=3;M.ttT=now}if(
 function towerPanel(){towerTickets();const left=M.tt>=TT_MAX?0:Math.max(0,TT_MIN*60000-(Date.now()-M.ttT)),mm=Math.ceil(left/60000);
  const mi=Math.min(9,Math.floor((M.towerBest||0)/4));
  show(`<div class="gbg gacha" style="background:linear-gradient(135deg,#6a5cff,#c48cff 55%,#ff9ec0)"><i></i><i></i><i></i></div><h2>보스 탑</h2>
- <p class="sm">층마다 보스 하나! 제한 시간 안에 잡으면 다음 층 · 덱에 넣은 유닛만 나와요</p>
+ <p class="sm">덱의 친구 5명 + 주인공이 보스 한 마리를 다 함께 때리는 턴제 전투! 이길 때마다 다음 층으로 · 궁극기 버튼은 게이지가 차면 눌러요</p>
  <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">입장권 ${M.tt}/${TT_MAX}<small>${M.tt>=TT_MAX?'가득 찼어요':mm+'분 뒤 1장 충전 (20분마다)'} · 최고 ${M.towerBest||0}층</small></div></div>
  <div class="row"><i class="tkt big"></i><div class="t">층 돌파 보상<small>층마다 뽑기권 1장+ (3층마다 +1장 더) · 3층마다 보석 2 · 5층마다 고급 뽑기권</small></div></div>
  <button class="b yel" id="rec" style="width:100%">✨ 추천 덱 넣기</button><p class="sm" id="recm">${M.deck.map((d,g)=>GN[g]+' '+d.filter(k=>M.un.includes(k)).length).join(' · ')}</p>
  <button class="b sky" id="dk">덱 직접 고치기</button><button class="b" id="go" ${M.tt<1?'disabled':''}>도전! (입장권 1)</button><br><button class="b mint" id="x">닫기</button>`);
  bind({x:()=>{hide();home()},rec:()=>{const s=applyRecommend(mi);const e=document.getElementById('recm');if(e)e.textContent='넣었어요: '+s},dk:()=>deckPanel(4),
-  go:()=>{towerTickets();if(M.tt<1)return;{const own=k=>M.un.includes(k);if(M.deck.some((d,gi)=>gi>=3&&!d.some(own)&&UD.some(u=>u.g===gi&&own(u.id)))){applyRecommend(mi);toast2&&toast2('빈 칸이 있어 추천 덱을 넣었어요')}}if(M.tt>=TT_MAX)M.ttT=Date.now();M.tt--;saveMeta();newTower();HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs();if(AC)bgm('tower')}})}
+  go:()=>{towerTickets();if(M.tt<1)return;{const own=k=>M.un.includes(k);if(M.deck.some((d,gi)=>gi>=3&&!d.some(own)&&UD.some(u=>u.g===gi&&own(u.id)))){applyRecommend(mi);toast2&&toast2('빈 칸이 있어 추천 덱을 넣었어요')}}if(M.tt>=TT_MAX)M.ttT=Date.now();M.tt--;saveMeta();TB.climbed=0;tbStart(Math.max(1,(M.towerBest||0)-3))}})}
 /* ---------- 덱 ---------- */
 function deckPanel(g0,msg){let g=g0||0;const nextMap=Math.min(M.maps,9);const draw=()=>{const list=UD.filter(u=>u.g===g).sort((a,b)=>(M.un.includes(b.id)-M.un.includes(a.id))).map(u=>u.id);
  show(`<h2>보스 탑 덱</h2><p class="sm">덱은 보스 탑에서만 써요. 일반 게임은 가진 카드에서 무작위!</p><button class="b yel" id="rec" style="width:100%;margin:2px 0 4px">✨ 추천 덱 한 번에 넣기 <small style="font-size:12px;opacity:.85">(${MAPS[nextMap].n})</small></button>${msg?`<p class="sm" style="color:#e2557f">${msg}</p>`:'<p class="sm">추천 후에도 카드를 눌러 마음대로 바꿀 수 있어요</p>'}
@@ -413,7 +413,7 @@ function endRun(win){if(state!=='play')return;
  const newMaps=Math.floor((G.r-(G.boss?1:0))/100);if(newMaps>M.maps)M.maps=Math.min(10,newMaps);
  M.pearl+=pearl;M.gem+=G.st.gems;M.best=Math.max(M.best,G.r);M.runs++;{const L=LIFE();L.kills+=G.kills||0;L.merges+=G.st.merges||0}qadd('runs',1);qadd('merges',G.st.merges);qadd('summons',G.st.summons);qadd('bosses',G.st.bosses);saveMeta();
  win?SFX.vic():SFX.boom();
- show(`<span id="big"></span><h2>${win?'1000라운드 정복!':'서리꾼에게 간식을 뺏겼어요'}</h2><p>라운드 <b>${G.r}</b> · 처치 <b>${fmt(G.kills)}</b></p>
+ show(`<span id="big"></span><h2>${win?'1000라운드 정복!':G&&G.dailyWin?'오늘의 도전 성공!':'서리꾼에게 간식을 뺏겼어요'}</h2><p>라운드 <b>${G.r}</b> · 처치 <b>${fmt(G.kills)}</b></p>${G.daily?(G.dailyWin?`<div class="row" style="background:#fff3f8"><div class="t">🌟 오늘의 도전 성공!<small>${G.dailyFirst?'진주 +300 · 보석 +5 · 뽑기권 +2':'오늘 보상은 이미 받았어요 (내일 새 도전!)'}</small></div></div>`:`<p class="sm">오늘의 도전: 30라운드까지 버티면 성공이에요</p>`):''}
  <div class="row"><img class="ic" src="${src('u_rw_coin')}" alt=""><div class="t">진주 +${fmt(pearl)}<small>깬 라운드 ${cl}</small></div></div>${G.st.gems?`<div class="row"><img class="ic" src="${src('u_ic2_drop')}" alt=""><div class="t">보석 +${G.st.gems}</div></div>`:''}
  ${G.st.tk||G.st.gtk?`<div class="row"><i class="tkt big"></i><div class="t">뽑기권 +${G.st.tk}${G.st.gtk?' · 고급 +'+G.st.gtk:''}<small>홈의 뽑기에서 새 유닛을!</small></div></div>`:''}<p class="sm">뽑기로 유닛을 모으고, 카드에서 강화·덱을 바꿔 다시 도전해요</p><button class="b" id="h">홈으로</button>`);slot('big',ucv(U[M.deck[4][0]]?M.deck[4][0]:'u32',50));bind({h:home})}
 
@@ -488,4 +488,13 @@ function gearPanel(tab){gearCheck();const L=tab==='mt'?MOUNTS:WINGS,bn=b=>Object
  <div class="tabs"><button id="tmt" class="${tab==='mt'?'on':''}">탈것</button><button id="twg" class="${tab==='wg'?'on':''}">날개</button></div>
  <div class="gearl">${L.map(x=>{const own=(M.gear||{})[x.id],[v,t]=x.p(),pc=Math.min(1,v/t),col=x.g===HID?'#ff6a3d':GC[x.g];return`<div class="gearc ${own?'own':''}" style="--gc:${col}"><div class="gi ${x.g===HID?'rb':''}">${own?x.ic:'🔒'}</div><div class="qt"><b>${x.n}</b> <span class="gtag">${GN[x.g]}</span><small>${bn(x.b)}</small><small class="gh">${own?'획득 완료!':'조건: '+x.h+` (${fmt(Math.min(v,t))}/${fmt(t)})`}</small>${own?'':`<span class="qbar"><i style="width:${Math.round(pc*100)}%"></i></span>`}</div>${own?`<button class="b ${(tab==='mt'?M.eqMt:M.eqWg)===x.id?'gray':'yel'}" id="eq_${x.id}" style="min-height:34px;padding:4px 10px;font-size:14px">${(tab==='mt'?M.eqMt:M.eqWg)===x.id?(tab==='mt'?'내리기':'벗기'):(tab==='mt'?'타기':'달기')}</button>`:''}</div>`}).join('')}</div>
  <button class="b mint" id="x">닫기</button>`);const bm={x:heroPanel,tmt:()=>gearPanel('mt'),twg:()=>gearPanel('wg')};L.forEach(x=>bm['eq_'+x.id]=()=>{const k=tab==='mt'?'eqMt':'eqWg';M[k]=M[k]===x.id?null:x.id;saveMeta();SFX.win&&SFX.win();gearPanel(tab)});bind(bm)}
-function gearToast(){const got=gearCheck();if(!got.length)return;const x=got[0];show(`<h2>새 ${MOUNTS.includes(x)?'탈것':'날개'} 획득!</h2><div class="gotg" style="--gc:${x.g===HID?'#ff6a3d':GC[x.g]}"><span>${x.ic}</span></div><h2 style="color:${GC[x.g]}">${x.n}</h2><p class="sm">${GN[x.g]} · 가지고만 있어도 능력치가 올라요${got.length>1?'<br>외 '+(got.length-1)+'개 더 얻었어요!':''}</p><button class="b yel" id="x">좋아요</button>`);SFX.win();bind({x:home})}
+function gearToast(){const got=gearCheck();if(!got.length)return;got.sort((a,b)=>b.g-a.g);const x=got[0],mt=MOUNTS.includes(x),col=x.g===HID?'#ff6a3d':GC[x.g];if(mt)M.eqMt=x.id;else M.eqWg=x.id;saveMeta();
+ show(`<div id="gcv" style="width:300px;height:330px;margin:-10px auto 0"></div><p class="sm" style="margin:0">새 ${mt?'탈것':'날개'} 획득!</p><h2 style="color:${col};margin:2px 0">${x.n}</h2><p class="sm">${GN[x.g]} · 바로 ${mt?'타고':'달고'} 있어요 · 보유만 해도 능력치↑${got.length>1?'<br>외 '+(got.length-1)+'개 더 얻었어요!':''}</p><button class="b yel" id="x">멋져요!</button>`);SFX.win();bind({x:home});
+ const box=document.getElementById('gcv'),c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2.5);c.width=300*d;c.height=330*d;c.style.width='300px';c.style.height='330px';box.appendChild(c);const q=c.getContext('2d');const t0=performance.now();
+ const fr=()=>{if(!c.isConnected)return;const t=(performance.now()-t0)/1000;q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,300,330);
+  q.save();q.translate(150,170);q.rotate(t*.6);for(let i=0;i<14;i++){q.rotate(Math.PI/7);q.beginPath();q.moveTo(0,0);q.lineTo(-16,-230);q.lineTo(16,-230);q.closePath();q.fillStyle=i%2?col:'#fff6c8';q.globalAlpha=.25;q.fill()}q.restore();q.globalAlpha=1;
+  const gr=q.createRadialGradient(150,190,10,150,190,150);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.beginPath();q.arc(150,190,150,0,7);q.fill();
+  const k=Math.min(1,t/.5),bo=k<1?1-Math.pow(1-k,3)*Math.cos(k*9):1,sc=.3+.7*bo;
+  const hs=heroSheet();if(hs){const w=150,h2=w*(hs.height/2)/(hs.width/4),cw=hs.width/4,ch=hs.height/2,f=t>.6?5:0;q.save();q.translate(150,300);q.scale(sc,sc);gearRig(q,0,0,w,t,lf=>q.drawImage(hs,(f%4)*cw,Math.floor(f/4)*ch,cw,ch,-w/2,-h2-lf+(t>.6?-Math.abs(Math.sin(t*4))*6:0),w,h2));q.restore()}
+  for(let i=0;i<10;i++){const a=t*1.4+i*.628,r=110+Math.sin(t*2+i)*12;q.globalAlpha=.5+.5*Math.sin(t*6+i);q.fillStyle=i%2?col:'#ffd23f';q.beginPath();q.arc(150+Math.cos(a)*r,190+Math.sin(a)*r*.7,3+(i%3),0,7);q.fill()}q.globalAlpha=1;
+  if(t<.15){q.fillStyle='rgba(255,255,255,'+(1-t/.15)+')';q.fillRect(0,0,300,330)}requestAnimationFrame(fr)};fr()}
