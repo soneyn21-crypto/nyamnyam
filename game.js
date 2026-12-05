@@ -38,7 +38,7 @@ function loadAll(onp){let homeU=['u52','u51','u01','u03','u06'];try{homeU=[...ne
  return new Promise(res=>{core.forEach(nm=>load(nm).then(()=>{n++;onp&&onp(n/core.length);if(n===core.length){res();let j=0;const next=()=>{if(j<rest.length)load(rest[j++]).then(next)};for(let k=0;k<3;k++)next()}}))})}
 const WC=document.createElement('canvas');WC.width=WC.height=8;const WX=WC.getContext('2d');function warm(i){try{if(i&&i.width)WX.drawImage(i,0,0,8,8)}catch(e){}}
 function warmTower(){(M.deck||[]).flat().forEach(k=>warm(IM['us_'+k]));BOSS_ORDER.slice(0,6).forEach(k=>BOSS[k]&&warm(IM['ms_'+BOSS[k].img]))}
-const av=p=>p+(window.AV&&AV[p]?'?'+AV[p]:'');
+const av=p=>(window.ASSET_BASE||'')+p+(window.AV&&AV[p]?'?'+AV[p]:'');
 const skinOf=k=>(typeof M!=='undefined'&&M.skin&&M.skin[k])||null;
 const skinNm=nm=>{const m=/^(us|uc)_(u\d+)$/.exec(nm);const id=m&&skinOf(m[2]);return id?m[1]+'_'+id:nm};
 const src=n=>{if(/^f\d+$/.test(n))return av('a/th_'+((typeof M!=='undefined'&&M.theme)||'fruit')+'_'+n.slice(1)+'.webp');return av('a/'+n+'.webp')};
@@ -48,14 +48,16 @@ const themeV=k=>Object.keys(THEMES).filter(t=>(M.themes||['fruit']).includes(t))
 /* ---------- 저장 ---------- */
 // 저장 창구: 메타는 save.js 안전망을 거치고, 잠김·다른 창·측정 중에는 아무것도 쓰지 않음
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
- set(k,v){if(k!=='fd_prof'&&(SAVE.locked||SAVE.ro||SAVE.suspend))return false;if(typeof KM==='function'&&k===KM()&&v&&typeof v==='object')return writeMetaSafe(k,v);
+ set(k,v){if(k!==KP&&(SAVE.locked||SAVE.ro||SAVE.suspend))return false;if(typeof KM==='function'&&k===KM()&&v&&typeof v==='object')return writeMetaSafe(k,v);
   try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){saveFail('저장 공간이 부족해서 진행 중인 판을 저장하지 못했어요');return false}},
  del(k){if(SAVE.locked||SAVE.ro||SAVE.suspend)return;try{localStorage.removeItem(k)}catch(e){}}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 // 프로필(같은 폰에서 각자 저장): 주형·다영. 예전 저장분은 주형으로 옮김
-const PROFS=['주형','다영'];let PROF=store.get('fd_prof')||'주형';if(!PROFS.includes(PROF))PROF='주형';tabLock(PROF);
-if(store.get('fd2_meta')&&!store.get('fd2_meta_주형')){store.set('fd2_meta_주형',store.get('fd2_meta'));if(store.get('fd2_run'))store.set('fd2_run_주형',store.get('fd2_run'))}
-const KM=()=>'fd2_meta_'+PROF,KR=()=>'fd2_run_'+PROF;
+const PROFS=['주형','다영'];let PROF=store.get(KP)||'주형';if(!PROFS.includes(PROF))PROF='주형';tabLock(PROF);
+if(!NSX&&store.get('fd2_meta')&&!store.get('fd2_meta_주형')){store.set('fd2_meta_주형',store.get('fd2_meta'));if(store.get('fd2_run'))store.set('fd2_run_주형',store.get('fd2_run'))}
+const KM=()=>'fd'+NSX+'2_meta_'+PROF,KR=()=>'fd'+NSX+'2_run_'+PROF;
+// 실험판(NSX 있음): 처음 열면 원래 저장을 '읽기만' 해서 복사해 시작 → 원래 저장(fd2_…)은 절대 쓰지 않음
+if(NSX&&localStorage.getItem(KM())==null){try{const src=localStorage.getItem('fd2_meta_'+PROF);if(src&&_parse(src)&&!validMeta(_parse(src))){localStorage.setItem(KM(),src);SAVE.betaCopied=1}}catch(e){}}
 let M=loadMetaSafe(KM());
 function defMeta(){return{pearl:0,gem:5,shell:0,un:START_UNLOCK.slice(),lv:{},deck:[['u01','u02','u03'],['u11','u12','u13'],['A39','A41'],['u21','u22'],['u32','u33']],tk:{n:10,g:1},sh:{},best:0,maps:0,found:[],deco:[],q:{day:'',p:{},c:{}},ach:[],mini:{day:'',n:0},runs:0,seenMon:{},mute:false}}
 if(!M)M=defMeta();else M=Object.assign(defMeta(),M);
@@ -70,10 +72,17 @@ if(M.deck.length===4)M.deck=[M.deck[0],M.deck[1],['A39','A41'],M.deck[2],M.deck[
 START_UNLOCK.forEach(k=>{if(!M.un.includes(k))M.un.push(k)});M.un=M.un.filter(k=>U[k]);M.deck=M.deck.map((d,g)=>{const f=d.filter(k=>U[k]&&U[k].g===g);return f.length?f:UD.filter(u=>u.g===g&&M.un.includes(u.id)).slice(0,DECK_SLOTS[g]).map(u=>u.id)});
 function saveMeta(){store.set(KM(),M)}
 // 저장 형식 버전: 버전마다 변환을 순서대로 (v0→v1: 예전 즉석 변환은 위 시작 코드가 이미 처리, 표시만 올림)
+// 비용을 낮춘 만큼 이미 투자한 몫의 절반을 한 번 돌려줌 (캐릭터 능력치·무기·장비 강화)
+function costRefund(){if(M.refund1)return 0;let d=0;const H=M.hero||{};HERO_ST.forEach(s=>{for(let L=0;L<(H[s.id]||0);L++)d+=hcostOld(s,L)-hcostL(s,L)});
+ Object.values(M.wpn||{}).forEach(gr=>{for(let i=0;i<gr&&i<WCOST.length;i++)d+=WCOST_OLD[i]-WCOST[i][0]});
+ (M.inv||[]).forEach(it=>{for(let l=0;l<(it.lv||0);l++)d+=eqCostOld(it.g,l)-eqCostL(it.g,l)});
+ const v=Math.max(0,Math.round(d*.5));M.refund1={v,ts:Date.now()};M.pearl=(M.pearl||0)+v;return v}
 const SAVE_MIG=[m=>{}];for(let v=M.sv||0;v<SAVE_VER;v++){try{SAVE_MIG[v](M)}catch(e){console.error(e)}}
 addEventListener('pagehide',()=>{try{if(state==='play')saveRun();saveMeta()}catch(e){}});
 setTimeout(saveBoot,400);
+setTimeout(()=>{if(SAVE.locked||SAVE.ro)return;const v=costRefund();if(v>0){saveMeta();saveNote('성장 비용이 내려갔어요. 지금까지 강화한 몫의 절반, 진주 '+fmt(v)+'을(를) 돌려드렸어요',1)}},900);
 function saveBoot(){if(SAVE.locked){saveNote('저장 데이터가 손상됐고 백업도 없어 자동 저장을 멈췄어요. 저장 코드가 있으면 붙여넣어 복구하세요.',0,[['저장 코드로 복구',()=>{if(typeof savePanel==='function')savePanel(()=>home(),'import')}],['새로 시작',()=>{if(confirm('손상된 저장은 따로 보관하고 새로 시작할까요?')){SAVE.locked=false;document.getElementById('savebar').remove();saveMeta()}}]]);return}
+ if(SAVE.betaCopied)saveNote('실험판이에요. 원래 저장을 복사해서 시작했고, 여기서 한 플레이는 원래 게임에 영향을 주지 않아요',1);
  if(SAVE.recovered){const r=SAVE.recovered,d=new Date(r.ts);saveNote(r.why+' → '+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' 백업으로 자동 복구했어요',1);saveMeta()}}
 function questDay(){if(M.q.day!==today())M.q={day:today(),p:{},c:{}};if(M.mini.day!==today())M.mini={day:today(),n:0}}
 function qadd(k,v,max){questDay();if(max)M.q.p[k]=Math.max(M.q.p[k]||0,v);else M.q.p[k]=(M.q.p[k]||0)+v}
@@ -90,7 +99,9 @@ const HERO_ST=[
  {id:'en',n:'기력 충전',ic:'bolt',per:.06,unit:'%',max:20,base:260,d:'기력 차는 속도'}];
 const hlv=id=>((M.hero&&M.hero[id])||0);
 const hval=id=>{const s=HERO_ST.find(x=>x.id===id);return hlv(id)*s.per};
-const hcost=id=>{const s=HERO_ST.find(x=>x.id===id);return Math.round(s.base*Math.pow(1.13,hlv(id)))};
+// v104 성장 비용: 예전(1.13배 복리)과 새 곡선 중 항상 싼 쪽 → 어떤 레벨도 예전보다 비싸지지 않음
+const hcostOld=(s,L)=>Math.round(s.base*Math.pow(1.13,L)),hcostL=(s,L)=>Math.min(hcostOld(s,L),Math.round(s.base*(1+.22*L+.006*L*L)));
+const hcost=id=>{const s=HERO_ST.find(x=>x.id===id);return hcostL(s,hlv(id))};
 const heroLv=()=>HERO_ST.reduce((a,s)=>a+hlv(s.id),0)+1;
 const heroK=()=>M.heroSex==='f'?'u51':'u42';
 const JOBS=[
@@ -191,7 +202,7 @@ const WPN={dragon:['견습 장창','홍사탕 장창','캐러멜 비늘창','용
  boba:['장난감 펄 총','투명 컵 대포','딸기 밀크 블래스터','흑당 펄 캐논','황금 펄 바주카','무지개 버블 캐논','은하 펄 레일건','고대 찻잎 대포','태극의 버블 대포'],
  cotton:['막대 사탕 지팡이','구름 막대','분홍 솜사탕 지팡이','별사탕 스태프','황금 구름 홀','무지개 솜사탕 셉터','은하수 솜사탕 지팡이','고대 설탕 마도서 지팡이','태극의 구름 왕홀'],
  jelly:['고무줄 채찍','젤리곰 채찍','포도 젤리 리본','꿀젤리 채찍','황금 젤리 채찍','무지개 젤리 리본','별젤리 채찍','고대 젤리 왕의 채찍','태극의 젤리 리본']};
-const WMUL=[1,1.25,1.6,2.1,2.8,3.8,5.2,7,9.5],WCOST=[[600,0],[1500,5],[3500,12],[8000,25],[18000,50],[40000,100],[90000,180],[200000,300]];
+const WMUL=[1,1.25,1.6,2.1,2.8,3.8,5.2,7,9.5],WCOST=[[600,0],[1500,5],[3000,12],[5500,25],[9000,50],[14000,100],[21000,180],[30000,300]],WCOST_OLD=[600,1500,3500,8000,18000,40000,90000,200000];
 const wgr=(j)=>((M.wpn&&M.wpn[j||myJob().id])||0);
 const wname=(j,gr)=>WPN[j||myJob().id][gr==null?wgr(j):gr];
 const heroSheet=()=>{const i=IM['hero_'+(M.heroSex==='f'?'f':'m')+'_'+myJob().id];return i&&i.width?i:null};
@@ -351,10 +362,10 @@ function pickDeck(g){if(!deckOf(g).length&&g>=3)unlockFirst(g);let d=deckOf(g);w
 // 한 번 누르면: 합칠 짝이 있으면 먼저 합성·정렬 → 코인 되면 소환 (꽉 차면 가장 싸고 약한 친구부터 정리)
 function battlePower(){if(!G.B)return 0;let s=0;G.cells.forEach((c,i)=>{if(c)s+=unitDmg(i)*(1+(G.B.gs||0)+(G.B.spd[i]||0))});return Math.round(s*(1+(G.B.crit||0))*(1+hval('hatk')*.15)*2)}
 function autoTick(dt){if(!G.auto||G.mode==='tower')return;G.autoT=(G.autoT||0)-dt;if(G.autoT>0)return;G.autoT=.35;
- const cr=RECIPES.find(r=>!(G.autoSkip||[]).includes(r.k)&&recipeOK(r)&&canCraft(r));if(cr){G.auto=false;banner('조합할 수 있어요! '+(U[cr.k]?U[cr.k].n+' · ':'')+'자동을 멈췄어요','#ffbf2f');SFX.warn();toast('아래 조합 버튼을 눌러 주세요 · 재료가 깨지지 않게 멈췄어요',2.4);return}
+ {const fa=forgeAuto();if(fa==='stop'||fa===true)return}
  if(mergeCount()||G.coins>=sumCost())smartSum()}
 function smartSum(){const had=mergeCount();if(had)mergeAll();if(G.coins>=sumCost())summon();else if(!had){toast('코인 모으는 중 · 간식을 합치면 코인이 나와요',1.4)}}
-function freeSlot(){let best=-1,bv=1e9;G.cells.forEach((c,i)=>{if(!c)return;const g=U[c.k].g;if(g>2)return;const v=g*10+(c.st||1);if(v<bv){bv=v;best=i}});if(best<0)return-1;const c=G.cells[best],u=U[c.k],val=sellVal(u.g);G.cells[best]=null;G.coins+=val;const[x,y]=cellC(best);fx(x,y,'fx_puff',70,.5);txt(x,y-30,u.n+' 정리 +'+val,'#ff9a56',14,1.2);toast('자리가 꽉 차서 '+u.n+'을(를) 팔고 소환했어요');return best}
+function freeSlot(){let best=-1,bv=1e9;G.cells.forEach((c,i)=>{if(!c||c.lock)return;const g=U[c.k].g;if(g>2)return;const v=g*10+(c.st||1);if(v<bv){bv=v;best=i}});if(best<0)return-1;const c=G.cells[best],u=U[c.k],val=sellVal(u.g);G.cells[best]=null;G.coins+=val;const[x,y]=cellC(best);fx(x,y,'fx_puff',70,.5);txt(x,y-30,u.n+' 정리 +'+val,'#ff9a56',14,1.2);toast('자리가 꽉 차서 '+u.n+'을(를) 팔고 소환했어요');return best}
 function emptyCell(){const e=G.cells.map((c,i)=>c?-1:i).filter(i=>i>=0);return e.length?e[Math.floor(Math.random()*e.length)]:-1}
 function summon(){
  if(G.coins<sumCost()){toast('코인이 모자라요');SFX.warn();return}
@@ -362,7 +373,7 @@ function summon(){
  G.coins-=sumCost();G.cost=Math.min(600,G.cost+4);G.nsum++;G.st.summons++;
  const NP=SUMMON_P.length-1;let r=Math.random()*100,g=0;for(let k=NP;k>=0;k--){let acc=0;for(let j=k;j<=NP;j++)acc+=SUMMON_P[j];if(r<acc&&k>0){g=k;break}}
  if(g===LEG+1&&!deckOf(LEG+1).length)g=LEG;if(g===LEG&&!deckOf(LEG).length)g=LEG-1;
- const k=pickDeck(g);putUnit(i,k);SFX.sum(g);
+ const k=forgePick(g)||pickDeck(g);putUnit(i,k);SFX.sum(g);
  const[x,y]=cellC(i);if(g>=2)txt(x,y-40,g>LEG?'기적의 신수!!':g===LEG?'초대박 전설!':g===3?'영웅 등장!':'럭키!',GC[g],g>=3?22:18,1.4);
  if(g>=3){G.flash=.4;fx(x,y,'fx_firework',110,.8)}
 }
@@ -473,7 +484,7 @@ function kill(m){
  const[x,y]=ppos(m.p);G.kills++;SFX.kill();G.en=Math.min(100,(G.en||0)+(m.boss?15:.25));const t=m.k?MT[m.k]:null;
  let c=m.boss?40+G.r*2:Math.max(1,Math.round(.6+G.r*.08));c=Math.round(c*(1+decoV('coin')))+G.B.coin;if(t&&t.thief)c*=5;if(G.goldT>0)c*=2;c=Math.round(c*DM('kc')*(1+eqv('kc')));G.coins+=c;coinFly(x,y,1);eqKillDrop(m,x,y);
  fx(x,y,'fx_puff',m.sz*.8,.3);fx(x,y-6,'fx_spark',m.sz*.9,.35);G.cm=(G.cm||0)+1;G.cmT=1.4;if(G.cm%15===0){const cb=Math.round(G.cm*(1+G.r*.1));G.coins+=cb;coinFly(200,160,5);txt(200,160,G.cm+' 콤보! +'+fmt(cb),'#ff7a3d',20+Math.min(14,G.cm/10),1.1);G.shake=Math.max(G.shake||0,.35);SFX.pop(5)}if(t&&t.thief)txt(x,y-20,'+'+c,'#ffd23f',15,.8);
- if(m.boss&&G.mode==='tower'){towerClear(m)}else if(m.boss){setTimeout(()=>{if(state==='play'&&!G.boss)bgm('play')},2500);const lord=G.r%100===0;if(lord){M.tk.g+=2;G.st.gtk+=2;M.tk.n+=5;G.st.tk+=5}else{M.tk.n+=2;G.st.tk+=2}M.gem++;G.st.gems++;saveMeta();setTimeout(()=>G&&toast(lord?'고급 뽑기권 +2 · 뽑기권 +5 · 보석 +1':'뽑기권 +2 · 보석 +1',1.8),1200);G.shake=1.2;G.hs=G.r%100===0?.35:.18;fx(x,y,'fx_firework',150,.9);txt(x,y-30,'보스 처치! +'+fmt(c),'#ffd23f',22,1.6);SFX.win();G.boss=null;G.st.bosses++;
+ if(m.boss&&G.mode==='tower'){towerClear(m)}else if(m.boss){setTimeout(()=>{if(state==='play'&&!G.boss)bgm('play')},2500);const lord=G.r%100===0;if(lord){M.tk.g+=2;G.st.gtk+=2;M.tk.n+=5;G.st.tk+=5}else{M.tk.n+=2;G.st.tk+=2}M.gem++;G.st.gems++;saveMeta();setTimeout(()=>G&&toast(lord?'고급 뽑기권 +2 · 뽑기권 +5 · 보석 +1':'뽑기권 +2 · 보석 +1',1.8),1200);G.shake=1.2;G.hs=G.r%100===0?.35:.18;fx(x,y,'fx_firework',150,.9);txt(x,y-30,'보스 처치! +'+fmt(c),'#ffd23f',22,1.6);SFX.win();G.boss=null;G.st.bosses++;forgeBoss(G.st.bosses===1);
   if(G.B.gem){G.st.gems++;txt(x,y-54,'보석 +1','#ff9a56',16,1.4)}if(G.r%100===0){G.st.gems+=3;banner(MAPS[mapOf(G.r)].n+' 정복! 보석 +3','#ffd23f')}}
  else if(t&&t.split&&!m.child){for(let i=0;i<2;i++){const n=mkMon(m.k,m.mh*.35,m.spd*1.2,m.sz*.72);n.child=1;n.p=m.p+(i?-10:6);G.mons.push(n)}}
 }
@@ -624,8 +635,8 @@ function towerClear(m){const f=G.r,rw=towerReward(f);M.tk.n+=rw.tk;M.tk.g+=rw.gt
  const[x,y]=ppos(m.p);fx(x,y,'fx_firework',160,.9);banner(f+'층 돌파! 뽑기권 +'+rw.tk+(rw.gtk?' · 고급 +1':'')+(rw.gem?' · 보석 +'+rw.gem:''),'#ffd23f')}
 
 /* ---------- 모두 합성: 영웅 ★2끼리(전설 50% 도박)는 직접 하도록 남겨 둠 ---------- */
-function mergePairs(){const out=[];for(let i=0;i<20;i++){const a=G.cells[i];if(!a)continue;const g=U[a.k].g;if(g>=LEG)continue;
- for(let j=i+1;j<20;j++){const b=G.cells[j];if(!b)continue;const sa=a.st||1,sb=b.st||1;const heroPair=g===LEG-1&&U[b.k].g===LEG-1&&sa===2&&sb===2;if(b.k!==a.k&&!heroPair)continue;if(g>=2&&sa!==sb)continue;if(g+1>=3&&(g<2||sa===2)&&!deckOf(g+1).length&&!unlockFirst(g+1))continue;out.push([i,j]);break}}return out}
+function mergePairs(){const out=[],GU=(typeof goalScan==='function'&&M.goal)?goalScan().used:[];for(let i=0;i<20;i++){const a=G.cells[i];if(!a||a.lock)continue;const g=U[a.k].g;if(g>=LEG)continue;if(g>=3&&GU.includes(i))continue;
+ for(let j=i+1;j<20;j++){const b=G.cells[j];if(!b||b.lock||(g>=3&&GU.includes(j)))continue;const sa=a.st||1,sb=b.st||1;const heroPair=g===LEG-1&&U[b.k].g===LEG-1&&sa===2&&sb===2;if(b.k!==a.k&&!heroPair)continue;if(g>=2&&sa!==sb)continue;if(g+1>=3&&(g<2||sa===2)&&!deckOf(g+1).length&&!unlockFirst(g+1))continue;out.push([i,j]);break}}return out}
 function unlockFirst(g){if(g>LEG||!M)return false;const c=UD.filter(u=>u.g===g&&!M.un.includes(u.id));if(!c.length)return false;const k=c[Math.floor(Math.random()*c.length)].id;M.un.push(k);M.deck[g]=M.deck[g]||[];if(M.deck[g].length<3)M.deck[g].push(k);saveMeta();
  if(G){banner('첫 '+GN[g]+' 친구 열림! '+U[k].n,GC[g]);G.flash=Math.max(G.flash||0,.3)}return true}
 function mergeCount(){return G?mergePairs().length:0}
@@ -871,6 +882,8 @@ function update(dt){
  const sdt=dt*speed;suikaTick(dt);G.wt-=sdt;
  if(G.phase==='pre'){if(G.wt<=0)startRound()}
  else{if(G.spawnLeft>0){G.spawnT-=sdt;if(G.spawnT<=0){spawnOne();G.spawnLeft--;G.spawnT=isBoss(G.r)?1.4:Math.min(.75,((G.r-(G.startR||1))<10?11:14)/Math.max(10,G.spawnLeft+8))}}
+  // 이번 라운드 몬스터를 다 내보내고 다 잡았으면 남은 대기 시간을 1.5초로 줄임 (난이도·보상은 그대로, 기다리는 시간만 줄어듦)
+  if(G.mode!=='tower'&&!G.bench&&G.spawnLeft<=0&&!G.mons.length&&G.wt>1.5&&G.r>=1){G.wt=1.5;G.st.fast=(G.st.fast||0)+1}
   if(G.wt<=0&&G.mode==='tower'){if(G.boss){endRun(false);return}startRound();return}
   if(G.wt<=0){if(isBoss(G.r)&&G.boss)toast('보스가 남았어요! (20마리 몫)',2.2);if(G.r>=1000&&!G.boss){endRun(true);return}startRound()}}
  unitTick(sdt);monTick(sdt);
@@ -1037,7 +1050,7 @@ function drawUnit(c,x,y,sc,i){const u=U[c.k],g=u.g;if(!c.pf){c.pf=1;if(g>=4)pref
   if(c.at>.34&&c.lx!=null){const fx2=x+ox+c.lx*26,fy2=y-6+oy+c.ly*18;cx.globalAlpha=(c.at-.34)*10;fitImg('fx_spark',fx2,fy2,22+g*3);cx.globalAlpha=1}
  }else drawToken(c.k,x,y+bob,s*.9)}
  if(i!=null){const hc='hsl('+u.hue+',80%,50%)';cx.beginPath();cx.arc(x-22,y-20,9,0,7);cx.fillStyle=hc;cx.fill();cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();label(u.n.replace(/\s/g,'')[0],x-22,y-20,10,'#fff',null,0);
-  if(c.st>1){label('★★',x,y-34,11,'#ffcf2e',null,'#a0602a')}
+  if(c.st>1){label('★★',x,y-34,11,'#ffcf2e',null,'#a0602a')}if(c.lock){const li=icoImg('lock');if(li&&li.complete)cx.drawImage(li,x+12,y+12,15,15)}
   if(g<LEG&&G.cells.some((o,j)=>o&&j!==i&&o.k===c.k&&(g<2||(o.st||1)===(c.st||1)))){const a=.6+.4*Math.sin(T*6);cx.globalAlpha=a;cx.beginPath();cx.arc(x+22,y-20,8,0,7);cx.fillStyle='#ffb000';cx.fill();cx.strokeStyle='#fff';cx.stroke();label('+',x+22,y-21,13,'#fff',null,0);cx.globalAlpha=1}}
  cx.globalAlpha=1;
  if(u.hasMana&&i!=null){rr(x-16,y+30,32,4,2);cx.fillStyle='rgba(0,0,0,.18)';cx.fill();rr(x-16,y+30,32*c.mana/100,4,2);cx.fillStyle=GC[g];cx.fill()}
@@ -1121,7 +1134,7 @@ function drawBar(){for(const b of BAR){rr(b.x,b.y,b.w,b.h,16);const can=b.id==='
   if(b.id==='all'){const n=mergeCount();label('모두 합성',b.x+b.w/2,b.y+15,16,n?'#fff':'#fddab3','center',n?'#ff6701':0);label(n?n+'쌍 · 자동 배치':'짝 없음',b.x+b.w/2,b.y+31,10,n?'#fff':'#fddab3','center',0);if(n){cx.beginPath();cx.arc(b.x+b.w-5,b.y+5,7,0,7);cx.fillStyle='#ff7417';cx.fill();label(String(n),b.x+b.w-5,b.y+5,9,'#fff','center',0)}}
   if(b.id==='auto'){label('자동',b.x+b.w/2,b.y+14,14,G.auto?'#fff':'#b66a4a','center',0);label(G.auto?'켜짐 ●':'꺼짐',b.x+b.w/2,b.y+30,10,G.auto?'#fff':'#b8a69a','center',0);if(G.auto){cx.beginPath();cx.arc(b.x+b.w/2,b.y+b.h/2,24+Math.sin(T*6)*1.5,0,7);cx.strokeStyle='rgba(60,199,168,.35)';cx.lineWidth=2;cx.stroke()}}
   if(b.id==='upg'){fitImg('u_ic2_star',b.x+12,b.y+14,16);label('강화',b.x+b.w/2,b.y+31,12,'#b66a4a','center',0)}
-  if(b.id==='myth'){fitImg('u_rw_crown',b.x+b.w/2,b.y+13,18);label('조합',b.x+b.w/2,b.y+31,12,can?'#fff':'#b66a4a','center',0);if(can){cx.beginPath();cx.arc(b.x+b.w-6,b.y+6,6,0,7);cx.fillStyle='#ff7417';cx.fill()}}
+  if(b.id==='myth'){fitImg('u_rw_crown',b.x+b.w/2,b.y+13,18);label(goalRecipe()?'연성 '+Math.floor(G.fg||0)+'%':'조합',b.x+b.w/2,b.y+31,12,can?'#fff':'#b66a4a','center',0);if(G.fg>0){rr(b.x+8,b.y+b.h-6,(b.w-16)*Math.min(1,G.fg/100),3,1.5);cx.fillStyle='#a35cff';cx.fill()}if(can){cx.beginPath();cx.arc(b.x+b.w-6,b.y+6,6,0,7);cx.fillStyle='#ff7417';cx.fill()}}
   if(b.id==='syn'){const n=G.B?Object.values(G.B.syn).filter(s=>s.l>0).length:0;label('전투력',b.x+b.w/2,b.y+13,10,'#b66a4a','center',0);label(fmt(battlePower()),b.x+b.w/2,b.y+29,15,'#ff8838','center',0);if(n){cx.beginPath();cx.arc(b.x+b.w-6,b.y+6,7,0,7);cx.fillStyle='#ff7a3d';cx.fill();label(String(n),b.x+b.w-6,b.y+6,9,'#fff','center',0)}}
   if(b.id==='spd')label(speed+'x',b.x+b.w/2,b.y+22,15,speed>1?'#ff7214':'#9a8474','center',0);if(b.id==='pau')label('Ⅱ',b.x+b.w/2,b.y+22,17,'#9a8474','center',0)}
  for(const b of BAR)if(b.pr>0){b.pr-=.016;rr(b.x,b.y,b.w,b.h,16);cx.fillStyle='rgba(255,255,255,'+Math.min(.5,b.pr*4)+')';cx.fill()}}
@@ -1154,7 +1167,7 @@ cv.addEventListener('pointermove',e=>{if(state!=='play')return;const[x,y]=toL(e)
 let barDown=null;
 cv.addEventListener('pointerup',e=>{if(state!=='play')return;const[x,y]=toL(e);
   if(barDown){const bd=barDown;barDown=null;const b=BAR.find(q=>q.id===bd.id);if(b&&x>b.x-6&&x<b.x+b.w+6&&y>b.y-10&&y<b.y+b.h+8&&Math.hypot(x-bd.x,y-bd.y)<36&&!paused)barTap(b.id);return}if(aiming){aiming=false;G.aimX=x;dropFruit()}
- if(drag){const d=drag;drag=null;if(!d.moved){unitInfo(d.i);return}const ti=cellAt(x,y);if(ti<0||ti===d.i)return;const a=G.cells[d.i],b=G.cells[ti];
+ if(drag){const d=drag;drag=null;if(!d.moved){unitInfo(d.i);return}const ti=cellAt(x,y);if(ti<0||ti===d.i)return;const a=G.cells[d.i],b=G.cells[ti];if(b&&(a.lock||b.lock)&&b.k&&(b.k===a.k||U[a.k].g===LEG-1)){toast('잠긴 유닛은 합성하지 않아요 · 눌러서 잠금을 풀 수 있어요',1.8);return}
   if(b&&b.k!==a.k&&U[a.k].g===LEG-1&&U[b.k].g===LEG-1&&(a.st||1)===2&&(b.st||1)===2){mergeAt(d.i,ti)}else if(b&&U[a.k].g===LEG-1&&U[b.k].g===LEG-1&&b.k!==a.k){toast('영웅은 ★2끼리면 서로 달라도 합쳐져요 (지금 ★'+(a.st||1)+' / ★'+(b.st||1)+')',2)}else if(b&&b.k===a.k&&U[a.k].g<LEG){const ug=U[a.k].g,sa=a.st||1,sb=b.st||1;if(ug<2)mergeAt(d.i,ti);else if(sa!==sb)toast('같은 별끼리 합쳐요 (★'+sa+' / ★'+sb+')');else if(sa===1){G.cells[d.i]=null;b.st=2;b.born=.4;const[x,y]=cellC(ti);fx(x,y,'fx_firework',80,.6);txt(x,y-42,U[b.k].n+' ★2!',GC[ug],17,1.2);SFX.merge();G.st.merges++}else mergeAt(d.i,ti)}else if(b&&b.k===a.k)toast('전설 이상은 합성 대신 조합 재료예요');else{G.cells[ti]=a;G.cells[d.i]=b}}});
 ['touchstart','touchmove','touchend'].forEach(ev=>cv.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));addEventListener('contextmenu',e=>e.preventDefault());addEventListener('selectstart',e=>e.preventDefault());
 cv.addEventListener('pointercancel',()=>{drag=null;aiming=false});
@@ -1162,10 +1175,10 @@ function barTap(id){if(id==='auto'){G.auto=!G.auto;G.autoT=0;G.autoSkip=G.auto?R
 
 /* ---------- 저장 ---------- */
 function saveRun(){if(!G||state!=='play'||G.r<1||G.mode==='tower'||G.mode==='daily')return;
- store.set(KR(),{r:G.r,startR:G.startR,coins:G.coins,cost:G.cost,nsum:G.nsum,upg:G.upg,kills:G.kills,cells:G.cells.map(c=>c&&(c.st>1?[c.k,c.st]:c.k)),fruits:G.fruits.map(f=>[f.t,Math.round(f.x),Math.round(f.y)]),next:G.next,next2:G.next2,st:G.st,
+ store.set(KR(),{r:G.r,startR:G.startR,coins:G.coins,cost:G.cost,nsum:G.nsum,upg:G.upg,kills:G.kills,cells:G.cells.map(c=>c&&(c.st>1||c.lock?[c.k,c.st||1,c.lock?1:0]:c.k)),fg:G.fg||0,dye:G.dye||0,fruits:G.fruits.map(f=>[f.t,Math.round(f.x),Math.round(f.y)]),next:G.next,next2:G.next2,st:G.st,
   mons:G.mons.filter(m=>!m.boss).slice(0,90).map(m=>[m.k,Math.round(m.p),Math.round(m.hp),Math.round(m.mh)]),boss:G.boss?[Math.round(G.boss.p),G.boss.hp,G.boss.mh,G.boss.boss]:null})}
 function loadRun(r){newRun(1);Object.assign(G,{r:r.r-1,startR:r.startR,coins:r.coins,cost:r.cost,nsum:r.nsum,upg:r.upg,kills:r.kills,next:r.next,next2:r.next2,st:r.st||G.st,phase:'pre',wt:3});
- G.cells=Array(20).fill(null);r.cells.forEach((k0,i)=>{const k=Array.isArray(k0)?k0[0]:k0,st=Array.isArray(k0)?k0[1]:1;if(k&&U[k])G.cells[i]={k,st,cd:0,at:0,dir:'f',flip:false,dis:0,web:0,born:0,mana:0}});
+ G.cells=Array(20).fill(null);G.fg=r.fg||0;G.dye=r.dye||0;r.cells.forEach((k0,i)=>{const k=Array.isArray(k0)?k0[0]:k0,st=Array.isArray(k0)?k0[1]:1,lk=Array.isArray(k0)&&k0[2]?1:0;if(k&&U[k])G.cells[i]={k,st,lock:lk,cd:0,at:0,dir:'f',flip:false,dis:0,web:0,born:0,mana:0}});
  G.fruits=r.fruits.map(([t,x,y])=>({t,x,y,vx:0,vy:0,r:FD[t].r,age:2,ov:0,sq:0}));
  G.mons=(r.mons||[]).filter(x=>MT[x[0]]).map(([k,p,hp,mh])=>{const d=MT[k],m=mkMon(k,mh,d.spd,d.sz);m.p=p;m.hp=hp;return m});
  if(r.boss){const b=r.boss[3];const m=mkMon(b.img,r.boss[2],30,62);m.p=r.boss[0];m.hp=r.boss[1];m.boss=b;m.skT=5;m.fly=false;G.mons.push(m);G.boss=m}}

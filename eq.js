@@ -31,7 +31,8 @@ function eqMake(g){const d=EQS[Math.floor(Math.random()*EQS.length)];const it={u
 function eqAdd(it){const inv=eqInv();inv.push(it);if(inv.length>80){const worn=new Set(Object.values(M.eq));const c=inv.filter(i=>!worn.has(i.u)).sort((a,b)=>a.g-b.g||a.lv-b.lv)[0];if(c){M.pearl+=eqSalv(c);inv.splice(inv.indexOf(c),1)}}
  if(!M.eq[it.s]){M.eq[it.s]=it.u;eqDirty()}}
 const eqSalv=it=>Math.round(6*Math.pow(1+it.g,2)*(1+it.lv*.5));
-const eqCost=it=>Math.round(30*Math.pow(1+it.g,1.5)*Math.pow(1.28,it.lv));
+const eqCostOld=(g,l)=>Math.round(30*Math.pow(1+g,1.5)*Math.pow(1.28,l)),eqCostL=(g,l)=>Math.min(eqCostOld(g,l),Math.round(30*Math.pow(1+g,1.5)*(1+.3*l+.025*l*l)));
+const eqCost=it=>eqCostL(it.g,it.lv);
 // 판 안: 몬스터 처치 시 확률 드롭
 function eqKillDrop(m,x,y){if(!G||G.mode==='tower')return;const p=m.boss?.4:.0028*(1+Math.min(3,G.r/150));if(Math.random()>=p)return;
  const it=eqMake(eqRollGrade(G.r,m.boss));eqAdd(it);G.st.eq=(G.st.eq||0)+1;if(it.g>(G.st.eqBest==null?-1:G.st.eqBest))G.st.eqBest=it.g;

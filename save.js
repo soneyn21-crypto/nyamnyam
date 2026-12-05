@@ -5,6 +5,7 @@
 // 손상본 보관: __broken (덮어쓰기 전에 원본 그대로 남김)
 // 가져오기/되돌리기 직전 상태: __pre
 const SAVE_VER=1;
+const NSX=window.SAVE_NS||'',KP='fd'+NSX+'_prof'; // 실험판은 저장 이름에 글자 하나를 더 붙여 원래 저장과 완전히 분리 (fd 앞글자는 유지)
 const SAVE={locked:false,ro:false,fails:0,lastOk:0,lastBk:0,recovered:null,notes:[],tab:null,suspend:0};
 function _fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)}
 function _lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -67,7 +68,7 @@ function saveNote(msg,ok,btns){let el=document.getElementById('savebar');if(!el)
  if(ok)setTimeout(()=>{if(el.isConnected&&el.className==='ok')el.remove()},4000)}
 // ---------- 두 탭 동시 실행 방지 ----------
 // 탭마다 번호를 두고, 저장 권한(잠금)을 가진 탭만 저장. 2초마다 갱신, 6초 넘게 소식이 없으면 끝난 탭으로 봄
-function tabLock(prof){const LK='fd2_lock_'+prof;let id=null;try{id=sessionStorage.getItem('fd_tab')}catch(e){}if(!id){id=Math.random().toString(36).slice(2);try{sessionStorage.setItem('fd_tab',id)}catch(e){}}SAVE.tab=id;
+function tabLock(prof){const LK='fd'+NSX+'2_lock_'+prof;let id=null;try{id=sessionStorage.getItem('fd_tab')}catch(e){}if(!id){id=Math.random().toString(36).slice(2);try{sessionStorage.setItem('fd_tab',id)}catch(e){}}SAVE.tab=id;
  const cur=()=>_parse(_lsGet(LK))||{};const mine=()=>cur().id===id;
  const take=()=>{try{_lsSet(LK,JSON.stringify({id,t:Date.now()}))}catch(e){}SAVE.ro=false};
  // 다른 창의 잠금이 살아 있으면 일단 저장을 멈추고, 앱을 강제 종료한 직후처럼 소식이 끊긴 잠금이면 7초 안에 조용히 넘겨받음
