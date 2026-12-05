@@ -186,7 +186,7 @@ function cardPanel(k,back){const u=U[k],own=M.un.includes(k),sh=M.sh[k]||0,rec=R
  ${rec&&!secret?`<p class="sm">만드는 법: ${rec.need.map(n=>U[n].n).join(' + ')} (판 위에서 조합)</p>`:''}
  ${own?`<p class="sm">조각 ${sh}/${shardNeed(k)} · 강화하면 공격력 +12%</p><button class="b" id="lvup" ${(sh<shardNeed(k)||M.pearl<lvCost(k))?'disabled':''}>강화 (조각 ${shardNeed(k)})</button>`:`<p class="sm">${u.g>=LEG&&u.g<HID?'고급 뽑기에서 얻을 수 있어요 (얻은 뒤 판에서 조합 가능)':u.g===HID?'비밀 조합으로 발견해요':'뽑기에서 얻을 수 있어요'}</p>`}
  ${back==='deck'&&own?`<button class="b sky" id="dk">${myTeam().includes(k)?'덱에서 빼기':'덱에 넣기'}</button>`:''}
- <button class="b mint" id="x">닫기</button>`);slot('big',ucv(k,62));
+ <button class="b mint" id="x">닫기</button>`);slot('big',ucv(k,62));if(secret){const e=document.getElementById('big');if(e)e.style.filter='brightness(0) opacity(.75)'};
  bind({x:()=>back==='gacha'?gachaPanel():back==='deck'?deckPanel():back==='codex'?codexPanel('u'):hide(),
   lvup:()=>{if(sh<shardNeed(k)||M.pearl<lvCost(k))return;M.sh[k]=sh-shardNeed(k);M.pearl-=lvCost(k);M.lv[k]=ulv(k)+1;SFX.win();saveMeta();cardPanel(k,back)},
   dk:()=>{const d=myTeam();if(d.includes(k))d.splice(d.indexOf(k),1);else{if(d.length>=5)d.pop();d.push(k)}saveMeta();SFX.coin();deckPanel()}})}
