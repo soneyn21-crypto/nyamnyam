@@ -23,12 +23,19 @@ UD.forEach((u,i)=>{u.hue=Math.round((i*137.508)%360)});
 const MART=new Set(Object.keys(MT));
 const BASE_IMG=['f0','f1','f2','f3','f4','f5','f6','f7','f8','f9','f10','m_cat','m_cat_h','web','u_rw_coin','u_rw_crown','u_rw_gift','u_ustar0','u_ustar3','u_utrophy','u_ulock','u_ic2_gear','u_foam1','u_foam2','u_st_drop','u_ic2_heart','u_ic2_star','u_ic2_drop','u_ic2_coin','u_jd_bear','u_jbc0','u_ws3',
  'fx_splash','fx_drop','fx_puff','fx_bubble','fx_spark','fx_star','fx_fire','fx_heart','fx_firework','d_sd_coral1','d_sd_kelp','d_sd_reef','d_sd_shell','d_sd_grass','d_sd_rock2','d_sea_starfish','sk_u51','sk_u51b','sk_u52','sk_u52b'];
-const IM={};
+// 이미지 메모리 관리: 필요할 때 불러오기(지연 로딩). 전투 칸에 작게 그리는 유닛·몬스터 시트는 b/ 전투용(표시 크기 이상 해상도), 도감·카드는 a/ 원본
+const IMRAW={},LAZY=/^(us|ms|uc|sk|hero|mt|ps)_/,BSET=/^(us|ms)_/;
+function imgSrc(nm){const n=skinNm(nm);if(BSET.test(n)&&window.AV&&AV['b/'+n+'.webp'])return av('b/'+n+'.webp');return src(n)}
+function lazyLoad(nm){const i=new Image();i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>warm(i))};i.src=imgSrc(nm);IMRAW[nm]=i;return i}
+const IM=new Proxy(IMRAW,{get(t,k){let v=t[k];if(v===undefined&&typeof k==='string'&&LAZY.test(k)&&(!window.AV||AV['a/'+skinNm(k)+'.webp']))v=lazyLoad(k);return v}});
+const SKPRE={"u51":["sk_crystal","sk_u51","sk_u51b"],"u54":["sk_tornado"],"u55":["sk_matcha","sk_n02"],"u56":["sk_u51","sk_u51b"],"u57":["sk_n03"],"u58":["sk_n04"],"u59":["sk_n05"],"u60":["sk_n06"],"u61":["sk_n07"],"u62":["sk_n08"],"u63":["sk_n09"],"u64":["sk_n10"],"u65":["sk_n11","sk_n11c"],"u53":["sk_n01","sk_n01b"],"u52":["sk_u52","sk_u52b"],"u41":["sk_kumiho"],"u42":["sk_haetae"],"u45":["sk_kraken","sk_tent"],"u49":["sk_buff","sk_disco","sk_dome","sk_u51","sk_u51b","sk_u52"]};
+function prefetchUnit(k){const a=IM['uc_'+k];(SKPRE[k]||[]).forEach(n=>IM[n])}
+function evictBig(){for(const k of Object.keys(IMRAW))if(/^(sk|uc|ps)_/.test(k))delete IMRAW[k]}
 function loadAll(onp){let homeU=['u52','u51','u01','u03','u06'];try{homeU=[...new Set(homeU.concat(idleTeam()))]}catch(e){}const homeM=['cat','sdragon','ladybug','axolotl','flame','bean','cryhedge','mossbot'];
- const core=BASE_IMG.concat(EXTRA_IMG,homeU.map(k=>'us_'+k),homeM.map(k=>'ms_'+k));
- const rest=[...MART].filter(k=>!homeM.includes(k)).map(k=>'ms_'+k).concat([...UART].filter(k=>!homeU.includes(k)).map(k=>'us_'+k));let n=0;
- const load=nm=>new Promise(r=>{const i=new Image();i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>{warm(i);r()})};i.onerror=()=>r();i.src=src(skinNm(nm));IM[nm]=i});
- return new Promise(res=>{core.forEach(nm=>load(nm).then(()=>{n++;onp&&onp(n/core.length);if(n===core.length){res();let j=0;const next=()=>{if(j<rest.length)load(rest[j++]).then(next)};for(let k=0;k<6;k++)next()}}))})}
+ const hj=(()=>{try{return 'hero_'+(M.heroSex==='f'?'f':'m')+'_'+myJob().id}catch(e){return 'hero_m_pat'}})();const core=BASE_IMG.concat(EXTRA_IMG.filter(n=>!/^(sk|uc|hero|ps)_/.test(n)),[hj,'hero_m','hero_f'],homeU.map(k=>'us_'+k),homeM.map(k=>'ms_'+k));
+ const rest=((typeof M!=='undefined'&&M.un)||[]).filter(k=>UART.has(k)&&!homeU.includes(k)).map(k=>'us_'+k);let n=0;
+ const load=nm=>new Promise(r=>{const i=new Image();i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>{warm(i);r()})};i.onerror=()=>r();i.src=imgSrc(nm);IMRAW[nm]=i});
+ return new Promise(res=>{core.forEach(nm=>load(nm).then(()=>{n++;onp&&onp(n/core.length);if(n===core.length){res();let j=0;const next=()=>{if(j<rest.length)load(rest[j++]).then(next)};for(let k=0;k<3;k++)next()}}))})}
 const WC=document.createElement('canvas');WC.width=WC.height=8;const WX=WC.getContext('2d');function warm(i){try{if(i&&i.width)WX.drawImage(i,0,0,8,8)}catch(e){}}
 function warmTower(){(M.deck||[]).flat().forEach(k=>warm(IM['us_'+k]));BOSS_ORDER.slice(0,6).forEach(k=>BOSS[k]&&warm(IM['ms_'+BOSS[k].img]))}
 const av=p=>p+(window.AV&&AV[p]?'?'+AV[p]:'');
@@ -909,7 +916,7 @@ function unitAura(c,x,y,g,seed,s,t){const TT=t==null?T:t;const col=auraCol(g),ke
  if(!M.lowfx){const n=g>=7?6:4;for(let k=0;k<n;k++){const ph=(TT*.6+k/n+seed*.37)%1,px=x+Math.sin(k*2.4+seed)*R*.55,py=y+R*.5-ph*R*1.4;c.globalAlpha=(1-ph)*(g>=7?.9:.7);c.fillStyle=k%2?'#fff':col;c.beginPath();c.arc(px,py,(g>=7?2.4:1.8)*s*(1-ph*.5),0,7);c.fill()}
   if(g>=7){c.globalAlpha=.35+.2*Math.sin(TT*4+seed);c.strokeStyle=col;c.lineWidth=2*s;c.beginPath();c.ellipse(x,y+R*.55,R*.8,R*.22,0,0,7);c.stroke()}}
  c.restore()}
-function drawUnit(c,x,y,sc,i){const u=U[c.k],g=u.g;
+function drawUnit(c,x,y,sc,i){const u=U[c.k],g=u.g;if(!c.pf){c.pf=1;if(g>=4)prefetchUnit(c.k)}
  if(i!=null&&drag&&drag.moved){const dc=G.cells[drag.i];if(dc&&dc.k===c.k&&drag.i!==i&&g<LEG&&(g<2||(dc.st||1)===(c.st||1))){cx.beginPath();cx.arc(x,y,32+Math.sin(T*10)*3,0,7);cx.strokeStyle='#ffb000';cx.lineWidth=4;cx.stroke()}}
  pedDraw(g,u.hue,x,y);
  if(g>=5)unitAura(cx,x,y-14,g,i||0,1);

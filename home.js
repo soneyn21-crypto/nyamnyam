@@ -41,7 +41,7 @@ function unlockAll(){if(!['주형','다영'].includes(PROF))return;let ch=0;cons
  M.pets=M.pets||{};(typeof PETS!=='undefined'?PETS:[]).forEach(p=>{if(!M.pets[p.id]){M.pets[p.id]=1;ch=1}});
  if(!M.eqMt&&typeof MOUNTS!=='undefined'){M.eqMt=MOUNTS[MOUNTS.length-1].id;ch=1}if(!M.eqWg&&typeof WINGS!=='undefined'){M.eqWg=WINGS[WINGS.length-1].id;ch=1}
  if(ch)saveMeta()}
-function home(){state='home';paused=true;hide();HOME.classList.add('on');questDay();unlockAll();if(AC)bgm('home');
+function home(){state='home';paused=true;hide();HOME.classList.add('on');questDay();if(typeof evictBig==='function')evictBig();unlockAll();if(AC)bgm('home');
  setTimeout(()=>{if(state==='home'&&!ov.classList.contains('on'))gearToast()},900);
  let run=store.get(KR());if(run&&!(run.r>=1)){run=null;store.set(KR(),null)}const qdot=QUESTS.some(q=>(M.q.p[q.k]||0)>=q.goal&&!M.q.c[q.id])||ACH.some(a=>M.best>=a.r&&!M.ach.includes(a.r));
  HOME.innerHTML=`<div class="top">${curHTML()}</div><div class="logo jl" data-t="냠냠 디펜스">냠냠 디펜스</div><button class="who" id="h_who">${PROF==='주형'?'🐻':'🐰'} ${PROF} · 바꾸기</button><div class="pow" id="h_pow">⚔️ 전투력 <b>${fmt(totalPower())}</b></div><div class="sm">최고 라운드 ${M.best} · 정복한 맵 ${M.maps}/10</div>
