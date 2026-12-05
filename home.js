@@ -55,13 +55,13 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
  <button class="go" id="h_go">출발!<small>${run?'새로 시작하면 이어하기 기록은 사라져요':'과일 서리꾼을 막으러 가요'}</small></button>
- <div style="display:flex;gap:8px;margin-top:6px">${isApp()?'':'<button class="b yel" id="h_inst" style="min-height:36px;font-size:14px">앱 설치</button>'}<button class="b gray" id="h_snd" style="min-height:36px;font-size:14px">🔊 소리·화면</button></div>`;
+ <div style="display:flex;gap:8px;margin-top:6px">${isApp()?'':'<button class="b yel" id="h_inst" style="min-height:36px;font-size:14px">앱 설치</button>'}<button class="b gray" id="h_snd" style="min-height:36px;font-size:14px">🔊 소리·화면</button></div><button class="b" id="h_rpg" style="margin-top:8px;width:100%;min-height:52px;font-size:18px;background:linear-gradient(#6a3fbf,#3a1f7a);color:#ffe9a8;box-shadow:0 4px 0 #22104a,inset 0 0 0 2px #c79bff">⚔️ 신수 원정 <small style="font-size:12px;opacity:.85">RPG 시험판</small></button>`;
  const st=document.getElementById('stage');const r=st.getBoundingClientRect();
  if(new Date().getHours()>=19||new Date().getHours()<6)st.classList.add('night');
  stageAnim(st);
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
  setTimeout(()=>['eq','pet','mt','wg'].forEach(k=>{const e=document.getElementById('hc_'+k);if(e)e.onclick=ev=>{ev.stopPropagation();au();SFX.click();heroPanel(k)}}),0);
- bind({h_hero:()=>heroPanel('st'),h_daily:()=>startPanel(true),h_psk:pskPanel,h_pow:powPanel,h_mail:mailPanel,h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>sndPanel(home)});
+ bind({h_hero:()=>heroPanel('st'),h_daily:()=>startPanel(true),h_psk:pskPanel,h_pow:powPanel,h_mail:mailPanel,h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>sndPanel(home),h_rpg:()=>{saveMeta();location.href='rpg.html'}});
 }
 
 /* ---------- 홈 무대 연출: 유닛이 몬스터를 막는 작은 장면 ---------- */
@@ -512,7 +512,7 @@ function skinPanel(){M.skins=M.skins||[];M.skin=M.skin||{};const draw=()=>{
  <p class="sm">스킨을 쓰면 게임판 · 사냥터 · 보스 탑 · 등장 컷인 모두 이 모습으로 나와요<br>가진 스킨 ${M.skins.length}개 · 친구 공격력 <b>+${Math.round(M.skins.length*SKIN_B*100)}%</b></p>
  <div class="skg">${SKINS.map(s=>{const u=U[s.k],own=M.skins.includes(s.id),on=M.skin[s.k]===s.id,can=M.gem>=s.p;
   return`<div class="skc ${on?'on':''}"><div class="skv"><img src="${src('uc_'+s.id)}" alt=""><img class="sko" src="${src('uc_'+s.k)}" alt=""></div><b>${s.n}</b><small>${gnH(u.g)} ${u.n}</small><small class="skd">${s.d}</small>
-  ${own?`<button class="b ${on?'gray':'mint'}" id="k_${s.id}">${on?'원래대로':'쓰기'}</button>`:`<button class="b yel" id="k_${s.id}" ${can?'':'disabled'}>💎 ${s.p}</button>`}</div>`}).join('')}</div>
+  ${own?`<button class="b ${on?'gray':'mint'}" id="k_${s.id}">${on?'원래대로':'쓰기'}</button>`:`<button class="b yel" id="k_${s.id}" ${can?'':'disabled'}><img class="icg" src="${src('ui_gem')}" alt="">${s.p}</button>`}</div>`}).join('')}</div>
  <p class="sm">작은 그림은 원래 모습이에요</p><button class="b mint" id="x">닫기</button>`,'skin');
  const m={x:()=>shopPanel()};SKINS.forEach(s=>m['k_'+s.id]=()=>{const own=M.skins.includes(s.id);
   if(!own){if(M.gem<s.p)return;M.gem-=s.p;M.skins.push(s.id);skinSet(s.k,s.id);SFX.win();G&&toast(s.n+' 스킨을 입었어요!')}
