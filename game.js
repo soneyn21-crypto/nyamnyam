@@ -46,13 +46,17 @@ function applyTheme(id){if(!THEMES[id])id='fruit';M.theme=id;for(let t=0;t<11;t+
 const themeV=k=>Object.keys(THEMES).filter(t=>(M.themes||['fruit']).includes(t)).reduce((s,t)=>s+(THEMES[t].bv[k]||0),0);
 
 /* ---------- 저장 ---------- */
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// 저장 창구: 메타는 save.js 안전망을 거치고, 잠김·다른 창·측정 중에는 아무것도 쓰지 않음
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+ set(k,v){if(k!=='fd_prof'&&(SAVE.locked||SAVE.ro||SAVE.suspend))return false;if(typeof KM==='function'&&k===KM()&&v&&typeof v==='object')return writeMetaSafe(k,v);
+  try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){saveFail('저장 공간이 부족해서 진행 중인 판을 저장하지 못했어요');return false}},
+ del(k){if(SAVE.locked||SAVE.ro||SAVE.suspend)return;try{localStorage.removeItem(k)}catch(e){}}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 // 프로필(같은 폰에서 각자 저장): 주형·다영. 예전 저장분은 주형으로 옮김
-const PROFS=['주형','다영'];let PROF=store.get('fd_prof')||'주형';if(!PROFS.includes(PROF))PROF='주형';
+const PROFS=['주형','다영'];let PROF=store.get('fd_prof')||'주형';if(!PROFS.includes(PROF))PROF='주형';tabLock(PROF);
 if(store.get('fd2_meta')&&!store.get('fd2_meta_주형')){store.set('fd2_meta_주형',store.get('fd2_meta'));if(store.get('fd2_run'))store.set('fd2_run_주형',store.get('fd2_run'))}
 const KM=()=>'fd2_meta_'+PROF,KR=()=>'fd2_run_'+PROF;
-let M=store.get(KM());
+let M=loadMetaSafe(KM());
 function defMeta(){return{pearl:0,gem:5,shell:0,un:START_UNLOCK.slice(),lv:{},deck:[['u01','u02','u03'],['u11','u12','u13'],['A39','A41'],['u21','u22'],['u32','u33']],tk:{n:10,g:1},sh:{},best:0,maps:0,found:[],deco:[],q:{day:'',p:{},c:{}},ach:[],mini:{day:'',n:0},runs:0,seenMon:{},mute:false}}
 if(!M)M=defMeta();else M=Object.assign(defMeta(),M);
 // 예전 설정창이 화질을 퀘스트 저장칸(M.q)에 덮어쓰던 문제 정리 → 화질은 M.gq로
@@ -65,6 +69,12 @@ if(!M.gfx)M.gfx=M.lowfx?'lo':M.autoq===false?(M.gq==='mid'?'mid':M.gq==='lo'?'lo
 if(M.deck.length===4)M.deck=[M.deck[0],M.deck[1],['A39','A41'],M.deck[2],M.deck[3]];['A39','A41'].forEach(k=>{if(!M.un.includes(k))M.un.push(k)});if(!M.tk)M.tk={n:10,g:1};if(!M.bonus1){M.bonus1=1;M.tk.n+=10;M.tk.g+=1;M.gem+=10}if(!M.sh)M.sh={};if(!M.themes)M.themes=['fruit'];
 START_UNLOCK.forEach(k=>{if(!M.un.includes(k))M.un.push(k)});M.un=M.un.filter(k=>U[k]);M.deck=M.deck.map((d,g)=>{const f=d.filter(k=>U[k]&&U[k].g===g);return f.length?f:UD.filter(u=>u.g===g&&M.un.includes(u.id)).slice(0,DECK_SLOTS[g]).map(u=>u.id)});
 function saveMeta(){store.set(KM(),M)}
+// 저장 형식 버전: 버전마다 변환을 순서대로 (v0→v1: 예전 즉석 변환은 위 시작 코드가 이미 처리, 표시만 올림)
+const SAVE_MIG=[m=>{}];for(let v=M.sv||0;v<SAVE_VER;v++){try{SAVE_MIG[v](M)}catch(e){console.error(e)}}
+addEventListener('pagehide',()=>{try{if(state==='play')saveRun();saveMeta()}catch(e){}});
+setTimeout(saveBoot,400);
+function saveBoot(){if(SAVE.locked){saveNote('저장 데이터가 손상됐고 백업도 없어 자동 저장을 멈췄어요. 저장 코드가 있으면 붙여넣어 복구하세요.',0,[['저장 코드로 복구',()=>{if(typeof savePanel==='function')savePanel(()=>home(),'import')}],['새로 시작',()=>{if(confirm('손상된 저장은 따로 보관하고 새로 시작할까요?')){SAVE.locked=false;document.getElementById('savebar').remove();saveMeta()}}]]);return}
+ if(SAVE.recovered){const r=SAVE.recovered,d=new Date(r.ts);saveNote(r.why+' → '+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' 백업으로 자동 복구했어요',1);saveMeta()}}
 function questDay(){if(M.q.day!==today())M.q={day:today(),p:{},c:{}};if(M.mini.day!==today())M.mini={day:today(),n:0}}
 function qadd(k,v,max){questDay();if(max)M.q.p[k]=Math.max(M.q.p[k]||0,v);else M.q.p[k]=(M.q.p[k]||0)+v}
 const decoV=b=>M.deco.reduce((a,id)=>{const d=DECO.find(x=>x.id===id);return a+(d&&d.b===b?d.v:0)},0);
@@ -1126,5 +1136,26 @@ setInterval(()=>{if(state==='play'&&G&&!paused)saveRun()},8000);
 /* ---------- 루프 ---------- */
 let last=performance.now();
 const PF={n:0,s:0};
+// ---------- 실기기 성능 진단 (설정 > 성능 측정) : 켰을 때만 기록, 게임 수치·저장과 무관 ----------
+const PERF={on:false,fr:[],up:[],dr:[],di:0,frames:0,hud:null,t:0};
+function perfRec(f,u,d){const P=PERF;if(P.fr.length>=600){P.fr.shift();P.up.shift();P.dr.shift()}P.fr.push(f);P.up.push(u);P.dr.push(d);P.frames++;
+ if(P.hud&&performance.now()-P.t>500){P.t=performance.now();const s=perfStats(120);P.hud.textContent=`${s.fps}fps · 최저1% ${s.low}fps · 프레임 ${s.f50}/${s.f95}ms · 계산 ${s.u50} · 그리기 ${s.d50}ms · 그림호출 ${s.di}`}}
+function _q(a,p){if(!a.length)return 0;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(b.length*p))]}
+function perfStats(n){const P=PERF,fr=P.fr.slice(-n),up=P.up.slice(-n),dr=P.dr.slice(-n),avg=fr.reduce((a,b)=>a+b,0)/(fr.length||1),r=x=>Math.round(x*10)/10;
+ return {fps:r(1000/(avg||1)),low:r(1000/(_q(fr,.99)||1)),f50:r(_q(fr,.5)),f95:r(_q(fr,.95)),u50:r(_q(up,.5)),u95:r(_q(up,.95)),d50:r(_q(dr,.5)),d95:r(_q(dr,.95)),di:Math.round(P.di/Math.max(1,P.frames))}}
+function perfOn(on){PERF.on=on;PERF.fr=[];PERF.up=[];PERF.dr=[];PERF.di=0;PERF.frames=0;const C=CanvasRenderingContext2D.prototype;
+ if(on&&!C._di0){C._di0=C.drawImage;C.drawImage=function(){PERF.di++;return C._di0.apply(this,arguments)}}if(!on&&C._di0){C.drawImage=C._di0;delete C._di0}
+ if(on&&!PERF.hud){const h=document.createElement('div');h.id='perfhud';document.body.appendChild(h);PERF.hud=h}if(!on&&PERF.hud){PERF.hud.remove();PERF.hud=null}}
+function imgMB(){let s=0,n=0;for(const k of Object.keys(IMRAW)){const i=IMRAW[k];if(i&&i.naturalWidth){s+=i.naturalWidth*i.naturalHeight*4;n++}}let l=0;_lb.forEach(e=>l+=e.cv.width*e.cv.height*4);return {img:Math.round(s/1e6),n,label:Math.round(l/1e6)}}
+function devInfo(){const n=navigator;return {ua:n.userAgent,mem:n.deviceMemory||'?',cpu:n.hardwareConcurrency||'?',dpr:devicePixelRatio,scr:screen.width+'x'+screen.height,canvas:cv.width+'x'+cv.height,gfx:M.gfx+(M.autoLite?'(가볍게 전환됨)':''),gq:M.gq,heap:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6)+'MB':'측정불가'}}
+// 표준 측정: 같은 장면(60R · 유닛 16 · 몬스터 40 · 간식 30 · 2초마다 궁극기)을 20초 돌림. 끝나면 측정 전 상태로 되돌리고 저장하지 않음
+function benchRun(done,sec){sec=sec||20;const snap=JSON.stringify(M),runSnap=localStorage.getItem(KR());SAVE.suspend++;perfOn(true);const was=PERF.hud;
+ newRun(60);G.bench=1;const pool=['u63','u64','u65','u62','u59','u58','u57','u55','u45','u42','u41','u23','u53','u60','u61','u56'];pool.forEach((k,i)=>{if(U[k])putUnit(i,k,1)});
+ G.wt=1e9;for(let i=0;i<40;i++){const m=mkMon('bean',9e12,22,40);m.p=40+i*14;G.mons.push(m)}for(let i=0;i<30;i++)G.fruits.push({t:i%7,x:40+(i*37)%320,y:560+Math.floor(i/9)*30,vx:0,vy:0,r:FD[i%7].r,age:2,ov:0,sq:0});
+ hide();state='play';paused=false;G.cnt=0;const t0=performance.now();let k=0;
+ const tick=()=>{if(!G||!G.bench||paused||state!=='play'){end(true);return}const el=(performance.now()-t0)/1000;if(el>k*2){k++;for(let j=0;j<2;j++){const i=Math.floor(Math.random()*16);if(G.cells[i])try{castSkill(i)}catch(e){}}}
+  if(el<sec)setTimeout(tick,100);else end(false)};
+ const end=(cancel)=>{const st=perfStats(9999),mb=imgMB(),dv=devInfo();try{M=JSON.parse(snap)}catch(e){}if(runSnap!=null)try{localStorage.setItem(KR(),runSnap)}catch(e){}applyGfx();fit();G=null;state='home';paused=true;SAVE.suspend--;perfOn(false);done&&done({cancel,st,mb,dv,sec})};
+ setTimeout(()=>{PERF.fr=[];PERF.up=[];PERF.dr=[];PERF.di=0;PERF.frames=0;tick()},1500)}
 // 간식 방향: 아래에서 쏘아 올리기 = 통을 위아래로 뒤집어 그리기만 함 (물리·판정·밸런스 그대로)
-function jy(y){return M.fup?JT+JB-y:y}function loop(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;if(state==='play'&&!paused&&raw<.2){PF.n++;PF.s+=raw;if(PF.n>=120){if(M.autoq!==false){const fps=PF.n/PF.s;if(fps<38&&DPRMAX>1.75&&(devicePixelRatio||1)>2){DPRMAX-=.5;fit()}else if(fps<26&&M.gfx==='auto'&&!M.lowfx){M.lowfx=true;M.autoLite=true}else if(fps>52&&M.autoLite){M.lowfx=false;M.autoLite=false}else if(fps>55&&DPRMAX<3){DPRMAX=Math.min(3,DPRMAX+.5);fit()}}PF.n=PF.s=0}}if(state==='play'&&!paused&&G){if(G.cnt>0){G.cnt-=dt;T+=dt}else update(dt)}else T+=dt;try{draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+function jy(y){return M.fup?JT+JB-y:y}function loop(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;if(state==='play'&&!paused&&raw<.2){PF.n++;PF.s+=raw;if(PF.n>=120){if(M.autoq!==false){const fps=PF.n/PF.s;if(fps<38&&DPRMAX>1.75&&(devicePixelRatio||1)>2){DPRMAX-=.5;fit()}else if(fps<26&&M.gfx==='auto'&&!M.lowfx){M.lowfx=true;M.autoLite=true}else if(fps>52&&M.autoLite){M.lowfx=false;M.autoLite=false}else if(fps>55&&DPRMAX<3){DPRMAX=Math.min(3,DPRMAX+.5);fit()}}PF.n=PF.s=0}}const _t0=PERF.on?performance.now():0;if(state==='play'&&!paused&&G){if(G.cnt>0){G.cnt-=dt;T+=dt}else update(dt)}else T+=dt;const _t1=PERF.on?performance.now():0;try{draw()}catch(e){console.error(e)}if(PERF.on)perfRec(raw*1000,_t1-_t0,performance.now()-_t1);requestAnimationFrame(loop)}

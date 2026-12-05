@@ -477,10 +477,12 @@ function sndPanel(back){const v=x=>Math.round((x==null?1:x)*100);
  <button class="b ${M.mute?'':'gray'}" id="mu">${M.mute?'소리 켜기':'모두 끄기'}</button><h2 style="margin-top:10px">화면</h2>
  <div class="row" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%">그래픽<small id="gfxd">${GFXD[M.gfx||'auto']}</small></div><div class="segs">${['auto','lo','mid','hi'].map(q=>`<button class="b ${(M.gfx||'auto')===q?'yel':'gray'}" id="g_${q}">${{auto:'자동',lo:'낮음',mid:'보통',hi:'높음'}[q]}</button>`).join('')}</div></div>
  <div class="row" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%">간식 방향<small>그림만 뒤집혀요 · 간식 크기·속도·합성 규칙은 똑같아요</small></div><div class="segs two"><button class="b ${M.fup?'gray':'yel'}" id="fd_dn">위에서 떨어뜨리기</button><button class="b ${M.fup?'yel':'gray'}" id="fd_up">아래에서 쏘아 올리기</button></div></div>
+ <div class="row"><div class="t">저장 관리<small>저장 코드·파일로 옮기기 · 백업에서 되돌리기</small></div><button class="b sky" id="svm" style="min-width:70px">열기</button></div>
+ <div class="row"><div class="t">성능 측정<small>폰에서 얼마나 부드러운지 재요 (저장에 영향 없음)</small></div><button class="b sky" id="pfm" style="min-width:70px">열기</button></div>
  <div class="row"><div class="t">자동 궁극기<small>캐릭터 궁극기를 기력이 차면 알아서 써요</small></div><button class="b ${M.autoPS?'yel':'gray'}" id="aps" style="min-width:70px">${M.autoPS?'켜짐':'꺼짐'}</button></div>
  <button class="b mint" id="x">닫기</button>`);
  const on=(id,k)=>{const e=document.getElementById(id);e.oninput=()=>{M[k]=e.value/100;document.getElementById(id+'n').textContent=e.value;if(M.mute){M.mute=false}bgmMute();if(k==='vs')SFX.coin()};e.onchange=saveMeta};on('vb','vb');on('vs','vs');
- const rq=()=>{saveMeta();if(typeof fit==='function')fit();sndPanel(back)};bind({g_auto:()=>{applyGfx('auto');rq()},g_lo:()=>{applyGfx('lo');rq()},g_mid:()=>{applyGfx('mid');rq()},g_hi:()=>{applyGfx('hi');rq()},fd_dn:()=>{M.fup=false;rq()},fd_up:()=>{M.fup=true;rq()},aps:()=>{M.autoPS=!M.autoPS;rq()},mu:()=>{M.mute=!M.mute;saveMeta();bgmMute();sndPanel(back)},x:()=>{saveMeta();back()}})}
+ const rq=()=>{saveMeta();if(typeof fit==='function')fit();sndPanel(back)};bind({g_auto:()=>{applyGfx('auto');rq()},g_lo:()=>{applyGfx('lo');rq()},g_mid:()=>{applyGfx('mid');rq()},g_hi:()=>{applyGfx('hi');rq()},fd_dn:()=>{M.fup=false;rq()},fd_up:()=>{M.fup=true;rq()},aps:()=>{M.autoPS=!M.autoPS;rq()},svm:()=>savePanel(()=>sndPanel(back)),pfm:()=>perfPanel(()=>sndPanel(back)),mu:()=>{M.mute=!M.mute;saveMeta();bgmMute();sndPanel(back)},x:()=>{saveMeta();back()}})}
 
 function lvAllPlan(){const lv={...M.lv},sh={...M.sh};let pearl=M.pearl,n=0;const L=(k)=>lv[k]||1;
  for(let guard=0;guard<500;guard++){let best=null,bc=1e18;for(const k of M.un){if(!U[k])continue;const need=2+L(k)*2,cost=0;if((sh[k]||0)>=need&&pearl>=cost&&cost<bc){bc=cost;best=[k,need,cost]}}
@@ -530,3 +532,50 @@ function skinPanel(){M.skins=M.skins||[];M.skin=M.skin||{};const draw=()=>{
  const m={x:()=>shopPanel()};SKINS.forEach(s=>m['k_'+s.id]=()=>{const own=M.skins.includes(s.id);
   if(!own){if(M.gem<s.p)return;M.gem-=s.p;M.skins.push(s.id);skinSet(s.k,s.id);SFX.win();G&&toast(s.n+' 스킨을 입었어요!')}
   else if(M.skin[s.k]===s.id)skinSet(s.k,null);else skinSet(s.k,s.id);saveMeta();draw()});bind(m)};draw()}
+
+/* ---------- 저장 관리 ---------- */
+function _fmtT(ts){if(!ts)return '-';const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function _sumTxt(m){const s=metaSum(m);return `진주 ${fmt(s.pearl)} · 보석 ${fmt(s.gem)} · 최고 ${s.best}R · 카드 ${s.cards}장`}
+function _dl(name,text){const b=new Blob([text],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function _copy(t,ok){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();if(r)ok();else toast2('복사가 안 돼요 · 파일로 내보내기를 써 주세요')})}
+function savePanel(back,mode){back=back||home;const st=SAVE.locked?'<b style="color:#d23">멈춤 (손상·복구 실패)</b>':SAVE.ro?'<b style="color:#d23">다른 창에서 실행 중</b>':SAVE.fails?'<b style="color:#d23">저장 실패 중</b>':'<b style="color:#22a06b">정상</b>';
+ const bks=[['__bk1','최근 백업'],['__bk2','이전 백업'],['__boot','이번 실행 시작'],['__pre','가져오기·되돌리기 직전']].map(([k,n])=>[k,n,readBk(KM()+k)]).filter(x=>x[2]);
+ const raw=localStorage.getItem(KM())||'';
+ show(`<h2>저장 관리</h2><div class="row" style="flex-direction:column;align-items:stretch;text-align:left"><small>상태 ${st} · 마지막 저장 ${_fmtT(SAVE.lastOk)} · 형식 v${SAVE_VER} · ${(raw.length/1024).toFixed(1)}KB</small><small>${_sumTxt(M)} (${PROF})</small></div>
+ <p class="sm">폰을 바꾸거나 브라우저 데이터를 지우기 전에 저장 코드나 파일을 꼭 받아 두세요.</p>
+ <div class="segs two"><button class="b yel" id="sv_cp">저장 코드 복사</button><button class="b yel" id="sv_ex">파일로 내보내기</button></div>
+ <div class="segs two" style="margin-top:6px"><button class="b sky" id="sv_im">코드 붙여넣기</button><button class="b sky" id="sv_fi">파일에서 가져오기</button></div><input type="file" id="sv_file" accept=".json,.txt,application/json,text/plain" style="display:none">
+ <div id="sv_box"></div>
+ ${bks.length?`<h2 style="margin-top:10px;font-size:18px">백업에서 되돌리기</h2>${bks.map(([k,n,b])=>`<div class="row"><div class="t">${n} · ${_fmtT(b.ts)}<small>${_sumTxt(b.m)}</small></div><button class="b gray" id="rb${k}" style="min-width:64px">되돌리기</button></div>`).join('')}`:''}
+ <button class="b mint" id="x">닫기</button>`);
+ const box=document.getElementById('sv_box');
+ const code=()=>makeCode(PROF,M,store.get(KR()));
+ const preview=r=>{if(r.err){box.innerHTML=`<p class="sm" style="color:#d23">${r.err}</p>`;return}const o=r.ok,dd=new Date(o.ts||0);
+  box.innerHTML=`<div class="row" style="flex-direction:column;align-items:stretch;text-align:left;box-shadow:0 0 0 2px #ffbf2f inset"><b>가져올 저장 (${o.p||'?'} · ${_fmtT(o.ts)})</b><small>${_sumTxt(o.m)}${o.run?' · 하던 판 '+o.run.r+'R':''}</small><b style="margin-top:4px">지금 저장 (${PROF})</b><small>${_sumTxt(M)}</small><small style="color:#a0602a">지금 저장은 "가져오기·되돌리기 직전" 백업으로 따로 남아요</small><div class="segs two"><button class="b yel" id="sv_ok">이 저장으로 바꾸기</button><button class="b gray" id="sv_no">취소</button></div></div>`;
+  document.getElementById('sv_no').onclick=()=>{box.innerHTML=''};
+  document.getElementById('sv_ok').onclick=()=>{if(SAVE.ro){toast2('다른 창에서 실행 중이라 바꿀 수 없어요');return}const e=applyImport(KM(),KR(),o);if(e){box.innerHTML=`<p class="sm" style="color:#d23">${e}</p>`;return}SAVE.suspend++;SAVE.locked=false;toast2('저장을 바꿨어요 · 다시 시작해요');setTimeout(()=>location.reload(),700)}};
+ const m={x:back,
+  sv_cp:()=>_copy(code(),()=>toast2('저장 코드를 복사했어요 · 메모장이나 카톡 나에게 보내기에 붙여 두세요')),
+  sv_ex:()=>{const d=new Date(),nm=`냠냠디펜스_저장_${PROF}_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.json`;_dl(nm,JSON.stringify({sv:SAVE_VER,p:PROF,ts:Date.now(),code:code()}));toast2('파일을 내려받았어요')},
+  sv_im:()=>{box.innerHTML=`<textarea id="sv_ta" rows="4" style="width:100%;box-sizing:border-box;border-radius:12px;border:2px solid #f0cf95;padding:8px;font:12px monospace" placeholder="NYAM1. 으로 시작하는 저장 코드를 붙여넣어 주세요"></textarea><button class="b yel" id="sv_go" style="width:100%">확인</button>`;document.getElementById('sv_go').onclick=()=>preview(readCode(document.getElementById('sv_ta').value))},
+  sv_fi:()=>document.getElementById('sv_file').click()};
+ bks.forEach(([k,n,b])=>m['rb'+k]=()=>preview({ok:{sv:b.sv,p:PROF,ts:b.ts,m:b.m,run:null}}));
+ bind(m);
+ document.getElementById('sv_file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>2e6){preview({err:'파일이 너무 커요'});return}const rd=new FileReader();rd.onload=()=>{const t=String(rd.result||'');const o=(()=>{try{return JSON.parse(t)}catch(e){return null}})();preview(o&&o.code?readCode(o.code):readCode(t))};rd.readAsText(f)};
+ if(mode==='import')m.sv_im()}
+/* ---------- 성능 측정 ---------- */
+function perfPanel(back,res){back=back||home;const dv=devInfo(),mb=imgMB();
+ const rep=res&&!res.cancel?`[냠냠디펜스 성능 측정 ${new Date().toLocaleString()}]
+기기 ${dv.ua}
+메모리 ${dv.mem}GB · 코어 ${dv.cpu} · 화면배율 ${dv.dpr} · 화면 ${dv.scr} · 캔버스 ${res.dv.canvas}
+그래픽 ${res.dv.gfx} (선명도 ${res.dv.gq})
+평균 ${res.st.fps}fps · 최저1% ${res.st.low}fps · 프레임 중앙 ${res.st.f50}ms / 95% ${res.st.f95}ms
+계산 ${res.st.u50}/${res.st.u95}ms · 그리기 ${res.st.d50}/${res.st.d95}ms · 그림호출 ${res.st.di}/프레임
+이미지 ${res.mb.img}MB (${res.mb.n}장) · 글자캐시 ${res.mb.label}MB · 힙 ${res.dv.heap}`:'';
+ show(`<h2>성능 측정</h2><p class="sm">같은 전투 장면을 20초 동안 돌려 부드러움을 재요. 측정이 끝나면 원래대로 돌아오고 저장·보상에는 아무 영향이 없어요.</p>
+ <div class="row" style="flex-direction:column;align-items:stretch;text-align:left"><small>${dv.mem}GB · ${dv.cpu}코어 · 배율 ${dv.dpr} · 그래픽 ${dv.gfx}</small><small>지금 이미지 ${mb.img}MB · 글자캐시 ${mb.label}MB · 힙 ${dv.heap}</small></div>
+ ${rep?`<textarea readonly rows="8" style="width:100%;box-sizing:border-box;border-radius:12px;border:2px solid #f0cf95;padding:8px;font:11px/1.35 monospace">${rep}</textarea><button class="b yel" id="pf_cp" style="width:100%">결과 복사</button>`:res&&res.cancel?'<p class="sm" style="color:#d23">측정이 중간에 멈췄어요 (일시정지·나가기)</p>':''}
+ <div class="segs two"><button class="b yel" id="pf_go">표준 측정 20초</button><button class="b ${PERF.on?'yel':'gray'}" id="pf_hud">실시간 표시 ${PERF.on?'끄기':'켜기'}</button></div>
+ <p class="sm">실시간 표시는 화면 왼쪽 아래에 fps를 띄워요. 실제 게임을 하면서 버벅이는 장면을 확인할 때 써요.</p>
+ <button class="b mint" id="x">닫기</button>`);
+ bind({x:back,pf_go:()=>{toast2('측정 시작 · 20초 동안 화면을 건드리지 마세요');setTimeout(()=>benchRun(r=>{home();perfPanel(back,r)}),300)},pf_hud:()=>{perfOn(!PERF.on);perfPanel(back,res)},pf_cp:()=>_copy(rep,()=>toast2('결과를 복사했어요'))})}
