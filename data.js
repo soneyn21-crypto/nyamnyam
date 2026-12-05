@@ -37,7 +37,7 @@ const UD=[
  // 영웅
  {id:'u21',n:'바나나 쌍검 원숭이',g:2,t:'fruit',dmg:60,rate:1.3,sp:'aoe',r:46,p:'fx_spark',d:'초승달 참격 · 범위'},
  {id:'u22',n:'파인애플 록스타',g:2,t:'wild',dmg:55,rate:1,sp:'chain',n2:4,p:'fx_spark',d:'번개 음파 · 4마리 연쇄'},
- {id:'u23',n:'칠리 아기용',g:2,t:'wild',dmg:45,rate:1.2,sp:'burnAoe',r:50,p:'fx_fire',d:'불덩이 브레스 · 범위 화상'},
+ {id:'u23',n:'칠리 아기용',g:2,t:'wild',dmg:45,rate:1.2,sp:'burnAoe',r:50,p:'fx_fire',d:'패시브: 용암 모드 — 스킬을 쓰면 8초간 용암 화룡으로 변신 (공격력 ×2 · 공속 +40% · 주변 적 화상) · 불덩이 브레스 · 범위 화상'},
  {id:'u24',n:'사이보그 사마귀',g:2,t:'mecha',dmg:80,rate:.9,sp:'armorBreak',p:'fx_spark',d:'X자 베기 · 방어력 파괴'},
  {id:'u25',n:'선인장 건슬링거',g:2,t:'wild',dmg:30,rate:3,sp:'single',p:'fx_star',d:'가시 총알 난사'},
  {id:'u26',n:'장수풍뎅이 기사',g:2,t:'wild',dmg:110,rate:.7,sp:'pierce',push:30,p:'fx_puff',d:'뿔창 돌진 · 관통+밀치기'},
@@ -47,7 +47,7 @@ const UD=[
  {id:'u30',n:'종이비행기 생쥐',g:2,t:'sky',dmg:60,rate:1.1,sp:'multi',n2:2,aa:1,air:1,p:'fx_fire',d:'크레용 미사일 · 비행 피해 2배'},
  // 전설 (스킬)
  {id:'u31',n:'장미 백조 검객',g:3,t:'magic',dmg:190,rate:1,sp:'aoe',r:50,sk:'storm',sm:6,p:'fx_heart',d:'스킬: 장미 꽃잎 폭풍 (넓은 범위 큰 피해)'},
- {id:'u32',n:'달빛 여우 무녀',g:3,t:'magic',dmg:230,rate:.9,sp:'single',sk:'beam',sm:15,p:'fx_star',d:'스킬: 달빛 광선 (가장 강한 적에게 초강력)'},
+ {id:'u32',n:'달빛 여우 무녀',g:3,t:'magic',dmg:230,rate:.9,sp:'single',pas:'gCrit',pv:0.04,sk:'beam',sm:15,p:'fx_star',d:'패시브: 모든 유닛 치명타 +4% · 스킬: 달빛 광선 (가장 강한 적에게 초강력)'},
  {id:'u33',n:'단풍 쿵푸 판다',g:3,t:'wild',dmg:170,rate:1.1,sp:'pierce',sk:'wave',sm:5,p:'fx_fire',d:'스킬: 단풍 파도 (한 줄 전체 피해+밀어냄)'},
  {id:'u34',n:'번개구름 천사',g:3,t:'sky',dmg:150,rate:1.1,sp:'chain',n2:3,aa:1,sk:'thunder',sm:5,p:'fx_spark',d:'스킬: 낙뢰 10줄기'},
  {id:'u35',n:'인형뽑기 골렘',g:3,t:'mecha',dmg:160,rate:.9,sp:'single',sk:'claw',sm:4,p:'fx_star',d:'스킬: 선두 적 3마리를 집어 출발점으로'},
@@ -55,8 +55,8 @@ const UD=[
  {id:'u37',n:'믹서기 탱크',g:3,t:'mecha',dmg:200,rate:.8,sp:'aoe',r:60,sk:'vortex',sm:4,p:'f8',d:'스킬: 과즙 소용돌이 (적을 한곳에 모아 갈아버림)'},
  {id:'u38',n:'오로라 북극여우',g:3,t:'magic',dmg:140,rate:1,sp:'aoe',r:45,pas:'reveal',sk:'aurora',sm:3,p:'fx_star',d:'패시브: 숨은 적 노출 · 스킬: 오로라 (전체 피해+느리게)'},
  {id:'u39',n:'모래시계 부엉이',g:3,t:'magic',dmg:150,rate:1,sp:'single',pas:'gSlow',pv:.08,sk:'stop',sm:3,p:'fx_star',d:'패시브: 모든 적 8% 느리게 · 스킬: 시간 정지 3초'},
- {id:'u51',n:'수정 꼬리여우',g:3,t:'magic',dmg:170,rate:1,sp:'aoe',r:45,sk:'crystal',sm:5,p:'fx_star',d:'스킬: 수정 회오리 (넓은 범위 피해+느리게)'},
- {id:'u54',n:'딸기 아기주작',g:5,t:'sky',dmg:900,rate:1.3,sp:'burn',r:45,sk:'berry',sm:4,p:'fx_fire',d:'스킬: 딸기 불꽃 (가장 강한 적 셋에게 불꽃 딸기 + 화상)'},
+ {id:'u51',n:'수정 꼬리여우',g:3,t:'magic',dmg:170,rate:1,sp:'aoe',r:45,pas:'bossDmg',pv:0.15,sk:'crystal',sm:5,p:'fx_star',d:'패시브: 보스 피해 +15% · 스킬: 수정 회오리 (넓은 범위 피해+느리게)'},
+ {id:'u54',n:'딸기 아기주작',g:5,t:'sky',dmg:900,rate:1.3,sp:'burn',r:45,pas:'auraDmg',pv:0.2,sk:'berry',sm:4,p:'fx_fire',d:'패시브: 붙은 칸 공격력 +20% · 스킬: 딸기 불꽃 (가장 강한 적 셋에게 불꽃 딸기 + 화상)'},
  {id:'u55',n:'말차떡 현무',g:6,t:'magic',dmg:1500,rate:.8,sp:'aoe',r:50,pas:'gSlow',pv:.08,sk:'matcha',sm:3,p:'fx_splash',d:'패시브: 모든 적 8% 느리게 · 스킬: 말차 방벽 (모든 적 3초 멈춤 + 피해)'},
  {id:'u56',n:'아이스크림 천익사자',g:7,t:'sky',dmg:2400,rate:1,sp:'aoe',r:50,pas:'gDmg',pv:.06,sk:'icewing',sm:5,p:'fx_star',d:'패시브: 모든 유닛 공격력 +6% · 스킬: 천익 아이스 혜성 (적이 몰린 곳에 혜성 + 꽁꽁)'},
  {id:'u57',n:'포도젤리 궁기',g:6,t:'sky',dmg:1700,rate:1.2,sp:'single',r:45,pas:'bossDmg',pv:.2,sk:'qiongqi',sm:9,p:'fx_star',d:'패시브: 보스 피해 +20% · 스킬: 젤리 급습 (체력이 가장 많은 적에게 하늘에서 내리꽂기)'},
@@ -72,11 +72,11 @@ const UD=[
  {id:'u52',n:'망고 앵무새',g:3,t:'sky',dmg:150,rate:1.2,sp:'single',aa:1,sk:'mango',sm:4,p:'f4',d:'스킬: 망고 소나기 12발 · 비행 정상 피해'},
  // 신화
  {id:'u40',n:'성기사 라이온',g:4,t:'fruit',dmg:600,rate:1,sp:'aoe',r:55,pas:'gDmg',pv:.1,sk:'cross',sm:8,p:'fx_star',d:'패시브: 모든 유닛 공격력 +10% · 스킬: 황금 십자 (전체 큰 피해)'},
- {id:'u41',n:'벚꽃 구미호',g:4,t:'magic',dmg:450,rate:1.2,sp:'single',sk:'orbs',sm:5,p:'fx_heart',d:'스킬: 영혼 구슬 9발 유도 발사'},
+ {id:'u41',n:'벚꽃 구미호',g:4,t:'magic',dmg:450,rate:1.2,sp:'single',pas:'gSpd',pv:0.05,sk:'orbs',sm:5,p:'fx_heart',d:'패시브: 모든 유닛 공격 속도 +5% · 스킬: 영혼 구슬 9발 유도 발사'},
  {id:'u42',n:'번개 해태',g:4,t:'wild',dmg:520,rate:1,sp:'chain',n2:4,pas:'bossDmg',pv:.3,sk:'heavenbolt',sm:4,p:'fx_spark',d:'패시브: 보스 피해 +30% · 스킬: 천벌 낙뢰 (하늘에서 낙뢰 8줄기가 차례로 내리꽂혀 큰 피해 + 기절)'},
  {id:'u43',n:'흑요석 아기용',g:4,t:'magic',dmg:700,rate:.8,sp:'pierce',pas:'gem',sk:'breath',sm:14,p:'fx_star',d:'패시브: 보스 처치 시 보석 +1 · 스킬: 수정 브레스 (한 줄 초강력)'},
- {id:'u44',n:'불사조 아기새',g:4,t:'sky',dmg:480,rate:1.1,sp:'burnAoe',r:55,aa:1,sk:'tornado',sm:6,p:'fx_fire',d:'스킬: 불꽃 회오리 (넓은 범위+화상)'},
- {id:'u45',n:'해적 크라켄',g:4,t:'wild',dmg:550,rate:1,sp:'aoe',r:65,sk:'tentacle',sm:8,p:'fx_bubble',d:'스킬: 촉수 4연타 (적이 많은 곳 강타)'},
+ {id:'u44',n:'불사조 아기새',g:4,t:'sky',dmg:480,rate:1.1,sp:'burnAoe',r:55,aa:1,pas:'gDmg',pv:0.05,sk:'tornado',sm:6,p:'fx_fire',d:'패시브: 모든 유닛 공격력 +5% · 스킬: 불꽃 회오리 (넓은 범위+화상)'},
+ {id:'u45',n:'해적 크라켄',g:4,t:'wild',dmg:550,rate:1,sp:'aoe',r:65,pas:'gSlow',pv:0.06,sk:'tentacle',sm:8,p:'fx_bubble',d:'패시브: 모든 적 이동 속도 -6% · 스킬: 촉수 4연타 (적이 많은 곳 강타)'},
  // 초월
  {id:'u46',n:'은하수 고래 샤먼',g:5,t:'sky',dmg:1500,rate:1,sp:'aoe',r:70,aa:1,pas:'mergeMana',sk:'meteor',sm:6,p:'fx_star',d:'패시브: 간식 합칠 때 모든 스킬 충전 · 스킬: 유성우 20발'},
  {id:'u47',n:'과수원 거신',g:5,t:'wild',dmg:2200,rate:.7,sp:'aoe',r:80,pas:'bossStun',sk:'quake',sm:10,p:'fx_puff',d:'패시브: 보스 등장 시 3초 기절 · 스킬: 대지진 (전체 피해+기절)'},

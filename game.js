@@ -16,7 +16,7 @@ const UNOP=new Set(UD.map(u=>u.id).filter(k=>!NOART.has(k)&&!NOPROJ_IDS.includes
 const rngN=(p,n)=>Array.from({length:n},(_,i)=>p+String(i).padStart(2,'0'));
 const GEAR_ART=[];// 그림이 오면 'mt_mt8','wg_wg5' 처럼 추가
 const UC_ART=['u53','u44','u54','u55','u56','u57','u58','u59','u60','u61','u62','u63','u64','u65','u42','u43','u41','u45','u51','u23'];
-const EXTRA_IMG=['sk_matcha','sk_crystal','sk_kraken','sk_kumiho','sk_kumiho_orb','sk_obsidian','sk_haetae','sk_haetae_ball','sk_haetae_boom',...UC_ART.map(k=>'uc_'+k),'sk_beam','sk_wave','sk_breath','sk_meteor','sk_claw','sk_vortex','sk_tornado','sk_tent','sk_wish','sk_orbs','sk_aurora',...GEAR_ART,'sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
+const EXTRA_IMG=['sk_matcha','us_u23L','sk_crystal','sk_kraken','sk_kumiho','sk_kumiho_orb','sk_obsidian','sk_haetae','sk_haetae_ball','sk_haetae_boom',...UC_ART.map(k=>'uc_'+k),'sk_beam','sk_wave','sk_breath','sk_meteor','sk_claw','sk_vortex','sk_tornado','sk_tent','sk_wish','sk_orbs','sk_aurora',...GEAR_ART,'sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
 // 유닛마다 고유 색(헷갈리지 않게): 황금각으로 퍼뜨림
 UD.forEach((u,i)=>{u.hue=Math.round((i*137.508)%360)});
 
@@ -283,8 +283,8 @@ function calcBuffs(){
 const grpOf=g=>g<=1?0:g<=3?1:2;
 const upgMul=g=>1;
 const upgCost=i=>Math.round([30,80,200][i]*Math.pow(1.13,G.upg[i]));
-function unitDmg(i){const c=G.cells[i],u=U[c.k];return DM('um')*(c.st>1?1.8:1)*u.dmg*lvMul(c.k)*upgMul(u.g)*(1+G.B.dmg[i]+G.B.gd+(G.buffT>0?G.buffV:0)+(G.hbuffT>0?(G.hbuffV||.15):0))}
-function unitRate(i){const c=G.cells[i],u=U[c.k];return (c.st>1?1.12:1)*u.rate*(1+G.B.spd[i]+G.B.gs+(G.buffT>0?G.buffV:0))*(c.web>0?.6:1)}
+function unitDmg(i){const c=G.cells[i],u=U[c.k];return (c.awk>0?AWK(c.k).dm:1)*DM('um')*(c.st>1?1.8:1)*u.dmg*lvMul(c.k)*upgMul(u.g)*(1+G.B.dmg[i]+G.B.gd+(G.buffT>0?G.buffV:0)+(G.hbuffT>0?(G.hbuffV||.15):0))}
+function unitRate(i){const c=G.cells[i],u=U[c.k];return (c.awk>0?AWK(c.k).sp:1)*(c.st>1?1.12:1)*u.rate*(1+G.B.spd[i]+G.B.gs+(G.buffT>0?G.buffV:0))*(c.web>0?.6:1)}
 const sumCost=()=>Math.round(G.cost*(1-G.B.disc));
 const sellVal=g=>[8,20,40,80,200,500,1200,900][g];
 
@@ -328,7 +328,7 @@ function findTarget(x,y,u){let b=null,bd=u.rng*u.rng,best=-1;
  for(const m of G.mons){if(!targetable(m)&&!(u.sp==='under'&&m.digging))continue;const[mx,my]=ppos(m.p);const d=(mx-x)**2+(my-y)**2;if(d>bd)continue;
   if(u.sp==='snipe'){if(m.hp>best){best=m.hp;b=m}}else{bd=d;b=m}}return b}
 function unitTick(dt){
- G.cells.forEach((c,i)=>{if(!c)return;c.born=Math.max(0,c.born-dt);c.at=Math.max(0,c.at-dt);c.dis=Math.max(0,c.dis-dt);c.web=Math.max(0,c.web-dt);
+ G.cells.forEach((c,i)=>{if(!c)return;c.born=Math.max(0,c.born-dt);c.at=Math.max(0,c.at-dt);c.dis=Math.max(0,c.dis-dt);c.web=Math.max(0,c.web-dt);if(c.awk>0){c.awk-=dt;if(c.k==='u23'&&Math.floor(c.awk*2)!==Math.floor((c.awk+dt)*2)){const[ax,ay]=cellC(i);G.mons.forEach(m=>{if(m.hp<=0)return;const[mx,my]=ppos(m.p);if(Math.hypot(mx-ax,my-ay)<130){m.burn=Math.max(m.burn||0,2);m.bdm=Math.max(m.bdm||0,unitDmg(i)*.4)}})}}
   if(c.dis>0)return;const u=U[c.k];c.cd-=dt*unitRate(i)/u.rate;
   if(c.cd>0)return;const[x,y]=cellC(i);const t=findTarget(x,y,u);if(!t)return;
   c.cd=1/u.rate;c.at=.42;const[tx,ty]=ppos(t.p);const dx=tx-x,dy=ty-y;
@@ -449,8 +449,13 @@ function bossSkillA(m){const sk=m.boss.sk,[x,y]=ppos(m.p);
   hs.forEach(i=>{const c=G.cells[i];if(sk==='stun')c.dis=2.5;else c.web=3.5;const[a,b]=cellC(i);fx(a,b,sk==='stun'?'fx_star':'web',50,.6)});txt(x,y-44,sk==='stun'?'으악 멈춰!':'거미줄!','#ff9147',18,1)}}
 
 /* ---------- 스킬 ---------- */
+function AWK(k){return k==='u23'?{dm:2,sp:1.4,dur:8,n:'용암 모드!',col:'#ff5a1a'}:{dm:1.5,sp:1.3,dur:6,n:'각성!',col:auraCol(U[k].g)}}
+function awaken(i){const c=G.cells[i];if(!c)return;const u=U[c.k];if(u.g<6&&c.k!=='u23')return;const A=AWK(c.k),fresh=!(c.awk>0);c.awk=A.dur;const[x,y]=cellC(i);if(fresh){txt(x,y-50,A.n,A.col,c.k==='u23'?20:16,1.2);ring(x,y,A.col,100,.5,7);if(!M.lowfx){sparks(x,y,A.col,18,260,3.5);if(c.k==='u23'){G.shake=Math.max(G.shake||0,.25);G.flash=Math.max(G.flash||0,.2)}}if(c.k==='u23'){const s=G.seenCut||(G.seenCut={});if(!s.u23L){s.u23L=1;cutin('u23','용암 모드!')}}}}
+function awkFx(c,x,y,g){if(M.lowfx)return;const A=AWK(c.k),t=T*6;cx.save();cx.globalCompositeOperation='lighter';const R=48+Math.sin(t)*4;const gr=cx.createRadialGradient(x,y-6,6,x,y-6,R);gr.addColorStop(0,A.col+'aa');gr.addColorStop(1,A.col+'00');cx.fillStyle=gr;cx.beginPath();cx.arc(x,y-6,R,0,7);cx.fill();
+ if(c.k==='u23'){cx.globalCompositeOperation='source-over';for(let k=0;k<7;k++){const a=k/7*6.283+T*.8,rx=x+Math.cos(a)*30,ry=y+22+Math.sin(a)*8;const f=.5+.5*Math.sin(T*9+k*2);cx.fillStyle='rgba(255,'+Math.round(90+120*f)+',20,'+(.75)+')';cx.beginPath();cx.moveTo(rx-5,ry);cx.quadraticCurveTo(rx,ry-14-f*10,rx+5,ry);cx.fill()}cx.strokeStyle='rgba(255,80,10,.7)';cx.lineWidth=3;cx.beginPath();cx.ellipse(x,y+24,34,10,0,0,7);cx.stroke()}
+ cx.restore()}
 function castSkill(i){
- const c=G.cells[i],u=U[c.k],dm=unitDmg(i)*u.sm,[x,y]=cellC(i);SFX.skill();
+ const c=G.cells[i],u=U[c.k],dm=unitDmg(i)*u.sm,[x,y]=cellC(i);SFX.skill();awaken(i);
  const all=G.mons.filter(targetable);if(!all.length&&!['wish'].includes(u.sk))return;
  const tg=all.length?all.reduce((a,b)=>b.hp>a.hp?b:a):null;
  let nEfx=0;const efx=(m,s)=>{if(nEfx++>5)return;const[a,b]=ppos(m.p);sparks(a,b,u.g>LEG?'#fcd09d':GC[u.g],8,220,3.5);ring(a,b,GC[u.g],(s||70)*.8,.4,5);fx(a,b,UART.has(c.k)?'us_'+c.k:'fx_firework',s||70,.5,0,UART.has(c.k)?7:null)};
@@ -626,7 +631,7 @@ function castGen(i,s){const c=G.cells[i],u=U[c.k],[x,y]=cellC(i);
  if(s.e==='sig'){castSkill(i);return}
  const all=G.mons.filter(targetable);if(!all.length&&s.e!=='buff'&&s.e!=='bless')return;
  const dm=unitDmg(i)*s.p,big=s.k==='ult',own=UNOP.has(u.id)&&!(s.e==='rain'&&u.id==='u52')&&!(/freeze|glacier|pull/.test(s.e)&&u.id==='u51')&&!['buff','bless','stunAll'].includes(s.e),img=(big&&u.ufx)||(own?'us_'+u.id:SFX_OF[s.e]||'fx_firework'),cl=own&&!(big&&u.ufx)?(s.e==='rain'||s.e==='line'?6:7):undefined;SFX.skill();({freeze:SFX.freeze,glacier:SFX.freeze,beam:SFX.zap,judg:SFX.zap,stunAll:SFX.stomp,nova:SFX.fire,meteor:SFX.fire}[s.e]||(()=>0))();
- skAura(x,y,u.g>LEG?'#ff9a56':GC[u.g],s.n+'!',big);
+ skAura(x,y,u.g>LEG?'#ff9a56':GC[u.g],s.n+'!',big);if(big)awaken(i);
  let nAt=0;const at=(m,sz)=>{if(nAt++>5)return;const[a,b]=ppos(m.p);fx(a,b,img,sz||90,.55,0,cl);if(u.g>=LEG)sparks(a,b,u.g>LEG?'#fcd09d':GC[u.g],big?10:5,200,3)};
  const dense=()=>{let best=all[0],bn=0;for(const m of all.slice(0,30)){const[a,b]=ppos(m.p);const n=inArea(a,b,100).length;if(n>bn){bn=n;best=m}}return best};
  const strong=()=>all.reduce((a,b)=>b.hp>a.hp?b:a);
@@ -847,7 +852,7 @@ function drawUnit(c,x,y,sc,i){const u=U[c.k],g=u.g;
   if(g>=6){cx.beginPath();cx.ellipse(x,y+2,30,13,0,0,7);cx.strokeStyle='rgba(180,160,255,'+(.35+.2*Math.sin(T*5))+')';cx.lineWidth=2;cx.stroke()}}
  const born=c.born>0?Math.max(.2,1-c.born*1.6):1,atk=c.at>.18,bob=Math.sin(T*3+x)*1.2,pulse=c.at>.3?1-(c.at-.3)*.6:1;
  const s=58*(1+Math.max(0,g-3)*.04)*(sc||1)*born*(atk?1.06:1);if(c.dis>0)cx.globalAlpha=.55;
- {const im=IM['us_'+c.k];if(UART.has(c.k)&&im&&im.width){
+ {const im=(c.awk>0&&IM['us_'+c.k+'L']&&IM['us_'+c.k+'L'].width)?IM['us_'+c.k+'L']:IM['us_'+c.k];if(c.awk>0)awkFx(c,x,y,g);if(UART.has(c.k)&&im&&im.width){
   if(c.flip==null)c.flip=x>200;
   const p=c.at/.42,ph=1-p,lun=c.at>0?Math.sin(ph*Math.PI)*9:0,ox=(c.lx||0)*lun,oy=(c.ly||0)*lun*.6;
   const br=Math.sin(T*3.2+x*.07),sy=atk?(p>.8?.9:1.08):1+br*.035,sx=atk?(p>.8?1.1:.95):1-br*.03;
