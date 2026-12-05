@@ -15,7 +15,7 @@ const NOART=new Set();
 const UNOP=new Set(UD.map(u=>u.id).filter(k=>!NOART.has(k)&&!NOPROJ_IDS.includes(k)));
 const rngN=(p,n)=>Array.from({length:n},(_,i)=>p+String(i).padStart(2,'0'));
 const GEAR_ART=[];// 그림이 오면 'mt_mt8','wg_wg5' 처럼 추가
-const UC_ART=['u53','u44','u54','u55'];
+const UC_ART=['u53','u44','u54','u55','u56','u57'];
 const EXTRA_IMG=['sk_matcha',...UC_ART.map(k=>'uc_'+k),'sk_beam','sk_wave','sk_breath','sk_meteor','sk_claw','sk_vortex','sk_tornado','sk_tent','sk_wish','sk_orbs','sk_aurora',...GEAR_ART,'sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
 // 유닛마다 고유 색(헷갈리지 않게): 황금각으로 퍼뜨림
 UD.forEach((u,i)=>{u.hue=Math.round((i*137.508)%360)});
@@ -293,7 +293,7 @@ function summon(){
  const[x,y]=cellC(i);if(g>=2)txt(x,y-40,g>LEG?'기적의 신화!!':g===LEG?'초대박 전설!':g===3?'영웅 등장!':'럭키!',GC[g],g>=3?22:18,1.4);
  if(g>=3){G.flash=.4;fx(x,y,'fx_firework',110,.8)}
 }
-function putUnit(i,k){if(i<0)return;if(U[k]&&U[k].g>=5&&G){G.seenCut=G.seenCut||{};if(!G.seenCut[k]){G.seenCut[k]=1;setTimeout(()=>G&&cutin(k,GN[U[k].g]+' 등장!'),50)}}G.cells[i]={k,cd:Math.random()*.5,at:0,dir:'f',flip:false,dis:0,web:0,born:.5,mana:0};const[x,y]=cellC(i);fx(x,y,'fx_spark',60,.5);fx(x,y-10,'fx_star',36,.6,-40);if(!M.seenU)M.seenU={};M.seenU[k]=1}
+function putUnit(i,k){if(i<0)return;if(U[k]&&U[k].g>=5&&G){G.seenCut=G.seenCut||{};if(!G.seenCut[k]){G.seenCut[k]=1;setTimeout(()=>G&&cutin(k,'등장!'),50)}}G.cells[i]={k,cd:Math.random()*.5,at:0,dir:'f',flip:false,dis:0,web:0,born:.5,mana:0};const[x,y]=cellC(i);fx(x,y,'fx_spark',60,.5);fx(x,y-10,'fx_star',36,.6,-40);if(!M.seenU)M.seenU={};M.seenU[k]=1}
 function mergeAt(from,to){
  const a0=G.cells[from],g0=U[a0.k].g;if(g0+1>=3&&!deckOf(g0+1).length){toast(g0+1>=LEG?'전설 카드가 아직 없어요 · 선물함이나 뽑기에서 전설을 먼저 얻어요':GN[g0+1]+' 카드가 없어요 · 뽑기에서 얻어요',2.6);SFX.warn();return}
  const a=G.cells[from],g=U[a.k].g;G.cells[from]=null;const[x,y]=cellC(to);
@@ -437,7 +437,7 @@ function castSkill(i){
  const all=G.mons.filter(targetable);if(!all.length&&!['wish'].includes(u.sk))return;
  const tg=all.length?all.reduce((a,b)=>b.hp>a.hp?b:a):null;
  let nEfx=0;const efx=(m,s)=>{if(nEfx++>5)return;const[a,b]=ppos(m.p);sparks(a,b,u.g>LEG?'#ff9ae0':GC[u.g],8,220,3.5);ring(a,b,GC[u.g],(s||70)*.8,.4,5);fx(a,b,UART.has(c.k)?'us_'+c.k:'fx_firework',s||70,.5,0,UART.has(c.k)?7:null)};
- const nm={berry:'딸기 불꽃',matcha:'말차 방벽',sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'}[u.sk];
+ const nm={qiongqi:'젤리 급습',icewing:'천익 아이스 혜성',berry:'딸기 불꽃',matcha:'말차 방벽',sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'}[u.sk];
  skAura(x,y,u.g>LEG?'#ff7ad9':GC[u.g],nm+'!',true);
  const near=(m,r)=>inArea(...ppos(m.p).slice(0,2),r);
  {const SI={beam:'sk_beam',wave:'sk_wave',breath:'sk_breath',meteor:'sk_meteor',claw:'sk_claw',vortex:'sk_vortex',tornado:'sk_tornado',tentacle:'sk_tent',wish:'sk_wish',orbs:'sk_orbs',aurora:'sk_aurora'}[u.sk];
@@ -456,6 +456,8 @@ function castSkill(i){
   case'tornado':near(tg,150).forEach(o=>{hurt(o,dm,u,i);o.burn=3;o.bdm=dm*.1;efx(o,60)});break;
   case'tentacle':for(let k=0;k<4;k++){const o=all[Math.floor(Math.random()*all.length)];near(o,80).forEach(q=>hurt(q,dm,u,i));efx(o,110)}break;
   case'wish':{const w=Math.floor(Math.random()*3);if(w===0){const gc=Math.round(80+G.r*8);G.coins+=gc;txt(x,y-70,'코인 +'+fmt(gc),'#ffd23f',18,1.4)}else if(w===1)all.forEach(o=>hurt(o,dm,u,i));else all.forEach(o=>{o.stun=o.boss?2:4;o.frz=1});break}
+  case'qiongqi':if(tg){hurt(tg,dm,u,i);tg.stun=Math.max(tg.stun||0,tg.boss?.4:1);const[a,b]=ppos(tg.p);fx(a,b-60,'us_u57',110,.45,90,1);setTimeout(()=>{if(!G)return;fx(a,b,'sk_quake',120,.5);ring(a,b,'#c06bff',80,.5,7);sparks(a,b,'#c06bff',10,240,3.5)},180)}break;
+  case'icewing':{let best=tg,bc=0;all.forEach(m=>{const n=all.filter(o=>Math.abs(o.p-m.p)<70).length;if(n>bc){bc=n;best=m}});const L=all.filter(o=>Math.abs(o.p-best.p)<90);L.forEach(o=>{hurt(o,dm,u,i);o.slow=Math.max(o.slow||0,3);o.sv=Math.max(o.sv||0,.5);o.stun=Math.max(o.stun||0,o.boss?.5:1.2)});const[a,b]=ppos(best.p);fx(a,b,'sk_u51b',170,.7);fx(a,b-8,'sk_u51',130,.6);ring(a,b,'#9fd8ff',90,.5,6)}break;
   case'berry':all.slice().sort((a,b)=>b.hp-a.hp).slice(0,3).forEach((o,k)=>setTimeout(()=>{if(!G||o.hp<=0)return;hurt(o,dm,u,i);o.burn=Math.max(o.burn||0,3);o.bdm=Math.max(o.bdm||0,dm*.15);const[a,b]=ppos(o.p);fx(a,b-6,'sk_tornado',90,.5,0)},k*120));break;
   case'matcha':bigSk('sk_matcha',all);all.forEach(o=>{o.stun=Math.max(o.stun||0,3*(o.boss?.5:1));hurt(o,dm*.5,u,i)});break;
   case'sugar':all.slice().sort((a,b)=>b.hp-a.hp).slice(0,5).forEach((o,k)=>setTimeout(()=>{if(!G||o.hp<=0)return;hurt(o,dm,u,i);const[a,b]=ppos(o.p);fx(a,b-6,'sk_beam',100,.45);sparks(a,b,'#e8f6ff',6,200,3)},k*110));break;
