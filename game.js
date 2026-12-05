@@ -89,11 +89,11 @@ const MOUNTS=[
  {id:'mt2',n:'솜사탕 구름 양',g:1,ic:'🐑',b:{gs:.02},h:'최고 80라운드 도달',p:()=>[M.best,80]},
  {id:'mt3',n:'딸기 유니콘',g:2,ic:'🦄',b:{gd:.03},h:'카드 45종 모으기',p:()=>[M.un.length,45]},
  {id:'mt4',n:'버블티 등껍질 거북',g:3,ic:'🐢',b:{boss:.05},h:'보스 탑 25층',p:()=>[M.towerBest||0,25]},
- {id:'mt5',n:'구름 아기용',g:4,ic:'🐉',b:{gd:.05},h:'맵 2개 정복',p:()=>[M.maps||0,2]},
- {id:'mt6',n:'별빛 고래 비행선',g:5,ic:'🐋',b:{gs:.04,crit:.02},h:'메인화면 사냥터 150단계',p:()=>[(M.idle&&M.idle.max)||1,150]},
- {id:'mt7',n:'황금 사자왕 전차',g:6,ic:'🦁',b:{gd:.08},h:'히든 조합 10개 발견',p:()=>[Object.keys(M.cbFound||{}).length,10]},
- {id:'mt8',n:'흑염 마룡',g:7,ic:'🐲',b:{gd:.1,boss:.1},h:'맵 4개 정복 + 한 판에 가장 큰 간식 5번',p:()=>[Math.min(M.maps||0,4)+Math.min(LIFE().basketRun,5),9]},
- {id:'mt9',n:'태극의 황금 성룡',g:8,ic:'🐲',b:{gd:.15,gs:.08,crit:.05},h:'맵 6개 정복 + 태극 친구 + 탈것 8개',p:()=>[Math.min(M.maps||0,6)+(M.un.some(k=>U[k]&&U[k].g===HID)?1:0)+(MOUNTS.slice(0,8).every(m=>(M.gear||{})[m.id])?1:0),8]}];
+ {id:'mt5',n:'슈거스노우 백호',g:4,ic:'🐯',b:{gd:.05},h:'맵 2개 정복',p:()=>[M.maps||0,2]},
+ {id:'mt6',n:'말차떡 현무 요새',g:5,ic:'🐢',b:{gs:.04,crit:.02},h:'메인화면 사냥터 150단계',p:()=>[(M.idle&&M.idle.max)||1,150]},
+ {id:'mt7',n:'소다 청룡',g:6,ic:'🐉',b:{gd:.08},h:'히든 조합 10개 발견',p:()=>[Object.keys(M.cbFound||{}).length,10]},
+ {id:'mt8',n:'흑요석 흑룡',g:7,ic:'🐲',b:{gd:.1,boss:.1},h:'맵 4개 정복 + 한 판에 가장 큰 간식 5번',p:()=>[Math.min(M.maps||0,4)+Math.min(LIFE().basketRun,5),9]},
+ {id:'mt9',n:'오색경단 황룡',g:8,ic:'🐲',b:{gd:.15,gs:.08,crit:.05},h:'맵 6개 정복 + 태극 친구 + 탈것 8개',p:()=>[Math.min(M.maps||0,6)+(M.un.some(k=>U[k]&&U[k].g===HID)?1:0)+(MOUNTS.slice(0,8).every(m=>(M.gear||{})[m.id])?1:0),8]}];
 const WINGS=[
  {id:'wg1',n:'나비 리본 날개',g:0,ic:'🦋',b:{gs:.01},h:'누적 합성 3,000번',p:()=>[LIFE().merges,3000]},
  {id:'wg2',n:'사탕 요정 날개',g:1,ic:'🍬',b:{gd:.02},h:'누적 처치 50,000마리',p:()=>[LIFE().kills,50000]},
@@ -116,7 +116,7 @@ function gearRig(c,x,y,w,t,heroFn,pdx){const mt=eqMt(),wg=eqWg(),lift=mt?w*.6:0,
  if(mt)drawMount(c,mt,x,y+fl,w,t,'front');
  if(pdx!==0)drawPet(c,x+w*(pdx||-.42),y,w*.42,t);
  if((mt&&mt.g>=6)||(wg&&wg.g>=6)){for(let i=0;i<5;i++){const a=t*1.6+i*1.257,r=w*.62;c.globalAlpha=.5+.5*Math.sin(t*5+i);c.fillStyle=i%2?'#fff6c8':'#ffd23f';c.beginPath();c.arc(x+Math.cos(a)*r,hy-w*.5+Math.sin(a)*r*.45,w*.025,0,7);c.fill()}c.globalAlpha=1}}
-const MT_ART={mt1:['ms_jelly',3,3],mt2:['ms_csheep',3,3],mt3:['ms_hpony',3,3],mt4:['ms_turtle',3,3],mt5:['ms_bdrag',3,3],mt6:['us_u46',4,2],mt7:['us_u40',4,2],mt8:['us_u43',4,2,'dark'],mt9:['us_u42',4,2,'gold']};
+const MT_ART={mt1:['ms_jelly',3,3],mt2:['ms_csheep',3,3],mt3:['ms_hpony',3,3],mt4:['ms_turtle',3,3],mt5:['uc_u53',1,1],mt6:['uc_u55',1,1],mt7:['uc_u59',1,1],mt8:['uc_u43',1,1],mt9:['uc_u63',1,1]};
 const _tint={};
 function mtCell(id){const a=MT_ART[id];if(!a)return null;const im=IM[a[0]];if(!im||!im.width)return null;const key=id;if(_tint[key])return _tint[key];
  const cw=Math.floor(im.width/a[1]),ch=Math.floor(im.height/a[2]),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const q=cv.getContext('2d');q.drawImage(im,0,0,cw,ch,0,0,cw,ch);
