@@ -55,13 +55,13 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
  <button class="go" id="h_go">출발!<small>${run?'새로 시작하면 이어하기 기록은 사라져요':'과일 서리꾼을 막으러 가요'}</small></button>
- <div style="display:flex;gap:8px;margin-top:6px">${isApp()?'':'<button class="b yel" id="h_inst" style="min-height:36px;font-size:14px">앱 설치</button>'}<button class="b gray" id="h_snd" style="min-height:36px;font-size:14px">🔊 소리·화면</button></div><button class="b" id="h_rpg" style="margin-top:8px;width:100%;min-height:52px;font-size:18px;background:linear-gradient(#6a3fbf,#3a1f7a);color:#ffe9a8;box-shadow:0 4px 0 #22104a,inset 0 0 0 2px #c79bff">⚔️ 신수 원정 <small style="font-size:12px;opacity:.85">RPG 시험판</small></button>`;
+ <div style="display:flex;gap:8px;margin-top:6px">${isApp()?'':'<button class="b yel" id="h_inst" style="min-height:36px;font-size:14px">앱 설치</button>'}<button class="b gray" id="h_snd" style="min-height:36px;font-size:14px">🔊 소리·화면</button></div>`;
  const st=document.getElementById('stage');const r=st.getBoundingClientRect();
  if(new Date().getHours()>=19||new Date().getHours()<6)st.classList.add('night');
  stageAnim(st);
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
  setTimeout(()=>['eq','pet','mt','wg'].forEach(k=>{const e=document.getElementById('hc_'+k);if(e)e.onclick=ev=>{ev.stopPropagation();au();SFX.click();heroPanel(k)}}),0);
- bind({h_hero:()=>heroPanel('st'),h_daily:()=>startPanel(true),h_psk:pskPanel,h_pow:powPanel,h_mail:mailPanel,h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>sndPanel(home),h_rpg:()=>{saveMeta();location.href='rpg.html'}});
+ bind({h_hero:()=>heroPanel('st'),h_daily:()=>startPanel(true),h_psk:pskPanel,h_pow:powPanel,h_mail:mailPanel,h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>sndPanel(home)});
 }
 
 /* ---------- 홈 무대 연출: 유닛이 몬스터를 막는 작은 장면 ---------- */
