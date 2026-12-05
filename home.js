@@ -45,6 +45,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
   <button class="mb" id="h_tower"><img src="${src('ic_m_tower')}" alt="">보스 탑${(towerTickets(),M.tt)>0?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_theme"><img src="${src('ic_m_theme')}" alt="">간식 테마</button>
   <button class="mb" id="h_mail"><img src="${src('ic_m_mail')}" alt="">선물함${(M.mail||[]).length?'<span class="dot"></span>':''}</button>
+  <button class="mb" id="h_psk"><span class="mpsk" style="background:${myPS().c}">${myPS().ic}</span>내 스킬</button>
   <button class="mb" id="h_how2"><img src="${src('ic_m_how')}" alt="">방법</button>
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
@@ -54,7 +55,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  if(new Date().getHours()>=19||new Date().getHours()<6)st.classList.add('night');
  stageAnim(st);
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
- bind({h_pow:powPanel,h_mail:mailPanel,h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>sndPanel(home)});
+ bind({h_psk:pskPanel,h_pow:powPanel,h_mail:mailPanel,h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>sndPanel(home)});
 }
 
 /* ---------- 홈 무대 연출: 유닛이 몬스터를 막는 작은 장면 ---------- */
@@ -124,18 +125,29 @@ function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.
  if(opts.length===1){store.del(KR());newRun(1);play();if(!M.seen1){M.seen1=1;saveMeta()}return}
  show(`<h2>어디서 시작할까요?</h2><p class="sm">정복한 맵은 다음 맵부터 시작할 수 있어요 (지원 코인·유닛 포함)</p><p class="sm">일반 게임은 가진 카드 중에서 무작위로 소환돼요 (덱은 보스 탑 전용)</p>${opts.map(o=>`<div class="row"><div class="t">${MAPS[mapOf(o)].n}<small>라운드 ${o}부터</small></div><button class="b" id="s${o}">출발</button></div>`).join('')}<button class="b gray" id="x">닫기</button>`);
  const m={x:hide};opts.forEach(o=>m['s'+o]=()=>{store.del(KR());newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta()}});bind(m)}
-function howPanel(){paused=true;
- show(`<h2>이렇게 해요</h2>
- <div class="row"><img class="ic" src="${src('f4')}" alt=""><div class="t">아래 통에 간식 톡!<small>같은 간식이 닿으면 커지며 코인. ${FD[10].n} 둘 = 잭팟. 보스가 있으면 합친 간식이 보스에게 날아가요</small></div></div>
- <div class="row"><img class="ic" src="${src('u_rw_gift')}" alt=""><div class="t">코인으로 랜덤 소환<small>가진 카드 중에서 무작위로 나와요. 같은 유닛 둘을 끌어 겹치면 윗등급(유니크·영웅은 ★2 먼저). "모두 합성"을 누르면 한 번에 합치고 근거리는 앞, 원거리는 안쪽으로 정리해요</small></div></div>
- <div class="row"><img class="ic" src="${src('u_rw_crown')}" alt=""><div class="t">신화·초월은 조합으로<small>뽑기로 얻은 카드만 조합할 수 있어요. 히든은 재료가 비밀(???)</small></div></div>
- <div class="row"><img class="ic" src="${src('sk_u51')}" alt=""><div class="t">내 스킬 · 기력<small>통 위 왼쪽 동그라미: 얼음 땡·번개·메테오. 기력이 차면 한 번씩, 쿨타임이 길어요</small></div></div>
- <div class="row"><img class="ic" src="${src('fx_star')}" alt=""><div class="t">계열 시너지<small>과일·마법·메카·야생·하늘 서로 다른 유닛을 모을수록 보너스. 비행 몬스터는 하늘 계열로!</small></div></div>
- <div class="row"><img class="ic" src="${src('fx_spark')}" alt=""><div class="t">전설 이상은 스킬 자동 발동<small>공격할수록 게이지가 차요. 패시브는 붙은 칸이나 전체에 효과</small></div></div>
- <div class="row"><i class="tkt big"></i><div class="t">뽑기권·히든 미션<small>5라운드마다·보스 처치 때 뽑기권! 특정 유닛이 판에 모이면 히든 미션 달성(도감 → 미션에서 힌트)</small></div></div>
- <div class="row"><img class="ic" src="${src('f10')}" alt=""><div class="t">간식 성장도<small>통 아래 줄 오른쪽 끝 ! 를 누르면 단계별 보상을 볼 수 있어요. ${FD[8].n}·${FD[9].n}·${FD[10].n}는 만들 때마다 보상</small></div></div>
- <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">라운드 1~1000<small>10라운드마다 보스, 100라운드마다 새 맵. 몬스터 100마리 쌓이면 끝</small></div></div>
- <button class="b mint" id="ok">알겠어요</button>`);bind({ok:()=>{hide();paused=state!=='play'}})}
+function howPanel(pg){paused=true;pg=pg||0;const C=g=>`<span class="gch" style="background:${GC[g]}">${GN[g]}</span>`;
+ const P=[`<h2>이렇게 해요 <small style="font-size:14px">1/3</small></h2><p class="sm">딱 세 가지만 기억해요!</p>
+ <div class="hstep"><b>1</b><div><b>소환</b> 버튼을 눌러 친구를 불러요<small>코인으로 소환해요. 친구들이 길을 도는 몬스터를 알아서 공격해요</small></div></div>
+ <div class="hstep"><b>2</b><div><b>같은 친구 둘</b>을 끌어서 겹쳐요<small>더 센 등급이 돼요! 귀찮으면 <b>모두 합성</b> 한 번이면 끝</small></div></div>
+ <div class="hstep"><b>3</b><div>아래 <b>간식 통</b>을 톡 눌러 간식을 떨어뜨려요<small>같은 간식이 닿으면 커지면서 코인이 나와요. 연달아 합치면 콤보 보너스!</small></div></div>
+ <p class="sm" style="color:#e2557f">몬스터가 100마리 쌓이면 끝나요. 10라운드마다 보스가 나와요</p>`,
+ `<h2>더 센 친구 만들기 <small style="font-size:14px">2/3</small></h2>
+ <div class="gpath">${C(0)}<i>+</i>${C(0)}<i>→</i>${C(1)}<i>+</i>${C(1)}<i>→</i>${C(2)}</div>
+ <p class="sm">일반·희귀는 <b>같은 친구 둘</b>이면 한 단계 위로</p>
+ <div class="gpath">${C(2)}★1<i>+</i>★1<i>→</i>★2<i>+</i>★2<i>→</i>${C(3)}</div>
+ <p class="sm">유니크부터는 같은 친구끼리 <b>별(★)을 먼저 올려요</b></p>
+ <div class="gpath">${C(3)}★2<i>+</i>아무 ${C(3)}★2<i>→</i>${C(4)}</div>
+ <p class="sm"><b>전설 만들기:</b> 영웅 ★2 두 마리면 <b>서로 달라도</b> 전설이 돼요!<br>단, 뽑기나 선물함으로 <b>전설 카드를 하나 이상 가지고</b> 있어야 그 중에서 나와요</p>
+ <div class="gpath">${C(4)}<i>+</i>재료<i>→</i>${C(5)} ${C(6)}</div>
+ <p class="sm">신화·초월은 아래 <b>조합</b> 버튼에서 재료를 모아 만들어요. 히든은 비밀 조합!</p>`,
+ `<h2>알아 두면 좋아요 <small style="font-size:14px">3/3</small></h2>
+ <div class="row"><span class="mpsk" style="background:${myPS().c};margin:0">${myPS().ic}</span><div class="t">내 스킬 (${myPS().n})<small>기력이 차면 통 왼쪽 위 동그라미를 눌러요. 홈의 "내 스킬"에서 바꾸고 강화해요</small></div></div>
+ <div class="row"><img class="ic" src="${src('fx_star')}" alt=""><div class="t">시너지 · 히든 조합<small>서로 다른 계열을 모으면 보너스. 특정 친구들이 함께 있으면 히든 조합 발견!</small></div></div>
+ <div class="row"><img class="ic" src="${src('f10')}" alt=""><div class="t">간식 통이 꽉 차면<small>알아서 정리되거나 믹서기가 와서 털어 줘요. 가장 큰 간식을 만들면 잭팟!</small></div></div>
+ <div class="row"><i class="tkt big"></i><div class="t">뽑기권 모으기<small>보스 처치·간식 완성·퀘스트·메인화면 사냥터에서 받아요</small></div></div>
+ <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">게임 밖에서 키우기<small>카드 강화(모두 강화), 내 스킬 강화, 사냥터 진주 받기로 점점 세져요</small></div></div>`];
+ show(P[pg]+`<div style="display:flex;gap:8px">${pg>0?'<button class="b gray" id="pv">이전</button>':''}${pg<P.length-1?'<button class="b yel" id="nx">다음</button>':'<button class="b mint" id="ok">알겠어요</button>'}</div>`);
+ bind({pv:()=>howPanel(pg-1),nx:()=>howPanel(pg+1),ok:()=>{hide();paused=state!=='play';if(state==='home')home()}})}
 
 /* ---------- 카드 ---------- */
 const FR=g=>'fr_'+String(g).padStart(2,'0');
@@ -400,7 +412,7 @@ function eventGift(fromMail,quiet){const pick=g=>UD.filter(u=>u.g===g&&!M.un.inc
  fillCards(got,k=>cardPanel(k),'e');bind({x:()=>{fromMail?mailPanel():(hide(),home())}})}
 function afterLogin(){const rr0=store.get(KR());M.mail=M.mail||[];if(!M.evt1){M.evt1=1;M.mail.push({id:'evt1',t:'오픈 기념 이벤트 선물',d:'전설 2마리 + 영웅 2마리',k:'evt'});saveMeta();home();toast2('선물함에 선물이 도착했어요!')}
  if(M.lastDay!==today()){M.lastDay=today();M.mail.push({id:'d'+today(),t:'오늘의 출석 선물',d:'뽑기권 2장 · 진주 50',k:'daily'});saveMeta();home()}
- if(rr0&&rr0.r)contPrompt(rr0)}
+ if(rr0&&rr0.r)contPrompt(rr0);else if(!M.seenHow){M.seenHow=1;saveMeta();setTimeout(()=>{if(state==='home'&&!ov.classList.contains('on'))howPanel()},700)}}
 function toast2(s){const e=document.createElement('div');e.className='htoast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function mailPanel(){M.mail=M.mail||[];const draw=()=>{show(`<h2>선물함</h2>${M.mail.length?M.mail.map((m,i)=>`<div class="row"><img class="ic" src="${src('ic_m_mail')}" alt=""><div class="t">${m.t}<small>${m.d}</small></div><button class="b yel" id="m${i}">받기</button></div>`).join(''):'<p class="sm">받을 선물이 없어요</p>'}${M.mail.length>1?'<button class="b" id="all">모두 받기</button>':''}<button class="b mint" id="x">닫기</button>`);
  const m={x:()=>{hide();home()},all:()=>{M.mail.forEach((_,i)=>setTimeout(()=>popFx(document.getElementById('m'+i),'+'),i*80));setTimeout(()=>{while(M.mail.length)take(0,true);saveMeta();SFX.win();draw()},M.mail.length*80+300)}};M.mail.forEach((_,i)=>m['m'+i]=()=>{popFx(document.getElementById('m'+i),'받았어요!');setTimeout(()=>take(i),250)});bind(m)};
@@ -436,3 +448,13 @@ function powPanel(){const own=M.un.filter(k=>U[k]).sort((a,b)=>cardPower(b)-card
  <div class="row"><div class="t">보유 카드 ${own.length}장<small>가장 센 카드: ${own.slice(0,3).map(k=>U[k].n+' '+fmt(cardPower(k))).join(' · ')}</small></div></div>
  <div class="row"><div class="t">히든 조합 보유 보너스 ${cb.length}개<small>${cb.length?cb.map(c=>c.n).join(' · '):'도감 › 히든 조합에서 확인해요'}</small></div></div>
  <button class="b" id="hc">히든 조합 보기</button><button class="b mint" id="x">닫기</button>`);bind({x:home,hc:()=>codexPanel('h'),lvall:()=>lvAll(powPanel)})}
+
+const PSK_MAX=10;const pskCost=L=>Math.round(400*Math.pow(1.75,L-1));
+function pskPanel(){M.pskLv=M.pskLv||{};const cur=myPS().id;
+ show(`<h2>내 스킬</h2><p class="sm">하나만 골라 들고 가요. 기력이 차면 통 왼쪽 위 버튼으로 써요<br>진주로 강화하면 위력이 세지고 쿨타임이 줄어요 · 진주 <b>${fmt(M.pearl)}</b></p>
+ <div class="pskl">${PSK.map(s=>{const L=psLv(s.id),eq=s.id===cur,mx=L>=PSK_MAX,c=pskCost(L);return`<div class="pskc ${eq?'eq':''}" style="--pc:${s.c}">
+  <div class="qi">${s.ic}</div><div class="qt"><b>${s.n}</b> <span class="ptag">${s.tag}</span> <span class="plv">Lv${L}</span>
+  <small>${s.d(L)}</small>${mx?'':`<small class="qn">다음 Lv${L+1}: ${s.d(L+1)}</small>`}<small class="qw">이럴 때 좋아요 · ${s.why} &nbsp;|&nbsp; 기력 ${s.cost} · 쿨 ${Math.round(s.cd*(1-.02*(L-1)))}초</small></div>
+  <div class="qb">${eq?'<span class="peq">장착 중</span>':`<button class="b sky" id="pe_${s.id}">장착</button>`}<button class="b yel" id="pu_${s.id}" ${mx||M.pearl<c?'disabled':''}>${mx?'최대':'강화<br><small>진주 '+fmt(c)+'</small>'}</button></div></div>`}).join('')}</div>
+ <button class="b mint" id="x">닫기</button>`);
+ const m={x:home};PSK.forEach(s=>{m['pe_'+s.id]=()=>{M.psk=s.id;saveMeta();SFX.win();pskPanel()};m['pu_'+s.id]=()=>{const L=psLv(s.id),c=pskCost(L);if(L>=PSK_MAX||M.pearl<c)return;M.pearl-=c;M.pskLv[s.id]=L+1;saveMeta();SFX.win();const el=document.getElementById('pu_'+s.id);popFx(el,s.n+' Lv'+(L+1)+'!');setTimeout(pskPanel,450)}});bind(m)}

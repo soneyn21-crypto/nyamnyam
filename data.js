@@ -194,7 +194,7 @@ const RECIPES=[
  {k:'L26',need:['A04','A45','u17'],c:500,hid:1},{k:'L27',need:['A39','A68','A62'],c:500,hid:1},{k:'L28',need:['A13','A47','A48'],c:500,hid:1}
 ];
 RECIPES.splice(0,RECIPES.length,...RECIPES.filter(r=>U[r.k]&&r.need.every(n=>U[n])));
-const MERGE_OK=[1,1,1,.5,0,0,0,0]; // 등급별 합성 성공률(영웅→전설 50%)
+const MERGE_OK=[1,1,1,1,0,0,0,0]; // 등급별 합성 성공률 (영웅★2 + 아무 영웅★2 → 전설 확정)
 const SUMMON_P=[73,21,4.6,1.2,.15,.02]; // 일반/희귀/유니크/영웅/전설/신화(%)
 const DECK_SLOTS=[3,3,2,2,2]; // 덱: 일반3 희귀3 유니크2 영웅2 전설2
 const START_UNLOCK=['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14','u15','u16','u17'];
