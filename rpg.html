@@ -55,11 +55,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1a120c;font-family:Ju
 .stars{color:#ffb000;letter-spacing:-1px;font-size:13px}
 #hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(30,15,5,.82);color:#ffe9c4;padding:16px 20px;border-radius:16px;font-size:15px;line-height:1.7;z-index:30;text-align:center;max-width:90%}
 #hint b{color:#ffd23f}
-.bt{border-style:solid;border-color:transparent;border-image:url(a/ui_btn_orange.webp) 62 140 62 190 fill/14px 26px 14px 34px;background:none;box-shadow:none;padding:10px 30px 10px 34px;color:#fff;text-shadow:0 1px 0 #8a3a0a,0 0 3px #8a3a0a}.bt.g{border-style:solid;border-color:transparent;border-image:url(a/ui_btn_mint.webp) 62 140 62 190 fill/14px 26px 14px 34px;background:none;box-shadow:none;}.bt.p{border-style:solid;border-color:transparent;border-image:url(a/ui_btn_sky.webp) 62 140 62 190 fill/14px 26px 14px 34px;background:none;box-shadow:none;}.bt.x{border-style:solid;border-color:transparent;border-image:url(a/ui_btn_gray.webp) 62 140 62 190 fill/14px 26px 14px 34px;background:none;box-shadow:none;color:#4a3a30;text-shadow:none}</style></head><body>
+.bt{border-style:solid;border-color:transparent;border-image:url(a/ui_btn_orange.webp) 62 140 62 190 fill/14px 26px 14px 34px;background:none;box-shadow:none;padding:10px 30px 10px 34px;color:#fff;text-shadow:0 1px 0 #8a3a0a,0 0 3px #8a3a0a}.bt.g{border-style:solid;border-color:transparent;border-image:url(a/ui_btn_mint.webp) 62 140 62 190 fill/14px 26px 14px 34px;background:none;box-shadow:none;}.bt.p{border-style:solid;border-color:transparent;border-image:url(a/ui_btn_sky.webp) 62 140 62 190 fill/14px 26px 14px 34px;background:none;box-shadow:none;}.bt.x{border-style:solid;border-color:transparent;border-image:url(a/ui_btn_gray.webp) 62 140 62 190 fill/14px 26px 14px 34px;background:none;box-shadow:none;color:#4a3a30;text-shadow:none}#sbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
+.sb{width:60px;height:60px;border-radius:16px;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.25),rgba(30,15,40,.85));border:3px solid var(--gc,#c79bff);position:relative;overflow:hidden;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.4);touch-action:none}
+.sb img{width:100%;height:100%;object-fit:contain;transform:scale(1.15)}
+.sb .cd{position:absolute;left:0;bottom:0;width:100%;background:rgba(10,5,20,.7)}
+.sb i{position:absolute;left:4px;top:1px;font:12px Jua;color:#fff;font-style:normal;text-shadow:0 1px 2px #000}
+.sb.rdy{animation:sbg 1s infinite alternate}@keyframes sbg{to{box-shadow:0 0 16px 3px var(--gc)}}
+.sb.act{filter:brightness(1.35)}
+.sb.all{background:linear-gradient(#ffcf5a,#ff7a1a);border-color:#fff3c4;display:flex;align-items:center;justify-content:center;text-align:center;font:13px/1.1 Jua;color:#fff;text-shadow:0 1px 0 #8a3a0a}
+.touch #sbar{bottom:calc(10px + env(safe-area-inset-bottom));gap:6px}.touch .sb{width:50px;height:50px;border-radius:14px}
+#rot{position:fixed;inset:0;z-index:50;background:#1a0f08;color:#ffe9c4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:18px}
+#rot p{margin:0;font-size:14px;opacity:.8}#rot button{margin-top:14px;font:18px Jua;border:0;border-radius:16px;padding:12px 24px;background:linear-gradient(#ffb562,#ff7a1a);color:#fff}
+@media (orientation:portrait){.touch #rot{display:flex}}
+.touch .tb{width:56px;height:56px;font-size:16px}.touch .tb.big{width:72px;height:72px}.touch .tb.sm{width:50px;height:50px;font-size:11px;line-height:1.1;text-align:center}
+</style></head><body>
 <canvas id="cv"></canvas>
 <div id="hudR"><button class="hb" id="bBag">🎒<span> 가방</span></button><button class="hb" id="bSum">🐉<span> 신수</span></button><button class="hb" id="bHome">🏠<span> 디펜스</span></button></div>
 <div class="pad" id="padL"><div class="tb" data-k="L">◀</div><div class="tb sm" data-k="U">▲</div><div class="tb" data-k="R">▶</div></div>
-<div class="pad" id="padR"><div class="tb sm" data-k="M">탈것</div><div class="tb sm" data-k="X" id="tbX">돌진</div><div class="tb sm" data-k="C" id="tbC">광역</div><div class="tb ult" data-k="V" id="tbV">궁</div><div class="tb" data-k="J">점프</div><div class="tb big" data-k="Z">공격</div></div>
+<div class="pad" id="padR"><div class="tb sm" data-k="M">탈것</div><div class="tb sm" data-k="X" id="tbX">돌진</div><div class="tb sm" data-k="C" id="tbC">광역</div><div class="tb" data-k="J">점프</div><div class="tb big" data-k="Z">공격</div></div>
+<div id="sbar"></div>
+<div id="rot"><div style="font-size:54px">📱↻</div><b>가로로 돌려 주세요</b><p>신수 원정은 가로 화면 전용이에요</p><button id="bFull">전체 화면으로 시작</button></div>
 <div id="ov"></div>
 <script src="av.js"></script><script src="data.js"></script><script src="rpg.js"></script>
 </body></html>
