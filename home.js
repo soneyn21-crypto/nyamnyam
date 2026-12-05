@@ -48,7 +48,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
   <button class="mb" id="h_tower"><img src="${src('ic_m_tower')}" alt="">보스 탑${(towerTickets(),M.tt)>0?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_theme"><img src="${src('ic_m_theme')}" alt="">간식 테마</button>
   <button class="mb" id="h_mail"><img src="${src('ic_m_mail')}" alt="">선물함${(M.mail||[]).length?'<span class="dot"></span>':''}</button>
-  <button class="mb" id="h_hero"><span class="mpsk" style="background:${myJob().c};overflow:hidden"><img src="${src(M.heroSex==='f'?'hero_f':'hero_m')}" alt="" style="width:44px;height:44px;position:static;margin-top:6px"></span>주인공</button>
+  <button class="mb" id="h_hero"><span class="mpsk" style="background:${myJob().c};overflow:hidden"><span style="display:block;width:46px;height:52px;margin:2px auto 0;background:url(${src('hero_'+(M.heroSex==='f'?'f':'m')+'_'+myJob().id)}) 0 0/400% 200% no-repeat"></span></span>주인공</button>
   <button class="mb" id="h_how2"><img src="${src('ic_m_how')}" alt="">방법</button>
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
@@ -75,7 +75,7 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
  const R=st.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,3),W2=R.width,H2=R.height;cvs.width=W2*dpr;cvs.height=H2*dpr;cvs.style.width=W2+'px';cvs.style.height=H2+'px';
  const g=cvs.getContext('2d');g.scale(dpr,dpr);g.imageSmoothingQuality='high';
  const us=Math.min(80,H2*.3,W2*.19),ms=Math.min(72,H2*.27,W2*.17),gy=H2*.9;
- const team=idleTeam();const UN=team.map((k,i)=>({k,x:W2*[.2,.36,.27,.45,.53][i],y:H2*[.95,.9,.76,.74,.84][i],cd:.4+i*.3,at:0,jump:0,cheer:0}));
+ const team=idleTeam();const HR={cd:.6,at:0,sk:3+Math.random()*3,sa:0};const UN=team.map((k,i)=>({k,x:W2*[.27,.42,.33,.5,.57][i],y:H2*[.95,.9,.76,.74,.84][i],cd:.4+i*.3,at:0,jump:0,cheer:0}));
  const dps=team.reduce((a,k)=>a+idleHit(k)/1.15,0);
  // 자리 비운 동안 모은 진주 (최대 8시간, 절반 효율)
  {const el=Math.min(8*3600,(Date.now()-(I.last||Date.now()))/1000);if(el>60){const kps=Math.min(.7,dps/idleHP(I.st%10===0?I.st-1:I.st));const got=Math.floor(el*kps*idleRW(I.st)*.3);if(got>0){I.bank+=got;setTimeout(()=>toast2('자리 비운 동안 사냥터에서 진주 '+fmt(got)+' 모았어요!'),600)}}I.last=Date.now();saveMeta()}
@@ -104,13 +104,17 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
    const tg=mons.filter(m=>m.hp>0&&m.x<W2*.8).sort((a,b)=>a.x-b.x)[0];
    if(tg&&u.cd<=0){u.cd=1.05+Math.random()*.2;u.at=.42;shots.push({k:u.k,x:u.x+us*.3,y:u.y-us*.45,t:tg,d:idleHit(u.k)})}
    if(!tg&&u.cd<=0&&Math.random()<.01){u.jump=.5}}
-  for(const s of shots){const dx=s.t.x-s.x,dy=(s.t.y-ms*.45)-s.y,d=Math.hypot(dx,dy),v=360*dt;s.ang=Math.atan2(dy,dx);if(d<v+6||s.t.hp<=0){s.done=1;if(s.t.hp>0){fxs.push({k:s.k,x:s.t.x,y:s.t.y-ms*.45,t:0});hurt2(s.t,Math.round(s.d*(.85+Math.random()*.3)))}}else{s.x+=dx/d*v;s.y+=dy/d*v}}
+  {const hs=us*1.55,hx=W2*.04+hs*.32,hy=H2*.99;HR.cd-=dt;HR.sk-=dt;HR.at=Math.max(0,HR.at-dt);HR.sa=Math.max(0,HR.sa-dt);
+   const tg=mons.filter(m=>m.hp>0&&m.x<W2*.85).sort((a,b)=>a.x-b.x)[0];
+   const hd=Math.max(1,team.reduce((a,k)=>a+idleHit(k),0)/Math.max(1,team.length)*1.3*(1+hval('hatk'))*WMUL[wgr()]);
+   if(tg&&HR.sk<=0){HR.sk=5+Math.random()*3;HR.sa=.7;mons.filter(m=>m.hp>0).forEach((m,j)=>{shots.push({hero:1,big:1,x:hx+hs*.25,y:hy-hs*.55-j*6,t:m,d:hd*2.5})});txts.push({s:(myJob().sk?myJob().sk[Math.floor(Math.random()*3)].n:'필살기')+'!',x:hx+hs*.4,y:hy-hs*1.05,t:0,c:myJob().c})}
+   else if(tg&&HR.cd<=0){HR.cd=.85+Math.random()*.15;HR.at=.4;shots.push({hero:1,x:hx+hs*.3,y:hy-hs*.55,t:tg,d:hd})}}
+  for(const s of shots){const dx=s.t.x-s.x,dy=(s.t.y-ms*.45)-s.y,d=Math.hypot(dx,dy),v=360*dt;s.ang=Math.atan2(dy,dx);if(d<v+6||s.t.hp<=0){s.done=1;if(s.t.hp>0){fxs.push({k:s.k,hero:s.hero,big:s.big,x:s.t.x,y:s.t.y-ms*.45,t:0});hurt2(s.t,Math.round(s.d*(.85+Math.random()*.3)))}}else{s.x+=dx/d*v;s.y+=dy/d*v}}
   for(let i=shots.length-1;i>=0;i--)if(shots[i].done)shots.splice(i,1);
   for(let i=mons.length-1;i>=0;i--)if(mons[i].hp<=0)mons.splice(i,1);
   fxs.forEach(f=>f.t+=dt);txts.forEach(f=>{f.t+=dt;f.y-=24*dt});for(const A of [fxs,txts])for(let i=A.length-1;i>=0;i--)if(A[i].t>(A[i].big?1.2:.6))A.splice(i,1);
   g.clearRect(0,0,W2,H2);
   const ents=[...UN.map(u=>({u,y:u.y})),...mons.map(m=>({m,y:m.y}))].sort((a,b)=>a.y-b.y);
-  {const hi=IM['hero_'+(M.heroSex==='f'?'f':'m')];if(hi&&hi.width){const hs=us*1.25,hx=W2*.05+hs*.3,hy=H2*.99,b=Math.abs(Math.sin(T2*2.2))*2;g.beginPath();g.ellipse(hx,hy-2,hs*.25,hs*.06,0,0,7);g.fillStyle='rgba(60,90,40,.25)';g.fill();g.drawImage(hi,hx-hs/2,hy-hs-b,hs,hs)}}
   for(const e of ents){if(e.u){const u=e.u,im=IM['us_'+u.k];const p=u.at/.42,lun=u.at>0?Math.sin((1-p)*Math.PI)*8:0,hop=u.jump>0?Math.sin(u.jump/.5*Math.PI)*12:u.cheer>0?Math.abs(Math.sin(u.cheer*16))*5:0;
      const br=Math.sin(T2*3+u.x),sy=u.at>.3?.92:1+br*.03,sx=u.at>.3?1.08:1-br*.025;
      g.beginPath();g.ellipse(u.x,u.y+2,us*.3,us*.08,0,0,7);g.fillStyle='rgba(60,90,40,.25)';g.fill();
@@ -119,8 +123,13 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
      g.beginPath();g.ellipse(m.x,m.y+2,sz*.3,sz*.08,0,0,7);g.fillStyle='rgba(60,90,40,.25)';g.fill();
      cellDraw(im,fr,0,3,3,m.x+wob,m.y-bob,sz,true);
      const bw=sz*.7;g.fillStyle='rgba(60,30,50,.45)';g.fillRect(m.x-bw/2,m.y-sz-6,bw,5);g.fillStyle=m.boss?'#ff5c8a':'#7be07b';g.fillRect(m.x-bw/2,m.y-sz-6,bw*Math.max(0,m.hp/m.mh),5)}}
-  for(const s of shots){const im=IM['us_'+s.k];if(!im||!im.width)continue;const cw=im.width/4,ch=im.height/2;g.save();g.translate(s.x,s.y);g.rotate(s.ang);g.drawImage(im,2*cw,ch,cw,ch,-14,-14,28,28);g.restore()}
-  for(const f of fxs){const k=f.t/.6;g.globalAlpha=1-k;if(f.img){const im=IM[f.img];if(im&&im.width)g.drawImage(im,f.x-20-k*10,f.y-20-k*10,40+k*20,40+k*20)}else{const im=IM['us_'+f.k];if(im&&im.width){const cw=im.width/4,ch=im.height/2,sz=34+k*18;g.drawImage(im,3*cw,ch,cw,ch,f.x-sz/2,f.y-sz/2,sz,sz)}}g.globalAlpha=1}
+  {const hs=us*1.55,hx=W2*.04+hs*.32,hy=H2*.99,sh=heroSheet();g.beginPath();g.ellipse(hx,hy-2,hs*.26,hs*.06,0,0,7);g.fillStyle='rgba(60,90,40,.25)';g.fill();
+   if(sh){const f=HR.sa>0?(HR.sa>.35?3:2):HR.at>.1?1:0,cw=sh.width/4,ch=sh.height/2,w=hs,hh=hs*ch/cw,lun=HR.at>0?Math.sin((1-HR.at/.4)*Math.PI)*6:0,b=f?0:Math.abs(Math.sin(T2*2.2))*2;
+    if(HR.sa>0){g.save();g.globalAlpha=Math.min(1,HR.sa*2)*.5;g.fillStyle=myJob().c;g.beginPath();g.arc(hx,hy-hh*.45,hh*.55*(1.2-HR.sa*.4),0,7);g.fill();g.restore()}
+    g.drawImage(sh,(f%4)*cw+cw*.015,Math.floor(f/4)*ch+ch*.015,cw*.97,ch*.97,hx-w/2+lun,hy-hh-b,w,hh)}
+   else{const hi=IM['hero_'+(M.heroSex==='f'?'f':'m')];if(hi&&hi.width)g.drawImage(hi,hx-hs/2,hy-hs,hs,hs)}}
+  for(const s of shots){if(s.hero){const sh=heroSheet();if(!sh)continue;const cw=sh.width/4,ch=sh.height/2,z=s.big?40:30;g.save();g.translate(s.x,s.y);g.rotate(s.ang);g.drawImage(sh,2*cw,ch,cw,ch,-z/2,-z/2,z,z*ch/cw);g.restore();continue}const im=IM['us_'+s.k];if(!im||!im.width)continue;const cw=im.width/4,ch=im.height/2;g.save();g.translate(s.x,s.y);g.rotate(s.ang);g.drawImage(im,2*cw,ch,cw,ch,-14,-14,28,28);g.restore()}
+  for(const f of fxs){const k=f.t/.6;g.globalAlpha=1-k;if(f.img){const im=IM[f.img];if(im&&im.width)g.drawImage(im,f.x-20-k*10,f.y-20-k*10,40+k*20,40+k*20)}else if(f.hero){const sh=heroSheet();if(sh){const cw=sh.width/4,ch=sh.height/2,sz=(f.big?56:40)+k*22;g.drawImage(sh,3*cw,ch,cw,ch,f.x-sz/2,f.y-sz/2,sz,sz*ch/cw)}}else{const im=IM['us_'+f.k];if(im&&im.width){const cw=im.width/4,ch=im.height/2,sz=34+k*18;g.drawImage(im,3*cw,ch,cw,ch,f.x-sz/2,f.y-sz/2,sz,sz)}}g.globalAlpha=1}
   g.textAlign='center';g.lineJoin='round';for(const t2 of txts){if(t2.t<0)continue;g.font=(t2.big?24:15)+'px Jua';g.globalAlpha=1-t2.t/(t2.big?1.2:.6);g.lineWidth=4;g.strokeStyle='rgba(90,40,60,.8)';g.strokeText(t2.s,t2.x,t2.y);g.fillStyle=t2.c||'#fff';g.fillText(t2.s,t2.x,t2.y);g.globalAlpha=1}
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop)}
