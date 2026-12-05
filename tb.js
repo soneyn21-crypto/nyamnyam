@@ -8,9 +8,9 @@ function tbBossOf(f){const key=BOSS_ORDER[(f-1)%BOSS_ORDER.length],b=BOSS[key];c
  const e1=Math.min(f-1,39),e2=Math.max(0,f-40),hp=Math.round(3000*Math.pow(1.2,e1)*Math.pow(1.075,e2)),atk=Math.round(66*Math.pow(1.16,e1)*Math.pow(1.06,e2));return{n:(lap?'강화 ':'')+b.n,img:b.img,sk:b.sk,hp,mh:hp,atk,spd:96+Math.min(40,f*.8),bar:30,t:0,shield:0,stun:0,x:TB_BOSS[0],y:TB_BOSS[1],hit:0,lunge:0,weak:0,weakT:0}}
 function tbStart(f){const ks=tbTeam();const J=myJob();
  const team=ks.map((k,i)=>{const u=U[k],cp=cardPower(k);return{k,n:u.n,g:u.g,atk:Math.max(8,cp*.1),mh:Math.round(220+cp*1.1),spd:88+u.rate*18+Math.random()*6,sk:u.sk,sm:Math.min(8,u.sm||2.6),x:TB_POS[i][0],y:TB_POS[i][1],bar:Math.random()*40,turn:0}});
- {const cb=colBonus();team.forEach(m=>{m.atk*=1+(cb.gd||0)+(cb.boss||0)*.5;m.spd*=1+(cb.gs||0)*.5;m.crit=cb.crit||0})}
+ {const cb=colBonus();team.forEach(m=>{m.atk*=1+(cb.gd||0)+(cb.boss||0)*.5+eqv('atk')+eqv('boss')*.5;m.spd*=1+(cb.gs||0)*.5;m.crit=cb.crit||0})}
  const avA=team.length?team.reduce((a,b)=>a+b.atk,0)/team.length:30,avH=team.length?team.reduce((a,b)=>a+b.mh,0)/team.length:400;
- team.push({hero:1,n:'주인공',atk:avA*1.6*(1+hval('hatk'))*WMUL[wgr()],mh:Math.round(avH*1.8),spd:112*(1+hval('spd')*.5),x:TB_HERO[0],y:TB_HERO[1],bar:50,turn:0,c:J.c});
+ team.push({hero:1,n:'주인공',atk:avA*1.6*(1+hval('hatk')+eqv('hatk'))*WMUL[wgr()],mh:Math.round(avH*1.8),spd:112*(1+hval('spd')*.5),x:TB_HERO[0],y:TB_HERO[1],bar:50,turn:0,c:J.c});
  team.forEach(m=>{m.hp=m.mh;m.dead=0;m.hit=0;m.lunge=0;m.stun=0;m.buff=0;m.buffT=0;m.sh=0;m.flash=0});
  Object.assign(TB,{on:true,f,team,boss:tbBossOf(f),busy:0,q:[],fx:[],txt:[],ult:0,ultMax:8,ultA:null,end:null,spd:M.tbSpd||1,t:0,shots:[],banner:null,climbed:TB.climbed||0});
  tbBanner(f+'층 · '+TB.boss.n,'#c48cff');tbOpen()}
@@ -86,8 +86,8 @@ function tbUpdate(dt){const b=TB.boss;TB.t+=dt;TB.shake=Math.max(0,(TB.shake||0)
  who.bar=0;
  if(who===b){if(b.stun>0){b.stun--;tbTxt('기절 중…',b.x,b.y-170,'#ffd23f',14);TB.busy=.5;return}if(b.weakT>0)b.weakT--;tbBossAct()}
  else{if(who.stun>0){who.stun=0;tbTxt('기절 중…',who.x,who.y-70,'#ffd23f',12);TB.busy=.35;return}if(who.buffT>0)who.buffT--;tbAct(who)}}
-function tbWin(){const f=TB.f,rw=towerReward(f),pe=15+f*5;M.pearl+=pe;M.tk.n+=rw.tk;M.tk.g+=rw.gtk;M.gem+=rw.gem;if(f>(M.towerBest||0))M.towerBest=f;TB.climbed++;saveMeta();tbS('win');
- TB.end={win:1,s:f+'층 돌파!',r:'진주 +'+pe+' · 뽑기권 +'+rw.tk+(rw.gtk?' · 고급 +1':'')+(rw.gem?' · 보석 +'+rw.gem:'')};
+function tbWin(){const f=TB.f,rw=towerReward(f),pe=15+f*5;M.pearl+=pe;M.tk.n+=rw.tk;M.tk.g+=rw.gtk;M.gem+=rw.gem;if(f>(M.towerBest||0))M.towerBest=f;TB.climbed++;let ps='';if(f%5===0)ps=petGain(petRoll(f/25));saveMeta();tbS('win');
+ TB.end={win:1,s:f+'층 돌파!',r:'진주 +'+pe+' · 뽑기권 +'+rw.tk+(rw.gtk?' · 고급 +1':'')+(rw.gem?' · 보석 +'+rw.gem:'')+(ps?' · '+ps:'')};
  towerTickets();if(f>=100){TB.end.s='보스 탑 100층 정복!';TB.endBtns=[{x:60,y:(TB.oy+TB.H/2)+40,w:280,h:56,t:'홈으로',f:tbClose}];return}TB.endBtns=M.tt>=1?[{x:60,y:(TB.oy+TB.H/2)+40,w:280,h:56,t:'다음 층 도전 (입장권 1) ▶',f:()=>{if(M.tt<1)return;if(M.tt>=TT_MAX)M.ttT=Date.now();M.tt--;saveMeta();tbStart(f+1)}},{x:60,y:(TB.oy+TB.H/2)+108,w:280,h:50,t:'홈으로',f:tbClose}]:[{x:60,y:(TB.oy+TB.H/2)+40,w:280,h:56,t:'홈으로 (입장권 다 씀)',f:tbClose}]}
 function tbLose(){tbS('fail');TB.end={win:0,s:'아쉬워요!',r:TB.f+'층 보스가 너무 세요 · 친구들을 강화하고 다시!'};TB.climbed=0;
  TB.endBtns=[{x:60,y:(TB.oy+TB.H/2)+40,w:280,h:56,t:'홈으로',f:tbClose}]}
