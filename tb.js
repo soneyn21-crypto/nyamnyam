@@ -1,4 +1,4 @@
-/* ---------- 보스 탑: 덱 친구들 + 주인공 vs 보스 한 마리 (턴제 다구리) ---------- */
+/* ---------- 보스 탑: 덱 친구들 + 캐릭터 vs 보스 한 마리 (턴제 다구리) ---------- */
 const TB={on:false};
 const tbS=n=>{try{SFX[n]&&SFX[n]()}catch(e){}};
 const TB_POS=[[190,385],[190,505],[190,625],[100,445],[100,565]],TB_HERO=[100,705],TB_BOSS=[312,545];
@@ -10,7 +10,7 @@ function tbStart(f){const ks=tbTeam();const J=myJob();
  const team=ks.map((k,i)=>{const u=U[k],cp=cardPower(k);return{k,n:u.n,g:u.g,atk:Math.max(8,cp*.1),mh:Math.round(220+cp*1.1),spd:88+u.rate*18+Math.random()*6,sk:u.sk,sm:Math.min(8,u.sm||2.6),x:TB_POS[i][0],y:TB_POS[i][1],bar:Math.random()*40,turn:0}});
  {const cb=colBonus();team.forEach(m=>{m.atk*=1+(cb.gd||0)+(cb.boss||0)*.5+eqv('atk')+eqv('boss')*.5;m.spd*=1+(cb.gs||0)*.5;m.crit=cb.crit||0})}
  const avA=team.length?team.reduce((a,b)=>a+b.atk,0)/team.length:30,avH=team.length?team.reduce((a,b)=>a+b.mh,0)/team.length:400;
- team.push({hero:1,n:'주인공',atk:avA*1.6*(1+hval('hatk')+eqv('hatk'))*WMUL[wgr()],mh:Math.round(avH*1.8),spd:112*(1+hval('spd')*.5),x:TB_HERO[0],y:TB_HERO[1],bar:50,turn:0,c:J.c});
+ team.push({hero:1,n:'캐릭터',atk:avA*1.6*(1+hval('hatk')+eqv('hatk'))*WMUL[wgr()],mh:Math.round(avH*1.8),spd:112*(1+hval('spd')*.5),x:TB_HERO[0],y:TB_HERO[1],bar:50,turn:0,c:J.c});
  team.forEach(m=>{m.hp=m.mh;m.dead=0;m.hit=0;m.lunge=0;m.stun=0;m.buff=0;m.buffT=0;m.sh=0;m.flash=0});
  Object.assign(TB,{on:true,f,team,boss:tbBossOf(f),busy:0,q:[],fx:[],txt:[],ult:0,ultMax:8,ultA:null,end:null,spd:M.tbSpd||1,t:0,shots:[],banner:null,climbed:TB.climbed||0});
  tbBanner(f+'층 · '+TB.boss.n,'#c48cff');tbOpen()}
