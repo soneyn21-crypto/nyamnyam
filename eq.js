@@ -1,13 +1,13 @@
 /* ---------- 캐릭터 장비 8칸 + 펫: 몬스터를 잡으면 가끔 떨어지고, 라운드가 높을수록 좋은 등급 ---------- */
 const EQS=[
- {id:'helm',n:'투구',ic:'🪖',st:'atk',v:.012,d:'친구 공격력'},
- {id:'shield',n:'방패',ic:'🛡️',st:'boss',v:.02,d:'보스 피해'},
- {id:'shoes',n:'신발',ic:'👢',st:'spd',v:.007,d:'친구 공격속도'},
- {id:'gloves',n:'장갑',ic:'🧤',st:'crit',v:.005,d:'치명타'},
- {id:'cape',n:'망토',ic:'🧣',st:'en',v:.03,d:'기력 충전'},
- {id:'ring',n:'반지',ic:'💍',st:'hatk',v:.05,d:'캐릭터 공격력'},
- {id:'brace',n:'팔찌',ic:'📿',st:'atk',v:.01,d:'친구 공격력'},
- {id:'neck',n:'목걸이',ic:'🧿',st:'kc',v:.03,d:'처치 코인'}];
+ {id:'helm',n:'투구',ic:'helm',st:'atk',v:.012,d:'친구 공격력'},
+ {id:'shield',n:'방패',ic:'shield',st:'boss',v:.02,d:'보스 피해'},
+ {id:'shoes',n:'신발',ic:'boots',st:'spd',v:.007,d:'친구 공격속도'},
+ {id:'gloves',n:'장갑',ic:'gloves',st:'crit',v:.005,d:'치명타'},
+ {id:'cape',n:'망토',ic:'cape',st:'en',v:.03,d:'기력 충전'},
+ {id:'ring',n:'반지',ic:'ring',st:'hatk',v:.05,d:'캐릭터 공격력'},
+ {id:'brace',n:'팔찌',ic:'brace',st:'atk',v:.01,d:'친구 공격력'},
+ {id:'neck',n:'목걸이',ic:'neck',st:'kc',v:.03,d:'처치 코인'}];
 const EQ_NM={helm:['솜사탕 털모자','곰돌이 헬멧','왕관 투구','별빛 투구','용비늘 투구'],shield:['쿠키 방패','마카롱 방패','크림 방패','황금 방패','용비늘 방패'],shoes:['젤리 장화','리본 구두','바람 신발','별빛 부츠','용비늘 부츠'],
  gloves:['오븐 장갑','털실 장갑','반짝 장갑','별빛 건틀릿','용비늘 건틀릿'],cape:['식탁보 망토','리본 망토','벨벳 망토','별빛 망토','용날개 망토'],ring:['사탕 반지','하트 반지','루비 반지','별빛 반지','용의 눈 반지'],
  brace:['구슬 팔찌','진주 팔찌','은빛 팔찌','별빛 팔찌','용비늘 팔찌'],neck:['도토리 목걸이','조개 목걸이','하트 로켓','별빛 목걸이','용의 심장']};
@@ -41,7 +41,7 @@ function drawEqFly(dt){const L=G.eqfly;if(!L||!L.length)return;const hx=PSX[0]+1
  for(const f of L){f.t+=dt;const k=Math.min(1,f.t/.9),up=k<.3?k/.3:1,e=k<.3?0:(k-.3)/.7,x=f.x+(hx-f.x)*e*e,y=f.y-30*up+(hy-f.y)*e*e-Math.sin(e*Math.PI)*40,col=GC[f.it.g];
   cx.save();cx.globalAlpha=k>.9?(1-k)*10:1;cx.beginPath();cx.arc(x,y,13,0,7);cx.fillStyle='rgba(255,255,255,.92)';cx.fill();cx.lineWidth=3;cx.strokeStyle=col;cx.stroke();
   if(f.it.g>=4){cx.beginPath();cx.arc(x,y,17+Math.sin(T*12)*2,0,7);cx.strokeStyle=col;cx.globalAlpha*=.5;cx.lineWidth=2;cx.stroke()}cx.restore();
-  cx.font='14px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(eqDef(f.it.s).ic,x,y+1);if(k>=1&&!f.done){f.done=1;txt(hx+20,hy-14,eqDef(f.it.s).n+' '+GN[f.it.g],col,12,.9)}}
+  {const im=icoImg(eqDef(f.it.s).ic);if(im&&im.complete)cx.drawImage(im,x-10,y-10,20,20)}if(k>=1&&!f.done){f.done=1;txt(hx+20,hy-14,eqDef(f.it.s).n+' '+GN[f.it.g],col,12,.9)}}
  G.eqfly=L.filter(f=>f.t<1)}
 /* ---------- 펫: 하나만 데리고 다녀요 ---------- */
 const PETS=[

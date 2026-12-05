@@ -65,31 +65,31 @@ const ulv=id=>M.lv[id]||1;
 const lvMul=id=>1+.12*(ulv(id)-1);
 // ---------- 캐릭터: 홈에서 진주로 영구 강화 (판 안 코인은 소환에만) ----------
 const HERO_ST=[
- {id:'atk',n:'친구 공격력',ic:'⚔',per:.05,unit:'%',max:60,base:150,d:'모든 친구 공격력'},
- {id:'spd',n:'친구 공격속도',ic:'💨',per:.02,unit:'%',max:30,base:260,d:'모든 친구 공격속도'},
- {id:'crit',n:'치명타',ic:'💥',per:.01,unit:'%',max:25,base:320,d:'치명타 확률 (피해 2배)'},
- {id:'hatk',n:'캐릭터 공격',ic:'🏹',per:.15,unit:'%',max:50,base:120,d:'캐릭터 피해'},
- {id:'coin',n:'시작 코인',ic:'🪙',per:15,unit:'',max:20,base:200,d:'판 시작 코인'},
- {id:'en',n:'기력 충전',ic:'⚡',per:.06,unit:'%',max:20,base:260,d:'기력 차는 속도'}];
+ {id:'atk',n:'친구 공격력',ic:'sword',per:.05,unit:'%',max:60,base:150,d:'모든 친구 공격력'},
+ {id:'spd',n:'친구 공격속도',ic:'wind',per:.02,unit:'%',max:30,base:260,d:'모든 친구 공격속도'},
+ {id:'crit',n:'치명타',ic:'burst',per:.01,unit:'%',max:25,base:320,d:'치명타 확률 (피해 2배)'},
+ {id:'hatk',n:'캐릭터 공격',ic:'bow',per:.15,unit:'%',max:50,base:120,d:'캐릭터 피해'},
+ {id:'coin',n:'시작 코인',ic:'coin',per:15,unit:'',max:20,base:200,d:'판 시작 코인'},
+ {id:'en',n:'기력 충전',ic:'bolt',per:.06,unit:'%',max:20,base:260,d:'기력 차는 속도'}];
 const hlv=id=>((M.hero&&M.hero[id])||0);
 const hval=id=>{const s=HERO_ST.find(x=>x.id===id);return hlv(id)*s.per};
 const hcost=id=>{const s=HERO_ST.find(x=>x.id===id);return Math.round(s.base*Math.pow(1.13,hlv(id)))};
 const heroLv=()=>HERO_ST.reduce((a,s)=>a+hlv(s.id),0)+1;
 const heroK=()=>M.heroSex==='f'?'u51':'u42';
 const JOBS=[
- {id:'dragon',n:'용기사',ic:'🐉',tag:'근접 · 돌파 · 화상',c:'#ff5a2a',wpn:'홍사탕 결정 장창',rate:1.0,mul:1.55,shot:'#ffb04a',
+ {id:'dragon',n:'용기사',ic:'flame',tag:'근접 · 돌파 · 화상',c:'#ff5a2a',wpn:'홍사탕 결정 장창',rate:1.0,mul:1.55,shot:'#ffb04a',
   d:'캐러멜 불꽃을 두른 장창으로 적진을 꿰뚫는 돌격형. 공격마다 화상이 남아요',
   sk:[{n:'용린 돌파',cd:10,d:'앞줄 6마리 관통 ×2.8 + 캐러멜 화상'},{n:'승천창',cd:13,d:'몰린 곳을 올려베어 ×2.2 + 2초 꼼짝'},{n:'홍염 진룡',cd:24,d:'불꽃 화룡이 모든 적을 휩쓸어 ×1.6 + 화상'}]},
- {id:'pat',n:'파티시에 기사',ic:'🍰',tag:'근접 · 관통',c:'#ffa66b',wpn:'거대한 거품기 창',rate:1.1,mul:1.35,shot:'#fff3c4',
+ {id:'pat',n:'파티시에 기사',ic:'whisk',tag:'근접 · 관통',c:'#ffa66b',wpn:'거대한 거품기 창',rate:1.1,mul:1.35,shot:'#fff3c4',
   d:'앞줄을 꿰뚫고 휩쓰는 돌격형. 몬스터가 몰려오는 길목을 막아요',
   sk:[{n:'생크림 찌르기',cd:12,d:'앞줄 5마리 관통 피해 ×2.5'},{n:'롤링핀 회오리',cd:10,d:'가장 앞 몬스터 주변 광역 ×1.8'},{n:'마카롱 방패',cd:22,d:'10초간 모든 몬스터 이동속도 -25%'}]},
- {id:'boba',n:'버블티 사수',ic:'🧋',tag:'원거리 · 보스킬러',c:'#b88a5a',wpn:'버블티 펄 대포',rate:.55,mul:.6,shot:'#5a3a2a',
+ {id:'boba',n:'버블티 사수',ic:'cup',tag:'원거리 · 보스킬러',c:'#b88a5a',wpn:'버블티 펄 대포',rate:.55,mul:.6,shot:'#5a3a2a',
   d:'타피오카 펄을 빠르게 쏘는 연사형. 보스에게 특히 강해요',
   sk:[{n:'펄 3연발',cd:8,d:'가장 앞 몬스터에게 3연발 ×1.2'},{n:'빨대 저격',cd:14,d:'체력 가장 많은 적(보스 우선)에게 ×6'},{n:'얼음컵 폭탄',cd:16,d:'몰린 곳에 ×1.5 + 3초 둔화'}]},
- {id:'cotton',n:'솜사탕 마법사',ic:'🍭',tag:'광역 · 둔화',c:'#c79bff',wpn:'솜사탕 구름 지팡이',rate:1.0,mul:.7,shot:'#fee3c5',splash:44,
+ {id:'cotton',n:'솜사탕 마법사',ic:'wand',tag:'광역 · 둔화',c:'#c79bff',wpn:'솜사탕 구름 지팡이',rate:1.0,mul:.7,shot:'#fee3c5',splash:44,
   d:'맞으면 주변까지 퍼지는 광역형. 떼로 몰릴수록 세져요',
   sk:[{n:'솜사탕 구름',cd:11,d:'몰린 곳에 ×2 + 2초 둔화'},{n:'달콤 번개',cd:9,d:'4마리에게 번져 가며 ×1.8'},{n:'설탕 비',cd:20,d:'6초 동안 모든 몬스터에게 매초 ×0.6'}]},
- {id:'jelly',n:'젤리 조련사',ic:'🍬',tag:'지원 · 코인',c:'#5fd38a',wpn:'젤리 펫 채찍',rate:.9,mul:.8,shot:'#7be0a0',
+ {id:'jelly',n:'젤리 조련사',ic:'jelly',tag:'지원 · 코인',c:'#5fd38a',wpn:'젤리 펫 채찍',rate:.9,mul:.8,shot:'#7be0a0',
   d:'젤리 펫과 함께 친구들을 돕는 지원형. 코인과 버프를 챙겨요',
   sk:[{n:'응원 젤리',cd:18,d:'6초간 친구 공격력 +20%'},{n:'젤리 동전',cd:15,d:'코인 +(10 + 라운드×1.5)'},{n:'끈적 젤리',cd:20,d:'앞쪽 8마리 3초 꼼짝 (보스 1초)'}]}];
 // ---------- 탈것 · 날개: 목표를 달성하면 얻고, 가지고만 있어도 능력치가 올라요 ----------
@@ -603,13 +603,13 @@ function arrange(){const outer=[],inner=[];for(let i=0;i<20;i++){const r=Math.fl
 /* ---------- 사용자 스킬: 기력을 모아 쓰는 큰 기술 (쿨타임 김) ---------- */
 // ---------- 내 스킬: 하나만 골라 들고 가요 (홈에서 진주로 강화) ----------
 const PSK=[
- {id:'frz',n:'얼음 땡',tag:'시간 벌기',cost:40,cd:60,c:'#5ec8ff',ic:'❄',d:L=>`모든 몬스터 ${(3+.3*L).toFixed(1)}초 꽁꽁 (보스 ${(1+.15*L).toFixed(1)}초)`,why:'몬스터가 몰려 숨 막힐 때'},
- {id:'zap',n:'번개',tag:'보스 사냥꾼',cost:30,cd:45,c:'#ffd23f',ic:'⚡',d:L=>`가장 센 적 3마리 낙뢰 · 보스에게 최대 체력의 ${5+L}%`,why:'보스가 안 잡힐 때'},
- {id:'met',n:'메테오',tag:'광역 청소',cost:70,cd:90,c:'#ff7a3d',ic:'☄',d:L=>`몬스터가 가장 많은 곳에 운석 · 위력 ${100+15*(L-1)}% + 화상`,why:'떼로 몰려올 때'},
- {id:'rage',n:'응원단',tag:'유닛 폭주',cost:50,cd:70,c:'#ff8838',ic:'📣',d:L=>`${(8+.4*L).toFixed(1)}초 동안 모든 유닛 공격력·공격속도 +${25+5*L}%`,why:'유닛이 강할수록 더 세짐'},
- {id:'gold',n:'황금 비',tag:'부자 되기',cost:50,cd:75,c:'#ffb800',ic:'💰',d:L=>`코인 즉시 지급(라운드 비례 ×${(1+.15*(L-1)).toFixed(2)}) · ${8+L}초 동안 처치 코인 2배`,why:'초반에 빨리 크고 싶을 때'},
- {id:'vac',n:'냠냠 청소기',tag:'숫자 줄이기',cost:45,cd:60,c:'#9b7bff',ic:'🌀',d:L=>`가장 약한 몬스터 ${5+L}마리를 한 번에 빨아들여요 (보스 제외)`,why:'몬스터 수가 100에 가까울 때'},
- {id:'jar',n:'간식 폭탄',tag:'간식 통 정리',cost:35,cd:50,c:'#5fd38a',ic:'💥',d:L=>`통 속 작은 간식 ${30+3*L}%를 터뜨려 코인으로 · 같은 간식끼리 끌어당김`,why:'간식 통이 꽉 찰 때'}];
+ {id:'frz',n:'얼음 땡',tag:'시간 벌기',cost:40,cd:60,c:'#5ec8ff',ic:'snow',d:L=>`모든 몬스터 ${(3+.3*L).toFixed(1)}초 꽁꽁 (보스 ${(1+.15*L).toFixed(1)}초)`,why:'몬스터가 몰려 숨 막힐 때'},
+ {id:'zap',n:'번개',tag:'보스 사냥꾼',cost:30,cd:45,c:'#ffd23f',ic:'bolt',d:L=>`가장 센 적 3마리 낙뢰 · 보스에게 최대 체력의 ${5+L}%`,why:'보스가 안 잡힐 때'},
+ {id:'met',n:'메테오',tag:'광역 청소',cost:70,cd:90,c:'#ff7a3d',ic:'meteor',d:L=>`몬스터가 가장 많은 곳에 운석 · 위력 ${100+15*(L-1)}% + 화상`,why:'떼로 몰려올 때'},
+ {id:'rage',n:'응원단',tag:'유닛 폭주',cost:50,cd:70,c:'#ff8838',ic:'mega',d:L=>`${(8+.4*L).toFixed(1)}초 동안 모든 유닛 공격력·공격속도 +${25+5*L}%`,why:'유닛이 강할수록 더 세짐'},
+ {id:'gold',n:'황금 비',tag:'부자 되기',cost:50,cd:75,c:'#ffb800',ic:'bag',d:L=>`코인 즉시 지급(라운드 비례 ×${(1+.15*(L-1)).toFixed(2)}) · ${8+L}초 동안 처치 코인 2배`,why:'초반에 빨리 크고 싶을 때'},
+ {id:'vac',n:'냠냠 청소기',tag:'숫자 줄이기',cost:45,cd:60,c:'#9b7bff',ic:'swirl',d:L=>`가장 약한 몬스터 ${5+L}마리를 한 번에 빨아들여요 (보스 제외)`,why:'몬스터 수가 100에 가까울 때'},
+ {id:'jar',n:'간식 폭탄',tag:'간식 통 정리',cost:35,cd:50,c:'#5fd38a',ic:'bomb',d:L=>`통 속 작은 간식 ${30+3*L}%를 터뜨려 코인으로 · 같은 간식끼리 끌어당김`,why:'간식 통이 꽉 찰 때'}];
 const PSX=[30],PSY=449;
 function myPS(){return PSK.find(s=>s.id===(M.psk||'frz'))||PSK[0]}
 function psLv(id){return (M.pskLv&&M.pskLv[id])||1}
@@ -699,7 +699,7 @@ function drawTut(){if(M.tut||G.tutS==null||G.mode==='tower')return;const st=TUT[
  const lines=((st.s2&&!mergeCount())?st.s2:st.s).split('\n');cx.font='15px Jua';const w=Math.max(...lines.map(l=>cx.measureText(l).width))+28,h=lines.length*20+16;let bx=Math.max(8,Math.min(392-w,x-w/2)),byy=y-44-h;
  rr(bx,byy,w,h,14);cx.fillStyle='rgba(255,136,56,.95)';cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke();lines.forEach((l,i)=>label(l,bx+w/2,byy+18+i*20,15,'#fff','center',0));
  cx.beginPath();cx.arc(x,y,20+Math.sin(T*6)*3,0,7);cx.strokeStyle='rgba(255,136,56,.7)';cx.lineWidth=3;cx.stroke();
- cx.font='32px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('👆',x+5,y+20+by)}
+ {const px=x+5,py=y+20+by,rp=(T*1.6)%1;cx.save();cx.globalAlpha=1-rp;cx.lineWidth=3;cx.strokeStyle='#fff';cx.beginPath();cx.arc(px,py-14,8+rp*16,0,7);cx.stroke();cx.globalAlpha=1;cx.beginPath();cx.arc(px,py-14,9,0,7);cx.fillStyle='rgba(255,255,255,.9)';cx.fill();cx.lineWidth=3;cx.strokeStyle='#ff8838';cx.stroke();cx.restore()}}
 /* ---------- 스킬 엔진 ---------- */
 function castNext(i){const c=G.cells[i],u=U[c.k];const acts=u.sks.filter(s=>s.k==='act'),ults=u.sks.filter(s=>s.k==='ult');
  c.cn=(c.cn||0)+1;let s;if(ults.length&&(c.cn%3===0||!acts.length))s=ults[(c.un=(c.un||0)+1)%ults.length];else s=acts[(c.an=(c.an||0)+1)%acts.length];if(s)castGen(i,s)}
@@ -851,7 +851,7 @@ function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.re
 function fitImg(n,x,y,box,a){const i=IM[n];if(!i||!i.width)return;const s=box/Math.max(i.width,i.height);if(a!=null)cx.globalAlpha=a;cx.drawImage(i,x-i.width*s/2,y-i.height*s/2,i.width*s,i.height*s);cx.globalAlpha=1}
 function cell(n,col,row,cols,rows,x,y,size,flip,rot,bottom){const i=IM[n];if(!i||!i.width)return;const cw=i.width/cols,ch=i.height/rows;cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);if(flip)cx.scale(-1,1);cx.drawImage(i,col*cw,row*ch,cw,ch,-size/2,bottom?-size:-size/2,size,size);cx.restore()}
 const _lb=new Map();if(document.fonts){document.fonts.ready.then(()=>_lb.clear());document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>_lb.clear())}
-function label(s,x,y,sz,col,align,stroke){s=String(s);const sc=_tsc(),k=s+'|'+sz+'|'+col+'|'+stroke+'|'+sc;let e=_lb.get(k);
+function label(s,x,y,sz,col,align,stroke){s=String(s);if(sz<11&&!/^[★✓]+$/.test(s))sz=11;const sc=_tsc(),k=s+'|'+sz+'|'+col+'|'+stroke+'|'+sc;let e=_lb.get(k);
  if(!e){const f=sz+'px Jua,sans-serif';cx.font=f;const w=cx.measureText(s).width,pad=Math.max(3,sz/4)+2,W2=w+pad*2,H2=sz*1.5+pad*2,cv=document.createElement('canvas');cv.width=Math.max(1,Math.ceil(W2*sc));cv.height=Math.max(1,Math.ceil(H2*sc));const q=cv.getContext('2d');q.scale(sc,sc);q.font=f;q.textAlign='left';q.textBaseline='middle';const tx=pad,ty=H2/2;
   if(stroke!==0){q.lineWidth=Math.max(3,sz/4);q.strokeStyle=stroke||'rgba(86,56,44,.85)';q.lineJoin='round';q.strokeText(s,tx,ty)}q.fillStyle=col||'#fff';q.fillText(s,tx,ty);q.lineWidth=Math.max(.7,sz*.055);q.strokeStyle=col||'#fff';q.strokeText(s,tx,ty);
   e={cv,w:W2,h:H2,pad};if(_lb.size>600)_lb.delete(_lb.keys().next().value);_lb.set(k,e)}
@@ -1031,7 +1031,7 @@ function drawBar(){for(const b of BAR){rr(b.x,b.y,b.w,b.h,16);const can=b.id==='
   if(b.id==='auto'){label('자동',b.x+b.w/2,b.y+14,14,G.auto?'#fff':'#b66a4a','center',0);label(G.auto?'켜짐 ●':'꺼짐',b.x+b.w/2,b.y+30,10,G.auto?'#fff':'#b8a69a','center',0);if(G.auto){cx.beginPath();cx.arc(b.x+b.w/2,b.y+b.h/2,24+Math.sin(T*6)*1.5,0,7);cx.strokeStyle='rgba(60,199,168,.35)';cx.lineWidth=2;cx.stroke()}}
   if(b.id==='upg'){fitImg('u_ic2_star',b.x+12,b.y+14,16);label('강화',b.x+b.w/2,b.y+31,12,'#b66a4a','center',0)}
   if(b.id==='myth'){fitImg('u_rw_crown',b.x+b.w/2,b.y+13,18);label('조합',b.x+b.w/2,b.y+31,12,can?'#fff':'#b66a4a','center',0);if(can){cx.beginPath();cx.arc(b.x+b.w-6,b.y+6,6,0,7);cx.fillStyle='#ff7417';cx.fill()}}
-  if(b.id==='syn'){const n=G.B?Object.values(G.B.syn).filter(s=>s.l>0).length:0;label('⚔ 전투력',b.x+b.w/2,b.y+13,10,'#b66a4a','center',0);label(fmt(battlePower()),b.x+b.w/2,b.y+29,15,'#ff8838','center',0);if(n){cx.beginPath();cx.arc(b.x+b.w-6,b.y+6,7,0,7);cx.fillStyle='#ff7a3d';cx.fill();label(String(n),b.x+b.w-6,b.y+6,9,'#fff','center',0)}}
+  if(b.id==='syn'){const n=G.B?Object.values(G.B.syn).filter(s=>s.l>0).length:0;label('전투력',b.x+b.w/2,b.y+13,10,'#b66a4a','center',0);label(fmt(battlePower()),b.x+b.w/2,b.y+29,15,'#ff8838','center',0);if(n){cx.beginPath();cx.arc(b.x+b.w-6,b.y+6,7,0,7);cx.fillStyle='#ff7a3d';cx.fill();label(String(n),b.x+b.w-6,b.y+6,9,'#fff','center',0)}}
   if(b.id==='spd')label(speed+'x',b.x+b.w/2,b.y+22,15,speed>1?'#ff7214':'#9a8474','center',0);if(b.id==='pau')label('Ⅱ',b.x+b.w/2,b.y+22,17,'#9a8474','center',0)}
  for(const b of BAR)if(b.pr>0){b.pr-=.016;rr(b.x,b.y,b.w,b.h,16);cx.fillStyle='rgba(255,255,255,'+Math.min(.5,b.pr*4)+')';cx.fill()}}
 function draw(){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#fdf1d8';cx.fillRect(0,0,cv.width,cv.height);if(!G||state!=='play'&&state!=='over')return;

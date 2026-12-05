@@ -104,7 +104,7 @@ function tbDraw(){const c=document.getElementById('tbc'),g=c.getContext('2d'),d=
  g.fillStyle='rgba(40,20,60,.3)';g.beginPath();g.ellipse(b.x,b.y+6,bs*.36,bs*.08,0,0,7);g.fill();
  if(b.shield>0){g.strokeStyle='rgba(159,227,255,.8)';g.lineWidth=5;g.beginPath();g.arc(b.x,b.y-bs*.45,bs*.55,0,7);g.stroke()}
  if(bi&&bi.width){const cw=bi.width/3,ch=bi.height/3,fr=b.hit>0?2:Math.floor(TB.t*3)%2;g.save();g.translate(b.x+lun+(b.hit>0?Math.sin(TB.t*80)*3:0),b.y+bob);g.scale(-1,1);if(b.enr){g.shadowColor='#ff7417';g.shadowBlur=24}g.drawImage(bi,fr*cw,0,cw,ch,-bs/2,-bs,bs,bs);g.restore()}
- if(b.stun>0)tbL(g,'💫',b.x,b.y-bs-6,22);
+ if(b.stun>0){const si=icoImg('stun');if(si&&si.complete)g.drawImage(si,b.x-13,b.y-bs-19,26,26)}
  // 아군
  const hs=heroSheet();
  for(const m of TB.team){const l=m.lunge>0?Math.sin((1-m.lunge/.5)*Math.PI)*36:0;g.globalAlpha=m.dead?.35:1;
@@ -113,7 +113,7 @@ function tbDraw(){const c=document.getElementById('tbc'),g=c.getContext('2d'),d=
   else{if(U[m.k]&&U[m.k].g>=5)unitAura(g,m.x,m.y-34,U[m.k].g,m.x*.01,1.15,TB.t);const im=IM['us_'+m.k];if(im&&im.width){const cw=im.width/4,ch=im.height/2,s=74,f=m.lunge>0?1:0;g.drawImage(im,f*cw,0,cw,ch,m.x+l-s/2+(m.hit>0?Math.sin(TB.t*80)*3:0),m.y-s+4,s,s);unitDeco(g,m.k,m.x+l,m.y-30,1.2,m.x*.01,TB.t)}}
   if(m.buffT>0){g.strokeStyle='#ff8838';g.lineWidth=2;g.beginPath();g.ellipse(m.x,m.y+4,32,9,0,0,7);g.stroke()}
   if(m.sh>0){g.strokeStyle='rgba(95,211,138,.8)';g.lineWidth=3;g.beginPath();g.arc(m.x,m.y-34,40,0,7);g.stroke()}
-  if(m.stun)tbL(g,'💫',m.x,m.y-80,15);
+  if(m.stun){const si=icoImg('stun');if(si&&si.complete)g.drawImage(si,m.x-9,m.y-89,18,18)}
   g.globalAlpha=1;tbBar(g,m.x-30,m.y+12,60,6,m.hp/m.mh,m.hero?'#ffd23f':'#7be07b');tbBar(g,m.x-30,m.y+20,60,3,Math.min(1,m.bar/100),'#9fd8ff')}
  // 탄
  for(const s of TB.shots){const k=s.t/s.d,x=s.x+(s.tx-s.x)*k,y=s.y+(s.ty-s.y)*k-Math.sin(k*Math.PI)*30;
@@ -130,7 +130,7 @@ function tbDraw(){const c=document.getElementById('tbc'),g=c.getContext('2d'),d=
  tbRR(g,10,oy+12,58,34,14,'rgba(255,255,255,.9)');tbL(g,'나가기',39,oy+29,13,'#a07150',0);
  tbRR(g,332,oy+12,58,34,14,'rgba(255,255,255,.9)');tbL(g,TB.spd+'배속',361,oy+29,13,'#6a5cff',0);
  tbL(g,'보스 탑 '+TB.f+'층',200,oy+24,18,'#fff');
- tbL(g,b.n+(b.enr?' 😡':''),200,oy+56,14,'#fef4e2');tbBar(g,50,oy+68,300,14,b.hp/b.mh,'#ff8838');tbL(g,fmt(b.hp)+' / '+fmt(b.mh),200,oy+75,10,'#fff');tbBar(g,50,oy+86,300,4,Math.min(1,b.bar/100),'#ffd23f');
+ tbL(g,b.n+(b.enr?' · 분노':''),200,oy+56,14,'#fef4e2');tbBar(g,50,oy+68,300,14,b.hp/b.mh,'#ff8838');tbL(g,fmt(b.hp)+' / '+fmt(b.mh),200,oy+75,10,'#fff');tbBar(g,50,oy+86,300,4,Math.min(1,b.bar/100),'#ffd23f');
  // 행동 순서
  {const all=[b,...tbAlive()].map(m=>({m,eta:(100-m.bar)/m.spd})).sort((p,q)=>p.eta-q.eta).slice(0,6);tbL(g,'다음 차례',36,oy+110,11,'#fef4e2');
   all.forEach((o,i)=>{const x=78+i*44,y=oy+110;tbRR(g,x-18,y-18,36,36,12,o.m===b?'rgba(255,136,56,.9)':'rgba(255,255,255,.85)');
