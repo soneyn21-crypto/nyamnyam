@@ -64,7 +64,7 @@ function idleTeam(){const own=k=>M.un.includes(k)&&U[k];let t=[...new Set([4,3,2
  t=t.slice(0,5);const def=['u52','u51','u01','u03','u06'];while(t.length<5)t.push(def.find(k=>!t.includes(k)));return t}
 const IDLE_K=10;
 function idleHP(st){return Math.round(30*Math.pow(1.16,st-1))*(st%10===0?10:1)}
-function idleRW(st){return Math.ceil(1+st*.6)}
+function idleRW(st){return Math.ceil(1+st*.4)}
 function idleHit(k){return Math.max(1,cardPower(k)*.1*(1+(colBonus().gd||0)))}
 /* ---------- 홈 사냥터: 덱 5마리가 몬스터를 잡아 진주를 모아요 (자동 방치) ---------- */
 function stageAnim(st){const cvs=document.createElement('canvas');cvs.className='scene';st.appendChild(cvs);
@@ -75,7 +75,7 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
  const team=idleTeam();const UN=team.map((k,i)=>({k,x:W2*[.09,.27,.17,.37,.46][i],y:H2*[.95,.9,.76,.74,.84][i],cd:.4+i*.3,at:0,jump:0,cheer:0}));
  const dps=team.reduce((a,k)=>a+idleHit(k)/1.15,0);
  // 자리 비운 동안 모은 진주 (최대 8시간, 절반 효율)
- {const el=Math.min(8*3600,(Date.now()-(I.last||Date.now()))/1000);if(el>60){const kps=Math.min(.7,dps/idleHP(I.st%10===0?I.st-1:I.st));const got=Math.floor(el*kps*idleRW(I.st)*.5);if(got>0){I.bank+=got;setTimeout(()=>toast2('자리 비운 동안 사냥터에서 진주 '+fmt(got)+' 모았어요!'),600)}}I.last=Date.now();saveMeta()}
+ {const el=Math.min(8*3600,(Date.now()-(I.last||Date.now()))/1000);if(el>60){const kps=Math.min(.7,dps/idleHP(I.st%10===0?I.st-1:I.st));const got=Math.floor(el*kps*idleRW(I.st)*.3);if(got>0){I.bank+=got;setTimeout(()=>toast2('자리 비운 동안 사냥터에서 진주 '+fmt(got)+' 모았어요!'),600)}}I.last=Date.now();saveMeta()}
  const MK=Object.keys(MT).filter(k=>IM['ms_'+k]&&IM['ms_'+k].width);const pool=()=>MK.length?MK:['cat'];
  const mons=[],shots=[],fxs=[],txts=[];let spawnT=.3,last=performance.now(),T2=0,bossT=0,saveT=0;
  const isBoss=()=>I.st%10===0;

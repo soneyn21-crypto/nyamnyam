@@ -89,7 +89,7 @@ const adj=i=>{const r=Math.floor(i/5),c=i%5,o=[];for(let dr=-1;dr<=1;dr++)for(le
 /* ---------- 상태 ---------- */
 let G=null,state='home',speed=1,paused=false,T=0;
 const mapOf=r=>Math.min(9,Math.floor((r-1)/100));
-function hpBase(r){const early=r<15?.62+.38*r/15:1;return early*28*Math.pow(1.15,Math.min(r,40))*Math.pow(1.068,Math.max(0,Math.min(r,200)-40))*Math.pow(1.036,Math.max(0,r-200))}
+function hpBase(r){const early=r<15?.7+.3*r/15:1,mid=1+.4*Math.min(1,Math.max(0,(r-5)/13));return early*mid*28*Math.pow(1.15,Math.min(r,40))*Math.pow(1.068,Math.max(0,Math.min(r,200)-40))*Math.pow(1.036,Math.max(0,r-200))}
 const isBoss=r=>r%10===0;
 function newRun(startR){
  const m=Math.floor((startR-1)/100);
@@ -447,9 +447,8 @@ function fruitReward(t){G.made=G.made||{};const first=!G.made[t];G.made[t]=(G.ma
 /* ---------- 간식 통 재미: 정리 · 믹서기 · 콤보 ---------- */
 // 통이 막힐 즈음 한 번씩 숨통: 꽉 찬 정도를 보고 정리 → 그래도 차면 믹서기
 function jarFill(){return G.fruits.reduce((a,f)=>a+f.r*f.r*3.14,0)/((JR-JL)*(JB-JT))}
-function jarRoundEnd(r){if(G.sorting||G.blend||G.fruits.length<3)return;const f=jarFill(),sb=r-(G.lastBlend||0),ss=r-(G.lastSort||0);
- if(f>=.55&&sb>=6){G.lastBlend=r;G.lastSort=r;blender('통이 꽉 찼어요! 과일 믹서기 출동')}
- else if(f>=.47&&ss>=4){G.lastSort=r;jarSort()}}
+function jarRoundEnd(r){const c=r-1;if(G.sorting||G.blend||G.fruits.length<3||c<1)return;
+ if(c%20===0)blender('라운드 '+c+' 클리어! 과일 믹서기');else if(c%10===0)jarSort()}
 function jarRescue(){if(G.blend||G.sorting)return false;const r=G.r||0;if(r-(G.lastBlend||-99)<4)return false;G.lastBlend=r;G.lastSort=r;blender('넘치기 직전! 믹서기가 구해 줄게요');return true}
 function jarSort(){const F=G.fruits.filter(f=>!f.dead);if(F.length<3)return;F.sort((a,b)=>b.r-a.r);let x=JL+2,yb=JB-1,rowH=0;
  for(const f of F){const d=f.r*2;if(x+d>JR-2){x=JL+2;yb-=rowH-4;rowH=0}f.fx0=f.x;f.fy0=f.y;f.tx=x+f.r+Math.random()*2;f.ty=yb-f.r;x+=d-1;rowH=Math.max(rowH,d);f.vx=f.vy=0}
@@ -497,7 +496,6 @@ function suikaTick(dt){
    const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vn<0){const im=-1.02*vn/(1/ma+1/mb);a.vx-=im/ma*nx;a.vy-=im/ma*ny;b.vx+=im/mb*nx;b.vy+=im/mb*ny}}}
   if(F.some(f=>f.dead))for(let i=F.length-1;i>=0;i--)if(F[i].dead)F.splice(i,1)}
  let worst=0;for(const f of F){f.age+=dt;f.sq=Math.max(0,f.sq-dt);if(f.age>1.2&&f.y-f.r<DANGER&&Math.abs(f.vy)<120)f.ov+=dt;else f.ov=0;worst=Math.max(worst,f.ov)}G.warnJar=worst;
- if(worst>1.1&&!G.resT&&jarRescue()){G.warnJar=0;F.forEach(f=>f.ov=0);return}
  if(worst>2.6){F.sort((a,b)=>(a.y-a.r)-(b.y-b.r));F.splice(0,Math.min(4,F.length)).forEach(f=>fx(f.x,f.y,'fx_puff',f.r*2.4,.5));const lose=Math.floor(G.coins*.15);G.coins-=lose;toast('통이 넘쳤어요! 코인 -'+lose);SFX.warn()}
 }
 function mergeFruit(a,b){const x=(a.x+b.x)/2,y=(a.y+b.y)/2;G.st.merges++;comboHit(x,y);
