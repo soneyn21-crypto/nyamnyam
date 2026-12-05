@@ -110,7 +110,7 @@ function tbDraw(){const c=document.getElementById('tbc'),g=c.getContext('2d'),d=
  for(const m of TB.team){const l=m.lunge>0?Math.sin((1-m.lunge/.5)*Math.PI)*36:0;g.globalAlpha=m.dead?.35:1;
   g.fillStyle='rgba(40,20,60,.28)';g.beginPath();g.ellipse(m.x,m.y+4,30,8,0,0,7);g.fill();
   if(m.hero){if(hs){const w=96,h2=w*(hs.height/2)/(hs.width/4),f=m.lunge>0?(m.turn%2===0?2:1):m.dead?4:0;gearRig(g,m.x+l,m.y+4,w,TB.t,lf=>{const cw=hs.width/4,ch=hs.height/2;g.drawImage(hs,(f%4)*cw,Math.floor(f/4)*ch,cw,ch,m.x+l-w/2,m.y+4-h2-lf,w,h2)})}}
-  else{if(U[m.k]&&U[m.k].g>=5)unitAura(g,m.x,m.y-34,U[m.k].g,m.x*.01,1.15,TB.t);const im=IM['us_'+m.k];if(im&&im.width){const cw=im.width/4,ch=im.height/2,s=74,f=m.lunge>0?1:0;g.drawImage(im,f*cw,0,cw,ch,m.x+l-s/2+(m.hit>0?Math.sin(TB.t*80)*3:0),m.y-s+4,s,s)}}
+  else{if(U[m.k]&&U[m.k].g>=5)unitAura(g,m.x,m.y-34,U[m.k].g,m.x*.01,1.15,TB.t);const im=IM['us_'+m.k];if(im&&im.width){const cw=im.width/4,ch=im.height/2,s=74,f=m.lunge>0?1:0;g.drawImage(im,f*cw,0,cw,ch,m.x+l-s/2+(m.hit>0?Math.sin(TB.t*80)*3:0),m.y-s+4,s,s);unitDeco(g,m.k,m.x+l,m.y-30,1.2,m.x*.01,TB.t)}}
   if(m.buffT>0){g.strokeStyle='#ff5c8a';g.lineWidth=2;g.beginPath();g.ellipse(m.x,m.y+4,32,9,0,0,7);g.stroke()}
   if(m.sh>0){g.strokeStyle='rgba(95,211,138,.8)';g.lineWidth=3;g.beginPath();g.arc(m.x,m.y-34,40,0,7);g.stroke()}
   if(m.stun)tbL(g,'💫',m.x,m.y-80,15);
