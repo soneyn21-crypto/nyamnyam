@@ -73,7 +73,7 @@ const UD=[
  // 신화
  {id:'u40',n:'성기사 라이온',g:4,t:'fruit',dmg:600,rate:1,sp:'aoe',r:55,pas:'gDmg',pv:.1,sk:'cross',sm:8,p:'fx_star',d:'패시브: 모든 유닛 공격력 +10% · 스킬: 황금 십자 (전체 큰 피해)'},
  {id:'u41',n:'벚꽃 구미호',g:4,t:'magic',dmg:450,rate:1.2,sp:'single',sk:'orbs',sm:5,p:'fx_heart',d:'스킬: 영혼 구슬 9발 유도 발사'},
- {id:'u42',n:'번개 해태',g:4,t:'wild',dmg:520,rate:1,sp:'chain',n2:4,pas:'bossDmg',pv:.3,sk:'roar',sm:4,p:'fx_spark',d:'패시브: 보스 피해 +30% · 스킬: 천둥 포효 (전체 기절+피해)'},
+ {id:'u42',n:'번개 해태',g:4,t:'wild',dmg:520,rate:1,sp:'chain',n2:4,pas:'bossDmg',pv:.3,sk:'heavenbolt',sm:4,p:'fx_spark',d:'패시브: 보스 피해 +30% · 스킬: 천벌 낙뢰 (하늘에서 낙뢰 8줄기가 차례로 내리꽂혀 큰 피해 + 기절)'},
  {id:'u43',n:'흑요석 아기용',g:4,t:'magic',dmg:700,rate:.8,sp:'pierce',pas:'gem',sk:'breath',sm:14,p:'fx_star',d:'패시브: 보스 처치 시 보석 +1 · 스킬: 수정 브레스 (한 줄 초강력)'},
  {id:'u44',n:'불사조 아기새',g:4,t:'sky',dmg:480,rate:1.1,sp:'burnAoe',r:55,aa:1,sk:'tornado',sm:6,p:'fx_fire',d:'스킬: 불꽃 회오리 (넓은 범위+화상)'},
  {id:'u45',n:'해적 크라켄',g:4,t:'wild',dmg:550,rate:1,sp:'aoe',r:65,sk:'tentacle',sm:8,p:'fx_bubble',d:'스킬: 촉수 4연타 (적이 많은 곳 강타)'},
@@ -182,9 +182,9 @@ const SKD={bossx:p=>`보스에게 피해 +${Math.round(p*100)}%`,exec:p=>`${Math
  beam:p=>`가장 튼튼한 적에게 ${p}배 피해(보스 2배)`,line:p=>`같은 줄 모든 적에게 ${p}배 피해`,nova:p=>`몰린 곳에 ${p}배 범위 폭발`,rain:p=>`무작위 ${Math.round(p*3)}발 소나기`,freeze:p=>`범위 적 1.5초 얼리고 ${p}배 피해`,pull:p=>`적을 한곳에 모으고 ${p}배 피해`,
  stunAll:p=>`모든 적 0.8초 기절, ${p}배 피해`,buff:p=>`5초간 모든 유닛 공격력·공속 +${Math.round(p*10)}%`,judg:p=>`가장 강한 적 셋에게 ${p}배(보스 2.5배)`,meteor:p=>`유성 20발, 각 ${p}배`,glacier:p=>`모든 적 2초 정지, ${p}배 피해`,bless:p=>`8초간 공격력·공속 +${Math.round(p*8)}%와 폭발`,
  aboss:p=>`모든 유닛 보스 피해 +${Math.round(p*100)}%`,aatk:p=>`모든 유닛 공격력 +${Math.round(p*100)}%`,aslow:p=>`모든 적 ${Math.round(p*100)}% 느리게`,aspd:p=>`모든 유닛 공격속도 +${Math.round(p*100)}%`};
-const SIGN={sunfall:'태양 강림',chaos:'태초의 혼돈',dragonking:'천제의 잔치',honeyrain:'꿀비 폭풍',charge:'막무가내 돌진',taotie:'대식',soda:'탄산 해일',kirin:'오색 서광',qiongqi:'젤리 급습',icewing:'천익 아이스 혜성',berry:'딸기 불꽃',matcha:'말차 방벽',sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'};
+const SIGN={heavenbolt:'천벌 낙뢰',sunfall:'태양 강림',chaos:'태초의 혼돈',dragonking:'천제의 잔치',honeyrain:'꿀비 폭풍',charge:'막무가내 돌진',taotie:'대식',soda:'탄산 해일',kirin:'오색 서광',qiongqi:'젤리 급습',icewing:'천익 아이스 혜성',berry:'딸기 불꽃',matcha:'말차 방벽',sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'};
 // 사신수·초월 이름 있는 기술
-const UNAME={u42:['낙뢰 소환','전격 구체','뇌운 장막','천둥 포효'],u63:['언월도 일섬','오색 경단탄','황룡 진격','천제의 잔치'],u64:['중력 압축','소형 블랙홀','차원 균열','태초의 혼돈'],u65:['태양 압축탄','열폭발','불꽃 깃털비','태양 강림'],L20:['청룡 승천','뇌운 강림'],L21:['백호 섬광참','금강 포효'],L22:['불사의 날개','염화 강림'],L23:['현무 결계','북해 해일'],L24:['황룡 광휘','중앙의 심판'],L25:['상서로운 빛','무지개 강림'],
+const UNAME={u42:['낙뢰 소환','전격 구체','뇌운 장막','천벌 낙뢰'],u63:['언월도 일섬','오색 경단탄','황룡 진격','천제의 잔치'],u64:['중력 압축','소형 블랙홀','차원 균열','태초의 혼돈'],u65:['태양 압축탄','열폭발','불꽃 깃털비','태양 강림'],L20:['청룡 승천','뇌운 강림'],L21:['백호 섬광참','금강 포효'],L22:['불사의 날개','염화 강림'],L23:['현무 결계','북해 해일'],L24:['황룡 광휘','중앙의 심판'],L25:['상서로운 빛','무지개 강림'],
  u46:['은하 유성우','고래의 노래'],u47:['거신의 주먹','과수원 대지진'],u48:['세 가지 소원','램프의 폭발'],
  L26:['꽥 충격파','오리 행진','고무 폭탄','대장 꽥!!!'],L27:['거품 폭탄','작살 난사','심해 소용돌이','냥 해일'],L28:['팥 폭탄','붕어 떼','김 모락모락','황금 붕어빵'],u49:['미러볼 광선','디스코 웨이브','거꾸로 스텝','피버 타임'],u50:['홍차 소나기','티백 폭탄','우유 거품','홍차 해일']};
 const UFX0={L20:'sfx_20',L21:'sfx_17',L22:'sfx_09',L23:'sfx_08',L24:'sfx_15',L25:'sfx_11',u44:'sfx_10',L12:'sfx_10',L11:'sfx_05',L15:'sfx_01',L05:'sfx_01',L06:'sfx_03'};
