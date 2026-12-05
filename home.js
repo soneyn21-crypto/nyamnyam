@@ -33,7 +33,15 @@ function slot(id,el){const s=document.getElementById(id);if(s){s.innerHTML='';s.
 const curHTML=()=>`<div class="cur"><img src="${src('u_rw_coin')}" alt="">진주 ${fmt(M.pearl)}</div><div class="cur"><img src="${src('ui_gem')}" alt="">보석 ${fmt(M.gem)}</div><div class="cur"><img src="${src('ui_ticket')}" alt="">뽑기 ${M.tk.n}</div><div class="cur"><img class="tktg" src="${src('ui_ticket')}" alt="">고급 ${M.tk.g}</div><div class="cur"><img src="${src('d_sd_shell')}" alt="">조개 ${fmt(M.shell)}</div>`;
 
 /* ---------- 홈 ---------- */
-function home(){state='home';paused=true;hide();HOME.classList.add('on');questDay();if(AC)bgm('home');
+// 주형·다영 계정: 게임 안의 유닛·스킨·탈것·날개·펫·테마를 모두 보유 상태로 (강화·레벨은 그대로)
+function unlockAll(){if(!['주형','다영'].includes(PROF))return;let ch=0;const add=(arr,v)=>{if(!arr.includes(v)){arr.push(v);ch=1}};
+ UD.forEach(u=>add(M.un,u.id));M.skins=M.skins||[];(typeof SKINS!=='undefined'?SKINS:[]).forEach(s=>add(M.skins,s.id));
+ M.themes=M.themes||['fruit'];Object.keys(THEMES).forEach(t=>add(M.themes,t));
+ M.gear=M.gear||{};[].concat(typeof MOUNTS!=='undefined'?MOUNTS:[],typeof WINGS!=='undefined'?WINGS:[]).forEach(x=>{if(!M.gear[x.id]){M.gear[x.id]=1;ch=1}});
+ M.pets=M.pets||{};(typeof PETS!=='undefined'?PETS:[]).forEach(p=>{if(!M.pets[p.id]){M.pets[p.id]=1;ch=1}});
+ if(!M.eqMt&&typeof MOUNTS!=='undefined'){M.eqMt=MOUNTS[MOUNTS.length-1].id;ch=1}if(!M.eqWg&&typeof WINGS!=='undefined'){M.eqWg=WINGS[WINGS.length-1].id;ch=1}
+ if(ch)saveMeta()}
+function home(){state='home';paused=true;hide();HOME.classList.add('on');questDay();unlockAll();if(AC)bgm('home');
  setTimeout(()=>{if(state==='home'&&!ov.classList.contains('on'))gearToast()},900);
  let run=store.get(KR());if(run&&!(run.r>=1)){run=null;store.set(KR(),null)}const qdot=QUESTS.some(q=>(M.q.p[q.k]||0)>=q.goal&&!M.q.c[q.id])||ACH.some(a=>M.best>=a.r&&!M.ach.includes(a.r));
  HOME.innerHTML=`<div class="top">${curHTML()}</div><div class="logo jl" data-t="냠냠 디펜스">냠냠 디펜스</div><button class="who" id="h_who">${PROF==='주형'?'🐻':'🐰'} ${PROF} · 바꾸기</button><div class="pow" id="h_pow">⚔️ 전투력 <b>${fmt(totalPower())}</b></div><div class="sm">최고 라운드 ${M.best} · 정복한 맵 ${M.maps}/10</div>
@@ -465,9 +473,10 @@ function sndPanel(back){const v=x=>Math.round((x==null?1:x)*100);
  <div class="row"><div class="t">화질<small>높을수록 선명 · 폰이 뜨거우면 보통으로</small></div>${['hi','mid','lo'].map(q=>`<button class="b ${(M.q||'hi')===q?'yel':'gray'}" id="q_${q}" style="min-width:52px;padding:0 8px;font-size:15px">${{hi:'높음',mid:'보통',lo:'낮음'}[q]}</button>`).join('')}</div>
  <div class="row"><div class="t">이펙트<small>가볍게: 번쩍임·흔들림·장식·컷인 줄임 (화질은 그대로)</small></div><button class="b ${M.lowfx?'gray':'yel'}" id="fx_full" style="min-width:64px;padding:0 8px;font-size:15px">화려하게</button><button class="b ${M.lowfx?'yel':'gray'}" id="fx_lite" style="min-width:64px;padding:0 8px;font-size:15px">가볍게</button></div>
  <div class="row"><div class="t">자동 최적화<small>버벅일 때만 잠깐 화질을 낮췄다가 다시 올려요</small></div><button class="b ${M.autoq===false?'gray':'yel'}" id="aq" style="min-width:70px">${M.autoq===false?'꺼짐':'켜짐'}</button></div>
+ <div class="row"><div class="t">자동 궁극기<small>캐릭터 궁극기를 기력이 차면 알아서 써요</small></div><button class="b ${M.autoPS?'yel':'gray'}" id="aps" style="min-width:70px">${M.autoPS?'켜짐':'꺼짐'}</button></div>
  <button class="b mint" id="x">닫기</button>`);
  const on=(id,k)=>{const e=document.getElementById(id);e.oninput=()=>{M[k]=e.value/100;document.getElementById(id+'n').textContent=e.value;if(M.mute){M.mute=false}bgmMute();if(k==='vs')SFX.coin()};e.onchange=saveMeta};on('vb','vb');on('vs','vs');
- const rq=()=>{DPRMAX=3;saveMeta();if(typeof fit==='function')fit();sndPanel(back)};bind({q_hi:()=>{M.q='hi';rq()},q_mid:()=>{M.q='mid';rq()},q_lo:()=>{M.q='lo';rq()},fx_full:()=>{M.lowfx=false;rq()},fx_lite:()=>{M.lowfx=true;rq()},aq:()=>{M.autoq=M.autoq===false;rq()},mu:()=>{M.mute=!M.mute;saveMeta();bgmMute();sndPanel(back)},x:()=>{saveMeta();back()}})}
+ const rq=()=>{DPRMAX=3;saveMeta();if(typeof fit==='function')fit();sndPanel(back)};bind({q_hi:()=>{M.q='hi';rq()},q_mid:()=>{M.q='mid';rq()},q_lo:()=>{M.q='lo';rq()},fx_full:()=>{M.lowfx=false;rq()},fx_lite:()=>{M.lowfx=true;rq()},aq:()=>{M.autoq=M.autoq===false;rq()},aps:()=>{M.autoPS=!M.autoPS;rq()},mu:()=>{M.mute=!M.mute;saveMeta();bgmMute();sndPanel(back)},x:()=>{saveMeta();back()}})}
 
 function lvAllPlan(){const lv={...M.lv},sh={...M.sh};let pearl=M.pearl,n=0;const L=(k)=>lv[k]||1;
  for(let guard=0;guard<500;guard++){let best=null,bc=1e18;for(const k of M.un){if(!U[k])continue;const need=2+L(k)*2,cost=0;if((sh[k]||0)>=need&&pearl>=cost&&cost<bc){bc=cost;best=[k,need,cost]}}
