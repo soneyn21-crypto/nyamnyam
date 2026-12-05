@@ -1,5 +1,5 @@
 // 냠냠 디펜스 서비스 워커 (자기 폴더만, 캐시 앞글자 fruitdef-)
-const C='nyamdef-v23';
+const C='nyamdef-v24';
 const CORE=["./", "index.html", "data.js", "game.js", "home.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "a/f.woff2"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('nyamdef-')&&k!==C).map(k=>caches.delete(k))))])));
