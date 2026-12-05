@@ -77,6 +77,30 @@ const JOBS=[
  {id:'jelly',n:'젤리 조련사',ic:'🍬',tag:'지원 · 코인',c:'#5fd38a',wpn:'젤리 펫 채찍',rate:.9,mul:.8,shot:'#7be0a0',
   d:'젤리 펫과 함께 친구들을 돕는 지원형. 코인과 버프를 챙겨요',
   sk:[{n:'응원 젤리',cd:18,d:'6초간 친구 공격력 +20%'},{n:'젤리 동전',cd:15,d:'코인 +(10 + 라운드×1.5)'},{n:'끈적 젤리',cd:20,d:'앞쪽 8마리 3초 꼼짝 (보스 1초)'}]}];
+// ---------- 탈것 · 날개: 목표를 달성하면 얻고, 가지고만 있어도 능력치가 올라요 ----------
+const LIFE=()=>{M.life=M.life||{kills:0,merges:0,basket:0,combo:0,basketRun:0};return M.life};
+const MOUNTS=[
+ {id:'mt1',n:'말랑 젤리 슬라임',g:0,ic:'🟢',b:{gd:.02},h:'한 판에 10라운드 도달',p:()=>[M.best,10]},
+ {id:'mt2',n:'솜사탕 구름 양',g:1,ic:'🐑',b:{gs:.02},h:'최고 30라운드 도달',p:()=>[M.best,30]},
+ {id:'mt3',n:'딸기 유니콘',g:2,ic:'🦄',b:{gd:.03},h:'카드 30종 모으기',p:()=>[M.un.length,30]},
+ {id:'mt4',n:'버블티 등껍질 거북',g:3,ic:'🐢',b:{boss:.05},h:'보스 탑 10층',p:()=>[M.towerBest||0,10]},
+ {id:'mt5',n:'구름 아기용',g:4,ic:'🐉',b:{gd:.05},h:'맵 1개 정복 (100라운드)',p:()=>[M.maps||0,1]},
+ {id:'mt6',n:'별빛 고래 비행선',g:5,ic:'🐋',b:{gs:.04,crit:.02},h:'메인화면 사냥터 50단계',p:()=>[(M.idle&&M.idle.max)||1,50]},
+ {id:'mt7',n:'황금 사자왕 전차',g:6,ic:'🦁',b:{gd:.08},h:'히든 조합 6개 발견',p:()=>[Object.keys(M.cbFound||{}).length,6]},
+ {id:'mt8',n:'흑염 마룡',g:7,ic:'🐲',b:{gd:.1,boss:.1},h:'한 판에 가장 큰 간식 3번 만들기',p:()=>[LIFE().basketRun,3]},
+ {id:'mt9',n:'태초의 황금 성룡',g:8,ic:'🐲',b:{gd:.15,gs:.08,crit:.05},h:'맵 3개 정복 + 태초 친구 보유',p:()=>[Math.min(M.maps||0,3)+(M.un.some(k=>U[k]&&U[k].g===HID)?1:0),4]}];
+const WINGS=[
+ {id:'wg1',n:'나비 리본 날개',g:0,ic:'🦋',b:{gs:.01},h:'누적 합성 500번',p:()=>[LIFE().merges,500]},
+ {id:'wg2',n:'사탕 요정 날개',g:1,ic:'🍬',b:{gd:.02},h:'누적 처치 5,000마리',p:()=>[LIFE().kills,5000]},
+ {id:'wg3',n:'깃털 천사 날개',g:2,ic:'🪶',b:{crit:.02},h:'간식 10 콤보',p:()=>[LIFE().combo,10]},
+ {id:'wg4',n:'박쥐 마카롱 날개',g:3,ic:'🦇',b:{gd:.03},h:'50판 플레이',p:()=>[M.runs||0,50]},
+ {id:'wg5',n:'불꽃 피닉스 날개',g:4,ic:'🔥',b:{gd:.05},h:'최고 150라운드 도달',p:()=>[M.best,150]},
+ {id:'wg6',n:'수정 용 날개',g:5,ic:'💎',b:{gd:.06,crit:.02},h:'무기 신화 등급 승급',p:()=>[Math.max(0,...Object.values(M.wpn||{0:0})),5]},
+ {id:'wg7',n:'은하수 날개',g:6,ic:'🌌',b:{gs:.05},h:'주인공 레벨 150',p:()=>[heroLv(),150]},
+ {id:'wg8',n:'태초의 빛 날개',g:8,ic:'✨',b:{gd:.12},h:'탈것 6개 모으기',p:()=>[MOUNTS.filter(m=>(M.gear||{})[m.id]).length,6]}];
+const GEAR=()=>[...MOUNTS,...WINGS];
+function gearCheck(){M.gear=M.gear||{};const got=[];GEAR().forEach(x=>{if(M.gear[x.id])return;const[v,t]=x.p();if(v>=t){M.gear[x.id]=1;got.push(x)}});if(got.length)saveMeta();return got}
+function gearBonus(){const B={};GEAR().forEach(x=>{if((M.gear||{})[x.id])for(const k in x.b)B[k]=(B[k]||0)+x.b[k]});return B}
 const myJob=()=>JOBS.find(j=>j.id===(M.heroSex==='f'&&M.heroJob==='jelly'?'pat':M.heroJob))||JOBS[0];
 // 직업 무기: 일반 → 태초 9단계 (진주+보석으로 승급)
 const WPN={pat:['나무 거품기','은빛 거품기','딸기 거품기 창','생크림 기사창','황금 휘핑 랜스','무지개 마카롱 창','별가루 파티시에 창','고대 제빵왕의 창','태초의 휘핑 성창'],
@@ -155,7 +179,7 @@ const PMUL=[1,1.35,1.8,2.5,3.5,5,7,10,14];
 function cardPower(k){const u=U[k];return Math.round(u.dmg*u.rate*lvMul(k)*PMUL[u.g]*(u.sp==='multi'||u.sp==='aoe'||u.sp==='chain'?1.25:1)*4)}
 function colCombos(){const f=M.cbFound||{};return COMBOS.filter(c=>f[c.id]&&c.need.every(k=>M.un.includes(k)))}
 function colBonus(){const B={};colCombos().forEach(c=>{for(const k in c.b)B[k]=(B[k]||0)+c.b[k]*.3});return B}
-function totalPower(){const own=M.un.filter(k=>U[k]);const cb=colBonus();const base=own.reduce((a,k)=>a+cardPower(k),0);return Math.round(base*(1+(cb.gd||0)+(cb.gs||0)+(cb.crit||0)+(cb.boss||0)*.5+(cb.mana||0)*.5+(cb.air||0)*.3+(cb.slow||0)+(cb.coin||0)*.05)+M.un.length*50)}
+function totalPower(){const own=M.un.filter(k=>U[k]);const cb=colBonus();{const gb=gearBonus();for(const k in gb)cb[k]=(cb[k]||0)+gb[k]}const base=own.reduce((a,k)=>a+cardPower(k),0);return Math.round(base*(1+(cb.gd||0)+(cb.gs||0)+(cb.crit||0)+(cb.boss||0)*.5+(cb.mana||0)*.5+(cb.air||0)*.3+(cb.slow||0)+(cb.coin||0)*.05)+M.un.length*50)}
 function calcBuffs(){
  const B={dmg:Array(20).fill(0),spd:Array(20).fill(0),gd:decoV('dmg'),gs:decoV('spd'),slow:0,boss:decoV('boss'),disc:decoV('discount'),coin:0,reveal:false,mm:false,gem:false,bstun:false,syn:{},crit:.05+decoV('crit'),mana:decoV('mana')};
  const ids={};G.cells.forEach((c,i)=>{if(!c)return;const u=U[c.k];(ids[u.t]=ids[u.t]||new Set()).add(c.k);
@@ -164,7 +188,7 @@ function calcBuffs(){
   if(u.pas==='reveal')B.reveal=true;if(u.pas==='mergeMana')B.mm=true;if(u.pas==='gem')B.gem=true;if(u.pas==='bossStun')B.bstun=true;
   for(const s of u.sks)if(s.k==='aura'){if(s.e==='aboss')B.boss+=s.p;if(s.e==='aatk')B.gd+=s.p;if(s.e==='aslow')B.slow+=s.p;if(s.e==='aspd')B.gs+=s.p}});
  B.air=0;{const ids=new Set(G.cells.filter(c=>c).map(c=>c.k));G.cmbOn=G.cmbOn||{};for(const c of COMBOS){const n=c.need.filter(k=>ids.has(k)).length,on=n>=(c.min||c.need.length);if(on){for(const k in c.b)B[k]=(B[k]||0)+c.b[k];if(!G.cmbOn[c.id]){G.cmbOn[c.id]=1;M.cbFound=M.cbFound||{};if(!M.cbFound[c.id]){M.cbFound[c.id]=1;M.gem+=5;saveMeta();banner('히든 조합 발견! '+c.n+' · 보석 +5','#ffd23f')}else banner('조합 '+c.n+'! '+c.d,'#ffd23f');SFX.win()}}else G.cmbOn[c.id]=0}}
- {const cb=colBonus();for(const k in cb)B[k]=(B[k]||0)+cb[k]}
+ {const cb=colBonus();for(const k in cb)B[k]=(B[k]||0)+cb[k]}{const gb=gearBonus();for(const k in gb)B[k]=(B[k]||0)+gb[k]}
  B.gs+=(G.msSpd||0)+themeV('spd');B.gd+=themeV('dmg');B.mana+=themeV('mana');
  for(const t in TAGS){const n=ids[t]?ids[t].size:0,th=TAGS[t].th;let l=0;th.forEach((v,i)=>{if(n>=v)l=i+1});B.syn[t]={n,l,v:l?TAGS[t].v[l-1]:0}}
  B.gd+=B.syn.fruit.v+hval('atk');B.gs+=B.syn.mecha.v+hval('spd');B.crit+=hval('crit');B.crit+=B.syn.wild.v;B.mana+=B.syn.magic.v;B.disc=Math.min(.6,B.disc);B.slow=Math.min(.4,B.slow);
@@ -548,7 +572,7 @@ function drawBlender(){const b=G.blend;if(!b)return;const k=b.t/b.d,cxp=200,drop
  rr(-54,-74,108,14,7);cx.fillStyle='#ff7aa2';cx.fill();cx.stroke();rr(-12,-86,24,14,6);cx.fill();cx.stroke();
  cx.fillStyle='rgba(255,255,255,.6)';rr(-40,-52,8,90,4);cx.fill();
  cx.restore();cx.globalAlpha=1}
-function comboHit(x,y){const now=T;G.cb=G.cb||{n:0,t:-9,best:0};if(now-G.cb.t<1.3)G.cb.n++;else G.cb.n=1;G.cb.t=now;G.cb.pop=1;const n=G.cb.n;G.cb.best=Math.max(G.cb.best,n);
+function comboHit(x,y){const now=T;G.cb=G.cb||{n:0,t:-9,best:0};if(now-G.cb.t<1.3)G.cb.n++;else G.cb.n=1;G.cb.t=now;G.cb.pop=1;const n=G.cb.n;G.cb.best=Math.max(G.cb.best,n);if(n>LIFE().combo)LIFE().combo=n;
  if(n<2)return;const c=Math.round(n*(4+G.r*.6));G.coins+=c;G.cb.c=c;
  tone(500+n*80,.08,'sine',.08);
  if(n===4){G.en=Math.min(100,(G.en||0)+8);txt(200,JT+30,'콤보 4! 기력 +8','#a35cff',18,1.4)}
@@ -576,7 +600,7 @@ function suikaTick(dt){
 function mergeFruit(a,b){const x=(a.x+b.x)/2,y=(a.y+b.y)/2;G.st.merges++;comboHit(x,y);
  if(G.B&&G.B.mm)G.cells.forEach(c=>{if(c&&U[c.k].sk)c.mana=Math.min(100,c.mana+8)});
  if(a.t===10){const c=Math.round((150+G.r*10)*(1+decoV('fruit')));G.coins+=c;fx(x,y,'fx_firework',160,1);txt(x,y-30,FD[10].n+' 잭팟! +'+fmt(c),'#ffd23f',20,1.8);SFX.jack();for(const m of G.mons)hurt(m,m.boss?m.mh*.08:m.mh*.5,null);return}
- const t=a.t+1,r=FD[t].r;if(t>=8)setTimeout(()=>fruitReward(t),0);if(t===10)setTimeout(()=>{if(G&&!G.blend&&!G.sorting)blender(FD[10].n+' 완성! 과일 믹서기 출동')},700);G.fruits.push({t,x,y,vx:(a.vx+b.vx)/2,vy:-80,r,age:0,ov:0,sq:.25});
+ const t=a.t+1,r=FD[t].r;if(t>=8)setTimeout(()=>fruitReward(t),0);if(t===10){G.basketN=(G.basketN||0)+1;LIFE().basketRun=Math.max(LIFE().basketRun,G.basketN)}if(t===10)setTimeout(()=>{if(G&&!G.blend&&!G.sorting)blender(FD[10].n+' 완성! 과일 믹서기 출동')},700);G.fruits.push({t,x,y,vx:(a.vx+b.vx)/2,vy:-80,r,age:0,ov:0,sq:.25});
  const c=Math.round(FCOIN[t]*.4*(1+G.r/40)*(1+decoV('fruit')+themeV('fruit')));G.coins+=c;SFX.pop(t);fx(x,y,'fx_spark',r*2.2,.4);if(t>=6){fx(x,y,'fx_firework',r*2.6,.6);G.shake=Math.max(G.shake||0,.15+t*.05)}txt(x,y-r,'+'+fmt(c),'#ffd23f',13+Math.min(t,8),.9);
  if(G.boss){const bb=G.boss,[bx,by]=ppos(bb.p);G.shots.push({x,y,t:bb,tx:bx,ty:by,cannon:bb.mh*BOSSHIT[t],spd:560,sz:Math.min(56,r*1.3),img:'f'+t})}
 }
