@@ -20,7 +20,7 @@ let SHOWT=0;ov.addEventListener('click',e=>{if(e.target===ov&&CLOSE&&performance
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(ov.classList.contains('on')){if(CLOSE)CLOSE()}else if(state==='play'&&!paused)pausePanel()}});
 const CBOX={};function cellBox(k,i){if(CBOX[k])return CBOX[k];const cw=Math.floor(i.width/4),ch=Math.floor(i.height/2);let r={x:0,y:0,w:cw,h:ch};try{const t=document.createElement('canvas');t.width=cw;t.height=ch;const x=t.getContext('2d');x.drawImage(i,0,0,cw,ch,0,0,cw,ch);const d=x.getImageData(0,0,cw,ch).data;let x0=cw,y0=ch,x1=0,y1=0;
  for(let y=0;y<ch;y+=2)for(let xx=0;xx<cw;xx+=2){if(d[(y*cw+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}if(x1>x0){const p=4;x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(cw,x1+p);y1=Math.min(ch,y1+p);r={x:x0,y:y0,w:x1-x0,h:y1-y0}}}catch(e){}return CBOX[k]=r}
-function ucv(k,px0){const im0=IM['us_'+k];if(im0&&!im0.width&&!im0.complete){const ph=document.createElement('canvas');const sz=Math.max(64,px0*1.5)*2;ph.width=ph.height=sz;im0.addEventListener('load',()=>{const n=ucv(k,px0);ph.getContext('2d').drawImage(n,0,0,sz,sz)},{once:true});return ph}
+function ucv(k,px0){if(!U[k])k='u01';const im0=IM['us_'+k];if(im0&&!im0.width&&!im0.complete){const ph=document.createElement('canvas');const sz=Math.max(64,px0*1.5)*2;ph.width=ph.height=sz;im0.addEventListener('load',()=>{const n=ucv(k,px0);ph.getContext('2d').drawImage(n,0,0,sz,sz)},{once:true});return ph}
  const px=Math.max(64,px0*1.5),RS=Math.max(2,Math.min(3,devicePixelRatio||1));const c=document.createElement('canvas');c.width=c.height=Math.round(px*RS);const g=c.getContext('2d');g.imageSmoothingQuality='high';
  if(UART.has(k)){const i=IM['us_'+k];if(i&&i.width){const b=cellBox(k,i),s=c.width,sc=s*.94/Math.max(b.w,b.h);g.drawImage(i,b.x,b.y,b.w,b.h,(s-b.w*sc)/2,(s-b.h*sc)/2+s*.02,b.w*sc,b.h*sc)}}
  else{const u=U[k],s=c.width;const gr=g.createRadialGradient(s*.4,s*.35,s*.05,s/2,s/2,s*.5);gr.addColorStop(0,'#fff');gr.addColorStop(1,GC[u.g]);g.beginPath();g.arc(s/2,s/2,s*.44,0,7);g.fillStyle=gr;g.fill();g.lineWidth=s*.05;g.strokeStyle='#fff';g.stroke();
@@ -264,7 +264,7 @@ function shopPanel(){if(AC)bgm('shop');const draw=()=>{show(`<div class="gbg sho
 /* ---------- 간식 테마 ---------- */
 function themePanel(){const draw=()=>{show(`<h2>간식 테마</h2><p class="sm">통에 떨어지는 간식 그림이 바뀌어요. 개방한 테마는 쓰지 않아도 보너스가 늘 켜져요</p><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${curHTML()}</div>
  ${Object.keys(THEMES).map(id=>{const T=THEMES[id],own=(M.themes||[]).includes(id),use=M.theme===id;return`<div class="row" style="flex-direction:column;align-items:stretch;${use?'outline:3px solid #ff7aa2':''}"><div class="t">${T.n} ${use?'<small style="display:inline;color:#ff5c8a">사용 중</small>':''}<small>보너스: ${T.buff}</small></div>
-  <div class="thstrip">${T.names.map((n,t)=>`<img src="a/th_${id}_${t}.webp" alt="${n}" title="${n}">`).join('')}</div>
+  <div class="thstrip">${T.names.map((n,t)=>`<img src="${av(`a/th_${id}_${t}.webp`)}" alt="${n}" title="${n}">`).join('')}</div>
   <div style="text-align:right">${own?(use?'':`<button class="b sky" id="u_${id}">이걸로 바꾸기</button>`):`<button class="b yel" id="b_${id}" ${M.pearl<T.cost?'disabled':''}>개방 · 진주 ${fmt(T.cost)}</button>`}</div></div>`}).join('')}
  <button class="b mint" id="x">닫기</button>`);
  const m={x:()=>{hide();home()}};Object.keys(THEMES).forEach(id=>{m['u_'+id]=()=>{applyTheme(id);saveMeta();SFX.pop(4);draw()};m['b_'+id]=()=>{const T=THEMES[id];if(M.pearl<T.cost)return;M.pearl-=T.cost;M.themes.push(id);applyTheme(id);saveMeta();SFX.win();draw()}});bind(m)};draw()}
@@ -415,7 +415,7 @@ function endRun(win){if(state!=='play')return;
  win?SFX.vic():SFX.boom();
  show(`<span id="big"></span><h2>${win?'1000라운드 정복!':'서리꾼에게 간식을 뺏겼어요'}</h2><p>라운드 <b>${G.r}</b> · 처치 <b>${fmt(G.kills)}</b></p>
  <div class="row"><img class="ic" src="${src('u_rw_coin')}" alt=""><div class="t">진주 +${fmt(pearl)}<small>깬 라운드 ${cl}</small></div></div>${G.st.gems?`<div class="row"><img class="ic" src="${src('u_ic2_drop')}" alt=""><div class="t">보석 +${G.st.gems}</div></div>`:''}
- ${G.st.tk||G.st.gtk?`<div class="row"><i class="tkt big"></i><div class="t">뽑기권 +${G.st.tk}${G.st.gtk?' · 고급 +'+G.st.gtk:''}<small>홈의 뽑기에서 새 유닛을!</small></div></div>`:''}<p class="sm">뽑기로 유닛을 모으고, 카드에서 강화·덱을 바꿔 다시 도전해요</p><button class="b" id="h">홈으로</button>`);slot('big',ucv(M.deck[4][0]||'u31',50));bind({h:home})}
+ ${G.st.tk||G.st.gtk?`<div class="row"><i class="tkt big"></i><div class="t">뽑기권 +${G.st.tk}${G.st.gtk?' · 고급 +'+G.st.gtk:''}<small>홈의 뽑기에서 새 유닛을!</small></div></div>`:''}<p class="sm">뽑기로 유닛을 모으고, 카드에서 강화·덱을 바꿔 다시 도전해요</p><button class="b" id="h">홈으로</button>`);slot('big',ucv(U[M.deck[4][0]]?M.deck[4][0]:'u32',50));bind({h:home})}
 
 function eventGift(fromMail,quiet){const pick=g=>UD.filter(u=>u.g===g&&!M.un.includes(u.id)).sort(()=>Math.random()-.5).slice(0,2).map(u=>u.id);const got=[...pick(LEG),...pick(3)];
  if(quiet){got.forEach(k=>{M.un.push(k);const gg=U[k].g;M.deck[gg]=M.deck[gg].filter(x=>M.un.includes(x));if(M.deck[gg].length>=DECK_SLOTS[gg])M.deck[gg].shift();M.deck[gg].push(k)});return}
