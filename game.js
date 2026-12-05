@@ -30,7 +30,7 @@ function lazyLoad(nm){const i=new Image();i.onload=()=>{(i.decode?i.decode():Pro
 const IM=new Proxy(IMRAW,{get(t,k){let v=t[k];if(v===undefined&&typeof k==='string'&&LAZY.test(k)&&(!window.AV||AV['a/'+skinNm(k)+'.webp']||AV['b/'+skinNm(k)+'.webp']))v=lazyLoad(k);return v}});
 const SKPRE={"u51":["sk_crystal","sk_u51","sk_u51b"],"u54":["sk_tornado"],"u55":["sk_matcha","sk_n02"],"u56":["sk_u51","sk_u51b"],"u57":["sk_n03"],"u58":["sk_n04"],"u59":["sk_n05"],"u60":["sk_n06"],"u61":["sk_n07"],"u62":["sk_n08"],"u63":["sk_n09"],"u64":["sk_n10"],"u65":["sk_n11","sk_n11c"],"u53":["sk_n01","sk_n01b"],"u52":["sk_u52","sk_u52b"],"u41":["sk_kumiho"],"u42":["sk_haetae"],"u45":["sk_kraken","sk_tent"],"u49":["sk_buff","sk_disco","sk_dome","sk_u51","sk_u51b","sk_u52"]};
 function prefetchUnit(k){const a=IM['uc_'+k];(SKPRE[k]||[]).forEach(n=>IM[n])}
-function evictBig(){for(const k of Object.keys(IMRAW))if(/^(sk|uc|ps)_/.test(k))delete IMRAW[k]}
+function evictBig(){for(const k of Object.keys(IMRAW))if(/^(sk|uc|ps)_/.test(k))delete IMRAW[k];if(typeof _lb!=='undefined')_lb.clear()}
 function loadAll(onp){let homeU=['u52','u51','u01','u03','u06'];try{homeU=[...new Set(homeU.concat(idleTeam()))]}catch(e){}const homeM=['cat','sdragon','ladybug','axolotl','flame','bean','cryhedge','mossbot'];
  const hj=(()=>{try{return 'hero_'+(M.heroSex==='f'?'f':'m')+'_'+myJob().id}catch(e){return 'hero_m_pat'}})();const core=BASE_IMG.concat(EXTRA_IMG.filter(n=>!/^(sk|uc|hero|ps)_/.test(n)),[hj,'hero_m','hero_f'],homeU.map(k=>'us_'+k),homeM.map(k=>'ms_'+k));
  const rest=((typeof M!=='undefined'&&M.un)||[]).filter(k=>UART.has(k)&&!homeU.includes(k)).map(k=>'us_'+k);let n=0;
