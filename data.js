@@ -55,6 +55,8 @@ const UD=[
  {id:'u38',n:'오로라 북극여우',g:3,t:'magic',dmg:140,rate:1,sp:'aoe',r:45,pas:'reveal',sk:'aurora',sm:3,p:'fx_star',d:'패시브: 숨은 적 노출 · 스킬: 오로라 (전체 피해+느리게)'},
  {id:'u39',n:'모래시계 부엉이',g:3,t:'magic',dmg:150,rate:1,sp:'single',pas:'gSlow',pv:.08,sk:'stop',sm:3,p:'fx_star',d:'패시브: 모든 적 8% 느리게 · 스킬: 시간 정지 3초'},
  {id:'u51',n:'수정 꼬리여우',g:3,t:'magic',dmg:170,rate:1,sp:'aoe',r:45,sk:'crystal',sm:5,p:'fx_star',d:'스킬: 수정 회오리 (넓은 범위 피해+느리게)'},
+ {id:'u54',n:'딸기 아기주작',g:5,t:'sky',dmg:900,rate:1.3,sp:'burn',r:45,sk:'berry',sm:4,p:'fx_fire',d:'스킬: 딸기 불꽃 (가장 강한 적 셋에게 불꽃 딸기 + 화상)'},
+ {id:'u55',n:'말차떡 현무',g:6,t:'magic',dmg:1500,rate:.8,sp:'aoe',r:50,pas:'gSlow',pv:.08,sk:'matcha',sm:3,p:'fx_splash',d:'패시브: 모든 적 8% 느리게 · 스킬: 말차 방벽 (모든 적 3초 멈춤 + 피해)'},
  {id:'u53',n:'슈거스노우 백호',g:6,t:'wild',dmg:1700,rate:1.1,sp:'single',pas:'gCrit',pv:.05,r:45,sk:'sugar',sm:4,p:'fx_star',d:'패시브: 모든 유닛 치명타 +5% · 스킬: 설탕 섬광 (순간이동하며 강한 적 5마리 연속 베기)'},
  {id:'u52',n:'망고 앵무새',g:3,t:'sky',dmg:150,rate:1.2,sp:'single',aa:1,sk:'mango',sm:4,p:'f4',d:'스킬: 망고 소나기 12발 · 비행 정상 피해'},
  // 신화
@@ -78,11 +80,11 @@ UD.forEach(u=>{if(u.g>=2)u.g++});
 ['u16','u17','u18','u19','u20'].forEach(id=>{const u=UD.find(x=>x.id===id);u.g=2;u.dmg=Math.round(u.dmg*1.7)});
 // 2026-12 생김새 기준 등급 다시 매김 (일반 → 태초). 공격력은 등급 평균에 맞춰 비례 조정
 {const REG={u07:0,u09:0,u15:0,u08:0,u02:0,u06:0,u20:0,u10:0,u01:1,u03:1,u04:1,u05:1,u12:1,u14:1,u13:1,u16:1,u18:2,u19:2,u21:2,u30:2,u22:2,u25:2,u27:2,
- u11:3,u24:3,u26:3,u28:3,u29:3,u33:3,u35:4,u37:4,u39:4,u52:4,u49:4,u50:4,u48:4,u23:5,u32:5,u40:5,u47:5,u46:5,u41:6,u45:6,u51:6,u53:6,u43:7,u44:7,u42:8};
+ u11:3,u24:3,u26:3,u28:3,u29:3,u33:3,u35:4,u37:4,u39:4,u52:4,u49:4,u50:4,u48:4,u23:5,u32:5,u40:5,u47:5,u46:5,u41:6,u45:6,u51:6,u53:6,u54:5,u55:6,u43:7,u44:7,u42:8};
  const OLD={},cnt={};UD.forEach(u=>{OLD[u.g]=(OLD[u.g]||0)+u.dmg*u.rate;cnt[u.g]=(cnt[u.g]||0)+1});for(const g in OLD)OLD[g]/=cnt[g];
  const MEAN=[10.3,28,42,88.9,213.8,608.7,1677.7,2400,3400];
  UD.forEach(u=>{const ng=REG[u.id];if(ng==null)return;const f=MEAN[ng]/(OLD[u.g]||MEAN[u.g]);u.dmg=Math.round(u.dmg*f*10)/10;if(u.dmg>=10)u.dmg=Math.round(u.dmg);u.g=ng})
- const RN={u23:'칠리 화룡',u43:'흑요석 흑룡',u44:'불꽃 주작',u42:'천둥 해태 신수',u45:'심해 크라켄',u41:'벚꽃 구미호'};UD.forEach(u=>{if(RN[u.id])u.n=RN[u.id]})}
+ const RN={u23:'칠리 화룡',u43:'흑요석 흑룡',u44:'신수 주작',u42:'천둥 해태 신수',u45:'심해 크라켄',u41:'벚꽃 구미호'};UD.forEach(u=>{if(RN[u.id])u.n=RN[u.id]})}
 // ── 새 유닛 98종 (A01~A70 일반~영웅, L01~L28 전설~히든) ──
 const REMAKE=[]; // 그림 다시 받을 유닛(지금은 게임에서 뺌)
 const NEWU=[
@@ -169,7 +171,7 @@ const SKD={bossx:p=>`보스에게 피해 +${Math.round(p*100)}%`,exec:p=>`${Math
  beam:p=>`가장 튼튼한 적에게 ${p}배 피해(보스 2배)`,line:p=>`같은 줄 모든 적에게 ${p}배 피해`,nova:p=>`몰린 곳에 ${p}배 범위 폭발`,rain:p=>`무작위 ${p*3}발 소나기`,freeze:p=>`범위 적 1.5초 얼리고 ${p}배 피해`,pull:p=>`적을 한곳에 모으고 ${p}배 피해`,
  stunAll:p=>`모든 적 0.8초 기절, ${p}배 피해`,buff:p=>`5초간 모든 유닛 공격력·공속 +${Math.round(p*10)}%`,judg:p=>`가장 강한 적 셋에게 ${p}배(보스 2.5배)`,meteor:p=>`유성 20발, 각 ${p}배`,glacier:p=>`모든 적 2초 정지, ${p}배 피해`,bless:p=>`8초간 공격력·공속 +${Math.round(p*8)}%와 폭발`,
  aboss:p=>`모든 유닛 보스 피해 +${Math.round(p*100)}%`,aatk:p=>`모든 유닛 공격력 +${Math.round(p*100)}%`,aslow:p=>`모든 적 ${Math.round(p*100)}% 느리게`,aspd:p=>`모든 유닛 공격속도 +${Math.round(p*100)}%`};
-const SIGN={sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'};
+const SIGN={berry:'딸기 불꽃',matcha:'말차 방벽',sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'};
 // 사신수·초월 이름 있는 기술
 const UNAME={L20:['청룡 승천','뇌운 강림'],L21:['백호 섬광참','금강 포효'],L22:['불사의 날개','염화 강림'],L23:['현무 결계','북해 해일'],L24:['황룡 광휘','중앙의 심판'],L25:['상서로운 빛','무지개 강림'],
  u46:['은하 유성우','고래의 노래'],u47:['거신의 주먹','과수원 대지진'],u48:['세 가지 소원','램프의 폭발'],

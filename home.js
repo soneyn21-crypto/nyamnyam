@@ -123,7 +123,7 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
   const ents=[...UN.map(u=>({u,y:u.y})),...mons.map(m=>({m,y:m.y}))].sort((a,b)=>a.y-b.y);
   for(const e of ents){if(e.u){const u=e.u,im=IM['us_'+u.k];const p=u.at/.42,lun=u.at>0?Math.sin((1-p)*Math.PI)*8:0,hop=u.jump>0?Math.sin(u.jump/.5*Math.PI)*12:u.cheer>0?Math.abs(Math.sin(u.cheer*16))*5:0;
      const br=Math.sin(T2*3+u.x),sy=u.at>.3?.92:1+br*.03,sx=u.at>.3?1.08:1-br*.025;
-     g.beginPath();g.ellipse(u.x,u.y+2,us*.3,us*.08,0,0,7);g.fillStyle='rgba(60,90,40,.25)';g.fill();
+     g.beginPath();g.ellipse(u.x,u.y+2,us*.3,us*.08,0,0,7);g.fillStyle='rgba(60,90,40,.25)';g.fill();if(U[u.k]&&U[u.k].g>=5)unitAura(g,u.x,u.y-us*.42,U[u.k].g,u.x*.01,us/62,T2);
      cellDraw(im,u.at>.12?1:0,0,4,2,u.x+lun,u.y-hop,us,false,sx,sy)}
    else{const m=e.m,im=IM['ms_'+m.k],sz=m.boss?ms*1.5:ms;const fr=m.hit>0?2:Math.floor(m.t*4)%2,wob=m.hit>0?Math.sin(m.t*60)*2:0,bob=Math.abs(Math.sin(m.t*6))*2;
      g.beginPath();g.ellipse(m.x,m.y+2,sz*.3,sz*.08,0,0,7);g.fillStyle='rgba(60,90,40,.25)';g.fill();

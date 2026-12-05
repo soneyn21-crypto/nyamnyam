@@ -15,8 +15,8 @@ const NOART=new Set();
 const UNOP=new Set(UD.map(u=>u.id).filter(k=>!NOART.has(k)&&!NOPROJ_IDS.includes(k)));
 const rngN=(p,n)=>Array.from({length:n},(_,i)=>p+String(i).padStart(2,'0'));
 const GEAR_ART=[];// 그림이 오면 'mt_mt8','wg_wg5' 처럼 추가
-const UC_ART=['u53','u44'];
-const EXTRA_IMG=[...UC_ART.map(k=>'uc_'+k),'sk_beam','sk_wave','sk_breath','sk_meteor','sk_claw','sk_vortex','sk_tornado','sk_tent','sk_wish','sk_orbs','sk_aurora',...GEAR_ART,'sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
+const UC_ART=['u53','u44','u54','u55'];
+const EXTRA_IMG=['sk_matcha',...UC_ART.map(k=>'uc_'+k),'sk_beam','sk_wave','sk_breath','sk_meteor','sk_claw','sk_vortex','sk_tornado','sk_tent','sk_wish','sk_orbs','sk_aurora',...GEAR_ART,'sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
 // 유닛마다 고유 색(헷갈리지 않게): 황금각으로 퍼뜨림
 UD.forEach((u,i)=>{u.hue=Math.round((i*137.508)%360)});
 
@@ -437,7 +437,7 @@ function castSkill(i){
  const all=G.mons.filter(targetable);if(!all.length&&!['wish'].includes(u.sk))return;
  const tg=all.length?all.reduce((a,b)=>b.hp>a.hp?b:a):null;
  let nEfx=0;const efx=(m,s)=>{if(nEfx++>5)return;const[a,b]=ppos(m.p);sparks(a,b,u.g>LEG?'#ff9ae0':GC[u.g],8,220,3.5);ring(a,b,GC[u.g],(s||70)*.8,.4,5);fx(a,b,UART.has(c.k)?'us_'+c.k:'fx_firework',s||70,.5,0,UART.has(c.k)?7:null)};
- const nm={sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'}[u.sk];
+ const nm={berry:'딸기 불꽃',matcha:'말차 방벽',sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'}[u.sk];
  skAura(x,y,u.g>LEG?'#ff7ad9':GC[u.g],nm+'!',true);
  const near=(m,r)=>inArea(...ppos(m.p).slice(0,2),r);
  {const SI={beam:'sk_beam',wave:'sk_wave',breath:'sk_breath',meteor:'sk_meteor',claw:'sk_claw',vortex:'sk_vortex',tornado:'sk_tornado',tentacle:'sk_tent',wish:'sk_wish',orbs:'sk_orbs',aurora:'sk_aurora'}[u.sk];
@@ -456,6 +456,8 @@ function castSkill(i){
   case'tornado':near(tg,150).forEach(o=>{hurt(o,dm,u,i);o.burn=3;o.bdm=dm*.1;efx(o,60)});break;
   case'tentacle':for(let k=0;k<4;k++){const o=all[Math.floor(Math.random()*all.length)];near(o,80).forEach(q=>hurt(q,dm,u,i));efx(o,110)}break;
   case'wish':{const w=Math.floor(Math.random()*3);if(w===0){const gc=Math.round(80+G.r*8);G.coins+=gc;txt(x,y-70,'코인 +'+fmt(gc),'#ffd23f',18,1.4)}else if(w===1)all.forEach(o=>hurt(o,dm,u,i));else all.forEach(o=>{o.stun=o.boss?2:4;o.frz=1});break}
+  case'berry':all.slice().sort((a,b)=>b.hp-a.hp).slice(0,3).forEach((o,k)=>setTimeout(()=>{if(!G||o.hp<=0)return;hurt(o,dm,u,i);o.burn=Math.max(o.burn||0,3);o.bdm=Math.max(o.bdm||0,dm*.15);const[a,b]=ppos(o.p);fx(a,b-6,'sk_tornado',90,.5,0)},k*120));break;
+  case'matcha':bigSk('sk_matcha',all);all.forEach(o=>{o.stun=Math.max(o.stun||0,3*(o.boss?.5:1));hurt(o,dm*.5,u,i)});break;
   case'sugar':all.slice().sort((a,b)=>b.hp-a.hp).slice(0,5).forEach((o,k)=>setTimeout(()=>{if(!G||o.hp<=0)return;hurt(o,dm,u,i);const[a,b]=ppos(o.p);fx(a,b-6,'sk_beam',100,.45);sparks(a,b,'#e8f6ff',6,200,3)},k*110));break;
   case'crystal':near(tg,130).forEach(o=>{hurt(o,dm,u,i);o.slow=2.5;o.sv=.4});{const[a,b]=ppos(tg.p);fx(a,b,'sk_u51b',150,.7);fx(a,b,'sk_u51',120,.6)}break;
   case'mango':for(let k=0;k<12;k++){const o=all[Math.floor(Math.random()*all.length)];if(o){hurt(o,dm,u,i);const[a,b]=ppos(o.p);fx(a,b-20,'sk_u52',70,.5,40)}}fx(x,y,'sk_u52b',110,.6);break;
@@ -763,9 +765,18 @@ function pedDraw(g,hue,x,y){const sc=_tsc(),key=g+'|'+hue+'|'+sc;let cv=_ped[key
  q.beginPath();q.ellipse(X,Y+24,23,7,0,0,7);if(g>LEG){const gr=q.createLinearGradient(X-24,0,X+24,0);['#ff7ab0','#ffd23f','#6fe3c0','#7ab8ff','#c48cff'].forEach((c2,j)=>gr.addColorStop(j/4,c2));q.fillStyle=gr}else q.fillStyle=GC[g];q.globalAlpha=.25;q.fill();q.globalAlpha=1;
   _ped[key]=cv}
  cx.drawImage(cv,x-32,y+11,64,30)}
+const _aur={};
+function auraCol(g){return g===HID?'#ffd23f':g===7?'#ff9a3d':g===6?'#5fd0ff':'#ff7ad9'}
+function unitAura(c,x,y,g,seed,s,t){const TT=t==null?T:t;const col=auraCol(g),key=g;let cv=_aur[key];
+ if(!cv){cv=document.createElement('canvas');cv.width=cv.height=128;const q=cv.getContext('2d'),gr=q.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,col+'aa');gr.addColorStop(.5,col+'44');gr.addColorStop(1,col+'00');q.fillStyle=gr;q.fillRect(0,0,128,128);_aur[key]=cv}
+ const R=(g>=7?52:44)*s*(1+.07*Math.sin(TT*3+seed));c.save();c.globalAlpha=g>=7?.85:.7;c.drawImage(cv,x-R,y-R,R*2,R*2);c.globalCompositeOperation='lighter';c.globalAlpha=.35;c.drawImage(cv,x-R*.7,y-R*.7,R*1.4,R*1.4);c.globalCompositeOperation='source-over';
+ if(!M.lowfx){const n=g>=7?6:4;for(let k=0;k<n;k++){const ph=(TT*.6+k/n+seed*.37)%1,px=x+Math.sin(k*2.4+seed)*R*.55,py=y+R*.5-ph*R*1.4;c.globalAlpha=(1-ph)*(g>=7?.9:.7);c.fillStyle=k%2?'#fff':col;c.beginPath();c.arc(px,py,(g>=7?2.4:1.8)*s*(1-ph*.5),0,7);c.fill()}
+  if(g>=7){c.globalAlpha=.35+.2*Math.sin(TT*4+seed);c.strokeStyle=col;c.lineWidth=2*s;c.beginPath();c.ellipse(x,y+R*.55,R*.8,R*.22,0,0,7);c.stroke()}}
+ c.restore()}
 function drawUnit(c,x,y,sc,i){const u=U[c.k],g=u.g;
  if(i!=null&&drag&&drag.moved){const dc=G.cells[drag.i];if(dc&&dc.k===c.k&&drag.i!==i&&g<LEG&&(g<2||(dc.st||1)===(c.st||1))){cx.beginPath();cx.arc(x,y,32+Math.sin(T*10)*3,0,7);cx.strokeStyle='#ffb000';cx.lineWidth=4;cx.stroke()}}
  pedDraw(g,u.hue,x,y);
+ if(g>=5)unitAura(cx,x,y-14,g,i||0,1);
  if(g>=LEG){cx.beginPath();cx.ellipse(x,y+24,27+Math.sin(T*4)*2,9,0,0,7);cx.strokeStyle=GC[g];cx.lineWidth=2;cx.globalAlpha=.55;cx.stroke();cx.globalAlpha=1}
  if(g>=LEG&&!M.lowfx){cx.save();cx.translate(x,y);cx.globalCompositeOperation='lighter';
   const n=g>=6?10:g===5?8:6,col=g===HID?'hsl('+((T*120)%360)+',90%,60%)':g>LEG?'hsl('+((T*60)%360)+',90%,60%)':GC[g];
