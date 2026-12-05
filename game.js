@@ -15,7 +15,8 @@ const NOART=new Set();
 const UNOP=new Set(UD.map(u=>u.id).filter(k=>!NOART.has(k)&&!NOPROJ_IDS.includes(k)));
 const rngN=(p,n)=>Array.from({length:n},(_,i)=>p+String(i).padStart(2,'0'));
 const GEAR_ART=[];// 그림이 오면 'mt_mt8','wg_wg5' 처럼 추가
-const EXTRA_IMG=['sk_beam','sk_wave','sk_breath','sk_meteor','sk_claw','sk_vortex','sk_tornado','sk_tent','sk_wish','sk_orbs','sk_aurora',...GEAR_ART,'sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
+const UC_ART=['u53'];
+const EXTRA_IMG=[...UC_ART.map(k=>'uc_'+k),'sk_beam','sk_wave','sk_breath','sk_meteor','sk_claw','sk_vortex','sk_tornado','sk_tent','sk_wish','sk_orbs','sk_aurora',...GEAR_ART,'sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
 // 유닛마다 고유 색(헷갈리지 않게): 황금각으로 퍼뜨림
 UD.forEach((u,i)=>{u.hue=Math.round((i*137.508)%360)});
 
@@ -252,7 +253,7 @@ function calcBuffs(){
  const B={dmg:Array(20).fill(0),spd:Array(20).fill(0),gd:decoV('dmg'),gs:decoV('spd'),slow:0,boss:decoV('boss'),disc:decoV('discount'),coin:0,reveal:false,mm:false,gem:false,bstun:false,syn:{},crit:.05+decoV('crit'),mana:decoV('mana')};
  const ids={};G.cells.forEach((c,i)=>{if(!c)return;const u=U[c.k];(ids[u.t]=ids[u.t]||new Set()).add(c.k);
   if(u.pas==='auraSpd')adj(i).forEach(j=>B.spd[j]+=u.pv);if(u.pas==='auraDmg')adj(i).forEach(j=>B.dmg[j]+=u.pv);
-  if(u.pas==='gDmg')B.gd+=u.pv;if(u.pas==='gSpd')B.gs+=u.pv;if(u.pas==='gSlow')B.slow+=u.pv;if(u.pas==='bossDmg')B.boss+=u.pv;if(u.pas==='discount')B.disc+=u.pv;if(u.pas==='coinKill')B.coin+=u.pv;
+  if(u.pas==='gDmg')B.gd+=u.pv;if(u.pas==='gCrit')B.crit+=u.pv;if(u.pas==='gSpd')B.gs+=u.pv;if(u.pas==='gSlow')B.slow+=u.pv;if(u.pas==='bossDmg')B.boss+=u.pv;if(u.pas==='discount')B.disc+=u.pv;if(u.pas==='coinKill')B.coin+=u.pv;
   if(u.pas==='reveal')B.reveal=true;if(u.pas==='mergeMana')B.mm=true;if(u.pas==='gem')B.gem=true;if(u.pas==='bossStun')B.bstun=true;
   for(const s of u.sks)if(s.k==='aura'){if(s.e==='aboss')B.boss+=s.p;if(s.e==='aatk')B.gd+=s.p;if(s.e==='aslow')B.slow+=s.p;if(s.e==='aspd')B.gs+=s.p}});
  B.air=0;{const ids=new Set(G.cells.filter(c=>c).map(c=>c.k));G.cmbOn=G.cmbOn||{};for(const c of COMBOS){const n=c.need.filter(k=>ids.has(k)).length,on=n>=(c.min||c.need.length);if(on){for(const k in c.b)B[k]=(B[k]||0)+c.b[k];if(!G.cmbOn[c.id]){G.cmbOn[c.id]=1;M.cbFound=M.cbFound||{};if(!M.cbFound[c.id]){M.cbFound[c.id]=1;M.gem+=5;saveMeta();banner('히든 조합 발견! '+c.n+' · 보석 +5','#ffd23f')}else banner('조합 '+c.n+'! '+c.d,'#ffd23f');SFX.win()}}else G.cmbOn[c.id]=0}}
@@ -436,7 +437,7 @@ function castSkill(i){
  const all=G.mons.filter(targetable);if(!all.length&&!['wish'].includes(u.sk))return;
  const tg=all.length?all.reduce((a,b)=>b.hp>a.hp?b:a):null;
  let nEfx=0;const efx=(m,s)=>{if(nEfx++>5)return;const[a,b]=ppos(m.p);sparks(a,b,u.g>LEG?'#ff9ae0':GC[u.g],8,220,3.5);ring(a,b,GC[u.g],(s||70)*.8,.4,5);fx(a,b,UART.has(c.k)?'us_'+c.k:'fx_firework',s||70,.5,0,UART.has(c.k)?7:null)};
- const nm={storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'}[u.sk];
+ const nm={sugar:'설탕 섬광',storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'흑염 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'}[u.sk];
  skAura(x,y,u.g>LEG?'#ff7ad9':GC[u.g],nm+'!',true);
  const near=(m,r)=>inArea(...ppos(m.p).slice(0,2),r);
  {const SI={beam:'sk_beam',wave:'sk_wave',breath:'sk_breath',meteor:'sk_meteor',claw:'sk_claw',vortex:'sk_vortex',tornado:'sk_tornado',tentacle:'sk_tent',wish:'sk_wish',orbs:'sk_orbs',aurora:'sk_aurora'}[u.sk];
@@ -455,6 +456,7 @@ function castSkill(i){
   case'tornado':near(tg,150).forEach(o=>{hurt(o,dm,u,i);o.burn=3;o.bdm=dm*.1;efx(o,60)});break;
   case'tentacle':for(let k=0;k<4;k++){const o=all[Math.floor(Math.random()*all.length)];near(o,80).forEach(q=>hurt(q,dm,u,i));efx(o,110)}break;
   case'wish':{const w=Math.floor(Math.random()*3);if(w===0){const gc=Math.round(80+G.r*8);G.coins+=gc;txt(x,y-70,'코인 +'+fmt(gc),'#ffd23f',18,1.4)}else if(w===1)all.forEach(o=>hurt(o,dm,u,i));else all.forEach(o=>{o.stun=o.boss?2:4;o.frz=1});break}
+  case'sugar':all.slice().sort((a,b)=>b.hp-a.hp).slice(0,5).forEach((o,k)=>setTimeout(()=>{if(!G||o.hp<=0)return;hurt(o,dm,u,i);const[a,b]=ppos(o.p);fx(a,b-6,'sk_beam',100,.45);sparks(a,b,'#e8f6ff',6,200,3)},k*110));break;
   case'crystal':near(tg,130).forEach(o=>{hurt(o,dm,u,i);o.slow=2.5;o.sv=.4});{const[a,b]=ppos(tg.p);fx(a,b,'sk_u51b',150,.7);fx(a,b,'sk_u51',120,.6)}break;
   case'mango':for(let k=0;k<12;k++){const o=all[Math.floor(Math.random()*all.length)];if(o){hurt(o,dm,u,i);const[a,b]=ppos(o.p);fx(a,b-20,'sk_u52',70,.5,40)}}fx(x,y,'sk_u52b',110,.6);break;
   case'disco':bigSk('sk_disco',all);all.forEach(o=>{if(!o.boss)o.rev=3;hurt(o,dm,u,i)});break;
@@ -825,7 +827,7 @@ function drawCutin(){const c=G.cutin;if(!c)return;const t=c.t,k=t<.18?t/.18:t>.8
  cx.save();cx.globalAlpha=Math.max(0,k);cx.fillStyle='rgba(40,10,40,.55)';cx.beginPath();cx.moveTo(0,190);cx.lineTo(W,150);cx.lineTo(W,300);cx.lineTo(0,340);cx.fill();
  const gr=cx.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,col);gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(0,236,W,6);cx.fillRect(0,190,W,3);
  for(let i=0;i<8;i++){const yy=170+i*20,xx=((t*900+i*137)%(W+200))-100;cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(W-xx,yy,60,2)}
- const sx=60+(1-Math.min(1,t/.18))*-160+t*30;const im=IM['us_'+c.k];if(im&&im.width){const cw=im.width/4,ch=im.height/2;cx.drawImage(im,cw,0,cw,ch,sx,170,170,170)}
+ const sx=60+(1-Math.min(1,t/.18))*-160+t*30;const uc=IM['uc_'+c.k],im=IM['us_'+c.k];if(uc&&uc.width){cx.drawImage(uc,sx-15,155,200,200)}else if(im&&im.width){const cw=im.width/4,ch=im.height/2;cx.drawImage(im,cw,0,cw,ch,sx,170,170,170)}
  label(c.n+'!',250+(1-Math.min(1,t/.18))*200,250,28,'#fff','center',col);label(GN[u.g]+' '+u.n,250,284,14,col,'center','#fff');cx.restore();cx.globalAlpha=1}
 function drawFx(){const pdt=Math.min(.05,Math.max(0,T-(G.lpT==null?T:G.lpT)));G.lpT=T;drawAnims(pdt);heroShots(pdt);drawEqFly(pdt);drawParts(pdt);for(const f of G.fx){const k=f.t/f.d,sz=f.sz*(.6+k*.6);cx.globalAlpha=1-k*k;if(f.rot){cx.save();cx.translate(f.x,f.y);cx.rotate(f.t*f.rot);const a0=cx.globalAlpha;fitImg(f.img,0,0,sz,a0);cx.restore();cx.globalAlpha=1;continue}if(f.cell!=null)cell(f.img,f.cell%4,Math.floor(f.cell/4),4,2,f.x,f.y,sz);else fitImg(f.img,f.x,f.y,sz);cx.globalAlpha=1}
  for(const t of G.txt){const k=t.t/t.d;cx.globalAlpha=1-Math.max(0,k-.6)/.4;label(t.s,t.x,t.y,t.sz,t.c);cx.globalAlpha=1}}
