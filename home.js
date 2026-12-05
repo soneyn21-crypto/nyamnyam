@@ -152,12 +152,12 @@ function howPanel(pg){paused=true;pg=pg||0;const C=g=>`<span class="gch" style="
  <p class="sm" style="color:#ff7214">몬스터가 100마리 쌓이면 끝나요. 10라운드마다 보스가 나와요</p>`,
  `<h2>더 센 친구 만들기 <small style="font-size:14px">2/3</small></h2>
  <div class="gpath">${C(0)}<i>+</i>${C(0)}<i>→</i>${C(1)}<i>+</i>${C(1)}<i>→</i>${C(2)}</div>
- <p class="sm">일반·희귀는 <b>같은 친구 둘</b>이면 한 단계 위로</p>
+ <p class="sm">평범·비범는 <b>같은 친구 둘</b>이면 한 단계 위로</p>
  <div class="gpath">${C(2)}★1<i>+</i>★1<i>→</i>★2<i>+</i>★2<i>→</i>${C(3)}</div>
- <p class="sm">유니크부터는 같은 친구끼리 <b>별(★)을 먼저 올려요</b></p>
+ <p class="sm">진귀부터는 같은 친구끼리 <b>별(★)을 먼저 올려요</b></p>
  <div class="gpath">${C(3)}★2<i>+</i>아무 ${C(3)}★2<i>→</i>${C(4)}</div>
  <p class="sm"><b>전설 만들기:</b> 영웅 ★2 두 마리면 <b>서로 달라도</b> 전설이 돼요!<br>단, 뽑기나 선물함으로 <b>전설 카드를 하나 이상 가지고</b> 있어야 그 중에서 나와요</p>
-  <div class="gpath">${C(5)} ${C(6)} ${C(7)} ${C(8)}</div><p class="sm">신화부터는 아래 <b>조합</b> 버튼에서 재료를 모아 만들어요. 최고 등급 <b>태초</b>는 비밀 조합이라 재료를 직접 찾아내야 해요!</p>`,
+  <div class="gpath">${C(5)} ${C(6)} ${C(7)} ${C(8)}</div><p class="sm">신수부터는 아래 <b>조합</b> 버튼에서 재료를 모아 만들어요. 최고 등급 <b>태극</b>는 비밀 조합이라 재료를 직접 찾아내야 해요!</p>`,
  `<h2>알아 두면 좋아요 <small style="font-size:14px">3/3</small></h2>
  <div class="row"><span class="mpsk" style="background:${myPS().c};margin:0">${myPS().ic}</span><div class="t">내 스킬 (${myPS().n})<small>기력이 차면 통 왼쪽 위 동그라미를 눌러요. 홈의 "내 스킬"에서 바꾸고 강화해요</small></div></div>
  <div class="row"><img class="ic" src="${src('fx_star')}" alt=""><div class="t">시너지 · 히든 조합<small>서로 다른 계열을 모으면 보너스. 특정 친구들이 함께 있으면 히든 조합 발견!</small></div></div>
@@ -226,7 +226,7 @@ function towerPanel(){towerTickets();const left=M.tt>=TT_MAX?0:Math.max(0,TT_MIN
 function deckPanel(g0,msg){let g=-1;const draw=()=>{const t=myTeam(),tf=teamFull();
  const list=UD.filter(u=>(g<0||u.g===g)&&(M.un.includes(u.id)||g>=0)).sort((a,b)=>(M.un.includes(b.id)-M.un.includes(a.id))||(cardPower(b.id)-cardPower(a.id))).map(u=>u.id);
  const tp=tf.reduce((a,k)=>a+cardPower(k),0);
- show(`<h2>내 덱 <small style="font-size:14px">${t.length}/5</small></h2><p class="sm">메인화면 사냥터와 보스 탑에서 함께 싸우는 5명이에요<br>신화·초월·고대·태초 누구든 넣을 수 있어요 · 빈 자리는 가장 센 친구가 채워요</p>
+ show(`<h2>내 덱 <small style="font-size:14px">${t.length}/5</small></h2><p class="sm">메인화면 사냥터와 보스 탑에서 함께 싸우는 5명이에요<br>신수·천상·개천·태극 누구든 넣을 수 있어요 · 빈 자리는 가장 센 친구가 채워요</p>
  <div class="deckrow" style="justify-content:center">${[0,1,2,3,4].map(i=>t[i]?cardHTML(t[i],'sel','d'):`<div class="ucard lock" style="opacity:.45;display:flex;align-items:center;justify-content:center;font-size:12px">${tf[i]?'자동<br>'+U[tf[i]].n.slice(0,5):'빈 자리'}</div>`).join('')}</div>
  <p class="sm">덱 전투력 <b style="color:#ff8838">${fmt(tp)}</b></p>
  <button class="b yel" id="rec" style="width:100%;margin:2px 0 4px">✨ 가장 센 5명 넣기</button>${msg?`<p class="sm" style="color:#ff7214">${msg}</p>`:''}
@@ -242,10 +242,10 @@ function rollGacha(type){const p=GACHA[type].p;let r=Math.random()*p.reduce((a,b
  const isNew=!M.un.includes(u.id);if(isNew)M.un.push(u.id);else M.sh[u.id]=(M.sh[u.id]||0)+SHARD_DUP[u.g];return{k:u.id,isNew}}
 function gachaPanel(){if(AC)bgm('gacha');const draw=()=>show(`<div class="gbg gacha"><i></i><i></i><i></i></div><h2>캡슐 뽑기</h2>
  <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${curHTML()}</div>
- <div class="row"><i class="tkt big"></i><div class="t">뽑기권<small>일반 48% · 희귀 28% · 유니크 13% · 영웅 7% · 전설 4%</small></div></div><div class="gbtns">${[1,10].map(n=>`<button class="b" id="gn${n}" ${(n===10?M.tk.n<1:M.tk.n<n)?'disabled':''}>${n===10?Math.max(1,Math.min(10,M.tk.n)):n}회</button>`).join('')}<button class="b yel" id="gnA" ${M.tk.n<2?'disabled':''}>모두 ${M.tk.n}회</button></div>
- <div class="row"><i class="tkt big g"></i><div class="t">고급 뽑기권<small>희귀 22% · 유니크 30% · 영웅 30% · 전설 15% · 신화 2.5% · 초월 0.5%</small></div></div><div class="gbtns">${[1,10].map(n=>`<button class="b sky" id="gg${n}" ${(n===10?M.tk.g<1:M.tk.g<n)?'disabled':''}>${n===10?Math.max(1,Math.min(10,M.tk.g)):n}회</button>`).join('')}<button class="b yel" id="ggA" ${M.tk.g<2?'disabled':''}>모두 ${M.tk.g}회</button></div>
+ <div class="row"><i class="tkt big"></i><div class="t">뽑기권<small>평범 48% · 비범 28% · 진귀 13% · 영웅 7% · 전설 4%</small></div></div><div class="gbtns">${[1,10].map(n=>`<button class="b" id="gn${n}" ${(n===10?M.tk.n<1:M.tk.n<n)?'disabled':''}>${n===10?Math.max(1,Math.min(10,M.tk.n)):n}회</button>`).join('')}<button class="b yel" id="gnA" ${M.tk.n<2?'disabled':''}>모두 ${M.tk.n}회</button></div>
+ <div class="row"><i class="tkt big g"></i><div class="t">고급 뽑기권<small>비범 22% · 진귀 30% · 영웅 30% · 전설 15% · 신수 2.5% · 천상 0.5%</small></div></div><div class="gbtns">${[1,10].map(n=>`<button class="b sky" id="gg${n}" ${(n===10?M.tk.g<1:M.tk.g<n)?'disabled':''}>${n===10?Math.max(1,Math.min(10,M.tk.g)):n}회</button>`).join('')}<button class="b yel" id="ggA" ${M.tk.g<2?'disabled':''}>모두 ${M.tk.g}회</button></div>
  <label class="skipt"><input type="checkbox" id="gsk" ${M.gskip?'checked':''}> 캡슐 연출 건너뛰기</label>
- <p class="sm">뽑기권은 3라운드마다·보스를 잡을 때·히든 미션·간식 완성·상점에서 받아요. 이미 있는 유닛은 조각이 되어 강화에 써요. 전설 이상은 뽑기로 얻은 카드만 쓸 수 있어요. 신화·초월은 뽑은 뒤 판 위 조합으로도 불러낼 수 있어요!</p>
+ <p class="sm">뽑기권은 3라운드마다·보스를 잡을 때·히든 미션·간식 완성·상점에서 받아요. 이미 있는 유닛은 조각이 되어 강화에 써요. 전설 이상은 뽑기로 얻은 카드만 쓸 수 있어요. 신수·천상은 뽑은 뒤 판 위 조합으로도 불러낼 수 있어요!</p>
  <button class="b mint" id="x">닫기</button>`)||bind({x:()=>{hide();home()},gn1:()=>go('n',1),gn10:()=>go('n',10),gnA:()=>go('n',M.tk.n),gg1:()=>go('g',1),gg10:()=>go('g',10),ggA:()=>go('g',M.tk.g)});{const c=document.getElementById('gsk');if(c)c.onchange=()=>{M.gskip=c.checked;saveMeta()}}
  const go=(t,n)=>{const have=t==='n'?M.tk.n:M.tk.g;if(have<1)return;n=Math.min(n,have);if(t==='n')M.tk.n-=n;else M.tk.g-=n;const res=[];for(let i=0;i<n;i++)res.push(rollGacha(t));saveMeta();if(M.gskip){SFX.win();reveal(res)}else anim(res)};
  const anim=res=>{const best=Math.max(...res.map(r=>U[r.k].g)),bc=best>LEG?'#ff9a56':GC[best];
@@ -268,8 +268,9 @@ const SHOP=[{id:'free',n:'매일 무료 뽑기권 3장',d:'하루 한 번 · 보
  {id:'g1',n:'고급 뽑기권',d:'보석 12',ic:'pd_05',gem:12,get:()=>M.tk.g++},{id:'g5',n:'고급 뽑기권 5장',d:'보석 55',ic:'pd_05',gem:55,get:()=>M.tk.g+=5},{id:'pg',n:'보석 5개',d:'진주 400',ic:'u_ic2_drop',pearl:400,get:()=>M.gem+=5}];
 function shopPanel(){if(AC)bgm('shop');const draw=()=>{show(`<div class="gbg shop"><i></i><i></i><i></i></div><h2>과일 가게</h2><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${curHTML()}</div>
  ${SHOP.map(s=>{const free=s.id==='free',can=free?M.free!==today():(s.pearl?M.pearl>=s.pearl:M.gem>=s.gem);return`<div class="row">${s.ic==='pd_04'?'<i class="tkt big"></i>':s.ic==='pd_05'?'<i class="tkt big g"></i>':'<img class="ic" src="'+src(s.ic)+'" alt="">'}<div class="t">${s.n}<small>${s.d}</small></div><button class="b ${free?'yel':''}" id="s_${s.id}" ${can?'':'disabled'}>${free?(can?'받기':'내일 또'):'사기'}</button></div>`}).join('')}
+ <div class="row skrow"><img class="ic" src="${src('uc_u61s1')}" alt=""><div class="t">✨ 유닛 스킨<small>고등급 유닛 겉모습 바꾸기 · 가진 스킨마다 공격력 +1%</small></div><button class="b yel" id="s_skin">보기</button></div>
  <p class="sm">진주는 판을 끝내면, 보석은 보스·맵 정복·히든 미션으로 받아요. 유닛 강화는 덱·카드에서!</p><button class="b mint" id="x">닫기</button>`);
- const m={x:()=>{hide();home()}};SHOP.forEach(s=>m['s_'+s.id]=()=>{if(s.id==='free'){if(M.free===today())return}else if(s.pearl){if(M.pearl<s.pearl)return;M.pearl-=s.pearl}else{if(M.gem<s.gem)return;M.gem-=s.gem}s.get();saveMeta();SFX.coin();draw()});bind(m)};draw()}
+ const m={x:()=>{hide();home()},s_skin:()=>skinPanel()};SHOP.forEach(s=>m['s_'+s.id]=()=>{if(s.id==='free'){if(M.free===today())return}else if(s.pearl){if(M.pearl<s.pearl)return;M.pearl-=s.pearl}else{if(M.gem<s.gem)return;M.gem-=s.gem}s.get();saveMeta();SFX.coin();draw()});bind(m)};draw()}
 
 
 /* ---------- 간식 테마 ---------- */
@@ -299,7 +300,7 @@ function codexPanel(tab){const draw=()=>{let body='';
  if(tab==='m')Object.keys(MT).forEach(k=>slot('m_'+k,mcv(k,40)));
  if(tab==='b')Object.keys(BOSS).forEach(k=>slot('m_'+k,mcv(BOSS[k].img,40)));
  if(tab==='h')COMBOS.forEach(c=>c.need.forEach(k=>slot('hc_'+c.id+'_'+k,ucv(k,26))));bind({lvall:()=>lvAll(),x:()=>{hide();home()},tu:()=>{tab='u';draw()},tr:()=>{tab='r';draw()},tm:()=>{tab='m';draw()},tq:()=>{tab='q';draw()},th:()=>{tab='h';draw()},tb:()=>{tab='b';draw()},ts:()=>{tab='s';draw()}})};draw()}
-function alertUnit(k){const u=U[k];show(`<span id="big"></span><h2 style="color:${GC[u.g]}">${u.n}</h2><p>${GN[u.g]} · ${TAGS[u.t].n} 계열</p><p class="sm">${u.d}</p><p class="sm">공격력 ${u.dmg} · 초당 ${u.rate}회 · 사거리 ${u.rng}${u.aa?' · 비행 정상 피해':''}</p><button class="b mint" id="x">닫기</button>`);slot('big',ucv(k,70));bind({x:()=>codexPanel('u')})}
+function alertUnit(k){const u=U[k];show(`<span id="big"></span><h2 style="color:${GC[u.g]}">${u.n}</h2><p>${gnH(u.g)} · ${TAGS[u.t].n} 계열</p><p class="sm">${u.d}</p><p class="sm">공격력 ${u.dmg} · 초당 ${u.rate}회 · 사거리 ${u.rng}${u.aa?' · 비행 정상 피해':''}</p><button class="b mint" id="x">닫기</button>`);slot('big',ucv(k,70));bind({x:()=>codexPanel('u')})}
 
 /* ---------- 퀘스트 ---------- */
 function questPanel(){questDay();const RW=r=>Object.entries(r).map(([k,v])=>({pearl:'진주',gem:'보석',shell:'조개'}[k]+' '+v)).join(' ');
@@ -403,7 +404,7 @@ function unitInfo(i){const c=G.cells[i];if(!c)return;const u=U[c.k];paused=true;
  <p class="sm">${u.g<LEG?'같은 유닛끼리 끌어서 겹치면 합성 ('+(u.g===LEG-1?'성공 50%':'성공 100%')+')':'조합 재료로 쓰여요'}</p>
  <button class="b gray" id="sell">팔기 +${sellVal(u.g)}</button><button class="b mint" id="ok">닫기</button>`);slot('big',ucv(c.k,60));
  bind({sell:()=>{const sb=document.getElementById('sell');if(u.g>=3&&sb&&!sb.dataset.ok){sb.dataset.ok=1;sb.textContent='정말 팔까요? 한 번 더';sb.className='b';return}G.cells[i]=null;G.coins+=sellVal(u.g);SFX.coin();hide();paused=false},ok:()=>{hide();paused=false}})}
-function upgPanel(){paused=true;const names=['일반·희귀','유니크·영웅','전설 이상'];const draw=()=>{
+function upgPanel(){paused=true;const names=['평범·비범','진귀·영웅','전설 이상'];const draw=()=>{
  show(`<h2>강화</h2><p class="sm">이번 판 동안 등급 묶음 공격력 ×1.1씩 (곱연산) · 코인 ${fmt(G.coins)}</p>${names.map((n,i)=>`<div class="row"><div class="t">${n} <b>Lv.${G.upg[i]}</b><small>공격력 ×${fmt(Math.pow(1.1,G.upg[i])*100)/100>=100?fmt(Math.pow(1.1,G.upg[i])):Math.pow(1.1,G.upg[i]).toFixed(2)}</small></div><button class="b" id="u${i}" ${G.coins<upgCost(i)?'disabled':''}>${fmt(upgCost(i))}</button></div>`).join('')}<button class="b mint" id="ok">닫기</button>`);
  bind({u0:()=>buy(0),u1:()=>buy(1),u2:()=>buy(2),ok:()=>{hide();paused=false}})};const buy=i=>{if(G.coins<upgCost(i))return;G.coins-=upgCost(i);G.upg[i]++;SFX.coin();draw()};draw()}
 function recipePanel(){paused=true;const draw=()=>{const vis=RECIPES.filter(r=>!r.hid||M.found.includes(r.k)||canCraft(Object.assign({},r,{c:0})));
@@ -424,7 +425,7 @@ function endRun(win){if(state!=='play')return;
  const newMaps=Math.floor((G.r-(G.boss?1:0))/100);if(newMaps>M.maps)M.maps=Math.min(10,newMaps);
  M.pearl+=pearl;M.gem+=G.st.gems;M.best=Math.max(M.best,G.r);M.runs++;{const L=LIFE();L.kills+=G.kills||0;L.merges+=G.st.merges||0}qadd('runs',1);qadd('merges',G.st.merges);qadd('summons',G.st.summons);qadd('bosses',G.st.bosses);saveMeta();
  win?SFX.vic():SFX.boom();
- show(`<span id="big"></span><h2>${win?'1000라운드 정복!':G&&G.dailyWin?'오늘의 도전 성공!':'서리꾼에게 간식을 뺏겼어요'}</h2><p>라운드 <b>${G.r}</b> · 처치 <b>${fmt(G.kills)}</b></p>${G.st.eq?`<p class="sm">🛡️ 장비 ${G.st.eq}개 획득 · 최고 <b style="color:${GC[G.st.eqBest]}">${GN[G.st.eqBest]}</b> (캐릭터 › 장비)</p>`:''}${G.daily?(G.dailyWin?`<div class="row" style="background:#fefbf4"><div class="t">🌟 오늘의 도전 성공!<small>${G.dailyFirst?'진주 +300 · 보석 +5 · 뽑기권 +2'+(G.dailyPet?' · '+G.dailyPet:''):'오늘 보상은 이미 받았어요 (내일 새 도전!)'}</small></div></div>`:`<p class="sm">오늘의 도전: 30라운드까지 버티면 성공이에요</p>`):''}
+ show(`<span id="big"></span><h2>${win?'1000라운드 정복!':G&&G.dailyWin?'오늘의 도전 성공!':'서리꾼에게 간식을 뺏겼어요'}</h2><p>라운드 <b>${G.r}</b> · 처치 <b>${fmt(G.kills)}</b></p>${G.st.eq?`<p class="sm">🛡️ 장비 ${G.st.eq}개 획득 · 최고 <b style="color:${GC[G.st.eqBest]}">${gnH(G.st.eqBest)}</b> (캐릭터 › 장비)</p>`:''}${G.daily?(G.dailyWin?`<div class="row" style="background:#fefbf4"><div class="t">🌟 오늘의 도전 성공!<small>${G.dailyFirst?'진주 +300 · 보석 +5 · 뽑기권 +2'+(G.dailyPet?' · '+G.dailyPet:''):'오늘 보상은 이미 받았어요 (내일 새 도전!)'}</small></div></div>`:`<p class="sm">오늘의 도전: 30라운드까지 버티면 성공이에요</p>`):''}
  <div class="row"><img class="ic" src="${src('u_rw_coin')}" alt=""><div class="t">진주 +${fmt(pearl)}<small>깬 라운드 ${cl}</small></div></div>${G.st.gems?`<div class="row"><img class="ic" src="${src('u_ic2_drop')}" alt=""><div class="t">보석 +${G.st.gems}</div></div>`:''}
  ${G.st.tk||G.st.gtk?`<div class="row"><i class="tkt big"></i><div class="t">뽑기권 +${G.st.tk}${G.st.gtk?' · 고급 +'+G.st.gtk:''}<small>홈의 뽑기에서 새 유닛을!</small></div></div>`:''}<p class="sm">뽑기로 유닛을 모으고, 카드에서 강화·덱을 바꿔 다시 도전해요</p><button class="b" id="h">홈으로</button>`);slot('big',ucv(U[M.deck[4][0]]?M.deck[4][0]:'u32',50));bind({h:home})}
 
@@ -485,7 +486,7 @@ function pskPanel(){M.pskLv=M.pskLv||{};const cur=myPS().id;
 function eqStatTxt(it){const d=eqDef(it.s),f=(k,v)=>ST_NM[k]+' +'+(v*100).toFixed(1)+'%';return f(d.st,eqMain(it))+(it.sub?' · '+f(it.sub,eqSubV(it)):'')}
 function eqScore(it){return EQ_GV[it.g]*(1+.12*it.lv)+(it.sub?.3:0)}
 function gearToast(){const got=gearCheck();if(!got.length)return;got.sort((a,b)=>b.g-a.g);const x=got[0],mt=MOUNTS.includes(x),col=x.g===HID?'#ff6a3d':GC[x.g];if(mt)M.eqMt=x.id;else M.eqWg=x.id;saveMeta();
- show(`<div id="gcv" style="width:300px;height:330px;margin:-10px auto 0"></div><p class="sm" style="margin:0">새 ${mt?'탈것':'날개'} 획득!</p><h2 style="color:${col};margin:2px 0">${x.n}</h2><p class="sm">${GN[x.g]} · 바로 ${mt?'타고':'달고'} 있어요 · 보유만 해도 능력치↑${got.length>1?'<br>외 '+(got.length-1)+'개 더 얻었어요!':''}</p><button class="b yel" id="x">멋져요!</button>`);SFX.win();bind({x:home});
+ show(`<div id="gcv" style="width:300px;height:330px;margin:-10px auto 0"></div><p class="sm" style="margin:0">새 ${mt?'탈것':'날개'} 획득!</p><h2 style="color:${col};margin:2px 0">${x.n}</h2><p class="sm">${gnH(x.g)} · 바로 ${mt?'타고':'달고'} 있어요 · 보유만 해도 능력치↑${got.length>1?'<br>외 '+(got.length-1)+'개 더 얻었어요!':''}</p><button class="b yel" id="x">멋져요!</button>`);SFX.win();bind({x:home});
  const box=document.getElementById('gcv'),c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2.5);c.width=300*d;c.height=330*d;c.style.width='300px';c.style.height='330px';box.appendChild(c);const q=c.getContext('2d');const t0=performance.now();
  const fr=()=>{if(!c.isConnected)return;const t=(performance.now()-t0)/1000;q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,300,330);
   q.save();q.translate(150,170);q.rotate(t*.6);for(let i=0;i<14;i++){q.rotate(Math.PI/7);q.beginPath();q.moveTo(0,0);q.lineTo(-16,-230);q.lineTo(16,-230);q.closePath();q.fillStyle=i%2?col:'#fff6c8';q.globalAlpha=.25;q.fill()}q.restore();q.globalAlpha=1;
@@ -494,3 +495,15 @@ function gearToast(){const got=gearCheck();if(!got.length)return;got.sort((a,b)=
   const hs=heroSheet();if(hs){const w=150,h2=w*(hs.height/2)/(hs.width/4),cw=hs.width/4,ch=hs.height/2,f=t>.6?5:0;q.save();q.translate(150,300);q.scale(sc,sc);gearRig(q,0,0,w,t,lf=>q.drawImage(hs,(f%4)*cw,Math.floor(f/4)*ch,cw,ch,-w/2,-h2-lf+(t>.6?-Math.abs(Math.sin(t*4))*6:0),w,h2));q.restore()}
   for(let i=0;i<10;i++){const a=t*1.4+i*.628,r=110+Math.sin(t*2+i)*12;q.globalAlpha=.5+.5*Math.sin(t*6+i);q.fillStyle=i%2?col:'#ffd23f';q.beginPath();q.arc(150+Math.cos(a)*r,190+Math.sin(a)*r*.7,3+(i%3),0,7);q.fill()}q.globalAlpha=1;
   if(t<.15){q.fillStyle='rgba(255,255,255,'+(1-t/.15)+')';q.fillRect(0,0,300,330)}requestAnimationFrame(fr)};fr()}
+
+/* ---------- 스킨 ---------- */
+function skinPanel(){M.skins=M.skins||[];M.skin=M.skin||{};const draw=()=>{
+ show(`<h2>유닛 스킨</h2><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${curHTML()}</div>
+ <p class="sm">스킨을 쓰면 게임판 · 사냥터 · 보스 탑 · 등장 컷인 모두 이 모습으로 나와요<br>가진 스킨 ${M.skins.length}개 · 친구 공격력 <b>+${Math.round(M.skins.length*SKIN_B*100)}%</b></p>
+ <div class="skg">${SKINS.map(s=>{const u=U[s.k],own=M.skins.includes(s.id),on=M.skin[s.k]===s.id,can=M.gem>=s.p;
+  return`<div class="skc ${on?'on':''}"><div class="skv"><img src="${src('uc_'+s.id)}" alt=""><img class="sko" src="${src('uc_'+s.k)}" alt=""></div><b>${s.n}</b><small>${gnH(u.g)} ${u.n}</small><small class="skd">${s.d}</small>
+  ${own?`<button class="b ${on?'gray':'mint'}" id="k_${s.id}">${on?'원래대로':'쓰기'}</button>`:`<button class="b yel" id="k_${s.id}" ${can?'':'disabled'}>💎 ${s.p}</button>`}</div>`}).join('')}</div>
+ <p class="sm">작은 그림은 원래 모습이에요</p><button class="b mint" id="x">닫기</button>`,'skin');
+ const m={x:()=>shopPanel()};SKINS.forEach(s=>m['k_'+s.id]=()=>{const own=M.skins.includes(s.id);
+  if(!own){if(M.gem<s.p)return;M.gem-=s.p;M.skins.push(s.id);skinSet(s.k,s.id);SFX.win();G&&toast(s.n+' 스킨을 입었어요!')}
+  else if(M.skin[s.k]===s.id)skinSet(s.k,null);else skinSet(s.k,s.id);saveMeta();draw()});bind(m)};draw()}

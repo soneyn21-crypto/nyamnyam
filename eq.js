@@ -53,7 +53,7 @@ const PETS=[
  {id:'p6',n:'솜사탕 구름양',img:'csheep',g:5,b:{atk:.12},d:'친구 공격력 +12%'},
  {id:'p7',n:'하늘 아기용',img:'bdrag',g:6,b:{hatk:.4,atk:.05},d:'캐릭터 공격력 +40% · 친구 공격력 +5%'},
  {id:'p8',n:'달빛 정령',img:'moon',g:7,b:{atk:.15,en:.2},d:'친구 공격력 +15% · 기력 충전 +20%'},
- {id:'p9',n:'태초의 딸기용',img:'sdragon',g:8,b:{atk:.2,spd:.1,kc:.2},d:'공격력 +20% · 공격속도 +10% · 코인 +20%'}];
+ {id:'p9',n:'태극의 딸기용',img:'sdragon',g:8,b:{atk:.2,spd:.1,kc:.2},d:'공격력 +20% · 공격속도 +10% · 코인 +20%'}];
 const petLv=id=>((M.pets||{})[id]||0);
 const myPet=()=>PETS.find(p=>p.id===M.pet&&petLv(p.id)>0);
 function petRoll(L){const w=PETS.map(p=>[60,30,14,7,3,1.2,.4,.12,.03][p.g]*Math.pow(1+Math.max(0,L),p.g*.8));let s=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<PETS.length;i++){if((s-=w[i])<0)return PETS[i]}return PETS[0]}
