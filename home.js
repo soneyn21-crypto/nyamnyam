@@ -47,7 +47,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
   <button class="mb" id="h_tower"><img src="${src('ic_m_tower')}" alt="">보스 탑${(towerTickets(),M.tt)>0?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_theme"><img src="${src('ic_m_theme')}" alt="">간식 테마</button>
   <button class="mb" id="h_mail"><img src="${src('ic_m_mail')}" alt="">선물함${(M.mail||[]).length?'<span class="dot"></span>':''}</button>
-  <button class="mb" id="h_hero"><span class="mpsk" style="background:${myJob().c}">${myJob().ic}</span>주인공</button>
+  <button class="mb" id="h_hero"><span class="mpsk" style="background:${myJob().c};overflow:hidden"><img src="${src(M.heroSex==='f'?'hero_f':'hero_m')}" alt="" style="width:44px;height:44px;position:static;margin-top:6px"></span>주인공</button>
   <button class="mb" id="h_how2"><img src="${src('ic_m_how')}" alt="">방법</button>
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
@@ -74,7 +74,7 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
  const R=st.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,3),W2=R.width,H2=R.height;cvs.width=W2*dpr;cvs.height=H2*dpr;cvs.style.width=W2+'px';cvs.style.height=H2+'px';
  const g=cvs.getContext('2d');g.scale(dpr,dpr);g.imageSmoothingQuality='high';
  const us=Math.min(80,H2*.3,W2*.19),ms=Math.min(72,H2*.27,W2*.17),gy=H2*.9;
- const team=idleTeam();const UN=team.map((k,i)=>({k,x:W2*[.09,.27,.17,.37,.46][i],y:H2*[.95,.9,.76,.74,.84][i],cd:.4+i*.3,at:0,jump:0,cheer:0}));
+ const team=idleTeam();const UN=team.map((k,i)=>({k,x:W2*[.2,.36,.27,.45,.53][i],y:H2*[.95,.9,.76,.74,.84][i],cd:.4+i*.3,at:0,jump:0,cheer:0}));
  const dps=team.reduce((a,k)=>a+idleHit(k)/1.15,0);
  // 자리 비운 동안 모은 진주 (최대 8시간, 절반 효율)
  {const el=Math.min(8*3600,(Date.now()-(I.last||Date.now()))/1000);if(el>60){const kps=Math.min(.7,dps/idleHP(I.st%10===0?I.st-1:I.st));const got=Math.floor(el*kps*idleRW(I.st)*.3);if(got>0){I.bank+=got;setTimeout(()=>toast2('자리 비운 동안 사냥터에서 진주 '+fmt(got)+' 모았어요!'),600)}}I.last=Date.now();saveMeta()}
@@ -98,7 +98,7 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
  const loop=t=>{if(!cvs.isConnected||state!=='home'){I.last=Date.now();saveMeta();return}const dt=Math.min(.05,(t-last)/1000);last=t;T2+=dt;saveT+=dt;if(saveT>5){saveT=0;I.last=Date.now();saveMeta()}
   if(isBoss()){bossT+=dt;if(bossT>30){bossT=0;mons.length=0;I.st=Math.max(1,I.st-1);I.k=0;toast2('보스가 너무 세요! 카드를 강화하고 다시 도전해요');saveMeta()}if(Math.floor(bossT*2)!==Math.floor((bossT-dt)*2))upd()}
   spawnT-=dt;if(spawnT<=0&&mons.length<(isBoss()?1:4)){spawn();spawnT=isBoss()?99:1.1+Math.random()*.8}if(isBoss()&&!mons.length)spawnT=Math.min(spawnT,.8);
-  const stopX=W2*.58;for(const m of mons){m.t+=dt;m.hit=Math.max(0,m.hit-dt);if(m.kb>0){m.x+=m.kb*dt*60;m.kb=Math.max(0,m.kb-dt*8)}else if(m.hit<=0&&m.x>stopX)m.x-=dt*(28+H2*.02)}
+  const stopX=W2*.64;for(const m of mons){m.t+=dt;m.hit=Math.max(0,m.hit-dt);if(m.kb>0){m.x+=m.kb*dt*60;m.kb=Math.max(0,m.kb-dt*8)}else if(m.hit<=0&&m.x>stopX)m.x-=dt*(28+H2*.02)}
   for(const u of UN){u.cd-=dt;u.at=Math.max(0,u.at-dt);u.jump=Math.max(0,u.jump-dt);u.cheer=Math.max(0,u.cheer-dt);
    const tg=mons.filter(m=>m.hp>0&&m.x<W2*.8).sort((a,b)=>a.x-b.x)[0];
    if(tg&&u.cd<=0){u.cd=1.05+Math.random()*.2;u.at=.42;shots.push({k:u.k,x:u.x+us*.3,y:u.y-us*.45,t:tg,d:idleHit(u.k)})}
@@ -109,6 +109,7 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
   fxs.forEach(f=>f.t+=dt);txts.forEach(f=>{f.t+=dt;f.y-=24*dt});for(const A of [fxs,txts])for(let i=A.length-1;i>=0;i--)if(A[i].t>(A[i].big?1.2:.6))A.splice(i,1);
   g.clearRect(0,0,W2,H2);
   const ents=[...UN.map(u=>({u,y:u.y})),...mons.map(m=>({m,y:m.y}))].sort((a,b)=>a.y-b.y);
+  {const hi=IM['hero_'+(M.heroSex==='f'?'f':'m')];if(hi&&hi.width){const hs=us*1.25,hx=W2*.05+hs*.3,hy=H2*.99,b=Math.abs(Math.sin(T2*2.2))*2;g.beginPath();g.ellipse(hx,hy-2,hs*.25,hs*.06,0,0,7);g.fillStyle='rgba(60,90,40,.25)';g.fill();g.drawImage(hi,hx-hs/2,hy-hs-b,hs,hs)}}
   for(const e of ents){if(e.u){const u=e.u,im=IM['us_'+u.k];const p=u.at/.42,lun=u.at>0?Math.sin((1-p)*Math.PI)*8:0,hop=u.jump>0?Math.sin(u.jump/.5*Math.PI)*12:u.cheer>0?Math.abs(Math.sin(u.cheer*16))*5:0;
      const br=Math.sin(T2*3+u.x),sy=u.at>.3?.92:1+br*.03,sx=u.at>.3?1.08:1-br*.025;
      g.beginPath();g.ellipse(u.x,u.y+2,us*.3,us*.08,0,0,7);g.fillStyle='rgba(60,90,40,.25)';g.fill();
@@ -459,13 +460,13 @@ function pskPanel(){M.pskLv=M.pskLv||{};const cur=myPS().id;
   <small>${s.d(L)}</small>${mx?'':`<small class="qn">다음 Lv${L+1}: ${s.d(L+1)}</small>`}<small class="qw">이럴 때 좋아요 · ${s.why} &nbsp;|&nbsp; 기력 ${s.cost} · 쿨 ${Math.round(s.cd*(1-.02*(L-1)))}초</small></div>
   <div class="qb">${eq?'<span class="peq">장착 중</span>':`<button class="b sky" id="pe_${s.id}">장착</button>`}<button class="b yel" id="pu_${s.id}" ${mx||M.pearl<c?'disabled':''}>${mx?'최대':'강화<br><small>진주 '+fmt(c)+'</small>'}</button></div></div>`}).join('')}</div>
  <button class="b mint" id="x">닫기</button>`);
- const m={x:home};PSK.forEach(s=>{m['pe_'+s.id]=()=>{M.psk=s.id;saveMeta();SFX.win();pskPanel()};m['pu_'+s.id]=()=>{const L=psLv(s.id),c=pskCost(L);if(L>=PSK_MAX||M.pearl<c)return;M.pearl-=c;M.pskLv[s.id]=L+1;saveMeta();SFX.win();const el=document.getElementById('pu_'+s.id);popFx(el,s.n+' Lv'+(L+1)+'!');setTimeout(pskPanel,450)}});bind(m)}
+ const m={x:heroPanel};PSK.forEach(s=>{m['pe_'+s.id]=()=>{M.psk=s.id;saveMeta();SFX.win();pskPanel()};m['pu_'+s.id]=()=>{const L=psLv(s.id),c=pskCost(L);if(L>=PSK_MAX||M.pearl<c)return;M.pearl-=c;M.pskLv[s.id]=L+1;saveMeta();SFX.win();const el=document.getElementById('pu_'+s.id);popFx(el,s.n+' Lv'+(L+1)+'!');setTimeout(pskPanel,450)}});bind(m)}
 
 function heroPanel(){M.hero=M.hero||{};const sk=HSK();
- show(`<h2>주인공 <small style="font-size:15px">Lv${heroLv()}</small></h2><p class="sm">친구들과 함께 싸우는 주인공이에요. 여기서 올린 능력은 <b>어느 맵에서 시작해도</b> 그대로 적용돼요<br>진주 <b>${fmt(M.pearl)}</b></p>
+ show(`<img src="${src(M.heroSex==='f'?'hero_f':'hero_m')}" alt="" style="width:120px;height:120px;display:block;margin:-6px auto -4px"><h2>주인공 <small style="font-size:15px">Lv${heroLv()}</small></h2><p class="sm">친구들과 함께 싸우는 주인공이에요. 여기서 올린 능력은 <b>어느 맵에서 시작해도</b> 그대로 적용돼요<br>진주 <b>${fmt(M.pearl)}</b></p>
  <div style="display:flex;gap:6px;justify-content:center;margin:4px 0"><button class="b ${M.heroSex!=='f'?'yel':'gray'}" id="hm" style="min-height:36px">👦 남자 주인공</button><button class="b ${M.heroSex==='f'?'yel':'gray'}" id="hf" style="min-height:36px">👧 여자 주인공</button></div>
  <p class="sm" style="margin:6px 0 2px"><b>직업</b> · 언제든 바꿀 수 있어요</p><div class="jobs">${JOBS.map(j=>`<button class="job ${j.id===myJob().id?'on':''}" id="jb_${j.id}" style="--pc:${j.c}"><span>${j.ic}</span><b>${j.n}</b><small>${j.tag}</small></button>`).join('')}</div>
- <div class="row" style="flex-direction:column;align-items:stretch;text-align:left"><b style="font-size:14px">${myJob().ic} ${myJob().n} <small style="display:inline;color:#a88a9a">무기: ${myJob().wpn}</small></b><small>${myJob().d}</small><small>기본 공격 · 자동 (친구들 피해에 비례 ×${myJob().mul}, ${myJob().rate}초마다${myJob().splash?', 맞은 곳 주변까지':''})</small>${sk.map((s,i)=>`<small>기술 ${i+1} · <b>${s.n}</b> (${s.cd}초) — ${s.d}</small>`).join('')}<small>궁극기 · <b>${myPS().n}</b> — 기력이 차면 주인공을 눌러요 (홈 "내 스킬"에서 바꿔요)</small></div>
+ <div class="row" style="flex-direction:column;align-items:stretch;text-align:left"><b style="font-size:14px">${myJob().ic} ${myJob().n} <small style="display:inline;color:#a88a9a">무기: ${myJob().wpn}</small></b><small>${myJob().d}</small><small>기본 공격 · 자동 (친구들 피해에 비례 ×${myJob().mul}, ${myJob().rate}초마다${myJob().splash?', 맞은 곳 주변까지':''})</small>${sk.map((s,i)=>`<small>기술 ${i+1} · <b>${s.n}</b> (${s.cd}초) — ${s.d}</small>`).join('')}<small>궁극기 · <b>${myPS().n}</b> Lv${psLv(myPS().id)} — 기력이 차면 주인공을 눌러요</small><button class="b sky" id="hps" style="min-height:36px;margin-top:6px">${myPS().ic} 궁극기 고르기·강화</button></div>
  <div class="pskl">${HERO_ST.map(s=>{const L=hlv(s.id),mx=L>=s.max,c=hcost(s.id),v=x=>s.unit==='%'?'+'+Math.round(x*s.per*100)+'%':'+'+Math.round(x*s.per);return`<div class="pskc" style="--pc:#ff9ec0"><div class="qi">${s.ic}</div><div class="qt"><b>${s.n}</b> <span class="plv">Lv${L}/${s.max}</span><small>${s.d} ${v(L)}${mx?'':` → <span style="color:#22a06b">${v(L+1)}</span>`}</small></div><div class="qb"><button class="b yel" id="hu_${s.id}" ${mx||M.pearl<c?'disabled':''}>${mx?'최대':'강화<br><small>진주 '+fmt(c)+'</small>'}</button></div></div>`}).join('')}</div>
  <button class="b mint" id="x">닫기</button>`);
- const m={x:home,hm:()=>{M.heroSex='m';saveMeta();heroPanel()},hf:()=>{M.heroSex='f';saveMeta();heroPanel()}};JOBS.forEach(j=>m['jb_'+j.id]=()=>{M.heroJob=j.id;saveMeta();heroPanel()});HERO_ST.forEach(s=>m['hu_'+s.id]=()=>{const c=hcost(s.id);if(hlv(s.id)>=s.max||M.pearl<c)return;M.pearl-=c;M.hero[s.id]=hlv(s.id)+1;saveMeta();SFX.win();popFx(document.getElementById('hu_'+s.id),s.n+' UP!');setTimeout(heroPanel,400)});bind(m)}
+ const m={x:home,hps:pskPanel,hm:()=>{M.heroSex='m';saveMeta();heroPanel()},hf:()=>{M.heroSex='f';saveMeta();heroPanel()}};JOBS.forEach(j=>m['jb_'+j.id]=()=>{M.heroJob=j.id;saveMeta();heroPanel()});HERO_ST.forEach(s=>m['hu_'+s.id]=()=>{const c=hcost(s.id);if(hlv(s.id)>=s.max||M.pearl<c)return;M.pearl-=c;M.hero[s.id]=hlv(s.id)+1;saveMeta();SFX.win();popFx(document.getElementById('hu_'+s.id),s.n+' UP!');setTimeout(heroPanel,400)});bind(m)}
