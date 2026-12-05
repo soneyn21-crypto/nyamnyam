@@ -44,13 +44,13 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
   <button class="mb" id="h_gacha"><span class="mcap"></span>뽑기${M.tk.n+M.tk.g?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_shop"><img src="${src('ic_m_shop')}" alt="">상점${M.free!==today()?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_codex"><img src="${src('ic_m_codex')}" alt="">도감</button>
-  <button class="mb" id="h_quest"><img src="${src('u_ustar3')}" alt="">퀘스트${qdot?'<span class="dot"></span>':''}</button>
+  <button class="mb" id="h_quest"><img src="${src('ic_m_quest')}" alt="">퀘스트${qdot?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_mini"><img src="${src('ic_m_mini')}" alt="">미니게임${M.mini.n<3?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_deco"><img src="${src('d_sd_coral1')}" alt="">꾸미기</button>
   <button class="mb" id="h_tower"><img src="${src('ic_m_tower')}" alt="">보스 탑${(towerTickets(),M.tt)>0?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_theme"><img src="${src('ic_m_theme')}" alt="">간식 테마</button>
   <button class="mb" id="h_mail"><img src="${src('ic_m_mail')}" alt="">선물함${(M.mail||[]).length?'<span class="dot"></span>':''}</button>
-  <button class="mb" id="h_daily"><span class="mpsk" style="background:#fdd2a0;font-size:26px">🌟</span>오늘의 도전${M.dailyDone!==dayKey()?'<span class="dot"></span>':''}</button>
+  <button class="mb" id="h_daily"><img src="${src('ic_m_daily')}" alt="">오늘의 도전${M.dailyDone!==dayKey()?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_how2"><img src="${src('ic_m_how')}" alt="">방법</button>
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
