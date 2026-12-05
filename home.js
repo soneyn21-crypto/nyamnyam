@@ -62,7 +62,11 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
 }
 
 /* ---------- 홈 무대 연출: 유닛이 몬스터를 막는 작은 장면 ---------- */
-function idleTeam(){const own=k=>M.un.includes(k)&&U[k];let t=[...new Set([4,3,2,1,0].flatMap(g=>(M.deck[g]||[]).filter(own)))];
+function myTeam(){if(!Array.isArray(M.team)){M.team=[]}M.team=M.team.filter(k=>U[k]&&M.un.includes(k)).slice(0,5);return M.team}
+function bestTeam(){return M.un.filter(k=>U[k]).sort((a,b)=>cardPower(b)-cardPower(a)).slice(0,5)}
+function teamFull(){const t=myTeam().slice();if(t.length<5)bestTeam().forEach(k=>{if(t.length<5&&!t.includes(k))t.push(k)});return t}
+function idleTeam(){return teamFull()}
+function idleTeamOld(){const own=k=>M.un.includes(k)&&U[k];let t=[...new Set([4,3,2,1,0].flatMap(g=>(M.deck[g]||[]).filter(own)))];
  if(t.length<5){const rest=M.un.filter(k=>U[k]&&!t.includes(k)).sort((a,b)=>cardPower(b)-cardPower(a));t=t.concat(rest).slice(0,5)}
  t=t.slice(0,5);const def=['u52','u51','u01','u03','u06'];while(t.length<5)t.push(def.find(k=>!t.includes(k)));return t}
 const IDLE_K=10;
@@ -178,11 +182,11 @@ function cardPanel(k,back){const u=U[k],own=M.un.includes(k),sh=M.sh[k]||0,rec=R
  <div class="sks">${secret?'<p class="sm">비밀 조합으로 불러내면 공개돼요</p>':u.sks.map(skLine).join('')}</div>
  ${rec&&!secret?`<p class="sm">만드는 법: ${rec.need.map(n=>U[n].n).join(' + ')} (판 위에서 조합)</p>`:''}
  ${own?`<p class="sm">조각 ${sh}/${shardNeed(k)} · 강화하면 공격력 +12%</p><button class="b" id="lvup" ${(sh<shardNeed(k)||M.pearl<lvCost(k))?'disabled':''}>강화 (조각 ${shardNeed(k)} · 진주 ${fmt(lvCost(k))})</button>`:`<p class="sm">${u.g>=LEG&&u.g<HID?'고급 뽑기에서 얻을 수 있어요 (얻은 뒤 판에서 조합 가능)':u.g===HID?'비밀 조합으로 발견해요':'뽑기에서 얻을 수 있어요'}</p>`}
- ${back==='deck'&&own&&u.g<=LEG?`<button class="b sky" id="dk">${M.deck[u.g].includes(k)?'덱에서 빼기':'덱에 넣기'}</button>`:''}
+ ${back==='deck'&&own?`<button class="b sky" id="dk">${myTeam().includes(k)?'덱에서 빼기':'덱에 넣기'}</button>`:''}
  <button class="b mint" id="x">닫기</button>`);slot('big',ucv(k,62));
- bind({x:()=>back==='deck'?deckPanel(u.g):back==='codex'?codexPanel('u'):hide(),
+ bind({x:()=>back==='deck'?deckPanel():back==='codex'?codexPanel('u'):hide(),
   lvup:()=>{if(sh<shardNeed(k)||M.pearl<lvCost(k))return;M.sh[k]=sh-shardNeed(k);M.pearl-=lvCost(k);M.lv[k]=ulv(k)+1;SFX.win();saveMeta();cardPanel(k,back)},
-  dk:()=>{const d=M.deck[u.g];if(d.includes(k)){if(d.length>1)d.splice(d.indexOf(k),1)}else{if(d.length>=DECK_SLOTS[u.g])d.shift();d.push(k)}saveMeta();SFX.coin();deckPanel(u.g)}})}
+  dk:()=>{const d=myTeam();if(d.includes(k))d.splice(d.indexOf(k),1);else{if(d.length>=5)d.pop();d.push(k)}saveMeta();SFX.coin();deckPanel()}})}
 
 
 /* ---------- 추천 덱: 이번 맵에 맞는 가장 강한 조합 ---------- */
@@ -208,22 +212,26 @@ function towerTickets(){const now=Date.now();if(M.tt==null){M.tt=3;M.ttT=now}if(
 function towerPanel(){towerTickets();const left=M.tt>=TT_MAX?0:Math.max(0,TT_MIN*60000-(Date.now()-M.ttT)),mm=Math.ceil(left/60000);
  const mi=Math.min(9,Math.floor((M.towerBest||0)/4));
  show(`<div class="gbg gacha" style="background:linear-gradient(135deg,#6a5cff,#c48cff 55%,#ff9ec0)"><i></i><i></i><i></i></div><h2>보스 탑</h2>
- <p class="sm">덱의 친구 5명 + 주인공이 보스 한 마리를 다 함께 때리는 턴제 전투! 이길 때마다 다음 층으로 · 궁극기 버튼은 게이지가 차면 눌러요</p>
- <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">입장권 ${M.tt}/${TT_MAX}<small>${M.tt>=TT_MAX?'가득 찼어요':mm+'분 뒤 1장 충전 (20분마다)'} · 최고 ${M.towerBest||0}층</small></div></div>
+ <p class="sm">덱의 친구 5명 + 주인공이 보스 한 마리를 다 함께 때리는 턴제 전투! 입장권 1장으로 한 층씩 올라가요 · 궁극기 버튼은 게이지가 차면 눌러요</p>
+ <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">입장권 ${M.tt}/${TT_MAX}<small>${M.tt>=TT_MAX?'가득 찼어요':mm+'분 뒤 1장 충전 (20분마다)'} · 최고 ${M.towerBest||0}층 / 100층</small></div></div>
  <div class="row"><i class="tkt big"></i><div class="t">층 돌파 보상<small>층마다 뽑기권 1장+ (3층마다 +1장 더) · 3층마다 보석 2 · 5층마다 고급 뽑기권</small></div></div>
- <button class="b yel" id="rec" style="width:100%">✨ 추천 덱 넣기</button><p class="sm" id="recm">${M.deck.map((d,g)=>GN[g]+' '+d.filter(k=>M.un.includes(k)).length).join(' · ')}</p>
- <button class="b sky" id="dk">덱 직접 고치기</button><button class="b" id="go" ${M.tt<1?'disabled':''}>도전! (입장권 1)</button><br><button class="b mint" id="x">닫기</button>`);
- bind({x:()=>{hide();home()},rec:()=>{const s=applyRecommend(mi);const e=document.getElementById('recm');if(e)e.textContent='넣었어요: '+s},dk:()=>deckPanel(4),
-  go:()=>{towerTickets();if(M.tt<1)return;{const own=k=>M.un.includes(k);if(M.deck.some((d,gi)=>gi>=3&&!d.some(own)&&UD.some(u=>u.g===gi&&own(u.id)))){applyRecommend(mi);toast2&&toast2('빈 칸이 있어 추천 덱을 넣었어요')}}if(M.tt>=TT_MAX)M.ttT=Date.now();M.tt--;saveMeta();TB.climbed=0;tbStart(Math.max(1,(M.towerBest||0)-3))}})}
+ <p class="sm" id="recm">출전: ${teamFull().map(k=>U[k].n).join(' · ')}</p>
+ <button class="b sky" id="dk">덱 고치기</button><button class="b" id="go" ${M.tt<1||(M.towerBest||0)>=100?'disabled':''}>${(M.towerBest||0)>=100?'100층 정복 완료!':(M.towerBest||0)+1+'층 도전! (입장권 1)'}</button><br><button class="b mint" id="x">닫기</button>`);
+ bind({x:()=>{hide();home()},dk:()=>deckPanel(),
+  go:()=>{towerTickets();if(M.tt<1||(M.towerBest||0)>=100)return;if(M.tt>=TT_MAX)M.ttT=Date.now();M.tt--;saveMeta();TB.climbed=0;tbStart((M.towerBest||0)+1)}})}
 /* ---------- 덱 ---------- */
-function deckPanel(g0,msg){let g=g0||0;const nextMap=Math.min(M.maps,9);const draw=()=>{const list=UD.filter(u=>u.g===g).sort((a,b)=>(M.un.includes(b.id)-M.un.includes(a.id))).map(u=>u.id);
- show(`<h2>보스 탑 덱</h2><p class="sm">덱은 보스 탑에서만 써요. 일반 게임은 가진 카드에서 무작위!</p><button class="b yel" id="rec" style="width:100%;margin:2px 0 4px">✨ 추천 덱 한 번에 넣기 <small style="font-size:12px;opacity:.85">(${MAPS[nextMap].n})</small></button>${msg?`<p class="sm" style="color:#e2557f">${msg}</p>`:'<p class="sm">추천 후에도 카드를 눌러 마음대로 바꿀 수 있어요</p>'}
- <div class="tabs">${[0,1,2,3,4].map(i=>`<button id="t${i}" class="${i===g?'on':''}" style="${i===g?'background:'+GC[i]:''}">${GN[i]} ${M.deck[i].length}/${DECK_SLOTS[i]}</button>`).join('')}</div>
- <div class="deckrow">${M.deck[g].map(k=>cardHTML(k,'sel','d')).join('')}</div>
- <div class="cgrid">${list.map(k=>cardHTML(k,M.deck[g].includes(k)?'sel':'')).join('')}</div>
- ${lvAllN()?'<button class="b yel" id="lvall">⬆ 모두 강화 ('+lvAllN()+'번)</button>':''}<p class="sm">덱 시너지: ${[...new Set([0,1,2,3,4].flatMap(i=>M.deck[i]).map(k=>TAGS[U[k].t].n))].join(' · ')}</p><button class="b mint" id="x">완료</button>`);
- fillCards(list,k=>cardPanel(k,'deck'));fillCards(M.deck[g],k=>cardPanel(k,'deck'),'d');
- const m={lvall:()=>lvAll(()=>deckPanel(g)),x:()=>{hide();home()},rec:()=>{msg=applyRecommend(nextMap);draw()}};[0,1,2,3,4].forEach(i=>m['t'+i]=()=>{g=i;draw()});bind(m)};draw()}
+function deckPanel(g0,msg){let g=-1;const draw=()=>{const t=myTeam(),tf=teamFull();
+ const list=UD.filter(u=>(g<0||u.g===g)&&(M.un.includes(u.id)||g>=0)).sort((a,b)=>(M.un.includes(b.id)-M.un.includes(a.id))||(cardPower(b.id)-cardPower(a.id))).map(u=>u.id);
+ const tp=tf.reduce((a,k)=>a+cardPower(k),0);
+ show(`<h2>내 덱 <small style="font-size:14px">${t.length}/5</small></h2><p class="sm">메인화면 사냥터와 보스 탑에서 함께 싸우는 5명이에요<br>신화·초월·고대·태초 누구든 넣을 수 있어요 · 빈 자리는 가장 센 친구가 채워요</p>
+ <div class="deckrow" style="justify-content:center">${[0,1,2,3,4].map(i=>t[i]?cardHTML(t[i],'sel','d'):`<div class="ucard lock" style="opacity:.45;display:flex;align-items:center;justify-content:center;font-size:12px">${tf[i]?'자동<br>'+U[tf[i]].n.slice(0,5):'빈 자리'}</div>`).join('')}</div>
+ <p class="sm">덱 전투력 <b style="color:#ff5c8a">${fmt(tp)}</b></p>
+ <button class="b yel" id="rec" style="width:100%;margin:2px 0 4px">✨ 가장 센 5명 넣기</button>${msg?`<p class="sm" style="color:#e2557f">${msg}</p>`:''}
+ <div class="tabs" style="flex-wrap:wrap">${[-1,...GN.map((_,i)=>i)].map(i=>`<button id="t${i+1}" class="${i===g?'on':''}" style="${i===g&&i>=0?'background:'+GC[i]:''}">${i<0?'가진 카드':GN[i]}</button>`).join('')}</div>
+ <div class="cgrid">${list.map(k=>cardHTML(k,t.includes(k)?'sel':'')).join('')}</div>
+ ${lvAllN()?'<button class="b yel" id="lvall">⬆ 모두 강화 ('+lvAllN()+'번)</button>':''}<p class="sm">카드를 누르면 덱에 넣고 빼거나 강화할 수 있어요</p><button class="b mint" id="x">완료</button>`);
+ fillCards(list,k=>cardPanel(k,'deck'));fillCards(t,k=>cardPanel(k,'deck'),'d');
+ const m={lvall:()=>lvAll(()=>deckPanel()),x:()=>{hide();home()},rec:()=>{M.team=bestTeam();saveMeta();SFX.win();msg='가장 센 5명을 넣었어요!';draw()}};[-1,...GN.map((_,i)=>i)].forEach(i=>m['t'+(i+1)]=()=>{g=i;draw()});bind(m)};draw()}
 
 /* ---------- 뽑기 ---------- */
 function rollGacha(type){const p=GACHA[type].p;let r=Math.random()*p.reduce((a,b)=>a+b,0),g=0;for(;g<p.length;g++){if((r-=p[g])<0)break}g=Math.min(g,p.length-1);
@@ -280,9 +288,9 @@ function codexPanel(tab){const draw=()=>{let body='';
  if(tab==='r')body=RECIPES.map(r=>`<div class="row" style="flex-direction:column;align-items:stretch"><div class="recipe">${r.hid&&!M.found.includes(r.k)?'<span>???</span><b>+</b><span>???</span><b>+</b><span>???</span>':r.need.map(n=>`<span><i id="r_${r.k}_${n}"></i>${U[n].n}</span>`).join('<b>+</b>')}<b>=</b><span><i id="r_${r.k}"></i>${r.hid&&!M.found.includes(r.k)?'히든':U[r.k].n}</span></div><p class="sm" style="margin:2px 0">${r.hid&&!M.found.includes(r.k)?'재료는 비밀! 판 위에 모이면 조합창에 나타나요':U[r.k].d+' · 코인 '+r.c}</p></div>`).join('');
  if(tab==='m')body=`<div class="grid">${Object.keys(MT).map(k=>`<div class="card ${M.seenMon[k]?'':'lock'}"><span id="m_${k}"></span>${MT[k].n}<br><small style="color:#9a7480">${M.seenMon[k]?MT[k].d:'라운드 '+MT[k].u+'부터'}</small></div>`).join('')}</div>`;
  if(tab==='b')body=MAPS.map((mp,mi)=>`<p style="margin:8px 0 2px;font-weight:700">${mp.n}</p><div class="grid">${BOSS_MAP[mi].map((k,j)=>{const b=BOSS[k],seen=(M.seenBoss||{})[b.img],lord=j===BOSS_MAP[mi].length-1;return`<div class="card ${seen?'':'lock'}"><span id="m_${k}"></span>${lord?'👑 ':''}${b.n}<br><small style="color:#9a7480">${seen?{dash:'돌진',dive:'땅속 잠수',shell:'무적 방어',stun:'유닛 기절',web:'유닛 묶기'}[b.sk]:lord?'라운드 '+(mi*100+100):'라운드 '+(mi*100+10)+'~'}</small></div>`}).join('')}</div>`).join('');
- if(tab==='h'){const f=M.cbFound||{},n=COMBOS.filter(c=>f[c.id]).length,col=colCombos();body=`<p class="sm">발견 ${n}/${COMBOS.length} · 판 위에 특정 유닛들이 함께 있으면 발견돼요<br>발견한 조합의 유닛을 <b>모두 가지고</b> 있으면 평소에도 효과의 30%가 늘 적용돼요 (전투력 상승)</p>`+COMBOS.map((c,i)=>{const ok=f[c.id],have=c.need.filter(k=>M.un.includes(k)).length,full=ok&&have===c.need.length;const hint=ok?c.d:(i%3===0?'힌트: '+TAGS[U[c.need[0]].t].n+' 계열이 끼어 있어요':i%3===1?'힌트: '+c.need.length+'명이 필요해요 · '+GN[U[c.need[0]].g]+' 하나 포함':'힌트: 이름에 "'+U[c.need[c.need.length-1]].n.split(' ')[0]+'" 들어간 친구');return`<div class="row ${full?'qrow ready':''}" style="flex-direction:column;align-items:stretch"><div class="t">${ok?'🔓 '+c.n:'🔒 ???'} ${full?'<small style="display:inline;color:#22a06b">보유 보너스 적용 중</small>':''}<small>${hint}</small></div><div class="recipe">${c.need.map(k=>ok?`<span><i id="hc_${c.id}_${k}"></i>${U[k].n}${M.un.includes(k)?'':' (미보유)'}</span>`:'<span>?</span>').join('<b>+</b>')}</div></div>`}).join('')}
+ if(tab==='h'){const f=M.cbFound||{},col=colCombos(),ob=ownLvBonus();body=`<p class="sm"><b>보유 조합</b> · 조합 친구들을 가지고만 있으면 늘 효과가 켜져요<br>조합 친구들의 <b>평균 레벨</b>이 오를수록 효과도 커져요 (Lv1 20% → Lv2 30% → …)<br>판 위에 함께 올리면 효과 100%! · 처음 판에서 발견하면 보석 +5</p><div class="row qrow ready"><div class="t">📚 보유 강화 보너스 · 공격력 +${(ob*100).toFixed(1)}%<small>가진 카드 수와 레벨 합만큼 늘 올라요 (레벨 1 오를 때마다 +0.4%)</small></div></div>`+COMBOS.map(c=>{const have=cbHave(c),need=c.min||c.need.length,on=have.length>=need,r=cbRate(c),eff=Object.entries(c.b).map(([k,v])=>({gd:'공격력',gs:'공격속도',crit:'치명타',boss:'보스 피해',mana:'스킬 게이지',air:'비행 피해',slow:'적 느리게',coin:'처치 코인'}[k]||k)+' +'+(k==='coin'?(v*r).toFixed(1):(v*r*100).toFixed(1)+'%')).join(' · ');return`<div class="row ${on?'qrow ready':''}" style="flex-direction:column;align-items:stretch"><div class="t">${on?'✅':'⬜'} ${c.n}${f[c.id]?' 🔓':''} <small style="display:inline">${have.length}/${need}${c.min?' (아무나)':''}</small><small>${c.d}${on?` → 지금 <b style="color:#22a06b">${eff}</b> (평균 Lv${cbAvgLv(c).toFixed(1)})`:''}</small></div><div class="recipe">${c.need.map(k=>`<span style="${M.un.includes(k)?'':'opacity:.4'}"><i id="hc_${c.id}_${k}"></i>${U[k].n}</span>`).join('<b>+</b>')}</div></div>`}).join('')}
  if(tab==='s')body=Object.keys(TAGS).map(t=>`<div class="row"><img class="ic" src="${src(TAGS[t].ic)}" alt=""><div class="t">${TAGS[t].n}<small>${TAGS[t].th.map((n,i)=>n+'종: '+TAGS[t].d[i]).join(' / ')}</small></div></div>`).join('');
- show(`<h2>도감</h2><div class="tabs">${[['u','카드'],['h','히든 조합'],['r','조합법'],['q','미션'],['m','몬스터'],['b','보스'],['s','시너지']].map(([k,n])=>`<button id="t${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${body}<button class="b mint" id="x">닫기</button>`);
+ show(`<h2>도감</h2><div class="tabs">${[['u','카드'],['h','보유 조합'],['r','조합법'],['q','미션'],['m','몬스터'],['b','보스'],['s','시너지']].map(([k,n])=>`<button id="t${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${body}<button class="b mint" id="x">닫기</button>`);
  if(tab==='u')fillCards(UD.filter(u=>!(u.g===HID&&!M.found.includes(u.id))).sort((a,b)=>a.g-b.g).map(u=>u.id),k=>cardPanel(k,'codex'));
  if(tab==='r')RECIPES.forEach(r=>{if(!(r.hid&&!M.found.includes(r.k))){r.need.forEach(n=>slot('r_'+r.k+'_'+n,ucv(n,23)));slot('r_'+r.k,ucv(r.k,23))}});
  if(tab==='m')Object.keys(MT).forEach(k=>slot('m_'+k,mcv(k,40)));
@@ -455,11 +463,11 @@ function lvAll(after){const p0=totalPower(),pl=lvAllPlan();if(!pl.n)return;const
  show(`<h2>모두 강화 완료!</h2><p class="pow big">⚔️ ${fmt(p0)} → <b>${fmt(totalPower())}</b></p><div class="cgrid res">${ups.map((k,i)=>`<div class="rv g${U[k].g}" style="animation-delay:${Math.min(i,20)*.05}s;--gc:${GC[U[k].g]}">${cardHTML(k,'resc')}<span class="new">Lv${M.lv[k]}</span></div>`).join('')}</div><button class="b mint" id="x">좋아요</button>`);
  fillCards(ups,k=>cardPanel(k));bind({x:after||(()=>codexPanel('u'))})}
 function powPanel(){const own=M.un.filter(k=>U[k]).sort((a,b)=>cardPower(b)-cardPower(a)),cb=colCombos();
- show(`<h2>전투력</h2><p class="pow big">⚔️ <b>${fmt(totalPower())}</b></p><p class="sm">카드를 모으고·강화하고·히든 조합을 완성하면 올라요. 메인화면 사냥터에서 덱 5마리의 힘이 돼요</p>
+ show(`<h2>전투력</h2><p class="pow big">⚔️ <b>${fmt(totalPower())}</b></p><p class="sm">가진 카드를 강화하기만 해도, 보유 조합을 모아도 늘 올라요. 메인화면 사냥터·보스 탑·게임 모두에 적용돼요</p>
  ${lvAllN()?`<button class="b yel bounce" id="lvall">⬆ 모두 강화 (${lvAllN()}번 가능)</button>`:''}
  <div class="row"><div class="t">보유 카드 ${own.length}장<small>가장 센 카드: ${own.slice(0,3).map(k=>U[k].n+' '+fmt(cardPower(k))).join(' · ')}</small></div></div>
- <div class="row"><div class="t">히든 조합 보유 보너스 ${cb.length}개<small>${cb.length?cb.map(c=>c.n).join(' · '):'도감 › 히든 조합에서 확인해요'}</small></div></div>
- <button class="b" id="hc">히든 조합 보기</button><button class="b mint" id="x">닫기</button>`);bind({x:home,hc:()=>codexPanel('h'),lvall:()=>lvAll(powPanel)})}
+ <div class="row"><div class="t">보유 강화 보너스 · 공격력 +${(ownLvBonus()*100).toFixed(1)}%<small>카드 레벨 합이 오를수록 커져요</small></div></div><div class="row"><div class="t">보유 조합 ${cb.length}/${COMBOS.length}개 켜짐<small>${cb.length?cb.map(c=>c.n+' (Lv'+cbAvgLv(c).toFixed(1)+')').join(' · '):'도감 › 보유 조합에서 확인해요'}</small></div></div>
+ <button class="b" id="hc">보유 조합 보기</button><button class="b mint" id="x">닫기</button>`);bind({x:home,hc:()=>codexPanel('h'),lvall:()=>lvAll(powPanel)})}
 
 const PSK_MAX=10;const pskCost=L=>Math.round(400*Math.pow(1.75,L-1));
 function pskPanel(){M.pskLv=M.pskLv||{};const cur=myPS().id;

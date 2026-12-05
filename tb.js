@@ -3,13 +3,12 @@ const TB={on:false};
 const tbS=n=>{try{SFX[n]&&SFX[n]()}catch(e){}};
 const TB_POS=[[190,385],[190,505],[190,625],[100,445],[100,565]],TB_HERO=[100,705],TB_BOSS=[312,545];
 const TB_SKI={beam:'sk_beam',wave:'sk_wave',breath:'sk_breath',meteor:'sk_meteor',claw:'sk_claw',vortex:'sk_vortex',tornado:'sk_tornado',tentacle:'sk_tent',wish:'sk_wish',orbs:'sk_orbs',aurora:'sk_aurora',dome:'sk_dome',stop:'sk_stop',roar:'sk_roar',quake:'sk_quake',flood:'sk_flood',cross:'sk_cross',disco:'sk_disco',crystal:'sk_u51',mango:'sk_u52'};
-function tbTeam(){const own=k=>M.un.includes(k)&&U[k];let ks=[...new Set([...M.deck.flat(),...M.un.filter(k=>U[k]&&U[k].g>=5)].filter(own))];
- if(ks.length<5)ks=ks.concat(M.un.filter(k=>U[k]&&!ks.includes(k)).sort((a,b)=>cardPower(b)-cardPower(a)));
- return ks.sort((a,b)=>cardPower(b)-cardPower(a)).slice(0,5)}
+function tbTeam(){return teamFull()}
 function tbBossOf(f){const key=BOSS_ORDER[(f-1)%BOSS_ORDER.length],b=BOSS[key];const lap=Math.floor((f-1)/BOSS_ORDER.length);
- const hp=Math.round(2200*Math.pow(1.3,f-1)),atk=Math.round(55*Math.pow(1.24,f-1));return{n:(lap?'강화 ':'')+b.n,img:b.img,sk:b.sk,hp,mh:hp,atk,spd:96+Math.min(40,f*.8),bar:30,t:0,shield:0,stun:0,x:TB_BOSS[0],y:TB_BOSS[1],hit:0,lunge:0,weak:0,weakT:0}}
+ const e1=Math.min(f-1,39),e2=Math.max(0,f-40),hp=Math.round(3000*Math.pow(1.2,e1)*Math.pow(1.075,e2)),atk=Math.round(66*Math.pow(1.16,e1)*Math.pow(1.06,e2));return{n:(lap?'강화 ':'')+b.n,img:b.img,sk:b.sk,hp,mh:hp,atk,spd:96+Math.min(40,f*.8),bar:30,t:0,shield:0,stun:0,x:TB_BOSS[0],y:TB_BOSS[1],hit:0,lunge:0,weak:0,weakT:0}}
 function tbStart(f){const ks=tbTeam();const J=myJob();
  const team=ks.map((k,i)=>{const u=U[k],cp=cardPower(k);return{k,n:u.n,g:u.g,atk:Math.max(8,cp*.1),mh:Math.round(220+cp*1.1),spd:88+u.rate*18+Math.random()*6,sk:u.sk,sm:Math.min(8,u.sm||2.6),x:TB_POS[i][0],y:TB_POS[i][1],bar:Math.random()*40,turn:0}});
+ {const cb=colBonus();team.forEach(m=>{m.atk*=1+(cb.gd||0)+(cb.boss||0)*.5;m.spd*=1+(cb.gs||0)*.5;m.crit=cb.crit||0})}
  const avA=team.length?team.reduce((a,b)=>a+b.atk,0)/team.length:30,avH=team.length?team.reduce((a,b)=>a+b.mh,0)/team.length:400;
  team.push({hero:1,n:'주인공',atk:avA*1.6*(1+hval('hatk'))*WMUL[wgr()],mh:Math.round(avH*1.8),spd:112*(1+hval('spd')*.5),x:TB_HERO[0],y:TB_HERO[1],bar:50,turn:0,c:J.c});
  team.forEach(m=>{m.hp=m.mh;m.dead=0;m.hit=0;m.lunge=0;m.stun=0;m.buff=0;m.buffT=0;m.sh=0;m.flash=0});
@@ -32,7 +31,7 @@ function tbDmg(m,d,crit){const b=TB.boss;if(b.shield>0){const a=Math.min(b.shiel
  if(b.weakT>0)d*=1.3;d=Math.round(d);b.hp=Math.max(0,b.hp-d);b.hit=.25;tbTxt((crit?'치명! ':'')+fmt(d),b.x+(Math.random()*60-30),b.y-110-Math.random()*30,crit?'#ffd23f':'#fff',crit?28:21)}
 function tbHurt(m,d){if(m.dead)return;if(m.sh>0){const a=Math.min(m.sh,d);m.sh-=a;d-=a}d=Math.round(d);m.hp=Math.max(0,m.hp-d);m.hit=.3;tbTxt('-'+fmt(d),m.x,m.y-55,'#ff6b8a',15);if(m.hp<=0){m.dead=1;tbTxt('쓰러짐',m.x,m.y-20,'#c9b3c0',13)}}
 // 행동 하나 = 애니메이션 시간 동안 다른 게이지 멈춤
-function tbAct(m){m.turn++;TB.busy=.75;m.lunge=.5;const b=TB.boss,crit=Math.random()<.1+(m.hero?hval('crit'):0),mul=(1+(m.buffT>0?m.buff:0))*(crit?2:1);
+function tbAct(m){m.turn++;TB.busy=.75;m.lunge=.5;const b=TB.boss,crit=Math.random()<.1+(m.crit||0)+(m.hero?hval('crit'):0),mul=(1+(m.buffT>0?m.buff:0))*(crit?2:1);
  if(m.hero){const J=myJob(),k=(m.turn-1)%3;if(m.turn%2===0){const s=J.sk[k];TB.busy=1;tbTxt(s.n+'!',m.x+20,m.y-80,J.c,17);tbS('skill');
    setTimeout(()=>{if(!TB.on)return;tbDmg(b,m.atk*2.4*mul,crit);tbPop(TB_SKI.cross&&k===0?'fx_firework':'fx_star',b.x,b.y-60,150,.6);tbRing(b.x,b.y-60,J.c,120);
     if(J.id==='jelly'&&k===0)tbAlive().forEach(o=>{o.buff=Math.max(o.buff,.25);o.buffT=Math.max(o.buffT,3)});
@@ -89,8 +88,8 @@ function tbUpdate(dt){const b=TB.boss;TB.t+=dt;TB.shake=Math.max(0,(TB.shake||0)
  else{if(who.stun>0){who.stun=0;tbTxt('기절 중…',who.x,who.y-70,'#ffd23f',12);TB.busy=.35;return}if(who.buffT>0)who.buffT--;tbAct(who)}}
 function tbWin(){const f=TB.f,rw=towerReward(f),pe=15+f*5;M.pearl+=pe;M.tk.n+=rw.tk;M.tk.g+=rw.gtk;M.gem+=rw.gem;if(f>(M.towerBest||0))M.towerBest=f;TB.climbed++;saveMeta();tbS('win');
  TB.end={win:1,s:f+'층 돌파!',r:'진주 +'+pe+' · 뽑기권 +'+rw.tk+(rw.gtk?' · 고급 +1':'')+(rw.gem?' · 보석 +'+rw.gem:'')};
- TB.endBtns=[{x:60,y:(TB.oy+TB.H/2)+40,w:280,h:56,t:'다음 층 도전 ▶',f:()=>{const keep=TB.team.map(m=>m.dead?0:m.hp/m.mh);tbStart(f+1);TB.team.forEach((m,i)=>{const r=Math.max(.35,Math.min(1,(keep[i]||0)+.3));m.hp=Math.round(m.mh*r)})}},{x:60,y:(TB.oy+TB.H/2)+108,w:280,h:50,t:'그만하고 나가기',f:tbClose}]}
-function tbLose(){tbS('fail');TB.end={win:0,s:'아쉬워요!',r:TB.f+'층에서 멈췄어요 · 최고 '+(M.towerBest||0)+'층'};TB.climbed=0;
+ towerTickets();if(f>=100){TB.end.s='보스 탑 100층 정복!';TB.endBtns=[{x:60,y:(TB.oy+TB.H/2)+40,w:280,h:56,t:'홈으로',f:tbClose}];return}TB.endBtns=M.tt>=1?[{x:60,y:(TB.oy+TB.H/2)+40,w:280,h:56,t:'다음 층 도전 (입장권 1) ▶',f:()=>{if(M.tt<1)return;if(M.tt>=TT_MAX)M.ttT=Date.now();M.tt--;saveMeta();tbStart(f+1)}},{x:60,y:(TB.oy+TB.H/2)+108,w:280,h:50,t:'홈으로',f:tbClose}]:[{x:60,y:(TB.oy+TB.H/2)+40,w:280,h:56,t:'홈으로 (입장권 다 씀)',f:tbClose}]}
+function tbLose(){tbS('fail');TB.end={win:0,s:'아쉬워요!',r:TB.f+'층 보스가 너무 세요 · 친구들을 강화하고 다시!'};TB.climbed=0;
  TB.endBtns=[{x:60,y:(TB.oy+TB.H/2)+40,w:280,h:56,t:'홈으로',f:tbClose}]}
 function tbLoop(now){if(!TB.on)return;const dt=Math.min(.05,(now-TB.last)/1000);TB.last=now;for(let i=0;i<TB.spd;i++)tbUpdate(dt);tbDraw();requestAnimationFrame(tbLoop)}
 /* 그리기 */
