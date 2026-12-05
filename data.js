@@ -195,7 +195,7 @@ const RECIPES=[
 ];
 RECIPES.splice(0,RECIPES.length,...RECIPES.filter(r=>U[r.k]&&r.need.every(n=>U[n])));
 const MERGE_OK=[1,1,1,1,0,0,0,0]; // 등급별 합성 성공률 (영웅★2 + 아무 영웅★2 → 전설 확정)
-const SUMMON_P=[73,21,4.6,1.2,.15,.02]; // 일반/희귀/유니크/영웅/전설/신화(%)
+const SUMMON_P=[70,22,5.6,2,.35,.05]; // 일반/희귀/유니크/영웅/전설/신화(%)
 const DECK_SLOTS=[3,3,2,2,2]; // 덱: 일반3 희귀3 유니크2 영웅2 전설2
 const START_UNLOCK=['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14','u15','u16','u17'];
 
@@ -357,7 +357,7 @@ const MISSIONS=[
  {id:'m_hidden',n:'비밀 친구',h:'히든을 불러내면',ok:ids=>ids.some(k=>U[k].g===HID),rw:{gem:5,tk:5}}
 ];
 // 뽑기
-const GACHA={n:{name:'뽑기권',p:[48,28,13,7,4],ic:'pd_04'},g:{name:'고급 뽑기권',p:[0,22,30,30,15,2.5,.5],ic:'pd_05'}};
+const GACHA={n:{name:'뽑기권',p:[40,28,16,10,6],ic:'pd_04'},g:{name:'고급 뽑기권',p:[0,14,28,32,20,5,1],ic:'pd_05'}};
 const SHARD_DUP=[5,6,8,10,15,20,25,25];
 
 // 간식 테마: 기본 과일, 진주로 개방, 개방한 테마마다 늘 켜지는 보너스(사용 중이 아니어도 개방만 하면 적용)

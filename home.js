@@ -47,7 +47,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
   <button class="mb" id="h_tower"><img src="${src('ic_m_tower')}" alt="">보스 탑${(towerTickets(),M.tt)>0?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_theme"><img src="${src('ic_m_theme')}" alt="">간식 테마</button>
   <button class="mb" id="h_mail"><img src="${src('ic_m_mail')}" alt="">선물함${(M.mail||[]).length?'<span class="dot"></span>':''}</button>
-  <button class="mb" id="h_psk"><span class="mpsk" style="background:${myPS().c}">${myPS().ic}</span>내 스킬</button>
+  <button class="mb" id="h_hero"><span class="mpsk" style="background:${myJob().c}">${myJob().ic}</span>주인공</button>
   <button class="mb" id="h_how2"><img src="${src('ic_m_how')}" alt="">방법</button>
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
@@ -57,7 +57,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  if(new Date().getHours()>=19||new Date().getHours()<6)st.classList.add('night');
  stageAnim(st);
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
- bind({h_psk:pskPanel,h_pow:powPanel,h_mail:mailPanel,h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>sndPanel(home)});
+ bind({h_hero:heroPanel,h_psk:pskPanel,h_pow:powPanel,h_mail:mailPanel,h_who:profPick,h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get(KR()));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>sndPanel(home)});
 }
 
 /* ---------- 홈 무대 연출: 유닛이 몬스터를 막는 작은 장면 ---------- */
@@ -129,8 +129,8 @@ function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.
  const m={x:hide};opts.forEach(o=>m['s'+o]=()=>{store.del(KR());newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta()}});bind(m)}
 function howPanel(pg){paused=true;pg=pg||0;const C=g=>`<span class="gch" style="background:${GC[g]}">${GN[g]}</span>`;
  const P=[`<h2>이렇게 해요 <small style="font-size:14px">1/3</small></h2><p class="sm">딱 세 가지만 기억해요!</p>
- <div class="hstep"><b>1</b><div><b>소환</b> 버튼을 눌러 친구를 불러요<small>코인으로 소환해요. 친구들이 길을 도는 몬스터를 알아서 공격해요</small></div></div>
- <div class="hstep"><b>2</b><div><b>같은 친구 둘</b>을 끌어서 겹쳐요<small>더 센 등급이 돼요! 귀찮으면 <b>모두 합성</b> 한 번이면 끝</small></div></div>
+ <div class="hstep"><b>1</b><div><b>뽑기·합성</b> 버튼만 계속 눌러요<small>코인으로 친구를 부르고, 같은 친구가 있으면 알아서 합쳐요. 칸이 꽉 차면 가장 약한 친구를 팔고 새로 뽑아요</small></div></div>
+ <div class="hstep"><b>2</b><div><b>주인공</b>도 같이 싸워요<small>왼쪽 아래 주인공이 자동으로 공격하고 기술을 써요. 기력이 차면 주인공을 눌러 궁극기!</small></div></div>
  <div class="hstep"><b>3</b><div>아래 <b>간식 통</b>을 톡 눌러 간식을 떨어뜨려요<small>같은 간식이 닿으면 커지면서 코인이 나와요. 연달아 합치면 콤보 보너스!</small></div></div>
  <p class="sm" style="color:#e2557f">몬스터가 100마리 쌓이면 끝나요. 10라운드마다 보스가 나와요</p>`,
  `<h2>더 센 친구 만들기 <small style="font-size:14px">2/3</small></h2>
@@ -147,7 +147,7 @@ function howPanel(pg){paused=true;pg=pg||0;const C=g=>`<span class="gch" style="
  <div class="row"><img class="ic" src="${src('fx_star')}" alt=""><div class="t">시너지 · 히든 조합<small>서로 다른 계열을 모으면 보너스. 특정 친구들이 함께 있으면 히든 조합 발견!</small></div></div>
  <div class="row"><img class="ic" src="${src('f10')}" alt=""><div class="t">간식 통이 꽉 차면<small>알아서 정리되거나 믹서기가 와서 털어 줘요. 가장 큰 간식을 만들면 잭팟!</small></div></div>
  <div class="row"><i class="tkt big"></i><div class="t">뽑기권 모으기<small>보스 처치·간식 완성·퀘스트·메인화면 사냥터에서 받아요</small></div></div>
- <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">게임 밖에서 키우기<small>카드 강화(모두 강화), 내 스킬 강화, 사냥터 진주 받기로 점점 세져요</small></div></div>`];
+ <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">게임 밖에서 키우기<small>홈의 <b>주인공</b>에서 직업을 고르고 진주로 능력을 올려요. 어느 맵에서 시작해도 그대로 적용돼요. 카드 강화·내 스킬 강화도 있어요</small></div></div>`];
  show(P[pg]+`<div style="display:flex;gap:8px">${pg>0?'<button class="b gray" id="pv">이전</button>':''}${pg<P.length-1?'<button class="b yel" id="nx">다음</button>':'<button class="b mint" id="ok">알겠어요</button>'}</div>`);
  bind({pv:()=>howPanel(pg-1),nx:()=>howPanel(pg+1),ok:()=>{hide();paused=state!=='play';if(state==='home')home()}})}
 
@@ -391,7 +391,7 @@ function recipePanel(){paused=true;const draw=()=>{const vis=RECIPES.filter(r=>!
   <p class="sm" style="margin:2px 0 4px">${secret?'무언가 일어날 것 같아요…':U[r.k].d}${!recipeOK(r)?' (뽑기로 이 카드를 얻어야 만들 수 있어요)':''}</p><button class="b yel" id="c${ri}" ${ok?'':'disabled'}>${secret?'비밀 조합 시도':'만들기'} · 코인 ${r.c}</button></div>`}).join('')}<button class="b mint" id="ok">닫기</button>`);
  vis.forEach((r,ri)=>{r.need.forEach(n=>slot('r'+ri+'_'+n,ucv(n,23)));if(!(r.hid&&!M.found.includes(r.k)))slot('r'+ri,ucv(r.k,23))});
  const m={ok:()=>{hide();paused=false}};vis.forEach((r,ri)=>m['c'+ri]=()=>{craft(r);hide();paused=false});bind(m)};draw()}
-function synPanel(){paused=true;calcBuffs();const ids=new Set(G.cells.filter(c=>c).map(c=>c.k));show(`<h2>시너지</h2><p class="sm" style="margin-top:0"><b>유닛 조합표</b> · 판 위에 모이면 발동</p>${COMBOS.map(c=>{const n=c.need.filter(k=>ids.has(k)).length,on=n>=(c.min||c.need.length);return`<div class="row" style="${on?'outline:3px solid #ffd23f':''}"><div class="t">${on?'✅ ':''}${c.n} <small>${c.need.map(k=>`<span style="${ids.has(k)?'color:#22a06b':''}">${U[k].n}</span>`).join(' + ')} · ${c.d}</small></div></div>`}).join('')}<p class="sm"><b>계열 시너지</b></p><p class="sm">판 위의 서로 다른 유닛 수로 발동해요</p>${Object.keys(TAGS).map(t=>{const s=G.B.syn[t],T2=TAGS[t];return`<div class="row" style="${s.l?'outline:3px solid '+T2.c:''}"><img class="ic" src="${src(T2.ic)}" alt=""><div class="t">${T2.n} ${s.n}종 ${s.l?'· 단계 '+s.l:''}<small>${T2.th.map((n,i)=>`<span style="${s.l>i?'color:'+T2.c:''}">${n}종 ${T2.d[i]}</span>`).join(' / ')}</small></div></div>`}).join('')}<button class="b mint" id="ok">닫기</button>`);bind({ok:()=>{hide();paused=false}})}
+function synPanel(){paused=true;calcBuffs();const ids=new Set(G.cells.filter(c=>c).map(c=>c.k));const B=G.B,pc=v=>'+'+Math.round(v*100)+'%';const buffs=[['주인공 강화',`공격력 ${pc(hval('atk'))} · 공속 ${pc(hval('spd'))} · 치명 ${pc(hval('crit'))}`],['전체 공격력',pc(B.gd||0)],['전체 공격속도',pc(B.gs||0)],['치명타 확률',pc(B.crit||0)],['보스 추가 피해',pc(B.boss||0)],['둔화',pc(B.slow||0)],['진행 중 버프',[G.buffT>0?'응원 '+Math.ceil(G.buffT)+'초':'',G.hbuffT>0?'주인공 기술 '+Math.ceil(G.hbuffT)+'초':'',G.goldT>0?'황금 비 '+Math.ceil(G.goldT)+'초':''].filter(x=>x).join(' · ')||'없음']];show(`<h2>⚔ 전투력 ${fmt(battlePower())}</h2><div class="bfl">${buffs.map(b=>`<div><span>${b[0]}</span><b>${b[1]}</b></div>`).join('')}</div><h2 style="font-size:20px;margin-top:10px">시너지</h2><p class="sm" style="margin-top:0"><b>유닛 조합표</b> · 판 위에 모이면 발동</p>${COMBOS.map(c=>{const n=c.need.filter(k=>ids.has(k)).length,on=n>=(c.min||c.need.length);return`<div class="row" style="${on?'outline:3px solid #ffd23f':''}"><div class="t">${on?'✅ ':''}${c.n} <small>${c.need.map(k=>`<span style="${ids.has(k)?'color:#22a06b':''}">${U[k].n}</span>`).join(' + ')} · ${c.d}</small></div></div>`}).join('')}<p class="sm"><b>계열 시너지</b></p><p class="sm">판 위의 서로 다른 유닛 수로 발동해요</p>${Object.keys(TAGS).map(t=>{const s=G.B.syn[t],T2=TAGS[t];return`<div class="row" style="${s.l?'outline:3px solid '+T2.c:''}"><img class="ic" src="${src(T2.ic)}" alt=""><div class="t">${T2.n} ${s.n}종 ${s.l?'· 단계 '+s.l:''}<small>${T2.th.map((n,i)=>`<span style="${s.l>i?'color:'+T2.c:''}">${n}종 ${T2.d[i]}</span>`).join(' / ')}</small></div></div>`}).join('')}<button class="b mint" id="ok">닫기</button>`);bind({ok:()=>{hide();paused=false}})}
 function pausePanel(){paused=true;saveRun();saveMeta();
  show(`<h2>잠깐 멈췄어요</h2><p>라운드 ${G.r} · 처치 ${fmt(G.kills)}<br><span class="sm">화면을 벗어나도 여기서 그대로 기다려요</span></p><button class="b mint" id="go" style="font-size:22px;padding:14px 40px">▶ 계속하기</button><br><button class="b gray" id="how">방법</button><button class="b gray" id="snd">🔊 소리</button><br><button class="b" id="gohome">홈으로 (저장됨)</button><button class="b gray" id="quit">포기하고 정산</button>`);
  bind({go:resume,how:()=>{howPanel()},snd:()=>sndPanel(pausePanel),gohome:()=>{saveRun();saveMeta();home()},quit:()=>endRun(false)})}
@@ -460,3 +460,12 @@ function pskPanel(){M.pskLv=M.pskLv||{};const cur=myPS().id;
   <div class="qb">${eq?'<span class="peq">장착 중</span>':`<button class="b sky" id="pe_${s.id}">장착</button>`}<button class="b yel" id="pu_${s.id}" ${mx||M.pearl<c?'disabled':''}>${mx?'최대':'강화<br><small>진주 '+fmt(c)+'</small>'}</button></div></div>`}).join('')}</div>
  <button class="b mint" id="x">닫기</button>`);
  const m={x:home};PSK.forEach(s=>{m['pe_'+s.id]=()=>{M.psk=s.id;saveMeta();SFX.win();pskPanel()};m['pu_'+s.id]=()=>{const L=psLv(s.id),c=pskCost(L);if(L>=PSK_MAX||M.pearl<c)return;M.pearl-=c;M.pskLv[s.id]=L+1;saveMeta();SFX.win();const el=document.getElementById('pu_'+s.id);popFx(el,s.n+' Lv'+(L+1)+'!');setTimeout(pskPanel,450)}});bind(m)}
+
+function heroPanel(){M.hero=M.hero||{};const sk=HSK();
+ show(`<h2>주인공 <small style="font-size:15px">Lv${heroLv()}</small></h2><p class="sm">친구들과 함께 싸우는 주인공이에요. 여기서 올린 능력은 <b>어느 맵에서 시작해도</b> 그대로 적용돼요<br>진주 <b>${fmt(M.pearl)}</b></p>
+ <div style="display:flex;gap:6px;justify-content:center;margin:4px 0"><button class="b ${M.heroSex!=='f'?'yel':'gray'}" id="hm" style="min-height:36px">👦 남자 주인공</button><button class="b ${M.heroSex==='f'?'yel':'gray'}" id="hf" style="min-height:36px">👧 여자 주인공</button></div>
+ <p class="sm" style="margin:6px 0 2px"><b>직업</b> · 언제든 바꿀 수 있어요</p><div class="jobs">${JOBS.map(j=>`<button class="job ${j.id===myJob().id?'on':''}" id="jb_${j.id}" style="--pc:${j.c}"><span>${j.ic}</span><b>${j.n}</b><small>${j.tag}</small></button>`).join('')}</div>
+ <div class="row" style="flex-direction:column;align-items:stretch;text-align:left"><b style="font-size:14px">${myJob().ic} ${myJob().n} <small style="display:inline;color:#a88a9a">무기: ${myJob().wpn}</small></b><small>${myJob().d}</small><small>기본 공격 · 자동 (친구들 피해에 비례 ×${myJob().mul}, ${myJob().rate}초마다${myJob().splash?', 맞은 곳 주변까지':''})</small>${sk.map((s,i)=>`<small>기술 ${i+1} · <b>${s.n}</b> (${s.cd}초) — ${s.d}</small>`).join('')}<small>궁극기 · <b>${myPS().n}</b> — 기력이 차면 주인공을 눌러요 (홈 "내 스킬"에서 바꿔요)</small></div>
+ <div class="pskl">${HERO_ST.map(s=>{const L=hlv(s.id),mx=L>=s.max,c=hcost(s.id),v=x=>s.unit==='%'?'+'+Math.round(x*s.per*100)+'%':'+'+Math.round(x*s.per);return`<div class="pskc" style="--pc:#ff9ec0"><div class="qi">${s.ic}</div><div class="qt"><b>${s.n}</b> <span class="plv">Lv${L}/${s.max}</span><small>${s.d} ${v(L)}${mx?'':` → <span style="color:#22a06b">${v(L+1)}</span>`}</small></div><div class="qb"><button class="b yel" id="hu_${s.id}" ${mx||M.pearl<c?'disabled':''}>${mx?'최대':'강화<br><small>진주 '+fmt(c)+'</small>'}</button></div></div>`}).join('')}</div>
+ <button class="b mint" id="x">닫기</button>`);
+ const m={x:home,hm:()=>{M.heroSex='m';saveMeta();heroPanel()},hf:()=>{M.heroSex='f';saveMeta();heroPanel()}};JOBS.forEach(j=>m['jb_'+j.id]=()=>{M.heroJob=j.id;saveMeta();heroPanel()});HERO_ST.forEach(s=>m['hu_'+s.id]=()=>{const c=hcost(s.id);if(hlv(s.id)>=s.max||M.pearl<c)return;M.pearl-=c;M.hero[s.id]=hlv(s.id)+1;saveMeta();SFX.win();popFx(document.getElementById('hu_'+s.id),s.n+' UP!');setTimeout(heroPanel,400)});bind(m)}
