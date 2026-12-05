@@ -484,6 +484,8 @@ function startRound(){
  if(G.mode==='tower'){towerFloor();return}
  if(G.daily&&G.r>=30&&!G.dailyWin){G.dailyWin=1;dailyClear();return}
  G.r++;const r=G.r;G.phase='wave';calcBuffs();
+ // 곧 나올 몬스터 그림을 미리 불러 둠 (첫 등장 때 비어 보이지 않게) + 다음 보스
+ for(const k in MT)if(MT[k].u<=r+6)IM['ms_'+k];if(isBoss(r+1)){try{const mi=mapOf(r+1),bb=(r+1)%100===0?MAPS[mi].boss:MAPS[mi].pool[(Math.floor((r+1)/10)-1)%MAPS[mi].pool.length];if(bb)IM['ms_'+bb.img]}catch(e){}}
  if(r>G.startR&&(r-1)%3===0&&!isBoss(r-1)){M.tk.n++;G.st.tk++;saveMeta();toast('라운드 '+(r-1)+' 클리어! 뽑기권 +1',1.8)}
  if(r>1){jarRoundEnd(r);G.hwin=1}
  if(r%100===1&&r>1){banner(MAPS[mapOf(r)].n+' 도착!','#fff');bgm('play')}if(!isBoss(r))SFX.wave();

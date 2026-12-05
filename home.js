@@ -94,7 +94,7 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
  const dps=team.reduce((a,k)=>a+idleHit(k)/1.15,0);
  // 자리 비운 동안 모은 진주 (최대 8시간, 절반 효율)
  {const el=Math.min(8*3600,(Date.now()-(I.last||Date.now()))/1000);if(el>60){const kps=Math.min(.7,dps/idleHP(I.st%10===0?I.st-1:I.st));const got=Math.floor(el*kps*idleRW(I.st)*.3);if(got>0){I.bank+=got;setTimeout(()=>toast2('자리 비운 동안 사냥터에서 진주 '+fmt(got)+' 모았어요!'),600)}}I.last=Date.now();saveMeta()}
- const MK=Object.keys(MT).filter(k=>IM['ms_'+k]&&IM['ms_'+k].width);const pool=()=>MK.length?MK:['cat'];
+ /* 이미 불러온 몬스터만 (IM으로 물으면 지연 로딩이 78종을 전부 불러옴 → 홈 메모리 +70MB) */const MK=Object.keys(MT).filter(k=>IMRAW['ms_'+k]&&IMRAW['ms_'+k].width);const pool=()=>MK.length?MK:['cat'];
  const mons=[],shots=[],fxs=[],txts=[];let spawnT=.3,last=performance.now(),T2=0,bossT=0,saveT=0;
  const isBoss=()=>I.st%10===0;
  const spawn=()=>{const P=pool();const k=P[(I.st*7+mons.length+Math.floor(T2))%P.length];const hp=idleHP(I.st);mons.push({k,x:W2+30,y:gy-Math.random()*H2*.2,hp,mh:hp,hit:0,t:Math.random()*9,kb:0,boss:isBoss()})};
