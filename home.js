@@ -470,17 +470,17 @@ applyTheme(M.theme||'fruit');loadAll(p=>{const e=document.getElementById('lp');i
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 window.__G=()=>G;window.__D={step(n,dt){for(let i=0;i<n&&state==='play';i++)update(dt||1/30)},summon,mergeAt,craft,canCraft,RECIPES,U,dropFruit,upgCost,st:()=>state,newRun,play,M:()=>M};
 
+const GFXD={auto:'폰 상태에 맞춰 알아서 조절 (버벅이면 잠깐 가볍게)',lo:'배터리 절약 · 번쩍임·흔들림·장식 줄임',mid:'선명도 조금 낮춤 · 연출은 그대로',hi:'가장 선명하게 · 최신 폰 추천'};
 function sndPanel(back){const v=x=>Math.round((x==null?1:x)*100);
  show(`<h2>소리</h2><div class="row"><div class="t">배경음악 <b id="vbn">${v(M.vb)}</b></div><input type="range" id="vb" min="0" max="100" value="${v(M.vb)}" style="width:55%"></div>
  <div class="row"><div class="t">효과음 <b id="vsn">${v(M.vs)}</b></div><input type="range" id="vs" min="0" max="100" value="${v(M.vs)}" style="width:55%"></div>
  <button class="b ${M.mute?'':'gray'}" id="mu">${M.mute?'소리 켜기':'모두 끄기'}</button><h2 style="margin-top:10px">화면</h2>
- <div class="row"><div class="t">화질<small>높을수록 선명 · 폰이 뜨거우면 보통으로</small></div>${['hi','mid','lo'].map(q=>`<button class="b ${(M.q||'hi')===q?'yel':'gray'}" id="q_${q}" style="min-width:52px;padding:0 8px;font-size:15px">${{hi:'높음',mid:'보통',lo:'낮음'}[q]}</button>`).join('')}</div>
- <div class="row"><div class="t">이펙트<small>가볍게: 번쩍임·흔들림·장식·컷인 줄임 (화질은 그대로)</small></div><button class="b ${M.lowfx?'gray':'yel'}" id="fx_full" style="min-width:64px;padding:0 8px;font-size:15px">화려하게</button><button class="b ${M.lowfx?'yel':'gray'}" id="fx_lite" style="min-width:64px;padding:0 8px;font-size:15px">가볍게</button></div>
- <div class="row"><div class="t">자동 최적화<small>버벅일 때만 잠깐 화질을 낮췄다가 다시 올려요</small></div><button class="b ${M.autoq===false?'gray':'yel'}" id="aq" style="min-width:70px">${M.autoq===false?'꺼짐':'켜짐'}</button></div>
+ <div class="row" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%">그래픽<small id="gfxd">${GFXD[M.gfx||'auto']}</small></div><div class="segs">${['auto','lo','mid','hi'].map(q=>`<button class="b ${(M.gfx||'auto')===q?'yel':'gray'}" id="g_${q}">${{auto:'자동',lo:'낮음',mid:'보통',hi:'높음'}[q]}</button>`).join('')}</div></div>
+ <div class="row" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%">간식 방향<small>그림만 뒤집혀요 · 간식 크기·속도·합성 규칙은 똑같아요</small></div><div class="segs two"><button class="b ${M.fup?'gray':'yel'}" id="fd_dn">위에서 떨어뜨리기</button><button class="b ${M.fup?'yel':'gray'}" id="fd_up">아래에서 쏘아 올리기</button></div></div>
  <div class="row"><div class="t">자동 궁극기<small>캐릭터 궁극기를 기력이 차면 알아서 써요</small></div><button class="b ${M.autoPS?'yel':'gray'}" id="aps" style="min-width:70px">${M.autoPS?'켜짐':'꺼짐'}</button></div>
  <button class="b mint" id="x">닫기</button>`);
  const on=(id,k)=>{const e=document.getElementById(id);e.oninput=()=>{M[k]=e.value/100;document.getElementById(id+'n').textContent=e.value;if(M.mute){M.mute=false}bgmMute();if(k==='vs')SFX.coin()};e.onchange=saveMeta};on('vb','vb');on('vs','vs');
- const rq=()=>{DPRMAX=3;saveMeta();if(typeof fit==='function')fit();sndPanel(back)};bind({q_hi:()=>{M.q='hi';rq()},q_mid:()=>{M.q='mid';rq()},q_lo:()=>{M.q='lo';rq()},fx_full:()=>{M.lowfx=false;rq()},fx_lite:()=>{M.lowfx=true;rq()},aq:()=>{M.autoq=M.autoq===false;rq()},aps:()=>{M.autoPS=!M.autoPS;rq()},mu:()=>{M.mute=!M.mute;saveMeta();bgmMute();sndPanel(back)},x:()=>{saveMeta();back()}})}
+ const rq=()=>{saveMeta();if(typeof fit==='function')fit();sndPanel(back)};bind({g_auto:()=>{applyGfx('auto');rq()},g_lo:()=>{applyGfx('lo');rq()},g_mid:()=>{applyGfx('mid');rq()},g_hi:()=>{applyGfx('hi');rq()},fd_dn:()=>{M.fup=false;rq()},fd_up:()=>{M.fup=true;rq()},aps:()=>{M.autoPS=!M.autoPS;rq()},mu:()=>{M.mute=!M.mute;saveMeta();bgmMute();sndPanel(back)},x:()=>{saveMeta();back()}})}
 
 function lvAllPlan(){const lv={...M.lv},sh={...M.sh};let pearl=M.pearl,n=0;const L=(k)=>lv[k]||1;
  for(let guard=0;guard<500;guard++){let best=null,bc=1e18;for(const k of M.un){if(!U[k])continue;const need=2+L(k)*2,cost=0;if((sh[k]||0)>=need&&pearl>=cost&&cost<bc){bc=cost;best=[k,need,cost]}}
