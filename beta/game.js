@@ -475,7 +475,7 @@ function hurt(m,dm,u,ci,force){
  if(u&&ci!=null&&!m._sig)dm=sigPre(m,dm,u,ci);
  let crit=Math.random()<G.B.crit+(u?u.critB||0:0)+(u&&u.id==='u53'?.15:0);if(crit)dm*=(u&&u.id==='u53'?3.2:2.2);if(crit&&u&&u.id==='u64'&&!m.boss)m.p=Math.max(0,m.p-20);
  m.hp-=dm;m.hit=.15;const[x,y]=ppos(m.p);
- if(crit)SFX.crit();else SFX.hit();if(!M.lowfx&&G.fx.length<70){if(crit)fx(x,y-m.sz*.3,fxT('star','#ffd23f'),40+(u&&u.g>=5?20:0),.3);else if(u&&u.g>=5&&Math.random()<.35)fx(x,y-m.sz*.3,fxT(Math.random()<.5?'slash':'flash',auraCol(u.g)),34+u.g*3,.25)}if(crit||dm>=m.mh*.2||Math.random()<.12){const hg=u&&u.g>=5;txt(x+(Math.random()*16-8),y-m.sz*.5,fmt(dm),hg?(crit?'#fff36b':auraCol(u.g)):crit?'#ffd23f':'#fff',(crit?20:13)+(hg?(u.g-4)*2:0),hg?.85:.7)}
+ if(crit)SFX.crit();else SFX.hit();if(!M.lowfx&&G.fx.length<70){if(crit)fx(x,y-m.sz*.3,fxT('star','#ffd23f'),40+(u&&u.g>=5?20:0),.3);else if(u&&u.g>=5&&Math.random()<.35)fx(x,y-m.sz*.3,fxT(Math.random()<.5?'slash':'flash',auraCol(u.g)),34+u.g*3,.25)}if((crit||dm>=m.mh*.2||Math.random()<.12)&&M.dmgNum!=='off'&&(M.dmgNum!=='key'||crit||dm>=m.mh*.2)){const hg=u&&u.g>=5;txt(x+(Math.random()*16-8),y-m.sz*.5,fmt(dm),hg?(crit?'#fff36b':auraCol(u.g)):crit?'#ffd23f':'#fff',(crit?20:13)+(hg?(u.g-4)*2:0),hg?.85:.7)}
  if(ci!=null)m.lu=ci;if(u&&ci!=null&&!m._sig)sigPost(m,dm,u,ci);
  if(m.hp<=0)kill(m);
 }
@@ -495,6 +495,8 @@ function startRound(){
  if(G.mode==='tower'){towerFloor();return}
  if(G.daily&&G.r>=30&&!G.dailyWin){G.dailyWin=1;dailyClear();return}
  G.r++;const r=G.r;G.phase='wave';calcBuffs();
+ // 곧 나올 몬스터 그림을 미리 불러 둠 (첫 등장 때 비어 보이지 않게) + 다음 보스
+ for(const k in MT)if(MT[k].u<=r+6)IM['ms_'+k];if(isBoss(r+1)){try{const mi=mapOf(r+1),bb=(r+1)%100===0?MAPS[mi].boss:MAPS[mi].pool[(Math.floor((r+1)/10)-1)%MAPS[mi].pool.length];if(bb)IM['ms_'+bb.img]}catch(e){}}
  if(r>G.startR&&(r-1)%3===0&&!isBoss(r-1)){M.tk.n++;G.st.tk++;saveMeta();toast('라운드 '+(r-1)+' 클리어! 뽑기권 +1',1.8)}
  if(r>1){jarRoundEnd(r);G.hwin=1}
  if(r%100===1&&r>1){banner(MAPS[mapOf(r)].n+' 도착!','#fff');bgm('play')}if(!isBoss(r))SFX.wave();
@@ -879,11 +881,12 @@ function update(dt){
  {const sd=dt*speed;G.en=Math.min(100,(G.en||0)+sd*1.1*(1+hval('en')+eqv('en')));heroTick(sd);autoTick(sd);if(G.pcd)for(const k in G.pcd)G.pcd[k]=Math.max(0,G.pcd[k]-sd);if(G.bolts){G.bolts.forEach(b=>b.t-=dt);G.bolts=G.bolts.filter(b=>b.t>0)}if(G.met){G.met.t-=dt;if(G.met.t<=0)G.met=null}}
  if(G.cmT>0){G.cmT-=dt;if(G.cmT<=0)G.cm=0}
  G.bt-=dt;if(G.bt<=0||!G.B){G.bt=.25;calcBuffs()}
+ // 전투력이 1초 사이에 10% 넘게 오르면 전투력 버튼 위에 상승량 표시 (합성·조합·소환의 결과를 바로 보이게)
+ G.pwT=(G.pwT||0)-dt;if(G.pwT<=0&&G.B){G.pwT=1;const bp=battlePower();if(G.pw0&&bp>G.pw0*1.1&&!G.bench){const b=BAR.find(x=>x.id==='syn');if(b)txt(b.x+b.w/2,b.y-14,'전투력 +'+Math.round((bp/G.pw0-1)*100)+'%','#ff7a3d',14,1.2)}G.pw0=bp}
  const sdt=dt*speed;suikaTick(dt);G.wt-=sdt;
  if(G.phase==='pre'){if(G.wt<=0)startRound()}
  else{if(G.spawnLeft>0){G.spawnT-=sdt;if(G.spawnT<=0){spawnOne();G.spawnLeft--;G.spawnT=isBoss(G.r)?1.4:Math.min(.75,((G.r-(G.startR||1))<10?11:14)/Math.max(10,G.spawnLeft+8))}}
-  // 이번 라운드 몬스터를 다 내보내고 다 잡았으면 남은 대기 시간을 1.5초로 줄임 (난이도·보상은 그대로, 기다리는 시간만 줄어듦)
-  if(G.mode!=='tower'&&!G.bench&&G.spawnLeft<=0&&!G.mons.length&&G.wt>1.5&&G.r>=1){G.wt=1.5;G.st.fast=(G.st.fast||0)+1}
+  // (v104 실험) 다 잡으면 대기 시간 단축 → 신규 판에서 간식 코인 시간이 줄어 첫 판이 약해져서 되돌림 (검증체크리스트 부록 A-4)
   if(G.wt<=0&&G.mode==='tower'){if(G.boss){endRun(false);return}startRound();return}
   if(G.wt<=0){if(isBoss(G.r)&&G.boss)toast('보스가 남았어요! (20마리 몫)',2.2);if(G.r>=1000&&!G.boss){endRun(true);return}startRound()}}
  unitTick(sdt);monTick(sdt);
