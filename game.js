@@ -14,7 +14,8 @@ const UART=new Set(UD.map(u=>u.id).filter(k=>!['L12','L16','L18','A70'].includes
 const NOART=new Set();
 const UNOP=new Set(UD.map(u=>u.id).filter(k=>!NOART.has(k)&&!NOPROJ_IDS.includes(k)));
 const rngN=(p,n)=>Array.from({length:n},(_,i)=>p+String(i).padStart(2,'0'));
-const EXTRA_IMG=['sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','hero_f_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
+const GEAR_ART=[];// 그림이 오면 'mt_mt8','wg_wg5' 처럼 추가
+const EXTRA_IMG=[...GEAR_ART,'sk_disco','sk_roar','sk_quake','sk_cross','sk_flood','sk_buff','sk_stop','sk_dome','hero_m','hero_f','hero_m_pat','hero_f_pat','hero_m_boba','hero_f_boba','hero_m_cotton','hero_f_cotton','hero_m_jelly','hero_f_jelly','ps_zap','ps_frz','home_bg','ic_m_mail','ic_tag_fruit','ic_tag_magic','ic_tag_mecha','ic_tag_wild','ic_tag_sky',...Array.from({length:25},(_,i)=>'hp_'+String(i).padStart(2,'0'))];
 // 유닛마다 고유 색(헷갈리지 않게): 황금각으로 퍼뜨림
 UD.forEach((u,i)=>{u.hue=Math.round((i*137.508)%360)});
 
@@ -80,26 +81,47 @@ const JOBS=[
 // ---------- 탈것 · 날개: 목표를 달성하면 얻고, 가지고만 있어도 능력치가 올라요 ----------
 const LIFE=()=>{M.life=M.life||{kills:0,merges:0,basket:0,combo:0,basketRun:0};return M.life};
 const MOUNTS=[
- {id:'mt1',n:'말랑 젤리 슬라임',g:0,ic:'🟢',b:{gd:.02},h:'한 판에 10라운드 도달',p:()=>[M.best,10]},
- {id:'mt2',n:'솜사탕 구름 양',g:1,ic:'🐑',b:{gs:.02},h:'최고 30라운드 도달',p:()=>[M.best,30]},
- {id:'mt3',n:'딸기 유니콘',g:2,ic:'🦄',b:{gd:.03},h:'카드 30종 모으기',p:()=>[M.un.length,30]},
- {id:'mt4',n:'버블티 등껍질 거북',g:3,ic:'🐢',b:{boss:.05},h:'보스 탑 10층',p:()=>[M.towerBest||0,10]},
- {id:'mt5',n:'구름 아기용',g:4,ic:'🐉',b:{gd:.05},h:'맵 1개 정복 (100라운드)',p:()=>[M.maps||0,1]},
- {id:'mt6',n:'별빛 고래 비행선',g:5,ic:'🐋',b:{gs:.04,crit:.02},h:'메인화면 사냥터 50단계',p:()=>[(M.idle&&M.idle.max)||1,50]},
- {id:'mt7',n:'황금 사자왕 전차',g:6,ic:'🦁',b:{gd:.08},h:'히든 조합 6개 발견',p:()=>[Object.keys(M.cbFound||{}).length,6]},
- {id:'mt8',n:'흑염 마룡',g:7,ic:'🐲',b:{gd:.1,boss:.1},h:'한 판에 가장 큰 간식 3번 만들기',p:()=>[LIFE().basketRun,3]},
- {id:'mt9',n:'태초의 황금 성룡',g:8,ic:'🐲',b:{gd:.15,gs:.08,crit:.05},h:'맵 3개 정복 + 태초 친구 보유',p:()=>[Math.min(M.maps||0,3)+(M.un.some(k=>U[k]&&U[k].g===HID)?1:0),4]}];
+ {id:'mt1',n:'말랑 젤리 슬라임',g:0,ic:'🟢',b:{gd:.02},h:'한 판에 40라운드 도달',p:()=>[M.best,40]},
+ {id:'mt2',n:'솜사탕 구름 양',g:1,ic:'🐑',b:{gs:.02},h:'최고 80라운드 도달',p:()=>[M.best,80]},
+ {id:'mt3',n:'딸기 유니콘',g:2,ic:'🦄',b:{gd:.03},h:'카드 45종 모으기',p:()=>[M.un.length,45]},
+ {id:'mt4',n:'버블티 등껍질 거북',g:3,ic:'🐢',b:{boss:.05},h:'보스 탑 25층',p:()=>[M.towerBest||0,25]},
+ {id:'mt5',n:'구름 아기용',g:4,ic:'🐉',b:{gd:.05},h:'맵 2개 정복',p:()=>[M.maps||0,2]},
+ {id:'mt6',n:'별빛 고래 비행선',g:5,ic:'🐋',b:{gs:.04,crit:.02},h:'메인화면 사냥터 150단계',p:()=>[(M.idle&&M.idle.max)||1,150]},
+ {id:'mt7',n:'황금 사자왕 전차',g:6,ic:'🦁',b:{gd:.08},h:'히든 조합 10개 발견',p:()=>[Object.keys(M.cbFound||{}).length,10]},
+ {id:'mt8',n:'흑염 마룡',g:7,ic:'🐲',b:{gd:.1,boss:.1},h:'맵 4개 정복 + 한 판에 가장 큰 간식 5번',p:()=>[Math.min(M.maps||0,4)+Math.min(LIFE().basketRun,5),9]},
+ {id:'mt9',n:'태초의 황금 성룡',g:8,ic:'🐲',b:{gd:.15,gs:.08,crit:.05},h:'맵 6개 정복 + 태초 친구 + 탈것 8개',p:()=>[Math.min(M.maps||0,6)+(M.un.some(k=>U[k]&&U[k].g===HID)?1:0)+(MOUNTS.slice(0,8).every(m=>(M.gear||{})[m.id])?1:0),8]}];
 const WINGS=[
- {id:'wg1',n:'나비 리본 날개',g:0,ic:'🦋',b:{gs:.01},h:'누적 합성 500번',p:()=>[LIFE().merges,500]},
- {id:'wg2',n:'사탕 요정 날개',g:1,ic:'🍬',b:{gd:.02},h:'누적 처치 5,000마리',p:()=>[LIFE().kills,5000]},
- {id:'wg3',n:'깃털 천사 날개',g:2,ic:'🪶',b:{crit:.02},h:'간식 10 콤보',p:()=>[LIFE().combo,10]},
- {id:'wg4',n:'박쥐 마카롱 날개',g:3,ic:'🦇',b:{gd:.03},h:'50판 플레이',p:()=>[M.runs||0,50]},
- {id:'wg5',n:'불꽃 피닉스 날개',g:4,ic:'🔥',b:{gd:.05},h:'최고 150라운드 도달',p:()=>[M.best,150]},
+ {id:'wg1',n:'나비 리본 날개',g:0,ic:'🦋',b:{gs:.01},h:'누적 합성 3,000번',p:()=>[LIFE().merges,3000]},
+ {id:'wg2',n:'사탕 요정 날개',g:1,ic:'🍬',b:{gd:.02},h:'누적 처치 50,000마리',p:()=>[LIFE().kills,50000]},
+ {id:'wg3',n:'깃털 천사 날개',g:2,ic:'🪶',b:{crit:.02},h:'간식 15 콤보',p:()=>[LIFE().combo,15]},
+ {id:'wg4',n:'박쥐 마카롱 날개',g:3,ic:'🦇',b:{gd:.03},h:'200판 플레이',p:()=>[M.runs||0,200]},
+ {id:'wg5',n:'불꽃 피닉스 날개',g:4,ic:'🔥',b:{gd:.05},h:'최고 300라운드 도달',p:()=>[M.best,300]},
  {id:'wg6',n:'수정 용 날개',g:5,ic:'💎',b:{gd:.06,crit:.02},h:'무기 신화 등급 승급',p:()=>[Math.max(0,...Object.values(M.wpn||{0:0})),5]},
- {id:'wg7',n:'은하수 날개',g:6,ic:'🌌',b:{gs:.05},h:'주인공 레벨 150',p:()=>[heroLv(),150]},
- {id:'wg8',n:'태초의 빛 날개',g:8,ic:'✨',b:{gd:.12},h:'탈것 6개 모으기',p:()=>[MOUNTS.filter(m=>(M.gear||{})[m.id]).length,6]}];
+ {id:'wg7',n:'은하수 날개',g:6,ic:'🌌',b:{gs:.05},h:'주인공 레벨 300',p:()=>[heroLv(),300]},
+ {id:'wg8',n:'태초의 빛 날개',g:8,ic:'✨',b:{gd:.12},h:'탈것 9개 + 날개 7개 모으기',p:()=>[MOUNTS.filter(m=>(M.gear||{})[m.id]).length+WINGS.slice(0,7).filter(m=>(M.gear||{})[m.id]).length,16]}];
 const GEAR=()=>[...MOUNTS,...WINGS];
-function gearCheck(){M.gear=M.gear||{};const got=[];GEAR().forEach(x=>{if(M.gear[x.id])return;const[v,t]=x.p();if(v>=t){M.gear[x.id]=1;got.push(x)}});if(got.length)saveMeta();return got}
+function gearCheck(){M.gear=M.gear||{};const got=[];GEAR().forEach(x=>{if(M.gear[x.id])return;const[v,t]=x.p();if(v>=t){M.gear[x.id]=1;got.push(x);const mt=MOUNTS.includes(x),cur=(mt?MOUNTS:WINGS).find(y=>y.id===(mt?M.eqMt:M.eqWg));if(!cur||cur.g<=x.g){if(mt)M.eqMt=x.id;else M.eqWg=x.id}}});if(got.length)saveMeta();return got}
+
+// ---------- 탈것·날개 실제 모습 (그림 mt_<id>/wg_<id>가 오면 그림으로, 없으면 임시 그림) ----------
+const eqMt=()=>MOUNTS.find(x=>x.id===M.eqMt&&(M.gear||{})[x.id]),eqWg=()=>WINGS.find(x=>x.id===M.eqWg&&(M.gear||{})[x.id]);
+function gearRig(c,x,y,w,t,heroFn){const mt=eqMt(),wg=eqWg(),lift=mt?w*.42:0,fl=mt&&mt.g>=4?Math.sin(t*2.2)*w*.04:0,hy=y-lift+fl;
+ if(mt&&mt.g>=3){c.save();c.globalAlpha=.25+.1*Math.sin(t*3);const gr=c.createRadialGradient(x,y-w*.2,2,x,y-w*.2,w*.9);gr.addColorStop(0,mt.g===HID?'#fff3b0':GC[mt.g]);gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.beginPath();c.ellipse(x,y-w*.2,w*.95,w*.6,0,0,7);c.fill();c.restore()}
+ if(wg)drawWing(c,wg,x-w*.08,hy-w*.62,w,t);
+ if(mt)drawMount(c,mt,x,y+fl,w,t,'back');
+ heroFn(lift-fl);
+ if(mt)drawMount(c,mt,x,y+fl,w,t,'front');
+ if((mt&&mt.g>=6)||(wg&&wg.g>=6)){for(let i=0;i<5;i++){const a=t*1.6+i*1.257,r=w*.62;c.globalAlpha=.5+.5*Math.sin(t*5+i);c.fillStyle=i%2?'#fff6c8':'#ffd23f';c.beginPath();c.arc(x+Math.cos(a)*r,hy-w*.5+Math.sin(a)*r*.45,w*.025,0,7);c.fill()}c.globalAlpha=1}}
+function drawWing(c,wg,x,y,w,t){const im=IM['wg_'+wg.id],fl=Math.sin(t*(wg.g>=4?5:7));
+ if(im&&im.width){const s=w*1.7;c.save();c.translate(x,y);c.scale(1,1+fl*.06);c.drawImage(im,-s/2,-s/2,s,s);c.restore();return}
+ const col=wg.g===HID?'#ffe27a':GC[wg.g];
+ for(const sd of [-1,1]){c.save();c.translate(x,y);c.scale(sd*(sd<0?1:.82),1);c.rotate(-.15-fl*.18);
+  const L=w*(.55+wg.g*.035);const gr=c.createLinearGradient(0,0,L,-L*.6);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,col);
+  c.fillStyle=gr;c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=Math.max(1,w*.015);
+  for(let k=0;k<3;k++){const s2=1-k*.22;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L*.35*s2,-L*.75*s2,L*s2,-L*.55*s2);c.quadraticCurveTo(L*.7*s2,-L*.2*s2,L*.8*s2,L*.05*s2);c.quadraticCurveTo(L*.4*s2,-L*.05*s2,0,0);c.globalAlpha=.55+k*.2;c.fill();c.stroke()}
+  c.restore()}c.globalAlpha=1}
+function drawMount(c,mt,x,y,w,t,part){const im=IM['mt_'+mt.id],s=w*1.5,b=Math.abs(Math.sin(t*3))*w*.03;
+ if(im&&im.width){if(part==='back')c.drawImage(im,x-s/2,y-s*.78-b,s,s);return}
+ if(part!=='back')return;c.save();c.translate(x,y-b);c.scale(-1,1);c.font=Math.round(s*.72)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='bottom';c.fillText(mt.ic,0,s*.05);c.restore()}
 function gearBonus(){const B={};GEAR().forEach(x=>{if((M.gear||{})[x.id])for(const k in x.b)B[k]=(B[k]||0)+x.b[k]});return B}
 const myJob=()=>JOBS.find(j=>j.id===(M.heroSex==='f'&&M.heroJob==='jelly'?'pat':M.heroJob))||JOBS[0];
 // 직업 무기: 일반 → 태초 9단계 (진주+보석으로 승급)
@@ -440,7 +462,7 @@ function heroShots(dt){if(!G.hb)return;for(const b of G.hb){if(b.t.hp<=0){b.done
  G.hb=G.hb.filter(b=>!b.done);const im=IM['us_'+heroK()],hsh=heroSheet();for(const b of G.hb){if(hsh){cx.save();cx.translate(b.x,b.y);cx.rotate(b.ang);heroCell(hsh,6,-22,-25,44,50);cx.restore()}else if(im&&im.width){const cw=im.width/4,ch=im.height/2;cx.save();cx.translate(b.x,b.y);cx.rotate(b.ang);cx.drawImage(im,2*cw,ch,cw,ch,-13,-13,26,26);cx.restore()}else{cx.beginPath();cx.arc(b.x,b.y,5,0,7);cx.fillStyle=myJob().shot;cx.fill()}}}
 function drawHero(){const x=PSX[0],y=PSY+20,im=IM['us_'+heroK()],sz=60,hop=G.hat>0?Math.sin(G.hat/.3*Math.PI)*4:Math.abs(Math.sin(T*2.5))*1.5;
  cx.beginPath();cx.ellipse(x,y,20,5,0,0,7);cx.fillStyle='rgba(90,40,60,.18)';cx.fill();
- const hs=heroSheet();if(hs){const f=G.hult>0?3:G.hskT>0?2:G.hat>0?1:G.hwin>0?5:0,w=70,h2=79,bob=f===0?Math.sin(T*3)*1.2:0,sc=f===3?1.12:1;cx.save();cx.translate(x,y+4);cx.scale(sc,sc);heroCell(hs,f,-w/2,-h2+bob,w,h2);cx.restore()}
+ const hs=heroSheet();if(hs){const f=G.hult>0?3:G.hskT>0?2:G.hat>0?1:G.hwin>0?5:0,w=70,h2=79,bob=f===0?Math.sin(T*3)*1.2:0,sc=f===3?1.12:1;gearRig(cx,x,y+4,w,T,lf=>{cx.save();cx.translate(x,y+4-lf);cx.scale(sc,sc);heroCell(hs,f,-w/2,-h2+bob,w,h2);cx.restore()})}
  else{const hi=IM['hero_'+(M.heroSex==='f'?'f':'m')];if(hi&&hi.width){const s2=66,lean=G.hat>0?Math.sin(G.hat/.3*Math.PI):0;cx.save();cx.translate(x,y+2);cx.rotate(lean*.12);cx.scale(1+lean*.06,1-lean*.05+Math.sin(T*3)*.012);cx.drawImage(hi,-s2/2,-s2-hop,s2,s2);cx.restore();if(lean>.3){sparks(x+20,y-40,myJob().c,1,90,2)}}}
  if(false){const cw=im.width/4,ch=im.height/2;cx.drawImage(im,(G.hat>.12?1:0)*cw,0,cw,ch,x-sz/2,y-sz-hop+4,sz,sz)}
  label('Lv'+heroLv(),x,y-sz-8,9,'#fff','center','rgba(176,64,106,.9)');if(G.hbuffT>0){cx.globalAlpha=.5+Math.sin(T*8)*.3;cx.beginPath();cx.ellipse(x,y,26,8,0,0,7);cx.strokeStyle='#ffd23f';cx.lineWidth=3;cx.stroke();cx.globalAlpha=1}}
