@@ -1,5 +1,5 @@
 // 냠냠 디펜스 서비스 워커 (자기 폴더만, 캐시 앞글자 fruitdef-)
-const C='nyamdef-v62',CA='nyamdef-asset'; // 그림·소리는 파일마다 ?해시 주소라 버전이 바뀌어도 다시 안 받음
+const C='nyamdef-v63',CA='nyamdef-asset'; // 그림·소리는 파일마다 ?해시 주소라 버전이 바뀌어도 다시 안 받음
 const CORE=["./", "index.html", "data.js", "game.js", "home.js", "av.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "a/f.woff2"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('nyamdef-')&&k!==C&&k!==CA).map(k=>caches.delete(k))))])));
