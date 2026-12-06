@@ -62,10 +62,10 @@ function writeMetaSafe(key,m){
  return true}
 function saveFail(msg){SAVE.fails++;if(SAVE.fails===1)saveNote(msg,0)}
 // 화면 맨 위 알림 줄 (게임 화면과 상관없이 보임)
-function saveNote(msg,ok,btns){let el=document.getElementById('savebar');if(!el){el=document.createElement('div');el.id='savebar';document.body.appendChild(el)}
+function saveNote(msg,ok,btns,stay){let el=document.getElementById('savebar');if(!el){el=document.createElement('div');el.id='savebar';document.body.appendChild(el)}
  el.className=ok?'ok':'';el.innerHTML='<span></span>';el.firstChild.textContent=msg;(btns||[]).forEach(([t,fn])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{fn();};el.appendChild(b)});
  if(!btns||!btns.length){const x=document.createElement('button');x.textContent='닫기';x.onclick=()=>el.remove();el.appendChild(x)}
- if(ok)setTimeout(()=>{if(el.isConnected&&el.className==='ok')el.remove()},4000)}
+ if(ok&&!stay){const m0=msg;setTimeout(()=>{if(el.isConnected&&el.className==='ok'&&el.firstChild&&el.firstChild.textContent===m0)el.remove()},4000)}}
 // ---------- 두 탭 동시 실행 방지 ----------
 // 탭마다 번호를 두고, 저장 권한(잠금)을 가진 탭만 저장. 2초마다 갱신, 6초 넘게 소식이 없으면 끝난 탭으로 봄
 function tabLock(prof){const LK='fd'+NSX+'2_lock_'+prof;let id=null;try{id=sessionStorage.getItem('fd_tab')}catch(e){}if(!id){id=Math.random().toString(36).slice(2);try{sessionStorage.setItem('fd_tab',id)}catch(e){}}SAVE.tab=id;

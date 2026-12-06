@@ -109,7 +109,7 @@ function tbDraw(){const c=document.getElementById('tbc'),g=c.getContext('2d'),d=
  const hs=heroSheet();
  for(const m of TB.team){const l=m.lunge>0?Math.sin((1-m.lunge/.5)*Math.PI)*36:0;g.globalAlpha=m.dead?.35:1;
   g.fillStyle='rgba(40,20,60,.28)';g.beginPath();g.ellipse(m.x,m.y+4,30,8,0,0,7);g.fill();
-  if(m.hero){if(hs){const w=96,h2=w*(hs.height/2)/(hs.width/4),f=m.lunge>0?(m.turn%2===0?2:1):m.dead?4:0;gearRig(g,m.x+l,m.y+4,w,TB.t,lf=>{const cw=hs.width/4,ch=hs.height/2;g.drawImage(hs,(f%4)*cw,Math.floor(f/4)*ch,cw,ch,m.x+l-w/2,m.y+4-h2-lf,w,h2)})}}
+  if(m.hero){if(hs){const w=96,h2=w*HERO_FAR,f=m.lunge>0?(m.turn%2===0?2:1):m.dead?4:0;gearRig(g,m.x+l,m.y+4,w,TB.t,lf=>{const cw=hs.width/4,ch=hs.height/2;g.drawImage(hs,(f%4)*cw,Math.floor(f/4)*ch,cw,ch,m.x+l-w/2,m.y+4-h2-lf,w,h2)})}}
   else{if(U[m.k]&&U[m.k].g>=5)unitAura(g,m.x,m.y-34,U[m.k].g,m.x*.01,1.15,TB.t);const im=IM['us_'+m.k];if(im&&im.width){const cw=im.width/4,ch=im.height/2,s=74,f=m.lunge>0?1:0;g.drawImage(im,f*cw,0,cw,ch,m.x+l-s/2+(m.hit>0?Math.sin(TB.t*80)*3:0),m.y-s+4,s,s);unitDeco(g,m.k,m.x+l,m.y-30,1.2,m.x*.01,TB.t)}}
   if(m.buffT>0){g.strokeStyle='#ff8838';g.lineWidth=2;g.beginPath();g.ellipse(m.x,m.y+4,32,9,0,0,7);g.stroke()}
   if(m.sh>0){g.strokeStyle='rgba(95,211,138,.8)';g.lineWidth=3;g.beginPath();g.arc(m.x,m.y-34,40,0,7);g.stroke()}
@@ -120,7 +120,7 @@ function tbDraw(){const c=document.getElementById('tbc'),g=c.getContext('2d'),d=
   if(s.hero){if(hs){const cw=hs.width/4,ch=hs.height/2;g.drawImage(hs,2*cw,ch,cw,ch,x-20,y-22,40,45)}}else{const im=IM['us_'+s.k];if(im&&im.width){const cw=im.width/4,ch=im.height/2;g.drawImage(im,2*cw,ch,cw,ch,x-16,y-16,32,32)}}}
  for(const f of TB.fx){const k=f.t/f.d;g.globalAlpha=1-k*k;
   if(f.ring){g.strokeStyle=f.c;g.lineWidth=5*(1-k)+1;g.beginPath();g.arc(f.x,f.y,f.r*(.3+k),0,7);g.stroke()}
-  else if(f.img==='hero'){if(hs){const cw=hs.width/4,ch=hs.height/2,s=f.sz*(.7+k*.5);g.drawImage(hs,3*cw,ch,cw,ch,f.x-s/2,f.y-s/2,s,s*ch/cw)}}
+  else if(f.img==='hero'){if(hs){const cw=hs.width/4,ch=hs.height/2,s=f.sz*(.7+k*.5);g.drawImage(hs,3*cw,ch,cw,ch,f.x-s/2,f.y-s/2,s,s*HERO_FAR)}}
   else if(f.img.startsWith('us_')){const im=IM[f.img];if(im&&im.width){const cw=im.width/4,ch=im.height/2,s=f.sz*(.7+k*.5);g.drawImage(im,3*cw,ch,cw,ch,f.x-s/2,f.y-s/2,s,s)}}
   else{const im=IM[f.img];if(im&&im.width){const s=f.sz*(.6+k*.6),r=s/Math.max(im.width,im.height);g.save();g.translate(f.x,f.y);if(f.rot)g.rotate(f.t*f.rot);g.drawImage(im,-im.width*r/2,-im.height*r/2,im.width*r,im.height*r);g.restore()}}
   g.globalAlpha=1}

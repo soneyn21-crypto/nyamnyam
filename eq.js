@@ -25,19 +25,19 @@ let _eqvC=null,_eqvT=0;
 function eqv(st){const now=Date.now();if(!_eqvC||now-_eqvT>500){_eqvT=now;_eqvC={};for(const it of eqWorn()){const d=eqDef(it.s);_eqvC[d.st]=(_eqvC[d.st]||0)+eqMain(it);if(it.sub)_eqvC[it.sub]=(_eqvC[it.sub]||0)+eqSubV(it)}
   const p=myPet();if(p){const m=1+.25*(petLv(p.id)-1);for(const k in p.b)_eqvC[k]=(_eqvC[k]||0)+p.b[k]*m}}return _eqvC[st]||0}
 function eqDirty(){_eqvC=null}
-function eqRollGrade(r,boss){const L=Math.max(0,r)/100+(boss?.5:0),w=[60,25,10,4,1.2,.35,.1,.025,.006].map((v,g)=>v*Math.pow(1+L,g*.55));let s=w.reduce((a,b)=>a+b,0)*Math.random();for(let g=0;g<9;g++){if((s-=w[g])<0)return g}return 0}
-function eqMake(g){const d=EQS[Math.floor(Math.random()*EQS.length)];const it={u:Date.now().toString(36)+Math.random().toString(36).slice(2,6),s:d.id,g,lv:0};
- if(g>=2){const pool=SUB_POOL.filter(x=>x!==d.st);it.sub=pool[Math.floor(Math.random()*pool.length)]}return it}
+function eqRollGrade(r,boss){const L=Math.max(0,r)/100+(boss?.5:0),w=[60,25,10,4,1.2,.35,.1,.025,.006].map((v,g)=>v*Math.pow(1+L,g*.55));let s=w.reduce((a,b)=>a+b,0)*GR();for(let g=0;g<9;g++){if((s-=w[g])<0)return g}return 0}
+function eqMake(g){const d=EQS[Math.floor(GR()*EQS.length)];const it={u:Date.now().toString(36)+VR().toString(36).slice(2,6),s:d.id,g,lv:0};
+ if(g>=2){const pool=SUB_POOL.filter(x=>x!==d.st);it.sub=pool[Math.floor(GR()*pool.length)]}return it}
 function eqAdd(it){const inv=eqInv();inv.push(it);if(inv.length>80){const worn=new Set(Object.values(M.eq));const c=inv.filter(i=>!worn.has(i.u)).sort((a,b)=>a.g-b.g||a.lv-b.lv)[0];if(c){M.pearl+=eqSalv(c);inv.splice(inv.indexOf(c),1)}}
  if(!M.eq[it.s]){M.eq[it.s]=it.u;eqDirty()}}
 const eqSalv=it=>Math.round(6*Math.pow(1+it.g,2)*(1+it.lv*.5));
 const eqCostOld=(g,l)=>Math.round(30*Math.pow(1+g,1.5)*Math.pow(1.28,l)),eqCostL=(g,l)=>Math.min(eqCostOld(g,l),Math.round(30*Math.pow(1+g,1.5)*(1+.3*l+.025*l*l)));
 const eqCost=it=>eqCostL(it.g,it.lv);
 // 판 안: 몬스터 처치 시 확률 드롭
-function eqKillDrop(m,x,y){if(!G||G.mode==='tower')return;const p=m.boss?.4:.0028*(1+Math.min(3,G.r/150));if(Math.random()>=p)return;
+function eqKillDrop(m,x,y){if(!G||G.mode==='tower')return;const p=m.boss?.4:.0028*(1+Math.min(3,G.r/150));if(GR()>=p)return;
  const it=eqMake(eqRollGrade(G.r,m.boss));eqAdd(it);G.st.eq=(G.st.eq||0)+1;if(it.g>(G.st.eqBest==null?-1:G.st.eqBest))G.st.eqBest=it.g;
  G.eqfly=G.eqfly||[];G.eqfly.push({x,y,it,t:0});if(it.g>=4)setTimeout(()=>G&&banner(GN[it.g]+' 장비! '+eqName(it),GC[it.g]),650);
- if(m.boss&&Math.random()<.06)petGain(petRoll(G.r/100),true)}
+ if(m.boss&&GR()<.06)petGain(petRoll(G.r/100),true)}
 function drawEqFly(dt){const L=G.eqfly;if(!L||!L.length)return;const hx=PSX[0]+12,hy=PSY-30;
  for(const f of L){f.t+=dt;const k=Math.min(1,f.t/.9),up=k<.3?k/.3:1,e=k<.3?0:(k-.3)/.7,x=f.x+(hx-f.x)*e*e,y=f.y-30*up+(hy-f.y)*e*e-Math.sin(e*Math.PI)*40,col=GC[f.it.g];
   cx.save();cx.globalAlpha=k>.9?(1-k)*10:1;cx.beginPath();cx.arc(x,y,13,0,7);cx.fillStyle='rgba(255,255,255,.92)';cx.fill();cx.lineWidth=3;cx.strokeStyle=col;cx.stroke();
@@ -57,7 +57,7 @@ const PETS=[
  {id:'p9',n:'태극의 딸기용',img:'sdragon',g:8,b:{atk:.2,spd:.1,kc:.2},d:'공격력 +20% · 공격속도 +10% · 코인 +20%'}];
 const petLv=id=>((M.pets||{})[id]||0);
 const myPet=()=>PETS.find(p=>p.id===M.pet&&petLv(p.id)>0);
-function petRoll(L){const w=PETS.map(p=>[60,30,14,7,3,1.2,.4,.12,.03][p.g]*Math.pow(1+Math.max(0,L),p.g*.8));let s=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<PETS.length;i++){if((s-=w[i])<0)return PETS[i]}return PETS[0]}
+function petRoll(L){const w=PETS.map(p=>[60,30,14,7,3,1.2,.4,.12,.03][p.g]*Math.pow(1+Math.max(0,L),p.g*.8));let s=w.reduce((a,b)=>a+b,0)*GR();for(let i=0;i<PETS.length;i++){if((s-=w[i])<0)return PETS[i]}return PETS[0]}
 function petGain(p,inGame){M.pets=M.pets||{};const was=petLv(p.id);M.pets[p.id]=Math.min(5,was+1);if(!M.pet||(myPet()&&myPet().g<p.g&&!was))M.pet=p.id;eqDirty();saveMeta();
  const s=was?(was>=5?p.n+' (최대 레벨) · 진주 +100':p.n+' 레벨 업! Lv'+M.pets[p.id]):'새 펫! '+p.n;if(was>=5)M.pearl+=100;
  if(inGame&&G)banner(s,GC[p.g]);else if(typeof toast2==='function')toast2(s);return s}

@@ -3,9 +3,14 @@
 //       남는 코인·유닛의 쓰임새(물들이기·연성 게이지)뿐.
 // 저장: M.goal(목표 조합 결과 유닛), M.autoCraft('ask'|'auto'|'off'), 판 저장 fg(게이지)·dye(물들이기 횟수)·칸별 잠금
 
-const FG_UNIT={3:15,4:35,5:60,6:80,7:100};           // 바치면 오르는 연성 게이지(%)
-const DYE_BASE=[0,0,60,160,450,1500,4000,9000];        // 물들이기 기본 비용(등급별)
-const FG_PICK=.4;                                       // 소환 때 같은 등급이면 목표 재료가 나올 확률
+// 연성 조절값 (한곳에 모아 비교 실험 가능하게)
+const FGC={unit:{3:15,4:35,5:60,6:80,7:100}, // 바치면 오르는 연성 게이지(%)
+ dye:[0,0,60,160,450,1500,4000,9000],         // 물들이기 기본 비용(등급별)
+ dyeUp:.5,                                    // 물들이기 할 때마다 비용 증가율
+ pick:.4,                                     // 소환 때 같은 등급이면 목표 재료가 나올 확률
+ coin:240,coinStep:10,                        // 코인 넣기 기본 비용(10%당) v105: 120→240
+ boss1:30,boss:10};                           // 첫 보스·보스 처치 게이지 v105: 50/20→30/10
+const FG_UNIT=FGC.unit,DYE_BASE=FGC.dye;
 
 // 자동 조합 모드에서 목표를 안 정했으면, 가진 신수 카드 중 재료가 가장 많이 모인 조합을 이번 판 목표로 잠깐 잡음 (저장 안 함)
 function autoGoal(){if(!G||M.goal||M.autoCraft!=='auto')return null;if(G.agoalT>T&&G.agoal!==undefined)return G.agoal;G.agoalT=T+5;let best=null,bv=-1;
@@ -31,24 +36,24 @@ function craftAvoid(r){return goalRecipe()?goalScan().used:[]}
 function craftFree(r,avoid){const u=canCraftFree(r,avoid);if(!u)return false;G.coins-=r.c;if(!M.un.includes(r.k)){M.un.push(r.k);saveMeta()}u.forEach(i=>G.cells[i]=null);putUnit(u[0],r.k);SFX.win();const[x,y]=cellC(u[0]);fx(x,y,'fx_firework',120,.9);G.st.crafts=(G.st.crafts||0)+1;return true}
 
 // 소환: 등급은 원래 확률 그대로, 같은 등급 안에서만 목표 재료 쪽으로 기울임
-function forgePick(g){const L=goalLeaves().filter(k=>U[k].g===g&&deckOf(g).includes(k));if(!L.length||Math.random()>=FG_PICK)return null;return L[Math.floor(Math.random()*L.length)]}
+function forgePick(g){const L=goalLeaves().filter(k=>U[k].g===g&&deckOf(g).includes(k));if(!L.length||GR()>=FGC.pick)return null;return L[Math.floor(GR()*L.length)]}
 
 // 물들이기: 같은 등급 유닛을 목표 재료로 바꿈 (코인 소모, 쓸수록 비싸짐)
-function dyeCost(g){return Math.round((DYE_BASE[g]||0)*(1+.5*(G.dye||0))*(1+G.r/60))}
+function dyeCost(g){return Math.round((FGC.dye[g]||0)*(1+FGC.dyeUp*(G.dye||0))*(1+G.r/60))}
 function dyeTargets(i){const c=G.cells[i];if(!c||c.lock)return [];const g=U[c.k].g;const S=goalScan(),L=S.leaves;if(S.used.includes(i))return [];const cnt={};L.filter(k=>U[k].g===g).forEach(k=>cnt[k]=(cnt[k]||0)+1);return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])}
 function dyeUnit(i,k){const c=G.cells[i];if(!c)return false;const cost=dyeCost(U[c.k].g);if(G.coins<cost)return false;G.coins-=cost;G.dye=(G.dye||0)+1;const st=c.st;putUnit(i,k,1);G.cells[i].st=st;const[x,y]=cellC(i);fx(x,y,'fx_firework',90,.7);txt(x,y-36,U[k].n+'(으)로!',GC[U[k].g],16,1.2);SFX.merge();return true}
 
 // 연성 게이지: 유닛을 바치거나 코인을 넣으면 차고, 다 차면 목표 재료 하나가 확정으로 나옴
-function fgCoinCost(){return Math.round(120*(1+G.r/25))} // 10%당
+function fgCoinCost(){return Math.round(FGC.coin*(1+G.r/25))} // 10%당
 function fgAdd(v,why){G.fg=Math.min(100,(G.fg||0)+v);if(why)txt(200,PT-40,why+' · 연성 '+Math.floor(G.fg)+'%','#c79bff',15,1.4);if(G.fg>=100)fgFire()}
-function offerUnit(i){const c=G.cells[i];if(!c||c.lock||goalUsed(i))return false;const g=U[c.k].g,v=FG_UNIT[g];if(!v)return false;G.cells[i]=null;const[x,y]=cellC(i);fx(x,y,'fx_spark',80,.6);fgAdd(v,U[c.k].n+' 바침');return true}
+function offerUnit(i){const c=G.cells[i];if(!c||c.lock||goalUsed(i))return false;const g=U[c.k].g,v=FGC.unit[g];if(!v)return false;G.cells[i]=null;const[x,y]=cellC(i);fx(x,y,'fx_spark',80,.6);fgAdd(v,U[c.k].n+' 바침');return true}
 function fgFire(){const L=goalLeaves();let k=null;
- if(L.length){const top=Math.max(...L.map(n=>U[n].g));const c=L.filter(n=>U[n].g===top);k=c[Math.floor(Math.random()*c.length)]}
- else if(!goalRecipe()){const d=deckOf(LEG);if(d.length)k=d[Math.floor(Math.random()*d.length)]}
+ if(L.length){const top=Math.max(...L.map(n=>U[n].g));const c=L.filter(n=>U[n].g===top);k=c[Math.floor(GR()*c.length)]}
+ else if(!goalRecipe()){const d=deckOf(LEG);if(d.length)k=d[Math.floor(GR()*d.length)]}
  if(!k){G.fg=100;return} // 목표 재료가 다 모였으면 게이지를 꽉 찬 채로 둠
  let i=emptyCell();if(i<0){const US=goalScan().used;let best=-1,bv=1e9;G.cells.forEach((c,j)=>{if(!c||c.lock||US.includes(j))return;const v=U[c.k].g*10+(c.st||1);if(v<bv){bv=v;best=j}});if(best<0){G.fg=100;return}const old=G.cells[best];G.coins+=sellVal(U[old.k].g);i=best}
  G.fg=0;putUnit(i,k);const[x,y]=cellC(i);fx(x,y,'fx_firework',130,.9);txt(x,y-44,'연성 완료! '+U[k].n,GC[U[k].g],18,1.6);SFX.jack()}
-function forgeBoss(first){fgAdd(first?50:20,first?'첫 보스 처치':'보스 처치')}
+function forgeBoss(first){fgAdd(first?FGC.boss1:FGC.boss,first?'첫 보스 처치':'보스 처치')}
 
 // 자동 모드에서 조합을 어떻게 할지: ask(멈추고 묻기·기존) / auto(알아서) / off(조합 안 하고 계속 뽑기)
 function forgeAuto(){const mode=M.autoCraft||'ask';
@@ -60,5 +65,5 @@ function forgeAuto(){const mode=M.autoCraft||'ask';
   return false}
  if(mode==='off')return false;
  const cr=RECIPES.find(r=>!(G.autoSkip||[]).includes(r.k)&&recipeOK(r)&&canCraft(r));
- if(cr){G.auto=false;banner('조합할 수 있어요! '+(U[cr.k]?U[cr.k].n+' · ':'')+'자동을 멈췄어요','#ffbf2f');SFX.warn();toast('설정에서 "자동 중 조합: 자동"으로 바꾸면 알아서 만들어요',2.6);return 'stop'}
+ if(cr){G.auto=false;banner('조합할 수 있어요! '+(U[cr.k]?U[cr.k].n+' · ':'')+'자동을 멈췄어요','#ffbf2f');SFX.warn();if(!G.acHint){G.acHint=1;toast('설정에서 "자동 중 조합: 자동"으로 바꾸면 알아서 만들어요',2.6)}return 'stop'}
  return false}

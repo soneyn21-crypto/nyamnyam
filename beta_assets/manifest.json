@@ -1,0 +1,383 @@
+{
+  "baseline": "v101 1959efa",
+  "files": [
+    {
+      "game_path": "a/hero_f_boba.webp",
+      "original_sha256": "31e63a2d4cc29715ec91a9e608ba32b0efd8d330b58aeb7023c48e68269e724c",
+      "approved_sha256": "137d7a7cb701d14853468988782ba29d821fe8af95d295f65a512dc927685f34",
+      "apply": "apply/a/hero_f_boba.webp",
+      "rollback": "rollback/a/hero_f_boba.webp",
+      "before": [
+        1600,
+        900
+      ],
+      "after": [
+        1280,
+        640
+      ],
+      "frame_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "runtime_composite_checks": [
+        {
+          "render_size": [
+            70,
+            79
+          ],
+          "max_frame_rgb_mae": 1.028,
+          "max_frame_alpha_mae": 0.132,
+          "max_frame_rgb_p99": 5.0
+        },
+        {
+          "render_size": [
+            180,
+            180
+          ],
+          "max_frame_rgb_mae": 1.779,
+          "max_frame_alpha_mae": 0.145,
+          "max_frame_rgb_p99": 8.0
+        },
+        {
+          "render_size": [
+            60,
+            60
+          ],
+          "max_frame_rgb_mae": 0.839,
+          "max_frame_alpha_mae": 0.115,
+          "max_frame_rgb_p99": 4.0
+        }
+      ]
+    },
+    {
+      "game_path": "a/hero_f_cotton.webp",
+      "original_sha256": "cb446ca93960eba57de27e5fd477a08c61a02f8487c9f0cf32a596eb226d67d4",
+      "approved_sha256": "894b1dd41881302259d9b21ea7731d8264ee995723943ace8b50aed05618b3d0",
+      "apply": "apply/a/hero_f_cotton.webp",
+      "rollback": "rollback/a/hero_f_cotton.webp",
+      "before": [
+        1600,
+        900
+      ],
+      "after": [
+        1280,
+        640
+      ],
+      "frame_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "runtime_composite_checks": [
+        {
+          "render_size": [
+            70,
+            79
+          ],
+          "max_frame_rgb_mae": 0.944,
+          "max_frame_alpha_mae": 0.098,
+          "max_frame_rgb_p99": 4.0
+        },
+        {
+          "render_size": [
+            180,
+            180
+          ],
+          "max_frame_rgb_mae": 1.489,
+          "max_frame_alpha_mae": 0.096,
+          "max_frame_rgb_p99": 6.0
+        },
+        {
+          "render_size": [
+            60,
+            60
+          ],
+          "max_frame_rgb_mae": 0.808,
+          "max_frame_alpha_mae": 0.082,
+          "max_frame_rgb_p99": 4.0
+        }
+      ]
+    },
+    {
+      "game_path": "a/hero_f_pat.webp",
+      "original_sha256": "fdfabf1438502cb788373775a192513e092a89815daac3ab64e242c6225fabc4",
+      "approved_sha256": "64b2763d5e1a7918c371af84ec6669f506d6a48f9dfb469e173a913357be8db0",
+      "apply": "apply/a/hero_f_pat.webp",
+      "rollback": "rollback/a/hero_f_pat.webp",
+      "before": [
+        1600,
+        900
+      ],
+      "after": [
+        1280,
+        640
+      ],
+      "frame_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "runtime_composite_checks": [
+        {
+          "render_size": [
+            70,
+            79
+          ],
+          "max_frame_rgb_mae": 1.085,
+          "max_frame_alpha_mae": 0.207,
+          "max_frame_rgb_p99": 5.0
+        },
+        {
+          "render_size": [
+            180,
+            180
+          ],
+          "max_frame_rgb_mae": 1.818,
+          "max_frame_alpha_mae": 0.301,
+          "max_frame_rgb_p99": 8.0
+        },
+        {
+          "render_size": [
+            60,
+            60
+          ],
+          "max_frame_rgb_mae": 0.907,
+          "max_frame_alpha_mae": 0.178,
+          "max_frame_rgb_p99": 4.0
+        }
+      ]
+    },
+    {
+      "game_path": "a/hero_m_boba.webp",
+      "original_sha256": "a6a4833c4befb4b7d35f43d3e466b9c4b5fe8e95d1e84b2d0585c2ee8f9ec61b",
+      "approved_sha256": "fd9a6e1267a62e9b6b199c018e96af2bd6ff5bfc1b470898e64e5a47162ee5ed",
+      "apply": "apply/a/hero_m_boba.webp",
+      "rollback": "rollback/a/hero_m_boba.webp",
+      "before": [
+        1600,
+        900
+      ],
+      "after": [
+        1280,
+        640
+      ],
+      "frame_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "runtime_composite_checks": [
+        {
+          "render_size": [
+            70,
+            79
+          ],
+          "max_frame_rgb_mae": 0.971,
+          "max_frame_alpha_mae": 0.197,
+          "max_frame_rgb_p99": 4.0
+        },
+        {
+          "render_size": [
+            180,
+            180
+          ],
+          "max_frame_rgb_mae": 1.682,
+          "max_frame_alpha_mae": 0.195,
+          "max_frame_rgb_p99": 7.0
+        },
+        {
+          "render_size": [
+            60,
+            60
+          ],
+          "max_frame_rgb_mae": 0.811,
+          "max_frame_alpha_mae": 0.182,
+          "max_frame_rgb_p99": 3.0
+        }
+      ]
+    },
+    {
+      "game_path": "a/hero_m_cotton.webp",
+      "original_sha256": "d3b16f4985a9ed04dd060e2909bc305633d8af1ecd8c0300d84d0ea63dee1faa",
+      "approved_sha256": "31fa6f97366e02dabda9e37b078a798d3d4e4692cf3234152a9665f0687c201b",
+      "apply": "apply/a/hero_m_cotton.webp",
+      "rollback": "rollback/a/hero_m_cotton.webp",
+      "before": [
+        1600,
+        900
+      ],
+      "after": [
+        1280,
+        640
+      ],
+      "frame_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "runtime_composite_checks": [
+        {
+          "render_size": [
+            70,
+            79
+          ],
+          "max_frame_rgb_mae": 0.889,
+          "max_frame_alpha_mae": 0.088,
+          "max_frame_rgb_p99": 4.0
+        },
+        {
+          "render_size": [
+            180,
+            180
+          ],
+          "max_frame_rgb_mae": 1.379,
+          "max_frame_alpha_mae": 0.122,
+          "max_frame_rgb_p99": 5.0
+        },
+        {
+          "render_size": [
+            60,
+            60
+          ],
+          "max_frame_rgb_mae": 0.742,
+          "max_frame_alpha_mae": 0.068,
+          "max_frame_rgb_p99": 3.0
+        }
+      ]
+    },
+    {
+      "game_path": "a/hero_m_jelly.webp",
+      "original_sha256": "15f55fc7321fb18ffa56631b89b80bea774852ce5d14dc456dea6fa04695f632",
+      "approved_sha256": "5251a956a32a386583b93efc9ffc80fe3bce082abf66da51153a5012ef67e59e",
+      "apply": "apply/a/hero_m_jelly.webp",
+      "rollback": "rollback/a/hero_m_jelly.webp",
+      "before": [
+        1600,
+        900
+      ],
+      "after": [
+        1280,
+        640
+      ],
+      "frame_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "runtime_composite_checks": [
+        {
+          "render_size": [
+            70,
+            79
+          ],
+          "max_frame_rgb_mae": 1.185,
+          "max_frame_alpha_mae": 0.068,
+          "max_frame_rgb_p99": 5.0
+        },
+        {
+          "render_size": [
+            180,
+            180
+          ],
+          "max_frame_rgb_mae": 1.833,
+          "max_frame_alpha_mae": 0.075,
+          "max_frame_rgb_p99": 8.0
+        },
+        {
+          "render_size": [
+            60,
+            60
+          ],
+          "max_frame_rgb_mae": 0.976,
+          "max_frame_alpha_mae": 0.061,
+          "max_frame_rgb_p99": 5.0
+        }
+      ]
+    },
+    {
+      "game_path": "a/hero_m_pat.webp",
+      "original_sha256": "68f980662d6553f4c880a260df9d47f26e064ea087d8cd1c6b4ce643ad3a471d",
+      "approved_sha256": "9aff7babd5ed63ef0b6303318174c4d12615599c05636a3afe10bf621fbb1b8a",
+      "apply": "apply/a/hero_m_pat.webp",
+      "rollback": "rollback/a/hero_m_pat.webp",
+      "before": [
+        1600,
+        900
+      ],
+      "after": [
+        1280,
+        640
+      ],
+      "frame_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "runtime_composite_checks": [
+        {
+          "render_size": [
+            70,
+            79
+          ],
+          "max_frame_rgb_mae": 1.07,
+          "max_frame_alpha_mae": 0.181,
+          "max_frame_rgb_p99": 4.0
+        },
+        {
+          "render_size": [
+            180,
+            180
+          ],
+          "max_frame_rgb_mae": 1.818,
+          "max_frame_alpha_mae": 0.208,
+          "max_frame_rgb_p99": 8.0
+        },
+        {
+          "render_size": [
+            60,
+            60
+          ],
+          "max_frame_rgb_mae": 0.897,
+          "max_frame_alpha_mae": 0.126,
+          "max_frame_rgb_p99": 4.0
+        }
+      ]
+    }
+  ]
+}
