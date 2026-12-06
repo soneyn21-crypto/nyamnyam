@@ -505,7 +505,7 @@ function monTick(dt){
   m.fogged=fogs.some(f=>(f[0]-x)**2+(f[1]-y)**2<60*60);
   if(m.burn>0){m.burn-=dt;m.hp-=m.bdm*dt;if(m.hp<=0){kill(m);continue}}
   if(m.psn>0){m.psn-=dt;m.hp-=m.pdm*dt;if(m.hp<=0){kill(m);continue}}
-  if(t.regen&&m.psn<=0&&m.hp<m.mh)m.hp=Math.min(m.mh,m.hp+m.mh*.03*dt);
+  if(t.regen&&m.psn<=0&&m.hp>0&&m.hp<m.mh)m.hp=Math.min(m.mh,m.hp+m.mh*.03*dt);
   if(heal.length&&m.psn<=0&&heal.some(f=>(f[0]-x)**2+(f[1]-y)**2<70*70))m.hp=Math.min(m.mh,m.hp+m.mh*.02*dt);
   if(m.mark>0)m.mark-=dt;if(m.crys>0)m.crys-=dt;
   if(m.stun>0){m.stun-=dt;continue}
