@@ -41,7 +41,7 @@ function forgePick(g){const L=goalLeaves().filter(k=>U[k].g===g&&deckOf(g).inclu
 // 물들이기: 같은 등급 유닛을 목표 재료로 바꿈 (코인 소모, 쓸수록 비싸짐)
 function dyeCost(g){return Math.round((FGC.dye[g]||0)*(1+FGC.dyeUp*(G.dye||0))*(1+G.r/60))}
 function dyeTargets(i){const c=G.cells[i];if(!c||c.lock)return [];const g=U[c.k].g;const S=goalScan(),L=S.leaves;if(S.used.includes(i))return [];const cnt={};L.filter(k=>U[k].g===g).forEach(k=>cnt[k]=(cnt[k]||0)+1);return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])}
-function dyeUnit(i,k){const c=G.cells[i];if(!c)return false;const cost=dyeCost(U[c.k].g);if(G.coins<cost)return false;G.coins-=cost;G.dye=(G.dye||0)+1;const st=c.st;putUnit(i,k,1);G.cells[i].st=st;const[x,y]=cellC(i);fx(x,y,'fx_firework',90,.7);txt(x,y-36,U[k].n+'(으)로!',GC[U[k].g],16,1.2);SFX.merge();return true}
+function dyeUnit(i,k){const c=G.cells[i];if(!c)return false;const cost=dyeCost(U[c.k].g);if(G.coins<cost)return false;G.coins-=cost;G.dye=(G.dye||0)+1;const st=c.st;G.cells[i]=null;const ni=putUnit(i,k,1);if(ni<0)return true;G.cells[ni].st=st;i=ni;const[x,y]=cellC(i);fx(x,y,'fx_firework',90,.7);txt(x,y-36,U[k].n+'(으)로!',GC[U[k].g],16,1.2);SFX.merge();return true}
 
 // 연성 게이지: 유닛을 바치거나 코인을 넣으면 차고, 다 차면 목표 재료 하나가 확정으로 나옴
 function fgCoinCost(){return Math.round(FGC.coin*(1+G.r/25))} // 10%당
@@ -56,11 +56,11 @@ function fgFire(){const L=goalLeaves();let k=null;
 function forgeBoss(first){fgAdd(first?FGC.boss1:FGC.boss,first?'첫 보스 처치':'보스 처치')}
 
 // 자동 모드에서 조합을 어떻게 할지: ask(멈추고 묻기·기존) / auto(알아서) / off(조합 안 하고 계속 뽑기)
-function forgeAuto(){const mode=M.autoCraft||'ask';
+function forgeAuto(){let mode=M.autoCraft||'ask';if(mode==='auto'&&typeof autoOK==='function'&&!autoOK('autoCraftAuto'))mode='ask';
  if(mode==='auto'){const gc=goalCraftable(),av=gc?null:craftAvoid(),r=gc||RECIPES.find(x=>!x.hid&&canCraftFree(x,av)&&!(G.autoSkip||[]).includes(x.k));if(r&&craftFree(r,av)){toast(U[r.k].n+' 자동 조합!',1.6);return true}
   // 판이 꽉 차고 할 일이 없을 때 남는 코인을 쓰는 곳: 물들이기 → 연성 게이지
   const full=!G.cells.some(c=>!c),idle=full&&!mergeCount();
-  if(idle&&goalRecipe()){for(let i=0;i<20;i++){const t=dyeTargets(i);if(t.length&&G.coins>=dyeCost(U[G.cells[i].k].g)+sumCost()*2){dyeUnit(i,t[0]);return true}}
+  if(idle&&goalRecipe()){for(let i=0;i<NC();i++){const t=dyeTargets(i);if(t.length&&G.coins>=dyeCost(U[G.cells[i].k].g)+sumCost()*2){dyeUnit(i,t[0]);return true}}
    if(G.coins>=fgCoinCost()+sumCost()*3&&G.fg<100){G.coins-=fgCoinCost();fgAdd(10);return true}}
   return false}
  if(mode==='off')return false;
