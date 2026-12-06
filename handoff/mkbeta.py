@@ -2,7 +2,7 @@
 import sys,os,shutil,re
 src,dst=sys.argv[1],sys.argv[2]
 b=os.path.join(dst,'beta');os.makedirs(b,exist_ok=True)
-for f in ['ui.js','save.js','data.js','eq.js','game.js','home.js','tb.js','char.js','forge.js','ufx.js','ult_registry.js','ult_remaster.js','ult_adapter.js']:shutil.copy(os.path.join(src,f),b)
+for f in ['ui.js','save.js','data.js','eq.js','game.js','home.js','tb.js','char.js','forge.js','ufx.js','ult_registry.js','ult_remaster.js','ult_adapter.js','fin_core.js','hall.js']:shutil.copy(os.path.join(src,f),b)
 h=open(os.path.join(src,'index.html'),encoding='utf-8').read()
 h=h.replace('url(a/','url(../a/')
 h=h.replace('<script src="av.js"></script>','<script>window.SAVE_NS="b";window.ASSET_BASE="../";</script>\n<script src="../av.js"></script>',1)

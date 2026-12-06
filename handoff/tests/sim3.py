@@ -37,7 +37,7 @@ JS=r"""async(cfg)=>{
   mythDmg:+(myD/tot*100).toFixed(1),full:+(full/samples*100).toFixed(1),blocked:+(blocked/samples*100).toFixed(1),rich:+(rich/samples*100).toFixed(1),
   fruitCoin:Math.round(src2.fruit),incomeAll:Math.round(inc),merges:G.st.merges||0,kills:G.kills||0,fruitPct:inc?+(src2.fruit/inc*100).toFixed(1):null,sumSpend:Math.round(spent.sum),coinsLeft:Math.round(G.coins),bosses:G.st.bosses,crafts:G.st.crafts||0,
   top1:top.length?+(top[0][1]/tot*100).toFixed(1):0,top3:+(top.slice(0,3).reduce((a,x)=>a+x[1],0)/tot*100).toFixed(1),pearl:Math.round(Math.max(0,G.r-1)*6+Math.pow(Math.max(0,G.r-1),1.25)),
-  r10:null,giantDmg:+(gD/tot*100).toFixed(1),lowDmg:+(lowD/tot*100).toFixed(1),cells:typeof NC==='function'?NC():20,waitMax:window.__wmax||0,jack:X.jack,combo:X.combo,comboCoin:Math.round(X.comboCoin),cannon:Math.round(X.cannon),cannonN:X.cannonN,gtk:G.st.gtk||0,tkN:G.st.tk||0,gems:G.st.gems||0,newCards:M.un.filter(k=>!window.__un0.includes(k)).map(k=>k+':g'+U[k].g)}}"""
+  r10:null,giantDmg:+(gD/tot*100).toFixed(1),lowDmg:+(lowD/tot*100).toFixed(1),cells:typeof NC==='function'?NC():20,waitMax:window.__wmax||0,jack:X.jack,combo:X.combo,comboCoin:Math.round(X.comboCoin),cannon:Math.round(X.cannon),cannonN:X.cannonN,gtk:G.st.gtk||0,basket:G.basketN||0,finN:G.st.fin||0,tkN:G.st.tk||0,gems:G.st.gems||0,newCards:M.un.filter(k=>!window.__un0.includes(k)).map(k=>k+':g'+U[k].g)}}"""
 with sync_playwright() as p:
     b=p.chromium.launch()
     for seed in cfg['seeds']:

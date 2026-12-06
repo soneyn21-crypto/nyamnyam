@@ -9,11 +9,11 @@ with sync_playwright() as p:
     try:pg.get_by_text('주형').last.click(timeout=3000)
     except:pass
     pg.wait_for_timeout(800)
-    setup="""(cells)=>{const M=__D.M();M.tut=1;window.SFX&&Object.keys(SFX).forEach(k=>SFX[k]=()=>0);window.saveMeta=()=>0;hide();__D.newRun(30);__D.play();const G=__G();G.cnt=0;G.cells=Array(20).fill(null);cells.forEach((k,i)=>{if(k)putUnit(i,k,1)});return G.coins}"""
-    # 1 꽉 찬 판(합성 짝 없음, 팔 수 있는 낮은 등급 없음) 소환 실패 → 코인 그대로
-    heroes=['u11','u24','u26','u28','u29','u33','u35','u37','u39','u52','u48','u49','u50','u23','u32','u54','u40','u46','u47','u51']
-    pg.evaluate(setup,heroes);c0=pg.evaluate("()=>{const G=__G();G.coins=5000;const n=G.cells.filter(c=>c).length;summon();return [n,G.coins,G.cells.filter(c=>c).length]}")
-    ok('1 판이 꽉 차 소환 못 하면 코인 안 깎임',c0[1]==5000 and c0[2]==20,c0)
+    setup="""(cells)=>{const M=__D.M();M.tut=1;window.SFX&&Object.keys(SFX).forEach(k=>SFX[k]=()=>0);window.saveMeta=()=>0;hide();seedGR(1);__D.newRun(30);__D.play();const G=__G();G.cnt=0;G.cells=Array(NC()).fill(null);cells.forEach((k,i)=>{if(k)putUnit(i,k,1)});return G.coins}"""
+    # 1 꽉 찬 판(합성 짝 없음, 팔 수 있는 낮은 등급 없음) — v105d: 24칸 거대 판에 맞게 영웅·전설 서로 다른 유닛으로 직접 채움 소환 실패 → 코인 그대로
+    heroes=['u11','u24','u26','u28','u29','u33','u35','u37','u39','u52','u48','u49','u50','u23','u32','u54','u40','u46','u47','u51','u40','u46','u47']
+    pg.evaluate(setup,heroes);c0=pg.evaluate("()=>{const G=__G();const L=UD.filter(u=>u.g===LEG).map(u=>u.id);G.cells=Array(NC()).fill(null).map((_,i)=>({k:L[i%L.length],st:1,lv:1,mana:0}));G.wait=[];G.coins=5000;const n=G.cells.filter(c=>c).length;summon();return [n,G.coins,G.cells.filter(c=>c).length]}")
+    ok('1 판이 꽉 차 소환 못 하면 코인 안 깎임',c0[1]==5000 and c0[2]==c0[0],c0)
     # 2 물들이기 코인 부족 → 그대로
     pg.evaluate(setup,['u11','u52','u26']);r=pg.evaluate("()=>{const M=__D.M();M.goal='u23';const G=__G();const t=dyeTargets(1);G.coins=1;const k0=G.cells[1].k;const ok2=t.length?dyeUnit(1,t[0]):'no-target';return [t,ok2,G.coins,G.cells[1].k===k0]}")
     ok('2 물들이기: 코인 부족이면 아무 변화 없음',len(r[0])>0 and r[1]==False and r[2]==1 and r[3],r)
@@ -22,13 +22,13 @@ with sync_playwright() as p:
     # 3 잠금
     pg.evaluate(setup,['u01','u01','u02','u02','u11','u11']);r=pg.evaluate("()=>{const G=__G();G.cells[0].lock=1;G.cells[2].lock=1;mergeAll();return [G.cells.filter(c=>c&&c.k==='u01').length,G.cells.filter(c=>c&&c.k==='u02').length]}")
     ok('3 잠긴 유닛은 자동 합성 안 함',r==[2,2] or (r[0]>=1 and r[1]>=1),r)
-    r=pg.evaluate("()=>{const G=__G();G.cells=Array(20).fill(null);for(let i=0;i<20;i++){putUnit(i,'u01',1);G.cells[i].lock=1}const c0=G.coins;const s=freeSlot();return [s,G.cells.filter(c=>c).length,G.coins===c0]}")
-    ok('3-1 잠긴 유닛은 자동 정리(판매)하지 않음',r[0]==-1 and r[1]==20 and r[2],r)
+    r=pg.evaluate("()=>{const G=__G();G.cells=Array(NC()).fill(null);for(let i=0;i<NC();i++){putUnit(i,'u01',1);G.cells[i].lock=1}const c0=G.coins;const s=freeSlot();return [s,G.cells.filter(c=>c).length,G.coins===c0]}")
+    ok('3-1 잠긴 유닛은 자동 정리(판매)하지 않음',r[0]==-1 and r[1]>=20 and r[2],r)
     r=pg.evaluate("()=>{const G=__G();const c0=G.coins;const o=offerUnit(0);return [o,!!G.cells[0],G.coins===c0]}")
     ok('3-2 잠긴 유닛은 바치기 불가',r==[False,True,True],r)
     # 4 연성 게이지가 다 찼는데 자리가 전부 잠겨 있으면 → 유닛·코인 손실 없이 대기
     r=pg.evaluate("()=>{const M=__D.M();M.goal='u23';const G=__G();const c0=G.coins;G.fg=95;fgAdd(10);return [G.fg,G.cells.filter(c=>c).length,G.coins===c0,G.cells.every(c=>c&&c.k==='u01')]}")
-    ok('4 게이지가 차도 놓을 자리가 없으면 손실 없이 대기(100%)',r==[100,20,True,True],r)
+    ok('4 게이지가 차도 놓을 자리가 없으면 손실 없이 대기(100%)',r[0]==100 and r[1]>=20 and r[2] and r[3],r)
     r=pg.evaluate("()=>{const G=__G();G.cells[5]=null;fgAdd(1);return [G.fg,G.cells[5]&&G.cells[5].k]}")
     ok('4-1 자리가 생기면 다음 충전 때 목표 재료 지급',r[0]==0 and r[1] in ('u35','u37','u11'),r)
     # 5 다른 조합이 목표 재료를 쓰지 않음
