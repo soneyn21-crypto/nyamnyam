@@ -440,7 +440,7 @@ UD.forEach(u=>{const p=PASX[u.id];if(!p)return;if(u.id==='u23'){u.d='패시브 �
 // ── 배속·상품 설정 (v105, 결제 연동 없음 · 값은 확정 전 임시) ──
 // x2: 해금 조건(최고 라운드 기준). x3: 상품으로 영구 해금 예정. enforce=false 로 두면 예전처럼 모두 자유
 const SPEED_CFG={def:1,x2:{type:'best',v:100,label:'맵 1 정복(100라운드)'},x3:{product:'x3',label:'상점 상품으로 열릴 예정'},enforce:true,masterAll:true,
- fruitComp:{1:1,2:1.95,3:2.8}}; // 배속별 간식 보정: 1차(1.85·2.5) 측정 후 라운드당 간식 코인이 1배속의 82~94%·84~87%라 올려 맞춤
+ fruitComp:{1:1,2:1.75,3:2.8}}; // 배속별 간식 보정: 1차(1.85·2.5) 측정 후 라운드당 간식 코인이 1배속의 82~94%·84~87%라 올려 맞춤
 // 상품 목록: grants = 받는 권한. 가격은 확정 전이라 null (화면에 팔지 않음)
 const PRODUCTS=[{id:'auto_pack',n:'자동화 팩',grants:['autoCraftAuto','autoUltAll','autoArrange'],price:null},{id:'x3',n:'3배속 영구 해금',grants:['x3'],price:null},{id:'noads',n:'광고 제거',grants:['noads'],price:null},{id:'x3_noads',n:'3배속 + 광고 제거',grants:['x3','noads'],price:null}];
 
