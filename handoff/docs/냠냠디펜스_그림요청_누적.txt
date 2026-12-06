@@ -1,0 +1,121 @@
+냠냠디펜스 그림 요청 누적 목록 (2026-12-05 오후 기준 · 계속 갱신)
+※ 한 번에 받으실 수 있게 모아 둔 목록이에요. 이미 받은 것은 [받음], 아직인 것은 [대기].
+
+==================================================
+0. 공통 규칙 (모든 그림)
+==================================================
+- 배경: 진짜 투명 PNG가 제일 좋고, 안 되면 단색 초록(#00FF66). 흰 배경·체크무늬 그림은 흰 부분이 같이 지워질 수 있어요
+- 워터마크(Dreamina AI 등)·번호·글씨·칸 선 없이
+- 크게 보이는 것(보스·전설 이상·탈것·배경)은 한 장에 하나씩
+- 공통 그림체: cute 3D chibi game asset, soft vinyl toy and clay texture, glossy highlights, bright pastel colors, big shiny eyes, chunky rounded shapes, isolated on transparent background, no text
+
+==================================================
+1. 주인공
+==================================================
+[받음] 남·여 기본 모습 / 파티시에 기사 남·여 / 버블티 사수 남·여 / 솜사탕 마법사 남·여 / 젤리 조련사 남
+[대기·보류] 젤리 조련사 여 (지금은 남자만 고를 수 있게 막아 둠)
+   형식: 가로 4칸 × 세로 2칸, 칸마다 ①서기 ②기본 공격 ③기술 ④궁극기 ⑤맞음 ⑥만세 ⑦탄 ⑧탄 터짐 (기존 주인공 요청서와 같음)
+
+==================================================
+2. 직업 무기 9등급 × 4직업 = 36장  [대기]
+==================================================
+형식: 무기만 한 장에 하나, 512×512, 45도로 비스듬히 세운 모습, 오른쪽 위를 향함
+등급이 오를수록: 일반(소박) → 희귀(은빛) → 유니크(장식) → 영웅(보랏빛 빛) → 전설(황금) → 신화(무지개 빛 결정) → 초월(별빛 오라) → 고대(청동금 룬 문양) → 태초(무지개 빛이 흘러넘치는 신성한 모습)
+공통 프롬프트 뒤에: a single fantasy game weapon item icon, diagonal pose pointing up-right, glowing aura matching its rarity, no character
+파티시에 기사 (wpn_pat_0~8): 나무 거품기 / 은빛 거품기 / 딸기 거품기 창 / 생크림 기사창 / 황금 휘핑 랜스 / 무지개 마카롱 창 / 별가루 파티시에 창 / 고대 제빵왕의 창 / 태초의 휘핑 성창
+   (giant whisk-shaped lance, from a simple wooden whisk to a divine rainbow holy whisk-lance)
+버블티 사수 (wpn_boba_0~8): 장난감 펄 총 / 투명 컵 대포 / 딸기 밀크 블래스터 / 흑당 펄 캐논 / 황금 펄 바주카 / 무지개 버블 캐논 / 은하 펄 레일건 / 고대 찻잎 대포 / 태초의 버블 대포
+   (bubble-tea cup shaped cannon with a straw barrel)
+솜사탕 마법사 (wpn_cotton_0~8): 막대 사탕 지팡이 / 구름 막대 / 분홍 솜사탕 지팡이 / 별사탕 스태프 / 황금 구름 홀 / 무지개 솜사탕 셉터 / 은하수 솜사탕 지팡이 / 고대 설탕 마도서 지팡이 / 태초의 구름 왕홀
+   (magic staff topped with cotton candy cloud)
+젤리 조련사 (wpn_jelly_0~8): 고무줄 채찍 / 젤리곰 채찍 / 포도 젤리 리본 / 꿀젤리 채찍 / 황금 젤리 채찍 / 무지개 젤리 리본 / 별젤리 채찍 / 고대 젤리 왕의 채찍 / 태초의 젤리 리본
+   (candy whip / jelly ribbon, coiled)
+
+==================================================
+3. 탈것 9종  [대기]  ★ 용은 최대한 멋있게
+==================================================
+형식: 탈것만(주인공 없이), 한 장에 하나, 1024×1024, 옆모습(오른쪽을 봄), 등에 안장이 보이게(나중에 주인공을 태울 자리)
+공통 프롬프트 뒤에: a rideable mount for a chibi hero, side view facing right, saddle on its back, epic and majestic but still cute game style, no rider
+mt1 말랑 젤리 슬라임(일반): a bouncy green jelly slime mount with a tiny saddle
+mt2 솜사탕 구름 양(희귀): a fluffy cotton-candy cloud sheep mount, pink and lavender wool
+mt3 딸기 유니콘(유니크): a strawberry-themed unicorn with a frosting mane and a candy horn
+mt4 버블티 등껍질 거북(영웅): a sturdy turtle whose shell is a giant bubble-tea cup with tapioca pearls
+mt5 구름 아기용(전설): a young sky dragon made of soft clouds, golden horns, small wings spread
+mt6 별빛 고래 비행선(신화): a flying whale airship with starlight sails and glowing constellation patterns
+mt7 황금 사자왕 전차(초월): a golden lion pulling a royal candy chariot, flowing mane like sunlight
+mt8 흑염 마룡(고대): a fearsome black-and-crimson flame dragon, obsidian scales, burning wings fully spread, glowing ember eyes, dark fire aura, extremely cool and imposing (still clean game style)
+mt9 태초의 황금 성룡(태초): a colossal divine golden dragon, white-gold scales, rainbow light flowing from its wings, halo of runes behind, celestial clouds swirling, the most majestic and legendary design
+※ 용 두 마리(mt8·mt9)는 날개 펼친 위엄 있는 자세로, 시간 들여서 여러 번 뽑아 제일 멋진 걸로 골라 주세요
+
+==================================================
+4. 날개 8종  [대기]
+==================================================
+형식: 날개만, 등 뒤에 다는 한 쌍, 정면, 1024×1024, 가운데 비워 두기(주인공 등 자리)
+공통 프롬프트 뒤에: a pair of back-mounted wings, front view, symmetrical, glowing, game cosmetic item, empty space in the center
+wg1 나비 리본 날개(일반): pastel butterfly wings with ribbon edges
+wg2 사탕 요정 날개(희귀): translucent candy fairy wings with sprinkles
+wg3 깃털 천사 날개(유니크): fluffy white angel feather wings with pink tips
+wg4 박쥐 마카롱 날개(영웅): cute bat wings made of macaron shells
+wg5 불꽃 피닉스 날개(전설): blazing phoenix feather wings, orange and gold flames
+wg6 수정 용 날개(신화): crystal dragon wings with lavender gem membranes
+wg7 은하수 날개(초월): wings made of a starry galaxy, nebula colors
+wg8 태초의 빛 날개(태초): six radiant rainbow-light wings with a holy glow
+
+==================================================
+5. 스킬 이펙트 (스킬이펙트 요청서 기준)
+==================================================
+[받음] 번개(ps_zap), 얼음 땡(ps_frz)
+[대기] 메테오 · 응원단 · 황금 비 · 냠냠 청소기 · 간식 폭탄 (내 스킬 5종)
+[받음] 시간 정지 · 황금 십자 · 천둥 포효 · 대지진 · 디스코 피버 · 홍차 해일 · 오르골 돔(파티시에 기사 마카롱 방패에 사용) · 응원 하트(공통 버프)
+   ※ 이번 것들은 한 장짜리라 팡 커졌다 사라지는 연출로 썼어요. 8프레임 시트로 오면 더 역동적으로 바꿀게요
+[해결] 나머지 스킬(달빛 광선·단풍 파도·왕집게·과즙 소용돌이·영혼 구슬·흑염 브레스·불꽃 회오리·촉수 강타·유성우·소원·오로라·낙뢰)은 받은 그림을 색 바꾸고 섞어서 적용함 → 추가 요청 없음 (원하면 나중에 전용 그림으로 교체 가능)
+[대기] 직업 기술 이펙트 12종 (주인공 요청서 마지막 부분)
+
+==================================================
+6. 유닛 · 몬스터 · 배경 (에셋목록 ①② 파일 기준)
+==================================================
+[대기] 흐린 유닛 44종 고화질판 (AI로 임시 확대해 둠 · 원본이 오면 더 좋아짐)
+[대기] 새 유닛 98종 (일반~영웅 70, 전설 이상 28) → 특히 신화~태초 등급이 얇아요(등급당 2~4종). 고대·태초 신규가 오면 가장 효과가 커요
+[대기] 깨진 몬스터 10종 우선 교체, 보스 38종
+[대기] 전투 맵 배경 10장, 사냥터 배경 3장, 보스 탑·뽑기 배경
+[대기] 내 스킬 아이콘 7종, UI 아이콘(뽑기·전투력·진주 주머니·믹서기·콤보·프로필·자물쇠)
+
+==================================================
+7. 간식 테마
+==================================================
+[받음] 과일 · 바다 해산물 · 오늘의 요리 (11장씩)
+[선택] 더 선명하게 하려면 한 장에 하나씩 1024px로
+
+==================================================
+[추가] 탈것 9종 · 날개 8종 그림 (게임엔 임시 그림으로 이미 탑승 표시됨 → 그림 오면 바로 교체)
+==================================================
+공통 규격
+- 탈것: 1024×1024 정사각, 흰 배경, 오른쪽을 바라보는 옆모습, 등(안장) 위에 사람이 앉을 자리가 비어 있게(탑승자 없이), 발끝이 그림 아래쪽 약 22% 지점
+- 날개: 1024×1024 정사각, 흰 배경, 뒤에서 본 양쪽 날개 한 쌍, 가운데(등에 붙는 곳)가 그림 정중앙
+- 공통 프롬프트 꼬리: cute 3D jelly toy style, glossy soft pastel, chibi proportions, game asset, isolated on pure white background, no text, no character, no shadow on ground
+
+탈것
+ mt1 말랑 젤리 슬라임(일반) / mt2 솜사탕 구름 양(희귀) / mt3 딸기 유니콘(유니크)
+ mt4 버블티 등껍질 거북(영웅) / mt5 구름 아기용(전설) / mt6 별빛 고래 비행선(신화)
+ mt7 황금 사자왕 전차(초월)
+ mt8 흑염 마룡(고대): majestic black dragon mount with crimson flame mane, glowing red eyes, obsidian armor scales, spread bat wings, epic and cool but still glossy toy style
+ mt9 태초의 황금 성룡(태초): legendary holy golden dragon mount, white-gold scales, radiant halo, rainbow light trails, ornate jeweled saddle, the most epic and luxurious
+날개
+ wg1 나비 리본 / wg2 사탕 요정 / wg3 깃털 천사 / wg4 박쥐 마카롱 / wg5 불꽃 피닉스
+ wg6 수정 용 / wg7 은하수 / wg8 태초의 빛
+
+==================================================
+[추가] 주인공 장비 아이콘 (지금은 이모지 임시) — 선택 사항
+==================================================
+- 8부위 × 5단계 모양(등급 2개씩 묶음): 투구·방패·신발·장갑·망토·반지·팔찌·목걸이
+- 각 256×256, 흰 배경, 정면 아이콘, 젤리 장난감 스타일, 단계가 오를수록 장식·빛이 화려하게
+  (1단계 과자/솜사탕 재질 → 5단계 용비늘·보석)
+- 펫 9종은 기존 몬스터 그림을 쓰고 있어서 추가 요청 없음 (전용 펫 그림을 원하면 그때 요청)
+
+==================================================
+[신규 제작 목록 · 2026-12-06 총괄 디렉터 지시] Codex 검수에서 확인된 문제
+==================================================
+- 칠리 화룡: 공격 프레임이 칸 경계에서 잘림 → 다음 신규 에셋 제작 때 공격 칸 여백 확보해 다시 제작
+- 백옥 도올: 공격 프레임이 칸 경계에서 잘림 → 같은 방식으로 다시 제작
+- 구름양(hero_f_jelly): 보류 (이번 영웅 7종 적용 대상 밖)
+- 공통 원칙: 원본 이미지와 캐릭터 고유 ID(파일 이름 키)는 그대로 보존 — 향후 턴제 수집형 원정 콘텐츠와 에셋 공유 가능성 (턴제 콘텐츠는 개발하지 않음)
