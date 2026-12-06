@@ -330,6 +330,8 @@ const MAPS=[
  {n:'눈꽃 체리 설산',bg:['#eaf6ff','#b8dcf5'],road:'#e8eef5',in:'#ffffff',boss:{n:'북극곰 대장',img:'pbear',sk:'shell'}},
  {n:'별빛 과일 궁전',bg:['#e2d4ff','#8a78d8'],road:'#f3e2b5',in:'#f8f4ff',boss:{n:'달빛정령 황제',img:'moon',sk:'stun'}}
 ];
+// 조개 통합(v105e): merge=true면 조개 대신 진주, rate=조개 1개당 진주(꾸미기 가격·퀘스트·미니게임 보상 모두 같은 비율). 기존 조개 보유량도 이 비율로 한 번 전환
+const SHELL_CFG={merge:true,rate:5};
 const DECO=[
  {id:'d1',n:'산호',img:'d_sd_coral1',c:40,b:'coin',v:.03,d:'처치 코인 +3%'},
  {id:'d2',n:'해초',img:'d_sd_kelp',c:40,b:'fruit',v:.05,d:'간식 코인 +5%'},
@@ -467,6 +469,10 @@ const OVF_CFG={t:3.2,lose:.15,warn:.8};
 // 간식 합성 기록·영구 성장(v105d): offset=기간 기준 시간대(분, 한국 +540)
 const REC_CFG={offset:540};
 // steps=[누적 완성 횟수, 공격력 보너스]. 초반은 빨리, 후반은 완만, cap=상한. Codex 곡선(20~35회 최대)은 쓰지 않음 — 시험값, 실제 완성 빈도 측정 후 확정
+// 칭호(v105e): [계정 누적 최종 간식 완성 수, 이름]. 능력치 없음(꾸밈)
+const REC_TITLES=[[10,'간식 견습생'],[50,'간식 요리사'],[100,'간식 장인'],[250,'간식 명인'],[500,'전설의 간식가'],[1000,'신수의 미식가'],[2000,'냠냠 대가']];
 const GROW_CFG={on:true,cap:.05,steps:[[1,.005],[5,.01],[15,.02],[40,.03],[100,.04],[250,.05]]};
 // 설정 프리셋(v105d): 화려하게 / 쾌적하게 / 저사양. 전투 판정에는 영향 없음(그림·소리·연출만)
 const SET_PRESET={fancy:{gfx:'hi',m:{noShake:false,noFlash:false,finLen:'full',dmgNum:'all',rdyOff:false,watch:false}},comfy:{gfx:'mid',m:{noShake:false,noFlash:true,finLen:'short',dmgNum:'key',rdyOff:false,watch:false}},lite:{gfx:'lo',m:{noShake:true,noFlash:true,finLen:'short',dmgNum:'key',rdyOff:false,watch:false}}};
+// 테마 보유 보너스 능력치별 상한(v105e): 현재 합(해산물·요리) 공격력 8%·공속 6%·스킬 충전 10%·간식 코인 20%보다 여유 있게
+const THEME_CAP={dmg:.12,spd:.1,mana:.15,fruit:.3,coin:.15,pearl:.15,crit:.05};

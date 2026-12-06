@@ -50,12 +50,12 @@ function hallPanel(sel,mode){M.fav=M.fav||[];const F=M.hallF=M.hallF||{q:'',g:-1
   <div class="htag">${gBadge(u.g,22)}<span>${GN[u.g]}</span>${own?'':'<i>미보유</i>'}</div><button class="hstar ${fav?'on':''}" id="hfav" aria-label="즐겨찾기">★</button>
   <div class="hname" style="color:${HALL_SKIN.textCol}">${u.n}</div></div>
  <div class="hmodes"><button class="b sm" id="hprev" ${idx<=0?'disabled':''}>‹</button>${HALL_MODES.map(([m,n])=>`<button class="b sm ${m===mode?'yel':''}" id="hm_${m}" ${m==='ult'&&!sks.length?'disabled':''}>${n}</button>`).join('')}<button class="b sm" id="hnext" ${idx>=L.length-1?'disabled':''}>›</button></div>
- <p class="sm" style="margin:2px 0">${mode==='idle'&&!motion?'대기: 원화 호흡 연출(연속 동작 그림 아직 없음)':mode==='atk'?'일반 공격: 전투 그림 컷 재생':mode==='ult'&&sks.length?'필살기: '+sks.map(s=>s.n).join(' · '):''} · <button class="lnk" id="hfull">전체 화면으로 감상</button></p>`:'<p class="sm">조건에 맞는 신수가 없어요</p>'}
+ <p class="sm gd" style="margin:2px 0">${mode==='idle'&&!motion?'대기: 원화 호흡 연출(연속 동작 그림 아직 없음)':mode==='atk'?'일반 공격: 전투 그림 컷 재생':mode==='ult'&&sks.length?'필살기: '+sks.map(s=>s.n).join(' · '):''} · <button class="lnk" id="hfull">전체 화면으로 감상</button></p>`:'<p class="sm">조건에 맞는 신수가 없어요</p>'}
  <div class="hstrip">${L.map(x=>`<button class="hth ${x.id===sel?'on':''} ${M.un.includes(x.id)?'':'no'}" data-hk="${x.id}" style="border-color:${GC[x.g]}"><i id="ht_${x.id}"></i><span>${x.n}</span></button>`).join('')}</div>
  <p class="sm">공개 ${pub.open.length}종${pub.secret?' · 미발견 비밀 '+pub.secret+'종':''} · 보유 ${M.un.filter(k=>U[k]).length}종</p>
  ${u?`<div class="chips"><span>${RC_N[u.rc]}</span><span>${ROLE_N[u.role]}</span><span>${TAGS[u.t].n}</span>${own?`<span>Lv${ulv(sel)}</span>`:''}</div>
  ${u.d?`<div class="cdx"><b>${u.g>=5?'고유 능력':'특징'}</b><small>${u.d}</small></div>`:''}<div class="sks">${(u.sks||[]).map(skLine).join('')}</div>
- ${hallLineage(sel)}${cardRoute(sel)}
+ ${hallLineage(sel)}${rec&&typeof stratCard==='function'?stratCard({title:goal?'조합 목표로 정해 둔 신수':'조합 목표로 정하면',why:'모두 만들기·자동 조합이 이 재료를 다른 조합에 쓰지 않고 지켜요',cons:['재료가 묶여서 다른 조합이 늦어질 수 있어요'],cost:'조합 코인 '+rec.c+' (전투 중 조합)',delta:'재료 '+prog+' 보유',prog:rec.need.filter(n=>M.un.includes(n)).length/rec.need.length}):''}${cardRoute(sel)}
  <div class="segs two"><button class="b ${goal?'yel':'sky'}" id="hgoal" ${rec?'':'disabled'}>${goal?'조합 목표 해제':'조합 목표로'}${rec?' ('+prog+')':''}</button><button class="b sky" id="hdeck">덱 편성·추천</button></div>
  <div class="segs two"><button class="b" id="hcard">${own?'강화·상세':'상세 보기'}</button><button class="b" id="hrw">받을 보상</button></div>`:''}
  <button class="b mint" id="x">닫기</button></div>`);
