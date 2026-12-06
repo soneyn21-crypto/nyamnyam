@@ -246,13 +246,15 @@ function deckPanel(g0,msg){let g=-1;const draw=()=>{const t=myTeam(),tf=teamFull
  const m={lvall:()=>lvAll(()=>deckPanel()),x:()=>{hide();home()},rec:()=>{M.team=bestTeam();saveMeta();SFX.win();msg='가장 센 5명을 넣었어요!';draw()}};[-1,...GN.map((_,i)=>i)].forEach(i=>m['t'+(i+1)]=()=>{g=i;draw()});bind(m)};draw()}
 
 /* ---------- 뽑기 ---------- */
+// 핫픽스: 확률 표기를 실제 값(GACHA)에서 계산 (예전 표기가 실제와 달랐음)
+function gachaOddsText(type){const p=GACHA[type].p,s=p.reduce((a,b)=>a+b,0);return p.map((v,g)=>v>0?GN[g]+' '+(Math.round(v/s*1000)/10)+'%':'').filter(x=>x).join(' · ')}
 function rollGacha(type){const p=GACHA[type].p;let r=Math.random()*p.reduce((a,b)=>a+b,0),g=0;for(;g<p.length;g++){if((r-=p[g])<0)break}g=Math.min(g,p.length-1);
  const pool=UD.filter(u=>u.g===g&&u.g<HID);const u=(pool.length?pool:UD.filter(x=>x.g===g))[Math.floor(Math.random()*(pool.length||1))];
  const isNew=!M.un.includes(u.id);if(isNew)M.un.push(u.id);else M.sh[u.id]=(M.sh[u.id]||0)+SHARD_DUP[u.g];return{k:u.id,isNew}}
 function gachaPanel(){if(AC)bgm('gacha');const draw=()=>show(`<div class="gbg gacha"><i></i><i></i><i></i></div><h2>캡슐 뽑기</h2>
  <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${curHTML()}</div>
- <div class="row"><i class="tkt big"></i><div class="t">뽑기권<small>평범 48% · 비범 28% · 진귀 13% · 영웅 7% · 전설 4%</small></div></div><div class="gbtns">${[1,10].map(n=>`<button class="b" id="gn${n}" ${(n===10?M.tk.n<1:M.tk.n<n)?'disabled':''}>${n===10?Math.max(1,Math.min(10,M.tk.n)):n}회</button>`).join('')}<button class="b yel" id="gnA" ${M.tk.n<2?'disabled':''}>모두 ${M.tk.n}회</button></div>
- <div class="row"><i class="tkt big g"></i><div class="t">고급 뽑기권<small>비범 22% · 진귀 30% · 영웅 30% · 전설 15% · 신수 2.5% · 천상 0.5%</small></div></div><div class="gbtns">${[1,10].map(n=>`<button class="b sky" id="gg${n}" ${(n===10?M.tk.g<1:M.tk.g<n)?'disabled':''}>${n===10?Math.max(1,Math.min(10,M.tk.g)):n}회</button>`).join('')}<button class="b yel" id="ggA" ${M.tk.g<2?'disabled':''}>모두 ${M.tk.g}회</button></div>
+ <div class="row"><i class="tkt big"></i><div class="t">뽑기권<small>${gachaOddsText('n')}</small></div></div><div class="gbtns">${[1,10].map(n=>`<button class="b" id="gn${n}" ${(n===10?M.tk.n<1:M.tk.n<n)?'disabled':''}>${n===10?Math.max(1,Math.min(10,M.tk.n)):n}회</button>`).join('')}<button class="b yel" id="gnA" ${M.tk.n<2?'disabled':''}>모두 ${M.tk.n}회</button></div>
+ <div class="row"><i class="tkt big g"></i><div class="t">고급 뽑기권<small>${gachaOddsText('g')}</small></div></div><div class="gbtns">${[1,10].map(n=>`<button class="b sky" id="gg${n}" ${(n===10?M.tk.g<1:M.tk.g<n)?'disabled':''}>${n===10?Math.max(1,Math.min(10,M.tk.g)):n}회</button>`).join('')}<button class="b yel" id="ggA" ${M.tk.g<2?'disabled':''}>모두 ${M.tk.g}회</button></div>
  <label class="skipt"><input type="checkbox" id="gsk" ${M.gskip?'checked':''}> 캡슐 연출 건너뛰기</label>
  <p class="sm">뽑기권은 3라운드마다·보스를 잡을 때·히든 미션·간식 완성·상점에서 받아요. 이미 있는 유닛은 조각이 되어 강화에 써요. 전설 이상은 뽑기로 얻은 카드만 쓸 수 있어요. 신수·천상은 뽑은 뒤 판 위 조합으로도 불러낼 수 있어요!</p>
  <button class="b mint" id="x">닫기</button>`)||bind({x:()=>{hide();home()},gn1:()=>go('n',1),gn10:()=>go('n',10),gnA:()=>go('n',M.tk.n),gg1:()=>go('g',1),gg10:()=>go('g',10),ggA:()=>go('g',M.tk.g)});{const c=document.getElementById('gsk');if(c)c.onchange=()=>{M.gskip=c.checked;saveMeta()}}
@@ -441,7 +443,7 @@ function endRun(win){if(state!=='play')return;
  state='over';paused=true;store.del(KR());
  const cl=Math.max(0,G.r-(G.boss?1:0)-G.startR+1),pearl=Math.round((cl*6+Math.pow(cl,1.25))*(1+decoV('pearl')));
  const newMaps=Math.floor((G.r-(G.boss?1:0))/100);if(newMaps>M.maps)M.maps=Math.min(10,newMaps);
- M.pearl+=pearl;M.gem+=G.st.gems;M.best=Math.max(M.best,G.r);M.runs++;{const L=LIFE();L.kills+=G.kills||0;L.merges+=G.st.merges||0}qadd('runs',1);qadd('merges',G.st.merges);qadd('summons',G.st.summons);qadd('bosses',G.st.bosses);saveMeta();
+ M.pearl+=pearl;M.gem+=Math.max(0,(G.st.gems||0)-(G.st.gemsPaid||0));M.best=Math.max(M.best,G.r);M.runs++;{const L=LIFE();L.kills+=G.kills||0;L.merges+=G.st.merges||0}qadd('runs',1);qadd('merges',G.st.merges);qadd('summons',G.st.summons);qadd('bosses',G.st.bosses);saveMeta();
  win?SFX.vic():SFX.boom();
  show(`<span id="big"></span><h2>${win?'1000라운드 정복!':G&&G.dailyWin?'오늘의 도전 성공!':'서리꾼에게 간식을 뺏겼어요'}</h2><p>라운드 <b>${G.r}</b> · 처치 <b>${fmt(G.kills)}</b></p>${mvpHTML()}${G.st.eq?`<p class="sm">${icH("shield","s")} 장비 ${G.st.eq}개 획득 · 최고 <b style="color:${GC[G.st.eqBest]}">${gnH(G.st.eqBest)}</b> (캐릭터 › 장비)</p>`:''}${G.daily?(G.dailyWin?`<div class="row" style="background:#fefbf4"><div class="t">${icH("star","s")} 오늘의 도전 성공!<small>${G.dailyFirst?'진주 +300 · 보석 +5 · 뽑기권 +2'+(G.dailyPet?' · '+G.dailyPet:''):'오늘 보상은 이미 받았어요 (내일 새 도전!)'}</small></div></div>`:`<p class="sm">오늘의 도전: 30라운드까지 버티면 성공이에요</p>`):''}
  <div class="row"><img class="ic" src="${src('u_rw_coin')}" alt=""><div class="t">진주 +${fmt(pearl)}<small>깬 라운드 ${cl}</small></div></div>${G.st.gems?`<div class="row"><img class="ic" src="${src('ui_gem')}" alt=""><div class="t">보석 +${G.st.gems}</div></div>`:''}
