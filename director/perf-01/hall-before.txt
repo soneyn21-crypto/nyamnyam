@@ -1,0 +1,31 @@
+FAIL static art stops repainting after it loads — Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL static art waits for image completion without a polling loop — Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL failed static image does not keep an animation loop alive — Expected values to be strictly equal:
+
+1 !== 0
+
+PASS normal idle retains exactly one loop and clears references on exit
+FAIL low-effects idle is static but still loads the artwork — Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL detached animated canvas releases the loop and images — Expected values to be strictly equal:
+
+1 !== 0
+
+PASS late image completion cannot restart a cleared viewer
+FAIL switching units ignores the previous image completion — Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL empty hall filter closes the previous viewer — Expected values to be strictly equal:
+
+1 !== 0
+
+{"tests":9,"passed":2,"failed":7}

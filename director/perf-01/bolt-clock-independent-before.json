@@ -1,0 +1,86 @@
+[
+  {
+    "speed": 1,
+    "hitStop": 0,
+    "realSeconds": 10,
+    "emitted": 1,
+    "after2Seconds": {
+      "remaining": 0,
+      "ages": []
+    },
+    "after10Seconds": {
+      "remaining": 0,
+      "ages": []
+    },
+    "strokes": 5,
+    "visualRandomCalls": 12,
+    "gameRandomCalls": 0,
+    "gameStateUnchanged": true
+  },
+  {
+    "speed": 1,
+    "hitStop": 0.1,
+    "realSeconds": 10,
+    "emitted": 1,
+    "after2Seconds": {
+      "remaining": 1,
+      "ages": [
+        0.13333333333333153
+      ]
+    },
+    "after10Seconds": {
+      "remaining": 1,
+      "ages": [
+        0.1333333333334119
+      ]
+    },
+    "strokes": 3000,
+    "visualRandomCalls": 7200,
+    "gameRandomCalls": 0,
+    "gameStateUnchanged": true
+  },
+  {
+    "speed": 3,
+    "hitStop": 0,
+    "realSeconds": 10,
+    "emitted": 3,
+    "after2Seconds": {
+      "remaining": 0,
+      "ages": []
+    },
+    "after10Seconds": {
+      "remaining": 0,
+      "ages": []
+    },
+    "strokes": 15,
+    "visualRandomCalls": 36,
+    "gameRandomCalls": 0,
+    "gameStateUnchanged": true
+  },
+  {
+    "speed": 3,
+    "hitStop": 0.1,
+    "realSeconds": 10,
+    "emitted": 3,
+    "after2Seconds": {
+      "remaining": 3,
+      "ages": [
+        0.13333333333333153,
+        0.13333333333333153,
+        0.13333333333333153
+      ]
+    },
+    "after10Seconds": {
+      "remaining": 3,
+      "ages": [
+        0.1333333333334119,
+        0.1333333333334119,
+        0.1333333333334119
+      ]
+    },
+    "strokes": 9000,
+    "visualRandomCalls": 21600,
+    "gameRandomCalls": 0,
+    "gameStateUnchanged": true
+  }
+]

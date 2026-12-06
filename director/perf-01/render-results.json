@@ -1,0 +1,37 @@
+{
+  "monsterRenderCases": 24,
+  "allDrawingCommandsEqual": true,
+  "monsterStateUnchanged": true,
+  "summary": [
+    {
+      "monsters": 80,
+      "status": false,
+      "beforePathCalls": 828,
+      "afterPathCalls": 80,
+      "drawingCommandsEqual": true
+    },
+    {
+      "monsters": 80,
+      "status": true,
+      "beforePathCalls": 828,
+      "afterPathCalls": 105,
+      "drawingCommandsEqual": true
+    }
+  ],
+  "idleCanvas": {
+    "before": {
+      "idleFills": 120,
+      "resizeFills": 1,
+      "playFills": 120,
+      "returnFills": 120,
+      "restoredFills": 1
+    },
+    "after": {
+      "idleFills": 1,
+      "resizeFills": 1,
+      "playFills": 120,
+      "returnFills": 1,
+      "restoredFills": 1
+    }
+  }
+}

@@ -1,0 +1,10 @@
+PASS static art stops repainting after it loads
+PASS static art waits for image completion without a polling loop
+PASS failed static image does not keep an animation loop alive
+PASS normal idle retains exactly one loop and clears references on exit
+PASS low-effects idle is static but still loads the artwork
+PASS detached animated canvas releases the loop and images
+PASS late image completion cannot restart a cleared viewer
+PASS switching units ignores the previous image completion
+PASS empty hall filter closes the previous viewer
+{"tests":9,"passed":9,"failed":0}

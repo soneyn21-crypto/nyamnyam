@@ -1,0 +1,49 @@
+{
+  "date_kst": "2026-12-06",
+  "source_repository": "soneyn21-crypto/nyamnyam",
+  "source_ref": "exp/v104",
+  "source_commit": "7613fcb08ba458d7ddfcf0fb0f70c59b4d1c8fc0",
+  "status": "source_regressions_passed; browser_device_and_latest_local_integration_pending",
+  "modified_files": {
+    "game.js": {
+      "before_sha256": "1ba1377b17da07ec3f99173ca0567efb3557a2db45b18682b2ad868a1fc4718a",
+      "after_sha256": "0d2782bcc0cc579f663eee0175e9c6ebc17f6abb81a1aa59dfabf7999bb841ad"
+    },
+    "home.js": {
+      "before_sha256": "ba213e4aff13c8b20e264f0fdd974e3a2869257728bcd62443852cb18fda04f1",
+      "after_sha256": "caec73a49190c25a1ed39ce442cb5f520c727d1304d9935760a780ae94277478"
+    },
+    "hall.js": {
+      "before_sha256": "935f1fc8005e2c351237df7341bdb04b870622cc7e5d8cd2260acd8ae1cd4d09",
+      "after_sha256": "a19798ab7ec8b00dd9d56661149e75d14062f415c85b761c480e1ab9effc5bc8"
+    }
+  },
+  "patch_sha256": "fb16886520da56acfb138912eccdfb9910268bc052756c877bb7e17abfc6a4ce",
+  "patch_applied_to_baseline_and_exact_match": true,
+  "artifact_sha256": {
+    "README.md": "41758aa8062f785062c529434af938732d9a7cab9f1104e0ae061b1dcf6bbcce",
+    "check_perf.py": "914b5304992170fcacd23fad29e59808c3228e0a0df03a6719e540c0f7d3918d",
+    "hall-lifecycle.test.cjs": "873209d8ea655f9965d4f4591e0bda38d0983c480f8126ca11463d27d5d92cf2",
+    "render-work.test.cjs": "c731962e86c2a584deb52b2a2c52690d91737df8f6e0b78768ce89f711092345",
+    "home-actual-stats.test.cjs": "9ebf71975d9f89b8111e000e63de9fd8bf01efeeec8bd213c17b17eb01125636",
+    "bolt-clock-independent.test.cjs": "b5ee2caeb4b1863a8e6aff0d7c76f64dd55352cdf70d43585a13a4aa523c2232",
+    "bolt-clock-regression.test.cjs": "21674c95a17ac2cfad16e37be2e919bc0ab3e7b951b40ebce4f05281d64284a3",
+    "hall-before.txt": "746de4df14aaa5c470c1b443affdb746b9ac9e28b477eadbfd25c37afc0d613f",
+    "hall-after.txt": "c3deef6ad6b02e1e7b29f15be20fd2d991709732aab14980eb5895830f386f9b",
+    "render-results.json": "97a01207cedb1c7caf5590fea0b2977e5d2abe746310a118fb4631787ae9c478",
+    "home-actual-stats-results.jsonl": "2e5cd38219fdf111e66ec99bc0d58c2f3a11145bfd124e244d0163bedd2f1473",
+    "bolt-clock-independent-before.json": "ea7c546626287a2e6875ca8ff211a26f544b0b714015179ce482e095a0107f69",
+    "bolt-clock-independent-after.json": "2cfcd5bbbf799708197e652e1e1ebe315852e7052d0af7d1a32c47f0799b69a8",
+    "bolt-clock-regression-results.json": "518b2cb646785c8a82742bf643d9563f98a99c718cefc1b34c0b2ccce6cb6d92",
+    "verification.log": "9b419f2abc2683cc68d1edd02536b12f1a7b486a97a36e1eb0df714d13080e12"
+  },
+  "test_scope": {
+    "bolt_lifecycle_conditions": 14,
+    "monster_render_conditions": 24,
+    "hall_lifecycle_conditions": 9,
+    "lobby_actual_stats_scenarios": 2,
+    "fps_measured": false,
+    "pixel_screenshots_compared": false,
+    "public_deployed": false
+  }
+}

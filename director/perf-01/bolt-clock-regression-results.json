@@ -1,0 +1,218 @@
+{
+  "tests": 14,
+  "passed": 14,
+  "failed": 0,
+  "method": "actual update/drawPSFx/drawBolts with synthetic logicStep emissions and mocked canvas; not FPS or full combat verification",
+  "rows": [
+    {
+      "name": "seeded speed1 stop0",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 57,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "seeded speed1 stop0.1",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 57,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "seeded speed3 stop0",
+      "emitted": 3,
+      "maxAlive": 3,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 171,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "seeded speed3 stop0.1",
+      "emitted": 3,
+      "maxAlive": 3,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 171,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "zero seed stop0",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 57,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "zero seed stop0.1",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 57,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "legacy speed1 stop0",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 21,
+      "firstExpiredFrame": 22,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 0,
+        "legacy": 44
+      },
+      "visualRandomCalls": 264,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "legacy speed1 stop0.1",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 28,
+      "firstExpiredFrame": 29,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 0,
+        "legacy": 58
+      },
+      "visualRandomCalls": 348,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "legacy speed3 stop0",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 21,
+      "firstExpiredFrame": 22,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 0,
+        "legacy": 44
+      },
+      "visualRandomCalls": 264,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "legacy speed3 stop0.1",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 28,
+      "firstExpiredFrame": 29,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 0,
+        "legacy": 58
+      },
+      "visualRandomCalls": 348,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "mixed queue speed1",
+      "emitted": 3,
+      "maxAlive": 3,
+      "lastAliveFrame": 28,
+      "firstExpiredFrame": 29,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 114,
+        "legacy": 58
+      },
+      "visualRandomCalls": 348,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "mixed queue speed3",
+      "emitted": 3,
+      "maxAlive": 3,
+      "lastAliveFrame": 28,
+      "firstExpiredFrame": 29,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 114,
+        "legacy": 58
+      },
+      "visualRandomCalls": 348,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "repeated synthetic ultimate bursts speed1",
+      "emitted": 240,
+      "maxAlive": 16,
+      "lastAliveFrame": 366,
+      "firstExpiredFrame": 367,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 13680,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "repeated synthetic ultimate bursts speed3",
+      "emitted": 720,
+      "maxAlive": 48,
+      "lastAliveFrame": 366,
+      "firstExpiredFrame": 367,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 41040,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    }
+  ]
+}

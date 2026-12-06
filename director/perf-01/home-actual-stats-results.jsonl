@@ -1,0 +1,2 @@
+{"scenario":"actual stats functions and gear cache","frames":900,"beforeBonusCalls":4535,"afterBonusCalls":85,"accountStateEqual":true,"saveSequenceEqual":true,"randomCallsEqual":true}
+{"scenario":"unit/equipment/pet stats change with actual cache invalidation","frames":900,"beforeBonusCalls":4535,"afterBonusCalls":80,"accountStateEqual":true,"saveSequenceEqual":true,"randomCallsEqual":true}

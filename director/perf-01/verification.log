@@ -1,0 +1,304 @@
+Baseline hall: expected regression failures
+FAIL static art stops repainting after it loads — Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL static art waits for image completion without a polling loop — Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL failed static image does not keep an animation loop alive — Expected values to be strictly equal:
+
+1 !== 0
+
+PASS normal idle retains exactly one loop and clears references on exit
+FAIL low-effects idle is static but still loads the artwork — Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL detached animated canvas releases the loop and images — Expected values to be strictly equal:
+
+1 !== 0
+
+PASS late image completion cannot restart a cleared viewer
+FAIL switching units ignores the previous image completion — Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL empty hall filter closes the previous viewer — Expected values to be strictly equal:
+
+1 !== 0
+
+{"tests":9,"passed":2,"failed":7}
+Candidate hall
+PASS static art stops repainting after it loads
+PASS static art waits for image completion without a polling loop
+PASS failed static image does not keep an animation loop alive
+PASS normal idle retains exactly one loop and clears references on exit
+PASS low-effects idle is static but still loads the artwork
+PASS detached animated canvas releases the loop and images
+PASS late image completion cannot restart a cleared viewer
+PASS switching units ignores the previous image completion
+PASS empty hall filter closes the previous viewer
+{"tests":9,"passed":9,"failed":0}
+Rendering equivalence and removed work
+{
+  "monsterRenderCases": 24,
+  "allDrawingCommandsEqual": true,
+  "monsterStateUnchanged": true,
+  "summary": [
+    {
+      "monsters": 80,
+      "status": false,
+      "beforePathCalls": 828,
+      "afterPathCalls": 80,
+      "drawingCommandsEqual": true
+    },
+    {
+      "monsters": 80,
+      "status": true,
+      "beforePathCalls": 828,
+      "afterPathCalls": 105,
+      "drawingCommandsEqual": true
+    }
+  ],
+  "idleCanvas": {
+    "before": {
+      "idleFills": 120,
+      "resizeFills": 1,
+      "playFills": 120,
+      "returnFills": 120,
+      "restoredFills": 1
+    },
+    "after": {
+      "idleFills": 1,
+      "resizeFills": 1,
+      "playFills": 120,
+      "returnFills": 1,
+      "restoredFills": 1
+    }
+  }
+}
+Ultimate lightning lifecycle regression
+{
+  "tests": 14,
+  "passed": 14,
+  "failed": 0,
+  "method": "actual update/drawPSFx/drawBolts with synthetic logicStep emissions and mocked canvas; not FPS or full combat verification",
+  "rows": [
+    {
+      "name": "seeded speed1 stop0",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 57,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "seeded speed1 stop0.1",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 57,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "seeded speed3 stop0",
+      "emitted": 3,
+      "maxAlive": 3,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 171,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "seeded speed3 stop0.1",
+      "emitted": 3,
+      "maxAlive": 3,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 171,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "zero seed stop0",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 57,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "zero seed stop0.1",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 18,
+      "firstExpiredFrame": 19,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 57,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "legacy speed1 stop0",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 21,
+      "firstExpiredFrame": 22,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 0,
+        "legacy": 44
+      },
+      "visualRandomCalls": 264,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "legacy speed1 stop0.1",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 28,
+      "firstExpiredFrame": 29,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 0,
+        "legacy": 58
+      },
+      "visualRandomCalls": 348,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "legacy speed3 stop0",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 21,
+      "firstExpiredFrame": 22,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 0,
+        "legacy": 44
+      },
+      "visualRandomCalls": 264,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "legacy speed3 stop0.1",
+      "emitted": 1,
+      "maxAlive": 1,
+      "lastAliveFrame": 28,
+      "firstExpiredFrame": 29,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 0,
+        "legacy": 58
+      },
+      "visualRandomCalls": 348,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "mixed queue speed1",
+      "emitted": 3,
+      "maxAlive": 3,
+      "lastAliveFrame": 28,
+      "firstExpiredFrame": 29,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 114,
+        "legacy": 58
+      },
+      "visualRandomCalls": 348,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "mixed queue speed3",
+      "emitted": 3,
+      "maxAlive": 3,
+      "lastAliveFrame": 28,
+      "firstExpiredFrame": 29,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 114,
+        "legacy": 58
+      },
+      "visualRandomCalls": 348,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "repeated synthetic ultimate bursts speed1",
+      "emitted": 240,
+      "maxAlive": 16,
+      "lastAliveFrame": 366,
+      "firstExpiredFrame": 367,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 13680,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    },
+    {
+      "name": "repeated synthetic ultimate bursts speed3",
+      "emitted": 720,
+      "maxAlive": 48,
+      "lastAliveFrame": 366,
+      "firstExpiredFrame": 367,
+      "remaining": 0,
+      "strokes": {
+        "seeded": 41040,
+        "legacy": 0
+      },
+      "visualRandomCalls": 0,
+      "gameRandomCalls": 0,
+      "invalidCoordinates": 0
+    }
+  ]
+}
+Lobby actual stats and cache equivalence
+{"scenario":"actual stats functions and gear cache","frames":900,"beforeBonusCalls":4535,"afterBonusCalls":85,"accountStateEqual":true,"saveSequenceEqual":true,"randomCallsEqual":true}
+{"scenario":"unit/equipment/pet stats change with actual cache invalidation","frames":900,"beforeBonusCalls":4535,"afterBonusCalls":80,"accountStateEqual":true,"saveSequenceEqual":true,"randomCallsEqual":true}
+PASS: bounded source-level regressions. Browser/device verification remains required.
