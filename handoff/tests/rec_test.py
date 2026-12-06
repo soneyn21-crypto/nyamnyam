@@ -5,7 +5,7 @@ R=[]
 def ok(n,c,d=''):R.append((n,bool(c),str(d)[:300]));print('OK ' if c else 'XX ',n,str(d)[:300])
 FIN="""(o)=>{const G=__G();for(let j=0;j<(o.n||5);j++)spawnOne();G.fruits=[{t:10,x:200,y:500,vx:0,vy:0,r:FD[10].r,age:1,ov:0,sq:0}];G.basketN=(G.basketN||0)+1;blender('시험',true);const b=G.blend;for(let q=0;q<400&&G.blend;q++)update(1/30);return b.id}"""
 with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page(viewport={'width':360,'height':780});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':360,'height':780});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]));pg.on('console',lambda m:errs.append('console:'+m.text[:150]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
     pg.goto('http://localhost:8765/index.html');pg.wait_for_timeout(2500)
     try:pg.get_by_text('주형').last.click(timeout=2500)
     except:pass
@@ -36,6 +36,8 @@ with sync_playwright() as p:
     pg.screenshot(path='/home/claude/diag/shots/rec_panel_360.png',full_page=False)
     ow=E("()=>{const e=document.querySelector('.rec');return e?e.scrollWidth<=e.clientWidth+1:false}")
     ok('기록실 표시(360px, 가로 넘침 없음, 가상 순위 없음)','간식 기록실' in html and ow and '서버 준비 후' in html,html[:200])
+    tt=E("()=>{const r=M.rec;const t0=r.tot;r.tot=249;M.wld.pve.fin=300;const b=growBonus('pve');const x=[recTitle(9),recTitle(10),recTitle(260)];r.tot=t0;M.wld.pve.fin=2;return {b,x}}")
+    ok('상한(5%) 뒤에도 기록 계속·칭호(능력치 없음)',tt['b']==0.05 and tt['x'][0] is None and tt['x'][1][1]=='간식 견습생' and tt['x'][2][1]=='간식 명인',tt)
     ok('오류 없음',not errs,errs[:3])
     b.close()
 json.dump([{'항목':n,'통과':c,'값':d} for n,c,d in R],open('/home/claude/diag/rec_result.json','w'),ensure_ascii=False,indent=1)

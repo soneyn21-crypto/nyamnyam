@@ -2,7 +2,7 @@
 import sys,os,shutil,re
 src,dst=sys.argv[1],sys.argv[2]
 b=os.path.join(dst,'beta');os.makedirs(b,exist_ok=True)
-for f in ['ui.js','save.js','data.js','eq.js','game.js','home.js','tb.js','char.js','forge.js','ufx.js','ult_registry.js','ult_remaster.js','ult_adapter.js','fin_core.js','hall.js']:shutil.copy(os.path.join(src,f),b)
+for f in ['ui.js','save.js','data.js','eq.js','game.js','home.js','tb.js','char.js','forge.js','ufx.js','ult_registry.js','ult_remaster.js','ult_adapter.js','ult_six_registry.js','ult_six.js','fin_core.js','hall.js','grow.js','sec_save.js']:shutil.copy(os.path.join(src,f),b)
 h=open(os.path.join(src,'index.html'),encoding='utf-8').read()
 h=h.replace('url(a/','url(../a/')
 h=h.replace('<script src="av.js"></script>','<script>window.SAVE_NS="b";window.ASSET_BASE="../";</script>\n<script src="../av.js"></script>',1)
@@ -40,6 +40,11 @@ if os.path.isdir(gx):
     od=os.path.join(b,'gfx');os.makedirs(od,exist_ok=True);gv={}
     for x in sorted(os.listdir(gx)):
         if x.endswith('.webp'):shutil.copy(os.path.join(gx,x),od);gv['a/'+x]='gfx/'+x+'?'+_h.sha256(open(os.path.join(gx,x),'rb').read()).hexdigest()[:8]
+    sx=os.path.join(src,'snd_rm')
+    if os.path.isdir(sx):
+        sd=os.path.join(b,'snd_rm');os.makedirs(sd,exist_ok=True)
+        for x in sorted(os.listdir(sx)):
+            if x.endswith('.mp3'):shutil.copy(os.path.join(sx,x),sd);gv['s/'+x]='snd_rm/'+x+'?'+_h.sha256(open(os.path.join(sx,x),'rb').read()).hexdigest()[:8]
     h=open(os.path.join(b,'index.html'),encoding='utf-8').read()
     h=h.replace('<script src="ui.js"></script>','<script>window.AOVR=Object.assign(window.AOVR||{},'+json.dumps(gv)+');</script>\n<script src="ui.js"></script>',1)
     open(os.path.join(b,'index.html'),'w',encoding='utf-8').write(h);print('gfx',len(gv))

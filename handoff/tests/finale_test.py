@@ -13,7 +13,7 @@ SET="""(o)=>{M.tut=1;M.lowfx=!!o.low;hide();seedGR(o.seed);__D.newRun(1);__D.pla
  window.kill=ok0;
  return {dur:+dur.toFixed(2),killed:G.kills-kills0,killCalls,coinGain:Math.round(G.coins-coins0),bossAlive:bs.hp>0,bossLoss:+((o.bossHp||1e6)-Math.max(0,bs.hp)).toFixed(0),blendDone:G.blend===null,pauseAfter:!!G.finPause,pausedMove,fin:G.st.fin,finKill:G.st.finKill,left:T0.filter(m=>m.hp>0).length,rc:(G.st.finRc||[]).length,gs:_gs}}"""
 with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]));pg.on('console',lambda m:errs.append('console:'+m.text[:150]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
     pg.goto(URL);pg.wait_for_timeout(2500)
     try:pg.get_by_text('주형').last.click(timeout=2500)
     except:pass

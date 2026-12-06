@@ -1,0 +1,17 @@
+{
+  "localVersion": "v101",
+  "expectedVersion": "v101",
+  "publishedVersion": null,
+  "warnings": [],
+  "mode": "smoke",
+  "security": "review",
+  "rights": "blocked",
+  "mobile": "smoke_only",
+  "releaseCheck": "blocked",
+  "game": "격리된 읽기 전용 v101 분석 복제본",
+  "unverifiedRights": 657,
+  "mobileGate": [
+    "버전 또는 전체 회귀 모드 불일치",
+    "9개 전투 시나리오 또는 측정 시간 미달"
+  ]
+}

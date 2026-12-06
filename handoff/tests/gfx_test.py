@@ -5,7 +5,7 @@ R=[];O='/home/claude/diag/shots/'
 import os;os.makedirs(O,exist_ok=True)
 def ok(n,c,d=''):R.append((n,bool(c),str(d)[:300]));print('OK ' if c else 'XX ',n,str(d)[:300])
 with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]));pg.on('console',lambda m:errs.append('console:'+m.text[:150]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
     bad=[];pg.on('response',lambda r:bad.append(r.url) if r.status>=400 else None)
     pg.goto('http://localhost:8768/beta/index.html');pg.wait_for_timeout(2500)
     try:pg.get_by_text('주형').last.click(timeout=2500)
@@ -19,8 +19,8 @@ with sync_playwright() as p:
     st=E("""()=>{const G=__G();return G.cells.map((c,i)=>c?{k:c.k,w:c.w||1,h:c.h||1,el:uElem(c.k),img:!!(uElem(c.k)&&gxIm('fx_circle_'+uElem(c.k)))}:null).filter(x=>x)}""")
     ok('거대 신수 바닥에 속성 마법진 표시',all(s['img'] for s in st if s['w']*s['h']>=2) and any(s['w']*s['h']>=2 for s in st),st)
     pg.screenshot(path=O+'gfx_giant_floor.png')
-    r=E("""async()=>{const G=__G();const m=G.mons[0];m.shield=50;m.shMax=50;hurt(m,80,null,null,true);G.mons.slice(1,6).forEach(m=>hurt(m,m.hp+1,null,null,true));
-      for(let j=0;j<3;j++)spawnBossNow&&spawnBossNow();const types=new Set((G.mvfx||[]).map(e=>e.t));return {n:(G.mvfx||[]).length,types:[...types]}}""") if E("()=>typeof spawnBossNow!=='undefined'") else E("""()=>{const G=__G();const m=G.mons[0];m.shield=50;m.shMax=50;hurt(m,80,null,null,true);G.mons.slice(1,6).forEach(m=>hurt(m,m.hp+1,null,null,true));G.boss=G.mons.filter(m=>m.hp>0).pop();const types=new Set((G.mvfx||[]).map(e=>e.t));return {n:(G.mvfx||[]).length,types:[...types]}}""")
+    r=E("""async()=>{const G=__G();const m=G.mons.find(x=>!(MT[x.k]&&MT[x.k].shell))||G.mons[0];m.shield=50;m.shMax=50;hurt(m,80,null,null,true);G.mons.slice(1,6).forEach(m=>hurt(m,m.hp+1,null,null,true));
+      for(let j=0;j<3;j++)spawnBossNow&&spawnBossNow();const types=new Set((G.mvfx||[]).map(e=>e.t));return {n:(G.mvfx||[]).length,types:[...types]}}""") if E("()=>typeof spawnBossNow!=='undefined'") else E("""()=>{const G=__G();const m=G.mons.find(x=>!(MT[x.k]&&MT[x.k].shell))||G.mons[0];m.shield=50;m.shMax=50;hurt(m,80,null,null,true);G.mons.slice(1,6).forEach(m=>hurt(m,m.hp+1,null,null,true));G.boss=G.mons.filter(m=>m.hp>0).pop();if(G.boss&&!G.boss.boss)G.boss.boss={n:'시험 보스'};const types=new Set((G.mvfx||[]).map(e=>e.t));return {n:(G.mvfx||[]).length,types:[...types]}}""")
     pg.wait_for_timeout(120);pg.screenshot(path=O+'gfx_mon_vfx.png')
     t2=E("()=>[...new Set((__G().mvfx||[]).map(e=>e.t))]")
     ok('몬스터 효과: 피격·보호막 파열·보스 등장 재생(처치 시트는 비교 후 보류)',{'hit','shield_break'}<=set(r['types']) and 'defeat' not in set(r['types']) and 'boss_gate' in t2,(r,t2))

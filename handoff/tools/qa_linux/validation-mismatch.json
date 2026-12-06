@@ -1,0 +1,14 @@
+{
+  "localVersion": "v101",
+  "expectedVersion": "v105d",
+  "publishedVersion": null,
+  "warnings": [
+    "기대 버전 v105d / 실제 v101 · 버전 불일치로 검사 보류"
+  ],
+  "mode": "audit",
+  "security": "not_run",
+  "rights": "not_run",
+  "mobile": "not_run",
+  "releaseCheck": "blocked",
+  "game": "격리된 읽기 전용 v101 분석 복제본"
+}

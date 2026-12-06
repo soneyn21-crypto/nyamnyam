@@ -4,7 +4,7 @@ import json,time
 URL='http://localhost:8765/index.html';K='fd2_meta_주형';R=[]
 def ok(name,cond,info=''):R.append((name,bool(cond),info));print(('통과' if cond else '실패'),name,info)
 def openp(ctx,click=True):
-    pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]));pg.goto(URL);pg.wait_for_timeout(2200)
+    pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]));pg.on('console',lambda m:errs.append('console:'+m.text[:150]) if m.type=='error' and 'Failed to load resource' not in m.text else None);pg.goto(URL);pg.wait_for_timeout(2200)
     if click:
         try:pg.get_by_text('주형').last.click(timeout=2500)
         except:pass
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     old={"pearl":43210,"gem":77,"shell":3,"un":["u01","u02","u63"],"lv":{"u01":5},"deck":[["u01"],["u11"],["A39"],["u21"],["u32"]],"tk":{"n":3,"g":1},"sh":{},"best":150,"maps":1,"found":[],"deco":[],"q":"hi","ach":[],"mini":{"day":"","n":0},"runs":20,"seenMon":{},"mute":False,"bonus1":1,"themes":["fruit"]}
     pg.evaluate("([k,o])=>{localStorage.clear();localStorage.setItem('fd_prof',JSON.stringify('주형'));localStorage.setItem(k,JSON.stringify(o))}",[K,old])
     pg2=openp(c);pg.close();v=pg2.evaluate("()=>{const M=__D.M();return [M.pearl,M.gem,M.best,typeof M.q,M.gq,M.un.includes('u63')]}")
-    ok('5 v101 저장 그대로 읽힘(재화·기록·카드)',v[0]==43210 and v[1]==77 and v[2]==150 and v[5],str(v))
+    ok('5 v101 저장 그대로 읽힘(재화·기록·카드, 조개 3 → 진주 +15 통합)',v[0]==43210+3*5 and v[1]==77 and v[2]==150 and v[5],str(v))
     ok('5 예전 화질값 → 퀘스트 칸 정리',v[3]=='object')
     pg2.wait_for_timeout(500);pg2.evaluate("()=>saveMeta()");ok('5 새 형식(버전·확인값)으로 올라감',json.loads(ls(pg2,K)).get('sv')==1 and ls(pg2,K+'__h') is not None)
     ok('5 되돌려도 읽히는 형식 유지(일반 JSON)',isinstance(json.loads(ls(pg2,K)),dict) and 'pearl' in json.loads(ls(pg2,K)));c.close()

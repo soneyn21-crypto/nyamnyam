@@ -9,7 +9,7 @@ JS=r"""async(cfg)=>{
  M.tut=1;M.autoPS=true;M.autoCraft=cfg.ac||'ask';M.goal=null;M.heroJob='pat';
  if(cfg.meta){M.un=UD.filter(u=>u.g<=(cfg.maxg!=null?cfg.maxg:(cfg.all?8:4))).map(u=>u.id);M.un.forEach(k=>M.lv[k]=cfg.meta);const h=cfg.hero||0;M.hero={atk:h,spd:Math.min(30,h),crit:Math.min(25,h),hatk:h,coin:Math.min(20,h),en:Math.min(20,h)}}
  window.__un0=M.un.slice();if(cfg.fg&&typeof FGC!=='undefined')for(const k in cfg.fg){if(typeof cfg.fg[k]==='object'&&!Array.isArray(cfg.fg[k]))Object.assign(FGC[k],cfg.fg[k]);else FGC[k]=cfg.fg[k]}
- if(cfg.board&&typeof BOARD_CFG!=='undefined')Object.assign(BOARD_CFG,cfg.board);hide();__D.newRun(1);__D.play();if(cfg.speed){speed=cfg.speed}if(cfg.fc){SPEED_CFG.fruitComp=cfg.fc}const G=__G();G.cnt=0;G.auto=true;
+ if(cfg.board&&typeof BOARD_CFG!=='undefined')Object.assign(BOARD_CFG,cfg.board);if(cfg.fin&&typeof FIN_CFG!=='undefined'){if(cfg.fin.on!=null)FIN_CFG.on=cfg.fin.on;if(cfg.fin.boss!=null)FIN_CFG.cfg.bossFraction=cfg.fin.boss;if(cfg.fin.len){M.finLen=cfg.fin.len}if(typeof FINM!=='undefined')FINM=null}if(cfg.life!=null&&typeof LIFE==='function')LIFE().finDone=cfg.life;hide();__D.newRun(1);__D.play();if(cfg.speed){speed=cfg.speed}if(cfg.fc){SPEED_CFG.fruitComp=cfg.fc}const G=__G();G.cnt=0;G.auto=true;
  const pickGoal=()=>{if(!cfg.goal)return;const L=RECIPES.filter(r=>recipeOK(r)&&!r.hid&&U[r.k].g===cfg.goal&&!G.cells.some(c=>c&&c.k===r.k));if(L.length)M.goal=L[Math.floor(BR()*L.length)].k};pickGoal();
  const ev=[],src={v:'other'};const wrapS=(n,tag)=>{const o=window[n];if(typeof o!=='function')return;window[n]=function(){const p=src.v;src.v=tag;try{return o.apply(this,arguments)}finally{src.v=p}}};
  wrapS('craftFree','craft');wrapS('craft','craft');wrapS('fgFire','gauge');wrapS('summon','summon');wrapS('dyeUnit','dye');
@@ -37,7 +37,7 @@ JS=r"""async(cfg)=>{
   mythDmg:+(myD/tot*100).toFixed(1),full:+(full/samples*100).toFixed(1),blocked:+(blocked/samples*100).toFixed(1),rich:+(rich/samples*100).toFixed(1),
   fruitCoin:Math.round(src2.fruit),incomeAll:Math.round(inc),merges:G.st.merges||0,kills:G.kills||0,fruitPct:inc?+(src2.fruit/inc*100).toFixed(1):null,sumSpend:Math.round(spent.sum),coinsLeft:Math.round(G.coins),bosses:G.st.bosses,crafts:G.st.crafts||0,
   top1:top.length?+(top[0][1]/tot*100).toFixed(1):0,top3:+(top.slice(0,3).reduce((a,x)=>a+x[1],0)/tot*100).toFixed(1),pearl:Math.round(Math.max(0,G.r-1)*6+Math.pow(Math.max(0,G.r-1),1.25)),
-  r10:null,giantDmg:+(gD/tot*100).toFixed(1),lowDmg:+(lowD/tot*100).toFixed(1),cells:typeof NC==='function'?NC():20,waitMax:window.__wmax||0,jack:X.jack,combo:X.combo,comboCoin:Math.round(X.comboCoin),cannon:Math.round(X.cannon),cannonN:X.cannonN,gtk:G.st.gtk||0,basket:G.basketN||0,finN:G.st.fin||0,tkN:G.st.tk||0,gems:G.st.gems||0,newCards:M.un.filter(k=>!window.__un0.includes(k)).map(k=>k+':g'+U[k].g)}}"""
+  r10:null,giantDmg:+(gD/tot*100).toFixed(1),lowDmg:+(lowD/tot*100).toFixed(1),cells:typeof NC==='function'?NC():20,waitMax:window.__wmax||0,jack:X.jack,combo:X.combo,comboCoin:Math.round(X.comboCoin),cannon:Math.round(X.cannon),cannonN:X.cannonN,gtk:G.st.gtk||0,basket:G.basketN||0,finN:G.st.fin||0,finKills:G.st.finKills||0,finBossKill:G.st.finBK||0,finBossDmg:Math.round(G.st.finBD||0),finPauseSec:+(G.st.finPT||0).toFixed(1),tkN:G.st.tk||0,gems:G.st.gems||0,newCards:M.un.filter(k=>!window.__un0.includes(k)).map(k=>k+':g'+U[k].g)}}"""
 with sync_playwright() as p:
     b=p.chromium.launch()
     for seed in cfg['seeds']:
@@ -47,7 +47,7 @@ with sync_playwright() as p:
         except:pass
         pg.wait_for_timeout(500)
         pg.evaluate("()=>{window.__M0=JSON.stringify(__D.M());window.SFX&&Object.keys(SFX).forEach(k=>SFX[k]=()=>0);window.toast=()=>0;window.banner=()=>0;window.bgm=()=>0;window.saveMeta=()=>0;window.saveRun=()=>0}")
-        c=dict(cfg['tier']);c.update(seed=seed,max=cfg['max'],fg=cfg.get('fg'),ac=cfg.get('ac','auto'),goal=cfg.get('goal'),speed=cfg.get('speed'),fc=cfg.get('fc'),board=cfg.get('board'))
+        c=dict(cfg['tier']);c.update(seed=seed,max=cfg['max'],fg=cfg.get('fg'),ac=cfg.get('ac','auto'),goal=cfg.get('goal'),speed=cfg.get('speed'),fc=cfg.get('fc'),board=cfg.get('board'),fin=cfg.get('fin'),life=cfg.get('life'))
         try:r=pg.evaluate(JS,c)
         except Exception as e:r={'err':str(e)[:200]}
         r.update(speed=cfg.get('speed',1),name=cfg['name'],ver=cfg['ver'],seed=seed,errs=errs[:2])

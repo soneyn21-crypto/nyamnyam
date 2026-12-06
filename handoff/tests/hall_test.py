@@ -5,7 +5,7 @@ URL=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8765/index.html'
 R=[]
 def ok(n,c,d=''):R.append((n,bool(c),str(d)[:300]));print('OK ' if c else 'XX ',n,str(d)[:300])
 with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page(viewport={'width':360,'height':780},device_scale_factor=2);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':360,'height':780},device_scale_factor=2);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]));pg.on('console',lambda m:errs.append('console:'+m.text[:150]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
     pg.goto(URL);pg.wait_for_timeout(2500)
     try:pg.get_by_text('주형').last.click(timeout=2500)
     except:pass

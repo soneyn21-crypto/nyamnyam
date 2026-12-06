@@ -6,7 +6,7 @@ def ok(n,c,d=''):R.append((n,bool(c),str(d)[:300]));print('OK ' if c else 'XX ',
 BASE="""(o)=>{M.tut=1;hide();seedGR(3);__D.newRun(1);__D.play();const G=__G();G.r=30;G.cells.fill(null);G.coins=o.coins||5000;M.goal=o.goal||null;
  (o.units||[]).forEach(([k,i,lk])=>{G.cells[i]={k,st:1,lv:1,lock:lk?1:0,mana:0}});['u23','u32','u51','u55'].forEach(k=>{if(!M.found.includes(k))M.found.push(k)});return true}"""
 with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page(viewport={'width':360,'height':780});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':360,'height':780});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]));pg.on('console',lambda m:errs.append('console:'+m.text[:150]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
     pg.goto('http://localhost:8765/index.html');pg.wait_for_timeout(2500)
     try:pg.get_by_text('주형').last.click(timeout=2500)
     except:pass
