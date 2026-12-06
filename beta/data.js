@@ -468,3 +468,5 @@ const OVF_CFG={t:3.2,lose:.15,warn:.8};
 const REC_CFG={offset:540};
 // steps=[누적 완성 횟수, 공격력 보너스]. 초반은 빨리, 후반은 완만, cap=상한. Codex 곡선(20~35회 최대)은 쓰지 않음 — 시험값, 실제 완성 빈도 측정 후 확정
 const GROW_CFG={on:true,cap:.05,steps:[[1,.005],[5,.01],[15,.02],[40,.03],[100,.04],[250,.05]]};
+// 설정 프리셋(v105d): 화려하게 / 쾌적하게 / 저사양. 전투 판정에는 영향 없음(그림·소리·연출만)
+const SET_PRESET={fancy:{gfx:'hi',m:{noShake:false,noFlash:false,finLen:'full',dmgNum:'all',rdyOff:false,watch:false}},comfy:{gfx:'mid',m:{noShake:false,noFlash:true,finLen:'short',dmgNum:'key',rdyOff:false,watch:false}},lite:{gfx:'lo',m:{noShake:true,noFlash:true,finLen:'short',dmgNum:'key',rdyOff:false,watch:false}}};
