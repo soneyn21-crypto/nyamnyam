@@ -436,3 +436,9 @@ const PASX={
 const PASDROP=['u32','u41','u44','u45','u51','u54'];
 UD.forEach(u=>{const p=PASX[u.id];if(!p)return;if(u.id==='u23'){u.d='패시브 「용암 모드」: '+p[1]+' · 공속 +40%';return}if(PASDROP.includes(u.id)){delete u.pas;delete u.pv}
  if(p[1]){const rest=(u.d||'').replace(/^패시브:[^·]*(·[^·]*?\))?\s*·\s*/,'').replace(/^패시브:[^·]*·\s*/,'');u.d='패시브 「'+p[0]+'」: '+p[1]+' · '+rest}else u.d=u.d.replace(/^패시브:/,'패시브 「'+p[0]+'」:')});
+
+// ── 배속·상품 설정 (v105, 결제 연동 없음 · 값은 확정 전 임시) ──
+// x2: 해금 조건(최고 라운드 기준). x3: 상품으로 영구 해금 예정. enforce=false 로 두면 예전처럼 모두 자유
+const SPEED_CFG={def:1,x2:{type:'best',v:100,label:'맵 1 정복(100라운드)'},x3:{product:'x3',label:'상점 상품으로 열릴 예정'},enforce:true,masterAll:true};
+// 상품 목록: grants = 받는 권한. 가격은 확정 전이라 null (화면에 팔지 않음)
+const PRODUCTS=[{id:'x3',n:'3배속 영구 해금',grants:['x3'],price:null},{id:'noads',n:'광고 제거',grants:['noads'],price:null},{id:'x3_noads',n:'3배속 + 광고 제거',grants:['x3','noads'],price:null}];
