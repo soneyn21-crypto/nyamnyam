@@ -442,7 +442,18 @@ UD.forEach(u=>{const p=PASX[u.id];if(!p)return;if(u.id==='u23'){u.d='패시브 �
 const SPEED_CFG={def:1,x2:{type:'best',v:100,label:'맵 1 정복(100라운드)'},x3:{product:'x3',label:'상점 상품으로 열릴 예정'},enforce:true,masterAll:true,
  fruitComp:{1:1,2:1.95,3:2.8}}; // 배속별 간식 보정: 1차(1.85·2.5) 측정 후 라운드당 간식 코인이 1배속의 82~94%·84~87%라 올려 맞춤
 // 상품 목록: grants = 받는 권한. 가격은 확정 전이라 null (화면에 팔지 않음)
-const PRODUCTS=[{id:'x3',n:'3배속 영구 해금',grants:['x3'],price:null},{id:'noads',n:'광고 제거',grants:['noads'],price:null},{id:'x3_noads',n:'3배속 + 광고 제거',grants:['x3','noads'],price:null}];
+const PRODUCTS=[{id:'auto_pack',n:'자동화 팩',grants:['autoCraftAuto','autoUltAll','autoArrange'],price:null},{id:'x3',n:'3배속 영구 해금',grants:['x3'],price:null},{id:'noads',n:'광고 제거',grants:['noads'],price:null},{id:'x3_noads',n:'3배속 + 광고 제거',grants:['x3','noads'],price:null}];
 
 // 개천 카드 얻는 길 (v105b 실험): craftUnlock에 든 등급은 재료 카드가 모두 있으면 판에서 첫 조합으로 카드 획득
-const UNLOCK_CFG={craftUnlock:[7]}; // 실험판: 후보 B(개천만). B2([6,7])는 판 1~2번에 천상을 거의 다 모아 희소성이 무너져 보류(v105b 보고서 2장)
+const UNLOCK_CFG={craftUnlock:[7],
+ // 개천 확정 경로 (v105c): 고급 뽑기 1회·맵 정복마다 '개천 정수'가 쌓이고, cost만큼 모이면 원하는 개천 카드 1장을 바로 받음(천상 카드는 주지 않음 → 천상 희소성 유지)
+ essence:{grades:[7],perG:1,perMap:4,cost:120}}; // 실험판: 후보 B(개천만). B2([6,7])는 판 1~2번에 천상을 거의 다 모아 희소성이 무너져 보류(v105b 보고서 2장)
+
+// 자동화 상품 권한 구조 (v105c, 결제 없음): gates에 기능 이름을 넣으면 그 기능은 권한(ent)이 있어야 켜짐. 지금은 아무것도 막지 않음(기존 무료 기능 유지)
+const AUTO_CFG={gates:{},products:{auto_pack:['autoCraftAuto','autoUltAll','autoArrange']}};
+// 거대 신수 판 설정 (v105c 실험): giant=false면 예전 5×4·모두 1칸
+// shape: 등급별 [가로,세로] 시험 규격(신수 1칸·천상 2칸·개천 2칸·태극 4칸), vertical: 세로로 서는 체형, expand: 최고 라운드가 v 이상이면 rowsMax줄(30칸)
+const BOARD_CFG={giant:true,cols:6,rows:4,rowsMax:5,expand:{type:'best',v:150},shape:{5:[1,1],6:[2,1],7:[2,1],8:[2,2]},vertical:['u45','u44'],dmgPerExtraCell:0};
+
+// 궁극기 연출 설정 (v105c): sigLink = 전용 시그니처 분기가 있는데 스킬 목록에 sig 진입이 없어 쓰이지 않던 유닛 → 필살기(judg) 때 전용 분기로 연결. deco = 속성별 장식
+const ULT_CFG={sigLink:['u42','u63','u64','u65'],sigScale:{u42:1.2,u63:.6,u64:.56,u65:.67},sigAwaken:false,deco:true,decoDur:1.0,decoSize:160};

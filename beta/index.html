@@ -358,6 +358,8 @@ button:disabled{filter:grayscale(.35);cursor:default}
 .eqci{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border-radius:12px;background:#fff;box-shadow:0 0 0 2px var(--gc) inset}.eqci>div{flex:1;min-width:0}.eqci small{display:block;font-size:12px;color:#8a7464}.eqci .b.sm{min-width:56px;min-height:40px;padding:4px 10px;font-size:14px}
 .cdx{margin:6px 0;padding:8px 10px;border-radius:14px;background:#fffaf3;box-shadow:0 0 0 2px #f0e2cf inset;text-align:left}.cdx>b{display:block;font-size:13px;color:#7a5a44;margin-bottom:2px}.cdx small{display:block;font-size:12.5px;color:#6f5a4c;line-height:1.45}.cdx .ok{color:#1f9d5c;font-weight:700}.cdx .no{color:#a8968a}
 .ucard,.petc,.gcard,.eqt{transition:transform .12s ease,filter .12s ease}.ucard:not(.lock):active,.petc:active,.gcard:active,.eqt:active{transform:scale(.94);filter:brightness(1.08) drop-shadow(0 0 6px var(--gc,#ffd23f))}
+body.big #ov>div{zoom:1.1}body.big #savebar{font-size:15px}
+.rbdg{vertical-align:-4px;margin-right:2px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 #betabadge{position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:998;background:#a35cff;color:#fff;font:12px Jua,sans-serif;padding:3px 8px;border-radius:10px;pointer-events:none;opacity:.85}
 </style>
 </head>
@@ -372,6 +374,7 @@ button:disabled{filter:grayscale(.35);cursor:default}
 <script>window.SAVE_NS="b";window.ASSET_BASE="../";</script>
 <script src="../av.js"></script>
 <script>window.AOVR={"a/hero_f_boba.webp": "a/hero_f_boba.webp?137d7a7c", "a/hero_f_cotton.webp": "a/hero_f_cotton.webp?894b1dd4", "a/hero_f_pat.webp": "a/hero_f_pat.webp?64b2763d", "a/hero_m_boba.webp": "a/hero_m_boba.webp?fd9a6e12", "a/hero_m_cotton.webp": "a/hero_m_cotton.webp?31fa6f97", "a/hero_m_jelly.webp": "a/hero_m_jelly.webp?5251a956", "a/hero_m_pat.webp": "a/hero_m_pat.webp?9aff7bab"};</script>
+<script>window.AOVR=Object.assign(window.AOVR||{},{"a/fx_circle_earth.webp": "gfx/fx_circle_earth.webp?9104caf5", "a/fx_circle_fire.webp": "gfx/fx_circle_fire.webp?9399988e", "a/fx_circle_holy.webp": "gfx/fx_circle_holy.webp?78911537", "a/fx_circle_ice.webp": "gfx/fx_circle_ice.webp?5132f27c", "a/fx_circle_lightning.webp": "gfx/fx_circle_lightning.webp?0bb6e996", "a/fx_circle_nature.webp": "gfx/fx_circle_nature.webp?b09af7b7", "a/fx_circle_space.webp": "gfx/fx_circle_space.webp?bf6e6aa9", "a/fx_circle_water.webp": "gfx/fx_circle_water.webp?b586ed76", "a/ic_currency_pearl.webp": "gfx/ic_currency_pearl.webp?40b0d29d", "a/ic_currency_shard.webp": "gfx/ic_currency_shard.webp?adff4531", "a/ic_equip_blade.webp": "gfx/ic_equip_blade.webp?5af2a4e1", "a/ic_equip_boots.webp": "gfx/ic_equip_boots.webp?6f1575c3", "a/ic_equip_helm.webp": "gfx/ic_equip_helm.webp?500c4ac0", "a/ic_equip_shield.webp": "gfx/ic_equip_shield.webp?59c564d4", "a/ic_status_armor.webp": "gfx/ic_status_armor.webp?2b41782e", "a/ic_status_freeze.webp": "gfx/ic_status_freeze.webp?65074a73", "a/ic_status_mark.webp": "gfx/ic_status_mark.webp?36584ca4", "a/ic_status_poison.webp": "gfx/ic_status_poison.webp?3e65008f", "a/ic_status_slow.webp": "gfx/ic_status_slow.webp?1ffe9d91", "a/ic_status_stun.webp": "gfx/ic_status_stun.webp?376d3ab4", "a/rank_badge_beast.webp": "gfx/rank_badge_beast.webp?12d67779", "a/rank_badge_celestial.webp": "gfx/rank_badge_celestial.webp?8c2ad61f", "a/rank_badge_common.webp": "gfx/rank_badge_common.webp?b7acaf12", "a/rank_badge_genesis.webp": "gfx/rank_badge_genesis.webp?dbd96d46", "a/rank_badge_hero.webp": "gfx/rank_badge_hero.webp?5f5b6a74", "a/rank_badge_legend.webp": "gfx/rank_badge_legend.webp?826457bb", "a/rank_badge_rare.webp": "gfx/rank_badge_rare.webp?6c17c751", "a/rank_badge_taegeuk.webp": "gfx/rank_badge_taegeuk.webp?efe4a774", "a/rank_badge_uncommon.webp": "gfx/rank_badge_uncommon.webp?d8d05cc7", "a/vfx_mon_boss_gate.webp": "gfx/vfx_mon_boss_gate.webp?0a3640e8", "a/vfx_mon_defeat.webp": "gfx/vfx_mon_defeat.webp?a217672c", "a/vfx_mon_hit.webp": "gfx/vfx_mon_hit.webp?a5290201", "a/vfx_mon_shield_break.webp": "gfx/vfx_mon_shield_break.webp?928fd489"});</script>
 <script src="ui.js"></script>
 <script src="save.js"></script>
 <script src="data.js"></script>
@@ -380,6 +383,6 @@ button:disabled{filter:grayscale(.35);cursor:default}
 <script src="home.js"></script>
 <script src="tb.js"></script>
 <script src="char.js"></script>
-<script src="forge.js"></script>
+<script src="forge.js"></script><script src="ufx.js"></script><script src="ult_registry.js"></script><script src="ult_remaster.js"></script><script src="ult_adapter.js"></script>
 </body>
 </html>
