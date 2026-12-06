@@ -191,10 +191,10 @@ function cardRoute(k){const u=U[k],own=M.un.includes(k),rec=RECIPES.find(r=>r.k=
  if(u.g===HID)L.push('비밀 조합: 재료가 판 위에 모이면 조합 화면에 나타나요');
  else{const on=gOdds('n',u.g),og=gOdds('g',u.g);const gp=[];if(on)gp.push('뽑기권 '+GN[u.g]+' '+on+'%');if(og)gp.push('고급 뽑기권 '+GN[u.g]+' '+og+'%'+(u.g>=5?` · 신수 이상 ${GPITY}회 안 확정`:''));
   if(gp.length)L.push((own?'카드 얻은 곳: ':'카드 얻기: ')+gp.join(' · ')+' (같은 등급 안에서 무작위)')
-  else if(!own)L.push('이 등급 카드는 아직 뽑기·보상에서 나오지 않아요 (얻는 곳 확정 전)')}
+  else if(!own)L.push((UNLOCK_CFG.craftUnlock||[]).includes(u.g)?'카드 얻기: 아래 재료 카드 3장을 모두 모으면 판에서 처음 조합할 때 카드를 얻어요':'이 등급 카드는 아직 뽑기·보상에서 나오지 않아요 (얻는 곳 확정 전)')}
  let mat='';if(rec){const rows=rec.need.map(n=>{const h=M.un.includes(n);return`<span class="${h?'ok':'no'}">${h?'✓':'✗'} ${U[n].n}</span> <span class="no">(${GN[U[n].g]})</span>`}).join(' + ');
   const miss=rec.need.filter(n=>!M.un.includes(n)).length;
-  mat=`<small>판에서 조합: ${rows} · 코인 ${rec.c}</small><small>${!own&&u.g<HID?'먼저 이 카드가 있어야 판에서 만들 수 있어요 · ':''}${miss?'✗ 표시 재료 카드를 먼저 모아요 (재료는 판에서 같은 등급 소환으로 나와요)':'재료 카드는 모두 있어요'}</small><small>판에서 조합 화면 → "목표로"를 누르면 재료가 더 잘 나오고 연성 게이지로도 만들 수 있어요</small>`}
+  mat=`<small>판에서 조합: ${rows} · 코인 ${rec.c}</small><small>${!own&&u.g<HID&&!(UNLOCK_CFG.craftUnlock||[]).includes(u.g)?'먼저 이 카드가 있어야 판에서 만들 수 있어요 · ':''}${miss?'✗ 표시 재료 카드를 먼저 모아요 (재료는 판에서 같은 등급 소환으로 나와요)':'재료 카드는 모두 있어요'}</small><small>판에서 조합 화면 → "목표로"를 누르면 재료가 더 잘 나오고 연성 게이지로도 만들 수 있어요</small>`}
  return`<div class="cdx"><b>${own?'얻는 길':'얻는 방법'}</b>${L.map(x=>`<small>${x}</small>`).join('')}${mat}</div>`}
 function cardPanel(k,back){const u=U[k],own=M.un.includes(k),sh=M.sh[k]||0,rec=RECIPES.find(r=>r.k===k);const secret=u.g===HID&&!M.found.includes(k)&&!M.un.includes(k);
  const dps=Math.round(u.dmg*u.rate*lvMul(k));
@@ -462,7 +462,7 @@ function mvpHTML(){const d=G.dmgBy||{},ks=Object.keys(d).filter(k=>U[k]).sort((a
 function endRun(win){if(state!=='play')return;
  if(G.mode==='tower'){state='over';paused=true;const f=G.st.floors||0,pearl=f*20;M.pearl+=pearl;saveMeta();SFX.boom();
   show(`<h2>보스 탑 ${f}층까지!</h2><p>최고 기록 ${M.towerBest||0}층</p><div class="row"><i class="tkt big"></i><div class="t">뽑기권 +${G.st.tk}${G.st.gtk?' · 고급 +'+G.st.gtk:''}${G.st.gems?' · 보석 +'+G.st.gems:''}<small>진주 +${pearl}</small></div></div><p class="sm">덱을 바꾸거나 카드를 강화해서 더 높이!</p><button class="b" id="h">홈으로</button>`);bind({h:home});return}
- state='over';paused=true;store.del(KR());
+ state='over';paused=true;store.del(KR());vib(win?[60,40,60,40,120]:120);
  const cl=Math.max(0,G.r-(G.boss?1:0)-G.startR+1),pearl=Math.max(0,pearlFor(cl)-(G.paid||0));
  const newMaps=Math.floor((G.r-(G.boss?1:0))/100);if(newMaps>M.maps)M.maps=Math.min(10,newMaps);
  M.pearl+=pearl;M.gem+=Math.max(0,(G.st.gems||0)-(G.st.gemsPaid||0));M.best=Math.max(M.best,G.r);M.runs++;{const L=LIFE();L.kills+=G.kills||0;L.merges+=G.st.merges||0}qadd('runs',1);qadd('merges',G.st.merges);qadd('summons',G.st.summons);qadd('bosses',G.st.bosses);saveMeta();
@@ -501,6 +501,7 @@ function sndPanel(back){const v=x=>Math.round((x==null?1:x)*100);
  <button class="b ${M.mute?'':'gray'}" id="mu">${M.mute?'소리 켜기':'모두 끄기'}</button><h2 style="margin-top:10px">화면</h2>
  <div class="row" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%">그래픽<small id="gfxd">${GFXD[M.gfx||'auto']}</small></div><div class="segs">${['auto','lo','mid','hi'].map(q=>`<button class="b ${(M.gfx||'auto')===q?'yel':'gray'}" id="g_${q}">${{auto:'자동',lo:'낮음',mid:'보통',hi:'높음'}[q]}</button>`).join('')}</div></div>
  <div class="row" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%">간식 방향<small>그림만 뒤집혀요 · 간식 크기·속도·합성 규칙은 똑같아요</small></div><div class="segs two"><button class="b ${M.fup?'gray':'yel'}" id="fd_dn">위에서 떨어뜨리기</button><button class="b ${M.fup?'yel':'gray'}" id="fd_up">아래에서 쏘아 올리기</button></div></div>
+ <div class="row"><div class="t">진동<small>보스·큰 간식·궁극기 때 짧게 떨려요 (안드로이드 등 지원 기기)</small></div><button class="b ${M.vib!==false?'yel':'gray'}" id="vb" style="min-width:70px">${M.vib!==false?'켜짐':'꺼짐'}</button></div>
  <div class="row"><div class="t">감상 모드<small>피해 숫자·안내 줄을 숨기고 중요한 알림만 · 전투 결과는 똑같아요</small></div><button class="b ${M.watch?'yel':'gray'}" id="wm" style="min-width:70px">${M.watch?'켜짐':'꺼짐'}</button></div>
  <div class="row" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%">피해 숫자<small>신수가 잘 보이게 줄일 수 있어요 · 전투 결과는 똑같아요</small></div><div class="segs" style="grid-template-columns:repeat(3,1fr)">${[['all','전부'],['key','중요한 것만'],['off','끄기']].map(([k,n])=>`<button class="b ${(M.dmgNum||'all')===k?'yel':'gray'}" id="dn_${k}">${n}</button>`).join('')}</div></div>
  <div class="row" style="flex-wrap:wrap"><div class="t" style="flex:1 1 100%">자동 중 조합<small>자동 뽑기를 켜 두었을 때 조합할 수 있으면 · 잠긴 유닛은 재료로 안 써요</small></div><div class="segs" style="grid-template-columns:repeat(3,1fr)">${[['ask','멈추고 묻기'],['auto','알아서 만들기'],['off','하지 않기']].map(([k,n])=>`<button class="b ${(M.autoCraft||'ask')===k?'yel':'gray'}" id="ac_${k}">${n}</button>`).join('')}</div></div>
@@ -509,7 +510,7 @@ function sndPanel(back){const v=x=>Math.round((x==null?1:x)*100);
  <div class="row"><div class="t">자동 궁극기<small>캐릭터 궁극기를 기력이 차면 알아서 써요</small></div><button class="b ${M.autoPS?'yel':'gray'}" id="aps" style="min-width:70px">${M.autoPS?'켜짐':'꺼짐'}</button></div>
  <button class="b mint" id="x">닫기</button>`);
  const on=(id,k)=>{const e=document.getElementById(id);e.oninput=()=>{M[k]=e.value/100;document.getElementById(id+'n').textContent=e.value;if(M.mute){M.mute=false}bgmMute();if(k==='vs')SFX.coin()};e.onchange=saveMeta};on('vb','vb');on('vs','vs');
- const rq=()=>{saveMeta();if(typeof fit==='function')fit();sndPanel(back)};bind({g_auto:()=>{applyGfx('auto');rq()},g_lo:()=>{applyGfx('lo');rq()},g_mid:()=>{applyGfx('mid');rq()},g_hi:()=>{applyGfx('hi');rq()},fd_dn:()=>{M.fup=false;rq()},fd_up:()=>{M.fup=true;rq()},aps:()=>{M.autoPS=!M.autoPS;rq()},svm:()=>savePanel(()=>sndPanel(back)),ac_ask:()=>{M.autoCraft='ask';rq()},dn_all:()=>{M.dmgNum='all';rq()},wm:()=>{M.watch=!M.watch;rq()},dn_key:()=>{M.dmgNum='key';rq()},dn_off:()=>{M.dmgNum='off';rq()},ac_auto:()=>{M.autoCraft='auto';rq()},ac_off:()=>{M.autoCraft='off';rq()},pfm:()=>perfPanel(()=>sndPanel(back)),mu:()=>{M.mute=!M.mute;saveMeta();bgmMute();sndPanel(back)},x:()=>{saveMeta();back()}})}
+ const rq=()=>{saveMeta();if(typeof fit==='function')fit();sndPanel(back)};bind({g_auto:()=>{applyGfx('auto');rq()},g_lo:()=>{applyGfx('lo');rq()},g_mid:()=>{applyGfx('mid');rq()},g_hi:()=>{applyGfx('hi');rq()},fd_dn:()=>{M.fup=false;rq()},fd_up:()=>{M.fup=true;rq()},aps:()=>{M.autoPS=!M.autoPS;rq()},svm:()=>savePanel(()=>sndPanel(back)),ac_ask:()=>{M.autoCraft='ask';rq()},dn_all:()=>{M.dmgNum='all';rq()},wm:()=>{M.watch=!M.watch;rq()},vb:()=>{M.vib=M.vib===false?true:false;if(M.vib)try{navigator.vibrate&&navigator.vibrate(30)}catch(e){};rq()},dn_key:()=>{M.dmgNum='key';rq()},dn_off:()=>{M.dmgNum='off';rq()},ac_auto:()=>{M.autoCraft='auto';rq()},ac_off:()=>{M.autoCraft='off';rq()},pfm:()=>perfPanel(()=>sndPanel(back)),mu:()=>{M.mute=!M.mute;saveMeta();bgmMute();sndPanel(back)},x:()=>{saveMeta();back()}})}
 
 function lvAllPlan(){const lv={...M.lv},sh={...M.sh};let pearl=M.pearl,n=0;const L=(k)=>lv[k]||1;
  for(let guard=0;guard<500;guard++){let best=null,bc=1e18;for(const k of M.un){if(!U[k])continue;const need=2+L(k)*2,cost=0;if((sh[k]||0)>=need&&pearl>=cost&&cost<bc){bc=cost;best=[k,need,cost]}}
