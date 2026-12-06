@@ -394,9 +394,10 @@ const SHARD_DUP=[5,6,8,10,15,20,25,30,40];
 
 // 간식 테마: 기본 과일, 진주로 개방, 개방한 테마마다 늘 켜지는 보너스(사용 중이 아니어도 개방만 하면 적용)
 const THEMES={
- fruit:{n:'과일',cost:0,names:['블루베리','딸기','체리','키위','레몬','귤','사과','복숭아','멜론','수박','과일 바구니'],buff:'기본 테마',bv:{}},
- sea:{n:'바다 해산물',cost:1200,names:['플랑크톤','새우','흰동가리','노랑둥이','블루탱','무지개 물고기','복어','문어','돌고래','상어','대왕 고래'],buff:'모든 유닛 공격속도 +6% · 스킬 게이지 +10%',bv:{spd:.06,mana:.1}},
- cook:{n:'오늘의 요리',cost:2500,names:['마카롱','모닝빵','주먹밥','달걀프라이','치즈 토스트','김밥','수제 버거','볶음밥','피자 조각','오므라이스','생일 케이크'],buff:'모든 유닛 공격력 +8% · 간식 코인 +20%',bv:{dmg:.08,fruit:.2}}};
+ fruit:{n:'과일',cost:0,names:['블루베리','딸기','체리','키위','레몬','귤','사과','복숭아','멜론','수박','과일 바구니'],buff:'기본 테마',bv:{},fx:{land:{shape:'leaf',col:['#7cc95a','#a8de6b','#ffcf5a'],n:7,sp:110,d:.5,s:5,snd:['fruit_throw',.18,1.25]},merge:{shape:'seed',col:['#ffd23f','#ff8a5a','#ff5d8f'],n:10,sp:160,d:.45,s:5,up:40,snd:['honey_pop',.22,1.1]}}},
+ sea:{n:'바다 해산물',cost:1200,names:['플랑크톤','새우','흰동가리','노랑둥이','블루탱','무지개 물고기','복어','문어','돌고래','상어','대왕 고래'],buff:'모든 유닛 공격속도 +6% · 스킬 게이지 +10%',bv:{spd:.06,mana:.1},fx:{land:{shape:'bubble',col:['#bff4ff','#79eaff','#ffffff'],n:7,sp:70,d:.7,s:4,up:30,snd:['poison_bubble',.14,1.5]},merge:{shape:'bubble',col:['#79eaff','#628aff','#e8fbff'],n:10,sp:120,d:.7,s:5,up:60,snd:['water_splash',.18,1.3]}}},
+ cook:{n:'오늘의 요리',cost:2500,names:['마카롱','모닝빵','주먹밥','달걀프라이','치즈 토스트','김밥','수제 버거','볶음밥','피자 조각','오므라이스','생일 케이크'],buff:'모든 유닛 공격력 +8% · 간식 코인 +20%',bv:{dmg:.08,fruit:.2},fx:{land:{shape:'sugar',col:['#ffffff','#ffd6e5','#fff1c4'],n:7,sp:100,d:.5,s:3.5,snd:['honey_pop',.16,1.35]},merge:{shape:'sugar',col:['#ff9b71','#ffd6e5','#fff3c4','#ffffff'],n:12,sp:150,d:.55,s:4,up:50,snd:['heal',.16,1.4]}}}};
+// 테마 그림 교체: THEMES.fruit.art=['a/새파일_0.webp',...11개] 처럼 넣으면 코드 수정 없이 바뀜(충돌 반경은 FD 그대로). 이름은 names, 효과는 fx
 
 // ── 스킨: 고등급 유닛 겉모습 교체 (보석으로 구매) · 가진 스킨마다 친구 공격력 +1%
 const SKINS=[
@@ -457,3 +458,13 @@ const BOARD_CFG={giant:true,cols:6,rows:4,rowsMax:5,expand:{type:'best',v:150},s
 
 // 궁극기 연출 설정 (v105c): sigLink = 전용 시그니처 분기가 있는데 스킬 목록에 sig 진입이 없어 쓰이지 않던 유닛 → 필살기(judg) 때 전용 분기로 연결. deco = 속성별 장식
 const ULT_CFG={sigLink:['u42','u63','u64','u65'],sigScale:{u42:1.2,u63:.6,u64:.56,u65:.67},sigAwaken:false,deco:true,decoDur:1.0,decoSize:160};
+
+// 최종 간식 피날레(v105d): 단계 시간(초)과 보스 피해 비율은 Codex 시험값. 완성 빈도·밸런스 측정 후 확정
+// firstFull: 계정 첫 완성은 길고 화려하게(full), 이후 repeatLen(short)로 짧고 강렬하게. 설정에서 바꿀 수 있게 M.finLen 우선
+const FIN_CFG={on:true,firstFull:true,repeatLen:'short',cfg:{celebrate:1.35,charge:.72,suction:1.0,burst:.34,result:1.15,bossFraction:.14,presentationScale:{short:.55,full:1,long:1.45}}};
+// 간식 넘침(v105d): t=위험선 위 머무는 시간(초)→넘침, lose=잃는 코인 비율(기존 값 그대로), warn=경고 표시 시작(초)
+const OVF_CFG={t:3.2,lose:.15,warn:.8};
+// 간식 합성 기록·영구 성장(v105d): offset=기간 기준 시간대(분, 한국 +540)
+const REC_CFG={offset:540};
+// steps=[누적 완성 횟수, 공격력 보너스]. 초반은 빨리, 후반은 완만, cap=상한. Codex 곡선(20~35회 최대)은 쓰지 않음 — 시험값, 실제 완성 빈도 측정 후 확정
+const GROW_CFG={on:true,cap:.05,steps:[[1,.005],[5,.01],[15,.02],[40,.03],[100,.04],[250,.05]]};
