@@ -1,0 +1,1025 @@
+{
+  "schemaVersion": 1,
+  "basis": {
+    "kind": "pinned_R4_actual_functions_with_stubs",
+    "packageSha256": "52f73d178375af484168e7021b464365477528b45b772a85f77cdbcac700fea8",
+    "sourceHashes": {
+      "data.js": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+      "game.js": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693",
+      "ava.js": "7c2283f068e0fe371b7a360da0f28a3b9427cb596f85cd57deaa396c1938b2bb",
+      "look.js": "2553b1a72d36c119c2cb29515b50f488f8b67829ed457bf4615922e4faf70a6e",
+      "av.js": "b110fff44f4578a7e6585af3160f49d6a1e0ce599656d1066b0435b7567dc051"
+    }
+  },
+  "limitations": [
+    "Not a browser, Android, save-storage, pixel, or full-game test.",
+    "Synthetic persistence and image transport isolate failure/routing contracts.",
+    "Latest c14 must be compared before treating these as current defects."
+  ],
+  "observations": [
+    {
+      "id": "successful_confirm_control",
+      "outcome": "control_passed",
+      "evidence": {
+        "result": true,
+        "job": "dragon",
+        "selection": "job_boba",
+        "draft": null,
+        "saveReturns": [
+          true
+        ],
+        "previousSelection": "job"
+      }
+    },
+    {
+      "id": "confirm_reports_success_when_save_fails",
+      "outcome": "reproduced",
+      "evidence": {
+        "result": true,
+        "job": "dragon",
+        "selection": "job_boba",
+        "draft": null,
+        "saveReturns": [
+          false
+        ],
+        "previousSelection": "job"
+      }
+    },
+    {
+      "id": "future_appearance_schema_is_mutated",
+      "outcome": "reproduced",
+      "evidence": {
+        "before": {
+          "v": 99,
+          "outfit": "future_outfit_probe",
+          "slots": {
+            "hair": "future_hair_probe"
+          },
+          "futurePayload": {
+            "keep": true
+          }
+        },
+        "after": {
+          "v": 99,
+          "outfit": "job",
+          "slots": {
+            "hair": "future_hair_probe"
+          },
+          "futurePayload": {
+            "keep": true
+          },
+          "lost": "future_outfit_probe"
+        },
+        "persistenceAttempted": false
+      }
+    },
+    {
+      "id": "cross_job_outfit_routes_projectile_to_other_job_sheet",
+      "outcome": "reproduced",
+      "evidence": {
+        "job": "dragon",
+        "selection": "job_boba",
+        "sheet": "https://assets.invalid/a/hero_m_boba.webp",
+        "draw": {
+          "src": "https://assets.invalid/a/hero_m_boba.webp",
+          "args": [
+            800,
+            450,
+            400,
+            450,
+            -22,
+            -25,
+            44,
+            50
+          ]
+        },
+        "inspection": "Actual resolver and drawHeroShots with image/draw spies; no pixel or browser inspection."
+      }
+    },
+    {
+      "id": "skin_count_bonus_accepts_unclassified_and_duplicate_ids",
+      "outcome": "reproduced",
+      "evidence": {
+        "legacyCount": 6,
+        "before": 0.06,
+        "selectedOnly": 0.06,
+        "newCosmetic": 0.07,
+        "duplicate": 0.08,
+        "deltaPerInsertedId": 0.01,
+        "scope": "Injected metadata scenario demonstrates catalog-extension risk, not a legitimate purchase or exploit reproduction."
+      }
+    },
+    {
+      "id": "five_jobs_two_bodies_nine_weapon_grades",
+      "outcome": "source_matrix_observed",
+      "evidence": {
+        "count": 90,
+        "jobAndGradePreserved": true,
+        "fallbackCount": 18,
+        "rows": [
+          {
+            "body": "m",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_m_dragon",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_m_dragon",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_m_dragon",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_m_dragon",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_m_dragon",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_m_dragon",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_m_dragon",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_m_dragon",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_m_dragon",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_m_pat",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_m_pat",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_m_pat",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_m_pat",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_m_pat",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_m_pat",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_m_pat",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_m_pat",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_m_pat",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_m_boba",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_m_boba",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_m_boba",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_m_boba",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_m_boba",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_m_boba",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_m_boba",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_m_boba",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_m_boba",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_m_cotton",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_m_cotton",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_m_cotton",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_m_cotton",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_m_cotton",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_m_cotton",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_m_cotton",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_m_cotton",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_m_cotton",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_m_jelly",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_m_jelly",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_m_jelly",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_m_jelly",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_m_jelly",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_m_jelly",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_m_jelly",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_m_jelly",
+            "fallback": false
+          },
+          {
+            "body": "m",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_m_jelly",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_f_pat",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_f_pat",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_f_pat",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_f_pat",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_f_pat",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_f_pat",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_f_pat",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_f_pat",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "dragon",
+            "actualJob": "dragon",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_f_pat",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_f_pat",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_f_pat",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_f_pat",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_f_pat",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_f_pat",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_f_pat",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_f_pat",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_f_pat",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "pat",
+            "actualJob": "pat",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_f_pat",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_f_boba",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_f_boba",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_f_boba",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_f_boba",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_f_boba",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_f_boba",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_f_boba",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_f_boba",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "boba",
+            "actualJob": "boba",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_f_boba",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_f_cotton",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_f_cotton",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_f_cotton",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_f_cotton",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_f_cotton",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_f_cotton",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_f_cotton",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_f_cotton",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "cotton",
+            "actualJob": "cotton",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_f_cotton",
+            "fallback": false
+          },
+          {
+            "body": "f",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 0,
+            "actualWeaponGrade": 0,
+            "tier": 0,
+            "key": "hero_f_cotton",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 1,
+            "actualWeaponGrade": 1,
+            "tier": 0,
+            "key": "hero_f_cotton",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 2,
+            "actualWeaponGrade": 2,
+            "tier": 0,
+            "key": "hero_f_cotton",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 3,
+            "actualWeaponGrade": 3,
+            "tier": 1,
+            "key": "hero_f_cotton",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 4,
+            "actualWeaponGrade": 4,
+            "tier": 1,
+            "key": "hero_f_cotton",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 5,
+            "actualWeaponGrade": 5,
+            "tier": 2,
+            "key": "hero_f_cotton",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 6,
+            "actualWeaponGrade": 6,
+            "tier": 2,
+            "key": "hero_f_cotton",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 7,
+            "actualWeaponGrade": 7,
+            "tier": 3,
+            "key": "hero_f_cotton",
+            "fallback": true
+          },
+          {
+            "body": "f",
+            "job": "jelly",
+            "actualJob": "jelly",
+            "weaponGrade": 8,
+            "actualWeaponGrade": 8,
+            "tier": 3,
+            "key": "hero_f_cotton",
+            "fallback": true
+          }
+        ],
+        "scope": "R4 AV plus empty overrides. Registry availability only; no asset decode, approval, or current c14 assertion."
+      }
+    }
+  ]
+}

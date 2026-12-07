@@ -1,0 +1,3287 @@
+{
+  "schemaVersion": 1,
+  "basis": "R4 available source; not latest integrated c14; not full-game or device test",
+  "sourceFingerprint": "cdcf3bffc73c7aacf8b5e0cac3a2c4a5e3b3c8a88c9efe52b164cbb94a2c94a5",
+  "expectedR4Fingerprint": "cdcf3bffc73c7aacf8b5e0cac3a2c4a5e3b3c8a88c9efe52b164cbb94a2c94a5",
+  "probeSha256": "5919fc0f787f6578f1da917911ff989cd65efe72b7b2e37525a15518f7b4e822",
+  "runtime": "v24.22.3",
+  "sourceInventory": [
+    {
+      "file": "av.js",
+      "sha256": "b110fff44f4578a7e6585af3160f49d6a1e0ce599656d1066b0435b7567dc051",
+      "bytes": 18370
+    },
+    {
+      "file": "ava.js",
+      "sha256": "7c2283f068e0fe371b7a360da0f28a3b9427cb596f85cd57deaa396c1938b2bb",
+      "bytes": 10886
+    },
+    {
+      "file": "char.js",
+      "sha256": "3e2d324b66b7002a7be0bdc4502c093674ebf61ddefba7221eed565efe09b174",
+      "bytes": 16011
+    },
+    {
+      "file": "data.js",
+      "sha256": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+      "bytes": 59419
+    },
+    {
+      "file": "eq.js",
+      "sha256": "a268c532c0181bfa0fa7ca22c7839a6dae34faeb7ba6d532c092745632542e91",
+      "bytes": 7947
+    },
+    {
+      "file": "fin_core.js",
+      "sha256": "1ca57ff71c637ac9f2f973f71b42531b1110260695296658222c7311db41fa26",
+      "bytes": 5379
+    },
+    {
+      "file": "forge.js",
+      "sha256": "1143e6235aa46b572b646effe8b02b2d5690b16fc09ad7ba8b256b5ddd30bbcb",
+      "bytes": 7766
+    },
+    {
+      "file": "ftue.js",
+      "sha256": "834496f461ebb14a50ccbd16697966e7a0b232e7420e0310c3639f1a700123d2",
+      "bytes": 10265
+    },
+    {
+      "file": "game.js",
+      "sha256": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693",
+      "bytes": 242336
+    },
+    {
+      "file": "grow.js",
+      "sha256": "80d1333ae1299d8cccff43259ae4efef57c272e3007383996a67f3812ab7a33c",
+      "bytes": 7828
+    },
+    {
+      "file": "hall.js",
+      "sha256": "935f1fc8005e2c351237df7341bdb04b870622cc7e5d8cd2260acd8ae1cd4d09",
+      "bytes": 12558
+    },
+    {
+      "file": "home.js",
+      "sha256": "8a6549d66d163afd131a7a734f850b4253498e8741dac8671ff2db8fed8cf653",
+      "bytes": 134937
+    },
+    {
+      "file": "look.js",
+      "sha256": "2553b1a72d36c119c2cb29515b50f488f8b67829ed457bf4615922e4faf70a6e",
+      "bytes": 2902
+    },
+    {
+      "file": "save.js",
+      "sha256": "2e4e4d1042ce3238f5c57660cbf1a8ba5dd40e1cc0e0c9dc3cfce8d6483b2ba7",
+      "bytes": 12309
+    },
+    {
+      "file": "sec_save.js",
+      "sha256": "af1d7c0d21054f299b82c202e6fc7d5a464b176b5dc58c48c7b8262d005d8989",
+      "bytes": 3862
+    },
+    {
+      "file": "tb.js",
+      "sha256": "83bf1e3bc35f829e9f5fe63ad56b15c9c02c12db96c7a6b628f7e4d09b498e4f",
+      "bytes": 19511
+    },
+    {
+      "file": "ufx.js",
+      "sha256": "c4259ebe9f9038d68291f5998692c56f5529b358923aaa1a6ba296da17695b2c",
+      "bytes": 7085
+    },
+    {
+      "file": "ui.js",
+      "sha256": "54ced93cdb62f6d62f82f84b0bf40e8ce4806f7141d017b268ff590395a5443f",
+      "bytes": 7103
+    },
+    {
+      "file": "ult_adapter.js",
+      "sha256": "6fe3524278c060f0e9389750c7d32f598ea6165e39dabeda8d3d9d94f00af170",
+      "bytes": 969
+    },
+    {
+      "file": "ult_registry.js",
+      "sha256": "433d30606b5b9382128930ff2e7389ea3ba9d2635b0c50778ebb1626fa877292",
+      "bytes": 43262
+    },
+    {
+      "file": "ult_remaster.js",
+      "sha256": "7efc911fcba6101f574ff4a337b4ea96e464336991cfe952c863050d540396ae",
+      "bytes": 5367
+    },
+    {
+      "file": "ult_six.js",
+      "sha256": "e3e4fed758cbd87558fcdfbee98d82cc9bb9e602a9517b14bb7279f12840014e",
+      "bytes": 6918
+    },
+    {
+      "file": "ult_six_registry.js",
+      "sha256": "45f2dfcd58d0cfa807ac11cba43271721168cb3466921f8f29b6b1ec5b4af962",
+      "bytes": 1676
+    }
+  ],
+  "extractedFunctions": [
+    {
+      "file": "home.js",
+      "function": "rollGacha",
+      "line": 289,
+      "sha256": "72bda24475e4d13925ce27f7f90a4c91afa872cd6e66a36ecb3ca0dbd92e3eec"
+    },
+    {
+      "file": "home.js",
+      "function": "essOK",
+      "line": 205,
+      "sha256": "818cd46a8511229f7bfb551b8d0de725ee9ba7730e7ed683baedede1403b5a4d"
+    },
+    {
+      "file": "home.js",
+      "function": "essClaim",
+      "line": 206,
+      "sha256": "7885f66287490b3de2db116815047409833f9ef70fab386198b2275ed9bad44e"
+    },
+    {
+      "file": "home.js",
+      "function": "shardNeed",
+      "line": 200,
+      "sha256": "6d1019d68fbbd07badce12ea2545610f5a8203dae671e23281206de9915df972"
+    },
+    {
+      "file": "home.js",
+      "function": "lvCost",
+      "line": 201,
+      "sha256": "8e24ce03b3774e43c16925251878159c2736fcc88dbbd8e541d27e0a062e728f"
+    },
+    {
+      "file": "home.js",
+      "function": "lvAllPlan",
+      "line": 582,
+      "sha256": "a5ee5efdd5600c4cbe4a6afd3aba8f0258edb202321a4933a5b1147174fc1999"
+    },
+    {
+      "file": "home.js",
+      "function": "towerTickets",
+      "line": 257,
+      "sha256": "70f693ebdd28d23980e6ac6d4fb0b1daf255e68525eb81c76c9e33fde466257e"
+    },
+    {
+      "file": "game.js",
+      "function": "defMeta",
+      "line": 65,
+      "sha256": "07aa056fa4cdb053bbc675a0de969f5de9a11778513f1993128f690705a11ec1"
+    },
+    {
+      "file": "game.js",
+      "function": "deckOf",
+      "line": 488,
+      "sha256": "5d3ad17eaa2c693e7407e256656ea6b45d8a12bd718dd0f12363debf4db15627"
+    },
+    {
+      "file": "game.js",
+      "function": "pickDeck",
+      "line": 489,
+      "sha256": "44cbc90c15e6c52be148a37bd444a1b458ab446d78367424e0a886be7a4ecebd"
+    },
+    {
+      "file": "game.js",
+      "function": "unlockFirst",
+      "line": 788,
+      "sha256": "5b3e19aaaf0df59940ff936bafe156c83d0816b7ab7291ff6d6b64d14e0efd3c"
+    },
+    {
+      "file": "game.js",
+      "function": "canCraft",
+      "line": 516,
+      "sha256": "680fc5bfd4357395bcaa78cc456f83bb9bf4e1c1048cb2bb1d57f57e6dc8c88d"
+    },
+    {
+      "file": "game.js",
+      "function": "craft",
+      "line": 528,
+      "sha256": "0c177c9720efeb3bad4a5d2fb33ba2de4157713859791a2fc85b648ae644e3ab"
+    },
+    {
+      "file": "game.js",
+      "function": "kill",
+      "line": 623,
+      "sha256": "762410a9209775a0f4dca7452697ef737ae4957b17e28ef13102161535230b18"
+    },
+    {
+      "file": "game.js",
+      "function": "runTag",
+      "line": 320,
+      "sha256": "7ce4e26858cdcf250df24582a74d079f4a2f06dd053e2ca16e6b660c03e699f2"
+    },
+    {
+      "file": "game.js",
+      "function": "rcvPrune",
+      "line": 321,
+      "sha256": "0ff9678206a2b2b57f0cec4ea19c9ea283f623091fa1a124260a3154e0b4385f"
+    },
+    {
+      "file": "game.js",
+      "function": "rcvOnce",
+      "line": 322,
+      "sha256": "c4cd3bf2f4e9f5aa0ee7a835fdc8d7792a6a0e61b586877df32d2991f4af61a3"
+    },
+    {
+      "file": "game.js",
+      "function": "settleRec",
+      "line": 323,
+      "sha256": "0a9d955ca5222d50ea280c575c58b49d0fd6c1661f0db6da17dc8c3ab7028ed1"
+    },
+    {
+      "file": "game.js",
+      "function": "grantEnt",
+      "line": 329,
+      "sha256": "f695954c9fa712f63f4bd00729d73c753364e0442bfb93e5b7759a65ecaf8b1a"
+    },
+    {
+      "file": "game.js",
+      "function": "fruitReward",
+      "line": 963,
+      "sha256": "cf6959d57f79930eb615dd28ce499a02b12603fa2a9d764b1920fde0d9a58afb"
+    },
+    {
+      "file": "game.js",
+      "function": "boardIds",
+      "line": 951,
+      "sha256": "a5e0e734267a920e81d348d6a910a6ae371accf7783aab9bd616743a084050d5"
+    },
+    {
+      "file": "game.js",
+      "function": "checkMissions",
+      "line": 952,
+      "sha256": "e2a713095a613fc14093c58bd363e9839526fb69602225ee6418cb812ad2711f"
+    },
+    {
+      "file": "game.js",
+      "function": "giveMission",
+      "line": 954,
+      "sha256": "0ba36b23e2a997abc22203047c16b8e20280ddc38e3edd7e7a24e8069751385f"
+    },
+    {
+      "file": "game.js",
+      "function": "towerReward",
+      "line": 779,
+      "sha256": "a03b6411e9ba0536d375573adec8624865f14d5eb885b90601866f73d7dd75c4"
+    },
+    {
+      "file": "forge.js",
+      "function": "autoGoal",
+      "line": 16,
+      "sha256": "bf0617b0d3436bd93ea2084f27b84a0d82f819bce5ef5d967ae8127886e3e126"
+    },
+    {
+      "file": "forge.js",
+      "function": "goalRecipe",
+      "line": 19,
+      "sha256": "7f73a8a9d549cb6c8a392b74a099a97641f6925adf4abdf3bac7a13e3f901810"
+    },
+    {
+      "file": "forge.js",
+      "function": "_have",
+      "line": 21,
+      "sha256": "7165cde9a76ac54a27f98a10c7a40ec499e16ef2f637cfc4d95dcbd1895d81ab"
+    },
+    {
+      "file": "forge.js",
+      "function": "goalScan",
+      "line": 23,
+      "sha256": "2ebae5e314783bc7b008c378e1499f0f30a7dfde7a69d816c9c746c07e7fa081"
+    },
+    {
+      "file": "forge.js",
+      "function": "goalLeaves",
+      "line": 27,
+      "sha256": "90186cb677dc79b970db3a93bf1d583aafefd0c5d72596f13e45acbd208df8fc"
+    },
+    {
+      "file": "forge.js",
+      "function": "canCraftFree",
+      "line": 34,
+      "sha256": "073770ed20d2acba95222483c9da63afda220e84f4ab9fd2fa5c2da278bf4009"
+    },
+    {
+      "file": "forge.js",
+      "function": "craftFree",
+      "line": 36,
+      "sha256": "fd7edfe00482612927a4617f5782c2f177d1e851fbce16d98d50db2632a8148f"
+    },
+    {
+      "file": "forge.js",
+      "function": "forgePick",
+      "line": 39,
+      "sha256": "4045bb3b0bbb3b4508c8d81eedf2a89af2368bb3d648f28f0d93dde448599f51"
+    },
+    {
+      "file": "forge.js",
+      "function": "fgFire",
+      "line": 50,
+      "sha256": "90d05df2dc986e850918441616ff9bc85b3fa0ce9e944c30c57f070ff952ae20"
+    },
+    {
+      "file": "home.js",
+      "declaration": "const GPITY=",
+      "line": 288,
+      "sha256": "857bdd0f525bb7a082fe2dd7ddd49e82672790827e40afc483cacb437e142ff8"
+    },
+    {
+      "file": "home.js",
+      "declaration": "const TT_MAX=",
+      "line": 256,
+      "sha256": "7d069e9dbbf98a696d05f740a99d6464682d0c083ff94182d51cc7ec6c2bb6ab"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const ulv=",
+      "line": 105,
+      "sha256": "9c732439d6e900b29a640a45136f0bc0f5a26e091b3129918f357a75277d7dee"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const mapOf=",
+      "line": 292,
+      "sha256": "2abdf6af03490d9ce4e9fafecce40e129449d83baa2b9edafc431ec2e63bc942"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const recipeOK=",
+      "line": 531,
+      "sha256": "995c181651bb376706b402fc54a2623019edd23ef296e9a9c360e3da8ec6d902"
+    }
+  ],
+  "method": {
+    "executed": "Full final data.js plus selected actual business functions; deterministic random inputs and snapshot persistence.",
+    "stubs": [
+      "UI and sound",
+      "combat modifiers/visuals",
+      "board placement with unlimited-size logical cells",
+      "equipment drops disabled",
+      "forge boss side effects disabled for kill reward ordering",
+      "saveMeta success/failure and cloned snapshots"
+    ],
+    "excluded": [
+      "Real browser/Android lifecycle",
+      "Store implementation durability",
+      "Board footprint packing",
+      "Combat success probabilities",
+      "Real player time",
+      "Ticket-spending gacha UI wrapper",
+      "Full startup and family overrides"
+    ],
+    "sourceUnaffected": true
+  },
+  "summary": {
+    "activeUnits": 60,
+    "startupOwned": 18,
+    "gachaEligible": 49,
+    "essenceExactUnlock": 7,
+    "noRepeatShardRoute": 11,
+    "noExactFiniteUnlockGuaranteeObserved": 35,
+    "tests": 19,
+    "unexpected": 0
+  },
+  "configuration": {
+    "grades": [
+      "평범",
+      "비범",
+      "진귀",
+      "영웅",
+      "전설",
+      "신수",
+      "천상",
+      "개천",
+      "태극"
+    ],
+    "gacha": {
+      "n": {
+        "name": "뽑기권",
+        "p": [
+          40,
+          28,
+          16,
+          10,
+          6
+        ],
+        "ic": "pd_04"
+      },
+      "g": {
+        "name": "고급 뽑기권",
+        "p": [
+          0,
+          14,
+          28,
+          32,
+          20,
+          5,
+          1
+        ],
+        "ic": "pd_05"
+      }
+    },
+    "pity": 20,
+    "essence": {
+      "grades": [
+        7
+      ],
+      "perG": 1,
+      "perMap": 4,
+      "cost": 120
+    },
+    "craftUnlock": [
+      7
+    ],
+    "shardDup": [
+      5,
+      6,
+      8,
+      10,
+      15,
+      20,
+      25,
+      30,
+      40
+    ],
+    "upgrade": {
+      "formula": "2+2*currentLevel",
+      "pearlCost": 0,
+      "oneToTen": 108,
+      "maxLevel": null
+    },
+    "buildKind": "test"
+  },
+  "supplySemantics": [
+    {
+      "source": "advanced_gacha",
+      "amount": 1,
+      "currency": "essence",
+      "frequency": "each paid advanced draw; ticket affordability in go wrapper",
+      "durable": "wrapper saveMeta after draws; result unchecked"
+    },
+    {
+      "source": "normal_run_map_boss",
+      "amount": 4,
+      "currency": "essence",
+      "frequency": "once per runTag and boss round; repeatable across new runs; not first account map only",
+      "durable": "boss receipt save precedes +4; later save required unless first x2 entitlement adds a save"
+    },
+    {
+      "source": "top_fruit_completion",
+      "amount": 1,
+      "currency": "advanced_ticket",
+      "frequency": "first tier10 completion in each run"
+    },
+    {
+      "source": "rainbow_mission",
+      "amount": 1,
+      "currency": "advanced_ticket",
+      "frequency": "once in each run; discovery flag not reward gate"
+    },
+    {
+      "source": "map_boss",
+      "amount": 2,
+      "currency": "advanced_ticket",
+      "frequency": "once per runTag and boss round"
+    },
+    {
+      "source": "boss_tower",
+      "amount": 1,
+      "currency": "advanced_ticket",
+      "frequency": "every fifth newly cleared floor through100; normal home UI advances towerBest+1 and disables after100;20 milestone tickets, not unlimited repeat wins"
+    },
+    {
+      "source": "four_beast_mission",
+      "amount": 2,
+      "currency": "advanced_ticket",
+      "frequency": "Unavailable for active60 because old IDs remain; do not count in attainable supply"
+    },
+    {
+      "source": "shop_g5",
+      "amount": 5,
+      "currency": "advanced_ticket",
+      "cost": {
+        "gems": 55
+      },
+      "frequency": "repeat purchase; gems from free rewards or400 pearls for5gems; tradeoffs and time unmeasured"
+    }
+  ],
+  "fourBeastIdentity": {
+    "status": "Current unit definitions verified in final data and UltimateRegistry; old-to-current alias is NOT present in R4. Canonical mission mapping below is a proposed explicit director decision.",
+    "inactiveLegacyIds": [
+      "L20",
+      "L21",
+      "L22",
+      "L23"
+    ],
+    "proposedCanonicalIds": {
+      "azure_dragon": "u59",
+      "white_tiger": "u53",
+      "vermilion_bird": "u44",
+      "black_tortoise": "u55"
+    },
+    "definitions": [
+      {
+        "id": "u59",
+        "finalDataName": "소다 청룡",
+        "grade": 7,
+        "signature": "soda",
+        "registryName": "소다 청룡",
+        "registrySignature": "soda"
+      },
+      {
+        "id": "u53",
+        "finalDataName": "슈거스노우 백호",
+        "grade": 6,
+        "signature": "sugar",
+        "registryName": "슈거스노우 백호",
+        "registrySignature": "sugar"
+      },
+      {
+        "id": "u44",
+        "finalDataName": "신수 주작",
+        "grade": 7,
+        "signature": "tornado",
+        "registryName": "신수 주작",
+        "registrySignature": "tornado"
+      },
+      {
+        "id": "u55",
+        "finalDataName": "말차떡 현무",
+        "grade": 6,
+        "signature": "matcha",
+        "registryName": "말차떡 현무",
+        "registrySignature": "matcha"
+      },
+      {
+        "id": "u54",
+        "finalDataName": "딸기 아기주작",
+        "grade": 5,
+        "signature": "berry",
+        "registryName": "딸기 아기주작",
+        "registrySignature": "berry"
+      }
+    ],
+    "distinction": "u44 is explicitly renamed to 신수 주작 by RN; u54 remains a separate 딸기 아기주작 with berry signature. Proposed mission chooses u44 explicitly; no fuzzy name matching."
+  },
+  "writerRefs": [
+    {
+      "file": "game.js",
+      "line": 629,
+      "containsEssence": true,
+      "containsUnitShards": false,
+      "kind": "essence_read_or_mutation"
+    },
+    {
+      "file": "home.js",
+      "line": 196,
+      "containsEssence": false,
+      "containsUnitShards": true,
+      "kind": "shard_read_or_spend"
+    },
+    {
+      "file": "home.js",
+      "line": 206,
+      "containsEssence": true,
+      "containsUnitShards": false,
+      "kind": "essence_read_or_mutation"
+    },
+    {
+      "file": "home.js",
+      "line": 219,
+      "containsEssence": false,
+      "containsUnitShards": true,
+      "kind": "shard_read_or_spend"
+    },
+    {
+      "file": "home.js",
+      "line": 234,
+      "containsEssence": false,
+      "containsUnitShards": true,
+      "kind": "shard_read_or_spend"
+    },
+    {
+      "file": "home.js",
+      "line": 290,
+      "containsEssence": true,
+      "containsUnitShards": false,
+      "kind": "essence_read_or_mutation"
+    },
+    {
+      "file": "home.js",
+      "line": 292,
+      "containsEssence": false,
+      "containsUnitShards": true,
+      "kind": "positive_shard_writer"
+    }
+  ],
+  "tests": [
+    {
+      "id": "R01",
+      "title": "All 49 draw-eligible active units: first ownership and duplicate shards use actual rollGacha",
+      "status": "observed_as_expected",
+      "evidence": {
+        "cases": 49,
+        "rows": [
+          {
+            "id": "u01",
+            "grade": 1,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 6
+          },
+          {
+            "id": "u02",
+            "grade": 0,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 5
+          },
+          {
+            "id": "u03",
+            "grade": 1,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 6
+          },
+          {
+            "id": "u04",
+            "grade": 1,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 6
+          },
+          {
+            "id": "u05",
+            "grade": 1,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 6
+          },
+          {
+            "id": "u06",
+            "grade": 0,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 5
+          },
+          {
+            "id": "u07",
+            "grade": 0,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 5
+          },
+          {
+            "id": "u08",
+            "grade": 0,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 5
+          },
+          {
+            "id": "u09",
+            "grade": 0,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 5
+          },
+          {
+            "id": "u10",
+            "grade": 0,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 5
+          },
+          {
+            "id": "u11",
+            "grade": 3,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 10
+          },
+          {
+            "id": "u12",
+            "grade": 1,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 6
+          },
+          {
+            "id": "u13",
+            "grade": 1,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 6
+          },
+          {
+            "id": "u14",
+            "grade": 1,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 6
+          },
+          {
+            "id": "u15",
+            "grade": 0,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 5
+          },
+          {
+            "id": "u16",
+            "grade": 1,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 6
+          },
+          {
+            "id": "u18",
+            "grade": 2,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 8
+          },
+          {
+            "id": "u19",
+            "grade": 2,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 8
+          },
+          {
+            "id": "u20",
+            "grade": 0,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 5
+          },
+          {
+            "id": "u21",
+            "grade": 2,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 8
+          },
+          {
+            "id": "u22",
+            "grade": 2,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 8
+          },
+          {
+            "id": "u23",
+            "grade": 5,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 20
+          },
+          {
+            "id": "u24",
+            "grade": 3,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 10
+          },
+          {
+            "id": "u25",
+            "grade": 2,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 8
+          },
+          {
+            "id": "u26",
+            "grade": 3,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 10
+          },
+          {
+            "id": "u27",
+            "grade": 2,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 8
+          },
+          {
+            "id": "u28",
+            "grade": 3,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 10
+          },
+          {
+            "id": "u29",
+            "grade": 3,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 10
+          },
+          {
+            "id": "u30",
+            "grade": 2,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 8
+          },
+          {
+            "id": "u32",
+            "grade": 5,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 20
+          },
+          {
+            "id": "u33",
+            "grade": 3,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 10
+          },
+          {
+            "id": "u35",
+            "grade": 4,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 15
+          },
+          {
+            "id": "u37",
+            "grade": 4,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 15
+          },
+          {
+            "id": "u39",
+            "grade": 4,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 15
+          },
+          {
+            "id": "u51",
+            "grade": 6,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 25
+          },
+          {
+            "id": "u54",
+            "grade": 5,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 20
+          },
+          {
+            "id": "u55",
+            "grade": 6,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 25
+          },
+          {
+            "id": "u57",
+            "grade": 6,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 25
+          },
+          {
+            "id": "u58",
+            "grade": 6,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 25
+          },
+          {
+            "id": "u53",
+            "grade": 6,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 25
+          },
+          {
+            "id": "u52",
+            "grade": 4,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 15
+          },
+          {
+            "id": "u40",
+            "grade": 5,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 20
+          },
+          {
+            "id": "u41",
+            "grade": 6,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 25
+          },
+          {
+            "id": "u45",
+            "grade": 6,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 25
+          },
+          {
+            "id": "u46",
+            "grade": 5,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 20
+          },
+          {
+            "id": "u47",
+            "grade": 5,
+            "type": "g",
+            "firstUnlockShards": 0,
+            "duplicateShards": 20
+          },
+          {
+            "id": "u48",
+            "grade": 4,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 15
+          },
+          {
+            "id": "u49",
+            "grade": 4,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 15
+          },
+          {
+            "id": "u50",
+            "grade": 4,
+            "type": "n",
+            "firstUnlockShards": 0,
+            "duplicateShards": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "title": "All 60 units: only seven unowned genesis units accept essence120",
+      "status": "observed_as_expected",
+      "evidence": {
+        "cases": 60,
+        "accepted": [
+          "u56",
+          "u59",
+          "u60",
+          "u61",
+          "u62",
+          "u43",
+          "u44"
+        ]
+      }
+    },
+    {
+      "id": "R03",
+      "title": "All seven owned genesis units reject repeat essence exchange without providing shards",
+      "status": "observed_as_expected",
+      "evidence": {
+        "cases": 7,
+        "units": [
+          "u56",
+          "u59",
+          "u60",
+          "u61",
+          "u62",
+          "u43",
+          "u44"
+        ]
+      }
+    },
+    {
+      "id": "R04",
+      "title": "All 24 recipes: first-craft eligibility versus two repeated crafts and shard income",
+      "status": "observed_as_expected",
+      "evidence": {
+        "cases": 24,
+        "rows": [
+          {
+            "id": "u23",
+            "grade": 5,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u32",
+            "grade": 5,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u54",
+            "grade": 5,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u40",
+            "grade": 5,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u46",
+            "grade": 5,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u47",
+            "grade": 5,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u51",
+            "grade": 6,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u55",
+            "grade": 6,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u57",
+            "grade": 6,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u58",
+            "grade": 6,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u53",
+            "grade": 6,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u41",
+            "grade": 6,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u45",
+            "grade": 6,
+            "unownedFirstCraftEligible": false,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u56",
+            "grade": 7,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u59",
+            "grade": 7,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u60",
+            "grade": 7,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u61",
+            "grade": 7,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u62",
+            "grade": 7,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u43",
+            "grade": 7,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u44",
+            "grade": 7,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u63",
+            "grade": 8,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u64",
+            "grade": 8,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u65",
+            "grade": 8,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          },
+          {
+            "id": "u42",
+            "grade": 8,
+            "unownedFirstCraftEligible": true,
+            "repeatedCrafts": 2,
+            "shards": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "R05",
+      "title": "All 24 automatic-craft functions grant zero repeated shards",
+      "status": "observed_as_expected",
+      "evidence": {
+        "cases": 24,
+        "shardsPerRepeatedCraft": 0
+      }
+    },
+    {
+      "id": "R06",
+      "title": "All 11 genesis/taegeuk units acquired but without shards cannot upgrade",
+      "status": "observed_as_expected",
+      "evidence": {
+        "owned": [
+          "u56",
+          "u59",
+          "u60",
+          "u61",
+          "u62",
+          "u63",
+          "u64",
+          "u65",
+          "u42",
+          "u43",
+          "u44"
+        ],
+        "upgrades": 0
+      }
+    },
+    {
+      "id": "R07",
+      "title": "Level10 preview is not a maximum: Lv10 can become11 and a batch can reach501",
+      "status": "observed_as_expected",
+      "evidence": {
+        "level10to11Shards": 22,
+        "batchGuard": 500,
+        "levelReached": 501,
+        "level1to10Shards": 108,
+        "noMaximumRuleObserved": true
+      }
+    },
+    {
+      "id": "R08",
+      "title": "120 legal forced low-grade draws produce six duplicate-or-new g5 pity hits, no g6, and essence120",
+      "status": "observed_as_expected",
+      "evidence": {
+        "draws": 120,
+        "gradeCounts": {
+          "1": 114,
+          "5": 6
+        },
+        "distinctG5Owned": 1,
+        "essence": 120,
+        "wrapperAffordabilityNotExecuted": true
+      }
+    },
+    {
+      "id": "R09",
+      "title": "Repeat-map clear: essence added after persisted receipt and tickets",
+      "status": "observed_as_expected",
+      "evidence": {
+        "afterFirstKill": {
+          "memoryEssence": 4,
+          "persistedEssence": 0,
+          "persistedAdvancedTicketsDelta": 2,
+          "saveCalls": 1,
+          "receipt": {
+            "fixture-run-a": [
+              "b:100"
+            ]
+          }
+        },
+        "afterReloadAndSameBossReceipt": {
+          "memoryEssence": 0,
+          "advancedTickets": 3
+        },
+        "interpretation": "Synthetic interruption after kill before any later meta save; no real process crash exercised."
+      }
+    },
+    {
+      "id": "R10",
+      "title": "Control: first x2 entitlement grants an extra save after map essence",
+      "status": "observed_as_expected",
+      "evidence": {
+        "memoryEssence": 4,
+        "persistedEssence": 4,
+        "saveCalls": 2,
+        "x2": true
+      }
+    },
+    {
+      "id": "R11",
+      "title": "Two different runTags pay two map rewards; same receipt does not",
+      "status": "observed_as_expected",
+      "evidence": {
+        "distinctRunTags": 2,
+        "mapRewards": 2,
+        "essence": 8,
+        "thirdSameReceiptEssence": 8,
+        "accountFirstMapFlagNotUsed": true
+      }
+    },
+    {
+      "id": "R12",
+      "title": "Save failure: essence claim returns success and spends in memory despite failure",
+      "status": "observed_as_expected",
+      "evidence": {
+        "returnedSuccess": true,
+        "memory": {
+          "essence": 0,
+          "owned": true
+        },
+        "persisted": {
+          "essence": 120,
+          "owned": false
+        },
+        "saveReturn": false
+      }
+    },
+    {
+      "id": "R13",
+      "title": "Fruit top reward tickets are first per run, repeatable in a new run",
+      "status": "observed_as_expected",
+      "evidence": {
+        "twoSameRunCompletions": {
+          "normal": 3,
+          "advanced": 1
+        },
+        "oneNewRunCompletion": {
+          "normal": 3,
+          "advanced": 1
+        },
+        "accountOnceOnly": false
+      }
+    },
+    {
+      "id": "R14",
+      "title": "Rainbow mission is per run; discovery flag does not suppress next run payout",
+      "status": "observed_as_expected",
+      "evidence": {
+        "sameRunPayouts": 1,
+        "twoRunPayouts": 2,
+        "discoveryFlag": 1
+      }
+    },
+    {
+      "id": "R15",
+      "title": "Four-beast mission references absent IDs in final active unit data",
+      "status": "observed_as_expected",
+      "evidence": {
+        "mission": "m_four",
+        "advertisedAdvancedTickets": 2,
+        "advertisedGems": 15,
+        "all60CannotSatisfy": true,
+        "absentIds": [
+          "L20",
+          "L21",
+          "L22",
+          "L23"
+        ]
+      }
+    },
+    {
+      "id": "R16",
+      "title": "Goal selection for unowned g6 is blocked; owning g7 cannot bypass missing g6 craft ownership",
+      "status": "observed_as_expected",
+      "evidence": {
+        "unownedG6GoalAllowed": false,
+        "ownedG7GoalAllowed": true,
+        "g6MaterialAccountOwnershipStillRequired": true,
+        "exampleG7": "u56",
+        "blockedG6": "u57"
+      }
+    },
+    {
+      "id": "R17",
+      "title": "Forge leaf production can create an unowned run ingredient without unlocking its account card",
+      "status": "observed_as_expected",
+      "evidence": {
+        "goal": "u23",
+        "generated": "u35",
+        "runUnit": true,
+        "accountOwned": false,
+        "shards": 0,
+        "boardPackingWasStubbed": true
+      }
+    },
+    {
+      "id": "R18",
+      "title": "First-grade helper unlocks one random card, then ordinary pool picks do not unlock the rest",
+      "status": "observed_as_expected",
+      "evidence": {
+        "calls": 41,
+        "distinctGrade3Cards": 1,
+        "firstHelperIsNotTargetSelector": true
+      }
+    },
+    {
+      "id": "R19",
+      "title": "After all genesis cards are owned, essence keeps accruing with no eligible sink",
+      "status": "observed_as_expected",
+      "evidence": {
+        "ownedGenesisCards": 7,
+        "essenceBefore": 120,
+        "essenceAfter": 125,
+        "eligibleExchangeTargets": [],
+        "existingEssenceToShardConversion": false
+      }
+    }
+  ],
+  "routes": [
+    {
+      "id": "u01",
+      "name": "딸기 펜서",
+      "grade": 1,
+      "gradeName": "비범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.035,
+      "advancedTargetProbabilityBase": 0.0175,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 6,
+      "duplicateShardAmountReachable": 6,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u02",
+      "name": "체리 쌍둥이",
+      "grade": 0,
+      "gradeName": "평범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.05,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 5,
+      "duplicateShardAmountReachable": 5,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u03",
+      "name": "블루베리 궁수",
+      "grade": 1,
+      "gradeName": "비범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.035,
+      "advancedTargetProbabilityBase": 0.0175,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 6,
+      "duplicateShardAmountReachable": 6,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u04",
+      "name": "완두콩 저격수",
+      "grade": 1,
+      "gradeName": "비범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.035,
+      "advancedTargetProbabilityBase": 0.0175,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 6,
+      "duplicateShardAmountReachable": 6,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u05",
+      "name": "바나나 부메랑",
+      "grade": 1,
+      "gradeName": "비범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.035,
+      "advancedTargetProbabilityBase": 0.0175,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 6,
+      "duplicateShardAmountReachable": 6,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u06",
+      "name": "물뿌리개 코끼리",
+      "grade": 0,
+      "gradeName": "평범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.05,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 5,
+      "duplicateShardAmountReachable": 5,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u07",
+      "name": "호두까기 수달",
+      "grade": 0,
+      "gradeName": "평범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.05,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 5,
+      "duplicateShardAmountReachable": 5,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u08",
+      "name": "프로펠러 비둘기",
+      "grade": 0,
+      "gradeName": "평범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.05,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 5,
+      "duplicateShardAmountReachable": 5,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u09",
+      "name": "냄비뚜껑 병아리",
+      "grade": 0,
+      "gradeName": "평범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.05,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 5,
+      "duplicateShardAmountReachable": 5,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u10",
+      "name": "우쿨렐레 개구리",
+      "grade": 0,
+      "gradeName": "평범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.05,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 5,
+      "duplicateShardAmountReachable": 5,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u11",
+      "name": "고추 닌자",
+      "grade": 3,
+      "gradeName": "영웅",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.016666666666666666,
+      "advancedTargetProbabilityBase": 0.05333333333333334,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 10,
+      "duplicateShardAmountReachable": 10,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u12",
+      "name": "옥수수 개틀링",
+      "grade": 1,
+      "gradeName": "비범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.035,
+      "advancedTargetProbabilityBase": 0.0175,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 6,
+      "duplicateShardAmountReachable": 6,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u13",
+      "name": "아보카도 방패곰",
+      "grade": 1,
+      "gradeName": "비범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.035,
+      "advancedTargetProbabilityBase": 0.0175,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 6,
+      "duplicateShardAmountReachable": 6,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u14",
+      "name": "민트초코 펭귄",
+      "grade": 1,
+      "gradeName": "비범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.035,
+      "advancedTargetProbabilityBase": 0.0175,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 6,
+      "duplicateShardAmountReachable": 6,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u15",
+      "name": "수박바 곰돌이",
+      "grade": 0,
+      "gradeName": "평범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.05,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 5,
+      "duplicateShardAmountReachable": 5,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u16",
+      "name": "꿀단지 날다람쥐",
+      "grade": 1,
+      "gradeName": "비범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.035,
+      "advancedTargetProbabilityBase": 0.0175,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 6,
+      "duplicateShardAmountReachable": 6,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u18",
+      "name": "토스터 강아지",
+      "grade": 2,
+      "gradeName": "진귀",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.022857142857142857,
+      "advancedTargetProbabilityBase": 0.04,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 8,
+      "duplicateShardAmountReachable": 8,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u19",
+      "name": "캔디케인 여우",
+      "grade": 2,
+      "gradeName": "진귀",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.022857142857142857,
+      "advancedTargetProbabilityBase": 0.04,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 8,
+      "duplicateShardAmountReachable": 8,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u20",
+      "name": "클로버 아기양",
+      "grade": 0,
+      "gradeName": "평범",
+      "startupOwned": true,
+      "firstUnlockRoutes": [
+        "startup_owned",
+        "normal_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "startup_exact_card",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.05,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 5,
+      "duplicateShardAmountReachable": 5,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u21",
+      "name": "바나나 쌍검 원숭이",
+      "grade": 2,
+      "gradeName": "진귀",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.022857142857142857,
+      "advancedTargetProbabilityBase": 0.04,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 8,
+      "duplicateShardAmountReachable": 8,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u22",
+      "name": "파인애플 록스타",
+      "grade": 2,
+      "gradeName": "진귀",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.022857142857142857,
+      "advancedTargetProbabilityBase": 0.04,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 8,
+      "duplicateShardAmountReachable": 8,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u23",
+      "name": "칠리 화룡",
+      "grade": 5,
+      "gradeName": "신수",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.008333333333333333,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": {
+        "needs": [
+          "u35",
+          "u37",
+          "u11"
+        ],
+        "coin": 300,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 20,
+      "duplicateShardAmountReachable": 20,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u24",
+      "name": "사이보그 사마귀",
+      "grade": 3,
+      "gradeName": "영웅",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.016666666666666666,
+      "advancedTargetProbabilityBase": 0.05333333333333334,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 10,
+      "duplicateShardAmountReachable": 10,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u25",
+      "name": "선인장 건슬링거",
+      "grade": 2,
+      "gradeName": "진귀",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.022857142857142857,
+      "advancedTargetProbabilityBase": 0.04,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 8,
+      "duplicateShardAmountReachable": 8,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u26",
+      "name": "장수풍뎅이 기사",
+      "grade": 3,
+      "gradeName": "영웅",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.016666666666666666,
+      "advancedTargetProbabilityBase": 0.05333333333333334,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 10,
+      "duplicateShardAmountReachable": 10,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u27",
+      "name": "도넛 바퀴 고릴라",
+      "grade": 2,
+      "gradeName": "진귀",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.022857142857142857,
+      "advancedTargetProbabilityBase": 0.04,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 8,
+      "duplicateShardAmountReachable": 8,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u28",
+      "name": "연금술사 까마귀",
+      "grade": 3,
+      "gradeName": "영웅",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.016666666666666666,
+      "advancedTargetProbabilityBase": 0.05333333333333334,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 10,
+      "duplicateShardAmountReachable": 10,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u29",
+      "name": "드릴 두더지",
+      "grade": 3,
+      "gradeName": "영웅",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.016666666666666666,
+      "advancedTargetProbabilityBase": 0.05333333333333334,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 10,
+      "duplicateShardAmountReachable": 10,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u30",
+      "name": "종이비행기 생쥐",
+      "grade": 2,
+      "gradeName": "진귀",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.022857142857142857,
+      "advancedTargetProbabilityBase": 0.04,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 8,
+      "duplicateShardAmountReachable": 8,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u32",
+      "name": "달빛 여우 무녀",
+      "grade": 5,
+      "gradeName": "신수",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.008333333333333333,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": {
+        "needs": [
+          "u39",
+          "u48",
+          "u28"
+        ],
+        "coin": 300,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 20,
+      "duplicateShardAmountReachable": 20,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u33",
+      "name": "단풍 쿵푸 판다",
+      "grade": 3,
+      "gradeName": "영웅",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.016666666666666666,
+      "advancedTargetProbabilityBase": 0.05333333333333334,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 10,
+      "duplicateShardAmountReachable": 10,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u35",
+      "name": "인형뽑기 골렘",
+      "grade": 4,
+      "gradeName": "전설",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.008571428571428572,
+      "advancedTargetProbabilityBase": 0.028571428571428574,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 15,
+      "duplicateShardAmountReachable": 15,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u37",
+      "name": "믹서기 탱크",
+      "grade": 4,
+      "gradeName": "전설",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.008571428571428572,
+      "advancedTargetProbabilityBase": 0.028571428571428574,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 15,
+      "duplicateShardAmountReachable": 15,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u39",
+      "name": "모래시계 부엉이",
+      "grade": 4,
+      "gradeName": "전설",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.008571428571428572,
+      "advancedTargetProbabilityBase": 0.028571428571428574,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 15,
+      "duplicateShardAmountReachable": 15,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u51",
+      "name": "수정 꼬리여우",
+      "grade": 6,
+      "gradeName": "천상",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.0014285714285714286,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u32",
+          "u23",
+          "u49"
+        ],
+        "coin": 600,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 25,
+      "duplicateShardAmountReachable": 25,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u54",
+      "name": "딸기 아기주작",
+      "grade": 5,
+      "gradeName": "신수",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.008333333333333333,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": {
+        "needs": [
+          "u52",
+          "u49",
+          "u24"
+        ],
+        "coin": 300,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 20,
+      "duplicateShardAmountReachable": 20,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u55",
+      "name": "말차떡 현무",
+      "grade": 6,
+      "gradeName": "천상",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.0014285714285714286,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u32",
+          "u40",
+          "u39"
+        ],
+        "coin": 600,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 25,
+      "duplicateShardAmountReachable": 25,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u56",
+      "name": "아이스크림 천익사자",
+      "grade": 7,
+      "gradeName": "개천",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "essence_target_exchange",
+        "craft_if_all_account_materials_owned"
+      ],
+      "targetGuaranteedAccountRoute": "essence120_exact_unowned_card",
+      "targetGuaranteeConditional": "Requires earning120 essence and successful durable claim; source route exists, playability/time not proven.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u57",
+          "u41",
+          "u46"
+        ],
+        "coin": 1200,
+        "hidden": false,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "All three owned unless result already owned.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u41",
+        "u57"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 30,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u57",
+      "name": "포도젤리 궁기",
+      "grade": 6,
+      "gradeName": "천상",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.0014285714285714286,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u46",
+          "u54",
+          "u52"
+        ],
+        "coin": 600,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 25,
+      "duplicateShardAmountReachable": 25,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u58",
+      "name": "오색양갱 기린",
+      "grade": 6,
+      "gradeName": "천상",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.0014285714285714286,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u32",
+          "u47",
+          "u48"
+        ],
+        "coin": 600,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 25,
+      "duplicateShardAmountReachable": 25,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u59",
+      "name": "소다 청룡",
+      "grade": 7,
+      "gradeName": "개천",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "essence_target_exchange",
+        "craft_if_all_account_materials_owned"
+      ],
+      "targetGuaranteedAccountRoute": "essence120_exact_unowned_card",
+      "targetGuaranteeConditional": "Requires earning120 essence and successful durable claim; source route exists, playability/time not proven.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u57",
+          "u45",
+          "u54"
+        ],
+        "coin": 1200,
+        "hidden": false,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "All three owned unless result already owned.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u45",
+        "u57"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 30,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u60",
+      "name": "약과 도철",
+      "grade": 7,
+      "gradeName": "개천",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "essence_target_exchange",
+        "craft_if_all_account_materials_owned"
+      ],
+      "targetGuaranteedAccountRoute": "essence120_exact_unowned_card",
+      "targetGuaranteeConditional": "Requires earning120 essence and successful durable claim; source route exists, playability/time not proven.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u53",
+          "u45",
+          "u23"
+        ],
+        "coin": 1200,
+        "hidden": false,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "All three owned unless result already owned.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u45",
+        "u53"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 30,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u61",
+      "name": "먹빛 도올",
+      "grade": 7,
+      "gradeName": "개천",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "essence_target_exchange",
+        "craft_if_all_account_materials_owned"
+      ],
+      "targetGuaranteedAccountRoute": "essence120_exact_unowned_card",
+      "targetGuaranteeConditional": "Requires earning120 essence and successful durable claim; source route exists, playability/time not proven.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u53",
+          "u45",
+          "u47"
+        ],
+        "coin": 1200,
+        "hidden": false,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "All three owned unless result already owned.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u45",
+        "u53"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 30,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u62",
+      "name": "꿀비 응룡",
+      "grade": 7,
+      "gradeName": "개천",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "essence_target_exchange",
+        "craft_if_all_account_materials_owned"
+      ],
+      "targetGuaranteedAccountRoute": "essence120_exact_unowned_card",
+      "targetGuaranteeConditional": "Requires earning120 essence and successful durable claim; source route exists, playability/time not proven.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u57",
+          "u51",
+          "u46"
+        ],
+        "coin": 1200,
+        "hidden": false,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "All three owned unless result already owned.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u51",
+        "u57"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 30,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u63",
+      "name": "오색경단 황룡",
+      "grade": 8,
+      "gradeName": "태극",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "hidden_craft_from_board_materials"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact craft result is conditional on board materials; transitive g6 ownership has no finite target guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u43",
+          "u44",
+          "u51"
+        ],
+        "coin": 2400,
+        "hidden": true,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "No account-card gate; exact three board ingredients required.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u41",
+        "u51",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 40,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u64",
+      "name": "은하솜사탕 혼돈",
+      "grade": 8,
+      "gradeName": "태극",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "hidden_craft_from_board_materials"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact craft result is conditional on board materials; transitive g6 ownership has no finite target guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u43",
+          "u56",
+          "u55"
+        ],
+        "coin": 2400,
+        "hidden": true,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "No account-card gate; exact three board ingredients required.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u41",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 40,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u65",
+      "name": "꿀태양 삼족오",
+      "grade": 8,
+      "gradeName": "태극",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "hidden_craft_from_board_materials"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact craft result is conditional on board materials; transitive g6 ownership has no finite target guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u59",
+          "u62",
+          "u57"
+        ],
+        "coin": 2400,
+        "hidden": true,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "No account-card gate; exact three board ingredients required.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u45",
+        "u51",
+        "u57"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 40,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u53",
+      "name": "슈거스노우 백호",
+      "grade": 6,
+      "gradeName": "천상",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.0014285714285714286,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u23",
+          "u47",
+          "u50"
+        ],
+        "coin": 600,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 25,
+      "duplicateShardAmountReachable": 25,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u52",
+      "name": "망고 앵무새",
+      "grade": 4,
+      "gradeName": "전설",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.008571428571428572,
+      "advancedTargetProbabilityBase": 0.028571428571428574,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 15,
+      "duplicateShardAmountReachable": 15,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u40",
+      "name": "성기사 라이온",
+      "grade": 5,
+      "gradeName": "신수",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.008333333333333333,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": {
+        "needs": [
+          "u50",
+          "u35",
+          "u26"
+        ],
+        "coin": 300,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 20,
+      "duplicateShardAmountReachable": 20,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u41",
+      "name": "벚꽃 구미호",
+      "grade": 6,
+      "gradeName": "천상",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.0014285714285714286,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u32",
+          "u40",
+          "u49"
+        ],
+        "coin": 600,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 25,
+      "duplicateShardAmountReachable": 25,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u42",
+      "name": "천둥 해태 신수",
+      "grade": 8,
+      "gradeName": "태극",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "hidden_craft_from_board_materials"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact craft result is conditional on board materials; transitive g6 ownership has no finite target guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u60",
+          "u61",
+          "u53"
+        ],
+        "coin": 2400,
+        "hidden": true,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "No account-card gate; exact three board ingredients required.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u45",
+        "u53"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 40,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u43",
+      "name": "흑요석 흑룡",
+      "grade": 7,
+      "gradeName": "개천",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "essence_target_exchange",
+        "craft_if_all_account_materials_owned"
+      ],
+      "targetGuaranteedAccountRoute": "essence120_exact_unowned_card",
+      "targetGuaranteeConditional": "Requires earning120 essence and successful durable claim; source route exists, playability/time not proven.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u55",
+          "u58",
+          "u32"
+        ],
+        "coin": 1200,
+        "hidden": false,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "All three owned unless result already owned.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u55",
+        "u58"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 30,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u44",
+      "name": "신수 주작",
+      "grade": 7,
+      "gradeName": "개천",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "essence_target_exchange",
+        "craft_if_all_account_materials_owned"
+      ],
+      "targetGuaranteedAccountRoute": "essence120_exact_unowned_card",
+      "targetGuaranteeConditional": "Requires earning120 essence and successful durable claim; source route exists, playability/time not proven.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u57",
+          "u41",
+          "u54"
+        ],
+        "coin": 1200,
+        "hidden": false,
+        "unownedResultAllowed": true,
+        "accountMaterialGate": "All three owned unless result already owned.",
+        "firstAccountUnlock": true
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [
+        "u41",
+        "u57"
+      ],
+      "repeatedShardSupply": "No earning path observed in all23 R4 scripts: no gacha grade, repeated crafts grant zero, owned essence exchange rejected.",
+      "duplicateShardAmountDefined": 30,
+      "duplicateShardAmountReachable": null,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u45",
+      "name": "심해 크라켄",
+      "grade": 6,
+      "gradeName": "천상",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.0014285714285714286,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Not in SUMMON_P; specific recipe required for ordinary run production.",
+      "runRecipe": {
+        "needs": [
+          "u23",
+          "u47",
+          "u35"
+        ],
+        "coin": 600,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 25,
+      "duplicateShardAmountReachable": 25,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u46",
+      "name": "은하수 고래 샤먼",
+      "grade": 5,
+      "gradeName": "신수",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.008333333333333333,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": {
+        "needs": [
+          "u52",
+          "u37",
+          "u29"
+        ],
+        "coin": 300,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 20,
+      "duplicateShardAmountReachable": 20,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u47",
+      "name": "과수원 거신",
+      "grade": 5,
+      "gradeName": "신수",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "advanced_gacha_random"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": "Exact in-run recipe is not first account-card guarantee.",
+      "normalTargetProbability": 0,
+      "advancedTargetProbabilityBase": 0.008333333333333333,
+      "advancedPityCaveat": "20-draw pity ensures some g5-or-higher, not this unit or g6.",
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": {
+        "needs": [
+          "u39",
+          "u48",
+          "u33"
+        ],
+        "coin": 300,
+        "hidden": false,
+        "unownedResultAllowed": false,
+        "accountMaterialGate": "Result card must already be owned; exact three board ingredients required.",
+        "firstAccountUnlock": false
+      },
+      "forgeSemantics": "Changes in-run material targeting; does not itself grant account cards or shards.",
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 20,
+      "duplicateShardAmountReachable": 20,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u48",
+      "name": "찻주전자 지니",
+      "grade": 4,
+      "gradeName": "전설",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.008571428571428572,
+      "advancedTargetProbabilityBase": 0.028571428571428574,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 15,
+      "duplicateShardAmountReachable": 15,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u49",
+      "name": "디스코 오렌지",
+      "grade": 4,
+      "gradeName": "전설",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.008571428571428572,
+      "advancedTargetProbabilityBase": 0.028571428571428574,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 15,
+      "duplicateShardAmountReachable": 15,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    },
+    {
+      "id": "u50",
+      "name": "티백 잠수부",
+      "grade": 4,
+      "gradeName": "전설",
+      "startupOwned": false,
+      "firstUnlockRoutes": [
+        "normal_gacha_random",
+        "advanced_gacha_random",
+        "one_time_event_random_two_of_grade",
+        "first_of_empty_grade_random_helper"
+      ],
+      "targetGuaranteedAccountRoute": "no_finite_exact_account_unlock_guarantee_observed",
+      "targetGuaranteeConditional": null,
+      "normalTargetProbability": 0.008571428571428572,
+      "advancedTargetProbabilityBase": 0.028571428571428574,
+      "advancedPityCaveat": null,
+      "runSummon": "Owned grade pool used when grade selected; g3/4 empty-pool helper and summon fallback apply.",
+      "runRecipe": null,
+      "forgeSemantics": null,
+      "transitiveGrade6Ingredients": [],
+      "repeatedShardSupply": "Duplicate gacha; repeatable free ticket/gem sources, random target, no finite target-pity bound.",
+      "duplicateShardAmountDefined": 15,
+      "duplicateShardAmountReachable": 15,
+      "unownedHandling": "First successful unlock records ownership; first gacha unlock grants0 shards; shard upgrading iterates owned cards only.",
+      "maxHandling": "No card level maximum observed; shard cost2+2*currentLevel; lvAllPlan guard500 bounds one operation, not level.",
+      "evidenceStatus": "R4_source_and_narrow_VM_confirmed; current_c14_requires_reaudit"
+    }
+  ],
+  "latestCandidateRequired": [
+    "Repeat all function tests on c14 actual source",
+    "Inspect all new shard/target unlock writers",
+    "Verify achievement/mail/tower progression and event lifetime in normal nonprivileged profile",
+    "Interruption and storage-failure cases in real device runtime",
+    "Measure active play and calendar earning distributions before setting new target costs"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "scope": "Four direct R4 helper-function observations with isolated state and presentation stubs; not full autoTick, forge, live mode or latest candidate validation.",
+  "sourceHashes": {
+    "data": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+    "game": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693"
+  },
+  "count": 4,
+  "checks": [
+    {
+      "name": "unlocked low-grade charging support can be sold by the existing full-board cleanup",
+      "result": "observed-as-asserted",
+      "evidence": {
+        "soldAnchor": 14
+      }
+    },
+    {
+      "name": "locking only the helper does not protect its relationship to an unlocked Azure",
+      "result": "observed-as-asserted",
+      "evidence": {
+        "azureBefore": 8,
+        "azureAfter": 0,
+        "helperAnchor": 14,
+        "adjacencyLost": true
+      }
+    },
+    {
+      "name": "both protected instances preserve their anchors while unprotected duplicate pairs remain mergeable",
+      "result": "observed-as-asserted",
+      "evidence": {
+        "protectedAnchors": [
+          8,
+          14
+        ],
+        "unprotectedDuplicatePair": [
+          20,
+          21
+        ]
+      }
+    },
+    {
+      "name": "locking one support does not immunize every copy from cleanup",
+      "result": "observed-as-asserted",
+      "evidence": {
+        "protectedAnchor": 14,
+        "soldDuplicateAnchor": 20
+      }
+    }
+  ]
+}

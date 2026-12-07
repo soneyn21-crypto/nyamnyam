@@ -1,0 +1,211 @@
+{
+  "basis": "R4 source-function activation probe; not full combat",
+  "sourceHashes": {
+    "data": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+    "game": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693"
+  },
+  "observations": {
+    "adjacencyPairsMatched": 1876,
+    "scenarioCount": 165,
+    "sampleCount": 1320,
+    "sampledSignatureCount": 22736
+  },
+  "centerFull": {
+    "conditions": 60,
+    "samples": 480,
+    "signatures": 10596,
+    "enhanced": 10596,
+    "non100Conditions": []
+  },
+  "cornerFull": {
+    "conditions": 36,
+    "samples": 288,
+    "signatures": 3572,
+    "enhanced": 3086,
+    "non100Conditions": [
+      {
+        "board": "giant24",
+        "comp": "twoAzure",
+        "env": "level1_mana0_control",
+        "rate": 0.5
+      },
+      {
+        "board": "giant24",
+        "comp": "twoAzure",
+        "env": "level1_sourceMana",
+        "rate": 0.5
+      },
+      {
+        "board": "giant24",
+        "comp": "twoAzure",
+        "env": "heroSpeed60_sourceMana",
+        "rate": 0.5
+      },
+      {
+        "board": "giant30",
+        "comp": "twoAzure",
+        "env": "level1_mana0_control",
+        "rate": 0.5
+      },
+      {
+        "board": "giant30",
+        "comp": "twoAzure",
+        "env": "level1_sourceMana",
+        "rate": 0.5
+      },
+      {
+        "board": "giant30",
+        "comp": "twoAzure",
+        "env": "heroSpeed60_sourceMana",
+        "rate": 0.5648148148148148
+      }
+    ]
+  },
+  "centerSlowPartial": [
+    {
+      "board": "legacy20",
+      "environment": "level1_mana0_control",
+      "castCount": 40,
+      "enhancedCount": 0,
+      "enhancedFraction": 0,
+      "helperCount": 2
+    },
+    {
+      "board": "legacy20",
+      "environment": "level1_sourceMana",
+      "castCount": 40,
+      "enhancedCount": 0,
+      "enhancedFraction": 0,
+      "helperCount": 2
+    },
+    {
+      "board": "legacy20",
+      "environment": "heroSpeed60_sourceMana",
+      "castCount": 64,
+      "enhancedCount": 64,
+      "enhancedFraction": 1,
+      "helperCount": 2
+    },
+    {
+      "board": "legacy20",
+      "environment": "regularLevel50_heroSpeed60_sourceMana",
+      "castCount": 240,
+      "enhancedCount": 240,
+      "enhancedFraction": 1,
+      "helperCount": 2
+    },
+    {
+      "board": "legacy20",
+      "environment": "regularLevel50_heroSpeed60_mana0_control",
+      "castCount": 120,
+      "enhancedCount": 120,
+      "enhancedFraction": 1,
+      "helperCount": 2
+    },
+    {
+      "board": "giant24",
+      "environment": "level1_mana0_control",
+      "castCount": 40,
+      "enhancedCount": 3,
+      "enhancedFraction": 0.075,
+      "helperCount": 2
+    },
+    {
+      "board": "giant24",
+      "environment": "level1_sourceMana",
+      "castCount": 40,
+      "enhancedCount": 3,
+      "enhancedFraction": 0.075,
+      "helperCount": 2
+    },
+    {
+      "board": "giant24",
+      "environment": "heroSpeed60_sourceMana",
+      "castCount": 64,
+      "enhancedCount": 64,
+      "enhancedFraction": 1,
+      "helperCount": 2
+    },
+    {
+      "board": "giant24",
+      "environment": "regularLevel50_heroSpeed60_sourceMana",
+      "castCount": 240,
+      "enhancedCount": 240,
+      "enhancedFraction": 1,
+      "helperCount": 2
+    },
+    {
+      "board": "giant24",
+      "environment": "regularLevel50_heroSpeed60_mana0_control",
+      "castCount": 120,
+      "enhancedCount": 120,
+      "enhancedFraction": 1,
+      "helperCount": 2
+    },
+    {
+      "board": "giant30",
+      "environment": "level1_mana0_control",
+      "castCount": 40,
+      "enhancedCount": 3,
+      "enhancedFraction": 0.075,
+      "helperCount": 2
+    },
+    {
+      "board": "giant30",
+      "environment": "level1_sourceMana",
+      "castCount": 40,
+      "enhancedCount": 3,
+      "enhancedFraction": 0.075,
+      "helperCount": 2
+    },
+    {
+      "board": "giant30",
+      "environment": "heroSpeed60_sourceMana",
+      "castCount": 64,
+      "enhancedCount": 64,
+      "enhancedFraction": 1,
+      "helperCount": 2
+    },
+    {
+      "board": "giant30",
+      "environment": "regularLevel50_heroSpeed60_sourceMana",
+      "castCount": 240,
+      "enhancedCount": 240,
+      "enhancedFraction": 1,
+      "helperCount": 2
+    },
+    {
+      "board": "giant30",
+      "environment": "regularLevel50_heroSpeed60_mana0_control",
+      "castCount": 120,
+      "enhancedCount": 120,
+      "enhancedFraction": 1,
+      "helperCount": 2
+    },
+    {
+      "board": "legacy20",
+      "environment": "synthetic_mana100_only_control",
+      "castCount": 88,
+      "enhancedCount": 5,
+      "enhancedFraction": 0.056818181818181816,
+      "helperCount": 2
+    },
+    {
+      "board": "giant24",
+      "environment": "synthetic_mana100_only_control",
+      "castCount": 88,
+      "enhancedCount": 4,
+      "enhancedFraction": 0.045454545454545456,
+      "helperCount": 2
+    },
+    {
+      "board": "giant30",
+      "environment": "synthetic_mana100_only_control",
+      "castCount": 88,
+      "enhancedCount": 4,
+      "enhancedFraction": 0.045454545454545456,
+      "helperCount": 2
+    }
+  ],
+  "sameRosterCheck": "Each full-board center/corner pair uses the same repeating roster and footprint total; order changes positions only."
+}

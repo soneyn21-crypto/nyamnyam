@@ -1,0 +1,148 @@
+{
+  "experiment": "independent B-prime bounded reference contract",
+  "claimScope": "These checks validate only the authored reference model, not integration, balance, fun, real DPS or win rate.",
+  "fixture": {
+    "N": 6,
+    "WCombatSeconds": 2,
+    "damageMultiplier": 1.25,
+    "basePushOutsideModel": 40,
+    "extraPush": 20,
+    "sharedExtraCap": 40,
+    "WccCombatSeconds": 2
+  },
+  "count": 33,
+  "results": [
+    {
+      "name": "solo Azure never charges from its own basic attacks",
+      "result": "passed"
+    },
+    {
+      "name": "legacy anchor adjacency includes diagonals but not far giant-body edge",
+      "result": "passed"
+    },
+    {
+      "name": "placement rejects overlap, offboard and reused entity identity",
+      "result": "passed"
+    },
+    {
+      "name": "non-primary proc, chain, DoT, reflect and summon sources do not charge",
+      "result": "passed"
+    },
+    {
+      "name": "multi-hit and AoE credit once per attack and recipient even after consumption",
+      "result": "passed"
+    },
+    {
+      "name": "zero damage, dodge and old-dead targets do not consume the first-valid-hit opportunity",
+      "result": "passed"
+    },
+    {
+      "name": "shield absorption and lethal primary damage are valid resolved hits",
+      "result": "passed"
+    },
+    {
+      "name": "launch eligibility survives source removal and source-cell reuse",
+      "result": "passed"
+    },
+    {
+      "name": "removed recipient and cell replacement cannot inherit pending eligibility",
+      "result": "passed"
+    },
+    {
+      "name": "moves after launch neither erase eligibility nor grant new eligibility",
+      "result": "passed"
+    },
+    {
+      "name": "window is open at t-W and closed at t; exact two-second boundary expires",
+      "result": "passed"
+    },
+    {
+      "name": "queue stores last N hits, including repeated same-tick times",
+      "result": "passed"
+    },
+    {
+      "name": "pause freezes pressure and CC combat time without adding wall-time debt",
+      "result": "passed"
+    },
+    {
+      "name": "gameplay events delivered during pause make no mutation and may resume with the same identity",
+      "result": "passed"
+    },
+    {
+      "name": "invalid signature targets preserve charge; insufficient charge still casts base skill",
+      "result": "passed"
+    },
+    {
+      "name": "duplicate commit cannot consume charge twice",
+      "result": "passed"
+    },
+    {
+      "name": "other Azure may contribute but each Azure excludes itself",
+      "result": "passed"
+    },
+    {
+      "name": "one normal attack may credit two eligible Azure recipients once each",
+      "result": "passed"
+    },
+    {
+      "name": "same-tick signature commit precedes shot impacts in the R4 event schedule",
+      "result": "passed"
+    },
+    {
+      "name": "shared target extra budget permits 20,20,0 across serialized simultaneous Azure casts",
+      "result": "passed"
+    },
+    {
+      "name": "extra cap exhaustion does not remove the enhanced damage multiplier",
+      "result": "passed"
+    },
+    {
+      "name": "baseline 40 is outside the extra budget; actual path clamp only consumes applied extra",
+      "result": "passed"
+    },
+    {
+      "name": "bosses and post-damage dead targets have no extra push",
+      "result": "passed"
+    },
+    {
+      "name": "duplicate target impact cannot spend extra CC twice",
+      "result": "passed"
+    },
+    {
+      "name": "extra budget is per target and expires exactly at its own two-second boundary",
+      "result": "passed"
+    },
+    {
+      "name": "checkpoint deep copy preserves pending identity, dedup, pressure, casts and CC",
+      "result": "passed"
+    },
+    {
+      "name": "wrong-run and retired callbacks do not mutate gameplay state",
+      "result": "passed"
+    },
+    {
+      "name": "wrong simulation epoch is rejected on all gameplay event APIs; same-run restore remains valid",
+      "result": "passed"
+    },
+    {
+      "name": "render scene changes have no gameplay API and same combat events yield identical state",
+      "result": "passed"
+    },
+    {
+      "name": "active attack overflow fails before losing the attack identity",
+      "result": "passed"
+    },
+    {
+      "name": "active cast overflow fails before charge consumption or cast identity advance",
+      "result": "passed"
+    },
+    {
+      "name": "tiny same-tick clamped pushes aggregate into one bounded per-target ledger entry",
+      "result": "passed"
+    },
+    {
+      "name": "unsupported checkpoint is rejected without modifying the supplied snapshot",
+      "result": "passed"
+    }
+  ]
+}
