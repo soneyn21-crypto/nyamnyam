@@ -1,0 +1,21 @@
+route,recurrence,trigger,effect,eligibility,requires_target_card_or_first_map,evidence_limit
+startup,finite_account,ordinary startup normalization,advanced_ticket:2;gem:15;normal_ticket:20,none,no,No essence until an advanced draw;E01/E02
+event_mail,finite_account,claim initial event mail,unowned_g4:2;unowned_g3:2,ordinary event mail not yet claimed,no,Account card availability only;actual board assembly remains conditional;static
+normal_failure_or_quit,repeat_new_run,ordinary endRun(false) with positive eligible count,pearl:P(c),normal run progress and successful reward save,no,Primary repeat source;living10Rboss fixture c9 pays70;E03
+mid_settlement,repeat_within_run,at least25 newly eligible completed rounds,pearl:unpaid_P(c);gem:unpaid_run_gems,ordinary run;not daily/tower/bench;storage writable,no,25completed206;29completed final total241;E06
+home_save,not_a_payout,pause Home button,none,ordinary run,no,Saves continuation;does not settle;E05
+new_run,not_a_payout,startPanel ordinary start button,none,existing continuation warning shown at home,no,Deletes old continuation without automatic settlement;settlement choices already exist;E05
+shop_pearl_gems,repeat_conversion,purchase pg,pearl:-400;gem:+5,sufficient pearls only,no,No ownership/best/maps gate;E04
+shop_g1,repeat_conversion,purchase g1,gem:-12;advanced_ticket:+1,sufficient gems only,no,Purchase itself grants no essence;E02/E04
+shop_g5,repeat_conversion,purchase g5,gem:-55;advanced_ticket:+5,sufficient gems only,no,Existing price;not executed as a separate new scenario;static
+advanced_draw,repeat_per_actual_draw,gacha go g consumes a ticket and calls rollGacha,advanced_ticket:-1;essence:+1;card_or_shards:result,at least one advanced ticket,no,Essence independent of random card grade;E02/E04
+normal_draw,repeat_per_actual_draw,gacha go n,essence:0,normal ticket,no,Not an essence source;static
+idle_online_bank,repeat_optional,home team defeats idle monster then bank claimed,pearl:idleRW(stage)*boss_multiplier,owned starter team suffices for eligibility;actual time unmeasured,no,Existing optional source;online loop not executed;static
+idle_offline_bank,repeat_optional,elapsed offline formula then bank claim,pearl:bank,positive team damage;elapsed over60s;existing8hour cap,no,Virtual61s input yields bank25 with starter fixture;not a live rate;E07
+ordinary_boss_branch,repeat_receipt,boss killed when current G.r is not divisible by100,normal_ticket:+2;gem:+1,actual lethal event and unused runTag/currentRound receipt,no,Current-round classification;not true spawn identity;E08 and source
+map_boss_branch,repeat_receipt_with_identity_defect,boss killed when current G.r is divisible by100,advanced_ticket:+2;essence:+4;normal_ticket:+5;gem:+1;pending_gem:+3,actual lethal event and unused runTag/currentRound receipt,no_specific_card,Cannot equate with actual map-boss completion;E08/E09
+achievement30_50,finite_account,claim reached30 or50 milestone,gem:+5 or +10,M.best threshold and unclaimed achievement,no,Finite early subsidy;not recurring;static
+top_fruit,repeat_first_per_run,first tier10 fruit reward within run,advanced_ticket:+1 plus other rewards,actual high-tier merge completion;defense survival,no,Prior verified branch reused;not rerun;conditional gameplay
+rainbow_mission,repeat_first_per_run,board has at least one each grade0..4,advanced_ticket:+1,account access plus actual run board assembly,no_specific_target,Starters plus event gift can supply account grades;prior evidence reused;not rerun
+daily_optional,daily_limited,existing mail/shop/quests/challenge,various pearl or gem or tickets,daily limits and action-specific conditions,no,Excluded from primary repeat proof;no new daily requirement
+proposed_g2_to_g6_exchange,not_implemented_design,target exact first account unlock,essence:-price_TBD;selected_card:+1,unowned eligible target and confirmed budget,not_as_supply_gate,No prices or supply coefficients fixed;preserve already owned cards

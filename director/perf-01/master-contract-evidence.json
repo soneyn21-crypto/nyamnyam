@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "date": "2026-12-07",
-  "sourceDocsBaseCommit": "22c9c15fd6455b47970e4f5be225c8ab40aa3b78",
+  "sourceDocsBaseCommit": "17fada1276ffb3c2cfbf3d943fb4157dcbf7bf48",
   "sourcePackage": {
     "name": "NyamNyam_Combined_Test_R4_1207.zip",
     "sha256": "52f73d178375af484168e7021b464365477528b45b772a85f77cdbcac700fea8",
@@ -22,10 +22,11 @@
   },
   "notTested": [
     "Latest integrated private c14/Q04 source candidate and receiver execution",
-    "Real browser storage transaction durability, OS interruption, Android and actual concurrent windows",
-    "Full combat, real DPS, win rate, fun, target travel/control and performance",
-    "Normal free account income, same-run survival and new exchange prices/progression time",
-    "C-air game integration (current fixture rejected), or explicit Azure seven-slot prototype implementation/balance",
+    "Real browser transactions, interruption, Android, concurrent windows and full-app persistence",
+    "Full-game combat, player DPS/win rate/fun/performance; phase4 controls are bounded source-function fixtures",
+    "Normal free-account actual survival, competitive spending, new target exchange implementation/prices and time-to-target",
+    "Production integration of the death guard/live-pressure repairs, boss-origin repair implementation and old-save policy",
+    "Explicit Azure seven-slot implementation/balance; no post-repair 12-run push retest",
     "All new art approval, actual screen connection or 40 complete appearances"
   ],
   "rawActivationReproducible": {
@@ -47,7 +48,13 @@
     "node director/perf-01/check_air_lane.cjs",
     "node director/perf-01/probe_air_cost.cjs R4_WWW",
     "node director/perf-01/summarize_air_cost.cjs",
-    "node director/perf-01/compare_rules.cjs R4_WWW PUBLIC_WWW"
+    "node director/perf-01/compare_rules.cjs R4_WWW PUBLIC_WWW",
+    "node director/perf-01/check_azure_explicit_targets.cjs",
+    "node director/perf-01/probe_push_control.cjs R4_WWW --fixes-only",
+    "node director/perf-01/probe_push_control.cjs R4_WWW --boundary-only",
+    "node director/perf-01/probe_push_control.cjs R4_WWW",
+    "node director/perf-01/summarize_push_control.cjs RAW_TRACE_JSON OUTPUT_DIGEST_JSON",
+    "node director/perf-01/probe_early_essence_access.cjs R4_WWW PUBLIC_WWW OUTPUT_DIR"
   ],
   "inputLimits": {
     "nextWorkBytes": 13535,
@@ -61,9 +68,9 @@
   "files": [
     {
       "path": "director/PROJECT-CONTEXT.md",
-      "bytes": 32510,
-      "sha256": "de0b2b860eb2398a138b1e927196889f9bde2ed509aa56e1969705a803013c2e",
-      "gitBlobSha1": "6c4f50c860195d2a1d213777af371b6a8cf69fd4"
+      "bytes": 36080,
+      "sha256": "c01b58ed3d8b7d376fb3954a385cdba25d18ecc93f495a28396e14ad986b79b2",
+      "gitBlobSha1": "a7806ce255a641a7c16fe6b548cbffaf76f0bcfd"
     },
     {
       "path": "director/perf-01/activation_digest.json",
@@ -138,6 +145,12 @@
       "gitBlobSha1": "cb96cf871f845ef54a15cdd884eeb356a97e119a"
     },
     {
+      "path": "director/perf-01/check_azure_explicit_targets.cjs",
+      "bytes": 7511,
+      "sha256": "9e2b8ef0f96c17c1029981f735173bd702fd6311da848f0205107c8e5cfb0c67",
+      "gitBlobSha1": "8b30477e71aca6b99388782a58cb91ae44a795cb"
+    },
+    {
       "path": "director/perf-01/check_weather_pressure.cjs",
       "bytes": 14307,
       "sha256": "79c09431a46c8578ccd1a29230f39d8dee4941da75ab03f55be2546c5cf78d5b",
@@ -150,10 +163,64 @@
       "gitBlobSha1": "68ff93a4214062a539e7284765089b1fd98bc35f"
     },
     {
+      "path": "director/perf-01/death_fix_comparison_results.json",
+      "bytes": 11100,
+      "sha256": "6b882f2e96b5d9004b88c5d9428a05b109c3aaca151ea6d4a874518a852c042d",
+      "gitBlobSha1": "f73de840ea3d7b9dbd2cb182aefb601bd21ed552"
+    },
+    {
+      "path": "director/perf-01/defeat_boundary_results.json",
+      "bytes": 3757,
+      "sha256": "38c52e268b2e8d2b7a495ce5f5d704a738f1dcdd1853a67e9061bbcc0faf98c1",
+      "gitBlobSha1": "ea7e41aa976f2d62da242d03532608db99d678ca"
+    },
+    {
+      "path": "director/perf-01/early_essence_access_report.md",
+      "bytes": 19355,
+      "sha256": "9e73a3c199d49c8a1ba27c89c6f731c5b6a8a13801fdf9a6dcc573aeed7d3bc1",
+      "gitBlobSha1": "c26784d6959b7fdfa3194fce2548b8990e7653d5"
+    },
+    {
+      "path": "director/perf-01/early_essence_access_results.json",
+      "bytes": 41964,
+      "sha256": "1f198e5d11b5b2558f0e030e84e16809a0268318e30da0337d80469331532573",
+      "gitBlobSha1": "cbc6f84a35d1ff7c36d5a8a5e4c47adb082b470c"
+    },
+    {
+      "path": "director/perf-01/early_essence_routes.csv",
+      "bytes": 3987,
+      "sha256": "8047ff99856a404026f699357338a6b5b16a62d494f2bdf91bd8b16491663706",
+      "gitBlobSha1": "310d69dd545abf0b4571782041aeaa2527f1eaae"
+    },
+    {
+      "path": "director/perf-01/event_contract_review.md",
+      "bytes": 6875,
+      "sha256": "bcc9a1b9c18407b114520a12e24f2235d49663967c24b2adc1ca9914a300474c",
+      "gitBlobSha1": "80dafe706c53fd83b490c9197d93215e6b793a89"
+    },
+    {
+      "path": "director/perf-01/intake_refresh_evidence.json",
+      "bytes": 4219,
+      "sha256": "607acbaab647f51a14113876a256f6a3fd706b36c200a938c15546d94d99a7ef",
+      "gitBlobSha1": "c98abd95407fd2f607e81a739b0a305a8873d96f"
+    },
+    {
       "path": "director/perf-01/probe_air_cost.cjs",
       "bytes": 13138,
       "sha256": "e400aa018fc217233f3f07311f16f836be4d38cf9d474f246ba3fc01a4b20401",
       "gitBlobSha1": "89b06e3e529473acf731e219e1001a7ed3c08408"
+    },
+    {
+      "path": "director/perf-01/probe_early_essence_access.cjs",
+      "bytes": 21931,
+      "sha256": "c26d74c8b93e60ed70cdbd64a60162f7e0ac514b7e0711f7095a5f04cb27911e",
+      "gitBlobSha1": "fdb41288bd87030b4b221882795ae36e0511a024"
+    },
+    {
+      "path": "director/perf-01/probe_push_control.cjs",
+      "bytes": 24080,
+      "sha256": "6ff6e4f0f51456b1301af2093ba72a40bbcbdabaae62d6eafcdf8ece3655c16d",
+      "gitBlobSha1": "7151f73c89fbfa3c1cf3519005dc99bb23230ff5"
     },
     {
       "path": "director/perf-01/probe_r4_activation.cjs",
@@ -198,6 +265,12 @@
       "gitBlobSha1": "7d5e2d3699ff425df161e6fb190ef0b60de8e7cd"
     },
     {
+      "path": "director/perf-01/push_control_digest.json",
+      "bytes": 41919,
+      "sha256": "05d81336d3197a7205c7b45dd76e1e1369334d09a0a54cddcc89f33cdb651a27",
+      "gitBlobSha1": "b4c4a33144b42cc9eeca48b771e8fbeaa959abc6"
+    },
+    {
       "path": "director/perf-01/r4-customization-observations.json",
       "bytes": 27504,
       "sha256": "597d9e69b39b230aa4586877fc66cbff4baac69982c16a1db7d8e8672f594b3e",
@@ -208,6 +281,12 @@
       "bytes": 1445,
       "sha256": "b8f52ee7ab4f0a4516725513a48d8c4ba060085762d41cac6045f4d1bce372a5",
       "gitBlobSha1": "e0d0af60c98495c85befb4d6761c365d85d44349"
+    },
+    {
+      "path": "director/perf-01/r4_combat_boundary_report.md",
+      "bytes": 16884,
+      "sha256": "de087c4a1395f301bbc1df9b2f288c432234a05cd6e87f760aa108b1dd73d30d",
+      "gitBlobSha1": "a3f255169a4cee87cec1fc9e48c0978ff806d4eb"
     },
     {
       "path": "director/perf-01/r4_economy_routes.csv",
@@ -258,6 +337,12 @@
       "gitBlobSha1": "189e2905d89851a073103e6bcbcab07bba2c028d"
     },
     {
+      "path": "director/perf-01/runtime_availability_evidence.json",
+      "bytes": 1105,
+      "sha256": "bcdf366cdd1c0cc6c62ef61f8775ebadc3e3a7c5b59a7caca904df513d9acd69",
+      "gitBlobSha1": "c3f67b0d7f58069a9fe5edcfc09fe3dcc29b3980"
+    },
+    {
       "path": "director/perf-01/save_boundary_comparison.json",
       "bytes": 922,
       "sha256": "4572c0160f633225897085b537adf50fe797fe8dfbd3c33c2fccd6801a335d9a",
@@ -276,6 +361,12 @@
       "gitBlobSha1": "964d4371616ca10b58e0c5e91bb524e536a9602b"
     },
     {
+      "path": "director/perf-01/summarize_push_control.cjs",
+      "bytes": 3638,
+      "sha256": "519bd71ef857560904985c84a21e9bd19aa1568cee0043159cb96b4fc52b62d9",
+      "gitBlobSha1": "efe18d6d6360a088ad1c8df5c0b98d317b3b6796"
+    },
+    {
       "path": "director/perf-01/weather_pressure_model.cjs",
       "bytes": 12066,
       "sha256": "9d3b22044b860c1e724fdf86eae2a0e72e1635460f0cff55ffbec8224ca0dc1b",
@@ -283,9 +374,9 @@
     },
     {
       "path": "director/reports/ART-DIRECTION.md",
-      "bytes": 94964,
-      "sha256": "2ad54ea2999ebe883d8845e9942f788388de1fa5e9b8228a5f83b82c3c136cf5",
-      "gitBlobSha1": "f5e36bfc7f546e467e01149a0416c4dc2d93bb72"
+      "bytes": 102634,
+      "sha256": "6a9f48836cac49cbdbb0a168516e21ddddcafd0bf2939e9271797cdb137aeab9",
+      "gitBlobSha1": "654dfc65bc57e81e18d4335a148ffb4ca030a598"
     },
     {
       "path": "director/reports/HERO-01.md",
@@ -295,24 +386,24 @@
     },
     {
       "path": "director/reports/MASTER-CHECKLIST.md",
-      "bytes": 25980,
-      "sha256": "e3effe7026a2945aaf464f5675449526d4db9aa9c1f41e790497f44a154a75bc",
-      "gitBlobSha1": "7edcd5a71a42f2e228044d3993283fc150bede3e"
+      "bytes": 27994,
+      "sha256": "ea189cbf045ab844e62bd7639eebffaa80e460c3bd450ee96302a33641fc73a7",
+      "gitBlobSha1": "30b6e24c28327d79f6c9e6cc6b07d1142ba3a3a7"
     },
     {
       "path": "director/reports/NEXT-WORK.md",
-      "bytes": 13535,
-      "sha256": "330eb211339a9d14b376b83be1564c714a98556737c4e1228b08f14e904990fb",
-      "gitBlobSha1": "e8e44a45c2ee24c4b2b32f0892a7e69f8b908e84"
+      "bytes": 14947,
+      "sha256": "4e2d126324d5c94695be294e6632f4c390f9a524f62cdfe2d99d86013e8b0152",
+      "gitBlobSha1": "ecb7f4c9534656ad570e33a13536038a2d94c842"
     },
     {
       "path": "director/reports/PRODUCT-DIRECTION-20261207.md",
-      "bytes": 110560,
-      "sha256": "ccba8d5686a44f90741ae5ce6a6e4a54b5166735f856ebde93ac5e1a638960c6",
-      "gitBlobSha1": "7a3aec80c64651734093ca9b7fb41f5d3f140113"
+      "bytes": 126500,
+      "sha256": "7f750c7d22b9684c6bd59f16d14cf7867097252a730dd4ea968f0a12df6a8fe0",
+      "gitBlobSha1": "941fa0d3b988577c0cd60d3a1da15d5a7bb1ef95"
     }
   ],
-  "previousEvidenceCommit": "14762fe12a042225c5f0c38b74a960fddaaa83dc",
+  "previousEvidenceCommit": "dfa8dd100f9df76e6ca57c28642be0b1773d13e3",
   "concurrentDirectorEvidencePreserved": {
     "commits": [
       "9339dc35ff6415d1d667300fbd9bb4dacd25155e",
@@ -415,7 +506,12 @@
     "inventory": "Separate account ownership, board instances, consumable instances and protection; allow consumable duplicates.",
     "goalState": "Separate first unlock, run creation/waiting and deployed; same-event resume and no second crafting cost.",
     "cAir": "Current fixture rejected; retain A repair and explicit Azure seven-slot prototype as different scopes.",
-    "latestBase": "Do not overwrite divergent public/R4 trees; AUDIT02 replaces AUDIT01 and is not latest c14."
+    "latestBase": "Do not overwrite divergent public/R4 trees; AUDIT02 replaces AUDIT01 and is not latest c14.",
+    "currentMode": "Closed-loop merge defense; living normal1/boss20 pressure100, not exit leakage. Existing tower is not future landscape path TD.",
+    "combatPriority": "Fix death side effects once and living-only pressure before Azure tuning; minimal two-change VM reference is not production repair.",
+    "bossIdentity": "Immutable boss spawn/mode/reward identity and per-instance receipt; do not use current HUD round or single pointer as reward/save truth.",
+    "earlyEssence": "Existing settlement pearls/shop gems/advanced draws form a recurring source without target-card or first100R gate; timing and prices remain unverified.",
+    "azurePush": "Both range entry and exit observed in12 original-rule runs. Duplicated death/split effects contaminate adoption; keep numerical choice open."
   },
   "azureExplicitPrototype": {
     "rulesVersion": "azure-explicit-v1-prototype",
@@ -442,5 +538,94 @@
       "sha256": "e16696a596b8852512be3b42a9c5036e5fa0c03980927fe7c8baf51fa1ad288f",
       "includedInCommit": false
     }
+  },
+  "historicalEvidenceBases": [
+    {
+      "phase": "phase3",
+      "sourceDocsBaseCommit": "22c9c15fd6455b47970e4f5be225c8ab40aa3b78",
+      "previousEvidenceCommit": "14762fe12a042225c5f0c38b74a960fddaaa83dc"
+    }
+  ],
+  "phase4": {
+    "baseCommit": "17fada1276ffb3c2cfbf3d943fb4157dcbf7bf48",
+    "sourceOfTruth": "Existing R4 and fixed public source snapshots; no new private whole tree received in one stated refresh scope.",
+    "combat": {
+      "report": "director/perf-01/r4_combat_boundary_report.md",
+      "digest": "director/perf-01/push_control_digest.json",
+      "distanceRuns": 12,
+      "fixtureSecondsPerRun": 90,
+      "conditions": 4,
+      "sameExogenousWaveformAllConditions": true,
+      "separateSpawnRngContext": true,
+      "wholeAppRngParity": false,
+      "native40VersusParameterized40": {
+        "unchanged40MatchesParameterized40": true,
+        "case": "ordinary_54_one",
+        "seconds": 90,
+        "canonicalHash": "3b395563f8ce84df6707721c0345ff92546e4b19443d6fa1f1bec0094744f4dc"
+      },
+      "duplicateDeathPresentInControlRuns": true,
+      "pushAdoption": "held",
+      "explicitSevenSlotApplied": false,
+      "minimalRepair": "director/perf-01/death_fix_comparison_results.json",
+      "limitedGates": {
+        "duplicateDeathSideEffectsOnce": true,
+        "normal99AfterProjectileContinues": true,
+        "boss82AfterProjectileContinues": true,
+        "hiddenInvulnerableLiving100StillFails": true,
+        "normalSplitChildDeathAndBossReceiptPreserved": true
+      },
+      "gameSourceChanged": false
+    },
+    "economy": {
+      "report": "director/perf-01/early_essence_access_report.md",
+      "results": "director/perf-01/early_essence_access_results.json",
+      "newScenarios": 9,
+      "allNarrowAssertionsPassed": true,
+      "finiteStartupEssencePath": 3,
+      "recurringSourceExists": true,
+      "actualSurvivalOrElapsedTimeMeasured": false,
+      "newTargetExchangeImplemented": false,
+      "sourceItemsCompared": 52,
+      "sourceItemsIdentical": 45,
+      "bossOriginReproductions": [
+        "E08_map_boss_killed_next_round",
+        "E09_old_normal_boss_killed_at_map_round"
+      ],
+      "bossRepairExecuted": false
+    },
+    "contracts": {
+      "modeMetricCorrection": "PRODUCT6/ART13",
+      "earlyProgression": "PRODUCT3.8",
+      "deathBossSaveAcceptance": "PRODUCT8.2",
+      "independentReview": "director/perf-01/event_contract_review.md",
+      "runtimeGuardIsNotDurableCommit": true,
+      "oldSavePolicyNeedsLatestQ04": true
+    },
+    "runtime": "director/perf-01/runtime_availability_evidence.json",
+    "intake": "director/perf-01/intake_refresh_evidence.json",
+    "masterStagesChanged": false,
+    "queueOrApprovalChanges": false,
+    "receiverExecutionClaimed": false,
+    "gameRuntimeOrDeploymentChanged": false,
+    "concurrentDirectorEvidencePreserved": {
+      "commits": [
+        "3fa43aa92d96428479231d8fd1c85c19c85ed266",
+        "17fada1276ffb3c2cfbf3d943fb4157dcbf7bf48"
+      ],
+      "path": "director/perf-01/check_azure_explicit_targets.cjs",
+      "gitBlobSha1": "8b30477e71aca6b99388782a58cb91ae44a795cb",
+      "artSection": "12.12",
+      "producerReportedAssertions": 1081,
+      "rootReran": false,
+      "scope": "Independent synthetic target/proc reference reported by concurrent author; not actual game or seven-slot adoption."
+    },
+    "rawReproducible": {
+      "file": "push_control_results.json",
+      "bytes": 15511804,
+      "sha256": "fb4fb10bde5e4bb7153c644c809aa131437b648d37b4d8870a44676ff58d5258",
+      "includedInCommit": false
+    },
+    "publicationProbeChange": "Added explicit ui.js SHA assertion to the already-executed probe; measured source functions and fixture logic unchanged."
   }
 }

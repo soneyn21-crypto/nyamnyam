@@ -1,0 +1,1381 @@
+{
+  "basis": {
+    "r4ManifestSha256": "cdcf3bffc73c7aacf8b5e0cac3a2c4a5e3b3c8a88c9efe52b164cbb94a2c94a5",
+    "r4ScriptCount": 23,
+    "publicCommit": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+    "publicFilePins": {
+      "data.js": "329cebaab70524b5f731f125b714930211eb1a7295ec0a947a116917f9d646f9",
+      "game.js": "d400449a1583257a2bce90feba671c21bb282636e970e9731d27eaeb2a71f6d4",
+      "home.js": "9ffc45d61f4f3773c08c8ef14a99610fb3a321b6c87eb805034c27530dcd2043",
+      "ftue.js": "d769ce36f98a85a5af5caa00d76da7a7eecc3c630f4688e7ebb34d23fdc25cca"
+    }
+  },
+  "scope": {
+    "newScenarios": 9,
+    "old19and24NotRerun": true,
+    "realBrowser": false,
+    "combat": false,
+    "liveTime": false,
+    "storage": "successful in-memory adapter; no durability/failure claim",
+    "sourceUnchanged": true,
+    "board": "20-cell stub; no placement operations. Actual normal R4 starter board is24 cells from BOARD_CFG/boardDims.",
+    "combatAdapters": "hpBase100; no buffs, equipment or collection modifiers; no enemy-wave/combat update loop",
+    "publicExecution": "data projection only; functions compared by exact extracted source hash"
+  },
+  "results": [
+    {
+      "id": "E01_startup_and_mail",
+      "classification": "actual startup statements + actual afterLogin; UI home is a stub",
+      "externalInputs": "Empty ordinary-profile fixture; no source of reward is injected.",
+      "result": {
+        "before": {
+          "pearl": 0,
+          "gem": 15,
+          "normalTickets": 20,
+          "advancedTickets": 2,
+          "essence": 0,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 0
+        },
+        "after": {
+          "pearl": 0,
+          "gem": 15,
+          "normalTickets": 20,
+          "advancedTickets": 2,
+          "essence": 0,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 3
+        },
+        "mailTypes": [
+          "evt",
+          "daily"
+        ],
+        "ownedGradeMax": 2,
+        "rawDefMeta": {
+          "normalTickets": 10,
+          "advancedTickets": 1,
+          "gem": 5
+        }
+      },
+      "assertionsPassed": true
+    },
+    {
+      "id": "E02_finite_startup_draws",
+      "classification": "actual shop and gacha button handlers",
+      "externalInputs": "Only actual startup balances; deterministic low-grade RNG for output independence. No daily, mail or idle reward claimed.",
+      "result": {
+        "before": {
+          "pearl": 0,
+          "gem": 15,
+          "normalTickets": 20,
+          "advancedTickets": 2,
+          "essence": 0,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 0
+        },
+        "after": {
+          "pearl": 0,
+          "gem": 3,
+          "normalTickets": 20,
+          "advancedTickets": 0,
+          "essence": 3,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 2
+        },
+        "persisted": {
+          "essence": 3,
+          "gem": 3,
+          "advancedTickets": 0
+        }
+      },
+      "assertionsPassed": true
+    },
+    {
+      "id": "E03_failed_run_repeat_scope",
+      "classification": "actual newRun and endRun; externally supplied pre-boss failure state",
+      "externalInputs": "Starting one-time currencies set to zero to isolate recurring rewards. Each failure fixture is round10 with a living boss and startR1; survival/combat was not executed. Reusing the same object under state=play models receipt re-entry, not a real reload.",
+      "result": {
+        "first": {
+          "pearl": 70,
+          "gem": 0,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 0,
+          "owned": 18,
+          "best": 10,
+          "maps": 0,
+          "runs": 1,
+          "saveCalls": 1
+        },
+        "sameReceipt": {
+          "pearl": 70,
+          "gem": 0,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 0,
+          "owned": 18,
+          "best": 10,
+          "maps": 0,
+          "runs": 1,
+          "saveCalls": 2
+        },
+        "secondRun": {
+          "pearl": 140,
+          "gem": 0,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 0,
+          "owned": 18,
+          "best": 10,
+          "maps": 0,
+          "runs": 2,
+          "saveCalls": 3
+        },
+        "differentTag": true,
+        "pearlFor9": 70,
+        "persistedPearl": 140
+      },
+      "assertionsPassed": true
+    },
+    {
+      "id": "E04_pre_map_conversion",
+      "classification": "actual shop and gacha button handlers with existing prices",
+      "externalInputs": "A labelled external budget of 1200 account pearls; no claim these pearls were earned in this execution. All other currencies zero, only starter cards, best0/maps0.",
+      "result": {
+        "before": {
+          "pearl": 1200,
+          "gem": 0,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 0,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 0
+        },
+        "afterPearlExchange": {
+          "pearl": 0,
+          "gem": 15,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 0,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 3
+        },
+        "beforeDraw": {
+          "pearl": 0,
+          "gem": 3,
+          "normalTickets": 0,
+          "advancedTickets": 1,
+          "essence": 0,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 4
+        },
+        "after": {
+          "pearl": 0,
+          "gem": 3,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 1,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 5
+        },
+        "afterUnaffordableAttempts": {
+          "pearl": 0,
+          "gem": 3,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 1,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 5
+        },
+        "persistedEssence": 1
+      },
+      "assertionsPassed": true
+    },
+    {
+      "id": "E05_home_and_new_run_do_not_settle",
+      "classification": "actual pause/start button handlers; home/play/saveRun are declared adapters",
+      "externalInputs": "Externally supplied ordinary run at round26; there is eligible partial settlement, but the fixture selects Home then New Run. No combat or real storage was executed.",
+      "result": {
+        "eligible": true,
+        "atHome": {
+          "pearl": 0,
+          "gem": 0,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 0,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 2,
+          "savedRun": true
+        },
+        "afterNewRun": {
+          "pearl": 0,
+          "gem": 0,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 0,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 3,
+          "round": 0,
+          "savedRun": false
+        }
+      },
+      "assertionsPassed": true
+    },
+    {
+      "id": "E06_partial_then_failure",
+      "classification": "actual canSettle/settleNow/endRun; successful persistence adapter",
+      "externalInputs": "Externally supplied ordinary run states round25/26, then round30 with a living boss. No combat or elapsed time was simulated.",
+      "result": {
+        "beforeThreshold": false,
+        "atThreshold": true,
+        "partial": {
+          "v": 206,
+          "gm": 0,
+          "cl": 25,
+          "status": "saved"
+        },
+        "paidBeforeEnd": 206,
+        "totalPearl": 241,
+        "pearlFor29": 241,
+        "endIncrement": 35,
+        "persistedPearl": 241
+      },
+      "assertionsPassed": true
+    },
+    {
+      "id": "E07_existing_idle_offline_and_claim",
+      "classification": "actual stageAnim initialization/offline/claim handlers; no animation frames run",
+      "externalInputs": "Ordinary starter profile and actual cardPower/idleTeam. Virtual clock advances 61 seconds between stage openings; this is an explicit time input, not measured live throughput. No high card, daily, run or map progress.",
+      "result": {
+        "first": {
+          "pearl": 0,
+          "bank": 0,
+          "team": [
+            "u19",
+            "u18",
+            "u01",
+            "u13",
+            "u04"
+          ]
+        },
+        "beforeClaim": {
+          "pearl": 0,
+          "bank": 25
+        },
+        "after": {
+          "pearl": 25,
+          "gem": 0,
+          "normalTickets": 0,
+          "advancedTickets": 0,
+          "essence": 0,
+          "owned": 18,
+          "best": 0,
+          "maps": 0,
+          "runs": 0,
+          "saveCalls": 3
+        },
+        "bankAfter": 0,
+        "teamGradeMax": 2,
+        "persistedPearl": 25
+      },
+      "assertionsPassed": true
+    },
+    {
+      "id": "E08_map_boss_killed_next_round",
+      "classification": "actual startRound/mkMon/kill/receipt handlers; supplied lethal event",
+      "externalInputs": "Ordinary run fixture begins just before round100. Actual startRound creates the map boss, then advances to101 with that boss alive. Its hp is externally set to zero and kill is called. No combat, survival, enemy-wave update or real duration was executed; hpBase and combat bonuses are explicit stubs.",
+      "result": {
+        "atSpawn": {
+          "round": 100,
+          "mapBoss": true
+        },
+        "spawnHasRoundField": false,
+        "persistedIntoNext": true,
+        "killRound": 101,
+        "delta": {
+          "essence": 0,
+          "advancedTickets": 0,
+          "normalTickets": 2,
+          "gem": 1
+        },
+        "receiptKeys": [
+          "t:100",
+          "b:101"
+        ],
+        "x2": false
+      },
+      "assertionsPassed": true
+    },
+    {
+      "id": "E09_old_normal_boss_killed_at_map_round",
+      "classification": "actual repeated startRound/mkMon plus one kill; supplied lethal event",
+      "externalInputs": "Ordinary run fixture begins just before round90. Actual startRound advances90..100 without invoking combat or wave updates; the old regular boss remains in the monster list while a new map boss spawns. Externally supplied lethal event kills only the old boss at100. This demonstrates legal state transitions in selected functions, not survived gameplay.",
+      "result": {
+        "atSpawn": {
+          "round": 90,
+          "mapBoss": false
+        },
+        "twoBossesBefore": true,
+        "killRound": 100,
+        "delta": {
+          "essence": 4,
+          "advancedTickets": 2,
+          "normalTickets": 5,
+          "gem": 1
+        },
+        "receiptKeys": [
+          "t:94",
+          "t:97",
+          "t:100",
+          "b:100"
+        ],
+        "liveMapBossStillInList": true,
+        "trackedBossAfterKill": "null",
+        "x2": true
+      },
+      "assertionsPassed": true
+    }
+  ],
+  "projectionComparison": [
+    {
+      "key": "buildKind",
+      "identical": false,
+      "r4": "test",
+      "public": "family"
+    },
+    {
+      "key": "startUnlock",
+      "identical": true,
+      "r4": [
+        "u07",
+        "u09",
+        "u15",
+        "u08",
+        "u02",
+        "u06",
+        "u20",
+        "u10",
+        "u01",
+        "u03",
+        "u04",
+        "u05",
+        "u12",
+        "u14",
+        "u13",
+        "u16",
+        "u18",
+        "u19"
+      ],
+      "public": [
+        "u07",
+        "u09",
+        "u15",
+        "u08",
+        "u02",
+        "u06",
+        "u20",
+        "u10",
+        "u01",
+        "u03",
+        "u04",
+        "u05",
+        "u12",
+        "u14",
+        "u13",
+        "u16",
+        "u18",
+        "u19"
+      ]
+    },
+    {
+      "key": "essence",
+      "identical": true,
+      "r4": {
+        "grades": [
+          7
+        ],
+        "perG": 1,
+        "perMap": 4,
+        "cost": 120
+      },
+      "public": {
+        "grades": [
+          7
+        ],
+        "perG": 1,
+        "perMap": 4,
+        "cost": 120
+      }
+    },
+    {
+      "key": "advancedWeights",
+      "identical": true,
+      "r4": [
+        0,
+        14,
+        28,
+        32,
+        20,
+        5,
+        1
+      ],
+      "public": [
+        0,
+        14,
+        28,
+        32,
+        20,
+        5,
+        1
+      ]
+    },
+    {
+      "key": "achievements",
+      "identical": true,
+      "r4": [
+        {
+          "r": 30,
+          "gem": 5
+        },
+        {
+          "r": 50,
+          "gem": 10
+        },
+        {
+          "r": 100,
+          "gem": 20
+        },
+        {
+          "r": 200,
+          "gem": 30
+        },
+        {
+          "r": 300,
+          "gem": 40
+        },
+        {
+          "r": 500,
+          "gem": 60
+        },
+        {
+          "r": 700,
+          "gem": 80
+        },
+        {
+          "r": 1000,
+          "gem": 200
+        }
+      ],
+      "public": [
+        {
+          "r": 30,
+          "gem": 5
+        },
+        {
+          "r": 50,
+          "gem": 10
+        },
+        {
+          "r": 100,
+          "gem": 20
+        },
+        {
+          "r": 200,
+          "gem": 30
+        },
+        {
+          "r": 300,
+          "gem": 40
+        },
+        {
+          "r": 500,
+          "gem": 60
+        },
+        {
+          "r": 700,
+          "gem": 80
+        },
+        {
+          "r": 1000,
+          "gem": 200
+        }
+      ]
+    },
+    {
+      "key": "fruitAdvanced",
+      "identical": true,
+      "r4": 1,
+      "public": 1
+    },
+    {
+      "key": "board",
+      "identical": true,
+      "r4": {
+        "giant": true,
+        "cols": 6,
+        "rows": 4,
+        "rowsMax": 5,
+        "expand": {
+          "type": "best",
+          "v": 150
+        },
+        "shape": {
+          "5": [
+            1,
+            1
+          ],
+          "6": [
+            2,
+            1
+          ],
+          "7": [
+            2,
+            1
+          ],
+          "8": [
+            2,
+            2
+          ]
+        },
+        "vertical": [
+          "u45",
+          "u44"
+        ],
+        "dmgPerExtraCell": 0
+      },
+      "public": {
+        "giant": true,
+        "cols": 6,
+        "rows": 4,
+        "rowsMax": 5,
+        "expand": {
+          "type": "best",
+          "v": 150
+        },
+        "shape": {
+          "5": [
+            1,
+            1
+          ],
+          "6": [
+            2,
+            1
+          ],
+          "7": [
+            2,
+            1
+          ],
+          "8": [
+            2,
+            2
+          ]
+        },
+        "vertical": [
+          "u45",
+          "u44"
+        ],
+        "dmgPerExtraCell": 0
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "file": "game.js",
+      "declaration": "startup bonus and deck normalization",
+      "r4_sha256": "156a012229aea8f0a1ff7a50bfb46d24db03a4c204e8664fa939030ee8a33c9e",
+      "public_sha256": "156a012229aea8f0a1ff7a50bfb46d24db03a4c204e8664fa939030ee8a33c9e",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "declaration": "SHOP",
+      "r4_sha256": "ad69ad1a282840e80f891c0fd66ef93f6162a3fd6fd477a275d1bf1d5b965b65",
+      "public_sha256": "ad69ad1a282840e80f891c0fd66ef93f6162a3fd6fd477a275d1bf1d5b965b65",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "defMeta",
+      "r4_sha256": "07aa056fa4cdb053bbc675a0de969f5de9a11778513f1993128f690705a11ec1",
+      "public_sha256": "07aa056fa4cdb053bbc675a0de969f5de9a11778513f1993128f690705a11ec1",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "newRun",
+      "r4_sha256": "060b5a444031ba3313dc2ed0959aac2b05e3f6fdc2b784aabdf7bb055b055a1d",
+      "public_sha256": "060b5a444031ba3313dc2ed0959aac2b05e3f6fdc2b784aabdf7bb055b055a1d",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "pearlFor",
+      "r4_sha256": "ebe1f74dc539153d710fb5ff7b2c945aab3b10783b2b3e2c9cf26f3a3517c131",
+      "public_sha256": "ebe1f74dc539153d710fb5ff7b2c945aab3b10783b2b3e2c9cf26f3a3517c131",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "settleCl",
+      "r4_sha256": "f610eb5c7e79b1a8e345f4c40316e08d614f0b6b6eab0aa7bdfe011882fb9091",
+      "public_sha256": "f610eb5c7e79b1a8e345f4c40316e08d614f0b6b6eab0aa7bdfe011882fb9091",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "canSettle",
+      "r4_sha256": "c42295c3aab9f9d297a06c0a72580207f9d0b60305efd62cdb71c681032bab33",
+      "public_sha256": "c42295c3aab9f9d297a06c0a72580207f9d0b60305efd62cdb71c681032bab33",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "runTag",
+      "r4_sha256": "7ce4e26858cdcf250df24582a74d079f4a2f06dd053e2ca16e6b660c03e699f2",
+      "public_sha256": "7ce4e26858cdcf250df24582a74d079f4a2f06dd053e2ca16e6b660c03e699f2",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "rcvPrune",
+      "r4_sha256": "0ff9678206a2b2b57f0cec4ea19c9ea283f623091fa1a124260a3154e0b4385f",
+      "public_sha256": "0ff9678206a2b2b57f0cec4ea19c9ea283f623091fa1a124260a3154e0b4385f",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "rcvOnce",
+      "r4_sha256": "c4cd3bf2f4e9f5aa0ee7a835fdc8d7792a6a0e61b586877df32d2991f4af61a3",
+      "public_sha256": "c4cd3bf2f4e9f5aa0ee7a835fdc8d7792a6a0e61b586877df32d2991f4af61a3",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "settleRec",
+      "r4_sha256": "0a9d955ca5222d50ea280c575c58b49d0fd6c1661f0db6da17dc8c3ab7028ed1",
+      "public_sha256": "0a9d955ca5222d50ea280c575c58b49d0fd6c1661f0db6da17dc8c3ab7028ed1",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "settleNow",
+      "r4_sha256": "222b50b915d82c4f6fbd20af82ed390d80715934e51a9c2394c0f1b035ffc8b7",
+      "public_sha256": "3b8501a803cc0b671e973d426cbcb2bbd09990dc4c1de6b201fd3b3899477579",
+      "identical": false
+    },
+    {
+      "file": "game.js",
+      "function": "cardPower",
+      "r4_sha256": "e4f1f1411c1b1d45fd66e07ed6bc106ecadca31b463596a4051477d576aebea8",
+      "public_sha256": "e4f1f1411c1b1d45fd66e07ed6bc106ecadca31b463596a4051477d576aebea8",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "startRound",
+      "r4_sha256": "ba6f2eb641504bbd9d8b97fb486ddad1e6ddee0db857531ed861429d7dae54bd",
+      "public_sha256": "ba6f2eb641504bbd9d8b97fb486ddad1e6ddee0db857531ed861429d7dae54bd",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "mkMon",
+      "r4_sha256": "f3bf75977453b7f2c3799f272c667781702cd4bc8a652dc1419a46260191ac69",
+      "public_sha256": "f3bf75977453b7f2c3799f272c667781702cd4bc8a652dc1419a46260191ac69",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "kill",
+      "r4_sha256": "762410a9209775a0f4dca7452697ef737ae4957b17e28ef13102161535230b18",
+      "public_sha256": "762410a9209775a0f4dca7452697ef737ae4957b17e28ef13102161535230b18",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "grantEnt",
+      "r4_sha256": "f695954c9fa712f63f4bd00729d73c753364e0442bfb93e5b7759a65ecaf8b1a",
+      "public_sha256": "f695954c9fa712f63f4bd00729d73c753364e0442bfb93e5b7759a65ecaf8b1a",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "gachaOddsText",
+      "r4_sha256": "c791afdddc290dd6787770bda41de6c3581de7bc745a85d3fd360152e3a8f08a",
+      "public_sha256": "c791afdddc290dd6787770bda41de6c3581de7bc745a85d3fd360152e3a8f08a",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "rollGacha",
+      "r4_sha256": "72bda24475e4d13925ce27f7f90a4c91afa872cd6e66a36ecb3ca0dbd92e3eec",
+      "public_sha256": "72bda24475e4d13925ce27f7f90a4c91afa872cd6e66a36ecb3ca0dbd92e3eec",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "gachaPanel",
+      "r4_sha256": "b4507933660ec1422771f059c6b77a15539839fc6713b91b84a19317a73025a1",
+      "public_sha256": "b4507933660ec1422771f059c6b77a15539839fc6713b91b84a19317a73025a1",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "shopPanel",
+      "r4_sha256": "c102b6f9117824d90fbdb56a0276435d907548ed61c10cd2e314a5af50013cbf",
+      "public_sha256": "c102b6f9117824d90fbdb56a0276435d907548ed61c10cd2e314a5af50013cbf",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "endSaveStatus",
+      "r4_sha256": "8e147125f21d9cfc30f5a1787e2e8ad0afeb71377be17457c8ca8f2ac4c9b220",
+      "public_sha256": null,
+      "identical": false
+    },
+    {
+      "file": "home.js",
+      "function": "endSaveNotice",
+      "r4_sha256": "bd1b88dea1305f8f8adcb596605fab97c4fd0aa03feb0d45c9e168e91cb5ee37",
+      "public_sha256": null,
+      "identical": false
+    },
+    {
+      "file": "home.js",
+      "function": "endRun",
+      "r4_sha256": "6bd99831fc62b3a6b1d150d8669fe78d9ba47603071ee509353127e2a5454886",
+      "public_sha256": "fa4211883355c9f26d7c93e67762e1f649b639490301707a2f0116f83b9d4efa",
+      "identical": false
+    },
+    {
+      "file": "home.js",
+      "function": "pausePanel",
+      "r4_sha256": "a5902c5526340331433b6efde084125598815cf32fcf425f9ba804fe0d584054",
+      "public_sha256": "ebd56204a0dab6f6609afe704b50e4d70288f9826748358801ea26017c9ee4a3",
+      "identical": false
+    },
+    {
+      "file": "home.js",
+      "function": "startPanel",
+      "r4_sha256": "2f37c4d67841c462d0ce75c962a663242278927748ca113cd79a5ac33c02a073",
+      "public_sha256": "2f37c4d67841c462d0ce75c962a663242278927748ca113cd79a5ac33c02a073",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "afterLogin",
+      "r4_sha256": "92ee78178fc9c979067dd7b1fa974d6020a345b16cb9908d8b93c0802728dc40",
+      "public_sha256": "92ee78178fc9c979067dd7b1fa974d6020a345b16cb9908d8b93c0802728dc40",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "myTeam",
+      "r4_sha256": "a261d5f022969b219a54e54ea3b40a3482bfed189001706aff039eb6144e558b",
+      "public_sha256": "a261d5f022969b219a54e54ea3b40a3482bfed189001706aff039eb6144e558b",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "bestTeam",
+      "r4_sha256": "3959692d367d695e4694c24f249a6d42dab6183699a620fb14faf18078e83af1",
+      "public_sha256": "3959692d367d695e4694c24f249a6d42dab6183699a620fb14faf18078e83af1",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "teamFull",
+      "r4_sha256": "2cf5f18d9c3cd79379e29fb6f1433d9f1de853c5dd1c032b235ab4a818a9db81",
+      "public_sha256": "2cf5f18d9c3cd79379e29fb6f1433d9f1de853c5dd1c032b235ab4a818a9db81",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "idleTeam",
+      "r4_sha256": "2e8fc5ae045108f00e688ca1b9cb7f641dbb11085ab6aa1fdc15e721c5948afe",
+      "public_sha256": "2e8fc5ae045108f00e688ca1b9cb7f641dbb11085ab6aa1fdc15e721c5948afe",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "idleHP",
+      "r4_sha256": "e103f4ed8b4a83c06720a718b6e7b242b1142dbea0e294a551c42ea3647ea13b",
+      "public_sha256": "e103f4ed8b4a83c06720a718b6e7b242b1142dbea0e294a551c42ea3647ea13b",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "idleRW",
+      "r4_sha256": "2de16d2311edecd12ad96ba3c22856b193112032887bf53f39a72ed719c4b508",
+      "public_sha256": "2de16d2311edecd12ad96ba3c22856b193112032887bf53f39a72ed719c4b508",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "idleHit",
+      "r4_sha256": "dd0d6fd6f284e233db4096b7294bf46d9e2f7a7d6ed58e74c490668a7d5838c4",
+      "public_sha256": "dd0d6fd6f284e233db4096b7294bf46d9e2f7a7d6ed58e74c490668a7d5838c4",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "stageAnim",
+      "r4_sha256": "79428e84767f098903d088060e07466e983bdcba603bec082397de6f90107655",
+      "public_sha256": "86b494e6e64bce51587f87f967818369ee04dedf965e271d69affdae41535b72",
+      "identical": false
+    },
+    {
+      "file": "ftue.js",
+      "function": "ftueFresh",
+      "r4_sha256": "079f35b302702b1caf9c92038d7ccf4c6180ed7008c94e5f890368c93b2fcd90",
+      "public_sha256": "079f35b302702b1caf9c92038d7ccf4c6180ed7008c94e5f890368c93b2fcd90",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "declaration": "const GPITY=",
+      "identical": true,
+      "r4_sha256": "857bdd0f525bb7a082fe2dd7ddd49e82672790827e40afc483cacb437e142ff8",
+      "public_sha256": "857bdd0f525bb7a082fe2dd7ddd49e82672790827e40afc483cacb437e142ff8"
+    },
+    {
+      "file": "home.js",
+      "declaration": "const IDLE_K=",
+      "identical": true,
+      "r4_sha256": "51c2f5061365d82c5bce2d7f8d461fcd2de0e08fb55da588574ad8a9abbb4fb5",
+      "public_sha256": "51c2f5061365d82c5bce2d7f8d461fcd2de0e08fb55da588574ad8a9abbb4fb5"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const ulv=",
+      "identical": true,
+      "r4_sha256": "9c732439d6e900b29a640a45136f0bc0f5a26e091b3129918f357a75277d7dee",
+      "public_sha256": "9c732439d6e900b29a640a45136f0bc0f5a26e091b3129918f357a75277d7dee"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const lvMul=",
+      "identical": true,
+      "r4_sha256": "56e2a6cd6e56e8f479ae66f5b536401ca556e2eb9acc99dd21f1aa6541d712ea",
+      "public_sha256": "56e2a6cd6e56e8f479ae66f5b536401ca556e2eb9acc99dd21f1aa6541d712ea"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const PMUL=",
+      "identical": true,
+      "r4_sha256": "9ecb5c22098bfa9d849210077453b8478b972b19ba28fdd6faa9c0e8b926deac",
+      "public_sha256": "9ecb5c22098bfa9d849210077453b8478b972b19ba28fdd6faa9c0e8b926deac"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const mapOf=",
+      "identical": true,
+      "r4_sha256": "2abdf6af03490d9ce4e9fafecce40e129449d83baa2b9edafc431ec2e63bc942",
+      "public_sha256": "2abdf6af03490d9ce4e9fafecce40e129449d83baa2b9edafc431ec2e63bc942"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const isBoss=",
+      "identical": true,
+      "r4_sha256": "8f8f69e704c65049a720a7b5204f1aea93f442538e3cf9c793465e347916aa4f",
+      "public_sha256": "8f8f69e704c65049a720a7b5204f1aea93f442538e3cf9c793465e347916aa4f"
+    },
+    {
+      "file": "game.js",
+      "function": "fruitReward",
+      "r4_sha256": "cf6959d57f79930eb615dd28ce499a02b12603fa2a9d764b1920fde0d9a58afb",
+      "public_sha256": "cf6959d57f79930eb615dd28ce499a02b12603fa2a9d764b1920fde0d9a58afb",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "checkMissions",
+      "r4_sha256": "e2a713095a613fc14093c58bd363e9839526fb69602225ee6418cb812ad2711f",
+      "public_sha256": "e2a713095a613fc14093c58bd363e9839526fb69602225ee6418cb812ad2711f",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "giveMission",
+      "r4_sha256": "0ba36b23e2a997abc22203047c16b8e20280ddc38e3edd7e7a24e8069751385f",
+      "public_sha256": "0ba36b23e2a997abc22203047c16b8e20280ddc38e3edd7e7a24e8069751385f",
+      "identical": true
+    },
+    {
+      "file": "game.js",
+      "function": "saveRun",
+      "r4_sha256": "ed07d8df5fa9faa95f869ab47a445d921685f1a6c08c79eb8699faf8704fddbb",
+      "public_sha256": "ed07d8df5fa9faa95f869ab47a445d921685f1a6c08c79eb8699faf8704fddbb",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "home",
+      "r4_sha256": "4cd12cd5cb51148a04c793f4ee0e279d560a00ee09ec1dbcc28dd5e252f8d116",
+      "public_sha256": "a82be9645aa82d697fccddd23ef2c8dcca0402b9830b28887409cb3f9987d5e0",
+      "identical": false
+    },
+    {
+      "file": "home.js",
+      "function": "unlockAll",
+      "r4_sha256": "b50d9842453726cea7eeb52cf9396c05891ff2d9499b4296127e233373b62f53",
+      "public_sha256": "b50d9842453726cea7eeb52cf9396c05891ff2d9499b4296127e233373b62f53",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "questPanel",
+      "r4_sha256": "8c1702c39e95a0f4c5e58e5bdd2c2806129b7636bc74e9549bee84224f62eb29",
+      "public_sha256": "8c1702c39e95a0f4c5e58e5bdd2c2806129b7636bc74e9549bee84224f62eb29",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "eventGift",
+      "r4_sha256": "a176735eaa98d071b044fb320aca48fae003840429328a8f95c157d51dd89099",
+      "public_sha256": "a176735eaa98d071b044fb320aca48fae003840429328a8f95c157d51dd89099",
+      "identical": true
+    },
+    {
+      "file": "home.js",
+      "function": "mailPanel",
+      "r4_sha256": "7885fb41f31bf3aa14c26c264375b2caa09c9e42a4aa20777c37b706b57a6cc2",
+      "public_sha256": "7885fb41f31bf3aa14c26c264375b2caa09c9e42a4aa20777c37b706b57a6cc2",
+      "identical": true
+    }
+  ],
+  "provenance": [
+    {
+      "file": "game.js",
+      "declaration": "startup bonus and deck normalization",
+      "line": 79,
+      "sha256": "156a012229aea8f0a1ff7a50bfb46d24db03a4c204e8664fa939030ee8a33c9e",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "declaration": "SHOP",
+      "line": 321,
+      "sha256": "ad69ad1a282840e80f891c0fd66ef93f6162a3fd6fd477a275d1bf1d5b965b65",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "defMeta",
+      "line": 65,
+      "sha256": "07aa056fa4cdb053bbc675a0de969f5de9a11778513f1993128f690705a11ec1",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "newRun",
+      "line": 308,
+      "sha256": "060b5a444031ba3313dc2ed0959aac2b05e3f6fdc2b784aabdf7bb055b055a1d",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "pearlFor",
+      "line": 315,
+      "sha256": "ebe1f74dc539153d710fb5ff7b2c945aab3b10783b2b3e2c9cf26f3a3517c131",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "settleCl",
+      "line": 316,
+      "sha256": "f610eb5c7e79b1a8e345f4c40316e08d614f0b6b6eab0aa7bdfe011882fb9091",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "canSettle",
+      "line": 317,
+      "sha256": "c42295c3aab9f9d297a06c0a72580207f9d0b60305efd62cdb71c681032bab33",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "runTag",
+      "line": 320,
+      "sha256": "7ce4e26858cdcf250df24582a74d079f4a2f06dd053e2ca16e6b660c03e699f2",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "rcvPrune",
+      "line": 321,
+      "sha256": "0ff9678206a2b2b57f0cec4ea19c9ea283f623091fa1a124260a3154e0b4385f",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "rcvOnce",
+      "line": 322,
+      "sha256": "c4cd3bf2f4e9f5aa0ee7a835fdc8d7792a6a0e61b586877df32d2991f4af61a3",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "settleRec",
+      "line": 323,
+      "sha256": "0a9d955ca5222d50ea280c575c58b49d0fd6c1661f0db6da17dc8c3ab7028ed1",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "settleNow",
+      "line": 324,
+      "sha256": "222b50b915d82c4f6fbd20af82ed390d80715934e51a9c2394c0f1b035ffc8b7",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "cardPower",
+      "line": 451,
+      "sha256": "e4f1f1411c1b1d45fd66e07ed6bc106ecadca31b463596a4051477d576aebea8",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "startRound",
+      "line": 635,
+      "sha256": "ba6f2eb641504bbd9d8b97fb486ddad1e6ddee0db857531ed861429d7dae54bd",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "mkMon",
+      "line": 632,
+      "sha256": "f3bf75977453b7f2c3799f272c667781702cd4bc8a652dc1419a46260191ac69",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "kill",
+      "line": 623,
+      "sha256": "762410a9209775a0f4dca7452697ef737ae4957b17e28ef13102161535230b18",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "grantEnt",
+      "line": 329,
+      "sha256": "f695954c9fa712f63f4bd00729d73c753364e0442bfb93e5b7759a65ecaf8b1a",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "gachaOddsText",
+      "line": 287,
+      "sha256": "c791afdddc290dd6787770bda41de6c3581de7bc745a85d3fd360152e3a8f08a",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "rollGacha",
+      "line": 289,
+      "sha256": "72bda24475e4d13925ce27f7f90a4c91afa872cd6e66a36ecb3ca0dbd92e3eec",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "gachaPanel",
+      "line": 293,
+      "sha256": "b4507933660ec1422771f059c6b77a15539839fc6713b91b84a19317a73025a1",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "shopPanel",
+      "line": 324,
+      "sha256": "c102b6f9117824d90fbdb56a0276435d907548ed61c10cd2e314a5af50013cbf",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "endSaveStatus",
+      "line": 499,
+      "sha256": "8e147125f21d9cfc30f5a1787e2e8ad0afeb71377be17457c8ca8f2ac4c9b220",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "endSaveNotice",
+      "line": 500,
+      "sha256": "bd1b88dea1305f8f8adcb596605fab97c4fd0aa03feb0d45c9e168e91cb5ee37",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "endRun",
+      "line": 501,
+      "sha256": "6bd99831fc62b3a6b1d150d8669fe78d9ba47603071ee509353127e2a5454886",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "pausePanel",
+      "line": 491,
+      "sha256": "a5902c5526340331433b6efde084125598815cf32fcf425f9ba804fe0d584054",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "startPanel",
+      "line": 167,
+      "sha256": "2f37c4d67841c462d0ce75c962a663242278927748ca113cd79a5ac33c02a073",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "afterLogin",
+      "line": 521,
+      "sha256": "92ee78178fc9c979067dd7b1fa974d6020a345b16cb9908d8b93c0802728dc40",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "myTeam",
+      "line": 91,
+      "sha256": "a261d5f022969b219a54e54ea3b40a3482bfed189001706aff039eb6144e558b",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "bestTeam",
+      "line": 92,
+      "sha256": "3959692d367d695e4694c24f249a6d42dab6183699a620fb14faf18078e83af1",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "teamFull",
+      "line": 93,
+      "sha256": "2cf5f18d9c3cd79379e29fb6f1433d9f1de853c5dd1c032b235ab4a818a9db81",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "idleTeam",
+      "line": 94,
+      "sha256": "2e8fc5ae045108f00e688ca1b9cb7f641dbb11085ab6aa1fdc15e721c5948afe",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "idleHP",
+      "line": 99,
+      "sha256": "e103f4ed8b4a83c06720a718b6e7b242b1142dbea0e294a551c42ea3647ea13b",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "idleRW",
+      "line": 100,
+      "sha256": "2de16d2311edecd12ad96ba3c22856b193112032887bf53f39a72ed719c4b508",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "idleHit",
+      "line": 101,
+      "sha256": "dd0d6fd6f284e233db4096b7294bf46d9e2f7a7d6ed58e74c490668a7d5838c4",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "function": "stageAnim",
+      "line": 103,
+      "sha256": "79428e84767f098903d088060e07466e983bdcba603bec082397de6f90107655",
+      "executed": true
+    },
+    {
+      "file": "ftue.js",
+      "function": "ftueFresh",
+      "line": 33,
+      "sha256": "079f35b302702b1caf9c92038d7ccf4c6180ed7008c94e5f890368c93b2fcd90",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "declaration": "const GPITY=",
+      "sha256": "857bdd0f525bb7a082fe2dd7ddd49e82672790827e40afc483cacb437e142ff8",
+      "executed": true
+    },
+    {
+      "file": "home.js",
+      "declaration": "const IDLE_K=",
+      "sha256": "51c2f5061365d82c5bce2d7f8d461fcd2de0e08fb55da588574ad8a9abbb4fb5",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "declaration": "const ulv=",
+      "sha256": "9c732439d6e900b29a640a45136f0bc0f5a26e091b3129918f357a75277d7dee",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "declaration": "const lvMul=",
+      "sha256": "56e2a6cd6e56e8f479ae66f5b536401ca556e2eb9acc99dd21f1aa6541d712ea",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "declaration": "const PMUL=",
+      "sha256": "9ecb5c22098bfa9d849210077453b8478b972b19ba28fdd6faa9c0e8b926deac",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "declaration": "const mapOf=",
+      "sha256": "2abdf6af03490d9ce4e9fafecce40e129449d83baa2b9edafc431ec2e63bc942",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "declaration": "const isBoss=",
+      "sha256": "8f8f69e704c65049a720a7b5204f1aea93f442538e3cf9c793465e347916aa4f",
+      "executed": true
+    },
+    {
+      "file": "game.js",
+      "function": "fruitReward",
+      "line": 963,
+      "sha256": "cf6959d57f79930eb615dd28ce499a02b12603fa2a9d764b1920fde0d9a58afb",
+      "executed": false
+    },
+    {
+      "file": "game.js",
+      "function": "checkMissions",
+      "line": 952,
+      "sha256": "e2a713095a613fc14093c58bd363e9839526fb69602225ee6418cb812ad2711f",
+      "executed": false
+    },
+    {
+      "file": "game.js",
+      "function": "giveMission",
+      "line": 954,
+      "sha256": "0ba36b23e2a997abc22203047c16b8e20280ddc38e3edd7e7a24e8069751385f",
+      "executed": false
+    },
+    {
+      "file": "game.js",
+      "function": "saveRun",
+      "line": 1476,
+      "sha256": "ed07d8df5fa9faa95f869ab47a445d921685f1a6c08c79eb8699faf8704fddbb",
+      "executed": false
+    },
+    {
+      "file": "home.js",
+      "function": "home",
+      "line": 59,
+      "sha256": "4cd12cd5cb51148a04c793f4ee0e279d560a00ee09ec1dbcc28dd5e252f8d116",
+      "executed": false
+    },
+    {
+      "file": "home.js",
+      "function": "unlockAll",
+      "line": 52,
+      "sha256": "b50d9842453726cea7eeb52cf9396c05891ff2d9499b4296127e233373b62f53",
+      "executed": false
+    },
+    {
+      "file": "home.js",
+      "function": "questPanel",
+      "line": 361,
+      "sha256": "8c1702c39e95a0f4c5e58e5bdd2c2806129b7636bc74e9549bee84224f62eb29",
+      "executed": false
+    },
+    {
+      "file": "home.js",
+      "function": "eventGift",
+      "line": 516,
+      "sha256": "a176735eaa98d071b044fb320aca48fae003840429328a8f95c157d51dd89099",
+      "executed": false
+    },
+    {
+      "file": "home.js",
+      "function": "mailPanel",
+      "line": 525,
+      "sha256": "7885fb41f31bf3aa14c26c264375b2caa09c9e42a4aa20777c37b706b57a6cc2",
+      "executed": false
+    }
+  ],
+  "balance": {
+    "noBonusPearlConversion": {
+      "pearlPerExchange": 400,
+      "gemsPerExchange": 5,
+      "gemsPerSingleTicket": 12,
+      "gemsPerFiveTickets": 55,
+      "firstSingleFromZero": {
+        "pearl": 1200,
+        "essence": 1,
+        "gemsLeft": 3
+      },
+      "fivePackFromZero": {
+        "pearl": 4400,
+        "essence": 5,
+        "gemsLeft": 0
+      }
+    },
+    "firstFailureFixture": {
+      "clearedCount": 9,
+      "pearl": 70,
+      "essence": 0
+    },
+    "formula": "E=E_start+D+4B-C_spent. D counts completed advanced draws, not purchases. In CURRENT code, B counts successful boss receipt claims while current G.r is a multiple of100; it must not be substituted with genuine map-boss kills (E08/E09). A corrected design must bind B to actual boss spawn identity and commit confirmation. No target acquisition timing or new balance price is inferred.",
+    "existingShopIntegerCost": "For q additional advanced tickets, Cg(q)=55*floor(q/5)+12*(q mod5). With G spendable existing gems, incremental pearl outlay is400*ceil(max(0,Cg(q)-G)/5). Ticket rewards, drawn cards/shards, pity changes and leftover gems must all remain; this is not a new direct pearl-to-essence item."
+  },
+  "staticTransitionEvidence": {
+    "function": "logicStep",
+    "normalTimerWithLiveBossWarnsThenAdvances": true,
+    "r4Line": 1132,
+    "r4Sha256": "1669b1d03543e4be15bca65af074f39a42fce086c14a9dc19f1d4c7c5a092d48",
+    "publicIdentical": true
+  },
+  "limitations": [
+    "A positive recurring source and a gate-free conversion graph establish structural non-circularity only; they do not establish enjoyable onboarding, survival, time-to-target or finite gameplay time.",
+    "Startup gifts are finite; claims of a repeat source must exclude these gifts and daily/mail rewards.",
+    "Ordinary run failure and intermediate settlement are different operations from Home/save and New Run.",
+    "The existing endRun normal non-boss formula includes the current round; the probe deliberately uses a living boss boundary and does not promote quitting incomplete waves as a progression design.",
+    "The public captured build is family; its normal default home initialization may invoke privileges. Equal economy functions do not make it an ordinary new-player runtime baseline.",
+    "Current unowned g2..6 target exchange and owned60 shard exchange remain design contracts; they are not present in these sources.",
+    "Previously reported map-boss essence persistence ordering and unchecked shop/draw save acknowledgement remain; this success-only probe does not repair or revalidate them.",
+    "Map-boss rewards are currently keyed to current G.r, not boss spawn identity. E08/E09 demonstrate misclassification across round boundaries; the nominal +4 rule is not reliable for every actual map-boss kill."
+  ]
+}

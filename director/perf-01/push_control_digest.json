@@ -1,0 +1,1411 @@
+{
+  "scope": "Pinned R4 source-function execution with real movement, spawning, finite HP/deaths and projectile travel; not full app/browser/game balance validation.",
+  "sourceHashes": {
+    "data": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+    "game": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693",
+    "ui": "54ced93cdb62f6d62f82f84b0bf40e8ce4806f7141d017b268ff590395a5443f"
+  },
+  "rawSha256": "fb4fb10bde5e4bb7153c644c809aa131437b648d37b4d8870a44676ff58d5258",
+  "rawBytes": 15511804,
+  "intervention": {
+    "onlyVariantParameter": "soda nonboss p decrement",
+    "distances": [
+      0,
+      20,
+      40
+    ],
+    "currentA": 40,
+    "newSevenSlotRulesApplied": false,
+    "originalFilesChanged": false
+  },
+  "fixture": {
+    "seconds": 90,
+    "tickHz": 30,
+    "owned": [
+      "u59",
+      "u10",
+      "u12",
+      "u22",
+      "u35",
+      "u37"
+    ],
+    "levels": 1,
+    "heroStats": 0,
+    "gear": 0,
+    "deco": 0,
+    "growthCompletion": 0,
+    "mode": "free",
+    "board": "native giant 6x4",
+    "initialState": "Native newRun(1), legal putUnit placements, advance round counter to requested observed round without claiming progression replay. No initial enemies; native startRound supplies waves.",
+    "spawnControl": "Native startRound/spawnOne are wrapped in independent deterministic spawn RNG contexts to keep exogenous waveform fixed across push variants. Native combat GR remains seeded but may consume different counts after outcomes diverge. Not full-app shared RNG parity.",
+    "executed": [
+      "logicStep",
+      "ppos",
+      "boardSetup",
+      "shapeOf/spanCells/putUnit",
+      "calcBuffs/colBonus",
+      "unitDmg/unitRate",
+      "unitTick/findTarget",
+      "hitShot",
+      "hurt/sigPre/sigPost/sigHit",
+      "sigTick",
+      "castNext/castGen/castSkill",
+      "AWK/awaken",
+      "monTick",
+      "mkMon/pickType/spawnOne/startRound",
+      "kill",
+      "bossSkill/bossSkillA",
+      "monWeight",
+      "GR"
+    ],
+    "omitted": [
+      "UI/render/audio",
+      "heroTick and hero projectiles",
+      "auto summons/merges",
+      "missions and their rewards",
+      "fruit physics/merges/finale",
+      "equipment drops and progression spending",
+      "reward persistence",
+      "browser input/orientation/pause/checkpoint"
+    ],
+    "immutableTargets": false,
+    "pathReset": false,
+    "instantProjectiles": false,
+    "killOrLeakSubstitution": false
+  },
+  "parity": {
+    "unchanged40MatchesParameterized40": true,
+    "case": "ordinary_54_one",
+    "seconds": 90,
+    "canonicalHash": "3b395563f8ce84df6707721c0345ff92546e4b19443d6fa1f1bec0094744f4dc"
+  },
+  "summaries": [
+    {
+      "id": "ordinary_54_one",
+      "push": 0,
+      "seconds": 89.99999999999746,
+      "round": 59,
+      "failed": false,
+      "fail": null,
+      "spawns": 193,
+      "scheduledSpawnHash": "5424dc53afc4844eb22f945bf585ae6ca4da1be7f706409a19bab407ef64fd28",
+      "kills": 229,
+      "uniqueKills": 189,
+      "killCalls": 229,
+      "duplicateKillCalls": 40,
+      "survivors": 4,
+      "bossSurvivors": 0,
+      "maxWeight": 14,
+      "meanWeight": 2.7137037037036937,
+      "maxLivingWeight": 14,
+      "meanLivingWeight": 2.676666666666657,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 813.9000000000635,
+      "basicLaunches": 1105,
+      "basicImpacts": 915,
+      "positiveDamageImpacts": 915,
+      "azureLaunches": 239,
+      "azureImpacts": 179,
+      "signatureCasts": 9,
+      "signatureTargetSlots": 37,
+      "livePushedTargets": 0,
+      "liveAppliedDistance": 0,
+      "deadTargetCoordinateMoves": 0,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 0,
+      "instantRangePairsLeft": 0,
+      "wrapCrossings": 0,
+      "normalWrapCrossings": 0,
+      "bossWrapCrossings": 0,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 4073,
+      "spawnRngCalls": 479,
+      "externalSpawns": 179,
+      "externalUniqueKills": 175,
+      "externalSurvivors": 4,
+      "endogenousSpawns": 14,
+      "repeatedDeathIds": 40
+    },
+    {
+      "id": "ordinary_54_one",
+      "push": 20,
+      "seconds": 89.99999999999746,
+      "round": 59,
+      "failed": false,
+      "fail": null,
+      "spawns": 193,
+      "scheduledSpawnHash": "5424dc53afc4844eb22f945bf585ae6ca4da1be7f706409a19bab407ef64fd28",
+      "kills": 240,
+      "uniqueKills": 193,
+      "killCalls": 240,
+      "duplicateKillCalls": 47,
+      "survivors": 0,
+      "bossSurvivors": 0,
+      "maxWeight": 14,
+      "meanWeight": 2.842962962962955,
+      "maxLivingWeight": 14,
+      "meanLivingWeight": 2.8077777777777704,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 856.8333333333981,
+      "basicLaunches": 1148,
+      "basicImpacts": 950,
+      "positiveDamageImpacts": 950,
+      "azureLaunches": 252,
+      "azureImpacts": 185,
+      "signatureCasts": 9,
+      "signatureTargetSlots": 41,
+      "livePushedTargets": 5,
+      "liveAppliedDistance": 100,
+      "deadTargetCoordinateMoves": 34,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 0,
+      "instantRangePairsLeft": 1,
+      "wrapCrossings": 0,
+      "normalWrapCrossings": 0,
+      "bossWrapCrossings": 0,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 4171,
+      "spawnRngCalls": 479,
+      "externalSpawns": 179,
+      "externalUniqueKills": 179,
+      "externalSurvivors": 0,
+      "endogenousSpawns": 14,
+      "repeatedDeathIds": 47
+    },
+    {
+      "id": "ordinary_54_one",
+      "push": 40,
+      "seconds": 89.99999999999746,
+      "round": 59,
+      "failed": false,
+      "fail": null,
+      "spawns": 193,
+      "scheduledSpawnHash": "5424dc53afc4844eb22f945bf585ae6ca4da1be7f706409a19bab407ef64fd28",
+      "kills": 227,
+      "uniqueKills": 189,
+      "killCalls": 227,
+      "duplicateKillCalls": 38,
+      "survivors": 4,
+      "bossSurvivors": 0,
+      "maxWeight": 14,
+      "meanWeight": 2.77185185185184,
+      "maxLivingWeight": 14,
+      "meanLivingWeight": 2.734444444444433,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 832.0333333333982,
+      "basicLaunches": 1117,
+      "basicImpacts": 934,
+      "positiveDamageImpacts": 934,
+      "azureLaunches": 242,
+      "azureImpacts": 183,
+      "signatureCasts": 9,
+      "signatureTargetSlots": 42,
+      "livePushedTargets": 8,
+      "liveAppliedDistance": 249.39366666666666,
+      "deadTargetCoordinateMoves": 31,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 0,
+      "instantRangePairsLeft": 1,
+      "wrapCrossings": 0,
+      "normalWrapCrossings": 0,
+      "bossWrapCrossings": 0,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 4125,
+      "spawnRngCalls": 479,
+      "externalSpawns": 179,
+      "externalUniqueKills": 175,
+      "externalSurvivors": 4,
+      "endogenousSpawns": 14,
+      "repeatedDeathIds": 38
+    },
+    {
+      "id": "ordinary_74_one",
+      "push": 0,
+      "seconds": 89.99999999999746,
+      "round": 79,
+      "failed": false,
+      "fail": null,
+      "spawns": 189,
+      "scheduledSpawnHash": "a3d58426688631553b330dc47b1b400c1175842a4356e258dccc4af18e6f9eff",
+      "kills": 246,
+      "uniqueKills": 189,
+      "killCalls": 246,
+      "duplicateKillCalls": 57,
+      "survivors": 0,
+      "bossSurvivors": 0,
+      "maxWeight": 26,
+      "meanWeight": 9.28962962962994,
+      "maxLivingWeight": 26,
+      "meanLivingWeight": 9.258888888889205,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 2341.733333333207,
+      "basicLaunches": 1554,
+      "basicImpacts": 1445,
+      "positiveDamageImpacts": 1444,
+      "azureLaunches": 270,
+      "azureImpacts": 239,
+      "signatureCasts": 10,
+      "signatureTargetSlots": 63,
+      "livePushedTargets": 0,
+      "liveAppliedDistance": 0,
+      "deadTargetCoordinateMoves": 0,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 0,
+      "instantRangePairsLeft": 0,
+      "wrapCrossings": 1,
+      "normalWrapCrossings": 1,
+      "bossWrapCrossings": 0,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 7978,
+      "spawnRngCalls": 503,
+      "externalSpawns": 173,
+      "externalUniqueKills": 173,
+      "externalSurvivors": 0,
+      "endogenousSpawns": 16,
+      "repeatedDeathIds": 57
+    },
+    {
+      "id": "ordinary_74_one",
+      "push": 20,
+      "seconds": 89.99999999999746,
+      "round": 79,
+      "failed": false,
+      "fail": null,
+      "spawns": 193,
+      "scheduledSpawnHash": "a3d58426688631553b330dc47b1b400c1175842a4356e258dccc4af18e6f9eff",
+      "kills": 236,
+      "uniqueKills": 191,
+      "killCalls": 236,
+      "duplicateKillCalls": 45,
+      "survivors": 2,
+      "bossSurvivors": 0,
+      "maxWeight": 26,
+      "meanWeight": 9.866296296296603,
+      "maxLivingWeight": 26,
+      "meanLivingWeight": 9.83925925925957,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 2470.966666666518,
+      "basicLaunches": 1580,
+      "basicImpacts": 1460,
+      "positiveDamageImpacts": 1459,
+      "azureLaunches": 268,
+      "azureImpacts": 235,
+      "signatureCasts": 10,
+      "signatureTargetSlots": 68,
+      "livePushedTargets": 42,
+      "liveAppliedDistance": 809.2146666666667,
+      "deadTargetCoordinateMoves": 26,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 5,
+      "instantRangePairsLeft": 3,
+      "wrapCrossings": 1,
+      "normalWrapCrossings": 1,
+      "bossWrapCrossings": 0,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 8070,
+      "spawnRngCalls": 503,
+      "externalSpawns": 173,
+      "externalUniqueKills": 171,
+      "externalSurvivors": 2,
+      "endogenousSpawns": 20,
+      "repeatedDeathIds": 45
+    },
+    {
+      "id": "ordinary_74_one",
+      "push": 40,
+      "seconds": 89.99999999999746,
+      "round": 79,
+      "failed": false,
+      "fail": null,
+      "spawns": 187,
+      "scheduledSpawnHash": "a3d58426688631553b330dc47b1b400c1175842a4356e258dccc4af18e6f9eff",
+      "kills": 238,
+      "uniqueKills": 187,
+      "killCalls": 238,
+      "duplicateKillCalls": 51,
+      "survivors": 0,
+      "bossSurvivors": 0,
+      "maxWeight": 26,
+      "meanWeight": 9.464074074074425,
+      "maxLivingWeight": 26,
+      "meanLivingWeight": 9.436296296296645,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 2419.2666666664963,
+      "basicLaunches": 1561,
+      "basicImpacts": 1447,
+      "positiveDamageImpacts": 1445,
+      "azureLaunches": 270,
+      "azureImpacts": 240,
+      "signatureCasts": 10,
+      "signatureTargetSlots": 66,
+      "livePushedTargets": 44,
+      "liveAppliedDistance": 1626.9578333333336,
+      "deadTargetCoordinateMoves": 22,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 8,
+      "instantRangePairsLeft": 8,
+      "wrapCrossings": 1,
+      "normalWrapCrossings": 1,
+      "bossWrapCrossings": 0,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 8050,
+      "spawnRngCalls": 503,
+      "externalSpawns": 173,
+      "externalUniqueKills": 173,
+      "externalSurvivors": 0,
+      "endogenousSpawns": 14,
+      "repeatedDeathIds": 51
+    },
+    {
+      "id": "ordinary_74_two",
+      "push": 0,
+      "seconds": 89.99999999999746,
+      "round": 79,
+      "failed": false,
+      "fail": null,
+      "spawns": 187,
+      "scheduledSpawnHash": "a3d58426688631553b330dc47b1b400c1175842a4356e258dccc4af18e6f9eff",
+      "kills": 238,
+      "uniqueKills": 187,
+      "killCalls": 238,
+      "duplicateKillCalls": 51,
+      "survivors": 0,
+      "bossSurvivors": 0,
+      "maxWeight": 21,
+      "meanWeight": 7.098518518518834,
+      "maxLivingWeight": 21,
+      "meanLivingWeight": 7.070740740741054,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 2081.533333333536,
+      "basicLaunches": 1493,
+      "basicImpacts": 1329,
+      "positiveDamageImpacts": 1329,
+      "azureLaunches": 346,
+      "azureImpacts": 295,
+      "signatureCasts": 13,
+      "signatureTargetSlots": 74,
+      "livePushedTargets": 0,
+      "liveAppliedDistance": 0,
+      "deadTargetCoordinateMoves": 0,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 0,
+      "instantRangePairsLeft": 0,
+      "wrapCrossings": 0,
+      "normalWrapCrossings": 0,
+      "bossWrapCrossings": 0,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 7435,
+      "spawnRngCalls": 503,
+      "externalSpawns": 173,
+      "externalUniqueKills": 173,
+      "externalSurvivors": 0,
+      "endogenousSpawns": 14,
+      "repeatedDeathIds": 51
+    },
+    {
+      "id": "ordinary_74_two",
+      "push": 20,
+      "seconds": 89.99999999999746,
+      "round": 79,
+      "failed": false,
+      "fail": null,
+      "spawns": 187,
+      "scheduledSpawnHash": "a3d58426688631553b330dc47b1b400c1175842a4356e258dccc4af18e6f9eff",
+      "kills": 239,
+      "uniqueKills": 185,
+      "killCalls": 239,
+      "duplicateKillCalls": 54,
+      "survivors": 2,
+      "bossSurvivors": 0,
+      "maxWeight": 21,
+      "meanWeight": 7.275555555555835,
+      "maxLivingWeight": 21,
+      "meanLivingWeight": 7.250370370370639,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 2168.5000000001514,
+      "basicLaunches": 1497,
+      "basicImpacts": 1348,
+      "positiveDamageImpacts": 1348,
+      "azureLaunches": 339,
+      "azureImpacts": 297,
+      "signatureCasts": 12,
+      "signatureTargetSlots": 67,
+      "livePushedTargets": 42,
+      "liveAppliedDistance": 782.3879999999999,
+      "deadTargetCoordinateMoves": 24,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 6,
+      "instantRangePairsLeft": 4,
+      "wrapCrossings": 0,
+      "normalWrapCrossings": 0,
+      "bossWrapCrossings": 0,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 7821,
+      "spawnRngCalls": 503,
+      "externalSpawns": 173,
+      "externalUniqueKills": 171,
+      "externalSurvivors": 2,
+      "endogenousSpawns": 14,
+      "repeatedDeathIds": 54
+    },
+    {
+      "id": "ordinary_74_two",
+      "push": 40,
+      "seconds": 89.99999999999746,
+      "round": 79,
+      "failed": false,
+      "fail": null,
+      "spawns": 191,
+      "scheduledSpawnHash": "a3d58426688631553b330dc47b1b400c1175842a4356e258dccc4af18e6f9eff",
+      "kills": 236,
+      "uniqueKills": 186,
+      "killCalls": 236,
+      "duplicateKillCalls": 50,
+      "survivors": 5,
+      "bossSurvivors": 0,
+      "maxWeight": 22,
+      "meanWeight": 7.397777777778053,
+      "maxLivingWeight": 22,
+      "meanLivingWeight": 7.371111111111377,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 2171.333333333482,
+      "basicLaunches": 1495,
+      "basicImpacts": 1322,
+      "positiveDamageImpacts": 1322,
+      "azureLaunches": 349,
+      "azureImpacts": 293,
+      "signatureCasts": 13,
+      "signatureTargetSlots": 74,
+      "livePushedTargets": 47,
+      "liveAppliedDistance": 1730.6023333333333,
+      "deadTargetCoordinateMoves": 27,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 16,
+      "instantRangePairsLeft": 11,
+      "wrapCrossings": 0,
+      "normalWrapCrossings": 0,
+      "bossWrapCrossings": 0,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 7588,
+      "spawnRngCalls": 503,
+      "externalSpawns": 173,
+      "externalUniqueKills": 168,
+      "externalSurvivors": 5,
+      "endogenousSpawns": 18,
+      "repeatedDeathIds": 50
+    },
+    {
+      "id": "boss_80_two",
+      "push": 0,
+      "seconds": 89.99999999999746,
+      "round": 84,
+      "failed": false,
+      "fail": null,
+      "spawns": 135,
+      "scheduledSpawnHash": "7c02f185642847c2de943ff1f735f808c081985703cf7972f8682a2ccfd59015",
+      "kills": 155,
+      "uniqueKills": 126,
+      "killCalls": 155,
+      "duplicateKillCalls": 29,
+      "survivors": 9,
+      "bossSurvivors": 1,
+      "maxWeight": 42,
+      "meanWeight": 26.06703703703788,
+      "maxLivingWeight": 42,
+      "meanLivingWeight": 26.053703703704542,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 2061.533333333371,
+      "basicLaunches": 1438,
+      "basicImpacts": 1379,
+      "positiveDamageImpacts": 1377,
+      "azureLaunches": 341,
+      "azureImpacts": 315,
+      "signatureCasts": 12,
+      "signatureTargetSlots": 79,
+      "livePushedTargets": 0,
+      "liveAppliedDistance": 0,
+      "deadTargetCoordinateMoves": 0,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 0,
+      "instantRangePairsLeft": 0,
+      "wrapCrossings": 1,
+      "normalWrapCrossings": 0,
+      "bossWrapCrossings": 1,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 7822,
+      "spawnRngCalls": 347,
+      "externalSpawns": 119,
+      "externalUniqueKills": 110,
+      "externalSurvivors": 9,
+      "endogenousSpawns": 16,
+      "repeatedDeathIds": 29
+    },
+    {
+      "id": "boss_80_two",
+      "push": 20,
+      "seconds": 89.99999999999746,
+      "round": 84,
+      "failed": false,
+      "fail": null,
+      "spawns": 143,
+      "scheduledSpawnHash": "7c02f185642847c2de943ff1f735f808c081985703cf7972f8682a2ccfd59015",
+      "kills": 178,
+      "uniqueKills": 139,
+      "killCalls": 178,
+      "duplicateKillCalls": 39,
+      "survivors": 4,
+      "bossSurvivors": 1,
+      "maxWeight": 40,
+      "meanWeight": 25.71111111111195,
+      "maxLivingWeight": 40,
+      "meanLivingWeight": 25.69333333333418,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 1925.2333333333488,
+      "basicLaunches": 1490,
+      "basicImpacts": 1392,
+      "positiveDamageImpacts": 1391,
+      "azureLaunches": 378,
+      "azureImpacts": 338,
+      "signatureCasts": 14,
+      "signatureTargetSlots": 78,
+      "livePushedTargets": 47,
+      "liveAppliedDistance": 910.1436666666667,
+      "deadTargetCoordinateMoves": 17,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 5,
+      "instantRangePairsLeft": 4,
+      "wrapCrossings": 1,
+      "normalWrapCrossings": 0,
+      "bossWrapCrossings": 1,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 8087,
+      "spawnRngCalls": 347,
+      "externalSpawns": 119,
+      "externalUniqueKills": 115,
+      "externalSurvivors": 4,
+      "endogenousSpawns": 24,
+      "repeatedDeathIds": 39
+    },
+    {
+      "id": "boss_80_two",
+      "push": 40,
+      "seconds": 89.99999999999746,
+      "round": 84,
+      "failed": false,
+      "fail": null,
+      "spawns": 139,
+      "scheduledSpawnHash": "7c02f185642847c2de943ff1f735f808c081985703cf7972f8682a2ccfd59015",
+      "kills": 162,
+      "uniqueKills": 130,
+      "killCalls": 162,
+      "duplicateKillCalls": 32,
+      "survivors": 9,
+      "bossSurvivors": 1,
+      "maxWeight": 43,
+      "meanWeight": 26.829629629630382,
+      "maxLivingWeight": 43,
+      "meanLivingWeight": 26.81259259259332,
+      "secondsLivingAt80": 0,
+      "secondsLivingAt100": 0,
+      "secondsAtWeight80": 0,
+      "secondsAtWeight100": 0,
+      "rangePairSeconds": 2300.4666666665694,
+      "basicLaunches": 1432,
+      "basicImpacts": 1376,
+      "positiveDamageImpacts": 1374,
+      "azureLaunches": 343,
+      "azureImpacts": 318,
+      "signatureCasts": 12,
+      "signatureTargetSlots": 76,
+      "livePushedTargets": 39,
+      "liveAppliedDistance": 1537.2038333333333,
+      "deadTargetCoordinateMoves": 23,
+      "bossPushDistance": 0,
+      "instantRangePairsEntered": 4,
+      "instantRangePairsLeft": 13,
+      "wrapCrossings": 1,
+      "normalWrapCrossings": 0,
+      "bossWrapCrossings": 1,
+      "leakedEnemies": null,
+      "leakExplanation": "R4 has a closed loop and no endpoint leak rule. Wraps do not remove enemies or damage a base.",
+      "combatRngCalls": 8066,
+      "spawnRngCalls": 347,
+      "externalSpawns": 119,
+      "externalUniqueKills": 112,
+      "externalSurvivors": 7,
+      "endogenousSpawns": 20,
+      "repeatedDeathIds": 32
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "ordinary_54_one",
+      "sameExogenousWaveform": true,
+      "rows": [
+        {
+          "push": 0,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0,
+            "basicLaunches": 0,
+            "positiveDamageImpacts": 0,
+            "externalUniqueKills": 0,
+            "externalSurvivors": 0,
+            "rangePairSeconds": 0
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        },
+        {
+          "push": 20,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0.1311111111111134,
+            "basicLaunches": 43,
+            "positiveDamageImpacts": 35,
+            "externalUniqueKills": 4,
+            "externalSurvivors": -4,
+            "rangePairSeconds": 42.93333333333453
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        },
+        {
+          "push": 40,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0.05777777777777615,
+            "basicLaunches": 12,
+            "positiveDamageImpacts": 19,
+            "externalUniqueKills": 0,
+            "externalSurvivors": 0,
+            "rangePairSeconds": 18.13333333333469
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        }
+      ]
+    },
+    {
+      "id": "ordinary_74_one",
+      "sameExogenousWaveform": true,
+      "rows": [
+        {
+          "push": 0,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0,
+            "basicLaunches": 0,
+            "positiveDamageImpacts": 0,
+            "externalUniqueKills": 0,
+            "externalSurvivors": 0,
+            "rangePairSeconds": 0
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        },
+        {
+          "push": 20,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0.5803703703703658,
+            "basicLaunches": 26,
+            "positiveDamageImpacts": 15,
+            "externalUniqueKills": -2,
+            "externalSurvivors": 2,
+            "rangePairSeconds": 129.23333333331084
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        },
+        {
+          "push": 40,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0.17740740740743988,
+            "basicLaunches": 7,
+            "positiveDamageImpacts": 1,
+            "externalUniqueKills": 0,
+            "externalSurvivors": 0,
+            "rangePairSeconds": 77.53333333328919
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        }
+      ]
+    },
+    {
+      "id": "ordinary_74_two",
+      "sameExogenousWaveform": true,
+      "rows": [
+        {
+          "push": 0,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0,
+            "basicLaunches": 0,
+            "positiveDamageImpacts": 0,
+            "externalUniqueKills": 0,
+            "externalSurvivors": 0,
+            "rangePairSeconds": 0
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        },
+        {
+          "push": 20,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0.17962962962958517,
+            "basicLaunches": 4,
+            "positiveDamageImpacts": 19,
+            "externalUniqueKills": -2,
+            "externalSurvivors": 2,
+            "rangePairSeconds": 86.96666666661531
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        },
+        {
+          "push": 40,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0.3003703703703229,
+            "basicLaunches": 2,
+            "positiveDamageImpacts": -7,
+            "externalUniqueKills": -5,
+            "externalSurvivors": 5,
+            "rangePairSeconds": 89.79999999994607
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        }
+      ]
+    },
+    {
+      "id": "boss_80_two",
+      "sameExogenousWaveform": true,
+      "rows": [
+        {
+          "push": 0,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0,
+            "basicLaunches": 0,
+            "positiveDamageImpacts": 0,
+            "externalUniqueKills": 0,
+            "externalSurvivors": 0,
+            "rangePairSeconds": 0
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        },
+        {
+          "push": 20,
+          "deltaAgainstZero": {
+            "meanLivingWeight": -0.36037037037036157,
+            "basicLaunches": 52,
+            "positiveDamageImpacts": 14,
+            "externalUniqueKills": 5,
+            "externalSurvivors": -5,
+            "rangePairSeconds": -136.30000000002224
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        },
+        {
+          "push": 40,
+          "deltaAgainstZero": {
+            "meanLivingWeight": 0.7588888888887766,
+            "basicLaunches": -6,
+            "positiveDamageImpacts": -3,
+            "externalUniqueKills": 2,
+            "externalSurvivors": -2,
+            "rangePairSeconds": 238.93333333319833
+          },
+          "caution": "Count differences include changed targets, combat RNG consumption and endogenous splitting; extra shots or longer range exposure alone do not establish a benefit."
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "ordinary_54_one",
+      "rangeChanges": [
+        {
+          "time": 86.19999999999767,
+          "source": 7,
+          "key": "wave:58:24:1",
+          "boss": false,
+          "pBefore": 67.639,
+          "pAfter": 27.638999999999996,
+          "hpBefore": 52782.316797165025,
+          "hpAfter": 14397.220047165025,
+          "xyBefore": [
+            91.6389999999999,
+            74
+          ],
+          "xyAfter": [
+            51.638999999999896,
+            74
+          ],
+          "rangeBefore": [
+            0,
+            1,
+            5,
+            7
+          ],
+          "rangeAfter": [
+            0,
+            1,
+            7
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [],
+          "leftAnchors": [
+            5
+          ]
+        }
+      ],
+      "wraps": [],
+      "signatureOnAccumulatedLap": []
+    },
+    {
+      "id": "ordinary_74_one",
+      "rangeChanges": [
+        {
+          "time": 12.4333333333333,
+          "source": 7,
+          "key": "wave:74:4:1",
+          "boss": false,
+          "pBefore": 831.0283333333366,
+          "pAfter": 791.0283333333366,
+          "hpBefore": 34026.92314489468,
+          "hpAfter": 14884.225544894682,
+          "xyBefore": [
+            242.97166666666362,
+            420
+          ],
+          "xyAfter": [
+            282.9716666666636,
+            420
+          ],
+          "rangeBefore": [
+            13,
+            22
+          ],
+          "rangeAfter": [
+            22
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [],
+          "leftAnchors": [
+            13
+          ]
+        },
+        {
+          "time": 20.533333333333513,
+          "source": 7,
+          "key": "wave:74:2:1",
+          "boss": false,
+          "pBefore": 991.3200000000121,
+          "pAfter": 951.3200000000121,
+          "hpBefore": 31038.067508239103,
+          "hpAfter": 832.2991882391107,
+          "xyBefore": [
+            82.67999999998801,
+            420
+          ],
+          "xyAfter": [
+            122.67999999998801,
+            420
+          ],
+          "rangeBefore": [
+            13,
+            18
+          ],
+          "rangeAfter": [
+            7,
+            13,
+            18
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [
+            7
+          ],
+          "leftAnchors": []
+        },
+        {
+          "time": 29.166666666667275,
+          "source": 7,
+          "key": "wave:75:17:1",
+          "boss": false,
+          "pBefore": 311.35416666666663,
+          "pAfter": 271.35416666666663,
+          "hpBefore": 46655.834009106846,
+          "hpAfter": 24402.448049106843,
+          "xyBefore": [
+            335.3541666666665,
+            74
+          ],
+          "xyAfter": [
+            295.3541666666665,
+            74
+          ],
+          "rangeBefore": [
+            5
+          ],
+          "rangeAfter": [
+            0,
+            5,
+            7
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [
+            0,
+            7
+          ],
+          "leftAnchors": []
+        }
+      ],
+      "wraps": [
+        {
+          "time": 15.866666666666621,
+          "key": "wave:74:7:1",
+          "boss": false,
+          "lap": 1,
+          "pBefore": 1391.6119999999992,
+          "pAfter": 1400.788999999999,
+          "xyBefore": [
+            24,
+            78.38800000000083
+          ],
+          "xyAfter": [
+            28.788999999999078,
+            74
+          ]
+        }
+      ],
+      "signatureOnAccumulatedLap": []
+    },
+    {
+      "id": "ordinary_74_two",
+      "rangeChanges": [
+        {
+          "time": 12.4333333333333,
+          "source": 7,
+          "key": "wave:74:7:1",
+          "boss": false,
+          "pBefore": 1023.8909999999969,
+          "pAfter": 983.8909999999969,
+          "hpBefore": 35100.47292004023,
+          "hpAfter": 17280.904920040226,
+          "xyBefore": [
+            50.10900000000311,
+            420
+          ],
+          "xyAfter": [
+            90.1090000000031,
+            420
+          ],
+          "rangeBefore": [
+            13,
+            18
+          ],
+          "rangeAfter": [
+            13,
+            15,
+            18
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [
+            15
+          ],
+          "leftAnchors": []
+        },
+        {
+          "time": 12.4333333333333,
+          "source": 7,
+          "key": "wave:74:19:1",
+          "boss": false,
+          "pBefore": 420.8310000000012,
+          "pAfter": 380.8310000000012,
+          "hpBefore": 98914.4027000402,
+          "hpAfter": 81094.8347000402,
+          "xyBefore": [
+            376,
+            142.83100000000127
+          ],
+          "xyAfter": [
+            376,
+            102.83100000000127
+          ],
+          "rangeBefore": [
+            5,
+            15
+          ],
+          "rangeAfter": [
+            5
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [],
+          "leftAnchors": [
+            15
+          ]
+        },
+        {
+          "time": 12.4333333333333,
+          "source": 7,
+          "key": "wave:74:12:1",
+          "boss": false,
+          "pBefore": 420.61249999999905,
+          "pAfter": 380.61249999999905,
+          "hpBefore": 25013.581257538353,
+          "hpAfter": 2293.6320575383525,
+          "xyBefore": [
+            376,
+            142.61249999999905
+          ],
+          "xyAfter": [
+            376,
+            102.61249999999905
+          ],
+          "rangeBefore": [
+            5,
+            15
+          ],
+          "rangeAfter": [
+            5
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [],
+          "leftAnchors": [
+            15
+          ]
+        }
+      ],
+      "wraps": [],
+      "signatureOnAccumulatedLap": []
+    },
+    {
+      "id": "boss_80_two",
+      "rangeChanges": [
+        {
+          "time": 14.433333333333293,
+          "source": 7,
+          "key": "wave:80:6:1",
+          "boss": false,
+          "pBefore": 267.5200000000008,
+          "pAfter": 227.52000000000078,
+          "hpBefore": 131350.02579193085,
+          "hpAfter": 113419.08549193085,
+          "xyBefore": [
+            291.5200000000009,
+            74
+          ],
+          "xyAfter": [
+            251.5200000000009,
+            74
+          ],
+          "rangeBefore": [
+            0,
+            5,
+            7,
+            15
+          ],
+          "rangeAfter": [
+            0,
+            1,
+            5,
+            7,
+            15
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [
+            1
+          ],
+          "leftAnchors": []
+        },
+        {
+          "time": 42.53333333333348,
+          "source": 7,
+          "key": "wave:81:6:1",
+          "boss": false,
+          "pBefore": 408.5637500000008,
+          "pAfter": 368.5637500000008,
+          "hpBefore": 112338.3094507029,
+          "hpAfter": 75334.19454190289,
+          "xyBefore": [
+            376,
+            130.5637500000007
+          ],
+          "xyAfter": [
+            376,
+            90.56375000000071
+          ],
+          "rangeBefore": [
+            5,
+            15
+          ],
+          "rangeAfter": [
+            5
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [],
+          "leftAnchors": [
+            15
+          ]
+        },
+        {
+          "time": 42.53333333333348,
+          "source": 7,
+          "key": "wave:81:8:1",
+          "boss": false,
+          "pBefore": 273.7707499999995,
+          "pAfter": 233.7707499999995,
+          "hpBefore": 135475.9358711029,
+          "hpAfter": 104221.52732210289,
+          "xyBefore": [
+            297.77074999999945,
+            74
+          ],
+          "xyAfter": [
+            257.77074999999945,
+            74
+          ],
+          "rangeBefore": [
+            0,
+            5,
+            7,
+            15
+          ],
+          "rangeAfter": [
+            0,
+            1,
+            5,
+            7,
+            15
+          ],
+          "aliveAfter": true,
+          "appliedLiveDistance": 40,
+          "enteredAnchors": [
+            1
+          ],
+          "leftAnchors": []
+        }
+      ],
+      "wraps": [
+        {
+          "time": 47.533333333333196,
+          "key": "round:80:1",
+          "boss": true,
+          "lap": 1,
+          "pBefore": 1395,
+          "pAfter": 1396,
+          "xyBefore": [
+            24,
+            75
+          ],
+          "xyAfter": [
+            24,
+            74
+          ]
+        }
+      ],
+      "signatureOnAccumulatedLap": [
+        {
+          "time": 50.766666666666346,
+          "anchor": 7,
+          "targets": [
+            {
+              "key": "round:80:1",
+              "boss": true,
+              "pBefore": 1492,
+              "pAfter": 1492,
+              "hpBefore": 5366557.185589539,
+              "hpAfter": 5259318.865309539,
+              "xyBefore": [
+                120,
+                74
+              ],
+              "xyAfter": [
+                120,
+                74
+              ],
+              "rangeBefore": [
+                0,
+                1,
+                5,
+                7
+              ],
+              "rangeAfter": [
+                0,
+                1,
+                5,
+                7
+              ],
+              "aliveAfter": true,
+              "appliedLiveDistance": 0
+            },
+            {
+              "key": "wave:81:29:1",
+              "boss": false,
+              "pBefore": 95.94089999999998,
+              "pAfter": 55.940899999999985,
+              "hpBefore": 10131.103601003211,
+              "hpAfter": -34551.52984899678,
+              "xyBefore": [
+                119.94090000000006,
+                74
+              ],
+              "xyAfter": [
+                79.94090000000006,
+                74
+              ],
+              "rangeBefore": [
+                0,
+                1,
+                5,
+                7
+              ],
+              "rangeAfter": [],
+              "aliveAfter": false,
+              "appliedLiveDistance": 0
+            },
+            {
+              "key": "wave:81:30:1",
+              "boss": false,
+              "pBefore": 26.72366666666667,
+              "pAfter": 0,
+              "hpBefore": 157873.06052513028,
+              "hpAfter": -10266.034234869694,
+              "xyBefore": [
+                50.72366666666676,
+                74
+              ],
+              "xyAfter": [
+                24,
+                74
+              ],
+              "rangeBefore": [
+                0,
+                1,
+                7
+              ],
+              "rangeAfter": [],
+              "aliveAfter": false,
+              "appliedLiveDistance": 0
+            },
+            {
+              "key": "wave:81:31:1",
+              "boss": false,
+              "pBefore": 9.177083333333334,
+              "pAfter": 0,
+              "hpBefore": 46542.02238124117,
+              "hpAfter": -32893.770418758824,
+              "xyBefore": [
+                33.17708333333326,
+                74
+              ],
+              "xyAfter": [
+                24,
+                74
+              ],
+              "rangeBefore": [
+                0,
+                1,
+                7
+              ],
+              "rangeAfter": [],
+              "aliveAfter": false,
+              "appliedLiveDistance": 0
+            },
+            {
+              "key": "wave:81:31:2",
+              "boss": false,
+              "pBefore": -4.822916666666664,
+              "pAfter": 0,
+              "hpBefore": 58310.28798124117,
+              "hpAfter": -47604.10241875882,
+              "xyBefore": [
+                24,
+                78.82291666666674
+              ],
+              "xyAfter": [
+                24,
+                74
+              ],
+              "rangeBefore": [
+                0,
+                1,
+                7
+              ],
+              "rangeAfter": [],
+              "aliveAfter": false,
+              "appliedLiveDistance": 0
+            },
+            {
+              "key": "wave:81:31:3",
+              "boss": false,
+              "pBefore": -18.822916666666664,
+              "pAfter": 0,
+              "hpBefore": 61812.407661241166,
+              "hpAfter": -49397.70225875883,
+              "xyBefore": [
+                24,
+                92.82291666666674
+              ],
+              "xyAfter": [
+                24,
+                74
+              ],
+              "rangeBefore": [
+                0,
+                1,
+                7
+              ],
+              "rangeAfter": [],
+              "aliveAfter": false,
+              "appliedLiveDistance": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "deathBoundaryArtifact": "defeat_boundary_results.json",
+  "minimalRepairArtifact": "death_fix_comparison_results.json",
+  "conclusion": "Keep A push balance undecided. Two native death/failure-order defects precede control tuning. Existing 7-slot prototype remains unapplied."
+}

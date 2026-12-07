@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-07",
+  "scope": "Observed local runtime availability attempt, not a game execution or browser test.",
+  "source": {
+    "archiveSha256": "52f73d178375af484168e7021b464365477528b45b772a85f77cdbcac700fea8",
+    "extractedWwwFiles": 742,
+    "extractedWwwBytes": 61399657,
+    "gameSha256": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693",
+    "indexLocalScripts": 23,
+    "indexExternalUrls": 0,
+    "originalFilesChanged": false
+  },
+  "browserAttempt": {
+    "headlessLaunchAttempts": 1,
+    "exitCode": 127,
+    "reason": "System chromium wrapper had no target executable; no page loaded.",
+    "playwrightPackageAvailable": true,
+    "playwrightChromiumFirefoxWebkitExecutablesAvailable": false,
+    "boundedAlternativeExecutableInventoryFound": false,
+    "runtimeInstallOrEscalationAttempted": false,
+    "userPcOrCloudBrowserUsed": false
+  },
+  "result": "not_executed_browser_binary_unavailable",
+  "validatedInThisAttempt": [],
+  "nextGate": "Independent browser/Android verification on the same received integrated candidate in an available environment."
+}

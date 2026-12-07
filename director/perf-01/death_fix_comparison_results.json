@@ -1,0 +1,438 @@
+{
+  "scope": "Minimal two-change VM reference, not a source patch, whole-app validation or production fix.",
+  "sourceHashes": {
+    "data": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+    "game": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693",
+    "ui": "54ced93cdb62f6d62f82f84b0bf40e8ce4806f7141d017b268ff590395a5443f"
+  },
+  "candidate": {
+    "deathGuard": "Claim per-monster probeDeathCommitted before original kill side effects",
+    "weight": "Sum hp>0 only; do not exclude hidden or invulnerable living monsters",
+    "rngChanged": false
+  },
+  "nativeReceiptFunctions": [
+    "runTag",
+    "rcvPrune",
+    "rcvOnce",
+    "settleRec"
+  ],
+  "comparisons": [
+    {
+      "variant": "original",
+      "duplicateDeath": {
+        "kind": "instantSignatureThenRemainingBurn",
+        "before": {
+          "hp": 1,
+          "burn": 1,
+          "kills": 0,
+          "coins": 130,
+          "energy": 0,
+          "mana": 90,
+          "cn": 1,
+          "an": 1
+        },
+        "after": {
+          "hp": -15284.381333333331,
+          "remainingBurn": 0.9666666666666667,
+          "kills": 2,
+          "uniqueDeaths": 1,
+          "killEvents": [
+            {
+              "time": 0.03333333333333333,
+              "key": "initial:1",
+              "p": 0,
+              "xy": [
+                24,
+                74
+              ],
+              "boss": false,
+              "kind": "azureSignature",
+              "byAnchor": 0
+            },
+            {
+              "time": 0.03333333333333333,
+              "key": "initial:1",
+              "p": 0,
+              "xy": [
+                24,
+                74
+              ],
+              "boss": false,
+              "kind": "monsterTick",
+              "byAnchor": 0
+            }
+          ],
+          "attemptedKillCalls": 2,
+          "deathCommittedFlag": false,
+          "coinDelta": 2,
+          "energyDelta": 0.5366666666666666,
+          "remainingEnemies": 0,
+          "mana": 0,
+          "cn": 2,
+          "an": 2,
+          "signatureCalls": 1,
+          "state": "play"
+        }
+      },
+      "normalThreshold": {
+        "kind": "normal",
+        "before": {
+          "arrayCount": 99,
+          "livingCount": 99,
+          "weight": 99,
+          "spawnLeft": 1,
+          "target": "boundaryInitial:1"
+        },
+        "after": {
+          "arrayCount": 100,
+          "livingCount": 99,
+          "weight": 100,
+          "livingWeight": 99,
+          "hiddenLiving": 0,
+          "invulnerableLiving": 0,
+          "dead": [
+            {
+              "key": "boundaryInitial:1",
+              "boss": false,
+              "hp": -1
+            }
+          ],
+          "targetHp": -1,
+          "state": "over",
+          "fail": {
+            "time": 0.03333333333333333,
+            "win": false,
+            "weight": 100,
+            "round": 1
+          },
+          "kills": [
+            {
+              "time": 0.03333333333333333,
+              "key": "boundaryInitial:1",
+              "p": 1.3333333333333333,
+              "xy": [
+                25.333333333333258,
+                74
+              ],
+              "boss": false,
+              "kind": "idle",
+              "byAnchor": 0
+            }
+          ],
+          "spawnCount": 100
+        }
+      },
+      "bossThreshold": {
+        "kind": "boss",
+        "before": {
+          "arrayCount": 80,
+          "livingCount": 80,
+          "weight": 99,
+          "spawnLeft": 1,
+          "target": "boundaryInitial:80"
+        },
+        "after": {
+          "arrayCount": 83,
+          "livingCount": 82,
+          "weight": 102,
+          "livingWeight": 82,
+          "hiddenLiving": 0,
+          "invulnerableLiving": 0,
+          "dead": [
+            {
+              "key": "boundaryInitial:80",
+              "boss": true,
+              "hp": -1.448
+            }
+          ],
+          "targetHp": -1.448,
+          "state": "over",
+          "fail": {
+            "time": 0.03333333333333333,
+            "win": false,
+            "weight": 102,
+            "round": 10
+          },
+          "kills": [
+            {
+              "time": 0.03333333333333333,
+              "key": "boundaryInitial:80",
+              "p": 1,
+              "xy": [
+                25,
+                74
+              ],
+              "boss": true,
+              "kind": "idle",
+              "byAnchor": 0
+            }
+          ],
+          "spawnCount": 83
+        }
+      },
+      "livingHiddenThreshold": {
+        "kind": "living_hidden",
+        "before": {
+          "arrayCount": 99,
+          "livingCount": 99,
+          "weight": 99,
+          "spawnLeft": 1,
+          "target": "boundaryInitial:1"
+        },
+        "after": {
+          "arrayCount": 100,
+          "livingCount": 100,
+          "weight": 100,
+          "livingWeight": 100,
+          "hiddenLiving": 99,
+          "invulnerableLiving": 99,
+          "dead": [],
+          "targetHp": 1,
+          "state": "over",
+          "fail": {
+            "time": 0.03333333333333333,
+            "win": false,
+            "weight": 100,
+            "round": 1
+          },
+          "kills": [],
+          "spawnCount": 100
+        }
+      },
+      "normalSplitAndBossReceipt": {
+        "afterParent": {
+          "kills": 1,
+          "childCount": 2
+        },
+        "afterChild": {
+          "kills": 2,
+          "totalChildCount": 2
+        },
+        "childFlagsAtBirth": [
+          false,
+          false
+        ],
+        "kills": 3,
+        "survivingChildren": 1,
+        "coinDelta": 62,
+        "gem": 1,
+        "tickets": 2,
+        "bossCount": 1,
+        "bossCleared": true,
+        "receiptCount": 1,
+        "deathClaimPresent": false
+      }
+    },
+    {
+      "variant": "candidate",
+      "duplicateDeath": {
+        "kind": "instantSignatureThenRemainingBurn",
+        "before": {
+          "hp": 1,
+          "burn": 1,
+          "kills": 0,
+          "coins": 130,
+          "energy": 0,
+          "mana": 90,
+          "cn": 1,
+          "an": 1
+        },
+        "after": {
+          "hp": -15284.381333333331,
+          "remainingBurn": 0.9666666666666667,
+          "kills": 1,
+          "uniqueDeaths": 1,
+          "killEvents": [
+            {
+              "time": 0.03333333333333333,
+              "key": "initial:1",
+              "p": 0,
+              "xy": [
+                24,
+                74
+              ],
+              "boss": false,
+              "kind": "azureSignature",
+              "byAnchor": 0
+            },
+            {
+              "time": 0.03333333333333333,
+              "key": "initial:1",
+              "p": 0,
+              "xy": [
+                24,
+                74
+              ],
+              "boss": false,
+              "kind": "monsterTick",
+              "byAnchor": 0
+            }
+          ],
+          "attemptedKillCalls": 2,
+          "deathCommittedFlag": true,
+          "coinDelta": 1,
+          "energyDelta": 0.2866666666666667,
+          "remainingEnemies": 0,
+          "mana": 0,
+          "cn": 2,
+          "an": 2,
+          "signatureCalls": 1,
+          "state": "play"
+        }
+      },
+      "normalThreshold": {
+        "kind": "normal",
+        "before": {
+          "arrayCount": 99,
+          "livingCount": 99,
+          "weight": 99,
+          "spawnLeft": 1,
+          "target": "boundaryInitial:1"
+        },
+        "after": {
+          "arrayCount": 100,
+          "livingCount": 99,
+          "weight": 99,
+          "livingWeight": 99,
+          "hiddenLiving": 0,
+          "invulnerableLiving": 0,
+          "dead": [
+            {
+              "key": "boundaryInitial:1",
+              "boss": false,
+              "hp": -1
+            }
+          ],
+          "targetHp": -1,
+          "state": "play",
+          "fail": null,
+          "kills": [
+            {
+              "time": 0.03333333333333333,
+              "key": "boundaryInitial:1",
+              "p": 1.3333333333333333,
+              "xy": [
+                25.333333333333258,
+                74
+              ],
+              "boss": false,
+              "kind": "idle",
+              "byAnchor": 0
+            }
+          ],
+          "spawnCount": 100
+        }
+      },
+      "bossThreshold": {
+        "kind": "boss",
+        "before": {
+          "arrayCount": 80,
+          "livingCount": 80,
+          "weight": 99,
+          "spawnLeft": 1,
+          "target": "boundaryInitial:80"
+        },
+        "after": {
+          "arrayCount": 83,
+          "livingCount": 82,
+          "weight": 82,
+          "livingWeight": 82,
+          "hiddenLiving": 0,
+          "invulnerableLiving": 0,
+          "dead": [
+            {
+              "key": "boundaryInitial:80",
+              "boss": true,
+              "hp": -1.448
+            }
+          ],
+          "targetHp": -1.448,
+          "state": "play",
+          "fail": null,
+          "kills": [
+            {
+              "time": 0.03333333333333333,
+              "key": "boundaryInitial:80",
+              "p": 1,
+              "xy": [
+                25,
+                74
+              ],
+              "boss": true,
+              "kind": "idle",
+              "byAnchor": 0
+            }
+          ],
+          "spawnCount": 83
+        }
+      },
+      "livingHiddenThreshold": {
+        "kind": "living_hidden",
+        "before": {
+          "arrayCount": 99,
+          "livingCount": 99,
+          "weight": 99,
+          "spawnLeft": 1,
+          "target": "boundaryInitial:1"
+        },
+        "after": {
+          "arrayCount": 100,
+          "livingCount": 100,
+          "weight": 100,
+          "livingWeight": 100,
+          "hiddenLiving": 99,
+          "invulnerableLiving": 99,
+          "dead": [],
+          "targetHp": 1,
+          "state": "over",
+          "fail": {
+            "time": 0.03333333333333333,
+            "win": false,
+            "weight": 100,
+            "round": 1
+          },
+          "kills": [],
+          "spawnCount": 100
+        }
+      },
+      "normalSplitAndBossReceipt": {
+        "afterParent": {
+          "kills": 1,
+          "childCount": 2
+        },
+        "afterChild": {
+          "kills": 2,
+          "totalChildCount": 2
+        },
+        "childFlagsAtBirth": [
+          false,
+          false
+        ],
+        "kills": 3,
+        "survivingChildren": 1,
+        "coinDelta": 62,
+        "gem": 1,
+        "tickets": 2,
+        "bossCount": 1,
+        "bossCleared": true,
+        "receiptCount": 1,
+        "deathClaimPresent": true
+      }
+    }
+  ],
+  "gates": {
+    "duplicateDeathSideEffectsOnce": true,
+    "normal99AfterProjectileContinues": true,
+    "boss82AfterProjectileContinues": true,
+    "hiddenInvulnerableLiving100StillFails": true,
+    "normalSplitChildDeathAndBossReceiptPreserved": true
+  },
+  "notValidated": [
+    "persistence of death flags in save/restore",
+    "all async callbacks and old-scene invalidation",
+    "every monster and skill",
+    "render/browser behavior",
+    "full production integration",
+    "post-repair Azure push balance"
+  ]
+}

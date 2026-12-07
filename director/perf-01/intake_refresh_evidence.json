@@ -1,0 +1,118 @@
+{
+  "scope": "One read-only refresh after the last director publication. No new whole source tree found within the stated metadata scopes. No blanket absence claim.",
+  "observedStartUTC": "2026-12-07 10:06:43 UTC",
+  "observedEndUTC": "2026-12-07 10:09:23 UTC",
+  "lastDirectorPublication": {
+    "sha": "dfa8dd100f9df76e6ca57c28642be0b1773d13e3",
+    "date": "2026-12-07T09:56:14Z",
+    "title": "Complete master design evidence and explicit Azure skill contract"
+  },
+  "git": {
+    "directorHead": "dfa8dd100f9df76e6ca57c28642be0b1773d13e3",
+    "directorUnchangedSinceLastPublication": true,
+    "mainHead": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+    "ghPagesHead": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+    "publicSourceUnchangedSincePhase3": true,
+    "publicPlaySourceCreationCommit": "0d75b5ed5d6a6163144effa98b8080232b837eb2",
+    "accessibleBranchCount": 8,
+    "statusBlob": "e03abbe3789ef2923f85e43200192d35b62e96f3",
+    "runStatusBlob": "a48685e741bd586d980dc7d3ee90f7f607f8269e",
+    "projectContextBlob": "6c4f50c860195d2a1d213777af371b6a8cf69fd4",
+    "runStatusPublishedRowCount": 15,
+    "runStatusPublishedCounts": {
+      "수신 확인": 1,
+      "보류": 4,
+      "사용자 승인 대기": 9,
+      "완료": 1
+    },
+    "runStatusScope": "Published status snapshot only. No task identity inferred from fingerprints; no real-time PC/workspace execution proof."
+  },
+  "libraryProjectFolderDelta": {
+    "modifiedAfterUTC": "2026-12-07T07:10:52.618429+00:00",
+    "pagesRead": 2,
+    "paginationExhausted": true,
+    "count": 13,
+    "types": {
+      ".webp": 9,
+      ".png": 4
+    },
+    "afterLastPublicationCount": 0,
+    "wholeSourceCandidateCount": 0,
+    "scopeLimit": "Metadata inventory found only images in the returned delta, not a new whole-source candidate; bytes were not downloaded."
+  },
+  "libraryRecentTitleSearch": {
+    "queries": [
+      "c14",
+      "W06",
+      "Q04",
+      "NyamNyam",
+      "Integration"
+    ],
+    "modifiedAfterUTC": "2026-12-07T09:56:14Z",
+    "resultCount": 0,
+    "paginationExhausted": true,
+    "externalConnectorsAccessed": false,
+    "warning": "Zero indexed title results do not establish absence elsewhere or under other names."
+  },
+  "dropboxRecentTitleSearches": [
+    {
+      "query": "c14",
+      "searchMode": "title_only",
+      "modifiedAfterUTC": "2026-12-07T09:56:14Z",
+      "resultCount": 0,
+      "hasMore": false,
+      "isError": false
+    },
+    {
+      "query": "W06",
+      "searchMode": "title_only",
+      "modifiedAfterUTC": "2026-12-07T09:56:14Z",
+      "resultCount": 0,
+      "hasMore": false,
+      "isError": false
+    },
+    {
+      "query": "Q04",
+      "searchMode": "title_only",
+      "modifiedAfterUTC": "2026-12-07T09:56:14Z",
+      "resultCount": 0,
+      "hasMore": false,
+      "isError": false
+    },
+    {
+      "query": "NyamNyam",
+      "searchMode": "title_only",
+      "modifiedAfterUTC": "2026-12-07T09:56:14Z",
+      "resultCount": 0,
+      "hasMore": false,
+      "isError": false
+    },
+    {
+      "query": "Integration",
+      "searchMode": "title_only",
+      "modifiedAfterUTC": "2026-12-07T09:56:14Z",
+      "resultCount": 0,
+      "hasMore": false,
+      "isError": false
+    }
+  ],
+  "reusedSources": {
+    "r4ZipSha256": "52f73d178375af484168e7021b464365477528b45b772a85f77cdbcac700fea8",
+    "publicCaptureManifest": "public_source_manifest.json",
+    "approvedTargetsSha256": "50f7535e54aecd5f442601278328ff8b3c8e31e47c77471100cb38a83260abea",
+    "audit02DecryptedZipSha256": "e54fea9c2a9cc5b34483c4b2b32b2ff6d2467912b1bf47ca3f5ee0fea415aa20",
+    "audit02AlreadyReceivedPatchOnly": true
+  },
+  "newWholeTreeReceived": false,
+  "remainingGap": "Authoritative latest private c14 whole tree and exact Q04 integration provenance remain unreceived in this accessible scope.",
+  "noActions": [
+    "AUDIT02 re-download",
+    "key request",
+    "temporary share-link creation",
+    "PC/browser execution",
+    "queue/approval changes",
+    "remote game-source writes",
+    "new game build or merge"
+  ],
+  "publicationMinimization": "Only counts, scope, public branch/status hashes and source digests retained; private item names, paths, IDs and provider responses excluded."
+}
