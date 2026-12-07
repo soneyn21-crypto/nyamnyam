@@ -133,10 +133,21 @@ R4의 `avaOwned/avaUsable/avaNow/avaConfirm/avaCancel`과 `lookApply/lookLoad`�
 
 ### 확정 명령의 구체적 경계
 
-`commitAppearance(txId, profileId, expectedRevision, draftId, selection, catalogRevision)`는 기존 프로필 명령 처리에 연결한다. 준비 단계에서 소유·슬롯·몸/직업/pose·승인 assetRevision·필수 파일을 확인하고, 저장 직전 같은 revision에서 다시 검증한다. 결과는 기존 마스터의 `committed / alreadyCommitted / conflict / rejected / unavailable` 계약을 따른다. 결과 불명은 txId 확인 후 재시도하며 신규 tx를 만들어 중복 실행하지 않는다.
+`commitAppearance(txId, profileId, expectedRevision, draftId, selection, catalogRevision)`는 기존 프로필 명령 처리에 연결한다. 준비 단계에서 소유·슬롯·몸/직업/pose·승인 assetRevision·필수 파일을 확인하고, 저장 직전 같은 revision에서 다시 검증한다. 결과는 기존 마스터의 `committed / alreadyCommitted / conflict / rejected / unavailable / indeterminate` 계약을 따른다. 결과 불명은 txId 확인 후 재시도하며 신규 tx를 만들어 중복 실행하지 않는다.
 
 확정 전에는 draft와 마지막 확정 selection을 별도로 유지한다. commit 성공으로 확정 selection을 게시한 뒤 해당 draft만 닫는다. 실패를 되돌리려고 이전 M 전체를 덮어써 다른 성장·보상 명령을 지우지 않는다. 처리 중 입력은 명령 큐에 남기거나 미리보기만 허용하며 실제 적용을 이중 제출하지 않는다. 프로필 변경·닫기·늦은 이미지 응답은 draftId/previewGeneration과 profileId로 구분한다.
 
 상위 appearance schema를 만났을 때에는 해당 코디 편집을 보류하고 읽기용 안전 표현을 제공한다. 다른 프로필 변경이 미지원 appearance 서브문서를 정규화하거나 지우지 않아야 한다. 기존 알려진 구버전만 명시된 변환을 적용하며 원본과 실패 복구 정보를 보존한다.
 
 추가 수락 시나리오: 저장 true/false/예외/결과 불명, 확인 직전 소유·catalogRevision 변경, 저장 중 프로필 전환과 새 명령, 성공 응답 뒤 화면 닫힘, 새 코디만 추가한 전후 성능 동일, 과거 미분류 ID 보존, 지원하지 않는 job/pose의 미리보기와 실제 적용 구분. 위 조건을 최신 고정 앱에서 통과하기 전 외형 시스템 전체 완료로 올리지 않는다.
+
+
+## 2026-12-07 · 공개 부품 코디와 실제 저장 경계의 후속 대조
+
+공개 play 고정본 `05c082e749a6320d30a4b40028b61b09e98c0d78`에서 부품 draft·레이어·합성·성장 사다리 관련 코드를 확보했다. avaConfirm은 부품까지 처리하지만 saveMeta의 결과를 무시하고 draft를 폐기한 뒤 true를 반환하는 경계가 남아 있다. 이는 정적 함수 대조이며 실제 부품 조합 화면의 픽셀·브라우저·Android 검수는 아니다. 공개본에는 W06 안내가 있고 R4의 일부 캐시·로드/시간 보호와 다른 부분도 있으므로 파일 전체를 되돌리지 않는다.
+
+실제 공통 저장 코어의 실패 주입에서 false가 반환됐는데 새 값이 이미 남는 경우를 확인했다. 따라서 단순히 `if (!saveMeta()) revert()`로 바꾸면 충분하지 않다. PRODUCT §8.1의 indeterminate 원장 확인·동일 tx 재요청·revision/writerEpoch 경계를 코디 확정에도 적용한다. unavailable인 이번 재시도만으로 이전 불명확 거래가 미반영이었다고 단정하지 않는다. 마지막 확정 외형과 draft를 보존하고 확정 receipt 확인 뒤 해당 draft만 닫는다. 무관한 판 checkpoint를 코디 저장으로 덮지 않는다.
+
+실제 회수한 기존 승인 targets는27개 중7개 SHA256이 채워져 있으며 그7개는 R4 ZIP의 바이트와 일치했다. 나머지20개는 미확정이다. 이 대조는 역사적 승인 원본 연결이고 새로운 여성 R03·40외형·부품 조합 전체의 승인이나 최신 화면 적용이 아니다. 승인된 완성 시트와 부품 호환·포즈·발사점의 책임은 유지한다.
+
+후속 인수는 확대된 코디 기능을 가진 최신 시스템 트리에 필요한 R4 보호와 확정 프로토콜을 함께 대조한다. 미래 root/appearance schema·늦은 응답·저장 결과 불명·가져오기 뒤 구명령·회전/복귀를 같은 후보에서 확인한다. 기존 능력·소유·외형 보너스와 세로 합성/가로 경로형TD/작업별 코디 방향 계약은 유지한다.

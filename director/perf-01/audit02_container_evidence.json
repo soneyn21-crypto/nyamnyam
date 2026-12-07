@@ -1,0 +1,22 @@
+{
+  "name": "AUDIT02-Private.html",
+  "bytes": 14712830,
+  "sha256": "017f92361187c41952d9ec01af2ba48a21e64d61b9e81d7668d3ebc9c9254c9d",
+  "dropbox_content_hash": "c6f9a2a9fa4d9c5b071cda694cd7cb6028e79e1973608136021eef44d12f2f0d",
+  "metadata_dropbox_content_hash": "c6f9a2a9fa4d9c5b071cda694cd7cb6028e79e1973608136021eef44d12f2f0d",
+  "dropbox_content_hash_matches": true,
+  "downloaded": true,
+  "decrypted": true,
+  "executed": false,
+  "contentHashAlgorithmReference": "https://docs.dropboxapi.com/dropbox-api/docs/technical-reference/content-hash",
+  "format": "HTML password prompt with AES-GCM encrypted handoff archive",
+  "requiresExistingHandoffKey": true,
+  "innerSourceInclusionVerified": true,
+  "sourceRuntimeExecuted": false,
+  "existingHandoffKeySuppliedByUser": true,
+  "keyTemporaryFileDeleted": true,
+  "innerSourceScope": "AUDIT01-inclusive AUDIT02 patch bundle, not whole game source",
+  "innerArchiveManifestVerified": true,
+  "latestPrivateC14WholeSourceVerified": false,
+  "decryptionEvidence": "audit02_decryption_evidence.json"
+}

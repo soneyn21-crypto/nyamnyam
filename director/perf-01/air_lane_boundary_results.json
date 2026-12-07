@@ -1,0 +1,106 @@
+{
+  "scope": "Independent C-air reservation/arming reference only; no game integration, economy, balance or UX passing claim.",
+  "checks": [
+    {
+      "name": "first valid signature arms; next uninterrupted signature enhances",
+      "passed": true
+    },
+    {
+      "name": "empty target and duplicate delivery cannot arm",
+      "passed": true
+    },
+    {
+      "name": "release and reacquire invalidates armed; instant pre-cast emptying does not enhance",
+      "passed": true
+    },
+    {
+      "name": "successful body rotation recomputes lane and resets armed",
+      "passed": true
+    },
+    {
+      "name": "an unchanged placement request preserves armed",
+      "passed": true
+    },
+    {
+      "name": "failed rotation preserves body, lane and armed atomically",
+      "passed": true
+    },
+    {
+      "name": "edge outside is not an empty airflow cell",
+      "passed": true
+    },
+    {
+      "name": "two Azure cannot share airflow or cover another airflow with a body",
+      "passed": true
+    },
+    {
+      "name": "automatic placement treats reserved empty cells as unavailable",
+      "passed": true
+    },
+    {
+      "name": "automatic arrange cannot move the owner or fill a lane; failed plan is atomic",
+      "passed": true
+    },
+    {
+      "name": "unrelated duplicates remain free to move or merge/remove",
+      "passed": true
+    },
+    {
+      "name": "same-run deep restore retains armed; stale scope and pause cannot consume a cast id",
+      "passed": true
+    },
+    {
+      "name": "removed owner frees reservation and new entity never inherits armed",
+      "passed": true
+    }
+  ],
+  "geometry": [
+    {
+      "cells": 20,
+      "cols": 5,
+      "rows": 4,
+      "shapes": [
+        [
+          1,
+          1
+        ]
+      ],
+      "legalSinglePlacements": 12,
+      "legalUnorderedPairs": 54
+    },
+    {
+      "cells": 24,
+      "cols": 6,
+      "rows": 4,
+      "shapes": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "legalSinglePlacements": 18,
+      "legalUnorderedPairs": 93
+    },
+    {
+      "cells": 30,
+      "cols": 6,
+      "rows": 5,
+      "shapes": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "legalSinglePlacements": 27,
+      "legalUnorderedPairs": 234
+    }
+  ]
+}

@@ -1,0 +1,2435 @@
+{
+  "scope": "R4 controlled source execution, not full gameplay, real DPS, balance passing or win rate.",
+  "sourceHashes": {
+    "data": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+    "game": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693"
+  },
+  "raw": {
+    "bytes": 632073,
+    "sha256": "e16696a596b8852512be3b42a9c5036e5fa0c03980927fe7c8baf51fa1ad288f"
+  },
+  "caseCount": 48,
+  "positiveCoreCount": 11,
+  "negativeCoreCount": 37,
+  "warning": "Positive/negative counts describe only this chosen fixture set. No win rate or total damage bound. Armor and burn envelopes are conditional, not actual uptime.",
+  "coefficientObservations": [
+    {
+      "targets": 1,
+      "boss": false,
+      "unitDmg": 3912.48,
+      "sm": 5,
+      "totalDamage": 17606.160034179688,
+      "hurtCalls": 1,
+      "ratioToUnitDmg": 4.500000008736067,
+      "bossBonus": 0.07
+    },
+    {
+      "targets": 1,
+      "boss": true,
+      "unitDmg": 3912.48,
+      "sm": 5,
+      "totalDamage": 18838.591186523438,
+      "hurtCalls": 1,
+      "ratioToUnitDmg": 4.8149999965554935,
+      "bossBonus": 0.07
+    },
+    {
+      "targets": 2,
+      "boss": false,
+      "unitDmg": 3912.48,
+      "sm": 5,
+      "totalDamage": 52818.47998046875,
+      "hurtCalls": 4,
+      "ratioToUnitDmg": 13.499999995007961,
+      "bossBonus": 0.07
+    },
+    {
+      "targets": 2,
+      "boss": true,
+      "unitDmg": 3912.48,
+      "sm": 5,
+      "totalDamage": 57834.474853515625,
+      "hurtCalls": 4,
+      "ratioToUnitDmg": 14.78204996664919,
+      "bossBonus": 0.07
+    },
+    {
+      "targets": 8,
+      "boss": false,
+      "unitDmg": 3912.48,
+      "sm": 5,
+      "totalDamage": 281698.5595703125,
+      "hurtCalls": 24,
+      "ratioToUnitDmg": 71.99999989017516,
+      "bossBonus": 0.07
+    },
+    {
+      "targets": 8,
+      "boss": true,
+      "unitDmg": 3912.48,
+      "sm": 5,
+      "totalDamage": 311967.0693359375,
+      "hurtCalls": 24,
+      "ratioToUnitDmg": 79.73639976074958,
+      "bossBonus": 0.07
+    }
+  ],
+  "partial24": [
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.002898008906878999,
+      "directSupportLoss": 32988.394775390625,
+      "remainingBoardCoreLoss": -0.00009765662252902985,
+      "extraSignatureDamage": 75183.1048828125,
+      "normalCoreDamage": 14559896.66040039,
+      "candidateCoreDamage": 14602091.370605469,
+      "signatureCount": [
+        9,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 1.1096935100284606,
+      "armorFullCoverageRelative": -0.19768158985288778,
+      "replacedBurnOnlyDifferenceInterval": [
+        -379072.68179492187,
+        42194.710205078125
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.07600000000000001,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.32000000000000006,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 1,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.003470379742256978,
+      "directSupportLoss": 23068.743408203125,
+      "remainingBoardCoreLoss": 0,
+      "extraSignatureDamage": 70264.583984375,
+      "normalCoreDamage": 13599618.509033203,
+      "candidateCoreDamage": 13646814.349609375,
+      "signatureCount": [
+        9,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 160,
+      "extraApplications": 8,
+      "fixedTraceRequiredSigMultiplier": 1.0820781327522448,
+      "armorFullCoverageRelative": -0.19722369967935538,
+      "replacedBurnOnlyDifferenceInterval": [
+        -374071.5514238281,
+        47195.840576171875
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.07600000000000001,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.32000000000000006,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.01593552662151268,
+      "directSupportLoss": 23068.743408203125,
+      "remainingBoardCoreLoss": 0,
+      "extraSignatureDamage": 1124233.34375,
+      "normalCoreDamage": 69101236.90893555,
+      "candidateCoreDamage": 70202401.50927734,
+      "signatureCount": [
+        9,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 1280,
+      "extraApplications": 64,
+      "fixedTraceRequiredSigMultiplier": 1.0051298832970152,
+      "armorFullCoverageRelative": -0.2775301609398722,
+      "replacedBurnOnlyDifferenceInterval": [
+        679897.2083417969,
+        1101164.6003417969
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.07600000000000001,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.32000000000000006,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "utility",
+      "pair": [
+        "u10",
+        "u22"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.26361342298734736,
+      "directSupportLoss": 27225.496826171875,
+      "remainingBoardCoreLoss": 5275249.10024414,
+      "extraSignatureDamage": 75183.1048828125,
+      "normalCoreDamage": 19829382.86279297,
+      "candidateCoreDamage": 14602091.370605469,
+      "signatureCount": [
+        12,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 18.63186890636949,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -5648558.8841875,
+        -5227291.4921875
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.07600000000000001,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.22,
+          0.07
+        ],
+        "damage": [
+          0.32000000000000006,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "utility",
+      "pair": [
+        "u10",
+        "u22"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 1,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.2636134238777464,
+      "directSupportLoss": 25444.410400390625,
+      "remainingBoardCoreLoss": 4930139.342041016,
+      "extraSignatureDamage": 70264.583984375,
+      "normalCoreDamage": 18532133.518066406,
+      "candidateCoreDamage": 13646814.349609375,
+      "signatureCount": [
+        12,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 160,
+      "extraApplications": 8,
+      "fixedTraceRequiredSigMultiplier": 18.631868970943447,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -5306586.560457031,
+        -4885319.168457031
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.07600000000000001,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.22,
+          0.07
+        ],
+        "damage": [
+          0.32000000000000006,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "utility",
+      "pair": [
+        "u10",
+        "u22"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.23088039880886108,
+      "directSupportLoss": 96214.24096679688,
+      "remainingBoardCoreLoss": 22101930.666992188,
+      "extraSignatureDamage": 1124233.34375,
+      "normalCoreDamage": 91276313.07348633,
+      "candidateCoreDamage": 70202401.50927734,
+      "signatureCount": [
+        12,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 1280,
+      "extraApplications": 64,
+      "fixedTraceRequiredSigMultiplier": 5.936285031787687,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -21495178.956208985,
+        -21073911.564208984
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.07600000000000001,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.22,
+          0.07
+        ],
+        "damage": [
+          0.32000000000000006,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "slow_legend",
+      "pair": [
+        "u35",
+        "u37"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.23387411277631948,
+      "directSupportLoss": 667932.7401123047,
+      "remainingBoardCoreLoss": 3864809.130151367,
+      "extraSignatureDamage": 75183.1048828125,
+      "normalCoreDamage": 19059650.135986328,
+      "candidateCoreDamage": 14602091.370605469,
+      "signatureCount": [
+        10,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 16.07234197539737,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -4886295.43738086,
+        -4457558.765380859
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.276,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.37,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "slow_legend",
+      "pair": [
+        "u35",
+        "u37"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 1,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.1740957595828836,
+      "directSupportLoss": 530684.8487548828,
+      "remainingBoardCoreLoss": 2416247.990234375,
+      "extraSignatureDamage": 70264.583984375,
+      "normalCoreDamage": 16523482.604614258,
+      "candidateCoreDamage": 13646814.349609375,
+      "signatureCount": [
+        10,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 160,
+      "extraApplications": 8,
+      "fixedTraceRequiredSigMultiplier": 11.485128751507938,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -3305404.9270048826,
+        -2876668.255004883
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.276,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.37,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "slow_legend",
+      "pair": [
+        "u35",
+        "u37"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.1524754300437039,
+      "directSupportLoss": 1895108.7630615234,
+      "remainingBoardCoreLoss": 11859013.71862793,
+      "extraSignatureDamage": 1124233.34375,
+      "normalCoreDamage": 82832290.6472168,
+      "candidateCoreDamage": 70202401.50927734,
+      "signatureCount": [
+        10,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 1280,
+      "extraApplications": 64,
+      "fixedTraceRequiredSigMultiplier": 4.0585559835405505,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -13058625.809939453,
+        -12629889.137939453
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.276,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.37,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.17140497093903465,
+      "directSupportLoss": 681380.7712402344,
+      "remainingBoardCoreLoss": 2414422.7323242184,
+      "extraSignatureDamage": 75183.1048828125,
+      "normalCoreDamage": 17622711.76928711,
+      "candidateCoreDamage": 14602091.370605469,
+      "signatureCount": [
+        11,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 11.29421273699013,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -3441887.7906816406,
+        -3020620.3986816406
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.326,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.32000000000000006,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 1,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.17140497264684976,
+      "directSupportLoss": 636804.4895019531,
+      "remainingBoardCoreLoss": 2256469.8436279297,
+      "extraSignatureDamage": 70264.583984375,
+      "normalCoreDamage": 16469824.098754883,
+      "candidateCoreDamage": 13646814.349609375,
+      "signatureCount": [
+        11,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 160,
+      "extraApplications": 8,
+      "fixedTraceRequiredSigMultiplier": 11.294212849012496,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -3244277.141145508,
+        -2823009.749145508
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.326,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.32000000000000006,
+          0.32000000000000006
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "partial",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.16537525630517244,
+      "directSupportLoss": 2134668.844116211,
+      "remainingBoardCoreLoss": 12899696.245117188,
+      "extraSignatureDamage": 1124233.34375,
+      "normalCoreDamage": 84112533.25476074,
+      "candidateCoreDamage": 70202401.50927734,
+      "signatureCount": [
+        11,
+        9
+      ],
+      "enhancedCount": 8,
+      "extraDistance": 1280,
+      "extraApplications": 64,
+      "fixedTraceRequiredSigMultiplier": 4.343248350712646,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -14331399.1374834,
+        -13910131.745483398
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.326,
+          0.07600000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.32000000000000006,
+          0.32000000000000006
+        ]
+      }
+    }
+  ],
+  "fullLevel1": [
+    {
+      "name": "legacy20",
+      "cols": 5,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.002655456543066699,
+      "directSupportLoss": 93539.71447753906,
+      "remainingBoardCoreLoss": 0.00031737983226776123,
+      "extraSignatureDamage": 252860.33686523442,
+      "normalCoreDamage": 59997450.33911133,
+      "candidateCoreDamage": 60156770.96118164,
+      "signatureCount": [
+        14,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 1.0924816006679363,
+      "armorFullCoverageRelative": -0.1978756324265706,
+      "replacedBurnOnlyDifferenceInterval": [
+        -291823.88992968743,
+        159320.6220703125
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.4760000000000001,
+          0.4760000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.52,
+          0.52
+        ]
+      }
+    },
+    {
+      "name": "legacy20",
+      "cols": 5,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.015280675410196475,
+      "directSupportLoss": 43506.714111328125,
+      "remainingBoardCoreLoss": -0.008984386920928955,
+      "extraSignatureDamage": 2260204.1287109377,
+      "normalCoreDamage": 145065408.6994629,
+      "candidateCoreDamage": 147282106.12304688,
+      "signatureCount": [
+        14,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 2080,
+      "extraApplications": 104,
+      "fixedTraceRequiredSigMultiplier": 1.0048122539657256,
+      "armorFullCoverageRelative": -0.26913867670548125,
+      "replacedBurnOnlyDifferenceInterval": [
+        1765552.9115839845,
+        2216697.4235839844
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.4760000000000001,
+          0.4760000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.52,
+          0.52
+        ]
+      }
+    },
+    {
+      "name": "legacy20",
+      "cols": 5,
+      "rows": 4,
+      "pairName": "utility",
+      "pair": [
+        "u10",
+        "u22"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.45100088909528535,
+      "directSupportLoss": 103576.53454589844,
+      "remainingBoardCoreLoss": 49567865.0890625,
+      "extraSignatureDamage": 252860.33686523442,
+      "normalCoreDamage": 109575352.2479248,
+      "candidateCoreDamage": 60156770.96118164,
+      "signatureCount": [
+        26,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 50.10956206042064,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -49869725.798743166,
+        -49418581.286743164
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.4760000000000001,
+          0.4760000000000001
+        ],
+        "mana": [
+          0.47,
+          0.07
+        ],
+        "damage": [
+          0.52,
+          0.52
+        ]
+      }
+    },
+    {
+      "name": "legacy20",
+      "cols": 5,
+      "rows": 4,
+      "pairName": "utility",
+      "pair": [
+        "u10",
+        "u22"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.40802617233770216,
+      "directSupportLoss": 230891.18334960938,
+      "remainingBoardCoreLoss": 103545547.62846678,
+      "extraSignatureDamage": 2260204.1287109377,
+      "normalCoreDamage": 248798340.80615234,
+      "candidateCoreDamage": 147282106.12304688,
+      "signatureCount": [
+        26,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 2080,
+      "extraApplications": 104,
+      "fixedTraceRequiredSigMultiplier": 12.478657778468358,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -101967379.19510546,
+        -101516234.68310547
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.4760000000000001,
+          0.4760000000000001
+        ],
+        "mana": [
+          0.47,
+          0.07
+        ],
+        "damage": [
+          0.52,
+          0.52
+        ]
+      }
+    },
+    {
+      "name": "legacy20",
+      "cols": 5,
+      "rows": 4,
+      "pairName": "slow_legend",
+      "pair": [
+        "u35",
+        "u37"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.07857547706807008,
+      "directSupportLoss": 1634376.716430664,
+      "remainingBoardCoreLoss": 3748417.6079833955,
+      "extraSignatureDamage": 252860.33686523442,
+      "normalCoreDamage": 65286704.94873047,
+      "candidateCoreDamage": 60156770.96118164,
+      "signatureCount": [
+        14,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 6.321904565130454,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -5588547.7795488285,
+        -5129933.987548828
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.4760000000000001,
+          0.4760000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.5700000000000001,
+          0.52
+        ]
+      }
+    },
+    {
+      "name": "legacy20",
+      "cols": 5,
+      "rows": 4,
+      "pairName": "slow_legend",
+      "pair": [
+        "u35",
+        "u37"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.023326290086185853,
+      "directSupportLoss": 2880351.211669922,
+      "remainingBoardCoreLoss": 2897450.5518066287,
+      "extraSignatureDamage": 2260204.1287109377,
+      "normalCoreDamage": 150799703.7578125,
+      "candidateCoreDamage": 147282106.12304688,
+      "signatureCount": [
+        14,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 2080,
+      "extraApplications": 104,
+      "fixedTraceRequiredSigMultiplier": 1.6390796399849752,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -3976211.426765625,
+        -3517597.634765625
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.4760000000000001,
+          0.4760000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.5700000000000001,
+          0.52
+        ]
+      }
+    },
+    {
+      "name": "legacy20",
+      "cols": 5,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.35851789960649133,
+      "directSupportLoss": 2510629.0389404297,
+      "remainingBoardCoreLoss": 31363246.068066403,
+      "extraSignatureDamage": 252860.33686523442,
+      "normalCoreDamage": 93777785.73132324,
+      "candidateCoreDamage": 60156770.96118164,
+      "signatureCount": [
+        21,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 34.49069641264103,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -34072159.2821416,
+        -33621014.7701416
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.7259999999999999,
+          0.4760000000000001
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.52,
+          0.52
+        ]
+      }
+    },
+    {
+      "name": "legacy20",
+      "cols": 5,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.317533783163316,
+      "directSupportLoss": 4318555.411376953,
+      "remainingBoardCoreLoss": 66468182.62590331,
+      "extraSignatureDamage": 2260204.1287109377,
+      "normalCoreDamage": 215808640.0316162,
+      "candidateCoreDamage": 147282106.12304688,
+      "signatureCount": [
+        21,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 2080,
+      "extraApplications": 104,
+      "fixedTraceRequiredSigMultiplier": 8.829684179637802,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -68977678.42056933,
+        -68526533.90856934
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.7259999999999999,
+          0.4760000000000001
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.52,
+          0.52
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.0024844982943111045,
+      "directSupportLoss": 99083.41796875,
+      "remainingBoardCoreLoss": -0.00048828125,
+      "extraSignatureDamage": 269835.6761474609,
+      "normalCoreDamage": 68727058.11791992,
+      "candidateCoreDamage": 68897810.37658691,
+      "signatureCount": [
+        14,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 1.0917997750474637,
+      "armorFullCoverageRelative": -0.19801240311663568,
+      "replacedBurnOnlyDifferenceInterval": [
+        -287861.53333300777,
+        170752.2586669922
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.526,
+          0.526
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.5700000000000001,
+          0.5700000000000001
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.014731305585484744,
+      "directSupportLoss": 44431.9140625,
+      "remainingBoardCoreLoss": 0.0029296875,
+      "extraSignatureDamage": 2308754.4492187495,
+      "normalCoreDamage": 153708204.55029297,
+      "candidateCoreDamage": 155972527.08251953,
+      "signatureCount": [
+        14,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 2080,
+      "extraApplications": 104,
+      "fixedTraceRequiredSigMultiplier": 1.0048112432449479,
+      "armorFullCoverageRelative": -0.267762852403505,
+      "replacedBurnOnlyDifferenceInterval": [
+        1805708.7402265626,
+        2264322.5322265625
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.526,
+          0.526
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.5700000000000001,
+          0.5700000000000001
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "utility",
+      "pair": [
+        "u10",
+        "u22"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.4387930612121137,
+      "directSupportLoss": 110305.48266601562,
+      "remainingBoardCoreLoss": 54028930.29614258,
+      "extraSignatureDamage": 269835.6761474609,
+      "normalCoreDamage": 122767210.47924805,
+      "candidateCoreDamage": 68897810.37658691,
+      "signatureCount": [
+        26,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 51.159449402478536,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -54328013.894661136,
+        -53869400.10266113
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.526,
+          0.526
+        ],
+        "mana": [
+          0.47,
+          0.07
+        ],
+        "damage": [
+          0.5700000000000001,
+          0.5700000000000001
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "utility",
+      "pair": [
+        "u10",
+        "u22"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.40066149270757273,
+      "directSupportLoss": 235203.6474609375,
+      "remainingBoardCoreLoss": 106342148.20019531,
+      "extraSignatureDamage": 2308754.4492187495,
+      "normalCoreDamage": 260241124.48095703,
+      "candidateCoreDamage": 155972527.08251953,
+      "signatureCount": [
+        26,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 2080,
+      "extraApplications": 104,
+      "fixedTraceRequiredSigMultiplier": 12.540568106292177,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -104727211.1904375,
+        -104268597.3984375
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.526,
+          0.526
+        ],
+        "mana": [
+          0.47,
+          0.07
+        ],
+        "damage": [
+          0.5700000000000001,
+          0.5700000000000001
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "slow_legend",
+      "pair": [
+        "u35",
+        "u37"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.07483842487895619,
+      "directSupportLoss": 1703756.7614746094,
+      "remainingBoardCoreLoss": 4139379.5627441406,
+      "extraSignatureDamage": 269835.6761474609,
+      "normalCoreDamage": 74471111.0246582,
+      "candidateCoreDamage": 68897810.37658691,
+      "signatureCount": [
+        14,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 6.413606169172353,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -6039383.720071289,
+        -5573300.648071289
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.526,
+          0.526
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.62,
+          0.5700000000000001
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "slow_legend",
+      "pair": [
+        "u35",
+        "u37"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.02266065977297442,
+      "directSupportLoss": 2922659.901489258,
+      "remainingBoardCoreLoss": 3002484.7048339844,
+      "extraSignatureDamage": 2308754.4492187495,
+      "normalCoreDamage": 159588917.23962402,
+      "candidateCoreDamage": 155972527.08251953,
+      "signatureCount": [
+        14,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 2080,
+      "extraApplications": 104,
+      "fixedTraceRequiredSigMultiplier": 1.6415953641505951,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -4082473.229104492,
+        -3616390.157104492
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.526,
+          0.526
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.62,
+          0.5700000000000001
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.3428922377916415,
+      "directSupportLoss": 2844228.3110351562,
+      "remainingBoardCoreLoss": 33377890.59423828,
+      "extraSignatureDamage": 269835.6761474609,
+      "normalCoreDamage": 104850093.60571289,
+      "candidateCoreDamage": 68897810.37658691,
+      "signatureCount": [
+        21,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 34.55942348175508,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -36410897.02112598,
+        -35952283.22912598
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.7759999999999999,
+          0.526
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.5700000000000001,
+          0.5700000000000001
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.30783847002213516,
+      "directSupportLoss": 4676213.093261719,
+      "remainingBoardCoreLoss": 67001239.30151367,
+      "extraSignatureDamage": 2308754.4492187495,
+      "normalCoreDamage": 225341225.02807617,
+      "candidateCoreDamage": 155972527.08251953,
+      "signatureCount": [
+        21,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 2080,
+      "extraApplications": 104,
+      "fixedTraceRequiredSigMultiplier": 8.76148503135858,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -69827311.73755664,
+        -69368697.94555664
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.7759999999999999,
+          0.526
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.5700000000000001,
+          0.5700000000000001
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.00253883262182119,
+      "directSupportLoss": 114205.34899902344,
+      "remainingBoardCoreLoss": 0.00034180283546447754,
+      "extraSignatureDamage": 333721.8284667969,
+      "normalCoreDamage": 86463549.12854004,
+      "candidateCoreDamage": 86683065.60766602,
+      "signatureCount": [
+        15,
+        15
+      ],
+      "enhancedCount": 14,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 1.085554299718353,
+      "armorFullCoverageRelative": -0.19796893288594847,
+      "replacedBurnOnlyDifferenceInterval": [
+        -254035.8728740234,
+        219516.47912597656
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.5760000000000001,
+          0.5760000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.67,
+          0.67
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.014697540598152712,
+      "directSupportLoss": 46236.9140625,
+      "remainingBoardCoreLoss": -0.009570300579071045,
+      "extraSignatureDamage": 2530592.0636718753,
+      "normalCoreDamage": 169032032.44030762,
+      "candidateCoreDamage": 171516387.5994873,
+      "signatureCount": [
+        15,
+        15
+      ],
+      "enhancedCount": 14,
+      "extraDistance": 2180,
+      "extraApplications": 109,
+      "fixedTraceRequiredSigMultiplier": 1.004567795137346,
+      "armorFullCoverageRelative": -0.2647070147669478,
+      "replacedBurnOnlyDifferenceInterval": [
+        2010802.8071796875,
+        2484355.1591796875
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.5760000000000001,
+          0.5760000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.67,
+          0.67
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "utility",
+      "pair": [
+        "u10",
+        "u22"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.4377918170361427,
+      "directSupportLoss": 128721.81811523438,
+      "remainingBoardCoreLoss": 67705150.2190918,
+      "extraSignatureDamage": 333721.8284667969,
+      "normalCoreDamage": 154183215.81640625,
+      "candidateCoreDamage": 86683065.60766602,
+      "signatureCount": [
+        26,
+        15
+      ],
+      "enhancedCount": 14,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 51.81617851374386,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -67973702.56074023,
+        -67500150.20874023
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.5760000000000001,
+          0.5760000000000001
+        ],
+        "mana": [
+          0.47,
+          0.07
+        ],
+        "damage": [
+          0.67,
+          0.67
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "utility",
+      "pair": [
+        "u10",
+        "u22"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.3934538097173661,
+      "directSupportLoss": 243119.5682373047,
+      "remainingBoardCoreLoss": 113546560.77448732,
+      "extraSignatureDamage": 2530592.0636718753,
+      "normalCoreDamage": 282775475.87854004,
+      "candidateCoreDamage": 171516387.5994873,
+      "signatureCount": [
+        26,
+        15
+      ],
+      "enhancedCount": 14,
+      "extraDistance": 2180,
+      "extraApplications": 109,
+      "fixedTraceRequiredSigMultiplier": 12.241408875835997,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -111732640.63105273,
+        -111259088.27905273
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.5760000000000001,
+          0.5760000000000001
+        ],
+        "mana": [
+          0.47,
+          0.07
+        ],
+        "damage": [
+          0.67,
+          0.67
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "slow_legend",
+      "pair": [
+        "u35",
+        "u37"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.06880148315098675,
+      "directSupportLoss": 1985052.7331542969,
+      "remainingBoardCoreLoss": 4753236.295507818,
+      "extraSignatureDamage": 333721.8284667969,
+      "normalCoreDamage": 93087632.80786133,
+      "candidateCoreDamage": 86683065.60766602,
+      "signatureCount": [
+        15,
+        15
+      ],
+      "enhancedCount": 14,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 6.047833595137847,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -6885588.832195313,
+        -6404567.2001953125
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.5760000000000001,
+          0.5760000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.7200000000000001,
+          0.67
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "slow_legend",
+      "pair": [
+        "u35",
+        "u37"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.021284875521868103,
+      "directSupportLoss": 3055972.9357910156,
+      "remainingBoardCoreLoss": 3204718.794995129,
+      "extraSignatureDamage": 2530592.0636718753,
+      "normalCoreDamage": 175246487.26660156,
+      "candidateCoreDamage": 171516387.5994873,
+      "signatureCount": [
+        15,
+        15
+      ],
+      "enhancedCount": 14,
+      "extraDistance": 2180,
+      "extraApplications": 109,
+      "fixedTraceRequiredSigMultiplier": 1.618500688105959,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -4211121.299114258,
+        -3730099.667114258
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.5760000000000001,
+          0.5760000000000001
+        ],
+        "mana": [
+          0.07,
+          0.07
+        ],
+        "damage": [
+          0.7200000000000001,
+          0.67
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.34301332262795575,
+      "directSupportLoss": 3309709.8385009766,
+      "remainingBoardCoreLoss": 42281316.85434571,
+      "extraSignatureDamage": 333721.8284667969,
+      "normalCoreDamage": 131940370.4720459,
+      "candidateCoreDamage": 86683065.60766602,
+      "signatureCount": [
+        21,
+        15
+      ],
+      "enhancedCount": 14,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 35.153464655206605,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -45730857.21637988,
+        -45257304.86437988
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.826,
+          0.5760000000000001
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.67,
+          0.67
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.30189817345711095,
+      "directSupportLoss": 4864139.059814453,
+      "remainingBoardCoreLoss": 71839707.05573732,
+      "extraSignatureDamage": 2530592.0636718753,
+      "normalCoreDamage": 245689641.6513672,
+      "candidateCoreDamage": 171516387.5994873,
+      "signatureCount": [
+        21,
+        15
+      ],
+      "enhancedCount": 14,
+      "extraDistance": 2180,
+      "extraApplications": 109,
+      "fixedTraceRequiredSigMultiplier": 8.577658131537694,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -74646806.40387988,
+        -74173254.05187988
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.826,
+          0.5760000000000001
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.67,
+          0.67
+        ]
+      }
+    }
+  ],
+  "growthAndRotation": [
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "regular50",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.00006328628869986849,
+      "directSupportLoss": 8664340.041503906,
+      "remainingBoardCoreLoss": 0,
+      "extraSignatureDamage": 8409455.577392578,
+      "normalCoreDamage": 4027483193.39917,
+      "candidateCoreDamage": 4027228308.9350586,
+      "signatureCount": [
+        59,
+        59
+      ],
+      "enhancedCount": 58,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 1.2575773176326819,
+      "armorFullCoverageRelative": -0.2000506290243553,
+      "replacedBurnOnlyDifferenceInterval": [
+        -2035959.1777113276,
+        -254884.46411132812
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          2.9880000000000004,
+          2.9880000000000004
+        ],
+        "mana": [
+          1.2950000000000002,
+          1.2950000000000002
+        ],
+        "damage": [
+          9.422666666666665,
+          9.422666666666665
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "regular50",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.011658756665141507,
+      "directSupportLoss": 2922205.528564453,
+      "remainingBoardCoreLoss": -0.03398418426513672,
+      "extraSignatureDamage": 51651166.696484424,
+      "normalCoreDamage": 4179601873.637085,
+      "candidateCoreDamage": 4228330834.8389893,
+      "signatureCount": [
+        59,
+        59
+      ],
+      "enhancedCount": 58,
+      "extraDistance": 9280,
+      "extraApplications": 464,
+      "fixedTraceRequiredSigMultiplier": 1.0141439471820248,
+      "armorFullCoverageRelative": -0.23397580909135104,
+      "replacedBurnOnlyDifferenceInterval": [
+        46947886.488304295,
+        48728961.2019043
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          2.9880000000000004,
+          2.9880000000000004
+        ],
+        "mana": [
+          1.2950000000000002,
+          1.2950000000000002
+        ],
+        "damage": [
+          9.422666666666665,
+          9.422666666666665
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "regular50",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.2934126092867955,
+      "directSupportLoss": 364779141.4876709,
+      "remainingBoardCoreLoss": 1315949381.552246,
+      "extraSignatureDamage": 8409455.577392578,
+      "normalCoreDamage": 5699547376.397583,
+      "candidateCoreDamage": 4027228308.9350586,
+      "signatureCount": [
+        99,
+        59
+      ],
+      "enhancedCount": 58,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 50.96543793983156,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -1674100142.1761243,
+        -1672319067.4625244
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          3.2380000000000004,
+          2.9880000000000004
+        ],
+        "mana": [
+          1.5450000000000002,
+          1.2950000000000002
+        ],
+        "damage": [
+          9.422666666666665,
+          9.422666666666665
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "regular50",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.299984933525532,
+      "directSupportLoss": 372552840.0406494,
+      "remainingBoardCoreLoss": 1491110103.4900637,
+      "extraSignatureDamage": 51651166.696484424,
+      "normalCoreDamage": 6040342611.673218,
+      "candidateCoreDamage": 4228330834.8389893,
+      "signatureCount": [
+        99,
+        59
+      ],
+      "enhancedCount": 58,
+      "extraDistance": 9280,
+      "extraApplications": 464,
+      "fixedTraceRequiredSigMultiplier": 10.020430044117285,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -1813792851.5478284,
+        -1812011776.8342285
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          3.2380000000000004,
+          2.9880000000000004
+        ],
+        "mana": [
+          1.5450000000000002,
+          1.2950000000000002
+        ],
+        "damage": [
+          9.422666666666665,
+          9.422666666666665
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 2,
+      "density": "full",
+      "growth": "regular50",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.0001418824872169697,
+      "directSupportLoss": 16517585.317382812,
+      "remainingBoardCoreLoss": -0.0028324127197265625,
+      "extraSignatureDamage": 15905049.912207061,
+      "normalCoreDamage": 4317202315.512329,
+      "candidateCoreDamage": 4316589780.109985,
+      "signatureCount": [
+        118,
+        118
+      ],
+      "enhancedCount": 116,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 1.2596280018881556,
+      "armorFullCoverageRelative": -0.20011350593655566,
+      "replacedBurnOnlyDifferenceInterval": [
+        -2407054.8199437493,
+        -612535.40234375
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          2.9380000000000006,
+          2.9380000000000006
+        ],
+        "mana": [
+          1.2950000000000002,
+          1.2950000000000002
+        ],
+        "damage": [
+          9.512666666666664,
+          9.512666666666664
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "low_armor",
+      "pair": [
+        "u12",
+        "u12"
+      ],
+      "azureCount": 2,
+      "density": "full",
+      "growth": "regular50",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": 0.0173512897844912,
+      "directSupportLoss": 5888622.0556640625,
+      "remainingBoardCoreLoss": 0.09062480926513672,
+      "extraSignatureDamage": 104082126.21953146,
+      "normalCoreDamage": 5659147261.836914,
+      "candidateCoreDamage": 5757340765.910156,
+      "signatureCount": [
+        118,
+        118
+      ],
+      "enhancedCount": 116,
+      "extraDistance": 18560,
+      "extraApplications": 928,
+      "fixedTraceRequiredSigMultiplier": 1.0141441723958178,
+      "armorFullCoverageRelative": -0.24929819279079057,
+      "replacedBurnOnlyDifferenceInterval": [
+        96398984.65564218,
+        98193504.07324219
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          2.9380000000000006,
+          2.9380000000000006
+        ],
+        "mana": [
+          1.2950000000000002,
+          1.2950000000000002
+        ],
+        "damage": [
+          9.512666666666664,
+          9.512666666666664
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 2,
+      "density": "full",
+      "growth": "regular50",
+      "targets": 1,
+      "boss": true,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.3659206528152351,
+      "directSupportLoss": 690098125.6132812,
+      "remainingBoardCoreLoss": 1816866374.959692,
+      "extraSignatureDamage": 15905049.912207061,
+      "normalCoreDamage": 6807649230.770752,
+      "candidateCoreDamage": 4316589780.109985,
+      "signatureCount": [
+        198,
+        118
+      ],
+      "enhancedCount": 116,
+      "extraDistance": 0,
+      "extraApplications": 0,
+      "fixedTraceRequiredSigMultiplier": 40.40516556708333,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -2492853970.0783668,
+        -2491059450.6607666
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          3.4380000000000006,
+          2.9380000000000006
+        ],
+        "mana": [
+          1.5450000000000002,
+          1.2950000000000002
+        ],
+        "damage": [
+          9.512666666666664,
+          9.512666666666664
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 2,
+      "density": "full",
+      "growth": "regular50",
+      "targets": 8,
+      "boss": false,
+      "orientation": "horizontal",
+      "relativeCoreDifference": -0.3507939480051586,
+      "directSupportLoss": 751282723.2937012,
+      "remainingBoardCoreLoss": 2463738204.372363,
+      "extraSignatureDamage": 104082126.21953146,
+      "normalCoreDamage": 8868279567.35669,
+      "candidateCoreDamage": 5757340765.910156,
+      "signatureCount": [
+        198,
+        118
+      ],
+      "enhancedCount": 116,
+      "extraDistance": 18560,
+      "extraApplications": 928,
+      "fixedTraceRequiredSigMultiplier": 8.72231756892845,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -3112733320.8641334,
+        -3110938801.446533
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          3.4380000000000006,
+          2.9380000000000006
+        ],
+        "mana": [
+          1.5450000000000002,
+          1.2950000000000002
+        ],
+        "damage": [
+          9.512666666666664,
+          9.512666666666664
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "vertical",
+      "relativeCoreDifference": -0.3090928202893895,
+      "directSupportLoss": 4672144.193359375,
+      "remainingBoardCoreLoss": 67363185.8840332,
+      "extraSignatureDamage": 2308754.4492187495,
+      "normalCoreDamage": 225584585.1187744,
+      "candidateCoreDamage": 155858009.4906006,
+      "signatureCount": [
+        21,
+        14
+      ],
+      "enhancedCount": 13,
+      "extraDistance": 2080,
+      "extraApplications": 104,
+      "fixedTraceRequiredSigMultiplier": 8.800237277481841,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -70185189.42017382,
+        -69726575.62817383
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.7759999999999999,
+          0.526
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.5700000000000001,
+          0.5700000000000001
+        ]
+      }
+    },
+    {
+      "name": "giant24",
+      "cols": 6,
+      "rows": 4,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 2,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "vertical",
+      "relativeCoreDifference": -0.50968921226524,
+      "directSupportLoss": 12363067.299072266,
+      "remainingBoardCoreLoss": 311266044.0246094,
+      "extraSignatureDamage": 4792290.044140627,
+      "normalCoreDamage": 625551441.1665039,
+      "candidateCoreDamage": 306714619.8869629,
+      "signatureCount": [
+        56,
+        28
+      ],
+      "enhancedCount": 26,
+      "extraDistance": 4160,
+      "extraApplications": 208,
+      "fixedTraceRequiredSigMultiplier": 17.88280072485242,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -319308879.775541,
+        -318836821.279541
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.9760000000000001,
+          0.4760000000000001
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.66,
+          0.66
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 1,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "vertical",
+      "relativeCoreDifference": -0.3024635274037992,
+      "directSupportLoss": 4860435.568969727,
+      "remainingBoardCoreLoss": 71964403.73090822,
+      "extraSignatureDamage": 2530592.0636718753,
+      "normalCoreDamage": 245630433.11010742,
+      "candidateCoreDamage": 171336185.87390137,
+      "signatureCount": [
+        21,
+        15
+      ],
+      "enhancedCount": 14,
+      "extraDistance": 2180,
+      "extraApplications": 109,
+      "fixedTraceRequiredSigMultiplier": 8.589611182570998,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -74767799.58820605,
+        -74294247.23620605
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          0.826,
+          0.5760000000000001
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.67,
+          0.67
+        ]
+      }
+    },
+    {
+      "name": "giant30",
+      "cols": 6,
+      "rows": 5,
+      "pairName": "global_speed",
+      "pair": [
+        "u49",
+        "u50"
+      ],
+      "azureCount": 2,
+      "density": "full",
+      "growth": "level1",
+      "targets": 8,
+      "boss": false,
+      "orientation": "vertical",
+      "relativeCoreDifference": -0.5054376944968012,
+      "directSupportLoss": 12779883.549560547,
+      "remainingBoardCoreLoss": 325899283.0468262,
+      "extraSignatureDamage": 4986491.331250002,
+      "normalCoreDamage": 660205360.420044,
+      "candidateCoreDamage": 326512685.1549072,
+      "signatureCount": [
+        56,
+        28
+      ],
+      "enhancedCount": 26,
+      "extraDistance": 4160,
+      "extraApplications": 208,
+      "fixedTraceRequiredSigMultiplier": 17.979833318565472,
+      "armorFullCoverageRelative": null,
+      "replacedBurnOnlyDifferenceInterval": [
+        -334179672.3211367,
+        -333692675.2651367
+      ],
+      "permanentBuffBeforeAfter": {
+        "globalSpeed": [
+          1.0260000000000002,
+          0.526
+        ],
+        "mana": [
+          0.32,
+          0.07
+        ],
+        "damage": [
+          0.7600000000000001,
+          0.7600000000000001
+        ]
+      }
+    }
+  ]
+}

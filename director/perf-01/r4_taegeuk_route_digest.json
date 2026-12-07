@@ -1,0 +1,3172 @@
+{
+  "schemaVersion": 1,
+  "basis": "Pinned R4 actual recipe/forge/footprint/placement functions; no combat or earned-income journey executed",
+  "sourceFingerprint": "cdcf3bffc73c7aacf8b5e0cac3a2c4a5e3b3c8a88c9efe52b164cbb94a2c94a5",
+  "probeSha256": "7e6a164999069d9f5cd909dfe3f9bc9ea4768272dd2ee81715a4d0bf4802a106",
+  "runtime": "v24.22.3",
+  "scope": {
+    "actual": [
+      "final data.js",
+      "shapeOf/spanCells/occMap/spanFree/findSpan",
+      "emptyCell/putUnit/waitPush/waitTick/arrange",
+      "recipeOK/canCraft/craft",
+      "goalRecipe/goalScan/fgCoinCost/fgAdd/fgFire",
+      "actual recipePanel.fgc handler"
+    ],
+    "stubbed": [
+      "UI/audio/VFX",
+      "combat and survival",
+      "later/timer callbacks",
+      "meta storage persistence",
+      "account target acquisition",
+      "source of credited coins",
+      "initial protected battle formation"
+    ],
+    "notClaims": [
+      "Unconditional free journey",
+      "Play duration",
+      "Combat success",
+      "All random traces",
+      "Minimum possible coin route",
+      "Latest private c14"
+    ]
+  },
+  "priorValidation": {
+    "artifact": "r4_economy_routes.json",
+    "sameSourceFingerprint": "cdcf3bffc73c7aacf8b5e0cac3a2c4a5e3b3c8a88c9efe52b164cbb94a2c94a5",
+    "existingScenarios": 19,
+    "reusedAsPriorEvidence": true,
+    "rerunByThisProbe": false
+  },
+  "summary": {
+    "plannedTargets": 4,
+    "detailedRoutes": 24,
+    "routeSuccess": 24,
+    "seededAdditionalRoutes": 96,
+    "seededSuccess": 96,
+    "ownershipCoinAndLockBlockers": 12,
+    "blockersObserved": 12,
+    "fragmentedQueuedOutcomes": 8,
+    "queueRecoveryCases": 1,
+    "rewardArithmeticCases": 28
+  },
+  "plans": [
+    {
+      "target": "u63",
+      "name": "오색경단 황룡",
+      "crafts": 20,
+      "craftCoins": 11400,
+      "leafCount": 41,
+      "byGrade": {
+        "5": 12,
+        "6": 5,
+        "7": 2,
+        "8": 1
+      },
+      "leafIds": {
+        "u39": 7,
+        "u48": 7,
+        "u28": 5,
+        "u35": 3,
+        "u50": 2,
+        "u26": 2,
+        "u33": 1,
+        "u49": 4,
+        "u37": 2,
+        "u52": 4,
+        "u29": 1,
+        "u24": 2,
+        "u11": 1
+      },
+      "requiredOwned": [
+        "u23",
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ]
+    },
+    {
+      "target": "u64",
+      "name": "은하솜사탕 혼돈",
+      "crafts": 20,
+      "craftCoins": 11400,
+      "leafCount": 41,
+      "byGrade": {
+        "5": 12,
+        "6": 5,
+        "7": 2,
+        "8": 1
+      },
+      "leafIds": {
+        "u39": 8,
+        "u48": 7,
+        "u28": 5,
+        "u35": 3,
+        "u50": 3,
+        "u26": 3,
+        "u33": 1,
+        "u49": 2,
+        "u37": 2,
+        "u52": 4,
+        "u29": 2,
+        "u24": 1
+      },
+      "requiredOwned": [
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ]
+    },
+    {
+      "target": "u65",
+      "name": "꿀태양 삼족오",
+      "crafts": 20,
+      "craftCoins": 11400,
+      "leafCount": 41,
+      "byGrade": {
+        "5": 12,
+        "6": 5,
+        "7": 2,
+        "8": 1
+      },
+      "leafIds": {
+        "u35": 3,
+        "u37": 6,
+        "u11": 2,
+        "u39": 2,
+        "u48": 2,
+        "u33": 1,
+        "u52": 11,
+        "u29": 4,
+        "u49": 5,
+        "u24": 4,
+        "u28": 1
+      },
+      "requiredOwned": [
+        "u23",
+        "u32",
+        "u45",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u57"
+      ]
+    },
+    {
+      "target": "u42",
+      "name": "천둥 해태 신수",
+      "crafts": 20,
+      "craftCoins": 11400,
+      "leafCount": 41,
+      "byGrade": {
+        "5": 12,
+        "6": 5,
+        "7": 2,
+        "8": 1
+      },
+      "leafIds": {
+        "u35": 8,
+        "u37": 6,
+        "u11": 6,
+        "u39": 6,
+        "u48": 6,
+        "u33": 6,
+        "u50": 3
+      },
+      "requiredOwned": [
+        "u23",
+        "u45",
+        "u47",
+        "u53"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "target": "u63",
+      "size": 20,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 6,
+        "peakWorkspace": 6,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u63",
+      "size": 20,
+      "round": 1,
+      "guards": 10,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 16,
+        "peakWorkspace": 6,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u63",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 9,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u63",
+      "size": 24,
+      "round": 1,
+      "guards": 12,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 21,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u63",
+      "size": 30,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 9,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u63",
+      "size": 30,
+      "round": 1,
+      "guards": 18,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 27,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u64",
+      "size": 20,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 6,
+        "peakWorkspace": 6,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u64",
+      "size": 20,
+      "round": 1,
+      "guards": 10,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 16,
+        "peakWorkspace": 6,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u64",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 9,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u64",
+      "size": 24,
+      "round": 1,
+      "guards": 12,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 21,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u64",
+      "size": 30,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 9,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u64",
+      "size": 30,
+      "round": 1,
+      "guards": 18,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 27,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u65",
+      "size": 20,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u45",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u57"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 6,
+        "peakWorkspace": 6,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u65",
+      "size": 20,
+      "round": 1,
+      "guards": 10,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u45",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u57"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 16,
+        "peakWorkspace": 6,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u65",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u45",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u57"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 9,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u65",
+      "size": 24,
+      "round": 1,
+      "guards": 12,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u45",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u57"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 21,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u65",
+      "size": 30,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u45",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u57"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 9,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u65",
+      "size": 30,
+      "round": 1,
+      "guards": 18,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u45",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u57"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 27,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u42",
+      "size": 20,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u45",
+        "u47",
+        "u53"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 6,
+        "peakWorkspace": 6,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u42",
+      "size": 20,
+      "round": 1,
+      "guards": 10,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u45",
+        "u47",
+        "u53"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 16,
+        "peakWorkspace": 6,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u42",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u45",
+        "u47",
+        "u53"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 9,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u42",
+      "size": 24,
+      "round": 1,
+      "guards": 12,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u45",
+        "u47",
+        "u53"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 21,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u42",
+      "size": 30,
+      "round": 1,
+      "guards": 0,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u45",
+        "u47",
+        "u53"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 9,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    },
+    {
+      "target": "u42",
+      "size": 30,
+      "round": 1,
+      "guards": 18,
+      "success": true,
+      "failure": null,
+      "accountPreowned": [
+        "u23",
+        "u45",
+        "u47",
+        "u53"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 410,
+        "forgeUnits": 41,
+        "crafts": 20,
+        "craftCoins": 11400,
+        "chargeCoins": 102500,
+        "arranges": 0,
+        "goalChanges": 19,
+        "peakOccupied": 27,
+        "peakWorkspace": 9,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": true,
+        "targetFound": true
+      }
+    }
+  ],
+  "seededRuns": {
+    "count": 96,
+    "success": 96,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "sampleOnly": true
+  },
+  "blockers": [
+    {
+      "target": "u63",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": false,
+      "failure": {
+        "reason": "account_ownership_gate",
+        "detail": {
+          "target": "u55",
+          "missingOwn": [
+            "u32",
+            "u40",
+            "u39"
+          ],
+          "resultOwned": false
+        }
+      },
+      "accountPreowned": [
+        "u43",
+        "u44"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 0,
+        "forgeUnits": 0,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 0,
+        "arranges": 0,
+        "goalChanges": 0,
+        "peakOccupied": 0,
+        "peakWorkspace": 0,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u63",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": false,
+      "failure": {
+        "reason": "insufficient_coin_or_full_gauge",
+        "detail": {
+          "target": "u32",
+          "coins": 130,
+          "cost": 250,
+          "gauge": 0
+        }
+      },
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 0,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 0,
+        "forgeUnits": 0,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 0,
+        "arranges": 0,
+        "goalChanges": 1,
+        "peakOccupied": 0,
+        "peakWorkspace": 0,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u63",
+      "size": 24,
+      "round": 1,
+      "guards": 1,
+      "success": false,
+      "failure": {
+        "reason": "protected_ingredient_counts_as_available_to_forge",
+        "detail": {
+          "target": "u32",
+          "manualUse": [
+            0,
+            1,
+            2
+          ],
+          "blockedProtected": [
+            0
+          ],
+          "scan": {
+            "leaves": [],
+            "used": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 20,
+        "forgeUnits": 2,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 5000,
+        "arranges": 0,
+        "goalChanges": 1,
+        "peakOccupied": 3,
+        "peakWorkspace": 2,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u64",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": false,
+      "failure": {
+        "reason": "account_ownership_gate",
+        "detail": {
+          "target": "u55",
+          "missingOwn": [
+            "u32",
+            "u40",
+            "u39"
+          ],
+          "resultOwned": false
+        }
+      },
+      "accountPreowned": [
+        "u43",
+        "u56"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 0,
+        "forgeUnits": 0,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 0,
+        "arranges": 0,
+        "goalChanges": 0,
+        "peakOccupied": 0,
+        "peakWorkspace": 0,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u64",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": false,
+      "failure": {
+        "reason": "insufficient_coin_or_full_gauge",
+        "detail": {
+          "target": "u32",
+          "coins": 130,
+          "cost": 250,
+          "gauge": 0
+        }
+      },
+      "accountPreowned": [
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 0,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 0,
+        "forgeUnits": 0,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 0,
+        "arranges": 0,
+        "goalChanges": 1,
+        "peakOccupied": 0,
+        "peakWorkspace": 0,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u64",
+      "size": 24,
+      "round": 1,
+      "guards": 1,
+      "success": false,
+      "failure": {
+        "reason": "protected_ingredient_counts_as_available_to_forge",
+        "detail": {
+          "target": "u32",
+          "manualUse": [
+            0,
+            1,
+            2
+          ],
+          "blockedProtected": [
+            0
+          ],
+          "scan": {
+            "leaves": [],
+            "used": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "accountPreowned": [
+        "u32",
+        "u40",
+        "u41",
+        "u46",
+        "u47",
+        "u54",
+        "u55",
+        "u57",
+        "u58"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 20,
+        "forgeUnits": 2,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 5000,
+        "arranges": 0,
+        "goalChanges": 1,
+        "peakOccupied": 3,
+        "peakWorkspace": 2,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u65",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": false,
+      "failure": {
+        "reason": "account_ownership_gate",
+        "detail": {
+          "target": "u45",
+          "missingOwn": [
+            "u23",
+            "u47",
+            "u35"
+          ],
+          "resultOwned": false
+        }
+      },
+      "accountPreowned": [
+        "u59",
+        "u62"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 0,
+        "forgeUnits": 0,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 0,
+        "arranges": 0,
+        "goalChanges": 0,
+        "peakOccupied": 0,
+        "peakWorkspace": 0,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u65",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": false,
+      "failure": {
+        "reason": "insufficient_coin_or_full_gauge",
+        "detail": {
+          "target": "u23",
+          "coins": 130,
+          "cost": 250,
+          "gauge": 0
+        }
+      },
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u45",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u57"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 0,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 0,
+        "forgeUnits": 0,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 0,
+        "arranges": 0,
+        "goalChanges": 1,
+        "peakOccupied": 0,
+        "peakWorkspace": 0,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u65",
+      "size": 24,
+      "round": 1,
+      "guards": 1,
+      "success": false,
+      "failure": {
+        "reason": "protected_ingredient_counts_as_available_to_forge",
+        "detail": {
+          "target": "u23",
+          "manualUse": [
+            0,
+            1,
+            2
+          ],
+          "blockedProtected": [
+            0
+          ],
+          "scan": {
+            "leaves": [],
+            "used": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "accountPreowned": [
+        "u23",
+        "u32",
+        "u45",
+        "u46",
+        "u47",
+        "u51",
+        "u54",
+        "u57"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 20,
+        "forgeUnits": 2,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 5000,
+        "arranges": 0,
+        "goalChanges": 1,
+        "peakOccupied": 3,
+        "peakWorkspace": 2,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u42",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": false,
+      "failure": {
+        "reason": "account_ownership_gate",
+        "detail": {
+          "target": "u45",
+          "missingOwn": [
+            "u23",
+            "u47",
+            "u35"
+          ],
+          "resultOwned": false
+        }
+      },
+      "accountPreowned": [
+        "u60",
+        "u61"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 0,
+        "forgeUnits": 0,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 0,
+        "arranges": 0,
+        "goalChanges": 0,
+        "peakOccupied": 0,
+        "peakWorkspace": 0,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u42",
+      "size": 24,
+      "round": 1,
+      "guards": 0,
+      "success": false,
+      "failure": {
+        "reason": "insufficient_coin_or_full_gauge",
+        "detail": {
+          "target": "u23",
+          "coins": 130,
+          "cost": 250,
+          "gauge": 0
+        }
+      },
+      "accountPreowned": [
+        "u23",
+        "u45",
+        "u47",
+        "u53"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 0,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 0,
+        "forgeUnits": 0,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 0,
+        "arranges": 0,
+        "goalChanges": 1,
+        "peakOccupied": 0,
+        "peakWorkspace": 0,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    },
+    {
+      "target": "u42",
+      "size": 24,
+      "round": 1,
+      "guards": 1,
+      "success": false,
+      "failure": {
+        "reason": "protected_ingredient_counts_as_available_to_forge",
+        "detail": {
+          "target": "u23",
+          "manualUse": [
+            0,
+            1,
+            2
+          ],
+          "blockedProtected": [
+            0
+          ],
+          "scan": {
+            "leaves": [],
+            "used": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "accountPreowned": [
+        "u23",
+        "u45",
+        "u47",
+        "u53"
+      ],
+      "resources": {
+        "startCoins": 130,
+        "externalCoinCredit": 113770,
+        "modelBudget": 113900,
+        "pricePer10Percent": 250,
+        "classification": "Exogenous same-run resource envelope; not earned by this replay"
+      },
+      "summary": {
+        "charges": 20,
+        "forgeUnits": 2,
+        "crafts": 0,
+        "craftCoins": 0,
+        "chargeCoins": 5000,
+        "arranges": 0,
+        "goalChanges": 1,
+        "peakOccupied": 3,
+        "peakWorkspace": 2,
+        "maxWaiting": 0
+      },
+      "account": {
+        "targetOwned": false,
+        "targetFound": false
+      }
+    }
+  ],
+  "fragmented": [
+    {
+      "target": "u63",
+      "size": 24,
+      "freeCellsAfterCraft": 6,
+      "eligible": true,
+      "queued": [
+        {
+          "k": "u63",
+          "st": 1
+        }
+      ],
+      "targetOwned": true,
+      "targetFound": true,
+      "unitPreservedInQueue": true
+    },
+    {
+      "target": "u63",
+      "size": 30,
+      "freeCellsAfterCraft": 6,
+      "eligible": true,
+      "queued": [
+        {
+          "k": "u63",
+          "st": 1
+        }
+      ],
+      "targetOwned": true,
+      "targetFound": true,
+      "unitPreservedInQueue": true
+    },
+    {
+      "target": "u64",
+      "size": 24,
+      "freeCellsAfterCraft": 6,
+      "eligible": true,
+      "queued": [
+        {
+          "k": "u64",
+          "st": 1
+        }
+      ],
+      "targetOwned": true,
+      "targetFound": true,
+      "unitPreservedInQueue": true
+    },
+    {
+      "target": "u64",
+      "size": 30,
+      "freeCellsAfterCraft": 6,
+      "eligible": true,
+      "queued": [
+        {
+          "k": "u64",
+          "st": 1
+        }
+      ],
+      "targetOwned": true,
+      "targetFound": true,
+      "unitPreservedInQueue": true
+    },
+    {
+      "target": "u65",
+      "size": 24,
+      "freeCellsAfterCraft": 6,
+      "eligible": true,
+      "queued": [
+        {
+          "k": "u65",
+          "st": 1
+        }
+      ],
+      "targetOwned": true,
+      "targetFound": true,
+      "unitPreservedInQueue": true
+    },
+    {
+      "target": "u65",
+      "size": 30,
+      "freeCellsAfterCraft": 6,
+      "eligible": true,
+      "queued": [
+        {
+          "k": "u65",
+          "st": 1
+        }
+      ],
+      "targetOwned": true,
+      "targetFound": true,
+      "unitPreservedInQueue": true
+    },
+    {
+      "target": "u42",
+      "size": 24,
+      "freeCellsAfterCraft": 6,
+      "eligible": true,
+      "queued": [
+        {
+          "k": "u42",
+          "st": 1
+        }
+      ],
+      "targetOwned": true,
+      "targetFound": true,
+      "unitPreservedInQueue": true
+    },
+    {
+      "target": "u42",
+      "size": 30,
+      "freeCellsAfterCraft": 6,
+      "eligible": true,
+      "queued": [
+        {
+          "k": "u42",
+          "st": 1
+        }
+      ],
+      "targetOwned": true,
+      "targetFound": true,
+      "unitPreservedInQueue": true
+    }
+  ],
+  "recovery": {
+    "target": "u63",
+    "size": 24,
+    "moves": [
+      {
+        "from": 6,
+        "to": 9
+      },
+      {
+        "from": 7,
+        "to": 10
+      }
+    ],
+    "movement": "Real moveGiant helper; browser drag handler not executed",
+    "afterMoves": {
+      "coins": 0,
+      "gauge": 0,
+      "occupied": 18,
+      "units": [
+        {
+          "id": "u07",
+          "anchor": 2,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            2
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 3,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            3
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 4,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            4
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 5,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            5
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 8,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            8
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 9,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            9
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 10,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            10
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 11,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            11
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 12,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            12
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 13,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            13
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 14,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            14
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 15,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            15
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 16,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            16
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 17,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            17
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 20,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            20
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 21,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            21
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 22,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            22
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 23,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            23
+          ]
+        }
+      ],
+      "waiting": [
+        {
+          "k": "u63",
+          "st": 1
+        }
+      ]
+    },
+    "afterDrain": {
+      "coins": 0,
+      "gauge": 0,
+      "occupied": 22,
+      "units": [
+        {
+          "id": "u63",
+          "anchor": 0,
+          "w": 2,
+          "h": 2,
+          "locked": false,
+          "cells": [
+            0,
+            1,
+            6,
+            7
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 2,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            2
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 3,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            3
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 4,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            4
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 5,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            5
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 8,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            8
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 9,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            9
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 10,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            10
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 11,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            11
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 12,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            12
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 13,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            13
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 14,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            14
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 15,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            15
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 16,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            16
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 17,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            17
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 20,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            20
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 21,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            21
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 22,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            22
+          ]
+        },
+        {
+          "id": "u07",
+          "anchor": 23,
+          "w": 1,
+          "h": 1,
+          "locked": true,
+          "cells": [
+            23
+          ]
+        }
+      ],
+      "waiting": []
+    },
+    "additionalCoins": 0,
+    "additionalIngredients": 0,
+    "additionalMetaSaves": 0,
+    "preservedGuards": 18,
+    "duplicateTargetCount": 1
+  },
+  "priceGrid": [
+    {
+      "round": 0,
+      "per10Percent": 240,
+      "forge41": 98400,
+      "craft20": 11400,
+      "total": 109800
+    },
+    {
+      "round": 1,
+      "per10Percent": 250,
+      "forge41": 102500,
+      "craft20": 11400,
+      "total": 113900
+    },
+    {
+      "round": 25,
+      "per10Percent": 480,
+      "forge41": 196800,
+      "craft20": 11400,
+      "total": 208200
+    },
+    {
+      "round": 50,
+      "per10Percent": 720,
+      "forge41": 295200,
+      "craft20": 11400,
+      "total": 306600
+    },
+    {
+      "round": 100,
+      "per10Percent": 1200,
+      "forge41": 492000,
+      "craft20": 11400,
+      "total": 503400
+    },
+    {
+      "round": 200,
+      "per10Percent": 2160,
+      "forge41": 885600,
+      "craft20": 11400,
+      "total": 897000
+    },
+    {
+      "round": 500,
+      "per10Percent": 5040,
+      "forge41": 2066400,
+      "craft20": 11400,
+      "total": 2077800
+    },
+    {
+      "round": 1000,
+      "per10Percent": 9840,
+      "forge41": 4034400,
+      "craft20": 11400,
+      "total": 4045800
+    }
+  ],
+  "rewardUnits": [
+    {
+      "action": "fruit_merge_completion",
+      "round": 1,
+      "outputTier": 8,
+      "occurrence": "first_this_run",
+      "baseMergeCoins": 8,
+      "completionBonusCoins": 42,
+      "totalCoins": 50,
+      "normalTickets": 1,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 1,
+      "outputTier": 8,
+      "occurrence": "second_this_run",
+      "baseMergeCoins": 8,
+      "completionBonusCoins": 42,
+      "totalCoins": 50,
+      "normalTickets": 0,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 1,
+      "outputTier": 9,
+      "occurrence": "first_this_run",
+      "baseMergeCoins": 11,
+      "completionBonusCoins": 105,
+      "totalCoins": 116,
+      "normalTickets": 2,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 1,
+      "outputTier": 9,
+      "occurrence": "second_this_run",
+      "baseMergeCoins": 11,
+      "completionBonusCoins": 105,
+      "totalCoins": 116,
+      "normalTickets": 0,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 1,
+      "outputTier": 10,
+      "occurrence": "first_this_run",
+      "baseMergeCoins": 16,
+      "completionBonusCoins": 263,
+      "totalCoins": 279,
+      "normalTickets": 3,
+      "advancedTickets": 1,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 1,
+      "outputTier": 10,
+      "occurrence": "second_this_run",
+      "baseMergeCoins": 16,
+      "completionBonusCoins": 263,
+      "totalCoins": 279,
+      "normalTickets": 0,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 25,
+      "outputTier": 8,
+      "occurrence": "first_this_run",
+      "baseMergeCoins": 13,
+      "completionBonusCoins": 90,
+      "totalCoins": 103,
+      "normalTickets": 1,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 25,
+      "outputTier": 8,
+      "occurrence": "second_this_run",
+      "baseMergeCoins": 13,
+      "completionBonusCoins": 90,
+      "totalCoins": 103,
+      "normalTickets": 0,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 25,
+      "outputTier": 9,
+      "occurrence": "first_this_run",
+      "baseMergeCoins": 18,
+      "completionBonusCoins": 225,
+      "totalCoins": 243,
+      "normalTickets": 2,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 25,
+      "outputTier": 9,
+      "occurrence": "second_this_run",
+      "baseMergeCoins": 18,
+      "completionBonusCoins": 225,
+      "totalCoins": 243,
+      "normalTickets": 0,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 25,
+      "outputTier": 10,
+      "occurrence": "first_this_run",
+      "baseMergeCoins": 26,
+      "completionBonusCoins": 563,
+      "totalCoins": 589,
+      "normalTickets": 3,
+      "advancedTickets": 1,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 25,
+      "outputTier": 10,
+      "occurrence": "second_this_run",
+      "baseMergeCoins": 26,
+      "completionBonusCoins": 563,
+      "totalCoins": 589,
+      "normalTickets": 0,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 100,
+      "outputTier": 8,
+      "occurrence": "first_this_run",
+      "baseMergeCoins": 28,
+      "completionBonusCoins": 240,
+      "totalCoins": 268,
+      "normalTickets": 1,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 100,
+      "outputTier": 8,
+      "occurrence": "second_this_run",
+      "baseMergeCoins": 28,
+      "completionBonusCoins": 240,
+      "totalCoins": 268,
+      "normalTickets": 0,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 100,
+      "outputTier": 9,
+      "occurrence": "first_this_run",
+      "baseMergeCoins": 39,
+      "completionBonusCoins": 600,
+      "totalCoins": 639,
+      "normalTickets": 2,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 100,
+      "outputTier": 9,
+      "occurrence": "second_this_run",
+      "baseMergeCoins": 39,
+      "completionBonusCoins": 600,
+      "totalCoins": 639,
+      "normalTickets": 0,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 100,
+      "outputTier": 10,
+      "occurrence": "first_this_run",
+      "baseMergeCoins": 56,
+      "completionBonusCoins": 1500,
+      "totalCoins": 1556,
+      "normalTickets": 3,
+      "advancedTickets": 1,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "fruit_merge_completion",
+      "round": 100,
+      "outputTier": 10,
+      "occurrence": "second_this_run",
+      "baseMergeCoins": 56,
+      "completionBonusCoins": 1500,
+      "totalCoins": 1556,
+      "normalTickets": 0,
+      "advancedTickets": 0,
+      "profile": "No equipment/deco/theme/gold bonuses; speed1",
+      "completionWasExogenous": true
+    },
+    {
+      "action": "merge_two_existing_tier10",
+      "round": 1,
+      "totalCoins": 160,
+      "advancedTickets": 0,
+      "completionWasExogenous": true
+    },
+    {
+      "action": "merge_two_existing_tier10",
+      "round": 25,
+      "totalCoins": 400,
+      "advancedTickets": 0,
+      "completionWasExogenous": true
+    },
+    {
+      "action": "merge_two_existing_tier10",
+      "round": 100,
+      "totalCoins": 1150,
+      "advancedTickets": 0,
+      "completionWasExogenous": true
+    },
+    {
+      "action": "normal_single_kill",
+      "round": 1,
+      "totalCoins": 1,
+      "profile": "No bonuses, thief, gold or combo; supplied successful kill"
+    },
+    {
+      "action": "normal_single_kill",
+      "round": 25,
+      "totalCoins": 3,
+      "profile": "No bonuses, thief, gold or combo; supplied successful kill"
+    },
+    {
+      "action": "normal_single_kill",
+      "round": 100,
+      "totalCoins": 9,
+      "profile": "No bonuses, thief, gold or combo; supplied successful kill"
+    },
+    {
+      "action": "normal_single_kill",
+      "round": 1000,
+      "totalCoins": 81,
+      "profile": "No bonuses, thief, gold or combo; supplied successful kill"
+    },
+    {
+      "action": "boss_kill",
+      "round": 10,
+      "totalCoins": 60,
+      "normalTickets": 2,
+      "advancedTickets": 0,
+      "essence": 0,
+      "gauge": 30,
+      "profile": "No bonuses or combo; supplied successful kill; prior bosses counted; receipt durability not covered"
+    },
+    {
+      "action": "boss_kill",
+      "round": 100,
+      "totalCoins": 240,
+      "normalTickets": 5,
+      "advancedTickets": 2,
+      "essence": 4,
+      "gauge": 10,
+      "profile": "No bonuses or combo; supplied successful kill; prior bosses counted; receipt durability not covered"
+    },
+    {
+      "action": "boss_kill",
+      "round": 200,
+      "totalCoins": 440,
+      "normalTickets": 5,
+      "advancedTickets": 2,
+      "essence": 4,
+      "gauge": 10,
+      "profile": "No bonuses or combo; supplied successful kill; prior bosses counted; receipt durability not covered"
+    }
+  ],
+  "competition": {
+    "initialSummon": 25,
+    "initialBattleUpgrades": [
+      30,
+      80,
+      200
+    ],
+    "summonGrowth": "base+4 each summon to600, then apply current discount",
+    "battleUpgradeGrowth": "base30/80/200 times1.13^currentLevel, rounded",
+    "overflow": "floor(current run coins * .15) per overflow; not simulated",
+    "runCurrencyReset": "newRun(1) starts130 plus eligible start bonuses; prior-run coins do not carry into the next normal run"
+  },
+  "chargingSemantics": {
+    "paid10PercentUnits": 410,
+    "notClaimedAsMandatoryManualClicks": true,
+    "existingAutomaticPath": "forgeAuto can buy10% on a full and idle board with reserve constraints",
+    "existingFreeGauge": "forgeBoss +30 first boss and +10 others; offerUnit consumes nonrequired unlocked g3..7 for grade-specific gauge",
+    "excludes": "No free boss/sacrifice gauge, random summons, mission/fruit units or initial material credit used in successful construction witnesses"
+  },
+  "assumptions": [
+    "Round is fixed to isolate pricing; real progression raises fgCoinCost",
+    "Protected fixture guards use starter u07, absent from every expanded recipe",
+    "Each intermediate result is crafted before its ancestors; protected guards remain unchanged",
+    "g5/g6 prerequisite cards are an explicit account input representing future guaranteed acquisition, not a current first-unlock proof",
+    "No unowned hidden goal is selected; public intermediate goals are selected, then final hidden craft is performed"
+  ],
+  "publicComparison": {
+    "commit": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+    "scope": "Function-body and final rule projection comparison only; public commit is separate from R4 and from unreceived private c14",
+    "files": [
+      {
+        "file": "data.js",
+        "sha256": "329cebaab70524b5f731f125b714930211eb1a7295ec0a947a116917f9d646f9"
+      },
+      {
+        "file": "game.js",
+        "sha256": "d400449a1583257a2bce90feba671c21bb282636e970e9731d27eaeb2a71f6d4"
+      },
+      {
+        "file": "home.js",
+        "sha256": "9ffc45d61f4f3773c08c8ef14a99610fb3a321b6c87eb805034c27530dcd2043"
+      },
+      {
+        "file": "forge.js",
+        "sha256": "1143e6235aa46b572b646effe8b02b2d5690b16fc09ad7ba8b256b5ddd30bbcb"
+      }
+    ],
+    "functions": [
+      {
+        "file": "game.js",
+        "item": "defMeta",
+        "r4Sha256": "07aa056fa4cdb053bbc675a0de969f5de9a11778513f1993128f690705a11ec1",
+        "publicSha256": "07aa056fa4cdb053bbc675a0de969f5de9a11778513f1993128f690705a11ec1",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "boardSetup",
+        "r4Sha256": "4f96634d5148b2f6844c897430f47504db67678c84b34ad63cf1db317c82bca6",
+        "publicSha256": "4f96634d5148b2f6844c897430f47504db67678c84b34ad63cf1db317c82bca6",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "boardDims",
+        "r4Sha256": "5ab8271c8d826c7252381f0a465fe239dff9fc5bb0a2f86f63266975e855ff61",
+        "publicSha256": "5ab8271c8d826c7252381f0a465fe239dff9fc5bb0a2f86f63266975e855ff61",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "shapeOf",
+        "r4Sha256": "11d6d76b7bd98c325cc08fe75dec8517d4e28bcf6c3efb66fd19ca8aa2043bd7",
+        "publicSha256": "11d6d76b7bd98c325cc08fe75dec8517d4e28bcf6c3efb66fd19ca8aa2043bd7",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "spanCells",
+        "r4Sha256": "a35876c3debde0ffb23a7d04cbc0427cb7384fcb64ca1fafdc2d7125c2862abf",
+        "publicSha256": "a35876c3debde0ffb23a7d04cbc0427cb7384fcb64ca1fafdc2d7125c2862abf",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "occMap",
+        "r4Sha256": "1fd01732f3149ee0e151f0716b80601cd646b79525309eebdef25835bda5dc03",
+        "publicSha256": "1fd01732f3149ee0e151f0716b80601cd646b79525309eebdef25835bda5dc03",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "ownerAt",
+        "r4Sha256": "df182787bf5018d602b67abe1b8311a725dd9a1c2f995e9acf92b9fab0c23d43",
+        "publicSha256": "df182787bf5018d602b67abe1b8311a725dd9a1c2f995e9acf92b9fab0c23d43",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "spanFree",
+        "r4Sha256": "c1060cf58a639a948d298f78a2012470699beed12d1325596a07dd853934afb8",
+        "publicSha256": "c1060cf58a639a948d298f78a2012470699beed12d1325596a07dd853934afb8",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "findSpan",
+        "r4Sha256": "2f3dbdcf06208abaf0cd67b692088ed6e4384b787f0470df06fb143c872b95d0",
+        "publicSha256": "2f3dbdcf06208abaf0cd67b692088ed6e4384b787f0470df06fb143c872b95d0",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "waitPush",
+        "r4Sha256": "5c06d039e1e3c97927713b001240abbfc01ca43fa29c5a219408ff4faceaeb42",
+        "publicSha256": "5c06d039e1e3c97927713b001240abbfc01ca43fa29c5a219408ff4faceaeb42",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "waitTick",
+        "r4Sha256": "af00e6311deed41b080105b7a8752f4b3e2395090c486377080b75567f6191c1",
+        "publicSha256": "af00e6311deed41b080105b7a8752f4b3e2395090c486377080b75567f6191c1",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "emptyCell",
+        "r4Sha256": "b77ee344df20c9887397497d3c23aaf7dc0f40265ebfb86bd252f1aeb7df441f",
+        "publicSha256": "b77ee344df20c9887397497d3c23aaf7dc0f40265ebfb86bd252f1aeb7df441f",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "putUnit",
+        "r4Sha256": "981053c3a49cc88dcab00f7a7fe89657d7d88e000bdb0684dde669e8c1a02375",
+        "publicSha256": "981053c3a49cc88dcab00f7a7fe89657d7d88e000bdb0684dde669e8c1a02375",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "canCraft",
+        "r4Sha256": "680fc5bfd4357395bcaa78cc456f83bb9bf4e1c1048cb2bb1d57f57e6dc8c88d",
+        "publicSha256": "680fc5bfd4357395bcaa78cc456f83bb9bf4e1c1048cb2bb1d57f57e6dc8c88d",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "craft",
+        "r4Sha256": "0c177c9720efeb3bad4a5d2fb33ba2de4157713859791a2fc85b648ae644e3ab",
+        "publicSha256": "0c177c9720efeb3bad4a5d2fb33ba2de4157713859791a2fc85b648ae644e3ab",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "craftLockUse",
+        "r4Sha256": "d41e460ed6ed84e8edf5217998e6e19b4738d953e5ee5227474a73211efda875",
+        "publicSha256": "d41e460ed6ed84e8edf5217998e6e19b4738d953e5ee5227474a73211efda875",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "arrange",
+        "r4Sha256": "ebc790f2dc792a373ee5715d87d57cf4fcb9a3953d899b5b9f69be779db43a62",
+        "publicSha256": "ebc790f2dc792a373ee5715d87d57cf4fcb9a3953d899b5b9f69be779db43a62",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "moveGiant",
+        "r4Sha256": "05e9aa05d161cbc7e201cebd87111f3a99709da08b782b84d8e8b3c6141f6bd0",
+        "publicSha256": "05e9aa05d161cbc7e201cebd87111f3a99709da08b782b84d8e8b3c6141f6bd0",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "deckOf",
+        "r4Sha256": "5d3ad17eaa2c693e7407e256656ea6b45d8a12bd718dd0f12363debf4db15627",
+        "publicSha256": "5d3ad17eaa2c693e7407e256656ea6b45d8a12bd718dd0f12363debf4db15627",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "pickDeck",
+        "r4Sha256": "44cbc90c15e6c52be148a37bd444a1b458ab446d78367424e0a886be7a4ecebd",
+        "publicSha256": "44cbc90c15e6c52be148a37bd444a1b458ab446d78367424e0a886be7a4ecebd",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "unlockFirst",
+        "r4Sha256": "5b3e19aaaf0df59940ff936bafe156c83d0816b7ab7291ff6d6b64d14e0efd3c",
+        "publicSha256": "5b3e19aaaf0df59940ff936bafe156c83d0816b7ab7291ff6d6b64d14e0efd3c",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "rnd5",
+        "r4Sha256": "37499e220a4a35c43b9c0a0f0fa57bf40b0032058ed67c32eccccf9df3018f56",
+        "publicSha256": "37499e220a4a35c43b9c0a0f0fa57bf40b0032058ed67c32eccccf9df3018f56",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "newRun",
+        "r4Sha256": "060b5a444031ba3313dc2ed0959aac2b05e3f6fdc2b784aabdf7bb055b055a1d",
+        "publicSha256": "060b5a444031ba3313dc2ed0959aac2b05e3f6fdc2b784aabdf7bb055b055a1d",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "pearlFor",
+        "r4Sha256": "ebe1f74dc539153d710fb5ff7b2c945aab3b10783b2b3e2c9cf26f3a3517c131",
+        "publicSha256": "ebe1f74dc539153d710fb5ff7b2c945aab3b10783b2b3e2c9cf26f3a3517c131",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "fruitReward",
+        "r4Sha256": "cf6959d57f79930eb615dd28ce499a02b12603fa2a9d764b1920fde0d9a58afb",
+        "publicSha256": "cf6959d57f79930eb615dd28ce499a02b12603fa2a9d764b1920fde0d9a58afb",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "mergeFruit",
+        "r4Sha256": "219f80029419bc42d2df1ab9d49c22b5110a45aa5cc82b731e7d696aee7728d9",
+        "publicSha256": "219f80029419bc42d2df1ab9d49c22b5110a45aa5cc82b731e7d696aee7728d9",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "fruitComp",
+        "r4Sha256": "e3aeb47fb0c76619d904324c1878c89a7906ee790230b73c1be4278030474c3c",
+        "publicSha256": "e3aeb47fb0c76619d904324c1878c89a7906ee790230b73c1be4278030474c3c",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "kill",
+        "r4Sha256": "762410a9209775a0f4dca7452697ef737ae4957b17e28ef13102161535230b18",
+        "publicSha256": "762410a9209775a0f4dca7452697ef737ae4957b17e28ef13102161535230b18",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "runTag",
+        "r4Sha256": "7ce4e26858cdcf250df24582a74d079f4a2f06dd053e2ca16e6b660c03e699f2",
+        "publicSha256": "7ce4e26858cdcf250df24582a74d079f4a2f06dd053e2ca16e6b660c03e699f2",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "rcvPrune",
+        "r4Sha256": "0ff9678206a2b2b57f0cec4ea19c9ea283f623091fa1a124260a3154e0b4385f",
+        "publicSha256": "0ff9678206a2b2b57f0cec4ea19c9ea283f623091fa1a124260a3154e0b4385f",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "rcvOnce",
+        "r4Sha256": "c4cd3bf2f4e9f5aa0ee7a835fdc8d7792a6a0e61b586877df32d2991f4af61a3",
+        "publicSha256": "c4cd3bf2f4e9f5aa0ee7a835fdc8d7792a6a0e61b586877df32d2991f4af61a3",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "settleRec",
+        "r4Sha256": "0a9d955ca5222d50ea280c575c58b49d0fd6c1661f0db6da17dc8c3ab7028ed1",
+        "publicSha256": "0a9d955ca5222d50ea280c575c58b49d0fd6c1661f0db6da17dc8c3ab7028ed1",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "grantEnt",
+        "r4Sha256": "f695954c9fa712f63f4bd00729d73c753364e0442bfb93e5b7759a65ecaf8b1a",
+        "publicSha256": "f695954c9fa712f63f4bd00729d73c753364e0442bfb93e5b7759a65ecaf8b1a",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "let GX=",
+        "r4Sha256": "beecc11b2abedce8d30259eeda847dd9fd3f71e0635c30a99a1599feb24c12bb",
+        "publicSha256": "beecc11b2abedce8d30259eeda847dd9fd3f71e0635c30a99a1599feb24c12bb",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "const NC=",
+        "r4Sha256": "cc1e356e1cdae43bea45562ca4c4f7f149654677bfe1c9f480de49055b86d6e7",
+        "publicSha256": "cc1e356e1cdae43bea45562ca4c4f7f149654677bfe1c9f480de49055b86d6e7",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "const cellR=",
+        "r4Sha256": "cf98875b97e2a0094d85c5bc1dd8ed214e33dbf220290264356ce25b89834b7c",
+        "publicSha256": "cf98875b97e2a0094d85c5bc1dd8ed214e33dbf220290264356ce25b89834b7c",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "const cellC=",
+        "r4Sha256": "7f464be4020d6d898078e37e5a3a7938b2faf0e38aa8299a5a8bccd22730b26f",
+        "publicSha256": "7f464be4020d6d898078e37e5a3a7938b2faf0e38aa8299a5a8bccd22730b26f",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "const recipeOK=",
+        "r4Sha256": "995c181651bb376706b402fc54a2623019edd23ef296e9a9c360e3da8ec6d902",
+        "publicSha256": "995c181651bb376706b402fc54a2623019edd23ef296e9a9c360e3da8ec6d902",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "const sellVal=",
+        "r4Sha256": "c95d419a49bd2b8fed0dfa37d171425876d0b5f1292db76b1d41beeadf1aff3d",
+        "publicSha256": "c95d419a49bd2b8fed0dfa37d171425876d0b5f1292db76b1d41beeadf1aff3d",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "const mapOf=",
+        "r4Sha256": "2abdf6af03490d9ce4e9fafecce40e129449d83baa2b9edafc431ec2e63bc942",
+        "publicSha256": "2abdf6af03490d9ce4e9fafecce40e129449d83baa2b9edafc431ec2e63bc942",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "const upgCost=",
+        "r4Sha256": "cb77dea395172cf186ac8ba51e9d8e53b45485006f497fe716ab113141196b97",
+        "publicSha256": "cb77dea395172cf186ac8ba51e9d8e53b45485006f497fe716ab113141196b97",
+        "same": true
+      },
+      {
+        "file": "game.js",
+        "item": "const sumCost=",
+        "r4Sha256": "31197f2332fa2312ce8f74a917633677cf0aafa438d5253b05a57ac8973992ee",
+        "publicSha256": "31197f2332fa2312ce8f74a917633677cf0aafa438d5253b05a57ac8973992ee",
+        "same": true
+      },
+      {
+        "file": "home.js",
+        "item": "recipePanel.fgc",
+        "r4Sha256": "3f14bc21b5b2f31347dfc0889e874fabe076e3f4e39c32108c29bf88f22e8316",
+        "publicSha256": "3f14bc21b5b2f31347dfc0889e874fabe076e3f4e39c32108c29bf88f22e8316",
+        "same": true
+      },
+      {
+        "file": "forge.js",
+        "item": "definitions",
+        "r4Sha256": "1143e6235aa46b572b646effe8b02b2d5690b16fc09ad7ba8b256b5ddd30bbcb",
+        "publicSha256": "1143e6235aa46b572b646effe8b02b2d5690b16fc09ad7ba8b256b5ddd30bbcb",
+        "same": true
+      }
+    ],
+    "data": [
+      {
+        "key": "units",
+        "same": true,
+        "r4Sha256": "a13dbbf31a69edd72bbfdec2fadf32654bd4c997b18102f43efa584ecd7f33e9",
+        "publicSha256": "a13dbbf31a69edd72bbfdec2fadf32654bd4c997b18102f43efa584ecd7f33e9"
+      },
+      {
+        "key": "RECIPES",
+        "same": true,
+        "r4Sha256": "1fd7d430fd28a99342c5ebe7d1c61ebfe6dbc1f4661c8465cb60de0cf17b6f2f",
+        "publicSha256": "1fd7d430fd28a99342c5ebe7d1c61ebfe6dbc1f4661c8465cb60de0cf17b6f2f"
+      },
+      {
+        "key": "BOARD_CFG",
+        "same": true,
+        "r4Sha256": "69cdb919169f3d1900b5db6050f153cd3a41f087bbe61108bf51549220f702b3",
+        "publicSha256": "69cdb919169f3d1900b5db6050f153cd3a41f087bbe61108bf51549220f702b3"
+      },
+      {
+        "key": "START_UNLOCK",
+        "same": true,
+        "r4Sha256": "ffeb41cfc198d66e6572c23b71e1a05173f6f20434c63e0decce9af10ceb1d0e",
+        "publicSha256": "ffeb41cfc198d66e6572c23b71e1a05173f6f20434c63e0decce9af10ceb1d0e"
+      },
+      {
+        "key": "UNLOCK_CFG",
+        "same": true,
+        "r4Sha256": "0a3bd33df2668f89e597f7ad1d09275e08d3ea02fe9b54878001386f9fcfc1db",
+        "publicSha256": "0a3bd33df2668f89e597f7ad1d09275e08d3ea02fe9b54878001386f9fcfc1db"
+      },
+      {
+        "key": "FRUIT_RW",
+        "same": true,
+        "r4Sha256": "ded27d90fa93d6cc77d1fd2cd9f9778e3b148f123aecce5a91d5e89ee959af0d",
+        "publicSha256": "ded27d90fa93d6cc77d1fd2cd9f9778e3b148f123aecce5a91d5e89ee959af0d"
+      },
+      {
+        "key": "FCOIN",
+        "same": true,
+        "r4Sha256": "7afe22298a9c4c75f2efbabce69b1168a402789c18f99e6429f7e1b549c0e042",
+        "publicSha256": "7afe22298a9c4c75f2efbabce69b1168a402789c18f99e6429f7e1b549c0e042"
+      },
+      {
+        "key": "SPEED_CFG",
+        "same": false,
+        "r4Sha256": "c0705fe7961749ea1d44422df5cfb02c3576b771b9fe8d6f5bcb18f5f20fb259",
+        "publicSha256": "7a5a32dbe2252c015d5316c66a9f1995dde227843eab1651fe6ffa959bb91f3c"
+      }
+    ],
+    "dataDifferences": [
+      {
+        "key": "SPEED_CFG",
+        "fields": [
+          {
+            "field": "x2",
+            "r4": {
+              "type": "best",
+              "v": 100,
+              "label": "맵 1 정복(100라운드)"
+            },
+            "public": {
+              "type": "best",
+              "v": 10,
+              "label": "첫 보스(10라운드) 처치"
+            }
+          }
+        ]
+      }
+    ],
+    "sameFunctions": 44,
+    "totalFunctions": 44,
+    "sameDataFields": 7,
+    "totalDataFields": 8
+  },
+  "classifications": {
+    "successWitnesses": "Same-run construction with explicit external account/coins/initial guards, not earned free journey",
+    "blockers": "12 separate scenarios, not part of24 successful routes: ownership4, initial coins4, protected ingredient4",
+    "fragmented": "8 separate final-craft fixtures, not part of24 routes; one queue recovery case",
+    "prices": "Existing formula observations; no new price selected"
+  }
+}

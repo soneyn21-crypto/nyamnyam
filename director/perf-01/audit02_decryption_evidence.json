@@ -1,0 +1,18 @@
+{
+  "containerRead": true,
+  "decrypted": true,
+  "sourceExecuted": false,
+  "keyFileDeleted": true,
+  "zipBytes": 11033665,
+  "zipSha256": "e54fea9c2a9cc5b34483c4b2b32b2ff6d2467912b1bf47ca3f5ee0fea415aa20",
+  "wrapperExpectedSha256": "e54fea9c2a9cc5b34483c4b2b32b2ff6d2467912b1bf47ca3f5ee0fea415aa20",
+  "hashMatches": true,
+  "zipEntryCount": 55,
+  "zipFileCount": 55,
+  "uncompressedBytes": 11430201,
+  "authorization": "User directly supplied the existing handoff key for normal AES-GCM read of this one file.",
+  "manifestFilesChecked": 54,
+  "manifestFilesAllHashMatch": true,
+  "packageEvidence": "audit02_package_evidence.json",
+  "noPasswordDiscoveryOrBypass": true
+}

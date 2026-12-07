@@ -1,0 +1,62 @@
+{
+  "file": "NyamNyam_Approved_Asset_Targets_1207.json",
+  "bytes": 7963,
+  "sha256": "50f7535e54aecd5f442601278328ff8b3c8e31e47c77471100cb38a83260abea",
+  "entries": 27,
+  "approved_hash_entries": 7,
+  "null_entries": 20,
+  "r4_zip_sha256": "52f73d178375af484168e7021b464365477528b45b772a85f77cdbcac700fea8",
+  "assets": [
+    {
+      "key": "a/hero_m_pat.webp",
+      "approved_sha256": "9aff7babd5ed63ef0b6303318174c4d12615599c05636a3afe10bf621fbb1b8a",
+      "r4_sha256": "9aff7babd5ed63ef0b6303318174c4d12615599c05636a3afe10bf621fbb1b8a",
+      "matches": true,
+      "bytes": 173968
+    },
+    {
+      "key": "a/hero_m_boba.webp",
+      "approved_sha256": "fd9a6e1267a62e9b6b199c018e96af2bd6ff5bfc1b470898e64e5a47162ee5ed",
+      "r4_sha256": "fd9a6e1267a62e9b6b199c018e96af2bd6ff5bfc1b470898e64e5a47162ee5ed",
+      "matches": true,
+      "bytes": 144492
+    },
+    {
+      "key": "a/hero_m_cotton.webp",
+      "approved_sha256": "31fa6f97366e02dabda9e37b078a798d3d4e4692cf3234152a9665f0687c201b",
+      "r4_sha256": "31fa6f97366e02dabda9e37b078a798d3d4e4692cf3234152a9665f0687c201b",
+      "matches": true,
+      "bytes": 101048
+    },
+    {
+      "key": "a/hero_m_jelly.webp",
+      "approved_sha256": "5251a956a32a386583b93efc9ffc80fe3bce082abf66da51153a5012ef67e59e",
+      "r4_sha256": "5251a956a32a386583b93efc9ffc80fe3bce082abf66da51153a5012ef67e59e",
+      "matches": true,
+      "bytes": 144476
+    },
+    {
+      "key": "a/hero_f_pat.webp",
+      "approved_sha256": "64b2763d5e1a7918c371af84ec6669f506d6a48f9dfb469e173a913357be8db0",
+      "r4_sha256": "64b2763d5e1a7918c371af84ec6669f506d6a48f9dfb469e173a913357be8db0",
+      "matches": true,
+      "bytes": 173992
+    },
+    {
+      "key": "a/hero_f_boba.webp",
+      "approved_sha256": "137d7a7cb701d14853468988782ba29d821fe8af95d295f65a512dc927685f34",
+      "r4_sha256": "137d7a7cb701d14853468988782ba29d821fe8af95d295f65a512dc927685f34",
+      "matches": true,
+      "bytes": 179676
+    },
+    {
+      "key": "a/hero_f_cotton.webp",
+      "approved_sha256": "894b1dd41881302259d9b21ea7731d8264ee995723943ace8b50aed05618b3d0",
+      "r4_sha256": "894b1dd41881302259d9b21ea7731d8264ee995723943ace8b50aed05618b3d0",
+      "matches": true,
+      "bytes": 149158
+    }
+  ],
+  "approved_target_keys_changed": false,
+  "scope": "Hash equality to historical approval plan and R4 bytes only; not new art approval or current-screen verification."
+}

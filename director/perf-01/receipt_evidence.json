@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-07",
+  "sourceInspectionOnly": true,
+  "directorHead": "14762fe12a042225c5f0c38b74a960fddaaa83dc",
+  "directorStatusBlob": "e03abbe3789ef2923f85e43200192d35b62e96f3",
+  "assetPipelineBlob": "20ef30057a322d3004aed8b46ad2a9500de9f9a0",
+  "statusAndAssetPipelineUnchangedFromPreviousBasis": true,
+  "publicHead": {
+    "sha": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+    "date": "2026-12-07T06:37:04Z",
+    "title": "CLAUDE.md: 테스트 게임 play/ 빌드·누적 규칙 기록"
+  },
+  "publicSourceBuildCommit": {
+    "sha": "0d75b5ed5d6a6163144effa98b8080232b837eb2",
+    "createdAtUTC": "2026-12-07T06:35:01Z",
+    "createdAtKST": "2026-12-07T15:35:01+09:00"
+  },
+  "branches": [
+    {
+      "name": "backup/v101-stable",
+      "sha": "1959efacd262e5fa72d39eab28e81fe28502307d"
+    },
+    {
+      "name": "backup/v102-savenet",
+      "sha": "29696d236c5ae96925008b9471a13bf752edbcb6"
+    },
+    {
+      "name": "backup/v103-before-hotfix",
+      "sha": "c1e986eb615543fe0c2bc062d4a5a86f374bffb5"
+    },
+    {
+      "name": "backup/v105-before-snail",
+      "sha": "a6dc9974b924c75102f2eb9cbb7a97d8f0bdadba"
+    },
+    {
+      "name": "director/codex-workspace",
+      "sha": "14762fe12a042225c5f0c38b74a960fddaaa83dc"
+    },
+    {
+      "name": "exp/v104",
+      "sha": "7613fcb08ba458d7ddfcf0fb0f70c59b4d1c8fc0"
+    },
+    {
+      "name": "gh-pages",
+      "sha": "05c082e749a6320d30a4b40028b61b09e98c0d78"
+    },
+    {
+      "name": "main",
+      "sha": "05c082e749a6320d30a4b40028b61b09e98c0d78"
+    }
+  ],
+  "recentLibraryScope": {
+    "folder": "냠냠디펜스 프로젝트",
+    "modifiedAfterUTC": "2026-12-07T06:56:27.636106+00:00",
+    "paginationExhausted": true,
+    "items": [
+      {
+        "name": "NyamNyam_HERO034_female_missing_R01.zip",
+        "bytes": 2374351,
+        "modifiedAt": "2026-12-07T07:10:52.618429+00:00"
+      },
+      {
+        "name": "preview(20261207-071049).jpg",
+        "bytes": 90494,
+        "modifiedAt": "2026-12-07T07:10:47.766475+00:00"
+      },
+      {
+        "name": "ART2_map_corner_candidates.zip",
+        "bytes": 89021,
+        "modifiedAt": "2026-12-07T07:08:50.914990+00:00"
+      },
+      {
+        "name": "preview(20261207-070847).png",
+        "bytes": 24113,
+        "modifiedAt": "2026-12-07T07:08:45.763558+00:00"
+      },
+      {
+        "name": "NyamNyam_Hero_F_Runtime_Optimized_R03.zip",
+        "bytes": 1379564,
+        "modifiedAt": "2026-12-07T07:08:00.371641+00:00"
+      },
+      {
+        "name": "preview(20261207-070757).png",
+        "bytes": 205127,
+        "modifiedAt": "2026-12-07T07:07:55.065350+00:00"
+      },
+      {
+        "name": "NyamNyam_HERO037_face_accessory_R01.zip",
+        "bytes": 1471335,
+        "modifiedAt": "2026-12-07T07:03:00.560099+00:00"
+      },
+      {
+        "name": "preview(20261207-070257).jpg",
+        "bytes": 107002,
+        "modifiedAt": "2026-12-07T07:02:55.760533+00:00"
+      },
+      {
+        "name": "ART2_aura_skin_review.zip",
+        "bytes": 236533,
+        "modifiedAt": "2026-12-07T07:00:31.978517+00:00"
+      },
+      {
+        "name": "preview(20261207-070029).png",
+        "bytes": 235664,
+        "modifiedAt": "2026-12-07T07:00:27.195880+00:00"
+      },
+      {
+        "name": "NyamNyam_Hero_F_Pair_Atlas_Review_R02.zip",
+        "bytes": 5955609,
+        "modifiedAt": "2026-12-07T06:58:58.751347+00:00"
+      },
+      {
+        "name": "preview(20261207-065856).png",
+        "bytes": 225185,
+        "modifiedAt": "2026-12-07T06:58:53.867667+00:00"
+      }
+    ],
+    "sourcePackageFoundInThisScope": false
+  },
+  "targetNameSearches": {
+    "library": [
+      "c14",
+      "W06",
+      "Q04",
+      "AUDIT",
+      "targets"
+    ],
+    "dropbox": [
+      "c14",
+      "W06",
+      "Q04",
+      "AUDIT",
+      "NyamNyam_Approved_Asset_Targets_1207.json"
+    ],
+    "c14W06Q04PackageNameMatchesObserved": 0,
+    "privateLatestTreeAbsenceNotProven": true
+  },
+  "approvedTargetPlan": {
+    "name": "NyamNyam_Approved_Asset_Targets_1207.json",
+    "bytes": 7963,
+    "sha256": "50f7535e54aecd5f442601278328ff8b3c8e31e47c77471100cb38a83260abea",
+    "modifiedAtUTC": "2026-12-07T06:28:14.754070Z",
+    "received": true,
+    "sourceEvidence": "approved_targets_evidence.json"
+  },
+  "auditContainers": [
+    {
+      "name": "AUDIT01-Private.html",
+      "bytes": 14670354,
+      "serverModifiedUTC": "2026-12-07T06:17:07Z",
+      "clientModifiedUTC": "2026-12-07T06:17:05Z",
+      "rev": "01662052cdd31c800000002c8504a11",
+      "contentHash": null,
+      "contentHashStatus": "not_exposed_by_available_metadata_tool",
+      "metadataReadable": true,
+      "sourceBytesReceived": false
+    },
+    {
+      "name": "AUDIT02-Private.html",
+      "bytes": 14712830,
+      "serverModifiedUTC": "2026-12-07T06:33:30Z",
+      "clientModifiedUTC": "2026-12-07T06:33:28Z",
+      "rev": "01662056770086f00000002c8504a11",
+      "contentHash": "c6f9a2a9fa4d9c5b071cda694cd7cb6028e79e1973608136021eef44d12f2f0d",
+      "contentHashStatus": "returned_by_explicitly_authorized_download_and_verified",
+      "metadataReadable": true,
+      "sourceBytesReceived": true,
+      "containerBytesReceived": true,
+      "decrypted": true,
+      "sha256": "017f92361187c41952d9ec01af2ba48a21e64d61b9e81d7668d3ebc9c9254c9d",
+      "sourceReceiptType": "replacement patch bundle, not whole game source",
+      "zipBytes": 11033665,
+      "zipSha256": "e54fea9c2a9cc5b34483c4b2b32b2ff6d2467912b1bf47ca3f5ee0fea415aa20",
+      "innerFilesManifestVerified": true,
+      "latestPrivateC14WholeSourceReceived": false
+    }
+  ],
+  "audit02Barrier": {
+    "extractionError": "FILE_TOO_LARGE",
+    "bytes": 14712830,
+    "extractorLimitBytes": 5242880,
+    "exactExistingLibraryCopyQueries": [
+      "\"AUDIT02-Private.html\"",
+      "\"AUDIT-02\""
+    ],
+    "libraryMatches": 0,
+    "libraryPaginationExhausted": true,
+    "temporaryDownloadAction": "succeeded_after_explicit_user_authorization_for_this_one_file",
+    "statedReason": "Creating an unauthenticated temporary URL for the private file was treated as external link exposure not explicitly authorized by read-only inspection.",
+    "downloadUrlReturned": true,
+    "remainingNeed": "An authoritative current c14 whole-source baseline with integration provenance, if that baseline is to be accepted. No further link or key discovery is required for this already recovered AUDIT02 bundle.",
+    "initialAutomaticApprovalRejection": true,
+    "explicitUserAuthorization": true,
+    "authorizedRetriesAfterRejection": 1,
+    "downloadUrlPublished": false,
+    "bypassed": false,
+    "containerBytesReceived": true,
+    "contentHashVerified": true,
+    "currentBarrier": "Download and decryption barriers resolved through explicit user authorization and supplied key. Recovered bundle is a patch on 5465668 + Integration1; latest private c14 whole tree and exact Q04 delta remain unreceived.",
+    "existingKeyDirectlySuppliedByUser": true,
+    "decryptionAuthorized": true,
+    "keyTemporaryFileDeleted": true,
+    "decrypted": true,
+    "sourceExecuted": false
+  },
+  "receivedNotApplied": {
+    "publicStaticSource": true,
+    "approvedTargets": true,
+    "privateC14LatestWholeTree": false,
+    "Q04ExactDelta": false,
+    "AUDIT02Source": true,
+    "AUDIT02EncryptedContainer": true,
+    "AUDIT02PatchBundle": true,
+    "AUDIT02GameWholeTree": false
+  },
+  "noActions": [
+    "remote writes",
+    "queue/approval changes",
+    "game-source edits",
+    "PC/browser execution",
+    "sharing-permission changes",
+    "password discovery or bypass"
+  ],
+  "audit02PackageEvidence": "audit02_package_evidence.json"
+}

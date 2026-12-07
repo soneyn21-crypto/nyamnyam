@@ -1,0 +1,72 @@
+{
+  "scope": "Byte comparison and final data evaluation of named slices only; no ancestry, private latest integration, application or gameplay certification.",
+  "referenceGameHash": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693",
+  "publicGameHash": "d400449a1583257a2bce90feba671c21bb282636e970e9731d27eaeb2a71f6d4",
+  "referenceDataHash": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+  "publicDataHash": "329cebaab70524b5f731f125b714930211eb1a7295ec0a947a116917f9d646f9",
+  "functions": [
+    {
+      "name": "unitDmg",
+      "identical": true,
+      "referenceHash": "fd6fec7efa72fcc85219ce47dca0e7692955b89f2d406bf35a8454d96717a16b",
+      "publicHash": "fd6fec7efa72fcc85219ce47dca0e7692955b89f2d406bf35a8454d96717a16b"
+    },
+    {
+      "name": "unitRate",
+      "identical": true,
+      "referenceHash": "f8af3ea1e0785fb63c6fc2210df3f3627a187a2e40f262c5c5afc32a2262f883",
+      "publicHash": "f8af3ea1e0785fb63c6fc2210df3f3627a187a2e40f262c5c5afc32a2262f883"
+    },
+    {
+      "name": "calcBuffs",
+      "identical": true,
+      "referenceHash": "3052542f43e069ce2d42404279a12076fe4dc658a1141ae2dc528ab7110032ca",
+      "publicHash": "3052542f43e069ce2d42404279a12076fe4dc658a1141ae2dc528ab7110032ca"
+    },
+    {
+      "name": "unitTick",
+      "identical": false,
+      "referenceHash": "bc0962b3b0f96d8316361a14a216e1b4eb2ce5ac3d830534149df0b11612054a",
+      "publicHash": "919856fc1ff1f9117b363b3af231581e7a4b476fdd4fd9dff985c65685d9e911"
+    },
+    {
+      "name": "castNext",
+      "identical": true,
+      "referenceHash": "8a2206570174e82c04596d7490a8da29698ec1863ca49d4714eb2182e8043d3f",
+      "publicHash": "8a2206570174e82c04596d7490a8da29698ec1863ca49d4714eb2182e8043d3f"
+    },
+    {
+      "name": "castSkill",
+      "identical": true,
+      "referenceHash": "a0fc66000a7171918c54cf31341c7ccbc58e8be4ba1050343d5a208275fb254a",
+      "publicHash": "a0fc66000a7171918c54cf31341c7ccbc58e8be4ba1050343d5a208275fb254a"
+    },
+    {
+      "name": "soda",
+      "identical": true,
+      "referenceHash": "f863a58d52af8c75f23dd92da1d6c1e032305dfb5512919c6e4fe4eaa2814892",
+      "publicHash": "f863a58d52af8c75f23dd92da1d6c1e032305dfb5512919c6e4fe4eaa2814892"
+    },
+    {
+      "name": "hurt",
+      "identical": true,
+      "referenceHash": "dc6919f2c211a6a0b92d14be26c242f17929695ad08d4a3dc85ded2177f4010f",
+      "publicHash": "dc6919f2c211a6a0b92d14be26c242f17929695ad08d4a3dc85ded2177f4010f"
+    },
+    {
+      "name": "innateSignature",
+      "identical": true,
+      "referenceHash": "33db19c06976c640d5a9425a6449677c9356176c94790dab8e132d2cc6476307",
+      "publicHash": "33db19c06976c640d5a9425a6449677c9356176c94790dab8e132d2cc6476307"
+    },
+    {
+      "name": "castGen",
+      "identical": true,
+      "referenceHash": "9b2ff4c728ca0df3d57b07cca73be3a6887cf10b04bd17047024439d3f61f400",
+      "publicHash": "9b2ff4c728ca0df3d57b07cca73be3a6887cf10b04bd17047024439d3f61f400"
+    }
+  ],
+  "selectedUnitFactsIdentical": true,
+  "referenceUnitCount": 60,
+  "publicUnitCount": 60
+}

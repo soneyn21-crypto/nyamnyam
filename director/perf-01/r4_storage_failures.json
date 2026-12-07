@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "basis": "R4 isolated review package",
+  "sourceHashes": {
+    "save.js": "2e4e4d1042ce3238f5c57660cbf1a8ba5dd40e1cc0e0c9dc3cfce8d6483b2ba7",
+    "game.js": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693"
+  },
+  "extractedAdapterHashes": {
+    "store": "d47ec959a84aefe466ba28989d535453e2f827348c77601342bd3968baa76c9b",
+    "saveMeta": "20f6a0b72a6bdea84907640847dbbb146015248d82a423cef83a1e563ecd32e3"
+  },
+  "probeSha256": "9b5809e4e3d3fb6aabe893287ad7e7764bd5f10386b7ff5688604fc23e487f5a",
+  "method": "Actual save.js and game store/saveMeta executed unchanged in a fresh VM. In-memory Storage controls individual failing operations. Timer/DOM/event delivery is explicit and synthetic.",
+  "limitations": [
+    "No real browser storage, physical device, OS termination or private c14 integration test.",
+    "No probability or prevalence of failures is measured.",
+    "The concurrent case is an injected synthetic interleaving of actual storage functions, not a live browser race reproduction.",
+    "Success observations include expected existing protection; reproduced defects are not game PASS."
+  ],
+  "summary": {
+    "scenarios": 12,
+    "unexpected": 0
+  },
+  "tests": [
+    {
+      "id": "S01",
+      "title": "Successful primary/hash/backup write control",
+      "status": "observed_as_expected",
+      "evidence": {
+        "returned": true,
+        "reloadedGem": 15
+      }
+    },
+    {
+      "id": "S02",
+      "title": "Primary write failure leaves the old persistent state",
+      "status": "observed_as_expected",
+      "evidence": {
+        "returned": false,
+        "memoryGem": 15,
+        "persistentGem": 5,
+        "failedPrimaryAttempts": 2
+      }
+    },
+    {
+      "id": "S03",
+      "title": "Checksum write failure returns false after the primary state changed",
+      "status": "observed_as_expected",
+      "evidence": {
+        "returned": false,
+        "persistentGem": 15,
+        "reloadedGem": 15,
+        "meaning": "A false return does not prove that no change was persisted."
+      }
+    },
+    {
+      "id": "S04",
+      "title": "One transient checksum failure is recovered by the existing immediate retry",
+      "status": "observed_as_expected",
+      "evidence": {
+        "returned": true,
+        "reloadedGem": 15,
+        "checksumAttempts": 2
+      }
+    },
+    {
+      "id": "S05",
+      "title": "Read-back failure makes the result unconfirmed even though primary/hash changed",
+      "status": "observed_as_expected",
+      "evidence": {
+        "returned": false,
+        "storedPairMatches": true,
+        "reloadedGem": 15
+      }
+    },
+    {
+      "id": "S06",
+      "title": "Backup write failure does not undo the successfully verified primary commit",
+      "status": "observed_as_expected",
+      "evidence": {
+        "returned": true,
+        "persistentGem": 15,
+        "olderBackupGem": 5,
+        "meaning": "Backup health and primary commit outcome are separate."
+      }
+    },
+    {
+      "id": "S07",
+      "title": "Future root schema is accepted by local load and downgraded on write",
+      "status": "observed_as_expected",
+      "evidence": {
+        "loadedSchema": 99,
+        "savedSchema": 1,
+        "opaqueFieldPreserved": true,
+        "meaning": "The observation is version downgrade, not deletion of all future fields."
+      }
+    },
+    {
+      "id": "S08",
+      "title": "Explicit import validation rejects a future root schema control",
+      "status": "observed_as_expected",
+      "evidence": {
+        "rejected": true,
+        "persistentGem": 5
+      }
+    },
+    {
+      "id": "S09",
+      "title": "Import run write failure leaves imported meta alongside the previous run",
+      "status": "observed_as_expected",
+      "evidence": {
+        "errorReturned": true,
+        "persistentGem": 25,
+        "persistentRunTag": "old-run",
+        "originalPreBackupGem": 5,
+        "meaning": "Import failure is not all-or-nothing across the two storage keys; the pre-import backup exists."
+      }
+    },
+    {
+      "id": "S10",
+      "title": "Import checksum write failure also changes primary meta before returning an error",
+      "status": "observed_as_expected",
+      "evidence": {
+        "errorReturned": true,
+        "persistentGem": 25,
+        "persistentRunTag": "old-run"
+      }
+    },
+    {
+      "id": "S11",
+      "title": "Existing timestamp check blocks a sequential stale writer control",
+      "status": "observed_as_expected",
+      "evidence": {
+        "staleWriterReturned": false,
+        "staleWriterReadOnly": true,
+        "persistentGem": 25
+      }
+    },
+    {
+      "id": "S12",
+      "title": "Expired lease plus a write between timestamp check and primary write can lose an update",
+      "status": "observed_as_expected",
+      "evidence": {
+        "interleaved": true,
+        "otherWriterReturned": true,
+        "staleWriterReturned": true,
+        "baselineGem": 5,
+        "otherWriterGem": 25,
+        "lastWriterGem": 15,
+        "persistentGem": 15,
+        "conditionalContractValueIfIndependentAddsPreserved": 35,
+        "contractValueScope": "35 assumes preserving independent +10 and +20 commands from initial 5. Actual reward commands were not executed; the test assigns candidate snapshots 15 and 25.",
+        "schedule": "A reads old checksum; B commits; A writes stale candidate. Actual tabLock lease expiry is included; storage-event delivery is intentionally deferred."
+      }
+    }
+  ]
+}

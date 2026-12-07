@@ -1,0 +1,27 @@
+{
+  "public_head": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+  "source_manifest": "public_source_manifest.json",
+  "scope": "Read-only byte and source comparison. No gameplay or storage operation executed.",
+  "boundaries": [
+    {
+      "name": "save.js including writeMetaSafe and applyImport",
+      "same_bytes": true,
+      "sha256": "2e4e4d1042ce3238f5c57660cbf1a8ba5dd40e1cc0e0c9dc3cfce8d6483b2ba7"
+    },
+    {
+      "name": "sec_save.js",
+      "same_bytes": true,
+      "sha256": "af1d7c0d21054f299b82c202e6fc7d5a464b176b5dc58c48c7b8262d005d8989"
+    },
+    {
+      "name": "game store declaration through profile declarations",
+      "same_bytes": true,
+      "sha256": "37f70187a455b1fd75797b4ccaa0dc753d2dfda4fbda3bce8362505d4387ae0b"
+    },
+    {
+      "name": "saveMeta declaration",
+      "same_bytes": true,
+      "sha256": "20f6a0b72a6bdea84907640847dbbb146015248d82a423cef83a1e563ecd32e3"
+    }
+  ]
+}

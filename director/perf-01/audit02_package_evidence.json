@@ -1,0 +1,102 @@
+{
+  "receiptType": "AUDIT01-inclusive AUDIT02 replacement patch, assets and supplied test reports; not a latest whole game tree",
+  "baseClaim": "5465668 + Integration1",
+  "targetClaim": "c14-hero ecd9753 or newer, NOT received or tested",
+  "approvalClaim": "review only",
+  "codeTargetCount": 4,
+  "operationCount": 20,
+  "assetsCount": 33,
+  "dependencyCount": 7,
+  "manifestFilesChecked": 54,
+  "manifestFilesAllHashMatch": true,
+  "manifestSha256": "b2cca5ca7ff2ff02e737460d70ce0b2de471ea25341d5afa8c8bd8e3c043904e",
+  "changesSha256": "4d17fe469a7119fa1af755e30699764adb92826669ac972afe61344ed945cf7f",
+  "privateC14WholeTreeReceived": false,
+  "W06WholeTreeReceived": false,
+  "Q04ExactDeltaReceived": false,
+  "presentationReferenceMatchesDeclaredCandidate": true,
+  "suppliedReportScope": {
+    "rerunHere": false,
+    "parityBuilds": [
+      "original",
+      "audit",
+      "candidate"
+    ],
+    "scenarios": 8,
+    "internalConsistency": [
+      {
+        "scenario": "1-false-false",
+        "sameHash": true,
+        "sameHits": true,
+        "sameEnd": true,
+        "noErrors": true
+      },
+      {
+        "scenario": "1-false-true",
+        "sameHash": true,
+        "sameHits": true,
+        "sameEnd": true,
+        "noErrors": true
+      },
+      {
+        "scenario": "1-true-false",
+        "sameHash": true,
+        "sameHits": true,
+        "sameEnd": true,
+        "noErrors": true
+      },
+      {
+        "scenario": "1-true-true",
+        "sameHash": true,
+        "sameHits": true,
+        "sameEnd": true,
+        "noErrors": true
+      },
+      {
+        "scenario": "3-false-false",
+        "sameHash": true,
+        "sameHits": true,
+        "sameEnd": true,
+        "noErrors": true
+      },
+      {
+        "scenario": "3-false-true",
+        "sameHash": true,
+        "sameHits": true,
+        "sameEnd": true,
+        "noErrors": true
+      },
+      {
+        "scenario": "3-true-false",
+        "sameHash": true,
+        "sameHits": true,
+        "sameEnd": true,
+        "noErrors": true
+      },
+      {
+        "scenario": "3-true-true",
+        "sameHash": true,
+        "sameHits": true,
+        "sameEnd": true,
+        "noErrors": true
+      }
+    ],
+    "soakDone": false,
+    "soakReleased": null,
+    "notProofOfDeviceAcceptance": true
+  },
+  "contextComparisonCounts": {
+    "r4": {
+      "old_context_exact_once": 11,
+      "context_diverged": 5,
+      "not_in_local_source_capture": 4
+    },
+    "public_play": {
+      "old_context_exact_once": 13,
+      "context_diverged": 3,
+      "not_in_local_source_capture": 4
+    }
+  },
+  "originalCodeExecuted": false,
+  "patchApplied": false
+}

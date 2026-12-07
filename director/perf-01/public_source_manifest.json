@@ -1,0 +1,207 @@
+{
+  "head": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+  "scope": "All23 play/ JavaScript source files, external root av.js and play/index.html. Assets not downloaded. No browser/device execution.",
+  "files": [
+    {
+      "path": "play/ava.js",
+      "blob": "5a9e87c850e6ba96a89eb6189f2d999dac04bc32",
+      "bytes": 14881,
+      "sha256": "50c51e226b2a37670ff4173ef3bd2445089c5076bb2986d0a9e0b847f095804c",
+      "r4_same_bytes": false,
+      "local_file": "public_play/ava.js"
+    },
+    {
+      "path": "play/char.js",
+      "blob": "fb2041b9d991940951865d293d08f79c29e320da",
+      "bytes": 16011,
+      "sha256": "3e2d324b66b7002a7be0bdc4502c093674ebf61ddefba7221eed565efe09b174",
+      "r4_same_bytes": true,
+      "local_file": "public_play/char.js"
+    },
+    {
+      "path": "play/data.js",
+      "blob": "501621ec56798f0a1c32e80263bea274fb8a1876",
+      "bytes": 59550,
+      "sha256": "329cebaab70524b5f731f125b714930211eb1a7295ec0a947a116917f9d646f9",
+      "r4_same_bytes": false,
+      "local_file": "public_play/data.js"
+    },
+    {
+      "path": "play/eq.js",
+      "blob": "521f7be674dcdf360d510e84433932b2fa8a5a24",
+      "bytes": 7747,
+      "sha256": "3338d3f6ebab053196f2197d77c2e7c66256636769f9543e7d15631648ce9b00",
+      "r4_same_bytes": false,
+      "local_file": "public_play/eq.js"
+    },
+    {
+      "path": "play/fin_core.js",
+      "blob": "80d18a9d10439f7095e2cbd51ae6c62839409d1b",
+      "bytes": 5379,
+      "sha256": "1ca57ff71c637ac9f2f973f71b42531b1110260695296658222c7311db41fa26",
+      "r4_same_bytes": true,
+      "local_file": "public_play/fin_core.js"
+    },
+    {
+      "path": "play/forge.js",
+      "blob": "83c41cdb225d0dd33701217dfc4d013550700301",
+      "bytes": 7766,
+      "sha256": "1143e6235aa46b572b646effe8b02b2d5690b16fc09ad7ba8b256b5ddd30bbcb",
+      "r4_same_bytes": true,
+      "local_file": "public_play/forge.js"
+    },
+    {
+      "path": "play/ftue.js",
+      "blob": "8d9248d6ac1ae6ddafecdcff9934976163ef4bbe",
+      "bytes": 17444,
+      "sha256": "d769ce36f98a85a5af5caa00d76da7a7eecc3c630f4688e7ebb34d23fdc25cca",
+      "r4_same_bytes": false,
+      "local_file": "public_play/ftue.js"
+    },
+    {
+      "path": "play/game.js",
+      "blob": "9043d21edc87fab635e848a5747f0de33fa82f06",
+      "bytes": 241741,
+      "sha256": "d400449a1583257a2bce90feba671c21bb282636e970e9731d27eaeb2a71f6d4",
+      "r4_same_bytes": false,
+      "local_file": "public_play/game.js"
+    },
+    {
+      "path": "play/grow.js",
+      "blob": "14e25de9771dc93d2669a1b24533cc4c20f01d5e",
+      "bytes": 8479,
+      "sha256": "2a72e4436bbae73a6de1b104e0fb62e81e86fdab171d42b3f6489740ccc11c69",
+      "r4_same_bytes": false,
+      "local_file": "public_play/grow.js"
+    },
+    {
+      "path": "play/hall.js",
+      "blob": "fa70bf83184379cf34dc0e9b494f491cd3e2e4e6",
+      "bytes": 12950,
+      "sha256": "a19798ab7ec8b00dd9d56661149e75d14062f415c85b761c480e1ab9effc5bc8",
+      "r4_same_bytes": false,
+      "local_file": "public_play/hall.js"
+    },
+    {
+      "path": "play/home.js",
+      "blob": "c1191ea4e0937c105f337c886d6cf0f37d3d9ca0",
+      "bytes": 133352,
+      "sha256": "9ffc45d61f4f3773c08c8ef14a99610fb3a321b6c87eb805034c27530dcd2043",
+      "r4_same_bytes": false,
+      "local_file": "public_play/home.js"
+    },
+    {
+      "path": "play/look.js",
+      "blob": "65be01ee332c4c5662e207827c8ac8e9e1c37752",
+      "bytes": 3359,
+      "sha256": "37e1ecc028712b643d481e39b9af62acfb369cdcecc248e267f7e98044eb1888",
+      "r4_same_bytes": false,
+      "local_file": "public_play/look.js"
+    },
+    {
+      "path": "play/play.js",
+      "blob": "291262fda66f7c63f6aa1c8375e563570207e5ff",
+      "bytes": 1968,
+      "sha256": "997e170ef357abaa1f6b796c8d8ae57d1bd782dd4ed933b69bb2d785d0866cc7",
+      "r4_same_bytes": null,
+      "local_file": "public_play/play.js"
+    },
+    {
+      "path": "play/save.js",
+      "blob": "bfbdcbe074ca574e511be415723fc564eed8ccc8",
+      "bytes": 12309,
+      "sha256": "2e4e4d1042ce3238f5c57660cbf1a8ba5dd40e1cc0e0c9dc3cfce8d6483b2ba7",
+      "r4_same_bytes": true,
+      "local_file": "public_play/save.js"
+    },
+    {
+      "path": "play/sec_save.js",
+      "blob": "e5c58f118cbadaf4a760aec0d43bc8f95b3de438",
+      "bytes": 3862,
+      "sha256": "af1d7c0d21054f299b82c202e6fc7d5a464b176b5dc58c48c7b8262d005d8989",
+      "r4_same_bytes": true,
+      "local_file": "public_play/sec_save.js"
+    },
+    {
+      "path": "play/tb.js",
+      "blob": "8554412dfdcb909e5b3e7c377040af884ba689cc",
+      "bytes": 19511,
+      "sha256": "83bf1e3bc35f829e9f5fe63ad56b15c9c02c12db96c7a6b628f7e4d09b498e4f",
+      "r4_same_bytes": true,
+      "local_file": "public_play/tb.js"
+    },
+    {
+      "path": "play/ufx.js",
+      "blob": "31b02e4177e7a6d88d300cd010b2b96b8c26f90b",
+      "bytes": 7085,
+      "sha256": "c4259ebe9f9038d68291f5998692c56f5529b358923aaa1a6ba296da17695b2c",
+      "r4_same_bytes": true,
+      "local_file": "public_play/ufx.js"
+    },
+    {
+      "path": "play/ui.js",
+      "blob": "577bc63f2ca41468f8ff862e0e34811f92cf5700",
+      "bytes": 7103,
+      "sha256": "54ced93cdb62f6d62f82f84b0bf40e8ce4806f7141d017b268ff590395a5443f",
+      "r4_same_bytes": true,
+      "local_file": "public_play/ui.js"
+    },
+    {
+      "path": "play/ult_adapter.js",
+      "blob": "010f48ec58cd14a7f0c9c1340f7af238771c1f44",
+      "bytes": 969,
+      "sha256": "6fe3524278c060f0e9389750c7d32f598ea6165e39dabeda8d3d9d94f00af170",
+      "r4_same_bytes": true,
+      "local_file": "public_play/ult_adapter.js"
+    },
+    {
+      "path": "play/ult_registry.js",
+      "blob": "76c0dfcdffdf404cb0b8b3aeebf12441bdca4ce3",
+      "bytes": 43262,
+      "sha256": "433d30606b5b9382128930ff2e7389ea3ba9d2635b0c50778ebb1626fa877292",
+      "r4_same_bytes": true,
+      "local_file": "public_play/ult_registry.js"
+    },
+    {
+      "path": "play/ult_remaster.js",
+      "blob": "a8f8c8841d01cb07a2c8803927fefe6fc9e42c0c",
+      "bytes": 5367,
+      "sha256": "7efc911fcba6101f574ff4a337b4ea96e464336991cfe952c863050d540396ae",
+      "r4_same_bytes": true,
+      "local_file": "public_play/ult_remaster.js"
+    },
+    {
+      "path": "play/ult_six.js",
+      "blob": "e3ec9da63e7e2c855f083ca0e7f4e1fc64e76848",
+      "bytes": 6918,
+      "sha256": "e3e4fed758cbd87558fcdfbee98d82cc9bb9e602a9517b14bb7279f12840014e",
+      "r4_same_bytes": true,
+      "local_file": "public_play/ult_six.js"
+    },
+    {
+      "path": "play/ult_six_registry.js",
+      "blob": "948aa27dec1298d61cdc990c0d757eef890ccfe4",
+      "bytes": 1676,
+      "sha256": "45f2dfcd58d0cfa807ac11cba43271721168cb3466921f8f29b6b1ec5b4af962",
+      "r4_same_bytes": true,
+      "local_file": "public_play/ult_six_registry.js"
+    },
+    {
+      "path": "av.js",
+      "blob": "936e338b62cdaff2610535e6286e9a162b5e4fdd",
+      "bytes": 18370,
+      "sha256": "b110fff44f4578a7e6585af3160f49d6a1e0ce599656d1066b0435b7567dc051",
+      "r4_same_bytes": true,
+      "local_file": "public_play/av.js"
+    },
+    {
+      "path": "play/index.html",
+      "blob": "227041f4255b4083c05e6eebe62ff620ded7b64a",
+      "bytes": 71863,
+      "sha256": "00c595a182986dd7a716a871d839e0a74c7002a5bb51528f1dee01f298948b07",
+      "r4_same_bytes": false,
+      "local_file": "public_play/index.html"
+    }
+  ],
+  "local_layout": "Flat public_play/ source capture for static/VM inspection. Original repository paths are recorded per entry; binary assets and served application layout are not reconstructed."
+}

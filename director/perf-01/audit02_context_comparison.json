@@ -1,0 +1,447 @@
+{
+  "method": "Read-only exact substring counts against unchanged captured source; UTF-8-SIG and universal-newline decoding matches stage.py. No source execution, patch application, or semantic equivalence claim. The four motion operations are outside the local captured build, with index loader checked separately.",
+  "comparisons": [
+    {
+      "basis": "r4",
+      "file": "beta/game.js",
+      "localFileExists": true,
+      "fileSha256": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693",
+      "manifestBaseMatch": false,
+      "manifestCandidateMatch": false,
+      "ops": [
+        {
+          "op": "base line 29",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 432",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 515",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 552",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 564",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 714",
+          "oldCount": 0,
+          "newCount": 0,
+          "classification": "context_diverged",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 723",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 738",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 756",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 932",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 1321",
+          "oldCount": 0,
+          "newCount": 0,
+          "classification": "context_diverged",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 1372",
+          "oldCount": 0,
+          "newCount": 0,
+          "classification": "context_diverged",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 1424",
+          "oldCount": 0,
+          "newCount": 0,
+          "classification": "context_diverged",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 1529",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": true,
+          "newContainedInOld": false
+        }
+      ]
+    },
+    {
+      "basis": "r4",
+      "file": "beta/hall.js",
+      "localFileExists": true,
+      "fileSha256": "935f1fc8005e2c351237df7341bdb04b870622cc7e5d8cd2260acd8ae1cd4d09",
+      "manifestBaseMatch": false,
+      "manifestCandidateMatch": false,
+      "ops": [
+        {
+          "op": "base line 23",
+          "oldCount": 0,
+          "newCount": 0,
+          "classification": "context_diverged",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        }
+      ]
+    },
+    {
+      "basis": "r4",
+      "file": "beta/motion/presentation.js",
+      "localFileExists": false,
+      "fileSha256": null,
+      "manifestBaseMatch": false,
+      "manifestCandidateMatch": false,
+      "ops": [
+        {
+          "op": "base line 1",
+          "oldCount": null,
+          "newCount": null,
+          "classification": "not_in_local_source_capture",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 17",
+          "oldCount": null,
+          "newCount": null,
+          "classification": "not_in_local_source_capture",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 26",
+          "oldCount": null,
+          "newCount": null,
+          "classification": "not_in_local_source_capture",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 42",
+          "oldCount": null,
+          "newCount": null,
+          "classification": "not_in_local_source_capture",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        }
+      ]
+    },
+    {
+      "basis": "r4",
+      "file": "beta/ult_registry.js",
+      "localFileExists": true,
+      "fileSha256": "433d30606b5b9382128930ff2e7389ea3ba9d2635b0c50778ebb1626fa877292",
+      "manifestBaseMatch": true,
+      "manifestCandidateMatch": false,
+      "ops": [
+        {
+          "op": "u45 route",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        }
+      ]
+    },
+    {
+      "basis": "public_play",
+      "file": "beta/game.js",
+      "localFileExists": true,
+      "fileSha256": "d400449a1583257a2bce90feba671c21bb282636e970e9731d27eaeb2a71f6d4",
+      "manifestBaseMatch": false,
+      "manifestCandidateMatch": false,
+      "ops": [
+        {
+          "op": "base line 29",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 432",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 515",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 552",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 564",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 714",
+          "oldCount": 0,
+          "newCount": 0,
+          "classification": "context_diverged",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 723",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 738",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 756",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 932",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 1321",
+          "oldCount": 0,
+          "newCount": 0,
+          "classification": "context_diverged",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 1372",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 1424",
+          "oldCount": 0,
+          "newCount": 0,
+          "classification": "context_diverged",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 1529",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": true,
+          "newContainedInOld": false
+        }
+      ]
+    },
+    {
+      "basis": "public_play",
+      "file": "beta/hall.js",
+      "localFileExists": true,
+      "fileSha256": "a19798ab7ec8b00dd9d56661149e75d14062f415c85b761c480e1ab9effc5bc8",
+      "manifestBaseMatch": true,
+      "manifestCandidateMatch": false,
+      "ops": [
+        {
+          "op": "base line 23",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        }
+      ]
+    },
+    {
+      "basis": "public_play",
+      "file": "beta/motion/presentation.js",
+      "localFileExists": false,
+      "fileSha256": null,
+      "manifestBaseMatch": false,
+      "manifestCandidateMatch": false,
+      "ops": [
+        {
+          "op": "base line 1",
+          "oldCount": null,
+          "newCount": null,
+          "classification": "not_in_local_source_capture",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 17",
+          "oldCount": null,
+          "newCount": null,
+          "classification": "not_in_local_source_capture",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 26",
+          "oldCount": null,
+          "newCount": null,
+          "classification": "not_in_local_source_capture",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        },
+        {
+          "op": "base line 42",
+          "oldCount": null,
+          "newCount": null,
+          "classification": "not_in_local_source_capture",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        }
+      ]
+    },
+    {
+      "basis": "public_play",
+      "file": "beta/ult_registry.js",
+      "localFileExists": true,
+      "fileSha256": "433d30606b5b9382128930ff2e7389ea3ba9d2635b0c50778ebb1626fa877292",
+      "manifestBaseMatch": true,
+      "manifestCandidateMatch": false,
+      "ops": [
+        {
+          "op": "u45 route",
+          "oldCount": 1,
+          "newCount": 0,
+          "classification": "old_context_exact_once",
+          "oldContainedInNew": false,
+          "newContainedInOld": false
+        }
+      ]
+    }
+  ],
+  "basisMapping": {
+    "r4": "R4 www/<path after beta/>",
+    "public_play": "Pinned public_play/<path after beta/> capture; no assumption about uncaptured repository files"
+  },
+  "indexLoaderChecks": {
+    "r4": {
+      "presentationJsMention": false,
+      "motionPathMention": false
+    },
+    "public_play": {
+      "presentationJsMention": false,
+      "motionPathMention": false
+    }
+  },
+  "counts": {
+    "r4": {
+      "old_context_exact_once": 11,
+      "context_diverged": 5,
+      "not_in_local_source_capture": 4
+    },
+    "public_play": {
+      "old_context_exact_once": 13,
+      "context_diverged": 3,
+      "not_in_local_source_capture": 4
+    }
+  },
+  "classificationLimits": {
+    "old_context_exact_once": "Exact old text remains; candidate change can be reviewed at this context, not an integration approval.",
+    "new_context_exact_once": "Exact new text only. Does not prove equivalent logic elsewhere.",
+    "context_diverged": "Both exact text forms absent, requiring manual conflict review; not proof of semantic incompatibility.",
+    "not_in_local_source_capture": "No corresponding file in this local capture. R4 full package and public index loader scope are distinguished."
+  },
+  "staticStageCaveats": {
+    "stageExecuted": false,
+    "patchApplied": false,
+    "operationWithOldContainedInNew": "beta/game.js / base line 1529",
+    "oldOccurrencesInsideNew": 1,
+    "stageChecksOldBeforeNew": true,
+    "perOperationRepeatSafetyNotGuaranteed": true,
+    "manifestCodeFullFileHashesNotEnforcedByStage": true,
+    "packageInstruction": "AUDIT02 replaces/includes AUDIT01. Do not apply both. If AUDIT01 is already applied, review incremental.diff on a separate copy."
+  }
+}

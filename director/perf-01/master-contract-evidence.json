@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "date": "2026-12-07",
-  "sourceDocsBaseCommit": "66ab6b4d6ad1e5d2fc51da7593470c34cddf6434",
+  "sourceDocsBaseCommit": "22c9c15fd6455b47970e4f5be225c8ab40aa3b78",
   "sourcePackage": {
     "name": "NyamNyam_Combined_Test_R4_1207.zip",
     "sha256": "52f73d178375af484168e7021b464365477528b45b772a85f77cdbcac700fea8",
@@ -21,11 +21,12 @@
     "r4ActivationSignatureEvents": 22736
   },
   "notTested": [
-    "Latest integrated c14/W06/Q04/AUDIT candidate",
-    "Real storage durability and Android interruption",
-    "Full combat, actual DPS, win rate, fun, performance",
-    "New exchange prices and obtainable free progression time",
-    "C-air implementation, balance, automation or UI"
+    "Latest integrated private c14/Q04 source candidate and receiver execution",
+    "Real browser storage transaction durability, OS interruption, Android and actual concurrent windows",
+    "Full combat, real DPS, win rate, fun, target travel/control and performance",
+    "Normal free account income, same-run survival and new exchange prices/progression time",
+    "C-air game integration (current fixture rejected), or explicit Azure seven-slot prototype implementation/balance",
+    "All new art approval, actual screen connection or 40 complete appearances"
   ],
   "rawActivationReproducible": {
     "file": "r4_activation_results.json",
@@ -39,10 +40,17 @@
     "node director/perf-01/check_weather_pressure.cjs",
     "node director/perf-01/probe_r4_activation.cjs SOURCE_WWW",
     "node director/perf-01/summarize_activation.cjs",
-    "node director/perf-01/probe_r4_automation.cjs SOURCE_WWW"
+    "node director/perf-01/probe_r4_automation.cjs SOURCE_WWW",
+    "node director/perf-01/probe_storage_failures.cjs R4_WWW R4_OUTPUT_JSON",
+    "node director/perf-01/probe_storage_failures.cjs PUBLIC_WWW PUBLIC_OUTPUT_JSON",
+    "node director/perf-01/probe_r4_taegeuk_routes.cjs R4_WWW OUTPUT_DIR PUBLIC_WWW PUBLIC_MANIFEST",
+    "node director/perf-01/check_air_lane.cjs",
+    "node director/perf-01/probe_air_cost.cjs R4_WWW",
+    "node director/perf-01/summarize_air_cost.cjs",
+    "node director/perf-01/compare_rules.cjs R4_WWW PUBLIC_WWW"
   ],
   "inputLimits": {
-    "nextWorkBytes": 15316,
+    "nextWorkBytes": 13535,
     "referencePerFileMaxBytes": 20000,
     "nextWorkTargetMaxBytes": 16000,
     "combinedInputMaxCharacters": 32000,
@@ -53,9 +61,9 @@
   "files": [
     {
       "path": "director/PROJECT-CONTEXT.md",
-      "bytes": 28343,
-      "sha256": "bc8f153b104feaf58b8b4b7612dd593e3052065ee7e8df8e418cea781ba857d0",
-      "gitBlobSha1": "1e0d9e5466a50911ba3d4e72648ac7309a6f8e67"
+      "bytes": 32510,
+      "sha256": "de0b2b860eb2398a138b1e927196889f9bde2ed509aa56e1969705a803013c2e",
+      "gitBlobSha1": "6c4f50c860195d2a1d213777af371b6a8cf69fd4"
     },
     {
       "path": "director/perf-01/activation_digest.json",
@@ -64,16 +72,88 @@
       "gitBlobSha1": "ce218811b1a08e69d320a0c5ebdbb4e228f4ace9"
     },
     {
+      "path": "director/perf-01/air_cost_digest.json",
+      "bytes": 61485,
+      "sha256": "49009c5b2628b1b50f7d52890a0bef7088f0b5211a6c4652ce22f9d53e81e280",
+      "gitBlobSha1": "b2a71611968d04d04406b62910b6907a28b7593a"
+    },
+    {
+      "path": "director/perf-01/air_lane_boundary_results.json",
+      "bytes": 2358,
+      "sha256": "97c400b6dc63022d6a0d68fa9b690bee0e7237b804ff3891ef0060fd6e960194",
+      "gitBlobSha1": "a3b840159cc20e503411f33ddfddcc49960a43f2"
+    },
+    {
+      "path": "director/perf-01/air_lane_model.cjs",
+      "bytes": 4434,
+      "sha256": "1ff41a10a3a1a922970fb4a62a1d44c749cefbcd372511effbde490407578924",
+      "gitBlobSha1": "e476b528445ce37e6c1f0b3b5b6e62bcc44d8421"
+    },
+    {
+      "path": "director/perf-01/approved_targets_evidence.json",
+      "bytes": 2412,
+      "sha256": "1af79e0ef437e0e43c04044cb97067e2b88155dc20ff80630ea5ded74fa233d0",
+      "gitBlobSha1": "9b733e8aceae1553bf5eae46ed4d2f840caa3312"
+    },
+    {
+      "path": "director/perf-01/audit02_container_evidence.json",
+      "bytes": 1056,
+      "sha256": "b9b202218ce6423cf4a641d130e998f65ec33b6c49209f5be39b6c2c1dcaefa5",
+      "gitBlobSha1": "c2c643c6b6f8cd2f9e336f041ac087478826a8fb"
+    },
+    {
+      "path": "director/perf-01/audit02_context_comparison.json",
+      "bytes": 13575,
+      "sha256": "35f9efaf476a828bed6db36f5d86489bb3c5b4b8ab36948510021f3f697771eb",
+      "gitBlobSha1": "03fc569bb37348fdfd4ca04868e4e598730ea0a2"
+    },
+    {
+      "path": "director/perf-01/audit02_decryption_evidence.json",
+      "bytes": 677,
+      "sha256": "839b30af051065d058550dd39fc91807d30097b03499e35c08dd3490c9fb25a0",
+      "gitBlobSha1": "7d7d6b750257d7f7859134d8f847e3d276d6e26d"
+    },
+    {
+      "path": "director/perf-01/audit02_package_evidence.json",
+      "bytes": 2642,
+      "sha256": "b4397bc596f9cc17171b3092be7fa8d0f9b1cf1e8d934af47628b06162cbe907",
+      "gitBlobSha1": "a3af90f65fe116ec850b85940259e05efd86dffa"
+    },
+    {
       "path": "director/perf-01/boundary_results.json",
       "bytes": 4615,
       "sha256": "5bd2ca2feaf86584df5f8ea2a2bf75913710c3cc57d4f3ab3d840045b3f29795",
       "gitBlobSha1": "001d62f7c62b0b6113e31161400cbff622e716a3"
     },
     {
+      "path": "director/perf-01/check_air_lane.cjs",
+      "bytes": 5042,
+      "sha256": "bda0f2b4fae5599acd2db57c08815b71de9e26df17cef57a0d9a8f71e5eb1322",
+      "gitBlobSha1": "7d0d8a1f19e12c6c10485f4c578fac68d4c2df83"
+    },
+    {
+      "path": "director/perf-01/check_air_reservation.cjs",
+      "bytes": 5663,
+      "sha256": "daed56eec77f547d5df1479cd39be95f42036a42818d708783f5e1d95ff64b2a",
+      "gitBlobSha1": "cb96cf871f845ef54a15cdd884eeb356a97e119a"
+    },
+    {
       "path": "director/perf-01/check_weather_pressure.cjs",
       "bytes": 14307,
       "sha256": "79c09431a46c8578ccd1a29230f39d8dee4941da75ab03f55be2546c5cf78d5b",
       "gitBlobSha1": "d94fd9959e9fe0408ee0ef11dad5f2947180c98b"
+    },
+    {
+      "path": "director/perf-01/compare_rules.cjs",
+      "bytes": 2211,
+      "sha256": "5661e127f0a77f03ced42cfaf17137a140680171a89529ac5900db960d464ed5",
+      "gitBlobSha1": "68ff93a4214062a539e7284765089b1fd98bc35f"
+    },
+    {
+      "path": "director/perf-01/probe_air_cost.cjs",
+      "bytes": 13138,
+      "sha256": "e400aa018fc217233f3f07311f16f836be4d38cf9d474f246ba3fc01a4b20401",
+      "gitBlobSha1": "89b06e3e529473acf731e219e1001a7ed3c08408"
     },
     {
       "path": "director/perf-01/probe_r4_activation.cjs",
@@ -92,6 +172,30 @@
       "bytes": 8489,
       "sha256": "547c021999266aa54e29f4edbff85742968e34e55549b5a79421b892f81e96d3",
       "gitBlobSha1": "1586001eb8fff9ccb798db9550af1f1684961278"
+    },
+    {
+      "path": "director/perf-01/probe_r4_taegeuk_routes.cjs",
+      "bytes": 25521,
+      "sha256": "7e6a164999069d9f5cd909dfe3f9bc9ea4768272dd2ee81715a4d0bf4802a106",
+      "gitBlobSha1": "19e8d8280e2e55a9c2d523fee1ba8c1c619e1d7f"
+    },
+    {
+      "path": "director/perf-01/probe_storage_failures.cjs",
+      "bytes": 12712,
+      "sha256": "9b5809e4e3d3fb6aabe893287ad7e7764bd5f10386b7ff5688604fc23e487f5a",
+      "gitBlobSha1": "3fbba6e671486fed4db2766e02f4cb96c6d68ecc"
+    },
+    {
+      "path": "director/perf-01/public_play_storage_failures.json",
+      "bytes": 5515,
+      "sha256": "1568eb583b08be3d0f4a69eb2290d221d0711cbe07d124774d03dbe43c1070d2",
+      "gitBlobSha1": "058865fd83b3d26e9b4b0fa4e199152acaace1e9"
+    },
+    {
+      "path": "director/perf-01/public_source_manifest.json",
+      "bytes": 7438,
+      "sha256": "19ae2a54f9ff6aa9267de6c0d3f316974ad2c4cd4514bfdfddb7f7df7e6d0716",
+      "gitBlobSha1": "7d5e2d3699ff425df161e6fb190ef0b60de8e7cd"
     },
     {
       "path": "director/perf-01/r4-customization-observations.json",
@@ -124,10 +228,52 @@
       "gitBlobSha1": "5afa1b2c832f6ecf8405ade0ca720a813c265701"
     },
     {
+      "path": "director/perf-01/r4_storage_failures.json",
+      "bytes": 5493,
+      "sha256": "1b3a9cd6ac7bbd655eaa4fc5f4fb45a4ee07fbe6f00512a667fb226854838821",
+      "gitBlobSha1": "65781c267ec770edc4f784c96ec76aee1469b3b2"
+    },
+    {
+      "path": "director/perf-01/r4_taegeuk_actions.csv",
+      "bytes": 174648,
+      "sha256": "8eaa438f708195609633bd9e1568cf43435c5847d4f17b7d15e5ddafade95b6d",
+      "gitBlobSha1": "19aea210f11b291227e7d9049331a05e9480e4ca"
+    },
+    {
+      "path": "director/perf-01/r4_taegeuk_route_digest.json",
+      "bytes": 77208,
+      "sha256": "2579737f97ed1d38d93833d45d5880ba1c00f60c3531ff1c8676ec7568d2b34a",
+      "gitBlobSha1": "f02f337c11d3733958efc1163b7ae30fdaeb357f"
+    },
+    {
+      "path": "director/perf-01/receipt_evidence.json",
+      "bytes": 7607,
+      "sha256": "1d2e7b620c60d575c3f1cdc86ceec7616c3106852a3036e731c840f8206c73a9",
+      "gitBlobSha1": "9d69015dda0073acf47710cc5f9b7acf5cd7d8d5"
+    },
+    {
+      "path": "director/perf-01/rule_comparison_results.json",
+      "bytes": 3051,
+      "sha256": "98ad9238017c262ace41b73aa027e211ef48b2ef2f581475c4f8710f063c46e2",
+      "gitBlobSha1": "189e2905d89851a073103e6bcbcab07bba2c028d"
+    },
+    {
+      "path": "director/perf-01/save_boundary_comparison.json",
+      "bytes": 922,
+      "sha256": "4572c0160f633225897085b537adf50fe797fe8dfbd3c33c2fccd6801a335d9a",
+      "gitBlobSha1": "8e83faeb10908fe388cb6fda8f01d4ad75673dcb"
+    },
+    {
       "path": "director/perf-01/summarize_activation.cjs",
       "bytes": 2410,
       "sha256": "a55f56582ae4cc74fea4653b9a75daf8fe721bdc097c5522e6ce5cda940f85d2",
       "gitBlobSha1": "f93527542842e20ad6b0293bdc7a29f810ce4b1a"
+    },
+    {
+      "path": "director/perf-01/summarize_air_cost.cjs",
+      "bytes": 2345,
+      "sha256": "eeeca650a62b8f80b0bb6c432bea3cd77d7c4231430296acfb8fe7c3cff7a3c0",
+      "gitBlobSha1": "964d4371616ca10b58e0c5e91bb524e536a9602b"
     },
     {
       "path": "director/perf-01/weather_pressure_model.cjs",
@@ -137,33 +283,164 @@
     },
     {
       "path": "director/reports/ART-DIRECTION.md",
-      "bytes": 42256,
-      "sha256": "4e6a182dd6d32c5407e0eaed430fd861efcdae6bf68c2a754fc849772f09b632",
-      "gitBlobSha1": "42def3c052a42774f430bc72377e081fdc396bf3"
+      "bytes": 94964,
+      "sha256": "2ad54ea2999ebe883d8845e9942f788388de1fa5e9b8228a5f83b82c3c136cf5",
+      "gitBlobSha1": "f5e36bfc7f546e467e01149a0416c4dc2d93bb72"
     },
     {
       "path": "director/reports/HERO-01.md",
-      "bytes": 26632,
-      "sha256": "7d85c9b387a50b129aac7cb9afbf6d080504cebd5a798cb48da2f67aa6d4ed3b",
-      "gitBlobSha1": "61d36a0477fba38bf9d2c1f82ef2e18b1cf7fff6"
+      "bytes": 28748,
+      "sha256": "f3d476874aea8b1f4bf4c50605188e10595c4ed0ac105239092b33187088d02e",
+      "gitBlobSha1": "0b04b93edb1012bb23a19e5ec4d214b24508206b"
     },
     {
       "path": "director/reports/MASTER-CHECKLIST.md",
-      "bytes": 23484,
-      "sha256": "0deaff5a616bf314fd669778a78d0625e086a683337b6653adeed70a6e34df14",
-      "gitBlobSha1": "bf1a2652500ff0edf37309dc0d72934c218ea0a4"
+      "bytes": 25980,
+      "sha256": "e3effe7026a2945aaf464f5675449526d4db9aa9c1f41e790497f44a154a75bc",
+      "gitBlobSha1": "7edcd5a71a42f2e228044d3993283fc150bede3e"
     },
     {
       "path": "director/reports/NEXT-WORK.md",
-      "bytes": 15316,
-      "sha256": "dd3a39b3e539d3ae9f7fdb5c3165e58a1722e34f9df61422fe0380de575cffaf",
-      "gitBlobSha1": "26f5902cba3311859164d06075b6fcfc8e0fc04f"
+      "bytes": 13535,
+      "sha256": "330eb211339a9d14b376b83be1564c714a98556737c4e1228b08f14e904990fb",
+      "gitBlobSha1": "e8e44a45c2ee24c4b2b32f0892a7e69f8b908e84"
     },
     {
       "path": "director/reports/PRODUCT-DIRECTION-20261207.md",
-      "bytes": 82795,
-      "sha256": "3803c6ce73685fbef80bdb1ee3bcf526382cef091b8bdd640f806d5f220c5b95",
-      "gitBlobSha1": "96cfde79ae8ef374ebcdced5923228b01cca3942"
+      "bytes": 110560,
+      "sha256": "ccba8d5686a44f90741ae5ce6a6e4a54b5166735f856ebde93ac5e1a638960c6",
+      "gitBlobSha1": "7a3aec80c64651734093ca9b7fb41f5d3f140113"
     }
-  ]
+  ],
+  "previousEvidenceCommit": "14762fe12a042225c5f0c38b74a960fddaaa83dc",
+  "concurrentDirectorEvidencePreserved": {
+    "commits": [
+      "9339dc35ff6415d1d667300fbd9bb4dacd25155e",
+      "22c9c15fd6455b47970e4f5be225c8ab40aa3b78"
+    ],
+    "paths": [
+      "director/perf-01/check_air_reservation.cjs",
+      "director/reports/ART-DIRECTION.md"
+    ],
+    "scope": "Existing separate synthetic geometry report preserved; its 7435 assertions were not rerun in this phase and are not summed with actual combat observations."
+  },
+  "sourceSnapshots": {
+    "r4": {
+      "name": "NyamNyam_Combined_Test_R4_1207.zip",
+      "sha256": "52f73d178375af484168e7021b464365477528b45b772a85f77cdbcac700fea8",
+      "notRelease": true,
+      "isLatestC14": false
+    },
+    "publicPlay": {
+      "commit": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+      "sourceBuildCommit": "0d75b5ed5d6a6163144effa98b8080232b837eb2",
+      "capturedFiles": 25,
+      "assetsDownloaded": false,
+      "browserExecuted": false,
+      "buildKind": "family",
+      "saveNamespace": "p",
+      "isLatestPrivateC14": false
+    },
+    "audit02": {
+      "zipBytes": 11033665,
+      "zipSha256": "e54fea9c2a9cc5b34483c4b2b32b2ff6d2467912b1bf47ca3f5ee0fea415aa20",
+      "files": 55,
+      "manifestFilesHashMatched": 54,
+      "type": "AUDIT01-inclusive replacement patch bundle; not latest whole game",
+      "base": "5465668 + Integration1",
+      "gameApplied": false,
+      "scriptsExecuted": false,
+      "rawIncludedInCommit": false
+    },
+    "approvedTargets": {
+      "sha256": "50f7535e54aecd5f442601278328ff8b3c8e31e47c77471100cb38a83260abea",
+      "entries": 27,
+      "approvedHashes": 7,
+      "r4BytesMatchingApprovedHashes": 7,
+      "unresolvedHashes": 20,
+      "newApprovalGranted": false
+    }
+  },
+  "followupEvidence": {
+    "storage": {
+      "r4Scenarios": 12,
+      "publicScenarios": 12,
+      "sameStorageFunctions": true,
+      "unexpectedResultsEach": 0,
+      "method": "Actual function execution in synthetic Storage; controls and defects both included.",
+      "independentReview": "S12 limited to injected interleaving; 35 is conditional contract value, not executed reward result."
+    },
+    "taegeuk": {
+      "detailedProductionRoutes": 24,
+      "successfulDetailedRoutes": 24,
+      "additionalSeedRoutes": 96,
+      "successfulAdditionalSeedRoutes": 96,
+      "separateOwnershipCoinLockBlockers": 12,
+      "separateFragmentedQueuedOutcomes": 8,
+      "separateQueueRecoveryCases": 1,
+      "separateRewardArithmeticCases": 28,
+      "actionRows": 1944,
+      "accountCardsAndCoinsExogenous": true,
+      "freePlaySurvivalProven": false
+    },
+    "cAir": {
+      "controlledCostCases": 48,
+      "positiveCoreCases": 11,
+      "negativeCoreCases": 37,
+      "referenceReservationBoundaryChecks": 13,
+      "coreDamageIsRealDPS": false,
+      "decision": "Reject current 1.25/+20, two-exclusive-cell, one-cycle-arm fixture for adoption.",
+      "doesNotRejectAllEmptyCellMechanics": true
+    },
+    "integration": {
+      "auditOperations": 20,
+      "r4": {
+        "oldExactlyOnce": 11,
+        "newOnlyExactlyOnce": 0,
+        "neither": 5,
+        "fileNotCaptured": 4
+      },
+      "public": {
+        "oldExactlyOnce": 13,
+        "newOnlyExactlyOnce": 0,
+        "neither": 3,
+        "fileNotCaptured": 4
+      },
+      "staticContextIsSemanticMergeApproval": false,
+      "receiverAppliedConfirmed": false
+    }
+  },
+  "decisions": {
+    "storage": "Atomic command receipt plus indeterminate reconciliation; complete event, writer revision/epoch, guarded import/migration.",
+    "inventory": "Separate account ownership, board instances, consumable instances and protection; allow consumable duplicates.",
+    "goalState": "Separate first unlock, run creation/waiting and deployed; same-event resume and no second crafting cost.",
+    "cAir": "Current fixture rejected; retain A repair and explicit Azure seven-slot prototype as different scopes.",
+    "latestBase": "Do not overwrite divergent public/R4 trees; AUDIT02 replaces AUDIT01 and is not latest c14."
+  },
+  "azureExplicitPrototype": {
+    "rulesVersion": "azure-explicit-v1-prototype",
+    "contentRevision": 1,
+    "integratedDesign": "director/reports/ART-DIRECTION.md section 12",
+    "draftSourceSha256": "03c6ae078064386b81d416209ecb0607e0d69a46e21ffde19a806facde5ac7c5",
+    "slots": 7,
+    "gameCodeImplemented": false,
+    "combatOrBalanceTested": false,
+    "newRunsOnly": true,
+    "retroactiveCurrentCheckpointChanges": false,
+    "independentReview": "Runtime/event identity and resource-budget scope reviewed; source-loss RNG, first valid impact, pending-hit checkpoint and pure-boss loss clarified."
+  },
+  "rawFollowupReproducible": {
+    "taegeuk": {
+      "file": "r4_taegeuk_routes.json",
+      "bytes": 6078134,
+      "sha256": "607eb5e490a40eba2a7d27899ffa66a3b296bc1328d054ff92d26ccc10c8fa35",
+      "includedInCommit": false
+    },
+    "cAir": {
+      "file": "air_cost_results.json",
+      "bytes": 632073,
+      "sha256": "e16696a596b8852512be3b42a9c5036e5fa0c03980927fe7c8baf51fa1ad288f",
+      "includedInCommit": false
+    }
+  }
 }
