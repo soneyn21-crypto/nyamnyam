@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "date": "2026-12-07",
-  "sourceDocsBaseCommit": "17fada1276ffb3c2cfbf3d943fb4157dcbf7bf48",
+  "sourceDocsBaseCommit": "18a56fac90f6cfd835d70811935d2c3269d8db78",
   "sourcePackage": {
     "name": "NyamNyam_Combined_Test_R4_1207.zip",
     "sha256": "52f73d178375af484168e7021b464365477528b45b772a85f77cdbcac700fea8",
@@ -21,11 +21,12 @@
     "r4ActivationSignatureEvents": 22736
   },
   "notTested": [
-    "Latest integrated private c14/Q04 source candidate and receiver execution",
-    "Real browser transactions, interruption, Android, concurrent windows and full-app persistence",
-    "Full-game combat, player DPS/win rate/fun/performance; phase4 controls are bounded source-function fixtures",
-    "Normal free-account actual survival, competitive spending, new target exchange implementation/prices and time-to-target",
-    "Production integration of the death guard/live-pressure repairs, boss-origin repair implementation and old-save policy",
+    "Latest integrated private c14/Q04 whole source candidate, exact integration history and receiver execution",
+    "Real browser/IndexedDB transaction durability, interruption, Android, concurrent windows and full-app persistence",
+    "Full-game combat, player DPS/win rate/fun/performance; phase5 boss deaths are exogenous lethal inputs",
+    "Normal free-account actual survival, competing spending, new target exchange implementation/prices and time-to-target",
+    "Production integration of all three combat repairs with complete rewards, map progress, equipment/forge and atomic checkpoint",
+    "Actual old-v2 compatibility transition, proven safe-settlement difference and new-schema full combat roundtrip",
     "Explicit Azure seven-slot implementation/balance; no post-repair 12-run push retest",
     "All new art approval, actual screen connection or 40 complete appearances"
   ],
@@ -54,12 +55,16 @@
     "node director/perf-01/probe_push_control.cjs R4_WWW --boundary-only",
     "node director/perf-01/probe_push_control.cjs R4_WWW",
     "node director/perf-01/summarize_push_control.cjs RAW_TRACE_JSON OUTPUT_DIGEST_JSON",
-    "node director/perf-01/probe_early_essence_access.cjs R4_WWW PUBLIC_WWW OUTPUT_DIR"
+    "node director/perf-01/probe_early_essence_access.cjs R4_WWW PUBLIC_WWW OUTPUT_DIR",
+    "node director/perf-01/probe_boss_identity_candidate.cjs R4_WWW OUTPUT_DIR",
+    "node director/perf-01/probe_resume_population.cjs R4_WWW",
+    "node director/perf-01/summarize_resume_population.cjs RAW_RESUME_JSON OUTPUT_DIGEST_JSON",
+    "node director/perf-01/check_atomic_event_reference.cjs OUTPUT_JSON"
   ],
   "inputLimits": {
-    "nextWorkBytes": 13535,
+    "nextWorkBytes": 16418,
     "referencePerFileMaxBytes": 20000,
-    "nextWorkTargetMaxBytes": 16000,
+    "nextWorkTargetMaxBytes": 18000,
     "combinedInputMaxCharacters": 32000,
     "combinedInputMustBeCheckedForActualSubmission": true,
     "queuedJsonChanged": false,
@@ -68,9 +73,9 @@
   "files": [
     {
       "path": "director/PROJECT-CONTEXT.md",
-      "bytes": 36080,
-      "sha256": "c01b58ed3d8b7d376fb3954a385cdba25d18ecc93f495a28396e14ad986b79b2",
-      "gitBlobSha1": "a7806ce255a641a7c16fe6b548cbffaf76f0bcfd"
+      "bytes": 39312,
+      "sha256": "21a928c3268d50db470e0d6402cf028dedaece47b2eeec92c1c0d4343a1c33d1",
+      "gitBlobSha1": "ef031908bd954ec3383a0b60db514575a12d081e"
     },
     {
       "path": "director/perf-01/activation_digest.json",
@@ -103,6 +108,36 @@
       "gitBlobSha1": "9b733e8aceae1553bf5eae46ed4d2f840caa3312"
     },
     {
+      "path": "director/perf-01/asset1_receipt_evidence.json",
+      "bytes": 4785,
+      "sha256": "b849b638bad37f997cf582d1a38a45156bfc091b79e2a6b25b28078baefa6bc2",
+      "gitBlobSha1": "65ff284c79ff9c9e5c544ab8ad6213b56161d745"
+    },
+    {
+      "path": "director/perf-01/atomic_event_reference.cjs",
+      "bytes": 8687,
+      "sha256": "005a08a28c560e44984ac2c4c2cab36e35fa7e777003ba7293686a5f7e59fb7e",
+      "gitBlobSha1": "056365233b7a7b4ec1ede13cf5363cc66fbf90c7"
+    },
+    {
+      "path": "director/perf-01/atomic_event_reference_report.md",
+      "bytes": 9414,
+      "sha256": "8aa9c5607afd91fa30739be87976afc8b8db5d4ab70daf75dab3b30b03c95ba7",
+      "gitBlobSha1": "4f86d1e42ff142a4a57f4509071ec68aa14e1a6e"
+    },
+    {
+      "path": "director/perf-01/atomic_event_reference_results.json",
+      "bytes": 5657,
+      "sha256": "0d3760c9d9430ecf1be1fdb1d434d5b2fd0a2ff521c03427a535c5debec2f955",
+      "gitBlobSha1": "3912609d09a77493d063808df86a5736acdeb56b"
+    },
+    {
+      "path": "director/perf-01/atomic_event_reference_review.md",
+      "bytes": 5093,
+      "sha256": "8727f254e8d57be05e6db118689cc2a78b71e72779e092be62451a8a85c07909",
+      "gitBlobSha1": "59fb64bbaba74d55558c68c555ddd8c51f7711b2"
+    },
+    {
       "path": "director/perf-01/audit02_container_evidence.json",
       "bytes": 1056,
       "sha256": "b9b202218ce6423cf4a641d130e998f65ec33b6c49209f5be39b6c2c1dcaefa5",
@@ -127,6 +162,24 @@
       "gitBlobSha1": "a3af90f65fe116ec850b85940259e05efd86dffa"
     },
     {
+      "path": "director/perf-01/boss_identity_candidate_comparison.csv",
+      "bytes": 2317,
+      "sha256": "315a7da956220a99511c6bc4bf31d170d3dbdfe988d8001ecdb7c961d674653b",
+      "gitBlobSha1": "fa43d53fb949058d5a19623598d6a4db723ab08d"
+    },
+    {
+      "path": "director/perf-01/boss_identity_candidate_digest.json",
+      "bytes": 22030,
+      "sha256": "31dd179e6fca0d18265e8faa0c2664bc6f8adc4017975b56ad087e099e410c4f",
+      "gitBlobSha1": "3cf11c0ca4b522c6359d857be7ee37bcdd7ec1d0"
+    },
+    {
+      "path": "director/perf-01/boss_identity_candidate_report.md",
+      "bytes": 13472,
+      "sha256": "a266fade44046dd363aa71622a75368aeef838c713af52cba2f6208c7c3d5887",
+      "gitBlobSha1": "db0dc4c74bba9bdc1dea3f7f57d5fad50c60030a"
+    },
+    {
       "path": "director/perf-01/boundary_results.json",
       "bytes": 4615,
       "sha256": "5bd2ca2feaf86584df5f8ea2a2bf75913710c3cc57d4f3ab3d840045b3f29795",
@@ -143,6 +196,12 @@
       "bytes": 5663,
       "sha256": "daed56eec77f547d5df1479cd39be95f42036a42818d708783f5e1d95ff64b2a",
       "gitBlobSha1": "cb96cf871f845ef54a15cdd884eeb356a97e119a"
+    },
+    {
+      "path": "director/perf-01/check_atomic_event_reference.cjs",
+      "bytes": 12637,
+      "sha256": "e971372c33afcd6d99a41f531e2a9623a6768191b835be52c89440d7e169613c",
+      "gitBlobSha1": "0c1e603201012c801bf586e6db9df38b0b224980"
     },
     {
       "path": "director/perf-01/check_azure_explicit_targets.cjs",
@@ -205,10 +264,22 @@
       "gitBlobSha1": "c98abd95407fd2f607e81a739b0a305a8873d96f"
     },
     {
+      "path": "director/perf-01/phase5_intake_refresh_evidence.json",
+      "bytes": 4904,
+      "sha256": "eac6574c1e09a6737eb162b2a25aadfa7a24d7ee5f0be320cb53db444c66265a",
+      "gitBlobSha1": "8db7b16d7c943dbdad5f3b97f77fc5c5a3e7502e"
+    },
+    {
       "path": "director/perf-01/probe_air_cost.cjs",
       "bytes": 13138,
       "sha256": "e400aa018fc217233f3f07311f16f836be4d38cf9d474f246ba3fc01a4b20401",
       "gitBlobSha1": "89b06e3e529473acf731e219e1001a7ed3c08408"
+    },
+    {
+      "path": "director/perf-01/probe_boss_identity_candidate.cjs",
+      "bytes": 26822,
+      "sha256": "8ce53df34274e213100c5cae2cab0365aac433e21395939ba52a64c69bcae272",
+      "gitBlobSha1": "beb1d7c34fc6c8bd2dec727a0214b8e9c0f3724d"
     },
     {
       "path": "director/perf-01/probe_early_essence_access.cjs",
@@ -245,6 +316,12 @@
       "bytes": 25521,
       "sha256": "7e6a164999069d9f5cd909dfe3f9bc9ea4768272dd2ee81715a4d0bf4802a106",
       "gitBlobSha1": "19e8d8280e2e55a9c2d523fee1ba8c1c619e1d7f"
+    },
+    {
+      "path": "director/perf-01/probe_resume_population.cjs",
+      "bytes": 11839,
+      "sha256": "68d3e16afde4f6be32b3511006923c9b79a36ba9454ebf5d08dff28c9886766b",
+      "gitBlobSha1": "fe9bf3271d53b843dc52ebef56438ab0ecec29d0"
     },
     {
       "path": "director/perf-01/probe_storage_failures.cjs",
@@ -331,6 +408,18 @@
       "gitBlobSha1": "9d69015dda0073acf47710cc5f9b7acf5cd7d8d5"
     },
     {
+      "path": "director/perf-01/resume_population_digest.json",
+      "bytes": 15269,
+      "sha256": "b8a27e9bbd247843454a6c8c78c259d5e5f15ee0c8f6dcf083d76cfbfbe9c063",
+      "gitBlobSha1": "fd68bde2f68d8e01e64708ac8815c293fbcd11b1"
+    },
+    {
+      "path": "director/perf-01/resume_population_report.md",
+      "bytes": 16878,
+      "sha256": "e248a0bb1bcd4fb04d07ca5c225b12a36d934039bd3255bbf9caf9c0b6faec3e",
+      "gitBlobSha1": "6b483fbeb0560de6313d27255a942f6414aea9e2"
+    },
+    {
       "path": "director/perf-01/rule_comparison_results.json",
       "bytes": 3051,
       "sha256": "98ad9238017c262ace41b73aa027e211ef48b2ef2f581475c4f8710f063c46e2",
@@ -367,6 +456,12 @@
       "gitBlobSha1": "efe18d6d6360a088ad1c8df5c0b98d317b3b6796"
     },
     {
+      "path": "director/perf-01/summarize_resume_population.cjs",
+      "bytes": 4569,
+      "sha256": "a590e2cfb9e4c522addbce93ecd19fb947450669bf515cc8d62d58d2263203fd",
+      "gitBlobSha1": "c81a0c14551fd9f77b386590224f5de402eb4e6a"
+    },
+    {
       "path": "director/perf-01/weather_pressure_model.cjs",
       "bytes": 12066,
       "sha256": "9d3b22044b860c1e724fdf86eae2a0e72e1635460f0cff55ffbec8224ca0dc1b",
@@ -374,36 +469,36 @@
     },
     {
       "path": "director/reports/ART-DIRECTION.md",
-      "bytes": 102634,
-      "sha256": "6a9f48836cac49cbdbb0a168516e21ddddcafd0bf2939e9271797cdb137aeab9",
-      "gitBlobSha1": "654dfc65bc57e81e18d4335a148ffb4ca030a598"
+      "bytes": 103695,
+      "sha256": "7e20c4d0e2dfb2f82e75f2d4a2e23b5dbd168a2c71e6d23902dca29be63e35a9",
+      "gitBlobSha1": "cb5e15d954190fa42b7d62bb1a690b8940410e27"
     },
     {
       "path": "director/reports/HERO-01.md",
-      "bytes": 28748,
-      "sha256": "f3d476874aea8b1f4bf4c50605188e10595c4ed0ac105239092b33187088d02e",
-      "gitBlobSha1": "0b04b93edb1012bb23a19e5ec4d214b24508206b"
+      "bytes": 30718,
+      "sha256": "264d784f415b237ab0af4201427cbd3464b149c3a5d31f4664c2a1e02e6178ae",
+      "gitBlobSha1": "26389d87e40be43ea6892103f37fcd2f99694ae9"
     },
     {
       "path": "director/reports/MASTER-CHECKLIST.md",
-      "bytes": 27994,
-      "sha256": "ea189cbf045ab844e62bd7639eebffaa80e460c3bd450ee96302a33641fc73a7",
-      "gitBlobSha1": "30b6e24c28327d79f6c9e6cc6b07d1142ba3a3a7"
+      "bytes": 29753,
+      "sha256": "38a96adf26803ec4a59dc8c3cedcdc36ac804dcfe35588eb8c45915b0bbf0c40",
+      "gitBlobSha1": "931275d3b575d9638b69b3bb510ca135a6451b07"
     },
     {
       "path": "director/reports/NEXT-WORK.md",
-      "bytes": 14947,
-      "sha256": "4e2d126324d5c94695be294e6632f4c390f9a524f62cdfe2d99d86013e8b0152",
-      "gitBlobSha1": "ecb7f4c9534656ad570e33a13536038a2d94c842"
+      "bytes": 16418,
+      "sha256": "23e7daba088d9704532a09efdff7c0551f88aba024458ff85cd93a062d82be8c",
+      "gitBlobSha1": "aae83195d9ea76c7f120f5bf8d1dc500192f68d2"
     },
     {
       "path": "director/reports/PRODUCT-DIRECTION-20261207.md",
-      "bytes": 126500,
-      "sha256": "7f750c7d22b9684c6bd59f16d14cf7867097252a730dd4ea968f0a12df6a8fe0",
-      "gitBlobSha1": "941fa0d3b988577c0cd60d3a1da15d5a7bb1ef95"
+      "bytes": 136584,
+      "sha256": "b98a293f32c9e8e3f4ee730d4c24c07c84c636983c9e13aeeedfe1504a07aace",
+      "gitBlobSha1": "81e67b02f160d05a2dca10d2cfba9e2a58b37355"
     }
   ],
-  "previousEvidenceCommit": "dfa8dd100f9df76e6ca57c28642be0b1773d13e3",
+  "previousEvidenceCommit": "18a56fac90f6cfd835d70811935d2c3269d8db78",
   "concurrentDirectorEvidencePreserved": {
     "commits": [
       "9339dc35ff6415d1d667300fbd9bb4dacd25155e",
@@ -450,6 +545,18 @@
       "r4BytesMatchingApprovedHashes": 7,
       "unresolvedHashes": 20,
       "newApprovalGranted": false
+    },
+    "asset1": {
+      "name": "NyamNyam_Asset1_Complete_Handoff_20261207.zip",
+      "bytes": 178440459,
+      "sha256": "292c9f43af604c8d01588335a0c41cc070df78b2231510963f9b4b37e6cbd316",
+      "files": 80,
+      "outerManifestNameAndSizeMatches": 79,
+      "nestedZipHashesMatched": 8,
+      "wholeGameSource": false,
+      "newApproval": false,
+      "imageVisualReview": false,
+      "rawIncludedInCommit": false
     }
   },
   "followupEvidence": {
@@ -509,9 +616,14 @@
     "latestBase": "Do not overwrite divergent public/R4 trees; AUDIT02 replaces AUDIT01 and is not latest c14.",
     "currentMode": "Closed-loop merge defense; living normal1/boss20 pressure100, not exit leakage. Existing tower is not future landscape path TD.",
     "combatPriority": "Fix death side effects once and living-only pressure before Azure tuning; minimal two-change VM reference is not production repair.",
-    "bossIdentity": "Immutable boss spawn/mode/reward identity and per-instance receipt; do not use current HUD round or single pointer as reward/save truth.",
+    "bossIdentity": "Immutable spawn/mode/instance/origin/kind/map/policy and per-instance receipt. Eight actual-function VM cases support the minimal candidate; current HUD round is never rewritten. Durable reward/map integration remains open.",
     "earlyEssence": "Existing settlement pearls/shop gems/advanced draws form a recurring source without target-card or first100R gate; timing and prices remain unverified.",
-    "azurePush": "Both range entry and exit observed in12 original-rule runs. Duplicated death/split effects contaminate adoption; keep numerical choice open."
+    "azurePush": "Both range entry and exit observed in12 original-rule runs. Duplicated death/split effects contaminate adoption; keep numerical choice open.",
+    "legacyTransition": "Preserve original active v2 and confirmed account rights; resume recorded legacy state only, then verified new rules/schema on a new run after normal end/settlement. No automatic conversion, invented lost entities or simultaneous old/new writers.",
+    "legacySafeSettlement": "Optional only after confirmed ledger and pearl difference are verified. Unknown meta/run pairs must reconcile without invented payment or eligibility.",
+    "checkpointClaims": "Complete checkpoint plus stable claims for account-affecting events; do not add permanent account receipts or disk writes for every ordinary kill.",
+    "commandUi": "Scope responses by profileId/txId/semantic digest; confirmed is absorbing, and unavailable after indeterminate does not prove rollback.",
+    "mapProgress": "Separate genuine unique map-completion claims, start-region access and grandfathered credited progress; preserve earned rights, repeated legitimate rewards and existing mounts."
   },
   "azureExplicitPrototype": {
     "rulesVersion": "azure-explicit-v1-prototype",
@@ -544,6 +656,12 @@
       "phase": "phase3",
       "sourceDocsBaseCommit": "22c9c15fd6455b47970e4f5be225c8ab40aa3b78",
       "previousEvidenceCommit": "14762fe12a042225c5f0c38b74a960fddaaa83dc"
+    },
+    {
+      "phase": "phase4",
+      "publishedCommit": "18a56fac90f6cfd835d70811935d2c3269d8db78",
+      "sourceDocsBaseCommit": "17fada1276ffb3c2cfbf3d943fb4157dcbf7bf48",
+      "previousEvidenceCommit": "dfa8dd100f9df76e6ca57c28642be0b1773d13e3"
     }
   ],
   "phase4": {
@@ -627,5 +745,168 @@
       "includedInCommit": false
     },
     "publicationProbeChange": "Added explicit ui.js SHA assertion to the already-executed probe; measured source functions and fixture logic unchanged."
+  },
+  "phase5": {
+    "baseCommit": "18a56fac90f6cfd835d70811935d2c3269d8db78",
+    "sourceOfTruth": "Fixed R4 functions and prior public source snapshot; one bounded intake refresh and one new asset archive received. No latest private whole c14/Q04 tree received.",
+    "boss": {
+      "report": "director/perf-01/boss_identity_candidate_report.md",
+      "digest": "director/perf-01/boss_identity_candidate_digest.json",
+      "comparison": "director/perf-01/boss_identity_candidate_comparison.csv",
+      "actualSourceFunctions": [
+        "newRun",
+        "startRound",
+        "mkMon",
+        "kill",
+        "rcvOnce"
+      ],
+      "r4ScriptManifestSha256": "cdcf3bffc73c7aacf8b5e0cac3a2c4a5e3b3c8a88c9efe52b164cbb94a2c94a5",
+      "cases": 8,
+      "narrowAssertions": 80,
+      "comparisonCallBoundaries": 28,
+      "allNarrowAssertionsPassed": true,
+      "hudRoundWritesObserved": 0,
+      "lethalHpExogenous": true,
+      "vmTransformsOnly": true,
+      "late100BossCandidate": {
+        "currentRound": 101,
+        "originRound": 100,
+        "essence": 4,
+        "advancedTickets": 2,
+        "normalTickets": 5,
+        "immediateGems": 1,
+        "baseCoins": 240,
+        "currentRoundComboCoins": 167,
+        "totalCoins": 407
+      },
+      "bothBossOrdersCandidate": {
+        "coins": 460,
+        "normalTickets": 7,
+        "advancedTickets": 2,
+        "essence": 4,
+        "immediateGems": 2,
+        "distinctReceipts": 2
+      },
+      "remainingEssenceSaveOrderingDefect": {
+        "memoryEssence": 4,
+        "lastSaveAdapterCopy": 0
+      },
+      "endRunMapsExecutedOrChanged": false,
+      "realDropForgeExecuted": false,
+      "durableCommitOrLegacyMigrationProven": false,
+      "gameApplied": false
+    },
+    "resume": {
+      "report": "director/perf-01/resume_population_report.md",
+      "digest": "director/perf-01/resume_population_digest.json",
+      "cases": 4,
+      "actualSaveRunAndLoadRun": true,
+      "freshVmReload": true,
+      "successfulMemoryStorageOnly": true,
+      "observed": [
+        {
+          "id": "normal95",
+          "livingBefore": 95,
+          "livingAfter": 90,
+          "weightBefore": 95,
+          "weightAfter": 90
+        },
+        {
+          "id": "twoBosses",
+          "livingBossesBefore": 2,
+          "livingBossesAfter": 1,
+          "weightBefore": 40,
+          "weightAfter": 20
+        },
+        {
+          "id": "orphanBoss",
+          "livingBossesBefore": 1,
+          "livingBossesAfter": 0,
+          "weightBefore": 20,
+          "weightAfter": 0
+        },
+        {
+          "id": "singleBoss",
+          "livingBossesBefore": 1,
+          "livingBossesAfter": 1,
+          "hpPreserved": true,
+          "armorBefore": 0.1,
+          "armorAfter": 0,
+          "sizeBefore": 72,
+          "sizeAfter": 62
+        }
+      ],
+      "allSaveAndValidRunSucceeded": true,
+      "savedAndReloadedMetaEqual": true,
+      "sameCombatStateProven": false,
+      "actualPlayerDataUsed": false,
+      "newSchemaAppliedOrTested": false
+    },
+    "atomicReference": {
+      "report": "director/perf-01/atomic_event_reference_report.md",
+      "review": "director/perf-01/atomic_event_reference_review.md",
+      "results": "director/perf-01/atomic_event_reference_results.json",
+      "originalReferenceModel": true,
+      "groups": 10,
+      "allNarrowAssertionsPassed": true,
+      "atomicSerializableMemoryTransactionAssumed": true,
+      "indexedDbOrBrowserDurabilityProven": false,
+      "abortBoundaries": 5,
+      "uiReviewFindingsResolved": 2,
+      "covers": [
+        "lost completion and same receipt retry",
+        "whole-batch rejection of duplicate and new claims",
+        "revision collision with revalidation",
+        "writer epoch fence after fixture handoff",
+        "complete checkpoint identity",
+        "appearance leaves run intact",
+        "confirmed UI remains confirmed",
+        "foreign transaction result ignored"
+      ],
+      "notProductionGarbageCollectionOrCaptureImplementation": true,
+      "noPermanentAccountReceiptPerOrdinaryKill": true,
+      "gameApplied": false
+    },
+    "staticMapProjectionReview": {
+      "executed": false,
+      "sourceHashes": {
+        "home.js": "8a6549d66d163afd131a7a734f850b4253498e8741dac8671ff2db8fed8cf653",
+        "game.js": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693"
+      },
+      "writersAndReaders": [
+        "endRun",
+        "h_stats",
+        "startPanel",
+        "MOUNTS mt5/mt8/mt9 requirements",
+        "online profile projection"
+      ],
+      "decision": "Existing M.maps arithmetic is not newly proven boss-completion evidence. Preserve legacy credited access/ownership while connecting explicit new claims and projections."
+    },
+    "intake": "director/perf-01/phase5_intake_refresh_evidence.json",
+    "assetReceipt": "director/perf-01/asset1_receipt_evidence.json",
+    "rawReproducible": {
+      "boss": {
+        "file": "boss_identity_candidate_results.json",
+        "bytes": 216366,
+        "sha256": "07a5190ea12936993587e191678921fa923ef0ed34998e4106c332f63d70d992",
+        "includedInCommit": false,
+        "reason": "Full synthetic observed snapshots omitted; public digest and original reproduction tool supplied."
+      },
+      "resume": {
+        "file": "resume_population_results.json",
+        "bytes": 103706,
+        "sha256": "768fb2030f7dda266986c85e76d54f869c3f8a5cd86ff54b78f93a331458cf1f",
+        "includedInCommit": false,
+        "reason": "Full synthetic observed snapshots omitted; public digest and original reproduction tool supplied."
+      }
+    },
+    "masterStagesChanged": false,
+    "queueOrApprovalChanges": false,
+    "receiverExecutionClaimed": false,
+    "gameRuntimeOrDeploymentChanged": false,
+    "independentReviews": [
+      "Atomic UI findings fixed and regression-checked in reference scope; reviewer statically verified final code/results without rerunning.",
+      "Public intake evidence and NEXT reviewed for disclosure/authorization scope without new searches or tests."
+    ]
   }
 }

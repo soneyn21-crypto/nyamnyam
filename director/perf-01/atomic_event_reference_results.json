@@ -1,0 +1,184 @@
+{
+  "scope": "Original executable coordination reference with assumed serializable atomic memory transactions; not game source, IndexedDB, browser, durability, OS, import or normal-player economy validation.",
+  "newGroups": 10,
+  "allNarrowAssertionsPassed": true,
+  "results": [
+    {
+      "id": "A01_atomic_reward_and_capture",
+      "assertionsPassed": true,
+      "status": "committed",
+      "wallet": {
+        "gem": 1,
+        "kess": 4,
+        "tkN": 5,
+        "tkG": 2,
+        "pearl": 0
+      },
+      "checkpointSeq": 1,
+      "receiptCount": 2,
+      "trace": [
+        "staged:profile",
+        "staged:run",
+        "staged:claims",
+        "staged:receipt",
+        "request-success",
+        "transaction-complete"
+      ]
+    },
+    {
+      "id": "A02_lost_completion_then_unavailable_then_same_receipt",
+      "assertionsPassed": true,
+      "attempts": [
+        "indeterminate",
+        "unavailable",
+        "alreadyCommitted",
+        "alreadyCommitted"
+      ],
+      "logicalAfterUnavailable": "indeterminate",
+      "rewardApplications": 1,
+      "domainEvaluations": 1,
+      "successAnnouncements": 1
+    },
+    {
+      "id": "A03_abort_at_each_write_boundary",
+      "assertionsPassed": true,
+      "assumption": "The fixture supplies atomic abort; this is not a browser interruption test.",
+      "boundaries": [
+        {
+          "fault": "after-profile",
+          "status": "unavailable",
+          "allStateUnchanged": true,
+          "successAnnouncements": 0
+        },
+        {
+          "fault": "after-run",
+          "status": "unavailable",
+          "allStateUnchanged": true,
+          "successAnnouncements": 0
+        },
+        {
+          "fault": "after-claims",
+          "status": "unavailable",
+          "allStateUnchanged": true,
+          "successAnnouncements": 0
+        },
+        {
+          "fault": "after-receipt",
+          "status": "unavailable",
+          "allStateUnchanged": true,
+          "successAnnouncements": 0
+        },
+        {
+          "fault": "after-requests",
+          "status": "unavailable",
+          "allStateUnchanged": true,
+          "successAnnouncements": 0
+        }
+      ]
+    },
+    {
+      "id": "A04_appearance_and_reward_collision_then_revalidation",
+      "assertionsPassed": true,
+      "attempts": [
+        "committed",
+        "conflict",
+        "committed"
+      ],
+      "appearancePreserved": true,
+      "rewardApplications": 1,
+      "appearanceDidNotReplaceRun": true,
+      "revision": 2
+    },
+    {
+      "id": "A05_identity_reuse_and_overlapping_claim_batch",
+      "assertionsPassed": true,
+      "changedMeaningRejected": true,
+      "overlappingBatchStatus": "conflict",
+      "partialNewClaimApplied": false,
+      "allStateUnchanged": true
+    },
+    {
+      "id": "A06_writer_handoff_fences_old_owner",
+      "assertionsPassed": true,
+      "staleOwner": "conflict",
+      "newOwner": "committed",
+      "rewardApplications": 1,
+      "epoch": 2
+    },
+    {
+      "id": "A07_capture_and_ownership_validation",
+      "assertionsPassed": true,
+      "boundaries": [
+        {
+          "name": "incomplete",
+          "status": "rejected",
+          "reason": "capture-not-complete-or-monotonic"
+        },
+        {
+          "name": "live-boss",
+          "status": "rejected",
+          "reason": "reward-with-live-boss"
+        },
+        {
+          "name": "missing-claim",
+          "status": "rejected",
+          "reason": "claim-not-in-capture"
+        },
+        {
+          "name": "wrong-run",
+          "status": "conflict",
+          "reason": "run-identity"
+        },
+        {
+          "name": "ownership-changed",
+          "status": "rejected",
+          "reason": "appearance-ownership-or-catalog"
+        }
+      ],
+      "allInvalidInputsLeaveStateUnchanged": true
+    },
+    {
+      "id": "A08_checkpoint_fence_after_receipt_compaction",
+      "assertionsPassed": true,
+      "status": "conflict",
+      "reason": "checkpoint-sequence",
+      "oldCaptureNotReapplied": true,
+      "scope": "Does not validate a production GC policy; unresolved transactions and restorable checkpoints must retain required receipts."
+    },
+    {
+      "id": "A09_confirmed_ui_does_not_regress",
+      "assertionsPassed": true,
+      "attempts": [
+        "committed",
+        "unavailable",
+        "alreadyCommitted"
+      ],
+      "logicalAlwaysCommittedAfterFirstReceipt": true,
+      "draftReopened": false,
+      "successAnnouncements": 1
+    },
+    {
+      "id": "A10_foreign_transaction_cannot_close_draft",
+      "assertionsPassed": true,
+      "foreignRewardIgnored": true,
+      "differentMeaningIgnored": true,
+      "draftClosedOnlyByOwnReceipt": true,
+      "successAnnouncements": 1
+    }
+  ],
+  "decisions": {
+    "ordinaryDeaths": "Keep runtime death guard and complete run checkpoint; do not create an account receipt for every ordinary monster.",
+    "durableClaims": "Stable account-affecting claim identities, such as a boss reward, are checked in the same atomic command.",
+    "mixedReplay": "Reject the whole stale/overlapping capture and rebuild from authoritative state; do not partially apply a stale checkpoint.",
+    "domain": "Real reward policy and checkpoint completeness must be validated by the actual integrated game, not supplied by this fixture."
+  },
+  "notValidated": [
+    "actual IndexedDB transaction events/durability",
+    "actual complete combat capture or serialization",
+    "latest Q04 integration",
+    "old v2 migration or import",
+    "production receipt garbage collection",
+    "actual art ownership catalog",
+    "normal account balances or progression timing"
+  ]
+}

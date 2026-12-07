@@ -1,0 +1,528 @@
+{
+  "scope": "고정한 R4 원본 저장·복원 함수의 네 조건 결과 집계. 추가 실행 없음. 실제 앱·사용자 저장·새 스키마 통합 검증 아님.",
+  "raw": {
+    "file": "resume_population_results.json",
+    "bytes": 103706,
+    "sha256": "768fb2030f7dda266986c85e76d54f869c3f8a5cd86ff54b78f93a331458cf1f",
+    "publication": "원시 합성 스냅샷은 공개 목록에서 제외. 원본을 적법하게 보유한 실행자가 probe로 재생성 가능."
+  },
+  "sourceHashes": {
+    "data.js": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+    "game.js": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693",
+    "ui.js": "54ced93cdb62f6d62f82f84b0bf40e8ce4806f7141d017b268ff590395a5443f",
+    "save.js": "2e4e4d1042ce3238f5c57660cbf1a8ba5dd40e1cc0e0c9dc3cfce8d6483b2ba7"
+  },
+  "scenarioCount": 4,
+  "assumptions": {
+    "storage": "Self-authored synchronous MemoryStorage. Actual store.set/get, saveMeta/writeMetaSafe and loadMetaSafe executed. No I/O failures, browser persistence, quota, process crash or cross-tab concurrency.",
+    "initialization": "Actual defMeta/newRun plus declared fixture account and run state; full app login/startup migration not executed.",
+    "environment": "Fixed clock and visual RNG; DOM/audio/reward VFX/equipment-drop/forge/mission/jar side effects are no-op. Combat stats profile helpers return zero/empty values. Actual boss transitions/kill/receipt/entitlement metadata paths execute.",
+    "restore": "Fresh VM re-reads actual saved meta with loadMetaSafe then actual run packet with store.get and calls unmodified loadRun. No custom monster reconstruction or ID/origin recovery.",
+    "fixtureIdentity": "type와 정수 p가 같은 개체를 이 네 fixture 안에서만 대응시켜 속성 차이를 집계한다. 원래 ID 복원이나 운영 마이그레이션 규칙이 아니다.",
+    "legalScope": "normal95는 패배 임계치 아래의 외부 스냅샷, 보스 조건은 원본 라운드 전이와 선언한 치명타 입력이다. 실제 웨이브 경과·플레이 생존은 실행하지 않았다.",
+    "savedWeight": "직렬화된 일반 행 1개를 1, 보스 튜플이 있으면 20으로 계산한 요약이다. 원본 패배 함수의 실행값이 아니다."
+  },
+  "cases": [
+    {
+      "id": "normal95",
+      "sourceStateConstruction": "Externally supplied below-threshold ordinary-combat snapshot, using native mkMon; historical counter700 and95 living cat states are declared inputs, not a played wave.",
+      "before": {
+        "normal": 95,
+        "bosses": 0,
+        "livingWeight": 95
+      },
+      "saved": {
+        "version": 2,
+        "normalRows": 90,
+        "bossTuplePresent": false,
+        "representedWeight": 90
+      },
+      "after": {
+        "normal": 90,
+        "bosses": 0,
+        "livingWeight": 90
+      },
+      "populationDelta": {
+        "normal": -5,
+        "bosses": 0,
+        "livingWeight": -5
+      },
+      "pointerBefore": null,
+      "pointerAfter": null,
+      "normalAttributes": {
+        "before": {
+          "count": 95,
+          "idRange": [
+            701,
+            795
+          ],
+          "hpRange": [
+            1000,
+            1000
+          ],
+          "maxHpRange": [
+            1000,
+            1000
+          ],
+          "armorRange": [
+            0,
+            0
+          ],
+          "sizeRange": [
+            38,
+            38
+          ],
+          "speedRange": [
+            40,
+            40
+          ],
+          "explicitOriginCount": 0,
+          "stableInstanceIdCount": 0
+        },
+        "after": {
+          "count": 90,
+          "idRange": [
+            1,
+            90
+          ],
+          "hpRange": [
+            1000,
+            1000
+          ],
+          "maxHpRange": [
+            1000,
+            1000
+          ],
+          "armorRange": [
+            0,
+            0
+          ],
+          "sizeRange": [
+            38,
+            38
+          ],
+          "speedRange": [
+            40,
+            40
+          ],
+          "explicitOriginCount": 0,
+          "stableInstanceIdCount": 0
+        }
+      },
+      "bossAttributes": {
+        "before": [],
+        "after": []
+      },
+      "retainedFixtureComparison": {
+        "count": 90,
+        "runtimeIdsChanged": 90,
+        "hpDeltaRange": [
+          0,
+          0
+        ],
+        "maxHpDeltaRange": [
+          0,
+          0
+        ],
+        "armorDeltaRange": [
+          0,
+          0
+        ],
+        "sizeDeltaRange": [
+          0,
+          0
+        ],
+        "originalStableIdRecovered": false,
+        "originalBossOriginRecovered": false
+      },
+      "preservationFlags": {
+        "metaExactly": true,
+        "runPacketUnchanged": true,
+        "savedGRExactly": true,
+        "runTag": true,
+        "st": true,
+        "coins": true,
+        "metaReceiptsExactly": true,
+        "preexistingFixtureEntitlementPreserved": true
+      },
+      "derivedReceiptObservation": {
+        "receiptCount": 0,
+        "receiptLabels": [],
+        "orphanWrongRewardRemains": null
+      },
+      "fullCombatStateParity": "검증 통과 아님; 개체 손실 관측."
+    },
+    {
+      "id": "twoBosses",
+      "sourceStateConstruction": "Actual startRound transitions90..100 without combat/time simulation, retaining both native bosses; orphan case externally makes only old90R boss lethal then calls native kill as E09.",
+      "before": {
+        "normal": 0,
+        "bosses": 2,
+        "livingWeight": 40
+      },
+      "saved": {
+        "version": 2,
+        "normalRows": 0,
+        "bossTuplePresent": true,
+        "representedWeight": 20
+      },
+      "after": {
+        "normal": 0,
+        "bosses": 1,
+        "livingWeight": 20
+      },
+      "populationDelta": {
+        "normal": 0,
+        "bosses": -1,
+        "livingWeight": -20
+      },
+      "pointerBefore": "map100",
+      "pointerAfter": "restoredBoss",
+      "normalAttributes": {
+        "before": {
+          "count": 0,
+          "idRange": null,
+          "hpRange": null,
+          "maxHpRange": null,
+          "armorRange": null,
+          "sizeRange": null,
+          "speedRange": null,
+          "explicitOriginCount": 0,
+          "stableInstanceIdCount": 0
+        },
+        "after": {
+          "count": 0,
+          "idRange": null,
+          "hpRange": null,
+          "maxHpRange": null,
+          "armorRange": null,
+          "sizeRange": null,
+          "speedRange": null,
+          "explicitOriginCount": 0,
+          "stableInstanceIdCount": 0
+        }
+      },
+      "bossAttributes": {
+        "before": [
+          {
+            "fixtureLabel": "normal90",
+            "runtimeId": 1,
+            "type": "toucan",
+            "p": 0,
+            "hp": 10095297.64639395,
+            "maxHp": 10095297.64639395,
+            "armor": 0.1,
+            "size": 62,
+            "speed": 30,
+            "skillTimer": 5,
+            "hasExplicitOrigin": false,
+            "hasStableInstanceId": false
+          },
+          {
+            "fixtureLabel": "map100",
+            "runtimeId": 2,
+            "type": "sdragon",
+            "p": 0,
+            "hp": 43633817.248011425,
+            "maxHp": 43633817.248011425,
+            "armor": 0.1,
+            "size": 72,
+            "speed": 30,
+            "skillTimer": 5,
+            "hasExplicitOrigin": false,
+            "hasStableInstanceId": false
+          }
+        ],
+        "after": [
+          {
+            "fixtureLabel": null,
+            "runtimeId": 1,
+            "type": "sdragon",
+            "p": 0,
+            "hp": 43633817.248011425,
+            "maxHp": 43633817.248011425,
+            "armor": 0,
+            "size": 62,
+            "speed": 30,
+            "skillTimer": 5,
+            "hasExplicitOrigin": false,
+            "hasStableInstanceId": false
+          }
+        ]
+      },
+      "retainedFixtureComparison": {
+        "count": 1,
+        "runtimeIdsChanged": 1,
+        "hpDeltaRange": [
+          0,
+          0
+        ],
+        "maxHpDeltaRange": [
+          0,
+          0
+        ],
+        "armorDeltaRange": [
+          -0.1,
+          -0.1
+        ],
+        "sizeDeltaRange": [
+          -10,
+          -10
+        ],
+        "originalStableIdRecovered": false,
+        "originalBossOriginRecovered": false
+      },
+      "preservationFlags": {
+        "metaExactly": true,
+        "runPacketUnchanged": true,
+        "savedGRExactly": true,
+        "runTag": true,
+        "st": true,
+        "coins": true,
+        "metaReceiptsExactly": true,
+        "preexistingFixtureEntitlementPreserved": true
+      },
+      "derivedReceiptObservation": {
+        "receiptCount": 3,
+        "receiptLabels": [
+          "t:94",
+          "t:97",
+          "t:100"
+        ],
+        "orphanWrongRewardRemains": null
+      },
+      "fullCombatStateParity": "검증 통과 아님; 개체 손실 관측."
+    },
+    {
+      "id": "orphanBoss",
+      "sourceStateConstruction": "Actual startRound transitions90..100 without combat/time simulation, retaining both native bosses; orphan case externally makes only old90R boss lethal then calls native kill as E09.",
+      "before": {
+        "normal": 0,
+        "bosses": 1,
+        "livingWeight": 20
+      },
+      "saved": {
+        "version": 2,
+        "normalRows": 0,
+        "bossTuplePresent": false,
+        "representedWeight": 0
+      },
+      "after": {
+        "normal": 0,
+        "bosses": 0,
+        "livingWeight": 0
+      },
+      "populationDelta": {
+        "normal": 0,
+        "bosses": -1,
+        "livingWeight": -20
+      },
+      "pointerBefore": null,
+      "pointerAfter": null,
+      "normalAttributes": {
+        "before": {
+          "count": 0,
+          "idRange": null,
+          "hpRange": null,
+          "maxHpRange": null,
+          "armorRange": null,
+          "sizeRange": null,
+          "speedRange": null,
+          "explicitOriginCount": 0,
+          "stableInstanceIdCount": 0
+        },
+        "after": {
+          "count": 0,
+          "idRange": null,
+          "hpRange": null,
+          "maxHpRange": null,
+          "armorRange": null,
+          "sizeRange": null,
+          "speedRange": null,
+          "explicitOriginCount": 0,
+          "stableInstanceIdCount": 0
+        }
+      },
+      "bossAttributes": {
+        "before": [
+          {
+            "fixtureLabel": "map100",
+            "runtimeId": 2,
+            "type": "sdragon",
+            "p": 0,
+            "hp": 43633817.248011425,
+            "maxHp": 43633817.248011425,
+            "armor": 0.1,
+            "size": 72,
+            "speed": 30,
+            "skillTimer": 5,
+            "hasExplicitOrigin": false,
+            "hasStableInstanceId": false
+          }
+        ],
+        "after": []
+      },
+      "retainedFixtureComparison": {
+        "count": 0,
+        "runtimeIdsChanged": 0,
+        "hpDeltaRange": null,
+        "maxHpDeltaRange": null,
+        "armorDeltaRange": null,
+        "sizeDeltaRange": null,
+        "originalStableIdRecovered": false,
+        "originalBossOriginRecovered": false
+      },
+      "preservationFlags": {
+        "metaExactly": true,
+        "runPacketUnchanged": true,
+        "savedGRExactly": true,
+        "runTag": true,
+        "st": true,
+        "coins": true,
+        "metaReceiptsExactly": true,
+        "preexistingFixtureEntitlementPreserved": true
+      },
+      "derivedReceiptObservation": {
+        "receiptCount": 4,
+        "receiptLabels": [
+          "t:94",
+          "t:97",
+          "t:100",
+          "b:100"
+        ],
+        "orphanWrongRewardRemains": {
+          "essence": 4,
+          "x2": true,
+          "hasCurrentRoundBossReceipt": true
+        }
+      },
+      "fullCombatStateParity": "검증 통과 아님; 개체 손실 관측."
+    },
+    {
+      "id": "singleBoss",
+      "sourceStateConstruction": "Actual startRound creates100R map boss; round/time setup is external and no combat was played.",
+      "before": {
+        "normal": 0,
+        "bosses": 1,
+        "livingWeight": 20
+      },
+      "saved": {
+        "version": 2,
+        "normalRows": 0,
+        "bossTuplePresent": true,
+        "representedWeight": 20
+      },
+      "after": {
+        "normal": 0,
+        "bosses": 1,
+        "livingWeight": 20
+      },
+      "populationDelta": {
+        "normal": 0,
+        "bosses": 0,
+        "livingWeight": 0
+      },
+      "pointerBefore": "map100",
+      "pointerAfter": "restoredBoss",
+      "normalAttributes": {
+        "before": {
+          "count": 0,
+          "idRange": null,
+          "hpRange": null,
+          "maxHpRange": null,
+          "armorRange": null,
+          "sizeRange": null,
+          "speedRange": null,
+          "explicitOriginCount": 0,
+          "stableInstanceIdCount": 0
+        },
+        "after": {
+          "count": 0,
+          "idRange": null,
+          "hpRange": null,
+          "maxHpRange": null,
+          "armorRange": null,
+          "sizeRange": null,
+          "speedRange": null,
+          "explicitOriginCount": 0,
+          "stableInstanceIdCount": 0
+        }
+      },
+      "bossAttributes": {
+        "before": [
+          {
+            "fixtureLabel": "map100",
+            "runtimeId": 1,
+            "type": "sdragon",
+            "p": 0,
+            "hp": 43633817.248011425,
+            "maxHp": 43633817.248011425,
+            "armor": 0.1,
+            "size": 72,
+            "speed": 30,
+            "skillTimer": 5,
+            "hasExplicitOrigin": false,
+            "hasStableInstanceId": false
+          }
+        ],
+        "after": [
+          {
+            "fixtureLabel": null,
+            "runtimeId": 1,
+            "type": "sdragon",
+            "p": 0,
+            "hp": 43633817.248011425,
+            "maxHp": 43633817.248011425,
+            "armor": 0,
+            "size": 62,
+            "speed": 30,
+            "skillTimer": 5,
+            "hasExplicitOrigin": false,
+            "hasStableInstanceId": false
+          }
+        ]
+      },
+      "retainedFixtureComparison": {
+        "count": 1,
+        "runtimeIdsChanged": 0,
+        "hpDeltaRange": [
+          0,
+          0
+        ],
+        "maxHpDeltaRange": [
+          0,
+          0
+        ],
+        "armorDeltaRange": [
+          -0.1,
+          -0.1
+        ],
+        "sizeDeltaRange": [
+          -10,
+          -10
+        ],
+        "originalStableIdRecovered": false,
+        "originalBossOriginRecovered": false
+      },
+      "preservationFlags": {
+        "metaExactly": true,
+        "runPacketUnchanged": true,
+        "savedGRExactly": true,
+        "runTag": true,
+        "st": true,
+        "coins": true,
+        "metaReceiptsExactly": true,
+        "preexistingFixtureEntitlementPreserved": true
+      },
+      "derivedReceiptObservation": {
+        "receiptCount": 1,
+        "receiptLabels": [
+          "t:100"
+        ],
+        "orphanWrongRewardRemains": null
+      },
+      "fullCombatStateParity": "불일치: armor 0.1→0, size 72→62. 수와 HP 대조만 유지."
+    }
+  ],
+  "conclusion": "Population loss reproduced; do not infer missing monsters, boss origin or stable entity identity from current round or receipt labels. Single-boss count control is not complete combat-state parity."
+}

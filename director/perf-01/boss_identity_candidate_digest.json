@@ -1,0 +1,816 @@
+{
+  "basis": {
+    "r4ManifestSha256": "cdcf3bffc73c7aacf8b5e0cac3a2c4a5e3b3c8a88c9efe52b164cbb94a2c94a5",
+    "scriptCount": 23,
+    "essentialFunctionPins": {
+      "newRun": "060b5a444031ba3313dc2ed0959aac2b05e3f6fdc2b784aabdf7bb055b055a1d",
+      "startRound": "ba6f2eb641504bbd9d8b97fb486ddad1e6ddee0db857531ed861429d7dae54bd",
+      "mkMon": "f3bf75977453b7f2c3799f272c667781702cd4bc8a652dc1419a46260191ac69",
+      "kill": "762410a9209775a0f4dca7452697ef737ae4957b17e28ef13102161535230b18",
+      "rcvOnce": "c4cd3bf2f4e9f5aa0ee7a835fdc8d7792a6a0e61b586877df32d2991f4af61a3"
+    }
+  },
+  "candidateScope": "ordinary new-run boss identity and in-memory death invocation only; actual selected functions transformed in VM",
+  "scenarioCount": 8,
+  "assertionCount": 80,
+  "sourceMutation": false,
+  "runtimeDeployment": false,
+  "publicRuntimeMutation": false,
+  "adapters": {
+    "hpBase": 100,
+    "combatAndSurvival": false,
+    "ordinaryEnemyWaveExecution": false,
+    "clock": "fixed virtual",
+    "graphics": "no-op except aggregate events",
+    "saveMeta": "successful in-memory snapshot only",
+    "saveRun": "call counter only",
+    "eqKillDrop": "event recorder only",
+    "forgeBoss": "event recorder only",
+    "collectionEquipmentBuffs": 0,
+    "board": "24-cell stub, no placements"
+  },
+  "intentionalBehaviorChanges": [
+    "Boss base coin uses originRound. Late100R death at101 changes242 to240 before current-round combo; this is an explicit economic change.",
+    "Boss class/map/speed provenance and receipts use immutable killed identity.",
+    "Different bosses sharing a current round receive independent eligible rewards.",
+    "Already-claimed boss calls in this VM produce no further observed side effects.",
+    "Lifetime bossBy uses killed m.img; another live boss reference is preserved or selected."
+  ],
+  "limits": [
+    "No real combat, survival, playtime, browser or persistent storage execution.",
+    "No tower/daily reward validation; their unstamped branches are outside this candidate scope.",
+    "No save atomicity, durable replay, import, cross-tab fencing, epoch recovery or v2 migration is implemented.",
+    "A metadata-free boss is blocked for an explicit compatibility decision; this is not a production legacy-save solution.",
+    "The memory claim may remain after an exception; it requires the existing atomic event/checkpoint contract before shipping.",
+    "Original map-essence save ordering remains. B02 intentionally observes memory essence4 but last saved snapshot essence0 with pre-existing x2.",
+    "endRun and its M.maps arithmetic are not changed or tested; map-progress completion is not fixed by this candidate.",
+    "Drop and forge adapter observations are invocation counts, not proof of actual item rights, gauge behavior or durable grants.",
+    "Only fixed pinned R4 policy is supported; rewardPolicyVersion does not implement live policy upgrades.",
+    "G.r is never temporarily reassigned during kill; each call is instrumented for writes."
+  ],
+  "allAssertionsPassed": true,
+  "transformedFunctions": [
+    {
+      "function": "startRound",
+      "originalSha256": "ba6f2eb641504bbd9d8b97fb486ddad1e6ddee0db857531ed861429d7dae54bd",
+      "candidateSha256": "c908a88acadb4850feb3ece4cc620a2a5397c3d670760a671b2865b3ced07bdf"
+    },
+    {
+      "function": "rcvOnce",
+      "originalSha256": "c4cd3bf2f4e9f5aa0ee7a835fdc8d7792a6a0e61b586877df32d2991f4af61a3",
+      "candidateSha256": "623e5bfdfc07cf241fe325dcd87c88dd6c046e50e46ef16178f8f660e0822619"
+    },
+    {
+      "function": "kill",
+      "originalSha256": "762410a9209775a0f4dca7452697ef737ae4957b17e28ef13102161535230b18",
+      "candidateSha256": "1f2e9fa819b1fbe808b9e0d30568aebb4360689b523c043317b3492bea493505"
+    }
+  ],
+  "rows": [
+    {
+      "id": "B01_native_regular_and_nonboss",
+      "original": {
+        "steps": [
+          {
+            "label": "native_regular",
+            "round": 10,
+            "delta": {
+              "coins": 60,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:10"
+            ],
+            "bossBy": {
+              "turtle": 1
+            }
+          },
+          {
+            "label": "nonboss_passthrough",
+            "round": 10,
+            "delta": {
+              "coins": 1,
+              "kills": 1,
+              "en": 0.25,
+              "gem": 0,
+              "normalTickets": 0,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 0,
+              "saveCount": 0
+            },
+            "pointer": null,
+            "receipts": [
+              "b:10"
+            ],
+            "bossBy": {
+              "turtle": 1
+            }
+          }
+        ],
+        "lastSavedEssence": 0
+      },
+      "candidate": {
+        "steps": [
+          {
+            "label": "native_regular",
+            "round": 10,
+            "delta": {
+              "coins": 60,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "turtle": 1
+            },
+            "returned": null
+          },
+          {
+            "label": "nonboss_passthrough",
+            "round": 10,
+            "delta": {
+              "coins": 1,
+              "kills": 1,
+              "en": 0.25,
+              "gem": 0,
+              "normalTickets": 0,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 0,
+              "saveCount": 0
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "turtle": 1
+            },
+            "returned": null
+          }
+        ],
+        "lastSavedEssence": 0
+      }
+    },
+    {
+      "id": "B02_native_map_existing_x2",
+      "original": {
+        "steps": [
+          {
+            "label": "native_map",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 5,
+              "advancedTickets": 2,
+              "essence": 4,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:100"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            }
+          }
+        ],
+        "lastSavedEssence": 0
+      },
+      "candidate": {
+        "steps": [
+          {
+            "label": "native_map",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 5,
+              "advancedTickets": 2,
+              "essence": 4,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            },
+            "returned": null
+          }
+        ],
+        "lastSavedEssence": 0
+      }
+    },
+    {
+      "id": "B03_map100_killed101_combo",
+      "original": {
+        "steps": [
+          {
+            "label": "late_map",
+            "round": 101,
+            "delta": {
+              "coins": 409,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:101"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            }
+          }
+        ],
+        "lastSavedEssence": 0
+      },
+      "candidate": {
+        "steps": [
+          {
+            "label": "late_map",
+            "round": 101,
+            "delta": {
+              "coins": 407,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 5,
+              "advancedTickets": 2,
+              "essence": 4,
+              "lifetimeBossKills": 1,
+              "saveCount": 2
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            },
+            "returned": null
+          }
+        ],
+        "lastSavedEssence": 4
+      }
+    },
+    {
+      "id": "B04_old90_then_map100",
+      "original": {
+        "steps": [
+          {
+            "label": "old90_first",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 5,
+              "advancedTickets": 2,
+              "essence": 4,
+              "lifetimeBossKills": 1,
+              "saveCount": 2
+            },
+            "pointer": null,
+            "receipts": [
+              "b:100"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            }
+          },
+          {
+            "label": "map100_second",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 0,
+              "normalTickets": 0,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:100"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            }
+          }
+        ],
+        "lastSavedEssence": 4
+      },
+      "candidate": {
+        "steps": [
+          {
+            "label": "old90_first",
+            "round": 100,
+            "delta": {
+              "coins": 220,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": 2,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "toucan": 1
+            },
+            "returned": null
+          },
+          {
+            "label": "map100_second",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 5,
+              "advancedTickets": 2,
+              "essence": 4,
+              "lifetimeBossKills": 1,
+              "saveCount": 2
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:1",
+              "b:lfls5cwg|entity:2"
+            ],
+            "bossBy": {
+              "toucan": 1,
+              "sdragon": 1
+            },
+            "returned": null
+          }
+        ],
+        "lastSavedEssence": 4
+      }
+    },
+    {
+      "id": "B05_map100_then_old90",
+      "original": {
+        "steps": [
+          {
+            "label": "map100_first",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 5,
+              "advancedTickets": 2,
+              "essence": 4,
+              "lifetimeBossKills": 1,
+              "saveCount": 2
+            },
+            "pointer": null,
+            "receipts": [
+              "b:100"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            }
+          },
+          {
+            "label": "old90_second",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 0,
+              "normalTickets": 0,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:100"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            }
+          }
+        ],
+        "lastSavedEssence": 4
+      },
+      "candidate": {
+        "steps": [
+          {
+            "label": "map100_first",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 5,
+              "advancedTickets": 2,
+              "essence": 4,
+              "lifetimeBossKills": 1,
+              "saveCount": 2
+            },
+            "pointer": 1,
+            "receipts": [
+              "b:lfls5cwg|entity:2"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            },
+            "returned": null
+          },
+          {
+            "label": "old90_second",
+            "round": 100,
+            "delta": {
+              "coins": 220,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:2",
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "sdragon": 1,
+              "toucan": 1
+            },
+            "returned": null
+          }
+        ],
+        "lastSavedEssence": 4
+      }
+    },
+    {
+      "id": "B06_duplicate_same_boss_same_and_later_round",
+      "original": {
+        "steps": [
+          {
+            "label": "first",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 5,
+              "advancedTickets": 2,
+              "essence": 4,
+              "lifetimeBossKills": 1,
+              "saveCount": 2
+            },
+            "pointer": null,
+            "receipts": [
+              "b:100"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            }
+          },
+          {
+            "label": "duplicate_same_round",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 0,
+              "normalTickets": 0,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:100"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            }
+          },
+          {
+            "label": "duplicate_later_round",
+            "round": 101,
+            "delta": {
+              "coins": 242,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:100",
+              "b:101"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            }
+          }
+        ],
+        "lastSavedEssence": 4
+      },
+      "candidate": {
+        "steps": [
+          {
+            "label": "first",
+            "round": 100,
+            "delta": {
+              "coins": 240,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 5,
+              "advancedTickets": 2,
+              "essence": 4,
+              "lifetimeBossKills": 1,
+              "saveCount": 2
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            },
+            "returned": null
+          },
+          {
+            "label": "duplicate_same_round",
+            "round": 100,
+            "delta": {
+              "coins": 0,
+              "kills": 0,
+              "en": 0,
+              "gem": 0,
+              "normalTickets": 0,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 0,
+              "saveCount": 0
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            },
+            "returned": {
+              "status": "already_claimed_in_memory",
+              "prior": "applied_in_memory"
+            }
+          },
+          {
+            "label": "duplicate_later_round",
+            "round": 101,
+            "delta": {
+              "coins": 0,
+              "kills": 0,
+              "en": 0,
+              "gem": 0,
+              "normalTickets": 0,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 0,
+              "saveCount": 0
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "sdragon": 1
+            },
+            "returned": {
+              "status": "already_claimed_in_memory",
+              "prior": "applied_in_memory"
+            }
+          }
+        ],
+        "lastSavedEssence": 4
+      }
+    },
+    {
+      "id": "B07_two_regular_bosses_one_current_round",
+      "original": {
+        "steps": [
+          {
+            "label": "origin10",
+            "round": 21,
+            "delta": {
+              "coins": 82,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:21"
+            ],
+            "bossBy": {
+              "sheep": 1
+            }
+          },
+          {
+            "label": "origin20",
+            "round": 21,
+            "delta": {
+              "coins": 82,
+              "kills": 1,
+              "en": 15,
+              "gem": 0,
+              "normalTickets": 0,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:21"
+            ],
+            "bossBy": {
+              "sheep": 1
+            }
+          }
+        ],
+        "lastSavedEssence": 0
+      },
+      "candidate": {
+        "steps": [
+          {
+            "label": "origin10",
+            "round": 21,
+            "delta": {
+              "coins": 60,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": 2,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "bossBy": {
+              "turtle": 1
+            },
+            "returned": null
+          },
+          {
+            "label": "origin20",
+            "round": 21,
+            "delta": {
+              "coins": 80,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:lfls5cwg|entity:1",
+              "b:lfls5cwg|entity:2"
+            ],
+            "bossBy": {
+              "turtle": 1,
+              "sheep": 1
+            },
+            "returned": null
+          }
+        ],
+        "lastSavedEssence": 0
+      }
+    },
+    {
+      "id": "B08_originless_boss_boundary",
+      "original": {
+        "steps": [
+          {
+            "label": "missing_origin",
+            "round": 10,
+            "delta": {
+              "coins": 60,
+              "kills": 1,
+              "en": 15,
+              "gem": 1,
+              "normalTickets": 2,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 1,
+              "saveCount": 1
+            },
+            "pointer": null,
+            "receipts": [
+              "b:10"
+            ],
+            "bossBy": {
+              "turtle": 1
+            }
+          }
+        ],
+        "lastSavedEssence": 0
+      },
+      "candidate": {
+        "steps": [
+          {
+            "label": "missing_origin",
+            "round": 10,
+            "delta": {
+              "coins": 0,
+              "kills": 0,
+              "en": 0,
+              "gem": 0,
+              "normalTickets": 0,
+              "advancedTickets": 0,
+              "essence": 0,
+              "lifetimeBossKills": 0,
+              "saveCount": 0
+            },
+            "pointer": 1,
+            "receipts": [],
+            "bossBy": {},
+            "returned": {
+              "status": "blocked_missing_origin"
+            }
+          }
+        ],
+        "lastSavedEssence": 0
+      }
+    }
+  ]
+}

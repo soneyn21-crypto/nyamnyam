@@ -1,0 +1,147 @@
+{
+  "name": "NyamNyam_Asset1_Complete_Handoff_20261207.zip",
+  "bytes": 178440459,
+  "sha256": "292c9f43af604c8d01588335a0c41cc070df78b2231510963f9b4b37e6cbd316",
+  "entryCount": 80,
+  "fileCount": 80,
+  "uncompressedBytes": 178425097,
+  "types": {
+    ".png": 62,
+    ".webp": 6,
+    ".json": 2,
+    ".txt": 2,
+    ".zip": 8
+  },
+  "transferCompleted": true,
+  "sourceOrScriptsExecuted": false,
+  "imageReviewPerformed": false,
+  "basisInspectionPending": false,
+  "libraryIdentityMatchesSelectedRecord": true,
+  "returnedXattrCount": 1,
+  "returnedXattrsAllMatch": true,
+  "declaredOuterFileCount": 79,
+  "outerManifestNamesAndSizesAllMatch": true,
+  "allOriginalImageHashesChecked": false,
+  "imageDecodeOrVisualReviewPerformed": false,
+  "wholeGameSourceCandidate": false,
+  "wholeGameSourceReason": "The outer and eight nested inventories contain only images, manifests and README documents; no JS/HTML game source.",
+  "nestedPackages": [
+    {
+      "name": "NyamNyam_SkillIcon_Review_02.zip",
+      "bytes": 541677,
+      "sha256": "a98bb38e883fb089ea16b3df7dc3adb514780fc54df5f106aaed5f5f6d4ce5a6",
+      "outerManifestHashMatch": true,
+      "fileCount": 8,
+      "types": {
+        ".png": 7,
+        ".json": 1
+      }
+    },
+    {
+      "name": "NyamNyam_SkillIcon_Review_03.zip",
+      "bytes": 689477,
+      "sha256": "8a048db64705ae7fc9bb7541dd5289f74e92400c5a5926a139be55bfd645a4cb",
+      "outerManifestHashMatch": true,
+      "fileCount": 8,
+      "types": {
+        ".json": 1,
+        ".png": 7
+      }
+    },
+    {
+      "name": "NyamNyam_u23_Meteor_Icon_Revision01.zip",
+      "bytes": 432942,
+      "sha256": "a545588454f1f8d410900f4bb42663f1d922995d4ee8c8445762b2699102cb73",
+      "outerManifestHashMatch": true,
+      "fileCount": 7,
+      "types": {
+        ".png": 5,
+        ".webp": 1,
+        ".json": 1
+      }
+    },
+    {
+      "name": "NyamNyam_u61s1_Glacier_Particles_Review01.zip",
+      "bytes": 66147,
+      "sha256": "9e61b33496f6a44e7fa3a3e452e0f1fbc6af1a63d026696b6e12eed92668aad9",
+      "outerManifestHashMatch": true,
+      "fileCount": 14,
+      "types": {
+        ".png": 10,
+        ".webp": 3,
+        ".json": 1
+      }
+    },
+    {
+      "name": "NyamNyam_Hero_F_Dragon_Candidate_R01.zip",
+      "bytes": 5344977,
+      "sha256": "be8b3fadb957add12be4f2299ae3352b04c84e35660dac6fe387a12a53f104c8",
+      "outerManifestHashMatch": true,
+      "fileCount": 20,
+      "types": {
+        ".png": 11,
+        ".webp": 8,
+        ".json": 1
+      }
+    },
+    {
+      "name": "NyamNyam_Hero_F_Jelly_Candidate_R01.zip",
+      "bytes": 4362776,
+      "sha256": "41ddd7766dd43c9bb38763013fe4d91b0b9a2228e978a8a98343e9822b8c22ee",
+      "outerManifestHashMatch": true,
+      "fileCount": 11,
+      "types": {
+        ".png": 10,
+        ".json": 1
+      }
+    },
+    {
+      "name": "NyamNyam_Hero_F_Pair_Atlas_Review_R02.zip",
+      "bytes": 5955609,
+      "sha256": "9569b118dec88b4edc43d73f8b27e022de0da3a3a7818d797f9c637f9ff4b814",
+      "outerManifestHashMatch": true,
+      "fileCount": 23,
+      "types": {
+        ".txt": 1,
+        ".png": 17,
+        ".webp": 4,
+        ".json": 1
+      }
+    },
+    {
+      "name": "NyamNyam_Hero_F_Runtime_Optimized_R03.zip",
+      "bytes": 1379564,
+      "sha256": "70296b816dfecff724389aae83df8ffd434f019ea4fca9a62390aa6a9c6ed19e",
+      "outerManifestHashMatch": true,
+      "fileCount": 4,
+      "types": {
+        ".png": 1,
+        ".webp": 2,
+        ".json": 1
+      }
+    }
+  ],
+  "nestedPackageHashMatches": 8,
+  "r03DeclaredR02PackageHashMatchesActualNestedR02": true,
+  "packageApprovalState": "Internal source/derived asset handoff, including rejected and duplicate candidates. Not a new runtime or distribution approval.",
+  "priorPreflightRuntimeApproved": 0,
+  "priorPreflightRuntimeApplied": 0,
+  "r03ManifestStatus": "review_only_no_deployment",
+  "r03RecordStatuses": [
+    "unapproved_candidate",
+    "unapproved_candidate"
+  ],
+  "r03BasisClaim": "R02 actual atlas; public play/game.js at 0d75b5e; 4x2 and fixed HERO_FAR=450/400",
+  "r03NotPrivateC14Validation": true,
+  "approvedTargetsFilePresentInExaminedArchives": false,
+  "existingApprovedTargetsSha256": "50f7535e54aecd5f442601278328ff8b3c8e31e47c77471100cb38a83260abea",
+  "allNestedManifestStatusInterpretation": "Skill icon slot approval pending; glacier particles not integrated; female hero R01/R02/R03 are unapproved review candidates.",
+  "priorPreflightDocBlobs": {
+    "PROJECT-CONTEXT.md": "fd2244c2b0432da5097450080b754fd860573952",
+    "STATUS.md": "4e4c4d1995b1dd9eab6b87a16ca72c04c74121f8",
+    "ART-DIRECTION.md": "833330f9ec22c48915d6d77f54dfc8bcf659a75e"
+  },
+  "rawArchiveOrDocumentsPublished": false,
+  "existingApprovedTargetsNotModifiedByThisTask": true,
+  "newApprovedTargetPlanReceived": false
+}

@@ -1,0 +1,144 @@
+{
+  "scope": "One phase5 read-only refresh; previous metadata scan to current observation, distinguishing the last publication boundary. A new asset handoff was received; no latest whole-game source tree was found in this scope.",
+  "observedStartUTC": "2026-12-07 10:40:48 UTC",
+  "observedEndUTC": "2026-12-07 10:46:35 UTC",
+  "lastPublication": {
+    "sha": "18a56fac90f6cfd835d70811935d2c3269d8db78",
+    "date": "2026-12-07T10:34:10Z",
+    "title": "Record combat integrity failures and early progression contracts"
+  },
+  "git": {
+    "directorHead": "18a56fac90f6cfd835d70811935d2c3269d8db78",
+    "unchangedSinceLastPublication": true,
+    "publicMainHead": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+    "publicGhPagesHead": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+    "publicPlaySourceCreationCommit": "0d75b5ed5d6a6163144effa98b8080232b837eb2",
+    "statusBlob": "e03abbe3789ef2923f85e43200192d35b62e96f3",
+    "runStatusBlob": "a48685e741bd586d980dc7d3ee90f7f607f8269e",
+    "projectContextBlob": "a7806ce255a641a7c16fe6b548cbffaf76f0bcfd",
+    "statusAndRunStatusUnchangedSincePhase4Scan": true,
+    "publishedRunStatusCount": 15,
+    "publishedRunStatusCounts": {
+      "수신 확인": 1,
+      "보류": 4,
+      "사용자 승인 대기": 9,
+      "완료": 1
+    },
+    "branchNamesAndSHAs": [
+      {
+        "name": "backup/v101-stable",
+        "sha": "1959efacd262e5fa72d39eab28e81fe28502307d"
+      },
+      {
+        "name": "backup/v102-savenet",
+        "sha": "29696d236c5ae96925008b9471a13bf752edbcb6"
+      },
+      {
+        "name": "backup/v103-before-hotfix",
+        "sha": "c1e986eb615543fe0c2bc062d4a5a86f374bffb5"
+      },
+      {
+        "name": "backup/v105-before-snail",
+        "sha": "a6dc9974b924c75102f2eb9cbb7a97d8f0bdadba"
+      },
+      {
+        "name": "director/codex-workspace",
+        "sha": "18a56fac90f6cfd835d70811935d2c3269d8db78"
+      },
+      {
+        "name": "exp/v104",
+        "sha": "7613fcb08ba458d7ddfcf0fb0f70c59b4d1c8fc0"
+      },
+      {
+        "name": "gh-pages",
+        "sha": "05c082e749a6320d30a4b40028b61b09e98c0d78"
+      },
+      {
+        "name": "main",
+        "sha": "05c082e749a6320d30a4b40028b61b09e98c0d78"
+      }
+    ],
+    "executionScope": "Status is a published snapshot, not real-time PC execution or a new recipient acknowledgement."
+  },
+  "libraryProjectDelta": {
+    "folderLabel": "냠냠디펜스 프로젝트",
+    "modifiedAfterUTC": "2026-12-07T10:09:23Z",
+    "pagesRead": 2,
+    "paginationExhausted": true,
+    "items": [
+      {
+        "name": "NyamNyam_Asset1_Complete_Handoff_20261207.zip",
+        "bytes": 178440459,
+        "createdUTC": "2026-12-07T10:12:34.877270+00:00",
+        "modifiedUTC": "2026-12-07T10:12:46.243871+00:00"
+      }
+    ],
+    "newItemsSinceLastScan": 1,
+    "itemsModifiedAfterLastPublication": 0
+  },
+  "libraryTitleSearch": {
+    "queries": [
+      "c14",
+      "W06",
+      "Q04",
+      "NyamNyam",
+      "Integration"
+    ],
+    "modifiedAfterUTC": "2026-12-07T10:09:23Z",
+    "metadataMatches": 1,
+    "nextCursorPresent": false,
+    "scopeWarning": "Metadata found the same asset archive; generic text retrieval no-result warning is not proof of absent content. ZIP text preview unavailable; official authorized materialization succeeded."
+  },
+  "dropboxTitleSearches": [
+    {
+      "query": "c14",
+      "modifiedAfterUTC": "2026-12-07T10:09:23Z",
+      "results": 0,
+      "hasMore": false
+    },
+    {
+      "query": "W06",
+      "modifiedAfterUTC": "2026-12-07T10:09:23Z",
+      "results": 0,
+      "hasMore": false
+    },
+    {
+      "query": "Q04",
+      "modifiedAfterUTC": "2026-12-07T10:09:23Z",
+      "results": 0,
+      "hasMore": false
+    },
+    {
+      "query": "NyamNyam",
+      "modifiedAfterUTC": "2026-12-07T10:09:23Z",
+      "results": 0,
+      "hasMore": false
+    },
+    {
+      "query": "Integration",
+      "modifiedAfterUTC": "2026-12-07T10:09:23Z",
+      "results": 0,
+      "hasMore": false
+    }
+  ],
+  "newReceipt": {
+    "name": "NyamNyam_Asset1_Complete_Handoff_20261207.zip",
+    "bytes": 178440459,
+    "sha256": "292c9f43af604c8d01588335a0c41cc070df78b2231510963f9b4b37e6cbd316",
+    "fileCount": 80,
+    "scope": "Asset1 internal original/derived handoff; not whole-game source; no new runtime approval.",
+    "detailEvidence": "asset1_receipt_evidence.json"
+  },
+  "wholeGameTreeReceived": false,
+  "exactQ04IntegrationHistoryReceived": false,
+  "nextActualBlock": "Latest private c14 whole tree and exact Q04/schema/application provenance remain unreceived. The newly received asset pack does not unblock boss/save source integration.",
+  "noActions": [
+    "AUDIT02 re-download or key request",
+    "new sharing links or sharing permissions",
+    "PC/browser execution",
+    "queue or approval changes",
+    "remote game-source edits",
+    "external messages",
+    "asset visual approval or runtime application"
+  ]
+}
