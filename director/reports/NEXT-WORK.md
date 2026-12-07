@@ -1,6 +1,6 @@
 # 다음 실제 개발 · 마스터 계약 인수 요약
 
-2026-12-07. 기존 NEXT-WORK의 최신 읽기용 요약이다. **새 작업 지시 JSON·승인·실행 요청이 아니다.** 사용자 최신 방향이 우선한다. 설계·수신·적용·실행·검수를 구분한다. 상세 계약은 같은 commit의 PRODUCT-DIRECTION-20261207.md §3.8·8.1~8.4, HERO-01.md, ART-DIRECTION.md 및 MASTER-CHECKLIST.md를 따른다. 파일 존재나 링크만으로 담당 수신을 처리하지 않는다.
+2026-12-07. 기존 NEXT-WORK의 최신 읽기용 요약이다. **새 작업 지시 JSON·승인·실행 요청이 아니다.** 사용자 최신 방향이 우선한다. 설계·수신·적용·실행·검수를 구분한다. 상세 계약은 같은 commit의 PRODUCT-DIRECTION-20261207.md §3.8·8.1~8.4, HERO-01.md, ART-DIRECTION.md 및 MASTER-CHECKLIST.md를 따른다. 파일 존재나 링크만으로 담당 수신을 처리하지 않는다. 웹 Claude·Codex·Claude Code의 바로 다음 구현 범위, 파일 작성자와 첫 인수 조건은 [기존 통합 지시](C11-W03-NEXT.md)에서 확인한다.
 
 ## 1. 실제 기준과 이번 수신
 
