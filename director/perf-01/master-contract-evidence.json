@@ -908,5 +908,28 @@
       "Atomic UI findings fixed and regression-checked in reference scope; reviewer statically verified final code/results without rerunning.",
       "Public intake evidence and NEXT reviewed for disclosure/authorization scope without new searches or tests."
     ]
+  },
+  "mapCreditProjection": {
+    "date": "2026-12-07",
+    "publicSourceCommit": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+    "sourceBlob": {
+      "home": "c1191ea4e0937c105f337c886d6cf0f37d3d9ca0",
+      "game": "9043d21edc87fab635e848a5747f0de33fa82f06"
+    },
+    "test": "director/perf-01/check_map_credit_projection.cjs",
+    "testCommit": "5005c8e83df48a501acdd67658f37943ff599306",
+    "namedCases": 8,
+    "originalDisagreements": 4,
+    "referenceExhaustive": 11264,
+    "invalidRejected": 8,
+    "examples": [
+      "round 101 without map clear: original maps 1, reference 0",
+      "90 boss killed at round 100: original maps 1, reference 0",
+      "200 region only: original 2, reference 1"
+    ],
+    "scope": "Executed actual public home.js map count statement and startPanel option prefix with synthetic M/G, then compared independent projection from legacy credit and assumed committed unique region claims. Mount thresholds anchored statically, not full ownership. Sparse region access proposed for review, not approved; preserve legacy credited starts and count without fabricating historic receipts.",
+    "next": "Existing Q04/WEB system integration: verify claim authenticity, atomic checkpoint/receipt, actual mount ownership preservation, startPanel and online projections on fixed newest candidate; no repeat awards. Decide sparse access with actual journey.",
+    "gameApplied": false,
+    "stageOrQueueChanged": false
   }
 }
