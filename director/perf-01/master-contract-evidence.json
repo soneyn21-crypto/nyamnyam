@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "date": "2026-12-07",
-  "sourceDocsBaseCommit": "18a56fac90f6cfd835d70811935d2c3269d8db78",
+  "sourceDocsBaseCommit": "0c23d61d8bc486a59d931beff554947a919553de",
   "sourcePackage": {
     "name": "NyamNyam_Combined_Test_R4_1207.zip",
     "sha256": "52f73d178375af484168e7021b464365477528b45b772a85f77cdbcac700fea8",
@@ -21,14 +21,15 @@
     "r4ActivationSignatureEvents": 22736
   },
   "notTested": [
-    "Latest integrated private c14/Q04 whole source candidate, exact integration history and receiver execution",
+    "Latest private c14/Q04 whole source candidate, exact integration history and receiver execution",
     "Real browser/IndexedDB transaction durability, interruption, Android, concurrent windows and full-app persistence",
-    "Full-game combat, player DPS/win rate/fun/performance; phase5 boss deaths are exogenous lethal inputs",
+    "Actual combined boss-origin/entity-capture/progress/end adapters, reward exception recovery, real drop selection/equipment and full forge firing",
+    "Complete combat capture, typed pending closures/projectiles/pools, full RNG/clock/unit/hero/fruit/finale state and account event linkage",
+    "Actual legacy migration/import, old-writer fencing, proven safe-settlement difference and new-rule run creation",
+    "Normal settlement eligibility, total-reward rule and 1000-plus victory timing; pointer-related 906/916 difference is not adopted balance",
     "Normal free-account actual survival, competing spending, new target exchange implementation/prices and time-to-target",
-    "Production integration of all three combat repairs with complete rewards, map progress, equipment/forge and atomic checkpoint",
-    "Actual old-v2 compatibility transition, proven safe-settlement difference and new-schema full combat roundtrip",
-    "Explicit Azure seven-slot implementation/balance; no post-repair 12-run push retest",
-    "All new art approval, actual screen connection or 40 complete appearances"
+    "Explicit Azure seven-slot implementation/balance and post-repair control adoption; no new push matrix",
+    "New art visual approval, runtime screen connection or 40 complete appearances"
   ],
   "rawActivationReproducible": {
     "file": "r4_activation_results.json",
@@ -59,12 +60,15 @@
     "node director/perf-01/probe_boss_identity_candidate.cjs R4_WWW OUTPUT_DIR",
     "node director/perf-01/probe_resume_population.cjs R4_WWW",
     "node director/perf-01/summarize_resume_population.cjs RAW_RESUME_JSON OUTPUT_DIGEST_JSON",
-    "node director/perf-01/check_atomic_event_reference.cjs OUTPUT_JSON"
+    "node director/perf-01/check_atomic_event_reference.cjs OUTPUT_JSON",
+    "node director/perf-01/probe_reward_completion.cjs R4_WWW director/perf-01/probe_boss_identity_candidate.cjs OUTPUT_DIR",
+    "node director/perf-01/check_entity_capture.cjs R4_WWW",
+    "node director/perf-01/check_progress_end_reference.cjs director/perf-01/atomic_event_reference.cjs OUTPUT_JSON"
   ],
   "inputLimits": {
-    "nextWorkBytes": 16418,
+    "nextWorkBytes": 18467,
     "referencePerFileMaxBytes": 20000,
-    "nextWorkTargetMaxBytes": 18000,
+    "nextWorkTargetMaxBytes": 19000,
     "combinedInputMaxCharacters": 32000,
     "combinedInputMustBeCheckedForActualSubmission": true,
     "queuedJsonChanged": false,
@@ -73,9 +77,9 @@
   "files": [
     {
       "path": "director/PROJECT-CONTEXT.md",
-      "bytes": 39312,
-      "sha256": "21a928c3268d50db470e0d6402cf028dedaece47b2eeec92c1c0d4343a1c33d1",
-      "gitBlobSha1": "ef031908bd954ec3383a0b60db514575a12d081e"
+      "bytes": 42584,
+      "sha256": "881bac301b5228e54f8e8afe5a045b6e3cccd5314a3785f61dadc8f3eca43efa",
+      "gitBlobSha1": "31ece2a1b8f73406c8b4647a3fba474744c202f8"
     },
     {
       "path": "director/perf-01/activation_digest.json",
@@ -210,6 +214,24 @@
       "gitBlobSha1": "8b30477e71aca6b99388782a58cb91ae44a795cb"
     },
     {
+      "path": "director/perf-01/check_entity_capture.cjs",
+      "bytes": 13405,
+      "sha256": "8c0acede866fe9fdf9c07fa67ec363af622d6c9eb8eb92d416d09bd2eb12a4e3",
+      "gitBlobSha1": "9963b6ac88e1fa2c80fb1f1c1f07a315594ce55c"
+    },
+    {
+      "path": "director/perf-01/check_map_credit_projection.cjs",
+      "bytes": 4710,
+      "sha256": "9e38e0bb73b9df5f26505dfe7ee92ac40667ccc20bd3f3dc48df79f1e523f97e",
+      "gitBlobSha1": "d27cd8718540fc0c518d1054a28762c08d82f6b5"
+    },
+    {
+      "path": "director/perf-01/check_progress_end_reference.cjs",
+      "bytes": 20486,
+      "sha256": "2deeead75e0685d7ae6278074912bf7807ae047e48e9512f59a2885860dd6c0f",
+      "gitBlobSha1": "e000073866dd0d57f2a0b614143343ba7de1615f"
+    },
+    {
       "path": "director/perf-01/check_weather_pressure.cjs",
       "bytes": 14307,
       "sha256": "79c09431a46c8578ccd1a29230f39d8dee4941da75ab03f55be2546c5cf78d5b",
@@ -252,6 +274,24 @@
       "gitBlobSha1": "310d69dd545abf0b4571782041aeaa2527f1eaae"
     },
     {
+      "path": "director/perf-01/entity_capture_digest.json",
+      "bytes": 14659,
+      "sha256": "6a08541c7aea27e22759cd2f20d52e3356e4878dfd641e76773fa793c3d84960",
+      "gitBlobSha1": "abd3ef6fe961a2028be20b89d922d7f21dbadb4a"
+    },
+    {
+      "path": "director/perf-01/entity_capture_reference.cjs",
+      "bytes": 10948,
+      "sha256": "2d0f2f17eb694101531274efc9fff1aed50bb59da85b2b05491e95bb2f5e7b2a",
+      "gitBlobSha1": "46fb26746ce44fc319c03cdc3e226279826125ba"
+    },
+    {
+      "path": "director/perf-01/entity_capture_report.md",
+      "bytes": 20756,
+      "sha256": "aa4995b52a41d8fc51a5ef9e5798a5b8a8a22f8ff94499d540efaad098921103",
+      "gitBlobSha1": "2b8e13e639cb348cf8f5c998f58cc1463d7ef9b0"
+    },
+    {
       "path": "director/perf-01/event_contract_review.md",
       "bytes": 6875,
       "sha256": "bcc9a1b9c18407b114520a12e24f2235d49663967c24b2adc1ca9914a300474c",
@@ -264,10 +304,22 @@
       "gitBlobSha1": "c98abd95407fd2f607e81a739b0a305a8873d96f"
     },
     {
+      "path": "director/perf-01/map_progress_observations.csv",
+      "bytes": 1148,
+      "sha256": "e8f933ebb89be509baf4454a6bca399339b3c05d6d99d1a521c66e5a019089f7",
+      "gitBlobSha1": "e20447b60b647da9f54aaeec368987f4bd3a9e81"
+    },
+    {
       "path": "director/perf-01/phase5_intake_refresh_evidence.json",
       "bytes": 4904,
       "sha256": "eac6574c1e09a6737eb162b2a25aadfa7a24d7ee5f0be320cb53db444c66265a",
       "gitBlobSha1": "8db7b16d7c943dbdad5f3b97f77fc5c5a3e7502e"
+    },
+    {
+      "path": "director/perf-01/phase6_intake_refresh_evidence.json",
+      "bytes": 9848,
+      "sha256": "08ef9131f5498b4b7c86fc24177689506001675a95b61a80bb950e2b8e930b4d",
+      "gitBlobSha1": "2b6c208bb6f970d0a1bb05f064745e172359bcf4"
     },
     {
       "path": "director/perf-01/probe_air_cost.cjs",
@@ -324,10 +376,34 @@
       "gitBlobSha1": "fe9bf3271d53b843dc52ebef56438ab0ecec29d0"
     },
     {
+      "path": "director/perf-01/probe_reward_completion.cjs",
+      "bytes": 29086,
+      "sha256": "59be9890da656784510703801b9b09e19dd4d2748a9bd783a8dadecb837879d5",
+      "gitBlobSha1": "2ddcaead0fb050af8cece2827ceeaf8218fedf4f"
+    },
+    {
       "path": "director/perf-01/probe_storage_failures.cjs",
       "bytes": 12712,
       "sha256": "9b5809e4e3d3fb6aabe893287ad7e7764bd5f10386b7ff5688604fc23e487f5a",
       "gitBlobSha1": "3fbba6e671486fed4db2766e02f4cb96c6d68ecc"
+    },
+    {
+      "path": "director/perf-01/progress_end_reference.cjs",
+      "bytes": 14301,
+      "sha256": "032e236b0e2ff6f0e254e5ab3ee8dc3aba74cc79bc5d1b03a128329cc2ef0df0",
+      "gitBlobSha1": "6a440dbc2c3e3f79774f5b94554ff6038658a4f6"
+    },
+    {
+      "path": "director/perf-01/progress_end_reference_results.json",
+      "bytes": 8871,
+      "sha256": "97f20a29f02e8972d2a11afa23dbc10dbad8c0f96ba73aa6bc2796508a930cbd",
+      "gitBlobSha1": "f0a4895969c74501e3ffdae8c182d278ae2109fb"
+    },
+    {
+      "path": "director/perf-01/progress_end_report.md",
+      "bytes": 10912,
+      "sha256": "0010517fb7d4b434e11323e31e473a6e68debb801009fb6c30dab58536c34bea",
+      "gitBlobSha1": "b33ae55fc5a1bd845d4b7ec5750bedd4598e5118"
     },
     {
       "path": "director/perf-01/public_play_storage_failures.json",
@@ -420,6 +496,24 @@
       "gitBlobSha1": "6b483fbeb0560de6313d27255a942f6414aea9e2"
     },
     {
+      "path": "director/perf-01/reward_completion_digest.json",
+      "bytes": 61266,
+      "sha256": "d1826dae38a7176adfa8e4259fae2df1a9c425b41c045f9cefa462e8122e4d7e",
+      "gitBlobSha1": "a715c21c03de35d53c85c1f01a8c3e09b1b7b14c"
+    },
+    {
+      "path": "director/perf-01/reward_plan_contract.json",
+      "bytes": 4611,
+      "sha256": "4995d771d7c7a51c0ef77d4f5cc848f17550cafcf9ea9233e23f804f3b88b2c9",
+      "gitBlobSha1": "a7b30b92832b040ede0b643a7989b36fa472f8de"
+    },
+    {
+      "path": "director/perf-01/reward_settlement_report.md",
+      "bytes": 16491,
+      "sha256": "dad6ee97eb2d484e3fe76318ef80a96b2ff25f0591d04fc91ee31c1414f7d843",
+      "gitBlobSha1": "ad9746a51a93abe5b6e2a72b8345a3c794cc169c"
+    },
+    {
       "path": "director/perf-01/rule_comparison_results.json",
       "bytes": 3051,
       "sha256": "98ad9238017c262ace41b73aa027e211ef48b2ef2f581475c4f8710f063c46e2",
@@ -469,36 +563,36 @@
     },
     {
       "path": "director/reports/ART-DIRECTION.md",
-      "bytes": 103695,
-      "sha256": "7e20c4d0e2dfb2f82e75f2d4a2e23b5dbd168a2c71e6d23902dca29be63e35a9",
-      "gitBlobSha1": "cb5e15d954190fa42b7d62bb1a690b8940410e27"
+      "bytes": 105260,
+      "sha256": "e5a8b465cd2b8258e8b08fa1881559507eb43aacc8a0593fa4f4bb6d491e80e3",
+      "gitBlobSha1": "148bb59b0e7dfd25d9375b1c8fee720b18ca6e05"
     },
     {
       "path": "director/reports/HERO-01.md",
-      "bytes": 30718,
-      "sha256": "264d784f415b237ab0af4201427cbd3464b149c3a5d31f4664c2a1e02e6178ae",
-      "gitBlobSha1": "26389d87e40be43ea6892103f37fcd2f99694ae9"
+      "bytes": 32221,
+      "sha256": "8e5481e11d6cd166a9b51ab664dd7dd30d36bbbe02139e558835189487200fa3",
+      "gitBlobSha1": "4f53b133c064219b192f2a9f5c6ff4a5f8183c84"
     },
     {
       "path": "director/reports/MASTER-CHECKLIST.md",
-      "bytes": 29753,
-      "sha256": "38a96adf26803ec4a59dc8c3cedcdc36ac804dcfe35588eb8c45915b0bbf0c40",
-      "gitBlobSha1": "931275d3b575d9638b69b3bb510ca135a6451b07"
+      "bytes": 31292,
+      "sha256": "ccfa9e3aa6575927c757d8f79795bafbb1b2ba579e84197482a02c1e87492a17",
+      "gitBlobSha1": "6414e41664138e3a781ff173499ddd5e35869605"
     },
     {
       "path": "director/reports/NEXT-WORK.md",
-      "bytes": 16418,
-      "sha256": "23e7daba088d9704532a09efdff7c0551f88aba024458ff85cd93a062d82be8c",
-      "gitBlobSha1": "aae83195d9ea76c7f120f5bf8d1dc500192f68d2"
+      "bytes": 18467,
+      "sha256": "b6fcd37cbd40883963e300bf9b2378ec72db61b0e7f05c437a8018a2b1241a05",
+      "gitBlobSha1": "0d74bce329b428ecc038ded6d5f0fff606168e2a"
     },
     {
       "path": "director/reports/PRODUCT-DIRECTION-20261207.md",
-      "bytes": 136584,
-      "sha256": "b98a293f32c9e8e3f4ee730d4c24c07c84c636983c9e13aeeedfe1504a07aace",
-      "gitBlobSha1": "81e67b02f160d05a2dca10d2cfba9e2a58b37355"
+      "bytes": 152654,
+      "sha256": "7a9465e61aa0c2b45bf4c9a3ed20920094900a3ae129976ed06730e6d07fbf0c",
+      "gitBlobSha1": "8b1684c7fb9712b90aebe8515499e6489adec825"
     }
   ],
-  "previousEvidenceCommit": "18a56fac90f6cfd835d70811935d2c3269d8db78",
+  "previousEvidenceCommit": "02d1668ce8d3766ca4696445890e5d68bf1087fb",
   "concurrentDirectorEvidencePreserved": {
     "commits": [
       "9339dc35ff6415d1d667300fbd9bb4dacd25155e",
@@ -557,6 +651,14 @@
       "newApproval": false,
       "imageVisualReview": false,
       "rawIncludedInCommit": false
+    },
+    "asset2Report": {
+      "reportedArchiveBytes": 89740750,
+      "reportedArchiveSha256": "bfd6a1c2ac4d5ad4eec12c491ee8adb29c3f648be79a25460abaf684befc2f62",
+      "reportCommit": "c54f107d5f5d4f5c855c9eb1931ea7a107b74727",
+      "directArchiveReinspectionThisPhase": false,
+      "rawIncludedInCommit": false,
+      "newVisualApprovalOrRuntimeConnection": false
     }
   },
   "followupEvidence": {
@@ -623,7 +725,14 @@
     "legacySafeSettlement": "Optional only after confirmed ledger and pearl difference are verified. Unknown meta/run pairs must reconcile without invented payment or eligibility.",
     "checkpointClaims": "Complete checkpoint plus stable claims for account-affecting events; do not add permanent account receipts or disk writes for every ordinary kill.",
     "commandUi": "Scope responses by profileId/txId/semantic digest; confirmed is absorbing, and unavailable after indeterminate does not prove rollback.",
-    "mapProgress": "Separate genuine unique map-completion claims, start-region access and grandfathered credited progress; preserve earned rights, repeated legitimate rewards and existing mounts."
+    "mapProgress": "Keep legacy recognized regions distinct from verified completion facts. Derive count from union and starts from preserved rights plus each valid next region, never from the new count.",
+    "rewardCompletion": "Coalesce nested save requests after observed domain completion only as a VM candidate. Exception leaves partial memory/guard; production needs a deterministic whole outcome and atomic account/run/receipts.",
+    "entityCapture": "Preserve all living entities, order, optional fields, stable identity and spawn counter. Entity-slice reference always rejects whole-run adoption.",
+    "pendingGameplay": "Closures and direct object targets need versioned data events and stable-ID resolution; do not drop/replay delayed damage or derive all support from empty queues.",
+    "mapRewards": "Progress/boss-occurrence observations do not authorize or suppress account payouts. Require authoritative reward receipt in the same atomic event boundary.",
+    "normalEnd": "Use same-run/currency confirmed paid ledger, not wallet balance. Commit delta/profile/ledger/end receipt/tombstone/run/command receipt together; reject regressed gross or unresolved inputs.",
+    "legacyEnd": "Honor confirmed legacy end/account state; low legacy S.gems does not prove unpaid end rewards. Active v2 needs verified meta/run pairing for limited compatibility classification.",
+    "settlementEligibility": "Separate wave progression, timer, boss completion, payout eligibility and victory. New payout formula and 1000-plus end rule remain unadopted and untested."
   },
   "azureExplicitPrototype": {
     "rulesVersion": "azure-explicit-v1-prototype",
@@ -662,6 +771,12 @@
       "publishedCommit": "18a56fac90f6cfd835d70811935d2c3269d8db78",
       "sourceDocsBaseCommit": "17fada1276ffb3c2cfbf3d943fb4157dcbf7bf48",
       "previousEvidenceCommit": "dfa8dd100f9df76e6ca57c28642be0b1773d13e3"
+    },
+    {
+      "phase": "phase5",
+      "publishedCommit": "02d1668ce8d3766ca4696445890e5d68bf1087fb",
+      "sourceDocsBaseCommit": "18a56fac90f6cfd835d70811935d2c3269d8db78",
+      "previousEvidenceCommit": "18a56fac90f6cfd835d70811935d2c3269d8db78"
     }
   ],
   "phase4": {
@@ -931,5 +1046,303 @@
     "next": "Existing Q04/WEB system integration: verify claim authenticity, atomic checkpoint/receipt, actual mount ownership preservation, startPanel and online projections on fixed newest candidate; no repeat awards. Decide sparse access with actual journey.",
     "gameApplied": false,
     "stageOrQueueChanged": false
+  },
+  "phase6": {
+    "baseCommit": "0c23d61d8bc486a59d931beff554947a919553de",
+    "previousPublication": "02d1668ce8d3766ca4696445890e5d68bf1087fb",
+    "intake": "director/perf-01/phase6_intake_refresh_evidence.json",
+    "concurrentDirectorEvidencePreserved": {
+      "commit": "c54f107d5f5d4f5c855c9eb1931ea7a107b74727",
+      "parent": "02d1668ce8d3766ca4696445890e5d68bf1087fb",
+      "path": "director/reports/ART2-ARCHIVE-20261207.md",
+      "addedLines": 4,
+      "scope": "Independent Asset2 receipt report read; root did not re-download or inspect archive/image contents."
+    },
+    "rewardCompletion": {
+      "report": "director/perf-01/reward_settlement_report.md",
+      "digest": "director/perf-01/reward_completion_digest.json",
+      "contract": "director/perf-01/reward_plan_contract.json",
+      "mapComparison": "director/perf-01/map_progress_observations.csv",
+      "rewardConditions": 6,
+      "mapConditions": 5,
+      "variants": [
+        "original",
+        "prior_identity",
+        "completed"
+      ],
+      "narrowAssertions": 44,
+      "actualR4FunctionsInVm": true,
+      "phase5EightCasesRerun": false,
+      "existingX2EssenceSuccessAdapter": {
+        "originalAndPriorMemory": 4,
+        "originalAndPriorStored": 0,
+        "candidateMemory": 4,
+        "candidateStored": 4
+      },
+      "actualPetGainInSelectedAdapter": true,
+      "actualDropSelectionOrEquipment": false,
+      "actualForgeGauge": [
+        0,
+        30
+      ],
+      "forgeFireExecuted": false,
+      "saveRunIsRecorderOnly": true,
+      "storageIoAdapter": "selected success/false-before-write only",
+      "nestedExceptionLeavesPartialMemoryAndGuard": true,
+      "completePlanAvailableAfterException": false,
+      "mapGemBuckets": {
+        "gross": 4,
+        "immediatePaid": 1,
+        "deferred": 3,
+        "legacyEndCanLeaveRecordedGemsAt": 1
+      },
+      "pointerDependentPearlObservation": {
+        "original": 916,
+        "candidate": 906,
+        "adoptedRewardPolicy": false
+      },
+      "atomicMemoryOrStorageProven": false,
+      "realPlayOrBrowser": false,
+      "gameApplied": false,
+      "rawReproducible": {
+        "file": "reward_completion_results.json",
+        "bytes": 589067,
+        "sha256": "4621a38a14be3d39f7cf51780b1eafaf9d47543bbc0f8a6f395b543392a79ca7",
+        "includedInCommit": false,
+        "reason": "Detailed synthetic observations excluded; public digest, CSV, contract and original reproduction tool supplied."
+      }
+    },
+    "entityCapture": {
+      "report": "director/perf-01/entity_capture_report.md",
+      "digest": "director/perf-01/entity_capture_digest.json",
+      "newRunFixtureCases": 5,
+      "negativeBoundaries": 17,
+      "originalSaveRunLoadRunExecuted": false,
+      "actualMkMonUsedWithExogenousSpawnFacts": true,
+      "actualStartRoundHookInstalled": false,
+      "oneFixtureOriginalTargetAndMonTickComparisonSeconds": 0.1,
+      "externalRngAndBuffConditionsFixed": true,
+      "rngCaptureProven": false,
+      "nextGeneratedIdObserved": 121,
+      "preserves": [
+        "all living entity count",
+        "all bosses and derived focus",
+        "array order",
+        "optional state presence",
+        "previous fogged",
+        "fractional state",
+        "stable identity",
+        "spawn counter"
+      ],
+      "wholeRunAlwaysUnsupported": true,
+      "pendingGameplayRestored": false,
+      "legacyV2Migrated": false,
+      "sharedBossOriginAdapterImplemented": false,
+      "originalSourceWritten": false
+    },
+    "progressEnd": {
+      "report": "director/perf-01/progress_end_report.md",
+      "results": "director/perf-01/progress_end_reference_results.json",
+      "groups": 8,
+      "allNarrowAssertionsPassed": true,
+      "purePlannersWithAtomicMemoryAssumption": true,
+      "exampleNoncontiguousMaps": {
+        "completed": [
+          0,
+          2
+        ],
+        "count": 2,
+        "starts": [
+          1,
+          101,
+          301
+        ]
+      },
+      "legacyImplicitStartsPreserved": {
+        "originalMaps": 3,
+        "explicitInput": [
+          1
+        ],
+        "preparedGrantPreview": [
+          1,
+          101,
+          201,
+          301
+        ]
+      },
+      "progressEvidenceIsNotRewardReceipt": true,
+      "post1000SourceReference": {
+        "origins": [
+          1000,
+          1100
+        ],
+        "mapId": 9,
+        "uniqueMapCount": 1,
+        "bossOccurrences": 2,
+        "start1001Created": false
+      },
+      "syntheticEndExample": {
+        "gross": 10,
+        "paidLedger": 6,
+        "spentDownWalletBefore": 1,
+        "delta": 4,
+        "walletAfter": 5,
+        "productCurrencyOrPrice": false
+      },
+      "stagedComponents": 6,
+      "abortBoundaries": 7,
+      "sameReceiptAfterLostCompletion": true,
+      "newTransactionSameRun": "conflict; original end receipt; no new payout or command receipt",
+      "legacyClassifier": "verified pairing before active-v2 branch; eligibleForPlanOnly never executes migration or writer/resume authorization",
+      "sourcePins": [
+        {
+          "file": "progress_end_reference.cjs",
+          "bytes": 14301,
+          "sha256": "032e236b0e2ff6f0e254e5ab3ee8dc3aba74cc79bc5d1b03a128329cc2ef0df0"
+        },
+        {
+          "file": "check_progress_end_reference.cjs",
+          "bytes": 20486,
+          "sha256": "2deeead75e0685d7ae6278074912bf7807ae047e48e9512f59a2885860dd6c0f"
+        },
+        {
+          "file": "atomic_event_reference.cjs",
+          "bytes": 8687,
+          "sha256": "005a08a28c560e44984ac2c4c2cab36e35fa7e777003ba7293686a5f7e59fb7e"
+        }
+      ],
+      "realBrowserOrMigrationOrGameApplied": false
+    },
+    "integrationDecisions": {
+      "pendingTypeInventory": "Original closures and object references identified statically, including external fruit timer; not an exhaustive implemented event registry.",
+      "sourceModelAdapters": "candidateOrigin, captureIdentity and reference claim are separate original model fields; latest production needs one authoritative origin/rules mapping.",
+      "actualMapConsumersMustChangeTogether": [
+        "home count",
+        "startPanel",
+        "mount progress and use rights",
+        "online projection",
+        "import/migration interpretation"
+      ],
+      "finalRoundSourceReview": "R4 logicStep uses r>=1000 and boss pointer for win; live bosses can permit later rounds. Actual loop timing and new settlement eligibility remain untested."
+    },
+    "reviews": [
+      "Entity origin/map/kind/period consistency tightened after root static review; four narrow negative boundaries added inside stated scope.",
+      "Progress payout booleans removed, legacy implicit start grants preserved and ambiguous meta/run checked before active-v2 classification after root review.",
+      "Independent reward/publication review found fogged wording should refer to first-hit damage, not target selection; corrected."
+    ],
+    "masterStagesChanged": false,
+    "queueOrApprovalChanges": false,
+    "receiverExecutionClaimed": false,
+    "gameRuntimeOrDeploymentChanged": false,
+    "publicationConcurrentChanges": {
+      "evidence": {
+        "schemaVersion": 1,
+        "scope": "Git-only read-only concurrent publication refresh. No Library/Dropbox lookup, no checker execution, no remote mutation.",
+        "observedStartUTC": "2026-12-07T11:41:33Z",
+        "observedEndUTC": "2026-12-07T11:42:09Z",
+        "previousDirectorBase": "c54f107d5f5d4f5c855c9eb1931ea7a107b74727",
+        "capturedDirectorHead": "0c23d61d8bc486a59d931beff554947a919553de",
+        "capturedTreeSha": "d32edc289dc85426fa88d5302001e9dc10bdab25",
+        "comparison": {
+          "status": "ahead",
+          "aheadBy": 3,
+          "behindBy": 0,
+          "totalCommits": 3
+        },
+        "verifiedParentChain": [
+          {
+            "sha": "5005c8e83df48a501acdd67658f37943ff599306",
+            "parents": [
+              "c54f107d5f5d4f5c855c9eb1931ea7a107b74727"
+            ],
+            "treeSha": "b2312aad007329baed61a1d664aa74ece26ca672",
+            "committerTimeUTC": "2026-12-07T11:29:46Z",
+            "message": "test: check legacy map credit and explicit clear projection independently"
+          },
+          {
+            "sha": "79788f6f05e57e8e8defe8585c62d0d26272460f",
+            "parents": [
+              "5005c8e83df48a501acdd67658f37943ff599306"
+            ],
+            "treeSha": "0da09f25854efe1266320b623cbc471957837f1d",
+            "committerTimeUTC": "2026-12-07T11:30:24Z",
+            "message": "record map projection regression evidence in existing contract ledger"
+          },
+          {
+            "sha": "0c23d61d8bc486a59d931beff554947a919553de",
+            "parents": [
+              "79788f6f05e57e8e8defe8585c62d0d26272460f"
+            ],
+            "treeSha": "d32edc289dc85426fa88d5302001e9dc10bdab25",
+            "committerTimeUTC": "2026-12-07T11:30:26Z",
+            "message": "link map credit regression to existing integration workflow"
+          }
+        ],
+        "changedFiles": [
+          {
+            "path": "director/perf-01/check_map_credit_projection.cjs",
+            "bytes": 4710,
+            "sha256": "9e38e0bb73b9df5f26505dfe7ee92ac40667ccc20bd3f3dc48df79f1e523f97e",
+            "gitBlobSha1": "d27cd8718540fc0c518d1054a28762c08d82f6b5",
+            "priorBytes": null,
+            "priorSha256": null
+          },
+          {
+            "path": "director/perf-01/master-contract-evidence.json",
+            "bytes": 40199,
+            "sha256": "f51a6c8edf520122f2df3635278fefb15144f4107acdd11bbea87a420b60bce5",
+            "gitBlobSha1": "8c98f824983fbbdbe05b1ea5671a38a23a9a2808",
+            "priorBytes": 38748,
+            "priorSha256": "1c6cf60873d644e44df8448c8b18e8f887e7749e6d342e798be6450f6d006f24"
+          },
+          {
+            "path": "director/reports/NEXT-WORK.md",
+            "bytes": 17554,
+            "sha256": "f2f5ba793a0b7f720e9b6baf7f7e2574a5a30baff08162a1b3db5e6959067a15",
+            "gitBlobSha1": "2191f75bb963fef03643f825b2b2d709a9a96ad8",
+            "priorBytes": 16418,
+            "priorSha256": "23e7daba088d9704532a09efdff7c0551f88aba024458ff85cd93a062d82be8c"
+          }
+        ],
+        "bodyGitBlobVerification": {
+          "matched": 3,
+          "total": 3
+        },
+        "localBaseUpdate": "Only the three changed paths were updated in the phase6 remote-base capture. Earlier c54 capture evidence remains a historical fixed-commit observation.",
+        "concurrentEvidenceToPreserve": {
+          "newChecker": "director/perf-01/check_map_credit_projection.cjs",
+          "masterSection": "mapCreditProjection",
+          "nextWorkSection": "지도 진척 후속 검수 · 2026-12-07",
+          "publishedSourceCommit": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+          "publishedCounts": {
+            "namedCases": 8,
+            "originalProjectionDisagreements": 4,
+            "referenceExhaustive": 11264,
+            "invalidRejected": 8
+          },
+          "evidenceLevel": "Counts and execution description read from the published concurrent report; this refresh did not rerun or independently reproduce them.",
+          "semanticScope": "Public-source map-count arithmetic and start options with synthetic M/G, plus separate projection from legacy credit and assumed authenticated completed-region claims. Mount thresholds are statically anchored only.",
+          "numbering": "Concurrent checker uses regions 1..10. Phase6 progress/end reference uses MAPS indices 0..9; keep their evidence and outputs distinct.",
+          "limits": "Sparse-start policy remains a review candidate. No claim authentication, atomic persistence, actual mount ownership, UI/online integration, game application or stage/queue change proven."
+        },
+        "preservationRequirement": "Retain the new checker, mapCreditProjection and NEXT-WORK follow-up when preparing a later commit; do not replace or silently fold these concurrent results into phase6's eight reference groups.",
+        "noActions": [
+          "Library/Dropbox search",
+          "test execution",
+          "new source or asset receipt",
+          "PC/browser execution",
+          "publish/prepare script edit",
+          "game source edit",
+          "queue or approval change",
+          "Git commit/ref update"
+        ],
+        "finalHeadStabilityClaimed": false,
+        "privateRawResponsesPublished": false
+      },
+      "newMapCreditCheckerRerunByRoot": false,
+      "producerReportedCountsNotSummedWithRoot": true,
+      "numbering": "Concurrent checker uses region numbers 1..10; phase6 references use MAPS indices 0..9. Same catalog region number equals index plus one; translate explicitly.",
+      "scope": "Preserved independent public-source reference and its candidate sparse-access policy. Root read the code/evidence; actual journey and game integration remain open."
+    }
   }
 }

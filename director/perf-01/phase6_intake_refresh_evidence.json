@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "scope": "One bounded phase6 read-only intake refresh and fixed-commit document capture. No source execution, new source-tree receipt, approval change or runtime application.",
+  "previousObservationEndUTC": "2026-12-07T10:46:35Z",
+  "observedStartUTC": "2026-12-07T11:18:39Z",
+  "observedEndUTC": "2026-12-07T11:19:48Z",
+  "lastPhase5Publication": "02d1668ce8d3766ca4696445890e5d68bf1087fb",
+  "git": {
+    "directorHead": "c54f107d5f5d4f5c855c9eb1931ea7a107b74727",
+    "headCommitTimeUTC": "2026-12-07T11:16:43Z",
+    "parents": [
+      "02d1668ce8d3766ca4696445890e5d68bf1087fb"
+    ],
+    "treeSha": "9c3cd032bc247011b27477368e9d2196cf960870",
+    "compare": {
+      "status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0,
+      "total_commits": 1
+    },
+    "changedFiles": [
+      {
+        "filename": "director/reports/ART2-ARCHIVE-20261207.md",
+        "status": "modified",
+        "additions": 4,
+        "deletions": 0,
+        "changes": 4
+      }
+    ],
+    "concurrentChangeToPreserve": "ART2 independent archive receipt and integrity report; four appended lines. Preserve this report when building any later director update.",
+    "branchHeads": [
+      {
+        "name": "director/codex-workspace",
+        "sha": "c54f107d5f5d4f5c855c9eb1931ea7a107b74727"
+      },
+      {
+        "name": "exp/v104",
+        "sha": "7613fcb08ba458d7ddfcf0fb0f70c59b4d1c8fc0"
+      },
+      {
+        "name": "gh-pages",
+        "sha": "05c082e749a6320d30a4b40028b61b09e98c0d78"
+      },
+      {
+        "name": "main",
+        "sha": "05c082e749a6320d30a4b40028b61b09e98c0d78"
+      }
+    ],
+    "publicMainAndGhPagesUnchanged": true,
+    "statusBlob": "e03abbe3789ef2923f85e43200192d35b62e96f3",
+    "runStatusBlob": "a48685e741bd586d980dc7d3ee90f7f607f8269e",
+    "statusAndRunStatusUnchanged": true,
+    "publishedRunStatusRows": 15,
+    "publishedRunStatusCounts": {
+      "수신 확인": 1,
+      "보류": 4,
+      "사용자 승인 대기": 9,
+      "완료": 1
+    },
+    "statusEvidenceLimit": "Published status snapshot only; no fresh PC execution, receiver acknowledgement or approval inferred.",
+    "capturedFiles": [
+      {
+        "path": "director/PROJECT-CONTEXT.md",
+        "bytes": 39312,
+        "sha256": "21a928c3268d50db470e0d6402cf028dedaece47b2eeec92c1c0d4343a1c33d1",
+        "gitBlobSha1": "ef031908bd954ec3383a0b60db514575a12d081e"
+      },
+      {
+        "path": "director/STATUS.md",
+        "bytes": 27433,
+        "sha256": "ba7b7c10c49c511b9ee00e856dca3141a5c6627649384e03f32a2504186e4bdf",
+        "gitBlobSha1": "e03abbe3789ef2923f85e43200192d35b62e96f3"
+      },
+      {
+        "path": "director/perf-01/master-contract-evidence.json",
+        "bytes": 38748,
+        "sha256": "1c6cf60873d644e44df8448c8b18e8f887e7749e6d342e798be6450f6d006f24",
+        "gitBlobSha1": "610bc4525edbb651ad45b23cae85b4c567b5577a"
+      },
+      {
+        "path": "director/reports/ART-DIRECTION.md",
+        "bytes": 103695,
+        "sha256": "7e20c4d0e2dfb2f82e75f2d4a2e23b5dbd168a2c71e6d23902dca29be63e35a9",
+        "gitBlobSha1": "cb5e15d954190fa42b7d62bb1a690b8940410e27"
+      },
+      {
+        "path": "director/reports/ART2-ARCHIVE-20261207.md",
+        "bytes": 9010,
+        "sha256": "1715a2ae6243f38003cda821a4032d8b81db30a68499a3daadce625013e5b40a",
+        "gitBlobSha1": "33b999ac09d40f37a195e59bced1b7ba04032d41"
+      },
+      {
+        "path": "director/reports/HERO-01.md",
+        "bytes": 30718,
+        "sha256": "264d784f415b237ab0af4201427cbd3464b149c3a5d31f4664c2a1e02e6178ae",
+        "gitBlobSha1": "26389d87e40be43ea6892103f37fcd2f99694ae9"
+      },
+      {
+        "path": "director/reports/MASTER-CHECKLIST.md",
+        "bytes": 29753,
+        "sha256": "38a96adf26803ec4a59dc8c3cedcdc36ac804dcfe35588eb8c45915b0bbf0c40",
+        "gitBlobSha1": "931275d3b575d9638b69b3bb510ca135a6451b07"
+      },
+      {
+        "path": "director/reports/NEXT-WORK.md",
+        "bytes": 16418,
+        "sha256": "23e7daba088d9704532a09efdff7c0551f88aba024458ff85cd93a062d82be8c",
+        "gitBlobSha1": "aae83195d9ea76c7f120f5bf8d1dc500192f68d2"
+      },
+      {
+        "path": "director/reports/PRODUCT-DIRECTION-20261207.md",
+        "bytes": 136584,
+        "sha256": "b98a293f32c9e8e3f4ee730d4c24c07c84c636983c9e13aeeedfe1504a07aace",
+        "gitBlobSha1": "81e67b02f160d05a2dca10d2cfba9e2a58b37355"
+      },
+      {
+        "path": "director/reports/RUN_STATUS.md",
+        "bytes": 1082,
+        "sha256": "7b259e19a81822420bc58f3b640c9d37526014421c84e3d81635f0941a3a0baa",
+        "gitBlobSha1": "a48685e741bd586d980dc7d3ee90f7f607f8269e"
+      }
+    ],
+    "capturedBodyGitBlobVerification": {
+      "matched": 10,
+      "total": 10
+    }
+  },
+  "concurrentArt2Report": {
+    "sourceCommit": "c54f107d5f5d4f5c855c9eb1931ea7a107b74727",
+    "report": "director/reports/ART2-ARCHIVE-20261207.md",
+    "evidenceType": "Published independent-receipt report read by this refresh; archive bytes and internal manifest not independently revalidated in phase6.",
+    "reportedName": "NyamNyam_Asset2_Complete_Handoff_20261207.zip",
+    "reportedBytes": 89740750,
+    "reportedSha256": "bfd6a1c2ac4d5ad4eec12c491ee8adb29c3f648be79a25460abaf684befc2f62",
+    "reportedOuterFiles": 55,
+    "reportedManifestMatches": 53,
+    "reportedNestedZipCrcPasses": 10,
+    "reportedHistoricalOriginalMatches": 31,
+    "unapprovedCandidates": [
+      "ground-contact aura",
+      "battlefield corner decoration"
+    ],
+    "otherNestedZips": "Eight historical review or replacement packages.",
+    "constraintsPreserved": [
+      "Physical platform production remains stopped.",
+      "No new asset approval or game linkage.",
+      "No home/company PC delivery or latest c14/Q04 compatibility proof."
+    ]
+  },
+  "libraryProjectDelta": {
+    "folderLabel": "냠냠디펜스 프로젝트",
+    "modifiedAfterUTC": "2026-12-07T10:46:35Z",
+    "pagesRead": 1,
+    "paginationExhausted": true,
+    "metadataItemCount": 4,
+    "items": [
+      {
+        "name": "image(20261207-105700).webp",
+        "size_bytes": 68390,
+        "created_at": "2026-12-07T10:56:58.074666+00:00",
+        "modified_at": "2026-12-07T10:56:58.074666+00:00",
+        "mime_type": "image/webp"
+      },
+      {
+        "name": "image(20261207-105429).webp",
+        "size_bytes": 50132,
+        "created_at": "2026-12-07T10:54:27.478668+00:00",
+        "modified_at": "2026-12-07T10:54:27.478668+00:00",
+        "mime_type": "image/webp"
+      },
+      {
+        "name": "image(20261207-105422).webp",
+        "size_bytes": 48844,
+        "created_at": "2026-12-07T10:54:20.860858+00:00",
+        "modified_at": "2026-12-07T10:54:20.860858+00:00",
+        "mime_type": "image/webp"
+      },
+      {
+        "name": "NyamNyam_Asset2_Complete_Handoff_20261207.zip",
+        "size_bytes": 89740750,
+        "created_at": "2026-12-07T10:49:49.648863+00:00",
+        "modified_at": "2026-12-07T10:49:49.648863+00:00",
+        "mime_type": "application/zip"
+      }
+    ],
+    "inspectionBoundary": "Asset2 archive metadata and published receipt report only; three image records not opened or visually inspected. No archive re-download."
+  },
+  "libraryTitleSearch": {
+    "queries": [
+      "c14",
+      "Q04",
+      "W06",
+      "NyamNyam",
+      "Integration"
+    ],
+    "modifiedAfterUTC": "2026-12-07T10:46:35Z",
+    "metadataRecords": 2,
+    "items": [
+      {
+        "name": "NyamNyam_Asset2_Complete_Handoff_20261207.zip",
+        "size_bytes": 89740750,
+        "created_at": "2026-12-07T10:49:49.648863Z",
+        "modified_at": "2026-12-07T10:49:49.648863Z",
+        "mime_type": "application/zip",
+        "match_source": "library_metadata_filename"
+      },
+      {
+        "name": "NyamNyam_Asset2_Complete_Handoff_20261207.zip",
+        "size_bytes": 89740750,
+        "created_at": "2026-12-07T10:49:10.453189Z",
+        "modified_at": "2026-12-07T10:49:10.453189Z",
+        "mime_type": "application/zip",
+        "match_source": "library_metadata_filename"
+      }
+    ],
+    "nextCursorPresent": false,
+    "scopeWarning": "Two metadata records share the Asset2 filename and size. No byte identity is inferred from names or sizes. A generic text-retrieval no-results warning does not prove global absence."
+  },
+  "dropboxTitleSearches": [
+    {
+      "query": "c14",
+      "modifiedAfterUTC": "2026-12-07T10:46:35Z",
+      "results": 0,
+      "hasMore": false
+    },
+    {
+      "query": "Q04",
+      "modifiedAfterUTC": "2026-12-07T10:46:35Z",
+      "results": 0,
+      "hasMore": false
+    },
+    {
+      "query": "W06",
+      "modifiedAfterUTC": "2026-12-07T10:46:35Z",
+      "results": 0,
+      "hasMore": false
+    },
+    {
+      "query": "NyamNyam",
+      "modifiedAfterUTC": "2026-12-07T10:46:35Z",
+      "results": 0,
+      "hasMore": false
+    },
+    {
+      "query": "Integration",
+      "modifiedAfterUTC": "2026-12-07T10:46:35Z",
+      "results": 0,
+      "hasMore": false
+    }
+  ],
+  "wholeGameTreeReceivedThisPhase": false,
+  "exactQ04IntegrationHistoryReceivedThisPhase": false,
+  "newRawArchiveDownload": false,
+  "newAssetApproval": false,
+  "nextActualBlock": "Latest private c14 whole source tree plus exact Q04 delta/schema/application provenance remain unreceived in this bounded scope. Asset-only receipt does not resolve the boss/save integration base.",
+  "noActions": [
+    "AUDIT02 re-download or key request",
+    "new download/share link generation",
+    "PC or browser execution",
+    "queue, fingerprint or approval changes",
+    "game-source mutation",
+    "external messages",
+    "source or asset content publication"
+  ],
+  "publicSafePolicy": "Only report filenames, fixed public commit references, aggregate counts, bytes and hashes. Raw provider responses, Library/provider identifiers, private locations, URLs and original asset contents remain excluded."
+}

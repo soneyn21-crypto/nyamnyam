@@ -1,0 +1,2358 @@
+{
+  "basis": {
+    "r4ManifestSha256": "cdcf3bffc73c7aacf8b5e0cac3a2c4a5e3b3c8a88c9efe52b164cbb94a2c94a5",
+    "phase5HelperSha256": "8ce53df34274e213100c5cae2cab0365aac433e21395939ba52a64c69bcae272",
+    "phase5CasesRerun": false
+  },
+  "scope": {
+    "rewardConditions": 6,
+    "mapConditions": 5,
+    "variants": [
+      "original",
+      "prior_identity",
+      "completed"
+    ],
+    "assertions": 44,
+    "realCombat": false,
+    "browser": false,
+    "atomicMemory": false,
+    "atomicStorage": false,
+    "sourceMutation": false,
+    "fullMatrix": false
+  },
+  "adapters": {
+    "storage": "Actual saveMeta calls controlled store.set; writeMetaSafe source inspected but not executed here. false fixture is false-before-write only.",
+    "drop": "Drop selection/equipment are adapters; nested max-pet path executes actual petGain with synthetic level5 pet.",
+    "forge": "Actual forgeBoss and fgAdd, starting gauge0; full-gauge fgFire is an explicit out-of-scope error.",
+    "run": "Observation only, not a resumable checkpoint. saveRun is a marker adapter.",
+    "clock": "Fixed virtual; no playtime claims"
+  },
+  "provisionalContract": {
+    "mapOf": "min(9,floor((r-1)/100))",
+    "cataloguedMapBossOrigins": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000
+    ],
+    "zeroBasedMapIds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "nextStarts": [
+      101,
+      201,
+      301,
+      401,
+      501,
+      601,
+      701,
+      801,
+      901,
+      null
+    ],
+    "catalogVersion": "pinned-r4-maps-v1",
+    "repeatRewardIdentity": "runTag+bossInstanceId",
+    "uniqueMapCompletionIdentity": "catalogVersion+mapId",
+    "completionProjectionImplemented": false,
+    "oldMapCountIsHistoricalKillProof": false,
+    "post1000Policy": "Unverified boundary: normal logicStep can advance beyond1000 while a boss reference remains; mapOf stays capped at9. Catalogued origin mapping is not proof the loop always ends at1000."
+  },
+  "limits": [
+    "Request coalescing is not rollback, a transaction, browser durability or complete replay recovery.",
+    "Domain exception leaves partial M/G and an in-memory claim; no complete reward plan is available.",
+    "Retry in this unchanged-memory fixture repeats the save request without re-running the reward; concurrency requires the separate revision/fence transaction contract.",
+    "endRun M.maps arithmetic is unchanged and demonstrated defective; access, display, mount eligibility and export consumers must migrate together.",
+    "Boss-pointer changes also change source endRun pearl gross (906 vs916 in observed100R cases); this is a settlement-eligibility rule issue, not a storage-atomicity fix.",
+    "Normal logicStep uses r>=1000&&!G.boss for victory and otherwise may start another round. Victory timing,1001+ progression and settlement eligibility are not executed or redesigned here.",
+    "Existing counts/starts/owned mounts/equipped rights must be preserved without fabricating historical boss kills.",
+    "Original save false can have more outcomes than the selected false-before-write adapter; no absent-write inference is made for real storage.",
+    "Original source bodies, patched function bodies and private input paths are not emitted."
+  ],
+  "rewards": [
+    {
+      "id": "R01_existing_x2_success",
+      "conditions": "Actual100R spawn and supplied lethal HP; x2 already held. Success-only store.set adapter.",
+      "variants": {
+        "original": {
+          "steps": [
+            {
+              "label": "boss",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 0,
+            "writeAttempts": 1
+          }
+        },
+        "prior_identity": {
+          "steps": [
+            {
+              "label": "boss",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 0,
+            "writeAttempts": 1
+          }
+        },
+        "completed": {
+          "steps": [
+            {
+              "label": "boss",
+              "error": null,
+              "status": "meta_request_acknowledged",
+              "memoryEssence": 4,
+              "storedEssence": 4,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 1,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": 1,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "R02_new_x2_success_control",
+      "conditions": "Actual100R spawn; no prior x2. Actual grantEnt makes a second early-version save request.",
+      "variants": {
+        "original": {
+          "steps": [
+            {
+              "label": "boss",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 4,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 1,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 2,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 2
+          }
+        },
+        "prior_identity": {
+          "steps": [
+            {
+              "label": "boss",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 4,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 1,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 2,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 2
+          }
+        },
+        "completed": {
+          "steps": [
+            {
+              "label": "boss",
+              "error": null,
+              "status": "meta_request_acknowledged",
+              "memoryEssence": 4,
+              "storedEssence": 4,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 1,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": 2,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "R03_nested_pet_save",
+      "conditions": "Controlled drop-selection adapter calls actual petGain with a synthetic already-level5 pet. Its real nested save precedes its pearl100 addition. Drop RNG/equipment not executed.",
+      "variants": {
+        "original": {
+          "steps": [
+            {
+              "label": "boss",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 100,
+              "storedPearl": 100,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 2,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 0,
+            "writeAttempts": 2
+          }
+        },
+        "prior_identity": {
+          "steps": [
+            {
+              "label": "boss",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 100,
+              "storedPearl": 100,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 2,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 0,
+            "writeAttempts": 2
+          }
+        },
+        "completed": {
+          "steps": [
+            {
+              "label": "boss",
+              "error": null,
+              "status": "meta_request_acknowledged",
+              "memoryEssence": 4,
+              "storedEssence": 4,
+              "memoryPearl": 100,
+              "storedPearl": 100,
+              "memoryBossKills": 1,
+              "storedBossKills": 1,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": 2,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "R04_save_false_duplicate_and_explicit_retry",
+      "conditions": "Adapter returns false before writing; memory stays mutated. Same-object kill re-entry, then explicit save retry without rerunning domain calculation. Not a browser durability test.",
+      "variants": {
+        "original": {
+          "steps": [
+            {
+              "label": "first",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            },
+            {
+              "label": "duplicate",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 2,
+              "storedBossKills": 0,
+              "immediateGemDelta": 0,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 610,
+              "forgeGauge": 30,
+              "writeAttempts": 2,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": true,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 3
+          }
+        },
+        "prior_identity": {
+          "steps": [
+            {
+              "label": "first",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            },
+            {
+              "label": "duplicate",
+              "error": null,
+              "status": "already_claimed_in_memory",
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 0,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": true,
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 2
+          }
+        },
+        "completed": {
+          "steps": [
+            {
+              "label": "first",
+              "error": null,
+              "status": "meta_request_unconfirmed",
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": 1,
+              "duplicatePlanStatus": null
+            },
+            {
+              "label": "duplicate",
+              "error": null,
+              "status": "already_claimed_in_memory",
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 0,
+              "storedPearl": 0,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 0,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "duplicatePlanStatus": "meta_request_unconfirmed"
+            }
+          ],
+          "retry": {
+            "status": "meta_request_acknowledged",
+            "attempts": 2
+          },
+          "close": null,
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "R05_late_map_and_close_difference",
+      "conditions": "Actual100R boss advances to101 alive. Supplied lethal HP; pre-existing x2 and external prior25-completed settlement206. Actual endRun then closes.",
+      "variants": {
+        "original": {
+          "steps": [
+            {
+              "label": "late_boss",
+              "error": null,
+              "status": null,
+              "memoryEssence": 0,
+              "storedEssence": 0,
+              "memoryPearl": 206,
+              "storedPearl": 206,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 1,
+              "runGemGross": 1,
+              "runGemConfirmedPaid": 1,
+              "coins": 372,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": {
+            "pearlDelta": 720,
+            "gemDelta": 0,
+            "finalPearl": 926,
+            "settled": [
+              {
+                "paid": 926,
+                "gems": 1,
+                "end": 1,
+                "cl": 25
+              }
+            ],
+            "maps": 1
+          },
+          "final": {
+            "memoryEssence": 0,
+            "storedEssence": 0,
+            "writeAttempts": 3
+          }
+        },
+        "prior_identity": {
+          "steps": [
+            {
+              "label": "late_boss",
+              "error": null,
+              "status": null,
+              "memoryEssence": 4,
+              "storedEssence": 0,
+              "memoryPearl": 206,
+              "storedPearl": 206,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": {
+            "pearlDelta": 720,
+            "gemDelta": 3,
+            "finalPearl": 926,
+            "settled": [
+              {
+                "paid": 926,
+                "gems": 1,
+                "end": 1,
+                "cl": 25
+              }
+            ],
+            "maps": 1
+          },
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 3
+          }
+        },
+        "completed": {
+          "steps": [
+            {
+              "label": "late_boss",
+              "error": null,
+              "status": "meta_request_acknowledged",
+              "memoryEssence": 4,
+              "storedEssence": 4,
+              "memoryPearl": 206,
+              "storedPearl": 206,
+              "memoryBossKills": 1,
+              "storedBossKills": 1,
+              "immediateGemDelta": 1,
+              "runGemGross": 4,
+              "runGemConfirmedPaid": 1,
+              "coins": 370,
+              "forgeGauge": 30,
+              "writeAttempts": 1,
+              "deferredRequests": 1,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": {
+            "pearlDelta": 720,
+            "gemDelta": 3,
+            "finalPearl": 926,
+            "settled": [
+              {
+                "paid": 926,
+                "gems": 1,
+                "end": 1,
+                "cl": 25
+              }
+            ],
+            "maps": 1
+          },
+          "final": {
+            "memoryEssence": 4,
+            "storedEssence": 4,
+            "writeAttempts": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "R06_nested_save_then_domain_exception",
+      "conditions": "Drop-selection adapter calls actual petGain then deliberately throws before boss tickets/essence. This is an injected domain exception, not a natural drop failure.",
+      "variants": {
+        "original": {
+          "steps": [
+            {
+              "label": "throwing_boss",
+              "error": "FIXTURE_DROP_DOMAIN_EXCEPTION",
+              "status": null,
+              "memoryEssence": 0,
+              "storedEssence": 0,
+              "memoryPearl": 100,
+              "storedPearl": 0,
+              "memoryBossKills": 0,
+              "storedBossKills": 0,
+              "immediateGemDelta": 0,
+              "runGemGross": 0,
+              "runGemConfirmedPaid": 0,
+              "coins": 370,
+              "forgeGauge": 0,
+              "writeAttempts": 1,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            },
+            {
+              "label": "repeat_after_exception",
+              "error": null,
+              "status": null,
+              "memoryEssence": 0,
+              "storedEssence": 0,
+              "memoryPearl": 100,
+              "storedPearl": 100,
+              "memoryBossKills": 1,
+              "storedBossKills": 0,
+              "immediateGemDelta": 0,
+              "runGemGross": 0,
+              "runGemConfirmedPaid": 0,
+              "coins": 610,
+              "forgeGauge": 0,
+              "writeAttempts": 2,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 0,
+            "storedEssence": 0,
+            "writeAttempts": 2
+          }
+        },
+        "prior_identity": {
+          "steps": [
+            {
+              "label": "throwing_boss",
+              "error": "FIXTURE_DROP_DOMAIN_EXCEPTION",
+              "status": null,
+              "memoryEssence": 0,
+              "storedEssence": 0,
+              "memoryPearl": 100,
+              "storedPearl": 0,
+              "memoryBossKills": 0,
+              "storedBossKills": 0,
+              "immediateGemDelta": 0,
+              "runGemGross": 0,
+              "runGemConfirmedPaid": 0,
+              "coins": 370,
+              "forgeGauge": 0,
+              "writeAttempts": 1,
+              "deferredRequests": null,
+              "duplicatePlanStatus": null
+            },
+            {
+              "label": "repeat_after_exception",
+              "error": null,
+              "status": "already_claimed_in_memory",
+              "memoryEssence": 0,
+              "storedEssence": 0,
+              "memoryPearl": 100,
+              "storedPearl": 0,
+              "memoryBossKills": 0,
+              "storedBossKills": 0,
+              "immediateGemDelta": 0,
+              "runGemGross": 0,
+              "runGemConfirmedPaid": 0,
+              "coins": 370,
+              "forgeGauge": 0,
+              "writeAttempts": 1,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 0,
+            "storedEssence": 0,
+            "writeAttempts": 1
+          }
+        },
+        "completed": {
+          "steps": [
+            {
+              "label": "throwing_boss",
+              "error": null,
+              "status": "calculation_failed_partial_memory",
+              "memoryEssence": 0,
+              "storedEssence": 0,
+              "memoryPearl": 100,
+              "storedPearl": 0,
+              "memoryBossKills": 0,
+              "storedBossKills": 0,
+              "immediateGemDelta": 0,
+              "runGemGross": 0,
+              "runGemConfirmedPaid": 0,
+              "coins": 370,
+              "forgeGauge": 0,
+              "writeAttempts": 0,
+              "deferredRequests": 1,
+              "duplicatePlanStatus": null
+            },
+            {
+              "label": "repeat_after_exception",
+              "error": null,
+              "status": "already_claimed_in_memory",
+              "memoryEssence": 0,
+              "storedEssence": 0,
+              "memoryPearl": 100,
+              "storedPearl": 0,
+              "memoryBossKills": 0,
+              "storedBossKills": 0,
+              "immediateGemDelta": 0,
+              "runGemGross": 0,
+              "runGemConfirmedPaid": 0,
+              "coins": 370,
+              "forgeGauge": 0,
+              "writeAttempts": 0,
+              "duplicatePlanStatus": null
+            }
+          ],
+          "retry": null,
+          "close": null,
+          "final": {
+            "memoryEssence": 0,
+            "storedEssence": 0,
+            "writeAttempts": 0
+          }
+        }
+      }
+    }
+  ],
+  "maps": [
+    {
+      "id": "M01_live_map100_at101_exit",
+      "conditions": "Actual100R map boss still alive at101; no lethal event. Exit/settlement is allowed. No combat survival simulated.",
+      "variants": {
+        "original": {
+          "assertedNewMapIds": [],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 916,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 1,
+            "best": 101,
+            "runs": 1,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [
+              {
+                "paid": 916,
+                "gems": 0,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [
+            1
+          ],
+          "consumers": {
+            "starts": [
+              1,
+              101
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                1,
+                2
+              ],
+              "mt8": [
+                1,
+                9
+              ],
+              "mt9": [
+                1,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1
+            },
+            "equipped": "mt2"
+          }
+        },
+        "prior_identity": {
+          "assertedNewMapIds": [],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 916,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 1,
+            "best": 101,
+            "runs": 1,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [
+              {
+                "paid": 916,
+                "gems": 0,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [
+            1
+          ],
+          "consumers": {
+            "starts": [
+              1,
+              101
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                1,
+                2
+              ],
+              "mt8": [
+                1,
+                9
+              ],
+              "mt9": [
+                1,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1
+            },
+            "equipped": "mt2"
+          }
+        },
+        "completed": {
+          "assertedNewMapIds": [],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 916,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 1,
+            "best": 101,
+            "runs": 1,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [
+              {
+                "paid": 916,
+                "gems": 0,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [
+            1
+          ],
+          "consumers": {
+            "starts": [
+              1,
+              101
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                1,
+                2
+              ],
+              "mt8": [
+                1,
+                9
+              ],
+              "mt9": [
+                1,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1
+            },
+            "equipped": "mt2"
+          }
+        }
+      }
+    },
+    {
+      "id": "M02_old90_dead_map100_alive_exit100",
+      "conditions": "Actual90R and100R bosses coexist. Kill only90R, then actual endRun at100.",
+      "variants": {
+        "original": {
+          "assertedNewMapIds": [],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 1,
+            "normalTickets": 8,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 1,
+            "bossBy": {
+              "sdragon": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:100"
+            ],
+            "settled": [
+              {
+                "paid": 0,
+                "gems": 1,
+                "end": 0,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 916,
+            "gem": 4,
+            "normalTickets": 8,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 1,
+            "best": 100,
+            "runs": 1,
+            "bossKills": 1,
+            "bossBy": {
+              "sdragon": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:100"
+            ],
+            "settled": [
+              {
+                "paid": 916,
+                "gems": 1,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [
+            2
+          ],
+          "consumers": {
+            "starts": [
+              1,
+              101
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                1,
+                2
+              ],
+              "mt8": [
+                1,
+                9
+              ],
+              "mt9": [
+                1,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1
+            },
+            "equipped": "mt2"
+          }
+        },
+        "prior_identity": {
+          "assertedNewMapIds": [],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 1,
+            "normalTickets": 5,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 1,
+            "bossBy": {
+              "toucan": 1
+            },
+            "x2": false,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "settled": [
+              {
+                "paid": 0,
+                "gems": 1,
+                "end": 0,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 906,
+            "gem": 1,
+            "normalTickets": 5,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 0,
+            "best": 100,
+            "runs": 1,
+            "bossKills": 1,
+            "bossBy": {
+              "toucan": 1
+            },
+            "x2": false,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "settled": [
+              {
+                "paid": 906,
+                "gems": 1,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [
+            2
+          ],
+          "consumers": {
+            "starts": [
+              1
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                0,
+                2
+              ],
+              "mt8": [
+                0,
+                9
+              ],
+              "mt9": [
+                0,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1
+            },
+            "equipped": "mt2"
+          }
+        },
+        "completed": {
+          "assertedNewMapIds": [],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 1,
+            "normalTickets": 5,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 1,
+            "bossBy": {
+              "toucan": 1
+            },
+            "x2": false,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "settled": [
+              {
+                "paid": 0,
+                "gems": 1,
+                "end": 0,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 906,
+            "gem": 1,
+            "normalTickets": 5,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 0,
+            "best": 100,
+            "runs": 1,
+            "bossKills": 1,
+            "bossBy": {
+              "toucan": 1
+            },
+            "x2": false,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "settled": [
+              {
+                "paid": 906,
+                "gems": 1,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [
+            2
+          ],
+          "consumers": {
+            "starts": [
+              1
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                0,
+                2
+              ],
+              "mt8": [
+                0,
+                9
+              ],
+              "mt9": [
+                0,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1
+            },
+            "equipped": "mt2"
+          }
+        }
+      }
+    },
+    {
+      "id": "M03_map100_dead_old90_alive_exit100",
+      "conditions": "Same actual two-boss setup; kill only100R map boss, then endRun while90R remains alive.",
+      "variants": {
+        "original": {
+          "assertedNewMapIds": [
+            0
+          ],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 1,
+            "normalTickets": 8,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 1,
+            "bossBy": {
+              "sdragon": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:100"
+            ],
+            "settled": [
+              {
+                "paid": 0,
+                "gems": 1,
+                "end": 0,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 916,
+            "gem": 4,
+            "normalTickets": 8,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 1,
+            "best": 100,
+            "runs": 1,
+            "bossKills": 1,
+            "bossBy": {
+              "sdragon": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:100"
+            ],
+            "settled": [
+              {
+                "paid": 916,
+                "gems": 1,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [
+            1
+          ],
+          "consumers": {
+            "starts": [
+              1,
+              101
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                1,
+                2
+              ],
+              "mt8": [
+                1,
+                9
+              ],
+              "mt9": [
+                1,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1
+            },
+            "equipped": "mt2"
+          }
+        },
+        "prior_identity": {
+          "assertedNewMapIds": [
+            0
+          ],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 1,
+            "normalTickets": 8,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 1,
+            "bossBy": {
+              "sdragon": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:lfls5cwg|entity:2"
+            ],
+            "settled": [
+              {
+                "paid": 0,
+                "gems": 1,
+                "end": 0,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 906,
+            "gem": 4,
+            "normalTickets": 8,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 0,
+            "best": 100,
+            "runs": 1,
+            "bossKills": 1,
+            "bossBy": {
+              "sdragon": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:lfls5cwg|entity:2"
+            ],
+            "settled": [
+              {
+                "paid": 906,
+                "gems": 1,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [
+            1
+          ],
+          "consumers": {
+            "starts": [
+              1
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                0,
+                2
+              ],
+              "mt8": [
+                0,
+                9
+              ],
+              "mt9": [
+                0,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1
+            },
+            "equipped": "mt2"
+          }
+        },
+        "completed": {
+          "assertedNewMapIds": [
+            0
+          ],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 1,
+            "normalTickets": 8,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 1,
+            "bossBy": {
+              "sdragon": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:lfls5cwg|entity:2"
+            ],
+            "settled": [
+              {
+                "paid": 0,
+                "gems": 1,
+                "end": 0,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 906,
+            "gem": 4,
+            "normalTickets": 8,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 0,
+            "best": 100,
+            "runs": 1,
+            "bossKills": 1,
+            "bossBy": {
+              "sdragon": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:lfls5cwg|entity:2"
+            ],
+            "settled": [
+              {
+                "paid": 906,
+                "gems": 1,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [
+            1
+          ],
+          "consumers": {
+            "starts": [
+              1
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                0,
+                2
+              ],
+              "mt8": [
+                0,
+                9
+              ],
+              "mt9": [
+                0,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1
+            },
+            "equipped": "mt2"
+          }
+        }
+      }
+    },
+    {
+      "id": "M04_existing_legacy_progress_preserved",
+      "conditions": "External existing maps6, owned mt5/mt8 and equipped mt8; ordinary10R boss alive at exit. Prior actual map kills are not inferred from that count.",
+      "variants": {
+        "original": {
+          "assertedNewMapIds": [],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 6,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": true,
+              "mt8": true,
+              "mt9": false
+            },
+            "eqMt": "mt8"
+          },
+          "after": {
+            "pearl": 70,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 6,
+            "best": 10,
+            "runs": 1,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [
+              {
+                "paid": 70,
+                "gems": 0,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": true,
+              "mt8": true,
+              "mt9": false
+            },
+            "eqMt": "mt8"
+          },
+          "liveBossIds": [
+            1
+          ],
+          "consumers": {
+            "starts": [
+              1,
+              101,
+              201,
+              301,
+              401,
+              501,
+              601
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                6,
+                2
+              ],
+              "mt8": [
+                4,
+                9
+              ],
+              "mt9": [
+                6,
+                8
+              ]
+            },
+            "ownedBefore": {
+              "mt5": 1,
+              "mt8": 1
+            },
+            "granted": [],
+            "ownedAfter": {
+              "mt5": 1,
+              "mt8": 1
+            },
+            "equipped": "mt8"
+          }
+        },
+        "prior_identity": {
+          "assertedNewMapIds": [],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 6,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": true,
+              "mt8": true,
+              "mt9": false
+            },
+            "eqMt": "mt8"
+          },
+          "after": {
+            "pearl": 70,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 6,
+            "best": 10,
+            "runs": 1,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [
+              {
+                "paid": 70,
+                "gems": 0,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": true,
+              "mt8": true,
+              "mt9": false
+            },
+            "eqMt": "mt8"
+          },
+          "liveBossIds": [
+            1
+          ],
+          "consumers": {
+            "starts": [
+              1,
+              101,
+              201,
+              301,
+              401,
+              501,
+              601
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                6,
+                2
+              ],
+              "mt8": [
+                4,
+                9
+              ],
+              "mt9": [
+                6,
+                8
+              ]
+            },
+            "ownedBefore": {
+              "mt5": 1,
+              "mt8": 1
+            },
+            "granted": [],
+            "ownedAfter": {
+              "mt5": 1,
+              "mt8": 1
+            },
+            "equipped": "mt8"
+          }
+        },
+        "completed": {
+          "assertedNewMapIds": [],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 6,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": true,
+              "mt8": true,
+              "mt9": false
+            },
+            "eqMt": "mt8"
+          },
+          "after": {
+            "pearl": 70,
+            "gem": 0,
+            "normalTickets": 1,
+            "advancedTickets": 0,
+            "essence": 0,
+            "maps": 6,
+            "best": 10,
+            "runs": 1,
+            "bossKills": 0,
+            "bossBy": {},
+            "x2": false,
+            "receipts": [],
+            "settled": [
+              {
+                "paid": 70,
+                "gems": 0,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": true,
+              "mt8": true,
+              "mt9": false
+            },
+            "eqMt": "mt8"
+          },
+          "liveBossIds": [
+            1
+          ],
+          "consumers": {
+            "starts": [
+              1,
+              101,
+              201,
+              301,
+              401,
+              501,
+              601
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                6,
+                2
+              ],
+              "mt8": [
+                4,
+                9
+              ],
+              "mt9": [
+                6,
+                8
+              ]
+            },
+            "ownedBefore": {
+              "mt5": 1,
+              "mt8": 1
+            },
+            "granted": [],
+            "ownedAfter": {
+              "mt5": 1,
+              "mt8": 1
+            },
+            "equipped": "mt8"
+          }
+        }
+      }
+    },
+    {
+      "id": "M05_only_map_index2_known_completed",
+      "conditions": "External state immediately before300; actual300R map boss generated and killed. Only this observed completion is asserted, not a survived path through previous maps.",
+      "variants": {
+        "original": {
+          "assertedNewMapIds": [
+            2
+          ],
+          "origin": null,
+          "before": {
+            "pearl": 0,
+            "gem": 1,
+            "normalTickets": 5,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 1,
+            "bossBy": {
+              "grape": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:300"
+            ],
+            "settled": [
+              {
+                "paid": 0,
+                "gems": 1,
+                "end": 0,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 3049,
+            "gem": 4,
+            "normalTickets": 5,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 3,
+            "best": 300,
+            "runs": 1,
+            "bossKills": 1,
+            "bossBy": {
+              "grape": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:300"
+            ],
+            "settled": [
+              {
+                "paid": 3049,
+                "gems": 1,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [],
+          "consumers": {
+            "starts": [
+              1,
+              101,
+              201,
+              301
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                3,
+                2
+              ],
+              "mt8": [
+                3,
+                9
+              ],
+              "mt9": [
+                3,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2",
+              "mt5",
+              "wg5"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1,
+              "mt5": 1,
+              "wg5": 1
+            },
+            "equipped": "mt5"
+          }
+        },
+        "prior_identity": {
+          "assertedNewMapIds": [
+            2
+          ],
+          "origin": {
+            "runTag": "lfls5cwg",
+            "modeId": "normal",
+            "entityId": 1,
+            "encounterId": "lfls5cwg|normal|origin:300",
+            "bossInstanceId": "lfls5cwg|entity:1",
+            "originRound": 300,
+            "bossKind": "map",
+            "mapId": 2,
+            "rewardPolicyVersion": "r4-boss-origin-vm-v1"
+          },
+          "before": {
+            "pearl": 0,
+            "gem": 1,
+            "normalTickets": 5,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 1,
+            "bossBy": {
+              "grape": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "settled": [
+              {
+                "paid": 0,
+                "gems": 1,
+                "end": 0,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 3049,
+            "gem": 4,
+            "normalTickets": 5,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 3,
+            "best": 300,
+            "runs": 1,
+            "bossKills": 1,
+            "bossBy": {
+              "grape": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "settled": [
+              {
+                "paid": 3049,
+                "gems": 1,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [],
+          "consumers": {
+            "starts": [
+              1,
+              101,
+              201,
+              301
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                3,
+                2
+              ],
+              "mt8": [
+                3,
+                9
+              ],
+              "mt9": [
+                3,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2",
+              "mt5",
+              "wg5"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1,
+              "mt5": 1,
+              "wg5": 1
+            },
+            "equipped": "mt5"
+          }
+        },
+        "completed": {
+          "assertedNewMapIds": [
+            2
+          ],
+          "origin": {
+            "runTag": "lfls5cwg",
+            "modeId": "normal",
+            "entityId": 1,
+            "encounterId": "lfls5cwg|normal|origin:300",
+            "bossInstanceId": "lfls5cwg|entity:1",
+            "originRound": 300,
+            "bossKind": "map",
+            "mapId": 2,
+            "rewardPolicyVersion": "r4-boss-origin-vm-v1"
+          },
+          "before": {
+            "pearl": 0,
+            "gem": 1,
+            "normalTickets": 5,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 0,
+            "best": 0,
+            "runs": 0,
+            "bossKills": 1,
+            "bossBy": {
+              "grape": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "settled": [
+              {
+                "paid": 0,
+                "gems": 1,
+                "end": 0,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "after": {
+            "pearl": 3049,
+            "gem": 4,
+            "normalTickets": 5,
+            "advancedTickets": 2,
+            "essence": 4,
+            "maps": 3,
+            "best": 300,
+            "runs": 1,
+            "bossKills": 1,
+            "bossBy": {
+              "grape": 1
+            },
+            "x2": true,
+            "receipts": [
+              "b:lfls5cwg|entity:1"
+            ],
+            "settled": [
+              {
+                "paid": 3049,
+                "gems": 1,
+                "end": 1,
+                "cl": 0
+              }
+            ],
+            "fixturePetLevel": 0,
+            "mapMounts": {
+              "mt5": false,
+              "mt8": false,
+              "mt9": false
+            },
+            "eqMt": null
+          },
+          "liveBossIds": [],
+          "consumers": {
+            "starts": [
+              1,
+              101,
+              201,
+              301
+            ],
+            "mapMountProgress": {
+              "mt5": [
+                3,
+                2
+              ],
+              "mt8": [
+                3,
+                9
+              ],
+              "mt9": [
+                3,
+                8
+              ]
+            },
+            "ownedBefore": {},
+            "granted": [
+              "mt1",
+              "mt2",
+              "mt5",
+              "wg5"
+            ],
+            "ownedAfter": {
+              "mt1": 1,
+              "mt2": 1,
+              "mt5": 1,
+              "wg5": 1
+            },
+            "equipped": "mt5"
+          }
+        }
+      }
+    }
+  ]
+}

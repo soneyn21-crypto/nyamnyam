@@ -1,0 +1,16 @@
+condition,variant,maps_before,maps_after,observed_new_map_ids,starts,map_mount_mt5,live_bosses_at_exit
+M01_live_map100_at101_exit,original,0,1,,1|101,false,1
+M01_live_map100_at101_exit,prior_identity,0,1,,1|101,false,1
+M01_live_map100_at101_exit,completed,0,1,,1|101,false,1
+M02_old90_dead_map100_alive_exit100,original,0,1,,1|101,false,1
+M02_old90_dead_map100_alive_exit100,prior_identity,0,0,,1,false,1
+M02_old90_dead_map100_alive_exit100,completed,0,0,,1,false,1
+M03_map100_dead_old90_alive_exit100,original,0,1,0,1|101,false,1
+M03_map100_dead_old90_alive_exit100,prior_identity,0,0,0,1,false,1
+M03_map100_dead_old90_alive_exit100,completed,0,0,0,1,false,1
+M04_existing_legacy_progress_preserved,original,6,6,,1|101|201|301|401|501|601,true,1
+M04_existing_legacy_progress_preserved,prior_identity,6,6,,1|101|201|301|401|501|601,true,1
+M04_existing_legacy_progress_preserved,completed,6,6,,1|101|201|301|401|501|601,true,1
+M05_only_map_index2_known_completed,original,0,3,2,1|101|201|301,true,0
+M05_only_map_index2_known_completed,prior_identity,0,3,2,1|101|201|301,true,0
+M05_only_map_index2_known_completed,completed,0,3,2,1|101|201|301,true,0

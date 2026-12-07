@@ -1,0 +1,305 @@
+{
+  "scope": "Eight pure-reference groups using an atomic memory fixture; no game source executed or patched.",
+  "groups": 8,
+  "allNarrowAssertionsPassed": true,
+  "referenceSchema": 1,
+  "mapCatalog": "R4-MAPS-index-0..9-v1",
+  "sourcePins": [
+    {
+      "file": "progress_end_reference.cjs",
+      "bytes": 14301,
+      "sha256": "032e236b0e2ff6f0e254e5ab3ee8dc3aba74cc79bc5d1b03a128329cc2ef0df0"
+    },
+    {
+      "file": "check_progress_end_reference.cjs",
+      "bytes": 20486,
+      "sha256": "2deeead75e0685d7ae6278074912bf7807ae047e48e9512f59a2885860dd6c0f"
+    },
+    {
+      "file": "atomic_event_reference.cjs",
+      "bytes": 8687,
+      "sha256": "005a08a28c560e44984ac2c4c2cab36e35fa7e777003ba7293686a5f7e59fb7e"
+    }
+  ],
+  "results": [
+    {
+      "id": "P01_legacy_rights_and_noncontiguous_progress",
+      "assertionsPassed": true,
+      "noncontiguous": {
+        "recognizedCount": 2,
+        "actualMaps": [
+          0,
+          2
+        ],
+        "starts": [
+          1,
+          101,
+          301
+        ],
+        "round201Unlocked": false
+      },
+      "legacyOverlap": {
+        "legacy": [
+          0,
+          1
+        ],
+        "actual": [
+          0,
+          9
+        ],
+        "unionCount": 3,
+        "starts": [
+          1,
+          101,
+          201,
+          901
+        ]
+      },
+      "originalLegacyCount3ExplicitGrant1": {
+        "retainedStarts": [
+          1,
+          101,
+          201,
+          301
+        ],
+        "missingLegacyGrantsRejected": true
+      },
+      "oldOwnershipUseAndEquipmentPreserved": true,
+      "round1001Absent": true
+    },
+    {
+      "id": "P02_boss_claim_identity_is_not_map_progress_identity",
+      "assertionsPassed": true,
+      "distinctBossClaimIds": 2,
+      "recognizedMaps": 1,
+      "sameBossStatus": "recorded",
+      "rewardDecisionForNewAndRecorded": "requires-authoritative-reward-receipt",
+      "renamedBossIdentityRejected": true,
+      "invalidSourceVariantsRejected": 5,
+      "clampedLastMap": {
+        "originRounds": [
+          1000,
+          1100
+        ],
+        "mapIds": [
+          9,
+          9
+        ],
+        "newBossInstances": 2,
+        "recognizedMaps": 1,
+        "starts": [
+          1
+        ],
+        "round1001Absent": true
+      },
+      "scope": "Instance observation only; no boss/drop payment decision or reward receipt."
+    },
+    {
+      "id": "P03_end_delta_uses_paid_ledger_not_spent_wallet",
+      "assertionsPassed": true,
+      "fixtureOnly": true,
+      "gross": 10,
+      "paidBefore": 6,
+      "walletAfterPriorSpending": 1,
+      "delta": 4,
+      "walletAfter": 5,
+      "paidAfter": 10,
+      "allSixComponentsCommitted": true,
+      "purePlanLeavesInputUnchanged": true,
+      "trace": [
+        "staged:profile",
+        "staged:ledger",
+        "staged:endReceipt",
+        "staged:tombstone",
+        "staged:run",
+        "staged:receipt",
+        "request-success",
+        "transaction-complete"
+      ]
+    },
+    {
+      "id": "P04_end_abort_and_lost_completion_retry",
+      "assertionsPassed": true,
+      "assumption": "Atomic memory fixture; no browser interruption test.",
+      "aborts": [
+        {
+          "fault": "after-profile",
+          "allStateUnchanged": true
+        },
+        {
+          "fault": "after-ledger",
+          "allStateUnchanged": true
+        },
+        {
+          "fault": "after-endReceipt",
+          "allStateUnchanged": true
+        },
+        {
+          "fault": "after-tombstone",
+          "allStateUnchanged": true
+        },
+        {
+          "fault": "after-run",
+          "allStateUnchanged": true
+        },
+        {
+          "fault": "after-receipt",
+          "allStateUnchanged": true
+        },
+        {
+          "fault": "after-requests",
+          "allStateUnchanged": true
+        }
+      ],
+      "attempts": [
+        "indeterminate",
+        "unavailable",
+        "alreadyCommitted"
+      ],
+      "logicalAfterUnavailable": "indeterminate",
+      "domainValidations": 1,
+      "deltaApplications": 1,
+      "successAnnouncements": 1
+    },
+    {
+      "id": "P05_other_transaction_cannot_end_same_run_twice",
+      "assertionsPassed": true,
+      "newTxStatus": "conflict",
+      "newTxReason": "other-transaction-already-ended-this-run",
+      "originalEndReceiptReturned": true,
+      "newTxReceiptCreated": false,
+      "secondPayment": false,
+      "changedSameTxRejected": true,
+      "changedOtherTxConflict": true
+    },
+    {
+      "id": "P06_appearance_and_rights_collision_revalidates",
+      "assertionsPassed": true,
+      "attempts": [
+        "committed",
+        "fixtureGrantCommitted",
+        "conflict",
+        "committed"
+      ],
+      "authoritativeRevisionAfter": 3,
+      "latestAppearanceOwnershipUseAccessAndEquipmentPreserved": true,
+      "deltaApplications": 1,
+      "grantScope": "Synthetic grant; no purchase or permission service."
+    },
+    {
+      "id": "P07_legacy_preparation_is_classification_only",
+      "assertionsPassed": true,
+      "eligibleStatus": "eligibleForPlanOnly",
+      "writerTransitionAuthorized": false,
+      "migrationExecuted": false,
+      "variants": [
+        {
+          "name": "verified-active-v2-open-ledger",
+          "status": "limitedLegacyResume"
+        },
+        {
+          "name": "ambiguous-ledger",
+          "status": "reconcile"
+        },
+        {
+          "name": "original-unpreserved",
+          "status": "reconcile"
+        },
+        {
+          "name": "old-writer-unconfirmed",
+          "status": "reconcile"
+        },
+        {
+          "name": "derived-count",
+          "status": "reconcile"
+        },
+        {
+          "name": "future-meta",
+          "status": "reconcile"
+        },
+        {
+          "name": "unknown-run",
+          "status": "reconcile"
+        },
+        {
+          "name": "active-v2-pair-mismatch",
+          "status": "reconcile",
+          "reason": "unverified-meta-run-pair"
+        },
+        {
+          "name": "active-v2-pair-evidence-missing",
+          "status": "reconcile",
+          "reason": "unverified-meta-run-pair"
+        }
+      ],
+      "endedLegacyRun": "Preserve confirmed legacy end/account evidence; no inferred gross reconstruction or additional payment."
+    },
+    {
+      "id": "P08_unproven_end_boundaries_fail_closed",
+      "assertionsPassed": true,
+      "boundaries": [
+        {
+          "name": "legacy-active",
+          "status": "rejected",
+          "reason": "legacy-or-unsupported-active-run"
+        },
+        {
+          "name": "future-profile",
+          "status": "rejected",
+          "reason": "unsupported-profile-schema"
+        },
+        {
+          "name": "paid-greater-than-gross",
+          "status": "rejected",
+          "reason": "paid-exceeds-verified-gross"
+        },
+        {
+          "name": "unknown-ledger",
+          "status": "rejected",
+          "reason": "unknown-or-mismatched-paid-ledger"
+        },
+        {
+          "name": "unknown-receipts",
+          "status": "rejected",
+          "reason": "unknown-receipt-or-ledger-state"
+        },
+        {
+          "name": "pending-account-event",
+          "status": "rejected",
+          "reason": "unprocessed-account-events"
+        },
+        {
+          "name": "incomplete-capture",
+          "status": "rejected",
+          "reason": "incomplete-or-mismatched-settlement-capture"
+        },
+        {
+          "name": "ledger-different-event-revision",
+          "status": "rejected",
+          "reason": "unknown-or-mismatched-paid-ledger"
+        },
+        {
+          "name": "writer-fenced",
+          "status": "conflict",
+          "reason": "writer-epoch"
+        },
+        {
+          "name": "domain-wrong-snapshot",
+          "status": "rejected",
+          "reason": "gross-not-validated-against-authoritative-snapshot"
+        }
+      ],
+      "allRejectedOrConflictedWithoutMutation": true
+    }
+  ],
+  "limitations": [
+    "Atomicity and serial ordering are supplied by AtomicFixture, not verified IndexedDB behavior.",
+    "Fixture amounts 10/6/1/4 and fixtureToken are synthetic, not game rewards, prices or normal-player balances.",
+    "Map completion validator trusts declared fixture events; no full combat entity capture, boss/drop reward settlement or actual-source authenticity proof.",
+    "Declared proof flags only; no source parsing, backup, writer stop, migration/import or transition authorization.",
+    "Legacy finalized end markers and account state are preserved; low legacy S.gems is not inferred to be an unpaid balance.",
+    "No browser/device/crash, latest c14 or full Q04 verification.",
+    "No actual 1000-round termination or normal-end legitimacy proof; R4 map index remains 9 for a 1100-round map boss.",
+    "No production receipt retention/garbage collection or tombstone lifecycle implemented."
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "schema": "phase6-reward-write-set-contract-v1",
+  "basis": {
+    "r4ManifestSha256": "cdcf3bffc73c7aacf8b5e0cac3a2c4a5e3b3c8a88c9efe52b164cbb94a2c94a5",
+    "phase5HelperSha256": "8ce53df34274e213100c5cae2cab0365aac433e21395939ba52a64c69bcae272",
+    "phase5CasesRerun": false
+  },
+  "implementation": "read-only VM candidate and integration contract; not a production transaction",
+  "rewardPlanExample": {
+    "eventId": "bossReward:lfls5cwg|entity:1",
+    "origin": {
+      "runTag": "lfls5cwg",
+      "modeId": "normal",
+      "entityId": 1,
+      "encounterId": "lfls5cwg|normal|origin:100",
+      "bossInstanceId": "lfls5cwg|entity:1",
+      "originRound": 100,
+      "bossKind": "map",
+      "mapId": 0,
+      "rewardPolicyVersion": "r4-boss-origin-vm-v1"
+    },
+    "writeSet": {
+      "profilePaths": [
+        "gem",
+        "tk.n",
+        "tk.g",
+        "kess",
+        "life.bossKills",
+        "life.bossBy",
+        "rcv.lfls5cwg",
+        "settle"
+      ],
+      "runObservationPaths": [
+        "coins",
+        "kills",
+        "en",
+        "fg",
+        "st.bosses",
+        "st.gems",
+        "st.tk",
+        "st.gtk",
+        "st.gemsPaid",
+        "bossPointer"
+      ],
+      "runObservationIsResumableCheckpoint": false
+    },
+    "accountDelta": {
+      "normalTickets": 5,
+      "advancedTickets": 2,
+      "essence": 4,
+      "gemImmediate": 1,
+      "bossKills": 1
+    },
+    "runDelta": {
+      "coins": 240,
+      "kills": 1,
+      "energy": 15,
+      "forgeGauge": 30,
+      "gemGross": 4,
+      "gemConfirmedPaid": 1,
+      "gemAwaitingSettlement": 3
+    },
+    "completionEvidence": {
+      "catalogVersion": "pinned-r4-maps-v1",
+      "mapId": 0,
+      "originRound": 100,
+      "bossInstanceId": "lfls5cwg|entity:1"
+    }
+  },
+  "gemLedger": {
+    "wallet": "M.gem is spendable account balance, never a paid counter",
+    "gross": "G.st.gems includes both immediate and deferred run earnings",
+    "confirmedPaid": "G.st.gemsPaid and M.settle[runTag].gems track run earnings already transferred; source code takes their max",
+    "regularBoss": {
+      "walletDelta": 1,
+      "grossDelta": 1,
+      "paidDelta": 1
+    },
+    "mapBossDefault": {
+      "walletDelta": 1,
+      "grossDelta": 4,
+      "paidDelta": 1,
+      "settlementDelta": 3
+    },
+    "optionalBossGemBuff": "G.B.gem adds1 to gross only",
+    "intermediateSettlement": "Actual settleNow transfers unpaid delta then updates G.st.gemsPaid and S.gems",
+    "endSettlement": "Actual endRun transfers unpaid delta and sets S.end; it does not advance S.gems to gross. Legacy closed records need end-marker interpretation.",
+    "newContract": "Use confirmed paid for the same run and reward type, plus receipt/checkpoint. If gross<paid, reconcile rather than silently treating delta as0; wallet spending is not negative earning."
+  },
+  "closeWriteSet": [
+    "wallet pearl/gem delta",
+    "same-run earned/confirmed-paid/end receipt",
+    "best/runs and lifetime/quest effects",
+    "versioned unique map-completion evidence",
+    "preserved legacy recognized prefix and starts",
+    "new explicit allowed-start set",
+    "mount ownership/equipment preservation and new eligibility",
+    "complete resumable checkpoint or verified run-close marker"
+  ],
+  "repeatRewardIdentity": "runTag + bossInstanceId (eligible repeat runs still reward)",
+  "uniqueProgressIdentity": "catalogVersion + mapId (same map counted once)",
+  "mapMapping": {
+    "mapOf": "min(9,floor((r-1)/100))",
+    "cataloguedMapBossOrigins": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000
+    ],
+    "zeroBasedMapIds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "nextStarts": [
+      101,
+      201,
+      301,
+      401,
+      501,
+      601,
+      701,
+      801,
+      901,
+      null
+    ],
+    "catalogVersion": "pinned-r4-maps-v1",
+    "repeatRewardIdentity": "runTag+bossInstanceId",
+    "uniqueMapCompletionIdentity": "catalogVersion+mapId",
+    "completionProjectionImplemented": false,
+    "oldMapCountIsHistoricalKillProof": false,
+    "post1000Policy": "Unverified boundary: normal logicStep can advance beyond1000 while a boss reference remains; mapOf stays capped at9. Catalogued origin mapping is not proof the loop always ends at1000."
+  },
+  "notImplemented": [
+    "atomic profile+run transaction",
+    "complete tick checkpoint",
+    "exception rollback",
+    "durable replay",
+    "legacy migration",
+    "map consumer projection migration",
+    "real equipment drop/full forge rights"
+  ]
+}

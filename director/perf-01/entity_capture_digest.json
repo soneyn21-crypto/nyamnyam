@@ -1,0 +1,504 @@
+{
+  "scope": "새 판 전용 entity 서브스키마의 독자 참조. 다섯 동형 fixture와 구체적인 거부 경계. 실제 saveRun/loadRun·전체 앱·원자 저장·구판 변환을 실행하지 않음.",
+  "sourceHashes": {
+    "data.js": "d94dad7c6c910cc29f2f7454fcd343a89893bbeced4c46cf2a4493d811fa9d9a",
+    "game.js": "0368191ae4f9daeff67fc91afd7ffc83339f6ae8a1fc601fee9c0f4e65a7a693",
+    "ui.js": "54ced93cdb62f6d62f82f84b0bf40e8ce4806f7141d017b268ff590395a5443f"
+  },
+  "functionProvenance": [
+    {
+      "file": "game.js",
+      "function": "mkMon",
+      "sha256": "f3bf75977453b7f2c3799f272c667781702cd4bc8a652dc1419a46260191ac69"
+    },
+    {
+      "file": "game.js",
+      "function": "targetable",
+      "sha256": "e5b8d4fc4e6436a2cb22be26d814ebcf2c090c99cd53bf71063efdb8e078459d"
+    },
+    {
+      "file": "game.js",
+      "function": "findTarget",
+      "sha256": "863fc73aa56f9813807add6978ee76f15d4f1e23d1bdf2a89f45c3e0401fe056"
+    },
+    {
+      "file": "game.js",
+      "function": "monTick",
+      "sha256": "e7277ea2ae76c7f36685601428e8c07c395b3f8a800f0e65eea6f3aa74a691ce"
+    },
+    {
+      "file": "ui.js",
+      "function": "GR",
+      "sha256": "e7dd1171f7cbe6c04075727c5937a17297e445fb52178e79af219ea79d0ed8c3"
+    },
+    {
+      "file": "ui.js",
+      "function": "seedGR",
+      "sha256": "2b1a6ed55bcfa55d91683d30e7c576e73e4c7c0c6b24ffbd9be6da4d9f73b239"
+    },
+    {
+      "file": "game.js",
+      "start": "const PATH=",
+      "end": "// ── 판 칸",
+      "sha256": "74af0551d1d28d64d4584de81a9ad672b77c36a31a18af1108f01d372e95bdd5"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const mapOf=",
+      "sha256": "2abdf6af03490d9ce4e9fafecce40e129449d83baa2b9edafc431ec2e63bc942"
+    },
+    {
+      "file": "game.js",
+      "declaration": "const isBoss=",
+      "sha256": "8f8f69e704c65049a720a7b5204f1aea93f442538e3cf9c793465e347916aa4f"
+    },
+    {
+      "file": "game.js",
+      "function": "saveRun",
+      "sha256": "ed07d8df5fa9faa95f869ab47a445d921685f1a6c08c79eb8699faf8704fddbb"
+    },
+    {
+      "file": "game.js",
+      "function": "loadRun",
+      "sha256": "3c01539683312de04c3b2ab87806b21f4cf16cebcf76067eb702b206055f2c32"
+    },
+    {
+      "file": "game.js",
+      "function": "startRound",
+      "sha256": "ba6f2eb641504bbd9d8b97fb486ddad1e6ddee0db857531ed861429d7dae54bd"
+    },
+    {
+      "file": "game.js",
+      "function": "hurt",
+      "sha256": "7c25a5e2e57bfaa7a2c42bfde6507b68a332446a79e37a2c286398c6e872e57b"
+    },
+    {
+      "file": "game.js",
+      "function": "kill",
+      "sha256": "762410a9209775a0f4dca7452697ef737ae4957b17e28ef13102161535230b18"
+    },
+    {
+      "file": "game.js",
+      "function": "bossSkill",
+      "sha256": "6d7d48f40b96c9dc7f13f92e06c16d95e88111bb497a40547b27a58195b88f45"
+    },
+    {
+      "file": "game.js",
+      "function": "bossSkillA",
+      "sha256": "e2aad441781de7de5b8702b49253a668276cb87cd84c7538abcbb639788d6667"
+    },
+    {
+      "file": "game.js",
+      "function": "bossSk2",
+      "sha256": "b6d5d53aede2cf82bf5263f15357770c4f1000c12cbfda90c8d04238ea465320"
+    },
+    {
+      "file": "game.js",
+      "function": "logicStep",
+      "sha256": "b3fe476248ee12527e3e02b3ad6c6571f389e1164f88a024b2921d1c99c89656"
+    },
+    {
+      "file": "game.js",
+      "function": "unitTick",
+      "sha256": "03dd7c9dd530da8b0d92a57fd561b65b52c30cc4ec4f0c4c9449ea844013c1e4"
+    },
+    {
+      "file": "game.js",
+      "function": "castSkill",
+      "sha256": "200a07b7f1ae88b82ebbe403ecafd4ad7c458bf201ff25b6870dec6d04f6a818"
+    },
+    {
+      "file": "game.js",
+      "function": "castGen",
+      "sha256": "3f2e256e960d80f08f2fd1948d0f1fc70d1a8c0f785c8c2ffd415e98b312de3a"
+    },
+    {
+      "file": "game.js",
+      "function": "castNext",
+      "sha256": "d034bf47c97516a42c48e27ff8ae9b6c3d6b8795d67a9ada3a1c3fc775c4dafb"
+    },
+    {
+      "file": "game.js",
+      "function": "heroTick",
+      "sha256": "d4ed11cbab0625527c62846fffe0cdc131579bb355c9a86aa8e80654e747f802"
+    },
+    {
+      "file": "game.js",
+      "function": "tickHeroShots",
+      "sha256": "6248ca400e3fd65c4d305e11598ef63fd8400ed8e351ea7d86ab13c848a66328"
+    },
+    {
+      "file": "game.js",
+      "function": "castPS",
+      "sha256": "afc4d5c81df101f2fd84504843e2488004f6dd6dffd84232887b20070a6b1b41"
+    },
+    {
+      "file": "game.js",
+      "function": "later",
+      "sha256": "61bf2f455df8d04503183708cc8bbbcd093ef3d9d43d26b4d07a5aa56ddcae88"
+    },
+    {
+      "file": "game.js",
+      "function": "putUnit",
+      "sha256": "981053c3a49cc88dcab00f7a7fe89657d7d88e000bdb0684dde669e8c1a02375"
+    },
+    {
+      "file": "game.js",
+      "function": "landImpact",
+      "sha256": "fc585ef6ff4cf37e3c39d0ccca9a9f4e83d88df6f5b96f25c34b3cefe01b4d75"
+    },
+    {
+      "file": "game.js",
+      "function": "mergeFruit",
+      "sha256": "219f80029419bc42d2df1ab9d49c22b5110a45aa5cc82b731e7d696aee7728d9"
+    },
+    {
+      "file": "game.js",
+      "function": "fruitReward",
+      "sha256": "cf6959d57f79930eb615dd28ce499a02b12603fa2a9d764b1920fde0d9a58afb"
+    }
+  ],
+  "originalSourceWritten": false,
+  "construction": "Original mkMon constructs entities under a fixed external DM=1 context. Spawn origins are declared at new-fixture construction, never reconstructed from a v2 save. Boss definitions are explicitly synthetic fixture data. Prior phase5 results are the evidence for native v2 failures.",
+  "cases": [
+    {
+      "id": "E01_normal95_hidden_and_invulnerable_are_alive",
+      "before": {
+        "normal": 95,
+        "bosses": 0,
+        "livingWeight": 95
+      },
+      "after": {
+        "normal": 95,
+        "bosses": 0,
+        "livingWeight": 95
+      },
+      "arrayOrderPreserved": true,
+      "stableIdsAndOriginExactly": true,
+      "spawnCounterBefore": 900,
+      "spawnCounterAfter": 900,
+      "pointerBefore": null,
+      "pointerAfter": null,
+      "bossDetails": [],
+      "entityJsonHash": "d1940b03f6baf3a0c2326215c459e9c2ca911bb519b77d172473a1e9a44ef415",
+      "wireBytes": 48764,
+      "fullRunStatus": "unsupported",
+      "detachedCaptureCopy": true
+    },
+    {
+      "id": "E02_two_living_bosses",
+      "before": {
+        "normal": 0,
+        "bosses": 2,
+        "livingWeight": 40
+      },
+      "after": {
+        "normal": 0,
+        "bosses": 2,
+        "livingWeight": 40
+      },
+      "arrayOrderPreserved": true,
+      "stableIdsAndOriginExactly": true,
+      "spawnCounterBefore": 2,
+      "spawnCounterAfter": 2,
+      "pointerBefore": 2,
+      "pointerAfter": 2,
+      "bossDetails": [
+        {
+          "id": 1,
+          "instanceId": "reference-twoBosses|entity:1",
+          "originRound": 90,
+          "hp": 43633817.248011425,
+          "armor": 0.1,
+          "size": 72,
+          "skillTimer": 4.25
+        },
+        {
+          "id": 2,
+          "instanceId": "reference-twoBosses|entity:2",
+          "originRound": 100,
+          "hp": 43633817.248011425,
+          "armor": 0.1,
+          "size": 72,
+          "skillTimer": 4.25
+        }
+      ],
+      "entityJsonHash": "83f6f4257741027a243e5b22b91feb53da7acf8cefa0fdcb602b98d1cc36d672",
+      "wireBytes": 2244,
+      "fullRunStatus": "unsupported"
+    },
+    {
+      "id": "E03_live_boss_pointer_null",
+      "before": {
+        "normal": 0,
+        "bosses": 1,
+        "livingWeight": 20
+      },
+      "after": {
+        "normal": 0,
+        "bosses": 1,
+        "livingWeight": 20
+      },
+      "arrayOrderPreserved": true,
+      "stableIdsAndOriginExactly": true,
+      "spawnCounterBefore": 2,
+      "spawnCounterAfter": 2,
+      "pointerBefore": null,
+      "pointerAfter": 2,
+      "bossDetails": [
+        {
+          "id": 2,
+          "instanceId": "reference-pointerNull|entity:2",
+          "originRound": 100,
+          "hp": 43633817.248011425,
+          "armor": 0.1,
+          "size": 72,
+          "skillTimer": 4.25
+        }
+      ],
+      "entityJsonHash": "29bb0d95b069876446e7e32ad51b098c12adfa17ca6422877e792fe9552b7643",
+      "wireBytes": 1597,
+      "fullRunStatus": "unsupported"
+    },
+    {
+      "id": "E04_single_boss_armor_size_and_fractional_position",
+      "before": {
+        "normal": 0,
+        "bosses": 1,
+        "livingWeight": 20
+      },
+      "after": {
+        "normal": 0,
+        "bosses": 1,
+        "livingWeight": 20
+      },
+      "arrayOrderPreserved": true,
+      "stableIdsAndOriginExactly": true,
+      "spawnCounterBefore": 1,
+      "spawnCounterAfter": 1,
+      "pointerBefore": 1,
+      "pointerAfter": 1,
+      "bossDetails": [
+        {
+          "id": 1,
+          "instanceId": "reference-singleBoss|entity:1",
+          "originRound": 100,
+          "hp": 43633817.248011425,
+          "armor": 0.1,
+          "size": 72,
+          "skillTimer": 4.25
+        }
+      ],
+      "entityJsonHash": "30e77b3bab3cf1cad7a36f8eebeb43ccb2278f0edcda8859f4434f7245c2aec5",
+      "wireBytes": 1626,
+      "fullRunStatus": "unsupported"
+    },
+    {
+      "id": "E05_state_identity_order_and_native_single_step",
+      "before": {
+        "normal": 2,
+        "bosses": 1,
+        "livingWeight": 22
+      },
+      "after": {
+        "normal": 2,
+        "bosses": 1,
+        "livingWeight": 22
+      },
+      "arrayOrderPreserved": true,
+      "stableIdsAndOriginExactly": true,
+      "spawnCounterBefore": 120,
+      "spawnCounterAfter": 120,
+      "pointerBefore": 3,
+      "pointerAfter": 3,
+      "bossDetails": [
+        {
+          "id": 3,
+          "instanceId": "reference-state|entity:3",
+          "originRound": 100,
+          "hp": 43633817.248011425,
+          "armor": 0.1,
+          "size": 72,
+          "skillTimer": 4.25
+        }
+      ],
+      "entityJsonHash": "1b9ea050d5940661392f89568f754b33ceac5f63b66d7f03ed73f667b5fa8147",
+      "wireBytes": 2797,
+      "fullRunStatus": "unsupported",
+      "nativeSingleStep": {
+        "seconds": 0.1,
+        "functions": [
+          "targetable",
+          "findTarget",
+          "monTick"
+        ],
+        "targetsBefore": {
+          "closest": 2,
+          "strongest": 1,
+          "targetable": [
+            [
+              3,
+              false
+            ],
+            [
+              1,
+              true
+            ],
+            [
+              2,
+              true
+            ]
+          ]
+        },
+        "entityStateEqualAfter": true,
+        "rngEqualAfter": true,
+        "rngSource": "External identical 7717 seed, not restored by entity codec.",
+        "nextNativeSpawnId": 121,
+        "killAndBossSkillBranchesExecuted": false
+      },
+      "foggedBeforeTickPreserved": true
+    }
+  ],
+  "negativeBoundaries": [
+    {
+      "id": "legacy_context_not_migrated",
+      "expected": "UNSUPPORTED_RUN_POLICY",
+      "observed": "UNSUPPORTED_RUN_POLICY"
+    },
+    {
+      "id": "wrong_simulation_epoch",
+      "expected": "RESTORE_CONTEXT_MISMATCH",
+      "observed": "RESTORE_CONTEXT_MISMATCH"
+    },
+    {
+      "id": "duplicate_entity_identity",
+      "expected": "DUPLICATE_ENTITY_ID",
+      "observed": "DUPLICATE_ENTITY_ID"
+    },
+    {
+      "id": "origin_not_inferred_from_current_round",
+      "expected": "MISSING_SPAWN_IDENTITY",
+      "observed": "MISSING_SPAWN_IDENTITY"
+    },
+    {
+      "id": "partial_tick",
+      "expected": "UNSUPPORTED_CAPTURE_BOUNDARY",
+      "observed": "UNSUPPORTED_CAPTURE_BOUNDARY"
+    },
+    {
+      "id": "unsettled_death_side_effects",
+      "expected": "UNSETTLED_EVENTS",
+      "observed": "UNSETTLED_EVENTS"
+    },
+    {
+      "id": "dead_array_residue",
+      "expected": "UNSETTLED_DEAD_ENTITY",
+      "observed": "UNSETTLED_DEAD_ENTITY"
+    },
+    {
+      "id": "nested_hit_is_not_capture_boundary",
+      "expected": "IN_RECURSIVE_HIT",
+      "observed": "IN_RECURSIVE_HIT"
+    },
+    {
+      "id": "unclassified_field_is_not_silently_dropped",
+      "expected": "UNKNOWN_ENTITY_FIELD",
+      "observed": "UNKNOWN_ENTITY_FIELD"
+    },
+    {
+      "id": "active_dot_requires_power",
+      "expected": "MISSING_DOT_POWER",
+      "observed": "MISSING_DOT_POWER"
+    },
+    {
+      "id": "false_complete_field",
+      "expected": "UNKNOWN_OR_MISSING_FIELD",
+      "observed": "UNKNOWN_OR_MISSING_FIELD"
+    },
+    {
+      "id": "pending_projectiles_closure_pools_cannot_be_complete",
+      "expected": "ENTITY_SLICE_IS_NOT_A_RUN_CHECKPOINT",
+      "observed": "ENTITY_SLICE_IS_NOT_A_RUN_CHECKPOINT"
+    },
+    {
+      "id": "empty_queues_still_do_not_cover_rng_clock_skills",
+      "expected": "ENTITY_SLICE_IS_NOT_A_RUN_CHECKPOINT",
+      "observed": "ENTITY_SLICE_IS_NOT_A_RUN_CHECKPOINT"
+    },
+    {
+      "id": "map_id_outside_r4_normal_range",
+      "expected": "INVALID_BOSS_MAP",
+      "observed": "INVALID_BOSS_MAP"
+    },
+    {
+      "id": "origin100_cannot_claim_map9",
+      "expected": "BOSS_MAP_ORIGIN_MISMATCH",
+      "observed": "BOSS_MAP_ORIGIN_MISMATCH"
+    },
+    {
+      "id": "origin100_cannot_be_regular_boss",
+      "expected": "BOSS_KIND_ORIGIN_MISMATCH",
+      "observed": "BOSS_KIND_ORIGIN_MISMATCH"
+    },
+    {
+      "id": "boss_origin_requires_normal_mode_spawn_round",
+      "expected": "INVALID_BOSS_ORIGIN_ROUND",
+      "observed": "INVALID_BOSS_ORIGIN_ROUND"
+    }
+  ],
+  "originRuleObservations": [
+    {
+      "round": 90,
+      "mapId": 0,
+      "isBoss": true
+    },
+    {
+      "round": 100,
+      "mapId": 0,
+      "isBoss": true
+    },
+    {
+      "round": 110,
+      "mapId": 1,
+      "isBoss": true
+    }
+  ],
+  "pendingEvidence": {
+    "queues": {
+      "unitProjectiles": {
+        "count": 1,
+        "status": "unserialized"
+      },
+      "heroProjectiles": {
+        "count": 1,
+        "status": "unserialized"
+      },
+      "deferredClosures": {
+        "count": 1,
+        "status": "unserialized"
+      },
+      "groundPools": {
+        "count": 1,
+        "status": "unserialized"
+      }
+    },
+    "externalUnverified": [
+      "global-rng-stream",
+      "combat-and-wave-clocks",
+      "board-and-unit-skill-state",
+      "hero-and-user-skill-state",
+      "global-buffs-and-growth",
+      "fruit-and-finale-state",
+      "reward-claims-and-account-revision",
+      "external-timer-registry"
+    ]
+  },
+  "limits": [
+    "Entity records only. Whole-run checkpoint conversion always rejects.",
+    "No unit/hero/projectile/deferred-closure/reward/clock/RNG restore implementation.",
+    "One native monTick step has externally equal B/pools/RNG and no kill/bossSkill branch. It is not full combat continuation equivalence.",
+    "Boundary counters are supplied by a trusted host adapter; this module cannot prove real-game tick completion.",
+    "No real account data, storage writes, migration or source-file changes."
+  ],
+  "allListedChecksPassed": true
+}
