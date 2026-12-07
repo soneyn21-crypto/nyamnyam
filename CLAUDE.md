@@ -8,3 +8,9 @@
 
 ## 올리는 법
 git fetch origin && git rebase origin/main → git push origin main && git push origin main:gh-pages (-f 금지)
+
+## 테스트 게임 play/ (2026-12-07 사용자 지시: 최신 통합본을 직접 플레이, 이후 에셋·기능 누적 반영)
+주소: https://soneyn21-crypto.github.io/nyamnyam/play/
+- 빌드: python3 /home/claude/diag/tools/mkplay.py /home/claude/fruit /home/claude/nyamnyam "<빌드표시>" → play/ 만 커밋해 올림(루트 공개판·beta/는 별도 승인 없이 건드리지 않음)
+- 저장 앞글자 fdp(공개판 fd·실험판 fdb와 분리), 서비스 워커 등록 없음, 첫 진입 시 공개판 기록 읽기 전용 복사 제안(play.js)
+- 올리기 전 전체 회귀(/tmp/reg_all.sh 상당)와 diag/play_test.py 통과 확인
