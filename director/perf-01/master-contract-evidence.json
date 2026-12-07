@@ -1344,5 +1344,36 @@
       "numbering": "Concurrent checker uses region numbers 1..10; phase6 references use MAPS indices 0..9. Same catalog region number equals index plus one; translate explicitly.",
       "scope": "Preserved independent public-source reference and its candidate sparse-access policy. Root read the code/evidence; actual journey and game integration remain open."
     }
+  },
+  "mountClaimBoundary": {
+    "date": "2026-12-07",
+    "publicSourceCommit": "05c082e749a6320d30a4b40028b61b09e98c0d78",
+    "sourceBlob": {
+      "game": "9043d21edc87fab635e848a5747f0de33fa82f06",
+      "home": "c1191ea4e0937c105f337c886d6cf0f37d3d9ca0"
+    },
+    "test": "director/perf-01/check_mount_claim_boundary.cjs",
+    "testCommit": "e12e84fe565988d5d4f298bf82045aca14971693",
+    "predicateAndControlAssertions": 200,
+    "originalCounterexamples": 2,
+    "downgrade": {
+      "before": "mt9",
+      "after": "mt5",
+      "saveSnapshots": [
+        "mt9",
+        "mt5"
+      ]
+    },
+    "falseSave": {
+      "memoryOwned": true,
+      "mockDurableOwned": false,
+      "attempts": 2,
+      "retryGrants": 0,
+      "retryWrites": 0
+    },
+    "scope": "Actual public MOUNTS/WINGS, gearCheck, eqMt, gearToast before render with synthetic M/LIFE and saveMeta false/no write; not actual storage, UI, or latest private build. Existing gear ownership remains usable independent of progress. Do not treat existing auto-equip as approval of overwriting selected appearance.",
+    "next": "Existing WEB/HERO and Q04: preserve known ownership and selection, separate new eligibility/claim/equip, retain all conjunction predicates, atomic claim and optional explicit equip; confirm committed receipt before success. Product review of auto-equip policy; existing valid selection retained by default proposed, not final. Independent Claude Code regression on same candidate.",
+    "gameApplied": false,
+    "stageOrQueueChanged": false
   }
 }
