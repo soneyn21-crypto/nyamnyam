@@ -13,10 +13,10 @@ function pressureWindowAudit(){
   for(let f of fixtures)for(let [name,units] of Object.entries(sets)){
     let total=0,full=0,min=1,max=0;
     for(let trial=0;trial<TRIALS;trial++){
-      let state=(trial+1)>>>0;
+      let state=Math.imul(trial+1,0x9e3779b1)>>>0;
       function random(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
       const cp=period(rates.u59,1+f.speed),manaHits=Math.ceil(100/(10*(1+f.mana)));
-      const streams=units.map(id=>{let p=period(rates[id],1+.1+f.speed);return {p,next:Math.floor(random()*p)}});
+      const streams=units.map((id,i)=>{let p=period(rates[id],1+.1+f.speed);return {p,next:i===0?Math.floor(trial*p/TRIALS):Math.floor(random()*p)}});
       let q=[],wins=0;
       for(let k=0;k<CASTS;k++){
         // Existing design contract: first sig at mana cycle 2, subsequent sig every 3.
