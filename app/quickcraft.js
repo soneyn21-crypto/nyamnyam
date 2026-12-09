@@ -9,12 +9,12 @@
 @keyframes qcPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#qcraft{animation:none}}`;document.head.appendChild(css);
  let el=null,cur=null;
- function list(){try{return RECIPES.filter(r=>recipeOK(r)&&canCraft(r))}catch(e){return[]}}
+ function list(){try{return RECIPES.filter(r=>recipeOK(r)&&canCraft(r)&&!(typeof craftLockUse==='function'&&craftLockUse(r).length))}catch(e){return[]}}
  function pick(L){let g=null;try{g=goalRecipe()}catch(e){}const gi=g&&L.find(r=>r.k===g.k);if(gi)return gi;return L.slice().sort((a,b)=>U[b.k].g-U[a.k].g)[0]}
  function place(){const ops=document.querySelector('#nyam_adaptive_controls .nyac-operations');const land=innerWidth>innerHeight;
   if(!land&&ops&&!ops.hidden){const r=ops.getBoundingClientRect();el.style.top=Math.max(8,r.top-60)+'px';el.style.left='50%'}
   else{el.style.top='64px';const cv=document.getElementById('cv');const r=cv?cv.getBoundingClientRect():null;el.style.left=r?(r.left+r.width*.36)+'px':'40%'}}
- function tick(){try{if(!el){el=document.createElement('button');el.id='qcraft';el.type='button';el.onclick=()=>{if(cur&&canCraft(cur)){craft(cur);el.classList.remove('on');setTimeout(tick,200)}};document.body.appendChild(el)}
+ function tick(){try{if(!el){el=document.createElement('button');el.id='qcraft';el.type='button';el.onclick=()=>{if(cur&&!paused&&!document.querySelector('#ov.on')&&typeof state!=='undefined'&&state==='play'&&canCraft(cur)&&!(typeof craftLockUse==='function'&&craftLockUse(cur).length)){craft(cur);el.classList.remove('on');setTimeout(tick,200)}};document.body.appendChild(el)}
   const play=typeof state!=='undefined'&&state==='play'&&typeof G!=='undefined'&&G&&!paused&&!document.querySelector('#ov.on');
   const L=play?list():[];if(!L.length){el.classList.remove('on');cur=null;return}
   const r=pick(L);if(r!==cur){cur=r;const u=U[r.k];let src='';try{const im=IM['uc_'+r.k];if(im&&im.src&&Math.abs(im.width/im.height-1)<.25)src=im.src}catch(e){}

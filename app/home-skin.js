@@ -164,3 +164,8 @@ body:has(#ov.on) #hs-stage,body:has(#ov.on) .hs-hero{visibility:hidden!important
 #betabadge{opacity:.55!important;transform:scale(.8)!important;transform-origin:100% 100%!important;pointer-events:none!important}
 body:has(#ov.on) #betabadge{display:none!important}
 `;document.head.appendChild(s)})();
+
+/* web-claude R10 (2026-12-09 교차검토 P0): 가로 화면 창 폭 넓히기(세로 폭 그대로라 좌우 비고 아래 잘리던 문제) */
+(function(){if(document.getElementById('hs-r10'))return;const s=document.createElement('style');s.id='hs-r10';s.textContent=`
+@media (orientation:landscape){#ov.on>.pn{width:min(760px,94vw)!important;max-width:94vw!important}#ov.on>.pn .gearg,#ov.on>.pn .petg,#ov.on>.pn .jobs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}}
+`;document.head.appendChild(s)})();
