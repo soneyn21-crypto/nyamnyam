@@ -75,7 +75,7 @@
   const n=typeof mergeCount==='function'?mergeCount():0,mg=el.children[0],au=el.children[1];
   const qc=document.getElementById('qcraft');mg.hidden=!n||!!(qc&&qc.classList.contains('on'));const t='⚡ 모두 합성 '+n;if(mg.textContent!==t)mg.textContent=t;
   const at=G.auto?'자동 ON':'자동 OFF';if(au.textContent!==at)au.textContent=at;au.classList.toggle('on',!!G.auto);
-  const cv=document.getElementById('cv'),r=cv?cv.getBoundingClientRect():null;if(r){const land=innerWidth>innerHeight;el.style.left=Math.round(r.left+8)+'px';el.style.top=Math.round(land?r.bottom-44:r.top+6)+'px'}
+  const cv=document.getElementById('cv'),r=cv?cv.getBoundingClientRect():null;if(r){const land=innerWidth>innerHeight;const hud=document.querySelector('#nyam_adaptive_controls .nyac-hud');const hb=hud&&!hud.hidden?hud.getBoundingClientRect().bottom:r.top;el.style.left=Math.round(r.left+8)+'px';el.style.top=Math.round(land?r.bottom-44:Math.max(r.top,hb)+30)+'px'}
   el.classList.add('on')}catch(e){}}
  setInterval(tick,400)})();
 

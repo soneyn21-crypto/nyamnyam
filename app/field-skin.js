@@ -142,3 +142,9 @@ s.textContent=[
  art('#ov #dundo.b','btn_undo','min-height:50px!important;min-width:120px!important;font-size:0!important'),
  art('#home #mascotCard button','btn_mascot','min-width:120px!important;min-height:48px!important;font-size:0!important;background-color:transparent!important')
 ].join('\n');document.head.appendChild(s)})();
+
+/* 디자인1팀 R2 적용(2026-12-09, 심사 합격분만): 전투 상단 HUD 바 크림 액자(가로·세로 비율 전용) */
+(function(){if(typeof document==='undefined'||document.getElementById('fs-d1r2'))return;const s=document.createElement('style');s.id='fs-d1r2';s.textContent=`
+#nyam_adaptive_controls .nyac-panel.nyac-hud{background:url(art/ui3/hud_land.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(150,90,20,.25))}
+#nyam_adaptive_controls[data-orientation="portrait"] .nyac-panel.nyac-hud{background-image:url(art/ui3/hud_port.webp)!important}
+`;document.head.appendChild(s)})();
