@@ -174,7 +174,7 @@ function startPanel(force){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)
 function howPanel(pg){paused=true;pg=pg||0;const C=g=>`<span class="gch" style="background:${GC[g]}">${GN[g]}</span>`;
  const P=[`<h2>이렇게 해요 <small style="font-size:14px">1/3</small></h2><p class="sm">딱 세 가지만 기억해요!</p>
  <div class="hstep"><b>1</b><div><b>뽑기·합성</b> 버튼만 계속 눌러요<small>코인으로 친구를 부르고, 같은 친구가 있으면 알아서 합쳐요. 칸이 꽉 차면 가장 약한 친구를 팔고 새로 뽑아요</small></div></div>
- <div class="hstep"><b>2</b><div><b>캐릭터</b>도 같이 싸워요<small>왼쪽 아래 캐릭터이 자동으로 공격하고 기술을 써요. 기력이 차면 캐릭터을 눌러 궁극기!</small></div></div>
+ <div class="hstep"><b>2</b><div><b>캐릭터</b>도 같이 싸워요<small>왼쪽 아래 캐릭터가 자동으로 공격하고 기술을 써요. 기력이 차면 캐릭터을 눌러 궁극기!</small></div></div>
  <div class="hstep"><b>3</b><div>아래 <b>간식 통</b>을 톡 눌러 간식을 떨어뜨려요<small>같은 간식이 닿으면 커지면서 코인이 나와요. 연달아 합치면 콤보 보너스!</small></div></div>
  <p class="sm" style="color:#ff7214">몬스터가 100마리 쌓이면 끝나요. 10라운드마다 보스가 나와요</p>`,
  `<h2>더 센 친구 만들기 <small style="font-size:14px">2/3</small></h2>
@@ -262,7 +262,7 @@ function towerTickets(){const now=Date.now();if(M.tt==null){M.tt=3;M.ttT=now}if(
 function towerPanel(){towerTickets();const left=M.tt>=TT_MAX?0:Math.max(0,TT_MIN*60000-(Date.now()-M.ttT)),mm=Math.ceil(left/60000);
  const mi=Math.min(9,Math.floor((M.towerBest||0)/4));
  show(`<div class="gbg gacha" style="background:linear-gradient(135deg,#6a5cff,#c48cff 55%,#fdd2a0)"><i></i><i></i><i></i></div><h2>보스 탑</h2>
- <p class="sm">덱의 친구 5명 + 캐릭터이 보스 한 마리를 다 함께 때리는 턴제 전투! 입장권 1장으로 한 층씩 올라가요 · 궁극기 버튼은 게이지가 차면 눌러요</p>
+ <p class="sm">덱의 친구 5명 + 캐릭터가 보스 한 마리를 다 함께 때리는 턴제 전투! 입장권 1장으로 한 층씩 올라가요 · 궁극기 버튼은 게이지가 차면 눌러요</p>
  <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">입장권 ${M.tt}/${TT_MAX}<small>${M.tt>=TT_MAX?'가득 찼어요':mm+'분 뒤 1장 충전 (20분마다)'} · 최고 ${M.towerBest||0}층 / 100층</small></div></div>
  <div class="row">${TKI()}<div class="t">층 돌파 보상<small>층마다 뽑기권 1장+ (3층마다 +1장 더) · 3층마다 보석 2 · 5층마다 고급 뽑기권</small></div></div>
  <p class="sm" id="recm">출전: ${teamFull().map(k=>U[k].n).join(' · ')}</p>

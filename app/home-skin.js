@@ -157,3 +157,10 @@ window.gradeLegendHTML=function(){try{return '<div class="grlegend">'+GN.map((n,
 html.hs-ok body #home.on #stage.hs-glass{background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,0)),url(art/field_1.webp) center 60%/cover no-repeat!important}
 html.hs-ok body #home.on #h_hero.hs-glass{background:linear-gradient(rgba(255,255,255,.72),rgba(235,248,255,.82)),url(art/lobby_b.webp) center/cover no-repeat!important}
 `;document.head.appendChild(s)})();
+
+/* web-claude R9 (2026-12-09 교차검토 치명 1): 창이 열리면 홈 마스코트가 창 위를 가리지 않게 숨김 + 베타 표식은 작고 반투명하게 */
+(function(){if(document.getElementById('hs-r9'))return;const s=document.createElement('style');s.id='hs-r9';s.textContent=`
+body:has(#ov.on) #hs-stage,body:has(#ov.on) .hs-hero{visibility:hidden!important}
+#betabadge{opacity:.55!important;transform:scale(.8)!important;transform-origin:100% 100%!important;pointer-events:none!important}
+body:has(#ov.on) #betabadge{display:none!important}
+`;document.head.appendChild(s)})();

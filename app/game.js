@@ -295,7 +295,7 @@ const isBoss=r=>(typeof G!=='undefined'&&G&&G.daily&&G.daily.boss5&&G.mode!=='to
 const DAILY=[
  {id:'rich',n:'부자 출발',d:'시작 코인 3배 · 대신 몬스터 체력 2배',hp:2,coin0:3},
  {id:'fast',n:'번개 같은 서리꾼',d:'몬스터가 40% 빨라요 · 처치 코인 1.5배',spd:1.4,kc:1.5},
- {id:'hero',n:'캐릭터이 캐릭터',d:'캐릭터 공격력 4배 · 친구들 공격력 절반',hm:4,um:.5},
+ {id:'hero',n:'주인공이 주인공',d:'캐릭터 공격력 4배 · 친구들 공격력 절반',hm:4,um:.5},
  {id:'legend',n:'전설과 함께',d:'시작할 때 전설 친구 1명 · 몬스터 체력 3배',hp:3,leg:1},
  {id:'boss',n:'보스 러시',d:'5라운드마다 보스 등장 · 대신 몬스터 체력 1.3배',boss5:1,hp:1.3},
  {id:'glass',n:'유리 대포',d:'친구들 공격력 2배 · 몬스터 체력 2.5배·속도 20%↑',um:2,hp:2.5,spd:1.2},
@@ -920,7 +920,7 @@ function glowOf(k,im,fr,col){const key=k+fr+col;if(GLOW[key])return GLOW[key];co
 const TUT=[{s:'뽑기 버튼을 눌러 친구를 불러요!',at:()=>{const b=BAR[0];return[b.x+b.w/2,b.y+b.h/2,b]},ok:()=>G.st.summons>=2},
  {s:'같은 친구가 생겼어요!\n뽑기를 또 누르면 알아서 합쳐요',s2:'같은 친구가 나올 때까지\n뽑기를 계속 눌러요',at:()=>{const b=BAR[0];return[b.x+b.w/2,b.y+b.h/2,b]},ok:()=>G.st.merges>=1,skip:25},
  {s:'통을 톡 눌러 간식을 떨어뜨려요\n같은 간식이 닿으면 코인!',at:()=>[200,JT+70],ok:()=>(G.st.drops||0)>=2},
- {s:'왼쪽 아래가 캐릭터이에요!\n기력이 차면 눌러서 궁극기',at:()=>[PSX[0]+10,PSY],ok:()=>G.tutT>5}];
+ {s:'왼쪽 아래가 내 캐릭터예요!\n기력이 차면 눌러서 궁극기',at:()=>[PSX[0]+10,PSY],ok:()=>G.tutT>5}];
 function tutTick(dt){if(M.tut||G.mode==='tower'||G.tutS==null)return;G.tutT=(G.tutT||0)+dt;const st=TUT[G.tutS];if(!st){M.tut=1;saveMeta();G.tutS=null;toast('준비 끝! 즐거운 냠냠 디펜스 되세요',2);return}
  if(st.ok()||(st.skip&&G.tutT>st.skip&&!G.cells.some((a,i)=>a&&G.cells.some((b,j)=>b&&j!==i&&b.k===a.k)))){G.tutS++;G.tutT=0;SFX.coin()}}
 function drawTut(){if(M.tut||G.tutS==null||G.mode==='tower')return;const st=TUT[G.tutS];if(!st)return;const[x,y,rect]=st.at();const by=Math.sin(T*6)*6;
