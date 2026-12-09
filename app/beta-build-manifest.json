@@ -52,7 +52,8 @@
   "v37 web-claude: 07 UI R02 네이비·골드 부품(모험 시작 버튼·재화 캡슐·메뉴 메달) 홈 적용, 로고 테두리 네이비·골드",
   "v38 web-claude: 06 맵부 전투 바닥 그림 3종(맵1 잔디·맵5 해변·맵6 화산) 적용",
   "v39 web-claude: 06 맵부 전투 바닥 10맵 전부 적용(과수원·덩굴 숲·정글·늪·사막·설원·별빛 궁전 추가)",
-  "v40 web-claude: 07 UI부 전투 HUD 부품(소환 버튼·보조 버튼·민트 버튼·일시정지) 전투 화면 적용"
+  "v40 web-claude: 07 UI부 전투 HUD 부품(소환 버튼·보조 버튼·민트 버튼·일시정지) 전투 화면 적용",
+  "v41 web-claude: 맵 표시명 모험 지명화(15 브랜드부 R01: 딸기 여명언덕~별빛과일 왕성), 표시명만 변경"
  ],
  "script_order": [
   "<inline>",
@@ -1062,8 +1063,8 @@
    "sha256": "3bfc293e622f1b0b990a6135d18872e48e435d2891317824386a4f0be4ef3083"
   },
   "field-skin.js": {
-   "sha256": "14cf8d2e29a65da44e32fe6f83b6d3a54b36caf6c9707d2c23bf2dabbd27d0e1",
-   "bytes": 6357
+   "sha256": "23b9b3f700c04e8875360e6a365fc7ac70d5b7504c0d60f32d2ab5bdeefd23a2",
+   "bytes": 6888
   }
  },
  "verification_scope": "Recheck assembled build before publishing. External SHA256SUMS covers the manifest itself.",

@@ -81,3 +81,10 @@
 `;
   (document.head || document.documentElement).appendChild(st);
 })();
+/* 맵 표시명 모험 지명화 (15 브랜드부 R01 §4, 표시명만 — 내부 키·저장 영향 없음) */
+(function () {
+  try {
+    const N = ['딸기 여명언덕', '사과 황금과수원', '포도 덩굴관문', '바나나 야생밀림', '수박 파도해안', '파인애플 화염섬', '블루베리 안개늪', '레몬 태양사막', '눈꽃체리 서리봉', '별빛과일 왕성'];
+    if (typeof MAPS !== 'undefined' && MAPS.length === 10) MAPS.forEach((m, i) => { if (N[i]) m.n = N[i]; });
+  } catch (e) {}
+})();
