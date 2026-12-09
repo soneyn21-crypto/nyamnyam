@@ -118,3 +118,11 @@
    const H=small.length?Math.max(...small.map(i=>i.h)):0;
    r.items.forEach(i=>{let h=i.h;if(small.includes(i))h=H;const t=hasSum?bottom-h:Math.min(...r.items.map(x=>x.t));const tt=Math.round(t)+'px',hh=Math.round(h)+'px';if(i.b.style.top!==tt)i.b.style.top=tt;if(i.b.style.height!==hh)i.b.style.height=hh})})}catch(e){}}
  setInterval(align,300)})();
+
+
+/* 04 아트부 R1 적용(2026-12-09, web-claude 심사 합격): 글씨까지 그린 "소환" 버튼. 코인 비용은 아래 작은 배지로 */
+(function(){if(typeof document==='undefined'||document.getElementById('fs-a04r1'))return;const s=document.createElement('style');s.id='fs-a04r1';s.textContent=`
+#nyam_adaptive_controls .nyac-button.nyac-summon{background:url(art/ui3/btn_summon.webp) center 40%/contain no-repeat!important;filter:drop-shadow(0 4px 4px rgba(120,60,0,.3))!important;padding:0!important}
+#nyam_adaptive_controls .nyac-button.nyac-summon .nyac-button-title{visibility:hidden!important;height:0!important;overflow:hidden!important;display:block}
+#nyam_adaptive_controls .nyac-button.nyac-summon .nyac-button-sub{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:1px 8px;border-radius:9px;background:#fff;color:#ff6a00!important;-webkit-text-fill-color:#ff6a00!important;font-size:11px!important;font-weight:900;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25);text-shadow:none!important}
+`;document.head.appendChild(s)})();

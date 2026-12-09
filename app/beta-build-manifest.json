@@ -75,7 +75,8 @@
   "2026-12-09 v53 대표 확정 키비주얼(로고 포함) kv_f 추가·랜덤 꿀팁 한 줄·세로 로딩 가득",
   "2026-12-09 v54 합칠 짝 표시 은은하게(얇고 작은 링)·자동 뽑기 중 낮은 등급 소환음 생략",
   "2026-12-09 v55 세로 로딩: 그림 안 잘리게 원래 비율(흐린 배경 채움), 세로 전용 키비주얼은 디자인2팀 제작 중",
-  "2026-12-09 v56 홈 캐릭터 창·사냥터 창 배경 그림 복원"
+  "2026-12-09 v56 홈 캐릭터 창·사냥터 창 배경 그림 복원",
+  "2026-12-09 v57 04 R1 글씨 그린 소환 버튼 적용(심사 합격), 디자인1팀 아이콘 4종 보관"
  ],
  "script_order": [
   "<inline>",
@@ -1085,8 +1086,8 @@
    "sha256": "3bfc293e622f1b0b990a6135d18872e48e435d2891317824386a4f0be4ef3083"
   },
   "field-skin.js": {
-   "sha256": "e70793e23abd1cfbdc3695c6fa9f455d7b86ecf49c7756e5a6ebdb8a8922741b",
-   "bytes": 9742
+   "sha256": "f3e733a6fff0986a9fa457c8762f3d5c680b474d921b402b6e838969d38ca78d",
+   "bytes": 10823
   },
   "goals-r1.js": {
    "sha256": "6ca1ceceb4cfe6514536d44ce0d5b07669dd84a9745d9d7458b6c33621e79d6c",
@@ -1099,6 +1100,34 @@
   "art/kv_f.webp": {
    "sha256": "4f4f06d9e4486206222863542d6ecfc5b3fb402869f0290d651d975d28c33cbe",
    "bytes": 438974
+  },
+  "art/ui3/ic_round.webp": {
+   "sha256": "8157359af305bdc966703cb15d07a48f0deb16494a4b8a3fcc55576c14c5a9f4",
+   "bytes": 37974
+  },
+  "art/ui3/ic_time.webp": {
+   "sha256": "081fc55e045ddb87a1be891be42cbed6714c6a2f17e29a1e4d61ba0a42880301",
+   "bytes": 47092
+  },
+  "art/ui3/btn_summon.webp": {
+   "sha256": "2486581d9ffbcdaec8450d1a41f5c39ff79ec66cb677faa9af5fe1e1444b87c8",
+   "bytes": 83556
+  },
+  "art/ui3/ic_coin.webp": {
+   "sha256": "b5cc48996c3b12b22dca4f344a59d61188a564cefde250c0add28a84d0959363",
+   "bytes": 32772
+  },
+  "art/ui3/hud_bar.webp": {
+   "sha256": "e963e7e1bea86d0ae4d6e98222e422981b8480094579d8b0ebcc8ddf771fb030",
+   "bytes": 111584
+  },
+  "art/ui3/ic_enemy.webp": {
+   "sha256": "cbe8ddc6edc46fac070560247763ef53ab59708a717fcbae2bd5807df78519d0",
+   "bytes": 43376
+  },
+  "art/ui3/info_box.webp": {
+   "sha256": "b0be06cf6cb417abcc4c1f5402184cec6f10b4e68ee7a7c56e6eb25fc4cb4121",
+   "bytes": 50462
   }
  },
  "verification_scope": "Recheck assembled build before publishing. External SHA256SUMS covers the manifest itself.",
