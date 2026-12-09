@@ -29,8 +29,9 @@
     for (let k = 0; k < 140; k++) { g.globalAlpha = .18 + rnd() * .22; g.fillStyle = rnd() > .5 ? p[3] : '#ffffff'; const x = rnd() * 96, y = rnd() * 96; g.fillRect(x, y, 1.4, 3 + rnd() * 3); }
     g.globalAlpha = 1; tex[i] = cx.createPattern(c, 'repeat'); return tex[i];
   }
-  const fim = {};
+  const fim = {}, HAS = { 0: 1, 4: 1, 5: 1 };
   function fieldImg(i) {
+    if (!HAS[i]) return null;
     if (i in fim) return fim[i];
     fim[i] = null; const im = new Image(); im.onload = () => { fim[i] = im; }; im.onerror = () => {}; im.src = 'art/field_' + (i + 1) + '.webp';
     return null;
@@ -47,8 +48,8 @@
     if (im) { cx.save(); cx.clip(); cx.drawImage(im, 8, 62, 384, 364); cx.restore(); }
     else { cx.fillStyle = grassPattern(mi); cx.fill(); }
     cx.lineWidth = 3; cx.strokeStyle = 'rgba(255,255,255,.35)'; rr(8, 62, 384, 364, 24); cx.stroke(); cx.restore();
-    // 길: 돌길(테두리 → 바탕 → 돌 이음매)
-    cx.save(); cx.lineJoin = 'round';
+    // 길: 돌길(테두리 → 바탕 → 돌 이음매). 바닥 그림이 있으면 반투명으로 얹어 그림의 길과 겹치게
+    cx.save(); cx.lineJoin = 'round'; if (im) cx.globalAlpha = .55;
     cx.lineWidth = 40; cx.strokeStyle = p[5]; rr(24, 74, 352, 346, 18); cx.stroke();
     cx.lineWidth = 34; cx.strokeStyle = p[4]; rr(24, 74, 352, 346, 18); cx.stroke();
     cx.lineWidth = 34; cx.setLineDash([2, 16]); cx.strokeStyle = 'rgba(0,0,0,.10)'; rr(24, 74, 352, 346, 18); cx.stroke();
