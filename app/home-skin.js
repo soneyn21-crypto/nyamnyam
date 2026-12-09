@@ -151,3 +151,9 @@ window.gradeLegendHTML=function(){try{return '<div class="grlegend">'+GN.map((n,
 
 /* web-claude R7 (2026-12-09): 버튼 글자가 단어 중간에서 꺾이지 않게(한글 단어 단위 줄바꿈) */
 (function(){if(document.getElementById('hs-r7'))return;const s=document.createElement('style');s.id='hs-r7';s.textContent=`button,.b,.segs>*,.mb,.cchip,.tabs button{word-break:keep-all!important;overflow-wrap:normal!important}`;document.head.appendChild(s)})();
+
+/* web-claude R8 (2026-12-09): 캐릭터 창·사냥터 창 배경 그림 복원(흰 판 대신 실제 장면). 디자인2팀 전용 프레임 오면 교체 */
+(function(){if(document.getElementById('hs-r8'))return;const s=document.createElement('style');s.id='hs-r8';s.textContent=`
+html.hs-ok body #home.on #stage.hs-glass{background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,0)),url(art/field_1.webp) center 60%/cover no-repeat!important}
+html.hs-ok body #home.on #h_hero.hs-glass{background:linear-gradient(rgba(255,255,255,.72),rgba(235,248,255,.82)),url(art/lobby_b.webp) center/cover no-repeat!important}
+`;document.head.appendChild(s)})();
