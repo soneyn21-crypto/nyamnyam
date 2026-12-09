@@ -21,3 +21,43 @@
    el.style.setProperty('--gc',GC[u.g]);el.innerHTML=`<i style="${src?`background-image:url(${src})`:`background:var(--gc);color:#fff;display:grid;place-items:center;font-style:normal;font-size:18px`}">${src?'':u.n[0]}</i><span>${u.n} 합성!<small>${GN[u.g]} · 탭 한 번${L.length>1?` <b class="qn">+${L.length-1}</b>`:''}</small></span>`}
   place();el.classList.add('on')}catch(e){}}
  setInterval(tick,500)})();
+
+/* web-claude 배속 단계 표시 R1: 배속 버튼 아래 1·2·3 작은 칸 — 열린 단계는 색, 잠긴 단계는 자물쇠. 누르면 여는 조건 한 줄 */
+(function(){if(typeof window==='undefined')return;
+ const css=document.createElement('style');css.textContent=`#spdpips{position:fixed;z-index:61;display:none;gap:3px}#spdpips.on{display:flex}
+#spdpips b{min-width:22px;height:16px;padding:0 3px;border-radius:8px;font-weight:900;font-size:10.5px;line-height:16px;text-align:center;color:#fff!important;background:#3fb6ff!important;box-shadow:0 0 0 1.5px #fff,0 1px 2px rgba(0,0,0,.25)}
+#spdpips b.cur{background:#ff7a1a!important}#spdpips b.lock{background:#aab6c4!important}#spdpips b.lock::after{content:"🔒";font-size:8px;margin-left:1px}`;document.head.appendChild(css);
+ let el=null;
+ function cond(s){try{return s===2?'2배속: '+SPEED_CFG.x2.label:'3배속: '+SPEED_CFG.x3.label}catch(e){return''}}
+ function tick(){try{const b=document.getElementById('nyac_speed');const play=typeof state!=='undefined'&&state==='play'&&b&&!b.hidden&&b.offsetWidth>0;
+  if(!el){el=document.createElement('div');el.id='spdpips';document.body.appendChild(el)}
+  if(!play){el.classList.remove('on');return}
+  const cur=(typeof speed!=="undefined"&&speed)||1,max=3;let h='';for(let s=1;s<=max;s++){const ok=typeof spdOK!=='function'||spdOK(s);h+=`<b data-s="${s}" class="${s===cur?'cur':''} ${ok?'':'lock'}">${s}×</b>`}
+  if(el.innerHTML!==h){el.innerHTML=h;el.querySelectorAll('b.lock').forEach(x=>x.onclick=()=>{try{toast(cond(+x.dataset.s))}catch(e){}})}
+  const r=b.getBoundingClientRect();el.style.left=Math.round(r.left+r.width/2-el.offsetWidth/2)+'px';el.style.top=Math.round(r.bottom+3)+'px';el.classList.add('on')}catch(e){}}
+ setInterval(tick,500)})();
+
+/* web-claude 첫 합치기 안내 R1: 튜토리얼을 건너뛴 사람도, 첫 판에서 합칠 수 있는 짝이 생기는 순간 바로 크게 알려 줌(첫 합성 성공하면 다시 안 나옴) */
+(function(){if(typeof window==='undefined')return;
+ const css=document.createElement('style');css.textContent=`#mtutor{position:fixed;z-index:62;left:50%;top:78px;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:8px 16px;border-radius:16px;background:#fff;border:3px solid #ff7a1a;box-shadow:0 6px 16px rgba(255,122,26,.35);font-weight:900;font-size:16px;color:#1d3557;white-space:nowrap;pointer-events:none;animation:mtB 1s ease-in-out infinite}
+#mtutor.on{display:flex}#mtutor .h{font-size:24px;animation:mtH 1s ease-in-out infinite}#mtutor em{font-style:normal;color:#ff6a00}
+@keyframes mtB{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-4px)}}@keyframes mtH{0%,100%{transform:translateX(-6px)}50%{transform:translateX(8px)}}
+@media (orientation:portrait){#mtutor{top:96px;font-size:14.5px}}`;document.head.appendChild(css);
+ let el=null;
+ function tick(){try{if(typeof M==='undefined'||!M||M.onbMergeDone||(M.runs||0)>=3)return(el&&el.classList.remove('on'));
+  if(!el){el=document.createElement('div');el.id='mtutor';el.innerHTML='<span class="h">👆</span><span>같은 친구 2명을 <em>끌어서 겹치면</em> 합쳐져요!</span>';document.body.appendChild(el)}
+  const play=typeof state!=='undefined'&&state==='play'&&typeof G!=='undefined'&&G&&!paused&&!document.querySelector('#ov.on');
+  if(play&&G.st&&G.st.merges>0){M.onbMergeDone=1;try{saveMeta()}catch(e){}el.classList.remove('on');try{milestone('첫 합치기 성공! 계속 합쳐서 더 강하게')}catch(e){}return}
+  const can=play&&typeof mergeCount==='function'&&mergeCount()>0;el.classList.toggle('on',!!can)}catch(e){}}
+ setInterval(tick,400)})();
+
+/* web-claude 방해 연출 줄이기 R1: 친구를 끌거나 막 만진 직후(1.5초)에는 큰 컷인·궁극기 장식 연출을 생략하고 작은 알림으로 대체. 피해·판정은 그대로(연출만). */
+(function(){if(typeof window==='undefined')return;let last=-9;
+ const mark=()=>{last=performance.now()/1000};['pointerdown','touchstart','mousedown'].forEach(ev=>addEventListener(ev,mark,{capture:true,passive:true}));
+ const busy=()=>{try{return (typeof drag!=='undefined'&&drag)||(performance.now()/1000-last)<1.5}catch(e){return false}};
+ function wrap(){try{
+  if(typeof cutin==='function'&&!cutin.__qc){const o=cutin;cutin=function(k,n){if(busy()){try{banner((U[k]?U[k].n+' ':'')+n,'#ff9a56')}catch(e){}return}return o.apply(this,arguments)};cutin.__qc=1}
+  if(typeof ultPresent==='function'&&!ultPresent.__qc){const o=ultPresent;ultPresent=function(){if(busy())return;return o.apply(this,arguments)};ultPresent.__qc=1}
+  if(typeof ULT_CFG==='object'&&!ULT_CFG.__qc){ULT_CFG.decoSize=Math.min(ULT_CFG.decoSize||160,120);ULT_CFG.decoDur=Math.min(ULT_CFG.decoDur||1,.7);ULT_CFG.__qc=1}
+ }catch(e){}}
+ wrap();setTimeout(wrap,1500);setTimeout(wrap,5000)})();
