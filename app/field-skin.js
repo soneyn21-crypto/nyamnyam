@@ -79,21 +79,21 @@
 #nyam_adaptive_controls .nyac-button.nyac-pause *{display:none!important}
 #nyam_adaptive_controls .nyac-button:not(.nyac-summon):not(.nyac-pause){padding:10px 6px 4px!important;font-size:12.5px!important;line-height:1.08!important;letter-spacing:-.2px}
 #nyam_adaptive_controls .nyac-button:not(.nyac-summon) small,#nyam_adaptive_controls .nyac-button:not(.nyac-summon) span+span{font-size:11px!important}
-#nyam_adaptive_controls .nyac-panel:not(.nyac-hud){background:linear-gradient(160deg,rgba(22,42,76,.9),rgba(12,24,46,.9))!important;border:2px solid rgba(233,196,106,.8)!important;box-shadow:0 0 0 2px rgba(10,20,40,.5),0 6px 16px rgba(0,0,0,.3)!important}
-#nyam_adaptive_controls .nyac-panel:not(.nyac-hud),#nyam_adaptive_controls .nyac-panel:not(.nyac-hud) *:not(.nyac-button):not(.nyac-button *){color:#eef3ff!important}
+#nyam_adaptive_controls .nyac-panel:not(.nyac-hud){background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(228,246,255,.95))!important;border:2px solid #3fb6ff!important;box-shadow:0 0 0 2px rgba(63,182,255,.35),0 6px 16px rgba(0,0,0,.3)!important}
+#nyam_adaptive_controls .nyac-panel:not(.nyac-hud),#nyam_adaptive_controls .nyac-panel:not(.nyac-hud) *:not(.nyac-button):not(.nyac-button *){color:#1d3557!important}
 #nyam_adaptive_controls .nyac-hud {
-  background: linear-gradient(160deg,#162a4c,#0c182e) !important;
-  border-color: #e9c46a !important;
-  box-shadow: inset 0 1px 0 rgba(238,243,255,.12),0 2px 0 #0c182e !important;
+  background: linear-gradient(160deg,#ffffff,#e4f6ff) !important;
+  border-color: #3fb6ff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8),0 3px 0 #9fd8ff !important;
 }
 #nyam_adaptive_controls .nyac-status,
 #nyam_adaptive_controls .nyac-status-lower,
 #nyam_adaptive_controls .nyac-map,
-#nyam_adaptive_controls .nyac-time { color: #eef3ff !important; }
+#nyam_adaptive_controls .nyac-time { color: #1d3557 !important; }
 #nyam_adaptive_controls .nyac-round,
 #nyam_adaptive_controls .nyac-weight,
-#nyam_adaptive_controls .nyac-coins { color: #ffd76a !important; }
-#nyam_adaptive_controls.nyac-danger .nyac-weight { color: #ff796d !important; }
+#nyam_adaptive_controls .nyac-coins { color: #ff7a1a !important; }
+#nyam_adaptive_controls.nyac-danger .nyac-weight { color: #ff3b3b !important; }
 #nyam_adaptive_controls.nyac-danger .nyac-hud { border-color: #ffad68 !important; }
 #nyam_adaptive_controls .nyac-button[disabled],#nyam_adaptive_controls .nyac-button.is-disabled{filter:grayscale(.6) brightness(.85)}
 `;

@@ -43,7 +43,7 @@ html.hs-ok #home.on>*{z-index:1}
  html.hs-ok #home.on #h_go small{color:#fff6e0!important;text-shadow:0 1px 0 #b9481a}
 
  /* UI R02 (07 UI부 네이비·골드 부품) */
- html.hs-ok #home.on #nyam-brand-actions #h_go.go,html.hs-ok #home.on #h_go{background:url(art/ui2/go.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 6px 8px rgba(10,20,40,.45));animation:hsGlow2 2.4s ease-in-out infinite;text-shadow:0 2px 0 #b9481a,0 0 8px rgba(120,40,0,.4)}
+ html.hs-ok #home.on #nyam-brand-actions #h_go.go,html.hs-ok body #home.on #nyam-brand-actions #h_go.go,html.hs-ok body #home.on #h_go.go{background:url(art/ui2/go.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 6px 8px rgba(10,20,40,.45));animation:hsGlow2 2.4s ease-in-out infinite;text-shadow:0 2px 0 #b9481a,0 0 8px rgba(120,40,0,.4)}
  @keyframes hsGlow2{50%{filter:drop-shadow(0 6px 8px rgba(10,20,40,.45)) drop-shadow(0 0 14px rgba(255,190,80,.85))}}
  html.hs-ok #home.on .top .cur{background:url(art/ui2/capsule.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(10,20,40,.4))}
  html.hs-ok #home.on .top .cur,html.hs-ok #home.on .top .cur *{color:#f8fafc!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
@@ -90,15 +90,61 @@ html.hs-ok #home.on>*{z-index:1}
 
 /* web-claude R3 (2026-12-09): 남은 크림·분홍 패널을 네이비 유리로, 할 일 표시를 빨간 점으로 (표시만) */
 (function(){if(document.getElementById('hs-r3'))return;const s=document.createElement('style');s.id='hs-r3';s.textContent=`
-html.hs-ok #home.on .hs-glass{background:linear-gradient(160deg,rgba(22,42,76,.86),rgba(12,24,46,.86))!important}
-html.hs-ok #home.on #h_hero,html.hs-ok #home.on #h_hero *{color:#eef3ff!important}
-html.hs-ok #home.on #h_hero .cbt b,html.hs-ok #home.on #h_hero>b{color:#ffd76a!important}
-html.hs-ok #home.on #h_hero .cchip{background:linear-gradient(#24406e,#162c52)!important;border:1.5px solid rgba(233,196,106,.75)!important;box-shadow:0 3px 0 rgba(0,0,0,.35)!important}
-html.hs-ok #home.on #stage .bank{background:linear-gradient(#24406e,#162c52)!important;border:1.5px solid rgba(233,196,106,.75)!important;color:#fff!important}
-html.hs-ok #home.on #h_snd{background:linear-gradient(#24406e,#162c52)!important;color:#fff!important;border:1.5px solid rgba(233,196,106,.8)!important;box-shadow:0 3px 0 rgba(0,0,0,.35)!important}
-html.hs-ok #home.on #h_pow,html.hs-ok #home.on #h_pow *{color:#fff!important}html.hs-ok #home.on #h_pow b,html.hs-ok #home.on #h_pow strong{color:#ffd76a!important}
+html.hs-ok #home.on .hs-glass{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(228,246,255,.95))!important}
+html.hs-ok #home.on #h_hero,html.hs-ok #home.on #h_hero *{color:#1d3557!important}
+html.hs-ok #home.on #h_hero .cbt b,html.hs-ok #home.on #h_hero>b{color:#ff7a1a!important}
+html.hs-ok #home.on #h_hero .cchip{background:linear-gradient(#7fdcff,#35a4f5)!important;border:1.5px solid #3fb6ff!important;box-shadow:0 3px 0 rgba(0,0,0,.35)!important}
+html.hs-ok #home.on #stage .bank{background:linear-gradient(#7fdcff,#35a4f5)!important;border:1.5px solid #3fb6ff!important;color:#fff!important}
+html.hs-ok #home.on #h_snd{background:linear-gradient(#7fdcff,#35a4f5)!important;color:#fff!important;border:1.5px solid #3fb6ff!important;box-shadow:0 3px 0 rgba(0,0,0,.35)!important}
+html.hs-ok #home.on #h_pow,html.hs-ok #home.on #h_pow *{color:#fff!important}html.hs-ok #home.on #h_pow b,html.hs-ok #home.on #h_pow strong{color:#ff7a1a!important}
 #home .dot,#home .rd{background:#ff2e3b!important;border:2px solid #fff!important;box-shadow:0 0 0 2px rgba(255,46,59,.35);animation:hsDot 1.4s ease-in-out infinite}
 #home .moreN{background:#ff2e3b!important;color:#fff!important;border:2px solid #fff!important;font-weight:800}
 @keyframes hsDot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){#home .dot,#home .rd{animation:none}}
 `;document.head.appendChild(s)})();
+
+/* web-claude R4 (2026-12-09): 세로 화면 정리 — 배경 전체 채움, 캐릭터 그림 비율 유지, 버튼·타일 네이비·금 통일 (표시만) */
+(function(){if(document.getElementById('hs-r4'))return;const s=document.createElement('style');s.id='hs-r4';s.textContent=`
+#home #h_hero .cbic>span{aspect-ratio:1/1!important;height:auto!important;max-height:100%;background-size:400% 200%!important}
+@media (orientation:portrait){
+html.hs-ok #home.on{background-size:auto 100vh!important;background-position:center top!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
+html.hs-ok #home.on::after{content:"";position:fixed;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,0) 30%,rgba(255,255,255,.18) 70%,rgba(255,255,255,.35));pointer-events:none;z-index:0}
+html.hs-ok #home.on>*{position:relative;z-index:1}
+html.hs-ok #home.on #h_hero .cbic{background:radial-gradient(#fff6d6,#ffd96b)!important;box-shadow:0 0 0 2px #3fb6ff!important}
+html.hs-ok #home.on .nyup-home-name{color:#fff!important;-webkit-text-stroke:0;text-shadow:2px 0 0 #1d3557,-2px 0 0 #1d3557,0 2px 0 #1d3557,0 -2px 0 #1d3557,0 5px 0 #e9a23b}
+html.hs-ok body #home.on #nyam-brand-actions #h_go.go{background:url(art/ui2/go.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff!important;filter:drop-shadow(0 6px 8px rgba(10,20,40,.45));text-shadow:0 2px 0 #b9481a}
+html.hs-ok #home.on #h_go *{color:#fff!important}
+html.hs-ok body #home.on .menu .mb{background:url(art/ui2/medal.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 2px #0b1a30;filter:drop-shadow(0 4px 5px rgba(10,20,40,.45))}
+html.hs-ok #home.on .top .cur{background:url(art/ui2/capsule.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html.hs-ok #home.on .top .cur *{color:#fff!important}
+html.hs-ok #home.on .nyam-home-guide,html.hs-ok #home.on #mascotCard{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(228,246,255,.95))!important;border:2px solid #3fb6ff!important;color:#1d3557!important}
+html.hs-ok #home.on .nyam-home-guide *,html.hs-ok #home.on #mascotCard *:not(button){color:#1d3557!important}
+html.hs-ok #home.on #h_stats,html.hs-ok #home.on #h_stats *{color:#3a5478!important}
+html.hs-ok body #home.on .nyam-home-guide button,html.hs-ok body #home.on #mascotCard button{background:linear-gradient(#7fdcff,#35a4f5)!important;border:1.5px solid #3fb6ff!important;color:#ff7a1a!important}
+}`;document.head.appendChild(s)})();
+
+/* web-claude R5 (2026-12-09): 밝고 알록달록 톤 보강 + 덱 저장 버튼 줄바꿈 방지 + 마스코트 카드 글자 대비 */
+(function(){if(document.getElementById('hs-r5'))return;const s=document.createElement('style');s.id='hs-r5';s.textContent=`
+#home #mascotCard,#home #mascotCard *:not(button){color:#1d3557!important;-webkit-text-fill-color:#1d3557!important}
+#home #mascotCard b{color:#ff6a00!important;-webkit-text-fill-color:#ff6a00!important;font-size:1.05em}
+#home #mascotCard button{background:linear-gradient(#ffb340,#ff7a1a)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 3px 0 #d45a00!important}
+.eqpre{display:flex!important;flex-wrap:wrap;gap:6px;justify-content:center}
+.eqpre span{display:inline-flex;gap:3px}
+.eqpre .b{white-space:nowrap!important;writing-mode:horizontal-tb!important;min-width:46px;padding:8px 10px!important}
+html.hs-ok #home.on .hs-glass{box-shadow:0 0 0 3px #fff,0 6px 16px rgba(30,120,200,.25)!important;border:3px solid #3fb6ff!important}
+html.hs-ok #home.on #h_hero .cbt b,html.hs-ok #home.on #h_hero>b{color:#ff6a00!important}
+html.hs-ok body #home.on .nyam-home-guide button,html.hs-ok body #home.on .nyam-home-guide button *{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 1px #1f78c8}
+html.hs-ok body #home.on #h_pow,html.hs-ok body #home.on #h_pow *{color:#1d3557!important;-webkit-text-fill-color:#1d3557!important}
+html.hs-ok body #home.on #h_pow b,html.hs-ok body #home.on #h_pow strong{color:#ff6a00!important;-webkit-text-fill-color:#ff6a00!important}
+`;document.head.appendChild(s)})();
+
+/* web-claude R6 (2026-12-09): 카드 등급을 한눈에 — 등급 이름 리본 + 등급색 테두리 + 등급 순서 안내 */
+(function(){if(document.getElementById('hs-r6'))return;const s=document.createElement('style');s.id='hs-r6';s.textContent=`
+.ucard{position:relative;border:3px solid var(--gc)!important;box-shadow:0 0 0 2px #fff,0 0 10px var(--gc)!important}
+.ucard .grb{position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:3;padding:1px 9px;border-radius:10px;background:var(--gc);color:#fff;font-size:11.5px;font-weight:900;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.45);box-shadow:0 2px 0 rgba(0,0,0,.2),0 0 0 2px #fff;pointer-events:none}
+.ucard .dotc{display:none!important}
+.grlegend{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:4px 0;font-size:11.5px;font-weight:800}
+.grlegend i{font-style:normal;color:#fff;padding:1px 6px;border-radius:8px;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.grlegend em{font-style:normal;color:#9aa;align-self:center}
+`;document.head.appendChild(s)})();
+window.gradeLegendHTML=function(){try{return '<div class="grlegend">'+GN.map((n,i)=>'<i style="background:'+GC[i]+'">'+n+'</i>').join('<em>›</em>')+'</div>'}catch(e){return''}};

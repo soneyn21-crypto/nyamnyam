@@ -89,7 +89,10 @@ function home(){state='home';paused=true;try{FINM=null;PID=null;aiming=false;dra
 
 /* ---------- 홈 무대 연출: 유닛이 몬스터를 막는 작은 장면 ---------- */
 function myTeam(){if(!Array.isArray(M.team)){M.team=[]}M.team=M.team.filter(k=>U[k]&&M.un.includes(k)).slice(0,5);return M.team}
-function bestTeam(){return M.un.filter(k=>U[k]).sort((a,b)=>cardPower(b)-cardPower(a)).slice(0,5)}
+function bestTeam(){/* 추천 덱: 전투력 + 역할 균형(근·중·원거리, 서로 다른 특수 능력) */const pool=M.un.filter(k=>U[k]).sort((a,b)=>cardPower(b)-cardPower(a)).slice(0,30),out=[],rc={},sp={};
+ while(out.length<5&&pool.length){let bi=0,bs=-1;pool.forEach((k,i)=>{const u=U[k];let sc=cardPower(k);if(!rc[u.rc])sc*=1.18;if(u.sp&&!sp[u.sp])sc*=1.12;if(sc>bs){bs=sc;bi=i}});const k=pool.splice(bi,1)[0];out.push(k);rc[U[k].rc]=1;if(U[k].sp)sp[U[k].sp]=1}
+ return out}
+function teamWhy(t){const n={melee:0,mid:0,ranged:0};t.forEach(k=>{const u=U[k];if(u)n[u.rc]=(n[u.rc]||0)+1});return`근거리 ${n.melee} · 중거리 ${n.mid} · 원거리 ${n.ranged}로 앞뒤 균형을 맞췄어요`}
 function teamFull(){const t=myTeam().slice();if(t.length<5)bestTeam().forEach(k=>{if(t.length<5&&!t.includes(k))t.push(k)});return t}
 function idleTeam(){return teamFull()}
 function idleTeamOld(){const own=k=>M.un.includes(k)&&U[k];let t=[...new Set([4,3,2,1,0].flatMap(g=>(M.deck[g]||[]).filter(own)))];
@@ -193,7 +196,7 @@ function howPanel(pg){paused=true;pg=pg||0;const C=g=>`<span class="gch" style="
 
 /* ---------- 카드 ---------- */
 const FR=g=>'fr_'+String(g).padStart(2,'0');
-function cardHTML(k,extra,pre){pre=pre||'c';const u=U[k],own=M.un.includes(k);return`<div class="ucard g${u.g} ${own?'':'lock'} ${own&&(M.sh[k]||0)>=shardNeed(k)?'canup':''} ${extra||''}" id="${pre}_${k}" style="--gc:${GC[u.g]};--hc:hsl(${u.hue},80%,55%)"><span class="uv" id="${pre}v_${k}"></span>${own?`<span class="lv">Lv${ulv(k)}</span>`:''}${own&&(M.sh[k]||0)>=shardNeed(k)?'<span class="up">강화!</span>':''}${own&&M.sh[k]?`<span class="shc">${M.sh[k]}/${shardNeed(k)}</span>`:''}<span class="dotc"></span><b>${u.n}</b></div>`}
+function cardHTML(k,extra,pre){pre=pre||'c';const u=U[k],own=M.un.includes(k);return`<div class="ucard g${u.g} ${own?'':'lock'} ${own&&(M.sh[k]||0)>=shardNeed(k)?'canup':''} ${extra||''}" id="${pre}_${k}" style="--gc:${GC[u.g]};--hc:hsl(${u.hue},80%,55%)"><span class="uv" id="${pre}v_${k}"></span>${own?`<span class="lv">Lv${ulv(k)}</span>`:''}${own&&(M.sh[k]||0)>=shardNeed(k)?'<span class="up">강화!</span>':''}${own&&M.sh[k]?`<span class="shc">${M.sh[k]}/${shardNeed(k)}</span>`:''}<span class="dotc"></span><span class="grb">${GN[u.g]}</span><b>${u.n}</b></div>`}
 function fillCards(list,onTap,pre){pre=pre||'c';list.forEach(k=>{slot(pre+'v_'+k,ucv(k,34));const e=document.getElementById(pre+'_'+k);if(e)e.onclick=()=>{au();onTap(k)}})}
 const SKTAG=s=>s.t||{proc:'공격 시',aura:'패시브',act:'스킬',ult:'광역기'}[s.k];
 function skLine(s){const d=s.e==='sig'?'고유 스킬':(SKD[s.e]?SKD[s.e](s.p):'');return`<div class="sk ${s.k}"><span>${SKTAG(s)}</span><b>${s.n}</b><small>${d}</small></div>`}
@@ -270,16 +273,16 @@ function towerPanel(){towerTickets();const left=M.tt>=TT_MAX?0:Math.max(0,TT_MIN
 function deckPanel(g0,msg){let g=-1;const draw=()=>{const t=myTeam(),tf=teamFull();
  const list=UD.filter(u=>(g<0||u.g===g)&&(M.un.includes(u.id)||g>=0)).sort((a,b)=>(M.un.includes(b.id)-M.un.includes(a.id))||(cardPower(b.id)-cardPower(a.id))).map(u=>u.id);
  const tp=tf.reduce((a,k)=>a+cardPower(k),0);
- show(`<h2>내 덱 <small style="font-size:14px">${t.length}/5</small></h2><p class="sm">메인화면 사냥터와 보스 탑에서 함께 싸우는 5명이에요<br>신수·천상·개천·태극 누구든 넣을 수 있어요 · 빈 자리는 가장 센 친구가 채워요</p>
+ show(`<h2>내 덱 <small style="font-size:14px">${t.length}/5</small></h2><p class="sm">메인화면 사냥터와 보스 탑에서 함께 싸우는 5명이에요<br>신수·천상·개천·태극 누구든 넣을 수 있어요 · 빈 자리는 추천 친구가 채워요</p>
  <div class="deckrow" style="justify-content:center">${[0,1,2,3,4].map(i=>t[i]?cardHTML(t[i],'sel','d'):`<div class="ucard lock" style="opacity:.45;display:flex;align-items:center;justify-content:center;font-size:12px">${tf[i]?'자동<br>'+U[tf[i]].n.slice(0,5):'빈 자리'}</div>`).join('')}</div>
  <p class="sm">덱 전투력 <b style="color:#ff8838">${fmt(tp)}</b></p>
- <button class="b yel" id="rec" style="width:100%;margin:2px 0 4px">${icH("spark","s")} 가장 센 5명 넣기</button>
- <div class="eqpre">${[0,1,2].map(k=>{const p=(M.teamSets||[])[k];return `<span><button class="b sm ${p?'':'gray'}" id="dl_${k}" ${p?'':'disabled'}>덱 ${k+1}</button><button class="b sm gray" id="ds_${k}">저장</button></span>`}).join('')}${M.teamPrev?'<button class="b sm sky" id="dundo">되돌리기</button>':''}</div>${msg?`<p class="sm" style="color:#ff7214">${msg}</p>`:''}
+ ${(window.gradeLegendHTML?gradeLegendHTML():"")}<p class="sm" style="margin:0">왼쪽 낮은 등급 → 오른쪽 높은 등급 · 카드 위 띠가 등급이에요</p><button class="b yel" id="rec" style="width:100%;margin:2px 0 4px">${icH("spark","s")} 추천 덱 자동 편성</button>
+ <div class="eqpre">${[0,1,2].map(k=>{const p=(M.teamSets||[])[k];return `<span><button class="b sm ${p?'':'gray'}" id="dl_${k}" ${p?'':'disabled'}>덱 ${k+1} 불러오기</button><button class="b sm gray" id="ds_${k}">덱 ${k+1}에 저장</button></span>`}).join('')}${M.teamPrev?'<button class="b sm sky" id="dundo">되돌리기</button>':''}</div>${msg?`<p class="sm" style="color:#ff7214">${msg}</p>`:''}
  <div class="tabs" style="flex-wrap:wrap">${[-1,...GN.map((_,i)=>i)].map(i=>`<button id="t${i+1}" class="${i===g?'on':''}" style="${i===g&&i>=0?'background:'+GC[i]:''}">${i<0?'가진 카드':GN[i]}</button>`).join('')}</div>
  <div class="cgrid">${list.map(k=>cardHTML(k,t.includes(k)?'sel':'')).join('')}</div>
  ${lvAllN()?'<button class="b yel" id="lvall">'+icH('up','s')+' 모두 강화 ('+lvAllN()+'번)</button>':''}<p class="sm">카드를 누르면 덱에 넣고 빼거나 강화할 수 있어요</p><button class="b mint" id="x">완료</button>`);
  fillCards(list,k=>cardPanel(k,'deck'));fillCards(t,k=>cardPanel(k,'deck'),'d');
- const m={lvall:()=>lvAll(()=>deckPanel()),x:()=>{hide();home()},rec:()=>{M.teamPrev=(M.team||[]).slice();M.team=bestTeam();saveMeta();SFX.win();msg='가장 센 5명을 넣었어요!';draw()}};[-1,...GN.map((_,i)=>i)].forEach(i=>m['t'+(i+1)]=()=>{g=i;draw()});
+ const m={lvall:()=>lvAll(()=>deckPanel()),x:()=>{hide();home()},rec:()=>{M.teamPrev=(M.team||[]).slice();M.team=bestTeam();saveMeta();SFX.win();msg='추천 덱 완성! '+teamWhy(M.team);draw()}};[-1,...GN.map((_,i)=>i)].forEach(i=>m['t'+(i+1)]=()=>{g=i;draw()});
  [0,1,2].forEach(k=>{m['ds_'+k]=()=>{M.teamSets=M.teamSets||[];M.teamSets[k]=(M.team||[]).slice();saveMeta();SFX.coin();msg='덱 '+(k+1)+'에 저장했어요';draw()};m['dl_'+k]=()=>{const p=(M.teamSets||[])[k];if(!p)return;const ok=p.filter(x=>M.un.includes(x)&&U[x]);M.teamPrev=(M.team||[]).slice();M.team=ok.slice(0,5);saveMeta();SFX.coin();msg='덱 '+(k+1)+' 불러옴'+(ok.length<p.length?' · 없는 카드 '+(p.length-ok.length)+'장은 뺐어요':'');draw()}});
  m.dundo=()=>{if(!M.teamPrev)return;const cur=(M.team||[]).slice();M.team=M.teamPrev.filter(x=>M.un.includes(x));M.teamPrev=cur;saveMeta();msg='이전 덱으로 되돌렸어요';draw()};bind(m)};draw()}
 

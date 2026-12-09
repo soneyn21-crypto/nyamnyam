@@ -57,7 +57,9 @@
   "v42 web-claude: goals-r1.js — 첫 목표(10R 보스) 안내, 10라운드마다 목표 달성·다음 목표, 보스 4초 전 예고(리서치 R01 적용)",
   "2026-12-09 v43 home-skin R3: 홈 패널 네이비 유리·할 일 빨간 점·전투력 숫자 가독성",
   "2026-12-09 v44 엄지 배치 R1(11 개발부): 조합·기술·더보기 하단 48px, 전투력·방법 상단 / 전투 오른쪽 패널 네이비, 버튼 글자 여백",
-  "2026-12-09 v45 전투 상단 HUD 네이비(11 개발부 색만 변경)"
+  "2026-12-09 v45 전투 상단 HUD 네이비(11 개발부 색만 변경)",
+  "2026-12-09 v46 세로 홈: 배경 전체 채움·캐릭터 그림 비율 유지·모험 시작/메뉴/재화 네이비·금 통일",
+  "2026-12-09 v46 대표 피드백: 밝고 알록달록 톤(흰 패널·하늘 테두리·주황 강조)·세로 배경 채움·캐릭터 비율·추천 덱 자동 편성(역할 균형)·마스코트 설명·덱 저장 버튼 줄바꿈"
  ],
  "script_order": [
   "<inline>",
@@ -184,7 +186,7 @@
   },
   "game.js": {
    "bytes": 254764,
-   "sha256": "4da67a01af545e51c07ca3fefcbc119c3016f0f4e2da74f00575af163d66dd5e"
+   "sha256": "a63db62e5df6a0e77a973147e856346b9a893f2eafd1a825472e370cba80926b"
   },
   "gfx/fx_circle_earth.webp": {
    "bytes": 130996,
@@ -363,8 +365,8 @@
    "sha256": "fc460c26ab10baf1843f7ec19a09a9cde8a652768f1b38ead51ce32e146077b2"
   },
   "home.js": {
-   "bytes": 146795,
-   "sha256": "ae3b299700a6818b41613102b1e27f2abc96c683dbbb356c94ad5c27a90e834d"
+   "bytes": 147634,
+   "sha256": "da37612475ceae52404d2569685faf6a1077065bb9ae4dfa810063a26585cae9"
   },
   "index.html": {
    "bytes": 100147,
@@ -1039,16 +1041,16 @@
    "sha256": "3fe5ddb57c6318bbe4f6334a5ab280cb637d4926197c64f366446fc37a35d437"
   },
   "mascot.js": {
-   "bytes": 33952,
-   "sha256": "376cafa72dd68dfbb056963f72da058ae1e28606d3ebe24e77cd7f4afe604250"
+   "bytes": 34052,
+   "sha256": "c169c1cdecc08b84a52e70884c9fb50d117d670039ce90953584cb1170945eb9"
   },
   "assets/art-r1/mongjel-evo/mongjel_s1.webp": {
    "bytes": 50336,
    "sha256": "fa52e9589aa415d3ac38d5bb5b08ed3bd7cf3c2e4b6b8f34e21b9fa1d32c4de6"
   },
   "home-skin.js": {
-   "bytes": 10911,
-   "sha256": "8671f3e0c1246d1e3f47f7315cf51bfc2136c647ee92cda6a7137599c7574b05"
+   "bytes": 16489,
+   "sha256": "f9ecb60af1714e63767b62e41a7f09d00a1f2d82fbb3fa7e0e359df474acf811"
   },
   "art/home_l.webp": {
    "bytes": 328338,
@@ -1067,8 +1069,8 @@
    "sha256": "3bfc293e622f1b0b990a6135d18872e48e435d2891317824386a4f0be4ef3083"
   },
   "field-skin.js": {
-   "sha256": "38bf41a4ae68119f8ca5d07fe80d2e2843c026fd5ace547569d23f2f5f4aef58",
-   "bytes": 8349
+   "sha256": "937c5a106b57ad5f32a02356df0baad872ec0ed2db5f5cc31fa3db11586869e0",
+   "bytes": 8346
   },
   "goals-r1.js": {
    "sha256": "6ca1ceceb4cfe6514536d44ce0d5b07669dd84a9745d9d7458b6c33621e79d6c",

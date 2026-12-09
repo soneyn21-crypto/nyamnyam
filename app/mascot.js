@@ -118,7 +118,7 @@ function card(){
  const anchor=HOME.querySelector('#stage')||HOME.querySelector('#h_stats');
  if(anchor)anchor.before(b);else HOME.prepend(b);
  if(!valid(p)){b.textContent='마스코트 저장 확인 필요 · 원본 유지';return}
- if(!p.id){b.innerHTML='<div>마스코트 선택 · 재료 '+p.material+'</div><button>친구 선택</button>';b.querySelector('button').onclick=choose;return}
+ if(!p.id){b.innerHTML='<div><b>나만의 마스코트</b><br><small>전투에서 함께 싸우고 함께 자라는 동반자예요 · 재료 '+p.material+'</small></div><button>마스코트 고르기</button>';b.querySelector('button').onclick=choose;return}
  const n=cost(p),left=CFG.costs[p.stage-1].slice(p.star-1).reduce((a,b)=>a+b,0);
  b.innerHTML='<canvas width="160" height="160"></canvas><div><b>'+F[p.id].name+' · '+p.stage+'단계 ★'+p.star+'</b><small>재료 '+p.material+' · '+(n===null?'이번 성장 완료':(p.stage===7?'완성':'진화')+'까지 '+Math.max(0,left-p.material)+'개 더')+'</small><small>'+(p.stage>=3?F[p.id].skill:'작은 별탄')+' · '+(p.stage>=7?'전장 C':p.stage>=6?'연계':p.stage>=5?'보조 B':p.stage>=4?'친구 연결':'눌러 지휘')+'</small></div><button '+(n===null||p.material<n?'disabled':'')+'>'+(n===null?'완성':(p.star===5?'진화':'별 올리기')+' · '+n)+'</button>';
  thumb(b.querySelector('canvas'),p);

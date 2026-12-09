@@ -1407,9 +1407,9 @@ function drawFx0(){const pdt=Math.min(.05,Math.max(0,T-(G.lpT==null?T:G.lpT)));G
  for(const t of G.txt){const k=t.t/t.d;cx.globalAlpha=(1-Math.max(0,k-.6)/.4)*(G.focusT>0?.45:1);label(t.s,t.x,t.y,t.sz,t.c);cx.globalAlpha=1}}
 // HUD NAVY R01 — display colors only, shared with the operation-panel palette.
 const HUD_NAVY=Object.freeze({
- bgStart:'#162a4c',bgEnd:'#0c182e',gold:'#e9c46a',text:'#eef3ff',number:'#ffd76a',
- track:'#31435f',timer:'#ffd76a',bossTimer:'#ffad68',warning:'#ffad68',danger:'#ff796d',
- dangerOutline:'#0c182e',button:'#162a4c',buttonAlt:'#0c182e'
+ bgStart:'#ffffff',bgEnd:'#e4f6ff',gold:'#3fb6ff',text:'#1d3557',number:'#ff7a1a',
+ track:'#cfe8fb',timer:'#ff9a1a',bossTimer:'#ffad68',warning:'#ffad68',danger:'#ff796d',
+ dangerOutline:'#ffffff',button:'#35a4f5',buttonAlt:'#7fdcff'
 });
 function drawHud(){const P=HUD_NAVY;rr(6,6,388,48,18);
  // Canvas equivalent of CSS linear-gradient(160deg,#162a4c,#0c182e).
