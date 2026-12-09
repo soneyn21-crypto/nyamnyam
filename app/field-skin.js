@@ -65,3 +65,19 @@
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+/* 전투 버튼 스킨 R1 (07 UI부 네이비·골드 HUD 부품) */
+(function () {
+  if (typeof document === 'undefined' || document.getElementById('fs-hud-css')) return;
+  const st = document.createElement('style'); st.id = 'fs-hud-css';
+  st.textContent = `
+#nyam_adaptive_controls .nyac-button{background:url(art/ui2/btn.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#f8fafc!important;text-shadow:0 1px 2px #0b1a30;filter:drop-shadow(0 3px 3px rgba(10,20,40,.35));padding:6px 8px!important;line-height:1.15!important}
+#nyam_adaptive_controls .nyac-button *{color:#f8fafc!important}
+#nyam_adaptive_controls .nyac-button.nyac-skill60,#nyam_adaptive_controls .nyac-button.nyac-skill{background-image:url(art/ui2/btnmint.webp)!important}
+#nyam_adaptive_controls .nyac-button.nyac-summon{background-image:url(art/ui2/summon.webp)!important;text-shadow:0 2px 0 #9a3d0c,0 0 6px rgba(120,40,0,.5)}
+#nyam_adaptive_controls .nyac-button.nyac-speed{background-image:url(art/ui2/btnmint.webp)!important}
+#nyam_adaptive_controls .nyac-button.nyac-pause{background-image:url(art/ui2/pause.webp)!important;font-size:0!important;color:transparent!important}
+#nyam_adaptive_controls .nyac-button.nyac-pause *{display:none!important}
+#nyam_adaptive_controls .nyac-button[disabled],#nyam_adaptive_controls .nyac-button.is-disabled{filter:grayscale(.6) brightness(.85)}
+`;
+  (document.head || document.documentElement).appendChild(st);
+})();
