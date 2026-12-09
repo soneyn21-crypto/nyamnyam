@@ -1,0 +1,37 @@
+{
+  "task": "T-20261207-008",
+  "candidate": "user-feedback-ui-r1-release-blockers-compat",
+  "source_index_sha256": "60c7c8fc4a80252ca125dbee490f4648b950e85434b0d6b2151abc1013476bfa",
+  "source_modal_sha256": "31c8163942fb63fe2892004832aab3c514ef765f3f5fee49de98f6ae6d22fcbc",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 92493,
+      "sha256": "c2208e77d2bfebfc1cca96d9f2005858a3c6519cdbdda4c1905abc91594f1133"
+    },
+    {
+      "path": "modal-entry-beta.js",
+      "bytes": 4394,
+      "sha256": "31c8163942fb63fe2892004832aab3c514ef765f3f5fee49de98f6ae6d22fcbc"
+    },
+    {
+      "path": "ui-polish.css",
+      "bytes": 16165,
+      "sha256": "fda7672e2ef89f190a96f8d0368290ceadf1b8282fc97594b3f1bfda6d024d6a"
+    },
+    {
+      "path": "ui-polish.js",
+      "bytes": 8689,
+      "sha256": "4e77ecd0a58dc1bb1247bcaddebfb6a1d06f4f454b42a8b27dec7c9c8fd25921"
+    }
+  ],
+  "loader_entries_before": 43,
+  "loader_entries_after": 44,
+  "existing_loader_entries_preserved_in_order": true,
+  "modal_addon_copied_unchanged": true,
+  "ui_js_css_copied_unchanged": true,
+  "full_runtime_copy": false,
+  "browser_verified": false,
+  "phone_verified": false,
+  "integration": "Merge into the exact complete release candidate; regenerate its actual build manifest and perform same-build browser/phone QA."
+}

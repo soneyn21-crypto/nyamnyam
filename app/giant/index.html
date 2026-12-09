@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>냠냠디펜스 거대 신수 실험판 (24칸)</title>
+<style>
+html,body{margin:0;height:100%;background:#fff0d6;font-family:system-ui,"Noto Sans KR",sans-serif;color:#5a3d2b;touch-action:none;overflow:hidden}
+#wrap{display:flex;flex-direction:column;align-items:center;height:100%}
+canvas{display:block;touch-action:none}
+#ui{width:100%;max-width:460px;padding:4px 6px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+#ui button{min-height:40px;min-width:44px;border:0;border-radius:12px;padding:4px 9px;font-size:13px;font-weight:700;background:#fff;color:#6b4a35;box-shadow:0 3px 0 #e2c9a8}
+#ui button.on{background:#a35cff;color:#fff;box-shadow:0 3px 0 #7a3fd0}
+#info{width:100%;max-width:460px;font-size:12px;padding:0 8px;box-sizing:border-box;line-height:1.45}
+#badge{position:fixed;right:6px;bottom:6px;background:#a35cff;color:#fff;font-size:12px;padding:3px 8px;border-radius:10px;opacity:.85;pointer-events:none}
+</style></head><body>
+<div id="badge">거대 신수 독립 실험판 · 저장 안 함</div>
+<div id="wrap"><canvas id="cv"></canvas><div id="ui"></div><div id="info"></div></div>
+<script src="../../av.js"></script>
+<script src="../data.js"></script>
+<script>
+// ── 거대 신수 독립 실험판 (v105b) ──
+// 게임 본체와 분리. 저장하지 않음. 전투판 넓이(296×290)와 간식 통(360×206)은 본 게임과 같은 크기 그대로.
+// 칸 크기 규칙(실험 결과 권장 A): 신수 1칸 · 천상 2칸(2×1) · 개천 2칸(2×1) · 태극 4칸(2×2). 24칸(6×4) 기본, 30칸(6×5) 전환 가능.
+const RULE={5:[1,1],6:[2,1],7:[2,1],8:[2,2]},XGN=['평범','비범','진귀','영웅','전설','신수','천상','개천','태극'],XGC=['#9aa5b1','#3d9bff','#22b573','#a35cff','#e89b00','#f0386b','#1f8fff','#ff7a00','#ff3d6e'];
+const BX=52,BY=102,BW=296,BH=290,JL=20,JR=380,JT=470,JB=676,PATH=[[24,74],[376,74],[376,420],[24,420]];
+let COLS=6,ROWS=4,units=[],mons=[],shots=[],fx=[],T=0,wave=1,spawnLeft=0,spawnT=0,kills=0,leak=0,visMode=false,sel=null,drag=null,msg='',msgT=0,arrangeLog=[];
+const IM={};function img(k){if(IM[k])return IM[k];const i=new Image();const p='a/'+k+'.webp';i.src='../../'+p+(window.AV&&AV[p]?'?'+AV[p]:'');IM[k]=i;return i}
+// U(유닛 표)는 data.js 것을 그대로 씀
+const pool=g=>Object.values(U).filter(u=>u.g===g).map(u=>u.id);
+const cw=()=>BW/COLS,ch=()=>BH/ROWS;
+function cellsOf(u){const r=[];for(let y=0;y<u.h;y++)for(let x=0;x<u.w;x++)r.push([u.x+x,u.y+y]);return r}
+function occ(ex){const m=new Set();units.forEach(u=>{if(u!==ex)cellsOf(u).forEach(([x,y])=>m.add(x+','+y))});return m}
+function fits(u,x,y,ex){if(x<0||y<0||x+u.w>COLS||y+u.h>ROWS)return false;const o=occ(ex);for(let yy=0;yy<u.h;yy++)for(let xx=0;xx<u.w;xx++)if(o.has((x+xx)+','+(y+yy)))return false;return true}
+function firstFit(u,ex){for(const[w,h] of [[u.w,u.h],[u.h,u.w]]){const t={...u,w,h};for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(fits(t,x,y,ex))return{x,y,w,h}}return null}
+function size(g){const s=visMode?[1,1]:(RULE[g]||[1,1]);return{w:s[0],h:s[1]}}
+function addUnit(g){const ks=pool(g);if(!ks.length)return;const k=ks[Math.floor(Math.random()*ks.length)],s=size(g),u={k,g,w:s.w,h:s.h,x:0,y:0,lock:false,cd:Math.random(),hit:0,id:Math.random()};
+ const p=firstFit(u);if(!p){say('빈 자리가 없어요 · 자동 정리로 자리를 만들어 보세요');return false}Object.assign(u,p);units.push(u);say(XGN[g]+' '+(U[k]?U[k].n:k)+' ('+u.w+'×'+u.h+'칸)');return true}
+// 자동 정리: 잠금 유닛은 그 자리에 고정, 나머지는 큰 것부터 빈 곳에 다시 놓음. 실패하면 원래대로 되돌림
+function autoArrange(){const keep=units.filter(u=>u.lock),move=units.filter(u=>!u.lock).sort((a,b)=>b.w*b.h-a.w*a.h||b.g-a.g),backup=units.map(u=>({...u}));
+ units=keep.slice();let ok=true;for(const u of move){const p=firstFit(u);if(!p){ok=false;break}Object.assign(u,p);units.push(u)}
+ if(!ok){units=backup;say('자동 정리 실패 · 잠금을 풀거나 유닛을 빼 주세요');arrangeLog.push(0)}else{say('자동 정리 완료 · 잠금 '+keep.length+'개는 그대로');arrangeLog.push(1)}}
+function say(s){msg=s;msgT=2.6}
+// 길 위 몬스터
+const SEG=PATH.map((p,i)=>{const q=PATH[(i+1)%4];return{x:p[0],y:p[1],dx:q[0]-p[0],dy:q[1]-p[1],l:Math.hypot(q[0]-p[0],q[1]-p[1])}}),PL=SEG.reduce((a,s)=>a+s.l,0);
+function ppos(p){p=((p%PL)+PL)%PL;for(const s of SEG){if(p<=s.l){const t=p/s.l;return[s.x+s.dx*t,s.y+s.dy*t]}p-=s.l}return[24,74]}
+function spawn(){const hp=40*Math.pow(1.16,wave),m={p:0,hp,mh:hp,sp:42+wave*1.5,boss:spawnLeft===1&&wave%5===0};if(m.boss){m.hp*=25;m.mh=m.hp;m.sp*=.7}mons.push(m)}
+function unitC(u){return[BX+(u.x+u.w/2)*cw(),BY+(u.y+u.h/2)*ch()]}
+function tick(dt){T+=dt;msgT=Math.max(0,msgT-dt);
+ if(!spawnLeft&&!mons.length){wave++;spawnLeft=8+wave}if(spawnLeft>0){spawnT-=dt;if(spawnT<=0){spawn();spawnLeft--;spawnT=.7}}
+ for(const m of mons){m.p+=m.sp*dt;if(m.p>=PL){m.p-=PL;leak++}}
+ for(const u of units){u.cd-=dt;u.hit=Math.max(0,u.hit-dt);if(u.cd>0)continue;const[x,y]=unitC(u),cells=u.w*u.h,rng=150+cells*25;
+  let best=null,bd=1e9;for(const m of mons){const[a,b]=ppos(m.p),d=Math.hypot(a-x,b-y);if(d<rng&&m.p>(best?best.p:-1)){best=m;bd=d}}
+  if(!best)continue;u.cd=1/(0.9+0.1*u.g);u.hit=.18;const dm=(8+u.g*u.g*4)*(cells>1?cells*1.4:1);shots.push({x,y,t:best,dm,sz:10+cells*6,c:XGC[u.g],big:cells>=4})}
+ for(const s of shots){const[a,b]=ppos(s.t.p),dx=a-s.x,dy=b-s.y,d=Math.hypot(dx,dy),st=520*dt;if(d<st+6||s.t.hp<=0){s.done=1;if(s.t.hp>0){s.t.hp-=s.dm;fx.push({x:a,y:b,t:0,r:s.big?40:16,c:s.c})}}else{s.x+=dx/d*st;s.y+=dy/d*st}}
+ shots=shots.filter(s=>!s.done);mons=mons.filter(m=>{if(m.hp<=0){kills++;return false}return true});fx=fx.filter(f=>(f.t+=dt)<.35)}
+// 그리기
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');let S=1,DPR=1;
+function fit(){const W=Math.min(innerWidth,460),H=innerHeight-150;S=Math.min(W/400,H/700);DPR=Math.min(2.5,devicePixelRatio||1);cv.style.width=400*S+'px';cv.style.height=700*S+'px';cv.width=400*S*DPR;cv.height=700*S*DPR}
+addEventListener('resize',fit);
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function drawUnit(u){const x0=BX+u.x*cw(),y0=BY+u.y*ch(),w=u.w*cw(),h=u.h*ch(),cells=u.w*u.h;
+ if(cells>1){rr(x0+3,y0+3,w-6,h-6,14);cx.fillStyle='rgba(163,92,255,.10)';cx.fill();cx.lineWidth=3;cx.strokeStyle=XGC[u.g];cx.stroke()}
+ const im=img('us_'+u.k),vs=visMode?[1,1.15,1.3,1.45,1.65][Math.max(0,u.g-4)]||1:1,box=Math.min(w,h)*.98*vs*(cells>=2&&u.w!==u.h?1.1:1);
+ if(im.width){const fw=im.width/4,fh=im.height/2,f=u.hit>0?1:0,bob=Math.sin(T*3+u.id*9)*1.5,sc=u.hit>0?1.06:1;cx.save();cx.translate(x0+w/2,y0+h);cx.scale(sc,sc);cx.drawImage(im,(f%4)*fw,Math.floor(f/4)*fh,fw,fh,-box/2,-box+bob,box,box);cx.restore()}
+ else{cx.fillStyle=XGC[u.g];rr(x0+8,y0+8,w-16,h-16,10);cx.fill()}
+ cx.font='bold 11px sans-serif';cx.textAlign='left';cx.fillStyle=XGC[u.g];cx.fillText(XGN[u.g]+(cells>1?' '+u.w+'×'+u.h:''),x0+6,y0+14);
+ if(u.lock){cx.fillStyle='#5a3d2b';cx.fillText('🔒',x0+w-18,y0+15)}
+ if(sel===u){cx.lineWidth=3;cx.strokeStyle='#ffd23f';rr(x0+2,y0+2,w-4,h-4,12);cx.stroke()}}
+function draw(){cx.setTransform(S*DPR,0,0,S*DPR,0,0);cx.fillStyle='#fff0d6';cx.fillRect(0,0,400,700);
+ // 길
+ cx.lineWidth=34;cx.strokeStyle='#f3d9b1';cx.lineJoin='round';cx.beginPath();PATH.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.stroke();
+ // 전투판 (본 게임과 같은 넓이)
+ rr(BX,BY,BW,BH,18);cx.fillStyle='#fffdf5';cx.fill();
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){rr(BX+x*cw()+3,BY+y*ch()+3,cw()-6,ch()-6,10);cx.fillStyle='#faf4e8';cx.fill()}
+ units.slice().sort((a,b)=>a.y-b.y).forEach(drawUnit);
+ if(drag&&drag.u){const u=drag.u,gx=Math.floor((drag.px-BX)/cw()-u.w/2+.5),gy=Math.floor((drag.py-BY)/ch()-u.h/2+.5),okk=fits(u,gx,gy,u);cx.globalAlpha=.5;rr(BX+gx*cw()+3,BY+gy*ch()+3,u.w*cw()-6,u.h*ch()-6,12);cx.fillStyle=okk?'#22b573':'#d2453a';cx.fill();cx.globalAlpha=1}
+ for(const m of mons){const[a,b]=ppos(m.p),r=m.boss?16:9;cx.fillStyle=m.boss?'#7b2cbf':'#e85d75';cx.beginPath();cx.arc(a,b,r,0,7);cx.fill();cx.fillStyle='#fff';cx.fillRect(a-r,b-r-6,2*r,3);cx.fillStyle='#22b573';cx.fillRect(a-r,b-r-6,2*r*Math.max(0,m.hp/m.mh),3)}
+ for(const s of shots){cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,s.sz/2.5,0,7);cx.fill()}
+ for(const f of fx){cx.globalAlpha=1-f.t/.35;cx.strokeStyle=f.c;cx.lineWidth=3;cx.beginPath();cx.arc(f.x,f.y,f.r*(.5+f.t*2),0,7);cx.stroke();cx.globalAlpha=1}
+ // 간식 통 (본 게임과 같은 크기·위치 그대로, 줄이지 않음)
+ rr(JL,JT,JR-JL,JB-JT,20);cx.fillStyle='#fff8ee';cx.fill();cx.lineWidth=4;cx.strokeStyle='#e8c9a0';cx.stroke();
+ cx.font='bold 13px sans-serif';cx.textAlign='center';cx.fillStyle='#b08a6a';cx.fillText('간식 통 '+(JR-JL)+'×'+(JB-JT)+' (본 게임과 같은 크기 · 이 실험판에서는 비활성)',200,JT+24);
+ for(let i=0;i<7;i++){const im=img('th_fruit_'+i),r=12+i*5,x=50+i*48,y=JB-r-6;if(im.width)cx.drawImage(im,x-r*1.1,y-r*1.1,r*2.2,r*2.2)}
+ cx.textAlign='left';cx.font='bold 13px sans-serif';cx.fillStyle='#5a3d2b';cx.fillText('웨이브 '+wave+' · 처치 '+kills+' · 통과 '+leak+' · '+COLS+'×'+ROWS+'='+(COLS*ROWS)+'칸 · 칸 '+cw().toFixed(0)+'×'+ch().toFixed(0)+'px',8,30);
+ cx.fillText((visMode?'그림만 크게(점유 1칸)':'점유 칸 = 그림 크기')+' · 유닛 '+units.length+' · 쓴 칸 '+units.reduce((a,u)=>a+u.w*u.h,0),8,50);
+ if(msgT>0){cx.globalAlpha=Math.min(1,msgT);rr(30,404,340,28,14);cx.fillStyle='rgba(90,61,43,.85)';cx.fill();cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(msg,200,423);cx.globalAlpha=1}}
+// 입력: 누르기 = 선택/잠금, 끌기 = 옮기기 (첫 손가락만)
+let PID=null;function toL(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/S,(e.clientY-r.top)/S]}
+function unitAtXY(x,y){const gx=Math.floor((x-BX)/cw()),gy=Math.floor((y-BY)/ch());return units.find(u=>gx>=u.x&&gx<u.x+u.w&&gy>=u.y&&gy<u.y+u.h)}
+cv.addEventListener('pointerdown',e=>{if(PID!=null)return;PID=e.pointerId;const[x,y]=toL(e),u=unitAtXY(x,y);if(u){drag={u,sx:x,sy:y,px:x,py:y,moved:false};cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==PID||!drag)return;const[x,y]=toL(e);drag.px=x;drag.py=y;if(Math.hypot(x-drag.sx,y-drag.sy)>8)drag.moved=true});
+cv.addEventListener('pointerup',e=>{if(e.pointerId!==PID)return;PID=null;if(!drag)return;const d=drag;drag=null;const u=d.u;
+ if(!d.moved){if(sel===u){u.lock=!u.lock;say(u.lock?'잠금: 자동 정리 때 이 자리에 고정':'잠금 해제')}else sel=u;return}
+ if(u.lock){say('잠긴 유닛은 옮길 수 없어요 · 한 번 더 눌러 잠금 해제');return}
+ const gx=Math.floor((d.px-BX)/cw()-u.w/2+.5),gy=Math.floor((d.py-BY)/ch()-u.h/2+.5);if(fits(u,gx,gy,u)){u.x=gx;u.y=gy}else if(u.w!==u.h&&fits({...u,w:u.h,h:u.w},gx,gy,u)){[u.w,u.h]=[u.h,u.w];u.x=gx;u.y=gy;say('돌려서 놓았어요')}else say('그 자리에는 안 들어가요')});
+cv.addEventListener('pointercancel',e=>{if(e.pointerId===PID){PID=null;drag=null}});
+// 버튼
+const ui=document.getElementById('ui');
+function btn(t,f,id){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{f();refresh()};if(id)b.id=id;ui.appendChild(b);return b}
+btn('+전설',()=>addUnit(4));btn('+신수',()=>addUnit(5));btn('+천상',()=>addUnit(6));btn('+개천',()=>addUnit(7));btn('+태극',()=>addUnit(8));
+btn('자동 정리',autoArrange);btn('선택 빼기',()=>{if(sel){units=units.filter(u=>u!==sel);sel=null}});
+btn('24칸↔30칸',()=>{const n=ROWS===4?5:4,old=units;ROWS=n;units=[];old.sort((a,b)=>b.w*b.h-a.w*a.h).forEach(u=>{const p=firstFit(u);if(p){Object.assign(u,p);units.push(u)}});say(COLS*ROWS+'칸으로 바꿨어요 (전투판 넓이 그대로, 칸만 나눔)')},'b30');
+btn('점유/그림 크기',()=>{visMode=!visMode;const old=units;units=[];old.forEach(u=>{const s=size(u.g);u.w=s.w;u.h=s.h;const p=firstFit(u);if(p){Object.assign(u,p);units.push(u)}});say(visMode?'모두 1칸 차지 · 그림만 등급별로 크게':'등급별로 칸을 차지')},'bvis');
+btn('예시 배치',()=>{units=[];[8,7,6,6,5,5,4,4,4,4].forEach(addUnit);units[0].lock=true;say('태극 2×2(잠금)·개천·천상 2칸·신수·전설 배치')});
+function refresh(){document.getElementById('b30').classList.toggle('on',ROWS===5);document.getElementById('bvis').classList.toggle('on',visMode);
+ const used=units.reduce((a,u)=>a+u.w*u.h,0),touch=Math.min(cw(),ch())*S;document.getElementById('info').innerHTML=`쓴 칸 <b>${used}/${COLS*ROWS}</b> · 화면 칸 ${(cw()*S).toFixed(0)}×${(ch()*S).toFixed(0)}px (터치 44px ${touch>=44?'통과':'미달'}) · 자동 정리 성공 ${arrangeLog.filter(x=>x).length}/${arrangeLog.length}<br>누르기: 선택 → 한 번 더 누르면 잠금 · 끌기: 옮기기(2칸 유닛은 들어가지 않으면 돌려서 놓기) · 저장하지 않는 실험판`}
+// 시험용 노출
+window.GX_TEST={get units(){return units},addUnit,autoArrange,fits,firstFit,setRows:n=>{ROWS=n},get COLS(){return COLS},get ROWS(){return ROWS},tick,get kills(){return kills},cw,ch};
+fit();document.querySelector('#ui button:last-child').click();refresh();
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt);draw();if(T%1<dt)refresh();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>

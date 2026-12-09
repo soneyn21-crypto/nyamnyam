@@ -1,0 +1,271 @@
+/* T008 user-feedback R1. Existing logo artwork and combat coordinates stay intact. */
+.nyam-ui-polish{--ny-ink:#493643;--ny-muted:#735c67;--ny-cream:#fff9ec;--ny-gold:#dfb86f;--ny-pink:#e86a9b;--ny-line:#ead9c6;--ny-body:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--ny-title:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.nyam-ui-polish body{font-family:var(--ny-body);color:var(--ny-ink)}
+.nyam-ui-polish :is(#home,#ov,.nyac-layer){font-family:var(--ny-body);font-kerning:normal}
+.nyam-ui-polish :is(#home,#ov,.nyac-layer) :is(button,p,small,strong,b,span,div,h2,h3){-webkit-text-stroke:0!important;text-shadow:none!important;letter-spacing:0!important}
+.nyam-ui-polish :is(#home,#ov,.nyac-layer) :is(p,small,.sm,.cur,.chinfo,.eqsum,.row .t){font-family:var(--ny-body)!important;line-height:1.45}
+.nyam-ui-polish :is(#home,#ov) :is(.b,.go,.mb,.cchip,.cht,.eqt,.tabs button){font-family:var(--ny-title);font-weight:400;line-height:1.2}
+.nyam-ui-polish :is(#home,#ov) small{font-size:12px!important;font-weight:500!important}
+.nyam-ui-polish :is(#home,#ov) :is(.cur,.pow b,.chpow,.chcur){font-variant-numeric:tabular-nums}
+.nyam-ui-polish #ov h2{font:400 24px/1.25 var(--ny-title);color:#9d4569!important;margin:0 36px 16px 0!important;text-align:left}
+.nyam-ui-polish #ov h2 .jl{font:inherit!important;filter:none!important;color:inherit!important;display:inline!important}
+.nyam-ui-polish #ov h2 .jl::before,.nyam-ui-polish #ov h2 .jl::after{display:none!important}
+.nyam-ui-polish #ov .sm{color:var(--ny-muted)!important}
+.nyam-ui-polish #ov .pn{border:1px solid var(--ny-gold)!important;border-radius:24px!important;padding:22px 20px 20px;background:linear-gradient(155deg,#fffef9,#fff5e5)!important;box-shadow:inset 0 2px 0 #fff,0 12px 36px #39234230!important}
+.nyam-ui-polish #ov .xb{position:sticky;top:-12px;float:right;width:36px!important;height:36px!important;min-height:36px;margin:-10px -8px 0 0!important;border:1px solid #dfc2ae;border-radius:50%;background:#fff7ed!important;color:#8d5360!important;box-shadow:0 2px 0 #ead4bd!important;text-shadow:none!important}
+.nyam-ui-polish :is(#home,#ov) .b{border:1px solid #cd9a70!important;border-radius:14px!important;min-height:48px;padding:10px 16px;box-shadow:inset 0 1px 0 #ffffffbf,0 3px 0 #d4b190!important;filter:none;letter-spacing:0!important;color:#fff;background:linear-gradient(#fca76c,#e8793d)}
+.nyam-ui-polish :is(#home,#ov) .b::after{display:none!important}
+.nyam-ui-polish :is(#home,#ov) .b.mint{background:linear-gradient(#6bd3bd,#2fa48f)!important;border-color:#429f8d!important;box-shadow:inset 0 1px 0 #ffffff99,0 3px 0 #267e71!important}
+.nyam-ui-polish :is(#home,#ov) .b.gray{background:linear-gradient(#fffaf1,#f2e6d8)!important;border-color:#d8c6b7!important;box-shadow:inset 0 1px 0 #fff,0 3px 0 #d6bfac!important;color:var(--ny-ink)!important}
+.nyam-ui-polish :is(#home,#ov) .b.yel{background:linear-gradient(#ffeba7,#f4ca71)!important;border-color:#d9b569!important;color:#63442b!important;box-shadow:inset 0 1px 0 #fff,0 3px 0 #caa35e!important}
+.nyam-ui-polish :is(#home,#ov) .b:active{transform:translateY(2px)!important}
+.nyam-ui-polish :is(#home,#ov) :is(button,[role=button]):focus-visible{outline:3px solid #9c4d7c;outline-offset:3px}
+.nyam-ui-polish #ov .row{border:1px solid #edddca!important;background:#fffdf9!important;box-shadow:none!important;padding:10px!important;margin:8px 0!important}
+
+/* Home: a usable character hub, without the splash poster. */
+.nyam-ui-polish #home.nyam-brand-home{display:none;padding:10px 14px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 18%,#fffdf8,#f5e6da 65%,#ead9d0)!important;color:var(--ny-ink);gap:10px;touch-action:pan-y}
+.nyam-ui-polish #home.nyam-brand-home.on{display:flex;align-items:center;flex-direction:column}
+.nyam-ui-polish #home.nyam-brand-home > *{width:min(440px,100%);margin:0!important;order:12;flex-shrink:0;grid-column:auto;grid-row:auto}
+.nyam-ui-polish #home.nyam-brand-home > .logo,.nyam-ui-polish #home #nyam-brand-home-card{display:none!important}
+.nyam-ui-polish #home .nyup-toolbar{order:0;display:flex;align-items:center;justify-content:space-between;min-height:40px;gap:12px}
+.nyam-ui-polish #home .nyup-home-name{font:400 22px/1.2 var(--ny-title);color:#a4476e}
+.nyam-ui-polish #home #h_snd{min-height:40px!important;min-width:78px;margin:0!important;padding:8px 12px!important;font-size:15px!important;color:var(--ny-ink)!important;gap:6px}
+.nyam-ui-polish #home #h_snd .ico{opacity:.75}
+.nyam-ui-polish #home.nyam-brand-home > .top{order:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}
+.nyam-ui-polish #home.nyam-brand-home .top .cur{min-height:32px;border:1px solid #d9c5af;border-radius:11px!important;background:#fffaf0!important;box-shadow:inset 0 1px 0 #fff!important;color:#694a38!important;padding:5px 6px!important;gap:3px!important;white-space:nowrap;justify-content:center;font-size:11px!important;font-weight:700}
+.nyam-ui-polish #home.nyam-brand-home .top .cur img,.nyam-ui-polish #home.nyam-brand-home .top .cur i{width:17px;height:17px;transform:none;filter:none}
+.nyam-ui-polish #home.nyam-brand-home > .charbar{order:2;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:76px 64px;gap:8px 12px;padding:14px!important;min-height:172px;border:1px solid #dfbd8d;border-radius:24px;background:radial-gradient(circle at 20% 20%,#fffdfb,#fcebdc 75%);box-shadow:inset 0 2px 0 #fff,0 4px 0 #dbc4af!important;position:relative;overflow:visible}
+.nyam-ui-polish #home .charbar .cbic{grid-row:1 / span 2;width:112px;height:144px;align-self:center;overflow:hidden;border-radius:50% 50% 42% 42%;background:radial-gradient(ellipse,#fffbf5,#e9cbd8);box-shadow:inset 0 0 0 1px #edcda8,0 7px 12px #ab7e8420}
+.nyam-ui-polish #home .charbar .cbic > span{width:108px;height:124px;margin:10px auto;background-size:400% 200%;background-position:0 0;background-repeat:no-repeat}
+.nyam-ui-polish #home .charbar .cbic > span[hidden]{display:none}
+.nyam-ui-polish #home .nyup-approved-portrait{width:100%;height:100%;object-fit:contain}
+.nyam-ui-polish #home .nyup-approved-portrait[hidden]{display:none}
+.nyam-ui-polish #home .charbar .cbt{grid-column:2;align-self:center;min-width:0;min-height:44px;cursor:pointer}
+.nyam-ui-polish #home .charbar .cbt b{font:400 22px/1.25 var(--ny-title);color:#9f4c6e}
+.nyam-ui-polish #home .charbar .cbt small{display:block;color:#735967;font-size:12px!important;margin-top:4px}
+.nyam-ui-polish #home .charbar .nyup-hero-hint{color:#9c6f76;font-size:11px!important}
+.nyam-ui-polish #home .charbar .cchips{grid-column:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;justify-content:stretch;align-self:end}
+.nyam-ui-polish #home .charbar .cchip{width:auto;min-width:0;height:60px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #e2caaa;border-radius:12px;padding:6px 2px;background:linear-gradient(#fffef9,#f8ebd5);box-shadow:inset 0 1px 0 #fff,0 2px 0 #ddc29e;font-size:21px;color:#7d573b;cursor:pointer}
+.nyam-ui-polish #home .charbar .cchip b{max-width:100%;font:500 11px/1.15 var(--ny-body);overflow:visible;white-space:nowrap}
+.nyam-ui-polish #home .charbar .cchip .ico{width:23px;height:23px;margin:0}
+.nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions{order:3;display:grid;grid-template-columns:1fr;gap:8px}
+.nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions .go,.nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions #h_go{width:100%;min-height:58px!important;padding:12px 16px!important;margin:0!important;border:1px solid #bf7791!important;border-radius:17px!important;border-image:none!important;background:linear-gradient(#f9a8c3,#e66c9b)!important;color:#fff!important;box-shadow:inset 0 2px 0 #ffd9e6,0 4px 0 #b55679!important;font:400 22px/1.15 var(--ny-title)!important;filter:none!important}
+.nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions .go::after{display:none!important}
+.nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions #h_cont{background:linear-gradient(#71d4c5,#38a698)!important;border-color:#4e9f92!important;box-shadow:inset 0 2px 0 #d0fff0,0 4px 0 #387c73!important}
+.nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions #h_cont + #h_go{min-height:48px!important;background:#fffcf5!important;border-color:#d5bfaa!important;color:#785847!important;box-shadow:inset 0 1px 0 #fff,0 3px 0 #d5bfaa!important;font-size:17px!important}
+.nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions .go small{font:500 12px/1.35 var(--ny-body)!important;margin-top:4px;opacity:1;max-width:100%}
+.nyam-ui-polish #home.nyam-brand-home > .menu{order:4;gap:8px!important;align-items:stretch}
+.nyam-ui-polish #home.nyam-brand-home .menu .mb{min-height:70px;padding:9px 4px!important;border:1px solid #e1c7a8!important;border-radius:16px!important;background:linear-gradient(#fffdf7,#f8ecd9)!important;box-shadow:inset 0 1px 0 #fff,0 3px 0 #d8bf9f!important;font:400 13px/1.2 var(--ny-title)!important;color:#6c4c39!important;gap:5px}
+.nyam-ui-polish #home.nyam-brand-home .menu .mb img,.nyam-ui-polish #home.nyam-brand-home .menu .mb canvas{width:32px!important;height:32px!important;filter:none}
+.nyam-ui-polish #home.nyam-brand-home .menu .mb .moreN{height:32px;line-height:32px;font-size:20px}
+.nyam-ui-polish #home.nyam-brand-home .nyam-home-guide{order:5;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:8px 10px;border:1px solid #ecd9c0;border-radius:14px;background:#fffaf3;color:var(--ny-ink)}
+.nyam-ui-polish #home.nyam-brand-home .nyam-home-guide img{width:44px;height:44px;border:0;border-radius:12px;background:none}
+.nyam-ui-polish #home.nyam-brand-home .nyam-home-guide strong{font:700 13px/1.4 var(--ny-body)}
+.nyam-ui-polish #home.nyam-brand-home .nyam-home-guide small{font-size:11px!important;color:var(--ny-muted)}
+.nyam-ui-polish #home.nyam-brand-home .nyam-home-guide button{grid-column:auto;width:auto;min-height:40px;padding:6px 8px;border:1px solid #e2c79d;background:#fff2d3;font:500 12px/1.3 var(--ny-body);color:#745436}
+.nyam-ui-polish #home.nyam-brand-home > .pow{order:6;width:auto;min-height:34px;padding:6px 12px;background:#fff7e8!important;border:1px solid #d4b987;box-shadow:none!important;color:#8e603a!important;font:600 13px/1.3 var(--ny-body)}
+.nyam-ui-polish #home.nyam-brand-home > .pow b{color:#68492c}
+.nyam-ui-polish #home.nyam-brand-home > #h_stats{order:7;justify-content:center;color:var(--ny-muted);font-size:12px;min-height:32px!important}
+.nyam-ui-polish #home.nyam-brand-home > .stage{order:8;box-shadow:inset 0 0 0 2px #dfc9a9,0 3px 0 #d6c2b0!important}
+.nyam-ui-polish #home.nyam-brand-home > .who{order:9;width:auto;color:var(--ny-ink)!important;background:#fffcf5!important;box-shadow:none;border:1px solid #dfcbb7}
+.nyam-ui-polish #home.nyam-brand-home > .nyup-home-utilities{order:10;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+
+/* The original pause actions remain the same nodes, in two aligned rows. */
+.nyam-ui-polish #ov .nyup-pause{display:flex;flex-direction:column;gap:14px;text-align:left}
+.nyam-ui-polish #ov .nyup-pause > br{display:none}
+.nyam-ui-polish #ov .nyup-pause > h2{margin-bottom:0!important}
+.nyam-ui-polish #ov .nyup-pause > p{margin:0;font-size:14px;line-height:1.5}
+.nyam-ui-polish #ov .nyup-pause > #go{min-height:56px;width:100%;margin:0;padding:12px!important;font-size:20px!important}
+.nyam-ui-polish #ov .nyup-pause-assist,.nyam-ui-polish #ov .nyup-pause-leave{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.nyam-ui-polish #ov .nyup-pause :is(.nyup-pause-assist,.nyup-pause-leave) .b{width:100%;margin:0;padding:10px 6px;font-size:15px;min-height:48px;white-space:normal}
+.nyam-ui-polish #ov .nyup-pause #settle{width:100%!important;margin:0}
+.nyam-ui-polish #ov .nyup-pause #quit{background:#fff4ef!important;color:#9e4d46!important;border-color:#e5bfb1!important}
+
+/* Adaptive controls: keep every source-computed rectangle, improve only skin/type. */
+.nyam-ui-polish .nyac-layer{font-family:var(--ny-body);color:var(--ny-ink)}
+.nyam-ui-polish .nyac-panel{border:1px solid #dfc5a4;background:#fffaeef5;box-shadow:inset 0 1px 0 #fff,0 2px 0 #d8c2a7;border-radius:15px}
+.nyam-ui-polish .nyac-button{border:1px solid #d7bc9e;border-radius:12px;background:linear-gradient(#fffdf7,#f3e7d7);color:#6d4b3e;box-shadow:inset 0 1px 0 #fff,0 3px 0 #cdb49c;gap:3px;padding:4px;font-family:var(--ny-body)}
+.nyam-ui-polish .nyac-button-title{font:400 15px/1.15 var(--ny-title);text-overflow:clip}
+.nyam-ui-polish .nyac-button-sub{font:500 11px/1.3 var(--ny-body)}
+.nyam-ui-polish .nyac-summon{background:linear-gradient(#ffba84,#ee8a50);border-color:#ca8c62;color:#58331e}
+.nyam-ui-polish .nyac-recipe{background:linear-gradient(#fff2be,#f2d37f);border-color:#d7b772}
+.nyam-ui-polish .nyac-skill{background:linear-gradient(#f5eafa,#e3c9ef);border-color:#c5a3d4;color:#693e80}
+.nyam-ui-polish .nyac-skill.nyac-ready{background:linear-gradient(#e5faf0,#aedfca);border-color:#8abdac;color:#295d4e}
+.nyam-ui-polish .nyac-weight,.nyam-ui-polish .nyac-status-lower{font:500 12px/1.3 var(--ny-body)}
+.nyam-ui-polish .nyac-round,.nyam-ui-polish .nyac-coins{font-family:var(--ny-body);font-weight:750;font-variant-numeric:tabular-nums}
+.nyam-ui-polish .nyac-info-title{font:700 13px/1.3 var(--ny-body)}
+.nyam-ui-polish .nyac-info-hint,.nyam-ui-polish .nyac-info-detail{font-family:var(--ny-body);color:#735d50}
+.nyam-ui-polish .nyac-info-compact .nyac-info-title{font-size:12px;line-height:15px}
+.nyam-ui-polish .nyac-info-compact .nyac-info-hint{font-size:11px;line-height:14px}
+
+@media(min-width:640px) and (orientation:landscape){
+ .nyam-ui-polish #home.nyam-brand-home.on{display:grid;grid-template-columns:minmax(260px,440px) minmax(260px,440px);grid-template-rows:auto auto auto auto;align-items:start;align-content:start;justify-content:center;gap:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+ .nyam-ui-polish #home.nyam-brand-home .nyup-toolbar{grid-column:1;grid-row:1;width:100%}
+ .nyam-ui-polish #home.nyam-brand-home > .top{grid-column:2;grid-row:1;width:100%;align-self:center}
+ .nyam-ui-polish #home.nyam-brand-home > .charbar{grid-column:1;grid-row:2 / span 2;width:100%;min-height:174px}
+ .nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions{grid-column:2;grid-row:2;width:100%}
+ .nyam-ui-polish #home.nyam-brand-home > .menu{grid-column:2;grid-row:3;width:100%}
+ .nyam-ui-polish #home.nyam-brand-home .nyam-home-guide{grid-column:1;grid-row:4;width:100%}
+ .nyam-ui-polish #home.nyam-brand-home > .pow{grid-column:2;grid-row:4;justify-self:center}
+ .nyam-ui-polish #home.nyam-brand-home > .stage{grid-column:1;grid-row:5;width:100%}
+ .nyam-ui-polish #home.nyam-brand-home > #h_stats{grid-column:2;grid-row:5;width:100%}
+ .nyam-ui-polish #home.nyam-brand-home > .nyup-home-utilities{grid-column:2;grid-row:6;width:100%}
+ .nyam-ui-polish #home.nyam-brand-home > .who{grid-column:1;grid-row:6}
+ .nyam-ui-polish #home.nyam-brand-home .menu .mb{min-height:62px;padding:6px 3px!important}
+ .nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions{gap:7px}
+ .nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions .go{min-height:52px!important;padding:8px 12px!important}
+ .nyam-ui-polish #home.nyam-brand-home .nyam-brand-actions #h_cont + #h_go{min-height:44px!important}
+}
+@media(max-width:360px){
+ .nyam-ui-polish #home.nyam-brand-home{padding-inline:10px;gap:9px}
+ .nyam-ui-polish #home.nyam-brand-home > .charbar{grid-template-columns:90px minmax(0,1fr);padding:11px!important;gap:7px 8px}
+ .nyam-ui-polish #home .charbar .cbic{width:90px;height:132px}
+ .nyam-ui-polish #home .charbar .cbic > span{width:90px;height:104px}
+ .nyam-ui-polish #home .charbar .cbic{grid-row:1;height:76px;overflow:hidden}
+ .nyam-ui-polish #home .charbar .cbic > span{margin-top:0}
+ .nyam-ui-polish #home .charbar .cchips{grid-column:1 / -1;grid-row:2;gap:6px}
+ .nyam-ui-polish #home .charbar .cchip b{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.nyam-ui-polish :is(#home,#ov) *{animation:none!important;transition:none!important}}
+
+/* T008 07 approved skill state copy and settings display. */
+.nyam-ui-polish .nyac-skill[data-skill-copy="full"] .nyac-button-title{font-size:12px;line-height:1.15}
+.nyam-ui-polish .nyac-big .nyac-skill[data-skill-copy="full"] .nyac-button-title{font-size:13.2px}
+.nyam-ui-polish .nyac-big .nyac-skill .nyac-button-sub{font-size:12.1px}
+.pn.ny07-settings .ny07-setting-heading{margin:14px 0 7px;padding:7px 10px;border-bottom:2px solid #d4a570;color:#65452d;font-size:16px;line-height:1.3;text-align:left}
+.pn.ny07-settings .ny07-hand-note{font-size:12px;line-height:1.45;color:#806450;margin:4px 0 8px;text-align:left;overflow-wrap:anywhere}
+.pn.ny07-settings .ny07-legacy-hidden,.pn.ny07-settings #ny07_hand_pending[hidden]{display:none!important}
+
+/* T008 07 recipe browse only. Original buttons/handlers and data remain. */
+#ov > .pn.ny07-recipe-panel{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden!important;padding:12px!important;box-sizing:border-box;max-height:100%}
+#ov.nyam-modal-fit > .pn.ny07-recipe-panel{max-height:calc((100vh - max(14px,env(safe-area-inset-top,0px)) - max(14px,env(safe-area-inset-bottom,0px)))/var(--nyam-dialog-scale,1));max-height:calc((100dvh - max(14px,env(safe-area-inset-top,0px)) - max(14px,env(safe-area-inset-bottom,0px)))/var(--nyam-dialog-scale,1))}
+@media(orientation:landscape){#ov > .pn.ny07-recipe-panel{width:min(520px,100%)}}
+#ov .ny07-recipe-panel > #xb{display:none!important}
+#ov .ny07-recipe-head{flex:0 0 auto;min-width:0;display:flex;flex-direction:column;gap:4px;padding-bottom:4px;border-bottom:1px solid #d4c09a}
+#ov .ny07-recipe-top,#ov .ny07-recipe-filter{display:flex;align-items:center;gap:8px;min-width:0}
+.nyam-ui-polish #ov .ny07-recipe-top h2,#ov .ny07-recipe-top h2{margin:0!important;flex:1;min-width:0;text-align:left;font-size:22px;line-height:1.2}
+#ov .ny07-recipe-top #ok,#ov .ny07-recipe-filter .ny07-practice-jump{flex:0 0 auto;min-width:62px;min-height:44px;margin:0!important;padding:6px 10px!important;font-size:14px!important;white-space:nowrap}
+#ov .ny07-recipe-filter label{flex:0 0 auto;font-size:13px;color:#63442b}
+#ov .ny07-recipe-filter select{flex:1 1 0;min-width:0;min-height:44px;padding:6px 8px;border:1px solid #c8a877;border-radius:10px;background:#fff9ed;color:#493d35;font:inherit;font-size:14px}
+#ov .ny07-recipe-count{margin:0!important;font-size:12px;line-height:1.35;text-align:left;color:#6b5c50}
+#ov .ny07-recipe-body{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;scroll-padding-block:4px;padding:0 2px 4px}
+#ov .ny07-recipe-body [data-ny07-grade][hidden]{display:none!important}
+#ov .ny07-recipe-body:focus-visible,#ov .ny07-recipe-filter select:focus-visible{outline:2px solid #7e4fc3;outline-offset:-2px}
+
+/* T008 07: Kakao R01 home notice, landscape presentation only.
+   Keep 12's original nodes, 44px targets, status, dismissal and handlers. */
+@supports selector(#home:has(#nyam-kakao-open-r01)) {
+  @media (orientation:landscape) and (min-width:480px) {
+    .nyam-ui-polish #home.nyam-brand-home.on:has(#nyam-kakao-open-r01) {
+      --ny07-kakao-top:max(10px,env(safe-area-inset-top,0px));
+      --ny07-kakao-space:64px;
+      padding-top:calc(var(--ny07-kakao-top) + var(--ny07-kakao-space)) !important;
+    }
+    .nyam-ui-polish #home.nyam-brand-home.on:has(#nyam-kakao-open-r01 > [role="status"]:not([hidden])) {
+      --ny07-kakao-space:108px;
+    }
+    .nyam-ui-polish #home.nyam-brand-home.on #nyam-kakao-open-r01 {
+      position:absolute !important;
+      top:var(--ny07-kakao-top);
+      left:max(14px,env(safe-area-inset-left,0px));
+      right:max(14px,env(safe-area-inset-right,0px));
+      bottom:auto;
+      width:auto !important;
+      max-width:880px !important;
+      margin:0 auto !important;
+      min-height:54px;
+      display:grid !important;
+      grid-area:auto !important;
+      grid-template-columns:minmax(0,1fr) auto;
+      align-items:center;
+      gap:4px 8px !important;
+      z-index:1;
+    }
+    .nyam-ui-polish #home.nyam-brand-home.on #nyam-kakao-open-r01 > span {
+      min-width:0;
+      overflow-wrap:anywhere;
+    }
+    .nyam-ui-polish #home.nyam-brand-home.on #nyam-kakao-open-r01 > [role="status"] {
+      grid-column:1 / -1;
+      overflow-wrap:anywhere;
+    }
+    .nyam-ui-polish #home.nyam-brand-home.on #nyam-kakao-open-r01 > [role="status"][hidden] {
+      display:none !important;
+    }
+    .nyam-ui-polish body:has(#ov.on,dialog[open]) #home.nyam-brand-home.on #nyam-kakao-open-r01 {
+      visibility:hidden !important;
+      pointer-events:none !important;
+    }
+  }
+}
+
+/* T008 07 v20 battle hierarchy R01. Display only. Keep all IDs/actions and canvas. */
+.nyam-ui-polish #nyam_adaptive_controls {
+ --ny07-ink:#513a2a;--ny07-muted:#78624e;--ny07-line:#d8c2a1;
+ --ny07-gold:#ad741b;--ny07-mint:#245e50;
+}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-panel{background:linear-gradient(155deg,#fffef7,#f6ead5);border:1px solid var(--ny07-line);box-shadow:0 2px 0 #c9b193,inset 0 1px 0 #fff;border-radius:14px}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-status{padding:5px 9px 4px;}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-status-upper{gap:6px;line-height:20px}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-status-lower{line-height:13px;font-size:10px;color:var(--ny07-muted)}
+.nyam-ui-polish #nyam_adaptive_controls :is(.nyac-round,.nyac-weight,.nyac-coins){display:flex;align-items:center;gap:4px;white-space:nowrap;font-family:var(--ny-body);font-weight:750;line-height:20px}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-round{color:#87451c;font-size:16px}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-weight{color:#725340;font-size:12px}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-coins{color:#80550c;font-size:18px}
+.nyam-ui-polish #nyam_adaptive_controls :is(.nyac-round,.nyac-weight,.nyac-coins)::before{content:'';display:block;width:15px;height:15px;flex:0 0 15px;margin:0;background-position:center;background-repeat:no-repeat;background-size:contain}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-round::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 18V2m1 1c4-3 6 3 11 0v10c-5 3-7-3-11 0' fill='%23f3bd6b' stroke='%2387451c' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-weight::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 8 2 3l5 3h6l5-3-1 5v6c0 4-14 4-14 0Z' fill='%23e9c0a2' stroke='%23725340' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M6 10h1m6 0h1m-6 4h4' stroke='%23725340' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-coins::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.5' fill='%23f2c660' stroke='%23a57120' stroke-width='1.5'/%3E%3Ccircle cx='10' cy='10' r='5.5' fill='none' stroke='%23fff0b0' stroke-width='1.5'/%3E%3Cpath d='M10 6v8' stroke='%2380550c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.nyam-ui-polish #nyam_adaptive_controls.nyac-danger .nyac-weight{color:#a42919;font-weight:800}
+.nyam-ui-polish #nyam_adaptive_controls.nyac-danger .nyac-hud{border-color:#c04b35}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-button{border:1px solid #ceb99a;border-radius:11px;background:linear-gradient(#fffdf8,#eee2cf);color:var(--ny07-ink);box-shadow:inset 0 1px 0 #fff,0 2px 0 #c3ad91;gap:2px;padding:4px;font-family:var(--ny-body);min-width:44px;min-height:44px}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-button-title{font:750 13px/1.15 var(--ny-body);text-overflow:ellipsis}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-button-sub{font:600 10px/1.25 var(--ny-body);color:inherit}
+.nyam-ui-polish #nyam_adaptive_controls #nyac_summon{background:linear-gradient(#ffdc92,#eca13d);border-color:#bb7828;box-shadow:inset 0 1px 0 #fff4d4,0 3px 0 #a76925;color:#52321b}
+.nyam-ui-polish #nyam_adaptive_controls #nyac_summon .nyac-button-title{font-size:15px;font-weight:800}
+.nyam-ui-polish #nyam_adaptive_controls #nyac_summon .nyac-button-sub{font-size:12px;font-weight:700}
+.nyam-ui-polish #nyam_adaptive_controls #nyac_skill{background:linear-gradient(#f3e9fb,#e4d5ee);color:#65417e;border-color:#b99bce;box-shadow:inset 0 1px 0 #fff,0 2px 0 #ad91bf;position:absolute;padding-top:8px;}
+.nyam-ui-polish #nyam_adaptive_controls #nyac_skill.nyac-ready{background:linear-gradient(#e4f8e9,#aadbc3);color:#245e50;border-color:#6da58e;box-shadow:inset 0 1px 0 #fff,0 2px 0 #6eaa90}
+/* Ring is categorical, never a fabricated cooldown percentage. */
+.nyam-ui-polish #nyam_adaptive_controls #nyac_skill::before{content:'';position:absolute;top:3px;right:3px;width:12px;height:12px;flex:0 0 12px;border:1px dotted currentColor;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m10 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='%23a087be' stroke='%2365417e' stroke-width='1.1'/%3E%3C/svg%3E") center/7px no-repeat;box-sizing:border-box}
+.nyam-ui-polish #nyam_adaptive_controls #nyac_skill.nyac-ready::before{border-style:solid;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m10 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='%238ec8a9' stroke='%23245e50' stroke-width='1.1'/%3E%3C/svg%3E")}
+.nyam-ui-polish #nyam_adaptive_controls #nyac_skill[aria-label*='초 뒤 준비']::before{border-style:dashed}
+.nyam-ui-polish #nyam_adaptive_controls #nyac_speed .nyac-button-title{font-size:17px}
+.nyam-ui-polish #nyam_adaptive_controls #nyac_pause .nyac-button-title{font:800 20px/1 var(--ny-body)}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-info{justify-content:flex-start;gap:2px;padding:5px 7px;background:#fffdf6;border:1px solid #dfc9a7;border-radius:10px;color:var(--ny07-ink)}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-info-title{font:750 12px/1.3 var(--ny-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-info-hint{font:500 11px/1.3 var(--ny-body);color:var(--ny07-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-info-detail{display:none}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-guide{outline:2px solid #a95e14;outline-offset:1px}
+.nyam-ui-polish #nyam_adaptive_controls.nyac-big .nyac-button-title{font-size:14px}
+.nyam-ui-polish #nyam_adaptive_controls.nyac-big .nyac-button-sub{font-size:11px}
+.nyam-ui-polish #nyam_adaptive_controls.nyac-big .nyac-info-title{font-size:13px}
+.nyam-ui-polish #nyam_adaptive_controls.nyac-big .nyac-info-hint{font-size:12px}
+/* Wide layout is anchored to the REAL operation panel, not a guessed viewport.
+   If CSS anchors or the required geometry are unavailable, retain original rectangles. */
+@supports (top:anchor(--ny07-rail top)) and (width:anchor-size(--ny07-rail width)) and selector(:has(*)) {
+ @media (orientation:landscape) and (min-height:370px) {
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) .nyac-operations{anchor-name:--ny07-rail}
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) .nyac-info{height:calc(anchor-size(--ny07-rail height) - 234px)!important}
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) #nyac_summon{left:calc(anchor(--ny07-rail left) + 8px)!important;top:calc(anchor(--ny07-rail bottom) - 170px)!important;width:calc(anchor-size(--ny07-rail width) - 16px)!important;height:56px!important}
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) #nyac_skill{left:calc(anchor(--ny07-rail left) + 8px)!important;top:calc(anchor(--ny07-rail bottom) - 108px)!important;width:calc(anchor-size(--ny07-rail width) - 16px)!important;height:48px!important;display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:1fr 1fr;gap:1px 6px;padding:5px 10px}
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) #nyac_skill::before{position:static;grid-row:1 / span 2;grid-column:1;justify-self:center;width:30px;height:30px;background-size:18px;border-width:2px}
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) #nyac_skill .nyac-button-title{grid-row:1;grid-column:2;align-self:end;text-align:left;font-size:14px}
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) #nyac_skill .nyac-button-sub{grid-row:2;grid-column:2;align-self:start;text-align:left;font-size:11px}
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) #nyac_recipe{left:calc(anchor(--ny07-rail left) + 8px)!important;top:calc(anchor(--ny07-rail bottom) - 222px)!important;height:44px!important}
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) #nyac_more{top:calc(anchor(--ny07-rail bottom) - 222px)!important;height:44px!important}
+  .nyam-ui-polish #nyam_adaptive_controls[data-orientation='landscape']:has(#nyac_history:not([hidden])):not(:has(.nyac-info-compact)) #nyac_summon .nyac-button-title{font-size:19px}
+ }
+}
+/* Portrait and fallback: keep native geometry. Ring stays small, not a third text row. */
+.nyam-ui-polish #nyam_adaptive_controls[data-orientation='portrait'] #nyac_skill::before{position:absolute;top:3px;right:3px;width:12px;height:12px;background-size:7px;border-width:1px}
+.nyam-ui-polish #nyam_adaptive_controls[data-orientation='portrait'] #nyac_skill{padding-top:8px}
+.nyam-ui-polish #nyam_adaptive_controls[data-orientation='portrait'] .nyac-info-hint{-webkit-line-clamp:1}
+.nyam-ui-polish #nyam_adaptive_controls[data-orientation='portrait'] .nyac-info{padding:2px 6px}
+.nyam-ui-polish #nyam_adaptive_controls[data-orientation='portrait'] .nyac-status{padding:4px 5px}
+.nyam-ui-polish #nyam_adaptive_controls[data-orientation='portrait'] :is(.nyac-round,.nyac-weight,.nyac-coins){gap:2px}
+.nyam-ui-polish #nyam_adaptive_controls[data-orientation='portrait'] :is(.nyac-round,.nyac-weight,.nyac-coins)::before{width:11px;height:11px;flex-basis:11px}
+.nyam-ui-polish #nyam_adaptive_controls[data-orientation='portrait'] .nyac-weight{font-size:10px}
+.nyam-ui-polish #nyam_adaptive_controls[data-orientation='portrait'] .nyac-coins{font-size:15px}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-button:disabled{opacity:.55;cursor:default}
+.nyam-ui-polish #nyam_adaptive_controls .nyac-button:focus-visible{outline:3px solid #7e4fc3;outline-offset:1px}
