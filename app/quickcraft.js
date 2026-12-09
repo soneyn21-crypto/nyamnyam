@@ -61,3 +61,20 @@
   if(typeof ULT_CFG==='object'&&!ULT_CFG.__qc){ULT_CFG.decoSize=Math.min(ULT_CFG.decoSize||160,120);ULT_CFG.decoDur=Math.min(ULT_CFG.decoDur||1,.7);ULT_CFG.__qc=1}
  }catch(e){}}
  wrap();setTimeout(wrap,1500);setTimeout(wrap,5000)})();
+
+/* web-claude 편의 버튼 꺼내기 R1: 메뉴 속에 숨어 있던 "모두 합성"과 "자동"을 전투 화면에 바로 보이게(짝이 있을 때만 합성 칩 표시). 기존 barTap만 사용. */
+(function(){if(typeof window==='undefined')return;
+ const css=document.createElement('style');css.textContent=`#qbar{position:fixed;z-index:59;display:none;gap:6px}#qbar.on{display:flex}
+#qbar button{border:0;border-radius:14px;padding:6px 11px;font:inherit;font-weight:900;font-size:13.5px;color:#fff;box-shadow:0 0 0 2px #fff,0 3px 0 rgba(0,0,0,.18);white-space:nowrap}
+#qbar .mg{background:linear-gradient(#ff9a3d,#ff6a00)}#qbar .mg[hidden]{display:none}#qbar .au{background:linear-gradient(#b7c4d3,#8d9bb0)}#qbar .au.on{background:linear-gradient(#5fd38d,#22b573)}`;document.head.appendChild(css);
+ let el=null;
+ function tick(){try{const play=typeof state!=='undefined'&&state==='play'&&typeof G!=='undefined'&&G&&!document.querySelector('#ov.on');
+  if(!el){el=document.createElement('div');el.id='qbar';el.innerHTML='<button class="mg" type="button"></button><button class="au" type="button"></button>';document.body.appendChild(el);
+   el.children[0].onclick=()=>{try{barTap('all')}catch(e){}};el.children[1].onclick=()=>{try{barTap('auto')}catch(e){}}}
+  if(!play){el.classList.remove('on');return}
+  const n=typeof mergeCount==='function'?mergeCount():0,mg=el.children[0],au=el.children[1];
+  const qc=document.getElementById('qcraft');mg.hidden=!n||!!(qc&&qc.classList.contains('on'));const t='⚡ 모두 합성 '+n;if(mg.textContent!==t)mg.textContent=t;
+  const at=G.auto?'자동 ON':'자동 OFF';if(au.textContent!==at)au.textContent=at;au.classList.toggle('on',!!G.auto);
+  const cv=document.getElementById('cv'),r=cv?cv.getBoundingClientRect():null;if(r){const land=innerWidth>innerHeight;el.style.left=Math.round(r.left+8)+'px';el.style.top=Math.round(land?r.bottom-44:r.top+6)+'px'}
+  el.classList.add('on')}catch(e){}}
+ setInterval(tick,400)})();
