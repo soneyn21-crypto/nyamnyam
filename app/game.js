@@ -1225,7 +1225,7 @@ function drawBg(){const mp=MAPS[mapOf(Math.max(1,G?G.r:1))];
  for(let i=0;i<NC();i++){const[x,y]=cellR(i);rr(x-CW/2+3,y-CH/2+3,CW-6,CH-6,14);cx.fillStyle=(i+Math.floor(i/GCOL))%2?'rgba(255,255,255,.55)':'rgba(255,255,255,.8)';cx.fill()}
  fitImg('d_sd_shell',376,74,26);fitImg('d_sd_coral1',24,74,28);
 }
-function drawLegend(){ // W-03: 왼쪽 아래 캐릭터에 가리지 않게 오른쪽으로 모으고, 설명이 필요 없는 평범·비범은 생략
+function drawLegend(){return; // 교차검토 P1-7(2026-12-09): 전투 등급 범례 삭제(카드 등급 띠로 대체) · W-03: 왼쪽 아래 캐릭터에 가리지 않게 오른쪽으로 모으고, 설명이 필요 없는 평범·비범은 생략
  cx.font=(11*(M&&M.big?1.1:1))+'px Jua,sans-serif';let tw=0;for(let gi=2;gi<GN.length;gi++)tw+=cx.measureText(GN[gi]).width+14;let x=Math.max(100,392-tw);for(let gi=2;gi<GN.length;gi++){const w=cx.measureText(GN[gi]).width;if(gi===HID)taeguk(cx,x+3.5,419,4,T*1.2);else{cx.beginPath();cx.arc(x+3.5,419,3.5,0,7);cx.fillStyle=GC[gi];cx.fill();if(gi>=5){cx.globalAlpha=.35+.25*Math.sin(T*4+gi);cx.beginPath();cx.arc(x+3.5,419,5.5,0,7);cx.fill();cx.globalAlpha=1}}cx.save();try{label(GN[gi],x+9,419,9.5,gi>=5?GC[gi]:'#7a675a','left',0)}finally{cx.restore()}x+=w+14}}
 // 거대 유닛 그리기 (v105c): 전투 중에는 바닥 문양·오라, 배치 편집 중(끌기·정리 직후)에만 칸 테두리. 원화는 점유 칸을 채우는 크기
 function unitSc(c){const w=c.w||1,h=c.h||1,base=Math.min(1,CW*1.08/59.2,CH*1.1/72.5);if(w*h===1)return base;return Math.min(w*CW*.82,h*CH*1.22)/59.2}

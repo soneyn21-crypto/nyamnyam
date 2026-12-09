@@ -169,3 +169,9 @@ body:has(#ov.on) #betabadge{display:none!important}
 (function(){if(document.getElementById('hs-r10'))return;const s=document.createElement('style');s.id='hs-r10';s.textContent=`
 @media (orientation:landscape){#ov.on>.pn{width:min(760px,94vw)!important;max-width:94vw!important}#ov.on>.pn .gearg,#ov.on>.pn .petg,#ov.on>.pn .jobs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}}
 `;document.head.appendChild(s)})();
+
+/* web-claude R11 (2026-12-09 교차검토 P0-1·P1-20): 가로 창 머리말 압축(주행동이 첫 화면에 보이게), 홈 +N 배지 제거 */
+(function(){if(document.getElementById('hs-r11'))return;const s=document.createElement('style');s.id='hs-r11';s.textContent=`
+@media (orientation:landscape){#ov.on>.pn{padding:10px 16px 10px!important}#ov.on>.pn>h2{margin:0 0 4px!important;transform:scale(.82);transform-origin:50% 0}#ov.on>.pn>p.sm{font-size:12px!important;line-height:1.35!important;margin:0 0 4px!important}#ov.on>.pn>p.sm br{display:none}}
+#home .moreN{display:none!important}
+`;document.head.appendChild(s)})();

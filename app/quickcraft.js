@@ -24,7 +24,7 @@
 
 /* web-claude 배속 단계 표시 R1: 배속 버튼 아래 1·2·3 작은 칸 — 열린 단계는 색, 잠긴 단계는 자물쇠. 누르면 여는 조건 한 줄 */
 (function(){if(typeof window==='undefined')return;
- const css=document.createElement('style');css.textContent=`#spdpips{position:fixed;z-index:61;display:none;gap:3px}#spdpips.on{display:flex}
+ const css=document.createElement('style');css.textContent=`#spdpips{position:fixed;z-index:61;display:none!important;gap:3px}#spdpips.on{display:flex}
 #spdpips b{min-width:22px;height:16px;padding:0 3px;border-radius:8px;font-weight:900;font-size:10.5px;line-height:16px;text-align:center;color:#fff!important;background:#3fb6ff!important;box-shadow:0 0 0 1.5px #fff,0 1px 2px rgba(0,0,0,.25)}
 #spdpips b.cur{background:#ff7a1a!important}#spdpips b.lock{background:#aab6c4!important}#spdpips b.lock::after{content:"🔒";font-size:8px;margin-left:1px}`;document.head.appendChild(css);
  let el=null;
