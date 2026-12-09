@@ -53,7 +53,8 @@
   "v38 web-claude: 06 맵부 전투 바닥 그림 3종(맵1 잔디·맵5 해변·맵6 화산) 적용",
   "v39 web-claude: 06 맵부 전투 바닥 10맵 전부 적용(과수원·덩굴 숲·정글·늪·사막·설원·별빛 궁전 추가)",
   "v40 web-claude: 07 UI부 전투 HUD 부품(소환 버튼·보조 버튼·민트 버튼·일시정지) 전투 화면 적용",
-  "v41 web-claude: 맵 표시명 모험 지명화(15 브랜드부 R01: 딸기 여명언덕~별빛과일 왕성), 표시명만 변경"
+  "v41 web-claude: 맵 표시명 모험 지명화(15 브랜드부 R01: 딸기 여명언덕~별빛과일 왕성), 표시명만 변경",
+  "v42 web-claude: goals-r1.js — 첫 목표(10R 보스) 안내, 10라운드마다 목표 달성·다음 목표, 보스 4초 전 예고(리서치 R01 적용)"
  ],
  "script_order": [
   "<inline>",
@@ -1065,6 +1066,10 @@
   "field-skin.js": {
    "sha256": "23b9b3f700c04e8875360e6a365fc7ac70d5b7504c0d60f32d2ab5bdeefd23a2",
    "bytes": 6888
+  },
+  "goals-r1.js": {
+   "sha256": "6ca1ceceb4cfe6514536d44ce0d5b07669dd84a9745d9d7458b6c33621e79d6c",
+   "bytes": 1959
   }
  },
  "verification_scope": "Recheck assembled build before publishing. External SHA256SUMS covers the manifest itself.",
