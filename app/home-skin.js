@@ -87,3 +87,18 @@ html.hs-ok #home.on>*{z-index:1}
   setInterval(sync, 700);
   api.sync = sync;
 })(window);
+
+/* web-claude R3 (2026-12-09): 남은 크림·분홍 패널을 네이비 유리로, 할 일 표시를 빨간 점으로 (표시만) */
+(function(){if(document.getElementById('hs-r3'))return;const s=document.createElement('style');s.id='hs-r3';s.textContent=`
+html.hs-ok #home.on .hs-glass{background:linear-gradient(160deg,rgba(22,42,76,.86),rgba(12,24,46,.86))!important}
+html.hs-ok #home.on #h_hero,html.hs-ok #home.on #h_hero *{color:#eef3ff!important}
+html.hs-ok #home.on #h_hero .cbt b,html.hs-ok #home.on #h_hero>b{color:#ffd76a!important}
+html.hs-ok #home.on #h_hero .cchip{background:linear-gradient(#24406e,#162c52)!important;border:1.5px solid rgba(233,196,106,.75)!important;box-shadow:0 3px 0 rgba(0,0,0,.35)!important}
+html.hs-ok #home.on #stage .bank{background:linear-gradient(#24406e,#162c52)!important;border:1.5px solid rgba(233,196,106,.75)!important;color:#fff!important}
+html.hs-ok #home.on #h_snd{background:linear-gradient(#24406e,#162c52)!important;color:#fff!important;border:1.5px solid rgba(233,196,106,.8)!important;box-shadow:0 3px 0 rgba(0,0,0,.35)!important}
+html.hs-ok #home.on #h_pow,html.hs-ok #home.on #h_pow *{color:#fff!important}html.hs-ok #home.on #h_pow b,html.hs-ok #home.on #h_pow strong{color:#ffd76a!important}
+#home .dot,#home .rd{background:#ff2e3b!important;border:2px solid #fff!important;box-shadow:0 0 0 2px rgba(255,46,59,.35);animation:hsDot 1.4s ease-in-out infinite}
+#home .moreN{background:#ff2e3b!important;color:#fff!important;border:2px solid #fff!important;font-weight:800}
+@keyframes hsDot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){#home .dot,#home .rd{animation:none}}
+`;document.head.appendChild(s)})();

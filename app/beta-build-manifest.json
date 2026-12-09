@@ -54,7 +54,8 @@
   "v39 web-claude: 06 맵부 전투 바닥 10맵 전부 적용(과수원·덩굴 숲·정글·늪·사막·설원·별빛 궁전 추가)",
   "v40 web-claude: 07 UI부 전투 HUD 부품(소환 버튼·보조 버튼·민트 버튼·일시정지) 전투 화면 적용",
   "v41 web-claude: 맵 표시명 모험 지명화(15 브랜드부 R01: 딸기 여명언덕~별빛과일 왕성), 표시명만 변경",
-  "v42 web-claude: goals-r1.js — 첫 목표(10R 보스) 안내, 10라운드마다 목표 달성·다음 목표, 보스 4초 전 예고(리서치 R01 적용)"
+  "v42 web-claude: goals-r1.js — 첫 목표(10R 보스) 안내, 10라운드마다 목표 달성·다음 목표, 보스 4초 전 예고(리서치 R01 적용)",
+  "2026-12-09 v43 home-skin R3: 홈 패널 네이비 유리·할 일 빨간 점·전투력 숫자 가독성"
  ],
  "script_order": [
   "<inline>",
@@ -1044,8 +1045,8 @@
    "sha256": "fa52e9589aa415d3ac38d5bb5b08ed3bd7cf3c2e4b6b8f34e21b9fa1d32c4de6"
   },
   "home-skin.js": {
-   "bytes": 9193,
-   "sha256": "aa97d483ec04f4aa15fdd618f420d339faab718953727a6f13afb5e0f6279668"
+   "bytes": 10911,
+   "sha256": "8671f3e0c1246d1e3f47f7315cf51bfc2136c647ee92cda6a7137599c7574b05"
   },
   "art/home_l.webp": {
    "bytes": 328338,
