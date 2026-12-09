@@ -29,7 +29,7 @@
     for (let k = 0; k < 140; k++) { g.globalAlpha = .18 + rnd() * .22; g.fillStyle = rnd() > .5 ? p[3] : '#ffffff'; const x = rnd() * 96, y = rnd() * 96; g.fillRect(x, y, 1.4, 3 + rnd() * 3); }
     g.globalAlpha = 1; tex[i] = cx.createPattern(c, 'repeat'); return tex[i];
   }
-  const fim = {}, HAS = { 0: 1, 4: 1, 5: 1 };
+  const fim = {}, HAS = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1 };
   function fieldImg(i) {
     if (!HAS[i]) return null;
     if (i in fim) return fim[i];
