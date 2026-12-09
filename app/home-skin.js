@@ -148,3 +148,6 @@ html.hs-ok body #home.on #h_pow b,html.hs-ok body #home.on #h_pow strong{color:#
 .grlegend em{font-style:normal;color:#9aa;align-self:center}
 `;document.head.appendChild(s)})();
 window.gradeLegendHTML=function(){try{return '<div class="grlegend">'+GN.map((n,i)=>'<i style="background:'+GC[i]+'">'+n+'</i>').join('<em>›</em>')+'</div>'}catch(e){return''}};
+
+/* web-claude R7 (2026-12-09): 버튼 글자가 단어 중간에서 꺾이지 않게(한글 단어 단위 줄바꿈) */
+(function(){if(document.getElementById('hs-r7'))return;const s=document.createElement('style');s.id='hs-r7';s.textContent=`button,.b,.segs>*,.mb,.cchip,.tabs button{word-break:keep-all!important;overflow-wrap:normal!important}`;document.head.appendChild(s)})();
