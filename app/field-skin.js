@@ -126,3 +126,19 @@
 #nyam_adaptive_controls .nyac-button.nyac-summon .nyac-button-title{visibility:hidden!important;height:0!important;overflow:hidden!important;display:block}
 #nyam_adaptive_controls .nyac-button.nyac-summon .nyac-button-sub{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:1px 8px;border-radius:9px;background:#fff;color:#ff6a00!important;-webkit-text-fill-color:#ff6a00!important;font-size:11px!important;font-weight:900;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25);text-shadow:none!important}
 `;document.head.appendChild(s)})();
+
+/* 04 아트부 R2 적용(2026-12-09, web-claude 심사 합격): 글씨 그린 버튼 — 모험 시작·이어하기·새 모험·조합·기술·더 보기·추천 덱·되돌리기·마스코트 고르기 */
+(function(){if(typeof document==='undefined'||document.getElementById('fs-a04r2'))return;const s=document.createElement('style');s.id='fs-a04r2';
+const art=(sel,img,extra)=>`${sel}{background:url(art/ui3/${img}.webp) center/contain no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 4px 4px rgba(120,60,0,.28))!important;${extra||''}}`;
+const bat=(id,img)=>art(`#nyam_adaptive_controls #${id}.nyac-button`,img,'padding:0!important')+`#nyam_adaptive_controls #${id} .nyac-button-title{visibility:hidden!important;height:0!important;overflow:hidden!important;display:block}#nyam_adaptive_controls #${id} .nyac-button-sub{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);padding:0 7px;border-radius:9px;background:#fff;color:#5a3a8a!important;-webkit-text-fill-color:#5a3a8a!important;font-size:10.5px!important;font-weight:900;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25);text-shadow:none!important}`;
+s.textContent=[
+ art('html.hs-ok body #home.on #nyam-brand-actions #h_go.go,html.hs-ok body #home.on #h_go.go','btn_go','min-height:84px!important;height:84px!important;font-size:0!important;animation:none!important'),
+ art('html.hs-ok body #home.on:has(#h_cont) #h_go.go','btn_new','min-height:70px!important;height:70px!important;font-size:0!important'),
+ art('html.hs-ok body #home.on #h_cont.go','btn_continue','min-height:84px!important;height:84px!important;font-size:0!important;position:relative'),
+ 'html.hs-ok body #home.on #h_go.go *{display:none!important}',
+ 'html.hs-ok body #home.on #h_cont.go small{display:block!important;position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-size:12px!important;padding:1px 10px;border-radius:10px;background:#fff;color:#1f78c8!important;-webkit-text-fill-color:#1f78c8!important;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}',
+ bat('nyac_recipe','btn_recipe'),bat('nyac_skill','btn_skill'),bat('nyac_more','btn_more'),
+ art('#ov #rec.b','btn_rec','height:64px!important;width:100%!important;font-size:0!important'),'#ov #rec.b *{display:none!important}',
+ art('#ov #dundo.b','btn_undo','min-height:50px!important;min-width:120px!important;font-size:0!important'),
+ art('#home #mascotCard button','btn_mascot','min-width:120px!important;min-height:48px!important;font-size:0!important;background-color:transparent!important')
+].join('\n');document.head.appendChild(s)})();

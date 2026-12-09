@@ -76,7 +76,8 @@
   "2026-12-09 v54 합칠 짝 표시 은은하게(얇고 작은 링)·자동 뽑기 중 낮은 등급 소환음 생략",
   "2026-12-09 v55 세로 로딩: 그림 안 잘리게 원래 비율(흐린 배경 채움), 세로 전용 키비주얼은 디자인2팀 제작 중",
   "2026-12-09 v56 홈 캐릭터 창·사냥터 창 배경 그림 복원",
-  "2026-12-09 v57 04 R1 글씨 그린 소환 버튼 적용(심사 합격), 디자인1팀 아이콘 4종 보관"
+  "2026-12-09 v57 04 R1 글씨 그린 소환 버튼 적용(심사 합격), 디자인1팀 아이콘 4종 보관",
+  "2026-12-09 v58 04 R2 글씨 그린 버튼 9종 적용: 모험 시작·이어하기·새 모험·조합·기술·더 보기·추천 덱·되돌리기·마스코트 고르기"
  ],
  "script_order": [
   "<inline>",
@@ -1086,8 +1087,8 @@
    "sha256": "3bfc293e622f1b0b990a6135d18872e48e435d2891317824386a4f0be4ef3083"
   },
   "field-skin.js": {
-   "sha256": "f3e733a6fff0986a9fa457c8762f3d5c680b474d921b402b6e838969d38ca78d",
-   "bytes": 10823
+   "sha256": "497d0acf9aa501103b93c05b7250e03983283aa09db2892f3b734efd583d5c12",
+   "bytes": 13577
   },
   "goals-r1.js": {
    "sha256": "6ca1ceceb4cfe6514536d44ce0d5b07669dd84a9745d9d7458b6c33621e79d6c",
@@ -1128,6 +1129,50 @@
   "art/ui3/info_box.webp": {
    "sha256": "b0be06cf6cb417abcc4c1f5402184cec6f10b4e68ee7a7c56e6eb25fc4cb4121",
    "bytes": 50462
+  },
+  "art/ui3/btn_go.webp": {
+   "sha256": "3ca58eea091fb752d1b635c21962f237b8ce64e897749dcba226e88d43c2f70b",
+   "bytes": 63120
+  },
+  "art/ui3/btn_rec.webp": {
+   "sha256": "0ca918e7d182a90c1abd2ca3dcf9a20e6ab13f37eade6bd19a4b03c5d5ab6d8a",
+   "bytes": 57330
+  },
+  "art/ui3/btn_mascot.webp": {
+   "sha256": "ba0d9bd3569edd0b1d33397c6c5d45881e5468d6a928293e07943c83b50595f3",
+   "bytes": 55182
+  },
+  "art/ui3/btn_go_s.webp": {
+   "sha256": "847f732125124822baf48b6355c0e24dc59f6597c40ac46070037cc977c9c750",
+   "bytes": 54332
+  },
+  "art/ui3/btn_continue.webp": {
+   "sha256": "8ce00db969e38940c770e76d23304f7fa73b266cfc59bdf6e21f821ee8e89a66",
+   "bytes": 65498
+  },
+  "art/ui3/btn_skill.webp": {
+   "sha256": "d14e054fc9a7b3ab8271fefad84ceb5a433056f1356c5f5211bb3cb921d13f18",
+   "bytes": 54352
+  },
+  "art/ui3/btn_undo.webp": {
+   "sha256": "1078459aabe764a055e45fbb8a0852b846c97d831d8f4ab1d6f23fdbb22f5db3",
+   "bytes": 53326
+  },
+  "art/ui3/btn_continue_s.webp": {
+   "sha256": "0fec721261e5239597723c6f5b40215521bb2bf752db53e5b0826f49d0f1f642",
+   "bytes": 54726
+  },
+  "art/ui3/btn_recipe.webp": {
+   "sha256": "f4ef54567895f25838c61b3e595c200c388340f4261b3fdac01c230a5d540ea1",
+   "bytes": 51734
+  },
+  "art/ui3/btn_new.webp": {
+   "sha256": "b85b08b630bd6f0b130ac9ff2111320bfa7689dabe965324ca0d2732ce7a88d7",
+   "bytes": 54710
+  },
+  "art/ui3/btn_more.webp": {
+   "sha256": "e5e3796267b7ec1d963c3c0e64720fd8099b09e2d90c39314638512c705dc0b5",
+   "bytes": 51240
   }
  },
  "verification_scope": "Recheck assembled build before publishing. External SHA256SUMS covers the manifest itself.",
