@@ -95,6 +95,7 @@
 #nyam_adaptive_controls .nyac-coins { color: #ff7a1a !important; }
 #nyam_adaptive_controls.nyac-danger .nyac-weight { color: #ff3b3b !important; }
 #nyam_adaptive_controls.nyac-danger .nyac-hud { border-color: #ffad68 !important; }
+#nyam_adaptive_controls .nyac-button{margin:0!important}
 #nyam_adaptive_controls .nyac-button[disabled],#nyam_adaptive_controls .nyac-button.is-disabled{filter:grayscale(.6) brightness(.85)}
 `;
   (document.head || document.documentElement).appendChild(st);
@@ -106,3 +107,14 @@
     if (typeof MAPS !== 'undefined' && MAPS.length === 10) MAPS.forEach((m, i) => { if (N[i]) m.n = N[i]; });
   } catch (e) {}
 })();
+
+/* web-claude 줄맞춤 R1 (2026-12-09): 같은 줄 버튼의 위·높이를 맞춰 삐뚤빼뚤 방지 (위치 계산 뒤 표시만 보정, 판정 불변) */
+(function(){if(typeof window==='undefined')return;
+ function align(){try{const L=document.getElementById('nyam_adaptive_controls');if(!L||L.hidden)return;
+  const bs=[...L.querySelectorAll('.nyac-button')].filter(b=>!b.hidden&&b.offsetWidth>0&&!b.classList.contains('nyac-pause')&&!b.classList.contains('nyac-speed'));
+  const rows=[];bs.forEach(b=>{const t=parseFloat(b.style.top)||b.offsetTop,h=parseFloat(b.style.height)||b.offsetHeight,c=t+h/2;let r=rows.find(r=>Math.abs(r.c-c)<34);if(!r){r={c,items:[]};rows.push(r)}r.items.push({b,t,h})});
+  rows.forEach(r=>{if(r.items.length<2)return;const hasSum=r.items.some(i=>i.b.classList.contains('nyac-summon'));const bottom=Math.max(...r.items.map(i=>i.t+i.h));
+   const small=r.items.filter(i=>!i.b.classList.contains('nyac-summon')&&!i.b.classList.contains('nyac-skill60'));
+   const H=small.length?Math.max(...small.map(i=>i.h)):0;
+   r.items.forEach(i=>{let h=i.h;if(small.includes(i))h=H;const t=hasSum?bottom-h:Math.min(...r.items.map(x=>x.t));const tt=Math.round(t)+'px',hh=Math.round(h)+'px';if(i.b.style.top!==tt)i.b.style.top=tt;if(i.b.style.height!==hh)i.b.style.height=hh})})}catch(e){}}
+ setInterval(align,300)})();
