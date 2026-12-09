@@ -1405,16 +1405,27 @@ function drawFx0(){const pdt=Math.min(.05,Math.max(0,T-(G.lpT==null?T:G.lpT)));G
   cx.restore();cx.globalAlpha=1;continue}
  if(f.rot){cx.save();cx.translate(f.x,f.y);cx.rotate(f.t*f.rot);const a0=cx.globalAlpha;fitImg(f.img,0,0,sz,a0);cx.restore();cx.globalAlpha=1;continue}if(f.cell!=null)cell(f.img,f.cell%4,Math.floor(f.cell/4),4,2,f.x,f.y,sz);else fitImg(f.img,f.x,f.y,sz);cx.globalAlpha=1}
  for(const t of G.txt){const k=t.t/t.d;cx.globalAlpha=(1-Math.max(0,k-.6)/.4)*(G.focusT>0?.45:1);label(t.s,t.x,t.y,t.sz,t.c);cx.globalAlpha=1}}
-function drawHud(){rr(6,6,388,48,18);cx.fillStyle='rgba(255,255,255,.93)';cx.fill();
- if(G.mode==='tower'){label('보스 탑 '+Math.max(1,G.r)+'층',16,20,16,'#a35cff','left',0);label(G.boss?'남은 시간 '+Math.ceil(Math.max(0,G.wt))+'초':'다음 층 준비 '+Math.ceil(Math.max(0,G.wt)),16,40,11,G.boss&&G.wt<10?'#ff7417':'#9a8474','left',0)}else{label(G.phase==='pre'?'준비':'라운드 '+G.r,16,20,16,'#ff7214','left',0);label(MAPS[mapOf(Math.max(1,G.r))].n,16,40,11,'#9a8474','left',0)}
+// HUD NAVY R01 — display colors only, shared with the operation-panel palette.
+const HUD_NAVY=Object.freeze({
+ bgStart:'#162a4c',bgEnd:'#0c182e',gold:'#e9c46a',text:'#eef3ff',number:'#ffd76a',
+ track:'#31435f',timer:'#ffd76a',bossTimer:'#ffad68',warning:'#ffad68',danger:'#ff796d',
+ dangerOutline:'#0c182e',button:'#162a4c',buttonAlt:'#0c182e'
+});
+function drawHud(){const P=HUD_NAVY;rr(6,6,388,48,18);
+ // Canvas equivalent of CSS linear-gradient(160deg,#162a4c,#0c182e).
+ const dx=Math.sin(160*Math.PI/180),dy=-Math.cos(160*Math.PI/180),half=(388*Math.abs(dx)+48*Math.abs(dy))/2;
+ const grad=cx.createLinearGradient(200-dx*half,30-dy*half,200+dx*half,30+dy*half);
+ grad.addColorStop(0,P.bgStart);grad.addColorStop(1,P.bgEnd);
+ cx.save();try{cx.fillStyle=grad;cx.fill();cx.strokeStyle=P.gold;cx.lineWidth=1.5;cx.stroke()}finally{cx.restore()}
+ if(G.mode==='tower'){label('보스 탑 '+Math.max(1,G.r)+'층',16,20,16,P.number,'left',0);label(G.boss?'남은 시간 '+Math.ceil(Math.max(0,G.wt))+'초':'다음 층 준비 '+Math.ceil(Math.max(0,G.wt)),16,40,11,G.boss&&G.wt<10?P.warning:P.text,'left',0)}else{label(G.phase==='pre'?'준비':'라운드 '+G.r,16,20,16,P.number,'left',0);label(MAPS[mapOf(Math.max(1,G.r))].n,16,40,11,P.text,'left',0)}
  const tot=isBoss(G.r)&&G.phase!=='pre'?35:G.phase==='pre'?3:(G.r<=10?14:18);/* W-04 상단 배치: 마릿수(위험 시 18px)와 코인(18px 고정)이 모두 들어가도록 자리가 모자라면 마릿수 묶음을 왼쪽으로 당기고 라운드 시간 막대를 그만큼 짧게 */
  const w=monWeight(),wsz=w>=80?18:16,cs0=w+'/100',bigK=(M&&M.big?1.1:1);cx.font=(wsz*bigK)+'px Jua,sans-serif';const cw0=Math.max(cx.measureText(cs0).width,cs0.length*wsz*.62*bigK);
  const cs=fmt(G.coins);cx.font=(18*bigK)+'px Jua,sans-serif';const coinW=Math.max(cx.measureText(cs).width,cs.length*18*.62*bigK);const sh=Math.max(0,Math.min(18,162+cw0+28+coinW-(TOPB[0].x-4)));
- const tbw=40-sh;rr(90,36,tbw,6,3);cx.fillStyle='#f6eedd';cx.fill();rr(90,36,Math.max(0,tbw*G.wt/tot),6,3);cx.fillStyle=isBoss(G.r)?'#ff9147':'#fdd2a0';cx.fill();
- cell('ms_bean',0,1,3,3,148-sh,30,30);label(cs0,162-sh,30,wsz,w>=90?'#e0301a':w>=80?'#ff5a1f':'#5a473a','left',w>=80?'#fff':0);const cxw=G._cxw=Math.max(226-sh,162-sh+cw0+14);/* W-04: 위험(80 이상)은 크게·빨갛게·흰 테두리로 읽히게(평소 16px, 패배 직전 18px) */ // 마릿수(경고 표시)가 1px 양보 → 보상인 코인 숫자는 18px 유지 // 글꼴이 늦게 로드돼 폭이 작게 재져도 겹치지 않게 최소 폭 보장 // W-03: 세 자리 수(100/100)에서도 코인 표시와 겹치지 않게
- if(w>=80){rr(6,6,388,48,18);cx.strokeStyle='rgba(255,116,23,'+(.5+.5*Math.sin(T*10))+')';cx.lineWidth=3;cx.stroke()}
- fitImg('u_rw_coin',cxw,30,24*(1+(G.cpulse||0)*1.2));{G._cfs=18;label(cs,cxw+14,30,18,'#d48a00','left',0)} // 코인 숫자는 보상 표시라 줄이지 않음(fmt가 큰 수를 K·M으로 줄여 폭이 한정됨)
- for(const b of TOPB){{const ui=b.id==='pau'?'ui_pause':'ui_ff',im=IM[ui];if(im&&im.width){const s=Math.min(b.w,b.h)*1.12;fitImg(ui,b.x+b.w/2,b.y+b.h/2,s);if(b.id!=='pau'){cx.font='900 11px sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#8a4a00';cx.strokeText(speed+'x',b.x+b.w/2+s*.3,b.y+b.h/2+s*.36);cx.fillStyle='#fff';cx.fillText(speed+'x',b.x+b.w/2+s*.3,b.y+b.h/2+s*.36)}continue}}rr(b.x,b.y,b.w,b.h,12);cx.fillStyle=b.id==='pau'?'#fef4e2':'#fefbf4';cx.fill();cx.lineWidth=2;cx.strokeStyle='#fdddb8';cx.stroke();label(b.id==='pau'?'Ⅱ':speed+'x',b.x+b.w/2,b.y+b.h/2,b.id==='pau'?16:14,b.id==='spd'&&speed>1?'#ff7214':'#9a8474','center',0)}
+ const tbw=40-sh;rr(90,36,tbw,6,3);cx.fillStyle=P.track;cx.fill();rr(90,36,Math.max(0,tbw*G.wt/tot),6,3);cx.fillStyle=isBoss(G.r)?P.bossTimer:P.timer;cx.fill();
+ cell('ms_bean',0,1,3,3,148-sh,30,30);label(cs0,162-sh,30,wsz,w>=90?P.danger:w>=80?P.warning:P.number,'left',w>=80?P.dangerOutline:0);const cxw=G._cxw=Math.max(226-sh,162-sh+cw0+14);/* W-04: 위험(80 이상)은 경고색·어두운 외곽선으로 읽히게(평소 16px, 패배 직전 18px) */ // 마릿수(경고 표시)가 1px 양보 → 보상인 코인 숫자는 18px 유지 // 글꼴이 늦게 로드돼 폭이 작게 재져도 겹치지 않게 최소 폭 보장 // W-03: 세 자리 수(100/100)에서도 코인 표시와 겹치지 않게
+ if(w>=80){rr(6,6,388,48,18);cx.strokeStyle='rgba(255,173,104,'+(.5+.5*Math.sin(T*10))+')';cx.lineWidth=3;cx.stroke()}
+ fitImg('u_rw_coin',cxw,30,24*(1+(G.cpulse||0)*1.2));{G._cfs=18;label(cs,cxw+14,30,18,P.number,'left',0)} // 코인 숫자는 보상 표시라 줄이지 않음(fmt가 큰 수를 K·M으로 줄여 폭이 한정됨)
+ for(const b of TOPB){{const ui=b.id==='pau'?'ui_pause':'ui_ff',im=IM[ui];if(im&&im.width){const s=Math.min(b.w,b.h)*1.12;fitImg(ui,b.x+b.w/2,b.y+b.h/2,s);if(b.id!=='pau'){cx.font='900 11px sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle=P.dangerOutline;cx.strokeText(speed+'x',b.x+b.w/2+s*.3,b.y+b.h/2+s*.36);cx.fillStyle=P.number;cx.fillText(speed+'x',b.x+b.w/2+s*.3,b.y+b.h/2+s*.36)}continue}}rr(b.x,b.y,b.w,b.h,12);cx.fillStyle=b.id==='pau'?P.button:P.buttonAlt;cx.fill();cx.lineWidth=2;cx.strokeStyle=P.gold;cx.stroke();label(b.id==='pau'?'Ⅱ':speed+'x',b.x+b.w/2,b.y+b.h/2,b.id==='pau'?16:14,b.id==='spd'&&speed>1?P.number:P.text,'center',0)}
 }
 function drawBossBar(){
  if(G.boss){const b=G.boss;label(b.boss.n.slice(0,9),172,442,11,'#b66a4a','left',0);rr(172,450,218,10,5);cx.fillStyle='#f3cdb0';cx.fill();rr(172,450,218*Math.max(0,b.hp/b.mh),10,5);cx.fillStyle='#ff8838';cx.fill();label('기력 '+Math.floor(G.en||0),390,442,10,'#7a5aa0','right',0)}
