@@ -47,7 +47,7 @@
  function tick(){try{if(typeof M==='undefined'||!M||M.onbMergeDone||(M.runs||0)>=3)return(el&&el.classList.remove('on'));
   if(!el){el=document.createElement('div');el.id='mtutor';el.innerHTML='<span class="h">👆</span><span>같은 친구 2명을 <em>끌어서 겹치면</em> 합쳐져요!</span>';document.body.appendChild(el)}
   const play=typeof state!=='undefined'&&state==='play'&&typeof G!=='undefined'&&G&&!paused&&!document.querySelector('#ov.on');
-  if(play&&G.st&&G.st.merges>0){M.onbMergeDone=1;try{saveMeta()}catch(e){}el.classList.remove('on');try{milestone('첫 합치기 성공! 계속 합쳐서 더 강하게')}catch(e){}return}
+  if(play&&G.st&&G.st.merges>0){M.onbMergeDone=1;try{saveMeta()}catch(e){}el.classList.remove('on');try{milestone('첫 합치기 성공! 계속 합쳐서 더 강하게')}catch(e){}if(!M.onbPlace){M.onbPlace=1;setTimeout(()=>{try{milestone('배치 팁: 근거리는 길 옆 칸 · 원거리는 안쪽 칸')}catch(e){}},6000)}return}
   const can=play&&typeof mergeCount==='function'&&mergeCount()>0;el.classList.toggle('on',!!can)}catch(e){}}
  setInterval(tick,400)})();
 
