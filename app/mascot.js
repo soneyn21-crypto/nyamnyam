@@ -103,8 +103,8 @@ function write(prev,next){
 }
 function choose(){
  const owner=M;
- if(read().id||!M.runs||!['home','over'].includes(state))return;
- const d=modal('함께 자랄 친구를 골라요','<p>'+notice+'</p><div class="choices">'+ids.filter(id=>F[id].selectable!==false).map(id=>'<button data-id="'+id+'" style="--accent:'+F[id].color+'"><canvas width="160" height="160"></canvas>'+F[id].name+'<br><small>3단계 · '+F[id].skill+'</small></button>').join('')+'</div><p id="mascotHint">그림은 임시 모습일 수 있어요. 선택은 한 번만 가능해요.</p><button id="mascotPick" disabled>먼저 친구를 눌러요</button>');
+ if(read().id||!M.runs||state!=='home')return;
+ const d=modal('함께 자랄 친구를 골라요','<p>'+notice+'</p><div class="choices">'+ids.filter(id=>F[id].selectable!==false).map(id=>'<button data-id="'+id+'" style="--accent:'+F[id].color+'"><canvas width="160" height="160"></canvas>'+F[id].name+'<br><small>3단계 · '+F[id].skill+'</small></button>').join('')+'</div><p id="mascotHint">선택은 한 번만 가능해요.</p><button id="mascotPick" disabled>먼저 친구를 눌러요</button>');
  let id;const pick=d.querySelector('#mascotPick');
  d.querySelectorAll('[data-id]').forEach(b=>{thumb(b.querySelector('canvas'),{id:b.dataset.id,stage:1});b.onclick=()=>{id=b.dataset.id;d.querySelector('#mascotHint').textContent=F[id].desc+' · 선택 후 변경할 수 없어요.';pick.disabled=false;pick.textContent=F[id].name+'와 함께하기'}});
  pick.onclick=()=>{if(dialog!==d||M!==owner||read().id||!id)return;

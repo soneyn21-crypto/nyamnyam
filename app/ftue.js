@@ -165,7 +165,7 @@ function f5Tick(){if(G.mode==='tower'||G.daily)return;
 // 대상: test·상용 빌드의 새 프로필만(가족 빌드·기존 저장은 지금 그대로 전부 표시).
 // 판 수 장벽 없음: 숨긴 메뉴도 [더 보기]에서 언제든 바로 열 수 있고, 한 번 연 메뉴는 계속 보임.
 // 사건 기준: 첫 판 전 핵심 → 첫 판 끝 → 첫 보스(10라운드) 처치 뒤 전부
-const ONB_STAGE=[['h_deck','h_gacha','h_mail','h_how2'],['h_shop','h_quest','h_deco'],['h_tower','h_daily','h_mini','h_codex']];
+const ONB_STAGE=[['h_deck','h_gacha','h_mail','h_quest','h_how2'],['h_shop','h_deco'],['h_tower','h_daily','h_mini','h_codex']];
 const ONB_INFO={h_shop:['상점','진주·보석으로 뽑기권 · 매일 무료 선물'],h_quest:['퀘스트','오늘 해 볼 만한 일과 보상'],h_deco:['꾸미기','기지 소품·간식 테마 · 작은 영구 효과'],h_tower:['보스 탑','보스만 연달아 상대하는 도전'],h_daily:['오늘의 도전','매일 바뀌는 규칙의 특별한 판'],h_mini:['미니게임','짧은 놀이로 보너스'],h_codex:['도감','모은 친구 감상 · 수집 기록 · 미보유 친구 체험'],h_deck:['덱·카드','함께 싸울 친구 편성 · 카드 강화'],h_gacha:['뽑기','뽑기권으로 새 친구'],h_mail:['선물함','받을 선물'],h_how2:['방법','규칙 다시 보기']};
 function onbInit(){try{if(BUILD_CFG.kind==='family'||typeof M!=='object'||!M)return;if(M.onb===undefined){M.onb=((M.runs||0)===0&&!M.seenHow)?1:0;saveMeta()}}catch(e){}}
 function onbStage(){if(!M.onb)return 9;return (M.best||0)>=10?2:(M.runs||0)>=1?1:0}

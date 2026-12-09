@@ -62,7 +62,7 @@ const _icoURL={};
 function icoURL(n){return _icoURL[n]||(_icoURL[n]='data:image/svg+xml,'+encodeURIComponent(icoSVG(n,96)))}
 // HTML용: 아이콘 이름이면 그림, 아니면 원래 글자 그대로 (예전 데이터와 호환)
 function icH(v,cls){if(v==null)return'';if(ICO_IMG[v]&&typeof src==='function')return`<img class="ico ${cls||''}" src="${src(ICO_IMG[v])}" alt="">`;
- if(ICO[v])return`<img class="ico ${cls||''}" src="${icoURL(v)}" alt="">`;return v}
+ if(ICO[v])return`<img class="ico ${cls||''}" src="${icoURL(v)}" alt="">`;return /^[A-Za-z0-9_\-]+$/.test(String(v))?'':v}
 // 캔버스용 이미지 (미리 만들어 두고 재사용)
 const _icoIm={};
 function icoImg(n){if(_icoIm[n])return _icoIm[n];if(!ICO[n])return null;const i=new Image();i.src=icoURL(n);return _icoIm[n]=i}
