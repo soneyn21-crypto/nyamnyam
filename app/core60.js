@@ -85,7 +85,7 @@
     try {
       const p = mergePairs(); if (!p.length) return;
       const [a, b] = p[0]; const [x1, y1] = cellC(a), [x2, y2] = cellC(b);
-      ring(x1, y1, '#ffcf4a', 60, .9, 5); ring(x2, y2, '#ffcf4a', 60, .9, 5);
+      ring(x1, y1, 'rgba(255,214,110,.6)', 40, .5, 2); ring(x2, y2, 'rgba(255,214,110,.6)', 40, .5, 2);
     } catch (e) {}
   }
 

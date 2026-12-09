@@ -78,3 +78,7 @@
   const cv=document.getElementById('cv'),r=cv?cv.getBoundingClientRect():null;if(r){const land=innerWidth>innerHeight;el.style.left=Math.round(r.left+8)+'px';el.style.top=Math.round(land?r.bottom-44:r.top+6)+'px'}
   el.classList.add('on')}catch(e){}}
  setInterval(tick,400)})();
+
+/* web-claude 자동 뽑기 소리 줄이기 R1: 자동 뽑기 중에는 평범~영웅 소환음 생략(전설 이상만 소리), 대신 자동 버튼이 초록 "자동 ON"으로 켜진 걸 보여 줌 */
+(function(){if(typeof window==='undefined')return;function wrap(){try{if(typeof SFX==='object'&&SFX.sum&&!SFX.sum.__qc){const o=SFX.sum;SFX.sum=function(g){try{if(typeof G!=='undefined'&&G&&G.auto&&g<(typeof LEG!=='undefined'?LEG:4))return}catch(e){}return o.apply(this,arguments)};SFX.sum.__qc=1}}catch(e){}}
+ wrap();setTimeout(wrap,1500);setTimeout(wrap,5000)})();
