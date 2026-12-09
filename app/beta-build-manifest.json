@@ -81,7 +81,8 @@
   "2026-12-09 v59 디자인2팀 세로 전용 로딩 키비주얼 2종(로고 포함) 적용",
   "2026-12-09 v60 디자인1팀 R2 HUD 바(가로·세로 전용 비율) 적용, 세로 자동 버튼 위치 HUD 아래로",
   "2026-12-09 v61 교차검토 반영: 창 열릴 때 홈 마스코트 가림 해결(치명)·베타 표식 축소·\"캐릭터이\" 맞춤법",
-  "2026-12-09 v62 교차검토 P0: 빠른 합성이 잠금 친구를 쓰지 않게(13·Codex·11 지적), 가로 창 폭 확대, 설정에 개인정보 처리방침(16), 버튼 보조값 잘림 완화"
+  "2026-12-09 v62 교차검토 P0: 빠른 합성이 잠금 친구를 쓰지 않게(13·Codex·11 지적), 가로 창 폭 확대, 설정에 개인정보 처리방침(16), 버튼 보조값 잘림 완화",
+  "2026-12-09 v63 04 R3: 홈 메뉴 메달 9종(글씨 포함)·덱 불러오기/저장 버튼 적용"
  ],
  "script_order": [
   "<inline>",
@@ -1091,8 +1092,8 @@
    "sha256": "3bfc293e622f1b0b990a6135d18872e48e435d2891317824386a4f0be4ef3083"
   },
   "field-skin.js": {
-   "sha256": "e45ecad4d86572ce9ac7e5e5b795455b14b06ae0c38b7f03683fb0a2edab4482",
-   "bytes": 14282
+   "sha256": "68970f4f8e4a5ebc200a08732385619b4cfe8ef556294c855974e7758bfe1c2d",
+   "bytes": 15947
   },
   "goals-r1.js": {
    "sha256": "6ca1ceceb4cfe6514536d44ce0d5b07669dd84a9745d9d7458b6c33621e79d6c",
@@ -1197,6 +1198,78 @@
   "art/ui3/star_badge.webp": {
    "sha256": "d780052481d59d17c4a7460ad2032b5ec6ec488aacc642c160b03bb5d46f792d",
    "bytes": 2850
+  },
+  "art/ui3/d_load1.webp": {
+   "sha256": "d3617719006346d5838651cadb927186eaba1a931b41c462840c93e518dbb857",
+   "bytes": 21574
+  },
+  "art/ui3/m_deco.webp": {
+   "sha256": "bfb1d4d7db0394c43c5de0d19cc23e562bd02c4e7ee10b5ef60f0da450e2c993",
+   "bytes": 38900
+  },
+  "art/ui3/m_quest.webp": {
+   "sha256": "b9e08c9135f469347ef39d9da065439e2e0a02ceddfe6842fd2397018957a0e9",
+   "bytes": 34900
+  },
+  "art/ui3/m_mini.webp": {
+   "sha256": "d8f3556dfe9fcbad004ac372cc514fa000e629d07ca459f344ba38d7881b9f91",
+   "bytes": 38202
+  },
+  "art/ui3/d_save1.webp": {
+   "sha256": "3a7a79461e5e5dc7351297980961edbc87a47c9f09cd8846593a149f2f5986c0",
+   "bytes": 25866
+  },
+  "art/ui3/d_save2.webp": {
+   "sha256": "13438d8a95d4d717f181eb7714e38b3e17a23f6e3c21730dde6261b7200efb83",
+   "bytes": 26398
+  },
+  "art/ui3/m_deck_hd.webp": {
+   "sha256": "e595dd6e63e8e953f78ed02cd373e26382dd7b94541b7333912a8711d610f1e8",
+   "bytes": 56022
+  },
+  "art/ui3/d_load2.webp": {
+   "sha256": "94416b7accc9b7fca09d4d12e90e49df7b5c248b06a3be3deb10129c0195e09e",
+   "bytes": 21718
+  },
+  "art/ui3/m_tower.webp": {
+   "sha256": "c1695158192a9dee8fe736e467949acd7626ac4b6d63b690d48a50090af646a5",
+   "bytes": 40292
+  },
+  "art/ui3/d_save3.webp": {
+   "sha256": "bd8ac0471ea7e513a75cc6102bacc034d68016a2aa0e66f0dc3badfad6e50055",
+   "bytes": 27192
+  },
+  "art/ui3/m_shop.webp": {
+   "sha256": "098d44427b6a4162c85127fee506a4c111222e7f6b1127380b253358feb5641e",
+   "bytes": 32220
+  },
+  "art/ui3/m_deck.webp": {
+   "sha256": "bab4cc7e479756f2986dce9d58d05b3d5728df64ba9eae7c0cf56b737f1a7091",
+   "bytes": 36906
+  },
+  "art/ui3/m_gacha.webp": {
+   "sha256": "750b1b3e1aa1fa91f3438364dacd6f05d0f9a868382ba4cae972291448ef6618",
+   "bytes": 36274
+  },
+  "art/ui3/d_load3.webp": {
+   "sha256": "a278c3168e03660f6d2f075954fa566b5dcbee085093e0b576a49c44626a13d5",
+   "bytes": 21130
+  },
+  "art/ui3/m_mail.webp": {
+   "sha256": "e8151e0fef629c986328269bf8522d7e98efffb11314e8fbc603ae379cfb9ff5",
+   "bytes": 38934
+  },
+  "art/ui3/d_load.webp": {
+   "sha256": "3edd1a7521a79f3a797b6f6ed806b3c74e0225a9718554eddb6218f30a0f14c6",
+   "bytes": 20368
+  },
+  "art/ui3/m_gacha_hd.webp": {
+   "sha256": "66da781abf0f8b25b14c44fbd99570455ee357771c2ae531f9416028ab342169",
+   "bytes": 59838
+  },
+  "art/ui3/m_codex.webp": {
+   "sha256": "4517cc5912c449b2d8b0018c8516d7d2d9fa1880dcd08123e1bcb466fff365a1",
+   "bytes": 34202
   }
  },
  "verification_scope": "Recheck assembled build before publishing. External SHA256SUMS covers the manifest itself.",

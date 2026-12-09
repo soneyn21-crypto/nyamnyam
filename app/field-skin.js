@@ -148,3 +148,11 @@ s.textContent=[
 #nyam_adaptive_controls .nyac-panel.nyac-hud{background:url(art/ui3/hud_land.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(150,90,20,.25))}
 #nyam_adaptive_controls[data-orientation="portrait"] .nyac-panel.nyac-hud{background-image:url(art/ui3/hud_port.webp)!important}
 `;document.head.appendChild(s)})();
+
+/* 04 아트부 R3 적용(2026-12-09, 심사 합격): 홈 메뉴 메달 9종(글씨 포함)·덱 불러오기/저장 버튼 */
+(function(){if(typeof document==='undefined'||document.getElementById('fs-a04r3'))return;const s=document.createElement('style');s.id='fs-a04r3';
+const M={h_deck:'m_deck_hd',h_gacha:'m_gacha_hd',h_shop:'m_shop',h_codex:'m_codex',h_quest:'m_quest',h_mini:'m_mini',h_deco:'m_deco',h_tower:'m_tower',h_mail:'m_mail'};
+let css=Object.entries(M).map(([id,img])=>`html.hs-ok body #home.on .menu #${id}.mb{background:url(art/ui3/${img}.webp) center/contain no-repeat!important;font-size:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0!important}html.hs-ok body #home.on .menu #${id}.mb>img,html.hs-ok body #home.on .menu #${id}.mb>canvas{visibility:hidden!important}`).join('\n');
+css+='\nhtml.hs-ok body #home.on .menu .mb .dot,html.hs-ok body #home.on .menu .mb .moreN,html.hs-ok body #home.on .menu .mb [class*=badge],html.hs-ok body #home.on .menu .mb .hcnt{font-size:14px!important;-webkit-text-fill-color:#fff!important;color:#fff!important}';
+[1,2,3].forEach(k=>{css+=`\n#ov #dl_${k-1}.b{background:url(art/ui3/d_load${k}.webp) center/contain no-repeat!important;font-size:0!important;border:0!important;box-shadow:none!important;min-width:110px!important;min-height:44px!important}#ov #ds_${k-1}.b{background:url(art/ui3/d_save${k}.webp) center/contain no-repeat!important;font-size:0!important;border:0!important;box-shadow:none!important;min-width:130px!important;min-height:44px!important}`});
+s.textContent=css;document.head.appendChild(s)})();
