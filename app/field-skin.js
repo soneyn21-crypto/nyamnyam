@@ -1,0 +1,66 @@
+/* 전장 스킨 R1 (web-claude, 2026-12-09 대표 "너무 여성향 → 중성향")
+ * 연한 크림 판 대신 '잔디 들판 + 돌길 + 석판 칸'으로 다시 그림. 판정·좌표·칸 수는 그대로(drawBg만 교체).
+ * art/field_<맵번호>.webp 가 있으면 판 안쪽 바닥 그림으로 사용(06 맵부 납품 대기), 없으면 절차 텍스처.
+ */
+(function (root) {
+  'use strict';
+  if (root.NyamFieldSkin || typeof drawBg !== 'function') return;
+  const orig = drawBg;
+  const api = root.NyamFieldSkin = { version: 'field-skin-r1', on: true };
+  // 맵별 중성 팔레트: [하늘 위, 하늘 아래, 잔디 밝음, 잔디 어둠, 길, 길 테두리]
+  const PAL = [
+    ['#7fc3ea', '#3f8f5a', '#8cc86a', '#5f9f48', '#d9c39a', '#9c7f55'],
+    ['#86cdee', '#4a9a52', '#96cf6c', '#679f45', '#d8c08e', '#987a4e'],
+    ['#6b8fd6', '#3f6f7a', '#7fb98a', '#4f8a66', '#cdbb99', '#8a7656'],
+    ['#7fd0c8', '#3d8f4a', '#89c75c', '#5a9238', '#d4bb82', '#927245'],
+    ['#6fc6ef', '#2f86b8', '#e7d6a2', '#cdb57a', '#f1e3bd', '#b39a63'],
+    ['#f0a36b', '#7a3f3a', '#8f9a6a', '#5d6a45', '#a8927a', '#5e4a3a'],
+    ['#6f86c8', '#2f4f6a', '#6f9f86', '#4a7563', '#b9ab8e', '#6e6250'],
+    ['#f3cf7a', '#c08a3e', '#e2c98a', '#c4a565', '#f0dfb3', '#a88a55'],
+    ['#cfe6f7', '#86a9c9', '#e9f1f7', '#c9d8e6', '#ffffff', '#9fb2c4'],
+    ['#2c3e7a', '#151f45', '#5f7aa8', '#3f5684', '#c9c3e0', '#7a74a8']
+  ];
+  const tex = {};
+  function grassPattern(i) {
+    if (tex[i]) return tex[i];
+    const p = PAL[i % PAL.length], c = document.createElement('canvas'); c.width = c.height = 96;
+    const g = c.getContext('2d'); g.fillStyle = p[2]; g.fillRect(0, 0, 96, 96);
+    let s = 1234 + i * 77; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let k = 0; k < 140; k++) { g.globalAlpha = .18 + rnd() * .22; g.fillStyle = rnd() > .5 ? p[3] : '#ffffff'; const x = rnd() * 96, y = rnd() * 96; g.fillRect(x, y, 1.4, 3 + rnd() * 3); }
+    g.globalAlpha = 1; tex[i] = cx.createPattern(c, 'repeat'); return tex[i];
+  }
+  const fim = {};
+  function fieldImg(i) {
+    if (i in fim) return fim[i];
+    fim[i] = null; const im = new Image(); im.onload = () => { fim[i] = im; }; im.onerror = () => {}; im.src = 'art/field_' + (i + 1) + '.webp';
+    return null;
+  }
+  drawBg = function () {
+    if (!api.on || !G) return orig.apply(this, arguments);
+    const mi = mapOf(Math.max(1, G.r)), p = PAL[mi % PAL.length];
+    const sky = cx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, p[0]); sky.addColorStop(1, p[1]);
+    cx.fillStyle = sky; cx.fillRect(-200, -200, W + 400, H + 400);
+    if (G.r % 100 >= 50) { const k = Math.min(1, (G.r % 100 - 50) / 8), sg = cx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, 'rgba(255,140,60,' + (.25 * k) + ')'); sg.addColorStop(1, 'rgba(80,40,120,' + (.2 * k) + ')'); cx.fillStyle = sg; cx.fillRect(-200, -200, W + 400, H + 400); }
+    // 판: 돌 테두리 + 잔디(또는 납품 바닥 그림)
+    cx.save(); rr(4, 58, 392, 372, 28); cx.fillStyle = p[5]; cx.fill();
+    rr(8, 62, 384, 364, 24); const im = fieldImg(mi);
+    if (im) { cx.save(); cx.clip(); cx.drawImage(im, 8, 62, 384, 364); cx.restore(); }
+    else { cx.fillStyle = grassPattern(mi); cx.fill(); }
+    cx.lineWidth = 3; cx.strokeStyle = 'rgba(255,255,255,.35)'; rr(8, 62, 384, 364, 24); cx.stroke(); cx.restore();
+    // 길: 돌길(테두리 → 바탕 → 돌 이음매)
+    cx.save(); cx.lineJoin = 'round';
+    cx.lineWidth = 40; cx.strokeStyle = p[5]; rr(24, 74, 352, 346, 18); cx.stroke();
+    cx.lineWidth = 34; cx.strokeStyle = p[4]; rr(24, 74, 352, 346, 18); cx.stroke();
+    cx.lineWidth = 34; cx.setLineDash([2, 16]); cx.strokeStyle = 'rgba(0,0,0,.10)'; rr(24, 74, 352, 346, 18); cx.stroke();
+    cx.lineWidth = 2; cx.setLineDash([6, 10]); cx.strokeStyle = 'rgba(255,255,255,.45)'; rr(24, 74, 352, 346, 18); cx.stroke();
+    cx.setLineDash([]); cx.restore();
+    for (const q of G.pools) { const [a, b] = ppos(q.p); cx.globalAlpha = Math.min(1, q.t) * .6; cx.beginPath(); cx.ellipse(a, b + 6, 26, 10, 0, 0, 7); cx.fillStyle = '#ffc23d'; cx.fill(); cx.globalAlpha = 1; }
+    // 칸: 석판 타일
+    for (let i = 0; i < NC(); i++) {
+      const [x, y] = cellR(i), odd = (i + Math.floor(i / GCOL)) % 2;
+      rr(x - CW / 2 + 3, y - CH / 2 + 5, CW - 6, CH - 6, 12); cx.fillStyle = 'rgba(30,45,30,.22)'; cx.fill();
+      rr(x - CW / 2 + 3, y - CH / 2 + 3, CW - 6, CH - 6, 12); cx.fillStyle = odd ? 'rgba(236,230,210,.55)' : 'rgba(246,242,226,.7)'; cx.fill();
+      cx.lineWidth = 1.5; cx.strokeStyle = 'rgba(120,100,70,.35)'; cx.stroke();
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

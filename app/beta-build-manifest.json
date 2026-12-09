@@ -46,7 +46,8 @@
   "Mascot stage-1 art from user-approved 2026-12-08 style batch (mongjel, cream lion, soda fox, choco dragon); home stage shows chosen mascot.",
   "v32 web-claude: 로딩 가로 키비주얼 전체 표시(잘림 없음)+중성 팔레트, 로딩 중 세로 회전 안내 숨김, 홈 네이비·골드 톤",
   "v33 web-claude: 04 아트부 중성향 키비주얼 4종(20:9) 로딩 랜덤 노출 + 텍스트 로고",
-  "v34 web-claude: 06 맵부 중성 로비 배경 3종(해안 요새·하늘섬 정박장·숲 성문 캠프) 홈 랜덤 + 04 KV_e(몽젤 정형) 로딩 추가"
+  "v34 web-claude: 06 맵부 중성 로비 배경 3종(해안 요새·하늘섬 정박장·숲 성문 캠프) 홈 랜덤 + 04 KV_e(몽젤 정형) 로딩 추가",
+  "v35 web-claude: field-skin.js 전장 중성화(잔디 들판·돌길·석판 칸, 맵별 팔레트, art/field_N.webp 있으면 바닥 그림 사용)"
  ],
  "script_order": [
   "<inline>",
@@ -1054,6 +1055,10 @@
   "assets/art-r1/dark-evo/dark_s1.webp": {
    "bytes": 48406,
    "sha256": "3bfc293e622f1b0b990a6135d18872e48e435d2891317824386a4f0be4ef3083"
+  },
+  "field-skin.js": {
+   "sha256": "8e20f592e2839dca203f55f625046a74413a633cc9a82f724239ea70e68a3be9",
+   "bytes": 4648
   }
  },
  "verification_scope": "Recheck assembled build before publishing. External SHA256SUMS covers the manifest itself.",
