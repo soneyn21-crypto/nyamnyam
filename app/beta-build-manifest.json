@@ -48,7 +48,8 @@
   "v33 web-claude: 04 아트부 중성향 키비주얼 4종(20:9) 로딩 랜덤 노출 + 텍스트 로고",
   "v34 web-claude: 06 맵부 중성 로비 배경 3종(해안 요새·하늘섬 정박장·숲 성문 캠프) 홈 랜덤 + 04 KV_e(몽젤 정형) 로딩 추가",
   "v35 web-claude: field-skin.js 전장 중성화(잔디 들판·돌길·석판 칸, 맵별 팔레트, art/field_N.webp 있으면 바닥 그림 사용)",
-  "v36 web-claude: 로딩 KV를 몽젤 정형 4종으로 교체(해안 요새·성문 전투·밤 진화 제단·하늘 출격), 잘못된 몽젤 컷 제거"
+  "v36 web-claude: 로딩 KV를 몽젤 정형 4종으로 교체(해안 요새·성문 전투·밤 진화 제단·하늘 출격), 잘못된 몽젤 컷 제거",
+  "v37 web-claude: 07 UI R02 네이비·골드 부품(모험 시작 버튼·재화 캡슐·메뉴 메달) 홈 적용, 로고 테두리 네이비·골드"
  ],
  "script_order": [
   "<inline>",
@@ -1038,8 +1039,8 @@
    "sha256": "fa52e9589aa415d3ac38d5bb5b08ed3bd7cf3c2e4b6b8f34e21b9fa1d32c4de6"
   },
   "home-skin.js": {
-   "bytes": 7962,
-   "sha256": "00845fea4d44c6c39a656190f34b95f8ac874ece687cbb9fec84dd4ff99e172f"
+   "bytes": 9193,
+   "sha256": "aa97d483ec04f4aa15fdd618f420d339faab718953727a6f13afb5e0f6279668"
   },
   "art/home_l.webp": {
    "bytes": 328338,

@@ -24,7 +24,7 @@ html.hs-ok #home.on>*{z-index:1}
 @media (orientation:landscape) and (min-width:560px){
  html.hs-ok #home.on{display:block!important;overflow:hidden!important}
  html.hs-ok #home.on #nyup-toolbar{position:fixed!important;left:12px;top:8px;width:auto!important;gap:8px;background:none!important;border:0!important;box-shadow:none!important}
- html.hs-ok #home.on .nyup-home-name{font-size:26px!important;color:#fff!important;-webkit-text-stroke:0;text-shadow:2px 0 0 #d2386a,-2px 0 0 #d2386a,0 2px 0 #d2386a,0 -2px 0 #d2386a,2px 2px 0 #d2386a,-2px 2px 0 #d2386a,2px -2px 0 #d2386a,-2px -2px 0 #d2386a,0 5px 0 #8e2347,0 8px 12px rgba(0,0,0,.3);letter-spacing:1px}
+ html.hs-ok #home.on .nyup-home-name{font-size:26px!important;color:#fff!important;-webkit-text-stroke:0;text-shadow:2px 0 0 #1d3557,-2px 0 0 #1d3557,0 2px 0 #1d3557,0 -2px 0 #1d3557,2px 2px 0 #1d3557,-2px 2px 0 #1d3557,2px -2px 0 #1d3557,-2px -2px 0 #1d3557,0 5px 0 #e9a23b,0 8px 12px rgba(0,0,0,.35);letter-spacing:1px}
  html.hs-ok #home.on #h_snd{position:static!important;min-height:36px!important;height:36px!important;padding:0 12px!important}
  html.hs-ok #home.on .top{position:fixed!important;right:12px;top:8px;width:auto!important;gap:6px}
  html.hs-ok #home.on .top .cur{background:rgba(255,250,242,.88)!important;border:2px solid #fff!important;border-radius:999px!important;box-shadow:0 0 0 2px rgba(20,40,70,.5),0 3px 8px rgba(10,20,40,.3)!important;height:32px;min-width:84px}
@@ -41,6 +41,14 @@ html.hs-ok #home.on>*{z-index:1}
  html.hs-ok #home.on #nyam-brand-actions{position:fixed!important;right:12px;bottom:calc(26px + 74px + 8px);width:min(340px,40vw)!important;height:auto!important}
  html.hs-ok #home.on #nyam-brand-actions #h_go.go,html.hs-ok #home.on #h_go{height:76px!important;min-height:76px!important;border-radius:22px!important;background:linear-gradient(180deg,#ffd76a,#ff9a3c 55%,#f0702a)!important;border:3px solid #fff!important;box-shadow:0 6px 0 #c4501c,0 10px 22px rgba(200,80,30,.45)!important;color:#fff!important;text-shadow:0 2px 0 #b9481a;font-size:30px!important;animation:hsGlow 2.4s ease-in-out infinite}
  html.hs-ok #home.on #h_go small{color:#fff6e0!important;text-shadow:0 1px 0 #b9481a}
+
+ /* UI R02 (07 UI부 네이비·골드 부품) */
+ html.hs-ok #home.on #nyam-brand-actions #h_go.go,html.hs-ok #home.on #h_go{background:url(art/ui2/go.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 6px 8px rgba(10,20,40,.45));animation:hsGlow2 2.4s ease-in-out infinite;text-shadow:0 2px 0 #b9481a,0 0 8px rgba(120,40,0,.4)}
+ @keyframes hsGlow2{50%{filter:drop-shadow(0 6px 8px rgba(10,20,40,.45)) drop-shadow(0 0 14px rgba(255,190,80,.85))}}
+ html.hs-ok #home.on .top .cur{background:url(art/ui2/capsule.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(10,20,40,.4))}
+ html.hs-ok #home.on .top .cur,html.hs-ok #home.on .top .cur *{color:#f8fafc!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+ html.hs-ok body #home.on .menu .mb{background:url(art/ui2/medal.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 5px rgba(10,20,40,.45))}
+ html.hs-ok body #home.on .menu .mb,html.hs-ok body #home.on .menu .mb *{color:#f8fafc!important;text-shadow:0 1px 2px #0b1a30,0 0 4px #0b1a30}
  @keyframes hsGlow{50%{box-shadow:0 6px 0 #c4501c,0 10px 30px rgba(255,170,60,.85)}}
  html.hs-ok #home.on .menu{position:fixed!important;right:12px;bottom:26px;width:min(420px,48vw)!important;height:74px!important;display:flex!important;gap:6px;justify-content:flex-end;background:none!important;box-shadow:none!important;border:0!important}
  html.hs-ok #home.on .menu .mb{width:66px!important;height:70px!important;border-radius:50% 50% 18px 18px!important;background:radial-gradient(circle at 50% 30%,#fff,#e8f1fb 72%)!important;border:3px solid #e9c46a!important;box-shadow:0 4px 0 #1d3557,0 6px 14px rgba(10,20,40,.4)!important}
