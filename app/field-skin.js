@@ -77,6 +77,10 @@
 #nyam_adaptive_controls .nyac-button.nyac-speed{background-image:url(art/ui2/btnmint.webp)!important}
 #nyam_adaptive_controls .nyac-button.nyac-pause{background-image:url(art/ui2/pause.webp)!important;font-size:0!important;color:transparent!important}
 #nyam_adaptive_controls .nyac-button.nyac-pause *{display:none!important}
+#nyam_adaptive_controls .nyac-button:not(.nyac-summon):not(.nyac-pause){padding:10px 6px 4px!important;font-size:12.5px!important;line-height:1.08!important;letter-spacing:-.2px}
+#nyam_adaptive_controls .nyac-button:not(.nyac-summon) small,#nyam_adaptive_controls .nyac-button:not(.nyac-summon) span+span{font-size:11px!important}
+#nyam_adaptive_controls .nyac-panel:not(.nyac-hud){background:linear-gradient(160deg,rgba(22,42,76,.9),rgba(12,24,46,.9))!important;border:2px solid rgba(233,196,106,.8)!important;box-shadow:0 0 0 2px rgba(10,20,40,.5),0 6px 16px rgba(0,0,0,.3)!important}
+#nyam_adaptive_controls .nyac-panel:not(.nyac-hud),#nyam_adaptive_controls .nyac-panel:not(.nyac-hud) *:not(.nyac-button):not(.nyac-button *){color:#eef3ff!important}
 #nyam_adaptive_controls .nyac-button[disabled],#nyam_adaptive_controls .nyac-button.is-disabled{filter:grayscale(.6) brightness(.85)}
 `;
   (document.head || document.documentElement).appendChild(st);

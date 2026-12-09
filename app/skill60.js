@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   if (root.NyamSkill60) return;
-  const api = root.NyamSkill60 = {version:'skill60-r2', installed:false};
+  const api = root.NyamSkill60 = {version:'skill60-r2-thumb-r1', installed:false};
   const READY_AT=20, CD=9, RADIUS=90, MULT=1.8, STUN=.8, BOSS_STUN=.25;
   const runs=new WeakMap();
   const hud=root.NyamAdaptiveControls;
@@ -96,41 +96,71 @@
     if(!l?.supported||!l.controls)return null;
     const c=l.controls,reg=l.regions||{},grip=l.handedControls?.mode==='grip';
     if(!['summon','skill','recipe','more'].every(k=>valid(c[k])))return null;
-    const gap=6;let p={};
+    const gap=8, secondary=48, hand=l.handedControls?.hand||l.hand||'right',left=hand==='left';
+    const safe=l.safeBounds||l.viewport;
+    const mirror=(r,box)=>rect(box.x+box.width-(r.x-box.x)-r.width,r.y,r.width,r.height);
+    const row=(p,names,x,y,w,h)=>{const unit=(w-gap*(names.length-1))/names.length;names.forEach((k,i)=>p[k]=rect(x+i*(unit+gap),y,unit,h))};
+    let p={};
     if(grip&&l.orientation==='landscape'){
-      const a=c.skill,b=c.recipe,rail=l.handedControls.hand==='right'?reg.leftOperations:reg.rightOperations;
-      if(!rail||b.y-48-gap<rail.y)return null;
-      p={summon:c.summon,skill60:rect(a.x,a.y+4,a.width,a.height-4),recipe:b,more:c.more,skill:rect(b.x,b.y-48-gap,b.width,48)};
-    }else if(grip){
-      const lo=[c.recipe,c.more].sort((a,b)=>a.x-b.x),w=(right(lo[1])-lo[0].x-gap*2)/3;
-      if(w<44)return null;
-      const order=l.handedControls.hand==='left'?['more','skill','recipe']:['recipe','skill','more'];
-      p={summon:c.summon,skill60:rect(c.skill.x,c.skill.y+4,c.skill.width,c.skill.height-4)};
-      order.forEach((k,i)=>p[k]=rect(lo[0].x+i*(w+gap),lo[0].y,w,lo[0].height));
+      const dominant=left?reg.leftOperations:reg.rightOperations,other=left?reg.rightOperations:reg.leftOperations;
+      if(!dominant||!other)return null;
+      const base=Math.min(bottom(dominant),bottom(other)),sy=base-64,by=sy-gap-secondary;
+      p.summon=rect(dominant.x,sy,dominant.width,64);
+      p.skill60=rect(other.x,base-56,other.width,56);
+      p.skill=rect(other.x,by,other.width,secondary);
+      if(dominant.width>=2*secondary+gap)row(p,left?['more','recipe']:['recipe','more'],dominant.x,by,dominant.width,secondary);
+      else{p.recipe=rect(dominant.x,by,dominant.width,secondary);p.more=rect(dominant.x,by-gap-secondary,dominant.width,secondary)}
+      if(p.more.y<dominant.y||p.skill.y<other.y)return null;
     }else if(l.orientation==='landscape'){
       const o=reg.operations;if(!o)return null;
-      const x=o.x+8,w=o.width-16,base=reg.tabbar?reg.tabbar.y-8:bottom(o)-8,small=(w-gap*2)/3;
-      const y=base-56-6-50-6-44;
-      if(small<44)return null;
-      if(y>=o.y+8+32+6){
-        p={summon:rect(x,base-56,w,56),skill60:rect(x,base-112,w,50),recipe:rect(x,y,small,44),skill:rect(x+small+gap,y,small,44),more:rect(x+2*(small+gap),y,small,44)};
-        const info=reg.operationsInfo;p.info=info?rect(info.x,info.y,info.width,Math.min(info.height,y-6-info.y)):null;
-      }else{
-        // Compact rail: use the existing two action rows, not the arena or tabs.
-        const top=Math.min(c.summon.y,c.recipe.y),end=Math.max(bottom(c.skill),bottom(c.more));
-        const h=end-top-44-gap,sw=(w-gap)*.53,kw=w-gap-sw;
-        if(h<46||kw<44)return null;
-        p={summon:rect(x,top,sw,h),skill60:rect(x+sw+gap,top+1,kw,h-2),
-          recipe:rect(x,end-44,small,44),skill:rect(x+small+gap,end-44,small,44),more:rect(x+2*(small+gap),end-44,small,44)};
-      }
+      const x=o.x+8,w=o.width-16,base=bottom(o)-8;
+      // The two most frequent actions share the lowest row. No frequent control is
+      // pushed upward just to keep a full-width summon button.
+      const lowY=base-64,upperY=lowY-gap-secondary;
+      const top=reg.tabbar?bottom(reg.tabbar)+gap:o.y+8;
+      if((w-2*gap)/3<secondary||upperY<top+32+gap)return null;
+      const sw=(w-gap)*.54,kw=w-gap-sw;
+      p.summon=rect(x+kw+gap,lowY,sw,64);
+      p.skill60=rect(x,lowY+4,kw,56);
+      row(p,['recipe','skill','more'],x,upperY,w,secondary);
+      if(left)for(const k of ['summon','skill60','recipe','skill','more'])p[k]=mirror(p[k],rect(x,0,w,1));
+      p.info=rect(x,top,w,Math.min(160,upperY-gap-top));
+    }else if(grip){
+      const lo=[c.recipe,c.more].sort((a,b)=>a.x-b.x),x=lo[0].x,w=right(lo[1])-x;
+      const y=Math.min(...lo.map(r=>r.y)),base=Math.max(bottom(c.summon),bottom(c.skill));
+      if((w-2*gap)/3<secondary||base-56-y<secondary+gap)return null;
+      p.summon=rect(c.summon.x,base-64,c.summon.width,64);p.skill60=rect(c.skill.x,base-56,c.skill.width,56);
+      row(p,left?['more','skill','recipe']:['recipe','skill','more'],x,base-64-gap-secondary,w,secondary);
     }else{
-      const a=[c.summon,c.recipe,c.skill,c.more].sort((a,b)=>a.x-b.x),x=a[0].x,w=right(a[3])-x,pg=w<252?4:gap,extra=w-5*44-4*pg;
-      if(extra<8)return null;
-      const sw=44+extra*.55,kw=44+extra*.45,h=a[0].height;
-      const entries=[['summon',sw,h],['skill60',kw,h-2],['recipe',44,h],['skill',44,h],['more',44,h]];
-      let at=x;for(const [k,ww,hh] of entries){p[k]=rect(at,a[0].y+(h-hh)/2,ww,hh);at+=ww+pg}
+      const o=reg.operations;if(!o)return null;
+      const x=o.x+8,w=o.width-16,base=bottom(o)-8;
+      if(w>=5*secondary+4*gap){
+        const extra=w-5*secondary-4*gap,sw=secondary+extra*.55,kw=secondary+extra*.45;
+        const entries=[['recipe',secondary,56],['skill',secondary,56],['more',secondary,56],['skill60',kw,56],['summon',sw,64]];
+        let at=x;for(const [k,ww,hh] of entries){p[k]=rect(at,base-hh,ww,hh);at+=ww+gap}
+      }else{
+        const upper=base-64-gap-secondary,top=bottom(reg.operationsInfo)+gap;
+        if(upper<top||(w-2*gap)/3<secondary)return null;
+        const sw=(w-gap)*.54,kw=w-gap-sw;
+        p.summon=rect(x+kw+gap,base-64,sw,64);p.skill60=rect(x,base-56,kw,56);
+        row(p,['recipe','skill','more'],x,upper,w,secondary);
+      }
+      if(left)for(const k of ['summon','skill60','recipe','skill','more'])p[k]=mirror(p[k],rect(x,0,w,1));
     }
-    return ['summon','skill60','recipe','skill','more'].every(k=>valid(p[k]))?p:null;
+    const names=['summon','skill60','recipe','skill','more'];
+    const all=names.map(k=>p[k]);
+    if(!all.every(r=>valid(r)&&r.width>=48-1e-6&&r.height>=48-1e-6))return null;
+    const inside=(r,o)=>!o||(r.x>=o.x-1e-6&&r.y>=o.y-1e-6&&right(r)<=right(o)+1e-6&&bottom(r)<=bottom(o)+1e-6);
+    const disjoint=(a,b,g=0)=>right(a)+g<=b.x+1e-6||right(b)+g<=a.x+1e-6||bottom(a)+g<=b.y+1e-6||bottom(b)+g<=a.y+1e-6;
+    for(let i=0;i<all.length;i++){
+      if(!inside(all[i],safe)||!disjoint(all[i],reg.arena,0)||!disjoint(all[i],reg.hud,0))return null;
+      if(grip&&l.orientation==='landscape'){if(!inside(all[i],reg.leftOperations)&&!inside(all[i],reg.rightOperations))return null}
+      else if(reg.operations&&!inside(all[i],reg.operations))return null;
+      for(let j=i+1;j<all.length;j++)if(!disjoint(all[i],all[j],gap))return null;
+      for(const k of ['history','help','speed','pause'])if(c[k]&&!disjoint(all[i],c[k],gap))return null;
+      if((p.info||reg.operationsInfo)&&!disjoint(all[i],p.info||reg.operationsInfo,gap))return null;
+    }
+    return p;
   }
   function restore(){for(const [el,props] of moved){for(const [k,v,priority] of props){if(v)el.style.setProperty(k,v,priority);else el.style.removeProperty(k)}}moved.clear();layoutApplied=null;layoutKey='';if(button)button.hidden=true;buttonRun=null;const layer=doc.getElementById('nyam_adaptive_controls');if(layer)layer.removeAttribute('data-skill60');}
   function place(el,r,remember=true){if(!el||!r)return;if(remember&&!moved.has(el))moved.set(el,['left','top','width','height'].map(k=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]));for(const [k,v] of Object.entries({left:r.x,top:r.y,width:r.width,height:r.height}))if(el.style.getPropertyValue(k)!==v+'px'||el.style.getPropertyPriority(k)!=='important')el.style.setProperty(k,v+'px','important')}
@@ -151,6 +181,7 @@
     if(!p||!layer||layer.hidden){if(layoutApplied)restore();return result}
     mount(layer);preload(!!(typeof M!=='undefined'&&M.lowfx));layer.setAttribute('data-skill60','1');buttonRun=run();button.hidden=false;
     for(const k of ['summon','recipe','skill','more'])place(doc.getElementById('nyac_'+k),p[k]);
+    for(const k of ['history','help'])if(layout.controls[k])place(doc.getElementById('nyac_'+k),layout.controls[k]);
     if(p.info)place(layer.querySelector('.nyac-info'),p.info);place(button,p.skill60,false);button.classList.toggle('skill60-compact',p.skill60.width<80);title.textContent=p.skill60.width<80?'광역':'광역 공격';layoutApplied=p;layoutKey=key;paint();return result;
   };
   const css=doc.createElement('style');css.textContent=`

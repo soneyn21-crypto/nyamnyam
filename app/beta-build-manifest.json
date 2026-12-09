@@ -55,7 +55,8 @@
   "v40 web-claude: 07 UI부 전투 HUD 부품(소환 버튼·보조 버튼·민트 버튼·일시정지) 전투 화면 적용",
   "v41 web-claude: 맵 표시명 모험 지명화(15 브랜드부 R01: 딸기 여명언덕~별빛과일 왕성), 표시명만 변경",
   "v42 web-claude: goals-r1.js — 첫 목표(10R 보스) 안내, 10라운드마다 목표 달성·다음 목표, 보스 4초 전 예고(리서치 R01 적용)",
-  "2026-12-09 v43 home-skin R3: 홈 패널 네이비 유리·할 일 빨간 점·전투력 숫자 가독성"
+  "2026-12-09 v43 home-skin R3: 홈 패널 네이비 유리·할 일 빨간 점·전투력 숫자 가독성",
+  "2026-12-09 v44 엄지 배치 R1(11 개발부): 조합·기술·더보기 하단 48px, 전투력·방법 상단 / 전투 오른쪽 패널 네이비, 버튼 글자 여백"
  ],
  "script_order": [
   "<inline>",
@@ -129,8 +130,8 @@
    "sha256": "af87fc55dbccfbc3429820818572f6cd5d79c4899ae0de675658dcef3a6fbbb6"
   },
   "adaptive-layout.js": {
-   "bytes": 10072,
-   "sha256": "4ffc1a56be8226ce2cac9edf371283f97014c6b5208b00d2598e22475c3dad45"
+   "bytes": 10918,
+   "sha256": "a2668c908b0173a7ad89a3cd3a082ebc6494e4bbed9891c210325c800ae22fbc"
   },
   "assetlink.js": {
    "bytes": 8827,
@@ -1009,8 +1010,8 @@
    "sha256": "f5f2ac7b6fb17cfd2f45378ee0ccce74c4f4fb7a87cbfab4e9e8d8fbc904f74c"
   },
   "skill60.js": {
-   "bytes": 15212,
-   "sha256": "40dd6667c37f8c7677f28e23a85dcdc978f7b30b4546efaa6b8760bcdb17dbdd"
+   "bytes": 17398,
+   "sha256": "5cecf99cb25634d3f584ed4544789cacfdd6efebc8bc190f12f1a47ad068c08f"
   },
   "enemy-motion-r2.js": {
    "bytes": 5053,
@@ -1065,8 +1066,8 @@
    "sha256": "3bfc293e622f1b0b990a6135d18872e48e435d2891317824386a4f0be4ef3083"
   },
   "field-skin.js": {
-   "sha256": "23b9b3f700c04e8875360e6a365fc7ac70d5b7504c0d60f32d2ab5bdeefd23a2",
-   "bytes": 6888
+   "sha256": "1173a688d3d8519bc3a7c9913acf4f36b8458c10ebe1ec30b9a3a6724f139f18",
+   "bytes": 7642
   },
   "goals-r1.js": {
    "sha256": "6ca1ceceb4cfe6514536d44ce0d5b07669dd84a9745d9d7458b6c33621e79d6c",

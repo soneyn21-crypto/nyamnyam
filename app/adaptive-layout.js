@@ -8,7 +8,7 @@
   else root.NyamDefenseLayout = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 'adaptive-layout-r2';
+  const VERSION = 'adaptive-layout-r2-thumb-r1';
   const WORLD = Object.freeze({ x: 0, y: 58, width: 400, height: 374 });
   const MARGIN = 8, GAP = 8, HUD_HEIGHT = 48, MIN_TARGET = 44;
   const MIN_LANDSCAPE_ARENA = 240, RAIL_MIN = 180, RAIL_MAX = 248;
@@ -39,6 +39,8 @@
     ['top', 'right', 'bottom', 'left'].forEach(k => {
       insets[k] = number(givenInsets[k] == null ? 0 : givenInsets[k], 'insets.' + k, false);
     });
+    const hand = o.hand == null ? 'right' : o.hand;
+    if (!['right','left'].includes(hand)) throw new RangeError('hand must be right or left.');
     const requestedNav = o.navigation == null ? 'auto' : o.navigation;
     if (!['auto', 'expanded', 'collapsed'].includes(requestedNav)) {
       throw new RangeError('navigation must be auto, expanded or collapsed.');
@@ -52,6 +54,7 @@
       version: VERSION, units: 'css-px', supported: true, reason: null,
       orientation: landscape ? 'landscape' : 'portrait',
       viewportOrientation: width >= height ? 'landscape' : 'portrait',
+      hand, handedControls: {hand, mode:'thumb-rail'},
       viewport: rect(0, 0, width, height), insets, safeBounds: safe,
       regions: { hud: null, hudStatus: null, arena: null, operations: null, operationsInfo: null, tabbar: null },
       controls, anchors: {},
@@ -92,20 +95,23 @@
       const canExpand = inner.height >= 64 + GAP + gridHeight + GAP + MIN_TARGET;
       expanded = requestedNav === 'auto' ? canExpand : expanded && canExpand;
       const tabHeight = expanded ? MIN_TARGET : 0;
-      const tab = expanded ? rect(inner.x, bottom(inner) - tabHeight, inner.width, tabHeight) : null;
-      const actionBottom = tab ? tab.y - GAP : bottom(inner);
+      const tab = expanded ? rect(inner.x, inner.y, inner.width, tabHeight) : null;
+      const actionBottom = bottom(inner);
       const gridY = actionBottom - gridHeight, cellWidth = (inner.width - GAP) / 2;
-      controls.summon = rect(inner.x, gridY, cellWidth, actionHeight);
-      controls.recipe = rect(inner.x + cellWidth + GAP, gridY, cellWidth, actionHeight);
-      controls.skill = rect(inner.x, gridY + actionHeight + GAP, cellWidth, actionHeight);
-      controls.more = rect(inner.x + cellWidth + GAP, gridY + actionHeight + GAP, cellWidth, actionHeight);
-      result.regions.operationsInfo = rect(inner.x, inner.y, inner.width, Math.min(160, gridY - GAP - inner.y));
+      controls.skill = rect(inner.x, gridY, cellWidth, actionHeight);
+      controls.more = rect(inner.x + cellWidth + GAP, gridY, cellWidth, actionHeight);
+      controls.recipe = rect(inner.x, gridY + actionHeight + GAP, cellWidth, actionHeight);
+      controls.summon = rect(inner.x + cellWidth + GAP, gridY + actionHeight + GAP, cellWidth, actionHeight);
+      const infoY=tab?bottom(tab)+GAP:inner.y;
+      result.regions.operationsInfo = rect(inner.x, infoY, inner.width, Math.min(160, gridY - GAP - infoY));
       result.regions.operations = ops;
       result.regions.arena = arena;
       result.regions.tabbar = tab;
     } else {
-      const infoHeight = 36, actionHeight = 56;
-      const compactHeight = GAP * 2 + infoHeight + GAP + actionHeight;
+      const infoHeight = 36, actionHeight = 64;
+      const twoRows = body.width-2*GAP < 5*48+4*GAP;
+      const actionBlock = actionHeight+(twoRows?48+GAP:0);
+      const compactHeight = GAP * 2 + infoHeight + GAP + actionBlock;
       const expandedHeight = compactHeight + GAP + MIN_TARGET;
       const canExpand = body.height - expandedHeight - GAP >= 160;
       expanded = requestedNav === 'auto' ? safe.height >= 740 && canExpand : expanded && canExpand;
@@ -119,15 +125,19 @@
       const extra = inner.width - MIN_TARGET * 4 - GAP * 3;
       const actionWidths = [MIN_TARGET + extra / 2,
         MIN_TARGET + extra / 6, MIN_TARGET + extra / 6, MIN_TARGET + extra / 6];
+      const actionY=bottom(inner)-actionHeight;
       let x = inner.x;
       ['summon', 'recipe', 'skill', 'more'].forEach((key, i) => {
-        controls[key] = rect(x, inner.y + infoHeight + GAP, actionWidths[i], actionHeight);
+        controls[key] = rect(x, actionY, actionWidths[i], actionHeight);
         x += actionWidths[i] + GAP;
       });
-      result.regions.operationsInfo = rect(inner.x, inner.y, inner.width, infoHeight);
+      const tab=expanded?rect(inner.x,inner.y,inner.width,MIN_TARGET):null;
+      const infoY=tab?bottom(tab)+GAP:inner.y;
+      result.regions.operationsInfo = rect(inner.x, infoY, inner.width, infoHeight);
       result.regions.operations = ops;
       result.regions.arena = arena;
-      result.regions.tabbar = expanded ? rect(inner.x, bottom(inner) - MIN_TARGET, inner.width, MIN_TARGET) : null;
+      result.regions.tabbar = tab;
+      result.thumbTwoRows=twoRows;
     }
     if (expanded) {
       const tab = result.regions.tabbar, tabWidth = (tab.width - GAP) / 2;
@@ -139,6 +149,12 @@
       foldedActions: expanded ? [] : ['history', 'help'],
       forcedCollapse: requestedNav === 'expanded' && !expanded
     };
+    // Mirror only operation/arena geometry, never HUD or world coordinates.
+    if (hand==='left') {
+      const flip=r=>r&&rect(safe.x+safe.width-(r.x-safe.x)-r.width,r.y,r.width,r.height);
+      for(const k of ['summon','recipe','skill','more','history','help'])controls[k]=flip(controls[k]);
+      for(const k of ['operations','operationsInfo','tabbar','arena'])result.regions[k]=flip(result.regions[k]);
+    }
     const arena = result.regions.arena;
     const scale = Math.min(arena.width / WORLD.width, arena.height / WORLD.height);
     const display = rect(arena.x + (arena.width - WORLD.width * scale) / 2,
