@@ -585,7 +585,8 @@ function playAiTurn(run) {
 function spawn(run) {
   const id = waveEnemy(run.wave, run.spawned++);
   const type = enemyTypes[id];
-  const health = Math.round((35 + 10 * run.wave ** 1.38) * type.health);
+  const early = run.wave <= 5 ? .55 + .09 * run.wave : 1; // 대표 지시 20261210: 초반 라운드는 튜토리얼 연장선, 난이도 완화
+  const health = Math.round((35 + 10 * run.wave ** 1.38) * type.health * early);
   const node = document.createElement('div');
   node.className = `enemy ${id}`;
   node.title = type.name;
