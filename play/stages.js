@@ -31,13 +31,16 @@ function stageEnemy(s,w,i,original){
  return stageTypes[deck[(i+l-1)%deck.length]];
 }
 function stageHealth(s,type){
- if(!stageActive(s))return 1;
+ // Owner-approved opening ramp: 64/73/82/91/100%, without weakening bosses or later worlds.
+ const wave=Math.max(1,Math.min(5,Number(s.wave)||1));
+ const opening=(s.stageNo===1&&(s.levelNo||1)===1&&type!=='boss')?[.64,.73,.82,.91,1][wave-1]:1;
+ if(!stageActive(s))return opening;
  const w=s.stageNo,l=s.levelNo||1;
  // Keep early pressure close to orchard; compensate for armor density later.
  const base=(s.economy==='fixed'
   ?[0,1,.97,.89,1.12,1.03,.88,.88,.96,.85,.88]
   :[0,.91,1,.84,1.09,1.09,.78,.96,.88,.87,.89])[w];
- return (type==='boss'?1:base)*(1+.003*(w-1)+.005*(l-1));
+ return opening*(type==='boss'?1:base)*(1+.003*(w-1)+.005*(l-1));
 }
 function stageTick(s){
  if(!stageActive(s))return;
