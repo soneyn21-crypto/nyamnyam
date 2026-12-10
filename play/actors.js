@@ -34,8 +34,15 @@ const strikeLoads=new Map();
 function warmStrike(key){
  if(!strikeSheets.has(key)||strikeAtlas.get(key)||typeof Image==='undefined')return;
  const old=strikeLoads.get(key),now=performance.now();
- if(old&&(old.pending||old.attempt>=3||now<old.retryAt))return;
- const state={attempt:(old?.attempt||0)+1,pending:true,retryAt:Infinity};
+ // A stalled image request must not block attacks for the whole session.
+ if(old?.pending){
+  if(now-old.startedAt<8000)return;
+  old.pending=false;
+  old.retryAt=now+(old.attempt===1?1000:4000);
+  return;
+ }
+ if(old&&(old.attempt>=3||now<old.retryAt))return;
+ const state={attempt:(old?.attempt||0)+1,pending:true,retryAt:Infinity,startedAt:now};
  strikeLoads.set(key,state);
  strikeAtlas.set(key,null);
  let image;
