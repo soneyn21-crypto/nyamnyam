@@ -6,13 +6,16 @@ import {
 const $ = id => document.getElementById(id);
 const ui = Object.fromEntries([
   'best', 'wave', 'boss-label', 'enemy-count', 'coins', 'grid', 'enemies', 'effects',
-  'battle-note', 'preview', 'hand', 'slots', 'roll', 'reroll', 'rerolls', 'cook',
+  'battle-note', 'hold-note', 'preview', 'hand', 'slots', 'roll', 'reroll', 'rerolls', 'cook',
   'defeat', 'result-text', 'restart',
 ].map(id => [id, $(id)]));
 const BEST_KEY = 'fdrp_best_wave';
 const MAX_ENEMIES = 40;
 const COIN_REWARD = 5;
 const MAX_REROLLS = 2;
+const MAX_HELD = 4;
+const HOLD_COST = 3;
+const REPEAT_TAP_MS = 250;
 const WAVE_SECONDS = 15;
 const WAITING = '재료를 돌려 첫 요리를 준비하세요.';
 
@@ -54,11 +57,7 @@ const slots = Array.from({ length: 5 }, (_, index) => {
   symbol.setAttribute('aria-hidden', 'true');
   const label = document.createElement('span');
   node.append(symbol, label);
-  node.addEventListener('click', () => {
-    if (state.wave < 2 || state.phase !== 'ready') return;
-    state.held[index] = !state.held[index];
-    renderKitchen();
-  });
+  node.addEventListener('click', () => toggleHold(index));
   return { node, symbol, label };
 });
 
@@ -73,7 +72,7 @@ function reset() {
     phase: 'empty', wave: 1, active: false, over: false, cooked: false, coins: 0,
     elapsed: 0, spawned: 0, enemies: [], units: Array(cells.length).fill(null),
     items: Array(slots.length).fill(null), held: Array(slots.length).fill(false),
-    spinning: new Set(), rerolls: MAX_REROLLS, selected: null, pending: null, hand: null,
+    holdTapTimes: Array(slots.length).fill(-Infinity), spinning: new Set(), rerolls: MAX_REROLLS, selected: null, pending: null, hand: null,
   };
   drag = null;
   ignorePointerClickUntil = 0;
@@ -90,9 +89,34 @@ function renderCounters() {
   ui.best.textContent = best || '—';
   ui.wave.textContent = state.wave;
   ui.coins.textContent = state.coins;
+  renderReroll();
   ui['enemy-count'].textContent = state.enemies.length;
   ui['enemy-count'].parentElement.classList.toggle('danger', state.enemies.length >= 30);
   ui['boss-label'].hidden = state.wave % 5 !== 0 && !state.enemies.some(enemy => enemy.id === 'boss');
+}
+
+const heldCount = () => state.held.filter(Boolean).length;
+const holdCost = () => heldCount() * HOLD_COST;
+
+function toggleHold(index) {
+  if (state.over || state.wave < 2 || state.phase !== 'ready') return;
+  const now = performance.now();
+  if (now - state.holdTapTimes[index] < REPEAT_TAP_MS) return;
+  state.holdTapTimes[index] = now;
+  if (!state.held[index] && heldCount() >= MAX_HELD) {
+    ui['hold-note'].textContent = '한 번에 최대 4개까지 고정할 수 있어요.';
+    return;
+  }
+  if (!state.held[index] && state.coins < holdCost() + HOLD_COST) {
+    ui['hold-note'].textContent = '재료를 더 고정할 코인이 부족해요.';
+    return;
+  }
+  state.held[index] = !state.held[index];
+  renderKitchen();
+}
+
+function renderReroll() {
+  ui.reroll.disabled = state.over || state.phase !== 'ready' || !state.rerolls || state.coins < holdCost();
 }
 
 function renderSlots() {
@@ -102,7 +126,7 @@ function renderSlots() {
     const spinning = state.spinning.has(index);
     const [name, icon] = ingredients[item] ?? ['빈 칸', '·'];
     symbol.textContent = spinning ? '↻' : icon;
-    label.textContent = spinning ? '돌리는 중' : name;
+    label.textContent = spinning ? '돌리는 중' : state.held[index] ? `🔒 ${name}` : name;
     node.setAttribute('aria-label', `${index + 1}번 칸, ${label.textContent}`);
     if (canHold) node.setAttribute('aria-pressed', state.held[index]);
     else node.removeAttribute('aria-pressed');
@@ -127,7 +151,9 @@ function renderKitchen() {
   ui.rerolls.textContent = `${state.rerolls}/${MAX_REROLLS}`;
   ui.roll.disabled = state.over || state.phase !== 'empty' || state.cooked;
   ui.cook.disabled = state.over || state.phase !== 'ready';
-  ui.reroll.disabled = ui.cook.disabled || !state.rerolls || state.held.every(Boolean);
+  ui['hold-note'].hidden = !advanced || state.phase !== 'ready';
+  ui['hold-note'].textContent = `고정 ${heldCount()}/${MAX_HELD} · 다시 돌릴 때 ${holdCost()}코인 (칸당 ${HOLD_COST})`;
+  renderReroll();
 }
 
 function renderBoard() {
@@ -160,7 +186,12 @@ async function roll(reroll) {
   if (state.over) return;
   if (reroll ? ui.reroll.disabled : ui.roll.disabled) return;
   const run = state;
-  if (reroll) run.rerolls--;
+  if (reroll) {
+    if (run.phase !== 'ready' || !run.rerolls || run.coins < holdCost()) return;
+    run.rerolls--;
+    run.coins -= holdCost();
+    renderCounters();
+  }
   run.hand = null;
   const indices = run.items.map((_, index) => index).filter(index => !run.held[index]);
   run.phase = 'rolling';
@@ -178,6 +209,7 @@ async function roll(reroll) {
   }
   run.hand = evaluateHand(run.items);
   run.phase = 'ready';
+  run.holdTapTimes.fill(-Infinity);
   renderKitchen();
   showHandEffect();
   if (!run.active) ui['battle-note'].textContent = '요리를 누른 뒤 빛나는 칸에 유닛을 배치하세요.';

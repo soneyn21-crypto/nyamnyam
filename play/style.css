@@ -112,11 +112,13 @@ h1 { color: #ffe5a7; font-size: clamp(1.45rem, 6vw, 2.5rem); font-weight: 400; l
 .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .slot {
   display: grid; justify-items: center; align-content: center; gap: 4px;
-  min-height: clamp(63px, 17vw, 88px); padding: 5px 2px;
+  touch-action: manipulation; min-height: clamp(63px, 17vw, 88px); padding: 5px 2px;
   border: 1px solid #8c8865; border-radius: 9px;
   color: #31251b; background: linear-gradient(#fff1d1, #dabb84);
   font-size: clamp(.72rem, 3vw, 1rem); line-height: 1;
 }
+#hold-note { margin-top: 8px; color: var(--mint); font-size: .9rem; }
+.slot > span { pointer-events: none; }
 .slot:disabled { opacity: 1; }
 .slot .symbol { font: 1.65em/1.1 system-ui, sans-serif; }
 .slot.held { background: linear-gradient(#e4f9d2, #a7d3a8); border-color: #edffca; box-shadow: inset 0 0 0 2px #659468; }
