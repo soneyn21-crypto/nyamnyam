@@ -42,3 +42,12 @@ body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field::b
 @media (orientation:landscape) and (max-height:380px) {
  #field #stageScenery {display:none}
 }
+
+/* Stage art layering and low-density decoration */
+/* Keep the terrain underneath the actual combat elements in all browsers. */
+#field::before {z-index:-1}
+#field #grid {z-index:1}
+#field #enemies {position:absolute;inset:0;pointer-events:none;z-index:3}
+#field .enemy.boss {z-index:4}
+/* Keep the original foliage crop subdued on the inner shoulders. */
+#field #stageScenery span {opacity:.45}
