@@ -388,7 +388,7 @@ function queuePose(s,i,u,target){
  const [x,y]=pos(target.d);
  let poses=pendingPoses.get(s);
  if(!poses){poses=new Map();pendingPoses.set(s,poses)}
- poses.set(i,{i,uid:u.uid,id:u.id,target:target.uid,x,y,time:s.time});
+ poses.set(i,{i,uid:u.uid,id:u.id,grade:u.grade,target:target.uid,x,y,time:s.time});
 }
 const reducedHits=new Map();
 function clearReducedHits(){
@@ -417,9 +417,9 @@ function syncPoses(s,motion){
   activePoses.clear();
   return;
  }
- const same=p=>s.board[p.i]?.uid===p.uid&&s.board[p.i]?.id===p.id;
+ const same=p=>s.board[p.i]?.uid===p.uid&&s.board[p.i]?.id===p.id&&s.board[p.i]?.grade===p.grade;
  for(const [i,p] of activePoses){
-  if(!same(p)||p.animation.playState==='finished'||p.animation.playState==='idle'){
+  if(!same(p)||p.animation.effect?.target?.isConnected===false||p.animation.playState==='finished'||p.animation.playState==='idle'){
    p.animation.cancel();activePoses.delete(i);
   }
  }
