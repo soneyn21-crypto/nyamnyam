@@ -417,11 +417,22 @@ body #field #grid .cell:focus-visible{outline:2px solid #063f6b;outline-offset:-
  100%{opacity:0}
 }
 
-/* Opaque battlefield backing (LAB34): retain painted layers and prevent page bleed. */
+/* Opaque battlefield backing (LAB34): keep the original painted layers and clip compositing to the board. */
 #field {
  background-color:#a8bc69;
  isolation:isolate;
+ overflow:hidden;
+ contain:paint;
+ background-clip:border-box;
 }
-body[data-field-skin=garden] #field {
+body[data-stage]:not([data-stage="1"]) #field::before {
+ background-color:#a8bc69;
+}
+body[data-field-skin=garden] #field,
+body[data-stage][data-field-skin=garden] #field {
  background-color:#99bc58;
+}
+/* The garden mask intentionally reveals the opaque field underneath. */
+body[data-stage][data-field-skin=garden] #field::before {
+ background-color:transparent;
 }
