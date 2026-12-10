@@ -676,17 +676,35 @@ const LEGACY_HERO_IDS=['demeter','hermes','anubis','fire','storm','ice','team'];
 function createHeroRoster(initial=['loki']){const owned=new Set(initial.filter(id=>HERO_IDS.includes(id)));return {has:id=>id==='none'||owned.has(id),list:()=>HERO_IDS.filter(id=>owned.has(id)),recruit(id){if(!HERO_IDS.includes(id)||owned.has(id))return false;owned.add(id);return true},active:id=>owned.has(id)?id:'none'}}
 const HERO_SAVE_KEY='nyamnyam.play.heroes.v1';
 function decodeHeroSave(raw){try{const data=JSON.parse(raw);if(!data||data.version!==1||!Array.isArray(data.owned))return null;return data}catch{return null}}
-let heroSaveStatus='local';
-function readHeroSave(){try{return decodeHeroSave(localStorage.getItem(HERO_SAVE_KEY))}catch{heroSaveStatus='session';return null}}
+let heroSaveStatus='local',heroRaw=null,heroBlocked=false,heroSaveQueue=Promise.resolve(),heroPending=0;
+function readHeroSave(){try{heroRaw=localStorage.getItem(HERO_SAVE_KEY);const data=decodeHeroSave(heroRaw);if(heroRaw!==null&&!data){heroBlocked=true;heroSaveStatus='session'}return data}catch{heroBlocked=true;heroSaveStatus='session';return null}}
+function heroSaveMessage(){return heroSaveStatus==='pending'?'영웅 기록 저장 중':heroSaveStatus==='local'?'영웅 기록: 기기 저장 처리됨':'영웅 기록 저장 불가 · 현재 실행에서만 유지'}
+function setHeroSaveStatus(status){heroSaveStatus=status;if(typeof document!=='undefined')for(const n of document.querySelectorAll?.('[data-hero-save-status]')||[])n.textContent=heroSaveMessage()}
 const savedHeroes=readHeroSave();
 const heroRoster=createHeroRoster(['loki',...(savedHeroes?.owned||[])]);
 function restoreHeroGrowth(core,record){if(!record||typeof record!=='object')return core;const st=core.st;st.xp=Number.isFinite(record.xp)?Math.max(0,Math.min(540,Math.floor(record.xp))):0;st.enabled=record.enabled===true;
 for(const k of ['power','skill','cooldown']){const n=record.invest?.[k];if(Number.isFinite(n))st.invest[k]=Math.max(0,Math.min(6,core.points(),Math.floor(n)))}
 for(const item of core.items)if(item.level<=core.level()&&record.equipped?.[item.slot]===item.id)st.equipped[item.slot]=item.id;return core}
 function growthFor(id){if(!heroProfiles.has(id))heroProfiles.set(id,restoreHeroGrowth(heroGrowthCore(),HERO_IDS.includes(id)&&heroRoster.has(id)?savedHeroes?.profiles?.[id]:null));return heroProfiles.get(id)}
-function saveHeroProgress(){try{const profiles={};for(const id of LEGACY_HERO_IDS)if(savedHeroes?.owned?.includes(id)&&savedHeroes.profiles?.[id])profiles[id]=savedHeroes.profiles[id];for(const id of heroRoster.list()){if(heroProfiles.has(id))profiles[id]=heroProfiles.get(id).st;else if(savedHeroes?.profiles?.[id])profiles[id]=restoreHeroGrowth(heroGrowthCore(),savedHeroes.profiles[id]).st}
-localStorage.setItem(HERO_SAVE_KEY,JSON.stringify({version:1,owned:[...heroRoster.list(),...LEGACY_HERO_IDS.filter(id=>savedHeroes?.owned?.includes(id))],active:heroRoster.active($('heroJob')?.value||'none'),profiles}));heroSaveStatus='local';return true}catch{heroSaveStatus='session';return false}}
-function heroSaveLabel(){return heroSaveStatus==='local'?'이 기기에 영웅 보유·장비·성장·출전 저장 · 계정 연동 없음':'기기 저장 불가 · 현재 세션만 유지';}
+function snapshotHeroProgress(){const profiles={};for(const id of LEGACY_HERO_IDS)if(savedHeroes?.owned?.includes(id)&&savedHeroes.profiles?.[id])profiles[id]=savedHeroes.profiles[id];for(const id of heroRoster.list()){if(heroProfiles.has(id))profiles[id]=heroProfiles.get(id).st;else if(savedHeroes?.profiles?.[id])profiles[id]=restoreHeroGrowth(heroGrowthCore(),savedHeroes.profiles[id]).st}
+return JSON.stringify({version:1,owned:[...heroRoster.list(),...LEGACY_HERO_IDS.filter(id=>savedHeroes?.owned?.includes(id))],active:heroRoster.active($('heroJob')?.value||'none'),profiles})}
+function saveHeroProgress(){
+ // Without an exclusive writer, never replace a possibly valuable existing record.
+ const locks=typeof navigator!=='undefined'?navigator.locks:null;
+ if(heroBlocked||!locks?.request){setHeroSaveStatus('session');return Promise.resolve(false)}
+ let next;try{next=snapshotHeroProgress()}catch{setHeroSaveStatus('session');return Promise.resolve(false)}
+ heroPending++;setHeroSaveStatus('pending');
+ const write=async()=>{let ok=false;try{
+  ok=await locks.request(HERO_SAVE_KEY,{mode:'exclusive'},()=>{
+   if(heroBlocked)return false;
+   if(localStorage.getItem(HERO_SAVE_KEY)!==heroRaw){heroBlocked=true;return false}
+   localStorage.setItem(HERO_SAVE_KEY,next);heroRaw=next;return true;
+  });
+ }catch{ok=false}
+ heroPending--;setHeroSaveStatus(heroPending>0?'pending':ok?'local':'session');return ok};
+ heroSaveQueue=heroSaveQueue.then(write,write);return heroSaveQueue;
+}
+function heroSaveLabel(){return heroSaveMessage()+' · 계정 연동 없음';}
 const heroGrowth=new Proxy({}, {get(_,key){return growthFor($('heroJob')?.value||'none')[key]}});
 function effectiveHeroStats(id,enabled,recipeLab,stats){return id!=='none'&&enabled&&!recipeLab?stats:{power:1,skill:1,cooldown:45,interval:1.5,duration:8}}
 
@@ -782,18 +800,25 @@ function strategyCommit(s,choice){
  if(c.id==='pandora')c.contract={id:q.key,end:s.time+25};
  c.strategyUsed=true;c.casts++;return true;
 }
+// Bind paid futures to the exact hand and match which generated them.
+const strategyFutureReceipts=new WeakMap();
 function strategyFuture(s){
  if(!strategyReady(s)||s.chef.id!=='chronos')return null;
- const original=s.hand.slice(),held=s.hold.slice();
+ const original=s.hand.slice(),held=s.hold.slice(),chef=s.chef;
  if(!reroll(s))return null;
- const a=s.hand,b=original.map((m,i)=>held.includes(i)?m:drawMat(s));
- s.chef.strategyUsed=true;s.chef.casts++;
- return {a,b};
+ const hand=s.hand,a=hand.slice(),b=original.map((m,i)=>held.includes(i)?m:drawMat(s));
+ const q=Object.freeze({a:Object.freeze(a),b:Object.freeze(b)});
+ strategyFutureReceipts.set(q,{owner:s,chef,hand,held});
+ chef.strategyUsed=true;chef.casts++;
+ return q;
 }
 function strategyFuturePick(s,q,which){
- if(!q||!['a','b'].includes(which)||s.hand!==q.a||s.status!=='live'||!s.chef?.strategyUsed||s.chef.id!=='chronos')return false;
- if(which==='b')s.hand=q.b.slice();else s.hand=q.a.slice();
- return true;
+ if(!q||!['a','b'].includes(which)||s.status!=='live')return false;
+ const receipt=strategyFutureReceipts.get(q);
+ if(!receipt||receipt.owner!==s||receipt.chef!==s.chef||s.chef?.id!=='chronos'||!s.chef.strategyUsed)return false;
+ const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+ if(s.hand!==receipt.hand||!same(s.hand,q.a)||!same(s.hold,receipt.held)){strategyFutureReceipts.delete(q);return false}
+ strategyFutureReceipts.delete(q);s.hand=q[which].slice();return true;
 }
 function strategyAuto(s){
  if(!strategyReady(s))return false;
@@ -815,7 +840,7 @@ function strategyOpen(){
  if(c.id==='chronos'){
   const q=strategyFuture(owner);if(!q)return;
   const label=(key,h)=>{const profile=RECIPE_LAB?combatProfile(owner):undefined;const recipes=options({...owner,hand:h}).slice().sort((a,b)=>handRecipeScore(owner,b,h,profile)-handRecipeScore(owner,a,h,profile)),best=recipes[0];return '<span class="futureLabel">'+key+' · '+rank(h)[0]+'</span><span class="futureCards">'+h.map((m,i)=>'<span class="futureMaterial'+(owner.hold.includes(i)?' held':'')+'">'+ingredientArt(m)+'<small>'+M[m][0]+'</small></span>').join('')+'</span><small>'+(best?'추천 '+best.name+' · G'+cookGrade(best,h):'조리 후보 없음')+'</small>'};
-  dialog('크로노스 · 두 미래','<p>재공급 비용 1회 지불 완료. 금색 테두리는 고정 재료입니다. A 또는 B 중 하나를 선택하세요.</p>',[[label('A',q.a),()=>{strategyFuturePick(owner,q,'a');close()},'strategyFutureChoice'],[label('B',q.b),()=>{strategyFuturePick(owner,q,'b');close()},'strategyFutureChoice']]);return;
+  dialog('크로노스 · 두 미래','<p>재공급 비용 1회 지불 완료. 금색 테두리는 고정 재료입니다. A 또는 B 중 하나를 선택하세요.</p>',[[label('A',q.a),()=>{if(player!==owner)return;strategyFuturePick(owner,q,'a');close()},'strategyFutureChoice'],[label('B',q.b),()=>{if(player!==owner)return;strategyFuturePick(owner,q,'b');close()},'strategyFutureChoice']]);return;
  }
  const rows=strategyChoices(owner).map(q=>[q.label,()=>{if(player===owner&&strategyCommit(owner,q)){$('hint').textContent=CHEF_JOBS[c.id].skill+' 발동';}close()},'strategyTargetChoice']);rows.push(['취소',close]);
  const help={midas:'5초간 공격 중단 후 45초간 피해 +20%. 합성으로 소비하면 효과가 사라지며, 숙성 중에는 취소할 수 있습니다.',pandora:'선택한 계약의 조건에 해당하는 요리몬만 25초간 피해 +4%. 조건에 맞는 유닛을 추가 배치해도 적용됩니다.',anansi:'인접한 다른 역할 두 마리의 피해 +10%, 12초 지속. 멀리 이동하거나 합성으로 소비하면 연결이 종료됩니다.'};
@@ -1514,7 +1539,7 @@ function finish(){
  const tokensBefore=collectionLab.state.tokens;let heroXP=0;if(!tutorialActive&&!RECIPE_LAB){collectionLab.matchReward(player,battleOutcome());heroXP=growthFor(player.chef?.id||'none').award(player,battleOutcome());if(heroXP>0)saveHeroProgress()}const tokensEarned=collectionLab.state.tokens-tokensBefore;const tokenReceipt=RECIPE_LAB||tutorialActive?'':'<p class="small">'+(tokensEarned>0?'이번 판 장보기 토큰 +'+tokensEarned:'이번 판 장보기 토큰 지급 없음')+' · '+collectionLab.saveLabel()+'</p>';
  const sec=Math.floor(player.time+1e-8);
  const elapsed=Math.floor(sec/60)+'분 '+sec%60+'초';
- const stats=player.board.filter(Boolean),roleSet=new Set(stats.map(u=>dish(u.id).role)),topGrade=Math.max(0,...stats.map(u=>u.grade));const summary=(heroXP?'<p class="small">지휘관 경험치 +'+heroXP+' · Lv.'+growthFor(player.chef?.id||'none').level()+'</p>':'')+'<p class="small">이번 판: 남은 요리몬 '+stats.length+'마리 · 역할 '+roleSet.size+'종 · 최고 G'+topGrade+' · 실제 합성 '+player.merges+'회</p>';const body=summary+tokenReceipt+'<div class="resultSheet"><strong>'+player.wave+'웨이브 · '+elapsed+' · '+(player.economy==='kill'?'처치 보상':'단계 보상')+'</strong>'+resultRow(player,'내 전장')+(mode==='ai'?resultRow(ai,'AI 전장'):'')+'</div>';
+ const stats=player.board.filter(Boolean),roleSet=new Set(stats.map(u=>dish(u.id).role)),topGrade=Math.max(0,...stats.map(u=>u.grade));const summary=(heroXP?'<p class="small">'+(CHEF_JOBS[player.chef.id]?.name||'영웅')+' 경험치 +'+heroXP+' · Lv.'+growthFor(player.chef.id).level()+' · <span data-hero-save-status>'+heroSaveMessage()+'</span></p>':'')+'<p class="small">이번 판: 남은 요리몬 '+stats.length+'마리 · 역할 '+roleSet.size+'종 · 최고 G'+topGrade+' · 실제 합성 '+player.merges+'회</p>';const body=summary+tokenReceipt+'<div class="resultSheet"><strong>'+player.wave+'웨이브 · '+elapsed+' · '+(player.economy==='kill'?'처치 보상':'단계 보상')+'</strong>'+resultRow(player,'내 전장')+(mode==='ai'?resultRow(ai,'AI 전장'):'')+'</div>';
  if(tutorialActive){dialog('연습 종료','<p>연습 결과는 저장하지 않습니다.</p>',[['로비로',()=>{tutorialActive=false;close();showHome()},'primary']]);return}if(RECIPE_LAB){dialog('확장 요리 시험 종료',body+'<p>시험 전투에서는 장보기 토큰이 지급되지 않으며, 단계·칭호도 저장되지 않습니다.</p>',[['로비로',selectMode,'primary']]);return}if(mode==='solo'){worldJourney.result(player,body);resultReaction();return}
  dialog(resultTitle(),body,[['다시 플레이',()=>{close();reset()},'primary'],['홈',selectMode]]);resultReaction();
 }
@@ -2116,7 +2141,7 @@ else if(!owned){right.append(el('h3','영입 필요'),el('p','영입 후 장비 
  }
 }
 else if(tab==='equip'&&job.value==='none'){right.append(el('h3','장비'),el('p','먼저 영웅을 선택하세요.'))}else if(tab==='equip'){right.append(el('h3','장비 장착'),el('p','레벨이 오르면 무료 장비가 열립니다.'),growthToggle(),button('추천 장비 장착',()=>{heroGrowth.autoEquip();saveHeroProgress();redraw()}));for(const [slot,label] of heroGrowth.slots){const group=el('details');group.dataset.gearSlot=slot;group.open=openGear.has(slot);group.append(el('summary',label+' · '+(heroGrowth.items.find(i=>i.id===heroGrowth.st.equipped[slot])?.name||'미장착')));group.ontoggle=()=>{if(!group.isConnected)return;if(group.open)openGear.add(slot);else openGear.delete(slot)};for(const i of heroGrowth.items.filter(i=>i.slot===slot)){const equipped=heroGrowth.st.equipped[slot]===i.id;const b=button(i.name+' · '+itemText(i)+(L<i.level?' · Lv.'+i.level+' 해금':equipped?' · 장착 중 (해제)':' · 장착'),()=>{openGear.add(slot);requestedGear=slot;if(heroGrowth.equip(i.id))saveHeroProgress();redraw()});b.disabled=L<i.level;b.setAttribute('aria-pressed',String(heroGrowth.st.equipped[slot]===i.id));group.append(b)}right.append(group)}}
-else{right.append(el('h3',({pet:'펫',mount:'탈것',wing:'날개'})[tab]),el('p','획득·장착 기능 준비 중'))}layout.append(left,center,right);d.append(layout,el('small','무료 영입 체험 · '+heroSaveLabel()+' · 출전 변경은 다음 전투부터 적용'));if(tab==='equip'&&requestedGear){const slot=requestedGear;requestedGear=null;const target=Array.from(right.querySelectorAll('details')).find(x=>x.dataset.gearSlot===slot);target?.querySelector('summary')?.focus({preventScroll:true});if(target)right.scrollTop=Math.max(0,target.offsetTop-right.offsetTop);}}
+else{right.append(el('h3',({pet:'펫',mount:'탈것',wing:'날개'})[tab]),el('p','획득·장착 기능 준비 중'))}layout.append(left,center,right);const saveNote=el('small','무료 영입 체험 · 출전 변경은 다음 전투부터 적용 · '),saveStatus=el('span',heroSaveMessage());saveStatus.dataset.heroSaveStatus='';saveNote.append(saveStatus);d.append(layout,saveNote);if(tab==='equip'&&requestedGear){const slot=requestedGear;requestedGear=null;const target=Array.from(right.querySelectorAll('details')).find(x=>x.dataset.gearSlot===slot);target?.querySelector('summary')?.focus({preventScroll:true});if(target)right.scrollTop=Math.max(0,target.offsetTop-right.offsetTop);}}
 const openHero=(all)=>{if($('homeScreen').hidden||$('playMenu').hidden)return;catalogMode=all;picker=all;tab='job';job.value=heroRoster.active(active.value);if(job.value==='none')job.value=heroRoster.list()[0]||'none';requestedGear=null;openGear.clear();redraw();if(!d.open)d.showModal()};$('heroOpen').onclick=()=>openHero(false);$('heroRecruitOpen').onclick=()=>openHero(true);syncHeroLobby();
 })();
 
