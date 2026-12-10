@@ -382,7 +382,7 @@ function spinStrip(slot,food,index,result,ms){
   const frames=Array.from({length:count},(_,j)=>(index*5+j*7)%M.length);
   frames.push(result);
   // Translate downward, ending on the real result at the top of the strip.
-  belt.innerHTML=frames.reverse().map(m=>'<span>'+piece(m)+'</span>').join('');
+  belt.innerHTML=frames.reverse().map(m=>'<span>'+(typeof ingredientArt==='function'?ingredientArt(m):piece(m))+'</span>').join('');
   viewport.append(belt);
   food.append(viewport);
   strips.set(slot,viewport);
@@ -417,7 +417,7 @@ function announceRank(level,h,still){
     faces.append(set);
     for(const n of group){
       const face=document.createElement('span');
-      face.innerHTML=piece(n);
+      face.innerHTML=(typeof ingredientArt==='function'?ingredientArt(n):piece(n));
       set.append(face);
       if(!still)animateReel(face,[
         {opacity:0,transform:'translateY(-5px) scale(.65)'},
@@ -468,7 +468,7 @@ function rankImpact(level,groups,still){
 function revealHand(){
   silenceReels();
   const h=player.hand;if(!h)return;
-  const key=rankKey(h);const level=({straight:2,flush:3,royal:5})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
+  const key=rankKey(h);const level=({straight:2,flush:3,royal:5,straightFlush:5})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
   const groups=[...new Set(h)].map(x=>slots.filter((_,j)=>h[j]===x)).filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
   // Exchange mutates one position in place. A draw/reroll replaces the array.
   const exchanging=previousHand===h && previousValues.some((value,i)=>value!==h[i]);
