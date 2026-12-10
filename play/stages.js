@@ -39,7 +39,13 @@ function stageHealth(s,type){
  const base=(s.economy==='fixed'
   ?[0,1,.97,.89,1.12,1.03,.88,.88,.96,.85,.88]
   :[0,.91,1,.84,1.09,1.09,.78,.96,.88,.87,.89])[w];
- return opening*(type==='boss'?1:base)*(1+.003*(w-1)+.005*(l-1));
+ // Keep introductory stage, tutorial and AI rules intact. Progression is mode-specific.
+ const progress=Math.max(0,Math.min(1,((w-1)+(l-1))/18));
+ const lab=typeof RECIPE_LAB!=='undefined'&&RECIPE_LAB;
+ const solo=typeof mode!=='undefined'&&mode==='solo'&&!(typeof tutorialActive!=='undefined'&&tutorialActive);
+ const factor=solo?progress*(s.economy==='fixed'?(lab?.70:.10):(lab?.25:-.10)):0;
+ const pressure=type==='boss'?1+factor*(.5+.5*progress):1+factor*(.10+.50*progress)*Math.max(0,(wave-2)/3);
+ return opening*(type==='boss'?1:base)*(1+.003*(w-1)+.005*(l-1))*pressure;
 }
 function stageTick(s){
  if(!stageActive(s))return;
@@ -60,7 +66,8 @@ function stageTick(s){
   for(let k=0;k<count;k++){spawn(s,kind==='rush'?'fast':kind==='swarm'?'split':'armor');s.enemies.at(-1).d=boss.d+.015*k}
  }
 }
-function stageArmor(s,e){return e.type==='boss'&&s.time<e.shellUntil ? .45 : E[e.type].armor}
+function stageArmor(s,e){const base=e.type==='boss'&&s.time<e.shellUntil?.45:E[e.type].armor;const shred=s.time<(e.shredUntil||0)?Math.min(.25,Math.max(0,e.armorShred||0)):0;return base+(1-base)*shred}
+function applyArmorShred(s,e,strength){if(e.hp<=0)return;const live=s.time<(e.shredUntil||0);if(!live||strength>=(e.armorShred||0)){e.armorShred=Math.min(.25,strength);e.shredUntil=s.time+2}}
 function stageCue(s){
  if(!stageActive(s))return '';
  const boss=s.enemies.find(e=>e.type==='boss'&&e.hp>0);
