@@ -33,17 +33,22 @@ jobs:
                 if(!response?.ok())throw Error('HTTP '+response?.status());
                 const html=await response.text();
                 console.log('PATCH_MARKERS',html.includes('function protectedMerge'),html.includes('function battleAdvice'));
-                if(!html.includes('function protectedMerge')||!html.includes('function battleAdvice'))throw Error('Deployed HTML missing latest patch markers');
+                if(!html.includes('function pokerChasePlans'))throw Error('Deployed HTML missing poker15');
                 await page.locator('#guest').click({timeout:20000});
                 await page.locator('#tutorialStart').click();
-                await page.locator('#roll').click();
+                await page.locator('#quickDraw').click();
                 await page.locator('#cook').click();
                 await page.waitForFunction(()=>document.querySelector('#cookreceipt')?.textContent.includes('G'),{},{timeout:10000});
-                await page.locator('#roll').click();
+                await page.locator('#quickDraw').click();
                 await page.locator('#cook').click();
                 await page.locator('#suggestPairs button').first().click();
                 await page.waitForFunction(()=>document.querySelector('#cookreceipt')?.textContent.includes('합성')||document.querySelector('#cookreceipt')?.textContent.includes('소환'),{},{timeout:10000});
                 console.log('PASS',url,'guest, tutorial, two cooks, merge',await page.locator('#cookreceipt').innerText());
+                if(recipeLab){
+                  const sample=await page.evaluate(()=>{tutorialActive=false;const cases=[[0,0,3,1,10],[3,3,4,5,27],[3,3,4,4,4],[0,3,1,10,2],[15,16,17,0,10]];const actual=cases.map(rankKey);const test={hand:[0,0,0,1,8],hold:[0,1,2,3],coins:50,wave:1,status:'live',economy:'kill',extraReroll:0,rerollCount:0};return {actual,plans:pokerChasePlans(test)};});
+                  if(sample.actual.join(',')!=='pairStraight,pairFlush,fullFlush,fourStep,royal'||!sample.plans.some(p=>p.key==='4,1'&&p.slot===4))throw Error('Rank/hold assertion '+JSON.stringify(sample));
+                  console.log('POKER15 PASS',JSON.stringify(sample));
+                }
               } catch(e) {failures++;console.error('FAIL',recipeLab,e.message);}
               if(errors.length){failures++;console.error('PAGE ERRORS',errors);}
               await page.close();
