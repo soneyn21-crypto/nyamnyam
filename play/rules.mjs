@@ -115,6 +115,19 @@ export function mergedUnit(source, target) {
   return { ...target, grade: target.grade + 1, bonus: Math.max(source.bonus, target.bonus), cooldown: 0 };
 }
 
+export const STAGE_ATTEMPTS = 3;
+export const STAGE_COIN_GRANT = 6;
+export const HOLD_COST = 3;
+export const SUPPLY_COST = 3;
+
+export function supplyPrice(mode, first, held = 0) {
+  return (mode === 'kills' && !first ? SUPPLY_COST : 0) + held * HOLD_COST;
+}
+
+export function supplyAvailable(mode, attempts, coins, price) {
+  return (mode === 'kills' || attempts > 0) && coins >= price;
+}
+
 export const enemyTypes = {
   normal: { name: '일반', health: 1, speed: .26, armor: 1, regen: 0 },
   fast: { name: '빠름', health: .72, speed: .42, armor: 1, regen: 0 },

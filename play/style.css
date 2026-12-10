@@ -168,3 +168,7 @@ h1 { color: #ffe5a7; font-size: clamp(1.45rem, 6vw, 2.5rem); font-weight: 400; l
 .recipe-book ul { list-style: none; padding: 0; margin-bottom: 0; }
 .recipe-book li { display: flex; align-items: center; gap: 8px; padding-block: 3px; }
 .recipe-book img { width: 34px; height: 34px; object-fit: contain; }
+
+.run-setting { display: flex; align-items: center; gap: 8px; margin: 8px 4px; color: var(--mint); }
+.run-setting select { min-height: 44px; font: inherit; color: inherit; background: #172f29; }
+#supply-note { margin-top: 8px; color: var(--mint); font-size: .9rem; }

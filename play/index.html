@@ -16,8 +16,15 @@
         <p class="edition">냠냠디펜스 · 베타</p>
         <h1>레시피 포커 디펜스</h1>
       </div>
-      <p class="record">최고 웨이브 <strong id="best">—</strong></p>
+      <p class="record">이번 접속 최고 웨이브 <strong id="best">—</strong></p>
     </header>
+
+    <label class="run-setting">재화 모드
+      <select id="economy">
+        <option value="stage">단계별 확정 공급</option>
+        <option value="kills">몬스터 처치 재화</option>
+      </select>
+    </label>
 
     <section class="battle" aria-label="전투">
       <div class="battle-bar">
@@ -49,6 +56,7 @@
         </div>
         <div id="joker-slots" class="actions" hidden></div>
       </section>
+      <p id="supply-note"></p>
       <p id="hold-note" role="status" hidden></p>
       <div class="actions">
         <button id="roll" type="button">돌리기</button>
