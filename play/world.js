@@ -197,9 +197,27 @@ const worldJourney=(()=>{
   el('worldTitle').textContent=worn?'〈'+tales[worn-1][1]+'〉':'';
   el('worldTitle').hidden=!worn;
  }
+ const realmMeta=[["풍요의 왕국","검은 밀랍","데메테르 · 로키","속사 · 광역"],["덩굴의 기록관","조작된 장부","로키 · 아난시","광역 · 연쇄"],["태초의 뿌리","마른 샘","아난시","방어 무시"],["황금 왕국의 변경","식은 오븐","마이다스","감속 · 속사"],["폭풍의 항로","항구 봉쇄","토르 · 헤르메스","광역 · 감속"],["신들의 대장간","봉인의 대장간","헤파이스토스","방어 무시"],["금단의 봉인지","밀수 항로","판도라","보스 집중"],["망자의 교역로","향신료의 거래","아누비스","감속 · 방어 무시"],["영원한 겨울","얼어붙은 증거","스카디 · 크로노스","방어 무시"],["신들의 왕좌","최후의 계약","아테나","복합 편성"]];
+ function renderRealmMap(w){
+  const map=el('realmMap');if(!map)return;
+  map.replaceChildren();
+  const node=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+  for(let i=1;i<=tales.length;i++){
+   const data=realmMeta[i-1],locked=i>world(frontier()),b=node('button');
+   b.type='button';b.className='realmCard';b.dataset.locked=String(locked);b.setAttribute('aria-pressed',String(i===w));
+   const picture=node('img');picture.src=scenery[i-1];picture.alt='';picture.loading='lazy';
+   const label=node('span',String(i).padStart(2,'0')+' · '+data[0]),state=node('small',owned(i)?'완료':locked?'미개방':'탐험 가능');
+   b.append(picture,label,state);b.onclick=()=>browse(i);map.append(b);
+  }
+  const selected=map.children[w-1];if(selected)map.scrollLeft=Math.max(0,selected.offsetLeft-map.offsetLeft-(map.clientWidth-selected.offsetWidth)/2);
+  const panel=el('realmDetail'),data=realmMeta[w-1];panel.replaceChildren();
+  const image=node('img');image.src=scenery[w-1];image.alt='';
+  const info=node('section');info.append(node('small','제1부 · 대균열의 서막'),node('h3',data[0]),node('p','지역: '+name(w)+' · '+data[1]),node('p','관련 영웅: '+data[2]),node('p','권장 전략: '+data[3]),node('small',w>world(frontier())?'앞선 지역을 완료하면 개방됩니다.':Math.max(0,Math.min(10,cleared-(w-1)*10))+' / 10 스테이지 완료'));
+  panel.append(image,info);
+ }
  function browse(w){
   const [food,title,intro,ending]=tales[w-1];
-  el('worldPick').value=String(w);
+  el('worldPick').value=String(w);renderRealmMap(w);
   el('worldStory').textContent=owned(w)?chapters[w-1][2]:mission(w,1);
   el('worldPrize').textContent=(owned(w)?'회수 완료 · ':'되찾을 재료 · ')+M[food][0]+' / 완주 칭호 〈'+title+'〉';
   const grid=el('worldLevels');grid.replaceChildren();
@@ -252,6 +270,7 @@ const worldJourney=(()=>{
  }
  function bind(){
   el('worldOpen').onclick=open;
+  const map=document.createElement('nav');map.id='realmMap';map.setAttribute('aria-label','세계수 원정 지역');const detail=document.createElement('div');detail.id='realmDetail';el('worldStory').before(map,detail);
   const replayButton=document.createElement('button');replayButton.type='button';replayButton.id='worldStoryReplay';replayButton.textContent='프롤로그 다시 보기';replayButton.style.minHeight='44px';replayButton.onclick=replayOpening;el('worldStory').after(replayButton);
   el('worldPick').onchange=e=>browse(Number(e.target.value));
   el('worldWear').onchange=e=>{
