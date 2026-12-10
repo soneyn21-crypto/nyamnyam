@@ -1,0 +1,199 @@
+/* Keep the button rectangle stationary. Only its non-interactive art moves. */
+:is(button, #summary, .recipesall>div, [role="button"]){
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:filter 115ms ease-out;
+}
+.tapPulse{animation:none!important}
+body :is(button,#summary,.recipesall>div,[role="button"]):not(:disabled):active{
+  transform:none!important;
+  filter:none;
+}
+body :is(button,#summary,.recipesall>div,[role="button"]).touchDown:not(:disabled),
+body :is(button,[role="button"]):focus-visible:active:not(:disabled){
+  transition-duration:22ms;
+  filter:brightness(.83) saturate(1.12)!important;
+}
+@media(prefers-reduced-motion:no-preference){
+  button>:is(.menuArt,.actionArt,.food){
+    transition:scale 115ms ease-out,translate 115ms ease-out;
+  }
+  button.touchDown:not(:disabled)>:is(.menuArt,.actionArt,.food){
+    transition-duration:22ms;
+    scale:.96;
+    translate:0 1px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body :is(button,#summary,.recipesall>div,[role="button"]),
+  body :is(button,#summary,.recipesall>div,[role="button"]).touchDown:not(:disabled),
+  body :is(button,[role="button"]):focus-visible:active:not(:disabled){
+    transition:none;
+  }
+}
+
+/* Clip only the ingredient drawing, never move the slot or its label. */
+.slot .food:has(>.rollWindow){position:relative}
+.slot .food:has(>.rollWindow)>.piece{visibility:hidden}
+.rollWindow,.rollBelt{
+  position:absolute;inset:0;display:block;pointer-events:none;
+}
+.rollWindow{overflow:hidden}
+.rollBelt>span{height:100%;display:grid;place-items:center}
+
+/* Ingredient value is independent of the duplicate count and hold state. */
+#slots .slot[data-tier="1"]{--tier:#536056;--paperTint:#f2f3ea}
+#slots .slot[data-tier="2"]{--tier:#11624f;--paperTint:#e1f5e9}
+#slots .slot[data-tier="4"]{--tier:#155293;--paperTint:#e6f1ff}
+#slots .slot[data-tier="7"]{--tier:#74329a;--paperTint:#f5e9ff}
+body:not([data-cards-skin=honey]) #slots .slot[data-tier]:not([data-tier=""]){
+ background-color:var(--paperTint);
+}
+body #slots .slot[data-tier]{
+ min-width:0;opacity:1;gap:1px;padding:4px 2px 6px;
+}
+body #slots .slot[data-tier] .food{display:flex;align-items:center;justify-content:center;line-height:1}
+body #slots .slot[data-tier] .ingredientName{
+ color:#282b21;font:normal clamp(12px,2dvh,16px)/1.12 Kitchen,sans-serif;
+ max-width:100%;overflow:hidden;text-overflow:ellipsis
+}
+body #slots button.slot[data-tier] .rarity{
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;
+ background:var(--tier);color:#fff;border-radius:7px;
+ padding:0 6px;line-height:1;font-size:clamp(11px,2dvh,15px)!important;
+ font-weight:500;font-family:Kitchen,sans-serif
+}
+body #slots .slot .rarity b{
+ font:700 clamp(18px,3.4dvh,26px)/1.1 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums
+}
+body #slots .slot[data-tier].pinned .ingredientName{
+ background:#57391c;color:#fff7d8;border-radius:4px;padding-inline:2px
+}
+body #slots .slot[data-tier].pinned:not(.held){
+ outline:2px dashed #a26410;outline-offset:-2px
+}
+body #slots button.slot[data-tier] .matchcount{
+ top:4px;right:3px;padding:1px 2px;border-radius:5px;
+ font:700 11px/1.1 system-ui,sans-serif;background:#145b47;color:white
+}
+body #slots button.slot[data-tier].match-b .matchcount{background:#834916;color:white}
+body #slots .slot:is(.match-a,.match-b) .food{margin-right:12px}
+body .layout .kitchen .summary .rankline{gap:2px 8px}
+#summary .handTags{font-size:.94em;color:#205845}
+@media(orientation:landscape) and (max-height:395px){
+ body #slots .slot[data-tier]{gap:0;padding:3px 1px 5px}
+ body #slots .slot[data-tier] .piece{width:23px;height:23px}
+ body #slots .slot .rarity b{font-size:17px}
+ body #slots button.slot[data-tier] .rarity{padding:0 4px}
+}
+@media(orientation:landscape) and (max-width:655px){
+ body #slots button.slot[data-tier] .matchcount{top:4px;right:2px;font-size:10px;padding:0 1px}
+ body #slots .slot[data-tier] .ingredientName{font-size:10px}
+ body #slots button.slot[data-tier] .rarity{gap:2px;padding:0 2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-cards-skin=honey]) #slots .slot[data-tier]:not([data-tier=""]):has(.rollWindow){background-color:#f7f2e5}
+ #slots .slot:has(.rollWindow) :is(.ingredientName,.rarity,.matchcount){visibility:hidden}
+ #slots .slot:not(:has(.rollWindow)) .rarity{animation:ingredientValueIn 185ms ease-out}
+ @keyframes ingredientValueIn{from{opacity:.58;scale:.91}to{opacity:1;scale:1}}
+}
+
+/* LAB32. Carry the illustrated lobby's wooden counter into the hand panel.
+   Crop to its unoccupied shelves. Card art, hit targets and hold logic stay intact. */
+@media screen and (forced-colors:none){
+ body .layout .panel.kitchen{
+  background:#b59d8a url(hall.webp) right center/265% auto;
+  background-blend-mode:multiply;
+  border-color:#a07340;
+  color:#fff3da;
+  box-shadow:inset 0 0 0 1px #b5874c;
+ }
+ body .layout .kitchen #jokerstatus{
+  background:#fff0cc;color:#493018;border-color:#b5874c;margin-inline:auto;
+ }
+ body .layout .kitchen #drawHint,
+ body .layout .kitchen #cookreceipt{
+  color:#fff7e0;text-shadow:0 1px 3px #150b03;
+  font-family:Kitchen,sans-serif;
+ }
+ body .layout .kitchen #drawHint{font-size:clamp(14px,3dvh,19px)}
+ body .layout .kitchen .actions{background:#302117;border-radius:10px}
+ body .layout .kitchen .actions button:not(#reroll,#cook):enabled{
+  color:#482909;background:#ffedc1;border-color:#ca9650;
+  box-shadow:inset 0 -2px #cc934c;
+ }
+ body .layout .kitchen .actions button:disabled{
+  color:#61594e;background:#e1d9c9;border-color:#8e8170;opacity:1;
+ }
+ body .layout .kitchen #slots button.slot[data-tier]:not(.held){
+  border-color:#bf9350;
+ }
+ body:not([data-cards-skin=honey]) .layout .kitchen #slots .slot[data-tier]:not(.held,.match-a,.match-b){
+  box-shadow:inset 0 0 0 1px #fff9e2,inset 0 -3px #d1af77;
+ }
+ body .layout .kitchen #summary{
+  background:#154739!important;color:#fff7df;border-color:#e0b664;
+  text-align:center;font-family:Kitchen,sans-serif;
+ }
+ body .layout .kitchen #summary .rankline b{
+  color:#fff3ca!important;font:normal clamp(15px,3.6dvh,22px)/1.08 Kitchen,sans-serif;
+ }
+ body .layout .kitchen #summary .bonus{
+  color:#ffcf66;font:normal clamp(14px,3dvh,18px)/1.1 Kitchen,sans-serif;
+ }
+ body .layout .kitchen #summary .handTags{color:#abffe0}
+ body .layout .kitchen #summary .pinstatus{color:#ffe29c}
+ body .layout .kitchen #recipes .recipe{
+  background:#fff8e7;color:#392417;border-color:#caa663;
+  box-shadow:inset 0 -2px #d6b582;
+ }
+ body .layout .kitchen #recipes .recipe.suggestBest{
+  background:#ffe69e;color:#372006;outline:2px solid #ffaf17;outline-offset:-2px;
+ }
+ body .layout .kitchen #recipes .dishInfo{
+  background:#543a24;color:#fff0c4;border-color:#ba9059;
+ }
+ body .layout .kitchen #recipes .recipe small{color:#493829}
+ body .layout .kitchen #recipes .recipe .piece{
+  width:clamp(22px,6.5dvh,40px);height:clamp(22px,6.5dvh,40px);
+  vertical-align:middle;
+ }
+ body .layout .kitchen :is(button,#summary):focus-visible{
+  outline:3px solid #57d9ff;outline-offset:-3px;
+ }
+ body .layout .kitchen #quickDraw:disabled{opacity:1;background:#ded7c7;color:#5d5241}
+ body .layout .kitchen #recipes button:disabled{opacity:.82}
+}
+@media(prefers-reduced-motion:no-preference){
+ body .layout .kitchen .recipe.touchDown .piece{scale:.95;translate:0 1px}
+}
+@media(orientation:landscape) and (max-height:430px){
+ body .layout .kitchen #recipes,#suggestPairs{scrollbar-width:none}
+ body .layout .kitchen #recipes::-webkit-scrollbar,#suggestPairs::-webkit-scrollbar{display:none}
+}
+
+/* The hand call occupies spare space beside the joker status. Zero height
+   keeps the hand, recipe row and touch targets at their original positions. */
+body .layout .kitchen>.row:has(.rankStamp){
+  display:flex;flex-wrap:nowrap;align-items:center;gap:3px;
+}
+body .layout .kitchen>.row:has(.rankStamp) #jokerstatus{margin-inline:0;flex:none}
+.rankStamp{
+  flex:1;min-width:0;height:0;position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:safe center;gap:.35em;
+  pointer-events:none;user-select:none;white-space:nowrap;
+  font:clamp(18px,4.7dvh,32px)/1 Kitchen,sans-serif;
+  color:#ffedaf;text-shadow:0 2px 1px #210d00,0 0 4px #150800;
+  container-type:inline-size;
+}
+.rankStamp strong{font-weight:normal;flex:none}
+.rankStamp2{color:#98ffde}
+.rankStamp3{color:#adeaff}
+.rankStamp4{color:#efc5ff}
+.rankStamp5,.rankStamp6{color:#ffdc60;text-shadow:0 2px 1px #361300,0 0 5px #ce5200}
+.rankFaces,.rankFaces>span,.rankFaces>span>span{display:flex;align-items:center;gap:.3em}
+.rankFaces>span{gap:0}
+body .layout .kitchen .rankFaces .piece{width:1em;height:1em;display:inline-block}
+@container(max-width:215px){.rankFaces{font-size:.72em}}
+@container(max-width:166px){.rankFaces{display:none}.rankStamp strong{font-size:min(19cqw,1em)}}

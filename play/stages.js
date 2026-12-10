@@ -1,0 +1,139 @@
+// World 1-1 and AI deliberately use the original orchard combat loop.
+const STAGE_NAMES=['','과수원','덩굴숲','정글','딸기 언덕','수박 해변','화산섬','늪지','사막','설원','별빛 궁전'];
+const worldDecks=[
+ null,
+ ['nnf','nnff','nfna','nfasp','nfasp'],
+ ['nnf','nfns','fsnf','nsfsa','sfasn'],
+ ['nfn','nafn','anfan','anfas','afnas'],
+ ['fnf','ffnf','ffsn','ffsna','fsffa'],
+ ['nnf','nffs','snfs','sfnaf','ssnff'],
+ ['fnn','afnn','afan','afafn','affas'],
+ ['nfn','nsnn','sfan','anssn','snasn'],
+ ['fnf','fnan','afnf','afanf','aafns'],
+ ['nnf','annf','nafs','asnan','ansaf'],
+ ['nff','fan','sanfn','asfnf','safas']
+];
+const stageTypes={n:'normal',p:'normal',f:'fast',s:'split',a:'armor'};
+const stagePatterns=[[],['rush','rush','rush'],['swarm','swarm','swarm'],['shell','shell','shell'],
+ ['dash','rush','dash'],['swarm','rush','swarm'],['armor','shell','armor'],['mend','swarm','mend'],
+ ['dash','armor','dash'],['shell','mend','shell'],['armor','swarm','shell']];
+const stageSkills={rush:'돌격병 증원',swarm:'분열병 증원',armor:'방패병 증원',shell:'4초 갑옷',dash:'전원 4초 가속',mend:'체력 3% 회복'};
+const stageAdvice=['','속사로 돌격병 저지','분열 무리 · 광역 추천','방패 무리 · 방어 무시 추천','돌격 무리 · 감속 추천','분열과 속도 · 광역 추천','방패 증원 · 방어 무시 추천','회복 전 보스 집중','가속 대비 감속 추천','갑옷 대비 방어 무시 추천','증원과 갑옷 · 복합 편성'];
+// Each level rotates the formation and adds a distinct reinforcement cadence.
+const stageCadence=['','n','f','n','s','f','f','s','f','a','s'];
+function stageActive(s){return !!worldDecks[s.stageNo]&&(s.stageNo!==1||s.levelNo>1)}
+function stageEnemy(s,w,i,original){
+ if(!stageActive(s))return original;
+ const deck=worldDecks[s.stageNo][w-1],l=s.levelNo||1;
+ const slot=(i+l-1)%11;
+ if(w>=2&&slot===0)return stageTypes[stageCadence[l]];
+ if(w>=3&&l>=6&&slot===5)return l===10?'armor':'fast';
+ return stageTypes[deck[(i+l-1)%deck.length]];
+}
+function stageHealth(s,type){
+ if(!stageActive(s))return 1;
+ const w=s.stageNo,l=s.levelNo||1;
+ // Keep early pressure close to orchard; compensate for armor density later.
+ const base=(s.economy==='fixed'
+  ?[0,1,.97,.89,1.12,1.03,.88,.88,.96,.85,.88]
+  :[0,.91,1,.84,1.09,1.09,.78,.96,.88,.87,.89])[w];
+ return (type==='boss'?1:base)*(1+.003*(w-1)+.005*(l-1));
+}
+function stageTick(s){
+ if(!stageActive(s))return;
+ const boss=s.enemies.find(e=>e.type==='boss'&&e.hp>0);
+ if(!boss)return;
+ const now=Math.round(s.time*10),n=s.stagePulses||0;
+ if(n>=3||now<1500+n*120)return;
+ s.stagePulses=n+1;
+ const kind=stagePatterns[s.stageNo][n],l=s.levelNo||1;
+ s.stageNotice=stageSkills[kind];s.stageNoticeUntil=s.time+2;
+ if(kind==='shell')boss.shellUntil=s.time+4;
+ else if(kind==='dash')s.dashUntil=s.time+4;
+ else if(kind==='mend'){
+  const before=boss.hp;boss.hp=Math.min(boss.max,before+boss.max*.03);
+  s.stageNotice='보스 회복 +'+Math.round(boss.hp-before);
+ }else{
+  const count=kind==='rush'?2+(l>=5)+(l===10):1;
+  for(let k=0;k<count;k++){spawn(s,kind==='rush'?'fast':kind==='swarm'?'split':'armor');s.enemies.at(-1).d=boss.d+.015*k}
+ }
+}
+function stageArmor(s,e){return e.type==='boss'&&s.time<e.shellUntil ? .45 : E[e.type].armor}
+function stageCue(s){
+ if(!stageActive(s))return '';
+ const boss=s.enemies.find(e=>e.type==='boss'&&e.hp>0);
+ if(!boss)return s.bossSpawn?'보스 처치 · 남은 적 정리':stageAdvice[s.stageNo];
+ if(s.time<boss.shellUntil)return '갑옷 '+Math.ceil(boss.shellUntil-s.time)+'초 · 방어 무시 유효';
+ if(s.time<s.dashUntil)return '전원 가속 '+Math.ceil(s.dashUntil-s.time)+'초';
+ if(s.time<s.stageNoticeUntil)return s.stageNotice;
+ const n=s.stagePulses||0;
+ return n>=3?'보스 기술 종료':stageSkills[stagePatterns[s.stageNo][n]]+'까지 '+Math.max(0,Math.ceil(150+n*12-s.time-1e-7))+'초';
+}
+function assignStage(a,b,playMode){
+ const w=playMode==='solo'&&typeof chosenWorld==='function'?Number(chosenWorld()):1;
+ const l=playMode==='solo'&&typeof chosenLevel==='function'?Number(chosenLevel()):1;
+ a.stageNo=b.stageNo=Number.isInteger(w)&&w>=1&&w<=10?w:1;
+ a.levelNo=b.levelNo=Number.isInteger(l)&&l>=1&&l<=10?l:1;
+ if(document.body?.dataset)document.body.dataset.stage=String(a.stageNo);
+ paintStageEdges(a.stageNo,a.levelNo,playMode);
+}
+function renderStage(s){
+ const label=document.getElementById('stageWaveLabel'),cue=document.getElementById('stageCue');
+ const title=(s.stageNo||1)+'-'+(s.levelNo||1)+' 웨이브',message=stageCue(s);
+ if(label&&label.textContent!==title)label.textContent=title;
+ if(cue&&cue.textContent!==message)cue.textContent=message;
+}
+
+// Source landmarks on a normalized 240-square view of each existing painting.
+// Only the inner shoulders vary. The original route and grid remain authoritative.
+const stageLandmarks=[
+ null,
+ [[55,25],[35,15],[205,24],[22,216],[218,216]],
+ [[42,215],[191,24],[59,30],[25,223],[212,211]],
+ [[39,22],[78,21],[204,21],[28,220],[202,218]],
+ [[22,14],[222,17],[23,220],[225,221],[71,15]],
+ [[27,16],[216,18],[23,224],[218,221],[122,230]],
+ [[25,17],[211,18],[23,222],[215,220],[114,222]],
+ [[25,26],[71,21],[213,23],[185,223],[34,224]],
+ [[29,21],[78,18],[194,19],[44,218],[211,221]],
+ [[31,23],[62,19],[203,26],[30,219],[211,221]],
+ [[26,27],[63,23],[206,23],[29,221],[210,221]]
+];
+function stageEdgePlan(world,level){
+ if(world===1&&level===1)return [];
+ // Independent integer stream: rerolling or replaying cannot reshuffle the map.
+ let seed=world*257+level;
+ const pick=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed*n/4294967296)};
+ const out=[];
+ for(const side of ['left','right']){
+  const slots=[24,41,59,76],pool=stageLandmarks[world].slice();
+  const count=2+pick(2);
+  for(let i=0;i<count;i++){
+   const y=slots.splice(pick(slots.length),1)[0]+pick(5)-2;
+   const [sx,sy]=pool.splice(pick(pool.length),1)[0];
+   out.push({side,y,sx,sy,size:13+pick(5),flip:pick(2)});
+  }
+ }
+ return out;
+}
+function paintStageEdges(world,level,mode){
+ const grid=document.getElementById?.('grid');
+ if(!grid?.parentElement?.insertBefore)return;
+ document.getElementById('stageScenery')?.remove();
+ if(mode!=='solo')return;
+ const plan=stageEdgePlan(world,level);
+ if(!plan.length)return;
+ const layer=document.createElement('div');
+ layer.id='stageScenery';layer.setAttribute('aria-hidden','true');
+ for(const mark of plan){
+  const tile=document.createElement('span');
+  const center=v=>(v-24)/192*100+'%';
+  tile.style[mark.side]='11.8%';
+  tile.style.top=mark.y+'%';
+  tile.style.height=mark.size+'%';
+  tile.style.backgroundPosition=center(mark.sx)+' '+center(mark.sy);
+  tile.style.transform='translateY(-50%) scaleX('+(mark.flip?-1:1)+')';
+  layer.append(tile);
+ }
+ grid.parentElement.insertBefore(layer,grid);
+}

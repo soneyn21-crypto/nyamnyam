@@ -1,0 +1,57 @@
+#homeScreen #worldOpen{width:100%;min-height:38px;margin:0 0 6px;padding:4px 6px;font:clamp(14px,3.8dvh,20px) Kitchen;background:#fdf2d3;color:#392615}
+#worldTitle{display:block;color:#ffe08a;font:17px Kitchen;text-shadow:0 1px 3px #241404}
+#homeScreen #guestSessionNote{display:block;margin:3px 0;color:#fffcf0;font:12px/1.25 Kitchen;text-shadow:0 1px 3px #241404}
+#worldSheet{width:min(570px,93vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:#fff9e9;color:#3e2c1d;border:2px solid #aa8144;border-radius:16px;padding:12px;text-align:center;font:16px/1.3 Kitchen}
+#worldSheet::backdrop{background:#172119b8}
+#worldSheet h2{font:22px Kitchen}
+#worldSheet button,#worldSheet select{min-height:38px;font:16px Kitchen}
+#worldSheet select{max-width:100%;padding:5px;margin:3px}
+#worldSheet p{margin:5px 0;word-break:keep-all}
+#worldLevels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:7px 0}
+#worldLevels button{padding:4px;text-align:center}
+#worldLevels small{display:block;font-size:12px}
+#worldLevels button[aria-pressed=true]{background:#175d46;color:white}
+#worldSheet .piece,.journeyResult .piece,#worldOpen .piece{vertical-align:middle}
+#worldSaveNote{display:block}
+@media(orientation:landscape) and (max-height:480px){
+ #homeScreen #playMenu h2{display:none}
+ #homeScreen #playMenu #record{margin-bottom:3px;font-size:14px}
+ #homeScreen #playMenu #income{margin-bottom:5px}
+ #homeScreen #playMenu #battleSetup>label{display:none}
+ #homeScreen #playMenu~.homeTools{margin-top:6px}
+ #homeScreen #playMenu~.homeTools .menuArt{height:min(10vh,47px);width:min(10vh,47px)}
+ #worldSheet{padding:7px;font-size:14px}
+ #worldSheet p{margin:2px 0}
+}
+#homeScreen #worldTitle{grid-column:1/-1}
+@media(orientation:landscape) and (max-height:480px){
+ #homeScreen #playMenu #battleSetup:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:5px}
+ #homeScreen #playMenu #battleSetup .choices{grid-column:1/-1}
+ #homeScreen #playMenu #battleSetup #income{margin:0;min-width:0;padding:3px;font-size:14px;min-height:38px}
+ #homeScreen #playMenu #worldOpen{margin:0;padding:3px;min-width:0;font-size:14px}
+ #worldSheet #worldCount+br{display:none}
+ #worldCount{margin-right:12px}
+ #worldSheet .sheetHead button,#worldSheet select{min-height:32px;padding:3px}
+ #worldLevels{margin:4px 0}
+ #worldLevels button{padding:1px}
+}
+
+/* Keep the entire illustration in view. Extend only the scenery at the edges. */
+#boot{isolation:isolate;background:url(load.webp) right center/cover no-repeat;box-sizing:border-box;place-items:center;padding:0 2vw 0 62vw}
+#boot::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:url(load.webp) left center/contain no-repeat;mask-image:linear-gradient(to right,black min(66vw,113dvh),transparent min(100vw,177dvh));-webkit-mask-image:linear-gradient(to right,black min(66vw,113dvh),transparent min(100vw,177dvh))}
+#boot :is(span,button){text-align:center;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.2}
+#boot button{font-size:clamp(15px,4.6dvh,24px)!important;padding:10px 14px!important}
+@media(orientation:portrait){#boot{padding:0 5vw 8vh;place-items:end center;background-size:contain;background-color:#a2d8ff}#boot::before{display:none}}
+body #homeScreen #playMenu #battleSetup .choices{align-items:stretch;gap:5px;margin:0}
+body #homeScreen #playMenu #battleSetup .choices button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0!important;height:clamp(40px,10dvh,60px);min-height:0;padding:0 2px 2px!important;line-height:1;white-space:nowrap;text-align:center;align-self:center}
+body #homeScreen #playMenu #battleSetup .choices .menuArt{display:none}
+body #homeScreen #playMenu #battleSetup :is(#income,#worldOpen){height:clamp(38px,10dvh,56px);box-sizing:border-box;text-align:center;text-align-last:center;margin:0}
+@media(orientation:landscape){
+ #boot{background:#a2d8ff}
+ #boot::after{content:"";position:absolute;inset:0 0 0 min(68vw,121dvh);z-index:-2;pointer-events:none;background:url(load.webp) right center/357.15% 100% no-repeat}
+ #boot::before{mask-image:linear-gradient(to right,black min(69vw,123dvh),transparent min(88vw,156dvh));-webkit-mask-image:linear-gradient(to right,black min(69vw,123dvh),transparent min(88vw,156dvh))}
+}
+@media(orientation:landscape) and (max-aspect-ratio:16/9){
+ #boot{background:#a2d8ff url(load.webp) center/contain no-repeat}
+ #boot::before,#boot::after{display:none}
+}

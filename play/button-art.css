@@ -1,0 +1,26 @@
+/* Nine-slice artwork follows the existing hit box. Keep the painted bevel
+   below the label, and preserve high contrast when the artwork is offline. */
+body :is(#homeScreen #guest,#soloStart,#aiStart,#aiSpeedStart,#quickDraw,#reroll,#cook):enabled{
+  --face:url(button-gold.webp);
+  --rim:clamp(11px,3.5dvh,17px);
+  border:2px solid transparent!important;
+  border-image:var(--face) 36% 9% 40% 9% fill / var(--rim) stretch!important;
+  background:#ffca55 content-box!important;
+  color:#392008!important;
+  text-shadow:0 1px 0 #ffedac;
+  box-shadow:none!important;
+}
+body :is(#homeScreen #aiStart,#aiSpeedStart,#cook):enabled{
+  --face:url(button-jade.webp);
+  background:#116349 content-box!important;
+  color:#fffce7!important;
+  text-shadow:0 1px 2px #103e2f,0 0 3px #12392f;
+}
+body #quickDraw:enabled{--rim:clamp(18px,6dvh,32px)}
+@media(forced-colors:active){
+  body :is(#homeScreen #guest,#soloStart,#aiStart,#aiSpeedStart,#quickDraw,#reroll,#cook):enabled{
+    border-image:none!important;
+    border-color:ButtonText!important;
+    text-shadow:none;
+  }
+}

@@ -1,0 +1,65 @@
+// Session-only preview. This ledger is never connected to combat coins or storage.
+(() => {
+  const el=id=>document.getElementById(id);
+  const items=[
+    {id:'pan',group:'tool',currency:'gold',price:300,name:'불꽃 팬',art:'<img src="pan.webp" alt="">',detail:'전투 중 조리 버튼에 불꽃 팬을 표시합니다.'},
+    {id:'pot',group:'tool',currency:'gold',price:400,name:'청옥 냄비',art:'<img src="pot.webp" alt="">',detail:'전투 중 조리 버튼에 청옥 냄비를 표시합니다.'},
+    {id:'honey',group:'cards',currency:'cash',price:200,name:'황금 재료 카드',art:'<span class="honeySample">★</span>',detail:'재료 다섯 칸에 황금 테두리를 입힙니다.'},
+    {id:'garden',group:'field',currency:'cash',price:450,name:'정원 전장',art:'<img class="gardenSample" src="village.webp" alt="">',detail:'전장 주변과 중앙 잔디를 마을 정원으로 바꿉니다. 적 이동 경로는 그대로입니다.'}
+  ];
+  const credits={gold:500,cash:300},currencyName={gold:'골드',cash:'캐시'},owned=new Set(),equipped={};
+  let tab='gold',pending=null;
+  const money=(value,key)=>value.toLocaleString('ko-KR')+' '+currencyName[key];
+  function status(message){el('shopStatus').textContent=message}
+  function renderShop(){
+    for(const key of ['gold','cash']){
+      el(key+'Tab').setAttribute('aria-pressed',String(key===tab));
+      el(key+'Balance').textContent=money(credits[key],key);
+    }
+    el('topUp').textContent='체험 '+money(500,tab)+' 받기';
+    const worn=items.filter(x=>equipped[x.group]===x.id).map(x=>x.name);
+    el('wearing').textContent='현재 장착 · '+(worn.join(' / ')||'기본 외형');
+    const shelf=el('shelf');shelf.replaceChildren();
+    for(const item of items.filter(x=>x.currency===tab)){
+      const active=equipped[item.group]===item.id,have=owned.has(item.id);
+      const card=document.createElement('article');
+      card.innerHTML='<div class="productArt">'+item.art+'</div><b>'+item.name+'</b><small>'+item.detail+'</small><span>'+(active?'장착 중':have?'보유 · 미장착':'미리보기 · '+money(item.price,tab))+'</span>';
+      const b=document.createElement('button');
+      b.textContent=active?'장착 해제':have?'장착':'체험 구매';
+      b.setAttribute('aria-label',item.name+' '+b.textContent);
+      b.onclick=()=>{
+        if(pending||item.currency!==tab)return;
+        if(owned.has(item.id)){
+          const remove=equipped[item.group]===item.id;
+          equipped[item.group]=remove?'':item.id;
+          document.body.dataset[item.group+'Skin']=equipped[item.group];
+          status(item.name+(remove?' 장착을 해제했어요.':' 장착 완료. 전투에 바로 반영됩니다.'));
+          renderShop();return;
+        }
+        if(credits[tab]<item.price){
+          status(money(item.price-credits[tab],tab)+' 부족합니다. 무료 체험 잔액을 받아 주세요.');
+          el('topUp').focus();return;
+        }
+        pending={item};
+        const request=pending;
+        el('confirmName').textContent=item.name;
+        el('confirmCost').textContent=money(item.price,tab)+' 사용 · 구매 후 '+money(credits[tab]-item.price,tab);
+        const purchase=wear=>{
+          if(pending!==request||owned.has(item.id)||item.currency!==tab||credits[tab]<item.price)return;
+          credits[tab]-=item.price;owned.add(item.id);pending=null;
+          if(wear){equipped[item.group]=item.id;document.body.dataset[item.group+'Skin']=item.id}
+          el('buySheet').close();renderShop();status(item.name+(wear?' 구매와 장착을 완료했어요.':' 구매 완료. 장착을 눌러 적용하세요.'));
+        };
+        el('confirmBuy').onclick=()=>purchase(false);
+        el('confirmEquip').onclick=()=>purchase(true);
+        el('buySheet').showModal();
+      };
+      card.append(b);shelf.append(card);
+    }
+  }
+  el('buySheet').onclose=()=>{pending=null};
+  el('cancelBuy').onclick=()=>el('buySheet').close();
+  el('shopOpen').onclick=()=>{renderShop();status('처음에 체험 골드 500개와 체험 캐시 300개를 드립니다.');el('store').showModal()};
+  for(const key of ['gold','cash'])el(key+'Tab').onclick=()=>{if(pending)return;tab=key;renderShop();status('같은 종류의 외형은 하나만 장착됩니다.')};
+  el('topUp').onclick=()=>{if(pending)return;credits[tab]+=500;renderShop();status(money(500,tab)+' 무료 지급 완료.')};
+})();

@@ -1,0 +1,15 @@
+#dialog .summonPreview{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center}
+#dialog .summonPreview .piece{width:clamp(46px,17dvh,100px);height:clamp(46px,17dvh,100px)}
+#dialog .summonPreview small{display:block;margin-top:2px}
+#dialog .inspectActor{text-align:center}
+#dialog .inspectActor .piece{width:clamp(60px,26dvh,140px);height:clamp(60px,26dvh,140px)}
+#field .cell:has(.cookedActor.form3) .rank{background:#145489}
+body .layout .kitchen .recipe .summonGrade{font-weight:700;color:#194d3e}
+body .layout .kitchen .recipe .summonGrade.advanced{color:#154e89}
+@container unit (height < 29px){
+ #field .cell .name{
+  padding:0;
+  font-size:clamp(7px,17.8cqw,10px);
+  letter-spacing:-.015em;
+ }
+}

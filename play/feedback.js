@@ -1,0 +1,511 @@
+let audio;
+let audible=true;
+let timers=[];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const reelVoices=new Set();
+let reelBus, reelNoise, pulseUntil=0;
+let previousHand, previousValues;
+const reelMotion=new Set(), confirmations=new Set();
+function animateReel(node,frames,options){
+  const animation=node.animate?.(frames,options);
+  if(!animation)return;
+  reelMotion.add(animation);
+  animation.onfinish=animation.oncancel=()=>reelMotion.delete(animation);
+}
+function stopConfirmations(){
+  for(const sound of confirmations)sound.stop();
+  confirmations.clear();
+}
+function vibrateSafe(pattern){
+  try{globalThis.navigator?.vibrate?.(pattern)}catch{/* Optional on embedded browsers. */}
+}
+let rankStamp=null;
+function clearRankStamp(){
+  rankStamp?.remove();
+  rankStamp=null;
+}
+function silenceReels(){
+  clearRankStamp();
+  for(const slot of strips.keys())settleStrip(slot);
+  if(pulseUntil>Date.now())vibrateSafe(0);
+  pulseUntil=0;
+  muteReelBus();
+  timers.forEach(clearTimeout);
+  timers=[];
+  for(const animation of reelMotion)animation.cancel();
+  reelMotion.clear();
+}
+function muteReelBus(){
+  if(reelBus){
+    const now=audio.currentTime;
+    reelBus.gain.cancelScheduledValues(now);
+    reelBus.gain.setTargetAtTime(0,now,.004);
+    for(const source of reelVoices)source.stop(now+.018);
+    reelVoices.clear();
+    reelBus=null;
+  }
+
+}
+// Schedule against the audio clock so a slow frame cannot bunch the reel clicks.
+function armReels(){
+  if(!audible||!window.AudioContext)return;
+  try{
+    audio??=new window.AudioContext({latencyHint:'interactive'});
+    if(audio.state!=='running')audio.resume().catch(()=>{});
+  }catch{/* A blocked audio device must never prevent play. */}
+}
+function pulse(pattern){
+  if(!audible||reduced.matches||document.hidden||typeof navigator==='undefined'||!navigator.vibrate)return;
+  vibrateSafe(pattern);
+  pulseUntil=Date.now()+160;
+}
+function scoreReels(stops,level,hit){
+  if(!audible||!audio||document.hidden)return;
+  reelBus=audio.createGain();
+  reelBus.connect(audio.destination);
+  if(!reelNoise){
+    reelNoise=audio.createBuffer(1,Math.ceil(audio.sampleRate*.045),audio.sampleRate);
+    const data=reelNoise.getChannelData(0);
+    // A short dry card brush. Keep cosmetic randomness independent of the hand.
+    let seed=731;
+    for(let i=0;i<data.length;i++){
+      seed=(seed*16807)%2147483647;
+      data[i]=seed/1073741824-1;
+    }
+  }
+  const origin=audio.currentTime+.009;
+  function voice(ms,hz,duration,volume,shape='sine',finish=hz){
+    const time=origin+ms/1000;
+    const gain=audio.createGain();
+    let source;
+    if(shape==='brush'){
+      source=audio.createBufferSource();source.buffer=reelNoise;
+      const filter=audio.createBiquadFilter();
+      filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=.72;
+      source.connect(filter).connect(gain);
+    }else{
+      source=audio.createOscillator();source.type=shape;
+      source.frequency.setValueAtTime(hz,time);
+      source.frequency.exponentialRampToValueAtTime(finish,time+duration);
+      source.connect(gain);
+    }
+    gain.gain.setValueAtTime(0,time);
+    gain.gain.linearRampToValueAtTime(volume,time+.002);
+    gain.gain.exponentialRampToValueAtTime(.0001,time+duration);
+    gain.connect(reelBus);
+    reelVoices.add(source);
+    source.onended=()=>{reelVoices.delete(source);source.disconnect();gain.disconnect()};
+    source.start(time);source.stop(time+duration+.003);
+  }
+  const end=stops[stops.length-1]||0;
+  for(let t=0;t<end-26;t+=Math.round(29+29*t/end)){
+    voice(t,1800+t*2,.029,.11,'brush');
+    voice(t,660+t,.023,.027,'triangle',370);
+  }
+  stops.forEach((ms,i)=>{
+    voice(ms,395,.083,.16,'triangle',112);
+    voice(ms,3100,.036,.18,'brush');
+    voice(ms+5,[523,587,659,784,880][i],.098,.047);
+  });
+  if(level<=0)return;
+  if(level>=3){
+    const finish=hit+[0,0,0,178,225,290,365][level];
+    voice(finish,245,.29,.12,'triangle',82);
+    voice(finish,4300,.04,.09,'brush');
+    if(level>=4){
+      voice(finish+62,1568,.32,.036);
+      voice(finish+137,2093,.46,.025);
+    }
+  }
+  // Mark each second group with a separate low strike, then resolve rare hands
+  // to an open chord. All attacks use the same clock as the ingredient reveal.
+  if(level===2||level===4)voice(hit+145,294,.18,.12,'triangle',98);
+  if(level===3)voice(hit+178,196,.22,.10,'sine',65);
+  if(level>=4){
+    const finale=hit+[0,0,0,0,225,290,365][level];
+    const root=[0,0,0,0,294,330,392][level];
+    [1,1.25,1.5].forEach((ratio,i)=>voice(finale+i*18,root*ratio,.68,.053));
+    if(level>=5)voice(finale+155,root*4,.38,.046);
+    if(level===6)voice(finale+280,root*6,.55,.042);
+  }
+  // Two-pair and full-house accents coincide with the two highlighted groups.
+  const motifs=[[],[[0,659],[62,988]],[[0,523],[48,784],[145,659],[193,988]],
+    [[0,392],[52,523],[104,659],[178,1047]],
+    [[0,392],[40,494],[80,587],[145,784],[225,1175]],
+    [[0,330],[48,494],[96,659],[144,831],[214,988],[290,1319]],
+    [[0,262],[45,392],[90,523],[135,659],[180,784],[225,1047],[286,1319],[365,1568]]];
+  const motif=motifs[level];
+  voice(hit,245,.16,.16,'triangle',75);
+  if(level>=3)voice(hit,150,.31,.14,'sine',57);
+  motif.forEach(([offset,n],i)=>{
+    const last=i===motif.length-1;
+    voice(hit+offset,n,last ? .58 : .2,.095,'triangle');
+    voice(hit+offset,n*2.003,.105,.032);
+    if(last&&level>=3){
+      voice(hit+offset,n/2,.6,.08);
+      voice(hit+offset+24,n*.75,.46,.052);
+    }
+  });
+}
+// Session-only, opt-in original eight-bar kitchen march in D Dorian.
+// A short look-ahead keeps the beat on the audio clock, without a frame loop.
+let musicWanted=false, musicTimer=null, musicMix=null, musicStep=0, nextBeat=0;
+const musicSources=new Set();
+const kitchenBars=[
+  [38,45,53,[62,0,65,67,69,0,72,69]],
+  [36,43,52,[67,64,0,62,64,0,67,0]],
+  [43,50,59,[71,0,69,67,0,62,65,67]],
+  [38,45,53,[69,0,65,0,62,0,0,0]],
+  [41,48,57,[0,65,69,72,0,69,67,65]],
+  [36,43,52,[64,0,67,0,72,0,74,72]],
+  [43,50,59,[71,0,67,69,0,65,64,62]],
+  [38,45,53,[65,0,64,0,62,0,0,0]]
+];
+function battleMusicLabel(){
+  return '전투 음악 '+(musicWanted?(audible?'켬':'켬 · 전체 음소거'):'끔');
+}
+function toggleBattleMusic(){
+  musicWanted=!musicWanted;
+  if(musicWanted)armReels();
+  syncBattleMusic();
+}
+function stopBattleMusic(){
+  clearTimeout(musicTimer);musicTimer=null;
+  if(!musicMix)return;
+  const bus=musicMix,t=audio.currentTime;
+  bus.gain.cancelScheduledValues(t);
+  bus.gain.setTargetAtTime(0,t,.016);
+  for(const source of musicSources)source.stop(t+.08);
+  musicSources.clear();
+  musicMix=null;
+  setTimeout(()=>bus.disconnect(),200);
+}
+function playBarStep(step,t){
+  const [root,fifth,third,melody]=kitchenBars[Math.floor(step/8)%8];
+  const beat=step%8;
+  function note(midi,duration,volume,type='sine',fall=1){
+    if(!midi)return;
+    const hz=440*2**((midi-69)/12);
+    const o=audio.createOscillator(),env=audio.createGain();
+    o.type=type;
+    o.frequency.setValueAtTime(hz,t);
+    o.frequency.exponentialRampToValueAtTime(hz*fall,t+duration);
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(volume,t+.009);
+    env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    o.connect(env).connect(musicMix);
+    musicSources.add(o);
+    o.onended=()=>{musicSources.delete(o);o.disconnect();env.disconnect()};
+    o.start(t);o.stop(t+duration+.01);
+  }
+  if(beat===0||beat===4){
+    note(beat?fifth:root,.46,.047,'triangle');
+    note(50,.10,.052,'sine',.43);
+  }
+  if(beat===2||beat===6){
+    note(third,.15,.022,'triangle');note(fifth+12,.14,.017);
+  }
+  if(melody[beat]){
+    note(melody[beat],.36,.034,'triangle');
+    note(melody[beat]+12,.12,.013);
+  }
+}
+function syncBattleMusic(){
+  clearTimeout(musicTimer);musicTimer=null;
+  if(!musicWanted||!audible||document.hidden){stopBattleMusic();return}
+  const inBattle=document.getElementById('homeScreen')?.hidden &&
+    !paused&&!ended&&!modal&&!matchMedia('(orientation:portrait)').matches;
+  if(!inBattle||!audio||audio.state!=='running')stopBattleMusic();
+  else try{
+    const now=audio.currentTime;
+    if(!musicMix){
+      musicMix=audio.createGain();musicMix.connect(audio.destination);
+      nextBeat=now+.035;
+    }
+    if(nextBeat<now)nextBeat=now+.018;
+    while(nextBeat<now+.26){
+      playBarStep(musicStep,nextBeat);
+      musicStep=(musicStep+1)%64;
+      nextBeat+=30/104;
+    }
+  }catch{stopBattleMusic();musicWanted=false;return}
+  musicTimer=setTimeout(syncBattleMusic,inBattle?110:320);
+}
+globalThis.addEventListener?.('pageshow',syncBattleMusic);
+
+document.addEventListener('visibilitychange',()=>{
+  syncBattleMusic();
+  if(document.hidden){silenceReels();stopConfirmations();releaseAllControls()}
+});
+// Visual press begins on contact. Sound is reserved for a successful click.
+const touchTarget='button,#summary,.recipesall>div,[role="button"]';
+const pressedControls=new Map(), releaseTimers=new Map();
+function hasContact(el){
+  for(const press of pressedControls.values())if(press.el===el)return true;
+  return false;
+}
+function cancelRelease(el){
+  const pending=releaseTimers.get(el);
+  if(!pending)return;
+  clearTimeout(pending.timer);
+  releaseTimers.delete(el);
+}
+function clearPendingReleases(){
+  for(const el of releaseTimers.keys()){
+    cancelRelease(el);
+    if(!hasContact(el))el.classList.remove('touchDown');
+  }
+}
+function liftControl(id,immediate){
+  const press=pressedControls.get(id);
+  if(!press)return;
+  pressedControls.delete(id);
+  const {el,down}=press;
+  if(hasContact(el))return;
+  cancelRelease(el);
+  const delay=immediate?0:Math.max(0,58-(Date.now()-down));
+  if(!delay){el.classList.remove('touchDown');return}
+  const pending={};
+  releaseTimers.set(el,pending);
+  pending.timer=setTimeout(()=>{
+    // A late callback must never release a newer press on the same control.
+    if(releaseTimers.get(el)!==pending)return;
+    releaseTimers.delete(el);
+    if(!hasContact(el))el.classList.remove('touchDown');
+  },delay);
+}
+function releaseAllControls(){
+  for(const id of pressedControls.keys())liftControl(id,true);
+  clearPendingReleases();
+}
+document.addEventListener('pointerdown',e=>{
+  liftControl(e.pointerId,true);
+  const el=e.target?.closest?.(touchTarget);
+  if(!el||e.button!==0||el.disabled||el.getAttribute('aria-disabled')==='true')return;
+  cancelRelease(el);
+  el.classList.add('touchDown');
+  pressedControls.set(e.pointerId,{el,x:e.clientX,y:e.clientY,down:Date.now()});
+},{capture:true,passive:true});
+document.addEventListener('pointermove',e=>{
+  const p=pressedControls.get(e.pointerId);
+  if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10)liftControl(e.pointerId,true);
+},{capture:true,passive:true});
+document.addEventListener('pointerup',e=>liftControl(e.pointerId,false),true);
+document.addEventListener('pointercancel',e=>{
+  liftControl(e.pointerId,true);
+  clearPendingReleases();
+},true);
+document.addEventListener('scroll',releaseAllControls,{capture:true,passive:true});
+globalThis.addEventListener?.('blur',releaseAllControls);
+globalThis.addEventListener?.('pagehide',()=>{
+  stopBattleMusic();
+  releaseAllControls();silenceReels();stopConfirmations();
+});
+
+let confirmationSerial=0;
+function selectionStamp(){
+  // Compare state, not button labels. A rejected action makes no sound.
+  return [
+    typeof selected==='undefined'?null:selected,
+    typeof pinned==='undefined'?null:pinned,
+    typeof activeRecipe==='undefined'?null:activeRecipe,
+    typeof speed==='undefined'?null:speed,
+    typeof paused==='undefined'?null:paused
+  ].join('|');
+}
+document.addEventListener('click',event=>{
+  const slot=event?.target?.closest?.('#slots .slot');
+  const target=slot||event?.target?.closest?.(touchTarget);
+  // A cook, lock, detail tap or speed change can happen before the last stop.
+  // Do not cancel a committed hand's payoff. A new reveal replaces it.
+  if(slot)settleStrip(slot);
+  if(['homeButton','reset','guest','soloStart','aiStart','aiSpeedStart'].includes(target?.id))silenceReels();
+  armReels();
+  if(!target||target.disabled||target.id==='soundToggle')return;
+  const owner=player,hand=owner?.hand,cooks=owner?.cooks;
+  const before=slot?.getAttribute('aria-pressed');
+  const stamp=selectionStamp(),serial=confirmationSerial;
+  function committed(){
+    if(player!==owner||serial!==confirmationSerial||document.hidden)return;
+    if(slot){
+      const after=slot.getAttribute('aria-pressed');
+      if(player?.hand!==hand||after===before||!['true','false'].includes(after))return;
+      chime(after==='true'?784:392,.065,after==='true'?7:5);
+    }else if(owner?.cooks>cooks){
+      chime(659,.15,11,988);
+    }else if(selectionStamp()!==stamp&&player?.hand===hand){
+      chime(520,.052,5);
+    }
+  }
+  // The target's existing click handler executes first, even when it replaces
+  // the button. A nested programmatic click can confirm the same action once.
+  // Recipe-book pinning is delegated above the button and commits on bubble.
+  if(target.closest?.('.recipesall'))setTimeout(committed,0);
+  else if(target.addEventListener)target.addEventListener('click',committed,{once:true});
+  else setTimeout(committed,0);
+},true);
+document.getElementById('soundToggle').onclick=e=>{
+  audible=!audible;
+  e.currentTarget.textContent=audible?'소리 켬':'소리 끔';
+  if(audible)armReels();
+  else {muteReelBus();stopConfirmations();audio?.suspend().catch(()=>{})}
+  syncBattleMusic();
+};
+// A continuous, outcome-independent strip. No decoy stops or extra RNG calls.
+// Keep the assigned ingredient label and hit target available throughout.
+const strips=new Map();
+function settleStrip(slot){
+  const strip=strips.get(slot);
+  if(!strip)return;
+  strip.remove();
+  strips.delete(slot);
+}
+function spinStrip(slot,food,index,result,ms){
+  if(!food?.animate||typeof piece!=='function')return;
+  const count=3+index,viewport=document.createElement('span');
+  viewport.className='rollWindow';
+  viewport.setAttribute('aria-hidden','true');
+  const belt=document.createElement('span');
+  belt.className='rollBelt';
+  const frames=Array.from({length:count},(_,j)=>(index*5+j*7)%M.length);
+  frames.push(result);
+  // Translate downward, ending on the real result at the top of the strip.
+  belt.innerHTML=frames.reverse().map(m=>'<span>'+piece(m)+'</span>').join('');
+  viewport.append(belt);
+  food.append(viewport);
+  strips.set(slot,viewport);
+  animateReel(belt,[
+    {transform:'translateY(-'+(count*100)+'%)',opacity:.54},
+    {transform:'translateY(-105%)',opacity:.66,offset:.72,easing:'cubic-bezier(.12,.63,.38,1)'},
+    {transform:'translateY(0)',opacity:1}
+  ],{duration:ms,fill:'forwards'});
+}
+// Keep the callout outside the summary, whose HTML is replaced by render().
+function announceRank(level,h,still){
+  const row=document.getElementById('jokerstatus')?.parentElement;
+  if(!row)return;
+  clearRankStamp();
+  const stamp=document.createElement('span');
+  rankStamp=stamp;
+  stamp.className='rankStamp rankStamp'+level;
+  stamp.setAttribute('role','status');
+  const label=document.createElement('strong');
+  label.textContent=['','원페어','투페어','트리플','풀하우스','포카드','파이브 카드'][level];
+  stamp.append(label);
+  const faces=document.createElement('span');
+  faces.className='rankFaces';
+  faces.setAttribute('aria-hidden','true');
+  stamp.append(faces);
+  row.prepend(stamp);
+  const groups=[...new Set(h)].map(n=>h.filter(x=>x===n)).filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
+  const accents=[[],[0,62],[0,48,145,193],[0,52,104],[0,40,80,145,225],[0,48,96,144],[0,45,90,135,180]][level];
+  let i=0;
+  for(const group of groups){
+    const set=document.createElement('span');
+    faces.append(set);
+    for(const n of group){
+      const face=document.createElement('span');
+      face.innerHTML=piece(n);
+      set.append(face);
+      if(!still)animateReel(face,[
+        {opacity:0,transform:'translateY(-5px) scale(.65)'},
+        {opacity:1,transform:'translateY(1px) scale(1.16)',offset:.5},
+        {opacity:1,transform:'none'}
+      ],{duration:185,delay:accents[i++],fill:'backwards'});
+    }
+  }
+  if(!still){
+    animateReel(label,[{opacity:.35,transform:'scale(.65)'},{opacity:1,transform:'scale(1.12)',offset:.5},{transform:'none'}],{duration:180});
+    const beats=[[],[],[145],[178],[225],[214,290],[225,365]][level];
+    for(const delay of beats)animateReel(label,[{transform:'none'},{transform:'scale(1.13)',color:'#fff'},{transform:'none'}],{delay,duration:170});
+  }
+  const duration=950+level*170;
+  animateReel(stamp,[{opacity:1},{opacity:0}],{delay:duration-160,duration:160,fill:'forwards'});
+  timers.push(setTimeout(()=>{if(rankStamp===stamp)clearRankStamp()},duration));
+}
+function rankImpact(level,groups,still){
+  const summary=document.getElementById('summary');
+  const title=summary.querySelector?.('.rankline b');
+  const shade=['','#75a963','#36aa92','#328dc6','#8962bf','#d57a25','#d5a019'][level];
+  const glow='inset 0 0 0 3px '+shade;
+  const duration=350+level*58;
+  animateReel(summary,[{boxShadow:'none'},{offset:.14,boxShadow:glow,backgroundColor:'#fff4cf'},{boxShadow:'none'}],{duration});
+  if(title&&!still)animateReel(title,[
+    {transform:'translateY(2px)',color:shade},
+    {offset:.22,transform:'translateY(-2px) scale('+(1.02+.014*level)+')',color:'#7d3c0b'},
+    {transform:'none'}
+  ],{duration,easing:'ease-out'});
+  groups.forEach((group,k)=>group.forEach(slot=>{
+    const delay=k*145;
+    animateReel(slot,[
+      {boxShadow:'none'},
+      {boxShadow:glow,backgroundColor:'#ffe7a0',offset:.18},
+      {boxShadow:glow,offset:.53},
+      {boxShadow:'none'}
+    ],{duration,delay});
+    const food=slot.querySelector('.food');
+    if(!still&&food)animateReel(food,[
+      {transform:'none'},
+      {offset:.31,transform:'translateY(-3px) scale('+(1.05+.017*level)+')'},
+      {offset:.68,transform:'translateY(1px) scale(.97)'},
+      {transform:'none'}
+    ],{duration:230+level*24,delay});
+  }));
+}
+
+function revealHand(){
+  silenceReels();
+  const h=player.hand;if(!h)return;
+  const level=['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(rankKey(h));
+  const groups=[...new Set(h)].map(x=>slots.filter((_,j)=>h[j]===x)).filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
+  // Exchange mutates one position in place. A draw/reroll replaces the array.
+  const exchanging=previousHand===h && previousValues.some((value,i)=>value!==h[i]);
+  const moving=slots.filter((_,j)=>!player.hold.includes(j)&&(!exchanging||previousValues[j]!==h[j]));
+  previousHand=h;
+  previousValues=h.slice();
+  const still=reduced.matches;
+  const at=(ms,fn)=>timers.push(setTimeout(()=>{if(player.hand===h&&!document.hidden)fn()},ms));
+  let end=0;const stops=[];
+  moving.forEach((s,i)=>{
+    // The slight final hesitation is identical for every outcome.
+    end=still?i*24:180+i*80+(i>0&&i===moving.length-1?85:0);
+    stops.push(end);
+    const f=s.querySelector('.food');
+    if(!still)spinStrip(s,f,i,h[slots.indexOf(s)],end);
+    at(end,()=>{
+      settleStrip(s);
+      if(i===moving.length-1&&level<=0)pulse(8);
+      if(!still&&f)animateReel(f,[{transform:'translateY(-5px)'},{transform:'translateY(3px) scaleY(.92)'},{transform:'none'}],180);
+    });
+  });
+  const hit=end+40+level*14;
+  try{scoreReels(stops,level,hit)}catch{/* Visual results still work without a usable audio graph. */}
+  if(level<=0)return;
+  const owner=player,cooks=owner.cooks;
+  const hand=h.slice();
+  timers.push(setTimeout(()=>{
+    if(document.hidden||player!==owner||!(player.hand===h||(!player.hand&&owner.cooks>cooks)))return;
+    pulse([0,9,[8,55,9],19,[13,65,18],[15,42,23],[22,48,30]][level]);
+    announceRank(level,hand,still);
+    if(player.hand===h)rankImpact(level,groups,still);
+    else for(const slot of slots)settleStrip(slot);
+  },hit));
+}
+
+// One-shot confirmation must never interrupt a committed merge or joker choice.
+function chime(hz,length,tactile=12,endHz=hz){
+  confirmationSerial++;
+  pulse(tactile);
+  if(!audible||!audio||document.hidden)return;
+  try{
+    const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
+    o.frequency.setValueAtTime(hz,t);
+    if(endHz!==hz)o.frequency.exponentialRampToValueAtTime(endHz,t+length*.42);
+    g.gain.setValueAtTime(.001,t);
+    g.gain.exponentialRampToValueAtTime(.065,t+.009);
+    g.gain.exponentialRampToValueAtTime(.001,t+length);
+    o.connect(g).connect(audio.destination);
+    o.onended=()=>{confirmations.delete(o);o.disconnect();g.disconnect()};
+    o.start(t);o.stop(t+length);confirmations.add(o);
+  }catch{/* Sound is optional. */}
+}

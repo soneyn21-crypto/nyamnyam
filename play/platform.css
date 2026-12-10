@@ -1,0 +1,73 @@
+#homeScreen:not([hidden])~.wrap{visibility:hidden}
+#homeScreen:has(#welcome:not([hidden])) #entryTools{grid-column:1/-1;display:flex;justify-content:center;gap:5px}
+#homeScreen #welcome #entryTools button{margin:0!important;min-height:36px}
+#homeScreen #welcome .accountNotice{grid-column:1/-1;color:white;font:14px Kitchen;text-shadow:0 1px 3px #21170d;background:#2c211ac9;border-radius:10px;padding:3px}
+#boot progress{display:block;width:100%;height:5px;accent-color:#ffcd51}
+#settingsSheet,#buySheet,#store{width:min(570px,92vw);max-height:92dvh;padding:13px;background:#fffbef;color:#412e1b;border:2px solid #bd9252;border-radius:17px;text-align:center;font:17px/1.3 Kitchen;overscroll-behavior:contain}
+#settingsSheet::backdrop,#buySheet::backdrop{background:#172119b8}
+#settingsSheet button,#store button,#buySheet button{min-height:40px;font:16px Kitchen}
+#settingsSheet [hidden],#store [hidden]{display:none!important}
+.sheetHead{display:grid;grid-template-columns:64px 1fr 64px;align-items:center}
+.sheetHead h2{grid-column:2;margin:0}
+.sheetHead button{width:100%}
+.settingsGrid,#shelf,.balances,.shopTabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#settingsSheet small,#store small,#buySheet small{display:block;word-break:keep-all;font:14px/1.35 Kitchen;color:#594531}
+#settingsSheet small,#store>small{margin:6px auto}
+#store .balances{padding:6px;color:#165441}
+#store article{display:grid;justify-items:center;align-content:space-between;margin:6px 0;padding:7px;gap:5px}
+#store article button,#confirmBuy{background:#155d48;color:white;width:100%}
+#store .productArt{height:clamp(42px,12dvh,98px);display:grid;place-items:center}
+#store .productArt img{height:clamp(42px,12dvh,98px);max-width:100%;object-fit:contain}
+#store .gardenSample{border-radius:9px}
+#shopStatus{min-height:1.5em;color:#693d0f;text-align:center;margin:5px 0}
+#buySheet{width:min(345px,90vw)}
+#buySheet button{margin:6px auto;width:100%}
+#store .honeySample,body[data-cards-skin=honey] #slots .slot{border-image:url(button-gold.webp) 36% 9% 40% 9% / 12px stretch;background-color:#fff1bb}
+#store .honeySample{padding:8px 22px;color:#975817;font-size:21px}
+body[data-cards-skin=honey] #slots .held{outline:3px solid #08745f;outline-offset:-4px}
+body[data-field-skin=garden] #field{background-image:url(field-orchard.webp),url(village.webp)}
+body[data-field-skin=garden] #field .grid{background:url(village.webp) center 95%/cover;border-radius:7px}
+body[data-tool-skin=pan] #cook::before,body[data-tool-skin=pot] #cook::before{content:'';display:inline-block;width:1.7em;height:1.7em;background:center/contain no-repeat;vertical-align:middle;margin-right:3px}
+body[data-tool-skin=pan] #cook::before{background-image:url(pan.webp)}
+body[data-tool-skin=pot] #cook::before{background-image:url(pot.webp)}
+@media(max-height:430px){
+ #store{width:min(720px,95vw);padding:6px 12px}
+ #store .balances,#store>small{margin:0;padding:1px}
+ #store article{grid-template-columns:25% 1fr;gap:2px;padding:4px}
+ #store .productArt{grid-row:1/4;align-self:center}
+ #store article button{grid-column:1/-1;min-height:35px}
+ #store #topUp{min-height:34px}
+ #store #shopStatus{font-size:14px;margin:1px 0}
+ #homeScreen:has(#welcome:not([hidden])) h1 img{height:32dvh}
+}
+#buySheet #confirmEquip{background:#155d48;color:white}
+#buySheet #confirmBuy{background:#fff7dd;color:#352709}
+#store #wearing{font-weight:bold;color:#155d48}
+#homeScreen #entryTools{order:3}
+#store article:has(button[aria-label$="장착 해제"]){border-color:#155d48;background:#e7f2e3}
+/* Keep rank and match counts inside the thin painted rim on short phones. */
+body[data-cards-skin=honey] #slots .slot{
+ border-image-width:3px;
+ border-radius:4px;
+ padding:3px 2px 4px;
+}
+body[data-cards-skin=honey] #slots .slot.held{
+ border-image:none;
+ border:1px solid #045944;
+ outline:3px solid #08745f;
+ outline-offset:-3px;
+ background-color:#e0f6ed;
+}
+body[data-cards-skin=honey] #slots .slot .matchcount{
+ top:4px;right:4px;
+ color:#173c31;background:#fff7dc;
+ font:700 10px/1.1 Kitchen,sans-serif;
+}
+body[data-cards-skin=honey] #slots .slot .rarity{
+ color:#463927;
+ font-size:10px!important;
+}
+@media(orientation:landscape) and (max-height:370px){
+ body[data-cards-skin=honey] #slots .slot .piece{width:22px;height:22px}
+ body[data-cards-skin=honey] #slots .slot .food{line-height:1;font-size:20px}
+}

@@ -1,0 +1,31 @@
+#stageCue{font:normal clamp(12px,2.8dvh,16px)/1.2 Kitchen,sans-serif;text-align:center;color:#334630;padding:2px 0;flex:none}
+#stageCue:empty{display:none}
+#stageWaveLabel{white-space:nowrap}
+
+/* Soft crop of painted foliage/stone, below the units, outside lane centers.
+   No new image downloads, frame callbacks or interactive targets. */
+#field #stageScenery{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#stageScenery span{
+ position:absolute;aspect-ratio:1;max-width:7%;pointer-events:none;
+ background-image:var(--terrain,url(field-orchard.webp));
+ background-size:500% 500%;background-repeat:no-repeat;opacity:.8;
+ -webkit-mask-image:radial-gradient(ellipse,black 24%,transparent 70%);
+ mask-image:radial-gradient(ellipse,black 24%,transparent 70%);
+}
+body[data-field-skin=garden] #stageScenery{display:none}
+
+/* Equipped garden replaces the field consistently across worlds. Keep the
+   orchard path registration (8%/92%). Feather grass on its own paint layer,
+   never on the grid itself: units, selection and touch regions stay intact. */
+body[data-stage][data-field-skin=garden] #field{
+ background:url(field-orchard.webp) 50% 52% / 93.333% 133.333% no-repeat,
+            url(village.webp) center / 100% 100% no-repeat #99bc58;
+}
+body[data-stage][data-field-skin=garden] #field::before{
+ content:"";position:absolute;pointer-events:none;inset:15% 13%;
+ border:0;border-image:none;
+ background:url(village.webp) center bottom / 100% 300% no-repeat;
+ -webkit-mask-image:radial-gradient(ellipse,black 43%,transparent 71%);
+ mask-image:radial-gradient(ellipse,black 43%,transparent 71%);
+}
+body[data-stage][data-field-skin=garden] #field .grid{background:transparent}
