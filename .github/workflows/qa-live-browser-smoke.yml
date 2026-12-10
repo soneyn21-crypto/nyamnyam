@@ -1,0 +1,55 @@
+name: Read-only live browser smoke
+on:
+  push:
+    branches: [qa/live-browser-smoke-20261211]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Test deployed game and checkout in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/nyam-smoke
+          cd /tmp/nyam-smoke
+          npm install --no-audit --no-fund playwright@1.56.1
+          npx playwright install chromium --with-deps
+          cat > smoke.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            let failures=0;
+            for (const recipeLab of [false,true]) {
+              const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              page.on('response',r=>{if(r.status()>=400&&['document','script','stylesheet'].includes(r.request().resourceType()))errors.push(r.status()+' '+r.url())});
+              try {
+                const url='https://soneyn21-crypto.github.io/nyamnyam/play/'+(recipeLab?'?recipeLab=1':'');
+                const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
+                if(!response?.ok())throw Error('HTTP '+response?.status());
+                const html=await response.text();
+                console.log('PATCH_MARKERS',html.includes('function protectedMerge'),html.includes('function battleAdvice'));
+                if(!html.includes('function protectedMerge')||!html.includes('function battleAdvice'))throw Error('Deployed HTML missing latest patch markers');
+                await page.locator('#guest').click({timeout:20000});
+                await page.locator('#tutorialStart').click();
+                await page.locator('#roll').click();
+                await page.locator('#cook').click();
+                await page.waitForFunction(()=>document.querySelector('#cookreceipt')?.textContent.includes('G'),{},{timeout:10000});
+                await page.locator('#roll').click();
+                await page.locator('#cook').click();
+                await page.locator('#suggestPairs button').first().click();
+                await page.waitForFunction(()=>document.querySelector('#cookreceipt')?.textContent.includes('합성')||document.querySelector('#cookreceipt')?.textContent.includes('소환'),{},{timeout:10000});
+                console.log('PASS',url,'guest, tutorial, two cooks, merge',await page.locator('#cookreceipt').innerText());
+              } catch(e) {failures++;console.error('FAIL',recipeLab,e.message);}
+              if(errors.length){failures++;console.error('PAGE ERRORS',errors);}
+              await page.close();
+            }
+            await browser.close();
+            process.exitCode=failures?1:0;
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node smoke.cjs
