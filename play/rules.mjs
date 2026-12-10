@@ -97,7 +97,7 @@ export function drawIngredient(allowGold, random = Math.random) {
 }
 
 export function mergedUnit(source, target) {
-  if (!target || source.recipe !== target.recipe || source.grade !== target.grade ||
+  if (!source || !target || source.grade !== target.grade ||
       source.grade === grades.length - 1) return null;
   return { ...target, grade: target.grade + 1, bonus: Math.max(source.bonus, target.bonus), cooldown: 0 };
 }

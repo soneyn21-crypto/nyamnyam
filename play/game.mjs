@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const ui = Object.fromEntries([
   'best', 'wave', 'boss-label', 'enemy-count', 'coins', 'grid', 'enemies', 'effects',
   'battle-note', 'hold-note', 'preview', 'hand', 'slots', 'roll', 'reroll', 'rerolls', 'cook',
-  'defeat', 'result-text', 'restart',
+  'defeat', 'result-text', 'restart', 'merge-dialog', 'merge-preview', 'merge-skip', 'merge-cancel', 'merge-confirm',
 ].map(id => [id, $(id)]));
 const BEST_KEY = 'fdrp_best_wave';
 const MAX_ENEMIES = 40;
@@ -64,6 +64,8 @@ const slots = Array.from({ length: 5 }, (_, index) => {
 let best = readBest();
 let state;
 let drag;
+let mergeRequest;
+let skipMergePreview = false;
 let ignorePointerClickUntil = 0;
 const shineTimers = new WeakMap();
 
@@ -74,6 +76,7 @@ function reset() {
     items: Array(slots.length).fill(null), held: Array(slots.length).fill(false),
     holdTapTimes: Array(slots.length).fill(-Infinity), spinning: new Set(), rerolls: MAX_REROLLS, selected: null, pending: null, hand: null,
   };
+  cancelMerge();
   drag = null;
   ignorePointerClickUntil = 0;
   ui.enemies.replaceChildren();
@@ -265,7 +268,7 @@ function place(index) {
     effect(sprite('coin'), 'flying-coin', x, y);
   }
   if (!state.active) startWave(1);
-  ui['battle-note'].textContent = `${recipe.name} 배치 완료 · 같은 요리와 등급을 겹쳐 합성하세요.`;
+  ui['battle-note'].textContent = `${recipe.name} 배치 완료 · 같은 등급끼리 합성할 수 있어요.`;
   renderKitchen();
   renderBoard();
 }
@@ -276,19 +279,55 @@ function moveOrMerge(from, to) {
   if (!source || from === to) return;
   const result = target && mergedUnit(source, target);
   if (target && !result) {
-    ui['battle-note'].textContent = '레시피와 등급이 같은 유닛끼리 합성할 수 있어요. 전설은 최고 등급이에요.';
+    ui['battle-note'].textContent = '같은 등급끼리만 합성할 수 있어요. 전설은 최고 등급이에요.';
     return;
   }
-  state.units[to] = result || source;
-  state.units[from] = null;
-  if (result) {
-    ui['battle-note'].textContent = `${result.recipe.name} · ${grades[result.grade]} 등급으로 합성!`;
-    const [x, y] = unitPosition(to);
-    effect(sprite('coin'), 'flying-coin', x, y);
-  } else {
+  if (!target) {
+    state.units[to] = source;
+    state.units[from] = null;
     ui['battle-note'].textContent = `${source.recipe.name} 이동 완료.`;
+    return;
   }
+  const request = { from, to, source, target, result };
+  if (skipMergePreview) {
+    applyMerge(request);
+    return;
+  }
+  mergeRequest = request;
+  ui['merge-skip'].checked = false;
+  ui['merge-preview'].replaceChildren(
+    sprite(result.recipe.art ?? result.recipe.id),
+    `${result.recipe.name} · ${grades[result.grade]} · 족보 공격력 +${result.bonus}%`,
+  );
+  ui['merge-dialog'].showModal();
 }
+
+function applyMerge({ from, to, source, target, result }) {
+  if (state.over || state.pending || state.units[from] !== source || state.units[to] !== target) return;
+  state.units[to] = result;
+  state.units[from] = null;
+  ui['battle-note'].textContent = `${result.recipe.name} · ${grades[result.grade]} 등급으로 합성!`;
+  const [x, y] = unitPosition(to);
+  effect(sprite('coin'), 'flying-coin', x, y);
+}
+
+function cancelMerge() {
+  mergeRequest = null;
+  if (ui['merge-dialog'].open) ui['merge-dialog'].close();
+}
+
+ui['merge-cancel'].addEventListener('click', cancelMerge);
+ui['merge-dialog'].addEventListener('cancel', event => {
+  event.preventDefault();
+  cancelMerge();
+});
+ui['merge-confirm'].addEventListener('click', () => {
+  if (!mergeRequest) return;
+  skipMergePreview = ui['merge-skip'].checked;
+  applyMerge(mergeRequest);
+  cancelMerge();
+  renderBoard();
+});
 
 function chooseCell(index) {
   if (state.over || performance.now() < ignorePointerClickUntil) return;
@@ -387,6 +426,7 @@ function spawn() {
 
 function defeat() {
   state.over = true;
+  cancelMerge();
   state.spinning.clear();
   ui['battle-note'].textContent = '필드에 적 40마리가 쌓여 패배했어요.';
   ui['result-text'].textContent = `${state.wave}웨이브 도달 · 코인 ${state.coins}개`;

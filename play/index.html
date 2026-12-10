@@ -48,6 +48,16 @@
       </div>
     </section>
 
+    <dialog id="merge-dialog" aria-labelledby="merge-title">
+      <h2 id="merge-title">합성 결과</h2>
+      <div id="merge-preview"></div>
+      <label><input type="checkbox" id="merge-skip"> 이번 접속에서 다시 보지 않기</label>
+      <div class="actions">
+        <button id="merge-cancel" type="button" autofocus>취소</button>
+        <button id="merge-confirm" type="button">합성</button>
+      </div>
+    </dialog>
+
     <section id="defeat" class="result" aria-labelledby="defeat-title" hidden>
       <h2 id="defeat-title">주방이 가득 찼어요!</h2>
       <p id="result-text"></p>

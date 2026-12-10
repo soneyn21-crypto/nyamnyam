@@ -145,3 +145,15 @@ h1 { color: #ffe5a7; font-size: clamp(1.45rem, 6vw, 2.5rem); font-weight: 400; l
   .slot.shine { animation: none; box-shadow: inset 0 0 0 2px #ffd77f; }
   .float-text, .flying-coin { animation: none; }
 }
+
+#merge-dialog {
+  width: min(90%, 350px);
+  padding: 20px;
+  border: 1px solid #95c7a7;
+  border-radius: 14px;
+  color: inherit;
+  background: #172f29;
+}
+#merge-dialog::backdrop { background: #081b17b0; }
+#merge-preview { display: flex; align-items: center; gap: 10px; margin-block: 12px; }
+#merge-preview img { width: 60px; height: 60px; object-fit: contain; }
