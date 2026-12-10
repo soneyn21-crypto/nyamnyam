@@ -56,7 +56,7 @@ h1 { color: #ffe5a7; font-size: clamp(1.45rem, 6vw, 2.5rem); font-weight: 400; l
   isolation: isolate;
   aspect-ratio: 1 / .82;
   container-type: inline-size;
-  background: linear-gradient(#192f26ae, #0f2c2399), url("../app/art/field_1.webp") center / cover;
+  background: linear-gradient(#192f26ae, #0f2c2399), url("../app/art/field_1.webp") center / cover no-repeat #172f29;
 }
 .track {
   position: absolute;
