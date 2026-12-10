@@ -74,7 +74,14 @@ const worldJourney=(()=>{
   try{
    if(locks?.request){
     syncNotice();
-    locks.request(key,{mode:'exclusive'},commit).then(()=>{finish();if(dirty)save()},fail);
+    const controller=typeof AbortController==='function'?new AbortController():null;
+    let timer=null;
+    const stop=()=>{if(timer!==null){clearTimeout(timer);timer=null}};
+    if(controller)timer=setTimeout(()=>controller.abort(),5000);
+    try{
+     locks.request(key,controller?{mode:'exclusive',signal:controller.signal}:{mode:'exclusive'},()=>{stop();commit()})
+      .then(()=>{stop();finish();if(dirty)save()},()=>{stop();fail()});
+    }catch(e){stop();throw e}
    }else{commit();finish()}
   }catch{fail()}
  }
@@ -144,7 +151,7 @@ const worldJourney=(()=>{
    cleared=n;
    if(n===10&&!worn){worn=w;titleIntent={auto:true}}
    save();
-  }
+  }else if(won&&dirty){save()}
   const next=won&&n<total&&n+1<=frontier()?n+1:0;
   stage(next||n);
   let story=won?(level(n)===10?ending:level(n)+' / 10 방어 성공 · '+M[food][0]+' 회수까지 '+(10-level(n))+'단계'):intro;
