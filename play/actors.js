@@ -13,14 +13,15 @@ for(const [sheet,ids] of Object.entries({
 /* 07 / 04: original 4-species evolution art, three individually drawn forms.
    The cookbook food, simulation, skill and unit IDs remain unchanged. */
 const foodEvolutionFrames=Object.freeze({friedEgg:0,roastCarrot:1,steak:2,grilledFish:3});
-const foodEvolutionSolo=Object.freeze({riceBowl:'rice',tomatoSoup:'tomato'});
+const foodEvolutionSolo=Object.freeze({riceBowl:'rice',tomatoSoup:'tomato',onionRoast:'onion'});
 const foodMonsterNames=Object.freeze({
  friedEgg:['에그링','에그나이트','골든에그 팔라딘'],
  roastCarrot:['캐롯비','캐롯레인저','포레스트 캐롯로드'],
  steak:['스테이록','스테이크 브루저','화산 철권'],
  grilledFish:['피쉬링','마린 피셔','청룡어신'],
  riceBowl:['솥동이','솥무사','풍작 거신'],
- tomatoSoup:['토마팟','홍갑귀','용암 현무']
+ tomatoSoup:['토마팟','홍갑귀','용암 현무'],
+ onionRoast:['어니링','어니블레이드','월영 구미호']
 });
 function foodMonsterName(id,grade){
  const names=foodMonsterNames[id];
@@ -40,6 +41,7 @@ function strikeEvolutionActor(cell,dx,dy,id,grade){
  let frames,duration;
  if(id==='friedEgg'){frames=[frame(0,-3,0,-7,.92,1.04),frame(.22,9,1,6,1.09,.92),frame(.46,9,0,3,1,.98),frame(.73,-2,0,-3,1.02,1),{offset:1,transform:'none'}];duration=135}
  else if(id==='roastCarrot'){frames=[frame(0,-5,2,-9,.92,1.04),frame(.25,17,7,10,1.10,.94),frame(.46,12,4,4,1.03,1),frame(.75,-3,1,-4,.98,1),{offset:1,transform:'none'}];duration=165}
+ else if(id==='onionRoast'){frames=[frame(0,-5,1,-8,.95,1.03),frame(.16,15,5,13,1.05,.98),frame(.32,9,2,-12,.98,1.03),frame(.47,17,7,12,1.07,.94),frame(.68,5,2,-4,1,1),frame(.85,-2,0,2,.99,1),{offset:1,transform:'none'}];duration=grade>=6?205:grade>=3?180:155}
  else if(id==='riceBowl'||id==='tomatoSoup'){frames=[frame(0,-3,0,-5,1.03,.97),frame(.24,7,5,6,.98,1.06),frame(.43,13,-1,2,1.12,.87),frame(.74,-2,0,-2,.99,1.03),{offset:1,transform:'none'}];duration=id==='riceBowl'?180:210}
  else if(id==='steak'){frames=[frame(0,-3,6,-4,1.08,.93),frame(.30,11,-2,5,1.17,.82),frame(.48,8,0,2,1.08,.94),frame(.76,-2,0,-2,.99,1.03),{offset:1,transform:'none'}];duration=210}
  else{frames=[frame(0,-4,3,-9,.98,1.03),frame(.25,13,10,13,1.07,.96),frame(.52,9,3,-6,1.02,1),frame(.78,-2,3,3,.99,1.01),{offset:1,transform:'none'}];duration=185}
