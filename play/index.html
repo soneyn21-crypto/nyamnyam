@@ -368,6 +368,21 @@ body[data-practice] #recipes .recipe,body[data-practice] #quickDraw,body[data-pr
 @media(prefers-reduced-motion:no-preference){body[data-practice] [data-practice-target]:not(:disabled){animation:practiceBeacon 1.45s ease-in-out infinite!important}@keyframes practiceBeacon{50%{outline-color:#fff8d0;box-shadow:inset 0 0 0 2px #ffdb70,0 0 10px #ffc13b!important}}}
 @media(orientation:landscape) and (max-height:400px){body .wrap .layout #tutorialGuide:not([hidden]){padding:4px 5px;gap:4px}body #tutorialGuide #tutorialStep{font-size:16px}body #tutorialGuide #tutorialText{font-size:14px}body #tutorialGuide #tutorialAction{font-size:12px}#tutorialGuide .tutorialNext>span{font-size:20px}}
 @media(orientation:portrait){body .wrap .layout #tutorialGuide:not([hidden]){grid-template-columns:1fr auto}#tutorialGuide .tutorialNext{grid-template-columns:1fr}#tutorialGuide .tutorialNext>span{display:none}}
+</style><style id="quickMerge07R05">
+body .wrap .layout #suggestPairs:not([hidden]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;flex:none;min-height:0;margin:0;padding:2px 0;overflow:visible}
+body .wrap .layout #suggestPairs[hidden]{display:none!important}
+body .wrap .layout #suggestPairs .quickMergeCard{box-sizing:border-box;display:grid;align-items:center;justify-items:center;align-content:center;gap:1px;min-width:0;min-height:58px;padding:3px;border:1px solid #bb995b;border-radius:8px;background:linear-gradient(#fff6de,#e8d5ae);color:#3b2c1b;text-align:center;font:clamp(10px,2.8dvh,14px)/1.1 Kitchen,sans-serif;white-space:normal;touch-action:manipulation}
+body .wrap .layout #suggestPairs .quickMergeBest{background:linear-gradient(#fdf0b3,#e4c16e);border:2px solid #a56b12}
+body .wrap .layout #suggestPairs .quickMergeLabel{font-size:clamp(11px,3dvh,15px);color:#74501d;font-weight:700}
+body .wrap .layout #suggestPairs .quickMergeBest .quickMergeLabel{background:#17665a;color:#fff4ce;border-radius:4px;padding:1px 5px}
+body .wrap .layout #suggestPairs .quickMergeResult{font-size:clamp(11px,3.1dvh,16px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#224e3c}
+body .wrap .layout #suggestPairs .quickMergeResult .piece{display:inline-block;width:clamp(15px,4.7dvh,24px);height:clamp(15px,4.7dvh,24px);vertical-align:middle}
+body .wrap .layout #suggestPairs .quickMergeParents,body .wrap .layout #suggestPairs .quickMergeDelta{font-size:clamp(9px,2.5dvh,13px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .wrap .layout #suggestPairs .quickMergeDelta{color:#62451d}
+body .wrap .layout #suggestPairs .hiddenReady{border-color:#9b68bc;background:linear-gradient(#f0d9ff,#d9b8f0);color:#432963}
+body .wrap .layout #suggestPairs .hiddenReady .quickMergeResult{color:#633485}
+body .wrap .layout #suggestPairs button:focus-visible{outline:3px solid #168c80;outline-offset:-3px}
+@media(orientation:landscape) and (max-height:390px){body .wrap .layout #suggestPairs .quickMergeCard{min-height:52px;padding:2px;gap:0}body .wrap .layout #suggestPairs .quickMergeLabel{font-size:10px}body .wrap .layout #suggestPairs .quickMergeParents,body .wrap .layout #suggestPairs .quickMergeDelta{font-size:9px}}
 </style></head><body><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span></div><section id="homeScreen"><div><h1><img src="logo.webp" alt="냠냠! 포커 디펜스"></h1><div id="welcome"><div id="entryTools"><button id="installGame" class="accountLink" style="margin:0 0 12px">앱 다운로드 / 설치</button></div><button id="guest" style="width:100%;background:#ffbd37;color:#48210c">게스트로 입장</button><small class="accountNotice">계정 기능은 준비 중이에요</small><button class="accountLink" data-page="login">로그인</button> <button class="accountLink" data-page="signup">회원가입</button> <button class="accountLink" data-page="quick">간편가입</button></div><div id="playMenu" hidden><h2>전투 로비</h2><div id="record">첫 전투를 준비하세요</div><small id="firstPlayHint">튜토리얼에서 재료 고정·요리·합성·조커를 직접 연습할 수 있습니다.</small><button id="resumeGame" hidden>현재 판 계속하기</button><div class="friendEntry"><button id="tutorialStart">튜토리얼 · 직접 연습</button><button id="lobbyInstall">앱 다운로드 / 설치</button></div><small id="guestSessionNote">게스트 베타 · 현재 전투는 저장되지 않지만 영웅·장보기·카드와 솔로 진행 기록은 기기에 남습니다.</small><button hidden id="deploy">전투 준비</button><section id="battleSetup"><strong id="worldTitle" hidden></strong><button id="worldOpen" aria-haspopup="dialog">솔로 단계 선택</button><label for="income">코인 획득 방식</label><select id="income" aria-label="재화 방식"><option value="kill">처치 보상</option><option value="fixed">단계 보상</option></select><div class="choices" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:5px"><button id="soloStart"><span class="menuArt" style="background-position:100% 100%"></span>솔로 방어</button><button id="aiStart">AI 대전</button><button id="aiSpeedStart" title="상대의 3배속을 양쪽에 적용하는 체험 대전" style="padding-inline:2px">AI 3배속</button></div></section><div class="friendEntry" id="heroLobbyEntry"><button id="heroOpen">보유 영웅</button><button id="heroRecruitOpen" type="button">영웅 도감 · 영입</button><select id="heroJob" hidden aria-label="현재 선택 영웅"><option value="none">영웅 없이</option><option value="loki">로키 · 장난의 신</option><option value="midas">마이다스 · 황금의 손</option><option value="chronos">크로노스 · 시간의 관측자</option><option value="pandora">판도라 · 봉인의 수집가</option><option value="anansi">아난시 · 황금 실의 직조자</option><option value="demeter">데메테르 · 풍요의 여신</option><option value="hermes">헤르메스 · 전령의 신</option><option value="anubis">아누비스 · 심판의 신</option><option value="fire">헤파이스토스</option><option value="storm">토르</option><option value="ice">스카디</option><option value="team">아테나</option></select><button id="collectionOpen">가족 장보기 · 카드 강화</button></div><button class="accountLink" id="backWelcome">타이틀로</button></div><nav class="homeTools"><button id="shopOpen" aria-label="상점" title="상점"><span class="menuArt" style="background-position:0% 0%"></span><strong>상점</strong></button><button id="homeBook" aria-label="레시피" title="레시피"><span class="menuArt" style="background-position:100% 0%"></span><strong>레시피</strong></button><button id="homeRanks" aria-label="족보" title="족보"><span class="menuArt" style="background-position:0% 100%"></span><strong>족보</strong></button><button id="homeSettings" aria-label="설정" title="설정"><span class="menuArt" style="background-position:100% 100%"></span><strong>설정</strong></button></nav></div></section>
 <dialog id="worldSheet" aria-labelledby="worldHeading">
 <header class="sheetHead"><h2 id="worldHeading">식재료 원정</h2><form method="dialog"><button>닫기</button></form></header>
@@ -1079,7 +1094,7 @@ const PRACTICE_GUIDE=[
  ['첫 요리','빛나는 완성 요리를 누르면 전장에 요리몬이 나타납니다.','완성 요리 선택'],
  ['한 마리 더','합성을 배우려면 요리몬이 두 마리 필요해요.','재료 받기'],
  ['두 번째 요리','완성 요리를 한 번 더 눌러 두 번째 요리몬을 만드세요.','완성 요리 선택'],
- ['합성','합성 버튼 → 두 요리몬 선택 → 합성 확인. 한 단계 성장합니다.','합성'],
+ ['합성','전장 아래 가장 추천 카드를 한 번 누르면 두 요리몬이 합쳐집니다.','추천 합성'],
  ['새 재료','재료를 다시 받아 똑같은 당근 두 장을 찾아보세요.','재료 받기'],
  ['재료 고정','빛나는 당근을 눌러 고정하세요. 고정하면 다시 돌려도 남습니다.','당근 고정'],
  ['다시 돌리기','고정한 재료는 그대로, 나머지만 바뀝니다.','다시 돌리기'],
@@ -1109,7 +1124,7 @@ function practiceGuide(s){
    for(const {b,r} of recipeView?.cards||[])if(step===9||!r.id.startsWith('raw'))add(b);
    if(step===9||activeRecipe&&!activeRecipe.startsWith('raw'))add($('cook'));
   }
-  if(step===4)add($('combine'));
+  if(step===4){const best=$('suggestPairs').querySelector('.quickMergeBest');add(best||$('combine'))}
   if(step===6&&s.hand)s.hand.forEach((m,i)=>{if(m===3&&!s.hold.includes(i))add(slots[i])});
   if(step===7)add($('reroll'));
   if(step===8)add($('exchange'));
@@ -1322,11 +1337,36 @@ function chooseMaterial(isWild){
  }
  if(available.length===1)listMaterials(available[0]);else if(available.length)listSlots();
 }
-function chooseCell(i,forcePreview=false){if(ended||modal||!Number.isInteger(i)||i<0||i>=N||player.status!=='live')return;if(selected>=0&&!player.board[selected])selected=-1;if(tutorialActive&&tutorialStep<11&&tutorialStep!==4)return;let u=player.board[i];if(selected<0){if(u)selected=i;render();return}if(selected===i){selected=-1;render();return}let a=selected;if(!u){player.board[i]=player.board[a];player.board[a]=null;selected=-1;render();return}let p=preview(player,a,i);if(!p){selected=i;$('hint').textContent='같은 등급끼리 합성하거나 특별 조합을 발견하세요.';render();return}const owner=player,uidA=player.board[a].uid,uidB=u.uid,parentId=player.board[a].id,otherId=u.id;let perform=(wantsSkip=false)=>{if(player===owner&&player.board[a]?.uid===uidA&&player.board[i]?.uid===uidB&&merge(player,a,i,p)){if(wantsSkip)skipMerge=true;
+let quickMergeView=null;
+function renderQuickMerges(s,pairs){
+ const box=$('suggestPairs'),available=!ended&&s.status==='live'&&(!tutorialActive||tutorialStep>=11||tutorialStep===4);
+ const key=JSON.stringify([s.board.map(u=>u&&[u.uid,u.id,u.grade,u.bonus,u.quality,u.lineageBonus,u.rankBonus,u.rankOrigins,u.effects,u.value]),s.mergeSpice,available]);
+ if(quickMergeView?.owner===s&&quickMergeView.key===key)return;
+ const view=quickMergeView={owner:s,key};box.replaceChildren();
+ const choices=available?rankedMergeOptions(s,pairs).slice(0,3):[];
+ box.hidden=!choices.length;
+ for(const [i,{a,b,p,delta}] of choices.entries()){
+  const x=s.board[a],y=s.board[b],fingerprint=mergeFingerprint(p),card=document.createElement('button');
+  card.type='button';card.className='quickMergeCard'+(i===0?' quickMergeBest':'')+(p.hidden?' '+hiddenCueClass(s,a,b):'');
+  const name=p.hidden?'히든 요리':dish(p.id).name,result=p.hidden?'✦ 히든 발견':resultArt(dish(p.id),p.grade)+' '+name,label=i===0?'가장 추천':'추천 '+(i+1),parents=dish(x.id).name+' G'+x.grade+' + '+dish(y.id).name+' G'+y.grade;
+  card.innerHTML='<span class="quickMergeLabel">'+label+'</span><span class="quickMergeResult">'+result+' · G'+p.grade+'</span><span class="quickMergeParents">'+parents+'</span><span class="quickMergeDelta">'+(p.hidden?'정체 비공개 · 즉시 합성':'예상 화력 '+(delta>=0?'+':'')+delta+'% · 즉시 합성')+'</span>';
+  card.setAttribute('aria-label',label+' · '+parents+' → '+name+' G'+p.grade+' · 즉시 합성');card.title=parents+' → '+name+' G'+p.grade+' · 누르면 바로 합성';
+  card.onclick=()=>{
+   if(quickMergeView!==view||s!==player||ended||modal||paused||!$('homeScreen').hidden||s.status!=='live'||(tutorialActive&&tutorialStep<11&&tutorialStep!==4))return;
+   if(s.board[a]!==x||s.board[b]!==y)return;
+   const current=preview(s,a,b);
+   if(!current||mergeFingerprint(current)!==fingerprint){render();return}
+   selected=a;chooseCell(b,false,true);
+  };
+  box.append(card);
+ }
+}
+
+function chooseCell(i,forcePreview=false,directMerge=false){if(ended||modal||!Number.isInteger(i)||i<0||i>=N||player.status!=='live')return;if(selected>=0&&!player.board[selected])selected=-1;if(tutorialActive&&tutorialStep<11&&tutorialStep!==4)return;let u=player.board[i];if(selected<0){if(u)selected=i;render();return}if(selected===i){selected=-1;render();return}let a=selected;if(!u){player.board[i]=player.board[a];player.board[a]=null;selected=-1;render();return}let p=preview(player,a,i);if(!p){selected=i;$('hint').textContent='같은 등급끼리 합성하거나 특별 조합을 발견하세요.';render();return}const owner=player,uidA=player.board[a].uid,uidB=u.uid,parentId=player.board[a].id,otherId=u.id;let perform=(wantsSkip=false)=>{if(player===owner&&player.board[a]?.uid===uidA&&player.board[i]?.uid===uidB&&merge(player,a,i,p)){if(wantsSkip)skipMerge=true;
 const evolved=player.board[i],special=p.hidden||!!dish(p.id).sources;
 waitingArrival={unit:evolved,special:special||evolved.grade>=6,hidden:p.hidden,kind:'merge',owner,level:mergeArrivalLevel(evolved.grade,special,p.id!==parentId&&p.id!==otherId)};
 $('cookreceipt').innerHTML=resultArt(dish(p.id),p.grade)+' '+(p.hidden?'히든 발견':special?'4총사 소환':'합성 완료')+' · '+dish(p.id).name+' G'+p.grade+' · 공격 '+Math.round(attackPower(evolved));
-chime(523,special ? .35 : .25,special?18:12,special?1318:784);log(`${p.hidden?'히든 발견! ':''}${dish(p.id).name} G${p.grade} 완성`);selected=-1}close();maybeJoker();showArrival()};if(!forcePreview&&skipMerge&&!p.hidden&&!dish(p.id).sources&&player.board[a].grade===u.grade){perform();return}const inheritedQuality=p.quality;const mergedPower=Math.round(attackPower(p));const inheritedText=p.effects.map(e=>tagName(e.tag)).join(' · ')||'없음';const excludedText=p.droppedEffects.length?' · 한도 초과로 제외: '+p.droppedEffects.map(tagName).join(' · '):'';dialog(dish(p.id).sources?'4총사 소환':p.hidden?'특별한 조합!':player.board[a].grade!==u.grade?'재료 추가 · 요리 진화':'합성 결과 미리보기',`<p>${dishArt(dish(player.board[a].id))} ${dish(player.board[a].id).name} G${player.board[a].grade} + ${dishArt(dish(u.id))} ${dish(u.id).name} G${u.grade}</p><p><b>${p.hidden?'❔ 미발견 요리':resultArt(dish(p.id),p.grade)+' '+dish(p.id).name} · G${p.grade}</b></p><p class="small">두 유닛을 합쳐 하나를 배치합니다. 족보·합성 보너스 +${Math.round(p.bonus*100)}% · 재료 보정 +${Math.round(inheritedQuality*100)}% · 계승 추가 +${Math.round(p.lineageBonus*100)}%${p.hidden?'':' · 기본 타격 '+mergedPower}</p><p class="small">계승 재료 효과 (최대 4개): ${inheritedText}${excludedText}</p>${p.hidden||dish(p.id).sources?'':'<label class="mergeSkip"><input id="skipcheck" type="checkbox"> 다음부터 일반 합성 예고 생략</label>'}`,[['합성',()=>perform($('skipcheck')?.checked===true),'primary'],['취소',close]])}
+chime(523,special ? .35 : .25,special?18:12,special?1318:784);log(`${p.hidden?'히든 발견! ':''}${dish(p.id).name} G${p.grade} 완성`);selected=-1}close();maybeJoker();showArrival()};if(directMerge||(!forcePreview&&skipMerge&&!p.hidden&&!dish(p.id).sources&&player.board[a].grade===u.grade)){perform();return}const inheritedQuality=p.quality;const mergedPower=Math.round(attackPower(p));const inheritedText=p.effects.map(e=>tagName(e.tag)).join(' · ')||'없음';const excludedText=p.droppedEffects.length?' · 한도 초과로 제외: '+p.droppedEffects.map(tagName).join(' · '):'';dialog(dish(p.id).sources?'4총사 소환':p.hidden?'특별한 조합!':player.board[a].grade!==u.grade?'재료 추가 · 요리 진화':'합성 결과 미리보기',`<p>${dishArt(dish(player.board[a].id))} ${dish(player.board[a].id).name} G${player.board[a].grade} + ${dishArt(dish(u.id))} ${dish(u.id).name} G${u.grade}</p><p><b>${p.hidden?'❔ 미발견 요리':resultArt(dish(p.id),p.grade)+' '+dish(p.id).name} · G${p.grade}</b></p><p class="small">두 유닛을 합쳐 하나를 배치합니다. 족보·합성 보너스 +${Math.round(p.bonus*100)}% · 재료 보정 +${Math.round(inheritedQuality*100)}% · 계승 추가 +${Math.round(p.lineageBonus*100)}%${p.hidden?'':' · 기본 타격 '+mergedPower}</p><p class="small">계승 재료 효과 (최대 4개): ${inheritedText}${excludedText}</p>${p.hidden||dish(p.id).sources?'':'<label class="mergeSkip"><input id="skipcheck" type="checkbox"> 다음부터 일반 합성 예고 생략</label>'}`,[['합성',()=>perform($('skipcheck')?.checked===true),'primary'],['취소',close]])}
 let sharedTriple=false,preferredSpeed=1;
 function selectMode(){close();showHome()}
 function reset(){cancelUnitDrag();clearRareArrival();dragRange=null;waitingArrival=null;jokerNotice=null;clearPoses();dialogEpoch++;pairKey="";lastHandKey="";recipeView=null;pressedThreat=null;lastPanel="";speed=speedForReset(mode,sharedTriple,preferredSpeed);let seed=rngSeed();collectionSnapshot=!tutorialActive&&mode==='solo'&&collectionLab.state.trialGrowth?{...collectionLab.state.levels}:{};player=state(seed);ai=state(seed);const job=tutorialActive?'none':heroRoster.active($('heroJob')?.value||'none');player.chef=makeChef(job,!tutorialActive&&!RECIPE_LAB&&mode==='solo'&&heroGrowth.st.enabled?heroGrowth.stats():null);ai.chef=makeChef(job);assignStage(player,ai,mode);if(tutorialActive){tutorialStep=0;player.stageNo=ai.stageNo=1;player.levelNo=ai.levelNo=1;player.coins=60;document.body.dataset.stage='1';paintStageEdges(1,1,'solo')}playing=false;ended=false;paused=false;modal=false;selected=-1;activeRecipe=null;firstJoker=false;logs=[];acc=0;$('overlay').hidden=true;$('hint').textContent=!tutorialActive&&mode==='solo'?worldJourney.missionHint(player):'재료를 받으면 첫 요리를 만들 수 있어요.';$('log').textContent='';$('cookreceipt').textContent='';$('pause').textContent='일시정지';render()}
@@ -1588,7 +1628,7 @@ if(summary._rankHTML!==rankHTML){
  summary.append(summary._handNotes);
 }
 if(summary._handNotes.innerHTML!==details)summary._handNotes.innerHTML=details;
-let pairs=pairOptions(s);s.contextGuidePairs=pairs;suggestPairs(s,pairs);$('combine').textContent=pairs.length?'합성 '+pairs.length+'쌍':'합성';setControlState($('combine'),pairs.length?'ready':'');$('combine').toggleAttribute('data-hidden-ready',pairs.some(q=>q.p.hidden));$('combine').disabled=ended||!pairs.length;$('inspect').disabled=selected<0||!s.board[selected]||ended;$('inspect').hidden=$('inspect').disabled;{
+let pairs=pairOptions(s);s.contextGuidePairs=pairs;renderQuickMerges(s,pairs);$('combine').textContent=pairs.length?'전체 합성 '+pairs.length+'쌍':'합성';setControlState($('combine'),pairs.length?'ready':'');$('combine').toggleAttribute('data-hidden-ready',pairs.some(q=>q.p.hidden));$('combine').disabled=ended||!pairs.length;$('inspect').disabled=selected<0||!s.board[selected]||ended;$('inspect').hidden=$('inspect').disabled;{
  const u=s.board[selected],button=$('inspect');
  const label=u?`${dish(u.id).name} G${u.grade} +${Math.round((u.bonus+(u.lineageBonus||0))*100)}%`:highestSingle?'★ 단발 최고 '+Math.round(highestSingle):'선택 유닛 정보';
  if(button.textContent!==label)button.textContent=label;
