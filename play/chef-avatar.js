@@ -22,9 +22,10 @@ const chefAvatar=(()=>{
  async function init(){let v;try{v=localStorage.getItem(key)}catch{storageOk=false}if(validData(v)){try{await set(v,false);return}catch{}}try{await set('motion/chef-jade-attack.webp',false)}catch{}}
  function reset(){owner=null;hitAt=-Infinity;lastFrame=-1;paintNode(by('chefAvatarSprite'),0)}
  function hit(s){if(owner!==s){owner=s;hitAt=-Infinity}hitAt=s.time}
- function paint(s){const node=by('chefAvatarSprite');if(!node)return;if(!ready||!s?.chef||s.chef.id==='loki'){node.hidden=true;return}if(owner!==s){owner=s;hitAt=-Infinity;lastFrame=-1}
+ function paint(s){const node=by('chefAvatarSprite');if(!node)return;if(!ready||!s?.chef){node.hidden=true;return}if(owner!==s){owner=s;hitAt=-Infinity;lastFrame=-1}
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
- const n=reduced?0:frameAt(s.time,s.chef.next,hitAt,s.enemies.some(e=>e.hp>0));
+ const funded=!['loki','midas','chronos','pandora','anansi'].includes(s.chef.id)||(s.chef.lokiCredit||0)>0;
+ const n=reduced?0:frameAt(s.time,s.chef.next,hitAt,funded&&s.enemies.some(e=>e.hp>0));
  if(n!==lastFrame||node.hidden){paintNode(node,n);lastFrame=n}}
  function open(){
   if(!dialog){dialog=document.createElement('dialog');dialog.id='avatarMotionSheet';
