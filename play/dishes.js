@@ -8,13 +8,33 @@ const dishFrames = new Map([
   'curryStew rootRoast salmonGrill caviarCanape truffleRoast hiddenTteok'
 ].join(' ').split(' ').map((id, index) => [id, index]));
 
+// Visual-only fallback for recipes without an approved dedicated illustration.
+function recipeIngredientPreview(recipe) {
+ const need=recipe?.need;
+ if(!Array.isArray(need)||!need.length||typeof M==='undefined')return '';
+ const ingredients=need.filter(i=>Number.isInteger(i)&&i>=0&&i<M.length).slice(0,5);
+ if(!ingredients.length)return '';
+ const cols=ingredients.length>4?3:ingredients.length>1?2:1,rows=Math.ceil(ingredients.length/cols);
+ const size=100/Math.max(cols,rows);
+ const art=ingredients.map((id,k)=>{
+  const row=Math.floor(k/cols),count=Math.min(cols,ingredients.length-row*cols);
+  const left=50-count*size/2+(k%cols)*size,top=50-rows*size/2+row*size;
+  let graphic='';
+  if(id<18)graphic='background-image:url(pieces.webp);background-size:500% 500%;background-position:'+(id%5*25)+'% '+(Math.floor(id/5)*25)+'%;';
+  else if(M[id][0]==='사과')graphic='background-image:url(dishes.webp);background-size:700% 700%;background-position:50% 100%;';
+  const fallback=graphic?'':M[id][1]||'';
+  return '<span style="position:absolute;display:grid;place-items:center;left:'+left+'%;top:'+top+'%;width:'+size+'%;height:'+size+'%;background-repeat:no-repeat;'+graphic+'font-size:.8em;line-height:1;pointer-events:none">'+fallback+'</span>';
+ }).join('');
+ return '<span class="piece recipeIngredientPreview" aria-hidden="true" title="재료 조합 미리보기 · 전용 요리몬 원화 미등록" style="position:relative;display:inline-block;background:none;vertical-align:middle;pointer-events:none">'+art+'</span>';
+}
+
 function dishArt(recipe) {
   const id = typeof recipe === 'string' ? recipe : recipe?.id;
   if (/^raw\d+$/.test(id)) return typeof ingredientArt==='function'?ingredientArt(Number(id.slice(3))):piece(Number(id.slice(3)));
   const g=guardians.findIndex(x=>x.id===id);
   if(g>=0)return '<span class="piece guardianPreview" aria-hidden="true" style="display:inline-block;vertical-align:middle;background-image:url(guardian-actions.webp);background-repeat:no-repeat;background-size:200% 400%;background-position:0% '+(g*100/3)+'%"></span>';
   const frame = dishFrames.get(id);
-  if (frame === undefined) {const r=typeof recipe==='object'?recipe:(typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(id))||(typeof PANTRY!=='undefined'&&PANTRY.find(x=>x.id===id));return r?.icon?'<span class="piece materialGlyph" title="신규 요리 원화 준비 중">'+r.icon+'</span>':'';}
+  if (frame === undefined) {const r=typeof recipe==='object'?recipe:(typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(id))||(typeof PANTRY!=='undefined'&&PANTRY.find(x=>x.id===id));return recipeIngredientPreview(r);}
   const x = frame % 7 * 100 / 6;
   const y = Math.floor(frame / 7) * 100 / 6;
   return '<span class="piece dishArt" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(dishes.webp);background-repeat:no-repeat;background-size:700% 700%;background-position:' + x + '% ' + y + '%"></span>';
