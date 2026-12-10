@@ -52,20 +52,22 @@ function cookingChoices(s,options){
 }
 // Sample enemy pressure when the board changes. Never move a potential
 // target just because enemies spawned, died or changed the splash estimate.
-let pairKey='',pairBoardKey='',rankedPairs=[];
+let pairKey='',pairBoardKey='',rankedPairs=[],pairOwner=null;
  const hiddenPulseSeen=new WeakMap();
- function hiddenCueClass(s,a,b){
+ function hiddenCueClass(s,a,b,consume=true){
   const x=s.board[a],y=s.board[b];
   if(s.status!=='live'||ended||!x||!y)return 'hiddenReady';
   let seen=hiddenPulseSeen.get(s);
   if(!seen){seen=new Set();hiddenPulseSeen.set(s,seen)}
   const key=x.uid<y.uid?x.uid+':'+y.uid:y.uid+':'+x.uid;
   if(seen.has(key))return 'hiddenReady';
+  if(!consume)return 'hiddenReady';
   seen.add(key);
   return 'hiddenReady hiddenPulse';
  }
 function suggestPairs(s,pairs){
  const box=$('suggestPairs');
+ if(pairOwner!==s){pairOwner=s;pairKey='';pairBoardKey='';rankedPairs=[]}
  const boardKey=JSON.stringify([s.board.map(u=>u&&[u.uid,u.grade,u.bonus,u.quality,u.lineageBonus,u.effects,u.rankOrigins]),s.mergeSpice,ended]);
  const key=boardKey+':'+selected;
  if(key===pairKey)return;
@@ -88,7 +90,7 @@ function suggestPairs(s,pairs){
  for(const [i,{a,b,p,x,y,r,power,gain,delta}] of list.slice(0,4).entries()){
   const el=document.createElement('button');
   const best=!i&&(p.hidden||delta>0||free(s)<0);
-  el.className=[best?'suggestBest':'',p.hidden?hiddenCueClass(s,a,b):''].filter(Boolean).join(' ');
+  el.className=[best?'suggestBest':'',p.hidden?hiddenCueClass(s,a,b,typeof getComputedStyle==='function'&&getComputedStyle(box).display!=='none'):''].filter(Boolean).join(' ');
   el.innerHTML='<b>'+(fallback?'다른 조합 · ':best?'추천 · ':'')+(p.hidden?'✦ 히든 발견 가능':resultArt(r,p.grade)+' '+r.name)+' G'+p.grade+'</b><small>'+dish(x.id).name+' + '+dish(y.id).name+'</small><small>'+(p.hidden?'합성해서 정체 확인':(delta>0?'기본 화력 상승':free(s)<0?'빈칸 확보 · 화력 감소 가능':'물량 유지도 유리')+' · 기본 화력 '+(delta>=0?'+':'')+delta+'%')+'</small>';
   el.onclick=()=>{if(s!==player||pairKey!==key||ended||modal||s.board[a]!==x||s.board[b]!==y)return;selected=selected===b?b:a;chooseCell(selected===a?b:a,fallback)};
   box.append(el);
