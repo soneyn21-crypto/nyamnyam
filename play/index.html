@@ -2118,7 +2118,17 @@ function frame(now){
 document.addEventListener('visibilitychange',clearBattleClock);
 globalThis.addEventListener?.('pagehide',clearBattleClock);
 globalThis.addEventListener?.('pageshow',clearBattleClock);
-matchMedia('(orientation:portrait)').addEventListener?.('change',clearBattleClock);
+// A rotation can interrupt a gesture without delivering pointerup to the old target.
+// Drop only transient input ownership; never change cards, units, settings or pause state.
+function clearRotatedBattleInput(){
+ clearBattleClock();
+ cancelUnitDrag();
+ clearQuick();
+ releaseThreat();
+ clearAutoInput();
+ if(typeof releaseAllControls==='function')releaseAllControls();
+}
+matchMedia('(orientation:portrait)').addEventListener?.('change',clearRotatedBattleInput);
 reset();
 let sessionStarted=false;
 $('detailsButton').onclick=()=>{
