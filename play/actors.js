@@ -24,10 +24,17 @@ const foodMonsterNames=Object.freeze({
  onionRoast:['어니링','어니블레이드','월영 구미호']
 });
 function foodMonsterName(id,grade){
- const names=foodMonsterNames[id];
+ const names=foodNamesR05[id]||foodMonsterNames[id];
  return names?names[grade>=6?2:grade>=3?1:0]:dish(id).name;
 }
+// R05: eight individually packed 3-form atlases; visuals only.
+const foodEvolutionR05=Object.freeze({"ramen":"ramen","pantry24":"shrimp","pantry27":"mushroom","pudding":"pudding","seaweedRoll":"seaweed","grilledTteok":"mochi","curryStew":"curry","salmonGrill":"salmon"});
+const foodNamesR05=Object.freeze({"ramen":["라멘링","면무사","염면 대장군"],"pantry24":["슈림피","해류 창병","홍각 해왕"],"pantry27":["머쉬링","포자술사","균림 현자"],"pudding":["푸딩링","카라멜 메이지","황금당 군주"],"seaweedRoll":["노리링","녹영 닌자","흑해 풍마"],"grilledTteok":["모찌링","모찌 해머","백철 분쇄왕"],"curryStew":["카리팟","사막 검령","황사 지니"],"salmonGrill":["살모링","빙해 사냥꾼","설빙 해왕"]});
 function foodEvolutionArt(id,grade){
+ const newest=foodEvolutionR05[id];
+ if(newest){const row=grade>=6?2:grade>=3?1:0;
+ return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(evo-r05-'+newest+'.webp);background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
+
  const solo=foodEvolutionSolo[id];if(solo){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(evo-r03-'+solo+'.webp);background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
  const col=foodEvolutionFrames[id];if(col===undefined)return null;
  const row=grade>=6?2:grade>=3?1:0;
@@ -41,6 +48,21 @@ function strikeEvolutionActor(cell,dx,dy,id,grade){
  let frames,duration;
  if(id==='friedEgg'){frames=[frame(0,-3,0,-7,.92,1.04),frame(.22,9,1,6,1.09,.92),frame(.46,9,0,3,1,.98),frame(.73,-2,0,-3,1.02,1),{offset:1,transform:'none'}];duration=135}
  else if(id==='roastCarrot'){frames=[frame(0,-5,2,-9,.92,1.04),frame(.25,17,7,10,1.10,.94),frame(.46,12,4,4,1.03,1),frame(.75,-3,1,-4,.98,1),{offset:1,transform:'none'}];duration=165}
+ else if(Object.hasOwn(foodEvolutionR05,id)){
+ // Different motion profiles by weapon/body. These are transform accents, not new frame-drawn attack art.
+ const profiles={
+ ramen:[-6,16,3,12,1.12,.9,145],
+ pantry24:[-4,20,5,7,1.10,.94,165],
+ pantry27:[-2,6,7,15,1.04,1.02,185],
+ pudding:[-2,7,3,-12,1.17,.88,180],
+ seaweedRoll:[-7,19,3,-14,1.08,.95,140],
+ grilledTteok:[-4,13,10,18,1.20,.83,220],
+ curryStew:[-5,15,8,16,1.06,.96,190],
+ salmonGrill:[-5,12,2,5,1.15,.89,200]
+ };
+ const [back,reach,lift,tilt,sx,sy,d]=profiles[id],strength=grade>=6?1.15:grade>=3?1.06:1;
+ frames=[frame(0,back,1,-tilt*.5,.98,1.02),frame(.13,back*.7,lift*.35,-tilt*.7,.96,1.04),frame(.29,reach*strength,lift,tilt,sx,sy),frame(.42,reach*.9,lift*.5,tilt*.6,1.04,.96),frame(.57,reach*.4,2,-tilt*.2,1,1),frame(.71,-2,1,-tilt*.25,.98,1.02),frame(.87,1,0,tilt*.1,1,1),{offset:1,transform:'none'}];duration=d;
+ }
  else if(id==='onionRoast'){frames=[frame(0,-5,1,-8,.95,1.03),frame(.16,15,5,13,1.05,.98),frame(.32,9,2,-12,.98,1.03),frame(.47,17,7,12,1.07,.94),frame(.68,5,2,-4,1,1),frame(.85,-2,0,2,.99,1),{offset:1,transform:'none'}];duration=grade>=6?205:grade>=3?180:155}
  else if(id==='riceBowl'||id==='tomatoSoup'){frames=[frame(0,-3,0,-5,1.03,.97),frame(.24,7,5,6,.98,1.06),frame(.43,13,-1,2,1.12,.87),frame(.74,-2,0,-2,.99,1.03),{offset:1,transform:'none'}];duration=id==='riceBowl'?180:210}
  else if(id==='steak'){frames=[frame(0,-3,6,-4,1.08,.93),frame(.30,11,-2,5,1.17,.82),frame(.48,8,0,2,1.08,.94),frame(.76,-2,0,-2,.99,1.03),{offset:1,transform:'none'}];duration=210}
@@ -57,12 +79,12 @@ function summonedArt(r,grade){
  return '<span class="piece dishArt cookedActor form'+form+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(actor-'+f.sheet+form+'.webp);background-repeat:no-repeat;background-size:'+f.n*100+'% '+f.n*100+'%;background-position:'+f.x+'% '+f.y+'%"></span>';
 }
 function summonPreview(r,grade){
- if(!actorFrames.has(r.id))return '';
+ if(!actorFrames.has(r.id)&&!Object.hasOwn(foodEvolutionR05,r.id))return '';
  return '<div class="summonPreview"><span>'+dishArt(r)+'<small>완성 요리</small></span><b>→</b><span>'+summonedArt(r,grade)+'<small>G'+grade+' '+foodMonsterName(r.id,grade)+'</small></span></div>';
 }
 function handLabel(hand){return rank(hand)[0].split(' · ')[0]}
 function resultArt(recipe,grade){
- return actorFrames.has(recipe.id)?summonedArt(recipe,grade):dishArt(recipe);
+ return actorFrames.has(recipe.id)||Object.hasOwn(foodEvolutionR05,recipe.id)?summonedArt(recipe,grade):dishArt(recipe);
 }
 
 // Decode on first preview or summon. Unavailable artwork falls back to
@@ -105,7 +127,7 @@ function warmStrike(key){
  }catch{finish(false)}
 }
 function strikeActor(cell,dx,dy,role,id,grade){
- if(Object.hasOwn(foodEvolutionFrames,id)||Object.hasOwn(foodEvolutionSolo,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
+ if(Object.hasOwn(foodEvolutionFrames,id)||Object.hasOwn(foodEvolutionSolo,id)||Object.hasOwn(foodEvolutionR05,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  const frame=actorFrames.get(id);
  if(!frame)return null;
  const key=frame.sheet+(grade>=3?3:2);
