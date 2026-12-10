@@ -25,10 +25,10 @@
       const card=document.createElement('article');
       card.innerHTML='<div class="productArt">'+item.art+'</div><b>'+item.name+'</b><small>'+item.detail+'</small><span>'+(active?'장착 중':have?'보유 · 미장착':'미리보기 · '+money(item.price,tab))+'</span>';
       const b=document.createElement('button');
-      b.textContent=active?'장착 해제':have?'장착':'체험 구매';
+      b.textContent=active?'장착 해제':have?'장착':credits[tab]<item.price?money(item.price-credits[tab],tab)+' 부족':'체험 구매';
       b.setAttribute('aria-label',item.name+' '+b.textContent);
       b.onclick=()=>{
-        if(pending||item.currency!==tab)return;
+        if(!b.isConnected||!el('store').open||pending||item.currency!==tab)return;
         if(owned.has(item.id)){
           const remove=equipped[item.group]===item.id;
           equipped[item.group]=remove?'':item.id;
@@ -45,7 +45,7 @@
         el('confirmName').textContent=item.name;
         el('confirmCost').textContent=money(item.price,tab)+' 사용 · 구매 후 '+money(credits[tab]-item.price,tab);
         const purchase=wear=>{
-          if(pending!==request||owned.has(item.id)||item.currency!==tab||credits[tab]<item.price)return;
+          if(!el('store').open||!el('buySheet').open||pending!==request||owned.has(item.id)||item.currency!==tab||credits[tab]<item.price)return;
           credits[tab]-=item.price;owned.add(item.id);pending=null;
           if(wear){equipped[item.group]=item.id;document.body.dataset[item.group+'Skin']=item.id}
           el('buySheet').close();renderShop();status(item.name+(wear?' 구매와 장착을 완료했어요.':' 구매 완료. 장착을 눌러 적용하세요.'));
@@ -57,9 +57,12 @@
       card.append(b);shelf.append(card);
     }
   }
-  el('buySheet').onclose=()=>{pending=null};
-  el('cancelBuy').onclick=()=>el('buySheet').close();
-  el('shopOpen').onclick=()=>{renderShop();status('처음에 체험 골드 500개와 체험 캐시 300개를 드립니다.');el('store').showModal()};
+  const cancelPurchase=()=>{pending=null;if(el('buySheet').open)el('buySheet').close()};
+  el('buySheet').onclose=()=>{if(!el('buySheet').open)pending=null};
+  el('buySheet').addEventListener('cancel',()=>{pending=null});
+  el('cancelBuy').onclick=cancelPurchase;
+  el('store').addEventListener('close',()=>{if(!el('store').open)cancelPurchase()});
+  el('shopOpen').onclick=()=>{if(el('store').open)return;cancelPurchase();renderShop();status('무료 체험 상점 · 실제 결제 없음 · 현재 잔액은 상단에서 확인하세요.');el('store').showModal()};
   for(const key of ['gold','cash'])el(key+'Tab').onclick=()=>{if(pending)return;tab=key;renderShop();status('같은 종류의 외형은 하나만 장착됩니다.')};
-  el('topUp').onclick=()=>{if(pending)return;credits[tab]+=500;renderShop();status(money(500,tab)+' 무료 지급 완료.')};
+  el('topUp').onclick=()=>{if(!el('store').open||pending)return;credits[tab]+=500;renderShop();status(money(500,tab)+' 무료 지급 완료.')};
 })();
