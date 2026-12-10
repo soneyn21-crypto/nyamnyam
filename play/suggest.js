@@ -1,8 +1,10 @@
 // Include all enemy factors used by estimate. Four enemies saturate splash.
 let pressedThreat=null,displayedThreat=null;
+// The active boss shell changes effective damage, even with no armor-type enemies.
+function shellOnly(s){const live=s.enemies.filter(e=>e.hp>0);return live.length===1&&live[0].type==='boss'&&s.time<live[0].shellUntil?live[0]:null}
 function threatKey(s){
  if(pressedThreat?.state===s)return pressedThreat.key;
- return Math.min(4,s.enemies.length)+4*Number(s.enemies.some(e=>e.type==='boss'))+8*Number(s.enemies.some(e=>e.type==='armor'));
+ return Math.min(4,s.enemies.length)+4*Number(s.enemies.some(e=>e.type==='boss'))+8*Number(s.enemies.some(e=>e.type==='armor'))+32*Number(!!shellOnly(s));
 }
 // Keep recommendations stable between finger-down and the corresponding click.
 document.addEventListener('pointerdown',e=>{
@@ -31,6 +33,8 @@ function trait(r,s){
  if(r.skill){const extra=skillText(r,s);if(extra)return extra}return ({'광역':'주변 최대 3명 추가타','속사':'0.4초마다 공격','방깎':'자신의 공격은 적 갑옷을 무시','보스':'보스 우선 ×1.65','감속':'맞은 적 이동속도 55% · 1.7초','경제':s.economy==='kill'?'12%로 코인 +1':'단일 공격','화력':'단일 화력'})[r.role]||'단일 공격';
 }
 function estimate(r,p,s){
+ const shell=shellOnly(s);
+ if(shell)return p*(r.role==='방깎'?1:stageArmor(s,shell))*(r.role==='보스'?1.65:r.role==='감속'?1.08:1)/(r.role==='속사'?.4:.7);
  const boss=s.enemies.some(e=>e.type==='boss');
  const armor=s.enemies.some(e=>e.type==='armor');
  const factor=r.role==='보스'&&boss?1.65:r.role==='광역'?1+.21*Math.min(3,Math.max(0,s.enemies.length-1)):r.role==='방깎'&&armor?1.22:r.role==='감속'?1.08:1;
