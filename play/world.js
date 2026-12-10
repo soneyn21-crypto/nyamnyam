@@ -37,16 +37,16 @@ const worldJourney=(()=>{
  }
  function missionHint(s){return mission(s.stageNo,s.levelNo);}
  // Story presentation only: no saves, rewards, timers, RNG, or combat state changes.
- const opening=[["프롤로그 · 식탁의 계약","왕국의 국경은 성벽이 아니라 열 개의 식재료 수송로였다. 왕국의 요리사는 재료에 잠든 힘을 깨워 요리몬을 소환했다. 여덟 수호자는 수송로를 지키는 계약에 서명했다.","hall.webp"],["검은 밀랍","수확제 사흘 전, 모든 수송로가 동시에 공격받았다. 습격자들의 명령서에는 하나같이 왕국의 인장이 찍혀 있었다. 누군가 내부에서 문을 열었다.","field-edge.webp"],["수호 계약","태초의 레시피가 봉인에서 사라졌다. 수호자들의 이름을 새긴 여덟 계약만 남았다. 아테나가 원정대를 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 위조 계약의 허점을 추적했다.",null],["첫 번째 단서","과수원에서 토마토 수레가 사라졌다. 도난품보다 이상한 것은 빈 수레에 남은 검은 밀랍이었다. 요리몬을 배치해 추격로를 확보하고, 누가 왕국의 인장을 사용했는지 밝혀라.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
+ const opening=[["프롤로그 · 만상의 세계수","세계수의 가지마다 서로 다른 세계가 존재했다. 신과 인간, 정령과 신수는 각자의 법칙 아래 살아갔다. 세계를 잇는 문은 오래전 봉인되었다.","hall.webp"],["대균열","봉인이 무너지자 다른 시대와 세계의 권능이 식재료에 깃들었다. 요리사는 그 힘을 결합하여 요리몬을 깨울 수 있었다.","field-edge.webp"],["여덟 수호 계약","아테나는 왕국의 수호자들을 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 계약의 허점을 조사했다.","hall.webp"],["경계의 계승자","수호 계약은 영원한 명령이 아니었다. 경계를 넘은 영웅은 원래의 힘을 온전히 쓸 수 없었고, 요리사는 서로 다른 권능을 연결할 수 있었다. 새로운 동료와 맺는 계약은 언제나 열려 있었다.","field-edge.webp"],["검은 밀랍","수확제 사흘 전, 토마토 수송대가 습격당했다. 가짜 왕국 인장과 검은 밀랍이 발견됐다. 태초의 레시피를 노리는 자가 내부에 있었다.","field-orchard.webp"],["첫 번째 원정","수송로를 확보하라. 사라진 레시피는 각 세계의 권능을 결합하는 열쇠다. 이를 되찾는 것이 모든 원정의 시작이다.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
  // Cinematic camera motion only; no autoplay, game timers or sound changes.
- const storyKey='nyamnyam.play.story.v1';
+ const storyKey='nyamnyam.play.story.v2';
  function loadStory(){try{const a=JSON.parse(localStorage.getItem(storyKey)||'[]');if(Array.isArray(a))for(const k of a)if(typeof k==='string'&&/^(opening:1|region:(?:[2-9]|10)|complete:(?:[1-9]|10))$/.test(k))seenStory.add(k)}catch{}}
  loadStory();
  function rememberStory(k){seenStory.add(k);try{loadStory();localStorage.setItem(storyKey,JSON.stringify([...seenStory]))}catch{}}
  function storySlides(s,kind,done){
   const w=s.stageNo,l=s.levelNo,chapter=chapters[w-1];if(!chapter){done?.();return false;}
   const key=kind+':'+w;if(seenStory.has(key)){done?.();return false;}
-  const frames=kind==='opening'?opening:kind==='complete'?[[chapter[0]+' · 해결',chapter[2],scenery[w-1]],[w===10?'새로운 모험':'다음 여정',w===10?'새로운 계약이 모습을 드러냈다.':'다음 수송로로 이어지는 단서를 확보했다.',scenery[Math.min(9,w)]]]:[[name(w),chapter[1],scenery[w-1]],['이번 임무',mission(w,1),scenery[w-1]]];
+  const frames=kind==='opening'?opening:kind==='complete'?[[chapter[0]+' · 해결',chapter[2],scenery[w-1]],[w===10?'새로운 모험':'다음 여정',w===10?'왕국의 수송로는 복원됐다. 그러나 세계수의 다른 가지에서 새로운 경계의 문이 열리고 있었다. 아직 이름조차 알지 못하는 영웅들의 기록이 도착하기 시작했다.':'다음 수송로로 이어지는 단서를 확보했다.',scenery[Math.min(9,w)]]]:[[name(w),chapter[1],scenery[w-1]],['이번 임무',mission(w,1),scenery[w-1]]];
   let i=0,finished=false;const owner=s;
   const finish=()=>{if(finished||player!==owner)return;finished=true;rememberStory(key);done?.();};
   function draw(){if(finished||player!==owner)return;const [title,caption,art]=frames[i];const next=()=>{if(i+1<frames.length){i++;draw()}else finish()};
