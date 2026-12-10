@@ -5,7 +5,7 @@
     {id:'pan',group:'tool',currency:'gold',price:300,name:'불꽃 팬',art:'<img src="pan.webp" alt="">',detail:'전투 중 조리 버튼에 불꽃 팬을 표시합니다.'},
     {id:'pot',group:'tool',currency:'gold',price:400,name:'청옥 냄비',art:'<img src="pot.webp" alt="">',detail:'전투 중 조리 버튼에 청옥 냄비를 표시합니다.'},
     {id:'honey',group:'cards',currency:'cash',price:200,name:'황금 재료 카드',art:'<span class="honeySample">★</span>',detail:'재료 다섯 칸에 황금 테두리를 입힙니다.'},
-    {id:'garden',group:'field',currency:'cash',price:450,name:'정원 전장',art:'<img class="gardenSample" src="village.webp" alt="">',detail:'전장 주변과 중앙 잔디를 마을 정원으로 바꿉니다. 적 이동 경로는 그대로입니다.'}
+    {id:'garden',group:'field',currency:'cash',price:450,name:'정원 전장',art:'<img class="gardenSample" src="field-edge.webp" alt="">',detail:'과수원 정원의 풍경을 적용합니다. 적 이동 경로는 그대로입니다.'}
   ];
   const credits={gold:500,cash:300},currencyName={gold:'골드',cash:'캐시'},owned=new Set(),equipped={};
   let tab='gold',pending=null;

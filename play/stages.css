@@ -19,12 +19,12 @@ body[data-field-skin=garden] #stageScenery{display:none}
    never on the grid itself: units, selection and touch regions stay intact. */
 body[data-stage][data-field-skin=garden] #field{
  background:url(field-orchard.webp) 50% 52% / 93.333% 133.333% no-repeat,
-            url(village.webp) center / 100% 100% no-repeat #99bc58;
+            url(field-edge.webp) center / cover no-repeat #99bc58;
 }
 body[data-stage][data-field-skin=garden] #field::before{
  content:"";position:absolute;pointer-events:none;inset:15% 13%;
  border:0;border-image:none;
- background:url(village.webp) center bottom / 100% 300% no-repeat;
+ background:url(field-edge.webp) center / cover no-repeat;
  -webkit-mask-image:radial-gradient(ellipse,black 43%,transparent 71%);
  mask-image:radial-gradient(ellipse,black 43%,transparent 71%);
 }

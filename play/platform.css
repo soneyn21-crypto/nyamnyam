@@ -25,8 +25,8 @@
 #store .honeySample,body[data-cards-skin=honey] #slots .slot{border-image:url(button-gold.webp) 36% 9% 40% 9% / 12px stretch;background-color:#fff1bb}
 #store .honeySample{padding:8px 22px;color:#975817;font-size:21px}
 body[data-cards-skin=honey] #slots .held{outline:3px solid #08745f;outline-offset:-4px}
-body[data-field-skin=garden] #field{background-image:url(field-orchard.webp),url(village.webp)}
-body[data-field-skin=garden] #field .grid{background:url(village.webp) center 95%/cover;border-radius:7px}
+body[data-field-skin=garden] #field{background-image:url(field-orchard.webp),url(field-edge.webp)}
+body[data-field-skin=garden] #field .grid{background:url(field-edge.webp) center 95%/cover;border-radius:7px}
 body[data-tool-skin=pan] #cook::before,body[data-tool-skin=pot] #cook::before{content:'';display:inline-block;width:1.7em;height:1.7em;background:center/contain no-repeat;vertical-align:middle;margin-right:3px}
 body[data-tool-skin=pan] #cook::before{background-image:url(pan.webp)}
 body[data-tool-skin=pot] #cook::before{background-image:url(pot.webp)}

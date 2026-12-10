@@ -5,7 +5,7 @@
 #homeScreen h1{font-size:min(5vw,10vh);margin:0 0 3vh}
 #homeScreen .accountLink{padding:8px 4px;margin:8px 0;font-size:clamp(12px,1.4vw,20px)}
 #homeScreen:has(#welcome:not([hidden])) .homeTools{display:none}
-#homeScreen:has(#playMenu:not([hidden])){background:#beda99 url(village.webp) center/cover;padding-right:5vw}
+#homeScreen:has(#playMenu:not([hidden])){background:#beda99 url(field-edge.webp) center/cover;padding-right:5vw}
 #homeScreen:has(#playMenu:not([hidden]))>div{width:min(42vw,490px)}
 #homeScreen:has(#playMenu:not([hidden])) h1{display:none}
 #homeScreen:has(#playMenu:not([hidden])):before{content:'';position:absolute;left:7vw;bottom:10vh;width:43vw;height:69vh;background:none;pointer-events:none}
