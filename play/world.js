@@ -178,8 +178,31 @@ const worldJourney=(()=>{
   el('worldCount').textContent=cleared+' / '+total+' 완료 · 재료 '+Math.floor(cleared/10)+' / 10';
   browse(world(selection));el('worldSheet').showModal();
  }
+ function replayOpening(){
+  const source=el('worldSheet');let index=0;
+  const d=document.createElement('dialog');d.setAttribute('aria-label','프롤로그 다시 보기');
+  d.style.cssText='width:min(760px,94vw);max-height:94dvh;overflow:auto;box-sizing:border-box;background:#182e2b;color:#fff1cf;border:2px solid #c3a66e;border-radius:14px;padding:12px;text-align:center';
+  const head=document.createElement('h2'),frame=document.createElement('div'),caption=document.createElement('p'),nav=document.createElement('div');
+  frame.className='storySlide';caption.style.cssText='font:clamp(15px,3.5dvh,20px)/1.5 system-ui,sans-serif;word-break:keep-all';
+  nav.style.cssText='display:flex;justify-content:center;gap:8px;flex-wrap:wrap';
+  const controls=['이전','다음','닫기'].map(label=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:44px;min-width:80px;padding:6px 16px;border-radius:9px;border:1px solid #c3a66e;background:#fff1cf;color:#243c35;font:16px system-ui';nav.append(b);return b});
+  const [prev,next,exit]=controls;
+  function draw(){
+   const [title,copy,art]=opening[index];head.textContent=title+' · '+(index+1)+'/'+opening.length;caption.textContent=copy;
+   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
+   const img=document.createElement('img');img.alt='';img.src=(reduced&&art==='story-worldtree.svg')?'hall.webp':art||'hall.webp';frame.replaceChildren(img);
+   if(!reduced&&art!=='story-worldtree.svg'&&img.animate)img.animate([{opacity:.5},{opacity:1}],{duration:400,fill:'both'});
+   prev.disabled=index===0;next.textContent=index===opening.length-1?'완료':'다음';
+  }
+  prev.onclick=()=>{if(index>0){index--;draw()}};
+  next.onclick=()=>{if(index+1<opening.length){index++;draw()}else d.close()};
+  exit.onclick=()=>d.close();
+  d.addEventListener('close',()=>{d.remove();if(source.isConnected&&!source.open)source.showModal()},{once:true});
+  d.append(head,frame,caption,nav);document.body.append(d);draw();source.close();d.showModal();
+ }
  function bind(){
   el('worldOpen').onclick=open;
+  const replayButton=document.createElement('button');replayButton.type='button';replayButton.id='worldStoryReplay';replayButton.textContent='프롤로그 다시 보기';replayButton.style.minHeight='44px';replayButton.onclick=replayOpening;el('worldStory').after(replayButton);
   el('worldPick').onchange=e=>browse(Number(e.target.value));
   el('worldWear').onchange=e=>{
    const w=Number(e.target.value);read();
