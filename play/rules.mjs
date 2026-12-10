@@ -115,6 +115,8 @@ export function mergedUnit(source, target) {
   return { ...target, grade: target.grade + 1, bonus: Math.max(source.bonus, target.bonus), cooldown: 0 };
 }
 
+export const battleSpeed = (playerFast, opponentFast) => playerFast || opponentFast ? 3 : 1;
+
 export const STAGE_ATTEMPTS = 3;
 export const STAGE_COIN_GRANT = 6;
 export const HOLD_COST = 3;

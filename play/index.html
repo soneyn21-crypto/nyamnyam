@@ -19,6 +19,17 @@
       <p class="record">이번 접속 최고 웨이브 <strong id="best">—</strong></p>
     </header>
 
+    <label class="run-setting">전투 모드
+      <select id="battle-mode">
+        <option value="solo">솔로</option>
+        <option value="ai">AI 대전</option>
+      </select>
+    </label>
+    <div class="speed-settings">
+      <label><input id="player-speed" type="checkbox"> 내 3배속</label>
+      <label id="ai-speed-setting" hidden><input id="ai-speed" type="checkbox"> AI 3배속</label>
+    </div>
+
     <label class="run-setting">재화 모드
       <select id="economy">
         <option value="stage">단계별 확정 공급</option>
@@ -28,8 +39,9 @@
 
     <section class="battle" aria-label="전투">
       <div class="battle-bar">
-        <div><span>웨이브</span> <strong id="wave">1</strong> <span id="boss-label" hidden>보스</span></div>
+        <div><span>웨이브</span> <strong id="wave">1</strong><span id="speed" hidden> · 3배속</span> <span id="boss-label" hidden>보스</span></div>
         <div class="enemy-count"><span>적</span> <strong id="enemy-count">0</strong><span> / 40</span></div>
+        <button id="pause" type="button" disabled>정지</button>
         <div class="wallet" aria-label="코인"><img src="assets/coin.webp" alt="코인"> <strong id="coins">0</strong></div>
       </div>
       <div id="field" class="field">
@@ -41,7 +53,7 @@
       <p id="battle-note" role="status">재료를 돌려 첫 요리를 준비하세요.</p>
     </section>
 
-    <section class="kitchen" aria-label="요리">
+    <section id="kitchen" class="kitchen" aria-label="요리">
       <div class="kitchen-header">
         <p id="preview" role="status">이대로 요리하면 주먹밥 병사 ★</p>
         <p id="hand" hidden></p>
@@ -69,6 +81,20 @@
       </details>
     </section>
 
+    <section id="ai-board" class="battle ai-board" aria-label="AI 전투" hidden>
+      <div class="battle-bar">
+        <strong>AI 상대<span id="ai-speed-label" hidden> · 3배속</span></strong>
+        <span>적 <strong id="ai-enemy-count">0</strong> / 40</span>
+        <span>코인 <strong id="ai-coins">0</strong></span>
+      </div>
+      <div class="field">
+        <div class="track" aria-hidden="true"></div>
+        <div id="ai-grid" class="grid" aria-label="AI 배치판"></div>
+        <div id="ai-enemies" class="field-layer" aria-hidden="true"></div>
+        <div id="ai-effects" class="field-layer" aria-hidden="true"></div>
+      </div>
+    </section>
+
     <dialog id="merge-dialog" aria-labelledby="merge-title">
       <h2 id="merge-title">합성 결과</h2>
       <div id="merge-preview"></div>
@@ -80,7 +106,7 @@
     </dialog>
 
     <section id="defeat" class="result" aria-labelledby="defeat-title" hidden>
-      <h2 id="defeat-title">주방이 가득 찼어요!</h2>
+      <h2 id="defeat-title">전투 결과</h2>
       <p id="result-text"></p>
       <button id="restart" type="button">새 판 시작</button>
     </section>

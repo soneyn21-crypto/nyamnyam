@@ -1,11 +1,13 @@
 import {
   WILD, ingredients, ingredientGrades, grades, gradePower, recipes, evaluateHand, drawIngredient,
   STAGE_ATTEMPTS, STAGE_COIN_GRANT, HOLD_COST, supplyPrice, supplyAvailable,
-  mergedUnit, enemyTypes, waveEnemy, waveSize, loopPosition, fieldHeight,
+  battleSpeed, mergedUnit, enemyTypes, waveEnemy, waveSize, loopPosition, fieldHeight,
 } from './rules.mjs';
 
 const $ = id => document.getElementById(id);
 const ui = Object.fromEntries([
+  'speed', 'ai-speed-label', 'battle-mode', 'player-speed', 'ai-speed', 'ai-speed-setting', 'pause', 'kitchen',
+  'ai-board', 'ai-grid', 'ai-enemies', 'ai-effects', 'ai-enemy-count', 'ai-coins', 'defeat-title',
   'economy', 'supply-note', 'best', 'wave', 'boss-label', 'enemy-count', 'coins', 'grid', 'enemies', 'effects',
   'battle-note', 'hold-note', 'preview', 'hand', 'slots', 'roll', 'reroll', 'rerolls', 'cook',
   'joker-offer', 'joker-choices', 'joker-slots', 'joker-wild', 'joker-gold', 'joker-coins',
@@ -16,6 +18,9 @@ const MAX_HELD = 4;
 const REPEAT_TAP_MS = 250;
 const JOKER_COINS = 6;
 const WAVE_SECONDS = 15;
+const FINAL_WAVE = 5;
+const FINAL_WAVE_SECONDS = 45;
+const STEP = 1 / 60;
 const WAITING = '재료를 돌려 첫 요리를 준비하세요.';
 
 function sprite(id) {
@@ -55,22 +60,42 @@ const slots = Array.from({ length: 5 }, (_, index) => {
 
 let best = 0;
 let state;
+let opponent;
+let paused = false;
+let accumulated = 0;
 let drag;
 let mergeRequest;
 let skipMergePreview = false;
 let ignorePointerClickUntil = 0;
 const shineTimers = new WeakMap();
 
-function reset() {
-  state = {
-    phase: 'empty', wave: 1, active: false, over: false,
-    economy: ui.economy.value, coins: ui.economy.value === 'stage' ? STAGE_COIN_GRANT : 0,
+function createRun(enemyLayer, effectLayer) {
+  const economy = ui.economy.value;
+  return {
+    phase: 'empty', wave: 1, active: false, over: false, economy,
+    coins: economy === 'stage' ? STAGE_COIN_GRANT : 0,
     attempts: STAGE_ATTEMPTS, firstSupply: true,
-    elapsed: 0, spawned: 0, enemies: [], units: Array(cells.length).fill(null),
+    elapsed: 0, spawned: 0, kills: 0, enemies: [], units: Array(cells.length).fill(null),
     joker: null, gold: false, bossJokers: 0, lastJokerWave: 0,
     items: Array(slots.length).fill(null), held: Array(slots.length).fill(false),
-    holdTapTimes: Array(slots.length).fill(-Infinity), spinning: new Set(), selected: null, pending: null, hand: null,
+    holdTapTimes: Array(slots.length).fill(-Infinity), spinning: new Set(),
+    selected: null, pending: null, hand: null, enemyLayer, effectLayer,
   };
+}
+
+function reset() {
+  state = createRun(ui.enemies, ui.effects);
+  const versus = ui['battle-mode'].value === 'ai';
+  opponent = versus ? createRun(ui['ai-enemies'], ui['ai-effects']) : null;
+  ui['ai-board'].hidden = !versus;
+  ui['ai-speed-setting'].hidden = !versus;
+  ui['ai-enemies'].replaceChildren();
+  ui['ai-effects'].replaceChildren();
+  renderOpponent();
+  setPaused(false);
+  showSpeed();
+  accumulated = 0;
+  ui['battle-mode'].disabled = false;
   cancelMerge();
   drag = null;
   ignorePointerClickUntil = 0;
@@ -91,7 +116,15 @@ function renderCounters() {
   renderSupply();
   ui['enemy-count'].textContent = state.enemies.length;
   ui['enemy-count'].parentElement.classList.toggle('danger', state.enemies.length >= 30);
+  if (opponent) {
+    setText(ui['ai-enemy-count'], opponent.enemies.length);
+    setText(ui['ai-coins'], opponent.coins);
+  }
   ui['boss-label'].hidden = state.wave % 5 !== 0 && !state.enemies.some(enemy => enemy.id === 'boss');
+}
+
+function setText(node, value) {
+  if (node.textContent !== String(value)) node.textContent = value;
 }
 
 const heldCount = () => state.held.filter(Boolean).length;
@@ -202,6 +235,7 @@ async function roll(reroll) {
   if (run.economy === 'stage') run.attempts--;
   run.firstSupply = false;
   ui.economy.disabled = true;
+  ui['battle-mode'].disabled = true;
   const indices = run.items.map((_, index) => index).filter(index => !run.held[index]);
   run.phase = 'rolling';
   run.spinning = new Set(indices);
@@ -324,7 +358,14 @@ function place(index) {
   state.held.fill(false);
   state.hand = null;
   state.gold = false;
-  if (!state.active) startWave(1);
+  if (!state.active) {
+    startWave(state, 1);
+    if (opponent) {
+      startWave(opponent, 1);
+      playAiTurn(opponent);
+    }
+    ui.pause.disabled = false;
+  }
   ui['battle-note'].textContent = `${recipe.name} 배치 완료 · 같은 등급끼리 합성할 수 있어요.`;
   renderKitchen();
   renderBoard();
@@ -432,37 +473,77 @@ function position(node, x, y) {
   node.style.top = `${y / fieldHeight * 100}%`;
 }
 
-function effect(node, className, x, y, drift = 0) {
+function effect(node, className, x, y, drift = 0, layer = ui.effects) {
   node.className = className;
   node.style.setProperty('--drift', `${drift}px`);
   position(node, x, y);
-  ui.effects.append(node);
+  layer.append(node);
   setTimeout(() => node.remove(), 660);
 }
 
-function startWave(number) {
-  state.active = true;
-  state.wave = number;
-  state.elapsed = 0;
-  state.spawned = 0;
+function startWave(run, number) {
+  run.active = true;
+  run.wave = number;
+  run.elapsed = 0;
+  run.spawned = 0;
+  if (number > 1 && run.economy === 'stage') {
+    run.attempts = STAGE_ATTEMPTS;
+    run.coins += STAGE_COIN_GRANT;
+  }
+  if (run !== state) return;
   if (number > 1) {
-    if (state.economy === 'stage') {
-      state.attempts = STAGE_ATTEMPTS;
-      state.coins += STAGE_COIN_GRANT;
-    }
     ui['battle-note'].textContent = number === 2
-      ? '남기기와 다시 돌리기가 열렸어요. 재료 칸을 눌러 남기세요.'
-      : number % 5 === 0 ? '보스 등장! 남은 적과 함께 테두리를 돌아요.' : '새 웨이브 · 이번 웨이브의 요리를 준비하세요.';
+      ? '재료를 고정하고 다시 돌릴 수 있어요.'
+      : number === FINAL_WAVE ? '보스 등장! 45초 안에 남은 적을 모두 처치하세요.' : '새 웨이브가 시작됐어요.';
   }
   best = Math.max(best, number);
   renderKitchen();
   renderCounters();
 }
 
-function spawn() {
-  const id = waveEnemy(state.wave, state.spawned++);
+function renderOpponent() {
+  if (!opponent) return;
+  ui['ai-grid'].replaceChildren(...opponent.units.map(unit => {
+    const node = document.createElement('div');
+    node.className = unit ? 'cell occupied' : 'cell';
+    if (unit) {
+      node.title = `${unit.recipe.name} · ${grades[unit.grade]}`;
+      node.append(sprite(unit.recipe.art ?? unit.recipe.id));
+      const stars = document.createElement('span');
+      stars.textContent = '★'.repeat(unit.grade + 1);
+      node.append(stars);
+    }
+    return node;
+  }));
+}
+
+function playAiTurn(run) {
+  const price = supplyPrice(run.economy, run.firstSupply);
+  if (!supplyAvailable(run.economy, run.attempts, run.coins, price)) return;
+  run.coins -= price;
+  if (run.economy === 'stage') run.attempts--;
+  run.firstSupply = false;
+  const items = slots.map(() => drawIngredient());
+  let hand = evaluateHand(items);
+  if (run.lastJokerWave !== run.wave &&
+      (run.wave === 1 || run.bossJokers || hand.id === 'full-house' || hand.id === 'five-kind')) {
+    if (run.bossJokers) run.bossJokers--;
+    run.lastJokerWave = run.wave;
+    if (hand.bonus >= 70) hand = evaluateHand(items, true);
+    else run.coins += JOKER_COINS;
+  }
+  const unit = { recipe: hand.recipe, bonus: hand.bonus, grade: 0, cooldown: 0 };
+  const baseIndex = run.units.findIndex(placed => placed?.grade === 0);
+  const emptyIndex = run.units.indexOf(null);
+  if (baseIndex >= 0) run.units[baseIndex] = mergedUnit(unit, run.units[baseIndex]);
+  else run.units[emptyIndex >= 0 ? emptyIndex : 0] = unit;
+  renderOpponent();
+}
+
+function spawn(run) {
+  const id = waveEnemy(run.wave, run.spawned++);
   const type = enemyTypes[id];
-  const health = Math.round((35 + 10 * state.wave ** 1.38) * type.health);
+  const health = Math.round((35 + 10 * run.wave ** 1.38) * type.health);
   const node = document.createElement('div');
   node.className = `enemy ${id}`;
   node.title = type.name;
@@ -472,17 +553,27 @@ function spawn() {
   node.append(sprite(id), hpBar);
   const [x, y] = loopPosition(0);
   position(node, x, y);
-  ui.enemies.append(node);
-  state.enemies.push({ id, type, node, hpBar, health, hp: health, distance: 0, x, y, stun: 0, slow: 0 });
-  if (state.enemies.length >= MAX_ENEMIES) defeat();
+  run.enemyLayer.append(node);
+  run.enemies.push({ id, type, node, hpBar, health, hp: health, distance: 0, x, y, stun: 0, slow: 0 });
 }
 
-function defeat() {
+function endBattle(player, rival) {
   state.over = true;
   cancelMerge();
   state.spinning.clear();
-  ui['battle-note'].textContent = '필드에 적 40마리가 쌓여 패배했어요.';
-  ui['result-text'].textContent = `${state.wave}웨이브 도달 · 코인 ${state.coins}개`;
+  ui.pause.disabled = true;
+  const winner = player && rival
+    ? Math.sign((player === 'clear') - (rival === 'clear') || state.kills - opponent.kills)
+    : player ? (player === 'clear' ? 1 : -1) : rival === 'clear' ? -1 : 1;
+  const result = winner > 0 ? '승리' : winner < 0 ? '패배' : '무승부';
+  const reason = player === 'overflow' ? '적이 40마리 쌓였어요.'
+    : player === 'timeout' ? '제한 시간에 전투가 끝났어요.'
+    : player === 'clear' ? '보스 웨이브를 완료했어요.' : 'AI 전투가 먼저 종료됐어요.';
+  ui['defeat-title'].textContent = result;
+  ui['battle-note'].textContent = reason;
+  ui['result-text'].textContent = opponent
+    ? `${reason} · 내 처치 ${state.kills} · AI 처치 ${opponent.kills}`
+    : `${reason} · ${state.wave}웨이브 · 처치 ${state.kills}`;
   ui.defeat.hidden = false;
   renderBoard();
   renderKitchen();
@@ -490,7 +581,7 @@ function defeat() {
   ui.restart.focus();
 }
 
-function hit(unit, enemy, scale) {
+function hit(run, unit, enemy, scale) {
   const armor = unit.recipe.pierce ? 1 : enemy.type.armor;
   const damage = Math.round(unit.recipe.damage * gradePower[unit.grade] * (1 + unit.bonus / 100) * armor * scale);
   enemy.hp -= damage;
@@ -499,11 +590,11 @@ function hit(unit, enemy, scale) {
   if (unit.recipe.slow) enemy.slow = unit.recipe.slow;
   const label = document.createElement('span');
   label.textContent = damage;
-  effect(label, 'float-text', enemy.x, Math.max(.045, enemy.y - .02));
+  effect(label, 'float-text', enemy.x, Math.max(.045, enemy.y - .02), 0, run.effectLayer);
 }
 
-function updateCombat(dt) {
-  for (const enemy of state.enemies) {
+function updateCombat(run, dt) {
+  for (const enemy of run.enemies) {
     const travelTime = Math.max(0, dt - enemy.stun);
     enemy.stun = Math.max(0, enemy.stun - dt);
     enemy.slow = Math.max(0, enemy.slow - dt);
@@ -518,33 +609,34 @@ function updateCombat(dt) {
     }
   }
 
-  state.units.forEach((unit, index) => {
+  run.units.forEach((unit, index) => {
     if (!unit) return;
     unit.cooldown = Math.max(0, unit.cooldown - dt);
     if (unit.cooldown > 0) return;
     const [x, y] = unitPosition(index);
     const { range, interval, splash } = unit.recipe;
     let target = null;
-    for (const enemy of state.enemies) {
+    for (const enemy of run.enemies) {
       if (enemy.hp > 0 && (!target || enemy.distance > target.distance) &&
           Math.hypot(enemy.x - x, enemy.y - y) <= range) target = enemy;
     }
     if (!target) return;
     unit.cooldown = interval;
-    hit(unit, target, 1);
+    hit(run, unit, target, 1);
     if (!splash) return;
-    for (const enemy of state.enemies) {
+    for (const enemy of run.enemies) {
       if (enemy !== target && enemy.hp > 0 && Math.hypot(enemy.x - target.x, enemy.y - target.y) <= splash) {
-        hit(unit, enemy, .45);
+        hit(run, unit, enemy, .45);
       }
     }
   });
 
-  state.enemies = state.enemies.filter(enemy => {
+  run.enemies = run.enemies.filter(enemy => {
     if (enemy.hp > 0) return true;
     enemy.node.remove();
-    if (state.economy === 'kills') state.coins += enemy.id === 'boss' ? 12 : 1;
-    if (enemy.id === 'boss') state.bossJokers++;
+    run.kills++;
+    if (run.economy === 'kills') run.coins += enemy.id === 'boss' ? 12 : 1;
+    if (enemy.id === 'boss') run.bossJokers++;
     return false;
   });
 }
@@ -557,21 +649,59 @@ for (const recipe of recipes) {
   $('recipe-list').append(entry);
 }
 
+function tick(run, dt) {
+  const prior = run.elapsed;
+  run.elapsed += dt;
+  if (run.wave < FINAL_WAVE && run.elapsed >= WAVE_SECONDS) startWave(run, run.wave + 1);
+  if (run === opponent && Math.floor(prior / 4) !== Math.floor(run.elapsed / 4)) playAiTurn(run);
+  const count = waveSize(run.wave);
+  if (run.spawned < count && run.elapsed >= .35 + run.spawned * 11 / (count - 1)) spawn(run);
+  if (run.enemies.length >= MAX_ENEMIES) return 'overflow';
+  updateCombat(run, dt);
+  if (run.wave !== FINAL_WAVE) return null;
+  if (run.spawned === count && !run.enemies.length) return 'clear';
+  return run.elapsed >= FINAL_WAVE_SECONDS ? 'timeout' : null;
+}
+
+const currentSpeed = () => battleSpeed(ui['player-speed'].checked, !!opponent && ui['ai-speed'].checked);
+
+function showSpeed() {
+  ui.speed.hidden = currentSpeed() !== 3;
+  ui['ai-speed-label'].hidden = !opponent || currentSpeed() !== 3;
+}
+
+function setPaused(value) {
+  paused = value;
+  ui.pause.disabled = !state.active || state.over;
+  ui.pause.textContent = value ? '재개' : '정지';
+  ui.pause.setAttribute('aria-pressed', value);
+  ui.grid.inert = value;
+  ui.kitchen.inert = value;
+}
+
 let previous = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - previous) / 1000);
   previous = now;
-  if (state.active && !state.over && !document.hidden) {
-    state.elapsed += dt;
-    if (state.elapsed >= WAVE_SECONDS) startWave(state.wave + 1);
-    const count = waveSize(state.wave);
-    if (state.spawned < count && state.elapsed >= .35 + state.spawned * 11 / (count - 1)) spawn();
-    if (!state.over) updateCombat(dt);
+  if (state.active && !state.over && !paused && !document.hidden) {
+    accumulated += dt * currentSpeed();
+    while (accumulated >= STEP && !state.over) {
+      accumulated -= STEP;
+      const playerResult = tick(state, STEP);
+      const opponentResult = opponent && tick(opponent, STEP);
+      if (playerResult || opponentResult) endBattle(playerResult, opponentResult);
+    }
     renderCounters();
   }
   requestAnimationFrame(frame);
 }
 
+ui.pause.addEventListener('click', () => {
+  if (state.active && !state.over) setPaused(!paused);
+});
+ui['battle-mode'].addEventListener('change', reset);
+ui['player-speed'].addEventListener('change', showSpeed);
+ui['ai-speed'].addEventListener('change', showSpeed);
 ui.economy.addEventListener('change', reset);
 ui.roll.addEventListener('click', () => roll(false));
 ui.reroll.addEventListener('click', () => roll(true));
