@@ -12,29 +12,36 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 1
-      - run: |
-          python -m pip install pillow
+      - name: Render and verify six MP4 scenes
+        run: |
+          python -m pip install pillow cairosvg
           ffmpeg -version
           python tools/render_story_cinematics.py
-          ffprobe -v error -show_entries format=duration,size play/story-prologue.webm
-      - run: |
+          for file in play/story-prologue-*.mp4; do
+            ffprobe -v error -show_entries stream=codec_name,width,height -show_entries format=duration,size "$file"
+            ffmpeg -v error -i "$file" -f null -
+          done
+          test "$(find play -maxdepth 1 -name 'story-prologue-*.mp4' | wc -l)" -eq 6
+      - name: Publish only verified cinematic files (non-force)
+        run: |
           git config user.name 'story-cinematics[bot]'
           git config user.email 'story-cinematics[bot]@users.noreply.github.com'
           mkdir -p /tmp/story-cinematics
-          cp play/story-prologue.webm /tmp/story-cinematics/
-          git fetch origin main gh-pages
+          cp play/story-prologue-*.mp4 /tmp/story-cinematics/
+          rm play/story-prologue-*.mp4
           for branch in main gh-pages; do
-            git checkout -B "$branch" "origin/$branch"
-            cp /tmp/story-cinematics/story-prologue.webm play/story-prologue.webm
-            git add play/story-prologue.webm
+            git fetch origin "$branch"
+            git checkout --detach FETCH_HEAD
+            cp /tmp/story-cinematics/story-prologue-*.mp4 play/
+            git add play/story-prologue-*.mp4
             if ! git diff --cached --quiet; then
-              git commit -m 'Render animated prologue video'
+              git commit -m 'Render six animated prologue scenes'
               git push origin "HEAD:$branch"
             fi
           done
