@@ -433,7 +433,7 @@ body #field #grid .cell:is([data-evo-grade="8"],[data-evo-grade="9"]) .food .pie
 #dialog .options:has(.strategyTargetChoice){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #dialog .strategyTargetChoice{min-height:44px;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
 @media(orientation:portrait){#dialog .options:has(.strategyFutureChoice),#dialog .options:has(.strategyTargetChoice){grid-template-columns:1fr}}
-</style><style id="bossJamR24">#field .cell .jamFlag{position:absolute;left:2px;bottom:2px;background:#7d3545;color:#fff5df;font:700 clamp(8px,2.2dvh,12px)/1.1 Kitchen,sans-serif;padding:2px 3px;border-radius:4px;z-index:3;pointer-events:none}</style></head><body><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span></div><section id="homeScreen"><div><h1><img src="logo.webp" alt="냠냠! 포커 디펜스"></h1><div id="welcome"><div id="entryTools"><button id="installGame" class="accountLink" style="margin:0 0 12px">앱 다운로드 / 설치</button></div><button id="guest" style="width:100%;background:#ffbd37;color:#48210c">게스트로 입장</button><small class="accountNotice">계정 기능은 준비 중이에요</small><button class="accountLink" data-page="login">로그인</button> <button class="accountLink" data-page="signup">회원가입</button> <button class="accountLink" data-page="quick">간편가입</button></div><div id="playMenu" hidden><h2>전투 로비</h2><div id="record">첫 전투를 준비하세요</div><small id="firstPlayHint">튜토리얼에서 재료 고정·요리·합성·조커를 직접 연습할 수 있습니다.</small><button id="resumeGame" hidden>현재 판 계속하기</button><div class="friendEntry"><button id="tutorialStart">튜토리얼 · 직접 연습</button><button id="lobbyInstall">앱 다운로드 / 설치</button></div><small id="guestSessionNote">게스트 베타 · 현재 전투는 저장되지 않지만 영웅·장보기·카드와 솔로 진행 기록은 기기에 남습니다.</small><button hidden id="deploy">전투 준비</button><section id="battleSetup"><strong id="worldTitle" hidden></strong><button id="worldOpen" aria-haspopup="dialog">솔로 단계 선택</button><label for="income">코인 획득 방식</label><select id="income" aria-label="재화 방식"><option value="kill">처치 보상</option><option value="fixed">단계 보상</option></select><div class="choices" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:5px"><button id="soloStart"><span class="menuArt" style="background-position:100% 100%"></span>솔로 방어</button><button id="aiStart">AI 대전</button><button id="aiSpeedStart" title="상대의 3배속을 양쪽에 적용하는 체험 대전" style="padding-inline:2px">AI 3배속</button></div></section><div class="friendEntry" id="heroLobbyEntry"><button id="heroOpen">보유 영웅</button><button id="heroRecruitOpen" type="button">영웅 도감 · 영입</button><select id="heroJob" hidden aria-label="현재 선택 영웅"><option value="none">영웅 없이</option><option value="loki">로키 · 장난의 신</option><option value="midas">마이다스 · 황금의 손</option><option value="chronos">크로노스 · 시간의 관측자</option><option value="pandora">판도라 · 봉인의 수집가</option><option value="anansi">아난시 · 황금 실의 직조자</option></select><button id="collectionOpen">가족 장보기 · 카드 강화</button></div><button class="accountLink" id="backWelcome">타이틀로</button></div><nav class="homeTools"><button id="shopOpen" aria-label="상점" title="상점"><span class="menuArt" style="background-position:0% 0%"></span><strong>상점</strong></button><button id="homeBook" aria-label="레시피" title="레시피"><span class="menuArt" style="background-position:100% 0%"></span><strong>레시피</strong></button><button id="homeRanks" aria-label="족보" title="족보"><span class="menuArt" style="background-position:0% 100%"></span><strong>족보</strong></button><button id="homeSettings" aria-label="설정" title="설정"><span class="menuArt" style="background-position:100% 100%"></span><strong>설정</strong></button></nav></div></section>
+</style><style id="bossJamR24">#field .cell .jamFlag{position:absolute;left:2px;bottom:2px;background:#7d3545;color:#fff5df;font:700 clamp(8px,2.2dvh,12px)/1.1 Kitchen,sans-serif;padding:2px 3px;border-radius:4px;z-index:3;pointer-events:none}</style><style id="autoStrategyR25">#autoStrategySettings{margin:10px 0;padding:9px;border:1px solid #c6ac83;border-radius:10px;display:grid;gap:6px}#autoStrategySettings legend{font-weight:700;color:#275842}#autoStrategySettings label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#autoStrategySettings select{max-width:100%;padding:6px;border-radius:7px;min-height:38px;background:#fff9ec}#autoStrategySettings small{line-height:1.4;color:#69563e}</style></head><body><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span></div><section id="homeScreen"><div><h1><img src="logo.webp" alt="냠냠! 포커 디펜스"></h1><div id="welcome"><div id="entryTools"><button id="installGame" class="accountLink" style="margin:0 0 12px">앱 다운로드 / 설치</button></div><button id="guest" style="width:100%;background:#ffbd37;color:#48210c">게스트로 입장</button><small class="accountNotice">계정 기능은 준비 중이에요</small><button class="accountLink" data-page="login">로그인</button> <button class="accountLink" data-page="signup">회원가입</button> <button class="accountLink" data-page="quick">간편가입</button></div><div id="playMenu" hidden><h2>전투 로비</h2><div id="record">첫 전투를 준비하세요</div><small id="firstPlayHint">튜토리얼에서 재료 고정·요리·합성·조커를 직접 연습할 수 있습니다.</small><button id="resumeGame" hidden>현재 판 계속하기</button><div class="friendEntry"><button id="tutorialStart">튜토리얼 · 직접 연습</button><button id="lobbyInstall">앱 다운로드 / 설치</button></div><small id="guestSessionNote">게스트 베타 · 현재 전투는 저장되지 않지만 영웅·장보기·카드와 솔로 진행 기록은 기기에 남습니다.</small><button hidden id="deploy">전투 준비</button><section id="battleSetup"><strong id="worldTitle" hidden></strong><button id="worldOpen" aria-haspopup="dialog">솔로 단계 선택</button><label for="income">코인 획득 방식</label><select id="income" aria-label="재화 방식"><option value="kill">처치 보상</option><option value="fixed">단계 보상</option></select><div class="choices" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:5px"><button id="soloStart"><span class="menuArt" style="background-position:100% 100%"></span>솔로 방어</button><button id="aiStart">AI 대전</button><button id="aiSpeedStart" title="상대의 3배속을 양쪽에 적용하는 체험 대전" style="padding-inline:2px">AI 3배속</button></div></section><div class="friendEntry" id="heroLobbyEntry"><button id="heroOpen">보유 영웅</button><button id="heroRecruitOpen" type="button">영웅 도감 · 영입</button><select id="heroJob" hidden aria-label="현재 선택 영웅"><option value="none">영웅 없이</option><option value="loki">로키 · 장난의 신</option><option value="midas">마이다스 · 황금의 손</option><option value="chronos">크로노스 · 시간의 관측자</option><option value="pandora">판도라 · 봉인의 수집가</option><option value="anansi">아난시 · 황금 실의 직조자</option></select><button id="collectionOpen">가족 장보기 · 카드 강화</button></div><button class="accountLink" id="backWelcome">타이틀로</button></div><nav class="homeTools"><button id="shopOpen" aria-label="상점" title="상점"><span class="menuArt" style="background-position:0% 0%"></span><strong>상점</strong></button><button id="homeBook" aria-label="레시피" title="레시피"><span class="menuArt" style="background-position:100% 0%"></span><strong>레시피</strong></button><button id="homeRanks" aria-label="족보" title="족보"><span class="menuArt" style="background-position:0% 100%"></span><strong>족보</strong></button><button id="homeSettings" aria-label="설정" title="설정"><span class="menuArt" style="background-position:100% 100%"></span><strong>설정</strong></button></nav></div></section>
 <dialog id="worldSheet" aria-labelledby="worldHeading">
 <header class="sheetHead"><h2 id="worldHeading">식재료 원정</h2><form method="dialog"><button>닫기</button></form></header>
 <small id="worldCount"></small><br><label>월드 <select id="worldPick"></select></label>
@@ -447,7 +447,7 @@ body #field #grid .cell:is([data-evo-grade="8"],[data-evo-grade="9"]) .food .pie
 <small id="wearing"></small><section id="shelf" aria-label="상품 미리보기"></section><button id="topUp"></button><p id="shopStatus" role="status"></p></dialog>
 <dialog id="buySheet" aria-labelledby="confirmName"><h2 id="confirmName"></h2><p id="confirmCost"></p><small>체험 잔액만 사용합니다. 새로고침 후 상품은 남지 않습니다.</small><button id="confirmEquip">구매 후 바로 장착</button><button id="confirmBuy">구매만 하기</button><button id="cancelBuy" autofocus>취소</button></dialog>
 <dialog id="settingsSheet" aria-labelledby="settingsTitle"><header class="sheetHead"><h2 id="settingsTitle">설정</h2><form method="dialog"><button>닫기</button></form></header><small>현재 실행에만 적용됩니다. 전체 소리를 끄면 음악도 멈춥니다.</small><label><input type="checkbox" id="arrivalHaptic" checked> 희귀 등장 진동 (지원 기기)</label><label><input type="checkbox" id="strongFeedback" checked> 강화 타격·족보 연출</label>
-<div class="settingsGrid"><button id="masterSwitch"></button><button id="musicSwitch"></button><button id="mergeSwitch"></button><button id="screenSwitch">전체화면</button><button id="guideInstall">앱 설치</button><button id="checkBuild">업데이트 확인</button></div><small id="settingsStatus" role="status"></small></dialog><dialog id="account"><button class="dismiss" id="dismissAccount" aria-label="닫기">닫기</button><h2 id="accountTitle"></h2>
+<div class="settingsGrid"><button id="masterSwitch"></button><button id="musicSwitch"></button><button id="mergeSwitch"></button><button id="screenSwitch">전체화면</button><button id="guideInstall">앱 설치</button><button id="checkBuild">업데이트 확인</button></div><fieldset id="autoStrategySettings"><legend>자동 조리·합성 (확장 솔로 전용)</legend><label><input id="autoCookSafe" type="checkbox"> 내가 받은 재료로만 자동 조리</label><label>자동 합성 기준 <select id="autoMergeRule"><option value="off">끄기 (기본)</option><option value="safe">8기 이상 · 전장 효율 유지</option><option value="space">16기 이상 · 빈칸 확보</option></select></label><small>목표 요리, 고정 재료, 조커, 향신료, 신수·히든·G6 이상 및 영웅 특수기 대상은 보호합니다. 재료 구매·교환·재공급은 자동으로 하지 않습니다. 이 설정은 현재 실행에만 유지됩니다.</small></fieldset><small id="settingsStatus" role="status"></small></dialog><dialog id="account"><button class="dismiss" id="dismissAccount" aria-label="닫기">닫기</button><h2 id="accountTitle"></h2>
 <p>게스트 베타입니다. 계정 연결은 준비 중이며, 새로고침하면 현재 전투가 종료됩니다. 솔로 완료 단계, 칭호, 영웅 보유·장비·성장·출전은 이 기기에 저장합니다.</p>
 <section id="emailFields"><label>이메일<input disabled placeholder="이메일 주소"></label><label>비밀번호<input disabled type="password" placeholder="비밀번호"></label><label id="repeatPassword">비밀번호 확인<input disabled type="password" placeholder="비밀번호 다시 입력"></label><button disabled id="emailAction"></button><button data-page="quick">간편 계정 연결</button></section>
 <section id="providers" hidden><button disabled>Google로 계속하기 · 준비 중</button><button disabled>Apple로 계속하기 · 준비 중</button><button disabled>카카오로 계속하기 · 준비 중</button><button data-page="signup">이메일로 가입</button></section>
@@ -1124,6 +1124,26 @@ function rankedMergeOptions(s,pairs=pairOptions(s)){
   const change=after-before+newUtility-oldUtility+heroBoardValue(board)-oldHero;
   return {...q,gain:change/Math.max(1,before),delta:Math.round(change/Math.max(1,total+oldUtility+oldHero)*100),pairDelta:Math.round((after-before)/Math.max(1,before)*100)};
  }).sort((a,b)=>Number(b.p.hidden)-Number(a.p.hidden)||b.gain-a.gain||a.a-b.a||a.b-b.b);
+}
+// R25: opt-in assistance only; never spends coins, rerolls or consumes protected units.
+function autoActionPlan(s,policy,goal=null){
+ if(!RECIPE_LAB||tutorialActive||mode!=='solo'||!s||s.status!=='live'||s.offer||s.jokerQueue?.length)return null;
+ const canCook=policy.cook===true&&s.hand&&!s.hold.length&&!s.joker;
+ if(canCook&&free(s)>=0){
+  const list=options(s).filter(r=>!r.id.startsWith('raw'));
+  if(goal){const r=list.find(r=>r.id===goal);return r?{kind:'cook',id:r.id}:null}
+  if(list.length){const c=combatProfile(s);list.sort((a,b)=>handRecipeScore(s,b,s.hand,c)-handRecipeScore(s,a,s.hand,c)||a.id.localeCompare(b.id));return {kind:'cook',id:list[0].id}}
+ }
+ if(s.hand&&(!canCook||goal&&free(s)>=0))return null;
+ if(!['safe','space'].includes(policy.merge)||s.mergeSpice||s.board.filter(Boolean).length<(policy.merge==='safe'?8:16))return null;
+ const protect=u=>!u||u.grade>=6||u.id==='hiddenTteok'||dish(u.id).sources||recipeRarity(dish(u.id))==='최고급'||u.id===goal||s.chef?.invest?.unit===u||s.chef?.link?.a===u||s.chef?.link?.b===u;
+ const pairs=rankedMergeOptions(s).filter(q=>{
+  const x=s.board[q.a],y=s.board[q.b],r=dish(q.p.id);
+  if(q.p.hidden||r.sources||protect(x)||protect(y))return false;
+  if(['지원','감속','방깎','보스'].some(role=>[x,y].some(u=>dish(u.id).role===role)&&r.role!==role&&!s.board.some((u,i)=>u&&i!==q.a&&i!==q.b&&dish(u.id).role===role)))return false;
+  return policy.merge==='safe'?q.gain>=0:q.gain>=-.15&&q.delta>=-3;
+ });
+ return pairs.length?{kind:'merge',...pairs[0]}:null;
 }
 function mergeAIAvailable(s){
  if(RECIPE_LAB&&!tutorialActive){
@@ -1982,13 +2002,29 @@ $('inspect').onclick=()=>{let u=player.board[selected];if(!u)return;let r=dish(u
 $('dialog').addEventListener('click',e=>{let b=e.target.closest('[data-pin]');if(b){pinned=pinned===b.dataset.pin?null:b.dataset.pin;if(pinned)showHints=true;close();}});
 function battleClockActive(){return !document.hidden&&$('homeScreen').hidden&&playing&&!paused&&!modal&&!$('settingsSheet').open&&!ended&&!matchMedia('(orientation:portrait)').matches}
 function clearBattleClock(){prev=0;acc=0;displayClock=0}
+const autoInput={last:-Infinity,pointers:new Set()};
+function autoManualTouch(e){autoInput.last=performance.now();if(e?.type==='pointerdown')autoInput.pointers.add(e.pointerId);else if(e?.type==='pointerup'||e?.type==='pointercancel')autoInput.pointers.delete(e.pointerId)}
+for(const event of ['pointerdown','pointerup','pointercancel','keydown'])document.addEventListener(event,autoManualTouch,true);
+function clearAutoInput(){autoInput.pointers.clear();autoInput.last=performance.now()}
+document.addEventListener('visibilitychange',clearAutoInput);globalThis.addEventListener?.('blur',clearAutoInput);globalThis.addEventListener?.('pagehide',clearAutoInput);
+function runAutoAction(s){
+ const policy={cook:$('autoCookSafe')?.checked===true,merge:$('autoMergeRule')?.value||'off'};
+ if(!RECIPE_LAB||tutorialActive||mode!=='solo'||(!policy.cook&&policy.merge==='off')||!battleClockActive()||s!==player||s.status!=='live'||selected>=0||dragRange||waitingArrival||autoInput.pointers.size||quickPresses.size||pressedThreat?.state===s||performance.now()-autoInput.last<2500||s.time<(s.nextAutoAction||0))return;
+ s.nextAutoAction=s.time+1.6;
+ const plan=autoActionPlan(s,policy,pinned);
+ if(!plan)return;
+ if(plan.kind==='cook'){cookSelected(plan.id);return}
+ const now=preview(s,plan.a,plan.b);
+ if(!now||mergeFingerprint(now)!==mergeFingerprint(plan.p))return;
+ selected=plan.a;chooseCell(plan.b,false,true);
+}
 function frame(now){
  if(!battleClockActive()){clearBattleClock();requestAnimationFrame(frame);return}
  const dt=prev?Math.max(0,Math.min(.25,(now-prev)/1000)):0;
  prev=now;acc+=dt*speed;
  while(acc+1e-9>=.1&&battleClockActive()){
   step(player,.1,false);if(mode==='ai')step(ai,.1,true);
-  acc=Math.max(0,acc-.1);finish();if(!ended)maybeJoker();
+  acc=Math.max(0,acc-.1);finish();if(!ended)maybeJoker();if(battleClockActive())runAutoAction(player);
  }
  displayClock+=dt;
  if(displayClock>.1||!battleClockActive()){displayClock=0;render()}
