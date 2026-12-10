@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
       - name: Test deployed game and checkout in Chromium
@@ -16,11 +16,11 @@ jobs:
           mkdir -p /tmp/nyam-smoke
           cd /tmp/nyam-smoke
           npm install --no-audit --no-fund playwright@1.56.1
-          npx playwright install chromium --with-deps
+          if ! command -v google-chrome >/dev/null; then npx playwright install chromium --with-deps; fi
           cat > smoke.cjs <<'JS'
           const { chromium } = require('playwright');
           (async () => {
-            const browser = await chromium.launch({headless:true});
+            const browser = await chromium.launch({headless:true,...(require('fs').existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome'}:{})});
             let failures=0;
             for (const recipeLab of [false,true]) {
               const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
