@@ -37,13 +37,17 @@ const worldJourney=(()=>{
  }
  function missionHint(s){return mission(s.stageNo,s.levelNo);}
  // Story presentation only: no saves, rewards, timers, RNG, or combat state changes.
- const opening=[["프롤로그 · 식탁의 계약","왕국의 국경은 성벽이 아니라 열 개의 식재료 수송로였다. 요리사는 재료에 잠든 힘을 깨워 요리몬을 소환했고, 수호자들은 그 길을 지키겠다고 맹세했다.","hall.webp"],["검은 밀랍","수확제 사흘 전, 모든 수송로가 동시에 공격받았다. 습격자들의 명령서에는 하나같이 왕국의 인장이 찍혀 있었다. 누군가 내부에서 문을 열었다.","field-edge.webp"],["수호 계약","태초의 레시피가 봉인에서 사라졌다. 수호자들의 이름을 새긴 여덟 계약만 남았다. 로키는 거래의 허점을, 데메테르는 식량의 흐름을, 헤르메스는 수송의 길을 맡았다. 원정대가 다시 결성됐다.","load.webp"],["첫 번째 단서","과수원에서 토마토 수레가 사라졌다. 도난품보다 이상한 것은 빈 수레에 남은 검은 밀랍이었다. 요리몬을 배치해 추격로를 확보하고, 누가 왕국의 인장을 사용했는지 밝혀라.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
+ const opening=[["프롤로그 · 식탁의 계약","왕국의 국경은 성벽이 아니라 열 개의 식재료 수송로였다. 왕국의 요리사는 재료에 잠든 힘을 깨워 요리몬을 소환했다. 여덟 수호자는 수송로를 지키는 계약에 서명했다.","hall.webp"],["검은 밀랍","수확제 사흘 전, 모든 수송로가 동시에 공격받았다. 습격자들의 명령서에는 하나같이 왕국의 인장이 찍혀 있었다. 누군가 내부에서 문을 열었다.","field-edge.webp"],["수호 계약","태초의 레시피가 봉인에서 사라졌다. 수호자들의 이름을 새긴 여덟 계약만 남았다. 아테나가 원정대를 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 위조 계약의 허점을 추적했다.","load.webp"],["첫 번째 단서","과수원에서 토마토 수레가 사라졌다. 도난품보다 이상한 것은 빈 수레에 남은 검은 밀랍이었다. 요리몬을 배치해 추격로를 확보하고, 누가 왕국의 인장을 사용했는지 밝혀라.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
+ const storyKey='nyamnyam.play.story.v1';
+ function loadStory(){try{const a=JSON.parse(localStorage.getItem(storyKey)||'[]');if(Array.isArray(a))for(const k of a)if(typeof k==='string'&&/^(opening:1|region:(?:[2-9]|10)|complete:(?:[1-9]|10))$/.test(k))seenStory.add(k)}catch{}}
+ loadStory();
+ function rememberStory(k){seenStory.add(k);try{loadStory();localStorage.setItem(storyKey,JSON.stringify([...seenStory]))}catch{}}
  function storySlides(s,kind,done){
   const w=s.stageNo,l=s.levelNo,chapter=chapters[w-1];if(!chapter){done?.();return false;}
   const key=kind+':'+w;if(seenStory.has(key)){done?.();return false;}
   const frames=kind==='opening'?opening:kind==='complete'?[[chapter[0]+' · 해결',chapter[2],scenery[w-1]],[w===10?'새로운 모험':'다음 여정',w===10?'새로운 계약이 모습을 드러냈다.':'다음 수송로로 이어지는 단서를 확보했다.',scenery[Math.min(9,w)]]]:[[name(w),chapter[1],scenery[w-1]],['이번 임무',mission(w,1),scenery[w-1]]];
   let i=0,finished=false;const owner=s;
-  const finish=()=>{if(finished||player!==owner)return;finished=true;seenStory.add(key);done?.();};
+  const finish=()=>{if(finished||player!==owner)return;finished=true;rememberStory(key);done?.();};
   function draw(){if(finished||player!==owner)return;const [title,caption,art]=frames[i];const next=()=>{if(i+1<frames.length){i++;draw()}else finish()};dialog(title,'<div class="storySlide"><img alt="" src="'+art+'"><p>'+caption+'</p><small>'+(i+1)+' / '+frames.length+'</small></div>',[[i+1===frames.length?'계속':'다음',next,'primary'],...(i>0?[['이전',()=>{i--;draw()}]]:[]),['건너뛰기',finish]]);}
   draw();return true;
  }
@@ -64,7 +68,7 @@ const worldJourney=(()=>{
  let dirty=false,titleIntent=null,pending=0;
  const notice=()=>sessionOnly?'기기 기록을 안전하게 저장하지 못했어요. 이번 변경은 이 창에서만 유지됩니다. 단계 선택을 열면 다시 시도합니다.'
   :pending?'진행과 칭호를 저장하고 있어요. 잠시 창을 닫지 마세요.'
-  :(!locks?.request?'동시 저장 충돌을 피하려면 한 창에서만 플레이하세요. ':'')+'단계와 칭호는 이 기기에 저장됩니다. 진행 중인 한 판은 새로고침하면 종료됩니다.';
+  :(!locks?.request?'동시 저장 충돌을 피하려면 한 창에서만 플레이하세요. ':'')+'단계와 칭호는 이 기기에 저장됩니다. 영웅과 장보기 기록은 각 메뉴에서 확인하세요. 진행 중인 한 판은 새로고침하면 종료됩니다.';
  function snapshot(){
   const raw=localStorage.getItem(key);
   if(raw==null)return {raw,cleared:0,worn:0};
@@ -192,7 +196,7 @@ const worldJourney=(()=>{
   }else if(won&&dirty){save()}
   const next=won&&n<total&&n+1<=frontier()?n+1:0;
   stage(next||n);
-  let story=won?(level(n)===10?chapters[w-1][2]:level(n)+' / 10 방어 성공 · '+M[food][0]+' 회수까지 '+(10-level(n))+'단계'):intro;
+  let story=won?(level(n)===10?chapters[w-1][2]:level(n)+' / 10 방어 성공 · '+M[food][0]+' 회수까지 '+(10-level(n))+'단계'):'수송로를 확보하지 못했다. '+M[food][0]+' 회수 작전을 다시 준비하라.';
   if(first&&level(n)===10)story+='<br>칭호 〈'+title+'〉 획득 · '+(worn===w?'장착 완료':'로비에서 단계를 선택해 장착');
   if(first&&next)story+='<br>'+label(next)+' 해금';
   if(won&&!first)story+='<br>이미 완료한 단계입니다. 최초 보상은 한 번만 지급됩니다.';
