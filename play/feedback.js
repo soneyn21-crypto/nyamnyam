@@ -2,6 +2,12 @@ let audio;
 let audible=true;
 let timers=[];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const portraitAudio=matchMedia('(orientation:portrait)');
+function audioAllowed(){return audible&&!document.hidden&&!portraitAudio.matches}
+function cancelSceneAudio(){
+  confirmationSerial++;
+  silenceReels();stopConfirmations();vibrateSafe(0);
+}
 const reelVoices=new Set();
 let reelBus, reelNoise, pulseUntil=0;
 let previousHand, previousValues;
@@ -13,7 +19,7 @@ function animateReel(node,frames,options){
   animation.onfinish=animation.oncancel=()=>reelMotion.delete(animation);
 }
 function stopConfirmations(){
-  for(const sound of confirmations)sound.stop();
+  for(const sound of confirmations){try{sound.stop()}catch{/* Already ended. */}}
   confirmations.clear();
 }
 function vibrateSafe(pattern){
@@ -48,19 +54,19 @@ function muteReelBus(){
 }
 // Schedule against the audio clock so a slow frame cannot bunch the reel clicks.
 function armReels(){
-  if(!audible||!window.AudioContext)return;
+  if(!audioAllowed()||!window.AudioContext)return;
   try{
     audio??=new window.AudioContext({latencyHint:'interactive'});
     if(audio.state!=='running')audio.resume().catch(()=>{});
   }catch{/* A blocked audio device must never prevent play. */}
 }
 function pulse(pattern){
-  if(!audible||reduced.matches||document.hidden||typeof navigator==='undefined'||!navigator.vibrate)return;
+  if(!audioAllowed()||reduced.matches||typeof navigator==='undefined'||!navigator.vibrate)return;
   vibrateSafe(pattern);
   pulseUntil=Date.now()+160;
 }
 function scoreReels(stops,level,hit){
-  if(!audible||!audio||document.hidden)return;
+  if(!audioAllowed()||!audio)return;
   reelBus=audio.createGain();
   reelBus.connect(audio.destination);
   if(!reelNoise){
@@ -235,7 +241,11 @@ globalThis.addEventListener?.('pageshow',syncBattleMusic);
 
 document.addEventListener('visibilitychange',()=>{
   syncBattleMusic();
-  if(document.hidden){silenceReels();stopConfirmations();releaseAllControls()}
+  if(document.hidden){cancelSceneAudio();releaseAllControls()}
+});
+portraitAudio.addEventListener?.('change',()=>{
+  if(portraitAudio.matches){cancelSceneAudio();releaseAllControls()}
+  syncBattleMusic();
 });
 // Visual press begins on contact. Sound is reserved for a successful click.
 const touchTarget='button,#summary,.recipesall>div,[role="button"]';
@@ -299,7 +309,7 @@ document.addEventListener('scroll',releaseAllControls,{capture:true,passive:true
 globalThis.addEventListener?.('blur',releaseAllControls);
 globalThis.addEventListener?.('pagehide',()=>{
   stopBattleMusic();
-  releaseAllControls();silenceReels();stopConfirmations();
+  releaseAllControls();cancelSceneAudio();
 });
 
 let confirmationSerial=0;
@@ -319,14 +329,16 @@ document.addEventListener('click',event=>{
   // A cook, lock, detail tap or speed change can happen before the last stop.
   // Do not cancel a committed hand's payoff. A new reveal replaces it.
   if(slot)settleStrip(slot);
-  if(['homeButton','reset','guest','soloStart','aiStart','aiSpeedStart'].includes(target?.id))silenceReels();
+  if(['homeButton','reset','guest','soloStart','aiStart','aiSpeedStart'].includes(target?.id)){
+    cancelSceneAudio();armReels();return;
+  }
   armReels();
   if(!target||target.disabled||target.id==='soundToggle')return;
   const owner=player,hand=owner?.hand,cooks=owner?.cooks;
   const before=slot?.getAttribute('aria-pressed');
   const stamp=selectionStamp(),serial=confirmationSerial;
   function committed(){
-    if(player!==owner||serial!==confirmationSerial||document.hidden)return;
+    if(player!==owner||serial!==confirmationSerial||!audioAllowed())return;
     if(slot){
       const after=slot.getAttribute('aria-pressed');
       if(player?.hand!==hand||after===before||!['true','false'].includes(after))return;
@@ -348,7 +360,7 @@ document.getElementById('soundToggle').onclick=e=>{
   audible=!audible;
   e.currentTarget.textContent=audible?'소리 켬':'소리 끔';
   if(audible)armReels();
-  else {muteReelBus();stopConfirmations();audio?.suspend().catch(()=>{})}
+  else {confirmationSerial++;muteReelBus();stopConfirmations();vibrateSafe(0);pulseUntil=0;audio?.suspend().catch(()=>{})}
   syncBattleMusic();
 };
 // A continuous, outcome-independent strip. No decoy stops or extra RNG calls.
@@ -496,7 +508,7 @@ function revealHand(){
 function chime(hz,length,tactile=12,endHz=hz){
   confirmationSerial++;
   pulse(tactile);
-  if(!audible||!audio||document.hidden)return;
+  if(!audioAllowed()||!audio)return;
   try{
     const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
     o.frequency.setValueAtTime(hz,t);
