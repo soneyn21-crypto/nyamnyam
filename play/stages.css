@@ -29,3 +29,8 @@ body[data-stage][data-field-skin=garden] #field::before{
  mask-image:radial-gradient(ellipse,black 43%,transparent 71%);
 }
 body[data-stage][data-field-skin=garden] #field .grid{background:transparent}
+
+/* Fallback uses the existing orchard artwork behind the nine-sliced world painting. */
+body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field::before {
+ background: #a8bc69 url(field-orchard.webp) 50% 52% / 93.333% 133.333% no-repeat;
+}
