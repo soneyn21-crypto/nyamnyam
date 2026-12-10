@@ -9,7 +9,30 @@ for(const [sheet,ids] of Object.entries({
  const names=ids.split(' '),n=Math.sqrt(names.length);
  names.forEach((id,i)=>actorFrames.set(id,{sheet,n,x:i%n*100/(n-1),y:Math.floor(i/n)*100/(n-1)}));
 }
+
+/* 07 / 04: original 4-species evolution art, three individually drawn forms.
+   The cookbook food, simulation, skill and unit IDs remain unchanged. */
+const foodEvolutionFrames=Object.freeze({friedEgg:0,roastCarrot:1,steak:2,grilledFish:3});
+function foodEvolutionArt(id,grade){
+ const col=foodEvolutionFrames[id];if(col===undefined)return null;
+ const row=grade>=6?2:grade>=3?1:0;
+ return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(evo-food-r02.webp);background-repeat:no-repeat;background-size:400% 300%;background-position:'+(col*100/3)+'% '+(row*50)+'%"></span>';
+}
+function strikeEvolutionActor(cell,dx,dy,id,grade){
+ const sprite=cell.querySelector('.food .evoActor');if(!sprite?.animate)return null;
+ const norm=Math.hypot(dx,dy)||1,x=dx/norm,y=dy/norm,side=dx<0?-1:1;
+ const sign=id==='grilledFish'&&grade<3?-side:side;
+ const frame=(offset,reach,lift,rotation,sx,sy)=>({offset,transformOrigin:'50% 70%',transform:'translate('+x*reach+'%,'+(y*reach-lift)+'%) scaleX('+sign+') rotate('+rotation*side+'deg) scale('+sx+','+sy+')'});
+ let frames,duration;
+ if(id==='friedEgg'){frames=[frame(0,-3,0,-7,.92,1.04),frame(.22,9,1,6,1.09,.92),frame(.46,9,0,3,1,.98),frame(.73,-2,0,-3,1.02,1),{offset:1,transform:'none'}];duration=135}
+ else if(id==='roastCarrot'){frames=[frame(0,-5,2,-9,.92,1.04),frame(.25,17,7,10,1.10,.94),frame(.46,12,4,4,1.03,1),frame(.75,-3,1,-4,.98,1),{offset:1,transform:'none'}];duration=165}
+ else if(id==='steak'){frames=[frame(0,-3,6,-4,1.08,.93),frame(.30,11,-2,5,1.17,.82),frame(.48,8,0,2,1.08,.94),frame(.76,-2,0,-2,.99,1.03),{offset:1,transform:'none'}];duration=210}
+ else{frames=[frame(0,-4,3,-9,.98,1.03),frame(.25,13,10,13,1.07,.96),frame(.52,9,3,-6,1.02,1),frame(.78,-2,3,3,.99,1.01),{offset:1,transform:'none'}];duration=185}
+ return sprite.animate(frames,{duration,easing:'ease-out'});
+}
+
 function summonedArt(r,grade){
+ const evo=foodEvolutionArt(r.id,grade);if(evo)return evo;
  const f=actorFrames.get(r.id);
  if(!f)return battleDishArt(r);
  const form=grade>=3?3:2;
@@ -65,6 +88,7 @@ function warmStrike(key){
  }catch{finish(false)}
 }
 function strikeActor(cell,dx,dy,role,id,grade){
+ if(Object.hasOwn(foodEvolutionFrames,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  const frame=actorFrames.get(id);
  if(!frame)return null;
  const key=frame.sheet+(grade>=3?3:2);
