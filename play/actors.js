@@ -13,10 +13,16 @@ for(const [sheet,ids] of Object.entries({
 /* 07 / 04: original 4-species evolution art, three individually drawn forms.
    The cookbook food, simulation, skill and unit IDs remain unchanged. */
 const foodEvolutionFrames=Object.freeze({friedEgg:0,roastCarrot:1,steak:2,grilledFish:3});
+// Four culinary recipes get their own 3-stage sprites. The original sheet is preserved.
+const ramenEvolutionFrames=Object.freeze({ramen:0,cheeseRamen:1,kimchiRamen:2,kimchiCheeseRamen:3});
+const hasSummonedActor=id=>actorFrames.has(id)||Object.hasOwn(ramenEvolutionFrames,id);
 function foodEvolutionArt(id,grade){
- const col=foodEvolutionFrames[id];if(col===undefined)return null;
+ const ramen=Object.hasOwn(ramenEvolutionFrames,id);
+ if(!ramen&&!Object.hasOwn(foodEvolutionFrames,id))return null;
+ const col=ramen?ramenEvolutionFrames[id]:foodEvolutionFrames[id];
+ const atlas=ramen?'evo-ramen-r01.webp':'evo-food-r02.webp';
  const row=grade>=6?2:grade>=3?1:0;
- return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(evo-food-r02.webp);background-repeat:no-repeat;background-size:400% 300%;background-position:'+(col*100/3)+'% '+(row*50)+'%"></span>';
+ return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url('+atlas+');background-repeat:no-repeat;background-size:400% 300%;background-position:'+(col*100/3)+'% '+(row*50)+'%"></span>';
 }
 function strikeEvolutionActor(cell,dx,dy,id,grade){
  const sprite=cell.querySelector('.food .evoActor');if(!sprite?.animate)return null;
@@ -40,12 +46,12 @@ function summonedArt(r,grade){
  return '<span class="piece dishArt cookedActor form'+form+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(actor-'+f.sheet+form+'.webp);background-repeat:no-repeat;background-size:'+f.n*100+'% '+f.n*100+'%;background-position:'+f.x+'% '+f.y+'%"></span>';
 }
 function summonPreview(r,grade){
- if(!actorFrames.has(r.id))return '';
+ if(!hasSummonedActor(r.id))return '';
  return '<div class="summonPreview"><span>'+dishArt(r)+'<small>완성 요리</small></span><b>→</b><span>'+summonedArt(r,grade)+'<small>G'+grade+' 요리몬</small></span></div>';
 }
 function handLabel(hand){return rank(hand)[0].split(' · ')[0]}
 function resultArt(recipe,grade){
- return actorFrames.has(recipe.id)?summonedArt(recipe,grade):dishArt(recipe);
+ return hasSummonedActor(recipe.id)?summonedArt(recipe,grade):dishArt(recipe);
 }
 
 // Decode on first preview or summon. Unavailable artwork falls back to
@@ -87,7 +93,23 @@ function warmStrike(key){
   }
  }catch{finish(false)}
 }
+// Directional cosmetic responses after confirmed hits; no new attack events.
+// The artwork has three evolution poses, not a separate drawn animation atlas.
+function strikeRamenActor(cell,dx,dy,id,grade){
+ const sprite=cell?.querySelector('.food .evoActor');if(!sprite?.animate)return null;
+ const n=Math.hypot(dx,dy)||1,x=dx/n,y=dy/n,side=dx<0?-1:1;
+ const profile={
+  ramen:[13,4,9,122],cheeseRamen:[9,6,5,146],
+  kimchiRamen:[16,3,14,174],kimchiCheeseRamen:[11,8,8,190]
+ }[id];
+ if(!profile)return null;
+ const [reach,lift,tilt,duration]=profile;
+ const amp=grade>=6?1.12:grade>=3?1.06:1;
+ const pose=(offset,dist,up,angle,sx,sy)=>({offset,transformOrigin:'50% 72%',transform:'translate('+x*dist*amp+'%,'+(y*dist-up)*amp+'%) scaleX('+side+') rotate('+angle*side+'deg) scale('+sx+','+sy+')'});
+ return sprite.animate([pose(0,reach,lift,tilt,1.07,.95),pose(.18,reach,lift,tilt,1.08,.94),pose(.38,reach*.7,lift*.6,-tilt*.3,1.02,1.03),pose(.58,-3,0,-tilt*.5,.98,1.03),pose(.78,1,0,2,1.01,.99),{offset:1,transform:'none'}],{duration,easing:'ease-out'});
+}
 function strikeActor(cell,dx,dy,role,id,grade){
+ if(Object.hasOwn(ramenEvolutionFrames,id))return strikeRamenActor(cell,dx,dy,id,grade);
  if(Object.hasOwn(foodEvolutionFrames,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  const frame=actorFrames.get(id);
  if(!frame)return null;
