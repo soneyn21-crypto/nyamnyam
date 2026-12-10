@@ -468,7 +468,7 @@ function rankImpact(level,groups,still){
 function revealHand(){
   silenceReels();
   const h=player.hand;if(!h)return;
-  const key=rankKey(h);const level=({straight:2,flush:3,royal:5,straightFlush:5})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
+  const key=rankKey(h);const level=({straight:2,flush:3,royal:5,straightFlush:5,fourStep:1,pairStraight:2,pairFlush:3,fullFlush:4})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
   const groups=[...new Set(h)].map(x=>slots.filter((_,j)=>h[j]===x)).filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
   // Exchange mutates one position in place. A draw/reroll replaces the array.
   const exchanging=previousHand===h && previousValues.some((value,i)=>value!==h[i]);
