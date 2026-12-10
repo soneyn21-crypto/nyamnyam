@@ -68,7 +68,7 @@ function strikeActor(cell,dx,dy,role,id,grade){
  const sign=dx<0?-1:1;
  const length=Math.hypot(dx,dy)||1;
  const x=dx/length,y=dy/length;
- // #20: compact wind-up, arc, contact hold and settling follow-through.
+ // #20: contact hold, recoil arc and settling follow-through.
  // The hit has already resolved. Never hold the simulation or the attack queue.
  const fast=role==='속사',heavy=role==='광역'||role==='보스';
  // Scale the director's mixer to the small board cells. The fallback is
@@ -84,11 +84,11 @@ function strikeActor(cell,dx,dy,role,id,grade){
   transform:'translate('+x*distance+'%,'+(y*distance-height)+'%) scaleX('+sign+') rotate('+tilt+'deg) scale('+(1/stretch)+','+stretch+')'
  });
  return sprite.animate([
-  pose(0,-3*anti,0,-4*anti,1-.10*anti,'ease-in'),
-  pose(.10,-7*anti,0,-9*anti,1-.24*anti),
-  pose(.22,reach*.63,lift,1,1+.26*squash),
-  pose(.32,reach,lift*.45,8*follow,1-.28*squash),
-  pose(fast ? .39 : heavy ? .51 : .45,reach,lift*.45,8*follow,1-.28*squash,'ease-in-out'),
+  // Damage has resolved: show contact first, then recoil rather than a late wind-up.
+  pose(0,reach,lift*.45,8*follow,1-.28*squash),
+  pose(fast ? .15 : heavy ? .26 : .20,reach,lift*.45,8*follow,1-.28*squash,'ease-in-out'),
+  pose(.40,reach*.63,lift,1,1+.26*squash),
+  pose(.56,-3*anti,0,-4*anti,1-.10*anti,'ease-out'),
   pose(.74,1,0,4*follow,1+.08*squash),
   pose(.89,-2*follow,2*follow,-4*follow,1-.04*squash),
   pose(1,0,0,0,1)
