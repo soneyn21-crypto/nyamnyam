@@ -37,7 +37,7 @@ const worldJourney=(()=>{
  }
  function missionHint(s){return mission(s.stageNo,s.levelNo);}
  // Story presentation only: no saves, rewards, timers, RNG, or combat state changes.
- const opening=[["프롤로그 · 만상의 세계수","세계수의 가지마다 서로 다른 세계가 존재했다. 신과 인간, 정령과 신수는 각자의 법칙 아래 살아갔다. 세계를 잇는 문은 오래전 봉인되었다.","hall.webp"],["대균열","봉인이 무너지자 다른 시대와 세계의 권능이 식재료에 깃들었다. 요리사는 그 힘을 결합하여 요리몬을 깨울 수 있었다.","field-edge.webp"],["여덟 수호 계약","아테나는 왕국의 수호자들을 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 계약의 허점을 조사했다.","hall.webp"],["경계의 계승자","수호 계약은 영원한 명령이 아니었다. 경계를 넘은 영웅은 원래의 힘을 온전히 쓸 수 없었고, 요리사는 서로 다른 권능을 연결할 수 있었다. 새로운 동료와 맺는 계약은 언제나 열려 있었다.","field-edge.webp"],["검은 밀랍","수확제 사흘 전, 토마토 수송대가 습격당했다. 가짜 왕국 인장과 검은 밀랍이 발견됐다. 태초의 레시피를 노리는 자가 내부에 있었다.","field-orchard.webp"],["첫 번째 원정","수송로를 확보하라. 사라진 레시피는 각 세계의 권능을 결합하는 열쇠다. 이를 되찾는 것이 모든 원정의 시작이다.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
+ const opening=[["프롤로그 · 만상의 세계수","세계수의 가지마다 서로 다른 세계가 존재했다. 신과 인간, 정령과 신수는 각자의 법칙 아래 살아갔다. 세계를 잇는 문은 오래전 봉인되었다.","story-worldtree.svg"],["대균열","봉인이 무너지자 다른 시대와 세계의 권능이 식재료에 깃들었다. 요리사는 그 힘을 결합하여 요리몬을 깨울 수 있었다.","field-edge.webp"],["여덟 수호 계약","아테나는 왕국의 수호자들을 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 계약의 허점을 조사했다.","hall.webp"],["경계의 계승자","수호 계약은 영원한 명령이 아니었다. 경계를 넘은 영웅은 원래의 힘을 온전히 쓸 수 없었고, 요리사는 서로 다른 권능을 연결할 수 있었다. 새로운 동료와 맺는 계약은 언제나 열려 있었다.","field-edge.webp"],["검은 밀랍","수확제 사흘 전, 토마토 수송대가 습격당했다. 가짜 왕국 인장과 검은 밀랍이 발견됐다. 태초의 레시피를 노리는 자가 내부에 있었다.","field-orchard.webp"],["첫 번째 원정","수송로를 확보하라. 사라진 레시피는 각 세계의 권능을 결합하는 열쇠다. 이를 되찾는 것이 모든 원정의 시작이다.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
  // Cinematic camera motion only; no autoplay, game timers or sound changes.
  const storyKey='nyamnyam.play.story.v2';
  function loadStory(){try{const a=JSON.parse(localStorage.getItem(storyKey)||'[]');if(Array.isArray(a))for(const k of a)if(typeof k==='string'&&/^(opening:1|region:(?:[2-9]|10)|complete:(?:[1-9]|10))$/.test(k))seenStory.add(k)}catch{}}
@@ -50,10 +50,11 @@ const worldJourney=(()=>{
   let i=0,finished=false;const owner=s;
   const finish=()=>{if(finished||player!==owner)return;finished=true;rememberStory(key);done?.();};
   function draw(){if(finished||player!==owner)return;const [title,caption,art]=frames[i];const next=()=>{if(i+1<frames.length){i++;draw()}else finish()};
-  const scene=art||'hall.webp';
+  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
+  const scene=(reduced&&art==='story-worldtree.svg')?'hall.webp':art||'hall.webp';
   dialog(title,'<div class="storySlide"><div class="storyCinema" style="position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:#182d29"><img alt="" src="'+scene+'" style="display:block"><div class="storyShade" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#10241b99,transparent 45%,#10241b33)"></div><span aria-hidden="true" style="position:absolute;bottom:9px;left:12px;color:#fff1cf;font:600 12px system-ui;text-shadow:0 1px 4px #000">기록 '+(i+1)+' / '+frames.length+'</span></div><p>'+caption+'</p></div>',[[i+1===frames.length?'계속':'다음',next,'primary'],...(i>0?[['이전',()=>{i--;draw()}]]:[]),['건너뛰기',finish]]);
   const root=document.querySelector('#dialog .storyCinema'),img=root?.querySelector('img'),shade=root?.querySelector('.storyShade');
-  if(!root||!img||!img.animate||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+  if(!root||!img||!img.animate||reduced||scene==='story-worldtree.svg')return;
   img.animate([{transform:'scale(1.035)',opacity:.65},{transform:'scale(1.13) translateX('+(i%2?'-1.5':'1.5')+'%)',opacity:1}],{duration:6500,easing:'ease-out',fill:'both'});
   shade?.animate([{opacity:.9},{opacity:.25},{opacity:.65}],{duration:6500,fill:'both'});
  }
