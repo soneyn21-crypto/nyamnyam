@@ -179,3 +179,5 @@ h1 { color: #ffe5a7; font-size: clamp(1.45rem, 6vw, 2.5rem); font-weight: 400; l
 #pause:disabled { opacity: .55; }
 .ai-board { margin-top: 12px; }
 .ai-board .cell { cursor: default; }
+
+.auto-place { display: flex; align-items: center; gap: 5px; min-height: 44px; color: var(--mint); }

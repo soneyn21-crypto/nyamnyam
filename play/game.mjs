@@ -6,7 +6,7 @@ import {
 
 const $ = id => document.getElementById(id);
 const ui = Object.fromEntries([
-  'speed', 'ai-speed-label', 'battle-mode', 'player-speed', 'ai-speed', 'ai-speed-setting', 'pause', 'kitchen',
+  'auto-place', 'speed', 'ai-speed-label', 'battle-mode', 'player-speed', 'ai-speed', 'ai-speed-setting', 'pause', 'kitchen',
   'ai-board', 'ai-grid', 'ai-enemies', 'ai-effects', 'ai-enemy-count', 'ai-coins', 'defeat-title',
   'economy', 'supply-note', 'best', 'wave', 'boss-label', 'enemy-count', 'coins', 'grid', 'enemies', 'effects',
   'battle-note', 'hold-note', 'preview', 'hand', 'slots', 'roll', 'reroll', 'rerolls', 'cook',
@@ -17,6 +17,7 @@ const MAX_ENEMIES = 40;
 const MAX_HELD = 4;
 const REPEAT_TAP_MS = 250;
 const JOKER_COINS = 6;
+const placementOrder = [7, 12, 6, 8, 11, 13, 2, 17, 1, 3, 16, 18, 5, 9, 10, 14, 0, 4, 15, 19];
 const WAVE_SECONDS = 15;
 const FINAL_WAVE = 5;
 const FINAL_WAVE_SECONDS = 45;
@@ -75,7 +76,7 @@ function createRun(enemyLayer, effectLayer) {
     phase: 'empty', wave: 1, active: false, over: false, economy,
     coins: economy === 'stage' ? STAGE_COIN_GRANT : 0,
     attempts: STAGE_ATTEMPTS, firstSupply: true,
-    elapsed: 0, spawned: 0, kills: 0, enemies: [], units: Array(cells.length).fill(null),
+    elapsed: 0, spawned: 0, kills: 0, killCoins: 0, enemies: [], units: Array(cells.length).fill(null),
     joker: null, gold: false, bossJokers: 0, lastJokerWave: 0,
     items: Array(slots.length).fill(null), held: Array(slots.length).fill(false),
     holdTapTimes: Array(slots.length).fill(-Infinity), spinning: new Set(),
@@ -156,11 +157,11 @@ function renderSupply() {
   const price = reroll => `${rollPrice(reroll)}코인`;
   ui.roll.disabled = !canSupply(false);
   ui.reroll.disabled = !canSupply(true);
-  ui.roll.textContent = `돌리기 · ${price(false)}`;
-  ui.rerolls.textContent = price(true);
-  ui['supply-note'].textContent = state.economy === 'kills'
-    ? '처치로 코인 획득 · 잔액 내 반복 공급'
-    : `이번 웨이브 공급 ${state.attempts}/${STAGE_ATTEMPTS}회 남음`;
+  setText(ui.roll, `돌리기 · ${price(false)}`);
+  setText(ui.rerolls, price(true));
+  setText(ui['supply-note'], state.economy === 'kills'
+    ? `처치 코인 ${state.killCoins}개 자동 수령 · 잔액 내 반복 공급`
+    : `이번 웨이브 공급 ${state.attempts}/${STAGE_ATTEMPTS}회 남음`);
 }
 
 function renderSlots() {
@@ -260,7 +261,8 @@ async function roll(reroll) {
   run.holdTapTimes.fill(-Infinity);
   renderKitchen();
   showHandEffect();
-  if (!run.active) ui['battle-note'].textContent = '요리를 누른 뒤 빛나는 칸에 유닛을 배치하세요.';
+  if (!run.active) ui['battle-note'].textContent = run.joker
+    ? '조커를 고른 뒤 첫 요리를 시작하세요.' : '요리를 눌러 첫 요리몬을 만드세요.';
 }
 
 function renderJokerChoices() {
@@ -332,6 +334,14 @@ function cook() {
   state.pending = { recipe, bonus, grade: 0, cooldown: 0 };
   state.phase = 'placing';
   state.selected = null;
+  if (ui['auto-place'].checked) {
+    const empty = placementOrder.find(index => !state.units[index]);
+    if (empty !== undefined) {
+      place(empty);
+      if (!ui.roll.disabled) ui.roll.focus({ preventScroll: true });
+      return;
+    }
+  }
   ui['battle-note'].textContent = state.units.every(Boolean)
     ? '배치판이 가득 찼어요. 바꿀 유닛을 두 번 눌러 교체하세요.'
     : `${recipe.name}을 배치할 칸을 누르세요.`;
@@ -635,7 +645,11 @@ function updateCombat(run, dt) {
     if (enemy.hp > 0) return true;
     enemy.node.remove();
     run.kills++;
-    if (run.economy === 'kills') run.coins += enemy.id === 'boss' ? 12 : 1;
+    if (run.economy === 'kills') {
+      const reward = enemy.id === 'boss' ? 12 : 1;
+      run.coins += reward;
+      run.killCoins += reward;
+    }
     if (enemy.id === 'boss') run.bossJokers++;
     return false;
   });
