@@ -30,7 +30,7 @@ document.addEventListener('visibilitychange',releaseThreat,true);
 globalThis.addEventListener?.('blur',releaseThreat);
 globalThis.addEventListener?.('pagehide',releaseThreat);
 function trait(r,s){
- const base=({'광역':'주변 최대 3명 추가타','속사':'0.4초마다 공격','방깎':RECIPE_LAB&&!tutorialActive?'갑옷 무시 · 2초간 막히는 피해의 25% 회복(중첩 없음)':'자신의 공격은 적 갑옷을 무시','보스':'보스 우선 ×1.65','감속':'맞은 적 이동속도 55% · 1.7초','경제':s.economy==='kill'?'12%로 코인 +1':'단일 공격','지원':RECIPE_LAB&&!tutorialActive?'다른 아군 피해 8% 증가 · 중첩 없음':'단일 공격','화력':'단일 화력'})[r.role]||'단일 공격';const extra=r.skill?skillText(r,s):'';return extra?(r.skill==='support'?extra:base+' · '+extra):base;
+ const base=({'광역':'주변 최대 3명 추가타','속사':baseUnitInterval(r).toFixed(2)+'초마다 기본 공격','방깎':RECIPE_LAB&&!tutorialActive?'갑옷 무시 · 2초간 막히는 피해의 25% 회복(중첩 없음)':'자신의 공격은 적 갑옷을 무시','보스':'보스 우선 ×1.65','감속':'맞은 적 이동속도 55% · 1.7초','경제':s.economy==='kill'?'12%로 코인 +1':'단일 공격','지원':RECIPE_LAB&&!tutorialActive?'다른 아군 피해 8% 증가 · 중첩 없음':'단일 공격','화력':'단일 화력'})[r.role]||'단일 공격';const extra=r.skill?skillText(r,s):'';return extra?(r.skill==='support'?extra:base+' · '+extra):base;
 }
 function estimate(r,p,s){
  if(typeof combatRecipeScore==='function'&&RECIPE_LAB&&!tutorialActive)return combatRecipeScore(r,p,s);
@@ -43,12 +43,12 @@ function estimate(r,p,s){
 }
 function cookingChoices(s,options){
  if(!s.hand)return [];
- const bonus=rank(s.hand)[1]*(s.joker==='gold'?2:1),quality=modifiers(s.hand).quality;
+ const bonus=rank(s.hand)[1]*(s.joker==='gold'?2:1),material=modifiers(s.hand),quality=material.quality,profile=RECIPE_LAB?combatProfile(s):undefined;
  return options.map(r=>{
   const grade=cookGrade(r,s.hand),power=attackPower({id:r.id,grade,bonus,quality});
   const g=grade===2&&guardians.find(g=>g.sources.includes(r.id));
   const ready=g&&s.board.some(u=>u?.grade===2&&u.id===r.id);
-  return {r,grade,power,g,ready,score:estimate(r,power,s)*(ready?1.2:1)};
+  return {r,grade,power,g,ready,score:handRecipeScore(s,r,s.hand,profile)*(ready?1.2:1)};
  }).sort((a,b)=>b.score-a.score);
 }
 // Sample enemy pressure when the board changes. Never move a potential
