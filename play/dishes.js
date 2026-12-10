@@ -9,6 +9,17 @@ const dishFrames = new Map([
 ].join(' ').split(' ').map((id, index) => [id, index]));
 
 // Visual-only fallback for recipes without an approved dedicated illustration.
+// Dedicated illustrated ingredient sprites 18–29, in the CULINARY_INGREDIENTS order.
+function ingredientAtlasStyle(id){
+ if(!Number.isInteger(id)||id<0||id>=30)return '';
+ if(id<18)return 'background-image:url(pieces.webp);background-size:500% 500%;background-position:'+(id%5*25)+'% '+(Math.floor(id/5)*25)+'%;';
+ const n=id-18;
+ return 'background-image:url(ingredients-r01.webp);background-size:400% 300%;background-position:'+(n%4*100/3)+'% '+(Math.floor(n/4)*50)+'%;';
+}
+function newIngredientArt(id){
+ const style=ingredientAtlasStyle(id);
+ return style?'<span class="piece ingredientArt" aria-hidden="true" style="display:inline-block;'+style+'background-repeat:no-repeat"></span>':'';
+}
 function recipeIngredientPreview(recipe) {
  const need=recipe?.need;
  if(!Array.isArray(need)||!need.length||typeof M==='undefined')return '';
@@ -19,9 +30,7 @@ function recipeIngredientPreview(recipe) {
  const art=ingredients.map((id,k)=>{
   const row=Math.floor(k/cols),count=Math.min(cols,ingredients.length-row*cols);
   const left=50-count*size/2+(k%cols)*size,top=50-rows*size/2+row*size;
-  let graphic='';
-  if(id<18)graphic='background-image:url(pieces.webp);background-size:500% 500%;background-position:'+(id%5*25)+'% '+(Math.floor(id/5)*25)+'%;';
-  else if(M[id][0]==='사과')graphic='background-image:url(dishes.webp);background-size:700% 700%;background-position:50% 100%;';
+  const graphic=ingredientAtlasStyle(id);
   const fallback=graphic?'':M[id][1]||'';
   return '<span style="position:absolute;display:grid;place-items:center;left:'+left+'%;top:'+top+'%;width:'+size+'%;height:'+size+'%;background-repeat:no-repeat;'+graphic+'font-size:.8em;line-height:1;pointer-events:none">'+fallback+'</span>';
  }).join('');
