@@ -558,7 +558,11 @@ function clearSummonAccent(cell){
 function eventAccent(el,frames,duration,delay=0){
  if(!el?.animate||document.hidden||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  eventMotion.get(el)?.cancel?.();
- eventMotion.set(el,el.animate(frames,{duration,delay,easing:'ease-out'}));
+ const animation=el.animate(frames,{duration,delay,easing:'ease-out'});
+ eventMotion.set(el,animation);
+ const release=()=>{if(eventMotion.get(el)===animation)eventMotion.delete(el)};
+ animation.addEventListener('finish',release,{once:true});
+ animation.addEventListener('cancel',release,{once:true});
 }
 function clearRareArrival(){if(arrivalTimer!==null){clearTimeout(arrivalTimer);arrivalTimer=null}const box=$('rareArrival');if(box){box.hidden=true;box.replaceChildren()}}
 function arrivalKind(u,hidden){return hidden?'hidden':u.grade>=7?'prismatic':u.grade>=6?'gold':dish(u.id).sources?'guardian':u.grade>=4?'rare':'normal'}
@@ -568,6 +572,7 @@ function showArrival(){
  const pending=waitingArrival;
  if(!pending||modal)return;
  waitingArrival=null;
+ if(paused||document.hidden||!$('homeScreen').hidden||matchMedia('(orientation:portrait)').matches)return;
  const i=player.board.indexOf(pending.unit);
  if(i<0||ended||!$('grid').children)return;
  const cell=$('grid').children[i],kind=arrivalKind(pending.unit,!!pending.hidden),strong=pending.special;presentRareArrival(pending.unit,kind);if(pending.kind==='merge'){playMergeArrival(pending,i);return}
@@ -773,7 +778,7 @@ function syncHits(s){
  // All living hit targets can flash even when there is room for only 24 lines.
  if(motion)for(const q of hits){
   const n=mobNodes.get(q.enemy);
-  if(!n)continue;
+  if(!n||!n.el.isConnected||!(q.loss>0))continue;
   n.flash?.cancel();
   const heavy=q.cadence==='heavy',m=impactMix;
   const strength=heavy?.5:q.cadence==='rapid'?.25:.375;
@@ -805,7 +810,7 @@ function guardianReadiness(s,id){
 }
 function syncEnemies(list){
  const live=new Set(list);
- for(const [e,n] of mobNodes)if(!live.has(e)){n.el.remove();mobNodes.delete(e)}
+ for(const [e,n] of mobNodes)if(!live.has(e)){n.flash?.cancel();n.el.remove();mobNodes.delete(e)}
  for(const e of list){
  let n=mobNodes.get(e);
  if(!n){
