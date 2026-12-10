@@ -40,11 +40,11 @@ const worldJourney=(()=>{
  const opening=[["태초의 요리사","아주 먼 옛날, 한 요리사가 맛에 생명을 불어넣는 비밀을 발견했어요.","hall.webp"],["함께 사는 왕국","사람과 요리몬, 전설의 신수들은 왕국의 식탁을 함께 지켰죠.","village.webp"],["검은 군단","그러던 어느 날, 맛을 빼앗는 검은 군단이 식재료 운반로를 습격했어요.","field-edge.webp"],["흩어진 레시피","태초의 레시피는 산산조각 나 열 지역에 흩어졌어요.","tools.webp"],["신참 요리사","이제 당신의 요리가 동료를 깨우고, 빼앗긴 재료를 되찾을 힘이 됩니다.","load.webp"],["첫 모험","토마토 수레가 사라진 과수원으로! 작은 동료와 함께 첫 방어전을 시작하세요.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
  function storySlides(s,kind,done){
   const w=s.stageNo,l=s.levelNo,chapter=chapters[w-1];if(!chapter){done?.();return false;}
-  const key=kind+':'+w;if(seenStory.has(key)){done?.();return false;}seenStory.add(key);
+  const key=kind+':'+w;if(seenStory.has(key)){done?.();return false;}
   const frames=kind==='opening'?opening:kind==='complete'?[[chapter[0]+' · 해결',chapter[2],scenery[w-1]],[w===10?'새로운 모험':'다음 여정',w===10?'되찾은 식탁에 다시 불이 켜졌어요.':'다음 지역에서 기다리는 동료들을 만나러 가요.',scenery[Math.min(9,w)]]]:[[name(w),chapter[1],scenery[w-1]],['이번 임무',mission(w,1),scenery[w-1]]];
   let i=0,finished=false;const owner=s;
-  const finish=()=>{if(finished||player!==owner)return;finished=true;done?.();};
-  function draw(){if(finished||player!==owner)return;const [title,caption,art]=frames[i];const next=()=>{if(i+1<frames.length){i++;draw()}else finish()};dialog(title,'<div class="storySlide"><img alt="" src="'+art+'"><p>'+caption+'</p><small>'+(i+1)+' / '+frames.length+'</small></div>',[[i+1===frames.length?'계속':'다음',next,'primary'],['건너뛰기',finish]]);}
+  const finish=()=>{if(finished||player!==owner)return;finished=true;seenStory.add(key);done?.();};
+  function draw(){if(finished||player!==owner)return;const [title,caption,art]=frames[i];const next=()=>{if(i+1<frames.length){i++;draw()}else finish()};dialog(title,'<div class="storySlide"><img alt="" src="'+art+'"><p>'+caption+'</p><small>'+(i+1)+' / '+frames.length+'</small></div>',[[i+1===frames.length?'계속':'다음',next,'primary'],...(i>0?[['이전',()=>{i--;draw()}]]:[]),['건너뛰기',finish]]);}
   draw();return true;
  }
  function introSlides(s){if(s.levelNo!==1)return;storySlides(s,s.stageNo===1?'opening':'region',close);}
