@@ -74,8 +74,8 @@ function suggestPairs(s,pairs){
  for(const [i,{a,b,p,x,y,r,power,gain}] of list.slice(0,4).entries()){
   const el=document.createElement('button');
   const best=!i&&(r.sources||gain>0||free(s)<0);
-  el.className=best?'suggestBest':'';
-  el.innerHTML='<b>'+(fallback?'다른 조합 · ':best?'추천 · ':'')+(p.hidden?'히든 조합':resultArt(r,p.grade)+' '+r.name)+' G'+p.grade+'</b><small>'+dish(x.id).name+' + '+dish(y.id).name+'</small><small>'+(p.hidden?'결과 확인':trait(r,s)+' · 공격 '+Math.round(power))+'</small>';
+  el.className=[best?'suggestBest':'',p.hidden?'hiddenPairCue':''].filter(Boolean).join(' ');
+  el.innerHTML='<b>'+(fallback?'다른 조합 · ':best?'추천 · ':'')+(p.hidden?'✦ 히든 조합':resultArt(r,p.grade)+' '+r.name)+' G'+p.grade+'</b><small>'+dish(x.id).name+' + '+dish(y.id).name+'</small><small>'+(p.hidden?'결과 확인':trait(r,s)+' · 공격 '+Math.round(power))+'</small>';
   el.onclick=()=>{if(s!==player||pairKey!==key||ended||modal||s.board[a]!==x||s.board[b]!==y)return;selected=selected===b?b:a;chooseCell(selected===a?b:a,fallback)};
   box.append(el);
  }
