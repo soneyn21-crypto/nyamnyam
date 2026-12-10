@@ -436,3 +436,17 @@ body[data-stage][data-field-skin=garden] #field {
 body[data-stage][data-field-skin=garden] #field::before {
  background-color:transparent;
 }
+
+/* Opaque field backing: keep painted terrain and overlays inside the board. */
+#field {
+ background-color:#a8bc69;
+ isolation:isolate;
+ overflow:hidden;
+}
+body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field {
+ background-image:none;
+ background-color:#a8bc69;
+}
+body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field::before {
+ background-color:#a8bc69;
+}
