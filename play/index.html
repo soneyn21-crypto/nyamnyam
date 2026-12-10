@@ -1510,7 +1510,27 @@ if(tab==='job'){
  action.className='heroDeploy';action.disabled=owned&&active.value===job.value;right.append(action);if(!owned)right.append(el('small','영입 후 보유 목록에서 자유롭게 출전할 수 있습니다. 실제 결제 없음.'));
  const list=el('div');list.className='heroRosterGrid';for(const id of keys){const row=roles[id],b=button(row[0].split(' · ')[0]+(id==='none'?'':active.value===id?' · 출전':heroRoster.has(id)?' · 보유':' · 미보유'),()=>{job.value=id;redraw()});b.title=row[1];b.setAttribute('aria-pressed',String(job.value===id));list.append(b)}right.append(list,growthToggle())
 }
-else if(!owned){right.append(el('h3','영입 필요'),el('p','영입 후 장비 및 성장 기능을 이용할 수 있습니다.'),button('영웅 도감으로',()=>{catalogMode=true;tab='job';redraw()}))}else if(tab==='stat'&&job.value==='none'){right.append(el('h3','영웅 미선택'),el('p','요리몬만으로 전투합니다. 영웅 공격과 기술은 적용되지 않습니다.'))}else if(tab==='stat'&&job.value==='loki'){right.append(el('h3','로키 · 실제 전략 효과'),el('p',name[1]),el('p',name[2]),el('p','전용 공격·장비 성장 효과 미적용. 조커 선택으로 전략을 바꿉니다.'))}else if(tab==='stat'){right.append(el('h3','실제 전투 효과'),el('p',name[1]),el('p',name[2]),growthToggle(),el('p','평타 피해 '+((['demeter','hermes'].includes(job.value)?10:18)*st.power).toFixed(1)+' · 간격 '+st.interval.toFixed(2)+'초'),el('p',['demeter','hermes'].includes(job.value)?'지원 기술 재사용 60초 · 기존 쿠폰과 중복 불가':'고유기 피해 ×'+st.skill.toFixed(2)+' · 재사용 '+st.cooldown.toFixed(1)+'초'),el('p',job.value==='team'?'집중 지휘 지속 '+st.duration.toFixed(1)+'초':'AI 대전은 기본 능력치만 적용'),el('h3','남은 성장 포인트 '+heroGrowth.points()));for(const k of ['power','skill','cooldown']){const b=button(statLabel[k]+' 강화 · '+heroGrowth.st.invest[k]+'/6',()=>{if(heroGrowth.train(k))saveHeroProgress();redraw()});b.disabled=heroGrowth.points()<1||heroGrowth.st.invest[k]>=6;right.append(b)}}
+else if(!owned){right.append(el('h3','영입 필요'),el('p','영입 후 장비 및 성장 기능을 이용할 수 있습니다.'),button('영웅 도감으로',()=>{catalogMode=true;tab='job';redraw()}))}else if(tab==='stat'&&job.value==='none'){right.append(el('h3','영웅 미선택'),el('p','요리몬만으로 전투합니다. 영웅 공격과 기술은 적용되지 않습니다.'))}else if(tab==='stat'&&job.value==='loki'){right.append(el('h3','로키 · 실제 전략 효과'),el('p',name[1]),el('p',name[2]),el('p','전용 공격·장비 성장 효과 미적용. 조커 선택으로 전략을 바꿉니다.'))}else if(tab==='stat'){
+ const id=job.value,support=['demeter','hermes'].includes(id),team=id==='team';
+ const applies=owned&&heroGrowth.st.enabled&&!RECIPE_LAB;
+ const unavailable=k=>support&&k!=='power'||team&&k==='skill';
+ right.append(el('h3','실제 전투 효과'),el('p',name[1]),el('p',name[2]),growthToggle(),
+ el('p',applies?'성장 적용 · 다음 솔로 전투 기준':'기본 능력치 · 성장 미적용'),
+ el('p','1웨이브 평타 기준 '+((support?10:18)*st.power).toFixed(1)+' · 간격 '+st.interval.toFixed(2)+'초'),
+ el('p','첫 기술 준비 24초 · '+(support?'이후 60초 · 쿠폰 중복 불가':'이후 '+st.cooldown.toFixed(1)+'초')),
+ el('p',support?'지원 쿠폰은 피해 배율과 재사용 강화 미적용':team?'요리몬 피해 +15% · 지속 '+st.duration.toFixed(1)+'초':'고유기 피해 ×'+st.skill.toFixed(2)),
+ el('p','AI 대전은 기본 능력치만 적용 · 실제 피해는 전투 조건에 따라 달라짐'),
+ el('h3','남은 성장 포인트 '+heroGrowth.points()));
+ for(const k of ['power','skill','cooldown']){
+  const blocked=unavailable(k);
+  const b=button(statLabel[k]+' 강화 · '+heroGrowth.st.invest[k]+'/6'+(blocked?' · 이 영웅에 효과 없음':''),()=>{
+   if(!owned||job.value!==id||!heroRoster.has(id)||unavailable(k))return;
+   if(heroGrowth.train(k))saveHeroProgress();redraw()
+  });
+  b.disabled=!owned||blocked||heroGrowth.points()<1||heroGrowth.st.invest[k]>=6;
+  right.append(b)
+ }
+}
 else if(tab==='equip'&&['none','loki'].includes(job.value)){right.append(el('h3','장비'),el('p',job.value==='loki'?'로키는 조커 특화 영웅으로 현재 전투 장비 효과가 적용되지 않습니다.':'먼저 영웅을 선택하세요.'))}else if(tab==='equip'){right.append(el('h3','장비 장착'),el('p','레벨이 오르면 무료 장비가 열립니다.'),growthToggle(),button('추천 장비 장착',()=>{heroGrowth.autoEquip();saveHeroProgress();redraw()}));for(const [slot,label] of heroGrowth.slots){const group=el('details');group.dataset.gearSlot=slot;group.open=openGear.has(slot);group.append(el('summary',label+' · '+(heroGrowth.items.find(i=>i.id===heroGrowth.st.equipped[slot])?.name||'미장착')));group.ontoggle=()=>{if(!group.isConnected)return;if(group.open)openGear.add(slot);else openGear.delete(slot)};for(const i of heroGrowth.items.filter(i=>i.slot===slot)){const equipped=heroGrowth.st.equipped[slot]===i.id;const b=button(i.name+' · '+itemText(i)+(L<i.level?' · Lv.'+i.level+' 해금':equipped?' · 장착 중 (해제)':' · 장착'),()=>{openGear.add(slot);requestedGear=slot;if(heroGrowth.equip(i.id))saveHeroProgress();redraw()});b.disabled=L<i.level;b.setAttribute('aria-pressed',String(heroGrowth.st.equipped[slot]===i.id));group.append(b)}right.append(group)}}
 else{right.append(el('h3',({pet:'펫',mount:'탈것',wing:'날개'})[tab]),el('p','획득·장착 기능 준비 중'))}layout.append(left,center,right);d.append(layout,el('small','무료 영입 체험 · '+heroSaveLabel()+' · 출전 변경은 다음 전투부터 적용'));if(tab==='equip'&&requestedGear){const slot=requestedGear;requestedGear=null;const target=Array.from(right.querySelectorAll('details')).find(x=>x.dataset.gearSlot===slot);target?.querySelector('summary')?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});}}
 const openHero=(all)=>{if($('homeScreen').hidden||$('playMenu').hidden)return;catalogMode=all;tab='job';job.value=heroRoster.active(active.value);if(job.value==='none')job.value=heroRoster.list()[0]||'none';requestedGear=null;redraw();if(!d.open)d.showModal()};$('heroOpen').onclick=()=>openHero(false);$('heroRecruitOpen').onclick=()=>openHero(true);syncHeroLobby();
