@@ -1,20 +1,34 @@
-export const ingredients = [
-  ['토마토', '🍅'], ['고기', '🥩'], ['치즈', '🧀'], ['상추', '🥬'],
-  ['달걀', '🥚'], ['밀가루', '🌾'], ['설탕', '🧂'], ['우유', '🥛'], ['딸기', '🍓'],
-  ['만능 재료', '✨'], ['황금 조커', '🃏'],
+export const ingredientGrades = ['흔함', '보통', '고급', '희귀', '최고급'];
+// Each raw ingredient has a supply weight and a grade independent of the cooked unit.
+export const rawIngredients = [
+  ['토마토', '🍅', 18, 1], ['소고기', '🥩', 11, 2], ['치즈', '🧀', 13, 1],
+  ['상추', '🥬', 21, 0], ['달걀', '🥚', 19, 1], ['밀가루', '🌾', 21, 0],
+  ['설탕', '🧂', 16, 1], ['우유', '🥛', 17, 1], ['딸기', '🍓', 9, 2],
+  ['나무뿌리', '🪵', 25, 0], ['쌀', '🍚', 20, 0], ['김', '🌿', 10, 2],
+  ['트러플', '🍄', 3, 3], ['캐비어', '🐟', 1, 4],
 ];
+export const WILD = rawIngredients.length;
+export const GOLD = WILD + 1;
+export const ingredients = [...rawIngredients, ['만능 재료', '✨'], ['황금 조커', '🃏']];
+const supplyWeight = rawIngredients.reduce((sum, [, , weight]) => sum + weight, 0);
 
-export const WILD = 9;
-export const GOLD = 10;
 export const grades = ['평범', '비범', '진귀', '영웅', '전설'];
 export const gradePower = [1, 1.8, 3.24, 5.83, 10.5];
 
 export const recipes = [
+  { id: 'pizza', name: '트러플 피자', needs: [0, 2, 5, 12], staples: [], damage: 30, range: .57, interval: .74, splash: .14 },
+  { id: 'cake', name: '딸기 생크림 케이크', needs: [4, 5, 6, 7, 8], staples: [], damage: 26, range: .61, interval: .70, slow: 1.5 },
+  { id: 'caviar-gimbap', art: 'gimbap', name: '캐비어 김밥', needs: [10, 11, 13], staples: [], damage: 41, range: .56, interval: .75, pierce: true },
+  { id: 'gimbap', name: '달걀 김밥', needs: [4, 10, 11], staples: [], damage: 26, range: .57, interval: .68 },
+  { id: 'fried-rice', name: '달걀볶음밥', needs: [4, 10], staples: [], damage: 27, range: .55, interval: .75, splash: .14 },
+  { id: 'cheese-toast', name: '치즈 토스트', stage: '기초 조리', needs: [2, 5], staples: [], damage: 26, range: .52, interval: .7 },
+  { id: 'fried-egg', name: '달걀프라이', stage: '기초 조리', needs: [4], staples: [], damage: 25, range: .55, interval: .72 },
+
   { id: 'salad', name: '샐러드 궁수', needs: [0, 3], staples: [0, 3], damage: 22, range: .64, interval: .66 },
   { id: 'burger', name: '버거 전사', needs: [1, 2], staples: [1, 2], damage: 37, range: .48, interval: .82 },
   { id: 'cookie', name: '쿠키 마법사', needs: [5, 6], staples: [5, 6], damage: 25, range: .56, interval: .82, splash: .16 },
   { id: 'shake', name: '셰이크 냉기술사', needs: [7, 8], staples: [7, 8], damage: 19, range: .58, interval: .78, slow: 1.5 },
-  { id: 'omelet', name: '오믈렛 방패병', needs: [4, 1], staples: [4], damage: 32, range: .50, interval: .77, pierce: true },
+  { id: 'omelet', name: '오믈렛 방패병', needs: [4, 1], staples: [], damage: 32, range: .50, interval: .77, pierce: true },
   { id: 'rice', name: '주먹밥 병사', needs: [], staples: [], damage: 24, range: .55, interval: .72 },
 ];
 
@@ -42,7 +56,7 @@ function matchRecipe(counts) {
     if (!candidate.needs.length) continue;
     const matches = candidate.needs.every(item => counts[item] > 0);
     const stapleCount = candidate.staples.reduce((sum, item) => sum + (counts[item] || 0), 0);
-    const candidateScore = (matches ? 10 : 0) + stapleCount;
+    const candidateScore = (matches ? 10 * candidate.needs.length : 0) + stapleCount;
     if (candidateScore > score) {
       recipe = candidate;
       score = candidateScore;
@@ -61,11 +75,11 @@ export function evaluateHand(slots, golden = slots.includes(GOLD)) {
   let best;
 
   // Visit each unordered assignment of wild ingredients once.
-  function resolve(remaining, start) {
+  function resolve(remaining, start, substitutions = []) {
     if (remaining) {
       for (let item = start; item < WILD; item++) {
         counts[item]++;
-        resolve(remaining - 1, item);
+        resolve(remaining - 1, item, [...substitutions, item]);
         counts[item]--;
       }
       return;
@@ -75,7 +89,7 @@ export function evaluateHand(slots, golden = slots.includes(GOLD)) {
     const [id, hand, bonus] = hands[pattern] ?? ['basic', '기본 요리', 0];
     const { recipe, score } = matchRecipe(counts);
     if (!best || bonus > best.bonus || (bonus === best.bonus && score > best.score)) {
-      best = { id, hand, bonus, recipe, score };
+      best = { id, hand, bonus, recipe, score, substitutions };
     }
   }
 
@@ -85,12 +99,14 @@ export function evaluateHand(slots, golden = slots.includes(GOLD)) {
     hand: best.hand,
     recipe: best.recipe,
     golden,
+    substitutions: best.substitutions,
     bonus: best.bonus * (golden ? 2 : 1),
   };
 }
 
 export function drawIngredient(random = Math.random) {
-  return Math.floor(random() * WILD);
+  let ticket = random() * supplyWeight;
+  return rawIngredients.findIndex(([, , weight]) => (ticket -= weight) < 0);
 }
 
 export function mergedUnit(source, target) {

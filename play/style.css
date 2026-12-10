@@ -161,3 +161,10 @@ h1 { color: #ffe5a7; font-size: clamp(1.45rem, 6vw, 2.5rem); font-weight: 400; l
 #joker-offer { margin-top: 12px; color: var(--mint); }
 #joker-offer .actions { margin-top: 5px; }
 #joker-slots button { min-width: 0; padding-inline: 2px; }
+
+.slot > small { color: #4e4230; pointer-events: none; }
+.recipe-book { margin-top: 12px; }
+.recipe-book summary { cursor: pointer; color: var(--mint); }
+.recipe-book ul { list-style: none; padding: 0; margin-bottom: 0; }
+.recipe-book li { display: flex; align-items: center; gap: 8px; padding-block: 3px; }
+.recipe-book img { width: 34px; height: 34px; object-fit: contain; }

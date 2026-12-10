@@ -1,5 +1,5 @@
 import {
-  WILD, ingredients, grades, gradePower, recipes, evaluateHand, drawIngredient,
+  WILD, ingredients, ingredientGrades, grades, gradePower, recipes, evaluateHand, drawIngredient,
   mergedUnit, enemyTypes, waveEnemy, waveSize, loopPosition, fieldHeight,
 } from './rules.mjs';
 
@@ -58,9 +58,10 @@ const slots = Array.from({ length: 5 }, (_, index) => {
   symbol.className = 'symbol';
   symbol.setAttribute('aria-hidden', 'true');
   const label = document.createElement('span');
-  node.append(symbol, label);
+  const rarity = document.createElement('small');
+  node.append(symbol, label, rarity);
   node.addEventListener('click', () => toggleHold(index));
-  return { node, symbol, label };
+  return { node, symbol, label, rarity };
 });
 
 let best = readBest();
@@ -127,13 +128,16 @@ function renderReroll() {
 
 function renderSlots() {
   const canHold = state.wave >= 2 && state.phase === 'ready' && !state.over && !state.joker;
-  slots.forEach(({ node, symbol, label }, index) => {
+  slots.forEach(({ node, symbol, label, rarity }, index) => {
     const item = state.items[index];
     const spinning = state.spinning.has(index);
-    const [name, icon] = ingredients[item] ?? ['빈 칸', '·'];
+    const [name, icon, , grade] = ingredients[item] ?? ['빈 칸', '·'];
+    const detail = grade === undefined ? '' : ` · 원재료 ${ingredientGrades[grade]}`;
+    node.title = name + detail;
+    rarity.textContent = spinning || grade === undefined ? '' : ingredientGrades[grade];
     symbol.textContent = spinning ? '↻' : icon;
     label.textContent = spinning ? '돌리는 중' : state.held[index] ? `🔒 ${name}` : name;
-    node.setAttribute('aria-label', `${index + 1}번 칸, ${label.textContent}`);
+    node.setAttribute('aria-label', `${index + 1}번 칸, ${label.textContent}${detail}`);
     if (canHold) node.setAttribute('aria-pressed', state.held[index]);
     else node.removeAttribute('aria-pressed');
     node.disabled = !canHold;
@@ -149,10 +153,10 @@ function renderKitchen() {
   const hand = state.hand;
   const recipe = hand?.recipe ?? recipes.at(-1);
   ui.preview.textContent = hand && state.phase === 'ready'
-    ? `${recipe.name} · ${grades[0]} · 공격력 +${hand.bonus}%`
+    ? `${recipe.name} · ${recipe.stage ?? '완성 요리'} · ${grades[0]} · 공격력 +${hand.bonus}%`
     : state.pending ? `${state.pending.recipe.name} 배치 대기` : '재료를 돌려 요리를 확인하세요.';
   ui.hand.hidden = !hand || state.phase !== 'ready';
-  ui.hand.textContent = hand ? `${hand.hand} · 공격력 +${hand.bonus}%${hand.golden ? ' · 황금 조커' : ''}` : '족보 · 재료를 돌려 확인';
+  ui.hand.textContent = hand ? `${hand.hand} · 공격력 +${hand.bonus}%${hand.golden ? ' · 황금 조커' : ''}${hand.substitutions.length ? ` · 만능 → ${hand.substitutions.map(item => ingredients[item][0]).join(', ')}` : ''}` : '족보 · 재료를 돌려 확인';
   ui.reroll.hidden = !advanced;
   ui.rerolls.textContent = `${state.rerolls}/${MAX_REROLLS}`;
   ui.roll.disabled = state.over || state.phase !== 'empty' || state.cooked;
@@ -180,7 +184,7 @@ function renderBoard() {
       stars.textContent = '★'.repeat(unit.grade + 1);
       stars.setAttribute('aria-hidden', 'true');
       name = `${unit.recipe.name} · ${grades[unit.grade]} · 족보 공격력 +${unit.bonus}%`;
-      node.append(sprite(unit.recipe.id), stars);
+      node.append(sprite(unit.recipe.art ?? unit.recipe.id), stars);
     }
     node.setAttribute('aria-label', name);
     node.title = name;
@@ -554,6 +558,14 @@ function updateCombat(dt) {
     if (enemy.id === 'boss') state.bossJokers++;
     return false;
   });
+}
+
+for (const recipe of recipes) {
+  if (!recipe.needs.length) continue;
+  const entry = document.createElement('li');
+  const requirements = recipe.needs.map(item => ingredients[item][0]).join(' + ');
+  entry.append(sprite(recipe.art ?? recipe.id), `${recipe.name} · ${recipe.stage ?? '완성 요리'} · ${requirements}`);
+  $('recipe-list').append(entry);
 }
 
 let previous = performance.now();
