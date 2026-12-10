@@ -62,11 +62,19 @@
       <section id="joker-offer" aria-label="조커 선택" hidden>
         <p>조커 한 장을 고르세요</p>
         <div id="joker-choices" class="actions">
-          <button id="joker-wild" type="button">만능 재료<br><small>한 칸을 대신 채우기</small></button>
+          <button id="joker-wild" type="button">만능 재료<br><small>한 칸을 원하는 재료로 교체</small></button>
           <button id="joker-gold" type="button">황금 조커<br><small>이번 족보 효과 2배</small></button>
           <button id="joker-coins" type="button">코인 조커<br><small>판내 코인 6개</small></button>
         </div>
         <div id="joker-slots" class="actions" hidden></div>
+        <div id="joker-ingredient" hidden>
+          <label class="run-setting">변경할 재료 <select id="joker-ingredient-select"></select></label>
+          <p id="joker-ingredient-note" role="status"></p>
+          <div class="actions">
+            <button id="joker-ingredient-back" type="button">이전</button>
+            <button id="joker-ingredient-confirm" type="button">재료 변경</button>
+          </div>
+        </div>
       </section>
       <label class="auto-place"><input id="auto-place" type="checkbox" checked> 조리 후 빈 칸에 자동 배치</label>
       <p id="supply-note"></p>

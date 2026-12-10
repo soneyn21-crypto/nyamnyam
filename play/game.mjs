@@ -1,5 +1,5 @@
 import {
-  WILD, ingredients, ingredientGrades, grades, gradePower, recipes, evaluateHand, drawIngredient,
+  WILD, ingredients, rawIngredients, ingredientGrades, grades, gradePower, recipes, evaluateHand, drawIngredient,
   STAGE_ATTEMPTS, STAGE_COIN_GRANT, HOLD_COST, supplyPrice, supplyAvailable,
   battleSpeed, mergedUnit, enemyTypes, waveEnemy, waveSize, loopPosition, fieldHeight,
 } from './rules.mjs';
@@ -10,7 +10,8 @@ const ui = Object.fromEntries([
   'ai-board', 'ai-grid', 'ai-enemies', 'ai-effects', 'ai-enemy-count', 'ai-coins', 'defeat-title',
   'economy', 'supply-note', 'best', 'wave', 'boss-label', 'enemy-count', 'coins', 'grid', 'enemies', 'effects',
   'battle-note', 'hold-note', 'preview', 'hand', 'slots', 'roll', 'reroll', 'rerolls', 'cook',
-  'joker-offer', 'joker-choices', 'joker-slots', 'joker-wild', 'joker-gold', 'joker-coins',
+  'joker-offer', 'joker-choices', 'joker-slots', 'joker-ingredient', 'joker-ingredient-select',
+  'joker-ingredient-note', 'joker-ingredient-back', 'joker-ingredient-confirm', 'joker-wild', 'joker-gold', 'joker-coins',
   'defeat', 'result-text', 'restart', 'merge-dialog', 'merge-preview', 'merge-skip', 'merge-cancel', 'merge-confirm',
 ].map(id => [id, $(id)]));
 const MAX_ENEMIES = 40;
@@ -77,7 +78,7 @@ function createRun(enemyLayer, effectLayer) {
     coins: economy === 'stage' ? STAGE_COIN_GRANT : 0,
     attempts: STAGE_ATTEMPTS, firstSupply: true,
     elapsed: 0, spawned: 0, kills: 0, killCoins: 0, enemies: [], units: Array(cells.length).fill(null),
-    joker: null, gold: false, bossJokers: 0, lastJokerWave: 0,
+    joker: null, jokerSlot: null, gold: false, bossJokers: 0, lastJokerWave: 0,
     items: Array(slots.length).fill(null), held: Array(slots.length).fill(false),
     holdTapTimes: Array(slots.length).fill(-Infinity), spinning: new Set(),
     selected: null, pending: null, hand: null, enemyLayer, effectLayer,
@@ -267,7 +268,9 @@ async function roll(reroll) {
 
 function renderJokerChoices() {
   const choosingSlot = state.joker === 'wild';
-  ui['joker-choices'].hidden = choosingSlot;
+  const choosingIngredient = state.joker === 'ingredient';
+  ui['joker-choices'].hidden = choosingSlot || choosingIngredient;
+  ui['joker-ingredient'].hidden = !choosingIngredient;
   ui['joker-slots'].hidden = !choosingSlot;
   ui['joker-slots'].replaceChildren();
   if (!choosingSlot) return;
@@ -278,8 +281,12 @@ function renderJokerChoices() {
     choice.disabled = state.held[index];
     choice.addEventListener('click', () => {
       if (state.over || state.joker !== 'wild' || state.held[index]) return;
-      state.items[index] = WILD;
-      finishJoker();
+      state.jokerSlot = index;
+      state.joker = 'ingredient';
+      ui['joker-ingredient-select'].value = String(state.items[index]);
+      renderJokerChoices();
+      previewJokerIngredient();
+      ui['joker-ingredient-select'].focus();
     });
   });
   const back = button('', ui['joker-slots']);
@@ -292,8 +299,33 @@ function renderJokerChoices() {
   ui['joker-slots'].querySelector('button:not(:disabled)').focus();
 }
 
+function previewJokerIngredient() {
+  if (state.joker !== 'ingredient') return;
+  const item = Number(ui['joker-ingredient-select'].value);
+  const { recipe, hand, bonus } = evaluateHand(state.items.map((current, index) => index === state.jokerSlot ? item : current));
+  ui['joker-ingredient-note'].textContent = `${recipe.name} · ${hand} · 공격력 +${bonus}%`;
+  ui['joker-ingredient-confirm'].disabled = item === state.items[state.jokerSlot];
+}
+
+for (const [index, [name, icon]] of rawIngredients.entries()) {
+  ui['joker-ingredient-select'].add(new Option(`${icon} ${name}`, index));
+}
+ui['joker-ingredient-select'].addEventListener('change', previewJokerIngredient);
+ui['joker-ingredient-back'].addEventListener('click', () => {
+  if (state.over || state.joker !== 'ingredient') return;
+  state.jokerSlot = null;
+  state.joker = 'wild';
+  renderJokerChoices();
+});
+ui['joker-ingredient-confirm'].addEventListener('click', () => {
+  if (state.over || state.joker !== 'ingredient' || ui['joker-ingredient-confirm'].disabled) return;
+  state.items[state.jokerSlot] = Number(ui['joker-ingredient-select'].value);
+  finishJoker();
+});
+
 function finishJoker() {
   state.joker = null;
+  state.jokerSlot = null;
   state.hand = evaluateHand(state.items, state.gold);
   renderKitchen();
   renderCounters();
