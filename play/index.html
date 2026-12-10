@@ -982,7 +982,26 @@ $('matchMenu').onclick=()=>{if(modal||ended)return;const opts=[['전투 방식',
 $('chefCast').onclick=()=>{if(playing&&!paused&&!modal&&!ended&&chefRequest(player))render()};
 $('inspect').onclick=()=>{let u=player.board[selected];if(!u)return;let r=dish(u.id);dialog(r.name+' G'+u.grade,`<div class=inspectActor>${resultArt(r,u.grade)}</div><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p><p>공격 간격: ${r.role==='속사'?'0.4':'0.7'}초 (재료 효과 적용 전) · 직접 공격 범위 ${unitRange(u)} (광역·연쇄 효과는 범위 밖으로 퍼질 수 있어요) (전장 기준)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${r.power} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 유닛 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p><p class="small">${u.rankName}</p>`,[['닫기',close,'wide']])};
 $('dialog').addEventListener('click',e=>{let b=e.target.closest('[data-pin]')||e.target.closest('.recipesall>div')?.querySelector('[data-pin]');if(b){pinned=pinned===b.dataset.pin?null:b.dataset.pin;if(pinned)showHints=true;close();}});
-function frame(now){let dt=Math.min(.25,(now-(prev||now))/1000);prev=now;if($('homeScreen').hidden&&playing&&!paused&&!modal&&!ended&&!matchMedia('(orientation:portrait)').matches){acc+=dt*speed;while(acc>=.1&&!ended){step(player,.1,false);if(mode==='ai')step(ai,.1,true);acc-=.1;finish();if(!ended)maybeJoker();if(modal)break}displayClock+=dt;if(displayClock>.1||ended||modal){displayClock=0;render()}}requestAnimationFrame(frame)}reset();
+function battleClockActive(){return !document.hidden&&$('homeScreen').hidden&&playing&&!paused&&!modal&&!ended&&!matchMedia('(orientation:portrait)').matches}
+function clearBattleClock(){prev=0;acc=0;displayClock=0}
+function frame(now){
+ if(!battleClockActive()){clearBattleClock();requestAnimationFrame(frame);return}
+ const dt=prev?Math.max(0,Math.min(.25,(now-prev)/1000)):0;
+ prev=now;acc+=dt*speed;
+ while(acc+1e-9>=.1&&battleClockActive()){
+  step(player,.1,false);if(mode==='ai')step(ai,.1,true);
+  acc=Math.max(0,acc-.1);finish();if(!ended)maybeJoker();
+ }
+ displayClock+=dt;
+ if(displayClock>.1||!battleClockActive()){displayClock=0;render()}
+ if(!battleClockActive())clearBattleClock();
+ requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',clearBattleClock);
+globalThis.addEventListener?.('pagehide',clearBattleClock);
+globalThis.addEventListener?.('pageshow',clearBattleClock);
+matchMedia('(orientation:portrait)').addEventListener?.('change',clearBattleClock);
+reset();
 let sessionStarted=false;
 $('detailsButton').onclick=()=>{
   const hand=player.hand;
