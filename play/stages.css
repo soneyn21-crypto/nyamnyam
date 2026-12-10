@@ -4,11 +4,11 @@
 
 /* Soft crop of painted foliage/stone, below the units, outside lane centers.
    No new image downloads, frame callbacks or interactive targets. */
-#field #stageScenery{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#field #stageScenery{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;clip-path:inset(16% 15% 16% 15%)}
 #stageScenery span{
  position:absolute;aspect-ratio:1;max-width:7%;pointer-events:none;
  background-image:var(--terrain,url(field-orchard.webp));
- background-size:500% 500%;background-repeat:no-repeat;opacity:.8;
+ background-size:500% 500%;background-repeat:no-repeat;opacity:.55;
  -webkit-mask-image:radial-gradient(ellipse,black 24%,transparent 70%);
  mask-image:radial-gradient(ellipse,black 24%,transparent 70%);
 }
