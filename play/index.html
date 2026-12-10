@@ -2046,6 +2046,26 @@ const heroGlyphs={job:'M12 3 20 7v6c0 4-4 7-8 9-4-2-8-5-8-9V7z M9 11l2 2 4-4',eq
 const decorate=(b,key)=>{const n=el('span');n.className='wardrobeIcon';n.setAttribute('aria-hidden','true');n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+heroGlyphs[key]+'"/></svg>';b.prepend(n);return b};
 const contractArt={none:10,loki:0,midas:1,chronos:3,pandora:5,anansi:6,demeter:12,hermes:4,anubis:14,fire:2,storm:8,ice:7,team:10};
 const sigil=id=>{const n=el('span');n.className='heroContractArt';n.setAttribute('aria-hidden','true');const i=contractArt[id]??10;n.style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*100/3)+'%';return n};
+const heroEpisodes={"loki":["거짓된 연회","북유럽 신계","수호 계약의 서명이 위조된 날, 로키의 문양이 발견됐다.","로키: 내 이름을 도용한 놈을 찾고 싶군. 네가 문을 열어 준다면, 계약의 허점을 알려 주지.","족보를 위조하고 조커의 선택을 바꾸는 전술은 그가 찾아낸 계약의 허점에서 비롯된다."],"midas":["황금으로 죽은 왕국","황금 왕국","대균열 이후 황금의 저주가 왕의 식탁에서 온 왕국으로 번졌다. 그러나 살아 있는 요리몬은 저주에 저항했다.","마이다스: 황금이 아닌 생명을 되찾고 싶다. 네 원정에 내 손의 힘을 빌려주겠다.","잠시 공격을 멈춰 힘을 축적하는 황금 숙성은 저주를 역이용하는 기술이다."],"chronos":["천 번째 종말","시간의 경계","크로노스는 무너지는 세계의 수많은 미래를 관측했다. 계승자의 선택만은 기록에 없었다.","크로노스: 두 길을 보여 주겠다. 어느 미래를 택할지는 네 몫이다.","그는 고정한 재료를 유지한 채 두 재공급 결과를 관측할 수 있다."],"pandora":["신들이 감춘 상자","봉인의 신계","판도라는 대균열 이전의 계약들이 봉인된 상자를 발견했다. 검은 밀랍과 같은 문양이 뚜껑에 새겨져 있었다.","판도라: 이 안에는 구원도 재앙도 있다. 어떤 계약을 맺을지 네가 정해.","상자에서 발견한 세 가지 전술 중 하나를 택해 조건에 맞는 요리몬을 지원한다."],"anansi":["끊어진 운명의 실","이야기의 왕국","아난시는 서로 다른 세계의 이야기를 잇던 실이 끊어지는 것을 보았다. 요리몬들의 협력 속에서 새로운 연결을 발견했다.","아난시: 혼자서는 풀 수 없는 매듭도 있지. 함께라면 이야기를 바꿀 수 있어.","서로 다른 역할의 인접 요리몬을 연결하는 기술로 그 가능성을 증명한다."]};
+function playHeroEpisode(id){
+ const story=heroEpisodes[id];if(!story)return;
+ const scene=document.createElement('dialog');scene.className='heroEpisodeCinema';scene.setAttribute('aria-label',story[0]);
+ scene.style.cssText='width:min(780px,94vw);max-height:94dvh;overflow:auto;background:#19312e;color:#fff0d0;border:2px solid #c3a66e;border-radius:14px;padding:12px;box-sizing:border-box;text-align:center';
+ const title=el('h2',story[0]),origin=el('small',story[1]),art=el('div'),copy=el('p'),count=el('small'),nav=el('div');
+ art.style.cssText='position:relative;isolation:isolate;overflow:hidden;min-height:90px;height:clamp(90px,33dvh,280px);background:#182b27;border-radius:10px;display:grid;place-items:center';
+ copy.style.cssText='font:clamp(15px,3.8dvh,21px)/1.5 system-ui;word-break:keep-all;min-height:2.8em';
+ nav.style.cssText='display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:8px';
+ const shots=[story[2],story[3],story[4]];let i=0;
+ const prev=button('이전',()=>{if(i>0){i--;draw()}}),next=button('다음',()=>{if(i<shots.length-1){i++;draw()}else scene.close()}),exit=button('닫기',()=>scene.close());
+ for(const b of [prev,next,exit])b.style.cssText='min-height:44px;min-width:76px;padding:6px 14px;border-radius:8px;background:#fff0d0;color:#253c33;border:1px solid #bca16d';
+ function draw(){
+  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
+  art.replaceChildren();const bg=el('img');bg.alt='';bg.src=i===0&&!reduced?'story-worldtree.svg':'hall.webp';bg.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7;z-index:-1';art.append(bg);
+  if(i>0){const emblem=sigil(id);emblem.style.cssText+=';width:clamp(64px,25dvh,180px);aspect-ratio:1;background-image:url(actions.webp);background-size:400% 400%;background-repeat:no-repeat;filter:drop-shadow(0 4px 8px #0009)';art.append(emblem);if(!reduced)emblem.animate?.([{opacity:0,transform:'translateY(8px) scale(.93)'},{opacity:1,transform:'none'}],{duration:700,fill:'both'})}
+  copy.textContent=shots[i];count.textContent=(i+1)+' / '+shots.length;prev.disabled=i===0;next.textContent=i===shots.length-1?'완료':'다음';
+ }
+ nav.append(prev,next,exit);scene.append(title,origin,art,copy,count,nav);scene.addEventListener('close',()=>scene.remove(),{once:true});document.body.append(scene);draw();scene.showModal();
+}
 function openPicker(){picker=true;redraw()}
 function renderPicker(){
  const title=el('header');title.append(el('h2','영웅 선택'),button('돌아가기',()=>{picker=false;redraw()}));d.append(title);
@@ -2063,7 +2083,7 @@ const keys=catalogMode||!heroRoster.has(job.value)?['none',...HERO_IDS]:['none',
 const growthToggle=()=>{const label=el('label'),cb=el('input');cb.type='checkbox';cb.disabled=!owned||job.value==='none'||RECIPE_LAB;cb.checked=!cb.disabled&&heroGrowth.st.enabled;cb.onchange=()=>{heroGrowth.st.enabled=cb.checked;saveHeroProgress();redraw()};label.append(cb,document.createTextNode(cb.disabled?' 현재 영웅/모드 성장 미적용':' 다음 솔로 전투에 성장 적용 (AI 제외)'));return label};
 if(tab==='job'){
  const filter=el('div');filter.className='heroFilters';const pick=decorate(button('영웅 선택 · '+heroRoster.list().length+'/'+HERO_IDS.length,openPicker),'pick');pick.className='heroChoose';filter.append(pick);
- right.append(filter,el('h3',name[0]),el('p',lore[job.value]||lore.none),el('p','고유 특성 · '+name[1]),el('p','고유 기술 · '+name[2]));
+ right.append(filter,el('h3',name[0]),el('p',lore[job.value]||lore.none),el('p','고유 특성 · '+name[1]),el('p','고유 기술 · '+name[2]));if(heroEpisodes[job.value]){const id=job.value;right.append(button('영웅 이야기 보기',()=>playHeroEpisode(id)))}
  const action=button(!owned?'무료 영입 · 체험판':active.value===job.value?'출전 지정 완료':job.value==='none'?'영웅 없이 출전':'다음 전투에 출전',()=>{if($('playMenu').hidden)return;if(!heroRoster.has(job.value)){if(heroRoster.recruit(job.value)){saveHeroProgress();redraw()}return}active.value=heroRoster.active(job.value);saveHeroProgress();syncHeroLobby();redraw()});
  action.className='heroDeploy';action.disabled=owned&&active.value===job.value;right.append(action);if(!owned)right.append(el('small','영입 후 보유 목록에서 자유롭게 출전할 수 있습니다. 실제 결제 없음.'));
  right.append(growthToggle());
