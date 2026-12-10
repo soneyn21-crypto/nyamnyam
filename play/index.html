@@ -161,7 +161,15 @@ const INGREDIENT_SUIT=[0,2,2,1,1,1,0,2,2,3,3,0,1,1,1,3,3,1],INGREDIENT_STEP=[0,2
 if(RECIPE_LAB){Object.assign(RANK,{royal:['로열 코스',.9,'쌀·소고기·연어·캐비어·트러플'],flush:['플러시',.35,'서로 다른 재료 5장 · 같은 문양'],straight:['스트레이트',.25,'조리 순서 1~5가 각각 한 장']});Object.assign(RANK_GRADE,{royal:5,flush:3,straight:3})}
 function rankKey(hand){const c={};hand.forEach(i=>c[i]=(c[i]||0)+1);const key=Object.values(c).sort((a,b)=>b-a).join(',');if(!RECIPE_LAB||tutorialActive||key!=='1,1,1,1,1')return key;if([0,2,15,16,17].every(i=>hand.includes(i)))return 'royal';if(new Set(hand.map(i=>INGREDIENT_SUIT[i])).size===1)return 'flush';if(new Set(hand.map(i=>INGREDIENT_STEP[i])).size===5)return 'straight';return key}
 function ingredientPattern(i){return ['♣','♥','♦','♠'][INGREDIENT_SUIT[i]]+' '+(INGREDIENT_STEP[i]+1)}
-function cookGrade(r,hand){return r.id.startsWith('raw')?1:RANK_GRADE[rankKey(hand)]}
+// Recipe rarity belongs to the recipe; poker rank belongs to the current five ingredients.
+function recipeRarity(r){
+ if(!RECIPE_LAB||!EXTRA_MAP.has(r.id))return '';
+ const n=Number(r.id.slice(2));
+ return n>=45?'최고급':n>=37?'고급':n>=21?'특선':'기본';
+}
+function recipeRarityLabel(r){const tier=recipeRarity(r);return tier?' · '+tier+' 요리':''}
+function recipeGradeFloor(r){return !tutorialActive&&recipeRarity(r)==='최고급'?3:2}
+function cookGrade(r,hand){return r.id.startsWith('raw')?1:Math.max(RANK_GRADE[rankKey(hand)],recipeGradeFloor(r))}
 const HOLD_COST=[3,3,4,6,9];
 const JOKERS=[
  {id:'wild',title:'✨ 만능 재료',desc:'원하는 식재료 1개로 교체'},
@@ -468,7 +476,7 @@ function syncPoses(s,motion){
  }
 }
 function pathGap(a,b){const q=Math.abs(((a%1)+1)%1-((b%1)+1)%1);return Math.min(q,1-q)}
-function skillText(r,s){return ({chain:'추가 적 최대 3마리 연쇄 타격',area:'주 대상 근처 추가 적 최대 2마리 타격',pierce:'경로 앞쪽 추가 적 최대 2마리 타격',zone:'맞은 지점 주변 1.8초 이동 저지',mark:'맞은 적 2초간 받는 피해 12% 증가',burn:'2초 동안 초당 이번 타격 피해의 12% 추가',burst:'세 번째 공격마다 추가 피해 45%',boss:'보스에게 추가 피해 15%',support:'다른 아군 피해 10% 증가 · 중첩 없음',income:s.economy==='kill'?'공격 시 12% 확률로 코인 +1':'단일 공격'})[r.skill]||''}
+function skillText(r,s){return ({chain:'추가 적 최대 3마리 연쇄 타격',area:'주 대상 근처 추가 적 최대 2마리 타격',pierce:'경로 앞쪽 추가 적 최대 2마리 타격',zone:'맞은 지점 주변 적 1.8초 동안 이동속도 감소',mark:'맞은 적 2초간 받는 피해 12% 증가',burn:'2초 동안 초당 이번 타격 피해의 12% 추가',burst:'세 번째 공격마다 추가 피해 45%',boss:'보스에게 추가 피해 15%',support:'다른 아군 피해 10% 증가 · 중첩 없음',income:s.economy==='kill'?'공격 시 12% 확률로 코인 +1':'단일 공격'})[r.skill]||''}
 function extraSkill(s,i,u,target,damage,isAI){
  const r=EXTRA_MAP.get(u.id);if(!RECIPE_LAB||!r)return;
  const en=s.enemies.filter(e=>e!==target&&e.hp>0),near=(a,n)=>en.filter(e=>pathGap(e.d,a.d)<=n).sort((x,y)=>pathGap(x.d,a.d)-pathGap(y.d,a.d)||x.uid-y.uid);
@@ -903,7 +911,7 @@ if(k!==lastHandKey||recipeView?.hand!==s.hand){
   for(const {r,grade,power,g,ready} of choices){
    const b=document.createElement('button');
    b.disabled=ended||free(s)<0;
-   b.innerHTML=`${dishArt(r)} ${r.name}<small><b class="summonGrade ${grade>=3?'advanced':''}">G${grade}</b> · 공격 ${Math.round(power)}</small><small>${trait(r,s)}</small>`;
+   b.innerHTML=`${dishArt(r)} ${r.name}<small><b class="summonGrade ${grade>=3?'advanced':''}">G${grade}</b>${recipeRarityLabel(r)} · 공격 ${Math.round(power)}</small><small>${trait(r,s)}</small>`;
    if(g)b.innerHTML+='<small>'+g.name+' · '+guardianReadiness(s,r.id)+'</small>';
    b.title=handLabel(s.hand)+' · G'+grade+' '+r.name+' 바로 요리';
    b.onclick=()=>{if(current()&&free(player)>=0)cookSelected(r.id)};
@@ -920,7 +928,7 @@ if(k!==lastHandKey||recipeView?.hand!==s.hand){
  }
  for(const {b,r} of recipeView.cards){
   setControlState(b,'recipe'+(r.id===activeRecipe?' suggestBest':''));
-  b.setAttribute('aria-label',(r.id===activeRecipe?'추천 · ':'')+r.name+' G'+cookGrade(r,s.hand)+' · '+handLabel(s.hand)+' 바로 요리');
+  b.setAttribute('aria-label',(r.id===activeRecipe?'추천 · ':'')+r.name+recipeRarityLabel(r)+' G'+cookGrade(r,s.hand)+' · '+handLabel(s.hand)+' 바로 요리');
  }
 }
 let p=s.hand?rank(s.hand):null;const activeTags=s.hand?modifiers(s.hand).tags.filter(t=>t!=='수급'||s.economy==='kill'):[];
@@ -942,7 +950,7 @@ let pairs=pairOptions(s);s.contextGuidePairs=pairs;suggestPairs(s,pairs);$('comb
 }$('roll').disabled=!!s.hand||s.coins<rollCost(s)||free(s)<0||!canRoll(s)||ended;$('reroll').disabled=!s.hand||!canReroll(s)||s.coins<rerollCost(s)||ended;$('exchange').disabled=!s.hand||s.exchanged||s.coins<exchangeCost(s)||ended;$('wild').disabled=s.joker!=='wild'||!s.hand||ended;$('roll').textContent='재료 받기 · '+rollCost(s)+(economy==='fixed'?' ('+(drawLimit(s)-s.draws)+'/'+drawLimit(s)+')':'');$('reroll').textContent=!canReroll(s)?'다시 돌리기 완료':'다시 돌리기 · '+rerollCost(s)+(economy==='fixed'?' ('+(rerollLimit(s)-s.rerollCount)+'/'+rerollLimit(s)+')':'');$('exchange').textContent=s.exchanged?'교환 완료':exchangeLabel(s)+' · '+exchangeCost(s);$('cook').disabled=!activeRecipe||free(s)<0||ended;const quickGrade=activeRecipe?cookGrade(dish(activeRecipe),s.hand):0;const quickId=activeRecipe?activeRecipe+':'+quickGrade+':'+rankKey(s.hand)+':'+(free(s)<0):'';
 if($('cook').dataset.recipe!==quickId){
  $('cook').dataset.recipe=quickId;
- $('cook').innerHTML=free(s)<0?'전장 가득 · 먼저 합성':activeRecipe?`추천 · ${handLabel(s.hand)} · G${quickGrade}<br>${summonedArt(dish(activeRecipe),quickGrade)} ${dish(activeRecipe).name}`:'요리하기';
+ $('cook').innerHTML=free(s)<0?'전장 가득 · 먼저 합성':activeRecipe?`추천 · ${handLabel(s.hand)} · G${quickGrade}<br>${summonedArt(dish(activeRecipe),quickGrade)} ${dish(activeRecipe).name}${recipeRarityLabel(dish(activeRecipe))}`:'요리하기';
 }
 const empty=!s.hand;
 $('drawPanel').hidden=!empty;
@@ -1007,12 +1015,12 @@ $('cook').onclick=e=>{
  clearQuick();
  cookSelected(p.recipe);
 };
-function cookSelected(id){if(ended||modal)return;if(tutorialActive&&[1,3].includes(tutorialStep)&&id.startsWith('raw')){$('tutorialText').textContent='원재료가 아닌 완성 요리를 선택하세요.';return;}let result=cook(player,id);if(!result)return;activeRecipe=null;start();log(`${result.r.name} G${result.u.grade} · ${result.rn} +${Math.round(result.b*100)}%`);$('cookreceipt').innerHTML=`${summonedArt(result.r,result.u.grade)} ${result.r.name} G${result.u.grade} · ${summonTraits(result.u)} · 단발 ${Math.round(attackPower(result.u))} · ${result.rn} +${Math.round(result.b*100)}%`;waitingArrival={unit:result.u,special:result.u.grade>=4};render();maybeJoker();showArrival()};$('speed').onclick=()=>{speed=speed===1?2:(speed===2&&mode==="ai"&&sharedTriple?3:1);if(speed!==3)preferredSpeed=speed;render()};$('pause').onclick=()=>{paused=!paused;if(paused){clearRareArrival();clearPoses();}$('pause').textContent=paused?'계속':'일시정지'};$('reset').onclick=()=>dialog('새 판 시작','<p>현재 판은 종료됩니다.</p>',[['새 판',()=>worldJourney.replay(player),'primary'],['취소',close]]);$('mode').onclick=selectMode;$('book').onclick=()=>dialog('레시피북 · 실제 요리 '+(RECIPE_POOL.length+PANTRY.length)+'종',guardianGuide()+'<p>주요 재료가 맞으면 요리할 수 있습니다. 원페어 이상이면 반복된 재료의 완성 요리도 열립니다(기본 부재료 자동 보충). 강한 족보는 완성 요리의 등급을 올립니다. 실제 조리법 전체가 아닌 게임용 핵심 재료입니다.</p><div class="recipesall">'+[...RECIPE_POOL,...PANTRY].map(r=>`<div><b>${dishArt(r)} ${r.name}</b><small>${shownNeeds(r)}</small><small>${stage(r)} · ${roleName(r.role)}${r.skill?' · '+skillText(r,{economy}):''}${r.pantry?' · 반복 재료 요리':''}</small><button data-pin="${r.id}" style="min-height:28px;padding:3px">${pinned===r.id?'고정 해제':'목표 지정'}</button></div>`).join('')+'</div>',[['힌트 '+(showHints?'끄기':'켜기'),()=>{showHints=!showHints;close()}],['닫기',close]]);
-$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog('포커 족보 · 실제 공격 보너스','<p>5개 재료의 중복 개수로 판정합니다. 족보는 완성 요리 등급과 공격에 모두 반영됩니다. 원페어 이상은 반복 재료의 완성 요리도 보장합니다. '+(RECIPE_LAB?'시험 규칙: 문양 또는 조리 순서가 맞는 서로 다른 5장으로도 족보가 됩니다.':'숫자·무늬 족보는 별도 시험 중입니다.')+'</p><table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).map(([key,r])=>`<tr class="${r===p?'current':''}"><td>${r[0]}</td><td>${r[2]}</td><td>G${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 다음 요리의 보너스만 2배. 수치는 시험값입니다.</p>',[['닫기',close,'wide']])};
+function cookSelected(id){if(ended||modal)return;if(tutorialActive&&[1,3].includes(tutorialStep)&&id.startsWith('raw')){$('tutorialText').textContent='원재료가 아닌 완성 요리를 선택하세요.';return;}let result=cook(player,id);if(!result)return;activeRecipe=null;start();log(`${result.r.name} G${result.u.grade} · ${result.rn} +${Math.round(result.b*100)}%`);$('cookreceipt').innerHTML=`${summonedArt(result.r,result.u.grade)} ${result.r.name}${recipeRarityLabel(result.r)} G${result.u.grade} · ${summonTraits(result.u)} · 단발 ${Math.round(attackPower(result.u))} · ${result.rn} +${Math.round(result.b*100)}%`;waitingArrival={unit:result.u,special:result.u.grade>=4};render();maybeJoker();showArrival()};$('speed').onclick=()=>{speed=speed===1?2:(speed===2&&mode==="ai"&&sharedTriple?3:1);if(speed!==3)preferredSpeed=speed;render()};$('pause').onclick=()=>{paused=!paused;if(paused){clearRareArrival();clearPoses();}$('pause').textContent=paused?'계속':'일시정지'};$('reset').onclick=()=>dialog('새 판 시작','<p>현재 판은 종료됩니다.</p>',[['새 판',()=>worldJourney.replay(player),'primary'],['취소',close]]);$('mode').onclick=selectMode;$('book').onclick=()=>dialog('레시피북 · 실제 요리 '+(RECIPE_POOL.length+PANTRY.length)+'종',guardianGuide()+'<p>주요 재료가 맞으면 요리할 수 있습니다. 원페어 이상이면 반복된 재료의 완성 요리도 열립니다(기본 부재료 자동 보충). 강한 족보는 완성 요리의 등급을 올립니다. '+(RECIPE_LAB?'요리 희귀도와 전투 등급 G는 별개입니다. 최고급 5종 재료 요리는 최소 G3으로 출전합니다. ':'')+'실제 조리법 전체가 아닌 게임용 핵심 재료입니다.</p><div class="recipesall">'+[...RECIPE_POOL,...PANTRY].map(r=>`<div><b>${dishArt(r)} ${r.name}${recipeRarityLabel(r)}</b><small>${shownNeeds(r)}</small><small>${stage(r)} · ${roleName(r.role)}${r.skill?' · '+skillText(r,{economy}):''}${r.pantry?' · 반복 재료 요리':''}</small><button data-pin="${r.id}" style="min-height:28px;padding:3px">${pinned===r.id?'고정 해제':'목표 지정'}</button></div>`).join('')+'</div>',[['힌트 '+(showHints?'끄기':'켜기'),()=>{showHints=!showHints;close()}],['닫기',close]]);
+$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog('포커 족보 · 실제 공격 보너스','<p>5개 재료의 중복 개수로 판정합니다. 족보는 완성 요리 등급과 공격에 모두 반영됩니다. 원페어 이상은 반복 재료의 완성 요리도 보장합니다. '+(RECIPE_LAB?'시험 규칙: 문양 또는 조리 순서가 맞는 서로 다른 5장으로도 족보가 됩니다. 요리 희귀도는 족보와 별개이며 최고급 요리의 시작 등급은 최소 G3입니다. 아래 표는 족보 자체의 등급입니다.':'숫자·무늬 족보는 별도 시험 중입니다.')+'</p><table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).map(([key,r])=>`<tr class="${r===p?'current':''}"><td>${r[0]}</td><td>${r[2]}</td><td>G${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 다음 요리의 보너스만 2배. 수치는 시험값입니다.</p>',[['닫기',close,'wide']])};
 $('combine').onclick=()=>{if(tutorialActive&&tutorialStep<11&&tutorialStep!==4)return;let pairs=pairOptions(player);let desc='<p>같은 등급이면 서로 다른 요리도 합성할 수 있습니다. 특정 이종 등급 조합은 히든입니다. '+(skipMerge?'일반 합성은 누르는 즉시 진행됩니다.':'조합을 누르면 합성 결과를 먼저 볼 수 있습니다.')+'</p>';if(!pairs.length){dialog('합성·특별 조합',desc+'<p>지금은 합칠 짝이 없어요. 같은 등급 요리몬을 하나 더 소환하거나 특별 조합을 찾아보세요.</p>',[['닫기',close,'wide']]);return}dialog('가능한 합성 '+pairs.length+'쌍',desc+'<div class="pairlist">'+pairs.map(({a,b,p},i)=>`<button data-pair="${i}"${p.hidden?' class="'+hiddenCueClass(player,a,b)+'"':''}>${dishArt(dish(player.board[a].id))} ${dish(player.board[a].id).name} G${player.board[a].grade} + ${dishArt(dish(player.board[b].id))} ${dish(player.board[b].id).name} G${player.board[b].grade}<small>→ ${p.hidden?'✦ 히든 발견 가능':dish(p.id).name} G${p.grade} · 보너스 +${Math.round(p.bonus*100)}%</small></button>`).join('')+'</div>',[['닫기',close,'wide']]);const epoch=dialogEpoch,owner=player,ids=pairs.map(({a,b})=>[owner.board[a]?.uid,owner.board[b]?.uid]);$('dialog').querySelectorAll('[data-pair]').forEach(btn=>btn.onclick=()=>{const n=Number(btn.dataset.pair),pair=pairs[n];if(!modal||dialogEpoch!==epoch||player!==owner||owner.status!=='live'||!pair)return;let {a,b}=pair;if(owner.board[a]?.uid!==ids[n][0]||owner.board[b]?.uid!==ids[n][1])return;close();selected=a;chooseCell(b)})};
 $('matchMenu').onclick=()=>{if(modal||ended)return;const opts=[['전투 방식',()=>{close();$('mode').click()}],[$('soundToggle').textContent,()=>{close();$('soundToggle').click()}],['요리 조합표',()=>{close();$('book').click()}],['포커 족보',()=>{close();$('rankbook').click()}],['새 판',()=>{close();$('reset').click()}],['닫기',close,'wide']];dialog('전투 메뉴','<p>전투 설정과 도감</p>',opts)};
 $('chefCast').onclick=()=>{if(playing&&!paused&&!modal&&!ended&&chefRequest(player))render()};
-$('inspect').onclick=()=>{let u=player.board[selected];if(!u)return;let r=dish(u.id);dialog(r.name+' G'+u.grade,`<div class=inspectActor>${resultArt(r,u.grade)}</div><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p><p>공격 간격: ${r.role==='속사'?'0.4':'0.7'}초 (재료 효과 적용 전) · 직접 공격 사거리 ${unitRange(u)} / 전장 폭 100 (광역·연쇄 추가타는 사거리 밖에도 닿을 수 있어요)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${r.power} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 유닛 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p><p class="small">${u.rankName}</p>`,[['닫기',close,'wide']])};
+$('inspect').onclick=()=>{let u=player.board[selected];if(!u)return;let r=dish(u.id);dialog(r.name+recipeRarityLabel(r)+' G'+u.grade,`<div class=inspectActor>${resultArt(r,u.grade)}</div><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p><p>공격 간격: ${r.role==='속사'?'0.4':'0.7'}초 (재료 효과 적용 전) · 직접 공격 사거리 ${unitRange(u)} / 전장 폭 100 (광역·연쇄 추가타는 사거리 밖에도 닿을 수 있어요)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${r.power} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 유닛 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p><p class="small">${u.rankName}</p>`,[['닫기',close,'wide']])};
 $('dialog').addEventListener('click',e=>{let b=e.target.closest('[data-pin]')||e.target.closest('.recipesall>div')?.querySelector('[data-pin]');if(b){pinned=pinned===b.dataset.pin?null:b.dataset.pin;if(pinned)showHints=true;close();}});
 function battleClockActive(){return !document.hidden&&$('homeScreen').hidden&&playing&&!paused&&!modal&&!ended&&!matchMedia('(orientation:portrait)').matches}
 function clearBattleClock(){prev=0;acc=0;displayClock=0}
@@ -1045,7 +1053,7 @@ $('detailsButton').onclick=()=>{
   const multiplier=player.joker==='gold'?2:1;
   const power=attackPower({id:recipe.id,grade,bonus:bonus*multiplier,quality:material.quality});
   const needs=shownNeeds(recipe);
-  dialog(recipe.name, `${summonPreview(recipe,grade)}<p>${stage(recipe)} · ${roleName(recipe.role)} · G${grade}</p><p><b>공격 방식</b> · ${trait(recipe,player)}<br>기본 공격 간격 ${recipe.role==='속사'?'0.4':'0.7'}초</p>
+  dialog(recipe.name, `${summonPreview(recipe,grade)}<p>${stage(recipe)}${recipeRarityLabel(recipe)} · ${roleName(recipe.role)} · G${grade}${recipeGradeFloor(recipe)>RANK_GRADE[rankKey(hand)]?' (최고급 요리 최소 G3 적용)':''}</p><p><b>공격 방식</b> · ${trait(recipe,player)}<br>기본 공격 간격 ${recipe.role==='속사'?'0.4':'0.7'}초</p>
   <p>${needs} ${recipe.pantry?'(기본 부재료 보충)':''}</p>
   <p>${name} · ${description}<br>족보 +${Math.round(bonus*multiplier*100)}% ${multiplier===2?'(황금 적용)':''}<br>
   재료 가치 ${material.value} · 품질 +${Math.round(material.quality*100)}%<br>
