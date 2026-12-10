@@ -13,7 +13,21 @@ for(const [sheet,ids] of Object.entries({
 /* 07 / 04: original 4-species evolution art, three individually drawn forms.
    The cookbook food, simulation, skill and unit IDs remain unchanged. */
 const foodEvolutionFrames=Object.freeze({friedEgg:0,roastCarrot:1,steak:2,grilledFish:3});
+const foodEvolutionSolo=Object.freeze({riceBowl:'rice',tomatoSoup:'tomato'});
+const foodMonsterNames=Object.freeze({
+ friedEgg:['에그링','에그나이트','골든에그 팔라딘'],
+ roastCarrot:['캐롯비','캐롯레인저','포레스트 캐롯로드'],
+ steak:['스테이록','스테이크 브루저','화산 철권'],
+ grilledFish:['피쉬링','마린 피셔','청룡어신'],
+ riceBowl:['솥동이','솥무사','풍작 거신'],
+ tomatoSoup:['토마팟','홍갑귀','용암 현무']
+});
+function foodMonsterName(id,grade){
+ const names=foodMonsterNames[id];
+ return names?names[grade>=6?2:grade>=3?1:0]:dish(id).name;
+}
 function foodEvolutionArt(id,grade){
+ const solo=foodEvolutionSolo[id];if(solo){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(evo-r03-'+solo+'.webp);background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
  const col=foodEvolutionFrames[id];if(col===undefined)return null;
  const row=grade>=6?2:grade>=3?1:0;
  return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(evo-food-r02.webp);background-repeat:no-repeat;background-size:400% 300%;background-position:'+(col*100/3)+'% '+(row*50)+'%"></span>';
@@ -26,6 +40,7 @@ function strikeEvolutionActor(cell,dx,dy,id,grade){
  let frames,duration;
  if(id==='friedEgg'){frames=[frame(0,-3,0,-7,.92,1.04),frame(.22,9,1,6,1.09,.92),frame(.46,9,0,3,1,.98),frame(.73,-2,0,-3,1.02,1),{offset:1,transform:'none'}];duration=135}
  else if(id==='roastCarrot'){frames=[frame(0,-5,2,-9,.92,1.04),frame(.25,17,7,10,1.10,.94),frame(.46,12,4,4,1.03,1),frame(.75,-3,1,-4,.98,1),{offset:1,transform:'none'}];duration=165}
+ else if(id==='riceBowl'||id==='tomatoSoup'){frames=[frame(0,-3,0,-5,1.03,.97),frame(.24,7,5,6,.98,1.06),frame(.43,13,-1,2,1.12,.87),frame(.74,-2,0,-2,.99,1.03),{offset:1,transform:'none'}];duration=id==='riceBowl'?180:210}
  else if(id==='steak'){frames=[frame(0,-3,6,-4,1.08,.93),frame(.30,11,-2,5,1.17,.82),frame(.48,8,0,2,1.08,.94),frame(.76,-2,0,-2,.99,1.03),{offset:1,transform:'none'}];duration=210}
  else{frames=[frame(0,-4,3,-9,.98,1.03),frame(.25,13,10,13,1.07,.96),frame(.52,9,3,-6,1.02,1),frame(.78,-2,3,3,.99,1.01),{offset:1,transform:'none'}];duration=185}
  return sprite.animate(frames,{duration,easing:'ease-out'});
@@ -41,7 +56,7 @@ function summonedArt(r,grade){
 }
 function summonPreview(r,grade){
  if(!actorFrames.has(r.id))return '';
- return '<div class="summonPreview"><span>'+dishArt(r)+'<small>완성 요리</small></span><b>→</b><span>'+summonedArt(r,grade)+'<small>G'+grade+' 요리몬</small></span></div>';
+ return '<div class="summonPreview"><span>'+dishArt(r)+'<small>완성 요리</small></span><b>→</b><span>'+summonedArt(r,grade)+'<small>G'+grade+' '+foodMonsterName(r.id,grade)+'</small></span></div>';
 }
 function handLabel(hand){return rank(hand)[0].split(' · ')[0]}
 function resultArt(recipe,grade){
@@ -88,7 +103,7 @@ function warmStrike(key){
  }catch{finish(false)}
 }
 function strikeActor(cell,dx,dy,role,id,grade){
- if(Object.hasOwn(foodEvolutionFrames,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
+ if(Object.hasOwn(foodEvolutionFrames,id)||Object.hasOwn(foodEvolutionSolo,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  const frame=actorFrames.get(id);
  if(!frame)return null;
  const key=frame.sheet+(grade>=3?3:2);
