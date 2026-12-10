@@ -54,20 +54,39 @@ updateFull();
 
 // Offer updates only at home. Never reload an active match automatically.
 let lastVersionCheck=0;
+const betaScriptSource=document.currentScript?.getAttribute('src')||'';
+function parseBetaRelease(label,scriptSource=''){
+ const m=String(label||'').match(/LAB\s+(\d+)(?:\s*[·-]\s*R(\d+))?/i);
+ if(!m)return null;
+ const asset=String(scriptSource).match(/[?&]v=(\d+)-r(\d+)-play-s(\d+)(?:&|$)/i);
+ const lab=Number(m[1]),rev=Number(m[2]||0);
+ return {lab,rev,patch:asset&&Number(asset[1])===lab&&Number(asset[2])===rev?Number(asset[3]):0,label:'LAB '+lab+(rev?' · R'+rev:'')};
+}
+function newerBetaRelease(a,b){
+ if(!a||!b)return false;
+ return a.lab!==b.lab?a.lab>b.lab:a.rev!==b.rev?a.rev>b.rev:a.patch>b.patch;
+}
 async function checkBetaVersion(manual=false){
  if(document.hidden||(manual!==true&&Date.now()-lastVersionCheck<60000))return;
  lastVersionCheck=Date.now();
  try{
   const response=await fetch('./',{cache:'no-store'});
   if(!response.ok)throw Error('version');
-  const latest=Number((await response.text()).match(/LAB (\d+)/)?.[1]);
-  const current=Number(document.querySelector('.top .tag')?.textContent.match(/\d+/)?.[0]);
+  const html=await response.text();
+  const latest=parseBetaRelease(html.match(/class=["']tag["'][^>]*>([^<]+)/i)?.[1],html.match(/<script\b[^>]*\bsrc=["']([^"']*install\.js[^"']*)["']/i)?.[1]);
+  const current=parseBetaRelease(document.querySelector('.top .tag')?.textContent,betaScriptSource);
   if(!latest||!current)throw Error('version');
-  if(manual===true)document.getElementById('settingsStatus').textContent=latest>current?'LAB '+latest+' 버전이 있습니다. 설정을 닫고 업데이트하세요.':'현재 LAB '+current+' · 연결된 버전 LAB '+latest;
-  if(!(latest>current)||document.getElementById('betaUpdate'))return;
-  const b=document.createElement('button');b.id='betaUpdate';b.textContent='새 버전 LAB '+latest+' 열기';
+  const available=newerBetaRelease(latest,current);
+  const display=r=>r.label+(r.patch?' · s'+r.patch:'');
+  if(manual===true)document.getElementById('settingsStatus').textContent=available?display(latest)+' 버전이 있습니다. 설정을 닫고 업데이트하세요.':'현재 '+display(current)+' · 연결된 버전 '+display(latest);
+  const existing=document.getElementById('betaUpdate');
+  if(!available){existing?.remove();return;}
+  const home=document.querySelector('#homeScreen>div');
+  if(!home)return;
+  const b=existing||document.createElement('button');
+  b.id='betaUpdate';b.textContent='새 버전 '+display(latest)+' 열기';
   b.onclick=()=>{if(confirm('새 버전을 열면 현재 판을 이어갈 수 없습니다. 업데이트할까요?'))location.reload()};
-  document.querySelector('#homeScreen>div').prepend(b);
+  if(!existing)home.prepend(b);
  }catch{if(manual===true)document.getElementById('settingsStatus').textContent='버전을 확인할 수 없어요.'}
 }
 document.addEventListener('visibilitychange',checkBetaVersion);
