@@ -34,3 +34,11 @@ body[data-stage][data-field-skin=garden] #field .grid{background:transparent}
 body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field::before {
  background: #a8bc69 url(field-orchard.webp) 50% 52% / 93.333% 133.333% no-repeat;
 }
+
+/* Avoid scenery competing with units on compact landscape boards. */
+@media (orientation:landscape) and (max-height:440px) {
+ #field #stageScenery {opacity:.55}
+}
+@media (orientation:landscape) and (max-height:380px) {
+ #field #stageScenery {display:none}
+}
