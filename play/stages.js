@@ -31,7 +31,6 @@ function stageEnemy(s,w,i,original){
  return stageTypes[deck[(i+l-1)%deck.length]];
 }
 function stageHealth(s,type){
- // Owner-approved opening ramp: 64/73/82/91/100%, without weakening bosses or later worlds.
  const wave=Math.max(1,Math.min(5,Number(s.wave)||1));
  const opening=(s.stageNo===1&&(s.levelNo||1)===1&&type!=='boss')?[.64,.73,.82,.91,1][wave-1]:1;
  if(!stageActive(s))return opening;
@@ -82,7 +81,12 @@ function assignStage(a,b,playMode){
 }
 function renderStage(s){
  const label=document.getElementById('stageWaveLabel'),cue=document.getElementById('stageCue');
- const title=(s.stageNo||1)+'-'+(s.levelNo||1)+' 웨이브',message=stageCue(s);
+ const title=(s.stageNo||1)+'-'+(s.levelNo||1)+' 웨이브';
+ const training=s===player&&mode==='solo'&&s.stageNo===1&&s.levelNo===1&&s.wave<=2&&s.status==='live'&&!ended;
+ const phase=training?(s.hand?'cook':canRoll(s)&&free(s)>=0&&s.coins>=rollCost(s)?'draw':'wait'):'';
+ if(document.body.dataset.onboarding!==phase)document.body.dataset.onboarding=phase;
+ const guide=phase==='draw'?(s.cooks?'다음 요리 준비 · 재료 받기':'첫 요리 · 재료 받기'):phase==='cook'?'재료 고정은 선택 · 추천 요리를 눌러 조리':phase==='wait'?'전투 중 · 합성 추천이 뜨면 눌러 강화':'';
+ const message=guide||stageCue(s);
  if(label&&label.textContent!==title)label.textContent=title;
  if(cue&&cue.textContent!==message)cue.textContent=message;
 }

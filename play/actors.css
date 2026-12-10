@@ -13,3 +13,29 @@ body .layout .kitchen .recipe .summonGrade.advanced{color:#154e89}
   letter-spacing:-.015em;
  }
 }
+
+#strategyTip{font:clamp(11px,2.2dvh,14px)/1.2 Kitchen,sans-serif;color:#62441c;background:#fff0c7;border-radius:5px;padding:3px 6px;white-space:normal;word-break:keep-all}#strategyTip[hidden]{display:none}
+
+body #field #grid{inset:18% 16%!important;gap:0!important;z-index:1}
+#unitRangeLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+#unitRangeLayer[hidden],#rareArrival[hidden]{display:none!important}
+#unitRangeCircle{fill:#85d8c326;stroke:#fff0ad;stroke-width:.52;stroke-dasharray:1.5 1}
+#field #grid .cell .food{overflow:visible}
+#field #grid .cell .food .piece{scale:1.06}
+#field #grid .cell:is([data-arrival-tier="rare"],[data-arrival-tier="guardian"],[data-arrival-tier="gold"],[data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food .piece{scale:1.10}
+#field #grid .cell[data-arrival-tier="rare"] .food{filter:drop-shadow(0 0 2px #e2b04b)}
+#field #grid .cell:is([data-arrival-tier="guardian"],[data-arrival-tier="gold"]) .food{filter:drop-shadow(0 0 3px #ffd464) drop-shadow(0 0 1px #fff)}
+#field #grid .cell:is([data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food{filter:drop-shadow(-1px 0 2px #efb5ff) drop-shadow(1px 0 2px #66e4eb) drop-shadow(0 1px 2px #ffe0a4)}
+#rareArrival{position:absolute;z-index:8;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78%,260px);max-height:86%;display:grid;justify-items:center;gap:2px;padding:5px 8px;border:2px solid #f3d17e;background:linear-gradient(160deg,#163e32ed,#4f3324ed);border-radius:12px;color:#fff1ca;text-shadow:0 1px 2px #24120b;box-shadow:0 4px 12px #0006}
+#rareArrival strong{font:clamp(13px,4dvh,24px)/1.1 Kitchen,sans-serif;text-align:center}
+#rareArrival span{font:clamp(10px,2.8dvh,17px)/1.1 Kitchen,sans-serif;text-align:center}
+.rareArrivalArt .piece{width:clamp(25px,14dvh,85px);height:clamp(25px,14dvh,85px)}
+#rareArrival:is([data-kind="hidden"],[data-kind="prismatic"]){border-color:#e5beff;box-shadow:-4px 0 12px #d8a3ff88,4px 0 12px #8de5e488}
+@media(prefers-reduced-motion:no-preference){#rareArrival:not([hidden]){animation:rareDropR06 220ms ease-out both}@keyframes rareDropR06{from{opacity:0;scale:.9}to{opacity:1;scale:1}}}
+
+
+#collectionLab{width:min(700px,94vw);max-height:90dvh;overflow:auto;background:#fff5db;border:2px solid #caa263;border-radius:14px;color:#3c2818;padding:12px;font:16px Kitchen,sans-serif}#collectionLab .labNav,#collectionLab .labGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}#collectionLab button{min-height:44px;margin:3px}#collectionLab section,#collectionLab .labItem{border:1px solid #d4bb8b;border-radius:8px;padding:6px}#collectionLab .labItem{display:flex;justify-content:space-between;align-items:center;gap:6px}#collectionLab details{padding:8px;background:#f0e4ca}#collectionLab h2,#collectionLab h3{margin:4px 0}
+
+#chefBar{display:flex;gap:5px;align-items:center;justify-content:space-between;background:#f9e5b3;padding:3px 7px;border-radius:7px}#chefBar[hidden]{display:none}#chefCast{min-height:36px;background:#176651;color:#fff4dc}.chefImpact{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);color:#ffcb43;text-shadow:0 0 4px #fff;font-size:24px;animation:chefFade .24s forwards}.chefImpact.ice{color:#82e6ff}.chefImpact.storm{color:#f7ed54}@keyframes chefFade{to{opacity:0;transform:translate(-50%,-60%) scale(1.4)}}
+
+.recipeArtTrial{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:none}.recipeArtTrial small{font-size:8px;color:#513e2a;background:#fff6d6;padding:1px 3px;border-radius:3px}#guestSessionNote[data-recipe-lab=true]::after{content:' · 확장 요리 시험 · 전투 저장 없음';color:#ffe59b}

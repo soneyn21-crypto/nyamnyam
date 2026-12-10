@@ -417,6 +417,32 @@ body #field #grid .cell:focus-visible{outline:2px solid #063f6b;outline-offset:-
  100%{opacity:0}
 }
 
+/* Representative low-cost candidate: no new assets or geometry. */
+body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field{background:#a8bc69}
+#suggestPairs .hiddenReady,.pairlist .hiddenReady{outline:2px solid #d28a17;outline-offset:-3px;box-shadow:inset 0 0 0 2px #fff2a8;color:#53300a;background:#fff4cf}
+@media(prefers-reduced-motion:no-preference){
+ #suggestPairs .hiddenPulse,.pairlist .hiddenPulse{animation:discoveryGlowR01 .7s ease-in-out 2 alternate}
+}
+@keyframes discoveryGlowR01{from{box-shadow:inset 0 0 0 2px #fff2a8}to{box-shadow:inset 0 0 0 4px #d99b28}}
+body[data-onboarding="draw"] #quickDraw:not(:disabled),body[data-onboarding="cook"] #recipes{outline:2px solid #b17a1f;outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){body[data-onboarding="draw"] #quickDraw:not(:disabled),body[data-onboarding="cook"] #recipes{animation:discoveryGlowR01 .9s ease-in-out 2 alternate}}
+
+/* 09: existing sprite art, shared 8-contact queue; no new effect nodes. */
+#field .contactBurst.chefSkillContact:not(.big){width:clamp(24px,7.3dvh,44px)}
+@keyframes chefContactSheet{0%{background-position:0% 0%;opacity:.92}12.5%{background-position:33.333333% 0%;opacity:.96}25%{background-position:66.666667% 0%;opacity:1}37.5%{background-position:100% 0%;opacity:.96}50%{background-position:0% 100%;opacity:.87}62.5%{background-position:33.333333% 100%;opacity:.74}75%{background-position:66.666667% 100%;opacity:.5}87.5%{background-position:100% 100%;opacity:.24}100%{background-position:100% 100%;opacity:0}}
+@keyframes chefContactStill{from{opacity:.82}to{opacity:0}}
+#chefBar.chefBoostActive{background:#e3f4ce;color:#194b30}
+
+#field .cell .food>.mergeArrivalR01{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;background-repeat:no-repeat;opacity:.88}
+#field .cell .food:has(>.mergeArrivalR01)>.piece{position:relative;z-index:1}
+
+/* R01 isolated: neutral confirmed damage, no motion or status colour. */
+@media(prefers-reduced-motion:reduce){
+ #field .enemy.hitConfirmed .hp {outline:1px solid #fff;box-shadow:0 0 0 2px #30241e;transition:none}
+}
+
+
+
 /* Opaque battlefield backing (LAB34): keep the original painted layers and clip compositing to the board. */
 #field {
  background-color:#a8bc69;
@@ -450,3 +476,6 @@ body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field {
 body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field::before {
  background-color:#a8bc69;
 }
+
+/* Keep painted impacts and combat range rules; no crossing beam or range outline. */
+#unitRangeLayer,#fx .hitTrace{display:none!important}

@@ -55,3 +55,5 @@ body #homeScreen #playMenu #battleSetup :is(#income,#worldOpen){height:clamp(38p
  #boot{background:#a2d8ff url(load.webp) center/contain no-repeat}
  #boot::before,#boot::after{display:none}
 }
+
+.storySlide{display:grid;gap:8px;text-align:center;max-width:620px;margin:auto}.storySlide img{width:100%;height:clamp(90px,37dvh,280px);object-fit:contain;background:#271d16;border-radius:10px}.storySlide p{font-size:clamp(15px,3.8dvh,20px);line-height:1.45;margin:0;word-break:keep-all}.storySlide small{color:#796243;font-size:12px}@media(prefers-reduced-motion:no-preference){.storySlide{animation:storyFade .24s ease-out}@keyframes storyFade{from{opacity:.25}to{opacity:1}}}

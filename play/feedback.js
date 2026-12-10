@@ -402,7 +402,7 @@ function announceRank(level,h,still){
   stamp.className='rankStamp rankStamp'+level;
   stamp.setAttribute('role','status');
   const label=document.createElement('strong');
-  label.textContent=['','원페어','투페어','트리플','풀하우스','포카드','파이브 카드'][level];
+  label.textContent=rank(h)[0].split(' · ')[0];
   stamp.append(label);
   const faces=document.createElement('span');
   faces.className='rankFaces';
@@ -468,7 +468,7 @@ function rankImpact(level,groups,still){
 function revealHand(){
   silenceReels();
   const h=player.hand;if(!h)return;
-  const level=['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(rankKey(h));
+  const key=rankKey(h);const level=({straight:2,flush:3,royal:5})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
   const groups=[...new Set(h)].map(x=>slots.filter((_,j)=>h[j]===x)).filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
   // Exchange mutates one position in place. A draw/reroll replaces the array.
   const exchanging=previousHand===h && previousValues.some((value,i)=>value!==h[i]);

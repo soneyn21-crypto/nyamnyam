@@ -1,22 +1,22 @@
 const installButton = document.getElementById('installGame');
 let installRequest;
-// play/ 테스트판: 서비스 워커 등록 없음 (nyamnyam CLAUDE.md 규칙)
-if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) installButton.hidden = true;
+// play/ test: no service worker registration; preserve deployment isolation.
+let appInstalledThisSession=false;const installedApp=()=>appInstalledThisSession||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||(matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement&&!document.webkitFullscreenElement);function syncInstall(){const installed=installedApp();installButton.hidden=installed;const b=document.getElementById('lobbyInstall');if(b)b.hidden=installed}syncInstall();
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   installRequest = event;
 });
-window.addEventListener('appinstalled', () => installButton.hidden = true);
+window.addEventListener('appinstalled',()=>{appInstalledThisSession=true;syncInstall()});
 installButton.onclick = async () => {
   if (installRequest) {
     const request = installRequest;
     installRequest = null;
-    await request.prompt();
-    return;
+    try{await request.prompt();await request.userChoice;syncInstall();return}catch{}
   }
   alert('아이폰은 Safari에서 공유 → 홈 화면에 추가를 선택하세요. 안드로이드는 Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 메신저 안에서 열었다면 먼저 기본 브라우저로 여세요.');
 };
 
+document.getElementById('lobbyInstall').onclick=()=>installButton.click();
 const root=document.documentElement;
 const fullMode=matchMedia('(display-mode: fullscreen)');
 const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
@@ -27,7 +27,7 @@ fullButton.textContent='전체화면';
 document.getElementById('entryTools').append(fullButton);
 function updateFull(){
   fullButton.hidden=inFull()||!expand;
-  if(fullMode.matches)installButton.hidden=true;
+  syncInstall();
 }
 async function enterFull(manual){
   if(inFull()||!expand)return;

@@ -197,3 +197,26 @@ body .layout .kitchen>.row:has(.rankStamp) #jokerstatus{margin-inline:0;flex:non
 body .layout .kitchen .rankFaces .piece{width:1em;height:1em;display:inline-block}
 @container(max-width:215px){.rankFaces{font-size:.72em}}
 @container(max-width:166px){.rankFaces{display:none}.rankStamp strong{font-size:min(19cqw,1em)}}
+
+/* Drag uses native pointer coordinates. Tapping remains the merge gesture. */
+body #grid .cell{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}body #grid .cell.dragFrom{opacity:.45}body #grid .cell.dragTo{outline:2px solid #ffe5a0!important;outline-offset:-2px;background:#b1e2b6!important;box-shadow:inset 0 0 0 1px #176651!important}.unitDragGhost{position:fixed;z-index:900;pointer-events:none;transform:translate(-50%,-75%);display:grid;place-items:center;width:58px;height:58px;border-radius:10px;background:#fff7d9e8;border:2px solid #176651;box-shadow:0 3px 9px #0004}.unitDragGhost .food{display:block;font-size:30px}.unitDragGhost .piece{width:46px!important;height:46px!important}.unitDragGhost *{pointer-events:none}
+
+/* Tier strength is not the same as repeated-card count. Retain tier text/value and use a distinct border even on alternate skin. */
+body #slots .slot[data-tier="2"]:not(.held){border:2px solid #509a76!important}body #slots .slot[data-tier="4"]:not(.held){border:2px solid #347eb5!important;box-shadow:inset 0 0 0 1px #c5e9ff!important}body #slots .slot[data-tier="7"]:not(.held){border:2px solid #8d52ad!important;box-shadow:inset 0 0 0 1px #e9ccff,0 0 5px #a464b477!important}body #slots .slot[data-tier="4"] .rarity,body #slots .slot[data-tier="7"] .rarity{font-weight:800}body #slots .slot[data-tier="7"] .rarity{color:#713298!important}body #slots .slot[data-tier="4"] .rarity{color:#195b8d!important}
+
+/* R14 owner feedback: distinct ingredient faces, not border-only rarity. Keep hit boxes and hold outline. */
+@media screen and (forced-colors:none){
+ body .layout .kitchen #slots button.slot[data-tier="1"]{--rank-face:#eee9dc;--rank-ink:#39382f;--rank-rim:#8b8271;--rank-badge:#4e524c}
+ body .layout .kitchen #slots button.slot[data-tier="2"]{--rank-face:#87d6a6;--rank-ink:#123b26;--rank-rim:#216b40;--rank-badge:#155d39}
+ body .layout .kitchen #slots button.slot[data-tier="4"]{--rank-face:#86baf3;--rank-ink:#102f59;--rank-rim:#24589a;--rank-badge:#164b8d}
+ body .layout .kitchen #slots button.slot[data-tier="7"]{--rank-face:#c397eb;--rank-ink:#381354;--rank-rim:#64368c;--rank-badge:#53257f}
+ body .layout .kitchen #slots button.slot:is([data-tier="1"],[data-tier="2"],[data-tier="4"],[data-tier="7"]){background:linear-gradient(155deg,#fff7 0%,transparent 52%),var(--rank-face)!important;border:2px solid var(--rank-rim)!important;box-shadow:inset 0 -3px #0002!important}
+ body .layout .kitchen #slots button.slot:is([data-tier="1"],[data-tier="2"],[data-tier="4"],[data-tier="7"]) .rarity{background:var(--rank-badge)!important;color:white!important;font-weight:400;border:0}
+ body .layout .kitchen #slots button.slot[data-tier] .rarity b{font-weight:800;color:white!important}
+ body .layout .kitchen #slots button.slot[data-tier]:not(.pinned) .ingredientName{color:var(--rank-ink,#282b21)}
+ body .layout .kitchen #slots button.slot[data-tier="7"]:not(.held){box-shadow:inset 0 0 0 1px #fff9,0 0 6px #a36ae6!important}
+ body .layout .kitchen #slots button.slot[data-tier].held{outline:3px solid #e99308!important;outline-offset:-3px!important}
+ body .layout .kitchen #slots button.slot[data-tier].match-a .matchcount{background:#145b47;color:white}
+ body .layout .kitchen #slots button.slot[data-tier].match-b .matchcount{background:#834916;color:white}
+ body .layout .kitchen #slots button.slot[data-tier]:has(.rollWindow){background:#f7f2e5!important;border-color:#bda977!important;box-shadow:none!important}
+}

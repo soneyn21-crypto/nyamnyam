@@ -29,21 +29,40 @@ function resultArt(recipe,grade){
 // the standard hit response. Animation cancellation restores the idle frame.
 const strikeAtlas=new Map();
 const strikeSheets=new Set(["b2","b3","c2","c3","d2","d3"]);
+// Demand-driven recovery; six fixed atlas keys, no background timer.
+const strikeLoads=new Map();
 function warmStrike(key){
- if(!strikeSheets.has(key)||strikeAtlas.has(key)||typeof Image==='undefined')return;
- const image=new Image();
+ if(!strikeSheets.has(key)||strikeAtlas.get(key)||typeof Image==='undefined')return;
+ const old=strikeLoads.get(key),now=performance.now();
+ if(old&&(old.pending||old.attempt>=3||now<old.retryAt))return;
+ const state={attempt:(old?.attempt||0)+1,pending:true,retryAt:Infinity};
+ strikeLoads.set(key,state);
  strikeAtlas.set(key,null);
- image.src='strike-'+key+'.webp';
- const ready=()=>{if(image.naturalWidth)strikeAtlas.set(key,image)};
- if(image.decode)image.decode().then(ready,()=>{});
- else image.onload=ready;
+ let image;
+ const finish=ok=>{
+  if(strikeLoads.get(key)!==state||!state.pending)return;
+  state.pending=false;
+  if(ok&&image?.naturalWidth>0){strikeAtlas.set(key,image);return}
+  state.retryAt=performance.now()+(state.attempt===1?1000:4000);
+ };
+ try{
+  image=new Image();
+  if(typeof image.decode==='function'){
+   image.src='strike-'+key+'.webp';
+   image.decode().then(()=>finish(true),()=>finish(false));
+  }else{
+   image.onload=()=>finish(true);
+   image.onerror=()=>finish(false);
+   image.src='strike-'+key+'.webp';
+  }
+ }catch{finish(false)}
 }
 function strikeActor(cell,dx,dy,role,id,grade){
  const frame=actorFrames.get(id);
  if(!frame)return null;
  const key=frame.sheet+(grade>=3?3:2);
  const atlas=strikeAtlas.get(key);
- if(!atlas)return null;
+ if(!atlas){warmStrike(key);return null;}
  const sprite=cell.querySelector('.food .cookedActor');
  if(!sprite?.animate)return null;
  const sign=dx<0?-1:1;
