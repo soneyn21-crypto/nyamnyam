@@ -12,7 +12,7 @@ function dishArt(recipe) {
   const id = typeof recipe === 'string' ? recipe : recipe?.id;
   if (/^raw\d+$/.test(id)) return piece(Number(id.slice(3)));
   const g=guardians.findIndex(x=>x.id===id);
-  if(g>=0)return '<span class="piece guardianPortrait" aria-hidden="true" style="display:inline-block;border-radius:50%;vertical-align:middle;background:url(guardians.webp) '+(g%2*100)+'% '+(Math.floor(g/2)*100)+'%/200% 200%"></span>';
+  if(g>=0)return '<span class="piece guardianPreview" aria-hidden="true" style="display:inline-block;vertical-align:middle;background-image:url(guardian-actions.webp);background-repeat:no-repeat;background-size:200% 400%;background-position:0% '+(g*100/3)+'%"></span>';
   const frame = dishFrames.get(id);
   if (frame === undefined) {const r=typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(id);return r?'<span class="recipeArtTrial" title="새 원화 준비 중">'+piece(r.need[0])+'<small>시험</small></span>':'';}
   const x = frame % 7 * 100 / 6;
@@ -31,8 +31,7 @@ function guardianGuide(){
  return '<details><summary>4총사 소환법 · 같은 G2 요리 두 개 합성</summary><p>아래 목록에서 한 요리를 골라 같은 요리 두 개를 합치면 G3 요리몬이 소환됩니다.</p>'+guardians.map(g=>'<p>'+dishArt(g)+' <b>'+g.name+' · '+g.role+'</b><br>'+g.sources.map(id=>dish(id).name).join(' / ')+'</p>').join('')+'</details>';
 }
 
-// Keep title portraits in the recipe guide and previews. Only a summoned
-// guardian on the field uses the illustrated idle/strike pair.
+// The guide and field share the same full-body identity. Only the field animates.
 function battleDishArt(recipe){
   const row=guardians.findIndex(g=>g.id===recipe.id);
   if(row<0)return dishArt(recipe);
