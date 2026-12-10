@@ -310,6 +310,18 @@ const M=[['쌀','🍚'],['달걀','🥚'],['소고기','🥩'],['당근','🥕']
 const VALUE=[1,2,4,1,1,1,1,2,2,2,1,1,2,2,1,4,7,7], TIER={1:'일반',2:'중급',4:'고급',7:'희귀'}, TAG=['수급','속사','강타','방깎','약화','속사','지원','감속','지원','연쇄','지원','광역','화상','화상','감속','연쇄','강타','방깎'];
 const WEIGHT={1:60,2:27,4:10,7:3};
 function drawMat(s){let t=rng(s)*100,v=1;for(const k of [1,2,4,7]){t-=WEIGHT[k];if(t<0){v=k;break}}let pool=M.map((_,i)=>i).filter(i=>VALUE[i]===v);let p=rng(s);if(RECIPE_LAB){const staple=pool.filter(i=>i<18),fresh=pool.filter(i=>i>=18),share=tutorialActive?0:s.wave<2?.10:.20;if(fresh.length&&p<share){pool=fresh;p/=share}else{pool=staple;p=share&&fresh.length?(p-share)/(1-share):p}}return pool[Math.min(pool.length-1,Math.floor(p*pool.length))]}
+// Fixed, visible basket rule: only ordinary/mid-tier ingredients can arrive in a matching bundle.
+const BASKET_MATCH_RATE=0.08;
+function drawBasket(s){
+ if(!RECIPE_LAB||tutorialActive)return Array.from({length:5},()=>drawMat(s));
+ const h=[];
+ for(let i=0;i<5;i++){
+  const m=drawMat(s),pool=h.filter(x=>VALUE[x]===VALUE[m]&&VALUE[x]<=2);
+  if(pool.length&&rng(s)<BASKET_MATCH_RATE)h.push(pool[Math.floor(rng(s)*pool.length)]);
+  else h.push(m);
+ }
+ return h;
+}
 function modifiers(h){let groups=[...new Set(h)].map(i=>({i,n:h.filter(x=>x===i).length})).filter(x=>x.n>=2);return {tags:groups.map(x=>TAG[x.i]),value:h.reduce((a,i)=>a+VALUE[i],0),quality:Math.min(.42,Math.max(0,(h.reduce((a,i)=>a+VALUE[i],0)-5)*.018)),effects:groups.map(x=>({tag:TAG[x.i],strength:x.n>=3?2:1}))}}
 function stage(r){if(r.sources)return '소환 요리몬';return r.id.startsWith('raw')?'원재료':r.simple?'기초 조리':'완성 요리'}
 const R=[
@@ -633,10 +645,10 @@ function shownNeeds(r,hand){
  return [...new Set(r.need)].map(i=>[i,(r.pantry?2:1)-held.filter(m=>m===i).length])
   .filter(([,n])=>n>0).map(([i,n])=>ingredientArt(i)+' '+M[i][0]+(n>1?' ×'+n:'')).join(' + ');
 }
-function options(s){if(!s.hand)return [];const counts=M.map((_,i)=>s.hand.filter(m=>m===i).length),max=Math.max(...counts);let regular=(tutorialActive?R:RECIPE_POOL).filter(r=>r.need.every(i=>s.hand.includes(i)));let strong=['2,2,1','3,1,1','3,2','4,1','5'].includes(rankKey(s.hand));let pantry=PANTRY.filter((r,i)=>counts[i]>=2);if(strong)return [...regular,...pantry];return [...regular,...pantry,...Array.from(new Set(s.hand)).map(base)]}
+function options(s){if(!s.hand)return [];const counts=M.map((_,i)=>s.hand.filter(m=>m===i).length);let regular=(tutorialActive?R:RECIPE_POOL).filter(r=>r.need.every(i=>s.hand.includes(i)));let strong=['2,2,1','3,1,1','3,2','4,1','5'].includes(rankKey(s.hand));let pantry=PANTRY.filter((r,i)=>counts[i]>=2);if(strong&&(!RECIPE_LAB||tutorialActive))return [...regular,...pantry];return [...regular,...pantry,...Array.from(new Set(s.hand)).map(base)]}
 function rank(hand){return RANK[rankKey(hand)]}
 function free(s){return s.board.findIndex(x=>x===null)}function log(x){logs.unshift(x);logs=logs.slice(0,12);$('log').innerHTML=logs.map(t=>'<div>'+t+'</div>').join('')}
-function canRoll(s){return s.draws<drawLimit(s)}function canReroll(s){return s.rerollCount<rerollLimit(s)}function roll(s){if(tutorialActive&&s===player&&tutorialStep<11&&![0,2,5].includes(tutorialStep))return false;if(s.status!=='live'||s.hand||s.coins<rollCost(s)||free(s)<0||!canRoll(s))return false;s.coins-=rollCost(s);s.draws++;s.totalRolls++;s.rerollCount=0;s.extraReroll=0;s.freeRoll=false;s.hand=Array.from({length:5},()=>drawMat(s));s.hold=[];s.rerolled=false;s.exchanged=false;practiceDraw(s);return true}
+function canRoll(s){return s.draws<drawLimit(s)}function canReroll(s){return s.rerollCount<rerollLimit(s)}function roll(s){if(tutorialActive&&s===player&&tutorialStep<11&&![0,2,5].includes(tutorialStep))return false;if(s.status!=='live'||s.hand||s.coins<rollCost(s)||free(s)<0||!canRoll(s))return false;s.coins-=rollCost(s);s.draws++;s.totalRolls++;s.rerollCount=0;s.extraReroll=0;s.freeRoll=false;s.hand=drawBasket(s);s.hold=[];s.rerolled=false;s.exchanged=false;practiceDraw(s);return true}
 function reroll(s){if(tutorialActive&&s===player&&tutorialStep<11&&(tutorialStep!==7||!s.hold.length))return false;if(!s.hand||!canReroll(s)||s.hold.length>4||s.coins<rerollCost(s)||s.status!=='live')return false;s.coins-=rerollCost(s);s.rerollCoupon=false;s.hand=s.hand.map((m,i)=>s.hold.includes(i)?m:drawMat(s));if(tutorialActive&&s===player&&tutorialStep===7){const k=s.hand.findIndex((_,i)=>!s.hold.includes(i));if(k>=0)s.hand[k]=0}s.rerollCount++;s.guideRerollLearned=true;s.rerolled=!canReroll(s);practiceReroll(s);return true}
 function exchange(s,i,m){if(tutorialActive&&s===player&&tutorialStep<11&&tutorialStep!==8)return false;if(!s.hand||s.exchanged||s.coins<exchangeCost(s)||s.status!=='live'||!Number.isInteger(i)||i<0||i>=5||!Number.isInteger(m)||m<0||m>=M.length||s.hand[i]===m||s.hold.includes(i)||VALUE[m]>exchangeCap(s))return false;s.coins-=exchangeCost(s);s.exchangeCoupon=false;s.hand[i]=m;s.exchanged=true;practiceExchange(s);return true}
 function makeUnit(r,g,b){return {uid:uid(),id:r.id,grade:g,bonus:b,cd:0,rankName:'합성 상속',rankBonus:0,rankOrigins:[],lineageBonus:0,collectionBoost:collectionFactor(r.id)}}function recipeBasePower(r){return RECIPE_LAB&&!tutorialActive&&!r.sources?Math.round(r.power*({속사:.94,광역:.98,방깎:1,보스:1,경제:1.04,지원:1,감속:1.04}[r.role]||1)*10)/10:r.power}
@@ -1007,8 +1019,8 @@ function chooseMaterial(isWild){
   const choices=[];
   M.forEach((x,j)=>{
    if(j===old||(!isWild&&VALUE[j]>exchangeCap(s)))return;
-   const next=goal?hand.map((m,i)=>i===slot?j:m):null;
-   const delta=goal?'<small>목표 '+before+'/'+required.length+' → '+progress(next)+'/'+required.length+'</small>':'';
+   const next=hand.map((m,i)=>i===slot?j:m);
+   const delta='<small>'+handLabel(next)+' · 공격 +'+Math.round(rank(next)[1]*(s.joker==='gold'?2:1)*100)+'%'+(goal?' · 목표 '+before+'/'+required.length+' → '+progress(next)+'/'+required.length:'')+'</small>';
    choices.push([ingredientArt(j)+' '+x[0]+delta,()=>{
     if(player!==s||s.hand!==hand||hand[slot]!==old||s.hold.includes(slot)||ended||s.status!=='live')return;
     if(isWild){if(s.joker!=='wild')return;hand[slot]=j;s.joker=null}
@@ -1016,7 +1028,7 @@ function chooseMaterial(isWild){
     activeRecipe=null;close();revealHand();log('재료 교체 완료')
    }])
   });
-  dialog((slot+1)+'번 '+M[old][0]+' 교환 · '+price,'<p>새 재료를 누르면 바로 교환됩니다.</p>'+(goal?'<p>목표 '+goal.name+' · 재료 충족 수 (전장 배치와 별개)</p>':'')+'<nav class="exchangeNav"></nav>',choices);
+  dialog((slot+1)+'번 '+M[old][0]+' 교환 · '+price,'<p>새 재료를 누르면 바로 교환됩니다. 각 재료에 교환 후 족보와 보너스가 표시됩니다.</p>'+(goal?'<p>목표 '+goal.name+' · 재료 충족 수 (전장 배치와 별개)</p>':'')+'<nav class="exchangeNav"></nav>',choices);
   const nav=$('dialog').querySelector('.exchangeNav');
   const epoch=dialogEpoch;
   for(const [title,fn] of available.length>1?[['다른 칸 선택',listSlots],['취소',close]]:[['취소',close]]){
@@ -1370,7 +1382,7 @@ $('cook').onclick=e=>{
  cookSelected(p.recipe);
 };
 function cookSelected(id,forge=false){if(ended||modal)return;if(tutorialActive&&[1,3].includes(tutorialStep)&&id.startsWith('raw')){$('tutorialText').textContent='원재료가 아닌 완성 요리를 선택하세요.';return;}let result=cook(player,id,forge===true);if(!result)return;activeRecipe=null;start();log(`${result.r.name} G${result.u.grade} · ${result.rn} +${Math.round(result.b*100)}%`);$('cookreceipt').innerHTML=`${summonedArt(result.r,result.u.grade)} ${result.r.name}${recipeRarityLabel(result.r)} G${result.u.grade} · ${summonTraits(result.u)} · 단발 ${Math.round(attackPower(result.u))} · ${result.rn} +${Math.round(result.b*100)}%`;waitingArrival={unit:result.u,special:result.u.grade>=4};render();maybeJoker();showArrival()};$('speed').onclick=()=>{speed=speed===1?2:(speed===2&&mode==="ai"&&sharedTriple?3:1);if(speed!==3)preferredSpeed=speed;render()};$('pause').onclick=()=>{paused=!paused;if(paused){clearRareArrival();clearPoses();}$('pause').textContent=paused?'계속':'일시정지'};$('reset').onclick=()=>dialog('새 판 시작','<p>현재 판은 종료됩니다.</p>',[['새 판',()=>worldJourney.replay(player),'primary'],['취소',close]]);$('mode').onclick=selectMode;$('book').onclick=()=>dialog('레시피북 · 실제 요리 '+(RECIPE_POOL.length+PANTRY.length)+'종',guardianGuide()+'<p>주요 재료가 맞으면 요리할 수 있습니다. 원페어 이상이면 반복된 재료의 완성 요리도 열립니다(기본 부재료 자동 보충). 강한 족보는 완성 요리의 등급을 올립니다. '+(RECIPE_LAB?'요리 희귀도와 전투 등급 G는 별개입니다. 최고급 5종 재료 요리는 최소 G3으로 출전합니다. ':'')+'실제 조리법 전체가 아닌 게임용 핵심 재료입니다.</p><div class="recipesall">'+[...RECIPE_POOL,...PANTRY].map(r=>`<div><b>${dishArt(r)} ${r.name}${recipeRarityLabel(r)}</b><small>${shownNeeds(r)}</small><small>${stage(r)} · ${roleName(r.role)}${r.skill?' · '+skillText(r,{economy}):''}${r.pantry?' · 반복 재료 요리':''}</small><button data-pin="${r.id}" style="min-height:28px;padding:3px">${pinned===r.id?'고정 해제':'목표 지정'}</button></div>`).join('')+'</div>',[['힌트 '+(showHints?'끄기':'켜기'),()=>{showHints=!showHints;close()}],['닫기',close]]);
-$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog('포커 족보 · 실제 공격 보너스','<p>5개 재료의 중복 개수로 판정합니다. 족보는 완성 요리 등급과 공격에 모두 반영됩니다. 원페어 이상은 반복 재료의 완성 요리도 보장합니다. '+(RECIPE_LAB?'시험 규칙: 문양, 조리 순서 또는 두 조건을 동시에 맞춘 서로 다른 5장으로도 족보가 됩니다. 요리 희귀도는 족보와 별개이며 최고급 요리의 시작 등급은 최소 G3입니다. 아래 표는 족보 자체의 등급입니다.':'숫자·무늬 족보는 별도 시험 중입니다.')+'</p><table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).map(([key,r])=>`<tr class="${r===p?'current':''}"><td>${r[0]}</td><td>${r[2]}</td><td>G${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 다음 요리의 보너스만 2배. 수치는 시험값입니다.</p>',[['닫기',close,'wide']])};
+$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog('포커 족보 · 실제 공격 보너스','<p>5개 재료의 중복 개수로 판정합니다. 족보는 완성 요리 등급과 공격에 모두 반영됩니다. 원페어 이상은 반복 재료의 완성 요리도 보장합니다. '+(RECIPE_LAB?'시험 규칙: 문양, 조리 순서 또는 두 조건을 동시에 맞춘 서로 다른 5장으로도 족보가 됩니다. 최초 공급 시 같은 희귀도의 앞선 일반·중급 재료가 있으면 8% 확률로 그중 하나를 받습니다. 다시 돌리기는 기존 독립 공급 규칙입니다. 요리 희귀도는 족보와 별개이며 최고급 요리의 시작 등급은 최소 G3입니다. 아래 표는 족보 자체의 등급입니다.':'숫자·무늬 족보는 별도 시험 중입니다.')+'</p><table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).map(([key,r])=>`<tr class="${r===p?'current':''}"><td>${r[0]}</td><td>${r[2]}</td><td>G${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 다음 요리의 보너스만 2배. 수치는 시험값입니다.</p>',[['닫기',close,'wide']])};
 $('combine').onclick=()=>{if(tutorialActive&&tutorialStep<11&&tutorialStep!==4)return;let pairs=pairOptions(player);let desc='<p>같은 등급끼리 자유 합성할 수 있습니다. 재료가 정확히 이어지는 조합만 새 요리가 되고, 무관한 조합은 기존 요리 강화가 됩니다. '+(RECIPE_LAB?'G1 원재료를 호환 요리에 넣으면 등급은 그대로 유지됩니다. ':'')+'특정 이종 등급 조합은 히든입니다. '+(skipMerge?'일반 합성은 누르는 즉시 진행됩니다.':'조합을 누르면 합성 결과를 먼저 볼 수 있습니다.')+'</p>';if(!pairs.length){dialog('합성·특별 조합',desc+'<p>지금은 합칠 짝이 없어요. 같은 등급 요리몬을 하나 더 소환하거나 특별 조합을 찾아보세요.</p>',[['닫기',close,'wide']]);return}dialog('가능한 합성 '+pairs.length+'쌍',desc+'<div class="pairlist">'+pairs.map(({a,b,p},i)=>`<button data-pair="${i}"${p.hidden?' class="'+hiddenCueClass(player,a,b)+'"':''}>${dishArt(dish(player.board[a].id))} ${dish(player.board[a].id).name} G${player.board[a].grade} + ${dishArt(dish(player.board[b].id))} ${dish(player.board[b].id).name} G${player.board[b].grade}<small>→ ${p.hidden?'✦ 히든 발견 가능':dish(p.id).name} G${p.grade} · 보너스 +${Math.round(p.bonus*100)}%</small></button>`).join('')+'</div>',[['닫기',close,'wide']]);const epoch=dialogEpoch,owner=player,ids=pairs.map(({a,b})=>[owner.board[a]?.uid,owner.board[b]?.uid]);$('dialog').querySelectorAll('[data-pair]').forEach(btn=>btn.onclick=()=>{const n=Number(btn.dataset.pair),pair=pairs[n];if(!modal||dialogEpoch!==epoch||player!==owner||owner.status!=='live'||!pair)return;let {a,b}=pair;if(owner.board[a]?.uid!==ids[n][0]||owner.board[b]?.uid!==ids[n][1])return;close();selected=a;chooseCell(b)})};
 function paintLottery(s){
  const b=$('lotteryOpen'),visible=mode==='solo'&&!tutorialActive;
