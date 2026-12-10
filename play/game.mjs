@@ -1,5 +1,5 @@
 import {
-  GOLD, ingredients, grades, gradePower, recipes, evaluateHand, drawIngredient,
+  WILD, ingredients, grades, gradePower, recipes, evaluateHand, drawIngredient,
   mergedUnit, enemyTypes, waveEnemy, waveSize, loopPosition, fieldHeight,
 } from './rules.mjs';
 
@@ -7,6 +7,7 @@ const $ = id => document.getElementById(id);
 const ui = Object.fromEntries([
   'best', 'wave', 'boss-label', 'enemy-count', 'coins', 'grid', 'enemies', 'effects',
   'battle-note', 'hold-note', 'preview', 'hand', 'slots', 'roll', 'reroll', 'rerolls', 'cook',
+  'joker-offer', 'joker-choices', 'joker-slots', 'joker-wild', 'joker-gold', 'joker-coins',
   'defeat', 'result-text', 'restart', 'merge-dialog', 'merge-preview', 'merge-skip', 'merge-cancel', 'merge-confirm',
 ].map(id => [id, $(id)]));
 const BEST_KEY = 'fdrp_best_wave';
@@ -16,6 +17,7 @@ const MAX_REROLLS = 2;
 const MAX_HELD = 4;
 const HOLD_COST = 3;
 const REPEAT_TAP_MS = 250;
+const JOKER_COINS = 6;
 const WAVE_SECONDS = 15;
 const WAITING = '재료를 돌려 첫 요리를 준비하세요.';
 
@@ -73,6 +75,7 @@ function reset() {
   state = {
     phase: 'empty', wave: 1, active: false, over: false, cooked: false, coins: 0,
     elapsed: 0, spawned: 0, enemies: [], units: Array(cells.length).fill(null),
+    joker: null, gold: false, bossJokers: 0, lastJokerWave: 0,
     items: Array(slots.length).fill(null), held: Array(slots.length).fill(false),
     holdTapTimes: Array(slots.length).fill(-Infinity), spinning: new Set(), rerolls: MAX_REROLLS, selected: null, pending: null, hand: null,
   };
@@ -102,7 +105,7 @@ const heldCount = () => state.held.filter(Boolean).length;
 const holdCost = () => heldCount() * HOLD_COST;
 
 function toggleHold(index) {
-  if (state.over || state.wave < 2 || state.phase !== 'ready') return;
+  if (state.over || state.wave < 2 || state.phase !== 'ready' || !!state.joker) return;
   const now = performance.now();
   if (now - state.holdTapTimes[index] < REPEAT_TAP_MS) return;
   state.holdTapTimes[index] = now;
@@ -119,11 +122,11 @@ function toggleHold(index) {
 }
 
 function renderReroll() {
-  ui.reroll.disabled = state.over || state.phase !== 'ready' || !state.rerolls || state.coins < holdCost();
+  ui.reroll.disabled = state.over || state.phase !== 'ready' || !state.rerolls || state.coins < holdCost() || !!state.joker;
 }
 
 function renderSlots() {
-  const canHold = state.wave >= 2 && state.phase === 'ready' && !state.over;
+  const canHold = state.wave >= 2 && state.phase === 'ready' && !state.over && !state.joker;
   slots.forEach(({ node, symbol, label }, index) => {
     const item = state.items[index];
     const spinning = state.spinning.has(index);
@@ -135,7 +138,7 @@ function renderSlots() {
     else node.removeAttribute('aria-pressed');
     node.disabled = !canHold;
     node.classList.toggle('held', state.held[index]);
-    node.classList.toggle('gold', !spinning && item === GOLD);
+    node.classList.toggle('gold', !spinning && item === WILD);
     node.classList.toggle('rolling', spinning);
   });
 }
@@ -153,7 +156,8 @@ function renderKitchen() {
   ui.reroll.hidden = !advanced;
   ui.rerolls.textContent = `${state.rerolls}/${MAX_REROLLS}`;
   ui.roll.disabled = state.over || state.phase !== 'empty' || state.cooked;
-  ui.cook.disabled = state.over || state.phase !== 'ready';
+  ui.cook.disabled = state.over || state.phase !== 'ready' || !!state.joker;
+  ui['joker-offer'].hidden = !state.joker || state.over;
   ui['hold-note'].hidden = !advanced || state.phase !== 'ready';
   ui['hold-note'].textContent = `고정 ${heldCount()}/${MAX_HELD} · 다시 돌릴 때 ${holdCost()}코인 (칸당 ${HOLD_COST})`;
   renderReroll();
@@ -200,23 +204,78 @@ async function roll(reroll) {
   run.phase = 'rolling';
   run.spinning = new Set(indices);
   renderKitchen();
-  let hasGold = run.items.some((item, index) => item === GOLD && run.held[index]);
   for (const index of indices) {
     await delay(165);
     if (state !== run || run.over) return;
-    const item = drawIngredient(!hasGold);
-    run.items[index] = item;
-    hasGold ||= item === GOLD;
+    run.items[index] = drawIngredient();
     run.spinning.delete(index);
     renderSlots();
   }
-  run.hand = evaluateHand(run.items);
+  run.hand = evaluateHand(run.items, run.gold);
   run.phase = 'ready';
+  if (run.lastJokerWave !== run.wave &&
+      (run.wave === 1 || run.bossJokers || run.hand.id === 'full-house' || run.hand.id === 'five-kind')) {
+    if (run.bossJokers) run.bossJokers--;
+    run.lastJokerWave = run.wave;
+    run.joker = 'offer';
+    renderJokerChoices();
+  }
   run.holdTapTimes.fill(-Infinity);
   renderKitchen();
   showHandEffect();
   if (!run.active) ui['battle-note'].textContent = '요리를 누른 뒤 빛나는 칸에 유닛을 배치하세요.';
 }
+
+function renderJokerChoices() {
+  const choosingSlot = state.joker === 'wild';
+  ui['joker-choices'].hidden = choosingSlot;
+  ui['joker-slots'].hidden = !choosingSlot;
+  ui['joker-slots'].replaceChildren();
+  if (!choosingSlot) return;
+  state.items.forEach((item, index) => {
+    const choice = button('', ui['joker-slots']);
+    choice.textContent = ingredients[item][1];
+    choice.setAttribute('aria-label', `${index + 1}번 칸 ${ingredients[item][0]}`);
+    choice.disabled = state.held[index];
+    choice.addEventListener('click', () => {
+      if (state.over || state.joker !== 'wild' || state.held[index]) return;
+      state.items[index] = WILD;
+      finishJoker();
+    });
+  });
+  const back = button('', ui['joker-slots']);
+  back.textContent = '취소';
+  back.addEventListener('click', () => {
+    state.joker = 'offer';
+    renderJokerChoices();
+    ui['joker-wild'].focus();
+  });
+  ui['joker-slots'].querySelector('button:not(:disabled)').focus();
+}
+
+function finishJoker() {
+  state.joker = null;
+  state.hand = evaluateHand(state.items, state.gold);
+  renderKitchen();
+  renderCounters();
+  ui.cook.focus();
+}
+
+ui['joker-wild'].addEventListener('click', () => {
+  if (state.over || state.joker !== 'offer') return;
+  state.joker = 'wild';
+  renderJokerChoices();
+});
+ui['joker-gold'].addEventListener('click', () => {
+  if (state.over || state.joker !== 'offer') return;
+  state.gold = true;
+  finishJoker();
+});
+ui['joker-coins'].addEventListener('click', () => {
+  if (state.over || state.joker !== 'offer') return;
+  state.coins += JOKER_COINS;
+  finishJoker();
+});
 
 function showHandEffect() {
   if (state.wave < 2) return;
@@ -262,6 +321,7 @@ function place(index) {
   state.items.fill(null);
   state.held.fill(false);
   state.hand = null;
+  state.gold = false;
   if (bonus && state.wave >= 2) {
     state.coins += COIN_REWARD;
     const [x, y] = unitPosition(index);
@@ -491,6 +551,7 @@ function updateCombat(dt) {
     if (enemy.hp > 0) return true;
     enemy.node.remove();
     state.coins += enemy.id === 'boss' ? 12 : 1;
+    if (enemy.id === 'boss') state.bossJokers++;
     return false;
   });
 }

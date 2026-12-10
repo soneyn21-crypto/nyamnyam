@@ -157,3 +157,7 @@ h1 { color: #ffe5a7; font-size: clamp(1.45rem, 6vw, 2.5rem); font-weight: 400; l
 #merge-dialog::backdrop { background: #081b17b0; }
 #merge-preview { display: flex; align-items: center; gap: 10px; margin-block: 12px; }
 #merge-preview img { width: 60px; height: 60px; object-fit: contain; }
+
+#joker-offer { margin-top: 12px; color: var(--mint); }
+#joker-offer .actions { margin-top: 5px; }
+#joker-slots button { min-width: 0; padding-inline: 2px; }

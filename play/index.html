@@ -40,6 +40,15 @@
         <p id="hand" hidden></p>
       </div>
       <div id="slots" class="slots" aria-label="재료 5칸"></div>
+      <section id="joker-offer" aria-label="조커 선택" hidden>
+        <p>조커 한 장을 고르세요</p>
+        <div id="joker-choices" class="actions">
+          <button id="joker-wild" type="button">만능 재료<br><small>한 칸을 대신 채우기</small></button>
+          <button id="joker-gold" type="button">황금 조커<br><small>이번 족보 효과 2배</small></button>
+          <button id="joker-coins" type="button">코인 조커<br><small>판내 코인 6개</small></button>
+        </div>
+        <div id="joker-slots" class="actions" hidden></div>
+      </section>
       <p id="hold-note" role="status" hidden></p>
       <div class="actions">
         <button id="roll" type="button">돌리기</button>

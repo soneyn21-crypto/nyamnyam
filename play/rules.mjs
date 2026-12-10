@@ -89,10 +89,7 @@ export function evaluateHand(slots, golden = slots.includes(GOLD)) {
   };
 }
 
-export function drawIngredient(allowGold, random = Math.random) {
-  const chance = random();
-  if (allowGold && chance < .025) return GOLD;
-  if (chance < .075) return WILD;
+export function drawIngredient(random = Math.random) {
   return Math.floor(random() * WILD);
 }
 
