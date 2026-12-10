@@ -499,12 +499,27 @@ function revealHand(){
     if(document.hidden||player!==owner||!(player.hand===h||(!player.hand&&owner.cooks>cooks)))return;
     pulse([0,9,[8,55,9],19,[13,65,18],[15,42,23],[22,48,30]][level]);
     announceRank(level,hand,still);
+    if(typeof rankMoment==='function'&&player.hand===h)rankMoment(level,hand);
     if(player.hand===h)rankImpact(level,groups,still);
     else for(const slot of slots)settleStrip(slot);
   },hit));
 }
 
 // One-shot confirmation must never interrupt a committed merge or joker choice.
+// Short low-frequency contact sound, called only for confirmed and throttled heavy hits.
+function combatImpactSound(boss){
+ if(!audioAllowed()||!audio)return;
+ try{
+  const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(boss?150:195,t);
+  o.frequency.exponentialRampToValueAtTime(boss?52:78,t+.10);
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(boss?.048:.032,t+.007);
+  g.gain.exponentialRampToValueAtTime(.001,t+.115);
+  o.connect(g).connect(audio.destination);
+  o.onended=()=>{confirmations.delete(o);o.disconnect();g.disconnect()};
+  o.start(t);o.stop(t+.12);confirmations.add(o);
+ }catch{}
+}
 function chime(hz,length,tactile=12,endHz=hz){
   confirmationSerial++;
   pulse(tactile);
