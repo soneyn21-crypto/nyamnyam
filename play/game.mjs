@@ -118,8 +118,10 @@ function renderKitchen() {
   const advanced = state.wave >= 2;
   const hand = state.hand;
   const recipe = hand?.recipe ?? recipes.at(-1);
-  ui.preview.textContent = `이대로 요리하면 ${recipe.name} ★`;
-  ui.hand.hidden = !advanced;
+  ui.preview.textContent = hand && state.phase === 'ready'
+    ? `${recipe.name} · ${grades[0]} · 공격력 +${hand.bonus}%`
+    : state.pending ? `${state.pending.recipe.name} 배치 대기` : '재료를 돌려 요리를 확인하세요.';
+  ui.hand.hidden = !hand || state.phase !== 'ready';
   ui.hand.textContent = hand ? `${hand.hand} · 공격력 +${hand.bonus}%${hand.golden ? ' · 황금 조커' : ''}` : '족보 · 재료를 돌려 확인';
   ui.reroll.hidden = !advanced;
   ui.rerolls.textContent = `${state.rerolls}/${MAX_REROLLS}`;
@@ -159,6 +161,7 @@ async function roll(reroll) {
   if (reroll ? ui.reroll.disabled : ui.roll.disabled) return;
   const run = state;
   if (reroll) run.rerolls--;
+  run.hand = null;
   const indices = run.items.map((_, index) => index).filter(index => !run.held[index]);
   run.phase = 'rolling';
   run.spinning = new Set(indices);

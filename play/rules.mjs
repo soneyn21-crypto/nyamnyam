@@ -10,32 +10,54 @@ export const grades = ['평범', '비범', '진귀', '영웅', '전설'];
 export const gradePower = [1, 1.8, 3.24, 5.83, 10.5];
 
 export const recipes = [
-  { id: 'salad', name: '샐러드 궁수', needs: [0, 3], damage: 22, range: .64, interval: .66 },
-  { id: 'burger', name: '버거 전사', needs: [1, 2], damage: 37, range: .48, interval: .82 },
-  { id: 'cookie', name: '쿠키 마법사', needs: [5, 6], damage: 25, range: .56, interval: .82, splash: .16 },
-  { id: 'shake', name: '셰이크 냉기술사', needs: [7, 8], damage: 19, range: .58, interval: .78, slow: 1.5 },
-  { id: 'omelet', name: '오믈렛 방패병', needs: [4, 1], damage: 32, range: .50, interval: .77, pierce: true },
-  { id: 'rice', name: '주먹밥 병사', needs: [], damage: 24, range: .55, interval: .72 },
+  { id: 'salad', name: '샐러드 궁수', needs: [0, 3], staples: [0, 3], damage: 22, range: .64, interval: .66 },
+  { id: 'burger', name: '버거 전사', needs: [1, 2], staples: [1, 2], damage: 37, range: .48, interval: .82 },
+  { id: 'cookie', name: '쿠키 마법사', needs: [5, 6], staples: [5, 6], damage: 25, range: .56, interval: .82, splash: .16 },
+  { id: 'shake', name: '셰이크 냉기술사', needs: [7, 8], staples: [7, 8], damage: 19, range: .58, interval: .78, slow: 1.5 },
+  { id: 'omelet', name: '오믈렛 방패병', needs: [4, 1], staples: [4], damage: 32, range: .50, interval: .77, pierce: true },
+  { id: 'rice', name: '주먹밥 병사', needs: [], staples: [], damage: 24, range: .55, interval: .72 },
 ];
 
 const hands = {
-  '5': ['풀코스', 200],
-  '4,1': ['풀코스', 200],
-  '3,2': ['정식 세트', 120],
-  '1,1,1,1,1': ['한상차림', 100],
-  '3,1,1': ['트리플', 70],
-  '2,2,1': ['투 더블', 40],
-  '2,1,1,1': ['더블', 20],
+  '5': ['five-kind', '풀코스', 200],
+  '4': ['four-kind', '풀코스', 200],
+  '4,1': ['four-kind', '풀코스', 200],
+  '3,2': ['full-house', '정식 세트', 120],
+  '3': ['three-kind', '트리플', 70],
+  '3,1': ['three-kind', '트리플', 70],
+  '3,1,1': ['three-kind', '트리플', 70],
+  '2,2': ['two-pair', '투 더블', 40],
+  '2,2,1': ['two-pair', '투 더블', 40],
+  '2': ['one-pair', '더블', 20],
+  '2,1': ['one-pair', '더블', 20],
+  '2,1,1': ['one-pair', '더블', 20],
+  '2,1,1,1': ['one-pair', '더블', 20],
+  '1,1,1,1,1': ['variety', '한상차림', 100],
 };
 
-export function evaluateHand(slots) {
-  const counts = Array(GOLD + 1).fill(0);
+function matchRecipe(counts) {
+  let recipe = recipes.at(-1);
+  let score = 0;
+  for (const candidate of recipes) {
+    if (!candidate.needs.length) continue;
+    const matches = candidate.needs.every(item => counts[item] > 0);
+    const stapleCount = candidate.staples.reduce((sum, item) => sum + (counts[item] || 0), 0);
+    const candidateScore = (matches ? 10 : 0) + stapleCount;
+    if (candidateScore > score) {
+      recipe = candidate;
+      score = candidateScore;
+    }
+  }
+  return { recipe, score };
+}
+
+export function evaluateHand(slots, golden = slots.includes(GOLD)) {
+  const counts = Array(WILD).fill(0);
   let wilds = 0;
   for (const item of slots) {
     if (item === WILD) wilds++;
-    else counts[item]++;
+    else if (Number.isInteger(item) && item >= 0 && item < WILD) counts[item]++;
   }
-  const golden = counts[GOLD] > 0;
   let best;
 
   // Visit each unordered assignment of wild ingredients once.
@@ -50,17 +72,18 @@ export function evaluateHand(slots) {
     }
 
     const pattern = counts.filter(Boolean).sort((a, b) => b - a).join(',');
-    const [hand, bonus] = hands[pattern];
-    const recipeIndex = recipes.findIndex(recipe => recipe.needs.every(item => counts[item]));
-    if (!best || bonus > best.bonus || (bonus === best.bonus && recipeIndex < best.recipeIndex)) {
-      best = { hand, bonus, recipeIndex };
+    const [id, hand, bonus] = hands[pattern] ?? ['basic', '기본 요리', 0];
+    const { recipe, score } = matchRecipe(counts);
+    if (!best || bonus > best.bonus || (bonus === best.bonus && score > best.score)) {
+      best = { id, hand, bonus, recipe, score };
     }
   }
 
   resolve(wilds, 0);
   return {
+    id: best.id,
     hand: best.hand,
-    recipe: recipes[best.recipeIndex],
+    recipe: best.recipe,
     golden,
     bonus: best.bonus * (golden ? 2 : 1),
   };
