@@ -115,6 +115,7 @@ function showContacts(field,hits){
   const el=document.createElement('span');
   el.style.scale=String(.84+impactMix.spark*.01);
   el.className='contactBurst '+q.style+' '+q.cadence+(q.enemy.type==='boss'?' big':'');
+  if(['loki','midas','chronos','pandora','anansi'].includes(q.chefCue)){el.classList.add('strategyContact');el.dataset.heroCue=q.chefCue;}
   el.setAttribute('aria-hidden','true');
   el.style.left=q.x+'%';
   el.style.top=q.y+'%';
@@ -129,6 +130,7 @@ function showContacts(field,hits){
   el.addEventListener('animationcancel',clean,{once:true});
   contacts.set(id,el);
   field.append(el);
+  if(typeof setTimeout==='function')setTimeout(clean,600);
  }
 }
 
