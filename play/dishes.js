@@ -10,11 +10,11 @@ const dishFrames = new Map([
 
 function dishArt(recipe) {
   const id = typeof recipe === 'string' ? recipe : recipe?.id;
-  if (/^raw\d+$/.test(id)) return piece(Number(id.slice(3)));
+  if (/^raw\d+$/.test(id)) return typeof ingredientArt==='function'?ingredientArt(Number(id.slice(3))):piece(Number(id.slice(3)));
   const g=guardians.findIndex(x=>x.id===id);
   if(g>=0)return '<span class="piece guardianPreview" aria-hidden="true" style="display:inline-block;vertical-align:middle;background-image:url(guardian-actions.webp);background-repeat:no-repeat;background-size:200% 400%;background-position:0% '+(g*100/3)+'%"></span>';
   const frame = dishFrames.get(id);
-  if (frame === undefined) {const r=typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(id);return r?'<span class="recipeArtTrial" title="새 원화 준비 중">'+piece(r.need[0])+'<small>시험</small></span>':'';}
+  if (frame === undefined) {const r=typeof recipe==='object'?recipe:(typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(id))||(typeof PANTRY!=='undefined'&&PANTRY.find(x=>x.id===id));return r?.icon?'<span class="piece materialGlyph" title="신규 요리 원화 준비 중">'+r.icon+'</span>':'';}
   const x = frame % 7 * 100 / 6;
   const y = Math.floor(frame / 7) * 100 / 6;
   return '<span class="piece dishArt" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(dishes.webp);background-repeat:no-repeat;background-size:700% 700%;background-position:' + x + '% ' + y + '%"></span>';
