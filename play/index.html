@@ -79,6 +79,28 @@ body .kitchen .cookreceipt:empty{display:none}
 .kitchen .summary{color:#213c30}
 .ready,.matchcount,.slot,.danger{animation:none!important}
  .drawResult{border:1px solid #c5a674;border-radius:12px;padding:10px;background:#fff9e9}.drawResult h3{margin:0 0 5px}.drawResult button{min-height:44px;margin-top:6px}
+#collectionLab .collectionResults{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin:8px 0}
+#collectionLab .collectionCard{display:grid;justify-items:center;align-content:start;gap:3px;text-align:center;padding:7px 3px;border:1px solid #baaf94;border-radius:10px;background:#f9f4e5;min-width:0;overflow-wrap:anywhere}
+#collectionLab [data-tier="1"]{border-color:#4c8c7f;background:#e5f2e8}
+#collectionLab [data-tier="2"]{border-color:#b88b35;background:#fff0c6;box-shadow:inset 0 0 0 1px #e2bd63}
+#collectionLab .collectionTier{font-size:12px;font-weight:bold;color:#705121}
+#collectionLab .collectionPortrait{display:grid;justify-items:center;align-content:center;min-width:0}
+#collectionLab .collectionPortrait .piece{width:clamp(56px,17dvh,116px);height:clamp(56px,17dvh,116px)}
+#collectionLab .collectionPortrait small{font-size:10px}
+#collectionLab .collectionCard strong,#collectionLab .collectionInfo strong{font-size:15px;line-height:1.2}
+#collectionLab .collectionCard small,#collectionLab .collectionInfo small{font-size:12px;line-height:1.25}
+#collectionLab .collectionActions{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#collectionLab .collectionActions button{flex:1;min-width:96px;margin:0}
+#collectionLab .collectionActions button[aria-pressed="true"]{background:#27664a;color:#fff}
+#collectionLab .collectionUpgrade{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;border:1px solid #c4b292;border-radius:10px;padding:6px;margin:5px 0}
+#collectionLab .collectionUpgrade .piece{width:clamp(42px,12dvh,76px);height:clamp(42px,12dvh,76px)}
+#collectionLab .collectionInfo{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+#collectionLab .collectionInfo progress{width:100%;height:9px;accent-color:#287452}
+#collectionLab .collectionGrowth{display:flex;align-items:center;gap:6px;min-height:44px;background:#e6efda;padding:6px;border-radius:8px}
+#collectionLab .collectionGrowth input{width:22px;height:22px;flex:none}
+@media(max-width:380px){#collectionLab .collectionUpgrade{grid-template-columns:auto minmax(0,1fr)}#collectionLab .collectionUpgrade button{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){#collectionLab .collectionResults[data-reveal="true"] .collectionCard{animation:collectionRevealR27 360ms ease-out both;animation-delay:var(--reveal-delay)}@keyframes collectionRevealR27{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}}
+
 </style><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="icon" href="poker-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="poker-icon.svg"><meta name="theme-color" content="#fff3d6"><meta name="apple-mobile-web-app-capable" content="yes"><style>body .kitchen .slot.held{outline:3px solid #e99308;outline-offset:-3px;border-color:#804803}</style><link rel="stylesheet" href="lobby.css?v=34-r14-play-s10-wardrobe-r01"><link rel="stylesheet" href="battlefield.css?v=34-r14-play-s4"><link rel="stylesheet" href="button-art.css?v=34-r14-play-s4"><link rel="stylesheet" href="touch.css?v=34-r14-play-s4"><link rel="stylesheet" href="platform.css?v=34-r14-play-s10"><link rel="stylesheet" href="stages.css?v=34-r14-play-s10"><link rel="stylesheet" href="enemy-sprites.css?v=34-r14-play-s4"><script src="enemy-sprites.js?v=34-r14-play-s4"></script><link rel="stylesheet" href="world.css?v=34-r14-play-s4"><link rel="stylesheet" href="actors.css?v=34-r14-play-s4"><style id="contextGuideStyle">#contextGuide{font:clamp(10px,2.8dvh,15px)/1.25 Kitchen,sans-serif;color:#60400c;background:#fff3cf;border:1px solid #d1a24f;border-radius:6px;padding:3px 5px;text-align:center;flex:none}button[data-guide]:not(:disabled){outline:2px solid #f3bb36;outline-offset:-2px;box-shadow:inset 0 0 0 2px #ffdf85;animation:guidePulse 1.6s ease-in-out infinite}@keyframes guidePulse{50%{box-shadow:inset 0 0 0 2px #ffdf85,0 0 7px #d9a437}}@media(prefers-reduced-motion:reduce){button[data-guide]{animation:none!important}}</style><style id="heroJadeR01">
 #heroPanel{width:min(1120px,97vw);max-height:96dvh;background:#f1e5cc url(hall.webp) center/cover;border:3px solid #c5a674;box-shadow:inset 0 0 0 3px #fff4d7;color:#49371f;font-family:Kitchen,system-ui,sans-serif;padding:clamp(5px,1.5dvh,14px)}
 #heroPanel header h2{background:#176b60;color:#fff4d5;border:3px solid #c6a878;border-radius:14px;padding:5px 24px;text-shadow:0 2px #284039}
@@ -622,7 +644,12 @@ function defeatLimit(playMode=mode){return playMode==='ai'?50:100}function overf
   }
   return receipts.length?receipts:null;
  }
- function upgrade(id){if(!pool.has(id))return false;const level=state.levels[id]||0,cost=3+level*2;if(level>=5||(state.cards[id]||0)<cost+1)return false;state.cards[id]-=cost;state.levels[id]=level+1;state.rev++;return true}
+ function cardProgress(id){
+  if(!pool.has(id))return null;
+  const level=state.levels[id]||0,cards=state.cards[id]||0,cost=3+level*2;
+  return {level,cards,cost,missing:Math.max(0,cost+1-cards),ready:level<5&&cards>=cost+1,tier:tier(pool.get(id))};
+ }
+ function upgrade(id){const p=cardProgress(id);if(!p?.ready)return false;state.cards[id]-=p.cost;state.levels[id]=p.level+1;state.rev++;return true}
  function exchange(id){if(!pool.has(id)||state.mileage<20)return false;state.mileage-=20;grant(id);state.rev++;return true}
  function matchReward(owner,outcome){if(!owner||typeof owner!=="object"||matches.has(owner)||!["live","won","lost"].includes(owner.status)||owner.time<30||owner.cooks<1)return false;const result=outcome==="win"||outcome==="loss"?outcome:outcome==="draw"||outcome===undefined?({won:"win",lost:"loss"})[owner.status]:null;if(!result)return false;matches.add(owner);state.tokens+=result==="win"?12:5;state.rev++;return true}
  function free(){if(state.usedFree)return false;state.usedFree=true;state.tokens+=20;state.rev++;return true}
@@ -630,7 +657,7 @@ function defeatLimit(playMode=mode){return playMode==='ai'?50:100}function overf
  ["diamonds","다이아 충전","권리 원장/결제 연동 필요",false],["starter","첫 구매·시작 패키지","확정 외형·프로필",true],["growth","성장 응원 상자","성장 기념 외형",true],["honey","꿀단지 30일","기간별 판외 혜택",false],["pass","시즌 패스","무료·유료 트랙/소급 지급 필요",false],["unitSkin","요리몬·신수 스킨","기존 승인 에셋 필요",false],["mapSkin","시장·레스토랑·포장마차 맵","기존 승인 에셋 필요",false],["damageSkin","데미지 스킨","실제 피해 수치 불변",false],["basketSkin","바구니·주방 스킨","기존 승인 에셋 필요",false],["rankSkin","족보·합성 연출","판정 불변",false],["mythic","신화급·국가별 컬렉션","확정 레시피 동봉 후보",false],["adfree","광고 제거","현재 광고 없음",false],["speed","3배속 공유 편의","기존 무료 1·2배속 보호",false],["preset","프리셋 편의","기존 무료 기능 보호",false],["vip","냠냠 단골","전투력 0",false],["gift","친구 선물","서버/수령/환불 필요",false],["event","한정 이벤트","복각·보유 보호",false]
  ].map(([id,name,desc,mock])=>({id,name,desc,mock}));
  function mockBuy(id){const p=catalog.find(x=>x.id===id);if(!p?.mock||state.owned[id])return false;state.owned[id]=true;state.receipts.unshift({id,type:"무결제 체험",time:clock()});state.rev++;return true}
- return {state,slots,list,odds,quote,draw,drawMany,upgrade,exchange,free,matchReward,catalog,mockBuy,levelBoost:id=>1+.02*(state.levels[id]||0)}
+ return {state,slots,list,odds,quote,draw,drawMany,cardProgress,upgrade,exchange,free,matchReward,catalog,mockBuy,levelBoost:id=>1+.02*(state.levels[id]||0)}
 }
 
 const COLLECTION_SAVE_KEY='nyamnyam.play.collection.v1';
@@ -2230,15 +2257,43 @@ else{right.append(el('h3',({pet:'펫',mount:'탈것',wing:'날개'})[tab]),el('p
 const openHero=(all)=>{if($('homeScreen').hidden||$('playMenu').hidden)return;catalogMode=all;picker=all;tab='job';job.value=heroRoster.active(active.value);if(job.value==='none')job.value=heroRoster.list()[0]||'none';requestedGear=null;openGear.clear();redraw();if(!d.open)d.showModal()};$('heroOpen').onclick=()=>openHero(false);$('heroRecruitOpen').onclick=()=>openHero(true);syncHeroLobby();
 })();
 
-(()=>{const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};const d=el('dialog');d.id='collectionLab';document.body.append(d);let screen='shop',notice='',selected='me',quote=null,lastDraw=[];
+(()=>{const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};const d=el('dialog');d.id='collectionLab';document.body.append(d);let screen='shop',notice='',selected='me',quote=null,lastDraw=[],reveal=false,cardFilter='all';
 const btn=(t,fn)=>{const b=el('button',t);b.type='button';b.onclick=fn;return b};
+const tierNames=['일반','고급','희귀'];
+const recipeById=id=>collectionLab.list.find(r=>r.id===id);
+const portrait=r=>{const art=el('div');art.className='collectionPortrait';art.innerHTML=summonedArt(r,1);if(art.querySelector('.recipeIngredientPreview'))art.append(el('small','재료 미리보기'));return art};
+const upgradeButton=r=>{const p=collectionLab.cardProgress(r.id);const b=btn(p.level>=5?'최대 강화':p.ready?'강화 · '+p.cost+'장':p.missing+'장 더 필요',()=>{if(!b.isConnected||!d.open)return;notice=collectionLab.upgrade(r.id)?r.name+' 강화 완료 · 다음 솔로 전투에 반영 가능':'강화 조건을 다시 확인하세요.';redraw()});b.disabled=!p.ready;return b};
 const redraw=()=>{d.replaceChildren();d.append(el('h2','요리몬 뽑기 · 카드 강화'),el('p',collectionLab.saveLabel()),el('b','장보기 토큰 '+collectionLab.state.tokens+' · 마일리지 '+collectionLab.state.mileage+' · 희귀 보장까지 '+(10-collectionLab.state.pity)+'회'));
 const nav=el('div');nav.className='labNav';for(const [id,t] of [['shop','요리몬 뽑기'],['cards','카드 강화'],['paid','유료서비스 체험'],['history','획득 기록']])nav.append(btn(t,()=>{screen=id;notice='';quote=null;redraw()}));d.append(nav,el('p',notice));
-if(screen==='shop'&&lastDraw.length){const result=el('section');result.className='drawResult';result.append(el('h3','획득 결과 · '+lastDraw.length+'장'));for(const r of lastDraw){const line=el('div');line.className='labItem';line.append(el('span',r.name+' · '+(r.duplicate?'중복 카드 +1':'신규 수집')+' · 보유 '+collectionLab.state.cards[r.id]+'장'));result.append(line)}result.append(btn('획득 카드 강화하기',()=>{screen='cards';quote=null;notice='';redraw()}));d.append(result)}
-if(screen==='shop'){const grid=el('div');grid.className='labGrid';for(const [key,s] of Object.entries(collectionLab.slots)){const box=el('section');box.append(el('h3',s.name+' · '+(s.high?'고급':'일반')),el('p',s.cost+' 토큰 · '+(s.high?'취향 우대 · 희귀 보장 후보':'계열 편향 없음')),btn('뽑기 · 확률 확인',()=>{selected=key;quote=collectionLab.quote(key);lastDraw=[];redraw()}));grid.append(box)}d.append(grid,btn('무료 체험 토큰 받기',()=>{notice=collectionLab.free()?'20개 지급':'이미 받았습니다.';quote=null;redraw()}));if(quote){const details=el('details');details.open=true;details.append(el('summary',collectionLab.slots[selected].name+' · 개별 획득 확률 (실험값)'));for(const p of quote.pool.filter(p=>p.ppm>0))details.append(el('div',(collectionLab.list.find(r=>r.id===p.id)?.name||p.id)+' '+(p.ppm/10000).toFixed(4)+'%'));const current=quote;d.append(details,el('p','표시 확률은 첫 뽑기 기준입니다. 연속 뽑기는 매 회 희귀 보장 횟수와 확률을 갱신합니다. 실제 결제 없음.'));for(const count of [1,5]){const cost=current.cost*count,missing=Math.max(0,cost-collectionLab.state.tokens);const buy=btn(missing?count+'회 · 토큰 '+missing+'개 부족':count+'회 뽑기 · '+cost+' 토큰',()=>{if(quote!==current||!buy.isConnected||!d.open)return;const receipts=collectionLab.drawMany(current.id,count);quote=null;lastDraw=receipts||[];notice=receipts?receipts.length+'장 획득 · 남은 토큰 '+collectionLab.state.tokens:'조건 변경 또는 토큰 부족';redraw()});buy.disabled=missing>0||!current.pool.some(p=>p.ppm>0);d.append(buy)}d.append(btn('취소',()=>{quote=null;redraw()}))}}
-if(screen==='cards'){if(!Object.keys(collectionLab.state.cards).length)d.append(el('p','아직 보유 카드가 없습니다. 요리몬 뽑기에서 첫 카드를 획득하세요.'),btn('요리몬 뽑기',()=>{screen='shop';redraw()}));const note=el('label');const cb=el('input');cb.type='checkbox';cb.checked=collectionLab.state.trialGrowth;cb.onchange=()=>{collectionLab.setTrialGrowth(cb.checked);redraw()};note.append(cb,document.createTextNode('솔로 다음 판에 강화 적용 (실험, AI 제외)'));d.append(note,el('p','중복 카드를 사용해 강화합니다. 단계당 공격력 +2%, 최대 +10%. 첫 카드는 보존되며 모든 기존 레시피는 카드 없이도 이용 가능합니다.'));for(const r of collectionLab.list.filter(r=>collectionLab.state.cards[r.id])){const lv=collectionLab.state.levels[r.id]||0,b=btn('강화 '+(3+lv*2)+'장',()=>{notice=collectionLab.upgrade(r.id)?'강화 완료':'카드 부족 또는 최대 레벨';redraw()});b.disabled=lv>=5||collectionLab.state.cards[r.id]<4+lv*2;const row=el('div');row.className='labItem';row.append(el('span',r.name+' · 카드 '+collectionLab.state.cards[r.id]+' · Lv.'+lv+'/5 · 공격력 +'+(lv*2)+'%'+(lv<5?' → +'+((lv+1)*2)+'%':' (최대)')),b);d.append(row)}const ex=el('details');ex.append(el('summary','마일리지 확정 선택 (20개 실험)'));for(const r of collectionLab.list){const b=btn(r.name,()=>{notice=collectionLab.exchange(r.id)?'확정 지급':'마일리지 부족';redraw()});b.disabled=collectionLab.state.mileage<20;ex.append(b)}d.append(ex)}
+if(screen==='shop'&&lastDraw.length){
+ const result=el('section');result.className='drawResult';result.setAttribute('aria-label','요리몬 획득 결과');
+ const first=lastDraw.filter(x=>!x.duplicate).length;
+ result.append(el('h3',lastDraw.length+'장 획득 · 신규 '+first+'장'));
+ const grid=el('div');grid.className='collectionResults';if(reveal)grid.dataset.reveal='true';
+ for(const [i,receipt] of lastDraw.entries()){
+  const r=recipeById(receipt.id),p=collectionLab.cardProgress(receipt.id);if(!r||!p)continue;
+  const card=el('article');card.className='collectionCard';card.dataset.tier=String(p.tier);card.style.setProperty('--reveal-delay',String(i*85)+'ms');
+  const badge=el('small',tierNames[p.tier]+' · '+(receipt.duplicate?'중복 +1':'신규'));badge.className='collectionTier';
+  card.append(badge,portrait(r),el('strong',foodMonsterName(r.id,1)),el('small',r.name+' · '+r.role),el('small','보유 '+p.cards+'장 · Lv.'+p.level));grid.append(card);
+ }
+ result.append(grid);reveal=false;
+ const actions=el('div');actions.className='collectionActions';actions.append(btn('획득 카드 강화하기',()=>{screen='cards';cardFilter='recent';quote=null;notice='';redraw()}),btn('다시 뽑기',()=>{lastDraw=[];quote=collectionLab.quote(selected);redraw()}));result.append(actions);d.append(result);
+}
+if(screen==='shop'){const grid=el('div');grid.className='labGrid';for(const [key,s] of Object.entries(collectionLab.slots)){const box=el('section');box.append(el('h3',s.name+' · '+(s.high?'고급':'일반')),el('p',s.cost+' 토큰 · '+(s.high?'취향 우대 · 희귀 보장 후보':'계열 편향 없음')),btn('뽑기 · 확률 확인',()=>{selected=key;quote=collectionLab.quote(key);lastDraw=[];redraw()}));grid.append(box)}d.append(grid,btn('무료 체험 토큰 받기',()=>{notice=collectionLab.free()?'20개 지급':'이미 받았습니다.';quote=null;redraw()}));if(quote){const details=el('details');details.open=false;details.append(el('summary',collectionLab.slots[selected].name+' · 개별 획득 확률 (펼치기)'));for(const p of quote.pool.filter(p=>p.ppm>0))details.append(el('div',(collectionLab.list.find(r=>r.id===p.id)?.name||p.id)+' '+(p.ppm/10000).toFixed(4)+'%'));const current=quote;d.append(details,el('p','표시 확률은 첫 뽑기 기준입니다. 연속 뽑기는 매 회 희귀 보장 횟수와 확률을 갱신합니다. 실제 결제 없음.'));for(const count of [1,5]){const cost=current.cost*count,missing=Math.max(0,cost-collectionLab.state.tokens);const buy=btn(missing?count+'회 · 토큰 '+missing+'개 부족':count+'회 뽑기 · '+cost+' 토큰',()=>{if(quote!==current||!buy.isConnected||!d.open)return;const receipts=collectionLab.drawMany(current.id,count);quote=null;lastDraw=receipts||[];reveal=!!receipts;notice=receipts?receipts.length+'장 획득 · 남은 토큰 '+collectionLab.state.tokens:'조건 변경 또는 토큰 부족';redraw()});buy.disabled=missing>0||!current.pool.some(p=>p.ppm>0);d.append(buy)}d.append(btn('취소',()=>{quote=null;redraw()}))}}
+if(screen==='cards'){
+ const owned=collectionLab.list.filter(r=>collectionLab.state.cards[r.id]);
+ const ready=owned.filter(r=>collectionLab.cardProgress(r.id).ready);
+ if(!owned.length)d.append(el('p','아직 보유 카드가 없습니다.'),btn('요리몬 뽑기',()=>{screen='shop';redraw()}));
+ const note=el('label');note.className='collectionGrowth';const cb=el('input');cb.type='checkbox';cb.checked=collectionLab.state.trialGrowth;cb.onchange=()=>{if(!cb.isConnected||!d.open)return;collectionLab.setTrialGrowth(cb.checked);redraw()};note.append(cb,document.createTextNode(' 다음 솔로 전투에 카드 강화 적용 (AI 제외)'));d.append(note,el('p','수집 '+owned.length+'/'+collectionLab.list.length+'종 · 강화 가능 '+ready.length+'종 · 단계당 공격력 +2%, 최대 +10%. 첫 카드는 보존됩니다.'));
+ const filters=el('div');filters.className='collectionActions';for(const [id,name] of [['all','전체 보유'],['ready','강화 가능'],['recent','최근 획득']]){const b=btn(name,()=>{cardFilter=id;redraw()});b.setAttribute('aria-pressed',String(cardFilter===id));b.disabled=id==='recent'&&!lastDraw.length;filters.append(b)}d.append(filters);
+ const recent=new Set(lastDraw.map(x=>x.id));const list=owned.filter(r=>cardFilter==='ready'?collectionLab.cardProgress(r.id).ready:cardFilter==='recent'?recent.has(r.id):true);
+ list.sort((a,b)=>Number(collectionLab.cardProgress(b.id).ready)-Number(collectionLab.cardProgress(a.id).ready)||collectionLab.cardProgress(b.id).tier-collectionLab.cardProgress(a.id).tier||a.name.localeCompare(b.name,'ko'));
+ if(owned.length&&!list.length)d.append(el('p','조건에 맞는 카드가 없습니다.'));
+ for(const r of list){const p=collectionLab.cardProgress(r.id),row=el('div');row.className='collectionUpgrade';row.dataset.tier=String(p.tier);const info=el('div');info.className='collectionInfo';info.append(el('strong',foodMonsterName(r.id,1)),el('small',r.name+' · '+r.role+' · '+tierNames[p.tier]),el('small','Lv.'+p.level+'/5 · 공격력 +'+(p.level*2)+'%'+(p.level<5?' → +'+((p.level+1)*2)+'%':'')),el('small','보유 '+p.cards+'장'+(p.level<5?' · 강화 필요 '+(p.cost+1)+'장(보존 1장 포함)':'')));if(p.level<5){const progress=el('progress');progress.max=p.cost;progress.value=Math.max(0,Math.min(p.cost,p.cards-1));progress.setAttribute('aria-label',r.name+' 강화 진행도');info.append(progress)}row.append(portrait(r),info,upgradeButton(r));d.append(row)}
+ const ex=el('details');ex.append(el('summary','마일리지 확정 선택 (20개)'));for(const r of collectionLab.list){const b=btn(r.name,()=>{if(!b.isConnected||!d.open)return;notice=collectionLab.exchange(r.id)?'확정 지급':'마일리지 부족';redraw()});b.disabled=collectionLab.state.mileage<20;ex.append(b)}d.append(ex)
+}
 if(screen==='paid'){d.append(el('p','가격·상품·결제 SDK 미승인. 체험 소장권과 구매 불가 상품을 구분합니다. 기존 무료 기능과 전투 재료 판매 금지.'));for(const p of collectionLab.catalog){const row=el('div');row.className='labItem';row.append(el('span',p.name+' · '+p.desc));const b=btn(collectionLab.state.owned[p.id]?'체험 보유':p.mock?'무료 체험 소장':'준비 중',()=>{if(confirm('실제 결제 없이 체험 소장권만 받을까요?')){notice=collectionLab.mockBuy(p.id)?'체험 소장 완료':'이미 보유 또는 비활성';redraw()}});b.disabled=!p.mock||!!collectionLab.state.owned[p.id];row.append(b);d.append(row)}}
 if(screen==='history'){if(!collectionLab.state.history.length&&!collectionLab.state.receipts.length)d.append(el('p','아직 획득 기록이 없습니다.'));for(const r of collectionLab.state.history)d.append(el('p',r.name+' · '+(r.duplicate?'중복':'신규')+' · '+collectionLab.slots[r.key].name+' · '+r.cost+' 토큰 · 확률 '+(r.ppm/10000).toFixed(4)+'% · 잔액 '+r.balance));for(const r of collectionLab.state.receipts)d.append(el('p',r.id+' · '+r.type))}
 d.append(btn('닫기',()=>{quote=null;d.close()}))};
-document.getElementById('collectionOpen').onclick=()=>{if(!document.getElementById('homeScreen').hidden&&!$('playMenu').hidden){quote=null;lastDraw=[];redraw();if(!d.open)d.showModal()}};
+document.getElementById('collectionOpen').onclick=()=>{if(!document.getElementById('homeScreen').hidden&&!$('playMenu').hidden){quote=null;lastDraw=[];reveal=false;cardFilter='all';screen='shop';notice='';redraw();if(!d.open)d.showModal()}};
 })();</script></body></html>
