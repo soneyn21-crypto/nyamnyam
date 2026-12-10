@@ -518,8 +518,59 @@ const RANK_GRADE={'5':6,'4,1':5,'3,2':4,'3,1,1':3,'2,2,1':3,'2,1,1,1':2,'1,1,1,1
 const PANTRY=[['riceBowl','솥밥','🍚','지원',26],['friedEgg','달걀프라이','🍳','속사',26],['steak','소고기 스테이크','🥩','화력',35],['roastCarrot','당근구이','🥕','감속',26],['onionRoast','구운 양파','🧅','방깎',27],['tomatoSoup','토마토 수프','🥣','광역',27],['flatbread','플랫브레드','🫓','속사',25],['pudding','우유 푸딩','🍮','경제',25],['cheeseToast','치즈 토스트','🥪','지원',28],['grilledFish','생선구이','🐟','보스',32],['seaweedRoll','김주먹밥','🍙','지원',26],['grilledTteok','떡구이','🍡','광역',26],['spicyNoodles','고추장 비빔국수','🍜','방깎',29],['curryStew','카레 스튜','🍛','화력',31],['rootRoast','판타지 뿌리구이','🌱','감속',24],['salmonGrill','구운 연어','🐟','보스',40],['caviarCanape','캐비어 카나페','🥪','지원',49],['truffleRoast','트러플구이','🍄','방깎',49]].map(([id,name,icon,role,power],i)=>({id,name,icon,need:[i],role,power,pantry:true,simple:[0,1,2,3,4,9,11,14,15,17].includes(i)}));
 const INGREDIENT_SUIT=[0,2,2,1,1,1,0,2,2,3,3,0,1,1,1,3,3,1],INGREDIENT_STEP=[0,2,2,1,1,1,0,4,4,2,3,0,3,3,1,2,4,3];
 if(RECIPE_LAB)CULINARY_INGREDIENTS.forEach((r,i)=>{INGREDIENT_SUIT.push(r[4]);INGREDIENT_STEP.push(r[5]);PANTRY.push({id:'pantry'+(i+18),name:r[6],icon:r[1],role:r[7],power:r[8],need:[i+18],pantry:true,simple:true})});
-if(RECIPE_LAB){Object.assign(RANK,{straightFlush:['스트레이트 플러시',1.10,'서로 다른 5종 · 같은 문양 · 조리 순서 1~5'],royal:['로열 코스',.9,'쌀·소고기·연어·캐비어·트러플'],flush:['플러시',.35,'서로 다른 재료 5장 · 같은 문양'],straight:['스트레이트',.25,'조리 순서 1~5가 각각 한 장']});Object.assign(RANK_GRADE,{straightFlush:5,royal:5,flush:3,straight:3})}
-function rankKey(hand){const c={};hand.forEach(i=>c[i]=(c[i]||0)+1);const key=Object.values(c).sort((a,b)=>b-a).join(',');if(!RECIPE_LAB||tutorialActive||key!=='1,1,1,1,1')return key;if([0,2,15,16,17].every(i=>hand.includes(i)))return 'royal';const flush=new Set(hand.map(i=>INGREDIENT_SUIT[i])).size===1,straight=new Set(hand.map(i=>INGREDIENT_STEP[i])).size===5;if(flush&&straight)return 'straightFlush';if(flush)return 'flush';if(straight)return 'straight';return key}
+if(RECIPE_LAB){Object.assign(RANK,{straightFlush:['스트레이트 플러시',1.10,'서로 다른 5종 · 같은 문양 · 조리 순서 1~5'],royal:['로열 코스',.9,'별빛 연어·흑룡 만찬·해태 크림·오색 궁중상 중 지정 재료 5종'],flush:['플러시',.35,'서로 다른 재료 5장 · 같은 문양'],straight:['스트레이트',.25,'조리 순서 1~5가 각각 한 장'],fourStep:['포스텝',.08,'서로 다른 5종 · 조리 숫자 1~4 또는 2~5 포함'],pairStraight:['페어 스트레이트',.28,'같은 재료 한 쌍 · 나머지와 연속 숫자 4종'],pairFlush:['페어 플러시',.45,'같은 문양 5장 · 동일 재료 한 쌍'],fullFlush:['풀하우스 플러시',.80,'같은 문양 5장 · 동일 재료 3+2']});Object.assign(RANK_GRADE,{straightFlush:5,royal:5,flush:3,straight:3,fourStep:2,pairStraight:3,pairFlush:3,fullFlush:4})}
+const ROYAL_COURSES=[[15,16,17,0,10],[2,17,16,6,8],[16,17,7,1,8],[0,2,15,16,17]];
+function duplicateRankKey(hand){const c={};hand.forEach(i=>c[i]=(c[i]||0)+1);return Object.values(c).sort((a,b)=>b-a).join(',')}
+function rankKey(hand){
+ const key=duplicateRankKey(hand);if(!RECIPE_LAB||tutorialActive||hand.length!==5)return key;
+ const flush=new Set(hand.map(i=>INGREDIENT_SUIT[i])).size===1;
+ const steps=[...new Set(hand.map(i=>INGREDIENT_STEP[i]))].sort((a,b)=>a-b);
+ const fourSteps=steps.length===4&&steps[3]-steps[0]===3;
+ if(key==='3,2'&&flush)return 'fullFlush';
+ if(key==='2,1,1,1'){if(flush)return 'pairFlush';if(fourSteps)return 'pairStraight';return key}
+ if(key!=='1,1,1,1,1')return key;
+ if(ROYAL_COURSES.some(course=>course.every(i=>hand.includes(i))))return 'royal';
+ const straight=steps.length===5;
+ if(flush&&straight)return 'straightFlush';if(flush)return 'flush';if(straight)return 'straight';if(fourSteps)return 'fourStep';return key;
+}
+function rankStrength(key){return RANK_GRADE[key]*10+RANK[key][1]}
+function singleDrawProbability(m,wave){
+ const v=VALUE[m],pool=VALUE.map((x,i)=>x===v?i:-1).filter(i=>i>=0);
+ const old=pool.filter(i=>i<18),fresh=pool.filter(i=>i>=18),share=fresh.length?(wave<2?.10:.20):0;
+ return WEIGHT[v]/100*(m>=18?(fresh.length?share/fresh.length:0):(1-share)/old.length);
+}
+const pokerPlanCache=new WeakMap();
+function pokerChasePlans(s){
+ if(!RECIPE_LAB||tutorialActive||!s.hand||s.status!=='live')return [];
+ const hand=s.hand,now=rankKey(hand),canTrade=!s.exchanged&&s.coins>=exchangeCost(s),wild=s.joker==='wild',cap=wild?7:canTrade?exchangeCap(s):0;
+ const locked=s.hold.slice().sort((a,b)=>a-b),canSpin=canReroll(s)&&s.coins>=rerollCost({...s,hold:[0,1,2,3]});
+ if(!cap&&!canSpin)return [];
+ const cacheKey=JSON.stringify([hand,locked,cap,wild,canTrade,canSpin,s.wave<2]);
+ const saved=pokerPlanCache.get(s);if(saved?.key===cacheKey)return saved.plans;
+ const groups=[];
+ for(let i=0;i<5;i++){
+  if(locked.includes(i))continue;
+  const byRank=new Map();
+  for(let m=0;m<M.length;m++){
+   if(m===hand[i]||(!canSpin&&VALUE[m]>cap))continue;
+   const next=hand.slice();next[i]=m;const key=rankKey(next);
+   if(rankStrength(key)<=rankStrength(now))continue;
+   let plan=byRank.get(key);if(!plan){plan={key,slot:i,mats:[],trade:[],prob:0};byRank.set(key,plan)}
+   plan.mats.push(m);if(VALUE[m]<=cap)plan.trade.push(m);plan.prob+=singleDrawProbability(m,s.wave);
+  }
+  groups.push(...byRank.values());
+ }
+ const attainable=groups.filter(p=>p.trade.length||canSpin&&p.prob>0);
+ const byPower=(a,b)=>rankStrength(b.key)-rankStrength(a.key)||Number(!!b.trade.length)-Number(!!a.trade.length)||b.prob-a.prob||a.slot-b.slot;
+ const best=attainable.slice().sort(byPower)[0],safe=attainable.filter(p=>p.key!==best?.key).sort((a,b)=>Number(!!b.trade.length)-Number(!!a.trade.length)||b.prob-a.prob||byPower(a,b))[0];
+ const plans=[best,safe].filter(Boolean).map(p=>({...p,canSpin,wild,canTrade}));pokerPlanCache.set(s,{key:cacheKey,plans});return plans;
+}
+function pokerChaseText(p){
+ const names=(p.trade.length?p.trade:p.mats).slice(0,2).map(i=>M[i][0]).join('/');
+ const extra=(p.trade.length?p.trade:p.mats).length-2;
+ const action=p.trade.length?(p.wild?'만능 재료 가능':'교환 가능'):'4장 고정 후 재공급 '+(p.prob*100).toFixed(1)+'%';
+ return (p.slot+1)+'번 → '+names+(extra>0?' 외 '+extra+'종':'')+' · '+RANK[p.key][0].split(' · ')[0]+' G'+RANK_GRADE[p.key]+' · '+action;
+}
 function ingredientPattern(i){return ['♣','♥','♦','♠'][INGREDIENT_SUIT[i]]+' '+(INGREDIENT_STEP[i]+1)}
 // Recipe rarity belongs to the recipe; poker rank belongs to the current five ingredients.
 function recipeRarity(r){
@@ -969,7 +1020,7 @@ function lokiForgeHands(s){
  const byId=new Map();
  for(let i=0;i<5;i++)for(const m of new Set(s.hand)){
   if(m===s.hand[i]||s.hold.includes(i))continue;
-  const hand=s.hand.slice();hand[i]=m;if(rankKey(hand)!=='3,2')continue;
+  const hand=s.hand.slice();hand[i]=m;if(duplicateRankKey(hand)!=='3,2')continue;
   const legal=new Set(options({...s,hand}).map(r=>r.id));
   for(const r of original)if(legal.has(r.id)&&!byId.has(r.id))byId.set(r.id,hand);
  }
@@ -1083,7 +1134,7 @@ function pairOptions(s){
  const out=[];for(let a=0;a<N;a++)if(s.board[a])for(let b=a+1;b<N;b++)if(s.board[b]){const p=preview(s,a,b);if(p)out.push({a,b,p})}
  out.sort((a,b)=>Number(b.p.hidden)-Number(a.p.hidden));mergePairCache.set(s,{key,pairs:out});return out;
 }
-function cook(s,id,forge=false){if(tutorialActive&&s===player&&tutorialStep<11&&(![1,3,9].includes(tutorialStep)||([1,3].includes(tutorialStep)&&id.startsWith('raw'))))return null;if(s.status!=='live'||!s.hand||free(s)<0)return null;const r=options(s).find(r=>r.id===id);if(!r)return null;const forged=forge?lokiForgeHands(s).get(id):null;if(forge&&!forged)return null;const [naturalName,bonus]=rank(forged||s.hand),rn=forged?'위조 '+naturalName:naturalName;let b=bonus*(s.joker==='gold'?2:1);if(s.joker==='gold')s.joker=null;let u=makeUnit(r,cookGrade(r,forged||s.hand),b);let mod=modifiers(s.hand);u.quality=mod.quality;u.effects=mod.effects;u.value=mod.value;if(['3,2','4,1','5','royal','straightFlush'].includes(rankKey(s.hand)))s.highHands++;u.rankName=rn;u.rankBonus=b;u.rankOrigins=[{name:rn,bonus:b}];s.board[free(s)]=u;if(forged)s.chef.lokiUsed=true;s.hand=null;s.hold=[];s.cooks++;practiceCook(s);awardJokers(s);if(s.economy==='kill'&&s.cooks%3===0)s.coins+=1;if(mode==='ai'&&rn.startsWith('파이브 카드')){let opp=s===player?ai:player;if(opp.status==='live')opp.extra+=2}return {u,r,rn,b}}
+function cook(s,id,forge=false){if(tutorialActive&&s===player&&tutorialStep<11&&(![1,3,9].includes(tutorialStep)||([1,3].includes(tutorialStep)&&id.startsWith('raw'))))return null;if(s.status!=='live'||!s.hand||free(s)<0)return null;const r=options(s).find(r=>r.id===id);if(!r)return null;const forged=forge?lokiForgeHands(s).get(id):null;if(forge&&!forged)return null;const [naturalName,bonus]=rank(forged||s.hand),rn=forged?'위조 '+naturalName:naturalName;let b=bonus*(s.joker==='gold'?2:1);if(s.joker==='gold')s.joker=null;let u=makeUnit(r,cookGrade(r,forged||s.hand),b);let mod=modifiers(s.hand);u.quality=mod.quality;u.effects=mod.effects;u.value=mod.value;if(RANK_GRADE[rankKey(s.hand)]>=4)s.highHands++;u.rankName=rn;u.rankBonus=b;u.rankOrigins=[{name:rn,bonus:b}];s.board[free(s)]=u;if(forged)s.chef.lokiUsed=true;s.hand=null;s.hold=[];s.cooks++;practiceCook(s);awardJokers(s);if(s.economy==='kill'&&s.cooks%3===0)s.coins+=1;if(mode==='ai'&&rn.startsWith('파이브 카드')){let opp=s===player?ai:player;if(opp.status==='live')opp.extra+=2}return {u,r,rn,b}}
 const recipeCombinationIndex=new WeakMap();
 function indexedRecipes(pool){let index=recipeCombinationIndex.get(pool);if(!index){index=new Map();for(const r of pool){const key=r.need.length+':'+recipeMask(r),list=index.get(key)||[];list.push(r);index.set(key,list)}recipeCombinationIndex.set(pool,index)}return index}
 function exactCulinaryResult(x,y){
@@ -1596,18 +1647,19 @@ function chooseMaterial(isWild){
   const required=goal?goal.need.flatMap(i=>goal.pantry?[i,i]:[i]):[];
   const progress=h=>{const pool=h.slice();return required.reduce((n,i)=>{const k=pool.indexOf(i);if(k<0)return n;pool.splice(k,1);return n+1},0)};
   const before=goal?progress(hand):0;
-  const choices=[];
+  const choices=[],rankOrder=new Map();
   M.forEach((x,j)=>{
    if(j===old||(!isWild&&VALUE[j]>exchangeCap(s)))return;
    const next=hand.map((m,i)=>i===slot?j:m);
-   const delta='<small>'+handLabel(next)+' · 공격 +'+Math.round(rank(next)[1]*(s.joker==='gold'?2:1)*100)+'%'+(goal?' · 목표 '+before+'/'+required.length+' → '+progress(next)+'/'+required.length:'')+'</small>';
-   choices.push([ingredientArt(j)+' '+x[0]+delta,()=>{
+   const delta='<small>'+handLabel(next)+' · G'+RANK_GRADE[rankKey(next)]+' · 공격 +'+Math.round(rank(next)[1]*(s.joker==='gold'?2:1)*100)+'%'+(goal?' · 목표 '+before+'/'+required.length+' → '+progress(next)+'/'+required.length:'')+'</small>';
+   const choice=[ingredientArt(j)+' '+x[0]+delta,()=>{
     if(player!==s||s.hand!==hand||hand[slot]!==old||s.hold.includes(slot)||ended||s.status!=='live')return;
     if(isWild){if(s.joker!=='wild')return;hand[slot]=j;s.joker=null}
     else if(!exchange(s,slot,j))return;
     activeRecipe=null;close();revealHand();log('재료 교체 완료')
-   }])
+   }];choices.push(choice);rankOrder.set(choice,rankStrength(rankKey(next)));
   });
+  if(RECIPE_LAB&&!tutorialActive)choices.sort((a,b)=>rankOrder.get(b)-rankOrder.get(a));
   dialog((slot+1)+'번 '+M[old][0]+' 교환 · '+price,'<p>새 재료를 누르면 바로 교환됩니다. 각 재료에 교환 후 족보와 보너스가 표시됩니다.</p>'+(goal?'<p>목표 '+goal.name+' · 재료 충족 수 (전장 배치와 별개)</p>':'')+'<nav class="exchangeNav"></nav>',choices);
   const nav=$('dialog').querySelector('.exchangeNav');
   const epoch=dialogEpoch;
@@ -1836,7 +1888,7 @@ function guideChoice(s,available){
  if(!available.space)return available.merge?['combine','전장 가득 · 합성으로 빈칸을 만드세요.']:['','전장이 가득 찼어요. 같은 등급의 요리몬을 확인하세요.'];
  if(available.hidden&&!s.hand)return ['combine','특별한 합성 기회! 빛나는 히든 추천을 확인하세요.'];
  if(s.hand){
-  const weak=['1,1,1,1,1','2,1,1,1'].includes(rankKey(s.hand));
+  const weak=RANK_GRADE[rankKey(s.hand)]===2;
   if(s.cooks>=2&&s.wave<=2&&s.enemies.length<14&&!s.guideRerollLearned&&weak){
    if(s.hold.length&&available.reroll)return ['reroll','고정 완료! 다시 돌리기로 나머지 재료만 바꿔 보세요.'];
    if(!s.hold.length&&available.hold)return ['hold','빛나는 재료를 눌러 고정해 보세요. 지금 요리해도 괜찮아요.'];
@@ -1867,7 +1919,7 @@ function render(){if(!player)return;let s=player;chefAvatar.paint(s);paintLotter
 if(jokerNotice&&performance.now()>=jokerNotice.until)jokerNotice=null;
 const jokerText=jokerNotice?.text||[s.joker==='wild'?'✨ 만능 재료':s.joker==='gold'?'🌟 황금 조커':'',s.freeRoll?'무료 장보기':'',s.rerollCoupon?'재공급 할인':'',s.exchangeCoupon?exchangeLabel(s):'',s.mergeSpice?'합성 향신료':'',s.killMultiplier===2?'처치 코인 2배 '+Math.max(0,Math.ceil(s.doubleUntil-s.time))+'초':'',s.bountyLeft?'현상금 '+s.bountyLeft+'마리':'',s.extraDraw?'장보기 +1회':'',s.extraReroll?'다시 돌리기 +1회':'',s.reserve?'다음 단계 +8코인':'',s.time<s.boostUntil?'공격 강화 '+Math.ceil(s.boostUntil-s.time)+'초':s.time<s.riskUntil?'공격 약화 '+Math.ceil(s.riskUntil-s.time)+'초':'',s.freezeTime>0?'냉동 '+Math.ceil(s.freezeTime)+'초':''].filter(Boolean).join(' · ')||'조커 없음';
 if($('jokerstatus').textContent!==jokerText)$('jokerstatus').textContent=jokerText==='조커 없음'?'':jokerText;
-const panel=JSON.stringify([threatKey(s),s.board.map(u=>u&&[u.uid,u.id,u.grade,u.bonus,u.quality,u.lineageBonus,u.effects,!!(s.time<(u.jamUntil||0)),strategyFrozen(s,u),s.chef?.invest?.unit===u,s.chef?.link?.a===u||s.chef?.link?.b===u]),s.hand,s.hold,s.wave,s.coins,s.joker,s.draws,s.totalRolls,s.extraDraw,s.extraReroll,s.rerollCount,s.freeRoll,s.rerollCoupon,s.exchangeCoupon,s.mergeSpice,s.status,ended,selected,activeRecipe,showHints,pinned,economy]);
+const panel=JSON.stringify([threatKey(s),s.board.map(u=>u&&[u.uid,u.id,u.grade,u.bonus,u.quality,u.lineageBonus,u.effects,!!(s.time<(u.jamUntil||0)),strategyFrozen(s,u),s.chef?.invest?.unit===u,s.chef?.link?.a===u||s.chef?.link?.b===u]),s.hand,s.hold,s.wave,s.coins,s.joker,s.draws,s.totalRolls,s.extraDraw,s.extraReroll,s.rerollCount,s.freeRoll,s.rerollCoupon,s.exchangeCoupon,s.exchanged,s.mergeSpice,s.status,ended,selected,activeRecipe,showHints,pinned,economy]);
 if(panel!==lastPanel||recipeView?.hand!==s.hand){lastPanel=panel;displayedThreat={state:s,key:threatKey(s)};
 const highestSingle=topSingleHit(s.board);
 for(let i=0;i<N;i++){let u=s.board[i],b=grids[i];const lead=!!u&&Math.abs(attackPower(u)-highestSingle)<1e-8;let html=u?`<span class="rank">G${u.grade}</span>${(u.bonus||u.lineageBonus)?`<span class="unitbonus">+${Math.round((u.bonus+(u.lineageBonus||0))*100)}%</span>`:''}<span class="food">${u.id.startsWith('raw')?ingredientArt(Number(u.id.slice(3))):summonedArt(dish(u.id),u.grade)}</span><span class="name">${foodMonsterName(u.id,u.grade)}</span>${s.time<(u.jamUntil||0)?'<span class="jamFlag">교란</span>':''}`:'';if(b.dataset.unit!==html){clearSummonAccent(b);b.innerHTML=html;b.dataset.unit=html}setControlState(b,'cell'+(strategyFrozen(s,u)&&u?' strategyFrozen':'')+(u&&s.chef?.invest?.unit===u&&!strategyFrozen(s,u)?' strategyInvested':'')+(u&&s.chef?.link&&(s.chef.link.a===u||s.chef.link.b===u)?' strategyLinked':'')+(lead?' singleLeader':'')+(selected===i?' selected':selected>=0&&preview(s,selected,i)?' target':''));b.title=u?(lead?'기본 단발 공격 1위 · ':'')+foodMonsterName(u.id,u.grade)+' G'+u.grade+' · '+Math.round(attackPower(u))+' · '+summonTraits(u)+(s.time<(u.jamUntil||0)?' · 공격 간격 +25%':''):'';
@@ -1917,6 +1969,7 @@ if(k!==lastHandKey||recipeView?.hand!==s.hand){
 }
 let p=s.hand?rank(s.hand):null;const activeTags=s.hand?modifiers(s.hand).tags.filter(t=>t!=='수급'||s.economy==='kill'):[];
 const rankHTML=s.hand?`<div class="rankline"><b>${p[0]}</b><span class="bonus">공격 +${Math.round(p[1]*100*(s.joker==='gold'?2:1))}%</span>${activeTags.length?'<span class="handTags">'+activeTags.map(tagName).join(' · ')+'</span>':''}</div>`:'재료를 받아 포커 족보를 완성하세요.';let details=s.hand?`<div>고정 ${s.hold.length}/4 · ${canReroll(s)?'다시 돌리기 '+rerollCost(s)+'코인'+(s.coins<rerollCost(s)?' ('+(rerollCost(s)-s.coins)+' 부족)':''):'이번 패 다시 돌리기 완료'}</div>`:'';if(showHints&&pinned){let missing=shownNeeds(dish(pinned),s.hand);details+=`<div class=pinstatus>목표 ${dish(pinned).name} · ${missing?missing+' 필요':free(s)<0?'재료 충족 · 빈칸 필요':'조리 가능'}</div>`;}
+if(s.hand&&showHints&&!ended){const plans=pokerChasePlans(s);if(plans.length)details+='<div class="pinstatus" style="line-height:1.35"><b>한 장 더 노리기</b> · '+plans.map(pokerChaseText).join('<br>')+'</div>';}
 // Preserve the animated rank title through coin, hold and threat changes.
 const summary=$('summary');
 if(summary._rankHTML!==rankHTML){
@@ -2034,7 +2087,7 @@ function openRecipeBook(){
  more.onclick=()=>{page+=24;redraw(false)};redraw();
 }
 
-$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog('포커 족보 · 실제 공격 보너스','<p>5개 재료의 중복 개수로 판정합니다. 족보는 완성 요리 등급과 공격에 모두 반영됩니다. 원페어 이상은 반복 재료의 완성 요리도 보장합니다. '+(RECIPE_LAB?'시험 규칙: 문양, 조리 순서 또는 두 조건을 동시에 맞춘 서로 다른 5장으로도 족보가 됩니다. 최초 공급 시 같은 희귀도의 앞선 일반·중급 재료가 있으면 8% 확률로 그중 하나를 받습니다. 다시 돌리기는 기존 독립 공급 규칙입니다. 요리 희귀도는 족보와 별개이며 최고급 요리의 시작 등급은 최소 G3입니다. 아래 표는 족보 자체의 등급입니다.':'숫자·무늬 족보는 별도 시험 중입니다.')+'</p><table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).map(([key,r])=>`<tr class="${r===p?'current':''}"><td>${r[0]}</td><td>${r[2]}</td><td>G${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 다음 요리의 보너스만 2배. 수치는 시험값입니다.</p>',[['닫기',close,'wide']])};
+$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog('포커 족보 · 실제 공격 보너스','<p>5개 재료의 중복 개수로 판정합니다. 족보는 완성 요리 등급과 공격에 모두 반영됩니다. 원페어 이상은 반복 재료의 완성 요리도 보장합니다. '+(RECIPE_LAB?'시험 규칙: 동일 재료·문양·연속 조리 숫자를 함께 노릴 수 있습니다. 중복 족보는 가장 강한 한 가지를 적용합니다. 로열 코스는 지정된 최고급 5재료 조합 4종입니다. 한 장 더 노리기는 현재 고정과 교환 한도를 반영하며 재공급 확률은 나머지 4장을 고정한 경우입니다. 최초 공급 시 같은 희귀도의 앞선 일반·중급 재료가 있으면 8% 확률로 그중 하나를 받습니다. 다시 돌리기는 기존 독립 공급 규칙입니다. 요리 희귀도는 족보와 별개이며 최고급 요리의 시작 등급은 최소 G3입니다. 아래 표는 족보 자체의 등급입니다.':'숫자·무늬 족보는 별도 시험 중입니다.')+'</p><table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).filter(([key])=>!tutorialActive||/^[0-9,]+$/.test(key)).sort((a,b)=>rankStrength(b[0])-rankStrength(a[0])).map(([key,r])=>`<tr class="${r===p?'current':''}"><td>${r[0]}</td><td>${r[2]}</td><td>G${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 다음 요리의 보너스만 2배. 수치는 시험값입니다.</p>',[['닫기',close,'wide']])};
 $('combine').onclick=()=>{if(tutorialActive&&tutorialStep<11&&tutorialStep!==4)return;let pairs=rankedMergeOptions(player);let desc='<p>같은 등급끼리 자유 합성할 수 있습니다. 재료가 정확히 이어지는 조합만 새 요리가 되고, 무관한 조합은 기존 요리 강화가 됩니다. '+(RECIPE_LAB?'G1 원재료를 호환 요리에 넣으면 등급은 그대로 유지됩니다. ':'')+'특정 이종 등급 조합은 히든입니다. '+(skipMerge?'일반 합성은 누르는 즉시 진행됩니다.':'조합을 누르면 합성 결과를 먼저 볼 수 있습니다.')+'</p><p class="small">추천 순서 · 예상 전투 효율 비교 (실제 피해는 적 위치·효과에 따라 달라집니다)</p>';if(!pairs.length){dialog('합성·특별 조합',desc+'<p>지금은 합칠 짝이 없어요. 같은 등급 요리몬을 하나 더 소환하거나 특별 조합을 찾아보세요.</p>',[['닫기',close,'wide']]);return}dialog('가능한 합성 '+pairs.length+'쌍',desc+'<div class="pairlist">'+pairs.map(({a,b,p},i)=>`<button data-pair="${i}"${p.hidden?' class="'+hiddenCueClass(player,a,b)+'"':''}>${dishArt(dish(player.board[a].id))} ${dish(player.board[a].id).name} G${player.board[a].grade} + ${dishArt(dish(player.board[b].id))} ${dish(player.board[b].id).name} G${player.board[b].grade}<small>→ ${p.hidden?'✦ 히든 발견 가능':dish(p.id).name} G${p.grade} · 보너스 +${Math.round(p.bonus*100)}%${p.hidden?'':' · 예상 효율 '+(pairs[i].delta>=0?'+':'')+pairs[i].delta+'%'}</small></button>`).join('')+'</div>',[['닫기',close,'wide']]);const epoch=dialogEpoch,owner=player,ids=pairs.map(({a,b})=>[owner.board[a]?.uid,owner.board[b]?.uid]);$('dialog').querySelectorAll('[data-pair]').forEach(btn=>btn.onclick=()=>{const n=Number(btn.dataset.pair),pair=pairs[n];if(!modal||dialogEpoch!==epoch||player!==owner||owner.status!=='live'||!pair)return;let {a,b}=pair;if(owner.board[a]?.uid!==ids[n][0]||owner.board[b]?.uid!==ids[n][1])return;close();selected=a;chooseCell(b)})};
 function paintLottery(s){
  const b=$('lotteryOpen'),visible=mode==='solo'&&!tutorialActive;
@@ -2227,7 +2280,7 @@ $('aiSpeedStart').onclick=()=>beginGame('ai',!defaultTriple);
 $('summary').onclick=()=>player.hand?$('detailsButton').click():$('rankbook').click();
 $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('summary').click()}};
 requestAnimationFrame(frame);
-</script><script src="feedback.js?v=34-r17-culinary"></script><script src="install.js?v=34-r25-play-s1"></script><script src="shop.js?v=34-r14-play-s10"></script><script>
+</script><script src="feedback.js?v=34-r17-culinary-poker15"></script><script src="install.js?v=34-r25-play-s1"></script><script src="shop.js?v=34-r14-play-s10"></script><script>
 {
 const by=id=>document.getElementById(id);
 by('deploy').onclick=()=>{const b=by('battleSetup');b.hidden=!b.hidden;by('deploy').textContent=b.hidden?'전투 준비':'전투 준비 닫기'};
