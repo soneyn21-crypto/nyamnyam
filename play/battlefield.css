@@ -416,3 +416,12 @@ body #field #grid .cell:focus-visible{outline:2px solid #063f6b;outline-offset:-
  73%{translate:0 1px;opacity:.58}
  100%{opacity:0}
 }
+
+/* Opaque battlefield backing (LAB34): retain painted layers and prevent page bleed. */
+#field {
+ background-color:#a8bc69;
+ isolation:isolate;
+}
+body[data-field-skin=garden] #field {
+ background-color:#99bc58;
+}
