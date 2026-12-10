@@ -37,7 +37,7 @@ const worldJourney=(()=>{
  }
  function missionHint(s){return mission(s.stageNo,s.levelNo);}
  // Story presentation only: no saves, rewards, timers, RNG, or combat state changes.
- const opening=[["프롤로그 · 식탁의 계약","왕국의 국경은 성벽이 아니라 열 개의 식재료 수송로였다. 왕국의 요리사는 재료에 잠든 힘을 깨워 요리몬을 소환했다. 여덟 수호자는 수송로를 지키는 계약에 서명했다.","hall.webp"],["검은 밀랍","수확제 사흘 전, 모든 수송로가 동시에 공격받았다. 습격자들의 명령서에는 하나같이 왕국의 인장이 찍혀 있었다. 누군가 내부에서 문을 열었다.","field-edge.webp"],["수호 계약","태초의 레시피가 봉인에서 사라졌다. 수호자들의 이름을 새긴 여덟 계약만 남았다. 아테나가 원정대를 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 위조 계약의 허점을 추적했다.","load.webp"],["첫 번째 단서","과수원에서 토마토 수레가 사라졌다. 도난품보다 이상한 것은 빈 수레에 남은 검은 밀랍이었다. 요리몬을 배치해 추격로를 확보하고, 누가 왕국의 인장을 사용했는지 밝혀라.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
+ const opening=[["프롤로그 · 식탁의 계약","왕국의 국경은 성벽이 아니라 열 개의 식재료 수송로였다. 왕국의 요리사는 재료에 잠든 힘을 깨워 요리몬을 소환했다. 여덟 수호자는 수송로를 지키는 계약에 서명했다.","hall.webp"],["검은 밀랍","수확제 사흘 전, 모든 수송로가 동시에 공격받았다. 습격자들의 명령서에는 하나같이 왕국의 인장이 찍혀 있었다. 누군가 내부에서 문을 열었다.","field-edge.webp"],["수호 계약","태초의 레시피가 봉인에서 사라졌다. 수호자들의 이름을 새긴 여덟 계약만 남았다. 아테나가 원정대를 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 위조 계약의 허점을 추적했다.",null],["첫 번째 단서","과수원에서 토마토 수레가 사라졌다. 도난품보다 이상한 것은 빈 수레에 남은 검은 밀랍이었다. 요리몬을 배치해 추격로를 확보하고, 누가 왕국의 인장을 사용했는지 밝혀라.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
  const storyKey='nyamnyam.play.story.v1';
  function loadStory(){try{const a=JSON.parse(localStorage.getItem(storyKey)||'[]');if(Array.isArray(a))for(const k of a)if(typeof k==='string'&&/^(opening:1|region:(?:[2-9]|10)|complete:(?:[1-9]|10))$/.test(k))seenStory.add(k)}catch{}}
  loadStory();
@@ -48,7 +48,7 @@ const worldJourney=(()=>{
   const frames=kind==='opening'?opening:kind==='complete'?[[chapter[0]+' · 해결',chapter[2],scenery[w-1]],[w===10?'새로운 모험':'다음 여정',w===10?'새로운 계약이 모습을 드러냈다.':'다음 수송로로 이어지는 단서를 확보했다.',scenery[Math.min(9,w)]]]:[[name(w),chapter[1],scenery[w-1]],['이번 임무',mission(w,1),scenery[w-1]]];
   let i=0,finished=false;const owner=s;
   const finish=()=>{if(finished||player!==owner)return;finished=true;rememberStory(key);done?.();};
-  function draw(){if(finished||player!==owner)return;const [title,caption,art]=frames[i];const next=()=>{if(i+1<frames.length){i++;draw()}else finish()};dialog(title,'<div class="storySlide"><img alt="" src="'+art+'"><p>'+caption+'</p><small>'+(i+1)+' / '+frames.length+'</small></div>',[[i+1===frames.length?'계속':'다음',next,'primary'],...(i>0?[['이전',()=>{i--;draw()}]]:[]),['건너뛰기',finish]]);}
+  function draw(){if(finished||player!==owner)return;const [title,caption,art]=frames[i];const next=()=>{if(i+1<frames.length){i++;draw()}else finish()};dialog(title,'<div class="storySlide">'+(art?'<img alt="" src="'+art+'"><small class="storyArtLabel">작전 지역 참고 이미지</small>':'<div class="storyContractTitle">여덟 수호 계약</div>')+'<p>'+caption+'</p><small>'+(i+1)+' / '+frames.length+'</small></div>',[[i+1===frames.length?'계속':'다음',next,'primary'],...(i>0?[['이전',()=>{i--;draw()}]]:[]),['건너뛰기',finish]]);}
   draw();return true;
  }
  function introSlides(s){if(s.levelNo!==1)return;storySlides(s,s.stageNo===1?'opening':'region',close);}
