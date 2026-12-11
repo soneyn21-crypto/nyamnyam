@@ -31,10 +31,10 @@ jobs:
                 let ready=false;await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
                 for(let attempt=0;attempt<15;attempt++){
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('liveContactR12'));if(body.includes('liveContactR12')){ready=true;break}}
+                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('recipeImpactR01'));if(body.includes('recipeImpactR01')){ready=true;break}}
                   await new Promise(r=>setTimeout(r,4000));
                 }
-                if(!ready){const fresh=url+(lab?'&':'?')+'v=8155e0d4';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('liveContactR12'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
+                if(!ready){const fresh=url+(lab?'&':'?')+'v=7d94faf3';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('recipeImpactR01'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
                 const boot=page.locator('#boot');if(await boot.count()){await boot.click();await boot.waitFor({state:'detached',timeout:15000})}
                 await page.locator('#guest').click();
                 const hero=await page.locator('#heroOpen').boundingBox(),food=await page.locator('#collectionOpen').boundingBox();
@@ -168,6 +168,21 @@ jobs:
                 assert.equal(await page.locator('#dialog .jokerTier').count(),3);
                 assert.equal(await page.locator('#dialog .jokerRole').count(),3);
                 console.log('LIVE OWNER UI PASS',url,JSON.stringify(newUi));
+                const skillFx=await page.evaluate(()=>{
+                  if(modal)close();tutorialActive=false;
+                  const id='ex46',r=dish(id),u={id,uid:990020,grade:5},e={uid:990021,type:'boss',hp:950,max:1000,d:.4,slow:0};
+                  const st={time:10,board:[u],enemies:[e],shots:[],zones:[]};
+                  queueHit(st,0,e,null,null,50);queuePose(st,0,u,e);extraSkill(st,0,u,e,50,false);
+                  const cue=st.shots[0].recipeCue,pose=pendingPoses.get(st)?.get(0)?.skill;
+                  showContacts($('field'),st.shots);
+                  const node=$('field').querySelector('[data-recipe-cue="burn"]');
+                  const visible=!!node&&node.getBoundingClientRect().width>=30&&getComputedStyle(node).backgroundImage.includes('impacts.webp');
+                  const dmg=e.burnDps===6&&e.hp===950;
+                  clearContacts();pendingPoses.delete(st);
+                  return {cue,pose,visible,dmg};
+                });
+                assert(skillFx.cue==='burn'&&skillFx.pose==='burn'&&skillFx.visible&&skillFx.dmg,JSON.stringify(skillFx));
+                console.log('LIVE SKILL FX PASS',url,JSON.stringify(skillFx));
                 assert.deepEqual(errors,[]);
                 await page.close();
               }
