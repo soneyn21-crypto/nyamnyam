@@ -28,12 +28,15 @@ jobs:
               page.on('pageerror',e=>errors.push(e.message));
               page.on('response',r=>{if(r.status()>=400&&['document','script','stylesheet'].includes(r.request().resourceType()))errors.push(r.status()+' '+r.url())});
               try {
-                const url='https://soneyn21-crypto.github.io/nyamnyam/play/?qa=793d43cf'+(recipeLab?'&recipeLab=1':'');
-                const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
-                if(!response?.ok())throw Error('HTTP '+response?.status());
-                const html=await response.text();
-                console.log('PATCH_MARKERS',html.includes('function protectedMerge'),html.includes('function battleAdvice'));
-                console.log('LIVE_REV',html.includes('box._hand===s.hand'),html.includes('function paintPokerChaseActions'));if(!html.includes('box._hand===s.hand'))throw Error('Latest Pages revision not yet served');
+                let url,html='';
+                for(let attempt=0;attempt<12;attempt++){
+                  url='https://soneyn21-crypto.github.io/nyamnyam/play/?qa=ba328c6a-'+attempt+(recipeLab?'&recipeLab=1':'');
+                  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+                  if(response?.ok()){html=await response.text();if(html.includes('function pinnedRecipePlan'))break;}
+                  await new Promise(r=>setTimeout(r,5000));
+                }
+                if(!html.includes('function pinnedRecipePlan'))throw Error('Latest Pages revision not yet served');
+                console.log('LIVE_REV goal planner served',url);
                 await page.locator('#guest').click({timeout:20000});
                 await page.locator('#tutorialStart').click();
                 await page.locator('#quickDraw').click();
@@ -49,6 +52,8 @@ jobs:
                   const sample=await page.evaluate(()=>{tutorialActive=false;const cases=[[0,0,3,1,10],[3,3,4,5,27],[3,3,4,4,4],[0,3,1,10,2],[15,16,17,0,10]];const actual=cases.map(rankKey);const test={hand:[0,0,0,1,8],hold:[0,1,2,3],coins:50,wave:1,status:'live',economy:'kill',extraReroll:0,rerollCount:0};return {actual,plans:pokerChasePlans(test)};});
                   if(sample.actual.join(',')!=='pairStraight,pairFlush,fullFlush,fourStep,royal'||!sample.plans.some(p=>p.key==='4,1'&&p.slot===4))throw Error('Rank/hold assertion '+JSON.stringify(sample));
                   console.log('POKER15 PASS',JSON.stringify(sample));
+                  const target=await page.evaluate(()=>{const r={id:'qa',need:[15,16,17,0,10]},s={hand:[15,16,17,3,4],hold:[],coins:50,wave:1,status:'live',economy:'kill',extraReroll:0,rerollCount:0};const p=pinnedRecipePlan(s,r);return {p,ok:!!p?.spin&&p.spin.draws===2&&applyGoalHold(s,r,p.spin.hold)&&s.coins===50};});
+                  if(!target.ok)throw Error('Goal planner assertion '+JSON.stringify(target));console.log('GOAL PASS',JSON.stringify(target));
                 }
               } catch(e) {failures++;console.error('FAIL',recipeLab,e.message);}
               if(errors.length){failures++;console.error('PAGE ERRORS',errors);}
