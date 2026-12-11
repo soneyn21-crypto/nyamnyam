@@ -154,8 +154,9 @@ function showContacts(field,hits){
   const el=document.createElement('span');
   if(q.chefCue){el.dataset.contactCue=q.chefCue;el.dataset.contactBoss=q.enemy.type==='boss'?'1':'0';}
   el.style.scale=String(.84+impactMix.spark*.01);
-  el.className='contactBurst '+(q.chefCue==='anubis'?'gold single':q.style+' '+q.cadence)+(q.enemy.type==='boss'?' big':'');
-  if(q.grade>=4&&!q.chefCue)el.classList.add('highGradeContact');
+  const visual=!q.chefCue&&q.recipeCue&&q.recipeVisual?q.recipeVisual:q;
+  el.className='contactBurst '+(q.chefCue==='anubis'?'gold single':visual.style+' '+visual.cadence)+(q.enemy.type==='boss'?' big':'');
+  if(visual.grade>=4&&!q.chefCue)el.classList.add('highGradeContact');
   if(q.recipeCue&&!q.chefCue){el.classList.add('recipeSkillContact');el.dataset.recipeCue=q.recipeCue;}
   if(['loki','midas','chronos','pandora','anansi'].includes(q.chefCue)){el.classList.add('strategyContact');el.dataset.heroCue=q.chefCue;}
   el.setAttribute('aria-hidden','true');
