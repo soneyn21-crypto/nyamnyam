@@ -1800,13 +1800,16 @@ function maybeJoker(){if(modal||ended||!player||player.status!=='live')return;le
  const title=j.title.slice(j.title.indexOf(' ')+1);
  return [jokerChoiceArt(j.id)+'<b>'+title+'</b><span class="small">'+j.desc+'</span><span class="jokerSelectLabel">선택</span>',()=>{
   if(player.offer!==offer)return;
+  const coinsBefore=player.coins;
   if(!applyJoker(player,j.id)){
    close();maybeJoker();return;
   }
-  jokerNotice={text:title+' 적용',until:performance.now()+1550};
+  const actualCoin=['coins','riskCoin'].includes(j.id)?player.coins-coinsBefore:null;
+  const receipt=actualCoin===null?title+' 적용 · '+j.desc:title+' · 실제 획득 '+actualCoin+'코인'+(actualCoin===0?' (보유 상한)':'')+(j.id==='riskCoin'?' · 공격 피해 −20% (10초)':'');
+  jokerNotice={text:actualCoin===null?title+' 적용':receipt,until:performance.now()+1550};
   close();
   eventAccent($('jokerstatus'),[{filter:'brightness(1.4)',boxShadow:'0 0 8px #ffbd3d'},{filter:'none',boxShadow:'none'}],470);
-  $('cookreceipt').textContent=title+' 적용 · '+j.desc;
+  $('cookreceipt').textContent=receipt;
   maybeJoker();showArrival();
   chime(660,.24,12,988);
  }];
@@ -2289,7 +2292,7 @@ function openRecipeBook(){
  more.onclick=()=>{page+=24;redraw(false)};redraw();
 }
 
-$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog(tutorialActive?'포커 족보 · 연습':'포커 족보 15종 · 실제 공격 보너스',(tutorialActive?'<p>연습에서는 기본 족보 7종을 사용합니다. 실전에서는 15종으로 확장됩니다.</p>':'<p>재료의 중복·문양·조리 숫자로 판정 · 가장 높은 족보 하나 적용</p>')+'<table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).filter(([key])=>!tutorialActive||/^[0-9,]+$/.test(key)).sort((a,b)=>rankStrength(b[0])-rankStrength(a[0])).map(([key,r])=>`<tr class="${r===p?'current':''}"><td>${r[0]}</td><td>${r[2]}</td><td>G${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 족보 공격 보너스만 2배. 로열 코스는 최고급 지정 재료 5종 조합.</p>',[['닫기',close,'wide']])};
+$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog(tutorialActive?'포커 족보 · 연습':'포커 족보 15종 · 실제 공격 보너스',(tutorialActive?'<p>연습에서는 기본 족보 7종을 사용합니다. 실전에서는 15종으로 확장됩니다.</p>':'<p>재료의 중복·문양·조리 숫자로 판정 · 가장 높은 족보 하나 적용</p>')+'<table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).filter(([key])=>!tutorialActive||/^[0-9,]+$/.test(key)).sort((a,b)=>rankStrength(b[0])-rankStrength(a[0])).map(([key,r])=>`<tr class="${r===p?'current':''}"><td>${r[0]}</td><td>${r[2]}</td><td>G${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 족보 공격 보너스만 2배. 로열 코스는 최고급 지정 재료 5종 조합.</p><p class="small">표의 G는 조리 기준입니다. 원재료는 족보와 관계없이 G1입니다.</p>'+(tutorialActive?'':'<p class="small">카드 이름 옆 문양·숫자(1~5)가 족보 기준입니다. 희귀도 숫자(1·2·4·7)는 별도입니다.</p>')+'',[['닫기',close,'wide']])};
 
 function paintLottery(s){
  const b=$('lotteryOpen'),visible=mode==='solo'&&!tutorialActive;
