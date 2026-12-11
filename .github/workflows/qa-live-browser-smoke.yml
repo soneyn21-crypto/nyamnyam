@@ -38,7 +38,7 @@ jobs:
                   await page.emulateMedia({reducedMotion:motion});
                   const result=await page.evaluate(async()=>{
                     const colors={area:'255, 228, 161',burn:'255, 113, 44',zone:'144, 232, 255',mark:'212, 166, 255',pierce:'229, 244, 255',burst:'255, 189, 85',boss:'255, 189, 85',chain:'255, 224, 113'};
-                    let checks=0,errors=[];const field=document.querySelector('#field');const test=document.createElement('div');field.append(test);
+                    let checks=0,errors=[];const field=document.querySelector('#field');for(let n=field;n&&n!==document.body;n=n.parentElement)n.hidden=false;const home=document.querySelector('#homeScreen');if(home)home.hidden=true;const test=document.createElement('div');field.append(test);
                     for(const style of ['gold','ice','ember'])for(const cue of Object.keys(colors))for(const grade of [1,4]){
                       const e=document.createElement('span');e.className='contactBurst '+style+' single recipeSkillContact'+(grade>=4?' highGradeContact':'');e.dataset.recipeCue=cue;test.append(e);
                       const a=e.getAnimations()[0];if(a){a.pause();const dur=a.effect.getTiming().duration;for(const t of [0,.1,.2,.33,.47,.6,.8,.95]){a.currentTime=dur*t;const filter=getComputedStyle(e).filter;checks++;if(!filter.includes(colors[cue]))errors.push({style,cue,grade,t,filter})}}else{checks++;if(!getComputedStyle(e).filter.includes(colors[cue]))errors.push({cue,error:'no animation'})}
@@ -51,13 +51,12 @@ jobs:
                   assert.deepEqual(result.errors,[]);assert(result.css);rows.push({motion,checks:result.checks});
                 }
                 const layout=await page.evaluate(()=>{
-                  const d=document.querySelector('#dialog'),o=d.querySelector('.options');
-                  if(!o)return null;d.classList.add('jokerchoice');o.replaceChildren();
+                  const d=document.querySelector('#dialog');for(let n=d;n&&n!==document.body;n=n.parentElement)n.hidden=false;let o=d.querySelector('.options');if(!o){o=document.createElement('div');o.className='options';d.append(o)}d.classList.add('jokerchoice');o.replaceChildren();
                   const widths=[];
                   for(const n of [3,4]){o.replaceChildren(...Array.from({length:n},()=>document.createElement('button')));widths.push({n,columns:getComputedStyle(o).gridTemplateColumns});}
                   return widths;
                 });
-                if(layout)for(const x of layout)assert.equal(x.columns.trim().split(/\s+/).length,x.n);
+                assert(layout);for(const x of layout)assert.equal(x.columns.trim().split(/\s+/).length,x.n);
                 console.log('LIVE CSS PASS',viewport,rows,JSON.stringify(layout));
                 await page.close();
               }
