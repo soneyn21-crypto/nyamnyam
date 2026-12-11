@@ -393,6 +393,15 @@ function spinStrip(slot,food,index,result,ms){
   ],{duration:ms,fill:'forwards'});
 }
 // Keep the callout outside the summary, whose HTML is replaced by render().
+function rankVisualGroups(h){
+  const key=rankKey(h),indices=h.map((_,i)=>i);
+  if(['straightFlush','royal','flush','straight','fourStep','pairStraight','pairFlush','fullFlush'].includes(key)){
+    if(['straightFlush','straight','fourStep','pairStraight'].includes(key))indices.sort((a,b)=>INGREDIENT_STEP[h[a]]-INGREDIENT_STEP[h[b]]||a-b);
+    if(key==='fourStep')return [indices.filter((i,k)=>!k||INGREDIENT_STEP[h[i]]!==INGREDIENT_STEP[h[indices[k-1]]])];
+    return [indices];
+  }
+  return [...new Set(h)].map(n=>indices.filter(i=>h[i]===n)).filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
+}
 function announceRank(level,h,still){
   const row=document.getElementById('jokerstatus')?.parentElement;
   if(!row)return;
@@ -409,7 +418,7 @@ function announceRank(level,h,still){
   faces.setAttribute('aria-hidden','true');
   stamp.append(faces);
   row.prepend(stamp);
-  const groups=[...new Set(h)].map(n=>h.filter(x=>x===n)).filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
+  const groups=rankVisualGroups(h).map(g=>g.map(i=>h[i]));
   const accents=[[],[0,62],[0,48,145,193],[0,52,104],[0,40,80,145,225],[0,48,96,144],[0,45,90,135,180]][level];
   let i=0;
   for(const group of groups){
@@ -423,7 +432,7 @@ function announceRank(level,h,still){
         {opacity:0,transform:'translateY(-5px) scale(.65)'},
         {opacity:1,transform:'translateY(1px) scale(1.16)',offset:.5},
         {opacity:1,transform:'none'}
-      ],{duration:185,delay:accents[i++],fill:'backwards'});
+      ],{duration:185,delay:accents[i++]??accents[accents.length-1]??0,fill:'backwards'});
     }
   }
   if(!still){
@@ -469,7 +478,7 @@ function revealHand(){
   silenceReels();
   const h=player.hand;if(!h)return;
   const key=rankKey(h);const level=({straight:2,flush:3,royal:5,straightFlush:5,fourStep:1,pairStraight:2,pairFlush:3,fullFlush:4})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
-  const groups=[...new Set(h)].map(x=>slots.filter((_,j)=>h[j]===x)).filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
+  const groups=rankVisualGroups(h).map(g=>g.map(i=>slots[i]));
   // Exchange mutates one position in place. A draw/reroll replaces the array.
   const exchanging=previousHand===h && previousValues.some((value,i)=>value!==h[i]);
   const moving=slots.filter((_,j)=>!player.hold.includes(j)&&(!exchanging||previousValues[j]!==h[j]));
