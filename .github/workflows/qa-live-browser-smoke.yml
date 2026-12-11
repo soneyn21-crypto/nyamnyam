@@ -29,12 +29,12 @@ jobs:
                 await page.addInitScript(()=>localStorage.setItem('nyamnyam.play.tutorial.v1','done'));
                 const url='https://soneyn21-crypto.github.io/nyamnyam/play/'+(lab?'?recipeLab=1':'');
                 let ready=false;await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
-                for(let attempt=0;attempt<3;attempt++){
+                for(let attempt=0;attempt<15;attempt++){
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('POKER15_DEFAULT_R01'));if(body.includes('POKER15_DEFAULT_R01')){ready=true;break}}
+                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('원재료는 족보와 관계없이 G1'));if(body.includes('원재료는 족보와 관계없이 G1')){ready=true;break}}
                   await new Promise(r=>setTimeout(r,4000));
                 }
-                if(!ready){const fresh=url+(lab?'&':'?')+'v=13d985fc';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('POKER15_DEFAULT_R01'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
+                if(!ready){const fresh=url+(lab?'&':'?')+'v=72266db3';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('원재료는 족보와 관계없이 G1'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
                 const boot=page.locator('#boot');if(await boot.count()){await boot.click();await boot.waitFor({state:'detached',timeout:15000})}
                 await page.locator('#guest').click();
                 await page.locator('#deploy').click();
@@ -62,6 +62,14 @@ jobs:
                 assert(await page.locator('.ranktable').getByText('스트레이트 플러시',{exact:true}).isVisible());
                 assert(await page.locator('.ranktable tr.current').innerText().then(t=>t.includes('페어 스트레이트')));
                 console.log('LIVE POKER15 PASS',url,JSON.stringify(result),'visible rows=15');
+                assert(await page.locator('#dialog').innerText().then(t=>t.includes('원재료는 족보와 관계없이 G1')&&t.includes('희귀도 숫자')));
+                await page.getByRole('button',{name:'닫기',exact:true}).click();
+                await page.evaluate(()=>{player.coins=995;player.offer={event:{id:'first',label:'검수'},choices:[JOKERS.find(j=>j.id==='coins')]};maybeJoker()});
+                await page.getByRole('button',{name:/주방 지원금/}).click();
+                assert(await page.locator('#cookreceipt').innerText().then(t=>t.includes('실제 획득 4코인')));
+                assert.equal(await page.evaluate(()=>player.coins),999);
+                console.log('LIVE COPY PASS',url,'raw G1 clarification and capped actual receipt');
+
                 assert.deepEqual(errors,[]);
                 await page.close();
               }
