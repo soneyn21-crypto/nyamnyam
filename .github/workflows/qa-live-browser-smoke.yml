@@ -30,15 +30,30 @@ jobs:
               try {
                 let url,html='';
                 for(let attempt=0;attempt<12;attempt++){
-                  url='https://soneyn21-crypto.github.io/nyamnyam/play/?qa=6a044add-'+attempt+(recipeLab?'&recipeLab=1':'');
+                  url='https://soneyn21-crypto.github.io/nyamnyam/play/?qa=de497d4f-'+attempt+(recipeLab?'&recipeLab=1':'');
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){html=await response.text();if(html.includes('function rerollRankOdds'))break;}
+                  if(response?.ok()){html=await response.text();if(html.includes('compactKitchenNoFullMerge')&&html.includes('battleSettingsCloseR02'))break;}
                   await new Promise(r=>setTimeout(r,5000));
                 }
-                if(!html.includes('function rerollRankOdds'))throw Error('Latest Pages revision not yet served');
+                if(!(html.includes('compactKitchenNoFullMerge')&&html.includes('battleSettingsCloseR02')))throw Error('Latest Pages revision not yet served');
                 console.log('LIVE_REV goal planner served',url);
                 await page.locator('#guest').click({timeout:20000});
                 await page.locator('#tutorialStart').click();
+                if(await page.locator('#combine').count())throw Error('Obsolete full merge button still exists');
+                const stateBefore=await page.evaluate(()=>JSON.stringify([player.coins,player.hand,player.board,player.time,paused]));
+                for(const how of ['return','x','backdrop','escape']){
+                  await page.locator('#matchMenu').click();
+                  if(!await page.locator('#dialog .dialogDismiss').isVisible())throw Error('Missing X');
+                  if(how==='return')await page.getByRole('button',{name:'전투로 돌아가기',exact:true}).click();
+                  if(how==='x')await page.locator('#dialog .dialogDismiss').click();
+                  if(how==='backdrop')await page.mouse.click(1,1);
+                  if(how==='escape')await page.keyboard.press('Escape');
+                  await page.waitForFunction(()=>document.querySelector('#overlay').hidden,{},{timeout:4000});
+                  const after=await page.evaluate(()=>JSON.stringify([player.coins,player.hand,player.board,player.time,paused]));
+                  if(stateBefore!==after||!await page.locator('#homeScreen').isHidden())throw Error('Settings changed the current match: '+how);
+                }
+                console.log('SETTINGS PASS return/x/backdrop/escape; unchanged match; no full merge button');
+
                 await page.locator('#quickDraw').click();
                 await page.locator('#recipes button.recipe[data-practice-target]').first().click({timeout:8000});
                 await page.waitForFunction(()=>document.querySelector('#cookreceipt')?.textContent.includes('G'),{},{timeout:10000});
