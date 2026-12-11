@@ -28,12 +28,12 @@ jobs:
               page.on('pageerror',e=>errors.push(e.message));
               page.on('response',r=>{if(r.status()>=400&&['document','script','stylesheet'].includes(r.request().resourceType()))errors.push(r.status()+' '+r.url())});
               try {
-                const url='https://soneyn21-crypto.github.io/nyamnyam/play/'+(recipeLab?'?recipeLab=1':'');
+                const url='https://soneyn21-crypto.github.io/nyamnyam/play/?qa=793d43cf'+(recipeLab?'&recipeLab=1':'');
                 const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
                 if(!response?.ok())throw Error('HTTP '+response?.status());
                 const html=await response.text();
                 console.log('PATCH_MARKERS',html.includes('function protectedMerge'),html.includes('function battleAdvice'));
-                if(!html.includes('function paintPokerChaseActions'))throw Error('Deployed HTML missing actionable chase');
+                console.log('LIVE_REV',html.includes('box._hand===s.hand'),html.includes('function paintPokerChaseActions'));if(!html.includes('box._hand===s.hand'))throw Error('Latest Pages revision not yet served');
                 await page.locator('#guest').click({timeout:20000});
                 await page.locator('#tutorialStart').click();
                 await page.locator('#quickDraw').click();
