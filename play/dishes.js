@@ -134,16 +134,25 @@ function showContacts(field,hits){
  const chosen=special.slice(0,limit),space=limit-chosen.length;if(space>0)chosen.push(...hits.filter(q=>!q.chefCue).slice(-space));
  for(const q of chosen){
   const id=q.enemy.uid;
-  contacts.get(id)?.remove();
-  contacts.delete(id);
+  const previous=contacts.get(id);
+  // Ordinary hits still show damage/HP, but cannot truncate an active skill.
+  if(previous?.dataset.contactCue&&!q.chefCue)continue;
+  if(previous){previous.remove();contacts.delete(id);}
   if(contacts.size>=limit){
-   const first=contacts.keys().next().value;
-   contacts.get(first).remove();
-   contacts.delete(first);
+   let victim;
+   for(const [k,n] of contacts){if(!n.dataset.contactCue){victim=k;break}}
+   if(victim===undefined&&q.chefCue){
+    for(const [k,n] of contacts){if(n.dataset.contactBoss!=='1'){victim=k;break}}
+    if(victim===undefined&&q.enemy.type==='boss')victim=contacts.keys().next().value;
+   }
+   if(victim===undefined)continue;
+   contacts.get(victim).remove();
+   contacts.delete(victim);
   }
   const el=document.createElement('span');
+  if(q.chefCue){el.dataset.contactCue=q.chefCue;el.dataset.contactBoss=q.enemy.type==='boss'?'1':'0';}
   el.style.scale=String(.84+impactMix.spark*.01);
-  el.className='contactBurst '+q.style+' '+q.cadence+(q.enemy.type==='boss'?' big':'');
+  el.className='contactBurst '+(q.chefCue==='anubis'?'gold single':q.style+' '+q.cadence)+(q.enemy.type==='boss'?' big':'');
   if(['loki','midas','chronos','pandora','anansi'].includes(q.chefCue)){el.classList.add('strategyContact');el.dataset.heroCue=q.chefCue;}
   el.setAttribute('aria-hidden','true');
   el.style.left=q.x+'%';
