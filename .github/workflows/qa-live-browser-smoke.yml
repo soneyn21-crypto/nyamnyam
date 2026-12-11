@@ -31,10 +31,10 @@ jobs:
                 let ready=false;await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
                 for(let attempt=0;attempt<15;attempt++){
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('uiConventionsR01'));if(body.includes('uiConventionsR01')){ready=true;break}}
+                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('function practiceCarrotHeld(s)'));if(body.includes('function practiceCarrotHeld(s)')){ready=true;break}}
                   await new Promise(r=>setTimeout(r,4000));
                 }
-                if(!ready){const fresh=url+(lab?'&':'?')+'v=243b6b17';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('uiConventionsR01'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
+                if(!ready){const fresh=url+(lab?'&':'?')+'v=5c589352';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('function practiceCarrotHeld(s)'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
                 const boot=page.locator('#boot');if(await boot.count()){await boot.click();await boot.waitFor({state:'detached',timeout:15000})}
                 await page.locator('#guest').click();
                 await page.locator('#deploy').click();
@@ -138,6 +138,14 @@ jobs:
                 await page.locator('#dialog').getByRole('button',{name:'다시 하기',exact:true}).click();
                 assert(await page.evaluate(()=>player.cooks===0&&player.board.every(x=>x===null)));
                 console.log('LIVE RETRY PASS',url,'restart confirm and cancellation');
+                const practice=await page.evaluate(()=>{
+                  tutorialActive=true;tutorialStep=6;player.hand=[3,3,1,7,10];player.hold=[2];player.coins=60;player.rerollCount=0;
+                  practiceHold(player);const wrong=tutorialStep===6;player.hold=[0,2];practiceHold(player);const right=tutorialStep===7;
+                  player.hold=[2];const coins=player.coins,blocked=!reroll(player)&&player.coins===coins;
+                  player.hold=[0,2];const ok=reroll(player)&&tutorialStep===8&&player.hand[0]===3&&player.hand[2]===1;
+                  return {wrong,right,blocked,ok};
+                });
+                assert(Object.values(practice).every(Boolean),JSON.stringify(practice));console.log('LIVE PRACTICE PASS',url,JSON.stringify(practice));
                 assert.deepEqual(errors,[]);
                 await page.close();
               }
