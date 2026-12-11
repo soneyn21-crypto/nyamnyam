@@ -31,10 +31,10 @@ jobs:
                 let ready=false;await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
                 for(let attempt=0;attempt<15;attempt++){
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('const burnUntil=e.burnUntil||0,burnDt='));if(body.includes('const burnUntil=e.burnUntil||0,burnDt=')){ready=true;break}}
+                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('rankArtR03Responsive'));if(body.includes('rankArtR03Responsive')){ready=true;break}}
                   await new Promise(r=>setTimeout(r,4000));
                 }
-                if(!ready){const fresh=url+(lab?'&':'?')+'v=d6d7f8c8';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('const burnUntil=e.burnUntil||0,burnDt='),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
+                if(!ready){const fresh=url+(lab?'&':'?')+'v=d4057a4f';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('rankArtR03Responsive'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
                 const boot=page.locator('#boot');if(await boot.count()){await boot.click();await boot.waitFor({state:'detached',timeout:15000})}
                 await page.locator('#guest').click();
                 await page.locator('#deploy').click();
@@ -83,6 +83,24 @@ jobs:
                 });
                 assert(Math.abs(burn.first-24)<1e-7&&Math.abs(burn.total-36)<1e-7&&burn.owner===990002&&burn.expired,JSON.stringify(burn));
                 console.log('LIVE BURN PASS',url,JSON.stringify(burn));
+                const art=await page.evaluate(async()=>{
+                  const hands=[[0,0,3,1,10],[1,1,2,7,8],[3,3,4,4,4],[0,3,1,10,2],[3,5,12,14,17],[15,16,17,0,10]];
+                  const results=hands.map(h=>({rank:rankKey(h),slots:rankVisualGroups(h).flat().length}));
+                  const ids=[...Object.keys(foodEvolutionFrames),...Object.keys(foodEvolutionSolo),...Object.keys(foodEvolutionR05)].filter(id=>RECIPE_LAB||!['ramen','pantry24','pantry27'].includes(id));
+                  const files=new Set();
+                  for(const id of ids)for(const grade of [2,3,6]){
+                    const html=foodEvolutionArt(id,grade);
+                    const m=html?.match(/background-image:url\(([^)]+)\)/);
+                    if(!m)throw Error('Missing art '+id);files.add(m[1]);
+                  }
+                  for(const x of ['pieces.webp','ingredients-r01.webp','dishes.webp','guardian-actions.webp','actor-b2.webp','actor-b3.webp','actor-c2.webp','actor-c3.webp','actor-d2.webp','actor-d3.webp','field-orchard.webp','field-edge.webp','field-2.webp','field-3.webp','field-4.webp','field-5.webp','field-6.webp','field-7.webp','field-8.webp','field-9.webp','field-10.webp'])files.add(x);
+                  const images=await Promise.all([...files].map(async name=>{const i=new Image();i.src=name;try{await i.decode();return {name,w:i.naturalWidth,h:i.naturalHeight}}catch{return {name,w:0,h:0}}}));
+                  const missing=images.filter(x=>!x.w||!x.h);
+                  const previews=RECIPE_POOL.filter(r=>dishArt(r).includes('recipeIngredientPreview')&&!foodEvolutionArt(r.id,2)).map(r=>r.id);
+                  return {results,ids:ids.length,images:images.length,missing,previewCount:previews.length,royal:previews.filter(id=>/^ex4[5-8]$/.test(id))};
+                });
+                assert.deepEqual(art.results.map(x=>x.slots),[5,5,5,4,5,5]);assert.deepEqual(art.missing,[]);
+                console.log('LIVE ART PASS',url,JSON.stringify(art));
                 assert.deepEqual(errors,[]);
                 await page.close();
               }
