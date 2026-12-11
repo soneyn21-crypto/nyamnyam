@@ -2350,21 +2350,27 @@ function recipeBrowserRows(list,hand,query,role,readyOnly){
 function openRecipeBook(){
  const owner=player,hand=$('homeScreen').hidden?owner?.hand:null,list=[...RECIPE_POOL,...PANTRY];
  const roles=[...new Set(list.map(r=>r.role))];
- const controls='<div class="recipeFilters"><input type="search" id="recipeSearch" aria-label="요리 또는 재료 검색" placeholder="요리·재료 검색"><select id="recipeRole" aria-label="전투 역할"><option value="">전체 역할</option>'+roles.map(r=>'<option value="'+r+'">'+roleName(r)+'</option>').join('')+'</select><div class="recipeFilterToggles">'+(hand?'<label><input id="recipeReadyOnly" type="checkbox"> 지금 조리 가능</label>':'')+'<span id="recipeCount" class="recipeCount" role="status"></span></div></div>';
- dialog('레시피북 · '+list.length+'종','<p class="featureGuideHint">요리 이름이나 재료 검색 → 필요한 재료 확인!</p>'+controls+'<details><summary>조리 및 수호 요리몬 안내</summary><p>주요 재료가 맞으면 조리할 수 있습니다. 반복 재료는 기초 조리로 완성되며 요리 희귀도와 전투 등급은 별개입니다.</p>'+guardianGuide()+'</details><div id="recipeResults" class="recipesall"></div><button id="recipeMore" type="button" hidden>더 보기</button>',[['힌트 '+(showHints?'끄기':'켜기'),()=>{showHints=!showHints;close()}],['닫기',close]]);
+ const controls='<div class="recipeFilters"><input type="search" id="recipeSearch" aria-label="요리 또는 재료 검색" placeholder="요리·재료 검색"><select id="recipeRole" aria-label="전투 역할"><option value="">전체 역할</option>'+roles.map(r=>'<option value="'+r+'">'+roleName(r)+'</option>').join('')+'</select><div class="recipeFilterToggles">'+(hand?'<label><input id="recipeReadyOnly" type="checkbox"> 재료 충족만 보기</label>':'')+'<span id="recipeCount" class="recipeCount" role="status"></span></div></div>';
+ dialog('레시피북 · '+list.length+'종','<p class="featureGuideHint">요리·재료 검색 · 재료 충족은 현재 손패 기준입니다. 전장 빈칸·전투 상태·연습 단계에 따라 실제 조리는 제한될 수 있어요.</p>'+controls+'<details><summary>조리 및 수호 요리몬 안내</summary><p>주요 재료가 맞으면 조리할 수 있습니다. 반복 재료는 기초 조리로 완성되며 요리 희귀도와 전투 등급은 별개입니다.</p>'+guardianGuide()+'</details><div id="recipeResults" class="recipesall"></div><button id="recipeMore" type="button" hidden>더 보기</button>',[['힌트 '+(showHints?'끄기':'켜기'),()=>{showHints=!showHints;close()}],['닫기',close]]);
  const epoch=dialogEpoch,search=$('recipeSearch'),role=$('recipeRole'),only=$('recipeReadyOnly'),box=$('recipeResults'),more=$('recipeMore');let page=24;
  const current=()=>modal&&dialogEpoch===epoch&&player===owner;
  function redraw(resetPage=true){
   if(!current())return;
   if(resetPage)page=24;
   const rows=recipeBrowserRows(list,hand,search.value,role.value,!!only?.checked);
-  $('recipeCount').textContent=rows.length+'종'+(hand?' · 조리 가능 '+rows.filter(x=>!x.missing).length+'종':'');
-  box.innerHTML=rows.slice(0,page).map(({r,missing})=>'<div data-ready="'+(hand&&missing===0?'yes':'no')+'"><b>'+dishArt(r)+' '+r.name+recipeRarityLabel(r)+'</b><small>'+shownNeeds(r)+'</small><small>'+stage(r)+' · '+roleName(r.role)+'</small><small>'+trait(r,{economy})+'</small>'+(hand?'<small>'+(missing===0?'재료 충족':missing+'개 부족')+'</small>':'')+'<button type="button" data-pin="'+r.id+'">'+(pinned===r.id?'목표 해제':'목표 지정')+'</button></div>').join('');
+  const start07=resetPage?0:Math.max(0,page-24),end07=Math.min(page,rows.length),focus07=!resetPage&&document.activeElement===more;
+  $('recipeCount').textContent=rows.length+'종'+(hand?' · 재료 충족 '+rows.filter(x=>!x.missing).length+'종':'');
+  const markup07=rows.slice(start07,end07).map(({r,missing})=>'<div data-ready="'+(hand&&missing===0?'yes':'no')+'"><b>'+dishArt(r)+' '+r.name+recipeRarityLabel(r)+'</b><small>'+shownNeeds(r)+'</small><small>'+stage(r)+' · '+roleName(r.role)+'</small><small>'+trait(r,{economy})+'</small>'+(hand?'<small>'+(missing===0?'재료 충족':missing+'개 부족')+'</small>':'')+'<button type="button" data-pin="'+r.id+'">'+(pinned===r.id?'목표 해제':'목표 지정')+'</button></div>').join('');
+  if(resetPage)box.innerHTML=markup07;
+  else if(markup07)box.insertAdjacentHTML('beforeend',markup07);
   if(!rows.length)box.textContent='조건에 맞는 요리가 없습니다.';
   more.hidden=page>=rows.length;
+  more.textContent='더 보기'+(more.hidden?'':' · '+Math.min(24,rows.length-page)+'종');
+  if(focus07){const first07=box.children[start07]?.querySelector('button[data-pin]');if(first07)first07.focus();else if(more.hidden)search.focus()}
  }
  search.oninput=()=>redraw();role.onchange=()=>redraw();if(only)only.onchange=()=>redraw();
- more.onclick=()=>{page+=24;redraw(false)};redraw();
+ box.onclick=e=>{const b=e.target.closest?.('[data-pin]');if(!current()||!b||!box.contains(b)||b.disabled||b.closest('[hidden]')||!list.some(r=>r.id===b.dataset.pin))return;pinned=pinned===b.dataset.pin?null:b.dataset.pin;if(pinned)showHints=true;close()};
+ more.onclick=()=>{if(!current()||more.hidden)return;page+=24;redraw(false)};redraw();
 }
 
 $('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog(tutorialActive?'포커 족보 · 연습':'포커 족보 15종 · 실제 공격 보너스',(tutorialActive?'<p>연습에서는 기본 족보 7종을 사용합니다. 실전에서는 15종으로 확장됩니다.</p>':'<p>재료의 중복·문양·조리 숫자로 판정 · 가장 높은 족보 하나 적용</p>')+'<table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).filter(([key])=>!tutorialActive||/^[0-9,]+$/.test(key)).sort((a,b)=>rankStrength(b[0])-rankStrength(a[0])).map(([key,r])=>`<tr class="${r===p?'current':''}"><td>${r[0]}</td><td>${r[2]}</td><td>G${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 족보 공격 보너스만 2배. 로열 코스는 최고급 지정 재료 5종 조합.</p><p class="small">표의 G는 조리 기준입니다. 원재료는 족보와 관계없이 G1입니다.</p>'+(tutorialActive?'':'<p class="small">카드 이름 옆 문양·숫자(1~5)가 족보 기준입니다. 희귀도 숫자(1·2·4·7)는 별도입니다.</p>')+'',[['닫기',close,'wide']])};
@@ -2433,7 +2439,6 @@ const nativeSettings=$('settingsSheet');nativeSettings.addEventListener('click',
 let dismissPointer=null;const overlayEl=$('overlay');overlayEl.addEventListener('pointerdown',e=>{dismissPointer=e.target===overlayEl&&modal?{id:e.pointerId,epoch:dialogEpoch}:null});overlayEl.addEventListener('pointercancel',()=>{dismissPointer=null});overlayEl.addEventListener('click',e=>{const p=dismissPointer;dismissPointer=null;if(e.target===overlayEl&&p&&p.epoch===dialogEpoch&&modal&&$('dialog').dataset.safeDismiss==='yes'){e.preventDefault();e.stopPropagation();close()}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&$('dialog').dataset.safeDismiss==='yes'&&!document.querySelector('dialog[open]')){e.preventDefault();close()}});
 $('chefCast').onclick=()=>{if(!playing||paused||modal||ended)return;if(player.chef?.id==='loki'){openLokiForge();return}if(strategyHero(player.chef?.id)){strategyOpen();return}if(chefRequest(player))render()};
 $('inspect').onclick=()=>{let u=player.board[selected];if(!u)return;let r=dish(u.id);dialog(foodMonsterName(u.id,u.grade)+' G'+u.grade,`<div class=inspectActor>${resultArt(r,u.grade)}</div><p>원본 요리 · ${r.name}${recipeRarityLabel(r)}</p><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p><p>공격 간격: ${unitInterval(r,player,u).toFixed(2)}초 (현재 재료·영웅 효과 포함) · ${rangeClass(u)} · 사거리 ${unitRange(u)} / 전장 폭 100 (광역·연쇄 추가타는 사거리 밖에도 닿을 수 있어요)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${recipeBasePower(r)} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 유닛 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p><p class="small">${u.rankName}</p>`,[['닫기',close,'wide']])};
-$('dialog').addEventListener('click',e=>{let b=e.target.closest('[data-pin]');if(b){pinned=pinned===b.dataset.pin?null:b.dataset.pin;if(pinned)showHints=true;close();}});
 function battleClockActive(){return !document.hidden&&$('homeScreen').hidden&&playing&&!paused&&!modal&&!$('settingsSheet').open&&!ended&&!matchMedia('(orientation:portrait)').matches}
 function clearBattleClock(){prev=0;acc=0;displayClock=0}
 const autoInput={last:-Infinity,pointers:new Set()};
