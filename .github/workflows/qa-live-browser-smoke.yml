@@ -31,12 +31,15 @@ jobs:
                 let ready=false;await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
                 for(let attempt=0;attempt<15;attempt++){
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('function practiceCarrotHeld(s)'));if(body.includes('function practiceCarrotHeld(s)')){ready=true;break}}
+                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('liveContactR12'));if(body.includes('liveContactR12')){ready=true;break}}
                   await new Promise(r=>setTimeout(r,4000));
                 }
-                if(!ready){const fresh=url+(lab?'&':'?')+'v=5c589352';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('function practiceCarrotHeld(s)'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
+                if(!ready){const fresh=url+(lab?'&':'?')+'v=8155e0d4';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('liveContactR12'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
                 const boot=page.locator('#boot');if(await boot.count()){await boot.click();await boot.waitFor({state:'detached',timeout:15000})}
                 await page.locator('#guest').click();
+                const hero=await page.locator('#heroOpen').boundingBox(),food=await page.locator('#collectionOpen').boundingBox();
+                assert(hero&&food&&Math.abs(hero.y-food.y)<3&&Math.abs(hero.width-food.width)<3,'Lobby hero/food alignment');
+                console.log('LIVE LOBBY ART PASS',JSON.stringify({hero,food}));
                 await page.locator('#deploy').click();
                 await page.locator('#soloStart').click();
                 await page.waitForFunction(()=>document.querySelector('#homeScreen').hidden,{},{timeout:8000});
@@ -146,6 +149,25 @@ jobs:
                   return {wrong,right,blocked,ok};
                 });
                 assert(Object.values(practice).every(Boolean),JSON.stringify(practice));console.log('LIVE PRACTICE PASS',url,JSON.stringify(practice));
+                const newUi=await page.evaluate(()=>{
+                  tutorialActive=false;if(modal)close();
+                  player.hand=[0,0,0,1,8];player.hold=[];player.coins=50;render();
+                  const hidden=['pokerChaseActions','rerollRankRisk'].every(id=>getComputedStyle($(id)).display==='none');
+                  const cards=JOKERS.length,tiers=new Set(JOKERS.map(jokerTier)).size;
+                  const range=[rangeClass({id:'friedEgg'}),rangeClass({id:'steak'}),rangeClass({id:'salmonGrill'})];
+                  const e={uid:999991,type:'normal',hp:90,d:.5},u={id:'steak',grade:5,uid:999990};
+                  showContacts($('field'),[{i:0,x:50,y:50,loss:10,enemy:e,attacker:u.uid,style:'ember',cadence:'heavy'}]);
+                  const contact=$('field').querySelector('.contactBurst');
+                  const effect=!!contact&&contact.getBoundingClientRect().width>=24&&getComputedStyle(contact).backgroundImage!=='none';
+                  clearContacts();
+                  player.offer={event:{id:'first',label:'검수'},choices:['wild','gold','coins'].map(id=>JOKERS.find(j=>j.id===id))};maybeJoker();
+                  return {hidden,cards,tiers,range,effect};
+                });
+                assert(newUi.hidden&&newUi.cards===36&&newUi.tiers===5&&newUi.effect,JSON.stringify(newUi));
+                assert.equal(new Set(newUi.range).size,3);
+                assert.equal(await page.locator('#dialog .jokerTier').count(),3);
+                assert.equal(await page.locator('#dialog .jokerRole').count(),3);
+                console.log('LIVE OWNER UI PASS',url,JSON.stringify(newUi));
                 assert.deepEqual(errors,[]);
                 await page.close();
               }
