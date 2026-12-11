@@ -32,8 +32,9 @@ const foodEvolutionR05=Object.freeze({"ramen":"ramen","pantry24":"shrimp","pantr
 const foodNamesR05=Object.freeze({"ramen":["라멘링","면무사","염면 대장군"],"pantry24":["슈림피","해류 창병","홍각 해왕"],"pantry27":["머쉬링","포자술사","균림 현자"],"pudding":["푸딩링","카라멜 메이지","황금당 군주"],"seaweedRoll":["노리링","녹영 닌자","흑해 풍마"],"grilledTteok":["모찌링","모찌 해머","백철 분쇄왕"],"curryStew":["카리팟","사막 검령","황사 지니"],"salmonGrill":["살모링","빙해 사냥꾼","설빙 해왕"]});
 function foodEvolutionArt(id,grade){
  const newest=foodEvolutionR05[id];
+ const atlas=newest==='curry'?'evo-r06-curry-hq.webp':'evo-r05-'+newest+'.webp';
  if(newest){const row=grade>=6?2:grade>=3?1:0;
- return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(evo-r05-'+newest+'.webp);background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
+ return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url('+atlas+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
 
  const solo=foodEvolutionSolo[id];if(solo){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(evo-r03-'+solo+'.webp);background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
  const col=foodEvolutionFrames[id];if(col===undefined)return null;
