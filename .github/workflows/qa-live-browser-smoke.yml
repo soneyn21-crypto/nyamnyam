@@ -33,15 +33,16 @@ jobs:
                 if(!response?.ok())throw Error('HTTP '+response?.status());
                 const html=await response.text();
                 console.log('PATCH_MARKERS',html.includes('function protectedMerge'),html.includes('function battleAdvice'));
-                if(!html.includes('function pokerChasePlans'))throw Error('Deployed HTML missing poker15');
+                if(!html.includes('function paintPokerChaseActions'))throw Error('Deployed HTML missing actionable chase');
                 await page.locator('#guest').click({timeout:20000});
                 await page.locator('#tutorialStart').click();
                 await page.locator('#quickDraw').click();
-                await page.locator('#cook').click();
+                await page.locator('#recipes button.recipe[data-practice-target]').first().click({timeout:8000});
                 await page.waitForFunction(()=>document.querySelector('#cookreceipt')?.textContent.includes('G'),{},{timeout:10000});
                 await page.locator('#quickDraw').click();
-                await page.locator('#cook').click();
-                await page.locator('#suggestPairs button').first().click();
+                await page.locator('#recipes button.recipe[data-practice-target]').first().click({timeout:8000});
+                console.log('TUTORIAL STATE',await page.evaluate(()=>({tutorialStep,cooks:player.cooks,board:player.board.filter(Boolean).map(u=>[u.id,u.grade]),pairs:pairOptions(player).length})));
+                await page.locator('#suggestPairs button').first().click({timeout:8000});
                 await page.waitForFunction(()=>document.querySelector('#cookreceipt')?.textContent.includes('합성')||document.querySelector('#cookreceipt')?.textContent.includes('소환'),{},{timeout:10000});
                 console.log('PASS',url,'guest, tutorial, two cooks, merge',await page.locator('#cookreceipt').innerText());
                 if(recipeLab){
