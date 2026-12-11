@@ -24,26 +24,42 @@ jobs:
             let failures=0;
             for (const recipeLab of [false,true]) {
               const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+              await page.addInitScript(()=>{localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.removeItem('nyamnyam.play.firstGuide.v1');});
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
               page.on('response',r=>{if(r.status()>=400&&['document','script','stylesheet'].includes(r.request().resourceType()))errors.push(r.status()+' '+r.url())});
               try {
                 let url,html='';
                 for(let attempt=0;attempt<12;attempt++){
-                  url='https://soneyn21-crypto.github.io/nyamnyam/play/?qa=de497d4f-'+attempt+(recipeLab?'&recipeLab=1':'');
+                  url='https://soneyn21-crypto.github.io/nyamnyam/play/?qa=60527b5d-'+attempt+(recipeLab?'&recipeLab=1':'');
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){html=await response.text();if(html.includes('compactKitchenNoFullMerge')&&html.includes('battleSettingsCloseR02'))break;}
+                  if(response?.ok()){html=await response.text();if(html.includes('minimalLobbyR01')&&html.includes('settingsFixedReturnR03'))break;}
                   await new Promise(r=>setTimeout(r,5000));
                 }
-                if(!(html.includes('compactKitchenNoFullMerge')&&html.includes('battleSettingsCloseR02')))throw Error('Latest Pages revision not yet served');
+                if(!(html.includes('minimalLobbyR01')&&html.includes('settingsFixedReturnR03')))throw Error('Latest Pages revision not yet served');
                 console.log('LIVE_REV goal planner served',url);
-                await page.locator('#guest').click({timeout:20000});
+                const boot=page.locator('#boot');
+                if(await boot.count()){await boot.click({timeout:8000});await boot.waitFor({state:'detached',timeout:15000});}
+                await page.locator('#guest').click({timeout:12000});
+                if(await page.locator('#resumeGame').isVisible()||await page.locator('#tutorialStart').isVisible()||await page.locator('#heroRecruitOpen').count())throw Error('Lobby clutter');
+                if((await page.locator('#deploy').innerText()).trim()!=='시작하기'||(await page.locator('#heroOpen').innerText()).trim()!=='영웅')throw Error('Lobby labels');
+                await page.locator('#deploy').click();
+                if(!await page.locator('#startSheet').isVisible()||!await page.locator('#soloStart').isVisible())throw Error('Start menu');
+                await page.locator('#startSheet .startBack').click();
+                await page.locator('#heroOpen').click();
+                if(!await page.locator('#heroPanel').isVisible())throw Error('Hero panel');
+                await page.locator('#heroPanel button.heroChoose').click();
+                if(!await page.getByRole('button',{name:/전체 도감/}).isVisible())throw Error('Hero catalog missing');
+                await page.getByRole('button',{name:'돌아가기',exact:true}).click();
+                await page.locator('#heroPanel').getByRole('button',{name:'닫기',exact:true}).click();
+                await page.locator('#homeSettings').click();
                 await page.locator('#tutorialStart').click();
                 if(await page.locator('#combine').count())throw Error('Obsolete full merge button still exists');
                 const stateBefore=await page.evaluate(()=>JSON.stringify([player.coins,player.hand,player.board,player.time,paused]));
                 for(const how of ['return','x','backdrop','escape']){
                   await page.locator('#matchMenu').click();
                   if(!await page.locator('#dialog .dialogDismiss').isVisible())throw Error('Missing X');
+                  const rb=await page.locator('#dialog > .settingDone').boundingBox();const xb=await page.locator('#dialog .dialogDismiss').boundingBox();if(!rb||!xb||rb.y<0||rb.y+rb.height>390||xb.y<0||xb.y+xb.height>390)throw Error('Return or X clipped');
                   if(how==='return')await page.getByRole('button',{name:'전투로 돌아가기',exact:true}).click();
                   if(how==='x')await page.locator('#dialog .dialogDismiss').click();
                   if(how==='backdrop')await page.mouse.click(1,1);
@@ -53,6 +69,11 @@ jobs:
                   if(stateBefore!==after||!await page.locator('#homeScreen').isHidden())throw Error('Settings changed the current match: '+how);
                 }
                 console.log('SETTINGS PASS return/x/backdrop/escape; unchanged match; no full merge button');
+                await page.locator('#matchMenu').click();await page.getByRole('button',{name:/로비로/}).click();
+                if((await page.locator('#resumeGame').innerText()).trim()!=='이어하기'||(await page.locator('#deploy').innerText()).trim()!=='처음부터')throw Error('Resume lobby labels');
+                await page.locator('#resumeGame').click();
+                if(!await page.locator('#homeScreen').isHidden()||stateBefore!==await page.evaluate(()=>JSON.stringify([player.coins,player.hand,player.board,player.time,paused])))throw Error('Resume changed match');
+                console.log('LOBBY PASS start sheet, hero picker, settings tutorial, resume unchanged');
 
                 await page.locator('#quickDraw').click();
                 await page.locator('#recipes button.recipe[data-practice-target]').first().click({timeout:8000});
