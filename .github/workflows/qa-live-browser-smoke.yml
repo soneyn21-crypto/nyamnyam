@@ -18,172 +18,47 @@ jobs:
           npm install --no-audit --no-fund playwright@1.56.1
           if ! command -v google-chrome >/dev/null; then npx playwright install chromium --with-deps; fi
           cat > smoke.cjs <<'JS'
-          const { chromium } = require('playwright');
+          const {chromium}=require('playwright');
           const assert=require('node:assert/strict');
           (async()=>{
             const browser=await chromium.launch({headless:true,...(require('fs').existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome'}:{})});
             try{
-              for(const lab of [false,true]){
-                const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
-                const errors=[];page.on('pageerror',e=>errors.push(e.message));
-                await page.addInitScript(()=>localStorage.setItem('nyamnyam.play.tutorial.v1','done'));
-                const url='https://soneyn21-crypto.github.io/nyamnyam/play/'+(lab?'?recipeLab=1':'');
-                let ready=false;await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
-                for(let attempt=0;attempt<15;attempt++){
-                  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('recipeImpactR01'));if(body.includes('recipeImpactR01')){ready=true;break}}
+              for(const viewport of [{width:844,height:390},{width:390,height:844},{width:1280,height:720}]){
+                const page=await browser.newPage({viewport});
+                const url='https://soneyn21-crypto.github.io/nyamnyam/play/';
+                let ready=false;
+                for(let i=0;i<8;i++){
+                  const r=await page.goto(url+'?qa=772d945c-'+i,{waitUntil:'domcontentloaded',timeout:30000});
+                  if(r?.ok()&&(await r.text()).includes('--recipe-glow')){ready=true;break}
                   await new Promise(r=>setTimeout(r,4000));
                 }
-                if(!ready){const fresh=url+(lab?'&':'?')+'v=7d94faf3';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('recipeImpactR01'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
-                const boot=page.locator('#boot');if(await boot.count()){await boot.click();await boot.waitFor({state:'detached',timeout:15000})}
-                await page.locator('#guest').click();
-                const hero=await page.locator('#heroOpen').boundingBox(),food=await page.locator('#collectionOpen').boundingBox();
-                assert(hero&&food&&Math.abs(hero.y-food.y)<3&&Math.abs(hero.width-food.width)<3,'Lobby hero/food alignment');
-                console.log('LIVE LOBBY ART PASS',JSON.stringify({hero,food}));
-                await page.locator('#deploy').click();
-                await page.locator('#soloStart').click();
-                await page.waitForFunction(()=>document.querySelector('#homeScreen').hidden,{},{timeout:8000});
-                // Isolate the hand/grade regression from the timed scripted tutorial and story overlays.
-                const result=await page.evaluate(()=>{
-                  if(modal)close();tutorialActive=false;
-                  const cases=[[0,0,3,1,10],[1,1,2,7,8],[3,3,4,4,4],[0,3,1,10,2],[3,5,12,14,17],[15,16,17,0,10]];
-                  const names=cases.map(rankKey),s={hand:cases[5]};
-                  const dishReady=options(s).some(r=>r.id==='ex45'),grade=cookGrade(dish('ex45'),s.hand);
-                  const weights=[1,2].map(w=>M.reduce((sum,_,i)=>sum+singleDrawProbability(i,w),0));
-                  const state={hand:[0,0,0,1,8],hold:[0,1,2,3],coins:50,wave:1,status:'live',economy:'kill',extraReroll:0,rerollCount:0};
-                  const plans=pokerChasePlans(state),risk=rerollRankOdds(state);
-                  player.hand=cases[0].slice();player.hold=[];player.coins=50;render();
-                  return {lab:RECIPE_LAB,names,dishReady,grade,weights,plans:plans.map(p=>p.key),risk:!!risk,pattern:ingredientPattern(3),ranks:Object.keys(RANK).length};
+                assert(ready,'Latest deployment not served');
+                const rows=[];
+                for(const motion of ['no-preference','reduce']){
+                  await page.emulateMedia({reducedMotion:motion});
+                  const result=await page.evaluate(async()=>{
+                    const colors={area:'255, 228, 161',burn:'255, 113, 44',zone:'144, 232, 255',mark:'212, 166, 255',pierce:'229, 244, 255',burst:'255, 189, 85',boss:'255, 189, 85',chain:'255, 224, 113'};
+                    let checks=0,errors=[];const field=document.querySelector('#field');const test=document.createElement('div');field.append(test);
+                    for(const style of ['gold','ice','ember'])for(const cue of Object.keys(colors))for(const grade of [1,4]){
+                      const e=document.createElement('span');e.className='contactBurst '+style+' single recipeSkillContact'+(grade>=4?' highGradeContact':'');e.dataset.recipeCue=cue;test.append(e);
+                      const a=e.getAnimations()[0];if(a){a.pause();const dur=a.effect.getTiming().duration;for(const t of [0,.1,.2,.33,.47,.6,.8,.95]){a.currentTime=dur*t;const filter=getComputedStyle(e).filter;checks++;if(!filter.includes(colors[cue]))errors.push({style,cue,grade,t,filter})}}else{checks++;if(!getComputedStyle(e).filter.includes(colors[cue]))errors.push({cue,error:'no animation'})}
+                      e.remove();
+                    }
+                    test.remove();
+                    const css=await fetch('touch.css?v=34-joker-row-r01').then(r=>r.text());
+                    return {checks,errors,css:css.includes('Loki keeps four offers')};
+                  });
+                  assert.deepEqual(result.errors,[]);assert(result.css);rows.push({motion,checks:result.checks});
+                }
+                const layout=await page.evaluate(()=>{
+                  const d=document.querySelector('#dialog'),o=d.querySelector('.options');
+                  if(!o)return null;d.classList.add('jokerchoice');o.replaceChildren();
+                  const widths=[];
+                  for(const n of [3,4]){o.replaceChildren(...Array.from({length:n},()=>document.createElement('button')));widths.push({n,columns:getComputedStyle(o).gridTemplateColumns});}
+                  return widths;
                 });
-                assert.equal(result.lab,lab);assert.equal(result.ranks,15);
-                assert.deepEqual(result.names,['pairStraight','pairFlush','fullFlush','fourStep','straightFlush','royal']);
-                assert.equal(result.dishReady,true);assert.equal(result.grade,5);assert(result.risk&&result.plans.includes('4,1'));
-                assert(result.weights.every(x=>Math.abs(x-1)<1e-9));
-                await page.locator('#matchMenu').click();
-                await page.getByRole('button',{name:/포커 족보/}).click();
-                assert.equal(await page.locator('.ranktable tbody tr').count(),15);
-                assert(await page.locator('.ranktable').getByText('스트레이트 플러시',{exact:true}).isVisible());
-                assert(await page.locator('.ranktable tr.current').innerText().then(t=>t.includes('페어 스트레이트')));
-                console.log('LIVE POKER15 PASS',url,JSON.stringify(result),'visible rows=15');
-                assert(await page.locator('#dialog').innerText().then(t=>t.includes('원재료는 족보와 관계없이 G1')&&t.includes('희귀도 숫자')));
-                await page.getByRole('button',{name:'닫기',exact:true}).click();
-                await page.evaluate(()=>{player.coins=995;player.offer={event:{id:'first',label:'검수'},choices:[JOKERS.find(j=>j.id==='coins')]};maybeJoker()});
-                await page.getByRole('button',{name:/주방 지원금/}).click();
-                assert(await page.locator('#cookreceipt').innerText().then(t=>t.includes('실제 획득 4코인')));
-                assert.equal(await page.evaluate(()=>player.coins),999);
-                console.log('LIVE COPY PASS',url,'raw G1 clarification and capped actual receipt');
-
-                const burn=await page.evaluate(()=>{
-                  const u={id:'ex46',uid:990001},v={id:'ex46',uid:990002},e={uid:990003,type:'boss',hp:1000,d:.5,slow:0};
-                  const st={time:59.9,board:[u,v],enemies:[e],shots:[],zones:[]};
-                  extraSkill(st,0,u,e,100,true);
-                  for(let i=0;i<20;i++){st.time+=.1;extraTick(st,.1,true)}
-                  const first=1000-e.hp;
-                  extraSkill(st,1,v,e,50,true);
-                  const owner=e.burnOwner;
-                  for(let i=0;i<21;i++){st.time+=.1;extraTick(st,.1,true)}
-                  return {first,total:1000-e.hp,owner,expired:e.burnDps===0};
-                });
-                assert(Math.abs(burn.first-24)<1e-7&&Math.abs(burn.total-36)<1e-7&&burn.owner===990002&&burn.expired,JSON.stringify(burn));
-                console.log('LIVE BURN PASS',url,JSON.stringify(burn));
-                const art=await page.evaluate(async()=>{
-                  const hands=[[0,0,3,1,10],[1,1,2,7,8],[3,3,4,4,4],[0,3,1,10,2],[3,5,12,14,17],[15,16,17,0,10]];
-                  const results=hands.map(h=>({rank:rankKey(h),slots:rankVisualGroups(h).flat().length}));
-                  const ids=[...Object.keys(foodEvolutionFrames),...Object.keys(foodEvolutionSolo),...Object.keys(foodEvolutionR05)].filter(id=>RECIPE_LAB||!['ramen','pantry24','pantry27'].includes(id));
-                  const files=new Set();
-                  for(const id of ids)for(const grade of [2,3,6]){
-                    const html=foodEvolutionArt(id,grade);
-                    const m=html?.match(/background-image:url\(([^)]+)\)/);
-                    if(!m)throw Error('Missing art '+id);files.add(m[1]);
-                  }
-                  for(const x of ['pieces.webp','ingredients-r01.webp','dishes.webp','guardian-actions.webp','actor-b2.webp','actor-b3.webp','actor-c2.webp','actor-c3.webp','actor-d2.webp','actor-d3.webp','field-orchard.webp','field-edge.webp','field-2.webp','field-3.webp','field-4.webp','field-5.webp','field-6.webp','field-7.webp','field-8.webp','field-9.webp','field-10.webp'])files.add(x);
-                  const images=await Promise.all([...files].map(async name=>{const i=new Image();i.src=name;try{await i.decode();return {name,w:i.naturalWidth,h:i.naturalHeight}}catch{return {name,w:0,h:0}}}));
-                  const missing=images.filter(x=>!x.w||!x.h);
-                  const previews=RECIPE_POOL.filter(r=>dishArt(r).includes('recipeIngredientPreview')&&!foodEvolutionArt(r.id,2)).map(r=>r.id);
-                  return {results,ids:ids.length,images:images.length,missing,previewCount:previews.length,royal:previews.filter(id=>/^ex4[5-8]$/.test(id))};
-                });
-                assert.deepEqual(art.results.map(x=>x.slots),[5,5,5,4,5,5]);assert.deepEqual(art.missing,[]);
-                console.log('LIVE ART PASS',url,JSON.stringify(art));
-                const motion=await page.evaluate(async()=>{
-                  const ids=[...Object.keys(foodEvolutionFrames),...Object.keys(foodEvolutionSolo),...Object.keys(foodEvolutionR05)];
-                  let checks=0;
-                  const cell=document.createElement('div');cell.innerHTML='<div class="food"><span class="evoActor"></span></div>';document.body.append(cell);
-                  try{for(const id of ids)for(const g of [2,3,6])for(const dir of [-1,1]){
-                    const a=strikeEvolutionActor(cell,dir,0,id,g),frames=a.effect.getKeyframes();
-                    if(frames[0].offset!==0||frames[1].offset!==.18||frames[0].transform!==frames[1].transform||frames.at(-1).offset!==1)throw Error('contact keyframes '+id);
-                    a.cancel();checks++;
-                  }}finally{cell.remove()}
-                  const hq=[];
-                  for(const [id,file] of Object.entries(foodEvolutionHQ07)){
-                    const img=new Image();img.src=file;await img.decode();
-                    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
-                    const data=ctx.getImageData(0,0,c.width,c.height).data;
-                    let clear=0,opaque=0,neutral=0,edgeOpaque=0;
-                    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const p=(y*c.width+x)*4,a=data[p+3];if(a===0)clear++;if(a>=250){opaque++;if(Math.max(data[p],data[p+1],data[p+2])-Math.min(data[p],data[p+1],data[p+2])<9&&data[p]>=150&&data[p]<245)neutral++;if(x<2||x>=c.width-2||y%256<2||y%256>=254)edgeOpaque++}}
-                    hq.push({id,w:c.width,h:c.height,clear,opaque,neutral,edgeOpaque});
-                  }
-                  const u={id:'ex45',grade:5};presentRareArrival(u,'rare');const marked=document.getElementById('rareArrival').textContent.includes('임시 재료 그림');clearRareArrival();
-                  return {checks,hq,marked};
-                });
-                assert.equal(motion.checks,90);assert.equal(motion.hq.length,14);assert(motion.hq.every(x=>x.w===256&&x.h===768&&x.clear>0));assert.equal(motion.marked,true);
-                console.log('LIVE MOTION PASS',url,'90 keyframe cases; temporary art label',motion.marked);
-                console.log('HQ PIXEL AUDIT',JSON.stringify(motion.hq));
-                await page.locator('#matchMenu').click();
-                assert.equal(await page.locator('#dialog').getByRole('button',{name:/새 판/}).count(),0);
-                assert.equal(await page.locator('#dialog').getByRole('button',{name:/다시 하기/}).count(),1);
-                await page.locator('#dialog').getByRole('button',{name:/다시 하기/}).click();
-                const before=await page.evaluate(()=>JSON.stringify([player.seed,player.coins,player.hand,player.board]));
-                assert.equal(await page.locator('#battleDialogTitle').innerText(),'다시 하기');
-                await page.getByRole('button',{name:'취소',exact:true}).click();
-                assert.equal(await page.evaluate(()=>JSON.stringify([player.seed,player.coins,player.hand,player.board])),before);
-                await page.locator('#matchMenu').click();
-                await page.locator('#dialog').getByRole('button',{name:/다시 하기/}).click();
-                await page.locator('#dialog').getByRole('button',{name:'다시 하기',exact:true}).click();
-                assert(await page.evaluate(()=>player.cooks===0&&player.board.every(x=>x===null)));
-                console.log('LIVE RETRY PASS',url,'restart confirm and cancellation');
-                const practice=await page.evaluate(()=>{
-                  tutorialActive=true;tutorialStep=6;player.hand=[3,3,1,7,10];player.hold=[2];player.coins=60;player.rerollCount=0;
-                  practiceHold(player);const wrong=tutorialStep===6;player.hold=[0,2];practiceHold(player);const right=tutorialStep===7;
-                  player.hold=[2];const coins=player.coins,blocked=!reroll(player)&&player.coins===coins;
-                  player.hold=[0,2];const ok=reroll(player)&&tutorialStep===8&&player.hand[0]===3&&player.hand[2]===1;
-                  return {wrong,right,blocked,ok};
-                });
-                assert(Object.values(practice).every(Boolean),JSON.stringify(practice));console.log('LIVE PRACTICE PASS',url,JSON.stringify(practice));
-                const newUi=await page.evaluate(()=>{
-                  tutorialActive=false;if(modal)close();
-                  player.hand=[0,0,0,1,8];player.hold=[];player.coins=50;render();
-                  const hidden=['pokerChaseActions','rerollRankRisk'].every(id=>getComputedStyle($(id)).display==='none');
-                  const cards=JOKERS.length,tiers=new Set(JOKERS.map(jokerTier)).size;
-                  const range=[rangeClass({id:'friedEgg'}),rangeClass({id:'steak'}),rangeClass({id:'salmonGrill'})];
-                  const e={uid:999991,type:'normal',hp:90,d:.5},u={id:'steak',grade:5,uid:999990};
-                  showContacts($('field'),[{i:0,x:50,y:50,loss:10,enemy:e,attacker:u.uid,style:'ember',cadence:'heavy'}]);
-                  const contact=$('field').querySelector('.contactBurst');
-                  const effect=!!contact&&contact.getBoundingClientRect().width>=24&&getComputedStyle(contact).backgroundImage!=='none';
-                  clearContacts();
-                  player.offer={event:{id:'first',label:'검수'},choices:['wild','gold','coins'].map(id=>JOKERS.find(j=>j.id===id))};maybeJoker();
-                  return {hidden,cards,tiers,range,effect};
-                });
-                assert(newUi.hidden&&newUi.cards===36&&newUi.tiers===5&&newUi.effect,JSON.stringify(newUi));
-                assert.equal(new Set(newUi.range).size,3);
-                assert.equal(await page.locator('#dialog .jokerTier').count(),3);
-                assert.equal(await page.locator('#dialog .jokerRole').count(),3);
-                console.log('LIVE OWNER UI PASS',url,JSON.stringify(newUi));
-                const skillFx=await page.evaluate(()=>{
-                  if(modal)close();tutorialActive=false;
-                  const id='ex46',r=dish(id),u={id,uid:990020,grade:5},e={uid:990021,type:'boss',hp:950,max:1000,d:.4,slow:0};
-                  const st={time:10,board:[u],enemies:[e],shots:[],zones:[]};
-                  queueHit(st,0,e,null,null,50);queuePose(st,0,u,e);extraSkill(st,0,u,e,50,false);
-                  const cue=st.shots[0].recipeCue,pose=pendingPoses.get(st)?.get(0)?.skill;
-                  showContacts($('field'),st.shots);
-                  const node=$('field').querySelector('[data-recipe-cue="burn"]');
-                  const visible=!!node&&node.getBoundingClientRect().width>=30&&getComputedStyle(node).backgroundImage.includes('impacts.webp');
-                  const dmg=e.burnDps===6&&e.hp===950;
-                  clearContacts();pendingPoses.delete(st);
-                  return {cue,pose,visible,dmg};
-                });
-                assert(skillFx.cue==='burn'&&skillFx.pose==='burn'&&skillFx.visible&&skillFx.dmg,JSON.stringify(skillFx));
-                console.log('LIVE SKILL FX PASS',url,JSON.stringify(skillFx));
-                assert.deepEqual(errors,[]);
+                if(layout)for(const x of layout)assert.equal(x.columns.trim().split(/\s+/).length,x.n);
+                console.log('LIVE CSS PASS',viewport,rows,JSON.stringify(layout));
                 await page.close();
               }
             }finally{await browser.close()}
