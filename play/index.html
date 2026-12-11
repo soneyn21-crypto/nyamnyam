@@ -567,10 +567,9 @@ function pokerChasePlans(s){
  const plans=[best,safe].filter(Boolean).map(p=>({...p,canSpin,wild,canTrade}));pokerPlanCache.set(s,{key:cacheKey,plans});return plans;
 }
 function pokerChaseText(p){
- const names=(p.trade.length?p.trade:p.mats).slice(0,2).map(i=>M[i][0]).join('/');
- const extra=(p.trade.length?p.trade:p.mats).length-2;
- const action=(p.trade.length?(p.wild?'만능 재료 가능':'교환 가능'):'')+(p.canSpin?((p.trade.length?' · ':'')+'4장 고정 후 '+(p.prob*100).toFixed(1)+'%'):'');
- return (p.slot+1)+'번 → '+names+(extra>0?' 외 '+extra+'종':'')+' · '+RANK[p.key][0].split(' · ')[0]+' G'+RANK_GRADE[p.key]+' · '+action;
+ const list=ids=>ids.slice(0,2).map(i=>M[i][0]).join('/')+(ids.length>2?' 외 '+(ids.length-2)+'종':'');
+ const action=[p.trade.length?(p.wild?'만능':'교환')+' '+list(p.trade):'',p.canSpin?'4장 고정 '+list(p.mats)+' · '+(p.prob*100).toFixed(1)+'%':''].filter(Boolean).join(' / ');
+ return (p.slot+1)+'번 · '+RANK[p.key][0].split(' · ')[0]+' G'+RANK_GRADE[p.key]+' · '+action;
 }
 function chaseHoldIndices(slot){return [0,1,2,3,4].filter(i=>i!==slot)}
 function applyChaseHold(s,slot){
@@ -583,9 +582,9 @@ function paintPokerChaseActions(s){
  const box=$('pokerChaseActions');
  if(!box)return;
  const plans=showHints&&!ended&&!tutorialActive&&s===player&&s.hand?pokerChasePlans(s):[];
- const key=JSON.stringify([s.hand,s.hold,plans.map(p=>[p.key,p.slot,p.trade,p.canSpin,p.prob,p.wild]),modal,paused,ended,s.coins]);
- if(box._owner===s&&box._key===key)return;
- box._owner=s;box._key=key;box.replaceChildren();box.hidden=!plans.length;
+ const key=JSON.stringify([s.hand,s.hold,plans.map(p=>[p.key,p.slot,p.trade,p.canSpin,p.prob,p.wild]),modal,paused,ended]);
+ if(box._owner===s&&box._hand===s.hand&&box._key===key)return;
+ box._owner=s;box._hand=s.hand;box._key=key;box.replaceChildren();box.hidden=!plans.length;
  for(const p of plans){
   const line=document.createElement('div'),label=document.createElement('small'),actions=document.createElement('div');
   label.textContent=pokerChaseText(p);line.append(label,actions);box.append(line);
@@ -1707,14 +1706,14 @@ function renderQuickMerges(s,pairs){
  const box=$('suggestPairs'),available=!ended&&s.status==='live'&&(!tutorialActive||tutorialStep>=11||tutorialStep===4);
  const c=s.chef,heroState=c?[c.id,c.invest?.unit?.uid,!!(c.invest&&s.time<c.invest.unlock),c.link?.a?.uid,c.link?.b?.uid,c.contract?.id]:null;
  const key=JSON.stringify([mergeBoardSignature(s),available,heroState,s.board.map(u=>!!(u&&s.time<(u.jamUntil||0))),threatKey(s)]);
- if(pressedThreat?.state===s&&quickMergeView?.owner===s&&available)return;
+ // threatKey(s) already freezes pressure while pressed; never suppress a changed board.
  if(quickMergeView?.owner===s&&quickMergeView.key===key)return;
  const view=quickMergeView={owner:s,key};box.replaceChildren();
  const choices=available?rankedMergeOptions(s,pairs).slice(0,3):[];
  box.hidden=!choices.length;
  for(const [i,{a,b,p,delta}] of choices.entries()){
   const x=s.board[a],y=s.board[b],fingerprint=mergeFingerprint(p),card=document.createElement('button');
-  const needsConfirm=protectedMerge(s,a,b),actionLabel=needsConfirm?'확인 후 합성':'즉시 합성';const best=i===0&&(p.hidden||delta>=0||free(s)<0);card.type='button';card.className='quickMergeCard'+(best?' quickMergeBest':'')+(p.hidden?' '+hiddenCueClass(s,a,b):'');
+  const needsConfirm=protectedMerge(s,a,b),actionLabel=needsConfirm?'확인 후 합성':'즉시 합성';const best=i===0&&(tutorialActive&&tutorialStep===4||p.hidden||delta>=0||free(s)<0);card.type='button';card.className='quickMergeCard'+(best?' quickMergeBest':'')+(p.hidden?' '+hiddenCueClass(s,a,b):'');
   const name=p.hidden?'히든 요리':foodMonsterName(p.id,p.grade),result=p.hidden?'✦ 히든 발견':resultArt(dish(p.id),p.grade)+' '+name,label=best?'가장 추천':delta<0?'빈칸 확보':'추천 '+(i+1),parents=foodMonsterName(x.id,x.grade)+' G'+x.grade+' + '+foodMonsterName(y.id,y.grade)+' G'+y.grade;
   card.innerHTML='<span class="quickMergeLabel">'+label+'</span><span class="quickMergeResult">'+result+' · G'+p.grade+'</span><span class="quickMergeParents">'+parents+'</span><span class="quickMergeDelta">'+(p.hidden?'정체 비공개 · '+actionLabel:'전장 예상 효율 '+(delta>=0?'+':'')+delta+'% · '+actionLabel)+'</span>';
   card.setAttribute('aria-label',label+' · '+parents+' → '+name+' G'+p.grade+' · '+actionLabel);card.title=parents+' → '+name+' G'+p.grade+' · '+actionLabel;
@@ -1961,7 +1960,7 @@ b.title=m?m[0]+' · '+TIER[VALUE[s.hand[i]]]+' · 재료 가치 '+VALUE[s.hand[i
 b.setAttribute('aria-label',m?b.title+' · 같은 재료 '+count+'개':'빈 칸');
 let groups=s.hand?Array.from(new Set(s.hand.filter(x=>s.hand.filter(y=>x===y).length>=2))):[];setControlState(b,'slot'+(s.hold.includes(i)?' held':'')+(count>=2?' match-'+(groups.indexOf(s.hand[i])===0?'a':'b'):''));if(showHints&&pinned&&s.hand&&dish(pinned).need.includes(s.hand[i]))b.classList.add('pinned');b.querySelector('.matchcount')?.remove();if(count>=2){let badge=document.createElement('span');badge.className='matchcount';badge.textContent='×'+count;b.append(badge)}b.disabled=!s.hand||(!canReroll(s)&&!s.hold.includes(i))||ended}$('detailsButton').hidden=!s.hand;
 // Keep the same DOM targets and scroll offset when only the best choice changes.
-const layoutKey=JSON.stringify([s.hand,s.joker,s.board.map(u=>u?.id+':'+u?.grade),ended,s.status]);
+const layoutKey=JSON.stringify([s.hand,s.joker,s.board.map(u=>u?.id+':'+u?.grade),ended,s.status,tutorialActive?tutorialStep:null]);
 // Keep the recommendation for this hand until a deliberate change to its ingredients, joker or board.
 const k=layoutKey;
 if(k!==lastHandKey||recipeView?.hand!==s.hand){
@@ -2000,7 +1999,6 @@ if(k!==lastHandKey||recipeView?.hand!==s.hand){
 }
 let p=s.hand?rank(s.hand):null;const activeTags=s.hand?modifiers(s.hand).tags.filter(t=>t!=='수급'||s.economy==='kill'):[];
 const rankHTML=s.hand?`<div class="rankline"><b>${p[0]}</b><span class="bonus">공격 +${Math.round(p[1]*100*(s.joker==='gold'?2:1))}%</span>${activeTags.length?'<span class="handTags">'+activeTags.map(tagName).join(' · ')+'</span>':''}</div>`:'재료를 받아 포커 족보를 완성하세요.';let details=s.hand?`<div>고정 ${s.hold.length}/4 · ${canReroll(s)?'다시 돌리기 '+rerollCost(s)+'코인'+(s.coins<rerollCost(s)?' ('+(rerollCost(s)-s.coins)+' 부족)':''):'이번 패 다시 돌리기 완료'}</div>`:'';if(showHints&&pinned){let missing=shownNeeds(dish(pinned),s.hand);details+=`<div class=pinstatus>목표 ${dish(pinned).name} · ${missing?missing+' 필요':free(s)<0?'재료 충족 · 빈칸 필요':'조리 가능'}</div>`;}
-paintPokerChaseActions(s);
 // Preserve the animated rank title through coin, hold and threat changes.
 const summary=$('summary');
 if(summary._rankHTML!==rankHTML){
@@ -2043,7 +2041,7 @@ $('exchange').innerHTML=actionArt(4)+$('exchange').textContent;
 $('wild').innerHTML=actionArt(0)+'만능 재료';
 $('combine').innerHTML=actionArt(14)+$('combine').textContent;
 }
-paintContextGuide(s,s.contextGuidePairs||[]);practiceGuide(s);syncEnemies(s.enemies);syncHits(s);$('ai').hidden=mode!=='ai';if(mode==='ai'){$('aistat').textContent=`적 ${ai.enemies.length}/${defeatLimit()} · 요리몬 ${ai.board.filter(Boolean).length} · 처치 ${ai.kills}`;const aiIcons=ai.board.map(u=>`<span>${u?resultArt(dish(u.id),u.grade):''}</span>`).join('');if($('aigrid').dataset.icons!==aiIcons){$('aigrid').dataset.icons=aiIcons;$('aigrid').innerHTML=aiIcons}}}
+paintPokerChaseActions(s);paintContextGuide(s,s.contextGuidePairs||[]);practiceGuide(s);syncEnemies(s.enemies);syncHits(s);$('ai').hidden=mode!=='ai';if(mode==='ai'){$('aistat').textContent=`적 ${ai.enemies.length}/${defeatLimit()} · 요리몬 ${ai.board.filter(Boolean).length} · 처치 ${ai.kills}`;const aiIcons=ai.board.map(u=>`<span>${u?resultArt(dish(u.id),u.grade):''}</span>`).join('');if($('aigrid').dataset.icons!==aiIcons){$('aigrid').dataset.icons=aiIcons;$('aigrid').innerHTML=aiIcons}}}
 $('quickDraw').onclick=()=>$('roll').click();$('roll').onclick=()=>{if(roll(player)){activeRecipe=null;render();revealHand()}};$('reroll').onclick=()=>{if(reroll(player)){activeRecipe=null;render();revealHand()}};$('exchange').onclick=()=>chooseMaterial(false);$('wild').onclick=()=>chooseMaterial(true);
 // LAB27 07 gesture guard, adapted for LAB28. A tap may only confirm
 // the exact recommendation the player touched, even if another finger rerolls.
