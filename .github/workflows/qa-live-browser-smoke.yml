@@ -31,10 +31,10 @@ jobs:
                 let ready=false;await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
                 for(let attempt=0;attempt<15;attempt++){
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('원재료는 족보와 관계없이 G1'));if(body.includes('원재료는 족보와 관계없이 G1')){ready=true;break}}
+                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('const burnUntil=e.burnUntil||0,burnDt='));if(body.includes('const burnUntil=e.burnUntil||0,burnDt=')){ready=true;break}}
                   await new Promise(r=>setTimeout(r,4000));
                 }
-                if(!ready){const fresh=url+(lab?'&':'?')+'v=72266db3';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('원재료는 족보와 관계없이 G1'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
+                if(!ready){const fresh=url+(lab?'&':'?')+'v=d6d7f8c8';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('const burnUntil=e.burnUntil||0,burnDt='),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
                 const boot=page.locator('#boot');if(await boot.count()){await boot.click();await boot.waitFor({state:'detached',timeout:15000})}
                 await page.locator('#guest').click();
                 await page.locator('#deploy').click();
@@ -70,6 +70,19 @@ jobs:
                 assert.equal(await page.evaluate(()=>player.coins),999);
                 console.log('LIVE COPY PASS',url,'raw G1 clarification and capped actual receipt');
 
+                const burn=await page.evaluate(()=>{
+                  const u={id:'ex46',uid:990001},v={id:'ex46',uid:990002},e={uid:990003,type:'boss',hp:1000,d:.5,slow:0};
+                  const st={time:59.9,board:[u,v],enemies:[e],shots:[],zones:[]};
+                  extraSkill(st,0,u,e,100,true);
+                  for(let i=0;i<20;i++){st.time+=.1;extraTick(st,.1,true)}
+                  const first=1000-e.hp;
+                  extraSkill(st,1,v,e,50,true);
+                  const owner=e.burnOwner;
+                  for(let i=0;i<21;i++){st.time+=.1;extraTick(st,.1,true)}
+                  return {first,total:1000-e.hp,owner,expired:e.burnDps===0};
+                });
+                assert(Math.abs(burn.first-24)<1e-7&&Math.abs(burn.total-36)<1e-7&&burn.owner===990002&&burn.expired,JSON.stringify(burn));
+                console.log('LIVE BURN PASS',url,JSON.stringify(burn));
                 assert.deepEqual(errors,[]);
                 await page.close();
               }
