@@ -33,6 +33,8 @@ jobs:
                   await new Promise(r=>setTimeout(r,4000));
                 }
                 assert(ready,'Latest deployment not served');
+                // Boot may remove itself and launch practice asynchronously; never measure a pre-launch overlay.
+                await page.waitForFunction(()=>!document.getElementById('boot')&&typeof dialog==='function'&&typeof layoutJokerOffers==='function',{},{timeout:20000});
                 const rows=[];
                 for(const motion of ['no-preference','reduce']){
                   await page.emulateMedia({reducedMotion:motion});
@@ -51,12 +53,19 @@ jobs:
                   assert.deepEqual(result.errors,[]);assert(result.css);rows.push({motion,checks:result.checks});
                 }
                 const layout=await page.evaluate(()=>{
-                  const d=document.querySelector('#dialog');for(let n=d;n&&n!==document.body;n=n.parentElement)n.hidden=false;let o=d.querySelector('.options');if(!o){o=document.createElement('div');o.className='options';d.append(o)}d.classList.add('jokerchoice');o.replaceChildren();
                   const widths=[];
-                  for(const n of [3,4]){o.replaceChildren(...Array.from({length:n},()=>document.createElement('button')));layoutJokerOffers(d,n);const rects=[...o.children].map(e=>e.getBoundingClientRect());widths.push({n,columns:getComputedStyle(o).gridTemplateColumns,tops:rects.map(r=>r.top),widths:rects.map(r=>r.width)});}
+                  for(const n of [3,4]){
+                    // Use the real dialog creation path (local ephemeral browser only).
+                    dialog('QA 조커 배치','',Array.from({length:n},(_,i)=>['QA '+(i+1),()=>{}]));
+                    const d=document.querySelector('#dialog'),o=d.querySelector('.options');
+                    d.classList.add('jokerchoice');layoutJokerOffers(d,n);
+                    const rects=[...o.children].map(e=>e.getBoundingClientRect());
+                    const ancestry=[];for(let el=o;el;el=el.parentElement){const st=getComputedStyle(el);ancestry.push({id:el.id,hidden:el.hidden,display:st.display,visibility:st.visibility,width:el.getBoundingClientRect().width});}
+                    widths.push({n,columns:getComputedStyle(o).gridTemplateColumns,tops:rects.map(r=>r.top),widths:rects.map(r=>r.width),ancestry,boot:!!document.getElementById('boot')});
+                  }
                   return widths;
                 });
-                assert(layout);for(const x of layout){assert.equal(x.columns.trim().split(/\s+/).length,x.n);assert(x.widths.every(w=>w>0));assert(Math.max(...x.tops)-Math.min(...x.tops)<1);}
+                assert(layout);for(const x of layout){assert.equal(x.columns.trim().split(/\s+/).length,x.n,JSON.stringify({viewport,...x}));assert(x.widths.every(w=>w>0),'Zero-width visible dialog: '+JSON.stringify({viewport,...x}));assert(Math.max(...x.tops)-Math.min(...x.tops)<1,JSON.stringify({viewport,...x}));}
                 console.log('LIVE CSS PASS',viewport,rows,JSON.stringify(layout));
                 await page.close();
               }
