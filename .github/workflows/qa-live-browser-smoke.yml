@@ -31,10 +31,10 @@ jobs:
                 let ready=false;await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
                 for(let attempt=0;attempt<15;attempt++){
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('rankArtR03Responsive'));if(body.includes('rankArtR03Responsive')){ready=true;break}}
+                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('food-evolution-hq-r07-contact-r05'));if(body.includes('food-evolution-hq-r07-contact-r05')){ready=true;break}}
                   await new Promise(r=>setTimeout(r,4000));
                 }
-                if(!ready){const fresh=url+(lab?'&':'?')+'v=d4057a4f';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('rankArtR03Responsive'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
+                if(!ready){const fresh=url+(lab?'&':'?')+'v=7062d63a';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('food-evolution-hq-r07-contact-r05'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
                 const boot=page.locator('#boot');if(await boot.count()){await boot.click();await boot.waitFor({state:'detached',timeout:15000})}
                 await page.locator('#guest').click();
                 await page.locator('#deploy').click();
@@ -101,6 +101,30 @@ jobs:
                 });
                 assert.deepEqual(art.results.map(x=>x.slots),[5,5,5,4,5,5]);assert.deepEqual(art.missing,[]);
                 console.log('LIVE ART PASS',url,JSON.stringify(art));
+                const motion=await page.evaluate(async()=>{
+                  const ids=[...Object.keys(foodEvolutionFrames),...Object.keys(foodEvolutionSolo),...Object.keys(foodEvolutionR05)];
+                  let checks=0;
+                  const cell=document.createElement('div');cell.innerHTML='<div class="food"><span class="evoActor"></span></div>';document.body.append(cell);
+                  try{for(const id of ids)for(const g of [2,3,6])for(const dir of [-1,1]){
+                    const a=strikeEvolutionActor(cell,dir,0,id,g),frames=a.effect.getKeyframes();
+                    if(frames[0].offset!==0||frames[1].offset!==.18||frames[0].transform!==frames[1].transform||frames.at(-1).offset!==1)throw Error('contact keyframes '+id);
+                    a.cancel();checks++;
+                  }}finally{cell.remove()}
+                  const hq=[];
+                  for(const [id,file] of Object.entries(foodEvolutionHQ07)){
+                    const img=new Image();img.src=file;await img.decode();
+                    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+                    const data=ctx.getImageData(0,0,c.width,c.height).data;
+                    let clear=0,opaque=0,neutral=0,edgeOpaque=0;
+                    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const p=(y*c.width+x)*4,a=data[p+3];if(a===0)clear++;if(a>=250){opaque++;if(Math.max(data[p],data[p+1],data[p+2])-Math.min(data[p],data[p+1],data[p+2])<9&&data[p]>=150&&data[p]<245)neutral++;if(x<2||x>=c.width-2||y%256<2||y%256>=254)edgeOpaque++}}
+                    hq.push({id,w:c.width,h:c.height,clear,opaque,neutral,edgeOpaque});
+                  }
+                  const u={id:'ex45',grade:5};presentRareArrival(u,'rare');const marked=document.getElementById('rareArrival').textContent.includes('임시 재료 그림');clearRareArrival();
+                  return {checks,hq,marked};
+                });
+                assert.equal(motion.checks,90);assert.equal(motion.hq.length,14);assert(motion.hq.every(x=>x.w===256&&x.h===768&&x.clear>0));assert.equal(motion.marked,true);
+                console.log('LIVE MOTION PASS',url,'90 keyframe cases; temporary art label',motion.marked);
+                console.log('HQ PIXEL AUDIT',JSON.stringify(motion.hq));
                 assert.deepEqual(errors,[]);
                 await page.close();
               }
