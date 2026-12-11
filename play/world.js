@@ -192,7 +192,7 @@ const worldJourney=(()=>{
  }
  function paint(){
   const w=world(selection),[food]=tales[w-1];
-  el('worldOpen').innerHTML=piece(food)+' 솔로 '+label(selection)+' · 선택';
+  el('worldOpen').innerHTML=piece(food)+' 스테이지 '+label(selection);
   el('guestSessionNote').textContent=notice();
   el('worldTitle').textContent=worn?'〈'+tales[worn-1][1]+'〉':'';
   el('worldTitle').hidden=!worn;
@@ -303,8 +303,8 @@ const worldJourney=(()=>{
   if(won&&!first)story+='<br>이미 완료한 단계입니다. 최초 보상은 한 번만 지급됩니다.';
   story+='<small id=journeySync style="display:block">'+(sessionOnly||pending||!locks?.request?notice():'')+'</small>';
   const actions=[];
-  if(next)actions.push(['다음 전투 '+world(next)+'-'+level(next),()=>{stage(next);close();reset();introSlides(player)},'primary']);
-  actions.push(['다시 플레이',()=>replay(s),next?'':'primary'],['홈',selectMode]);
+  if(next)actions.push(['다음 스테이지 '+world(next)+'-'+level(next),()=>{stage(next);close();reset();introSlides(player)},'primary']);
+  actions.push(['다시 하기',()=>replay(s),next?'':'primary'],['로비',selectMode]);
   const showResult=()=>dialog(resultTitle()+' · '+label(n),'<p class="journeyResult">'+piece(food)+' '+story+'</p>'+body,actions);
   if(first&&level(n)===10)storySlides(s,'complete',showResult);else showResult();
  }
