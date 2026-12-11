@@ -578,13 +578,61 @@ function applyChaseHold(s,slot){
  if(s.coins<rerollCost({...s,hold}))return false;
  s.hold=hold;return true;
 }
+// Exact probability for a pinned recipe when one or two ingredients are missing.
+// Only independent rerolls are modeled; no paid action is executed by this planner.
+function recipeDeficit(r,materials){
+ const req=new Map();for(const m of r.need)req.set(m,r.pantry?2:1);
+ for(const m of materials)if(req.has(m))req.set(m,Math.max(0,req.get(m)-1));
+ const missing=[];for(const [m,n] of req)for(let i=0;i<n;i++)missing.push(m);
+ return missing;
+}
+function goalSpinOdds(missing,draws,wave){
+ if(!missing.length)return 1;
+ if(missing.length>draws||draws<1||draws>2)return 0;
+ const a=singleDrawProbability(missing[0],wave);
+ if(missing.length===1)return 1-Math.pow(1-a,draws);
+ return missing[0]===missing[1]?a*a:2*a*singleDrawProbability(missing[1],wave);
+}
+function pinnedRecipePlan(s,r){
+ if(!RECIPE_LAB||tutorialActive||!s.hand||s.status!=='live'||!r||r.sources||r.id.startsWith('raw'))return null;
+ const missing=recipeDeficit(r,s.hand);if(!missing.length||missing.length>2)return null;
+ const wild=s.joker==='wild',trade=!s.exchanged&&s.coins>=exchangeCost(s),cap=wild?7:trade?exchangeCap(s):0;
+ let exchangeSlot=null;
+ if(missing.length===1&&VALUE[missing[0]]<=cap){
+  for(let i=0;i<5;i++)if(!s.hold.includes(i)&&!recipeDeficit(r,s.hand.map((m,j)=>i===j?missing[0]:m)).length){exchangeSlot=i;break}
+ }
+ let spin=null;
+ if(canReroll(s))for(let mask=0;mask<32;mask++){
+  const hold=[0,1,2,3,4].filter(i=>mask&(1<<i)),draws=5-hold.length;
+  if(draws<1||draws>2||!s.hold.every(i=>hold.includes(i)))continue;
+  const cost=rerollCost({...s,hold});if(s.coins<cost)continue;
+  const deficit=recipeDeficit(r,hold.map(i=>s.hand[i]));
+  const odds=goalSpinOdds(deficit,draws,s.wave);if(!odds)continue;
+  if(!spin||odds>spin.odds+1e-12||Math.abs(odds-spin.odds)<1e-12&&cost<spin.cost)spin={hold,draws,cost,odds,missing:deficit};
+ }
+ return spin||exchangeSlot!==null?{id:r.id,missing,spin,exchangeSlot,wild}:null;
+}
+function applyGoalHold(s,r,hold){
+ const p=pinnedRecipePlan(s,r);
+ if(!p?.spin||p.spin.hold.join(',')!==hold.join(','))return false;
+ s.hold=hold.slice();return true;
+}
 function paintPokerChaseActions(s){
  const box=$('pokerChaseActions');
  if(!box)return;
  const plans=showHints&&!ended&&!tutorialActive&&s===player&&s.hand?pokerChasePlans(s):[];
- const key=JSON.stringify([s.hand,s.hold,plans.map(p=>[p.key,p.slot,p.trade,p.canSpin,p.prob,p.wild]),modal,paused,ended]);
+ const goal=showHints&&!ended&&s===player&&pinned&&s.hand?pinnedRecipePlan(s,dish(pinned)):null;
+ const key=JSON.stringify([s.hand,s.hold,plans.map(p=>[p.key,p.slot,p.trade,p.canSpin,p.prob,p.wild]),goal,modal,paused,ended]);
  if(box._owner===s&&box._hand===s.hand&&box._key===key)return;
- box._owner=s;box._hand=s.hand;box._key=key;box.replaceChildren();box.hidden=!plans.length;
+ box._owner=s;box._hand=s.hand;box._key=key;box.replaceChildren();box.hidden=!plans.length&&!goal;
+ if(goal){
+  const line=document.createElement('div'),label=document.createElement('small'),actions=document.createElement('div'),r=dish(goal.id),hand=s.hand,values=hand.join(','),locked=s.hold.join(',');
+  const current=()=>player===s&&s.hand===hand&&hand.join(',')===values&&s.hold.join(',')===locked&&pinned===goal.id&&!ended&&!modal&&!paused&&$('homeScreen').hidden&&s.status==='live';
+  const names=goal.missing.map(i=>M[i][0]).join(' + ');
+  label.textContent='목표 '+r.name+' · '+names+' 필요'+(goal.spin?' · '+goal.spin.draws+'장 재공급 '+(goal.spin.odds*100).toFixed(1)+'% / '+goal.spin.cost+'코인':'')+(goal.exchangeSlot!==null?' · 확정 교환 가능':'');line.append(label,actions);box.append(line);
+  if(goal.spin){const b=document.createElement('button'),ready=s.hold.join(',')===goal.spin.hold.join(',');b.type='button';b.textContent=ready?'목표 고정 완료':'목표 재료 고정';b.disabled=ready||modal||paused;b.onclick=()=>{if(current()&&applyGoalHold(s,r,goal.spin.hold))render()};actions.append(b)}
+  if(goal.exchangeSlot!==null){const b=document.createElement('button');b.type='button';b.textContent=goal.wild?'목표 만능 재료':'목표 교환';b.disabled=modal||paused;b.onclick=()=>{if(current())chooseMaterial(goal.wild,goal.exchangeSlot,true)};actions.append(b)}
+ }
  for(const p of plans){
   const line=document.createElement('div'),label=document.createElement('small'),actions=document.createElement('div');
   label.textContent=pokerChaseText(p);line.append(label,actions);box.append(line);
@@ -1660,7 +1708,7 @@ if(mode==='solo'&&!player.refreshed&&offer.event.id!=='first'){
   };
   $('dialog').append(button)
 }}
-function chooseMaterial(isWild,preferredSlot=null){
+function chooseMaterial(isWild,preferredSlot=null,preferGoal=false){
  if(tutorialActive&&tutorialStep<11&&(isWild||tutorialStep!==8))return;
  const s=player,hand=s.hand;
  if(!hand||ended||modal||s.status!=='live'||(isWild?s.joker!=='wild':s.exchanged||s.coins<exchangeCost(s)))return;
@@ -1687,7 +1735,7 @@ function chooseMaterial(isWild,preferredSlot=null){
     if(isWild){if(s.joker!=='wild')return;hand[slot]=j;s.joker=null}
     else if(!exchange(s,slot,j))return;
     activeRecipe=null;close();revealHand();log('재료 교체 완료')
-   }];choices.push(choice);rankOrder.set(choice,rankStrength(rankKey(next)));
+   }];choices.push(choice);rankOrder.set(choice,rankStrength(rankKey(next))+(preferGoal&&goal&&progress(next)===required.length?1000:0));
   });
   if(RECIPE_LAB&&!tutorialActive)choices.sort((a,b)=>rankOrder.get(b)-rankOrder.get(a));
   dialog((slot+1)+'번 '+M[old][0]+' 교환 · '+price,'<p>새 재료를 누르면 바로 교환됩니다. 각 재료에 교환 후 족보와 보너스가 표시됩니다.</p>'+(goal?'<p>목표 '+goal.name+' · 재료 충족 수 (전장 배치와 별개)</p>':'')+'<nav class="exchangeNav"></nav>',choices);
