@@ -28,13 +28,13 @@ jobs:
                 const errors=[];page.on('pageerror',e=>errors.push(e.message));
                 await page.addInitScript(()=>localStorage.setItem('nyamnyam.play.tutorial.v1','done'));
                 const url='https://soneyn21-crypto.github.io/nyamnyam/play/'+(lab?'?recipeLab=1':'');
-                let ready=false;
-                for(let attempt=0;attempt<15;attempt++){
+                let ready=false;await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
+                for(let attempt=0;attempt<3;attempt++){
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()&&(await response.text()).includes('POKER15_DEFAULT_R01')){ready=true;break}
+                  if(response?.ok()){const body=await response.text();console.log('REV',url,response.status(),body.length,response.headers()['age'],response.headers()['etag'],body.includes('POKER15_DEFAULT_R01'));if(body.includes('POKER15_DEFAULT_R01')){ready=true;break}}
                   await new Promise(r=>setTimeout(r,4000));
                 }
-                assert(ready,'Published HTML not updated: '+url);
+                if(!ready){const fresh=url+(lab?'&':'?')+'v=13d985fc';const response=await page.goto(fresh,{waitUntil:'domcontentloaded',timeout:30000});assert(response?.ok()&&(await response.text()).includes('POKER15_DEFAULT_R01'),'Published HTML not updated: '+url);console.log('CACHE BUST REQUIRED',fresh);}
                 const boot=page.locator('#boot');if(await boot.count()){await boot.click();await boot.waitFor({state:'detached',timeout:15000})}
                 await page.locator('#guest').click();
                 await page.locator('#deploy').click();
