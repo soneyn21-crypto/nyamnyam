@@ -130,17 +130,19 @@ function showContacts(field,hits){
  if(!impactMix.spark)return;
  // Bound both DOM occupancy and work per paint. Never retain an enemy object.
  const limit=8;
- const special=hits.filter(q=>q.chefCue).sort((a,b)=>Number(b.enemy.type==='boss')-Number(a.enemy.type==='boss'));
- const chosen=special.slice(0,limit),space=limit-chosen.length;if(space>0)chosen.push(...hits.filter(q=>!q.chefCue).slice(-space));
+ const special=hits.filter(q=>q.chefCue||q.recipeCue).sort((a,b)=>Number(!!b.chefCue)-Number(!!a.chefCue)||Number(b.enemy.type==='boss')-Number(a.enemy.type==='boss'));
+ const chosen=special.slice(0,limit),space=limit-chosen.length;if(space>0)chosen.push(...hits.filter(q=>!q.chefCue&&!q.recipeCue).slice(-space));
  for(const q of chosen){
   const id=q.enemy.uid;
   const previous=contacts.get(id);
   // Ordinary hits still show damage/HP, but cannot truncate an active skill.
   if(previous?.dataset.contactCue&&!q.chefCue)continue;
+  if(previous?.dataset.recipeCue&&!q.recipeCue&&!q.chefCue)continue;
   if(previous){previous.remove();contacts.delete(id);}
   if(contacts.size>=limit){
    let victim;
-   for(const [k,n] of contacts){if(!n.dataset.contactCue){victim=k;break}}
+   for(const [k,n] of contacts){if(!n.dataset.contactCue&&!n.dataset.recipeCue){victim=k;break}}
+   if(victim===undefined&&q.recipeCue&&!q.chefCue){for(const [k,n] of contacts){if(!n.dataset.contactCue){victim=k;break}}}
    if(victim===undefined&&q.chefCue){
     for(const [k,n] of contacts){if(n.dataset.contactBoss!=='1'){victim=k;break}}
     if(victim===undefined&&q.enemy.type==='boss')victim=contacts.keys().next().value;
@@ -153,6 +155,8 @@ function showContacts(field,hits){
   if(q.chefCue){el.dataset.contactCue=q.chefCue;el.dataset.contactBoss=q.enemy.type==='boss'?'1':'0';}
   el.style.scale=String(.84+impactMix.spark*.01);
   el.className='contactBurst '+(q.chefCue==='anubis'?'gold single':q.style+' '+q.cadence)+(q.enemy.type==='boss'?' big':'');
+  if(q.grade>=4&&!q.chefCue)el.classList.add('highGradeContact');
+  if(q.recipeCue&&!q.chefCue){el.classList.add('recipeSkillContact');el.dataset.recipeCue=q.recipeCue;}
   if(['loki','midas','chronos','pandora','anansi'].includes(q.chefCue)){el.classList.add('strategyContact');el.dataset.heroCue=q.chefCue;}
   el.setAttribute('aria-hidden','true');
   el.style.left=q.x+'%';
