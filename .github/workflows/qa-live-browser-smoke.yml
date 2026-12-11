@@ -30,12 +30,12 @@ jobs:
               try {
                 let url,html='';
                 for(let attempt=0;attempt<12;attempt++){
-                  url='https://soneyn21-crypto.github.io/nyamnyam/play/?qa=ba328c6a-'+attempt+(recipeLab?'&recipeLab=1':'');
+                  url='https://soneyn21-crypto.github.io/nyamnyam/play/?qa=6a044add-'+attempt+(recipeLab?'&recipeLab=1':'');
                   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-                  if(response?.ok()){html=await response.text();if(html.includes('function pinnedRecipePlan'))break;}
+                  if(response?.ok()){html=await response.text();if(html.includes('function rerollRankOdds'))break;}
                   await new Promise(r=>setTimeout(r,5000));
                 }
-                if(!html.includes('function pinnedRecipePlan'))throw Error('Latest Pages revision not yet served');
+                if(!html.includes('function rerollRankOdds'))throw Error('Latest Pages revision not yet served');
                 console.log('LIVE_REV goal planner served',url);
                 await page.locator('#guest').click({timeout:20000});
                 await page.locator('#tutorialStart').click();
@@ -54,6 +54,9 @@ jobs:
                   console.log('POKER15 PASS',JSON.stringify(sample));
                   const target=await page.evaluate(()=>{const r={id:'qa',need:[15,16,17,0,10]},s={hand:[15,16,17,3,4],hold:[],coins:50,wave:1,status:'live',economy:'kill',extraReroll:0,rerollCount:0};const p=pinnedRecipePlan(s,r);return {p,ok:!!p?.spin&&p.spin.draws===2&&applyGoalHold(s,r,p.spin.hold)&&s.coins===50};});
                   if(!target.ok)throw Error('Goal planner assertion '+JSON.stringify(target));console.log('GOAL PASS',JSON.stringify(target));
+                  const odds=await page.evaluate(()=>rerollRankOdds({hand:[0,0,0,1,8],hold:[0,1,2,3],coins:50,wave:1,status:'live',economy:'kill',extraReroll:0,rerollCount:0}));
+                  if(!odds||Math.abs(odds.up-.108)>1e-9||Math.abs(odds.up+odds.same+odds.down-1)>1e-9)throw Error('Risk odds assertion '+JSON.stringify(odds));
+                  console.log('RISK PASS',JSON.stringify(odds));
                 }
               } catch(e) {failures++;console.error('FAIL',recipeLab,e.message);}
               if(errors.length){failures++;console.error('PAGE ERRORS',errors);}
