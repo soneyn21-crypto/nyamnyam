@@ -20,11 +20,23 @@ jobs:
           cat > smoke.cjs <<'JS'
           const {chromium}=require('playwright');
           const assert=require('node:assert/strict');
+'use strict';
+const KEYWORDS=Object.freeze({"wild":"재료 1개 교체","gold":"다음 족보 보너스 ×2","coins":"즉시 최대 12코인","reroll":"최대 6코인 할인","exchange":"일반·중급 무료 교환","roll":"장보기 1회 무료","merge":"다음 합성 공격력 +20%","freeze":"6초 감속","double":"20초 처치 코인 ×2","send":"보스 외 최대 2마리 전송","cheer":"현재 배치 공격력 +5%","exchangeHigh":"고급까지 무료 교환","exchangePremium":"전 등급 무료 교환","bounty":"일반 적 8마리 추가 코인","extraDraw":"이번 웨이브 장보기 +1회","extraReroll":"현재 손패 재공급 +1회","reserve":"다음 웨이브 8코인","panic":"일반 적 최대 8마리 체력 −25%","burst":"12초 +25% · 이후 8초 −15%","riskCoin":"최대 15코인 · 10초 피해 −20%","prepKit":"최대 4코인 · 재공급 할인","marketNote":"최대 3코인 · 교환권","coldMist":"최대 5코인 · 3초 감속","basketAid":"장보기 +1회 · 최대 3코인","quickOrder":"무료 장보기 · 최대 3코인","knifeReady":"공격 대기 초기화 · 최대 4코인","slowFront":"최대 4마리 체력 −15% · 감속","hunterNote":"최대 6코인 · 처치 추가 코인","doublePermit":"재공급 할인 · 교환권","steadyFire":"8초 공격 피해 +25%","coldMarket":"4초 감속 · 최대 6코인","cookingRelay":"합성 +20% · 무료 장보기","deepFrost":"8초 감속","forgeOverture":"8초 피해 +25% · 3초 감속","royalFeast":"10초 피해 +25% · 감속 · 코인","goldenTable":"족보 보너스 ×2 · 최대 4코인"});
+const CSS="<style id=\"jokerReadableR01\">\n/* Preserve existing painted action sprites and UI behavior; original tarot art remains a separate asset-recovery gate. */\nbody #overlay #dialog.jokerchoice .options>button{--tier-ink:#493e31;--tier-bg:#eee5d6;--tier-edge:#8e7d63;--tier-mark:\"I\";display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1dvh,6px);padding:clamp(6px,1.8dvh,12px);border:3px double var(--tier-edge);background:linear-gradient(150deg,#fff9ed,var(--tier-bg));box-shadow:inset 0 0 0 2px var(--tier-edge);color:#30271f;min-height:0;overflow-wrap:anywhere}\nbody #overlay #dialog.jokerchoice .options>button:has(.jokerTier1){--tier-ink:#164d38;--tier-bg:#d1ebda;--tier-edge:#387d58}\nbody #overlay #dialog.jokerchoice .options>button:has(.jokerTier2){--tier-ink:#173c72;--tier-bg:#d7e7ff;--tier-edge:#3979bd}\nbody #overlay #dialog.jokerchoice .options>button:has(.jokerTier3){--tier-ink:#54216e;--tier-bg:#ead8fb;--tier-edge:#8b4db1}\nbody #overlay #dialog.jokerchoice .options>button:has(.jokerTier4){--tier-ink:#573400;--tier-bg:#ffe7a0;--tier-edge:#b67a16}\nbody #overlay #dialog.jokerchoice .options>button .jokerTier{width:100%;box-sizing:border-box;border-radius:5px;padding:4px 2px;margin:0;background:var(--tier-ink);color:#fffdf6;border:1px solid var(--tier-edge);font:700 clamp(15px,4dvh,23px)/1.15 Kitchen,sans-serif;letter-spacing:.02em}\nbody #overlay #dialog.jokerchoice .options>button .actionArt{width:clamp(30px,11dvh,72px);height:clamp(30px,11dvh,72px);flex:none}\nbody #overlay #dialog.jokerchoice .options>button b{font:700 clamp(16px,4.4dvh,25px)/1.15 Kitchen,sans-serif;margin:0;color:#30271f}\nbody #overlay #dialog.jokerchoice .options>button .jokerRole{font:700 clamp(12px,3.3dvh,17px)/1.2 system-ui,sans-serif;color:var(--tier-ink)}\nbody #overlay #dialog.jokerchoice .options>button .jokerKeyword{display:block;box-sizing:border-box;width:100%;padding:5px 3px;border:1px solid var(--tier-edge);border-radius:5px;background:#fff9ed;color:var(--tier-ink);font:800 clamp(13px,3.65dvh,20px)/1.2 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere}\nbody #overlay #dialog.jokerchoice .options>button .small{font:500 clamp(12px,3.2dvh,16px)/1.35 system-ui,sans-serif;color:#30271f;white-space:normal;overflow-wrap:anywhere}\nbody #overlay #dialog.jokerchoice .options>button .jokerSelectLabel{font:700 clamp(14px,3.6dvh,19px)/1.2 Kitchen,sans-serif;background:var(--tier-ink);color:#fffdf6;margin-top:auto}\n</style>";
+function once(s,a,b){if(s.split(a).length!==2)throw Error('anchor mismatch: '+a.slice(0,80));return s.replace(a,b)}
+function apply(h){
+ if(typeof h!=='string'||h.includes('jokerReadableR01')||!h.includes('jokerRowFinalR02'))throw Error('wrong baseline or already applied');
+ h=once(h,'function maybeJoker(){',"const JOKER_KEYWORDS=Object.freeze({\"wild\":\"재료 1개 교체\",\"gold\":\"다음 족보 보너스 ×2\",\"coins\":\"즉시 최대 12코인\",\"reroll\":\"최대 6코인 할인\",\"exchange\":\"일반·중급 무료 교환\",\"roll\":\"장보기 1회 무료\",\"merge\":\"다음 합성 공격력 +20%\",\"freeze\":\"6초 감속\",\"double\":\"20초 처치 코인 ×2\",\"send\":\"보스 외 최대 2마리 전송\",\"cheer\":\"현재 배치 공격력 +5%\",\"exchangeHigh\":\"고급까지 무료 교환\",\"exchangePremium\":\"전 등급 무료 교환\",\"bounty\":\"일반 적 8마리 추가 코인\",\"extraDraw\":\"이번 웨이브 장보기 +1회\",\"extraReroll\":\"현재 손패 재공급 +1회\",\"reserve\":\"다음 웨이브 8코인\",\"panic\":\"일반 적 최대 8마리 체력 −25%\",\"burst\":\"12초 +25% · 이후 8초 −15%\",\"riskCoin\":\"최대 15코인 · 10초 피해 −20%\",\"prepKit\":\"최대 4코인 · 재공급 할인\",\"marketNote\":\"최대 3코인 · 교환권\",\"coldMist\":\"최대 5코인 · 3초 감속\",\"basketAid\":\"장보기 +1회 · 최대 3코인\",\"quickOrder\":\"무료 장보기 · 최대 3코인\",\"knifeReady\":\"공격 대기 초기화 · 최대 4코인\",\"slowFront\":\"최대 4마리 체력 −15% · 감속\",\"hunterNote\":\"최대 6코인 · 처치 추가 코인\",\"doublePermit\":\"재공급 할인 · 교환권\",\"steadyFire\":\"8초 공격 피해 +25%\",\"coldMarket\":\"4초 감속 · 최대 6코인\",\"cookingRelay\":\"합성 +20% · 무료 장보기\",\"deepFrost\":\"8초 감속\",\"forgeOverture\":\"8초 피해 +25% · 3초 감속\",\"royalFeast\":\"10초 피해 +25% · 감속 · 코인\",\"goldenTable\":\"족보 보너스 ×2 · 최대 4코인\"});\n"+'function maybeJoker(){');
+ h=once(h,"</span><span class=\"small\">'+j.desc+'</span><span class=\"jokerSelectLabel\">","</span><span class=\"jokerKeyword\">'+JOKER_KEYWORDS[j.id]+'</span><span class=\"small\">'+j.desc+'</span><span class=\"jokerSelectLabel\">");
+ return once(h,'</head>',CSS+'</head>');
+}
           (async()=>{
             const browser=await chromium.launch({headless:true,...(require('fs').existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome'}:{})});
             try{
               for(const viewport of [{width:844,height:390},{width:390,height:844},{width:1280,height:720}]){
                 const page=await browser.newPage({viewport});
+                const originalUrl='https://soneyn21-crypto.github.io/nyamnyam/play/';
+                await page.route(originalUrl+'?qa=*',async route=>{const response=await route.fetch();const h=await response.text();if(!h.includes('jokerRowFinalR02'))return route.fulfill({response});const patched=h.includes('jokerReadableR01')?h:apply(h);for(const m of patched.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){if(m[1].trim())new Function(m[1]);}await route.fulfill({response,body:patched});});
                 const url='https://soneyn21-crypto.github.io/nyamnyam/play/';
                 let ready=false;
                 for(let i=0;i<8;i++){
@@ -35,6 +47,12 @@ jobs:
                 assert(ready,'Latest deployment not served');
                 // Boot may remove itself and launch practice asynchronously; never measure a pre-launch overlay.
                 await page.waitForFunction(()=>!document.getElementById('boot')&&typeof dialog==='function'&&typeof layoutJokerOffers==='function',{},{timeout:20000});
+                if(viewport.width<viewport.height){
+                  const portrait=await page.evaluate(()=>({overlay:getComputedStyle(document.querySelector('#overlay')).display,notice:getComputedStyle(document.querySelector('#rotateNotice')).display}));
+                  assert.equal(portrait.overlay,'none',JSON.stringify(portrait));assert.notEqual(portrait.notice,'none',JSON.stringify(portrait));
+                  await page.setViewportSize({width:viewport.height,height:viewport.width});
+                  await page.waitForFunction(()=>matchMedia('(orientation:landscape)').matches);
+                }
                 const rows=[];
                 for(const motion of ['no-preference','reduce']){
                   await page.emulateMedia({reducedMotion:motion});
@@ -66,7 +84,21 @@ jobs:
                   return widths;
                 });
                 assert(layout);for(const x of layout){assert.equal(x.columns.trim().split(/\s+/).length,x.n,JSON.stringify({viewport,...x}));assert(x.widths.every(w=>w>0),'Zero-width visible dialog: '+JSON.stringify({viewport,...x}));assert(Math.max(...x.tops)-Math.min(...x.tops)<1,JSON.stringify({viewport,...x}));}
-                console.log('LIVE CSS PASS',viewport,rows,JSON.stringify(layout));
+                const cards=await page.evaluate(()=>{
+                  const found=[],colors={};
+                  for(let i=0;i<JOKERS.length;i+=3){
+                    const batch=JOKERS.slice(i,i+3);
+                    dialog('QA 조커 카드','',batch.map(j=>[jokerChoiceArt(j.id)+'<b>'+j.title.slice(j.title.indexOf(' ')+1)+'</b><span class="jokerRole">효과</span><span class="jokerKeyword">'+JOKER_KEYWORDS[j.id]+'</span><span class="small">'+j.desc+'</span><span class="jokerSelectLabel">선택</span>',()=>{}]));
+                    const d=document.querySelector('#dialog');d.classList.add('jokerchoice');layoutJokerOffers(d,batch.length);
+                    for(const [k,b] of [...d.querySelectorAll('.options>button')].entries()){
+                      const j=batch[k],tier=b.querySelector('.jokerTier'),key=b.querySelector('.jokerKeyword'),desc=b.querySelector('.small'),rect=b.getBoundingClientRect(),t=getComputedStyle(tier);colors[jokerTier(j)]=t.backgroundColor;
+                      found.push({id:j.id,width:rect.width,tierSize:parseFloat(t.fontSize),keySize:parseFloat(getComputedStyle(key).fontSize),descSize:parseFloat(getComputedStyle(desc).fontSize),key:key.textContent,desc:desc.textContent===j.desc,scroll:b.scrollWidth<=b.clientWidth+1});
+                    }
+                  }
+                  return {found,colors};
+                });
+                assert.equal(cards.found.length,36);assert.equal(new Set(Object.values(cards.colors)).size,5);for(const c of cards.found){assert(c.width>0&&c.tierSize>=15&&c.keySize>=13&&c.descSize>=12&&c.key&&c.desc&&c.scroll,JSON.stringify({viewport,c}));}
+                console.log('CANDIDATE CSS PASS',viewport,rows,JSON.stringify(layout),'36 cards / five colors',JSON.stringify(cards.colors));
                 await page.close();
               }
             }finally{await browser.close()}
