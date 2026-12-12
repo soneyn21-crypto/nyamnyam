@@ -2301,7 +2301,7 @@ function queueHit(s,i,e,from=null,branch=null,loss=0,source=null){
  const [x,y]=pos(e.d);
  const old=s.shots.findIndex(q=>q.enemy.uid===e.uid);
  let priorCue=null,priorVisual=null,priorRecipeCue=null,priorRecipeVisual=null;if(old>=0){const prev=s.shots.splice(old,1)[0];loss+=prev.loss;priorCue=prev.chefCue||null;priorRecipeCue=prev.recipeCue||null;priorRecipeVisual=prev.recipeVisual||null;if(priorCue&&(source==='residual-burn'||source==='hero-passive'||i>=0))priorVisual={style:prev.style,cadence:prev.cadence}}
- const hit={i,x,y,loss,enemy:e,attacker:s.board[i]?.uid,origin:from?pos(from.d):null,...contactStyle(s.board[i],e,branch)};
+ const hit={i,x,y,loss,enemy:e,attacker:s.board[i]?.uid,dishId:s.board[i]?.id,origin:from?pos(from.d):null,...contactStyle(s.board[i],e,branch)};
  if(priorCue)hit.chefCue=priorCue;if(priorVisual)Object.assign(hit,priorVisual);if(priorRecipeCue)hit.recipeCue=priorRecipeCue;if(priorRecipeVisual)hit.recipeVisual=priorRecipeVisual;hit.grade=s.board[i]?.grade||0;s.shots.push(hit);return hit;
 }
 // 08: Pose events belong to attackers, not to the target trace queue.

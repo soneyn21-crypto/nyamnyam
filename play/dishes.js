@@ -124,6 +124,29 @@ function clearContacts(){
  for(const n of damageLabels.values())n.el.remove();
  damageLabels.clear();
 }
+// 2026-12-13 대표 지시: 빔 대신 요리를 실제로 던지는 공격. 역할(cadence)별 궤적.
+// 피해는 이미 확정된 뒤의 연출이며 시뮬레이션을 멈추지 않는다. 동시 12개 상한.
+let foodShotsLive=0;
+const FOOD_SHOT={rapid:[100,2,.75],single:[130,4,.85],heavy:[145,3,1],splash:[175,16,.95],area:[175,16,.95],chill:[160,11,.9],chain:[125,6,.85]};
+function launchFood(field,q){
+ if(!(q.i>=0)||!q.dishId||foodShotsLive>=12)return 0;
+ if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return 0;
+ let need;try{need=dish(q.dishId)?.need}catch{need=null}
+ const ing=Array.isArray(need)&&need.length?need[(q.enemy?.uid??0)%need.length]:-1;
+ const art=ingredientAtlasStyle(ing);if(!art)return 0;
+ const cell=field.querySelectorAll('.grid .cell')[q.i];if(!cell?.animate)return 0;
+ const fr=field.getBoundingClientRect(),cr=cell.getBoundingClientRect();if(!fr.width)return 0;
+ const sx=cr.left+cr.width/2-fr.left,sy=cr.top+cr.height/2-fr.top,tx=q.x/100*fr.width,ty=q.y/100*fr.height;
+ const [ms,arc,size]=FOOD_SHOT[q.cadence]||FOOD_SHOT.single;
+ const el=document.createElement('span');el.className='foodShot';el.setAttribute('aria-hidden','true');
+ el.style.left=sx+'px';el.style.top=sy+'px';el.style.scale=String(size);
+ el.style.cssText+=art;
+ const dx=tx-sx,dy=ty-sy,lift=arc/100*fr.height,spin=arc>=10?300:arc>=4?90:0;
+ field.append(el);foodShotsLive++;
+ const a=el.animate([{translate:'0 0',rotate:'0deg'},{offset:.5,translate:(dx/2)+'px '+(dy/2-lift)+'px',rotate:(spin/2)+'deg'},{translate:dx+'px '+dy+'px',rotate:spin+'deg'}],{duration:ms,easing:arc>=10?'linear':'ease-in'});
+ const done=()=>{if(el.isConnected){el.remove();foodShotsLive--}};a.onfinish=done;a.oncancel=done;setTimeout(done,ms+200);
+ return ms;
+}
 function showContacts(field,hits,prefs={}){
  if(!field||!hits.length)return;
  if(prefs.numbers!==false&&impactMix.dmgnum)showDamage(field,hits);
@@ -163,6 +186,8 @@ function showContacts(field,hits,prefs={}){
   if(visual.grade>=4&&!q.chefCue)el.classList.add('highGradeContact');
   if(q.recipeCue&&!q.chefCue){el.classList.add('recipeSkillContact');el.dataset.recipeCue=q.recipeCue;el.dataset.recipeBoss=q.enemy.type==='boss'?'1':'0';}
   if(['loki','midas','chronos','pandora','anansi'].includes(q.chefCue)){el.classList.add('strategyContact');el.dataset.heroCue=q.chefCue;}
+  const flight=q.chefCue?0:launchFood(field,q);
+  if(flight){el.style.opacity='0';el.style.animationDelay=flight+'ms';setTimeout(()=>{el.style.opacity=''},flight)}
   el.setAttribute('aria-hidden','true');
   el.style.left=q.x+'%';
   el.style.top=q.y+'%';
