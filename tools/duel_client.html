@@ -171,6 +171,7 @@ dialog .warn:empty{display:none}
 </aside>
 </div>
 <p id="message" role="alert"></p>
+<p id="storageNote" role="status" hidden>세션 저장 불가 · 새로고침하면 대전에 복귀할 수 없어요.</p>
 <dialog id="jokerDialog" aria-labelledby="jokerTitle">
 <header><h2 id="jokerTitle">조커 한 장 선택</h2><small>전투 진행 중</small><button id="closeJoker">닫기</button></header>
 <p class="warn" role="alert"></p><div id="jokerList"></div>
@@ -193,8 +194,32 @@ dialog .warn:empty{display:none}
 'use strict';
 const el=id=>document.getElementById(id);
 const key='nyam.duel.lab';
-let session=JSON.parse(sessionStorage.getItem(key)||'null'), state=null, timer, busy=false, polling=null;
-const save=value=>{session=value;sessionStorage.setItem(key,JSON.stringify(value))};
+let session=null, state=null, timer, busy=false, polling=null;
+function save(value){
+ session=value;
+ try{
+  if(value)sessionStorage.setItem(key,JSON.stringify(value));
+  else sessionStorage.removeItem(key);
+  el('storageNote').hidden=true;
+ }catch{el('storageNote').hidden=false}
+}
+function restoreSession(){
+ let raw;
+ try{raw=sessionStorage.getItem(key)}catch{el('storageNote').hidden=false;return}
+ if(raw===null)return;
+ try{
+  const value=JSON.parse(raw);
+  if(value===null)return;
+  if(typeof value.token==='string'&&/^[A-Za-z0-9_-]{32}$/.test(value.token)&&
+     typeof value.code==='string'&&/^[a-f0-9]{8}$/.test(value.code)&&typeof value.invited==='boolean'){
+   session=value;
+   return;
+  }
+ }catch{}
+ save(null);
+ el('message').textContent='이전 대전 정보를 읽지 못했어요. 새 대전을 시작할 수 있어요.';
+}
+restoreSession();
 function screen(id){for(const name of ['entry','waiting','match'])el(name).hidden=id!==name}
 function icon(id){
  const i=document.createElement('i');
