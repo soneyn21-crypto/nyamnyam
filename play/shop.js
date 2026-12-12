@@ -57,8 +57,27 @@
         el('confirmEquip').onclick=()=>purchase(true);
         el('buySheet').showModal();
       };
-      const trial=document.createElement('button');trial.type='button';trial.textContent=trying?'미리 착용 종료':'무료 미리 착용';trial.setAttribute('aria-pressed',String(trying));trial.onclick=()=>{if(pending)return;if(trying){endPreview();renderShop();status('기존 외형으로 복원했어요.')}else tryPreview(item)};card.append(trial,b);shelf.append(card);
+      const trial=document.createElement('button');trial.type='button';trial.textContent=trying?'미리 착용 종료':'무료 미리 착용';trial.setAttribute('aria-pressed',String(trying));trial.onclick=()=>{if(pending)return;if(trying){endPreview();renderShop();status('기존 외형으로 복원했어요.')}else tryPreview(item)};const demoButton=document.createElement('button');demoButton.type='button';demoButton.textContent='전투 외형 보기';demoButton.onclick=()=>{if(!pending)showDemo(item)};card.append(trial,demoButton,b);shelf.append(card);
     }
+  }
+  // Isolated animated preview: no live match, reward, currency or save mutation.
+  const demo=document.createElement('dialog');demo.setAttribute('aria-label','외형 전투 미리보기');
+  Object.assign(demo.style,{width:'min(92vw,680px)',maxHeight:'90dvh',padding:'12px',borderRadius:'14px'});
+  document.body.append(demo);
+  function showDemo(item){
+    demo.replaceChildren();
+    const title=document.createElement('h2');title.textContent=item.name+' · 전투 미리보기';
+    const scene=document.createElement('div');
+    Object.assign(scene.style,{position:'relative',height:'clamp(120px,43dvh,260px)',overflow:'hidden',borderRadius:'12px',background:'url('+(item.id==='garden'?'field-edge.webp':'field-orchard.webp')+') center/cover'});
+    const art=document.createElement('div');art.innerHTML=item.art;
+    Object.assign(art.style,{position:'absolute',left:'38%',top:'22%',width:'24%',height:'55%',display:'grid',placeItems:'center'});
+    for(const img of art.querySelectorAll('img'))Object.assign(img.style,{width:'100%',height:'100%',objectFit:'contain'});
+    scene.append(art);
+    const note=document.createElement('p');note.textContent=item.detail+' · 외형만 변경되며 능력치는 그대로입니다.';
+    const play=document.createElement('button');play.textContent='연출 재생';
+    play.onclick=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;art.animate?.([{transform:'scale(1)'},{transform:'scale(1.18)',filter:'drop-shadow(0 0 14px gold)'},{transform:'scale(1)'}],{duration:650});};
+    const back=document.createElement('button');back.textContent='상점으로 돌아가기';back.onclick=()=>demo.close();
+    demo.append(title,scene,note,play,back);demo.showModal();
   }
   const cancelPurchase=()=>{pending=null;if(el('buySheet').open)el('buySheet').close()};
   el('buySheet').onclose=()=>{if(!el('buySheet').open)pending=null};
