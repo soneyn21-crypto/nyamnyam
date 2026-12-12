@@ -77,6 +77,43 @@ def check(page, width, height):
     cue('clear','모두 잡으면 승리')
     assert run("showHints=false;render();$('contextGuide').hidden")
     run("showHints=true;render()")
+    run("""()=>{
+       // Jump across joker milestones without opening unrelated choices between assertions.
+       window.restoreBattleClock=battleClockActive;battleClockActive=()=>false;
+       reset();playing=true;ended=false;paused=false;showHints=true;
+       const s=player;s.stageNo=1;s.levelNo=1;s.time=145;s.wave=5;s.cooks=2;
+       s.bossSpawn=true;s.enemies=[];s.nextSpawn=999;
+       spawn(s,'boss');spawn(s,'normal');
+       s.enemies[0].max=1e7;s.enemies[0].hp=4200000;
+       s.enemies[1].hp=s.enemies[1].max=1e6;
+       s.board[0]=makeUnit(dish('omelet'),2,0);
+       s.chef=makeChef('anubis');s.chef.next=999;render();
+    }""")
+    cue('boss-action','최후의 심판')
+    assert run("$('chefCast').hasAttribute('data-guide')")
+    run('player.time=147;render()')
+    cue('boss-counter','예고')
+    assert run("!$('chefCast').hasAttribute('data-guide')")
+    run('player.time=181;player.stagePulses=3;render()')
+    cue('boss-overtime','최후의 심판')
+    page.tap('#chefCast')
+    assert run('player.chef.request && (chefTick(player,false),render(),player.chef.casts===1)')
+    assert run("!$('chefCast').hasAttribute('data-guide')&&player.chef.damage>0&&player.enemies[0].hp<4200000")
+    for hero,skill in [('ice','서리 파동'),('team','집중 지휘'),('fire','화덕 일격'),('storm','연쇄 번개')]:
+        run("id=>{player.chef=makeChef(id);player.chef.next=999;render()}",hero)
+        cue('boss-'+hero,skill)
+        page.tap('#chefCast')
+        assert run('player.chef.request && (chefTick(player,false),render(),player.chef.casts===1)')
+        assert run("!$('chefCast').hasAttribute('data-guide')")
+        assert run("player.chef.id==='team'?player.chef.boostUntil>player.time:player.chef.damage>0")
+    assert run("""()=>{
+      player.chef=makeChef('fire');showHints=false;render();
+      if(!$('contextGuide').hidden||$('chefCast').hasAttribute('data-guide'))return false;
+      showHints=true;player.enemies=player.enemies.filter(e=>e.type!=='boss');render();
+      return !$('chefCast').hasAttribute('data-guide');
+    }""")
+    run("playing=false;battleClockActive=window.restoreBattleClock;delete window.restoreBattleClock")
+    print('PASS boss hero cues',width,height)
     print('PASS',width,height)
 
 
