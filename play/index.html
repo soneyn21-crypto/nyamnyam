@@ -2261,6 +2261,7 @@ function syncPoses(s,motion){
   }
  }
  for(const {i,p,dx,dy} of jobs){
+  if(p.id.startsWith('raw')&&grids[i].querySelector('[data-motion="body"]'))continue;
   const role=dish(p.id).role;
   const animation=guardians.some(g=>g.id===p.id)?strikeGuardian(grids[i],dx<0):
    (readyActors.has(p.id)?strikeRawActor(grids[i],p.id):(typeof strikeActor==='function'&&strikeActor(grids[i],dx,dy,role,p.id,s.board[i].grade))||strikeCook(grids[i],dx,dy,role));
@@ -2653,9 +2654,11 @@ for(const [id,spec] of Object.entries(approvedBattleArt.raw)){
  image.src=spec.src;
 }
 function rawBattleArt(id){
- const spec=readyActors.get(id);
+ // A reviewed standalone strip takes precedence, including its failure fallback.
+ const body=!Object.hasOwn(approvedBattleArt.raw,id)&&globalThis.motionBank?.get(id)?.body;
+ const spec=readyActors.get(id)||(body&&{src:body.image.src,frames:body.frames});
  if(!spec)return ingredientArt(Number(id.slice(3)));
- return '<span class="piece rawActor" aria-hidden="true" style="display:inline-block;image-rendering:pixelated;background-image:url('+spec.src+')!important;background-size:'+(spec.frames*100)+'% 100%!important;background-repeat:no-repeat;background-position:0 0"></span>';
+ return '<span class="piece rawActor" aria-hidden="true" style="display:inline-block;image-rendering:auto;background-image:url('+spec.src+')!important;background-size:'+(spec.frames*100)+'% 100%!important;background-repeat:no-repeat;background-position:0 0"></span>';
 }
 function strikeRawActor(cell,id){
  const spec=readyActors.get(id),actor=cell.querySelector('.rawActor');
