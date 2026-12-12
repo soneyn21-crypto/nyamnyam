@@ -2266,16 +2266,16 @@ const valid=()=>modal&&dialogEpoch===epoch&&player===owner&&owner.offer===offer;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const intro=root.querySelector('.jokerIntro');
 const confirmPick=document.createElement('button');confirmPick.type='button';confirmPick.className='jokerConfirmR03';confirmPick.textContent='선택 확정';confirmPick.disabled=true;confirmPick.hidden=true;
-let selectedCard=-1,armed=false,committed=false;
+let selectedCard=-1,armed=false,committed=false,pickedAt=0;
 const commits=cards.map(card=>card.onclick);
 root.append(confirmPick);
 intro.textContent='조커가 나타났다… 카드를 나눠주는 중';
 cards.forEach((card,i)=>{
  const tier=jokerTier(offer.choices[i]);card.dataset.jokerTier=String(tier);card.disabled=true;card.setAttribute('aria-pressed','false');
  if(!still){card.style.opacity='0';setTimeout(()=>{if(!valid())return;card.style.opacity='1';if(i===3)intro.textContent='로키의 장난! 특별 카드 한 장 더';eventAccent(card,[{transform:'translateY(-18px) perspective(700px) rotateY(-85deg)',opacity:0},{offset:.7,transform:'perspective(700px) rotateY(8deg)',opacity:1},{transform:'none',opacity:1}],340);try{chime(330+tier*90,.12,0)}catch{}},220+i*240)}
- card.onclick=()=>{if(!valid()||!armed||committed)return;selectedCard=i;cards.forEach((v,k)=>{v.setAttribute('aria-pressed',String(k===i));v.classList.toggle('jokerPickedR03',k===i)});confirmPick.textContent='선택 확정 · '+offer.choices[i].title;confirmPick.hidden=false;confirmPick.disabled=false};
+ card.onclick=()=>{if(!valid()||!armed||committed)return;if(selectedCard===i&&performance.now()-pickedAt>=350){confirmPick.onclick();return}if(selectedCard===i)return;pickedAt=performance.now();selectedCard=i;cards.forEach((v,k)=>{v.setAttribute('aria-pressed',String(k===i));v.classList.toggle('jokerPickedR03',k===i)});confirmPick.textContent='선택 확정 · '+offer.choices[i].title;cards.forEach((v,k)=>{const label=v.querySelector('.jokerSelectLabel');if(label)label.textContent=k===i?'다시 눌러 확정':'선택'});confirmPick.hidden=true;confirmPick.disabled=false};
 });
-const unlock=()=>{if(!valid())return;armed=true;cards.forEach(card=>card.disabled=false);intro.textContent=cards.length===4?'로키의 장난! 4장 중 하나를 선택하세요.':'카드를 고른 뒤 선택 확정을 누르세요.'};
+const unlock=()=>{if(!valid())return;armed=true;cards.forEach(card=>card.disabled=false);intro.textContent=cards.length===4?'로키의 장난! 4장 중 하나를 선택하세요.':'카드를 선택한 뒤 한 번 더 눌러 확정하세요.'};
 if(still)unlock();else setTimeout(unlock,220+(cards.length-1)*240+380);
 confirmPick.onclick=()=>{if(!valid()||!armed||committed||selectedCard<0)return;committed=true;confirmPick.disabled=true;cards.forEach(card=>card.disabled=true);commits[selectedCard]?.call(cards[selectedCard])};
 if(player.chef?.id==='loki'&&!player.chef.lokiUsed){
