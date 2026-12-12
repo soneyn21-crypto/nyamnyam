@@ -23,9 +23,22 @@ TRIALS = """({seeds,policy,plan={}})=>{
   if(offer)return applyJoker(s,offer.choices[0].id);
   if(s.hand&&free(s)>=0){
    // One decision per interval. Leave enough coins to draw the next hand.
-   if(plan.trade && !s.exchanged && s.coins>=exchangeCost(s,0)+rollCost(s)){
+   if(plan.trade && (!plan.deferFirst || s.cooks>0) && !s.exchanged && s.coins>=exchangeCost(s,0)+rollCost(s)){
     const best=bestExchangeRank(s,0);
-    if(best && exchange(s,best.slot,best.material,0)){s.studyTrades++;return}
+    if(best){
+     const event=plan.trace?{time:+s.time.toFixed(1),coins:s.coins,hand:s.hand.slice(),
+       slot:best.slot,material:best.material,rank:rankKey(s.hand),nextRank:best.rankId,
+       before:deckCookingChoices(s,options(s)).map(v=>v.r.id)}:null;
+     if(event)s.tradeTrace.push(event);
+     if(!event||s.tradeTrace.length!==plan.skip){
+      if(!exchange(s,best.slot,best.material,0))throw Error('Invalid trade recommendation');
+      if(event){
+       event.after=deckCookingChoices(s,options(s)).map(v=>v.r.id);
+       event.cost=event.coins-s.coins;
+      }
+      s.studyTrades++;return
+     }
+    }
    }
    const list=deckCookingChoices(s,options(s));
    if(plan.retry && !s.exchanged && !s.rerollCount &&
@@ -47,6 +60,7 @@ TRIALS = """({seeds,policy,plan={}})=>{
   const s=state(seed);player=s;ai=state(seed);
   s.stageNo=1;s.levelNo=1;s.aiDelay=Infinity;s.recipeDeck=plan.emptyDeck?[]:deck;
   if(plan.hero)s.chef=makeChef(plan.hero);
+  if(plan.trace)s.tradeTrace=[];
   s.studyTrades=0;s.studyRetries=0;
   let guardianAt=null,guardianTicks=0,firingTicks=0,shots=0,bossAt=null;
   const phases={};
@@ -73,6 +87,7 @@ TRIALS = """({seeds,policy,plan={}})=>{
   }
   return {seed,won:s.status==='won',time:+s.time.toFixed(1),remaining,phases,
    guardianAt,guardianSeconds:guardianTicks/10,firingTicks,shots,bossAt,
+   ...(plan.trace?{trace:s.tradeTrace}:{}),
    ...(plan.record?{first:s.studyFirst??null,trades:s.studyTrades,retries:s.studyRetries,heroHits:s.chef?.hits||0}:{}),
    cooks:s.cooks,merges:s.merges,kills:s.kills,units:s.board.filter(Boolean).length};
  }
@@ -93,7 +108,7 @@ FACTORS={"control":{}, "boss50":{"boss":.5},"armor50":{"armor":.5},
          "both50":{"boss":.5,"armor":.5},"all75":{"all":.75},"all50":{"all":.5}}
 
 
-def run(n,hp=False,plans=None):
+def run(n,hp=False,plans=None,*,seeds=None):
     def local(route):
         uri = urlsplit(route.request.url)
         path = (ROOT/uri.path.lstrip("/")).resolve()
@@ -114,7 +129,7 @@ def run(n,hp=False,plans=None):
             result["factors"]=FACTORS
         if plans and hp:raise ValueError("Separate HP tests from action plans")
         for policy in (FACTORS if hp else plans or ["baseline","spaceOnly","ranked","guardian"]):
-            params=dict(policy=policy,seeds=list(range(20261212,20261212+n)))
+            params=dict(policy=policy,seeds=list(range(20261212,20261212+n)) if seeds is None else seeds)
             if plans:
                 params.update(policy="ranked",plan=dict(record=True,**plans[policy]))
             if hp:
