@@ -64,7 +64,7 @@ globalThis.motionBank=(()=>{
   el.dataset.frame=i;el.style.backgroundPositionX=(100*i/Math.max(1,c.frames-1))+'%';
  }
  function position(el,c,x,y,size){
-  Object.assign(el.style,{left:x+'%',top:y+'%',width:size+'px',height:size+'px',
+  Object.assign(el.style,{imageRendering:size*devicePixelRatio<c.frameSize?'auto':'pixelated',left:x+'%',top:y+'%',width:size+'px',height:size+'px',
    translate:(-100*c.pivot[0])+'% '+(-100*c.pivot[1])+'%'});
  }
  function effect(c,x,y,time){
