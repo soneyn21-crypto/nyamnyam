@@ -76,6 +76,8 @@ function strikeEvolutionActor(cell,dx,dy,id,grade){
  const contactIndex=id==='onionRoast'?3:Object.hasOwn(foodEvolutionR05,id)||id==='riceBowl'||id==='tomatoSoup'?2:1;
  const impact=frames[contactIndex],hold=.18;
  const recovery=frames.slice(contactIndex+1).map(p=>({...p,offset:hold+(1-hold)*(p.offset-impact.offset)/(1-impact.offset)}));
+ // Preserve mirrored handedness through recovery; fill:none restores the idle orientation after completion.
+ if(sign<0)recovery[recovery.length-1]={...recovery.at(-1),transformOrigin:'50% 70%',transform:'translate(0%,0%) scaleX(-1) rotate(0deg) scale(1,1)'};
  return sprite.animate([{...impact,offset:0},{...impact,offset:hold},...recovery],{duration,easing:'ease-out'});
 }
 

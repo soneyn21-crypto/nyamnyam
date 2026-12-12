@@ -142,7 +142,11 @@ function showContacts(field,hits){
   if(contacts.size>=limit){
    let victim;
    for(const [k,n] of contacts){if(!n.dataset.contactCue&&!n.dataset.recipeCue){victim=k;break}}
-   if(victim===undefined&&q.recipeCue&&!q.chefCue){for(const [k,n] of contacts){if(!n.dataset.contactCue){victim=k;break}}}
+   if(victim===undefined&&q.recipeCue&&!q.chefCue){
+    // Keep an active boss recipe cue visible against lower-priority recipe hits.
+    for(const [k,n] of contacts){if(!n.dataset.contactCue&&n.dataset.recipeBoss!=='1'){victim=k;break}}
+    if(victim===undefined&&q.enemy.type==='boss'){for(const [k,n] of contacts){if(!n.dataset.contactCue){victim=k;break}}}
+   }
    if(victim===undefined&&q.chefCue){
     for(const [k,n] of contacts){if(n.dataset.contactBoss!=='1'){victim=k;break}}
     if(victim===undefined&&q.enemy.type==='boss')victim=contacts.keys().next().value;
@@ -157,7 +161,7 @@ function showContacts(field,hits){
   const visual=!q.chefCue&&q.recipeCue&&q.recipeVisual?q.recipeVisual:q;
   el.className='contactBurst '+(q.chefCue==='anubis'?'gold single':visual.style+' '+visual.cadence)+(q.enemy.type==='boss'?' big':'');
   if(visual.grade>=4&&!q.chefCue)el.classList.add('highGradeContact');
-  if(q.recipeCue&&!q.chefCue){el.classList.add('recipeSkillContact');el.dataset.recipeCue=q.recipeCue;}
+  if(q.recipeCue&&!q.chefCue){el.classList.add('recipeSkillContact');el.dataset.recipeCue=q.recipeCue;el.dataset.recipeBoss=q.enemy.type==='boss'?'1':'0';}
   if(['loki','midas','chronos','pandora','anansi'].includes(q.chefCue)){el.classList.add('strategyContact');el.dataset.heroCue=q.chefCue;}
   el.setAttribute('aria-hidden','true');
   el.style.left=q.x+'%';
