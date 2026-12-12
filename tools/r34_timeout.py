@@ -13,7 +13,7 @@ else:
     from balance_alerts import ROOT, describe, rate, paired
 
 
-TRIALS = """({seeds,policy})=>{
+TRIALS = """({seeds,policy,plan={}})=>{
  const owned=Object.fromEntries([...RECIPE_POOL,...PANTRY].map(r=>[r.id,1]));
  const deck=collectionDeckRecommend([...RECIPE_POOL,...PANTRY],owned,{},'rapid');
  mode='solo';economy='kill';
@@ -22,9 +22,17 @@ TRIALS = """({seeds,policy})=>{
   const offer=nextOffer(s);
   if(offer)return applyJoker(s,offer.choices[0].id);
   if(s.hand&&free(s)>=0){
+   // One decision per interval. Leave enough coins to draw the next hand.
+   if(plan.trade && !s.exchanged && s.coins>=exchangeCost(s,0)+rollCost(s)){
+    const best=bestExchangeRank(s,0);
+    if(best && exchange(s,best.slot,best.material,0)){s.studyTrades++;return}
+   }
    const list=deckCookingChoices(s,options(s));
+   if(plan.retry && !s.exchanged && !s.rerollCount &&
+      list.every(v=>v.r.id.startsWith('raw')) && s.coins>=rerollCost(s)+rollCost(s) &&
+      reroll(s)){s.studyRetries++;return}
    const pick=(policy==='guardian'&&list.find(v=>v.ready))||list[0];
-   if(pick)cook(s,pick.r.id);
+   if(pick && cook(s,pick.r.id))s.studyFirst??=s.time;
    return;
   }
   if(!s.hand&&roll(s))return;
@@ -37,7 +45,9 @@ TRIALS = """({seeds,policy})=>{
  }
  function trial(seed){
   const s=state(seed);player=s;ai=state(seed);
-  s.stageNo=1;s.levelNo=1;s.aiDelay=Infinity;s.recipeDeck=deck;
+  s.stageNo=1;s.levelNo=1;s.aiDelay=Infinity;s.recipeDeck=plan.emptyDeck?[]:deck;
+  if(plan.hero)s.chef=makeChef(plan.hero);
+  s.studyTrades=0;s.studyRetries=0;
   let guardianAt=null,guardianTicks=0,firingTicks=0,shots=0,bossAt=null;
   const phases={};
   for(let i=0;i<2110&&s.status==='live';i++){
@@ -63,6 +73,7 @@ TRIALS = """({seeds,policy})=>{
   }
   return {seed,won:s.status==='won',time:+s.time.toFixed(1),remaining,phases,
    guardianAt,guardianSeconds:guardianTicks/10,firingTicks,shots,bossAt,
+   ...(plan.record?{first:s.studyFirst??null,trades:s.studyTrades,retries:s.studyRetries,heroHits:s.chef?.hits||0}:{}),
    cooks:s.cooks,merges:s.merges,kills:s.kills,units:s.board.filter(Boolean).length};
  }
  return {deck,trials:seeds.map(trial)};
@@ -82,7 +93,7 @@ FACTORS={"control":{}, "boss50":{"boss":.5},"armor50":{"armor":.5},
          "both50":{"boss":.5,"armor":.5},"all75":{"all":.75},"all50":{"all":.5}}
 
 
-def run(n,hp=False):
+def run(n,hp=False,plans=None):
     def local(route):
         uri = urlsplit(route.request.url)
         path = (ROOT/uri.path.lstrip("/")).resolve()
@@ -101,8 +112,11 @@ def run(n,hp=False):
         result["build"]=page.locator(".top .tag").first.text_content()
         if hp:
             result["factors"]=FACTORS
-        for policy in (FACTORS if hp else ["baseline","spaceOnly","ranked","guardian"]):
+        if plans and hp:raise ValueError("Separate HP tests from action plans")
+        for policy in (FACTORS if hp else plans or ["baseline","spaceOnly","ranked","guardian"]):
             params=dict(policy=policy,seeds=list(range(20261212,20261212+n)))
+            if plans:
+                params.update(policy="ranked",plan=dict(record=True,**plans[policy]))
             if hp:
                 params["factors"]=FACTORS[policy]
             data=page.evaluate(HP_TRIALS if hp else TRIALS,params)
