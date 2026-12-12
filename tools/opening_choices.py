@@ -26,6 +26,14 @@ TRIAL=r"""({seeds,lab})=>{
     if(!exchange(t,recommended.slot,recommended.material,0))throw Error('invalid recommendation');
     actions.rankTrade=measure(t);
   }else actions.rankTrade=current;
+  const alt=openingFoodTrade(s,recommended);
+  if(alt){
+    if(current.food||actions.rankTrade.food)throw Error('redundant guide');
+    const t={...s,hand:hand.slice()};
+    if(!exchange(t,alt.slot,alt.material,0)||rankStrength(rankKey(t.hand))<rankStrength(rankKey(hand))
+       ||!options(t).some(r=>r.name===alt.recipe&&!r.id.startsWith('raw')))throw Error('invalid comparison');
+    actions.foodTrade=measure(t);
+  }else actions.foodTrade=actions.rankTrade;
   const keep=hand.findIndex(i=>VALUE[i]===Math.max(...hand.map(j=>VALUE[j])));
   for(const [key,hold] of [['reroll',[]],['oneHold',[keep]]]){
     const t={...s,hand:hand.slice(),hold};
@@ -84,6 +92,7 @@ def main():
                        differentResults=sum(r['results']>1 for r in rows),
                        otherOnly=sum(r['otherOnly'] for r in rows),guardian=sum(r['guardian'] for r in rows))
             stats['rawRescued']=sum(r['food']==0 and r['actions']['rankTrade']['food']>0 for r in rows)
+            stats['extraTrades']=sum(r['actions']['rankTrade']!=r['actions']['foodTrade'] for r in rows)
             stats['verified']=sum(r['alt']+1 for r in rows)
             stats['actions']={}
             for action in rows[0]['actions']:

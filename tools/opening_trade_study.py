@@ -22,18 +22,9 @@ def experiment():
       if(hasDish(s))return;
       const rankPlan=bestExchangeRank(s,0);
       const valid=rankPlan&&hasDish({...s,hand:rankPlan.hand});
-      let plan=rankPlan;
-      if(!valid){
-        plan=null;
-        for(let i=0;i<5;i++)for(const j of (deck?.ids||M.map((_,k)=>k))){
-          const t={...s,hand:s.hand.slice()};
-          if(!exchange(t,i,j,0)||!hasDish(t))continue;
-          const top=deckCookingChoices(t,options(t)).find(c=>!c.r.id.startsWith('raw'));
-          const strength=rankStrength(rankKey(t.hand));
-          if(!plan||strength>plan.strength||strength===plan.strength&&top.score>plan.utility)
-            plan={slot:i,material:j,strength,utility:top.score};
-        }
-      }
+      const snapshot=JSON.stringify(s);
+      const plan=openingFoodTrade(s,rankPlan)||rankPlan;
+      if(snapshot!==JSON.stringify(s))throw Error('preview mutated state');
       const action=trade==='rank'?rankPlan:trade==='food'?plan:null;
       first={seed,raw:s.hand.slice(),valid:!!valid,rankExists:!!rankPlan,
         cost:action?exchangeCost(s,0):0,rankBefore:rankKey(s.hand)};
