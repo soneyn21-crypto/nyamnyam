@@ -62,3 +62,50 @@ test('quota failure on both writes never marks a snapshot as recoverable',()=>{
  assert.throws(()=>a.setItem(key,'11'));
  assert.equal(a.getItem(key),'10');assert.ok(!a.pending);
 });
+
+const closing=key+'.closing.v1';
+function captureExit(storage,next='11'){
+ let hide;
+ const env={addEventListener(event,fn){assert.equal(event,'pagehide');hide=fn}};
+ const store=new Function('globalThis',source+';return recoverableLedger')(env)(storage,key,validate);
+ store.getItem(key);
+ store.onClose(()=>next);
+ return persisted=>hide({persisted});
+}
+
+test('exit candidate is separate and is committed only by a later locked writer',()=>{
+ const {storage,records,open}=setup(),hide=captureExit(storage);
+ hide(true);
+ assert.ok(!records.has(closing));
+ hide(false);
+ assert.equal(records.get(key),'10');
+ assert.ok(!records.has(pending));
+ const recovered=open();
+ assert.equal(recovered.getItem(key),'11');
+ assert.ok(recovered.pending);
+ storage.fault=null;
+ recovered.setItem(key,'11');
+ assert.ok(!records.has(closing));
+ assert.equal(open().getItem(key),'11');
+});
+test('close respects concurrent saves, interrupted saves and invalid input',()=>{
+ for(const [other,value] of [[key,'12'],[pending,'foreign'],[closing,'foreign']]){
+  const {storage,records}=setup(),hide=captureExit(storage);
+  records.set(other,value);
+  const before=[...records];
+  hide(false);assert.deepEqual([...records],before);
+ }
+ const {storage,records}=setup();
+ captureExit(storage,'unsafe')(false);
+ assert.ok(!records.has(closing));
+ storage.fault='quota';captureExit(storage)(false);
+ assert.ok(!records.has(closing));
+});
+test('newer primary wins and the exit candidate cannot override a verified backup',()=>{
+ const {storage,records,open}=setup();
+ captureExit(storage)(false);
+ records.set(key,'12');
+ assert.equal(open().getItem(key),'12');
+ records.set(pending,JSON.stringify({version:1,key,base:'12',next:'13'}));
+ assert.equal(open().getItem(key),'13');
+});

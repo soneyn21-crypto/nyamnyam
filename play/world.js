@@ -171,7 +171,7 @@ const worldJourney=(()=>{
  function commit(){
   if(!dirty)return;
   // Older clients without a lock must leave an interrupted save untouched.
-  if(!locks?.request&&typeof recoverableLedger==='function'&&storage.getItem(key+'.pending.v1')!==null)
+  if(!locks?.request&&typeof recoverableLedger==='function'&&['.pending.v1','.closing.v1'].some(suffix=>storage.getItem(key+suffix)!==null))
    throw Error('Recovery requires exclusive access');
   const before=snapshot();
   absorb(before);
@@ -219,6 +219,7 @@ const worldJourney=(()=>{
   // A new stage or title may have arrived after the lock callback ran.
   return dirty?save():true;
  }
+ ledger.onClose?.(()=>dirty&&pending?JSON.stringify({cleared,worn}):null);
  read();selection=frontier();if(ledger.pending)save();
  function stage(n){
   if(!Number.isInteger(n)||n<1||n>frontier())return false;
