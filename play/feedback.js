@@ -452,10 +452,10 @@ const rankCelebrations={
 };
 let rankCelebrationNode=null,rankCelebrationTimer=null;
 function clearRankCelebration(){clearTimeout(rankCelebrationTimer);rankCelebrationNode?.remove();rankCelebrationNode=null}
-function celebrateActualRank(h,still){
+function celebrateActualRank(h,still,bonus){
  const key=rankKey(h),spec=rankCelebrations[key];if(!spec)return;
  clearRankCelebration();
- const [praise,color,symbol,power]=spec,[name,bonus]=rank(h);
+ const [praise,color,symbol,power]=spec,[name]=rank(h);
  const field=document.getElementById('field');if(!field)return;
  const node=document.createElement('div');rankCelebrationNode=node;
  node.setAttribute('aria-hidden','true');
@@ -572,13 +572,17 @@ function revealHand(){
   try{scoreReels(stops,level,hit)}catch{/* Visual results still work without a usable audio graph. */}
   if(level<=0)return;
   const owner=player,cooks=owner.cooks;
-  const hand=h.slice();
+  // Gold is consumed by cooking, which may happen before the last reel stops.
+  const hand=h.slice(),bonus=rank(h)[1]*(owner.joker==='gold'?2:1);
   timers.push(setTimeout(()=>{
     if(document.hidden||player!==owner||!(player.hand===h||(!player.hand&&owner.cooks>cooks)))return;
     pulse([0,9,[8,55,9],19,[13,65,18],[15,42,23],[22,48,30]][level]);
     announceRank(level,hand,still);
-    celebrateActualRank(hand,still);
-    if(typeof rankMoment==='function'&&player.hand===h)rankMoment(level,hand);
+    // Use just one extra surface per hand. Keep the compact stamp in all modes.
+    if(typeof enhancedFeedback==='function'&&enhancedFeedback()){
+      if(level>=4)celebrateActualRank(hand,still,bonus);
+      else if(level>=2&&typeof rankMoment==='function'&&player.hand===h)rankMoment(level,hand,bonus);
+    }
     if(player.hand===h)rankImpact(level,groups,still);
     else for(const slot of slots)settleStrip(slot);
   },hit));
