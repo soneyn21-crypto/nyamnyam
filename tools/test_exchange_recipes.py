@@ -12,6 +12,18 @@ with sync_playwright() as pw:
     page.goto(sys.argv[1])
     page.wait_for_selector('#boot',state='detached')
     page.evaluate("beginGame('solo');if(modal)close();playing=false")
+    assert page.evaluate('''()=>{
+      const raw=new Map(),egg=new Map([['friedEgg','달걀프라이']]);
+      const hand=[9,1,1,7,8];
+      const delta=(a,b)=>exchangeRecipeDelta(a,b);
+      const role=roleName(dish('friedEgg').role).split(' · ')[0];
+      const shared=R.find(r=>r.id!=='friedEgg'&&r.role===dish('friedEgg').role);
+      if(!shared)throw Error('fixture needs a shared role');
+      const other=new Map([[shared.id,shared.name]]);
+      return delta(egg,raw).includes('('+role+')')&&delta(raw,egg).includes('('+role+')')
+        &&!delta(egg,other).includes('tradeRole')&&delta(egg,egg)===''
+        &&tradeBonus({},hand)==='+12%'&&tradeBonus({joker:'gold'},hand)==='+24%';
+    }''')
     for w,h in [(568,320),(844,390),(915,412),(1280,720),(390,844)]:
         page.set_viewport_size(dict(width=w,height=h))
         for method in (0,1,2,3,-1):
@@ -26,7 +38,7 @@ with sync_playwright() as pw:
             assert page.evaluate("""()=>{
               const b=document.querySelector('.exchangeGuideChoice');
               const has=(c,id)=>b.querySelector(c)?.textContent.includes(dish(id).name);
-              return has('.added','friedEgg')&&has('.removed','eggRice')&&has('.removed','sushi')
+              return b.textContent.includes('공격 +12%')&&has('.added','friedEgg')&&has('.removed','eggRice')&&has('.removed','sushi')
                 &&!has('.removed','fish')&&JSON.stringify(player)===beforeTrade;
             }""")
             if w==390:

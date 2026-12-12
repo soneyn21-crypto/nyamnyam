@@ -61,10 +61,21 @@ with sync_playwright() as pw:
                 }
               });
               let count=0,locked=0;
-              for(const key of PANTRY_ICONS.keys){
+              // Decode CSS percentages back to the source cell, including the partial last row.
+              const {keys,cols,sha256}=PANTRY_ICONS, rows=Math.ceil(keys.length/cols);
+              const probe=document.createElement('div');
+              for(const [index,key] of keys.entries()){
                 const id=key.split('/')[1];
                 const art=key.startsWith('ui/')?pantryStamp(key):id.startsWith('raw')?ingredientArt(+id.slice(3)):menuIcon(pool.find(r=>r.id===id));
-                check(art.includes('data-art="'+key+'"'),key);
+                probe.innerHTML=art;
+                const stamp=probe.querySelector('.pantryStamp');
+                check(stamp?.dataset.art===key,key);
+                const css=stamp.style;
+                check(css.backgroundImage.includes('pantry-icons.webp?v='+sha256),key+' source');
+                check(css.backgroundSize===cols*100+'% '+rows*100+'%',key+' scale');
+                const x=parseFloat(css.backgroundPositionX)*(cols-1)/100;
+                const y=parseFloat(css.backgroundPositionY)*(rows-1)/100;
+                check(Math.abs(x-index%cols)<.001&&Math.abs(y-Math.floor(index/cols))<.001,key+' crop');
               }
               for(let w=1;w<=10;w++)for(const strategy of ['korean','chinese','japanese','western','dessert','seafood','veggie','joker']){
                 const d={...PantryEngine.build({strategy,world:w}),strategy,world:w};
