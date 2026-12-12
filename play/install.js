@@ -22,31 +22,33 @@ const fullMode=matchMedia('(display-mode: fullscreen)');
 const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const expand=root.requestFullscreen||root.webkitRequestFullscreen;
 const fullButton=document.createElement('button');
-fullButton.id='expandGame';
-fullButton.textContent='전체화면';
+fullButton.id='expandGame';fullButton.type='button';
 document.getElementById('entryTools').append(fullButton);
 function updateFull(){
-  fullButton.hidden=inFull()||!expand;
+  const active=inFull();
+  fullButton.hidden=!expand&&!active;
+  fullButton.textContent=active?'전체화면 해제':'전체화면 (선택)';
+  const setting=document.getElementById('screenSwitch');
+  if(setting){setting.hidden=!expand&&!active;setting.textContent=active?'전체화면 해제':'전체화면 (선택)'}
   syncInstall();
 }
-async function enterFull(manual){
+async function enterFull(){
   if(inFull()||!expand)return;
-  try{try{await expand.call(root,{navigationUI:'hide'})}catch(first){await expand.call(root)} updateFull()}
-  catch(e){if(manual)alert('이 브라우저에서 전체화면을 열 수 없습니다. 기본 브라우저 또는 홈 화면에서 실행해 주세요.')}
+  try{await expand.call(root,{navigationUI:'show'});updateFull()}
+  catch(e){alert('전체화면을 사용할 수 없습니다. 일반 화면으로 계속 플레이할 수 있어요.')}
 }
-fullButton.onclick=()=>enterFull(true);
-// A launcher display preference does not guarantee immersive Android system bars.
-document.addEventListener('click',event=>{
- if(!event.isTrusted||event.target.closest('button,a,input,select,dialog')||!document.getElementById('guest').getClientRects().length)return;
- if(navigator.maxTouchPoints>0)enterFull(false);
-},true);
+async function leaveFull(){
+  if(!inFull())return;
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  if(!exit)return;
+  try{await exit.call(document)}catch(e){alert('기기의 뒤로가기 또는 시스템 홈 버튼을 이용해 주세요.')}
+  updateFull();
+}
+function toggleGameFullscreen(){return inFull()?leaveFull():enterFull()}
+fullButton.onclick=toggleGameFullscreen;
+// Never enter fullscreen on boot, guest entry, battle start, resume, or app return.
 document.addEventListener('visibilitychange',updateFull);
 window.addEventListener('pageshow',updateFull);
-for(const id of ['guest','dialogGuest','soloStart','aiStart','aiSpeedStart','resumeGame']){
- document.getElementById(id)?.addEventListener('click',()=>{
-   if(navigator.maxTouchPoints>0||fullMode.matches||matchMedia('(any-pointer: coarse)').matches||matchMedia('(display-mode: standalone)').matches)enterFull(false);
- },true);
-}
 document.addEventListener('fullscreenchange',updateFull);
 document.addEventListener('webkitfullscreenchange',updateFull);
 fullMode.addEventListener?.('change',updateFull);
@@ -99,7 +101,8 @@ window.addEventListener('pageshow',checkBetaVersion);
   by('musicSwitch').hidden=typeof battleMusicLabel!=='function';
   if(!by('musicSwitch').hidden)by('musicSwitch').textContent=battleMusicLabel();
   by('mergeSwitch').textContent='일반 합성 확인 '+(skipMerge?'끔':'켬');
-  by('screenSwitch').hidden=!expand||inFull();
+  by('screenSwitch').hidden=!expand&&!inFull();
+  by('screenSwitch').textContent=inFull()?'전체화면 해제':'전체화면 (선택)';
   by('guideInstall').hidden=installButton.hidden;
  };
  by('homeSettings').onclick=()=>{
@@ -109,7 +112,7 @@ window.addEventListener('pageshow',checkBetaVersion);
  by('masterSwitch').onclick=()=>{by('soundToggle').click();sync()};
  by('musicSwitch').onclick=()=>{toggleBattleMusic();sync()};
  by('mergeSwitch').onclick=()=>{skipMerge=!skipMerge;sync()};
- by('screenSwitch').onclick=()=>{by('settingsSheet').close();enterFull(true)};
+ by('screenSwitch').onclick=()=>{by('settingsSheet').close();toggleGameFullscreen()};
  by('guideInstall').onclick=()=>installButton.click();
  by('checkBuild').onclick=()=>checkBetaVersion(true);
  matchMedia('(orientation:portrait)').addEventListener('change',e=>{
@@ -117,28 +120,5 @@ window.addEventListener('pageshow',checkBetaVersion);
  });
 }
 
-// Use the loading artwork as the Android activation surface before showing the title.
-function prepareLaunch(boot){
- const mobile=/Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>0;
- const fills=()=>innerHeight>=screen.height-2&&innerWidth>=screen.width-2;
- if(!mobile||!expand||inFull()||fills())return ()=>boot.remove();
- let ready=false,tapped=false;
- function start(){
-   if(tapped)return;
-   tapped=true;
-   enterFull(false);
-   if(ready)boot.remove();
- }
- boot.addEventListener('click',start);
- return ()=>{
-   ready=true;
-   if(tapped||inFull()||fills()){boot.remove();return}
-   const prompt=document.createElement('button');
-   prompt.type='button';
-   prompt.textContent='화면을 터치해 시작';
-   prompt.style.cssText='width:auto;padding:10px 26px;border-radius:28px;background:#30241ee8;color:white;font:20px Kitchen;text-align:center';
-   boot.replaceChildren(prompt);
-   boot.setAttribute('role','group');
-   prompt.focus({preventScroll:true});
- };
-}
+// Loading is non-interactive; never require a fullscreen activation tap.
+function prepareLaunch(boot){return ()=>boot?.remove()}
