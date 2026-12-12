@@ -131,7 +131,7 @@ function renderStage(s){
  if(document.body.dataset.onboarding!==phase)document.body.dataset.onboarding=phase;
  const guide=phase==='draw'?(s.cooks?'다음 요리 준비 · 재료 받기':'첫 요리 · 재료 받기'):phase==='cook'?'재료 고정은 선택 · 추천 요리를 눌러 조리':phase==='wait'?'전투 중 · 합성 추천이 뜨면 눌러 강화':'';
  const message=(s.time>=134&&expandedBoss(s)?stageCue(s):guide||stageCue(s));
- if(expandedBoss(s)&&s===player){if(s.time>=134&&!s.bossSpawn&&!s.bossWarned){s.bossWarned=true;if(typeof battleMoment==='function')battleMoment('보스 접근! ',bossName(s)+' · 10초 후 등장')}if(s.bossSpawn&&!s.bossAnnounced){s.bossAnnounced=true;if(typeof battleMoment==='function')battleMoment(bossName(s)+' 등장!','보스 기술 · '+stageSkills[bossPlan(s)[0]])}if((s.stagePulses||0)>(s.bossShownPulse||0)){s.bossShownPulse=s.stagePulses;if(typeof battleMoment==='function')battleMoment('보스 기술 발동!',s.stageNotice||'') }}
+ if(expandedBoss(s)&&s===player){if(s.time>=134&&!s.bossSpawn&&!s.bossWarned){s.bossWarned=true;if(typeof battleMoment==='function')battleMoment('보스 접근! ',bossName(s)+' · 10초 후 등장',true)}if(s.bossSpawn&&!s.bossAnnounced){s.bossAnnounced=true;if(typeof battleMoment==='function')battleMoment(bossName(s)+' 등장!','보스 기술 · '+stageSkills[bossPlan(s)[0]],true)}if((s.stagePulses||0)>(s.bossShownPulse||0)){s.bossShownPulse=s.stagePulses;if(typeof battleMoment==='function')battleMoment('보스 기술 발동!',s.stageNotice||'',true) }}
  if(label&&label.textContent!==title)label.textContent=title;
  if(cue&&cue.textContent!==message)cue.textContent=message;
 }
