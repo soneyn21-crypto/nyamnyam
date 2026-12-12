@@ -71,3 +71,60 @@ body[data-stage="4"]:not([data-field-skin="garden"]) #field #stageScenery {
   -webkit-mask-image: var(--r24-safe-mask);
   mask-image: var(--r24-safe-mask);
 }
+
+/* Register each painted corner at the actual lane centre. The two halves
+   overlap only on straight track and grass, so the map can fill the viewport
+   without rescaling either axis independently or moving any hit targets. */
+.stageTerrain {display:none}
+@supports (width:1cqw) and (mask-image:linear-gradient(black,transparent)){
+ .mapViewport .stageTerrain {
+  display:block;position:absolute;inset:0;pointer-events:none;z-index:-2;
+  background:var(--map-art) center/cover no-repeat #a8bc69;
+  --side:.05;--top:.19;--bottom:.18;
+  --paint-width:max(calc(84cqw / (1 - 2 * var(--side))),calc(84cqh * 768 / 728 / (1 - var(--top) - var(--bottom))));
+  --paint-height:calc(var(--paint-width) * 728 / 768);
+  --dx:calc(8cqw - var(--side) * var(--paint-width));
+ }
+ body:not([data-field-skin=garden])[data-stage="2"] #field .stageTerrain{--side:.055;--top:.195;--bottom:.19}
+ body:not([data-field-skin=garden])[data-stage="3"] #field .stageTerrain{--top:.175;--bottom:.17}
+ body:not([data-field-skin=garden])[data-stage="4"] #field .stageTerrain{--side:.04;--top:.11;--bottom:.13}
+ body:not([data-field-skin=garden])[data-stage="5"] #field .stageTerrain{--side:.04;--top:.13;--bottom:.13}
+ body:not([data-field-skin=garden])[data-stage="6"] #field .stageTerrain{--side:.055;--top:.13;--bottom:.14}
+ body:not([data-field-skin=garden]):is([data-stage="7"],[data-stage="8"]) #field .stageTerrain{--bottom:.19}
+ body:not([data-field-skin=garden])[data-stage="9"] #field .stageTerrain{--side:.045;--bottom:.20}
+ body:not([data-field-skin=garden])[data-stage="10"] #field .stageTerrain{--side:.055;--bottom:.19}
+ .stageTerrain>div{
+  position:absolute;inset:0 0 46%;
+  --dy:top calc(8cqh - var(--top) * var(--paint-height));
+ }
+ .stageTerrain>div+div{
+  inset:46% 0 0;
+  --dy:bottom calc(8cqh - var(--bottom) * var(--paint-height));
+  mask-image:linear-gradient(transparent,black 14%);
+ }
+ .stageTerrain>div::before,.stageTerrain>div::after{
+  content:"";position:absolute;inset:0 46% 0 0;
+  mask-image:linear-gradient(to right,transparent var(--dx),black calc(var(--dx) + 1.3cqw));
+  background:var(--map-art) left var(--dx) var(--dy) / var(--paint-width) auto no-repeat;
+ }
+ .stageTerrain>div::after{
+  inset:0 0 0 46%;background-position:right var(--dx) var(--dy);
+  mask-image:linear-gradient(to right,transparent,black 14%,black calc(100% - var(--dx) - 1.3cqw),transparent calc(100% - var(--dx)));
+ }
+}
+/* Extend narrow outer gutters with the same painting's foliage, not another
+   copy of its lane. Foreground branches never intercept input. */
+.stageTerrain::before,.stageTerrain::after{
+ content:"";position:absolute;inset:0 auto 0 0;width:6%;z-index:-1;
+ background:var(--map-art) left top / auto 450% no-repeat;
+}
+.stageTerrain::after{left:auto;right:0;background-position:right top}
+@media (prefers-reduced-motion:no-preference){
+ body:has(#strongFeedback:checked) [data-map-threat="boss"]>.stageTerrain{
+  animation:stageBossArrival 700ms ease-out;
+ }
+}
+@keyframes stageBossArrival{
+ 0%,100%{filter:none}
+ 40%{filter:brightness(1.08) saturate(1.14)}
+}

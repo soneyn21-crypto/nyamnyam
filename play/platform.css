@@ -91,3 +91,23 @@ body .wrap>.layout .kitchen #slots .slot .ingredientName:has(>span){
  display:flex;justify-content:center;column-gap:2px;
 }
 #slots .ingredientName>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(orientation:landscape) and (max-height:480px){
+ body #overlay #dialog.battleSettingsMenu>.options{
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+ }
+ body #overlay #dialog.battleSettingsMenu>.options button.settingOption{
+  min-height:44px;gap:1px;padding:2px 4px;
+ }
+ body #overlay #dialog.battleSettingsMenu>.options button{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:370px){
+ body #overlay #dialog.battleSettingsMenu>.options{grid-template-columns:repeat(5,minmax(0,1fr))}
+ body #overlay #dialog.battleSettingsMenu>.options button{padding:2px;font-size:13px}
+}
+/* Keep keyboard focus below sticky recipe filters. Short windows need the
+   whole results viewport when the on-screen keyboard is visible. */
+body #dialog>.dialogBody:has(.recipeFilters){scroll-padding-top:108px}
+@media(max-height:370px){
+ body #dialog>.dialogBody:has(.recipeFilters){scroll-padding-top:6px}
+ body #dialog .recipeFilters{position:static}
+}

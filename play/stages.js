@@ -169,6 +169,13 @@ function stageEdgePlan(world,level){
 function paintStageEdges(world,level,mode){
  const grid=document.getElementById?.('grid');
  if(!grid?.parentElement?.insertBefore)return;
+ for(const field of [grid.parentElement,document.getElementById('rivalField')]){
+  if(!field?.prepend||field.querySelector('.stageTerrain'))continue;
+  const terrain=document.createElement('div');
+  terrain.className='stageTerrain';terrain.setAttribute('aria-hidden','true');
+  terrain.append(document.createElement('div'),document.createElement('div'));
+  field.prepend(terrain);
+ }
  document.getElementById('stageScenery')?.remove();
  if(mode!=='solo')return;
  const plan=stageEdgePlan(world,level);
