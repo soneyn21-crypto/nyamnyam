@@ -28,7 +28,7 @@ def main():
 
     if root == source:
         run(sys.executable, '-m', 'unittest', 'tools.test_sprite_pipeline',
-            'tools.test_guardian_paths', 'tools.test_recipe_compare', 'tools.test_balance_engine', 'tools.test_recipe_research', 'tools.test_character_package', 'tools.test_sprite_batch', 'tools.test_audit_play','tools.test_art_intake','tools.test_raw_actor_sheet')
+            'tools.test_guardian_paths', 'tools.test_recipe_compare', 'tools.test_balance_engine', 'tools.test_recipe_research', 'tools.test_character_package', 'tools.test_sprite_batch', 'tools.test_audit_play','tools.test_art_intake','tools.test_raw_actor_sheet','tools.test_culinary_import','tools.test_combat_catalog','tools.test_commerce_catalog')
         run("node","tools/test_joker_balance.cjs")
         for test in sorted((source/'tools').glob('test-*.cjs')):
             run('node',str(test))

@@ -36,6 +36,25 @@ class RawSheetTest(unittest.TestCase):
             self.tool(*args)
         self.assertFalse(self.output.exists())
 
+    def test_stage_only_reviewed(self):
+        from tools.stage_raw_build import checked,stage
+        self.tool('--ids','raw0','raw1','--key','white')
+        rows=checked(self.output)
+        source=self.root/'play'
+        source.mkdir()
+        original='const approvedBattleArt={raw:{},illustrations:[],frames:[]};'
+        (source/'index.html').write_text(original)
+        out=self.root/'build/play'
+        with self.assertRaises(ValueError):
+            stage(source,out,rows,{'raw0':rows['raw1'][0]})
+        stage(source,out,rows,{'raw0':rows['raw0'][0]})
+        self.assertTrue((out/'art/raw/raw0.webp').exists())
+        self.assertFalse((out/'art/raw/raw1.webp').exists())
+        self.assertIn('raw0.webp',(out/'index.html').read_text())
+        self.assertEqual((source/'index.html').read_text(),original)
+        with self.assertRaises(ValueError):
+            stage(out,self.root/'next',rows,{'raw0':rows['raw0'][0]})
+
     def test_rows_preserve_input_and_align_feet(self):
         manifest = self.tool('--ids','raw0','raw1','--key','white')
         self.assertEqual(self.source.read_bytes(), self.original)
