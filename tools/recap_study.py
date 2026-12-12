@@ -23,7 +23,7 @@ def main():
       const total=alive.reduce((v,e)=>v+e.hp,0);
       const number=Number(advice.split('체력 합계 ')[1].split('<')[0].replaceAll(',',''));
       if(!(number>=total&&number<total+1))throw Error('HP '+seed);
-      if(roles().includes('방깎')!==advice.includes('한 마리 남겨'))throw Error('role '+seed);
+      if(roles().includes('방깎')!==advice.includes('방어 무시 유지 여부'))throw Error('role '+seed);
     }
     return {eligible,seed,advice,losses,roles:""")
     totals=Counter()

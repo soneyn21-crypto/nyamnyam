@@ -55,6 +55,47 @@ def check_roles(p,width,height):
     p.tap('#dialog .wide')
     assert p.evaluate('!modal&&!player.merges&&player.board.filter(Boolean).length===3')
     print('PASS merge role loss',width,flush=True)
+    for skip in (False,True):
+        expected=p.evaluate("""skip=>{
+          if(modal)close();reset();playing=false;skipMerge=skip;guardianGoal=null;
+          const s=player;s.cooks=3;
+          ['onionRoast','steak','steak'].forEach((id,i)=>s.board[i]=makeUnit(dish(id),1,0));
+          render();
+          const rows=comparisonChoices(s,pairOptions(s));
+          if(rows.length!==3)throw Error('pairs');
+          const hidden=rows.map(q=>({...q,p:{...q.p,hidden:true}}));
+          if(mergeTradeoffs(s,hidden).some(Boolean))throw Error('hidden');
+          if(mergeTradeoffs(s,[rows[0]]).some(v=>v.includes('roleKeep')))throw Error('no contrast');
+          const first=rows[0];
+          openMergeSuggestions(s);
+          return [first.a,first.b,first.p.id];
+        }""",skip)
+        keep=p.locator('.mergePickChoice').filter(has=p.locator('.roleKeep'))
+        assert keep.count()==1 and '방어 무시 유지' in keep.inner_text()
+        assert p.locator('.mergePickChoice .roleLoss').count()==2
+        assert sorted(p.locator('.mergeSlots').all_inner_texts())==['1행 1열 → 1행 2열','1행 1열 → 1행 3열']
+        assert p.evaluate("""()=>{
+          const box=$('dialog').querySelector('.options');
+          return [...box.children,box,...box.querySelectorAll('small')].every(n=>
+           n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1);
+        }""")
+        if len(sys.argv)>2:p.screenshot(path=Path(sys.argv[2])/f'keep-{width}.png')
+        p.tap('#dialog .wide')
+        assert p.evaluate("""expected=>{
+          const s=player;
+          const first=comparisonChoices(s,pairOptions(s))[0];
+          if(s.merges||s.board.filter(Boolean).length!==3||
+             JSON.stringify([first.a,first.b,first.p.id])!==JSON.stringify(expected))return false;
+          openMergeSuggestions(s);return true;
+        }""",expected)
+        if skip:
+            p.locator('.mergePickChoice').filter(has_text='1행 1열 → 1행 3열').tap()
+            assert p.evaluate("player.merges===1&&!player.board[0]&&player.board[1].grade===1&&player.board[2].grade===2")
+            continue
+        keep.tap()
+        if p.evaluate('modal&&!player.merges'):p.tap('#dialog .options .primary')
+        assert p.evaluate("player.merges===1&&player.board[0]?.id==='onionRoast'&&player.board[2]?.grade===2")
+    print('PASS role tradeoff',width,flush=True)
 
 
 def check(p,width,height):
@@ -96,6 +137,45 @@ def check(p,width,height):
     print('PASS',width,height,flush=True)
 
 
+def check_full(p):
+    # Ordinary seed runs never filled the board during waves 3-4.
+    p.set_viewport_size(dict(width=568,height=320))
+    for lab in (0,1):
+        p.goto(sys.argv[1].split('?')[0]+'?ingredientDeck='+str(lab),timeout=45000)
+        p.wait_for_selector('#boot',state='detached',timeout=45000)
+        p.evaluate("beginGame('solo');if(modal)close();playing=false")
+        assert p.evaluate("""()=>{
+          reset();playing=false;guardianGoal=null;skipMerge=true;
+          const s=player;s.wave=4;s.time=120;s.cooks=N;
+          for(let i=0;i<N;i++){
+            s.board[i]=makeUnit(dish(i===0?'onionRoast':'steak'),1,0);
+            s.board[i].mergeLocked=true;
+          }
+          render();
+          if(free(s)>=0||pairOptions(s).length||!$('suggestPairs').hidden)return false;
+          for(const i of [0,18,19])s.board[i].mergeLocked=false;
+          render();openMergeSuggestions(s);
+          return pairOptions(s).length===3&&free(s)<0;
+        }""")
+        slot=p.locator('.mergePickChoice').filter(has_text='1행 1열 → 4행 5열')
+        assert slot.count()==1
+        p.evaluate('player.board[19].mergeLocked=true')
+        slot.tap()
+        assert p.evaluate("""()=>{
+          const s=player;
+          if(s.merges||modal||free(s)>=0||pairOptions(s).length!==1)return false;
+          s.board[19].mergeLocked=false;render();openMergeSuggestions(s);
+          return true;
+        }""")
+        p.locator('.mergePickChoice').filter(has=p.locator('.roleKeep')).tap()
+        assert p.evaluate("""()=>{
+          const s=player;
+          return s.merges===1&&free(s)===18&&s.board[19].grade===2&&
+            s.board[0].id==='onionRoast'&&s.board.slice(1,18).every(u=>u.mergeLocked&&u.grade===1);
+        }""")
+        print('PASS full board and stale lock',lab,flush=True)
+
+
 if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=which('chromium'))
@@ -110,5 +190,6 @@ if __name__=='__main__':
         for size in ((568,320),(844,390),(1280,720)):
             check(p,*size)
             check_roles(p,*size)
+        check_full(p)
         assert not errors,errors
         b.close()

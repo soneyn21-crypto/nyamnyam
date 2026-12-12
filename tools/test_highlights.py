@@ -98,7 +98,7 @@ with sync_playwright() as pw:
             }""")
             advice.scroll_into_view_if_needed()
             text=advice.inner_text()
-            assert all(k in text for k in ('방어형 2마리','체력 합계 1,201',name,'한 마리 남겨')),text
+            assert all(k in text for k in ('방어형 2마리','체력 합계 1,201',name,'방어 무시 유지 여부')),text
             assert advice.evaluate('n=>n.scrollWidth<=n.clientWidth+1')
             if len(sys.argv)>2:p.screenshot(path=Path(sys.argv[2])/f'armor-retry-{lab}-{w}.png')
             p.locator('#dialog .options button').filter(has_text='다시 하기').tap()

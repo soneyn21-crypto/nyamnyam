@@ -26,8 +26,9 @@ def main():
         print('+', *args, flush=True)
         subprocess.run(args, cwd=source, check=True)
 
+    run(sys.executable, 'tools/release_assets.py', '--root', str(root))
     if root == source:
-        run(sys.executable, '-m', 'unittest', 'tools.test_sprite_pipeline',
+        run(sys.executable, '-m', 'unittest', 'tools.test_release_assets', 'tools.test_sprite_pipeline',
             'tools.test_guardian_paths', 'tools.test_recipe_compare', 'tools.test_balance_engine', 'tools.test_recipe_research', 'tools.test_character_package', 'tools.test_sprite_batch', 'tools.test_audit_play','tools.test_art_intake','tools.test_gemini_register','tools.test_raw_actor_sheet','tools.test_culinary_import','tools.test_combat_catalog','tools.test_commerce_catalog','tools.test_pantry_registry')
         run("node","tools/test_joker_balance.cjs")
         run('node','tools/test_pantry_data.cjs')
