@@ -1,0 +1,191 @@
+/* Restaurant table service. Presentation only: preserve slot/cell geometry,
+   the terrain stack, character art, equipped skins and the illustrated tarot. */
+:root {
+  --rest-cream: #F3E8D5;
+  --rest-wood: #49372D;
+  --rest-green: #314B40;
+  --rest-wine: #793D46;
+  --rest-brass: #BCA57E;
+}
+
+@media screen and (forced-colors: none) {
+  /* Resolve secondary paints on body, where the theme picker sets its palette. */
+  body {
+    --rest-paper: color-mix(in srgb,var(--rest-cream) 53%,white);
+    --rest-line: color-mix(in srgb,var(--rest-brass) 77%,var(--rest-wood));
+    --rest-oak: color-mix(in srgb,var(--rest-wood) 85%,var(--rest-brass));
+    --rest-menu: linear-gradient(165deg,var(--rest-paper),var(--rest-cream));
+    --rest-lacquer: linear-gradient(165deg,#ffffff10,transparent 53%,#24100916);
+    --rest-bevel: inset 0 1px #ffffff40,inset 0 -2px #311c132b,0 1px 2px #2e1f1624;
+    --rest-rim: inset 0 0 0 1px #ffffff44,inset 0 0 0 4px #482a1710;
+    --rest-shadow: 0 6px 22px #28180f45;
+    accent-color: var(--rest-green);
+  }
+
+  /* Existing illustrations carry the title and lobby. The plate behind the
+     menu is opaque enough to retain contrast where the artwork is brightest. */
+  html body #boot, html body #homeScreen:has(#welcome:not([hidden])) {
+    background-color: var(--rest-green);
+  }
+  html body #homeScreen:has(#playMenu:not([hidden])) {
+    background-color: var(--rest-wood);
+  }
+  html body #boot > span,
+  html body #homeScreen #welcome .accountNotice,
+  html body #homeScreen #playMenu #backWelcome {
+    background: var(--rest-wood);
+    color: var(--rest-paper);
+    text-shadow: none;
+  }
+  html body #boot progress {accent-color:var(--rest-brass)}
+  html body #homeScreen:has(#playMenu:not([hidden])) > div {
+    background: linear-gradient(153deg,var(--rest-oak),var(--rest-wood) 74%) !important;
+    border-color:var(--rest-brass) !important;
+    box-shadow:var(--rest-rim),var(--rest-shadow) !important;
+    color:var(--rest-paper);
+  }
+  html body #homeScreen .homeTools button {
+    background: #ffffff09;
+    box-shadow: inset 0 1px #ffffff1c;
+  }
+  html body #homeScreen .homeTools strong {color:var(--rest-paper);text-shadow:none}
+  html body #homeScreen #playMenu #firstPlayHint {color:var(--rest-cream)}
+
+  /* Shared stationery for menus, collection and match results. */
+  html body :is(#startSheet,#worldSheet,#heroPanel,#collectionLab,#settingsSheet,#store,#buySheet,#account),
+  html body #overlay #dialog:not(.jokerchoice) {
+    background: var(--rest-menu) !important;
+    color: var(--rest-wood) !important;
+    border-color: var(--rest-brass) !important;
+    box-shadow:var(--rest-rim),var(--rest-shadow) !important;
+  }
+  html body :is(#settingsSheet,#store,#buySheet,#startSheet,#worldSheet,#collectionLab,#heroPanel)::backdrop {
+    background: color-mix(in srgb,var(--rest-green) 65%,transparent);
+  }
+  html body :is(#collectionLab,#heroPanel,#worldSheet,#store,#settingsSheet,#startSheet,#buySheet) h2,
+  html body #overlay #dialog:not(.jokerchoice) > h2 {
+    color:var(--rest-green);
+    text-shadow:none;
+  }
+  html body :is(#heroPanel,#store,#worldSheet,#settingsSheet,#startSheet) > header,
+  html body #collectionLab .collectionFooter,
+  html body #overlay #dialog:not(.jokerchoice) > h2 {
+    background: var(--rest-paper);
+    border-color:var(--rest-brass);
+  }
+  html body :is(#heroPanel,#store,#worldSheet,#settingsSheet,#startSheet,#collectionLab,#buySheet) select,
+  html body #dialog #recipeSearch,
+  html body #store article,
+  html body #autoStrategySettings,
+  html body #collectionLab .drawSource,
+  html body #dialog .resultSheet section {
+    background:var(--rest-paper);
+    border-color:var(--rest-brass);
+    color:var(--rest-wood);
+  }
+  html body #collectionLab .drawSource[data-high=true] {
+    background:linear-gradient(150deg,var(--rest-paper),color-mix(in srgb,var(--rest-brass) 43%,var(--rest-cream)));
+    border-color:var(--rest-line);
+  }
+  html body #collectionLab .drawSource[data-high=true] .drawTier,
+  html body #store #shopStatus,
+  html body #dialog .resultSheet section b {color:var(--rest-wine)}
+  html body #dialog:not(.jokerchoice) .ranktable th,
+  html body #store :is(#goldTab,#cashTab)[aria-pressed=true] {
+    background:var(--rest-green);
+    color:var(--rest-paper);
+  }
+
+  /* Counter and score strip. Leave enemy danger, stage warnings and action
+     hints in their own semantic colors. Do not tint the actual map or actors. */
+  html body .wrap>.layout>.panel:first-child {
+    background-color:var(--rest-cream);
+    border-color:var(--rest-brass);
+  }
+  html body .wrap .layout .panel.kitchen {
+    background:linear-gradient(145deg,#ffffff0d,transparent 46%),
+      linear-gradient(90deg,var(--rest-wood),var(--rest-oak) 48%,var(--rest-wood)) !important;
+    border-color:var(--rest-brass) !important;
+    box-shadow:var(--rest-rim);
+  }
+  html body .wrap>.layout .panel.kitchen .actions {background:transparent}
+  html body .wrap>.layout .panel .hud,
+  html body .wrap>.layout .panel.kitchen #summary,
+  html body .wrap>.layout .panel.kitchen .battleTools {
+    background:var(--rest-lacquer),var(--rest-green) !important;
+    border-color:var(--rest-brass) !important;
+    color:var(--rest-paper) !important;
+  }
+  html body .wrap .hud small {color:var(--rest-cream)}
+  html body .wrap .bar #progress {background:var(--rest-wine)}
+  html body .wrap>.layout .kitchen #jokerstatus:not(:empty) {
+    background:var(--rest-wine) !important;
+    color:var(--rest-paper) !important;
+    border-color:var(--rest-brass) !important;
+  }
+  /* Keep four distinguishable suits, tier badges, held rims and duplicates.
+     Custom card skins continue to use their own surfaces. */
+  html body:not([data-cards-skin]) .layout .kitchen #slots button.slot[data-tier="1"],
+  html body[data-cards-skin=""] .layout .kitchen #slots button.slot[data-tier="1"] {
+    --rank-face:var(--rest-cream);
+    --rank-rim:var(--rest-line);
+    --rank-ink:var(--rest-wood);
+    --rank-badge:var(--rest-wood);
+  }
+  html body:is(:not([data-cards-skin]),[data-cards-skin=""]) .layout .kitchen #slots button.slot[data-tier="2"] {
+    --rank-face:color-mix(in srgb,#7ac699 58%,var(--rest-paper));
+    --rank-badge:var(--rest-green);
+  }
+  html body:is(:not([data-cards-skin]),[data-cards-skin=""]) .layout .kitchen #slots button.slot[data-tier="4"] {
+    --rank-face:color-mix(in srgb,#7daef0 62%,var(--rest-paper));
+  }
+  html body:is(:not([data-cards-skin]),[data-cards-skin=""]) .layout .kitchen #slots button.slot[data-tier="7"] {
+    --rank-face:color-mix(in srgb,#bb83e2 60%,var(--rest-paper));
+  }
+
+  /* Replace only the legacy oversized glossy frames. Keep nine-slice
+     geometry and existing guide outlines, focus affordances and motion. */
+  html body #homeScreen #welcome #guest:enabled,
+  html body #homeScreen #playMenu :is(#deploy,#resumeGame,#cinemaOpen):enabled,
+  html body #homeScreen #playMenu #heroLobbyEntry button:enabled,
+  html body #startSheet #battleSetup :is(#soloStart,#aiStart,#aiSpeedStart,#worldOpen):enabled,
+  html body .wrap>.layout .panel.kitchen:has(#slots) :is(#quickDraw,#cook,#reroll,#exchange,#recipePicker):enabled,
+  html body .wrap>.layout .panel .hud :is(#matchMenu,#speed):enabled,
+  html body #collectionLab :is(.labNav,.deckStyles) button[aria-pressed=true],
+  html body #collectionLab .collectionFooter button:last-child:enabled,
+  html body #collectionLab .drawSource button:enabled,
+  html body #store #shelf article button:enabled,
+  html body #buySheet :is(#confirmBuy,#confirmEquip):enabled,
+  html body #overlay #dialog:not(.jokerchoice) .primary:enabled,
+  html body #settingsSheet #nativeSettingsReturn:enabled {
+    --rest-face:var(--rest-green);
+    --rest-text:var(--rest-paper);
+    border-image:none !important;
+    background:var(--rest-lacquer),var(--rest-face) !important;
+    border-color:var(--rest-line) !important;
+    color:var(--rest-text) !important;
+    text-shadow:none !important;
+    box-shadow:var(--rest-bevel) !important;
+  }
+  html body #homeScreen #playMenu #heroLobbyEntry button:enabled,
+  html body #startSheet #battleSetup :is(#aiStart,#aiSpeedStart):enabled,
+  html body .wrap>.layout .panel.kitchen:has(#slots) .actions :is(#reroll,#exchange,#recipePicker):enabled,
+  html body .wrap>.layout .panel .hud #speed:enabled,
+  html body #store #shelf article button[aria-pressed=false]:enabled {
+    --rest-face:var(--rest-cream);
+    --rest-text:var(--rest-wood);
+  }
+  html body #homeScreen #playMenu #cinemaOpen:enabled,
+  html body #startSheet #battleSetup #worldOpen:enabled,
+  html body #collectionLab .drawSource[data-high=true] button:enabled,
+  html body #buySheet #confirmEquip:enabled {
+    --rest-face:var(--rest-wine);
+    --rest-text:var(--rest-paper);
+  }
+  html body #homeScreen button:focus-visible,
+  html body dialog button:focus-visible,
+  html body #dialog:not(.jokerchoice) button:focus-visible {
+    outline:2px solid var(--rest-brass);
+    outline-offset:-3px;
+  }
+}

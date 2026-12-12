@@ -116,7 +116,7 @@ window.addEventListener('pageshow',checkBetaVersion);
  by('guideInstall').onclick=()=>installButton.click();
  by('checkBuild').onclick=()=>checkBetaVersion(true);
  matchMedia('(orientation:portrait)').addEventListener('change',e=>{
-  if(e.matches)for(const id of ['buySheet','store','settingsSheet'])by(id).close();
+  if(e.matches)for(const id of ['buySheet','settingsSheet'])by(id).close();
  });
 }
 
