@@ -76,7 +76,11 @@ window.openPantryDeck = function () {
   const engine = window.PantryEngine, items = window.PANTRY_DATA.ingredients;
   const active = window.currentPantryDeck();
   const world = active.world;
-  const build = ({selected=[],strategy='korean'}) => ({...engine.build({world,selected,strategy}),world,strategy});
+  const build = ({selected=[],strategy='korean',goalId}) => {
+    const next={...engine.build({world,selected,strategy}),world,strategy};
+    if(pantryGoalRecipe(next,goalId))next.goalId=goalId;
+    return next;
+  };
   const pool = [...RECIPE_POOL,...PANTRY].filter(r => r && r.need?.length);
   const available = ids => {
     const bag = new Set(ids);
@@ -111,7 +115,7 @@ window.openPantryDeck = function () {
   const el = id => modal.querySelector('#pantry'+id);
   const note = text => {el('Status').textContent = text};
   let deck = active, slot = 0, candidates;
-  const config = () => ({selected:deck.selected.slice(),strategy:deck.strategy});
+  const config = () => ({selected:deck.selected.slice(),strategy:deck.strategy,goalId:deck.goalId});
   const names = ids => ids.map(i => esc(items[i].name)).join(' · ');
   const dishes = rows => rows.map(r => '<span class="pdBadge">'+pantryStamp('food/'+r.id)+'</span>'+esc(r.name)).join(', ');
   const icon = i => '<span class="pdIcon" aria-hidden="true">'+(ingredientArt(i)||esc(items[i].icon))+'</span>'+esc(items[i].name);
@@ -136,7 +140,7 @@ window.openPantryDeck = function () {
     candidates = eligible.filter(i=>!deck.selected.includes(i)).map(id=>{
       const selected=deck.selected.slice();
       selected[slot]=id;
-      const next=build({selected,strategy:deck.strategy});
+      const next=build({selected,strategy:deck.strategy,goalId:deck.goalId});
       return {id,next,gain:available(next.ids).length-after.length};
     }).sort((a,b)=>b.gain-a.gain||a.id-b.id);
     el('Slots').innerHTML = deck.selected.map((i,j)=>
@@ -159,7 +163,7 @@ window.openPantryDeck = function () {
     const summary = (title,rows) => '<details><summary>'+title+' '+rows.length+'종</summary>'+dishes(rows)+'</details>';
     el('Stats').innerHTML =
       '<div class="pdCount">'+badge('menuStand')+'가능 '+after.length+'종 · 미발견 '+after.filter(r=>!recipeJournal.has(r.id)).length+'종</div>'+
-      '<select id="pantryGoal" aria-label="목표 요리로 덱 맞추기"><option value="">목표 요리로 덱 맞추기</option>'+goals+'</select>'+
+      '<select id="pantryGoal" aria-label="목표 요리로 덱 맞추기"><option value="">'+(deck.goalId?'목표 해제 · 재료 유지':'목표 요리로 덱 맞추기')+'</option>'+goals+'</select>'+
       changes('추가',added,'pdGain')+changes('제외',removed,'pdLoss')+
       '<div class="pdRoles"><span>공격 '+count(['화력','광역','속사'])+'</span><span>방어 무시 '+count(['방깎'])+'</span><span>지원 '+count(['지원','경제'])+'</span>'+
       '<span>제어 '+count(['감속'])+'</span><span>보스 '+count(['보스'])+'</span><span>공중 미적용</span></div>'+
@@ -171,22 +175,26 @@ window.openPantryDeck = function () {
       '<details><summary>'+badge('scale')+'룰렛 구성 · '+deck.ids.length+'종</summary>'+
       ['common','selected','regional','rare'].map((k,i)=>['기본','선택','특산','희귀'][i]+' '+Math.round(deck[k].reduce((n,id)=>n+deck.probabilities[id],0)*100)+'% · '+names(deck[k])).join('<br>')+
       '<br>'+badge('whisk')+'기본 제공 '+items.filter(a=>a.seasoning).map(a=>'<span class="pdBadge">'+ingredientArt(Number(a.id.slice(3)))+'</span>'+esc(a.name)).join(' ')+'</details>';
+    const goal=pantryGoalRecipe(deck);
+    if(goal){
+      el('Goal').value=goal.id;
+      const target=document.createElement('div');
+      target.className='pdGain';
+      target.textContent='전투 목표 · '+names(goal.need)+(goal.pantry?' ×2':'')+(deck.strategy!==active.strategy?' · '+strategies[deck.strategy]:'');
+      el('Goal').after(target);
+    }
     el('Goal').onchange=e=>{
       const r=pool.find(a=>a.id===e.target.value);
-      if(!r)return;
+      if(!r)return reset(build({...deck,goalId:undefined}),'목표 해제 · 적용 전 미리보기');
       const next=pantryGoalDeck(deck,r);
       if(!next){
         const other=PANTRY_DATA.worlds.findIndex((_,i)=>pantryGoalDeck({...deck,world:i+1},r));
         const reason=other>=0?'현재 월드에서 불가 · W'+(other+1)+' 추천':'현재 편성 불가';
         note(reason);
-        el('Goal').value='';
+        el('Goal').value=deck.goalId||'';
         return;
       }
       reset(next,r.name+' · 적용 전 미리보기');
-      const target=document.createElement('div');
-      target.className='pdGain';
-      target.textContent=r.name+' · '+names(r.need)+(r.pantry?' ×2':'')+(deck.strategy!==active.strategy?' · '+strategies[deck.strategy]:'');
-      el('Goal').after(target);
     };
     el('Stats').scrollTop=0;
   }
@@ -217,7 +225,7 @@ window.openPantryDeck = function () {
     if(!b)return;
     const choice=candidates.find(row=>row.id===Number(b.dataset.swap));
     if(!choice)return;
-    note(items[deck.selected[slot]].name+' → '+items[choice.id].name);
+    note(items[deck.selected[slot]].name+' → '+items[choice.id].name+(deck.goalId&&!choice.next.goalId?' · 목표 해제':''));
     deck=choice.next;
     el('Filter').value=el('Search').value='';
     paint();
