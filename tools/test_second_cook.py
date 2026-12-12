@@ -39,11 +39,20 @@ def check(p, lab, w, h, out):
     assert p.evaluate('''()=>[...document.querySelectorAll('#dialog .options button')].every(
       n=>n.getBoundingClientRect().bottom<=innerHeight&&n.getBoundingClientRect().top>=0)''')
     if out:p.screenshot(path=out/f'path-picker-{lab}-{w}.png')
+    if lab and w<=844:
+        toggle=p.locator('.pickToggle')
+        assert p.locator('.pickSummary').first.is_visible()
+        toggle.tap()
+        assert p.locator('.pickDetail').first.is_visible() and not p.locator('.pickSummary').first.is_visible()
+        assert toggle.get_attribute('aria-expanded')=='true'
+        toggle.tap()
+        assert p.locator('.pickSummary').first.is_visible() and not p.locator('.pickDetail').first.is_visible()
     p.tap('#dialog .wide')
     assert p.evaluate('()=>[player.hand.join(","),player.coins,activeRecipe,recipeView.paths.size]')==expected
     p.tap('#recipePicker')
     choice=p.locator('.recipePickChoice').filter(has=p.locator('.cookPath')).first
     label=choice.locator('.cookPath').inner_text()
+    role=choice.locator('.cookRole').text_content()
     choice.tap()
     actual=p.evaluate("""()=>{
       const s=player,q=preview(s,0,1);
@@ -52,6 +61,14 @@ def check(p, lab, w, h, out):
       return '합성 시 '+foodMonsterName(q.id,q.grade)+' G'+q.grade;
     }""")
     assert actual==label,(actual,label)
+    assert role==p.evaluate('''()=>{
+      const label=id=>roleName(dish(id).role).split(' · ')[0];
+      const a=label(player.board[0].id),b=label(preview(player,0,1).id);
+      return a===b?a+' 유지':a+' → '+b;
+    }''')
+    p.tap('#suggestPairs .quickMergeBest')
+    assert p.locator('.pairRole').inner_text()=='합성 후 · '+role.split(' → ')[-1].removesuffix(' 유지')
+    assert not p.evaluate('player.merges')
     print('PASS second cook',lab,w,label,flush=True)
 
 

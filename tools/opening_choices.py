@@ -55,19 +55,23 @@ TRIAL=r"""({seeds,lab})=>{
   if(!roll(s))throw Error('second roll');
   const second=deckCookingChoices(s,options(s));
   const paths=secondCookPaths(s,second);
+  const label=id=>roleName(dish(id).role).split(' · ')[0];
+  let changed=0;
   const candidates=second.map(c=>{
     const trial={...s,hand:s.hand.slice(),board:s.board.slice(),claimed:[],jokerQueue:[]};
     if(!cook(trial,c.r.id))throw Error('candidate not cookable');
     const result=preview(trial,0,1),displayed=paths.get(c.r.id);
     if(result&&!result.hidden){
       if(displayed?.id!==result.id||displayed.grade!==result.grade)throw Error('wrong path');
+      if(displayed.initial!==label(s.board[0].id)||displayed.result!==label(result.id))throw Error('role mismatch');
+      if(displayed.initial!==displayed.result)changed++;
       return result.id;
     }
     if(displayed)throw Error('hidden or impossible path');
     return null;
   });
   const available=candidates.filter(Boolean);
-  rows.push({actions,n:first.length,food:current.food,roles:current.roles,
+  rows.push({actions,changed,n:first.length,food:current.food,roles:current.roles,
    alt:second.length-1,merges:available.length,results:new Set(available).size,
    otherOnly:!candidates[0]&&available.length>0,guardian:available.some(id=>dish(id).sources),
    key:hand.join(','),id:first[0].r.id,second:s.hand.join(',')});
@@ -93,6 +97,9 @@ def main():
                        otherOnly=sum(r['otherOnly'] for r in rows),guardian=sum(r['guardian'] for r in rows))
             stats['rawRescued']=sum(r['food']==0 and r['actions']['rankTrade']['food']>0 for r in rows)
             stats['extraTrades']=sum(r['actions']['rankTrade']!=r['actions']['foodTrade'] for r in rows)
+            stats['shownPaths']=sum(r['merges'] for r in rows)
+            stats['roleChanges']=sum(r['changed'] for r in rows)
+            stats['mixedRoles']=sum(0<r['changed']<r['merges'] for r in rows)
             stats['verified']=sum(r['alt']+1 for r in rows)
             stats['actions']={}
             for action in rows[0]['actions']:
