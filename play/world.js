@@ -305,7 +305,11 @@ const worldJourney=(()=>{
   const actions=[];
   if(next)actions.push(['다음 스테이지 '+world(next)+'-'+level(next),()=>{stage(next);close();reset();introSlides(player)},'primary']);
   actions.push(['다시 하기',()=>replay(s),next?'':'primary'],['로비',selectMode]);
-  const showResult=()=>dialog(resultTitle()+' · '+label(n),'<p class="journeyResult">'+piece(food)+' '+story+'</p>'+body,actions);
+  const showResult=()=>{
+   const nextWorld=next?world(next):w;
+   const art=won?'<div class="journeyClearArt"><img src="'+scenery[w-1]+'" alt=""><strong>'+name(w)+' '+level(n)+'단계 방어 성공</strong><small>'+(next?'다음 · '+name(nextWorld)+' '+level(next)+'단계 · '+(missionScenes[nextWorld]?.[level(next)-1]||'새 원정'):'모든 지역 방어 완료')+'</small></div>':'';
+   dialog(resultTitle()+' · '+label(n),art+'<p class="journeyResult">'+piece(food)+' '+story+'<small id=journeySync style="display:block">'+(sessionOnly||pending||!locks?.request?notice():'')+'</small></p>'+body,actions);
+  };
   if(first&&level(n)===10)storySlides(s,'complete',showResult);else showResult();
  }
  return {world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
