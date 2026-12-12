@@ -27,6 +27,30 @@ with sync_playwright() as pw:
     boot()
     p.tap('#deploy')
     p.tap('#aiStart')
+    # Preview counts are relative to the current draft, not the last saved deck.
+    original=p.evaluate('currentPantryDeck()')
+    for slot,added,lost in [(0,4,6),(1,3,2),(2,4,5),(3,4,4),(4,4,3),(5,4,4)]:
+        p.tap(f'[data-slot="{slot}"]')
+        fish=p.locator('[data-swap="9"]')
+        assert f'+{added} −{lost}' in fish.text_content(),fish.text_content()
+    p.tap('[data-slot="0"]')
+    fish.tap()
+    p.select_option('#pantryGoal','grilledFish')
+    p.tap('[data-slot="0"]')
+    loss=p.locator('[data-swap="19"]')
+    assert '+6 −4' in loss.text_content(),loss.text_content()
+    assert '목표 해제' in loss.text_content() and '보스 특화 제외' in loss.text_content()
+    assert '조리 종류 확대' not in p.inner_text('#pantryStats')
+    for w,h in [(568,320),(844,390),(390,844)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        loss.scroll_into_view_if_needed()
+        assert loss.evaluate('b=>b.scrollHeight<=b.clientHeight+1&&b.scrollWidth<=b.clientWidth+1')
+        if out:p.screenshot(path=out/f'swap-{w}.png')
+    loss.tap()
+    assert not p.input_value('#pantryGoal')
+    assert p.evaluate('currentPantryDeck()')==original
+    p.tap('#pantryRecent')
+    print('PASS swap preview, six slots, boss and goal warnings, active deck unchanged')
     for w,h in [(390,844),(640,320),(844,390)]:
         p.set_viewport_size(dict(width=w,height=h))
         p.tap('[data-slot="0"]')

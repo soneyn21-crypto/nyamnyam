@@ -127,8 +127,10 @@ window.openPantryDeck = function () {
       const it=items[id];
       return (!family||it.category===family) && [it.name,it.en,it.ja].some(name=>name.toLowerCase().includes(q));
     });
-    el('Options').innerHTML = rows.map(({id,gain}) =>
-      '<button data-swap="'+id+'">'+icon(id)+'<small class="'+(gain<0?'pdLoss':'pdGain')+'">요리 '+(gain>0?'+':'')+gain+'</small></button>'
+    el('Options').innerHTML = rows.map(({id,added,lost,warning}) =>
+      '<button data-swap="'+id+'" aria-label="'+esc(items[id].name)+' · 요리 추가 '+added+'종 · 제외 '+lost+'종 '+warning+'">'+
+      icon(id)+'<small>요리 <span class="pdGain">+'+added+'</span> <span class="pdLoss">−'+lost+'</span></small>'+
+      (warning?'<small class="pdLoss">'+warning.split(' · ').join('<br>')+'</small>':'')+'</button>'
     ).join('') || '<span style="grid-column:1/-1">다른 분류나 이름을 선택해 주세요.</span>';
     el('Options').scrollTop=0;
   }
@@ -137,11 +139,18 @@ window.openPantryDeck = function () {
     const added = after.filter(r => !before.includes(r)), removed = before.filter(r => !after.includes(r));
     const count = role => after.filter(r => role.includes(r.role)).length;
     const roles = new Set(after.map(r=>r.role)).size;
+    const current=new Set(after);
+    const hasBoss=after.some(r=>r.role==='보스');
     candidates = eligible.filter(i=>!deck.selected.includes(i)).map(id=>{
       const selected=deck.selected.slice();
       selected[slot]=id;
       const next=build({selected,strategy:deck.strategy,goalId:deck.goalId});
-      return {id,next,gain:available(next.ids).length-after.length};
+      const recipes=available(next.ids);
+      const added=recipes.filter(r=>!current.has(r)).length;
+      const gain=recipes.length-after.length;
+      const warning=[deck.goalId&&!next.goalId?'목표 해제':'',
+        hasBoss&&!recipes.some(r=>r.role==='보스')?'보스 특화 제외':''].filter(Boolean).join(' · ');
+      return {id,next,gain,added,lost:added-gain,warning,roles:new Set(recipes.map(r=>r.role))};
     }).sort((a,b)=>b.gain-a.gain||a.id-b.id);
     el('Slots').innerHTML = deck.selected.map((i,j)=>
       '<button data-slot="'+j+'" aria-pressed="'+(slot===j)+'">'+icon(i)+'<small>'+(100*deck.probabilities[i]).toFixed(2)+'%</small></button>'
@@ -156,7 +165,9 @@ window.openPantryDeck = function () {
       loki:'로키 · 조커 최대 4택'
     })[hero] || '판도라 추천 · 역할 3종 배치 시 피해 +1%';
     const rare = after.filter(r=>r.need.some(i=>deck.rare.includes(i)));
-    const best = candidates[0];
+    // Never label a preview that drops the goal or a whole role as an upgrade.
+    const best=candidates.find(c=>c.gain>0&&!c.warning&&
+      after.every(r=>c.roles.has(r.role)));
     const changes = (title,rows,cls) => rows.length<=3
       ? '<div class="'+cls+'">'+title+' '+rows.length+' · '+(dishes(rows)||'없음')+'</div>'
       : '<details class="'+cls+'"><summary>'+title+' '+rows.length+' · '+dishes(rows.slice(0,2))+' 외</summary>'+dishes(rows.slice(2))+'</details>';
@@ -167,7 +178,7 @@ window.openPantryDeck = function () {
       changes('추가',added,'pdGain')+changes('제외',removed,'pdLoss')+
       '<div class="pdRoles"><span>공격 '+count(['화력','광역','속사'])+'</span><span>방어 무시 '+count(['방깎'])+'</span><span>지원 '+count(['지원','경제'])+'</span>'+
       '<span>제어 '+count(['감속'])+'</span><span>보스 '+count(['보스'])+'</span><span>공중 미적용</span></div>'+
-      (best?.gain>0?'<div class="pdGain">'+badge('serviceBell')+'추천 '+names([deck.selected[slot]])+' → '+names([best.id])+' · 요리 +'+best.gain+'</div>':'<div>이 칸은 유지 추천</div>')+
+      (best?.gain>0?'<div class="pdGain">'+badge('serviceBell')+'조리 종류 확대 · '+names([deck.selected[slot]])+' → '+names([best.id])+' · 추가 '+best.added+' / 제외 '+best.lost+'</div>':'<div>이 칸은 유지해도 좋아요</div>')+
       '<div>'+combo+' · 가능 역할 '+roles+'종</div>'+
       '<div>만능 재료 · 희귀 재료 필요 요리 '+rare.length+'종</div>'+
       '<div>'+badge('pot')+'특산 '+names(deck.regional)+' / 희귀 '+names(deck.rare)+'</div>'+
@@ -233,7 +244,7 @@ window.openPantryDeck = function () {
     if(!b)return;
     const choice=candidates.find(row=>row.id===Number(b.dataset.swap));
     if(!choice)return;
-    note(items[deck.selected[slot]].name+' → '+items[choice.id].name+(deck.goalId&&!choice.next.goalId?' · 목표 해제':''));
+    note(items[deck.selected[slot]].name+' → '+items[choice.id].name+(choice.warning?' · '+choice.warning:''));
     deck=choice.next;
     el('Filter').value=el('Search').value='';
     paint();
