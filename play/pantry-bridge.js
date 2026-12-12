@@ -103,6 +103,42 @@ window.pantryAdvice=(s,r)=>{
  }
  return odds>0||methods.length?{hold,missing,cost,odds,methods,slot}:null;
 };
+// Follow the player's existing holds and lock newly found ingredients after
+// each spin. Stop at completion, the live limit, budget, or three attempts.
+// Kill income mode has no turn limit. Do not assume any future income.
+window.pantryForecast=(s,plan)=>{
+ const deck=s.ingredientDeck;
+ function visit(need,held,coins,step){
+  const current={...s,hold:Array(held),coins,rerollCount:s.rerollCount+step,
+    rerollCoupon:step===0&&s.rerollCoupon};
+  const price=rerollCost(current),n=5-held;
+  if(step>=3||!canReroll(current)||coins<price||need.length>n)
+   return {chance:0,meanCost:0,meanSpins:0,limit:0};
+  const win=pantrySpinOdds(deck,need,n);
+  const total={chance:win,meanCost:price,meanSpins:1,limit:1};
+  function follow(prob,left){
+   if(prob<=0)return;
+   const next=visit(left,held+need.length-left.length,coins-price,step+1);
+   total.chance+=prob*next.chance;
+   total.meanCost+=prob*next.meanCost;
+   total.meanSpins+=prob*next.meanSpins;
+   total.limit=Math.max(total.limit,1+next.limit);
+  }
+  const [a,b]=need.map(i=>deck.probabilities[i]);
+  if(need.length===1)follow(1-win,need);
+  else if(need[0]===need[1]){
+   follow((1-a)**n,need);
+   follow(n*a*(1-a)**(n-1),[need[0]]);
+  }else{
+   const none=(1-a-b)**n;
+   follow(none,need);
+   follow((1-a)**n-none,[need[0]]);
+   follow((1-b)**n-none,[need[1]]);
+  }
+  return total;
+ }
+ return visit(plan.missing,plan.hold.length,s.coins,0);
+};
 window.paintPantryAdvice=(box,s)=>{
  const r=pantryGoalRecipe(s.ingredientDeck,pinned);
  if(!r)return false;
@@ -136,8 +172,10 @@ window.paintPantryAdvice=(box,s)=>{
   },'pantryHold']);
   actions.push(['닫기',close,'wide']);
   const tip=odds?'<p>'+(hold.length?hold.map(i=>i+1).join('·')+'번 고정':'전체 돌리기')+' 시 '+spin+' (1회)</p>':'';
+  const forecast=odds&&pantryForecast(s,plan);
+  const multi=forecast.limit>1?'<p class="pantryForecast">최대 '+forecast.limit+'회 · 완성 '+(100*forecast.chance).toFixed(2)+'% · 평균 '+forecast.meanCost.toFixed(1)+'코인<br><small>현재 코인만 사용 · 매번 목표 재료 고정 · 완성 시 중단</small></p>':'';
   dialog(r.name+' · '+missing.map(i=>M[i][0]).join(' + ')+' 필요',
-    tip+(methods.length?'<p>교환하면 재료 확정 · 다음 화면에서 직접 선택</p>':''),actions);
+    tip+multi+(methods.length?'<p>교환하면 재료 확정 · 다음 화면에서 직접 선택</p>':''),actions);
  };
  box.hidden=false;box._adviceHand=hand;box._exchangeOwner=s;box._exchangeKey=key;box.replaceChildren(button);
  return true;
