@@ -1,4 +1,4 @@
-// The optional solo lab stores only the six choices. A running battle keeps
+// The optional solo lab stores the six choices, strategy and optional goal. A running battle keeps
 // its original immutable pool even when the user edits the next preset.
 (()=>{
  const key='nyam.pantry.v1',modes=['korean','chinese','japanese','western','dessert','seafood','veggie','joker'];
@@ -7,16 +7,24 @@
   const data=JSON.parse(localStorage.getItem(key));
   if(data?.version===1&&modes.includes(data.strategy)&&Array.isArray(data.selected))saved=data;
  }catch{}
+ window.pantryGoalRecipe=(deck,id=deck.goalId)=>typeof id==='string'?
+  [...RECIPE_POOL,...PANTRY].find(r=>r.id===id&&r.need.length&&r.need.every(i=>deck.ids.includes(i))):undefined;
  window.currentPantryDeck=(world=Number(chosenWorld())||1)=>{
   const strategy=saved.strategy||'korean';
-  return {...PantryEngine.build({world,strategy,selected:saved.selected}),strategy,world};
+  const deck={...PantryEngine.build({world,strategy,selected:saved.selected}),strategy,world};
+  if(pantryGoalRecipe(deck,saved.goalId))deck.goalId=saved.goalId;
+  return deck;
  };
- window.commitPantryDeck=({selected,strategy})=>{
+ window.commitPantryDeck=({selected,strategy,goalId})=>{
   if(!modes.includes(strategy)||!Array.isArray(selected)||selected.length!==6||
      new Set(selected).size!==6||!selected.every(i=>Number.isInteger(i)&&PantryEngine.selectable(i)))return false;
   const next={version:1,strategy,selected:[...selected]};
+  if(goalId!==undefined){
+   if(!pantryGoalRecipe(PantryEngine.build({...next,world:Number(chosenWorld())||1}),goalId))return false;
+   next.goalId=goalId;
+  }
   try{localStorage.setItem(key,JSON.stringify(next))}catch{return false}
-  saved=next;return true;
+  saved=next;window.pantryManualPin=undefined;return true;
  };
  window.pantryIcon=(key,symbol)=>{
   const src=PANTRY_DATA.art?.[key];
@@ -48,7 +56,7 @@
   const selected=[...new Set([...required,...deck.selected])].slice(0,6);
   for(const strategy of new Set([deck.strategy,'korean','seafood'])){
    const next=PantryEngine.build({selected,strategy,world:deck.world});
-   if(r.need.every(i=>next.ids.includes(i)))return {...next,world:deck.world,strategy};
+   if(r.need.every(i=>next.ids.includes(i)))return {...next,world:deck.world,strategy,goalId:r.id};
   }
   }
   return null;
