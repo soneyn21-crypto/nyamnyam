@@ -88,9 +88,23 @@ const worldJourney=(()=>{
   return true;
  }
  const storyKey='nyamnyam.play.story.v2';
- function loadStory(){try{const a=JSON.parse(localStorage.getItem(storyKey)||'[]');if(Array.isArray(a))for(const k of a)if(typeof k==='string'&&/^(opening:1|region:(?:[2-9]|10)|complete:(?:[1-9]|10))$/.test(k))seenStory.add(k)}catch{}}
+ function validStory(k){return typeof k==='string'&&/^(opening:1|region:(?:[2-9]|10)|complete:(?:[1-9]|10))$/.test(k)}
+ function loadStory(){
+  try{
+   const raw=localStorage.getItem(storyKey),a=raw===null?[]:JSON.parse(raw);
+   if(!Array.isArray(a))return;
+   for(const k of a)if(validStory(k))seenStory.add(k);
+   if(a.every(validStory))return raw;
+  }catch{}
+ }
  loadStory();
- function rememberStory(k){seenStory.add(k);try{loadStory();localStorage.setItem(storyKey,JSON.stringify([...seenStory]))}catch{}}
+ function rememberStory(k){
+  seenStory.add(k);
+  const raw=loadStory();
+  try{
+   if(raw!==undefined&&localStorage.getItem(storyKey)===raw)localStorage.setItem(storyKey,JSON.stringify([...seenStory]));
+  }catch{}
+ }
  function storySlides(s,kind,done){
   const w=s.stageNo,l=s.levelNo,chapter=chapters[w-1];if(!chapter){done?.();return false;}
   const key=kind+':'+w;if(seenStory.has(key)){done?.();return false;}
@@ -158,32 +172,47 @@ const worldJourney=(()=>{
   absorb(before);
   const raw=JSON.stringify({cleared,worn});
   if(localStorage.getItem(key)!==before.raw)throw Error('concurrent change');
-  if(before.cleared!==cleared||before.worn!==worn)localStorage.setItem(key,raw);
+  if(before.cleared!==cleared||before.worn!==worn){
+   // A storage adapter may throw after persisting. Verify the actual record.
+   try{localStorage.setItem(key,raw)}catch{}
+  }
   const after=snapshot();
   if(after.cleared<cleared||after.worn!==worn)throw Error('write conflict');
   absorb(after);titleIntent=null;dirty=false;sessionOnly=false;
  }
+ // Retry the merged progression only. Never replay a result or grant rewards.
+ let lastSave=Promise.resolve(true);
+ const needsRetry=()=>dirty&&!pending;
+ const whenSaved=()=>lastSave;
+ const retrySave=()=>needsRetry()?save():lastSave;
  function save(){
   dirty=true;
-  if(pending)return;
+  if(pending)return lastSave;
   pending=1;
-  const finish=()=>{pending=0;syncNotice()};
-  const fail=()=>{sessionOnly=true;finish()};
+  lastSave=flushProgress();
+  return lastSave;
+ }
+ async function flushProgress(){
+  let timer=null;
+  const stopTimer=()=>{if(timer!==null){globalThis.clearTimeout(timer);timer=null}};
   try{
    if(locks?.request){
     syncNotice();
     const Controller=globalThis.AbortController;
     const controller=Controller?new Controller():null;
-    let timer=null;
-    const stopTimer=()=>{if(timer!==null){globalThis.clearTimeout(timer);timer=null}};
     if(controller)timer=globalThis.setTimeout(()=>controller.abort(),5000);
-    try{
-     locks.request(key,controller?{mode:'exclusive',signal:controller.signal}:{mode:'exclusive'},()=>{
-      stopTimer();commit();
-     }).then(()=>{stopTimer();finish();if(dirty)save()},()=>{stopTimer();fail()});
-    }catch(e){stopTimer();throw e}
-   }else{commit();finish()}
-  }catch{fail()}
+    await locks.request(key,controller?{mode:'exclusive',signal:controller.signal}:{mode:'exclusive'},()=>{
+     stopTimer();commit();
+    });
+   }else commit();
+  }catch{
+   sessionOnly=dirty;
+   return !dirty;
+  }finally{
+   stopTimer();pending=0;syncNotice();
+  }
+  // A new stage or title may have arrived after the lock callback ran.
+  return dirty?save():true;
  }
  read();selection=frontier();
  function stage(n){
@@ -301,7 +330,6 @@ const worldJourney=(()=>{
   if(first&&level(n)===10)story+='<br>칭호 〈'+title+'〉 획득 · '+(worn===w?'장착 완료':'로비에서 단계를 선택해 장착');
   if(first&&next)story+='<br>'+label(next)+' 해금';
   if(won&&!first)story+='<br>이미 완료한 단계입니다. 최초 보상은 한 번만 지급됩니다.';
-  story+='<small id=journeySync style="display:block">'+(sessionOnly||pending||!locks?.request?notice():'')+'</small>';
   const actions=[];
   if(next)actions.push(['다음 스테이지 '+world(next)+'-'+level(next),()=>{stage(next);close();reset();introSlides(player)},'primary']);
   actions.push(['다시 하기',()=>replay(s),next?'':'primary'],['로비',selectMode]);
@@ -312,7 +340,7 @@ const worldJourney=(()=>{
   };
   if(first&&level(n)===10)storySlides(s,'complete',showResult);else showResult();
  }
- return {world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
+ return {needsRetry,retrySave,whenSaved,world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
 })();
 function chosenWorld(){return worldJourney.world()}
 function chosenLevel(){return worldJourney.level()}
