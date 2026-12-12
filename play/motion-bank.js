@@ -115,7 +115,12 @@ globalThis.motionBank=(()=>{
   for(const f of effects)f.el.remove();
   effects.clear();
  }
- function sync(s,pending,motion){
+ // A queued pose may also reach the HUD after its simulation tick.
+ // Keep event identity out of saves and leave the generic FX queue intact.
+ const presented=new WeakSet();
+ // A full HUD paint or a replaced sprite invalidates cached dimensions.
+ const sizes=new WeakMap();
+ function sync(s,pending,motion,betweenPaints=false){
   if(!motion){clear();return}
   if(!groups.size)return;
   for(const f of effects){
@@ -124,21 +129,30 @@ globalThis.motionBank=(()=>{
    else frame(f.el,f.c,n);
   }
   for(const o of owners.values())if(s.board[o.i]!==o.u||!o.sprite.isConnected)remove(o);
+  if(!betweenPaints)for(let i=0;i<s.board.length;i++){
+   if(!s.board[i])continue;
+   const sprite=grids[i].querySelector('.food .piece,.food .recipeIngredientPreview')||grids[i].querySelector('.food');
+   if(sprite)sizes.set(sprite,[sprite.offsetHeight,grids[i].offsetHeight]);
+  }
   for(let i=0;i<s.board.length;i++){
    const u=s.board[i];if(!u)continue;
    const basic=get(u.id),skill=EXTRA_MAP.get(u.id)?.skill;
    if(skill)get(u.id,skill);
-   const p=pending?.get(i),hit=p?.uid===u.uid?p:null;
+   const p=pending?.get(i),hit=p?.uid===u.uid&&!presented.has(p)?p:null;
    let o=owners.get(i);
    if(hit){
-    if(o)remove(o);
     const action=(hit.skill&&get(u.id,hit.skill))||basic;
-    if(!action)continue;
+    if(!action){if(o)remove(o);continue}
+    presented.add(hit);
+    // Keep the wind-up tile on contact, but retire its projectile.
+    if(o&&o.c===action.body){o.shot?.remove();o.shot=null}
+    else if(o){remove(o);o=null}
     if(enhancedFeedback()){
      effect(action.impact,hit.x,hit.y,s.time);
      effect(action.persistent,hit.x,hit.y,s.time);
     }
-    o={u,i,action,start:s.time,left:hit.x<unitCenter(i)[0]};
+    o??={u,i};
+    o.action=action;o.start=s.time;o.left=hit.x<unitCenter(i)[0];
    }
    let c=o?.action.body,n=c?(s.time-o.start)*c.fps+c.hitFrame:Infinity;
    if(!hit&&n>= (c?.frames||0)){
@@ -174,8 +188,9 @@ globalThis.motionBank=(()=>{
     o.sprite=sprite;o.visibility??=sprite.style.visibility;sprite.style.visibility='hidden';
     owners.set(i,o);
    }
-   const size=Math.max(1,sprite.offsetHeight||grids[i].offsetHeight*.7);
-   position(o.el,c,50,50+42*size/Math.max(1,grids[i].offsetHeight),size);
+   const [height,cell]=sizes.get(sprite)||[sprite.offsetHeight,grids[i].offsetHeight];
+   const size=Math.max(1,height||cell*.7);
+   position(o.el,c,50,50+42*size/Math.max(1,cell),size);
    o.el.style.transform=o.left?'scaleX(-1)':'none';frame(o.el,c,n);
   }
  }

@@ -72,7 +72,16 @@ def check(b,url,root=None):
               check(part('summon')&&part('projectile')&&part('body')?.dataset.frame==='1','launch');
             }
             check(e.hp===10000,'premature damage');
-            step(s,.1,false);const hp=e.hp;syncHits(s);
+            const prep=part('body');
+            step(s,.1,false);const hp=e.hp;
+            if(qa){
+              motionBank.sync(s,pendingPoses.get(s),true);
+              check(prep===part('body')&&!part('projectile'),'retain pose, retire shot');
+            }
+            syncHits(s);
+            if(qa)for(const layer of ['impact','persistent']){
+              check(document.querySelectorAll('[data-motion="'+layer+'"]').length===1,'duplicate '+layer);
+            }
             const actor=part('body');
             check(hp<10000&&actor?.dataset.character===id&&actor.offsetHeight>0,'actor '+id);
             check(actor.dataset.frame===(qa||id.startsWith('raw')?'2':'1'),'contact frame');

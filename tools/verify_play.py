@@ -46,6 +46,7 @@ def main():
                 run(sys.executable, f'tools/{test}.py', f'http://127.0.0.1:{server.server_port}/play/')
             run(sys.executable,'tools/test_motion_bank.py',f'http://127.0.0.1:{server.server_port}/play/?ingredientDeck=1','--live-only')
             run(sys.executable,'tools/test_motion_clock.py',f'http://127.0.0.1:{server.server_port}/play/?ingredientDeck=1')
+            run(sys.executable,'tools/test_dense_clock.py',f'http://127.0.0.1:{server.server_port}/play/?ingredientDeck=1')
         finally:
             server.shutdown()
 
