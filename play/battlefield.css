@@ -158,7 +158,8 @@
 
 /* Original title cast, two illustrated poses per row. Keep the approved
    arrival animation, label lane, selection outline and target tint intact. */
-#field .cell .food .guardianActor {
+/* The board, opponent, inspection and merge dialogs share the same painted rows. */
+.piece.guardianActor {
  background: url(guardian-actions.webp) 0% var(--actor-row) / 200% 400% no-repeat;
  border-radius:0;
 }
@@ -479,3 +480,18 @@ body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field::b
 
 /* Keep painted impacts and combat range rules; no crossing beam or range outline. */
 #unitRangeLayer,#fx .hitTrace{display:none!important}
+
+
+/* A single recommendation takes the full slot. Multiple actions retain their own columns. */
+body .wrap .layout .panel #suggestPairs:not([hidden]):not([data-instant]):has(>button:only-child){
+ grid-template-columns:minmax(0,1fr);
+}
+body .wrap .layout .panel #suggestPairs:not([hidden])>button:only-child:not(:has(.quickMergeParents)){
+ display:flex;justify-content:center;align-items:center;gap:5px;min-height:40px;width:100%;
+}
+body .wrap .layout .panel #suggestPairs>button:only-child .actionArt{flex:none;width:24px;height:24px}
+body #dialog .options:not(:has(.mergePickChoice ~ .mergePickChoice)) > .mergePickChoice{
+ grid-column:1/-1;
+}
+/* Keep guidance behind enemies crossing the lower lane. */
+body .wrap .layout .panel #field #contextGuide{z-index:1;bottom:1px}
