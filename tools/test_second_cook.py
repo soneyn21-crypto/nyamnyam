@@ -1,0 +1,73 @@
+"""Touch an alternative recipe and check the real pair after cooking it."""
+import sys
+from shutil import which
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+def check(p, lab, w, h, out):
+    p.set_viewport_size(dict(width=w,height=h))
+    expected=p.evaluate("""lab=>{
+      if(modal)close();reset();playing=true;paused=false;guardianGoal=null;showHints=true;pinned=null;
+      const s=player;s.chef=null;s.coins=50;s.claimed=['first','merge3','wave4'];
+      s.hand=lab?[19,6,1,7,0]:[16,3,10,11,14];
+      if(!cook(s,lab?'eggRice':'raw16'))throw Error('cook');
+      s.hand=lab?[19,11,19,11,12]:[9,4,3,4,14];render();
+      const u=s.board[0],normal=activeRecipe,hand=s.hand;
+      s.board[0]=makeUnit(dish('omelet'),2,0);
+      s.hand=[0,1,5,3,4];render();
+      const path=recipeView.paths.get(activeRecipe);
+      if(!path||!$('cook').hasAttribute('data-guide')||!$('contextGuide').innerText.includes(
+        foodMonsterName(path.id,path.grade)+' G'+path.grade))throw Error('direct '+$('contextGuide').innerText);
+      s.hand=hand;s.board[0]=u;
+      u.mergeLocked=true;render();
+      if(recipeView.paths.size||$('recipePicker').hasAttribute('data-guide'))throw Error('lock');
+      u.mergeLocked=false;showHints=false;render();
+      if($('recipePicker').hasAttribute('data-guide'))throw Error('hint setting');
+      showHints=true;render();
+      if(normal!==activeRecipe||recipeView.paths.has(normal))throw Error('primary');
+      const guide=$('contextGuide');
+      if(!$('recipePicker').hasAttribute('data-guide')||guide.scrollWidth>guide.clientWidth+1||
+         guide.scrollHeight>guide.clientHeight+1)throw Error(guide.innerText);
+      return [s.hand.join(','),s.coins,normal,recipeView.paths.size];
+    }""",lab)
+    if out:p.screenshot(path=out/f'path-guide-{lab}-{w}.png')
+    p.tap('#recipePicker')
+    assert p.locator('.cookPath').count()==expected[3]>0
+    assert p.evaluate("""()=>[...document.querySelectorAll('.recipePickChoice,.cookPath')].every(
+      n=>n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1)""")
+    assert p.evaluate('''()=>[...document.querySelectorAll('#dialog .options button')].every(
+      n=>n.getBoundingClientRect().bottom<=innerHeight&&n.getBoundingClientRect().top>=0)''')
+    if out:p.screenshot(path=out/f'path-picker-{lab}-{w}.png')
+    p.tap('#dialog .wide')
+    assert p.evaluate('()=>[player.hand.join(","),player.coins,activeRecipe,recipeView.paths.size]')==expected
+    p.tap('#recipePicker')
+    choice=p.locator('.recipePickChoice').filter(has=p.locator('.cookPath')).first
+    label=choice.locator('.cookPath').inner_text()
+    choice.tap()
+    actual=p.evaluate("""()=>{
+      const s=player,q=preview(s,0,1);
+      if(!q||q.hidden||s.hand||s.cooks!==2||s.merges||s.board.filter(Boolean).length!==2)
+        throw Error('unexpected cook result');
+      return '합성 시 '+foodMonsterName(q.id,q.grade)+' G'+q.grade;
+    }""")
+    assert actual==label,(actual,label)
+    print('PASS second cook',lab,w,label,flush=True)
+
+
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(executable_path=which('chromium'))
+        page=b.new_page(has_touch=True,reduced_motion='reduce')
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+        for lab in (0,1):
+            page.goto(sys.argv[1]+('&' if '?' in sys.argv[1] else '?')+'ingredientDeck='+str(lab),timeout=45000)
+            page.wait_for_selector('#boot',state='detached')
+            page.evaluate("beginGame('solo');if(modal)close();window.requestAnimationFrame=()=>0")
+            page.set_default_timeout(5500)
+            for size in [(568,320),(844,390),(1280,720)]:
+                check(page,lab,*size,Path(sys.argv[2]) if len(sys.argv)>2 else None)
+        assert not errors,errors
+        b.close()
