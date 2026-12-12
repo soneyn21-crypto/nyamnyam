@@ -99,6 +99,51 @@ with sync_playwright() as pw:
     if out:p.screenshot(path=out/'advice.png')
     p.tap('.pantryAdvice')
     if out:p.screenshot(path=out/'advice-detail.png')
+    assert p.locator('.pantryForecast').is_visible()
+    print(p.evaluate("""()=>{
+      const deck=player.ingredientDeck;
+      const [a,,c,d,e]=deck.common,b=deck.rare[0];
+      const seed=state(143);
+      const rows=[];
+      for(const [goal,economy,coins,coupon,chef,limit] of [
+        [[a],'kill',33,false,'',3],[[a,b],'fixed',40,false,'',2],
+        [[a,b],'kill',14,true,'demeter',3],[[a,a],'kill',16,false,'',2],
+        [[a],'kill',9,false,'',1],[[a],'fixed',40,true,'',2]
+      ]){
+        const s={...seed,ingredientDeck:deck,chef:{id:chef},economy,extraReroll:0};
+        const start=goal.length===1?[c,d,e,c,d]:[c,d,e,d,e];
+        const fixed=goal.length===1?[0,1,2,3]:[0,1,2];
+        const original={coins,rerollCoupon:coupon,rerollCount:0,hand:start,hold:fixed};
+        Object.assign(s,original);
+        const before=JSON.stringify(s);
+        const model=pantryForecast(s,{missing:goal,hold:fixed});
+        if(before!==JSON.stringify(s)||model.limit!==limit)throw Error(JSON.stringify({goal,model,coins}));
+        let won=0,spent=0,count=0;
+        const trials=20000;
+        for(let i=0;i<trials;i++){
+          Object.assign(s,original);
+          for(let t=0;t<3;t++){
+            if(!reroll(s))break;
+            count++;
+            const left=goal.slice();
+            s.hold=fixed.slice();
+            for(let j=fixed.length;j<5;j++){
+              const k=left.indexOf(s.hand[j]);
+              if(k>=0){s.hold.push(j);left.splice(k,1)}
+            }
+            if(!left.length){won++;break}
+          }
+          spent+=coins-s.coins;
+        }
+        const p=model.chance;
+        if(Math.abs(won-p*trials)>5*Math.sqrt(trials*p*(1-p))||
+           Math.abs(spent/trials-model.meanCost)>.2||Math.abs(count/trials-model.meanSpins)>.02)
+           throw Error(JSON.stringify({won,spent,count,model}));
+        rows.push({goal,economy,coins,coupon,chef,model,won,trials,avg:spent/trials});
+      }
+      return rows;
+    }"""))
+    print('PASS forecast 120000')
     p.tap('.pantryHold')
     assert p.evaluate('player.hold')==[0,1,2,3]
     p.tap('.pantryAdvice')
