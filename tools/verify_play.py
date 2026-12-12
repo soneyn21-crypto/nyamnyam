@@ -39,7 +39,7 @@ def main():
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             run(sys.executable,'tools/test_guide15.py',f'http://127.0.0.1:{server.server_port}/play/','--reload')
-            for test in ['test_save_recovery','test_exchange_goal','test_guide15','test_royal_preview','test_guardian_ui','play_ui_smoke','test_play_dialogs','test_strategy','test_contacts','test_terrain','test_first_strategy','test_battle_css','test_load_recovery','test_storage_quota','test_save_exit','test_background_save','test_summon_compare','test_slot_faces','test_impact_settings','test_highlights','test_unit_lock','test_restaurant','test_theme_maps','test_ai_duel','test_duel_recap','test_control_side','test_resume','test_battle_reload','test_checkpoint_edges','test_fx_catalog','test_joker_catalog','test_raw_runtime','test_damage_targets','test_motion_bank']:
+            for test in ['test_save_recovery','test_exchange_goal','test_exchange_recipes','test_guide15','test_royal_preview','test_guardian_ui','play_ui_smoke','test_play_dialogs','test_strategy','test_contacts','test_terrain','test_first_strategy','test_battle_css','test_load_recovery','test_storage_quota','test_save_exit','test_background_save','test_summon_compare','test_slot_faces','test_impact_settings','test_highlights','test_unit_lock','test_restaurant','test_theme_maps','test_ai_duel','test_duel_recap','test_control_side','test_resume','test_battle_reload','test_checkpoint_edges','test_fx_catalog','test_joker_catalog','test_raw_runtime','test_damage_targets','test_motion_bank']:
                 run(sys.executable, f'tools/{test}.py', f'http://127.0.0.1:{server.server_port}/play/')
         finally:
             server.shutdown()
