@@ -5,34 +5,58 @@ globalThis.motionBank=(()=>{
  const key=(id,skill='')=>id+':'+(skill?'skill:'+skill:'basic');
  const root=new URL('motions/',document.baseURI);
  const types=['body','idle','summon','projectile','impact','persistent'];
+ // Reject a malformed action as a unit. An unrelated delivery must not
+ // disable every character already on the board.
+ function validate(rows){
+  const g=Object.create(null),first=rows[0];
+  for(const c of rows){
+   const {attackId,skillId,component,src,frames,fps,hitFrame,releaseFrame,frameSize}=c;
+   if(!Array.isArray(c.pivot)||c.pivot.length!==2||!c.pivot.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||
+      !Number.isSafeInteger(c.revision)||c.revision<1||c.revision!==first.revision||
+      typeof c.sha256!=='string'||!/^[a-f0-9]{64}$/.test(c.sha256)||
+      !types.includes(component)||g[component]||attackId!==(skillId?'skill':'basic')||
+      typeof src!=='string'||!/^[a-zA-Z0-9_-]+\.webp$/.test(src)||
+      !Number.isInteger(frameSize)||frameSize<16||frameSize>512||frameSize*frames>16383||
+      !Number.isInteger(frames)||frames<1||frames>32||
+      !Number.isInteger(hitFrame)||!Number.isInteger(releaseFrame)||releaseFrame<0||releaseFrame>hitFrame||hitFrame>=frames||
+      !Number.isFinite(fps)||fps<1||fps>60||!Array.isArray(c.required)||!c.required.length||
+      new Set(c.required).size!==c.required.length)return;
+   g[component]=c;
+  }
+  if(rows.every(c=>c.required.every(t=>types.includes(t)&&g[t])))return g;
+ }
+ async function request(url){
+  for(let attempt=0;attempt<2;attempt++){
+   let res;
+   try{res=await fetch(url,{cache:'no-cache',signal:globalThis.AbortSignal?.timeout?.(8000)})}
+   catch(e){if(attempt)throw e;continue}
+   if(res.ok)return res;
+   if(res.status<500||attempt)throw Error('HTTP '+res.status);
+  }
+ }
  const ready=(async()=>{
-  const response=await fetch(new URL('ASSET_MANIFEST.json',root),{cache:'no-cache'});
-  if(!response.ok)throw Error('manifest');
+  const response=await request(new URL('ASSET_MANIFEST.json',root));
   const manifest=await response.json(),pending=new Map();
   if(manifest.version!==1||!Array.isArray(manifest.clips))throw Error('version');
   for(const c of manifest.clips){
-   const {characterId:id,attackId,skillId,component,src,frames,fps,hitFrame,releaseFrame}=c;
-   const k=key(id,skillId);
-   const group=pending.get(k)||Object.create(null);
-   if(!Array.isArray(c.pivot)||c.pivot.length!==2||!c.pivot.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||
-      !Number.isInteger(c.revision)||c.revision<1||!/^[a-f0-9]{64}$/.test(c.sha256)||
-      !types.includes(component)||group[component]||attackId!==(skillId?'skill':'basic')||
-      !/^[a-zA-Z0-9_-]+\.webp$/.test(src)||!Number.isInteger(frames)||frames<1||frames>32||
-      !Number.isInteger(hitFrame)||!Number.isInteger(releaseFrame)||releaseFrame<0||releaseFrame>hitFrame||hitFrame>=frames||
-      !(fps>=1&&fps<=60)||!Array.isArray(c.required))throw Error(k);
-   group[component]=c;pending.set(k,group);
+   if(typeof c?.characterId!=='string'||!/^[a-zA-Z0-9_-]+$/.test(c.characterId)||
+      typeof c.skillId!=='string'||!/^([a-zA-Z][a-zA-Z0-9_]*)?$/.test(c.skillId)){
+    console.warn('Motion fallback','invalid identifier');continue;
+   }
+   const k=key(c.characterId,c.skillId);
+   if(!pending.has(k))pending.set(k,[]);
+   pending.get(k).push(c);
   }
-  for(const [k,g] of pending){
-   const clips=Object.values(g);
-   if(clips.some(c=>c.required.some(t=>!types.includes(t)||!g[t])||c.revision!==clips[0].revision))throw Error(k);
-   groups.set(k,{clips:g});
+  for(const [k,rows] of pending){
+   const clips=validate(rows);
+   if(clips)groups.set(k,{clips});
+   else console.warn('Motion fallback',k);
   }
   return groups.size;
  })().catch(e=>{groups.clear();console.warn('Motion fallback',e.message);return 0});
  async function decode(c){
   const url=new URL(c.src,root);url.searchParams.set('v',c.sha256);
-  const res=await fetch(url);
-  if(!res.ok)throw Error(c.src);
+  const res=await request(url);
   const bytes=await res.arrayBuffer();
   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
   if(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')!==c.sha256)throw Error('strip checksum');
@@ -46,8 +70,15 @@ globalThis.motionBank=(()=>{
  function get(id,skill=''){
   const g=groups.get(key(id,skill));
   if(!g)return;
-  if(!g.loading)g.loading=Promise.all(Object.values(g.clips).map(decode))
-   .then(()=>{g.loaded=true}).catch(e=>console.warn('Motion fallback',e.message));
+  if(!g.loading){
+   const clips=Object.values(g.clips);
+   g.loading=Promise.allSettled(clips.map(decode)).then(results=>{
+    const failure=results.find(r=>r.status==='rejected');
+    if(!failure){g.loaded=true;return}
+    for(const c of clips)if(c.image){URL.revokeObjectURL(c.image.src);delete c.image}
+    console.warn('Motion fallback',key(id,skill),failure.reason?.message);
+   });
+  }
   if(g.loaded)return g.clips;
  }
  function tile(c,parent){

@@ -48,8 +48,8 @@ def pantry_registry(ids, names, pantry):
     return merged
 
 
-def registry(include_pantry=False):
-    data=json.loads(subprocess.check_output(['node','-e',culinary_import.SOURCE],cwd=culinary_import.ROOT))
+def registry(include_pantry=False,root=culinary_import.ROOT):
+    data=json.loads(subprocess.check_output(['node','-e',culinary_import.SOURCE],cwd=root))
     ids={f'raw{i}':'' for i in range(len(data['ingredients']))}
     for row in data['recipes']+data['reserved']:
         if row['id'] in ids:
@@ -57,7 +57,7 @@ def registry(include_pantry=False):
         ids[row['id']]=row.get('skill','')
     if include_pantry:
         source = "require('./play/pantry-data.js'); console.log(JSON.stringify(globalThis.PANTRY_DATA))"
-        pantry = json.loads(subprocess.check_output(['node','-e',source], cwd=culinary_import.ROOT))
+        pantry = json.loads(subprocess.check_output(['node','-e',source], cwd=root))
         return pantry_registry(ids, data['ingredients'], pantry)
     return ids
 

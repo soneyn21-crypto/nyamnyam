@@ -1,4 +1,10 @@
 """Check displayed version and hash the local or published play entry dependencies."""
+from io import BytesIO
+from PIL import Image
+if __package__:
+    from . import gemini_register as register
+else:
+    import gemini_register as register
 import argparse
 import hashlib
 from html.parser import HTMLParser
@@ -67,11 +73,59 @@ def fetch(url):
     return subprocess.check_output(['curl','-fsS','--retry','2','--max-time','20',PUBLIC+url])
 
 
+def motion_files(root):
+    """Use the selected branch's game IDs and the runtime's exact WebP URLs."""
+    folder=root/'play'/'motions'
+    path=folder/'ASSET_MANIFEST.json'
+    if not path.resolve().is_relative_to((root/'play').resolve()):
+        raise ValueError('outside play')
+    data=json.loads(path.read_text(),object_pairs_hook=register.culinary_import.unique)
+    if data.get('version')!=1 or not isinstance(data.get('clips'),list) or not data['clips']:
+        raise ValueError('invalid motion manifest')
+    ids=register.registry(True,root)
+    actions={}
+    files={}
+    for c in data['clips']:
+        key=(c['characterId'],c['attackId'],c['skillId'])
+        rows=actions.setdefault(key,[])
+        if rows and any(c[k]!=rows[0][k] for k in ('required','revision')):
+            raise ValueError('inconsistent motion action')
+        rows.append(c)
+        src=c['src']
+        if not re.fullmatch(r'[A-Za-z0-9_-]+\.webp',src) or not re.fullmatch('[a-f0-9]{64}',c['sha256']):
+            raise ValueError('invalid motion source')
+        size,count=c['frameSize'],c['frames']
+        if not (type(size)==type(count)==type(c['hitFrame'])==type(c['releaseFrame'])==int
+                and 16<=size<=512 and 1<=count<=32 and count*size<=16383
+                and 0<=c['releaseFrame']<=c['hitFrame']<count
+                and type(c['fps']) in (int,float) and 1<=c['fps']<=60
+                and isinstance(c['pivot'],list) and len(c['pivot'])==2
+                and all(type(v) in (float,int) and 0<=v<=1 for v in c['pivot'])):
+            raise ValueError('invalid motion timing or dimensions')
+        strip=folder/src
+        if not strip.resolve().is_relative_to(folder.resolve()):
+            raise ValueError('outside motions')
+        raw=strip.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=c['sha256']:
+            raise ValueError('motion checksum '+src)
+        with Image.open(BytesIO(raw)) as im:
+            if im.format!='WEBP' or im.size!=(size*count,size) or im.is_animated:
+                raise ValueError('motion dimensions '+src)
+            im.load()
+        name='motions/'+src
+        files[name]=name+'?v='+c['sha256']
+    for rows in actions.values():
+        register.check_action(dict(rows[0],clips=rows),ids)
+    return files
+
+
 def audit(root, live=False):
     folder = root / 'play'
     build, files = parse((folder/'index.html').read_text())
     files['index.html'] = ''
     files['motions/ASSET_MANIFEST.json'] = 'motions/ASSET_MANIFEST.json'
+
+    files.update(motion_files(root))
 
     def compare(item):
         name,url = item
