@@ -55,3 +55,12 @@ python -m unittest tools.test_gemini_register
 평타는 basic과 빈 skillId, 고유기는 skill과 실제 EXTRA_RECIPES의 skill 값으로 연결한다. idle과 summon은 basic에 둔다. 공격 본체의 hitFrame을 판정 시각에 맞춰 그리며, 다음 공격이 예상될 때만 쿨다운 구간에서 준비 및 투사체를 보여준다. 첫 즉발 공격과 조건부 발동은 준비 구간이 없으므로 타격부터 재생한다. 효과는 시각 전용이며 지속 효과는 시트 1회 길이만 재생한다. 원본과 대장이 도착하기 전에는 캐릭터나 기술을 외형만으로 연결하지 않는다.
 
 등록 경로는 play/motions/이며 game ID, attackId, skillId와 component가 일치하는 묶음만 사용한다. 파일을 사용하기 전에 SHA-256과 크기를 검사한다. 로딩 중이거나 실패하면 기존 연출을 유지한다. python tools/test_motion_bank.py http://127.0.0.1:8833/play/ 로 기존 신수 4종과 임시 6구성품 테스트를 분리 검증한다.
+
+## 개별 납품만 추가할 때
+
+```sh
+python tools/stage_gemini.py delivery.json originals staging/review-01
+python -m http.server 8835 --directory staging/review-01 --bind 127.0.0.1
+```
+
+현재 게임과 합친 검수판은 /play/ 에서 실행한다. review/에는 새 클립의 GIF가 생성된다. 기존 모션과 원본은 그대로 남는다. 기존 공격을 교체하는 경우 해당 공격의 구성품 전부를 새 개정 번호로 제출한다. 기존 묶음과 해시 또는 원본 셀 범위가 겹치거나, 필수 구성품이 사라지면 중단한다. 테스트 빌드와 심사한 매니페스트 묶음만 별도로 관리한다.

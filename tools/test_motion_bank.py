@@ -62,6 +62,7 @@ def check(b,url,root=None):
             const actor=part('body');
             check(hp<10000&&actor?.dataset.character===id&&actor.offsetHeight>0,'actor '+id);
             check(actor.dataset.frame===(qa?'2':'1'),'contact frame');
+            check(getComputedStyle(actor).imageRendering==='auto','downsampling');
             if(qa)check(e.burnDps>0&&actor.dataset.skill==='burn'&&part('impact')&&part('persistent')&&!part('projectile'),'burn');
             syncHits(s);check(hp===e.hp,'duplicate damage');
             rows.push([rate,actor.dataset.frame,10000-hp]);

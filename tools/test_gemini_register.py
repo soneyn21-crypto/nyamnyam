@@ -166,6 +166,27 @@ class RegisterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Missing prior component'):
             tool.compare_revision(before,after)
 
+    def test_incremental_play_copy(self):
+        from tools.stage_gemini import stage
+        play=self.root.parent/'play'
+        play.mkdir()
+        self.output=play/'motions'
+        self.run_tool()
+        previous=(self.output/'ASSET_MANIFEST.json').read_bytes()
+        self.action['characterId']='raw4'
+        self.ledger.write_text(json.dumps(self.data))
+        out=self.root.parent/'review'
+        with self.assertRaisesRegex(ValueError,'Duplicate runtime'):
+            stage(play,self.ledger,self.root,out,64)
+        self.assertFalse(out.exists())
+        self.image.point(lambda v: v if v==255 else v//2).save(self.source)
+        result=stage(play,self.ledger,self.root,out,64)
+        self.assertEqual(len(result['clips']),4)
+        self.assertEqual(previous,(self.output/'ASSET_MANIFEST.json').read_bytes())
+        self.assertTrue((out/'play/motions/raw1-basic-body.webp').exists())
+        with Image.open(out/'review/raw4-basic-body.gif') as im:
+            self.assertEqual(im.n_frames,3)
+
     def test_duplicate_frame(self):
         self.image.paste(self.image.crop((0,0,33,32)),(65,0))
         self.image.save(self.source)
