@@ -64,3 +64,17 @@ python -m http.server 8835 --directory staging/review-01 --bind 127.0.0.1
 ```
 
 현재 게임과 합친 검수판은 /play/ 에서 실행한다. review/에는 새 클립의 GIF가 생성된다. 기존 모션과 원본은 그대로 남는다. 기존 공격을 교체하는 경우 해당 공격의 구성품 전부를 새 개정 번호로 제출한다. 기존 묶음과 해시 또는 원본 셀 범위가 겹치거나, 필수 구성품이 사라지면 중단한다. 테스트 빌드와 심사한 매니페스트 묶음만 별도로 관리한다.
+
+### 분할 납품
+
+한 동작이 여러 원본에 걸치면 단일 source, grid, range 대신 아래처럼 총 frameCount와 순서가 확정된 segments를 같은 클립에 넣는다. 나머지 component, fps, pivot, releaseFrame, hitFrame은 합친 동작 전체 기준이다. 타점은 0부터 센다. 각 원본의 sha256, resolution, background 및 tolerance도 해당 조각에 지정한다. 예시는 10프레임의 구성 필드다.
+
+```json
+{"frameCount":10,"segments":[
+  {"source":"basic-1.png","grid":[2,2],"range":[0,3]},
+  {"source":"basic-2.png","grid":[2,2],"range":[0,3]},
+  {"source":"basic-3.png","grid":[2,2],"range":[0,1]}
+]}
+```
+
+장부 순서대로 동일 셀 크기(격자 반올림 ±1px 허용)를 검사하고 공통 배율로 접지를 맞춘다. 합계 32장 이내다. 원본별 해시·범위는 결과 segments에 보존한다. 파일 순서가 미확정인 경우 발주 번호로 임의 정렬하지 않는다.

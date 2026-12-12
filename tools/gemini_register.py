@@ -196,22 +196,41 @@ def register(ledger,originals,output,size=128,previous=None):
                 pivot=pair(clip['pivot'],'Invalid pivot',True)
                 fps=clip['fps']
                 check(type(fps) in (int,float) and 1<=fps<=60,'Invalid fps')
-                image,digest=decode(clip,root,seen)
-                count=clip['range'][1]-clip['range'][0]+1
+                split='segments' in clip
+                parts=clip.get('segments',[clip])
+                source_fields={'source','sha256','grid','range','resolution','background','tolerance'}
+                if split:
+                    check(not source_fields.intersection(clip),'Ambiguous source for segments')
+                    check(type(parts)==list and 2<=len(parts)<=32 and
+                          all(type(x)==dict and set(x)<=source_fields for x in parts),'Invalid segments')
+                    check(type(clip.get('frameCount'))==int,'Missing total frameCount')
+                frames,records=[],[]
+                for part in parts:
+                    image,digest=decode(part,root,seen)
+                    cells,boxes=cut(image,part)
+                    frames.extend(cells)
+                    check(len(frames)<=32,'Combined clip exceeds 32 frames')
+                    if split:
+                        check(all(abs(cell.width-frames[0].width)<=1 and
+                                  abs(cell.height-frames[0].height)<=1 for cell in cells),
+                              'Inconsistent split cell size')
+                    records.append(dict(source=part['source'],sourceSha256=digest,
+                                        resolution=list(image.size),grid=part['grid'],
+                                        range=part['range'],boxes=boxes))
+                count=len(frames)
                 check(clip.get('frameCount',count)==count,'Frame count mismatch')
+                provenance=dict(segments=records) if split else records[0]
                 release,hit=clip['releaseFrame'],clip['hitFrame']
                 check(type(release)==type(hit)==int and 0<=release<=hit<count,'Invalid timing')
                 check(count*size<=16383,'WebP width limit')
-                frames,boxes=cut(image,clip)
                 origins,strip_hash=render(frames,component,pivot,size,stage/name)
                 check(strip_hash not in outputs,'Duplicate output strip')
                 outputs.add(strip_hash)
                 result['clips'].append(dict(characterId=identity[0],attackId=identity[1],
                     skillId=identity[2],revision=action['revision'],required=action['required'],
                     component=component,src=name,frames=count,fps=fps,releaseFrame=release,
-                    hitFrame=hit,pivot=pivot,frameSize=size,source=clip['source'],
-                    sourceSha256=digest,resolution=list(image.size),grid=clip['grid'],
-                    range=clip['range'],boxes=boxes,anchors=origins,sha256=strip_hash))
+                    hitFrame=hit,pivot=pivot,frameSize=size,**provenance,
+                    anchors=origins,sha256=strip_hash))
         if previous:
             compare_revision(json.loads(previous.read_text(),object_pairs_hook=culinary_import.unique),result)
         (stage/'ASSET_MANIFEST.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',

@@ -21,6 +21,14 @@ def delivery(root):
                           fps=10,pivot=[.5,.9] if part in ('body','idle') else [.5,.5],
                           releaseFrame=1,hitFrame=2))
     sheet.save(source)
+    # Exercise explicit split delivery. The contact pose is in a second file.
+    sheet.crop((128,0,192,64)).save(root/'contact.png')
+    body=clips[0]
+    for k in ('source','range','grid'):
+        del body[k]
+    body.update(frameCount=3,segments=[
+        dict(source=source.name,grid=[6,3],range=[0,1]),
+        dict(source='contact.png',grid=[1,1],range=[0,0])])
     ledger=root/'ledger.json'
     actions=[]
     for group,skill in [(clips[:4],'burn'),(clips[4:],'')]:

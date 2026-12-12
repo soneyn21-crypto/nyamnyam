@@ -31,10 +31,11 @@ def merged(base,patch):
         check(name.casefold() not in files and c['sha256'] not in hashes,'Duplicate runtime image')
         files.add(name.casefold())
         hashes.add(c['sha256'])
-        grid,used=sheets.setdefault(c['sourceSha256'],(c['grid'],set()))
-        indices=set(range(c['range'][0],c['range'][1]+1))
-        check(grid==c['grid'] and not used.intersection(indices),'Source cells already assigned')
-        used.update(indices)
+        for part in c.get('segments',[c]):
+            grid,used=sheets.setdefault(part['sourceSha256'],(part['grid'],set()))
+            indices=set(range(part['range'][0],part['range'][1]+1))
+            check(grid==part['grid'] and not used.intersection(indices),'Source cells already assigned')
+            used.update(indices)
     return result
 
 

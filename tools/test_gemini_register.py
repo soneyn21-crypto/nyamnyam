@@ -45,6 +45,35 @@ class RegisterTests(unittest.TestCase):
                          required=['body','impact'],clips=[self.body,self.fx])
         self.data=dict(version=1,actions=[self.action])
 
+    def split_fixture(self):
+        self.action.update(required=['body'],clips=[self.body])
+        for k in ('source','grid','range','background'):
+            del self.body[k]
+        self.body.update(frameCount=6,releaseFrame=3,hitFrame=4,segments=[])
+        for i,y in enumerate((0,32)):
+            name=f'part-{i}.png'
+            self.image.crop((0,y,98,32 if i==0 else 65)).save(self.root/name)
+            self.body['segments'].append(dict(source=name,grid=[3,1],range=[0,2],background='white'))
+
+    def test_two_originals_one_clip(self):
+        self.split_fixture()
+        c=self.run_tool()['clips'][0]
+        self.assertEqual((c['frames'],c['hitFrame']),(6,4))
+        for part in c['segments']:
+            self.assertEqual(part['sourceSha256'],hashlib.sha256((self.root/part['source']).read_bytes()).hexdigest())
+        with Image.open(self.output/c['src']) as strip:
+            self.assertEqual(strip.size,(384,64))
+
+    def test_split_count(self):
+        self.split_fixture()
+        self.body['frameCount']=10
+        self.fails('Frame count mismatch')
+
+    def test_split_ambiguous(self):
+        self.split_fixture()
+        self.body['source']=self.source.name
+        self.fails('Ambiguous')
+
     def run_tool(self):
         self.ledger.write_text(json.dumps(self.data))
         return tool.register(self.ledger,self.root,self.output,64)
