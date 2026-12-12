@@ -17,6 +17,7 @@ function animateReel(node,frames,options){
   if(!animation)return;
   reelMotion.add(animation);
   animation.onfinish=animation.oncancel=()=>reelMotion.delete(animation);
+  return animation;
 }
 function stopConfirmations(){
   for(const sound of confirmations){try{sound.stop()}catch{/* Already ended. */}}
@@ -25,8 +26,9 @@ function stopConfirmations(){
 function vibrateSafe(pattern){
   try{globalThis.navigator?.vibrate?.(pattern)}catch{/* Optional on embedded browsers. */}
 }
-let rankStamp=null;
+let rankStamp=null,rankLifetime=null;
 function clearRankStamp(){
+  rankLifetime?.dispose();rankLifetime=null;
   rankStamp?.remove();
   rankStamp=null;
 }
@@ -402,6 +404,39 @@ function rankVisualGroups(h){
   }
   return [...new Set(h)].map(n=>indices.filter(i=>h[i]===n)).filter(g=>g.length>1).sort((a,b)=>b.length-a.length);
 }
+// The existing receipt keeps its priority. Count only unoccluded rank time.
+function keepRankVisibleLifetime(stamp,duration){
+  const chip=document.getElementById('jokerstatus');
+  const fade=animateReel(stamp,[{opacity:1},{opacity:0}],{delay:duration-160,duration:160,fill:'forwards'});
+  if(!chip||typeof MutationObserver!=='function'){
+    timers.push(setTimeout(()=>{if(rankStamp===stamp)clearRankStamp()},duration));
+    return;
+  }
+  let remaining=duration,started=null,timer=null,disposed=false;
+  const active=()=>chip.classList.contains('jokerReceiptActive');
+  function freeze(){
+    if(started!==null){remaining=Math.max(0,remaining-(performance.now()-started));started=null}
+    if(timer!==null){clearTimeout(timer);timer=null}
+    if(fade){fade.pause();fade.currentTime=duration-remaining}
+  }
+  function sync(){
+    if(disposed||rankStamp!==stamp)return;
+    if(active()){freeze();return}
+    if(started!==null)return;
+    if(remaining<=0){clearRankStamp();return}
+    started=performance.now();
+    if(fade){fade.currentTime=duration-remaining;fade.play()}
+    timer=setTimeout(()=>{timer=null;if(disposed||rankStamp!==stamp)return;freeze();sync()},Math.ceil(remaining));
+  }
+  const observer=new MutationObserver(sync);
+  rankLifetime={dispose(){
+    disposed=true;observer.disconnect();
+    if(timer!==null)clearTimeout(timer);
+    fade?.cancel();
+  }};
+  observer.observe(chip,{attributes:true,attributeFilter:['class']});
+  sync();
+}
 function announceRank(level,h,still){
   const row=document.getElementById('jokerstatus')?.parentElement;
   if(!row)return;
@@ -441,8 +476,7 @@ function announceRank(level,h,still){
     for(const delay of beats)animateReel(label,[{transform:'none'},{transform:'scale(1.13)',color:'#fff'},{transform:'none'}],{delay,duration:170});
   }
   const duration=950+level*170;
-  animateReel(stamp,[{opacity:1},{opacity:0}],{delay:duration-160,duration:160,fill:'forwards'});
-  timers.push(setTimeout(()=>{if(rankStamp===stamp)clearRankStamp()},duration));
+  keepRankVisibleLifetime(stamp,duration);
 }
 function rankImpact(level,groups,still){
   const summary=document.getElementById('summary');
