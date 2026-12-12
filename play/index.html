@@ -3479,7 +3479,7 @@ function paintRivalArena(s){
  paintRivalTraces(s);
 }
 
-function syncEnemies(list){
+function syncEnemies(list,contactsOnly=false){
  const live=new Set(list);
  for(const [e,n] of mobNodes)if(!live.has(e)){n.flash?.cancel();n.el.remove();mobNodes.delete(e)}
  for(const e of list){
@@ -3489,6 +3489,7 @@ function syncEnemies(list){
  el.innerHTML=(typeof enemySprite==="function"?"<span class=\"piece raider\"></span>":piece(enemyArt[e.type]))+'<div class="hp"><i></i></div>'+(e.type==='boss'?'<span class="enemyBossTag" aria-hidden="true">BOSS</span>':'');
  $('enemies').append(el);n={el,hp:el.querySelector('i')};mobNodes.set(e,n)
  }
+ if(contactsOnly&&n.value===e.hp)continue;
  const [x,y]=pos(e.d);n.el.style.left=x+'%';n.el.style.top=y+'%';
  if(typeof enemySprite==="function")enemySprite(n,e,player.time,player.stageNo);
  n.el.classList.toggle('lokiMarked',e.hp>0&&lokiMarkFactor(player,e)>1);n.el.classList.toggle('strategySlowed',e.hp>0&&strategySlowFactor(player,e)<1);
@@ -4161,7 +4162,7 @@ function frame(now){
   // A simulation tick can fall between HUD refreshes. Present its contacts
   // before the next paint without rebuilding the controls or advancing time.
   if(player.time!==tickStart){
-   syncEnemies(player.enemies);
+   syncEnemies(player.enemies,true);
    syncHits(player);
   }
   chefAvatar.paint(player,true);if(mode==='ai')paintRivalTraces(ai);
