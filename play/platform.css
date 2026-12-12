@@ -205,3 +205,13 @@ body #dialog:has(.mergePickChoice) .dialogBody p{
  }
  body #dialog .options .mergePickChoice{gap:2px;padding:4px}
 }
+
+/* Unit details: keep both actions visible on one row above the home bar. */
+body #overlay #dialog .options:has(>.unitLock){
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+body #overlay #dialog .options>.unitLock,
+body #overlay #dialog .options>.unitLock+button.wide{
+ grid-column:auto;
+ min-height:44px;
+}

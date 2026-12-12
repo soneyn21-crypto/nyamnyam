@@ -50,6 +50,15 @@ with sync_playwright() as pw:
             cells=p.locator('#grid .cell')
             cells.nth(0).tap()
             p.tap('#inspect')
+            assert p.evaluate("""()=>{
+              const buttons=[...document.querySelectorAll('#dialog .options button')];
+              const [a,b]=buttons.map(n=>n.getBoundingClientRect());
+              return buttons.length===2&&a.height>=44&&Math.abs(a.y-b.y)<1&&
+                Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1&&
+                buttons.every(n=>n.scrollWidth<=n.clientWidth+1);
+            }""")
+            if len(sys.argv)>2 and not lab:
+                p.screenshot(path=Path(sys.argv[2])/f'detail-{w}.png')
             p.tap('.unitLock')
             assert p.evaluate("""()=>player.board[0].mergeLocked&&!modal&&!pairOptions(player).length&&
               !merge(player,0,1,stalePair)&&guardianReadiness(player,'pudding')==='1개 더 조리'""")
