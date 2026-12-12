@@ -123,7 +123,9 @@ function assignStage(a,b,playMode){
 }
 function renderStage(s){
  const label=document.getElementById('stageWaveLabel'),cue=document.getElementById('stageCue');
- const title=(s.stageNo||1)+'-'+(s.levelNo||1)+' '+(expandedBoss(s)&&s.enemies.some(e=>e.type==='boss'&&e.hp>0)?bossName(s):'웨이브');
+ const inBoss=expandedBoss(s)&&s.enemies.some(e=>e.type==='boss'&&e.hp>0);
+ const title=(s.stageNo||1)+'-'+(s.levelNo||1)+' '+(inBoss?'보스':'웨이브');
+ if(label&&label.title!==(inBoss?bossName(s):''))label.title=inBoss?bossName(s):'';
  const training=s===player&&mode==='solo'&&s.stageNo===1&&s.levelNo===1&&s.wave<=2&&s.status==='live'&&!ended;
  const phase=training?(s.hand?'cook':canRoll(s)&&free(s)>=0&&s.coins>=rollCost(s)?'draw':'wait'):'';
  if(document.body.dataset.onboarding!==phase)document.body.dataset.onboarding=phase;
