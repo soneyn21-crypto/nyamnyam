@@ -25,3 +25,32 @@
   return '<span class="piece" aria-hidden="true" style="display:inline-grid;place-items:center;background:none;font:20px/1 sans-serif">'+symbol+'</span>';
  };
 })();
+
+// Only the pantry lab requests this atlas. Preserve existing art while offline.
+(()=>{
+ const {keys,cols,size,sha256}=PANTRY_ICONS;
+ const rows=Math.ceil(keys.length/cols);
+ const image=new Image();
+ let ready=false;
+ image.onload=()=>{ready=image.naturalWidth===cols*size&&image.naturalHeight===rows*size};
+ image.src='pantry-icons.webp?v='+sha256;
+ window.pantryStamp=key=>{
+  if(!ready)return '';
+  const i=keys.indexOf(key);
+  if(i<0)return '';
+  const x=(i%cols)*100/(cols-1),y=Math.floor(i/cols)*100/(rows-1);
+  return '<span aria-hidden="true" class="piece pantryStamp" data-art="'+key+'" style="display:inline-block;vertical-align:middle;background:url(pantry-icons.webp?v='+sha256+') '+x+'% '+y+'% / '+cols*100+'% '+rows*100+'% no-repeat!important;image-rendering:auto!important"></span>';
+ };
+ window.pantryGoalDeck=(deck,r)=>{
+  const requested=r.need.filter(PantryEngine.selectable);
+  // Displacing a specialty can also change the fallback specialty.
+  for(const required of [requested.filter(i=>!deck.regional.includes(i)),requested]){
+  const selected=[...new Set([...required,...deck.selected])].slice(0,6);
+  for(const strategy of new Set([deck.strategy,'korean','seafood'])){
+   const next=PantryEngine.build({selected,strategy,world:deck.world});
+   if(r.need.every(i=>next.ids.includes(i)))return {...next,world:deck.world,strategy};
+  }
+  }
+  return null;
+ };
+})();
