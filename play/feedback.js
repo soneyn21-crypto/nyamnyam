@@ -33,6 +33,7 @@ function clearRankStamp(){
   rankStamp=null;
 }
 function silenceReels(){
+  clearRankCelebration();
   clearRankStamp();
   for(const slot of strips.keys())settleStrip(slot);
   if(pulseUntil>Date.now())vibrateSafe(0);
@@ -437,6 +438,39 @@ function keepRankVisibleLifetime(stamp,duration){
   observer.observe(chip,{attributes:true,attributeFilter:['class']});
   sync();
 }
+
+// Distinct, non-blocking celebration of the actual completed hand.
+const rankCelebrations={
+ '2,1,1,1':['좋은 시작!','#a8e3a2','◆',2], '2,2,1':['완벽한 두 쌍!','#76e4d2','◆ ◆',3],
+ '3,1,1':['멋진 트리플!','#8acbff','✦ ✦ ✦',4], '3,2':['완벽한 풀하우스!','#ffd180','✦ ◆ ✦',6],
+ '4,1':['압도적인 포카드!','#ffb566','✧ ✧ ✧ ✧',7], '5':['경이로운 파이브 카드!','#ffe49b','✦ ★ ✦',10],
+ fourStep:['멋진 연결!','#b9d7ff','➜',3], straight:['완벽한 순서!','#73e6ff','➜ ➜ ➜',5],
+ flush:['빛나는 조화!','#c1a5ff','◇ ◇ ◇',5], pairStraight:['절묘한 연결!','#85e7cc','◆ ➜',5],
+ pairFlush:['환상적인 조화!','#d3a7ff','◆ ◇',6], fullFlush:['환상적인 풀하우스!','#ffbd85','✦ ◇ ✦',8],
+ straightFlush:['눈부신 완벽함!','#e5baff','✧ ★ ✧',10], royal:['왕실의 걸작!','#ffe49b','♛',10]
+};
+let rankCelebrationNode=null,rankCelebrationTimer=null;
+function clearRankCelebration(){clearTimeout(rankCelebrationTimer);rankCelebrationNode?.remove();rankCelebrationNode=null}
+function celebrateActualRank(h,still){
+ const key=rankKey(h),spec=rankCelebrations[key];if(!spec)return;
+ clearRankCelebration();
+ const [praise,color,symbol,power]=spec,[name,bonus]=rank(h);
+ const field=document.getElementById('field');if(!field)return;
+ const node=document.createElement('div');rankCelebrationNode=node;
+ node.setAttribute('aria-hidden','true');
+ Object.assign(node.style,{position:'absolute',inset:'0',zIndex:'45',pointerEvents:'none',display:'grid',placeItems:'center',overflow:'hidden'});
+ const plaque=document.createElement('div');
+ Object.assign(plaque.style,{position:'relative',maxWidth:'94%',textAlign:'center',padding:'8px 18px',border:'2px solid '+color,borderRadius:'12px',background:'linear-gradient(145deg,#172c32ee,#352735ee)',color,boxShadow:'0 0 20px '+color+'88',font:'bold clamp(14px,3.4dvh,24px)/1.25 system-ui,sans-serif'});
+ for(const [value,size] of [[symbol,'1.1em'],[name.split(' · ')[0],'1.45em'],[praise,'.8em'],['족보 공격 +'+Math.round(bonus*100)+'%','1em']]){
+ const line=document.createElement('div');line.textContent=value;line.style.fontSize=size;plaque.append(line)}
+ node.append(plaque);field.append(node);
+ if(!still){
+ animateReel(plaque,[{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'scale(1.07)',offset:.16},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'translateY(-8px)'}],{duration:900+power*75,fill:'forwards'});
+ for(let i=0;i<power;i++){const star=document.createElement('span');star.textContent=i%2?'✦':'◆';Object.assign(star.style,{position:'absolute',left:'50%',top:'50%',color,fontSize:'20px'});node.append(star);const a=i*2*Math.PI/power;animateReel(star,[{opacity:0,transform:'translate(-50%,-50%) scale(.2)'},{opacity:1,offset:.2},{opacity:0,transform:'translate('+Math.round(Math.cos(a)*110)+'px,'+Math.round(Math.sin(a)*65)+'px) scale(.7)'}],{duration:650+power*35,fill:'forwards'})}
+ }
+ rankCelebrationTimer=setTimeout(()=>{if(rankCelebrationNode===node)clearRankCelebration()},900+power*75);
+}
+
 function announceRank(level,h,still){
   const row=document.getElementById('jokerstatus')?.parentElement;
   if(!row)return;
@@ -542,6 +576,7 @@ function revealHand(){
     if(document.hidden||player!==owner||!(player.hand===h||(!player.hand&&owner.cooks>cooks)))return;
     pulse([0,9,[8,55,9],19,[13,65,18],[15,42,23],[22,48,30]][level]);
     announceRank(level,hand,still);
+    celebrateActualRank(hand,still);
     if(typeof rankMoment==='function'&&player.hand===h)rankMoment(level,hand);
     if(player.hand===h)rankImpact(level,groups,still);
     else for(const slot of slots)settleStrip(slot);
