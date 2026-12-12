@@ -138,11 +138,13 @@ const worldJourney=(()=>{
  // there and warn users to play in one tab. Never replace unrecognized data.
  const locks=globalThis.navigator?.locks;
  let dirty=false,titleIntent=null,pending=0;
- const notice=()=>sessionOnly?'기기 기록을 안전하게 저장하지 못했어요. 이번 변경은 이 창에서만 유지됩니다. 단계 선택을 열면 다시 시도합니다.'
+ const notice=()=>sessionOnly&&ledger.pending?'단계와 칭호 임시 보관 · 단계 선택에서 저장을 다시 시도합니다.':sessionOnly?'기기 기록을 안전하게 저장하지 못했어요. 이번 변경은 이 창에서만 유지됩니다. 단계 선택을 열면 다시 시도합니다.'
   :pending?'진행과 칭호를 저장하고 있어요. 잠시 창을 닫지 마세요.'
   :(!locks?.request?'동시 저장 충돌을 피하려면 한 창에서만 플레이하세요. ':'')+'단계와 칭호는 이 기기에 저장됩니다. 영웅과 장보기 기록은 각 메뉴에서 확인하세요. 진행 중인 한 판은 새로고침하면 종료됩니다.';
- function snapshot(){
-  const raw=localStorage.getItem(key);
+ const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)};
+ const ledger=locks?.request&&typeof recoverableLedger==='function'?recoverableLedger(storage,key,decodeProgress):storage;
+ function snapshot(){return decodeProgress(ledger.getItem(key))}
+ function decodeProgress(raw){
   if(raw==null)return {raw,cleared:0,worn:0};
   const d=JSON.parse(raw);
   if(!d||Object.keys(d).length!==2||!Number.isInteger(d.cleared)||d.cleared<0||d.cleared>total||
@@ -168,16 +170,19 @@ const worldJourney=(()=>{
  }
  function commit(){
   if(!dirty)return;
+  // Older clients without a lock must leave an interrupted save untouched.
+  if(!locks?.request&&typeof recoverableLedger==='function'&&storage.getItem(key+'.pending.v1')!==null)
+   throw Error('Recovery requires exclusive access');
   const before=snapshot();
   absorb(before);
   const raw=JSON.stringify({cleared,worn});
-  if(localStorage.getItem(key)!==before.raw)throw Error('concurrent change');
-  if(before.cleared!==cleared||before.worn!==worn){
+  if(ledger.getItem(key)!==before.raw)throw Error('concurrent change');
+  if(ledger.pending||before.cleared!==cleared||before.worn!==worn){
    // A storage adapter may throw after persisting. Verify the actual record.
-   try{localStorage.setItem(key,raw)}catch{}
+   try{ledger.setItem(key,raw)}catch{}
   }
   const after=snapshot();
-  if(after.cleared<cleared||after.worn!==worn)throw Error('write conflict');
+  if(ledger.pending||after.cleared<cleared||after.worn!==worn)throw Error('write conflict');
   absorb(after);titleIntent=null;dirty=false;sessionOnly=false;
  }
  // Retry the merged progression only. Never replay a result or grant rewards.
@@ -214,7 +219,7 @@ const worldJourney=(()=>{
   // A new stage or title may have arrived after the lock callback ran.
   return dirty?save():true;
  }
- read();selection=frontier();
+ read();selection=frontier();if(ledger.pending)save();
  function stage(n){
   if(!Number.isInteger(n)||n<1||n>frontier())return false;
   selection=n;return true;

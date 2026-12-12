@@ -25,6 +25,9 @@ def check(page, width, height):
         assert page.evaluate("""async row=>{
           const item=document.querySelector('.mergePickChoice .guardianActor');
           if(!item)return false;
+          const text=item.closest('button').innerText;
+          const role=['밀집한 적','방어 무시','보스 우선','밀집한 적'][row];
+          if(!text.includes('전장 기본 초당 공격력')||!text.includes(role))return false;
           const css=getComputedStyle(item),box=item.getBoundingClientRect();
           if(!css.backgroundImage.includes('guardian-actions.webp')||css.backgroundSize!=='200% 400%')return false;
           const img=new Image();img.src='guardian-actions.webp';await img.decode();
