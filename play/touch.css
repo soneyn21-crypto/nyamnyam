@@ -103,7 +103,8 @@ body .layout .kitchen .summary .rankline{gap:2px 8px}
    Crop to its unoccupied shelves. Card art, hit targets and hold logic stay intact. */
 @media screen and (forced-colors:none){
  body .layout .panel.kitchen{
-  background:#b59d8a url(hall.webp) right center/265% auto;
+  background:#b59d8a url(hall.webp) right center/265% auto no-repeat;
+  background-size:max(265%,177.684dvh) auto;
   background-blend-mode:multiply;
   border-color:#a07340;
   color:#fff3da;

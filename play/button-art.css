@@ -24,3 +24,16 @@ body #quickDraw:enabled{--rim:clamp(18px,6dvh,32px)}
     text-shadow:none;
   }
 }
+@media (forced-colors: none) {
+  body #startSheet #worldOpen:enabled:not([aria-pressed="true"]):not([aria-expanded="true"]) {
+    border-image: url(button-gold.webp) 36% 9% 40% 9% fill / 8px stretch !important;
+    color: #392008 !important;
+    text-shadow: 0 1px 0 #ffedac;
+  }
+  body .wrap .layout :is(#matchMenu,#battleBookQuick):enabled:not([aria-pressed="true"]):not([aria-expanded="true"]) {
+    border-image: url(button-jade.webp) 36% 9% 40% 9% fill / 7px stretch !important;
+    background-color: #245846 !important;
+    color: #fffce7 !important;
+    text-shadow: 0 1px 2px #103e2f;
+  }
+}

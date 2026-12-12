@@ -71,3 +71,23 @@ body[data-cards-skin=honey] #slots .slot .rarity{
  body[data-cards-skin=honey] #slots .slot .piece{width:22px;height:22px}
  body[data-cards-skin=honey] #slots .slot .food{line-height:1;font-size:20px}
 }
+/* Keep Korean words intact when install and fullscreen share the title row. */
+#homeScreen #welcome #entryTools button:is(#installGame,#expandGame){
+ flex:1 1 0;min-width:0;padding:4px!important;white-space:normal;word-break:keep-all;
+ font-size:clamp(12px,3.3dvh,15px);line-height:1.2;min-height:44px;
+}
+/* The build ID belongs on the title and lobby, outside the battle HUD. */
+body:has(#homeScreen[hidden],#overlay:not([hidden]),dialog[open]) #liveBuildMarker{display:none}
+@media(orientation:landscape) and (max-height:390px){
+ body #heroPanel .heroPortrait .heroEquipGrid button{
+  display:grid;grid-template-columns:18px minmax(0,1fr);grid-template-rows:1fr 1fr;
+  font-size:10px;gap:0 1px;
+ }
+ body #heroPanel .heroPortrait .heroEquipGrid .wardrobeIcon{grid-row:1/3;width:16px;height:16px}
+ body #heroPanel .heroPortrait .heroEquipGrid button small{font-size:9px;min-width:0}
+}
+/* Only shorten the ingredient name. The suit and number determine the hand. */
+body .wrap>.layout .kitchen #slots .slot .ingredientName:has(>span){
+ display:flex;justify-content:center;column-gap:2px;
+}
+#slots .ingredientName>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
