@@ -93,5 +93,37 @@ if __name__=='__main__':
         page.set_default_timeout(4500)
         for size in [(568,320),(844,390),(1280,720)]:
             check(page,*size)
+        page.goto(sys.argv[1].split('?')[0]+'?ingredientDeck=1',timeout=45000)
+        page.wait_for_selector('#boot',state='detached',timeout=45000)
+        page.evaluate("beginGame('solo');if(modal)close();paused=true;playing=false")
+        for w,h in [(568,320),(844,390),(1280,720)]:
+            page.set_viewport_size(dict(width=w,height=h))
+            info=page.evaluate("""()=>{
+              reset();guardianGoal=null;showHints=true;
+              const s=player;s.cooks=2;s.coins=50;s.chef=null;
+              for(const r of RECIPE_POOL){
+                s.board[0]=makeUnit(r,2,0);s.board[1]=makeUnit(r,2,0);
+                const q=rankedMergeOptions(s)[0];
+                if(q&&q.gain<0&&!q.p.hidden&&!isSummonChoice(q)&&!protectedMerge(s,0,1))break;
+              }
+              render();
+              const e=$('contextGuide');
+              return [quickMergeView.best.gain,e.innerText,$('quickDraw').hasAttribute('data-guide'),
+                !!document.querySelector('#suggestPairs [data-guide]'),e.scrollWidth<=e.clientWidth+1,
+                e.scrollHeight<=e.clientHeight+1];
+            }""")
+            assert info[0]<0 and '두 마리 유지' in info[1] and info[2:]==[True,False,True,True], info
+            if len(sys.argv)>2:page.screenshot(path=Path(sys.argv[2])/f'keep-pantry-{w}.png')
+            assert page.evaluate("""()=>{
+              const s=player;
+              if(guideChoice(s,{space:false,merge:true})[0]!=='combine')return false;
+              s.coins=0;render();
+              if(!$('contextGuide').innerText.includes('두 마리 유지'))return false;
+              const q=quickMergeView.best;
+              if(deferPantryMerge(s,{...q,p:{...q.p,hidden:true}}))return false;
+              if(deferPantryMerge(s,{...q,p:{id:guardians[0].id,grade:3}}))return false;
+              return !deferPantryMerge(s,{...q,gain:.01});
+            }""")
+            print('PASS pantry keep',w,h,info)
         assert not errors,errors
         browser.close()
