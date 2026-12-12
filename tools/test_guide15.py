@@ -28,17 +28,25 @@ def check(browser, url, w, h, drag, first, second, expected):
         assert p.evaluate("leftControls() && document.querySelector('.kitchen').getBoundingClientRect().right <= document.querySelector('.layout>.panel').getBoundingClientRect().left")
 
     def recover(step):
+        # Step 11 starts the battle. Freeze its clock across navigation so a
+        # legitimate kill cannot race either snapshot. Check pause restoration too.
+        if step==11:
+            assert p.evaluate('playing && !paused')
+            p.evaluate('paused=true;clearBattleClock()')
         before = p.evaluate("""()=>[tutorialStep,practiceMoved,player.coins,player.hand,player.hold,
             player.board.map(u=>u&&[u.uid,u.id,u.grade]),player.merges,player.cooks,
-            player.offer?.choices.map(j=>j.id),player.seed,player.offerSeed]""")
+            player.offer?.choices.map(j=>j.id),player.seed,player.offerSeed,player.rewardSeed,player.time,player.kills,paused,playing]""")
         p.reload(wait_until='domcontentloaded')
         p.wait_for_selector('#boot',state='detached')
         if p.is_visible('#resumeGame'):
             p.tap('#resumeGame')
         after = p.evaluate("""()=>[tutorialStep,practiceMoved,player.coins,player.hand,player.hold,
             player.board.map(u=>u&&[u.uid,u.id,u.grade]),player.merges,player.cooks,
-            player.offer?.choices.map(j=>j.id),player.seed,player.offerSeed]""")
+            player.offer?.choices.map(j=>j.id),player.seed,player.offerSeed,player.rewardSeed,player.time,player.kills,paused,playing]""")
         assert before==after and p.evaluate('tutorialActive&&!tutorialDone'), (step,before,after)
+        assert before[0]==step
+        if step==11:
+            p.evaluate('paused=false;clearBattleClock();render()')
         print('PASS reload step',step,flush=True)
 
     times = {}
