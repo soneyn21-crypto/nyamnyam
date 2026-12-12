@@ -23,6 +23,15 @@ async def test():
                     if 'token' in data:client.headers['X-Session']=data['token']
                     return data
 
+            for kind in ('invite','queue'):
+                ticket=await send(a,kind)
+                assert (await send(a,'poll'))['waiting']
+                room=lab.rooms[ticket['code']]
+                room.deadline=asyncio.get_running_loop().time()
+                await send(a,'poll',401)
+                if kind=='invite':await send(b,'join',409,code=ticket['code'])
+                a.headers.clear()
+            print('PASS expired queue and private invite before cleanup')
             ticket=await send(a,'invite')
             assert ticket['waiting']
             await send(a,'cancel')
@@ -184,7 +193,10 @@ async def test():
                 lab.rooms[ticket['code']].deadline=0
                 assert (await send(y,'poll'))['outcome']=='cancelled'
                 await send(x,'ready',409)
+                assert (await send(x,'poll'))['outcome']=='cancelled'
                 lab.retention=0
+                await send(x,'poll',401)
+                await send(y,'poll',401)
                 await lab.reap()
                 await send(x,'poll',401)
                 assert not lab.rooms and not lab.tokens and not lab.seen

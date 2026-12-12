@@ -296,11 +296,16 @@ class Lab:
                 return web.json_response(dict(cancelled=True))
         async with room.lock:
             if token not in self.tokens:raise web.HTTPUnauthorized()
+            # The periodic cleaner releases resources. It must not extend a
+            # waiting ticket or the result replay window by up to one second.
+            now=asyncio.get_running_loop().time()
             if not room.page:
+                if now>=room.deadline:raise web.HTTPUnauthorized()
                 if op!='poll':raise web.HTTPConflict()
                 return web.json_response(dict(waiting=True))
+            if room.finished and now-room.finished>=self.retention:
+                raise web.HTTPUnauthorized()
             i=room.seats.index(token)
-            now=asyncio.get_running_loop().time()
             if not room.outcome and room.page.is_closed():
                 self.engine_error(room)
             self.expire(room,now)
