@@ -1,6 +1,7 @@
 """Build a review-only ASSET_MANIFEST.json from explicit Gemini ledger entries.
 
 python tools/gemini_register.py ledger.json NEW_FOLDER --originals ORIGINALS --size 128
+Set "includePantry": true at the ledger root to include pantry deck characters.
 See tools/gemini_register.md. No file discovery, filename inference or publication.
 """
 import argparse
@@ -8,6 +9,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -21,13 +23,42 @@ else:
 COMPONENTS = ('body','projectile','impact','persistent','summon','idle')
 
 
-def registry():
+def pantry_registry(ids, names, pantry):
+    """Add only unambiguous character IDs. Kitchen seasonings have no combat actor."""
+    merged = dict(ids)
+    raw = pantry['ingredients']
+    check([r['name'] for r in raw[:len(names)]] == names, 'Pantry changed legacy raw IDs')
+    for i, row in enumerate(raw):
+        char = row['id']
+        check(char == f'raw{i}' and row['actorKey'] == 'actor/'+char, 'Pantry raw ID mismatch')
+        if i < len(names):
+            check(not row['seasoning'], 'Pantry changed legacy combat actor')
+        elif not row['seasoning']:
+            check(char not in merged, 'Ambiguous game ID '+char)
+            merged[char] = ''
+    for row in pantry['recipes']:
+        char, skill = row['id'], row['skill']
+        check(isinstance(char, str) and re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', char)
+              and not re.fullmatch(r'raw\d+', char) and row['actorKey'] == 'actor/'+char,
+              'Invalid pantry recipe ID')
+        check(isinstance(skill, str) and re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', skill),
+              'Invalid pantry skill ID')
+        check(char not in merged, 'Ambiguous game ID '+char)
+        merged[char] = skill
+    return merged
+
+
+def registry(include_pantry=False):
     data=json.loads(subprocess.check_output(['node','-e',culinary_import.SOURCE],cwd=culinary_import.ROOT))
     ids={f'raw{i}':'' for i in range(len(data['ingredients']))}
     for row in data['recipes']+data['reserved']:
         if row['id'] in ids:
             raise ValueError('Ambiguous game ID '+row['id'])
         ids[row['id']]=row.get('skill','')
+    if include_pantry:
+        source = "require('./play/pantry-data.js'); console.log(JSON.stringify(globalThis.PANTRY_DATA))"
+        pantry = json.loads(subprocess.check_output(['node','-e',source], cwd=culinary_import.ROOT))
+        return pantry_registry(ids, data['ingredients'], pantry)
     return ids
 
 
@@ -180,7 +211,9 @@ def register(ledger,originals,output,size=128,previous=None):
     data=json.loads(ledger.read_text(encoding='utf-8-sig'),object_pairs_hook=culinary_import.unique)
     check(type(data)==dict and type(data.get('version'))==int and data['version']==1
           and type(data.get('actions'))==list and data['actions'],'Invalid ledger')
-    ids=registry()
+    include_pantry = data.get('includePantry', False)
+    check(type(include_pantry) is bool, 'includePantry must be boolean')
+    ids=registry(include_pantry)
     seen,actions,outputs={},set(),set()
     result=dict(version=1,clips=[])
     output.parent.mkdir(parents=True,exist_ok=True)
