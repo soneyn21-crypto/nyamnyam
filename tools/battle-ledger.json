@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "actions": [
+    {
+      "characterId": "gJelly",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "guardian-actions.webp",
+          "grid": [
+            2,
+            4
+          ],
+          "range": [
+            0,
+            1
+          ],
+          "fps": 8,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 1,
+          "hitFrame": 1
+        }
+      ]
+    },
+    {
+      "characterId": "gTiger",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "guardian-actions.webp",
+          "grid": [
+            2,
+            4
+          ],
+          "range": [
+            2,
+            3
+          ],
+          "fps": 8,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 1,
+          "hitFrame": 1
+        }
+      ]
+    },
+    {
+      "characterId": "gDragon",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "guardian-actions.webp",
+          "grid": [
+            2,
+            4
+          ],
+          "range": [
+            4,
+            5
+          ],
+          "fps": 8,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 1,
+          "hitFrame": 1
+        }
+      ]
+    },
+    {
+      "characterId": "gCloud",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "guardian-actions.webp",
+          "grid": [
+            2,
+            4
+          ],
+          "range": [
+            6,
+            7
+          ],
+          "fps": 8,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 1,
+          "hitFrame": 1
+        }
+      ]
+    },
+    {
+      "characterId": "raw3",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "Gemini_Generated_Image_l3kmwwl3kmwwl3km.webp",
+          "sha256": "c25489674812b54c9268b00db9ae2cd472a44b363d95536c81b1e6457b25a65a",
+          "grid": [
+            4,
+            4
+          ],
+          "range": [
+            0,
+            3
+          ],
+          "background": "white",
+          "tolerance": 16,
+          "fps": 10,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 2,
+          "hitFrame": 2,
+          "frameCount": 4
+        }
+      ]
+    },
+    {
+      "characterId": "raw1",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "Gemini_Generated_Image_l3kmwwl3kmwwl3km.webp",
+          "sha256": "c25489674812b54c9268b00db9ae2cd472a44b363d95536c81b1e6457b25a65a",
+          "grid": [
+            4,
+            4
+          ],
+          "range": [
+            4,
+            7
+          ],
+          "background": "white",
+          "tolerance": 16,
+          "fps": 10,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 2,
+          "hitFrame": 2,
+          "frameCount": 4
+        }
+      ]
+    },
+    {
+      "characterId": "raw30",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "Gemini_Generated_Image_l3kmwwl3kmwwl3km.webp",
+          "sha256": "c25489674812b54c9268b00db9ae2cd472a44b363d95536c81b1e6457b25a65a",
+          "grid": [
+            4,
+            4
+          ],
+          "range": [
+            8,
+            11
+          ],
+          "background": "white",
+          "tolerance": 16,
+          "fps": 10,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 2,
+          "hitFrame": 2,
+          "frameCount": 4
+        }
+      ]
+    },
+    {
+      "characterId": "raw22",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "Gemini_Generated_Image_l3kmwwl3kmwwl3km.webp",
+          "sha256": "c25489674812b54c9268b00db9ae2cd472a44b363d95536c81b1e6457b25a65a",
+          "grid": [
+            4,
+            4
+          ],
+          "range": [
+            12,
+            15
+          ],
+          "background": "white",
+          "tolerance": 16,
+          "fps": 10,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 2,
+          "hitFrame": 2,
+          "frameCount": 4
+        }
+      ]
+    }
+  ],
+  "includePantry": true
+}

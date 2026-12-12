@@ -47,9 +47,11 @@ def check(b,url,root=None):
         p.route('**/motions/**',lambda r:r.fulfill(path=root/'motions'/r.request.url.split('?')[0].split('/')[-1]))
     p.goto(url)
     p.wait_for_selector('#boot',state='detached')
-    assert p.evaluate('motionBank.ready')==(2 if root else 4)
+    assert p.evaluate('motionBank.ready')==(2 if root else 8)
     p.evaluate("beginGame('solo');if(modal)close();playing=false")
-    ids=['ex46'] if root else ['gJelly','gTiger','gCloud','gDragon']
+    ids=['ex46'] if root else ['gJelly','gTiger','gCloud','gDragon','raw1','raw3']
+    if not root and p.evaluate('!!globalThis.PANTRY_DATA'):
+        ids.extend(['raw22','raw30'])
     for id in ids:
         p.wait_for_function("id=>!!motionBank.get(id)&& (id!=='ex46'||!!motionBank.get(id,'burn'))",arg=id,timeout=8000)
         result=p.evaluate("""async id=>{
@@ -61,6 +63,10 @@ def check(b,url,root=None):
             const e=s.enemies[0];e.d=.001;e.hp=e.max=10000;u.cd=.06;
             render();
             const part=t=>document.querySelector('[data-motion="'+t+'"]');
+            if(id.startsWith('raw')){
+              check(grids[0].querySelector('.rawActor')&&part('body')?.dataset.frame==='1','raw prep '+id);
+              check(!ingredientArt(Number(id.slice(3))).includes('rawActor'),'food icon');
+            }
             if(qa){
               motionBank.summon(s,0,u);await Promise.resolve();await Promise.resolve();
               check(part('summon')&&part('projectile')&&part('body')?.dataset.frame==='1','launch');
@@ -69,7 +75,7 @@ def check(b,url,root=None):
             step(s,.1,false);const hp=e.hp;syncHits(s);
             const actor=part('body');
             check(hp<10000&&actor?.dataset.character===id&&actor.offsetHeight>0,'actor '+id);
-            check(actor.dataset.frame===(qa?'2':'1'),'contact frame');
+            check(actor.dataset.frame===(qa||id.startsWith('raw')?'2':'1'),'contact frame');
             check(getComputedStyle(actor).imageRendering==='auto','downsampling');
             if(qa)check(e.burnDps>0&&actor.dataset.skill==='burn'&&part('impact')&&part('persistent')&&!part('projectile'),'burn');
             syncHits(s);check(hp===e.hp,'duplicate damage');
