@@ -86,11 +86,34 @@ body:has(#homeScreen[hidden],#overlay:not([hidden]),dialog[open]) #liveBuildMark
  body #heroPanel .heroPortrait .heroEquipGrid .wardrobeIcon{grid-row:1/3;width:16px;height:16px}
  body #heroPanel .heroPortrait .heroEquipGrid button small{font-size:9px;min-width:0}
 }
-/* Only shorten the ingredient name. The suit and number determine the hand. */
-body .wrap>.layout .kitchen #slots .slot .ingredientName:has(>span){
- display:flex;justify-content:center;column-gap:2px;
+/* Use the full card width for Korean names. The top rows share an icon,
+   a matching-count badge and a suit/rank without changing tap coordinates. */
+body .wrap>.layout .kitchen #slots button.slot:has(.slotMark){
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:minmax(13px,1fr) minmax(13px,1fr) auto auto;place-items:center;gap:2px 0;padding-block:2px 4px;
 }
-#slots .ingredientName>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body .wrap>.layout .kitchen #slots button.slot:has(.slotMark) .food{
+ grid-area:1/1/3/2;margin:0;padding:0;min-width:0;width:100%;
+}
+body .wrap>.layout .kitchen #slots button.slot:has(.slotMark) .piece{
+ width:min(100%,8.5dvh,46px);height:auto;aspect-ratio:1;
+}
+body .wrap>.layout .kitchen #slots button.slot:has(.slotMark) .matchcount{
+ grid-area:1/2;position:static;padding:1px;font-size:clamp(9px,22cqi,13px);
+}
+body .wrap>.layout .kitchen #slots button.slot .slotMark{
+ grid-area:2/2;white-space:nowrap;color:#142f53;
+ font:bold clamp(9px,22cqi,14px)/1.15 system-ui,sans-serif;letter-spacing:-.35px;
+}
+body .wrap>.layout .kitchen #slots button.slot .slotMark:is([data-suit="1"],[data-suit="2"]){color:#a0203e}
+#slots .slot:has(.rollWindow) .slotMark{visibility:hidden}
+body .wrap>.layout .kitchen #slots button.slot .ingredientName:has(>span){
+ grid-area:3/1/4/3;display:block;padding-inline:0;
+ font-size:clamp(8px,23cqi,14px)!important;letter-spacing:-.3px;
+}
+body .wrap>.layout .kitchen #slots button.slot .rarity{
+ grid-area:4/1/5/3;gap:2px;padding-inline:2px;max-width:100%;
+}
 @media(orientation:landscape) and (max-height:480px){
  body #overlay #dialog.battleSettingsMenu>.options{
   grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
@@ -168,4 +191,17 @@ body #settingsSheet .settingsHelp summary{min-height:40px;padding:9px 2px;cursor
   padding-inline:1px!important;letter-spacing:-.25px;line-height:1.12;
  }
  body .wrap .layout .panel.kitchen:has(#wild:not([hidden])) #exchange .ticketPrefix{display:none}
+}
+
+/* Leave the single-target caveat visible even in a three-way comparison. */
+body #dialog:has(.mergePickChoice) .dialogBody{flex:none}
+body #dialog:has(.mergePickChoice) .dialogBody p{
+ margin:0;font-size:clamp(12px,3.2dvh,16px);line-height:1.25;text-wrap:balance;
+}
+@media(orientation:landscape) and (max-height:440px){
+ body #dialog:has(.mergePickChoice) h2{margin-bottom:3px}
+ body #dialog .options:has(.mergePickChoice:nth-child(3)) button.wide:last-child{
+  grid-column:auto!important;align-self:stretch;
+ }
+ body #dialog .options .mergePickChoice{gap:2px;padding:4px}
 }

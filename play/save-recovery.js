@@ -6,18 +6,35 @@ function recoverableLedger(storage, key, validate) {
  // candidate. Only a later locked writer may change the authoritative records.
  const closing = key + '.closing.v1';
  let lastClosing, validClosing = false;
+ // A mobile browser may discard a background tab without sending pagehide.
+ // Session storage survives reloads in that tab. Never publish this draft to
+ // other tabs or treat our own uncommitted write as a concurrent revision.
+ const tabKey = key + '.background.v1';
+ let draft = null, ownedDraft = null;
+ try {
+  const nav = globalThis.performance?.getEntriesByType?.('navigation')?.[0];
+  if(globalThis.document?.wasDiscarded || nav?.type==='reload')
+   draft = globalThis.sessionStorage?.getItem(tabKey) ?? null;
+ } catch { /* Storage may be disabled. */ }
  function onClose(snapshot) {
-  globalThis.addEventListener?.('pagehide',event=>{
-   if(event.persisted || blocked || pending || observed===undefined)return;
+  function checkpoint(tabOnly) {
+   if(blocked || pending || observed===undefined)return;
    try {
     const next = snapshot();
     if(typeof next!=='string'||next===observed)return;
     validate(next);
     if(storage.getItem(backup)!==null||storage.getItem(closing)!==null||
        storage.getItem(key)!==observed)return;
-    storage.setItem(closing,JSON.stringify({version:1,key,base:observed,next}));
-   } catch { /* Quota or unavailable storage: never modify the primary on exit. */ }
-  });
+    const value=JSON.stringify({version:1,key,base:observed,next});
+    if(tabOnly){
+     globalThis.sessionStorage.setItem(tabKey,value);
+     ownedDraft=value;
+    }else storage.setItem(closing,value);
+   } catch { /* No primary changes on exit, even on quota or storage errors. */ }
+  }
+  globalThis.addEventListener?.('pagehide',event=>{if(!event.persisted)checkpoint(false)});
+  const doc=globalThis.document;
+  doc?.addEventListener?.('visibilitychange',()=>{if(doc.hidden)checkpoint(true)});
  }
  let pending = false, observed, lastBackup, blocked = false;
 
@@ -27,7 +44,8 @@ function recoverableLedger(storage, key, validate) {
   lastBackup = storage.getItem(backup);
   lastClosing = storage.getItem(closing);
   validClosing = false;
-  const saved = lastBackup ?? lastClosing;
+  const fromTab = lastBackup===null && lastClosing===null && draft!==null;
+  const saved = lastBackup ?? lastClosing ?? draft;
   observed = raw;
   pending = false;
   if (saved === null) return raw;
@@ -36,7 +54,7 @@ function recoverableLedger(storage, key, validate) {
    if (data?.version !== 1 || data.key !== key || Object.keys(data).length !== 4 ||
        (data.base !== null && typeof data.base !== 'string') ||
        typeof data.next !== 'string') throw Error('Unknown backup format');
-   validClosing = lastBackup===null;
+   validClosing = lastBackup===null && lastClosing!==null;
    // Another writer or a completed retry takes precedence. Never replace it
    // with a snapshot from an earlier revision.
    if (raw !== data.base || raw === data.next) return raw;
@@ -46,7 +64,8 @@ function recoverableLedger(storage, key, validate) {
    return data.next;
   } catch {
    // A damaged or future backup must not hide a readable primary record.
-   blocked = true;
+   if(fromTab)draft=null;
+   else blocked = true;
    return raw;
   }
  }
@@ -61,6 +80,14 @@ function recoverableLedger(storage, key, validate) {
   const actual = storage.getItem(key);
   if (actual === next) {
    pending = false;
+   const token=ownedDraft??draft;
+   if(token!==null){
+    try {
+     if(globalThis.sessionStorage.getItem(tabKey)===token)
+      globalThis.sessionStorage.removeItem(tabKey);
+    } catch { /* A stale draft is never preferred to a changed primary. */ }
+    draft=ownedDraft=null;
+   }
    if (validClosing && storage.getItem(closing)===lastClosing) {
     try { storage.removeItem(closing) } catch { /* already committed */ }
    }
