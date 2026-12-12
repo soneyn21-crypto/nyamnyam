@@ -17,11 +17,15 @@ def check(browser, url, w, h, drag, first, second, expected):
     p = browser.new_page(viewport=dict(width=w, height=h), has_touch=True,
                          reduced_motion='reduce')
     p.set_default_timeout(15000)
+    if "--left" in sys.argv[2:]:
+        p.add_init_script("localStorage.setItem('nyamnyam.play.controls.v1','left')")
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.goto(url,wait_until="domcontentloaded", timeout=45000)
     p.wait_for_selector('#boot', state='detached')
     p.wait_for_selector('#tutorialGuide')
+    if "--left" in sys.argv[2:]:
+        assert p.evaluate("leftControls() && document.querySelector('.kitchen').getBoundingClientRect().right <= document.querySelector('.layout>.panel').getBoundingClientRect().left")
 
     times = {}
     def advance(step, selector):
