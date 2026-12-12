@@ -32,7 +32,12 @@ const foodEvolutionR05=Object.freeze({"ramen":"ramen","pantry24":"shrimp","pantr
 const foodNamesR05=Object.freeze({"ramen":["라멘링","면무사","염면 대장군"],"pantry24":["슈림피","해류 창병","홍각 해왕"],"pantry27":["머쉬링","포자술사","균림 현자"],"pudding":["푸딩링","카라멜 메이지","황금당 군주"],"seaweedRoll":["노리링","녹영 닌자","흑해 풍마"],"grilledTteok":["모찌링","모찌 해머","백철 분쇄왕"],"curryStew":["카리팟","사막 검령","황사 지니"],"salmonGrill":["살모링","빙해 사냥꾼","설빙 해왕"]});
 // HQ R07: re-extracted approved original designs, 256x256 transparent frames.
 const foodEvolutionHQ07=Object.freeze({"roastCarrot":"evo-hq-r07-roastCarrot.webp","steak":"evo-hq-r07-steak.webp","grilledFish":"evo-hq-r07-grilledFish.webp","riceBowl":"evo-hq-r07-riceBowl.webp","onionRoast":"evo-hq-r07-onionRoast.webp","tomatoSoup":"evo-hq-r07-tomatoSoup.webp","seaweedRoll":"evo-hq-r07-seaweedRoll.webp","grilledTteok":"evo-hq-r07-grilledTteok.webp","curryStew":"evo-hq-r07-curryStew.webp","salmonGrill":"evo-hq-r07-salmonGrill.webp","ramen":"evo-hq-r07-ramen.webp","pantry24":"evo-hq-r07-pantry24.webp","pantry27":"evo-hq-r07-pantry27.webp","pudding":"evo-hq-r07-pudding.webp"});
-function foodEvolutionArt(id,grade){
+// Pixel atlases are opt-in per verified species; preserve original art for future cosmetic skins.
+const foodPixelAtlases=Object.freeze({});
+function foodEvolutionArt(id,grade,appearance='default'){
+ const pixel=appearance==='illustration'?null:foodPixelAtlases[id];
+ if(pixel){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:pixelated;background-image:url('+pixel+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
+
  const hq=foodEvolutionHQ07[id];if(hq){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:auto;background-image:url('+hq+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
 
  const newest=foodEvolutionR05[id];
