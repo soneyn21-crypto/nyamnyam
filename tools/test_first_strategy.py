@@ -112,6 +112,54 @@ def check(page, width, height):
       showHints=true;player.enemies=player.enemies.filter(e=>e.type!=='boss');render();
       return !$('chefCast').hasAttribute('data-guide');
     }""")
+    run("""()=>{
+      const s=player;s.claimed=['first','merge3','wave4'];s.bossKills=1;s.chef=null;s.enemies=[];s.hand=null;
+      spawn(s,'armor');spawn(s,'normal');render();
+    }""")
+    cue('cleanup-count','방어형 1마리')
+    for route,hand in [('recipePicker',[4,4,0,1,2]),('cook',[4,4,4,4,4])]:
+        data=run("""hand=>{
+          const s=player;s.hand=hand;s.hold=[];s.board.fill(null);render();
+          return [activeRecipe,armorCounterDish(s)?.id,$('contextGuide').innerText];
+        }""",hand)
+        assert data[1]=='onionRoast' and (data[0]=='onionRoast')==(route=='cook'),data
+        if route=='recipePicker':
+            run("player.bossKills=0;player.stagePulses=0;player.time=145;spawn(player,'boss');render()")
+            cue('armor-early','구운 양파')
+            run("player.time=147;render()")
+            cue('armor-warning','예고')
+            assert run("!$('recipePicker').hasAttribute('data-guide')")
+            run("player.stagePulses=3;player.time=181;render()")
+            cue('armor-live','보스 체력')
+            run("player.bossKills=1;player.enemies.pop();render()")
+        cue('cleanup-'+route,'구운 양파')
+        assert run("id=>$(id).hasAttribute('data-guide')",route)
+        assert run("""()=>{
+          const s=player;
+          showHints=false;render();
+          if(!$('contextGuide').hidden||armorCounterDish(s))return false;
+          showHints=true;s.board[0]=makeUnit(dish('onionRoast'),2,0);render();
+          if(armorCounterDish(s))return false;
+          s.board.fill(makeUnit(dish('omelet'),2,0));render();
+          if(armorCounterDish(s))return false;
+          s.board.fill(null);render();return !!armorCounterDish(s);
+        }""")
+        if route=='recipePicker':
+            page.tap('#recipePicker')
+            button=page.locator('[data-counter="armor"]')
+            assert '방어 무시' in button.inner_text()
+            page.tap('#dialog .wide')
+            assert run('!modal&&player.hand!==null&&!player.board.some(Boolean)')
+        page.tap('#'+route)
+        if route=='recipePicker':
+            page.locator('[data-counter="armor"]').tap()
+        assert run("""()=>{
+          render();
+          return !player.hand&&player.board.filter(Boolean).length===1&&
+            player.board.some(u=>u?.id==='onionRoast')&&
+            !$('cook').hasAttribute('data-guide')&&!$('recipePicker').hasAttribute('data-guide');
+        }""")
+    print('PASS cleanup routes',width,height)
     run("playing=false;battleClockActive=window.restoreBattleClock;delete window.restoreBattleClock")
     print('PASS boss hero cues',width,height)
     print('PASS',width,height)
