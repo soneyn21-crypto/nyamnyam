@@ -62,3 +62,83 @@
   return null;
  };
 })();
+
+// A single reroll replaces each open slot independently. Count at least the
+// missing multiplicities, including a pair of the same pantry ingredient.
+window.pantrySpinOdds=(deck,missing,n)=>{
+ if(!missing.length)return 1;
+ if(n<missing.length||missing.length>2)return 0;
+ const [a,b]=missing.map(i=>deck.probabilities[i]||0);
+ const miss=p=>(1-p)**n;
+ if(missing.length===1)return 1-miss(a);
+ return missing[0]===missing[1]?1-miss(a)-n*a*(1-a)**(n-1):1-miss(a)-miss(b)+miss(a+b);
+};
+window.pantryAdvice=(s,r)=>{
+ if(!s.hand||s.status!=='live'||!s.ingredientDeck||!r)return null;
+ const missing=recipeDeficit(r,s.hand);
+ if(!missing.length||missing.length>2)return null;
+ // Keep explicit holds first, then just enough copies for the recipe.
+ const hold=s.hold.slice();
+ const needed=recipeDeficit(r,hold.map(i=>s.hand[i]));
+ const spare=[];
+ s.hand.forEach((m,i)=>{
+  if(hold.includes(i))return;
+  const k=needed.indexOf(m);
+  if(k<0)spare.push(i);
+  else{needed.splice(k,1);hold.push(i)}
+ });
+ if(!spare.length)return null;
+ hold.sort((a,b)=>a-b);
+ const cost=rerollCost({...s,hold});
+ const odds=canReroll(s)&&s.coins>=cost?pantrySpinOdds(s.ingredientDeck,missing,spare.length):0;
+ const methods=[];
+ let slot;
+ if(missing.length===1){
+  const goal=battleGoal(s),sources=exchangeGoalSources(s,goal,s.hand);
+  slot=spare.find(i=>!sources.length||!losesGoalSource(sources,exchangeGoalSources(s,goal,s.hand.map((m,j)=>i===j?missing[0]:m))));
+  if(slot!==undefined){
+   if(!s.exchanged)methods.push(...exchangeMethods(s).filter(t=>VALUE[missing[0]]<=exchangeCap(s,t)));
+   if(s.joker==='wild')methods.push(-1);
+  }
+ }
+ return odds>0||methods.length?{hold,missing,cost,odds,methods,slot}:null;
+};
+window.paintPantryAdvice=(box,s)=>{
+ const r=pantryGoalRecipe(s.ingredientDeck,pinned);
+ if(!r)return false;
+ const key=JSON.stringify(['dish',r.id,s.hand,s.hold,s.exchanged,s.exchangeCoupon,s.joker,s.rerollCoupon,
+   canReroll(s),s.rerollCount,Math.min(s.coins,Math.max(...HOLD_COST)+6),s.status,battleGoal(s)?.id]);
+ if(box._exchangeOwner===s&&box._exchangeKey===key&&box._adviceHand===s.hand)return true;
+ const plan=pantryAdvice(s,r);
+ if(!plan)return false;
+ const {methods,slot,missing,hold,cost,odds}=plan;
+ const pay=t=>t===-1?'만능 재료 1장':t?exchangeLabel(s,t)+' 1장':exchangeCost(s,t)+'코인';
+ const spin='다시 돌리기 '+(100*odds).toFixed(2)+'% · '+cost+'코인'+(s.rerollCoupon?' + 할인권':'');
+ const button=document.createElement('button');
+ button.type='button';button.className='exchangeGuideLine pantryAdvice';
+ const preview=(hold.length?hold.length+'칸 고정 시 ':'전체 다시 ')+(100*odds).toFixed(2)+'% · '+cost+'코인'+(s.rerollCoupon?'+할인권':'');
+ button.textContent=methods.length?'목표 확정 · '+pay(methods[0]):'목표 · '+preview;
+ if(methods.length&&odds)button.append(document.createElement('br'),'다시 · '+preview);
+ button.append(' ›');
+ button.setAttribute('aria-label',r.name+' 재료 선택지 보기 · '+button.textContent);
+ const hand=s.hand;
+ const valid=()=>player===s&&!ended&&s.hand===hand&&pinned===r.id&&showHints&&
+   box._exchangeKey===key&&JSON.stringify(pantryAdvice(s,r))===JSON.stringify(plan);
+ button.onclick=()=>{
+  if(modal||paused||!valid())return;
+  const actions=methods.map(t=>[(slot+1)+'번 → '+M[missing[0]][0]+' · '+pay(t),()=>{
+    if(!valid())return close();
+    close();chooseMaterial(t===-1,slot,true,missing[0],t===-1?null:t);
+  },'pantryTrade']);
+  if(odds&&hold.length>s.hold.length)actions.push(['추천 칸 고정 · 무료',()=>{
+   if(valid())s.hold=hold.slice();
+   close();
+  },'pantryHold']);
+  actions.push(['닫기',close,'wide']);
+  const tip=odds?'<p>'+(hold.length?hold.map(i=>i+1).join('·')+'번 고정':'전체 돌리기')+' 시 '+spin+' (1회)</p>':'';
+  dialog(r.name+' · '+missing.map(i=>M[i][0]).join(' + ')+' 필요',
+    tip+(methods.length?'<p>교환하면 재료 확정 · 다음 화면에서 직접 선택</p>':''),actions);
+ };
+ box.hidden=false;box._adviceHand=hand;box._exchangeOwner=s;box._exchangeKey=key;box.replaceChildren(button);
+ return true;
+};

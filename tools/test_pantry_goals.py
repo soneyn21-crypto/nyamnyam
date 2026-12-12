@@ -44,9 +44,87 @@ with sync_playwright() as pw:
     assert p.evaluate('pinned')==goal
     assert p.evaluate("document.querySelector('.pinstatus').textContent.includes(dish(pinned).name)")
     if out:p.screenshot(path=out/'goal-start.png')
+    # Compare exact odds with all ordered outcomes for one, two and repeated needs.
+    print(p.evaluate("""()=>{
+      const deck=player.ingredientDeck,[a,b]=deck.ids;
+      for(const missing of [[a],[a,b],[b,b]])for(let n=1;n<=5;n++){
+        let exact=0;
+        function visit(depth,need,weight){
+          if(!need.length){exact+=weight;return}
+          if(!depth)return;
+          for(const id of deck.ids){
+            const next=need.slice(),k=next.indexOf(id);
+            if(k>=0)next.splice(k,1);
+            visit(depth-1,next,weight*deck.probabilities[id]);
+          }
+        }
+        visit(n,missing,1);
+        if(Math.abs(exact-pantrySpinOdds(deck,missing,n))>1e-9)throw Error('odds '+missing+' '+n);
+      }
+      return 'PASS exact odds 15';
+    }"""))
+    p.evaluate("""()=>{
+      const s=player,r=dish(pinned);
+      if(!roll(s))throw Error('roll');
+      s.coins=20;s.exchangeCoupon=3;s.joker='wild';
+      s.hand=r.need.slice();s.hand[4]=s.hand[0];s.hold=[0];render();
+    }""")
+    assert p.evaluate('pantryAdvice(player,dish(pinned)).methods')==[3,-1]
+    before=p.evaluate('[player.coins,player.exchangeCoupon,player.joker,player.hand]')
+    print(p.evaluate("""()=>{
+      const s=state(20261212),deck=s.ingredientDeck=player.ingredientDeck;
+      const a=deck.common[0],b=deck.rare[0],n=200000;
+      const cases=[[a],[b],[a,a],[a,b],[b,b]],hits=cases.map(()=>0);
+      for(let i=0;i<n;i++){
+        let ca=0,cb=0;
+        for(let j=0;j<5;j++){
+          const m=drawMat(s);
+          if(m===a)ca++;
+          if(m===b)cb++;
+        }
+        if(ca)hits[0]++;
+        if(cb)hits[1]++;
+        if(ca>=2)hits[2]++;
+        if(ca&&cb)hits[3]++;
+        if(cb>=2)hits[4]++;
+      }
+      return cases.map((need,i)=>{
+        const p=pantrySpinOdds(deck,need,5);
+        if(Math.abs(hits[i]-p*n)>5*Math.sqrt(n*p*(1-p)))throw Error('draw mismatch '+need);
+        return {need,p,hits:hits[i],n};
+      });
+    }"""))
+    p.set_viewport_size(dict(width=568,height=320))
+    p.locator('.pantryAdvice').wait_for()
+    if out:p.screenshot(path=out/'advice.png')
+    p.tap('.pantryAdvice')
+    if out:p.screenshot(path=out/'advice-detail.png')
+    p.tap('.pantryHold')
+    assert p.evaluate('player.hold')==[0,1,2,3]
+    p.tap('.pantryAdvice')
+    p.locator('.pantryTrade').first.tap()
+    assert p.evaluate('[player.coins,player.exchangeCoupon,player.joker,player.hand]')==before
+    p.tap('.exchangeGuideChoice')
+    assert p.evaluate("!player.exchangeCoupon&&player.coins===20&&player.joker==='wild'&&!recipeDeficit(dish(pinned),player.hand).length")
+    p.evaluate("""()=>{
+      const s=player,r=dish(pinned);
+      s.hold=[];s.exchanged=false;s.exchangeCoupon=3;
+      const i=r.need.findIndex(m=>VALUE[m]<=2);
+      s.hand[i]=r.need[(i+1)%5];
+      const plan=pantryAdvice(s,r);
+      if(plan.methods.join()!=='0,3,-1')throw Error('payment order');
+      s.hand[(i+1)%5]=r.need[(i+2)%5];
+      s.hand[i]=s.hand[(i+1)%5];
+      const two=pantryAdvice(s,r);
+      if(!two.odds||two.methods.length)throw Error('two');
+      s.hold=[0,1,2,3];
+      if(pantryAdvice(s,r))throw Error('blocked');
+      s.hold=[];s.exchangeCoupon=0;s.joker=null;
+    }""")
+    print('PASS goal advice, hold and explicit payment')
+    p.set_viewport_size(dict(width=844,height=390))
     assert p.evaluate("""()=>{
         const s=player,r=dish(pinned);
-        if(!roll(s))return false;
         s.hand=r.need.slice();
         const before=JSON.stringify([s.coins,s.exchangeCoupon,s.hand]);
         render();
