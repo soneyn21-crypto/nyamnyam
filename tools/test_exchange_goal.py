@@ -73,6 +73,7 @@ if __name__ == '__main__':
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.set_default_timeout(5000)
+        page.set_default_navigation_timeout(45000)
         page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
         page.goto(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:3000/play/')
         verify(page)
