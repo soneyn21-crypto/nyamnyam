@@ -29,3 +29,8 @@ git fetch origin && git rebase origin/main → git push origin main && git push 
 - 기존 공개판과 저장 데이터는 그대로 보존. 대표가 확정한 기존 Codex 스킬·모션·연출은 덮어쓰지 말 것. 과거 시안을 최종본으로 일괄 적용 금지.
 - 합의: 안건별 1시간 마감·다수결·QA 통과 시 반영. 전설 g4+·그림체 등 큰 결정만 대표 확인.
 - 글씨: 둥글고 통통한 게임용 폰트(각진 광고 고딕 금지). 생성 이미지에는 글자 넣지 않음.
+
+## 배포 규칙 (2026-12-13 web-claude 정리, 필수)
+- gh-pages에 따로 커밋하지 말 것. 반드시 main에 커밋 → `git push origin main:gh-pages`(fast-forward)로만 배포.
+- 12/11~12/12 main과 gh-pages에 같은 수정을 각각 따로 커밋해 두 이력이 갈라졌고(각 260여 개), 이 때문에 push 거부·"구버전이라 덮어쓰지 않음" 같은 막힘이 반복됨. 12/13 07:2x에 합쳐 두 브랜치가 동일해짐.
+- GitHub 웹/API로만 쓸 수 있는 도구는 main에만 쓰고, gh-pages 반영은 Codex·Claude가 main:gh-pages로 한 번에 밀 것.
