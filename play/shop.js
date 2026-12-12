@@ -8,7 +8,9 @@
     {id:'garden',group:'field',currency:'cash',price:450,name:'정원 전장',art:'<img class="gardenSample" src="field-edge.webp" alt="">',detail:'과수원 정원의 풍경을 적용합니다. 적 이동 경로는 그대로입니다.'}
   ];
   const credits={gold:500,cash:300},currencyName={gold:'골드',cash:'캐시'},owned=new Set(),equipped={};
-  let tab='gold',pending=null;
+  let tab='gold',pending=null,preview=null;
+  function endPreview(){if(!preview)return;document.body.dataset[preview.group+'Skin']=equipped[preview.group]||'';preview=null;}
+  function tryPreview(item){endPreview();preview=item;document.body.dataset[item.group+'Skin']=item.id;status(item.name+' 무료 미리 착용 · 구매하지 않아도 확인할 수 있어요.');renderShop();}
   const money=(value,key)=>value.toLocaleString('ko-KR')+' '+currencyName[key];
   function status(message){el('shopStatus').textContent=message}
   function renderShop(){
@@ -21,7 +23,7 @@
     el('wearing').textContent='현재 장착 · '+(worn.join(' / ')||'기본 외형');
     const shelf=el('shelf');shelf.replaceChildren();
     for(const item of items.filter(x=>x.currency===tab)){
-      const active=equipped[item.group]===item.id,have=owned.has(item.id);
+      const active=equipped[item.group]===item.id,have=owned.has(item.id),trying=preview?.id===item.id;
       const card=document.createElement('article');
       card.innerHTML='<div class="productArt">'+item.art+'</div><b>'+item.name+'</b><small>'+item.detail+'</small><span>'+(active?'장착 중':have?'보유 · 미장착':'미리보기 · '+money(item.price,tab))+'</span>';
       const b=document.createElement('button');
@@ -29,6 +31,7 @@
       b.setAttribute('aria-label',item.name+' '+b.textContent);
       b.onclick=()=>{
         if(!b.isConnected||!el('store').open||pending||item.currency!==tab)return;
+        endPreview();
         if(owned.has(item.id)){
           const remove=equipped[item.group]===item.id;
           equipped[item.group]=remove?'':item.id;
@@ -54,15 +57,15 @@
         el('confirmEquip').onclick=()=>purchase(true);
         el('buySheet').showModal();
       };
-      card.append(b);shelf.append(card);
+      const trial=document.createElement('button');trial.type='button';trial.textContent=trying?'미리 착용 종료':'무료 미리 착용';trial.setAttribute('aria-pressed',String(trying));trial.onclick=()=>{if(pending)return;if(trying){endPreview();renderShop();status('기존 외형으로 복원했어요.')}else tryPreview(item)};card.append(trial,b);shelf.append(card);
     }
   }
   const cancelPurchase=()=>{pending=null;if(el('buySheet').open)el('buySheet').close()};
   el('buySheet').onclose=()=>{if(!el('buySheet').open)pending=null};
   el('buySheet').addEventListener('cancel',()=>{pending=null});
   el('cancelBuy').onclick=cancelPurchase;
-  el('store').addEventListener('close',()=>{if(!el('store').open)cancelPurchase()});
+  el('store').addEventListener('close',()=>{if(!el('store').open){endPreview();cancelPurchase()}});
   el('shopOpen').onclick=()=>{if(el('store').open)return;cancelPurchase();renderShop();status('무료 체험 상점 · 실제 결제 없음 · 현재 잔액은 상단에서 확인하세요.');el('store').showModal()};
-  for(const key of ['gold','cash'])el(key+'Tab').onclick=()=>{if(pending)return;tab=key;renderShop();status('같은 종류의 외형은 하나만 장착됩니다.')};
+  for(const key of ['gold','cash'])el(key+'Tab').onclick=()=>{if(pending)return;endPreview();tab=key;renderShop();status('같은 종류의 외형은 하나만 장착됩니다.')};
   el('topUp').onclick=()=>{if(!el('store').open||pending)return;credits[tab]+=500;renderShop();status(money(500,tab)+' 무료 지급 완료.')};
 })();
