@@ -1,0 +1,102 @@
+"""Exercise the guided controls in Chromium. Run with python tools/test_guide15.py."""
+import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check(browser, url, w, h, drag, first, second, expected):
+    p = browser.new_page(viewport=dict(width=w, height=h), has_touch=True,
+                         reduced_motion='reduce')
+    p.set_default_timeout(15000)
+    errors = []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.goto(url,wait_until="domcontentloaded", timeout=45000)
+    p.wait_for_selector('#boot', state='detached')
+    p.wait_for_selector('#tutorialGuide')
+
+    times = {}
+    def advance(step, selector):
+        assert p.evaluate("tutorialStep") == step, (step, p.inner_text('#tutorialText'))
+        p.locator(selector).first.tap()
+        if step in (0,1,4,10):
+            times[{0:'choice',1:'summon',4:'merge',10:'joker'}[step]] = round(p.evaluate('performance.now()'))
+
+
+    draw = '#quickDraw[data-practice-target]'
+    recipe = '#recipes [data-practice-target]'
+    advance(0, draw)
+    assert set(p.locator(recipe).evaluate_all("els=>els.map(el=>el.dataset.dish)")) == {'eggRice','omelet'}
+    advance(1, recipe+f'[data-dish="{first}"]')
+    advance(2, draw)
+    assert p.locator(recipe).first.get_attribute('data-dish') == first
+    advance(3, recipe+f'[data-dish="{second}"]')
+    advance(4, '#suggestPairs [data-practice-target]')
+    assert p.evaluate("player.board.filter(Boolean).map(u=>[u.id,u.grade])") == [[expected,3]]
+    advance(5, draw)
+    advance(6, '#slots [data-practice-target]')
+    advance(7, '#reroll[data-practice-target]')
+    advance(8, '#exchange[data-practice-target]')
+    advance(8, '#dialog [data-practice-modal]')
+    advance(8, '#dialog [data-practice-modal]')
+    advance(9, recipe)
+    advance(10, '#dialog [data-joker-tier]')
+
+    marked = '#grid [data-practice-target]'
+    assert p.locator(marked).count() == 1
+    uid = p.evaluate("player.board[grids.indexOf(document.querySelector('#grid [data-practice-target]'))].uid")
+    source = p.locator(marked).bounding_box()
+    advance(11, marked)
+    assert p.evaluate("""() => {
+        const u=player.board[selected], target=grids.indexOf(document.querySelector('#grid [data-practice-target]'));
+        return !!u&&!$('unitRangeLayer').hidden&&+$('unitRangeCircle').getAttribute('r')===unitRange(u)
+          && target>=0&&!player.board[target]&&inUnitRange(target,u,{d:0});
+    }""")
+    target = p.evaluate("grids.indexOf(document.querySelector('#grid [data-practice-target]'))")
+    if drag:
+        dest = p.locator(marked).bounding_box()
+        p.mouse.move(source['x']+source['width']/2, source['y']+source['height']/2)
+        p.mouse.down()
+        p.mouse.move(dest['x']+dest['width']/2, dest['y']+dest['height']/2, steps=5)
+        p.mouse.up()
+    else:
+        advance(11, marked)
+    assert p.evaluate('i=>player.board[i]?.uid', target) == uid
+    assert '이동 완료' in p.inner_text('#tutorialText')
+    assert not p.locator(marked).count()
+    if expected == 'gJelly':
+        p.wait_for_selector('#dialog .primary:visible',timeout=30000)
+        assert p.evaluate('player.time>=12 && player.kills>0')
+        print('natural clock', p.evaluate('[player.time,player.kills]'))
+    else:
+        p.evaluate("player.time=12;finish();render()")
+    assert '영웅' in p.inner_text('#dialog') and '4총사' in p.inner_text('#dialog')
+    assert not errors, errors
+    p.tap('#dialog .primary')
+    p.wait_for_selector('#collectionLab[open]')
+    assert p.evaluate("localStorage.getItem('nyamnyam.play.tutorial.v1')") == 'done'
+    p.close()
+    print('PASS', w, h, expected, 'automated ms', times, 'drag' if drag else 'tap')
+
+
+if __name__ == '__main__':
+    root = Path(__file__).resolve().parents[1]/'play'
+    with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(root))) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=which('chromium'))
+            url = sys.argv[1] if len(sys.argv)>1 else f'http://127.0.0.1:{server.server_port}/'
+            check(browser,url,844,390,False,'omelet','omelet','gJelly')
+            check(browser,url,667,375,True,'eggRice','eggRice','gCloud')
+            check(browser,url,568,320,False,'eggRice','eggRice','gCloud')
+            check(browser,url,915,412,False,'eggRice','omelet','omelet')
+            browser.close()
+        server.shutdown()

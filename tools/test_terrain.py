@@ -1,7 +1,10 @@
 """Pass the /play/ URL as argv[1]. Check all worlds and the garden skin."""
 import shutil
 from playwright.sync_api import sync_playwright
-from play_ui_smoke import URL
+if __package__:
+    from .play_ui_smoke import URL
+else:
+    from play_ui_smoke import URL
 
 
 def check(page, width, height):
@@ -47,7 +50,7 @@ if __name__ == '__main__':
         page.goto(URL)
         page.wait_for_selector('#boot',state='detached')
         page.evaluate("beginGame('solo');if(modal)close();render()")
-        for size in [(844,390),(915,412),(1280,720),(390,844),(844,390)]:
+        for size in [(568,320),(844,390),(915,412),(1280,720),(390,844),(844,390)]:
             check(page,*size)
         assert not errors,errors
         browser.close()

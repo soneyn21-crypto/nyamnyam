@@ -166,9 +166,13 @@ function showContacts(field,hits){
   el.setAttribute('aria-hidden','true');
   el.style.left=q.x+'%';
   el.style.top=q.y+'%';
-  if(q.chefCue&&q.chefCue!=='storm'&&chefImpactAssets[q.chefCue]){
+  // Reuse the painted effect frames only for confirmed elemental hits.
+  // A hero cue owns the contact if multiple attacks land on the same target.
+  const element=q.chefCue||(q.recipeCue==='burn'?'fire':q.recipeCue==='zone'?'ice':null);
+  if(element&&element!=='storm'&&chefImpactAssets[element]){
+   el.dataset.element=element;
    const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
-   const spec=chefImpactAssets[q.chefCue][reduced?'low':'full'];
+   const spec=chefImpactAssets[element][reduced?'low':'full'];
    el.className+=' chefSkillContact';el.style.backgroundImage='url("'+spec.src+'")';el.style.backgroundSize='400% '+(reduced?'100%':'200%');
    el.style.backgroundPosition=reduced?'33.333333% 0%':'0% 0%';el.style.animationName=reduced?'chefContactStill':'chefContactSheet';el.style.animationDuration=(reduced?140:spec.d)+'ms';el.style.animationTimingFunction='steps(1,end)';
   }

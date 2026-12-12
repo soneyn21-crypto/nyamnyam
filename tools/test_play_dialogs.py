@@ -1,5 +1,8 @@
 """Touch and rotation tests for /play/. Pass the local server URL as argv[1]."""
-from play_ui_smoke import SIZES, URL, check_targets
+if __package__:
+    from .play_ui_smoke import SIZES, URL, check_targets
+else:
+    from play_ui_smoke import SIZES, URL, check_targets
 from playwright.sync_api import sync_playwright
 import shutil
 
@@ -22,11 +25,11 @@ def verify(page, w, h):
         }""", count)
         cards = page.locator('.jokerchoice .options button')
         assert cards.count() == count
-        cards.nth(1).tap()
+        cards.nth(1).focus()
         page.set_viewport_size(dict(width=h, height=w))
         page.wait_for_selector('#rotateNotice')
         page.set_viewport_size(dict(width=w, height=h))
-        assert cards.nth(1).get_attribute('aria-pressed') == 'true'
+        assert cards.nth(1).get_attribute('aria-description')
         assert page.evaluate("""() => {
             const d = $('dialog');
             const items = [...d.querySelectorAll('.options button')];
@@ -37,8 +40,8 @@ def verify(page, w, h):
                     size(n,'.jokerTier') >= 15 && size(n,'b') >= 16 &&
                     size(n,'.jokerKeyword') >= 13 && n.scrollWidth <= n.clientWidth + 1);
         }"""), (w, h, count)
-        check_targets(page, '.jokerUtilityR07, .jokerConfirmR03')
-        page.tap('.jokerConfirmR03')
+        check_targets(page, '.jokerUtilityR07')
+        cards.nth(1).tap()
         assert page.evaluate('!modal && !player.offer')
     print(f'{w}x{h} OK')
 

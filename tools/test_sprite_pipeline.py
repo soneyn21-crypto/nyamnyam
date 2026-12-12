@@ -48,6 +48,31 @@ class SpriteTest(unittest.TestCase):
                     self.assertEqual(preview.getchannel("A").tobytes(), png.getchannel("A").tobytes())
                     self.assertEqual(preview.getpixel((4, 3)), png.getpixel((4, 3)))
 
+    def test_white_perimeter_and_outline_preserve_interior_and_alpha(self):
+        sheet = Image.new("RGBA", (11, 11), "white")
+        draw = ImageDraw.Draw(sheet)
+        draw.rectangle((3, 3, 7, 7), fill="blue")
+        draw.point((5, 5), fill="white")
+        draw.point((3, 4), fill=(255, 0, 0, 120))
+        sheet.save(self.source)
+        self.run_tool("--grid", "1", "1", "--key", "white", "--outline", "black")
+        with Image.open(self.out / "frame_000.png") as result:
+            self.assertEqual(result.getpixel((0, 0))[3], 0)
+            self.assertEqual(result.getpixel((2, 4)), (0, 0, 0, 255))
+            self.assertEqual(result.getpixel((3, 4)), (255, 0, 0, 120))
+            self.assertEqual(result.getpixel((5, 5)), (255, 255, 255, 255))
+
+    def test_animated_effect(self):
+        sheet = Image.new("RGBA", (8, 4), "blue")
+        sheet.save(self.source)
+        overlay = self.source.with_name("effect.gif")
+        layer = Image.new("RGB", (4, 4), "red")
+        layer.save(overlay, save_all=True, append_images=[Image.new("RGB", (4, 4), "green")])
+        self.run_tool("--overlay", str(overlay))
+        with Image.open(self.out / "sheet.webp") as atlas:
+            self.assertEqual(atlas.convert("RGB").getpixel((0, 0)), (255, 0, 0))
+            self.assertEqual(atlas.convert("RGB").getpixel((4, 0)), (0, 128, 0))
+
     def test_odd_grid_and_no_overwrite(self):
         Image.new("RGBA", (11, 4), "orange").save(self.source)
         data = self.run_tool("--count", "1")

@@ -80,7 +80,6 @@ def test_play_battle():
           maybeJoker();
         }''')
         page.locator('#dialog [data-joker-tier]').first.click(timeout=3000)
-        page.locator('.jokerConfirmR03').click(timeout=3000)
         page.evaluate('announceRank(1,[1,1,2,3,4],true)')
         chip = page.locator('#jokerstatus')
         assert chip.is_visible() and chip.inner_text() == '획득 2코인'

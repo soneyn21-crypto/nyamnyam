@@ -1,0 +1,47 @@
+"""Run from either checkout with Python 3.11+, Pillow, Node, Chromium and Playwright.
+python tools/verify_play.py [--root /path/to/gh-pages] runs against local files.
+"""
+import argparse
+import functools
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import subprocess
+import sys
+import threading
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def main():
+    source = Path(__file__).resolve().parents[1]
+    cli = argparse.ArgumentParser()
+    cli.add_argument('--root', type=Path, default=source, help='web root for the served browser suite')
+    root = cli.parse_args().root.resolve()
+    if not (root/'play/index.html').is_file():
+        cli.error('missing play/index.html')
+    def run(*args):
+        print('+', *args, flush=True)
+        subprocess.run(args, cwd=source, check=True)
+
+    if root == source:
+        run(sys.executable, '-m', 'unittest', 'tools.test_sprite_pipeline',
+            'tools.test_sprite_batch', 'tools.test_audit_play')
+        for test in sorted((source/'tools').glob('test-*.cjs')):
+            run('node',str(test))
+        for test in ['test_play_battle','test_first_guide','test_rewards','test_simulate_growth']:
+            run(sys.executable, f'tools/{test}.py')
+    handler = functools.partial(Quiet, directory=str(root))
+    with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        try:
+            for test in ['test_guide15','play_ui_smoke','test_play_dialogs','test_strategy','test_contacts','test_terrain']:
+                run(sys.executable, f'tools/{test}.py', f'http://127.0.0.1:{server.server_port}/play/')
+        finally:
+            server.shutdown()
+
+
+if __name__ == '__main__':
+    main()

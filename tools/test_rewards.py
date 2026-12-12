@@ -52,7 +52,7 @@ def reward_test(browser, url, mask):
     print('PASS failure mask',mask,flush=True)
 
 
-def test_two_tabs(browser, url):
+def check_two_tabs(browser, url):
     context = browser.new_context(viewport={"width": 844, "height": 390})
     pages = [context.new_page(),context.new_page()]
     for page in pages:
@@ -89,6 +89,6 @@ if __name__ == '__main__':
             browser = pw.chromium.launch(executable_path=which('chromium'))
             for mask in range(8):
                 reward_test(browser,f'http://127.0.0.1:{server.server_port}/play/', mask)
-            test_two_tabs(browser,f'http://127.0.0.1:{server.server_port}/play/')
+            check_two_tabs(browser,f'http://127.0.0.1:{server.server_port}/play/')
             browser.close()
         server.shutdown()
