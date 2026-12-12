@@ -66,6 +66,47 @@ dialog::backdrop{background:#27190da6}
  aside button{min-height:39px}
  #hand i{width:22px}
 }
+.cell:is(button){border:1px solid #fff5d180;padding:0;min-height:0;min-width:0}
+.cell:is(button):disabled{opacity:1}
+#me .cell[aria-pressed=true]{outline:2px solid #ffef96;z-index:1}
+#me.moving .cell[aria-pressed=false]{background:#fff4b5a8}
+aside .row{margin:0;flex:none}
+aside .row button{padding-inline:2px}
+aside .row:has(>button:only-child[hidden]){display:none}
+#battleActions{margin-top:auto}
+#battleActions button{margin:0}
+#exchangeDialog,#jokerDialog{width:min(96vw,780px);padding:10px;max-height:96dvh}
+#exchangeDialog[open]{display:flex;flex-direction:column;gap:6px}
+#jokerDialog{background:#281b18;color:#ffe9bc}
+dialog header{font-size:16px;gap:5px;padding:0}
+dialog h2{font-size:18px;margin:0}
+dialog header button{min-width:56px}
+dialog header small{color:inherit;font-size:13px}
+dialog .warn{margin:0;color:#86303d}
+dialog .warn:empty{display:none}
+#jokerDialog .warn{color:#ffe9bc}
+#jokerList{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:8px}
+#jokerList button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 7px;overflow-wrap:anywhere;background:linear-gradient(#5a2530,#261c1c);border:2px solid #bd9c64;box-shadow:inset 0 0 0 3px #301e18;color:#fff0cc;font-size:clamp(13px,1.9vw,16px)}
+#jokerList button:nth-child(even){background:linear-gradient(#25493c,#191d1b)}
+#jokerList i{width:min(16dvh,72px);background:url(actions.webp) no-repeat;background-size:400% 400%}
+#jokerList b{font-size:1.1em;color:#ffda8b}
+#exchangeBody{overflow:auto;min-height:0}
+#slotList,#methodList,#itemList{display:grid;gap:4px}
+#slotList{grid-template-columns:repeat(5,minmax(0,1fr))}
+#methodList{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+#itemList{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+#exchangeBody p{font-size:14px;text-align:left}
+#exchangeBody button{font-size:14px;overflow-wrap:anywhere;padding:4px}
+#exchangeBody i{width:22px;margin-inline-end:2px}
+#exchangeBody button:disabled{text-decoration:line-through}
+#applyExchange{flex:none}
+@media(max-height:410px){
+ #jokerList button{padding:6px;font-size:13px;gap:3px}
+ #jokerList i{width:40px}
+ #exchangeBody p{margin:3px 0}
+ #exchangeDialog{padding:6px;gap:2px}
+ #exchangeDialog button{min-height:38px}
+}
 </style>
 </head><body><main>
 <section id="entry">
@@ -88,13 +129,27 @@ dialog::backdrop{background:#27190da6}
 <button id="ready" class="primary">준비 완료</button>
 <button id="draw" class="primary">재료 받기</button>
 <div id="hand"></div>
-<button id="reroll">다시 돌리기</button>
+<div class="row" id="handActions"><button id="reroll">다시 돌리기</button><button id="exchange">재료 교환</button></div>
 <div id="recipes"></div>
-<button id="leave">대전 나가기</button>
+<div class="row" id="battleActions"><button id="joker" class="wine">조커 선택</button><button id="leave">대전 나가기</button></div>
 <button id="again" class="primary">다시 하기</button>
 </aside>
 </div>
 <p id="message" role="alert"></p>
+<dialog id="jokerDialog" aria-labelledby="jokerTitle">
+<header><h2 id="jokerTitle">조커 한 장 선택</h2><small>전투 진행 중</small><button id="closeJoker">닫기</button></header>
+<p class="warn" role="alert"></p><div id="jokerList"></div>
+</dialog>
+<dialog id="exchangeDialog" aria-labelledby="exchangeTitle">
+<header><h2 id="exchangeTitle">재료 교환</h2><small id="exchangeCost"></small><button id="closeExchange">닫기</button></header>
+<p class="warn" role="alert"></p>
+<div id="exchangeBody">
+<p>① 바꿀 재료 · 고정한 칸 제외</p><div id="slotList"></div>
+<div id="methods"><p>② 교환 방법</p><div id="methodList"></div></div>
+<div id="items"><p>③ 받을 재료</p><div id="itemList"></div></div>
+</div>
+<button id="applyExchange" class="primary" disabled>교환 방법과 재료를 선택하세요</button>
+</dialog>
 <dialog id="confirmLeave"><p>대전에서 나가면 패배할 수 있어요.</p><form method="dialog" class="row"><button>계속하기</button><button id="forfeit" value="leave" class="wine">나가기</button></form></dialog>
 </main>
 <script src="dishes.js"></script>
@@ -139,6 +194,95 @@ function drawMobs(side,mobs,time){
   enemySprite({el:node},mob,time,1);
  });
 }
+let moving=null,exchange=null;
+function movePick(n){
+ if(!state?.started||state.outcome||busy)return;
+ const target=state.unitIds[n];
+ if(!moving&&target!=null)moving={from:n,uid:target};
+ else if(moving){
+  const source=moving;moving=null;
+  if(source.from!==n)command('move',{...source,to:n,target});
+ }
+ render(state);
+}
+function choice(name,id,action,selected=false){
+ const button=document.createElement('button');
+ button.dataset.id=id;
+ button.textContent=name;
+ button.setAttribute('aria-pressed',String(selected));
+ button.onclick=action;
+ return button;
+}
+function closeActions(){
+ moving=exchange=null;
+ for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+}
+function paintJokers(view){
+ const list=view.jokers||[];
+ if(!list.length){el('jokerDialog').close();return}
+ replaceIfChanged('jokerList',list,()=>list.map(card=>{
+  const button=choice(card.tier+' '+(card.sigil||''),card.id,()=>command('joker',{id:card.id}));
+  if(Number.isInteger(card.slot)){
+   const art=document.createElement('i');
+   art.style.backgroundPosition=(card.slot%4*100/3)+'% '+(Math.floor(card.slot/4)*100/3)+'%';
+   button.append(art);
+  }
+  const name=document.createElement('b');
+  name.textContent=card.name;button.append(name,card.desc);
+  return button;
+ }));
+}
+function paintExchange(view){
+ if(!exchange||!view.hand||view.seq!==exchange.seq){el('exchangeDialog').close();return}
+ const {index,method,material}=exchange;
+ const methods=view.methods||[];
+ const selected=methods.find(m=>m.id===method);
+ const item=selected?.items.find(i=>i.id===material);
+ el('exchangeCost').textContent=view.coins+' 코인 · 전투 중';
+ replaceIfChanged('slotList',[view.hand,view.hold,index],()=>view.hand.map((id,n)=>{
+  const held=view.hold.includes(n);
+  const b=choice(view.ingredientNames[n]+(held?' 고정':''),id,()=>{
+   exchange={index:n,seq:view.seq};paintExchange(state);
+   el('methods').scrollIntoView({block:'nearest'});
+  },index===n);
+  b.dataset.index=n;b.disabled=held;b.prepend(icon('raw'+id));return b;
+ }));
+ el('methods').hidden=index==null;
+ replaceIfChanged('methodList',[methods,method],()=>methods.map(m=>{
+  const b=choice(m.label,m.id,()=>{
+   exchange.method=m.id;delete exchange.material;paintExchange(state);
+   el('items').scrollIntoView({block:'start'});
+  },m.id===method);
+  b.disabled=!m.items.length;return b;
+ }));
+ el('items').hidden=!selected;
+ replaceIfChanged('itemList',[selected,index,material],()=>(selected?.items||[]).map(i=>{
+  const b=choice(i.name,i.id,()=>{exchange.material=i.id;paintExchange(state)},i.id===material);
+  if(Number.isInteger(i.id)&&i.id>=0&&i.id<30)b.prepend(icon('raw'+i.id));
+  b.disabled=i.id===view.hand[index];
+  return b;
+ }));
+ const submit=el('applyExchange');
+ submit.disabled=!(item&&index!=null&&!view.hold.includes(index));
+ submit.textContent=submit.disabled?'교환 방법과 재료를 선택하세요':
+  view.ingredientNames[index]+' → '+item.name+' · '+selected.label+(selected.label.endsWith('사용')?'':' 사용');
+}
+el('applyExchange').onclick=()=>{
+ if(exchange&&exchange.seq===state.seq&&!el('applyExchange').disabled){
+  const {index,material,method}=exchange;command('exchange',{index,material,method});
+ }
+};
+el('joker').onclick=()=>{
+ el('jokerDialog').querySelector('.warn').textContent='';
+ paintJokers(state);el('jokerDialog').showModal();
+};
+el('exchange').onclick=()=>{
+ exchange={seq:state.seq};
+ el('exchangeDialog').querySelector('.warn').textContent='';
+ paintExchange(state);el('exchangeDialog').showModal();el('exchangeBody').scrollTop=0;
+};
+el('closeJoker').onclick=()=>el('jokerDialog').close();
+el('closeExchange').onclick=()=>el('exchangeDialog').close();
 function render(view){
  state=view;
  if(view.waiting){
@@ -149,8 +293,12 @@ function render(view){
   const board=view[side];
   drawMobs(side,board.mobs||[],view.time);
   el(side+'Count').textContent=(board.enemies>=35?'위험 ':'')+'적 '+board.enemies+'/50';
-  replaceIfChanged(side,board.units,()=>board.units.map((unit,n)=>{
-   const cell=document.createElement('div');cell.className='cell';
+  replaceIfChanged(side,[board.units,side==='me'?view.unitIds:null],()=>board.units.map((unit,n)=>{
+   const cell=document.createElement(side==='me'?'button':'div');cell.className='cell';
+   if(side==='me'){
+    cell.dataset.index=n;cell.onclick=()=>movePick(n);
+    cell.setAttribute('aria-label',(n+1)+'번 빈칸');
+   }
    if(unit){
     const name=board.unitNames[n],grade=document.createElement('span');
     cell.title=name+' G'+unit[1];cell.setAttribute('aria-label',cell.title);
@@ -163,12 +311,24 @@ function render(view){
  el('ready').hidden=done||view.started;el('ready').disabled=view.ready;
  el('ready').textContent=view.ready?'준비 완료 ✓':'준비 완료';
  el('leave').hidden=done;el('again').hidden=!done;
- if(done&&el('confirmLeave').open)el('confirmLeave').close();
+ if(!active)closeActions();
+ if(moving&&moving.uid!==view.unitIds[moving.from])moving=null;
+ el('me').classList.toggle('moving',!!moving);
+ for(const [n,cell] of Array.from(el('me').children).entries()){
+  cell.disabled=!active||(!moving&&!view.me.units[n]);
+  cell.setAttribute('aria-pressed',String(moving?.from===n));
+ }
+ el('battleActions').hidden=done;
+ el('handActions').hidden=!hand;
+ el('joker').hidden=!active||!view.jokers?.length;
+ el('exchange').disabled=!view.methods?.length;
+ if(el('jokerDialog').open)paintJokers(view);
+ if(el('exchangeDialog').open)paintExchange(view);
  el('clock').textContent='친선 · '+Math.floor(view.time/60)+'분 '+Math.floor(view.time%60)+'초';
  el('coins').textContent=view.coins+' 코인';
  el('status').textContent=done?({win:'승리',loss:'패배',draw:'무승부',cancelled:'시작 전에 취소됐어요'}[view.outcome]||'대전 종료'):
   !active?(view.ready?'상대 준비를 기다려요':view.opponentReady?'상대 준비 완료':'양쪽 준비 후 시작해요'):
-  hand?'재료를 눌러 고정하거나 요리를 선택하세요':'재료를 받아 요리몬을 소환하세요';
+  moving?'이동할 칸을 선택하세요 · 다시 눌러 취소':hand?'재료를 눌러 고정하거나 요리를 선택하세요':'재료를 받아 요리몬을 소환하세요';
  el('draw').hidden=!active||!!hand;el('reroll').hidden=el('hand').hidden=!hand;
  for(const [op,label] of [['draw','재료 받기'],['reroll','다시 돌리기']]){
   const price=view[op+'Cost'];el(op).textContent=label+(Number.isFinite(price)?' · '+price:'');
@@ -203,19 +363,26 @@ function render(view){
 async function call(op,args={}){
  const headers={'Content-Type':'application/json'};
  if(session)headers['X-Session']=session.token;
- const res=await fetch('/duel',{method:'POST',headers,body:JSON.stringify({op,...args}),signal:AbortSignal.timeout(15000)});
+ const res=await fetch('/duel',{method:'POST',headers,body:JSON.stringify({op,...args}),signal:AbortSignal.timeout(session?4000:15000)});
  if(!res.ok)throw res.status;
  return res.json();
 }
-function reset(){save(null);state=null;screen('entry');el('code').value=''}
+function reset(){closeActions();save(null);state=null;screen('entry');el('code').value=''}
 function schedule(){clearTimeout(timer);if(session&&!state?.outcome)timer=setTimeout(poll,350)}
 function failure(err){
  if(err===401)reset();
  el('message').textContent=({401:'대기 시간이 끝났어요.',409:'대전 상태 또는 초대 코드를 확인하세요.',422:'지금은 사용할 수 없어요. 재료와 코인을 확인하세요.'})[err]||'연결을 확인해 주세요.';
+ const warning=document.querySelector('dialog[open] .warn');
+ if(warning)warning.textContent=el('message').textContent;
 }
 async function poll(){
  if(busy||!session)return;
- polling=call('poll').then(view=>{render(view);if(['연결을 확인해 주세요.','대전 연결 중…'].includes(el('message').textContent))el('message').textContent=''}).catch(failure);
+ polling=call('poll').then(view=>{
+  render(view);
+  for(const node of document.querySelectorAll('#message,.warn')){
+   if(['연결을 확인해 주세요.','대전 연결 중…'].includes(node.textContent))node.textContent='';
+  }
+ }).catch(failure);
  await polling;polling=null;if(!busy)schedule();
 }
 async function command(op,args={}){
@@ -225,8 +392,10 @@ async function command(op,args={}){
  try{
   if(polling)await polling;
   if(current!==session||seq!==state?.seq)return;
-  if(['hold','reroll','cook','draw','leave','merge'].includes(op))args.seq=seq+1;
+  if(['hold','reroll','cook','draw','leave','merge','joker','move','exchange'].includes(op))args.seq=seq+1;
   const result=await call(op,args);
+  if(op==='joker')el('jokerDialog').close();
+  if(op==='exchange')el('exchangeDialog').close();
   if(result.token){save({token:result.token,code:result.code,invited:op==='invite'});render(await call('poll'))}
   else if(result.cancelled)reset();
   else render(result);

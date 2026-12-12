@@ -70,6 +70,66 @@ async def test():
             print('PASS visible enemies, touch merge and identical read-only peer view')
             await a.set_viewport_size(dict(width=568,height=320))
             await capture(a,'compact')
+            await a.tap('#me button[data-index="0"]')
+            await a.tap('#me button[data-index="19"]')
+            await b.wait_for_selector('#other .cell:nth-child(20) span')
+            await a.wait_for_selector('#me .cell:nth-child(20) span')
+            assert not await b.locator('#other .cell:first-child span').count()
+            await capture(a,'moved')
+            # Choose the longest description, a ticket and support. No client sets offers.
+            await engine.evaluate('''()=>{
+                for(const s of [player,ai])s.offer={choices:['gold','exchangeHigh','coins'].map(id=>JOKERS.find(j=>j.id===id))}
+            }''')
+            for p,name in [(a,'joker-compact'),(b,'joker-portrait')]:
+                await p.tap('#joker')
+                await p.wait_for_selector('#jokerList button:visible')
+                assert await p.evaluate('''()=>{
+                    const cards=[...document.querySelectorAll('#jokerList button')];
+                    const top=cards[0].getBoundingClientRect().top;
+                    return cards.length===3&&cards.every(c=>{
+                        const r=c.getBoundingClientRect();
+                        return Math.abs(r.top-top)<2&&r.bottom<=innerHeight&&r.right<=innerWidth&&
+                            c.scrollWidth<=c.clientWidth+1&&c.scrollHeight<=c.clientHeight+1
+                    })
+                }'''),name
+                await capture(p,name)
+            await a.tap('#jokerList button[data-id="exchangeHigh"]')
+            await b.tap('#jokerList button[data-id="coins"]')
+            await a.wait_for_selector('#jokerDialog',state='hidden')
+            await b.wait_for_selector('#jokerDialog',state='hidden')
+            await a.tap('#draw')
+            await a.tap('#exchange')
+            await a.tap('#slotList button[data-index="0"]')
+            await a.tap('#methodList button[data-id="2"]')
+            await a.locator('#itemList button:enabled').first.tap()
+            assert await engine.evaluate('player.exchangeCoupon===2&&!player.exchanged')
+            await capture(a,'exchange')
+            # Drop one request before delivery, then one response after server commit.
+            attempts=[]
+            async def interrupt(route):
+                if route.request.post_data_json['op']!='exchange':
+                    await route.continue_()
+                    return
+                attempts.append(route.request.post_data_json)
+                if len(attempts)==2:
+                    response=await route.fetch()
+                    assert response.status==200
+                    await asyncio.sleep(.2)
+                await route.abort('connectionreset')
+            await a.route('**/duel',interrupt)
+            await a.tap('#applyExchange')
+            await a.wait_for_function("document.querySelector('#exchangeDialog .warn').textContent.length>0")
+            await a.wait_for_function("!document.querySelector('#exchangeDialog .warn').textContent")
+            assert await engine.evaluate('player.exchangeCoupon===2&&!player.exchanged')
+            assert len(attempts)==1
+            await a.tap('#applyExchange')
+            await a.wait_for_selector('#exchangeDialog',state='hidden')
+            assert await engine.evaluate('!player.exchangeCoupon&&player.exchanged')
+            assert len(attempts)==2 and attempts[0]==attempts[1]
+            assert await a.evaluate('state.seq')==attempts[1]['seq']
+            await a.unroute('**/duel',interrupt)
+            print('PASS dropped request, lost acknowledgement, one ticket spent, poll recovery')
+            print('PASS move to cell 20, one-row joker choices, manual ticket payment')
             a.on('dialog',lambda dialog:asyncio.create_task(dialog.accept()))
             await a.tap('#leave')
             await a.tap('#forfeit')

@@ -16,7 +16,11 @@ INIT = """seed=>{
 STEP = """()=>{
     step(player,.1,false);step(ai,.1,false);
     player.shots.length=ai.shots.length=0;
-    if(player.status==='live'&&ai.status==='live')return null;
+    if(player.status==='live'&&ai.status==='live'){
+        // Draw on simulation ticks only. A reconnect or faster polling cannot reroll.
+        for(const s of [player,ai])if(s.offer||s.jokerQueue.length)nextOffer(s);
+        return null;
+    }
     return battleOutcome()
 }"""
 VIEW = """i=>{
@@ -35,17 +39,41 @@ VIEW = """i=>{
         key:me.board[a].uid+'-'+me.board[b].uid,a,b,id:p.id,grade:p.grade,
         name:foodMonsterName(p.id,p.grade)
     }));
-    return {pairs,me:board(me),other:board(other),coins:me.coins,drawCost:rollCost(me),rerollCost:rerollCost(me),hand:me.hand,
+    const methods=[];
+    if(me.hand){
+        const add=(id,label,cap)=>methods.push({id,label,items:M.map(([name],id)=>({id,name}))
+            .filter(item=>VALUE[item.id]<=cap)});
+        if(!me.exchanged)for(const id of exchangeMethods(me))
+            add(id,exchangeMethodText(me,id),exchangeCap(me,id));
+        if(me.joker==='wild')add(-1,'만능 재료 1개 사용',Infinity)
+    }
+    const jokers=(me.offer?.choices||[]).map(j=>({
+        slot:['steadyFire','forgeOverture','royalFeast'].includes(j.id)?11:(j.art??jokerArtSlots[j.id]),sigil:JOKER_SIGILS[j.id],
+        id:j.id,name:j.title,desc:j.desc,tier:JOKER_TIER_LABEL[jokerTier(j)]
+    }));
+    return {methods,jokers,unitIds:me.board.map(u=>u?.uid??null),pairs,me:board(me),other:board(other),coins:me.coins,drawCost:rollCost(me),rerollCost:rerollCost(me),hand:me.hand,
         ingredientNames:(me.hand||[]).map(m=>M[m][0]),hold:me.hold,
         recipeNames:options(me).map(r=>foodMonsterName(r.id,cookGrade(r,me.hand))),
         recipes:options(me).map(r=>r.id),time:me.time}
 }"""
-ACTION = """([i,op,id])=>{
+ACTION = """([i,data])=>{
+    const {op,id,index}=data;
     const s=i?ai:player;
+    if(op==='move')return swapBoardUnits(s,data.from,data.to,data.uid,data.target);
+    if(op==='joker')return applyJoker(s,id);
+    if(op==='exchange'){
+        const {method,material}=data;
+        if(method!==-1)return exchange(s,index,material,method);
+        if(s.joker!=='wild'||!s.hand||s.hold.includes(index)||
+            material>=M.length||s.hand[index]===material)return false;
+        s.hand[index]=material;
+        s.joker=null;
+        return true
+    }
     if(op==='hold'&&s.hand){
-        const k=s.hold.indexOf(id);
+        const k=s.hold.indexOf(index);
         if(k>=0)s.hold.splice(k,1);
-        else if(s.hold.length<4&&canReroll(s))s.hold.push(id);
+        else if(s.hold.length<4&&canReroll(s))s.hold.push(index);
         else return false;
         return true
     }
@@ -177,13 +205,25 @@ class Lab:
         if not isinstance(data,dict):raise web.HTTPBadRequest()
         op=data.get('op')
         fields={'invite':set(),'queue':set(),'join':{'code'},'cancel':set(),'ready':set(),'hold':{'index','seq'},'poll':set(),
+                'move':{'seq','from','to','uid','target'},'joker':{'seq','id'},
+                'exchange':{'seq','index','material','method'},
                 'draw':{'seq'},'reroll':{'seq'},'cook':{'seq','id'},'merge':{'seq','id'},'leave':{'seq'}}
         if not isinstance(op,str) or op not in fields or set(data)!=(fields[op]|{'op'}):
             raise web.HTTPBadRequest()
         if any(not isinstance(data[k],str) for k in ('id','code') if k in data):
             raise web.HTTPBadRequest()
-        if op=='hold' and (type(data['index']) is not int or not 0<=data['index']<5):
+        if op in ('hold','exchange') and (type(data['index']) is not int or not 0<=data['index']<5):
             raise web.HTTPBadRequest()
+        if op=='exchange':
+            if type(data['method']) is not int or data['method'] not in (-1,0,1,2,3):
+                raise web.HTTPBadRequest()
+            if type(data['material']) is not int or not 0<=data['material']<2**31:
+                raise web.HTTPBadRequest()
+        if op=='move':
+            for key in ('from','to','uid','target'):
+                if key=='target' and data[key] is None:continue
+                if type(data[key]) is not int or not 0<=data[key]<2**53:
+                    raise web.HTTPBadRequest()
         token=request.headers.get('X-Session')
         if op in ('queue','invite','join'):
             if token:raise web.HTTPConflict()
@@ -216,7 +256,7 @@ class Lab:
                 if op=='leave':
                     room.outcome=('win' if i else 'loss') if all(room.ready) else 'cancelled'
                     room.finished=now
-                elif not await room.page.evaluate(ACTION,[i,op,data.get('id',data.get('index'))]):
+                elif not await room.page.evaluate(ACTION,[i,data]):
                     raise web.HTTPUnprocessableEntity()
                 room.seq[i]+=1
             self.seen[token]=now
