@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "ingredients": [
+    {
+      "id": "raw30",
+      "name": "딸기",
+      "internalAlias": "strawberry",
+      "geminiId": null,
+      "foodKey": "food/raw30",
+      "actorKey": "actor/raw30",
+      "approval": "ingredient_only",
+      "enabled": false,
+      "artStatus": "awaiting_source",
+      "regionalStudy": {"replace": "raw23", "name": "오렌지"}
+    }
+  ],
+  "recipes": [
+    {
+      "id": "strawberryMilk",
+      "name": "딸기우유",
+      "need": ["raw30", "raw7"],
+      "foodKey": "food/strawberryMilk",
+      "actorKey": "actor/strawberryMilk",
+      "status": "proposal",
+      "enabled": false
+    }
+  ]
+}

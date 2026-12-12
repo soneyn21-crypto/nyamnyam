@@ -32,7 +32,7 @@ class Match:
         self.id=secrets.token_hex(16)
         self.seed=secrets.randbits(32)
         self.versions={'game':digest(['index.html']),'balance':digest(['index.html','stages.js','suggest.js'])}
-        self.tokens=[secrets.token_urlsafe(32) for _ in players]
+        self.tokens=[secrets.token_urlsafe(24) for _ in players]
         self.last=[0.,0.]
         self.seq=[0,0]
         self.grace=45
@@ -103,7 +103,7 @@ class Match:
         if any(absent):self.settle('draw' if all(absent) else 'loss' if absent[0] else 'win','disconnect')
 
     async def handle(self,request):
-        if request.content_type!='application/json' or request.headers.get('Origin'):
+        if request.content_type!='application/json' or request.headers.get('Origin',self.origin)!=self.origin:
             raise web.HTTPForbidden()
         token=request.headers.get('X-Session')
         if token not in self.tokens:raise web.HTTPUnauthorized()
@@ -145,10 +145,27 @@ class Match:
             if seat:outcome={'win':'loss','loss':'win'}.get(outcome,outcome)
             return web.json_response(dict(**view,matchId=self.id,playerId=self.players[seat],
                                      tick=self.tick,seq=self.seq[seat],started=self.task is not None,
-                                     outcome=outcome,versions=self.versions))
+                                     outcome=outcome,versions=self.versions,
+                                     reason=self.result['reason'] if self.result else None,
+                                     ready=bool(self.last[seat]),opponentReady=bool(self.last[1-seat])))
 
     async def bind(self,browser):
         app=web.Application(client_max_size=1024)
+        async def client(request):
+            # Reuse the battle UI without exposing the private seat in server logs.
+            html=(ROOT/'tools'/'duel_client.html').read_text()
+            bootstrap="""<script>
+            const ticket=location.hash.slice(1);
+            if(/^[A-Za-z0-9_-]{32}$/.test(ticket)){
+                history.replaceState(null,'',location.pathname);
+                sessionStorage.setItem('nyam.duel.lab',JSON.stringify({
+                    token:ticket,code:'00000000',invited:false
+                }));
+            }
+            </script><style>#again,#entry{display:none!important}</style>"""
+            return web.Response(text=html.replace('</head>',bootstrap+'</head>').replace('친선','로컬 순위'),
+                                content_type='text/html',headers={'Cache-Control':'no-store'})
+        app.router.add_get('/',client)
         app.router.add_post('/duel',self.handle)
         app.router.add_static('/play',ROOT/'play')
         self.runner=web.AppRunner(app)
@@ -156,6 +173,7 @@ class Match:
         site=web.TCPSite(self.runner,'127.0.0.1',0)
         await site.start()
         base='http://127.0.0.1:'+str(self.runner.addresses[0][1])
+        self.origin=base
         self.page=await browser.new_page()
         await self.page.goto(base+'/play/index.html')
         await self.page.wait_for_selector('#boot',state='detached')
