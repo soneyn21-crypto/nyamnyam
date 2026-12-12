@@ -48,11 +48,16 @@ function stageEnemy(s,w,i,original){
  if(w>=3&&l>=6&&slot===5)return l===10?'armor':'fast';
  return stageTypes[deck[(i+l-1)%deck.length]];
 }
+const orchardLateHP=Object.freeze({1:.65,2:.90});
 function stageHealth(s,type){
  const wave=Math.max(1,Math.min(5,Number(s.wave)||1));
  const opening=(s.stageNo===1&&(s.levelNo||1)===1&&type!=='boss')?[.64,.73,.82,.91,1][wave-1]:1;
  const challenge=expandedBoss(s)?(type==='boss'?1.65:1.25+Math.max(0,wave-1)*.12):1;
- if(!stageActive(s))return opening*challenge;
+ // Standard solo orchard, kill economy. Keep bosses and the first two waves intact.
+ const relief=expandedBoss(s)&&s.stageNo===1&&s.economy==='kill'&&wave>=3&&type!=='boss'&&
+   typeof RECIPE_LAB!=='undefined'&&!RECIPE_LAB&&!s.ingredientDeck;
+ const scale=relief?(orchardLateHP[s.levelNo]??1):1;
+ if(!stageActive(s))return opening*challenge*scale;
  const w=s.stageNo,l=s.levelNo||1;
  // Keep early pressure close to orchard; compensate for armor density later.
  const base=(s.economy==='fixed'
@@ -64,7 +69,7 @@ function stageHealth(s,type){
  const solo=typeof mode!=='undefined'&&mode==='solo'&&!(typeof tutorialActive!=='undefined'&&tutorialActive);
  const factor=solo?progress*(s.economy==='fixed'?(lab?.70:.10):(lab?.25:-.10)):0;
  const pressure=type==='boss'?1+factor*(.5+.5*progress):1+factor*(.10+.50*progress)*Math.max(0,(wave-2)/3);
- return challenge*opening*(type==='boss'?1:base)*(1+.003*(w-1)+.005*(l-1))*pressure;
+ return challenge*opening*(type==='boss'?1:base)*(1+.003*(w-1)+.005*(l-1))*pressure*scale;
 }
 function stageTick(s){
  if(!stageActive(s)&&!expandedBoss(s))return;
