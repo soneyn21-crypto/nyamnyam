@@ -19,6 +19,10 @@ def verify(page):
       const before=JSON.stringify(s),goal=bestExchangeRank(s);
       check(goal.rankId===normal.rankId&&goal.recipe==='오므라이스','prefer matching G2');
       check(JSON.stringify(s)===before,'guide spent resources');
+      s.board[0].mergeLocked=true;
+      check(bestExchangeRank(s).goalLabel.includes('1/2'),'stale locked source');
+      delete s.board[0].mergeLocked;
+      check(bestExchangeRank(s).goalLabel.includes('2/2'),'stale unlocked source');
       check(goal.hand.includes(0)&&goal.hand.includes(1)&&goal.hand.includes(5),'lost source');
       s.hold=[goal.slot];check(bestExchangeRank(s)?.slot!==goal.slot,'held slot');
       s.hold=[];s.hand=[0,1,5,1,14];

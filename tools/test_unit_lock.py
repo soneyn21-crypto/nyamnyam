@@ -1,0 +1,70 @@
+"""Use the live board to guard ready G2 pairs and test reversible individual locks."""
+from playwright.sync_api import sync_playwright
+from shutil import which
+from pathlib import Path
+import sys
+
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=which('chromium'))
+    p=b.new_page(has_touch=True,reduced_motion='reduce')
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    p.set_default_timeout(8000)
+    for lab in (0,1):
+        p.goto(sys.argv[1]+('&' if '?' in sys.argv[1] else '?')+'recipeLab='+str(lab),timeout=30000)
+        p.wait_for_selector('#boot',state='detached',timeout=30000)
+        p.evaluate("beginGame('solo');if(modal)close();playing=false")
+        p.evaluate("""()=>{
+          for(const rule of ['safe','space'])for(const g of guardians)for(const id of g.sources){
+            reset();playing=false;guardianGoal=null;
+            const s=player;
+            for(let i=0;i<(rule==='safe'?8:16);i++)s.board[i]=makeUnit(dish(i<2?id:i===2?'pasta':'raw0'),i<3?2:6,0);
+            if(autoActionPlan(s,{merge:rule}))throw Error('unprotected '+id);
+            if(preview(s,0,1)?.id!==g.id)throw Error('cannot summon '+id);
+          }
+        }""")
+        p.evaluate("""()=>{
+          reset();playing=false;
+          const s=player;
+          for(let i=0;i<8;i++)s.board[i]=makeUnit(dish(i<3?'pudding':i===3?'pasta':'raw0'),i<4?2:6,0);
+          if(!RECIPE_LAB&&!autoActionPlan(s,{merge:'safe'}))throw Error('spare blocked');
+          s.board[0].mergeLocked=true;
+          if(autoActionPlan(s,{merge:'safe'}))throw Error('locked unit counted as spare');
+          s.board.fill(null);
+          const u=s.board[0]=makeUnit(dish('pudding'),2,0);
+          u.mergeLocked=true;
+          spawn(s,'normal');const enemy=s.enemies[0];enemy.d=.001;enemy.hp=10000;
+          step(s,.1,false);
+          if(enemy.hp>=10000||!s.shots.some(q=>q.attacker===u.uid))throw Error('lock stopped attack');
+          reset();playing=false;
+          if(player.board.some(u=>u?.mergeLocked))throw Error('leaked lock');
+        }""")
+        for w,h in ((568,320),(844,390)):
+            p.set_viewport_size(dict(width=w,height=h))
+            p.evaluate("""()=>{
+              reset();playing=false;skipMerge=true;guardianGoal=null;
+              for(let i=0;i<2;i++)player.board[i]=makeUnit(dish('pudding'),2,0);
+              render();window.stalePair=preview(player,0,1);
+            }""")
+            cells=p.locator('#grid .cell')
+            cells.nth(0).tap()
+            p.tap('#inspect')
+            p.tap('.unitLock')
+            assert p.evaluate("""()=>player.board[0].mergeLocked&&!modal&&!pairOptions(player).length&&
+              !merge(player,0,1,stalePair)&&guardianReadiness(player,'pudding')==='1개 더 조리'""")
+            cells.nth(1).tap()
+            assert p.evaluate('!modal&&selected===0&&!player.merges')
+            cells.nth(2).tap()
+            assert p.evaluate('player.board[2].mergeLocked&&!player.board[0]')
+            if len(sys.argv)>2 and not lab:
+                p.screenshot(path=Path(sys.argv[2])/f'lock-{w}.png')
+            cells.nth(2).tap()
+            p.tap('#inspect')
+            p.tap('.unitLock')
+            assert p.evaluate('!player.board[2].mergeLocked&&pairOptions(player).length===1')
+            cells.nth(1).tap()
+            assert p.evaluate("player.merges===1&&player.board[1].id==='gJelly'&&!modal")
+            print('PASS',lab,w,h,flush=True)
+    assert not errors,errors
+    b.close()

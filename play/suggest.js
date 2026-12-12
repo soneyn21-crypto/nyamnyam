@@ -47,7 +47,7 @@ function cookingChoices(s,options){
  return options.map(r=>{
   const grade=cookGrade(r,s.hand),power=attackPower({id:r.id,grade,bonus,quality});
   const g=grade===2&&guardians.find(g=>g.sources.includes(r.id));
-  const ready=g&&s.board.some(u=>u?.grade===2&&u.id===r.id);
+  const ready=g&&s.board.some(u=>u?.grade===2&&!u.mergeLocked&&u.id===r.id);
   return {r,grade,power,g,ready,score:handRecipeScore(s,r,s.hand,profile)*(ready?1.2:1)};
  }).sort((a,b)=>b.score-a.score);
 }
@@ -69,7 +69,7 @@ let pairKey='',pairBoardKey='',rankedPairs=[],pairOwner=null;
 function suggestPairs(s,pairs){
  const box=$('suggestPairs');
  if(pairOwner!==s){pairOwner=s;pairKey='';pairBoardKey='';rankedPairs=[]}
- const boardKey=JSON.stringify([s.board.map(u=>u&&[u.uid,u.grade,u.bonus,u.quality,u.lineageBonus,u.effects,u.rankOrigins]),s.mergeSpice,ended]);
+ const boardKey=JSON.stringify([s.board.map(u=>u&&[u.uid,u.grade,u.bonus,u.quality,u.lineageBonus,u.effects,u.rankOrigins,!!u.mergeLocked]),s.mergeSpice,ended]);
  const key=boardKey+':'+selected;
  if(key===pairKey)return;
  if(!pairKey||pairBoardKey!==boardKey){
