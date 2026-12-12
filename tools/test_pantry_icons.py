@@ -27,6 +27,39 @@ with sync_playwright() as pw:
             result=p.evaluate("""()=>{
               const pool=[...RECIPE_POOL,...PANTRY];
               const check=(v,k)=>{if(!v)throw Error(k)};
+              // Independent oracle: enumerate unordered hands with exact multinomial
+              // mass. A one-trade neighbor shares four slots with a winning hand.
+              const deck=pantryGoalDeck(currentPantryDeck(1),dish('lobsterSeaRamen'));
+              const samples=[dish('lobsterSeaRamen'),PANTRY[deck.common[0]],RECIPE_POOL.find(r=>r.need.length===2&&r.need.every(i=>deck.ids.includes(i)))];
+              const hands=[],neighbors=samples.map(()=>new Map()),s=state(44);
+              s.ingredientDeck=deck;
+              function visit(hand,start,p,run){
+                if(hand.length===5){
+                  s.hand=hand;
+                  const ready=new Set(options(s).map(r=>r.id));
+                  const keys=hand.map((_,i)=>hand.filter((_,j)=>i!==j).join(','));
+                  samples.forEach((r,k)=>{
+                    if(ready.has(r.id))keys.forEach((key,i)=>{
+                      const m=neighbors[k];
+                      m.set(key,Math.min(m.get(key)??Infinity,VALUE[hand[i]]));
+                    });
+                  });
+                  hands.push({keys,p,ready});return;
+                }
+                for(let i=start;i<deck.ids.length;i++){
+                  const id=deck.ids[i],n=hand.at(-1)===id?run+1:1;
+                  visit([...hand,id],i,p*deck.probabilities[id]/n,n);
+                }
+              }
+              visit([],0,120,0);
+              check(hands.length===15504&&Math.abs(hands.reduce((t,h)=>t+h.p,0)-1)<1e-10,'hand mass');
+              samples.forEach((r,k)=>{
+                const actual=pantryOpeningOdds(deck,r);
+                for(const [field,cap] of Object.entries({natural:0,ordinary:2,advanced:4,premium:7})){
+                  const expected=hands.reduce((t,h)=>t+(h.ready.has(r.id)||h.keys.some(key=>neighbors[k].get(key)<=cap)?h.p:0),0);
+                  check(Math.abs(actual[field]-expected)<1e-10,[r.id,field,actual[field],expected]);
+                }
+              });
               let count=0,locked=0;
               for(const key of PANTRY_ICONS.keys){
                 const id=key.split('/')[1];
@@ -46,11 +79,14 @@ with sync_playwright() as pw:
                   const s=state(7);
                   s.ingredientDeck=next;s.hand=(r.pantry?[r.need[0],r.need[0]]:r.need).concat(next.common).slice(0,5);
                   check(s.hand.every(i=>next.probabilities[i]>0)&&options(s).some(m=>m.id===r.id),r.id);
+                  const o=pantryOpeningOdds(next,r);
+                  check(o.natural>0&&o.natural<=o.ordinary&&o.ordinary<=o.advanced&&o.advanced<=o.premium&&o.premium<=1,r.id);
                   count++;
                 }
               }
               return [PANTRY_ICONS.keys.length,count,locked];
             }""")
+            print('PASS opening odds 15504 hands',flush=True)
             assert result==[71,15240,40],result
             print('PASS atlas and deck plans',result,flush=True)
         p.tap('#guest')
@@ -61,6 +97,10 @@ with sync_playwright() as pw:
         assert p.evaluate('currentPantryDeck()')==initial
         assert p.locator('#pantryDeck .pantryStamp').count()>0 if not blocked else p.locator('#pantryDeck .pantryStamp').count()==0
         if not blocked and out:p.screenshot(path=out/'target.png')
+        p.tap('#pantryOpening summary')
+        assert p.locator('#pantryOpening').is_visible()
+        assert p.evaluate('currentPantryDeck()')==initial
+        if not blocked and out:p.screenshot(path=out/'opening.png')
         p.tap('#pantryApply')
         p.tap('#soloStart')
         assert p.evaluate("dish('lobsterSeaRamen').need.every(i=>player.ingredientDeck.ids.includes(i))")
