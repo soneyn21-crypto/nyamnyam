@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "characterId": "gJelly",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "gJelly-basic-body.webp",
+      "frames": 2,
+      "fps": 8,
+      "releaseFrame": 1,
+      "hitFrame": 1,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "guardian-actions.webp",
+      "sourceSha256": "879984677c26bf1546e7183c1a5e4fc5d7b5d166a2903dca402a0e6433b5c8a2",
+      "resolution": [
+        512,
+        1024
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "boxes": [
+        [
+          0,
+          0,
+          256,
+          256
+        ],
+        [
+          256,
+          0,
+          512,
+          256
+        ]
+      ],
+      "anchors": [
+        [
+          128,
+          231
+        ],
+        [
+          128,
+          200
+        ]
+      ],
+      "sha256": "26df9703089a1c25ad1be6263c92165395535f6a3205dc1c69e4fd94669c214b"
+    },
+    {
+      "characterId": "gTiger",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "gTiger-basic-body.webp",
+      "frames": 2,
+      "fps": 8,
+      "releaseFrame": 1,
+      "hitFrame": 1,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "guardian-actions.webp",
+      "sourceSha256": "879984677c26bf1546e7183c1a5e4fc5d7b5d166a2903dca402a0e6433b5c8a2",
+      "resolution": [
+        512,
+        1024
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "range": [
+        2,
+        3
+      ],
+      "boxes": [
+        [
+          0,
+          256,
+          256,
+          512
+        ],
+        [
+          256,
+          256,
+          512,
+          512
+        ]
+      ],
+      "anchors": [
+        [
+          135,
+          227
+        ],
+        [
+          120,
+          204
+        ]
+      ],
+      "sha256": "c05b287a0088b0e5fa812829c9a85d44c2b0ee6aec982d329f79e1119229c97f"
+    },
+    {
+      "characterId": "gDragon",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "gDragon-basic-body.webp",
+      "frames": 2,
+      "fps": 8,
+      "releaseFrame": 1,
+      "hitFrame": 1,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "guardian-actions.webp",
+      "sourceSha256": "879984677c26bf1546e7183c1a5e4fc5d7b5d166a2903dca402a0e6433b5c8a2",
+      "resolution": [
+        512,
+        1024
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "range": [
+        4,
+        5
+      ],
+      "boxes": [
+        [
+          0,
+          512,
+          256,
+          768
+        ],
+        [
+          256,
+          512,
+          512,
+          768
+        ]
+      ],
+      "anchors": [
+        [
+          135,
+          232
+        ],
+        [
+          121,
+          204
+        ]
+      ],
+      "sha256": "c636a2800e166d0323a6528493d360f8441e34173cd457d93eecc6bca5364d6a"
+    },
+    {
+      "characterId": "gCloud",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "gCloud-basic-body.webp",
+      "frames": 2,
+      "fps": 8,
+      "releaseFrame": 1,
+      "hitFrame": 1,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "guardian-actions.webp",
+      "sourceSha256": "879984677c26bf1546e7183c1a5e4fc5d7b5d166a2903dca402a0e6433b5c8a2",
+      "resolution": [
+        512,
+        1024
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "range": [
+        6,
+        7
+      ],
+      "boxes": [
+        [
+          0,
+          768,
+          256,
+          1024
+        ],
+        [
+          256,
+          768,
+          512,
+          1024
+        ]
+      ],
+      "anchors": [
+        [
+          136,
+          222
+        ],
+        [
+          107,
+          199
+        ]
+      ],
+      "sha256": "d37e936ef69318849318f05b7f620aee4bc634d5e38d23c096b0e208c5e69660"
+    }
+  ]
+}

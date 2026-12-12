@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "actions": [
+    {
+      "characterId": "gJelly",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "guardian-actions.webp",
+          "grid": [
+            2,
+            4
+          ],
+          "range": [
+            0,
+            1
+          ],
+          "fps": 8,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 1,
+          "hitFrame": 1
+        }
+      ]
+    },
+    {
+      "characterId": "gTiger",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "guardian-actions.webp",
+          "grid": [
+            2,
+            4
+          ],
+          "range": [
+            2,
+            3
+          ],
+          "fps": 8,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 1,
+          "hitFrame": 1
+        }
+      ]
+    },
+    {
+      "characterId": "gDragon",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "guardian-actions.webp",
+          "grid": [
+            2,
+            4
+          ],
+          "range": [
+            4,
+            5
+          ],
+          "fps": 8,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 1,
+          "hitFrame": 1
+        }
+      ]
+    },
+    {
+      "characterId": "gCloud",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "clips": [
+        {
+          "component": "body",
+          "source": "guardian-actions.webp",
+          "grid": [
+            2,
+            4
+          ],
+          "range": [
+            6,
+            7
+          ],
+          "fps": 8,
+          "pivot": [
+            0.5,
+            0.92
+          ],
+          "releaseFrame": 1,
+          "hitFrame": 1
+        }
+      ]
+    }
+  ]
+}

@@ -27,9 +27,25 @@ def check(browser, url, w, h, drag, first, second, expected):
     if "--left" in sys.argv[2:]:
         assert p.evaluate("leftControls() && document.querySelector('.kitchen').getBoundingClientRect().right <= document.querySelector('.layout>.panel').getBoundingClientRect().left")
 
+    def recover(step):
+        before = p.evaluate("""()=>[tutorialStep,practiceMoved,player.coins,player.hand,player.hold,
+            player.board.map(u=>u&&[u.uid,u.id,u.grade]),player.merges,player.cooks,
+            player.offer?.choices.map(j=>j.id),player.seed,player.offerSeed]""")
+        p.reload(wait_until='domcontentloaded')
+        p.wait_for_selector('#boot',state='detached')
+        if p.is_visible('#resumeGame'):
+            p.tap('#resumeGame')
+        after = p.evaluate("""()=>[tutorialStep,practiceMoved,player.coins,player.hand,player.hold,
+            player.board.map(u=>u&&[u.uid,u.id,u.grade]),player.merges,player.cooks,
+            player.offer?.choices.map(j=>j.id),player.seed,player.offerSeed]""")
+        assert before==after and p.evaluate('tutorialActive&&!tutorialDone'), (step,before,after)
+        print('PASS reload step',step,flush=True)
+
     times = {}
     def advance(step, selector):
         assert p.evaluate("tutorialStep") == step, (step, p.inner_text('#tutorialText'))
+        if '--reload' in sys.argv and step in (1,2,3,4,5,6,7,8,9,10) and not selector.startswith('#dialog [data-practice-modal]'):
+            recover(step)
         p.locator(selector).first.tap()
         if step in (0,1,4,10):
             times[{0:'choice',1:'summon',4:'merge',10:'joker'}[step]] = round(p.evaluate('performance.now()'))
@@ -76,6 +92,7 @@ def check(browser, url, w, h, drag, first, second, expected):
     assert p.evaluate('i=>player.board[i]?.uid', target) == uid
     assert '이동 완료' in p.inner_text('#tutorialText')
     assert not p.locator(marked).count()
+    if '--reload' in sys.argv:recover(11)
     if expected == 'gJelly':
         p.wait_for_selector('#dialog .primary:visible',timeout=30000)
         assert p.evaluate('player.time>=12 && player.kills>0')
@@ -109,6 +126,10 @@ if __name__ == '__main__':
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which('chromium'))
             url = sys.argv[1] if len(sys.argv)>1 else f'http://127.0.0.1:{server.server_port}/'
+            if '--reload' in sys.argv:
+                check(browser,url,568,320,False,'eggRice','eggRice','gCloud')
+                browser.close()
+                raise SystemExit(0)
             check(browser,url,844,390,False,'omelet','omelet','gJelly')
             check(browser,url,667,375,True,'eggRice','eggRice','gCloud')
             check(browser,url,568,320,False,'eggRice','eggRice','gCloud')
