@@ -1,0 +1,109 @@
+"""Disposable mobile touch session. No live checkout, account or store transactions."""
+from pathlib import Path
+from shutil import which
+import sys
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=which('chromium'))
+    p=b.new_page(viewport=dict(width=844,height=390),has_touch=True,reduced_motion='reduce')
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    def shot(name):
+        if len(sys.argv)>2:
+            p.screenshot(path=Path(sys.argv[2])/f'{name}.png')
+    def load():
+        p.goto(sys.argv[1],timeout=45000)
+        p.wait_for_selector('#boot',state='detached',timeout=30000)
+        assert p.inner_text('#liveBuildMarker')==p.text_content('.top .tag')
+        if p.locator('#guest').is_visible():p.tap('#guest')
+        p.wait_for_selector('#shopOpen',timeout=8000)
+    p.set_default_timeout(6000)
+    load()
+    shot('lobby')
+    p.tap('#shopOpen')
+    shot('store')
+    for w,h in [(844,390),(568,320),(915,412)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        p.tap('#themeOpen')
+        assert p.locator('#themeList button').count()==7
+        for i in range(7):
+            choice=p.locator('#themeList button').nth(i)
+            choice.tap()
+            assert choice.get_attribute('aria-pressed')=='true'
+        assert p.evaluate("document.body.dataset.restUi==='house'&&document.querySelector('#terrace').dataset.restUi==='monte'")
+        assert p.evaluate("""()=>['#terrace','#themeList','#themeWear','#themeCancel'].every(sel=>{
+          const el=document.querySelector(sel),r=el.getBoundingClientRect();
+          return el.scrollWidth<=el.clientWidth+1&&r.right<=innerWidth+1&&r.left>=0
+        })"""),w
+        shot('palette-'+str(w))
+        p.tap('#themeCancel')
+        assert p.evaluate("document.body.dataset.restMap==='house'")
+    p.set_viewport_size(dict(width=375,height=812))
+    p.tap('#themeOpen')
+    p.tap('[data-theme=paris]')
+    shot('portrait-palette')
+    p.tap('#themeCancel')
+    p.tap('#store form button')
+    p.tap('#portraitStore')
+    p.fill('#shopSearch','황금 재료')
+    p.tap('.shopDetails')
+    p.tap('#shopDetail button:last-child')
+    shot('portrait-shop')
+    p.tap('#store form button')
+    p.set_viewport_size(dict(width=915,height=412))
+    p.tap('#shopOpen')
+    p.tap('#themeOpen')
+    p.select_option('#themeScope','map')
+    p.tap('[data-theme=tuscany]')
+    p.select_option('#themeScope','ui')
+    p.tap('[data-theme=monte]')
+    p.tap('#themeWear')
+    assert p.evaluate("document.body.dataset.restMap==='tuscany'&&document.body.dataset.restUi==='monte'")
+    p.fill('#shopSearch','황금 재료')
+    p.tap('.shopWish')
+    p.tap('.shopDetails')
+    assert '실제 결제' in p.inner_text('#shopDetail')
+    p.tap('#shopDetail button:last-child')
+    p.tap('button[aria-label="황금 재료 카드 체험 구매"]')
+    p.tap('#cancelBuy')
+    assert '300' in p.inner_text('#cashBalance')
+    p.tap('button[aria-label="황금 재료 카드 체험 구매"]')
+    p.tap('#confirmEquip')
+    assert p.evaluate("document.body.dataset.cardsSkin==='honey'") and p.inner_text('#cashBalance').startswith('100')
+    p.fill('#shopSearch','꿀단지')
+    p.tap('.shopWish')
+    p.fill('#shopSearch','')
+    for cat in ['theme','featured','owned','hero','skill','accessory','utility','bundle','money','free','gift']:
+        p.select_option('#shopCategory',cat)
+        assert p.locator('#shelf article').count(),cat
+    load()
+    assert p.evaluate("document.body.dataset.restMap==='tuscany'&&document.body.dataset.restUi==='monte'&&!document.body.dataset.cardsSkin")
+    p.tap('#shopOpen')
+    p.tap('#shopWishes')
+    assert p.locator('#shelf article').count()==2
+    shot('wishlist')
+    p.tap('#store form button')
+    p.evaluate("beginGame('solo');if(modal)close();playing=false;render()")
+    def state():
+        return p.evaluate("""()=>[player.seed,player.coins,player.time,...[...document.querySelectorAll('#field,#grid .cell')].map(n=>{
+          const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]
+        })]""")
+    before=state()
+    assert len(before)==24
+    shot('equipped')
+    p.evaluate("$('shopOpen').click()")
+    p.tap('#themeOpen')
+    p.tap('#themeReset')
+    p.tap('#themeWear')
+    p.tap('#store form button')
+    assert state()==before
+    assert p.evaluate("document.body.dataset.restMap==='house'&&document.body.dataset.restUi==='house'")
+    shot('restored')
+    p.evaluate("localStorage.setItem('nyamnyam.play.restaurant.v1',JSON.stringify({ui:'unknown',map:'legacy'}))")
+    load()
+    assert p.evaluate("document.body.dataset.restMap==='house'&&document.body.dataset.restUi==='house'")
+    assert not errors,errors
+    print('PASS theme preview, map and UI, restore, wishlist, trial, 20 cells unchanged')
+    b.close()

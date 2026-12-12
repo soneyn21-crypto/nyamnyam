@@ -1,0 +1,64 @@
+/* Separate, non-interactive light layer. Never transform, replace or resize the playing surface. */
+body[data-rest-map] .mapViewport :is(#field,#rivalField)::after,
+#terrace .themeScene::after {
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;
+ background:linear-gradient(135deg,var(--terrace-light),transparent 62%),
+ radial-gradient(ellipse at center,transparent 47%,var(--terrace-shade) 100%);
+}
+#store .sheetHead>#themeOpen{grid-area:1/1;color:var(--rest-cream);background:var(--rest-green);border-radius:9px}
+#store .sheetHead>form{grid-area:1/3}
+#terrace{width:min(760px,96vw);max-height:94dvh;padding:12px 15px;box-sizing:border-box;border:1px solid var(--rest-brass);background:var(--rest-cream);color:var(--rest-wood);border-radius:16px;overflow:hidden;font:15px/1.35 Kitchen,sans-serif}
+#terrace[open]{display:flex;flex-direction:column;gap:8px}
+#terrace::backdrop{background:#281b17a1}
+#terrace :is(header,footer),#terrace label{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#terrace h2{margin:0;font-size:20px}
+#terrace :is(button,select){font:inherit;text-shadow:none;min-height:42px;box-sizing:border-box;border-radius:9px;border:1px solid var(--rest-brass);color:var(--rest-wood);background:#fffaf0;padding:5px 10px;box-shadow:none}
+#terrace button:active{filter:brightness(.90)}
+#terrace button:focus-visible{outline:3px solid var(--rest-wine);outline-offset:-3px}
+#terrace footer button{flex:1}
+#terrace #themeWear,#terrace [aria-pressed=true]{background:var(--rest-green);color:white}
+#terrace #themeWear:disabled{opacity:.6}
+#terrace .themeBody{min-height:0;display:grid;grid-template-columns:40% 1fr;gap:12px}
+#terrace .themeChoices{overflow:auto;min-height:0;padding-right:3px;overscroll-behavior:contain}
+#terrace .themeExample{display:flex;flex-direction:column;border-radius:11px;overflow:hidden;min-height:0;background:var(--rest-wood);padding:6px;gap:5px}
+#terrace .themeScene{position:relative;flex:1;min-height:0;border-radius:7px;isolation:isolate;background:#718353 url(field-orchard.webp) center/cover}
+#terrace .themeScene span{position:absolute;bottom:4px;left:4px;font-size:13px;color:white;background:var(--rest-wood);padding:3px 7px;border-radius:6px}
+#terrace .themeMenu{display:grid;gap:4px;grid-template-columns:1fr 1fr;text-align:center}
+#terrace .themeMenu>*{padding:6px;border-radius:6px}
+#terrace .themeMenu b{grid-column:1/-1;background:var(--rest-cream)}
+#terrace .themeMenu span{background:var(--rest-green);color:white}
+#terrace .themeMenu span:last-child{background:var(--rest-wine)}
+#themeList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:7px 0}
+#terrace #themeList button{display:flex;align-items:center;gap:5px;text-align:left;padding:4px 6px;font-size:14px;word-break:keep-all}
+#themeList i{display:inline-block;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid var(--rest-brass)}
+#terrace p{font-size:13px;word-break:keep-all;margin:6px 0}
+#themeStatus{font-size:14px;text-align:center}
+@media(max-height:430px){
+ #terrace[open]{padding:6px 10px;gap:4px}
+ #terrace .themeMenu b{display:none}
+ #terrace .themeBody{grid-template-columns:34% 1fr}
+ #terrace #themeList button{font-size:13px}
+}
+@media(orientation:portrait){
+ #terrace .themeBody{grid-template-columns:1fr;grid-template-rows:min(24dvh,200px) minmax(0,1fr)}
+ #terrace .themeMenu b{display:none}
+}
+#portraitStore{display:none}
+@media(orientation:portrait){
+ body:has(#homeScreen:not([hidden])):not(:has(#boot,dialog[open],#overlay:not([hidden]))) #portraitStore{
+  display:block;align-self:start;min-height:48px;background:var(--rest-green);color:white;
+  font:16px Kitchen,sans-serif;border:1px solid var(--rest-brass);border-radius:10px;padding:10px 16px
+ }
+ body #rotateNotice{background:var(--rest-cream);color:var(--rest-wood);font-family:Kitchen,sans-serif;align-content:center;gap:20px}
+ body>:is(#store,#buySheet,#shopDemo,#shopDetail)[open]{display:block!important}
+ body>#terrace[open]{display:flex!important}
+ body:has(#store[open]) #rotateNotice{visibility:hidden}
+ body>:is(#store,#buySheet,#shopDemo,#shopDetail,#terrace)[open]::backdrop{background:#281b17a1;pointer-events:auto}
+ body #store{padding:10px;max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ body #store .sheetHead{position:sticky;top:-10px;z-index:3;background:var(--rest-cream);padding-block:6px}
+ body #store .sheetHead h2{font-size:18px}
+ body #store .shopTabs button{font-size:14px}
+ body #store #shelf{grid-template-columns:1fr}
+ body #store #shelf article button{white-space:normal;word-break:keep-all}
+ body #terrace #themeList button{font-size:13px;min-height:44px}
+}

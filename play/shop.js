@@ -18,24 +18,151 @@
   function tryPreview(item){endPreview();preview=item;document.body.dataset[item.group+'Skin']=item.id;status(item.name+' 무료 미리 착용 · 구매하지 않아도 확인할 수 있어요.');renderShop();}
   const money=(value,key)=>value.toLocaleString('ko-KR')+' '+currencyName[key];
   function status(message){el('shopStatus').textContent=message}
+  // A wish is only a preference. No currency, inventory, or receipt is restored from it.
+  const wishKey='nyamnyam.play.shop.wishes.v1';
+  const categoryNames={all:'전체 검색',featured:'추천',owned:'보유 외형',theme:'테마·맵·카드',tool:'조리 도구',
+    hero:'캐릭터·영웅',skill:'스킬·연출',accessory:'날개·탈것·펫',utility:'편의권',bundle:'패키지',
+    money:'재화',free:'무료 보상',gift:'선물'};
+  const guideGroups={diamonds:'money',starter:'bundle',growth:'bundle',honey:'utility',pass:'utility',
+    unitSkin:'hero',mapSkin:'theme',damageSkin:'skill',basketSkin:'theme',rankSkin:'skill',mythic:'hero',
+    adfree:'utility',speed:'utility',preset:'utility',vip:'utility',gift:'gift',event:'bundle'};
+  for(const i of items)i.category=i.group==='tool'?'tool':'theme';
+  function guideItems(){
+    const guide=collectionLab.catalog.map(p=>({
+      id:'guide-'+p.id,name:p.name,category:guideGroups[p.id]||'bundle',
+      detail:p.id==='speed'?'1·2배속 무료 · 3배속은 24시간 체험 가능 여부를 확인하세요.':
+        p.id==='gift'?'선물 전송은 지원하지 않아요.':p.mock?(collectionLab.state.owned[p.id]?'무료 체험 소장 중':'무료 체험 소장권'):'판매 전 · '+p.desc,
+      action:p.id==='speed'||p.mock?'homePaid':null
+    }));
+    return [
+      {id:'freeTokens',name:'장보기 토큰 20개',detail:collectionLab.state.usedFree?'이미 받은 보상이에요.':'무료 1회 · 장보기에서 직접 받으세요.',
+        category:'free',action:collectionLab.state.usedFree?null:'collectionOpen'},
+      ...guide,
+      {id:'accessories',name:'날개·탈것·펫',category:'accessory',detail:'외형 컬렉션 준비 중 · 현재 판매하지 않아요.'}
+    ];
+  }
+  const filters=document.createElement('div');
+  filters.id='shopFilters';
+  filters.innerHTML='<input id="shopSearch" type="search" maxlength="48" placeholder="상품 검색" aria-label="상품 검색">'+
+    '<select id="shopCategory" aria-label="상품 분류"></select><button type="button" id="shopWishes" aria-label="찜한 상품만 보기"></button>';
+  el('wearing').before(filters);
+  const search=el('shopSearch'),category=el('shopCategory'),wishesButton=el('shopWishes');
+  for(const [key,name] of Object.entries(categoryNames))category.add(new Option(name,key));
+  const wishes=new Set();
+  let wishesOnly=false;
+  const known=new Set([...items,...guideItems()].map(i=>i.id));
+  try{
+    const saved=JSON.parse(localStorage.getItem(wishKey));
+    if(Array.isArray(saved))for(const id of saved)if(known.has(id))wishes.add(id);
+  }catch{}
+  const browsing=()=>category.value!=='all'||!!search.value.trim()||wishesOnly;
+  function filter(){if(pending)return;endPreview();renderShop();status('골드 또는 캐시 탭을 누르면 검색 조건이 초기화돼요.')}
+  search.oninput=category.onchange=filter;
+  wishesButton.onclick=()=>{if(pending)return;wishesOnly=!wishesOnly;filter()};
+  const detail=document.createElement('dialog');
+  detail.id='shopDetail';detail.setAttribute('aria-labelledby','shopDetailName');
+  document.body.append(detail);
+  function openDetails(item){
+    detail.replaceChildren();
+    const title=document.createElement('h2'),description=document.createElement('p'),policy=document.createElement('p');
+    title.id='shopDetailName';title.textContent=item.name;
+    description.textContent=item.detail;
+    if(item.currency){
+      policy.textContent='외형 1종 · 체험 '+money(item.price,item.currency)+' · 1회 소장 · 같은 종류는 한 개만 장착해요. 새로고침하면 체험 잔액과 상품이 초기화돼요. 전투 능력은 그대로예요.';
+    }else if(item.id==='guide-gift'){
+      policy.textContent='수신자 확인과 중복 보유 검사, 취소·환불 처리가 마련되기 전까지 선물할 수 없어요.';
+    }else if(item.id==='freeTokens'){
+      policy.textContent='장보기에서 한 번만 받는 무료 보상이에요. 체험 상점 잔액과 별개예요.';
+    }else if(item.action==='homePaid'){
+      policy.textContent=item.id==='guide-speed'?'기간권과 영구권은 판매하지 않아요. AI 대전은 양쪽에 같은 시간이 흘러요.':'무료 체험용 기록만 남아요. 실제 상품이나 유료 권리는 지급되지 않아요.';
+    }else{
+      policy.textContent='구성·가격·기간과 중복 보유 조건은 미정이에요. 구매하거나 선물할 수 없어요.';
+    }
+    const payment=document.createElement('small');
+    payment.textContent='실제 결제와 청구가 없어 환불할 금액도 없어요.';
+    detail.append(title,description,policy,payment);
+    if(item.action){
+      const go=document.createElement('button');
+      go.textContent=item.action==='homePaid'?'체험 안내 열기':'장보기로 이동';
+      go.onclick=()=>{
+        if(!go.isConnected||!detail.open||!el('store').open)return;
+        if(matchMedia('(orientation:portrait)').matches){description.textContent='가로 화면으로 돌린 후 이용해 주세요.';return}
+        if(el('homeScreen').hidden||el('playMenu').hidden){description.textContent='로비 입장 후 이용해 주세요.';return}
+        detail.close();endPreview();el('store').close();el(item.action).click();
+      };
+      detail.append(go);
+    }
+    const back=document.createElement('button');back.textContent='닫기';back.onclick=()=>detail.close();
+    detail.append(back);detail.showModal();
+  }
+  function toolsFor(item){
+    const row=document.createElement('div'),wish=document.createElement('button'),info=document.createElement('button');
+    row.className='shopItemTools';wish.className='shopWish';info.className='shopDetails';
+    function paintWish(){
+      const liked=wishes.has(item.id);
+      wish.textContent=liked?'찜 해제':'찜';
+      wish.setAttribute('aria-pressed',String(liked));
+      wish.setAttribute('aria-label',item.name+' '+wish.textContent);
+    }
+    paintWish();
+    wish.onclick=()=>{
+      if(!wish.isConnected||pending||!el('store').open)return;
+      if(wishes.has(item.id))wishes.delete(item.id);else wishes.add(item.id);
+      try{localStorage.setItem(wishKey,JSON.stringify([...wishes]));status('찜 목록을 이 기기에 저장했어요.')}
+      catch{status('기기 저장 제한으로 이번 실행에만 찜 목록이 유지돼요.')}
+      if(wishesOnly){endPreview();renderShop();wishesButton.focus()}
+      else{paintWish();wishesButton.textContent='찜 '+wishes.size}
+    };
+    info.textContent='상세';info.setAttribute('aria-label',item.name+' 상세');
+    info.onclick=()=>{if(info.isConnected&&el('store').open&&!pending)openDetails(item)};
+    row.append(info,wish);return row;
+  }
   function renderShop(){
     for(const key of ['gold','cash']){
-      el(key+'Tab').setAttribute('aria-pressed',String(key===tab));
+      el(key+'Tab').setAttribute('aria-pressed',String(key===tab && !browsing()));
       el(key+'Balance').textContent=money(credits[key],key);
     }
     el('topUp').textContent='체험 '+money(500,tab)+' 받기';
     const worn=items.filter(x=>equipped[x.group]===x.id).map(x=>x.name);
     el('wearing').textContent='현재 장착 · '+(worn.join(' / ')||'기본 외형');
     const shelf=el('shelf');shelf.replaceChildren();
-    for(const item of items.filter(x=>x.currency===tab)){
+    const query=search.value.trim().toLocaleLowerCase();
+    const matches=[...items,...guideItems()].filter(item=>{
+      if(!browsing())return item.currency===tab;
+      if(wishesOnly&&!wishes.has(item.id))return false;
+      if(category.value==='owned'&&!owned.has(item.id))return false;
+      if(category.value==='featured'&&!['pan','honey','garden','freeTokens','guide-speed'].includes(item.id))return false;
+      if(!['all','owned','featured'].includes(category.value)&&category.value!==item.category)return false;
+      return [item.name,item.detail,categoryNames[item.category]].join(' ').toLocaleLowerCase().includes(query);
+    });
+    wishesButton.setAttribute('aria-pressed',String(wishesOnly));
+    wishesButton.textContent='찜 '+wishes.size;
+    if(!matches.length){
+      const empty=document.createElement('p');
+      empty.className='shopEmpty';
+      empty.textContent=wishesOnly&&!wishes.size?'상품의 찜 버튼으로 관심 목록을 만들어요.':'조건에 맞는 상품이 없어요.';
+      shelf.append(empty);
+    }
+    for(const item of matches){
+      const currency=item.currency;
+      if(!currency){
+        const card=document.createElement('article');
+        card.className='shopGuide';
+        const name=document.createElement('b'),text=document.createElement('small');
+        name.textContent=item.name;
+        text.textContent=item.detail;
+        card.append(name,text,toolsFor(item));
+        shelf.append(card);
+        continue;
+      }
       const active=equipped[item.group]===item.id,have=owned.has(item.id),trying=preview?.id===item.id;
       const card=document.createElement('article');
-      card.innerHTML='<div class="productArt">'+item.art+'</div><b>'+item.name+'</b><small>'+item.detail+'</small><span>'+(active?'장착 중':have?'보유 · 미장착':'미리보기 · '+money(item.price,tab))+'</span>';
+      card.innerHTML='<div class="productArt">'+item.art+'</div><b>'+item.name+'</b><small>'+item.detail+'</small><span>'+(active?'장착 중':have?'보유 · 미장착':'미리보기 · '+money(item.price,currency))+'</span>';
       const b=document.createElement('button');
-      b.textContent=active?'장착 해제':have?'장착':credits[tab]<item.price?money(item.price-credits[tab],tab)+' 부족':'체험 구매';
+      b.textContent=active?'장착 해제':have?'장착':credits[currency]<item.price?money(item.price-credits[currency],currency)+' 부족':'체험 구매';
       b.setAttribute('aria-label',item.name+' '+b.textContent);
       b.onclick=()=>{
-        if(!b.isConnected||!el('store').open||pending||item.currency!==tab)return;
+        if(!b.isConnected||!el('store').open||pending||!items.includes(item))return;
         endPreview();
         if(owned.has(item.id)){
           const remove=equipped[item.group]===item.id;
@@ -44,17 +171,18 @@
           status(item.name+(remove?' 장착을 해제했어요.':' 장착 완료. 전투에 바로 반영됩니다.'));
           renderShop();return;
         }
-        if(credits[tab]<item.price){
-          status(money(item.price-credits[tab],tab)+' 부족합니다. 무료 체험 잔액을 받아 주세요.');
+        if(credits[currency]<item.price){
+          tab=currency;renderShop();
+          status(money(item.price-credits[currency],currency)+' 부족합니다. 무료 체험 잔액을 받아 주세요.');
           el('topUp').focus();return;
         }
         pending={item};
         const request=pending;
         el('confirmName').textContent=item.name;
-        el('confirmCost').textContent=money(item.price,tab)+' 사용 · 구매 후 '+money(credits[tab]-item.price,tab);
+        el('confirmCost').textContent=money(item.price,currency)+' 사용 · 구매 후 '+money(credits[currency]-item.price,currency);
         const purchase=wear=>{
-          if(!el('store').open||!el('buySheet').open||pending!==request||owned.has(item.id)||item.currency!==tab||credits[tab]<item.price)return;
-          credits[tab]-=item.price;owned.add(item.id);pending=null;
+          if(!el('store').open||!el('buySheet').open||pending!==request||owned.has(item.id)||!items.includes(item)||credits[currency]<item.price)return;
+          credits[currency]-=item.price;owned.add(item.id);pending=null;
           if(wear){equipped[item.group]=item.id;document.body.dataset[item.group+'Skin']=item.id}
           el('buySheet').close();renderShop();status(item.name+(wear?' 구매와 장착을 완료했어요.':' 구매 완료. 장착을 눌러 적용하세요.'));
         };
@@ -62,11 +190,11 @@
         el('confirmEquip').onclick=()=>purchase(true);
         el('buySheet').showModal();
       };
-      const trial=document.createElement('button');trial.type='button';trial.textContent=trying?'미리 착용 종료':'무료 미리 착용';trial.setAttribute('aria-pressed',String(trying));trial.onclick=()=>{if(pending)return;if(trying){endPreview();renderShop();status('기존 외형으로 복원했어요.')}else tryPreview(item)};const demoButton=document.createElement('button');demoButton.type='button';demoButton.textContent='전투 외형 보기';demoButton.onclick=()=>{if(!pending)showDemo(item)};card.append(trial,demoButton,b);shelf.append(card);
+      const trial=document.createElement('button');trial.type='button';trial.textContent=trying?'미리 착용 종료':'무료 미리 착용';trial.setAttribute('aria-pressed',String(trying));trial.onclick=()=>{if(pending||!trial.isConnected||!el('store').open)return;if(trying){endPreview();renderShop();status('기존 외형으로 복원했어요.')}else tryPreview(item)};const demoButton=document.createElement('button');demoButton.type='button';demoButton.textContent='전투 외형 보기';demoButton.onclick=()=>{if(!pending&&demoButton.isConnected&&el('store').open)showDemo(item)};card.append(toolsFor(item),trial,demoButton,b);shelf.append(card);
     }
   }
   // Isolated animated preview: no live match, reward, currency or save mutation.
-  const demo=document.createElement('dialog');demo.setAttribute('aria-label','외형 전투 미리보기');
+  const demo=document.createElement('dialog');demo.id='shopDemo';demo.setAttribute('aria-label','외형 전투 미리보기');
   Object.assign(demo.style,{width:'min(92vw,680px)',maxHeight:'90dvh',padding:'12px',borderRadius:'14px'});
   document.body.append(demo);
   function showDemo(item){
@@ -88,8 +216,8 @@
   el('buySheet').onclose=()=>{if(!el('buySheet').open)pending=null};
   el('buySheet').addEventListener('cancel',()=>{pending=null});
   el('cancelBuy').onclick=cancelPurchase;
-  el('store').addEventListener('close',()=>{if(!el('store').open){endPreview();cancelPurchase()}});
+  el('store').addEventListener('close',()=>{if(!el('store').open){endPreview();cancelPurchase();if(detail.open)detail.close();if(demo.open)demo.close()}});
   el('shopOpen').onclick=()=>{if(el('store').open)return;cancelPurchase();renderShop();status('무료 체험 상점 · 실제 결제 없음 · 현재 잔액은 상단에서 확인하세요.');el('store').showModal()};
-  for(const key of ['gold','cash'])el(key+'Tab').onclick=()=>{if(pending)return;endPreview();tab=key;renderShop();status('같은 종류의 외형은 하나만 장착됩니다.')};
+  for(const key of ['gold','cash'])el(key+'Tab').onclick=()=>{if(pending)return;endPreview();search.value='';category.value='all';wishesOnly=false;tab=key;renderShop();status('같은 종류의 외형은 하나만 장착됩니다.')};
   el('topUp').onclick=()=>{if(!el('store').open||pending)return;credits[tab]+=500;renderShop();status(money(500,tab)+' 무료 지급 완료.')};
 })();
