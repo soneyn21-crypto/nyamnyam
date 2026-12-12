@@ -139,6 +139,33 @@ window.pantryForecast=(s,plan)=>{
  }
  return visit(plan.missing,plan.hold.length,s.coins,0);
 };
+// Explain why an otherwise legal target action is not offered. Never relax
+// a user's hold or grant resources on the actual battle state.
+window.pantryBlocker=(s,r)=>{
+ const missing=recipeDeficit(r,s.hand);
+ if(!missing.length||missing.length>2)return '';
+ const funded={...s,coins:Infinity};
+ const next=pantryAdvice(funded,r);
+ if(next){
+  const trade=next.methods.includes(0)?exchangeCost(s,0):Infinity;
+  const spin=next.odds?next.cost:Infinity;
+  const price=Math.min(trade,spin);
+  if(!Number.isFinite(price)||price<=s.coins)return '';
+  const label=trade<=spin?'목표 교환':next.hold.length+'칸 고정 후 다시 돌리기';
+  return label+' · '+price+'코인 중 '+Math.ceil(price-s.coins)+' 부족';
+ }
+ if(!s.hold.length)return '';
+ // Prefer the fewest unlocks. Show only changes that enable an action now.
+ const candidates=[];
+ for(let mask=1;mask<(1<<s.hold.length);mask++){
+  const release=s.hold.filter((_,i)=>mask&(1<<i));
+  const hold=s.hold.filter(i=>!release.includes(i));
+  const option=pantryAdvice({...s,hold},r);
+  if(option)candidates.push({release,trade:option.methods.length>0});
+ }
+ const best=candidates.sort((a,b)=>a.release.length-b.release.length||Number(b.trade)-Number(a.trade))[0];
+ return best?best.release.map(i=>i+1).join('·')+'번 고정 해제 시 '+(best.trade?'목표 교환 가능':'목표 다시 돌리기 가능'):'';
+};
 window.paintPantryAdvice=(box,s)=>{
  const r=pantryGoalRecipe(s.ingredientDeck,pinned);
  if(!r)return false;
@@ -146,7 +173,17 @@ window.paintPantryAdvice=(box,s)=>{
    canReroll(s),s.rerollCount,Math.min(s.coins,Math.max(...HOLD_COST)+6),s.status,battleGoal(s)?.id]);
  if(box._exchangeOwner===s&&box._exchangeKey===key&&box._adviceHand===s.hand)return true;
  const plan=pantryAdvice(s,r);
- if(!plan)return false;
+ if(!plan){
+  const text=pantryBlocker(s,r);
+  if(!text)return false;
+  const note=document.createElement('div');
+  note.className='pantryBlocker';
+  note.setAttribute('role','status');
+  note.textContent=text;
+  box.hidden=false;box._adviceHand=s.hand;box._exchangeOwner=s;box._exchangeKey=key;
+  box.replaceChildren(note);
+  return true;
+ }
  const {methods,slot,missing,hold,cost,odds}=plan;
  const pay=t=>t===-1?'만능 재료 1장':t?exchangeLabel(s,t)+' 1장':exchangeCost(s,t)+'코인';
  const spin='다시 돌리기 '+(100*odds).toFixed(2)+'% · '+cost+'코인'+(s.rerollCoupon?' + 할인권':'');

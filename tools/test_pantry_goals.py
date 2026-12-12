@@ -95,6 +95,30 @@ with sync_playwright() as pw:
       });
     }"""))
     p.set_viewport_size(dict(width=568,height=320))
+    p.evaluate("""()=>{
+        const s=player;
+        s.coins=4;s.exchangeCoupon=0;s.joker=null;
+        render();
+    }""")
+    assert '5 부족' in p.inner_text('.pantryBlocker')
+    if out:p.screenshot(path=out/'short.png')
+    p.evaluate("""()=>{
+        const s=player;
+        s.hand=dish(pinned).need.slice();s.hand[0]=s.hand[1];
+        s.coins=1;s.hold=[];render();
+    }""")
+    assert '목표 교환 · 3코인 중 2 부족' in p.inner_text('.pantryBlocker')
+    p.evaluate("""()=>{
+        const s=player;
+        s.hand=dish(pinned).need.slice();s.hand[4]=s.hand[0];
+        s.coins=20;s.hold=[0,4];s.exchangeCoupon=3;s.joker='wild';render();
+    }""")
+    assert '고정 해제 시 목표 교환 가능' in p.inner_text('.pantryBlocker')
+    if out:p.screenshot(path=out/'held.png')
+    assert p.evaluate('[player.coins,player.exchangeCoupon,player.joker,player.hand]')==before
+    assert p.evaluate('player.hold')==[0,4]
+    p.evaluate('player.hold=[0];render()')
+    print('PASS goal blockers')
     p.locator('.pantryAdvice').wait_for()
     if out:p.screenshot(path=out/'advice.png')
     p.tap('.pantryAdvice')
