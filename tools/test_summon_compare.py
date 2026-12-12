@@ -5,6 +5,58 @@ import sys
 from playwright.sync_api import sync_playwright
 
 
+def check_roles(p,width,height):
+    p.set_viewport_size(dict(width=width,height=height))
+    for skip in (False,True):
+        result=p.evaluate("""skip=>{
+          if(modal)close();reset();playing=false;skipMerge=skip;guardianGoal=null;
+          const s=player;s.cooks=2;
+          const a=dish('onionRoast'),b=dish('steak');
+          s.board[0]=makeUnit(a,2,0);s.board[1]=makeUnit(b,2,0);
+          const q=preview(s,0,1);
+          const loss=mergeRoleLoss(s,0,1,q);
+          if(mergeRoleLoss(s,0,1,{...q,hidden:true}))throw Error('hidden');
+          s.board[2]=makeUnit(a,2,0);
+          if(mergeRoleLoss(s,0,1,q))throw Error('duplicate');
+          s.board[2]=null;
+          if(mergeRoleLoss(s,0,1,a))throw Error('retained');
+          s.board[1]=makeUnit(dish('tomatoSoup'),2,0);
+          if(mergeRoleLoss(s,0,1,b)!=='방어 무시·광역 역할 사라짐')throw Error('two roles');
+          s.board[1]=makeUnit(b,2,0);
+          render();
+          return [loss,q.id];
+        }""",skip)
+        assert result and result[0]=='방어 무시 역할 사라짐',result
+        if skip:
+            now=p.locator('.directMergeNow')
+            assert result[0] in now.inner_text()
+            assert now.evaluate('b=>b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1')
+            now.tap()
+        else:
+            p.tap('#suggestPairs .quickMergeBest')
+            assert result[0] in p.locator('.mergePickChoice .roleLoss').inner_text()
+            p.tap('.mergePickChoice')
+            assert result[0] in p.locator('#dialog .roleLoss').inner_text()
+            assert not p.evaluate('player.merges')
+            if len(sys.argv)>2:
+                p.screenshot(path=Path(sys.argv[2])/f'role-loss-{width}.png')
+            p.tap('#dialog .primary')
+        assert p.evaluate("id=>player.merges===1&&player.board.some(u=>u?.id===id)",result[1])
+    assert p.evaluate("""()=>{
+      if(modal)close();reset();playing=false;skipMerge=false;player.cooks=3;
+      ['onionRoast','tomatoSoup','grilledFish'].forEach((id,i)=>player.board[i]=makeUnit(dish(id),2,0));
+      render();openMergeSuggestions(player);
+      const options=$('dialog').querySelector('.options');
+      return options.querySelectorAll('.roleLoss').length===3&&
+        [...options.children,options].every(n=>n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1);
+    }""")
+    if len(sys.argv)>2:
+        p.screenshot(path=Path(sys.argv[2])/f'role-compare-{width}.png')
+    p.tap('#dialog .wide')
+    assert p.evaluate('!modal&&!player.merges&&player.board.filter(Boolean).length===3')
+    print('PASS merge role loss',width,flush=True)
+
+
 def check(p,width,height):
     p.set_viewport_size({'width':width,'height':height})
     for i in range(4):
@@ -57,5 +109,6 @@ if __name__=='__main__':
         p.set_default_timeout(5000)
         for size in ((568,320),(844,390),(1280,720)):
             check(p,*size)
+            check_roles(p,*size)
         assert not errors,errors
         b.close()
