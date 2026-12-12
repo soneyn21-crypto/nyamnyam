@@ -84,6 +84,26 @@ with sync_playwright() as pw:
             if len(sys.argv)>2:p.screenshot(path=Path(sys.argv[2])/f'retry-{lab}-{w}.png')
             p.locator('#dialog .options button').filter(has_text='다시 하기').tap()
             assert p.evaluate("player.status==='live'&&!modal&&!battleAdvice(player)")
+            name=p.evaluate("""()=>{
+              reset();playing=false;const s=player;
+              s.cooks=1;s.wave=5;s.time=210;s.bossSpawn=true;s.bossKills=1;
+              for(const hp of [800.25,400.5,0]){
+                spawn(s,'armor');s.enemies.at(-1).hp=hp;
+              }
+              spawn(s,'fast');
+              s.status='lost';
+              if(!battleAdvice(s).includes('체력 합계 1,201'))throw Error('missing total');
+              s.board[0]=makeUnit(dish('onionRoast'),1,0);
+              finish();return foodMonsterName('onionRoast',1);
+            }""")
+            advice.scroll_into_view_if_needed()
+            text=advice.inner_text()
+            assert all(k in text for k in ('방어형 2마리','체력 합계 1,201',name,'한 마리 남겨')),text
+            assert advice.evaluate('n=>n.scrollWidth<=n.clientWidth+1')
+            if len(sys.argv)>2:p.screenshot(path=Path(sys.argv[2])/f'armor-retry-{lab}-{w}.png')
+            p.locator('#dialog .options button').filter(has_text='다시 하기').tap()
+            assert p.evaluate("player.status==='live'&&!modal&&!battleAdvice(player)")
+            print('PASS armor retry',lab,w,name)
         print('PASS retry recipes',lab,counts,tip)
     assert not errors,errors
     browser.close()
