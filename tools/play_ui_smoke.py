@@ -60,8 +60,12 @@ def check_screen(browser, w, h):
             const name = label.querySelector('span');
             const previous = name.textContent;
             name.textContent = '판타지 뿌리';
+            const mark = label.parentElement.querySelector('.slotMark');
+            const text = document.createRange();
+            text.selectNodeContents(name);
             const visible = label.scrollWidth <= label.clientWidth + 1 &&
-                /[♣♥♦♠] [0-9]+$/.test(label.textContent);
+                text.getBoundingClientRect().width <= label.clientWidth + 1 &&
+                mark && /^[♣♥♦♠][0-9]+$/.test(mark.textContent);
             name.textContent = previous;
             return visible;
         });

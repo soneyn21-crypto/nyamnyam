@@ -109,3 +109,43 @@ test('newer primary wins and the exit candidate cannot override a verified backu
  records.set(pending,JSON.stringify({version:1,key,base:'12',next:'13'}));
  assert.equal(open().getItem(key),'13');
 });
+
+function tabLedger(storage,sessionStorage,type='reload',wasDiscarded=false){
+ const env={sessionStorage,document:{wasDiscarded},performance:{getEntriesByType:()=>[{type}]}};
+ return new Function('globalThis',source+';return recoverableLedger')(env)(storage,key,validate);
+}
+test('background drafts apply only to a reload or discarded tab with a matching base',()=>{
+ const {storage,records}=setup();
+ const next=JSON.stringify({version:1,key,base:'10',next:'11'});
+ const tab={getItem:()=>next};
+ assert.equal(tabLedger(storage,tab,'navigate').getItem(key),'10');
+ assert.equal(tabLedger(storage,tab,'navigate',true).getItem(key),'11');
+ const a=tabLedger(storage,tab);
+ assert.equal(a.getItem(key),'11');
+ assert.equal(a.pending,true);
+ records.set(key,'12');
+ assert.throws(()=>a.setItem(key,'11'),/Concurrent/);
+ assert.equal(a.getItem(key),'12');
+ assert.equal(a.pending,false);
+});
+
+test('broken or disabled session storage cannot block the primary ledger',()=>{
+ for(const tab of [{getItem:()=>'{bad'},{getItem:()=>{throw Error('not allowed')}},
+                   {getItem:()=>JSON.stringify({version:1,key,base:'10',next:'false'})}]){
+  const {storage,records}=setup();
+  storage.fault=null;
+  const a=tabLedger(storage,tab);
+  assert.equal(a.getItem(key),'10');
+  a.setItem(key,'12');
+  assert.equal(records.get(key),'12');
+ }
+});
+
+test('a shared recovery record takes precedence over a tab-local draft',()=>{
+ for(const other of [closing,pending]){
+  const {storage,records}=setup();
+  const value=next=>JSON.stringify({version:1,key,base:'10',next});
+  records.set(other,value('12'));
+  assert.equal(tabLedger(storage,{getItem:()=>value('11')}).getItem(key),'12');
+ }
+});
