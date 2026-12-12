@@ -10,13 +10,24 @@ def check(browser,url):
     errors=[]
     page.on('console',lambda msg:warnings.append(msg.text) if 'Motion fallback' in msg.text else None)
     page.on('pageerror',lambda e:errors.append(str(e)))
+    # Read the unmodified deployment via Chromium's normal network stack before
+    # intercepting requests. Route.fetch uses a separate Node/IPv6 connection.
+    page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    page.goto(url,timeout=45000)
+    page.wait_for_selector('#boot',state='detached')
+    assert page.evaluate('motionBank.ready')==8
+    manifest=page.evaluate('''async()=>{
+        const res=await fetch(new URL('motions/ASSET_MANIFEST.json',document.baseURI),{cache:'no-cache'});
+        if(!res.ok)throw Error('manifest '+res.status);
+        return res.json();
+    }''')
     calls={}
     def serve(route):
         name=route.request.url.split('?')[0].split('/')[-1]
         calls[name]=calls.get(name,0)+1
         if name=='ASSET_MANIFEST.json':
             if calls[name]==1:return route.fulfill(status=503)
-            data=route.fetch().json()
+            data=manifest
             clips=data['clips']
             raw=next(c for c in clips if c['characterId']=='raw1')
             clips.extend([dict(raw),None])
@@ -28,8 +39,7 @@ def check(browser,url):
         if name=='gDragon-basic-body.webp':return route.fulfill(status=404)
         return route.continue_()
     page.route('**/motions/**',serve)
-    page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
-    page.goto(url,timeout=45000)
+    page.reload(timeout=45000)
     page.wait_for_selector('#boot',state='detached')
     assert page.evaluate('motionBank.ready')==5
     page.evaluate("""()=>{
