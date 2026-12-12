@@ -181,7 +181,15 @@ window.openPantryDeck = function () {
       const target=document.createElement('div');
       target.className='pdGain';
       target.textContent='전투 목표 · '+names(goal.need)+(goal.pantry?' ×2':'')+(deck.strategy!==active.strategy?' · '+strategies[deck.strategy]:'');
-      el('Goal').after(target);
+      const odds=pantryOpeningOdds(deck,goal);
+      const pct=p=>(100*p).toFixed(p<.0001?5:p<.01?3:2)+'%';
+      const details=document.createElement('details');
+      details.id='pantryOpening';
+      details.innerHTML='<summary>첫 패 완성 '+pct(odds.natural)+' · 교환 비교</summary>'+
+        '일반 교환 포함 '+pct(odds.ordinary)+'<br>고급 교환권 포함 '+pct(odds.advanced)+
+        '<br>프리미엄 교환권 포함 '+pct(odds.premium)+
+        '<br>처음 받은 5장 기준 · 다시 돌리기 제외. 각 교환 수단이 있을 때 최대 한 번 사용한 누적 확률입니다.';
+      el('Goal').after(target,details);
     }
     el('Goal').onchange=e=>{
       const r=pool.find(a=>a.id===e.target.value);

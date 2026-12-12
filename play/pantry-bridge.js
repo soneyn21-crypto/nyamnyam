@@ -180,3 +180,38 @@ window.paintPantryAdvice=(box,s)=>{
  box.hidden=false;box._adviceHand=hand;box._exchangeOwner=s;box._exchangeKey=key;box.replaceChildren(button);
  return true;
 };
+
+// Distribution of remaining requirements after five independent draws.
+// Identical missing items are a single draw outcome, including pantry pairs.
+window.pantryOpeningOdds=(deck,recipe)=>{
+ const required=recipeDeficit(recipe,[]);
+ const none={natural:0,ordinary:0,advanced:0,premium:0};
+ if(required.length>5||required.some(i=>!deck.probabilities[i]))return none;
+ let states=new Map([[required.join(','),1]]);
+ for(let slot=0;slot<5;slot++){
+  const next=new Map();
+  const add=(key,p)=>next.set(key,(next.get(key)||0)+p);
+  for(const [key,mass] of states){
+   const left=key?key.split(',').map(Number):[];
+   let other=1;
+   for(const id of new Set(left)){
+    const probability=deck.probabilities[id];
+    const rest=left.slice();
+    rest.splice(rest.indexOf(id),1);
+    add(rest.join(','),mass*probability);
+    other-=probability;
+   }
+   add(key,mass*other);
+  }
+  states=next;
+ }
+ // If just one copy is missing, at least one of five unheld slots is spare.
+ const natural=states.get('')||0;
+ const withTrade=tier=>{
+  const cap=exchangeCap({exchangeCoupon:tier},tier);
+  let p=natural;
+  for(const [key,mass] of states)if(key&&!key.includes(',')&&VALUE[Number(key)]<=cap)p+=mass;
+  return Math.min(1,p);
+ };
+ return {natural,ordinary:withTrade(0),advanced:withTrade(2),premium:withTrade(3)};
+};
