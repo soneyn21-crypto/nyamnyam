@@ -90,13 +90,13 @@ function summonedArt(r,grade){
  return '<span class="piece dishArt cookedActor form'+form+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(actor-'+f.sheet+form+'.webp);background-repeat:no-repeat;background-size:'+f.n*100+'% '+f.n*100+'%;background-position:'+f.x+'% '+f.y+'%"></span>';
 }
 function summonPreview(r,grade){
- if(!actorFrames.has(r.id)&&!Object.hasOwn(foodEvolutionR05,r.id))return '';
+ if(!actorFrames.has(r.id)&&!Object.hasOwn(foodEvolutionR05,r.id)&&!Object.hasOwn(foodEvolutionHQ07,r.id)&&!Object.hasOwn(foodEvolutionSolo,r.id)&&!Object.hasOwn(foodEvolutionFrames,r.id))return '';
  const cooked=dishArt(r),label=cooked.includes('recipeIngredientPreview')?'재료 미리보기':'완성 요리';
  return '<div class="summonPreview"><span>'+cooked+'<small>'+label+'</small></span><b>→</b><span>'+summonedArt(r,grade)+'<small>G'+grade+' '+foodMonsterName(r.id,grade)+'</small></span></div>';
 }
 function handLabel(hand){return rank(hand)[0].split(' · ')[0]}
 function resultArt(recipe,grade){
- return actorFrames.has(recipe.id)||Object.hasOwn(foodEvolutionR05,recipe.id)?summonedArt(recipe,grade):dishArt(recipe);
+ return summonedArt(recipe,grade);
 }
 
 // Decode on first preview or summon. Unavailable artwork falls back to
