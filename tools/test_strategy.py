@@ -56,7 +56,56 @@ def verify(page):
       check(mergeNeedsPreview({skip:true,protectedPair:true}),'protect');
       check(!mergeNeedsPreview({skip:true,protectedPair:false}),'skip');
     }""")
+    page.click('#matchMenu')
+    page.click('.goalPicker')
+    page.locator('.guardianPick').filter(has_text='몽젤').click()
+    page.evaluate("""()=>{
+      const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+      reset(); const s=player;
+      check(battleGoal(s)?.id==='gJelly','selected goal');
+      const unit=id=>makeUnit(dish(id),2,0);
+      s.board[0]=unit('omelet');
+      s.hand=[0,1,5,7,14];render();
+      check($('recipes').querySelector('[data-dish]').dataset.goal==='gJelly','goal recipe first');
+      check($('cook').innerText.includes('목표')&&activeRecipe==='omelet','visible goal');
+      s.hand=null;
+      for(let i=1;i<8;i++)s.board[i]=unit(i===1?'omelet':'eggRice');
+      check(protectedMerge(s,0,2)&&!protectedMerge(s,0,1),'protect only unrelated merges');
+      check(!goalSummon(guardianGoal,{id:'gJelly',grade:4}),'no false summon on upgrade');
+      check(goalMerges(s,pairOptions(s))[0].p.id==='gJelly','guardian priority');
+      const q=autoActionPlan(s,{merge:'safe'});
+      check(!q||[q.a,q.b].every(i=>i>1),'preserve goal pair');
+      selected=0;skipMerge=true;chooseCell(2);
+      check(modal&&$('dialog').innerText.includes('목표 신수 몽젤')&&!s.merges,'protected manual preview');
+      close();selected=-1;
+      for(const g of guardians){
+        guardianGoal=g;
+        for(const id of g.sources){
+          s.board[0]=unit(id);s.board[1]=unit(id);
+          const result=preview(s,0,1);
+          check(goalSummon(g,result)&&!protectedMerge(s,0,1),'G2 summon '+id);
+          check(goalIngredient(g,{id,grade:2})&&!goalIngredient(g,{id,grade:3}),'grade gate '+id);
+        }
+      }
+      mode='ai';check(!battleGoal(s),'no AI goal');
+    }""")
+    page.evaluate("""()=>{
+      mode='solo';guardianGoal=guardians.find(g=>g.id==='gJelly');
+      skipMerge=false;reset();player.hand=[0,1,5,7,14];
+      player.board[0]=makeUnit(dish('omelet'),2,0);render();
+    }""")
+    page.click('#cook')
+    page.wait_for_function("player.cooks===1")
+    page.click('#suggestPairs .quickMergeBest')
+    page.locator('.mergePickChoice').filter(has_text='목표 소환').first.click()
+    if page.evaluate("modal && !player.merges"):
+        page.click('#dialog .options .primary')
+    assert page.evaluate("player.merges===1 && player.board.some(u=>u?.id==='gJelly')")
     page.reload()
+    assert page.input_value('#guardianGoal')=='gJelly'
+    page.evaluate("$('homeSettings').click()")
+    page.select_option('#guardianGoal','')
+    assert page.evaluate("!guardianGoal&&!localStorage.getItem('nyamnyam.play.guardianGoal.v1')")
     assert page.evaluate("$('autoMergeRule').value==='safe'")
 
 

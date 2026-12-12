@@ -80,8 +80,19 @@ def check(browser, url, w, h, drag, first, second, expected):
         p.evaluate("player.time=12;finish();render()")
     assert '영웅' in p.inner_text('#dialog') and '4총사' in p.inner_text('#dialog')
     assert not errors, errors
-    p.tap('#dialog .primary')
-    p.wait_for_selector('#collectionLab[open]')
+    if w in (568,844):
+        p.tap('#dialog .startFirstBattle')
+        assert p.evaluate('!tutorialActive && !ended && player.stageNo===1 && player.levelNo===1 && !player.cooks && !player.merges && player.coins===16 && !player.joker')
+        if p.evaluate('modal'):
+            p.get_by_role('button',name='건너뛰기',exact=True).tap()
+        p.tap('#quickDraw')
+        assert p.evaluate('player.hand.length===5 && player.coins===11')
+        p.tap('#cook')
+        p.wait_for_function('player.cooks===1 && player.time>0')
+    else:
+        p.tap('#dialog .primary')
+        p.wait_for_selector('#collectionLab[open]')
+    assert not errors, errors
     assert p.evaluate("localStorage.getItem('nyamnyam.play.tutorial.v1')") == 'done'
     p.close()
     print('PASS', w, h, expected, 'automated ms', times, 'drag' if drag else 'tap')

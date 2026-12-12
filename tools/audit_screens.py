@@ -152,6 +152,8 @@ class Sweep:
             skip.tap()
         snap('battle', '.wrap')
         snap('battle-settings', '#dialog', '#matchMenu')
+        snap('guardian-goal', '#dialog', '.goalPicker')
+        p.get_by_role('button',name='뒤로',exact=True).tap()
         p.tap('.settingDone')
         p.tap('#quickDraw')
         p.wait_for_selector('#slots .ingredientName:visible')
