@@ -4163,7 +4163,9 @@ function frame(now){
   // before the next paint without rebuilding the controls or advancing time.
   if(player.time!==tickStart){
    syncEnemies(player.enemies,true);
-   syncHits(player);
+   // Beyond the eight-contact FX budget, batch poses at the HUD cadence.
+   // HP still updates immediately and queued hits stay intact for render().
+   if(player.board.filter(Boolean).length<=8)syncHits(player);
   }
   chefAvatar.paint(player,true);if(mode==='ai')paintRivalTraces(ai);
  }
