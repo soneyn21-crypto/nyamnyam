@@ -66,7 +66,10 @@ async def test():
                 assert restored['seq']==2 and restored['me']['units']==peer['other']['units']
                 assert (await send(back,'leave',seq=3))['outcome']=='loss'
                 await send(back,'leave',409,seq=3)
-                assert (await send(b,'poll'))['outcome']=='win'
+                settled=await send(b,'poll')
+                assert settled['outcome']=='win' and settled['reason']=='leave'
+                assert lab.rooms[ticket['code']].page.is_closed()
+                assert await send(b,'poll')==settled
             print('PASS invite, cancel, simultaneous draw, replay, illegal input, cook, reroll, resume, leave')
             async with ClientSession() as x,ClientSession() as y:
                 assert (await send(x,'queue'))['waiting']
@@ -76,6 +79,7 @@ async def test():
                     await asyncio.sleep(.45)
                     final=await send(x,'poll')
                 assert final['outcome']=='win' and (await send(y,'poll'))['outcome']=='loss'
+                assert final['reason']=='disconnect'
                 print('PASS queue and single timeout')
             async with ClientSession() as x,ClientSession() as y:
                 await send(x,'queue')
@@ -84,6 +88,42 @@ async def test():
                 await asyncio.sleep(2.7)
                 for side in (x,y):assert (await send(side,'poll'))['outcome']=='draw'
                 print('PASS double timeout')
+            async with ClientSession() as x,ClientSession() as y:
+                match=await send(x,'queue')
+                await send(y,'queue')
+                await asyncio.gather(send(x,'ready'),send(y,'ready'))
+                room=lab.rooms[match['code']]
+                async with room.lock:
+                    await room.page.close()
+                for client in (x,y):
+                    view=await send(client,'poll')
+                    assert view['outcome']=='cancelled' and view['reason']=='engine'
+                    assert await send(client,'poll')==view
+                print('PASS engine loss cancels both seats, no unilateral defeat')
+            for reason,left,right,winner in [
+                ('overflow',51,50,'loss'),('overtime',2,1,'draw'),
+                ('cleared',0,1,'win'),('cleared',0,0,'draw')
+            ]:
+                async with ClientSession() as x,ClientSession() as y:
+                    match=await send(x,'queue')
+                    await send(y,'queue')
+                    room=lab.rooms[match['code']]
+                    async with room.lock:
+                        await room.page.evaluate("""([left,right,reason])=>{
+                            for(const [s,n] of [[player,left],[ai,right]]){
+                                s.time=reason==='overtime'?209.95:179.95;
+                                s.bossSpawn=true;s.bossKills=1;s.nextSpawn=300;
+                                for(let j=0;j<n;j++)spawn(s,'normal')
+                            }
+                        }""",[left,right,reason])
+                    await asyncio.gather(send(x,'ready'),send(y,'ready'))
+                    await asyncio.wait_for(asyncio.shield(room.task),4)
+                    assert room.page.is_closed()
+                    a1,b1=await asyncio.gather(send(x,'poll'),send(y,'poll'))
+                    assert a1['outcome']==winner and a1['reason']==b1['reason']==reason
+                    assert a1['tick']==b1['tick'] and a1['me']==b1['other']
+                    assert a1['other']==b1['me'] and a1==await send(x,'poll')
+                    print('PASS final tick',reason,left,right,winner,a1['tick'])
             # Accelerate only in the test driver. Clients have no clock or outcome command.
             async with ClientSession() as x,ClientSession() as y:
                 match=await send(x,'queue')

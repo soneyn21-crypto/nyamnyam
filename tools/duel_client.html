@@ -107,6 +107,34 @@ dialog .warn:empty{display:none}
  #exchangeDialog{padding:6px;gap:2px}
  #exchangeDialog button{min-height:38px}
 }
+.duelHits{position:absolute;inset:0;pointer-events:none;z-index:2}
+.duelImpact{position:absolute;width:clamp(16px,12cqmin,35px);aspect-ratio:1;transform:translate(-50%,-55%);background:url(impacts.webp) 0 0 / 300% 300% no-repeat;image-rendering:pixelated;animation:duelContact 182ms steps(1,end) forwards}
+.duelImpact.heavy{width:clamp(20px,15cqmin,44px)}
+.duelImpact[data-kind=속사]{animation-duration:110ms}
+.duelImpact[data-kind=감속]{background-position-y:50%;animation-duration:225ms}
+.duelImpact:is([data-kind=화력],[data-kind=광역],[data-kind=방깎],[data-kind=강타]){background-position-y:100%}
+@keyframes duelContact{
+ 0%{background-position-x:0%;opacity:.96}
+ 30%{background-position-x:50%;opacity:.89}
+ 63%{background-position-x:100%;opacity:.74}
+ 87%{background-position-x:100%;opacity:.35}
+ 100%{background-position-x:100%;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .duelImpact{animation:none;background-position-x:50%;opacity:.62}
+}
+#duelResult{min-height:0;overflow:auto;text-align:center;flex:1}
+#duelReason{margin:0 0 4px}
+#duelStats{width:100%;border-collapse:collapse}
+#duelStats th,#duelStats td{padding:3px}
+#duelStats thead{background:#49372d;color:#fff8e8}
+#duelStats tbody tr:nth-child(odd){background:#fff9ee}
+#duelStats [data-side=me]{color:#18513b}
+#duelStats [data-side=other]{color:#793d46}
+#duelResult:not([hidden])~#recipes{display:none}
+@media(max-height:410px),(orientation:portrait) and (max-height:720px){
+ #duelStats th,#duelStats td{padding:1px}
+}
 </style>
 </head><body><main>
 <section id="entry">
@@ -121,11 +149,18 @@ dialog .warn:empty{display:none}
 <p id="invitation">친구에게 이 코드를 알려 주세요.<output id="ticket"></output></p>
 <button id="cancel">대기 취소</button></section>
 <div id="match" hidden>
-<article><header>내 전장 <b id="meCount"></b></header><div class="map"><div class="board" id="me"></div><div id="meMobs" aria-hidden="true"></div></div></article>
-<article><header>상대 전장 <b id="otherCount"></b></header><div class="map"><div class="board" id="other"></div><div id="otherMobs" aria-hidden="true"></div></div></article>
+<article><header>내 전장 <b id="meCount"></b></header><div class="map"><div class="board" id="me"></div><div id="meMobs" aria-hidden="true"></div><div class="duelHits" id="meHits" aria-hidden="true"></div></div></article>
+<article><header>상대 전장 <b id="otherCount"></b></header><div class="map"><div class="board" id="other"></div><div id="otherMobs" aria-hidden="true"></div><div class="duelHits" id="otherHits" aria-hidden="true"></div></div></article>
 <aside>
 <header><span id="clock"></span><span id="coins"></span></header>
 <div id="status" role="status"></div>
+<div id="duelResult" hidden>
+<p id="duelReason"></p>
+<table id="duelStats" aria-label="두 전장의 전투 기록">
+<thead><tr><th scope="col">기록</th><th scope="col">나</th><th scope="col">상대</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
 <button id="ready" class="primary">준비 완료</button>
 <button id="draw" class="primary">재료 받기</button>
 <div id="hand"></div>
@@ -193,6 +228,64 @@ function drawMobs(side,mobs,time){
   node.lastChild.firstChild.style.width=100*mob.hp+'%';
   enemySprite({el:node},mob,time,1);
  });
+}
+// The first snapshot after a connection establishes a baseline, including on reload.
+// Keep each field's cursor even when a later response has no retained events.
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function clearFeedback(){
+ for(const layer of document.querySelectorAll('.duelHits')){
+  layer.replaceChildren();delete layer.dataset.lastId;
+ }
+}
+function paintHits(side,view){
+ const layer=el(side+'Hits'),hits=view[side].hits||[];
+ const last=Number(layer.dataset.lastId);
+ layer.dataset.lastId=String(Math.max(Number.isFinite(last)?last:-1,...hits.map(hit=>hit.id)));
+ if(!Number.isFinite(last)||document.hidden||view.outcome)return;
+ const limit=reducedMotion.matches?2:6;
+ const incoming=hits.filter(hit=>hit.id>last&&hit.at>=view.time-.65).slice(-limit);
+ for(const hit of incoming){
+  while(layer.childElementCount>=limit)layer.firstChild.remove();
+  const art=document.createElement('div');
+  art.className='duelImpact';
+  art.classList.toggle('heavy',hit.grade>=4||['화력','광역','방깎'].includes(hit.kind));
+  art.dataset.id=hit.id;art.dataset.kind=hit.kind;
+  art.style.left=hit.x+'%';art.style.top=hit.y+'%';
+  layer.append(art);
+  setTimeout(()=>art.remove(),reducedMotion.matches?140:245);
+  // Briefly identify the attacking cell without moving the unit or masking its grade.
+  const source=el(side).children[hit.cell];
+  if(source&&!reducedMotion.matches)source.animate(
+   [{boxShadow:'inset 0 0 0 2px #fff3aa'},{boxShadow:'inset 0 0 0 2px transparent'}],
+   {duration:165});
+ }
+}
+function showResult(view){
+ el('duelResult').hidden=!view.outcome;
+ if(!view.outcome)return;
+ const draw=view.outcome==='draw',win=view.outcome==='win';
+ const causes={
+  cleared:draw?'양쪽이 동시에 방어에 성공했어요.':win?'보스와 남은 적을 먼저 물리쳤어요.':'상대가 먼저 모든 적을 물리쳤어요.',
+  overflow:(draw?'양쪽 모두':win?'상대 전장에':'내 전장에')+' 적이 50마리를 넘었어요.',
+  overtime:(draw?'양쪽 전장에':win?'상대 전장에':'내 전장에')+' 연장 종료까지 적이 남았어요.',
+  leave:win?'상대가 대전에서 나갔어요.':'대전에서 나왔어요.',
+  disconnect:(draw?'양쪽 모두':win?'상대가':'내가')+' 제때 다시 연결하지 못했어요.',
+  cancelled:'양쪽 준비가 끝나기 전에 대전이 취소됐어요.',
+  engine:'전투 처리 중 오류가 발생해 대전을 취소했어요.'
+ };
+ el('duelReason').textContent=causes[view.reason]||'대전이 끝났어요.';
+ const table=el('duelStats');
+ table.hidden=view.outcome==='cancelled';
+ const body=table.tBodies[0];body.replaceChildren();
+ if(table.hidden)return;
+ for(const [stat,label] of [['kills','적 처치'],['bossKills','보스 처치'],['cooks','조리'],['merges','합성'],['peakEnemies','최대 생존 적']]){
+  const row=body.insertRow();row.dataset.stat=stat;
+  const header=document.createElement('th');header.scope='row';header.textContent=label;row.append(header);
+  for(const side of ['me','other']){
+   const cell=row.insertCell();cell.dataset.side=side;
+   cell.textContent=view[side][stat]??'–';
+  }
+ }
 }
 let moving=null,exchange=null;
 function movePick(n){
@@ -308,6 +401,8 @@ function render(view){
   }));
  }
  const done=!!view.outcome,active=view.started&&!done,hand=active&&view.hand;
+ for(const side of ['me','other'])paintHits(side,view);
+ showResult(view);
  el('ready').hidden=done||view.started;el('ready').disabled=view.ready;
  el('ready').textContent=view.ready?'준비 완료 ✓':'준비 완료';
  el('leave').hidden=done;el('again').hidden=!done;
@@ -324,20 +419,27 @@ function render(view){
  el('exchange').disabled=!view.methods?.length;
  if(el('jokerDialog').open)paintJokers(view);
  if(el('exchangeDialog').open)paintExchange(view);
- el('clock').textContent='친선 · '+Math.floor(view.time/60)+'분 '+Math.floor(view.time%60)+'초';
+ const seconds=Math.floor(view.tick/10);
+ el('clock').textContent='친선 · '+Math.floor(seconds/60)+'분 '+seconds%60+'초';
  el('coins').textContent=view.coins+' 코인';
- el('status').textContent=done?({win:'승리',loss:'패배',draw:'무승부',cancelled:'시작 전에 취소됐어요'}[view.outcome]||'대전 종료'):
+ el('status').textContent=done?({win:'승리',loss:'패배',draw:'무승부',cancelled:'대전 취소'}[view.outcome]||'대전 종료'):
   !active?(view.ready?'상대 준비를 기다려요':view.opponentReady?'상대 준비 완료':'양쪽 준비 후 시작해요'):
-  moving?'이동할 칸을 선택하세요 · 다시 눌러 취소':hand?'재료를 눌러 고정하거나 요리를 선택하세요':'재료를 받아 요리몬을 소환하세요';
+  moving?'이동할 칸을 선택하세요 · 다시 눌러 취소':hand?'재료를 눌러 고정하거나 요리를 선택하세요':view.drawBlock||'재료를 받아 요리몬을 소환하세요';
  el('draw').hidden=!active||!!hand;el('reroll').hidden=el('hand').hidden=!hand;
  for(const [op,label] of [['draw','재료 받기'],['reroll','다시 돌리기']]){
-  const price=view[op+'Cost'];el(op).textContent=label+(Number.isFinite(price)?' · '+price:'');
+  const price=view[op+'Cost'];
+  el(op).disabled=!active||!!view[op+'Block'];
+  el(op).textContent=(op==='reroll'&&view.rerollBlock)||label+(Number.isFinite(price)?' · '+price:'');
  }
  replaceIfChanged('hand',hand,()=>(hand||[]).map((id,index)=>{
   const button=document.createElement('button');button.append(icon('raw'+id),view.ingredientNames[index]);
   button.onclick=()=>command('hold',{index});return button;
  }));
- for(const [n,button] of Array.from(el('hand').children).entries())button.setAttribute('aria-pressed',String(view.hold.includes(n)));
+ for(const [n,button] of Array.from(el('hand').children).entries()){
+  const held=view.hold.includes(n);
+  button.setAttribute('aria-pressed',String(held));
+  button.disabled=!held&&(!view.canHold||view.hold.length>=4);
+ }
  if(!hand){
   const pairs=active?view.pairs:[];
   replaceIfChanged('recipes',pairs,()=>pairs.map(pair=>{
@@ -367,7 +469,7 @@ async function call(op,args={}){
  if(!res.ok)throw res.status;
  return res.json();
 }
-function reset(){closeActions();save(null);state=null;screen('entry');el('code').value=''}
+function reset(){closeActions();clearFeedback();save(null);state=null;screen('entry');el('code').value=''}
 function schedule(){clearTimeout(timer);if(session&&!state?.outcome)timer=setTimeout(poll,350)}
 function failure(err){
  if(err===401)reset();
@@ -406,5 +508,6 @@ el('joinForm').onsubmit=e=>{e.preventDefault();command('join',{code:el('code').v
 el('leave').onclick=()=>{el('confirmLeave').returnValue='';el('confirmLeave').showModal()};
 el('confirmLeave').onclose=()=>{if(el('confirmLeave').returnValue==='leave'&&!state?.outcome)command('leave')};
 el('again').onclick=reset;
+window.addEventListener('pagehide',()=>{closeActions();clearFeedback()});
 if(session){screen('');el('message').textContent='대전 연결 중…';poll()}
 </script></body></html>

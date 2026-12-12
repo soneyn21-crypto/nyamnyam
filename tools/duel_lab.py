@@ -3,6 +3,8 @@ Requires aiohttp, playwright and chromium. Not a public server.
 """
 import asyncio
 import secrets
+import logging
+from playwright.async_api import Error as EngineError
 from pathlib import Path
 from aiohttp import web
 from dataclasses import dataclass, field
@@ -15,7 +17,19 @@ INIT = """seed=>{
 }"""
 STEP = """()=>{
     step(player,.1,false);step(ai,.1,false);
-    player.shots.length=ai.shots.length=0;
+    for(const s of [player,ai]){
+        // Preserve short-lived visual events across polls, without retaining entity references.
+        const recent=(s.duelHits||[]).filter(h=>s.time-h.at<.55);
+        for(const hit of s.shots.splice(0)){
+            const u=s.board[hit.i];
+            if(!u||u.uid!==hit.attacker||!(hit.loss>0))continue;
+            s.hitSerial=(s.hitSerial||0)+1;
+            recent.push({id:s.hitSerial,at:s.time,cell:hit.i,x:hit.x,y:hit.y,
+                         kind:dish(u.id).role,grade:hit.grade})
+        }
+        s.duelHits=recent.slice(-24);
+        pendingPoses.delete(s)
+    }
     if(player.status==='live'&&ai.status==='live'){
         // Draw on simulation ticks only. A reconnect or faster polling cannot reroll.
         for(const s of [player,ai])if(s.offer||s.jokerQueue.length)nextOffer(s);
@@ -26,7 +40,9 @@ STEP = """()=>{
 VIEW = """i=>{
     const [me,other]=i?[ai,player]:[player,ai];
     const board=s=>({
-        enemies:s.enemies.length,
+        kills:s.kills,cooks:s.cooks,merges:s.merges,bossKills:s.bossKills,
+        peakEnemies:Math.max(s.peakEnemies||0,s.enemies.length),
+        hits:s.duelHits||[],enemies:s.enemies.length,
         mobs:s.enemies.map(e=>{
             const [x,y]=pos(e.d);
             return {x,y,d:e.d,type:e.type,hp:e.hp/e.max}
@@ -51,7 +67,13 @@ VIEW = """i=>{
         slot:['steadyFire','forgeOverture','royalFeast'].includes(j.id)?11:(j.art??jokerArtSlots[j.id]),sigil:JOKER_SIGILS[j.id],
         id:j.id,name:j.title,desc:j.desc,tier:JOKER_TIER_LABEL[jokerTier(j)]
     }));
-    return {methods,jokers,unitIds:me.board.map(u=>u?.uid??null),pairs,me:board(me),other:board(other),coins:me.coins,drawCost:rollCost(me),rerollCost:rerollCost(me),hand:me.hand,
+    const drawBlock=free(me)<0?'합성으로 빈칸을 만드세요':!canRoll(me)?
+        (me.wave<5?'다음 웨이브에 재료가 더 와요':'마지막 재료를 모두 받았어요'):
+        me.coins<rollCost(me)?'재료 받기까지 '+(rollCost(me)-me.coins)+'코인 부족':'';
+    const rerollBlock=!canReroll(me)?'다시 돌리기 소진':
+        me.coins<rerollCost(me)?'다시 돌리기 · '+(rerollCost(me)-me.coins)+'코인 부족':'';
+    return {drawBlock,rerollBlock,canHold:canReroll(me),canDraw:!me.hand&&!drawBlock,
+        methods,jokers,unitIds:me.board.map(u=>u?.uid??null),pairs,me:board(me),other:board(other),coins:me.coins,drawCost:rollCost(me),rerollCost:rerollCost(me),hand:me.hand,
         ingredientNames:(me.hand||[]).map(m=>M[m][0]),hold:me.hold,
         recipeNames:options(me).map(r=>foodMonsterName(r.id,cookGrade(r,me.hand))),
         recipes:options(me).map(r=>r.id),time:me.time}
@@ -98,6 +120,9 @@ class Room:
     deadline: float = 0
     finished: float = 0
     outcome: str | None = None
+    reason: str | None = None
+    initial: list = field(default_factory=list)
+    final: list = field(default_factory=list)
     page: object = None
     task: object = None
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
@@ -119,7 +144,27 @@ class Lab:
             if any(absent) or now>=room.deadline:room.outcome='cancelled'
         elif any(absent):
             room.outcome='draw' if all(absent) else ('loss' if absent[0] else 'win')
-        if room.outcome:room.finished=now
+        if room.outcome:
+            room.reason='cancelled' if room.outcome=='cancelled' else 'disconnect'
+            room.finished=now
+
+    def engine_error(self,room):
+        # A server fault must not count as either player's loss.
+        logging.warning("Duel engine unavailable, cancelling the match")
+        room.outcome='cancelled'
+        room.reason='engine'
+        room.finished=asyncio.get_running_loop().time()
+        room.final=room.initial
+
+    async def freeze(self,room):
+        if room.final:return
+        try:
+            # Save both perspectives atomically before releasing the per-match browser.
+            room.final=await room.page.evaluate("()=>[0,1].map("+VIEW+")")
+        except EngineError:
+            self.engine_error(room)
+        if not room.page.is_closed():
+            await room.page.close()
 
     async def run(self,room):
         loop=asyncio.get_running_loop()
@@ -129,12 +174,25 @@ class Lab:
             await asyncio.sleep(max(0,target-loop.time()))
             async with room.lock:
                 self.expire(room,loop.time())
-                if room.outcome:return
+                if room.outcome:
+                    await self.freeze(room)
+                    return
                 if not all(room.ready):
                     target=loop.time()
                     continue
-                room.outcome=await room.page.evaluate(STEP)
-                if room.outcome:room.finished=loop.time()
+                try:
+                    room.outcome=await room.page.evaluate(STEP)
+                    if room.outcome:
+                        room.finished=loop.time()
+                        room.reason=await room.page.evaluate("""()=>{
+                            if([player,ai].some(s=>s.status==='won'))return 'cleared';
+                            return [player,ai].some(s=>overflow(s.enemies.length))?'overflow':'overtime'
+                        }""")
+                    if room.outcome:await self.freeze(room)
+                except EngineError:
+                    if not room.final:self.engine_error(room)
+                    return
+
 
     def discard(self,room):
         self.rooms.pop(room.code,None)
@@ -183,6 +241,7 @@ class Lab:
                         await page.goto(self.url)
                         await page.wait_for_selector('#boot',state='detached')
                         await page.evaluate(INIT,secrets.randbits(32))
+                        room.initial=await page.evaluate("()=>[0,1].map("+VIEW+")")
                     except BaseException:
                         await page.close()
                         raise
@@ -242,6 +301,8 @@ class Lab:
                 return web.json_response(dict(waiting=True))
             i=room.seats.index(token)
             now=asyncio.get_running_loop().time()
+            if not room.outcome and room.page.is_closed():
+                self.engine_error(room)
             self.expire(room,now)
             if op=='ready':
                 if room.outcome:raise web.HTTPConflict()
@@ -256,14 +317,24 @@ class Lab:
                 if op=='leave':
                     room.outcome=('win' if i else 'loss') if all(room.ready) else 'cancelled'
                     room.finished=now
-                elif not await room.page.evaluate(ACTION,[i,data]):
-                    raise web.HTTPUnprocessableEntity()
-                room.seq[i]+=1
+                    room.reason='leave' if all(room.ready) else 'cancelled'
+                else:
+                    try:
+                        if not await room.page.evaluate(ACTION,[i,data]):
+                            raise web.HTTPUnprocessableEntity()
+                    except EngineError:
+                        self.engine_error(room)
+                if room.reason!='engine':room.seq[i]+=1
             self.seen[token]=now
-            view=await room.page.evaluate(VIEW,i)
+            if room.outcome:await self.freeze(room)
+            try:
+                view=room.final[i] if room.final else await room.page.evaluate(VIEW,i)
+            except EngineError:
+                self.engine_error(room)
+                view=room.final[i]
             outcome=room.outcome
             if i:outcome={'win':'loss','loss':'win'}.get(outcome,outcome)
-            return web.json_response(dict(**view,outcome=outcome,seq=room.seq[i],
+            return web.json_response(dict(**view,outcome=outcome,reason=room.reason,tick=round(view['time']*10),seq=room.seq[i],
                 ready=room.ready[i],opponentReady=room.ready[1-i],started=all(room.ready)))
 
     async def stop(self,app):

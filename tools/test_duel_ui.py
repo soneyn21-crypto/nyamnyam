@@ -136,7 +136,19 @@ async def test():
             await asyncio.gather(a.wait_for_selector('#again:visible'),b.wait_for_selector('#again:visible'))
             assert await a.inner_text('#status')=='패배'
             assert await b.inner_text('#status')=='승리'
+            for p in [a,b]:
+                await p.wait_for_selector('#duelResult')
+                assert await p.inner_text('#duelReason')
+                assert await p.evaluate('''()=>['me','other'].every(side=>
+                    Array.from(document.querySelectorAll('#duelStats tbody tr')).every(row=>
+                    +row.querySelector('[data-side='+side+']').textContent===state[side][row.dataset.stat]))''')
+            await capture(a,'result-compact')
             await capture(b,'result')
+            await b.reload()
+            await b.wait_for_selector('#duelResult')
+            assert await b.inner_text('#status')=='승리'
+            assert await b.locator('.duelImpact').count()==0
+            print('PASS terminal comparison, reload after engine release, no stale hit replay')
             assert not errors,errors
             print('PASS independent touch clients, cancel, invite, ready, draw, hold, reroll, cook, reload, leave')
         finally:
