@@ -64,6 +64,7 @@ function armReels(){
   }catch{/* A blocked audio device must never prevent play. */}
 }
 function pulse(pattern){
+  if(document.getElementById('arrivalHaptic')?.checked===false)return;
   if(!audioAllowed()||reduced.matches||typeof navigator==='undefined'||!navigator.vibrate)return;
   vibrateSafe(pattern);
   pulseUntil=Date.now()+160;

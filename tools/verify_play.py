@@ -28,7 +28,7 @@ def main():
 
     if root == source:
         run(sys.executable, '-m', 'unittest', 'tools.test_sprite_pipeline',
-            'tools.test_sprite_batch', 'tools.test_audit_play')
+            'tools.test_recipe_compare', 'tools.test_balance_engine', 'tools.test_recipe_research', 'tools.test_character_package', 'tools.test_sprite_batch', 'tools.test_audit_play')
         for test in sorted((source/'tools').glob('test-*.cjs')):
             run('node',str(test))
         for test in ['test_play_battle','test_first_guide','test_rewards','test_simulate_growth']:
@@ -37,7 +37,7 @@ def main():
     with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
-            for test in ['test_save_recovery','test_exchange_goal','test_guide15','test_royal_preview','test_guardian_ui','play_ui_smoke','test_play_dialogs','test_strategy','test_contacts','test_terrain','test_first_strategy','test_battle_css','test_load_recovery','test_storage_quota','test_save_exit','test_background_save','test_summon_compare','test_slot_faces']:
+            for test in ['test_save_recovery','test_exchange_goal','test_guide15','test_royal_preview','test_guardian_ui','play_ui_smoke','test_play_dialogs','test_strategy','test_contacts','test_terrain','test_first_strategy','test_battle_css','test_load_recovery','test_storage_quota','test_save_exit','test_background_save','test_summon_compare','test_slot_faces','test_impact_settings','test_highlights']:
                 run(sys.executable, f'tools/{test}.py', f'http://127.0.0.1:{server.server_port}/play/')
         finally:
             server.shutdown()

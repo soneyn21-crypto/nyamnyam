@@ -124,10 +124,10 @@ function clearContacts(){
  for(const n of damageLabels.values())n.el.remove();
  damageLabels.clear();
 }
-function showContacts(field,hits){
+function showContacts(field,hits,prefs={}){
  if(!field||!hits.length)return;
- if(impactMix.dmgnum)showDamage(field,hits);
- if(!impactMix.spark)return;
+ if(prefs.numbers!==false&&impactMix.dmgnum)showDamage(field,hits);
+ if(prefs.sprites===false||!impactMix.spark)return;
  // Bound both DOM occupancy and work per paint. Never retain an enemy object.
  const limit=8;
  const special=hits.filter(q=>q.chefCue||q.recipeCue).sort((a,b)=>Number(!!b.chefCue)-Number(!!a.chefCue)||Number(b.enemy.type==='boss')-Number(a.enemy.type==='boss'));
