@@ -31,7 +31,7 @@ const bossProfiles=Object.freeze([
  {name:'빙결 수문장',pattern:['shell','mend','purge']},
  {name:'밀랍 대계약자',pattern:['guard','jam','shell']}
 ]);
-function expandedBoss(s){return typeof bossR23Enabled!=='undefined'&&bossR23Enabled&&typeof RECIPE_LAB!=='undefined'&&RECIPE_LAB&&typeof mode!=='undefined'&&mode==='solo'&&!(typeof tutorialActive!=='undefined'&&tutorialActive)&&stageActive(s)}
+function expandedBoss(s){return typeof mode!=='undefined'&&mode==='solo'&&!(typeof tutorialActive!=='undefined'&&tutorialActive)&&!!bossProfiles[s.stageNo]}
 function bossPlan(s){return expandedBoss(s)?bossProfiles[s.stageNo].pattern:stagePatterns[s.stageNo]}
 function bossName(s){return expandedBoss(s)?bossProfiles[s.stageNo].name:'보스'}
 function bossCounter(kind){return ({rush:'속사·광역',swarm:'광역·연쇄',armor:'방어 무시',shell:'방어 무시',dash:'감속',mend:'화상·보스 집중',purge:'빠른 재적용',jam:'화력 분산',guard:'방어 무시'})[kind]||''}
@@ -51,7 +51,8 @@ function stageEnemy(s,w,i,original){
 function stageHealth(s,type){
  const wave=Math.max(1,Math.min(5,Number(s.wave)||1));
  const opening=(s.stageNo===1&&(s.levelNo||1)===1&&type!=='boss')?[.64,.73,.82,.91,1][wave-1]:1;
- if(!stageActive(s))return opening;
+ const challenge=expandedBoss(s)?(type==='boss'?1.65:1.25+Math.max(0,wave-1)*.12):1;
+ if(!stageActive(s))return opening*challenge;
  const w=s.stageNo,l=s.levelNo||1;
  // Keep early pressure close to orchard; compensate for armor density later.
  const base=(s.economy==='fixed'
@@ -63,10 +64,10 @@ function stageHealth(s,type){
  const solo=typeof mode!=='undefined'&&mode==='solo'&&!(typeof tutorialActive!=='undefined'&&tutorialActive);
  const factor=solo?progress*(s.economy==='fixed'?(lab?.70:.10):(lab?.25:-.10)):0;
  const pressure=type==='boss'?1+factor*(.5+.5*progress):1+factor*(.10+.50*progress)*Math.max(0,(wave-2)/3);
- return opening*(type==='boss'?1:base)*(1+.003*(w-1)+.005*(l-1))*pressure;
+ return challenge*opening*(type==='boss'?1:base)*(1+.003*(w-1)+.005*(l-1))*pressure;
 }
 function stageTick(s){
- if(!stageActive(s))return;
+ if(!stageActive(s)&&!expandedBoss(s))return;
  const boss=s.enemies.find(e=>e.type==='boss'&&e.hp>0);
  if(!boss)return;
  const now=Math.round(s.time*10),n=s.stagePulses||0;
@@ -101,9 +102,9 @@ function stageTick(s){
 function stageArmor(s,e){const base=(e.type==='boss'&&s.time<e.shellUntil||e.type==='armor'&&s.time<(e.guardUntil||0))?.45:E[e.type].armor;const shred=s.time<(e.shredUntil||0)?Math.min(.25,Math.max(0,e.armorShred||0)):0;return base+(1-base)*shred}
 function applyArmorShred(s,e,strength){if(e.hp<=0)return;const live=s.time<(e.shredUntil||0);if(!live||strength>=(e.armorShred||0)){e.armorShred=Math.min(.25,strength);e.shredUntil=s.time+2}}
 function stageCue(s){
- if(!stageActive(s))return '';
+ if(!stageActive(s)&&!expandedBoss(s))return '';
  const boss=s.enemies.find(e=>e.type==='boss'&&e.hp>0);
- if(!boss)return s.bossSpawn?'보스 처치 · 남은 적 정리':stageAdvice[s.stageNo];
+ if(!boss)return s.bossSpawn?'보스 처치 · 남은 적 정리':expandedBoss(s)&&s.time>=134?'⚠ '+bossName(s)+' 등장 '+Math.max(0,Math.ceil(144-s.time))+'초':stageAdvice[s.stageNo];
  if(s.time<boss.shellUntil)return '갑옷 '+Math.ceil(boss.shellUntil-s.time)+'초 · 방어 무시 유효';
  if(s.time<s.dashUntil)return '전원 가속 '+Math.ceil(s.dashUntil-s.time)+'초';
  if(s.time<s.stageNoticeUntil)return s.stageNotice;
@@ -127,7 +128,8 @@ function renderStage(s){
  const phase=training?(s.hand?'cook':canRoll(s)&&free(s)>=0&&s.coins>=rollCost(s)?'draw':'wait'):'';
  if(document.body.dataset.onboarding!==phase)document.body.dataset.onboarding=phase;
  const guide=phase==='draw'?(s.cooks?'다음 요리 준비 · 재료 받기':'첫 요리 · 재료 받기'):phase==='cook'?'재료 고정은 선택 · 추천 요리를 눌러 조리':phase==='wait'?'전투 중 · 합성 추천이 뜨면 눌러 강화':'';
- const message=guide||stageCue(s);
+ const message=(s.time>=134&&expandedBoss(s)?stageCue(s):guide||stageCue(s));
+ if(expandedBoss(s)&&s===player){if(s.time>=134&&!s.bossSpawn&&!s.bossWarned){s.bossWarned=true;if(typeof battleMoment==='function')battleMoment('보스 접근! ',bossName(s)+' · 10초 후 등장')}if(s.bossSpawn&&!s.bossAnnounced){s.bossAnnounced=true;if(typeof battleMoment==='function')battleMoment(bossName(s)+' 등장!','보스 기술 · '+stageSkills[bossPlan(s)[0]])}if((s.stagePulses||0)>(s.bossShownPulse||0)){s.bossShownPulse=s.stagePulses;if(typeof battleMoment==='function')battleMoment('보스 기술 발동!',s.stageNotice||'') }}
  if(label&&label.textContent!==title)label.textContent=title;
  if(cue&&cue.textContent!==message)cue.textContent=message;
 }
