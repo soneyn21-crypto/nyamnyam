@@ -33,6 +33,43 @@ class RecipeResearch(unittest.TestCase):
             self.assertAlmostEqual(sum(r["grades"].values()), 1)
         self.assertEqual(self.recipes["caviarCanape"]["exchange"]["고급 교환권"]["itemUse"], 0)
 
+    def test_one_reroll(self):
+        # Exact disjoint opening cases: neither, only rice, only egg, both.
+        a,b=self.rice,self.egg
+        recipe=self.recipes['eggRice']
+        both=recipe['probability']
+        neither=(1-a-b)**5
+        rice_only=(1-b)**5-neither
+        egg_only=(1-a)**5-neither
+        target=both + neither*both + rice_only*(1-(1-b)**4) + egg_only*(1-(1-a)**4)
+        h=recipe['hold']
+        self.assertAlmostEqual(h['probability'],target)
+        self.assertAlmostEqual(h['paidCoins'],(5+3*(1-both))/target)
+        self.assertAlmostEqual(h['exchange']['일반 교환']['chance'],1-(1-a-b)**10)
+        pantry=self.recipes['riceBowl']
+        p=pantry['probability']
+        self.assertAlmostEqual(pantry['hold']['probability'],
+                               p+(1-a)**5*p+5*a*(1-a)**4*(1-(1-a)**4))
+        self.assertAlmostEqual(pantry['hold']['exchange']['일반 교환권']['chance'],1-(1-a)**10)
+
+    def test_quantiles_and_caps(self):
+        for recipe in self.recipes.values():
+            for policy in (recipe,recipe['hold']):
+                methods=policy['exchange']
+                self.assertGreaterEqual(policy['probability'],recipe['probability'])
+                for row in [policy,*methods.values()]:
+                    p=row.get('probability',row.get('chance'))
+                    for key,q in [('medianAttempts',.5),('p95Attempts',.95)]:
+                        t=row[key]
+                        self.assertLess(1-(1-p)**(t-1),q)
+                        self.assertGreaterEqual(1-(1-p)**t,q)
+                self.assertEqual(methods['프리미엄 교환권']['chance'],methods['만능 재료']['chance'])
+            h=recipe['hold']
+            self.assertAlmostEqual(sum(h['holdCountMass'])+recipe['probability'],1)
+            self.assertAlmostEqual(h['rerollCoinsPerBasket'],
+                sum(x*y for x,y in zip(h['holdCountMass'],self.data['holdCosts'])))
+            self.assertGreaterEqual(h['observed'],recipe['observed'])
+
     def test_mass(self):
         self.assertAlmostEqual(sum(self.data["ranks"].values()), 1)
         self.assertEqual(self.data["ordered"], 18**5)

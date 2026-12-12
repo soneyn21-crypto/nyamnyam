@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     p.tap('#matchMenu')
     p.locator('.settingLink').filter(has_text='타격 연출').tap()
     switches=p.locator('#dialog [role=switch]')
-    assert switches.count()==7
+    assert switches.count()==8
     for button in switches.all():
         button.tap()
         assert button.get_attribute('aria-checked')=='false'
