@@ -1214,17 +1214,14 @@ function eligible(s){return JOKERS.filter(j=>jokerExtraEligible(s,j)&&(!j.econom
 function alternatives(s,offer){
   return eligible(s).filter(j=>!offer.choices.some(old=>old.id===j.id))
 }
+function jokerOfferCount(s){return s.chef?.id==='loki'?4:3}
 function refreshOffer(s,offer,success){
-  if(!success||s.status!=='live'||mode!=='solo'||s.offer!==offer||s.refreshed||offer.event.id==='first')return false;
-  const pool=alternatives(s,offer);
-  if(pool.length<3)return false;
-  const choices=[];
-  while(choices.length<3){
-    choices.push(takeTierJoker(s,pool))
-  }
-  s.offer={event:offer.event,choices:extendHeroOffer(s,choices)};
-  s.refreshed=true;
-  return true
+ if(!success||s.status!=='live'||mode!=='solo'||s.offer!==offer||s.refreshed||offer.event.id==='first')return false;
+ const pool=alternatives(s,offer),target=jokerOfferCount(s);
+ if(pool.length<target)return false;
+ const choices=[];
+ while(choices.length<target)choices.push(takeTierJoker(s,pool));
+ s.offer={event:offer.event,choices};s.refreshed=true;return true;
 }
 // Loki trades direct damage for choice flexibility. Both sides get the same passive.
 function extendHeroOffer(s,choices){
@@ -1236,9 +1233,9 @@ function extendHeroOffer(s,choices){
 function lokiRefresh(s,offer){
  if(s.chef?.id!=='loki'||s.chef.lokiUsed||s.status!=='live'||s.offer!==offer)return false;
  const pool=alternatives(s,offer);
- if(pool.length<3)return false;
+ if(pool.length<4)return false;
  const choices=[];
- const target=Math.min(4,pool.length);
+ const target=4;
  while(choices.length<target){
   choices.push(takeTierJoker(s,pool));
  }
@@ -2306,7 +2303,7 @@ const utility=document.createElement('div');utility.className='jokerUtilitiesR07
 if(player.chef?.id==='loki'&&!player.chef.lokiUsed){
  const button=document.createElement('button');button.type='button';
  button.textContent='✦ 로키 교체';button.title='무료 조커 교체 · 위조와 1회 공유';button.setAttribute('aria-label',button.title);button.className='jokerUtilityR07';
- button.disabled=alternatives(player,offer).length<3;
+ button.disabled=alternatives(player,offer).length<jokerOfferCount(player);
  const epoch=dialogEpoch,owner=player;
  button.onclick=()=>{if(!modal||dialogEpoch!==epoch||player!==owner||owner.offer!==offer)return;if(lokiRefresh(owner,offer)){close();maybeJoker()}};
  utility.append(button);
@@ -2314,10 +2311,10 @@ if(player.chef?.id==='loki'&&!player.chef.lokiUsed){
 if(mode==='solo'&&!player.refreshed&&offer.event.id!=='first'){
   const button=document.createElement('button');
   button.textContent='↻ 새로고침';button.title='광고 모의시험 · 판당 1회';button.setAttribute('aria-label',button.title);button.className='jokerUtilityR07';
-  button.disabled=alternatives(player,offer).length<3;
+  button.disabled=alternatives(player,offer).length<jokerOfferCount(player);
   const epoch=dialogEpoch,owner=player;
   button.onclick=()=>{
-    if(!modal||dialogEpoch!==epoch||player!==owner||owner.offer!==offer||owner.status!=='live'||mode!=='solo'||owner.refreshed||alternatives(owner,offer).length<3)return;
+    if(!modal||dialogEpoch!==epoch||player!==owner||owner.offer!==offer||owner.status!=='live'||mode!=='solo'||owner.refreshed||alternatives(owner,offer).length<jokerOfferCount(owner))return;
     if(refreshOffer(player,offer,confirm('광고 완료를 모의 시험할까요?'))){close();maybeJoker()}
   };
   utility.append(button)
