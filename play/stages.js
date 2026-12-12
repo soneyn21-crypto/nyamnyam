@@ -48,7 +48,7 @@ function stageEnemy(s,w,i,original){
  if(w>=3&&l>=6&&slot===5)return l===10?'armor':'fast';
  return stageTypes[deck[(i+l-1)%deck.length]];
 }
-const orchardLateHP=Object.freeze({1:.65,2:.90});
+const orchardLateHP=Object.freeze({1:.65,2:.90,3:.90});
 function stageHealth(s,type){
  const wave=Math.max(1,Math.min(5,Number(s.wave)||1));
  const opening=(s.stageNo===1&&(s.levelNo||1)===1&&type!=='boss')?[.64,.73,.82,.91,1][wave-1]:1;

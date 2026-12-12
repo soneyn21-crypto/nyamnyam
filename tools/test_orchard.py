@@ -20,7 +20,7 @@ with sync_playwright() as pw:
           let count=0;
           for(const rule of ['solo','ai','tutorial']){
             mode=rule==='ai'?'ai':'solo';tutorialActive=rule==='tutorial';
-            for(const economy of ['kill','fixed'])for(const levelNo of [1,2,3]){
+            for(const economy of ['kill','fixed'])for(const levelNo of [1,2,3,4]){
               const s=state(123);Object.assign(s,{stageNo:1,levelNo,economy});
               for(let wave=1;wave<=5;wave++)for(const type of Object.keys(E)){
                 s.wave=wave;spawn(s,type);
@@ -34,7 +34,7 @@ with sync_playwright() as pw:
                 const pressure=boss?1+factor*(.5+.5*progression):1+factor*(.10+.50*progression)*Math.max(0,(wave-2)/3);
                 const previous=base*opening*challenge*(levelNo===1?1:
                   (boss||economy==='fixed'?1:.91)*(1+.005*(levelNo-1))*pressure);
-                const ratio=solo&&!lab&&economy==='kill'&&wave>=3&&!boss?[1,.65,.90,1][levelNo]:1;
+                const ratio=solo&&!lab&&economy==='kill'&&wave>=3&&!boss?[1,.65,.90,.90,1][levelNo]:1;
                 if(!Number.isFinite(hp)||Math.abs(hp/previous-ratio)>1e-9)
                   throw Error(JSON.stringify({hp,previous,ratio,levelNo,wave,rule,type,economy}));
                 count++;
@@ -59,6 +59,11 @@ with sync_playwright() as pw:
                 assert p.evaluate("""()=>{
                   const s=player;
                   const text=()=>{render();return $('contextGuide').innerText};
+                  for(const level of [2,3,4]){
+                    s.levelNo=level;
+                    if(text().includes('방어형 등장')!==(level<=3))return false;
+                  }
+                  s.levelNo=3;
                   s.board[0]=makeUnit(dish('curry'),2,0);
                   if(!text().includes('출전 중'))return false;
                   s.coins=50;if(text().includes('출전 중'))return false;

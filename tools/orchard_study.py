@@ -9,9 +9,9 @@ from subprocess import check_output
 from r34_timeout import TRIALS
 
 
-def load_s34(b):
+def load_s34(b,revision="d77b9c1"):
     p=b.new_page(service_workers='block')
-    previous=check_output(['git','show','d77b9c1:play/stages.js'],cwd=Path(__file__).resolve().parents[1])
+    previous=check_output(['git','show',revision+':play/stages.js'],cwd=Path(__file__).resolve().parents[1])
     p.route('**/stages.js*',lambda r:r.fulfill(body=previous,content_type='application/javascript'))
     p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
     p.goto('http://127.0.0.1:8872/play/?ingredientDeck=0')
