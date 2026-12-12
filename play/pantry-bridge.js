@@ -42,12 +42,17 @@
  let ready=false;
  image.onload=()=>{ready=image.naturalWidth===cols*size&&image.naturalHeight===rows*size};
  image.src='pantry-icons.webp?v='+sha256;
- window.pantryStamp=key=>{
+ window.pantryBackground=key=>{
   if(!ready)return '';
   const i=keys.indexOf(key);
   if(i<0)return '';
   const x=(i%cols)*100/(cols-1),y=Math.floor(i/cols)*100/(rows-1);
-  return '<span aria-hidden="true" class="piece pantryStamp" data-art="'+key+'" style="display:inline-block;vertical-align:middle;background:url(pantry-icons.webp?v='+sha256+') '+x+'% '+y+'% / '+cols*100+'% '+rows*100+'% no-repeat!important;image-rendering:auto!important"></span>';
+  return 'background:url(pantry-icons.webp?v='+sha256+') '+x+'% '+y+'% / '+cols*100+'% '+rows*100+'% no-repeat!important;';
+ };
+ window.pantryStamp=key=>{
+  const bg=window.pantryBackground(key);
+  if(!bg)return '';
+  return '<span aria-hidden="true" class="piece pantryStamp" data-art="'+key+'" style="display:inline-block;vertical-align:middle;'+bg+'image-rendering:auto!important"></span>';
  };
  window.pantryGoalDeck=(deck,r)=>{
   const requested=r.need.filter(PantryEngine.selectable);
