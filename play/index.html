@@ -3366,7 +3366,7 @@ function openingLesson(s,available){
   if(s.cooks===1&&available.draw)return ['quickDraw','자동 공격 시작! 재료를 더 받아 두 번째 요리를 만드세요'];
   if(!s.merges&&available.merge&&quickMergeView?.owner===s&&quickMergeView.best){
    const {a,b,p}=quickMergeView.best;
-   if(protectedMerge(s,a,b))return null;
+   if(protectedMerge(s,a,b)||(!RECIPE_LAB&&quickMergeView.best.gain<=0))return null;
    const rule=p.hidden?'히든 조합 발견':dish(p.id).sources?'신수 소환 가능':p.id===s.board[a].id||p.id===s.board[b].id?'기존 요리 유지 · 등급 강화':'레시피 일치 · '+dish(p.id).name+' 완성 가능';
    return ['combine',rule+' · 조합을 확인하세요'];
   }
