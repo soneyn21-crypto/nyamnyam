@@ -41,5 +41,49 @@ with sync_playwright() as pw:
             p.screenshot(path=Path(sys.argv[2])/f'recap-{w}.png')
         p.locator('#dialog .options button').filter(has_text='다시 하기').tap()
         assert p.evaluate("player.status==='live'&&!modal&&!matchHighlights(player)")
+    for lab in [0,1]:
+        p.goto(sys.argv[1].split('?')[0]+'?ingredientDeck='+str(lab),timeout=45000)
+        p.wait_for_selector('#boot',state='detached',timeout=45000)
+        p.evaluate("beginGame('solo');if(modal)close()")
+        counts=p.evaluate("""lab=>{
+          const s=player;playing=false;
+          let found=0,missing=0;
+          for(let world=1;world<=(lab?10:1);world++){
+            for(const strategy of (lab?['korean','chinese','japanese','western','dessert','seafood','veggie','joker']:['base'])){
+              const deck=lab?PantryEngine.build({world,strategy}):null;
+              for(const role of ['보스','방깎','광역','화력']){
+                const test={...s,ingredientDeck:deck};
+                const r=retryRecipe(test,role);
+                const candidates=[...RECIPE_POOL,...PANTRY].filter(x=>x.role===role&&x.need.every(i=>singleDrawProbability(i,1,test)>0));
+                if(!r){if(candidates.length)throw Error('skipped '+role);missing++;continue}
+                if(r.role!==role||!candidates.includes(r))throw Error('role or pool');
+                if(deck&&candidates.some(x=>pantryOpeningOdds(deck,x).natural>pantryOpeningOdds(deck,r).natural+1e-12))throw Error('odds');
+                test.hand=recipeDeficit(r,[]);
+                while(test.hand.length<5)test.hand.push(test.hand[0]);
+                if(!options(test).some(x=>x.id===r.id))throw Error('not cookable '+r.id);
+                found++;
+              }
+            }
+          }
+          return [found,missing];
+        }""",lab)
+        assert sum(counts)==(320 if lab else 4)
+        for w,h in [(568,320),(844,390)]:
+            p.set_viewport_size(dict(width=w,height=h))
+            tip=p.evaluate("""()=>{
+              reset();playing=false;const s=player;
+              s.cooks=1;s.wave=5;s.time=210;s.bossSpawn=true;
+              spawn(s,'boss');spawn(s,'armor');s.status='lost';
+              const text=retryCookTip(s,'보스')||retryCookTip(s,'화력');
+              finish();return text;
+            }""")
+            advice=p.locator('.resultSheet section').filter(has_text='다음 도전 추천')
+            advice.scroll_into_view_if_needed()
+            assert (tip or '단일 대상') in advice.inner_text()
+            assert advice.evaluate('n=>n.scrollWidth<=n.clientWidth+1')
+            if len(sys.argv)>2:p.screenshot(path=Path(sys.argv[2])/f'retry-{lab}-{w}.png')
+            p.locator('#dialog .options button').filter(has_text='다시 하기').tap()
+            assert p.evaluate("player.status==='live'&&!modal&&!battleAdvice(player)")
+        print('PASS retry recipes',lab,counts,tip)
     assert not errors,errors
     browser.close()
