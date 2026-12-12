@@ -38,6 +38,15 @@ def check(browser, url, mode):
         assert page.evaluate("document.querySelector('#boot').role==='alert'")
         assert page.evaluate("typeof beginGame==='undefined'")==(mode=='persistent')
         assert requests.count((target,True))==1,requests
+        assert page.evaluate(r"""()=>{
+          const b=document.querySelector('#boot button'),s=getComputedStyle(b);
+          const light=c=>c.match(/\d+/g).slice(0,3).reduce((sum,n,i)=>{
+            const v=n/255;
+            return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+          },0);
+          return (light(s.backgroundColor)+.05)/(light(s.color)+.05)>=4.5
+            &&b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1;
+        }"""),mode
         page.evaluate("localStorage.setItem('sentinel','preserved')")
         broken.clear()
         with page.expect_navigation():
