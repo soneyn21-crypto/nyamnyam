@@ -37,7 +37,7 @@ def main():
     with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
-            for test in ['test_save_recovery','test_exchange_goal','test_guide15','test_royal_preview','test_guardian_ui','play_ui_smoke','test_play_dialogs','test_strategy','test_contacts','test_terrain','test_first_strategy','test_battle_css']:
+            for test in ['test_save_recovery','test_exchange_goal','test_guide15','test_royal_preview','test_guardian_ui','play_ui_smoke','test_play_dialogs','test_strategy','test_contacts','test_terrain','test_first_strategy','test_battle_css','test_load_recovery','test_storage_quota']:
                 run(sys.executable, f'tools/{test}.py', f'http://127.0.0.1:{server.server_port}/play/')
         finally:
             server.shutdown()

@@ -145,8 +145,10 @@ def simulate(samples=32, players=24, seed=20261212, overhead=30):
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=shutil.which('chromium'))
         page = browser.new_page(service_workers='block')
+        page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
         page.route('**/*', local)
         page.goto('http://localhost/play/', wait_until='domcontentloaded')
+        page.wait_for_selector('#boot',state='detached')
         report = page.evaluate(ENGINE, dict(samples=samples, players=players, seed=seed, overhead=overhead))
         browser.close()
         return report
