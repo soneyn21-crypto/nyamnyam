@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="/play/"><title>냠냠디펜스 · 친선 대전 실험실</title>
+<link rel="stylesheet" href="enemy-sprites.css">
+<style>
+@font-face{font-family:Kitchen;src:url(game.woff2);font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(#37251b87,#27190dd9),url(hall.webp) center/cover fixed;color:#49372d;
+font:16px/1.3 Kitchen,sans-serif;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));min-height:100dvh;display:grid;place-items:center;word-break:keep-all}
+main{width:min(100%,1200px)}
+section,aside,dialog{padding:14px;background:#f3e8d5;border:1px solid #bca57e;border-radius:18px;box-shadow:0 4px 16px #27190d66}
+#entry,#waiting,dialog{width:min(100%,400px);margin:auto;text-align:center}
+h1{font-size:26px;margin:8px 0}
+p{margin:8px 0}
+small{color:#793d46}
+button,input{font:inherit;border:1px solid #bca57e;border-radius:10px;padding:6px;min-width:0;color:#49372d;background:#fffcf4;min-height:44px;touch-action:manipulation}
+button{cursor:pointer}
+button:active{box-shadow:inset 0 2px 5px #49372d66}
+button:disabled{opacity:.7;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #cf8321;outline-offset:1px}
+.primary{background:#314b40;color:white}
+.wine,button[aria-pressed=true]{background:#793d46;color:white}
+.row{display:flex;gap:5px;margin-top:8px}
+.row>*{flex:1}
+#code{flex:2;text-align:center}
+#ticket{display:block;font: bold 24px monospace;letter-spacing:.1em;user-select:all}
+#match{display:grid;grid-template-columns:1fr 1fr minmax(242px,30%);gap:6px}
+article{min-width:0;background:#314b40;color:white;border:1px solid #bca57e;border-radius:12px;padding:4px;display:flex;flex-direction:column}
+article+article{background:#793d46}
+header{display:flex;justify-content:space-between;align-items:center;padding:4px;font-size:clamp(12px,1.6vw,17px)}
+.map{flex:1;position:relative;container-type:size;overflow:hidden;border-radius:8px;
+ background:url(field-orchard.webp) 50% 52% / 93.333% 133.333% no-repeat,url(field-edge.webp) center / 100% 100% no-repeat #a8bc69}
+.enemy{position:absolute;transform:translate(-50%,-50%);width:clamp(14px,11cqmin,34px);pointer-events:none}
+.enemy.boss{width:clamp(23px,16cqmin,48px)}
+.enemy i{display:block;width:100%;image-rendering:pixelated}
+.enemy b{position:absolute;bottom:0;left:0;width:100%;height:3px;background:#49372d}
+.enemy b span{display:block;background:#ffd782;height:100%}
+@media(prefers-reduced-motion:no-preference){.enemy{transition:left .26s linear,top .26s linear}}
+.board{position:absolute;inset:18% 16%;gap:2px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));align-content:center}
+.cell{min-height:0;position:relative;display:grid;place-items:center;font-size:12px;color:#49372d;text-align:center;line-height:1;background:#f3e8d540;border-radius:5px}
+.cell span{position:absolute;bottom:-4px;right:-3px;padding:1px 2px;color:white;background:#49372d;border-radius:4px;font-size:10px}
+i{display:inline-block;background-repeat:no-repeat;vertical-align:middle;width:28px;aspect-ratio:1}
+.cell i{width:min(12cqw,14cqh);max-height:100%;image-rendering:pixelated}
+aside{min-width:0;padding:8px;display:flex;flex-direction:column;gap:5px;height:clamp(302px,calc(100dvh - 56px),505px);font-size:14px}
+#status{color:#793d46;text-align:center}
+#hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#hand button{padding:2px 0;font-size:12px;display:grid;place-items:center;overflow-wrap:anywhere}
+#hand button[aria-pressed=true]::after{content:'고정'}
+#hand button[aria-pressed=false]::after{content:'고정';visibility:hidden}
+#recipes{overflow:auto;display:grid;gap:4px;align-content:start}
+#recipes button{text-align:left}
+#recipes i{margin-right:6px}
+#leave{margin-top:auto}
+#message{text-align:center;color:#fff7e9;font-size:14px;min-height:20px;text-shadow:0 1px 4px black}
+dialog::backdrop{background:#27190da6}
+@media (orientation:portrait){
+ #match{grid-template-columns:1fr}
+ article{height:clamp(135px,23dvh,300px)}
+ .cell i{width:min(12cqw,16cqh)}
+ aside{height:max(300px,calc(54dvh - 62px))}
+}
+@media (orientation:landscape) and (max-height:410px){
+ aside{height:max(266px,calc(100dvh - 49px));padding:4px;gap:3px;font-size:12px}
+ aside button{min-height:39px}
+ #hand i{width:22px}
+}
+</style>
+</head><body><main>
+<section id="entry">
+<small>냠냠디펜스 · 로컬 1대1 실험실</small>
+<h1>두 셰프의 식탁</h1>
+<p>두 사람이 준비하면 함께 시작해요.<br>적이 50마리를 넘으면 패배해요.<br>동시에 탈락하면 무승부예요.</p>
+<div class="row"><button id="queue" class="primary">일반 매칭</button><button id="invite">친구 초대</button></div>
+<form class="row" id="joinForm"><input id="code" placeholder="친구 초대 코드" aria-label="친구 초대 코드" required autocomplete="off" maxlength="8"><button id="join" class="wine">참가</button></form>
+<p><small>로컬 테스트 전용 · 보상과 랭킹 없음</small></p>
+</section>
+<section id="waiting" hidden><h1>상대를 기다리고 있어요</h1>
+<p id="invitation">친구에게 이 코드를 알려 주세요.<output id="ticket"></output></p>
+<button id="cancel">대기 취소</button></section>
+<div id="match" hidden>
+<article><header>내 전장 <b id="meCount"></b></header><div class="map"><div class="board" id="me"></div><div id="meMobs" aria-hidden="true"></div></div></article>
+<article><header>상대 전장 <b id="otherCount"></b></header><div class="map"><div class="board" id="other"></div><div id="otherMobs" aria-hidden="true"></div></div></article>
+<aside>
+<header><span id="clock"></span><span id="coins"></span></header>
+<div id="status" role="status"></div>
+<button id="ready" class="primary">준비 완료</button>
+<button id="draw" class="primary">재료 받기</button>
+<div id="hand"></div>
+<button id="reroll">다시 돌리기</button>
+<div id="recipes"></div>
+<button id="leave">대전 나가기</button>
+<button id="again" class="primary">다시 하기</button>
+</aside>
+</div>
+<p id="message" role="alert"></p>
+<dialog id="confirmLeave"><p>대전에서 나가면 패배할 수 있어요.</p><form method="dialog" class="row"><button>계속하기</button><button id="forfeit" value="leave" class="wine">나가기</button></form></dialog>
+</main>
+<script src="dishes.js"></script>
+<script src="enemy-sprites.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const key='nyam.duel.lab';
+let session=JSON.parse(sessionStorage.getItem(key)||'null'), state=null, timer, busy=false, polling=null;
+const save=value=>{session=value;sessionStorage.setItem(key,JSON.stringify(value))};
+function screen(id){for(const name of ['entry','waiting','match'])el(name).hidden=id!==name}
+function icon(id){
+ const i=document.createElement('i');
+ if(/^raw\d+$/.test(id))i.style.cssText=ingredientAtlasStyle(Number(id.slice(3)));
+ else if(dishFrames.has(id)){
+  const n=dishFrames.get(id);
+  i.style.cssText='background-image:url(dishes.webp);background-size:700% 700%;background-position:'+((n%7)*100/6)+'% '+(Math.floor(n/7)*100/6)+'%';
+ }else return null;
+ return i
+}
+function replaceIfChanged(id,values,build){
+ const node=el(id),stamp=JSON.stringify(values);
+ if(node.dataset.stamp===stamp)return;
+ node.dataset.stamp=stamp;
+ node.replaceChildren(...build());
+}
+function drawMobs(side,mobs,time){
+ const layer=el(side+'Mobs');
+ while(layer.children.length>mobs.length)layer.lastChild.remove();
+ mobs.forEach((mob,index)=>{
+  let node=layer.children[index];
+  if(!node){
+   node=document.createElement('div');
+   node.innerHTML='<i class="piece raider"></i><b><span></span></b>';
+   layer.append(node);
+  }
+  node.className='enemy'+(mob.type==='boss'?' boss':'');
+  const jump=Math.abs(parseFloat(node.style.left)-mob.x)+Math.abs(parseFloat(node.style.top)-mob.y);
+  node.style.transition=jump>18?'none':'';
+  node.style.left=mob.x+'%';node.style.top=mob.y+'%';
+  node.lastChild.firstChild.style.width=100*mob.hp+'%';
+  enemySprite({el:node},mob,time,1);
+ });
+}
+function render(view){
+ state=view;
+ if(view.waiting){
+  screen('waiting');el('invitation').hidden=!session.invited;el('ticket').textContent=session.code;return;
+ }
+ screen('match');
+ for(const side of ['me','other']){
+  const board=view[side];
+  drawMobs(side,board.mobs||[],view.time);
+  el(side+'Count').textContent=(board.enemies>=35?'위험 ':'')+'적 '+board.enemies+'/50';
+  replaceIfChanged(side,board.units,()=>board.units.map((unit,n)=>{
+   const cell=document.createElement('div');cell.className='cell';
+   if(unit){
+    const name=board.unitNames[n],grade=document.createElement('span');
+    cell.title=name+' G'+unit[1];cell.setAttribute('aria-label',cell.title);
+    grade.textContent='G'+unit[1];cell.append(icon(unit[0])||name.slice(0,2),grade);
+   }
+   return cell;
+  }));
+ }
+ const done=!!view.outcome,active=view.started&&!done,hand=active&&view.hand;
+ el('ready').hidden=done||view.started;el('ready').disabled=view.ready;
+ el('ready').textContent=view.ready?'준비 완료 ✓':'준비 완료';
+ el('leave').hidden=done;el('again').hidden=!done;
+ if(done&&el('confirmLeave').open)el('confirmLeave').close();
+ el('clock').textContent='친선 · '+Math.floor(view.time/60)+'분 '+Math.floor(view.time%60)+'초';
+ el('coins').textContent=view.coins+' 코인';
+ el('status').textContent=done?({win:'승리',loss:'패배',draw:'무승부',cancelled:'시작 전에 취소됐어요'}[view.outcome]||'대전 종료'):
+  !active?(view.ready?'상대 준비를 기다려요':view.opponentReady?'상대 준비 완료':'양쪽 준비 후 시작해요'):
+  hand?'재료를 눌러 고정하거나 요리를 선택하세요':'재료를 받아 요리몬을 소환하세요';
+ el('draw').hidden=!active||!!hand;el('reroll').hidden=el('hand').hidden=!hand;
+ for(const [op,label] of [['draw','재료 받기'],['reroll','다시 돌리기']]){
+  const price=view[op+'Cost'];el(op).textContent=label+(Number.isFinite(price)?' · '+price:'');
+ }
+ replaceIfChanged('hand',hand,()=>(hand||[]).map((id,index)=>{
+  const button=document.createElement('button');button.append(icon('raw'+id),view.ingredientNames[index]);
+  button.onclick=()=>command('hold',{index});return button;
+ }));
+ for(const [n,button] of Array.from(el('hand').children).entries())button.setAttribute('aria-pressed',String(view.hold.includes(n)));
+ if(!hand){
+  const pairs=active?view.pairs:[];
+  replaceIfChanged('recipes',pairs,()=>pairs.map(pair=>{
+   const button=document.createElement('button');
+   button.className='merge';
+   const names=view.me.unitNames;
+   button.textContent=names[pair.a]+' ('+(pair.a+1)+') + '+names[pair.b]+' ('+(pair.b+1)+')';
+   const result=document.createElement('div');
+   result.textContent='합성 → '+pair.name+' G'+pair.grade;
+   const art=icon(pair.id);if(art)result.prepend(art);
+   button.append(result);
+   button.onclick=()=>command('merge',{id:pair.key});
+   return button;
+  }));
+  return;
+ }
+ replaceIfChanged('recipes',view.recipes,()=>view.recipes.map((id,n)=>{
+  const button=document.createElement('button');button.className='primary';button.textContent=view.recipeNames[n]+' 조리';
+  const art=icon(id);if(art)button.prepend(art);
+  button.onclick=()=>command('cook',{id});return button;
+ }));
+}
+async function call(op,args={}){
+ const headers={'Content-Type':'application/json'};
+ if(session)headers['X-Session']=session.token;
+ const res=await fetch('/duel',{method:'POST',headers,body:JSON.stringify({op,...args}),signal:AbortSignal.timeout(15000)});
+ if(!res.ok)throw res.status;
+ return res.json();
+}
+function reset(){save(null);state=null;screen('entry');el('code').value=''}
+function schedule(){clearTimeout(timer);if(session&&!state?.outcome)timer=setTimeout(poll,350)}
+function failure(err){
+ if(err===401)reset();
+ el('message').textContent=({401:'대기 시간이 끝났어요.',409:'대전 상태 또는 초대 코드를 확인하세요.',422:'지금은 사용할 수 없어요. 재료와 코인을 확인하세요.'})[err]||'연결을 확인해 주세요.';
+}
+async function poll(){
+ if(busy||!session)return;
+ polling=call('poll').then(view=>{render(view);if(['연결을 확인해 주세요.','대전 연결 중…'].includes(el('message').textContent))el('message').textContent=''}).catch(failure);
+ await polling;polling=null;if(!busy)schedule();
+}
+async function command(op,args={}){
+ if(busy)return;
+ busy=true;clearTimeout(timer);el('message').textContent='';
+ const current=session,seq=state?.seq;
+ try{
+  if(polling)await polling;
+  if(current!==session||seq!==state?.seq)return;
+  if(['hold','reroll','cook','draw','leave','merge'].includes(op))args.seq=seq+1;
+  const result=await call(op,args);
+  if(result.token){save({token:result.token,code:result.code,invited:op==='invite'});render(await call('poll'))}
+  else if(result.cancelled)reset();
+  else render(result);
+ }catch(err){failure(err)}finally{busy=false;schedule()}
+}
+for(const op of ['queue','invite','ready','draw','reroll','cancel'])el(op).onclick=()=>command(op);
+el('joinForm').onsubmit=e=>{e.preventDefault();command('join',{code:el('code').value.trim().toLowerCase()})};
+el('leave').onclick=()=>{el('confirmLeave').returnValue='';el('confirmLeave').showModal()};
+el('confirmLeave').onclose=()=>{if(el('confirmLeave').returnValue==='leave'&&!state?.outcome)command('leave')};
+el('again').onclick=reset;
+if(session){screen('');el('message').textContent='대전 연결 중…';poll()}
+</script></body></html>

@@ -3,6 +3,7 @@ Requires aiohttp, playwright and chromium. Not a public server.
 """
 import asyncio
 import secrets
+from pathlib import Path
 from aiohttp import web
 from dataclasses import dataclass, field
 
@@ -20,12 +21,38 @@ STEP = """()=>{
 }"""
 VIEW = """i=>{
     const [me,other]=i?[ai,player]:[player,ai];
-    const board=s=>({enemies:s.enemies.length,units:s.board.map(u=>u&&[u.id,u.grade]),status:s.status});
-    return {me:board(me),other:board(other),coins:me.coins,hand:me.hand,
+    const board=s=>({
+        enemies:s.enemies.length,
+        mobs:s.enemies.map(e=>{
+            const [x,y]=pos(e.d);
+            return {x,y,d:e.d,type:e.type,hp:e.hp/e.max}
+        }),
+        units:s.board.map(u=>u&&[u.id,u.grade]),
+        unitNames:s.board.map(u=>u&&foodMonsterName(u.id,u.grade)),
+        status:s.status
+    });
+    const pairs=me.hand?[]:pairOptions(me).map(({a,b,p})=>({
+        key:me.board[a].uid+'-'+me.board[b].uid,a,b,id:p.id,grade:p.grade,
+        name:foodMonsterName(p.id,p.grade)
+    }));
+    return {pairs,me:board(me),other:board(other),coins:me.coins,drawCost:rollCost(me),rerollCost:rerollCost(me),hand:me.hand,
+        ingredientNames:(me.hand||[]).map(m=>M[m][0]),hold:me.hold,
+        recipeNames:options(me).map(r=>foodMonsterName(r.id,cookGrade(r,me.hand))),
         recipes:options(me).map(r=>r.id),time:me.time}
 }"""
 ACTION = """([i,op,id])=>{
     const s=i?ai:player;
+    if(op==='hold'&&s.hand){
+        const k=s.hold.indexOf(id);
+        if(k>=0)s.hold.splice(k,1);
+        else if(s.hold.length<4&&canReroll(s))s.hold.push(id);
+        else return false;
+        return true
+    }
+    if(op==='merge'&&!s.hand){
+        const pair=pairOptions(s).find(({a,b})=>s.board[a].uid+'-'+s.board[b].uid===id);
+        return !!pair&&merge(s,pair.a,pair.b,pair.p)
+    }
     if(op==='draw')return !!roll(s);
     if(op==='reroll')return !!reroll(s);
     if(op==='cook')return !!cook(s,id);
@@ -39,6 +66,9 @@ class Room:
     seats: list
     private: bool
     seq: list = field(default_factory=lambda:[0,0])
+    ready: list = field(default_factory=lambda:[False,False])
+    deadline: float = 0
+    finished: float = 0
     outcome: str | None = None
     page: object = None
     task: object = None
@@ -46,33 +76,72 @@ class Room:
 
 
 class Lab:
-    def __init__(self,browser,url,grace=15):
+    def __init__(self,browser,url,grace=15,wait=60,retention=30):
         self.browser,self.url,self.grace=browser,url,grace
+        self.wait,self.retention=wait,retention
         self.rooms={}
         self.tokens={}
         self.seen={}
         self.lobby=asyncio.Lock()
 
+    def expire(self,room,now):
+        if room.outcome or not room.page:return
+        absent=[now-self.seen[t]>=self.grace for t in room.seats]
+        if not all(room.ready):
+            if any(absent) or now>=room.deadline:room.outcome='cancelled'
+        elif any(absent):
+            room.outcome='draw' if all(absent) else ('loss' if absent[0] else 'win')
+        if room.outcome:room.finished=now
+
     async def run(self,room):
         loop=asyncio.get_running_loop()
+        target=loop.time()
         while not room.outcome:
-            await asyncio.sleep(.1)
+            target+=.1
+            await asyncio.sleep(max(0,target-loop.time()))
             async with room.lock:
+                self.expire(room,loop.time())
                 if room.outcome:return
-                absent=[loop.time()-self.seen[t]>self.grace for t in room.seats]
-                if any(absent):
-                    room.outcome='draw' if all(absent) else ('loss' if absent[0] else 'win')
-                else:
-                    room.outcome=await room.page.evaluate(STEP)
+                if not all(room.ready):
+                    target=loop.time()
+                    continue
+                room.outcome=await room.page.evaluate(STEP)
+                if room.outcome:room.finished=loop.time()
+
+    def discard(self,room):
+        self.rooms.pop(room.code,None)
+        for token in room.seats:
+            self.tokens.pop(token,None)
+            self.seen.pop(token,None)
+
+    async def reap(self):
+        async with self.lobby:
+            now=asyncio.get_running_loop().time()
+            for room in list(self.rooms.values()):
+                async with room.lock:
+                    if not room.page and now>=room.deadline:
+                        self.discard(room)
+                    elif room.finished and now-room.finished>=self.retention:
+                        self.discard(room)
+                        await room.page.close()
+
+    async def cleanup_loop(self):
+        while True:
+            await asyncio.sleep(1)
+            await self.reap()
+
+    async def start(self,app):
+        self.cleaner=asyncio.create_task(self.cleanup_loop())
 
     async def join(self,op,code):
         async with self.lobby:
+            now=asyncio.get_running_loop().time()
             room=None
             if op=='join':
                 room=self.rooms.get(code)
-                if not room or not room.private or len(room.seats)!=1:raise web.HTTPConflict()
+                if not room or not room.private or now>=room.deadline or len(room.seats)!=1:raise web.HTTPConflict()
             elif op=='queue':
-                room=next((r for r in self.rooms.values() if not r.private and len(r.seats)==1),None)
+                room=next((r for r in self.rooms.values() if not r.private and now<r.deadline and len(r.seats)==1),None)
             token=secrets.token_urlsafe(24)
             if room is None:
                 code=secrets.token_hex(4)
@@ -92,22 +161,28 @@ class Lab:
                     room.page=page
                 self.tokens[token]=room
                 room.seats.append(token)
-                for t in room.seats:self.seen[t]=asyncio.get_running_loop().time()
+                now=asyncio.get_running_loop().time()
+                room.deadline=now+self.wait
+                for t in room.seats:self.seen[t]=now
                 if room.page:room.task=asyncio.create_task(self.run(room))
                 return web.json_response(dict(token=token,code=room.code,waiting=not room.page))
 
     async def handle(self,request):
-        if request.headers.get('Origin') or request.content_type!='application/json':
+        origin=request.headers.get('Origin')
+        if request.content_type!='application/json' or (origin and
+                origin!='http://127.0.0.1:'+str(request.transport.get_extra_info('sockname')[1])):
             raise web.HTTPForbidden()
         try:data=await request.json()
         except ValueError:raise web.HTTPBadRequest()
         if not isinstance(data,dict):raise web.HTTPBadRequest()
         op=data.get('op')
-        fields={'invite':set(),'queue':set(),'join':{'code'},'cancel':set(),'poll':set(),
-                'draw':{'seq'},'reroll':{'seq'},'cook':{'seq','id'},'leave':{'seq'}}
+        fields={'invite':set(),'queue':set(),'join':{'code'},'cancel':set(),'ready':set(),'hold':{'index','seq'},'poll':set(),
+                'draw':{'seq'},'reroll':{'seq'},'cook':{'seq','id'},'merge':{'seq','id'},'leave':{'seq'}}
         if not isinstance(op,str) or op not in fields or set(data)!=(fields[op]|{'op'}):
             raise web.HTTPBadRequest()
         if any(not isinstance(data[k],str) for k in ('id','code') if k in data):
+            raise web.HTTPBadRequest()
+        if op=='hold' and (type(data['index']) is not int or not 0<=data['index']<5):
             raise web.HTTPBadRequest()
         token=request.headers.get('X-Session')
         if op in ('queue','invite','join'):
@@ -118,27 +193,42 @@ class Lab:
         if op=='cancel':
             async with self.lobby:
                 if room.page or token not in self.tokens:raise web.HTTPConflict()
-                del self.rooms[room.code],self.tokens[token],self.seen[token]
+                self.discard(room)
                 return web.json_response(dict(cancelled=True))
         async with room.lock:
+            if token not in self.tokens:raise web.HTTPUnauthorized()
             if not room.page:
                 if op!='poll':raise web.HTTPConflict()
                 return web.json_response(dict(waiting=True))
             i=room.seats.index(token)
-            self.seen[token]=asyncio.get_running_loop().time()
-            if op!='poll':
+            now=asyncio.get_running_loop().time()
+            self.expire(room,now)
+            if op=='ready':
+                if room.outcome:raise web.HTTPConflict()
+                if not room.ready[i]:
+                    room.ready[i]=True
+                    if all(room.ready):
+                        for seat in room.seats:self.seen[seat]=now
+            elif op!='poll':
+                if not all(room.ready) and op!='leave':raise web.HTTPConflict()
                 if room.outcome or type(data['seq']) is not int or data['seq']!=room.seq[i]+1:
                     raise web.HTTPConflict()
-                if op=='leave':room.outcome='win' if i else 'loss'
-                elif not await room.page.evaluate(ACTION,[i,op,data.get('id')]):
+                if op=='leave':
+                    room.outcome=('win' if i else 'loss') if all(room.ready) else 'cancelled'
+                    room.finished=now
+                elif not await room.page.evaluate(ACTION,[i,op,data.get('id',data.get('index'))]):
                     raise web.HTTPUnprocessableEntity()
                 room.seq[i]+=1
+            self.seen[token]=now
             view=await room.page.evaluate(VIEW,i)
             outcome=room.outcome
             if i:outcome={'win':'loss','loss':'win'}.get(outcome,outcome)
-            return web.json_response(dict(**view,outcome=outcome,seq=room.seq[i]))
+            return web.json_response(dict(**view,outcome=outcome,seq=room.seq[i],
+                ready=room.ready[i],opponentReady=room.ready[1-i],started=all(room.ready)))
 
     async def stop(self,app):
+        self.cleaner.cancel()
+        await asyncio.gather(self.cleaner,return_exceptions=True)
         for room in self.rooms.values():
             if room.task:
                 room.task.cancel()
@@ -148,5 +238,47 @@ class Lab:
     def app(self):
         app=web.Application(client_max_size=1024)
         app.router.add_post('/duel',self.handle)
+        app.on_startup.append(self.start)
         app.on_cleanup.append(self.stop)
         return app
+
+
+async def serve(browser):
+    """Bind only to an ephemeral loopback port. The game engine gets a fresh context."""
+    lab=Lab(browser,None)
+    app=lab.app()
+    root=Path(__file__).resolve().parent
+
+    async def client(request):
+        return web.FileResponse(root/'duel_client.html',headers={'Cache-Control':'no-store'})
+
+    app.router.add_get('/',client)
+    app.router.add_static('/play',root.parent/'play')
+    runner=web.AppRunner(app)
+    await runner.setup()
+    try:
+        await web.TCPSite(runner,'127.0.0.1',0).start()
+        base=f'http://127.0.0.1:{runner.addresses[0][1]}/'
+        lab.url=base+'play/index.html'
+        return runner,base
+    except BaseException:
+        await runner.cleanup()
+        raise
+
+
+async def main():
+    from playwright.async_api import async_playwright
+    from shutil import which
+    async with async_playwright() as pw:
+        browser=await pw.chromium.launch(executable_path=which('chromium'))
+        runner,base=await serve(browser)
+        try:
+            print('Local test only. Open two independent browser contexts at',base,flush=True)
+            await asyncio.Event().wait()
+        finally:
+            await runner.cleanup()
+            await browser.close()
+
+
+if __name__=='__main__':
+    asyncio.run(main())
