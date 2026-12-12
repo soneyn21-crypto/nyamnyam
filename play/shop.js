@@ -7,6 +7,11 @@
     {id:'honey',group:'cards',currency:'cash',price:200,name:'황금 재료 카드',art:'<span class="honeySample" aria-hidden="true" style="display:grid;place-items:center;box-sizing:border-box;height:100%;width:clamp(36px,10dvh,78px);padding:0"><span class="piece" style="background-position:0% 0%;width:clamp(20px,6dvh,42px);height:clamp(20px,6dvh,42px)"></span></span>',detail:'재료 다섯 칸에 황금 테두리를 입힙니다.'},
     {id:'garden',group:'field',currency:'cash',price:450,name:'정원 전장',art:'<img class="gardenSample" src="field-edge.webp" alt="">',detail:'과수원 정원의 풍경을 적용합니다. 적 이동 경로는 그대로입니다.'}
   ];
+  const frames=[['jade','청옥 재료 카드','#83e4cb',250],['ruby','루비 재료 카드','#ff8d9e',300],['moon','월광 재료 카드','#c3baff',350]];
+  for(const [id,name,color,price] of frames)items.push({id,name,group:'cards',currency:'cash',price,detail:'재료 카드의 테두리와 광택을 변경합니다.',art:'<span style="display:grid;place-items:center;width:65%;height:85%;border:3px solid '+color+';border-radius:9px;background:#263b40;box-shadow:inset 0 0 12px '+color+'"><span class="piece" style="background-position:0% 0%"></span></span>'});
+  const cosmeticCSS=document.createElement('style');
+  cosmeticCSS.textContent=frames.map(([id,name,color])=>'body[data-cards-skin="'+id+'"] #slots .slot{outline:2px solid '+color+';outline-offset:-3px;box-shadow:inset 0 0 8px '+color+'88!important}').join('\n');
+  document.head.append(cosmeticCSS);
   const credits={gold:500,cash:300},currencyName={gold:'골드',cash:'캐시'},owned=new Set(),equipped={};
   let tab='gold',pending=null,preview=null;
   function endPreview(){if(!preview)return;document.body.dataset[preview.group+'Skin']=equipped[preview.group]||'';preview=null;}
