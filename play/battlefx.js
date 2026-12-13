@@ -175,7 +175,7 @@
   const [x,y]=unitCenter(i),[tx,ty]=pos(target.d),[ax,ay]=px(x,y),[bx,by]=px(tx,ty);
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,ang=Math.atan2(dy,dx)*180/Math.PI;
   if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1;
-  else lunge(i,ux,uy,cfg,leadMs);
+  else if(!(sp()===3&&player.enemies.length>=60&&globalThis.motionBank?.get(u.id)?.body))lunge(i,ux,uy,cfg,leadMs);
   stat.shots++;
   const wait=leadMs*.45,fly=Math.max(cfg.ms[0]/sp(),Math.min(cfg.ms[1],leadMs-wait));
   const grade=Math.min(1.45,1+(u.grade||1)*.06),size=(E.size||30)*grade;
@@ -278,7 +278,7 @@
   label(c.i,c.skill,cfg[0]);
   const [x,y]=unitCenter(c.i),[tx,ty]=pos(c.target.d),k=Math.min(1.3,Math.max(.75,H/300));
   const cell=grids[c.i]?.querySelector('.food');
-  cell?.animate?.([{filter:'brightness(1.9) saturate(1.3)'},{filter:'none'}],{duration:260});
+  if(sp()!==3||player.enemies.length<60)cell?.animate?.([{filter:'brightness(1.9) saturate(1.3)'},{filter:'none'}],{duration:260});
   const E=elOf(c.u),T=Math.sqrt(sp());
   if(c.skill==='pierce'){
    // 큰 발사체가 적을 뚫고 지나가며 맞은 적마다 터짐

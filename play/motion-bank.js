@@ -99,9 +99,12 @@ globalThis.motionBank=(()=>{
    translate:(-100*c.pivot[0])+'% '+(-100*c.pivot[1])+'%'});
  }
  function effect(c,x,y,time){
-  if(!c||effects.size>=36)return;
+  if(!c)return;
+  const fast=typeof speed!=='undefined'&&speed===3&&player?.enemies.length>=60;
+  if(effects.size>=(fast&&c.component!=='summon'?6:36))return;
+  if(!effectSize)effectSize=Math.min(72,grids[0].offsetWidth);
   const el=tile(c,$('enemies'));
-  position(el,c,x,y,Math.min(72,grids[0].offsetWidth));frame(el,c,0);
+  position(el,c,x,y,effectSize);frame(el,c,0);
   effects.add({el,c,time});
  }
  function remove(o){
@@ -119,8 +122,8 @@ globalThis.motionBank=(()=>{
  // Keep event identity out of saves and leave the generic FX queue intact.
  const presented=new WeakSet();
  // Replaced sprites have new keys. Reuse measurements until the grid or viewport resizes.
- let sizes=new WeakMap();
- const invalidate=()=>{sizes=new WeakMap()};
+ let sizes=new WeakMap(),effectSize=0;
+ const invalidate=()=>{sizes=new WeakMap();effectSize=0};
  new ResizeObserver(invalidate).observe(document.getElementById('grid'));
  addEventListener('resize',invalidate);
  function sync(s,pending,motion,betweenPaints=false){
@@ -188,13 +191,16 @@ globalThis.motionBank=(()=>{
    const sprite=grids[i].querySelector('.food .piece,.food .recipeIngredientPreview')||grids[i].querySelector('.food');
    if(!sprite){remove(o);continue}
    if(o.c!==c){
-    o.el?.remove();o.c=c;o.el=tile(c,grids[i]);
+    o.el?.remove();o.c=c;o.el=tile(c,grids[i]);o.size=null;
     o.sprite=sprite;o.visibility??=sprite.style.visibility;sprite.style.visibility='hidden';
     owners.set(i,o);
    }
    const [height,cell]=sizes.get(sprite)||[sprite.offsetHeight,grids[i].offsetHeight];
    const size=Math.max(1,height||cell*.7);
-   position(o.el,c,50,50+42*size/Math.max(1,cell),size);
+   if(o.size!==size||o.cell!==cell){
+    position(o.el,c,50,50+42*size/Math.max(1,cell),size);
+    o.size=size;o.cell=cell;
+   }
    o.el.style.transform=o.left?'scaleX(-1)':'none';frame(o.el,c,n);
   }
  }

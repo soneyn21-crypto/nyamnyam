@@ -2633,6 +2633,7 @@ function syncPoses(s,motion){
   }
  }
  for(const {i,p,dx,dy} of jobs){
+  if(compact&&globalThis.motionBank?.get(p.id)?.body)continue;
   if(p.id.startsWith('raw')&&grids[i].querySelector('[data-motion="body"]'))continue;
   const role=dish(p.id).role;
   const animation=p.released?null:guardians.some(g=>g.id===p.id)?
@@ -3832,6 +3833,7 @@ function paintRivalArena(s){
 }
 
 function syncEnemies(list,contactsOnly=false){
+ if(!contactsOnly)$('field').classList.toggle('fastCrowd',speed===3&&list.length>=60);
  if(typeof batchEnemies==='function')list=batchEnemies(list);
  if(typeof prepareEnemyLane==="function")prepareEnemyLane(player.stageNo);
  const live=new Set(list);
@@ -4068,7 +4070,16 @@ function hudText(id,value){
  const node=$(id);
  if(node.textContent!==String(value))node.textContent=value;
 }
-function render(){if(!player)return;let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent=CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='로키 · 최대 4택 · '+lokiForgeStatus(s);cb.textContent='요리 등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 조리 중 G3→G4 가능 · 무료 조커 교체와 1회 공유';}else if(strategyHero(c.id)){$('chefName').textContent=CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=tutorialActive?'연습은 1배속 고정':mode==='ai'?'양쪽 전투 속도 전환':'전투 속도 전환';renderStage(s);{const threat=state=>state.enemies.some(e=>e.type==='boss'&&e.hp>0)?'boss':state.enemies.length>=Math.ceil(defeatLimit()*.7)?'danger':'';const map=$('field'),flag=threat(s);if(map.dataset.mapThreat!==flag)map.dataset.mapThreat=flag;if(mode==='ai'&&ai){const rival=$('rivalField'),v=threat(ai);if(rival.dataset.mapThreat!==v)rival.dataset.mapThreat=v}}hudText('wave',globalThis.stdTurn?.on?.()?stdTurn.roundOf(s)+' / '+stdTurn.ROUNDS:s.wave+' / 5');const overtime=s.time>=TOTAL&&s.status!=='won';hudText('clockLabel',overtime?'연장전':'남은 시간');let remain=Math.max(0,Math.ceil(TOTAL+(overtime?30:0)-s.time-1e-8));hudText('time',globalThis.stdTurn?.on?.()?stdTurn.clock(s):Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0'));hudText('count',s.enemies.length+' / '+defeatLimit());$('danger').className=s.enemies.length>=Math.ceil(defeatLimit()*.7)?'danger':'';if($('coins').textContent!==(globalThis.stdCoinUnit?.f(s.coins)??String(s.coins)))$('coins').textContent=s.coins;$('progress').style.width=Math.min(100,overtime?(s.time-TOTAL)/(globalThis.stdTurn?.overtime(s)??30)*100:s.time/TOTAL*100)+'%';
+function paintCombatCounters(s){
+ {const threat=state=>state.enemies.some(e=>e.type==='boss'&&e.hp>0)?'boss':state.enemies.length>=Math.ceil(defeatLimit()*.7)?'danger':'';const map=$('field'),flag=threat(s);if(map.dataset.mapThreat!==flag)map.dataset.mapThreat=flag;if(mode==='ai'&&ai){const rival=$('rivalField'),v=threat(ai);if(rival.dataset.mapThreat!==v)rival.dataset.mapThreat=v}}
+ hudText('wave',globalThis.stdTurn?.on?.()?stdTurn.roundOf(s)+' / '+stdTurn.ROUNDS:s.wave+' / 5');
+ const overtime=s.time>=TOTAL&&s.status!=='won';hudText('clockLabel',overtime?'연장전':'남은 시간');let remain=Math.max(0,Math.ceil(TOTAL+(overtime?30:0)-s.time-1e-8));
+ hudText('time',globalThis.stdTurn?.on?.()?stdTurn.clock(s):Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0'));
+ hudText('count',s.enemies.length+' / '+defeatLimit());$('danger').className=s.enemies.length>=Math.ceil(defeatLimit()*.7)?'danger':'';
+ if($('coins').textContent!==(globalThis.stdCoinUnit?.f(s.coins)??String(s.coins)))$('coins').textContent=s.coins;
+ $('progress').style.width=Math.min(100,overtime?(s.time-TOTAL)/(globalThis.stdTurn?.overtime(s)??30)*100:s.time/TOTAL*100)+'%';
+}
+function render(){if(!player)return;let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent=CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='로키 · 최대 4택 · '+lokiForgeStatus(s);cb.textContent='요리 등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 조리 중 G3→G4 가능 · 무료 조커 교체와 1회 공유';}else if(strategyHero(c.id)){$('chefName').textContent=CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=tutorialActive?'연습은 1배속 고정':mode==='ai'?'양쪽 전투 속도 전환':'전투 속도 전환';renderStage(s);paintCombatCounters(s);
 if(jokerNotice&&performance.now()>=jokerNotice.until)jokerNotice=null;
 paintJokerEffects(s);
 const jokerText=jokerNotice?.text||[s.joker==='wild'?'만능 재료':s.joker==='gold'?'황금 조커':'',s.freeRoll?'무료 재료 받기':'',s.rerollCoupon?'다시 돌리기 할인':'',s.exchangeCoupon?exchangeLabel(s):'',s.mergeSpice?'합성 향신료':'',s.extraDraw?'재료 받기 +1회':'',s.extraReroll?'다시 돌리기 +1회':''].filter(Boolean).join(' · ')||'조커 없음';
@@ -4745,7 +4756,7 @@ function runAutoAction(s){
  if(!safeFusion(s,plan.a,plan.b,now)||mergeFingerprint(now)!==mergeFingerprint(plan.p))return;
  confirmBoardMerge(plan.a,plan.b,now);
 }
-let avatarFrameActive=false;
+let avatarFrameActive=false,nextControlPaint=0;
 let practiceMergeTime=0;
 function frame(now){
  globalThis.stdCoinFx?.tick();
@@ -4767,7 +4778,22 @@ function frame(now){
  }
  updateAutoMerge(player,dt);
  displayClock+=dt;
- if(displayClock>(player.enemies.length>=60?.20:.10)||!battleClockActive()){displayClock=0;render()}
+ if(displayClock>(player.enemies.length>=60?.20:.10)||!battleClockActive()){
+  displayClock=0;
+  // Preparation controls are locked throughout a turn fight. Continue painting
+  // counters and contacts at their regular cadence between control refreshes.
+  const fast=speed===3&&player.enemies.length>=60&&turnBattle(player)&&stdTurn.phase==='fight'&&battleClockActive();
+  if(fast&&now<nextControlPaint){
+   chefAvatar.paint(player,true);
+   paintCombatCounters(player);
+   paintBattleCue(player);
+   syncEnemies(player.enemies);
+   syncHits(player);
+  }else{
+   nextControlPaint=fast?now+950:0;
+   render();
+  }
+ }
  else if(player){
   // A simulation tick can fall between HUD refreshes. Present its contacts
   // before the next paint without rebuilding the controls or advancing time.

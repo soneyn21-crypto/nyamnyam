@@ -669,3 +669,11 @@ html body #dialog .unitVisual { grid-template-columns:minmax(0,1fr) }
 html body #dialog .unitIngredients { flex-wrap:wrap; min-width:0; max-width:100% }
 html body #dialog .unitIngredients > span { white-space:nowrap!important; flex:none; word-break:keep-all }
 }
+
+@layer nyamScreen {
+ /* The aura canvas already marks high grades. Avoid stacking blurred outlines
+    on both the moving food container and its actor during triple-speed waves. */
+ html body #field.fastCrowd #grid .food,
+ html body #field.fastCrowd #grid .food .piece {filter:none!important}
+ html body #field.fastCrowd .jzDanger {box-shadow:inset 0 0 0 4px #e834348c!important}
+}
