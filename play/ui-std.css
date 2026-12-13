@@ -616,3 +616,7 @@ html body .wrap .layout .kitchen #slots .slot.slot>.food{grid-area:1/1/2/2!impor
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier][data-joker-tier]::after{opacity:1!important;animation:none!important;background:none!important;inset:50.6% 0 auto 0!important;width:auto!important;height:auto!important;transform:none!important;border:0!important;box-shadow:none!important;filter:none!important;z-index:6}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier][data-joker-tier]::after{inset:52.2% 0 auto 0!important;font-size:4.8cqh!important}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier][data-joker-tier]>b{top:57.6%!important;height:8%!important}
+/* 이름 글자 크기는 카드 너비에 비례(모든 카드 동일). 아주 좁은 화면에서만 긴 이름을 가로로 살짝 좁힌다 */
+html body .wrap .layout .kitchen #slots .slot.slot{container-type:inline-size}
+html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName{font-size:clamp(9px,18.5cqw,14px)!important}
+@container (max-width:54px){html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="6"]>span,html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="5"]>span{display:inline-block!important;transform:scaleX(.74)!important;transform-origin:50% 50%;margin:0 -14%}}
