@@ -1089,13 +1089,13 @@ const M=[['쌀','🍚'],['달걀','🥚'],['소고기','🥩'],['당근','🥕']
 const VALUE=[1,2,4,1,1,1,1,2,2,2,1,1,2,2,1,4,7,7], TIER={1:'일반',2:'중급',4:'고급',7:'희귀'}, TAG=['수급','속사','강타','방깎','약화','속사','지원','감속','지원','연쇄','지원','광역','화상','화상','감속','연쇄','강타','방깎'];
 const WEIGHT={1:60,2:27,4:10,7:3};
 function drawMat(s){
- if(globalThis.soloCatalog){
+ if(globalThis.soloCatalog&&marketStage(s)){
   const odds=marketOdds(s,s.wave);
   let ticket=rng(s);
   for(const [i,p] of odds.entries)if((ticket-=p)<0)return i;
   return odds.entries.at(-1)[0];
  }
- if(s.ingredientDeck)return PantryEngine.draw(s.ingredientDeck,()=>rng(s));let t=rng(s)*100,v=1;for(const k of [1,2,4,7]){t-=WEIGHT[k];if(t<0){v=k;break}}let pool=M.map((_,i)=>i).filter(i=>VALUE[i]===v);let p=rng(s);if(RECIPE_LAB){const staple=pool.filter(i=>i<18),fresh=pool.filter(i=>i>=18),share=tutorialActive?0:s.wave<2?.10:.20;if(fresh.length&&p<share){pool=fresh;p/=share}else{pool=staple;p=share&&fresh.length?(p-share)/(1-share):p}}return pool[Math.min(pool.length-1,Math.floor(p*pool.length))]}
+ if(s.ingredientDeck)return PantryEngine.draw(s.ingredientDeck,()=>rng(s));let t=rng(s)*100,v=1;for(const k of [1,2,4,7]){t-=WEIGHT[k];if(t<0){v=k;break}}let pool=M.map((_,i)=>i).filter(i=>VALUE[i]===v&&marketAllows(s,i));let p=rng(s);if(RECIPE_LAB){const staple=pool.filter(i=>i<18),fresh=pool.filter(i=>i>=18),share=tutorialActive?0:s.wave<2?.10:.20;if(fresh.length&&p<share){pool=fresh;p/=share}else{pool=staple;p=share&&fresh.length?(p-share)/(1-share):p}}return pool[Math.min(pool.length-1,Math.floor(p*pool.length))]}
 // Fixed, visible basket rule: only ordinary/mid-tier ingredients can arrive in a matching bundle.
 const BASKET_MATCH_RATE=0.08;
 function drawBasket(s){
@@ -1162,7 +1162,7 @@ function marketStage(s){
  return mode==='solo'&&!tutorialActive ? ((s?.stageNo||1)-1)*10+(s?.levelNo||1) : 0;
 }
 function opensAt(r){
- if(ROYAL_RECIPE_IDS.has(r.id)||!EXTRA_MAP.has(r.id)&&!r.pantry)return 1;
+ if(ROYAL_RECIPE_IDS.has(r.id)||(!EXTRA_MAP.has(r.id)&&!r.pantry))return 1;
  if(r.id.startsWith('ex'))return r.need.length>=4?7:2;
  return Math.max(1,...r.need.map(i=>ingredientStage[i]));
 }
@@ -1191,17 +1191,22 @@ function marketGoal(s){
 }
 // Only held ingredients count towards a reroll. All replaced slots use the same distribution.
 const markets=new Map();
+function targetShare(s,goal){
+ if(!goal)return 0;
+ return goal.pantry ? .12 : s.recipeCombo ? .48 : .26;
+}
 function marketOdds(s,wave){
  const stage=marketStage(s),goal=marketGoal(s);
  const held=goal&&s.hand?s.hold.map(i=>s.hand[i]):[];
  const missing=goal?recipeDeficit(goal,held):[];
- const boost=missing.length?(s.recipeCombo?0.48:0.26):0;
+ // Cap a one-ingredient focus so a basic dish cannot farm five-of-a-kind.
+ const boost=missing.length?targetShare(s,goal):0;
  const key=[stage,wave<2,boost,...missing].join('/');
  if(markets.has(key))return markets.get(key);
  const weights=M.map(()=>0);
  for(const tier of [1,2,4,7]){
   const pool=VALUE.map((v,i)=>v===tier&&marketAllows(s,i)?i:-1).filter(i=>i>=0);
-  const fresh=pool.filter(i=>i>=18),share=fresh.length?(wave<2?.10:.22):0;
+  const fresh=pool.filter(i=>i>=18),share=fresh.length?(wave<2?.06:.12):0;
   for(const i of pool)weights[i]=(1-boost)*WEIGHT[tier]/100*(i<18?(1-share)/(pool.length-fresh.length):share/fresh.length);
  }
  for(const i of missing)weights[i]+=boost/missing.length;
@@ -1221,7 +1226,7 @@ function singleDrawProbability(m,wave,s){
 const rankOddsCache=new WeakMap();
 function rerollRankOdds(s){
  if(tutorialActive||!s.hand||s.status!=='live'||!canReroll(s)||s.coins<rerollCost(s)||s.hold.length<3||s.hold.length>4)return null;
- const key=JSON.stringify([s.hand,s.hold.slice().sort((a,b)=>a-b),s.wave<2,marketGoal(s)?.id]);
+ const key=JSON.stringify([s.hand,s.hold.slice().sort((a,b)=>a-b),s.wave<2,s.recipeCombo,marketGoal(s)?.id]);
  const prev=rankOddsCache.get(s);if(prev?.key===key)return prev.value;
  const open=[0,1,2,3,4].filter(i=>!s.hold.includes(i)),hand=s.hand.slice(),current=rankStrength(rankKey(hand)),counts=new Map();
  if(open.length<1||open.length>2)return null;
@@ -1248,7 +1253,7 @@ function pokerChasePlans(s){
  const hand=s.hand,now=rankKey(hand),canTrade=!s.exchanged&&s.coins>=exchangeCost(s),wild=s.joker==='wild',cap=wild?7:canTrade?exchangeCap(s):0;
  const locked=s.hold.slice().sort((a,b)=>a-b),canSpin=canReroll(s)&&s.coins>=rerollCost({...s,hold:[0,1,2,3]});
  if(!cap&&!canSpin)return [];
- const cacheKey=JSON.stringify([hand,locked,cap,wild,canTrade,canSpin,s.wave<2,marketGoal(s)?.id]);
+ const cacheKey=JSON.stringify([hand,locked,cap,wild,canTrade,canSpin,s.wave<2,s.recipeCombo,marketGoal(s)?.id]);
  const saved=pokerPlanCache.get(s);if(saved?.key===cacheKey)return saved.plans;
  const groups=[];
  for(let i=0;i<5;i++){
@@ -1309,7 +1314,7 @@ function pinnedRecipePlan(s,r){
   if(draws<1||draws>2||!s.hold.every(i=>hold.includes(i)))continue;
   const cost=rerollCost({...s,hold});if(s.coins<cost)continue;
   const deficit=recipeDeficit(r,hold.map(i=>s.hand[i]));
-  const odds=goalSpinOdds(deficit,draws,s.wave,s);if(!odds)continue;
+  const odds=goalSpinOdds(deficit,draws,s.wave,{...s,hold});if(!odds)continue;
   if(!spin||odds>spin.odds+1e-12||Math.abs(odds-spin.odds)<1e-12&&cost<spin.cost)spin={hold,draws,cost,odds,missing:deficit};
  }
  return spin||exchangeSlot!==null?{id:r.id,missing,spin,exchangeSlot,wild}:null;
@@ -1317,7 +1322,7 @@ function pinnedRecipePlan(s,r){
 const pinnedPlanCache=new WeakMap();
 function cachedPinnedRecipePlan(s,r){
  const cap=s.joker==='wild'?7:!s.exchanged&&s.coins>=exchangeCost(s)?exchangeCap(s):0;
- const k=JSON.stringify([r.id,s.hand,s.hold,s.wave<2,s.status,tutorialActive,s.joker,cap,s.exchanged,canReroll(s),[3,4].map(n=>{const cost=rerollCost({...s,hold:Array(n).fill(0)});return [cost,s.coins>=cost]})]);
+ const k=JSON.stringify([r.id,s.hand,s.hold,s.wave<2,s.recipeCombo,s.status,tutorialActive,s.joker,cap,s.exchanged,canReroll(s),[3,4].map(n=>{const cost=rerollCost({...s,hold:Array(n).fill(0)});return [cost,s.coins>=cost]})]);
  const old=pinnedPlanCache.get(s);if(old?.key===k)return old.plan;
  const plan=pinnedRecipePlan(s,r);pinnedPlanCache.set(s,{key:k,plan});return plan;
 }
@@ -1342,7 +1347,7 @@ function bestExchangeRank(s,onlyMethod=null){
  const methods=[...(s.exchanged?[]:exchangeMethods(s)),...(s.joker==='wild'?[-1]:[])].filter(t=>onlyMethod===null||t===onlyMethod);
  if(!methods.length)return null;
  const goal=battleGoal(s);
- const targetDish=s.ingredientDeck&&s===player&&showHints&&pinned?pantryGoalRecipe(s.ingredientDeck,pinned):null;
+ const targetDish=s.ingredientDeck&&s===player&&showHints&&pinned?pantryGoalRecipe(s.ingredientDeck,pinned):marketGoal(s);
  const key=JSON.stringify([goal?.id,targetDish?.id,s.hand,s.hold,methods,methods.map(t=>t===-1?0:exchangeCost(s,t)),
   s.joker,s.recipeDeck,s.wave,threatKey(s),s.board.map(u=>u&&[u.id,u.grade,!!u.mergeLocked])]);
  const old=exchangeGuideCache.get(s);if(old?.key===key)return old.plan;
@@ -2185,7 +2190,7 @@ function options(s){
  if(!s.hand)return [];
  const counts=Array(M.length).fill(0);for(const m of s.hand)counts[m]++;
  const mask=ingredientMask(s.hand),regular=cookingPool(s).filter(r=>(recipeMask(r)&mask)===recipeMask(r));
- const strong=['2,2,1','3,1,1','3,2','4,1','5'].includes(duplicateRankKey(s.hand)),pantry=PANTRY.filter((r,i)=>counts[i]>=2);
+ const strong=['2,2,1','3,1,1','3,2','4,1','5'].includes(duplicateRankKey(s.hand)),pantry=PANTRY.filter((r,i)=>counts[i]>=2&&marketAllows(s,i));
  if(strong&&pantry.length&&(!RECIPE_LAB||tutorialActive))return [...regular,...pantry];
  return [...regular,...pantry,...Array.from(new Set(s.hand)).map(base)]
 }
@@ -3923,9 +3928,10 @@ for(let i=0;i<5;i++){let b=slots[i],m=s.hand?M[s.hand[i]]:null;let h=m?`<span cl
 const matching=m&&TAG[s.hand[i]]==='수급'&&s.economy!=='kill'?'수급은 처치 모드 전용':m?'같은 재료 2개부터 '+tagName(TAG[s.hand[i]]):'';
 b.title=m?m[0]+(tutorialActive?'':' · '+ingredientPattern(s.hand[i]))+' · '+TIER[VALUE[s.hand[i]]]+' · 재료 가치 '+VALUE[s.hand[i]]+' · '+matching:'';
 b.setAttribute('aria-label',m?b.title+' · 같은 재료 '+count+'개':'빈 칸');
-let groups=s.hand?Array.from(new Set(s.hand.filter(x=>s.hand.filter(y=>x===y).length>=2))):[];setControlState(b,'slot'+(s.hold.includes(i)?' held':'')+(count>=2?' match-'+(groups.indexOf(s.hand[i])===0?'a':'b'):''));if(showHints&&pinned&&s.hand&&dish(pinned).need.includes(s.hand[i]))b.classList.add('pinned');b.querySelector('.matchcount')?.remove();if(count>=2){let badge=document.createElement('span');badge.className='matchcount';badge.textContent='×'+count;b.append(badge)}b.disabled=!practiceAllows(s,'hold')||!s.hand||(!canReroll(s)&&!s.hold.includes(i))||ended}$('detailsButton').hidden=!s.hand;
+let groups=s.hand?Array.from(new Set(s.hand.filter(x=>s.hand.filter(y=>x===y).length>=2))):[];setControlState(b,'slot'+(s.hold.includes(i)?' held':'')+(count>=2?' match-'+(groups.indexOf(s.hand[i])===0?'a':'b'):''));if(showHints&&pinned&&(!globalThis.soloCatalog||marketGoal(s))&&s.hand&&dish(pinned).need.includes(s.hand[i]))b.classList.add('pinned');b.querySelector('.matchcount')?.remove();if(count>=2){let badge=document.createElement('span');badge.className='matchcount';badge.textContent='×'+count;b.append(badge)}b.disabled=!practiceAllows(s,'hold')||!s.hand||(!canReroll(s)&&!s.hold.includes(i))||ended}$('detailsButton').hidden=!s.hand;
 // Keep the same DOM targets and scroll offset when only the best choice changes.
-const pantryPin=s.ingredientDeck&&showHints?pinned:marketGoal(s)?.id;
+const cookGoal=marketGoal(s);
+const pantryPin=s.ingredientDeck&&showHints?pinned:cookGoal?.id;
 const layoutKey=JSON.stringify([pantryPin,battleGoal(s)?.id,s.hand,s.joker,s.board.map(u=>[u?.id,u?.grade,!!u?.mergeLocked]),ended,s.status,tutorialActive?tutorialStep:null]);
 // Keep the recommendation for this hand until a deliberate change to its ingredients, joker or board.
 const k=layoutKey;
@@ -3974,7 +3980,7 @@ if(k!==lastHandKey||recipeView?.hand!==s.hand){
  }
 }
 let p=s.hand?rank(s.hand):null;const activeTags=s.hand?modifiers(s.hand).tags.filter(t=>t!=='수급'||s.economy==='kill'):[];
-const rankHTML=s.hand?`<div class="rankline"><b>${p[0]}</b><span class="bonus">공격 +${Math.round(p[1]*100*(s.joker==='gold'?2:1))}%</span>${activeTags.length?'<span class="handTags">'+activeTags.map(tagName).join(' · ')+'</span>':''}</div>`:'재료를 받아 포커 족보를 완성하세요.';let details=s.hand?`<div>고정 ${s.hold.length}/4 · ${canReroll(s)?'다시 돌리기 '+rerollCost(s)+'코인'+(s.coins<rerollCost(s)?' ('+(rerollCost(s)-s.coins)+' 부족)':''):'이번 패 다시 돌리기 완료'}</div>`:'';if(showHints&&pinned){let missing=shownNeeds(dish(pinned),s.hand);details+=`<div class=pinstatus>목표 ${dish(pinned).name} · ${missing?missing+' 필요':free(s)<0?'재료 충족 · 빈칸 필요':'조리 가능'}</div>`;}
+const rankHTML=s.hand?`<div class="rankline"><b>${p[0]}</b><span class="bonus">공격 +${Math.round(p[1]*100*(s.joker==='gold'?2:1))}%</span>${activeTags.length?'<span class="handTags">'+activeTags.map(tagName).join(' · ')+'</span>':''}</div>`:'재료를 받아 포커 족보를 완성하세요.';let details=s.hand?`<div>고정 ${s.hold.length}/4 · ${canReroll(s)?'다시 돌리기 '+rerollCost(s)+'코인'+(s.coins<rerollCost(s)?' ('+(rerollCost(s)-s.coins)+' 부족)':''):'이번 패 다시 돌리기 완료'}</div>`:'';if(showHints&&pinned&&(!globalThis.soloCatalog||marketGoal(s))){let missing=shownNeeds(dish(pinned),s.hand);details+=`<div class=pinstatus>목표 ${dish(pinned).name} · ${missing?missing+' 필요':free(s)<0?'재료 충족 · 빈칸 필요':'조리 가능'}</div>`;}
 // Preserve the animated rank title through coin, hold and threat changes.
 const summary=$('summary');
 if(summary._rankHTML!==rankHTML){
@@ -4013,6 +4019,7 @@ $('drawHint').textContent=!canRoll(s)
  ?(s.wave===5?'마지막 웨이브의 장보기를 모두 사용했어요.':(s.wave+1)+'웨이브에 다시 받을 수 있어요.')
  :free(s)<0?'전장이 가득 찼어요. 합성으로 빈칸을 만드세요.'
  :s.coins<rollCost(s)?(rollCost(s)-s.coins)+'코인이 더 필요해요.'
+ :cookGoal?'목표 · '+cookGoal.name+' · 재료 추첨 '+Math.round(targetShare(s,cookGoal)*100)+'%'
  :'재료 5장 받기 · 중복·문양·숫자로 족보 완성';
 $('reroll').innerHTML=actionArt(13)+($('wild').hidden?$('reroll').textContent:$('reroll').textContent.replace(' · ',' ').replace('다시 돌리기 완료','돌리기 완료'));
 $('exchange').innerHTML=actionArt(4)+$('exchange').textContent.replace('재료 교환 · 교환권 보유','<span class="ticketPrefix">재료 교환 · </span>교환권 보유');
@@ -4073,10 +4080,10 @@ function bookEntry(r,missing,hand,stageNo){
  const title=hidden?'<span aria-hidden="true" style="filter:brightness(0)">'+menuIcon(r)+'</span> 히든 요리':menuIcon(r)+' '+r.name+recipeRarityLabel(r);
  const route=r.sources?'같은 G2 요리 두 개 합성 · '+r.sources.map(id=>dish(id).name).join(' / '):
   hidden?'떡볶이와 노른자를 품은 원재료를 합쳐 보세요':special?'G2~8 떡볶이 + G1 달걀 합성':shownNeeds(r);
- const detail=hidden?'전장에서 특별 합성':stage(r)+' · '+roleName(r.role)+' · '+trait(r,{economy});
+ const detail=hidden?'전장에서 특별 합성':(ROYAL_RECIPE_IDS.has(r.id)?'로열 코스 5장':stage(r))+' · '+roleName(r.role)+' · '+trait(r,{economy});
  const level=locked?'<small>'+STAGE_NAMES[Math.ceil(unlock/10)]+' '+Math.ceil(unlock/10)+'-'+((unlock-1)%10+1)+'부터</small>':'';
  const ready=hand&&!special&&!locked&&missing===0;
- const action=special||locked&&pinned!==r.id?'':'<button type="button" data-pin="'+r.id+'">'+(pinned===r.id?'목표 해제':'목표 지정')+'</button>';
+ const action=special||(locked&&pinned!==r.id)?'':'<button type="button" data-pin="'+r.id+'">'+(pinned===r.id?'목표 해제':'목표 지정')+'</button>';
  return '<div data-ready="'+(ready?'yes':'no')+'"><b>'+title+(recipeJournal.has(r.id)?' ✓ 발견':' · 미발견')+'</b><small>'+route+'</small><small>'+detail+'</small>'+level+
   (hand&&!special&&!locked?'<small>'+(ready?'재료 충족':missing+'개 부족')+'</small>':'')+action+'</div>';
 }
@@ -4114,16 +4121,16 @@ function openRecipeBook(){
  
  const roles=[...new Set(list.map(r=>r.role))];
  const controls='<div class="recipeFilters"><input type="search" id="recipeSearch" aria-label="요리 또는 재료 검색" placeholder="요리·재료 검색"><select id="recipeRole" aria-label="전투 역할"><option value="">전체 역할</option>'+roles.map(r=>'<option value="'+r+'">'+roleName(r)+'</option>').join('')+'</select><div class="recipeFilterToggles">'+(hand?'<label><input id="recipeReadyOnly" type="checkbox"> 재료 충족만 보기</label>':'')+'<span id="recipeCount" class="recipeCount" role="status"></span></div></div>';
- dialog('레시피북 · '+list.length+'종','<p class="featureGuideHint">'+(globalThis.soloCatalog?'목표 지정 시 카드마다 부족한 재료를 26% 확률로 추첨해요. G3 이상 조리 직후엔 48%예요. 리롤 전 필요한 패를 잠그세요.':'재료 충족은 현재 손패 기준입니다.')+'</p>'+controls+'<details><summary>조리 및 수호 요리몬 안내</summary><p>주요 재료가 맞으면 조리할 수 있습니다. 반복 재료는 기초 조리로 완성되며 요리 희귀도와 전투 등급은 별개입니다.</p>'+guardianGuide()+'</details><div id="recipeResults" class="recipesall"></div><button id="recipeMore" type="button" hidden>더 보기</button>',[['힌트 '+(showHints?'끄기':'켜기'),()=>{showHints=!showHints;close()}],['닫기',close]]);
+ dialog('레시피북 · '+list.length+'종','<p class="featureGuideHint">'+(globalThis.soloCatalog?'목표 재료 추첨 확률은 카드당 26%, G3 이상 조리 직후 48%예요. 같은 재료 2장 요리는 12%예요. 리롤 전 필요한 패를 잠그세요.':'재료 충족은 현재 손패 기준입니다.')+'</p>'+controls+'<details><summary>조리 및 수호 요리몬 안내</summary><p>주요 재료가 맞으면 조리할 수 있습니다. 반복 재료는 기초 조리로 완성되며 요리 희귀도와 전투 등급은 별개입니다.</p>'+guardianGuide()+'</details><div id="recipeResults" class="recipesall"></div><button id="recipeMore" type="button" hidden>더 보기</button>',[['힌트 '+(showHints?'끄기':'켜기'),()=>{showHints=!showHints;close()}],['닫기',close]]);
  const epoch=dialogEpoch,search=$('recipeSearch'),role=$('recipeRole'),only=$('recipeReadyOnly'),box=$('recipeResults'),more=$('recipeMore');let page=24;
  const current=()=>modal&&dialogEpoch===epoch&&player===owner;
  function redraw(resetPage=true){
   if(!current())return;
   if(resetPage)page=24;
-  const stageNo=$('homeScreen').hidden?marketStage(owner):(worldJourney.world()-1)*10+worldJourney.level();
+  const stageNo=$('homeScreen').hidden?Math.max(1,marketStage(owner)):(worldJourney.world()-1)*10+worldJourney.level();
   const rows=recipeBrowserRows(only?.checked&&globalThis.soloCatalog?list.filter(r=>opensAt(r)<=stageNo):list,hand,search.value,role.value,!!only?.checked);
   const start07=resetPage?0:Math.max(0,page-24),end07=Math.min(page,rows.length),focus07=!resetPage&&document.activeElement===more;
-  $('recipeCount').textContent=rows.length+'종 · 발견 '+rows.filter(x=>recipeJournal.has(x.r.id)).length+'종'+(recipeJournal.has('hiddenTteok')?' · 히든 ✓ 즉석떡볶이':'')+(hand?' · 재료 충족 '+rows.filter(x=>!x.missing).length+'종':'');
+  $('recipeCount').textContent=rows.length+'종 · 발견 '+rows.filter(x=>recipeJournal.has(x.r.id)).length+'종'+(recipeJournal.has('hiddenTteok')?' · 히든 ✓ 즉석떡볶이':'')+(hand?' · 재료 충족 '+rows.filter(x=>!x.missing&&(!globalThis.soloCatalog||opensAt(x.r)<=stageNo)).length+'종':'');
   const markup07=rows.slice(start07,end07).map(({r,missing})=>bookEntry(r,missing,hand,stageNo)).join('');
   if(resetPage)box.innerHTML=markup07;
   else if(markup07)box.insertAdjacentHTML('beforeend',markup07);

@@ -11,10 +11,10 @@ async function main(){
   if(process.argv[3])await page.route('**/index.html',r=>r.fulfill({path:path.resolve(process.argv[3]),contentType:'text/html'}));
   await page.goto('http://127.0.0.1:3000/index.html');
   await page.waitForFunction(()=>!document.querySelector('#gameScripts'));
-  console.log(JSON.stringify(await page.evaluate(simulate,Number(process.argv[2]||1000))));
+  console.log(JSON.stringify(await page.evaluate(simulate,{n:Number(process.argv[2]||1000),focus:!process.env.NO_TARGET})));
  }finally{await browser.close()}
 }
-function simulate(n){
+function simulate({n,focus}){
  const direct=[...RECIPE_POOL,...PANTRY],all=[...direct,...guardians,dish('hiddenTteok')];
  const catalog=all.map(r=>({id:r.id,name:r.name,need:recipeDeficit(r,[]).map(i=>M[i][0]),sources:r.sources,
   stage:window.soloCatalog?opensAt(r):1,tier:recipeRarity(r)}));
@@ -41,15 +41,18 @@ function simulate(n){
  }
  for(let k=0;k<n;k++){
   const s=player=Object.assign(state(20261213+k),{stageNo:10,levelNo:1});
-  const seen=new Set(),target=direct[k%direct.length];
+  const seen=new Set(),goal=all[k%all.length];
+  // Hold a guardian's G2 source until a second copy is ready.
+  const source=goal.sources?.[0];
+  const target=source?dish(source):goal.id==='hiddenTteok'?dish('tteok'):goal;
   const add=id=>{if(!id.startsWith('raw'))seen.add(id)};
-  targets[target.id]=(targets[target.id]||0)+1;
+  targets[goal.id]=(targets[goal.id]||0)+1;
   step(s,0,false);
   for(let round=0;round<8&&s.status==='live';round++){
    let offer;
    while((offer=nextOffer(s)))check(applyJoker(s,offer.choices[0].id),'Joker');
    while(free(s)>=0){
-    pinned=seen.has(target.id)?null:target.id;
+    pinned=!focus||seen.has(goal.id)?null:target.id;
     if(!roll(s))break;
     if(pinned){
      const keep=()=>{
@@ -68,7 +71,10 @@ function simulate(n){
     const r=choices.sort((a,b)=>score(b)-score(a))[0];
     check(r&&cook(s,r.id),'Cook '+s.hand);add(r.id);
     for(;;){
-     const pair=pairOptions(s).find(({a,b,p})=>p.hidden||dish(p.id).sources||p.grade>=3||free(s)<0);
+     const pairs=pairOptions(s);
+     const save=i=>focus&&s.board[i].id===source&&s.board[i].grade===2&&!seen.has(goal.id);
+     const pair=pairs.find(({p})=>p.hidden||dish(p.id).sources)||
+      pairs.find(({a,b,p})=>!save(a)&&!save(b)&&(p.grade>=3||free(s)<0));
      if(!pair)break;
      check(merge(s,pair.a,pair.b,pair.p),'Merge');add(pair.p.id);
     }
@@ -79,11 +85,11 @@ function simulate(n){
   check(s.status!=='live','Incomplete match '+[k,s.cooks,s.time,s.wave,s.turnExtra,stdTurn.phase,s.status,s.coins]);
   wins+=Number(s.status==='won');
   total+=seen.size;
-  if(seen.has(target.id))hits[target.id]=(hits[target.id]||0)+1;
+  if(seen.has(goal.id))hits[goal.id]=(hits[goal.id]||0)+1;
   if([...seen].some(id=>ROYAL_RECIPE_IDS.has(id)))royal++;
   if([...seen].some(id=>dish(id).need.length>=4))advanced++;
   for(const id of seen)counts[id]=(counts[id]||0)+1;
  }
- return {n,total,wins,advanced,royal,counts,targets,hits,catalog};
+ return {n,focus,total,wins,advanced,royal,counts,targets,hits,catalog};
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
