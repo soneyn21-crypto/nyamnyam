@@ -215,7 +215,7 @@
   ['collection',()=>labTab()==='뽑기'&&document.querySelector('#collectionLab[open] .drawPack'),[
    [q('#collectionLab .labNav'),'요리몬 창','뽑기·강화·덱 편성·기록을 여기서 옮겨 다녀요.'],
    [q('#collectionLab .drawPack'),'카드팩','팩마다 잘 나오는 요리몬이 달라요. 가운데가 대표 요리몬이에요.'],
-   [q('#collectionLab .drawPack .bannerDraw.ten'),'뽑기','1회 또는 10회를 바로 눌러 뽑아요. 같은 요리몬도 R·SR·SSR 테두리가 붙어 나올 수 있어요!'],
+   [q('#collectionLab .drawPack .bannerDraw.ten'),'뽑기','1회나 10회를 눌러 뽑아요. 운이 좋으면 UR·LR 카드가 바로 나와요!'],
    [q('#collectionLab .drawPack .drawOdds'),'확률 보기','어떤 요리몬이 몇 % 확률로 나오는지 다 공개돼 있어요.']]],
   ['hero',()=>document.querySelector('#heroPanel[open]'),[
    [q('#heroPanel .heroPortrait>strong'),'영웅','전투를 도와주는 동료예요. 영웅마다 고유 기술이 달라요. 장비·능력치는 왼쪽 위 프로필의 [내 캐릭터]에 있어요.'],
@@ -236,7 +236,7 @@
    [q('#collectionLab .deckStyles'),'추천 덱','균형·공속·화력·감속·수급 중 하나를 누르면 가진 요리몬으로 그 스타일 덱을 한 번에 짜 줘요.'],
    [q('#collectionLab .collectionFooter'),'직접 고치기','칸의 [제외]로 빼고, 아래 목록에서 원하는 요리몬을 넣을 수 있어요.']]]
   ,['upgrade',()=>labTab()==='강화'&&document.querySelector('#collectionLab[open]'),[
-   [q('#collectionLab .labNav button[aria-pressed=true]'),'강화','같은 요리몬 카드를 모아 레벨을 올리면 전투에서 더 세져요. 중복 카드와 골드로 R·SR·SSR 테두리도 올릴 수 있어요(테두리는 모으는 재미용).']]]
+   [q('#collectionLab .labNav button[aria-pressed=true]'),'강화','같은 카드를 합성하면 등급(R→SR→SSR→UR→LR)이 올라 더 세져요.']]]
   ,['paid',()=>labTab()==='프리미엄'&&document.querySelector('#collectionLab[open]'),[
    [q('#collectionLab .stdEmpty'),'프리미엄','패키지·스킨은 상점에 모여 있어요. 버튼을 누르면 바로 상점으로 가요.'],
    [q('#collectionLab .labItem'),'무료 체험','지금 바로 공짜로 받을 수 있는 혜택이에요. [무료로 받기]를 눌러요.']]]

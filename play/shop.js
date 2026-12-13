@@ -41,7 +41,7 @@
    {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:ico(2,0),detail:'골드 3,000을 바로 받아요.'},
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:ico(0,2),detail:'골드 20,000을 바로 받아요. 꾸러미보다 골드당 가격이 30% 싸요.',hot:true},
    {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'장보기 토큰 30개',art:ico(0,3),detail:'요리몬 뽑기 토큰 30개. 10회 뽑기 3번을 바로 할 수 있어요.'},
-   {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('SSR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(foodMonsterName(r.id,1)+' 카드가 SSR 테두리가 됐어요!');return true},currency:'cash',price:300,name:'SSR 테두리 확정권',art:ico(0,0),detail:'가진 요리몬 중 1장을 무지개빛 SSR 테두리로 바꿔 줘요. 능력치는 그대로인 수집용이에요.'},
+   {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('SSR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(foodMonsterName(r.id,1)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:ico(0,0),detail:'가진 요리몬 중 1장을 UR 등급(공격 +10%)으로 올려 줘요.'},
    {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:120,name:'전투 아이템 꾸러미',art:ico(1,2),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3. 골드로 따로 사는 것보다 훨씬 이득이에요.',hot:true},
    {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 응원 패키지',art:ico(1,0),detail:'계정당 1회 · 골드 5,000 + 장보기 토큰 20 + 비상 냄비 2. 첫 구매 특별가예요.'}
   ];
