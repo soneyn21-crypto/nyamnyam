@@ -186,11 +186,11 @@
     if (/트리플|쓰리카드|플러시|페어 스트레이트/.test(n)) return 3;
     return 0;
   };
-  const LV = { 3: ['좋은 패!', 'lv3'], 4: ['대박 패!', 'lv4'], 5: ['특급 족보!', 'lv5'], 6: ['전설의 한 상!', 'lv6'] };
+  const LV = { 3: ['', 'lv3'], 4: ['대박 패!', 'lv4'], 5: ['특급 족보!', 'lv5'], 6: ['전설의 한 상!', 'lv6'] };
   let lastBurst = 0;
   function handBurst(rn) {
     const lv = handLevel(rn); if (!lv) return;
-    if (typeof window.stdRankFx === 'function') { if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {} return; } // 12/13 대표: '좋은 패!' 같은 싸구려 문구 금지 — 족보 연출은 rankfx.js 프리미엄판만
+    if (typeof window.stdRankFx === 'function') { if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {} return; } // 족보 연출은 rankfx에서 처리한다.
     const now = performance.now(); if (now - lastBurst < 600) return; lastBurst = now;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const field = $('field'); if (!field) return;

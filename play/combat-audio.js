@@ -247,7 +247,7 @@
  function ui(file,gain,rate=1){
   if(!audioAllowed()||!volume||media.size>=4)return;
   const a=new Audio(file);a.baseGain=gain;media.add(a);a.volume=gain*volume;a.playbackRate=rate;
-  a.onended=a.onerror=()=>media.delete(a);a.play().catch(()=>media.delete(a));
+  a.onpause=a.onended=a.onerror=()=>media.delete(a);a.play().catch(()=>media.delete(a));return a;
  }
  window.combatAudio={play,contacts,profile,output,stop,ui,get count(){return active.size}};
  const row=document.querySelector('.stdVolRow')?.cloneNode(true);

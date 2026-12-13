@@ -28,10 +28,8 @@
   }
   function sound(file){
    if(typeof audioAllowed==='function'&&!audioAllowed())return;
-   const a=new Audio('../s/'+file+'.mp3');
+   const a=window.combatAudio?.ui('../s/'+file+'.mp3',.65);if(!a)return;
    sounds.push(a);
-   a.volume=.65;
-   a.play().catch(()=>{});
   }
   function finish(event,natural=false){
    event?.stopPropagation();

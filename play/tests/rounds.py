@@ -28,9 +28,9 @@ ENGINE = """({world,level,samples,tactical})=>{
    spawnBase(s,type);
    born.push({enemy:s.enemies.at(-1),start:clock,row:type==='boss'?8:stdTurn.roundOf(s)-1});
  };
- // Follow the first displayed pairing instead of the AI's first legal pair.
+ // Use the same attack-per-second ranking as the live preparation phase.
  mergeAIAvailable=s=>{
-   const choice=comparisonChoices(s,pairOptions(s))[0];
+   const choice=bestAutoPair(s);
    return choice&&merge(s,choice.a,choice.b,choice.p);
  };
  function optimize(s){
@@ -80,7 +80,11 @@ ENGINE = """({world,level,samples,tactical})=>{
      rows[row].count++;
    }
  }
- return {world,level,samples,tactical,finish:finish.sort((a,b)=>a-b),
+ const regular=rows.slice(0,8);
+ return {world,level,samples,tactical,
+   enemies:regular.reduce((n,r)=>n+r.count,0),bosses:rows[8].count,
+   meanSeconds:regular.reduce((n,r)=>n+r.seconds,0)/regular.reduce((n,r)=>n+r.count,0),
+   finish:finish.sort((a,b)=>a-b),
    rounds:rows.map((r,i)=>({round:i===8?'boss':i+1,seconds:+(r.seconds/r.count).toFixed(2),
       wins:i<8?r.wins:null,baseDps:i<8?Math.round(r.power/samples):null}))};
 }"""
@@ -89,7 +93,7 @@ ENGINE = """({world,level,samples,tactical})=>{
 def run(url, samples):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
-        for world, level, tactical in [(4, 10, True), (4, 10, False), (1, 1, False)]:
+        for world, level, tactical in [(4, 10, True), (4, 10, False), (5, 3, True), (5, 3, False), (1, 1, False)]:
             page = browser.new_page(reduced_motion='reduce', service_workers='block')
             page.add_init_script("window.stdTurnInTest=true")
             if world == 1:
@@ -97,6 +101,7 @@ def run(url, samples):
             else:
                 page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
             page.goto(url, timeout=90000)
+            page.wait_for_function("typeof beginGame==='function'&&!document.querySelector('#gameScripts')")
             result = page.evaluate(ENGINE, dict(world=world, level=level,
                                                 samples=samples, tactical=tactical))
             print(json.dumps(result), flush=True)

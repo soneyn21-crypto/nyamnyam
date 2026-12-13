@@ -131,7 +131,9 @@
   body:not([data-versus=true]) .wrap .layout{grid-template-columns:minmax(0,1fr) clamp(330px,27vw,460px)!important}
  }
  @media(orientation:portrait){
-  #rotateNotice,#portraitStore{display:none!important}
+  #rotateNotice{display:none!important}
+  .lobNav:has(#portraitStore) #shopOpen{display:none!important}
+  .lobNav #portraitStore{display:grid!important;place-items:center!important;align-self:stretch!important;padding:0!important;min-height:0!important}
   #homeScreen:not([hidden]){display:grid!important;place-items:center;inset:0!important}
   #homeScreen #playMenu:not([hidden]){display:grid!important;padding:10px!important;gap:8px!important}
   .lobTop{flex-wrap:wrap!important;justify-content:space-between;gap:7px!important}
@@ -290,7 +292,7 @@
  #dialog:has(.unitProfile)>.options{display:none!important}
  #dialog:has(.unitProfile)>.dialogBody{overflow:visible!important;max-height:none!important;flex:none!important;padding:0!important}
  #dialog:has(.unitProfile) #battleDialogTitle{position:relative;margin:0 0 6px!important;padding:5px 42px!important;min-height:38px!important}
- #dialog .unitLock{position:absolute!important;left:2px!important;top:50%!important;translate:0 -50%!important;width:40px!important;min-width:0!important;height:40px!important;min-height:0!important;font-size:21px!important;background:none!important;border:none!important;box-shadow:none!important;padding:0!important}
+ #dialog .unitLock{z-index:2;position:absolute!important;left:2px!important;top:50%!important;translate:0 -50%!important;width:40px!important;min-width:0!important;height:40px!important;min-height:0!important;font-size:21px!important;background:none!important;border:none!important;box-shadow:none!important;padding:0!important}
  .unitProfile{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:8px;text-align:center}
  .unitVisual,.unitSummary{min-width:0;display:grid;gap:6px}
  #dialog .inspectActor.cardFace{display:grid!important;place-items:center;width:100%!important;height:clamp(110px,48dvh,218px)!important;position:relative;container-type:size;border-radius:16px;overflow:hidden}
@@ -315,4 +317,11 @@
   .unitIngredients>span{font-size:11px;padding:2px}
   .unitSummary{gap:3px}
  }
+}
+@layer kitchen {
+ #dialog.jokerchoice .jokerKeyword{min-width:0!important;grid-template-columns:minmax(0,1fr);font-size:var(--label-size,13px)!important}
+ #dialog.jokerchoice .jokerKeyword span{max-width:100%;overflow-wrap:anywhere;white-space:normal;line-height:1}
+}
+@layer kitchen {
+ @media(orientation:landscape){.lobNav #portraitStore{display:none!important}}
 }
