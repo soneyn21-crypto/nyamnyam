@@ -7,7 +7,7 @@ html body :is(#startSheet,#settingsSheet) > .sheetHead form button,html body #co
 html body :is(#startSheet,#settingsSheet) > .sheetHead form button::before,html body :is(#startSheet,#settingsSheet) > .sheetHead form button::after,html body #collectionLab .collectionHead .collectionClose::before,html body #collectionLab .collectionHead .collectionClose::after,html body #store.stdShop .sheetHead form button::before,html body #store.stdShop .sheetHead form button::after,html body #overlay #dialog :is(.dialogDismiss,.stdX)::before,html body #overlay #dialog :is(.dialogDismiss,.stdX)::after,html body .stdXText::before,html body .stdXText::after,html body #heroPanel > header > button:last-of-type::before,html body #heroPanel > header > button:last-of-type::after,html body #cinemaTheater #cinemaClose::before,html body #cinemaTheater #cinemaClose::after{content:""!important;position:absolute!important;left:50%!important;top:50%!important;width:18px!important;height:2.5px!important;margin:0!important;border-radius:2px;background:#49372D!important;font-size:0!important}
 html body :is(#startSheet,#settingsSheet) > .sheetHead form button::before,html body #collectionLab .collectionHead .collectionClose::before,html body #store.stdShop .sheetHead form button::before,html body #overlay #dialog :is(.dialogDismiss,.stdX)::before,html body .stdXText::before,html body #heroPanel > header > button:last-of-type::before,html body #cinemaTheater #cinemaClose::before{transform:translate(-50%,-50%) rotate(45deg)!important}
 html body :is(#startSheet,#settingsSheet) > .sheetHead form button::after,html body #collectionLab .collectionHead .collectionClose::after,html body #store.stdShop .sheetHead form button::after,html body #overlay #dialog :is(.dialogDismiss,.stdX)::after,html body .stdXText::after,html body #heroPanel > header > button:last-of-type::after,html body #cinemaTheater #cinemaClose::after{transform:translate(-50%,-50%) rotate(-45deg)!important}
-html body #overlay #dialog #battleDialogTitle{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px}
+html body #overlay #dialog:where(:not(.jokerchoice)) #battleDialogTitle{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px}
 html body #overlay #dialog #battleDialogTitle .stdX,html body #overlay #dialog .dialogDismiss{position:absolute!important;right:8px;top:50%;transform:translateY(-50%);margin:0!important}
 html body #overlay #dialog.battleSettingsMenu .dialogDismiss{top:6px;transform:none;z-index:3}
 html body #overlay #dialog .stdDupClose{display:none!important}
@@ -45,6 +45,7 @@ html body #settingsSheet input[type=checkbox]:checked::after{left:21px}
 html body #settingsSheet label{display:inline-flex;align-items:center;font-size:16px}
 
 /* ── 전투 화면 */
+@media(min-width:960px) and (min-height:480px){
 html body .wrap .layout .hud small{font-size:14px!important;color:#e9dcc2!important;opacity:1!important}
 html body .wrap .layout .hud strong{font-size:20px!important}
 html body #slots .slot .slotMark{font-size:15px!important;font-weight:normal}
@@ -52,6 +53,7 @@ html body #slots .slot .rarity{font-size:12px!important}
 html body #slots .slot .rarity b{font-size:15px!important}
 html body #slots .slot .ingredientName{font-size:14px!important}
 html body .wrap #hint,html body .wrap .hint{font-size:15px!important}
+}
 .stdCost{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:inherit}
 .stdCost::before{content:"";width:1.15em;height:1.15em;background:url(pieces.webp) 100% 100%/500% 500% no-repeat}
 
