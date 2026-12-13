@@ -18,11 +18,12 @@
  const kOf=s=>(s.stageNo===1&&s.levelNo<=3?K_EASY:K)[roundOf(s)-1];
  const clock=s=>{const w=s.wave>=5?5:s.wave,left=Math.max(0,Math.ceil(w*36-s.time));return s.wave>=5?(s.time>=180?'연장':'보스 '+left+'초'):left+'초'};
  const st=document.createElement('style');st.textContent=`
-.turnBar{position:absolute;left:50%;bottom:clamp(44px,13dvh,60px);translate:-50% 0;z-index:45;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(24,30,26,.9);border:2px solid #ffd54a;box-shadow:0 4px 14px rgba(0,0,0,.45);font-family:Kitchen,sans-serif;color:#fff6dc;white-space:nowrap;max-width:96%}
+.turnBar{position:absolute;right:6px;bottom:clamp(40px,12dvh,54px);transition:opacity .18s;z-index:45;display:flex;align-items:center;gap:6px;padding:4px 5px 4px 10px;border-radius:999px;background:rgba(24,30,26,.9);border:2px solid #ffd54a;box-shadow:0 4px 14px rgba(0,0,0,.45);font-family:Kitchen,sans-serif;color:#fff6dc;white-space:nowrap;max-width:96%}
 .turnBar[hidden]{display:none}
-.turnBar b{font-size:clamp(13px,3.8dvh,17px);font-weight:400}
-.turnBar small{font-size:clamp(11px,3dvh,13px);color:#ffe9a8}
-.turnBar button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(#ffdf6b,#f2a81d);color:#3a2408;font:400 clamp(15px,4.4dvh,20px) Kitchen,sans-serif;box-shadow:0 3px 0 #a86a08;animation:turnPulse 1.1s ease-in-out infinite}
+.turnBar.yield{opacity:0;pointer-events:none}
+.turnBar b{font-size:clamp(11px,3.1dvh,14px);font-weight:400}
+.turnBar small{font-size:clamp(9px,2.5dvh,11px);color:#ffe9a8}
+.turnBar button{min-height:38px;padding:0 13px;border-radius:999px;border:0;background:linear-gradient(#ffdf6b,#f2a81d);color:#3a2408;font:400 clamp(13px,3.7dvh,16px) Kitchen,sans-serif;box-shadow:0 3px 0 #a86a08;animation:turnPulse 1.1s ease-in-out infinite}
 .turnBar button:disabled{filter:grayscale(1);opacity:.7;animation:none}
 @keyframes turnPulse{50%{scale:1.06}}
 body[data-turn="fight"] #quickDraw{filter:grayscale(.8) brightness(.8)}
@@ -43,7 +44,11 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   bar.querySelector('small').textContent='다음 적 · '+NEXT[w-1];
   const btn=bar.querySelector('button');btn.disabled=!s.cooks;btn.textContent=s.cooks?'전투 시작 ▶':'요리 먼저!';
   bar.hidden=false;
+  yieldTo();
  }
+ // 등장·진화·고등급 연출이 뜨는 동안에는 준비 상자를 숨겨 연출을 가리지 않게 함
+ function yieldTo(){if(!bar)return;const busy=['rareArrival','battleMoment'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden})||!!document.querySelector('dialog.gfx[open]');bar.classList.toggle('yield',busy)}
+ {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
  function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;phase='fight';try{prev=performance.now()}catch{}ui()}
  const baseStep=window.step;
  window.step=function(s,dt,isAI){
