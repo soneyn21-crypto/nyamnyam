@@ -46,7 +46,8 @@ with sync_playwright() as pw:
     shot('portrait-palette')
     p.tap('#themeCancel')
     p.tap('#store form button')
-    p.tap('#portraitStore')
+    # 12-14 세로 지원(D7): 세로에서도 로비가 보이면 회전 안내 대신 로비 상점 버튼으로 연다.
+    p.tap('#portraitStore' if p.is_visible('#portraitStore') else '#shopOpen')
     p.tap('.stdFind')
     p.fill('#shopSearch','황금 재료')
     p.tap('.stdArt')

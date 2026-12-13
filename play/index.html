@@ -1051,7 +1051,7 @@ html body #overlay #dialog .resultSheet:has(.aiDetails){display:block}
 <link rel="stylesheet" href="ui-kit.css?v=a1">
 <link rel="stylesheet" href="ui-lobby.css?v=a1">
 <link rel="stylesheet" href="ui-battle.css?v=a1">
-<link rel="stylesheet" href="ui-meta.css?v=a1">
+<link rel="stylesheet" href="ui-meta.css?v=d1">
 <script defer src="ui-icons.js?v=a1"></script><link rel="stylesheet" href="ui-art.css?v=cine1"><script defer src="themes.js?v=r24-shop"></script><style id="ingredientWidthR15">
 /* platform.css uses 23cqi. Reserve a full glyph for each syllable of longer labels. */
 body .wrap>.layout .kitchen #slots button.slot .ingredientName[data-length]:not([data-length="1"],[data-length="2"],[data-length="3"],[data-length="4"]){
@@ -3335,7 +3335,9 @@ function openSpeedTrial(){
   if(startSpeedTrial()){speed=preferredSpeed=3;close()}
   else dialog('3배속 체험','<p>체험을 시작할 수 없습니다. 저장 설정과 체험 기간을 확인하세요.</p>',[['닫기',close]])
  }]);
- dialog('3배속 이용권','<p>1·2배속은 무료입니다. '+trial.label+'</p><small>'+SPEED_INFO+'</small>',buttons)
+ dialog('3배속 이용권','<p>1·2배속은 무료입니다. '+trial.label+'</p><small>'+SPEED_INFO+'</small>',buttons);
+ // 실결제 연결 전: 유료 버튼은 '준비 중'으로 막는다(출시 요건 R03). window.NYAM_BILLING_READY 가 켜지면 원래대로.
+ if(!window.NYAM_BILLING_READY)for(const b of $('dialog').querySelectorAll('button'))if(b.textContent.includes('영구 구매')){b.textContent='3배속 영구 구매 · 7,900원 · 준비 중';b.disabled=true;b.classList.add('billingSoon')}
 }
 function selectMode(){close();showHome()}
 function reset(){mergeTimers.clear();cancelUnitDrag();clearRareArrival();dragRange=null;waitingArrival=null;jokerNotice=null;clearPoses();dialogEpoch++;pairKey="";lastHandKey="";recipeView=null;pressedThreat=null;lastPanel="";speed=speedForReset(mode,sharedTriple,preferredSpeed);let seed=rngSeed();collectionSnapshot=!tutorialActive&&mode==='solo'?Object.fromEntries(Object.entries(collectionLab.state.levels).filter(([id])=>collectionLab.state.cards[id]>0)):{};player=state(seed);ai=state(seed);assignStage(player,ai,mode);globalThis.stdTurn?.prepare(player);player.recipeDeck=[];const job=tutorialActive||globalThis.stdTurn?.locked(player,5)?'none':heroRoster.active($('heroJob')?.value||'none');player.chef=makeChef(job,!tutorialActive&&!RECIPE_LAB&&mode==='solo'&&heroGrowth.st.enabled?heroGrowth.stats():null);ai.chef=makeChef(job);if(typeof heroGradeApply==='function'&&!tutorialActive&&!RECIPE_LAB&&mode==='solo')heroGradeApply(player,job);if(globalThis.PANTRY_DATA&&!tutorialActive&&mode==="solo")player.ingredientDeck=currentPantryDeck(player.stageNo);if(globalThis.stdTurn?.on())roll(player);if(tutorialActive){tutorialStep=0;practiceMoved=false;player.stageNo=ai.stageNo=1;player.levelNo=ai.levelNo=1;player.coins=60;document.body.dataset.stage='1';paintStageEdges(1,1,'solo')}playing=false;ended=false;paused=false;modal=false;selected=-1;activeRecipe=null;firstJoker=false;logs=[];acc=0;$('overlay').hidden=true;$('hint').textContent=!tutorialActive&&mode==='solo'?worldJourney.missionHint(player):'재료를 받으면 첫 요리를 만들 수 있어요.';$('log').textContent='';$('cookreceipt').textContent='';$('pause').textContent='일시정지';render()}

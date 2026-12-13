@@ -37,25 +37,27 @@
    {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:kitIcon('coin'),detail:'다음 솔로 전투에서 받는 골드가 2배가 돼요.'},
    {id:'i-goldx2-3',section:'item',stack:'goldx2',qty:3,currency:'cash',price:75,name:'골드 2배권 3장',art:kitIcon('coin'),detail:'골드 2배권 3장 묶음 · 낱개보다 15다이아 싸요.'},
    {id:'i-heroxp',section:'item',grant:()=>{try{const job=document.getElementById('heroJob')?.value||'none';if(job==='none'){status('먼저 영웅 창에서 출전할 영웅을 골라 주세요.');return false}const g=heroGrowth;if(g.level()>=10){status('이미 최고 레벨이에요.');return false}g.st.xp=Math.min(540,g.st.xp+60);saveHeroProgress();status('영웅 경험치 +60! 지금 Lv.'+g.level());return true}catch{return false}},currency:'gold',price:500,name:'영웅 수련서',art:kitIcon('chefhat'),detail:'지금 출전 중인 영웅의 경험치 +60(1레벨만큼). 레벨이 오르면 기술 포인트를 받아요.'},
-   {id:'x-tokens10',section:'money',grant:()=>addTokens(10),currency:'gold',price:600,name:'장보기 토큰 10개',art:kitIcon('ticket'),detail:'골드로 요리몬 뽑기 토큰을 사요. 10개면 기본 팩 10회 뽑기를 할 수 있어요.'},
+   {id:'x-tokens10',section:'money',grant:()=>addTokens(10),currency:'gold',price:600,name:'뽑기 토큰 10개',art:kitIcon('ticket'),detail:'골드로 요리몬 뽑기 토큰을 사요. 10개면 기본 팩 10회 뽑기를 할 수 있어요.'},
    {id:'x-mileage30',section:'money',grant:()=>addMileage(30),currency:'gold',price:900,name:'마일리지 30',art:kitIcon('medal-purple'),detail:'원하는 요리몬과 바꿀 수 있는 마일리지를 골드로 사요.'},
    {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:kitIcon('coin'),detail:'골드 3,000을 바로 받아요.'},
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:kitIcon('chest'),detail:'골드 20,000을 바로 받아요. 꾸러미보다 골드당 가격이 30% 싸요.',hot:true},
-   {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'장보기 토큰 30개',art:kitIcon('ticket'),detail:'요리몬 뽑기 토큰 30개. 10회 뽑기 3번을 바로 할 수 있어요.'},
+   {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'뽑기 토큰 30개',art:kitIcon('ticket'),detail:'요리몬 뽑기 토큰 30개. 10회 뽑기 3번을 바로 할 수 있어요.'},
    {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('SSR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(foodMonsterName(r.id,1)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('cards'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +10%)으로 올려 줘요.'},
    {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:120,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3. 골드로 따로 사는 것보다 훨씬 이득이에요.',hot:true},
-   {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 응원 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 장보기 토큰 20 + 비상 냄비 2. 첫 구매 특별가예요.'}
+   {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 장보기 토큰 20 + 비상 냄비 2. 첫 구매 특별가예요.'}
   ];
   if(inv)items.push(...STACK);
   // 다이아 판매소(충전): 출시 때 실제 결제에 연결할 자리. 베타에서는 결제 없이 바로 지급(대표 승인 전 실결제 금지)
   const CHARGE=[[60,0,1200],[330,30,5900],[700,80,12000],[1500,250,25000],[4000,900,59000]];
   const charges=CHARGE.map(([n,bonus,won],i)=>({id:'d-'+n,section:'charge',charge:true,dia:n+bonus,won,name:'다이아 '+n.toLocaleString('ko-KR')+(bonus?' +'+bonus:''),art:kitIcon('diamond'),category:'money',hot:i===3,
-    detail:'다이아 '+(n+bonus).toLocaleString('ko-KR')+'개'+(bonus?' (보너스 '+bonus+'개 포함)':'')+' · ₩'+won.toLocaleString('ko-KR')+' · 베타 기간에는 결제 없이 무료로 받아요. 정식 출시 후 실제 결제로 바뀌어요.'}));
-  const chargeBuy=item=>{credits.cash+=item.dia;renderShop();status('다이아 '+item.dia.toLocaleString('ko-KR')+'개 충전 완료! (베타 무료 지급 · 결제 없음)')};
+    detail:'다이아 '+(n+bonus).toLocaleString('ko-KR')+'개'+(bonus?' (보너스 '+bonus+'개 포함)':'')+' · ₩'+won.toLocaleString('ko-KR')+' · 결제 준비 중이에요. 결제가 열리면 여기서 살 수 있어요.'}));
+  // 실결제(원화) 상품은 결제가 연결되기 전까지 '준비 중'으로 막는다(출시 요건 R03). 연결되면 window.NYAM_BILLING_READY=true.
+  const billingReady=()=>window.NYAM_BILLING_READY===true;
+  const chargeBuy=item=>{if(!billingReady())return;credits.cash+=item.dia;renderShop();status('다이아 '+item.dia.toLocaleString('ko-KR')+'개 충전 완료! (베타 무료 지급 · 결제 없음)')};
   // ── 2026-12-13 대표 지시: 실제 판매 상품 — 맵 스킨 10종 · 데미지 스킨 6종 · 신화 세트(원화 제작 중)
   const RT=window.restTheme;
   const MAP_PRICE={champagne:600,paris:700,gastro:700,tuscany:600,ivory:800,monte:1200,market:600,stall:800,dessert:700,street:900};
-  const MAP_NAME={champagne:'샴페인 파티 홀',paris:'파리의 밤 비스트로',gastro:'미슐랭 스타 키친',tuscany:'토스카나 노을 정원',ivory:'아이보리 로열 살롱',monte:'몬테카를로 골드 카지노',market:'새벽 활어 시장',stall:'불야성 포장마차 거리',dessert:'달콤 마카롱 궁전',street:'네온 야시장'};
+  const MAP_NAME={champagne:'샴페인 파티 홀',paris:'파리의 밤 비스트로',gastro:'미슐랭 스타 키친',tuscany:'토스카나 노을 정원',ivory:'아이보리 로열 살롱',monte:'몬테카를로 골드 살롱',market:'새벽 활어 시장',stall:'불야성 포장마차 거리',dessert:'달콤 마카롱 궁전',street:'네온 야시장'};
   if(RT)for(const t of RT.list()){
     if(t.id==='house')continue;
     const art='<span class="stdMapArt" data-map-skin="'+t.id+'" aria-hidden="true" style="--l:'+t.light+';--s:'+t.shade+';--g:'+t.green+';--w:'+t.wine+';--b:'+t.brass+'"><b></b><i style="background:'+t.green+'"></i><i style="background:'+t.cream+'"></i><i style="background:'+t.wine+'"></i><i style="background:'+t.brass+'"></i></span>';
@@ -97,7 +99,7 @@
       action:p.id==='speed'||p.mock?'homePaid':null
     }));
     return [
-      {id:'freeTokens',name:'장보기 토큰 20개',detail:collectionLab.state.usedFree?'이미 받은 보상이에요.':'무료 1회 · 장보기에서 직접 받으세요.',
+      {id:'freeTokens',name:'뽑기 토큰 20개',detail:collectionLab.state.usedFree?'이미 받은 보상이에요.':'무료 1회 · 요리몬 뽑기 창에서 받아요.',
         category:'free',action:collectionLab.state.usedFree?null:'collectionOpen'},
       {id:'mythic-curry',name:'신화 세트 · 카레드래곤',category:'hero',soon:true,
         detail:'카레드래곤·카레와이번·카레드레이크 신화 스킨 3종 + 전용 레시피 지급 + 신수 용염형 데미지 스킨. 원화 제작 중이에요 · 찜해 두면 출시 때 바로 찾을 수 있어요.'},
@@ -146,7 +148,7 @@
       policy.textContent='구성·가격·기간과 중복 보유 조건은 미정이에요. 구매하거나 선물할 수 없어요.';
     }
     const payment=document.createElement('small');
-    payment.textContent='베타 기간에는 실제 결제가 없어요.';
+    payment.textContent=item.charge||item.id==='guide-speed'?'실제 결제는 준비 중이에요.':'게임 안 재화(골드·다이아)로 사요 · 실제 결제 없음';
     detail.classList.add('stdNice');
     const big=document.createElement('div');big.className='sdArt';big.innerHTML=item.art||(typeof guideArt==='function'?guideArt(item.id):'');
     const why=document.createElement('div');why.className='sdWhy';why.textContent=whyOf(item);
@@ -173,8 +175,10 @@
       const go=document.createElement('button');
       go.textContent=item.id==='guide-speed'?((typeof speedOwned==='function'&&speedOwned())?'보유 중':'3배속 구매'):item.action==='homePaid'?'체험 안내 열기':'장보기로 이동';
       if(item.id==='guide-speed'&&typeof speedOwned==='function'&&speedOwned())go.disabled=true;
+      else if(item.id==='guide-speed'&&!billingReady()){go.textContent='3배속 영구 구매 · 준비 중';go.disabled=true}
       go.onclick=()=>{
         if(!go.isConnected||!detail.open||!el('store').open)return;
+        if(item.id==='guide-speed'&&!billingReady())return;
         if(item.id==='guide-speed'&&typeof buySpeed3==='function'){buySpeed3();go.textContent='보유 중';go.disabled=true;description.textContent='3배속 영구 해금 완료';return}
         if(el('homeScreen').hidden||el('playMenu').hidden){description.textContent='로비 입장 후 이용해 주세요.';return}
         detail.close();endPreview();el('store').close();el(item.action).click();
@@ -312,7 +316,8 @@
 
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
-  const SECTIONS=[['featured','추천'],['charge','충전'],['item','아이템'],['skin','스킨'],['bundle','패키지'],['utility','편의'],['money','재화'],['free','무료']];
+  // 12-14 청크 D: 분류 6개(메이저 게임 상점 관례). 골드/다이아 상점 나눔은 없애고 가격 버튼에 재화 아이콘을 붙인다.
+  const SECTIONS=[['featured','추천'],['bundle','패키지'],['money','재화'],['utility','아이템'],['skin','스킨'],['free','무료']];
   const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','t-wok','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
@@ -320,9 +325,9 @@
   const head=store.querySelector('.sheetHead');head.querySelector('h2').textContent='상점';
   const closeBtn=head.querySelector('form button');if(closeBtn){closeBtn.textContent='✕';closeBtn.setAttribute('aria-label','상점 닫기')}
   const wallet=document.createElement('div');wallet.className='stdWallet';
-  for(const key of ['gold','cash']){const w=document.createElement('button');w.type='button';w.className='stdCoin';w.dataset.currency=key;w.setAttribute('aria-label',currencyName[key]+' 무료 체험 충전');w.onclick=()=>{if(pending)return;if(key==='cash'){side='cash';section='charge';renderShop();return}if(!window.BETA_UNLIMITED){side='cash';section='money';renderShop();return}credits[key]+=500;renderShop();status(money(500,key)+' 무료 지급 완료.')};wallet.append(w)}
+  for(const key of ['gold','cash']){const w=document.createElement('button');w.type='button';w.className='stdCoin';w.dataset.currency=key;w.setAttribute('aria-label','보유 '+currencyName[key]+' · 충전');w.onclick=()=>{if(pending)return;if(key==='cash'||!window.BETA_UNLIMITED){section='money';renderShop();el('shelf').scrollTop=0;return}credits[key]+=500;renderShop();status(money(500,key)+' 무료 지급 완료.')};wallet.append(w)}
   head.querySelector('h2').after(wallet);
-  const findBtn=document.createElement('button');findBtn.type='button';findBtn.className='stdFind';findBtn.textContent='검색';findBtn.setAttribute('aria-label','상품 검색 열기');
+  const findBtn=document.createElement('button');findBtn.type='button';findBtn.className='stdFind';findBtn.innerHTML=(window.nyamIcon?nyamIcon('info'):'')+'<span>검색</span>';findBtn.setAttribute('aria-label','상품 검색 열기');
   findBtn.onclick=()=>{if(pending)return;filters.hidden=!filters.hidden;if(!filters.hidden)search.focus();else{search.value='';category.value='all';wishesOnly=false;renderShop()}};
   wallet.after(findBtn);
   for(const n of [store.querySelector(':scope>small'),store.querySelector('.balances'),store.querySelector('.shopTabs'),el('wearing'),filters,el('topUp')])if(n)n.hidden=true;
@@ -332,12 +337,12 @@
   el('shelf').before(body);body.append(nav,el('shelf'));
   const sides=document.createElement('div');sides.className='stdSides';sides.setAttribute('role','group');sides.setAttribute('aria-label','상점 종류');
   for(const [k,n,sub] of [['gold','골드 상점',''],['cash','다이아 상점','']]){const b=document.createElement('button');b.type='button';b.dataset.side=k;b.innerHTML='<b>'+n+'</b>';b.onclick=()=>{if(pending)return;endPreview();side=k;section='featured';renderShop();el('shelf').scrollTop=0};sides.append(b)}
-  body.before(sides);
+  body.before(sides);sides.hidden=true;
   head.after(filters);
   store.addEventListener('close',()=>{if(!store.open){filters.hidden=true;search.value='';category.value='all';wishesOnly=false}});
   el('shopStatus').classList.add('stdNote');
   function sectionOf(item){
-    if(item.section)return item.section;
+    if(item.section)return {charge:'money',item:'utility'}[item.section]||item.section;
     if(item.currency)return 'skin';
     const c=item.category;
     if(c==='free'||c==='gift')return 'free';
@@ -387,24 +392,25 @@
     el('buySheet').showModal();
   }
   function priceLabel(item){
-    if(item.charge)return '₩'+item.won.toLocaleString('ko-KR');
-    if(item.stack||item.grant)return item.once&&owned.has(item.id)?'구매 완료':money(item.price,item.currency);
-    if(item.currency){const active=equipped[item.group]===item.id,have=owned.has(item.id);return active?'장착 해제':have?'장착':money(item.price,item.currency)}
-    if(item.id==='freeTokens')return item.action?'받기':'받음';
+    if(item.charge)return billingReady()?'₩'+item.won.toLocaleString('ko-KR'):'준비 중';
+    if(item.stack||item.grant)return item.once&&owned.has(item.id)?'구매 완료':item.price.toLocaleString('ko-KR');
+    if(item.currency){const active=equipped[item.group]===item.id,have=owned.has(item.id);return active?'장착 해제':have?'장착':item.price.toLocaleString('ko-KR')}
+    if(item.id==='freeTokens')return item.action?'무료 받기':'받음';
+    if(item.id==='guide-speed')return '무료 체험';
     if(item.soon)return '찜하기';
-    return item.action?'열기':'준비 중';
+    return item.action?'보기':'준비 중';
   }
   function badgeOf(item){
-    if(item.charge)return [item.hot?'인기 · 베타 무료':'베타 무료','free'];
+    if(item.charge)return item.hot?['BEST','hot']:null;
     if(item.stack&&inv.get(item.stack))return ['보유 '+inv.get(item.stack),'own'];
-    if(item.once)return owned.has(item.id)?['구매 완료','own']:['1회 한정','hot'];
-    if(item.hot)return ['이득','hot'];
+    if(item.once)return owned.has(item.id)?['구매 완료','own']:['한정','limit'];
+    if(item.hot)return ['BEST','hot'];
     if(item.currency&&equipped[item.group]===item.id)return ['장착 중','on'];
     if(item.currency&&owned.has(item.id))return ['보유','own'];
     if(item.category==='free')return ['무료','free'];
     if(item.soon)return ['출시 예정','new'];
+    if(item.id==='guide-speed')return ['무료 체험','free'];
     if(!item.currency&&!item.action)return ['준비 중','soon'];
-    if(HOT.includes(item.id))return ['인기','hot'];
     return null;
   }
   const baseDetails=openDetails;
@@ -412,13 +418,13 @@
     baseDetails(item);
     const wishRow=toolsFor(item);wishRow.querySelector('.shopDetails')?.remove();detail.insertBefore(wishRow,detail.lastElementChild);
     if(!item.currency)return;
-    if(item.stack||item.grant){const row=document.createElement('div');row.className='stdDetailActions';const buy=document.createElement('button');buy.type='button';buy.className='stdPrimary';buy.textContent=priceLabel(item);buy.onclick=()=>buyOrEquip(item);row.append(buy);detail.insertBefore(row,detail.lastElementChild);return}
+    if(item.stack||item.grant){const row=document.createElement('div');row.className='stdDetailActions';const buy=document.createElement('button');buy.type='button';buy.className='stdPrimary';buy.textContent=/^[\d,]+$/.test(priceLabel(item))?money(item.price,item.currency)+' 구매':priceLabel(item);buy.onclick=()=>buyOrEquip(item);row.append(buy);detail.insertBefore(row,detail.lastElementChild);return}
     const row=document.createElement('div');row.className='stdDetailActions';
     const trying=preview?.id===item.id;
     const trial=document.createElement('button');trial.type='button';trial.textContent=trying?'미리 착용 끝내기':'무료로 미리 착용';
     trial.onclick=()=>{if(pending)return;if(preview?.id===item.id){endPreview();status('원래 외형으로 돌려놨어요.')}else tryPreview(item);detail.close()};
     const demoBtn=document.createElement('button');demoBtn.type='button';demoBtn.textContent='전투 화면 보기';demoBtn.onclick=()=>{if(!pending){detail.close();showDemo(item)}};
-    const buy=document.createElement('button');buy.type='button';buy.className='stdPrimary';buy.textContent=priceLabel(item);buy.onclick=()=>buyOrEquip(item);
+    const buy=document.createElement('button');buy.type='button';buy.className='stdPrimary';buy.textContent=/^[\d,]+$/.test(priceLabel(item))?money(item.price,item.currency)+' 구매':priceLabel(item);buy.onclick=()=>buyOrEquip(item);
     row.append(trial,demoBtn,buy);
     detail.insertBefore(row,detail.lastElementChild);
   };
@@ -451,20 +457,20 @@
       '</div><b class="srName"></b><p class="srDetail"></p><button type="button" class="srBuy"></button><button type="button" class="stdShowMore">상세 보기</button>';
     if(cap)room.querySelector('.srCap').textContent=cap;
     room.querySelector('.srName').textContent=item.name;room.querySelector('.srDetail').textContent=item.detail||'';
-    const buy=room.querySelector('.srBuy');buy.textContent=priceLabel(item);buy.className='srBuy'+(item.currency?' '+item.currency:'');
+    const buy=room.querySelector('.srBuy');buy.textContent=(item.currency&&/^[\d,]+$/.test(priceLabel(item))?money(item.price,item.currency):priceLabel(item));buy.className='srBuy'+(item.currency?' '+item.currency:'');buy.disabled=!!item.charge&&!billingReady();
     buy.onclick=()=>{[...el('shelf').querySelectorAll('.stdCard')].find(c=>c.dataset.id===item.id)?.querySelector('.stdPrice')?.click()};
     room.querySelector('.stdShowMore').onclick=()=>{if(!pending&&store.open)openDetails(item)};
   }
   const allNow=()=>[...charges,...items,...guideItems().filter(g=>g.id!=='guide-diamonds')];
   renderShop=function(){
     persist();
-    for(const w of wallet.children)w.innerHTML='<span>'+money(credits[w.dataset.currency],w.dataset.currency)+'</span><b aria-hidden="true">+</b>';
+    for(const w of wallet.children)w.innerHTML='<i class="stdCoinIco" aria-hidden="true"></i><span>'+credits[w.dataset.currency].toLocaleString('ko-KR')+'</span><b aria-hidden="true">+</b>';
     for(const b of sides.children)b.setAttribute('aria-pressed',String(b.dataset.side===side));store.dataset.side=side;
-    for(const b of nav.children){b.setAttribute('aria-pressed',String(b.dataset.section===section));b.hidden=b.dataset.section!=='featured'&&!allNow().some(x=>sideOf(x)===side&&sectionOf(x)===b.dataset.section)}
+    for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.section===section));
     const shelf=el('shelf');shelf.replaceChildren();
     const all=allNow();
     const q=search.value.trim().toLocaleLowerCase();
-    let list=(section==='featured'?HOT.map(id=>all.find(x=>x.id===id)).filter(Boolean):all.filter(x=>sectionOf(x)===section)).filter(x=>sideOf(x)===side);
+    let list=section==='featured'?HOT.map(id=>all.find(x=>x.id===id)).filter(Boolean):all.filter(x=>sectionOf(x)===section);
     if(section==='skin'){
       const kindOf=x=>x.kind||(x.group==='cards'?'cards':x.group==='tool'?'tool':x.group==='field'?'map':x.soon?'soon':'etc');
       const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','스킨 종류');
@@ -494,10 +500,12 @@
       art.innerHTML=item.art||guideArt(item.id);
       art.onclick=()=>{if(pending||!store.open)return;if(getComputedStyle(room).display==='none'){openDetails(item);return}picked=item.id;for(const c of el('shelf').querySelectorAll('.stdCard'))c.classList.toggle('picked',c.dataset.id===picked);paintRoom(item)};
       const name=document.createElement('b');name.className='stdName';name.textContent=item.name;
-      const price=document.createElement('button');price.type='button';price.className='stdPrice'+(item.currency&&!owned.has(item.id)?' cost '+item.currency:'');
-      price.textContent=priceLabel(item);price.setAttribute('aria-label',item.name+' '+price.textContent);
+      const price=document.createElement('button');price.type='button';const have=item.currency&&owned.has(item.id)&&!item.stack&&!item.grant;
+      price.className='stdPrice'+(item.currency&&!have&&!(item.once&&owned.has(item.id))?' cost '+item.currency:'')+(item.charge?' won':'')+(have?' equip':'');
+      if(item.charge&&!billingReady())price.disabled=true;
+      price.textContent=priceLabel(item);price.setAttribute('aria-label',item.name+' '+(item.currency&&/^[\d,]+$/.test(price.textContent)?money(item.price,item.currency):price.textContent));
       price.onclick=()=>{if(pending||!store.open)return;if(item.charge)chargeBuy(item);else if(item.currency)buyOrEquip(item);else if(item.action){const go=item.action;if(el('homeScreen').hidden||el('playMenu').hidden){status('로비에서 이용할 수 있어요.');return}endPreview();store.close();el(go).click()}else openDetails(item)};
-      const why=document.createElement('small');why.className='stdWhy';why.textContent=whyOf(item);
+      const why=document.createElement('small');why.className='stdWhy';why.textContent=item.charge?'₩'+item.won.toLocaleString('ko-KR')+(item.dia>parseInt(item.name.slice(3).replace(/,/g,''))?' · 보너스 포함':''):whyOf(item);
       card.append(art,name,why,price);shelf.append(card);
     }
   };
