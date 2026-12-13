@@ -69,9 +69,9 @@ def check(w,h,mode,side):
     if not side:
         p.tap('#feastEntry')
         assert p.is_visible('#feastSheet')
-        for _ in range(5):
-            p.tap('#feastBite')
-        assert '· 100점 ·' in p.inner_text('#feastScore')
+        p.tap('#fsHeroes button')
+        p.wait_for_timeout(600)
+        assert p.evaluate('feastDebug()&&feastDebug().t>0')  # 폭식 대작전 재작업(12/13): 신수 선택 후 실시간 진행
         p.locator('#feastSheet').get_by_role('button',name='닫기',exact=True).tap()
         assert p.is_visible('#startSheet') and snapshot()==saved
     p.locator('#startSheet .sheetHead form button').tap()
