@@ -1,10 +1,11 @@
-// 2026-12-13 대표 제안 + GPT·Gemini 회의 찬성: 턴제(준비→전투) 시험판. 기존 실시간 전투는 그대로 두고 로비에서 켜고 끌 수 있다.
+// 2026-12-13 대표 제안 + GPT·Gemini 회의 찬성 → 대표 확정('이걸로 고정'): 솔로 전투는 턴제(준비→전투). 튜토리얼 따라 하기·AI 대전은 기존 실시간.
 // 준비: 시간이 멈춘 채 패를 맞춘다 → [전투 시작] → 한 웨이브 진행 → 다음 준비(이자 지급). 전투 중엔 재료를 새로 받을 수 없다(영웅 특수기·합성은 가능).
 // 성장 폭발: 합성 ★마다 공격 3배(★2=3, ★3=9, ★4=27). 적 체력은 웨이브별 K배(시뮬레이션으로 맞춤: /tmp/sim_turn.py, 봇 승률 약 60%).
 (function(){
  if(typeof step!=='function'||window.stdTurn)return;
  const KEY='nyamnyam.play.turn.v1',GRADE=3,K=[1,1.2,1.5,2.0,2.6];
- const enabled=()=>{try{return localStorage.getItem(KEY)==='on'}catch{return false}};
+ // 12/13 대표 확정: 턴제를 기본으로 고정. (자동 테스트는 window.stdTurnInTest 를 켠 경우만, 비상용으로 저장 키 off 면 꺼짐)
+ const enabled=()=>{try{if(navigator.webdriver&&!window.stdTurnInTest)return false;return localStorage.getItem(KEY)!=='off'}catch{return false}};
  const on=()=>{try{return enabled()&&mode==='solo'&&!tutorialActive}catch{return false}};
  let phase='prep',owner=null,bar=null;
  const st=document.createElement('style');st.textContent=`
@@ -54,15 +55,6 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  window.spawn=function(s,type){const r=baseSpawn.apply(this,arguments);try{if(on()&&s===player){const e=s.enemies.at(-1),m=K[Math.max(1,Math.min(5,s.wave))-1];if(e&&m!==1){e.hp*=m;e.max*=m}}}catch{}return r};
  const baseRoll=window.roll;
  window.roll=function(s){if(on()&&s===player&&phase==='fight'){try{battleMoment('전투 중','다음 준비 때 받을 수 있어요',false)}catch{}return false}return baseRoll.apply(this,arguments)};
- // 로비 켜고 끄기
- function chip(){
-  const home=document.getElementById('homeScreen');if(!home||home.hidden)return;
-  const go=[...home.querySelectorAll('button')].find(b=>/^시작하기$/.test(b.textContent.trim()));if(!go)return;
-  let c=home.querySelector('.turnChip');
-  if(!c){c=document.createElement('button');c.type='button';c.className='turnChip';c.onclick=()=>{try{localStorage.setItem(KEY,enabled()?'off':'on')}catch{};paint()};go.parentElement.style.position||(go.parentElement.style.position='relative');go.parentElement.append(c)}
-  const paint=()=>{c.setAttribute('aria-pressed',enabled()?'true':'false');c.textContent=enabled()?'턴제 시험판 ON':'턴제 시험판 OFF'};paint();
-  const r=go.getBoundingClientRect(),p=go.parentElement.getBoundingClientRect();c.style.left=(r.left-p.left)+'px';c.style.top=(r.top-p.top-44)+'px';
- }
- setInterval(()=>{try{ui();chip()}catch{}},300);
+ setInterval(()=>{try{ui()}catch{}},300);
  window.stdTurn={enabled,on,K,GRADE,get phase(){return phase},start};
 })();

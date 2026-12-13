@@ -24,7 +24,7 @@
  function tick(){
   let s;try{if(mode!=='solo'||tutorialActive||!on())return;s=player}catch{return}
   if(!s||s.status!=='live')return;
-  if(owner!==s){owner=s;seen=new Set();hide();setTimeout(()=>say('hello','이번 판은 진짜 전투예요! 제가 옆에서 <b>꿀팁</b>만 살짝 알려 드릴게요. 고르는 건 셰프님 마음이에요.'),1200);return}
+  if(owner!==s){owner=s;seen=new Set();hide();setTimeout(()=>say('hello',window.stdTurn?.on?.()?'<b>준비</b> 때 패를 맞추고 <b>전투 시작</b>을 눌러요. 준비 중엔 시간이 멈춰요!':'이번 판은 진짜 전투예요! 제가 옆에서 <b>꿀팁</b>만 살짝 알려 드릴게요. 고르는 건 셰프님 마음이에요.'),1200);return}
   try{if(modal||document.querySelector('dialog[open]')||paused)return}catch{}
   const alive=s.enemies.filter(e=>e.hp>0),lim=typeof defeatLimit==='function'?defeatLimit():100;
   if(s.hand){
@@ -35,10 +35,11 @@
    else if(c[0]===2)say('pair','같은 재료 <b>2장</b>이 보이죠? 그 카드를 눌러 <b>고정</b>하고 나머지만 다시 돌리면 더 좋은 짝을 노릴 수 있어요.');
    else say('nopair','짝이 하나도 없네요. 이럴 땐 <b>다시 돌리기</b>가 좋아요. 마음에 드는 카드가 있으면 먼저 눌러서 고정!');
   }
-  if(!s.hand&&s.cooks>=1&&s.coins>=12&&s.board.some(v=>!v))say('coins','코인이 넉넉해요! 요리몬을 한 마리 더 늘리면 적을 더 빨리 잡아요. <b>재료 받기</b>를 눌러 봐요.');
-  if(document.querySelector('#suggestPairs button:not([hidden])')&&!document.getElementById('suggestPairs')?.hidden)say('merge','같은 요리몬 두 마리가 생겼어요! 아래 <b>추천 합성</b>을 누르면 더 센 한 마리가 되고 칸도 하나 비어요.');
+  const fight=!!window.stdTurn?.on?.()&&stdTurn.phase==='fight';
+  if(!fight&&!s.hand&&s.cooks>=1&&s.coins>=12&&s.board.some(v=>!v))say('coins','코인이 넉넉해요! 요리몬을 한 마리 더 늘리면 적을 더 빨리 잡아요. <b>재료 받기</b>를 눌러 봐요.');
+  if(document.querySelector('#suggestPairs button:not([hidden])')&&!document.getElementById('suggestPairs')?.hidden)say('merge','같은 요리몬 두 마리가 생겼어요! 아래 <b>추천 합성</b>을 누르면 더 센 한 마리가 돼요.');
   if(alive.length>=lim*.4&&alive.length<lim*.7)say('crowd','적이 쌓이고 있어요. 여러 마리를 한 번에 때리는 <b>광역</b> 요리몬이 이럴 때 딱이에요.');
-  if(alive.length>=lim*.7)say('danger','위험해요! 적이 너무 많아요. 지금은 코인을 아끼지 말고 요리몬을 늘리거나 <b>합성</b>해서 힘을 키워요.');
+  if(alive.length>=lim*.7)say('danger',fight?'위험해요! <b>합성</b>하거나 <b>영웅 기술</b>을 써요.':'위험해요! 적이 너무 많아요. 지금은 코인을 아끼지 말고 요리몬을 늘리거나 <b>합성</b>해서 힘을 키워요.');
   if(alive.some(e=>e.type==='boss'))say('boss','<b>보스</b>가 나왔어요! 보스는 체력이 많아요. 강한 요리몬을 앞쪽 길 가까이에 두면 좋아요.');
   if(s.chef&&s.time>25)say('hero','<b>영웅 기술</b> 버튼이 빛나면 눌러 봐요. 위기 때 쓰면 효과가 커요.');
  }
