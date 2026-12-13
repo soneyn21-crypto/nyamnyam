@@ -6,7 +6,10 @@
  const grade={N:0,R:1,SR:2,SSR:3,UR:3};
  const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  const poses=[];
- if(!navigator.webdriver&&!reduced()){
+ const inspectJoker=new URLSearchParams(location.search).get('fx')==='1';
+ const skipJoker=()=>reduced()||!Element.prototype.animate||
+  (!inspectJoker&&(navigator.webdriver||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=2));
+ if(!skipJoker()){
   for(let i=1;i<=6;i++){
    const image=new Image();
    image.fetchPriority='low';
@@ -15,7 +18,7 @@
   }
  }
  let stop;
- const JOKER_PACE=2.5;
+ const JOKER_PACE=1;
  function reveal(host,cards,levels,done,joker=false){
   stop?.();
   const layer=document.createElement('div');
@@ -23,8 +26,6 @@
   layer.setAttribute('aria-hidden','true');
   host.append(layer);
   const animations=[],timers=[],sounds=[];
-  // 2026-12-13 대표 "삐에로는 3배속 적용시키지마 이상해": 조커 딜러(삐에로)는 게임 배속과 무관하게
-  // 보통 빠르기로 보이도록 조커 연출 전체를 PACE배로 느리게 재생한다(뽑기 연출은 그대로).
   const pace=joker?JOKER_PACE:1;
   const at=(ms,fn)=>timers.push(setTimeout(fn,ms*pace));
   function animate(node,frames,duration,delay=0,easing='ease-in-out'){
@@ -51,30 +52,131 @@
   stop=finish;
   layer.onclick=finish;
   window.addEventListener('resize',finish);
+  // 조커 전용 실시간(ms). 게임 배속과 무관하게 손동작과 착지를 맞춘다.
+  function dealJoker(rects){
+   if(!cards.length||poses.some(p=>!p.naturalWidth))return finish();
+   const gold=levels.includes(3);
+   const shuffle=800,fan=1410,offer=1870,first=2070,flight=350;
+   const gap=Math.min(190,570/Math.max(1,cards.length-1));
+   const last=first+gap*(cards.length-1)+flight;
+   const bow=last+(gold?450:80),flip=bow+300,end=flip+240;
+   at(end,()=>finish(null,true));
+   function cue(file,gain,rate){
+    const audio=window.combatAudio?.ui(file+'.mp3',gain,rate);
+    if(audio)sounds.push(audio);
+   }
+   cue('../s/boss_stomp',.72,.78);
+   for(let k=0;k<4;k++)at(shuffle+90+k*126,()=>cue('s/px/sfx/card-flip',.45,1.7));
+   function add(name,parent=layer){
+    const el=document.createElement('div');
+    el.className=name;
+    parent.append(el);
+    return el;
+   }
+   const shade=add('dealShade jokerShade');
+   animate(shade,[{opacity:0},{offset:120/end,opacity:1},{offset:bow/end,opacity:1},{opacity:0}],end,0,'linear');
+   const dealer=add('dealDealer');
+   const body=add('jokerBody',dealer);
+   const h=dealer.offsetHeight;
+   // 원본 이미지에서 카드가 닿는 지점 (가로, 세로 비율). 각 포즈의 폭이 다르다.
+   function hand(pose,x,y){
+    const img=poses[pose-1];
+    return [innerWidth/2+(x-.5)*h*img.naturalWidth/img.naturalHeight,h*y];
+   }
+   const leftHand=hand(2,.44,.64),rightHand=hand(2,.90,.55);
+   const spread=hand(3,.18,.49),tip=hand(4,.50,.80),spark=hand(5,.78,.16);
+   animate(dealer,[{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}],680,120,'ease-out');
+   animations.push(body.animate([{transform:'scale(1)'},{transform:'scale(1.008)'},{transform:'scale(1)'}],
+    {duration:2000*pace,iterations:Infinity,easing:'ease-in-out'}));
+   const changes=[[1,120],[2,shuffle],[3,fan],[4,offer]];
+   if(gold)changes.push([5,last]);
+   changes.push([6,bow]);
+   changes.forEach(([pose,start],i)=>{
+    const img=poses[pose-1].cloneNode();
+    body.append(img);
+    const next=changes[i+1]?.[1]??bow+170;
+    const duration=next-start+(pose===6?270:150);
+    animate(img,[{opacity:i?0:1},{opacity:1,offset:150/duration},
+     {opacity:1,offset:(next-start)/duration},{opacity:0}],duration,start,'linear');
+    if(pose===1){
+     const eyes=img.cloneNode();
+     eyes.className='jokerEyes';
+     body.append(eyes);
+     animate(eyes,[{opacity:0},{opacity:1,offset:.55},{opacity:0}],320,495);
+    }
+   });
+   if(gold)at(last+155,()=>{
+    cue('../s/fire_hit',.65,.9);
+    if(document.getElementById('arrivalHaptic')?.checked)navigator.vibrate?.([35,25,60]);
+   });
+   cards.forEach((card,i)=>{
+    const {left,top,width,height}=rects[i];
+    const back=add('dealBack jokerBack');
+    Object.assign(back.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+    const cx=left+width/2,cy=top+height/2;
+    const small=h*.24/height,slot=Math.min(.60,innerHeight*.38/height);
+    const target=[cx,top+height*(1-slot/2)];
+    const move=([x,y],angle=0,size=small)=>
+     `translate(${x-cx}px,${y-cy}px) rotate(${angle}deg) scale(${size})`;
+    const rank=i-(cards.length-1)/2,side=i%2?1:-1;
+    const launch=first+i*gap,land=launch+flight;
+    const frames=[];
+    function key(ms,transform,opacity=1,easing='ease-in-out'){
+     frames.push({offset:ms/flip,transform,opacity,easing});
+    }
+    const stack=move(leftHand,rank*3);
+    key(0,stack,0);
+    key(shuffle,stack,0);
+    key(shuffle+110,stack);
+    for(let k=0;k<2;k++){
+     const t=shuffle+240+k*245;
+     key(t,move((i+k)%2?rightHand:leftHand,side*14));
+     key(t+120,move([(leftHand[0]+rightHand[0])/2,h*(.47+i*.014)],rank*4));
+    }
+    key(fan+175,move([spread[0]+rank*h*.103,spread[1]+rank*rank*h*.018],rank*19,small*1.21));
+    key(offer,frames[frames.length-1].transform);
+    if(i)key(first,move(tip,rank*3));
+    key(launch,move(tip,rank*3),1,'linear');
+    // 포물선을 따라 손끝에서 슬롯으로 이동한다.
+    for(let k=1;k<=12;k++){
+     const t=k/12,arc=4*t*(1-t);
+     const point=[tip[0]+(cx-tip[0])*t,tip[1]+(target[1]-tip[1])*t-h*.19*arc];
+     key(launch+flight*t,move(point,rank*3*(1-t)+Math.sign(rank)*12*arc,small+(slot-small)*t),1,'linear');
+    }
+    at(land,()=>cue('../s/hammer_hit',.58,.87));
+    key(bow,move(target,0,slot));
+    key(flip-95,'none');
+    key(flip,'perspective(750px) rotateY(90deg)',0);
+    animate(back,frames,flip,0,'linear');
+    const legend=levels[i]===3;
+    if(legend){
+     const flame=add('jokerFlame');
+     const fire=add('jokerFire',back);
+     animate(fire,[{opacity:0,transform:'scaleY(.2)'},{opacity:1,offset:.43,transform:'scaleY(1)'},
+      {opacity:0,transform:'translateY(-15%)'}],350,last+310);
+     const point=([x,y])=>`translate(${x}px,${y}px)`;
+     animate(flame,[{opacity:0,transform:point(spark)},{opacity:1,offset:.18,transform:point(spark)},
+      {opacity:1,offset:.8,transform:point(target)},{opacity:0,transform:point(target)+' scale(2)'}],300,last+105);
+     animate(back,[{boxShadow:'none'},{boxShadow:'0 -24px 35px #ff5226,0 -8px 16px 5px #ffdf69',filter:'brightness(1.6)'},
+      {boxShadow:'0 0 24px #fd9',filter:'none'}],310,last+315);
+    }
+    animate(card,[{opacity:0,transform:'perspective(750px) rotateY(-90deg)',filter:legend?'brightness(1.8)':'none'},
+     {opacity:1,transform:'none',filter:'none'}],240,flip,'ease-out');
+   });
+  }
   // 레이아웃과 조커 도구 위치가 확정된 뒤 카드 중심을 측정한다.
   requestAnimationFrame(()=>{
    if(stop!==finish)return;
    const rects=cards.map(c=>c.getBoundingClientRect());
    if(rects.some(r=>!r.height))return finish();
-   const start=joker?600:500;
+   if(joker)return dealJoker(rects);
+   const start=500;
    const gap=Math.min(100,300/Math.max(1,cards.length-1));
    const gold=levels.includes(3);
    const burst=start+840;
    const end=gold?burst+250:start+gap*(cards.length-1)+(levels.includes(2)?720:500);
    at(end,()=>finish(null,true));
-   if(joker){
-    const available=poses.filter(p=>p.naturalWidth);
-    available.forEach((p,i)=>{
-     const img=p.cloneNode();
-     img.className='dealDealer';
-     layer.append(img);
-     const times=[0,155,290,370,450,560,790];
-     const from=times[Math.floor(i*6/available.length)];
-     const to=times[Math.floor((i+1)*6/available.length)];
-     animate(img,[{visibility:'hidden'},{offset:.001,visibility:'visible'},{offset:.999,visibility:'visible'},{visibility:'hidden'}],to-from,from,'linear');
-     animate(img,[{opacity:0,transform:'translateY(12%)'},{offset:.15,opacity:1,transform:'none'},{offset:.3,opacity:1,transform:'rotate(5deg) translateY(4%)'},{offset:.5,transform:'none'},{offset:.8,opacity:1},{opacity:0}],790);
-    });
-   }else{
+   {
     const pack=document.createElement('div');
     pack.className='gfxPack';
     pack.innerHTML='<b></b>';
@@ -104,18 +206,14 @@
     back.style.setProperty('--edge',colors[level]);
     layer.append(back);
     if(legend)back.style.zIndex=1;
-    const x=innerWidth/2-left-width/2,y=innerHeight*(joker ? .61 : .5)-top-height/2;
+    const x=innerWidth/2-left-width/2,y=innerHeight*.5-top-height/2;
     const scale=Math.min(110,innerHeight*.29)/height;
     const stack=(dx,angle)=>'translate('+(x+dx)+'px,'+y+'px) rotate('+angle+'deg) scale('+scale+')';
-    const side=i%2?1:-1,angle=(i-(cards.length-1)/2)*4;
+    const angle=(i-(cards.length-1)/2)*4;
     const launch=start+i*gap,land=launch+260;
     const flip=legend?burst:land+[80,120,270][level];
-    const frames=[{transform:stack(0,angle),opacity:0,offset:(joker?0:380)/flip},
-     {transform:stack(0,angle),opacity:1,offset:(joker?245:500)/flip}];
-    if(joker){
-     // 두 묶음을 엇갈려 섞고 마지막에 부채꼴로 벌린다.
-     [290,385,480,565].forEach((t,k)=>frames.push({offset:t/flip,transform:stack(k%2?0:side*(k? -55:55),k%2?angle:side*17)}));
-    }
+    const frames=[{transform:stack(0,angle),opacity:0,offset:380/flip},
+     {transform:stack(0,angle),opacity:1,offset:500/flip}];
     frames.push({offset:launch/flip,transform:stack(angle*2,angle*2)},
      {offset:land/flip,transform:'none'});
     if(legend){
@@ -140,7 +238,7 @@
   });
  }
  window.stdJokerFx=(cards,unlock)=>{
-  if(navigator.webdriver||reduced()||!Element.prototype.animate)return unlock();
+  if(skipJoker())return unlock();
   reveal(document.body,cards,cards.map(c=>Math.max(0,Number(c.dataset.jokerTier)-1)),unlock,true);
  };
  const art=id=>{try{return summonedArt(collectionLab.list.find(r=>r.id===id),1)||''}catch{try{return foodEvolutionArt(id,1)||''}catch{return ''}}};
@@ -173,7 +271,16 @@
  css.textContent=`
 .dealStage,.dealShade{position:fixed;inset:0;background:#080610;pointer-events:none}
 .dealStage{z-index:2147483646;background:transparent;overflow:hidden;pointer-events:auto;touch-action:manipulation;display:grid;place-items:center}
-.dealDealer{position:absolute;bottom:36%;width:min(80vw,66dvh);height:62dvh;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 16px #05020c88)}
+.jokerShade{background:radial-gradient(ellipse at 50% 38%,#291526,#0b0712 52%,#030208)}
+.dealDealer{position:absolute;top:0;height:min(64dvh,90vw);width:100%;pointer-events:none}
+.jokerBody{height:100%;mask-image:linear-gradient(black 82%,transparent)}
+.jokerBody img{position:absolute;left:50%;translate:-50%;height:100%;width:auto}
+.jokerEyes{mask-image:radial-gradient(ellipse 5% 4% at 72% 32%,black,transparent),radial-gradient(ellipse 4% 3% at 79% 38%,black,transparent);filter:brightness(2.6) drop-shadow(0 0 5px orange)}
+.jokerFlame{position:absolute;left:0;top:0;translate:-50% -50%;width:10dvh;height:17dvh;background:radial-gradient(ellipse,#fffde2 6%,#ffb432 23%,#ff431488 44%,transparent 68%);mix-blend-mode:screen}
+.jokerFire{position:absolute;inset:-28% -8% 64%;transform-origin:bottom;filter:drop-shadow(0 0 9px #ff461b);
+ background:radial-gradient(ellipse 18% 68% at 28% 67%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse 21% 76% at 72% 60%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse at 50% 55%,#ff8534,#ff421880 44%,transparent 70%)}
+.dealBack.jokerBack{background:repeating-linear-gradient(45deg,#ffcc6612 0 2px,transparent 2px 12px),radial-gradient(ellipse,#672339,#180f1c 80%);box-shadow:0 3px 11px #000a,inset 0 0 0 9px #24131d,inset 0 0 0 12px #b68346}
+.jokerBack::before{content:'';position:absolute;inset:30% 28%;transform:rotate(45deg) skew(12deg,12deg);background:linear-gradient(135deg,#9f5e29,#ffe6a1,#ba7435);outline:3px double #e2b570;outline-offset:7px}
 .dealBack{position:absolute;box-sizing:border-box;border-radius:9px;border:2px solid #d6b677;outline:1px solid #e9d49f88;outline-offset:-6px;
  background:url(logo.webp) center/72% auto no-repeat,repeating-linear-gradient(45deg,#ffffff08 0 1px,transparent 1px 7px),radial-gradient(ellipse,#35436d,#110e22)}
 .dealRays{position:absolute;translate:-50% -50%;width:145vmax;aspect-ratio:1;background:repeating-conic-gradient(#ffcf6088 0deg,transparent 5deg 12deg,#ffe5a1aa 13deg,transparent 15deg 29deg);mask-image:radial-gradient(#000,transparent 68%)}
