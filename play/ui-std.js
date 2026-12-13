@@ -200,11 +200,69 @@
     if (!reduced && lv >= 6) field.animate?.([{ translate: '0 0' }, { translate: '-6px 3px' }, { translate: '5px -4px' }, { translate: '-3px 2px' }, { translate: '0 0' }], { duration: 380 });
     if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {}
   }
+  // ── 역전·결정타 컷인 (12/13 대표 지시: 유희왕 GX 역전 소환처럼 좋은 상황일수록 극적이고 웅장하게)
+  // 판정은 건드리지 않고, 연출 동안만 양쪽 전투 시간을 멈춘다(공정). 탭하면 바로 결정타로 넘어간다.
+  let cutCur = null, lastCine = -1e9;
+  if (typeof window.step === 'function' && !window.step.stdCine) {
+    const baseStep = window.step;
+    window.step = function (...a) { if (cutCur) return; return baseStep.apply(this, a); };
+    window.step.stdCine = true;
+  }
+  const sound = name => { try { if (typeof audioAllowed === 'function' && !audioAllowed()) return; const a = new Audio('../s/' + name + '.mp3'); a.volume = .8; a.play().catch(() => {}); } catch {} };
+  function dangerOf(s) {
+    try { const alive = s.enemies.filter(e => e.hp > 0); const lim = typeof defeatLimit === 'function' ? defeatLimit() : 100;
+      return alive.length >= lim * .6 || alive.some(e => e.type === 'boss'); } catch { return false; }
+  }
+  function cutIn(res, lv, comeback) {
+    const host = document.getElementById('field')?.parentElement || document.body;
+    const r = res.r, u = res.u;
+    let art = ''; try { art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
+    let who = ''; try { who = typeof foodMonsterName === 'function' && u ? foodMonsterName(u.id, u.grade) : (r?.name || ''); } catch {}
+    const hand = String(res.rn || '').split(' · ')[0];
+    const tag = comeback ? '역전의 한 수!' : lv >= 6 ? '전설의 한 상!' : '결정적인 한 수!';
+    const el = document.createElement('div');
+    el.className = 'stdCine' + (lv >= 6 ? ' lv6' : '') + (comeback ? ' comeback' : '');
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<i class="cineBar cineBarT"></i><i class="cineBar cineBarB"></i><i class="cineRays"></i>' +
+      '<div class="cineBand"><div class="cineArt"></div></div>' +
+      '<div class="cineText"><small></small><b></b><em></em></div><i class="cineFlash"></i><i class="cineRing"></i>';
+    el.querySelector('.cineArt').innerHTML = art;
+    el.querySelector('small').textContent = tag;
+    el.querySelector('b').textContent = hand;
+    el.querySelector('em').textContent = who ? who + ' 등장!' : '';
+    host.append(el);
+    cutCur = el; lastCine = performance.now();
+    sound(lv >= 6 ? 'summon_mythic' : 'summon_rare');
+    try { navigator.vibrate?.([30, 60, 30]); } catch {}
+    let done = false;
+    const impact = () => {
+      if (done) return; done = true;
+      el.classList.add('impact'); sound(lv >= 6 ? 'jackpot' : 'critical');
+      try { navigator.vibrate?.([80, 40, 120]); } catch {}
+      const f = document.getElementById('field');
+      f?.animate?.([{ translate: '0 0' }, { translate: '-9px 5px' }, { translate: '8px -6px' }, { translate: '-5px 3px' }, { translate: '3px -2px' }, { translate: '0 0' }], { duration: 460 });
+      setTimeout(() => { if (cutCur === el) cutCur = null; try { if (typeof prev !== 'undefined') prev = performance.now(); } catch {} }, 380);
+      setTimeout(() => el.remove(), 900);
+    };
+    const t = setTimeout(impact, lv >= 6 ? 2100 : 1700);
+    el.addEventListener('pointerdown', () => { clearTimeout(t); impact(); }, { once: true });
+    setTimeout(() => { if (!done) impact(); }, 4000);
+  }
+  function maybeCutIn(res) {
+    if (!res || matchMedia('(prefers-reduced-motion: reduce)').matches || cutCur) return false;
+    const lv = handLevel(res.rn);
+    const comeback = lv >= 4 && dangerOf(player);
+    if (!(lv >= 5 || comeback)) return false;
+    if (performance.now() - lastCine < 15000 && lv < 6) return false;
+    cutIn(res, lv, comeback); return true;
+  }
+  window.stdCutInTest = (rn, comeback, u) => cutIn({ rn, r: u && typeof dish === 'function' ? dish(u.id) : null, u: u || null }, handLevel(rn), !!comeback);
+
   if (typeof window.cook === 'function' && !window.cook.stdWrapped) {
     const base = window.cook;
     window.cook = function (s, ...rest) {
       const res = base.call(this, s, ...rest);
-      try { if (res && typeof player !== 'undefined' && s === player && typeof tutorialActive !== 'undefined' && !tutorialActive) handBurst(res.rn); } catch {}
+      try { if (res && typeof player !== 'undefined' && s === player && typeof tutorialActive !== 'undefined' && !tutorialActive) { if (!maybeCutIn(res)) handBurst(res.rn); } } catch {}
       return res;
     };
     window.cook.stdWrapped = true;

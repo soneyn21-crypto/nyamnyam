@@ -212,3 +212,41 @@ html body #store.stdShop #shelf .stdChips{grid-column:1/-1;display:flex;flex-wra
 html body #store.stdShop #shelf .stdChips button{min-height:34px!important;padding:0 14px!important;border-radius:999px!important;background:#FFFBF2!important;background-image:none!important;color:#49372D!important;border:1px solid #BCA57E!important;font:700 14px/1 Kitchen,sans-serif!important;box-shadow:none!important;width:auto!important}
 html body #store.stdShop #shelf .stdChips button[aria-pressed="true"]{background:#314B40!important;color:#F3E8D5!important;border-color:#314B40!important}
 html body #store.stdShop .stdCoin{min-width:max-content!important;padding:2px 5px 2px 12px!important}html body #store.stdShop .stdCoin b{flex:none!important}
+
+/* ── 역전·결정타 컷인 */
+.stdCine{position:absolute;inset:0;z-index:80;overflow:hidden;pointer-events:auto;cursor:pointer;background:radial-gradient(ellipse at 50% 50%,rgba(20,10,6,.55) 0%,rgba(8,4,2,.92) 70%);animation:cineIn .16s ease-out both;font-family:Kitchen,sans-serif}
+@keyframes cineIn{from{opacity:0}}
+.stdCine .cineBar{position:absolute;left:0;right:0;height:12%;background:#0d0705;z-index:5;box-shadow:0 0 0 1px rgba(188,165,126,.5)}
+.stdCine .cineBarT{top:0;animation:barTop .22s cubic-bezier(.2,.9,.3,1) both}
+.stdCine .cineBarB{bottom:0;animation:barBot .22s cubic-bezier(.2,.9,.3,1) both}
+@keyframes barTop{from{transform:translateY(-100%)}}@keyframes barBot{from{transform:translateY(100%)}}
+.stdCine .cineRays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,rgba(242,199,92,.22) 0deg 4deg,transparent 4deg 13deg);-webkit-mask:radial-gradient(circle,transparent 4%,#000 18%,transparent 48%);mask:radial-gradient(circle,transparent 4%,#000 18%,transparent 48%);animation:raysSpin 6s linear infinite,raysIn .5s ease-out both}
+@keyframes raysSpin{to{rotate:360deg}}@keyframes raysIn{from{opacity:0;scale:.4}}
+.stdCine .cineBand{position:absolute;left:-20%;right:-20%;top:27%;height:46%;rotate:-7deg;background:linear-gradient(90deg,#0f2a22 0%,#314B40 35%,#1d3a30 70%,#0f2a22 100%);border-top:3px solid #BCA57E;border-bottom:3px solid #BCA57E;box-shadow:0 0 40px rgba(242,199,92,.45),inset 0 0 60px rgba(0,0,0,.6);animation:bandIn .34s cubic-bezier(.15,.85,.25,1) .08s both,bandDrift 2.4s linear .42s both;z-index:2}
+.stdCine .cineBand::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 38px,rgba(255,240,200,.07) 38px 40px);animation:speedLines .25s linear infinite}
+@keyframes speedLines{to{background-position:-40px 0}}
+@keyframes bandIn{from{translate:-110% 0}}@keyframes bandDrift{to{translate:-3% 0}}
+.stdCine .cineArt{position:absolute;right:24%;top:50%;width:min(42vh,300px);height:min(42vh,300px);translate:0 -50%;rotate:7deg;filter:drop-shadow(0 0 18px rgba(255,214,102,.85)) drop-shadow(0 6px 0 rgba(0,0,0,.4));animation:artIn .5s cubic-bezier(.2,1.5,.4,1) .3s both}
+.stdCine .cineArt>*{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain}
+.stdCine .cineArt img,.stdCine .cineArt canvas{width:100%!important;height:100%!important;object-fit:contain;image-rendering:auto}
+@keyframes artIn{from{opacity:0;scale:.3;translate:30% -50%}}
+.stdCine .cineText{position:absolute;left:7%;top:50%;translate:0 -50%;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:62%}
+.stdCine .cineText small{font-size:clamp(14px,4.2dvh,26px);color:#f2c75c;letter-spacing:3px;text-shadow:0 2px 0 #2a1408,0 0 12px rgba(242,199,92,.7);animation:tagIn .3s ease-out .25s both}
+@keyframes tagIn{from{opacity:0;translate:-40px 0}}
+.stdCine .cineText b{font-size:clamp(38px,13dvh,104px);line-height:1;white-space:nowrap;color:#ffe9a6;background:linear-gradient(180deg,#fff7d6 0%,#ffd860 45%,#c8861c 55%,#ffe08a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2px #3a1d08;filter:drop-shadow(0 4px 0 #2a1408) drop-shadow(0 0 18px rgba(255,200,80,.75));animation:slam .42s cubic-bezier(.2,1.4,.35,1) .42s both}
+@keyframes slam{0%{opacity:0;scale:3.2;filter:blur(8px)}60%{opacity:1;scale:.92}100%{scale:1}}
+.stdCine .cineText em{font-style:normal;font-size:clamp(15px,4.6dvh,30px);color:#F3E8D5;text-shadow:0 2px 0 #1a0d06;animation:tagIn .3s ease-out .75s both}
+.stdCine.comeback .cineBand{background:linear-gradient(90deg,#2a0d12 0%,#793D46 35%,#5a2230 70%,#2a0d12 100%)}
+.stdCine.comeback .cineText small{color:#ffd0c4;font-size:clamp(18px,5.6dvh,34px);animation:tagIn .3s ease-out .25s both,tagShake .5s ease-in-out .55s 2}
+@keyframes tagShake{25%{translate:-3px 0}75%{translate:3px 0}}
+.stdCine.lv6 .cineRays{background:repeating-conic-gradient(from 0deg,rgba(255,230,140,.32) 0deg 3deg,transparent 3deg 9deg,rgba(255,170,90,.2) 9deg 11deg,transparent 11deg 15deg)}
+.stdCine .cineFlash{position:absolute;inset:0;background:#fff;opacity:0;z-index:7;pointer-events:none}
+.stdCine .cineRing{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:6px solid #ffe08a;opacity:0;z-index:6;pointer-events:none}
+.stdCine.impact{animation:cineOut .5s ease-in .35s forwards}
+.stdCine.impact .cineFlash{animation:flashHit .45s ease-out}
+.stdCine.impact .cineRing{animation:ringOut .6s ease-out}
+.stdCine.impact .cineText b{animation:none;scale:1.12;transition:scale .2s}
+@keyframes flashHit{0%{opacity:.95}100%{opacity:0}}
+@keyframes ringOut{0%{opacity:1;scale:1}100%{opacity:0;scale:28;border-width:1px}}
+@keyframes cineOut{to{opacity:0}}
+@media (orientation:portrait){.stdCine .cineArt{right:6%;top:30%}.stdCine .cineText{top:64%;max-width:90%}}
