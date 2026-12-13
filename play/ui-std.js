@@ -128,7 +128,7 @@
   // 12/14 대표: 따로 안 켜도 전체화면. 안드로이드 크롬은 터치 '뗄 때'만 사용자 동작으로 인정 → pointerup·click 에서 요청.
   // 풀리면 다음 터치에 다시 켬. 설정에서 '전체화면 해제'를 직접 누른 경우(nyamnyam.play.full=0)만 존중.
   if (document.documentElement.requestFullscreen) {
-    const off = () => { try { return localStorage.getItem('nyamnyam.play.full') === '0'; } catch (_) { return false; } };
+    const off = () => { if (navigator.webdriver) return true; try { return localStorage.getItem('nyamnyam.play.full') === '0'; } catch (_) { return false; } };
     const goFull = (e) => {
       if (off() || document.fullscreenElement || e?.target?.closest?.('#expandGame,#screenSwitch')) return;
       document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
