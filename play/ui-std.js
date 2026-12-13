@@ -276,6 +276,15 @@
     };
     window.merge.stdCine = true;
   }
+  // 빈 화면 공통: 큰 안내 + 바로 가기 버튼 (메이저 게임 관례 — 빈 화면에서 다음 행동을 바로 제시)
+  window.stdEmpty = (title, sub, label, fn) => {
+    const box = document.createElement('section'); box.className = 'stdEmpty';
+    const t = document.createElement('strong'); t.textContent = title;
+    const p = document.createElement('p'); p.textContent = sub;
+    box.append(t, p);
+    if (label) { const b = document.createElement('button'); b.type = 'button'; b.className = 'stdEmptyGo'; b.textContent = label; b.onclick = fn; box.append(b); }
+    return box;
+  };
   window.stdCutInTest = (rn, comeback, u) => cutIn({ rn, r: u && typeof dish === 'function' ? dish(u.id) : null, u: u || null }, handLevel(rn), !!comeback);
 
   if (typeof window.cook === 'function' && !window.cook.stdWrapped) {

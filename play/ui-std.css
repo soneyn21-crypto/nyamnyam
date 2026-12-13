@@ -303,3 +303,16 @@ html body #collectionLab .collectionResults .collectionCard[data-tier="1"]{box-s
 }
 @media (max-height:440px){html body #collectionLab .drawGrid{min-height:calc(100dvh - 168px)!important}html body #collectionLab .drawPack .packHero>:not(.packStar){height:min(100%,30dvh)!important}}
 html body #collectionLab .drawGrid{min-height:max(min(64dvh,520px),calc(100dvh - 190px))}
+/* 빈 화면 공통 */
+.stdEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:10px auto;padding:18px 16px;max-width:520px;border-radius:16px;background:#fffbf2;border:1.5px dashed #BCA57E;text-align:center;font-family:Kitchen,sans-serif;color:#49372D}
+.stdEmpty strong{font-size:clamp(17px,4.2dvh,22px)}
+.stdEmpty p{margin:0;font-size:14px;color:#6b5847}
+html body .stdEmpty button.stdEmptyGo{--rest-face:#314B40;--rest-text:#fff;min-height:46px!important;min-width:200px;padding:0 18px!important;border-radius:12px!important;background:linear-gradient(#4f7a5f,#314B40)!important;background-image:linear-gradient(#4f7a5f,#314B40)!important;color:#fff!important;border:2px solid #BCA57E!important;font:800 16px Kitchen,sans-serif!important;width:auto!important}
+/* 요리몬 창 재화: 알약 표시 */
+html body #collectionLab .collectionWallet{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
+html body #collectionLab .cwPill{display:inline-flex;align-items:baseline;gap:5px;padding:3px 10px;border-radius:999px;background:#243a31;border:1px solid #BCA57E;color:#F3E8D5;white-space:nowrap}
+html body #collectionLab .cwPill small{font-size:11px;color:#d9c7a4}html body #collectionLab .cwPill b{font-size:14px}
+@media (max-width:760px){html body #collectionLab .cwPill:nth-child(2){display:none}}
+#settingsSheet .stdVolRow{display:flex;align-items:center;gap:10px;margin:8px 12px;padding:8px 12px;border-radius:12px;background:#fffbf2;border:1px solid #D2BF9C;font:700 15px Kitchen,sans-serif;color:#49372D}
+#settingsSheet .stdVolRow input{flex:1;accent-color:#314B40;min-height:32px}
+#settingsSheet .stdVolRow b{min-width:44px;text-align:right}
