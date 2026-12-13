@@ -5,20 +5,20 @@
    "kind": "music",
    "choices": [
     {
-     "id": "critters",
-     "file": "audio/cc0/critters.mp3",
-     "title": "Curious Critters",
-     "author": "Matthew Pablo",
-     "license": "CC-BY 3.0",
-     "url": "https://opengameart.org/content/curious-critters"
-    },
-    {
      "id": "town",
      "file": "audio/cc0/town.mp3",
      "title": "Town Theme RPG",
      "author": "cynicmusic",
      "license": "CC0",
      "url": "https://opengameart.org/content/town-theme-rpg"
+    },
+    {
+     "id": "critters",
+     "file": "audio/cc0/critters.mp3",
+     "title": "Curious Critters",
+     "author": "Matthew Pablo",
+     "license": "CC-BY 3.0",
+     "url": "https://opengameart.org/content/curious-critters"
     },
     {
      "id": "meadow",
@@ -117,20 +117,20 @@
    "kind": "music",
    "choices": [
     {
-     "id": "festival",
-     "file": "audio/cc0/festival.mp3",
-     "title": "Enchanted Festival (Loop)",
-     "author": "Matthew Pablo",
-     "license": "CC-BY 3.0",
-     "url": "https://opengameart.org/content/enchanted-festival"
-    },
-    {
      "id": "cozyloop",
      "file": "audio/cc0/cozyloop.mp3",
      "title": "Cozy Puzzle Clear (Loop)",
      "author": "MintoDog 외",
      "license": "CC0",
      "url": "https://opengameart.org/content/cozy-puzzle-jingle-result"
+    },
+    {
+     "id": "festival",
+     "file": "audio/cc0/festival.mp3",
+     "title": "Enchanted Festival (Loop)",
+     "author": "Matthew Pablo",
+     "license": "CC-BY 3.0",
+     "url": "https://opengameart.org/content/enchanted-festival"
     }
    ]
   },
@@ -221,14 +221,6 @@
    "kind": "sfx",
    "choices": [
     {
-     "id": "meadowfan",
-     "file": "audio/cc0/meadowfan.mp3",
-     "title": "Lively Meadow Victory Fanfare",
-     "author": "Matthew Pablo",
-     "license": "CC-BY 3.0",
-     "url": "https://opengameart.org/content/lively-meadow-victory-fanfare-and-song"
-    },
-    {
      "id": "heavyfan",
      "file": "audio/cc0/heavyfan.mp3",
      "title": "Victory Fanfare (Short)",
@@ -243,6 +235,14 @@
      "author": "Kenney",
      "license": "CC0",
      "url": "https://opengameart.org/content/85-short-music-jingles"
+    },
+    {
+     "id": "meadowfan",
+     "file": "audio/cc0/meadowfan.mp3",
+     "title": "Lively Meadow Victory Fanfare",
+     "author": "Matthew Pablo",
+     "license": "CC-BY 3.0",
+     "url": "https://opengameart.org/content/lively-meadow-victory-fanfare-and-song"
     }
    ]
   },
