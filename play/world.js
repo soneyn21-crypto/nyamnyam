@@ -320,7 +320,7 @@ const worldJourney=(()=>{
   if(mode==='solo')stage(numberFor(s));
   close();reset();
  }
- function result(s,body){
+ function result(s,body,retryLead=''){
   const n=numberFor(s),won=s.status==='won';
   read();
   const first=won&&n===cleared+1&&n<=total;
@@ -342,7 +342,7 @@ const worldJourney=(()=>{
   const showResult=()=>{
    const nextWorld=next?world(next):w;
    const art=won?'<div class="journeyClearArt"><img src="'+scenery[w-1]+'" alt=""><strong>'+name(w)+' '+level(n)+'단계 방어 성공</strong><small>'+(next?'다음 · '+name(nextWorld)+' '+level(next)+'단계 · '+(missionScenes[nextWorld]?.[level(next)-1]||'새 원정'):'모든 지역 방어 완료')+'</small></div>':'';
-   dialog(resultTitle()+' · '+label(n),art+'<p class="journeyResult">'+piece(food)+' '+story+'<small id=journeySync style="display:block">'+(sessionOnly||pending||!locks?.request?notice():'')+'</small></p>'+body,actions);
+   dialog(resultTitle()+' · '+label(n),retryLead+art+'<p class="journeyResult">'+piece(food)+' '+story+'<small id=journeySync style="display:block">'+(sessionOnly||pending||!locks?.request?notice():'')+'</small></p>'+body,actions);
   };
   if(first&&level(n)===10)storySlides(s,'complete',showResult);else showResult();
  }
