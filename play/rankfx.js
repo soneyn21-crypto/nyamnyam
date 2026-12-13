@@ -7,11 +7,20 @@
   '3,2':[2,'#ffa347'], fullFlush:[2,'#ff719b'], '4,1':[2,'#ff7236'],
   straightFlush:[3,'#ed8aff'], '5':[3,'#ffba20'], royal:[3,'#ffc01c']
  };
- const plates = ['small','medium','large','legend'].map(id=>{
-  const image=new Image();
-  image.src='art/fx/rank-plate-'+id+'.webp';
-  return image;
- });
+ // Register Arena art in assets.json under rankPlate.{small,medium,large,legend}.
+ // Don't request unpublished files on every game launch.
+ const plates=[];
+ function loadPlates(){
+  ['small','medium','large','legend'].forEach((id,i)=>{
+   const src=window.stdAssets?.rankPlate?.[id];
+   if(!src)return;
+   const image=new Image();
+   image.onload=()=>{plates[i]=image};
+   image.src=src;
+  });
+ }
+ window.addEventListener('stdassets',loadPlates);
+ loadPlates();
  const banner=new Image();
  banner.src='art/ui/kit-banner.webp';
  const style=document.createElement('style');
@@ -27,9 +36,9 @@
  .rfx .rf-art{position:absolute;top:27%;width:76%;height:55%;display:grid;place-items:center}
  .rfx .rf-art>*{display:block;width:100%!important;height:100%!important}
  .rfx .rf-title{width:1em;height:.35em;top:84%;background:center/100% 100% no-repeat;text-align:center;white-space:nowrap;z-index:10}
- .rfx .rf-title b,.rfx .rf-title span{position:absolute;left:50%;top:29%;translate:-50% -50%;line-height:1.2;paint-order:stroke fill; -webkit-text-stroke:.14em #321830;filter:drop-shadow(0 .055em 0 #1c0d21) drop-shadow(0 .04em .04em #16091d88)}
+ .rfx .rf-title b,.rfx .rf-title span{width:max-content;white-space:nowrap!important;position:absolute;left:50%;top:29%;translate:-50% -50%;line-height:1.2;paint-order:stroke fill; -webkit-text-stroke:.14em #321830;filter:drop-shadow(0 .055em 0 #1c0d21) drop-shadow(0 .04em .04em #16091d88)}
  .rfx .rf-title b{color:#321830}
- .rfx .rf-title b:after{content:attr(data-text);position:absolute;inset:0;background:linear-gradient(#fff 18%,#fffbd6 39%,var(--glow) 76%);background-clip:text;color:transparent;-webkit-text-stroke:0}
+ .rfx .rf-title b:after{white-space:nowrap!important;content:attr(data-text);position:absolute;inset:0;background:linear-gradient(#fff 18%,#fffbd6 39%,var(--glow) 76%);background-clip:text;color:transparent;-webkit-text-stroke:0}
  .rfx .rf-title span{top:63%;color:#fff7cb;font-size:.068em;font-weight:900}
  .rfx .rf-hit{background:url(art/fx/sheet-hit-holy.webp) 0 0/800% 100% no-repeat;width:.68em;height:.68em;z-index:8;mix-blend-mode:screen}
  .rfx .crown{width:.26em;top:26%;filter:drop-shadow(0 0 .025em gold);z-index:9}
@@ -49,13 +58,6 @@
   k.animate([{transform:'translateY(-220%) scale(1.7)',opacity:0},
    {offset:.35,opacity:1},{offset:.8,transform:'translateY(8%) scale(.9)'},{transform:'none'}],
    {delay:ms*.14,duration:ms*.36,fill:'both'});
- }
- function sound(slot,file,volume){
-  if(typeof audioAllowed!=='function'||!audioAllowed())return;
-  const a=new Audio(window.stdAssets?.sfx?.[slot]||'s/px/sfx/'+file+'.mp3');
-  a.volume=volume;
-  a.play().catch(()=>{});
-  return a;
  }
  const pose=(x,y,a=0,s=1)=>`translate(${x}em,${y}em) rotate(${a}deg) scale(${s})`;
  function cards(stage,key,hand,ms,short){
@@ -152,18 +154,16 @@
   root.style.background=`radial-gradient(ellipse at 50% 43%,${color}44,#120a28${['77','aa','db','fa'][size]} 78%)`;
   root.setAttribute('aria-hidden','true');
   let frame,release,impactTimer,endTimer,resumeTimer;
-  const sounds=[];
-  const finish=(skip=false)=>{
+  const finish=()=>{
    clearTimeout(impactTimer);
    clearTimeout(endTimer);
    clearTimeout(resumeTimer);
    cancelAnimationFrame(frame);
-   if(skip)sounds.forEach(a=>a?.pause());
    release?.();
    root.remove();
    cancel=null;
   };
-  cancel=()=>finish(true);
+  cancel=finish;
   endTimer=setTimeout(finish,ms);
   if(full){
    root.style.pointerEvents='auto';
@@ -182,14 +182,14 @@
   cards(stage,key,hand,ms,short);
   if(key==='royal'&&!short)crown(stage,ms);
   const title=add(stage,'rf-title');
-  title.style.backgroundImage='url('+(plates[size].naturalWidth?plates[size]:banner).src+')';
+  title.style.backgroundImage='url('+(plates[size]||banner).src+')';
   const name=add(title,'','b'),value=add(title,'','span');
   name.textContent=name.dataset.text=RANK[key][0].split(' · ')[0];
   name.style.fontSize=Math.min(.134,.89/name.textContent.length)+'em';
   title.animate([{opacity:0,scale:.4},{offset:.68,opacity:1,scale:1.09},{opacity:1,scale:1}],
    {duration:ms*.2,delay:short?0:ms*.13,fill:'both'});
   const update=()=>{
-   if(player!==owner||document.hidden||!document.getElementById('homeScreen')?.hidden||ended)return finish(true);
+   if(player!==owner||document.hidden||!document.getElementById('homeScreen')?.hidden||ended)return finish();
    const t=Math.max(0,Math.min(1,((performance.now()-now)/ms-.23)/.34));
    const label='피해 ×'+(1+bonus*(short?1:1-(1-t)**3)).toFixed(2).replace(/0$/,'');
    if(value.textContent!==label)value.textContent=label;
@@ -197,15 +197,14 @@
   };
   update();
   if(!root.isConnected)return false;
-  if(!short)sounds.push(sound(['flip','sweep','cutin','cutinLegend'][size],
-    ['card-flip','wind-whoosh','holy-cast','epic-reveal'][size],[.24,.32,.48,.65][size]));
+  const grade=[1,3,5,key==='royal'?9:7][size];
+  if(!short)window.combatAudio?.play(['card-flip','wind-whoosh','holy-cast','legend'][size],grade);
   impactTimer=setTimeout(()=>{
    if(!full&&!short){
     release=window.stdHoldRank?.(owner);
     resumeTimer=setTimeout(()=>{release?.();release=null},150);
    }
-   sounds.push(sound(['coin','magic','impact','impactLegend'][size],
-    ['coin-get','magic-impact','impact-ground','impact-cinematic'][size],[.24,.42,.65,.82][size]));
+   window.combatAudio?.play(['coin-get','magic-impact','critical','jackpot'][size],grade);
    const amp=[1.5,3,6,9][size];
    document.getElementById('field')?.animate([0,-1,.83,-.54,.32,0].map(x=>({translate:amp*x+'px '+amp*x*.45+'px'})),130+45*size);
    burst(stage,size,width,ms*.49);

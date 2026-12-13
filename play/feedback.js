@@ -121,7 +121,7 @@ function scoreReels(stops,level,hit){
   if(level<=0)return;
   if(level>=5&&globalThis.combatAudio){
     const owner=reelBus;
-    setTimeout(()=>{if(owner===reelBus)globalThis.combatAudio.play('rank',level)},hit);
+    setTimeout(()=>{if(owner===reelBus&&!document.querySelector('.rfx'))globalThis.combatAudio.play('rank',level)},hit+20);
     return;
   }
   if(level>=3){
