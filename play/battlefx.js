@@ -200,11 +200,12 @@
   });
  }
  function pickTarget(s,i,u){
-  let best=null;const boss=dish(u.id).role==='보스';
+  let best=null;const boss=dish(u.id).role==='보스',elite=boss&&turnBattle(s);
   for(const e of s.enemies){
    if(!(e.hp>0)||!inUnitRange(i,u,e))continue;
    if(!best){best=e;continue}
    if(boss&&(best.type==='boss')!==(e.type==='boss')){if(e.type==='boss')best=e;continue}
+   if(elite&&(best.type==='armor')!==(e.type==='armor')){if(e.type==='armor')best=e;continue}
    if(e.d>best.d)best=e;
   }
   return best;

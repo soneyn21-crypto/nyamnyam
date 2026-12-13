@@ -2253,6 +2253,19 @@ function shownNeeds(r,hand){
 const recipeMaskCache=new WeakMap();
 function ingredientMask(ids){if(M.length>31){let bits=0n;for(const id of ids)bits|=1n<<BigInt(id);return bits}let mask=0;for(const id of ids)mask|=1<<id;return mask}
 function recipeMask(r){if(!recipeMaskCache.has(r))recipeMaskCache.set(r,ingredientMask(r.need));return recipeMaskCache.get(r)}
+function options(s){
+ if(!s.hand)return [];
+ const counts=Array(M.length).fill(0);for(const m of s.hand)counts[m]++;
+ const index=indexedRecipes(cookingPool(s)),regular=[];
+ // Keep the original tie order, but skip recipes whose first ingredient is missing.
+ for(const id of new Set(s.hand))for(const r of index.byFirst.get(id)||[]){
+  if(secretReady(s,r)&&r.need.every(i=>counts[i]))regular.push(r);
+ }
+ regular.sort((a,b)=>index.order.get(a)-index.order.get(b));
+ const strong=['2,2,1','3,1,1','3,2','4,1','5'].includes(duplicateRankKey(s.hand)),pantry=PANTRY.filter((r,i)=>counts[i]>=2&&marketAllows(s,i));
+ if(strong&&pantry.length&&(!RECIPE_LAB||tutorialActive))return [...regular,...pantry];
+ return [...regular,...pantry,...Array.from(new Set(s.hand)).map(base)]
+}
 const recipeCombinationIndex=new WeakMap();
 function indexedRecipes(pool){
  let index=recipeCombinationIndex.get(pool);
@@ -2268,19 +2281,6 @@ function indexedRecipes(pool){
  });
  recipeCombinationIndex.set(pool,index);
  return index;
-}
-function options(s){
- if(!s.hand)return [];
- const counts=Array(M.length).fill(0);for(const m of s.hand)counts[m]++;
- const index=indexedRecipes(cookingPool(s)),regular=[];
- // Keep the original tie order, but skip recipes whose first ingredient is missing.
- for(const id of new Set(s.hand))for(const r of index.byFirst.get(id)||[]){
-  if(secretReady(s,r)&&r.need.every(i=>counts[i]))regular.push(r);
- }
- regular.sort((a,b)=>index.order.get(a)-index.order.get(b));
- const strong=['2,2,1','3,1,1','3,2','4,1','5'].includes(duplicateRankKey(s.hand)),pantry=PANTRY.filter((r,i)=>counts[i]>=2&&marketAllows(s,i));
- if(strong&&pantry.length&&(!RECIPE_LAB||tutorialActive))return [...regular,...pantry];
- return [...regular,...pantry,...Array.from(new Set(s.hand)).map(base)]
 }
 function rank(hand){return RANK[rankKey(hand)]}
 function free(s){return s.board.findIndex(x=>x===null)}function log(x){logs.unshift(x);logs=logs.slice(0,12);$('log').innerHTML=logs.map(t=>'<div>'+t+'</div>').join('')}
@@ -2374,7 +2374,7 @@ function preview(s,a,b){if(s.status!=='live'||a===b||!s.board[a]||!s.board[b])re
  if(x.mergeLocked||y.mergeLocked)return null;if(pair.some(v=>v.id==='tteok'&&v.grade>=2&&v.grade<9)&&pair.some(v=>v.id==='raw1'&&v.grade===1))return {id:'hiddenTteok',grade:Math.min(9,Math.max(x.grade,y.grade)+1),bonus,hidden:true,...inheritedTraits(x,y,spice)};if(x.grade!==y.grade){const raw=x.id.startsWith('raw')?x:y.id.startsWith('raw')?y:null,food=raw===x?y:x;const exact=raw&&raw.grade===1&&food.grade>=2&&food.grade<=9?exactCulinaryResult(x,y,s):null;if(tutorialActive||(!RECIPE_LAB&&mode!=='solo')||!exact)return null;return {id:exact.id,grade:food.grade,bonus,hidden:false,...inheritedTraits(x,y,spice)}}if(x.grade>=9)return null;let r=foodMergeResult(x,y,s);if(x.grade===2&&x.id===y.id&&!globalThis.stdTurn?.locked(s,7))r=guardians.find(g=>g.sources.includes(x.id))||r;const result={id:r.id,grade:x.grade+1,bonus,hidden:false,...inheritedTraits(x,y,spice)};
  // In real-time play the 1.72 grade multiplier alone makes even identical guardians
  // lose damage. Preserve their combined basic DPS on summoning and upgrading.
- if(r.sources&&!turnBattle(s)&&!tutorialActive){
+ if(r.sources&&globalThis.stdTurn&&!turnBattle(s)&&!tutorialActive){
   const dps=u=>attackPower(u)/unitInterval(dish(u.id),s,u);
   const ratio=(dps(x)+dps(y))/dps(result);
   if(ratio>1)result.cheer*=ratio;
@@ -2388,7 +2388,8 @@ function spawnPack(s,type,round){
  if(!turnBattle(s))return;
  const lead=s.enemies.at(-1);
  if(type!=='armor'){lead.hp*=.23;lead.max=lead.hp}
- const size=s.stageNo===1?4:round<=2?5:s.stageNo<5?7:9;
+ const latePack=s.stageNo===4||s.levelNo>=8?10:9;
+ const size=s.stageNo===1?4:round<=2?5:s.stageNo<4?7:latePack;
  for(let j=1;j<size;j++){
   spawn(s,'normal');
   const e=s.enemies.at(-1);
@@ -2521,7 +2522,7 @@ function autoActionPlan(s,policy,goal=null){
  const protect=u=>!u||u.mergeLocked||(u.grade===2&&reserved.has(u.id))||goalIngredient(battleGoal(s),u)||u.grade>=6||u.id==='hiddenTteok'||dish(u.id).sources||recipeRarity(dish(u.id))==='최고급'||u.id===goal||s.chef?.invest?.unit===u||s.chef?.link?.a===u||s.chef?.link?.b===u;
  const pairs=rankedMergeOptions(s).filter(q=>{
   const x=s.board[q.a],y=s.board[q.b],r=dish(q.p.id);
-  if(q.p.hidden||r.sources||protect(x)||protect(y)||mergeCollectionNote(q.p,[x,y]))return false;
+  if(!safeFusion(s,q.a,q.b,q.p)||r.sources||protect(x)||protect(y)||mergeCollectionNote(q.p,[x,y]))return false;
   if(['지원','감속','방깎','보스'].some(role=>[x,y].some(u=>dish(u.id).role===role)&&r.role!==role&&!s.board.some((u,i)=>u&&i!==q.a&&i!==q.b&&dish(u.id).role===role)))return false;
   return policy.merge==='safe'?q.gain>=0:q.gain>=-.15&&q.delta>=-3;
  });
@@ -2696,7 +2697,12 @@ function step(s,dt,isAI){if(s.status!=='live')return;s.time+=dt;if(s.doubleUntil
  s.eliteRound=jokerRound(s);spawn(s,'armor');
  const elite=s.enemies.at(-1);elite.hp*=1.6;elite.max=elite.hp;
 }
-if(s.time>=144&&!s.bossSpawn){spawn(s,'boss');s.bossSpawn=true}stageTick(s);while(s.extra>0){spawn(s,'fast');s.enemies.at(-1).sent=true;s.extra--}chefTick(s,isAI);extraTick(s,dt,isAI);globalThis.stdTurn?.tick(s,dt);for(let e of s.enemies){if(e.hp<=0)continue;e.d+=E[e.type].speed*dt*(s.time<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);e.slow=Math.max(0,e.slow-dt)}for(let i=0;i<N;i++){let u=s.board[i];if(!u||strategyFrozen(s,u))continue;u.cd-=dt;if(u.cd>0)continue;const [cx,cy]=unitCenter(i),rangeSq=unitRange(u)**2+1e-8;let targets=s.enemies.filter(e=>e.hp>0),primary=targets.filter(e=>{const [ex,ey]=pos(e.d);return (cx-ex)**2+(cy-ey)**2<=rangeSq});if(!primary.length){u.cd=0;continue}let r=dish(u.id);let target=primary.reduce((a,b)=>{if(r.role==='보스'&&(a.type==='boss')!==(b.type==='boss'))return b.type==='boss'?b:a;if(r.role==='보스'&&turnBattle(s)&&(a.type==='armor')!==(b.type==='armor'))return b.type==='armor'?b:a;return b.d>a.d?b:a});let power=attackPower(u)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;let damage=unitStrikeDamage(s,u,r,target,power);const hpBefore=target.hp;lokiCredit(s,target,damage/(targetVulnerability(s,target)*strategyPowerFactor(s,u)));let hit;jokerStrike(s,u,target,damage);if(!isAI){hit=queueHit(s,i,target);queuePose(s,i,u,target)}else if(damage>0)queueRivalTrace(s,i,target);if(r.role==='광역')for(let e of targets.filter(e=>e!==target&&pathGap(e.d,target.d)<.11).slice(0,turnBattle(s)?11:3)){const before=e.hp;jokerStrike(s,u,e,unitStrikeDamage(s,u,r,e,power,.43));if(!isAI)queueHit(s,i,e,target,"splash",before-Math.max(0,e.hp));}// High-grade overkill can clear nearby escorts. Boss specialists keep their single target.
+if(s.time>=144&&!s.bossSpawn){spawn(s,'boss');s.bossSpawn=true}stageTick(s);while(s.extra>0){spawn(s,'fast');s.enemies.at(-1).sent=true;s.extra--}chefTick(s,isAI);extraTick(s,dt,isAI);globalThis.stdTurn?.tick(s,dt);for(let e of s.enemies){if(e.hp<=0)continue;e.d+=E[e.type].speed*dt*(s.time<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);e.slow=Math.max(0,e.slow-dt)}for(let i=0;i<N;i++){let u=s.board[i];if(!u||strategyFrozen(s,u))continue;u.cd-=dt;if(u.cd>0)continue;const [cx,cy]=unitCenter(i),rangeSq=unitRange(u)**2+1e-8;let targets=s.enemies.filter(e=>e.hp>0),primary=targets.filter(e=>{const [ex,ey]=pos(e.d);return (cx-ex)**2+(cy-ey)**2<=rangeSq});if(!primary.length){u.cd=0;continue}let r=dish(u.id);const specialist=r.role==='보스',huntElite=specialist&&turnBattle(s);
+let target=primary.reduce((a,b)=>{
+ if(specialist&&(a.type==='boss')!==(b.type==='boss'))return b.type==='boss'?b:a;
+ if(huntElite&&(a.type==='armor')!==(b.type==='armor'))return b.type==='armor'?b:a;
+ return b.d>a.d?b:a;
+});let power=attackPower(u)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;let damage=unitStrikeDamage(s,u,r,target,power);const hpBefore=target.hp;lokiCredit(s,target,damage/(targetVulnerability(s,target)*strategyPowerFactor(s,u)));let hit;jokerStrike(s,u,target,damage);if(!isAI){hit=queueHit(s,i,target);queuePose(s,i,u,target)}else if(damage>0)queueRivalTrace(s,i,target);if(r.role==='광역')for(let e of targets.filter(e=>e!==target&&pathGap(e.d,target.d)<.11).slice(0,turnBattle(s)?11:3)){const before=e.hp;jokerStrike(s,u,e,unitStrikeDamage(s,u,r,e,power,.43));if(!isAI)queueHit(s,i,e,target,"splash",before-Math.max(0,e.hp));}// High-grade overkill can clear nearby escorts. Boss specialists keep their single target.
 if(turnBattle(s)&&r.role!=='광역'&&r.role!=='보스'&&target.hp<=0&&u.grade>=3){
  let spare=damage-hpBefore,left=Math.min(5,u.grade-2);
  for(const e of targets){
@@ -3416,7 +3422,7 @@ function confirmBoardMerge(a,i,p,automatic=true){
  const u=player.board[i];
  const parents=[player.board[a],u].map(v=>({...v,power:Math.round(attackPower(v))}));
  const parentId=parents[0].id,otherId=u.id;
- if(!merge(player,a,i,p,'autoMerge'))return;
+ if(!merge(player,a,i,p,automatic?'autoMerge':'drag'))return;
  const evolved=player.board[i],special=p.hidden||!!dish(p.id).sources;
 const changed=p.id!==parentId&&p.id!==otherId;
 const fresh=changed&&evolved.firstRecipe;
@@ -3818,7 +3824,7 @@ function paintRivalArena(s){
 }
 
 function syncEnemies(list,contactsOnly=false){
- if(typeof batchEnemies==='function')list=batchEnemies(list,contactsOnly);
+ if(typeof batchEnemies==='function')list=batchEnemies(list);
  if(typeof prepareEnemyLane==="function")prepareEnemyLane(player.stageNo);
  const live=new Set(list);
  for(const [e,n] of mobNodes)if(!live.has(e)){n.flash?.cancel();n.el.remove();mobNodes.delete(e)}
@@ -4601,9 +4607,9 @@ function showAutoMerge(a,b,parents,result,automatic=true){
 function pumpFusion(){
  if(fusionBusy||!fusionQueue.length)return;
  const {owner,a,b,parents,result,automatic}=fusionQueue.shift();
- if(owner!==player||ended)return pumpFusion();
+ if(owner!==player||ended||!$('homeScreen').hidden)return pumpFusion();
  fusionBusy=true;
- setTimeout(()=>{fusionBusy=false;pumpFusion()},1100);
+ setTimeout(()=>{fusionBusy=false;pumpFusion()},1120);
  const label=dish(result.id).name+' ★'+result.grade;
  const kind=automatic?'자동 합성':parents[0].grade!==parents[1].grade?'특수 합성':'합성';
  $('hint').textContent=kind+' · '+label;
@@ -4634,7 +4640,7 @@ function pumpFusion(){
  pop.style.cssText+=';left:50%;top:25%;white-space:pre-line;text-align:center;font:16px Kitchen,sans-serif';
  pop.textContent=parents.map(u=>dish(u.id).name).join(' + ')+' → '+label+'\n공격 '+change(attackPower)+' · 초당 피해 '+change(dps);
  pop.role='status';
- const anim=pop.animate([{opacity:0},{offset:.12,opacity:1},{offset:.78,opacity:1},{opacity:0}],{delay:reduced?0:325,duration:950,fill:'both'});
+ const anim=pop.animate([{opacity:0},{offset:.12,opacity:1},{offset:.78,opacity:1},{opacity:0}],{delay:reduced?0:260,duration:850,fill:'both'});
  anim.oncancel=anim.onfinish=()=>pop.remove();
 }
 function safeFusion(s,a,b,p){
@@ -4753,7 +4759,7 @@ function frame(now){
  }
  updateAutoMerge(player,dt);
  displayClock+=dt;
- if(displayClock>.1||!battleClockActive()){displayClock=0;render()}
+ if(displayClock>(player.enemies.length>=60?.20:.10)||!battleClockActive()){displayClock=0;render()}
  else if(player){
   // A simulation tick can fall between HUD refreshes. Present its contacts
   // before the next paint without rebuilding the controls or advancing time.

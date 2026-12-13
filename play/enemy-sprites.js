@@ -120,8 +120,20 @@ function paintEnemyMotion(s,fraction){
 const crowdLayer=document.createElement('canvas'),crowdArt=new Map(),crowdPool=[];
 crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
 const crowdContext=crowdLayer.getContext('2d');
+const thumbnails=new WeakMap();
+function crowdTile(img){
+ if(!thumbnails.has(img)){
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=48;
+  const scale=48/Math.max(img.naturalWidth,img.naturalHeight);
+  const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+  tile.getContext('2d').drawImage(img,(48-w)/2,48-h,w,h);
+  thumbnails.set(img,tile);
+ }
+ return thumbnails.get(img);
+}
 let crowdSize=0;
-function batchEnemies(list,contactsOnly){
+function batchEnemies(list){
  const dense=globalThis.stdTurn?.on()&&list.length>=(crowdSize?32:48);
  if(!dense){
   crowdSize=0;crowdLayer.hidden=true;
@@ -164,7 +176,7 @@ function paintCrowd(fraction){
   const frames=n.fast&&enemySheets.get('fast');
   const img=frames?frames[stillEnemies?.matches?1:walkCycle[Math.floor(d*80)%4]]:n.img;
   c.setTransform((dir<2)===n.fast?-1:1,0,0,1,px,py);
-  c.drawImage(img,-side/2,-side/2,side,side);
+  c.drawImage(crowdTile(img),-side/2,-side/2,side,side);
   if(n.hp<1){c.fillStyle='#421729';c.fillRect(-8,-side/2,16,2);c.fillStyle='#ff9069';c.fillRect(-8,-side/2,16*n.hp,2)}
  }
  c.resetTransform();

@@ -223,7 +223,7 @@ html body .wrap .layout .kitchen #slots .slot .rarity b { font: 14px/1 var(--ui-
   html body .wrap .layout .kitchen #slots .slot .rarity b { line-height: 12px !important; }
   html body .wrap .layout .kitchen #slots .slot .rarity span { display: none !important; }
   html body .wrap .layout .kitchen #slots .slot .rarity b { font-size: 12px !important; }
-  html body .wrap .layout .kitchen #slots .slot .food > .piece { height: clamp(18px, 7dvh, 34px) !important; }
+  html body .wrap .layout .kitchen #slots .slot .food > .piece { height: clamp(18px, 9dvh, 38px) !important; }
   html body .wrap .layout .kitchen #slots .slot .matchcount { grid-row: 4 !important; justify-self: center !important; align-self: end !important; padding: 0 5px !important; }
 }
 @media (orientation: landscape) and (max-height: 340px) {
@@ -614,6 +614,7 @@ html body:has(#overlay:not([hidden]), dialog[open]) .discoveryNotice {
 }
 /* 자동 합성 꼬리표(.fusionPop)와 고등급 소환 컷신: 합성 명판(#rareArrival)과 같은 월넛·금 테 */
 html body .fusionPop {
+  width:max-content!important; max-width:90vw!important; line-height:1.35!important;
   background: var(--ui-face-walnut) !important; border: 2px solid var(--ui-gold) !important; border-radius: var(--ui-r-pill) !important;
   color: var(--ui-gold-hi) !important; font-family: var(--ui-font) !important; text-shadow: 0 1px 0 rgb(0 0 0/.5) !important;
   box-shadow: 0 0 0 1.5px var(--ui-walnut-deep), 0 0 14px rgb(255 210 110/.55) !important;
@@ -663,16 +664,8 @@ html body .summonScene .scSkip {
  html body .dishRule .dishRuleIco > .piece { width: 100% !important; height: 100% !important; margin: 0 !important }
 }
 
+@layer nyamScreen {
 html body #dialog .unitVisual { grid-template-columns:minmax(0,1fr) }
 html body #dialog .unitIngredients { flex-wrap:wrap; min-width:0; max-width:100% }
 html body #dialog .unitIngredients > span { white-space:nowrap!important; flex:none; word-break:keep-all }
-@media (orientation:landscape) and (max-height:480px){
- html body .wrap .layout .kitchen #slots .slot.slot>.food {
-  width:min(74%,10dvh)!important; height:auto!important; translate:2px 0!important;
- }
-}
-@media (orientation:landscape) and (min-height:390px) and (max-height:480px){
- html body #slots .slot.slot .food > .piece.piece {
-  width:9dvh!important; height:9dvh!important; max-width:none!important; max-height:none!important;
- }
 }

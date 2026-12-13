@@ -95,7 +95,7 @@ async function run(browser,width,height){
   assert.deepEqual(result.cards.sort(),hand.slice().sort());
   await page.waitForTimeout(result.duration*.75);
   const value=await page.evaluate(()=>lastRoot.querySelector('.rf-title span').textContent);
-  assert.equal(Number(value.split('×')[1]),Number((1+result.bonus).toFixed(2)));
+  assert.equal(value,'공격 +'+Math.round(result.bonus*100)+'%');
   if(result.duration===2000)assert.equal(await page.evaluate(()=>stdRankPaused()),true);
   await page.waitForSelector('.rfx',{state:'detached',timeout:2500});
   assert.equal(await page.evaluate(()=>stdRankPaused()),false);

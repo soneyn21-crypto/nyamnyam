@@ -25,7 +25,7 @@
   if(stage>=40)return 1+progress*(boss?(split ? .36 : .48)+.8*(stage-40)/10:.22);
   if(s.stageNo===2)return 1+progress*(boss ? .75 : .28);
   const bossSlope=s.stageNo===3 ? 2 : split ? 1.15 : 1.8;
-  return 1+progress*(boss ? bossSlope : s.stageNo===4 ? .55 : .75);
+  return 1+progress*(boss ? bossSlope : s.stageNo===4 ? .95 : .75);
  }
  const kOf=s=>(s.stageNo===1&&s.levelNo<=3?K_EASY:K)[roundOf(s)-1];
  // 4-10부터 최종 정리 시간은 15초. 이전 스테이지와 실시간은 30초 유지.
@@ -151,9 +151,9 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   if(level>unlocked){
    unlocked=level;
    try{localStorage.setItem(controlKey,String(level))}catch{}
+   if(level===7)return;
    const note=document.createElement('div');
    note.className='newControl';note.role='status';
-   if(level===7)return;
    note.textContent=['','','다시 돌리기','재료 고정','조커','영웅','재료 교환'][level]+' 해금!';
    document.querySelector('.newControl')?.remove();
    document.body.append(note);setTimeout(()=>note.remove(),3000);
