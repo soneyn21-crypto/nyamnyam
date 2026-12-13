@@ -126,8 +126,9 @@ window.addEventListener('pageshow',checkBetaVersion);
  by('screenSwitch').onclick=()=>{by('settingsSheet').close();toggleGameFullscreen()};
  by('guideInstall').onclick=()=>installButton.click();
  by('checkBuild').onclick=()=>checkBetaVersion(true);
+ // 세로 화면이 기본이 된 뒤로 설정 창은 회전해도 열어 둔다(구매 확인 창만 닫음).
  matchMedia('(orientation:portrait)').addEventListener('change',e=>{
-  if(e.matches)for(const id of ['buySheet','settingsSheet'])by(id).close();
+  if(e.matches)for(const id of ['buySheet'])by(id).close();
  });
 }
 

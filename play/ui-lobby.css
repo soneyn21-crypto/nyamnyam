@@ -197,7 +197,7 @@ html body[data-lobby] #homeScreen #playMenu .lobSide > button.lobTile::before {
  content: "" !important; display: block !important; width: 40px !important; height: 40px !important; margin: 0 !important; flex: none !important;
  background: var(--lob-tile) center/contain no-repeat !important; filter: drop-shadow(0 2px 1px rgb(60 30 10/.35)) !important;
 }
-html body[data-lobby] #homeScreen #playMenu .lobSide #dailyAtt { --lob-tile: url(art/ui/icon-calendar.webp) !important}
+html body[data-lobby] #homeScreen #playMenu .lobSide #dailyAtt { --lob-tile: var(--ui-i-daily) !important}
 html body[data-lobby] #homeScreen #playMenu .lobSide #dailyMission { --lob-tile: url(art/ui/icon-scroll.webp) !important}
 html body[data-lobby] #homeScreen #playMenu .lobSide #homePaid { --lob-tile: url(art/ui/icon-diamond.webp) !important}
 html body[data-lobby] #homeScreen #playMenu .lobSide #cinemaOpen { --lob-tile: url(art/ui/icon-cards.webp) !important}

@@ -541,4 +541,38 @@ html body dialog.coachIntro .ciSkip {
 html body dialog.coachIntro .ciDots i { background: var(--ui-line) !important; }
 html body dialog.coachIntro .ciDots i.on { background: var(--ui-gold) !important; box-shadow: 0 0 0 1px var(--ui-gold-lo) !important; }
 
+/* ── 통합(main 12-14) 후 보정 ───────────────────────────────────── */
+/* 재료 받기 아래 안내: 월넛 판 위에서 읽히게 밝은 글씨, 아래 버튼의 가격 배지와 겹치지 않게 여백 */
+html body .wrap .layout .kitchen #drawHint {
+  color: var(--ui-on-dark) !important; opacity: .9 !important; text-shadow: 0 1px 0 rgb(0 0 0/.45) !important;
+  font: 12px/1.25 var(--ui-font) !important; text-align: center !important;
+}
+html body .wrap .layout .kitchen #drawPanel:not([hidden]) { margin-bottom: 10px !important; }
+/* 상태 띠에 보일 글이 없으면(첫 요리 뒤 준비 단계) 빈 옥 리본을 그리지 않는다 */
+html body .wrap .layout .kitchen .battleTools:has(> #battleCue[hidden]):has(> #jokerstatus:empty) {
+  background: none !important; border-color: transparent !important; box-shadow: none !important;
+}
+/* 재료 교환 카드(main: 같은 크기 고정): 세로 화면은 2열로 넓혀 줄임표 없이 읽히게 */
+@media (orientation: portrait) {
+  html body #dialog .options:has(> button.exchangeChoice) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html body #dialog .options > button.exchangeChoice { height: clamp(84px, 12.5dvh, 112px) !important; }
+}
+html body #dialog .options > button.exchangeChoice {
+  background: var(--ui-face-cream) !important; border: 2px solid var(--ui-brass) !important; border-radius: var(--ui-r-m) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255/.8), 0 2px 0 var(--ui-walnut-deep) !important; color: var(--ui-ink) !important; font-family: var(--ui-font) !important;
+}
+html body #dialog .options > button.exchangeChoice.exchangeGuideChoice { border-color: var(--ui-gold) !important; box-shadow: 0 0 0 2px var(--ui-gold-lo), 0 2px 0 var(--ui-walnut-deep) !important; }
+/* 합성 표시(main: A + B → 결과): 금테 월넛 명판 */
+html body #field #rareArrival[data-evolution]:not([hidden]) {
+  background: var(--ui-face-walnut) !important; border: 2.5px solid var(--ui-gold) !important; border-radius: var(--ui-r-l) !important;
+  box-shadow: inset 0 0 0 1.5px rgb(255 236 180/.3), 0 3px 0 var(--ui-walnut-deep), 0 0 18px rgb(255 210 110/.45) !important;
+  color: var(--ui-on-dark) !important; font-family: var(--ui-font) !important;
+}
+html body #field #rareArrival[data-evolution] .evolutionFlow small { color: var(--ui-on-dark) !important; font-family: var(--ui-font) !important; }
+/* 요리몬 상세 카드(main): 능력치 칸을 키트 색으로 */
+html body #dialog .unitStats > div { background: var(--ui-paper) !important; border: 1.5px solid var(--ui-line) !important; border-radius: var(--ui-r-m) !important; }
+html body #dialog .unitStats span { background: var(--ui-face-jade) !important; color: var(--ui-on-dark) !important; font-family: var(--ui-font) !important; }
+html body #dialog .unitStats :is(small, b) { color: var(--ui-ink) !important; font-family: var(--ui-font) !important; }
+html body #dialog .unitIngredients > span { background: var(--ui-paper) !important; border: 1px solid var(--ui-line) !important; color: var(--ui-ink) !important; }
+
 }

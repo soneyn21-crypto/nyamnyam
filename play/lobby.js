@@ -35,7 +35,7 @@
     return b;
   };
   const gold = coin('gold', '골드'); gold.onclick = () => $('shopOpen')?.click();
-  const tokens = coin('tokens', '장보기 토큰'), mileage = coin('mileage', '마일리지');
+  const tokens = coin('tokens', '뽑기 토큰'), mileage = coin('mileage', '마일리지');
   const tools = make('div', 'lobTools');
   top.append(profile, wallet, tools);
 

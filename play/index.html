@@ -1048,12 +1048,12 @@ html body #overlay #dialog .aiRecap strong{display:block;margin:2px 0 6px;color:
 html body #overlay #dialog:has(.aiRecap)>.options button{box-sizing:border-box!important;min-height:44px!important;height:44px!important;border-width:2px!important;margin:0!important;align-self:center}
 html body #overlay #dialog .resultSheet:has(.aiDetails){display:block}
 </style><style id="heroBenefitQuickR01">.heroPickerCard .heroBenefitQuick{white-space:normal!important;overflow-wrap:anywhere;line-height:1.35!important;font-size:12px!important;color:inherit!important;opacity:1!important}</style><style id="battlePanelWidthR13">@media(orientation:landscape){body:not([data-versus="true"]) .wrap>.layout{grid-template-columns:minmax(0,1.95fr) minmax(235px,1fr)!important}body .wrap>.layout .kitchen #slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}body .wrap>.layout .kitchen #slots .slot{min-width:0;padding-inline:1px;container-type:inline-size}body .wrap>.layout .kitchen #slots .slot .ingredientName{display:block;width:100%;white-space:nowrap!important;word-break:normal!important;font-size:clamp(8px,12cqi,13px)!important;line-height:1.25!important;text-align:center;letter-spacing:-.25px}}@media(orientation:landscape) and (max-width:620px){body:not([data-versus="true"]) .wrap>.layout{grid-template-columns:minmax(0,1.15fr) minmax(210px,1fr)!important}}</style><style id="alignedControlsR14">body .layout .kitchen .actions{align-items:stretch!important;grid-auto-rows:auto}body .layout .kitchen .actions>:is(#reroll,#exchange){box-sizing:border-box!important;width:100%!important;height:clamp(44px,12dvh,78px)!important;min-height:44px!important;margin:0!important;padding:4px!important;align-self:stretch!important;border-width:2px!important;border-radius:9px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2!important}body .layout .kitchen .actions>:is(#reroll,#exchange)[hidden]{display:none!important}body .layout .kitchen .cookActionRow{align-items:stretch!important}body .layout .kitchen .cookActionRow>button{margin:0!important;align-self:stretch!important;box-sizing:border-box!important}body .layout .kitchen #slots .slot{justify-content:space-between!important}body .layout .kitchen #slots .slot .ingredientName{white-space:nowrap!important;line-height:1.2!important;min-height:1.2em!important}</style><link rel="stylesheet" href="restaurant.css?v=r23-i1214b-m3"><link rel="stylesheet" href="shop-controls.css?v=r23-i1214b-m3"><link rel="stylesheet" href="themes.css?v=r23-i1214b-m3">
-<link rel="stylesheet" href="ui-kit.css?v=a1">
-<link rel="stylesheet" href="ui-lobby.css?v=b1">
-<link rel="stylesheet" href="ui-battle.css?v=c1">
+<link rel="stylesheet" href="ui-kit.css?v=a1-m1">
+<link rel="stylesheet" href="ui-lobby.css?v=b1-m1">
+<link rel="stylesheet" href="ui-battle.css?v=c1-m1">
 <link rel="stylesheet" href="ui-meta.css?v=d1">
 <script defer src="ui-meta.js?v=d1"></script>
-<script defer src="ui-icons.js?v=a1"></script><link rel="stylesheet" href="ui-art.css?v=1-i1214b-m3-u1"><script defer src="themes.js?v=r24-shop-i1214b-m3-u1"></script><style id="ingredientWidthR15">
+<script defer src="ui-icons.js?v=a1-m1"></script><link rel="stylesheet" href="ui-art.css?v=1-i1214b-m3-u1"><script defer src="themes.js?v=r24-shop-i1214b-m3-u1"></script><style id="ingredientWidthR15">
 /* platform.css uses 23cqi. Reserve a full glyph for each syllable of longer labels. */
 body .wrap>.layout .kitchen #slots button.slot .ingredientName[data-length]:not([data-length="1"],[data-length="2"],[data-length="3"],[data-length="4"]){
  font-size:clamp(8px,17.8cqi,14px)!important;text-align:center;white-space:nowrap!important;line-height:1.2!important
@@ -3289,7 +3289,6 @@ function comparisonChoices(s,pairs){
  return rows;
 }
 function readMergePreviewPreference(){try{return localStorage.getItem('nyam.mergePreviewSkip.v1')==='1'}catch{return false}}
-function boardReady(){return !globalThis.stdTurn?.on()||stdTurn.phase==='prep'}
 function chooseCell(i){
  if(ended||modal||!Number.isInteger(i)||i<0||i>=N||player.status!=='live'||tutorialActive&&tutorialStep<11)return;
  if(boardReady()&&selected>=0&&player.board[selected]&&!player.board[i]){
@@ -3309,7 +3308,7 @@ function confirmBoardMerge(a,i,p){
  const u=player.board[i];
  const parents=[player.board[a],u].map(v=>({id:v.id,grade:v.grade,power:Math.round(attackPower(v))}));
  const parentId=parents[0].id,otherId=u.id;
- if(!merge(player,a,i,p,drag?undefined:'autoMerge'))return;
+ if(!merge(player,a,i,p,'autoMerge'))return;
  const evolved=player.board[i],special=p.hidden||!!dish(p.id).sources;
 const changed=p.id!==parentId&&p.id!==otherId;
 const fresh=changed&&evolved.firstRecipe;
@@ -4007,7 +4006,7 @@ if(summary._rankHTML!==rankHTML){
  summary.append(summary._handNotes);
 }
 if(summary._handNotes.innerHTML!==details)summary._handNotes.innerHTML=details;
-let pairs=pairOptions(s);s.contextGuidePairs=pairs;renderPairHints(s,pairs);$('inspect').disabled=selected<0||!s.board[selected]||ended;$('inspect').hidden=$('inspect').disabled;$('unitInspectBar').hidden=$('inspect').disabled;{
+let pairs=pairOptions(s);s.contextGuidePairs=pairs;$('inspect').disabled=selected<0||!s.board[selected]||ended;$('inspect').hidden=$('inspect').disabled;$('unitInspectBar').hidden=$('inspect').disabled;{
  const u=s.board[selected],button=$('inspect');
  const label=u?.mergeLocked?'합성 잠금 · 해제하기':u?`${foodMonsterName(u.id,u.grade)} G${u.grade} +${Math.round((u.bonus+(u.lineageBonus||0))*100)}%`:highestSingle?'★ 단발 최고 '+Math.round(highestSingle):'선택 유닛 정보';
  if(button.textContent!==label)button.textContent=label;
@@ -4293,7 +4292,7 @@ function openImpactSettings(){
  dialog('타격 연출','<p class="settingIntro" id="impactNote">피해량과 보스 예고는 그대로 유지돼요.</p>',[
   ...impactOptions.map(([key,label,hint])=>[label,()=>setImpactOption(key,!impactPrefs[key]),'settingOption',hint,()=>impactPrefs[key]]),
   ['설정으로',()=>{close();openBattleSettings()},'settingLink'],
-  ['전투로 돌아가기',close,'primary wide settingDone']
+  ['계속하기',close,'primary wide settingDone']
  ]);
 }
 const controlsKey='nyamnyam.play.controls.v1';
@@ -4337,7 +4336,7 @@ function openBattleSettings(){
  ['다시 하기',()=>next(()=>$('reset').click()),'settingDanger','현재 전투를 처음부터 다시 시작'],
  ...(typeof toggleGameFullscreen==='function'&&(typeof expand==='function'||inFull())?[[inFull()?'전체화면 해제':'전체화면 (선택)',()=>next(toggleGameFullscreen),'settingLink','기본은 시스템 탐색 버튼 사용']]:[]),
  ['로비',()=>next(showHome),'settingLink','현재 전투 유지'],
- ['전투로 돌아가기',close,'primary wide settingDone']
+ ['계속하기',close,'primary wide settingDone']
  ];
  dialog('전투 설정',`<p class="settingIntro">설정 중 전투 시간이 멈춥니다.</p><small id="controlsStatus" role="status" ${controlsTemporary?'':'hidden'}>${controlsTemporary?'왼손 조작 설정은 이번 접속에만 적용됩니다.':''}</small>`,opts)
 }
