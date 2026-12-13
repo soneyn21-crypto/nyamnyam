@@ -16,7 +16,7 @@ THEMES = {'champagne','paris','gastro','tuscany','ivory','monte','market','stall
 MUSIC = {'lobby','shop','battle','danger','summon'}
 SFX = {'cutin','cutinLegend','impact','impactLegend'}
 IMG = {'.png','.jpg','.jpeg','.webp'}
-AUD = {'.mp3','.wav','.ogg','.m4a','.flac'}
+AUD = {'.mp3','.wav','.ogg','.m4a','.flac','.mp4','.webm','.mov'}
 
 def cover(im, w, h):
     r = max(w/im.width, h/im.height)
@@ -34,7 +34,7 @@ def webp(src, dst, size=None, fit=None):
 
 def mp3(src, dst, loud):
     dst.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg','-y','-v','error','-i',str(src),'-af',f'loudnorm=I={loud}:TP=-1.5:LRA=11','-ar','44100','-ac','2','-b:a','192k',str(dst)], check=True)
+    subprocess.run(['ffmpeg','-y','-v','error','-i',str(src),'-af',f'loudnorm=I={loud}:TP=-1.5:LRA=11','-vn','-ar','44100','-ac','2','-b:a','192k',str(dst)], check=True)
 
 def main(dirs):
     manifest_path = ROOT/'assets.json'
