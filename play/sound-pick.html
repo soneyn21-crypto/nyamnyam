@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냠냠디펜스 소리 고르기</title>
+<style>
+@font-face{font-family:Kitchen;src:url(game.woff2);font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font-family:Kitchen,sans-serif;background:#fff6e6;color:#4a2f1c;padding:16px 14px 80px;max-width:720px;margin:auto}
+h1{font-size:22px;margin:4px 0 6px}
+p.lead{margin:0 0 14px;font-size:14px;line-height:1.5;color:#7a5637}
+section{background:#fff;border-radius:18px;box-shadow:0 2px 0 #f0d8b5;padding:12px 14px;margin:0 0 12px}
+h2{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h2 small{font-size:12px;color:#a07a55;font-weight:normal}
+label{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:12px;cursor:pointer}
+label:has(input:checked){background:#ffefd2}
+input[type=radio]{width:20px;height:20px;accent-color:#e8772e;flex:none}
+.t{flex:1;min-width:0}
+.t b{display:block;font-size:15px;overflow-wrap:anywhere}
+.t span{font-size:12px;color:#9b7553}
+.t a{color:#c2602a}
+button.play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#ffb44d;color:#fff;font-size:18px;box-shadow:0 3px 0 #e0892a;cursor:pointer}
+button.play.on{background:#e8772e}
+.lic{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;background:#e6f6df;color:#3c7a2b;margin-left:4px}
+.lic.by{background:#e3efff;color:#2b5a9a}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px 14px;box-shadow:0 -2px 8px rgba(0,0,0,.08);display:flex;gap:8px;justify-content:center}
+.bar button,.bar a{font-family:inherit;font-size:15px;border:0;border-radius:14px;padding:10px 16px;background:#ffe0b0;color:#4a2f1c;text-decoration:none;cursor:pointer}
+.bar a{background:#e8772e;color:#fff}
+#msg{text-align:center;font-size:13px;color:#3c7a2b;min-height:18px}
+</style>
+</head>
+<body>
+<h1>🎵 소리 고르기</h1>
+<p class="lead">테스트판에서 쓰는 소리를 직접 들어 보고 고르는 곳이에요. 고른 소리는 이 기기의 테스트판에 바로 적용돼요(누르는 즉시 저장). 처음 표시된 것이 기본값이고, “원래 소리”는 출처 확인이 안 된 예전 소리예요.</p>
+<div id="msg"></div>
+<div id="list">불러오는 중…</div>
+<div class="bar"><button id="reset" type="button">모두 기본값으로</button><a href="./">게임으로</a></div>
+<script>
+(()=>{
+ 'use strict';
+ const KEY='fdp.soundPick.v1';
+ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}};
+ const save=p=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}};
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let audio=null,btn=null;
+ function stop(){if(audio){audio.pause();audio=null}if(btn){btn.classList.remove('on');btn.textContent='▶';btn=null}}
+ function play(b,src,music){
+  if(btn===b){stop();return}
+  stop();audio=new Audio(src);audio.volume=music?.5:.9;audio.play().catch(()=>{});
+  btn=b;b.classList.add('on');b.textContent='■';audio.onended=stop;
+ }
+ const msg=t=>{const m=document.getElementById('msg');m.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>m.textContent='',1800)};
+ fetch('audio/cc0/catalog.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(cat=>{
+  const picks=load(),box=document.getElementById('list');box.textContent='';
+  for(const [slot,s] of Object.entries(cat.slots)){
+   const sec=document.createElement('section');const music=s.kind==='music';
+   const cur=picks[slot]||s.choices[0].id;
+   let h='<h2>'+(music?'🎶 ':'🔔 ')+esc(s.name)+' <small>'+esc(slot)+'</small></h2>';
+   s.choices.forEach((c,i)=>{
+    const by=/BY/.test(c.license);
+    h+='<label><input type="radio" name="'+slot+'" value="'+c.id+'"'+(cur===c.id?' checked':'')+'><span class="t"><b>'+(i===0?'⭐ ':'')+esc(c.title)+'</b><span>'+esc(c.author)+' <span class="lic'+(by?' by':'')+'">'+esc(c.license)+'</span> · <a href="'+esc(c.url)+'" target="_blank" rel="noopener">원문</a></span></span><button class="play" type="button" data-src="'+esc(c.file)+'">▶</button></label>';
+   });
+   h+='<label><input type="radio" name="'+slot+'" value="orig"'+(cur==='orig'?' checked':'')+'><span class="t"><b>원래 소리</b><span>예전 사운드팩 · 출처 미확인</span></span><button class="play" type="button" data-src="../s/'+slot+'.mp3">▶</button></label>';
+   sec.innerHTML=h;
+   sec.addEventListener('click',e=>{const b=e.target.closest('button.play');if(b){e.preventDefault();play(b,b.dataset.src,music)}});
+   sec.addEventListener('change',e=>{const p=load();if(e.target.value===s.choices[0].id)delete p[slot];else p[slot]=e.target.value;save(p);msg(s.name+' 저장됨')});
+   box.append(sec);
+  }
+ }).catch(()=>{document.getElementById('list').textContent='목록을 불러오지 못했어요.'});
+ document.getElementById('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch{};stop();location.reload()};
+})();
+</script>
+</body>
+</html>

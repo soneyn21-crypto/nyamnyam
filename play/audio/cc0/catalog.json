@@ -1,0 +1,324 @@
+{
+ "slots": {
+  "bgm_01_home_day": {
+   "name": "로비 음악",
+   "kind": "music",
+   "choices": [
+    {
+     "id": "town",
+     "file": "audio/cc0/town.mp3",
+     "title": "Town Theme RPG",
+     "author": "cynicmusic",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/town-theme-rpg"
+    },
+    {
+     "id": "critters",
+     "file": "audio/cc0/critters.mp3",
+     "title": "Curious Critters",
+     "author": "Matthew Pablo",
+     "license": "CC-BY 3.0",
+     "url": "https://opengameart.org/content/curious-critters"
+    },
+    {
+     "id": "meadow",
+     "file": "audio/cc0/meadow.mp3",
+     "title": "Lively Meadow (Song Loop)",
+     "author": "Matthew Pablo",
+     "license": "CC-BY 3.0",
+     "url": "https://opengameart.org/content/lively-meadow-victory-fanfare-and-song"
+    }
+   ]
+  },
+  "bgm_05_shop": {
+   "name": "상점 음악",
+   "kind": "music",
+   "choices": [
+    {
+     "id": "buy",
+     "file": "audio/cc0/buy.mp3",
+     "title": "Buy Something!",
+     "author": "CleytonKauffman",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/shop-theme"
+    },
+    {
+     "id": "itemshop",
+     "file": "audio/cc0/itemshop.mp3",
+     "title": "Item Shop",
+     "author": "controllerhead",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/item-shop"
+    },
+    {
+     "id": "bossa",
+     "file": "audio/cc0/bossa.mp3",
+     "title": "Bossa Shop Theme (HD)",
+     "author": "SpringySpringo",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/bossa-shop-theme-in-low-fi-and-hd"
+    }
+   ]
+  },
+  "bgm_03_battle_fruit": {
+   "name": "전투 음악",
+   "kind": "music",
+   "choices": [
+    {
+     "id": "td",
+     "file": "audio/cc0/td.mp3",
+     "title": "Tower Defense Theme",
+     "author": "DST",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/tower-defense-theme"
+    },
+    {
+     "id": "battleA",
+     "file": "audio/cc0/battleA.mp3",
+     "title": "Battle Theme A",
+     "author": "cynicmusic",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/battle-theme-a"
+    },
+    {
+     "id": "sour",
+     "file": "audio/cc0/sour.mp3",
+     "title": "Deliciously Sour",
+     "author": "Matthew Pablo",
+     "license": "CC-BY 3.0",
+     "url": "https://opengameart.org/content/deliciously-sour"
+    }
+   ]
+  },
+  "bgm_04_battle_boss": {
+   "name": "위기·보스 음악",
+   "kind": "music",
+   "choices": [
+    {
+     "id": "epicboss",
+     "file": "audio/cc0/epicboss.mp3",
+     "title": "Epic Boss Battle",
+     "author": "Juhani Junkala (SubspaceAudio)",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/boss-battle-music"
+    },
+    {
+     "id": "fight",
+     "file": "audio/cc0/fight.mp3",
+     "title": "Fast fight / battle music",
+     "author": "Ville Nousiainen / Xythe / mutkanto",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/fast-fight-battle-music"
+    }
+   ]
+  },
+  "bgm_06_summon": {
+   "name": "뽑기 음악",
+   "kind": "music",
+   "choices": [
+    {
+     "id": "cozyloop",
+     "file": "audio/cc0/cozyloop.mp3",
+     "title": "Cozy Puzzle Clear (Loop)",
+     "author": "MintoDog 외",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/cozy-puzzle-jingle-result"
+    },
+    {
+     "id": "festival",
+     "file": "audio/cc0/festival.mp3",
+     "title": "Enchanted Festival (Loop)",
+     "author": "Matthew Pablo",
+     "license": "CC-BY 3.0",
+     "url": "https://opengameart.org/content/enchanted-festival"
+    }
+   ]
+  },
+  "coin": {
+   "name": "코인 받기",
+   "kind": "sfx",
+   "choices": [
+    {
+     "id": "coinrpg",
+     "file": "audio/cc0/coinrpg.mp3",
+     "title": "item_coins_01 (80 CC0 RPG SFX)",
+     "author": "rubberduck",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/80-cc0-rpg-sfx"
+    },
+    {
+     "id": "coin8",
+     "file": "audio/cc0/coin8.mp3",
+     "title": "coin1 (10 8bit coin sounds)",
+     "author": "Luke.RUSTLTD",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/10-8bit-coin-sounds"
+    },
+    {
+     "id": "coinkn",
+     "file": "audio/cc0/coinkn.mp3",
+     "title": "handleCoins (RPG Audio)",
+     "author": "Kenney",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/50-rpg-sound-effects"
+    }
+   ]
+  },
+  "summon_open": {
+   "name": "카드팩 열기",
+   "kind": "sfx",
+   "choices": [
+    {
+     "id": "packopen",
+     "file": "audio/cc0/packopen.mp3",
+     "title": "cards-pack-open-1 (Casino Audio)",
+     "author": "Kenney",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips"
+    },
+    {
+     "id": "cardfan",
+     "file": "audio/cc0/cardfan.mp3",
+     "title": "card-fan-1 (Casino Audio)",
+     "author": "Kenney",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips"
+    }
+   ]
+  },
+  "summon_rare": {
+   "name": "고등급 등장·역전 컷인",
+   "kind": "sfx",
+   "choices": [
+    {
+     "id": "pizza03",
+     "file": "audio/cc0/pizza03.mp3",
+     "title": "jingles_PIZZA03 (Music Jingles)",
+     "author": "Kenney",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/85-short-music-jingles"
+    },
+    {
+     "id": "steel07",
+     "file": "audio/cc0/steel07.mp3",
+     "title": "jingles_STEEL07 (Music Jingles)",
+     "author": "Kenney",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/85-short-music-jingles"
+    },
+    {
+     "id": "magic1",
+     "file": "audio/cc0/magic1.mp3",
+     "title": "magic1 (RPG Sound Pack)",
+     "author": "artisticdude",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/rpg-sound-pack"
+    }
+   ]
+  },
+  "summon_mythic": {
+   "name": "전설 등장",
+   "kind": "sfx",
+   "choices": [
+    {
+     "id": "heavyfan",
+     "file": "audio/cc0/heavyfan.mp3",
+     "title": "Victory Fanfare (Short)",
+     "author": "cynicmusic",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/victory-fanfare-short"
+    },
+    {
+     "id": "nes00",
+     "file": "audio/cc0/nes00.mp3",
+     "title": "jingles_NES00 (Music Jingles)",
+     "author": "Kenney",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/85-short-music-jingles"
+    },
+    {
+     "id": "meadowfan",
+     "file": "audio/cc0/meadowfan.mp3",
+     "title": "Lively Meadow Victory Fanfare",
+     "author": "Matthew Pablo",
+     "license": "CC-BY 3.0",
+     "url": "https://opengameart.org/content/lively-meadow-victory-fanfare-and-song"
+    }
+   ]
+  },
+  "critical": {
+   "name": "강한 한 방",
+   "kind": "sfx",
+   "choices": [
+    {
+     "id": "hit25",
+     "file": "audio/cc0/hit25.mp3",
+     "title": "hit25 (37 hits/punches)",
+     "author": "Independent.nu",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/37-hitspunches"
+    },
+    {
+     "id": "blade",
+     "file": "audio/cc0/blade.mp3",
+     "title": "blade_01 (80 CC0 RPG SFX)",
+     "author": "rubberduck",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/80-cc0-rpg-sfx"
+    },
+    {
+     "id": "jhit",
+     "file": "audio/cc0/jhit.mp3",
+     "title": "jingles_HIT00 (Music Jingles)",
+     "author": "Kenney",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/85-short-music-jingles"
+    }
+   ]
+  },
+  "jackpot": {
+   "name": "대박 족보",
+   "kind": "sfx",
+   "choices": [
+    {
+     "id": "cozyjingle",
+     "file": "audio/cc0/cozyjingle.mp3",
+     "title": "Cozy Puzzle Clear (Jingle)",
+     "author": "MintoDog 외",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/cozy-puzzle-jingle-result"
+    },
+    {
+     "id": "sax07",
+     "file": "audio/cc0/sax07.mp3",
+     "title": "jingles_SAX07 (Music Jingles)",
+     "author": "Kenney",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/85-short-music-jingles"
+    }
+   ]
+  },
+  "boss_warning": {
+   "name": "보스 등장 경고",
+   "kind": "sfx",
+   "choices": [
+    {
+     "id": "roar",
+     "file": "audio/cc0/roar.mp3",
+     "title": "creature_roar_01 (80 CC0 RPG SFX)",
+     "author": "rubberduck",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/80-cc0-rpg-sfx"
+    },
+    {
+     "id": "roar2",
+     "file": "audio/cc0/roar2.mp3",
+     "title": "creature_roar_02 (80 CC0 RPG SFX)",
+     "author": "rubberduck",
+     "license": "CC0",
+     "url": "https://opengameart.org/content/80-cc0-rpg-sfx"
+    }
+   ]
+  }
+ }
+}
