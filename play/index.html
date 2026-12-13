@@ -2713,7 +2713,13 @@ if(turnBattle(s)&&r.role!=='광역'&&r.role!=='보스'&&target.hp<=0&&u.grade>=3
  }
 }
 if(r.role==='감속')applyUnitSlow(target,1.7);if(s.economy==='kill'&&!target.sent&&r.role==='경제'&&rewardRng(s)<.12)s.coins++;let fx=u.effects||[];if(fx.some(x=>x.tag==='감속'))applyUnitSlow(target,1.4);if(fx.some(x=>x.tag==='방깎'))dealDamage(target,damage*(1-stageArmor(s,target))*.5);if(RECIPE_LAB&&!tutorialActive){if(r.role==='방깎')applyArmorShred(s,target,.25);else if(fx.some(x=>x.tag==='방깎'))applyArmorShred(s,target,.10);}if(fx.some(x=>x.tag==='강타')&&target.type==='boss')dealDamage(target,damage*.18);if(fx.some(x=>x.tag==='수급')&&s.economy==='kill'&&!target.sent&&rewardRng(s)<.06)s.coins++;if(fx.some(x=>x.tag==='광역'||x.tag==='연쇄')){let other=targets.find(e=>e!==target&&e.hp>0);if(other){const before=other.hp;jokerStrike(s,u,other,unitStrikeDamage(s,u,r,other,power,.20));if(!isAI)queueHit(s,i,other,target,fx.some(x=>x.tag==="연쇄")?"chain":"splash",before-Math.max(0,other.hp));}}if(fx.some(x=>x.tag==='화상'||x.tag==='약화'||x.tag==='지원'))dealDamage(target,damage*.08);if(hit){const dealt=hpBefore-Math.max(0,target.hp);hit.loss+=dealt;u.directTotal=(u.directTotal||0)+dealt;if(u.directTotal>(s.directLeader?.damage||0))s.directLeader={id:u.id,grade:u.grade,damage:u.directTotal}}strategyLinkHit(s,u,target);extraSkill(s,i,u,target,damage,isAI,power);globalThis.stdTurn?.season(s,i,u,r,target,damage,targets);}
-let dead=s.enemies.filter(e=>e.hp<=0);s.enemies=s.enemies.filter(e=>e.hp>0);if(dead.length&&turnBattle(s))globalThis.stdCoinFx?.combo(s,dead.length);for(let e of dead){s.kills++;if(e.type==='boss')s.bossKills++;if(s.economy==='kill'&&!e.sent&&!e.escort){const base=(e.type==='boss'?18:1)*duelIncomeRate(s);
+let dead=s.enemies.filter(e=>e.hp<=0);s.enemies=s.enemies.filter(e=>e.hp>0);
+// DOM kills already have hitfeel's combo and death audio. Only fill in batched kills.
+if(dead.length&&turnBattle(s)){
+ const unseen=dead.filter(e=>!globalThis.stdHitFeel||!mobNodes.has(e)).length;
+ if(unseen)globalThis.stdCoinFx?.combo(s,unseen);
+}
+for(let e of dead){s.kills++;if(e.type==='boss')s.bossKills++;if(s.economy==='kill'&&!e.sent&&!e.escort){const base=(e.type==='boss'?18:1)*duelIncomeRate(s);
  const bonus=Math.max(0,Math.min(999-s.coins-base,12-(s.killGold||0),base*(s.killMultiplier-1)+Number(!!s.huntEnd&&e.type!=='boss')));
  s.coins+=base+bonus;
  if(bonus){
@@ -4767,7 +4773,7 @@ function frame(now){
    syncEnemies(player.enemies,true);
    // Keep the expensive generic contact layer batched on crowded boards.
    // Registered strips follow simulation time independently from that queue.
-   if(player.board.filter(Boolean).length<=8)syncHits(player);
+   if(player.board.filter(Boolean).length<=8&&!(player.enemies.length>=60&&turnBattle(player)))syncHits(player);
    else{
     globalThis.motionBank?.sync(player,pendingPoses.get(player),!matchMedia('(prefers-reduced-motion:reduce)').matches,true);
     confirmFlights(player,impactPrefs);
