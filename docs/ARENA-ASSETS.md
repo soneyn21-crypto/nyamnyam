@@ -4,6 +4,13 @@
 
 ## A. 커밋 메시지에 Arena 라고 적힌 것 (확실)
 
+### PR 15 play: 재료 아이콘 4종(딸기·한라봉·포도·허브, Arena gpt-image-2.6-flare)
+- play/art/food/arena/raw30.webp
+- play/art/food/arena/raw71.webp
+- play/art/food/arena/raw72.webp
+- play/art/food/arena/raw73.webp
+- play/pantry-icons.webp 72~75칸(위 4장을 붙인 것)
+
 ### 3f583e2 play: 음흉한 조커 딜러 포즈 6종(art/dealer/pose1~6, Arena) — 연출 연결은 codex/reveal-fx
 - play/art/dealer/pose1.webp
 - play/art/dealer/pose2.webp

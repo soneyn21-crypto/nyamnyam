@@ -98,7 +98,7 @@ with sync_playwright() as pw:
               return [PANTRY_ICONS.keys.length,count,locked];
             }""")
             print('PASS opening odds 15504 hands',flush=True)
-            assert result==[71,15240,40],result
+            assert result==[75,15240,40],result
             print('PASS atlas and deck plans',result,flush=True)
         p.tap('#guest')
         p.tap('#deploy')
