@@ -28,7 +28,7 @@
   const overlay = $('overlay'), box = $('dialog');
   const infoDialog = () => {
     if (!box || box.classList.contains('jokerchoice')) return false;
-    if (box.dataset.safeDismiss === 'yes') return true;
+    if (box.dataset.safeDismiss === 'yes' || box.querySelector('.inspectActor')) return true;
     const t = ($('battleDialogTitle')?.textContent || '');
     return /레시피|족보|도감|안내|설명|정보|기록/.test(t);
   };
@@ -68,6 +68,18 @@
       seg.append(b);
     }
     income.after(seg); income.classList.add('stdHidden'); paint();
+    const info = document.createElement('button');
+    info.type = 'button'; info.className = 'stdInfo'; info.textContent = 'i'; info.setAttribute('aria-label', '보상 방식 설명'); info.setAttribute('aria-expanded', 'false');
+    const tip = document.createElement('div');
+    tip.className = 'stdTip'; tip.hidden = true;
+    tip.innerHTML = '<b>처치 보상</b> 적을 잡을 때마다 코인이 들어와요. 많이 잡을수록 재료를 더 자주 받을 수 있어 손이 바쁜 공격형이에요. 요리 3번마다 보너스 1코인, 처치 2배 조커도 이 방식에서만 나와요.' +
+      '<b>단계 보상</b> 웨이브가 바뀔 때마다 35코인을 한꺼번에 받아요. 정해진 코인 안에서 언제 쓸지 고르는 계획형이에요.';
+    info.onclick = e => { e.preventDefault(); tip.hidden = !tip.hidden; info.setAttribute('aria-expanded', String(!tip.hidden)); };
+    on($('startSheet'), 'close', () => { tip.hidden = true; info.setAttribute('aria-expanded', 'false'); });
+    const label = document.querySelector('label[for="income"]');
+    if (label) label.append(info); else seg.before(info);
+    seg.after(tip);
+    info.addEventListener('click', e => e.preventDefault(), true);
     on(income, 'change', paint);
     on($('startSheet'), 'close', paint);
   }
@@ -112,4 +124,39 @@
     addEventListener('pointerdown', goFull, { once: true, capture: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) addEventListener('pointerdown', goFull, { once: true, capture: true }); });
   }
+
+  // ── 유닛 정보: 숫자 대신 한눈에 보는 특성 칩 + 앞으로 만들 수 있는 상위 요리몬 (12/10 대표 지시)
+  const ROLE_CHIP = { 속사: '빠른 공격', 광역: '광역 공격', 감속: '적 둔화', 방깎: '방어 깎기', 화력: '강한 한방', 보스: '보스 특화', 지원: '아군 강화', 경제: '코인 수급', 기본: '기본 공격' };
+  window.stdUnitChips = (r, u) => {
+    try {
+      const chips = [ROLE_CHIP[r.role] || r.role];
+      try { chips.push(rangeClass(u)); } catch {}
+      try { const t = unitInterval(r, player, u); chips.push(t <= .55 ? '공격 매우 빠름' : t <= .75 ? '공격 빠름' : t >= 1.05 ? '공격 느림' : '공격 보통'); } catch {}
+      const path = [];
+      path.push('같은 등급 요리몬과 합성하면 <b>G' + (u.grade + 1) + '</b>로 올라가요');
+      try {
+        const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
+        if (gs.length) path.push('신수 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
+      } catch {}
+      return '<div class="stdChips">' + chips.map(c => '<span>' + c + '</span>').join('') + '</div>' +
+        '<div class="stdPath"><small>앞으로 만들 수 있어요</small>' + path.map(x => '<p>' + x + '</p>').join('') + '</div>';
+    } catch { return ''; }
+  };
+
+  // ── 조커 선택: 열리자마자 잘못 눌리는 것 방지(0.45초 입력 무시, 추가 확인창 없음) + 새로고침은 오른쪽 위 작은 아이콘
+  if (box) new MutationObserver(() => {
+    if (!box.classList.contains('jokerchoice') || box.dataset.stdGuard === String(box.childElementCount + box.textContent.length)) return;
+    box.dataset.stdGuard = String(box.childElementCount + box.textContent.length);
+    box.classList.add('stdGuard');
+    setTimeout(() => box.classList.remove('stdGuard'), 450);
+    for (const b of box.querySelectorAll('button')) {
+      const t = b.textContent.trim();
+      if (/새로고침|다시 뽑기|로키/.test(t) && !b.closest('.options') && !b.classList.contains('stdJokerTool')) {
+        b.classList.add('stdJokerTool');
+        b.setAttribute('aria-label', /로키/.test(t) ? '로키 능력: 조커 다시 뽑기' : '광고 보고 조커 새로고침');
+        b.title = b.getAttribute('aria-label');
+        $('battleDialogTitle')?.append(b);
+      }
+    }
+  }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 })();
