@@ -12,7 +12,32 @@
   const cosmeticCSS=document.createElement('style');
   cosmeticCSS.textContent=frames.map(([id,name,color])=>'body[data-cards-skin="'+id+'"] #slots .slot{outline:2px solid '+color+';outline-offset:-3px;box-shadow:inset 0 0 8px '+color+'88!important}').join('\n');
   document.head.append(cosmeticCSS);
-  const credits=window.BETA_UNLIMITED?{gold:999999,cash:999999}:{gold:500,cash:300},currencyName={gold:'골드',cash:'캐시'},owned=new Set(),equipped={};
+  // 지갑은 economy.js의 저장 지갑(stdWallet)을 쓴다 — 산 물건·장착도 이 기기에 저장
+  const credits=window.stdWallet||(window.BETA_UNLIMITED?{gold:999999,cash:999999}:{gold:500,cash:300}),currencyName={gold:'골드',cash:'캐시'},owned=new Set(),equipped={};
+  {const sv=window.stdShopSave?.load();if(sv){for(const id of sv.owned||[])owned.add(id);Object.assign(equipped,sv.equipped||{});for(const [g,id] of Object.entries(equipped))if(id)document.body.dataset[g+'Skin']=id}}
+  const persist=()=>window.stdShopSave?.save(owned,equipped);
+  // ── 아이템(소모품)·재화 교환·캐시 상품 (art: 기존 승인 아이콘 actions.webp 4×4)
+  const ico=(c,r)=>'<span class="stdGuideArt" aria-hidden="true" style="background-image:url(actions.webp);background-size:400% 400%;background-position:'+(c*100/3)+'% '+(r*100/3)+'%"></span>';
+  const inv=window.stdInv;
+  const addTokens=n=>{try{collectionLab.state.tokens+=n;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);return true}catch{return false}};
+  const addMileage=n=>{try{collectionLab.state.mileage+=n;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);return true}catch{return false}};
+  const STACK=[
+   {id:'i-startcoin',section:'item',stack:'startcoin',currency:'gold',price:150,name:'든든한 장바구니',art:ico(1,1),detail:'다음 솔로 전투를 시작 코인 +10으로 시작해요. 전투에 들어가면 자동으로 1개 써요.'},
+   {id:'i-revive',section:'item',stack:'revive',currency:'gold',price:300,name:'비상 냄비',art:ico(3,2),detail:'적이 넘쳐서 지기 직전, 기본 \'한 번 더!\'를 쓴 뒤에도 한 번 더 살아나요. 앞선 적 절반을 치우고 4초 얼려요.'},
+   {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:200,name:'행운 부적',art:ico(3,0),detail:'다음 솔로 전투가 끝나면 이기든 지든 장보기 토큰 +5를 더 받아요.'},
+   {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:ico(2,3),detail:'다음 솔로 전투에서 받는 골드가 2배가 돼요.'},
+   {id:'i-goldx2-3',section:'item',stack:'goldx2',qty:3,currency:'cash',price:75,name:'골드 2배권 3장',art:ico(2,3),detail:'골드 2배권 3장 묶음 · 낱개보다 15캐시 싸요.'},
+   {id:'i-heroxp',section:'item',grant:()=>{try{const job=document.getElementById('heroJob')?.value||'none';if(job==='none'){status('먼저 영웅 창에서 출전할 영웅을 골라 주세요.');return false}const g=heroGrowth;if(g.level()>=10){status('이미 최고 레벨이에요.');return false}g.st.xp=Math.min(540,g.st.xp+60);saveHeroProgress();status('영웅 경험치 +60! 지금 Lv.'+g.level());return true}catch{return false}},currency:'gold',price:500,name:'영웅 수련서',art:ico(3,3),detail:'지금 출전 중인 영웅의 경험치 +60(1레벨만큼). 레벨이 오르면 기술 포인트를 받아요.'},
+   {id:'x-tokens10',section:'money',grant:()=>addTokens(10),currency:'gold',price:600,name:'장보기 토큰 10개',art:ico(0,3),detail:'골드로 요리몬 뽑기 토큰을 사요. 10개면 기본 팩 10회 뽑기를 할 수 있어요.'},
+   {id:'x-mileage30',section:'money',grant:()=>addMileage(30),currency:'gold',price:900,name:'마일리지 30',art:ico(1,3),detail:'원하는 요리몬과 바꿀 수 있는 마일리지를 골드로 사요.'},
+   {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:ico(2,0),detail:'골드 3,000을 바로 받아요.'},
+   {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:ico(0,2),detail:'골드 20,000을 바로 받아요. 꾸러미보다 골드당 가격이 30% 싸요.',hot:true},
+   {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'장보기 토큰 30개',art:ico(0,3),detail:'요리몬 뽑기 토큰 30개. 10회 뽑기 3번을 바로 할 수 있어요.'},
+   {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('SSR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(foodMonsterName(r.id,1)+' 카드가 SSR 테두리가 됐어요!');return true},currency:'cash',price:300,name:'SSR 테두리 확정권',art:ico(0,0),detail:'가진 요리몬 중 1장을 무지개빛 SSR 테두리로 바꿔 줘요. 능력치는 그대로인 수집용이에요.'},
+   {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:120,name:'전투 아이템 꾸러미',art:ico(1,2),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3. 골드로 따로 사는 것보다 훨씬 이득이에요.',hot:true},
+   {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 응원 패키지',art:ico(1,0),detail:'계정당 1회 · 골드 5,000 + 장보기 토큰 20 + 비상 냄비 2. 첫 구매 특별가예요.'}
+  ];
+  if(inv)items.push(...STACK);
   // ── 2026-12-13 대표 지시: 실제 판매 상품 — 맵 스킨 10종 · 데미지 스킨 6종 · 신화 세트(원화 제작 중)
   const RT=window.restTheme;
   const MAP_PRICE={champagne:600,paris:700,gastro:700,tuscany:600,ivory:800,monte:1200,market:600,stall:800,dessert:700,street:900};
@@ -61,7 +86,7 @@
         category:'free',action:collectionLab.state.usedFree?null:'collectionOpen'},
       {id:'mythic-curry',name:'신화 세트 · 카레드래곤',category:'hero',soon:true,
         detail:'카레드래곤·카레와이번·카레드레이크 신화 스킨 3종 + 전용 레시피 지급 + 신수 용염형 데미지 스킨. 원화 제작 중이에요 · 찜해 두면 출시 때 바로 찾을 수 있어요.'},
-      ...guide.filter(g=>!['guide-mapSkin','guide-damageSkin','guide-mythic'].includes(g.id)),
+      ...guide.filter(g=>!['guide-mapSkin','guide-damageSkin','guide-mythic','guide-starter'].includes(g.id)),
       {id:'accessories',name:'날개·탈것·펫',category:'accessory',detail:'외형 컬렉션 준비 중 · 현재 판매하지 않아요.'}
     ];
   }
@@ -259,20 +284,20 @@
   el('buySheet').addEventListener('cancel',()=>{pending=null});
   el('cancelBuy').onclick=cancelPurchase;
   el('store').addEventListener('close',()=>{if(!el('store').open){endPreview();cancelPurchase();if(detail.open)detail.close();if(demo.open)demo.close()}});
-  el('shopOpen').onclick=()=>{if(el('store').open)return;cancelPurchase();renderShop();status('무료 체험 상점 · 실제 결제 없음 · 현재 잔액은 상단에서 확인하세요.');el('store').showModal()};
+  el('shopOpen').onclick=()=>{if(el('store').open)return;cancelPurchase();renderShop();status('골드는 전투·미션으로 모아요 · 아이템은 다음 전투에서 자동으로 써요.');el('store').showModal()};
   for(const key of ['gold','cash'])el(key+'Tab').onclick=()=>{if(pending)return;endPreview();search.value='';category.value='all';wishesOnly=false;tab=key;renderShop();status('같은 종류의 외형은 하나만 장착됩니다.')};
   el('topUp').onclick=()=>{if(!el('store').open||pending)return;credits[tab]+=500;renderShop();status(money(500,tab)+' 무료 지급 완료.')};
 
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
-  const SECTIONS=[['featured','추천'],['skin','스킨'],['bundle','패키지'],['utility','편의'],['money','재화'],['free','무료']];
-  const HOT=['map-monte','dmg-gold','mythic-curry','map-stall','guide-speed','dmg-frost','honey','freeTokens'];
+  const SECTIONS=[['featured','추천'],['item','아이템'],['skin','스킨'],['bundle','패키지'],['utility','편의'],['money','재화'],['free','무료']];
+  const HOT=['b-starter','i-startcoin','i-revive','c-gold20k','x-tokens10','map-monte','dmg-gold','b-items','mythic-curry','map-stall','dmg-frost','freeTokens'];
   let section='featured',skinKind='all',pendingChips=null;
   const store=el('store');store.classList.add('stdShop');
   const head=store.querySelector('.sheetHead');head.querySelector('h2').textContent='상점';
   const closeBtn=head.querySelector('form button');if(closeBtn){closeBtn.textContent='✕';closeBtn.setAttribute('aria-label','상점 닫기')}
   const wallet=document.createElement('div');wallet.className='stdWallet';
-  for(const key of ['gold','cash']){const w=document.createElement('button');w.type='button';w.className='stdCoin';w.dataset.currency=key;w.setAttribute('aria-label',currencyName[key]+' 무료 체험 충전');w.onclick=()=>{if(pending)return;credits[key]+=500;renderShop();status(money(500,key)+' 무료 지급 완료.')};wallet.append(w)}
+  for(const key of ['gold','cash']){const w=document.createElement('button');w.type='button';w.className='stdCoin';w.dataset.currency=key;w.setAttribute('aria-label',currencyName[key]+' 무료 체험 충전');w.onclick=()=>{if(pending)return;if(!window.BETA_UNLIMITED){section='money';renderShop();return}credits[key]+=500;renderShop();status(money(500,key)+' 무료 지급 완료.')};wallet.append(w)}
   head.querySelector('h2').after(wallet);
   const findBtn=document.createElement('button');findBtn.type='button';findBtn.className='stdFind';findBtn.textContent='검색';findBtn.setAttribute('aria-label','상품 검색 열기');
   findBtn.onclick=()=>{if(pending)return;filters.hidden=!filters.hidden;if(!filters.hidden)search.focus();else{search.value='';category.value='all';wishesOnly=false;renderShop()}};
@@ -286,6 +311,7 @@
   store.addEventListener('close',()=>{if(!store.open){filters.hidden=true;search.value='';category.value='all';wishesOnly=false}});
   el('shopStatus').classList.add('stdNote');
   function sectionOf(item){
+    if(item.section)return item.section;
     if(item.currency)return 'skin';
     const c=item.category;
     if(c==='free'||c==='gift')return 'free';
@@ -297,6 +323,25 @@
   function buyOrEquip(item){
     if(!store.open||pending||!items.includes(item))return;
     const currency=item.currency;endPreview();
+    if(item.stack||item.grant){
+     if(item.once&&owned.has(item.id)){status('이미 받은 1회 한정 상품이에요.');return}
+     if(credits[currency]<item.price){status(money(item.price-credits[currency],currency)+' 부족해요.'+(currency==='gold'?' 전투와 미션으로 골드를 모아요.':''));return}
+     pending={item};const request=pending;
+     el('confirmName').textContent=item.name;
+     el('confirmCost').textContent=money(item.price,currency)+' 사용 · 구매 후 '+money(credits[currency]-item.price,currency);
+     el('confirmEquip').hidden=true;el('confirmBuy').textContent='구매';
+     const done=()=>{el('confirmEquip').hidden=false;el('confirmBuy').textContent='구매만 하기';};
+     el('confirmBuy').onclick=()=>{
+      if(!store.open||!el('buySheet').open||pending!==request||credits[currency]<item.price)return;
+      credits[currency]-=item.price;pending=null;
+      if(item.stack)inv.add(item.stack,item.qty||1);else if(item.grant()===false){credits[currency]+=item.price;el('buySheet').close();done();return}
+      if(item.once)owned.add(item.id);
+      el('buySheet').close();done();if(detail.open)detail.close();renderShop();
+      if(!['c-ssr','i-heroxp'].includes(item.id))status(item.name+' 구매 완료!'+(item.stack?' 보유 '+inv.get(item.stack)+'개 · 다음 전투에서 자동으로 써요.':''));
+     };
+     el('buySheet').addEventListener('close',done,{once:true});
+     el('buySheet').showModal();return;
+    }
     if(owned.has(item.id)){
       const remove=equipped[item.group]===item.id;
       equipped[item.group]=remove?'':item.id;document.body.dataset[item.group+'Skin']=equipped[item.group];
@@ -316,12 +361,16 @@
     el('buySheet').showModal();
   }
   function priceLabel(item){
+    if(item.stack||item.grant)return item.once&&owned.has(item.id)?'구매 완료':money(item.price,item.currency);
     if(item.currency){const active=equipped[item.group]===item.id,have=owned.has(item.id);return active?'장착 해제':have?'장착':money(item.price,item.currency)}
     if(item.id==='freeTokens')return item.action?'받기':'받음';
     if(item.soon)return '찜하기';
     return item.action?'열기':'준비 중';
   }
   function badgeOf(item){
+    if(item.stack&&inv.get(item.stack))return ['보유 '+inv.get(item.stack),'own'];
+    if(item.once)return owned.has(item.id)?['구매 완료','own']:['1회 한정','hot'];
+    if(item.hot)return ['이득','hot'];
     if(item.currency&&equipped[item.group]===item.id)return ['장착 중','on'];
     if(item.currency&&owned.has(item.id))return ['보유','own'];
     if(item.category==='free')return ['무료','free'];
@@ -349,6 +398,7 @@
   function guideArt(id){const g=GUIDE_ART[id]||['t',0,0];const [sheet,c,r]=g;const n=sheet==='a'?4:2,f=sheet==='a'?'actions.webp':'tools.webp',step=100/(n-1);
     return '<span class="stdGuideArt" aria-hidden="true" style="background-image:url('+f+');background-size:'+(n*100)+'% '+(n*100)+'%;background-position:'+(c*step)+'% '+(r*step)+'%"></span>'}
   renderShop=function(){
+    persist();
     for(const w of wallet.children)w.innerHTML='<span>'+money(credits[w.dataset.currency],w.dataset.currency)+'</span><b aria-hidden="true">+</b>';
     for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.section===section));
     const shelf=el('shelf');shelf.replaceChildren();

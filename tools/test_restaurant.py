@@ -84,7 +84,7 @@ with sync_playwright() as pw:
         p.select_option('#shopCategory',cat)
         assert p.locator('#shelf article').count(),cat
     load()
-    assert p.evaluate("document.body.dataset.restMap==='tuscany'&&document.body.dataset.restUi==='monte'&&!document.body.dataset.cardsSkin")
+    assert p.evaluate("document.body.dataset.restMap==='tuscany'&&document.body.dataset.restUi==='monte'&&document.body.dataset.cardsSkin==='honey'")  # 12/13: 산 외형·장착은 이제 저장됨
     p.tap('#shopOpen')
     p.tap('.stdFind')
     p.tap('#shopWishes')

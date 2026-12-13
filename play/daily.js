@@ -133,7 +133,7 @@
  addEventListener('stdstars',e=>{if(e.detail?.n===3)stat('star3')});
  addEventListener('stdcook',e=>{if((e.detail?.level||0)>=4){bump('hand');wbump('w_hand')}});
  addEventListener('stdguardian',()=>{bump('guardian');wbump('w_guardian');stat('guardian')});
- const hookDraw=()=>{try{if(typeof collectionLab==='undefined'||collectionLab.drawMany.stdDaily)return;const base=collectionLab.drawMany;collectionLab.drawMany=function(...a){const r=base.apply(this,a);if(r&&r.length){bump('draw');stat('draw',r.length)}return r};collectionLab.drawMany.stdDaily=true}catch{}};
+ const hookDraw=()=>{try{if(typeof collectionLab==='undefined'||collectionLab.__stdDaily||collectionLab.drawMany.stdDaily)return;collectionLab.__stdDaily=true;const base=collectionLab.drawMany;collectionLab.drawMany=function(...a){const r=base.apply(this,a);if(r&&r.length){bump('draw');stat('draw',r.length)}return r};collectionLab.drawMany.stdDaily=true}catch{}};
  const feastEnd=document.getElementById('fsEnd');
  if(feastEnd)new MutationObserver(()=>{if(!feastEnd.hidden){bump('feast');stat('feast')}}).observe(feastEnd,{attributes:true,attributeFilter:['hidden']});
 

@@ -208,14 +208,14 @@
  const ovTitle=re=>{const d=document.getElementById('overlay');return d&&!d.hidden&&re.test(document.getElementById('battleDialogTitle')?.textContent||'')?d:null};
  const GUIDES=[
   ['shop',()=>document.querySelector('#store.stdShop[open]'),[
-   [q('#store .stdTabs'),'상점 둘러보기','왼쪽에서 종류를 골라요. 추천·스킨·패키지·편의·재화·무료가 있어요.'],
+   [q('#store .stdTabs'),'상점 둘러보기','왼쪽에서 종류를 골라요. 아이템은 골드로 사는 전투 도우미, 재화는 골드·토큰을 바꾸는 곳이에요.'],
    [q('#store .stdCard .stdArt'),'상품 자세히 보기','그림을 누르면 미리 입어 보거나 전투 화면에서 어떻게 보이는지 볼 수 있어요.'],
    [q('#store .stdCard .stdPrice'),'사기·장착','가격 버튼을 누르면 사요. 이미 가진 건 같은 버튼으로 장착해요.'],
-   [q('#store .stdWallet'),'내 재화','지금 가진 골드와 캐시예요. 베타 기간에는 넉넉하게 드려요.']]],
+   [q('#store .stdWallet'),'내 재화','골드는 전투·미션으로 벌고, 캐시는 충전하는 재화예요. 베타 기간에는 넉넉하게 드려요.']]],
   ['collection',()=>labTab()==='뽑기'&&document.querySelector('#collectionLab[open] .drawPack'),[
    [q('#collectionLab .labNav'),'요리몬 창','뽑기·강화·덱 편성·기록을 여기서 옮겨 다녀요.'],
    [q('#collectionLab .drawPack'),'카드팩','팩마다 잘 나오는 요리몬이 달라요. 가운데가 대표 요리몬이에요.'],
-   [q('#collectionLab .drawPack .bannerDraw.ten'),'뽑기','1회 또는 10회를 바로 눌러 뽑아요. 10번 안에 희귀가 꼭 나와요.'],
+   [q('#collectionLab .drawPack .bannerDraw.ten'),'뽑기','1회 또는 10회를 바로 눌러 뽑아요. 같은 요리몬도 R·SR·SSR 테두리가 붙어 나올 수 있어요!'],
    [q('#collectionLab .drawPack .drawOdds'),'확률 보기','어떤 요리몬이 몇 % 확률로 나오는지 다 공개돼 있어요.']]],
   ['hero',()=>document.querySelector('#heroPanel[open]'),[
    [q('#heroPanel .heroLayout nav'),'영웅 창','영웅·장비·능력치를 여기서 바꿔요.'],
@@ -236,7 +236,7 @@
    [q('#collectionLab .deckStyles'),'추천 덱','균형·공속·화력·감속·수급 중 하나를 누르면 가진 요리몬으로 그 스타일 덱을 한 번에 짜 줘요.'],
    [q('#collectionLab .collectionFooter'),'직접 고치기','칸의 [제외]로 빼고, 아래 목록에서 원하는 요리몬을 넣을 수 있어요.']]]
   ,['upgrade',()=>labTab()==='강화'&&document.querySelector('#collectionLab[open]'),[
-   [q('#collectionLab .labNav button[aria-pressed=true]'),'강화','같은 요리몬 카드를 모으면 레벨을 올려 전투에서 더 세져요. 강화해도 카드는 사라지지 않아요.']]]
+   [q('#collectionLab .labNav button[aria-pressed=true]'),'강화','같은 요리몬 카드를 모아 레벨을 올리면 전투에서 더 세져요. 중복 카드와 골드로 R·SR·SSR 테두리도 올릴 수 있어요(테두리는 모으는 재미용).']]]
   ,['paid',()=>labTab()==='프리미엄'&&document.querySelector('#collectionLab[open]'),[
    [q('#collectionLab .stdEmpty'),'프리미엄','패키지·스킨은 상점에 모여 있어요. 버튼을 누르면 바로 상점으로 가요.'],
    [q('#collectionLab .labItem'),'무료 체험','지금 바로 공짜로 받을 수 있는 혜택이에요. [무료로 받기]를 눌러요.']]]
