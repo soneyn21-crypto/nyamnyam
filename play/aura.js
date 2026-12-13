@@ -250,7 +250,7 @@
       refresh();
       scan();
     };
-    container.insertBefore(button,container.querySelector('.settingDone'));
+    container.insertBefore(button,container.querySelector('.settingLink'));
     refresh();
   }
   function refresh() {
@@ -263,7 +263,7 @@
   addSwitch(document.querySelector('#settingsSheet .settingsGrid'));
   const dialog = document.getElementById('dialog');
   new MutationObserver(()=>{
-    if (dialog.querySelector('#impactNote')) addSwitch(dialog.querySelector('.options'));
+    if (dialog.querySelector('#controlsStatus')) addSwitch(dialog.querySelector('.options'));
   }).observe(dialog,{childList:true});
 
   // QA uses the same painter and summoned art without changing the live board.
