@@ -57,7 +57,7 @@ html body .wrap .layout .hud #danger[data-level] strong { color: #ffb3a8 !import
   html body .wrap .layout .hud small { padding-left: 13px !important; box-sizing: border-box !important; }
 }
 /* 좁은 가로 화면(568×320 등): 이름은 숨기고 아이콘을 숫자 위에 */
-@media (orientation: landscape) and (max-width: 720px) {
+@media (orientation: landscape) and (max-width: 720px), (orientation: portrait) and (max-width: 370px) {
   html body .wrap .layout .hud > div { padding: 2px 1px !important; justify-content: flex-end !important; }
   html body .wrap .layout .hud > div::before { left: 50%; top: 3px; translate: -50% 0; width: 15px; height: 15px; }
   html body .wrap .layout .hud small { display: none !important; }
