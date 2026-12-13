@@ -58,6 +58,9 @@
  const layer=document.createElement('div');layer.className='coachLayer';layer.hidden=true;
  layer.innerHTML='<i class="coachHole"></i><i class="coachRing"></i><i class="coachRing coachRing2"></i><div class="coachBubble"><small></small><p class="coachMain"></p><p class="coachSub"></p><b class="coachArrow" aria-hidden="true"></b></div>';
  document.body.append(layer);
+ // 안내 층은 '맨 위 층(popover)'에 올려서 상점·영웅 같은 창 위에도 보이게 한다
+ const canPop=typeof layer.showPopover==='function';if(canPop)layer.setAttribute('popover','manual');
+ const setVis=on=>{layer.hidden=!on;if(!canPop)return;try{const open=layer.matches(':popover-open');if(on){const top=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.classList.contains('coachIntro')).pop();const host=top||document.body;if(!open||layer.parentNode!==host){if(open)layer.hidePopover();host.append(layer);layer.showPopover()}}else if(open)layer.hidePopover()}catch{}};
  const hole=layer.querySelector('.coachHole'),ring=layer.querySelector('.coachRing'),ring2=layer.querySelector('.coachRing2'),bub=layer.querySelector('.coachBubble');
  let lastKey='';
  function target(){
@@ -71,7 +74,7 @@
   let active=false;
   try{active=!!document.body.dataset.practice&&typeof tutorialActive!=='undefined'&&tutorialActive&&!document.querySelector('dialog.coachIntro[open]')}catch{}
   const t=active?target():null;
-  if(!t){layer.hidden=true;return}
+  if(!t){setVis(false);return}
   const step=Math.min(11,Math.max(0,tutorialStep|0)),row=STEP_TEXT[step];
   let main=row[1]||document.getElementById('tutorialText')?.textContent||'',sub=row[2]||'';
   const ov=document.getElementById('overlay'),inModal=ov&&!ov.hidden&&ov.contains(t);
@@ -86,7 +89,7 @@
   }
   const key=step+'|'+main+'|'+sub;
   if(key!==lastKey){lastKey=key;bub.querySelector('small').textContent=(step+1)+' / 12 · '+row[0];bub.querySelector('.coachMain').innerHTML=main;bub.querySelector('.coachSub').innerHTML=sub;bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}
-  layer.hidden=false;
+  setVis(true);
   const r=t.getBoundingClientRect(),pad=6;
   const box={x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2};
   Object.assign(hole.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
@@ -122,14 +125,14 @@
   ['#chefCast','영웅 기술','영웅을 데려오면 이 버튼으로 기술을 써요. 차오르면 반짝여요.'],
   ['#matchMenu','전투 설정','일시정지, 소리, 자동 합성·자동 재료 받기 같은 편의 기능이 여기 다 있어요.']
  ];
- function tour(){
-  const stops=STOPS.map(([q,t,d])=>[document.querySelector(q),t,d]).filter(([el])=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>4&&r.height>4});
-  if(!stops.length)return;
-  let i=0;layer.hidden=false;layer.classList.add('tour');
+ function tour(list=STOPS,label='편리한 기능',doneKey=TOUR,pause=true){
+  const stops=list.map(([q,t,d])=>[typeof q==='string'?document.querySelector(q):q(),t,d]).filter(([el])=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>4&&r.height>4});
+  if(!stops.length)return false;
+  let i=0;setVis(true);layer.classList.add('tour');
   const next=document.createElement('button');next.type='button';next.className='coachNext';bub.append(next);
   const show=()=>{
    const [el,t,d]=stops[i];const r=el.getBoundingClientRect(),pad=6;
-   bub.querySelector('small').textContent='편리한 기능 '+(i+1)+' / '+stops.length;bub.querySelector('.coachMain').innerHTML='<b>'+t+'</b>';bub.querySelector('.coachSub').textContent=d;
+   bub.querySelector('small').textContent=label+' '+(i+1)+' / '+stops.length;bub.querySelector('.coachMain').innerHTML='<b>'+t+'</b>';bub.querySelector('.coachSub').textContent=d;
    next.textContent=i<stops.length-1?'다음':'알겠어요!';
    const box={x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2};
    for(const n of [hole,ring])Object.assign(n.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});ring2.hidden=true;
@@ -138,9 +141,9 @@
    Object.assign(bub.style,{left:left+'px',top:top+'px',width:bw+'px'});const ar=bub.querySelector('.coachArrow');ar.dataset.dir=below?'up':'down';ar.style.left=Math.max(14,Math.min(bw-28,r.left+r.width/2-left-10))+'px';
    bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');
   };
-  touring=true;try{paused=true}catch{}
-  next.onclick=()=>{if(i<stops.length-1){i++;show()}else{touring=false;next.remove();layer.classList.remove('tour');layer.hidden=true;try{paused=false;prev=performance.now()}catch{}try{localStorage.setItem(TOUR,'done')}catch{}}};
-  show();
+  touring=true;if(pause)try{paused=true}catch{}
+  next.onclick=()=>{if(i<stops.length-1){i++;show()}else{touring=false;next.remove();layer.classList.remove('tour');setVis(false);if(pause)try{paused=false;prev=performance.now()}catch{}try{localStorage.setItem(doneKey,'done')}catch{}}};
+  show();return true;
  }
  let touring=false;window.stdTour=tour;
  setInterval(()=>{
@@ -151,6 +154,46 @@
   try{if((home&&!home.hidden)||document.querySelector('dialog[open]')||modal||player?.status!=='live'||!player?.cooks)return}catch{return}
   tour();
  },700);
+ // 창을 처음 열 때마다 그 자리에서 짧은 안내 (메이저 게임 관례 · 창별 한 번)
+ const FIRST='nyamnyam.play.firstopen.';
+ const q=sel=>()=>document.querySelector(sel);
+ const GUIDES=[
+  ['shop',()=>document.querySelector('#store.stdShop[open]'),[
+   [q('#store .stdTabs'),'상점 둘러보기','왼쪽에서 종류를 골라요. 추천·스킨·패키지·편의·재화·무료가 있어요.'],
+   [q('#store .stdCard .stdArt'),'상품 자세히 보기','그림을 누르면 미리 입어 보거나 전투 화면에서 어떻게 보이는지 볼 수 있어요.'],
+   [q('#store .stdCard .stdPrice'),'사기·장착','가격 버튼을 누르면 사요. 이미 가진 건 같은 버튼으로 장착해요.'],
+   [q('#store .stdWallet'),'내 재화','지금 가진 골드와 캐시예요. 베타 기간에는 넉넉하게 드려요.']]],
+  ['collection',()=>document.querySelector('#collectionLab[open]'),[
+   [q('#collectionLab .labNav'),'요리몬 창','뽑기·강화·덱 편성·기록을 여기서 옮겨 다녀요.'],
+   [q('#collectionLab .drawPack'),'카드팩','팩마다 잘 나오는 요리몬이 달라요. 가운데가 대표 요리몬이에요.'],
+   [q('#collectionLab .drawPack .bannerDraw.ten'),'뽑기','1회 또는 10회를 바로 눌러 뽑아요. 10번 안에 희귀가 꼭 나와요.'],
+   [q('#collectionLab .drawPack .drawOdds'),'확률 보기','어떤 요리몬이 몇 % 확률로 나오는지 다 공개돼 있어요.']]],
+  ['hero',()=>document.querySelector('#heroPanel[open]'),[
+   [q('#heroPanel .heroLayout nav'),'영웅 창','영웅·장비·능력치를 여기서 바꿔요.'],
+   [q('#heroPanel .heroPaging'),'영웅 고르기','화살표로 다른 영웅을 볼 수 있어요. 영웅마다 기술이 달라요.'],
+   [q('#heroPanel .stdGrade'),'영웅 등급','별을 누르면 등급 혜택을 볼 수 있어요. 승급하면 전투가 더 쉬워져요.'],
+   [()=>[...document.querySelectorAll('#heroPanel button')].find(b=>/출전/.test(b.textContent)),'출전','이 버튼을 누르면 다음 전투에 이 영웅이 함께 싸워요.']]],
+  ['settings',()=>document.querySelector('#settingsSheet[open]'),[
+   [q('#settingsSheet .stdVolRow'),'음악 크기','막대를 밀어서 배경음악 크기를 바꿔요.'],
+   [q('#autoStrategySettings'),'전투 도우미','자동 합성·재료 자동 받기처럼 손을 덜 쓰게 해 주는 기능이에요. 켜고 끌 수 있어요.'],
+   [q('#settingsSheet .coachAgain'),'다시 배우기','헷갈리면 언제든 여기서 게임 방법을 다시 볼 수 있어요.']]],
+  ['missions',()=>document.querySelector('dialog.stdDaily[open] .msTabs'),[
+   [q('dialog.stdDaily .msTabs'),'미션','일일·주간·업적 탭이 있어요. 빨간 점이 있으면 받을 보상이 있어요.'],
+   [q('dialog.stdDaily .msRow button'),'보상 받기','미션을 끝내면 버튼이 노랗게 빛나요. 눌러서 받아요.']]],
+  ['ranks',()=>{const d=document.getElementById('overlay');return d&&!d.hidden&&/족보/.test(document.getElementById('battleDialogTitle')?.textContent||d.querySelector('h2,h3')?.textContent||'')?d:null},[
+   [q('#dialog table, #dialog .dialogBody'),'족보표','위에 있을수록 센 짝이에요. 오른쪽 숫자만큼 요리몬 공격이 세져요.']]]
+ ];
+ setInterval(()=>{
+  if(touring)return;
+  try{if(typeof tutorialActive!=='undefined'&&tutorialActive)return}catch{}
+  if(navigator.webdriver||document.querySelector('dialog.coachIntro[open]'))return;
+  for(const [key,open,stops] of GUIDES){
+   let seen=false;try{seen=localStorage.getItem(FIRST+key)==='done'}catch{}
+   if(seen||!open())continue;
+   setTimeout(()=>{if(!touring&&open()){if(!tour(stops,'처음 오셨네요!',FIRST+key,false))try{localStorage.setItem(FIRST+key,'done')}catch{}}},450);
+   break;
+  }
+ },600);
  // 설정에 '게임 방법 다시 보기'
  const help=document.querySelector('#settingsSheet .settingsHelp');
  if(help&&!help.querySelector('.coachAgain')){const b=document.createElement('button');b.type='button';b.className='coachAgain';b.textContent='게임 방법 다시 보기';b.onclick=()=>intro();help.prepend(b)}

@@ -316,6 +316,13 @@
     };
     setTimeout(tryDraw, 550);
   });
+  // 유저용 용어: 작업 은어(G2·4총사)를 보이는 글에서 쉬운 말로 (데이터·판정은 그대로)
+  //  G2 → ★2 (요리몬 별 단계) · 4총사 → 수호신
+  const TERM_G = /(^|[^A-Za-z0-9_])G([1-9])(?![0-9A-Za-z_])/g, TERM_4 = /4총사/g;
+  const fixText = n => { const t = n.nodeValue; if (!t || (t.indexOf('G') < 0 && t.indexOf('총사') < 0)) return; const v = t.replace(TERM_G, '$1★$2').replace(TERM_4, '수호신'); if (v !== t) n.nodeValue = v; };
+  const walk = root => { if (!root) return; if (root.nodeType === 3) { fixText(root); return; } if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(root.nodeName)) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentNode; if (p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) continue; fixText(n); } };
+  walk(document.body);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') fixText(m.target); else for (const n of m.addedNodes) walk(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
   window.stdCutInTest = (rn, comeback, u) => cutIn({ rn, r: u && typeof dish === 'function' ? dish(u.id) : null, u: u || null }, handLevel(rn), !!comeback);
 
   if (typeof window.cook === 'function' && !window.cook.stdWrapped) {

@@ -415,3 +415,27 @@ dialog.coachIntro::backdrop{background:rgba(15,9,6,.72)}
 .coachBubble .coachNext{display:block;margin:8px 0 0 auto;min-width:96px;min-height:40px;border-radius:10px;border:2px solid #BCA57E;background:linear-gradient(#4f7a5f,#314B40);color:#fff;font:800 15px Kitchen,sans-serif;pointer-events:auto}
 .coachLayer.tour .coachBubble{pointer-events:auto}
 .coachIntro .cvGuard.big{width:clamp(80px,24dvh,140px)}
+/* 튜토리얼 완료 화면 */
+#dialog .tutDone .tdLead{font:800 16px Kitchen,sans-serif;margin:0 0 6px}
+#dialog .tutDone .tdList{margin:0 0 8px;padding-left:22px;display:grid;gap:3px;font:600 14px/1.4 Kitchen,sans-serif}
+#dialog .tutDone .tdList b{color:#314B40;margin-right:6px}
+#dialog .tutDone .tdGuard{padding:8px;border-radius:12px;background:linear-gradient(160deg,#2e2350,#4a3a78);color:#f3e8ff;text-align:center}
+#dialog .tutDone .tdGuard>b{display:block;font:900 17px Kitchen,sans-serif;color:#ffe6a0}
+#dialog .tutDone .tdGuard small{display:block;font:700 13px Kitchen,sans-serif;margin-bottom:6px}
+#dialog .tutDone .tdGuardRow{display:flex;justify-content:center;gap:10px}
+#dialog .tutDone .tdGuardRow span{display:flex;flex-direction:column;align-items:center;gap:2px}
+#dialog .tutDone .tdGuardRow .piece{width:clamp(44px,12dvh,70px)!important;height:clamp(44px,12dvh,70px)!important}
+#dialog .tutDone .tdGuardRow em{font:800 12px Kitchen,sans-serif;font-style:normal}
+.coachLayer[popover]{position:fixed;inset:0;margin:0;padding:0;border:0;background:transparent;width:auto;height:auto;max-width:none;max-height:none;overflow:visible;color:inherit}
+.coachLayer[popover]:not(:popover-open){display:none}
+html body .coachLayer .coachBubble{text-align:left!important;font-family:Kitchen,sans-serif!important}
+html body .coachLayer .coachBubble button.coachNext{display:block!important;margin:8px 0 0 auto!important;width:auto!important;min-width:96px!important;min-height:40px!important;padding:0 16px!important;border-radius:10px!important;border:2px solid #BCA57E!important;background:linear-gradient(#4f7a5f,#314B40)!important;background-image:linear-gradient(#4f7a5f,#314B40)!important;color:#fff!important;font:800 15px Kitchen,sans-serif!important;box-shadow:none!important}
+html body .coachLayer .coachBubble p,html body .coachLayer .coachBubble small{text-align:left!important}
+html body #overlay #dialog button.startFirstBattle{background:linear-gradient(#ffe08a,#d39b2c)!important;background-image:linear-gradient(#ffe08a,#d39b2c)!important;color:#2a1408!important;border:2px solid #fff1c0!important;animation:stdGradePulse 1.6s ease-in-out infinite}
+#dialog .tutDone .tdMore{margin:0 0 8px;font:600 14px/1.4 Kitchen,sans-serif}#dialog .tutDone .tdMore b{color:#793D46}
+#dialog .tutDone{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:start}
+#dialog .tutDone .tdLead,#dialog .tutDone .tdMore{grid-column:1/-1;margin:0}
+#dialog .tutDone .tdList{margin:0;font-size:13px}
+#dialog .tutDone .tdGuard{grid-row:2/4;grid-column:2}
+@media (max-height:440px){#dialog .tutDone .tdGuardRow .piece{width:clamp(38px,10dvh,56px)!important;height:clamp(38px,10dvh,56px)!important}}
+#dialog .tutDone .tdMore{grid-column:1!important;grid-row:3;font-size:12.5px}#dialog .tutDone .tdList{grid-row:2}
