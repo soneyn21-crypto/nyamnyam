@@ -152,7 +152,6 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
      !protectedMerge(s,a,b)&&![x,y].some(v=>v===c?.invest?.unit||v===c?.link?.a||v===c?.link?.b);
    });
    if(!pair||!merge(s,pair.a,pair.b,pair.p))break;
-   discoverDish(pair.p.id);
    result=s.board[pair.b];
   }
   return result;
@@ -178,7 +177,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  // 등장·진화·고등급 연출이 뜨는 동안에는 준비 상자를 숨겨 연출을 가리지 않게 함
  function yieldTo(){if(!bar)return;const busy=['rareArrival','battleMoment'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden})||!!document.querySelector('dialog.gfx[open]');bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;phase='fight';try{prev=performance.now()}catch{}ui()}
+ function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;owner=s;phase='fight';try{prev=performance.now()}catch{}ui()}
  const baseStep=window.step;
  window.step=function(s,dt,isAI){
   if(isAI||!on()||s!==player)return baseStep.apply(this,arguments);

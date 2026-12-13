@@ -8,7 +8,7 @@ function threatKey(s){
 }
 // Keep recommendations stable between finger-down and the corresponding click.
 document.addEventListener('pointerdown',e=>{
- if(!e.target.closest?.('#recipes,#suggestPairs,#cook')||!player)return;
+ if(!e.target.closest?.('#recipes,#cook')||!player)return;
  if(pressedThreat?.state!==player){
   pressedThreat={state:player,key:displayedThreat?.state===player?displayedThreat.key:threatKey(player),pointers:new Map()};
  }
@@ -66,47 +66,12 @@ let pairKey='',pairBoardKey='',rankedPairs=[],pairOwner=null;
   seen.add(key);
   return 'hiddenReady hiddenPulse';
  }
-function suggestPairs(s,pairs){
- const box=$('suggestPairs');
- if(pairOwner!==s){pairOwner=s;pairKey='';pairBoardKey='';rankedPairs=[]}
- const boardKey=JSON.stringify([s.board.map(u=>u&&[u.uid,u.grade,u.bonus,u.quality,u.lineageBonus,u.effects,u.rankOrigins,!!u.mergeLocked]),s.mergeSpice,ended]);
- const key=boardKey+':'+selected;
- if(key===pairKey)return;
- if(!pairKey||pairBoardKey!==boardKey){
-  pairBoardKey=boardKey;
-  rankedPairs=pairs.map(({a,b,p})=>{
-   const x=s.board[a],y=s.board[b],r=dish(p.id);
-   const power=attackPower(p);
-   const before=estimate(dish(x.id),attackPower(x),s)+estimate(dish(y.id),attackPower(y),s),after=estimate(r,power,s),gain=after-before;const basic=(u)=>attackPower(u)/(dish(u.id).role==='속사'?.4:.7),basicBefore=basic(x)+basic(y),basicAfter=power/(r.role==='속사'?.4:.7);return {a,b,p,x,y,r,power,gain,delta:basicBefore?Math.round(100*(basicAfter/basicBefore-1)):0};
-  }).sort((a,b)=>Number(!!b.p.hidden)-Number(!!a.p.hidden)||b.gain-a.gain||Number(!!b.r.sources)-Number(!!a.r.sources));
- }
- pairKey=key;box.replaceChildren();
- const relevant=rankedPairs.filter(q=>selected<0||q.a===selected||q.b===selected);
- const fallback=selected>=0&&!relevant.length;
- const list=fallback?rankedPairs:[...rankedPairs.filter(q=>q.p.hidden),...relevant.filter(q=>!q.p.hidden)];
- const chosen=s.board[selected];
- const reason=chosen?.grade>=9?'최대 등급':chosen?'G'+chosen.grade+' 짝 없음':'합성할 짝 없음';
- box.combineLabel=fallback?reason+(list.length?' · 다른 '+list.length+'쌍':' · 조합 보기'):pairs.length?'전체 합성 '+pairs.length+'쌍':'합성 · 같은 등급 필요';
- box.hidden=!list.length;
- for(const [i,{a,b,p,x,y,r,power,gain,delta}] of list.slice(0,4).entries()){
-  const el=document.createElement('button');
-  const best=!i&&(p.hidden||delta>0||free(s)<0);
-  el.className=[best?'suggestBest':'',p.hidden?hiddenCueClass(s,a,b,typeof getComputedStyle==='function'&&getComputedStyle(box).display!=='none'):''].filter(Boolean).join(' ');
-  el.innerHTML='<b>'+(fallback?'다른 조합 · ':best?'추천 · ':'')+(p.hidden?'✦ 히든 발견 가능':resultArt(r,p.grade)+' '+r.name)+' G'+p.grade+'</b><small>'+dish(x.id).name+' + '+dish(y.id).name+'</small><small>'+(p.hidden?'합성해서 정체 확인':(delta>0?'기본 화력 상승':free(s)<0?'빈칸 확보 · 화력 감소 가능':'물량 유지도 유리')+' · 기본 화력 '+(delta>=0?'+':'')+delta+'%')+'</small>';
-  el.onclick=()=>{if(s!==player||pairKey!==key||ended||modal||s.board[a]!==x||s.board[b]!==y)return;selected=selected===b?b:a;chooseCell(selected===a?b:a,fallback)};
-  box.append(el);
- }
- box.scrollLeft=0;
-}
-
 function getAdvice(s,api){
  const board=s.board.filter(Boolean),n=board.length,live=s.enemies.filter(e=>e.hp>0),role=k=>board.filter(u=>api.dish(u.id).role===k).length,kind=s.economy,hand=s.hand||[],groups=new Map();for(const m of hand)groups.set(m,(groups.get(m)||0)+1);
  const boss=live.some(e=>e.type==='boss'),shell=live.some(e=>e.type==='boss'&&s.time<e.shellUntil),armor=live.some(e=>e.type==='armor'),fast=live.filter(e=>e.type==='fast').length;
  const pairs=api.pairs(s),candidates=[];
  const add=(key,priority,text,why)=>candidates.push({key,priority,text,why});
- if(pairs.some(p=>p.p.hidden))add("discovery",100,"특별한 조합 기회가 보여요. 합성 추천을 살펴보세요.","실제 조합 가능");
  if(shell&&!role("방깎"))add("shell",96,"보스가 갑옷을 입었어요. 방어 무시 공격을 찾아보세요.","보스 갑옷");
- if(n>=20&&pairs.length)add("full",95,"전장이 가득 찼어요. 합성 결과를 보고 빈칸을 확보하세요.","전장 만석");
  if(boss&&!role("보스"))add("boss",90,"보스가 등장했어요. 보스를 우선 공격하는 요리몬도 좋은 선택이에요.","보스 등장");
  if(armor&&!role("방깎"))add("armor",80,"방어형 적이 보여요. 방어를 무시하는 공격이 도움이 돼요.","방어형 적");
  if(live.length>=4&&!role("광역"))add("area",78,"적이 몰리면 여러 대상을 때리는 광역 요리몬을 섞어보세요.","군중 증가");
@@ -118,7 +83,6 @@ function getAdvice(s,api){
  if(s.joker==="gold"&&hand.length)add("gold",65,"황금 조커는 다음 요리의 족보 보너스를 두 배로 만들어요. 좋은 패에 쓰면 효과가 커요.","황금 조커 보유");
  if(s.joker==="wild"&&hand.length)add("wild",69,"만능 재료는 한 칸을 원하는 재료로 바꿀 수 있어요. 목표 요리나 족보를 노려보세요.","만능 재료 보유");
  if(pairs.length&&n<=8&&n>1)add("keep",56,"빈칸이 넉넉해요. 지금 합치지 않고 여러 요리몬을 유지하는 것도 전략이에요.","전장 여유");
- if(n>=12&&n<20&&pairs.length)add("elite",54,"합성으로 빈칸을 만들고 새로운 요리몬을 더 배치하는 방법도 있어요.","전장 밀집");
  if(n>0&&new Set(board.map(u=>api.dish(u.id).role)).size<=2&&n>=5)add("mix",45,"공격 방식이 비슷한 요리몬이 많아요. 다른 역할을 한 마리 섞어보세요.","역할 집중");
  if(!s.cooks)add("start",60,"먼저 재료를 받아 요리몬을 한 마리 만들어보세요.","첫 조리 전");
  return candidates.sort((a,b)=>b.priority-a.priority||a.key.localeCompare(b.key));

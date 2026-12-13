@@ -40,9 +40,8 @@
    else say('nopair','짝이 없네요. <b>재료 교환</b>을 눌러 봐요. 바꾼 뒤 족보를 미리 보여 주니 <b>추천</b>만 눌러도 돼요!');
   }
   if(!fight&&!s.hand&&s.cooks>=1&&s.coins>=12&&s.board.some(v=>!v))say('coins','코인이 넉넉해요! 요리몬을 한 마리 더 늘리면 적을 더 빨리 잡아요. <b>재료 받기</b>를 눌러 봐요.');
-  if(!fight&&document.querySelector('#grid .pairSpark'))say('merge','✦ 표시 두 개를 합쳐 보세요.');
   if(alive.length>=lim*.4&&alive.length<lim*.7)say('crowd','적이 쌓이고 있어요. 여러 마리를 한 번에 때리는 <b>광역</b> 요리몬이 이럴 때 딱이에요.');
-  if(alive.length>=lim*.7)say('danger',fight?'적이 많아요! 다음 준비 때 화력을 높여요.':'위험해요! 적이 너무 많아요. 지금은 코인을 아끼지 말고 요리몬을 늘리거나 <b>합성</b>해서 힘을 키워요.');
+  if(alive.length>=lim*.7)say('danger',fight?'적이 많아요! 다음 준비 때 화력을 높여요.':'위험해요! 적이 너무 많아요. 지금은 코인을 아끼지 말고 요리몬을 늘려서 힘을 키워요.');
   if(alive.some(e=>e.type==='boss'))say('boss','<b>보스</b>가 나왔어요! 보스는 체력이 많아요. 강한 요리몬을 앞쪽 길 가까이에 두면 좋아요.');
   if(s.chef&&s.time>25)say('hero','<b>영웅 기술</b> 버튼이 빛나면 눌러 봐요. 위기 때 쓰면 효과가 커요.');
  }
