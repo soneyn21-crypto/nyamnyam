@@ -6,21 +6,25 @@
  const KEY='nyamnyam.play.helper.v1',WINS='nyamnyam.play.helper.wins.v1';
  const on=()=>{try{const v=localStorage.getItem(KEY);if(v==='off')return false;if(v==='on')return true;return (+localStorage.getItem(WINS)||0)<3}catch{return false}};
  const box=document.createElement('div');box.className='stdHelper';box.hidden=true;box.setAttribute('role','status');
- box.innerHTML='<i class="shFace" aria-hidden="true"></i><div><small>몽젤 도우미</small><p></p></div><button type="button" aria-label="도우미 팁 닫기">✕</button>';
- box.querySelector('button').onclick=()=>{box.hidden=true};
+ box.innerHTML='<i class="shFace" aria-hidden="true"></i><div><small>몽젤 도우미</small><p></p><em>화면 아무 곳이나 누르면 계속해요</em></div>';
+ // 12/13 대표: 팁이 뜨면 전투를 멈추고, 화면 아무 곳이나 누르면 닫히며 이어진다(X를 찾아 누를 필요 없음)
+ let held=false;
+ const hide=()=>{if(box.hidden)return;box.hidden=true;clearTimeout(timer);if(held){held=false;try{paused=false;prev=performance.now()}catch{}}};
+ addEventListener('pointerdown',e=>{if(box.hidden)return;if(performance.now()-lastAt<350)return;if(e.target.closest&&e.target.closest('dialog[open],#overlay')){hide();return}e.stopPropagation();e.preventDefault();const stop=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>removeEventListener('click',stop,true),400);hide()},true);
  let seen=new Set(),owner=null,timer=0,lastAt=0;
  function say(id,html){
-  if(seen.has(id))return;const now=performance.now();if(now-lastAt<6000&&!box.hidden)return;
+  if(seen.has(id))return;try{if(modal||paused||document.querySelector('dialog[open]')){if(id==='hello')setTimeout(()=>say(id,html),1500);return}}catch{}const now=performance.now();if(now-lastAt<6000&&!box.hidden)return;
   seen.add(id);lastAt=now;
   const host=document.getElementById('field')?.parentElement;if(!host)return;if(box.parentNode!==host)host.append(box);
   box.querySelector('p').innerHTML=html;box.hidden=false;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
-  clearTimeout(timer);timer=setTimeout(()=>{box.hidden=true},6500);
+  try{if(!paused){paused=true;held=true}}catch{}
+  clearTimeout(timer);timer=setTimeout(hide,9000);
  }
  const counts=h=>{const c={};for(const m of h||[])c[m]=(c[m]||0)+1;return Object.values(c).sort((a,b)=>b-a)};
  function tick(){
   let s;try{if(mode!=='solo'||tutorialActive||!on())return;s=player}catch{return}
   if(!s||s.status!=='live')return;
-  if(owner!==s){owner=s;seen=new Set();box.hidden=true;setTimeout(()=>say('hello','이번 판은 진짜 전투예요! 제가 옆에서 <b>꿀팁</b>만 살짝 알려 드릴게요. 고르는 건 셰프님 마음이에요.'),1200);return}
+  if(owner!==s){owner=s;seen=new Set();hide();setTimeout(()=>say('hello','이번 판은 진짜 전투예요! 제가 옆에서 <b>꿀팁</b>만 살짝 알려 드릴게요. 고르는 건 셰프님 마음이에요.'),1200);return}
   try{if(modal||document.querySelector('dialog[open]')||paused)return}catch{}
   const alive=s.enemies.filter(e=>e.hp>0),lim=typeof defeatLimit==='function'?defeatLimit():100;
   if(s.hand){
@@ -39,7 +43,7 @@
   if(s.chef&&s.time>25)say('hero','<b>영웅 기술</b> 버튼이 빛나면 눌러 봐요. 위기 때 쓰면 효과가 커요.');
  }
  addEventListener('stdcook',e=>{if(!on()||mode!=='solo')return;const lv=e.detail?.level||0;if(lv>=4)say('bighand','와! 큰 족보예요! 같은 재료를 모을수록 이렇게 세져요. 이 맛에 하는 거죠!')});
- addEventListener('stdmatchend',e=>{if(e.detail?.status==='won'){try{localStorage.setItem(WINS,String((+localStorage.getItem(WINS)||0)+1))}catch{}}box.hidden=true});
+ addEventListener('stdmatchend',e=>{if(e.detail?.status==='won'){try{localStorage.setItem(WINS,String((+localStorage.getItem(WINS)||0)+1))}catch{}}hide()});
  setInterval(tick,700);
  // 설정 '솔로 전투 보조'에 도우미 팁 켜기/끄기
  const fs=document.getElementById('autoStrategySettings');

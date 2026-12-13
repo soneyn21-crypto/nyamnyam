@@ -61,16 +61,16 @@
    if(dlg.querySelector('.stdGains'))return;
    const gained=[];
    const m=dlg.textContent.match(/장보기 토큰 \+(\d+)/);if(m)gained.push(['토큰','+'+m[1]]);
-   try{if(player.chef&&player.time>=30&&player.cooks>=1&&heroGrowth.st.enabled)gained.push(['영웅 경험치',won?'+30':'+10'])}catch{}
+   try{if(player.chef&&player.time>=30&&player.cooks>=1&&heroGrowth.st.enabled)gained.push(['영웅 EXP',won?'+30':'+10'])}catch{}
    for(const p of dlg.querySelectorAll('p.small'))if(/장보기 토큰/.test(p.textContent))p.classList.add('stdHidden');
-   gained.push(['미션 진행','+1판']);
-   gained.push([newBest?'최고 기록 갱신':'도달 웨이브',wave+'웨이브']);
+   gained.push(['미션','+1']);
+   gained.push([newBest?'신기록':'웨이브',String(wave)]);
    const box=document.createElement('div');box.className='stdGains'+(won?' won':'');
-   const h=document.createElement('b');h.textContent=won?'이번 판에서 얻은 것':'져도 남는 것';box.append(h);
+   const h=document.createElement('b');h.textContent=won?'획득':'남는 것';box.append(h);
    const row=document.createElement('div');row.className='stdGainRow';
    for(const [a,b] of gained){const c=document.createElement('span');c.innerHTML='<small></small><strong></strong>';c.querySelector('small').textContent=a;c.querySelector('strong').textContent=b;row.append(c)}
-   box.append(row);
-   if(!won&&(ls[k]||0)>=2){const tip=document.createElement('small');tip.className='stdGainTip';tip.textContent='다음 판은 연패 도우미로 시작 코인 +8!';box.append(tip)}
+   row.style.setProperty('--n',gained.length);box.append(row);
+   if(!won&&(ls[k]||0)>=2){const tip=document.createElement('small');tip.className='stdGainTip';tip.textContent='다음 판 시작 코인 +8';box.append(tip)}
    const anchor=dlg.querySelector('.stdStars')||dlg.firstElementChild;anchor.after(box);
   };
   setTimeout(put,260);

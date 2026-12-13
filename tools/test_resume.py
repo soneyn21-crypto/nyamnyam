@@ -93,7 +93,7 @@ def check(w,h,mode,side):
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=which('chromium'))
     p=b.new_page(has_touch=True,reduced_motion='reduce')
-    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.helper.v1','off')")
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.goto(sys.argv[1])

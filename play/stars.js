@@ -39,7 +39,7 @@
     if(won&&localStorage.getItem('nyamnyam.play.firstwin.v1')!=='done'){
      localStorage.setItem('nyamnyam.play.firstwin.v1','done');
      const fw=document.createElement('div');fw.className='stdFirstWin';
-     fw.innerHTML='<b>첫 승리를 축하해요!</b><small>로비의 출석 보상과 일일 미션에서 보상을 받아 가세요</small>';
+     fw.innerHTML='<b>첫 승리!</b><small>로비에서 출석·미션 보상 받기</small>';
      box.before(fw);try{navigator.vibrate?.([40,60,40,60,120])}catch{}
      try{window.stdMusic?.duck(1800,.35)}catch{}
      try{const a=new Audio(window.stdAssets?.sfx?.impactLegend||'../s/jackpot.mp3');if(typeof audioAllowed!=='function'||audioAllowed())a.play().catch(()=>{})}catch{}

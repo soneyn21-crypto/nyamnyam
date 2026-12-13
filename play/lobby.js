@@ -16,7 +16,7 @@
   paintProfile();
   profile.onclick = () => {
     const d = document.createElement('dialog'); d.className = 'stdGradeSheet lobProfileSheet';
-    d.innerHTML = '<header><h3>내 프로필</h3><button type="button" class="stdX" aria-label="닫기"></button></header><label class="lobNickRow">닉네임<input maxlength="10" autocomplete="off"></label><div class="lobProfileBtns"><button type="button" class="stdGradeGo lobSave">저장</button><button type="button" class="lobLook">외형 꾸미기</button><button type="button" class="lobChara">내 캐릭터 · 장비·능력치</button></div><small>닉네임과 외형은 이 기기에 저장돼요.</small>';
+    d.innerHTML = '<header><h3>내 프로필</h3><button type="button" class="stdX" aria-label="닫기"></button></header><label class="lobNickRow">닉네임<input maxlength="10" autocomplete="off"></label><div class="lobProfileBtns"><button type="button" class="stdGradeGo lobSave">저장</button><button type="button" class="lobLook">외형 꾸미기</button><button type="button" class="lobLook lobChara">내 캐릭터</button></div><small>닉네임과 외형은 이 기기에 저장돼요.</small>';
     const input = d.querySelector('input'); input.value = nick() === '게스트 셰프' ? '' : nick(); input.placeholder = '게스트 셰프';
     d.querySelector('.stdX').onclick = () => d.close();
     d.querySelector('.lobSave').onclick = () => { try { localStorage.setItem(NICK, input.value.trim().slice(0, 10)); } catch {} paintProfile(); d.close(); };
