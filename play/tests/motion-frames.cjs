@@ -51,9 +51,10 @@ const assert=require('node:assert/strict');
     requestAnimationFrame(tick);
    });
    if(s.enemies.length!==32||s.time<5||modal)throw Error('battle stalled');
-   return (stamps.length-1)*1000/(stamps.at(-1)-stamps[0]);
+   const rate=a=>((a.length-1)*1000/(a.at(-1)-a[0])).toFixed(1);
+   return {full:rate(stamps),afterFirstSecond:rate(stamps.filter(t=>t-stamps[0]>=1000))};
   });
-  console.log('32 fast enemies, Chromium 844x390, mean rAF fps',fps.toFixed(1));
+  console.log('32 fast enemies, Chromium 844x390, mean rAF fps',fps);
   await page.evaluate(()=>{
    const s=player;
    s.enemies.length=0;spawn(s,'boss');

@@ -69,9 +69,11 @@ function paintEnemyMotion(s,fraction){
   if(!n.sprite||e.hp<=0)continue;
   if(n.tick!==s.time){
    if(s.time<n.tick)n.attackUntil=0; // extra turn rewinds the wave clock
-   n.from=n.to;n.to=e.d;n.tick=s.time;
+   n.from=n.to;n.to=e.d;n.tick=s.time;n.fraction=0;
   }
-  const d=reduced?n.to:n.from+(n.to-n.from)*fraction;
+  // Clearing the display clock on pause must not move an enemy backwards.
+  n.fraction=Math.max(n.fraction,fraction);
+  const d=reduced?n.to:n.from+(n.to-n.from)*n.fraction;
   const dir=Math.floor((d%1)*4);
   const [x,y]=pos(d);
   n.el.style.translate=(x*laneWidth/100)+'px '+(y*laneHeight/100)+'px';
