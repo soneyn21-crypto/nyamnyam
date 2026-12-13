@@ -452,11 +452,7 @@ html body #overlay #dialog button.startFirstBattle{background:linear-gradient(#f
 /* ── 조커: 타로 카드 비율(7:12) + 뒤집기 등장 + 등급별 차이 (12/13 대표 지적) */
 html body #overlay #dialog.jokerchoice.jokerchoice{padding-block:8px 10px!important}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options{display:flex!important;justify-content:center!important;align-items:center!important;gap:clamp(10px,3vw,34px)!important;perspective:1200px;padding:4px 0 2px!important}
-html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]{position:relative;flex:none!important;height:min(72dvh,440px)!important;width:auto!important;aspect-ratio:7/12!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:clamp(3px,1dvh,8px)!important;padding:clamp(6px,1.6dvh,12px) clamp(6px,1.2vw,10px)!important;overflow:hidden;transform-style:preserve-3d;animation:jkFlip .55s cubic-bezier(.2,.8,.25,1) both}
-html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]:nth-child(2){animation-delay:.12s}
-html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]:nth-child(3){animation-delay:.24s}
-html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]:nth-child(4){animation-delay:.36s}
-@keyframes jkFlip{0%{transform:translateY(-30px) rotateY(180deg) scale(.85);opacity:0}40%{opacity:1}100%{transform:none;opacity:1}}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]{position:relative;flex:none!important;height:min(72dvh,440px)!important;width:auto!important;aspect-ratio:7/12!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:clamp(3px,1dvh,8px)!important;padding:clamp(6px,1.6dvh,12px) clamp(6px,1.2vw,10px)!important;overflow:hidden;transform-style:preserve-3d}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url(logo.webp) center/62% no-repeat,radial-gradient(circle,#2c3e63,#121a2c);border:2px solid #BCA57E;z-index:6;transform:scaleX(-1);animation:jkBack .55s ease-out both;animation-delay:inherit;pointer-events:none}
 @keyframes jkBack{0%,45%{opacity:1}55%,100%{opacity:0}}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier] .tarotMedallion{margin-top:clamp(2px,1dvh,8px);transform:scale(1.25);transform-origin:center top}
@@ -465,9 +461,9 @@ html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier] .jokerKeyword{margin-top:auto!important;width:100%}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier] .small{display:block!important;font-size:clamp(10px,2.6dvh,12.5px)!important;line-height:1.3!important;color:#e9dcc0!important;text-align:center;word-break:keep-all;max-height:5.2em;overflow:hidden}
 /* 등급별: 에픽은 보랏빛 숨결, 전설은 금빛 광채 + 빛줄기 */
-html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="3"]{box-shadow:0 0 0 2px #b48cff,0 0 18px rgba(180,140,255,.55)!important;animation:jkFlip .55s cubic-bezier(.2,.8,.25,1) both,jkEpic 2.4s ease-in-out .6s infinite}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="3"]{box-shadow:0 0 0 2px #b48cff,0 0 18px rgba(180,140,255,.55)!important;animation:jkEpic 2.4s ease-in-out .6s infinite}
 @keyframes jkEpic{50%{box-shadow:0 0 0 2px #d3b8ff,0 0 26px rgba(190,150,255,.8)}}
-html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"]{box-shadow:0 0 0 3px #ffd54a,0 0 26px rgba(255,200,60,.75)!important;animation:jkFlip .7s cubic-bezier(.2,.8,.25,1) both,jkLegend 2s ease-in-out .7s infinite}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"]{box-shadow:0 0 0 3px #ffd54a,0 0 26px rgba(255,200,60,.75)!important;animation:jkLegend 2s ease-in-out .7s infinite}
 @keyframes jkLegend{50%{box-shadow:0 0 0 3px #fff1b0,0 0 38px rgba(255,210,80,1)}}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"]::before{content:"";position:absolute;inset:0;background-size:250% 100%;z-index:0;pointer-events:none;background-image:linear-gradient(115deg,transparent 42%,rgba(255,245,200,.35) 50%,transparent 58%);animation:jkFoil 3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]{animation:none!important}html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]::after{display:none}}
@@ -540,8 +536,8 @@ html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .tarotMedallion .actionArt{width:80%!important;height:80%!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .tarotMedallion .tarotSigil{display:none!important}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .tarotStars,html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .jokerRole,html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .jokerSelectLabel{display:none!important}
-html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier]>b{position:absolute!important;left:9%;right:9%;top:55.5%;height:9.5%;display:grid!important;place-items:center;font:normal 5.6cqh/1.05 Kitchen,sans-serif!important;color:#fff6dc!important;text-shadow:0 2px 0 #0a0f24,0 0 8px #0a0f24!important;word-break:keep-all;text-align:center}
-html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .jokerKeyword{position:absolute!important;left:11%!important;right:11%!important;top:68.5%!important;height:21.5%!important;width:auto!important;display:grid!important;place-items:center;padding:0!important;font:normal 4.6cqh/1.2 Kitchen,sans-serif!important;color:#3a2a1c!important;word-break:keep-all;text-align:center;white-space:normal!important;overflow:hidden}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier]>b{position:absolute!important;left:9%;right:9%;top:55.5%;height:9.5%;display:grid!important;place-items:center;font:normal max(16px,5.6cqh)/1.05 Kitchen,sans-serif!important;color:#fff6dc!important;text-shadow:0 2px 0 #0a0f24,0 0 8px #0a0f24!important;word-break:keep-all;text-align:center}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .jokerKeyword{position:absolute!important;left:11%!important;right:11%!important;top:68.5%!important;height:21.5%!important;width:auto!important;display:grid!important;place-items:center;padding:0!important;font:normal max(13px,4.6cqh)/1.15 Kitchen,sans-serif!important;color:#3a2a1c!important;word-break:keep-all;text-align:center;white-space:normal!important;overflow:hidden}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .small{display:none!important}
 @media (min-height:560px){
  html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .jokerKeyword{height:9.5%!important;top:68%!important}
@@ -568,7 +564,7 @@ html body :is(button,p,small,b,strong,span,h2,h3,h4,label,li,em){word-break:keep
 html body .lobProfileBtns button{white-space:nowrap!important;flex:1 1 0;min-width:0!important}
 html body #collectionLab button b,html body #collectionLab button strong{white-space:nowrap}
 /* 조커 등급 글씨: 리본 안 가운데(기기 글꼴이 아래로 처지는 문제) */
-html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .jokerTier{top:3.9%!important;height:6.4%!important;font-size:3.7cqh!important;line-height:1!important;align-content:center;padding-bottom:.9cqh!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .jokerTier{top:3.9%!important;height:6.4%!important;font-size:max(15px,3.7cqh)!important;letter-spacing:0;white-space:nowrap;line-height:1!important;align-content:center;padding-bottom:.9cqh!important}
 /* 조커 등급별 전용 틀(GPT): 일반 은 / 고급 청동·에메랄드 / 희귀 은청·사파이어·날개 / 영웅 자수정·왕관 / 전설 황금·루비·광배 */
 html body #overlay #dialog.jokerchoice{--jf1:url(art/joker-frame-1.webp);--jf2:url(art/joker-frame-2.webp);--jf3:url(art/joker-frame-3.webp);--jf4:url(art/joker-frame-4.webp)}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="1"] .jokerTier{color:#2c1c0c!important}
@@ -648,9 +644,31 @@ html body #grid .cell:nth-child(3n+2) .food>.piece{animation-delay:-1.3s}
 .stdCine .cineArt:has([style*="actor-"]){width:min(34vh,170px);height:min(34vh,170px)}
 /* 2026-12-13 대표: "다들 꾸물꾸물거리는 게 마음에 안 든다" — 늘었다 줄었다 하는 숨쉬기 움직임 제거. 대기 동작은 포즈 그림(Arena)으로 교체 예정 */
 html body #grid .cell .food>.piece{animation:none!important}
+
+/* 조커가 안착할 때 제목·설명과 교체 버튼이 같은 두 줄을 쓰도록 한다. */
+@media (orientation:landscape){
+ html body #overlay #dialog.jokerchoice:has(.jokerUtilitiesR07>button)>:is(h2,.dialogBody){grid-column:1!important}
+ html body #overlay #dialog.jokerchoice:has(.stdJokerTool)>.dialogBody{width:calc(100% - 108px)!important;justify-self:start}
+ html body #overlay #dialog.jokerchoice.jokerchoice>.jokerUtilitiesR07{grid-column:2!important;grid-row:1/3!important}
+ html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]{
+  height:min(72dvh,440px,calc(100dvh - 106px))!important
 /* 제목줄 우측 버튼(로키 교체 등) 누를 때 위아래로 튀는 현상: 가운데 정렬을 translate로 분리하고 눌림 변형 금지 */
 html body #overlay #dialog #battleDialogTitle :is(button,.stdJokerTool),html body #overlay #dialog #battleDialogTitle :is(button,.stdJokerTool):is(:hover,:active,:focus){transform:none!important;translate:0 -50%!important;transition:filter .1s!important}
 html body #overlay #dialog #battleDialogTitle :is(button,.stdJokerTool):active{filter:brightness(.9)}
+
+/* 재료 그림 양쪽에 무늬와 중복 수를 한 줄로 표시한다. */
+html body .wrap .layout .kitchen #slots .slot.slot>.slotMark{
+ margin-left:-1.5px!important;font-size:clamp(10px,19cqw,14px)!important;
+ white-space:nowrap;transform:scaleX(.82)!important;transform-origin:left center
+}
+html body .wrap .layout .kitchen #slots .slot.slot>.food{
+ translate:5px 0!important
+}
+@container (max-width:44px){
+ html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="4"]>span{
+  display:inline-block!important;transform:scaleX(.76)!important;margin-inline:-16%!important
+ }
+}
 /* 12/14 대표: 위쪽 길의 몬스터 머리가 잘림 → 필드 위쪽으로만 60px 넘쳐 보이게(좌우·아래는 그대로 자름) */
 html body #field{overflow:visible!important;clip-path:inset(-60px 0 0 0)}
 html body #field #enemies{z-index:6}

@@ -230,7 +230,7 @@ function syncBattleMusic(){
   clearTimeout(musicTimer);musicTimer=null;
   if(globalThis.stdMusic||!musicWanted||!audible||document.hidden){stopBattleMusic();return}
   const inBattle=document.getElementById('homeScreen')?.hidden &&
-    !paused&&!ended&&!modal&&!matchMedia('(orientation:portrait)').matches;
+    !paused&&!ended&&!modal&&!portraitAudio.matches;
   if(!inBattle||!audio||audio.state!=='running')stopBattleMusic();
   else try{
     const now=audio.currentTime;
