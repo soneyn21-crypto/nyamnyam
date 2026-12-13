@@ -6,6 +6,7 @@
   music/<lobby|shop|battle|danger|summon>.(mp3|wav|ogg|m4a)
   sfx/<cutin|cutinLegend|impact|impactLegend>.(mp3|wav|ogg|m4a)
   cutin/<유닛id>.(png|webp)            역전 컷인 전용 원화 (투명 배경)
+  pixel/<unit|enemy|icon|boss>_<id>.png 전투 픽셀 스프라이트(높이 48/40/32/80, 프레임 가로 이어 붙임) → 색 32·반투명 제거
 결과: play/art/·play/audio/ 에 webp·mp3로 정리하고 play/assets.json 갱신. 원본은 건드리지 않음."""
 import json, re, subprocess, sys
 from pathlib import Path
@@ -39,7 +40,7 @@ def mp3(src, dst, loud):
 def main(dirs):
     manifest_path = ROOT/'assets.json'
     data = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    for k in ('map','music','sfx','cutin','mythic'): data.setdefault(k, {})
+    for k in ('map','music','sfx','cutin','mythic','pixel'): data.setdefault(k, {})
     done = []
     for d in dirs:
         for f in sorted(Path(d).rglob('*')):
@@ -58,6 +59,16 @@ def main(dirs):
                 out = ROOT/'art'/'cutin'/f'{stem}.webp'; webp(f, out, size=640); data['cutin'][stem] = f'art/cutin/{stem}.webp'; done.append(out); continue
             if ext in IMG and f.parent.name == 'mythic' and re.fullmatch(r'[A-Za-z0-9_]+', stem):
                 out = ROOT/'art'/'mythic'/f'{stem}.webp'; webp(f, out, size=768); data['mythic'][stem] = f'art/mythic/{stem}.webp'; done.append(out); continue
+            m = re.fullmatch(r'(unit|enemy|icon|boss)_([A-Za-z0-9]+)', stem)
+            if m and ext in IMG and f.parent.name == 'pixel':
+                grid = {'unit': 48, 'enemy': 40, 'icon': 32, 'boss': 80}[m.group(1)]
+                im = Image.open(f).convert('RGBA')
+                if im.height != grid or im.width % grid:
+                    print('규격 불일치(높이', grid, '· 너비', grid, '의 배수 필요):', f, im.size); continue
+                rgb = im.convert('RGB').quantize(colors=32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB').convert('RGBA')
+                rgb.putalpha(im.getchannel('A').point(lambda a: 255 if a >= 128 else 0))
+                out = ROOT/'art'/'pixel'/f'{stem}.png'; out.parent.mkdir(parents=True, exist_ok=True); rgb.save(out)
+                data.setdefault('pixel', {})[stem] = {'src': f'art/pixel/{stem}.png', 'grid': grid, 'frames': im.width // grid}; done.append(out); continue
             print('건너뜀(이름 규칙 밖):', f)
     manifest_path.write_text(json.dumps(data, ensure_ascii=False, indent=1))
     for p in done: print('적용:', p.relative_to(ROOT.parent))
