@@ -2701,6 +2701,7 @@ function showEvolutionMoment(p,cell){
  clearRareArrival();
  const title=document.createElement('strong'),flow=document.createElement('div'),detail=document.createElement('span');
  if(g>=6||p.hidden)globalThis.combatAudio?.play('legend',g);
+ else if(g>from)globalThis.combatAudio?.play('level-up',g);
  title.textContent=p.hidden?'히든 진화!':g>=9?'최고 등급 완성!':g>=7?'전설 진화!':g>=5?'상급 진화!':g>from?'등급 상승!':'요리 진화!';
  flow.className='evolutionFlow';
  const art=v=>resultArt(dish(v.id),v.grade);
@@ -3422,6 +3423,7 @@ function finish(){
  ]);return}
  if(ended||player.status==='live'&&(mode==='solo'||ai.status==='live'))return;
  ended=true;cancelUnitDrag();clearRareArrival();
+ if(!tutorialActive&&battleOutcome()==='win')globalThis.combatAudio?.play('victory-fanfare');
  const tokensBefore=collectionLab.state.tokens;let heroXP=0;if(!tutorialActive&&!RECIPE_LAB){collectionLab.matchReward(player,battleOutcome());heroXP=growthFor(player.chef?.id||'none').award(player,battleOutcome());if(heroXP>0)saveHeroProgress()}const tokensEarned=collectionLab.state.tokens-tokensBefore;const tokenReceipt=RECIPE_LAB||tutorialActive?'':(orchardCheckpoint(player)==='정산'?'<p class="small">'+(player.bossKills>0?'보스 처치':'보스 미처치')+' · 정산 후 로비에서 수집 안내를 확인하세요.</p>':'')+'<p class="small">'+(tokensEarned>0?'이번 판 장보기 토큰 +'+tokensEarned:'이번 판 장보기 토큰 지급 없음')+' · <span data-collection-save-status>'+collectionLab.saveLabel()+'</span></p><button type="button" data-retry-result hidden disabled>저장 실패 항목 다시 시도</button>';
  const sec=Math.floor(player.time+1e-8);
  const elapsed=Math.floor(sec/60)+'분 '+sec%60+'초';
@@ -4472,7 +4474,7 @@ if(globalThis.PANTRY_DATA){
 $('summary').onclick=()=>player.hand?$('detailsButton').click():$('rankbook').click();
 $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('summary').click()}};
 requestAnimationFrame(frame);
-</script><script src="motion-bank.js?v=r63"></script><script src="feedback.js?v=pulse-r32r-sm1"></script><script src="install.js?v=34-r25-play-s46"></script><script src="hero-grade.js?v=g2"></script><script src="beta.js?v=b1"></script><script src="economy.js?v=e3"></script><script src="shop.js?v=restaurant-r44"></script><script src="lobby.js?v=std6"></script><script src="assets.js?v=a6"></script><script src="ui-std.js?v=s61-sm1"></script><script src="music.js?v=m3-sm1"></script><script src="combat-audio.js?v=1"></script><script src="feast.js?v=f5"></script><script src="daily.js?v=d4"></script><script src="gacha-fx.js?v=gf7-sm1"></script><script src="foil.js?v=fo8"></script><script src="bossintro.js?v=bi2-sm1"></script><script src="pixelskin.js?v=px3"></script><script src="hero-split.js?v=hs2"></script><script src="hitfeel.js?v=hf3-sm1"></script><script src="battlefx.js?v=bf6-sm1"></script><script src="spritefit.js?v=sf1"></script><script src="coinunit.js?v=cu4"></script><script src="rankfx.js?v=rk4"></script><script src="coinfx.js?v=cf1-sm1"></script><script src="turn.js?v=t8"></script><script src="handlock.js?v=hl1"></script><script src="stars.js?v=st4-sm1"></script><script src="risk.js?v=r3-sm1"></script><script src="coach.js?v=c8n"></script><script src="helper.js?v=h8"></script><script>
+</script><script src="motion-bank.js?v=r63"></script><script src="feedback.js?v=pulse-r32r-sm1"></script><script src="install.js?v=34-r25-play-s46"></script><script src="hero-grade.js?v=g2"></script><script src="beta.js?v=b1"></script><script src="economy.js?v=e3"></script><script src="shop.js?v=restaurant-r44"></script><script src="lobby.js?v=std6"></script><script src="assets.js?v=a6"></script><script src="ui-std.js?v=s61-sm1"></script><script src="music.js?v=m3-sm1-px1"></script><script src="combat-audio.js?v=1-px1"></script><script src="feast.js?v=f5"></script><script src="daily.js?v=d4"></script><script src="gacha-fx.js?v=gf7-sm1-px1"></script><script src="foil.js?v=fo8"></script><script src="bossintro.js?v=bi2-sm1"></script><script src="pixelskin.js?v=px3"></script><script src="hero-split.js?v=hs2"></script><script src="hitfeel.js?v=hf3-sm1"></script><script src="battlefx.js?v=bf6-sm1"></script><script src="spritefit.js?v=sf1"></script><script src="coinunit.js?v=cu4"></script><script src="rankfx.js?v=rk4"></script><script src="coinfx.js?v=cf1-sm1-px1"></script><script src="turn.js?v=t8"></script><script src="handlock.js?v=hl1"></script><script src="stars.js?v=st4-sm1"></script><script src="risk.js?v=r3-sm1"></script><script src="coach.js?v=c8n"></script><script src="helper.js?v=h8"></script><script>
 {
 const by=id=>document.getElementById(id);
 by('deploy').onclick=()=>{if(!by('startSheet').open)by('startSheet').showModal()};
@@ -4644,7 +4646,7 @@ function cardExchangePanel(){
  panel.append(el('small','여분 '+cost+'장 → 같은 등급 보유 카드 1장 · 원본 1장 보존'),grid);
  return panel;
 }
-const upgradeButton=r=>{const p=collectionLab.cardProgress(r.id);const b=btn(p.level>=5?'최대 강화':p.ready?'강화 · '+p.cost+'장':p.missing+'장 더 필요',()=>{if(!b.isConnected||!d.open)return;notice=collectionLab.upgrade(r.id)?r.name+' 강화 완료 · 다음 솔로 전투에 반영 가능':'강화 조건을 다시 확인하세요.';redraw()});b.disabled=!p.ready;return b};
+const upgradeButton=r=>{const p=collectionLab.cardProgress(r.id);const b=btn(p.level>=5?'최대 강화':p.ready?'강화 · '+p.cost+'장':p.missing+'장 더 필요',()=>{if(!b.isConnected||!d.open)return;const upgraded=collectionLab.upgrade(r.id);if(upgraded)globalThis.combatAudio?.play('level-up');notice=upgraded?r.name+' 강화 완료 · 다음 솔로 전투에 반영 가능':'강화 조건을 다시 확인하세요.';redraw()});b.disabled=!p.ready;return b};
 const guideSteps={
  shop:['1/3 · 요리몬 수집','cards','카드 강화 알아보기'],
  cards:['2/3 · 카드 강화','deck','덱 편성 알아보기'],

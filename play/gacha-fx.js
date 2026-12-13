@@ -34,7 +34,7 @@
   const flip=i=>{
    if(i>=cards.length){at(250,finish);return}
    const c=cards[i],fi=ORDER.indexOf(c.dataset.f),hi=fi>=2;
-   const go=()=>{c.classList.add('on');if(hi){c.classList.add('hi');if(!fast)call(d,c.dataset.f,c.querySelector('strong').textContent,fi>=3?1500:1100);window.combatAudio?.play(fi>=3?'legend':'cutin',fi*2);try{navigator.vibrate?.(fi>=3?[40,30,80]:[30])}catch{}}at(hi?(fi>=3?1550:1150):150,()=>flip(i+1))};
+   const go=()=>{c.classList.add('on');window.combatAudio?.play('card-flip');if(hi){c.classList.add('hi');if(!fast)call(d,c.dataset.f,c.querySelector('strong').textContent,fi>=3?1500:1100);window.combatAudio?.play(fi>=3?'legend':'cutin',fi*2);try{navigator.vibrate?.(fi>=3?[40,30,80]:[30])}catch{}}at(hi?(fi>=3?1550:1150):150,()=>flip(i+1))};
    if(hi&&!fast){c.classList.add('tease');at(650,go)}else go();
   };
   const open=()=>{d.classList.add('gfxOpen');snd('summon_open.mp3',.6);at(520,()=>{d.classList.add('gfxDeal');at(450,()=>flip(0))})};

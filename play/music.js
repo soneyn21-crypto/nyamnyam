@@ -5,7 +5,7 @@
  let BASE=.32;try{const v=localStorage.getItem(VOL);if(v!==null&&isFinite(+v))BASE=Math.max(0,Math.min(1,+v))*.5}catch{}
  const FADE=700;
  const decks=[new Audio(),new Audio()];
- for(const a of decks){a.loop=true;a.preload='auto';a.volume=0}
+ for(const a of decks){a.loop=false;a.preload='none';a.volume=0}
  let front=0,current='',unlocked=false,duckUntil=0,duckLevel=1;
  const allowed=()=>{try{return typeof audioAllowed==='function'?audioAllowed():!document.hidden}catch{return true}};
  const $=id=>document.getElementById(id);
@@ -18,9 +18,9 @@
    if($('worldSheet')?.open)return 'map'+(Number($('worldPick')?.value)||1);
    if(!$('homeScreen')?.hidden||!player)return 'lobby';
    if(ended)return battleOutcome()==='win'?'win':'lose';
-   if(modal&&$('dialog')?.classList.contains('jokerchoice'))return 'joker';
+   if(modal&&$('dialog')?.classList.contains('jokerchoice'))return player.stageNo%2===0?'spooky':'joker';
    const alive=(player.enemies||[]).filter(e=>e.hp>0);
-   if(alive.some(e=>e.type==='boss'))return 'boss';
+   if(alive.some(e=>e.type==='boss'))return player.stageNo===10?'finale':'boss';
    if(!player.bossSpawn&&player.time>=134)return 'omen';
    if(alive.length>=defeatLimit()*.6)return 'danger';
    if(mode==='solo'&&!player.cooks&&!player.time)return 'map'+(player.stageNo||1);
@@ -28,14 +28,47 @@
    return 'battle';
   }catch{return 'lobby'}
  }
- function play(key){
-  if(key===current)return;
-  current=key;
+ // File, audible entry, end of musical tail, relative mix level.
+ const px={
+  lobby:['lobby-bon-voyage',.42,94.4,.95],
+  shop:['shop-tavern',8.25,160.9,1.45],
+  map1:['region-medieval',0,218,2.55],
+  map7:['region-mysterious-box',.1,151.3,1.12],
+  battle:['battle-prelude',1.95,132.5,.65],
+  danger:['battle-moment-of-truth',1.7,128.8,.52],
+  boss:['boss-to-the-death',0,198.7,.37],
+  finale:['boss-final',0,237,.66],
+  joker:['joker-halloween-waltz',.08,108.5,.99],
+  spooky:['joker-spooky',0,98.1,.42]
+ };
+ const oneShot=new Set(['win','lose','omen']);
+ const fallback={finale:'boss',spooky:'joker'};
+ const config=new WeakMap();
+ // Preserve the battle phrase across a Joker choice, but never across runs.
+ let interrupted=null;
+ function play(key,repeat=false,local=false){
+  if(key===current&&!repeat)return;
+  const custom=window.stdAssets?.music?.[key];
+  const cue=!custom&&!local&&px[key];
+  const url=cue?'s/px/bgm/'+cue[0]+'.mp3':(!local&&custom)||'s/'+(fallback[key]||key)+'.mp3';
+  if((key==='joker'||key==='spooky')&&/^(battle|march[0-9]+|danger|boss|finale)$/.test(current)){
+   interrupted={key:current,owner:player,time:decks[front].currentTime};
+  }
+  let start=cue?cue[1]:0;
+  if(interrupted&&key!=='joker'&&key!=='spooky'){
+   if(!local&&interrupted.key===key&&interrupted.owner===player)start=Math.max(start,interrupted.time);
+   interrupted=null;
+  }
   const next=decks[1-front];
-  next.loop=!['win','lose','omen'].includes(key);
-  next.src=window.stdAssets?.music?.[key]||('s/'+key+'.mp3');next.currentTime=0;next.volume=0;
+  next.pause();next.volume=0;
+  config.set(next,{local,end:cue?cue[2]:Infinity,gain:cue?cue[3]:1});
+  next.onerror=()=>{
+   if(next===decks[front]&&!local&&allowed()&&musicWanted&&BASE)play(key,true,true);
+  };
+  current=key;front=1-front;
+  next.src=url;
+  next.currentTime=start;
   next.play().catch(()=>{});
-  front=1-front;
  }
  let last=performance.now(),checkAt=0;
  function tick(now){
@@ -43,14 +76,19 @@
   if(unlocked){
    const on=allowed()&&musicWanted&&BASE>0;
    if(on&&now>=checkAt){play(want());checkAt=now+100}
-   const target=on?BASE*(performance.now()<duckUntil?duckLevel:1):0;
-   const step=dt*1000/FADE*Math.max(BASE,.05);
-   decks.forEach((a,i)=>{
-    const goal=i===front?target:0;
-    const v=!on?0:a.volume+Math.max(-step,Math.min(step,goal-a.volume));
-    a.volume=Math.max(0,Math.min(1,v));
-    if(a.volume===0&&!a.paused&&(i!==front||!on))a.pause();
-    else if(a.volume>0&&!a.ended&&a.paused&&!a.error&&on&&i===front)a.play().catch(()=>{});
+   const a=decks[front],info=config.get(a);
+   if(on&&info&&!oneShot.has(current)&&!a.seeking&&
+      (a.ended||Math.min(a.duration,info.end)-a.currentTime<=FADE/1000))play(current,true,info.local);
+   const target=on?BASE*(now<duckUntil?duckLevel:1):0;
+   const ready=decks[front].readyState>=2&&!decks[front].seeking;
+   decks.forEach((deck,i)=>{
+    const gain=config.get(deck)?.gain||1;
+    const step=dt*1000/FADE*Math.max(BASE*gain,.05);
+    const goal=i===front?(ready?target*gain:0):(ready||decks[front].error?0:deck.volume);
+    const v=!on?0:deck.volume+Math.max(-step,Math.min(step,goal-deck.volume));
+    deck.volume=Math.max(0,Math.min(1,v));
+    if(deck.volume===0&&!deck.paused&&(i!==front||!on))deck.pause();
+    else if(deck.volume>0&&!deck.ended&&deck.paused&&!deck.error&&on&&i===front)deck.play().catch(()=>{});
    });
   }
   requestAnimationFrame(tick);
@@ -61,7 +99,7 @@
  const unlock=()=>{if(unlocked)return;unlocked=true;if(allowed()&&musicWanted&&BASE)play(want())};
  addEventListener('pointerdown',unlock,{capture:true});
  addEventListener('keydown',unlock,{capture:true});
- addEventListener('stdassets',()=>{current=''});
+ addEventListener('stdassets',()=>{if(window.stdAssets?.music?.[current])current=''});
  requestAnimationFrame(tick);
  window.stdMusic={
   duck(ms,level=.15){const now=performance.now();if(now<duckUntil&&duckLevel<level)return;duckUntil=now+ms;duckLevel=level},
