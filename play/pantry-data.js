@@ -163,5 +163,7 @@ const recipes=menu.map(([id,name,inputs,method,role,skill,icon,actorName,appeara
   return {id,name,need,seasonings,method,role,skill,icon,actorName,appearance,personality,basicAttack,
     concept:appearance,power,synergy:synergy[role],foodKey:'food/'+id,actorKey:'actor/'+id};
 });
-root.PANTRY_DATA={ingredients,recipes,worlds};
+const catalog={ingredients,recipes,worlds};
+if(root.document?.currentScript?.src.includes('catalog=1'))root.soloCatalog=catalog;
+else root.PANTRY_DATA=catalog;
 })(typeof window==='undefined'?globalThis:window);
