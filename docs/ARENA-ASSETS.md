@@ -136,3 +136,7 @@
 - play/art/enemy/enemy-fast-walk1.webp
 - play/art/enemy/enemy-fast-walk2.webp
 - play/art/enemy/enemy-fast-walk3.webp
+
+## C. 12/14 아침 추가 연결(커밋 메시지에 Arena)
+- e7de317 치즈떡볶이·김치라면·김치볶음밥·파전 전용 진화 그림
+- 4749f4f 캐비어 크림 파스타·캐비어 연어롤·트러플 리소토·캐비어 달걀 카나페 전용 진화 그림
