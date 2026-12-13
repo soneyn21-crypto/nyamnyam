@@ -46,7 +46,9 @@
 
   const move = (id, to) => { const n = $(id); if (n) to.append(n); return n; };
   // 하단 탭: 자주 쓰는 순서
-  for (const id of ['shopOpen', 'collectionOpen', 'homeDeck', 'heroOpen', 'homeBook', 'homeRanks']) move(id, nav);
+  for (const id of ['shopOpen', 'collectionOpen', 'heroOpen', 'homeBook', 'homeRanks']) move(id, nav);
+  const portraitShop = $('portraitStore');
+  if (portraitShop) { portraitShop.innerHTML = nav.querySelector('#shopOpen').innerHTML; portraitShop.setAttribute('aria-label', '상점'); nav.prepend(portraitShop); }
   // 왼쪽 빠른 메뉴
   for (const id of ['homePaid', 'cinemaOpen']) move(id, side);
   // 오른쪽 위 도구

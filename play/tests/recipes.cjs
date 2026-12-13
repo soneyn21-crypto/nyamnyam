@@ -53,7 +53,7 @@ function simulate({n,focus}){
    while((offer=nextOffer(s)))check(applyJoker(s,offer.choices[0].id),'Joker');
    while(free(s)>=0){
     pinned=!focus||seen.has(goal.id)?null:target.id;
-    if(!roll(s))break;
+    if(!s.hand&&!roll(s))break;
     if(pinned){
      const keep=()=>{
       const needs=recipeDeficit(target,[]);

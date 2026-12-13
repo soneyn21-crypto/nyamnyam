@@ -49,7 +49,7 @@
     x.type = 'button'; x.className = 'stdX'; x.setAttribute('aria-label', '닫기');
     x.onclick = () => b.click();
     h.append(x);
-    if (b.textContent.trim() === '닫기') b.classList.add('stdDupClose');
+    if (b.textContent.trim() === '닫기' && !box.querySelector('.unitLock')) b.classList.add('stdDupClose');
   };
   if (box) new MutationObserver(decorate).observe(box, { childList: true });
   if (overlay) new MutationObserver(decorate).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
@@ -133,13 +133,16 @@
       try { chips.push(rangeClass(u)); } catch {}
       try { const t = unitInterval(r, player, u); chips.push(t <= .55 ? '공격 매우 빠름' : t <= .75 ? '공격 빠름' : t >= 1.05 ? '공격 느림' : '공격 보통'); } catch {}
       const path = [];
-      path.push('같은 등급 요리몬과 합성하면 <b>G' + (u.grade + 1) + '</b>로 올라가요');
+      if(u.grade<9)path.push('같은 ★' + u.grade + ' 두 마리 → <b>★' + (u.grade + 1) + '</b>');
       try {
         const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
-        if (gs.length) path.push('신수 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
+        if (gs.length && !window.stdTurn?.locked(player,7)) path.push('신수 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
       } catch {}
-      return '<div class="stdChips">' + chips.map(c => '<span>' + c + '</span>').join('') + '</div>' +
-        '<div class="stdPath"><small>앞으로 만들 수 있어요</small>' + path.map(x => '<p>' + x + '</p>').join('') + '</div>';
+      const values = [attackPower(u).toFixed(1), unitRange(u), unitInterval(r,player,u).toFixed(2)+'초'];
+      const names = ['공격력','사거리','공격 간격'];
+      return '<div class="unitStats">'+chips.map((chip,i)=>
+        '<div><span>'+chip+'</span><small>'+names[i]+'</small><b>'+values[i]+'</b></div>').join('')+'</div>'+
+        (path.length?'<div class="stdPath"><small>앞으로 만들 수 있어요</small>' + path.map(x => '<p>' + x + '</p>').join('') + '</div>':'<div class="stdPath">최고 등급이에요</div>');
     } catch { return ''; }
   };
 
@@ -152,11 +155,11 @@
     clearTimeout(guardTimer);
     box.classList.add('stdGuard');
     guardTimer = setTimeout(() => box.classList.remove('stdGuard'), 450);
-    // Reserve the card row for the cards even with both Loki and refresh.
+    // Keep both controls in their flex row when Loki and refresh are available.
     const tools = box.querySelectorAll('.jokerUtilityR07');
-    for (const tool of tools) {
-      tool.classList.add('stdJokerTool');
-      $('battleDialogTitle')?.append(tool);
+    if (tools.length === 1) {
+      tools[0].classList.add('stdJokerTool');
+      $('battleDialogTitle')?.append(tools[0]);
     }
   }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
@@ -183,11 +186,11 @@
     if (/트리플|쓰리카드|플러시|페어 스트레이트/.test(n)) return 3;
     return 0;
   };
-  const LV = { 3: ['좋은 패!', 'lv3'], 4: ['대박 패!', 'lv4'], 5: ['특급 족보!', 'lv5'], 6: ['전설의 한 상!', 'lv6'] };
+  const LV = { 3: ['', 'lv3'], 4: ['대박 패!', 'lv4'], 5: ['특급 족보!', 'lv5'], 6: ['전설의 한 상!', 'lv6'] };
   let lastBurst = 0;
   function handBurst(rn) {
     const lv = handLevel(rn); if (!lv) return;
-    if (typeof window.stdRankFx === 'function') { if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {} return; } // 12/13 대표: '좋은 패!' 같은 싸구려 문구 금지 — 족보 연출은 rankfx.js 프리미엄판만
+    if (typeof window.stdRankFx === 'function') { if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {} return; } // 족보 연출은 rankfx에서 처리한다.
     const now = performance.now(); if (now - lastBurst < 600) return; lastBurst = now;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const field = $('field'); if (!field) return;
@@ -221,29 +224,60 @@
     try { const alive = s.enemies.filter(e => e.hp > 0); const lim = typeof defeatLimit === 'function' ? defeatLimit() : 100;
       return alive.length >= lim * .6 || alive.some(e => e.type === 'boss'); } catch { return false; }
   }
+  // Measure a single sprite, not the entire atlas. Keep the rank badge on load failure.
+  function cinePortrait(box, art, rank) {
+    const badge = ['medal-purple', 'medal-gold', 'trophy', 'trophy-laurel'][rank];
+    const image = new Image();
+    image.alt = '';
+    image.src = 'art/ui/icon-' + badge + '.webp';
+    box.append(image);
+    if (!art) return;
+    const template = document.createElement('template');
+    template.innerHTML = art;
+    const piece = template.content.firstElementChild;
+    if (!piece) return;
+    const direct = piece.tagName === 'IMG';
+    const src = direct ? piece.getAttribute('src') : piece.style.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+    if (!src) return;
+    const sizes = direct ? [100, 100] : piece.style.backgroundSize.split(' ').map(parseFloat);
+    const probe = new Image();
+    probe.onload = () => {
+      const side = Math.floor(Math.min(probe.naturalWidth * 100 / sizes[0], probe.naturalHeight * 100 / sizes[1]));
+      if (!box.isConnected) return;
+      if (side > 160) box.style.setProperty('--native', side / Math.max(1, window.devicePixelRatio || 1) + 'px');
+      box.replaceChildren(direct ? probe : piece);
+    };
+    probe.alt = '';
+    probe.src = src;
+  }
   function cutIn(res, lv, comeback, opt = {}) {
     const host = document.getElementById('field')?.parentElement || document.body;
     const r = res.r, u = res.u;
     let art = ''; try { const own = u && window.stdAssets?.cutin?.[u.id]; if (own) art = '<img src="' + own + '" alt="">'; else art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
     let who = ''; try { who = typeof foodMonsterName === 'function' && u ? foodMonsterName(u.id, u.grade) : (r?.name || ''); } catch {}
     const hand = opt.title || String(res.rn || '').split(' · ')[0];
-    const tag = opt.tag || (comeback ? '역전의 한 수!' : lv >= 6 ? '전설의 한 상!' : '결정적인 한 수!');
+    const rank = lv >= 6 ? 3 : /로열/.test(hand) ? 2 : /스트레이트 플러시/.test(hand) ? 1 : 0;
     const el = document.createElement('div');
     el.className = 'stdCine' + (lv >= 6 ? ' lv6' : '') + (comeback ? ' comeback' : '') + (opt.cls ? ' ' + opt.cls : '');
     el.setAttribute('role', 'status');
     el.innerHTML = '<i class="cineBar cineBarT"></i><i class="cineBar cineBarB"></i><i class="cineRays"></i>' +
       '<div class="cineBand"><div class="cineArt"></div></div>' +
-      '<div class="cineText"><small></small><b></b><em></em></div><i class="cineFlash"></i><i class="cineRing"></i>';
-    el.querySelector('.cineArt').innerHTML = art;
-    // 12/14 대표: 포카드 컷인에 연출만 나오고 요리몬 그림이 빠지는 경우 — 처음 보는 그림이 아직 안 받아진 상태. 받아질 때까지 기다렸다가 띄우고, 못 받으면 대체 그림.
-    try { const ca = el.querySelector('.cineArt'), m = art.match(/url\(['"]?([^'")]+)|src="([^"]+)/), src = m && (m[1] || m[2]);
-      if (src) { const im = new Image(); ca.style.opacity = '0'; const show = () => { ca.style.transition = 'opacity .12s'; ca.style.opacity = '1'; };
-        im.onload = show; im.onerror = () => { try { if (u && typeof dishArt === 'function' && r) ca.innerHTML = dishArt(r); } catch {} show(); }; im.src = src; if (im.complete && im.naturalWidth) show(); setTimeout(show, 900); }
-      else if (!art && r && typeof dishArt === 'function') ca.innerHTML = dishArt(r); } catch {}
-    el.querySelector('small').textContent = tag;
+      '<div class="cineText"><b></b><em></em></div><i class="cineFlash"></i><i class="cineRing"></i>';
+    el.dataset.rank = rank;
+    cinePortrait(el.querySelector('.cineArt'), art, rank);
+    const band = el.querySelector('.cineBand');
+    for (let i = 0; i < 9 + rank * 4; i++) {
+      const spark = document.createElement('i');
+      spark.className = 'cineSpark';
+      spark.style.cssText = 'left:' + (16 + i * 37 % 68) + '%;top:' + (i * 53 % 100) + '%;animation-delay:-' + i * .17 + 's';
+      band.append(spark);
+    }
     el.querySelector('b').textContent = hand;
-    el.querySelector('em').textContent = opt.sub != null ? opt.sub : who ? who + ' 등장!' : '';
+    el.querySelector('em').textContent = opt.sub ?? who;
     host.append(el);
+    const title = el.querySelector('.cineText b');
+    const ratio = host.clientWidth * .54 / title.scrollWidth;
+    if (ratio < 1) title.style.fontSize = Math.floor(parseFloat(getComputedStyle(title).fontSize) * ratio) + 'px';
     cutCur = el; lastCine = performance.now();
     sound(lv >= 6 ? 'summon_mythic' : 'summon_rare');
     try { window.stdMusic?.duck(lv >= 6 ? 2700 : 2300); } catch {}
@@ -275,14 +309,14 @@
   if (typeof window.merge === 'function' && !window.merge.stdCine) {
     const baseMerge = window.merge;
     window.merge = function (s, a, b, p) {
-      const ok = baseMerge.call(this, s, a, b, p);
+      const ok = baseMerge.apply(this, arguments);
       try {
         if (ok && typeof player !== 'undefined' && s === player && !tutorialActive && !matchMedia('(prefers-reduced-motion: reduce)').matches && !cutCur) {
           const u = s.board[b], r = u && dish(u.id);
           if (r && r.sources) {
             const seen = seenGuardian.get(s) || new Set(); seenGuardian.set(s, seen);
             dispatchEvent(new CustomEvent('stdguardian', { detail: { id: r.id } }));
-            if (!window.summonCine?.eligible(u) && !seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { tag: '신수 강림!', title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
+            if (!window.summonCine?.eligible(u) && !seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
           }
         }
       } catch {}

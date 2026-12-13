@@ -1,106 +1,190 @@
-// 2026-12-13 대표: "뽑기하는데 아무런 연출이 없어" — 카드팩 개봉 연출
-// 팩 등장·흔들림(최고 등급 색으로 빛남) → 터지는 섬광 → 카드가 뒷면으로 깔리고 한 장씩 뒤집힘(높은 등급은 뜸 들이고 번쩍) → 확인
-// 화면을 누르면 빨리 넘김. 결과 데이터는 그대로이고 보여 주기만 한다.
+// 조커와 뽑기가 같은 타임라인을 사용한다. 실제 카드는 제자리에 두고 뒷면만 날린다.
 (() => {
- const ORDER=['N','R','SR','SSR','UR'],COL={N:'#6fb2ff',R:'#b98cff',SR:'#ffd257',SSR:'#ff5a3c',UR:'#c79bff'};
- const snd=(f,v)=>window.combatAudio?.ui('../s/'+f,v);
+ const ORDER=['N','R','SR','SSR','UR'];
+ const colors=['#c7af82','#59bbff','#c288ff','#ffce55'];
+ // 뽑기 내부 등급 기준. SSR과 UR은 같은 전설 프레임을 쓴다.
+ const grade={N:0,R:1,SR:2,SSR:3,UR:3};
+ const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const poses=[];
+ if(!navigator.webdriver&&!reduced()){
+  for(let i=1;i<=6;i++){
+   const image=new Image();
+   image.fetchPriority='low';
+   image.src='art/dealer/pose'+i+'.webp';
+   poses.push(image);
+  }
+ }
+ let stop;
+ function reveal(host,cards,levels,done,joker=false){
+  stop?.();
+  const layer=document.createElement('div');
+  layer.className='dealStage';
+  layer.setAttribute('aria-hidden','true');
+  host.append(layer);
+  const animations=[],timers=[],sounds=[];
+  const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+  function animate(node,frames,duration,delay=0,easing='ease-in-out'){
+   animations.push(node.animate(frames,{duration,delay,easing,fill:'both'}));
+  }
+  function sound(file){
+   if(typeof audioAllowed==='function'&&!audioAllowed())return;
+   const a=window.combatAudio?.ui('../s/'+file+'.mp3',.65);if(!a)return;
+   sounds.push(a);
+  }
+  function finish(event,natural=false){
+   event?.stopPropagation();
+   if(stop!==finish)return;
+   stop=null;
+   window.removeEventListener('resize',finish);
+   timers.forEach(clearTimeout);
+   animations.forEach(a=>a.cancel());
+   if(!natural)sounds.forEach(a=>a.pause());
+   layer.remove();
+   done();
+  }
+  stop=finish;
+  layer.onclick=finish;
+  window.addEventListener('resize',finish);
+  // 레이아웃과 조커 도구 위치가 확정된 뒤 카드 중심을 측정한다.
+  requestAnimationFrame(()=>{
+   if(stop!==finish)return;
+   const rects=cards.map(c=>c.getBoundingClientRect());
+   if(rects.some(r=>!r.height))return finish();
+   const start=joker?600:500;
+   const gap=Math.min(100,300/Math.max(1,cards.length-1));
+   const gold=levels.includes(3);
+   const burst=start+840;
+   const end=gold?burst+250:start+gap*(cards.length-1)+(levels.includes(2)?720:500);
+   at(end,()=>finish(null,true));
+   if(joker){
+    const available=poses.filter(p=>p.naturalWidth);
+    available.forEach((p,i)=>{
+     const img=p.cloneNode();
+     img.className='dealDealer';
+     layer.append(img);
+     const times=[0,155,290,370,450,560,790];
+     const from=times[Math.floor(i*6/available.length)];
+     const to=times[Math.floor((i+1)*6/available.length)];
+     animate(img,[{visibility:'hidden'},{offset:.001,visibility:'visible'},{offset:.999,visibility:'visible'},{visibility:'hidden'}],to-from,from,'linear');
+     animate(img,[{opacity:0,transform:'translateY(12%)'},{offset:.15,opacity:1,transform:'none'},{offset:.3,opacity:1,transform:'rotate(5deg) translateY(4%)'},{offset:.5,transform:'none'},{offset:.8,opacity:1},{opacity:0}],790);
+    });
+   }else{
+    const pack=document.createElement('div');
+    pack.className='gfxPack';
+    pack.innerHTML='<b></b>';
+    layer.append(pack);
+    animate(pack,[{opacity:0,transform:'translateY(-35%) rotate(-9deg)'},{offset:.43,opacity:1,transform:'scale(1.05)'},{offset:.72,transform:'rotate(4deg)',opacity:1},{opacity:0,transform:'scale(1.35)',filter:'brightness(2)'}],510);
+    sound('summon_open');
+   }
+   const shade=document.createElement('div');
+   shade.className='dealShade';
+   layer.prepend(shade);
+   animate(shade,[{opacity:.86},{opacity:.86,offset:start/end},{opacity:0,offset:(start+300)/end},
+    ...(gold?[{opacity:.83,offset:(burst-170)/end},{opacity:0,offset:(burst+110)/end}]:[]),{opacity:0}],end,0,'linear');
+   // 여러 전설이 함께 나오면 암전·진동·소리를 한 번만 재생한다.
+   if(gold){
+    at(burst-350,()=>sound('summon_mythic'));
+    at(burst,()=>{
+     sound('jackpot');
+     if(document.getElementById('arrivalHaptic')?.checked)navigator.vibrate?.([35,25,60]);
+    });
+   }
+   cards.forEach((card,i)=>{
+    const {left,top,width,height}=rects[i];
+    const level=levels[i],legend=level===3;
+    const back=document.createElement('div');
+    back.className='dealBack';
+    Object.assign(back.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+    back.style.setProperty('--edge',colors[level]);
+    layer.append(back);
+    if(legend)back.style.zIndex=1;
+    const x=innerWidth/2-left-width/2,y=innerHeight*(joker ? .61 : .5)-top-height/2;
+    const scale=Math.min(110,innerHeight*.29)/height;
+    const stack=(dx,angle)=>'translate('+(x+dx)+'px,'+y+'px) rotate('+angle+'deg) scale('+scale+')';
+    const side=i%2?1:-1,angle=(i-(cards.length-1)/2)*4;
+    const launch=start+i*gap,land=launch+260;
+    const flip=legend?burst:land+[80,120,270][level];
+    const frames=[{transform:stack(0,angle),opacity:0,offset:(joker?0:380)/flip},
+     {transform:stack(0,angle),opacity:1,offset:(joker?245:500)/flip}];
+    if(joker){
+     // 두 묶음을 엇갈려 섞고 마지막에 부채꼴로 벌린다.
+     [290,385,480,565].forEach((t,k)=>frames.push({offset:t/flip,transform:stack(k%2?0:side*(k? -55:55),k%2?angle:side*17)}));
+    }
+    frames.push({offset:launch/flip,transform:stack(angle*2,angle*2)},
+     {offset:land/flip,transform:'none'});
+    if(legend){
+     for(let k=0;k<6;k++)frames.push({offset:(flip-265+k*35)/flip,transform:'scale(1.06) rotate('+(k%2?3:-3)+'deg)'});
+     const rays=document.createElement('div');
+     rays.className='dealRays';
+     rays.style.left=left+width/2+'px';
+     rays.style.top=top+height/2+'px';
+     layer.insertBefore(rays,layer.querySelector('.dealBack'));
+     animate(rays,[{opacity:0,transform:'scale(.3)'},{offset:.58,opacity:1,transform:'rotate(14deg)'},{opacity:0,transform:'scale(1.4) rotate(24deg)'}],500,flip-290);
+    }
+    frames.push({offset:(flip-65)/flip,opacity:1,transform:level>=2?'scale(1.07)':'none'},
+     {transform:'perspective(750px) rotateY(90deg)',opacity:0});
+    animate(back,frames.map(f=>({easing:'ease-in-out',...f})),flip,0,'linear');
+    if(level)animate(back,[{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 3px var(--edge),0 0 26px 6px var(--edge)'}],140,land-120);
+    animate(card,[{transform:'perspective(750px) rotateY(-90deg)',opacity:0},
+     {offset:.48,opacity:1,transform:'scale('+[1,1.03,1.06,1.14][level]+')',filter:legend?'brightness(1.9)':'none'},
+     {transform:'none',opacity:1,filter:'none'}],legend?240:160,flip);
+   });
+  });
+ }
+ window.stdJokerFx=(cards,unlock)=>{
+  if(navigator.webdriver||reduced()||!Element.prototype.animate)return unlock();
+  reveal(document.body,cards,cards.map(c=>Math.max(0,Number(c.dataset.jokerTier)-1)),unlock,true);
+ };
  const art=id=>{try{return summonedArt(collectionLab.list.find(r=>r.id===id),1)||''}catch{try{return foodEvolutionArt(id,1)||''}catch{return ''}}};
  const nm=id=>{try{return foodMonsterName(id,1)}catch{return id}};
- const LINE={SR:'황금빛 한 접시!',SSR:'궁극의 요리 등장!',UR:'전설이 깨어났다!'};
- function call(d,f,name,ms){
-  const SHOW=window.stdFoil?.show||{};
-  const c=document.createElement('div');c.className='gfxCall';c.dataset.f=f;c.style.setProperty('--cc',COL[f]);
-  c.innerHTML='<i></i><b></b><strong></strong><small></small>';c.querySelector('b').textContent=SHOW[f]||f;c.querySelector('strong').textContent=name;c.querySelector('small').textContent=LINE[f]||'';
-  d.append(c);setTimeout(()=>c.remove(),ms);
- }
- window.stdGachaCall=call;
  window.stdGachaFx=(receipts,grades)=>{
-  if(!receipts?.length||(navigator.webdriver&&!window.stdGachaInTest))return;
+  if(!receipts?.length||navigator.webdriver)return;
+  stop?.();
   document.querySelector('dialog.gfx')?.remove();
   const SHOW=window.stdFoil?.show||{},BON=window.stdFoil?.bonus||{};
-  const top=grades.reduce((a,f)=>ORDER.indexOf(f)>ORDER.indexOf(a)?f:a,'N'),ti=ORDER.indexOf(top);
-  const d=document.createElement('dialog');d.className='gfx';d.dataset.top=top;d.style.setProperty('--gc',COL[top]);
-  d.innerHTML='<i class="gfxRays"></i><div class="gfxPack"><b></b></div><div class="gfxGrid" data-n="'+receipts.length+'"></div><small class="gfxHint">화면을 누르면 빨리 넘겨요</small><button type="button" class="gfxOk" hidden>확인</button>';
+  const top=grades.reduce((a,f)=>ORDER.indexOf(f)>ORDER.indexOf(a)?f:a,'N');
+  const d=document.createElement('dialog');d.className='gfx';d.dataset.top=top;d.style.setProperty('--gc',colors[grade[top]]);
+  d.innerHTML='<div class="gfxGrid" data-n="'+receipts.length+'"></div><small class="gfxHint">화면을 누르면 빨리 넘겨요</small><button type="button" class="gfxOk" hidden>확인</button>';
   const grid=d.querySelector('.gfxGrid'),cards=[];
   receipts.forEach((r,i)=>{
-   const f=grades[i]||'N',c=document.createElement('div');c.className='gfxCard';c.dataset.f=f;c.style.setProperty('--cc',COL[f]);
-   c.innerHTML='<div class="gfxIn"><i class="gfxBack"></i><div class="gfxFace"><em>'+(SHOW[f]||f)+(BON[f]?' +'+BON[f]+'%':'')+'</em><span class="gfxArt">'+art(r.id)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div></div>';
+   const f=grades[i]||'N',c=document.createElement('div');c.className='gfxCard';c.dataset.f=f;c.style.setProperty('--cc',colors[grade[f]]);
+   c.innerHTML='<div class="gfxFace"><em>'+(SHOW[f]||f)+'</em>'+(BON[f]?'<span class="cardBonus">+'+BON[f]+'%</span>':'')+'<span class="gfxArt">'+art(r.id)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div>';
    c.querySelector('strong').textContent=nm(r.id);c.querySelectorAll('.gfxArt [data-evo-species]').forEach(x=>x.removeAttribute('data-evo-species'));grid.append(c);cards.push(c);
   });
   document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.showModal();
-  let fast=false,done=false,timers=[];
-  const at=(ms,fn)=>timers.push(setTimeout(fn,fast?Math.min(ms,60):ms));
-  const finish=()=>{done=true;d.classList.add('gfxDone');d.querySelector('.gfxOk').hidden=false;d.querySelector('.gfxHint').hidden=true};
-  const flip=i=>{
-   if(i>=cards.length){at(250,finish);return}
-   const c=cards[i],fi=ORDER.indexOf(c.dataset.f),hi=fi>=2;
-   const go=()=>{c.classList.add('on');window.combatAudio?.play('card-flip');if(hi){c.classList.add('hi');if(!fast)call(d,c.dataset.f,c.querySelector('strong').textContent,fi>=3?1500:1100);window.combatAudio?.play(fi>=3?'legend':'cutin',fi*2);try{navigator.vibrate?.(fi>=3?[40,30,80]:[30])}catch{}}at(hi?(fi>=3?1550:1150):150,()=>flip(i+1))};
-   if(hi&&!fast){c.classList.add('tease');at(650,go)}else go();
-  };
-  const open=()=>{d.classList.add('gfxOpen');snd('summon_open.mp3',.6);at(520,()=>{d.classList.add('gfxDeal');at(450,()=>flip(0))})};
-  d.classList.add('gfxIntro');at(ti>=3?1500:1000,open);
-  d.addEventListener('click',e=>{
-   if(done){d.close();d.remove();return}
-   if(!fast){fast=true;for(const t of timers)clearTimeout(t);timers=[];d.classList.add('gfxOpen','gfxDeal','gfxFast');cards.forEach(c=>{c.classList.remove('tease');c.classList.add('on');if(ORDER.indexOf(c.dataset.f)>=2)c.classList.add('hi')});setTimeout(finish,250)}
-  });
+
+  function finish(){
+   d.querySelector('.gfxOk').hidden=false;
+   d.querySelector('.gfxHint').hidden=true;
+   d.onclick=()=>{d.close();d.remove()};
+  }
+  if(reduced()||!Element.prototype.animate)finish();
+  else reveal(d,cards,cards.map(c=>grade[c.dataset.f]),finish);
  };
  const css=document.createElement('style');
  css.textContent=`
+.dealStage,.dealShade{position:fixed;inset:0;background:#080610;pointer-events:none}
+.dealStage{z-index:2147483646;background:transparent;overflow:hidden;pointer-events:auto;touch-action:manipulation;display:grid;place-items:center}
+.dealDealer{position:absolute;bottom:36%;width:min(80vw,66dvh);height:62dvh;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 16px #05020c88)}
+.dealBack{position:absolute;box-sizing:border-box;border-radius:9px;border:2px solid #d6b677;outline:1px solid #e9d49f88;outline-offset:-6px;
+ background:url(logo.webp) center/72% auto no-repeat,repeating-linear-gradient(45deg,#ffffff08 0 1px,transparent 1px 7px),radial-gradient(ellipse,#35436d,#110e22)}
+.dealRays{position:absolute;translate:-50% -50%;width:145vmax;aspect-ratio:1;background:repeating-conic-gradient(#ffcf6088 0deg,transparent 5deg 12deg,#ffe5a1aa 13deg,transparent 15deg 29deg);mask-image:radial-gradient(#000,transparent 68%)}
 .gfx::backdrop{background:#0b0712}
 .gfx:not([open]){display:none}
 .gfx{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:2147483600;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#2a1d3d,#0b0712 75%);overflow:hidden;font-family:Kitchen,sans-serif;animation:gfxBg .3s ease both}
 @keyframes gfxBg{from{opacity:0}}
-.gfxRays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;translate:-50% -50%;background:repeating-conic-gradient(from 0deg,transparent 0 9deg,color-mix(in srgb,var(--gc) 28%,transparent) 9deg 13deg);animation:gfxSpin 18s linear infinite;opacity:.0;transition:opacity .5s}
-.gfxIntro .gfxRays{opacity:.55}.gfxDeal .gfxRays{opacity:.22}
-@keyframes gfxSpin{to{rotate:360deg}}
-.gfxPack{position:relative;width:min(34dvh,180px);aspect-ratio:7/10;border-radius:14px;background:linear-gradient(160deg,#3b5a8a,#1b2742);border:3px solid #BCA57E;box-shadow:0 0 30px var(--gc),0 0 80px color-mix(in srgb,var(--gc) 60%,transparent);animation:gfxDrop .45s cubic-bezier(.2,1.5,.4,1) both,gfxShake .5s ease-in-out .45s 2}
+.gfxPack{position:relative;width:min(34dvh,180px);aspect-ratio:7/10;border-radius:14px;background:linear-gradient(160deg,#3b5a8a,#1b2742);border:3px solid #BCA57E;box-shadow:0 0 30px var(--gc),0 0 80px color-mix(in srgb,var(--gc) 60%,transparent);}
 .gfxPack b{position:absolute;inset:10%;background:url(logo.webp) center/contain no-repeat}
 .gfxPack::before,.gfxPack::after{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,#BCA57E 0 6px,transparent 6px 12px)}.gfxPack::before{top:-3px}.gfxPack::after{bottom:-3px}
-.gfx[data-top="SSR"] .gfxPack,.gfx[data-top="UR"] .gfxPack{animation:gfxDrop .45s cubic-bezier(.2,1.5,.4,1) both,gfxShake .32s ease-in-out .45s 3,gfxGlow .5s ease-in-out .45s 2}
-@keyframes gfxDrop{from{opacity:0;transform:translateY(-60dvh) rotate(-12deg)}}
-@keyframes gfxShake{25%{transform:rotate(-7deg) scale(1.04)}75%{transform:rotate(7deg) scale(1.04)}}
-@keyframes gfxGlow{50%{filter:brightness(1.7)}}
-.gfxOpen .gfxPack{animation:gfxBurst .5s ease-out both}
-@keyframes gfxBurst{0%{transform:scale(1)}40%{transform:scale(1.25);filter:brightness(3)}100%{transform:scale(2.4);opacity:0;filter:brightness(6)}}
-.gfxDeal .gfxPack{display:none}
-.gfxOpen::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff,var(--gc) 40%,transparent 70%);animation:gfxFlash .6s ease-out both;pointer-events:none}
-@keyframes gfxFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
-.gfxGrid{position:absolute;inset:6dvh 3vw 15dvh;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4dvh 1.2vw;place-content:center;justify-items:center;opacity:0;pointer-events:none}
+.gfxGrid{position:absolute;inset:6dvh 3vw 15dvh;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4dvh 1.2vw;place-content:center;justify-items:center;pointer-events:none}
 .gfxGrid[data-n="1"]{grid-template-columns:minmax(0,1fr)}.gfxGrid[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
-.gfxDeal .gfxGrid{opacity:1}
-.gfxCard{width:min(100%,calc((79dvh - 1.4dvh)/2*.574));aspect-ratio:560/976;perspective:700px;animation:gfxDealIn .35s cubic-bezier(.2,.9,.3,1) both}
-.gfxGrid[data-n="1"] .gfxCard{width:min(60vw,50dvh)}.gfxGrid[data-n="5"] .gfxCard{width:min(100%,50dvh)}
-.gfxCard:nth-child(n){animation-delay:calc((var(--i,0))*40ms)}
-@keyframes gfxDealIn{from{opacity:0;transform:translateY(30dvh) scale(.5)}}
-.gfxIn{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,1.4,.5,1);transform:rotateY(180deg)}
-.gfxCard.on .gfxIn{transform:none}
-.gfxFast .gfxIn{transition-duration:.15s}
-.gfxBack,.gfxFace{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.gfxBack{transform:rotateY(180deg);background:url(logo.webp) center/70% no-repeat,radial-gradient(circle,#2c3e63,#121a2c);border:2px solid #BCA57E}
-.gfxFace{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6% 4% 5%;background:linear-gradient(#fffaf0,#f1e3c8);border:3px solid var(--cc);box-shadow:0 0 10px color-mix(in srgb,var(--cc) 70%,transparent);color:#3a2a1c;overflow:hidden}
+.gfxCard{position:relative;width:min(100%,calc(38dvh * .574));aspect-ratio:560/976}
+.gfxGrid[data-n="1"] .gfxCard{width:min(60vw,43dvh)}.gfxGrid[data-n="5"] .gfxCard{width:min(100%,43dvh)}
+.gfxFace{position:absolute;inset:0;box-shadow:0 0 12px var(--cc)}
 .gfxFace em{font:900 clamp(10px,2.6dvh,15px)/1.2 Kitchen,sans-serif;font-style:normal;padding:1px 8px;border-radius:7px;background:var(--cc);color:#1d1326}
 .gfxArt{flex:1;min-height:0;width:86%;display:grid;place-items:center}.gfxArt>*,.gfxArt .piece{display:block!important;width:min(100%,22dvh)!important;height:auto!important;aspect-ratio:1!important;max-height:100%;font-size:min(9dvh,44px)}
 .gfxFace strong{font:normal clamp(10px,2.7dvh,15px)/1.15 Kitchen,sans-serif;text-align:center;word-break:keep-all}
 .gfxFace u{position:absolute;top:4px;right:4px;text-decoration:none;font:900 10px Kitchen,sans-serif;background:#e2412c;color:#fff;border-radius:6px;padding:1px 5px}
-.gfxCard.tease{animation:gfxTease .65s ease-in-out both}.gfxCard.tease .gfxBack{box-shadow:0 0 22px var(--cc),0 0 44px var(--cc);border-color:var(--cc)}
-@keyframes gfxTease{20%{transform:rotate(-5deg) scale(1.08)}40%{transform:rotate(5deg) scale(1.1)}60%{transform:rotate(-4deg) scale(1.12)}80%{transform:rotate(4deg) scale(1.14)}100%{transform:scale(1.14)}}
-.gfxCard.hi{animation:gfxPop .5s cubic-bezier(.2,1.6,.4,1) both;z-index:2}.gfxCard.hi .gfxFace{box-shadow:0 0 18px var(--cc),0 0 40px var(--cc)}
-.gfxCard.hi .gfxFace::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.7) 48%,transparent 60%) no-repeat;background-size:260% 100%;animation:gfxSheen 1.8s ease-in-out infinite;mix-blend-mode:soft-light}
-.gfxCard[data-f="UR"] .gfxFace{border-image:conic-gradient(#ff8fb1,#ffd36b,#8ff0b4,#7fd2ff,#c79bff,#ff8fb1) 1}
-@keyframes gfxPop{0%{transform:scale(1.14)}50%{transform:scale(1.28)}100%{transform:scale(1)}}
-@keyframes gfxSheen{0%,50%{background-position:130% 0}100%{background-position:-30% 0}}
-.gfxCall{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:.6dvh;pointer-events:none;animation:gfxCallBg 1.1s ease both}
-.gfxCall[data-f="SSR"],.gfxCall[data-f="UR"]{animation-duration:1.5s}
-.gfxCall i{position:absolute;left:-10%;right:-10%;top:30%;height:40%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--cc) 85%,#000) 18%,color-mix(in srgb,var(--cc) 60%,#000) 82%,transparent);transform:skewY(-5deg);box-shadow:0 0 40px var(--cc);animation:gfxBand .35s cubic-bezier(.2,.9,.2,1) both}
-.gfxCall b{position:relative;font:900 clamp(60px,26dvh,150px)/.9 Kitchen,sans-serif;letter-spacing:.06em;color:#fff;-webkit-text-stroke:3px #1d1326;text-shadow:0 0 22px var(--cc),0 6px 0 #1d1326;animation:gfxSlam .45s cubic-bezier(.2,1.7,.4,1) both}
-.gfxCall[data-f="UR"] b{background:linear-gradient(90deg,#ff9ec0,#ffe08a,#9ff0c0,#9fd8ff,#d3a8ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #fff}
-.gfxCall[data-f="SSR"] b{background:linear-gradient(#fff3a0,#ff5a3c);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #fff}
-.gfxCall strong{position:relative;font:normal clamp(18px,6dvh,34px) Kitchen,sans-serif;color:#fff;text-shadow:0 2px 0 #1d1326;animation:gfxUp .4s ease .15s both}
-.gfxCall small{position:relative;font:normal clamp(13px,3.6dvh,20px) Kitchen,sans-serif;color:#fff3c4;letter-spacing:.12em;animation:gfxUp .4s ease .28s both}
-@keyframes gfxCallBg{0%{background:rgba(255,255,255,.85)}12%{background:rgba(8,5,14,.72)}82%{opacity:1}100%{opacity:0;background:rgba(8,5,14,.72)}}
-@keyframes gfxBand{from{transform:skewY(-5deg) scaleX(0)}}
-@keyframes gfxSlam{0%{transform:scale(4);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
-@keyframes gfxUp{from{opacity:0;transform:translateY(14px)}}
 .gfxHint{position:absolute;bottom:4dvh;color:#e8dcc4;opacity:.8;font-size:13px}
 html body .gfx button.gfxOk{position:absolute;bottom:3dvh;left:50%;translate:-50% 0;width:auto!important;min-width:180px!important;min-height:46px!important;padding:0 24px!important;border-radius:12px!important;border:2px solid #BCA57E!important;background:linear-gradient(#4f7a5f,#314B40)!important;color:#fff!important;font:normal 19px Kitchen,sans-serif!important;animation:gfxBg .3s both}
 html body .gfx button.gfxOk[hidden]{display:none!important}
@@ -119,7 +203,7 @@ dialog.gfx .gfxFace strong{position:absolute;left:10%;right:10%;top:70%;height:2
 dialog.gfx .gfxCard[data-f="UR"] .gfxFace{filter:drop-shadow(0 0 6px #fff) saturate(1.15)}
 dialog.gfx .gfxCard[data-f="UR"] .gfxFace::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,rgba(255,160,240,.35) 52%,transparent 66%) 0 0/250% 100%;mix-blend-mode:screen;animation:gfxShine 1.8s linear infinite;pointer-events:none}
 @keyframes gfxShine{to{background-position:-250% 0}}
-dialog.gfx .gfxBack{border-radius:6px}
+
 `;
  document.head.append(css);
 })();

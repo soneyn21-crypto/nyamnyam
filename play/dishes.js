@@ -307,7 +307,7 @@ function showDamage(field,hits){
   const el=document.createElement('span');
   el.style.scale=String(.8+impactMix.dmgnum*.002);
   el.style.animationDuration=Math.round(impactMix.numberMs*(priority(q)>=2?.5:.375))+"ms";
-  el.className='hitLoss'+(priority(q)>=2?' emph':'');
+  el.className='hitLoss'+(q.jokerBonus?' jokerBonus':'')+(priority(q)>=2?' emph':'');
   el.setAttribute('aria-hidden','true');
   el.style.left=x+'%';el.style.top=y+'%';
   el.textContent=q.loss*10<.5?'<1':Math.round(q.loss*10).toLocaleString('ko-KR');
