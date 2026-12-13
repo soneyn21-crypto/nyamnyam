@@ -12,7 +12,7 @@
  let last=null,owner=null,sndAt=0,acc=0,accT=0;
  const allowed=()=>{try{return typeof audioAllowed!=='function'||audioAllowed()}catch{return true}};
  function clink(n){const now=performance.now();if(now-sndAt<110||!allowed())return;sndAt=now;
-  try{const a=new Audio('../s/coin.mp3');a.volume=Math.min(.9,.35+n*.05);a.playbackRate=.95+Math.random()*.15;a.play().catch(()=>{})}catch{}}
+  window.combatAudio?.ui('../s/coin.mp3',Math.min(.9,.35+n*.05),.95+Math.random()*.15)}
  function burst(delta){
   const hud=document.getElementById('coins');if(!hud)return;const r=hud.getBoundingClientRect();if(!r.width)return;
   const tx=r.left+r.width/2,ty=r.top+r.height/2,field=document.getElementById('field')?.getBoundingClientRect();

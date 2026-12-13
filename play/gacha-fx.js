@@ -3,7 +3,7 @@
 // 화면을 누르면 빨리 넘김. 결과 데이터는 그대로이고 보여 주기만 한다.
 (() => {
  const ORDER=['N','R','SR','SSR','UR'],COL={N:'#6fb2ff',R:'#b98cff',SR:'#ffd257',SSR:'#ff5a3c',UR:'#c79bff'};
- const snd=(f,v=.8)=>{try{if(typeof audioAllowed==='function'&&!audioAllowed())return;const a=new Audio('../s/'+f);a.volume=v;a.play().catch(()=>{})}catch{}};
+ const snd=(f,v)=>window.combatAudio?.ui('../s/'+f,v);
  const art=id=>{try{return summonedArt(collectionLab.list.find(r=>r.id===id),1)||''}catch{try{return foodEvolutionArt(id,1)||''}catch{return ''}}};
  const nm=id=>{try{return foodMonsterName(id,1)}catch{return id}};
  const LINE={SR:'황금빛 한 접시!',SSR:'궁극의 요리 등장!',UR:'전설이 깨어났다!'};
@@ -34,10 +34,10 @@
   const flip=i=>{
    if(i>=cards.length){at(250,finish);return}
    const c=cards[i],fi=ORDER.indexOf(c.dataset.f),hi=fi>=2;
-   const go=()=>{c.classList.add('on');if(hi){c.classList.add('hi');if(!fast)call(d,c.dataset.f,c.querySelector('strong').textContent,fi>=3?1500:1100);snd(fi>=3?'summon_mythic.mp3':'summon_rare.mp3',.7);try{navigator.vibrate?.(fi>=3?[40,30,80]:[30])}catch{}}at(hi?(fi>=3?1550:1150):150,()=>flip(i+1))};
+   const go=()=>{c.classList.add('on');if(hi){c.classList.add('hi');if(!fast)call(d,c.dataset.f,c.querySelector('strong').textContent,fi>=3?1500:1100);window.combatAudio?.play(fi>=3?'legend':'cutin',fi*2);try{navigator.vibrate?.(fi>=3?[40,30,80]:[30])}catch{}}at(hi?(fi>=3?1550:1150):150,()=>flip(i+1))};
    if(hi&&!fast){c.classList.add('tease');at(650,go)}else go();
   };
-  const open=()=>{d.classList.add('gfxOpen');snd(ti>=2?'summon_rare.mp3':'summon_open.mp3',.6);at(520,()=>{d.classList.add('gfxDeal');at(450,()=>flip(0))})};
+  const open=()=>{d.classList.add('gfxOpen');snd('summon_open.mp3',.6);at(520,()=>{d.classList.add('gfxDeal');at(450,()=>flip(0))})};
   d.classList.add('gfxIntro');at(ti>=3?1500:1000,open);
   d.addEventListener('click',e=>{
    if(done){d.close();d.remove();return}
