@@ -1833,7 +1833,7 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
  if(!blocked&&storage.pending)save();
  return core;
 }
-const collectionLab=collectionPersistence(collectionCore([...(RECIPE_LAB?RECIPE_POOL:R),...(RECIPE_LAB?PANTRY:PANTRY.slice(0,18)),...(season?.active||[])],Math.random,undefined,cardAvailable),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},COLLECTION_SAVE_KEY+(globalThis.PANTRY_DATA?'.pantry':RECIPE_LAB?'.recipeLab':''));let collectionSnapshot={};function collectionFactor(id){return 1+.02*(collectionSnapshot[id]||0)}
+const collectionLab=collectionPersistence(collectionCore([...(RECIPE_LAB?RECIPE_POOL:R),...(RECIPE_LAB?PANTRY:PANTRY.slice(0,18)),...(RECIPE_LAB?[]:season?.active||[])],Math.random,undefined,cardAvailable),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},COLLECTION_SAVE_KEY+(globalThis.PANTRY_DATA?'.pantry':RECIPE_LAB?'.recipeLab':''));let collectionSnapshot={};function collectionFactor(id){return 1+.02*(collectionSnapshot[id]||0)}
 function heroGrowthCore(){
  const slots=[["weapon","무기"],["head","투구"],["body","갑옷"],["feet","신발"],["neck","목걸이"],["ring","반지"]];
  const items=[
@@ -2246,7 +2246,7 @@ const recipeCombinationIndex=new WeakMap();
 function indexedRecipes(pool){
  let index=recipeCombinationIndex.get(pool);
  if(index)return index;
- index={byFirst:new Map(),exact:new Map(),order:new Map(),repeated:[]};
+ index={byFirst:new Map(),order:new Map()};
  function append(map,key,r){
   if(!map.has(key))map.set(key,[]);
   map.get(key).push(r);
@@ -2254,9 +2254,6 @@ function indexedRecipes(pool){
  pool.forEach((r,i)=>{
   index.order.set(r,i);
   append(index.byFirst,r.need[0],r);
-  if(r.hidden)return; // Combo challenges can only be completed by cooking.
-  append(index.exact,r.need.length+':'+recipeMask(r),r);
-  if(new Set(r.need).size<r.need.length)index.repeated.push(r);
  });
  recipeCombinationIndex.set(pool,index);
  return index;
@@ -2605,7 +2602,7 @@ function syncPoses(s,motion){
    (globalThis.summonCine?.strike(grids[i].querySelector('.food .guardianActor'),dx,dy,p.id,p.grade)||strikeGuardian(grids[i],dx<0)):
    (readyActors.has(p.id)?strikeRawActor(grids[i],p.id):(typeof strikeActor==='function'&&strikeActor(grids[i],dx,dy,role,p.id,s.board[i].grade))||strikeCook(grids[i],dx,dy,role));
   if(animation)activePoses.set(i,{...p,animation});
-  if(p.skill&&enhancedFeedback()){const art=grids[i]?.querySelector('.food');const tint=({chain:'#ffe58e',pierce:'#d8f6ff',area:'#ffb46e',burn:'#ff8a4e',zone:'#a7ebff',mark:'#d9adff',burst:'#ffda87',boss:'#ffe198'})[p.skill];if(tint)eventAccent(art,[{filter:'brightness(1.25) drop-shadow(0 0 5px '+tint+')'},{offset:.35,filter:'drop-shadow(0 0 3px '+tint+')'},{filter:'none'}],230)}
+  if(p.skill&&enhancedFeedback()){const art=grids[i]?.querySelector('.food');const tint=({chain:'#ffe58e',pierce:'#d8f6ff',area:'#ffb46e',burn:'#ff8a4e',zone:'#a7ebff',mark:'#d9adff',burst:'#ffda87',boss:'#ffe198'})[p.skill];if(tint)eventAccent(art,[{filter:'brightness(1.25) drop-shadow(0 0 5px '+tint+')',scale:'1.10'},{offset:.35,filter:'drop-shadow(0 0 3px '+tint+')',scale:'1.03'},{filter:'none',scale:'1'}],230)}
  }
 }
 function pathGap(a,b){const q=Math.abs(((a%1)+1)%1-((b%1)+1)%1);return Math.min(q,1-q)}
@@ -3646,7 +3643,12 @@ function flashEnemy(n,e,heavy=false){
  const travel=(heavy?5:3)*impactMix.knock/100;
  const kick=([-1,0,1,0][dir]*travel)+'px '+([0,-1,0,1][dir]*travel)+'px';
  const lit=impactPrefs.flash?'brightness(0) invert(1)':'none';
- const hold=(heavy&&impactPrefs.hold) ? .22 : .09;
+ const hold=heavy&&impactPrefs.hold?Math.min(.4,impactMix.hitstop/200):.09;
+ // Keep the facing scale on the sprite and apply impact squash to its parent.
+ if(heavy&&impactPrefs.hold){
+  const m=impactMix,scale=(1+m.squash*.0007)+' '+(1-m.squash*.0007);
+  n.el.animate([{scale},{offset:hold,scale},{offset:.42,scale:'1'},{offset:.68,scale:'.98 1.02'},{scale:'1'}],{duration:200});
+ }
  n.flash=n.el.firstElementChild.animate([
   {filter:lit,translate:'0 0'},{offset:hold,filter:lit,translate:'0 0'},
   {offset:.42,filter:'none',translate:kick},{filter:'none',translate:'0 0'}

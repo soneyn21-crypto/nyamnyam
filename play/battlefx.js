@@ -227,9 +227,9 @@
   try{
    if(ok(s)&&ready()){
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){last.set(u,performance.now());shoot(i,u,target,70)}
-    // The cooked unit already moved at release. Keep authored raw/guardian clips.
+    // Only the pose sheet hides the actor. Keep authored strikes on visible sprites.
     const pending=pendingPoses.get(s)?.get(i);
-    if(pending&&!u.id.startsWith('raw')&&!guardians.some(g=>g.id===u.id))pending.released=true;
+    if(pending&&grids[i]?.querySelector('.bfPose'))pending.released=true;
     const c=cur={s,i,u,target,extra:[],chain:false,again:false,recipe:''};
     queueMicrotask(()=>{try{emit(c)}catch(e){console.warn('battlefx',e)}});
    }
