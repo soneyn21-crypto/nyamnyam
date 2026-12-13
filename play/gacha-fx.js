@@ -15,6 +15,7 @@
   }
  }
  let stop;
+ const JOKER_PACE=2.5;
  function reveal(host,cards,levels,done,joker=false){
   stop?.();
   const layer=document.createElement('div');
@@ -22,9 +23,12 @@
   layer.setAttribute('aria-hidden','true');
   host.append(layer);
   const animations=[],timers=[],sounds=[];
-  const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+  // 2026-12-13 대표 "삐에로는 3배속 적용시키지마 이상해": 조커 딜러(삐에로)는 게임 배속과 무관하게
+  // 보통 빠르기로 보이도록 조커 연출 전체를 PACE배로 느리게 재생한다(뽑기 연출은 그대로).
+  const pace=joker?JOKER_PACE:1;
+  const at=(ms,fn)=>timers.push(setTimeout(fn,ms*pace));
   function animate(node,frames,duration,delay=0,easing='ease-in-out'){
-   animations.push(node.animate(frames,{duration,delay,easing,fill:'both'}));
+   animations.push(node.animate(frames,{duration:duration*pace,delay:delay*pace,easing,fill:'both'}));
   }
   function sound(file){
    // main sound-match: 효과음 음량 슬라이더를 따르도록 combatAudio로 보낸다(없으면 직접 재생).
