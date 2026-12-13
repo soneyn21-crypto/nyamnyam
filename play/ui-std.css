@@ -250,3 +250,6 @@ html body #store.stdShop .stdCoin{min-width:max-content!important;padding:2px 5p
 @keyframes ringOut{0%{opacity:1;scale:1}100%{opacity:0;scale:28;border-width:1px}}
 @keyframes cineOut{to{opacity:0}}
 @media (orientation:portrait){.stdCine .cineArt{right:6%;top:30%}.stdCine .cineText{top:64%;max-width:90%}}
+.stdCine.guardian .cineBand{background:linear-gradient(90deg,#1b1438 0%,#3d2f6e 35%,#2a2050 70%,#1b1438 100%);border-color:#e8d08a}
+.stdCine.guardian .cineText small{color:#d9c8ff;text-shadow:0 2px 0 #1a0d2a,0 0 14px rgba(190,160,255,.8)}
+.stdCine.guardian .cineArt{width:min(52vh,360px);height:min(52vh,360px);filter:drop-shadow(0 0 26px rgba(200,170,255,.9)) drop-shadow(0 6px 0 rgba(0,0,0,.4))}

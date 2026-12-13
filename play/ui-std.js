@@ -213,15 +213,15 @@
     try { const alive = s.enemies.filter(e => e.hp > 0); const lim = typeof defeatLimit === 'function' ? defeatLimit() : 100;
       return alive.length >= lim * .6 || alive.some(e => e.type === 'boss'); } catch { return false; }
   }
-  function cutIn(res, lv, comeback) {
+  function cutIn(res, lv, comeback, opt = {}) {
     const host = document.getElementById('field')?.parentElement || document.body;
     const r = res.r, u = res.u;
     let art = ''; try { const own = u && window.stdAssets?.cutin?.[u.id]; if (own) art = '<img src="' + own + '" alt="">'; else art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
     let who = ''; try { who = typeof foodMonsterName === 'function' && u ? foodMonsterName(u.id, u.grade) : (r?.name || ''); } catch {}
-    const hand = String(res.rn || '').split(' · ')[0];
-    const tag = comeback ? '역전의 한 수!' : lv >= 6 ? '전설의 한 상!' : '결정적인 한 수!';
+    const hand = opt.title || String(res.rn || '').split(' · ')[0];
+    const tag = opt.tag || (comeback ? '역전의 한 수!' : lv >= 6 ? '전설의 한 상!' : '결정적인 한 수!');
     const el = document.createElement('div');
-    el.className = 'stdCine' + (lv >= 6 ? ' lv6' : '') + (comeback ? ' comeback' : '');
+    el.className = 'stdCine' + (lv >= 6 ? ' lv6' : '') + (comeback ? ' comeback' : '') + (opt.cls ? ' ' + opt.cls : '');
     el.setAttribute('role', 'status');
     el.innerHTML = '<i class="cineBar cineBarT"></i><i class="cineBar cineBarB"></i><i class="cineRays"></i>' +
       '<div class="cineBand"><div class="cineArt"></div></div>' +
@@ -229,7 +229,7 @@
     el.querySelector('.cineArt').innerHTML = art;
     el.querySelector('small').textContent = tag;
     el.querySelector('b').textContent = hand;
-    el.querySelector('em').textContent = who ? who + ' 등장!' : '';
+    el.querySelector('em').textContent = opt.sub != null ? opt.sub : who ? who + ' 등장!' : '';
     host.append(el);
     cutCur = el; lastCine = performance.now();
     sound(lv >= 6 ? 'summon_mythic' : 'summon_rare');
@@ -256,6 +256,25 @@
     if (!(lv >= 5 || comeback)) return false;
     if (performance.now() - lastCine < 15000 && lv < 6) return false;
     cutIn(res, lv, comeback); return true;
+  }
+  // 신수 첫 강림: 한 판에서 처음 신수가 나오면 무조건 컷인 (15초 제한 무시, 판마다 신수 종류별 1회)
+  const seenGuardian = new WeakMap();
+  if (typeof window.merge === 'function' && !window.merge.stdCine) {
+    const baseMerge = window.merge;
+    window.merge = function (s, a, b, p) {
+      const ok = baseMerge.call(this, s, a, b, p);
+      try {
+        if (ok && typeof player !== 'undefined' && s === player && !tutorialActive && !matchMedia('(prefers-reduced-motion: reduce)').matches && !cutCur) {
+          const u = s.board[b], r = u && dish(u.id);
+          if (r && r.sources) {
+            const seen = seenGuardian.get(s) || new Set(); seenGuardian.set(s, seen);
+            if (!seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { tag: '신수 강림!', title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
+          }
+        }
+      } catch {}
+      return ok;
+    };
+    window.merge.stdCine = true;
   }
   window.stdCutInTest = (rn, comeback, u) => cutIn({ rn, r: u && typeof dish === 'function' ? dish(u.id) : null, u: u || null }, handLevel(rn), !!comeback);
 
