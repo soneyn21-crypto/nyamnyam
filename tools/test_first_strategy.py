@@ -104,7 +104,7 @@ def check(page, width, height):
     assert run('player.chef.request && (chefTick(player,false),render(),player.chef.casts===1)')
     assert run("!$('chefCast').hasAttribute('data-guide')&&player.chef.damage>0&&player.enemies[0].hp<4200000")
     for hero,skill in [('ice','서리 파동'),('team','집중 지휘'),('fire','화덕 일격'),('storm','연쇄 번개')]:
-        run("id=>{player.chef=makeChef(id);player.chef.next=999;render()}",hero)
+        run("id=>{if(modal)close();player.chef=makeChef(id);player.chef.next=999;render()}",hero)
         cue('boss-'+hero,skill)
         page.tap('#chefCast')
         assert run('player.chef.request && (chefTick(player,false),render(),player.chef.casts===1)')
