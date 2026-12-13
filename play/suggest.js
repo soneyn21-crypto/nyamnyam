@@ -8,7 +8,7 @@ function threatKey(s){
 }
 // Keep recommendations stable between finger-down and the corresponding click.
 document.addEventListener('pointerdown',e=>{
- if(!e.target.closest?.('#recipes,#suggestPairs,#cook')||!player)return;
+ if(!e.target.closest?.('#recipes,#cook')||!player)return;
  if(pressedThreat?.state!==player){
   pressedThreat={state:player,key:displayedThreat?.state===player?displayedThreat.key:threatKey(player),pointers:new Map()};
  }
@@ -66,39 +66,6 @@ let pairKey='',pairBoardKey='',rankedPairs=[],pairOwner=null;
   seen.add(key);
   return 'hiddenReady hiddenPulse';
  }
-function suggestPairs(s,pairs){
- const box=$('suggestPairs');
- if(pairOwner!==s){pairOwner=s;pairKey='';pairBoardKey='';rankedPairs=[]}
- const boardKey=JSON.stringify([s.board.map(u=>u&&[u.uid,u.grade,u.bonus,u.quality,u.lineageBonus,u.effects,u.rankOrigins,!!u.mergeLocked]),s.mergeSpice,ended]);
- const key=boardKey+':'+selected;
- if(key===pairKey)return;
- if(!pairKey||pairBoardKey!==boardKey){
-  pairBoardKey=boardKey;
-  rankedPairs=pairs.map(({a,b,p})=>{
-   const x=s.board[a],y=s.board[b],r=dish(p.id);
-   const power=attackPower(p);
-   const before=estimate(dish(x.id),attackPower(x),s)+estimate(dish(y.id),attackPower(y),s),after=estimate(r,power,s),gain=after-before;const basic=(u)=>attackPower(u)/(dish(u.id).role==='속사'?.4:.7),basicBefore=basic(x)+basic(y),basicAfter=power/(r.role==='속사'?.4:.7);return {a,b,p,x,y,r,power,gain,delta:basicBefore?Math.round(100*(basicAfter/basicBefore-1)):0};
-  }).sort((a,b)=>Number(!!b.p.hidden)-Number(!!a.p.hidden)||b.gain-a.gain||Number(!!b.r.sources)-Number(!!a.r.sources));
- }
- pairKey=key;box.replaceChildren();
- const relevant=rankedPairs.filter(q=>selected<0||q.a===selected||q.b===selected);
- const fallback=selected>=0&&!relevant.length;
- const list=fallback?rankedPairs:[...rankedPairs.filter(q=>q.p.hidden),...relevant.filter(q=>!q.p.hidden)];
- const chosen=s.board[selected];
- const reason=chosen?.grade>=9?'최대 등급':chosen?'G'+chosen.grade+' 짝 없음':'합성할 짝 없음';
- box.combineLabel=fallback?reason+(list.length?' · 다른 '+list.length+'쌍':' · 조합 보기'):pairs.length?'전체 합성 '+pairs.length+'쌍':'합성 · 같은 등급 필요';
- box.hidden=!list.length;
- for(const [i,{a,b,p,x,y,r,power,gain,delta}] of list.slice(0,4).entries()){
-  const el=document.createElement('button');
-  const best=!i&&(p.hidden||delta>0||free(s)<0);
-  el.className=[best?'suggestBest':'',p.hidden?hiddenCueClass(s,a,b,typeof getComputedStyle==='function'&&getComputedStyle(box).display!=='none'):''].filter(Boolean).join(' ');
-  el.innerHTML='<b>'+(fallback?'다른 조합 · ':best?'추천 · ':'')+(p.hidden?'✦ 히든 발견 가능':resultArt(r,p.grade)+' '+r.name)+' G'+p.grade+'</b><small>'+dish(x.id).name+' + '+dish(y.id).name+'</small><small>'+(p.hidden?'합성해서 정체 확인':(delta>0?'기본 화력 상승':free(s)<0?'빈칸 확보 · 화력 감소 가능':'물량 유지도 유리')+' · 기본 화력 '+(delta>=0?'+':'')+delta+'%')+'</small>';
-  el.onclick=()=>{if(s!==player||pairKey!==key||ended||modal||s.board[a]!==x||s.board[b]!==y)return;selected=selected===b?b:a;chooseCell(selected===a?b:a,fallback)};
-  box.append(el);
- }
- box.scrollLeft=0;
-}
-
 function getAdvice(s,api){
  const board=s.board.filter(Boolean),n=board.length,live=s.enemies.filter(e=>e.hp>0),role=k=>board.filter(u=>api.dish(u.id).role===k).length,kind=s.economy,hand=s.hand||[],groups=new Map();for(const m of hand)groups.set(m,(groups.get(m)||0)+1);
  const boss=live.some(e=>e.type==='boss'),shell=live.some(e=>e.type==='boss'&&s.time<e.shellUntil),armor=live.some(e=>e.type==='armor'),fast=live.filter(e=>e.type==='fast').length;

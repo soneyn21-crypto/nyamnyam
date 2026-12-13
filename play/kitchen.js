@@ -33,7 +33,8 @@
   if(node.matches(portraits))window.stdSpriteFit?.center(node);
   node.querySelectorAll(portraits).forEach(n=>window.stdSpriteFit?.center(n));
  }
- const roots=['collectionLab','slots','store','dialog'];
+ window.fitKitchenCards=scan;
+ const roots=['slots','store','dialog'];
  const observer=new MutationObserver(changes=>{
   for(const change of changes){
    if(change.type==='characterData'){
