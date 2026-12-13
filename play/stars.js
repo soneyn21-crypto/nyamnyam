@@ -42,7 +42,7 @@
      fw.innerHTML='<b>첫 승리!</b><small>로비에서 출석·미션 보상 받기</small>';
      box.before(fw);try{navigator.vibrate?.([40,60,40,60,120])}catch{}
      try{window.stdMusic?.duck(1800,.35)}catch{}
-     try{const a=new Audio(window.stdAssets?.sfx?.impactLegend||'../s/jackpot.mp3');if(typeof audioAllowed!=='function'||audioAllowed())a.play().catch(()=>{})}catch{}
+   window.combatAudio?.play('jackpot',7);
     }
    }catch{}
   };

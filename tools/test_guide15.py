@@ -67,7 +67,11 @@ def check(browser, url, w, h, drag, first, second, expected):
     advance(2, draw)
     assert p.locator(recipe).first.get_attribute('data-dish') == first
     advance(3, recipe+f'[data-dish="{second}"]')
-    advance(4, '#suggestPairs [data-practice-target]')
+    # card-fit(806ed5a/9123eab): manual merge buttons were removed; the practice pair merges by itself
+    # on the timed auto-merge (0.6s), so step 4 has no tap target and cannot be snapshotted mid-timer.
+    assert p.evaluate("tutorialStep") == 4, p.inner_text('#tutorialText')
+    p.wait_for_function("tutorialStep===5", timeout=15000)
+    times['merge'] = round(p.evaluate('performance.now()'))
     assert p.evaluate("player.board.filter(Boolean).map(u=>[u.id,u.grade])") == [[expected,3]]
     advance(5, draw)
     advance(6, '#slots [data-practice-target]')

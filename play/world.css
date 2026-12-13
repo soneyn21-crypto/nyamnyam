@@ -56,7 +56,6 @@ body #homeScreen #playMenu #battleSetup :is(#income,#worldOpen){height:clamp(38p
  #boot::before,#boot::after{display:none}
 }
 
-.storySlide{display:grid;gap:8px;text-align:center;max-width:620px;margin:auto}.storySlide img{width:100%;height:clamp(90px,37dvh,280px);object-fit:contain;background:#271d16;border-radius:10px}.storySlide p{font-size:clamp(15px,3.8dvh,20px);line-height:1.45;margin:0;word-break:keep-all}.storySlide small{color:#796243;font-size:12px}@media(prefers-reduced-motion:no-preference){.storySlide{animation:storyFade .24s ease-out}@keyframes storyFade{from{opacity:.25}to{opacity:1}}}
 
 /* Illustrated realm atlas, preserving original campaign indices and save keys. */
 #worldSheet{width:min(980px,96vw);padding:12px;background:#f9f0dc;border:2px solid #b49a63}
@@ -77,3 +76,26 @@ body #homeScreen #playMenu #battleSetup :is(#income,#worldOpen){height:clamp(38p
 #worldSheet #worldLevels button:disabled{background:#e7dfce;color:#726c61;opacity:.78}
 #worldSheet #worldStory{font:14px/1.5 system-ui,sans-serif;text-align:left}
 @media(orientation:landscape) and (max-height:480px){#worldSheet{padding:7px}#worldSheet #realmMap .realmCard{grid-template-rows:48px auto auto;min-height:86px;flex-basis:115px;font-size:12px}#realmMap .realmCard img{height:48px}#realmDetail{padding:5px;gap:7px}#realmDetail>img{height:72px}#realmDetail p{font-size:12px}#realmDetail h3{font-size:16px}#worldSheet #worldLevels button{min-height:40px}}
+body dialog.filmScreen[open]{
+ position:fixed!important;inset:0!important;margin:0!important;padding:0!important;
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important;
+ overflow:hidden!important;touch-action:manipulation;user-select:none;color:white;
+}
+.filmScreen::backdrop{background:black}
+.filmArt{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;pointer-events:none}
+.filmArt>img,.filmArt>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.filmLine{
+ position:absolute;bottom:max(12px,env(safe-area-inset-bottom));inset-inline:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right));
+ white-space:nowrap;text-align:center;font:clamp(16px,4.5dvh,26px)/1.55 Kitchen,sans-serif;
+ color:white;text-shadow:0 2px 4px black,0 0 5px black;background:linear-gradient(90deg,transparent,#000b 15%,#000b 85%,transparent);
+ padding-block:5px;
+}
+.filmLine:empty{visibility:hidden}
+body dialog.filmScreen button.filmSkip{
+ position:absolute!important;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+ box-sizing:border-box;width:132px!important;height:46px!important;padding:0!important;
+ background:rgba(0,0,0,.58)!important;color:white!important;border:1px solid #fff8!important;
+ border-radius:24px!important;font:16px Kitchen,sans-serif!important;white-space:nowrap;
+}
+.filmSkip:focus:not(:focus-visible){outline:none}

@@ -90,12 +90,12 @@ function strikeCook(cell,dx,dy,role){
    transform:'translate('+x*amount+'%,'+(y*amount-(splash?amount*.35:0))+'%) rotate('+side*turn+'deg) scale('+sx+','+sy+')',
    transformOrigin:'50% 76%',offset
  });
- art.strike=art.animate([
+ art.strike=art.animate((globalThis.deWiggle||(x=>x))([
    frame(rapid?12:14,rapid?9:8,splash?1.14:.98,splash?.94:1.06,0),
    frame(rapid?-4:-5,rapid?-4:-4,1.06,.94,.38),
    frame(1,1,.99,1.02,.78),
    frame(0,0,1,1,1)
- ],{duration:rapid?105:165,easing:'ease-out'});
+ ]),{duration:rapid?105:165,easing:'ease-out'});
  return art.strike;
 }
 

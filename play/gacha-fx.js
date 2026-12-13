@@ -27,6 +27,8 @@
    animations.push(node.animate(frames,{duration,delay,easing,fill:'both'}));
   }
   function sound(file){
+   // main sound-match: 효과음 음량 슬라이더를 따르도록 combatAudio로 보낸다(없으면 직접 재생).
+   if(window.combatAudio?.ui)return window.combatAudio.ui('../s/'+file+'.mp3',.65);
    if(typeof audioAllowed==='function'&&!audioAllowed())return;
    const a=new Audio('../s/'+file+'.mp3');
    sounds.push(a);
@@ -126,6 +128,8 @@
     frames.push({offset:(flip-65)/flip,opacity:1,transform:level>=2?'scale(1.07)':'none'},
      {transform:'perspective(750px) rotateY(90deg)',opacity:0});
     animate(back,frames.map(f=>({easing:'ease-in-out',...f})),flip,0,'linear');
+    // main sound-match: 카드마다 넘김 소리, 금색(SR) 카드는 컷인 소리. 전설은 위의 암전 소리가 맡는다.
+    at(flip,()=>{window.combatAudio?.play('card-flip');if(level===2)window.combatAudio?.play('cutin',4)});
     if(level)animate(back,[{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 3px var(--edge),0 0 26px 6px var(--edge)'}],140,land-120);
     animate(card,[{transform:'perspective(750px) rotateY(-90deg)',opacity:0},
      {offset:.48,opacity:1,transform:'scale('+[1,1.03,1.06,1.14][level]+')',filter:legend?'brightness(1.9)':'none'},

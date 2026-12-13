@@ -10,7 +10,7 @@ def check(b,url,width,height):
     p.set_default_timeout(8000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
-    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on')")
     p.goto(url,timeout=45000)
     p.wait_for_selector('#boot',state='detached')
     a,x,y=p.evaluate("""()=>{

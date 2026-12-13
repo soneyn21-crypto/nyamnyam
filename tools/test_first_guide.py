@@ -53,7 +53,8 @@ def check(browser, url, width, height):
     # The lobby is landscape-only. Exercise rotation before opening its shortcuts.
     if width < height:
         page.set_viewport_size({"width": height, "height": width})
-    for button, screen in [("homePaid", "paid"), ("homeDeck", "deck"), ("collectionOpen", "cards")]:
+    # card-fit(806ed5a) retired the lobby deck shortcut (#homeDeck); the deck screen is still reached from the guide.
+    for button, screen in [("homePaid", "paid"), ("collectionOpen", "cards")]:
         page.locator("#" + button).tap()
         current(screen)
         if screen != "cards":
@@ -61,9 +62,7 @@ def check(browser, url, width, height):
     page.set_viewport_size({"width": width, "height": height})
     page.reload()
     current("cards")
-    advance.tap()
-    current("deck")
-    assert "없어도" in guide.inner_text()
+    # card-fit(806ed5a) retired deck preferences, so the guide ends after the cards screen.
     advance.tap()
     assert not dialog.count()
     assert page.evaluate("localStorage.getItem('nyamnyam.play.firstGuide.v1')") is None

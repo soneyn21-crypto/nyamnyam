@@ -24,7 +24,8 @@ def verify(browser, url, blocked):
     assert page.evaluate("""()=>[...document.styleSheets].some(s=>{try{return s.href?.includes('/battlefield.css')&&s.cssRules.length>0}catch{return false}})""") != blocked
     for w,h in [(568,320),(844,390),(1280,720)]:
         page.set_viewport_size({'width':w,'height':h})
-        page.evaluate("render()")
+        # trailer-fullscreen(main): 웨이브 중 보스 소개 영상(cinema.js filmScreen)과 소개 창이 전장을 덮는 건 의도된 연출이라 닫고 검사한다.
+        page.evaluate("document.querySelectorAll('dialog.filmScreen').forEach(d=>d.close());if(modal)close();render()")
         bounds=page.evaluate("""()=>[...document.querySelectorAll('#grid .cell .food .piece')].map(el=>{
           const a=el.getBoundingClientRect(),cell=el.closest('.cell'),b=cell.getBoundingClientRect();
           const center=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);

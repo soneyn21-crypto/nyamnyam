@@ -62,7 +62,8 @@ def check(w,h,mode):
     p.mouse.up()
     assert run(f'!player.board[{src}]&&!!player.board[{dst}]')
     p.set_viewport_size(dict(width=h,height=w))
-    p.wait_for_selector('#rotateNotice')
+    # card-fit + D7(세로 기본): 세로 화면도 그대로 플레이하므로 회전 안내(#rotateNotice)는 숨겨져 있어야 한다.
+    p.wait_for_selector('#rotateNotice',state='hidden')
     p.set_viewport_size(dict(width=w,height=h))
     p.wait_for_selector('#rotateNotice',state='hidden')
     layout(True)

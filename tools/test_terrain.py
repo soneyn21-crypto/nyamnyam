@@ -10,7 +10,9 @@ else:
 def check(page, width, height):
     page.set_viewport_size(dict(width=width,height=height))
     if width < height:
-        page.wait_for_selector('#rotateNotice')
+        # card-fit + D7(세로 기본): 세로 화면도 그대로 플레이하므로 회전 안내(#rotateNotice)는 숨겨져 있어야 한다.
+        page.wait_for_selector('#rotateNotice',state='hidden')
+        page.wait_for_selector('#field')
         return
     page.wait_for_selector('#field')
     baseline = None

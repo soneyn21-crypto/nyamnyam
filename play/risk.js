@@ -26,7 +26,7 @@
    el.innerHTML='<small>위기 탈출 찬스</small><b>한 번 더!</b><em>앞선 적 '+cut+'마리를 치우고 3초 동안 얼렸어요</em>';
    host.append(el);setTimeout(()=>el.remove(),2200);
    try{navigator.vibrate?.([60,40,60])}catch{}
-   try{const a=new Audio(window.stdAssets?.sfx?.cutin||'../s/summon_rare.mp3');if(typeof audioAllowed!=='function'||audioAllowed())a.play().catch(()=>{})}catch{}
+   window.combatAudio?.play('cutin',7);
    return true;
   }catch{return false}
  };

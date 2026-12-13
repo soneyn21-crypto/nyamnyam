@@ -30,7 +30,8 @@
   if(owner!==s){owner=s;seen=new Set();hide();setTimeout(()=>say('hello',window.stdTurn?.on?.()?'<b>준비</b> 때 패를 맞추고 <b>전투 시작</b>을 눌러요. 준비 중엔 시간이 멈춰요!':'이번 판은 진짜 전투예요! 제가 옆에서 <b>꿀팁</b>만 살짝 알려 드릴게요. 고르는 건 셰프님 마음이에요.'),1200);return}
   try{if(modal||document.querySelector('dialog[open]')||paused)return}catch{}
   const alive=s.enemies.filter(e=>e.hp>0),lim=typeof defeatLimit==='function'?defeatLimit():100;
-  if(s.hand){
+  const fight=!!window.stdTurn?.on?.()&&stdTurn.phase==='fight';
+  if(!fight&&s.hand){
    const c=counts(s.hand);let rn='';try{rn=String(rank(s.hand)[0]||'').split(' · ')[0]}catch{}
    if(/스트레이트|플러시|풀하우스|포카드|파이브|로열/.test(rn))say('goodhand','지금 손패는 <b>'+rn+'</b>! 꽤 좋은 짝이에요. 바로 요리해도 좋고, 욕심내서 더 노려도 돼요.');
    else if(c[0]>=3)say('triple','같은 재료가 <b>'+c[0]+'장</b>! 이렇게 많이 모일수록 요리몬이 훨씬 세져요. 지금 요리하면 이득이에요.');
@@ -38,12 +39,11 @@
    else if(c[0]===2)say('pair','같은 재료 <b>2장</b>이 보이죠? 그 카드를 눌러 <b>고정</b>하고 나머지만 다시 돌리면 더 좋은 짝을 노릴 수 있어요.');
    else say('nopair','짝이 없네요. <b>재료 교환</b>을 눌러 봐요. 바꾼 뒤 족보를 미리 보여 주니 <b>추천</b>만 눌러도 돼요!');
   }
-  const fight=!!window.stdTurn?.on?.()&&stdTurn.phase==='fight';
   if(!fight&&!s.hand&&s.cooks>=1&&s.coins>=12&&s.board.some(v=>!v))say('coins','코인이 넉넉해요! 요리몬을 한 마리 더 늘리면 적을 더 빨리 잡아요. <b>재료 받기</b>를 눌러 봐요.');
   if(!fight&&document.querySelector('#grid .pairSpark'))say('merge','✦ 표시 두 개를 합쳐 보세요.');
   if(alive.length>=lim*.4&&alive.length<lim*.7)say('crowd','적이 쌓이고 있어요. 여러 마리를 한 번에 때리는 <b>광역</b> 요리몬이 이럴 때 딱이에요.');
-  if(alive.length>=lim*.7)say('danger',fight?'적이 많아요! 다음 준비 때 화력을 높여요.':'위험해요! 적이 너무 많아요. 지금은 코인을 아끼지 말고 요리몬을 늘리거나 <b>합성</b>해서 힘을 키워요.');
-  if(alive.some(e=>e.type==='boss'))say('boss','<b>보스</b>가 나왔어요! 보스는 체력이 많아요. 강한 요리몬을 앞쪽 길 가까이에 두면 좋아요.');
+  if(alive.length>=lim*.7)say('danger',fight?'위험해요! 사용 가능한 <b>영웅 기술</b>이 있는지 확인해요.':'위험해요! 적이 너무 많아요. 지금은 코인을 아끼지 말고 요리몬을 늘리거나 <b>합성</b>해서 힘을 키워요.');
+  if(alive.some(e=>e.type==='boss'))say('boss','<b>보스</b>가 나왔어요! 보스는 체력이 많아요. 요리몬을 눌러 공격 범위를 확인해 보세요.');
   if(s.chef&&s.time>25)say('hero','<b>영웅 기술</b> 버튼이 빛나면 눌러 봐요. 위기 때 쓰면 효과가 커요.');
  }
  addEventListener('stdcook',e=>{if(!on()||mode!=='solo')return;const lv=e.detail?.level||0;if(lv>=4)say('bighand','와! 큰 족보예요! 같은 재료를 모을수록 이렇게 세져요. 이 맛에 하는 거죠!')});

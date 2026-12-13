@@ -42,7 +42,8 @@ with sync_playwright() as pw:
                 &&!has('.removed','fish')&&JSON.stringify(player)===beforeTrade;
             }""")
             if w==390:
-                assert page.locator('#rotateNotice').is_visible() and not button.is_visible()
+                # card-fit + D7(세로 기본): 세로 화면도 그대로 플레이하므로 회전 안내(#rotateNotice)는 숨겨져 있어야 한다.
+                assert not page.locator('#rotateNotice').is_visible() and button.is_visible()
                 page.set_viewport_size(dict(width=h,height=w))
                 button.wait_for(state='visible')
             page.wait_for_function("document.fonts.status==='loaded'")

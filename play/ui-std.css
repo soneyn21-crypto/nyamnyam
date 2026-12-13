@@ -11,7 +11,7 @@ html body #overlay #dialog:where(:not(.jokerchoice)) #battleDialogTitle{position
 html body #overlay #dialog #battleDialogTitle .stdX,html body #overlay #dialog .dialogDismiss{position:absolute!important;right:8px;top:50%;transform:translateY(-50%);margin:0!important}
 html body #overlay #dialog.battleSettingsMenu .dialogDismiss{top:6px;transform:none;z-index:3}
 html body #overlay #dialog .stdDupClose{display:none!important}
-html body #collectionLab .collectionFooter button:last-child:not(:first-child){display:none!important}
+/* 도감 아래 중복 '닫기' 숨김 규칙은 card-fit이 그 버튼을 없앤 뒤로 무료 토큰·뽑기 버튼을 가렸으므로 제거(헤더 × 가 닫기). */
 html body #cinemaTheater > header{background:#314B40!important;border-bottom:1.5px solid #BCA57E;padding:4px 10px 4px 16px!important;margin:-1em -1em 10px!important}
 html body #cinemaTheater > header h2{color:#F3E8D5!important;font:normal 22px Kitchen,sans-serif!important;flex:1;text-align:center}
 html body #cinemaTheater{background:#F3E8D5!important;color:#49372D!important;border:1.5px solid #BCA57E!important;border-radius:16px!important}
@@ -676,3 +676,6 @@ html body .wrap .layout .kitchen #slots .slot.slot>.food{
   height:min(72dvh,440px,calc(100dvh - 106px))!important
  }
 }
+/* 12/14 대표: 위쪽 길의 몬스터 머리가 잘림 → 필드 위쪽으로만 60px 넘쳐 보이게(좌우·아래는 그대로 자름) */
+html body #field{overflow:visible!important;clip-path:inset(-60px 0 0 0)}
+html body #field #enemies{z-index:6}

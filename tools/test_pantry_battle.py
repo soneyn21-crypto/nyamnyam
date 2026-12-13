@@ -19,7 +19,8 @@ with sync_playwright() as pw:
         p.tap('#guest')
     p.goto(url,timeout=45000)
     boot()
-    assert p.evaluate('M.length===18&&!RECIPE_LAB')
+    # codex/all-recipes(a3927b9): 지역 재료가 기본 판에도 들어와 재료 목록이 처음부터 74종이다.
+    assert p.evaluate('M.length===74&&!RECIPE_LAB')
     p.tap('#homeSettings')
     p.locator('#settingsSheet .settingsHelp summary').tap()
     p.tap('#pantryLaunch')
@@ -101,7 +102,8 @@ with sync_playwright() as pw:
     }"""))
     p.goto(url,timeout=45000)
     boot()
-    assert p.evaluate('M.length===18&&!RECIPE_LAB')
+    # codex/all-recipes(a3927b9): 지역 재료가 기본 판에도 들어와 재료 목록이 처음부터 74종이다.
+    assert p.evaluate('M.length===74&&!RECIPE_LAB')
     assert not errors,errors
     browser.close()
     print('PASS pantry launch, mobile presets, reload, solo deck, reroll, exchange, combat, normal mode')

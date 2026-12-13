@@ -187,6 +187,7 @@
   let lastBurst = 0;
   function handBurst(rn) {
     const lv = handLevel(rn); if (!lv) return;
+    if (typeof window.stdRankFx === 'function') { if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {} return; } // 12/13 대표: '좋은 패!' 같은 싸구려 문구 금지 — 족보 연출은 rankfx.js 프리미엄판만
     const now = performance.now(); if (now - lastBurst < 600) return; lastBurst = now;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const field = $('field'); if (!field) return;
@@ -215,18 +216,19 @@
     };
     window.step.stdCine = true;
   }
-  const sound = name => { try { if (typeof audioAllowed === 'function' && !audioAllowed()) return; const alt = { summon_rare: 'cutin', summon_mythic: 'cutinLegend', critical: 'impact', jackpot: 'impactLegend' }[name]; const a = new Audio(window.stdAssets?.sfx?.[alt] || ('../s/' + name + '.mp3')); a.volume = .8; a.play().catch(() => {}); } catch {} };
+  const sound = name => window.combatAudio?.play(({summon_rare:'cutin',summon_mythic:'legend'})[name]||name, name==='summon_mythic'||name==='jackpot'?7:4);
   function dangerOf(s) {
     try { const alive = s.enemies.filter(e => e.hp > 0); const lim = typeof defeatLimit === 'function' ? defeatLimit() : 100;
       return alive.length >= lim * .6 || alive.some(e => e.type === 'boss'); } catch { return false; }
   }
   // Measure a single sprite, not the entire atlas. Keep the rank badge on load failure.
-  function cinePortrait(box, art, rank) {
+  function cinePortrait(box, art, rank, fallback) {
     const badge = ['medal-purple', 'medal-gold', 'trophy', 'trophy-laurel'][rank];
     const image = new Image();
     image.alt = '';
     image.src = 'art/ui/icon-' + badge + '.webp';
     box.append(image);
+    if (!art) art = fallback?.() || '';
     if (!art) return;
     const template = document.createElement('template');
     template.innerHTML = art;
@@ -242,6 +244,10 @@
       if (!(side > 160) || !box.isConnected) return;
       box.style.setProperty('--native', side / Math.max(1, window.devicePixelRatio || 1) + 'px');
       box.replaceChildren(direct ? probe : piece);
+    };
+    probe.onerror = () => {
+      const alt = fallback?.();
+      if (alt && alt !== art && box.isConnected) { box.replaceChildren(); cinePortrait(box, alt, rank); }
     };
     probe.alt = '';
     probe.src = src;
@@ -260,7 +266,8 @@
       '<div class="cineBand"><div class="cineArt"></div></div>' +
       '<div class="cineText"><b></b><em></em></div><i class="cineFlash"></i><i class="cineRing"></i>';
     el.dataset.rank = rank;
-    cinePortrait(el.querySelector('.cineArt'), art, rank);
+    // main s63: 그림이 아직 안 받아졌으면 기다렸다가 띄우고(배지 유지), 못 받으면 dishArt 대체 그림.
+    cinePortrait(el.querySelector('.cineArt'), art, rank, () => { try { return u && r && typeof dishArt === 'function' ? dishArt(r) : ''; } catch { return ''; } });
     const band = el.querySelector('.cineBand');
     for (let i = 0; i < 9 + rank * 4; i++) {
       const spark = document.createElement('i');

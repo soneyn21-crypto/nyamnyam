@@ -5,6 +5,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const portraitAudio=matchMedia('(orientation:portrait)');
 function audioAllowed(){return audible&&!document.hidden}
 function cancelSceneAudio(){
+  globalThis.combatAudio?.stop();
   confirmationSerial++;
   silenceReels();stopConfirmations();vibrateSafe(0);
 }
@@ -72,7 +73,7 @@ function pulse(pattern){
 function scoreReels(stops,level,hit){
   if(!audioAllowed()||!audio)return;
   reelBus=audio.createGain();
-  reelBus.connect(audio.destination);
+  reelBus.connect(globalThis.combatAudio?.output()||audio.destination);
   if(!reelNoise){
     reelNoise=audio.createBuffer(1,Math.ceil(audio.sampleRate*.045),audio.sampleRate);
     const data=reelNoise.getChannelData(0);
@@ -118,6 +119,11 @@ function scoreReels(stops,level,hit){
     voice(ms+5,[523,587,659,784,880][i],.098,.047);
   });
   if(level<=0)return;
+  if(level>=5&&globalThis.combatAudio){
+    const owner=reelBus;
+    setTimeout(()=>{if(owner===reelBus)globalThis.combatAudio.play('rank',level)},hit);
+    return;
+  }
   if(level>=3){
     const finish=hit+[0,0,0,178,225,290,365][level];
     voice(finish,245,.29,.12,'triangle',82);
@@ -159,7 +165,7 @@ function scoreReels(stops,level,hit){
 }
 // Session-only, opt-in original eight-bar kitchen march in D Dorian.
 // A short look-ahead keeps the beat on the audio clock, without a frame loop.
-let musicWanted=false, musicTimer=null, musicMix=null, musicStep=0, nextBeat=0;
+let musicWanted=true, musicTimer=null, musicMix=null, musicStep=0, nextBeat=0;
 const musicSources=new Set();
 const kitchenBars=[
   [38,45,53,[62,0,65,67,69,0,72,69]],
@@ -222,7 +228,7 @@ function playBarStep(step,t){
 }
 function syncBattleMusic(){
   clearTimeout(musicTimer);musicTimer=null;
-  if(!musicWanted||!audible||document.hidden){stopBattleMusic();return}
+  if(globalThis.stdMusic||!musicWanted||!audible||document.hidden){stopBattleMusic();return}
   const inBattle=document.getElementById('homeScreen')?.hidden &&
     !paused&&!ended&&!modal;
   if(!inBattle||!audio||audio.state!=='running')stopBattleMusic();
@@ -364,7 +370,7 @@ document.getElementById('soundToggle').onclick=e=>{
   audible=!audible;
   e.currentTarget.textContent=audible?'소리 켬':'소리 끔';
   if(audible)armReels();
-  else {confirmationSerial++;muteReelBus();stopConfirmations();vibrateSafe(0);pulseUntil=0;audio?.suspend().catch(()=>{})}
+  else {globalThis.combatAudio?.stop();confirmationSerial++;muteReelBus();stopConfirmations();vibrateSafe(0);pulseUntil=0;audio?.suspend().catch(()=>{})}
   syncBattleMusic();
 };
 // A continuous, outcome-independent strip. No decoy stops or extra RNG calls.
@@ -599,7 +605,7 @@ function combatImpactSound(boss){
   o.frequency.exponentialRampToValueAtTime(boss?52:78,t+.10);
   g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(boss?.048:.032,t+.007);
   g.gain.exponentialRampToValueAtTime(.001,t+.115);
-  o.connect(g).connect(audio.destination);
+  o.connect(g).connect(globalThis.combatAudio?.output()||audio.destination);
   o.onended=()=>{confirmations.delete(o);o.disconnect();g.disconnect()};
   o.start(t);o.stop(t+.12);confirmations.add(o);
  }catch{}
@@ -615,7 +621,7 @@ function chime(hz,length,tactile=12,endHz=hz){
     g.gain.setValueAtTime(.001,t);
     g.gain.exponentialRampToValueAtTime(.065,t+.009);
     g.gain.exponentialRampToValueAtTime(.001,t+length);
-    o.connect(g).connect(audio.destination);
+    o.connect(g).connect(globalThis.combatAudio?.output()||audio.destination);
     o.onended=()=>{confirmations.delete(o);o.disconnect();g.disconnect()};
     o.start(t);o.stop(t+length);confirmations.add(o);
   }catch{/* Sound is optional. */}
