@@ -7,12 +7,12 @@
    - cutin.<유닛id>   → 역전 컷인 전용 원화 */
 (()=>{
  'use strict';
- const A=window.stdAssets={map:{},music:{},sfx:{},cutin:{},mythic:{},pixel:{},intro:{},ready:false};
+ const A=window.stdAssets={map:{},music:{},sfx:{},cutin:{},mythic:{},pixel:{},intro:{},boss:{},ready:false};
  /* 픽셀 스프라이트는 선명 표시(정수배)만 허용: .stdPixel 클래스가 붙은 그림은 image-rendering:pixelated */
  {const st=document.createElement('style');st.textContent='.stdPixel,.stdPixel img{image-rendering:pixelated;image-rendering:crisp-edges}';document.head.append(st)}
  fetch('assets.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||typeof j!=='object')return;
-  for(const k of ['map','music','sfx','cutin','mythic','pixel','intro'])if(j[k]&&typeof j[k]==='object')A[k]=j[k];
+  for(const k of ['map','music','sfx','cutin','mythic','pixel','intro','boss'])if(j[k]&&typeof j[k]==='object')A[k]=j[k];
   A.ready=true;
   const css=[];
   for(const [id,m] of Object.entries(A.map)){
