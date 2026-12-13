@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     p=b.new_page(viewport=dict(width=844,height=390),has_touch=True,reduced_motion='reduce')
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
-    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on')")
     def shot(name):
         if len(sys.argv)>2:
             p.screenshot(path=Path(sys.argv[2])/f'{name}.png')
