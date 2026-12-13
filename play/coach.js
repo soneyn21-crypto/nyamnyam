@@ -21,23 +21,29 @@
   ['전투 체험','조커 효과가 켜졌어요. 이제 진짜 전투예요!','셰프님은 <b>재료 받기 → 요리 → 합성</b>을 반복해서 요리몬을 키우면 돼요. 공격은 요리몬이 알아서 해요.',null,'적이 <b>100마리</b> 쌓이기 전에 계속 잡아 나가요.']
  ];
  const SLIDES=[
-  ['어서 오세요, 셰프님!','반가워요! 지금부터 <b>냠냠 포커 디펜스</b> 하는 법을 차근차근 알려 드릴게요.<br>① 게임 소개 → ② 따라 하기 12단계 → ③ 편리한 기능 둘러보기 순서예요.','hello'],
+  ['어서 오세요, 셰프님!','반가워요! 지금부터 <b>냠냠 포커 디펜스</b> 하는 법을 차근차근 알려 드릴게요.<br>① 게임 소개 → ② 따라 하기 12단계 → ③ 1-1 실전(도우미와 함께) 순서예요.','hello'],
   ['적이 길을 빙글빙글 돌아요','길 위에 적이 계속 나와요. <b>100마리가 쌓이면 져요.</b>','mob'],
   ['코인으로 재료 카드를 받아요','오른쪽 위 <b>금화가 코인</b>이에요. 코인으로 재료 카드 5장을 받아요.<br>적을 잡으면 코인이 다시 생겨요.','food'],
   ['포커처럼 짝을 맞춰요','<b>같은 재료가 많을수록</b> 좋은 짝(족보)이에요.<br>마음에 드는 카드는 눌러서 고정하고 나머지만 다시 돌려요.','food2'],
   ['요리하면 요리몬이 나와요','재료로 요리를 하면 <b>요리몬</b>이 전장에 나와서<br><b>알아서</b> 적을 공격해요.','unit'],
-  ['합치면 더 강해져요','같은 요리몬 두 마리를 <b>합성</b>하면 더 강해져요.<br>특별한 조합으로는 <b>신수</b>도 부를 수 있어요!','guardian'],
+  ['합치면 더 강해져요','같은 요리몬 두 마리를 <b>합성</b>하면 더 강해져요.<br>특별한 조합이면 든든한 <b>수호신</b>이 나와요!','guardian'],
+  ['조커와 영웅이 도와줘요','전투 중에 <b>조커 카드</b>를 골라 코인·공격을 더 얻고,<br>데려온 <b>영웅</b>의 기술로 위기를 뒤집어요.','joker'],
   ['보스까지 막으면 승리!','3분 동안 버티고 마지막 <b>보스</b>를 잡으면 이겨요.<br>지금부터 하나씩 같이 해 봐요!','boss']
  ];
  const art=k=>{
   const p=(n)=>'<i class="cvPiece" style="background-position:'+((n%5)*25)+'% '+(Math.floor(n/5)*25)+'%"></i>';
   if(k==='hello')return '<i class="cvGuard big" style="background-position:100% 0%"></i>';
-  if(k==='mob')return '<i class="cvMob" style="background-position:0% 0%"></i><i class="cvMob" style="background-position:'+(3*100/14)+'% 0%"></i><i class="cvMob" style="background-position:'+(6*100/14)+'% 0%"></i>';
+  const ms=(n,c)=>'<i class="cvMs'+(c?' '+c:'')+'" style="background-image:url(../b/ms_'+n+'.webp)"></i>';
+  if(k==='mob')return ms('aworm')+ms('bean')+ms('bdrag');
   if(k==='food')return p(1)+p(5)+p(8)+p(11)+p(3);
   if(k==='food2')return p(5)+p(5)+p(5)+p(8)+p(8);
   if(k==='unit')return '<i class="cvGuard" style="background-position:0% 0%"></i>';
   if(k==='guardian')return '<i class="cvGuard" style="background-position:0% 0%"></i><i class="cvGuard" style="background-position:0% 33.33%"></i><i class="cvGuard" style="background-position:0% 66.66%"></i><i class="cvGuard" style="background-position:0% 100%"></i>';
-  return '<i class="cvMob big" style="background-position:'+(12*100/14)+'% 0%"></i>';
+  if(k==='joker')return '<i class="cvJoker"></i><i class="cvGuard big" style="background-position:100% 0%"></i>';
+  // 보스 전용 원화(GPT 주문 369~)가 들어오면 assets.json의 intro.boss로 자동 교체
+  const bossArt=window.stdAssets?.intro?.boss;
+  if(bossArt)return '<span class="cvBoss"><img src="'+bossArt+'" alt=""><b>BOSS</b></span>';
+  return ms('bean','minion')+'<span class="cvBoss">'+ms('wshark')+'<b>BOSS</b></span>'+ms('cat','minion');
  };
  function intro(done){
   const d=document.createElement('dialog');d.className='coachIntro';let i=0;
@@ -104,7 +110,7 @@
   Object.assign(ring.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
   const NEWQ={1:'#slots',2:'#field',3:'#slots',9:'#slots'};const coin=step===0?document.getElementById('coins')?.parentElement:(!inModal&&NEWQ[step]?document.querySelector(NEWQ[step]):null);
   ring2.dataset.label=step===0?'코인':'방금 생긴 것';
-  if(coin){const c=coin.getBoundingClientRect();ring2.hidden=false;Object.assign(ring2.style,{left:(c.left-4)+'px',top:(c.top-4)+'px',width:(c.width+8)+'px',height:(c.height+8)+'px'})}else ring2.hidden=true;
+  if(coin){const c=coin.getBoundingClientRect();ring2.hidden=false;ring2.dataset.pos=c.top<20?'below':'';Object.assign(ring2.style,{left:(c.left-4)+'px',top:(c.top-4)+'px',width:(c.width+8)+'px',height:(c.height+8)+'px'})}else ring2.hidden=true;
   const bw=Math.min(innerWidth>900?440:380,innerWidth-16);bub.style.width=bw+'px';const bh=bub.offsetHeight||110;
   const arrow=bub.querySelector('.coachArrow');arrow.style.top='';arrow.style.left='';
   // 누를 곳(빛나는 칸)과 '방금 생긴 것'(초록 칸)을 가리지 않는 자리를 고른다: 아래·위·왼쪽·오른쪽
@@ -125,15 +131,21 @@
  }
  setInterval(tick,120);addEventListener('resize',tick);
 
- // 튜토리얼이 처음 시작될 때 소개 카드 먼저
- let introShown=false;
+ // 튜토리얼을 시작할 때마다(다시 보기 포함) 게임 소개 카드부터 — 건너뛰기 가능
+ let introShown=false,wasPractice=false;
+ let introAt=-1e9;// 같은 시작 동작에서 두 번 튀는 클릭은 무시
+ document.addEventListener('click',e=>{if(e.target.closest?.('#tutorialStart'))setTimeout(()=>{try{if(tutorialActive&&(tutorialStep|0)===0&&performance.now()-introAt>2000&&!document.querySelector('dialog.coachIntro[open]'))introShown=false}catch{}},50)});
  setInterval(()=>{
-  if(introShown||!document.body.dataset.practice)return;
-  let seen=false;try{seen=localStorage.getItem(INTRO)==='done'}catch{}
-  if(seen||navigator.webdriver){introShown=true;return}
+  let on=false;try{on=!!tutorialActive}catch{}
+  if(!on){wasPractice=false;introShown=false;return}
+  if(!document.body.dataset.practice)return;
+  if(!wasPractice){wasPractice=true;introShown=false}
+  if(introShown)return;
+  let step=0;try{step=tutorialStep|0}catch{}
+  if(step>0||(navigator.webdriver&&!window.stdIntroInTest)){introShown=true;return}
   const home=document.getElementById('homeScreen');
   if((home&&!home.hidden)||document.querySelector('dialog[open]'))return;// 전장이 보이고 다른 창이 없을 때
-  introShown=true;intro();
+  introShown=true;introAt=performance.now();intro();
  },300);
 
  // 따라 하기를 마친 뒤 첫 실전에서 편리한 기능 둘러보기 (한 번만, [다음]으로 넘김)

@@ -498,3 +498,13 @@ html body .coachLayer .coachBubble .coachSub{color:#2f5a3a!important;font-weight
 @media (max-height:420px){html body .coachLayer .coachBubble{padding:7px 11px 9px!important}html body .coachLayer .coachBubble .coachMain{font-size:15px!important}html body .coachLayer .coachBubble .coachWhy{padding:4px 7px;margin-bottom:4px}}
 .coachArrow[data-dir="left"]{right:100%;border-right-color:#ffd54a}
 .coachArrow[data-dir="right"]{left:100%;border-left-color:#ffd54a}
+.coachRing2[data-pos="below"]::after{top:auto;bottom:-13px}
+.coachIntro .cvJoker{display:inline-block;width:clamp(44px,13dvh,70px);aspect-ratio:7/12;border-radius:6px;border:2px solid #BCA57E;background:url(logo.webp) center/80% no-repeat,radial-gradient(circle,#2c3e63,#121a2c);box-shadow:0 0 10px rgba(255,213,74,.6);transform:rotate(-8deg);margin-right:6px}
+/* 소개 카드: 원본 고해상도 몬스터(b/ms_*, 3x3 시트 첫 칸) */
+.coachIntro .cvMs{display:inline-block;width:clamp(48px,14dvh,80px);aspect-ratio:1;background:no-repeat 0 0/300% 300%}
+.coachIntro .cvMs.minion{width:clamp(38px,10dvh,58px);opacity:.92;align-self:flex-end}
+.coachIntro .cvBoss{position:relative;display:inline-grid;place-items:center;margin:0 6px;filter:drop-shadow(0 0 10px rgba(255,70,40,.75)) drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:cvBossBob 1.6s ease-in-out infinite}
+.coachIntro .cvBoss .cvMs,.coachIntro .cvBoss img{width:clamp(80px,24dvh,136px)!important;height:auto;aspect-ratio:1}
+.coachIntro .cvBoss b{position:absolute;top:-4px;left:50%;translate:-50% 0;padding:1px 9px;border-radius:8px;background:linear-gradient(#e2412c,#9b1d12);border:2px solid #ffd54a;color:#fff;font:900 clamp(11px,2.8dvh,14px)/1.2 Kitchen,sans-serif;letter-spacing:.08em}
+@keyframes cvBossBob{50%{translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){.coachIntro .cvBoss{animation:none}}
