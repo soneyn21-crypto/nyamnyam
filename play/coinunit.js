@@ -2,7 +2,6 @@
 (()=>{
  const K=100,seen=new WeakMap();
  const f=n=>(Math.round(Number(String(n).replace(/,/g,''))*K)).toLocaleString('ko-KR');
- const BTN=/^(재료 받기|다시 돌리기|재료 교환) · (\d+)/;
  const conv=t=>t
   .replace(/코인 (\d[\d,]*)개(당)?/g,(m,n,d)=>f(n)+'코인'+(d||''))
   .replace(/(\d[\d,]*)(\s?)코인/g,(m,n)=>f(n)+'코인')
@@ -11,12 +10,9 @@
   if(seen.get(node)===node.data)return;
   const p=node.parentElement;if(!p||p.closest('script,style,textarea,input,[data-no-coinunit]'))return;
   let t=node.data,o=t;
-  if(p.id==='coins'&&/^\d+$/.test(t.trim()))t=f(t.trim());
-  else{
-   const b=p.closest('#roll,#reroll,#exchange');
-   if(b&&BTN.test(t))t=t.replace(BTN,(m,a,n)=>a+' · '+f(n));
-   if(/코인/.test(t))t=conv(t);
-  }
+  if((p.id==='coins'||p.classList.contains('stdCost'))&&/^\d+$/.test(t.trim()))t=f(t.trim());
+  else if(p.closest('#quickDraw')&&/·\s*\d+\s*$/.test(t))t=t.replace(/(·\s*)(\d+)(\s*)$/,(m,a,n,b)=>a+f(n)+b);
+  else if(/코인/.test(t))t=conv(t);
   if(t!==o)node.data=t;
   seen.set(node,node.data);
  };

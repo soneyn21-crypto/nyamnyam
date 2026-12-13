@@ -578,6 +578,7 @@ function revealHand(){
     if(document.hidden||player!==owner||!(player.hand===h||(!player.hand&&owner.cooks>cooks)))return;
     pulse([0,9,[8,55,9],19,[13,65,18],[15,42,23],[22,48,30]][level]);
     announceRank(level,hand,still);
+    try{window.stdRankFx?.(rankKey(hand),still)}catch{}
     // Use just one extra surface per hand. Keep the compact stamp in all modes.
     if(typeof enhancedFeedback==='function'&&enhancedFeedback()){
       if(level>=4)celebrateActualRank(hand,still,bonus);
