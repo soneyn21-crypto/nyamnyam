@@ -44,5 +44,25 @@ with sync_playwright() as pw:
         else:
             page.wait_for_function("$('grid').classList.contains('aura-paused')")
             assert page.evaluate("$('unitAura').hidden")
+        # Exercise the real loss transition, including the visible counter.
+        page.evaluate("""()=>{
+          const s=player;
+          s.nextSpawn=Infinity;s.chef=null;
+          s.stdPotUsed=1; // Isolate the free revive from optional inventory items.
+          if(defeatLimit()!==300||overflow(299)||!overflow(300))throw Error('defeat threshold');
+          stdTurn.start();
+          // Reaching 300 consumes the free rescue once. After that the same limit ends the run.
+          for(const [count,remaining,status] of [[299,299,'live'],[300,180,'live'],[299,299,'live'],[300,300,'lost']]){
+            for(let i=s.enemies.length;i<count;i++)spawn(s,'normal');
+            for(const e of s.enemies)e.hp=e.max=1e12;
+            const before=s.time;
+            step(s,.1,false);
+            paintCombatCounters(s);
+            if(s.time<=before||s.enemies.length!==remaining||$('count').textContent!==remaining+' / 300'
+               ||s.status!==status){
+              throw Error(JSON.stringify([count,s.time,s.status,$('count').textContent]));
+            }
+          }
+        }""")
         page.close()
-    print("PASS crowd, damage recycling and aura")
+    print("PASS crowd, damage recycling, aura and 299/300 defeat boundary")

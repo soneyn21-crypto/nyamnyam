@@ -119,7 +119,7 @@ function paintEnemyMotion(s,fraction){
 // Dense waves share one canvas. Bosses retain the full DOM animation and hit cues.
 const crowdLayer=document.createElement('canvas'),crowdArt=new Map(),crowdPool=[];
 crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-const crowdContext=crowdLayer.getContext('2d');
+const crowdContext=crowdLayer.getContext('2d',{desynchronized:true});
 const thumbnails=new WeakMap();
 function crowdTile(img){
  if(!thumbnails.has(img)){

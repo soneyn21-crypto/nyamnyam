@@ -26,16 +26,17 @@ def benchmark(page,count):
       for(let i=0;i<count;i++){
         spawn(s,'normal');const e=s.enemies[i];e.hp=e.max=1e12;e.d=i/count;
       }
-      overflow=()=>false;
+      if(defeatLimit()!==300||overflow(count))throw Error('unexpected defeat limit');
       playing=true;paused=ended=modal=false;speed=preferredSpeed=3;render();stdTurn.start();
       const raf=()=>new Promise(resolve=>requestAnimationFrame(resolve));
       const warm=await raf();while(await raf()-warm<1200){}
       const start=await raf(),t=s.time;let now=start,n=0,auraFrames=0;
       const aura=document.getElementById('unitAura');
       while(now-start<6000){now=await raf();n++;if(aura&&!aura.hidden)auraFrames++}
-      if(speed!==3||s.time<=t||s.enemies.length!==count)throw Error([speed,s.time,t,s.enemies.length]);
+      if(speed!==3||s.status!=='live'||s.time<=t||s.enemies.length!==count)throw Error([speed,s.time,t,s.enemies.length]);
       const canvases=document.querySelectorAll('#enemies canvas:not([hidden])').length;
       const nodes=document.querySelectorAll('#enemies .enemy').length;
+      if(canvases!==1||nodes!==0||crowdSize!==count)throw Error('incomplete crowd batch');
       return {count,fps:n*1000/(now-start),seconds:s.time-t,canvases,nodes,auraFrames,frames:n};
     }""",count)
 
