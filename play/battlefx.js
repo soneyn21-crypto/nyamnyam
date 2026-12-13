@@ -43,7 +43,7 @@
   spicyNoodles:'fire',tteok:'fire',hiddenTteok:'fire',curry:'fire',pizza:'fire',bulgogi:'fire',tomatoSoup:'fire',pasta:'fire',
   friedEgg:'holy',eggRice:'holy',omelet:'holy',cheese:'holy',cheeseToast:'holy',pancake:'holy',ricecake:'holy',pudding:'holy',flatbread:'holy',
   trufflePasta:'magic',truffleRoast:'magic',risotto:'magic',gratin:'magic',
-  steak:'earth',grilledTteok:'earth',riceBowl:'earth',curryStew:'earth',onion:'earth',
+  steak:'earth',grilledTteok:'fire',riceBowl:'nature',curryStew:'earth',onion:'earth',
   gJelly:'magic',gTiger:'bolt',gDragon:'fire',gCloud:'holy'};
  const ROLE_EL={속사:'bolt',광역:'fire',감속:'ice',보스:'holy',방깎:'magic',화력:'fire',경제:'holy',지원:'nature',기본:'nature'};
  const elOf=u=>EL[UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature'];
@@ -141,6 +141,18 @@
   const ts=[setTimeout(()=>set(2),t1),setTimeout(()=>set(3),t2),setTimeout(()=>{ov.remove();pc.style.visibility=vis},t3)];
   ov.dataset.t=ts.join(',');return true;
  }
+ // 2026-12-13: 전사형 이상(G3+) 명중 때 속성별 베기 궤적(Arena sl-*.webp)을 겹친다. 대표 참고 영상(검기 스킬) 반영.
+ const SLASH={blade:'cross-gold',spear:'thrust-orange',fire:'rise-fire',ice:'crescent-ice',bolt:'arc-bolt',nature:'whirl-green',
+  earth:'smash-gold',magic:'shadow-purple',holy:'holy-cross',water:'sweep-cyan'};
+ const SLASH_AR={'cross-gold':.78,'thrust-orange':.76,'rise-fire':1,'crescent-ice':.92,'arc-bolt':.91,'whirl-green':.75,'smash-gold':1,'shadow-purple':.93,'holy-cross':1.11,'sweep-cyan':.67,'claw-red':.86,'crescent-pink':.97};
+ function slashAt(u,x,y,ang){
+  if((u.grade||1)<3)return;const k=UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature';let img=SLASH[k];if(!img)return;
+  if(dish(u.id).role==='방깎'&&Math.random()<.5)img='claw-red';
+  const w=Math.round((u.grade>=6?92:70)*Math.min(1.3,(H||300)/300)),el=node('i','sl-'+img,w,Math.round(w*(SLASH_AR[img]||1)));if(!el)return;
+  const [a,b]=px(x,y),rot=img==='thrust-orange'?ang+180:(img==='rise-fire'||img==='smash-gold'||img==='holy-cross'||img==='whirl-green')?0:ang;
+  play(el,[{translate:a+'px '+b+'px',rotate:(rot-25)+'deg',scale:'.55',opacity:0},{offset:.18,opacity:1,scale:'1.05'},{offset:.55,opacity:.9,rotate:(rot+8)+'deg'},
+   {translate:a+'px '+b+'px',rotate:(rot+14)+'deg',scale:'1.18',opacity:0}],{duration:Math.max(220,420/Math.sqrt(sp())),easing:'ease-out'});
+ }
  // 발사체
  function shoot(i,u,target,leadMs){
   const cfg=ROLE[dish(u.id).role]||ROLE.기본,E=elOf(u);
@@ -154,7 +166,7 @@
   // 여기서는 몸 동작 + 맞은 자리의 속성 프레임 시트만 담당한다. 재료가 없는 요리몬만 속성 발사체를 쏜다.
   const wpn=weaponOf(u);
   const thrown=!wpn&&!!dish(u.id).need?.length&&typeof impactPrefs!=='undefined'&&impactPrefs.sprites!==false;
-  if(thrown){setTimeout(()=>{if(layer?.isConnected&&target.hp>=0)sheetBurst(E.hit,...pos(target.d),E.hs*grade*.8,Math.max(220,380/Math.sqrt(sp())))},wait+fly);return}
+  if(thrown){setTimeout(()=>{if(layer?.isConnected&&target.hp>=0){slashAt(u,...pos(target.d),ang);}if(layer?.isConnected&&target.hp>=0)sheetBurst(E.hit,...pos(target.d),E.hs*grade*.8,Math.max(220,380/Math.sqrt(sp())))},wait+fly);return}
   let el;
   let lob=E.lob,spin=E.spin;
   if(wpn){const [ar,sp_,lb]=WP[wpn],w=Math.round(58*grade*(u.grade>=6?1.25:1));el=node('i','wp-'+wpn,w,Math.round(w*ar));if(!el)return;lob=lb;spin=sp_}
@@ -166,7 +178,7 @@
   if(mid)frames.push(mid);
   frames.push({translate:bx+'px '+by+'px',rotate:(spin?720:(wpn?rot2:rot))+'deg',scale:'1',opacity:1});
   play(el,frames,{duration:fly,delay:wait,easing:lob?'linear':'cubic-bezier(.3,0,.7,1)'},()=>{
-   if(layer?.isConnected)sheetBurst(E.hit,tx,ty,E.hs*grade*.8,Math.max(220,380/Math.sqrt(sp())));
+   if(layer?.isConnected){slashAt(u,tx,ty,ang);sheetBurst(E.hit,tx,ty,E.hs*grade*.8,Math.max(220,380/Math.sqrt(sp())))}
   });
  }
  function pickTarget(s,i,u){

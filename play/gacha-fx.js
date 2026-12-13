@@ -112,10 +112,10 @@ dialog.gfx .gfxCard[data-f="N"]{--frame:url(art/joker-frame-0.webp)}
 dialog.gfx .gfxCard[data-f="R"]{--frame:url(art/joker-frame-2.webp)}
 dialog.gfx .gfxCard[data-f="SR"]{--frame:url(art/joker-frame-3.webp)}
 dialog.gfx .gfxCard[data-f="SSR"],dialog.gfx .gfxCard[data-f="UR"]{--frame:url(art/joker-frame-4.webp)}
-dialog.gfx .gfxFace em{position:absolute;left:50%;top:3.2%;translate:-50% 0;background:none;padding:0;color:#2a1a0c;font:900 clamp(9px,2.3dvh,14px)/1 Kitchen,sans-serif;white-space:nowrap;text-shadow:0 1px 0 #fff8}
+dialog.gfx .gfxFace em{position:absolute;left:50%;top:5.2%;translate:-50% 0;background:none;padding:0;color:#fff;font:900 clamp(12px,3.6dvh,22px)/1 Kitchen,sans-serif;white-space:nowrap;-webkit-text-stroke:3px #2a1a0c;paint-order:stroke fill;letter-spacing:.03em}
 dialog.gfx .gfxArt{position:absolute;left:14%;right:14%;top:12%;height:47%;width:auto;display:grid;place-items:center}
 dialog.gfx .gfxArt>*{width:100%!important;height:100%!important;background-size:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
-dialog.gfx .gfxFace strong{position:absolute;left:10%;right:10%;top:70%;height:22%;display:grid;place-items:center;color:#3a2412;font-size:clamp(10px,2.6dvh,15px)}
+dialog.gfx .gfxFace strong{position:absolute;left:10%;right:10%;top:70%;height:22%;display:grid;place-items:center;color:#3a2412;font-size:clamp(13px,4dvh,24px);font-weight:900;white-space:nowrap}
 dialog.gfx .gfxCard[data-f="UR"] .gfxFace{filter:drop-shadow(0 0 6px #fff) saturate(1.15)}
 dialog.gfx .gfxCard[data-f="UR"] .gfxFace::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,rgba(255,160,240,.35) 52%,transparent 66%) 0 0/250% 100%;mix-blend-mode:screen;animation:gfxShine 1.8s linear infinite;pointer-events:none}
 @keyframes gfxShine{to{background-position:-250% 0}}
