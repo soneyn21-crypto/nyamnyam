@@ -569,3 +569,23 @@ html body .lobProfileBtns button{white-space:nowrap!important;flex:1 1 0;min-wid
 html body dialog[open] button b,html body dialog[open] button strong{white-space:nowrap}
 /* 조커 등급 글씨: 리본 안 가운데(기기 글꼴이 아래로 처지는 문제) */
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .jokerTier{top:3.9%!important;height:6.4%!important;font-size:3.7cqh!important;line-height:1!important;align-content:center;padding-bottom:.9cqh!important}
+/* 조커 등급별 전용 틀(GPT): 일반 은 / 고급 청동·에메랄드 / 희귀 은청·사파이어·날개 / 영웅 자수정·왕관 / 전설 황금·루비·광배 */
+html body #overlay #dialog.jokerchoice{--jf1:url(art/joker-frame-1.webp);--jf2:url(art/joker-frame-2.webp);--jf3:url(art/joker-frame-3.webp);--jf4:url(art/joker-frame-4.webp)}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="1"] .jokerTier{color:#2c1c0c!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="2"] .jokerTier{color:#16223f!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="3"] .jokerTier{color:#2a1440!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"] .jokerTier{color:#4a2206!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="3"] .jokerTier,html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"] .jokerTier{top:7%!important}
+/* 전용 틀이 등급을 보여 주므로 바깥 색 테두리는 은은한 빛만 */
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="1"][data-joker-tier][data-joker-tier]{box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 12px rgba(90,220,150,.45)!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="2"][data-joker-tier][data-joker-tier]{box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 14px rgba(110,170,255,.55)!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="3"][data-joker-tier][data-joker-tier]{box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 18px rgba(190,140,255,.65)!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"][data-joker-tier][data-joker-tier]{box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 26px rgba(255,200,60,.85)!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="3"] .jokerTier{top:9.3%!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"] .jokerTier{top:7.9%!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="3"][data-joker-tier][data-joker-tier] .jokerTier{top:7.3%!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"][data-joker-tier][data-joker-tier] .jokerTier{top:5.9%!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="3"][data-joker-tier][data-joker-tier] .jokerTier{top:7.9%!important;color:#2a1440!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"][data-joker-tier][data-joker-tier] .jokerTier{top:6.5%!important;color:#4a2206!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="1"][data-joker-tier][data-joker-tier] .jokerTier{color:#2c1c0c!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="2"][data-joker-tier][data-joker-tier] .jokerTier{color:#16223f!important}
