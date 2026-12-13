@@ -74,6 +74,7 @@ function foodEvolutionArt(id,grade,appearance='default'){
 }
 function strikeEvolutionActor(cell,dx,dy,id,grade){
  const sprite=cell.querySelector('.food .evoActor');if(!sprite?.animate)return null;
+ if(globalThis.summonCine?.eligible({id,grade}))return summonCine.strike(sprite,dx,dy,id,grade);
  const norm=Math.hypot(dx,dy)||1,x=dx/norm,y=dy/norm,side=dx<0?-1:1;
  const sign=id==='grilledFish'&&grade<3?-side:side;
  const frame=(offset,reach,lift,rotation,sx,sy)=>({offset,transformOrigin:'50% 70%',transform:'translate('+x*reach+'%,'+(y*reach-lift)+'%) scaleX('+sign+') rotate('+rotation*side+'deg) scale('+sx+','+sy+')'});
@@ -111,7 +112,7 @@ function strikeEvolutionActor(cell,dx,dy,id,grade){
 function summonedArt(r,grade){
  const evo=foodEvolutionArt(r.id,grade);if(evo)return evo;
  const f=actorFrames.get(r.id);
- if(!f)return battleDishArt(r);
+ if(!f)return globalThis.summonCine?.fallbackArt(r.id,grade)||battleDishArt(r);
  const form=grade>=3?3:2;
  warmStrike(f.sheet+form);
  return '<span class="piece dishArt cookedActor form'+form+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(actor-'+f.sheet+form+'.webp);background-repeat:no-repeat;background-size:'+f.n*100+'% '+f.n*100+'%;background-position:'+f.x+'% '+f.y+'%"></span>';
@@ -172,6 +173,7 @@ function warmStrike(key){
 }
 function strikeActor(cell,dx,dy,role,id,grade){
  // 12/14: 새 r07/r08 진화 그림을 쓰는 요리몬은 예전 쿵푸 strike-*.webp 아틀라스로 바뀌면 안 된다 → 그림 교체 없이 진화 그림 그대로 돌진
+ if(grade>=5&&cell.querySelector('.food .evoActor'))return strikeEvolutionActor(cell,dx,dy,id,grade);
  if(Object.hasOwn(foodEvolutionHQ07,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  if(Object.hasOwn(foodEvolutionFrames,id)||Object.hasOwn(foodEvolutionSolo,id)||Object.hasOwn(foodEvolutionR05,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  const frame=actorFrames.get(id);
