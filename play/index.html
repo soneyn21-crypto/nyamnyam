@@ -3098,15 +3098,9 @@ const still=!impactPrefs.jokerReveal||matchMedia('(prefers-reduced-motion:reduce
 const intro=root.querySelector('.jokerIntro');
 let armed=false,committed=false;
 const commits=cards.map(card=>card.onclick);
-intro.textContent='조커가 나타났다… 카드를 나눠주는 중';
+intro.textContent='카드를 나눠주는 중';
 cards.forEach((card,i)=>{
  const info=JOKER_CATALOG[offer.choices[i].id],tier=info.tier;card.dataset.jokerId=info.id;attachTarotArt(card,info);card.dataset.jokerTier=String(tier);card.disabled=true;card.setAttribute('aria-pressed','false');
- if(!still){card.style.opacity='0';setTimeout(()=>{if(!valid())return;card.style.opacity='1';if(i===3)intro.textContent='로키의 장난! 특별 카드 한 장 더';eventAccent(card,[{transform:'translateY(-18px) perspective(700px) rotateY(-85deg)',opacity:0},{offset:.7,transform:'perspective(700px) rotateY(8deg)',opacity:1},{transform:'none',opacity:1}],340);if(tier===4){
-    const art=card.querySelector('.tarotMedallion');
-    eventAccent(art,[{transform:'scale(.8)'},{transform:'scale(1.12)',boxShadow:'0 0 12px #ffda75'},{transform:'scale(1)'}],420);
-    if(typeof chime==='function')chime(info.revealHz,.22,0,1318);
-   }else if(typeof chime==='function')chime(info.revealHz,.12,0)
-  },100+i*155)}
  const waves=info.duration?jokerEnd(player,info)-jokerRound(player)+1:0;
  const prefix=waves?(waves===1?'이번 웨이브':waves+'웨이브'):'';
  const detail=(prefix?prefix+' · ':'')+info.desc;
@@ -3135,7 +3129,7 @@ cards.forEach((card,i)=>{
  };
 });
 const unlock=()=>{if(!valid())return;armed=true;cards.forEach(card=>card.disabled=false);intro.textContent=cards.length===4?'로키의 장난! 4장 중 한 장을 누르면 즉시 적용됩니다.':'한 장을 누르면 즉시 적용됩니다.'};
-if(still)unlock();else setTimeout(unlock,100+(cards.length-1)*155+350);
+if(still||!window.stdJokerFx)unlock();else window.stdJokerFx(cards,unlock);
 const utility=document.createElement('div');utility.className='jokerUtilitiesR07';root.append(utility);
 if(player.chef?.id==='loki'&&!player.chef.lokiUsed){
  const button=document.createElement('button');button.type='button';
