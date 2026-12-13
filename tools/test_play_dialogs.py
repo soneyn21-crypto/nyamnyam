@@ -35,7 +35,9 @@ def verify(page, w, h):
             const items = [...d.querySelectorAll('.options button')];
             const size = (n,sel) => parseFloat(getComputedStyle(n.querySelector(sel)).fontSize);
             return d.scrollHeight <= d.clientHeight + 1 &&
-                d.querySelector('.jokerIntro').textContent === player.offer.choices[1].desc &&
+                // 지속형 조커는 '이번 웨이브 · ' 같은 기간 앞말을 붙여 보여 준다(aria-description과 같은 글).
+                d.querySelector('.jokerIntro').textContent === items[1].getAttribute('aria-description') &&
+                d.querySelector('.jokerIntro').textContent.endsWith(player.offer.choices[1].desc) &&
                 items.every(n => n.offsetTop === items[0].offsetTop &&
                     size(n,'.jokerTier') >= 15 && size(n,'b') >= 16 &&
                     size(n,'.jokerKeyword') >= 13 && n.scrollWidth <= n.clientWidth + 1);
@@ -51,6 +53,8 @@ if __name__ == '__main__':
         browser = p.chromium.launch(executable_path=shutil.which('chromium'))
         page = browser.new_page(has_touch=True, reduced_motion='reduce')
         page.set_default_timeout(4000)
+        # 크기마다 새 전투를 연다: '현재 전투를 종료하고 새 게임을 시작할까요?' 확인을 수락해야 beginGame이 판을 새로 만든다.
+        page.on('dialog', lambda d: d.accept())
         page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
         page.goto(URL)
         page.wait_for_selector('#boot', state='detached')

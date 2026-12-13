@@ -46,19 +46,19 @@
  const store=document.getElementById('store');
  const panel=document.createElement('dialog');
  panel.id='terrace';panel.setAttribute('aria-labelledby','terraceTitle');
- panel.innerHTML=`<header><h2 id="terraceTitle">레스토랑 테마</h2><button id="themeCancel">닫기</button></header>
+ panel.innerHTML=`<header><h2 id="terraceTitle">테마</h2><button id="themeCancel" aria-label="테마 창 닫기">닫기</button></header>
  <div class="themeBody">
  <div class="themeExample">
  <div class="themeScene"><span>전장 조명</span></div>
  <div class="themeMenu"><b>오늘의 메뉴</b><span>재료 받기</span><span>조커</span></div>
  </div>
  <div class="themeChoices">
- <label>변경 범위<select id="themeScope"><option value="both">전장 + 화면</option><option value="map">전장 조명만</option><option value="ui">화면 색상만</option></select></label>
+ <label>적용할 곳<select id="themeScope"><option value="both">전장 + 화면</option><option value="map">전장 조명만</option><option value="ui">화면 색상만</option></select></label>
  <div id="themeList"></div>
- <p>보유한 맵 스킨만 적용돼요 · 기존 맵 경로와 능력치는 그대로예요.</p>
+ <p>보유한 맵 스킨만 적용돼요 · 맵 경로와 능력치는 그대로예요.</p>
  </div></div>
  <div id="themeStatus" role="status"></div>
- <footer><button id="themeReset">기본 복원</button><button id="themeWear">적용하기</button></footer>`;
+ <footer><button id="themeReset">기본으로</button><button id="themeWear">적용</button></footer>`;
  document.body.append(panel);
  const get=id=>panel.querySelector('#'+id);
  const open=document.createElement('button');
@@ -66,7 +66,7 @@
  store.querySelector('.sheetHead').append(open);
  // Keep portrait commerce independent of a paused match and its modal dialogs.
  const browse=document.createElement('button');
- browse.id='portraitStore';browse.textContent='테마와 체험 상점 보기';
+ browse.id='portraitStore';browse.textContent='상점 열기';
  browse.onclick=()=>{if(!document.getElementById('homeScreen').hidden&&!document.querySelector('dialog[open]'))document.getElementById('shopOpen').click()};
  document.getElementById('rotateNotice').append(browse);
  let draft;
@@ -80,7 +80,7 @@
   const changed=draft.ui!==equipped.ui||draft.map!==equipped.map,locked=!owned.has(draft.ui.id)||!owned.has(draft.map.id);
   for(const button of get('themeList').children)button.dataset.locked=String(!owned.has(button.dataset.theme));
   get('themeWear').disabled=!changed||locked;
-  get('themeStatus').textContent=locked?'미리보기 · 상점 스킨 탭에서 구매하면 적용할 수 있어요':(changed?'미리보기':'적용 중')+' · 전장 '+draft.map.name+' / 화면 '+draft.ui.name;
+  get('themeStatus').textContent=locked?'미리보기 · 상점 > 스킨에서 구매하면 적용할 수 있어요':(changed?'미리보기':'적용 중')+' · 전장 '+draft.map.name+' / 화면 '+draft.ui.name;
  }
  for(const theme of manifest){
   const b=document.createElement('button');

@@ -35,7 +35,7 @@
  $('fsAgain').onclick=()=>{endBox.hidden=true;showPick()};
 
  let G=null,raf=0,last=0,W=0,H=0;
- function showPick(){pick.hidden=false;$('fsBest').textContent=best()?'이 기기 최고 '+best().toLocaleString('ko-KR')+'점':'첫 도전!';info.textContent='연습용 · 전투·재화와 별개'}
+ function showPick(){pick.hidden=false;$('fsBest').textContent=best()?'이 기기 최고 '+best().toLocaleString('ko-KR')+'점':'첫 도전!';info.textContent='미니 게임 · 최고 기록에 도전해요'}
  function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0)}
  const U=()=>Math.min(W,H)/12;
  function say(text,cls,ms=1400){banner.textContent=text;banner.className='fsBanner '+(cls||'');banner.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>banner.hidden=true,ms)}

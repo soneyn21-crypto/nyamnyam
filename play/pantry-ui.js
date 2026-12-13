@@ -183,7 +183,7 @@ window.openPantryDeck = function () {
       '<div>만능 재료 · 희귀 재료 필요 요리 '+rare.length+'종</div>'+
       '<div>'+badge('pot')+'특산 '+names(deck.regional)+' / 희귀 '+names(deck.rare)+'</div>'+
       summary(badge('wok')+'전체 요리',after)+
-      '<details><summary>'+badge('scale')+'룰렛 구성 · '+deck.ids.length+'종</summary>'+
+      '<details><summary>'+badge('scale')+'재료 구성 · '+deck.ids.length+'종</summary>'+
       ['common','selected','regional','rare'].map((k,i)=>['기본','선택','특산','희귀'][i]+' '+Math.round(deck[k].reduce((n,id)=>n+deck.probabilities[id],0)*100)+'% · '+names(deck[k])).join('<br>')+
       '<br>'+badge('whisk')+'기본 제공 '+items.filter(a=>a.seasoning).map(a=>'<span class="pdBadge">'+ingredientArt(Number(a.id.slice(3)))+'</span>'+esc(a.name)).join(' ')+'</details>';
     const goal=pantryGoalRecipe(deck);

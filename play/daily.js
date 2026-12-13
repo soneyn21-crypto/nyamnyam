@@ -81,18 +81,18 @@
    ATT.forEach((r,i)=>{
     const c=document.createElement('div');c.className='attDay'+(r.big?' big':'');
     c.dataset.state=i<n?'got':i===n&&ready?'now':'later';
-    c.innerHTML='<small>'+(i+1)+'일차</small><b></b><i aria-hidden="true">✓</i>';c.querySelector('b').textContent=r.label;c.querySelector('b').before(rewardIcons(r));
+    c.innerHTML='<small>'+(i+1)+'일</small><b></b><i aria-hidden="true">✓</i>';c.querySelector('b').textContent=r.label;c.querySelector('b').before(rewardIcons(r));
     grid.append(c);
    });
    const p=document.createElement('p');p.className='attNote';p.textContent=ready?'오늘 보상을 받아 가세요! 7일을 채우면 큰 보상이 기다려요.':'오늘 출석 완료! 내일 또 와 주세요.';
-   const go=document.createElement('button');go.type='button';go.className='stdGradeGo';go.textContent=ready?'오늘 보상 받기':'받기 완료';go.disabled=!ready;
+   const go=document.createElement('button');go.type='button';go.className='stdGradeGo';go.textContent=ready?'보상 받기':'오늘 출석 완료';go.classList.add('primary');go.disabled=!ready;
    go.onclick=()=>{if(!attReady())return;const r=ATT[S.att.n%7];grant(r);S.att.n++;S.att.last=today();save();try{navigator.vibrate?.(30)}catch{}toast(rewardText(r)+' 받았어요!');d.close()};
    d.append(grid,p,go);
   });
  }
  let msTab='daily';
  function tabs(d){const t=document.createElement('div');t.className='msTabs';for(const [k,n] of [['daily','일일'],['weekly','주간'],['ach','업적']]){const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(msTab===k));const dot=(k==='daily'&&(MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id)))))||(k==='weekly'&&WEEKLY.some(m=>wdone(m)&&!S.wgot.includes(m.id)))||(k==='ach'&&ACH.some(achReady));if(dot)b.classList.add('hasDot');b.onclick=()=>{msTab=k;d.close();openMissions()};t.append(b)}d.append(t)}
- function row(reward,name,sub,pct,state,label,fn){const r=document.createElement('div');r.className='msRow';r.dataset.state=state;r.innerHTML='<div class="msInfo"><b></b><small></small><span class="msBar"><i style="width:'+Math.round(pct*100)+'%"></i></span></div><button type="button"></button>';r.prepend(rewardIcons(reward));r.querySelector('b').textContent=name;r.querySelector('small').textContent=sub;const b=r.querySelector('button');b.textContent=label;b.disabled=state!=='ready';b.onclick=fn;return r}
+ function row(reward,name,sub,pct,state,label,fn){const r=document.createElement('div');r.className='msRow';r.dataset.state=state;const parts=String(sub).split(' · ');const count=parts.length>1?parts.pop():'';r.innerHTML='<div class="msInfo"><b></b><small></small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(pct*100)+'%"></i></span><em class="msCount"></em></span></div><button type="button"></button>';r.prepend(rewardIcons(reward));r.querySelector('b').textContent=name;r.querySelector('small').textContent=parts.join(' · ');r.querySelector('.msCount').textContent=count;const b=r.querySelector('button');b.textContent=label;b.disabled=state!=='ready';b.onclick=fn;return r}
  function openMissions(){
   load();
   if(msTab==='weekly')return sheet('주간 미션',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const m of WEEKLY){const v=S.wprog[m.id]||0,got=S.wgot.includes(m.id);list.append(row(m,m.name,rewardText(m)+' · '+v+'/'+m.need,v/m.need,got?'got':wdone(m)?'ready':'doing',got?'완료':wdone(m)?'받기':'진행 중',()=>{if(!wdone(m)||S.wgot.includes(m.id))return;grant(m);S.wgot.push(m.id);save();toast(rewardText(m)+' 받았어요!');d.close();openMissions()}))}const note=document.createElement('small');note.className='msNote';note.textContent='주간 미션은 매주 월요일에 새로 시작돼요.';d.append(list,note)});
@@ -102,15 +102,15 @@
    for(const m of MISSIONS){
     const row=document.createElement('div');row.className='msRow';const v=S.prog[m.id]||0,got=S.got.includes(m.id);
     row.dataset.state=got?'got':done(m)?'ready':'doing';
-    row.innerHTML='<div class="msInfo"><b></b><small></small><span class="msBar"><i style="width:'+Math.round(v/m.need*100)+'%"></i></span></div><button type="button"></button>';
-    row.querySelector('b').textContent=m.name;row.querySelector('small').textContent=rewardText(m)+' · '+v+'/'+m.need;
+    row.innerHTML='<div class="msInfo"><b></b><small></small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(v/m.need*100)+'%"></i></span><em class="msCount"></em></span></div><button type="button"></button>';
+    row.querySelector('b').textContent=m.name;row.querySelector('small').textContent=rewardText(m);row.querySelector('.msCount').textContent=v+'/'+m.need;
     const b=row.querySelector('button');b.textContent=got?'완료':done(m)?'받기':'진행 중';b.disabled=got||!done(m);
     b.onclick=()=>{if(!done(m)||S.got.includes(m.id))return;grant(m);S.got.push(m.id);save();toast(rewardText(m)+' 받았어요!');d.close();openMissions()};
     row.prepend(rewardIcons(m));list.append(row);
    }
    const allDone=MISSIONS.every(m=>S.got.includes(m.id));
    const bonus=document.createElement('div');bonus.className='msRow msBonus';bonus.dataset.state=S.allGot?'got':allDone?'ready':'doing';
-   bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>토큰 50 + 마일리지 20 · '+S.got.length+'/'+MISSIONS.length+'</small></div><button type="button"></button>';
+   bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>토큰 50 + 마일리지 20</small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(S.got.length/MISSIONS.length*100)+'%"></i></span><em class="msCount">'+S.got.length+'/'+MISSIONS.length+'</em></span></div><button type="button"></button>';
    bonus.prepend(rewardIcons(ALL_CLEAR));const bb=bonus.querySelector('button');bb.textContent=S.allGot?'완료':allDone?'받기':'진행 중';bb.disabled=S.allGot||!allDone;
    bb.onclick=()=>{if(S.allGot||!MISSIONS.every(m=>S.got.includes(m.id)))return;grant(ALL_CLEAR);S.allGot=true;save();wbump('w_daily');toast('보너스 받았어요!');d.close()};
    const claimable=MISSIONS.filter(m=>done(m)&&!S.got.includes(m.id));
@@ -125,7 +125,7 @@
  function mount(){
   const side=document.querySelector('.lobSide');if(!side||side.querySelector('#dailyAtt'))return;
   const mk=(id,text,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='lobDaily';b.innerHTML='<span></span><i class="stdDot" aria-hidden="true"></i>';b.querySelector('span').textContent=text;b.onclick=fn;side.prepend(b);return b};
-  mk('dailyMission','미션·업적',()=>{load();/* 받을 보상이 있는 탭부터 연다 */msTab=(MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id))))?'daily':WEEKLY.some(m=>wdone(m)&&!S.wgot.includes(m.id))?'weekly':ACH.some(achReady)?'ach':'daily';openMissions()});mk('dailyAtt','출석 보상',openAttendance);
+  mk('dailyMission','미션',()=>{load();/* 받을 보상이 있는 탭부터 연다 */msTab=(MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id))))?'daily':WEEKLY.some(m=>wdone(m)&&!S.wgot.includes(m.id))?'weekly':ACH.some(achReady)?'ach':'daily';openMissions()});mk('dailyAtt','출석 보상',openAttendance);
   paintDots();
  }
  function paintDots(){

@@ -52,10 +52,7 @@ def engine():
         ('elapsed=(day-1)*minutes;', '''const speed=plan==='trial'?(day===1?3:2):plan==='week'?(day<=7?3:2):plan;
      elapsed=(day-1)*minutes;'''),
         ('for(const speed of [1,2])', "for(const speed of [1,2,'trial','week',3])"),
-        ('equipment:Object.keys', '''deckReady:Number(Object.keys(cards.state.cards).length>=COLLECTION_DECK_LIMIT),
-         equipment:Object.keys'''),
         ('return {assumptions:{seed,', '''return {assumptions:{
-    deckReady:'fraction owning at least '+COLLECTION_DECK_LIMIT+' distinct cards; does not infer an optimal deck',
     speedPolicy:'1, 2 free. trial models first day 3x then 2x. week models a hypothetical first seven days at 3x then 2x. 3 is a hypothetical permanent comparison. No paid cohort.',
     seed,''')]:
         code=inject(code,anchor,repl)
@@ -125,7 +122,7 @@ EXTRACT = """({seed,count})=>{
      priceApproval:false,paidEntitlementRestore:false},
    progression:{gear:{slots:gear.slots,items:gearTrials,unlock:'hero level',grade:null,setBonus:null,
      itemEnhancement:null,duplicateHandling:null,stats:heroGrowthCore.toString().split('function stats()')[1].split('function autoEquip')[0].trim()},
-     rewards,baskets,cardUpgradeCosts:costs,deckLimit:COLLECTION_DECK_LIMIT,
+     rewards,baskets,cardUpgradeCosts:costs,
      duplicates:'owned card count +1',exchangeRule:core.exchange.toString()},
    versus:{outcomes:table,firstLosingEnemyCount:['solo','ai'].map(m=>({mode:m,count:Array.from({length:201},(_,i)=>i).find(n=>overflow(n,m))})),
      aiClock:'one shared clock',realPlayerServer:false}};
@@ -153,7 +150,7 @@ def generate(samples,players,count,seed):
                   s['minutes']==row['minutes'] and s['slot']==row['slot'])
         for trial,reference in zip(row['means'],base['means']):
             gap={k:round(trial[k]-reference[k],2)
-                 for k in ['matches','earned','upgrades','deckReady','heroLevel','rare']}
+                 for k in ['matches','earned','upgrades','heroLevel','rare']}
             relative=round(100*gap['earned']/reference['earned'],2) if reference['earned'] else None
             report['speedComparison'].append(dict(day=trial['day'],minutes=row['minutes'],
                 slot=row['slot'],scenario=row['speed'],deltaVs2x=gap,earnedPercentVs2x=relative))
