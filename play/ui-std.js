@@ -1,0 +1,105 @@
+// 2026-12-13 대표 지시: 화면 디테일 정리 (가독성·닫기 방식·개발 문구 정리·버튼 통일).
+// 게임 규칙과 저장 데이터는 건드리지 않고, 화면 표시와 닫기 동작만 다룬다.
+(() => {
+  const $ = id => document.getElementById(id);
+  const on = (n, e, f, o) => n && n.addEventListener(e, f, o);
+
+  // 테스트 빌드 표시: 오른쪽 위 버튼과 겹치지 않게 왼쪽 아래로
+  for (const s of document.querySelectorAll('body > span'))
+    if (/^LAB \d/.test(s.textContent.trim())) s.classList.add('buildTag');
+
+  // ── 창 바깥을 누르면 닫기 (선택이 꼭 필요한 창은 제외)
+  const KEEP = new Set(['buySheet']);
+  for (const d of document.querySelectorAll('dialog')) {
+    on(d, 'click', e => {
+      if (e.target !== d || KEEP.has(d.id)) return;
+      const r = d.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) d.close();
+    });
+  }
+  // 동적으로 만들어지는 dialog도 같은 규칙
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.tagName === 'DIALOG' && !n.dataset.stdBackdrop) {
+    n.dataset.stdBackdrop = '1';
+    on(n, 'click', e => { if (e.target !== n || KEEP.has(n.id)) return; const r = n.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) n.close(); });
+  } }).observe(document.body, { childList: true });
+
+  // 전투 중 공용 창(#overlay #dialog): 정보 창만 바깥 터치로 닫기 + 제목 띠에 ✕
+  const overlay = $('overlay'), box = $('dialog');
+  const infoDialog = () => {
+    if (!box || box.classList.contains('jokerchoice')) return false;
+    if (box.dataset.safeDismiss === 'yes') return true;
+    const t = ($('battleDialogTitle')?.textContent || '');
+    return /레시피|족보|도감|안내|설명|정보|기록/.test(t);
+  };
+  const closeBtn = () => {
+    const bs = [...box.querySelectorAll('.options button, button.dialogDismiss')];
+    return bs.find(b => /^(닫기|전투로 돌아가기|돌아가기|확인)$/.test(b.textContent.trim())) || box.querySelector('button.dialogDismiss');
+  };
+  on(overlay, 'click', e => {
+    if (e.target !== overlay || !infoDialog()) return;
+    const b = closeBtn(); if (b) b.click();
+  });
+  const decorate = () => {
+    if (!box || overlay.hidden) return;
+    const h = $('battleDialogTitle');
+    if (!h || h.querySelector('.stdX') || box.querySelector('.dialogDismiss') || !infoDialog()) return;
+    const b = closeBtn(); if (!b) return;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'stdX'; x.setAttribute('aria-label', '닫기');
+    x.onclick = () => b.click();
+    h.append(x);
+    if (b.textContent.trim() === '닫기') b.classList.add('stdDupClose');
+  };
+  if (box) new MutationObserver(decorate).observe(box, { childList: true });
+  if (overlay) new MutationObserver(decorate).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
+
+  // 전투 선택: 보상 방식 드롭다운 → 두 칸 버튼, '돌아가기' 중복 제거
+  const income = $('income');
+  if (income && !income.dataset.std) {
+    income.dataset.std = '1';
+    const seg = document.createElement('div');
+    seg.className = 'stdSeg'; seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', '보상 방식');
+    const paint = () => { for (const b of seg.children) b.setAttribute('aria-checked', String(b.dataset.v === income.value)); };
+    for (const o of income.options) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent; b.setAttribute('role', 'radio');
+      b.onclick = () => { income.value = o.value; income.dispatchEvent(new Event('change', { bubbles: true })); paint(); };
+      seg.append(b);
+    }
+    income.after(seg); income.classList.add('stdHidden'); paint();
+    on(income, 'change', paint);
+    on($('startSheet'), 'close', paint);
+  }
+  for (const b of document.querySelectorAll('#startSheet .startBack')) if (b.type === 'submit') b.classList.add('stdHidden');
+
+  // 개발용 문구 숨김
+  const devText = /새 카드 수집 기록 저장 준비|웹 테스트 · 실제 결제 없음|계정 기능은 준비 중|출시 예정 상품 · 무료 체험 소장권은 별도 표시합니다/;
+  const scrub = root => { for (const n of root.querySelectorAll('p,small,span,[data-collection-save-status]')) if (!n.children.length && devText.test(n.textContent)) n.classList.add('stdHidden'); };
+  scrub(document);
+  new MutationObserver(() => scrub(document.body)).observe(document.body, { childList: true, subtree: true });
+
+  // 다시 돌리기·재료 교환 비용: 코인 그림 + 숫자
+  const coinCost = b => {
+    if (!b) return;
+    const fix = () => {
+      if (b.querySelector('.stdCost')) { const t = [...b.childNodes].filter(n => n.nodeType === 3 && /·\s*\d+\s*$/.test(n.nodeValue)); if (!t.length) return; b.querySelector('.stdCost').remove(); }
+      const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      let last = null, n; while ((n = walker.nextNode())) if (/·\s*\d+\s*$/.test(n.nodeValue)) last = n;
+      if (!last) return;
+      const m = last.nodeValue.match(/^(.*?)\s*·\s*(\d+)\s*$/);
+      last.nodeValue = m[1];
+      const c = document.createElement('span'); c.className = 'stdCost'; c.textContent = m[2];
+      last.after(c);
+    };
+    fix(); new MutationObserver(fix).observe(b, { childList: true, characterData: true, subtree: true });
+  };
+  for (const id of ['roll', 'reroll', 'exchange']) coinCost($(id));
+
+  // 영웅 창 옆 메뉴 버튼 표시용 클래스
+  const hero = $('heroPanel');
+  const tagHero = () => { if (!hero?.open) return; for (const b of hero.querySelectorAll('button')) if (getComputedStyle(b).backgroundColor === 'rgb(245, 221, 176)') b.classList.add('stdHeroTab'); };
+  if (hero) new MutationObserver(tagHero).observe(hero, { attributes: true, attributeFilter: ['open'] });
+  for (const b of document.querySelectorAll('#heroPanel > header button')) if (b.textContent.trim() === '닫기') { b.classList.add('stdXText'); b.setAttribute('aria-label', '닫기'); }
+  const cine = $('cinemaClose'); if (cine) { cine.classList.add('stdXText'); cine.setAttribute('aria-label', '닫기'); }
+})();

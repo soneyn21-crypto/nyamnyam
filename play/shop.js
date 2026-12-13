@@ -318,6 +318,10 @@
     row.append(trial,demoBtn,buy);
     detail.insertBefore(row,detail.lastElementChild);
   };
+  // 전용 상품 그림이 오기 전까지 기존 승인 아이콘(actions.webp 4×4, tools.webp 2×2)으로 상품별 구분
+  const GUIDE_ART={'guide-diamonds':['a',0,0],'guide-starter':['a',1,2],'guide-growth':['a',1,1],'guide-honey':['a',2,0],'guide-pass':['a',3,0],'guide-unitSkin':['a',1,0],'guide-mapSkin':['t',0,0],'guide-damageSkin':['a',2,3],'guide-basketSkin':['a',1,1],'guide-rankSkin':['t',0,1],'guide-mythic':['a',1,2],'guide-adfree':['a',3,1],'guide-speed':['a',0,1],'guide-preset':['a',3,3],'guide-vip':['a',2,0],'guide-gift':['a',0,2],'guide-event':['a',1,3],'accessories':['a',2,2],'freeTokens':['a',2,0]};
+  function guideArt(id){const g=GUIDE_ART[id]||['t',0,0];const [sheet,c,r]=g;const n=sheet==='a'?4:2,f=sheet==='a'?'actions.webp':'tools.webp',step=100/(n-1);
+    return '<span class="stdGuideArt" aria-hidden="true" style="background-image:url('+f+');background-size:'+(n*100)+'% '+(n*100)+'%;background-position:'+(c*step)+'% '+(r*step)+'%"></span>'}
   renderShop=function(){
     for(const w of wallet.children)w.innerHTML='<span>'+money(credits[w.dataset.currency],w.dataset.currency)+'</span><b aria-hidden="true">+</b>';
     for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.section===section));
@@ -339,7 +343,7 @@
       const badge=badgeOf(item);
       if(badge){const t=document.createElement('span');t.className='stdBadge '+badge[1];t.textContent=badge[0];card.append(t)}
       const art=document.createElement('button');art.type='button';art.className='stdArt';art.setAttribute('aria-label',item.name+' 상세');
-      art.innerHTML=item.art||'<span class="menuArt" aria-hidden="true" style="background-position:0% 0%"></span>';
+      art.innerHTML=item.art||guideArt(item.id);
       art.onclick=()=>{if(!pending&&store.open)openDetails(item)};
       const name=document.createElement('b');name.className='stdName';name.textContent=item.name;
       const price=document.createElement('button');price.type='button';price.className='stdPrice'+(item.currency&&!owned.has(item.id)?' cost '+item.currency:'');
@@ -369,6 +373,7 @@
 .stdArt{width:100%;height:clamp(58px,15dvh,96px);display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:#F6EEDD}
 .stdArt img{max-width:86%;max-height:86%;object-fit:contain}
 .stdArt .menuArt{width:48px;height:48px}
+.stdGuideArt{display:block;width:clamp(44px,12dvh,72px);aspect-ratio:1;background-repeat:no-repeat}
 .stdName{font:normal 16px/1.2 Kitchen,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .stdPrice{width:100%;min-height:40px;border-radius:10px;border:1px solid #BCA57E;background:#FFFBF2;color:#314B40;font:normal 16px Kitchen,sans-serif}
 .stdPrice.cost{background:#314B40;color:#F3E8D5;border-color:#314B40}

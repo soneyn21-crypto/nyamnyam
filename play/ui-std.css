@@ -1,0 +1,59 @@
+/* 2026-12-13 대표 지시: 디테일 정리 27건 (가독성·정렬·일관성). */
+.stdHidden{display:none!important}
+.buildTag{top:auto!important;bottom:2px!important;right:auto!important;left:4px!important;opacity:.55;font-size:10px!important;pointer-events:none;z-index:1!important}
+
+/* ── 닫기 ✕: 글꼴 대신 선 두 개로 동그라미 정중앙 */
+html body :is(#startSheet,#settingsSheet) > .sheetHead form button,html body #collectionLab .collectionHead .collectionClose,html body #store.stdShop .sheetHead form button,html body #overlay #dialog .dialogDismiss,html body #overlay #dialog .stdX,html body .stdXText,html body #heroPanel > header > button:last-of-type,html body #cinemaTheater #cinemaClose{position:relative!important;display:block!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;margin:0 0 0 8px!important;padding:0!important;border-radius:50%!important;background:#F3E8D5!important;background-image:none!important;border:1px solid #BCA57E!important;box-shadow:none!important;color:transparent!important;font-size:0!important;line-height:0!important;flex:none}
+html body :is(#startSheet,#settingsSheet) > .sheetHead form button::before,html body :is(#startSheet,#settingsSheet) > .sheetHead form button::after,html body #collectionLab .collectionHead .collectionClose::before,html body #collectionLab .collectionHead .collectionClose::after,html body #store.stdShop .sheetHead form button::before,html body #store.stdShop .sheetHead form button::after,html body #overlay #dialog :is(.dialogDismiss,.stdX)::before,html body #overlay #dialog :is(.dialogDismiss,.stdX)::after,html body .stdXText::before,html body .stdXText::after,html body #heroPanel > header > button:last-of-type::before,html body #heroPanel > header > button:last-of-type::after,html body #cinemaTheater #cinemaClose::before,html body #cinemaTheater #cinemaClose::after{content:""!important;position:absolute!important;left:50%!important;top:50%!important;width:18px!important;height:2.5px!important;margin:0!important;border-radius:2px;background:#49372D!important;font-size:0!important}
+html body :is(#startSheet,#settingsSheet) > .sheetHead form button::before,html body #collectionLab .collectionHead .collectionClose::before,html body #store.stdShop .sheetHead form button::before,html body #overlay #dialog :is(.dialogDismiss,.stdX)::before,html body .stdXText::before,html body #heroPanel > header > button:last-of-type::before,html body #cinemaTheater #cinemaClose::before{transform:translate(-50%,-50%) rotate(45deg)!important}
+html body :is(#startSheet,#settingsSheet) > .sheetHead form button::after,html body #collectionLab .collectionHead .collectionClose::after,html body #store.stdShop .sheetHead form button::after,html body #overlay #dialog :is(.dialogDismiss,.stdX)::after,html body .stdXText::after,html body #heroPanel > header > button:last-of-type::after,html body #cinemaTheater #cinemaClose::after{transform:translate(-50%,-50%) rotate(-45deg)!important}
+html body #overlay #dialog #battleDialogTitle{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px}
+html body #overlay #dialog #battleDialogTitle .stdX,html body #overlay #dialog .dialogDismiss{position:absolute!important;right:8px;top:50%;transform:translateY(-50%);margin:0!important}
+html body #overlay #dialog.battleSettingsMenu .dialogDismiss{top:6px;transform:none;z-index:3}
+html body #overlay #dialog .stdDupClose{display:none!important}
+html body #collectionLab .collectionFooter button:last-child:not(:first-child){display:none!important}
+html body #cinemaTheater > header{background:#314B40!important;border-bottom:1.5px solid #BCA57E;padding:4px 10px 4px 16px!important;margin:-1em -1em 10px!important}
+html body #cinemaTheater > header h2{color:#F3E8D5!important;font:normal 22px Kitchen,sans-serif!important;flex:1;text-align:center}
+html body #cinemaTheater{background:#F3E8D5!important;color:#49372D!important;border:1.5px solid #BCA57E!important;border-radius:16px!important}
+
+/* ── 전투 선택 */
+html body #startSheet #worldTitle,html body #startSheet [class*=title]:not(h2),html body #startSheet strong{color:#793D46!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+.stdSeg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #BCA57E;border-radius:12px;overflow:hidden;background:#FFFBF2}
+html body #startSheet .stdSeg button{min-height:44px;margin:0!important;border:0!important;border-radius:0!important;background:#FFFBF2!important;background-image:none!important;color:#49372D!important;box-shadow:none!important;font:normal 17px Kitchen,sans-serif}
+html body #startSheet .stdSeg button[aria-checked=true]{background:#314B40!important;color:#F3E8D5!important}
+html body #startSheet #feastEntry{background:#FFFBF2!important;background-image:none!important;color:#314B40!important;border:1px solid #BCA57E!important;border-radius:12px!important;grid-column:1/-1}
+
+/* ── 요리몬 창 */
+html body #collectionLab .collectionHead *:not(h2):not(button){font-size:15px!important}
+html body #collectionLab .labItem{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;margin:6px 0;border:1px solid #D2BF9C;border-radius:12px;background:#FFFBF2;font-size:16px}
+html body #collectionLab .labItem > span{flex:1}
+html body #collectionLab [role=tabpanel] > p:only-child,html body #collectionLab section > p:first-child:last-child{margin:24px auto;padding:22px;max-width:420px;text-align:center;border:1px dashed #BCA57E;border-radius:14px;background:#FFFBF2;font-size:17px;color:#6b5847}
+
+/* ── 영웅 창 */
+html body #heroPanel nav > button:not([aria-pressed=true]),html body #heroPanel .stdHeroTab{background:#FFFBF2!important;background-image:none!important;color:#314B40!important;border:1px solid #BCA57E!important;box-shadow:0 2px 0 #BCA57E88!important}
+
+/* ── 레시피북·족보 */
+html body #overlay #dialog .recipesall,html body #overlay #dialog .recipesall *{font-size:max(1em,15px)}
+html body #overlay #dialog .ranktable td,html body #overlay #dialog .ranktable th{padding:8px 6px!important;font-size:15px!important}
+html body #overlay #dialog .ranktable tr:nth-child(even) td{background:#F6EEDD}
+
+/* ── 설정: 체크박스를 켜짐/꺼짐 스위치로 */
+html body #settingsSheet input[type=checkbox]{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:12px;background:#b8ab95;position:relative;vertical-align:middle;margin:0 6px 0 0;cursor:pointer;flex:none}
+html body #settingsSheet input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+html body #settingsSheet input[type=checkbox]:checked{background:#314B40}
+html body #settingsSheet input[type=checkbox]:checked::after{left:21px}
+html body #settingsSheet label{display:inline-flex;align-items:center;font-size:16px}
+
+/* ── 전투 화면 */
+html body .wrap .layout .hud small{font-size:14px!important;color:#e9dcc2!important;opacity:1!important}
+html body .wrap .layout .hud strong{font-size:20px!important}
+html body #slots .slot .slotMark{font-size:15px!important;font-weight:normal}
+html body #slots .slot .rarity{font-size:12px!important}
+html body #slots .slot .rarity b{font-size:15px!important}
+html body #slots .slot .ingredientName{font-size:14px!important}
+html body .wrap #hint,html body .wrap .hint{font-size:15px!important}
+.stdCost{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:inherit}
+.stdCost::before{content:"";width:1.15em;height:1.15em;background:url(pieces.webp) 100% 100%/500% 500% no-repeat}
+
+/* ── 조커: 일반 카드 이름이 흰 바탕에 묻히지 않게 */
+html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]:is(:focus,:focus-visible,:hover) b,html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]:is(:focus,:focus-visible,:hover) .jokerRole{color:#3a2a20!important;-webkit-text-stroke:0!important;text-shadow:none!important}
