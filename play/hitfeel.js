@@ -68,6 +68,8 @@
   if(boss){
    put('hfFlash',0,0,460,{'--x':x+'px','--y':y+'px'});
    try{document.getElementById('field').animate([{translate:'0 0'},{translate:'-7px 3px'},{translate:'6px -4px'},{translate:'-5px -2px'},{translate:'4px 3px'},{translate:'-2px 1px'},{translate:'0 0'}],{duration:380,easing:'ease-out'})}catch{}
+   // 줌 펀치: 보스 마무리 한 방에만, 맞은 자리 쪽으로 살짝 확대됐다 돌아옴
+   try{const f=document.getElementById('field');f.style.transformOrigin=x+'px '+y+'px';f.animate([{scale:'1'},{offset:.18,scale:'1.07'},{offset:.55,scale:'1.07'},{scale:'1'}],{duration:520,easing:'ease-out'})}catch{}
   }else if(combo>=8&&combo%4===0){
    try{document.getElementById('field').animate([{translate:'0 0'},{translate:'-3px 1px'},{translate:'3px -1px'},{translate:'0 0'}],{duration:140})}catch{}
   }
