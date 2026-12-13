@@ -2703,7 +2703,11 @@ function step(s,dt,isAI){if(s.status!=='live')return;s.time+=dt;if(s.doubleUntil
  s.eliteRound=jokerRound(s);spawn(s,'armor');
  const elite=s.enemies.at(-1);elite.hp*=1.6;elite.max=elite.hp;
 }
-if(turnBattle(s))specialWave(s,jokerRound(s));
+if(turnBattle(s)){
+ const round=jokerRound(s);
+ if(s.time-(s.wave-1)*WAVE>=12)regionalWave(s,round);
+ specialWave(s,round);
+}
 if(s.time>=144&&!s.bossSpawn)finalPack(s);
 stageTick(s);while(s.extra>0){spawn(s,'fast');s.enemies.at(-1).sent=true;s.extra--}chefTick(s,isAI);extraTick(s,dt,isAI);globalThis.stdTurn?.tick(s,dt);for(let e of s.enemies){if(e.hp<=0)continue;e.d+=E[e.type].speed*dt*(s.time<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);e.slow=Math.max(0,e.slow-dt)}for(let i=0;i<N;i++){let u=s.board[i];if(!u||strategyFrozen(s,u))continue;u.cd-=dt;if(u.cd>0)continue;const [cx,cy]=unitCenter(i),rangeSq=unitRange(u)**2+1e-8;let targets=s.enemies.filter(e=>e.hp>0),primary=targets.filter(e=>{const [ex,ey]=pos(e.d);return (cx-ex)**2+(cy-ey)**2<=rangeSq});if(!primary.length){u.cd=0;continue}let r=dish(u.id);const specialist=r.role==='보스',huntElite=specialist&&turnBattle(s);
 let target=primary.reduce((a,b)=>{
@@ -2734,7 +2738,7 @@ for(let e of dead){s.kills++;if(e.type==='boss')s.bossKills++;if(s.economy==='ki
   s.killGold=(s.killGold||0)+bonus;
   s.jokerGold=(s.jokerGold||0)+bonus;
   if(!isAI){jokerFloat('+'+bonus*100+'G',...pos(e.d));chime(1046,.09,3,1568)}
- }}if(e.type==='split'){for(let i=0;i<2;i++){spawn(s,'child');s.enemies.at(-1).d=e.d+i*.016;if(e.sent)s.enemies.at(-1).sent=true}}}s.coins=Math.min(999,s.coins);s.peakEnemies=Math.max(s.peakEnemies||0,s.enemies.length);if(overflow(s.enemies.length))s.status='lost';else if(s.time>=TOTAL&&s.bossSpawn&&s.enemies.length===0)s.status='won';else if(s.time>=TOTAL+(globalThis.stdTurn?.overtime(s)??30))s.status='lost';if(s.status!=='live')settleJokers(s,jokerRound(s),isAI);awardJokers(s);if(isAI&&s.status==='live'){s.aiDelay-=dt;if(s.aiDelay<=0){actAI(s);s.aiDelay=1.6}}}
+ }}if(e.type==='split'){for(let i=0;i<2;i++){spawn(s,'child');s.enemies.at(-1).d=e.d+i*.016;if(e.sent)s.enemies.at(-1).sent=true;if(e.escort)s.enemies.at(-1).escort=true}}}s.coins=Math.min(999,s.coins);s.peakEnemies=Math.max(s.peakEnemies||0,s.enemies.length);if(overflow(s.enemies.length))s.status='lost';else if(s.time>=TOTAL&&s.bossSpawn&&s.enemies.length===0)s.status='won';else if(s.time>=TOTAL+(globalThis.stdTurn?.overtime(s)??30))s.status='lost';if(s.status!=='live')settleJokers(s,jokerRound(s),isAI);awardJokers(s);if(isAI&&s.status==='live'){s.aiDelay-=dt;if(s.aiDelay<=0){actAI(s);s.aiDelay=1.6}}}
 let tutorialActive=false,tutorialStep=0;
 const TUTORIAL_SAVE_KEY='nyamnyam.play.tutorial.v1';
 function tutorialCompleted(){try{return localStorage.getItem(TUTORIAL_SAVE_KEY)==='done'}catch{return false}}

@@ -38,6 +38,12 @@ with sync_playwright() as pw:
        check(!types.has(undefined),'deck '+w+'-'+l);
        for(let r=1;r<=8;r++)specialWave(s,r);
        check((s.enemies.length>0)===(l%5===0)&&s.enemies.every(e=>e.escort),'special '+l);
+       for(let wave=2;wave<=5;wave++){
+        s.wave=wave;regionalWave(s,wave);
+        const count=s.enemies.length;
+        regionalWave(s,wave);
+        check(s.enemies.length===count&&s.enemies.every(e=>e.escort),'wave replay');
+       }
        finalPack(s);
        check((s.enemies.at(-1).type==='boss')===(l%10===0||w===1&&l===1),'boss '+l);
       }

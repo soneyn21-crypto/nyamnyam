@@ -33,10 +33,32 @@ const bossProfiles=Object.freeze([
 ]);
 function expandedBoss(s){return typeof mode!=='undefined'&&mode==='solo'&&!(typeof tutorialActive!=='undefined'&&tutorialActive)&&!!bossProfiles[s.stageNo]}
 // Season 1 deck offset, reinforcement slots and regional skill windows.
-const stageWindows=['','', '2','3','4','5','23','34','45','245','2345'];
+const regionalEvents=['','수레 돌진','덩굴 매복','샘의 갑옷','오븐 과열','밀물','용광로','재생 안개','향신료 폭풍','서리 갑옷','밀랍 봉인'];
+const stageWindows=['','','2','3','4','5','23','34','45','245','2345'];
 function formation(s){
  const l=s.levelNo||1,lap=Math.floor((l-1)/10),slot=(l-1)%10+1;
  return slot===10?10:1+(slot-1+lap*4)%9;
+}
+// Use the season table's @wave mask once per round. Milestones use
+// specialWave and the boss profile instead of stacking a third event.
+function regionalWave(s,round){
+ if(!stageActive(s)||s.levelNo%10===0||round===s.eventRound||
+    !stageWindows[formation(s)].includes(String(s.wave)))return;
+ s.eventRound=round;
+ const plan=stagePatterns[s.stageNo],kind=plan[(round+s.levelNo)%plan.length];
+ if(kind==='dash')s.dashUntil=s.time+4;
+ else if(kind==='mend'){
+  for(const e of s.enemies)if(e.hp>0)e.hp=Math.min(e.max,e.hp+.03*e.max);
+ }else if(kind==='shell'){
+  for(const e of s.enemies)if(e.type==='armor')e.guardUntil=s.time+4;
+ }else{
+  const count=Math.round((kind==='rush'?4:2)*(s.floor?1:stageStrength(s)));
+  for(let j=0;j<count;j++){
+   spawn(s,kind==='rush'?'fast':kind==='swarm'?'split':'armor');
+   const e=s.enemies.at(-1);e.escort=true;e.d=.012*j;
+  }
+ }
+ s.stageNotice=regionalEvents[s.stageNo]+' · '+stageSkills[kind];s.stageNoticeUntil=s.time+3;
 }
 function bossPlan(s){
  if(!expandedBoss(s))return stagePatterns[s.stageNo];
@@ -102,7 +124,7 @@ function stageHealth(s,type){
  // Keep early pressure close to orchard; compensate for armor density later.
  const base=(s.economy==='fixed'
   ?[0,1,.97,.89,1.12,1.03,.88,.88,.96,.85,.88]
-  :[0,.91,1,.84,1.09,1.09,.78,.96,.88,.87,.89])[w];
+  :[0,.91,1,.84,1.09,1.035,.78,.96,.82,.87,.89])[w];
  // Keep introductory stage, tutorial and AI rules intact. Progression is mode-specific.
  // Preserve the original first four orchard fights and normalize tower HP across cycles.
  const depth=s.floor?9:w===1&&l<=4?l-1:(l-1)*9/29;
