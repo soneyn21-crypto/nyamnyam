@@ -546,3 +546,13 @@
 @layer nyamScreen {
  html body #collectionLab .collectionFooter button { min-height: 44px !important; border-radius: var(--ui-r-pill) !important; padding: 0 16px !important; font: normal 15px/1 var(--ui-font) !important }
 }
+@layer nyamScreen {
+ /* main(unit-aura)이 로비 설정에 넣은 '오라 효과' 스위치: 상태 글씨를 옥/회색 알약으로 */
+ html body #settingsSheet .settingsGrid .auraSwitch { display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important }
+ html body #settingsSheet .settingsGrid .auraSwitch .prefsState {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; min-width: 44px !important; height: 22px !important; padding: 0 8px !important;
+  border-radius: 999px !important; font: normal 12.5px/1 var(--ui-font) !important; color: #fff !important; text-shadow: 0 1px 0 rgb(0 0 0/.35) !important;
+  background: color-mix(in srgb, var(--ui-walnut) 45%, #b9b0a2) !important;
+ }
+ html body #settingsSheet .settingsGrid .auraSwitch[data-on=true] .prefsState { background: linear-gradient(180deg, var(--ui-jade-hi), var(--ui-jade)) !important }
+}
