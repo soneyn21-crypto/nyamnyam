@@ -35,6 +35,8 @@ def test_auto_merge(url=None):
           const check=(ok,msg)=>{if(!ok)throw Error(msg)};
           check(!autoMergeEnabled,'saved off');
           beginGame('solo');if(modal)close();
+          // 전투 소개 영상(cinema.js filmScreen)이 열려 있으면 자동 합성은 멈추는 게 정상이므로 닫고 검사한다.
+          document.querySelectorAll('dialog.filmScreen').forEach(d=>d.close());
           const s=player,unit=(grade=2,id='omelet')=>makeUnit(dish(id),grade,0);
           playing=true;
           const tick=dt=>updateAutoMerge(s,dt);
