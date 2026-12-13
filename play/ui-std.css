@@ -68,3 +68,15 @@ html body #startSheet .stdInfo{display:inline-grid;place-items:center;width:28px
 html body #startSheet label[for=income]{display:inline-flex;align-items:center;justify-content:center}
 .stdTip{grid-column:1/-1;margin:6px 0;padding:10px 12px;border-radius:12px;background:#FFFBF2;border:1px solid #BCA57E;color:#49372D;font:15px/1.5 system-ui,sans-serif;text-align:left}
 .stdTip b{display:block;color:#793D46;font:normal 16px Kitchen,sans-serif;margin-top:4px}
+/* 유닛 정보 칩·상위 요리몬 */
+.stdChips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}
+.stdChips span{padding:4px 12px;border-radius:14px;background:#314B40;color:#F3E8D5;font:normal 16px Kitchen,sans-serif}
+.stdPath{margin:6px 0;padding:8px 12px;border:1px solid #BCA57E;border-radius:12px;background:#FFFBF2;text-align:center}
+.stdPath small{display:block;color:#793D46;font:normal 14px Kitchen,sans-serif}
+.stdPath p{margin:2px 0;font-size:15px}
+.stdUnitMore{margin-top:6px;text-align:left;font-size:14px}
+.stdUnitMore summary{cursor:pointer;color:#6b5847;text-align:center}
+/* 조커: 열린 직후 오터치 방지, 새로고침·로키는 제목 띠 오른쪽 작은 아이콘 */
+html body #overlay #dialog.jokerchoice.stdGuard .options{pointer-events:none}
+html body #overlay #dialog.jokerchoice #battleDialogTitle{position:relative}
+html body #overlay #dialog.jokerchoice #battleDialogTitle .stdJokerTool{position:absolute!important;right:8px;top:50%;transform:translateY(-50%);min-height:34px!important;height:34px;margin:0!important;padding:0 12px!important;border-radius:17px!important;font:normal 14px Kitchen,sans-serif!important;background:#F3E8D5!important;background-image:none!important;color:#314B40!important;border:1px solid #BCA57E!important;box-shadow:none!important;width:auto!important}
