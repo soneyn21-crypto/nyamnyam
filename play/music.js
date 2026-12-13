@@ -25,7 +25,7 @@
   if(key===current)return;
   current=key;
   const next=decks[1-front];
-  next.src='../s/'+TRACKS[key]+'.mp3';next.currentTime=0;next.volume=0;
+  next.src=window.stdAssets?.music?.[key]||('../s/'+TRACKS[key]+'.mp3');next.currentTime=0;next.volume=0;
   next.play().catch(()=>{});
   front=1-front;
  }
@@ -50,6 +50,7 @@
  const unlock=()=>{if(unlocked)return;unlocked=true;current='';};
  addEventListener('pointerdown',unlock,{capture:true});
  addEventListener('keydown',unlock,{capture:true});
+ addEventListener('stdassets',()=>{current=''});
  requestAnimationFrame(tick);
  window.stdMusic={
   duck(ms,level=.15){duckUntil=performance.now()+ms;duckLevel=level},

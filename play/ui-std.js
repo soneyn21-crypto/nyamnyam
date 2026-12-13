@@ -208,7 +208,7 @@
     window.step = function (...a) { if (cutCur) return; return baseStep.apply(this, a); };
     window.step.stdCine = true;
   }
-  const sound = name => { try { if (typeof audioAllowed === 'function' && !audioAllowed()) return; const a = new Audio('../s/' + name + '.mp3'); a.volume = .8; a.play().catch(() => {}); } catch {} };
+  const sound = name => { try { if (typeof audioAllowed === 'function' && !audioAllowed()) return; const alt = { summon_rare: 'cutin', summon_mythic: 'cutinLegend', critical: 'impact', jackpot: 'impactLegend' }[name]; const a = new Audio(window.stdAssets?.sfx?.[alt] || ('../s/' + name + '.mp3')); a.volume = .8; a.play().catch(() => {}); } catch {} };
   function dangerOf(s) {
     try { const alive = s.enemies.filter(e => e.hp > 0); const lim = typeof defeatLimit === 'function' ? defeatLimit() : 100;
       return alive.length >= lim * .6 || alive.some(e => e.type === 'boss'); } catch { return false; }
@@ -216,7 +216,7 @@
   function cutIn(res, lv, comeback) {
     const host = document.getElementById('field')?.parentElement || document.body;
     const r = res.r, u = res.u;
-    let art = ''; try { art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
+    let art = ''; try { const own = u && window.stdAssets?.cutin?.[u.id]; if (own) art = '<img src="' + own + '" alt="">'; else art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
     let who = ''; try { who = typeof foodMonsterName === 'function' && u ? foodMonsterName(u.id, u.grade) : (r?.name || ''); } catch {}
     const hand = String(res.rn || '').split(' · ')[0];
     const tag = comeback ? '역전의 한 수!' : lv >= 6 ? '전설의 한 상!' : '결정적인 한 수!';
