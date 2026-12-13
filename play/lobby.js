@@ -96,12 +96,12 @@
   const paintStage = () => {
     let info; try { info = worldJourney.lobbyInfo(); } catch { stageCard.hidden = true; return; }
     stageCard.hidden = false;
-    const stars = window.stdStars?.get?.(info.world + '-' + info.level) || 0;
+    const stars = window.stdStars?.get?.(info.star) || 0;
     stageCard.querySelector('.lobStageArt').style.setProperty('--lob-scene', info.scene ? 'url("' + info.scene + '")' : 'none');
-    stageCard.querySelector('.lobStageNo').textContent = '스테이지 ' + info.world + '-' + info.level;
+    stageCard.querySelector('.lobStageNo').textContent = '스테이지 ' + info.caption;
     stageCard.querySelector('.lobStageName').textContent = info.name + (info.mission ? ' · ' + info.mission : '');
     stageCard.querySelectorAll('.lobStars i').forEach((n, i) => n.classList.toggle('on', i < stars));
-    stageCard.setAttribute('aria-label', '스테이지 ' + info.world + '-' + info.level + ' ' + info.name + ' · 별 ' + stars + '개 · 스테이지 선택');
+    stageCard.setAttribute('aria-label', '스테이지 ' + info.caption + ' ' + info.name + ' · 별 ' + stars + '개 · 스테이지 선택');
   };
 
   function paint() {

@@ -53,7 +53,7 @@
  done
  run browser/test_motion_bank_live python3 tools/test_motion_bank.py "${URL}?ingredientDeck=1" --live-only
  run browser/test_motion_clock python3 tools/test_motion_clock.py "${URL}?ingredientDeck=1"
-@@ -67,6 +69,14 @@
+@@ -67,6 +69,15 @@
  [ -f play/qa/test_joker_catalog.py ] && run play/qa_test_joker_catalog python3 play/qa/test_joker_catalog.py "$URL"
  [ -f tools/test_ui_kit.py ] && run browser/test_ui_kit python3 tools/test_ui_kit.py "$URL"
 
@@ -61,7 +61,8 @@
 +for t in test_auto_merge test_handlock test_turn test_trade_discovery test_trade_matrix; do
 +  run "browser/$t" python3 "tools/$t.py" "$URL"
 +done
-+for t in crowd fusion play_checks; do
++run node/campaign node play/tests/campaign.cjs
++for t in crowd fusion play_checks campaign; do
 +  run "play/$t" python3 "play/tests/$t.py" "$URL"
 +done
 +
@@ -208,7 +209,7 @@
 +            count++;
 +          }
 +          function check(hand,stage,wave,recipeCombo){
-+            const s={...player,stageNo:1+Math.floor((stage-1)/10),levelNo:(stage-1)%10+1,
++            const s={...player,stageNo:1+Math.floor((stage-1)/30),levelNo:(stage-1)%30+1,
 +                     ingredientDeck:null,wave,recipeCombo};
 +            const actual=exchangeRecipeMap(s,hand);
              let size=0;
@@ -245,3 +246,35 @@
          assert result['count']==total,result
          print('PASS',lab,result,flush=True)
          page.close()
+--- a/tools/test-world-save.cjs
++++ b/tools/test-world-save.cjs
+@@ -5,9 +5,9 @@
+ const source=readFileSync(require('node:path').join(__dirname,'../play/world.js'),'utf8');
+ const load=new Function('globalThis','localStorage','document','STAGE_NAMES','M','piece','resultTitle','dialog','selectMode','player',source+';return worldJourney');
+ const key='nyam.recipe.solo.progress.v1',storyKey='nyamnyam.play.story.v2';
+-function fixture({fault,story='["complete:1"]',raw='{"cleared":9,"worn":0}',unlocked=false}={}){
++function fixture({fault,story='["complete:1"]',raw=JSON.stringify({v:2,tracks:[ [29,...Array(9).fill(0)],Array(10).fill(0),Array(10).fill(0)],legacy:0,worn:0,best:0}),unlocked=false}={}){
+  const records=new Map([[key,raw],[storyKey,story]]);
+- const nodes={},dialogs=[],player={status:'won',stageNo:1,levelNo:10};
++ const nodes={},dialogs=[],player={status:'won',stageNo:1,levelNo:30};
+  let writes=0,requests=0;
+  const storage={
+    getItem(k){
+@@ -42,7 +42,7 @@
+    assert.equal(await api.whenSaved(),ok,fault);
+    assert.equal(api.needsRetry(),!ok);
+    assert.equal(await Promise.all([api.retrySave(),api.retrySave()]).then(v=>v.every(Boolean)),true);
+-   assert.deepEqual(JSON.parse(records.get(key)),{cleared:10,worn:1});
++   assert.deepEqual(JSON.parse(records.get(key)),{v:2,tracks:[[30,...Array(9).fill(0)],Array(10).fill(0),Array(10).fill(0)],legacy:0,worn:1,best:0});
+    assert.equal(await api.whenSaved(),true);
+    assert.equal(api.needsRetry(),false);
+    assert.equal(writes(),['before','silent'].includes(fault)?2:1);
+@@ -63,7 +63,7 @@
+  }
+ });
+ test('retry merges newer progress and leaves damaged or future saves intact',async()=>{
+- for(const raw of ['{"cleared":21,"worn":2}','{"cleared":9,"worn":0,"future":1}','invalid']){
++ for(const raw of ['{"v":2,"tracks":[[30,21,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0]],"legacy":0,"worn":1,"best":0}','{"cleared":9,"worn":0,"future":1}','invalid']){
+    const {api,records,writes,player}=fixture({fault:'silent'});
+    api.result(player,'');
+    assert.equal(await api.whenSaved(),false);
