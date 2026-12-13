@@ -4,7 +4,7 @@
  fetch('art/px/index.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{
   if(!Array.isArray(list)||!list.length)return;
   const st=document.createElement('style');
-  st.textContent=list.map(([sp,f])=>'body[data-unit-skin="skin-pixel"] [data-evo-species="'+sp+'"][data-evo-form="'+f+'"]{background-image:url(art/px/'+sp+'_'+f+'.png)!important;background-size:contain!important;background-position:center bottom!important;image-rendering:pixelated!important}').join('\n');
+  st.textContent=list.map(([sp,f])=>'body[data-unit-skin="skin-pixel"] :is(#grid,#rivalGrid) [data-evo-species="'+sp+'"][data-evo-form="'+f+'"]{background-image:url(art/px/'+sp+'_'+f+'.png)!important;background-size:contain!important;background-position:center bottom!important;image-rendering:pixelated!important}').join('\n');
   document.head.append(st);window.stdPixelSkin={count:list.length};
  }).catch(()=>{});
 })();
