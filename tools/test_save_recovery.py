@@ -37,7 +37,7 @@ def failure(page,mask):
 
 def check(browser,url,scenario):
     context=browser.new_context(viewport=dict(width=844,height=390))
-    context.add_init_script("if(location.protocol.startsWith('http'))localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    context.add_init_script("if(location.protocol.startsWith('http')){localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on')}")
     events=[]
     context.on('page',lambda p:p.on('pageerror',lambda e:events.append(str(e))))
     page=open_game(context,url)

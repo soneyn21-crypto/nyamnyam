@@ -17,7 +17,7 @@ def reward_test(browser, url, mask):
     page.set_default_timeout(5000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on')")
     page.goto(url)
     page.wait_for_selector('#boot', state='detached')
     page.evaluate("""async mask=>{
@@ -54,6 +54,7 @@ def reward_test(browser, url, mask):
 
 def check_two_tabs(browser, url):
     context = browser.new_context(viewport={"width": 844, "height": 390})
+    context.add_init_script("if(location.protocol.startsWith('http'))localStorage.setItem('nyamnyam.play.beta.limits','on')")
     pages = [context.new_page(),context.new_page()]
     for page in pages:
         page.goto(url)

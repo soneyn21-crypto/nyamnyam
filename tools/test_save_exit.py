@@ -9,7 +9,7 @@ def check(browser,url):
     for scenario in ('waiting','normal','newer'):
         interrupt=scenario!='normal'
         c=browser.new_context()
-        c.add_init_script("if(location.protocol.startsWith('http'))localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+        c.add_init_script("if(location.protocol.startsWith('http')){localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on')}")
         keeper=open_game(c,url)
         game=open_game(c,url)
         before=game.evaluate(STATE)
