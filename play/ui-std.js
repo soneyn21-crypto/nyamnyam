@@ -233,6 +233,7 @@
     host.append(el);
     cutCur = el; lastCine = performance.now();
     sound(lv >= 6 ? 'summon_mythic' : 'summon_rare');
+    try { window.stdMusic?.duck(lv >= 6 ? 2700 : 2300); } catch {}
     try { navigator.vibrate?.([30, 60, 30]); } catch {}
     let done = false;
     const impact = () => {
