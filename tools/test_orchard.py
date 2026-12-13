@@ -34,9 +34,14 @@ with sync_playwright() as pw:
                 const pressure=boss?1+factor*(.5+.5*progression):1+factor*(.10+.50*progression)*Math.max(0,(wave-2)/3);
                 const previous=base*opening*challenge*(levelNo===1?1:
                   (boss||economy==='fixed'?1:.91)*(1+.005*(levelNo-1))*pressure);
-                const ratio=solo&&!lab&&economy==='kill'&&wave>=3&&!boss?[1,.65,.90,.90,1][levelNo]:1;
-                if(!Number.isFinite(hp)||Math.abs(hp/previous-ratio)>1e-9)
-                  throw Error(JSON.stringify({hp,previous,ratio,levelNo,wave,rule,type,economy}));
+                const standardLate=solo&&!lab&&economy==='kill'&&wave>=3&&!boss;
+                const ratio=standardLate?[1,.65,.90,.90,1][levelNo]:1;
+                // s44 applies a second, armor-only adjustment at spawn, after stageHealth.
+                const armor=standardLate&&levelNo===1&&type==='armor'?.70:1;
+                if(Math.abs(base*stageHealth(s,type)/previous-ratio)>1e-9)
+                  throw Error('unexpected stage health before armor relief');
+                if(!Number.isFinite(hp)||Math.abs(hp/previous-ratio*armor)>1e-9)
+                  throw Error(JSON.stringify({hp,previous,ratio,armor,levelNo,wave,rule,type,economy}));
                 count++;
               }
             }
