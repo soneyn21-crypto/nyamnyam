@@ -91,7 +91,7 @@
   function guideItems(){
     const guide=collectionLab.catalog.map(p=>({
       id:'guide-'+p.id,name:p.name,category:guideGroups[p.id]||'bundle',
-      detail:p.id==='speed'?'1·2배속 무료 · 3배속은 24시간 체험 가능 여부를 확인하세요.':
+      detail:p.id==='speed'?((typeof speedOwned==='function'&&speedOwned())?'3배속 영구 · 보유 중':'1·2배속 무료 · 3배속 영구 7,900원'):
         p.id==='gift'?'선물 전송은 지원하지 않아요.':p.mock?(collectionLab.state.owned[p.id]?'무료 체험 소장 중':'무료 체험 소장권'):'판매 전 · '+p.desc,
       action:p.id==='speed'||p.mock?'homePaid':null
     }));
@@ -140,7 +140,7 @@
     }else if(item.id==='freeTokens'){
       policy.textContent='장보기에서 한 번만 받는 무료 보상이에요. 체험 상점 잔액과 별개예요.';
     }else if(item.action==='homePaid'){
-      policy.textContent=item.id==='guide-speed'?'기간권과 영구권은 판매하지 않아요. AI 대전은 양쪽에 같은 시간이 흘러요.':'무료 체험용 기록만 남아요. 실제 상품이나 유료 권리는 지급되지 않아요.';
+      policy.textContent=item.id==='guide-speed'?'한 번 사면 영구 · AI 대전은 양쪽 같은 속도':'무료 체험용 기록만 남아요. 실제 상품이나 유료 권리는 지급되지 않아요.';
     }else{
       policy.textContent='구성·가격·기간과 중복 보유 조건은 미정이에요. 구매하거나 선물할 수 없어요.';
     }
@@ -170,9 +170,11 @@
     }
     if(item.action){
       const go=document.createElement('button');
-      go.textContent=item.action==='homePaid'?'체험 안내 열기':'장보기로 이동';
+      go.textContent=item.id==='guide-speed'?((typeof speedOwned==='function'&&speedOwned())?'보유 중':'3배속 구매'):item.action==='homePaid'?'체험 안내 열기':'장보기로 이동';
+      if(item.id==='guide-speed'&&typeof speedOwned==='function'&&speedOwned())go.disabled=true;
       go.onclick=()=>{
         if(!go.isConnected||!detail.open||!el('store').open)return;
+        if(item.id==='guide-speed'&&typeof buySpeed3==='function'){buySpeed3();go.textContent='보유 중';go.disabled=true;description.textContent='3배속 영구 해금 완료';return}
         if(matchMedia('(orientation:portrait)').matches){description.textContent='가로 화면으로 돌린 후 이용해 주세요.';return}
         if(el('homeScreen').hidden||el('playMenu').hidden){description.textContent='로비 입장 후 이용해 주세요.';return}
         detail.close();endPreview();el('store').close();el(item.action).click();

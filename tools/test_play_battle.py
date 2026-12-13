@@ -22,6 +22,8 @@ def test_play_battle():
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.on('dialog', lambda d: d.accept())
+        # 3배속 체험 규칙 검사: 베타 무제한(3배속 기본 보유)을 끄고 실제 규칙으로 확인
+        page.add_init_script("localStorage.setItem('nyamnyam.play.beta.limits','on')")
         page.goto(f'http://127.0.0.1:{server.server_port}/play/')
         assert not errors, errors
         page.evaluate("""() => {
@@ -33,10 +35,12 @@ def test_play_battle():
           check(speed===2,'free 2x');
           $('speed').click();
           check(modal&&!battleClockActive()&&$('dialog').textContent.includes('7,900원'),'trial dialog');
-          $('dialog').querySelector('button').click();
+          const btn=t=>[...$('dialog').querySelectorAll('button')].find(b=>b.textContent.includes(t));
+          check(btn('영구 구매'),'buy button');
+          btn('1배속으로').click();
           check(speed===1&&!speedTrialActive(),'free 1x without trial');
           $('speed').click();$('speed').click();
-          $('dialog').querySelector('.primary').click();
+          btn('무료 체험').click();
           check(speed===3&&speedTrialActive(),'activated');
           const stamp=localStorage.getItem(SPEED_TRIAL_KEY);
           $('tutorialStart').click();
