@@ -152,11 +152,11 @@
     clearTimeout(guardTimer);
     box.classList.add('stdGuard');
     guardTimer = setTimeout(() => box.classList.remove('stdGuard'), 450);
-    // Keep both controls in their flex row when Loki and refresh are available.
+    // Reserve the card row for the cards even with both Loki and refresh.
     const tools = box.querySelectorAll('.jokerUtilityR07');
-    if (tools.length === 1) {
-      tools[0].classList.add('stdJokerTool');
-      $('battleDialogTitle')?.append(tools[0]);
+    for (const tool of tools) {
+      tool.classList.add('stdJokerTool');
+      $('battleDialogTitle')?.append(tool);
     }
   }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
@@ -263,7 +263,7 @@
     setTimeout(() => { if (!done) impact(); }, 4000);
   }
   function maybeCutIn(res) {
-    if (!res || matchMedia('(prefers-reduced-motion: reduce)').matches || cutCur) return false;
+    if (!res || window.summonCine?.eligible(res.u) || matchMedia('(prefers-reduced-motion: reduce)').matches || cutCur) return false;
     const lv = handLevel(res.rn);
     const comeback = lv >= 4 && dangerOf(player);
     if (!(lv >= 5 || comeback)) return false;
@@ -282,7 +282,7 @@
           if (r && r.sources) {
             const seen = seenGuardian.get(s) || new Set(); seenGuardian.set(s, seen);
             dispatchEvent(new CustomEvent('stdguardian', { detail: { id: r.id } }));
-            if (!seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { tag: '신수 강림!', title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
+            if (!window.summonCine?.eligible(u) && !seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { tag: '신수 강림!', title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
           }
         }
       } catch {}
