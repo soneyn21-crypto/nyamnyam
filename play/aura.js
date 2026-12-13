@@ -193,24 +193,25 @@
     frame = requestAnimationFrame(loop);
     if (!lite && !preview && last) {
       slow = Math.max(0,slow+(now-last>23 ? 3 : -1));
-      if (slow>24) { lite=true; resize(); }
+      if (slow>24) { lite=true; sync(); return; }
     }
 
     last = now;
     if (preview) { preview.paint(now/1000); return; }
-    if (lite && Math.floor(now*.015)===Math.floor(lastPaint*.015)) return;
+    const dense=player?.enemies.length>=60;
+    if (dense && now-lastPaint<60) return;
     lastPaint = now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    for (const u of units) {
-      if (lite) drawLite(u,now/1000+u.phase);
+    for (const u of dense?units.slice(0,6):units) {
+      if (dense) drawLite(u,now/1000+u.phase);
       else draw(ctx,u.kind,u.grade,now/1000+u.phase,u.x,u.y,u.size);
     }
   }
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
-    grid.classList.toggle('aura-paused',document.hidden || !visible || !!preview);
-    canvas.hidden = !visible || !units.length || !enabled;
+    grid.classList.toggle('aura-paused',lite || document.hidden || !visible || !!preview);
+    canvas.hidden = lite || document.hidden || !!preview || !visible || !units.length || !enabled;
     if (!document.hidden && (preview || !canvas.hidden)) frame = requestAnimationFrame(loop);
   }
   function scan() {
@@ -221,7 +222,7 @@
         if (!unit || unit.grade<5) return;
         const cell = grid.children[i];
         const kind = byDish[unit.id] || 'seal';
-        if (kind==='blade') blade(cell.querySelector('.evoActor'),unit.id,unit.grade);
+        if (!lite && kind==='blade') blade(cell.querySelector('.evoActor'),unit.id,unit.grade);
         units.push({cell,kind,grade:unit.grade,phase:i*.723});
       });
     }

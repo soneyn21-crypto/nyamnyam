@@ -833,3 +833,8 @@ html body dialog#worldSheet div#realmDetail[data-realm="1"] > img { object-posit
   border: 2px solid #fff !important; box-shadow: 0 0 0 1.5px var(--ui-walnut-deep), 0 0 8px rgb(255 60 50/.6) !important;
  }
 }
+
+@layer nyamScreen {
+html body #worldSheet #realmMap .realmCard { flex-basis:144px!important; height:auto!important }
+html body #worldSheet #realmMap .realmCard span { white-space:normal!important; overflow:visible; text-overflow:clip; line-height:1.15; word-break:keep-all }
+}

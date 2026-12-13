@@ -64,7 +64,7 @@ function parseBetaRelease(label,scriptSource=''){
  if(!m)return null;
  const asset=String(scriptSource).match(/[?&]v=(\d+)-r(\d+)-play-s(\d+)(?:-[\w.-]*)?(?:&|$)/i);
  const lab=Number(m[1]),rev=Number(m[2]||0);
- return {lab,rev,patch:asset&&Number(asset[1])===lab&&Number(asset[2])===rev?Number(asset[3]):0,label:'LAB '+lab+(rev?' · R'+rev:'')};
+ return {lab,rev,patch:asset&&Number(asset[1])===lab&&Number(asset[2])===rev?Number(asset[3]):Number(String(label).match(/·\s*s(\d+)/i)?.[1]||0),label:'LAB '+lab+(rev?' · R'+rev:'')};
 }
 function newerBetaRelease(a,b){
  if(!a||!b)return false;

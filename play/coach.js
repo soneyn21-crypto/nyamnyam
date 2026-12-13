@@ -7,29 +7,30 @@
  const INTRO='nyamnyam.play.intro.v1';
  // 단계마다 [제목, 방금 일어난 일, 이게 뭐냐면, 지금 할 일, 그러면 생기는 일] — 원인→결과를 이어서 설명
  const STEP_TEXT=[
-  ['재료 받기','전투가 시작됐어요. 곧 왼쪽 길로 <b>적</b>이 나와요.','적을 막으려면 <b>요리몬</b>이 필요하고, 요리몬은 <b>재료 카드</b>로 요리해서 만들어요.','<b>재료 받기</b>를 눌러요.','위의 <b>코인</b> 5개를 내고 재료 카드 5장을 받아요. 코인은 적을 잡으면 다시 생겨요.'],
-  ['첫 요리','코인 5개를 내고 <b>재료 카드 5장</b>을 받았어요. (초록 테두리)','이 5장으로 만들 수 있는 <b>요리</b>가 아래에 떴어요. 같은 재료가 많이 겹칠수록 더 센 요리가 돼요.','반짝이는 <b>소환</b>을 눌러요.','재료를 써서 <b>요리몬</b>이 전장에 나오고, 적을 알아서 공격해요.'],
+  ['재료 받기','전투가 시작됐어요. 곧 왼쪽 길로 <b>적</b>이 나와요.','적을 막으려면 <b>요리몬</b>이 필요하고, 요리몬은 <b>재료 카드</b>로 요리해서 만들어요.','<b>재료 받기</b>를 눌러요.','<b>500G로 재료 5장 받기</b> · 적을 잡으면 G를 벌어요.'],
+  ['첫 요리','500G로 <b>재료 카드 5장</b>을 받았어요. (초록 테두리)','이 5장으로 만들 수 있는 <b>요리</b>가 아래에 떴어요. 같은 재료가 많이 겹칠수록 더 센 요리가 돼요.','반짝이는 <b>요리 카드</b>를 눌러요.','재료를 써서 <b>요리몬</b>이 전장에 나오고, 적을 알아서 공격해요.'],
   ['한 번 더','<b>요리몬</b>이 전장에 나왔어요! 쓴 재료 카드는 사라졌어요. (초록 테두리)','요리몬은 조종하지 않아도 가까운 적을 때려요. 많고 강할수록 적을 빨리 잡아요.','<b>재료 받기</b>를 한 번 더 눌러요.','새 재료 5장으로 요리몬을 하나 더 만들 거예요.'],
   ['같은 요리','새 재료 카드 5장이 왔어요. (초록 테두리)','전장의 요리몬과 <b>같은 요리</b>를 만들면, 나중에 둘을 하나로 합칠 수 있어요.','아까와 <b>같은 요리</b>를 눌러요.','같은 요리몬이 <b>2마리</b>가 돼요.'],
-  ['합성','같은 요리몬이 <b>2마리</b>가 됐어요.','같은 요리몬 2마리는 <b>합성</b>으로 1마리로 합칠 수 있어요. 별(★)이 올라 훨씬 세지고, 특별한 조합이면 <b>수호신</b>이 나와요!','자동으로 합쳐져요.','더 센 요리몬 1마리가 되고, <b>빈 칸</b>이 하나 생겨 새 요리몬을 놓을 수 있어요.'],
+  ['합성','같은 요리몬이 <b>2마리</b>가 됐어요.','같은 별 두 마리는 화력이 줄지 않으면 <b>자동 합성</b>돼요. 별(★)이 올라 훨씬 세지고, 특별한 조합이면 <b>수호신</b>이 나와요!','자동으로 합쳐져요.','더 센 요리몬 1마리가 되고, <b>빈 칸</b>이 하나 생겨 새 요리몬을 놓을 수 있어요.'],
   ['새 재료','합성 성공! 두 마리가 더 센 한 마리가 됐고, 빈 칸도 하나 생겼어요.','이번엔 <b>좋은 짝(족보)</b>을 노려 봐요. 같은 재료가 많이 겹칠수록 별 높은 요리몬이 나와요.','<b>재료 받기</b>를 눌러요.','받은 카드에서 겹치는 재료를 찾아볼 거예요.'],
   ['재료 고정','재료 카드 5장이 왔어요. <b>당근</b>이 여러 장 겹쳐요!','카드를 누르면 <b>고정</b>돼요. 고정한 카드는 다시 돌려도 안 바뀌어요. 겹친 당근을 지켜 두고 나머지만 바꾸면 당근을 더 모을 수 있어요.',null,'누른 당근에 <b>고정</b> 표시가 붙어요.'],
-  ['다시 돌리기','당근을 모두 <b>고정</b>했어요.','<b>다시 돌리기</b>는 코인을 조금 내고, 고정하지 않은 카드만 새로 뽑는 기능이에요.','<b>다시 돌리기</b>를 눌러요.','당근은 그대로 두고 나머지만 바뀌어요. 운이 좋으면 당근이 더 나와요.'],
+  ['다시 돌리기','당근을 모두 <b>고정</b>했어요.','<b>다시 돌리기</b>는 G를 조금 내고, 고정하지 않은 카드만 새로 뽑는 기능이에요.','<b>다시 돌리기</b>를 눌러요.','당근은 그대로 두고 나머지만 바뀌어요. 운이 좋으면 당근이 더 나와요.'],
   ['재료 교환','고정한 당근은 그대로고, 나머지 카드만 바뀌었어요.','막막할 땐 <b>재료 교환</b>! 카드 1장을 원하는 재료로 바꿔요. 바꾸면 <b>어떤 족보가 되는지 미리 보여 주고</b>, 제일 좋은 건 <b>추천</b>으로 알려 줘요.','<b>재료 교환</b>을 눌러요.','바꿀 카드 → <b>추천</b> 재료 순서로 누르면 끝!'],
-  ['요리 완성','교환 완료! <b>당근</b>이 한 장 더 늘었어요. (초록 테두리)','당근이 많이 겹쳐서 <b>좋은 족보</b>가 됐어요. 족보가 좋을수록 별이 높고 공격이 센 요리몬이 나와요.','반짝이는 <b>소환</b>을 눌러요.','아까보다 훨씬 센 요리몬이 나와요.'],
-  ['조커 선택','<b>조커 카드</b>를 받을 기회가 왔어요!','조커는 이번 판 동안 코인을 더 주거나, 공격을 세게 하거나, 적을 느리게 하는 특별한 카드예요.','효과를 읽고 마음에 드는 <b>한 장</b>을 눌러요.','고른 효과가 바로 켜져요. 어느 걸 골라도 괜찮아요.'],
-  ['전투 체험','조커 효과가 켜졌어요. 이제 진짜 전투예요!','솔로 실전은 <b>준비</b> 때만 옮겨요. 다른 요리몬에 끌면 자리 교환, 같은 종류·같은 별이면 합성해요.',null,'적이 <b>100마리</b> 쌓이기 전에 계속 잡아 나가요.']
+  ['요리 완성','교환 완료! <b>당근</b>이 한 장 더 늘었어요. (초록 테두리)','당근이 많이 겹쳐서 <b>좋은 족보</b>가 됐어요. 족보가 좋을수록 별이 높고 공격이 센 요리몬이 나와요.','반짝이는 <b>요리 카드</b>를 눌러요.','아까보다 훨씬 센 요리몬이 나와요.'],
+  ['조커 선택','<b>조커 카드</b>를 받을 기회가 왔어요!','조커는 이번 판 동안 G를 더 주거나, 공격을 세게 하거나, 적을 느리게 하는 특별한 카드예요.','효과를 읽고 마음에 드는 <b>한 장</b>을 눌러요.','고른 효과가 바로 켜져요. 어느 걸 골라도 괜찮아요.'],
+  ['전투 체험','조커 효과가 켜졌어요. 이제 진짜 전투예요!','솔로 실전은 <b>준비</b> 때만 옮겨요. 빈칸에 놓으면 이동, 다른 요리몬에 놓으면 조합을 확인해요.',null,'적이 <b>100마리</b> 쌓이기 전에 계속 잡아 나가요.']
  ];
  const SLIDES=[
   ['어서 오세요, 셰프님!','반가워요! 지금부터 <b>냠냠 포커 디펜스</b> 하는 법을 차근차근 알려 드릴게요.<br>① 게임 소개 → ② 따라 하기 12단계 → ③ 1-1 실전(도우미와 함께) 순서예요.','hello'],
-  ['적이 길을 빙글빙글 돌아요','<b>전투 시작</b>을 누르면 적이 나와요.<br><b>100마리가 쌓이면 져요.</b>','mob'],
-  ['코인으로 재료 카드를 받아요','오른쪽 위 <b>금화가 코인</b>이에요. 코인으로 재료 카드 5장을 받아요.<br>적을 잡으면 코인이 다시 생겨요.','food'],
+  ['적이 길을 빙글빙글 돌아요','<b>전투 시작</b>을 누르면 적이 나와요.<br><b>300마리가 쌓이면 져요.</b>','mob'],
+  ['500G로 재료 5장 받기','적을 잡아 G를 모아요.<br>재료를 골라 요리하면 요리몬이 적을 막아요.','food'],
   ['포커처럼 짝을 맞춰요','<b>같은 재료가 많을수록</b> 좋은 짝(족보)이에요.<br>스테이지를 깨면 <b>새 족보</b>가 하나씩 열려요.','food2'],
   ['요리하면 요리몬이 나와요','재료로 요리를 하면 <b>요리몬</b>이 전장에 나와서<br><b>알아서</b> 적을 공격해요.','unit'],
-  ['합치면 더 강해져요','같은 종류·같은 별의 요리몬을 겹쳐 <b>합성</b>하면 더 강해져요!<br>특별한 조합이면 든든한 <b>수호신</b>이 나와요!','guardian'],
-  ['조커와 영웅이 도와줘요','전투 중에 <b>조커 카드</b>를 골라 코인·공격을 더 얻고,<br>데려온 <b>영웅</b>의 기술로 위기를 뒤집어요.','joker'],
+  ['합치면 더 강해져요','같은 별이면 화력이 줄지 않을 때 <b>자동 합성</b>돼요!<br>특별한 조합이면 든든한 <b>수호신</b>이 나와요!','guardian'],
+  ['조커와 영웅이 도와줘요','전투 중에 <b>조커 카드</b>를 골라 G·공격을 더 얻고,<br>데려온 <b>영웅</b>의 기술로 위기를 뒤집어요.','joker'],
   ['보스까지 막으면 승리!','<b>준비 → 전투</b>를 8번 넘기고 <b>보스</b>를 잡으면 이겨요.<br>지금부터 하나씩 같이 해 봐요!','boss']
  ];
+ const introCards=[SLIDES[2],SLIDES[5],SLIDES[7]];
  const art=k=>{
   const p=(n)=>'<i class="cvPiece" style="background-position:'+((n%5)*25)+'% '+(Math.floor(n/5)*25)+'%"></i>';
   if(k==='hello')return '<i class="cvGuard big" style="background-position:100% 0%"></i>';
@@ -48,14 +49,15 @@
  function intro(done){
   const d=document.createElement('dialog');d.className='coachIntro';let i=0;
   const draw=()=>{
-   const [t,body,k]=SLIDES[i];
+   const [t,body,k]=introCards[i];
    d.innerHTML='<div class="ciTop"><small>냠냠 포커 디펜스는?</small><button type="button" class="ciSkip">건너뛰기</button></div><div class="ciArt"></div><h3></h3><p></p><div class="ciDots"></div><button type="button" class="ciNext"></button>';
    d.querySelector('.ciArt').innerHTML=art(k);d.querySelector('h3').textContent=t;d.querySelector('p').innerHTML=body;
-   d.querySelector('.ciDots').innerHTML=SLIDES.map((_,j)=>'<i'+(j===i?' class="on"':'')+'></i>').join('');
-   const nx=d.querySelector('.ciNext');nx.textContent=i<SLIDES.length-1?'다음':'튜토리얼 시작!';
-   nx.onclick=()=>{if(i<SLIDES.length-1){i++;draw()}else d.close()};
+   d.querySelector('.ciDots').innerHTML=introCards.map((_,j)=>'<i'+(j===i?' class="on"':'')+'></i>').join('');
+   const nx=d.querySelector('.ciNext');nx.textContent=i<introCards.length-1?'다음':'튜토리얼 시작!';
+   nx.onclick=()=>{if(i<introCards.length-1){i++;draw()}else d.close()};
    d.querySelector('.ciSkip').onclick=()=>d.close();
   };
+  d.onclick=e=>{if(!e.target.closest('button'))d.querySelector('.ciNext').click()};
   draw();d.addEventListener('close',()=>{d.remove();try{localStorage.setItem(INTRO,'done')}catch{}done&&done()});
   document.body.append(d);d.showModal();
  }
@@ -102,7 +104,10 @@
   if(touring)return;
   let active=false;
   try{active=!!document.body.dataset.practice&&typeof tutorialActive!=='undefined'&&tutorialActive&&!document.querySelector('dialog.coachIntro[open]')}catch{}
-  const t=active?target():null;
+  const busy=window.summonCine?.active||document.querySelector('.stdCine, #rareArrival:not([hidden])');
+  const t=active&&!busy?target():null;
+  if(active&&busy)document.getElementById('tutorialGuide').hidden=true;
+  else if(active)document.getElementById('tutorialGuide').hidden=false;
   if(!t){setVis(false);return}
   const step=Math.min(11,Math.max(0,tutorialStep|0)),row=STEP_TEXT[step];
   let did=row[1],why=row[2],main=row[3]||document.getElementById('tutorialText')?.textContent||'',sub=row[4]?'→ '+row[4]:'';
@@ -110,6 +115,18 @@
   if(step===6){let left=0,all=0;try{all=player.hand.filter(m=>m===3).length;left=player.hand.filter((m,i)=>m===3&&!player.hold.includes(i)).length}catch{}
    if(all)did='재료 카드 5장이 왔어요. <b>당근이 '+all+'장</b> 겹쳐요!';
    main=left>1?'<b>당근 카드 '+left+'장</b>을 하나씩 모두 눌러요.':'<b>남은 당근 카드</b>도 눌러요.'}
+  const quick=bub.querySelector('.practiceQuick');
+  if(step!==5)quick?.remove();
+  else {
+   why='지금 실전에 도전하거나, 재료 받기를 눌러 추가 연습을 할 수 있어요.';
+   main='실전에서는 준비 후 전투 시작을 눌러요.';sub='';
+   if(!quick){
+    const b=document.createElement('button');b.className='coachNext practiceQuick';b.textContent='실전 시작';
+    b.style.pointerEvents='auto';
+    b.onclick=()=>{if(!tutorialActive||tutorialStep!==5)return;finishTutorial();ended=true;setVis(false);b.remove();beginGame('solo',false,true)};
+    bub.append(b);
+   }
+  }
   const rk=()=>{try{return RANK[rankKey(player.hand)][0].split(' · ')[0]}catch{return ''}},cnt=m=>{try{return player.hand.filter(x=>x===m).length}catch{return 0}};
   if(step===9&&!inModal){const c=cnt(3),k=rk();did='교환 완료! <b>당근이 '+c+'장</b>이 됐어요. (초록 테두리)';why='같은 재료가 '+c+'장 겹쳐서 <b>'+k+'</b> 족보가 됐어요. 족보가 좋을수록 별이 높고 공격이 센 요리몬이 나와요.'}
   if(step===8&&!inModal){const k=rk();if(k)why='지금 족보는 <b>'+k+'</b>예요. '+why}
@@ -122,16 +139,23 @@
    else{main='반짝이는 칸을 눌러요.';sub=ov.querySelector('.practiceDialogNote')?.textContent||''}
   }
   const key=step+'|'+did+'|'+main+'|'+sub;
-  if(key!==lastKey){lastKey=key;bub.querySelector('small').textContent=(step+1)+' / 12 · '+row[0];
+  if(key!==lastKey){lastKey=key;bub.querySelector('small').textContent=practiceTitle(step,row[0]);
    bub.querySelector('.coachDid').innerHTML=did?'<em>방금</em>'+did:'';bub.querySelector('.coachWhy').innerHTML=why||'';
    bub.querySelector('.coachMain').innerHTML=main;bub.querySelector('.coachSub').innerHTML=sub;bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}
   setVis(true);
-  const r=t.getBoundingClientRect(),pad=6;
+  let r=t.getBoundingClientRect();const pad=6;
+  if(step===6){
+   const cards=[...document.querySelectorAll('#slots [data-practice-target]')].map(e=>e.getBoundingClientRect());
+   if(cards.length>1){
+    const left=Math.min(...cards.map(b=>b.left));
+    r=new DOMRect(left,r.top,Math.max(...cards.map(b=>b.right))-left,r.height);
+   }
+  }
   const box={x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2};
   Object.assign(hole.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
   Object.assign(ring.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
   const NEWQ={1:'#slots',2:'#field',3:'#slots',9:'#slots'};const coin=step===0?document.getElementById('coins')?.parentElement:(!inModal&&NEWQ[step]?document.querySelector(NEWQ[step]):null);
-  ring2.dataset.label=step===0?'코인':'방금 생긴 것';
+  ring2.dataset.label=step===0?'G':'방금 생긴 것';
   if(coin){const c=coin.getBoundingClientRect();ring2.hidden=false;ring2.dataset.pos=c.top<20?'below':'';Object.assign(ring2.style,{left:(c.left-4)+'px',top:(c.top-4)+'px',width:(c.width+8)+'px',height:(c.height+8)+'px'})}else ring2.hidden=true;
   const bw=Math.min(innerWidth>900?440:380,innerWidth-16);bub.style.width=bw+'px';const bh=bub.offsetHeight||110;
   placeBubble(r,box,bw,bh);

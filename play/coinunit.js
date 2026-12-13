@@ -5,6 +5,9 @@
  const conv=t=>t
   .replace(/코인 (\d[\d,]*)개(당)?/g,(m,n,d)=>f(n)+'G'+(d||''))
   .replace(/(\d[\d,]*)(\s?)코인/g,(m,n)=>f(n)+'G')
+  .replace(/코인으로|골드로/g,'G로').replace(/코인을|골드를/g,'G를')
+  .replace(/코인이|골드가/g,'G가').replace(/코인은|골드는/g,'G는')
+  .replace(/코인|골드/g,'G')
   .replace(/상한 999\b/g,'상한 '+f(999));
  const fix=node=>{
   if(seen.get(node)===node.data)return;
@@ -13,7 +16,7 @@
   if(p.classList.contains('stdCost')&&/^\d+$/.test(t.trim()))t=f(t.trim())+'G';
   else if(p.id==='coins'&&/^\d+$/.test(t.trim()))t=f(t.trim());
   else if(p.closest('#quickDraw')&&/·\s*\d+\s*$/.test(t))t=t.replace(/(·\s*)(\d+)(\s*)$/,(m,a,n,b)=>a+f(n)+'G'+b);
-  else if(/\d\s?코인|코인 \d/.test(t))t=conv(t);
+  else if(/코인|골드/.test(t))t=conv(t);
   if(t!==o)node.data=t;
   seen.set(node,node.data);
  };
@@ -21,7 +24,7 @@
  const ATTRS=['aria-description','aria-label','title'];
  const fixAttr=(el,a)=>{
   const v=el.getAttribute(a);
-  if(!v||!/\d\s?코인|코인 \d/.test(v)||el.closest('[data-no-coinunit]'))return;
+  if(!v||!/코인|골드/.test(v)||el.closest('[data-no-coinunit]'))return;
   const t=conv(v);if(t!==v)el.setAttribute(a,t);
  };
  const fixAttrs=root=>{

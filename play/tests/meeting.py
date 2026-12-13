@@ -15,7 +15,7 @@ CHECK = """old=>{
    stdTurn.prepare(s);
    lastPanel='';
    render();
-   for(const [n,id] of [[2,'reroll'],[4,'jokerstatus'],[5,'heroOpen'],[6,'exchange'],[7,'guardianGoal']]){
+   for(const [n,id] of [[2,'reroll'],[4,'jokerstatus'],[5,'heroOpen'],[6,'exchange'],[1,'guardianGoal']]){
      const locked=!old&&level<n;
      check(stdTurn.locked(s,n)===locked,id+' lock');
      if(locked)check(getComputedStyle($(id)).display==='none',id+' visible');
@@ -23,7 +23,7 @@ CHECK = """old=>{
    check(slots[0].disabled===(!old&&level<3),'hold');
    s.board[0]=makeUnit(dish(guardians[0].sources[0]),2,0);
    s.board[1]={...s.board[0],uid:uid()};
-   check(!!dish(preview(s,0,1).id).sources===(old||level>=7),'guardian');
+   check(!!dish(preview(s,0,1).id).sources===true,'guardian');
  }
  s.board.fill(null);
  const unit=id=>makeUnit(dish(id),1,0);

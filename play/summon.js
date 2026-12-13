@@ -173,6 +173,11 @@ window.summonCine=(()=>{
    })),duration);
   }
   const host=sprite.parentElement;
+  // Keep the authored body and atlas. Omit duplicate translucent overlays in a fast crowd.
+  if(typeof speed!=='undefined'&&speed===3&&player?.enemies.length>=60){
+   body.onfinish=body.oncancel=()=>art?.cancel();
+   return body;
+  }
   const ghost=sprite.cloneNode(false),arc=document.createElement('i');
   ghost.classList.add('summonEcho');
   arc.className='summonArc';

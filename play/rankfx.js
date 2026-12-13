@@ -1,6 +1,7 @@
 // Reel result presentation only. Keep the captured hand even if cooking has consumed it.
 (() => {
  const ranks = {
+  '1,1,1,1,1':[0,'#ffedac'],
   '2,1,1,1':[0,'#70ffc2'], '2,2,1':[0,'#54fff6'],
   fourStep:[1,'#6acaff'], '3,1,1':[1,'#55bcff'], straight:[1,'#29ebff'],
   pairStraight:[1,'#50ffd3'], flush:[1,'#d590ff'], pairFlush:[1,'#ff92dc'],
@@ -39,7 +40,7 @@
  .rfx .rf-title b,.rfx .rf-title span{width:max-content;white-space:nowrap!important;position:absolute;left:50%;top:29%;translate:-50% -50%;line-height:1.2;paint-order:stroke fill; -webkit-text-stroke:.14em #321830;filter:drop-shadow(0 .055em 0 #1c0d21) drop-shadow(0 .04em .04em #16091d88)}
  .rfx .rf-title b{color:#321830}
  .rfx .rf-title b:after{white-space:nowrap!important;content:attr(data-text);position:absolute;inset:0;background:linear-gradient(#fff 18%,#fffbd6 39%,var(--glow) 76%);background-clip:text;color:transparent;-webkit-text-stroke:0}
- .rfx .rf-title span{top:63%;color:#fff7cb;font-size:.068em;font-weight:900}
+ .rfx .rf-title span{top:71%;color:#fff7cb;font-size:.096em;font-weight:900}
  .rfx .rf-hit{background:url(art/fx/sheet-hit-holy.webp) 0 0/800% 100% no-repeat;width:.68em;height:.68em;z-index:8;mix-blend-mode:screen}
  .rfx .crown{width:.26em;top:26%;filter:drop-shadow(0 0 .025em gold);z-index:9}
  .rfx .rf-skip{position:absolute;bottom:6%;left:50%;translate:-50%;font:18px Kitchen,sans-serif;color:#fff5cd;text-shadow:0 2px 4px #000}
@@ -190,8 +191,8 @@
    {duration:ms*.2,delay:short?0:ms*.13,fill:'both'});
   const update=()=>{
    if(player!==owner||document.hidden||!document.getElementById('homeScreen')?.hidden||ended)return finish();
-   const t=Math.max(0,Math.min(1,((performance.now()-now)/ms-.23)/.34));
-   const label='피해 ×'+(1+bonus*(short?1:1-(1-t)**3)).toFixed(2).replace(/0$/,'');
+
+   const label='공격 +'+Math.round(bonus*100)+'%';
    if(value.textContent!==label)value.textContent=label;
    frame=requestAnimationFrame(update);
   };

@@ -64,6 +64,7 @@ function initEnemyMotion(n,e,s){
 // Keep all visual state off the saved enemies. Interpolate the last fixed tick,
 // including slow and dash, around the corners of the rectangular path.
 function paintEnemyMotion(s,fraction){
+ paintCrowd(fraction);
  const reduced=stillEnemies?.matches;
  for(const [e,n] of mobNodes){
   if(!n.sprite||e.hp<=0)continue;
@@ -112,5 +113,120 @@ function paintEnemyMotion(s,fraction){
    const rise=reduced||!delta?0:beat<.6?Math.round(2*Math.sin(Math.PI*beat/.6)):0;
    if(rise!==n.rise){art.style.translate='0 '+(-rise)+'px';n.rise=rise}
   }
+ }
+}
+
+// Dense waves share one canvas. Bosses retain the full DOM animation and hit cues.
+const crowdLayer=document.createElement('canvas'),crowdArt=new Map(),crowdPool=[];
+crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+const crowdContext=crowdLayer.getContext('2d',{desynchronized:true});
+const thumbnails=new WeakMap();
+function crowdTile(img){
+ if(!thumbnails.has(img)){
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=48;
+  const scale=48/Math.max(img.naturalWidth,img.naturalHeight);
+  const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+  const ctx=tile.getContext('2d');
+  ctx.fillStyle='rgba(50,24,36,.32)';
+  ctx.beginPath();ctx.ellipse(24,44,17,4,0,0,Math.PI*2);ctx.fill();
+  ctx.drawImage(img,(48-w)/2,48-h,w,h);
+  const mirror=document.createElement('canvas');
+  mirror.width=mirror.height=48;
+  const flipped=mirror.getContext('2d');
+  flipped.setTransform(-1,0,0,1,48,0);
+  flipped.drawImage(tile,0,0);
+  thumbnails.set(img,[tile,mirror]);
+ }
+ return thumbnails.get(img);
+}
+let crowdSize=0;
+function batchEnemies(list){
+ const dense=globalThis.stdTurn?.on()&&list.length>=(crowdSize?32:48);
+ if(!dense){
+  if(crowdSize)for(const n of crowdNumbers)n.until=0;
+  crowdSize=0;crowdLayer.hidden=true;
+  return list;
+ }
+ if(!crowdLayer.isConnected)document.getElementById('enemies').prepend(crowdLayer);
+ if(crowdLayer.hidden)crowdLayer.hidden=false;
+ const remaining=[];
+ crowdSize=0;
+ for(const e of list){
+  if(e.type==='boss'){remaining.push(e);continue}
+  const id=e.type==='child'?'split':e.type;
+  if(!crowdArt.has(id)){
+   const img=new Image();
+   img.src='art/enemy-'+id+'.webp';
+   crowdArt.set(id,img);
+  }
+  const img=crowdArt.get(id);
+  if(!img.naturalWidth){remaining.push(e);continue}
+  const slot=crowdPool[crowdSize++]??={};
+  if(slot.uid!==e.uid){slot.uid=e.uid;slot.to=e.d;slot.time=null}
+  if(slot.time!==player.time){
+   slot.from=slot.to;slot.to=e.d;slot.time=player.time;
+  }
+  slot.img=img;slot.hp=e.hp/e.max;slot.child=e.type==='child';slot.fast=id==='fast';
+ }
+ return remaining;
+}
+function paintCrowd(fraction){
+ if(!crowdSize||!laneWidth||!laneHeight)return;
+ const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
+ if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
+ c.clearRect(0,0,w,h);
+ const still=stillEnemies?.matches;
+ for(let i=0;i<crowdSize;i++){
+  const n=crowdPool[i],d=still?n.to:n.from+(n.to-n.from)*fraction;
+  const dir=Math.floor(d%1*4),[x,y]=pos(d);
+  const offset=(n.uid%3-1)*h*.033;
+  const px=Math.round(x*w/100+(dir%2?offset:0)),py=Math.round(y*h/100+(dir%2?0:offset));
+  const side=Math.round(h*(n.child?.057:.082));
+  const frames=n.fast&&enemySheets.get('fast');
+  const img=frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
+  const art=crowdTile(img)[(dir<2)===n.fast?1:0];
+  c.drawImage(art,px-(side>>1),py-(side>>1),side,side);
+  n.left=px-8;n.top=py-(side>>1);
+ }
+ for(const back of [true,false]){
+  c.fillStyle=back?'#421729':'#ff9069';
+  for(let i=0;i<crowdSize;i++){
+   const n=crowdPool[i];
+   if(n.hp<1)c.fillRect(n.left,n.top,back?16:Math.ceil(16*n.hp),2);
+  }
+ }
+ paintCrowdNumbers(c,w,h);
+}
+// Rasterize only when a slot receives a new amount. Text on the live canvas can
+// force a style/layout flush on every interpolated frame.
+const crowdNumbers=Array.from({length:3},()=>({until:0}));
+function crowdDamage(hits){
+ const now=performance.now();
+ for(const q of hits){
+  const n=crowdNumbers.find(n=>n.until<=now);
+  if(!n)break;
+  if(!(q.loss>0))continue;
+  if(!n.tile){
+   n.tile=document.createElement('canvas');
+   n.tile.width=96;n.tile.height=24;
+   const ctx=n.ctx=n.tile.getContext('2d');
+   ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+   ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#421729';
+  }
+  n.until=now+340;n.x=q.x;n.y=q.y;
+  const text=q.loss*10<.5?'<1':Math.round(q.loss*10).toLocaleString('ko-KR');
+  n.ctx.clearRect(0,0,96,24);
+  n.ctx.fillStyle=q.jokerBonus?'#ffe553':'#fff';
+  n.ctx.strokeText(text,48,17,90);n.ctx.fillText(text,48,17,90);
+ }
+}
+function paintCrowdNumbers(c,w,h){
+ const now=performance.now();
+ for(const n of crowdNumbers){
+  if(n.until<=now)continue;
+  const x=Math.max(0,Math.min(w-96,n.x*w/100-48));
+  const y=Math.max(0,n.y*h/100-37+(n.until-now)*.04);
+  c.drawImage(n.tile,Math.round(x),Math.round(y));
  }
 }
