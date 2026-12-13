@@ -2183,7 +2183,7 @@ function preview(s,a,b){if(s.status!=='live'||a===b||!s.board[a]||!s.board[b])re
 function merge(s,a,b,p){if(tutorialActive&&s===player&&tutorialStep<11&&tutorialStep!==4)return false;let q=preview(s,a,b);if(!q||!p||mergeFingerprint(q)!==mergeFingerprint(p))return false;s.board[b]=makeUnit(dish(q.id),q.grade,q.bonus);const {rankBonus,rankOrigins,lineageBonus,quality,effects,value,rankName}=q;Object.assign(s.board[b],{rankBonus,rankOrigins,lineageBonus,quality,effects,value,rankName});s.board[a]=null;s.mergeSpice=false;s.merges++;if(q.grade===3&&dish(q.id).sources)(s.summoned??=new Set()).add(q.id);practiceMerge(s);awardJokers(s);return true}
 function spawn(s,type){let e=E[type];let scale=4+(s.economy==='kill'?6:1.6)*(s.wave-1);let hp=e.hp*scale*stageHealth(s,type);
  // Orchard 1-1 only. Preserve opening waves, bosses, fixed income, PvP and labs.
- if(type==='armor'&&mode==='solo'&&!tutorialActive&&!RECIPE_LAB&&!s.ingredientDeck&&s.economy==='kill'&&s.stageNo===1&&s.levelNo===1&&s.wave>=3)hp*=.70;
+ if(type==='armor'&&mode==='solo'&&!tutorialActive&&!RECIPE_LAB&&!s.ingredientDeck&&s.economy==='kill'&&s.stageNo===1&&s.levelNo===1&&s.wave>=3)hp*=.60;
  s.enemies.push({uid:uid(),type,hp,max:hp,d:0,slow:0});}
 function unitCenter(i){return [16+(i%5+.5)*68/5,18+(Math.floor(i/5)+.5)*64/4]}
 // R20: one source of truth for combat, AI and visible recipe stats. Keep tutorial and standard mode unchanged.
