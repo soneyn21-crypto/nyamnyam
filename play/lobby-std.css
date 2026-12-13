@@ -1,0 +1,39 @@
+/* 2026-12-13 대표 지시: 교과서형 로비. lobby.js가 body[data-lobby]를 켤 때만 적용. */
+html body[data-lobby] #homeScreen > div,html body[data-lobby] #homeScreen:has(#playMenu:not([hidden])) > div{position:fixed!important;inset:0!important;width:auto!important;max-height:none!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
+html body[data-lobby] #homeScreen h1,html body[data-lobby] #homeScreen nav.homeTools,html body[data-lobby] #playMenu > h2{display:none!important}
+html body[data-lobby] #homeScreen #playMenu{position:fixed;inset:0;display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "side main" "nav nav";padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box;pointer-events:none;font-family:Kitchen,sans-serif}
+html body[data-lobby] #homeScreen #playMenu > *{pointer-events:auto}
+html body[data-lobby] #homeScreen #playMenu > #heroLobbyEntry{display:none!important}
+
+.lobTop{grid-area:top;display:flex;align-items:center;gap:10px;min-height:44px}
+.lobProfile{display:flex;align-items:center;gap:8px;padding:3px 14px 3px 4px;border-radius:22px;background:#31241ccc;color:#F3E8D5;border:1px solid #BCA57E}
+.lobAvatar{width:34px;height:34px;border-radius:50%;background:url(logo.webp) center/cover #F3E8D5;border:1px solid #BCA57E}
+.lobName{font-size:17px;white-space:nowrap}
+.lobWallet{display:flex;gap:8px;margin-left:auto}
+html body[data-lobby] #homeScreen #playMenu .lobCoin{display:flex;align-items:center;gap:6px;min-height:36px;margin:0;padding:2px 4px 2px 12px;border-radius:18px;background:#31241ccc!important;background-image:none!important;color:#F3E8D5!important;border:1px solid #BCA57E!important;box-shadow:none!important;font:normal 15px Kitchen,sans-serif;width:auto}
+.lobCoinName{font-size:13px;opacity:.85}
+.lobCoin b{font-weight:normal;font-size:17px;min-width:2ch;text-align:right}
+.lobCoin i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#BCA57E;color:#314B40;font-style:normal;font-size:18px;line-height:1}
+.lobTools{display:flex;gap:6px}
+html body[data-lobby] #homeScreen #playMenu .lobTools button{display:flex;align-items:center;gap:4px;min-height:40px;min-width:40px;margin:0;padding:0 10px;border-radius:20px;background:#31241ccc!important;background-image:none!important;color:#F3E8D5!important;border:1px solid #BCA57E!important;box-shadow:none!important;font:normal 15px Kitchen,sans-serif;width:auto}
+html body[data-lobby] #homeScreen #playMenu .lobTools .menuArt{width:24px;height:24px;margin:0}
+html body[data-lobby] #homeScreen #playMenu .lobTools strong{font-weight:normal}
+
+.lobSide{grid-area:side;align-self:center;display:flex;flex-direction:column;gap:8px;width:max-content}
+html body[data-lobby] #homeScreen #playMenu .lobSide button{display:flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:4px 14px 4px 8px;border-radius:12px;background:#F3E8D5ee!important;background-image:none!important;color:#49372D!important;border:1px solid #BCA57E!important;box-shadow:0 2px 0 #49372D55!important;font:normal 16px Kitchen,sans-serif;width:auto}
+html body[data-lobby] #homeScreen #playMenu .lobSide .lobbyActionArt{width:28px;height:28px}
+
+.lobMain{grid-area:main;align-self:end;justify-self:end;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:min(34vw,300px);margin-bottom:8px}
+html body[data-lobby] #homeScreen #playMenu .lobMain #record,html body[data-lobby] #homeScreen #playMenu .lobMain #firstPlayHint{margin:0;padding:4px 10px;border-radius:10px;background:#31241ccc;color:#F3E8D5;font-size:14px;text-align:center}
+html body[data-lobby] #homeScreen #playMenu .lobMain #resumeGame{min-height:44px;margin:0;border-radius:14px;background:#F3E8D5!important;background-image:none!important;color:#314B40!important;border:1px solid #BCA57E!important;font:normal 18px Kitchen,sans-serif}
+html body[data-lobby] #homeScreen #playMenu .lobMain #deploy{min-height:clamp(58px,17dvh,84px);margin:0;border-radius:18px;background:#793D46!important;background-image:none!important;color:#FFF6E6!important;border:2px solid #BCA57E!important;box-shadow:0 4px 0 #4a2027!important;font:normal clamp(24px,4.4vw,34px)/1 Kitchen,sans-serif;letter-spacing:.02em}
+html body[data-lobby] #homeScreen #playMenu .lobMain #deploy:active{transform:translateY(3px);box-shadow:0 1px 0 #4a2027!important}
+
+.lobNav{grid-area:nav;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px;border-radius:16px;background:#31241ccc;border:1px solid #BCA57E}
+html body[data-lobby] #homeScreen #playMenu .lobNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:clamp(50px,14dvh,64px);margin:0;padding:2px;border-radius:12px;background:transparent!important;background-image:none!important;color:#F3E8D5!important;border:0!important;box-shadow:none!important;font:normal 15px/1.1 Kitchen,sans-serif;width:auto}
+html body[data-lobby] #homeScreen #playMenu .lobNav button:active{background:#ffffff1a!important}
+html body[data-lobby] #homeScreen #playMenu .lobNav :is(.menuArt,.lobbyActionArt,.lobbyEntryArt,.lobIcon){width:clamp(26px,8dvh,36px);height:clamp(26px,8dvh,36px);margin:0}
+html body[data-lobby] #homeScreen #playMenu .lobNav strong{font-weight:normal}
+@media(max-height:360px){.lobProfile .lobName{display:none}.lobNav button{min-height:46px}}
+@media(orientation:portrait){html body[data-lobby] #homeScreen #playMenu{display:none!important}}
+html body[data-lobby] #homeScreen #playMenu .lobTools #backWelcome{position:static!important;inset:auto!important;transform:none!important}
