@@ -61,7 +61,7 @@
   menu.append(side, main, nav);
 
   // ── UI 청크 B (2026-12-13): 표준 용어·아이콘 노드·스테이지 배너. 버튼 기능과 저장은 그대로다. ──
-  const LABEL = { dailyAtt: '출석', dailyMission: '미션', homePaid: '프리미엄', cinemaOpen: '스토리', portraitStore: '테마' };
+  const LABEL = { dailyAtt: '출석', dailyMission: '미션', homePaid: '우편함', cinemaOpen: '스토리', portraitStore: '테마' };
   const relabel = () => {
     for (const [id, text] of Object.entries(LABEL)) {
       const b = $(id); if (!b) continue;

@@ -16,7 +16,8 @@
   let n=Math.random();for(const [r,p] of RATE){if((n-=p)<0){if(r==='SSR'||r==='UR')S.pity=0;return r}}
   return 'N';
  }
- window.stdFoil={best,show:SHOW,order:ORDER,name:NAME,up:UP,bonus:BONUS,state:S,
+ const grades=new WeakMap();
+ window.stdFoil={upgradeBtn,receiptGrade:r=>grades.get(r)||'N',best,show:SHOW,order:ORDER,name:NAME,up:UP,bonus:BONUS,state:S,
   counts(){const c={N:0,R:0,SR:0,SSR:0,UR:0};for(const id in S.ids)c[best(id)]++;return c},
   grantSSR(){try{const own=collectionLab.list.filter(r=>collectionLab.state.cards[r.id]>0&&ORDER.indexOf(best(r.id))<3);if(!own.length)return null;const r=own[Math.floor(Math.random()*own.length)];add(r.id,'SSR');save();return r}catch{return null}}
  };
@@ -24,61 +25,24 @@
  // 전투 반영: 솔로 전투(연습 제외)에서 카드 등급만큼 공격 보너스
  try{if(typeof window.collectionFactor==='function'&&!window.collectionFactor.stdFoil){const base=window.collectionFactor;window.collectionFactor=function(id){let v=base(id);try{if(mode==='solo'&&!tutorialActive)v*=1+BONUS[best(id)]/100}catch{}return v};window.collectionFactor.stdFoil=true}}catch{}
  // 뽑기 결과에 테두리 붙이기
- let last=[];
+
  const hook=()=>{
   try{
    if(typeof collectionLab==='undefined'||collectionLab.__stdFoil)return;collectionLab.__stdFoil=true;
    const base=collectionLab.drawMany;
-   collectionLab.drawMany=function(...a){const r=base.apply(this,a);if(r&&r.length){last=r.map(x=>{const f=roll();add(x.id,f);return f});save();pending=true;try{window.stdGachaFx?.(r,last)}catch{}}return r};
+   collectionLab.drawMany=function(...a){
+    const receipts=base.apply(this,a);
+    if(!receipts?.length)return receipts;
+    const last=receipts.map(x=>{const f=roll();add(x.id,f);grades.set(x,f);return f});
+    save();
+    try{window.stdGachaFx?.(receipts,last)}catch(error){console.warn('개봉 연출 생략',error)}
+    return receipts;
+   };
   }catch{}
  };
  hook();addEventListener('load',hook);setTimeout(hook,1200);
 
- let names=null,pending=false;
- const idOf=t=>{
-  if(!names){names=new Map();try{for(const r of collectionLab.list)names.set(foodMonsterName(r.id,1),r.id)}catch{names=null;return null}}
-  return names.get(t)||null;
- };
- const tag=(el,f,fresh)=>{
-  if(el.dataset.foil===f&&!fresh)return;
-  el.dataset.foil=f;
-  const face=el.querySelector('.cardFace')||el;
-  face.querySelectorAll(':scope>.foilTag,:scope>.cardBonus').forEach(n=>n.remove());
-  {const b=document.createElement('i');b.className='foilTag';b.textContent=SHOW[f];b.title=NAME[f]+' · 공격 +'+BONUS[f]+'%';face.append(b)}
-  if(BONUS[f]){
-   const bonus=document.createElement('span');bonus.className='cardBonus';
-   bonus.textContent='+'+BONUS[f]+'%';face.append(bonus);
-  }
- };
- function paint(){
-  const lab=document.getElementById('collectionLab');if(!lab?.open)return;
-  // 방금 뽑은 결과: 이번에 나온 테두리 그대로
-  const grid=lab.querySelector('.drawResult .collectionResults');
-  if(grid&&pending&&!grid.dataset.foilDone){
-   const cards=[...grid.querySelectorAll(':scope>.collectionCard')];
-   if(cards.length===last.length){cards.forEach((c,i)=>tag(c,last[i],true));grid.dataset.foilDone='1';pending=false;
-    const top=last.reduce((a,f)=>ORDER.indexOf(f)>ORDER.indexOf(a)?f:a,'N');
-    if(ORDER.indexOf(top)>=2&&!document.querySelector('dialog.gfx'))flash(top);}
-  }
-  // 나머지 카드: 가진 것 중 가장 좋은 테두리
-  for(const c of lab.querySelectorAll('.collectionCard,.collectionUpgrade')){
-   if(c.closest('[data-foil-done]'))continue;
-   const id=idOf(c.querySelector('strong')?.textContent?.trim()||'');if(!id)continue;
-   tag(c,best(id));
-   if(c.classList.contains('collectionUpgrade'))upgradeBtn(c,id);
-  }
-  // 강화 화면 위에 수집 현황
-  const nav=lab.querySelector('.labNav button[aria-pressed=true]')?.textContent.trim();
-  const body=lab.querySelector('.collectionBody');
-  if(body&&nav==='강화'&&!body.querySelector('.foilSummary')){
-   const c=window.stdFoil.counts(),s=document.createElement('div');s.className='foilSummary';
-   s.innerHTML='<b>카드 등급</b>'+ORDER.map(k=>'<span data-f="'+k+'">'+SHOW[k]+' '+c[k]+'</span>').join('')+'<small>공격 · SR +8% · SSR +20% · UR +35% · LR +55%</small>';
-   body.prepend(s);
-  }
-  // 확률 공개: 테두리 확률도 함께
-  const sum=lab.querySelector('.drawRateSummary');
-  if(sum&&!sum.querySelector('.foilOdds')){const p=document.createElement('small');p.className='foilOdds';p.textContent='카드 등급 확률 · R 60% · SR 27% · SSR 9.5% · UR 3% · LR 0.5% (UR 이상은 '+PITY+'장 안에 1장 보장)';sum.append(p)}
- }
+ window.stdFoil.oddsText='카드 등급 확률 · R 60% · SR 27% · SSR 9.5% · UR 3% · LR 0.5% (UR 이상은 '+PITY+'장 안에 1장 보장)';
  function upgradeBtn(row,id){
   const cur=best(id),next=ORDER[ORDER.indexOf(cur)+1];
   let b=row.querySelector(':scope>.foilUp');
@@ -86,14 +50,14 @@
   const need=UP[cur],have=(()=>{try{return collectionLab.state.cards[id]|0}catch{return 0}})(),gold=window.stdWallet?.gold|0;
   if(!b){b=document.createElement('button');b.type='button';b.className='foilUp';row.append(b)}
   const ok=have-1>=need.cards&&gold>=need.gold;
-  b.textContent='합성 → '+SHOW[next]+' (공격 +'+BONUS[next]+'%) · 카드 '+need.cards+'장 + '+need.gold.toLocaleString('ko-KR')+'골드';
-  b.disabled=!ok;b.title=ok?'':'같은 카드 '+need.cards+'장(1장은 남겨 둬요)과 골드가 필요해요';
+  b.textContent='합성 '+SHOW[next]+' · '+need.cards+'장 + '+need.gold.toLocaleString('ko-KR')+'G';
+  b.disabled=!ok;b.title='공격 +'+BONUS[next]+'% · 카드 '+need.cards+'장 + '+need.gold+' 골드';
   b.onclick=()=>{
    try{
     if(!(collectionLab.state.cards[id]-1>=need.cards)||window.stdWallet.gold<need.gold)return;
     collectionLab.state.cards[id]-=need.cards;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);
     window.stdWallet.gold-=need.gold;add(id,next);save();
-    row.dataset.foil='';tag(row,next,true);row.classList.add('foilUpFx');setTimeout(()=>row.classList.remove('foilUpFx'),1200);
+    row.querySelector('.recipeCard').dataset.foil=next;row.classList.add('foilUpFx');setTimeout(()=>row.classList.remove('foilUpFx'),1200);
     flash(next);
     // 카드 수가 바뀌었으니 강화 화면을 새로 그린다(강화 가능 여부·진행 막대까지 맞추기)
     setTimeout(()=>{document.querySelector('#collectionLab[open] .labNav button[aria-pressed=true]')?.click()},650);
@@ -105,9 +69,6 @@
   (document.querySelector('dialog[open]')||document.body).append(d);setTimeout(()=>d.remove(),1600);
   try{navigator.vibrate?.(f==='SSR'?[40,30,40,30,90]:[40])}catch{}
  }
- new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(()=>{busy=false;paint()})}}).observe(document.body,{childList:true,subtree:true});
- let busy=false;
-
  const css=document.createElement('style');
  css.textContent=`
 #collectionLab .collectionCard[data-foil],#collectionLab .collectionUpgrade[data-foil]{position:relative}
