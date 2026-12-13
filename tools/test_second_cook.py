@@ -1,8 +1,13 @@
-"""Touch an alternative recipe and check the real pair after cooking it."""
+"""Touch an alternative recipe and check the real pair after cooking it.
+
+Since card-fit the pair is merged automatically (tools/automerge_js.py); the result must
+match the cook-path label and role shown in the recipe picker."""
 import sys
 from shutil import which
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from automerge_js import INSTALL, fill_locked
 
 
 def check(p, lab, w, h, out):
@@ -66,9 +71,19 @@ def check(p, lab, w, h, out):
       const a=label(player.board[0].id),b=label(preview(player,0,1).id);
       return a===b?a+' 유지':a+' → '+b;
     }''')
-    p.tap('#suggestPairs .quickMergeBest')
-    assert p.locator('.pairRole').inner_text()=='합성 후 · '+role.split(' → ')[-1].removesuffix(' 유지')
+    # card-fit: no merge suggestion card; the automatic merge makes the promised result.
+    q=p.evaluate('()=>{const q=preview(player,0,1);return [q.id,q.grade]}')
     assert not p.evaluate('player.merges')
+    # Different dishes of one grade are kept while the board has room; a full board merges them.
+    made=p.evaluate('autoTick(4)')
+    if not made:
+        assert p.evaluate('player.board[0]&&player.board[1]&&player.board[0].id!==player.board[1].id')
+        p.evaluate('()=>{FILL;render()}'.replace('FILL',fill_locked(2)))
+        made=p.evaluate('autoTick(4)')
+    assert made==1
+    p.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(modal)close()")
+    assert p.evaluate('q=>player.merges===1&&player.board.filter(u=>u&&!u.mergeLocked).length===1&&player.board.some(u=>u?.id===q[0]&&u.grade===q[1])',q)
+    assert p.evaluate('()=>roleName(dish(player.board.find(u=>u&&!u.mergeLocked).id).role).split(" · ")[0]')==role.split(' → ')[-1].removesuffix(' 유지')
     print('PASS second cook',lab,w,label,flush=True)
 
 
@@ -83,6 +98,7 @@ if __name__=='__main__':
             page.goto(sys.argv[1]+('&' if '?' in sys.argv[1] else '?')+'ingredientDeck='+str(lab),timeout=45000)
             page.wait_for_selector('#boot',state='detached')
             page.evaluate("beginGame('solo');if(modal)close();window.requestAnimationFrame=()=>0")
+            page.evaluate(INSTALL)
             page.set_default_timeout(5500)
             for size in [(568,320),(844,390),(1280,720)]:
                 check(page,lab,*size,Path(sys.argv[2]) if len(sys.argv)>2 else None)

@@ -1,8 +1,13 @@
-"""Use the live board to guard ready G2 pairs and test reversible individual locks."""
+"""Use the live board to guard ready G2 pairs and test reversible individual locks.
+
+Since card-fit the merge is automatic (updateAutoMerge); a locked unit must never merge,
+and unlocking lets the same pair merge again (tools/automerge_js.py)."""
 from playwright.sync_api import sync_playwright
 from shutil import which
 from pathlib import Path
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from automerge_js import INSTALL
 
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=which('chromium'))
@@ -14,7 +19,8 @@ with sync_playwright() as pw:
     for lab in (0,1):
         p.goto(sys.argv[1]+('&' if '?' in sys.argv[1] else '?')+'recipeLab='+str(lab),timeout=30000)
         p.wait_for_selector('#boot',state='detached',timeout=30000)
-        p.evaluate("beginGame('solo');if(modal)close();playing=false")
+        p.evaluate("beginGame('solo');if(modal)close();playing=false;window.requestAnimationFrame=()=>0")
+        p.evaluate(INSTALL)
         p.evaluate("""()=>{
           for(const rule of ['safe','space'])for(const g of guardians)for(const id of g.sources){
             reset();playing=false;guardianGoal=null;
@@ -40,10 +46,10 @@ with sync_playwright() as pw:
           reset();playing=false;
           if(player.board.some(u=>u?.mergeLocked))throw Error('leaked lock');
         }""")
-        for w,h in ((568,320),(844,390)):
+        for w,h in ((568,320),(844,390),(390,844)):
             p.set_viewport_size(dict(width=w,height=h))
             p.evaluate("""()=>{
-              reset();playing=false;skipMerge=true;guardianGoal=null;
+              reset();playing=false;guardianGoal=null;
               for(let i=0;i<2;i++)player.board[i]=makeUnit(dish('pudding'),2,0);
               render();window.stalePair=preview(player,0,1);
             }""")
@@ -63,18 +69,21 @@ with sync_playwright() as pw:
             p.tap('.unitLock')
             assert p.evaluate("""()=>player.board[0].mergeLocked&&!modal&&!pairOptions(player).length&&
               !merge(player,0,1,stalePair)&&guardianReadiness(player,'pudding')==='1개 더 조리'""")
-            cells.nth(1).tap()
-            assert p.evaluate('!modal&&selected===0&&!player.merges')
-            cells.nth(2).tap()
-            assert p.evaluate('player.board[2].mergeLocked&&!player.board[0]')
+            # card-fit: merges are automatic (updateAutoMerge). A locked unit never merges.
+            assert p.evaluate('autoTick(5)')==0
+            assert p.evaluate('!modal&&!player.merges&&player.board[0].mergeLocked&&player.board[1]')
+            # The lock is drawn on the unit and survives a re-render.
+            assert p.evaluate("""()=>{render();return /합성 잠금/.test($('grid').querySelectorAll('.cell')[0].innerHTML)}""")
             if len(sys.argv)>2 and not lab:
                 p.screenshot(path=Path(sys.argv[2])/f'lock-{w}.png')
-            cells.nth(2).tap()
+            p.evaluate('selected=-1;render()')
+            cells.nth(0).tap()
             p.tap('#inspect')
+            assert '해제' in p.locator('.unitLock').inner_text()
             p.tap('.unitLock')
-            assert p.evaluate('!player.board[2].mergeLocked&&pairOptions(player).length===1')
-            cells.nth(1).tap()
-            assert p.evaluate("player.merges===1&&player.board[1].id==='gJelly'&&!modal")
+            assert p.evaluate('!player.board[0].mergeLocked&&pairOptions(player).length===1')
+            assert p.evaluate('autoTick(5)')==1
+            assert p.evaluate("player.merges===1&&player.board[1].id==='gJelly'&&!player.board[0]&&!modal")
             print('PASS',lab,w,h,flush=True)
     assert not errors,errors
     b.close()
