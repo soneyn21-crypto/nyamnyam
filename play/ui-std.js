@@ -144,19 +144,19 @@
   };
 
   // ── 조커 선택: 열리자마자 잘못 눌리는 것 방지(0.45초 입력 무시, 추가 확인창 없음) + 새로고침은 오른쪽 위 작은 아이콘
+  let guardedCard, guardTimer;
   if (box) new MutationObserver(() => {
-    if (!box.classList.contains('jokerchoice') || box.dataset.stdGuard === String(box.childElementCount + box.textContent.length)) return;
-    box.dataset.stdGuard = String(box.childElementCount + box.textContent.length);
+    const first = box.querySelector('.options button');
+    if (!box.classList.contains('jokerchoice') || !first || first === guardedCard) return;
+    guardedCard = first;
+    clearTimeout(guardTimer);
     box.classList.add('stdGuard');
-    setTimeout(() => box.classList.remove('stdGuard'), 450);
-    for (const b of box.querySelectorAll('button')) {
-      const t = b.textContent.trim();
-      if (/새로고침|다시 뽑기|로키/.test(t) && !b.closest('.options') && !b.classList.contains('stdJokerTool')) {
-        b.classList.add('stdJokerTool');
-        b.setAttribute('aria-label', /로키/.test(t) ? '로키 능력: 조커 다시 뽑기' : '광고 보고 조커 새로고침');
-        b.title = b.getAttribute('aria-label');
-        $('battleDialogTitle')?.append(b);
-      }
+    guardTimer = setTimeout(() => box.classList.remove('stdGuard'), 450);
+    // Keep both controls in their flex row when Loki and refresh are available.
+    const tools = box.querySelectorAll('.jokerUtilityR07');
+    if (tools.length === 1) {
+      tools[0].classList.add('stdJokerTool');
+      $('battleDialogTitle')?.append(tools[0]);
     }
   }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 })();
