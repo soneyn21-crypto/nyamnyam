@@ -34,26 +34,13 @@ const foodNamesR05=Object.freeze({"ramen":["라멘링","면무사","염면 대�
 // HQ R07: re-extracted approved original designs, 256x256 transparent frames.
 const foodEvolutionHQ07=Object.assign(Object.create(null),{"riceBowl":"evo-hq-r08-riceBowl.webp","grilledTteok":"evo-hq-r08-grilledTteok.webp","curryStew":"evo-hq-r08-curryStew.webp","seaweedRoll":"evo-hq-r08-seaweedRoll.webp","friedEgg":"evo-hq-r08-friedEgg.webp","roastCarrot":"evo-hq-r08-roastCarrot.webp","steak":"evo-hq-r08-steak.webp","grilledFish":"evo-hq-r08-grilledFish.webp","tteok":"evo-hq-r08-tteok.webp","hiddenTteok":"evo-hq-r08-hiddenTteok.webp","bibimbap":"evo-hq-r08-bibimbap.webp","curry":"evo-hq-r08-curry.webp","cheese":"evo-hq-r08-cheese.webp","pancake":"evo-hq-r08-pancake.webp","gratin":"evo-hq-r08-gratin.webp","fish":"evo-hq-r08-fish.webp","ricecake":"evo-hq-r08-ricecake.webp","risotto":"evo-hq-r08-risotto.webp","salmonSushi":"evo-hq-r08-salmonSushi.webp","caviarToast":"evo-hq-r08-caviarToast.webp","trufflePasta":"evo-hq-r08-trufflePasta.webp","salmonSteak":"evo-hq-r08-salmonSteak.webp","flatbread":"evo-hq-r08-flatbread.webp","cheeseToast":"evo-hq-r08-cheeseToast.webp","omelet":"evo-hq-r08-omelet.webp","eggRice":"evo-hq-r08-eggRice.webp","kimbap":"evo-hq-r08-kimbap.webp","soup":"evo-hq-r08-soup.webp","onion":"evo-hq-r07-onionRoast.webp","spicyNoodles":"evo-hq-r08-spicyNoodles.webp","rootRoast":"evo-hq-r08-rootRoast.webp","caviarCanape":"evo-hq-r08-caviarCanape.webp","truffleRoast":"evo-hq-r08-truffleRoast.webp","pizza":"evo-hq-r08-pizza.webp","pasta":"evo-hq-r08-pasta.webp","sushi":"evo-hq-r08-sushi.webp","bulgogi":"evo-hq-r08-bulgogi.webp","onionRoast":"evo-hq-r07-onionRoast.webp","tomatoSoup":"evo-hq-r07-tomatoSoup.webp","salmonGrill":"evo-hq-r07-salmonGrill.webp","ramen":"evo-hq-r07-ramen.webp","pantry24":"evo-hq-r07-pantry24.webp","pantry27":"evo-hq-r07-pantry27.webp","pudding":"evo-hq-r07-pudding.webp"});
 // A pantry dish keeps its own identity and grade while its dedicated atlas is pending.
-const pantryStandIn={
- strawberryMilk:'pudding',strawberryCream:'pudding',butterCookie:'pancake',butterPotato:'rootRoast',
- soyRice:'riceBowl',cornSoup:'soup',cornButter:'gratin',yamLatte:'pudding',sweetFritter:'rootRoast',
- braisedTofu:'curryStew',mapoTofu:'curryStew',cabbagePancake:'pancake',porkDumpling:'bulgogi',
- cucumberRoll:'kimbap',chiliEgg:'friedEgg',pepperRice:'bibimbap',eggplantRice:'riceBowl',
- spinachEgg:'omelet',pumpkinSoup:'soup',duckRice:'bulgogi',lambOnion:'steak',tunaSushi:'sushi',
- squidFry:'fish',octopusRice:'risotto',crabSoup:'soup',clamNoodles:'ramen',lobsterButter:'pantry24',
- bananaMilk:'pudding',lemonFish:'grilledFish',peachCream:'pudding',mangoRice:'ricecake',
- pineRice:'bibimbap',melonPunch:'pudding',berryMuffin:'pancake',honeyRiceCake:'ricecake',
- brownie:'pancake',coffeeLatte:'pudding',almondCookie:'pancake',peanutRice:'riceBowl',
- oliveBread:'flatbread',hallabongMilk:'pudding',grapePunch:'pudding',herbMushroom:'pantry27',
- shrimpTempura:'pantry24',cheeseKimchiRice:'gratin',seaRamen:'ramen',lobsterSeaRamen:'ramen',
- burger:'steak',cheeseBurger:'cheeseToast',truffleBurger:'truffleRoast',creamCake:'pancake',
- strawberryCake:'pancake',weddingCake:'pancake'
-};
+const foodEvolutionPantryAlias={"strawberryMilk": "evo-hq-r07-pudding.webp", "strawberryCream": "evo-hq-r08-pancake.webp", "butterCookie": "evo-hq-r08-flatbread.webp", "butterPotato": "evo-hq-r08-rootRoast.webp", "soyRice": "evo-hq-r08-riceBowl.webp", "cornSoup": "evo-hq-r08-soup.webp", "cornButter": "evo-hq-r08-rootRoast.webp", "yamLatte": "evo-hq-r07-pudding.webp", "sweetFritter": "evo-hq-r08-rootRoast.webp", "braisedTofu": "evo-hq-r08-curryStew.webp", "mapoTofu": "evo-hq-r08-spicyNoodles.webp", "cabbagePancake": "evo-hq-r08-flatbread.webp", "porkDumpling": "evo-hq-r08-bulgogi.webp", "cucumberRoll": "evo-hq-r08-kimbap.webp", "chiliEgg": "evo-hq-r08-friedEgg.webp", "pepperRice": "evo-hq-r08-eggRice.webp", "eggplantRice": "evo-hq-r08-bibimbap.webp", "spinachEgg": "evo-hq-r08-omelet.webp", "pumpkinSoup": "evo-hq-r08-soup.webp", "duckRice": "evo-hq-r08-riceBowl.webp", "lambOnion": "evo-hq-r08-steak.webp", "tunaSushi": "evo-hq-r08-sushi.webp", "squidFry": "evo-hq-r08-grilledFish.webp", "octopusRice": "evo-hq-r08-riceBowl.webp", "crabSoup": "evo-hq-r07-tomatoSoup.webp", "clamNoodles": "evo-hq-r07-ramen.webp", "lobsterButter": "evo-hq-r08-salmonSteak.webp", "bananaMilk": "evo-hq-r07-pudding.webp", "lemonFish": "evo-hq-r08-grilledFish.webp", "peachCream": "evo-hq-r08-pancake.webp", "mangoRice": "evo-hq-r08-riceBowl.webp", "pineRice": "evo-hq-r08-eggRice.webp", "melonPunch": "evo-hq-r07-pudding.webp", "berryMuffin": "evo-hq-r08-pancake.webp", "honeyRiceCake": "evo-hq-r08-ricecake.webp", "brownie": "evo-hq-r08-cheeseToast.webp", "coffeeLatte": "evo-hq-r07-pudding.webp", "almondCookie": "evo-hq-r08-flatbread.webp", "peanutRice": "evo-hq-r08-riceBowl.webp", "oliveBread": "evo-hq-r08-flatbread.webp", "hallabongMilk": "evo-hq-r07-pudding.webp", "grapePunch": "evo-hq-r07-pudding.webp", "herbMushroom": "evo-hq-r07-pantry27.webp", "shrimpTempura": "evo-hq-r07-pantry24.webp", "cheeseKimchiRice": "evo-hq-r08-eggRice.webp", "seaRamen": "evo-hq-r07-ramen.webp", "lobsterSeaRamen": "evo-hq-r07-ramen.webp", "burger": "evo-hq-r08-steak.webp", "cheeseBurger": "evo-hq-r08-cheeseToast.webp", "truffleBurger": "evo-hq-r08-truffleRoast.webp", "creamCake": "evo-hq-r08-pancake.webp", "strawberryCake": "evo-hq-r08-pancake.webp", "weddingCake": "evo-hq-r08-pancake.webp"};
+for(const [id,file] of Object.entries(foodEvolutionPantryAlias))foodEvolutionHQ07[id]??=file;
 const checkedPantryArt=new Set();
 function pantryAtlas(id){
- if(!Object.hasOwn(pantryStandIn,id))return;
- const fallback=foodEvolutionHQ07[pantryStandIn[id]];
- if(!checkedPantryArt.has(id)&&typeof Image!=='undefined'){
+ if(!Object.hasOwn(foodEvolutionPantryAlias,id))return;
+ const fallback=foodEvolutionHQ07[id];
+ if(fallback!=='evo-hq-r08-'+id+'.webp'&&!checkedPantryArt.has(id)&&typeof Image!=='undefined'){
   checkedPantryArt.add(id);
   const img=new Image(),file='evo-hq-r08-'+id+'.webp';
   img.onload=()=>{
@@ -73,7 +60,7 @@ function foodEvolutionArt(id,grade,appearance='default'){
  const pixel=appearance==='illustration'?null:foodPixelAtlases[id];
  if(pixel){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:pixelated;background-image:url('+pixel+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
 
- const hq=foodEvolutionHQ07[id]||pantryAtlas(id);if(hq){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:auto;background-image:url('+hq+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
+ const hq=pantryAtlas(id)||foodEvolutionHQ07[id];if(hq){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:auto;background-image:url('+hq+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
 
  const newest=foodEvolutionR05[id];
  const atlas=newest==='curry'?'evo-r06-curry-hq.webp':'evo-r05-'+newest+'.webp';
@@ -130,7 +117,7 @@ function summonedArt(r,grade){
  return '<span class="piece dishArt cookedActor form'+form+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(actor-'+f.sheet+form+'.webp);background-repeat:no-repeat;background-size:'+f.n*100+'% '+f.n*100+'%;background-position:'+f.x+'% '+f.y+'%"></span>';
 }
 function summonPreview(r,grade){
- if(!Object.hasOwn(pantryStandIn,r.id)&&!actorFrames.has(r.id)&&!Object.hasOwn(foodEvolutionR05,r.id)&&!Object.hasOwn(foodEvolutionHQ07,r.id)&&!Object.hasOwn(foodEvolutionSolo,r.id)&&!Object.hasOwn(foodEvolutionFrames,r.id)){
+ if(!actorFrames.has(r.id)&&!Object.hasOwn(foodEvolutionR05,r.id)&&!Object.hasOwn(foodEvolutionHQ07,r.id)&&!Object.hasOwn(foodEvolutionSolo,r.id)&&!Object.hasOwn(foodEvolutionFrames,r.id)){
   const preview=dishArt(r);
   return preview.includes('recipeIngredientPreview')
    ? '<div class="summonPreview"><span>'+preview+'<small>재료 미리보기</small></span></div>'
@@ -185,7 +172,7 @@ function warmStrike(key){
 }
 function strikeActor(cell,dx,dy,role,id,grade){
  // 12/14: 새 r07/r08 진화 그림을 쓰는 요리몬은 예전 쿵푸 strike-*.webp 아틀라스로 바뀌면 안 된다 → 그림 교체 없이 진화 그림 그대로 돌진
- if(Object.hasOwn(foodEvolutionHQ07,id)||Object.hasOwn(pantryStandIn,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
+ if(Object.hasOwn(foodEvolutionHQ07,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  if(Object.hasOwn(foodEvolutionFrames,id)||Object.hasOwn(foodEvolutionSolo,id)||Object.hasOwn(foodEvolutionR05,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  const frame=actorFrames.get(id);
  if(!frame)return null;
