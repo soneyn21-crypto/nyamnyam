@@ -40,7 +40,7 @@ def verify(page):
         page.set_viewport_size(dict(width=width, height=height))
         line = page.locator('.exchangeGuideLine')
         text = line.inner_text()
-        assert all(label in text for label in ('몽젤', 'G2', '3코인', '조리 시 2/2')), text
+        assert all(label in text for label in ('몽젤', '★2', '300G', '조리 시 2/2')), text
         assert line.evaluate('(b)=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1')
         assert page.evaluate('''()=>{
           const buttons=['reroll','exchange','wild','cook','recipePicker'].map($);
@@ -57,7 +57,7 @@ def verify(page):
         assert page.locator('.exchangeGuideChoice').count() == 1
         page.locator('.exchangeNav button').filter(has_text='취소').tap()
     page.evaluate("chooseMaterial(false,0,false,null,0)")
-    assert '목표 G2 재료 잃음' in page.locator('#dialog').inner_text()
+    assert '목표 ★2 재료 잃음' in page.locator('#dialog').inner_text()
     page.evaluate("close()")
     page.locator('.exchangeGuideLine').tap()
     page.locator('.exchangeGuideChoice').tap()

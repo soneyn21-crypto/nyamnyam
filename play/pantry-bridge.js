@@ -157,7 +157,7 @@ window.pantryBlocker=(s,r)=>{
   const price=Math.min(trade,spin);
   if(!Number.isFinite(price)||price<=s.coins)return '';
   const label=trade<=spin?'목표 교환':next.hold.length+'칸 고정 후 다시 돌리기';
-  return label+' · '+price+'코인 중 '+Math.ceil(price-s.coins)+' 부족';
+  return label+' · '+price+'코인 중 '+Math.ceil(price-s.coins)+'코인 부족';
  }
  if(!s.hold.length)return '';
  // Prefer the fewest unlocks. Show only changes that enable an action now.

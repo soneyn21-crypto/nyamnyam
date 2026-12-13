@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     p=browser.new_page(viewport=dict(width=844,height=390),has_touch=True)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
-    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on')")
 
     def enter():
         p.wait_for_selector('#boot',state='detached',timeout=45000)
@@ -100,14 +100,14 @@ with sync_playwright() as pw:
         s.coins=4;s.exchangeCoupon=0;s.joker=null;
         render();
     }""")
-    assert '5 부족' in p.inner_text('.pantryBlocker')
+    assert '500G 부족' in p.inner_text('.pantryBlocker')
     if out:p.screenshot(path=out/'short.png')
     p.evaluate("""()=>{
         const s=player;
         s.hand=dish(pinned).need.slice();s.hand[0]=s.hand[1];
         s.coins=1;s.hold=[];render();
     }""")
-    assert '목표 교환 · 3코인 중 2 부족' in p.inner_text('.pantryBlocker')
+    assert '목표 교환 · 300G 중 200G 부족' in p.inner_text('.pantryBlocker')
     p.evaluate("""()=>{
         const s=player;
         s.hand=dish(pinned).need.slice();s.hand[4]=s.hand[0];

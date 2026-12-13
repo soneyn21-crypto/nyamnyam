@@ -24,7 +24,7 @@ def check(p, lab, w, h, out):
         p.locator('.exchangeGuideLine').tap()
         assert p.evaluate('player.coins===11&&!player.exchanged')
         food=p.locator('.foodTrade')
-        assert info['recipe'] in food.inner_text() and '3코인' in food.inner_text()
+        assert info['recipe'] in food.inner_text() and '300G' in food.inner_text()
         assert p.evaluate("""()=>[...document.querySelectorAll('.openingTrade')].every(el=>{
           const r=el.getBoundingClientRect();
           return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth+1&&

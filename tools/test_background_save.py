@@ -8,7 +8,7 @@ from test_save_recovery import open_game, FLUSH, KEYS, STATE
 def check(browser,url,scenario):
     context=browser.new_context(viewport={'width':844,'height':390})
     context.add_init_script("""if(location.protocol.startsWith('http')){
-      localStorage.setItem('nyamnyam.play.tutorial.v1','done');
+      localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on');
       // Isolate the no-pagehide path even when a normal reload fires it.
       addEventListener('pagehide',e=>e.stopImmediatePropagation(),true);
     }""")

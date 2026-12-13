@@ -5111,7 +5111,7 @@ if(!startFirstPractice()){const boot=$('boot');if(boot&&(!tutorialDone||firstGui
  const scripts=Array.from(template.content.querySelectorAll('script'));
  if(new URLSearchParams(location.search).get('ingredientDeck')==='1'){
   const extra=['data','engine','icons','bridge','ui'].map(name=>{
-   const script=document.createElement('script');script.src='pantry-'+name+'.js?v=r67';return script;
+   const script=document.createElement('script');script.src='pantry-'+name+'.js?v=r68';return script;
   });
   scripts.unshift(...extra);
  }else if(new URLSearchParams(location.search).get('recipeLab')!=='1'){
