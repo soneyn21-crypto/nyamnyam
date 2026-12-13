@@ -574,3 +574,85 @@
  }
 
 }
+
+/* ═════════════ 3차 다듬기 (2026-12-14, backlog #10·#11·#13·#15) ═════════════ */
+@layer nyamScreen {
+ /* #10 설정 켜기/끄기 한 모양: 버튼형(전체 소리·전투 음악·자동 합성·오라 효과)도 진동 줄과 같은 '이름 + 스위치' 줄 */
+ html body #settingsSheet .settingsGrid :is(#masterSwitch, #musicSwitch, #autoMergeSwitch, .auraSwitch):not([hidden]) {
+  grid-column: 1 / -1 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
+  min-height: 46px !important; padding: 0 10px !important; text-align: left !important; border-radius: var(--ui-r-m) !important;
+  background: var(--ui-face-cream) !important; border: 1.5px solid var(--ui-line) !important; box-shadow: none !important; filter: none !important;
+  font: normal 15px/1.2 var(--ui-font) !important; color: var(--ui-ink) !important; text-shadow: none !important;
+ }
+ html body #settingsSheet .settingsGrid :is(#masterSwitch, #musicSwitch, #autoMergeSwitch, .auraSwitch)::before { content: none !important; display: none !important }
+ html body #settingsSheet .settingsGrid :is(#masterSwitch, #musicSwitch, #autoMergeSwitch, .auraSwitch)::after {
+  content: "" !important; flex: none !important; width: 46px !important; height: 26px !important; box-sizing: border-box !important; border-radius: 999px !important;
+  border: 2px solid var(--ui-walnut-deep) !important;
+  background: radial-gradient(circle at 11px 50%, #fff 0 8px, color-mix(in srgb, var(--ui-brass) 70%, #fff) 8.5px 9.5px, transparent 10px), linear-gradient(180deg, rgb(0 0 0/.25), rgb(0 0 0/0) 60%), color-mix(in srgb, var(--ui-walnut) 45%, #b9b0a2) !important;
+  box-shadow: inset 0 2px 3px rgb(0 0 0/.3), 0 1px 0 rgb(255 255 255/.5) !important;
+ }
+ html body #settingsSheet .settingsGrid :is(#masterSwitch, #musicSwitch, #autoMergeSwitch, .auraSwitch):is([aria-pressed=true], [aria-checked=true])::after {
+  background: radial-gradient(circle at calc(100% - 11px) 50%, #fff 0 8px, var(--ui-jade-lo) 8.5px 9.5px, transparent 10px), linear-gradient(180deg, rgb(0 0 0/.18), rgb(0 0 0/0) 60%), linear-gradient(180deg, var(--ui-jade-hi), var(--ui-jade)) !important;
+ }
+ html body #settingsSheet .settingsGrid .auraSwitch .prefsState { position: absolute !important; width: 1px !important; min-width: 0 !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; padding: 0 !important }
+ /* 진동·타격 연출 줄의 체크박스도 같은 크기(46×26) */
+ html body #settingsSheet .setGroup label input[type=checkbox] { width: 46px !important; height: 26px !important; min-height: 26px !important }
+ html body #settingsSheet .setGroup label input[type=checkbox]::after { width: 20px !important; height: 20px !important }
+ html body #settingsSheet .setGroup label input[type=checkbox]:checked::after { left: calc(100% - 21px) !important }
+ /* 음량 막대: 이름 칸 고정폭 + 아이콘, 키트 슬라이더 채움, 숫자 오른쪽 정렬 */
+ html body #settingsSheet .stdVolRow { display: grid !important; grid-template-columns: 88px minmax(0, 1fr) 48px !important; align-items: center !important }
+ html body #settingsSheet .stdVolRow > span { display: inline-flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; white-space: nowrap !important }
+ html body #settingsSheet .stdVolRow > span::before { content: ""; width: 18px; height: 18px; flex: none; background: var(--ui-jade); -webkit-mask: var(--ui-i-music) center/contain no-repeat; mask: var(--ui-i-music) center/contain no-repeat }
+ html body #settingsSheet .stdVolRow + .stdVolRow > span::before { -webkit-mask-image: var(--ui-i-sound); mask-image: var(--ui-i-sound) }
+ html body #settingsSheet .stdVolRow > b { text-align: right !important; min-width: 0 !important; font-variant-numeric: tabular-nums }
+ html body #settingsSheet .stdVolRow input[type=range] {
+  -webkit-appearance: none !important; appearance: none !important; width: 100% !important; height: 32px !important; min-height: 32px !important; margin: 0 !important; border: 0 !important; box-shadow: none !important;
+  background: linear-gradient(90deg, var(--ui-gold) 0 var(--ui-range-fill, 50%), color-mix(in srgb, var(--ui-walnut) 35%, #d8cdb8) var(--ui-range-fill, 50%)) center / 100% 10px no-repeat !important;
+  border-radius: 999px !important; outline-offset: 2px;
+ }
+ html body #settingsSheet .stdVolRow input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none !important; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ui-walnut-deep);
+  background: radial-gradient(circle at 35% 30%, #fff6cf, var(--ui-gold) 60%, var(--ui-gold-lo)); box-shadow: 0 2px 0 var(--ui-walnut-deep);
+ }
+ html body #settingsSheet .stdVolRow input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ui-walnut-deep); background: var(--ui-gold) }
+}
+@layer nyamScreen {
+ /* #15 상점 추천 첫 화면: 무료 받기 고정 줄 + BEST 큰 배너 (가로 한 줄 전체, 그림 왼쪽·글 오른쪽) */
+ html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) {
+  grid-column: 1 / -1 !important; grid-template-columns: minmax(96px, 38%) minmax(0, 1fr) !important; grid-template-rows: auto auto 1fr auto !important;
+  column-gap: 12px !important; text-align: left !important; align-items: center !important;
+ }
+ html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) > button.stdArt { grid-column: 1 !important; grid-row: 1 / -1 !important; height: 100% !important; min-height: 112px !important }
+ html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) > :is(.stdName, .stdWhy, .stdPrice) { grid-column: 2 !important }
+ html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) > .stdName { grid-row: 2 !important; font-size: 19px !important; align-self: end !important }
+ html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) > .stdWhy { grid-row: 3 !important; font-size: 13.5px !important; text-wrap: pretty }
+ html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) > .stdPrice { grid-row: 4 !important }
+ html body #store.stdShop #shelf article.stdCard.stdBanner {
+  padding: 10px !important; border: 3px solid var(--ui-gold) !important;
+  background: radial-gradient(circle at 20% 40%, rgb(255 236 170/.9), rgb(255 236 170/0) 55%), linear-gradient(135deg, #fff8e2, color-mix(in srgb, var(--ui-gold-hi) 40%, #fff3d6)) !important;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255/.8), 0 0 0 2px var(--ui-walnut-deep), 0 6px 14px rgb(40 20 8/.25) !important;
+ }
+ html body #store.stdShop #shelf article.stdCard.stdBanner::before {
+  content: "BEST 추천" !important; grid-column: 2 !important; grid-row: 1 !important; justify-self: start !important; padding: 3px 10px !important; border-radius: 999px !important;
+  font: normal 12px/1 var(--ui-font) !important; color: #fff !important; background: linear-gradient(180deg, #ff9a6b, #e0402e 60%, #9c1e18) !important; border: 1.5px solid var(--ui-gold-hi) !important;
+ }
+ html body #store.stdShop #shelf article.stdCard.stdBanner > .stdBadge { display: none !important }
+ html body #store.stdShop #shelf article.stdCard.stdPinFree {
+  border: 2px solid var(--ui-jade) !important; background: linear-gradient(135deg, #f1fbf3, color-mix(in srgb, var(--ui-jade-hi) 18%, #fffdf6)) !important;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255/.8), 0 3px 0 var(--ui-jade-lo) !important;
+ }
+ html body #store.stdShop #shelf article.stdCard.stdPinFree > button.stdArt { min-height: 84px !important }
+ html body #store.stdShop #shelf article.stdCard.stdPinFree::before {
+  content: "지금 무료" !important; grid-column: 2 !important; grid-row: 1 !important; justify-self: start !important; padding: 3px 10px !important; border-radius: 999px !important;
+  font: normal 12px/1 var(--ui-font) !important; color: var(--ui-on-dark) !important; background: var(--ui-face-jade) !important; border: 1.5px solid var(--ui-gold) !important;
+ }
+ html body #store.stdShop #shelf article.stdCard.stdPinFree > .stdBadge { display: none !important }
+}
+@layer nyamScreen {
+ html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) > :is(.stdName, .stdWhy) { text-align: left !important; justify-self: stretch !important }
+ @media (orientation: landscape) and (max-height: 520px) {
+  html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) { grid-template-columns: 120px minmax(0, 1fr) !important; row-gap: 2px !important; padding-block: 6px !important }
+  html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) > button.stdArt { min-height: 0 !important; height: 96px !important }
+  html body #store.stdShop #shelf article.stdCard:is(.stdBanner, .stdPinFree) > .stdName { font-size: 17px !important }
+ }
+}

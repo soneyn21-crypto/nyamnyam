@@ -819,3 +819,15 @@ html body dialog.filmScreen button.filmSkip::after {
 }
 
 } /* @layer nyamScreen */
+
+/* 3차 다듬기 (2026-12-14, backlog #13): 빨간 알림 점 한 규칙.
+   점이 붙는 곳: 출석·미션(daily.js .stdDot), 영웅 승급 가능(daily.js), 뽑기 무료·상점 무료(ui-polish.js). 모두 .hasDot,
+   접근성 이름 끝에 " · 받을 보상 있음". 모양: 16px 빨강 + 흰 테 + 월넛 바깥 선, 아이콘 칸 오른쪽 위. */
+@layer nyamScreen {
+ html body[data-lobby] #homeScreen :is(.lobNav, .homeTools) > button:is(#heroOpen, #collectionOpen, #shopOpen).hasDot::after {
+  content: "" !important; display: block !important; position: absolute !important; top: 2px !important; right: calc(50% - 28px) !important; left: auto !important;
+  width: 16px !important; height: 16px !important; box-sizing: border-box !important; border-radius: 50% !important; pointer-events: none !important; z-index: 2 !important;
+  background: radial-gradient(circle at 35% 30%, #ff9a8a, var(--ui-danger) 60%) !important;
+  border: 2px solid #fff !important; box-shadow: 0 0 0 1.5px var(--ui-walnut-deep), 0 0 8px rgb(255 60 50/.6) !important;
+ }
+}

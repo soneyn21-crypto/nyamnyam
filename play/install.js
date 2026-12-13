@@ -14,7 +14,7 @@ installButton.onclick = async () => {
     installRequest = null;
     try{await request.prompt();await request.userChoice;syncInstall();return}catch{}
   }
-  alert('아이폰은 Safari에서 공유 → 홈 화면에 추가를 선택하세요. 안드로이드는 Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 메신저 안에서 열었다면 먼저 기본 브라우저로 여세요.');
+  (window.nyamAlert||alert)('아이폰은 Safari에서 공유 → 홈 화면에 추가를 선택하세요. 안드로이드는 Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 메신저 안에서 열었다면 먼저 기본 브라우저로 여세요.',{title:'앱 설치 방법'});
 };
 
 document.getElementById('lobbyInstall').onclick=()=>installButton.click();
@@ -36,13 +36,13 @@ function updateFull(){
 async function enterFull(){
   if(inFull()||!expand)return;
   try{await expand.call(root,{navigationUI:'show'});updateFull()}
-  catch(e){alert('전체화면을 사용할 수 없습니다. 일반 화면으로 계속 플레이할 수 있어요.')}
+  catch(e){(window.nyamAlert||alert)('전체화면을 사용할 수 없습니다. 일반 화면으로 계속 플레이할 수 있어요.')}
 }
 async function leaveFull(){
   if(!inFull())return;
   const exit=document.exitFullscreen||document.webkitExitFullscreen;
   if(!exit)return;
-  try{await exit.call(document)}catch(e){alert('기기의 뒤로가기 또는 시스템 홈 버튼을 이용해 주세요.')}
+  try{await exit.call(document)}catch(e){(window.nyamAlert||alert)('기기의 뒤로가기 또는 시스템 홈 버튼을 이용해 주세요.')}
   updateFull();
 }
 function toggleGameFullscreen(){return inFull()?leaveFull():enterFull()}
@@ -88,7 +88,7 @@ async function checkBetaVersion(manual=false){
   if(!home)return;
   const b=existing||document.createElement('button');
   b.id='betaUpdate';b.textContent='새 버전 '+display(latest)+' 열기';
-  b.onclick=()=>{if(confirm('새 버전을 열면 현재 판을 이어갈 수 없습니다. 업데이트할까요?'))location.reload()};
+  b.onclick=()=>{const ask=window.nyamConfirm?nyamConfirm('새 버전을 열면 현재 판을 이어갈 수 없습니다. 업데이트할까요?',{title:'새 버전',ok:'업데이트'}):Promise.resolve(confirm('새 버전을 열면 현재 판을 이어갈 수 없습니다. 업데이트할까요?'));ask.then(ok=>{if(ok)location.reload()})};
   if(!existing)home.prepend(b);
  }catch{if(manual===true)document.getElementById('settingsStatus').textContent='버전을 확인할 수 없어요.'}
 }

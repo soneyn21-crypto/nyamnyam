@@ -18,7 +18,9 @@ def check(browser, url, mode):
     if mode=='images':
         broken={'pieces.webp','enemy-sprites.webp'}
     page.on('pageerror',lambda error:errors.append(str(error)))
-    page.add_init_script("""localStorage.setItem('nyamnyam.play.tutorial.v1','done');
+    # 3차(backlog #21): 손패가 매번 같도록 Math.random 고정(시드 LCG). 무작위 손패에 따라 붙던 실패 제거.
+    page.add_init_script("""(()=>{let x=20261214;Math.random=()=>((x=(Math.imul(x,1664525)+1013904223)>>>0)/4294967296)})();
+                            localStorage.setItem('nyamnyam.play.tutorial.v1','done');
                             if(!localStorage.getItem('sentinel'))localStorage.setItem('sentinel','ok')""")
 
     def route(r):
@@ -60,7 +62,9 @@ def check(browser, url, mode):
         page.wait_for_function("document.documentElement.classList.contains('retryEnemy')")
         assert all((name,True) in requests for name in broken),requests
         assert page.evaluate("""()=>{
-          const img=getComputedStyle(document.querySelector('#slots .slot > .food > .piece')).backgroundImage;
+          // pieces.webp 를 쓰는 기본 재료(0~17) 칸을 고른다(새 재료는 자체 그림).
+          const k=Math.max(0,player.hand.findIndex(i=>i<18));
+          const img=getComputedStyle(document.querySelectorAll('#slots .slot > .food > .piece')[k]).backgroundImage;
           const css=[...document.styleSheets].find(s=>s.href?.includes('battlefield.css'));
           return css.href.includes('retry=1')&&css.cssRules.length>0&&/pieces\\.webp\\?(?:v=[\\w.-]+&)?retry=1/.test(img)
             &&document.documentElement.classList.contains('retryDishes');

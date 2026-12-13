@@ -34,7 +34,7 @@
   };
   const closeBtn = () => {
     const bs = [...box.querySelectorAll('.options button, button.dialogDismiss')];
-    return bs.find(b => /^(닫기|계속하기|전투로 돌아가기|돌아가기|확인)$/.test(b.textContent.trim())) || box.querySelector('button.dialogDismiss');
+    return bs.find(b => /^(닫기|계속하기|돌아가기|확인)$/.test(b.textContent.trim())) || box.querySelector('button.dialogDismiss');
   };
   on(overlay, 'click', e => {
     if (e.target !== overlay || !infoDialog()) return;

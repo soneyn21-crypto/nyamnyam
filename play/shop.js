@@ -491,9 +491,15 @@
     wishesButton.textContent='찜 '+wishes.size;wishesButton.setAttribute('aria-pressed',String(wishesOnly));
     if(pendingChips&&section==='skin')shelf.append(pendingChips);pendingChips=null;
     if(!list.length){const e=document.createElement('p');e.className='shopEmpty';e.textContent='곧 새 상품이 들어와요.';shelf.append(e)}
+    // 3차(backlog #15): 추천 첫 화면 = 지금 받을 수 있는 무료 상품을 맨 위에 고정 + BEST 상품 하나를 큰 배너로
+    const front=section==='featured'&&!(!filters.hidden&&browsing());
+    const pinFree=front?list.filter(x=>x.category==='free'&&x.action):[];
+    const banner=front?(list.find(x=>!pinFree.includes(x)&&!x.charge&&badgeOf(x)?.[0]==='BEST')||list.find(x=>!pinFree.includes(x))):null;
+    if(front)list=[...pinFree,...(banner?[banner]:[]),...list.filter(x=>!pinFree.includes(x)&&x!==banner)];
     if(!list.some(x=>x.id===picked))picked=list[0]?.id||null;paintRoom(list.find(x=>x.id===picked));
     for(const item of list){
       const card=document.createElement('article');card.className='stdCard';card.dataset.id=item.id;if(picked===item.id)card.classList.add('picked');
+      if(pinFree.includes(item))card.classList.add('stdPinFree');else if(item===banner)card.classList.add('stdBanner');
       const badge=badgeOf(item);
       if(badge){const t=document.createElement('span');t.className='stdBadge '+badge[1];t.textContent=badge[0];card.append(t)}
       const art=document.createElement('button');art.type='button';art.className='stdArt';art.setAttribute('aria-label',item.name+' 상세');

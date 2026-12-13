@@ -60,5 +60,9 @@ if __name__ == '__main__':
         page.wait_for_selector('#boot', state='detached')
         for size in SIZES:
             page.evaluate("beginGame('solo');if(modal)close();render()")
+            # 3차: 새 게임 확인은 키트 확인창(dialog.ui-confirm)으로 묻는다.
+            if page.is_visible('dialog.ui-confirm[open]'):
+                page.tap('dialog.ui-confirm [data-act=yes]')
+                page.evaluate("if(modal)close();render()")
             verify(page, *size)
         browser.close()

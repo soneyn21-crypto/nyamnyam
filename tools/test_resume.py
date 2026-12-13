@@ -62,8 +62,9 @@ def check(w,h,mode,side):
     p.set_viewport_size(dict(width=h,height=w))
     p.set_viewport_size(dict(width=w,height=h))
     p.tap('#deploy')
-    p.once('dialog',lambda d:d.dismiss())
-    p.tap('#aiStart')
+    p.tap('#aiStart')  # 3차: 기본 confirm() 대신 키트 확인창(dialog.ui-confirm)
+    p.wait_for_selector('dialog.ui-confirm[open]')
+    p.tap('dialog.ui-confirm [data-act=no]')
     assert p.is_visible('#startSheet') and snapshot()==saved
     # The snack trial shares the Back button's styling in s44.
     if not side:
@@ -83,8 +84,9 @@ def check(w,h,mode,side):
     assert run('leftControls()')==side
     menu('로비')
     p.tap('#deploy')
-    p.once('dialog',lambda d:d.accept())
     p.tap('#aiStart')
+    p.wait_for_selector('dialog.ui-confirm[open]')
+    p.tap('dialog.ui-confirm [data-act=yes]')
     assert run("mode==='ai'&&!playing&&!paused&&!player.time&&!ai.time&&!player.hand&&!player.board.some(Boolean)")
     assert run('leftControls()')==side
     print('PASS',w,mode,'left' if side else 'right','hold, visibility, resume, cancel and restart')

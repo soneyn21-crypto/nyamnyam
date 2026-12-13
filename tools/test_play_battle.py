@@ -43,7 +43,7 @@ def test_play_battle():
           btn('무료 체험').click();
           check(speed===3&&speedTrialActive(),'activated');
           const stamp=localStorage.getItem(SPEED_TRIAL_KEY);
-          $('tutorialStart').click();
+          $('tutorialStart').onclick(null,true);  // 3차: 진행 중 전투 종료 확인(키트 확인창)을 수락한 경로
           check(speed===1&&$('speed').disabled&&tutorialActive,'tutorial speed');
           const s=player;
           for(let n=0;n<2;n++){
@@ -64,7 +64,7 @@ def test_play_battle():
           check(cook(s,options(s)[0].id),'cook after exchange');
           check(nextOffer(s).choices.map(j=>j.id).join()==='wild,gold,coins','tutorial offer');
           check(applyJoker(s,'wild')&&tutorialStep===11,'tutorial joker');
-          beginGame('ai',true);
+          beginGame('ai',true,false,1);  // 3차: 새 게임 확인(키트 확인창)은 미리 수락한 것으로
           check(speed===3&&mode==='ai','AI 3x');
           player.chef=makeChef('loki');player.wave=3;
           player.jokerQueue.push({id:'full'});
@@ -77,7 +77,7 @@ def test_play_battle():
         }""")
         page.emulate_media(reduced_motion='reduce')
         page.evaluate('''() => {
-          beginGame('ai',false);
+          beginGame('ai',false,false,1);
           player.coins=997;
           player.offer={event:{id:'first',label:'첫 조커'},
             choices:['coins','gold','wild'].map(id=>JOKERS.find(j=>j.id===id))};

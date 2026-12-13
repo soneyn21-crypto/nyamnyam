@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:3000/play/'
 SIZES = [(568, 320), (640, 360), (844, 390), (915, 412), (1280, 720)]
+PORTRAIT = [(390, 844)]  # 3차(backlog #21): 세로 기본 크기. play_ui_smoke 자체 실행에만 더한다(test_play_dialogs는 SIZES 공유)
 
 
 def check_targets(page, selector):
@@ -85,6 +86,6 @@ def check_screen(browser, w, h):
 if __name__ == '__main__':
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=shutil.which('chromium'))
-        for size in SIZES:
+        for size in SIZES + PORTRAIT:
             check_screen(browser, *size)
         browser.close()

@@ -255,7 +255,7 @@ window.summonCine=(()=>{
    <div class="scTitle"><small></small><strong></strong><span></span></div>
    <div class="scSkip">화면을 눌러 건너뛰기</div>`;
   const get=q=>scene.querySelector(q),hero=get('.scHero'),world=get('.scWorld');
-  get('small').textContent=({void:'히든',jade:'수호',star:'신화',fire:'영웅',gold:'전설'})[kind]+'   ·   G'+grade;
+  get('small').textContent=({void:'히든',jade:'수호',star:'신화',fire:'영웅',gold:'전설'})[kind]+'   ·   ★'+grade;
   get('strong').textContent=foodMonsterName(id,grade);
   get('.scTitle span').textContent='“'+(lines[id]||extras[id]?.[1]||dish(id).name+'의 힘을 보여주지!')+'”';
   const timers=[];

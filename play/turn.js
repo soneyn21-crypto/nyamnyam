@@ -44,16 +44,19 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  const NEXT=['일반','돌격병+일반','방패병+돌격병','분열병+방패병','전 종류 · 강화','전 종류 · 강화','전 종류 · 최정예','보스 등장'];
  // 화면 등급은 저장 코드보다 한 단계 높다. 기존 카드 수량과 승급 비용은 유지한다.
  const passive={
-  SR:['🎯 선제타 · 체력 70% 이상에 ×1.3',e=>e.hp>=e.max*.7?1.3:1],
-  SSR:['⚡ 마무리 · 체력 절반 이하에 ×1.5',e=>e.hp<=e.max*.5?1.5:1],
-  UR:['👑 왕의 일격 · 보스에게 ×1.7',e=>e.type==='boss'?1.7:1]
+  SR:['선제타 · 체력 70% 이상에 ×1.3',e=>e.hp>=e.max*.7?1.3:1],
+  SSR:['마무리 · 체력 절반 이하에 ×1.5',e=>e.hp<=e.max*.5?1.5:1],
+  UR:['왕의 일격 · 보스에게 ×1.7',e=>e.type==='boss'?1.7:1]
  };
  const families={
-  fry:'💥 튀김 · 처치 시 연쇄 폭발',
-  cold:'❄️ 냉채 · 적을 잠시 얼려요',
-  hot:'🔥 매운맛 · 화상 최대 5중첩',
-  rice:'🍚 밥 요리',oven:'🍞 오븐 요리',grill:'🥩 구이',soup:'🍲 국물 요리'
+  fry:'튀김 · 처치 시 연쇄 폭발',
+  cold:'냉채 · 적을 잠시 얼려요',
+  hot:'매운맛 · 화상 최대 5중첩',
+  rice:'밥 요리',oven:'오븐 요리',grill:'구이',soup:'국물 요리'
  };
+ // 3차(backlog #9): 계열 줄 앞 이모지 대신 기존 요리 그림(dishes.webp) 한 칸, 코스 줄은 키트 셰프 모자 아이콘
+ const FAMILY_ART={fry:'friedEgg',cold:'sushi',hot:'spicyNoodles',rice:'riceBowl',oven:'pizza',grill:'steak',soup:'soup'};
+ const ruleIcon=f=>{try{return '<span class="dishRuleIco">'+(typeof dishArt==='function'?dishArt(FAMILY_ART[f]):'')+'</span>'}catch{return ''}};
  function family(r){
   if(/튀김|돈가스|돈까스|프라이|생선전|팬케이크|김말이|치킨|고로케/.test(r.name))return 'fry';
   if(/냉면|냉채|차가운|차갑|얼음|화채|빙수|초밥|푸딩|샐러드|아이스|주스|스무디|카나페/.test(r.name))return 'cold';
@@ -69,7 +72,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  function description(r){
   if(!on())return '';
   const f=family(r),grade=stdFoil.best(r.id);
-  const lines=[families[f],f&&('🍽️ '+(course(player,f)?'코스 발동':'같은 계열 3종')+' · 공격 ×1.25'),passive[grade]?.[0]];
+  const lines=[families[f]&&ruleIcon(f)+families[f],f&&((window.nyamIcon?nyamIcon('chefhat'):'')+(course(player,f)?'코스 발동':'같은 계열 3종')+' · 공격 ×1.25'),passive[grade]&&((window.nyamIcon?nyamIcon({SR:'star',SSR:'medal',UR:'crown'}[grade]||'star'):'')+passive[grade][0])];
   return lines.filter(Boolean).map(t=>'<div class="dishRule">'+t+'</div>').join('');
  }
  function factor(s,u,r,e){

@@ -30,7 +30,7 @@ function recipeIngredientPreview(recipe) {
  const art=ingredients.map((id,k)=>{
   const row=Math.floor(k/cols),count=Math.min(cols,ingredients.length-row*cols);
   const left=50-count*size/2+(k%cols)*size,top=50-rows*size/2+row*size;
-  const graphic=ingredientAtlasStyle(id);
+  const graphic=ingredientAtlasStyle(id)||(id>=30&&globalThis.pantryBackground?.('food/raw'+id))||'';// 3차: 지역 재료도 승인 아이콘 시트(이모지 대신)
   const fallback=graphic?'':M[id][1]||'';
   return '<span style="position:absolute;display:grid;place-items:center;left:'+left+'%;top:'+top+'%;width:'+size+'%;height:'+size+'%;background-repeat:no-repeat;'+graphic+'font-size:.8em;line-height:1;pointer-events:none">'+fallback+'</span>';
  }).join('');
