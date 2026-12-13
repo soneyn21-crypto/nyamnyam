@@ -65,3 +65,4 @@ html body #boot{background-size:cover!important;background-position:center 40%!i
 html body #homeScreen:has(#welcome:not([hidden])){background:#283e35 url(wide.webp) 30% center/cover no-repeat!important}
 html body #homeScreen:has(#welcome:not([hidden]))::before,html body #homeScreen:has(#playMenu:not([hidden]))::before{display:none!important}
 html body #homeScreen:has(#playMenu:not([hidden])){background:#3a2a20 url(hall.webp) left top/cover no-repeat!important}
+html body #store.stdShop .sheetHead form button{min-width:44px!important;min-height:44px!important}
