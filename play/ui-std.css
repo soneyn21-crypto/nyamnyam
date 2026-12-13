@@ -363,3 +363,13 @@ html body .wrap .layout .mapViewport:has(#field[data-map-threat="danger"]){anima
 .msTabs button[aria-pressed="true"]{background:#314B40;color:#fff;border-color:#314B40}
 .msTabs button.hasDot::after{content:"";position:absolute;top:4px;right:6px;width:10px;height:10px;border-radius:50%;background:#e5383b;border:2px solid #fff}
 .msAll{margin:8px auto 0!important}
+/* 포기 리스크 낮추기 */
+.stdRevive{position:absolute;left:50%;top:40%;translate:-50% -50%;z-index:70;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 26px;border-radius:16px;background:rgba(20,12,8,.82);border:2px solid #ffd54a;box-shadow:0 0 26px rgba(255,200,60,.6);pointer-events:none;font-family:Kitchen,sans-serif;animation:fwIn .45s cubic-bezier(.2,1.5,.4,1) both}
+.stdRevive small{color:#ffd0c4;font-size:14px}.stdRevive b{font-size:clamp(30px,9dvh,52px);color:#ffe9a6;-webkit-text-stroke:1.5px #3a1d08;paint-order:stroke fill}.stdRevive em{font-style:normal;color:#F3E8D5;font-size:14px}
+#dialog .stdGains{margin:4px 0 8px;padding:8px 10px;border-radius:12px;background:#fffbf2;border:1.5px solid #BCA57E;text-align:center}
+#dialog .stdGains>b{display:block;font:800 15px Kitchen,sans-serif;color:#314B40;margin-bottom:6px}
+#dialog .stdGains:not(.won)>b{color:#793D46}
+#dialog .stdGainRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+#dialog .stdGainRow span{display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:10px;background:#F3E8D5}
+#dialog .stdGainRow small{font-size:11px;color:#6b5847}#dialog .stdGainRow strong{font:900 17px Kitchen,sans-serif;color:#2a1e17}
+#dialog .stdGainTip{display:block;margin-top:6px;font:800 13px Kitchen,sans-serif;color:#a0761f}

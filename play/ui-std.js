@@ -209,6 +209,7 @@
       if (cutCur) return;
       const s = a[0], was = s && s.status;
       const out = baseStep.apply(this, a);
+      try { if (s && was === 'live' && s.status === 'lost' && typeof window.stdBeforeLose === 'function' && window.stdBeforeLose(s)) return out; } catch {}
       try { if (s && was === 'live' && s.status !== 'live' && typeof player !== 'undefined' && s === player && !tutorialActive) dispatchEvent(new CustomEvent('stdmatchend', { detail: { status: s.status, kills: s.kills, wave: s.wave } })); } catch {}
       return out;
     };
