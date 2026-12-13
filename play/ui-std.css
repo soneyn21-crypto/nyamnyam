@@ -439,3 +439,12 @@ html body #overlay #dialog button.startFirstBattle{background:linear-gradient(#f
 #dialog .tutDone .tdGuard{grid-row:2/4;grid-column:2}
 @media (max-height:440px){#dialog .tutDone .tdGuardRow .piece{width:clamp(38px,10dvh,56px)!important;height:clamp(38px,10dvh,56px)!important}}
 #dialog .tutDone .tdMore{grid-column:1!important;grid-row:3;font-size:12.5px}#dialog .tutDone .tdList{grid-row:2}
+/* 몽젤 도우미 팁 */
+.stdHelper{position:absolute;left:50%;top:10px;translate:-50% 0;z-index:40;display:flex;align-items:center;gap:8px;max-width:min(92%,520px);padding:8px 34px 8px 8px;border-radius:16px;background:rgba(255,251,242,.96);border:2px solid #ffd54a;box-shadow:0 4px 14px rgba(0,0,0,.3);font-family:Kitchen,sans-serif;color:#2a1e17}
+.stdHelper[hidden]{display:none}
+.stdHelper.pop{animation:coachPop .35s cubic-bezier(.2,1.5,.4,1)}
+.stdHelper .shFace{flex:none;width:clamp(40px,11dvh,56px);aspect-ratio:1;background:url(guardian-actions.webp) 0% 0%/200% 400% no-repeat}
+.stdHelper small{display:block;font:800 11px Kitchen,sans-serif;color:#793D46}
+.stdHelper p{margin:0;font:700 clamp(13px,3.4dvh,15px)/1.35 Kitchen,sans-serif;word-break:keep-all}
+.stdHelper p b{color:#b3541e}
+.stdHelper button{position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0!important;padding:0!important;border-radius:50%!important;border:1px solid #BCA57E!important;background:#F3E8D5!important;color:#49372D!important;font:700 13px sans-serif!important}
