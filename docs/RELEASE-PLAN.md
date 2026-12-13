@@ -59,7 +59,7 @@
 
 | ID | 할 일 | 상태 | 담당 | 메모 |
 |---|---|---|---|---|
-| R01 | Codex 가지 10개 검토·합치기(reveal-fx·trailer-fullscreen 은 index.html 긴 script 줄에서 main 과 이미 충돌 — 합칠 때 juice.js 태그 유지): all-recipes, auto-merge, board-drag, card-fit(17파일), joker-feel, meeting-fixes, reveal-fx, sound-match(47파일), trailer-fullscreen, ui-art | ⬜ | Claude(UI·사운드 스레드와 겹침 확인) | auto-merge·card-fit·board-drag는 같은 "자동 합성" 영역이라 충돌 가능 |
+| R01 | (12/13 분담: ui-art·card-fit·reveal-fx·joker-feel·meeting-fixes → UI 스레드, sound-match → 소리 스레드, all-recipes·auto-merge·board-drag·trailer-fullscreen → 출시 스레드) Codex 가지 10개 검토·합치기(reveal-fx·trailer-fullscreen 은 index.html 긴 script 줄에서 main 과 이미 충돌 — 합칠 때 juice.js 태그 유지): all-recipes, auto-merge, board-drag, card-fit(17파일), joker-feel, meeting-fixes, reveal-fx, sound-match(47파일), trailer-fullscreen, ui-art | ⬜ | Claude(UI·사운드 스레드와 겹침 확인) | auto-merge·card-fit·board-drag는 같은 "자동 합성" 영역이라 충돌 가능 |
 | R02 | app/ 를 최신 play 로 교체(fbqa·SW 범위·기존 저장 보존, 가로 고정→매니페스트 orientation 재확인) | ⬜ | Claude | 12/13 08:59 대표 지시 A-3. play 는 nyamnyam.play.* 저장, app 은 fbqa — 기존 app 사용자 저장 이전 방법 결정 필요 |
 | R03 | 출시 빌드에서 BETA_UNLIMITED 끄기, 모의 결제 버튼은 "준비 중" 또는 숨김 | ⬜ | Claude | 결제 없이 올리면 가짜 구매 버튼이 정책 위반 소지 |
 | R04 | 권리 장부(출시 빌드에 실제 실리는 파일만): GPT·Gemini·Arena 생성 그림, Pixabay, 루트 s/ 예전 사운드팩(play 가 ../s/ 4개 참조), ../b/ms_ 그림, 글꼴(Kitchen 등), 영상 6개 | ⬜ | Claude 정리 / 👤 모르는 출처 답변 | 출처 모르는 파일은 빼거나 교체. 예전 657건 전체를 풀 필요는 없음(출시 빌드에 들어가는 것만) |
