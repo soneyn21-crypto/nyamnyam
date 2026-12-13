@@ -113,14 +113,14 @@ def check(p,width,height):
               const rows=goalMerges(s,pairOptions(s)),view=comparisonChoices(s,pairOptions(s));
               return rows.findIndex(isSummonChoice)>=3&&view[2].p.id===g.id&&
                 view.slice(0,2).every((r,j)=>r.a===rows[j].a&&r.b===rows[j].b)&&
-                $('suggestPairs').innerText.includes('신수')&&!s.merges;
+                /신수|수호신/.test($('suggestPairs').innerText)&&!s.merges;
             }""",[i,skip]),(width,i,skip)
             button='#suggestPairs .mergeMore' if skip else '#suggestPairs .quickMergeBest'
             p.tap(button)
             assert p.evaluate("""()=>{
               const all=[...document.querySelectorAll('.mergePickChoice')];
               const small=[...document.querySelectorAll('#dialog .dialogBody,#dialog .options,.mergePickChoice')];
-              return all.length===3&&all[2].innerText.includes('신수 소환')&&
+              return all.length===3&&/(신수|수호신) 소환/.test(all[2].innerText)&&
                 small.every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)&&
                 player.board.filter(Boolean).length===7&&!player.merges;
             }"""),(width,i,skip)

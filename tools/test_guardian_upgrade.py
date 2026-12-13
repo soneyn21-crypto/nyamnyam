@@ -34,8 +34,8 @@ with sync_playwright() as pw:
         for i,case in enumerate(cases):
             for rev in (False,True):
                 result,cost,prior=p.evaluate(setup,[*case,rev])
-                assert p.inner_text('#battleDialogTitle')=='신수 강화'
-                assert cost+' G'+str(case[2]) in p.inner_text('.upgradeCost')
+                assert p.inner_text('#battleDialogTitle') in ('신수 강화','수호신 강화')
+                assert any(cost+m+str(case[2]) in p.inner_text('.upgradeCost') for m in (' G',' ★'))
                 text=p.inner_text('.upgradePower')
                 assert all(x in text for x in ('일반','방어형','보스'))
                 if len(sys.argv)>2 and not rev:p.screenshot(path=Path(sys.argv[2])/f'upgrade-{w}-{i}.png')
@@ -47,7 +47,7 @@ with sync_playwright() as pw:
                 else:
                     p.tap('#dialog .options .primary')
                     assert p.evaluate("""([id,g])=>player.merges===1&&!player.board[0]&&player.board[1].id===id&&
-                      player.board[1].grade===g&&player.summoned.size===1&&$('cookreceipt').textContent.includes('신수 강화')""",[result,case[2]+1])
+                      player.board[1].grade===g&&player.summoned.size===1&&/(신수|수호신) 강화/.test($('cookreceipt').textContent)""",[result,case[2]+1])
         print('PASS guardian upgrade',w,flush=True)
     assert not errors,errors
     b.close()

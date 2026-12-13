@@ -76,7 +76,7 @@ def verify(page):
       const q=autoActionPlan(s,{merge:'safe'});
       check(!q||[q.a,q.b].every(i=>i>1),'preserve goal pair');
       selected=0;skipMerge=true;chooseCell(2);
-      check(modal&&$('dialog').innerText.includes('목표 신수 몽젤')&&!s.merges,'protected manual preview');
+      check(modal&&/목표 (신수|수호신) 몽젤/.test($('dialog').innerText)&&!s.merges,'protected manual preview');
       close();selected=-1;
       for(const g of guardians){
         guardianGoal=g;
