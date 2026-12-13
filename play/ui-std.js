@@ -89,7 +89,15 @@
   const devText = /새 카드 수집 기록 저장 준비|웹 테스트 · 실제 결제 없음|계정 기능은 준비 중|출시 예정 상품 · 무료 체험 소장권은 별도 표시합니다|실제 결제·계정 연동 없음|장보기 토큰 지급 없음/;
   const scrub = root => { for (const n of root.querySelectorAll('p,small,span,[data-collection-save-status]')) if (!n.children.length && devText.test(n.textContent)) n.classList.add('stdHidden'); };
   scrub(document);
-  new MutationObserver(() => scrub(document.body)).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(records => {
+    for (const {target,addedNodes} of records) {
+      if (!target.children.length && target.matches('p,small,span,[data-collection-save-status]') && devText.test(target.textContent)) target.classList.add('stdHidden');
+      for (const n of addedNodes) if (n.nodeType === 1) {
+        if (!n.children.length && n.matches('p,small,span,[data-collection-save-status]') && devText.test(n.textContent)) n.classList.add('stdHidden');
+        if (n.children.length) scrub(n);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 
   // 다시 돌리기·재료 교환 비용: 코인 그림 + 숫자
   const coinCost = b => {
@@ -250,7 +258,15 @@
     if (!piece) return;
     const direct = piece.tagName === 'IMG';
     const src = direct ? piece.getAttribute('src') : piece.style.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
-    if (!src) return;
+    if (!src) {
+      // Composite ingredient previews have individual child backgrounds.
+      if (piece.matches('.recipeIngredientPreview') && piece.childElementCount) box.replaceChildren(piece);
+      else {
+        const alt = fallback?.();
+        if (alt && alt !== art) { box.replaceChildren(); cinePortrait(box, alt, rank); }
+      }
+      return;
+    }
     const sizes = direct ? [100, 100] : piece.style.backgroundSize.split(' ').map(parseFloat);
     const probe = new Image();
     probe.onload = () => {

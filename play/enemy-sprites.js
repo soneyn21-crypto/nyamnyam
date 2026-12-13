@@ -76,7 +76,8 @@ function paintEnemyMotion(s,fraction){
   const d=reduced?n.to:n.from+(n.to-n.from)*n.fraction;
   const dir=Math.floor((d%1)*4);
   const [x,y]=pos(d);
-  n.el.style.translate=(x*laneWidth/100)+'px '+(y*laneHeight/100)+'px';
+  n.screenX=x*laneWidth/100;n.screenY=y*laneHeight/100;
+  n.el.style.translate=n.screenX+'px '+n.screenY+'px';
   const art=n.sprite;
   if(n.atlasBoss){enemySprite(n,e,s.time,s.stageNo);continue}
   if(!n.layers&&enemySheets.get(n.id)){

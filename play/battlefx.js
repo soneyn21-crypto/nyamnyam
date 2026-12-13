@@ -67,10 +67,18 @@
  const last=new WeakMap(),armed=new WeakMap(),skillAt=new WeakMap(),tagAt=new WeakMap();
  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  const ok=s=>s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
+ // Avoid a forced layout between each impact and the next projectile.
+ let observed;
+ const bounds=new ResizeObserver(([entry])=>{
+  W=entry.contentRect.width;H=entry.contentRect.height;
+ });
  function ready(){
   const host=document.getElementById('enemies');if(!host)return false;
   if(!layer||!layer.isConnected||layer.parentNode!==host){layer=document.createElement('div');layer.className='bfLayer';layer.setAttribute('aria-hidden','true');host.append(layer)}
-  W=host.clientWidth||1;H=host.clientHeight||1;
+  if(observed!==host){
+   bounds.disconnect();bounds.observe(host);observed=host;
+   W=host.clientWidth;H=host.clientHeight;
+  }
   if(!warm){warm=true;for(const n of new Set([...Object.values(EL).map(e=>e.shot),...Object.keys(SHEET).map(k=>'sheet-'+k),'chain'].filter(Boolean)))new Image().src=A+n+'.webp'}
   return W>40;
  }
@@ -111,23 +119,31 @@
   const done=()=>{if(el.isConnected){el.remove();live=Math.max(0,live-1)}};an.onfinish=done;an.oncancel=done;
  }
  // 자세 시트는 자체 예비 동작을 사용하고 나머지는 목표 방향으로만 이동한다.
+ const lunges=new WeakMap(),heights=new WeakMap();
+ const measureCells=new ResizeObserver(entries=>{
+  for(const e of entries)heights.set(e.target,e.borderBoxSize?.[0]?.blockSize||e.contentRect.height);
+ });
+ for(const cell of grids)measureCells.observe(cell);
  function lunge(i,ux,uy,cfg,leadMs){
   const el=grids[i]?.querySelector('.food');if(!el?.animate)return;
-  const r=cfg.reach*Math.min(1.25,Math.max(.8,(grids[i].offsetHeight||60)/60));
+  const r=cfg.reach*Math.min(1.25,Math.max(.8,(heights.get(grids[i])||60)/60));
   const T=leadMs+190;
-  el.getAnimations?.().forEach(x=>x.id==='bf'&&x.cancel());
+  lunges.get(el)?.cancel();
   const an=el.animate([
    {translate:'0 0',easing:'ease-in'},
    {offset:leadMs/T,translate:(ux*r)+'px '+(uy*r)+'px',easing:'ease-out'},
    {translate:'0 0'}],{duration:T});
-  an.id='bf';
+  an.id='bf';lunges.set(el,an);
  }
  // 2026-12-13 대표: 실제 동작 그림(Arena 포즈 시트: 0대기 1뒤로빼기 2찌르기 3회수 4·5걷기 6피격 7승리)으로 공격 동작을 보여 준다.
  // 원래 그림은 공격하는 동안만 잠깐 숨기고 같은 자리에 포즈 그림을 겹쳐 그린다. 판정·위치는 그대로.
  const POSE={roastCarrot:{src:'pose-roastCarrot-g2.webp',n:8,fw:1.5,fx:230/576}};
- for(const p of Object.values(POSE)){p.img=new Image();p.img.src=p.src}
+
  function poseFx(i,u,ux,leadMs){
-  const P=POSE[u.id];if(!P?.img.naturalWidth)return false;
+  const P=POSE[u.id];
+  if(!P)return false;
+  if(!P.img){P.img=new Image();P.img.src=P.src}
+  if(!P.img.naturalWidth)return false;
   const food=grids[i]?.querySelector('.food'),pc=food?.querySelector('.piece');if(!pc)return false;
   if(food.querySelector('.bfPose'))return true;
   const w=pc.offsetWidth,h=pc.offsetHeight;if(!w)return false;
@@ -250,7 +266,7 @@
   tagAt.set(u,now);
   const el=node('b');if(!el)return;
   el.dataset.k=key;el.textContent=text;
-  const [x,y]=unitCenter(i),[a,b]=px(x,y),top=b-(grids[i]?.offsetHeight||50)*.55;
+  const [x,y]=unitCenter(i),[a,b]=px(x,y),top=b-(heights.get(grids[i])||50)*.55;
   play(el,[{left:a+'px',top:top+'px',translate:'-50% -20%',scale:'.5',opacity:0},{offset:.18,translate:'-50% -50%',scale:'1.25',opacity:1},{offset:.32,scale:'1'},{offset:.78,opacity:1,translate:'-50% -90%'},{left:a+'px',top:top+'px',translate:'-50% -130%',scale:'1',opacity:0}],{duration:760});
  }
  function skillFx(c){

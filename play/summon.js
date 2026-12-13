@@ -143,9 +143,9 @@ window.summonCine=(()=>{
  const eligible=u=>!!u&&(u.grade>=5||u.id==='hiddenTteok'||!!dish(u.id).sources);
  const theme=(id,g)=>id==='hiddenTteok'?'void':dish(id).sources?'jade':g>=7?'star':g===6?'gold':'fire';
  const arcs={void:'shadow-purple',jade:'sweep-cyan',star:'crescent-ice',gold:'arc-bolt',fire:'rise-fire'};
- // One probe per species and pose, including misses. A partial set keeps the atlas for missing frames.
+ // Only hiddenTteok ships separate poses. Other species use their atlas.
  function warm(id){
-  if(poses.has(id))return;
+  if(id!=='hiddenTteok'||poses.has(id))return;
   const frames={};poses.set(id,frames);
   for(const key of ['ready','slash','finish']){
    const img=new Image();
@@ -156,7 +156,7 @@ window.summonCine=(()=>{
  function strike(sprite,dx,dy,id,grade,duration=205){
   if(!sprite?.animate)return null;
   warm(id);
-  const frames=poses.get(id),side=dx<0?-1:1,guardian=sprite.classList.contains('guardianActor');
+  const frames=poses.get(id)||{},side=dx<0?-1:1,guardian=sprite.classList.contains('guardianActor');
   const hold=impactPrefs.hold ? .58 : .46;
   const keys=[[0,'ready',0],[.24,'ready',5],[.32,'slash',-6],[hold,'slash',-6],[.72,'finish',-2],[.96,'finish',0],[1,'idle',0]];
   const body=sprite.animate(deWiggle(keys.map(([offset,key,lean])=>({

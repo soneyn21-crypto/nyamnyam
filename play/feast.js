@@ -8,7 +8,15 @@
  if(!launch||!sheet)return;
  const BEST='nyamnyam.play.feast.best.v1';
  const IMG={};
+ function preload(){
+ if(IMG.field)return;
  for(const [k,src] of [['field','field-orchard.webp'],['food','ingredients-r02.webp'],['light','impacts.webp'],['market','actions.webp'],['smoke','art/fx/kn/smoke-07.webp'],['mob','enemy-sprites.webp'],['hero','guardian-actions.webp']]){const i=new Image();i.src=src;IMG[k]=i}
+ IMG.mob.onload=()=>{
+  if(IMG.flee)return;
+  IMG.flee=tintAtlas('#29f7a956');IMG.chase=tintAtlas('#ff301658');
+ };
+ if(IMG.mob.complete&&IMG.mob.naturalWidth)IMG.mob.onload();
+ }
  const HEROES=[
   {id:0,name:'몽젤',perk:'먹는 범위 넓음',reach:1.35,speed:1,magnet:0,boss:1},
   {id:1,name:'고글 백호',perk:'가장 빠름',reach:1,speed:1.3,magnet:0,boss:1},
@@ -88,13 +96,16 @@
   sheet.setPointerCapture(e.pointerId);
   G.stick={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top,cx:e.clientX,cy:e.clientY,dx:0,dy:0};
  });
- sheet.addEventListener('pointermove',e=>{
+ function moveStick(e){
   const j=G?.stick;if(j?.id!==e.pointerId)return;
   const x=e.clientX-j.cx,y=e.clientY-j.cy,k=1/Math.max(stickRadius(),Math.hypot(x,y));
   j.dx=x*k;j.dy=y*k;
   const travel=stickRadius()*.7;
   knob.style.transform='translate('+j.dx*travel+'px,'+j.dy*travel+'px)';
- });
+ }
+ // Touch events can be coalesced until a later frame during atlas decoding.
+ sheet.addEventListener('pointerrawupdate',moveStick,{passive:true});
+ sheet.addEventListener('pointermove',moveStick);
  for(const event of ['pointerup','pointercancel','lostpointercapture']){
   sheet.addEventListener(event,e=>{if(G?.stick?.id===e.pointerId)releaseStick()});
  }
@@ -254,11 +265,7 @@
   c.fillStyle=color;c.fillRect(0,0,canvas.width,canvas.height);
   return canvas;
  }
- IMG.mob.onload=()=>{
-  if(IMG.flee)return;
-  IMG.flee=tintAtlas('#29f7a956');IMG.chase=tintAtlas('#ff301658');
- };
- if(IMG.mob.complete&&IMG.mob.naturalWidth)IMG.mob.onload();
+
  function food(it,x,y,z){sprite(IMG.food,4,3,it.n%4,Math.floor(it.n/4),x,y,z,z)}
  function drawHero(u,giant){
   const motion=!reduced(),z=radius()*2.42;
@@ -355,7 +362,8 @@
    step(dt,{dx:dx/U(),dy:dy/U()});
   }
   return G&&{t:G.t,score:Math.round(G.score),size:+G.size.toFixed(2),eaten:G.eatenMobs,giants:G.giants,mobs:G.mobs.length}};
- launch.onclick=()=>{if(sheet.open)return;sheet.showModal();resize();showPick()};
+ launch.addEventListener("pointerdown",preload,{once:true});
+ launch.onclick=()=>{preload();if(sheet.open)return;sheet.showModal();resize();showPick()};
  sheet.addEventListener('close',()=>{banner.hidden=true;cancelAnimationFrame(raf);raf=0;resetInput();G=null});
  addEventListener('resize',()=>{if(sheet.open){
    const w=W,h=H;resize();resetInput();
