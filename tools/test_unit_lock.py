@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     p=b.new_page(has_touch=True,reduced_motion='reduce')
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
-    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on')")
     p.set_default_timeout(8000)
     for lab in (0,1):
         p.goto(sys.argv[1]+('&' if '?' in sys.argv[1] else '?')+'recipeLab='+str(lab),timeout=30000)
@@ -51,10 +51,11 @@ with sync_playwright() as pw:
             cells.nth(0).tap()
             p.tap('#inspect')
             assert p.evaluate("""()=>{
-              const buttons=[...document.querySelectorAll('#dialog .options button')];
-              const [a,b]=buttons.map(n=>n.getBoundingClientRect());
-              return buttons.length===2&&a.height>=44&&Math.abs(a.y-b.y)<1&&
-                Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1&&
+              // 12/13 ui-std: 중복 '닫기'는 숨기고(stdDupClose) 제목 띠 ✕로 닫는다.
+              const buttons=[...document.querySelectorAll('#dialog .options button:not(.stdDupClose)')];
+              const rs=buttons.map(n=>n.getBoundingClientRect());
+              return buttons.length>=1&&document.querySelector('#battleDialogTitle .stdX')&&
+                rs.every(r=>r.height>=44&&Math.abs(r.y-rs[0].y)<1&&Math.abs(r.width-rs[0].width)<1&&Math.abs(r.height-rs[0].height)<1)&&
                 buttons.every(n=>n.scrollWidth<=n.clientWidth+1);
             }""")
             if len(sys.argv)>2 and not lab:

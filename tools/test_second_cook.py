@@ -58,7 +58,7 @@ def check(p, lab, w, h, out):
       const s=player,q=preview(s,0,1);
       if(!q||q.hidden||s.hand||s.cooks!==2||s.merges||s.board.filter(Boolean).length!==2)
         throw Error('unexpected cook result');
-      return '합성 시 '+foodMonsterName(q.id,q.grade)+' G'+q.grade;
+      return '합성 시 '+foodMonsterName(q.id,q.grade)+' ★'+q.grade;
     }""")
     assert actual==label,(actual,label)
     assert role==p.evaluate('''()=>{

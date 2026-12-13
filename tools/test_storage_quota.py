@@ -7,7 +7,7 @@ from test_save_recovery import open_game, FLUSH, KEYS, STATE
 
 def verify(browser, url):
     context=browser.new_context(viewport={'width':844,'height':390},has_touch=True)
-    context.add_init_script("if(location.protocol.startsWith('http'))localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    context.add_init_script("if(location.protocol.startsWith('http')){localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on')}")
     errors=[]
     context.on('page',lambda p:p.on('pageerror',lambda e:errors.append(str(e))))
     page=open_game(context,url)

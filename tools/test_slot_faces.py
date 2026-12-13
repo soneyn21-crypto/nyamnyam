@@ -41,7 +41,7 @@ def run(browser,url,lab):
     p=browser.new_page(has_touch=True,reduced_motion='reduce')
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
-    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.beta.limits','on')")
     p.goto(parts._replace(query=urlencode(query)).geturl())
     p.wait_for_selector('#boot',state='detached')
     p.evaluate("beginGame('solo');if(modal)close();playing=false;player.coins=100;render()")
