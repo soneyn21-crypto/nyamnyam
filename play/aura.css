@@ -47,3 +47,4 @@
 #stdAuraSheet .piece { width:92px; height:92px; position:relative }
 #stdAuraSheet strong { display:block; padding:10px }
 #stdAuraSheet button { float:right; color:white; background:#30536a }
+.aura-paused .aura-tip::after { animation-play-state:paused }
