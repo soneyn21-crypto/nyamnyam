@@ -36,7 +36,7 @@
  }catch{}
  fetch('assets.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||typeof j!=='object')return;
-  for(const k of ['map','music','sfx','cutin','mythic','pixel','intro','boss'])if(j[k]&&typeof j[k]==='object')A[k]=j[k];
+  for(const k of ['map','music','sfx','cutin','mythic','pixel','intro','boss','rankPlate'])if(j[k]&&typeof j[k]==='object')A[k]=j[k];
   if(j.audio&&typeof j.audio==='object')Object.assign(AU,j.audio);
   A.ready=true;
   const css=[];

@@ -27,8 +27,8 @@
  const L=()=>{const f=field();if(!f)return null;if(!layer||layer.parentNode!==f){layer=document.createElement('div');layer.className='jzLayer';layer.setAttribute('aria-hidden','true');f.append(layer)}return layer};
  const at=el=>{const l=L();if(!l||!el?.isConnected)return null;const a=el.getBoundingClientRect(),b=l.getBoundingClientRect();return [a.left+a.width/2-b.left,a.top+a.height/2-b.top,a.width]};
  // 부드러운 입자 하나: 이동·크기·회전·투명도를 WAAPI 한 번으로. 끝나면 스스로 지움.
- function particle(img,x,y,size,color,frames,ms,easing,cap=36){
-  const l=L();if(!l||live>cap)return;
+ function particle(img,x,y,size,color,frames,ms,easing,cap=36,target=null){
+  const l=target||L();if(!l||live>cap)return;
   const d=document.createElement('i');d.className='jzP';
   d.style.setProperty('--m','url('+A+img+'.webp)');d.style.setProperty('--s',Math.round(size)+'px');d.style.setProperty('--c',color);
   l.append(d);live++;

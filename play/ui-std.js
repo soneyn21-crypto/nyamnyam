@@ -207,10 +207,21 @@
   // ── 역전·결정타 컷인 (12/13 대표 지시: 유희왕 GX 역전 소환처럼 좋은 상황일수록 극적이고 웅장하게)
   // 판정은 건드리지 않고, 연출 동안만 양쪽 전투 시간을 멈춘다(공정). 탭하면 바로 결정타로 넘어간다.
   let cutCur = null, lastCine = -1e9;
+  // Independent ownership so skipping a rank never releases a guardian/dish cut-in.
+  let rankPause = null;
+  window.stdRankPaused = () => rankPause === player && !!rankPause;
+  window.stdHoldRank = owner => {
+    rankPause = owner;
+    return () => {
+      if (rankPause !== owner) return;
+      rankPause = null;
+      if (owner === player && typeof prev !== 'undefined') prev = performance.now();
+    };
+  };
   if (typeof window.step === 'function' && !window.step.stdCine) {
     const baseStep = window.step;
     window.step = function (...a) {
-      if (cutCur) return;
+      if (cutCur || window.stdRankPaused()) return;
       const s = a[0], was = s && s.status;
       const out = baseStep.apply(this, a);
       try { if (s && was === 'live' && s.status === 'lost' && typeof window.stdBeforeLose === 'function' && window.stdBeforeLose(s)) return out; } catch {}
@@ -251,6 +262,7 @@
     probe.src = src;
   }
   function cutIn(res, lv, comeback, opt = {}) {
+    window.stdRankFx?.cancel?.();
     const host = document.getElementById('field')?.parentElement || document.body;
     const r = res.r, u = res.u;
     let art = ''; try { const own = u && window.stdAssets?.cutin?.[u.id]; if (own) art = '<img src="' + own + '" alt="">'; else art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
