@@ -28,20 +28,12 @@
 @keyframes hfFlash{0%{opacity:1}100%{opacity:0}}`;
  document.head.append(st);
  const reduced=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch{return false}};
- let layer=null,live=0,lastHit=new WeakMap(),lastSnd=0,lastVib=0,combo=0,comboAt=0,comboEl=null,comboTimer=0;
+ let layer=null,live=0,lastHit=new WeakMap(),lastVib=0,combo=0,comboAt=0,comboEl=null,comboTimer=0;
  const L=()=>{const f=document.getElementById('field');if(!f)return null;if(!layer||layer.parentNode!==f){layer=document.createElement('div');layer.className='hfLayer';layer.setAttribute('aria-hidden','true');f.append(layer);comboEl=null}return layer};
  const put=(cls,x,y,ms,vars)=>{const l=L();if(!l||live>46)return null;const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';if(vars)for(const k in vars)d.style.setProperty(k,vars[k]);l.append(d);live++;setTimeout(()=>{d.remove();live--},ms);return d};
  const at=el=>{const l=L();if(!l||!el?.isConnected)return null;const a=el.getBoundingClientRect(),b=l.getBoundingClientRect();return [a.left+a.width/2-b.left,a.top+a.height/2-b.top,a.width,b.width,b.height]};
  function pop(boss){
-  try{
-   if(typeof audioAllowed!=='function'||!audioAllowed()||typeof audio==='undefined'||!audio)return;
-   const now=performance.now();if(now-lastSnd<45&&!boss)return;lastSnd=now;
-   const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
-   const f=boss?120:Math.min(1500,520+combo*38);
-   o.type=boss?'sawtooth':'square';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(boss?38:f*1.9,t+(boss?.32:.055));
-   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(boss?.09:.038,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+(boss?.36:.075));
-   o.connect(g).connect(audio.destination);o.onended=()=>{o.disconnect();g.disconnect()};o.start(t);o.stop(t+(boss?.38:.085));
-  }catch{}
+  window.combatAudio?.play(boss?'death':'fall',boss?8:2);
  }
  function showCombo(){
   const l=L();if(!l)return;if(!comboEl||!comboEl.isConnected){comboEl=document.createElement('div');comboEl.className='hfCombo';l.append(comboEl)}

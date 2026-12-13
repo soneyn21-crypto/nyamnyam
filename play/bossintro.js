@@ -3,6 +3,7 @@
  const NAMES=['수확 약탈자','덩굴 군주','석갑 파수꾼','진홍 질주자','해류 포식자','화산 철갑왕','늪지 재생왕','모래폭풍 지휘관','빙결 수문장','밀랍 대계약자'];
  const seen=new WeakSet();
  function show(n){
+  window.combatAudio?.play('boss',7);
   const art=window.stdAssets?.boss?.[String(368+n)];if(!art)return;
   const title=n+'장 보스 출현 · '+NAMES[n-1];
   if(modal)return;
@@ -14,7 +15,6 @@
     img.animate([{opacity:0,transform:'translateX(8%)'},{opacity:1,transform:'none'}],{duration:350});
   }});
   try{navigator.vibrate?.([90,50,90])}catch{}
-  try{const a=new Audio(window.stdAssets?.sfx?.boss||'../s/boss_warning.mp3');if(typeof audioAllowed!=='function'||audioAllowed())a.play().catch(()=>{})}catch{}
  }
  // 12/13 대표: 예고 그림과 실제 보스가 다르면 안 됨 → 전장의 보스도 같은 원화로 표시
  const st=document.createElement('style');st.textContent=`

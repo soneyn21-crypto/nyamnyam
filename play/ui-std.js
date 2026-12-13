@@ -216,7 +216,7 @@
     };
     window.step.stdCine = true;
   }
-  const sound = name => { try { if (typeof audioAllowed === 'function' && !audioAllowed()) return; const alt = { summon_rare: 'cutin', summon_mythic: 'cutinLegend', critical: 'impact', jackpot: 'impactLegend' }[name]; const a = new Audio(window.stdAssets?.sfx?.[alt] || ('../s/' + name + '.mp3')); a.volume = .8; a.play().catch(() => {}); } catch {} };
+  const sound = name => window.combatAudio?.play(({summon_rare:'cutin',summon_mythic:'legend'})[name]||name, name==='summon_mythic'||name==='jackpot'?7:4);
   function dangerOf(s) {
     try { const alive = s.enemies.filter(e => e.hp > 0); const lim = typeof defeatLimit === 'function' ? defeatLimit() : 100;
       return alive.length >= lim * .6 || alive.some(e => e.type === 'boss'); } catch { return false; }
