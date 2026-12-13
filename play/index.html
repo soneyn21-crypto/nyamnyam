@@ -2869,7 +2869,7 @@ function maybeJoker(){if(modal||ended||!player||player.status!=='live')return;le
   chime(JOKER_CATALOG[j.id].selectHz,.32,12,[660,784,988,1175,1568][jokerTier(j)]||988);battleMoment(JOKER_TIER_LABEL[jokerTier(j)]+' 조커 획득!',title+' · '+j.desc);maybeJoker();
  }];
 });
-dialog(offer.event?.label?'조커 선택 · '+offer.event.label:'조커 선택','<p class="jokerIntro">이번 전투에 사용할 효과를 하나 선택하세요.</p>',choices);$('dialog').classList.add('jokerchoice');layoutJokerOffers($('dialog'),choices.length);const root=$('dialog'),cards=Array.from(root.querySelectorAll('.options button')),epoch=dialogEpoch,owner=player;
+dialog(offer.event?.label?'조커 선택 · '+offer.event.label:'조커 선택','<p class="jokerIntro">이번 전투에 사용할 효과를 하나 선택하세요.</p>',choices);$('dialog').classList.remove('stdGuard');$('dialog').classList.add('jokerchoice');layoutJokerOffers($('dialog'),choices.length);const root=$('dialog'),cards=Array.from(root.querySelectorAll('.options button')),epoch=dialogEpoch,owner=player;
 const valid=()=>modal&&dialogEpoch===epoch&&player===owner&&owner.offer===offer;
 const still=!impactPrefs.jokerReveal||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const intro=root.querySelector('.jokerIntro');
