@@ -124,12 +124,29 @@
    {translate:'0 0',rotate:'0deg',scale:'1 1'}],{duration:T});
   an.id='bf';
  }
+ // 2026-12-13 대표: 실제 동작 그림(Arena 포즈 시트: 0대기 1뒤로빼기 2찌르기 3회수 4·5걷기 6피격 7승리)으로 공격 동작을 보여 준다.
+ // 원래 그림은 공격하는 동안만 잠깐 숨기고 같은 자리에 포즈 그림을 겹쳐 그린다. 판정·위치는 그대로.
+ const POSE={roastCarrot:{src:'pose-roastCarrot-g2.webp',min:3,max:5,n:8,fw:1.5,fx:230/576}};
+ function poseFx(i,u,ux,leadMs){
+  const P=POSE[u.id];if(!P||(u.grade||1)<P.min||(u.grade||1)>P.max)return false;
+  const food=grids[i]?.querySelector('.food'),pc=food?.querySelector('.piece');if(!pc||food.querySelector('.bfPose'))return false;
+  const w=pc.offsetWidth,h=pc.offsetHeight;if(!w)return false;
+  const cs=getComputedStyle(pc),ov=document.createElement('i');ov.className='bfPose';
+  Object.assign(ov.style,{position:'absolute',left:(pc.offsetLeft+w/2-P.fx*P.fw*w)+'px',top:pc.offsetTop+'px',width:(P.fw*w)+'px',height:h+'px',
+   backgroundImage:'url('+P.src+')',backgroundSize:(P.n*100)+'% 100%',backgroundRepeat:'no-repeat',pointerEvents:'none',zIndex:'2',
+   transformOrigin:(P.fx*100)+'% 100%',scale:cs.scale==='none'?'':cs.scale,transform:(ux<0?'scaleX(-1) ':'')+'scale('+(cs.getPropertyValue('--fit')||1)+')'});
+  const set=f=>ov.style.backgroundPosition=(f*100/(P.n-1))+'% 0';
+  set(1);food.append(ov);const vis=pc.style.visibility;pc.style.visibility='hidden';
+  const t1=leadMs*.55,t2=leadMs+150,t3=leadMs+330;
+  const ts=[setTimeout(()=>set(2),t1),setTimeout(()=>set(3),t2),setTimeout(()=>{ov.remove();pc.style.visibility=vis},t3)];
+  ov.dataset.t=ts.join(',');return true;
+ }
  // 발사체
  function shoot(i,u,target,leadMs){
   const cfg=ROLE[dish(u.id).role]||ROLE.기본,E=elOf(u);
   const [x,y]=unitCenter(i),[tx,ty]=pos(target.d),[ax,ay]=px(x,y),[bx,by]=px(tx,ty);
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,ang=Math.atan2(dy,dx)*180/Math.PI;
-  lunge(i,ux,uy,cfg,leadMs);stat.shots++;
+  lunge(i,ux,uy,cfg,leadMs);try{if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1}catch(e){}stat.shots++;
   const wait=leadMs*.45,fly=Math.max(cfg.ms[0]/sp(),Math.min(cfg.ms[1],leadMs-wait));
   const grade=Math.min(1.45,1+(u.grade||1)*.06),size=(E.size||30)*grade;
   const sx=ax+ux*10,sy=ay+uy*10,rot=E.spin?0:ang+(E.turn||0);
