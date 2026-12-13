@@ -73,7 +73,7 @@ globalThis.seasonKitchen=(()=>{
   ["starSushi","은하수초밥",10,"전설",[75,16,15,25,10],"보스","별자리심판","hunt",3,27,false],
   ["royalBowl","별빛구절판",10,"전설",[75,14,76,74,63],"경제","만찬의축복","mint",5,16,true],
  ];
- const power={속사:18,화력:33,광역:19,감속:32,방깎:31,지원:32,보스:30,경제:33};
+ const power={속사:20,화력:33,광역:25,감속:31,방깎:29,지원:31,보스:31,경제:31};
  const recipes=rows.map(([id,name,region,cuisine,need,role,title,effect,every,strength,hidden])=>({
   id,name,region,cuisine,need,role,hidden,season:true,enabled:Object.hasOwn(art,id),
   signature:{title,effect,every,strength},skill:'signature',

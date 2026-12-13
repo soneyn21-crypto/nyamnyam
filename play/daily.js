@@ -143,7 +143,7 @@
  if(feastEnd)new MutationObserver(()=>{if(!feastEnd.hidden){bump('feast');stat('feast')}}).observe(feastEnd,{attributes:true,attributeFilter:['hidden']});
 
  load();
- if(!RECIPE_LAB)recipes(recipeJournal.size);
+ if(!RECIPE_LAB)recipes(discoveryCount());
  let autoShown=false;
  const tick=()=>{
   mount();hookDraw();

@@ -5,6 +5,7 @@ async function main(){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium'});
  try{
   const page=await browser.newPage();
+  if(process.env.SEASON)await require('./season-fixture.cjs')(page);
   // Cinematic pauses use wall-clock timers and cannot advance in a synchronous simulation.
   await page.route('**/ui-std.js*',r=>r.fulfill({contentType:'text/javascript',body:''}));
   await page.addInitScript(()=>{localStorage.setItem('nyamnyam.play.tutorial.v1','done');window.stdTurnInTest=true});
@@ -23,12 +24,17 @@ function simulate({n,focus}){
  const check=(ok,msg)=>{if(!ok)throw Error(msg)};
  check(stdTurn.on()&&!tutorialActive,'Turn mode required');
  if(window.soloCatalog){
-  check(all.length===196&&new Set(all.map(r=>r.id)).size===196,'Catalog changed');
+  check(all.length===196+(window.seasonKitchen?.active.length||0)&&new Set(all.map(r=>r.id)).size===all.length,'Catalog changed');
   for(const id of [...actorFrames.keys(),...dishFrames.keys()])check(all.some(r=>r.id===id),id);
   for(const r of direct){
    const s=state(1),stage=opensAt(r);
    s.stageNo=Math.ceil(stage/10);s.levelNo=(stage-1)%10+1;
    s.hand=recipeDeficit(r,[]);while(s.hand.length<5)s.hand.push(0);
+   if(r.hidden){
+    check(!options(s).includes(r),'early '+r.id);
+    s.wave=2;check(!options(s).includes(r),'streak '+r.id);
+    s.recipeCombo=true;
+   }
    check(s.hand.length===5&&s.hand.every(i=>marketAllows(s,i))&&cook(s,r.id),r.id);
   }
   for(let stage=1;stage<=100;stage++){
@@ -52,7 +58,7 @@ function simulate({n,focus}){
    let offer;
    while((offer=nextOffer(s)))check(applyJoker(s,offer.choices[0].id),'Joker');
    while(free(s)>=0){
-    pinned=!focus||seen.has(goal.id)?null:target.id;
+    pinned=!focus||seen.has(goal.id)||target.hidden&&!secretReady(s,target)?null:target.id;
     if(!roll(s))break;
     if(pinned){
      const keep=()=>{
@@ -64,6 +70,11 @@ function simulate({n,focus}){
      let missing=keep();
      if(missing.length>1&&s.hold.length&&s.coins>=rerollCost(s)&&reroll(s))missing=keep();
      if(missing.length===1)exchange(s,s.hand.findIndex((_,i)=>!s.hold.includes(i)),missing[0]);
+    }
+    // For a secret order build the preceding G3 with one ordinary exchange if possible.
+    if(focus&&goal.hidden&&!seen.has(goal.id)&&!pinned&&RANK_GRADE[rankKey(s.hand)]<3){
+     const plan=bestExchangeRank(s,0);
+     if(plan&&plan.method===0)exchange(s,plan.slot,plan.material,0);
     }
     const choices=options(s);
     const score=r=>r.id===pinned?1000:r.id==='raw1'&&s.board.some(u=>u?.id==='tteok')?500:
