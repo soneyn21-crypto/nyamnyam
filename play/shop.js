@@ -81,6 +81,24 @@
     const payment=document.createElement('small');
     payment.textContent='실제 결제와 청구가 없어 환불할 금액도 없어요.';
     detail.append(title,description,policy,payment);
+    if(item.id==='guide-damageSkin'){
+      const panel=document.createElement('div');
+      panel.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 0';
+      const styles=[['','기본','',''],['mint','청옥','#b6ffe3','#12372f'],['ruby','루비','#ffe5eb','#67112b'],['gold','샴페인','#ffef9e','#513212']];
+      const demoStyle=document.getElementById('nyamDamagePreview')||document.createElement('style');
+      demoStyle.id='nyamDamagePreview';
+      demoStyle.textContent=styles.slice(1).map(([id,name,color,edge])=>'body[data-damage-style="'+id+'"] #field .hitLoss{color:'+color+'!important;-webkit-text-stroke:2px '+edge+'!important;paint-order:stroke fill;text-shadow:0 2px 1px '+edge+'!important}').join('');
+      if(!demoStyle.isConnected)document.head.append(demoStyle);
+      const refresh=()=>{for(const b of panel.children)b.setAttribute('aria-pressed',String(b.value===(document.body.dataset.damageStyle||'')));
+        const current=styles.find(x=>x[0]===(document.body.dataset.damageStyle||''))||styles[0];
+        policy.textContent=current[1]+' 장착 중 · 이번 실행만 무료 체험 · 피해량은 그대로예요.'};
+      for(const [id,name,color,edge] of styles){
+        const b=document.createElement('button');b.type='button';b.value=id;b.style.minHeight='44px';b.textContent=name;
+        if(id){const sample=document.createElement('b');sample.textContent=' 128';sample.style.cssText='color:'+color+';background:'+edge+';padding:2px 5px;border-radius:4px;margin-left:4px';b.append(sample)}
+        b.onclick=()=>{if(!detail.open||!el('store').open||pending)return;document.body.dataset.damageStyle=id;refresh()};panel.append(b)
+      }
+      refresh();detail.append(panel);
+    }
     if(item.action){
       const go=document.createElement('button');
       go.textContent=item.action==='homePaid'?'체험 안내 열기':'장보기로 이동';

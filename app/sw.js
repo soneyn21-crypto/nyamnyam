@@ -1,6 +1,33 @@
-/* 냠냠디펜스 앱(TWA) 서비스 워커: /nyamnyam/app/ 범위만. 캐시 앞글자 nyamapp- (다른 앱 캐시는 건드리지 않음) */
-const C='nyamapp-v65';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png'])).catch(()=>{}))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('nyamapp-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!u.pathname.startsWith('/nyamnyam/app/'))return;
-e.respondWith(fetch(e.request).then(r=>{if(r.ok&&r.type==='basic'){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{})}return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))))});
+// Scope is /nyamnyam/app/ only. Never register against /play/ or the public root.
+const SHELL = 'nyamapp-recipe-1';
+const APP = new URL(self.registration.scope);
+const PLAY = new URL('../play/', APP);
+self.addEventListener('install',event=>{
+  event.waitUntil(self.skipWaiting());
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch',event=>{
+  const req=event.request, url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==APP.origin||req.headers.has('range'))return;
+  const inApp=url.pathname.startsWith(APP.pathname);
+  // Only subresources of an app-controlled tab. A navigation to play/ stays independent.
+  const inGame=url.pathname.startsWith(PLAY.pathname)&&req.mode!=='navigate'&&event.clientId;
+  if(!inApp&&!inGame)return;
+  if(inGame&&!/\.(html|js|css|woff2?|png|svg|webp)$/i.test(url.pathname))return;
+  const shell=inApp&&[APP.pathname,APP.pathname+'index.html'].includes(url.pathname);
+  const key=shell?APP.href:req;
+  const network=fetch(req,shell?{cache:'no-store'}:undefined);
+  // Serve the network response immediately and only fall back to our own exact URL.
+  event.respondWith(network.catch(async error=>{
+    const saved=await (await caches.open(SHELL)).match(key);
+    if(saved)return saved;
+    throw error;
+  }));
+  event.waitUntil(network.then(res=>{
+    if(res.status!==200||res.type!=='basic'||res.redirected)return;
+    const copy=res.clone();
+    return caches.open(SHELL).then(cache=>cache.put(key,copy));
+  }).catch(()=>{}));
+});
