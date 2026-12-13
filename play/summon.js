@@ -143,9 +143,10 @@ window.summonCine=(()=>{
  const eligible=u=>!!u&&(u.grade>=5||u.id==='hiddenTteok'||!!dish(u.id).sources);
  const theme=(id,g)=>id==='hiddenTteok'?'void':dish(id).sources?'jade':g>=7?'star':g===6?'gold':'fire';
  const arcs={void:'shadow-purple',jade:'sweep-cyan',star:'crescent-ice',gold:'arc-bolt',fire:'rise-fire'};
- // Only hiddenTteok ships separate poses. Other species use their atlas.
- function warm(id){
-  if(id!=='hiddenTteok'||poses.has(id))return;
+ // Species with separate pose art in art/pose/<id>-{ready,slash,finish}.webp and the minimum grade it depicts (final form).
+ const POSE_ART={hiddenTteok:0,curry:6};
+ function warm(id,grade=9){
+  if(!Object.hasOwn(POSE_ART,id)||grade<POSE_ART[id]||poses.has(id))return;
   const frames={};poses.set(id,frames);
   for(const key of ['ready','slash','finish']){
    const img=new Image();
@@ -155,8 +156,8 @@ window.summonCine=(()=>{
  }
  function strike(sprite,dx,dy,id,grade,duration=205){
   if(!sprite?.animate)return null;
-  warm(id);
-  const frames=poses.get(id)||{},side=dx<0?-1:1,guardian=sprite.classList.contains('guardianActor');
+  warm(id,grade);
+  const frames=(Object.hasOwn(POSE_ART,id)&&grade>=POSE_ART[id]&&poses.get(id))||{},side=dx<0?-1:1,guardian=sprite.classList.contains('guardianActor');
   const hold=impactPrefs.hold ? .58 : .46;
   const keys=[[0,'ready',0],[.24,'ready',5],[.32,'slash',-6],[hold,'slash',-6],[.72,'finish',-2],[.96,'finish',0],[1,'idle',0]];
   const body=sprite.animate(deWiggle(keys.map(([offset,key,lean])=>({
@@ -239,7 +240,7 @@ window.summonCine=(()=>{
   if(!history.has(owner))history.set(owner,new Set());
   const short=reduced||impactPrefs.shortSummon||history.get(owner).has(id);
   history.get(owner).add(id);
-  warm(id);
+  warm(id,grade);
   const duration=short?800:3000,kind=theme(id,grade);
   const scene=document.createElement('div');
   scene.className='summonScene '+kind;
