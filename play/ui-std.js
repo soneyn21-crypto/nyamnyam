@@ -303,7 +303,7 @@
     setTimeout(() => { if (!done) impact(); }, 4000);
   }
   function maybeCutIn(res) {
-    if (!res || matchMedia('(prefers-reduced-motion: reduce)').matches || cutCur) return false;
+    if (!res || window.summonCine?.eligible(res.u) || matchMedia('(prefers-reduced-motion: reduce)').matches || cutCur) return false;
     const lv = handLevel(res.rn);
     const comeback = lv >= 4 && dangerOf(player);
     if (!(lv >= 5 || comeback)) return false;
@@ -322,7 +322,7 @@
           if (r && r.sources) {
             const seen = seenGuardian.get(s) || new Set(); seenGuardian.set(s, seen);
             dispatchEvent(new CustomEvent('stdguardian', { detail: { id: r.id } }));
-            if (!seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
+            if (!window.summonCine?.eligible(u) && !seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
           }
         }
       } catch {}
