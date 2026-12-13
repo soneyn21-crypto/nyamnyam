@@ -184,7 +184,7 @@ html body[data-lobby] #homeScreen #playMenu .lobSide {
 }
 html body[data-lobby] #homeScreen #playMenu .lobSide > button.lobTile:not([hidden]) {
  position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important;
- width: 66px !important; min-width: 66px !important; height: 68px !important; min-height: 68px !important; margin: 0 0 6px !important; padding: 5px 0 0 !important; gap: 0 !important;
+ width: 66px !important; min-width: 66px !important; height: 70px !important; min-height: 70px !important; margin: 0 !important; padding: 4px 0 0 !important; gap: 0 !important;
  border: 2px solid var(--ui-gold) !important; border-radius: 18px !important; border-image: none !important;
  background:
   radial-gradient(circle at 50% 38%, rgb(255 255 255/.85), rgb(255 255 255/0) 58%),
@@ -194,7 +194,7 @@ html body[data-lobby] #homeScreen #playMenu .lobSide > button.lobTile:not([hidde
  font: 13px/1 var(--ui-font) !important; text-shadow: none !important;
 }
 html body[data-lobby] #homeScreen #playMenu .lobSide > button.lobTile::before {
- content: "" !important; display: block !important; width: 42px !important; height: 42px !important; margin: 0 !important; flex: none !important;
+ content: "" !important; display: block !important; width: 40px !important; height: 40px !important; margin: 0 !important; flex: none !important;
  background: var(--lob-tile) center/contain no-repeat !important; filter: drop-shadow(0 2px 1px rgb(60 30 10/.35)) !important;
 }
 html body[data-lobby] #homeScreen #playMenu .lobSide #dailyAtt { --lob-tile: url(art/ui/icon-calendar.webp) !important}
@@ -204,12 +204,12 @@ html body[data-lobby] #homeScreen #playMenu .lobSide #cinemaOpen { --lob-tile: u
 html body[data-lobby] #homeScreen #playMenu .lobSide #portraitStore { --lob-tile: url(art/ui/icon-chefhat.webp) !important}
 html body[data-lobby] #homeScreen #playMenu .lobSide .lobbyActionArt { display: none !important }
 html body[data-lobby] #homeScreen #playMenu .lobSide .lobTileName {
- position: absolute !important; left: 50% !important; bottom: -9px !important; translate: -50% 0 !important; min-width: 58px !important; padding: 3px 8px 4px !important; box-sizing: border-box !important; text-align: center !important;
+ position: absolute !important; left: 50% !important; bottom: 3px !important; translate: -50% 0 !important; min-width: 0 !important; max-width: calc(100% - 4px) !important; padding: 3px 8px 4px !important; box-sizing: border-box !important; text-align: center !important;
  border-radius: var(--ui-r-pill) !important; background: var(--ui-face-jade) !important; border: 1.5px solid var(--ui-gold) !important;
  color: var(--ui-on-dark) !important; font: 13px/1 var(--ui-font) !important; text-shadow: 0 1px 0 var(--ui-jade-lo) !important; box-shadow: 0 2px 0 var(--ui-walnut-deep) !important;
 }
 html body[data-lobby] #homeScreen #playMenu .lobSide .stdDot {
- position: absolute !important; top: -5px !important; right: -5px !important; left: auto !important;
+ position: absolute !important; top: -5px !important; right: 1px !important; left: auto !important;
  width: 16px !important; height: 16px !important; background: radial-gradient(circle at 35% 30%, #ff9a8a, var(--ui-danger) 60%) !important;
  border: 2px solid #fff !important; box-shadow: 0 0 0 1.5px var(--ui-walnut-deep), 0 0 8px rgb(255 60 50/.6) !important;
 }
@@ -234,7 +234,7 @@ html body[data-lobby] #homeScreen #playMenu .lobStageNo {
  align-self: flex-start !important; padding: 2px 8px !important; border-radius: var(--ui-r-pill) !important; background: var(--ui-face-jade) !important; color: var(--ui-on-dark) !important;
  font: 12px/1.1 var(--ui-font) !important; text-shadow: 0 1px 0 var(--ui-jade-lo) !important;
 }
-html body[data-lobby] #homeScreen #playMenu .lobStageName { font: 15px/1.15 var(--ui-font) !important; font-weight: normal !important; color: var(--ui-ink) !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important}
+html body[data-lobby] #homeScreen #playMenu .lobStageName { max-width: 100% !important; font: 15px/1.15 var(--ui-font) !important; font-weight: normal !important; color: var(--ui-ink) !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important}
 html body[data-lobby] #homeScreen #playMenu .lobStars { display: flex !important; gap: 1px !important}
 html body[data-lobby] #homeScreen #playMenu .lobStars i { width: 18px !important; height: 18px !important; background: var(--ui-i-star) center/contain no-repeat !important; filter: grayscale(1) brightness(.75) opacity(.55) !important}
 html body[data-lobby] #homeScreen #playMenu .lobStars i.on { filter: drop-shadow(0 1px 1px rgb(80 40 0/.4)) !important}
@@ -328,8 +328,9 @@ html body[data-lobby] #homeScreen #playMenu .lobNav #heroOpen.hasDot::after {
   html body[data-lobby] #homeScreen #playMenu .lobTools button:not([hidden]) { width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important }
  }
  @media (max-height: 360px) {
-  html body[data-lobby] #homeScreen #playMenu .lobSide > button.lobTile:not([hidden]) { width: 60px !important; min-width: 60px !important; height: 58px !important; min-height: 58px !important; padding-top: 3px !important }
-  html body[data-lobby] #homeScreen #playMenu .lobSide > button.lobTile::before { width: 34px !important; height: 34px !important }
+  html body[data-lobby] #homeScreen #playMenu .lobSide > button.lobTile:not([hidden]) { width: 60px !important; min-width: 60px !important; height: 60px !important; min-height: 60px !important; padding-top: 3px !important }
+  html body[data-lobby] #homeScreen #playMenu .lobSide .lobTileName { padding: 2px 6px 3px !important; font-size: 12px !important; bottom: 2px !important }
+  html body[data-lobby] #homeScreen #playMenu .lobSide > button.lobTile::before { width: 32px !important; height: 32px !important }
   html body[data-lobby] #homeScreen #playMenu .lobSide { grid-template-columns: repeat(2, 60px) !important; gap: 8px 6px !important }
   html body[data-lobby] #homeScreen #playMenu .lobNav > button:not([hidden]) { min-height: 50px !important; gap: 2px !important }
   html body[data-lobby] #homeScreen #playMenu .lobNav :is(.menuArt, .lobbyActionArt, .lobbyEntryArt) { width: 30px !important; height: 30px !important }
