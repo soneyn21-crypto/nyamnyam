@@ -65,7 +65,7 @@ with sync_playwright() as pw:
       }
       let s=pick('steadyFire',97);
       check(s.powerEnd===4,'late extension');
-      jokerStrike(s,{bonus:0},{hp:110},120);
+      jokerStrike(s,{bonus:0},{hp:110},124);  // 100 base + 24% steadyFire, 14 overkill
       check(Math.abs(s.jokerDamage-10)<1e-5,'exclude overkill');
       s.time=107.99;step(s,.02,true);
       check(s.jokerReport.includes('+100')&&s.powerEnd===4,'report and carry');
@@ -86,9 +86,11 @@ with sync_playwright() as pw:
       check(cheap===Math.floor(rerollCost(s)/2)&&exchangeCost(s)===3,'sale expiry');
       window.stdTurnInTest=true;
       s=pick('royalFeast');s.time=143.99;
-      check(stdTurn.preStep(s,.02)&&s.powerEnd===5&&s.turnExtra===1,'rewind');
+      check(stdTurn.preStep(s,.02)&&s.powerEnd===8&&s.turnExtra===1,'rewind');
       s.time=143.99;stdTurn.preStep(s,.02);
-      check(!s.powerEnd&&!s.freezeTime,'rewind expiry');
+      check(s.powerEnd===8&&s.freezeTime>0,'turn contracts continue through boss');
+      settleJokers(s,8,true);
+      check(!s.powerEnd&&!s.freezeTime,'boss round expiry');
       const icons=new Set(JOKERS.map(j=>{
         const tmp=document.createElement('div');tmp.innerHTML=jokerChoiceArt(j.id);
         return tmp.querySelector('.actionArt').style.cssText;
