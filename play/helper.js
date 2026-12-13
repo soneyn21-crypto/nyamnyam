@@ -13,7 +13,10 @@
  addEventListener('pointerdown',e=>{if(box.hidden)return;if(performance.now()-lastAt<350)return;if(e.target.closest&&e.target.closest('dialog[open],#overlay')){hide();return}e.stopPropagation();e.preventDefault();const stop=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>removeEventListener('click',stop,true),400);hide()},true);
  let seen=new Set(),owner=null,timer=0,lastAt=0;
  function say(id,html){
-  if(seen.has(id))return;try{if(modal||paused||document.querySelector('dialog[open]')){if(id==='hello')setTimeout(()=>say(id,html),1500);return}}catch{}const now=performance.now();if(now-lastAt<6000&&!box.hidden)return;
+  if(seen.has(id))return;
+  if(window.stdTurn?.locked(player,3)&&['pair','twopair'].includes(id))return;
+  if(window.stdTurn?.locked(player,6)&&id==='nopair')return;
+  try{if(modal||paused||document.querySelector('dialog[open]')){if(id==='hello')setTimeout(()=>say(id,html),1500);return}}catch{}const now=performance.now();if(now-lastAt<6000&&!box.hidden)return;
   seen.add(id);lastAt=now;
   const host=document.getElementById('field')?.parentElement;if(!host)return;if(box.parentNode!==host)host.append(box);
   box.querySelector('p').innerHTML=html;box.hidden=false;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
@@ -37,10 +40,10 @@
    else say('nopair','짝이 없네요. <b>재료 교환</b>을 눌러 봐요. 바꾼 뒤 족보를 미리 보여 주니 <b>추천</b>만 눌러도 돼요!');
   }
   if(!fight&&!s.hand&&s.cooks>=1&&s.coins>=12&&s.board.some(v=>!v))say('coins','코인이 넉넉해요! 요리몬을 한 마리 더 늘리면 적을 더 빨리 잡아요. <b>재료 받기</b>를 눌러 봐요.');
-  if(!fight&&document.querySelector('#suggestPairs button:not([hidden])')&&!document.getElementById('suggestPairs')?.hidden)say('merge','합성할 수 있는 조합이 있어요! 아래 <b>추천 합성</b>을 누르면 더 센 한 마리가 돼요.');
+  if(!fight&&document.querySelector('#grid .pairSpark'))say('merge','✦ 표시 두 개를 합쳐 보세요.');
   if(alive.length>=lim*.4&&alive.length<lim*.7)say('crowd','적이 쌓이고 있어요. 여러 마리를 한 번에 때리는 <b>광역</b> 요리몬이 이럴 때 딱이에요.');
-  if(alive.length>=lim*.7)say('danger',fight?'위험해요! 사용 가능한 <b>영웅 기술</b>이 있는지 확인해요.':'위험해요! 적이 너무 많아요. 지금은 코인을 아끼지 말고 요리몬을 늘리거나 <b>합성</b>해서 힘을 키워요.');
-  if(alive.some(e=>e.type==='boss'))say('boss','<b>보스</b>가 나왔어요! 보스는 체력이 많아요. 요리몬을 눌러 공격 범위를 확인해 보세요.');
+  if(alive.length>=lim*.7)say('danger',fight?'적이 많아요! 다음 준비 때 화력을 높여요.':'위험해요! 적이 너무 많아요. 지금은 코인을 아끼지 말고 요리몬을 늘리거나 <b>합성</b>해서 힘을 키워요.');
+  if(alive.some(e=>e.type==='boss'))say('boss','<b>보스</b>가 나왔어요! 보스는 체력이 많아요. 강한 요리몬을 앞쪽 길 가까이에 두면 좋아요.');
   if(s.chef&&s.time>25)say('hero','<b>영웅 기술</b> 버튼이 빛나면 눌러 봐요. 위기 때 쓰면 효과가 커요.');
  }
  addEventListener('stdcook',e=>{if(!on()||mode!=='solo')return;const lv=e.detail?.level||0;if(lv>=4)say('bighand','와! 큰 족보예요! 같은 재료를 모을수록 이렇게 세져요. 이 맛에 하는 거죠!')});

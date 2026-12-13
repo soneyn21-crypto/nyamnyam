@@ -651,3 +651,17 @@ html body #grid .cell .food>.piece{animation:none!important}
 /* 제목줄 우측 버튼(로키 교체 등) 누를 때 위아래로 튀는 현상: 가운데 정렬을 translate로 분리하고 눌림 변형 금지 */
 html body #overlay #dialog #battleDialogTitle :is(button,.stdJokerTool),html body #overlay #dialog #battleDialogTitle :is(button,.stdJokerTool):is(:hover,:active,:focus){transform:none!important;translate:0 -50%!important;transition:filter .1s!important}
 html body #overlay #dialog #battleDialogTitle :is(button,.stdJokerTool):active{filter:brightness(.9)}
+
+/* 재료 그림 양쪽에 무늬와 중복 수를 한 줄로 표시한다. */
+html body .wrap .layout .kitchen #slots .slot.slot>.slotMark{
+ margin-left:-1.5px!important;font-size:clamp(10px,19cqw,14px)!important;
+ white-space:nowrap;transform:scaleX(.82)!important;transform-origin:left center
+}
+html body .wrap .layout .kitchen #slots .slot.slot>.food{
+ translate:5px 0!important
+}
+@container (max-width:44px){
+ html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="4"]>span{
+  display:inline-block!important;transform:scaleX(.76)!important;margin-inline:-16%!important
+ }
+}

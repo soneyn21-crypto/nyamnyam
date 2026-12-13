@@ -49,7 +49,7 @@
     x.type = 'button'; x.className = 'stdX'; x.setAttribute('aria-label', '닫기');
     x.onclick = () => b.click();
     h.append(x);
-    if (b.textContent.trim() === '닫기') b.classList.add('stdDupClose');
+    if (b.textContent.trim() === '닫기' && !box.querySelector('.unitLock')) b.classList.add('stdDupClose');
   };
   if (box) new MutationObserver(decorate).observe(box, { childList: true });
   if (overlay) new MutationObserver(decorate).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
@@ -136,7 +136,7 @@
       path.push('같은 등급 요리몬과 합성하면 <b>G' + (u.grade + 1) + '</b>로 올라가요');
       try {
         const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
-        if (gs.length) path.push('신수 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
+        if (gs.length && !window.stdTurn?.locked(player,7)) path.push('신수 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
       } catch {}
       return '<div class="stdChips">' + chips.map(c => '<span>' + c + '</span>').join('') + '</div>' +
         '<div class="stdPath"><small>앞으로 만들 수 있어요</small>' + path.map(x => '<p>' + x + '</p>').join('') + '</div>';
