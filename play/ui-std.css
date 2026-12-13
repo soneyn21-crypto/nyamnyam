@@ -83,3 +83,29 @@ html body #startSheet label[for=income]{display:inline-flex;align-items:center;j
 html body #overlay #dialog.jokerchoice.stdGuard .options{pointer-events:none}
 html body #overlay #dialog.jokerchoice #battleDialogTitle{position:relative}
 html body #overlay #dialog.jokerchoice #battleDialogTitle .stdJokerTool{position:absolute!important;right:8px;top:50%;transform:translateY(-50%);min-height:34px!important;height:34px;margin:0!important;padding:0 12px!important;border-radius:17px!important;font:normal 14px Kitchen,sans-serif!important;background:#F3E8D5!important;background-image:none!important;color:#314B40!important;border:1px solid #BCA57E!important;box-shadow:none!important;width:auto!important}
+/* 보상형 광고 모의 화면 */
+.stdAd{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#120d0acc}
+.stdAdBox{width:min(420px,88vw);padding:18px;border-radius:16px;background:#F3E8D5;border:1.5px solid #BCA57E;text-align:center;color:#49372D}
+.stdAdBox small{display:block;color:#6b5847;font-size:13px}
+.stdAdBox b{display:block;margin:10px 0;font:normal 20px/1.35 Kitchen,sans-serif}
+.stdAdBar{height:8px;border-radius:4px;background:#e2d4b8;overflow:hidden}
+.stdAdBar i{display:block;height:100%;width:100%;background:#314B40;transform-origin:left;animation:stdAdFill 3s linear forwards}
+@keyframes stdAdFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.stdAdLeft{display:block;margin:6px 0;font:normal 18px Kitchen,sans-serif}
+.stdAdBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stdAdBtns button{min-height:46px;border-radius:12px;font:normal 17px Kitchen,sans-serif;border:1px solid #BCA57E;background:#FFFBF2;color:#49372D}
+.stdAdBtns .stdAdGet{background:#314B40;color:#F3E8D5}
+.stdAdBtns .stdAdGet:disabled{opacity:.45}
+/* 보상형 광고 모의 화면 */
+.stdAd{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#120d0acc}
+.stdAdBox{width:min(420px,88vw);padding:18px;border-radius:16px;background:#F3E8D5;border:1.5px solid #BCA57E;text-align:center;color:#49372D}
+.stdAdBox small{display:block;color:#6b5847;font-size:13px}
+.stdAdBox b{display:block;margin:10px 0;font:normal 20px/1.35 Kitchen,sans-serif}
+.stdAdBar{height:8px;border-radius:4px;background:#e2d4b8;overflow:hidden}
+.stdAdBar i{display:block;height:100%;width:100%;background:#314B40;transform-origin:left;animation:stdAdFill 3s linear forwards}
+@keyframes stdAdFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.stdAdLeft{display:block;margin:6px 0;font:normal 18px Kitchen,sans-serif}
+.stdAdBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stdAdBtns button{min-height:46px;border-radius:12px;font:normal 17px Kitchen,sans-serif;border:1px solid #BCA57E;background:#FFFBF2;color:#49372D}
+.stdAdBtns .stdAdGet{background:#314B40;color:#F3E8D5}
+.stdAdBtns .stdAdGet:disabled{opacity:.45}
