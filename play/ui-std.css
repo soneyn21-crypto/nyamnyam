@@ -566,7 +566,7 @@ html body #dialog:has(.stdGains)>:last-child{margin-bottom:0!important}
 /* 12/13 대표: 한두 글자만 내려가는 줄바꿈 금지 — 단어 중간에서 끊지 않고, 두 줄이면 균형 있게 */
 html body :is(button,p,small,b,strong,span,h2,h3,h4,label,li,em){word-break:keep-all;text-wrap:balance}
 html body .lobProfileBtns button{white-space:nowrap!important;flex:1 1 0;min-width:0!important}
-html body dialog[open] button b,html body dialog[open] button strong{white-space:nowrap}
+html body #collectionLab button b,html body #collectionLab button strong{white-space:nowrap}
 /* 조커 등급 글씨: 리본 안 가운데(기기 글꼴이 아래로 처지는 문제) */
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier] .jokerTier{top:3.9%!important;height:6.4%!important;font-size:3.7cqh!important;line-height:1!important;align-content:center;padding-bottom:.9cqh!important}
 /* 조커 등급별 전용 틀(GPT): 일반 은 / 고급 청동·에메랄드 / 희귀 은청·사파이어·날개 / 영웅 자수정·왕관 / 전설 황금·루비·광배 */
@@ -589,3 +589,30 @@ html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"][data-joker-tier][data-joker-tier] .jokerTier{top:6.5%!important;color:#4a2206!important}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="1"][data-joker-tier][data-joker-tier] .jokerTier{color:#2c1c0c!important}
 html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="2"][data-joker-tier][data-joker-tier] .jokerTier{color:#16223f!important}
+/* 12/13 대표: 고정한 카드는 한눈에 — 빨간 테두리 + 살짝 들림 + '고정' 표 */
+html body #slots .slot.held{outline:4px solid #e5342b!important;outline-offset:-4px!important;border-color:#8f140e!important;box-shadow:0 0 0 2px #fff inset,0 0 12px rgba(229,52,43,.85)!important;translate:0 -4px;position:relative}
+html body #slots .slot.held::after{content:"고정";position:absolute;left:50%;top:-2px;translate:-50% -50%;z-index:3;padding:2px 9px;border-radius:999px;background:#e5342b;color:#fff;font:12px/1.2 Kitchen,sans-serif;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.4);pointer-events:none}
+html body .wrap .layout .kitchen #slots .slot.held.held.held{outline:4px solid #e5342b!important;outline-offset:-4px!important;border-color:#e5342b!important;box-shadow:0 0 0 2px #fff inset,0 0 12px rgba(229,52,43,.85)!important}
+/* 12/13 대표: 재료 카드 줄 맞춤 — 그림은 가운데 같은 크기, 문양·숫자는 왼쪽 위 같은 자리, 이름은 모두 같은 글자 크기 한 줄 */
+html body .wrap .layout .kitchen #slots .slot.slot{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto auto!important;justify-items:center!important;align-items:center!important;row-gap:1px}
+html body .wrap .layout .kitchen #slots .slot.slot>.food{grid-row:1!important;grid-column:1!important;justify-self:center!important;align-self:center!important;width:auto!important;height:92%!important;max-height:100%!important;aspect-ratio:1!important;display:grid!important;place-items:center!important;margin:0!important;position:static!important;translate:none!important;transform:none!important}
+html body .wrap .layout .kitchen #slots .slot.slot>.food>.piece{width:100%!important;height:100%!important;margin:0!important}
+html body .wrap .layout .kitchen #slots .slot.slot>.slotMark{position:absolute!important;left:7%!important;top:5%!important;right:auto!important;bottom:auto!important;margin:0!important;line-height:1!important;translate:none!important;transform:none!important;font-size:clamp(11px,3.3dvh,16px)!important;z-index:2;text-shadow:0 0 3px #fff,0 0 3px #fff}
+html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName{grid-row:2!important;grid-column:1!important;width:100%!important;margin:0!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;font-size:clamp(10px,3dvh,14px)!important;line-height:1.15!important;letter-spacing:-.03em;position:static!important}
+html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName>span{font-size:inherit!important;transform:none!important;scale:none!important;display:inline!important;letter-spacing:inherit}
+html body .wrap .layout .kitchen #slots .slot.slot>.rarity{grid-row:3!important;grid-column:1!important;justify-self:center!important;margin:0!important;position:static!important}
+html body .wrap .layout .kitchen #slots .slot.slot{grid-template-rows:auto auto auto!important;align-content:center!important}
+html body .wrap .layout .kitchen #slots .slot.slot>.food{width:58%!important;height:auto!important;max-height:none!important;aspect-ratio:1!important;padding:0!important}
+html body .wrap .layout .kitchen #slots .slot.slot>.slotMark{left:3px!important;top:3px!important}
+/* 조커 등급 별: 일반 ★ ~ 전설 ★★★★★ (이름 위) */
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier]::after{content:"★☆☆☆☆";display:block!important;position:absolute;left:0;right:0;top:50.6%;text-align:center;font:4.4cqh/1 Kitchen,sans-serif;letter-spacing:.12em;color:#ffd54a;text-shadow:0 1px 0 #3a2408,0 0 6px rgba(0,0,0,.8);pointer-events:none}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="1"][data-joker-tier][data-joker-tier]::after{content:"★★☆☆☆"}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="2"][data-joker-tier][data-joker-tier]::after{content:"★★★☆☆"}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="3"][data-joker-tier][data-joker-tier]::after{content:"★★★★☆"}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier="4"][data-joker-tier][data-joker-tier]::after{content:"★★★★★"}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier]>b{top:56.8%!important;height:8.6%!important}
+html body .wrap .layout .kitchen #slots .slot.slot>.slotMark{grid-area:1/1/-1/-1!important;justify-self:start!important;align-self:start!important;position:relative!important;left:auto!important;top:auto!important;margin:2px 0 0 3px!important;z-index:2}
+html body .wrap .layout .kitchen #slots .slot.slot>.food{grid-area:1/1/2/2!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier][data-joker-tier]::after{opacity:1!important;animation:none!important;background:none!important;inset:50.6% 0 auto 0!important;width:auto!important;height:auto!important;transform:none!important;border:0!important;box-shadow:none!important;filter:none!important;z-index:6}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier][data-joker-tier]::after{inset:52.2% 0 auto 0!important;font-size:4.8cqh!important}
+html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier][data-joker-tier][data-joker-tier]>b{top:57.6%!important;height:8%!important}

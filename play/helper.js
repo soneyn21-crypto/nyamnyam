@@ -4,7 +4,7 @@
 (()=>{
  'use strict';
  const KEY='nyamnyam.play.helper.v1',WINS='nyamnyam.play.helper.wins.v1';
- const on=()=>{try{const v=localStorage.getItem(KEY);if(v==='off')return false;if(v==='on')return true;return (+localStorage.getItem(WINS)||0)<3}catch{return false}};
+ const on=()=>{try{if(navigator.webdriver&&!window.stdHelperInTest)return false;const v=localStorage.getItem(KEY);if(v==='off')return false;if(v==='on')return true;return (+localStorage.getItem(WINS)||0)<3}catch{return false}};
  const box=document.createElement('div');box.className='stdHelper';box.hidden=true;box.setAttribute('role','status');
  box.innerHTML='<i class="shFace" aria-hidden="true"></i><div><small>몽젤 도우미</small><p></p><em>화면 아무 곳이나 누르면 계속해요</em></div>';
  // 12/13 대표: 팁이 뜨면 전투를 멈추고, 화면 아무 곳이나 누르면 닫히며 이어진다(X를 찾아 누를 필요 없음)
@@ -33,7 +33,7 @@
    else if(c[0]>=3)say('triple','같은 재료가 <b>'+c[0]+'장</b>! 이렇게 많이 모일수록 요리몬이 훨씬 세져요. 지금 요리하면 이득이에요.');
    else if(c[0]===2&&c[1]===2)say('twopair',window.stdHands&&stdHands.active()&&!stdHands.open('3,2')?'같은 재료가 <b>두 쌍</b>, 투페어예요! 한 장 더 모으면 트리플이 돼요.':'같은 재료가 <b>두 쌍</b>이에요! 한 장만 더 맞으면 풀하우스 — 고정하고 다시 돌려 볼까요?');
    else if(c[0]===2)say('pair','같은 재료 <b>2장</b>이 보이죠? 그 카드를 눌러 <b>고정</b>하고 나머지만 다시 돌리면 더 좋은 짝을 노릴 수 있어요.');
-   else say('nopair','짝이 하나도 없네요. 이럴 땐 <b>다시 돌리기</b>가 좋아요. 마음에 드는 카드가 있으면 먼저 눌러서 고정!');
+   else say('nopair','짝이 없네요. <b>재료 교환</b>을 눌러 봐요. 바꾼 뒤 족보를 미리 보여 주니 <b>추천</b>만 눌러도 돼요!');
   }
   const fight=!!window.stdTurn?.on?.()&&stdTurn.phase==='fight';
   if(!fight&&!s.hand&&s.cooks>=1&&s.coins>=12&&s.board.some(v=>!v))say('coins','코인이 넉넉해요! 요리몬을 한 마리 더 늘리면 적을 더 빨리 잡아요. <b>재료 받기</b>를 눌러 봐요.');
