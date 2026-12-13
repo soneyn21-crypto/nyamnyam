@@ -65,6 +65,7 @@ def check_screen(browser, w, h):
             const name = label.querySelector('span');
             const previous = name.textContent;
             name.textContent = '판타지 뿌리';
+            const oldLength = label.dataset.length; label.dataset.length = '6';  // 실제 렌더링과 같은 길이 표시
             const mark = label.parentElement.querySelector('.slotMark');
             const text = document.createRange();
             text.selectNodeContents(name);
@@ -72,6 +73,7 @@ def check_screen(browser, w, h):
                 text.getBoundingClientRect().width <= label.clientWidth + 1 &&
                 mark && /^[♣♥♦♠][0-9]+$/.test(mark.textContent);
             name.textContent = previous;
+            label.dataset.length = oldLength;
             return visible;
         });
     }''')

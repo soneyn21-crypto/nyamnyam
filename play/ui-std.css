@@ -620,3 +620,6 @@ html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-
 html body .wrap .layout .kitchen #slots .slot.slot{container-type:inline-size}
 html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName{font-size:clamp(9px,18.5cqw,14px)!important}
 @container (max-width:54px){html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="6"]>span,html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="5"]>span{display:inline-block!important;transform:scaleX(.74)!important;transform-origin:50% 50%;margin:0 -14%}}
+html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName{font-size:clamp(10px,21.5cqw,15px)!important}
+html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="6"]>span{display:inline-block!important;transform:scaleX(.76)!important;transform-origin:50% 50%;margin:0 -16%!important}
+html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="5"]>span{display:inline-block!important;transform:scaleX(.9)!important;transform-origin:50% 50%;margin:0 -6%!important}
