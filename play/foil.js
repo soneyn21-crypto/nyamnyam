@@ -1,10 +1,9 @@
 // 2026-12-13 대표 지시: 같은 요리몬 카드라도 유희왕처럼 레어 테두리(R·SR·SSR)를 수집 — 조잡하지 않고 자연스럽게
-//  - 뽑을 때마다 카드 한 장마다 테두리 등급을 정한다(일반 N 66.5% · R 25% · SR 7% · SSR 1.5%, SSR은 60장 안에 1장 보장)
-//  - 테두리는 외형·수집 전용: 공격력·판정은 그대로(돈 주고 강해지는 느낌 없이 모으는 재미)
+// 저장 등급 N~UR을 화면 R~LR로 표시한다. 솔로에서만 등급별 공격 보너스를 적용한다.
 //  - 승급: 중복 카드 + 골드로 한 단계씩 올릴 수 있다(골드 소비처)
 //  - 저장 키 nyamnyam.play.foil.v1 (요리몬 저장 데이터는 건드리지 않음)
 (() => {
- const KEY='nyamnyam.play.foil.v1',ORDER=['N','R','SR','SSR','UR'],NAME={N:'레어',R:'슈퍼 레어',SR:'더블 슈퍼 레어',SSR:'울트라 레어',UR:'레전더리 레어'},BONUS={N:0,R:3,SR:6,SSR:10,UR:15},SHOW={N:'R',R:'SR',SR:'SSR',SSR:'UR',UR:'LR'};
+ const KEY='nyamnyam.play.foil.v1',ORDER=['N','R','SR','SSR','UR'],NAME={N:'레어',R:'슈퍼 레어',SR:'더블 슈퍼 레어',SSR:'울트라 레어',UR:'레전더리 레어'},BONUS={N:0,R:8,SR:20,SSR:35,UR:55},SHOW={N:'R',R:'SR',SR:'SSR',SSR:'UR',UR:'LR'};
  const RATE=[['UR',.005],['SSR',.03],['SR',.095],['R',.27]],PITY=60;
  const UP={N:{cards:2,gold:500},R:{cards:3,gold:2000},SR:{cards:5,gold:8000},SSR:{cards:8,gold:30000}};
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object'&&v.ids)return v}catch{}return {ids:{},pity:0,pulls:0}};
@@ -68,7 +67,7 @@
   const body=lab.querySelector('.collectionBody');
   if(body&&nav==='강화'&&!body.querySelector('.foilSummary')){
    const c=window.stdFoil.counts(),s=document.createElement('div');s.className='foilSummary';
-   s.innerHTML='<b>카드 등급</b>'+ORDER.map(k=>'<span data-f="'+k+'">'+SHOW[k]+' '+c[k]+'</span>').join('')+'<small>R → SR +3% → SSR +6% → UR +10% → LR +15% (공격) · 같은 카드를 합성하면 등급이 올라요</small>';
+   s.innerHTML='<b>카드 등급</b>'+ORDER.map(k=>'<span data-f="'+k+'">'+SHOW[k]+' '+c[k]+'</span>').join('')+'<small>공격 · SR +8% · SSR +20% · UR +35% · LR +55%</small>';
    body.prepend(s);
   }
   // 확률 공개: 테두리 확률도 함께

@@ -648,3 +648,17 @@ html body #grid .cell:nth-child(3n+2) .food>.piece{animation-delay:-1.3s}
 .stdCine .cineArt:has([style*="actor-"]){width:min(34vh,170px);height:min(34vh,170px)}
 /* 2026-12-13 대표: "다들 꾸물꾸물거리는 게 마음에 안 든다" — 늘었다 줄었다 하는 숨쉬기 움직임 제거. 대기 동작은 포즈 그림(Arena)으로 교체 예정 */
 html body #grid .cell .food>.piece{animation:none!important}
+
+/* 재료 그림 양쪽에 무늬와 중복 수를 한 줄로 표시한다. */
+html body .wrap .layout .kitchen #slots .slot.slot>.slotMark{
+ margin-left:-1.5px!important;font-size:clamp(10px,19cqw,14px)!important;
+ white-space:nowrap;transform:scaleX(.82)!important;transform-origin:left center
+}
+html body .wrap .layout .kitchen #slots .slot.slot>.food{
+ translate:5px 0!important
+}
+@container (max-width:44px){
+ html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="4"]>span{
+  display:inline-block!important;transform:scaleX(.76)!important;margin-inline:-16%!important
+ }
+}

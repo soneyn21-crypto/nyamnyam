@@ -83,11 +83,11 @@ function stageTick(s){
  if(kind==='shell')boss.shellUntil=s.time+4;
  else if(kind==='dash')s.dashUntil=s.time+4;
  else if(kind==='mend'){
-  const before=boss.hp,blocked=expandedBoss(s)&&s.time<(boss.burnUntil||0)&&boss.burnDps>0;
+  const before=boss.hp,blocked=expandedBoss(s)&&(boss.flames?.length>0||s.time<(boss.burnUntil||0)&&boss.burnDps>0);
   boss.hp=Math.min(boss.max,before+boss.max*(blocked?.015:.03));
   s.stageNotice='보스 회복 +'+Math.round(boss.hp-before)+(blocked?' · 화상으로 회복 절반 억제':'');
  }else if(kind==='purge'){
-  boss.slow=0;boss.burnUntil=0;boss.burnDps=0;boss.markUntil=0;boss.shredUntil=0;boss.armorShred=0;
+  boss.slow=0;boss.iced=0;boss.flames=[];boss.burnUntil=0;boss.burnDps=0;boss.markUntil=0;boss.shredUntil=0;boss.armorShred=0;
   if(s.chef?.slowUid===boss.uid)s.chef.slowUntil=0;
   if(s.chef?.lokiMarkUid===boss.uid)s.chef.lokiMarkUntil=0;
   s.stageNotice='상태이상 해제 · 빠르게 다시 적용';
