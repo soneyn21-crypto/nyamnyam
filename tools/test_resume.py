@@ -74,7 +74,7 @@ def check(w,h,mode,side):
         assert '· 100점 ·' in p.inner_text('#feastScore')
         p.locator('#feastSheet').get_by_role('button',name='닫기',exact=True).tap()
         assert p.is_visible('#startSheet') and snapshot()==saved
-    p.locator('#startSheet').get_by_role('button',name='돌아가기',exact=True).tap()
+    p.locator('#startSheet .sheetHead form button').tap()
     p.tap('#resumeGame')
     if side:
         assert snapshot()==saved
