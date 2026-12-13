@@ -335,3 +335,15 @@
     window.cook.stdWrapped = true;
   }
 })();
+// 2026-12-13 대표(반복 지시): 어떤 창이든 창 바깥 아무 곳이나 누르면 닫힘. 반드시 골라야 하는 창(조커 선택 등)은 닫기 버튼이 없으므로 그대로 둠.
+(()=>{
+ const CLOSE=/^(취소|닫기|확인|돌아가기|나중에|×|✕|X)$/;
+ const closer=root=>root&&([...root.querySelectorAll('button')].find(b=>!b.disabled&&b.offsetParent&&(b.matches('.x,.close,[aria-label*="닫기"],.gfxOk')||CLOSE.test(b.textContent.trim()))));
+ document.addEventListener('click',e=>{
+  const ov=document.getElementById('overlay');
+  if(ov&&!ov.hidden&&e.target===ov){const b=closer(document.getElementById('dialog'));if(b){e.stopPropagation();b.click()}return}
+  const d=e.target;
+  if(d instanceof HTMLDialogElement&&d.open){const r=d.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){const b=closer(d);if(b)b.click()}}
+ },true);
+})();
