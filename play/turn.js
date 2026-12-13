@@ -69,6 +69,12 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  window.spawn=function(s,type){const r=baseSpawn.apply(this,arguments);try{if(on()&&s===player){const e=s.enemies.at(-1),m=kOf(s);if(e&&m!==1){e.hp*=m;e.max*=m}}}catch{}return r};
  const baseRoll=window.roll;
  window.roll=function(s){if(on()&&s===player&&phase==='fight'){try{battleMoment('전투 중','다음 준비 때 받을 수 있어요',false)}catch{}return false}return baseRoll.apply(this,arguments)};
+ // 2026-12-13 대표 버그: 재료 패를 들고 전투 시작을 누르면 전투 중에도 요리(소환)·합성·재공급이 계속됨 → 준비 시간에만 허용
+ const lockMsg=t=>{try{battleMoment('전투 중',t,false)}catch{}};
+ for(const [name,msg] of [['cook','소환은 준비 시간에'],['merge','합성은 준비 시간에'],['reroll','다시 돌리기는 준비 시간에'],['exchange','교환은 준비 시간에']]){
+  const base=window[name];if(typeof base!=='function')continue;
+  window[name]=function(s){if(on()&&s===player&&phase==='fight'){lockMsg(msg);return false}return base.apply(this,arguments)};
+ }
  setInterval(()=>{try{ui()}catch{}},300);
  window.stdTurn={enabled,on,K,K_EASY,GRADE,ROUNDS,roundOf,preStep,kOf,clock,get phase(){return phase},start};
 })();
