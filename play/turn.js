@@ -52,6 +52,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;phase='fight';try{prev=performance.now()}catch{}ui()}
  const baseStep=window.step;
  window.step=function(s,dt,isAI){
+  if(window.stdRankPaused?.())return;
   if(isAI||!on()||s!==player)return baseStep.apply(this,arguments);
   if(owner!==s){owner=s;phase='prep';return}
   if(phase==='prep')return;
