@@ -59,11 +59,12 @@
 
 | ID | 할 일 | 상태 | 담당 | 메모 |
 |---|---|---|---|---|
-| R01 | Codex 가지 10개 검토·합치기: all-recipes, auto-merge, board-drag, card-fit(17파일), joker-feel, meeting-fixes, reveal-fx, sound-match(47파일), trailer-fullscreen, ui-art | ⬜ | Claude(UI·사운드 스레드와 겹침 확인) | auto-merge·card-fit·board-drag는 같은 "자동 합성" 영역이라 충돌 가능 |
+| R01 | Codex 가지 10개 검토·합치기(reveal-fx·trailer-fullscreen 은 index.html 긴 script 줄에서 main 과 이미 충돌 — 합칠 때 juice.js 태그 유지): all-recipes, auto-merge, board-drag, card-fit(17파일), joker-feel, meeting-fixes, reveal-fx, sound-match(47파일), trailer-fullscreen, ui-art | ⬜ | Claude(UI·사운드 스레드와 겹침 확인) | auto-merge·card-fit·board-drag는 같은 "자동 합성" 영역이라 충돌 가능 |
 | R02 | app/ 를 최신 play 로 교체(fbqa·SW 범위·기존 저장 보존, 가로 고정→매니페스트 orientation 재확인) | ⬜ | Claude | 12/13 08:59 대표 지시 A-3. play 는 nyamnyam.play.* 저장, app 은 fbqa — 기존 app 사용자 저장 이전 방법 결정 필요 |
 | R03 | 출시 빌드에서 BETA_UNLIMITED 끄기, 모의 결제 버튼은 "준비 중" 또는 숨김 | ⬜ | Claude | 결제 없이 올리면 가짜 구매 버튼이 정책 위반 소지 |
 | R04 | 권리 장부(출시 빌드에 실제 실리는 파일만): GPT·Gemini·Arena 생성 그림, Pixabay, 루트 s/ 예전 사운드팩(play 가 ../s/ 4개 참조), ../b/ms_ 그림, 글꼴(Kitchen 등), 영상 6개 | ⬜ | Claude 정리 / 👤 모르는 출처 답변 | 출처 모르는 파일은 빼거나 교체. 예전 657건 전체를 풀 필요는 없음(출시 빌드에 들어가는 것만) |
 | R04a | 소리: 루트 ../s/ 예전 소리 12곳을 OpenGameArt CC0·CC-BY(play/audio/cc0/)로 교체, 출처 play/CREDITS-audio.md. CC-BY 3곡(Matthew Pablo)은 게임 안 크레딧 화면 필요 → 크레딧 화면 만들거나 CC0 후보로 교체 | 🔄 12/13 | 소리 스레드 | codex/sound-match 합치기는 R01 에서 |
+| R04b | 연출: play/juice.js + play/art/fx/kn/ 7개(Kenney CC0·Brackeys VFX CC0, 출처 play/CREDITS-art.md) | ✅ 12/13 main 6cd2b96 | 연출 스레드 | 콘솔 오류 0. Python 회귀(Playwright)는 그 환경에서 못 돌림 → R06 에서 다시 |
 | R05 | 1-1 기본 봇 승률 60% 이상(N14), 첫 가이드 1-1 끝까지 재접속 체크포인트(N28) | 🔄 | 게임 스레드 | meeting-fixes 가지가 일부 다룸 |
 | R06 | 저장 안전(N29 로컬 복구·마이그레이션), 콘솔 오류 0, 568~1280 화면 깨짐 0 | ⬜ | Claude | 연쇄 점검표 회귀 7종 |
 | R07 | 서명키 백업 확인, 없으면 새로 만들고 assetlinks 지문 교체(아직 업로드 전이라 가능) | ⬜ | 👤 + Claude | 키는 절대 저장소·대화창에 올리지 않음 |
