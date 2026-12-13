@@ -669,3 +669,6 @@ html body .wrap .layout .kitchen #slots .slot.slot>.food{
   display:inline-block!important;transform:scaleX(.76)!important;margin-inline:-16%!important
  }
 }
+/* 12/14 대표: 위쪽 길의 몬스터 머리가 잘림 → 필드 위쪽으로만 60px 넘쳐 보이게(좌우·아래는 그대로 자름) */
+html body #field{overflow:visible!important;clip-path:inset(-60px 0 0 0)}
+html body #field #enemies{z-index:6}
