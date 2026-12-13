@@ -373,3 +373,40 @@ html body .wrap .layout .mapViewport:has(#field[data-map-threat="danger"]){anima
 #dialog .stdGainRow span{display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:10px;background:#F3E8D5}
 #dialog .stdGainRow small{font-size:11px;color:#6b5847}#dialog .stdGainRow strong{font:900 17px Kitchen,sans-serif;color:#2a1e17}
 #dialog .stdGainTip{display:block;margin-top:6px;font:800 13px Kitchen,sans-serif;color:#a0761f}
+
+/* 친절한 튜토리얼: 구멍 조명 + 맥동 고리 + 말풍선 */
+.coachLayer{position:fixed;inset:0;z-index:2147482000;pointer-events:none}
+.coachLayer[hidden]{display:none}
+.coachHole{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax rgba(15,9,6,.55);transition:all .25s ease}
+.coachRing{position:fixed;border-radius:14px;border:3px solid #ffd54a;box-shadow:0 0 14px rgba(255,213,74,.9);animation:coachPulse 1.1s ease-in-out infinite;transition:all .25s ease}
+@keyframes coachPulse{0%,100%{scale:1;opacity:1}50%{scale:1.08;opacity:.55}}
+.coachBubble{position:fixed;padding:10px 14px 12px;border-radius:16px;background:#fffbf2;border:3px solid #ffd54a;box-shadow:0 6px 18px rgba(0,0,0,.35);color:#2a1e17;font-family:Kitchen,sans-serif;transition:top .25s ease,left .25s ease}
+.coachBubble.pop{animation:coachPop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes coachPop{from{scale:.7;opacity:0}}
+.coachBubble small{display:block;font:800 12px Kitchen,sans-serif;color:#793D46;margin-bottom:2px}
+.coachBubble .coachMain{margin:0;font:800 clamp(16px,4.4dvh,20px)/1.35 Kitchen,sans-serif;word-break:keep-all}
+.coachBubble .coachMain b{color:#b3541e}
+.coachBubble .coachSub{margin:4px 0 0;font:600 clamp(13px,3.4dvh,15px)/1.35 Kitchen,sans-serif;color:#5a4636;word-break:keep-all}
+.coachBubble .coachSub:empty{display:none}
+.coachArrow{position:absolute;width:0;height:0;border:11px solid transparent}
+.coachArrow[data-dir="down"]{top:100%;border-top-color:#ffd54a}
+.coachArrow[data-dir="up"]{bottom:100%;border-bottom-color:#ffd54a}
+@media (prefers-reduced-motion:reduce){.coachRing{animation:none}}
+/* 시작 전 게임 소개 카드 */
+dialog.coachIntro{width:min(560px,94vw);max-height:94dvh;padding:12px 16px 16px;border:3px solid #BCA57E;border-radius:20px;background:#F3E8D5;color:#2a1e17;text-align:center;font-family:Kitchen,sans-serif;overflow:auto}
+dialog.coachIntro::backdrop{background:rgba(15,9,6,.72)}
+.coachIntro .ciTop{display:flex;justify-content:space-between;align-items:center}
+.coachIntro .ciTop small{font:800 14px Kitchen,sans-serif;color:#793D46}
+.coachIntro .ciSkip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #BCA57E;background:#fffbf2;color:#6b5847;font:700 13px Kitchen,sans-serif}
+.coachIntro .ciArt{display:flex;justify-content:center;align-items:flex-end;gap:6px;min-height:clamp(70px,22dvh,140px);margin:6px 0;padding:8px;border-radius:14px;background:radial-gradient(circle,#fff6dc,#ead9b6)}
+.coachIntro .cvPiece{width:clamp(36px,10dvh,60px);aspect-ratio:1;background:url(pieces.webp) no-repeat;background-size:500% 500%}
+.coachIntro .cvMob{width:clamp(44px,13dvh,76px);aspect-ratio:1;background:url(enemy-sprites.webp) no-repeat;background-size:1500% 1800%}
+.coachIntro .cvMob.big{width:clamp(70px,20dvh,120px)}
+.coachIntro .cvGuard{width:clamp(56px,16dvh,100px);aspect-ratio:1;background:url(guardian-actions.webp) no-repeat;background-size:200% 400%}
+.coachIntro h3{margin:4px 0;font:900 clamp(20px,5.5dvh,28px) Kitchen,sans-serif;color:#314B40}
+.coachIntro p{margin:0 0 8px;font:700 clamp(15px,4dvh,18px)/1.5 Kitchen,sans-serif;word-break:keep-all}
+.coachIntro p b{color:#b3541e}
+.coachIntro .ciDots{display:flex;justify-content:center;gap:6px;margin:6px 0 10px}
+.coachIntro .ciDots i{width:9px;height:9px;border-radius:50%;background:#d2bf9c}.coachIntro .ciDots i.on{background:#314B40;width:22px;border-radius:5px}
+.coachIntro .ciNext{min-width:200px;min-height:50px;border-radius:14px;border:2px solid #BCA57E;background:linear-gradient(#4f7a5f,#314B40);color:#fff;font:900 18px Kitchen,sans-serif;animation:stdGradePulse 1.6s ease-in-out infinite}
+.coachRing2{border-color:#7fd38b;box-shadow:0 0 12px rgba(127,211,139,.9)}.coachRing2[hidden]{display:none}

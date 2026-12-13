@@ -1,0 +1,103 @@
+/* 친절한 튜토리얼 (2026-12-13 대표 지시: 처음 하는 사람도 갓난아기 한글 배우듯 편하게)
+   1) 시작 전 게임 소개 카드 6장(기존 승인 그림만 사용)
+   2) 단계마다 눌러야 할 버튼 바로 옆 말풍선 + 화살표 + 주변 어둡게(구멍 조명) + 버튼 맥동 고리
+   기존 튜토리얼 진행·판정 로직은 그대로 두고, 보이는 안내만 덧붙인다. */
+(()=>{
+ 'use strict';
+ const INTRO='nyamnyam.play.intro.v1';
+ const STEP_TEXT=[
+  ['재료 받기','이 버튼을 눌러 <b>재료 카드 5장</b>을 받아요.','코인 5개가 들어요. 코인은 위쪽에 노랗게 빛나는 <b>금화 숫자</b>예요. 적을 잡으면 다시 생겨요.'],
+  ['첫 요리','받은 재료로 만들 수 있는 <b>요리</b>가 나왔어요. 반짝이는 요리를 눌러요!','요리를 하면 <b>요리몬</b>이 나와서 적을 알아서 때려요.'],
+  ['한 번 더','재료를 한 번 더 받아요.','같은 요리를 한 번 더 만들 거예요.'],
+  ['같은 요리','아까와 <b>같은 요리</b>를 골라요.','같은 요리몬이 두 마리가 되면 합칠 수 있어요.'],
+  ['합성','반짝이는 <b>합성</b>을 눌러요.','두 마리가 한 마리로 합쳐져 <b>더 강해지고</b>, 칸도 하나 비어요.'],
+  ['새 재료','새 재료를 받아 볼까요?','좋은 짝을 만들 재료를 찾아요.'],
+  ['재료 고정','<b>당근 카드</b>를 눌러요.','누른 카드는 고정돼서 다시 돌려도 안 바뀌어요.'],
+  ['다시 돌리기','<b>다시 돌리기</b>를 눌러요.','고정하지 않은 카드만 새로 바뀌어요. 코인이 조금 들어요.'],
+  ['재료 교환','<b>재료 교환</b>을 눌러요.','카드 한 장을 내가 원하는 재료로 바꿀 수 있어요.'],
+  ['요리 완성','반짝이는 <b>요리</b>를 눌러요.','같은 재료가 많을수록(좋은 족보일수록) 더 센 요리몬이 나와요.'],
+  ['조커 선택','<b>조커 카드</b> 한 장을 골라요.','조커는 전투를 도와주는 특별한 카드예요. 글을 읽고 마음에 드는 걸 눌러요.'],
+  ['전투 체험',null,'요리몬은 알아서 공격해요. 위치만 잘 잡아 주면 돼요.']
+ ];
+ const SLIDES=[
+  ['적이 길을 빙글빙글 돌아요','길 위에 적이 계속 나와요. <b>100마리가 쌓이면 져요.</b>','mob'],
+  ['코인으로 재료 카드를 받아요','오른쪽 위 <b>금화가 코인</b>이에요. 코인으로 재료 카드 5장을 받아요.<br>적을 잡으면 코인이 다시 생겨요.','food'],
+  ['포커처럼 짝을 맞춰요','<b>같은 재료가 많을수록</b> 좋은 짝(족보)이에요.<br>마음에 드는 카드는 눌러서 고정하고 나머지만 다시 돌려요.','food2'],
+  ['요리하면 요리몬이 나와요','재료로 요리를 하면 <b>요리몬</b>이 전장에 나와서<br><b>알아서</b> 적을 공격해요.','unit'],
+  ['합치면 더 강해져요','같은 요리몬 두 마리를 <b>합성</b>하면 더 강해져요.<br>특별한 조합으로는 <b>신수</b>도 부를 수 있어요!','guardian'],
+  ['보스까지 막으면 승리!','3분 동안 버티고 마지막 <b>보스</b>를 잡으면 이겨요.<br>지금부터 하나씩 같이 해 봐요!','boss']
+ ];
+ const art=k=>{
+  const p=(n)=>'<i class="cvPiece" style="background-position:'+((n%5)*25)+'% '+(Math.floor(n/5)*25)+'%"></i>';
+  if(k==='mob')return '<i class="cvMob" style="background-position:0% 0%"></i><i class="cvMob" style="background-position:'+(3*100/14)+'% 0%"></i><i class="cvMob" style="background-position:'+(6*100/14)+'% 0%"></i>';
+  if(k==='food')return p(1)+p(5)+p(8)+p(11)+p(3);
+  if(k==='food2')return p(5)+p(5)+p(5)+p(8)+p(8);
+  if(k==='unit')return '<i class="cvGuard" style="background-position:0% 0%"></i>';
+  if(k==='guardian')return '<i class="cvGuard" style="background-position:0% 0%"></i><i class="cvGuard" style="background-position:0% 33.33%"></i><i class="cvGuard" style="background-position:0% 66.66%"></i><i class="cvGuard" style="background-position:0% 100%"></i>';
+  return '<i class="cvMob big" style="background-position:'+(12*100/14)+'% 0%"></i>';
+ };
+ function intro(done){
+  const d=document.createElement('dialog');d.className='coachIntro';let i=0;
+  const draw=()=>{
+   const [t,body,k]=SLIDES[i];
+   d.innerHTML='<div class="ciTop"><small>냠냠 포커 디펜스는?</small><button type="button" class="ciSkip">건너뛰기</button></div><div class="ciArt"></div><h3></h3><p></p><div class="ciDots"></div><button type="button" class="ciNext"></button>';
+   d.querySelector('.ciArt').innerHTML=art(k);d.querySelector('h3').textContent=t;d.querySelector('p').innerHTML=body;
+   d.querySelector('.ciDots').innerHTML=SLIDES.map((_,j)=>'<i'+(j===i?' class="on"':'')+'></i>').join('');
+   const nx=d.querySelector('.ciNext');nx.textContent=i<SLIDES.length-1?'다음':'튜토리얼 시작!';
+   nx.onclick=()=>{if(i<SLIDES.length-1){i++;draw()}else d.close()};
+   d.querySelector('.ciSkip').onclick=()=>d.close();
+  };
+  draw();d.addEventListener('close',()=>{d.remove();try{localStorage.setItem(INTRO,'done')}catch{}done&&done()});
+  document.body.append(d);d.showModal();
+ }
+ window.stdIntro=intro;
+
+ // 말풍선·조명
+ const layer=document.createElement('div');layer.className='coachLayer';layer.hidden=true;
+ layer.innerHTML='<i class="coachHole"></i><i class="coachRing"></i><i class="coachRing coachRing2"></i><div class="coachBubble"><small></small><p class="coachMain"></p><p class="coachSub"></p><b class="coachArrow" aria-hidden="true"></b></div>';
+ document.body.append(layer);
+ const hole=layer.querySelector('.coachHole'),ring=layer.querySelector('.coachRing'),ring2=layer.querySelector('.coachRing2'),bub=layer.querySelector('.coachBubble');
+ let lastKey='';
+ function target(){
+  const list=[...document.querySelectorAll('[data-practice-target]')].filter(el=>{const r=el.getBoundingClientRect();return r.width>4&&r.height>4&&!el.disabled});
+  return list[0]||null;
+ }
+ function tick(){
+  let active=false;
+  try{active=!!document.body.dataset.practice&&typeof tutorialActive!=='undefined'&&tutorialActive&&!document.querySelector('dialog.coachIntro[open]')}catch{}
+  const t=active?target():null;
+  if(!t){layer.hidden=true;return}
+  const step=Math.min(11,Math.max(0,tutorialStep|0)),row=STEP_TEXT[step];
+  const main=row[1]||document.getElementById('tutorialText')?.textContent||'';
+  const key=step+'|'+main;
+  if(key!==lastKey){lastKey=key;bub.querySelector('small').textContent=(step+1)+' / 12 · '+row[0];bub.querySelector('.coachMain').innerHTML=main;bub.querySelector('.coachSub').innerHTML=row[2]||'';bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}
+  layer.hidden=false;
+  const r=t.getBoundingClientRect(),pad=6;
+  const box={x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2};
+  Object.assign(hole.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
+  Object.assign(ring.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
+  const coin=step===0?document.getElementById('coins')?.parentElement:null;
+  if(coin){const c=coin.getBoundingClientRect();ring2.hidden=false;Object.assign(ring2.style,{left:(c.left-4)+'px',top:(c.top-4)+'px',width:(c.width+8)+'px',height:(c.height+8)+'px'})}else ring2.hidden=true;
+  const bw=Math.min(340,innerWidth-16),bh=bub.offsetHeight||110;
+  const below=r.top<bh+24;const top=below?Math.min(innerHeight-bh-8,box.y+box.h+14):Math.max(8,box.y-bh-14);
+  const left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2));
+  Object.assign(bub.style,{left:left+'px',top:top+'px',width:bw+'px'});
+  const arrow=bub.querySelector('.coachArrow');arrow.dataset.dir=below?'up':'down';arrow.style.left=Math.max(14,Math.min(bw-28,r.left+r.width/2-left-10))+'px';
+ }
+ setInterval(tick,120);addEventListener('resize',tick);
+
+ // 튜토리얼이 처음 시작될 때 소개 카드 먼저
+ let introShown=false;
+ setInterval(()=>{
+  if(introShown||!document.body.dataset.practice)return;
+  let seen=false;try{seen=localStorage.getItem(INTRO)==='done'}catch{}
+  if(seen||navigator.webdriver){introShown=true;return}
+  const home=document.getElementById('homeScreen');
+  if((home&&!home.hidden)||document.querySelector('dialog[open]'))return;// 전장이 보이고 다른 창이 없을 때
+  introShown=true;intro();
+ },300);
+
+ // 설정에 '게임 방법 다시 보기'
+ const help=document.querySelector('#settingsSheet .settingsHelp');
+ if(help&&!help.querySelector('.coachAgain')){const b=document.createElement('button');b.type='button';b.className='coachAgain';b.textContent='게임 방법 다시 보기';b.onclick=()=>intro();help.prepend(b)}
+})();
