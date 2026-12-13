@@ -11,6 +11,10 @@
   const TOOLS=[['wok','무쇠 웍',300],['knife','셰프 칼과 도마',350],['whisk','거품기 볼',250],['burner','휴대용 버너',400],['mortar','돌절구',350],['grill','그릴 프레스',450],['roller','밀대와 반죽',300],['skillet','무쇠 프라이팬',400],['steamer','대나무 찜기',500],['cleaver','중식도',450],['piping','생크림 짤주머니',500],['kettle','법랑 주전자',550],['copper','구리 소스팬',700],['grinder','원두 그라인더',650],['timer','주방 타이머',400],['waffle','와플 기계',800],['roaster','구리 로스팅 팬',900],['spice','향신료 선반',1000]];
   for(const [id,name,price] of TOOLS)items.push({id:'t-'+id,group:'tool',kind:'tool',currency:'gold',price,name,art:'<img src="art/tools/'+id+'.webp" alt="">',detail:'전투 중 조리 버튼에 '+name+'을(를) 표시해요. 능력치는 그대로예요.'});
   {const st=document.createElement('style');st.textContent=TOOLS.map(([id])=>'body[data-tool-skin="t-'+id+'"] #cook::before{content:"";display:inline-block;width:1.7em;height:1.7em;vertical-align:middle;margin-right:3px;background:url(art/tools/'+id+'.webp) center/contain no-repeat}').join('\n');document.head.append(st)}
+  // 요리몬 그림체 스킨(후보): 픽셀 스킨 — pixelskin.js가 실제 그림을 바꾼다
+  items.push({id:'skin-pixel',group:'unit',kind:'unit',category:'hero',currency:'cash',price:500,name:'픽셀 요리몬 스킨',
+    art:'<span aria-hidden="true" style="display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%"><img src="art/px/ramen_0.png" style="width:34%;image-rendering:pixelated" alt=""><img src="art/px/pudding_0.png" style="width:34%;image-rendering:pixelated" alt=""><img src="art/px/steak_0.png" style="width:34%;image-rendering:pixelated" alt=""></span>',
+    detail:'요리몬을 또렷한 48×48 픽셀 그림체로 바꿔요. 픽셀 그림이 준비된 요리몬부터 적용되고 계속 늘어나요. 능력치는 그대로예요.'});
   const frames=[['jade','청옥 재료 카드','#83e4cb',250],['ruby','루비 재료 카드','#ff8d9e',300],['moon','월광 재료 카드','#c3baff',350]];
   for(const [id,name,color,price] of frames)items.push({id,name,group:'cards',currency:'cash',price,detail:'재료 카드의 테두리와 광택을 변경합니다.',art:'<span style="display:grid;place-items:center;width:65%;height:85%;border:3px solid '+color+';border-radius:9px;background:#263b40;box-shadow:inset 0 0 12px '+color+'"><span class="piece" style="background-position:0% 0%"></span></span>'});
   const cosmeticCSS=document.createElement('style');
@@ -295,7 +299,7 @@
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
   const SECTIONS=[['featured','추천'],['item','아이템'],['skin','스킨'],['bundle','패키지'],['utility','편의'],['money','재화'],['free','무료']];
-  const HOT=['b-starter','i-startcoin','i-revive','c-gold20k','x-tokens10','map-monte','dmg-gold','b-items','mythic-curry','map-stall','dmg-frost','freeTokens'];
+  const HOT=['skin-pixel','b-starter','i-startcoin','i-revive','c-gold20k','x-tokens10','map-monte','dmg-gold','b-items','mythic-curry','map-stall','dmg-frost','freeTokens'];
   let section='featured',skinKind='all',pendingChips=null;
   const store=el('store');store.classList.add('stdShop');
   const head=store.querySelector('.sheetHead');head.querySelector('h2').textContent='상점';
@@ -412,7 +416,7 @@
     if(section==='skin'){
       const kindOf=x=>x.kind||(x.group==='cards'?'cards':x.group==='tool'?'tool':x.group==='field'?'map':x.soon?'soon':'etc');
       const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','스킨 종류');
-      for(const [k,n] of [['all','전체'],['map','맵'],['dmg','데미지'],['cards','재료 카드'],['tool','조리 도구'],['soon','출시 예정']]){
+      for(const [k,n] of [['all','전체'],['unit','요리몬'],['map','맵'],['dmg','데미지'],['cards','재료 카드'],['tool','조리 도구'],['soon','출시 예정']]){
         const c=document.createElement('button');c.type='button';c.textContent=n;c.setAttribute('aria-pressed',String(skinKind===k));
         c.onclick=()=>{if(pending)return;endPreview();skinKind=k;renderShop();el('shelf').scrollTop=0};chips.append(c);
       }
