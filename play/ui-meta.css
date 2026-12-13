@@ -1,0 +1,6 @@
+/* 청크 D — 상점·수집(가챠 목록·강화·덱·기록·프리미엄)·영웅·출석/미션·테마·폭식
+   규칙: 모든 선언은 @layer nyamScreen 안에 !important로 쓴다(공통 부품 nyamBase보다 우선).
+   색은 --ui-* / --rest-* 변수만, 부품은 ui-kit.css의 .ui-* 클래스를 쓴다.
+   문서: /mnt/project-files/ui-design/design-system.md */
+@layer nyamScreen {
+}
