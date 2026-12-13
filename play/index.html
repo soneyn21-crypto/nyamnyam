@@ -3779,6 +3779,7 @@ function openingLesson(s,available){
  if(s.offer||s.jokerQueue?.length||s.status!=='live'||s.enemies.length>=14||!available.space)return null;
  if(!s.hand){
   if(!s.cooks&&available.draw)return ['quickDraw','① 재료 받기 · 5장을 받고 첫 요리 전까지 준비하세요'];
+  if(s.cooks===1&&globalThis.stdTurn?.on())return ['','요리몬을 눌러 사거리를 보고, 배치를 마치면 전투 시작을 눌러요'];
   if(s.cooks===1&&available.draw)return ['quickDraw','자동 공격 시작! 재료를 더 받아 두 번째 요리를 만드세요'];
   if(!s.merges&&available.merge&&quickMergeView?.owner===s&&quickMergeView.best){
    if(deferPantryMerge(s,quickMergeView.best))return keepPantryPair(available);
@@ -3828,7 +3829,8 @@ function paintContextGuide(s,pairs){
  const urgent=enabled&&(finalWaveGuide(s)||orchardCheckpointTip(s));
  const eligible=enabled&&(s.stageNo||1)===1&&(s.levelNo||1)===1;
  const available={space:free(s)>=0,merge:pairs.length>0,hidden:pairs.some(q=>q.p.hidden),cook:!$('cook').disabled,reroll:!$('reroll').disabled,hold:!!s.hand&&canReroll(s)&&s.coins>=rerollCost({...s,hold:[0]}),draw:!$('quickDraw').disabled};
- const lesson=opening&&eligible&&!urgent?openingLesson(s,available):null;
+ const fighting=enabled&&!boardReady();
+ const lesson=opening&&eligible&&!urgent&&!fighting?openingLesson(s,available):null;
  const heroCue=eligible&&showHints&&(!urgent||s.time>=TOTAL)&&bossHeroCue(s);
  // Keep incoming attacks and live overtime boss HP visible.
  const counter=enabled&&!heroCue&&(!urgent||s.bossKills)&&armorCounterDish(s);
@@ -3836,7 +3838,7 @@ function paintContextGuide(s,pairs){
  const cleanup=route&&!$(route).disabled&&!$(route).hidden&&[route,'방어형 대응 · '+(route==='cook'?'바로 조리':'다른 요리')+' → '+counter.name];
  // Keep the initial lessons on 1-1. Later stages only get the incoming armor cue.
  const preview=enabled&&!eligible&&!urgent&&orchardArmorPreview(s,available);
- const [target,message]=heroCue?['chefCast',heroCue]:cleanup||preview|| (urgent?['',urgent]:lesson||(eligible&&showHints?guideChoice(s,available):['','']));
+ const [target,message]=heroCue?['chefCast',heroCue]:fighting?['',urgent||'전투 중 · 배치와 요리는 다음 준비 때 할 수 있어요']:cleanup||preview|| (urgent?['',urgent]:lesson||(eligible&&showHints?guideChoice(s,available):['','']));
  if(hint.hasAttribute('data-lesson')!==!!lesson)hint.toggleAttribute('data-lesson',!!lesson);
  for(const id of ['quickDraw','cook','recipePicker','reroll','chefCast']){
   const b=$(id),on=id===target&&!b.hidden&&!b.disabled;
@@ -4478,7 +4480,7 @@ if(globalThis.PANTRY_DATA){
 $('summary').onclick=()=>player.hand?$('detailsButton').click():$('rankbook').click();
 $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('summary').click()}};
 requestAnimationFrame(frame);
-</script><script src="motion-bank.js?v=r63"></script><script src="feedback.js?v=pulse-r32r"></script><script src="install.js?v=34-r25-play-s46"></script><script src="hero-grade.js?v=g2"></script><script src="beta.js?v=b1"></script><script src="economy.js?v=e3"></script><script src="shop.js?v=restaurant-r44"></script><script src="lobby.js?v=std6"></script><script src="assets.js?v=a6"></script><script src="ui-std.js?v=s61"></script><script src="music.js?v=m3"></script><script src="feast.js?v=f5"></script><script src="daily.js?v=d4"></script><script src="gacha-fx.js?v=gf7"></script><script src="foil.js?v=fo8"></script><script src="bossintro.js?v=bi2"></script><script src="pixelskin.js?v=px3"></script><script src="hero-split.js?v=hs2"></script><script src="hitfeel.js?v=hf3"></script><script src="battlefx.js?v=bf6"></script><script src="spritefit.js?v=sf1"></script><script src="coinunit.js?v=cu4"></script><script src="rankfx.js?v=rk4"></script><script src="coinfx.js?v=cf1"></script><script src="turn.js?v=t8"></script><script src="handlock.js?v=hl1"></script><script src="stars.js?v=st4"></script><script src="risk.js?v=r3"></script><script src="coach.js?v=c9d"></script><script src="helper.js?v=h8"></script><script>
+</script><script src="motion-bank.js?v=r63"></script><script src="feedback.js?v=pulse-r32r"></script><script src="install.js?v=34-r25-play-s46"></script><script src="hero-grade.js?v=g2"></script><script src="beta.js?v=b1"></script><script src="economy.js?v=e3"></script><script src="shop.js?v=restaurant-r44"></script><script src="lobby.js?v=std6"></script><script src="assets.js?v=a6"></script><script src="ui-std.js?v=s61"></script><script src="music.js?v=m3"></script><script src="feast.js?v=f5"></script><script src="daily.js?v=d4"></script><script src="gacha-fx.js?v=gf7"></script><script src="foil.js?v=fo8"></script><script src="bossintro.js?v=bi2"></script><script src="pixelskin.js?v=px3"></script><script src="hero-split.js?v=hs2"></script><script src="hitfeel.js?v=hf3"></script><script src="battlefx.js?v=bf6"></script><script src="spritefit.js?v=sf1"></script><script src="coinunit.js?v=cu4"></script><script src="rankfx.js?v=rk4"></script><script src="coinfx.js?v=cf1"></script><script src="turn.js?v=t8"></script><script src="handlock.js?v=hl1"></script><script src="stars.js?v=st4"></script><script src="risk.js?v=r3"></script><script src="coach.js?v=c9d"></script><script src="helper.js?v=h9"></script><script>
 {
 const by=id=>document.getElementById(id);
 by('deploy').onclick=()=>{if(!by('startSheet').open)by('startSheet').showModal()};
