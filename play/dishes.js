@@ -1,3 +1,6 @@
+// 12/14 대표: 데미지 표시 단위 극단적으로 크게(화면 표시만, 실제 계산·저장값 그대로). 10만 이상은 만·억 단위
+globalThis.DMG_UNIT=1000;
+globalThis.fmtDmg=v=>{const n=v*globalThis.DMG_UNIT;if(n<.5)return '<1';if(n<1e5)return Math.round(n).toLocaleString('ko-KR');const [d,u]=n>=1e12?[1e12,'조']:n>=1e8?[1e8,'억']:[1e4,'만'];const x=n/d;return (x>=100?Math.round(x):Math.round(x*10)/10).toLocaleString('ko-KR')+u};
 // Atlas order is independent of gameplay balancing and recipe order.
 const dishFrames = new Map([
   'eggRice omelet bibimbap curry bulgogi tteok kimbap',
@@ -322,7 +325,7 @@ function showDamage(field,hits){
   el.className='hitLoss'+(q.jokerBonus?' jokerBonus':'')+(priority(q)>=2?' emph':'');
   el.setAttribute('aria-hidden','true');
   el.style.left=x+'%';el.style.top=y+'%';
-  el.textContent=q.loss*10<.5?'<1':Math.round(q.loss*10).toLocaleString('ko-KR');
+  el.textContent=fmtDmg(q.loss);
   const timer=setTimeout(()=>releaseDamage(id),parseInt(el.style.animationDuration,10)+20);
   damageLabels.set(id,{el,x,y,priority:priority(q),timer});
   field.append(el);
