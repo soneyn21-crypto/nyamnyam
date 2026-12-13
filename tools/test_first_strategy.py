@@ -171,6 +171,8 @@ if __name__=='__main__':
         page=browser.new_page(has_touch=True,reduced_motion='reduce')
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
+        # This scenario keeps a matching pair on the board for manual strategy cues.
+        page.add_init_script("localStorage.setItem('nyamnyam.play.autoMerge.v1','off')")
         page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
         page.goto(sys.argv[1])
         page.wait_for_selector('#boot',state='detached')
