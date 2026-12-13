@@ -73,7 +73,12 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  const lockMsg=t=>{try{battleMoment('전투 중',t,false)}catch{}};
  for(const [name,msg] of [['cook','소환은 준비 시간에'],['merge','합성은 준비 시간에'],['reroll','다시 돌리기는 준비 시간에'],['exchange','교환은 준비 시간에']]){
   const base=window[name];if(typeof base!=='function')continue;
-  window[name]=function(s){if(on()&&s===player&&phase==='fight'){lockMsg(msg);return false}return base.apply(this,arguments)};
+  window[name]=function(s,a,b,p,source){
+   // Only the timed matching pair may merge during combat. Manual actions stay locked.
+   const timedPair=name==='merge'&&source==='autoMerge';
+   if(on()&&s===player&&phase==='fight'&&!timedPair){lockMsg(msg);return false}
+   return base.apply(this,arguments);
+  };
  }
  setInterval(()=>{try{ui()}catch{}},300);
  window.stdTurn={enabled,on,K,K_EASY,GRADE,ROUNDS,roundOf,preStep,kOf,clock,get phase(){return phase},start};

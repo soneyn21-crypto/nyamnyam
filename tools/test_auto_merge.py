@@ -83,7 +83,10 @@ def test_auto_merge(url=None):
         page.wait_for_function("document.body.dataset.turn==='prep'")
         page.wait_for_timeout(750)
         assert page.evaluate("player.merges===0 && !modal")
-        page.evaluate("stdTurn.start()")
+        assert page.evaluate("""()=>{
+          stdTurn.start();
+          return stdTurn.phase==='fight' && !merge(player,0,1,preview(player,0,1));
+        }""")
         page.wait_for_function("player.merges===1 && player.board[1]?.grade===9")
         assert not errors, errors
         browser.close()

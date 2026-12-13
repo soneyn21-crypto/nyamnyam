@@ -50,6 +50,8 @@ def main():
         p=b.new_page(viewport=dict(width=844,height=390),service_workers='block')
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
+        # Keep all duplicate actors on the board for the full six-second sample.
+        p.add_init_script("localStorage.setItem('nyamnyam.play.autoMerge.v1','off')")
         p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
         p.goto(sys.argv[1],timeout=45000)
         p.wait_for_selector('#boot',state='detached')
