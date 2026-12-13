@@ -100,10 +100,9 @@ window.addEventListener('pageshow',checkBetaVersion);
   by('masterSwitch').textContent='전체 '+by('soundToggle').textContent;
   by('musicSwitch').hidden=typeof battleMusicLabel!=='function';
   if(!by('musicSwitch').hidden)by('musicSwitch').textContent=battleMusicLabel();
-  by('mergeSwitch').textContent='합성 예고 '+(skipMerge?'끔':'켬');
-  for(const id of ['masterSwitch','musicSwitch','mergeSwitch']){
+  for(const id of ['masterSwitch','musicSwitch']){
    const button=by(id);
-   button.setAttribute('aria-pressed',String(button.textContent.includes('켬')));
+   if(button)button.setAttribute('aria-pressed',String(button.textContent.includes('켬')));
   }
   by('screenSwitch').hidden=!expand&&!inFull();
   by('screenSwitch').textContent=inFull()?'전체화면 해제':'전체화면 (선택)';
@@ -115,7 +114,6 @@ window.addEventListener('pageshow',checkBetaVersion);
  };
  by('masterSwitch').onclick=()=>{by('soundToggle').click();sync()};
  by('musicSwitch').onclick=()=>{toggleBattleMusic();sync()};
- by('mergeSwitch').onclick=()=>{setMergePreviewSkip(!skipMerge);sync();render()};
  by('screenSwitch').onclick=()=>{by('settingsSheet').close();toggleGameFullscreen()};
  by('guideInstall').onclick=()=>installButton.click();
  by('checkBuild').onclick=()=>checkBetaVersion(true);

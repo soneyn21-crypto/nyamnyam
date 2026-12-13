@@ -133,7 +133,7 @@
       try { chips.push(rangeClass(u)); } catch {}
       try { const t = unitInterval(r, player, u); chips.push(t <= .55 ? '공격 매우 빠름' : t <= .75 ? '공격 빠름' : t >= 1.05 ? '공격 느림' : '공격 보통'); } catch {}
       const path = [];
-      path.push('같은 등급 요리몬과 합성하면 <b>G' + (u.grade + 1) + '</b>로 올라가요');
+      path.push('같은 요리몬과 등급이 같으면 자동으로 <b>G' + (u.grade + 1) + '</b>로 올라가요');
       try {
         const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
         if (gs.length && !window.stdTurn?.locked(player,7)) path.push('신수 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
@@ -305,7 +305,7 @@
   if (typeof window.merge === 'function' && !window.merge.stdCine) {
     const baseMerge = window.merge;
     window.merge = function (s, a, b, p) {
-      const ok = baseMerge.call(this, s, a, b, p);
+      const ok = baseMerge.apply(this, arguments);
       try {
         if (ok && typeof player !== 'undefined' && s === player && !tutorialActive && !matchMedia('(prefers-reduced-motion: reduce)').matches && !cutCur) {
           const u = s.board[b], r = u && dish(u.id);
