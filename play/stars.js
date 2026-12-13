@@ -5,7 +5,7 @@
  'use strict';
  const KEY='nyamnyam.play.stars.v1';
  let best={};try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
- const stageKey=()=>{try{return chosenWorld()+'-'+chosenLevel()}catch{try{return String(player.stageNo)}catch{return '?'}}};
+ const stageKey=()=>{try{return worldJourney.lobbyInfo().star}catch{try{return String(player.stageNo)}catch{return '?'}}};
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(best))}catch{}};
  const starText=n=>'★'.repeat(n)+'☆'.repeat(3-n);
  window.stdStars={get:k=>best[k]||0,key:stageKey};
@@ -18,7 +18,7 @@
    const peak=(player.peakEnemies||0);
    n=1+(peak<lim*.6?1:0)+(peak<lim*.3?1:0);
   }
-  const k=stageKey(),prevBest=best[k]||0,isNew=n>prevBest;
+  const k=worldJourney.starKey(player.stageNo,player.levelNo,player.difficulty,player.floor),prevBest=best[k]||0,isNew=n>prevBest;
   try{dispatchEvent(new CustomEvent('stdstars',{detail:{n,stage:k}}))}catch{}
   if(isNew){best[k]=n;save()}
   let tries=0;

@@ -85,10 +85,13 @@
   const won=d?.status==='won',wave=Math.max(1,(()=>{try{return player.wave}catch{return d?.wave||1}})()),kills=Math.min(120,d?.kills|0);
   return (won?100:30)+wave*12+Math.floor(kills/2);
  };
+ const settledMatches=new WeakSet();
  addEventListener('stdmatchend',e=>{
   let g=0,tok=0;
   try{if(!(mode==='solo'||mode==='ai'))return;if(tutorialActive)return}catch{return}
-  g=goldFor(e.detail);
+  if(!player||settledMatches.has(player))return;
+  settledMatches.add(player);
+  g=Math.round(goldFor(e.detail)*(e.detail.status==='won'?stageReward(player):1));
   try{if(player?.stdEco?.goldx2)g*=2}catch{}
   wallet.gold=w.gold+g;
   try{if(player?.stdEco?.charm){tok=5;collectionLab.state.tokens+=5;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth)}}catch{}
