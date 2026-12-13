@@ -8,7 +8,7 @@ probe="""() => {
  const field=$('field'),s=player;
  s.board[0]=makeUnit(dish('raw1'),3,0);
  spawn(s,'normal');spawn(s,'normal');render();
- const [a,b]=s.enemies, count=()=>field.querySelectorAll('.foodShot').length;
+ const [a,b]=s.enemies, count=()=>flightSurface(field).querySelectorAll('.foodShot').length;
  function shoot(from=null,branch=null,source=null){
   s.shots.length=0;
   const hit=queueHit(s,0,b,from,branch,5,source);
@@ -16,16 +16,16 @@ probe="""() => {
   return count();
  }
  const launch=()=>{s.board[0].cd=.08;syncFoodFlights(s,.02);return count()};
- const direct=launch(),node=field.querySelector('.foodShot');
+ const direct=launch(),node=flightSurface(field).querySelector('.foodShot');
  const grade=node?.style.scale;
- const clear=()=>{clearContacts();const n=count();field.querySelectorAll('.foodShot').forEach(el=>el.remove());return n};
+ const clear=()=>{clearContacts();const n=count();flightSurface(field).querySelectorAll('.foodShot').forEach(el=>el.remove());return n};
  const left=clear(),burn=shoot(null,null,'residual-burn');clear();
  const splash=shoot(a,'splash');clear();
  const chain=shoot(a,'chain');clear();
- for(let i=0;i<15;i++){launch();field.querySelector('.foodShot')?.remove();clearContacts()}
+ for(let i=0;i<15;i++){launch();flightSurface(field).querySelector('.foodShot')?.remove();clearContacts()}
  const next=launch();clear();
  s.board[0]=makeUnit(dish('raw31'),1,0);
- const expanded=launch(),atlas=field.querySelector('.foodShot')?.style.backgroundImage.includes('pantry-icons.webp');clear();
+ const expanded=launch(),atlas=flightSurface(field).querySelector('.foodShot')?.style.backgroundImage.includes('pantry-icons.webp');clear();
  return {direct,left,burn,splash,chain,next,expanded,atlas,grade};
 }"""
 clock="""([rate,size])=>{
@@ -40,11 +40,11 @@ clock="""([rate,size])=>{
   }
   spawn(s,'normal');const e=s.enemies[0];e.hp=e.max=100000;e.d=.05;
   playing=true;paused=ended=modal=false;prev=1000;render();
-  const field=$('field'),shots=()=>field.querySelectorAll('.foodShot').length;
+  const field=$('field'),shots=()=>flightSurface(field).querySelectorAll('.foodShot').length;
   const sim=t=>frame(1000+t/rate);
   sim(110);const before=shots(),hp=e.hp;
   sim(180);
-  const el=field.querySelector('.foodShot');
+  const el=flightSurface(field).querySelector('.foodShot');
   if(el){
    const box=field.getBoundingClientRect(),art=el.getBoundingClientRect();
    const [x,y]=pos(e.d+E.normal.speed*.1),[sx,sy]=unitCenter(0);
@@ -54,7 +54,7 @@ clock="""([rate,size])=>{
    if(!(distance(ax,ay)<distance(sx,sy)))throw Error('projectile did not approach target');
   }
   sim(201);
-  const burst=field.querySelector('.contactBurst');
+  const burst=field.querySelector('.contactBurst')||flightSurface(field).querySelector('.contactBurst');
   return {rate,speed,before,after:shots(),damage:hp-e.hp,delay:burst?.style.animationDelay||'0s',contact:!!burst};
  }finally{window.requestAnimationFrame=raf;playing=false}
 }"""
@@ -79,7 +79,7 @@ with sync_playwright() as pw:
       syncFoodFlights(s,.01);
       const full=foodShotsLive.size===12;
       s.enemies=[];syncFoodFlights(s,.05);
-      return full&&!foodShotsLive.size&&!document.querySelector('.foodShot');
+      return full&&!foodShotsLive.size&&!flightSurface($('field')).querySelector('.foodShot');
     }''')
     for w,h in [(568,320),(844,390),(1280,720)]:
         page.set_viewport_size(dict(width=w,height=h))

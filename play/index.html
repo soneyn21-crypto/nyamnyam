@@ -3418,7 +3418,8 @@ function syncHits(s){
  const inset=matchMedia('(max-height:510px) and (orientation:landscape)').matches?20:18;
  syncPoses(s,motion);
  const hits=s.shots.splice(0).filter(q=>q.loss>0);
- showContacts(svg.parentElement,hits,impactPrefs);
+ const crowd=motion&&s.board.filter(Boolean).length>8&&flightLayer?.isConnected;
+ showContacts(crowd?flightCanvas:svg.parentElement,hits,impactPrefs);
  // Confirmed heavy/boss contact only. Throttle audio and camera accent; never pause simulation.
  if(enhancedFeedback()&&motion&&now-lastImpactAt>=280&&hits.some(q=>q.cadence==='heavy'||q.enemy.type==='boss')){
   lastImpactAt=now;
@@ -4204,8 +4205,11 @@ function frame(now){
    syncEnemies(player.enemies,true);
    // Keep the expensive generic contact layer batched on crowded boards.
    // Registered strips follow simulation time independently from that queue.
-   if(foodShotsLive.size||player.board.filter(Boolean).length<=8)syncHits(player);
-   else globalThis.motionBank?.sync(player,pendingPoses.get(player),!matchMedia('(prefers-reduced-motion:reduce)').matches,true);
+   if(player.board.filter(Boolean).length<=8)syncHits(player);
+   else{
+    globalThis.motionBank?.sync(player,pendingPoses.get(player),!matchMedia('(prefers-reduced-motion:reduce)').matches,true);
+    confirmFlights(player,impactPrefs);
+   }
   }
   chefAvatar.paint(player,true);if(mode==='ai')paintRivalTraces(ai);
  }

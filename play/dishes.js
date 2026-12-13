@@ -149,10 +149,33 @@ function aimFood(s,i,u,ticks){
  }
  return best;
 }
+let flightLayer,flightCanvas;
+function flightSurface(field){
+ if(flightLayer?.parentNode!==field){
+  flightLayer=document.createElement('div');
+  flightLayer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:6;contain:strict';
+  flightLayer.setAttribute('aria-hidden','true');
+  // Scope frequently moving sprites away from the HUD's relational selectors.
+  flightCanvas=flightLayer;
+  const sheet=document.querySelector('link[href*="battlefield.css"]');
+  let rules;
+  try{rules=sheet?.sheet?.cssRules}catch{} // Preserve the regular layer with opaque stylesheets.
+  if(rules&&flightLayer.attachShadow){
+   const root=flightLayer.attachShadow({mode:'open'});
+   flightCanvas=document.createElement('div');
+   flightCanvas.id='field';
+   flightCanvas.style.cssText='all:initial!important;display:contents!important';
+   const css=document.createElement('style');
+   css.textContent=Array.from(rules,r=>r.cssText).filter(text=>/contactBurst|hitLoss|foodShot|@keyframes/.test(text)).join('\n');
+   root.append(css,flightCanvas);
+  }
+  field.append(flightLayer);
+ }
+ return flightCanvas;
+}
 function syncFoodFlights(s,partial){
  if(impactPrefs.sprites===false||!s.enemies.length||matchMedia('(prefers-reduced-motion:reduce)').matches){clearFood();return}
  const field=$('field');
- let w,h;
  for(let i=0;i<s.board.length;i++){
   const u=s.board[i],old=foodShotsLive.get(i);
   if(!u||u.cd<=0||u.cd>.2||strategyFrozen(s,u)){if(old)dropFood(i);continue}
@@ -176,20 +199,31 @@ function syncFoodFlights(s,partial){
    const el=document.createElement('span');el.className='foodShot';el.setAttribute('aria-hidden','true');
    el.style.cssText=art;el.style.scale=String(size*(u.grade>=3?1.30:u.grade===2?1.15:1));
    const [sx,sy]=unitCenter(i);
-   el.style.left=sx+'%';el.style.top=sy+'%';
-   shot={el,target:aim.enemy,unit:u,grade:u.grade,time:s.time,ms,arc,dx:aim.x-sx,dy:aim.y-sy};
-   foodShotsLive.set(i,shot);field.append(el);
+
+   shot={el,target:aim.enemy,unit:u,grade:u.grade,time:s.time,ms,arc,sx,sy,dx:aim.x-sx,dy:aim.y-sy};
+   foodShotsLive.set(i,shot);flightSurface(field).append(el);
   }
-  if(w===undefined){w=field.clientWidth/100;h=field.clientHeight/100}
-  const {el,ms,arc,dx,dy}=shot,t=1-remaining*1000/ms;
-  el.style.translate=(dx*t*w)+'px '+((dy*t-4*arc*t*(1-t))*h)+'px';
+  const {el,ms,arc,sx,sy,dx,dy}=shot,t=1-remaining*1000/ms;
+  el.style.left=(sx+dx*t)+'%';
+  el.style.top=(sy+dy*t-4*arc*t*(1-t))+'%';
   el.style.rotate=(t*(arc>=10?300:arc>=4?90:0))+'deg';
  }
+}
+// On crowded boards the HUD batches labels and hit reactions. Deliver the
+// actual contact sprite once, without flushing/restarting every actor pose.
+const earlyContacts=new WeakSet();
+function confirmFlights(s,prefs){
+ if(!foodShotsLive.size||prefs.sprites===false)return;
+ const hits=s.shots.filter(q=>q.loss>0&&q.attacker!=null&&!q.secondary&&foodShotsLive.get(q.i)?.unit.uid===q.attacker&&!earlyContacts.has(q));
+ if(!hits.length)return;
+ showContacts(flightSurface($('field')),hits,{numbers:false});
+ for(const q of hits)earlyContacts.add(q);
 }
 function showContacts(field,hits,prefs={}){
  if(!field||!hits.length)return;
  if(prefs.numbers!==false&&impactMix.dmgnum)showDamage(field,hits);
  if(prefs.sprites===false||!impactMix.spark)return;
+ hits=hits.filter(q=>!earlyContacts.has(q));
  // Bound both DOM occupancy and work per paint. Never retain an enemy object.
  const limit=8;
  const special=hits.filter(q=>q.chefCue||q.recipeCue).sort((a,b)=>Number(!!b.chefCue)-Number(!!a.chefCue)||Number(b.enemy.type==='boss')-Number(a.enemy.type==='boss'));
