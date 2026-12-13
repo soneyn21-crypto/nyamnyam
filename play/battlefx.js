@@ -1,0 +1,206 @@
+// 2026-12-13 대표: "몬스터를 보고 공격해야 하는데 죄다 정면 보고 … 스킬도 안 쓰고", "이펙트랑 소스 준 것도 활용해"
+// 기존 확정 연출(포즈 그림·명중 표시·피해 숫자·타격감)은 그대로 두고 그 위에 얹는 층. 판정·피해·저장은 건드리지 않음.
+// 1) 공격 직전 적 쪽으로 몸을 젖혔다가 달려들기  2) 역할별 발사체가 적에게 날아감  3) 스킬 발동 시 전용 이펙트 + 한 단어 표시
+// 그림은 전부 기존 원본(src/c14 fxw_*, sk_*)을 줄이고 색만 입힌 것(art/fx/).
+(function(){
+ if(typeof step!=='function'||typeof queuePose!=='function'||window.stdBattleFx)return;
+ const A='art/fx/',LEAD=.2,MAX=30;
+ const ROLE={
+  속사:{shot:'shot-yellow',size:30,ms:[70,150],reach:9},
+  광역:{shot:'shot-bomb',size:30,ms:[150,260],reach:15,lob:1,hit:'hit-shock',hs:58},
+  감속:{shot:'shot-ice',size:30,ms:[100,190],reach:11,turn:45,hit:'hit-ice',hs:38},
+  보스:{shot:'shot-red',size:50,ms:[90,170],reach:18,hit:'hit-flash',hs:60},
+  방깎:{shot:'shot-blade',size:34,ms:[110,200],reach:13,spin:1,hit:'hit-cross',hs:46},
+  화력:{shot:'shot-orange',size:42,ms:[90,170],reach:15,hit:'hit-flash',hs:44},
+  경제:{shot:'shot-star',size:22,ms:[110,200],reach:10,spin:1},
+  지원:{shot:'shot-leaf',size:26,ms:[110,200],reach:9,spin:1},
+  기본:{shot:'shot-white',size:32,ms:[90,170],reach:11}
+ };
+ const SKILL={
+  chain:['연쇄','sk-chain',64],area:['폭발','sk-area',104],pierce:['관통','sk-pierce',0],zone:['빙결','sk-zone',96],
+  mark:['약화','sk-mark',74],burn:['화상','sk-burn',66],burst:['강타','sk-burst',96],boss:['보스 특효','sk-boss',110]
+ };
+ const st=document.createElement('style');st.textContent=`
+#enemies .bfLayer{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:visible}
+.bfLayer i{position:absolute;display:block;left:0;top:0;background:center/contain no-repeat;will-change:translate,scale,opacity;pointer-events:none}
+.bfLayer b{position:absolute;left:0;top:0;translate:-50% -50%;font:900 clamp(11px,3.6dvh,16px) Kitchen,sans-serif;color:#fff;-webkit-text-stroke:3px #5b2a10;paint-order:stroke fill;white-space:nowrap;letter-spacing:.02em}
+.bfLayer b[data-k=zone]{-webkit-text-stroke-color:#17508a}.bfLayer b[data-k=mark]{-webkit-text-stroke-color:#5a2a8c}.bfLayer b[data-k=chain]{-webkit-text-stroke-color:#8a6a00}
+.bfLayer b[data-k=burn],.bfLayer b[data-k=area]{-webkit-text-stroke-color:#a3260d}`;
+ document.head.append(st);
+ let layer=null,W=1,H=1,live=0,warm=false;const stat={shots:0,skills:{}};
+ const last=new WeakMap(),armed=new WeakMap(),skillAt=new WeakMap(),tagAt=new WeakMap();
+ const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const ok=s=>s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
+ function ready(){
+  const host=document.getElementById('enemies');if(!host)return false;
+  if(!layer||!layer.isConnected||layer.parentNode!==host){layer=document.createElement('div');layer.className='bfLayer';layer.setAttribute('aria-hidden','true');host.append(layer)}
+  W=host.clientWidth||1;H=host.clientHeight||1;
+  if(!warm){warm=true;for(const n of new Set([...Object.values(ROLE).flatMap(r=>[r.shot,r.hit]),...Object.values(SKILL).map(v=>v[1]),'chain'].filter(Boolean)))new Image().src=A+n+'.webp'}
+  return W>40;
+ }
+ function node(tag,img,w,h){
+  if(live>=MAX)return null;
+  const el=document.createElement(tag);
+  if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}
+  layer.append(el);live++;return el;
+ }
+ function play(el,frames,opt,then){
+  const a=el.animate(frames,{fill:'both',easing:'linear',...opt});
+  const done=()=>{if(el.isConnected){el.remove();live=Math.max(0,live-1)}then&&then()};
+  a.onfinish=done;a.oncancel=done;return a;
+ }
+ const px=(x,y)=>[x*W/100,y*H/100];
+ const sp=()=>Math.max(1,typeof speed==='number'?speed:1);
+ // 맞은 자리 이펙트
+ function burst(img,x,y,size,ms,spin=0){
+  const el=node('i',img,size);if(!el)return;
+  const [a,b]=px(x,y);
+  play(el,[{translate:a+'px '+b+'px',scale:'.35',opacity:1,rotate:'0deg'},{offset:.35,scale:'1.08',opacity:1},{translate:a+'px '+b+'px',scale:'1.2',opacity:0,rotate:spin+'deg'}],{duration:ms});
+ }
+ // 몸 동작: 뒤로 젖힘 → 적 쪽으로 달려듦 → 제자리
+ function lunge(i,ux,uy,cfg,leadMs){
+  const el=grids[i]?.querySelector('.food');if(!el?.animate)return;
+  const r=cfg.reach*Math.min(1.25,Math.max(.8,(grids[i].offsetHeight||60)/60)),lean=(ux>=0?1:-1)*(8+cfg.reach*.3);
+  const T=leadMs+190,h=leadMs/T,a=h*.5;
+  el.getAnimations?.().forEach(x=>x.id==='bf'&&x.cancel());
+  const an=el.animate([
+   {translate:'0 0',rotate:'0deg',scale:'1 1'},
+   {offset:a,translate:(-ux*r*.4)+'px '+(-uy*r*.4)+'px',rotate:(-lean*.6)+'deg',scale:'1.07 .93',easing:'ease-in'},
+   {offset:h,translate:(ux*r)+'px '+(uy*r)+'px',rotate:lean+'deg',scale:'.93 1.09',easing:'ease-out'},
+   {offset:h+(1-h)*.55,translate:(-ux*r*.12)+'px '+(-uy*r*.12)+'px',rotate:(-lean*.2)+'deg',scale:'1.03 .98'},
+   {translate:'0 0',rotate:'0deg',scale:'1 1'}],{duration:T});
+  an.id='bf';
+ }
+ // 발사체
+ function shoot(i,u,target,leadMs){
+  const cfg=ROLE[dish(u.id).role]||ROLE.기본;
+  const [x,y]=unitCenter(i),[tx,ty]=pos(target.d),[ax,ay]=px(x,y),[bx,by]=px(tx,ty);
+  const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,ang=Math.atan2(dy,dx)*180/Math.PI;
+  lunge(i,ux,uy,cfg,leadMs);stat.shots++;
+  const wait=leadMs*.45,fly=Math.max(cfg.ms[0]/sp(),Math.min(cfg.ms[1],leadMs-wait));
+  const grade=Math.min(1.45,1+(u.grade||1)*.06),size=cfg.size*grade;
+  const el=node('i',cfg.shot,size);if(!el)return;
+  const sx=ax+ux*10,sy=ay+uy*10,rot=cfg.spin?0:ang+(cfg.turn||0);
+  const mid=cfg.lob?{offset:.5,translate:(sx+(bx-sx)*.5)+'px '+(sy+(by-sy)*.5-Math.min(34,len*.28))+'px',scale:'1.5'}:null;
+  const frames=[{translate:sx+'px '+sy+'px',rotate:rot+'deg',scale:'.6',opacity:0},{offset:.12,opacity:1,scale:'1'}];
+  if(mid)frames.push(mid);
+  frames.push({translate:bx+'px '+by+'px',rotate:(cfg.spin?540:rot)+'deg',scale:'1',opacity:1});
+  play(el,frames,{duration:fly,delay:wait,easing:cfg.lob?'linear':'cubic-bezier(.3,0,.7,1)'},()=>{
+   if(cfg.hit&&layer?.isConnected)burst(cfg.hit,tx,ty,cfg.hs*grade,190,cfg.hit==='hit-cross'?0:30);
+  });
+ }
+ function pickTarget(s,i,u){
+  let best=null;const boss=dish(u.id).role==='보스';
+  for(const e of s.enemies){
+   if(!(e.hp>0)||!inUnitRange(i,u,e))continue;
+   if(!best){best=e;continue}
+   if(boss&&(best.type==='boss')!==(e.type==='boss')){if(e.type==='boss')best=e;continue}
+   if(e.d>best.d)best=e;
+  }
+  return best;
+ }
+ // 공격이 나가기 직전(남은 대기 0.2초)부터 미리 움직여서, 발사체가 닿는 순간과 실제 명중이 맞도록 한다.
+ const baseStep=step;
+ step=function(s,dt,isAI){
+  const r=baseStep.apply(this,arguments);
+  try{
+   if(isAI||!ok(s)||s.status!=='live'||!s.enemies.length||!ready())return r;
+   for(let i=0;i<s.board.length;i++){
+    const u=s.board[i];if(!u)continue;
+    if(u.cd>LEAD){armed.set(u,true);continue}
+    if(!(u.cd>0)||!armed.get(u))continue;
+    if(typeof strategyFrozen==='function'&&strategyFrozen(s,u))continue;
+    const t=pickTarget(s,i,u);if(!t)continue;
+    armed.set(u,false);last.set(u,performance.now());
+    shoot(i,u,t,Math.max(60,u.cd*1000/sp()));
+   }
+  }catch(e){console.warn('battlefx',e)}
+  return r;
+ };
+ // 명중 순간: 대기 없이 바로 나간 공격은 여기서 짧게 보여 주고, 이번 공격에서 실제로 일어난 효과(연쇄·폭발·빙결·화상·약화)를 모은다.
+ let cur=null;
+ const has=(u,t)=>!!u.effects?.some(x=>x.tag===t);
+ function emit(c){
+  if(cur===c)cur=null;
+  if(!ok(c.s)||c.s.board[c.i]!==c.u)return;
+  const role=dish(c.u.id).role;
+  const skill=c.recipe||(c.extra.length?(c.chain?'chain':'area'):role==='감속'||has(c.u,'감속')?'zone':has(c.u,'화상')?'burn':role==='방깎'||has(c.u,'방깎')||has(c.u,'약화')?'mark':has(c.u,'강타')&&c.target.type==='boss'?'boss':'');
+  if(skill)skillFx({...c,skill});
+ }
+ const basePose=queuePose;
+ queuePose=function(s,i,u,target){
+  const r=basePose.apply(this,arguments);
+  try{
+   if(ok(s)&&ready()){
+    if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){last.set(u,performance.now());shoot(i,u,target,70)}
+    const c=cur={s,i,u,target,extra:[],chain:false,again:false,recipe:''};
+    queueMicrotask(()=>{try{emit(c)}catch(e){console.warn('battlefx',e)}});
+   }
+  }catch(e){console.warn('battlefx',e)}
+  return r;
+ };
+ const baseHit=queueHit;
+ queueHit=function(s,i,e,from,branch){
+  const c=cur;
+  if(c&&s===c.s&&i===c.i&&s.board[i]===c.u){
+   if(e!==c.target){c.extra.push(e);if(branch==='chain')c.chain=true}
+   else if(branch)c.again=true;
+  }
+  return baseHit.apply(this,arguments);
+ };
+ function label(i,key,text){
+  const now=performance.now(),u=player.board[i];if(!u||now-(tagAt.get(u)||0)<1500)return;
+  tagAt.set(u,now);
+  const el=node('b');if(!el)return;
+  el.dataset.k=key;el.textContent=text;
+  const [x,y]=unitCenter(i),[a,b]=px(x,y),top=b-(grids[i]?.offsetHeight||50)*.55;
+  play(el,[{left:a+'px',top:top+'px',translate:'-50% -20%',scale:'.5',opacity:0},{offset:.18,translate:'-50% -50%',scale:'1.25',opacity:1},{offset:.32,scale:'1'},{offset:.78,opacity:1,translate:'-50% -90%'},{left:a+'px',top:top+'px',translate:'-50% -130%',scale:'1',opacity:0}],{duration:760});
+ }
+ function skillFx(c){
+  const cfg=SKILL[c.skill];if(!cfg||!ok(c.s)||!ready())return;
+  const now=performance.now(),gap=c.skill==='burn'||c.skill==='zone'||c.skill==='mark'?900:320;
+  if(now-(skillAt.get(c.u)||0)<gap/Math.sqrt(sp()))return;
+  skillAt.set(c.u,now);stat.skills[c.skill]=(stat.skills[c.skill]||0)+1;
+  label(c.i,c.skill,cfg[0]);
+  const [x,y]=unitCenter(c.i),[tx,ty]=pos(c.target.d),k=Math.min(1.3,Math.max(.75,H/300));
+  const cell=grids[c.i]?.querySelector('.food');
+  cell?.animate?.([{filter:'brightness(1.9) saturate(1.3)'},{filter:'none'}],{duration:260});
+  if(c.skill==='pierce'){
+   const [ax,ay]=px(x,y),[bx,by]=px(tx,ty),ang=Math.atan2(by-ay,bx-ax)*180/Math.PI,len=Math.max(Math.hypot(bx-ax,by-ay)+W*.16,W*.3),h=len*.3;
+   const el=node('i','sk-pierce',len,h);if(!el)return;
+   el.style.marginLeft='0';el.style.transformOrigin='0 50%';el.style.backgroundSize='100% 100%';
+   play(el,[{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'.1 .6',opacity:1},{offset:.3,scale:'1 1',opacity:1},{offset:.6,scale:'1 .8',opacity:1},{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'1.05 .2',opacity:0}],{duration:330});
+   return;
+  }
+  if(c.skill==='chain'){
+   let p=c.target;
+   for(const e of c.extra.slice(0,3)){
+    const [ax,ay]=px(...pos(p.d)),[bx,by]=px(...pos(e.d)),len=Math.hypot(bx-ax,by-ay),ang=Math.atan2(by-ay,bx-ax)*180/Math.PI;
+    const el=node('i','chain',Math.max(24,len),22*k);
+    if(el){el.style.marginLeft='0';el.style.transformOrigin='0 50%';el.style.backgroundSize='100% 100%';
+     play(el,[{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'.05 1',opacity:1},{offset:.45,scale:'1 1.3',opacity:1},{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'1 .2',opacity:0}],{duration:240})}
+    burst(cfg[1],...pos(e.d),cfg[2]*k*.8,300);p=e;
+   }
+   burst(cfg[1],tx,ty,cfg[2]*k,300);return;
+  }
+  burst(cfg[1],tx,ty,cfg[2]*k,c.skill==='area'||c.skill==='boss'?420:340,c.skill==='zone'||c.skill==='mark'?50:0);
+  if(c.skill==='area')for(const e of c.extra.slice(0,2))burst('hit-shock',...pos(e.d),50*k,240,20);
+ }
+ // 레시피 고유 스킬(관통·강타 등)이 실제로 발동했으면 그 이름으로 보여 준다.
+ if(typeof extraSkill==='function'){
+  const baseSkill=extraSkill;
+  extraSkill=function(s,i,u){
+   const c=cur,mine=c&&s===c.s&&i===c.i&&c.u===u?c:null;
+   if(!mine)return baseSkill.apply(this,arguments);
+   const n=mine.extra.length,again=mine.again,before=pendingPoses.get(s)?.get(i)?.skill;
+   mine.again=false;
+   try{return baseSkill.apply(this,arguments)}
+   finally{
+    const sk=(typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(u.id)?.skill)||'';
+    if(sk&&SKILL[sk]&&(mine.extra.length>n||mine.again||(!before&&pendingPoses.get(s)?.get(i)?.skill===sk)))mine.recipe=sk;
+    mine.again=mine.again||again;
+   }
+  };
+ }
+ window.stdBattleFx={ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+})();
