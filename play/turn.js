@@ -142,6 +142,12 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
    document.body.append(note);setTimeout(()=>note.remove(),3000);
   }
  }
+ // card-fit removed protectedMerge/usesGoalMaterial with the manual merge prompts; keep the
+ // meeting-fixes rule that precious units (G6+, hidden, guardians, top-tier) never auto-merge here.
+ function guarded(s,a,b){
+  if(typeof protectedMerge==='function')return protectedMerge(s,a,b);
+  return !tutorialActive&&[s.board[a],s.board[b]].some(u=>u&&(u.grade>=6||u.id==='hiddenTteok'||!!dish(u.id).sources||recipeRarity(dish(u.id))==='최고급'));
+ }
  function combine(s){
   if(!on()||s!==player||s.mergeSpice)return;
   let result;
@@ -149,7 +155,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
    const pair=pairOptions(s).find(({a,b,p})=>{
     const x=s.board[a],y=s.board[b],c=s.chef;
     return x.id===y.id&&x.grade===y.grade&&!p.hidden&&!dish(p.id).sources&&
-     !protectedMerge(s,a,b)&&![x,y].some(v=>v===c?.invest?.unit||v===c?.link?.a||v===c?.link?.b);
+     !guarded(s,a,b)&&![x,y].some(v=>v===c?.invest?.unit||v===c?.link?.a||v===c?.link?.b);
    });
    if(!pair||!merge(s,pair.a,pair.b,pair.p))break;
    discoverDish(pair.p.id);

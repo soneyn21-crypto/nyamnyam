@@ -36,7 +36,7 @@ CHECK = """old=>{
  s.board[0]=makeUnit(dish('sushi'),2,0);
  render();
  const hints=[...document.querySelectorAll('#grid .pairSpark')];
- check($('suggestPairs').hidden&&hints.length===2&&hints.every(e=>e.offsetWidth>0),'hint');
+ check((!$('suggestPairs')||$('suggestPairs').hidden)&&hints.length===2&&hints.every(e=>e.offsetWidth>0),'hint');
  const enemy=d=>({uid:uid(),type:'normal',d,hp:50,max:50});
  const a=enemy(.1),b=enemy(.2),c=enemy(.3);
  a.hp=0;
