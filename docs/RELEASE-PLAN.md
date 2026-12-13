@@ -27,7 +27,7 @@
 | 개인정보처리방침 | ✅ 게시됨(한/영, "수집 없음·광고·분석·결제 없음"). 결제·광고·서버를 넣으면 고쳐야 함 | https://soneyn21-crypto.github.io/privacy.html |
 | TWA 빌드 절차 | ✅ 12/09 한 번 해봄(PWABuilder → AAB·APK·서명키 zip) | nyam-ops library/30_출시/플레이스토어_TWA_출시절차_실전기록.md |
 | 서명키(keystore) | ❓ 12/09 PWABuilder zip 안에 있었음. 대표 PC에 남아 있는지 확인 필요(잃으면 같은 앱 업데이트 불가) | 같은 문서 5번 |
-| app/ (TWA 시작 주소) | ⛔ 12/09 v65(Claude 아티팩트 빌드) 그대로. 대표가 "폰에서 변화가 안 보인다" | app/sw.js 캐시 nyamapp-recipe-1, 통합지시 A-3 |
+| app/ (TWA 시작 주소) | ✅ 12/14 확인: 껍데기가 live play/ 를 불러옴(최신 반영). 매니페스트 이름 정리함 | app/index.html |
 | play/ (최신 게임) | 🔄 매일 수십 커밋. 서비스 워커 없음, 저장 앞글자 nyamnyam.play.* | main 최근 커밋 |
 | 베타 재화 무제한 | 켜져 있음. 출시 전 play/beta.js BETA_UNLIMITED 끄기 | play/beta.js 1~8줄 |
 | Codex 작업 가지 10개 | ⛔ main에 안 합쳐짐(12/13 22:09~23:23 작업) | 아래 3-A |
@@ -60,7 +60,7 @@
 | ID | 할 일 | 상태 | 담당 | 메모 |
 |---|---|---|---|---|
 | R01 | ✅ 10개 전부 main 반영(12/14 02:44 UI 스레드 7f7787f: ui-art·card-fit·reveal-fx·joker-feel·meeting-fixes / 소리 9dc3d1b: sound-match). 출시 스레드 몫 4개(all-recipes·trailer-fullscreen·auto-merge·board-drag) main 844c482(12/14 00:0x). 회귀: 새 실패 0, main 에서도 원래 실패하던 4개(test_play_dialogs·pantry_goals·unit_lock·save_recovery)는 R06 에서 처리. (12/13 분담: ui-art·card-fit·reveal-fx·joker-feel·meeting-fixes → UI 스레드, sound-match → 소리 스레드, all-recipes·auto-merge·board-drag·trailer-fullscreen → 출시 스레드) Codex 가지 10개 검토·합치기(reveal-fx·trailer-fullscreen 은 index.html 긴 script 줄에서 main 과 이미 충돌 — 합칠 때 juice.js 태그 유지): all-recipes, auto-merge, board-drag, card-fit(17파일), joker-feel, meeting-fixes, reveal-fx, sound-match(47파일), trailer-fullscreen, ui-art | ⬜ | Claude(UI·사운드 스레드와 겹침 확인) | auto-merge·card-fit·board-drag는 같은 "자동 합성" 영역이라 충돌 가능 |
-| R02 | app/ 를 최신 play 로 교체(fbqa·SW 범위·기존 저장 보존, 가로 고정→매니페스트 orientation 재확인) | ⬜ | Claude | 12/13 08:59 대표 지시 A-3. play 는 nyamnyam.play.* 저장, app 은 fbqa — 기존 app 사용자 저장 이전 방법 결정 필요 |
+| R02 | 🔄 12/14 확인: app/index.html 은 이미 live play/ 를 불러오는 껍데기(저장 앞글자 fbqa.recipe.*, SW 범위 app/)라서 **앱은 항상 최신 play 를 보여 줌**(실제 주소에서 390×844 로 열어 확인). 남은 일: 매니페스트 방향(D7 결과 12/15), 이름·설명 포커 디펜스로 변경 완료, 출시 때 베타 무제한 끄기(껍데기에서 beta.limits=on 설정). 원래 문제: app/ 를 최신 play 로 교체(fbqa·SW 범위·기존 저장 보존, 가로 고정→매니페스트 orientation 재확인) | ⬜ | Claude | 12/13 08:59 대표 지시 A-3. play 는 nyamnyam.play.* 저장, app 은 fbqa — 기존 app 사용자 저장 이전 방법 결정 필요 |
 | R03 | 출시 빌드에서 BETA_UNLIMITED 끄기, 모의 결제 버튼은 "준비 중" 또는 숨김 | 🔄 결제 버튼 "준비 중" 완료(7f7787f, window.NYAM_BILLING_READY=true 로 해제), 카지노→살롱 완료. BETA_UNLIMITED 는 app/ 이전 때 끔 | Claude | 결제 없이 올리면 가짜 구매 버튼이 정책 위반 소지 |
 | R04 | 권리 장부(출시 빌드에 실제 실리는 파일만): GPT·Gemini·Arena 생성 그림, Pixabay, 루트 s/ 예전 사운드팩(play 가 ../s/ 4개 참조), ../b/ms_ 그림, 글꼴(Kitchen 등), 영상 6개 | ⬜ | Claude 정리 / 👤 모르는 출처 답변 | 출처 모르는 파일은 빼거나 교체. 예전 657건 전체를 풀 필요는 없음(출시 빌드에 들어가는 것만) |
 | R04a | 소리: 루트 ../s/ 예전 소리 12곳을 OpenGameArt CC0·CC-BY(play/audio/cc0/)로 교체, 출처 play/CREDITS-audio.md. CC-BY 3곡(Matthew Pablo)은 게임 안 크레딧 화면 필요 → 크레딧 화면 만들거나 CC0 후보로 교체 | ✅ 12/14 main ec7d45f, 기본값 전부 CC0(CC-BY는 sound-pick.html 후보만) | 소리 스레드 | sound-match 합치기 진행 중 |
