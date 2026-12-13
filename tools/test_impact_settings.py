@@ -38,10 +38,13 @@ with sync_playwright() as pw:
     p.tap('#matchMenu')
     p.locator('.settingLink').filter(has_text='타격 연출').tap()
     switches=p.locator('#dialog [role=switch]')
-    assert switches.count()==8
+    # summon-cine added a 9th switch, '등장 연출 짧게' (shortSummon), which starts off. Every switch must flip.
+    assert switches.count()==p.evaluate('impactOptions.length')==9
     for button in switches.all():
+        was=button.get_attribute('aria-checked')
         button.tap()
-        assert button.get_attribute('aria-checked')=='false'
+        assert button.get_attribute('aria-checked')==('false' if was=='true' else 'true')
+    assert p.evaluate("impactOptions.every(([k])=>impactPrefs[k]===(k==='shortSummon'))")
     if len(sys.argv)>2:
         p.screenshot(path=Path(sys.argv[2])/'impact.png')
     p.tap('.settingDone')

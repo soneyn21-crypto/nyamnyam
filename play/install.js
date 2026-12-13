@@ -61,7 +61,7 @@ const betaScriptSource=document.currentScript?.getAttribute('src')||'';
 function parseBetaRelease(label,scriptSource=''){
  const m=String(label||'').match(/LAB\s+(\d+)(?:\s*[·-]\s*R(\d+))?/i);
  if(!m)return null;
- const asset=String(scriptSource).match(/[?&]v=(\d+)-r(\d+)-play-s(\d+)(?:&|$)/i);
+ const asset=String(scriptSource).match(/[?&]v=(\d+)-r(\d+)-play-s(\d+)(?:-[\w.-]*)?(?:&|$)/i);
  const lab=Number(m[1]),rev=Number(m[2]||0);
  return {lab,rev,patch:asset&&Number(asset[1])===lab&&Number(asset[2])===rev?Number(asset[3]):0,label:'LAB '+lab+(rev?' · R'+rev:'')};
 }

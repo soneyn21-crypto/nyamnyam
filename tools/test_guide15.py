@@ -69,7 +69,9 @@ def check(browser, url, w, h, drag, first, second, expected):
     advance(3, recipe+f'[data-dish="{second}"]')
     # card-fit(806ed5a/9123eab): manual merge buttons were removed; the practice pair merges by itself
     # on the timed auto-merge (0.6s), so step 4 has no tap target and cannot be snapshotted mid-timer.
-    assert p.evaluate("tutorialStep") == 4, p.inner_text('#tutorialText')
+    # 12-14 prep-immediate auto-merge: in the preparation phase the pair can merge on the same frame as
+    # the cook, so the guide may already be on step 5 here. It must never skip past the merge step.
+    assert p.evaluate("tutorialStep") in (4, 5), p.inner_text('#tutorialText')
     p.wait_for_function("tutorialStep===5", timeout=15000)
     times['merge'] = round(p.evaluate('performance.now()'))
     assert p.evaluate("player.board.filter(Boolean).map(u=>[u.id,u.grade])") == [[expected,3]]

@@ -62,14 +62,16 @@ def check(browser, url, mode):
         assert page.evaluate("""()=>{
           const img=getComputedStyle(document.querySelector('#slots .slot > .food > .piece')).backgroundImage;
           const css=[...document.styleSheets].find(s=>s.href?.includes('battlefield.css'));
-          return css.href.includes('retry=1')&&css.cssRules.length>0&&img.includes('pieces.webp?retry=1')
+          return css.href.includes('retry=1')&&css.cssRules.length>0&&/pieces\\.webp\\?(?:v=[\\w.-]+&)?retry=1/.test(img)
             &&document.documentElement.classList.contains('retryDishes');
         }"""),requests
     if mode=='images':
         page.wait_for_function("document.documentElement.matches('.simpleEnemy.simpleIngredients')")
         assert page.evaluate("""()=>{
-          const slots=[...document.querySelectorAll('#slots .slot > .food > .piece[data-symbol]')];
-          return slots.length===5&&slots.every((x,i)=>x.dataset.symbol===M[player.hand[i]][1]);
+          // The 18 classic ingredients live on pieces.webp and fall back to their symbol. Newer ingredients
+          // (index 18+) are drawn from their own art, so they are not affected by a broken pieces.webp.
+          const slots=[...document.querySelectorAll('#slots .slot > .food > .piece')];
+          return slots.length===5&&player.hand.length===5&&slots.every((x,i)=>player.hand[i]>=18||x.dataset.symbol===M[player.hand[i]][1]);
         }""")
     assert not errors,errors
     print('PASS',mode)

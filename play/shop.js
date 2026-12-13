@@ -33,7 +33,7 @@
   const STACK=[
    {id:'i-startcoin',section:'item',stack:'startcoin',currency:'gold',price:150,name:'든든한 장바구니',art:kitIcon('coin'),detail:'다음 솔로 전투를 시작 코인 +10으로 시작해요. 전투에 들어가면 자동으로 1개 써요.'},
    {id:'i-revive',section:'item',stack:'revive',currency:'gold',price:300,name:'비상 냄비',art:ico(3,2),detail:'적이 넘쳐서 지기 직전, 기본 \'한 번 더!\'를 쓴 뒤에도 한 번 더 살아나요. 앞선 적 절반을 치우고 4초 얼려요.'},
-   {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:200,name:'행운 부적',art:kitIcon('ticket'),detail:'다음 솔로 전투가 끝나면 이기든 지든 장보기 토큰 +5를 더 받아요.'},
+   {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:200,name:'행운 부적',art:kitIcon('ticket'),detail:'다음 솔로 전투가 끝나면 이기든 지든 뽑기 토큰 +5를 더 받아요.'},
    {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:kitIcon('coin'),detail:'다음 솔로 전투에서 받는 골드가 2배가 돼요.'},
    {id:'i-goldx2-3',section:'item',stack:'goldx2',qty:3,currency:'cash',price:75,name:'골드 2배권 3장',art:kitIcon('coin'),detail:'골드 2배권 3장 묶음 · 낱개보다 15다이아 싸요.'},
    {id:'i-heroxp',section:'item',grant:()=>{try{const job=document.getElementById('heroJob')?.value||'none';if(job==='none'){status('먼저 영웅 창에서 출전할 영웅을 골라 주세요.');return false}const g=heroGrowth;if(g.level()>=10){status('이미 최고 레벨이에요.');return false}g.st.xp=Math.min(540,g.st.xp+60);saveHeroProgress();status('영웅 경험치 +60! 지금 Lv.'+g.level());return true}catch{return false}},currency:'gold',price:500,name:'영웅 수련서',art:kitIcon('chefhat'),detail:'지금 출전 중인 영웅의 경험치 +60(1레벨만큼). 레벨이 오르면 기술 포인트를 받아요.'},
@@ -44,7 +44,7 @@
    {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'뽑기 토큰 30개',art:kitIcon('ticket'),detail:'요리몬 뽑기 토큰 30개. 10회 뽑기 3번을 바로 할 수 있어요.'},
    {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('SSR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(foodMonsterName(r.id,1)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('cards'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +10%)으로 올려 줘요.'},
    {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:120,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3. 골드로 따로 사는 것보다 훨씬 이득이에요.',hot:true},
-   {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 장보기 토큰 20 + 비상 냄비 2. 첫 구매 특별가예요.'}
+   {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 뽑기 토큰 20 + 비상 냄비 2. 첫 구매 특별가예요.'}
   ];
   if(inv)items.push(...STACK);
   // 다이아 판매소(충전): 출시 때 실제 결제에 연결할 자리. 베타에서는 결제 없이 바로 지급(대표 승인 전 실결제 금지)
@@ -141,7 +141,7 @@
     }else if(item.id==='guide-gift'){
       policy.textContent='수신자 확인과 중복 보유 검사, 취소·환불 처리가 마련되기 전까지 선물할 수 없어요.';
     }else if(item.id==='freeTokens'){
-      policy.textContent='장보기에서 한 번만 받는 무료 보상이에요. 체험 상점 잔액과 별개예요.';
+      policy.textContent='뽑기에서 한 번만 받는 무료 보상이에요. 체험 상점 잔액과 별개예요.';
     }else if(item.action==='homePaid'){
       policy.textContent=item.id==='guide-speed'?'한 번 사면 영구 · AI 대전은 양쪽 같은 속도':'무료 체험용 기록만 남아요. 실제 상품이나 유료 권리는 지급되지 않아요.';
     }else{
@@ -173,7 +173,7 @@
     }
     if(item.action){
       const go=document.createElement('button');
-      go.textContent=item.id==='guide-speed'?((typeof speedOwned==='function'&&speedOwned())?'보유 중':'3배속 구매'):item.action==='homePaid'?'체험 안내 열기':'장보기로 이동';
+      go.textContent=item.id==='guide-speed'?((typeof speedOwned==='function'&&speedOwned())?'보유 중':'3배속 구매'):item.action==='homePaid'?'체험 안내 열기':'뽑기로 이동';
       if(item.id==='guide-speed'&&typeof speedOwned==='function'&&speedOwned())go.disabled=true;
       else if(item.id==='guide-speed'&&!billingReady()){go.textContent='3배속 영구 구매 · 준비 중';go.disabled=true}
       go.onclick=()=>{

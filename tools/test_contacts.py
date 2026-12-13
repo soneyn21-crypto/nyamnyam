@@ -38,7 +38,14 @@ def run(page,url,lab):
             render();queuePose(s,0,u,enemy);syncPoses(s,!reduced);
             const attack=activePoses.get(0);
             if(reduced)check(!attack,'reduced pose');
-            else check(attack.animation.effect.getKeyframes()[0].backgroundPositionX==='100%',guardian.id);
+            else{
+              // Guardians either step a sprite sheet (backgroundPositionX) or, since summon-cine, swing the
+              // shared key pose (transform keyframes on the guardian actor). Either way a real attack animation runs.
+              const frames=attack.animation.effect.getKeyframes();
+              const sheet=frames[0].backgroundPositionX==='100%';
+              const keyPose=frames.length>=3&&frames.some(f=>f.transform&&f.transform!=='none')&&attack.animation.effect.target?.classList.contains('guardianActor');
+              check(sheet||keyPose,guardian.id);
+            }
             clearPoses();
             check(!activePoses.size,'pose cleanup');
           }

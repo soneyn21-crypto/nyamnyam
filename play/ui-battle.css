@@ -575,4 +575,55 @@ html body #dialog .unitStats span { background: var(--ui-face-jade) !important; 
 html body #dialog .unitStats :is(small, b) { color: var(--ui-ink) !important; font-family: var(--ui-font) !important; }
 html body #dialog .unitIngredients > span { background: var(--ui-paper) !important; border: 1px solid var(--ui-line) !important; color: var(--ui-ink) !important; }
 
+
+/* ═════════════ 2차 검수 (2026-12-14, review-2.md) ═════════════ */
+/* 팝업 제목 글자 크기 통일: 가로·세로 모두 18px(--ui-fs-l), 긴 제목은 줄바꿈 */
+html body #overlay #dialog:not(.jokerchoice):not(:has(.resultSheet)) #battleDialogTitle {
+  font: var(--ui-fs-l)/1.2 var(--ui-font) !important; word-break: keep-all !important; text-wrap: balance;
+}
+/* 요리몬 상세 카드: 잠금·✕ 44px 터치 + 자물쇠 이모지 대신 키트 자물쇠(풀림은 흐리게) */
+html body #overlay #dialog:has(.unitProfile) #battleDialogTitle { min-height: 48px !important; padding-inline: 52px !important; }
+html body #overlay #dialog:has(.unitProfile) #battleDialogTitle .stdX { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
+html body #overlay #dialog #battleDialogTitle .unitLock {
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; left: 4px !important;
+  color: transparent !important; font-size: 0 !important; text-shadow: none !important; border-radius: 50% !important;
+  background: var(--ui-i-lock) center/26px no-repeat, radial-gradient(circle at 38% 30%, var(--ui-paper), var(--ui-cream) 70%) !important;
+  border: 2px solid var(--ui-gold) !important; box-shadow: 0 0 0 2px var(--ui-walnut-deep), 0 2px 0 var(--ui-walnut-deep) !important;
+}
+html body #overlay #dialog #battleDialogTitle .unitLock[aria-pressed=false] { filter: grayscale(1) opacity(.6) !important; }
+html body #overlay #dialog #battleDialogTitle .unitLock[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ui-walnut-deep), 0 0 10px var(--ui-gold-hi) !important; }
+/* 접기 칸(<details>): 글자 ▶ 표시 대신 키트 화살표 */
+html body :is(#overlay #dialog, dialog) details > summary {
+  list-style: none !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+  min-height: 40px !important; cursor: pointer; font-family: var(--ui-font) !important; color: var(--ui-ink) !important;
+}
+html body :is(#overlay #dialog, dialog) details > summary::-webkit-details-marker { display: none !important; }
+html body :is(#overlay #dialog, dialog) details > summary::before {
+  content: "" !important; width: 14px; height: 14px; flex: none; background: var(--ui-jade);
+  -webkit-mask: var(--ui-i-next) center/contain no-repeat; mask: var(--ui-i-next) center/contain no-repeat; transition: rotate .15s;
+}
+html body :is(#overlay #dialog, dialog) details[open] > summary::before { rotate: 90deg; }
+/* 신규 레시피 발견 알림: 키트 토스트 모양. 창이 열려 있으면 제목을 가리지 않게 화면 아래로 */
+html body .discoveryNotice {
+  color: var(--ui-gold-hi) !important; font-family: var(--ui-font) !important; text-shadow: 0 1px 0 rgb(0 0 0/.5) !important;
+  background: var(--ui-face-walnut) !important; border: 2px solid var(--ui-gold) !important; border-radius: var(--ui-r-pill) !important;
+  box-shadow: 0 0 0 2px var(--ui-walnut-deep), 0 8px 18px rgb(0 0 0/.4), inset 0 1px 0 rgb(255 255 255/.2) !important;
+}
+html body:has(#overlay:not([hidden]), dialog[open]) .discoveryNotice {
+  top: auto !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; font-size: 14px !important; padding: 6px 14px !important;
+}
+/* 자동 합성 꼬리표(.fusionPop)와 고등급 소환 컷신: 합성 명판(#rareArrival)과 같은 월넛·금 테 */
+html body .fusionPop {
+  background: var(--ui-face-walnut) !important; border: 2px solid var(--ui-gold) !important; border-radius: var(--ui-r-pill) !important;
+  color: var(--ui-gold-hi) !important; font-family: var(--ui-font) !important; text-shadow: 0 1px 0 rgb(0 0 0/.5) !important;
+  box-shadow: 0 0 0 1.5px var(--ui-walnut-deep), 0 0 14px rgb(255 210 110/.55) !important;
+}
+html body .summonScene .scTitle { font-family: var(--ui-font) !important; border-block: 1.5px solid color-mix(in srgb, var(--ui-gold) 55%, transparent) !important; }
+html body .summonScene .scTitle strong { font-family: var(--ui-font) !important; -webkit-text-stroke: 1px rgb(60 30 10/.35); }
+html body .summonScene .scSkip {
+  padding: 8px 14px !important; border: 2px solid var(--ui-gold) !important; border-radius: var(--ui-r-pill) !important;
+  background: rgb(30 18 10/.72) !important; color: var(--ui-on-dark) !important; font-family: var(--ui-font) !important;
+  box-shadow: 0 0 0 1.5px var(--ui-walnut-deep) !important;
+}
+
 }

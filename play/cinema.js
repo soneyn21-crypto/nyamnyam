@@ -5,7 +5,7 @@ function showCinema({frames,draw,done,delay,nextCut,anchor}){
  screen.innerHTML='<div class="filmArt"></div><div class="filmLine" aria-live="polite"></div>';
  const [art,line]=screen.children;
  const skip=anchor?.closest('#dialog').querySelector('.filmSkip')||document.createElement('button');
- skip.type='button';skip.className='filmSkip';skip.textContent='건너뛰기 ▶▶';
+ skip.type='button';skip.className='filmSkip';skip.textContent='건너뛰기';
  skip.setAttribute('aria-label','건너뛰기');
  screen.append(skip);
  let index=0,timer,subtitle,release,observer;

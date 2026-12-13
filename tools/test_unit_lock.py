@@ -58,15 +58,21 @@ with sync_playwright() as pw:
             p.tap('#inspect')
             assert p.evaluate("""()=>{
               // 12/13 ui-std: 중복 '닫기'는 숨기고(stdDupClose) 제목 띠 ✕로 닫는다.
-              const buttons=[...document.querySelectorAll('#dialog .options button:not(.stdDupClose)')];
+              // 12-14 요리몬 상세 카드: 아래 버튼 줄이 없고 제목 띠의 잠금·✕ 두 버튼만 쓴다. 둘 다 44px 이상 눌려야 한다.
+              const hit=n=>{const r=n?.getBoundingClientRect();return !!r&&r.width>=44&&r.height>=44&&n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+              if(!hit(document.querySelector('#battleDialogTitle .stdX'))||!hit(document.querySelector('#battleDialogTitle .unitLock')))return false;
+              const buttons=[...document.querySelectorAll('#dialog .options button:not(.stdDupClose)')].filter(n=>n.getClientRects().length);
               const rs=buttons.map(n=>n.getBoundingClientRect());
-              return buttons.length>=1&&document.querySelector('#battleDialogTitle .stdX')&&
+              return document.querySelector('#battleDialogTitle .stdX')&&
                 rs.every(r=>r.height>=44&&Math.abs(r.y-rs[0].y)<1&&Math.abs(r.width-rs[0].width)<1&&Math.abs(r.height-rs[0].height)<1)&&
                 buttons.every(n=>n.scrollWidth<=n.clientWidth+1);
             }""")
             if len(sys.argv)>2 and not lab:
                 p.screenshot(path=Path(sys.argv[2])/f'detail-{w}.png')
+            # 12-14 상세 카드: 잠금은 카드를 연 채 상태만 바꾼다(아이콘·aria-pressed). ✕로 닫는다.
             p.tap('.unitLock')
+            assert p.evaluate("()=>player.board[0].mergeLocked&&modal&&document.querySelector('.unitLock').getAttribute('aria-pressed')==='true'")
+            p.tap('#battleDialogTitle .stdX')
             assert p.evaluate("""()=>player.board[0].mergeLocked&&!modal&&!pairOptions(player).length&&
               !merge(player,0,1,stalePair)&&guardianReadiness(player,'pudding')==='1개 더 조리'""")
             # card-fit: merges are automatic (updateAutoMerge). A locked unit never merges.
@@ -79,9 +85,10 @@ with sync_playwright() as pw:
             p.evaluate('selected=-1;render()')
             cells.nth(0).tap()
             p.tap('#inspect')
-            assert '해제' in p.locator('.unitLock').inner_text()
+            assert '해제' in p.locator('.unitLock').get_attribute('aria-label')
             p.tap('.unitLock')
             assert p.evaluate('!player.board[0].mergeLocked&&pairOptions(player).length===1')
+            p.tap('#battleDialogTitle .stdX')
             assert p.evaluate('autoTick(5)')==1
             assert p.evaluate("player.merges===1&&player.board[1].id==='gJelly'&&!player.board[0]&&!modal")
             print('PASS',lab,w,h,flush=True)

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from automerge_js import INSTALL, fill_locked
 
 setup="""([id,cost,g,reverse])=>{
+ const prepMerge=()=>{const n=player.merges||0;combineReady(player);return (player.merges||0)-n};
  if(modal)close();reset();playing=false;guardianGoal=null;
  const s=player;s.cooks=2;
  const ids=[id,cost];if(reverse)ids.reverse();
@@ -20,13 +21,13 @@ setup="""([id,cost,g,reverse])=>{
  const q=preview(s,0,1);
  if(!q||q.grade!==g+1||!guardianUpgrade(q))throw Error('wrong class '+JSON.stringify(q&&[q.id,q.grade]));
  const expected=ids[0]===q.id?ids[1]:ids[0];
- // Free cell: a different same-grade pair is kept, nothing is consumed.
+ // Real-time timer: a different same-grade pair is kept, nothing is consumed (12-14: same species only).
  const before=JSON.stringify(s.board);
  if(id!==cost&&(autoTick(4)||before!==JSON.stringify(s.board)))throw Error('unprotected with free cell');
- // A lock on either unit stops the upgrade even on a full board.
+ // A lock on either unit stops the upgrade even on a full board, for the timer and the prep merge.
  FILL;
  s.board[0].mergeLocked=true;render();
- if(autoTick(4)||s.board[0]?.id!==ids[0])throw Error('lock ignored');
+ if(autoTick(4)||prepMerge()||s.board[0]?.id!==ids[0])throw Error('lock ignored');
  s.board[0].mergeLocked=false;render();
  return [q.id,foodMonsterName(expected,g),expected];
 }""".replace('FILL', fill_locked(2))
@@ -47,7 +48,10 @@ with sync_playwright() as pw:
         for i,case in enumerate(cases):
             for rev in (False,True):
                 result,cost,cost_id=p.evaluate(setup,[*case,rev])
-                assert p.evaluate('autoTick(4)')==1
+                # Same species: the real-time timer merges. Different dishes: the default turn-based game
+                # merges them in the preparation phase (combineReady, prep-immediate auto-merge).
+                merged=p.evaluate('autoTick(4)') if case[0]==case[1] else p.evaluate('()=>{const n=player.merges||0;combineReady(player,true);return (player.merges||0)-n}')
+                assert merged==1,(w,case,rev)
                 assert p.evaluate("""([id,g,cost])=>player.merges===1&&!player.board[0]&&player.board[1].id===id&&
                   player.board[1].grade===g&&player.summoned.size===1&&!modal&&
                   /(신수|수호신) 강화/.test($('cookreceipt').textContent)&&

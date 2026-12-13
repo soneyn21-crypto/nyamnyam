@@ -30,7 +30,11 @@ def check_roles(p,width,height):
       if(autoTick(6))throw Error('role lost with free cells');
       if(s.board[0]?.id!=='onionRoast'||s.board[1]?.id!=='steak')throw Error('moved');
       FILL;render();
-      if(autoTick(6)!==1)throw Error('full board did not merge');
+      // 12-14: the real-time timer only joins the same species, so the roles survive even a full board.
+      if(autoTick(6))throw Error('role lost on a full board');
+      // The default turn-based game merges them in the preparation phase, into the previewed result.
+      const n=s.merges||0;combineReady(s);
+      if((s.merges||0)-n!==1)throw Error('prep did not merge');
       return [q.id,s.board[1]?.id,!s.board[0]];
     }""".replace('FILL',fill_locked(2)).replace('CLEARJS',CLEAR))
     assert result[0]==result[1] and result[2],result

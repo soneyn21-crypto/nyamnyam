@@ -74,12 +74,13 @@ def check(p, lab, w, h, out):
     # card-fit: no merge suggestion card; the automatic merge makes the promised result.
     q=p.evaluate('()=>{const q=preview(player,0,1);return [q.id,q.grade]}')
     assert not p.evaluate('player.merges')
-    # Different dishes of one grade are kept while the board has room; a full board merges them.
+    # 12-14: the real-time timer (updateAutoMerge) only joins the same species, so two different dishes
+    # stay apart there. The default turn-based game merges them in the preparation phase
+    # (combineReady, prep-immediate auto-merge), and that merge must give the result the picker promised.
     made=p.evaluate('autoTick(4)')
     if not made:
         assert p.evaluate('player.board[0]&&player.board[1]&&player.board[0].id!==player.board[1].id')
-        p.evaluate('()=>{FILL;render()}'.replace('FILL',fill_locked(2)))
-        made=p.evaluate('autoTick(4)')
+        made=p.evaluate('()=>{const before=player.merges||0;combineReady(player);return (player.merges||0)-before}')
     assert made==1
     p.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(modal)close()")
     assert p.evaluate('q=>player.merges===1&&player.board.filter(u=>u&&!u.mergeLocked).length===1&&player.board.some(u=>u?.id===q[0]&&u.grade===q[1])',q)

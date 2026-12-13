@@ -58,3 +58,34 @@
  new MutationObserver(()=>{if(sheet.open){build();sheet.scrollTop=0}}).observe(sheet,{attributes:true,attributeFilter:['open']});
  if(document.readyState!=='loading')build();else addEventListener('DOMContentLoaded',build);
 })();
+
+/* 2차 검수 (2026-12-14): 알림 토스트(.stdToast) 줄 세우기.
+   daily.js(업적 달성)·economy.js·risk.js 가 각자 같은 자리에 토스트를 붙여서 두 개가 동시에 뜨면 겹쳐 읽히지 않았다.
+   만드는 쪽 코드는 그대로 두고, 이미 하나가 떠 있으면 새 토스트를 떼어 두었다가 앞의 것이 사라진 뒤 차례로 보여 준다.
+   (만든 쪽의 remove 타이머는 떼어 둔 원본에만 걸리므로, 차례가 오면 복제본을 붙이고 여기서 직접 지운다.) */
+(()=>{
+ 'use strict';
+ const SHOW_MS=2200,GAP_MS=160,MAX=4;
+ const queue=[];let current=null,timer=0;
+ const live=()=>current&&current.isConnected;
+ function next(){
+  clearTimeout(timer);current=null;
+  const n=queue.shift();if(!n)return;
+  const t=n.cloneNode(true);t.dataset.toastQueued='1';current=t;
+  document.body.append(t);
+  timer=setTimeout(()=>{t.remove();setTimeout(next,GAP_MS)},SHOW_MS);
+ }
+ function seen(t){
+  if(t.dataset.toastQueued)return;
+  if(!live()){current=t;return}
+  if(t===current)return;
+  t.remove();
+  if(queue.length<MAX&&!queue.some(q=>q.textContent===t.textContent)&&current.textContent!==t.textContent)queue.push(t);
+ }
+ new MutationObserver(list=>{
+  for(const m of list){
+   for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains('stdToast'))seen(n);
+   for(const n of m.removedNodes)if(n===current&&!n.dataset.toastQueued&&queue.length){clearTimeout(timer);timer=setTimeout(next,GAP_MS)}
+  }
+ }).observe(document.body,{childList:true});
+})();

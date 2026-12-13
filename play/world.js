@@ -109,7 +109,7 @@ const worldJourney=(()=>{
  let dirty=false,titleIntent=null,pending=0;
  const notice=()=>sessionOnly&&ledger.pending?'단계와 칭호 임시 보관 · 단계 선택에서 저장을 다시 시도합니다.':sessionOnly?'기기 기록을 안전하게 저장하지 못했어요. 이번 변경은 이 창에서만 유지됩니다. 단계 선택을 열면 다시 시도합니다.'
   :pending?'진행과 칭호를 저장하고 있어요. 잠시 창을 닫지 마세요.'
-  :(!locks?.request?'동시 저장 충돌을 피하려면 한 창에서만 플레이하세요. ':'')+'단계와 칭호는 이 기기에 저장됩니다. 영웅과 장보기 기록은 각 메뉴에서 확인하세요. 진행 중인 한 판은 새로고침하면 종료됩니다.';
+  :(!locks?.request?'동시 저장 충돌을 피하려면 한 창에서만 플레이하세요. ':'')+'단계와 칭호는 이 기기에 저장됩니다. 영웅과 뽑기 기록은 각 메뉴에서 확인하세요. 진행 중인 한 판은 새로고침하면 종료됩니다.';
  const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)};
  const ledger=locks?.request&&typeof recoverableLedger==='function'?recoverableLedger(storage,key,decodeProgress):storage;
  function snapshot(){return decodeProgress(ledger.getItem(key))}

@@ -555,4 +555,22 @@
   background: color-mix(in srgb, var(--ui-walnut) 45%, #b9b0a2) !important;
  }
  html body #settingsSheet .settingsGrid .auraSwitch[data-on=true] .prefsState { background: linear-gradient(180deg, var(--ui-jade-hi), var(--ui-jade)) !important }
+
+ /* ═════════════ 2차 검수 (2026-12-14, review-2.md) ═════════════ */
+ /* 영웅 승급 조건: 글자 ✔/✖ 대신 키트 체크·X 아이콘 */
+ html body .stdGradeNeed li::before {
+  content: "" !important; display: inline-block !important; width: 14px !important; height: 14px !important; margin-right: 5px !important; vertical-align: -2px !important;
+  background: var(--ui-jade) !important; -webkit-mask: var(--ui-i-check) center/contain no-repeat !important; mask: var(--ui-i-check) center/contain no-repeat !important;
+ }
+ html body .stdGradeNeed li[data-ok="0"]::before { background: var(--ui-wine) !important; -webkit-mask: var(--ui-i-close) center/contain no-repeat !important; mask: var(--ui-i-close) center/contain no-repeat !important }
+ /* 뽑기 결과(가로 낮은 화면): 탭을 잠시 접고 카드를 줄여 이름까지 한 화면에 */
+ @media (orientation: landscape) and (max-height: 430px) {
+  html body #collectionLab:has(.drawResult) .labNav { display: none !important }
+  html body #collectionLab .drawResult h3 { margin: 2px 0 4px !important }
+  html body #collectionLab .drawResult .collectionResults:has(> .collectionCard:only-child) { zoom: .8 }
+ }
+ @media (orientation: landscape) and (max-height: 340px) {
+  html body #collectionLab .drawResult .collectionResults:has(> .collectionCard:only-child) { zoom: .62 }
+ }
+
 }

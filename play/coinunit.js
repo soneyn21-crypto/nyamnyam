@@ -17,16 +17,28 @@
   if(t!==o)node.data=t;
   seen.set(node,node.data);
  };
+ // 2026-12-14: 화면 글과 같은 단위를 보조 기술(aria-description·aria-label·title)에도 쓴다.
+ const ATTRS=['aria-description','aria-label','title'];
+ const fixAttr=(el,a)=>{
+  const v=el.getAttribute(a);
+  if(!v||!/\d\s?코인|코인 \d/.test(v)||el.closest('[data-no-coinunit]'))return;
+  const t=conv(v);if(t!==v)el.setAttribute(a,t);
+ };
+ const fixAttrs=root=>{
+  for(const a of ATTRS)if(root.hasAttribute(a))fixAttr(root,a);
+  for(const el of root.querySelectorAll('[aria-description],[aria-label],[title]'))for(const a of ATTRS)if(el.hasAttribute(a))fixAttr(el,a);
+ };
  const walk=root=>{
   if(root.nodeType===3){fix(root);return}
   if(root.nodeType!==1)return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
   while((n=w.nextNode()))fix(n);
+  fixAttrs(root);
  };
  const start=()=>{
   walk(document.body);
-  new MutationObserver(list=>{for(const m of list){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk)}})
-   .observe(document.body,{subtree:true,childList:true,characterData:true});
+  new MutationObserver(list=>{for(const m of list){if(m.type==='characterData')fix(m.target);else if(m.type==='attributes')fixAttr(m.target,m.attributeName);else m.addedNodes.forEach(walk)}})
+   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
  };
  window.stdCoinUnit={K,f,conv};
  document.body?start():addEventListener('DOMContentLoaded',start);

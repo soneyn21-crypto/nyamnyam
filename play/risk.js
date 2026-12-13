@@ -62,7 +62,7 @@
    const gained=[];
    const m=dlg.textContent.match(/장보기 토큰 \+(\d+)/);if(m)gained.push(['토큰','+'+m[1]]);
    try{if(player.chef&&player.time>=30&&player.cooks>=1&&heroGrowth.st.enabled)gained.push(['영웅 EXP',won?'+30':'+10'])}catch{}
-   for(const p of dlg.querySelectorAll('p.small'))if(/장보기 토큰/.test(p.textContent))p.classList.add('stdHidden');
+   for(const p of dlg.querySelectorAll('p.small'))if(/(장보기|뽑기) 토큰/.test(p.textContent))p.classList.add('stdHidden');
    gained.push(['미션','+1']);
    gained.push([newBest?'신기록':'웨이브',String(wave)]);
    const box=document.createElement('div');box.className='stdGains'+(won?' won':'');

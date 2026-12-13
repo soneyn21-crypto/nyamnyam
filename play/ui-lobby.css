@@ -82,7 +82,7 @@ html body #homeScreen #welcome #expandGame { --lob-ico: var(--ui-i-menu) !import
 }
 /* 세로: 로고를 위쪽 1/3, 버튼을 아래쪽에 */
 @media (orientation: portrait) {
- html body #homeScreen:has(#welcome:not([hidden])) { background-position: 28% center !important; display: block !important }
+ html body #homeScreen:not([hidden]):has(#welcome:not([hidden])) { background-position: 28% center !important; display: block !important }
  html body #homeScreen:has(#welcome:not([hidden])) > div {
   position: absolute !important; inset: 0 !important; transform: none !important; width: auto !important; max-width: none !important; margin: 0 !important;
   display: flex !important; flex-direction: column !important; justify-content: space-between !important; align-items: stretch !important;
@@ -801,6 +801,21 @@ html body dialog.filmScreen button.filmSkip {
  html body #worldSheet #worldLevels .stageNode[data-boss] .stageNum { width: 44px !important; height: 44px !important }
  html body #worldSheet #worldLevels::before { top: calc(8px + 20px - 2px) !important; height: calc(74px + 6px - 1px) !important; border-width: 4px !important }
  html body #worldSheet #worldLevels .stageStars i { width: 12px !important; height: 12px !important }
+}
+
+
+/* ═════════════ 2차 검수 (2026-12-14, review-2.md) ═════════════ */
+/* 가로 휴대폰(568×320 ~ 915×412): 모드 버튼 세 개를 한 줄로(솔로가 가장 넓게) → 전투 선택 창이 스크롤 없이 들어간다 */
+@media (orientation: landscape) and (max-height: 430px) {
+ html body #startSheet #battleSetup .choices { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) !important }
+ html body #startSheet #battleSetup .choices > #soloStart { grid-column: auto !important; font-size: 18px !important; min-height: 46px !important }
+ html body #startSheet #battleSetup .choices > button { font-size: 15px !important; padding-inline: 6px !important; gap: 5px !important }
+}
+/* 영상·보스 등장 건너뛰기: 글자 ▶▶ 대신 키트 화살표 */
+html body dialog.filmScreen button.filmSkip { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important }
+html body dialog.filmScreen button.filmSkip::after {
+ content: "" !important; width: 16px; height: 16px; flex: none; background: currentColor;
+ -webkit-mask: var(--ui-i-speed) center/contain no-repeat; mask: var(--ui-i-speed) center/contain no-repeat;
 }
 
 } /* @layer nyamScreen */

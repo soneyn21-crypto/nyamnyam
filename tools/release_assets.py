@@ -52,7 +52,8 @@ def parse(html):
         raise ValueError(f'boot and header build labels disagree: {refs.labels}')
     lab, release, patch = refs.labels[0]
     build = f'{lab}-r{release}-play-s{patch}'
-    if refs.files.get('install.js') != 'install.js?v='+build:
+    # A cache-busting suffix (install.js?v=<build>-<tag>) is allowed; the build part must match the labels.
+    if not re.fullmatch(re.escape('install.js?v='+build)+r'(?:-[\w.-]+)?', refs.files.get('install.js') or ''):
         raise ValueError(f'update script does not match {build}')
     # These optional scripts are added dynamically before the template is run.
     loader = re.findall(r"const extra=\[('[a-z]+'(?:,'[a-z]+')*)\]\.map\(name=>\{\s*"

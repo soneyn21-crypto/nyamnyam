@@ -39,7 +39,9 @@ def verify(page, url, lab):
             page.locator('#dialog .options button').first.tap()
             assert page.evaluate('!modal')
             page.evaluate("id=>{player.board[0]=makeUnit(dish(id),3,0);selected=0;$('inspect').onclick()}",recipe_id)
-            assert '재료 미리보기' in page.inner_text('#dialog')
+            # 12-14 cooking-mon detail card: the unit card always shows the art (borrowed G-form art when the
+            # recipe has none) plus a chip for every ingredient, instead of the old '재료 미리보기' strip.
+            assert page.evaluate("""id=>{const t=$('dialog').innerText;return modal&&dish(id).need.every(i=>t.includes(M[i][0]))}""",recipe_id), recipe_id
             page.evaluate('close()')
         print(f'lab={lab}, {width}x{height}, ex45–48 OK', flush=True)
 
