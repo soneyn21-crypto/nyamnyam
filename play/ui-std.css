@@ -175,3 +175,40 @@ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp[data-ready="1"] *{color
 html body #heroPanel .heroPortrait>.stdGrade{height:0;align-self:center;overflow:visible}
 html body #heroPanel .heroPortrait>.stdGrade>.stdGradeStars{min-height:32px!important;padding:2px 9px!important}
 html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp{flex-direction:row!important;gap:5px;min-height:34px!important}
+
+/* 상점: 맵 스킨 카드 그림 (원화 도착 전 실제 전장 그림 + 테마 조명) */
+.stdMapArt{position:relative;display:block;width:100%;height:100%;min-height:84px;border-radius:10px;overflow:hidden;background:linear-gradient(var(--l),var(--s)),url(field-edge.webp) center/cover;box-shadow:inset 0 0 0 1px rgba(73,55,45,.25)}
+.stdMapArt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(20,12,8,.35))}
+.stdMapArt i{position:absolute;bottom:6px;width:16px;height:16px;border-radius:50%;border:2px solid #F3E8D5;z-index:1;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.stdMapArt i:nth-of-type(1){left:8px}.stdMapArt i:nth-of-type(2){left:28px}.stdMapArt i:nth-of-type(3){left:48px}.stdMapArt i:nth-of-type(4){left:68px}
+html body #store.stdShop article.stdCard .stdArt:has(.stdMapArt){padding:0!important}
+/* 데미지 스킨 견본 */
+.stdDmgArt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;min-height:84px;border-radius:10px;background:radial-gradient(circle at 50% 60%,#5b4a3a,#2a1e17)}
+.stdDmgArt i{font:normal 22px/1 Kitchen,sans-serif;font-style:normal;color:#fff9df;-webkit-text-stroke:2.5px #372010;paint-order:stroke fill;text-shadow:0 1px 2px #281809}
+.stdDmgArt i.emph{font-size:30px;color:#ffda55}
+/* 데미지 스킨: 전투(#field .hitLoss)와 견본(.stdDmgArt i)에 같은 규칙 */
+body[data-dmg-skin="dmg-market"] #field .hitLoss,.stdDmgArt[data-skin="market"] i{color:#3a2a10!important;-webkit-text-stroke:0!important;background:#ffe066;padding:1px 5px;border-radius:4px;box-shadow:0 2px 0 #b8901f;text-shadow:none!important;rotate:-4deg}
+body[data-dmg-skin="dmg-market"] #field .hitLoss.emph,.stdDmgArt[data-skin="market"] i.emph{background:#ff7a59;color:#fff!important;box-shadow:0 2px 0 #9b3b23}
+body[data-dmg-skin="dmg-stall"] #field .hitLoss,.stdDmgArt[data-skin="stall"] i{color:#ffd27a!important;-webkit-text-stroke:2.5px #6b1d07!important;text-shadow:0 0 6px #ff6a00,0 0 12px #ff3d00!important}
+body[data-dmg-skin="dmg-stall"] #field .hitLoss.emph,.stdDmgArt[data-skin="stall"] i.emph{color:#fff1b8!important;text-shadow:0 0 8px #ff8a00,0 0 18px #ff3d00,0 -6px 10px #ffb300!important}
+body[data-dmg-skin="dmg-gold"] #field .hitLoss,.stdDmgArt[data-skin="gold"] i{color:#f6d77a!important;-webkit-text-stroke:2.5px #4a2c08!important;text-shadow:0 1px 0 #fff3c2,0 2px 3px #281809!important}
+body[data-dmg-skin="dmg-gold"] #field .hitLoss.emph,.stdDmgArt[data-skin="gold"] i.emph{color:#ffe9a6!important;text-shadow:0 0 10px rgba(255,214,102,.9),0 2px 3px #281809!important}
+body[data-dmg-skin="dmg-choco"] #field .hitLoss,.stdDmgArt[data-skin="choco"] i{color:#7b4a2a!important;-webkit-text-stroke:2.5px #f7e1c6!important;text-shadow:0 2px 0 #3b2114!important}
+body[data-dmg-skin="dmg-choco"] #field .hitLoss.emph,.stdDmgArt[data-skin="choco"] i.emph{color:#ff8fab!important;-webkit-text-stroke:2.5px #5a2e1b!important}
+body[data-dmg-skin="dmg-frost"] #field .hitLoss,.stdDmgArt[data-skin="frost"] i{color:#e8fbff!important;-webkit-text-stroke:2.5px #1f5a78!important;text-shadow:0 0 6px #8fe3ff,0 0 12px #4cc3ff!important}
+body[data-dmg-skin="dmg-frost"] #field .hitLoss.emph,.stdDmgArt[data-skin="frost"] i.emph{color:#ffffff!important;text-shadow:0 0 10px #bff1ff,0 0 20px #4cc3ff!important}
+body[data-dmg-skin="dmg-ink"] #field .hitLoss,.stdDmgArt[data-skin="ink"] i{color:#1b1612!important;-webkit-text-stroke:2px #f3e8d5!important;text-shadow:2px 2px 3px rgba(0,0,0,.45),-1px 0 4px rgba(0,0,0,.3)!important;letter-spacing:-1px}
+body[data-dmg-skin="dmg-ink"] #field .hitLoss.emph,.stdDmgArt[data-skin="ink"] i.emph{color:#8a1c1c!important}
+/* 테마 패널: 미보유 맵 스킨 표시 */
+#themeList button[data-locked="true"]{opacity:.72}
+#themeList button[data-locked="true"]::after{content:"상점";margin-left:6px;padding:1px 6px;border-radius:999px;background:#793D46;color:#F3E8D5;font-size:11px}
+#store.stdShop .stdBadge.new{background:#793D46;color:#F3E8D5}
+.stdMapArt::before{content:"";position:absolute;inset:0;background:linear-gradient(150deg,var(--g) 0%,transparent 55%,var(--w) 100%);mix-blend-mode:color;opacity:.75}
+.stdMapArt::after{background:linear-gradient(180deg,color-mix(in srgb,var(--b) 30%,transparent) 0%,transparent 40%,rgba(20,12,8,.45))}
+.stdMapArt::before{background:linear-gradient(160deg,var(--g) 0%,var(--b) 50%,var(--w) 100%);mix-blend-mode:soft-light;opacity:1}
+.stdMapArt{background:linear-gradient(var(--s),var(--s)),url(field-edge.webp) center/cover}
+.stdMapArt>b{position:absolute;inset:0;background:linear-gradient(160deg,var(--g),var(--w));mix-blend-mode:color;opacity:.55}
+html body #store.stdShop #shelf .stdChips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:-10px;z-index:3;margin:-10px -10px 0;padding:8px 10px;background:#F3E8D5;border-bottom:1px solid #D2BF9C}
+html body #store.stdShop #shelf .stdChips button{min-height:34px!important;padding:0 14px!important;border-radius:999px!important;background:#FFFBF2!important;background-image:none!important;color:#49372D!important;border:1px solid #BCA57E!important;font:700 14px/1 Kitchen,sans-serif!important;box-shadow:none!important;width:auto!important}
+html body #store.stdShop #shelf .stdChips button[aria-pressed="true"]{background:#314B40!important;color:#F3E8D5!important;border-color:#314B40!important}
+html body #store.stdShop .stdCoin{min-width:max-content!important;padding:2px 5px 2px 12px!important}html body #store.stdShop .stdCoin b{flex:none!important}

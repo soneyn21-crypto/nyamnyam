@@ -10,7 +10,11 @@
   ['gastro','가스트로노미','허브와 세이지','#E8EDDF','#3A4036','#23554C','#6E3D59','#A39D76','#d7fbd52b','#11403440'],
   ['tuscany','토스카나','테라코타 석양','#FBE6CB','#5A3325','#465532','#923E2B','#C08E5A','#ffc98333','#9b402d47'],
   ['ivory','미슐랭 아이보리','진주빛 아침','#FFFAED','#494338','#385151','#744253','#B8AD98','#fffdf02e','#695e4d1c'],
-  ['monte','몬테카를로','에메랄드와 버건디','#F2E5CC','#422936','#164E42','#782539','#BF985B','#8cded01c','#42153155']
+  ['monte','몬테카를로','에메랄드와 버건디','#F2E5CC','#422936','#164E42','#782539','#BF985B','#8cded01c','#42153155'],
+  ['market','전통시장','장터의 아침 햇살','#F6EAD3','#4A3524','#2F5A3A','#9A3B2A','#C49A50','#ffd99a33','#6b3a1a40'],
+  ['stall','포장마차','주황 등불 밤거리','#F5E4D0','#3E2620','#2B4A45','#A8322E','#D08A3C','#ff8a4a30','#2a0f1460'],
+  ['dessert','디저트 카페','딸기 크림 오후','#FFF0F0','#5A3B3F','#4F7A6E','#B0546A','#D4A97A','#ffd6e630','#7a3a5530'],
+  ['street','세계 음식 거리','네온 없는 저녁 시장','#F1EAD9','#3D3340','#2E5E66','#8E3B5E','#C7A15E','#9ad8ff26','#2a1f4a4a']
  ].map(([id,name,description,cream,wood,green,wine,brass,light,shade])=>
     Object.freeze({id,name,description,cream,wood,green,wine,brass,light,shade}));
  const find=id=>manifest.find(t=>t.id===id)||manifest[0];
@@ -25,6 +29,20 @@
  }
  let equipped=read();
  paint(document.body,equipped);
+ // 2026-12-13: 맵 스킨은 상점 상품. 기본(하우스)과 이미 적용해 둔 테마는 계속 쓸 수 있고, 나머지는 구매 후 적용.
+ const owned=new Set([base,equipped.map.id,equipped.ui.id]);
+ let saved=equipped;
+ const persist=v=>{try{localStorage.setItem(key,JSON.stringify({ui:v.ui.id,map:v.map.id}));return true}catch{return false}};
+ window.restTheme={
+  list:()=>manifest.slice(),
+  find,
+  own:id=>{owned.add(find(id).id)},
+  owns:id=>owned.has(id),
+  current:()=>saved.map.id,
+  preview(id){const t=id?find(id):saved.map;paint(document.body,{ui:t,map:t})},
+  apply(id){const t=find(id||base);if(!owned.has(t.id))return false;saved=equipped={ui:t,map:t};persist(equipped);paint(document.body,equipped);return true},
+  restore(){paint(document.body,saved)}
+ };
  const store=document.getElementById('store');
  const panel=document.createElement('dialog');
  panel.id='terrace';panel.setAttribute('aria-labelledby','terraceTitle');
@@ -37,7 +55,7 @@
  <div class="themeChoices">
  <label>변경 범위<select id="themeScope"><option value="both">전장 + 화면</option><option value="map">전장 조명만</option><option value="ui">화면 색상만</option></select></label>
  <div id="themeList"></div>
- <p>무료 색상 시안 · 기존 맵 경로와 능력치는 그대로예요. 원화 스킨은 포함되지 않아요.</p>
+ <p>보유한 맵 스킨만 적용돼요 · 기존 맵 경로와 능력치는 그대로예요.</p>
  </div></div>
  <div id="themeStatus" role="status"></div>
  <footer><button id="themeReset">기본 복원</button><button id="themeWear">적용하기</button></footer>`;
@@ -59,9 +77,10 @@
    const t=button.dataset.theme;
    button.setAttribute('aria-pressed',String((scope==='map'||draft.ui.id===t)&&(scope==='ui'||draft.map.id===t)));
   }
-  const changed=draft.ui!==equipped.ui||draft.map!==equipped.map;
-  get('themeWear').disabled=!changed;
-  get('themeStatus').textContent=(changed?'미리보기':'적용 중')+' · 전장 '+draft.map.name+' / 화면 '+draft.ui.name;
+  const changed=draft.ui!==equipped.ui||draft.map!==equipped.map,locked=!owned.has(draft.ui.id)||!owned.has(draft.map.id);
+  for(const button of get('themeList').children)button.dataset.locked=String(!owned.has(button.dataset.theme));
+  get('themeWear').disabled=!changed||locked;
+  get('themeStatus').textContent=locked?'미리보기 · 상점 스킨 탭에서 구매하면 적용할 수 있어요':(changed?'미리보기':'적용 중')+' · 전장 '+draft.map.name+' / 화면 '+draft.ui.name;
  }
  for(const theme of manifest){
   const b=document.createElement('button');
@@ -89,7 +108,8 @@
   let persisted=true;
   try{localStorage.setItem(key,JSON.stringify({ui:draft.ui.id,map:draft.map.id}))}
   catch{persisted=false}
-  equipped={...draft};paint(document.body,equipped);
+  if(!owned.has(draft.ui.id)||!owned.has(draft.map.id))return;
+  saved=equipped={...draft};paint(document.body,equipped);
   panel.close();
   document.getElementById('shopStatus').textContent='전장 '+equipped.map.name+' · 화면 '+equipped.ui.name+
    (persisted?' 적용 완료':' · 저장 제한으로 이번 실행에만 적용');

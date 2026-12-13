@@ -13,6 +13,28 @@
   cosmeticCSS.textContent=frames.map(([id,name,color])=>'body[data-cards-skin="'+id+'"] #slots .slot{outline:2px solid '+color+';outline-offset:-3px;box-shadow:inset 0 0 8px '+color+'88!important}').join('\n');
   document.head.append(cosmeticCSS);
   const credits={gold:500,cash:300},currencyName={gold:'골드',cash:'캐시'},owned=new Set(),equipped={};
+  // ── 2026-12-13 대표 지시: 실제 판매 상품 — 맵 스킨 10종 · 데미지 스킨 6종 · 신화 세트(원화 제작 중)
+  const RT=window.restTheme;
+  const MAP_PRICE={champagne:600,paris:700,gastro:700,tuscany:600,ivory:800,monte:1200,market:600,stall:800,dessert:700,street:900};
+  if(RT)for(const t of RT.list()){
+    if(t.id==='house')continue;
+    const art='<span class="stdMapArt" aria-hidden="true" style="--l:'+t.light+';--s:'+t.shade+';--g:'+t.green+';--w:'+t.wine+';--b:'+t.brass+'"><b></b><i style="background:'+t.green+'"></i><i style="background:'+t.cream+'"></i><i style="background:'+t.wine+'"></i><i style="background:'+t.brass+'"></i></span>';
+    items.push({id:'map-'+t.id,themeId:t.id,group:'restMap',category:'theme',kind:'map',currency:'cash',price:MAP_PRICE[t.id]||700,name:t.name+' 맵',art,
+      detail:t.description+' · 전장 조명과 화면 색상을 함께 바꿔요. 적 이동 경로와 능력치는 그대로예요.'});
+    if(RT.owns(t.id)){owned.add('map-'+t.id);if(RT.current()===t.id)equipped.restMap='map-'+t.id}
+  }
+  const DMG=[['market','시장 가격표',300,'노란 가격표에 찍히는 피해 숫자'],['stall','포장마차 불꽃',400,'주황 불꽃이 피어오르는 숫자'],['gold','레스토랑 금빛',600,'금박 테두리의 고급 숫자'],
+    ['choco','초콜릿',400,'달콤한 초콜릿 글씨'],['frost','빙결',500,'얼음 결정처럼 반짝이는 숫자'],['ink','동양 먹물',500,'붓으로 찍은 먹물 숫자']];
+  for(const [id,name,price,desc] of DMG)items.push({id:'dmg-'+id,group:'dmg',category:'skill',kind:'dmg',currency:'cash',price,name:name+' 데미지',
+    art:'<span class="stdDmgArt" data-skin="'+id+'" aria-hidden="true"><i>1,280</i><i class="emph">3,950</i></span>',
+    detail:desc+' · 내가 주는 피해 숫자의 모양만 바뀌고 피해량은 그대로예요.'});
+  const afterOwn=item=>{if(item.themeId)RT?.own(item.themeId)};
+  new MutationObserver(()=>{
+    const v=document.body.dataset.restMapSkin||'',item=items.find(i=>i.id===v);
+    if(!RT)return;
+    if(!v){if(!equipped.restMap)RT.apply('house');else RT.restore();return}
+    if(item&&equipped.restMap===v&&RT.owns(item.themeId))RT.apply(item.themeId);else if(item)RT.preview(item.themeId);
+  }).observe(document.body,{attributes:true,attributeFilter:['data-rest-map-skin']});
   let tab='gold',pending=null,preview=null;
   function endPreview(){if(!preview)return;document.body.dataset[preview.group+'Skin']=equipped[preview.group]||'';preview=null;}
   function tryPreview(item){endPreview();preview=item;document.body.dataset[item.group+'Skin']=item.id;status(item.name+' 무료 미리 착용 · 구매하지 않아도 확인할 수 있어요.');renderShop();}
@@ -26,7 +48,7 @@
   const guideGroups={diamonds:'money',starter:'bundle',growth:'bundle',honey:'utility',pass:'utility',
     unitSkin:'hero',mapSkin:'theme',damageSkin:'skill',basketSkin:'theme',rankSkin:'skill',mythic:'hero',
     adfree:'utility',speed:'utility',preset:'utility',vip:'utility',gift:'gift',event:'bundle'};
-  for(const i of items)i.category=i.group==='tool'?'tool':'theme';
+  for(const i of items)i.category=i.category||(i.group==='tool'?'tool':'theme');
   function guideItems(){
     const guide=collectionLab.catalog.map(p=>({
       id:'guide-'+p.id,name:p.name,category:guideGroups[p.id]||'bundle',
@@ -37,7 +59,9 @@
     return [
       {id:'freeTokens',name:'장보기 토큰 20개',detail:collectionLab.state.usedFree?'이미 받은 보상이에요.':'무료 1회 · 장보기에서 직접 받으세요.',
         category:'free',action:collectionLab.state.usedFree?null:'collectionOpen'},
-      ...guide,
+      {id:'mythic-curry',name:'신화 세트 · 카레드래곤',category:'hero',soon:true,
+        detail:'카레드래곤·카레와이번·카레드레이크 신화 스킨 3종 + 전용 레시피 지급 + 신수 용염형 데미지 스킨. 원화 제작 중이에요 · 찜해 두면 출시 때 바로 찾을 수 있어요.'},
+      ...guide.filter(g=>!['guide-mapSkin','guide-damageSkin','guide-mythic'].includes(g.id)),
       {id:'accessories',name:'날개·탈것·펫',category:'accessory',detail:'외형 컬렉션 준비 중 · 현재 판매하지 않아요.'}
     ];
   }
@@ -200,7 +224,7 @@
         el('confirmCost').textContent=money(item.price,currency)+' 사용 · 구매 후 '+money(credits[currency]-item.price,currency);
         const purchase=wear=>{
           if(!el('store').open||!el('buySheet').open||pending!==request||owned.has(item.id)||!items.includes(item)||credits[currency]<item.price)return;
-          credits[currency]-=item.price;owned.add(item.id);pending=null;
+          credits[currency]-=item.price;owned.add(item.id);afterOwn(item);pending=null;
           if(wear){equipped[item.group]=item.id;document.body.dataset[item.group+'Skin']=item.id}
           el('buySheet').close();renderShop();status(item.name+(wear?' 구매와 장착을 완료했어요.':' 구매 완료. 장착을 눌러 적용하세요.'));
         };
@@ -242,8 +266,8 @@
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
   const SECTIONS=[['featured','추천'],['skin','스킨'],['bundle','패키지'],['utility','편의'],['money','재화'],['free','무료']];
-  const HOT=['guide-speed','garden','honey','guide-mapSkin','guide-damageSkin','guide-starter','freeTokens','pan'];
-  let section='featured';
+  const HOT=['map-monte','dmg-gold','mythic-curry','map-stall','guide-speed','dmg-frost','honey','freeTokens'];
+  let section='featured',skinKind='all',pendingChips=null;
   const store=el('store');store.classList.add('stdShop');
   const head=store.querySelector('.sheetHead');head.querySelector('h2').textContent='상점';
   const closeBtn=head.querySelector('form button');if(closeBtn){closeBtn.textContent='✕';closeBtn.setAttribute('aria-label','상점 닫기')}
@@ -284,7 +308,7 @@
     el('confirmCost').textContent=money(item.price,currency)+' 사용 · 구매 후 '+money(credits[currency]-item.price,currency);
     const purchase=wear=>{
       if(!store.open||!el('buySheet').open||pending!==request||owned.has(item.id)||credits[currency]<item.price)return;
-      credits[currency]-=item.price;owned.add(item.id);pending=null;
+      credits[currency]-=item.price;owned.add(item.id);afterOwn(item);pending=null;
       if(wear){equipped[item.group]=item.id;document.body.dataset[item.group+'Skin']=item.id}
       el('buySheet').close();if(detail.open)detail.close();renderShop();status(item.name+(wear?' 구매하고 장착했어요.':' 구매했어요. 장착을 누르면 적용돼요.'));
     };
@@ -294,12 +318,14 @@
   function priceLabel(item){
     if(item.currency){const active=equipped[item.group]===item.id,have=owned.has(item.id);return active?'장착 해제':have?'장착':money(item.price,item.currency)}
     if(item.id==='freeTokens')return item.action?'받기':'받음';
+    if(item.soon)return '찜하기';
     return item.action?'열기':'준비 중';
   }
   function badgeOf(item){
     if(item.currency&&equipped[item.group]===item.id)return ['장착 중','on'];
     if(item.currency&&owned.has(item.id))return ['보유','own'];
     if(item.category==='free')return ['무료','free'];
+    if(item.soon)return ['출시 예정','new'];
     if(!item.currency&&!item.action)return ['준비 중','soon'];
     if(HOT.includes(item.id))return ['인기','hot'];
     return null;
@@ -319,7 +345,7 @@
     detail.insertBefore(row,detail.lastElementChild);
   };
   // 전용 상품 그림이 오기 전까지 기존 승인 아이콘(actions.webp 4×4, tools.webp 2×2)으로 상품별 구분
-  const GUIDE_ART={'guide-diamonds':['a',0,0],'guide-starter':['a',1,2],'guide-growth':['a',1,1],'guide-honey':['a',2,0],'guide-pass':['a',3,0],'guide-unitSkin':['a',1,0],'guide-mapSkin':['t',0,0],'guide-damageSkin':['a',2,3],'guide-basketSkin':['a',1,1],'guide-rankSkin':['t',0,1],'guide-mythic':['a',1,2],'guide-adfree':['a',3,1],'guide-speed':['a',0,1],'guide-preset':['a',3,3],'guide-vip':['a',2,0],'guide-gift':['a',0,2],'guide-event':['a',1,3],'accessories':['a',2,2],'freeTokens':['a',2,0]};
+  const GUIDE_ART={'guide-diamonds':['a',0,0],'guide-starter':['a',1,2],'guide-growth':['a',1,1],'guide-honey':['a',2,0],'guide-pass':['a',3,0],'guide-unitSkin':['a',1,0],'guide-mapSkin':['t',0,0],'guide-damageSkin':['a',2,3],'guide-basketSkin':['a',1,1],'guide-rankSkin':['t',0,1],'guide-mythic':['a',1,2],'mythic-curry':['t',1,1],'guide-adfree':['a',3,1],'guide-speed':['a',0,1],'guide-preset':['a',3,3],'guide-vip':['a',2,0],'guide-gift':['a',0,2],'guide-event':['a',1,3],'accessories':['a',2,2],'freeTokens':['a',2,0]};
   function guideArt(id){const g=GUIDE_ART[id]||['t',0,0];const [sheet,c,r]=g;const n=sheet==='a'?4:2,f=sheet==='a'?'actions.webp':'tools.webp',step=100/(n-1);
     return '<span class="stdGuideArt" aria-hidden="true" style="background-image:url('+f+');background-size:'+(n*100)+'% '+(n*100)+'%;background-position:'+(c*step)+'% '+(r*step)+'%"></span>'}
   renderShop=function(){
@@ -329,6 +355,16 @@
     const all=[...items,...guideItems()];
     const q=search.value.trim().toLocaleLowerCase();
     let list=section==='featured'?HOT.map(id=>all.find(x=>x.id===id)).filter(Boolean):all.filter(x=>sectionOf(x)===section);
+    if(section==='skin'){
+      const kindOf=x=>x.kind||(x.group==='cards'?'cards':x.group==='tool'?'tool':x.group==='field'?'map':x.soon?'soon':'etc');
+      const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','스킨 종류');
+      for(const [k,n] of [['all','전체'],['map','맵'],['dmg','데미지'],['cards','재료 카드'],['tool','조리 도구'],['soon','출시 예정']]){
+        const c=document.createElement('button');c.type='button';c.textContent=n;c.setAttribute('aria-pressed',String(skinKind===k));
+        c.onclick=()=>{if(pending)return;endPreview();skinKind=k;renderShop();el('shelf').scrollTop=0};chips.append(c);
+      }
+      pendingChips=chips;
+      if(skinKind!=='all')list=list.filter(x=>kindOf(x)===skinKind||(skinKind==='soon'&&!x.currency&&!x.action));
+    }
     if(!filters.hidden&&browsing())list=all.filter(item=>{
       if(wishesOnly&&!wishes.has(item.id))return false;
       if(category.value==='owned'&&!owned.has(item.id))return false;
@@ -337,6 +373,7 @@
       return [item.name,item.detail,categoryNames[item.category]].join(' ').toLocaleLowerCase().includes(q);
     });
     wishesButton.textContent='찜 '+wishes.size;wishesButton.setAttribute('aria-pressed',String(wishesOnly));
+    if(pendingChips&&section==='skin')shelf.append(pendingChips);pendingChips=null;
     if(!list.length){const e=document.createElement('p');e.className='shopEmpty';e.textContent='곧 새 상품이 들어와요.';shelf.append(e)}
     for(const item of list){
       const card=document.createElement('article');card.className='stdCard';

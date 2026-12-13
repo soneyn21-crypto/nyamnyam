@@ -1,4 +1,5 @@
 """Compare all lighting presets to an unmodified layout, including trial garden."""
+len_themes=11
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright
@@ -32,6 +33,7 @@ with sync_playwright() as pw:
               })]);
           };
           for(let i=0;i<=10;i++)expected.set(i,sample(i));
+          for(const t of restTheme.list())restTheme.own(t.id);
           for(const option of $('themeList').children){
             $('shopOpen').click();$('themeOpen').click();option.click();
             if($('themeWear').disabled)$('themeCancel').click();else $('themeWear').click();
@@ -43,7 +45,7 @@ with sync_playwright() as pw:
           }
           return paints.size;
         }""")
-        assert result==7,(size,result)
+        assert result==len_themes,(size,result)
         print(size,'7 palettes x 11 maps unchanged',flush=True)
     page.route('**/themes.js*',lambda req:req.abort())
     page.route('**/restaurant.css*',lambda req:req.abort())

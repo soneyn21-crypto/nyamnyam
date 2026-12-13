@@ -27,12 +27,12 @@ with sync_playwright() as pw:
     for w,h in [(844,390),(568,320),(915,412)]:
         p.set_viewport_size(dict(width=w,height=h))
         p.tap('#themeOpen')
-        assert p.locator('#themeList button').count()==7
-        for i in range(7):
+        assert p.locator('#themeList button').count()==11
+        for i in range(11):
             choice=p.locator('#themeList button').nth(i)
             choice.tap()
             assert choice.get_attribute('aria-pressed')=='true'
-        assert p.evaluate("document.body.dataset.restUi==='house'&&document.querySelector('#terrace').dataset.restUi==='monte'")
+        assert p.evaluate("document.body.dataset.restUi==='house'&&document.querySelector('#terrace').dataset.restUi==='street'")
         assert p.evaluate("""()=>['#terrace','#themeList','#themeWear','#themeCancel'].every(sel=>{
           const el=document.querySelector(sel),r=el.getBoundingClientRect();
           return el.scrollWidth<=el.clientWidth+1&&r.right<=innerWidth+1&&r.left>=0
@@ -55,6 +55,7 @@ with sync_playwright() as pw:
     p.tap('#store form button')
     p.set_viewport_size(dict(width=915,height=412))
     p.tap('#shopOpen')
+    p.evaluate("restTheme.own('tuscany');restTheme.own('monte')")  # 맵 스킨은 상점 구매 후 적용
     p.tap('#themeOpen')
     p.select_option('#themeScope','map')
     p.tap('[data-theme=tuscany]')
