@@ -651,3 +651,6 @@ html body #grid .cell .food>.piece{animation:none!important}
 /* 제목줄 우측 버튼(로키 교체 등) 누를 때 위아래로 튀는 현상: 가운데 정렬을 translate로 분리하고 눌림 변형 금지 */
 html body #overlay #dialog #battleDialogTitle :is(button,.stdJokerTool),html body #overlay #dialog #battleDialogTitle :is(button,.stdJokerTool):is(:hover,:active,:focus){transform:none!important;translate:0 -50%!important;transition:filter .1s!important}
 html body #overlay #dialog #battleDialogTitle :is(button,.stdJokerTool):active{filter:brightness(.9)}
+/* 12/14 대표: 위쪽 길의 몬스터 머리가 잘림 → 필드 위쪽으로만 60px 넘쳐 보이게(좌우·아래는 그대로 자름) */
+html body #field{overflow:visible!important;clip-path:inset(-60px 0 0 0)}
+html body #field #enemies{z-index:6}
