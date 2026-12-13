@@ -109,3 +109,17 @@ html body #overlay #dialog.jokerchoice #battleDialogTitle .stdJokerTool{position
 .stdAdBtns button{min-height:46px;border-radius:12px;font:normal 17px Kitchen,sans-serif;border:1px solid #BCA57E;background:#FFFBF2;color:#49372D}
 .stdAdBtns .stdAdGet{background:#314B40;color:#F3E8D5}
 .stdAdBtns .stdAdGet:disabled{opacity:.45}
+/* 족보 임팩트 */
+#field .stdHand{position:absolute;left:50%;top:42%;z-index:14;transform:translate(-50%,-50%);pointer-events:none;text-align:center;padding:10px 26px 12px;border-radius:16px;background:#314B40f0;border:2px solid #BCA57E;color:#F3E8D5;animation:stdHandPop 1.3s cubic-bezier(.2,1.4,.4,1) forwards;white-space:nowrap}
+#field .stdHand small{display:block;font:normal clamp(14px,3.2dvh,20px) Kitchen,sans-serif;color:#F2D38A}
+#field .stdHand b{display:block;font:normal clamp(24px,7dvh,44px)/1.1 Kitchen,sans-serif}
+#field .stdHand.lv3{padding:6px 18px;background:#314B40d9;animation-duration:1.1s}
+#field .stdHand.lv3 b{font-size:clamp(18px,4.6dvh,28px)}
+#field .stdHand.lv4{background:#793D46f0;border-color:#F2D38A}
+#field .stdHand.lv5{background:#5a2a33f2;border:3px double #F2D38A;box-shadow:0 0 0 4px #F2D38A33,0 0 24px #F2D38A88;animation-duration:1.7s}
+#field .stdHand.lv6{background:#2b1d10f2;border:3px double #FFE08A;box-shadow:0 0 0 6px #FFE08A44,0 0 40px #FFE08Aaa;animation-duration:1.7s}
+#field .stdHand.lv6 b{color:#FFE08A}
+@keyframes stdHandPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+#field .stdFlashLayer{position:absolute;inset:0;z-index:13;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff6d0cc,#fff6d000 65%);animation:stdFlashA .5s ease-out forwards}
+@keyframes stdFlashA{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#field .stdHand{animation:none}}

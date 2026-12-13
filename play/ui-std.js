@@ -173,4 +173,40 @@
     wrap.querySelector('.stdAdSkip').onclick = () => end(false);
     get.onclick = () => end(true);
   };
+
+  // ── 족보 임팩트 연출 (12/11 대표 지시: 높은 패가 나오면 확실히 체감) — 전투 판정과 무관한 화면 연출만
+  const handLevel = rn => {
+    const n = String(rn || '');
+    if (/파이브 카드/.test(n)) return 6;
+    if (/스트레이트 플러시|포카드|로열/.test(n)) return 5;
+    if (/풀하우스/.test(n)) return 4;
+    if (/트리플|쓰리카드|플러시|페어 스트레이트/.test(n)) return 3;
+    return 0;
+  };
+  const LV = { 3: ['좋은 패!', 'lv3'], 4: ['대박 패!', 'lv4'], 5: ['특급 족보!', 'lv5'], 6: ['전설의 한 상!', 'lv6'] };
+  let lastBurst = 0;
+  function handBurst(rn) {
+    const lv = handLevel(rn); if (!lv) return;
+    const now = performance.now(); if (now - lastBurst < 600) return; lastBurst = now;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const field = $('field'); if (!field) return;
+    document.querySelector('.stdHand')?.remove();
+    const el = document.createElement('div');
+    el.className = 'stdHand ' + LV[lv][1]; el.setAttribute('role', 'status');
+    el.innerHTML = '<small>' + LV[lv][0] + '</small><b>' + String(rn).split(' · ')[0] + '</b>';
+    field.append(el);
+    setTimeout(() => el.remove(), lv >= 5 ? 1700 : 1300);
+    if (!reduced && lv >= 5) { const f = document.createElement('i'); f.className = 'stdFlashLayer'; field.append(f); setTimeout(() => f.remove(), 520); }
+    if (!reduced && lv >= 6) field.animate?.([{ translate: '0 0' }, { translate: '-6px 3px' }, { translate: '5px -4px' }, { translate: '-3px 2px' }, { translate: '0 0' }], { duration: 380 });
+    if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {}
+  }
+  if (typeof window.cook === 'function' && !window.cook.stdWrapped) {
+    const base = window.cook;
+    window.cook = function (s, ...rest) {
+      const res = base.call(this, s, ...rest);
+      try { if (res && typeof player !== 'undefined' && s === player && typeof tutorialActive !== 'undefined' && !tutorialActive) handBurst(res.rn); } catch {}
+      return res;
+    };
+    window.cook.stdWrapped = true;
+  }
 })();
