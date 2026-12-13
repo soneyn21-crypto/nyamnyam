@@ -63,10 +63,10 @@
 | R02 | app/ 를 최신 play 로 교체(fbqa·SW 범위·기존 저장 보존, 가로 고정→매니페스트 orientation 재확인) | ⬜ | Claude | 12/13 08:59 대표 지시 A-3. play 는 nyamnyam.play.* 저장, app 은 fbqa — 기존 app 사용자 저장 이전 방법 결정 필요 |
 | R03 | 출시 빌드에서 BETA_UNLIMITED 끄기, 모의 결제 버튼은 "준비 중" 또는 숨김 | ⬜ | Claude | 결제 없이 올리면 가짜 구매 버튼이 정책 위반 소지 |
 | R04 | 권리 장부(출시 빌드에 실제 실리는 파일만): GPT·Gemini·Arena 생성 그림, Pixabay, 루트 s/ 예전 사운드팩(play 가 ../s/ 4개 참조), ../b/ms_ 그림, 글꼴(Kitchen 등), 영상 6개 | ⬜ | Claude 정리 / 👤 모르는 출처 답변 | 출처 모르는 파일은 빼거나 교체. 예전 657건 전체를 풀 필요는 없음(출시 빌드에 들어가는 것만) |
-| R04a | 소리: 루트 ../s/ 예전 소리 12곳을 OpenGameArt CC0·CC-BY(play/audio/cc0/)로 교체, 출처 play/CREDITS-audio.md. CC-BY 3곡(Matthew Pablo)은 게임 안 크레딧 화면 필요 → 크레딧 화면 만들거나 CC0 후보로 교체 | 🔄 12/13 | 소리 스레드 | codex/sound-match 합치기는 R01 에서 |
+| R04a | 소리: 루트 ../s/ 예전 소리 12곳을 OpenGameArt CC0·CC-BY(play/audio/cc0/)로 교체, 출처 play/CREDITS-audio.md. CC-BY 3곡(Matthew Pablo)은 게임 안 크레딧 화면 필요 → 크레딧 화면 만들거나 CC0 후보로 교체 | ✅ 12/14 main ec7d45f, 기본값 전부 CC0(CC-BY는 sound-pick.html 후보만) | 소리 스레드 | sound-match 합치기 진행 중 |
 | R04b | 연출: play/juice.js + play/art/fx/kn/ 7개(Kenney CC0·Brackeys VFX CC0, 출처 play/CREDITS-art.md) | ✅ 12/13 main 6cd2b96 | 연출 스레드 | 콘솔 오류 0. Python 회귀(Playwright)는 그 환경에서 못 돌림 → R06 에서 다시 |
 | R05 | 1-1 기본 봇 승률 60% 이상(N14), 첫 가이드 1-1 끝까지 재접속 체크포인트(N28) | 🔄 | 게임 스레드 | meeting-fixes 가지가 일부 다룸 |
-| R06 | 원래 실패하는 회귀 4개 고치기(test_play_dialogs 568×320, test_pantry_goals, test_unit_lock, test_save_recovery) + 저장 안전(N29 로컬 복구·마이그레이션), 콘솔 오류 0, 568~1280 화면 깨짐 0 | ⬜ | Claude | 연쇄 점검표 회귀 7종 |
+| R06 | 원래 실패하는 회귀 고치기 — 전체 85개 중 16개가 12/13 main 에서 이미 실패(소리 스레드 집계). 확인된 것(test_play_dialogs 568×320, test_pantry_goals, test_unit_lock, test_save_recovery) + 저장 안전(N29 로컬 복구·마이그레이션), 콘솔 오류 0, 568~1280 화면 깨짐 0 | ⬜ | Claude | 연쇄 점검표 회귀 7종 |
 | R07 | 서명키 백업 확인(12/13 대표: "있을 거야, 모르겠어" — PWABuilder zip 찾는 중), 없으면 새로 만들고 assetlinks 지문 교체(아직 업로드 전이라 가능) | ⬜ | 👤 + Claude | 키는 절대 저장소·대화창에 올리지 않음 |
 | R08 | AAB 생성(PWABuilder 또는 Bubblewrap), targetSdk 최신 요구치 확인 | ⬜ | Claude 준비 / 👤 다운로드 | |
 | R09 | 스토어 등록정보(초안 docs/STORE-LISTING.md, 12/13): 앱 이름(30자)·짧은 설명(80자)·긴 설명(4000자) 한/영, 아이콘 512, 그래픽 이미지 1024×500, 휴대폰 스크린샷 2~8장(실제 게임 화면만) | ⬜ | Claude 초안 / 👤 확정 | 엄격검수표·홍보 규칙: 실제 인게임과 일치 |
