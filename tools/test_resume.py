@@ -65,7 +65,16 @@ def check(w,h,mode,side):
     p.once('dialog',lambda d:d.dismiss())
     p.tap('#aiStart')
     assert p.is_visible('#startSheet') and snapshot()==saved
-    p.tap('#startSheet .startBack')
+    # The snack trial shares the Back button's styling in s44.
+    if not side:
+        p.tap('#feastEntry')
+        assert p.is_visible('#feastSheet')
+        for _ in range(5):
+            p.tap('#feastBite')
+        assert '· 100점 ·' in p.inner_text('#feastScore')
+        p.locator('#feastSheet').get_by_role('button',name='닫기',exact=True).tap()
+        assert p.is_visible('#startSheet') and snapshot()==saved
+    p.locator('#startSheet').get_by_role('button',name='돌아가기',exact=True).tap()
     p.tap('#resumeGame')
     if side:
         assert snapshot()==saved
