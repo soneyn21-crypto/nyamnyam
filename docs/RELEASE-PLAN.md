@@ -59,9 +59,9 @@
 
 | ID | 할 일 | 상태 | 담당 | 메모 |
 |---|---|---|---|---|
-| R01 | ✅ 출시 스레드 몫 4개(all-recipes·trailer-fullscreen·auto-merge·board-drag) main 844c482(12/14 00:0x). 회귀: 새 실패 0, main 에서도 원래 실패하던 4개(test_play_dialogs·pantry_goals·unit_lock·save_recovery)는 R06 에서 처리. (12/13 분담: ui-art·card-fit·reveal-fx·joker-feel·meeting-fixes → UI 스레드, sound-match → 소리 스레드, all-recipes·auto-merge·board-drag·trailer-fullscreen → 출시 스레드) Codex 가지 10개 검토·합치기(reveal-fx·trailer-fullscreen 은 index.html 긴 script 줄에서 main 과 이미 충돌 — 합칠 때 juice.js 태그 유지): all-recipes, auto-merge, board-drag, card-fit(17파일), joker-feel, meeting-fixes, reveal-fx, sound-match(47파일), trailer-fullscreen, ui-art | ⬜ | Claude(UI·사운드 스레드와 겹침 확인) | auto-merge·card-fit·board-drag는 같은 "자동 합성" 영역이라 충돌 가능 |
+| R01 | ✅ 10개 전부 main 반영(12/14 02:44 UI 스레드 7f7787f: ui-art·card-fit·reveal-fx·joker-feel·meeting-fixes / 소리 9dc3d1b: sound-match). 출시 스레드 몫 4개(all-recipes·trailer-fullscreen·auto-merge·board-drag) main 844c482(12/14 00:0x). 회귀: 새 실패 0, main 에서도 원래 실패하던 4개(test_play_dialogs·pantry_goals·unit_lock·save_recovery)는 R06 에서 처리. (12/13 분담: ui-art·card-fit·reveal-fx·joker-feel·meeting-fixes → UI 스레드, sound-match → 소리 스레드, all-recipes·auto-merge·board-drag·trailer-fullscreen → 출시 스레드) Codex 가지 10개 검토·합치기(reveal-fx·trailer-fullscreen 은 index.html 긴 script 줄에서 main 과 이미 충돌 — 합칠 때 juice.js 태그 유지): all-recipes, auto-merge, board-drag, card-fit(17파일), joker-feel, meeting-fixes, reveal-fx, sound-match(47파일), trailer-fullscreen, ui-art | ⬜ | Claude(UI·사운드 스레드와 겹침 확인) | auto-merge·card-fit·board-drag는 같은 "자동 합성" 영역이라 충돌 가능 |
 | R02 | app/ 를 최신 play 로 교체(fbqa·SW 범위·기존 저장 보존, 가로 고정→매니페스트 orientation 재확인) | ⬜ | Claude | 12/13 08:59 대표 지시 A-3. play 는 nyamnyam.play.* 저장, app 은 fbqa — 기존 app 사용자 저장 이전 방법 결정 필요 |
-| R03 | 출시 빌드에서 BETA_UNLIMITED 끄기, 모의 결제 버튼은 "준비 중" 또는 숨김 | ⬜ | Claude | 결제 없이 올리면 가짜 구매 버튼이 정책 위반 소지 |
+| R03 | 출시 빌드에서 BETA_UNLIMITED 끄기, 모의 결제 버튼은 "준비 중" 또는 숨김 | 🔄 결제 버튼 "준비 중" 완료(7f7787f, window.NYAM_BILLING_READY=true 로 해제), 카지노→살롱 완료. BETA_UNLIMITED 는 app/ 이전 때 끔 | Claude | 결제 없이 올리면 가짜 구매 버튼이 정책 위반 소지 |
 | R04 | 권리 장부(출시 빌드에 실제 실리는 파일만): GPT·Gemini·Arena 생성 그림, Pixabay, 루트 s/ 예전 사운드팩(play 가 ../s/ 4개 참조), ../b/ms_ 그림, 글꼴(Kitchen 등), 영상 6개 | ⬜ | Claude 정리 / 👤 모르는 출처 답변 | 출처 모르는 파일은 빼거나 교체. 예전 657건 전체를 풀 필요는 없음(출시 빌드에 들어가는 것만) |
 | R04a | 소리: 루트 ../s/ 예전 소리 12곳을 OpenGameArt CC0·CC-BY(play/audio/cc0/)로 교체, 출처 play/CREDITS-audio.md. CC-BY 3곡(Matthew Pablo)은 게임 안 크레딧 화면 필요 → 크레딧 화면 만들거나 CC0 후보로 교체 | ✅ 12/14 main ec7d45f, 기본값 전부 CC0(CC-BY는 sound-pick.html 후보만) | 소리 스레드 | sound-match 합치기 진행 중 |
 | R04b | 연출: play/juice.js + play/art/fx/kn/ 7개(Kenney CC0·Brackeys VFX CC0, 출처 play/CREDITS-art.md) | ✅ 12/13 main 6cd2b96 | 연출 스레드 | 콘솔 오류 0. Python 회귀(Playwright)는 그 환경에서 못 돌림 → R06 에서 다시 |
@@ -154,6 +154,7 @@
 ## 결정 기록
 
 - 2026-12-13 23:38 대표: Play Console 앱은 아직 안 만듦 → 12/17 같이 생성. 테스터 15~20명 모집 안내함.
+- 2026-12-14 02:44 UI 전 화면 디자인·가지 5개 합침(7f7787f), 회귀 75/88(남은 13개는 이전부터 실패: 자동 합성 전환 후 낡은 시험, s46 빌드 검사, test_contacts).
 - 2026-12-14 00:33 화면 방향 합의(D7): 세로 기본, 12/15 밤 판정.
 - 2026-12-14 00:15 Arena 약관 상업 이용 금지 확인 → R14 출시 차단 추가.
 - 2026-12-13 23:36 대표 결정 D1: 결제 없이 이번 주 비공개 테스트 먼저 업로드, 결제는 테스트 14일 동안 붙임.
