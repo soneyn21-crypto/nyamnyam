@@ -63,3 +63,8 @@ html body #boot{background-size:cover!important;background-position:center 40%!i
 html body #homeScreen:has(#welcome:not([hidden])){background:#283e35 url(wide.webp) 30% center/cover no-repeat!important}
 html body #homeScreen:has(#welcome:not([hidden]))::before,html body #homeScreen:has(#playMenu:not([hidden]))::before{display:none!important}
 html body #homeScreen:has(#playMenu:not([hidden])){background:#3a2a20 url(hall.webp) left top/cover no-repeat!important}
+/* 보상 방식 설명 아이콘 */
+html body #startSheet .stdInfo{display:inline-grid;place-items:center;width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;margin:0 0 0 6px!important;padding:0!important;border-radius:50%!important;background:#314B40!important;background-image:none!important;color:#F3E8D5!important;border:0!important;box-shadow:none!important;font:italic normal 17px/1 Georgia,serif!important;vertical-align:middle}
+html body #startSheet label[for=income]{display:inline-flex;align-items:center;justify-content:center}
+.stdTip{grid-column:1/-1;margin:6px 0;padding:10px 12px;border-radius:12px;background:#FFFBF2;border:1px solid #BCA57E;color:#49372D;font:15px/1.5 system-ui,sans-serif;text-align:left}
+.stdTip b{display:block;color:#793D46;font:normal 16px Kitchen,sans-serif;margin-top:4px}

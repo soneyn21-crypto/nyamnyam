@@ -68,6 +68,18 @@
       seg.append(b);
     }
     income.after(seg); income.classList.add('stdHidden'); paint();
+    const info = document.createElement('button');
+    info.type = 'button'; info.className = 'stdInfo'; info.textContent = 'i'; info.setAttribute('aria-label', '보상 방식 설명'); info.setAttribute('aria-expanded', 'false');
+    const tip = document.createElement('div');
+    tip.className = 'stdTip'; tip.hidden = true;
+    tip.innerHTML = '<b>처치 보상</b> 적을 잡을 때마다 코인이 들어와요. 많이 잡을수록 재료를 더 자주 받을 수 있어 손이 바쁜 공격형이에요. 요리 3번마다 보너스 1코인, 처치 2배 조커도 이 방식에서만 나와요.' +
+      '<b>단계 보상</b> 웨이브가 바뀔 때마다 35코인을 한꺼번에 받아요. 정해진 코인 안에서 언제 쓸지 고르는 계획형이에요.';
+    info.onclick = e => { e.preventDefault(); tip.hidden = !tip.hidden; info.setAttribute('aria-expanded', String(!tip.hidden)); };
+    on($('startSheet'), 'close', () => { tip.hidden = true; info.setAttribute('aria-expanded', 'false'); });
+    const label = document.querySelector('label[for="income"]');
+    if (label) label.append(info); else seg.before(info);
+    seg.after(tip);
+    info.addEventListener('click', e => e.preventDefault(), true);
     on(income, 'change', paint);
     on($('startSheet'), 'close', paint);
   }
