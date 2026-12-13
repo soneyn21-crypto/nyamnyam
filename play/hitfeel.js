@@ -1,5 +1,5 @@
 // 2026-12-13 대표: "요리몬이 몬스터 잡을 때 타격감이 너무 없어" — 기존 확정 연출(번쩍임·포즈·피해 숫자)은 그대로 두고 그 위에 얹는 층.
-// 맞을 때: 몸 찌그러짐 + 불꽃 / 죽을 때: 터지며 날아감 + 파편 + 소리(연속 처치일수록 음이 올라감) + 진동 / 연속 처치 숫자 / 보스 처치: 화면 번쩍 + 크게 흔들림
+// 맞을 때: 흰 섬광과 밀림 + 불꽃 / 죽을 때: 터지며 날아감 + 파편 + 소리(연속 처치일수록 음이 올라감) + 진동 / 연속 처치 숫자 / 보스 처치: 화면 번쩍 + 크게 흔들림
 (function(){
  if(typeof dealDamage!=='function'||window.stdHitFeel)return;
  const st=document.createElement('style');st.textContent=`
@@ -46,7 +46,7 @@
   const now=performance.now(),boss=e.type==='boss';
   if(!dead){
    if(now-(lastHit.get(e)||0)<110)return;lastHit.set(e,now);
-   try{n.el.animate([{scale:'1.2 .8'},{scale:'.9 1.12',offset:.5},{scale:'1 1'}],{duration:130,easing:'ease-out'})}catch{}
+   flashEnemy(n,e,boss);
    if(live<14){const p=at(n.el);if(p)put('hfSpark',p[0]+(Math.random()-.5)*p[2]*.4,p[1]+(Math.random()-.5)*p[2]*.4,180,{'--s':Math.max(18,p[2]*(boss?1.1:.9))+'px'})}
    return;
   }

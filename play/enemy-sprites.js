@@ -18,3 +18,98 @@ function enemySprite(n,e,time,stage){
  style.backgroundPosition=((id%5*3+frame)*100/14)+'% '+((Math.floor(id/5)*3+[0,1,0,2][dir])*100/17)+'%';
  style.scale=(dir===2?'-':'')+(e.type==='child'?'.73 .73':'1 1');
 }
+
+// Normal IDs are e.type. Boss IDs use the chapter number from bossintro.js (art 368 + stageNo).
+const enemyFrameFiles={
+ fast:'enemy-fast',
+ 'boss:2':'boss-370',
+};
+const walkCycle=[0,1,2,1];
+const enemySheets=new Map();
+function warmEnemyFrames(id){
+ const prefix=enemyFrameFiles[id];
+ if(!prefix||enemySheets.has(id))return;
+ const images=['walk1','walk2','walk3','attack'].map(name=>{
+  const img=new Image();
+  img.alt='';img.src='art/enemy/'+prefix+'-'+name+'.webp';
+  img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;visibility:hidden';
+  return img;
+ });
+ enemySheets.set(id,null);
+ Promise.all(images.map(img=>img.decode())).then(()=>enemySheets.set(id,images))
+  .catch(()=>console.warn('Using still enemy art:',prefix));
+}
+for(const id of Object.keys(enemyFrameFiles))if(!id.startsWith('boss:'))warmEnemyFrames(id);
+
+let laneWidth=0,laneHeight=0,laneObserver;
+function prepareEnemyLane(stage){
+ warmEnemyFrames('boss:'+stage);
+ if(laneObserver)return;
+ const lane=document.getElementById('enemies');
+ laneObserver=new ResizeObserver(([{contentRect:r}])=>{laneWidth=r.width;laneHeight=r.height});
+ laneObserver.observe(lane);
+ laneWidth=lane.clientWidth;laneHeight=lane.clientHeight;
+}
+function initEnemyMotion(n,e,s){
+ n.sprite=n.el.firstElementChild;
+ n.id=e.type==='boss'?'boss:'+s.stageNo:e.type;
+ // The AI arena still uses the original directional atlas for its boss.
+ n.atlasBoss=e.type==='boss'&&mode!=='solo';
+ n.phase=Math.random()*4;
+ n.from=n.to=n.distance=e.d;
+ n.pulse=s.stagePulses||0;
+ n.el.style.left=n.el.style.top='0px';
+ n.el.style.transition='none';
+}
+// Keep all visual state off the saved enemies. Interpolate the last fixed tick,
+// including slow and dash, around the corners of the rectangular path.
+function paintEnemyMotion(s,fraction){
+ const reduced=stillEnemies?.matches;
+ for(const [e,n] of mobNodes){
+  if(!n.sprite||e.hp<=0)continue;
+  if(n.tick!==s.time){
+   if(s.time<n.tick)n.attackUntil=0; // extra turn rewinds the wave clock
+   n.from=n.to;n.to=e.d;n.tick=s.time;n.fraction=0;
+  }
+  // Clearing the display clock on pause must not move an enemy backwards.
+  n.fraction=Math.max(n.fraction,fraction);
+  const d=reduced?n.to:n.from+(n.to-n.from)*n.fraction;
+  const dir=Math.floor((d%1)*4);
+  const [x,y]=pos(d);
+  n.el.style.translate=(x*laneWidth/100)+'px '+(y*laneHeight/100)+'px';
+  const art=n.sprite;
+  if(n.atlasBoss){enemySprite(n,e,s.time,s.stageNo);continue}
+  if(!n.layers&&enemySheets.get(n.id)){
+   n.layers=enemySheets.get(n.id).map(img=>img.cloneNode());
+   art.style.position='relative';
+   art.style.setProperty('background-image','none','important');
+   art.append(...n.layers);
+   n.facing=null;art.style.translate='';
+  }
+  // Supplied poses look left. The still normal and split illustrations look right.
+  if(!(dir%2)||n.right==null)n.right=dir<2;
+  const leftFacing=n.layers||e.type==='fast'||e.type==='boss';
+  const flip=leftFacing?n.right:!n.right;
+  if(n.facing!==flip){art.style.scale=flip?'-1 1':'1 1';n.facing=flip}
+  const delta=d-n.distance;
+  const pulse=s.stagePulses||0;
+  if(Math.floor(d)>Math.floor(n.distance)||(e.type==='boss'&&pulse>n.pulse))
+   n.attackUntil=s.time+.28;
+  n.pulse=pulse;
+  n.distance=d;
+  // Each side spans .25 laps. Integrate screen distance, not elapsed time.
+  const stepPixels=e.type==='boss'?11:15;
+  n.phase=(n.phase+Math.abs(delta)*3.36*(dir%2?laneHeight:laneWidth)/stepPixels)%4;
+  if(n.layers){
+   const frame=reduced?1:s.time<n.attackUntil?3:walkCycle[Math.floor(n.phase)];
+   if(frame!==n.frame){
+    if(n.frame!=null)n.layers[n.frame].style.visibility='hidden';
+    n.layers[frame].style.visibility='visible';n.frame=frame;
+   }
+  }else{
+   const beat=n.phase%2;
+   const rise=reduced||!delta?0:beat<.6?Math.round(2*Math.sin(Math.PI*beat/.6)):0;
+   if(rise!==n.rise){art.style.translate='0 '+(-rise)+'px';n.rise=rise}
+  }
+ }
+}
