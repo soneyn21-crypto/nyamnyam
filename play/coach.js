@@ -208,10 +208,11 @@
  const ovTitle=re=>{const d=document.getElementById('overlay');return d&&!d.hidden&&re.test(document.getElementById('battleDialogTitle')?.textContent||'')?d:null};
  const GUIDES=[
   ['shop',()=>document.querySelector('#store.stdShop[open]'),[
+   [q('#store .stdSides'),'골드 상점 · 다이아 상점','골드 상점은 게임으로 모은 골드로, 다이아 상점은 충전한 다이아로 사는 곳이에요.'],
    [q('#store .stdTabs'),'상점 둘러보기','왼쪽에서 종류를 골라요. 아이템은 골드로 사는 전투 도우미, 재화는 골드·토큰을 바꾸는 곳이에요.'],
    [q('#store .stdCard .stdArt'),'상품 자세히 보기','그림을 누르면 미리 입어 보거나 전투 화면에서 어떻게 보이는지 볼 수 있어요.'],
    [q('#store .stdCard .stdPrice'),'사기·장착','가격 버튼을 누르면 사요. 이미 가진 건 같은 버튼으로 장착해요.'],
-   [q('#store .stdWallet'),'내 재화','골드는 전투·미션으로 벌고, 캐시는 충전하는 재화예요. 베타 기간에는 넉넉하게 드려요.']]],
+   [q('#store .stdWallet'),'내 재화','골드는 전투·미션으로 벌고, 다이아는 충전하는 재화예요. 베타 기간에는 넉넉하게 드려요.']]],
   ['collection',()=>labTab()==='뽑기'&&document.querySelector('#collectionLab[open] .drawPack'),[
    [q('#collectionLab .labNav'),'요리몬 창','뽑기·강화·덱 편성·기록을 여기서 옮겨 다녀요.'],
    [q('#collectionLab .drawPack'),'카드팩','팩마다 잘 나오는 요리몬이 달라요. 가운데가 대표 요리몬이에요.'],

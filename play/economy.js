@@ -1,12 +1,12 @@
 // 2026-12-13 대표 지시: "게임 재화도 소비를 이끌어내야 한다" — 저장되는 지갑 · 판마다 골드 획득 · 소모품
 //  - 골드: 전투·미션으로 버는 게임 재화(소모품·토큰 교환·조리 도구·테두리 승급에 씀)
-//  - 캐시: 유료 재화(베타는 체험 잔액). 실제 결제는 대표 승인 전까지 연결하지 않음
+//  - 다이아: 유료 재화(베타는 체험 잔액). 실제 결제는 대표 승인 전까지 연결하지 않음
 //  - 베타(BETA_UNLIMITED)에서는 불러올 때 잔액을 넉넉히 채워 둔다. 출시 때 beta.js만 끄면 실제 경제로 동작
 (() => {
  const WK='nyamnyam.play.wallet.v1',IK='nyamnyam.play.inv.v1',SK='nyamnyam.play.shopown.v1',AK='nyamnyam.play.autouse.v1';
  const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch{return d}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
- const w=Object.assign({gold:1500,cash:300},read(WK,{}));// 처음 시작 선물: 골드 1,500 · 캐시 300
+ const w=Object.assign({gold:1500,cash:300},read(WK,{}));// 처음 시작 선물: 골드 1,500 · 다이아 300
  for(const k of ['gold','cash'])if(!Number.isSafeInteger(w[k])||w[k]<0)w[k]=0;
  if(window.BETA_UNLIMITED){w.gold=Math.max(w.gold,999999);w.cash=Math.max(w.cash,999999)}
  write(WK,w);

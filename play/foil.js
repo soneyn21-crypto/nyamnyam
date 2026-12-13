@@ -30,7 +30,7 @@
   try{
    if(typeof collectionLab==='undefined'||collectionLab.__stdFoil)return;collectionLab.__stdFoil=true;
    const base=collectionLab.drawMany;
-   collectionLab.drawMany=function(...a){const r=base.apply(this,a);if(r&&r.length){last=r.map(x=>{const f=roll();add(x.id,f);return f});save();pending=true}return r};
+   collectionLab.drawMany=function(...a){const r=base.apply(this,a);if(r&&r.length){last=r.map(x=>{const f=roll();add(x.id,f);return f});save();pending=true;try{window.stdGachaFx?.(r,last)}catch{}}return r};
   }catch{}
  };
  hook();addEventListener('load',hook);setTimeout(hook,1200);
@@ -54,7 +54,7 @@
    const cards=[...grid.querySelectorAll(':scope>.collectionCard')];
    if(cards.length===last.length){cards.forEach((c,i)=>tag(c,last[i],true));grid.dataset.foilDone='1';pending=false;
     const top=last.reduce((a,f)=>ORDER.indexOf(f)>ORDER.indexOf(a)?f:a,'N');
-    if(ORDER.indexOf(top)>=2)flash(top);}
+    if(ORDER.indexOf(top)>=2&&!document.querySelector('dialog.gfx'))flash(top);}
   }
   // 나머지 카드: 가진 것 중 가장 좋은 테두리
   for(const c of lab.querySelectorAll('.collectionCard,.collectionUpgrade')){
@@ -97,7 +97,7 @@
   };
  }
  function flash(f){
-  const d=document.createElement('div');d.className='foilFlash';d.dataset.f=f;d.innerHTML='<b>'+SHOW[f]+'</b><small>'+NAME[f]+' 카드! 공격 +'+BONUS[f]+'%</small>';
+  const d=document.createElement('div');d.className='foilFlash';d.dataset.f=f;d.innerHTML='<b>'+SHOW[f]+'</b><small>'+SHOW[f]+' 승급 성공! 공격 +'+BONUS[f]+'%</small>';
   (document.querySelector('dialog[open]')||document.body).append(d);setTimeout(()=>d.remove(),1600);
   try{navigator.vibrate?.(f==='SSR'?[40,30,40,30,90]:[40])}catch{}
  }

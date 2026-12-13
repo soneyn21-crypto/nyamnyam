@@ -508,3 +508,20 @@ html body .coachLayer .coachBubble .coachSub{color:#2f5a3a!important;font-weight
 .coachIntro .cvBoss b{position:absolute;top:-4px;left:50%;translate:-50% 0;padding:1px 9px;border-radius:8px;background:linear-gradient(#e2412c,#9b1d12);border:2px solid #ffd54a;color:#fff;font:900 clamp(11px,2.8dvh,14px)/1.2 Kitchen,sans-serif;letter-spacing:.08em}
 @keyframes cvBossBob{50%{translate:0 -4px}}
 @media (prefers-reduced-motion:reduce){.coachIntro .cvBoss{animation:none}}
+/* 12/13 대표: 닫기 버튼은 항상 정원(세로로 긴 타원 금지) */
+html body dialog .stdX,html body #overlay .stdX,html body .dialogDismiss,html body #collectionLab .collectionHead .collectionClose,html body #store.stdShop .sheetHead form button,html body :is(#startSheet,#settingsSheet)>.sheetHead form button,html body #heroPanel>header>button:last-child{flex:none!important;box-sizing:border-box!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;padding:0!important;border-radius:50%!important;align-self:center!important}
+/* 12/13 대표: 받을 보상이 있는 항목은 맨 위로, 다 받은 건 맨 아래로 */
+.msList{display:flex!important;flex-direction:column}
+.msList>.msRow[data-state="ready"]{order:-1}
+.msList>.msRow[data-state="got"]{order:1}
+/* 상점 카드: 왜 좋은지 한 줄 */
+.stdCard .stdWhy{display:block;margin:-2px 4px 4px;font:12.5px/1.25 Kitchen,sans-serif;color:#793D46;text-align:center;word-break:keep-all;min-height:2.5em}
+#shopDetail.stdNice{width:min(92vw,440px);padding:14px;border-radius:16px;background:#F3E8D5;border:2px solid #BCA57E;text-align:center}
+#shopDetail.stdNice .sdArt{height:clamp(70px,22dvh,120px);display:grid;place-items:center;margin:0 auto 4px}#shopDetail.stdNice .sdArt>*{height:100%!important;width:auto!important;aspect-ratio:1;object-fit:contain}
+#shopDetail.stdNice h2{margin:0;font:normal 24px Kitchen,sans-serif;color:#49372D}
+#shopDetail.stdNice .sdWhy{margin:6px 0;padding:8px 10px;border-radius:12px;background:#fff6dc;border:1.5px solid #e9c46a;font:normal clamp(17px,4.6dvh,21px)/1.25 Kitchen,sans-serif;color:#793D46}
+#shopDetail.stdNice p{margin:4px 0;font:14px/1.4 Kitchen,sans-serif;color:#49372D;word-break:keep-all}
+#shopDetail.stdNice small{display:block;font:11.5px Kitchen,sans-serif;color:#8a7a66;margin-top:4px}
+/* 닫기 버튼을 누를 때 아래로 내려가던 문제: 가운데 맞춤을 transform 대신 translate로, 눌림 효과는 색만 */
+html body dialog.stdGradeSheet>header .stdX,html body #overlay #dialog #battleDialogTitle .stdX,html body #overlay #dialog .dialogDismiss{transform:none!important;translate:0 -50%!important}
+html body dialog .stdX:active,html body #overlay .stdX:active,html body .dialogDismiss:active,html body #collectionLab .collectionHead .collectionClose:active,html body #store.stdShop .sheetHead form button:active,html body :is(#startSheet,#settingsSheet)>.sheetHead form button:active,html body #heroPanel>header>button:last-child:active{transform:none!important;filter:brightness(.9)}

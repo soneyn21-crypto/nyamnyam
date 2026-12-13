@@ -116,7 +116,7 @@
  function mount(){
   const side=document.querySelector('.lobSide');if(!side||side.querySelector('#dailyAtt'))return;
   const mk=(id,text,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='lobDaily';b.innerHTML='<span></span><i class="stdDot" aria-hidden="true"></i>';b.querySelector('span').textContent=text;b.onclick=fn;side.prepend(b);return b};
-  mk('dailyMission','미션·업적',()=>{msTab='daily';openMissions()});mk('dailyAtt','출석 보상',openAttendance);
+  mk('dailyMission','미션·업적',()=>{load();/* 받을 보상이 있는 탭부터 연다 */msTab=(MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id))))?'daily':WEEKLY.some(m=>wdone(m)&&!S.wgot.includes(m.id))?'weekly':ACH.some(achReady)?'ach':'daily';openMissions()});mk('dailyAtt','출석 보상',openAttendance);
   paintDots();
  }
  function paintDots(){

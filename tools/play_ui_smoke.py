@@ -34,6 +34,7 @@ def check_screen(browser, w, h):
     page.tap('#guest')
     check_targets(page, '#playMenu button, .homeTools button')
     page.tap('#heroOpen')
+    page.wait_for_timeout(250)  # 영웅 보기로 다시 그리는 시간
     assert not page.is_visible('#liveBuildMarker')
     hint = page.locator('#heroPanel .featureGuideHint').bounding_box()
     assert hint['y'] + hint['height'] <= page.locator('.heroLayout').bounding_box()['y']
