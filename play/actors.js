@@ -1,3 +1,4 @@
+function deWiggle(fs){try{return fs.map(f=>f&&f.transform?{...f,transform:String(f.transform).replace(/rotate\([^)]*\)/g,'').replace(/(^|\s)scale\([^)]*\)/g,' ').trim()||'none'}:f)}catch{return fs}}
 // Cooked food art stays in the cookbook. Only the summoned form uses these sprites.
 // Standard and advanced appearances share an identity; there is no new legendary design.
 const actorFrames=new Map();
@@ -83,7 +84,7 @@ function strikeEvolutionActor(cell,dx,dy,id,grade){
  const recovery=frames.slice(contactIndex+1).map(p=>({...p,offset:hold+(1-hold)*(p.offset-impact.offset)/(1-impact.offset)}));
  // Preserve mirrored handedness through recovery; fill:none restores the idle orientation after completion.
  if(sign<0)recovery[recovery.length-1]={...recovery.at(-1),transformOrigin:'50% 70%',transform:'translate(0%,0%) scaleX(-1) rotate(0deg) scale(1,1)'};
- return sprite.animate([{...impact,offset:0},{...impact,offset:hold},...recovery],{duration,easing:'ease-out'});
+ return sprite.animate(deWiggle([{...impact,offset:0},{...impact,offset:hold},...recovery]),{duration,easing:'ease-out'});
 }
 
 function summonedArt(r,grade){
@@ -175,7 +176,7 @@ function strikeActor(cell,dx,dy,role,id,grade){
   transformOrigin:'50% 75%',
   transform:'translate('+x*distance+'%,'+(y*distance-height)+'%) scaleX('+sign+') rotate('+tilt+'deg) scale('+(1/stretch)+','+stretch+')'
  });
- return sprite.animate([
+ return sprite.animate(deWiggle([
   // Damage has resolved: show contact first, then recoil rather than a late wind-up.
   pose(0,reach,lift*.45,8*follow,1-.28*squash),
   pose(fast ? .15 : heavy ? .26 : .20,reach,lift*.45,8*follow,1-.28*squash,'ease-in-out'),
@@ -184,5 +185,5 @@ function strikeActor(cell,dx,dy,role,id,grade){
   pose(.74,1,0,4*follow,1+.08*squash),
   pose(.89,-2*follow,2*follow,-4*follow,1-.04*squash),
   pose(1,0,0,0,1)
- ],{duration:fast?105:heavy?185:165});
+ ]),{duration:fast?105:heavy?185:165});
 }
