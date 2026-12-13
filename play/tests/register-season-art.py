@@ -10,9 +10,9 @@ rows = json.loads('[' + data + ']')
 manifest = {}
 for key, *_ in rows:
     filename = f'evo-hq-r08-{key}.webp'
-    path = root / 'art' / filename
+    path = root / filename
     if not path.exists():
-        path = root / filename
+        path = root / 'art' / filename
     if not path.exists():
         continue
     with Image.open(path) as sheet:
