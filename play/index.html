@@ -1103,7 +1103,7 @@ function piece(index){
   return '<span class="piece" aria-hidden="true"'+(index<18?' data-symbol="'+M[index][1]+'"':'')+' style="background-position:'+((index%5)*25)+'% '+(Math.floor(index/5)*25)+'%"></span>';
 }
 function menuIcon(r){return globalThis.pantryStamp?.('food/'+r.id)||dishArt(r)}
-function ingredientArt(i){const stamp=globalThis.pantryStamp?.('food/raw'+i);if(stamp)return stamp;if(i>=30)return globalThis.pantryIcon?.('food/raw'+i,M[i][1])||M[i][1];return i<18?piece(i):newIngredientArt(i)}
+function ingredientArt(i){const stamp=globalThis.pantryStamp?.('food/raw'+i);if(stamp)return stamp;if(i>=30)return globalThis.pantryIcon?.('food/raw'+i,M[i][1])||'<span class="piece emojiPiece" aria-hidden="true" style="display:inline-grid;place-items:center;background:none;font:20px/1 sans-serif">'+M[i][1]+'</span>';return i<18?piece(i):newIngredientArt(i)}
 const enemyArt={normal:18,fast:19,armor:20,split:21,child:22,boss:23};
 const M=[['쌀','🍚'],['달걀','🥚'],['소고기','🥩'],['당근','🥕'],['양파','🧅'],['토마토','🍅'],['밀가루','🌾'],['우유','🥛'],['치즈','🧀'],['생선','🐟'],['김','🌿'],['떡','🍡'],['고추장','🌶️'],['카레가루','🍛'],['판타지 뿌리','🌱'],['연어','🐟'],['캐비어','⚫'],['트러플','🍄']];
 const VALUE=[1,2,4,1,1,1,1,2,2,2,1,1,2,2,1,4,7,7], TIER={1:'일반',2:'중급',4:'고급',7:'희귀'}, TAG=['수급','속사','강타','방깎','약화','속사','지원','감속','지원','연쇄','지원','광역','화상','화상','감속','연쇄','강타','방깎'];
@@ -3415,7 +3415,7 @@ function retryLead(s){
  const packed=crowd||(!boss&&s.bossKills&&alive.length>=5);
  const cook=(role,label)=>{
   const r=retryRecipe(s,role);
-  return r?label+' · '+r.name+' 조리':'단일 공격 보강';
+  return r?label+' · '+r.name+' 조리':'단일 공격 화력 보강';
  };
  const reason=crowd?'적 '+s.enemies.length+'마리 도달':'시간 종료 · '+(boss?'보스 '+bossHealthText(boss)+' 남음':armor&&!packed?'방어형 '+armor+'마리 남음':'적 '+alive.length+'마리 남음');
  let move;
@@ -3426,7 +3426,7 @@ function retryLead(s){
   move=has('보스')?'보스 특화 유닛 유지':cook('보스','보스 특화');
  }else if(armor){
   move=has('방깎')?'방어 무시 유닛 유지':cook('방깎','방어 무시');
- }else move='단일 공격 보강';
+ }else move='단일 공격 화력 보강';
  return '<div id="retryLead"><b>'+reason+'</b> → <strong>'+move+'</strong></div>';
 }
 function battleAdvice(s){
@@ -3453,7 +3453,7 @@ function battleAdvice(s){
   }else if(cleanup){
    const counters=units.filter(u=>dish(u.id).role==='방깎');
    const keep=counters.length===1?foodMonsterName(counters[0].id,counters[0].grade)+' · ':'';
-   tips.push(detail+keep+'방어 무시 요리몬을 배치해 보세요.');
+   tips.push(detail+keep+'방어 무시 유지 여부를 확인하고, 합성 잠금으로 지켜 두세요.');
   }
  }
  if((crowd||(!boss&&s.bossKills&&s.enemies.length>=5))&&!roles.has('광역')){

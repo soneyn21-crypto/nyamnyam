@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from automerge_js import AUTO_TICK
 
 
 def check(page, width, height):
@@ -26,11 +28,12 @@ def check(page, width, height):
       s.board[0]=makeUnit(dish('omelet'),2,0);s.board[1]=makeUnit(dish('omelet'),2,0);
       render();
     }""")
-    assert run("quickMergeView.best.gain<=0"),run("quickMergeView.best")
-    cue('keep','두 마리 유지')
-    assert run("$('suggestPairs').innerText.includes('합성 비교')")
+    # card-fit: no merge comparison card. With automatic merge off (this run's setting) the
+    # pair stays on the board and the cue points at new ingredients instead of a merge.
+    assert run("pairOptions(player).length===1")
+    cue('keep','새 재료')
     assert run("$('quickDraw').hasAttribute('data-guide')")
-    assert run("!document.querySelector('#suggestPairs [data-guide]')")
+    assert run("("+AUTO_TICK+")(4)")==0 and run("!player.merges&&player.board[0]&&player.board[1]")
     run("playing=true;player.time=25;player.chef=makeChef('midas');render()")
     cue('midas','5초')
     page.tap('#chefCast')
@@ -94,7 +97,8 @@ def check(page, width, height):
     run('player.time=147;render()')
     cue('boss-counter','예고')
     assert run("!$('chefCast').hasAttribute('data-guide')")
-    run('player.time=181;player.stagePulses=3;render()')
+    # The 1-1 boss intro window can open on the live clock here; close it before reading the cue.
+    run('player.time=181;player.stagePulses=3;if(modal)close();render()')
     cue('boss-overtime','최후의 심판')
     page.tap('#chefCast')
     assert run('player.chef.request && (chefTick(player,false),render(),player.chef.casts===1)')
@@ -188,28 +192,21 @@ if __name__=='__main__':
             info=page.evaluate("""()=>{
               reset();guardianGoal=null;showHints=true;
               const s=player;s.cooks=2;s.coins=50;s.chef=null;
-              for(const r of RECIPE_POOL){
-                s.board[0]=makeUnit(r,2,0);s.board[1]=makeUnit(r,2,0);
-                const q=rankedMergeOptions(s)[0];
-                if(q&&q.gain<0&&!q.p.hidden&&!isSummonChoice(q)&&!protectedMerge(s,0,1))break;
-              }
+              s.board[0]=makeUnit(RECIPE_POOL[0],2,0);s.board[1]=makeUnit(RECIPE_POOL[0],2,0);
               render();
               const e=$('contextGuide');
-              return [quickMergeView.best.gain,e.innerText,$('quickDraw').hasAttribute('data-guide'),
-                !!document.querySelector('#suggestPairs [data-guide]'),e.scrollWidth<=e.clientWidth+1,
-                e.scrollHeight<=e.clientHeight+1];
+              return [pairOptions(s).length,e.innerText,$('quickDraw').hasAttribute('data-guide'),
+                !e.hidden,e.scrollWidth<=e.clientWidth+1,e.scrollHeight<=e.clientHeight+1];
             }""")
-            assert info[0]<0 and '두 마리 유지' in info[1] and info[2:]==[True,False,True,True], info
+            # Pantry deck: same cue as above, automatic merge stays off, the pair is kept.
+            assert info[0]>=1 and '새 재료' in info[1] and info[2:]==[True,True,True,True], info
             if len(sys.argv)>2:page.screenshot(path=Path(sys.argv[2])/f'keep-pantry-{w}.png')
+            assert page.evaluate("("+AUTO_TICK+")(4)")==0 and page.evaluate("!player.merges")
             assert page.evaluate("""()=>{
               const s=player;
-              if(guideChoice(s,{space:false,merge:true})[0]!=='combine')return false;
+              if(guideChoice(s,{space:false,merge:true})[1].indexOf('잠금')<0)return false;
               s.coins=0;render();
-              if(!$('contextGuide').innerText.includes('두 마리 유지'))return false;
-              const q=quickMergeView.best;
-              if(deferPantryMerge(s,{...q,p:{...q.p,hidden:true}}))return false;
-              if(deferPantryMerge(s,{...q,p:{id:guardians[0].id,grade:3}}))return false;
-              return !deferPantryMerge(s,{...q,gain:.01});
+              return !$('contextGuide').hidden;
             }""")
             print('PASS pantry keep',w,h,info)
         assert not errors,errors

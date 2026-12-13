@@ -1,7 +1,10 @@
 """Execute exchange and merge actions on an isolated Playwright page."""
 import shutil
 import sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from automerge_js import INSTALL
 
 
 def verify(page):
@@ -29,6 +32,7 @@ def verify(page):
       check(bestExchangeRank(s).method===-1,'wild after exchange');
       s.exchanged=false;showHints=true;render();
     }""")
+    page.evaluate(INSTALL)
     page.locator('.exchangeGuideLine').click()
     assert page.evaluate("modal&&player.exchangeCoupon===3&&!player.exchanged&&player.joker==='wild'")
     page.locator('.exchangeGuideChoice').first.click()
@@ -53,8 +57,10 @@ def verify(page):
       autoInput.last=-Infinity;runAutoAction(s);
       check(s.merges===1&&!modal,'one automatic merge');
       runAutoAction(s);check(s.merges===1,'throttled');
-      check(mergeNeedsPreview({skip:true,protectedPair:true}),'protect');
-      check(!mergeNeedsPreview({skip:true,protectedPair:false}),'skip');
+      // card-fit: no merge preview window; locked units are what protect a pair.
+      s.board.forEach(u=>u&&(u.mergeLocked=true));
+      check(!autoActionPlan(s,policy)&&!autoTick(4),'locked units protected');
+      s.board.forEach(u=>u&&(u.mergeLocked=false));
     }""")
     page.click('#matchMenu')
     page.click('.goalPicker')
@@ -70,20 +76,24 @@ def verify(page):
       check($('cook').innerText.includes('목표')&&activeRecipe==='omelet','visible goal');
       s.hand=null;
       for(let i=1;i<8;i++)s.board[i]=unit(i===1?'omelet':'eggRice');
-      check(protectedMerge(s,0,2)&&!protectedMerge(s,0,1),'protect only unrelated merges');
+      check(preview(s,0,1)?.id==='gJelly','goal pair summons');
       check(!goalSummon(guardianGoal,{id:'gJelly',grade:4}),'no false summon on upgrade');
       check(goalMerges(s,pairOptions(s))[0].p.id==='gJelly','guardian priority');
       const q=autoActionPlan(s,{merge:'safe'});
       check(!q||[q.a,q.b].every(i=>i>1),'preserve goal pair');
-      selected=0;skipMerge=true;chooseCell(2);
-      check(modal&&/목표 (신수|수호신) 몽젤/.test($('dialog').innerText)&&!s.merges,'protected manual preview');
-      close();selected=-1;
+      // Automatic merge: the goal pair becomes the guardian; goal material is never fed to an unrelated dish.
+      const snap=s.board.map(u=>u&&u.id);
+      autoTick(4);document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(modal)close();
+      check(s.merges===1&&s.board.some(u=>u?.id==='gJelly')&&!s.board[0]&&s.board.slice(2,8).every((u,k)=>u?.id===snap[k+2]),'goal pair merged first '+JSON.stringify(s.board.slice(0,8).map(u=>u&&u.id)));
+      reset();
+      for(let i=0;i<8;i++)s.board[i]=unit(i===0?'omelet':'eggRice');
+      selected=-1;
       for(const g of guardians){
         guardianGoal=g;
         for(const id of g.sources){
           s.board[0]=unit(id);s.board[1]=unit(id);
           const result=preview(s,0,1);
-          check(goalSummon(g,result)&&!protectedMerge(s,0,1),'G2 summon '+id);
+          check(goalSummon(g,result),'G2 summon '+id);
           check(goalIngredient(g,{id,grade:2})&&!goalIngredient(g,{id,grade:3}),'grade gate '+id);
         }
       }
@@ -96,12 +106,12 @@ def verify(page):
     }""")
     page.click('#cook')
     page.wait_for_function("player.cooks===1")
-    page.click('#suggestPairs .quickMergeBest')
-    page.locator('.mergePickChoice').filter(has_text='목표 소환').first.click()
-    if page.evaluate("modal && !player.merges"):
-        page.click('#dialog .options .primary')
+    # card-fit: the cooked omelet and the board omelet merge automatically into the goal guardian.
+    page.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(modal)close()")
+    assert page.evaluate('autoTick(4)')==1
     assert page.evaluate("player.merges===1 && player.board.some(u=>u?.id==='gJelly')")
     page.reload()
+    page.wait_for_selector('#boot',state='detached')
     assert page.input_value('#guardianGoal')=='gJelly'
     page.evaluate("$('homeSettings').click()")
     page.select_option('#guardianGoal','')

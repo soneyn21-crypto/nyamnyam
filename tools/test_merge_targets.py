@@ -1,37 +1,37 @@
-"""Check the public solo merge estimates against combat under standard armor."""
+"""Automatic merge picks the right pair: a guardian's two source units become that
+guardian, unrelated same-grade units are kept while the board has room, the
+switch in battle settings turns merging off, and nothing else on the board changes.
+
+Before card-fit this checked the manual comparison window (comparisonChoices /
+mergeTargetDelta). That window is gone; merges run in updateAutoMerge."""
 import sys
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from automerge_js import INSTALL
 
 SETUP="""i=>{
- if(modal)close();reset();playing=false;skipMerge=false;guardianGoal=null;
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(modal)close();reset();playing=false;guardianGoal=null;
  const s=player,g=guardians[i];
- [g.sources[0],g.sources[0],'raw0','raw1','raw3','raw4','raw5'].forEach((id,k)=>{
-  s.board[k]=makeUnit(dish(id),2,0);
- });
+ const ids=[g.sources[0],g.sources[0],'raw0','raw1','raw3','raw4','raw5'];
+ ids.forEach((id,k)=>{s.board[k]=makeUnit(dish(id),2,0)});
  s.cooks=7;s.chef=null;spawn(s,'armor');spawn(s,'boss');
  render();
- const rows=comparisonChoices(s,pairOptions(s));
- const q=rows.find(isSummonChoice);
- if(!q||q.p.id!==g.id)throw Error('missing guardian');
- const before=JSON.stringify(s);
- for(const type of ['normal','armor','boss']){
-  const total=board=>board.reduce((sum,u)=>{
-   if(!u)return sum;
-   const r=dish(u.id),mult=r.role==='방깎'?1:E[type].armor;
-   const extra=type==='boss'&&r.role==='보스'?1.65:1;
-   return sum+attackPower(u)*mult*extra/unitInterval(r,s,u);
-  },0);
-  for(const row of rows){
-   const board=s.board.slice();board[row.a]=null;board[row.b]=row.p;
-   const want=100*(total(board)/total(s.board)-1);
-   if(Math.abs(want-mergeTargetDelta(s,row,type))>1e-8)throw Error('wrong target');
-   if(mergeTargetDelta(s,{...row,p:{...row.p,hidden:true}},type)!==null)throw Error('hidden');
-  }
- }
- if(before!==JSON.stringify(s))throw Error('mutated');
- return q.p.id;
+ const q=pairOptions(s).find(q=>q.a===0&&q.b===1);
+ if(!q||q.p.id!==g.id||q.p.grade!==3)throw Error('missing guardian');
+ // Off switch: no merge, no change.
+ setAutoMerge(false);
+ const snap=JSON.stringify(s.board);
+ if(autoTick(5)||snap!==JSON.stringify(s.board))throw Error('merged while off');
+ setAutoMerge(true);
+ const tail=JSON.stringify(s.board.slice(2));
+ const made=autoTick(6);
+ if(made!==1)throw Error('merges '+made+' '+JSON.stringify([!!modal,ended,!!waitingArrival,[...document.querySelectorAll('dialog[open]')].map(d=>d.id||d.className),$('homeScreen').hidden,autoMergeEnabled]));
+ if(s.board[0]||s.board[1]?.id!==g.id||s.board[1].grade!==3)throw Error('wrong target '+s.board[1]?.id);
+ if(JSON.stringify(s.board.slice(2))!==tail)throw Error('touched other units');
+ if(autoTick(6))throw Error('kept merging different units with free cells');
+ return g.id;
 }"""
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=which('chromium'))
@@ -41,25 +41,19 @@ with sync_playwright() as pw:
     p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
     p.goto(sys.argv[1])
     p.wait_for_selector('#boot',state='detached')
-    p.evaluate("beginGame('solo');if(modal)close()")
+    p.evaluate("beginGame('solo');if(modal)close();window.requestAnimationFrame=()=>0")
+    p.evaluate(INSTALL)
     p.set_default_timeout(5000)
-    for w,h in [(568,320),(844,390),(1280,720)]:
+    for w,h in [(568,320),(844,390),(390,844),(1280,720)]:
         p.set_viewport_size(dict(width=w,height=h))
         for i in range(4):
             guardian=p.evaluate(SETUP,i)
-            p.tap('#suggestPairs .quickMergeBest')
-            vals=p.locator('.mergeTargets').all_inner_texts()
-            print(w,guardian,vals,flush=True)
-            assert len(vals)==3 and all('일반' in v and '방어형' in v and '보스' in v for v in vals)
+            print(w,guardian,flush=True)
             if len(sys.argv)>2 and i==2:p.screenshot(path=Path(sys.argv[2])/f'targets-{w}.png')
-            assert p.evaluate("""()=>[...document.querySelectorAll('#dialog .dialogBody,#dialog .options,.mergePickChoice,.mergeTargets')].every(n=>n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1)""")
-            if i==2:
-                p.locator('.mergePickChoice').nth(2).tap()
-                if p.evaluate('modal&&!player.merges'):p.tap('#dialog .options .primary')
-                assert p.evaluate('id=>player.merges===1&&player.board.some(u=>u?.id===id)',guardian)
-            else:
-                p.tap('#dialog .wide')
-                assert p.evaluate('!modal&&!player.merges')
+            # A reward/joker window may follow a first summon; the receipt still names the summon.
+            assert p.evaluate('/(신수|수호신) 소환/.test($("cookreceipt").textContent)'),p.evaluate('[$("cookreceipt").textContent,modal&&$("battleDialogTitle").innerText]')
+            p.evaluate('if(modal)close()')
+    p.evaluate('setAutoMerge(true)')
     assert not errors,errors
     b.close()
     print('PASS target comparison')
