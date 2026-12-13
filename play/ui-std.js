@@ -269,7 +269,7 @@
   if (typeof window.merge === 'function' && !window.merge.stdCine) {
     const baseMerge = window.merge;
     window.merge = function (s, a, b, p) {
-      const ok = baseMerge.call(this, s, a, b, p);
+      const ok = baseMerge.apply(this, arguments);
       try {
         if (ok && typeof player !== 'undefined' && s === player && !tutorialActive && !matchMedia('(prefers-reduced-motion: reduce)').matches && !cutCur) {
           const u = s.board[b], r = u && dish(u.id);

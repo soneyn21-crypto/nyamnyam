@@ -24,6 +24,10 @@
    }
   }
   n.style.setProperty('--label-size',size+'px');
+  // Browser line balancing can differ from the canvas estimate around punctuation.
+  while(!compact&&size>min&&(n.scrollHeight>height+1||n.scrollWidth>n.clientWidth+1)){
+   n.style.setProperty('--label-size',--size+'px');
+  }
  }
  const watch=new ResizeObserver(entries=>entries.forEach(e=>fit(e.target)));
  function scan(node){

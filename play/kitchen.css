@@ -252,3 +252,31 @@
   color:var(--kit-btn-text,var(--ink))!important;box-shadow:none!important;border:0!important;
  }
 }
+@layer kitchen {
+ /* Stars are real text now. Keep a gap between the medallion and the name. */
+ [data-joker-id]::after{content:none!important;display:none!important}
+ #dialog.jokerchoice .tarotStars{top:55%!important;font-size:3.6cqh!important;line-height:1!important}
+ #dialog.jokerchoice b{top:59%!important;height:7.5%!important}
+ @media(orientation:landscape){
+  #dialog.jokerchoice{padding-block:4px!important;gap:2px!important}
+  #dialog.jokerchoice .options{padding:0!important;justify-items:center!important;gap:6px!important}
+  #dialog.jokerchoice .options button[data-joker-id]{
+   height:min(440px,calc(95dvh - 84px))!important;max-width:100%!important;
+  }
+  #dialog.jokerchoice:has(.jokerUtilitiesR07:not([hidden]) button:not([hidden]):nth-child(2)) .options button[data-joker-id]{
+   height:min(440px,calc(95dvh - 116px))!important;
+  }
+  #dialog.jokerchoice #battleDialogTitle{min-height:32px!important;padding-block:3px 6px!important}
+  #dialog.jokerchoice .jokerIntro{margin:0!important}
+ }
+}
+@layer kitchen {
+ @media(orientation:landscape) and (max-height:440px){
+  .jokerUtilitiesR07 .jokerUtilityR07{min-height:35px!important;height:35px!important}
+  #dialog.jokerchoice .jokerUtilitiesR07{padding-block:0!important;margin-block:0!important}
+  #dialog.jokerchoice .jokerIntro{min-height:2.2em!important;line-height:1.1!important}
+  #dialog.jokerchoice .jokerKeyword{inset:68.5% 6% auto!important;height:24%!important}
+  #dialog.jokerchoice .tarotStars{top:54%!important}
+  #dialog.jokerchoice b{top:58.5%!important;height:9%!important}
+ }
+}
