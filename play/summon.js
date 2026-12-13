@@ -326,5 +326,5 @@ window.summonCine=(()=>{
   show({id,grade},document.getElementById('grid')?.children[i<0?7:i],null,previews);
   return true;
  };
- return {eligible,strike,show,fallbackArt,get active(){return !!current},cancel(){current?.finish(false)}};
+ return {hasPose:(id,grade)=>grade>=POSE_ART[id],eligible,strike,show,fallbackArt,get active(){return !!current},cancel(){current?.finish(false)}};
 })();

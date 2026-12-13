@@ -26,7 +26,7 @@ def benchmark(page,count):
       for(let i=0;i<count;i++){
         spawn(s,'normal');const e=s.enemies[i];e.hp=e.max=1e12;e.d=i/count;
       }
-      if(defeatLimit()!==300||overflow(count))throw Error('unexpected defeat limit');
+      if(defeatLimit()!==Math.max(300,count+1)||overflow(count))throw Error('unexpected defeat limit');
       playing=true;paused=ended=modal=false;speed=preferredSpeed=3;render();stdTurn.start();
       const raf=()=>new Promise(resolve=>requestAnimationFrame(resolve));
       const warm=await raf();while(await raf()-warm<1200){}

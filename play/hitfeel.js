@@ -51,7 +51,7 @@
  }
  function onHit(e,dead){
   let n;try{n=mobNodes.get(e)}catch{return}
-  if(!n||!n.el?.isConnected)return;
+  if(!n||!n.el?.isConnected||globalThis.motionBank?.visible===false)return;
   const now=performance.now(),boss=e.type==='boss';
   if(!dead){
    if(now-(lastHit.get(e)||0)<110)return;lastHit.set(e,now);
@@ -63,7 +63,21 @@
   let dx=x-W/2,dy=y-H/2;const len=Math.hypot(dx,dy)||1;dx=dx/len;dy=dy/len;const far=boss?70:38+Math.random()*18;
   const l=L();
   // 메이플식: 하얗게 번쩍 → 살짝 튕겨 밀림 → 그 자리에 쓰러져 2~3초에 걸쳐 서서히 사라짐
-  if(l&&live<40){const g=n.el.cloneNode(true);g.className=n.el.className+' hfGhost hfCorpse';g.removeAttribute('aria-label');g.style.left=x+'px';g.style.top=y+'px';const side=dx<0?-1:1,ms=boss?3000:2400;g.style.setProperty('--dx',side*(boss?16:10)+'px');g.style.setProperty('--rot',side*(boss?10:16)+'deg');g.style.animationDuration=ms+'ms';g.style.position='absolute';g.style.pointerEvents='none';(document.getElementById('enemies')||l).append(g);live++;setTimeout(()=>{g.remove();live--},ms+30)}
+  if(l&&live<40){
+   const g=n.el.cloneNode(true),fall=typeof enemyReaction==='function'&&enemyReaction(n,true);
+   g.className=n.el.className+' hfGhost hfCorpse';g.removeAttribute('aria-label');
+   g.style.left=x+'px';g.style.top=y+'px';g.style.translate='-50% -50%';
+   const ms=fall?(boss?680:420):(boss?3000:2400);
+   g.style.animationDuration=ms+'ms';g.style.position='absolute';g.style.pointerEvents='none';
+   if(fall){
+    g.style.animation='none';g.firstElementChild.style.filter='';
+    g.firstElementChild.animate(fall,{duration:ms,fill:'forwards'});
+   }else{
+    const side=dx<0?-1:1;
+    g.style.setProperty('--dx',side*(boss?16:10)+'px');g.style.setProperty('--rot',side*(boss?10:16)+'deg');
+   }
+   (document.getElementById('enemies')||l).append(g);live++;setTimeout(()=>{g.remove();live--},ms+30);
+  }
   put('hfRing',x,y,310,{'--s':Math.max(34,w*(boss?2.6:1.5))+'px'});
   const bits=boss?10:4,cols=['#ffe27a','#fff','#ff8a5c','#ffd54a'];
   for(let i=0;i<bits;i++){const a=Math.random()*Math.PI*2,r=(boss?46:24)+Math.random()*22;put('hfBit',x,y,430,{'--dx':Math.cos(a)*r+'px','--dy':Math.sin(a)*r+'px','--c':cols[i%4]})}

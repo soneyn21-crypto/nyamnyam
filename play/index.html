@@ -3731,6 +3731,16 @@ function flashEnemy(n,e,heavy=false){
  const dir=Math.floor((e.d%1)*4);
  const travel=(heavy?5:3)*impactMix.knock/100;
  const kick=([-1,0,1,0][dir]*travel)+'px '+([0,-1,0,1][dir]*travel)+'px';
+ const reaction=typeof enemyReaction==='function'&&enemyReaction(n,false,dir,travel);
+ if(reaction){
+  const art=n.sprite;
+  n.recoil?.cancel();
+  n.recoil=art.animate(reaction,{duration:heavy?200:145});
+  // A constant white silhouette for one pulse. Only the transform interpolates.
+  const filter=impactPrefs.flash?'brightness(0) invert(1)':'none';
+  n.flash=art.animate([{filter},{filter}],{duration:55});
+  return;
+ }
  const lit=impactPrefs.flash?'brightness(0) invert(1)':'none';
  const hold=heavy&&impactPrefs.hold?Math.min(.4,impactMix.hitstop/200):.09;
  // Keep the facing scale on the sprite and apply impact squash to its parent.
