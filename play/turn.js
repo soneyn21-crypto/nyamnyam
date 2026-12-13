@@ -12,7 +12,7 @@
  function shift(o,d,depth){if(!o||typeof o!=='object'||depth>3)return;for(const k in o){const v=o[k];if(typeof v==='number'){if(Number.isFinite(v)&&v>0&&(/Until$/.test(k)||k==='nextSpawn'||k==='lastOfferTime'||k==='ready'||(k==='end'&&depth>0)))o[k]=v-d}else if(v&&typeof v==='object'&&!['shots','hand','hold','claimed','ingredientDeck','jokerQueue'].includes(k))shift(v,d,depth+1)}}
  const roundOf=s=>Math.max(1,Math.min(ROUNDS,(s.wave<=4?s.wave:5)+(s.turnExtra||0)));
  function preStep(s,dt){
-  if(s.wave===4&&(s.turnExtra||0)<EXTRA&&s.time+dt>=144-1e-6){const d=s.time-108.001;s.time=108.001;shift(s,d,0);s.turnExtra=(s.turnExtra||0)+1;s.draws=0;s.extraDraw=0;try{if(s.economy!=='fixed'&&s.coins<rollCost(s))s.coins=rollCost(s)}catch{}return true}
+  if(s.wave===4&&(s.turnExtra||0)<EXTRA&&s.time+dt>=144-1e-6){settleJokers(s,roundOf(s),false);const d=s.time-108.001;s.time=108.001;shift(s,d,0);s.turnExtra=(s.turnExtra||0)+1;s.draws=0;s.extraDraw=0;try{if(s.economy!=='fixed'&&s.coins<rollCost(s))s.coins=rollCost(s)}catch{}return true}
   return false;
  }
  const kOf=s=>(s.stageNo===1&&s.levelNo<=3?K_EASY:K)[roundOf(s)-1];
