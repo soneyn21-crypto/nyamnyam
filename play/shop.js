@@ -12,7 +12,7 @@
   for(const [id,name,price] of TOOLS)items.push({id:'t-'+id,group:'tool',kind:'tool',currency:'gold',price,name,art:'<img src="art/tools/'+id+'.webp" alt="">',detail:'전투 중 조리 버튼에 '+name+'을(를) 표시해요. 능력치는 그대로예요.'});
   {const st=document.createElement('style');st.textContent=TOOLS.map(([id])=>'body[data-tool-skin="t-'+id+'"] #cook::before{content:"";display:inline-block;width:1.7em;height:1.7em;vertical-align:middle;margin-right:3px;background:url(art/tools/'+id+'.webp) center/contain no-repeat}').join('\n');document.head.append(st)}
   // 요리몬 그림체 스킨(후보): 픽셀 스킨 — pixelskin.js가 실제 그림을 바꾼다
-  items.push({id:'skin-pixel',group:'unit',kind:'unit',category:'hero',currency:'cash',price:500,name:'픽셀 요리몬 스킨',
+  if(window.stdPixelSkinOn)items.push({id:'skin-pixel',group:'unit',kind:'unit',category:'hero',currency:'cash',price:500,name:'픽셀 요리몬 스킨',
     art:'<span aria-hidden="true" style="display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%"><img src="art/px/ramen_0.png" style="width:34%;image-rendering:pixelated" alt=""><img src="art/px/pudding_0.png" style="width:34%;image-rendering:pixelated" alt=""><img src="art/px/steak_0.png" style="width:34%;image-rendering:pixelated" alt=""></span>',
     detail:'요리몬을 또렷한 48×48 픽셀 그림체로 바꿔요. 픽셀 그림이 준비된 요리몬부터 적용되고 계속 늘어나요. 능력치는 그대로예요.'});
   const frames=[['jade','청옥 재료 카드','#83e4cb',250],['ruby','루비 재료 카드','#ff8d9e',300],['moon','월광 재료 카드','#c3baff',350]];
