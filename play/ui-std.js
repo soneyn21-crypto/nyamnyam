@@ -292,6 +292,29 @@
     if (label) { const b = document.createElement('button'); b.type = 'button'; b.className = 'stdEmptyGo'; b.textContent = label; b.onclick = fn; box.append(b); }
     return box;
   };
+  // 반복 터치 줄이기: 요리 후 재료 자동 받기 (솔로 전투 보조, 선택 · 기본 끔). 무엇을 요리할지는 계속 플레이어가 정한다.
+  const AUTO_DRAW = 'nyamnyam.play.autodraw.v1';
+  (() => {
+    const fs = document.getElementById('autoStrategySettings'); if (!fs || document.getElementById('autoDrawAfterCook')) return;
+    const lab = document.createElement('label'); lab.innerHTML = '<input id="autoDrawAfterCook" type="checkbox"> 요리 후 재료 자동 받기';
+    const anchor = document.getElementById('autoCookSafe')?.closest('label'); anchor ? anchor.after(lab) : fs.append(lab);
+    const cb = lab.querySelector('input'); try { cb.checked = localStorage.getItem(AUTO_DRAW) === 'on'; } catch {}
+    cb.onchange = () => { try { localStorage.setItem(AUTO_DRAW, cb.checked ? 'on' : 'off'); } catch {} };
+  })();
+  addEventListener('stdcook', () => {
+    let on = false; try { on = localStorage.getItem(AUTO_DRAW) === 'on'; } catch {}
+    if (!on) return;
+    const tryDraw = (n = 0) => {
+      try {
+        if (mode !== 'solo' || tutorialActive || player.status !== 'live') return;
+        const busy = modal || paused || cutCur || document.querySelector('dialog[open]');
+        if (busy) { if (n < 20) setTimeout(() => tryDraw(n + 1), 400); return; }
+        if (player.hand) return;
+        const vis = el => el && !el.disabled && !el.hidden && el.offsetParent !== null; const b = [document.getElementById('quickDraw'), document.getElementById('roll')].find(vis); if (b) b.click();
+      } catch {}
+    };
+    setTimeout(tryDraw, 550);
+  });
   window.stdCutInTest = (rn, comeback, u) => cutIn({ rn, r: u && typeof dish === 'function' ? dish(u.id) : null, u: u || null }, handLevel(rn), !!comeback);
 
   if (typeof window.cook === 'function' && !window.cook.stdWrapped) {
