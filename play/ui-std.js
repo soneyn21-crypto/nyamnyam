@@ -221,24 +221,60 @@
     try { const alive = s.enemies.filter(e => e.hp > 0); const lim = typeof defeatLimit === 'function' ? defeatLimit() : 100;
       return alive.length >= lim * .6 || alive.some(e => e.type === 'boss'); } catch { return false; }
   }
+  // Measure a single sprite, not the entire atlas. Keep the rank badge on load failure.
+  function cinePortrait(box, art, rank) {
+    const badge = ['medal-purple', 'medal-gold', 'trophy', 'trophy-laurel'][rank];
+    const image = new Image();
+    image.alt = '';
+    image.src = 'art/ui/icon-' + badge + '.webp';
+    box.append(image);
+    if (!art) return;
+    const template = document.createElement('template');
+    template.innerHTML = art;
+    const piece = template.content.firstElementChild;
+    if (!piece) return;
+    const direct = piece.tagName === 'IMG';
+    const src = direct ? piece.getAttribute('src') : piece.style.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+    if (!src) return;
+    const sizes = direct ? [100, 100] : piece.style.backgroundSize.split(' ').map(parseFloat);
+    const probe = new Image();
+    probe.onload = () => {
+      const side = Math.floor(Math.min(probe.naturalWidth * 100 / sizes[0], probe.naturalHeight * 100 / sizes[1]));
+      if (!(side > 160) || !box.isConnected) return;
+      box.style.setProperty('--native', side / Math.max(1, window.devicePixelRatio || 1) + 'px');
+      box.replaceChildren(direct ? probe : piece);
+    };
+    probe.alt = '';
+    probe.src = src;
+  }
   function cutIn(res, lv, comeback, opt = {}) {
     const host = document.getElementById('field')?.parentElement || document.body;
     const r = res.r, u = res.u;
     let art = ''; try { const own = u && window.stdAssets?.cutin?.[u.id]; if (own) art = '<img src="' + own + '" alt="">'; else art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
     let who = ''; try { who = typeof foodMonsterName === 'function' && u ? foodMonsterName(u.id, u.grade) : (r?.name || ''); } catch {}
     const hand = opt.title || String(res.rn || '').split(' · ')[0];
-    const tag = opt.tag || (comeback ? '역전의 한 수!' : lv >= 6 ? '전설의 한 상!' : '결정적인 한 수!');
+    const rank = lv >= 6 ? 3 : /로열/.test(hand) ? 2 : /스트레이트 플러시/.test(hand) ? 1 : 0;
     const el = document.createElement('div');
     el.className = 'stdCine' + (lv >= 6 ? ' lv6' : '') + (comeback ? ' comeback' : '') + (opt.cls ? ' ' + opt.cls : '');
     el.setAttribute('role', 'status');
     el.innerHTML = '<i class="cineBar cineBarT"></i><i class="cineBar cineBarB"></i><i class="cineRays"></i>' +
       '<div class="cineBand"><div class="cineArt"></div></div>' +
-      '<div class="cineText"><small></small><b></b><em></em></div><i class="cineFlash"></i><i class="cineRing"></i>';
-    el.querySelector('.cineArt').innerHTML = art;
-    el.querySelector('small').textContent = tag;
+      '<div class="cineText"><b></b><em></em></div><i class="cineFlash"></i><i class="cineRing"></i>';
+    el.dataset.rank = rank;
+    cinePortrait(el.querySelector('.cineArt'), art, rank);
+    const band = el.querySelector('.cineBand');
+    for (let i = 0; i < 9 + rank * 4; i++) {
+      const spark = document.createElement('i');
+      spark.className = 'cineSpark';
+      spark.style.cssText = 'left:' + (16 + i * 37 % 68) + '%;top:' + (i * 53 % 100) + '%;animation-delay:-' + i * .17 + 's';
+      band.append(spark);
+    }
     el.querySelector('b').textContent = hand;
-    el.querySelector('em').textContent = opt.sub != null ? opt.sub : who ? who + ' 등장!' : '';
+    el.querySelector('em').textContent = opt.sub ?? who;
     host.append(el);
+    const title = el.querySelector('.cineText b');
+    const ratio = host.clientWidth * .54 / title.scrollWidth;
+    if (ratio < 1) title.style.fontSize = Math.floor(parseFloat(getComputedStyle(title).fontSize) * ratio) + 'px';
     cutCur = el; lastCine = performance.now();
     sound(lv >= 6 ? 'summon_mythic' : 'summon_rare');
     try { window.stdMusic?.duck(lv >= 6 ? 2700 : 2300); } catch {}
@@ -277,7 +313,7 @@
           if (r && r.sources) {
             const seen = seenGuardian.get(s) || new Set(); seenGuardian.set(s, seen);
             dispatchEvent(new CustomEvent('stdguardian', { detail: { id: r.id } }));
-            if (!seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { tag: '신수 강림!', title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
+            if (!seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
           }
         }
       } catch {}

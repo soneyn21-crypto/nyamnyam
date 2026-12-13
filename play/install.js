@@ -100,6 +100,10 @@ window.addEventListener('pageshow',checkBetaVersion);
   by('masterSwitch').textContent='전체 '+by('soundToggle').textContent;
   by('musicSwitch').hidden=typeof battleMusicLabel!=='function';
   if(!by('musicSwitch').hidden)by('musicSwitch').textContent=battleMusicLabel();
+  for(const id of ['masterSwitch','musicSwitch']){
+   const button=by(id);
+   button.setAttribute('aria-pressed',String(button.textContent.includes('켬')));
+  }
   by('screenSwitch').hidden=!expand&&!inFull();
   by('screenSwitch').textContent=inFull()?'전체화면 해제':'전체화면 (선택)';
   by('guideInstall').hidden=installButton.hidden;
