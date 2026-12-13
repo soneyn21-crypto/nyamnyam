@@ -12,7 +12,7 @@ const dishFrames = new Map([
 // Dedicated illustrated ingredient sprites 18–29, in the CULINARY_INGREDIENTS order.
 function ingredientAtlasStyle(id){
  if(!Number.isInteger(id)||id<0||id>=30)return '';
- if(id<18)return 'background-image:url(pieces.webp?v=r5);background-size:500% 500%;background-position:'+(id%5*25)+'% '+(Math.floor(id/5)*25)+'%;';
+ if(id<18)return 'background-image:url(pieces.webp?v=r6);background-size:500% 500%;background-position:'+(id%5*25)+'% '+(Math.floor(id/5)*25)+'%;';
  const n=id-18;
  return 'background-image:url(ingredients-r01.webp);background-size:400% 300%;background-position:'+(n%4*100/3)+'% '+(Math.floor(n/4)*50)+'%;';
 }

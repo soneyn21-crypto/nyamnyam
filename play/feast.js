@@ -8,7 +8,7 @@
  if(!launch||!sheet)return;
  const BEST='nyamnyam.play.feast.best.v1';
  const IMG={};
- for(const [k,src] of [['field','field-orchard.webp'],['food','pieces.webp?v=r5'],['mob','enemy-sprites.webp'],['hero','guardian-actions.webp']]){const i=new Image();i.src=src;IMG[k]=i}
+ for(const [k,src] of [['field','field-orchard.webp'],['food','pieces.webp?v=r6'],['mob','enemy-sprites.webp'],['hero','guardian-actions.webp']]){const i=new Image();i.src=src;IMG[k]=i}
  const HEROES=[
   {id:0,name:'몽젤',perk:'먹는 범위 넓음',reach:1.35,speed:1,magnet:0,boss:1},
   {id:1,name:'고글 백호',perk:'가장 빠름',reach:1,speed:1.3,magnet:0,boss:1},
