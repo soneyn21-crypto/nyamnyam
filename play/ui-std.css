@@ -321,7 +321,7 @@ html body #collectionLab .cwPill small{font-size:11px;color:#d9c7a4}html body #c
 .stdDot{display:none;position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#e5383b;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .hasDot>.stdDot,.hasDot::after{display:block}
 #heroOpen{position:relative}#heroOpen.hasDot::after{content:"";position:absolute;top:4px;right:calc(50% - 26px);width:12px;height:12px;border-radius:50%;background:#e5383b;border:2px solid #fff}
-html body[data-lobby] #homeScreen #playMenu .lobSide button.lobDaily{position:relative;width:100%!important;min-width:max-content!important;white-space:nowrap;justify-content:flex-start!important;--rest-face:#314B40;background:linear-gradient(#4f7a5f,#314B40)!important;background-image:linear-gradient(#4f7a5f,#314B40)!important;color:#fff!important;border:1px solid #BCA57E!important;border-radius:24px!important;min-height:clamp(44px,9dvh,58px)!important;padding:4px 20px!important;font:normal clamp(15px,3.2dvh,20px) Kitchen,sans-serif!important}
+html body[data-lobby] #homeScreen #playMenu .lobSide button.lobDaily{position:relative;width:100%!important;min-width:max-content!important;white-space:nowrap;justify-content:center!important;--rest-face:#314B40;background:linear-gradient(#4f7a5f,#314B40)!important;background-image:linear-gradient(#4f7a5f,#314B40)!important;color:#fff!important;border:1px solid #BCA57E!important;border-radius:24px!important;min-height:clamp(44px,9dvh,58px)!important;padding:4px 20px!important;font:normal clamp(15px,3.2dvh,20px) Kitchen,sans-serif!important}
 .stdToast{position:fixed;left:50%;top:14%;translate:-50% 0;z-index:2147483000;padding:10px 20px;border-radius:999px;background:rgba(42,30,23,.92);color:#ffe9a6;border:1px solid #BCA57E;font:800 16px Kitchen,sans-serif;pointer-events:none;animation:toastIn .25s ease-out}
 @keyframes toastIn{from{opacity:0;translate:-50% -8px}}
 dialog.stdDaily{width:min(640px,94vw)}
@@ -410,3 +410,8 @@ dialog.coachIntro::backdrop{background:rgba(15,9,6,.72)}
 .coachIntro .ciDots i{width:9px;height:9px;border-radius:50%;background:#d2bf9c}.coachIntro .ciDots i.on{background:#314B40;width:22px;border-radius:5px}
 .coachIntro .ciNext{min-width:200px;min-height:50px;border-radius:14px;border:2px solid #BCA57E;background:linear-gradient(#4f7a5f,#314B40);color:#fff;font:900 18px Kitchen,sans-serif;animation:stdGradePulse 1.6s ease-in-out infinite}
 .coachRing2{border-color:#7fd38b;box-shadow:0 0 12px rgba(127,211,139,.9)}.coachRing2[hidden]{display:none}
+.coachLayer.tour{pointer-events:auto}
+.coachLayer.tour .coachHole,.coachLayer.tour .coachRing{pointer-events:none}
+.coachBubble .coachNext{display:block;margin:8px 0 0 auto;min-width:96px;min-height:40px;border-radius:10px;border:2px solid #BCA57E;background:linear-gradient(#4f7a5f,#314B40);color:#fff;font:800 15px Kitchen,sans-serif;pointer-events:auto}
+.coachLayer.tour .coachBubble{pointer-events:auto}
+.coachIntro .cvGuard.big{width:clamp(80px,24dvh,140px)}

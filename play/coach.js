@@ -12,7 +12,7 @@
   ['같은 요리','아까와 <b>같은 요리</b>를 골라요.','같은 요리몬이 두 마리가 되면 합칠 수 있어요.'],
   ['합성','반짝이는 <b>합성</b>을 눌러요.','두 마리가 한 마리로 합쳐져 <b>더 강해지고</b>, 칸도 하나 비어요.'],
   ['새 재료','새 재료를 받아 볼까요?','좋은 짝을 만들 재료를 찾아요.'],
-  ['재료 고정','<b>당근 카드</b>를 눌러요.','누른 카드는 고정돼서 다시 돌려도 안 바뀌어요.'],
+  ['재료 고정',null,'누른 카드는 고정돼서 다시 돌려도 안 바뀌어요. 같은 재료를 모아 두면 좋은 짝이 돼요.'],
   ['다시 돌리기','<b>다시 돌리기</b>를 눌러요.','고정하지 않은 카드만 새로 바뀌어요. 코인이 조금 들어요.'],
   ['재료 교환','<b>재료 교환</b>을 눌러요.','카드 한 장을 내가 원하는 재료로 바꿀 수 있어요.'],
   ['요리 완성','반짝이는 <b>요리</b>를 눌러요.','같은 재료가 많을수록(좋은 족보일수록) 더 센 요리몬이 나와요.'],
@@ -20,6 +20,7 @@
   ['전투 체험',null,'요리몬은 알아서 공격해요. 위치만 잘 잡아 주면 돼요.']
  ];
  const SLIDES=[
+  ['어서 오세요, 셰프님!','반가워요! 지금부터 <b>냠냠 포커 디펜스</b> 하는 법을 차근차근 알려 드릴게요.<br>① 게임 소개 → ② 따라 하기 12단계 → ③ 편리한 기능 둘러보기 순서예요.','hello'],
   ['적이 길을 빙글빙글 돌아요','길 위에 적이 계속 나와요. <b>100마리가 쌓이면 져요.</b>','mob'],
   ['코인으로 재료 카드를 받아요','오른쪽 위 <b>금화가 코인</b>이에요. 코인으로 재료 카드 5장을 받아요.<br>적을 잡으면 코인이 다시 생겨요.','food'],
   ['포커처럼 짝을 맞춰요','<b>같은 재료가 많을수록</b> 좋은 짝(족보)이에요.<br>마음에 드는 카드는 눌러서 고정하고 나머지만 다시 돌려요.','food2'],
@@ -29,6 +30,7 @@
  ];
  const art=k=>{
   const p=(n)=>'<i class="cvPiece" style="background-position:'+((n%5)*25)+'% '+(Math.floor(n/5)*25)+'%"></i>';
+  if(k==='hello')return '<i class="cvGuard big" style="background-position:100% 0%"></i>';
   if(k==='mob')return '<i class="cvMob" style="background-position:0% 0%"></i><i class="cvMob" style="background-position:'+(3*100/14)+'% 0%"></i><i class="cvMob" style="background-position:'+(6*100/14)+'% 0%"></i>';
   if(k==='food')return p(1)+p(5)+p(8)+p(11)+p(3);
   if(k==='food2')return p(5)+p(5)+p(5)+p(8)+p(8);
@@ -59,18 +61,31 @@
  const hole=layer.querySelector('.coachHole'),ring=layer.querySelector('.coachRing'),ring2=layer.querySelector('.coachRing2'),bub=layer.querySelector('.coachBubble');
  let lastKey='';
  function target(){
+  const ov=document.getElementById('overlay');
+  if(ov&&!ov.hidden){const m=[...ov.querySelectorAll('[data-practice-modal]')].filter(el=>{const r=el.getBoundingClientRect();return r.width>4&&r.height>4&&!el.disabled});if(m.length)return m[0]}
   const list=[...document.querySelectorAll('[data-practice-target]')].filter(el=>{const r=el.getBoundingClientRect();return r.width>4&&r.height>4&&!el.disabled});
   return list[0]||null;
  }
  function tick(){
+  if(touring)return;
   let active=false;
   try{active=!!document.body.dataset.practice&&typeof tutorialActive!=='undefined'&&tutorialActive&&!document.querySelector('dialog.coachIntro[open]')}catch{}
   const t=active?target():null;
   if(!t){layer.hidden=true;return}
   const step=Math.min(11,Math.max(0,tutorialStep|0)),row=STEP_TEXT[step];
-  const main=row[1]||document.getElementById('tutorialText')?.textContent||'';
-  const key=step+'|'+main;
-  if(key!==lastKey){lastKey=key;bub.querySelector('small').textContent=(step+1)+' / 12 · '+row[0];bub.querySelector('.coachMain').innerHTML=main;bub.querySelector('.coachSub').innerHTML=row[2]||'';bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}
+  let main=row[1]||document.getElementById('tutorialText')?.textContent||'',sub=row[2]||'';
+  const ov=document.getElementById('overlay'),inModal=ov&&!ov.hidden&&ov.contains(t);
+  if(step===6){let left=0;try{left=player.hand.filter((m,i)=>m===3&&!player.hold.includes(i)).length}catch{}main=left>1?'<b>당근 카드 '+left+'장</b>을 하나씩 모두 눌러요.':'<b>남은 당근 카드</b>도 눌러요.'}
+  if(inModal){
+   const title=document.getElementById('battleDialogTitle')?.textContent||ov.querySelector('h2,h3')?.textContent||'';
+   if(step===8&&/교환할 칸/.test(title)){main='① <b>바꿀 카드</b>를 하나 골라요.';sub='고정한 당근은 목록에 없어요. 반짝이는 카드 중 아무거나 하나 눌러요.'}
+   else if(step===8){main='② 이제 <b>받고 싶은 재료</b>를 골라요.';sub='당근을 고르면 당근이 하나 더 늘어서 더 좋은 짝이 돼요.'}
+   else if(step===4){main='반짝이는 <b>합성</b> 칸을 눌러요.';sub='두 마리가 합쳐져서 한 마리가 더 강해져요.'}
+   else if(step===10){main='마음에 드는 <b>조커 카드</b> 한 장을 눌러요.';sub='카드 아래에 효과가 적혀 있어요. 어느 걸 골라도 괜찮아요.'}
+   else{main='반짝이는 칸을 눌러요.';sub=ov.querySelector('.practiceDialogNote')?.textContent||''}
+  }
+  const key=step+'|'+main+'|'+sub;
+  if(key!==lastKey){lastKey=key;bub.querySelector('small').textContent=(step+1)+' / 12 · '+row[0];bub.querySelector('.coachMain').innerHTML=main;bub.querySelector('.coachSub').innerHTML=sub;bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}
   layer.hidden=false;
   const r=t.getBoundingClientRect(),pad=6;
   const box={x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2};
@@ -97,6 +112,45 @@
   introShown=true;intro();
  },300);
 
+ // 따라 하기를 마친 뒤 첫 실전에서 편리한 기능 둘러보기 (한 번만, [다음]으로 넘김)
+ const TOUR='nyamnyam.play.tour.v1';
+ const STOPS=[
+  ['#speed','빠르게 보기','누를 때마다 1배속 → 2배속으로 빨라져요.'],
+  ['#suggestPairs','추천 합성','합칠 수 있는 요리몬이 생기면 여기에 바로 떠요. 누르기만 하면 합쳐져요.'],
+  ['#rankbook','족보 보기','어떤 짝이 얼마나 센지 언제든 볼 수 있어요.'],
+  ['#jokerstatus','조커 효과','지금 켜져 있는 조커 효과와 남은 시간이 여기 보여요.'],
+  ['#chefCast','영웅 기술','영웅을 데려오면 이 버튼으로 기술을 써요. 차오르면 반짝여요.'],
+  ['#matchMenu','전투 설정','일시정지, 소리, 자동 합성·자동 재료 받기 같은 편의 기능이 여기 다 있어요.']
+ ];
+ function tour(){
+  const stops=STOPS.map(([q,t,d])=>[document.querySelector(q),t,d]).filter(([el])=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>4&&r.height>4});
+  if(!stops.length)return;
+  let i=0;layer.hidden=false;layer.classList.add('tour');
+  const next=document.createElement('button');next.type='button';next.className='coachNext';bub.append(next);
+  const show=()=>{
+   const [el,t,d]=stops[i];const r=el.getBoundingClientRect(),pad=6;
+   bub.querySelector('small').textContent='편리한 기능 '+(i+1)+' / '+stops.length;bub.querySelector('.coachMain').innerHTML='<b>'+t+'</b>';bub.querySelector('.coachSub').textContent=d;
+   next.textContent=i<stops.length-1?'다음':'알겠어요!';
+   const box={x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2};
+   for(const n of [hole,ring])Object.assign(n.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});ring2.hidden=true;
+   const bw=Math.min(340,innerWidth-16),bh=bub.offsetHeight||130,below=r.top<bh+24;
+   const top=below?Math.min(innerHeight-bh-8,box.y+box.h+14):Math.max(8,box.y-bh-14),left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2));
+   Object.assign(bub.style,{left:left+'px',top:top+'px',width:bw+'px'});const ar=bub.querySelector('.coachArrow');ar.dataset.dir=below?'up':'down';ar.style.left=Math.max(14,Math.min(bw-28,r.left+r.width/2-left-10))+'px';
+   bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');
+  };
+  touring=true;try{paused=true}catch{}
+  next.onclick=()=>{if(i<stops.length-1){i++;show()}else{touring=false;next.remove();layer.classList.remove('tour');layer.hidden=true;try{paused=false;prev=performance.now()}catch{}try{localStorage.setItem(TOUR,'done')}catch{}}};
+  show();
+ }
+ let touring=false;window.stdTour=tour;
+ setInterval(()=>{
+  if(touring)return;
+  let need=false;try{need=localStorage.getItem(TOUR)!=='done'&&localStorage.getItem('nyamnyam.play.tutorial.v1')==='done'&&!tutorialActive&&!navigator.webdriver}catch{}
+  if(!need)return;
+  const home=document.getElementById('homeScreen');
+  try{if((home&&!home.hidden)||document.querySelector('dialog[open]')||modal||player?.status!=='live'||!player?.cooks)return}catch{return}
+  tour();
+ },700);
  // 설정에 '게임 방법 다시 보기'
  const help=document.querySelector('#settingsSheet .settingsHelp');
  if(help&&!help.querySelector('.coachAgain')){const b=document.createElement('button');b.type='button';b.className='coachAgain';b.textContent='게임 방법 다시 보기';b.onclick=()=>intro();help.prepend(b)}

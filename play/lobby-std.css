@@ -58,7 +58,7 @@ html body[data-lobby] #homeScreen #playMenu .lobProfile{cursor:pointer;font:inhe
 .lobWho{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
 .lobWho small{font-size:11px;color:#d9c7a4}
 html body[data-lobby] #homeScreen #playMenu .lobSide{align-items:stretch}
-html body[data-lobby] #homeScreen #playMenu .lobSide :is(#homePaid,#cinemaOpen){width:100%!important;min-width:max-content!important;white-space:nowrap!important;justify-content:flex-start!important;padding-inline:10px 20px!important;overflow:visible!important}
+html body[data-lobby] #homeScreen #playMenu .lobSide :is(#homePaid,#cinemaOpen){width:100%!important;min-width:max-content!important;white-space:nowrap!important;justify-content:center!important;padding-inline:18px!important;overflow:visible!important}
 .lobProfileSheet .lobNickRow{display:flex;align-items:center;gap:10px;margin:14px 16px 6px;font-weight:700}
 .lobProfileSheet input{flex:1;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid #BCA57E;background:#fffbf2;font:700 16px Kitchen,sans-serif;color:#49372D}
 .lobProfileSheet .lobProfileBtns{display:flex;gap:10px;justify-content:center;margin:8px 16px}
@@ -67,3 +67,7 @@ html body[data-lobby] #homeScreen #playMenu .lobSide :is(#homePaid,#cinemaOpen){
 html body[data-lobby] #homeScreen #playMenu button.lobProfile:enabled{--rest-face:#2a1e17;--rest-text:#F3E8D5;background:#2a1e17!important;background-image:none!important;color:#F3E8D5!important;border:1px solid #BCA57E!important;box-shadow:none!important;border-radius:26px!important;padding:3px 14px 3px 4px!important;display:flex!important;align-items:center;gap:8px}
 @media(max-height:360px){.lobProfile .lobName{display:inline!important}.lobWho small{display:none}}
 @media(max-width:700px){html body[data-lobby] #homeScreen #playMenu .lobWho{display:none!important}html body[data-lobby] #homeScreen #playMenu button.lobProfile:enabled{padding:3px!important}}
+/* 12/13 대표 지적: 왼쪽 빠른 메뉴 글자 가운데 정렬·같은 폭 */
+html body[data-lobby] #homeScreen #playMenu .lobSide{align-items:stretch!important}
+html body[data-lobby] #homeScreen #playMenu .lobSide>button{justify-content:center!important;text-align:center!important;padding-inline:18px!important;gap:8px!important}
+html body[data-lobby] #homeScreen #playMenu .lobSide>button>span{text-align:center}

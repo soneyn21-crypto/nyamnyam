@@ -71,6 +71,8 @@ def check(browser, url, w, h, drag, first, second, expected):
     assert p.evaluate("player.board.filter(Boolean).map(u=>[u.id,u.grade])") == [[expected,3]]
     advance(5, draw)
     advance(6, '#slots [data-practice-target]')
+    while p.evaluate("tutorialStep") == 6 and p.locator('#slots [data-practice-target]').count():  # 12/13: 당근을 모두 고정해야 다음 단계
+        p.locator('#slots [data-practice-target]').first.tap()
     advance(7, '#reroll[data-practice-target]')
     advance(8, '#exchange[data-practice-target]')
     advance(8, '#dialog [data-practice-modal]')
