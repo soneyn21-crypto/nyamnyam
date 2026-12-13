@@ -624,13 +624,12 @@ html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName{font-size:cla
 html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="6"]>span{display:inline-block!important;transform:scaleX(.76)!important;transform-origin:50% 50%;margin:0 -16%!important}
 html body .wrap .layout .kitchen #slots .slot.slot>.ingredientName[data-length="5"]>span{display:inline-block!important;transform:scaleX(.9)!important;transform-origin:50% 50%;margin:0 -6%!important}
 /* 12/13 대표: 질 낮은 몬스터 교체 — 보스와 같은 그림체의 GPT 원화(간식 도둑단·설탕 침식충·변질 디저트). 걷는 느낌은 통통 튀는 움직임으로 */
-html body #field #enemies .enemy:not(.boss) .piece.raider{background-size:contain!important;background-position:center bottom!important;background-repeat:no-repeat!important;width:clamp(30px,10.5dvh,50px)!important;height:clamp(30px,10.5dvh,50px)!important;image-rendering:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));animation:stdEnemyBob .46s ease-in-out infinite;transform-origin:50% 100%}
+html body #field #enemies .enemy:not(.boss) .piece.raider{background-size:contain!important;background-position:center bottom!important;background-repeat:no-repeat!important;width:clamp(30px,10.5dvh,50px)!important;height:clamp(30px,10.5dvh,50px)!important;image-rendering:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));animation:none;transform-origin:50% 100%}
 html body #field #enemies .enemy[data-enemy-type="normal"] .piece.raider{background-image:url(art/enemy-normal.webp)!important}
-html body #field #enemies .enemy[data-enemy-type="fast"] .piece.raider{background-image:url(art/enemy-fast.webp)!important;animation-duration:.3s}
-html body #field #enemies .enemy[data-enemy-type="armor"] .piece.raider{background-image:url(art/enemy-armor.webp)!important;animation-duration:.62s;width:clamp(34px,12dvh,56px)!important;height:clamp(34px,12dvh,56px)!important}
+html body #field #enemies .enemy[data-enemy-type="fast"] .piece.raider{background-image:url(art/enemy-fast.webp)!important}
+html body #field #enemies .enemy[data-enemy-type="armor"] .piece.raider{background-image:url(art/enemy-armor.webp)!important;width:clamp(34px,12dvh,56px)!important;height:clamp(34px,12dvh,56px)!important}
 html body #field #enemies .enemy[data-enemy-type="split"] .piece.raider{background-image:url(art/enemy-split.webp)!important}
-html body #field #enemies .enemy[data-enemy-type="child"] .piece.raider{background-image:url(art/enemy-split.webp)!important;width:clamp(20px,7dvh,32px)!important;height:clamp(20px,7dvh,32px)!important;animation-duration:.34s}
-@keyframes stdEnemyBob{0%,100%{translate:0 0;scale:1 1}50%{translate:0 -7%;scale:.97 1.04}}
+html body #field #enemies .enemy[data-enemy-type="child"] .piece.raider{background-image:url(art/enemy-split.webp)!important;width:clamp(20px,7dvh,32px)!important;height:clamp(20px,7dvh,32px)!important}
 @media (prefers-reduced-motion:reduce){html body #field #enemies .enemy .piece.raider{animation:none}}
 
 /* 2026-12-13 참고자료 #20·#25 (scale 속성은 등급별 크기에 쓰이므로 transform으로만 움직임): 가만히 있을 때 숨쉬기(2초 주기, 세로 97~100%), 칸마다 박자 엇갈림. 발바닥 기준 */
