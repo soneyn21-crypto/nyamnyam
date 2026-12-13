@@ -645,3 +645,4 @@ html body #grid .cell:nth-child(3n+2) .food>.piece{animation-delay:-1.3s}
 .stdCine .cineArt .evoActor,.stdCine .cineArt .piece{scale:1!important;transform:none!important;animation:none!important}
 .stdCine .cineArt:has([style*="evo-r05"],[style*="evo-r03"],[style*="evo-food-r02"],[style*="evo-r06"]){width:min(34vh,170px);height:min(34vh,170px)}
 .stdCine .cineArt img{image-rendering:auto}
+.stdCine .cineArt:has([style*="actor-"]){width:min(34vh,170px);height:min(34vh,170px)}
