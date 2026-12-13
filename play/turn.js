@@ -3,7 +3,7 @@
 // 성장 폭발: 합성 ★마다 공격 3배(★2=3, ★3=9, ★4=27). 적 체력은 웨이브별 K배(시뮬레이션으로 맞춤: /tmp/sim_turn.py, 봇 승률 약 60%).
 (function(){
  if(typeof step!=='function'||window.stdTurn)return;
- const KEY='nyamnyam.play.turn.v1',GRADE=3,K=[1,1.2,1.5,2.0,2.6];
+ const KEY='nyamnyam.play.turn.v1',GRADE=3,K=[1,1.2,1.5,2.0,2.6],K_EASY=[1,1.1,1.3,1.6,1.9]; // 1-1~1-3은 입문 구간(봇 승률 약 78%), 이후 약 63%
  // 12/13 대표 확정: 턴제를 기본으로 고정. (자동 테스트는 window.stdTurnInTest 를 켠 경우만, 비상용으로 저장 키 off 면 꺼짐)
  const enabled=()=>{try{if(navigator.webdriver&&!window.stdTurnInTest)return false;return localStorage.getItem(KEY)!=='off'}catch{return false}};
  const on=()=>{try{return enabled()&&mode==='solo'&&!tutorialActive}catch{return false}};
@@ -52,7 +52,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  const baseGrade=window.unitGradeFactor;
  window.unitGradeFactor=function(g){return on()?Math.pow(GRADE,Math.max(0,Math.min(8,Number(g)-1))):baseGrade.apply(this,arguments)};
  const baseSpawn=window.spawn;
- window.spawn=function(s,type){const r=baseSpawn.apply(this,arguments);try{if(on()&&s===player){const e=s.enemies.at(-1),m=K[Math.max(1,Math.min(5,s.wave))-1];if(e&&m!==1){e.hp*=m;e.max*=m}}}catch{}return r};
+ window.spawn=function(s,type){const r=baseSpawn.apply(this,arguments);try{if(on()&&s===player){const e=s.enemies.at(-1),m=(s.stageNo===1&&s.levelNo<=3?K_EASY:K)[Math.max(1,Math.min(5,s.wave))-1];if(e&&m!==1){e.hp*=m;e.max*=m}}}catch{}return r};
  const baseRoll=window.roll;
  window.roll=function(s){if(on()&&s===player&&phase==='fight'){try{battleMoment('전투 중','다음 준비 때 받을 수 있어요',false)}catch{}return false}return baseRoll.apply(this,arguments)};
  setInterval(()=>{try{ui()}catch{}},300);

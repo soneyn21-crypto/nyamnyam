@@ -346,7 +346,7 @@ const worldJourney=(()=>{
   };
   if(first&&level(n)===10)storySlides(s,'complete',showResult);else showResult();
  }
- return {needsRetry,retrySave,whenSaved,world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
+ return {clearedCount:()=>cleared,needsRetry,retrySave,whenSaved,world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
 })();
 function chosenWorld(){return worldJourney.world()}
 function chosenLevel(){return worldJourney.level()}
