@@ -214,8 +214,8 @@ const worldJourney=(()=>{
    b.append(picture,label,state);b.setAttribute('aria-label',data[0]+' · '+state.textContent);b.onclick=()=>browse(i);map.append(b);
   }
   const selected=map.children[w-1];if(selected)map.scrollLeft=Math.max(0,selected.offsetLeft-map.offsetLeft-(map.clientWidth-selected.offsetWidth)/2);
-  const panel=el('realmDetail'),data=realmMeta[w-1];panel.replaceChildren();
-  const image=node('img');image.src=scenery[w-1];image.alt='';
+  const panel=el('realmDetail'),data=realmMeta[w-1];panel.replaceChildren();panel.dataset.realm=w;
+  const image=node('img');image.src=w===1?'art/keyart-s1.webp?v=1':scenery[w-1];image.alt='';
   const info=node('section');info.append(node('small','제1부 · 대균열의 서막'),node('h3',data[0]),node('p','지역: '+name(w)+' · '+data[1]),node('p','관련 영웅: '+data[2]),node('p','권장 전략: '+data[3]),node('small',w>world(frontier())?'앞 지역을 클리어하면 열려요.':Math.max(0,Math.min(10,cleared-(w-1)*10))+' / 10 스테이지 완료'));
   panel.append(image,info);
  }

@@ -818,6 +818,8 @@ html body dialog.filmScreen button.filmSkip::after {
  -webkit-mask: var(--ui-i-speed) center/contain no-repeat; mask: var(--ui-i-speed) center/contain no-repeat;
 }
 
+/* 시즌1 키아트: 1장 지역 카드 썸네일 */
+html body dialog#worldSheet div#realmDetail[data-realm="1"] > img { object-position: 30% 55% !important; }
 } /* @layer nyamScreen */
 
 /* 3차 다듬기 (2026-12-14, backlog #13): 빨간 알림 점 한 규칙.
