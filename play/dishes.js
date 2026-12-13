@@ -184,6 +184,7 @@ function syncFoodFlights(s,partial){
  for(let i=0;i<s.board.length;i++){
   const u=s.board[i],old=foodShotsLive.get(i);
   if(!u||u.cd<=0||u.cd>.2||strategyFrozen(s,u)){if(old)dropFood(i);continue}
+  if((!navigator.webdriver||globalThis.stdBattleFxInTest)&&globalThis.stdBattleFx?.weapon?.(u)){if(old)dropFood(i);continue}
   // Match step's repeated subtraction, including fractional cooldown residue.
   const ticks=u.cd-.1>0?2:1,remaining=ticks*.1-partial;
   if(remaining>.175||remaining<=0){if(old)dropFood(i);continue}

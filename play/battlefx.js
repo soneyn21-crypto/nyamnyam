@@ -47,6 +47,14 @@
   gJelly:'magic',gTiger:'bolt',gDragon:'fire',gCloud:'holy'};
  const ROLE_EL={속사:'bolt',광역:'fire',감속:'ice',보스:'holy',방깎:'magic',화력:'fire',경제:'holy',지원:'nature',기본:'nature'};
  const elOf=u=>EL[UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature'];
+ // 2026-12-13 대표: "공격 다양성 고대무기~현대무기부터 판타지 마법까지" — 무기를 든 전사형(G3~5)은 시대 무기, 전설형(G6+)은 마법/현대 화기를 쏜다.
+ // 아기형(G1~2)은 지금처럼 재료를 던진다. 그림: Arena 제작 wp-*.webp(오른쪽을 향함).
+ const WP={arrowfire:[.34],slingrock:[.4,0,1],axe:[.46,1],boulder:[.48,0,1],bolt:[.24],dagger:[.25],hammer:[.66,1],shuriken:[.46,1],
+  musket:[.64],cannon:[.65,0,1],rocket:[.58],laser:[.61],arcane:[.47],iceshard:[.39],leafspiral:[.45],holylance:[.51]};
+ const WTIER={fire:['arrowfire','rocket'],ice:['iceshard','iceshard'],water:['shuriken','laser'],holy:['hammer','holylance'],magic:['dagger','arcane'],
+  nature:['axe','leafspiral'],earth:['slingrock','boulder'],spear:['bolt','arrowfire'],blade:['shuriken','dagger'],bolt:['musket','laser']};
+ const weaponOf=u=>{if(!u||(u.grade||1)<3)return null;const t=u.grade>=6?1:0,role=dish(u.id).role;
+  if(t&&role==='광역')return 'cannon';const k=UNIT[u.id]||ROLE_EL[role]||'nature';return WTIER[k]?.[t]||null};
  const st=document.createElement('style');st.textContent=`
 #enemies .bfLayer{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:visible}
 .bfLayer i{position:absolute;display:block;left:0;top:0;background:center/contain no-repeat;will-change:translate,scale,opacity;pointer-events:none}
@@ -127,16 +135,20 @@
   const sx=ax+ux*10,sy=ay+uy*10,rot=E.spin?0:ang+(E.turn||0);
   // 대표 지시(12-13): 기본 공격은 요리 재료를 실제로 던짐(dishes.js foodShot). 그 경우엔 날아가는 것은 재료에 맡기고
   // 여기서는 몸 동작 + 맞은 자리의 속성 프레임 시트만 담당한다. 재료가 없는 요리몬만 속성 발사체를 쏜다.
-  const thrown=!!dish(u.id).need?.length&&typeof impactPrefs!=='undefined'&&impactPrefs.sprites!==false;
+  const wpn=weaponOf(u);
+  const thrown=!wpn&&!!dish(u.id).need?.length&&typeof impactPrefs!=='undefined'&&impactPrefs.sprites!==false;
   if(thrown){setTimeout(()=>{if(layer?.isConnected&&target.hp>=0)sheetBurst(E.hit,...pos(target.d),E.hs*grade*.8,Math.max(220,380/Math.sqrt(sp())))},wait+fly);return}
   let el;
-  if(E.sheet){el=sheetNode(E.sheet,size);if(!el)return;stepFrames(el,E.sheet,1,5,fly,wait)}
+  let lob=E.lob,spin=E.spin;
+  if(wpn){const [ar,sp_,lb]=WP[wpn],w=Math.round(58*grade*(u.grade>=6?1.25:1));el=node('i','wp-'+wpn,w,Math.round(w*ar));if(!el)return;lob=lb;spin=sp_}
+  else if(E.sheet){el=sheetNode(E.sheet,size);if(!el)return;stepFrames(el,E.sheet,1,5,fly,wait)}
   else{el=node('i',E.shot,size);if(!el)return}
-  const mid=E.lob?{offset:.5,translate:(sx+(bx-sx)*.5)+'px '+(sy+(by-sy)*.5-Math.min(34,len*.28))+'px',scale:'1.5'}:null;
-  const frames=[{translate:sx+'px '+sy+'px',rotate:rot+'deg',scale:'.6',opacity:0},{offset:.12,opacity:1,scale:'1'}];
+  const rot2=spin?0:ang;
+  const mid=lob?{offset:.5,translate:(sx+(bx-sx)*.5)+'px '+(sy+(by-sy)*.5-Math.min(34,len*.28))+'px',scale:'1.5'}:null;
+  const frames=[{translate:sx+'px '+sy+'px',rotate:(wpn?rot2:rot)+'deg',scale:'.6',opacity:0},{offset:.12,opacity:1,scale:'1'}];
   if(mid)frames.push(mid);
-  frames.push({translate:bx+'px '+by+'px',rotate:(E.spin?540:rot)+'deg',scale:'1',opacity:1});
-  play(el,frames,{duration:fly,delay:wait,easing:E.lob?'linear':'cubic-bezier(.3,0,.7,1)'},()=>{
+  frames.push({translate:bx+'px '+by+'px',rotate:(spin?720:(wpn?rot2:rot))+'deg',scale:'1',opacity:1});
+  play(el,frames,{duration:fly,delay:wait,easing:lob?'linear':'cubic-bezier(.3,0,.7,1)'},()=>{
    if(layer?.isConnected)sheetBurst(E.hit,tx,ty,E.hs*grade*.8,Math.max(220,380/Math.sqrt(sp())));
   });
  }
@@ -269,5 +281,5 @@
    if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
   };
  }
- window.stdBattleFx={ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+ window.stdBattleFx={weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();
