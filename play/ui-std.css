@@ -55,7 +55,7 @@ html body #slots .slot .ingredientName{font-size:14px!important}
 html body .wrap #hint,html body .wrap .hint{font-size:15px!important}
 }
 .stdCost{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:inherit}
-.stdCost::before{content:"";width:1.15em;height:1.15em;background:url(pieces.webp?v=r4) 100% 100%/500% 500% no-repeat}
+.stdCost::before{content:"";width:1.15em;height:1.15em;background:url(pieces.webp?v=r5) 100% 100%/500% 500% no-repeat}
 
 /* ── 조커: 일반 카드 이름이 흰 바탕에 묻히지 않게 */
 html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]:is(:focus,:focus-visible,:hover) b,html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]:is(:focus,:focus-visible,:hover) .jokerRole{color:#3a2a20!important;-webkit-text-stroke:0!important;text-shadow:none!important}
@@ -399,7 +399,7 @@ dialog.coachIntro::backdrop{background:rgba(15,9,6,.72)}
 .coachIntro .ciTop small{font:800 14px Kitchen,sans-serif;color:#793D46}
 .coachIntro .ciSkip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #BCA57E;background:#fffbf2;color:#6b5847;font:700 13px Kitchen,sans-serif}
 .coachIntro .ciArt{display:flex;justify-content:center;align-items:flex-end;gap:6px;min-height:clamp(70px,22dvh,140px);margin:6px 0;padding:8px;border-radius:14px;background:radial-gradient(circle,#fff6dc,#ead9b6)}
-.coachIntro .cvPiece{width:clamp(36px,10dvh,60px);aspect-ratio:1;background:url(pieces.webp?v=r4) no-repeat;background-size:500% 500%}
+.coachIntro .cvPiece{width:clamp(36px,10dvh,60px);aspect-ratio:1;background:url(pieces.webp?v=r5) no-repeat;background-size:500% 500%}
 .coachIntro .cvMob{width:clamp(44px,13dvh,76px);aspect-ratio:1;background:url(enemy-sprites.webp) no-repeat;background-size:1500% 1800%}
 .coachIntro .cvMob.big{width:clamp(70px,20dvh,120px)}
 .coachIntro .cvGuard{width:clamp(56px,16dvh,100px);aspect-ratio:1;background:url(guardian-actions.webp) no-repeat;background-size:200% 400%}
