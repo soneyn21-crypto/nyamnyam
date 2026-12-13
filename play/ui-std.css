@@ -487,3 +487,14 @@ html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-
  html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier] .jokerKeyword{font-size:11px!important;line-height:1.2!important;padding:3px 4px!important}
 }
 @keyframes jkFoil{0%,55%{background-position:120% 0}100%{background-position:-20% 0}}
+/* 튜토리얼 말풍선: 방금 일어난 일 → 이게 뭐냐면 → 할 일 → 그러면 */
+html body .coachLayer .coachBubble .coachDid{margin:2px 0 4px;font:700 clamp(12.5px,3.4dvh,14.5px)/1.4 Kitchen,sans-serif;color:#2f5a3a;word-break:keep-all}
+html body .coachLayer .coachBubble .coachDid em{display:inline-block;font-style:normal;font-size:.82em;font-weight:900;color:#fff;background:#4f9a5f;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+html body .coachLayer .coachBubble .coachWhy{margin:0 0 6px;padding:6px 8px;border-radius:10px;background:#fff1d6;font:600 clamp(12.5px,3.3dvh,14.5px)/1.4 Kitchen,sans-serif;color:#4a3626;word-break:keep-all}
+html body .coachLayer .coachBubble .coachDid:empty,html body .coachLayer .coachBubble .coachWhy:empty{display:none}
+html body .coachLayer .coachBubble .coachDid b,html body .coachLayer .coachBubble .coachWhy b{color:#b3541e}
+html body .coachLayer .coachBubble .coachSub{color:#2f5a3a!important;font-weight:700!important}
+.coachRing2::after{content:attr(data-label);position:absolute;left:8px;top:-12px;padding:1px 8px;border-radius:8px;background:#4f9a5f;color:#fff;font:800 12px Kitchen,sans-serif;white-space:nowrap}
+@media (max-height:420px){html body .coachLayer .coachBubble{padding:7px 11px 9px!important}html body .coachLayer .coachBubble .coachMain{font-size:15px!important}html body .coachLayer .coachBubble .coachWhy{padding:4px 7px;margin-bottom:4px}}
+.coachArrow[data-dir="left"]{right:100%;border-right-color:#ffd54a}
+.coachArrow[data-dir="right"]{left:100%;border-left-color:#ffd54a}

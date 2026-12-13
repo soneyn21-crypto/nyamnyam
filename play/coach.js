@@ -5,19 +5,20 @@
 (()=>{
  'use strict';
  const INTRO='nyamnyam.play.intro.v1';
+ // 단계마다 [제목, 방금 일어난 일, 이게 뭐냐면, 지금 할 일, 그러면 생기는 일] — 원인→결과를 이어서 설명
  const STEP_TEXT=[
-  ['재료 받기','이 버튼을 눌러 <b>재료 카드 5장</b>을 받아요.','코인 5개가 들어요. 코인은 위쪽에 노랗게 빛나는 <b>금화 숫자</b>예요. 적을 잡으면 다시 생겨요.'],
-  ['첫 요리','받은 재료로 만들 수 있는 <b>요리</b>가 나왔어요. 반짝이는 요리를 눌러요!','요리를 하면 <b>요리몬</b>이 나와서 적을 알아서 때려요.'],
-  ['한 번 더','재료를 한 번 더 받아요.','같은 요리를 한 번 더 만들 거예요.'],
-  ['같은 요리','아까와 <b>같은 요리</b>를 골라요.','같은 요리몬이 두 마리가 되면 합칠 수 있어요.'],
-  ['합성','반짝이는 <b>합성</b>을 눌러요.','두 마리가 한 마리로 합쳐져 <b>더 강해지고</b>, 칸도 하나 비어요.'],
-  ['새 재료','새 재료를 받아 볼까요?','좋은 짝을 만들 재료를 찾아요.'],
-  ['재료 고정',null,'누른 카드는 고정돼서 다시 돌려도 안 바뀌어요. 같은 재료를 모아 두면 좋은 짝이 돼요.'],
-  ['다시 돌리기','<b>다시 돌리기</b>를 눌러요.','고정하지 않은 카드만 새로 바뀌어요. 코인이 조금 들어요.'],
-  ['재료 교환','<b>재료 교환</b>을 눌러요.','카드 한 장을 내가 원하는 재료로 바꿀 수 있어요.'],
-  ['요리 완성','반짝이는 <b>요리</b>를 눌러요.','같은 재료가 많을수록(좋은 족보일수록) 더 센 요리몬이 나와요.'],
-  ['조커 선택','<b>조커 카드</b> 한 장을 골라요.','조커는 전투를 도와주는 특별한 카드예요. 글을 읽고 마음에 드는 걸 눌러요.'],
-  ['전투 체험',null,'요리몬은 알아서 공격해요. 위치만 잘 잡아 주면 돼요.']
+  ['재료 받기','전투가 시작됐어요. 곧 왼쪽 길로 <b>적</b>이 나와요.','적을 막으려면 <b>요리몬</b>이 필요하고, 요리몬은 <b>재료 카드</b>로 요리해서 만들어요.','<b>재료 받기</b>를 눌러요.','위의 <b>코인</b> 5개를 내고 재료 카드 5장을 받아요. 코인은 적을 잡으면 다시 생겨요.'],
+  ['첫 요리','코인 5개를 내고 <b>재료 카드 5장</b>을 받았어요. (초록 테두리)','이 5장으로 만들 수 있는 <b>요리</b>가 아래에 떴어요. 같은 재료가 많이 겹칠수록 더 센 요리가 돼요.','반짝이는 <b>요리</b>를 눌러요.','재료를 써서 <b>요리몬</b>이 전장에 나오고, 적을 알아서 공격해요.'],
+  ['한 번 더','<b>요리몬</b>이 전장에 나왔어요! 쓴 재료 카드는 사라졌어요. (초록 테두리)','요리몬은 조종하지 않아도 가까운 적을 때려요. 많고 강할수록 적을 빨리 잡아요.','<b>재료 받기</b>를 한 번 더 눌러요.','새 재료 5장으로 요리몬을 하나 더 만들 거예요.'],
+  ['같은 요리','새 재료 카드 5장이 왔어요. (초록 테두리)','전장의 요리몬과 <b>같은 요리</b>를 만들면, 나중에 둘을 하나로 합칠 수 있어요.','아까와 <b>같은 요리</b>를 눌러요.','같은 요리몬이 <b>2마리</b>가 돼요.'],
+  ['합성','같은 요리몬이 <b>2마리</b>가 됐어요.','같은 요리몬 2마리는 <b>합성</b>으로 1마리로 합칠 수 있어요. 별(★)이 올라 훨씬 세지고, 특별한 조합이면 <b>수호신</b>이 나와요!','반짝이는 <b>합성</b>을 눌러요.','더 센 요리몬 1마리가 되고, <b>빈 칸</b>이 하나 생겨 새 요리몬을 놓을 수 있어요.'],
+  ['새 재료','합성 성공! 두 마리가 더 센 한 마리가 됐고, 빈 칸도 하나 생겼어요.','이번엔 <b>좋은 짝(족보)</b>을 노려 봐요. 같은 재료가 많이 겹칠수록 별 높은 요리몬이 나와요.','<b>재료 받기</b>를 눌러요.','받은 카드에서 겹치는 재료를 찾아볼 거예요.'],
+  ['재료 고정','재료 카드 5장이 왔어요. <b>당근</b>이 여러 장 겹쳐요!','카드를 누르면 <b>고정</b>돼요. 고정한 카드는 다시 돌려도 안 바뀌어요. 겹친 당근을 지켜 두고 나머지만 바꾸면 당근을 더 모을 수 있어요.',null,'누른 당근에 <b>고정</b> 표시가 붙어요.'],
+  ['다시 돌리기','당근을 모두 <b>고정</b>했어요.','<b>다시 돌리기</b>는 코인을 조금 내고, 고정하지 않은 카드만 새로 뽑는 기능이에요.','<b>다시 돌리기</b>를 눌러요.','당근은 그대로 두고 나머지만 바뀌어요. 운이 좋으면 당근이 더 나와요.'],
+  ['재료 교환','고정한 당근은 그대로고, 나머지 카드만 바뀌었어요.','운에 맡기기 싫을 땐 <b>재료 교환</b>을 써요. 카드 1장을 내가 원하는 재료로 확실하게 바꿔 줘요.','<b>재료 교환</b>을 눌러요.','바꿀 카드 1장 → 받고 싶은 재료 순서로 고르면 돼요.'],
+  ['요리 완성','교환 완료! <b>당근</b>이 한 장 더 늘었어요. (초록 테두리)','당근이 많이 겹쳐서 <b>좋은 족보</b>가 됐어요. 족보가 좋을수록 별이 높고 공격이 센 요리몬이 나와요.','반짝이는 <b>요리</b>를 눌러요.','아까보다 훨씬 센 요리몬이 나와요.'],
+  ['조커 선택','<b>조커 카드</b>를 받을 기회가 왔어요!','조커는 이번 판 동안 코인을 더 주거나, 공격을 세게 하거나, 적을 느리게 하는 특별한 카드예요.','효과를 읽고 마음에 드는 <b>한 장</b>을 눌러요.','고른 효과가 바로 켜져요. 어느 걸 골라도 괜찮아요.'],
+  ['전투 체험','조커 효과가 켜졌어요. 이제 진짜 전투예요!','셰프님은 <b>재료 받기 → 요리 → 합성</b>을 반복해서 요리몬을 키우면 돼요. 공격은 요리몬이 알아서 해요.',null,'적이 <b>100마리</b> 쌓이기 전에 계속 잡아 나가요.']
  ];
  const SLIDES=[
   ['어서 오세요, 셰프님!','반가워요! 지금부터 <b>냠냠 포커 디펜스</b> 하는 법을 차근차근 알려 드릴게요.<br>① 게임 소개 → ② 따라 하기 12단계 → ③ 편리한 기능 둘러보기 순서예요.','hello'],
@@ -56,7 +57,7 @@
 
  // 말풍선·조명
  const layer=document.createElement('div');layer.className='coachLayer';layer.hidden=true;
- layer.innerHTML='<i class="coachHole"></i><i class="coachRing"></i><i class="coachRing coachRing2"></i><div class="coachBubble"><small></small><p class="coachMain"></p><p class="coachSub"></p><b class="coachArrow" aria-hidden="true"></b></div>';
+ layer.innerHTML='<i class="coachHole"></i><i class="coachRing"></i><i class="coachRing coachRing2"></i><div class="coachBubble"><small></small><p class="coachDid"></p><p class="coachWhy"></p><p class="coachMain"></p><p class="coachSub"></p><b class="coachArrow" aria-hidden="true"></b></div>';
  document.body.append(layer);
  // 안내 층은 '맨 위 층(popover)'에 올려서 상점·영웅 같은 창 위에도 보이게 한다
  const canPop=typeof layer.showPopover==='function';if(canPop)layer.setAttribute('popover','manual');
@@ -76,31 +77,51 @@
   const t=active?target():null;
   if(!t){setVis(false);return}
   const step=Math.min(11,Math.max(0,tutorialStep|0)),row=STEP_TEXT[step];
-  let main=row[1]||document.getElementById('tutorialText')?.textContent||'',sub=row[2]||'';
+  let did=row[1],why=row[2],main=row[3]||document.getElementById('tutorialText')?.textContent||'',sub=row[4]?'→ '+row[4]:'';
   const ov=document.getElementById('overlay'),inModal=ov&&!ov.hidden&&ov.contains(t);
-  if(step===6){let left=0;try{left=player.hand.filter((m,i)=>m===3&&!player.hold.includes(i)).length}catch{}main=left>1?'<b>당근 카드 '+left+'장</b>을 하나씩 모두 눌러요.':'<b>남은 당근 카드</b>도 눌러요.'}
+  if(step===6){let left=0,all=0;try{all=player.hand.filter(m=>m===3).length;left=player.hand.filter((m,i)=>m===3&&!player.hold.includes(i)).length}catch{}
+   if(all)did='재료 카드 5장이 왔어요. <b>당근이 '+all+'장</b> 겹쳐요!';
+   main=left>1?'<b>당근 카드 '+left+'장</b>을 하나씩 모두 눌러요.':'<b>남은 당근 카드</b>도 눌러요.'}
+  const rk=()=>{try{return RANK[rankKey(player.hand)][0].split(' · ')[0]}catch{return ''}},cnt=m=>{try{return player.hand.filter(x=>x===m).length}catch{return 0}};
+  if(step===9&&!inModal){const c=cnt(3),k=rk();did='교환 완료! <b>당근이 '+c+'장</b>이 됐어요. (초록 테두리)';why='같은 재료가 '+c+'장 겹쳐서 <b>'+k+'</b> 족보가 됐어요. 족보가 좋을수록 별이 높고 공격이 센 요리몬이 나와요.'}
+  if(step===8&&!inModal){const k=rk();if(k)why='지금 족보는 <b>'+k+'</b>예요. '+why}
   if(inModal){
    const title=document.getElementById('battleDialogTitle')?.textContent||ov.querySelector('h2,h3')?.textContent||'';
-   if(step===8&&/교환할 칸/.test(title)){main='① <b>바꿀 카드</b>를 하나 골라요.';sub='고정한 당근은 목록에 없어요. 반짝이는 카드 중 아무거나 하나 눌러요.'}
-   else if(step===8){main='② 이제 <b>받고 싶은 재료</b>를 골라요.';sub='당근을 고르면 당근이 하나 더 늘어서 더 좋은 짝이 돼요.'}
-   else if(step===4){main='반짝이는 <b>합성</b> 칸을 눌러요.';sub='두 마리가 합쳐져서 한 마리가 더 강해져요.'}
-   else if(step===10){main='마음에 드는 <b>조커 카드</b> 한 장을 눌러요.';sub='카드 아래에 효과가 적혀 있어요. 어느 걸 골라도 괜찮아요.'}
+   if(step===8&&/교환할 칸/.test(title)){did='<b>교환 창</b>이 열렸어요.';why='먼저 버릴 카드를 골라요. 고정한 당근은 지켜야 해서 목록에 없어요.';main='① <b>바꿀 카드</b>를 하나 눌러요.';sub='→ 다음 화면에서 받고 싶은 재료를 고를 수 있어요.'}
+   else if(step===8){did='바꿀 카드를 골랐어요.';why='이제 그 자리에 들어올 재료를 골라요. 이미 겹친 재료를 고르면 짝이 더 좋아져요.';main='② 반짝이는 <b>당근</b>을 눌러요.';sub='→ 당근이 한 장 더 늘어서 더 센 족보가 돼요. 실전에선 아무 재료나 골라도 돼요.'}
+   else if(step===4){main='반짝이는 <b>합성</b> 칸을 눌러요.'}
+   else if(step===10){main='마음에 드는 <b>조커 카드</b> 한 장을 눌러요.';sub='→ 카드 아래 효과가 바로 켜져요. 어느 걸 골라도 괜찮아요.'}
    else{main='반짝이는 칸을 눌러요.';sub=ov.querySelector('.practiceDialogNote')?.textContent||''}
   }
-  const key=step+'|'+main+'|'+sub;
-  if(key!==lastKey){lastKey=key;bub.querySelector('small').textContent=(step+1)+' / 12 · '+row[0];bub.querySelector('.coachMain').innerHTML=main;bub.querySelector('.coachSub').innerHTML=sub;bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}
+  const key=step+'|'+did+'|'+main+'|'+sub;
+  if(key!==lastKey){lastKey=key;bub.querySelector('small').textContent=(step+1)+' / 12 · '+row[0];
+   bub.querySelector('.coachDid').innerHTML=did?'<em>방금</em>'+did:'';bub.querySelector('.coachWhy').innerHTML=why||'';
+   bub.querySelector('.coachMain').innerHTML=main;bub.querySelector('.coachSub').innerHTML=sub;bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}
   setVis(true);
   const r=t.getBoundingClientRect(),pad=6;
   const box={x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2};
   Object.assign(hole.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
   Object.assign(ring.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
-  const coin=step===0?document.getElementById('coins')?.parentElement:null;
+  const NEWQ={1:'#slots',2:'#field',3:'#slots',9:'#slots'};const coin=step===0?document.getElementById('coins')?.parentElement:(!inModal&&NEWQ[step]?document.querySelector(NEWQ[step]):null);
+  ring2.dataset.label=step===0?'코인':'방금 생긴 것';
   if(coin){const c=coin.getBoundingClientRect();ring2.hidden=false;Object.assign(ring2.style,{left:(c.left-4)+'px',top:(c.top-4)+'px',width:(c.width+8)+'px',height:(c.height+8)+'px'})}else ring2.hidden=true;
-  const bw=Math.min(340,innerWidth-16),bh=bub.offsetHeight||110;
-  const below=r.top<bh+24;const top=below?Math.min(innerHeight-bh-8,box.y+box.h+14):Math.max(8,box.y-bh-14);
-  const left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2));
-  Object.assign(bub.style,{left:left+'px',top:top+'px',width:bw+'px'});
-  const arrow=bub.querySelector('.coachArrow');arrow.dataset.dir=below?'up':'down';arrow.style.left=Math.max(14,Math.min(bw-28,r.left+r.width/2-left-10))+'px';
+  const bw=Math.min(innerWidth>900?440:380,innerWidth-16);bub.style.width=bw+'px';const bh=bub.offsetHeight||110;
+  const arrow=bub.querySelector('.coachArrow');arrow.style.top='';arrow.style.left='';
+  // 누를 곳(빛나는 칸)과 '방금 생긴 것'(초록 칸)을 가리지 않는 자리를 고른다: 아래·위·왼쪽·오른쪽
+  const avoid=[box];if(!ring2.hidden){const g=ring2.getBoundingClientRect();avoid.push({x:g.left,y:g.top,w:g.width,h:g.height})}
+  const cx=r.left+r.width/2,cy=r.top+r.height/2,clX=x=>Math.max(8,Math.min(innerWidth-bw-8,x)),clY=y=>Math.max(8,Math.min(innerHeight-bh-8,y));
+  const cands=[
+   {d:'up',x:clX(cx-bw/2),y:box.y+box.h+14,fit:innerHeight-(box.y+box.h)-14>=bh+8},
+   {d:'down',x:clX(cx-bw/2),y:box.y-bh-14,fit:box.y-14>=bh+8},
+   {d:'right',x:box.x-bw-14,y:clY(cy-bh/2),fit:box.x-14>=bw+8},
+   {d:'left',x:box.x+box.w+14,y:clY(cy-bh/2),fit:innerWidth-(box.x+box.w)-14>=bw+8}
+  ];
+  const over=c=>avoid.reduce((n,q)=>n+Math.max(0,Math.min(c.x+bw,q.x+q.w)-Math.max(c.x,q.x))*Math.max(0,Math.min(c.y+bh,q.y+q.h)-Math.max(c.y,q.y)),0);
+  const pick=cands.filter(c=>c.fit).sort((m,n)=>over(m)-over(n))[0]||cands.sort((m,n)=>over(m)-over(n))[0];
+  pick.x=clX(pick.x);pick.y=clY(pick.y);
+  Object.assign(bub.style,{left:pick.x+'px',top:pick.y+'px'});arrow.dataset.dir=pick.d;
+  if(pick.d==='up'||pick.d==='down')arrow.style.left=Math.max(14,Math.min(bw-28,cx-pick.x-10))+'px';
+  else arrow.style.top=Math.max(12,Math.min(bh-34,cy-pick.y-11))+'px';
  }
  setInterval(tick,120);addEventListener('resize',tick);
 
@@ -132,7 +153,7 @@
   const next=document.createElement('button');next.type='button';next.className='coachNext';bub.append(next);
   const show=()=>{
    const [el,t,d]=stops[i];const r=el.getBoundingClientRect(),pad=6;
-   bub.querySelector('small').textContent=label+' '+(i+1)+' / '+stops.length;bub.querySelector('.coachMain').innerHTML='<b>'+t+'</b>';bub.querySelector('.coachSub').textContent=d;
+   bub.querySelector('small').textContent=label+' '+(i+1)+' / '+stops.length;bub.querySelector('.coachDid').innerHTML='';bub.querySelector('.coachWhy').innerHTML='';lastKey='';bub.querySelector('.coachMain').innerHTML='<b>'+t+'</b>';bub.querySelector('.coachSub').textContent=d;
    next.textContent=i<stops.length-1?'다음':'알겠어요!';
    const box={x:r.left-pad,y:r.top-pad,w:r.width+pad*2,h:r.height+pad*2};
    for(const n of [hole,ring])Object.assign(n.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});ring2.hidden=true;
