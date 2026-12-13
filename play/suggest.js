@@ -30,7 +30,7 @@ document.addEventListener('visibilitychange',releaseThreat,true);
 globalThis.addEventListener?.('blur',releaseThreat);
 globalThis.addEventListener?.('pagehide',releaseThreat);
 function trait(r,s){
- const base=({'광역':'주변 최대 3명 추가타','속사':baseUnitInterval(r).toFixed(2)+'초마다 기본 공격','방깎':RECIPE_LAB&&!tutorialActive?'갑옷 무시 · 2초간 막히는 피해의 25% 회복(중첩 없음)':'갑옷이 두꺼운 적에게 강해요','보스':'보스 우선 ×1.65','감속':RECIPE_LAB&&!tutorialActive?'이동속도 55% · 보스 72% · 1.7초':'맞은 적 이동속도 55% · 1.7초','경제':s.economy==='kill'?'12%로 코인 +1':'단일 공격','지원':RECIPE_LAB&&!tutorialActive?'다른 아군 피해 8% 증가 · 중첩 없음':'단일 공격','화력':'단일 화력'})[r.role]||'단일 공격';const extra=r.skill||r.signature?skillText(r,s):'';return extra?(r.skill==='support'?extra:base+' · '+extra):base;
+ const base=({'광역':turnBattle(s)?'주변 최대 11명 추가타':'주변 최대 3명 추가타','속사':baseUnitInterval(r).toFixed(2)+'초마다 기본 공격','방깎':RECIPE_LAB&&!tutorialActive?'갑옷 무시 · 2초간 막히는 피해의 25% 회복(중첩 없음)':'갑옷이 두꺼운 적에게 강해요','보스':turnBattle(s)?'보스·정예 우선 ×2.4':'보스 우선 ×1.65','감속':RECIPE_LAB&&!tutorialActive?'이동속도 55% · 보스 72% · 1.7초':'맞은 적 이동속도 55% · 1.7초','경제':s.economy==='kill'?'12%로 +100G':'단일 공격','지원':RECIPE_LAB&&!tutorialActive?'다른 아군 피해 8% 증가 · 중첩 없음':'단일 공격','화력':'단일 화력'})[r.role]||'단일 공격';const extra=r.skill||r.signature?skillText(r,s):'';return extra?(r.skill==='support'?extra:base+' · '+extra):base;
 }
 function estimate(r,p,s){
  if(typeof combatRecipeScore==='function'&&RECIPE_LAB&&!tutorialActive)return combatRecipeScore(r,p,s);
@@ -38,7 +38,7 @@ function estimate(r,p,s){
  if(shell)return p*(r.role==='방깎'?1:stageArmor(s,shell))*(r.role==='보스'?1.65:r.role==='감속'?1.08:1)/(r.role==='속사'?.4:.7);
  const boss=s.enemies.some(e=>e.type==='boss');
  const armor=s.enemies.some(e=>e.type==='armor');
- const factor=r.role==='보스'&&boss?1.65:r.role==='광역'?1+.21*Math.min(3,Math.max(0,s.enemies.length-1)):r.role==='방깎'&&armor?1.22:r.role==='감속'?1.08:1;
+ const factor=r.role==='보스'&&(boss||turnBattle(s)&&armor)?(turnBattle(s)?2.4:1.65):r.role==='광역'?1+.21*Math.min(turnBattle(s)?11:3,Math.max(0,s.enemies.length-1)):r.role==='방깎'&&armor?1.22:r.role==='감속'?1.08:1;
  return p*factor/(r.role==='속사'?.4:.7);
 }
 function cookingChoices(s,options){

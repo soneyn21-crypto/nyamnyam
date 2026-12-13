@@ -64,6 +64,7 @@ function initEnemyMotion(n,e,s){
 // Keep all visual state off the saved enemies. Interpolate the last fixed tick,
 // including slow and dash, around the corners of the rectangular path.
 function paintEnemyMotion(s,fraction){
+ paintCrowd(fraction);
  const reduced=stillEnemies?.matches;
  for(const [e,n] of mobNodes){
   if(!n.sprite||e.hp<=0)continue;
@@ -113,4 +114,58 @@ function paintEnemyMotion(s,fraction){
    if(rise!==n.rise){art.style.translate='0 '+(-rise)+'px';n.rise=rise}
   }
  }
+}
+
+// Dense waves share one canvas. Bosses retain the full DOM animation and hit cues.
+const crowdLayer=document.createElement('canvas'),crowdArt=new Map(),crowdPool=[];
+crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+const crowdContext=crowdLayer.getContext('2d');
+let crowdSize=0;
+function batchEnemies(list,contactsOnly){
+ const dense=globalThis.stdTurn?.on()&&list.length>=(crowdSize?32:48);
+ if(!dense){
+  crowdSize=0;crowdLayer.hidden=true;
+  return list;
+ }
+ if(!crowdLayer.isConnected)document.getElementById('enemies').prepend(crowdLayer);
+ crowdLayer.hidden=false;
+ const remaining=[];
+ crowdSize=0;
+ for(const e of list){
+  if(e.type==='boss'){remaining.push(e);continue}
+  const id=e.type==='child'?'split':e.type;
+  if(!crowdArt.has(id)){
+   const img=new Image();
+   img.src='art/enemy-'+id+'.webp';
+   crowdArt.set(id,img);
+  }
+  const img=crowdArt.get(id);
+  if(!img.naturalWidth){remaining.push(e);continue}
+  const slot=crowdPool[crowdSize++]??={};
+  if(slot.uid!==e.uid){slot.uid=e.uid;slot.to=e.d;slot.time=null}
+  if(slot.time!==player.time){
+   slot.from=slot.to;slot.to=e.d;slot.time=player.time;
+  }
+  slot.img=img;slot.hp=e.hp/e.max;slot.child=e.type==='child';slot.fast=id==='fast';
+ }
+ return remaining;
+}
+function paintCrowd(fraction){
+ if(!crowdSize||!laneWidth||!laneHeight)return;
+ const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
+ if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
+ c.clearRect(0,0,w,h);
+ for(let i=0;i<crowdSize;i++){
+  const n=crowdPool[i],d=stillEnemies?.matches?n.to:n.from+(n.to-n.from)*fraction;
+  const dir=Math.floor(d%1*4),[x,y]=pos(d);
+  const offset=(n.uid%3-1)*h*.033;
+  const px=Math.round(x*w/100+(dir%2?offset:0)),py=Math.round(y*h/100+(dir%2?0:offset));
+  const side=Math.round(h*(n.child?.057:.082));
+  const frames=n.fast&&enemySheets.get('fast');
+  const img=frames?frames[stillEnemies?.matches?1:walkCycle[Math.floor(d*80)%4]]:n.img;
+  c.setTransform((dir<2)===n.fast?-1:1,0,0,1,px,py);
+  c.drawImage(img,-side/2,-side/2,side,side);
+  if(n.hp<1){c.fillStyle='#421729';c.fillRect(-8,-side/2,16,2);c.fillStyle='#ff9069';c.fillRect(-8,-side/2,16*n.hp,2)}
+ }
+ c.resetTransform();
 }

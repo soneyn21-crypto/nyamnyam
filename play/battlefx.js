@@ -79,11 +79,11 @@
    bounds.disconnect();bounds.observe(host);observed=host;
    W=host.clientWidth;H=host.clientHeight;
   }
-  if(!warm){warm=true;for(const n of new Set([...Object.values(EL).map(e=>e.shot),...Object.keys(SHEET).map(k=>'sheet-'+k),'chain'].filter(Boolean)))new Image().src=A+n+'.webp'}
+  if(!warm){warm=true;for(const n of new Set([...Object.values(EL).map(e=>e.shot),'chain'].filter(Boolean)))new Image().src=A+n+'.webp'}
   return W>40;
  }
  function node(tag,img,w,h){
-  if(live>=MAX)return null;
+  if(live>=(player?.enemies.length>=60?10:MAX))return null;
   const el=document.createElement(tag);
   if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}
   layer.append(el);live++;return el;

@@ -576,7 +576,7 @@ function revealHand(){
   });
   const hit=end+40+level*14;
   try{scoreReels(stops,level,hit)}catch{/* Visual results still work without a usable audio graph. */}
-  if(level<=0)return;
+  if(level<0)return;
   const owner=player,cooks=owner.cooks;
   // Gold is consumed by cooking, which may happen before the last reel stops.
   const hand=h.slice(),bonus=rank(h)[1]*(owner.joker==='gold'?2:1);

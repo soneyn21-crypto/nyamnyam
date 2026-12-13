@@ -11,7 +11,9 @@
  image.src='pantry-icons.webp?v='+sha256;
  globalThis.pantryBackground=key=>{
   if(!ready)return '';
-  const i=keys.indexOf(key);
+  // Temporary atlas substitutes until dedicated fruit and herb illustrations arrive.
+  const proxy={30:57,71:56,72:61,73:46};
+  const i=keys.indexOf(proxy[key.slice(8)]?'food/raw'+proxy[key.slice(8)]:key);
   if(i<0)return '';
   const x=(i%cols)*100/(cols-1),y=Math.floor(i/cols)*100/(rows-1);
   return 'background:url(pantry-icons.webp?v='+sha256+') '+x+'% '+y+'% / '+cols*100+'% '+rows*100+'% no-repeat!important;';

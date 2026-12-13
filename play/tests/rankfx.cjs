@@ -28,7 +28,7 @@ async function integration(page){
   return [player.time-before[0],ai.time-before[1]];
  });
  assert.deepEqual(await tick(),[0,0]);
- await page.waitForFunction(()=>document.querySelector('.rf-title span')?.textContent==='피해 ×2.8',null,{timeout:2000});
+ await page.waitForFunction(()=>document.querySelector('.rf-title span')?.textContent==='공격 +180%',null,{timeout:2000});
  await page.mouse.click(20,20);
  assert.equal(await page.locator('.rfx').count(),0);
  assert.deepEqual(await tick(),[.01,.01]);

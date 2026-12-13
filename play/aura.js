@@ -201,8 +201,9 @@
     if (lite && Math.floor(now*.015)===Math.floor(lastPaint*.015)) return;
     lastPaint = now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    for (const u of units) {
-      if (lite) drawLite(u,now/1000+u.phase);
+    const dense=player?.enemies.length>=60;
+    for (const u of dense?units.slice(0,6):units) {
+      if (lite||dense) drawLite(u,now/1000+u.phase);
       else draw(ctx,u.kind,u.grade,now/1000+u.phase,u.x,u.y,u.size);
     }
   }

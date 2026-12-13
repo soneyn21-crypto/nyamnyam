@@ -36,5 +36,21 @@
    if(acc&&performance.now()-accT>140){if(!(navigator.webdriver&&!window.stdCoinFxInTest))burst(acc);acc=0;accT=0}
   }
  }
- window.stdCoinFx={burst,tick};
+ let total=0,until=0,lastSound=0,badge,timer,comboOwner;
+ function combo(s,n){
+  if(!playing||ended||document.hidden)return;
+  const now=performance.now();
+  if(comboOwner!==s||now>until)total=0;
+  comboOwner=s;until=now+1100;total+=n;
+  if(now-lastSound>100&&allowed()){lastSound=now;chime(530+Math.min(total,30)*12,.06,1,980)}
+  if(total<2)return;
+  if(!badge){
+   badge=document.createElement('b');
+   badge.style.cssText='position:absolute;top:12%;left:50%;translate:-50% 0;z-index:8;pointer-events:none;font:22px Kitchen,sans-serif;color:#ffeb79;text-shadow:0 2px 3px #531d09';
+   document.getElementById('field').append(badge);
+  }
+  badge.hidden=false;badge.textContent=total+' 콤보!';
+  clearTimeout(timer);timer=setTimeout(()=>badge.hidden=true,1100);
+ }
+ window.stdCoinFx={burst,tick,combo};
 })();
