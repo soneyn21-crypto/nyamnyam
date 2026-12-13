@@ -86,7 +86,7 @@ def test_play_battle():
         page.locator('#dialog [data-joker-tier]').first.click(timeout=3000)
         page.evaluate('announceRank(1,[1,1,2,3,4],true)')
         chip = page.locator('#jokerstatus')
-        assert chip.is_visible() and chip.inner_text() == '획득 200코인'
+        assert chip.is_visible() and chip.inner_text() == '획득 200G'
         assert page.evaluate('player.coins') == 999
         assert page.locator('.rankStamp').is_hidden()
         page.evaluate('jokerNotice.until=0;render()')
