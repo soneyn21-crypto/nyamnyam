@@ -129,7 +129,7 @@
   detail.id='shopDetail';detail.setAttribute('aria-labelledby','shopDetailName');
   document.body.append(detail);
   // 왜 사면 좋은지 한 줄(카드·쇼룸·상세 공통)
-  const WHY={'i-startcoin':'시작 코인 +10 → 첫 요리가 빨라져요','i-revive':'지기 직전 한 번 더 살아나요','i-charm':'이기든 지든 토큰 +5','i-goldx2':'이번 판 골드 2배','i-goldx2-3':'3판 동안 골드 2배','i-heroxp':'영웅 레벨 바로 +1','x-tokens10':'10회 뽑기 1번 가능','x-mileage30':'원하는 요리몬으로 교환','c-gold3k':'골드 3,000 즉시 지급','c-gold20k':'골드 20,000 · 30% 더 이득','c-tokens30':'10회 뽑기 3번 가능','c-ssr':'UR 카드 1장 확정','b-items':'아이템 11개 · 따로 사는 것보다 이득','b-starter':'1회 한정 · 골드 5,000 + 토큰 20 + 부활 2','skin-pixel':'요리몬이 픽셀 그림체로 변신','freeTokens':'공짜 토큰 20개'};
+  const WHY={'i-startcoin':'시작 코인 +10 → 첫 요리가 빨라져요','i-revive':'지기 직전 한 번 더 살아나요','i-charm':'이기든 지든 토큰 +5','i-goldx2':'이번 판 골드 2배','i-goldx2-3':'3판 동안 골드 2배','i-heroxp':'영웅 레벨 바로 +1','x-tokens10':'10회 뽑기 1번 가능','x-mileage30':'원하는 요리몬으로 교환','c-gold3k':'골드 3,000 즉시 지급','c-gold20k':'골드 20,000 · 30% 더 이득','c-tokens30':'10회 뽑기 3번 가능','c-ssr':'UR 카드 1장 확정','b-items':'아이템 11개 · 따로 사는 것보다 이득','b-starter':'1회 한정 · 골드 5,000 + 토큰 20 + 부활 2','skin-pixel':'요리몬이 픽셀 그림체로 변신','freeTokens':'무료 토큰 20개'};
   function whyOf(item){if(WHY[item.id])return WHY[item.id];if(item.charge)return '다이아 '+item.dia.toLocaleString('ko-KR')+'개';if(item.kind==='map'||item.group==='field')return '전장 분위기가 통째로 바뀌어요';if(item.kind==='dmg')return '타격 숫자가 화려해져요';if(item.group==='tool')return '조리 버튼에 내 도구가 떠요';if(item.group==='cards')return '재료 카드가 빛나요';return ''}
   function openDetails(item){
     detail.replaceChildren();
