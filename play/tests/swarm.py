@@ -30,10 +30,13 @@ def benchmark(page,count):
       playing=true;paused=ended=modal=false;speed=preferredSpeed=3;render();stdTurn.start();
       const raf=()=>new Promise(resolve=>requestAnimationFrame(resolve));
       const warm=await raf();while(await raf()-warm<1200){}
-      const start=await raf(),t=s.time;let now=start,n=0;
-      while(now-start<6000){now=await raf();n++}
+      const start=await raf(),t=s.time;let now=start,n=0,auraFrames=0;
+      const aura=document.getElementById('unitAura');
+      while(now-start<6000){now=await raf();n++;if(aura&&!aura.hidden)auraFrames++}
       if(speed!==3||s.time<=t||s.enemies.length!==count)throw Error([speed,s.time,t,s.enemies.length]);
-      return {count,fps:n*1000/(now-start),seconds:s.time-t};
+      const canvases=document.querySelectorAll('#enemies canvas:not([hidden])').length;
+      const nodes=document.querySelectorAll('#enemies .enemy').length;
+      return {count,fps:n*1000/(now-start),seconds:s.time-t,canvases,nodes,auraFrames,frames:n};
     }""",count)
 
 if __name__=='__main__':

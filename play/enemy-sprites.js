@@ -127,8 +127,16 @@ function crowdTile(img){
   tile.width=tile.height=48;
   const scale=48/Math.max(img.naturalWidth,img.naturalHeight);
   const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
-  tile.getContext('2d').drawImage(img,(48-w)/2,48-h,w,h);
-  thumbnails.set(img,tile);
+  const ctx=tile.getContext('2d');
+  ctx.fillStyle='rgba(50,24,36,.32)';
+  ctx.beginPath();ctx.ellipse(24,44,17,4,0,0,Math.PI*2);ctx.fill();
+  ctx.drawImage(img,(48-w)/2,48-h,w,h);
+  const mirror=document.createElement('canvas');
+  mirror.width=mirror.height=48;
+  const flipped=mirror.getContext('2d');
+  flipped.setTransform(-1,0,0,1,48,0);
+  flipped.drawImage(tile,0,0);
+  thumbnails.set(img,[tile,mirror]);
  }
  return thumbnails.get(img);
 }
@@ -136,11 +144,12 @@ let crowdSize=0;
 function batchEnemies(list){
  const dense=globalThis.stdTurn?.on()&&list.length>=(crowdSize?32:48);
  if(!dense){
+  if(crowdSize)for(const n of crowdNumbers)n.until=0;
   crowdSize=0;crowdLayer.hidden=true;
   return list;
  }
  if(!crowdLayer.isConnected)document.getElementById('enemies').prepend(crowdLayer);
- crowdLayer.hidden=false;
+ if(crowdLayer.hidden)crowdLayer.hidden=false;
  const remaining=[];
  crowdSize=0;
  for(const e of list){
@@ -167,17 +176,57 @@ function paintCrowd(fraction){
  const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
  if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
  c.clearRect(0,0,w,h);
+ const still=stillEnemies?.matches;
  for(let i=0;i<crowdSize;i++){
-  const n=crowdPool[i],d=stillEnemies?.matches?n.to:n.from+(n.to-n.from)*fraction;
+  const n=crowdPool[i],d=still?n.to:n.from+(n.to-n.from)*fraction;
   const dir=Math.floor(d%1*4),[x,y]=pos(d);
   const offset=(n.uid%3-1)*h*.033;
   const px=Math.round(x*w/100+(dir%2?offset:0)),py=Math.round(y*h/100+(dir%2?0:offset));
   const side=Math.round(h*(n.child?.057:.082));
   const frames=n.fast&&enemySheets.get('fast');
-  const img=frames?frames[stillEnemies?.matches?1:walkCycle[Math.floor(d*80)%4]]:n.img;
-  c.setTransform((dir<2)===n.fast?-1:1,0,0,1,px,py);
-  c.drawImage(crowdTile(img),-side/2,-side/2,side,side);
-  if(n.hp<1){c.fillStyle='#421729';c.fillRect(-8,-side/2,16,2);c.fillStyle='#ff9069';c.fillRect(-8,-side/2,16*n.hp,2)}
+  const img=frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
+  const art=crowdTile(img)[(dir<2)===n.fast?1:0];
+  c.drawImage(art,px-(side>>1),py-(side>>1),side,side);
+  n.left=px-8;n.top=py-(side>>1);
  }
- c.resetTransform();
+ for(const back of [true,false]){
+  c.fillStyle=back?'#421729':'#ff9069';
+  for(let i=0;i<crowdSize;i++){
+   const n=crowdPool[i];
+   if(n.hp<1)c.fillRect(n.left,n.top,back?16:Math.ceil(16*n.hp),2);
+  }
+ }
+ paintCrowdNumbers(c,w,h);
+}
+// Rasterize only when a slot receives a new amount. Text on the live canvas can
+// force a style/layout flush on every interpolated frame.
+const crowdNumbers=Array.from({length:3},()=>({until:0}));
+function crowdDamage(hits){
+ const now=performance.now();
+ for(const q of hits){
+  const n=crowdNumbers.find(n=>n.until<=now);
+  if(!n)break;
+  if(!(q.loss>0))continue;
+  if(!n.tile){
+   n.tile=document.createElement('canvas');
+   n.tile.width=96;n.tile.height=24;
+   const ctx=n.ctx=n.tile.getContext('2d');
+   ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+   ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#421729';
+  }
+  n.until=now+340;n.x=q.x;n.y=q.y;
+  const text=q.loss*10<.5?'<1':Math.round(q.loss*10).toLocaleString('ko-KR');
+  n.ctx.clearRect(0,0,96,24);
+  n.ctx.fillStyle=q.jokerBonus?'#ffe553':'#fff';
+  n.ctx.strokeText(text,48,17,90);n.ctx.fillText(text,48,17,90);
+ }
+}
+function paintCrowdNumbers(c,w,h){
+ const now=performance.now();
+ for(const n of crowdNumbers){
+  if(n.until<=now)continue;
+  const x=Math.max(0,Math.min(w-96,n.x*w/100-48));
+  const y=Math.max(0,n.y*h/100-37+(n.until-now)*.04);
+  c.drawImage(n.tile,Math.round(x),Math.round(y));
+ }
 }
