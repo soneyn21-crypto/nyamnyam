@@ -35,13 +35,14 @@ function updateFull(){
 }
 async function enterFull(){
   if(inFull()||!expand)return;
-  try{await expand.call(root,{navigationUI:'show'});updateFull()}
+  try{await expand.call(root,{navigationUI:'hide'});try{localStorage.setItem('nyamnyam.play.full','1')}catch(_){};updateFull()}
   catch(e){(window.nyamAlert||alert)('전체화면을 사용할 수 없습니다. 일반 화면으로 계속 플레이할 수 있어요.')}
 }
 async function leaveFull(){
   if(!inFull())return;
   const exit=document.exitFullscreen||document.webkitExitFullscreen;
   if(!exit)return;
+  try{localStorage.setItem('nyamnyam.play.full','0')}catch(_){}
   try{await exit.call(document)}catch(e){(window.nyamAlert||alert)('기기의 뒤로가기 또는 시스템 홈 버튼을 이용해 주세요.')}
   updateFull();
 }
