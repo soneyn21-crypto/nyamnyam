@@ -394,8 +394,37 @@
 html body #store.stdShop #shelf article.stdCard button.stdPrice:enabled{--rest-face:#FFFBF2;--rest-text:#314B40;background:#FFFBF2!important;background-image:none!important;color:#314B40!important;box-shadow:none!important;border:1px solid #BCA57E!important}
 html body #store.stdShop #shelf article.stdCard button.stdPrice.cost:enabled{--rest-face:#314B40;--rest-text:#F3E8D5;background:#314B40!important;color:#F3E8D5!important;border-color:#314B40!important}
 html body #store.stdShop #shelf article.stdCard button.stdArt:enabled{--rest-face:#F6EEDD;background:#F6EEDD!important;background-image:none!important;box-shadow:none!important;border:0!important}
-@media(max-width:600px){#store.stdShop{width:96vw;height:90dvh}#store.stdShop .sheetHead{flex-wrap:wrap;row-gap:6px}.stdWallet{order:7;width:100%;margin:0}.stdCoin{flex:1;justify-content:space-between}.stdBody{grid-template-columns:1fr;grid-template-rows:auto 1fr}.stdTabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #D2BF9C;padding:6px}.stdTabs button{flex:none;padding:0 14px}#store.stdShop #shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px) and (orientation:portrait){#store.stdShop{width:96vw;height:90dvh}#store.stdShop .sheetHead{flex-wrap:wrap;row-gap:6px}.stdWallet{order:7;width:100%;margin:0}.stdCoin{flex:1;justify-content:space-between}.stdBody{grid-template-columns:1fr;grid-template-rows:auto 1fr}.stdTabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #D2BF9C;padding:6px}.stdTabs button{flex:none;padding:0 14px}#store.stdShop #shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:430px){#store.stdShop{height:94dvh}.stdBody{grid-template-columns:84px 1fr}.stdTabs button{min-height:38px;font-size:15px}#store.stdShop #shelf{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;padding:8px}.stdArt{height:clamp(48px,14dvh,80px)}}
+
+#store.stdShop .sheetHead button,#store.stdShop .stdTabs button,#store.stdShop #shelf article.stdCard button.stdPrice{min-height:44px!important;min-width:44px}
+#store.stdShop .stdTabs button{white-space:nowrap}
+#store.stdShop .stdNote{flex:none}
+html body #store.stdShop[open]{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html body #store.stdShop .stdBody{overflow:hidden;min-height:0;flex:1 1 0}
+html body #store.stdShop #shelf article.stdCard{grid-column:auto!important}
+html body #store.stdShop #shelf article.stdCard .stdName{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;align-self:center}
+html body #store.stdShop #shelf article.stdCard{grid-template-rows:auto 1fr auto!important}
+#store.stdShop .stdBadge{pointer-events:none}
+html body #store.stdShop #shelf .stdCard button.stdArt{grid-template: minmax(0,1fr) / minmax(0,1fr);padding:0!important}
+html body #store.stdShop #shelf .stdCard button.stdArt img{min-height:0;min-width:0;object-fit:contain}
+@media(orientation:portrait) and (max-width:600px){
+ #store.stdShop .stdBody{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+ #store.stdShop .stdTabs{gap:2px;padding:4px 2px}
+ #store.stdShop .stdTabs button{flex:1;padding:0 1px;font-size:15px}
+ #store.stdShop .stdTabs button[data-section=bundle]{flex:1.25}
+ #store.stdShop .stdBody #shelf{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:6px;gap:6px}
+}
+@media(orientation:landscape) and (max-height:430px){
+ #store.stdShop .stdTabs{padding:2px 4px;gap:2px}
+ #store.stdShop .sheetHead{gap:4px;padding:4px 6px}
+ #store.stdShop .stdWallet{gap:4px;margin-left:0}
+}
+@media(orientation:landscape) and (max-height:389px){
+ #store.stdShop .stdBody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #store.stdShop .stdTabs{flex-direction:row;border:0}
+ #store.stdShop .stdTabs button{flex:1;padding:0 2px}
+}
 `;
   document.head.append(stdCSS);
 })();

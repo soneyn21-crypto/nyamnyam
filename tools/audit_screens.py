@@ -131,8 +131,9 @@ class Sweep:
         snap('cinema', '#cinemaTheater', '#cinemaOpen')
         p.tap('#cinemaClose')
         snap('store', '#store', '#shopOpen')
-        snap('store-cosmetics', '#store', '#cashTab')
-        p.tap('#store header button')
+        snap('store-cosmetics', '#store', '#store .stdTabs [data-section=skin]')
+        assert p.locator('#store .stdTabs [data-section=skin]').get_attribute('aria-pressed')=='true'
+        p.tap('#store header form button')
         for key, button in [('recipes', '#homeBook'), ('ranks', '#homeRanks')]:
             snap(key, '#dialog', button)
             if key == 'recipes':
