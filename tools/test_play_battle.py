@@ -53,10 +53,10 @@ def test_play_battle():
           check(roll(s),'third draw');
           render();
           check($('reroll').disabled&&$('cook').disabled&&!slots[0].disabled,'hold step');
-          slots[0].click();
+          s.hand.forEach((m,i)=>{if(m===3&&!s.hold.includes(i))slots[i].click()});  // 12/13: 당근 모두 고정
           check(!$('reroll').disabled&&$('exchange').disabled,'reroll step');
           check(reroll(s)&&s.hand[0]===3&&!exchange(s,0,1),'held ingredient');
-          check(exchange(s,1,1)&&!exchange(s,2,0),'single exchange');
+          {const free=s.hand.findIndex((m,i)=>!s.hold.includes(i)),other=s.hand.findIndex((m,i)=>i!==free&&!s.hold.includes(i));check(free>=0&&exchange(s,free,1)&&!exchange(s,other,0),'single exchange')}
           check(cook(s,options(s)[0].id),'cook after exchange');
           check(nextOffer(s).choices.map(j=>j.id).join()==='wild,gold,coins','tutorial offer');
           check(applyJoker(s,'wild')&&tutorialStep===11,'tutorial joker');
