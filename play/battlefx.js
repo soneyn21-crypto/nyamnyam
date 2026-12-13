@@ -20,9 +20,37 @@
   chain:['연쇄','sk-chain',64],area:['폭발','sk-area',104],pierce:['관통','sk-pierce',0],zone:['빙결','sk-zone',96],
   mark:['약화','sk-mark',74],burn:['화상','sk-burn',66],burst:['강타','sk-burst',96],boss:['보스 특효','sk-boss',110]
  };
+ // 프레임 시트(가로 한 줄): 이름 → 칸 수
+ const SHEET={'water-hit':8,'water-skill':12,'grape-hit':8,'grape-shot':8,'grape-skill':12,'berry-shot':8,'manual-aoe':8,
+  'hit-fire':8,'hit-ice':8,'hit-lightning':8,'hit-water':8,'hit-earth':8,'hit-nature':8,'hit-holy':8,'hit-space':8};
+ // 속성: 날아가는 것(그림 또는 시트) · 맞은 자리 시트 · 스킬 큰 시트
+ const EL={
+  water:{shot:'shot-water',hit:'water-hit',big:'water-skill',hs:74,size:26},
+  ice:{shot:'shot-ice',hit:'hit-ice',big:'water-skill',hs:70,size:28,turn:45},
+  fire:{sheet:'berry-shot',hit:'hit-fire',big:'manual-aoe',hs:76,size:58},
+  holy:{shot:'shot-holy',hit:'hit-holy',big:'manual-aoe',hs:74,size:30,spin:1},
+  magic:{sheet:'grape-shot',hit:'grape-hit',big:'grape-skill',hs:74,size:56},
+  nature:{shot:'shot-leaf',hit:'hit-nature',big:'manual-aoe',hs:66,size:26,spin:1},
+  earth:{shot:'shot-rock',hit:'hit-earth',big:'manual-aoe',hs:80,size:28,lob:1},
+  spear:{shot:'shot-spear',hit:'hit-nature',big:'manual-aoe',hs:66,size:46},
+  blade:{shot:'shot-blade',hit:'grape-hit',big:'grape-skill',hs:66,size:36,spin:1},
+  bolt:{shot:'shot-yellow',hit:'hit-lightning',big:'manual-aoe',hs:70,size:32}
+ };
+ // 요리몬 생김새·무기에 맞춘 속성 (없으면 역할 기본값)
+ const UNIT={roastCarrot:'spear',rootRoast:'nature',bibimbap:'nature',soup:'nature',kimbap:'nature',seaweedRoll:'blade',onionRoast:'blade',
+  grilledFish:'water',sushi:'water',salmonSushi:'water',fish:'water',salmonSteak:'water',caviarCanape:'water',caviarToast:'water',
+  salmonGrill:'ice',fruitSmoothie:'ice',
+  spicyNoodles:'fire',tteok:'fire',hiddenTteok:'fire',curry:'fire',pizza:'fire',bulgogi:'fire',tomatoSoup:'fire',pasta:'fire',
+  friedEgg:'holy',eggRice:'holy',omelet:'holy',cheese:'holy',cheeseToast:'holy',pancake:'holy',ricecake:'holy',pudding:'holy',flatbread:'holy',
+  trufflePasta:'magic',truffleRoast:'magic',risotto:'magic',gratin:'magic',
+  steak:'earth',grilledTteok:'earth',riceBowl:'earth',curryStew:'earth',onion:'earth',
+  gJelly:'magic',gTiger:'bolt',gDragon:'fire',gCloud:'holy'};
+ const ROLE_EL={속사:'bolt',광역:'fire',감속:'ice',보스:'holy',방깎:'magic',화력:'fire',경제:'holy',지원:'nature',기본:'nature'};
+ const elOf=u=>EL[UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature'];
  const st=document.createElement('style');st.textContent=`
 #enemies .bfLayer{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:visible}
 .bfLayer i{position:absolute;display:block;left:0;top:0;background:center/contain no-repeat;will-change:translate,scale,opacity;pointer-events:none}
+.bfLayer i.sh{background-size:auto 100%;background-repeat:no-repeat;background-position:0 0}
 .bfLayer b{position:absolute;left:0;top:0;translate:-50% -50%;font:900 clamp(11px,3.6dvh,16px) Kitchen,sans-serif;color:#fff;-webkit-text-stroke:3px #5b2a10;paint-order:stroke fill;white-space:nowrap;letter-spacing:.02em}
 .bfLayer b[data-k=zone]{-webkit-text-stroke-color:#17508a}.bfLayer b[data-k=mark]{-webkit-text-stroke-color:#5a2a8c}.bfLayer b[data-k=chain]{-webkit-text-stroke-color:#8a6a00}
 .bfLayer b[data-k=burn],.bfLayer b[data-k=area]{-webkit-text-stroke-color:#a3260d}`;
@@ -35,7 +63,7 @@
   const host=document.getElementById('enemies');if(!host)return false;
   if(!layer||!layer.isConnected||layer.parentNode!==host){layer=document.createElement('div');layer.className='bfLayer';layer.setAttribute('aria-hidden','true');host.append(layer)}
   W=host.clientWidth||1;H=host.clientHeight||1;
-  if(!warm){warm=true;for(const n of new Set([...Object.values(ROLE).flatMap(r=>[r.shot,r.hit]),...Object.values(SKILL).map(v=>v[1]),'chain'].filter(Boolean)))new Image().src=A+n+'.webp'}
+  if(!warm){warm=true;for(const n of new Set([...Object.values(EL).map(e=>e.shot),...Object.keys(SHEET).map(k=>'sheet-'+k),'chain'].filter(Boolean)))new Image().src=A+n+'.webp'}
   return W>40;
  }
  function node(tag,img,w,h){
@@ -57,6 +85,23 @@
   const [a,b]=px(x,y);
   play(el,[{translate:a+'px '+b+'px',scale:'.35',opacity:1,rotate:'0deg'},{offset:.35,scale:'1.08',opacity:1},{translate:a+'px '+b+'px',scale:'1.2',opacity:0,rotate:spin+'deg'}],{duration:ms});
  }
+ // 시트 재생: 칸을 차례로 넘김(from~to). 위치 이동은 frames로 따로 줌
+ function sheetNode(name,size){
+  const el=node('i','sheet-'+name,size);if(!el)return null;
+  el.classList.add('sh');el.style.backgroundSize=(SHEET[name]*100)+'% 100%';return el;
+ }
+ function stepFrames(el,name,from,to,ms,delay=0){
+  const n=SHEET[name],k=[];for(let f=from;f<=to;f++)k.push({backgroundPosition:(f*100/(n-1))+'% 0'});
+  if(k.length<2)k.push(k[0]);
+  return el.animate(k,{duration:ms,delay,fill:'both',easing:'steps('+(k.length-1)+',jump-end)'});
+ }
+ // 맞은 자리에서 시트를 처음부터 끝까지(터짐 → 흩어짐 → 사라짐)
+ function sheetBurst(name,x,y,size,ms,rot=0){
+  const el=sheetNode(name,size);if(!el)return;const [a,b]=px(x,y),n=SHEET[name];
+  el.style.translate=a+'px '+b+'px';el.style.rotate=rot+'deg';
+  const an=stepFrames(el,name,0,n-1,ms);
+  const done=()=>{if(el.isConnected){el.remove();live=Math.max(0,live-1)}};an.onfinish=done;an.oncancel=done;
+ }
  // 몸 동작: 뒤로 젖힘 → 적 쪽으로 달려듦 → 제자리
  function lunge(i,ux,uy,cfg,leadMs){
   const el=grids[i]?.querySelector('.food');if(!el?.animate)return;
@@ -73,20 +118,26 @@
  }
  // 발사체
  function shoot(i,u,target,leadMs){
-  const cfg=ROLE[dish(u.id).role]||ROLE.기본;
+  const cfg=ROLE[dish(u.id).role]||ROLE.기본,E=elOf(u);
   const [x,y]=unitCenter(i),[tx,ty]=pos(target.d),[ax,ay]=px(x,y),[bx,by]=px(tx,ty);
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,ang=Math.atan2(dy,dx)*180/Math.PI;
   lunge(i,ux,uy,cfg,leadMs);stat.shots++;
   const wait=leadMs*.45,fly=Math.max(cfg.ms[0]/sp(),Math.min(cfg.ms[1],leadMs-wait));
-  const grade=Math.min(1.45,1+(u.grade||1)*.06),size=cfg.size*grade;
-  const el=node('i',cfg.shot,size);if(!el)return;
-  const sx=ax+ux*10,sy=ay+uy*10,rot=cfg.spin?0:ang+(cfg.turn||0);
-  const mid=cfg.lob?{offset:.5,translate:(sx+(bx-sx)*.5)+'px '+(sy+(by-sy)*.5-Math.min(34,len*.28))+'px',scale:'1.5'}:null;
+  const grade=Math.min(1.45,1+(u.grade||1)*.06),size=(E.size||30)*grade;
+  const sx=ax+ux*10,sy=ay+uy*10,rot=E.spin?0:ang+(E.turn||0);
+  // 대표 지시(12-13): 기본 공격은 요리 재료를 실제로 던짐(dishes.js foodShot). 그 경우엔 날아가는 것은 재료에 맡기고
+  // 여기서는 몸 동작 + 맞은 자리의 속성 프레임 시트만 담당한다. 재료가 없는 요리몬만 속성 발사체를 쏜다.
+  const thrown=!!dish(u.id).need?.length&&typeof impactPrefs!=='undefined'&&impactPrefs.sprites!==false;
+  if(thrown){setTimeout(()=>{if(layer?.isConnected&&target.hp>=0)sheetBurst(E.hit,...pos(target.d),E.hs*grade*.8,Math.max(220,380/Math.sqrt(sp())))},wait+fly);return}
+  let el;
+  if(E.sheet){el=sheetNode(E.sheet,size);if(!el)return;stepFrames(el,E.sheet,1,5,fly,wait)}
+  else{el=node('i',E.shot,size);if(!el)return}
+  const mid=E.lob?{offset:.5,translate:(sx+(bx-sx)*.5)+'px '+(sy+(by-sy)*.5-Math.min(34,len*.28))+'px',scale:'1.5'}:null;
   const frames=[{translate:sx+'px '+sy+'px',rotate:rot+'deg',scale:'.6',opacity:0},{offset:.12,opacity:1,scale:'1'}];
   if(mid)frames.push(mid);
-  frames.push({translate:bx+'px '+by+'px',rotate:(cfg.spin?540:rot)+'deg',scale:'1',opacity:1});
-  play(el,frames,{duration:fly,delay:wait,easing:cfg.lob?'linear':'cubic-bezier(.3,0,.7,1)'},()=>{
-   if(cfg.hit&&layer?.isConnected)burst(cfg.hit,tx,ty,cfg.hs*grade,190,cfg.hit==='hit-cross'?0:30);
+  frames.push({translate:bx+'px '+by+'px',rotate:(E.spin?540:rot)+'deg',scale:'1',opacity:1});
+  play(el,frames,{duration:fly,delay:wait,easing:E.lob?'linear':'cubic-bezier(.3,0,.7,1)'},()=>{
+   if(layer?.isConnected)sheetBurst(E.hit,tx,ty,E.hs*grade*.8,Math.max(220,380/Math.sqrt(sp())));
   });
  }
  function pickTarget(s,i,u){
@@ -165,26 +216,33 @@
   const [x,y]=unitCenter(c.i),[tx,ty]=pos(c.target.d),k=Math.min(1.3,Math.max(.75,H/300));
   const cell=grids[c.i]?.querySelector('.food');
   cell?.animate?.([{filter:'brightness(1.9) saturate(1.3)'},{filter:'none'}],{duration:260});
+  const E=elOf(c.u),T=Math.sqrt(sp());
   if(c.skill==='pierce'){
-   const [ax,ay]=px(x,y),[bx,by]=px(tx,ty),ang=Math.atan2(by-ay,bx-ax)*180/Math.PI,len=Math.max(Math.hypot(bx-ax,by-ay)+W*.16,W*.3),h=len*.3;
-   const el=node('i','sk-pierce',len,h);if(!el)return;
-   el.style.marginLeft='0';el.style.transformOrigin='0 50%';el.style.backgroundSize='100% 100%';
-   play(el,[{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'.1 .6',opacity:1},{offset:.3,scale:'1 1',opacity:1},{offset:.6,scale:'1 .8',opacity:1},{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'1.05 .2',opacity:0}],{duration:330});
+   // 큰 발사체가 적을 뚫고 지나가며 맞은 적마다 터짐
+   const [ax,ay]=px(x,y),[bx,by]=px(tx,ty),dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx)*180/Math.PI;
+   const ex=bx+dx/l*W*.18,ey=by+dy/l*W*.18,size=(E.size||30)*1.9;
+   const el=E.sheet?sheetNode(E.sheet,size):node('i',E.shot||'shot-white',size);
+   if(el){if(E.sheet)stepFrames(el,E.sheet,2,5,420/T);play(el,[{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'.5',opacity:0},{offset:.12,opacity:1,scale:'1.1'},{offset:.8,opacity:1},{translate:ex+'px '+ey+'px',rotate:ang+'deg',scale:'1',opacity:0}],{duration:420/T,easing:'cubic-bezier(.2,0,.8,1)'})}
+   [c.target,...c.extra].slice(0,3).forEach((e,n)=>setTimeout(()=>sheetBurst(E.hit,...pos(e.d),E.hs*k,420/T),(140+n*70)/T));
    return;
   }
   if(c.skill==='chain'){
-   let p=c.target;
-   for(const e of c.extra.slice(0,3)){
+   let p=c.target;sheetBurst('hit-lightning',tx,ty,92*k,420/T);
+   c.extra.slice(0,3).forEach((e,n)=>{
     const [ax,ay]=px(...pos(p.d)),[bx,by]=px(...pos(e.d)),len=Math.hypot(bx-ax,by-ay),ang=Math.atan2(by-ay,bx-ax)*180/Math.PI;
     const el=node('i','chain',Math.max(24,len),22*k);
     if(el){el.style.marginLeft='0';el.style.transformOrigin='0 50%';el.style.backgroundSize='100% 100%';
-     play(el,[{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'.05 1',opacity:1},{offset:.45,scale:'1 1.3',opacity:1},{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'1 .2',opacity:0}],{duration:240})}
-    burst(cfg[1],...pos(e.d),cfg[2]*k*.8,300);p=e;
-   }
-   burst(cfg[1],tx,ty,cfg[2]*k,300);return;
+     play(el,[{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'.05 1',opacity:1},{offset:.45,scale:'1 1.3',opacity:1},{translate:ax+'px '+ay+'px',rotate:ang+'deg',scale:'1 .2',opacity:0}],{duration:260,delay:n*80})}
+    setTimeout(()=>sheetBurst('hit-lightning',...pos(e.d),80*k,400/T),(n*80+120));p=e;
+   });
+   return;
   }
-  burst(cfg[1],tx,ty,cfg[2]*k,c.skill==='area'||c.skill==='boss'?420:340,c.skill==='zone'||c.skill==='mark'?50:0);
-  if(c.skill==='area')for(const e of c.extra.slice(0,2))burst('hit-shock',...pos(e.d),50*k,240,20);
+  // 큰 기술: 모으기 → 터짐 → 퍼짐 → 서서히 사라짐 (프레임 시트 전체 재생)
+  const big={area:['manual-aoe',150,720],zone:[E.big==='grape-skill'?'water-skill':E.big==='manual-aoe'?'water-skill':E.big,118,760],
+   mark:['grape-skill',104,700],burn:['hit-fire',112,560],burst:[E.hit,128,520],boss:['hit-holy',140,600]}[c.skill];
+  if(big)sheetBurst(big[0],tx,ty,big[1]*k,big[2]/T);
+  if(c.skill==='boss')sheetBurst(E.big,tx,ty,150*k,760/T);
+  if(c.skill==='area')c.extra.slice(0,2).forEach((e,n)=>setTimeout(()=>sheetBurst(E.hit,...pos(e.d),E.hs*k,380/T),120+n*60));
  }
  // 레시피 고유 스킬(관통·강타 등)이 실제로 발동했으면 그 이름으로 보여 준다.
  if(typeof extraSkill==='function'){
@@ -200,6 +258,15 @@
     if(sk&&SKILL[sk]&&(mine.extra.length>n||mine.again||(!before&&pendingPoses.get(s)?.get(i)?.skill===sk)))mine.recipe=sk;
     mine.again=mine.again||again;
    }
+  };
+ }
+ if(typeof showContacts==='function'){
+  const baseContacts=showContacts;
+  showContacts=function(field,hits,prefs={}){
+   if((navigator.webdriver&&!window.stdBattleFxInTest)||!ok(player)||!hits?.length)return baseContacts.apply(this,arguments);
+   if(prefs.numbers!==false)baseContacts.call(this,field,hits,{...prefs,sprites:false});
+   const keep=hits.filter(q=>q.chefCue);
+   if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
   };
  }
  window.stdBattleFx={ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
