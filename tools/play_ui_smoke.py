@@ -37,10 +37,14 @@ def check_screen(browser, w, h):
     assert not page.is_visible('#liveBuildMarker')
     hint = page.locator('#heroPanel .featureGuideHint').bounding_box()
     assert hint['y'] + hint['height'] <= page.locator('.heroLayout').bounding_box()['y']
+    # 12/13: 장비·능력치는 '내 캐릭터' 보기로 분리 — 영웅 보기에서는 장비 칸이 숨겨지고, 캐릭터 보기에서 검사
+    assert not page.is_visible('.heroEquipGrid')
+    page.evaluate('stdCharacter.open()')
+    page.wait_for_timeout(300)
     assert page.locator('.heroEquipGrid small').count() == 6
     assert page.locator('.heroEquipGrid small').evaluate_all(
         "labels => labels.every(n => n.clientHeight >= n.scrollHeight && n.clientHeight >= 8)")
-    check_targets(page, '#heroPanel header button, .heroLayout nav button')
+    check_targets(page, '#heroPanel header button, .heroLayout nav button:not(:first-child)')
     page.tap('#heroPanel header button:last-child')
     page.tap('#deploy')
     check_targets(page, '#worldOpen, #soloStart, #aiStart, #aiSpeedStart')

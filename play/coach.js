@@ -218,7 +218,7 @@
    [q('#collectionLab .drawPack .bannerDraw.ten'),'뽑기','1회 또는 10회를 바로 눌러 뽑아요. 같은 요리몬도 R·SR·SSR 테두리가 붙어 나올 수 있어요!'],
    [q('#collectionLab .drawPack .drawOdds'),'확률 보기','어떤 요리몬이 몇 % 확률로 나오는지 다 공개돼 있어요.']]],
   ['hero',()=>document.querySelector('#heroPanel[open]'),[
-   [q('#heroPanel .heroLayout nav'),'영웅 창','영웅·장비·능력치를 여기서 바꿔요.'],
+   [q('#heroPanel .heroPortrait>strong'),'영웅','전투를 도와주는 동료예요. 영웅마다 고유 기술이 달라요. 장비·능력치는 왼쪽 위 프로필의 [내 캐릭터]에 있어요.'],
    [q('#heroPanel .heroPaging'),'영웅 고르기','화살표로 다른 영웅을 볼 수 있어요. 영웅마다 기술이 달라요.'],
    [q('#heroPanel .stdGrade'),'영웅 등급','별을 누르면 등급 혜택을 볼 수 있어요. 승급하면 전투가 더 쉬워져요.'],
    [()=>[...document.querySelectorAll('#heroPanel button')].find(b=>/출전/.test(b.textContent)),'출전','이 버튼을 누르면 다음 전투에 이 영웅이 함께 싸워요.']]],
