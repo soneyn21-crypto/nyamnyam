@@ -125,17 +125,16 @@
 
   // 설치한 앱(홈 화면)으로 실행했을 때 위쪽 상태 표시줄 여백 없이 전체 화면으로: 첫 터치 때 한 번 요청
   const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
-  // 12/14 대표: 상단바·홈바가 계속 떠 있음 → 설치판이거나 전체화면을 한 번 켠 사람은, 풀릴 때마다(업데이트·복귀·시스템 제스처) 다음 터치에 다시 전체화면. '전체화면 해제'를 직접 누른 경우만 존중
-  const fullPref = () => { try { return localStorage.getItem('nyamnyam.play.full'); } catch (_) { return null; } };
+  // 12/14 대표: 따로 안 켜도 전체화면. 안드로이드 크롬은 터치 '뗄 때'만 사용자 동작으로 인정 → pointerup·click 에서 요청.
+  // 풀리면 다음 터치에 다시 켬. 설정에서 '전체화면 해제'를 직접 누른 경우(nyamnyam.play.full=0)만 존중.
   if (document.documentElement.requestFullscreen) {
-    const want = () => fullPref() !== '0' && (installed || fullPref() === '1');
-    const goFull = () => {
-      if (want() && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
+    const off = () => { try { return localStorage.getItem('nyamnyam.play.full') === '0'; } catch (_) { return false; } };
+    const goFull = (e) => {
+      if (off() || document.fullscreenElement || e?.target?.closest?.('#expandGame,#screenSwitch')) return;
+      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
     };
-    const arm = () => addEventListener('pointerdown', goFull, { once: true, capture: true });
-    arm();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) arm(); });
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) arm(); });
+    addEventListener('pointerup', goFull, { capture: true });
+    addEventListener('click', goFull, { capture: true });
   }
 
   // ── 유닛 정보: 숫자 대신 한눈에 보는 특성 칩 + 앞으로 만들 수 있는 상위 요리몬 (12/10 대표 지시)

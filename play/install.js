@@ -35,7 +35,7 @@ function updateFull(){
 }
 async function enterFull(){
   if(inFull()||!expand)return;
-  try{await expand.call(root,{navigationUI:'hide'});try{localStorage.setItem('nyamnyam.play.full','1')}catch(_){};updateFull()}
+  try{try{localStorage.removeItem('nyamnyam.play.full')}catch(_){};await expand.call(root,{navigationUI:'show'});updateFull()}
   catch(e){(window.nyamAlert||alert)('전체화면을 사용할 수 없습니다. 일반 화면으로 계속 플레이할 수 있어요.')}
 }
 async function leaveFull(){
