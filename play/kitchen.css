@@ -1,0 +1,197 @@
+/* Legacy sheets use !important throughout. The component layer takes precedence
+   without repeating IDs or changing animation keyframes. */
+@layer kitchen {
+ :root {
+  --ink:#412711;--paper:#fff5d9;--leaf:#174535;--gap:6px;--radius:12px;
+  --face:Kitchen,sans-serif;--gold:url(art/ui/kit-btn-gold.webp);--green:url(art/ui/kit-btn-green.webp);
+  --ticket:url(art/ui/icon-ticket.webp);--coin:url(art/ui/icon-coin.webp);
+  --r:#cdf2ff;--sr:#a8acff;--ssr:#ffdf61;--ur:#ff996a;--lr:#ffddfa;
+ }
+ :is(dialog:not(.gfx,.coachIntro),#dialog:not(.jokerchoice),.stdCard,.collectionUpgrade,.heroPickerCard){
+  border-image:url(art/ui/kit-frame.webp) 13% fill / 12px stretch!important;
+  border-radius:var(--radius)!important;color:var(--ink)!important;
+ }
+ :is(button,select,dialog,#dialog,.wrap){font-family:var(--face)!important;word-break:keep-all!important;text-wrap:balance!important}
+ :is(.labNav,.collectionActions,.collectionFooter,.quickDrawRow,.bannerDraws,.stdTabs,.stdChips,.stdSeg,.heroFilters,.heroPickerFilters,.settingsGrid,.turnBar,.lobSide,.heroLayout nav,.stdDetailActions,.actions,.cookActionRow,.battleTools,.shopTabs) button,
+ :is(#deploy,#guest,#soloStart,#aiStart,#aiSpeedStart,#worldOpen,#nativeSettingsReturn,.stdPrice,.srBuy,.drawOdds,.foilUp,.collectionUpgrade>button,.labItem>button,.gfxOk,.jokerUtilityR07,.settingDone,#quickDraw),
+ #dialog:not(.jokerchoice)>.options>button:not(:has(.piece,.recipeIngredientPreview)){
+  background:var(--btn,var(--gold)) center/100% 100% no-repeat!important;
+  color:var(--btn-text,var(--ink))!important;text-shadow:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+ }
+ :is(button[aria-pressed=true],button[aria-checked=true],button.primary,#soloStart,#deploy,.ten,.srBuy,#quickDraw,.settingDone,.gfxOk){
+  --btn:var(--green);--btn-text:white;
+ }
+ :is(.collectionClose,.stdX,.dialogDismiss,.sheetHead form button,.dismiss){
+  background:url(art/ui/kit-close.webp) center/contain no-repeat!important;
+  color:transparent!important;font-size:0!important;border:0!important;box-shadow:none!important;
+ }
+ :is(.collectionClose,.stdX,.dialogDismiss,.sheetHead form button,.dismiss)::before,
+ :is(.collectionClose,.stdX,.dialogDismiss,.sheetHead form button,.dismiss)::after{content:none!important}
+ :is(.sheetHead h2,#collectionTitle,#battleDialogTitle,.heroPickerFilters+ h2){
+  background:url(art/ui/kit-banner.webp) center/100% 100% no-repeat!important;
+  color:white!important;text-shadow:0 1px 2px #122817!important;padding:5px 24px 9px!important;
+ }
+ progress::-webkit-progress-bar{background:url(art/ui/kit-bar-track.webp) center/100% 100%!important}
+ progress::-webkit-progress-value{background:url(art/ui/kit-bar-orange.webp) center/100% 100%!important}
+ .lobNav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .tokenCost,.cwPill,.lobCoin,.stdPrice{font-variant-numeric:tabular-nums;white-space:nowrap!important}
+ .tokenCost::before,.cwPill:first-child::before,.lobCoin::before{
+  content:"";display:inline-block;width:1.25em;height:1.25em;background:var(--ticket) center/contain no-repeat;vertical-align:middle;margin-right:3px
+ }
+ .lobCoin:first-child::before{background-image:var(--coin)}
+ .lobCoin:last-child::before{background-image:url(art/ui/icon-diamond.webp)}
+ .tokenCost{color:inherit!important;font-size:14px!important}
+ #collectionLab[open]{display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;overflow:hidden!important}
+ .labNav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:var(--gap)!important}
+ .labNav button,.stdTabs button{min-width:0!important;padding:3px!important;white-space:nowrap!important}
+ .collectionBody{min-height:0!important;overflow:auto!important;overscroll-behavior:contain}
+ .collectionFooter{position:static!important;display:block!important;height:auto!important;padding:4px 10px!important}
+ .collectionFooter:empty,.collectionFooter .stdHidden{display:none!important}
+ .collectionFooter .collectionActions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));margin:0!important;position:static!important}
+ .collectionFooter .collectionActions button{display:block!important;min-width:0!important;min-height:42px!important;font-size:15px!important;padding:4px!important}
+ .collectionResults{gap:10px!important}
+ .collectionResults .collectionCard{display:flex!important;align-items:center!important;flex-direction:column!important;background:none!important;box-shadow:none!important;border:0!important;overflow:visible!important}
+ .collectionResults .collectionCard>small{display:block!important;font-size:13px!important;line-height:1.15!important;color:var(--ink)!important}
+ .collectionCard .cardFace{position:relative;width:min(100%,19dvh);aspect-ratio:560/976;container-type:size;flex:none}
+ .collectionResults:has(:only-child)>.collectionCard:only-child .cardFace{width:min(100%,31dvh)}
+ .gfxFace{container-type:size}
+ [data-foil=N],[data-f=N],[data-joker-tier="0"]{--rank:var(--r);--edge:none;--frame:url(art/joker-frame-0.webp)}
+ [data-foil=R],[data-f=R],[data-joker-tier="1"]{--rank:var(--sr);--edge:0 0 9px #4684ff;--frame:url(art/joker-frame-2.webp)}
+ [data-foil=SR],[data-f=SR],[data-joker-tier="2"]{--rank:var(--ssr);--edge:0 0 12px #ffc532;--frame:url(art/joker-frame-3.webp)}
+ [data-foil=SSR],[data-f=SSR],[data-joker-tier="3"]{--rank:var(--ur);--edge:0 0 14px #ff8240;--frame:url(art/joker-frame-4.webp)}
+ [data-foil=UR],[data-f=UR],[data-joker-tier="4"]{--rank:var(--lr);--edge:0 0 16px #db79ff;--frame:url(art/joker-frame-4.webp)}
+ .cardFace,.gfxFace{background:var(--frame) center/100% 100% no-repeat!important;box-shadow:var(--edge)!important}
+ :is(.cardFace,.gfxFace,.collectionUpgrade,[data-joker-id]) :is(em,.foilTag,.jokerTier){
+  position:absolute!important;inset:3% 16% auto!important;height:10%!important;width:auto!important;
+  display:grid!important;place-items:center!important;translate:none!important;transform:none!important;
+  background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;
+  font:900 clamp(15px,8cqh,36px)/1 var(--face)!important;letter-spacing:.02em!important;
+  color:var(--rank)!important;-webkit-text-stroke:.12em #17132e!important;paint-order:stroke fill;
+  text-shadow:0 2px 2px #181435!important;
+ }
+ :is([data-foil=SR],[data-f=SR],[data-joker-tier="2"]) :is(em,.foilTag,.jokerTier){
+  text-shadow:-2px 0 #f56,0 -2px #73ebff,2px 0 #9c5aff,0 2px #65ffad!important
+ }
+ @media(prefers-reduced-motion:no-preference){
+  :is([data-foil=SR],[data-f=SR]) :is(.cardFace,.gfxFace),[data-joker-tier="2"] .jokerTier{animation:goldPulse 1.8s ease-in-out infinite alternate}
+  @keyframes goldPulse{to{filter:drop-shadow(0 0 7px #ffbe32)}}
+ }
+ .collectionPortrait,.gfxArt,.tarotMedallion{
+  overflow:hidden!important;border-radius:50%!important;
+  background:radial-gradient(circle at 48% 39%,#53729a,#202345 72%)!important;isolation:isolate;
+ }
+ .cardFace .collectionPortrait,.gfxArt,.tarotMedallion{
+  position:absolute!important;inset:15% auto auto 50%!important;translate:-50% 0!important;
+  display:grid!important;place-items:center!important;width:min(64cqw,37cqh)!important;height:min(64cqw,37cqh)!important;
+  padding:0!important;margin:0!important;transform:none!important;min-height:0!important;
+ }
+ :is(.collectionPortrait,.gfxArt,.tarotMedallion)>:is(.piece,.actionArt,img),.packHero>.piece{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  object-fit:contain;transform:var(--portrait-fit,none)!important;scale:1!important;translate:none!important;margin:0!important;
+ }
+ .stdGuideArt,.srUnit>.piece,#slots .food>.piece{transform:var(--portrait-fit,none)!important}
+ .cardFace strong,.gfxFace strong,[data-joker-id] .jokerKeyword,[data-joker-id] b{
+  display:grid!important;place-items:center!important;position:absolute!important;inset:69% 8% auto!important;height:23%!important;
+  color:var(--ink)!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important;
+  font:normal var(--label-size,16px)/1.08 var(--face)!important;white-space:normal!important;
+  text-align:center!important;text-shadow:none!important;overflow-wrap:normal!important;letter-spacing:0!important;
+ }
+ .cardBonus,.gfxFace u{position:absolute!important;inset:55% 15% auto!important;display:grid;place-items:center;height:11%;font:normal clamp(11px,6cqh,21px)/1 var(--face)!important;color:#ffea90!important;background:none!important}
+ .gfxFace u{inset:55% 12% auto auto!important;color:white!important;padding:0!important}
+ .gfxFace:has(u) .cardBonus{right:40%!important}
+ .collectionUpgrade>.foilTag,.collectionUpgrade>.cardBonus{position:static!important;font-size:17px!important;height:auto!important;color:var(--rank)!important;text-shadow:0 1px 3px #101428!important}
+ .collectionUpgrade>.cardBonus{color:var(--ink)!important;text-shadow:none!important}
+ .collectionUpgrade{display:grid!important;grid-template-columns:64px minmax(0,1fr) auto auto auto!important;gap:6px!important;align-items:center!important}
+ .collectionUpgrade .collectionPortrait{width:62px!important;height:62px!important}
+ .collectionUpgrade .foilUp{grid-column:2/-1!important;position:static!important}
+ .ingredientName span,.stdName{font-size:var(--label-size,13px)!important}
+ .drawPack{grid-template-columns:minmax(0,1fr)!important}
+ .drawPack .packHero{min-width:0!important;overflow:hidden!important}
+ .drawPack .packHero>.collectionPortrait{width:min(95%,20dvh)!important;height:auto!important;aspect-ratio:1!important}
+ .bannerDraws{width:100%!important;gap:3px!important}
+ .bannerDraws button{min-width:0!important;padding:3px!important}
+ .bannerDraws button b{font-size:14px!important}
+}
+@layer kitchen {
+ [data-joker-id] .tarotStars{
+  display:block!important;position:absolute!important;inset:52% 0 auto!important;width:100%!important;
+  color:#ffdf77!important;text-align:center;font:normal 4.5cqh/1 var(--face)!important;letter-spacing:.04em!important;
+ }
+ [data-joker-id] b{inset:57% 5% auto!important;height:10%!important;color:white!important;text-shadow:0 1px 2px #171530!important}
+ [data-joker-id] .jokerKeyword{inset:69% 7% auto!important;height:23%!important}
+ [data-joker-id] .small,[data-joker-id] .jokerRole{display:none!important}
+ [data-joker-id] .jokerTier{inset:2% 12% auto!important}
+ [data-joker-tier="3"] .jokerTier,[data-joker-tier="4"] .jokerTier{top:5%!important}
+ [data-joker-id] .tarotMedallion{top:16%!important;width:min(60cqw,34cqh)!important;height:min(60cqw,34cqh)!important}
+ #battleDialogTitle{max-width:100%!important;font-size:clamp(15px,3.6dvh,22px)!important}
+ .turnBar:not([hidden]){position:static!important;grid-row:2;justify-content:space-between;width:100%;box-sizing:border-box}
+ .mapViewport:has(.turnBar:not([hidden])){grid-template-rows:minmax(0,1fr) auto!important}
+ .mapViewport:has(.turnBar:not([hidden])) #field{height:100%!important}
+ #suggestPairs{display:none!important}
+ @media(orientation:landscape) and (min-width:1000px){
+  body:not([data-versus=true]) .wrap .layout{grid-template-columns:minmax(0,1fr) clamp(330px,27vw,460px)!important}
+ }
+ @media(orientation:portrait){
+  #rotateNotice,#portraitStore{display:none!important}
+  #homeScreen:not([hidden]){display:grid!important;place-items:center;inset:0!important}
+  #homeScreen #playMenu:not([hidden]){display:grid!important;padding:10px!important;gap:8px!important}
+  .lobTop{flex-wrap:wrap!important;justify-content:space-between;gap:7px!important}
+  .lobWallet{order:3;width:100%;gap:3px!important}
+  .lobWallet .lobCoin{padding:3px!important;font-size:14px!important;flex:auto!important;justify-content:center}
+  .lobCoinName{display:none!important}
+  .lobMain{width:min(54vw,280px)!important}
+  .lobNav{gap:0!important}
+  .lobNav button{font-size:14px!important;min-width:0!important;padding:3px!important}
+  .lobNav button strong{font-size:13px!important}
+  dialog[open]:not(.gfx),#dialog{max-width:97vw!important;min-width:0!important;max-height:96dvh!important}
+  #collectionLab[open]{width:97vw!important;height:94dvh!important}
+  .collectionHead{display:grid!important;grid-template-columns:1fr auto!important;grid-template-rows:auto auto!important;height:auto!important}
+  .collectionWallet{grid-area:2/1/3/3!important;display:flex!important;justify-content:center}
+  .collectionHead h2{max-width:none!important;font-size:18px!important}
+  .labNav button{font-size:15px!important}
+  .collectionFooter .collectionActions{grid-template-columns:repeat(6,1fr)!important}
+  .collectionFooter .collectionActions button{grid-column:span 2}
+  .collectionFooter .collectionActions button:nth-child(-n+2){grid-column:span 3}
+  .collectionResults:not(:has(>:only-child)),.drawGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  .drawGrid{min-height:580px!important}
+  .drawPack{padding:6px!important}
+  .drawPack .packHero>.collectionPortrait{width:105px!important}
+  .collectionUpgrade{grid-template-columns:54px minmax(0,1fr) auto!important}
+  .collectionUpgrade .collectionPortrait{width:50px!important;height:50px!important}
+  .collectionUpgrade .foilTag{grid-column:1}
+  .collectionUpgrade .foilUp{grid-column:1/-1!important}
+  .collectionUpgrade>button{min-width:0!important;font-size:13px!important;max-width:100%!important}
+  .stdBody{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+  .stdTabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;flex-direction:row!important}
+  .stdTabs button{font-size:14px!important}
+  .stdRoom{display:none!important}
+  .heroLayout{display:flex!important;flex-direction:column!important;height:auto!important}
+  .heroPickerGrid,#recipeResults{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .settingsGrid,.battleSettingsMenu .options{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .gfxGrid:not([data-n="1"]){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1dvh!important;inset:3dvh 2vw 12dvh!important}
+  .gfxGrid[data-n="10"] .gfxCard{width:min(100%,11.4dvh)!important}
+  .gfxGrid[data-n="10"] .gfxCard:last-child{grid-column:2}
+  #dialog.jokerchoice{display:flex!important;flex-direction:column!important;width:96vw!important;height:auto!important;gap:5px!important}
+  #dialog.jokerchoice .options{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;justify-items:center!important;width:100%!important}
+  #dialog.jokerchoice .options button[data-joker-id]{height:min(32dvh,74vw)!important;width:min(100%,18.4dvh)!important;min-height:0!important}
+  #dialog.jokerchoice .options button:nth-child(3):last-child{grid-column:span 2}
+  .wrap{height:100dvh!important;width:100vw!important;max-width:none!important;padding:2px!important;box-sizing:border-box}
+  .wrap .layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:3px!important;height:100%!important}
+  .layout>.panel{min-height:0!important;min-width:0!important;width:100%!important;padding:2px!important;box-sizing:border-box}
+  .layout>.panel:first-child{display:flex!important;flex-direction:column!important;gap:3px!important}
+  .layout .hud{display:grid!important;grid-template-columns:repeat(4,1fr) 40px 42px!important;gap:1px!important}
+  .layout .hud small{font-size:11px!important}
+  .layout .hud strong{font-size:15px!important}
+  .layout .hud button{min-width:0!important;padding:2px!important;font-size:14px!important}
+  #versusFields{flex-direction:column!important}
+  .layout .kitchen{max-height:42dvh!important;overflow:auto!important;gap:3px!important;display:flex!important;flex-direction:column!important}
+  .layout .kitchen>*{flex:none!important}
+  .kitchen #drawPanel{height:auto!important;min-height:0!important}
+  .kitchen #slots{height:94px!important}
+  .kitchen #slots:has(.slot:not(.ingredientName)):not(:has(.ingredientName)){display:none!important}
+  .kitchen #quickDraw{min-height:54px!important}
+  .kitchen .meta,.kitchen .foot,.wrap>.top{display:none!important}
+  .kitchen #recipes{max-height:105px!important}
+  #dialog:not(.jokerchoice){overflow:auto!important}
+ }
+}

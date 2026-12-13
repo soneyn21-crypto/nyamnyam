@@ -175,7 +175,6 @@
       go.onclick=()=>{
         if(!go.isConnected||!detail.open||!el('store').open)return;
         if(item.id==='guide-speed'&&typeof buySpeed3==='function'){buySpeed3();go.textContent='보유 중';go.disabled=true;description.textContent='3배속 영구 해금 완료';return}
-        if(matchMedia('(orientation:portrait)').matches){description.textContent='가로 화면으로 돌린 후 이용해 주세요.';return}
         if(el('homeScreen').hidden||el('playMenu').hidden){description.textContent='로비 입장 후 이용해 주세요.';return}
         detail.close();endPreview();el('store').close();el(item.action).click();
       };

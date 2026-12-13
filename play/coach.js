@@ -11,7 +11,7 @@
   ['첫 요리','코인 5개를 내고 <b>재료 카드 5장</b>을 받았어요. (초록 테두리)','이 5장으로 만들 수 있는 <b>요리</b>가 아래에 떴어요. 같은 재료가 많이 겹칠수록 더 센 요리가 돼요.','반짝이는 <b>소환</b>을 눌러요.','재료를 써서 <b>요리몬</b>이 전장에 나오고, 적을 알아서 공격해요.'],
   ['한 번 더','<b>요리몬</b>이 전장에 나왔어요! 쓴 재료 카드는 사라졌어요. (초록 테두리)','요리몬은 조종하지 않아도 가까운 적을 때려요. 많고 강할수록 적을 빨리 잡아요.','<b>재료 받기</b>를 한 번 더 눌러요.','새 재료 5장으로 요리몬을 하나 더 만들 거예요.'],
   ['같은 요리','새 재료 카드 5장이 왔어요. (초록 테두리)','전장의 요리몬과 <b>같은 요리</b>를 만들면, 나중에 둘을 하나로 합칠 수 있어요.','아까와 <b>같은 요리</b>를 눌러요.','같은 요리몬이 <b>2마리</b>가 돼요.'],
-  ['합성','같은 요리몬이 <b>2마리</b>가 됐어요.','같은 요리몬 2마리는 <b>합성</b>으로 1마리로 합칠 수 있어요. 별(★)이 올라 훨씬 세지고, 특별한 조합이면 <b>수호신</b>이 나와요!','반짝이는 <b>합성</b>을 눌러요.','더 센 요리몬 1마리가 되고, <b>빈 칸</b>이 하나 생겨 새 요리몬을 놓을 수 있어요.'],
+  ['합성','같은 요리몬이 <b>2마리</b>가 됐어요.','같은 요리몬 2마리는 <b>합성</b>으로 1마리로 합칠 수 있어요. 별(★)이 올라 훨씬 세지고, 특별한 조합이면 <b>수호신</b>이 나와요!','자동으로 합쳐져요.','더 센 요리몬 1마리가 되고, <b>빈 칸</b>이 하나 생겨 새 요리몬을 놓을 수 있어요.'],
   ['새 재료','합성 성공! 두 마리가 더 센 한 마리가 됐고, 빈 칸도 하나 생겼어요.','이번엔 <b>좋은 짝(족보)</b>을 노려 봐요. 같은 재료가 많이 겹칠수록 별 높은 요리몬이 나와요.','<b>재료 받기</b>를 눌러요.','받은 카드에서 겹치는 재료를 찾아볼 거예요.'],
   ['재료 고정','재료 카드 5장이 왔어요. <b>당근</b>이 여러 장 겹쳐요!','카드를 누르면 <b>고정</b>돼요. 고정한 카드는 다시 돌려도 안 바뀌어요. 겹친 당근을 지켜 두고 나머지만 바꾸면 당근을 더 모을 수 있어요.',null,'누른 당근에 <b>고정</b> 표시가 붙어요.'],
   ['다시 돌리기','당근을 모두 <b>고정</b>했어요.','<b>다시 돌리기</b>는 코인을 조금 내고, 고정하지 않은 카드만 새로 뽑는 기능이에요.','<b>다시 돌리기</b>를 눌러요.','당근은 그대로 두고 나머지만 바뀌어요. 운이 좋으면 당근이 더 나와요.'],
@@ -117,7 +117,7 @@
    const title=document.getElementById('battleDialogTitle')?.textContent||ov.querySelector('h2,h3')?.textContent||'';
    if(step===8&&/교환할 칸/.test(title)){did='<b>교환 창</b>이 열렸어요.';why='먼저 버릴 카드를 골라요. 고정한 당근은 지켜야 해서 목록에 없어요.';main='① <b>바꿀 카드</b>를 하나 눌러요.';sub='→ 다음 화면에서 받고 싶은 재료를 고를 수 있어요.'}
    else if(step===8){did='바꿀 카드를 골랐어요.';why='이제 그 자리에 들어올 재료를 골라요. 이미 겹친 재료를 고르면 짝이 더 좋아져요.';main='② 반짝이는 <b>당근</b>을 눌러요.';sub='→ 당근이 한 장 더 늘어서 더 센 족보가 돼요. 실전에선 아무 재료나 골라도 돼요.'}
-   else if(step===4){main='반짝이는 <b>합성</b> 칸을 눌러요.'}
+   else if(step===4){main='자동으로 합쳐지는 모습을 보세요.'}
    else if(step===10){main='마음에 드는 <b>조커 카드</b> 한 장을 눌러요.';sub='→ 카드 아래 효과가 바로 켜져요. 어느 걸 골라도 괜찮아요.'}
    else{main='반짝이는 칸을 눌러요.';sub=ov.querySelector('.practiceDialogNote')?.textContent||''}
   }
@@ -159,11 +159,10 @@
  const TOUR='nyamnyam.play.tour.v1';
  const STOPS=[
   ['#speed','빠르게 보기','누를 때마다 1배속 → 2배속으로 빨라져요.'],
-  ['#suggestPairs','추천 합성','합칠 수 있는 요리몬이 생기면 여기에 바로 떠요. 누르기만 하면 합쳐져요.'],
   ['#rankbook','족보 보기','어떤 짝이 얼마나 센지 언제든 볼 수 있어요.'],
   ['#jokerstatus','조커 효과','지금 켜져 있는 조커 효과와 남은 시간이 여기 보여요.'],
   ['#chefCast','영웅 기술','영웅을 데려오면 이 버튼으로 기술을 써요. 차오르면 반짝여요.'],
-  ['#matchMenu','전투 설정','일시정지, 소리, 자동 합성·자동 재료 받기 같은 편의 기능이 여기 다 있어요.']
+  ['#matchMenu','전투 설정','일시정지, 소리, 자동 재료 받기 같은 편의 기능이 여기 다 있어요.']
  ];
  function tour(list=STOPS,label='편리한 기능',doneKey=TOUR,pause=true){
   const stops=list.map(([q,t,d])=>[typeof q==='string'?document.querySelector(q):q(),t,d]).filter(([el])=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>4&&r.height>4});
@@ -214,7 +213,7 @@
    [q('#store .stdCard .stdPrice'),'사기·장착','가격 버튼을 누르면 사요. 이미 가진 건 같은 버튼으로 장착해요.'],
    [q('#store .stdWallet'),'내 재화','골드는 전투·미션으로 벌고, 다이아는 충전하는 재화예요. 베타 기간에는 넉넉하게 드려요.']]],
   ['collection',()=>labTab()==='뽑기'&&document.querySelector('#collectionLab[open] .drawPack'),[
-   [q('#collectionLab .labNav'),'요리몬 창','뽑기·강화·덱 편성·기록을 여기서 옮겨 다녀요.'],
+   [q('#collectionLab .labNav'),'요리몬 창','뽑기·강화·기록을 여기서 옮겨 다녀요.'],
    [q('#collectionLab .drawPack'),'카드팩','팩마다 잘 나오는 요리몬이 달라요. 가운데가 대표 요리몬이에요.'],
    [q('#collectionLab .drawPack .bannerDraw.ten'),'뽑기','1회나 10회를 눌러 뽑아요. 운이 좋으면 UR·LR 카드가 바로 나와요!'],
    [q('#collectionLab .drawPack .drawOdds'),'확률 보기','어떤 요리몬이 몇 % 확률로 나오는지 다 공개돼 있어요.']]],
@@ -232,10 +231,6 @@
    [q('dialog.stdDaily .msRow button'),'보상 받기','미션을 끝내면 버튼이 노랗게 빛나요. 눌러서 받아요.']]],
   ['ranks',()=>{const d=document.getElementById('overlay');return d&&!d.hidden&&/족보/.test(document.getElementById('battleDialogTitle')?.textContent||d.querySelector('h2,h3')?.textContent||'')?d:null},[
    [()=>document.querySelector('#dialog table tr:nth-child(2)')||document.querySelector('#dialog .dialogBody'),'족보표','위에 있을수록 센 짝이에요. 오른쪽 숫자만큼 요리몬 공격이 세져요.']]]
- ,['deck',()=>labTab()==='덱 편성'&&document.querySelector('#collectionLab[open] .deckSelectedGrid'),[
-   [q('#collectionLab .deckSelectedGrid>*'),'덱 칸','전투에 데려갈 요리몬 12칸이에요. 덱에 있는 요리몬만 전투 요리로 나와요.'],
-   [q('#collectionLab .deckStyles'),'추천 덱','균형·공속·화력·감속·수급 중 하나를 누르면 가진 요리몬으로 그 스타일 덱을 한 번에 짜 줘요.'],
-   [q('#collectionLab .collectionFooter'),'직접 고치기','칸의 [제외]로 빼고, 아래 목록에서 원하는 요리몬을 넣을 수 있어요.']]]
   ,['upgrade',()=>labTab()==='강화'&&document.querySelector('#collectionLab[open]'),[
    [q('#collectionLab .labNav button[aria-pressed=true]'),'강화','같은 카드를 합성하면 등급(R→SR→SSR→UR→LR)이 올라 더 세져요.']]]
   ,['paid',()=>labTab()==='프리미엄'&&document.querySelector('#collectionLab[open]'),[

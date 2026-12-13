@@ -24,7 +24,7 @@
   const grid=d.querySelector('.gfxGrid'),cards=[];
   receipts.forEach((r,i)=>{
    const f=grades[i]||'N',c=document.createElement('div');c.className='gfxCard';c.dataset.f=f;c.style.setProperty('--cc',COL[f]);
-   c.innerHTML='<div class="gfxIn"><i class="gfxBack"></i><div class="gfxFace"><em>'+(SHOW[f]||f)+(BON[f]?' +'+BON[f]+'%':'')+'</em><span class="gfxArt">'+art(r.id)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div></div>';
+   c.innerHTML='<div class="gfxIn"><i class="gfxBack"></i><div class="gfxFace"><em>'+(SHOW[f]||f)+'</em>'+(BON[f]?'<span class="cardBonus">+'+BON[f]+'%</span>':'')+'<span class="gfxArt">'+art(r.id)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div></div>';
    c.querySelector('strong').textContent=nm(r.id);c.querySelectorAll('.gfxArt [data-evo-species]').forEach(x=>x.removeAttribute('data-evo-species'));grid.append(c);cards.push(c);
   });
   document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.showModal();

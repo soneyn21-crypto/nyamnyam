@@ -104,9 +104,7 @@ function getAdvice(s,api){
  const boss=live.some(e=>e.type==='boss'),shell=live.some(e=>e.type==='boss'&&s.time<e.shellUntil),armor=live.some(e=>e.type==='armor'),fast=live.filter(e=>e.type==='fast').length;
  const pairs=api.pairs(s),candidates=[];
  const add=(key,priority,text,why)=>candidates.push({key,priority,text,why});
- if(pairs.some(p=>p.p.hidden))add("discovery",100,"특별한 조합 기회가 보여요. 합성 추천을 살펴보세요.","실제 조합 가능");
  if(shell&&!role("방깎"))add("shell",96,"보스가 갑옷을 입었어요. 방어 무시 공격을 찾아보세요.","보스 갑옷");
- if(n>=20&&pairs.length)add("full",95,"전장이 가득 찼어요. 합성 결과를 보고 빈칸을 확보하세요.","전장 만석");
  if(boss&&!role("보스"))add("boss",90,"보스가 등장했어요. 보스를 우선 공격하는 요리몬도 좋은 선택이에요.","보스 등장");
  if(armor&&!role("방깎"))add("armor",80,"방어형 적이 보여요. 방어를 무시하는 공격이 도움이 돼요.","방어형 적");
  if(live.length>=4&&!role("광역"))add("area",78,"적이 몰리면 여러 대상을 때리는 광역 요리몬을 섞어보세요.","군중 증가");
@@ -118,7 +116,6 @@ function getAdvice(s,api){
  if(s.joker==="gold"&&hand.length)add("gold",65,"황금 조커는 다음 요리의 족보 보너스를 두 배로 만들어요. 좋은 패에 쓰면 효과가 커요.","황금 조커 보유");
  if(s.joker==="wild"&&hand.length)add("wild",69,"만능 재료는 한 칸을 원하는 재료로 바꿀 수 있어요. 목표 요리나 족보를 노려보세요.","만능 재료 보유");
  if(pairs.length&&n<=8&&n>1)add("keep",56,"빈칸이 넉넉해요. 지금 합치지 않고 여러 요리몬을 유지하는 것도 전략이에요.","전장 여유");
- if(n>=12&&n<20&&pairs.length)add("elite",54,"합성으로 빈칸을 만들고 새로운 요리몬을 더 배치하는 방법도 있어요.","전장 밀집");
  if(n>0&&new Set(board.map(u=>api.dish(u.id).role)).size<=2&&n>=5)add("mix",45,"공격 방식이 비슷한 요리몬이 많아요. 다른 역할을 한 마리 섞어보세요.","역할 집중");
  if(!s.cooks)add("start",60,"먼저 재료를 받아 요리몬을 한 마리 만들어보세요.","첫 조리 전");
  return candidates.sort((a,b)=>b.priority-a.priority||a.key.localeCompare(b.key));

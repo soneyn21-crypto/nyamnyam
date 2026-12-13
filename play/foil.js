@@ -43,13 +43,18 @@
  const tag=(el,f,fresh)=>{
   if(el.dataset.foil===f&&!fresh)return;
   el.dataset.foil=f;
-  el.querySelector(':scope>.foilTag')?.remove();
-  {const b=document.createElement('i');b.className='foilTag';b.textContent=SHOW[f]+(BONUS[f]?' +'+BONUS[f]+'%':'');b.title=NAME[f]+' · 공격 +'+BONUS[f]+'%';el.append(b)}
+  const face=el.querySelector('.cardFace')||el;
+  face.querySelectorAll(':scope>.foilTag,:scope>.cardBonus').forEach(n=>n.remove());
+  {const b=document.createElement('i');b.className='foilTag';b.textContent=SHOW[f];b.title=NAME[f]+' · 공격 +'+BONUS[f]+'%';face.append(b)}
+  if(BONUS[f]){
+   const bonus=document.createElement('span');bonus.className='cardBonus';
+   bonus.textContent='+'+BONUS[f]+'%';face.append(bonus);
+  }
  };
  function paint(){
   const lab=document.getElementById('collectionLab');if(!lab?.open)return;
   // 방금 뽑은 결과: 이번에 나온 테두리 그대로
-  const grid=lab.querySelector('.collectionResults[data-reveal], .collectionResults:not(.deckSelectedGrid)');
+  const grid=lab.querySelector('.drawResult .collectionResults');
   if(grid&&pending&&!grid.dataset.foilDone){
    const cards=[...grid.querySelectorAll(':scope>.collectionCard')];
    if(cards.length===last.length){cards.forEach((c,i)=>tag(c,last[i],true));grid.dataset.foilDone='1';pending=false;

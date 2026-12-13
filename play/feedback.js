@@ -3,7 +3,7 @@ let audible=true;
 let timers=[];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const portraitAudio=matchMedia('(orientation:portrait)');
-function audioAllowed(){return audible&&!document.hidden&&!portraitAudio.matches}
+function audioAllowed(){return audible&&!document.hidden}
 function cancelSceneAudio(){
   confirmationSerial++;
   silenceReels();stopConfirmations();vibrateSafe(0);
@@ -224,7 +224,7 @@ function syncBattleMusic(){
   clearTimeout(musicTimer);musicTimer=null;
   if(!musicWanted||!audible||document.hidden){stopBattleMusic();return}
   const inBattle=document.getElementById('homeScreen')?.hidden &&
-    !paused&&!ended&&!modal&&!matchMedia('(orientation:portrait)').matches;
+    !paused&&!ended&&!modal;
   if(!inBattle||!audio||audio.state!=='running')stopBattleMusic();
   else try{
     const now=audio.currentTime;
