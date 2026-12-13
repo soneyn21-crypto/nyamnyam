@@ -15,7 +15,7 @@
   const css=[];
   for(const [id,m] of Object.entries(A.map)){
    if(m.edge)css.push('html body[data-rest-map="'+id+'"] #field>.stdSkinFrame{display:block;border-image:url('+m.edge+') 22% / 13% / 0 stretch}');
-   if(m.card)css.push('.stdMapArt[data-theme="'+id+'"]{background:url('+m.card+') center/cover!important}.stdMapArt[data-theme="'+id+'"]>b,.stdMapArt[data-theme="'+id+'"]::before{display:none}');
+   if(m.card)css.push('.stdMapArt[data-map-skin="'+id+'"]{background:url('+m.card+') center/cover!important}.stdMapArt[data-map-skin="'+id+'"]>b,.stdMapArt[data-map-skin="'+id+'"]::before{display:none}');
   }
   if(Object.values(A.map).some(m=>m.edge)){
    css.push('#field>.stdSkinFrame{display:none;position:absolute;inset:0;z-index:1;pointer-events:none;border:solid transparent}');

@@ -18,7 +18,7 @@
   const MAP_PRICE={champagne:600,paris:700,gastro:700,tuscany:600,ivory:800,monte:1200,market:600,stall:800,dessert:700,street:900};
   if(RT)for(const t of RT.list()){
     if(t.id==='house')continue;
-    const art='<span class="stdMapArt" data-theme="'+t.id+'" aria-hidden="true" style="--l:'+t.light+';--s:'+t.shade+';--g:'+t.green+';--w:'+t.wine+';--b:'+t.brass+'"><b></b><i style="background:'+t.green+'"></i><i style="background:'+t.cream+'"></i><i style="background:'+t.wine+'"></i><i style="background:'+t.brass+'"></i></span>';
+    const art='<span class="stdMapArt" data-map-skin="'+t.id+'" aria-hidden="true" style="--l:'+t.light+';--s:'+t.shade+';--g:'+t.green+';--w:'+t.wine+';--b:'+t.brass+'"><b></b><i style="background:'+t.green+'"></i><i style="background:'+t.cream+'"></i><i style="background:'+t.wine+'"></i><i style="background:'+t.brass+'"></i></span>';
     items.push({id:'map-'+t.id,themeId:t.id,group:'restMap',category:'theme',kind:'map',currency:'cash',price:MAP_PRICE[t.id]||700,name:t.name+' 맵',art,
       detail:t.description+' · 전장 조명과 화면 색상을 함께 바꿔요. 적 이동 경로와 능력치는 그대로예요.'});
     if(RT.owns(t.id)){owned.add('map-'+t.id);if(RT.current()===t.id)equipped.restMap='map-'+t.id}
