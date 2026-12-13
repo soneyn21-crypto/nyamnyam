@@ -11,6 +11,9 @@
 @keyframes hfSpark{0%{scale:.3;opacity:1;rotate:0deg}60%{opacity:1}100%{scale:1.35;opacity:0;rotate:28deg}}
 .hfGhost{position:absolute;translate:-50% -50%;animation:hfGhost .36s cubic-bezier(.2,.7,.3,1) forwards;filter:brightness(2.2) saturate(.6)}
 .hfGhost .hp,.hfGhost .enemyBossTag{display:none!important}
+#field .hfGhost.hfCorpse{animation:hfCorpse 2.4s linear forwards;filter:none;z-index:0}
+#field .hfCorpse .hp{display:none!important}
+@keyframes hfCorpse{0%{translate:-50% -50%;filter:brightness(3) saturate(0);opacity:1;rotate:0deg}5%{translate:calc(-50% + var(--dx)*.6) calc(-50% - 10px);filter:brightness(2.2) saturate(.3)}11%{translate:calc(-50% + var(--dx)) -50%;filter:brightness(1.2) saturate(.6);rotate:var(--rot);scale:1.04 .92}18%{filter:brightness(.85) saturate(.55);scale:1 .95;opacity:1}50%{opacity:1}100%{translate:calc(-50% + var(--dx)) -48%;rotate:var(--rot);scale:1 .9;filter:brightness(.7) saturate(.4);opacity:0}}
 @keyframes hfGhost{0%{scale:1.25;opacity:1}35%{filter:brightness(1.5)}100%{translate:calc(-50% + var(--dx)) calc(-50% + var(--dy));scale:.35;rotate:var(--rot);opacity:0}}
 .hfRing{position:absolute;width:var(--s,44px);height:var(--s,44px);translate:-50% -50%;border-radius:50%;border:3px solid #fff3b0;box-shadow:0 0 10px #ffd54a,inset 0 0 8px #ffd54a;animation:hfRing .3s ease-out forwards}
 @keyframes hfRing{0%{scale:.2;opacity:1}100%{scale:1.5;opacity:0;border-width:1px}}
@@ -58,7 +61,8 @@
   const p=at(n.el);if(!p)return;const [x,y,w,W,H]=p;
   let dx=x-W/2,dy=y-H/2;const len=Math.hypot(dx,dy)||1;dx=dx/len;dy=dy/len;const far=boss?70:38+Math.random()*18;
   const l=L();
-  if(l&&live<40){const g=n.el.cloneNode(true);g.className=n.el.className+' hfGhost';g.removeAttribute('aria-label');g.style.left=x+'px';g.style.top=y+'px';g.style.setProperty('--dx',dx*far+'px');g.style.setProperty('--dy',(dy*far-14)+'px');g.style.setProperty('--rot',(dx<0?-1:1)*(120+Math.random()*120)+'deg');l.append(g);live++;setTimeout(()=>{g.remove();live--},370)}
+  // 메이플식: 하얗게 번쩍 → 살짝 튕겨 밀림 → 그 자리에 쓰러져 2~3초에 걸쳐 서서히 사라짐
+  if(l&&live<40){const g=n.el.cloneNode(true);g.className=n.el.className+' hfGhost hfCorpse';g.removeAttribute('aria-label');g.style.left=x+'px';g.style.top=y+'px';const side=dx<0?-1:1,ms=boss?3000:2400;g.style.setProperty('--dx',side*(boss?16:10)+'px');g.style.setProperty('--rot',side*(boss?10:16)+'deg');g.style.animationDuration=ms+'ms';g.style.position='absolute';g.style.pointerEvents='none';(document.getElementById('enemies')||l).append(g);live++;setTimeout(()=>{g.remove();live--},ms+30)}
   put('hfRing',x,y,310,{'--s':Math.max(34,w*(boss?2.6:1.5))+'px'});
   const bits=boss?10:4,cols=['#ffe27a','#fff','#ff8a5c','#ffd54a'];
   for(let i=0;i<bits;i++){const a=Math.random()*Math.PI*2,r=(boss?46:24)+Math.random()*22;put('hfBit',x,y,430,{'--dx':Math.cos(a)*r+'px','--dy':Math.sin(a)*r+'px','--c':cols[i%4]})}
