@@ -233,7 +233,7 @@
   ['ranks',()=>{const d=document.getElementById('overlay');return d&&!d.hidden&&/족보/.test(document.getElementById('battleDialogTitle')?.textContent||d.querySelector('h2,h3')?.textContent||'')?d:null},[
    [()=>document.querySelector('#dialog table tr:nth-child(2)')||document.querySelector('#dialog .dialogBody'),'족보표','위에 있을수록 센 짝이에요. 오른쪽 숫자만큼 요리몬 공격이 세져요.']]]
  ,['deck',()=>labTab()==='덱 편성'&&document.querySelector('#collectionLab[open] .deckSelectedGrid'),[
-   [q('#collectionLab .deckSelectedGrid>*'),'덱 칸','전투에 데려갈 요리몬 12칸이에요. 덱에 있는 요리몬만 전투 요리로 나와요.'],
+   [q('#collectionLab .deckSelectedGrid>*'),'덱 칸','자주 쓰는 요리를 추천에 반영해요. 다른 요리도 재료를 모으면 만들 수 있어요.'],
    [q('#collectionLab .deckStyles'),'추천 덱','균형·공속·화력·감속·수급 중 하나를 누르면 가진 요리몬으로 그 스타일 덱을 한 번에 짜 줘요.'],
    [q('#collectionLab .collectionFooter'),'직접 고치기','칸의 [제외]로 빼고, 아래 목록에서 원하는 요리몬을 넣을 수 있어요.']]]
   ,['upgrade',()=>labTab()==='강화'&&document.querySelector('#collectionLab[open]'),[
@@ -250,9 +250,9 @@
    [q('#cinemaList'),'시네마틱 극장','냠냠디펜스 세계 이야기를 영상으로 봐요. 보고 싶은 편을 눌러요.'],
    [q('#cinemaDetail'),'줄거리','고른 편의 줄거리가 여기 나와요. 아직 만들고 있는 편은 곧 열려요.']]]
   ,['recipe',()=>ovTitle(/레시피북/),[
-   [q('#recipeSearch'),'찾기','요리 이름이나 재료 이름을 쳐서 찾아요.'],
+   [q('#recipeSearch'),'찾기','분류별 수집률을 보고 요리나 재료를 검색해요. 히든 탭에서 합성 단서도 확인하세요.'],
    [q('#recipeRole'),'역할로 보기','빠른 공격·광역·감속처럼 원하는 역할의 요리만 골라 볼 수 있어요.'],
-   [q('#recipeResults button'),'목표 지정','만들고 싶은 요리를 목표로 정하면, 전투 중에 그 요리에 필요한 재료를 어떻게 고정·교환할지 알려 줘요.']]]
+   [q('#recipeResults button'),'목표 지정','목표 재료를 잠그고 다시 돌려요. G3 이상 조리 직후엔 완성 요리의 목표 재료 추첨 확률이 올라요.']]]
   ,['feast',()=>document.querySelector('#feastSheet[open] #fsPick:not([hidden])'),[
    [q('#fsHeroes>*'),'폭식 대작전','수호신 한 마리를 골라 출발해요. 손가락으로 끌면 따라와요. 음식을 먹고 커지면 쫓아오던 적을 거꾸로 잡아먹어요!']]]
  ];
