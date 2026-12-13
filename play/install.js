@@ -1,4 +1,5 @@
 const installButton = document.getElementById('installGame');
+installButton.textContent='앱 설치'; // UI 청크 B: 표준 용어(옛 '앱 다운로드 / 설치')
 let installRequest;
 // play/ test: no service worker registration; preserve deployment isolation.
 let appInstalledThisSession=false;const installedApp=()=>appInstalledThisSession||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||(matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement&&!document.webkitFullscreenElement);function syncInstall(){const installed=installedApp();installButton.hidden=installed;const b=document.getElementById('lobbyInstall');if(b)b.hidden=installed}syncInstall();
@@ -27,9 +28,9 @@ document.getElementById('entryTools').append(fullButton);
 function updateFull(){
   const active=inFull();
   fullButton.hidden=!expand&&!active;
-  fullButton.textContent=active?'전체화면 해제':'전체화면 (선택)';
+  fullButton.textContent=active?'전체화면 해제':'전체화면';
   const setting=document.getElementById('screenSwitch');
-  if(setting){setting.hidden=!expand&&!active;setting.textContent=active?'전체화면 해제':'전체화면 (선택)'}
+  if(setting){setting.hidden=!expand&&!active;setting.textContent=active?'전체화면 해제':'전체화면'}
   syncInstall();
 }
 async function enterFull(){
@@ -105,9 +106,17 @@ window.addEventListener('pageshow',checkBetaVersion);
    if(button)button.setAttribute('aria-pressed',String(button.textContent.includes('켬')));
   }
   by('screenSwitch').hidden=!expand&&!inFull();
-  by('screenSwitch').textContent=inFull()?'전체화면 해제':'전체화면 (선택)';
+  by('screenSwitch').textContent=inFull()?'전체화면 해제':'전체화면';
   by('guideInstall').hidden=installButton.hidden;
  };
+ // UI 청크 B: 설정 화면 표준 용어 (기능·저장 키는 그대로)
+ {
+  const text=(input,t)=>{const lab=by(input)?.closest('label');const n=lab&&[...lab.childNodes].find(c=>c.nodeType===3&&c.textContent.trim());if(n)n.textContent=' '+t};
+  text('arrivalHaptic','진동');text('strongFeedback','타격·족보 연출');
+  const legend=document.querySelector('#autoStrategySettings>legend');if(legend)legend.textContent='전투 보조 (솔로)';
+  const done=by('nativeSettingsReturn');if(done)done.textContent='확인';
+  const help=document.querySelector('#settingsSheet .settingsHelp>summary');if(help)help.textContent='게임 정보';
+ }
  by('homeSettings').onclick=()=>{
   sync();by('settingsStatus').textContent=document.querySelector('.top .tag').textContent;
   by('settingsSheet').showModal();

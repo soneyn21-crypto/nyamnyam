@@ -210,29 +210,37 @@ const worldJourney=(()=>{
    const data=realmMeta[i-1],locked=i>world(frontier()),b=node('button');
    b.type='button';b.className='realmCard';b.dataset.locked=String(locked);b.setAttribute('aria-pressed',String(i===w));
    const picture=node('img');picture.src=scenery[i-1];picture.alt='';picture.loading='lazy';
-   const label=node('span',String(i).padStart(2,'0')+' · '+data[0]),state=node('small',owned(i)?'완료':locked?'미개방':'탐험 가능');
-   b.append(picture,label,state);b.onclick=()=>browse(i);map.append(b);
+   const label=node('span',String(i).padStart(2,'0')+' · '+data[0]),state=node('small',owned(i)?'클리어':locked?'잠김':'도전 가능');
+   b.append(picture,label,state);b.setAttribute('aria-label',data[0]+' · '+state.textContent);b.onclick=()=>browse(i);map.append(b);
   }
   const selected=map.children[w-1];if(selected)map.scrollLeft=Math.max(0,selected.offsetLeft-map.offsetLeft-(map.clientWidth-selected.offsetWidth)/2);
   const panel=el('realmDetail'),data=realmMeta[w-1];panel.replaceChildren();
   const image=node('img');image.src=scenery[w-1];image.alt='';
-  const info=node('section');info.append(node('small','제1부 · 대균열의 서막'),node('h3',data[0]),node('p','지역: '+name(w)+' · '+data[1]),node('p','관련 영웅: '+data[2]),node('p','권장 전략: '+data[3]),node('small',w>world(frontier())?'앞선 지역을 완료하면 개방됩니다.':Math.max(0,Math.min(10,cleared-(w-1)*10))+' / 10 스테이지 완료'));
+  const info=node('section');info.append(node('small','제1부 · 대균열의 서막'),node('h3',data[0]),node('p','지역: '+name(w)+' · '+data[1]),node('p','관련 영웅: '+data[2]),node('p','권장 전략: '+data[3]),node('small',w>world(frontier())?'앞 지역을 클리어하면 열려요.':Math.max(0,Math.min(10,cleared-(w-1)*10))+' / 10 스테이지 완료'));
   panel.append(image,info);
  }
  function browse(w){
   const [food,title,intro,ending]=tales[w-1];
   el('worldPick').value=String(w);renderRealmMap(w);
   el('worldStory').textContent=owned(w)?chapters[w-1][2]:mission(w,1);
-  el('worldPrize').textContent=(owned(w)?'회수 완료 · ':'되찾을 재료 · ')+M[food][0]+' / 완주 칭호 〈'+title+'〉';
+  el('worldPrize').textContent=(owned(w)?'보상 획득 완료 · ':'지역 클리어 보상 · ')+M[food][0]+' · 칭호 〈'+title+'〉';
   const grid=el('worldLevels');grid.replaceChildren();
   for(let l=1;l<=10;l++){
    const n=(w-1)*10+l,b=document.createElement('button');
    b.disabled=n>frontier();
-   b.textContent=w+'-'+l;
+   // UI 청크 B: 지도형 스테이지 토큰(번호 + 별 + 상태). 별은 stars.js 최고 기록(읽기 전용).
+   const stars=Math.max(0,Math.min(3,globalThis.stdStars?.get?.(w+'-'+l)||0));
+   b.className='stageNode';b.dataset.state=n<=cleared?'clear':b.disabled?'locked':'open';
+   if(l===10)b.dataset.boss='1';
+   const num=document.createElement('span');num.className='stageNum';num.textContent=w+'-'+l;b.append(num);
+   const row=document.createElement('span');row.className='stageStars';row.setAttribute('aria-hidden','true');
+   for(let i=0;i<3;i++){const st=document.createElement('i');if(i<stars)st.className='on';row.append(st)}
+   b.append(row);
    b.setAttribute('aria-pressed',String(selection===n));
    const mark=document.createElement('small');
-   mark.textContent=n<=cleared?'완료':b.disabled?'잠김':'도전';
+   mark.textContent=n<=cleared?'클리어':b.disabled?'잠김':'도전';
    b.append(mark);
+   b.setAttribute('aria-label','스테이지 '+w+'-'+l+(l===10?' 보스':'')+' · '+mark.textContent+(n<=cleared?' · 별 '+stars+'개':''));
    b.onclick=()=>{if(stage(n)){paint();el('worldSheet').close()}};
    grid.append(b);
   }
@@ -240,13 +248,13 @@ const worldJourney=(()=>{
  function open(){
   read();if(dirty)save();paint();syncNotice();
   const pick=el('worldPick'),titles=el('worldWear');
-  pick.replaceChildren();titles.replaceChildren(new Option('칭호 장착 해제','0'));
+  pick.replaceChildren();titles.replaceChildren(new Option('칭호 없음','0'));
   for(let w=1;w<=tales.length;w++){
    pick.add(new Option(w+' · '+name(w)+(w>world(frontier())?' (잠김)':''),String(w)));
    if(owned(w))titles.add(new Option(tales[w-1][1],String(w)));
   }
   titles.value=String(worn);titles.disabled=cleared<10;
-  el('worldCount').textContent=cleared+' / '+total+' 완료 · 재료 '+Math.floor(cleared/10)+' / 10';
+  el('worldCount').innerHTML='<span class="worldChip worldChipStar">클리어 <b>'+cleared+'</b> / '+total+'</span><span class="worldChip worldChipFood">되찾은 재료 <b>'+Math.floor(cleared/10)+'</b> / 10</span>';
   browse(world(selection));el('worldSheet').showModal();
  }
  function replayOpening(){
@@ -257,6 +265,11 @@ const worldJourney=(()=>{
   const map=document.createElement('nav');map.id='realmMap';map.setAttribute('aria-label','세계수 원정 지역');const detail=document.createElement('div');detail.id='realmDetail';el('worldStory').before(map,detail);
   const replayButton=document.createElement('button');replayButton.type='button';replayButton.id='worldStoryReplay';replayButton.textContent='프롤로그 다시 보기';replayButton.style.minHeight='44px';replayButton.onclick=replayOpening;el('worldStory').after(replayButton);
   el('worldPick').onchange=e=>browse(Number(e.target.value));
+  // UI 청크 B: 표준 용어(월드 맵·지역·칭호)
+  el('worldHeading').textContent='월드 맵';
+  el('worldSheet').querySelector('.sheetHead form button')?.classList.add('ui-close');
+  const relabel=(sel,text)=>{const lab=el(sel)?.closest('label');const t=lab&&[...lab.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent=text};
+  relabel('worldPick','지역 ');relabel('worldWear','칭호 ');
   el('worldWear').onchange=e=>{
    const w=Number(e.target.value);read();
    if(w!==0&&!owned(w))return;
@@ -295,7 +308,9 @@ const worldJourney=(()=>{
   };
   if(first&&level(n)===10)storySlides(s,'complete',showResult);else showResult();
  }
- return {clearedCount:()=>cleared,needsRetry,retrySave,whenSaved,world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
+ // 로비 스테이지 배너(lobby.js)용 읽기 전용 정보: 저장·진행에는 손대지 않는다.
+ const lobbyInfo=()=>{const w=world(selection),l=level(selection);return {n:selection,world:w,level:l,name:name(w),realm:realmMeta[w-1]?.[0]||name(w),scene:scenery[w-1],mission:missionScenes[w]?.[l-1]||'',cleared,total}};
+ return {lobbyInfo,clearedCount:()=>cleared,needsRetry,retrySave,whenSaved,world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
 })();
 function chosenWorld(){return worldJourney.world()}
 function chosenLevel(){return worldJourney.level()}

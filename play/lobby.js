@@ -16,7 +16,7 @@
   paintProfile();
   profile.onclick = () => {
     const d = document.createElement('dialog'); d.className = 'stdGradeSheet lobProfileSheet';
-    d.innerHTML = '<header><h3>내 프로필</h3><button type="button" class="stdX" aria-label="닫기"></button></header><label class="lobNickRow">닉네임<input maxlength="10" autocomplete="off"></label><div class="lobProfileBtns"><button type="button" class="stdGradeGo lobSave">저장</button><button type="button" class="lobLook">외형 꾸미기</button><button type="button" class="lobLook lobChara">내 캐릭터</button></div><small>닉네임과 외형은 이 기기에 저장돼요.</small>';
+    d.innerHTML = '<header><h3>내 프로필</h3><button type="button" class="stdX" aria-label="닫기"></button></header><label class="lobNickRow">닉네임<input maxlength="10" autocomplete="off"></label><div class="lobProfileBtns"><button type="button" class="stdGradeGo lobSave">저장</button><button type="button" class="lobLook">외형 변경</button><button type="button" class="lobLook lobChara">내 캐릭터</button></div><small>닉네임과 외형은 이 기기에 저장돼요.</small>';
     const input = d.querySelector('input'); input.value = nick() === '게스트 셰프' ? '' : nick(); input.placeholder = '게스트 셰프';
     d.querySelector('.stdX').onclick = () => d.close();
     d.querySelector('.lobSave').onclick = () => { try { localStorage.setItem(NICK, input.value.trim().slice(0, 10)); } catch {} paintProfile(); d.close(); };
@@ -58,7 +58,52 @@
   menu.prepend(top);
   menu.append(side, main, nav);
 
+  // ── UI 청크 B (2026-12-13): 표준 용어·아이콘 노드·스테이지 배너. 버튼 기능과 저장은 그대로다. ──
+  const LABEL = { dailyAtt: '출석', dailyMission: '미션', homePaid: '프리미엄', cinemaOpen: '스토리', portraitStore: '테마' };
+  const relabel = () => {
+    for (const [id, text] of Object.entries(LABEL)) {
+      const b = $(id); if (!b) continue;
+      b.classList.add('lobTile');
+      let t = b.querySelector('.lobTileName');
+      if (!t) { // 기존 글자(텍스트 노드·span)를 이름 칸 하나로 모은다
+        b.querySelector(':scope>span:not([class])')?.remove();
+        for (const n of [...b.childNodes]) if (n.nodeType === 3 && n.textContent.trim()) n.remove();
+        t = make('span', 'lobTileName'); b.append(t);
+      }
+      if (t.textContent !== text) t.textContent = text;
+      if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', text);
+    }
+    const back = $('backWelcome');
+    if (back && !back.querySelector('.lobToolName')) { back.textContent = ''; back.append(make('span', 'lobToolName', { textContent: '타이틀' })); back.setAttribute('aria-label', '타이틀 화면으로'); }
+  };
+  // 스토리(옛 '시네마틱 극장') 창 제목과 프로필 창 버튼 위계
+  { const t = $('cinemaTitle'); if (t) t.textContent = '스토리'; }
+  // 세로 화면 테마 상점 바로가기(themes.js의 #portraitStore)를 로비 빠른 메뉴로 옮긴다(가로 회전 안내는 세로 지원 뒤 숨겨짐).
+  const adopt = () => { const ps = $('portraitStore'); if (ps && ps.parentNode !== side) { side.append(ps); relabel(); } };
+  new MutationObserver(relabel).observe(side, { childList: true });
+  // 큰 시작 버튼: index.html enterLobby()가 '시작하기'/'처음부터'를 넣으면 표준 용어로 바꾼다.
+  const deploy = $('deploy');
+  const DEPLOY = { '시작하기': '게임 시작', '처음부터': '새로 시작' };
+  const fixDeploy = () => { const t = deploy?.textContent.trim(); if (t && DEPLOY[t]) deploy.textContent = DEPLOY[t]; };
+  if (deploy) new MutationObserver(fixDeploy).observe(deploy, { childList: true, characterData: true, subtree: true });
+  // 현재 스테이지 배너: 누르면 월드 맵(스테이지 선택)이 열린다.
+  const stageCard = make('button', 'lobStage', { type: 'button' });
+  stageCard.innerHTML = '<span class="lobStageArt" aria-hidden="true"></span><span class="lobStageText"><small class="lobStageNo"></small><b class="lobStageName"></b></span><span class="lobStars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lobStageGo" aria-hidden="true"></span>';
+  stageCard.onclick = () => $('worldOpen')?.click();
+  main.insertBefore(stageCard, deploy || null);
+  const paintStage = () => {
+    let info; try { info = worldJourney.lobbyInfo(); } catch { stageCard.hidden = true; return; }
+    stageCard.hidden = false;
+    const stars = window.stdStars?.get?.(info.world + '-' + info.level) || 0;
+    stageCard.querySelector('.lobStageArt').style.setProperty('--lob-scene', info.scene ? 'url("' + info.scene + '")' : 'none');
+    stageCard.querySelector('.lobStageNo').textContent = '스테이지 ' + info.world + '-' + info.level;
+    stageCard.querySelector('.lobStageName').textContent = info.name + (info.mission ? ' · ' + info.mission : '');
+    stageCard.querySelectorAll('.lobStars i').forEach((n, i) => n.classList.toggle('on', i < stars));
+    stageCard.setAttribute('aria-label', '스테이지 ' + info.world + '-' + info.level + ' ' + info.name + ' · 별 ' + stars + '개 · 스테이지 선택');
+  };
+
   function paint() {
+    adopt(); relabel(); fixDeploy(); paintStage();
     const st = (typeof collectionLab !== 'undefined' && collectionLab?.state) || {};
     gold.innerHTML = '<span class="lobCoinName">골드</span><b>' + Number(window.stdWallet?.gold || 0).toLocaleString('ko-KR') + '</b><i aria-hidden="true">+</i>';
     tokens.innerHTML = '<span class="lobCoinName">토큰</span><b>' + Number(st.tokens || 0).toLocaleString('ko-KR') + '</b><i aria-hidden="true">+</i>';
