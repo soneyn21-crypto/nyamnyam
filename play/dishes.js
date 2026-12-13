@@ -167,6 +167,11 @@ function flightSurface(field){
    flightCanvas.style.cssText='all:initial!important;display:contents!important';
    const css=document.createElement('style');
    css.textContent=Array.from(rules,r=>r.cssText).filter(text=>/contactBurst|hitLoss|foodShot|@keyframes/.test(text)).join('\n');
+   // Preserve the existing grade glow, recipe palette and responsive sizes.
+   for(const id of ['liveContactR12','recipeImpactR01']){
+    const overrides=document.getElementById(id)?.textContent||'';
+    css.textContent+='\n'+overrides.replaceAll('body #field','#field');
+   }
    root.append(css,flightCanvas);
   }
   field.append(flightLayer);

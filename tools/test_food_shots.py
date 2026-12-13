@@ -89,6 +89,19 @@ with sync_playwright() as pw:
             assert result==dict(rate=rate,speed=rate,before=1,after=0,damage=21,delay='0s',contact=True)
     for rate in (1,2,3):
         assert page.evaluate(clock,[rate,20])==dict(rate=rate,speed=rate,before=1,after=0,damage=21,delay='0s',contact=True)
+    assert page.evaluate('''()=>{
+      const make=parent=>{
+        const n=document.createElement('span');
+        n.className='contactBurst highGradeContact recipeSkillContact gold';
+        n.dataset.recipeCue='mark';
+        parent.append(n);
+        const css=getComputedStyle(n);
+        const value=[css.width,css.animationName,css.animationDuration,css.backgroundImage,css.getPropertyValue('--recipe-glow')];
+        n.remove();return value;
+      };
+      const field=$('field'),a=make(field),b=make(flightSurface(field));
+      return a[1]!=='none'&&a[3].includes('impacts.webp')&&a[4]==='#d4a6ff'&&JSON.stringify(a)===JSON.stringify(b);
+    }''')
     page.emulate_media(reduced_motion='reduce')
     assert page.evaluate(probe)['direct']==0
     quiet=page.evaluate(clock,[2,1])
