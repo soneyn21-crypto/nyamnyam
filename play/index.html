@@ -4299,6 +4299,7 @@ function frame(now){
   chefAvatar.paint(player,true);if(mode==='ai')paintRivalTraces(ai);
  }
  if(!battleClockActive()){avatarFrameActive=false;clearBattleClock();}
+ else if(globalThis.stdTurn?.on?.()&&stdTurn.phase==='prep')clearFood();
  else syncFoodFlights(player,acc);
  requestAnimationFrame(frame);
 }
