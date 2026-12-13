@@ -40,3 +40,15 @@ html body[data-lobby] #homeScreen #playMenu .lobTools #backWelcome{position:stat
 html body[data-lobby] #homeScreen #playMenu .lobNav button{font-size:16px!important}
 html body[data-lobby] #homeScreen #playMenu :is(.lobNav,.lobTools) .menuArt{background-image:url(tools.webp)!important;background-size:200% 200%!important;background-repeat:no-repeat!important}
 html body[data-lobby] #homeScreen #playMenu .lobSide :is(#homePaid,#cinemaOpen):enabled{--rest-face:#F3E8D5;--rest-text:#314B40;background:#F3E8D5!important;background-image:none!important;color:#314B40!important;border:1px solid #BCA57E!important;box-shadow:0 2px 0 #49372D55!important;border-radius:24px!important;min-height:48px!important;font:normal 16px Kitchen,sans-serif!important}
+/* 큰 화면(태블릿·대화면 폰)에서도 비율 유지: 화면 높이에 맞춰 크기 조절 */
+html body[data-lobby] #homeScreen #playMenu .lobCoin,html body[data-lobby] #homeScreen #playMenu .lobTools button{min-height:clamp(36px,8.5dvh,56px)!important;font-size:clamp(14px,3dvh,20px)!important;padding-left:clamp(10px,2.2dvh,16px)!important}
+.lobCoin b{font-size:clamp(18px,4dvh,26px)!important}
+.lobCoinName{font-size:clamp(13px,2.7dvh,18px)!important}
+.lobCoin i{width:clamp(26px,5.6dvh,36px)!important;height:clamp(26px,5.6dvh,36px)!important}
+.lobProfile{padding-block:clamp(3px,.8dvh,6px)!important}
+.lobAvatar{width:clamp(34px,8dvh,52px)!important;height:clamp(34px,8dvh,52px)!important}
+.lobName{font-size:clamp(17px,3.6dvh,24px)!important}
+html body[data-lobby] #homeScreen #playMenu .lobSide :is(#homePaid,#cinemaOpen):enabled{min-height:clamp(48px,10dvh,64px)!important;font-size:clamp(16px,3.4dvh,22px)!important}
+html body[data-lobby] #homeScreen #playMenu .lobNav button{min-height:clamp(50px,13dvh,80px)!important;font-size:clamp(15px,3.2dvh,21px)!important}
+html body[data-lobby] #homeScreen #playMenu .lobNav :is(.menuArt,.lobbyActionArt,.lobbyEntryArt,.lobIcon){width:clamp(26px,7.5dvh,44px)!important;height:clamp(26px,7.5dvh,44px)!important}
+.lobMain{width:min(34vw,62dvh,420px)!important}

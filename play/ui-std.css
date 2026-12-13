@@ -57,3 +57,9 @@ html body .wrap #hint,html body .wrap .hint{font-size:15px!important}
 
 /* ── 조커: 일반 카드 이름이 흰 바탕에 묻히지 않게 */
 html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]:is(:focus,:focus-visible,:hover) b,html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]:is(:focus,:focus-visible,:hover) .jokerRole{color:#3a2a20!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+
+/* ── 화면 꽉 채우기: 로딩·타이틀·로비 배경은 비율 유지한 채 화면 전체를 덮는다(늘리지 않고 잘라냄) */
+html body #boot{background-size:cover!important;background-position:center 40%!important;background-color:#273e35}
+html body #homeScreen:has(#welcome:not([hidden])){background:#283e35 url(wide.webp) 30% center/cover no-repeat!important}
+html body #homeScreen:has(#welcome:not([hidden]))::before,html body #homeScreen:has(#playMenu:not([hidden]))::before{display:none!important}
+html body #homeScreen:has(#playMenu:not([hidden])){background:#3a2a20 url(hall.webp) left center/cover no-repeat!important}

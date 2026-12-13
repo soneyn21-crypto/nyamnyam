@@ -102,4 +102,14 @@
   if (hero) new MutationObserver(tagHero).observe(hero, { attributes: true, attributeFilter: ['open'] });
   for (const b of document.querySelectorAll('#heroPanel > header button')) if (b.textContent.trim() === '닫기') { b.classList.add('stdXText'); b.setAttribute('aria-label', '닫기'); }
   const cine = $('cinemaClose'); if (cine) { cine.classList.add('stdXText'); cine.setAttribute('aria-label', '닫기'); }
+
+  // 설치한 앱(홈 화면)으로 실행했을 때 위쪽 상태 표시줄 여백 없이 전체 화면으로: 첫 터치 때 한 번 요청
+  const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+  if (installed && document.documentElement.requestFullscreen) {
+    const goFull = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
+    };
+    addEventListener('pointerdown', goFull, { once: true, capture: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) addEventListener('pointerdown', goFull, { once: true, capture: true }); });
+  }
 })();
