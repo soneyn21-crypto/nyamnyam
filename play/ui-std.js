@@ -205,7 +205,13 @@
   let cutCur = null, lastCine = -1e9;
   if (typeof window.step === 'function' && !window.step.stdCine) {
     const baseStep = window.step;
-    window.step = function (...a) { if (cutCur) return; return baseStep.apply(this, a); };
+    window.step = function (...a) {
+      if (cutCur) return;
+      const s = a[0], was = s && s.status;
+      const out = baseStep.apply(this, a);
+      try { if (s && was === 'live' && s.status !== 'live' && typeof player !== 'undefined' && s === player && !tutorialActive) dispatchEvent(new CustomEvent('stdmatchend', { detail: { status: s.status, kills: s.kills, wave: s.wave } })); } catch {}
+      return out;
+    };
     window.step.stdCine = true;
   }
   const sound = name => { try { if (typeof audioAllowed === 'function' && !audioAllowed()) return; const alt = { summon_rare: 'cutin', summon_mythic: 'cutinLegend', critical: 'impact', jackpot: 'impactLegend' }[name]; const a = new Audio(window.stdAssets?.sfx?.[alt] || ('../s/' + name + '.mp3')); a.volume = .8; a.play().catch(() => {}); } catch {} };
@@ -268,6 +274,7 @@
           const u = s.board[b], r = u && dish(u.id);
           if (r && r.sources) {
             const seen = seenGuardian.get(s) || new Set(); seenGuardian.set(s, seen);
+            dispatchEvent(new CustomEvent('stdguardian', { detail: { id: r.id } }));
             if (!seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { tag: '신수 강림!', title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
           }
         }
@@ -291,7 +298,7 @@
     const base = window.cook;
     window.cook = function (s, ...rest) {
       const res = base.call(this, s, ...rest);
-      try { if (res && typeof player !== 'undefined' && s === player && typeof tutorialActive !== 'undefined' && !tutorialActive) { if (!maybeCutIn(res)) handBurst(res.rn); } } catch {}
+      try { if (res && typeof player !== 'undefined' && s === player && typeof tutorialActive !== 'undefined' && !tutorialActive) { dispatchEvent(new CustomEvent('stdcook', { detail: { level: handLevel(res.rn), rn: res.rn } })); if (!maybeCutIn(res)) handBurst(res.rn); } } catch {}
       return res;
     };
     window.cook.stdWrapped = true;
