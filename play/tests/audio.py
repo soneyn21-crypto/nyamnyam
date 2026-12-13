@@ -89,6 +89,22 @@ for w,g,heavy,durations in [('bow',3,'false',[200]),('bow',5,'false',[640]),
 ev('combatAudio.stop()')
 print('27 sample cues passed')
 
+# Compare playback rates at equal grade, allowing the existing ±5% humanization.
+def rate(js, duration):
+ clips(js,[duration])
+ return ev(f"started.find(([ms])=>ms==={duration})[1]")
+normal=rate("combatAudio.play('hit',4,{weapon:'blunt'})",580)
+boss=rate("""const q={dishId:'steak',attacker:2,i:0,grade:4};
+ combatAudio.contacts([{...q,enemy:{type:'boss'}},{...q,enemy:{},recipeCue:'area'}])""",580)
+coin=rate("combatAudio.play('coin-collect',4)",390)
+assert .65<normal<.73 and .58<boss<normal and .92<coin<1.03,(normal,boss,coin)
+clips("combatAudio.play('fall',2,{combo:5})",[450])
+assert ev("""()=>{combatAudio.stop();
+ for(let i=0;i<100;i++)combatAudio.play('fall',2,{combo:i});
+ return combatAudio.count}""")==1
+ev('combatAudio.stop()')
+print('battle pitch, multi-target boss, coin and combo throttle passed')
+
 assert ev("""()=>{for(const k of ['boss','legend','death','cutin','rank','critical','jackpot','extra','ninth'])combatAudio.play(k,7);return combatAudio.count}""")==8
 ev("document.getElementById('soundToggle').click()")
 p.wait_for_function("!audioAllowed() && decks.every(a=>a.paused) && combatAudio.count===0")

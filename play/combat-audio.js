@@ -2,7 +2,7 @@
 (()=>{
  'use strict';
  const key='nyamnyam.play.sfx.volume.v1';
- let volume=1,bus,noise,metal;
+ let volume=1,bus,uiBus,battleBus,noise,metal;
  try{const v=localStorage.getItem(key);if(v!==null&&isFinite(+v))volume=Math.min(1,Math.max(0,+v))}catch{}
  const active=new Set(),media=new Set(),last=new Map();
  const families={arrowfire:'bow',bolt:'bow',slingrock:'blunt',boulder:'blunt',hammer:'blunt',
@@ -36,7 +36,7 @@
   'wind-whoosh':[.02,.185,.59], 'wind-long':[.07,.84,.23],
   'water-magic':[.71,1.02,.24], 'holy-cast':[.01,1.48,1.05],
   'rock-smash':[0,.45,.47], 'epic-reveal':[1,2.24,.29],
-  'coin-collect':[0,.39,.92], 'coin-get':[.02,.65,.31], 'card-flip':[.03,.39,1.6],
+  'coin-collect':[0,.39,.46], 'coin-get':[.02,.65,.155], 'card-flip':[.03,.39,1.6],
   'level-up':[0,.88,.55], 'victory-fanfare':[0,3.28,.9]
  };
  const clips=new Map(),loading=new Map();
@@ -71,31 +71,46 @@
  function samples(kind,grade,p,skill,heavy){
   if(cues[kind])return [kind];
   if(kind==='boss')return ['boss-footsteps','boss-roar'];
+  if(kind==='fall')return p.combo>=5?['rock-smash']:[];
   if(kind!=='hit')return [events[kind]].filter(Boolean);
   const weapon=p.accent||p.weapon;
   const hit=weapon==='twin'?'sword-slash-1':
-   weapon==='sword'?(heavy?'sword-slice-heavy':(++slash%2?'sword-slash-1':'sword-slash-2')):
+   weapon==='sword'?(heavy||p.boss||skill?'sword-slice-heavy':(++slash%2?'sword-slash-1':'sword-slash-2')):
    weapon==='bow'?(grade>=5?'arrow-volley':'arrow-shot'):
    weapon==='cannon'?(grade>=7?'cannon-1':'cannon-2'):weapons[weapon];
   const effect={zone:'ice-freeze',burn:'fire-magic',pierce:'wind-whoosh',area:'explosion-deep',
-   burst:'impact-cinematic',boss:'holy-cast',mark:'magic-impact'}[skill];
+   burst:'impact-cinematic',boss:'impact-cinematic',mark:'magic-impact'}[skill];
   const element=elements[p.texture||p.element];
-  return [...new Set([hit,weapon==='twin'?'sword-slash-2':null,effect,element].filter(Boolean))].slice(0,3);
+  const impact=p.boss?'impact-ground':weapon==='food'?'rock-smash':null;
+  return [...new Set([hit,impact,weapon==='twin'?'sword-slash-2':null,effect,element].filter(Boolean))].slice(0,3);
  }
  function output(){
-  if(bus)return bus;
+  if(uiBus)return uiBus;
   bus=audio.createGain();bus.gain.value=volume;
   const limit=audio.createDynamicsCompressor();
   limit.threshold.value=-15;limit.ratio.value=6;limit.attack.value=.003;
   bus.connect(limit).connect(audio.destination);
-  const echo=audio.createDelay(),wet=audio.createGain();
-  echo.delayTime.value=.091;wet.gain.value=.16;
-  bus.connect(echo).connect(wet).connect(limit);wet.connect(echo);
+  uiBus=audio.createGain();uiBus.connect(bus);
+  const echo=audio.createDelay(),feedback=audio.createGain();
+  echo.delayTime.value=.091;feedback.gain.value=.16;
+  uiBus.connect(echo).connect(feedback).connect(bus);feedback.connect(echo);
+  // Keep reel, UI and music out of the battle room. Both SFX paths share the slider.
+  battleBus=audio.createBiquadFilter();
+  battleBus.type='lowpass';battleBus.frequency.value=7000;battleBus.Q.value=-3;
+  const comp=audio.createDynamicsCompressor();
+  comp.threshold.value=-20;comp.ratio.value=2;comp.attack.value=.009;comp.release.value=.12;
+  battleBus.connect(comp).connect(bus);
+  // Sparse early reflections, no feedback or per-voice delay nodes.
+  for(const [seconds,level] of [[.017,.11],[.033,.075],[.057,.05],[.083,.03]]){
+   const delay=audio.createDelay(.1),wet=audio.createGain();
+   delay.delayTime.value=seconds;wet.gain.value=level;
+   battleBus.connect(delay).connect(wet).connect(comp);
+  }
   noise=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
   const data=noise.getChannelData(0);
   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
   fetch('s/metal.mp3').then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).then(b=>metal=b).catch(()=>{});
-  return bus;
+  return uiBus;
  }
  function stop(){
   for(const v of active)v.stop();
@@ -119,9 +134,15 @@
    const overrideKey={legend:'cutinLegend',critical:'impact',jackpot:'impactLegend',boss:'boss',cutin:'cutin'}[kind];
    const override=overrideKey&&window.stdAssets?.sfx?.[overrideKey];
    if(override){window.stdMusic?.duck(950,.29);ui(override,.78+Math.random()*.1,.97+Math.random()*.06);return}
-   const group=audio.createGain(),pitch=(.95+Math.random()*.10)*(1.06-grade*.021);
+   const battle=!major||kind==='boss'||kind==='death'||kind==='critical';
+   const boss=kind==='boss'||kind==='death'||p.boss;
+   const group=audio.createGain();
+   const base=(.95+Math.random()*.10)*(1.06-grade*.021);
+   const pitch=base*(boss?.63:battle?Math.SQRT1_2:1);
    group.gain.value=(.86+Math.random()*.22)*(major?1.12:strong?.79:.57);
-   group.connect(output());
+   if(boss)group.gain.value*=1.28;
+   const uiOutput=output();
+   group.connect(battle?battleBus:uiOutput);
    const sources=new Set();
    const voice={stop(){for(const s of sources)s.stop();group.disconnect();active.delete(voice)}};
    active.add(voice);
@@ -137,13 +158,15 @@
     const at=t+(i===0?0:kind==='boss'?.32:p.accent==='twin'&&i===1?.081:i*.025);
     const src=audio.createBufferSource(),env=audio.createGain();
     src.buffer=buffer;src.playbackRate.value=pitch;
-    const end=at+buffer.duration/pitch,gain=cues[name][2]*(i>0&&kind==='hit'?.73:1);
+    // Don't extend contact tails and crowd out the next wave at lower rates.
+    const end=at+buffer.duration/(major?pitch:Math.max(1,pitch));
+    const gain=cues[name][2]*(battle&&name==='holy-cast'?.22:1)*(i>0&&kind==='hit'?.73:1);
     env.gain.setValueAtTime(0,at);
     env.gain.linearRampToValueAtTime(gain,at+.004);
     env.gain.setValueAtTime(gain,end-Math.min(.24,(end-at)*.28));
     env.gain.linearRampToValueAtTime(0,end);
     src.connect(env).connect(group);sources.add(src);
-    src.onended=()=>release(src);src.start(at);
+    src.onended=()=>release(src);src.start(at);src.stop(end);
    }
    selected.forEach(sample);
    if(utility){
@@ -152,17 +175,19 @@
     return;
    }
    // Retain the synthesis as an undertone and as the cold-cache fallback.
-   const synthTrim=sources.size?.36:1;
-   function layer(type,f,end,d,v,delay=0){
+   const synthTrim=sources.size&&kind!=='fall'?(battle?.52:.36):1;
+   function layer(type,f,end,d,v,delay=0,body=false){
     const at=t+delay,g=audio.createGain(),sample=type==='metal'&&metal;
     let src,node;
     if(sample||type==='noise'){
      src=audio.createBufferSource();src.buffer=sample||noise;src.playbackRate.value=pitch;
      node=audio.createBiquadFilter();node.type=sample?'lowpass':'bandpass';src.connect(node);
     }else{src=node=audio.createOscillator();src.type=type==='metal'?'triangle':type}
-    node.frequency.setValueAtTime(f*pitch,at);
-    node.frequency.exponentialRampToValueAtTime(end*pitch,at+d*.76);
+    const tuning=body?1:pitch;
+    node.frequency.setValueAtTime(f*tuning,at);
+    node.frequency.exponentialRampToValueAtTime(end*tuning,at+d*(body?.27:.76));
     g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v*synthTrim,at+.006);
+    if(body)g.gain.exponentialRampToValueAtTime(v*synthTrim*.34,at+d*.35);
     g.gain.exponentialRampToValueAtTime(.0001,at+d);
     node.connect(g).connect(group);sources.add(src);
     src.onended=()=>release(src);
@@ -170,7 +195,11 @@
    }
    const boom=(hz,d,v,at)=>layer('sine',hz,42,d,v,at);
    const air=(...a)=>layer('noise',...a),ring=(...a)=>layer('triangle',...a);
-   boom(grade<3?238:164,major?.82:strong?.42:.19,major?.57:.33,0);
+   if(battle){
+    // Body frequencies are already tuned in Hz, independent of sample transposition.
+    const combo=kind==='fall'&&p.combo>=5;
+    layer('sine',boss?116:combo?142:176,boss?60:74,boss?.31:.18,boss?.62:combo?.54:.47,0,true);
+   }else boom(grade<3?238:164,.82,.57,0);
    if(strong)window.stdMusic?.duck(major?950:240,major?.29:.72);
    if(major){
     const root=({boss:55,death:46,legend:110,rank:98,critical:74,cutin:87,jackpot:131})[kind]||82;
@@ -178,22 +207,26 @@
     const dark=kind==='boss'||kind==='death';
     (dark?[1,1.06,1.5]:[1,1.5,2,2.5]).forEach((ratio,i)=>
      layer(dark?'sawtooth':'triangle',root*ratio,root*ratio*(dark?.52:1),1.17,.13,i*.056));
+    if(battle){layer('metal',1850,560,.14,.24,.03);return}
     if(grade>=6)ring(880,660,.88,.08,.24);
     if(grade>=8){boom(174,.75,.32,.23);ring(1320,990,.91,.07,.32)}
     return;
    }
-   if(kind==='fall'){air(870,140,.23,.46);return}
+   if(kind==='fall'){
+    air(1280,160,.18,.54);
+    layer('metal',2250,680,.105,p.combo>=5?.46:.21,.012);
+    return;
+   }
    function strike(w,at=0){
     switch(w){
      case 'sword':case 'twin':
-      air(6100,940,.15,.37,at);layer('metal',4200,1700,.31,.22,at);
-      ring(1321,1280,.29,.095,at);
+      air(5500,740,.15,.58,at);layer('metal',3200,940,.16,.25,at);
       if(w==='twin')strike('sword',at+.081);break;
-     case 'spear':air(900,6800,.16,.52,at);ring(720,140,.11,.14,at+.035);break;
+     case 'spear':air(1200,5200,.085,.67,at);air(1800,280,.09,.38,at+.035);break;
      case 'blunt':boom(118,.48,.45,at);air(540,130,.31,.55,at);break;
-     case 'bow':ring(420,93,.15,.17,at);air(3300,630,.18,.18,at+.028);break;
+     case 'bow':ring(420,93,.15,.17,at);air(3300,630,.14,.31,at+.028);break;
      case 'cannon':boom(205,.56,.39,at);air(1800,104,.54,.58,at);break;
-     case 'magic':ring(282,910,.32,.11,at);ring(425,1365,.34,.08,at);break;
+     case 'magic':ring(390,155,.32,.15,at);air(2200,390,.36,.35,at);break;
      case 'sand':for(let i=0;i<4;i++)air(490+i*390,320,.47,.23,at+i*.061);break;
      default:air(1250,420,.108,.32,at);
     }
@@ -203,11 +236,11 @@
    function texture(e,at){
     switch(e){
      case 'fire':air(2900,190,.62,.38,at);boom(190,.34,.23,at);break;
-     case 'water':air(1600,400,.33,.27,at);ring(240,850,.14,.08,at+.058);break;
-     case 'ice':[1820,2677,3700].forEach((f,i)=>ring(f,f*.78,.29,.074,at+i*.038));air(7800,3200,.13,.29,at);break;
+     case 'water':air(1600,400,.33,.27,at);air(880,270,.14,.18,at+.058);break;
+     case 'ice':air(4800,1700,.13,.42,at);layer('metal',2400,870,.115,.16,at+.038);break;
      case 'wind':air(620,4300,.29,.28,at);break;
      case 'earth':air(380,80,.41,.46,at);boom(97,.22,.23,at+.052);break;
-     case 'holy':ring(658,658,.55,.08,at);ring(987,987,.48,.062,at+.04);break;
+     case 'holy':ring(392,294,.29,.09,at);air(1240,580,.22,.23,at+.04);break;
      case 'nature':air(2700,760,.19,.24,at);ring(360,161,.09,.11,at+.048);break;
      case 'bolt':for(let i=0;i<3;i++)air(5600,320,.083,.4,at+i*.051);break;
      default:ring(480,122,.45,.13,at);
@@ -223,9 +256,9 @@
    if(grade===2)ring(380,190,.10,.064,.028);
    if(grade===4||grade===5)air(2100,710,.13,.13,.042);
    if(grade===5)boom(178,.17,.14,.069);
-   if(grade>=6)ring(330+grade*27,220,.41,.072,.105);
+   if(grade>=6)air(1280,220,.21,.22,.105);
    if(grade>=7)boom(133,.29,.19,.077);
-   if(grade>=8)ring(742,556,.36,.056,.147);
+   if(grade>=8)layer('metal',1600,550,.12,.12,.147);
    if(grade>=9)air(900,110,.44,.18,.183);
   }catch{/* Audio device failure must not interrupt combat. */}
  }
@@ -239,9 +272,13 @@
     const skill=q.recipeCue||({chain:'chain',splash:'area',chill:'zone'})[q.cadence]||
      (has('화상')?'burn':dish(q.dishId).role==='방깎'||has('방깎')||has('약화')?'mark':has('강타')&&q.enemy.type==='boss'?'boss':'');
     const prior=byUnit.get(q.attacker);
-    if(!prior||q.recipeCue||(!prior.skill&&skill))byUnit.set(q.attacker,{q,skill});
+    if(!prior||q.recipeCue||(!prior.skill&&skill))byUnit.set(q.attacker,{q,skill,boss:prior?.boss});
+    if(q.enemy.type==='boss')byUnit.get(q.attacker).boss=true;
    }
-   for(const {q,skill} of byUnit.values())play('hit',q.grade,profile({id:q.dishId,grade:q.grade}),skill,q.cadence==='heavy');
+   for(const {q,skill,boss} of byUnit.values()){
+    const p=profile({id:q.dishId,grade:q.grade});
+    play('hit',q.grade,{...p,boss},skill,q.cadence==='heavy');
+   }
   }catch{}
  }
  function ui(file,gain,rate=1){

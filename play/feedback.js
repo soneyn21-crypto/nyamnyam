@@ -614,6 +614,8 @@ function combatImpactSound(boss){
 function chime(hz,length,tactile=12,endHz=hz){
   confirmationSerial++;
   pulse(tactile);
+  // Joker kill gold is already included in coinfx's batched coin sound.
+  if(globalThis.stdCoinFx&&hz===1046&&endHz===1568&&length===.09&&tactile===3)return;
   if(!audioAllowed()||!audio)return;
   try{
     const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
