@@ -7,7 +7,7 @@
  const TARGET=.84,MIN=.85,MAX=1.55,cache=new Map(),imgs=new Map();
  function load(url){
   let p=imgs.get(url);
-  if(!p){p=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=url});imgs.set(url,p)}
+  if(!p){p=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=url});imgs.set(url,p);if(imgs.size>12)imgs.delete(imgs.keys().next().value)}
   return p;
  }
  function frameOf(cs){

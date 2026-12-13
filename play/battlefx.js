@@ -110,26 +110,26 @@
   const an=stepFrames(el,name,0,n-1,ms);
   const done=()=>{if(el.isConnected){el.remove();live=Math.max(0,live-1)}};an.onfinish=done;an.oncancel=done;
  }
- // 몸 동작: 뒤로 젖힘 → 적 쪽으로 달려듦 → 제자리
+ // 자세 시트는 자체 예비 동작을 사용하고 나머지는 목표 방향으로만 이동한다.
  function lunge(i,ux,uy,cfg,leadMs){
   const el=grids[i]?.querySelector('.food');if(!el?.animate)return;
-  const r=cfg.reach*Math.min(1.25,Math.max(.8,(grids[i].offsetHeight||60)/60)),lean=(ux>=0?1:-1)*(8+cfg.reach*.3);
-  const T=leadMs+190,h=leadMs/T,a=h*.5;
+  const r=cfg.reach*Math.min(1.25,Math.max(.8,(grids[i].offsetHeight||60)/60));
+  const T=leadMs+190;
   el.getAnimations?.().forEach(x=>x.id==='bf'&&x.cancel());
   const an=el.animate([
-   {translate:'0 0',rotate:'0deg',scale:'1 1'},
-   {offset:a,translate:(-ux*r*.4)+'px '+(-uy*r*.4)+'px',rotate:(-lean*.6)+'deg',scale:'1.07 .93',easing:'ease-in'},
-   {offset:h,translate:(ux*r)+'px '+(uy*r)+'px',rotate:lean+'deg',scale:'.93 1.09',easing:'ease-out'},
-   {offset:h+(1-h)*.55,translate:(-ux*r*.12)+'px '+(-uy*r*.12)+'px',rotate:(-lean*.2)+'deg',scale:'1.03 .98'},
-   {translate:'0 0',rotate:'0deg',scale:'1 1'}],{duration:T});
+   {translate:'0 0',easing:'ease-in'},
+   {offset:leadMs/T,translate:(ux*r)+'px '+(uy*r)+'px',easing:'ease-out'},
+   {translate:'0 0'}],{duration:T});
   an.id='bf';
  }
  // 2026-12-13 대표: 실제 동작 그림(Arena 포즈 시트: 0대기 1뒤로빼기 2찌르기 3회수 4·5걷기 6피격 7승리)으로 공격 동작을 보여 준다.
  // 원래 그림은 공격하는 동안만 잠깐 숨기고 같은 자리에 포즈 그림을 겹쳐 그린다. 판정·위치는 그대로.
- const POSE={roastCarrot:{src:'pose-roastCarrot-g2.webp',min:3,max:5,n:8,fw:1.5,fx:230/576}};
+ const POSE={roastCarrot:{src:'pose-roastCarrot-g2.webp',n:8,fw:1.5,fx:230/576}};
+ for(const p of Object.values(POSE)){p.img=new Image();p.img.src=p.src}
  function poseFx(i,u,ux,leadMs){
-  const P=POSE[u.id];if(!P||(u.grade||1)<P.min||(u.grade||1)>P.max)return false;
-  const food=grids[i]?.querySelector('.food'),pc=food?.querySelector('.piece');if(!pc||food.querySelector('.bfPose'))return false;
+  const P=POSE[u.id];if(!P?.img.naturalWidth)return false;
+  const food=grids[i]?.querySelector('.food'),pc=food?.querySelector('.piece');if(!pc)return false;
+  if(food.querySelector('.bfPose'))return true;
   const w=pc.offsetWidth,h=pc.offsetHeight;if(!w)return false;
   const cs=getComputedStyle(pc),ov=document.createElement('i');ov.className='bfPose';
   Object.assign(ov.style,{position:'absolute',left:(pc.offsetLeft+w/2-P.fx*P.fw*w)+'px',top:pc.offsetTop+'px',width:(P.fw*w)+'px',height:h+'px',
@@ -158,7 +158,9 @@
   const cfg=ROLE[dish(u.id).role]||ROLE.기본,E=elOf(u);
   const [x,y]=unitCenter(i),[tx,ty]=pos(target.d),[ax,ay]=px(x,y),[bx,by]=px(tx,ty);
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,ang=Math.atan2(dy,dx)*180/Math.PI;
-  lunge(i,ux,uy,cfg,leadMs);try{if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1}catch(e){}stat.shots++;
+  if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1;
+  else lunge(i,ux,uy,cfg,leadMs);
+  stat.shots++;
   const wait=leadMs*.45,fly=Math.max(cfg.ms[0]/sp(),Math.min(cfg.ms[1],leadMs-wait));
   const grade=Math.min(1.45,1+(u.grade||1)*.06),size=(E.size||30)*grade;
   const sx=ax+ux*10,sy=ay+uy*10,rot=E.spin?0:ang+(E.turn||0);
@@ -225,6 +227,9 @@
   try{
    if(ok(s)&&ready()){
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){last.set(u,performance.now());shoot(i,u,target,70)}
+    // Only the pose sheet hides the actor. Keep authored strikes on visible sprites.
+    const pending=pendingPoses.get(s)?.get(i);
+    if(pending&&grids[i]?.querySelector('.bfPose'))pending.released=true;
     const c=cur={s,i,u,target,extra:[],chain:false,again:false,recipe:''};
     queueMicrotask(()=>{try{emit(c)}catch(e){console.warn('battlefx',e)}});
    }

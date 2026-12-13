@@ -25,6 +25,7 @@
   {id:'w_daily',name:'일일 미션 보너스 5일 받기',need:5,t:100,m:40}
  ];
  const ACH=[
+  {id:'a_recipe',name:'레시피 탐험가',stat:'recipes',tiers:[5,25,80,150],r:[{t:10},{t:20},{t:40},{t:80}]},
   {id:'a_win',name:'승리의 맛',stat:'win',tiers:[1,10,50,200],r:[{t:20},{t:60},{t:150},{t:400}]},
   {id:'a_guardian',name:'수호신 소환사',stat:'guardian',tiers:[1,10,50],r:[{m:20},{m:60},{m:150}]},
   {id:'a_star',name:'완벽한 방어',stat:'star3',tiers:[1,5,10],r:[{t:30},{t:80},{t:200}]},
@@ -119,7 +120,11 @@
    d.append(list,bonus,note);
   });
  }
- window.stdDaily={openAttendance,openMissions,bump};
+ function recipes(count){
+  if(!Number.isInteger(count)||count<=(S.stat.recipes||0))return;
+  stat('recipes',count-(S.stat.recipes||0));
+ }
+ window.stdDaily={openAttendance,openMissions,bump,recipes};
 
  // 로비 왼쪽 빠른 메뉴에 출석·미션 버튼 + 빨간 점
  function mount(){
@@ -147,6 +152,7 @@
  if(feastEnd)new MutationObserver(()=>{if(!feastEnd.hidden){bump('feast');stat('feast')}}).observe(feastEnd,{attributes:true,attributeFilter:['hidden']});
 
  load();
+ if(!RECIPE_LAB)recipes(discoveryCount());
  let autoShown=false;
  const tick=()=>{
   mount();hookDraw();

@@ -121,7 +121,7 @@ function scoreReels(stops,level,hit){
   if(level<=0)return;
   if(level>=5&&globalThis.combatAudio){
     const owner=reelBus;
-    setTimeout(()=>{if(owner===reelBus)globalThis.combatAudio.play('rank',level)},hit);
+    setTimeout(()=>{if(owner===reelBus&&!document.querySelector('.rfx'))globalThis.combatAudio.play('rank',level)},hit+20);
     return;
   }
   if(level>=3){
@@ -584,9 +584,10 @@ function revealHand(){
     if(document.hidden||player!==owner||!(player.hand===h||(!player.hand&&owner.cooks>cooks)))return;
     pulse([0,9,[8,55,9],19,[13,65,18],[15,42,23],[22,48,30]][level]);
     announceRank(level,hand,still);
-    try{window.stdRankFx?.(rankKey(hand),still)}catch{}
+    let shown=false;
+    try{shown=window.stdRankFx?.(key,still,hand,bonus)}catch{}
     // Use just one extra surface per hand. Keep the compact stamp in all modes.
-    if(typeof enhancedFeedback==='function'&&enhancedFeedback()){
+    if(!shown&&typeof enhancedFeedback==='function'&&enhancedFeedback()){
       if(level>=4)celebrateActualRank(hand,still,bonus);
       else if(level>=2&&typeof rankMoment==='function'&&player.hand===h)rankMoment(level,hand,bonus);
     }
