@@ -49,7 +49,7 @@ function measure(){
   }
   const key=r.need.slice().sort().join();
   check(r.need.every(i=>!soloCatalog.ingredients[i].seasoning&&ingredientStage[i]<=opensAt(r)),key);
-  check(Math.ceil(opensAt(r)/10)===r.region,'region '+r.id);
+  check(Math.ceil(opensAt(r)/30)===r.region,'region '+r.id);
   const s=s0();
   s.board[0]=makeUnit(r,2,0);s.board[1]=makeUnit(r,2,0);
   const pair=preview(s,0,1);

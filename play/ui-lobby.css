@@ -838,3 +838,34 @@ html body dialog#worldSheet div#realmDetail[data-realm="1"] > img { object-posit
 html body #worldSheet #realmMap .realmCard { flex-basis:144px!important; height:auto!important }
 html body #worldSheet #realmMap .realmCard span { white-space:normal!important; overflow:visible; text-overflow:clip; line-height:1.15; word-break:keep-all }
 }
+
+@layer nyamScreen {
+/* Campaign map. On short screens keep the selector and all three rows above the story. */
+html body #worldSheet #worldModes {order:3;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+html body #worldSheet #worldModes button {white-space:nowrap;font:15px var(--ui-font);padding:4px 12px;border-radius:18px}
+html body #worldSheet #worldModes button[aria-pressed=true] {background:var(--ui-face-jade);color:white}
+html body #worldSheet #worldLevels::before,
+html body #worldSheet #worldLevels .stageNode::after,
+html body #worldSheet #worldLevels .stageNode[data-boss]::before,
+html body #worldSheet #worldLevels .stageNode[data-state=locked] .stageNum::after {content:none!important}
+html body #worldSheet #worldLevels > .stageNode {grid-area:auto!important;white-space:nowrap}
+html body #worldSheet #worldLevels .stageNode[data-state=locked] .stageNum {color:#4b4135}
+html body #worldSheet #worldLevels .stageNode[data-boss] small {visibility:visible!important;color:#811e2f!important}
+@media (min-width:740px) {
+ html body dialog#worldSheet[open] {width:min(960px,97vw)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ html body dialog#worldSheet[open] > * {grid-area:auto!important}
+ html body dialog#worldSheet[open] > .sheetHead {grid-area:1/1/2/-1!important;min-height:44px!important}
+ html body dialog#worldSheet[open] > label:has(#worldPick) {display:block!important;grid-area:2/1!important;white-space:nowrap}
+ html body dialog#worldSheet[open] #worldModes {grid-area:2/2!important;flex-wrap:nowrap;align-items:center;gap:4px;margin-left:0!important}
+ html body dialog#worldSheet[open] #worldModes button {font-size:14px;padding:3px 9px}
+ html body dialog#worldSheet[open] #worldLevels {grid-area:3/1/4/-1!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;grid-auto-rows:74px!important;padding:8px!important;gap:5px!important;margin-inline:14px!important}
+ html body dialog#worldSheet #worldLevels > .stageNode {height:74px!important;gap:0!important}
+ html body dialog#worldSheet #worldLevels .stageNode .stageNum {width:56px!important;height:40px!important;border-radius:18px;font-size:15px!important}
+ html body dialog#worldSheet #worldLevels .stageNode .stageStars {margin-top:6px}
+ html body dialog#worldSheet[open] #realmMap {grid-area:5/1/6/-1!important}
+ html body dialog#worldSheet[open] #realmDetail {grid-area:6/1!important}
+ html body dialog#worldSheet[open] #worldStory {grid-area:6/2!important}
+ html body dialog#worldSheet[open] #worldCount {grid-area:4/1!important}
+ html body dialog#worldSheet[open] #worldPrize {grid-area:4/2!important;align-self:center;white-space:nowrap}
+}
+}

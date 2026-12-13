@@ -11,7 +11,7 @@ RUN="""([level,n])=>{
  const wins=[];
  for(let j=0;j<n;j++){
   const s=player=state((20261212+Math.imul(j,2654435761))>>>0);
-  s.stageNo=Math.ceil(level/10);s.levelNo=(level-1)%10+1;
+  s.stageNo=Math.ceil(level/30);s.levelNo=(level-1)%30+1;
   stdTurn.prepare(s);
   for(let k=0;k<3400&&s.status==='live';k++){
    if(stdTurn.phase==='prep'){
@@ -34,6 +34,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
     p=open_game(browser,sys.argv[1])
     p.emulate_media(reduced_motion='reduce')
-    for i in range(int(sys.argv[3]),int(sys.argv[4])+1):
+    for i in range(max(1,int(sys.argv[3])),min(300,int(sys.argv[4]))+1):
+        if (i-1)%30+1 not in (1,10,20,30):continue
         data=p.evaluate(RUN,[i,int(sys.argv[2])])
         print(i,sum(x[0]=='won' for x in data)/len(data),json.dumps(data),flush=True)
