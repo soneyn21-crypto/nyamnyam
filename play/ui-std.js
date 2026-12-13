@@ -133,13 +133,16 @@
       try { chips.push(rangeClass(u)); } catch {}
       try { const t = unitInterval(r, player, u); chips.push(t <= .55 ? '공격 매우 빠름' : t <= .75 ? '공격 빠름' : t >= 1.05 ? '공격 느림' : '공격 보통'); } catch {}
       const path = [];
-      path.push('같은 요리몬과 등급이 같으면 자동으로 <b>G' + (u.grade + 1) + '</b>로 올라가요');
+      if(u.grade<9)path.push('같은 ★' + u.grade + ' 두 마리 → <b>★' + (u.grade + 1) + '</b>');
       try {
         const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
         if (gs.length && !window.stdTurn?.locked(player,7)) path.push('신수 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
       } catch {}
-      return '<div class="stdChips">' + chips.map(c => '<span>' + c + '</span>').join('') + '</div>' +
-        '<div class="stdPath"><small>앞으로 만들 수 있어요</small>' + path.map(x => '<p>' + x + '</p>').join('') + '</div>';
+      const values = [attackPower(u).toFixed(1), unitRange(u), unitInterval(r,player,u).toFixed(2)+'초'];
+      const names = ['공격력','사거리','공격 간격'];
+      return '<div class="unitStats">'+chips.map((chip,i)=>
+        '<div><span>'+chip+'</span><small>'+names[i]+'</small><b>'+values[i]+'</b></div>').join('')+'</div>'+
+        (path.length?'<div class="stdPath"><small>앞으로 만들 수 있어요</small>' + path.map(x => '<p>' + x + '</p>').join('') + '</div>':'<div class="stdPath">최고 등급이에요</div>');
     } catch { return ''; }
   };
 

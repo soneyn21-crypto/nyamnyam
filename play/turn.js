@@ -108,7 +108,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
    if(e.hp<=0)kills.push(e);
   }
  }
- const controlKey='nyamnyam.play.controls.v1';
+ const controlKey='nyamnyam.play.stageUnlock.v1';
  let unlocked=1;
  try{unlocked=Number(localStorage.getItem(controlKey))||1}catch{unlocked=7}
  const locked=(s,n)=>s===player&&on()&&unlocked<n;
@@ -143,18 +143,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   }
  }
  function combine(s){
-  if(!on()||s!==player||s.mergeSpice)return;
-  let result;
-  for(;;){
-   const pair=pairOptions(s).find(({a,b,p})=>{
-    const x=s.board[a],y=s.board[b],c=s.chef;
-    return x.id===y.id&&x.grade===y.grade&&!p.hidden&&!dish(p.id).sources&&
-     !protectedMerge(s,a,b)&&![x,y].some(v=>v===c?.invest?.unit||v===c?.link?.a||v===c?.link?.b);
-   });
-   if(!pair||!merge(s,pair.a,pair.b,pair.p))break;
-   result=s.board[pair.b];
-  }
-  return result;
+  if(on()&&phase==='prep')return combineReady(s);
  }
  function ui(){
   if(on()&&unlocked<7&&worldJourney.clearedCount()>=unlocked&&document.getElementById('homeScreen')?.hidden===false){
@@ -177,17 +166,17 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  // 등장·진화·고등급 연출이 뜨는 동안에는 준비 상자를 숨겨 연출을 가리지 않게 함
  function yieldTo(){if(!bar)return;const busy=['rareArrival','battleMoment'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden})||!!document.querySelector('dialog.gfx[open]');bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;owner=s;phase='fight';try{prev=performance.now()}catch{}ui()}
+ function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;phase='fight';try{prev=performance.now()}catch{}ui()}
  const baseStep=window.step;
  window.step=function(s,dt,isAI){
   if(isAI||!on()||s!==player)return baseStep.apply(this,arguments);
   if(owner!==s){owner=s;phase='prep';return}
   if(phase==='prep')return;
   const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','코인 5개당 +1 · 최대 3',false)}catch{}}};
-  if(preStep(s,dt)){phase='prep';interest();if(!s.hand)roll(s);return}
+  if(preStep(s,dt)){phase='prep';combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);return}
   const before=s.wave,out=baseStep.apply(this,arguments);
   if(s.status==='live'&&s.wave!==before){
-   phase='prep';interest();if(!s.hand)roll(s);
+   phase='prep';combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);
   }
   return out;
  };
@@ -202,9 +191,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  for(const [name,msg] of [['cook','소환은 준비 시간에'],['merge','합성은 준비 시간에'],['reroll','다시 돌리기는 준비 시간에'],['exchange','교환은 준비 시간에']]){
   const base=window[name];if(typeof base!=='function')continue;
   window[name]=function(s,a,b,p,source){
-   // Only the timed matching pair may merge during combat. Manual actions stay locked.
-   const timedPair=name==='merge'&&source==='autoMerge';
-   if(on()&&s===player&&phase==='fight'&&!timedPair){lockMsg(msg);return false}
+   if(on()&&s===player&&phase==='fight'){lockMsg(msg);return false}
    return base.apply(this,arguments);
   };
  }
