@@ -329,7 +329,7 @@
   for(const [key,name] of SECTIONS){const b=document.createElement('button');b.type='button';b.dataset.section=key;b.textContent=name;b.onclick=()=>{if(pending)return;endPreview();section=key;renderShop();el('shelf').scrollTop=0};nav.append(b)}
   el('shelf').before(body);body.append(nav,el('shelf'));
   const sides=document.createElement('div');sides.className='stdSides';sides.setAttribute('role','group');sides.setAttribute('aria-label','상점 종류');
-  for(const [k,n,sub] of [['gold','골드 상점','게임으로 모은 골드로 사요'],['cash','다이아 상점','충전한 다이아로 사요']]){const b=document.createElement('button');b.type='button';b.dataset.side=k;b.innerHTML='<b>'+n+'</b><small>'+sub+'</small>';b.onclick=()=>{if(pending)return;endPreview();side=k;section='featured';renderShop();el('shelf').scrollTop=0};sides.append(b)}
+  for(const [k,n,sub] of [['gold','골드 상점',''],['cash','다이아 상점','']]){const b=document.createElement('button');b.type='button';b.dataset.side=k;b.innerHTML='<b>'+n+'</b>';b.onclick=()=>{if(pending)return;endPreview();side=k;section='featured';renderShop();el('shelf').scrollTop=0};sides.append(b)}
   body.before(sides);
   head.after(filters);
   store.addEventListener('close',()=>{if(!store.open){filters.hidden=true;search.value='';category.value='all';wishesOnly=false}});
