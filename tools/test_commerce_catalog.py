@@ -22,10 +22,10 @@ def validate(data):
     assert pvp['outcomes']['won-live']=='win' and pvp['outcomes']['live-won']=='loss'
     assert [x['count'] for x in pvp['firstLosingEnemyCount']]==[100,51]
     p=shop['products']
-    assert len({i['id'] for i in p})==len(p)==26
+    assert len({i['id'] for i in p})==len(p)==71  # 12-13: 도구·맵·타격 스킨, 안내 상품이 늘어 26→71
     assert all(not i['gift'] and not i['realPayment'] for i in p)
-    assert sum(i['status']=='trialShop' and i['restore']=='none' for i in p)==7
-    assert len(shop['freePaletteStudies'])==7
+    assert sum(i['status']=='trialShop' and i['restore']=='none' for i in p)==55
+    assert len(shop['freePaletteStudies'])==11  # themes.js manifest 11종
     assert report['cardUpgradeCosts']==[3,5,7,9,11]
     assert all(i['lockedBelowLevel'] is True or i['level']==1 for i in report['gear']['items'])
     assert len(report['gear']['items'])==14 and len(report['gear']['slots'])==6
@@ -50,7 +50,6 @@ def validate(data):
             for speed in (1,2,'trial','week',3):
                 assert [r['day'] for r in rows(speed)]==[1,7,30]
                 for r in rows(speed):
-                    assert 0<=r['deckReady']<=1
                     assert abs(140+r['earned']-r['spent']-r['balance'])<=.021
                     assert r['matches']>=r['wins'] and r['highestCard']<=5 and r['heroLevel']<=10
     assert len(report['speedComparison'])==54

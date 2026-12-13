@@ -81,14 +81,13 @@ STAGES = """()=>{
 }"""
 
 SIM = """({rows,seeds})=>{
- const owned=Object.fromEntries([...RECIPE_POOL,...PANTRY].map(r=>[r.id,1]));
- const styles=['rapid','power'];
- const decks=Object.fromEntries(styles.map(k=>[k,collectionDeckRecommend([...RECIPE_POOL,...PANTRY],owned,{},k)]));
+ // 12-13 806ed5a retired preferred decks: every battle cooks from the same scored choices.
+ const styles=['standard'];
  function decision(s){
   const offer=nextOffer(s);
   if(offer){applyJoker(s,offer.choices[0].id);return}
   if(s.hand&&free(s)>=0){
-   const choice=deckCookingChoices(s,options(s))[0];
+   const choice=cookingChoices(s,options(s))[0];
    if(choice)cook(s,choice.r.id);
    return;
   }
@@ -97,7 +96,7 @@ SIM = """({rows,seeds})=>{
  }
  function trial(row,seed,interval,style){
   economy=row.rule;const s=state(seed);player=s;ai=state(seed);
-  s.stageNo=row.world;s.levelNo=row.level;s.aiDelay=Infinity;s.recipeDeck=decks[style];
+  s.stageNo=row.world;s.levelNo=row.level;s.aiDelay=Infinity;
   const offers=[];let first=null,guardianTicks=0;
   for(let i=0;i<2110&&s.status==='live';i++){
    const guardian=s.board.some(u=>u&&dish(u.id).sources);
@@ -118,7 +117,7 @@ SIM = """({rows,seeds})=>{
       meanCooks:samples.reduce((x,v)=>x+v.cooks,0)/seeds.length,trials:samples};
   }
  }
- return {rows,decks};
+ return {rows,profiles:styles};
 }"""
 
 
@@ -181,7 +180,7 @@ def extract(out, seeds):
             batch = page.evaluate(SIM,dict(rows=stages[n:n+20],seeds=seeds))
             result.extend(batch["rows"])
             print("Simulated",len(result),flush=True)
-        save("STAGE_BALANCE_TABLE",seeds=seeds, decks=batch["decks"], rows=result)
+        save("STAGE_BALANCE_TABLE",seeds=seeds, profiles=batch["profiles"], rows=result)
         browser.close()
 
 
