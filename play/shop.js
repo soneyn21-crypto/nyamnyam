@@ -514,7 +514,7 @@
 .srDmg,.srDmgPlain{position:absolute;right:4%;top:6%;display:grid;justify-items:end;animation:srFloat 1.6s ease-out infinite;background:none!important;width:auto!important;height:auto!important}
 .srDmgPlain i{font:900 15px Kitchen,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #000,0 0 4px #000}.srDmgPlain i+i{font-size:20px;color:#ffe08a}
 .srHand{position:absolute;left:4%;bottom:5%;display:flex;gap:3px}
-.srPiece{width:clamp(18px,5.6dvh,26px);aspect-ratio:1;border-radius:5px;background:#fff8e6 url(pieces.webp) no-repeat;background-size:500% 500%;outline:2px solid var(--fr,#c9b48a);box-shadow:0 0 6px var(--fr,transparent)}
+.srPiece{width:clamp(18px,5.6dvh,26px);aspect-ratio:1;border-radius:5px;background:#fff8e6 url(pieces.webp?v=r2) no-repeat;background-size:500% 500%;outline:2px solid var(--fr,#c9b48a);box-shadow:0 0 6px var(--fr,transparent)}
 .srCook{position:absolute;right:4%;bottom:5%;display:flex;align-items:center;gap:3px;padding:2px 9px;border-radius:9px;background:linear-gradient(#4f7a5f,#314B40);border:1.5px solid #BCA57E;color:#fff;font:14px Kitchen,sans-serif}
 .srCook img{width:clamp(22px,7dvh,32px);aspect-ratio:1;object-fit:contain}
 .srBig{position:absolute;inset:8% 20% 26%;display:grid;place-items:center;animation:srBob 1.4s ease-in-out infinite}.srBig>*{width:100%!important;height:100%!important;object-fit:contain}
