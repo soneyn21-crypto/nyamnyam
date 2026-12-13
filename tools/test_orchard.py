@@ -36,8 +36,8 @@ with sync_playwright() as pw:
                   (boss||economy==='fixed'?1:.91)*(1+.005*(levelNo-1))*pressure);
                 const standardLate=solo&&!lab&&economy==='kill'&&wave>=3&&!boss;
                 const ratio=standardLate?[1,.65,.90,.90,1][levelNo]:1;
-                // s44 applies a second, armor-only adjustment at spawn, after stageHealth.
-                const armor=standardLate&&levelNo===1&&type==='armor'?.70:1;
+                // s46 (389d965) applies a second, armor-only adjustment at spawn, after stageHealth.
+                const armor=standardLate&&levelNo===1&&type==='armor'?.60:1;
                 if(Math.abs(base*stageHealth(s,type)/previous-ratio)>1e-9)
                   throw Error('unexpected stage health before armor relief');
                 if(!Number.isFinite(hp)||Math.abs(hp/previous-ratio*armor)>1e-9)
