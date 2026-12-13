@@ -128,7 +128,7 @@
   // 12/14 대표: 상단바·홈바가 계속 떠 있음 → 설치판이거나 전체화면을 한 번 켠 사람은, 풀릴 때마다(업데이트·복귀·시스템 제스처) 다음 터치에 다시 전체화면. '전체화면 해제'를 직접 누른 경우만 존중
   const fullPref = () => { try { return localStorage.getItem('nyamnyam.play.full'); } catch (_) { return null; } };
   if (document.documentElement.requestFullscreen) {
-    const want = () => fullPref() !== '0' && (installed || fullPref() === '1');
+    const want = () => fullPref() !== '0'; // 12/14 대표: 따로 안 켜도 무조건 전체화면(첫 터치에 자동)
     const goFull = () => {
       if (want() && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
     };
