@@ -309,7 +309,7 @@ function showDamage(field,hits){
   el.className='hitLoss'+(priority(q)>=2?' emph':'');
   el.setAttribute('aria-hidden','true');
   el.style.left=x+'%';el.style.top=y+'%';
-  el.textContent=q.loss<.5?'<1':String(Math.round(q.loss));
+  el.textContent=q.loss*10<.5?'<1':Math.round(q.loss*10).toLocaleString('ko-KR');
   const clean=()=>{if(damageLabels.get(id)?.el===el)damageLabels.delete(id);el.remove()};
   el.addEventListener('animationend',clean,{once:true});
   el.addEventListener('animationcancel',clean,{once:true});

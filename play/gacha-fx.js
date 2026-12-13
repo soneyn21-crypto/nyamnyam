@@ -25,7 +25,7 @@
   receipts.forEach((r,i)=>{
    const f=grades[i]||'N',c=document.createElement('div');c.className='gfxCard';c.dataset.f=f;c.style.setProperty('--cc',COL[f]);
    c.innerHTML='<div class="gfxIn"><i class="gfxBack"></i><div class="gfxFace"><em>'+(SHOW[f]||f)+(BON[f]?' +'+BON[f]+'%':'')+'</em><span class="gfxArt">'+art(r.id)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div></div>';
-   c.querySelector('strong').textContent=nm(r.id);grid.append(c);cards.push(c);
+   c.querySelector('strong').textContent=nm(r.id);c.querySelectorAll('.gfxArt [data-evo-species]').forEach(x=>x.removeAttribute('data-evo-species'));grid.append(c);cards.push(c);
   });
   document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.showModal();
   let fast=false,done=false,timers=[];
@@ -68,7 +68,7 @@
 .gfxGrid{position:absolute;inset:6dvh 3vw 15dvh;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4dvh 1.2vw;place-content:center;justify-items:center;opacity:0;pointer-events:none}
 .gfxGrid[data-n="1"]{grid-template-columns:minmax(0,1fr)}.gfxGrid[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
 .gfxDeal .gfxGrid{opacity:1}
-.gfxCard{width:min(100%,calc((79dvh - 1.4dvh)/2*.7));aspect-ratio:7/10;perspective:700px;animation:gfxDealIn .35s cubic-bezier(.2,.9,.3,1) both}
+.gfxCard{width:min(100%,calc((79dvh - 1.4dvh)/2*.574));aspect-ratio:560/976;perspective:700px;animation:gfxDealIn .35s cubic-bezier(.2,.9,.3,1) both}
 .gfxGrid[data-n="1"] .gfxCard{width:min(60vw,50dvh)}.gfxGrid[data-n="5"] .gfxCard{width:min(100%,50dvh)}
 .gfxCard:nth-child(n){animation-delay:calc((var(--i,0))*40ms)}
 @keyframes gfxDealIn{from{opacity:0;transform:translateY(30dvh) scale(.5)}}
@@ -105,6 +105,21 @@
 html body .gfx button.gfxOk{position:absolute;bottom:3dvh;left:50%;translate:-50% 0;width:auto!important;min-width:180px!important;min-height:46px!important;padding:0 24px!important;border-radius:12px!important;border:2px solid #BCA57E!important;background:linear-gradient(#4f7a5f,#314B40)!important;color:#fff!important;font:normal 19px Kitchen,sans-serif!important;animation:gfxBg .3s both}
 html body .gfx button.gfxOk[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.gfx *,.gfx{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* 2026-12-13 대표 "디자인 수정" — 등급별 카드 틀 */
+dialog.gfx .gfxFace{border:0;border-radius:6px;padding:0;background:var(--frame) center/100% 100% no-repeat;display:block;overflow:visible}
+dialog.gfx .gfxCard[data-f="N"]{--frame:url(art/joker-frame-0.webp)}
+dialog.gfx .gfxCard[data-f="R"]{--frame:url(art/joker-frame-2.webp)}
+dialog.gfx .gfxCard[data-f="SR"]{--frame:url(art/joker-frame-3.webp)}
+dialog.gfx .gfxCard[data-f="SSR"],dialog.gfx .gfxCard[data-f="UR"]{--frame:url(art/joker-frame-4.webp)}
+dialog.gfx .gfxFace em{position:absolute;left:50%;top:3.2%;translate:-50% 0;background:none;padding:0;color:#2a1a0c;font:900 clamp(9px,2.3dvh,14px)/1 Kitchen,sans-serif;white-space:nowrap;text-shadow:0 1px 0 #fff8}
+dialog.gfx .gfxArt{position:absolute;left:14%;right:14%;top:12%;height:47%;width:auto;display:grid;place-items:center}
+dialog.gfx .gfxArt>*{width:100%!important;height:100%!important;background-size:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+dialog.gfx .gfxFace strong{position:absolute;left:10%;right:10%;top:70%;height:22%;display:grid;place-items:center;color:#3a2412;font-size:clamp(10px,2.6dvh,15px)}
+dialog.gfx .gfxCard[data-f="UR"] .gfxFace{filter:drop-shadow(0 0 6px #fff) saturate(1.15)}
+dialog.gfx .gfxCard[data-f="UR"] .gfxFace::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,rgba(255,160,240,.35) 52%,transparent 66%) 0 0/250% 100%;mix-blend-mode:screen;animation:gfxShine 1.8s linear infinite;pointer-events:none}
+@keyframes gfxShine{to{background-position:-250% 0}}
+dialog.gfx .gfxBack{border-radius:6px}
 `;
  document.head.append(css);
 })();
