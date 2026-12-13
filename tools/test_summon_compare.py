@@ -73,7 +73,7 @@ def check_roles(p,width,height):
         keep=p.locator('.mergePickChoice').filter(has=p.locator('.roleKeep'))
         assert keep.count()==1 and '방어 무시 유지' in keep.inner_text()
         assert p.locator('.mergePickChoice .roleLoss').count()==2
-        assert sorted(p.locator('.mergeSlots').all_inner_texts())==['1행 1열 → 1행 2열','1행 1열 → 1행 3열']
+        assert sorted(p.locator('.mergeSlots').all_inner_texts())==['윗줄 1번째 → 윗줄 2번째','윗줄 1번째 → 윗줄 3번째']
         assert p.evaluate("""()=>{
           const box=$('dialog').querySelector('.options');
           return [...box.children,box,...box.querySelectorAll('small')].every(n=>
@@ -89,7 +89,7 @@ def check_roles(p,width,height):
           openMergeSuggestions(s);return true;
         }""",expected)
         if skip:
-            p.locator('.mergePickChoice').filter(has_text='1행 1열 → 1행 3열').tap()
+            p.locator('.mergePickChoice').filter(has_text='윗줄 1번째 → 윗줄 3번째').tap()
             assert p.evaluate("player.merges===1&&!player.board[0]&&player.board[1].grade===1&&player.board[2].grade===2")
             continue
         keep.tap()
@@ -157,7 +157,7 @@ def check_full(p):
           render();openMergeSuggestions(s);
           return pairOptions(s).length===3&&free(s)<0;
         }""")
-        slot=p.locator('.mergePickChoice').filter(has_text='1행 1열 → 4행 5열')
+        slot=p.locator('.mergePickChoice').filter(has_text='윗줄 1번째 → 아랫줄 5번째')
         assert slot.count()==1
         p.evaluate('player.board[19].mergeLocked=true')
         slot.tap()
