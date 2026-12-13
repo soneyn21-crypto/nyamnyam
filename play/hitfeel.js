@@ -31,6 +31,15 @@
  let layer=null,live=0,lastHit=new WeakMap(),lastVib=0,combo=0,comboAt=0,comboEl=null,comboTimer=0;
  const L=()=>{const f=document.getElementById('field');if(!f)return null;if(!layer||layer.parentNode!==f){layer=document.createElement('div');layer.className='hfLayer';layer.setAttribute('aria-hidden','true');f.append(layer);comboEl=null}return layer};
  const put=(cls,x,y,ms,vars)=>{const l=L();if(!l||live>46)return null;const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';if(vars)for(const k in vars)d.style.setProperty(k,vars[k]);l.append(d);live++;setTimeout(()=>{d.remove();live--},ms);return d};
+ // Both layers fill the field. Reuse the interpolated pose, avoiding a
+ // synchronous layout after each damage flash in a multi-target attack.
+ const hitPoint=n=>{
+  if(typeof laneWidth!=='undefined'&&laneWidth&&laneHeight&&Number.isFinite(n.screenX)){
+   const size=Math.max(10,Math.min(32,.13*Math.min(laneWidth,laneHeight)));
+   return [n.screenX,n.screenY,size,laneWidth,laneHeight];
+  }
+  return at(n.el);
+ };
  const at=el=>{const l=L();if(!l||!el?.isConnected)return null;const a=el.getBoundingClientRect(),b=l.getBoundingClientRect();return [a.left+a.width/2-b.left,a.top+a.height/2-b.top,a.width,b.width,b.height]};
  function pop(boss){
   window.combatAudio?.play(boss?'death':'fall',boss?8:2);
@@ -47,10 +56,10 @@
   if(!dead){
    if(now-(lastHit.get(e)||0)<110)return;lastHit.set(e,now);
    flashEnemy(n,e,boss);
-   if(live<14){const p=at(n.el);if(p)put('hfSpark',p[0]+(Math.random()-.5)*p[2]*.4,p[1]+(Math.random()-.5)*p[2]*.4,180,{'--s':Math.max(18,p[2]*(boss?1.1:.9))+'px'})}
+   if(live<14){const p=hitPoint(n);if(p)put('hfSpark',p[0]+(Math.random()-.5)*p[2]*.4,p[1]+(Math.random()-.5)*p[2]*.4,180,{'--s':Math.max(18,p[2]*(boss?1.1:.9))+'px'})}
    return;
   }
-  const p=at(n.el);if(!p)return;const [x,y,w,W,H]=p;
+  const p=hitPoint(n);if(!p)return;const [x,y,w,W,H]=p;
   let dx=x-W/2,dy=y-H/2;const len=Math.hypot(dx,dy)||1;dx=dx/len;dy=dy/len;const far=boss?70:38+Math.random()*18;
   const l=L();
   // 메이플식: 하얗게 번쩍 → 살짝 튕겨 밀림 → 그 자리에 쓰러져 2~3초에 걸쳐 서서히 사라짐

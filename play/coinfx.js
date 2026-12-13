@@ -35,8 +35,6 @@
    if(d>0){acc+=d;if(!accT)accT=performance.now()}
    if(acc&&performance.now()-accT>140){if(!(navigator.webdriver&&!window.stdCoinFxInTest))burst(acc);acc=0;accT=0}
   }
-  requestAnimationFrame(tick);
  }
- requestAnimationFrame(tick);
- window.stdCoinFx={burst};
+ window.stdCoinFx={burst,tick};
 })();

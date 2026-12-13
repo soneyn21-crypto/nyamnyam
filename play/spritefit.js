@@ -55,7 +55,21 @@ html body #grid .cell .food>.piece{transform:scale(var(--fit,1))}
  function start(){
   const grid=document.getElementById('grid');if(!grid){setTimeout(start,300);return}
   scan(grid);
-  let q=0;new MutationObserver(()=>{if(!q){q=requestAnimationFrame(()=>{q=0;scan(grid)})}}).observe(grid,{childList:true,subtree:true});
+  // Transient impact nodes do not change a unit's atlas or pose.
+  const dirty=new Set();
+  let q=0;
+  new MutationObserver(records=>{
+   for(const {target,addedNodes} of records){
+    if(!Array.from(addedNodes).some(n=>n.matches?.(".food,.piece")))continue;
+    const cell=target.closest('.cell');
+    if(cell&&(target===cell||target.matches('.food')))dirty.add(cell);
+   }
+   if(dirty.size&&!q)q=requestAnimationFrame(()=>{
+    q=0;
+    for(const cell of dirty)scan(cell);
+    dirty.clear();
+   });
+  }).observe(grid,{childList:true,subtree:true});
  }
  start();
  window.stdSpriteFit={cache,scan,async center(el){

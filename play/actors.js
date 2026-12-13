@@ -36,31 +36,14 @@ const foodEvolutionHQ07=Object.assign(Object.create(null),{"riceBowl":"evo-hq-r0
 // A pantry dish keeps its own identity and grade while its dedicated atlas is pending.
 const foodEvolutionPantryAlias={"strawberryMilk": "evo-hq-r07-pudding.webp", "strawberryCream": "evo-hq-r08-pancake.webp", "butterCookie": "evo-hq-r08-flatbread.webp", "butterPotato": "evo-hq-r08-rootRoast.webp", "soyRice": "evo-hq-r08-riceBowl.webp", "cornSoup": "evo-hq-r08-soup.webp", "cornButter": "evo-hq-r08-rootRoast.webp", "yamLatte": "evo-hq-r07-pudding.webp", "sweetFritter": "evo-hq-r08-rootRoast.webp", "braisedTofu": "evo-hq-r08-curryStew.webp", "mapoTofu": "evo-hq-r08-spicyNoodles.webp", "cabbagePancake": "evo-hq-r08-flatbread.webp", "porkDumpling": "evo-hq-r08-bulgogi.webp", "cucumberRoll": "evo-hq-r08-kimbap.webp", "chiliEgg": "evo-hq-r08-friedEgg.webp", "pepperRice": "evo-hq-r08-eggRice.webp", "eggplantRice": "evo-hq-r08-bibimbap.webp", "spinachEgg": "evo-hq-r08-omelet.webp", "pumpkinSoup": "evo-hq-r08-soup.webp", "duckRice": "evo-hq-r08-riceBowl.webp", "lambOnion": "evo-hq-r08-steak.webp", "tunaSushi": "evo-hq-r08-sushi.webp", "squidFry": "evo-hq-r08-grilledFish.webp", "octopusRice": "evo-hq-r08-riceBowl.webp", "crabSoup": "evo-hq-r07-tomatoSoup.webp", "clamNoodles": "evo-hq-r07-ramen.webp", "lobsterButter": "evo-hq-r08-salmonSteak.webp", "bananaMilk": "evo-hq-r07-pudding.webp", "lemonFish": "evo-hq-r08-grilledFish.webp", "peachCream": "evo-hq-r08-pancake.webp", "mangoRice": "evo-hq-r08-riceBowl.webp", "pineRice": "evo-hq-r08-eggRice.webp", "melonPunch": "evo-hq-r07-pudding.webp", "berryMuffin": "evo-hq-r08-pancake.webp", "honeyRiceCake": "evo-hq-r08-ricecake.webp", "brownie": "evo-hq-r08-cheeseToast.webp", "coffeeLatte": "evo-hq-r07-pudding.webp", "almondCookie": "evo-hq-r08-flatbread.webp", "peanutRice": "evo-hq-r08-riceBowl.webp", "oliveBread": "evo-hq-r08-flatbread.webp", "hallabongMilk": "evo-hq-r07-pudding.webp", "grapePunch": "evo-hq-r07-pudding.webp", "herbMushroom": "evo-hq-r07-pantry27.webp", "shrimpTempura": "evo-hq-r07-pantry24.webp", "cheeseKimchiRice": "evo-hq-r08-eggRice.webp", "seaRamen": "evo-hq-r07-ramen.webp", "lobsterSeaRamen": "evo-hq-r07-ramen.webp", "burger": "evo-hq-r08-steak.webp", "cheeseBurger": "evo-hq-r08-cheeseToast.webp", "truffleBurger": "evo-hq-r08-truffleRoast.webp", "creamCake": "evo-hq-r08-pancake.webp", "strawberryCake": "evo-hq-r08-pancake.webp", "weddingCake": "evo-hq-r08-pancake.webp"};
 for(const [id,file] of Object.entries(foodEvolutionPantryAlias))foodEvolutionHQ07[id]??=file;
-const checkedPantryArt=new Set();
-function pantryAtlas(id){
- if(!Object.hasOwn(foodEvolutionPantryAlias,id))return;
- const fallback=foodEvolutionHQ07[id];
- if(fallback!=='evo-hq-r08-'+id+'.webp'&&!checkedPantryArt.has(id)&&typeof Image!=='undefined'){
-  checkedPantryArt.add(id);
-  const img=new Image(),file='evo-hq-r08-'+id+'.webp';
-  img.onload=()=>{
-   if(img.naturalHeight!==3*img.naturalWidth)return;
-   foodEvolutionHQ07[id]=file;
-   for(const node of document.querySelectorAll('[data-evo-species="'+id+'"]')){
-    if(node.style.backgroundImage.includes(fallback))node.style.backgroundImage='url('+file+')';
-   }
-  };
-  img.src=file;
- }
- return fallback;
-}
+
 // Pixel atlases are opt-in per verified species; preserve original art for future cosmetic skins.
 const foodPixelAtlases=Object.freeze({});
 function foodEvolutionArt(id,grade,appearance='default'){
  const pixel=appearance==='illustration'?null:foodPixelAtlases[id];
  if(pixel){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:pixelated;background-image:url('+pixel+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
 
- const hq=pantryAtlas(id)||foodEvolutionHQ07[id]||globalThis.seasonArt?.[id];if(hq){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:auto;background-image:url('+hq+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
+ const hq=foodEvolutionHQ07[id]||globalThis.seasonArt?.[id];if(hq){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:auto;background-image:url('+hq+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
 
  const newest=foodEvolutionR05[id];
  const atlas=newest==='curry'?'evo-r06-curry-hq.webp':'evo-r05-'+newest+'.webp';

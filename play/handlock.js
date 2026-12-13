@@ -40,7 +40,7 @@
   if(!note||note.parentNode!==host){note=document.createElement('div');note.className='hlNote';host.style.position||(host.style.position='relative');host.append(note)}
   note.innerHTML='<b>'+RANK[k][0].split(' · ')[0]+'</b> · '+lockLabel(k);note.hidden=false;
  }
- setInterval(()=>{try{ui()}catch{}},300);
+ addEventListener('nyamturnui',ui);
  // 이겨서 새 족보가 열리면 결과 창에 알림
  const names=n=>Object.keys(NEED).filter(k=>NEED[k]===n&&!['fourStep','pairStraight','pairFlush','fullFlush'].includes(k)).map(k=>RANK[k][0].split(' · ')[0]);
  addEventListener('stdmatchend',e=>{

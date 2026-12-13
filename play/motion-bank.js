@@ -118,8 +118,11 @@ globalThis.motionBank=(()=>{
  // A queued pose may also reach the HUD after its simulation tick.
  // Keep event identity out of saves and leave the generic FX queue intact.
  const presented=new WeakSet();
- // A full HUD paint or a replaced sprite invalidates cached dimensions.
- const sizes=new WeakMap();
+ // Replaced sprites have new keys. Reuse measurements until the grid or viewport resizes.
+ let sizes=new WeakMap();
+ const invalidate=()=>{sizes=new WeakMap()};
+ new ResizeObserver(invalidate).observe(document.getElementById('grid'));
+ addEventListener('resize',invalidate);
  function sync(s,pending,motion,betweenPaints=false){
   if(!motion){clear();return}
   if(!groups.size)return;
@@ -130,9 +133,10 @@ globalThis.motionBank=(()=>{
   }
   for(const o of owners.values())if(s.board[o.i]!==o.u||!o.sprite.isConnected)remove(o);
   if(!betweenPaints)for(let i=0;i<s.board.length;i++){
-   if(!s.board[i])continue;
+   const unit=s.board[i];
+   if(!unit||(!groups.has(key(unit.id))&&!groups.has(key(unit.id,EXTRA_MAP.get(unit.id)?.skill))))continue;
    const sprite=grids[i].querySelector('.food .piece,.food .recipeIngredientPreview')||grids[i].querySelector('.food');
-   if(sprite)sizes.set(sprite,[sprite.offsetHeight,grids[i].offsetHeight]);
+   if(sprite&&!sizes.has(sprite))sizes.set(sprite,[sprite.offsetHeight,grids[i].offsetHeight]);
   }
   for(let i=0;i<s.board.length;i++){
    const u=s.board[i];if(!u)continue;

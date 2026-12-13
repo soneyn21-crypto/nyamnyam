@@ -14,6 +14,19 @@
   if(s.wave===4&&(s.turnExtra||0)<EXTRA&&s.time+dt>=144-1e-6){settleJokers(s,roundOf(s),false);const d=s.time-108.001;s.time=108.001;shift(s,d,0);s.turnExtra=(s.turnExtra||0)+1;s.draws=0;s.extraDraw=0;try{if(s.economy!=='fixed'&&s.coins<rollCost(s))s.coins=rollCost(s)}catch{}return true}
   return false;
  }
+ // Increase pressure gradually across chapters without changing the tutorial or duels.
+ function pressure(s,boss){
+  const stage=(s.stageNo-1)*10+s.levelNo;
+  if(!stage||stage<=10)return 1;
+  const progress=Math.min(1,(stage-10)/40);
+  // Split formations produce two children per kill. Short overtime also
+  // leaves less time to clear the final pack, especially in the beach chapter.
+  const split=stageCadence[s.levelNo]==='s';
+  if(stage>=40)return 1+progress*(boss?(split ? .36 : .48):.22);
+  if(s.stageNo===2)return 1+progress*(boss ? .75 : .28);
+  const bossSlope=s.stageNo===3 ? 2 : split ? 1.25 : 2.50;
+  return 1+progress*(boss ? bossSlope : s.stageNo===4 && !split ? 1.07 : .75);
+ }
  const kOf=s=>(s.stageNo===1&&s.levelNo<=3?K_EASY:K)[roundOf(s)-1];
  // 4-10부터 최종 정리 시간은 15초. 이전 스테이지와 실시간은 30초 유지.
  const overtime=s=>on()&&s===player&&(s.stageNo>4||s.stageNo===4&&s.levelNo===10)?15:30;
@@ -84,7 +97,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   for(const e of s.enemies){
    // 등장 방어막은 점차 약해진다. 방어막에 막힌 적 대신 다른 적을 조준한다.
    e.age=(e.age||0)+dt;
-   e.shieldFloor=e.max*.14*Math.max(0,1-e.age/(e.type==='boss'?10:3));
+   e.shieldFloor=e.max*.14*Math.max(0,1-e.age/(e.type==='boss'?14:s.stageNo>=4?4.5:3));
    if(e.iced>0)e.iced=Math.max(0,e.iced-dt);
    if(e.flames?.length){
     for(const x of e.flames){dealDamage(e,x.dps*Math.min(dt,x.left));x.left-=dt}
@@ -156,7 +169,8 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   const s=typeof player!=='undefined'?player:null,f=document.getElementById('field');
   if(s&&owner!==s){owner=s;phase='prep'}
   const show=on()&&s&&s.status==='live'&&phase==='prep'&&f;
-  document.body.dataset.turn=on()&&s&&s.status==='live'?phase:'';
+  const turn=on()&&s&&s.status==='live'?phase:'';
+  if(document.body.dataset.turn!==turn)document.body.dataset.turn=turn;
   if(!show){if(bar)bar.hidden=true;return}
   if(!bar||bar.parentNode!==f.parentElement){bar=document.createElement('div');bar.className='turnBar';bar.innerHTML='<div><b></b><br><small></small></div><button type="button">전투 시작</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();start()};f.parentElement.append(bar)}
   const w=roundOf(s);
@@ -187,7 +201,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  const baseGrade=window.unitGradeFactor;
  window.unitGradeFactor=function(g){return on()?Math.pow(GRADE,Math.max(0,Math.min(8,Number(g)-1))):baseGrade.apply(this,arguments)};
  const baseSpawn=window.spawn;
- window.spawn=function(s,type){const r=baseSpawn.apply(this,arguments);try{if(on()&&s===player){const e=s.enemies.at(-1),m=type==="boss"?(s.stageNo===1&&s.levelNo<=3?4:6.2):kOf(s);if(e){e.hp*=m;e.max*=m;e.shieldFloor=e.max*.14}}}catch{}return r};
+ window.spawn=function(s,type){const r=baseSpawn.apply(this,arguments);try{if(on()&&s===player){const e=s.enemies.at(-1),m=type==="boss"?(s.stageNo===1&&s.levelNo<=3?4:6.2):kOf(s);if(e){const scale=m*pressure(s,type==='boss');e.hp*=scale;e.max*=scale;e.shieldFloor=e.max*.14}}}catch{}return r};
  const baseRoll=window.roll;
  window.roll=function(s){if(on()&&s===player&&phase==='fight'){try{battleMoment('전투 중','다음 준비 때 받을 수 있어요',false)}catch{}return false}return baseRoll.apply(this,arguments)};
  // 2026-12-13 대표 버그: 재료 패를 들고 전투 시작을 누르면 전투 중에도 요리(소환)·합성·재공급이 계속됨 → 준비 시간에만 허용
@@ -199,7 +213,11 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
    return base.apply(this,arguments);
   };
  }
- setInterval(()=>{try{ui()}catch{}},300);
+ setInterval(()=>{
+  if(document.hidden)return;
+  ui();
+  dispatchEvent(new Event('nyamturnui'));
+ },300);
  controls();
  window.stdTurn={overtime,prepare,combine,locked,tick,season,factor,description,enabled,on,K,K_EASY,GRADE,ROUNDS,roundOf,preStep,kOf,clock,get phase(){return phase},start};
 })();
