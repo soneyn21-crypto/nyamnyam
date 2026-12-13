@@ -18,13 +18,32 @@
   {id:'feast',name:'폭식 대작전 1판 하기',need:1,m:10}
  ];
  const ALL_CLEAR={t:50,m:20,label:'모든 미션 완료 보너스'};
+ const WEEKLY=[
+  {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:80},
+  {id:'w_hand',name:'이번 주 풀하우스 이상 20번',need:20,t:60},
+  {id:'w_guardian',name:'이번 주 신수 5번 소환',need:5,m:40},
+  {id:'w_daily',name:'일일 미션 보너스 5일 받기',need:5,t:100,m:40}
+ ];
+ const ACH=[
+  {id:'a_win',name:'승리의 맛',stat:'win',tiers:[1,10,50,200],r:[{t:20},{t:60},{t:150},{t:400}]},
+  {id:'a_guardian',name:'수호신 소환사',stat:'guardian',tiers:[1,10,50],r:[{m:20},{m:60},{m:150}]},
+  {id:'a_star',name:'완벽한 방어',stat:'star3',tiers:[1,5,10],r:[{t:30},{t:80},{t:200}]},
+  {id:'a_draw',name:'요리몬 수집가',stat:'draw',tiers:[10,100,500],r:[{m:20},{m:80},{m:200}]},
+  {id:'a_feast',name:'폭식 대장',stat:'feast',tiers:[1,10,30],r:[{t:20},{t:60},{t:150}]}
+ ];
+ const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
  let S;
- function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S||S.v!==1)S={v:1,att:{n:0,last:''},day:'',prog:{},got:[],allGot:false};roll()}
+ function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S||S.v!==1)S={v:1,att:{n:0,last:''},day:'',prog:{},got:[],allGot:false};S.week=S.week||'';S.wprog=S.wprog||{};S.wgot=S.wgot||[];S.stat=S.stat||{};S.ach=S.ach||{};roll()}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}paintDots()}
- function roll(){const d=today();if(S.day!==d){S.day=d;S.prog={};S.got=[];S.allGot=false}}
+ function roll(){const d=today();if(S.day!==d){S.day=d;S.prog={};S.got=[];S.allGot=false}const w=weekKey();if(S.week!==w){S.week=w;S.wprog={};S.wgot=[]}}
  const attReady=()=>{roll();return S.att.last!==today()};
  const done=m=>(S.prog[m.id]||0)>=m.need;
- const missionReady=()=>{roll();return MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id)))};
+ const wdone=m=>(S.wprog[m.id]||0)>=m.need;
+ const achNext=a=>{const k=S.ach[a.id]||0;return k<a.tiers.length?k:-1};
+ const achReady=a=>{const k=achNext(a);return k>=0&&(S.stat[a.stat]||0)>=a.tiers[k]};
+ const missionReady=()=>{roll();return MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id)))||WEEKLY.some(m=>wdone(m)&&!S.wgot.includes(m.id))||ACH.some(achReady)};
+ function stat(k,n=1){S.stat[k]=(S.stat[k]||0)+n;const a=ACH.find(x=>x.stat===k);save();if(a&&achReady(a))toast('업적 달성! '+a.name)}
+ function wbump(id,n=1){roll();const m=WEEKLY.find(x=>x.id===id);if(!m)return;const before=wdone(m);S.wprog[id]=Math.min(m.need,(S.wprog[id]||0)+n);save();if(!before&&wdone(m))toast('주간 미션 완료! '+m.name)}
  function grant(r){
   try{
    const st=collectionLab.state;
@@ -62,9 +81,14 @@
    d.append(grid,p,go);
   });
  }
+ let msTab='daily';
+ function tabs(d){const t=document.createElement('div');t.className='msTabs';for(const [k,n] of [['daily','일일'],['weekly','주간'],['ach','업적']]){const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(msTab===k));const dot=(k==='daily'&&(MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id)))))||(k==='weekly'&&WEEKLY.some(m=>wdone(m)&&!S.wgot.includes(m.id)))||(k==='ach'&&ACH.some(achReady));if(dot)b.classList.add('hasDot');b.onclick=()=>{msTab=k;d.close();openMissions()};t.append(b)}d.append(t)}
+ function row(name,sub,pct,state,label,fn){const r=document.createElement('div');r.className='msRow';r.dataset.state=state;r.innerHTML='<div class="msInfo"><b></b><small></small><span class="msBar"><i style="width:'+Math.round(pct*100)+'%"></i></span></div><button type="button"></button>';r.querySelector('b').textContent=name;r.querySelector('small').textContent=sub;const b=r.querySelector('button');b.textContent=label;b.disabled=state!=='ready';b.onclick=fn;return r}
  function openMissions(){
   load();
-  sheet('일일 미션',d=>{
+  if(msTab==='weekly')return sheet('주간 미션',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const m of WEEKLY){const v=S.wprog[m.id]||0,got=S.wgot.includes(m.id);list.append(row(m.name,rewardText(m)+' · '+v+'/'+m.need,v/m.need,got?'got':wdone(m)?'ready':'doing',got?'완료':wdone(m)?'받기':'진행 중',()=>{if(!wdone(m)||S.wgot.includes(m.id))return;grant(m);S.wgot.push(m.id);save();toast(rewardText(m)+' 받았어요!');d.close();openMissions()}))}const note=document.createElement('small');note.className='msNote';note.textContent='주간 미션은 매주 월요일에 새로 시작돼요.';d.append(list,note)});
+  if(msTab==='ach')return sheet('업적',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const a of ACH){const k=achNext(a),v=S.stat[a.stat]||0;if(k<0){list.append(row(a.name+' · 완료',a.tiers.at(-1)+' 달성',1,'got','완료',()=>{}));continue}const goal=a.tiers[k],r=a.r[k];list.append(row(a.name+' · '+(k+1)+'단계',rewardText(r)+' · '+Math.min(v,goal)+'/'+goal,Math.min(1,v/goal),achReady(a)?'ready':'doing',achReady(a)?'받기':'진행 중',()=>{if(!achReady(a))return;grant(r);S.ach[a.id]=k+1;save();toast(a.name+' 보상을 받았어요!');d.close();openMissions()}))}d.append(list)});
+  sheet('일일 미션',d=>{tabs(d);
    const list=document.createElement('div');list.className='msList';
    for(const m of MISSIONS){
     const row=document.createElement('div');row.className='msRow';const v=S.prog[m.id]||0,got=S.got.includes(m.id);
@@ -79,7 +103,7 @@
    const bonus=document.createElement('div');bonus.className='msRow msBonus';bonus.dataset.state=S.allGot?'got':allDone?'ready':'doing';
    bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>토큰 50 + 마일리지 20 · '+S.got.length+'/'+MISSIONS.length+'</small></div><button type="button"></button>';
    const bb=bonus.querySelector('button');bb.textContent=S.allGot?'완료':allDone?'받기':'진행 중';bb.disabled=S.allGot||!allDone;
-   bb.onclick=()=>{if(S.allGot||!MISSIONS.every(m=>S.got.includes(m.id)))return;grant(ALL_CLEAR);S.allGot=true;save();toast('보너스 받았어요!');d.close()};
+   bb.onclick=()=>{if(S.allGot||!MISSIONS.every(m=>S.got.includes(m.id)))return;grant(ALL_CLEAR);S.allGot=true;save();wbump('w_daily');toast('보너스 받았어요!');d.close()};
    const claimable=MISSIONS.filter(m=>done(m)&&!S.got.includes(m.id));
    if(claimable.length>1){const all=document.createElement('button');all.type='button';all.className='stdGradeGo msAll';all.textContent='모두 받기 ('+claimable.length+')';all.onclick=()=>{for(const m of MISSIONS)if(done(m)&&!S.got.includes(m.id)){grant(m);S.got.push(m.id)}save();toast(claimable.length+'개 보상을 받았어요!');d.close();openMissions()};list.before(all)}
    const note=document.createElement('small');note.className='msNote';note.textContent='미션은 매일 자정에 새로 시작돼요.';
@@ -92,7 +116,7 @@
  function mount(){
   const side=document.querySelector('.lobSide');if(!side||side.querySelector('#dailyAtt'))return;
   const mk=(id,text,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='lobDaily';b.innerHTML='<span></span><i class="stdDot" aria-hidden="true"></i>';b.querySelector('span').textContent=text;b.onclick=fn;side.prepend(b);return b};
-  mk('dailyMission','일일 미션',openMissions);mk('dailyAtt','출석 보상',openAttendance);
+  mk('dailyMission','미션·업적',()=>{msTab='daily';openMissions()});mk('dailyAtt','출석 보상',openAttendance);
   paintDots();
  }
  function paintDots(){
@@ -105,12 +129,13 @@
  const $=id=>document.getElementById(id);
 
  // 진행도 연결
- addEventListener('stdmatchend',e=>{bump('play');if(e.detail?.status==='won')bump('win')});
- addEventListener('stdcook',e=>{if((e.detail?.level||0)>=4)bump('hand')});
- addEventListener('stdguardian',()=>bump('guardian'));
- const hookDraw=()=>{try{if(typeof collectionLab==='undefined'||collectionLab.drawMany.stdDaily)return;const base=collectionLab.drawMany;collectionLab.drawMany=function(...a){const r=base.apply(this,a);if(r&&r.length)bump('draw');return r};collectionLab.drawMany.stdDaily=true}catch{}};
+ addEventListener('stdmatchend',e=>{bump('play');if(e.detail?.status==='won'){bump('win');wbump('w_win');stat('win')}});
+ addEventListener('stdstars',e=>{if(e.detail?.n===3)stat('star3')});
+ addEventListener('stdcook',e=>{if((e.detail?.level||0)>=4){bump('hand');wbump('w_hand')}});
+ addEventListener('stdguardian',()=>{bump('guardian');wbump('w_guardian');stat('guardian')});
+ const hookDraw=()=>{try{if(typeof collectionLab==='undefined'||collectionLab.drawMany.stdDaily)return;const base=collectionLab.drawMany;collectionLab.drawMany=function(...a){const r=base.apply(this,a);if(r&&r.length){bump('draw');stat('draw',r.length)}return r};collectionLab.drawMany.stdDaily=true}catch{}};
  const feastEnd=document.getElementById('fsEnd');
- if(feastEnd)new MutationObserver(()=>{if(!feastEnd.hidden)bump('feast')}).observe(feastEnd,{attributes:true,attributeFilter:['hidden']});
+ if(feastEnd)new MutationObserver(()=>{if(!feastEnd.hidden){bump('feast');stat('feast')}}).observe(feastEnd,{attributes:true,attributeFilter:['hidden']});
 
  load();
  let autoShown=false;

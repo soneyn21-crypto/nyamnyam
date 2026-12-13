@@ -19,6 +19,7 @@
    n=1+(peak<lim*.6?1:0)+(peak<lim*.3?1:0);
   }
   const k=stageKey(),prevBest=best[k]||0,isNew=n>prevBest;
+  try{dispatchEvent(new CustomEvent('stdstars',{detail:{n,stage:k}}))}catch{}
   if(isNew){best[k]=n;save()}
   let tries=0;
   const put=()=>{
@@ -33,6 +34,17 @@
    box.append(row,cap);
    const title=dlg.firstElementChild;title?title.after(box):dlg.prepend(box);
    try{if(won&&n===3)navigator.vibrate?.([30,40,30,40,80])}catch{}
+   // 첫 승리 축하: 이 기기에서 처음 이긴 판이면 결과 창 위에 축하 띠 + 다음 목표 안내 (한 번만)
+   try{
+    if(won&&localStorage.getItem('nyamnyam.play.firstwin.v1')!=='done'){
+     localStorage.setItem('nyamnyam.play.firstwin.v1','done');
+     const fw=document.createElement('div');fw.className='stdFirstWin';
+     fw.innerHTML='<b>첫 승리를 축하해요!</b><small>로비의 출석 보상과 일일 미션에서 보상을 받아 가세요</small>';
+     box.before(fw);try{navigator.vibrate?.([40,60,40,60,120])}catch{}
+     try{window.stdMusic?.duck(1800,.35)}catch{}
+     try{const a=new Audio(window.stdAssets?.sfx?.impactLegend||'../s/jackpot.mp3');if(typeof audioAllowed!=='function'||audioAllowed())a.play().catch(()=>{})}catch{}
+    }
+   }catch{}
   };
   setTimeout(put,200);
  });

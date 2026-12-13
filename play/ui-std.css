@@ -350,3 +350,16 @@ dialog.stdDaily{width:min(640px,94vw)}
 @keyframes starPop{from{scale:2.6;opacity:0;rotate:-25deg}}
 #dialog .stdStars small{font:800 14px Kitchen,sans-serif;color:#793D46}
 .stdStageStars{color:#ffd54a;letter-spacing:1px;text-shadow:0 1px 0 #6b4a10}
+#dialog .stdFirstWin{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 2px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,#5a3d12,#b8862c,#5a3d12);color:#fff3c4;text-align:center;box-shadow:0 0 16px rgba(255,200,80,.6);animation:fwIn .6s cubic-bezier(.2,1.5,.4,1) both}
+#dialog .stdFirstWin b{font:900 clamp(20px,5.5dvh,30px) Kitchen,sans-serif;-webkit-text-stroke:1px #3a1d08;paint-order:stroke fill}
+#dialog .stdFirstWin small{font:700 13px Kitchen,sans-serif;color:#fff8e6}
+@keyframes fwIn{from{scale:.4;opacity:0}}
+/* 위기 경고: 적이 많이 쌓이면 전장 가장자리가 붉게 맥동 (판정 변화 없음) */
+html body .wrap .layout .mapViewport:has(#field[data-map-threat="danger"]){animation:dangerEdge 1.1s ease-in-out infinite}
+@keyframes dangerEdge{0%,100%{box-shadow:inset 0 0 0 0 rgba(229,56,59,0)}50%{box-shadow:inset 0 0 28px 6px rgba(229,56,59,.75)}}
+@media (prefers-reduced-motion:reduce){html body .wrap .layout .mapViewport:has(#field[data-map-threat="danger"]){animation:none;box-shadow:inset 0 0 18px 4px rgba(229,56,59,.6)}}
+.msTabs{display:flex;gap:6px;margin:10px 12px 0}
+.msTabs button{position:relative;flex:1;min-height:40px;border-radius:10px;border:1.5px solid #BCA57E;background:#fffbf2;color:#49372D;font:800 15px Kitchen,sans-serif}
+.msTabs button[aria-pressed="true"]{background:#314B40;color:#fff;border-color:#314B40}
+.msTabs button.hasDot::after{content:"";position:absolute;top:4px;right:6px;width:10px;height:10px;border-radius:50%;background:#e5383b;border:2px solid #fff}
+.msAll{margin:8px auto 0!important}
