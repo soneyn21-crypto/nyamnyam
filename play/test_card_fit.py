@@ -35,7 +35,7 @@ def verify(page, width, height):
         for(const id of ids){s.cards[id]=1;s.levels[id]=3}
         s.deck=[ids[0]];s.trialGrowth=false;
         window.stdTurnInTest=true;
-        beginGame('solo');if(modal)close();render();
+        beginGame('solo');document.querySelector('.filmScreen .filmSkip')?.click();if(modal)close();render();
         if(ids.some(id=>collectionSnapshot[id]!==3)||s.deck.join()!==ids[0])throw Error('legacy deck');
         const field=$('field').getBoundingClientRect();
         if(innerWidth<innerHeight&&(field.width<innerWidth*.95||field.height<300))throw Error('portrait board');
@@ -44,16 +44,16 @@ def verify(page, width, height):
         chooseCell(0);chooseCell(1);
         if(modal||player.merges)throw Error('manual merge');
         selected=-1;
-        const tick=()=>{updateAutoMerge(player,0);updateAutoMerge(player,.6)};
-        tick();if(player.merges)throw Error('prep merge');
-        stdTurn.start();
-        // main(trailer-fullscreen): 전투 소개 영상(cinema.js filmScreen)이 열려 있으면 자동 합성이 멈추는 게 정상이라 닫고 검사한다.
-        document.querySelectorAll('dialog.filmScreen').forEach(d=>d.close());
         player.board[0].mergeLocked=true;
-        tick();if(player.merges)throw Error('locked merge');
+        updateAutoMerge(player,0);
+        if(player.merges)throw Error('locked merge');
         player.board[0].mergeLocked=false;
-        tick();
-        if(player.merges!==1||player.board[1]?.grade!==3)throw Error(JSON.stringify({phase:stdTurn.phase,playing,paused,modal,merges:player.merges,pairs:pairOptions(player).length,open:document.querySelector('dialog[open]')?.id,clock:battleClockActive(),selected,timers:mergeTimers.size}));
+        updateAutoMerge(player,0);
+        if(player.merges!==1||player.board[1]?.grade!==3)throw Error('instant preparation merge');
+        stdTurn.start();
+        for(const i of [2,3])player.board[i]=makeUnit(dish('fish'),1,0);
+        updateAutoMerge(player,1);
+        if(player.merges!==1)throw Error('combat merge');
     }""")
     print(width, height, 'PASS')
 

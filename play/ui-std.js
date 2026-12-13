@@ -133,13 +133,16 @@
       try { chips.push(rangeClass(u)); } catch {}
       try { const t = unitInterval(r, player, u); chips.push(t <= .55 ? '공격 매우 빠름' : t <= .75 ? '공격 빠름' : t >= 1.05 ? '공격 느림' : '공격 보통'); } catch {}
       const path = [];
-      path.push('같은 요리몬과 등급이 같으면 자동으로 <b>G' + (u.grade + 1) + '</b>로 올라가요');
+      if(u.grade<9)path.push('같은 ★' + u.grade + ' 두 마리 → <b>★' + (u.grade + 1) + '</b>');
       try {
         const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
         if (gs.length && !window.stdTurn?.locked(player,7)) path.push('신수 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
       } catch {}
-      return '<div class="stdChips">' + chips.map(c => '<span>' + c + '</span>').join('') + '</div>' +
-        '<div class="stdPath"><small>앞으로 만들 수 있어요</small>' + path.map(x => '<p>' + x + '</p>').join('') + '</div>';
+      const values = [attackPower(u).toFixed(1), unitRange(u), unitInterval(r,player,u).toFixed(2)+'초'];
+      const names = ['공격력','사거리','공격 간격'];
+      return '<div class="unitStats">'+chips.map((chip,i)=>
+        '<div><span>'+chip+'</span><small>'+names[i]+'</small><b>'+values[i]+'</b></div>').join('')+'</div>'+
+        (path.length?'<div class="stdPath"><small>앞으로 만들 수 있어요</small>' + path.map(x => '<p>' + x + '</p>').join('') + '</div>':'<div class="stdPath">최고 등급이에요</div>');
     } catch { return ''; }
   };
 
@@ -183,11 +186,11 @@
     if (/트리플|쓰리카드|플러시|페어 스트레이트/.test(n)) return 3;
     return 0;
   };
-  const LV = { 3: ['좋은 패!', 'lv3'], 4: ['대박 패!', 'lv4'], 5: ['특급 족보!', 'lv5'], 6: ['전설의 한 상!', 'lv6'] };
+  const LV = { 3: ['', 'lv3'], 4: ['대박 패!', 'lv4'], 5: ['특급 족보!', 'lv5'], 6: ['전설의 한 상!', 'lv6'] };
   let lastBurst = 0;
   function handBurst(rn) {
     const lv = handLevel(rn); if (!lv) return;
-    if (typeof window.stdRankFx === 'function') { if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {} return; } // 12/13 대표: '좋은 패!' 같은 싸구려 문구 금지 — 족보 연출은 rankfx.js 프리미엄판만
+    if (typeof window.stdRankFx === 'function') { if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {} return; } // 족보 연출은 rankfx에서 처리한다.
     const now = performance.now(); if (now - lastBurst < 600) return; lastBurst = now;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const field = $('field'); if (!field) return;
@@ -241,8 +244,8 @@
     const probe = new Image();
     probe.onload = () => {
       const side = Math.floor(Math.min(probe.naturalWidth * 100 / sizes[0], probe.naturalHeight * 100 / sizes[1]));
-      if (!(side > 160) || !box.isConnected) return;
-      box.style.setProperty('--native', side / Math.max(1, window.devicePixelRatio || 1) + 'px');
+      if (!box.isConnected) return;
+      if (side > 160) box.style.setProperty('--native', side / Math.max(1, window.devicePixelRatio || 1) + 'px');
       box.replaceChildren(direct ? probe : piece);
     };
     probe.onerror = () => {

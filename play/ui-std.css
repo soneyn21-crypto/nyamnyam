@@ -55,7 +55,7 @@ html body #slots .slot .ingredientName{font-size:14px!important}
 html body .wrap #hint,html body .wrap .hint{font-size:15px!important}
 }
 .stdCost{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:inherit}
-.stdCost::before{content:"";width:1.15em;height:1.15em;background:url(pieces.webp) 100% 100%/500% 500% no-repeat}
+.stdCost::before{content:"";width:1.15em;height:1.15em;background:url(pieces.webp?v=r4) 100% 100%/500% 500% no-repeat}
 
 /* ── 조커: 일반 카드 이름이 흰 바탕에 묻히지 않게 */
 html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]:is(:focus,:focus-visible,:hover) b,html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]:is(:focus,:focus-visible,:hover) .jokerRole{color:#3a2a20!important;-webkit-text-stroke:0!important;text-shadow:none!important}
@@ -399,7 +399,7 @@ dialog.coachIntro::backdrop{background:rgba(15,9,6,.72)}
 .coachIntro .ciTop small{font:800 14px Kitchen,sans-serif;color:#793D46}
 .coachIntro .ciSkip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #BCA57E;background:#fffbf2;color:#6b5847;font:700 13px Kitchen,sans-serif}
 .coachIntro .ciArt{display:flex;justify-content:center;align-items:flex-end;gap:6px;min-height:clamp(70px,22dvh,140px);margin:6px 0;padding:8px;border-radius:14px;background:radial-gradient(circle,#fff6dc,#ead9b6)}
-.coachIntro .cvPiece{width:clamp(36px,10dvh,60px);aspect-ratio:1;background:url(pieces.webp) no-repeat;background-size:500% 500%}
+.coachIntro .cvPiece{width:clamp(36px,10dvh,60px);aspect-ratio:1;background:url(pieces.webp?v=r4) no-repeat;background-size:500% 500%}
 .coachIntro .cvMob{width:clamp(44px,13dvh,76px);aspect-ratio:1;background:url(enemy-sprites.webp) no-repeat;background-size:1500% 1800%}
 .coachIntro .cvMob.big{width:clamp(70px,20dvh,120px)}
 .coachIntro .cvGuard{width:clamp(56px,16dvh,100px);aspect-ratio:1;background:url(guardian-actions.webp) no-repeat;background-size:200% 400%}
@@ -679,3 +679,24 @@ html body .wrap .layout .kitchen #slots .slot.slot>.food{
 /* 12/14 대표: 위쪽 길의 몬스터 머리가 잘림 → 필드 위쪽으로만 60px 넘쳐 보이게(좌우·아래는 그대로 자름) */
 html body #field{overflow:visible!important;clip-path:inset(-60px 0 0 0)}
 html body #field #enemies{z-index:6}
+/* 합성 표시: 무엇+무엇→무엇 (짧고 굵게) */
+html body #field #rareArrival[data-evolution] .evoPlus{font:900 clamp(14px,3.4dvh,20px)/1 Kitchen,sans-serif;color:#ffe08a;text-shadow:0 2px 0 #5a2d0c;font-style:normal;margin:0 1px}
+html body #field #rareArrival[data-evolution] .evolutionFlow>b{font:900 clamp(18px,4.4dvh,28px)/1 Kitchen,sans-serif;color:#ffd24a;text-shadow:0 2px 0 #5a2d0c}
+html body #field #rareArrival[data-evolution] .evoParents>span{display:flex;flex-direction:column;align-items:center}
+html body #field #rareArrival[data-evolution] .evoParents .piece{width:clamp(34px,10dvh,54px)!important;height:clamp(34px,10dvh,54px)!important;font-size:inherit}
+html body #field #rareArrival[data-evolution] .evoResult .piece{width:clamp(52px,15dvh,82px)!important;height:clamp(52px,15dvh,82px)!important}
+html body #field #rareArrival[data-evolution] .evolutionFlow>b{font-size:clamp(22px,6dvh,34px)!important}
+html body #field #rareArrival[data-evolution]>strong{font:900 clamp(15px,4dvh,22px)/1.1 Kitchen,sans-serif;color:#ffe08a;text-shadow:0 2px 0 #5a2d0c}
+html body #field #rareArrival[data-evolution] .evoResult{animation:evoPop .42s cubic-bezier(.2,1.6,.4,1) both}
+html body #field #rareArrival[data-quick]{width:min(84%,300px);padding:4px 6px}
+html body #field #rareArrival[data-quick]>span{display:none}
+@keyframes evoPop{0%{transform:scale(.4);filter:brightness(2.2)}60%{transform:scale(1.12);filter:brightness(1.4)}100%{transform:scale(1);filter:none}}
+/* 재료 교환 카드: 내용과 상관없이 같은 크기(한 줄씩 고정, 넘치면 …) */
+html body #dialog .options>button.exchangeChoice{display:grid!important;grid-template-rows:repeat(4,auto);align-content:center;justify-items:center;height:clamp(92px,25dvh,128px)!important;min-height:0!important;overflow:hidden;gap:1px;padding:4px 6px!important;box-sizing:border-box}
+html body #dialog .options>button.exchangeChoice>*{max-width:100%;min-width:0}
+html body #dialog .options>button.exchangeChoice :is(small,.recipeDelta){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
+html body #dialog .options>button.exchangeChoice .recipeDelta:empty{display:none}
+html body #dialog .options>button.exchangeChoice .exHead{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+html body #dialog .options>button.exchangeChoice>small{font-size:clamp(9.5px,2.7dvh,13px)!important;letter-spacing:-.02em}
+html body #dialog .options>button.exchangeChoice .recipeDelta{font-size:clamp(9px,2.6dvh,12.5px)!important;letter-spacing:-.03em}
+html body #dialog .options>button.exchangeChoice .tradeRole{display:none}

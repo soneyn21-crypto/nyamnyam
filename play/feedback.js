@@ -3,7 +3,7 @@ let audible=true;
 let timers=[];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const portraitAudio=matchMedia('(orientation:portrait)');
-function audioAllowed(){return audible&&!document.hidden}
+function audioAllowed(){return audible&&!document.hidden&&!portraitAudio.matches}
 function cancelSceneAudio(){
   globalThis.combatAudio?.stop();
   confirmationSerial++;
@@ -230,7 +230,7 @@ function syncBattleMusic(){
   clearTimeout(musicTimer);musicTimer=null;
   if(globalThis.stdMusic||!musicWanted||!audible||document.hidden){stopBattleMusic();return}
   const inBattle=document.getElementById('homeScreen')?.hidden &&
-    !paused&&!ended&&!modal;
+    !paused&&!ended&&!modal&&!portraitAudio.matches;
   if(!inBattle||!audio||audio.state!=='running')stopBattleMusic();
   else try{
     const now=audio.currentTime;

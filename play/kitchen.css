@@ -131,7 +131,9 @@
   body:not([data-versus=true]) .wrap .layout{grid-template-columns:minmax(0,1fr) clamp(330px,27vw,460px)!important}
  }
  @media(orientation:portrait){
-  #rotateNotice,#portraitStore{display:none!important}
+  #rotateNotice{display:none!important}
+  .lobNav:has(#portraitStore) #shopOpen{display:none!important}
+  .lobNav #portraitStore{display:grid!important;place-items:center!important;align-self:stretch!important;padding:0!important;min-height:0!important}
   #homeScreen:not([hidden]){display:grid!important;place-items:center;inset:0!important}
   #homeScreen #playMenu:not([hidden]){display:grid!important;padding:10px!important;gap:8px!important}
   .lobTop{flex-wrap:wrap!important;justify-content:space-between;gap:7px!important}
@@ -279,4 +281,47 @@
   #dialog.jokerchoice .tarotStars{top:54%!important}
   #dialog.jokerchoice b{top:58.5%!important;height:9%!important}
  }
+}
+
+.fusionFly,.fusionPop{position:fixed;translate:-50% -50%;z-index:9999;pointer-events:none}
+.fusionFly>.piece{display:block;width:100%!important;height:100%!important}
+.fusionPop{font:17px Kitchen,sans-serif;color:#fff3b0;background:#392037;border:2px solid #ffce54;border-radius:16px;box-shadow:0 0 14px #ffd75f;padding:5px 12px;text-align:center;max-width:180px}
+.fusionHint{color:#176348}
+@layer kitchen {
+ #dialog:has(.unitProfile){width:min(94vw,620px)!important;height:auto!important;max-height:96dvh!important;padding:12px!important;overflow:auto!important}
+ #dialog:has(.unitProfile)>.options{display:none!important}
+ #dialog:has(.unitProfile)>.dialogBody{overflow:visible!important;max-height:none!important;flex:none!important;padding:0!important}
+ #dialog:has(.unitProfile) #battleDialogTitle{position:relative;margin:0 0 6px!important;padding:5px 42px!important;min-height:38px!important}
+ #dialog .unitLock{z-index:2;position:absolute!important;left:2px!important;top:50%!important;translate:0 -50%!important;width:40px!important;min-width:0!important;height:40px!important;min-height:0!important;font-size:21px!important;background:none!important;border:none!important;box-shadow:none!important;padding:0!important}
+ .unitProfile{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:8px;text-align:center}
+ .unitVisual,.unitSummary{min-width:0;display:grid;gap:6px}
+ #dialog .inspectActor.cardFace{display:grid!important;place-items:center;width:100%!important;height:clamp(110px,48dvh,218px)!important;position:relative;container-type:size;border-radius:16px;overflow:hidden}
+ #dialog .inspectActor.cardFace .collectionPortrait{inset:0!important;width:100%!important;height:100%!important;translate:none!important;border-radius:0!important;background:radial-gradient(ellipse,#ffefb9,#fbb951 60%,#b64a1f)!important}
+ #dialog .inspectActor.cardFace .collectionPortrait>.piece{width:94cqmin!important;height:94cqmin!important;transform:none!important}
+ .unitIngredients{display:flex;justify-content:center;gap:3px;white-space:nowrap}
+ .unitIngredients>span{display:flex;align-items:center;border-radius:10px;background:#fff7df;padding:2px 4px;font:12px Kitchen,sans-serif}
+ .unitIngredients .piece,.unitIngredients img,.unitIngredients .actionArt{width:18px!important;height:18px!important;min-width:0!important;margin:0!important}
+ .unitStats{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+ .unitStats>div{display:grid;gap:4px;background:#fff8e4;border-radius:10px;padding-bottom:5px}
+ .unitStats span{background:#225948;color:white;border-radius:10px;padding:4px 0;font:13px Kitchen,sans-serif}
+ .unitStats small{color:#784020;font:13px Kitchen,sans-serif}
+ .unitStats b{font:21px Kitchen,sans-serif;color:#352018}
+ #dialog .unitSummary .stdPath{margin:0;padding:5px}
+ #dialog .unitSummary .dishRule{white-space:normal;margin:0;padding:0;font-size:13px}
+ #dialog .unitSummary details{margin:0;font-size:14px}
+ @media(orientation:portrait){
+  .unitProfile{grid-template-columns:1fr;gap:12px}
+  #dialog .inspectActor.cardFace{height:min(32dvh,72vw)!important}
+ }
+ @media(orientation:landscape) and (max-height:390px){
+  .unitIngredients>span{font-size:11px;padding:2px}
+  .unitSummary{gap:3px}
+ }
+}
+@layer kitchen {
+ #dialog.jokerchoice .jokerKeyword{min-width:0!important;grid-template-columns:minmax(0,1fr);font-size:var(--label-size,13px)!important}
+ #dialog.jokerchoice .jokerKeyword span{max-width:100%;overflow-wrap:anywhere;white-space:normal;line-height:1}
+}
+@layer kitchen {
+ @media(orientation:landscape){.lobNav #portraitStore{display:none!important}}
 }

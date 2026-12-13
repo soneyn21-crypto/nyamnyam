@@ -35,8 +35,8 @@ CHECK = """old=>{
  check(stdTurn.combine(s)?.grade===2,'auto merge');
  s.board[0]=makeUnit(dish('sushi'),2,0);
  render();
- const hints=[...document.querySelectorAll('#grid .pairSpark')];
- check((!$('suggestPairs')||$('suggestPairs').hidden)&&hints.length===2&&hints.every(e=>e.offsetWidth>0),'hint');
+ const hints=document.querySelectorAll('#grid .pairSpark');
+ check(!$('suggestPairs')&&!hints.length&&!document.querySelector('.mergeMore'),'no manual merge UI');
  const enemy=d=>({uid:uid(),type:'normal',d,hp:50,max:50});
  const a=enemy(.1),b=enemy(.2),c=enemy(.3);
  a.hp=0;
@@ -80,6 +80,7 @@ with sync_playwright() as pw:
         if old:
             page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
         page.goto(sys.argv[1], timeout=90000)
+        page.wait_for_function("typeof beginGame==='function'&&!document.querySelector('#gameScripts')")
         page.evaluate(CHECK, old)
         assert not errors, errors
         page.close()

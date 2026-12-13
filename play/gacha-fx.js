@@ -30,10 +30,8 @@
    // main sound-match: 효과음 음량 슬라이더를 따르도록 combatAudio로 보낸다(없으면 직접 재생).
    if(window.combatAudio?.ui)return window.combatAudio.ui('../s/'+file+'.mp3',.65);
    if(typeof audioAllowed==='function'&&!audioAllowed())return;
-   const a=new Audio('../s/'+file+'.mp3');
+   const a=window.combatAudio?.ui('../s/'+file+'.mp3',.65);if(!a)return;
    sounds.push(a);
-   a.volume=.65;
-   a.play().catch(()=>{});
   }
   function finish(event,natural=false){
    event?.stopPropagation();

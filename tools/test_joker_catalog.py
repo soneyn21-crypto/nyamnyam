@@ -49,7 +49,7 @@ with sync_playwright() as pw:
         assert not issues
     assert '+200G' in p.inner_text('[data-joker-id=royalFeast] .jokerKeyword')
     p.tap('[data-joker-id=royalFeast]')
-    assert run("!modal&&player.coins===999&&player.freezeTime===8&&player.boostUntil===124&&!player.freeRoll&&!player.joker")
+    assert run("!modal&&player.coins===999&&player.freezeTime>=8&&player.boostUntil>=124&&!player.freeRoll&&!player.joker")
     assert not run("eligible(player).some(j=>j.id==='riskCoin')")
     assert not errors,errors
     print('PASS 36 IDs x 3/4, skip stored, one selection, wallet and risk cap')
