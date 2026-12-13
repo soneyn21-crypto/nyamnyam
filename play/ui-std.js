@@ -235,6 +235,11 @@
       '<div class="cineBand"><div class="cineArt"></div></div>' +
       '<div class="cineText"><small></small><b></b><em></em></div><i class="cineFlash"></i><i class="cineRing"></i>';
     el.querySelector('.cineArt').innerHTML = art;
+    // 12/14 대표: 포카드 컷인에 연출만 나오고 요리몬 그림이 빠지는 경우 — 처음 보는 그림이 아직 안 받아진 상태. 받아질 때까지 기다렸다가 띄우고, 못 받으면 대체 그림.
+    try { const ca = el.querySelector('.cineArt'), m = art.match(/url\(['"]?([^'")]+)|src="([^"]+)/), src = m && (m[1] || m[2]);
+      if (src) { const im = new Image(); ca.style.opacity = '0'; const show = () => { ca.style.transition = 'opacity .12s'; ca.style.opacity = '1'; };
+        im.onload = show; im.onerror = () => { try { if (u && typeof dishArt === 'function' && r) ca.innerHTML = dishArt(r); } catch {} show(); }; im.src = src; if (im.complete && im.naturalWidth) show(); setTimeout(show, 900); }
+      else if (!art && r && typeof dishArt === 'function') ca.innerHTML = dishArt(r); } catch {}
     el.querySelector('small').textContent = tag;
     el.querySelector('b').textContent = hand;
     el.querySelector('em').textContent = opt.sub != null ? opt.sub : who ? who + ' 등장!' : '';
