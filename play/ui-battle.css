@@ -277,8 +277,8 @@ html body .wrap .layout .kitchen .exchangeGuideLine::before {
   -webkit-mask: var(--ui-i-swap) center/contain no-repeat; mask: var(--ui-i-swap) center/contain no-repeat;
 }
 
-/* ── 7. 행동 버튼: 다시 돌리기·재료 교환(옥) / 소환(금) / 다른 요리(크림) ── */
-html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#recipePicker,#quickDraw,#wild) {
+/* ── 7. 행동 버튼: 다시 돌리기·재료 교환(옥) / 소환(금) ── */
+html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#quickDraw,#wild) {
   border: 2px solid var(--ui-walnut-deep) !important; border-radius: var(--ui-r-pill) !important;
   box-shadow: var(--ui-bevel), var(--ui-shadow-btn) !important; font-family: var(--ui-font) !important;
   background-size: auto !important;
@@ -313,21 +313,12 @@ html body .wrap .layout .kitchen #cook {
   text-shadow: 0 1px 0 rgb(255 248 214/.75) !important; font-size: 15px !important; line-height: 1.2 !important;
 }
 html body .wrap .layout .kitchen #cook:disabled { background: var(--ui-face-cream) !important; color: var(--ui-ink-soft) !important; filter: none !important; }
-html body .wrap .layout .kitchen #recipePicker {
-  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 1px !important;
-  background: var(--ui-face-cream) !important; color: var(--ui-ink) !important; border-radius: var(--ui-r-m) !important; padding: 2px !important;
-}
-html body .wrap .layout .kitchen #recipePicker::before {
-  content: "" !important; width: 18px; height: 18px; background: var(--ui-jade); flex: none;
-  -webkit-mask: var(--ui-i-book) center/contain no-repeat; mask: var(--ui-i-book) center/contain no-repeat;
-}
-html body .wrap .layout .kitchen #recipePicker small { font: 12px/1.1 var(--ui-font) !important; color: var(--ui-ink) !important; }
 html body .wrap .layout .kitchen #quickDraw {
   background: var(--ui-face-gold) !important; color: var(--ui-walnut-deep) !important;
   text-shadow: 0 1px 0 rgb(255 248 214/.75) !important;
 }
 html body .wrap .layout .kitchen #quickDraw:disabled { filter: grayscale(.6) brightness(.95) !important; }
-html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#recipePicker,#quickDraw):not(:disabled):active { filter: brightness(.92) !important; }
+html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#quickDraw):not(:disabled):active { filter: brightness(.92) !important; }
 html body .wrap .layout .kitchen button[data-guide]:not(:disabled) {
   outline: 3px solid var(--ui-gold-hi) !important; outline-offset: 1px !important;
 }
@@ -692,21 +683,240 @@ html body #dialog .unitIngredients > span { white-space:nowrap!important; flex:n
 
 @layer nyamScreen {
  @media (orientation:landscape) and (max-height:350px) {
-  html body .wrap .layout .kitchen #summary#summary {
+  html body .wrap .layout .kitchen:not(.fixedHand) #summary#summary {
    margin-top:6px!important;padding-block:6px 1px!important;
   }
-  html body .wrap .layout .kitchen #pokerChaseActions .exchangeGuideLine.exchangeGuideLine {
+  html body .wrap .layout .kitchen:not(.fixedHand) #pokerChaseActions .exchangeGuideLine.exchangeGuideLine {
    margin-top:6px!important;padding-block:5px 1px!important;
   }
-  html body .wrap .layout .kitchen .actions :is(#reroll,#exchange,#wild) {
+  html body .wrap .layout .kitchen:not(.fixedHand) .actions :is(#reroll,#exchange,#wild) {
    height:36px!important;min-height:36px!important;font-size:11px!important;line-height:1.08!important;
   }
-  html body .wrap .layout .kitchen .actions #cook#cook {
+  html body .wrap .layout .kitchen:not(.fixedHand) .actions #cook#cook {
    min-height:40px!important;height:40px!important;font-size:12px!important;
   }
  }
 }
 
+/* 패, 교환 예상, 조리 결과와 하단 조작부는 서로 독립된 행을 쓴다. */
+@layer nyamScreen {
+.handLabel,.handBlank { display:none }
+html body .wrap .layout .kitchen.fixedHand {
+  --chip: clamp(18px,5dvh,32px);
+  --bar: clamp(48px,12dvh,74px);
+  --gap-y: clamp(2px,calc(2dvh - 5px),10px);
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:clamp(26px,8dvh,48px) var(--chip) minmax(0,1fr) clamp(44px,11.6dvh,65px)
+    var(--chip) clamp(36px,10dvh,68px) var(--chip) clamp(50px,15dvh,112px) var(--bar)!important;
+  gap:var(--gap-y) 3px!important;
+  align-items:stretch!important;
+}
+html body .wrap .layout .kitchen.fixedHand {
+  & > * { grid-column:1/-1; min-width:0; margin:0!important }
+  & .battleTools { grid-row:1; height:100%!important; min-height:0!important }
+  & .handLabel { display:flex; align-items:center; justify-self:start; padding:0 11px; font:clamp(12px,3.2dvh,17px)/1 var(--ui-font); text-shadow:none; border-radius:6px }
+  & .owned { grid-row:2; color:#39220e; background:#ffe29b; font-size:clamp(14px,3.6dvh,19px); border-radius:12px }
+  & #slots { grid-row:3; min-height:0!important; height:100%!important; max-height:none!important; align-items:stretch!important }
+  & #slots .slot { min-height:0!important; height:100%!important; max-height:none!important; width:100%!important }
+  & #summary { grid-row:4; height:100%!important; min-height:0!important; overflow:auto!important; padding:1px!important }
+  & .change { grid-row:5; color:#d2fff4; background:#155957; border:1px dashed #82dfcc }
+  & #pokerChaseActions,& .emptyGuide { grid-row:6; margin:0!important; min-height:0 }
+  & #pokerChaseActions .exchangeGuideLine,& .emptyGuide {
+    height:100%!important; border:2px dashed #74cdbf!important; border-radius:9px!important;
+    background:#163e40!important; color:#d9fff6!important; padding:1px 3px!important;
+  }
+  & .exchangeGuideLine::before {display:none!important}
+  & .result {grid-row:7; background:#693d56; border-left:4px solid #ffc4ab; color:#ffdfca}
+  & .actions,& #drawPanel,& .turnBar:not([hidden]) {display:contents!important}
+  & .cookActionRow {
+    grid-row:8; grid-column:1/-1!important; display:grid!important; gap:4px!important;
+    grid-template-columns:minmax(0,1fr)!important; margin:0!important; min-height:0!important;
+  }
+  & #cook {height:100%!important; min-height:0!important; margin:0!important; border-radius:12px!important}
+  & #cook {grid-column:1; padding:1px!important}
+  & #cook[hidden],& #wild[hidden] {display:none!important}
+  & .handBlank {align-items:center; justify-content:center; border:1px solid #ffffff47; background:#28182559; border-radius:10px; color:#e2cfc0; font:clamp(12px,3dvh,16px) var(--ui-font)}
+  & .emptyCook {grid-row:8; grid-column:1/-1}
+  &.emptyHand .emptyCook,&:has(#pokerChaseActions:is([hidden],[data-stage-locked])) .emptyGuide {display:flex}
+  & #drawHint {display:none!important}
+  &.emptyHand #drawHint {display:flex!important; grid-row:3; grid-column:1/-1; align-items:center; justify-content:center; color:#fff0d1; padding:8px; background:#35231888; border-radius:10px}
+  & .turnBar > div {grid-column:2/-1; grid-row:2; text-align:right; align-self:center}
+  /* display:contents인 준비창은 자식에 직접 양보 상태를 적용한다. */
+  & .turnBar.yield > * {visibility:hidden!important}
+  & .turnBar br,& .turnBar b {display:none!important}
+  & :is(#quickDraw,#reroll,#exchange,#wild),& .turnBar button {
+    grid-row:9; width:100%!important; height:100%!important; min-height:48px!important; min-width:0!important;
+    flex-direction:column!important; justify-content:center!important; align-items:center!important; gap:2px!important;
+    padding:1px!important; margin:0!important; font:clamp(12px,3.2dvh,16px)/1.05 var(--ui-font)!important;
+    border-radius:12px!important; animation:none!important; transform:none!important; scale:1!important; white-space:normal!important;
+  }
+  & #quickDraw {grid-column:1; display:flex!important}
+  & #quickDraw :is(b,small) {font:inherit!important}
+  & #quickDraw small {font-size:12px!important}
+  & #reroll {grid-column:2}
+  & #exchange {grid-column:3}
+  & .turnBar button,& #wild {grid-column:4!important}
+  & .turnBar button{display:flex!important}
+  & :is(#reroll,#exchange)::before,& #quickDraw::after,& #wild .actionArt {display:none!important}
+  & .actions .stdCost {position:static!important; font-size:11px!important; padding:0 3px!important}
+  & #unitInspectBar {grid-row:1; z-index:3; align-self:stretch}
+  & #unitInspectBar #inspect {height:100%!important; min-height:0!important; width:100%!important}
+}
+html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand .turnBar > div {display:none!important}
+html body:is([data-turn="prep"],[data-turn="fight"]) .wrap .layout .kitchen.fixedHand #wild:not([hidden]) {grid-row:5; grid-column:3/5!important; min-height:0!important; font-size:12px!important}
+@media(max-height:380px){
+  html body .wrap .layout .kitchen.fixedHand {
+    grid-template-rows:23px 16px minmax(0,1fr) 39px 16px 34px 16px 48px 48px!important;
+    gap:1px 2px!important;
+    & #summary > div:last-child {font:11px/1 var(--ui-font)!important}
+    & .handLabel {font-size:11px}
+    & #pokerChaseActions .exchangeGuideLine {font-size:11px!important}
+  }
+}
+}
+@layer nyamScreen {
+html body .wrap .layout .kitchen.fixedHand {
+  & #slots .slot .food {height:100%!important;grid-template-rows:minmax(0,1fr)!important}
+  & #cook .piece {width:clamp(22px,6.8dvh,48px)!important;height:clamp(22px,6.8dvh,48px)!important}
+  & #cook {font-size:clamp(13px,3.6dvh,18px)!important}
+  & #pokerChaseActions .pantryBlocker {height:100%;overflow:auto}
+}
+@media(orientation:portrait) {
+ html body .wrap .layout .kitchen.fixedHand {
+  height:clamp(340px,43dvh,480px)!important; max-height:none!important;
+  grid-template-rows:30px 19px minmax(0,1fr) 44px 18px 36px 18px 54px 48px!important;
+  gap:2px 3px!important;
+  & .handLabel {font-size:13px}
+  & #summary > div:last-child {font:11px/1 var(--ui-font)!important}
+  & #cook {font-size:14px!important}
+  & #cook .piece {width:28px!important;height:28px!important}
+  & :is(#quickDraw,#reroll,#exchange,#wild),& .turnBar button {font-size:13px!important}
+ }
+}
+}
+
+/* 줄 수를 늘리지 않고 열 칸으로 비교한다. 채움 폭은 실제 해금된 족보를 따른다. */
+@layer nyamScreen {
+[data-power] {
+  --hand-rim:linear-gradient(var(--hand-color),var(--hand-color));
+  --hand-ink:color-mix(in srgb,var(--hand-color) 50%,#101427);
+}
+[data-power="10"] {
+  --hand-rim:linear-gradient(105deg,#ff8ba4,#ffcb61,#fff695,#6affc6,#79dfff,#c7a1ff,#ff8ba4);
+}
+.handMeter {
+  display:block!important;flex:none!important;box-sizing:border-box!important;
+  width:100%!important;height:5px!important;padding:0!important;margin:0!important;
+  background:#ffffff29!important;border-radius:2px;overflow:hidden;
+  mask-image:repeating-linear-gradient(90deg,#000 0 calc(10% - 2px),transparent calc(10% - 2px) 10%);
+}
+.handMeter i {display:block;height:100%;transform-origin:left;background:var(--hand-rim)}
+html body .wrap .layout .kitchen.fixedHand {
+  & #summary::before,& #pokerChaseActions .exchangeGuideLine::after {content:none!important}
+  & #pokerChaseActions .exchangeGuideLine {margin:0!important}
+  & #summary[data-power] {
+    display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 5px 1fr;
+    align-items:center;box-sizing:border-box;position:relative;
+    padding:1px 8px!important;margin:0!important;overflow:hidden!important;
+    border:2px solid transparent!important;
+    background:linear-gradient(160deg,color-mix(in srgb,var(--hand-color) 28%,#131824),#182132 55%,#121823) padding-box,var(--hand-rim) border-box!important;
+    box-shadow:inset 0 1px #ffffff40,0 2px 0 #1c1011!important;
+  }
+  & #summary[data-power] .rankline {
+    flex-wrap:nowrap!important;white-space:nowrap;gap:5px!important;line-height:1!important;margin:0!important;
+  }
+  & #summary[data-power] .rankline b {font:clamp(13px,3.5dvh,19px)/1 var(--ui-font)!important;color:var(--hand-color)!important}
+  & #summary[data-power] .bonus {background:none!important;padding:0!important;color:#fff!important;font:12px/1 var(--ui-font)!important}
+  & #summary[data-power] .handTags {color:#ffe5bc!important;font-size:11px!important;white-space:nowrap;line-height:1!important}
+  & #summary[data-power] > div:last-child {font:clamp(11px,2.6dvh,14px)/1 var(--ui-font)!important;color:#eff3ff!important;margin:0!important}
+  & #summary:is([data-power="8"],[data-power="9"],[data-power="10"]) {
+    box-shadow:0 0 9px color-mix(in srgb,var(--hand-color) 65%,transparent),inset 0 0 12px #ffffff25!important;
+  }
+  & #summary:is([data-power="8"],[data-power="9"],[data-power="10"])::before {
+    content:"✦"!important;inset:0 4px auto auto!important;background:none!important;
+    padding:0!important;color:var(--hand-color)!important;font:13px/1 var(--ui-font)!important;
+    box-shadow:none!important;
+  }
+  & #summary:is([data-power="8"],[data-power="9"],[data-power="10"])::after {
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(110deg,transparent 40%,#ffffff38 50%,transparent 60%);
+    transform:translateX(-100%);
+  }
+  & #summary[data-power="10"] .rankline b {
+    background:var(--hand-rim)!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;
+  }
+  & .battleTools[data-power],& #cook[data-power],& .rankStamp[data-power] {
+    border-color:var(--hand-color)!important;
+  }
+  & .battleTools[data-power],& .rankStamp[data-power] {
+    background:linear-gradient(155deg,var(--hand-ink),#151c2a 72%)!important;
+  }
+  & .rankStamp[data-power] strong {color:var(--hand-color)!important}
+  & #cook[data-power] {box-shadow:inset 0 0 0 1px #fff9,0 2px 0 #241819!important}
+  & #cook[data-power="10"] {background:linear-gradient(#fff7d8,#eab962) padding-box,var(--hand-rim) border-box!important;border-color:transparent!important}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #summary[data-power]::before {animation:handSparkle 2.4s ease-in-out infinite}
+  #summary[data-power]::after {animation:handShine 3.4s ease-in-out infinite}
+  #summary[data-power="10"] .handMeter i {background-size:200%;animation:handFoil 3s ease-in-out alternate infinite}
+}
+@keyframes handSparkle {0%,100%{opacity:.35}50%{opacity:1;filter:drop-shadow(0 0 3px currentColor)}}
+@keyframes handShine {0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes handFoil {from{background-position:0%}to{background-position:100%}}
+html body #overlay #dialog:not(.jokerchoice) .options > button:is(.exchangeChoice,.openingTrade)[data-power].exchangeGuideChoice:not(.primary,.wide,[data-joker-id]),
+html body #overlay #dialog:not(.jokerchoice) .options > button:is(.exchangeChoice,.openingTrade)[data-power]:not(.primary,.wide,[data-joker-id]) {
+  border:2px solid transparent!important;
+  background:linear-gradient(#fffdf6,color-mix(in srgb,var(--hand-color) 18%,#fff8ed)) padding-box,var(--hand-rim) border-box!important;
+  box-shadow:0 2px 0 var(--hand-ink)!important;
+}
+html body #overlay #dialog .options > button.exchangeGuideChoice[data-power] {
+  outline:2px solid #218353!important;outline-offset:1px!important;
+}
+html body #dialog button.exchangeChoice[data-power] .exRes .exRank {color:var(--hand-ink)!important;white-space:normal!important;word-break:keep-all}
+html body #dialog [data-power] .handMeter {background:#35291933!important;height:4px!important}
+html body #dialog .exNow[data-power] {border-left:5px solid var(--hand-color)!important}
+html body #dialog .exNow .handMeter {margin-top:4px!important}
+html body #dialog .exNow > span {flex:1;min-width:0}
+html body #dialog .exchangeChoice .exRes {width:100%!important}
+html body #dialog button.exchangeChoice[data-power] {min-width:0!important;gap:3px!important;padding:6px 5px!important}
+html body #dialog button.exchangeGuideChoice[data-power] {padding-top:24px!important}
+html body #dialog .options > button.exchangeChoice[data-power] {
+  height:auto!important;min-height:92px!important;max-height:none!important;
+}
+html body #dialog .options > button.exchangeChoice[data-power] .recipeDelta {
+  white-space:normal!important;overflow-wrap:anywhere;line-height:1.2!important;
+}
+html body #dialog .options > button.exchangeChoice[data-power] .exRes {font-size:clamp(12px,2.6dvh,15px)!important}
+html body #dialog button.exchangeChoice .exChip {font-size:11px!important}
+html body #dialog .options:has(.exchangeChoice) {grid-auto-rows:max-content!important}
+html body .wrap .layout .hud > div[data-power] {
+  border-color:transparent!important;
+  background:linear-gradient(155deg,var(--hand-ink),#171727) padding-box,var(--hand-rim) border-box!important;
+}
+html body .wrap .layout .hud > div[data-power] #wave {color:var(--hand-color)!important}
+@media(orientation:landscape) and (max-height:440px) {
+  html body #overlay #dialog:not(.jokerchoice):has(.exchangeChoice) {width:min(96vw,860px)!important;max-width:96vw!important}
+  html body #dialog:has(.exchangeChoice) .exNow {margin:1px 0 3px!important;padding:3px 8px!important}
+  html body #dialog:has(.exchangeChoice) .exchangeNav button {min-height:34px!important}
+  html body #dialog:has(.exchangeChoice) .exRecBadge {font-size:10px!important}
+}
+@media(orientation:landscape) and (min-width:720px) {
+  html body #overlay #dialog:has(.exchangeChoice) {width:min(94vw,860px)!important;max-width:94vw!important}
+  html body #overlay #dialog .options:has(.exchangeChoice) {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media (orientation:landscape) and (max-height:340px) {
+  html body .wrap .layout .kitchen.fixedHand #slots .slot .matchcount {
+    font-size:9px!important;line-height:10px!important;padding:0 2px!important;
+  }
+}
+#rareArrival[data-power] {border-color:var(--hand-color)!important}
+.summonScene[data-power] {--light:var(--hand-color)}
+.summonScene[data-power]::after,.rfx[data-power]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border:4px solid;border-image:var(--hand-rim) 1;
+  box-shadow:inset 0 0 28px color-mix(in srgb,var(--hand-color) 40%,transparent);
+}
+}
 @layer nyamScreen {
  html body .wrap .layout .panel #field #contextGuide:not([hidden]),
  html body .wrap .layout #contextGuide:not([hidden]){
@@ -714,19 +924,12 @@ html body #dialog .unitIngredients > span { white-space:nowrap!important; flex:n
   text-overflow:ellipsis!important;line-height:1.1!important;font-size:clamp(10px,2.7dvh,12px)!important;
   padding:2px 5px!important;pointer-events:none;z-index:3!important
  }
- html body .turnBar:not([hidden]){gap:4px!important;padding:2px 4px 2px 8px!important}
- html body .turnBar button{white-space:nowrap!important;min-height:40px!important;padding-inline:10px!important}
- html body .turnBar #autoArrange{
-  order:1;background:var(--ui-face-jade)!important;color:white!important;text-shadow:none!important;
-  animation:none!important;min-width:80px!important;font-size:14px!important
+
+ html body .wrap .layout .kitchen.fixedHand .turnBar #autoArrange{
+  grid-row:7!important;grid-column:3/5!important;min-height:0!important;min-width:0!important;
+  padding:0!important;background:#15645b!important;color:white!important;text-shadow:none!important;
+  font-size:clamp(11px,3dvh,15px)!important;animation:none!important;white-space:nowrap
  }
- html body .turnBar #autoArrange::before{display:none!important}
- html body .turnBar button:first-of-type{order:2}
- @media(max-width:700px){
-  html body .turnBar b{font-size:12px!important}
-  html body .turnBar small{font-size:10px!important;white-space:nowrap}
-  html body .turnBar button{font-size:13px!important;padding-inline:6px!important;gap:2px!important}
-  html body .turnBar button::before{display:none!important}
-  html body .turnBar #autoArrange{min-width:67px!important;font-size:12px!important}
- }
+ html body .wrap .layout .kitchen.fixedHand .turnBar #autoArrange::before{display:none!important}
+ html body .wrap .layout .kitchen.fixedHand .turnBar #autoArrange[hidden]{display:none!important}
 }

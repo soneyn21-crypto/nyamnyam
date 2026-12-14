@@ -1,6 +1,10 @@
 // Authored ranges, then stable variation by recipe ID. Never consume game RNG.
 (()=>{
  const rows={
+  thermidor:"claw R",pekingDuck:"gust G",blackRisotto:"charge G",wagyu:"charge R",
+  blini:"dart D",bouillabaisse:"gust B",bisqueRamen:"breath Y",imperialSoup:"breath O",
+  lambCrown:"charge G",porcini:"blunt Y",tunaRose:"twin R",goldCrab:"claw Y",
+  abaloneMoon:"spirit P",foieOpera:"magic W",azureDragon:"breath B",scarletPearl:"magic R",
   gJelly:"spirit P",
   gTiger:"claw I",
   gDragon:"breath D",

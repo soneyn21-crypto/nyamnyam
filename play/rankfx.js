@@ -252,7 +252,8 @@
   const root=add(document.body,'rfx');
   root.dataset.rank=key;
   root.style.fontSize=Math.min(innerWidth*.76,innerHeight*.97,750)*(lite?.82:.84+shake*.016)+'px';
-  root.style.setProperty('--tint',tint);
+  paintHandPower(root,key);
+  root.style.setProperty('--tint',handColors[handPower[key]]||tint);
   root.setAttribute('aria-hidden','true');
   let frame,release,impactTimer,endTimer,vibrating=false;
   function finish(){

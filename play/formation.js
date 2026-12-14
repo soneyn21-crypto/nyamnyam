@@ -84,6 +84,12 @@
   });
  }
  function update(bar,s){
+  if(stdTurn.phase!=='prep'){
+   undo=null;
+   const button=bar.querySelector('#autoArrange');
+   if(button)button.hidden=true;
+   return;
+  }
   if(!valid(s))undo=null;
   let b=bar.querySelector('#autoArrange');
   if(!b){
@@ -91,6 +97,7 @@
    b.onclick=e=>{e.stopPropagation();move(player);update(bar,player)};
    bar.append(b);
   }
+  b.hidden=false;
   const label=undo?'되돌리기':'자동 배치';
   if(b.textContent!==label)b.textContent=label;
   b.disabled=!s.board.some(Boolean);
