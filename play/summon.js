@@ -136,8 +136,7 @@ window.summonCine=(()=>{
   pantry29:['onionRoast','한 쪽이면 충분해!'],
  };
  function fallbackArt(id,grade){
-  const alias=extras[id]?.[0];
-  return grade>=5&&alias?foodEvolutionArt(alias,grade)?.replace('data-evo-species="'+alias+'"','data-evo-species="'+id+'"'):null;
+  return globalThis.foodArtPending?.(id)?null:foodEvolutionArt(id,grade);
  }
  const seen=new WeakMap(),previews=new WeakMap(),poses=new Map();
  const eligible=u=>!!u&&(u.grade>=5||u.id==='hiddenTteok'||!!dish(u.id).sources);

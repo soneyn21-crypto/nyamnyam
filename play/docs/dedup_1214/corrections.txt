@@ -1,0 +1,76 @@
+abaloneMoon | moonlit abalone | Retain the rabbit face, moon motif and long ears. Build its actual torso out of pearly abalone flesh nested inside an iridescent oval shell. No armor covering the food. Keep both ear tips fully visible.
+ex27 | caviar egg canapé | Keep the white-and-gold dragon and glossy black roe. Remove the stray orange fragment at the right of the last cell.
+bisqueRamen | lobster bisque ramen | Preserve the scarlet dragon. Define its mane with strands of ramen, a lobster carapace and bisque curls.
+ex46 | black dragon truffle banquet | Keep dark wings; truffle and grilled beef form the body.
+ex06 | carrot pancake stack
+ex07 | milk curry
+ex08 | cheese rice ball
+ex09 | root vegetable fritter
+ex10 | spicy mixed noodles
+ex11 | tomato fish stew
+ex12 | milk rice cake
+ex15 | curry toast
+ex16 | seaweed cheese crackers
+ex18 | root vegetable soup
+ex19 | rice cake skewers
+ex20 | carrot and egg salad
+ex21 | salmon seaweed roll
+ex22 | salmon cream soup
+ex25 | cheese grilled salmon
+ex26 | salmon egg sushi
+ex32 | truffle omelette
+ex33 | truffle steak
+ex34 | creamy truffle soup
+ex35 | truffle pizza
+ex38 | truffle caviar canapé
+ex42 | truffle cheese fondue
+ex44 | mountain and sea rice pot
+ex45 | starlight salmon banquet
+ex47 | pearl cream feast with a white mythical lion
+ex48 | five-color royal rice feast
+scallionRamen | scallion ramen
+porkKimchiRice | pork kimchi rice
+kimchiStew | pork kimchi stew
+garlicPork | garlic roast pork
+chickenRice | chicken rice bowl
+potatoCurry | potato curry
+potatoSoup | potato soup
+mixedJuice | apple orange juice
+shrimpRice | shrimp fried rice
+mushroomSoup | mushroom soup
+mushroomRisotto | mushroom risotto
+kimchiPancake | kimchi pancake
+mushroomPasta | creamy mushroom pasta
+shrimpPasta | shrimp tomato pasta
+strawberryMilk | strawberry milk
+strawberryCream | strawberry cream cup
+soyRice | green bean rice
+cornButter | buttered sweetcorn
+porkDumpling | pork and cabbage dumpling
+cucumberRoll | cucumber sushi roll
+chiliEgg | chili scrambled eggs
+spinachEgg | spinach egg roll
+pumpkinSoup | pumpkin soup
+octopusRice | octopus rice pot
+bananaMilk | banana milk
+lemonFish | lemon grilled fish
+peachCream | peach cream
+melonPunch | watermelon punch
+berryMuffin | blueberry muffin
+honeyRiceCake | honey rice cake
+coffeeLatte | coffee latte
+hallabongMilk | Jeju mandarin milkshake
+herbMushroom | herb roasted mushrooms
+shrimpTempura | shrimp tempura
+cheeseKimchiRice | cheese kimchi rice
+creamCake | fresh cream cake
+onion | onion soup
+pantry18 | curly ramen noodles
+pantry19 | fried kimchi
+pantry20 | grilled pork belly
+pantry21 | roasted chicken
+pantry22 | roasted potato
+pantry23 | orange juice
+pantry26 | apple juice
+pantry28 | grilled green onion
+pantry29 | roasted garlic

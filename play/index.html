@@ -1270,13 +1270,17 @@ if(catalogData){
 const ROYAL_RECIPE_IDS=new Set(['ex45','ex46','ex47','ex48']);
 const ROYAL_RECIPES=EXTRA_RECIPES.filter(r=>ROYAL_RECIPE_IDS.has(r.id));
 const HIGH_RECIPES=catalogData&&!RECIPE_LAB?globalThis.highKitchen?.recipes||[]:[];
-const RECIPE_POOL=RECIPE_LAB||catalogData?[...R,...EXTRA_RECIPES,...CULINARY_RECIPES,...HIGH_RECIPES]:[...R,...ROYAL_RECIPES];
+// Keep the complete registry for save restoration and stat lookup. Only
+// selectable recipes enter the combat, fusion, draw and shop indexes.
+const hasUnitArt=r=>!globalThis.foodArtPending?.(r.id);
+const ALL_RECIPES=RECIPE_LAB||catalogData?[...R,...EXTRA_RECIPES,...CULINARY_RECIPES,...HIGH_RECIPES]:[...R,...ROYAL_RECIPES];
+const RECIPE_POOL=ALL_RECIPES.filter(hasUnitArt);
 const EXTRA_MAP=new Map([...EXTRA_RECIPES,...CULINARY_RECIPES,...HIGH_RECIPES].map(r=>[r.id,r]));
 const RANK={'5':['파이브 카드 · 한상차림',1.5,'같은 재료 5개'],'4,1':['포카드 · 특선',.9,'같은 재료 4개'],'3,2':['풀하우스 · 정식 세트',.65,'3개 + 2개'],'3,1,1':['트리플 · 쓰리카드',.35,'같은 재료 3개'],'2,2,1':['투페어',.25,'같은 재료 두 쌍'],'2,1,1,1':['원페어',.12,'같은 재료 한 쌍'],'1,1,1,1,1':['노페어 · 기본',0,'모두 다른 재료']};
 const RANK_GRADE={'5':6,'4,1':5,'3,2':4,'3,1,1':3,'2,2,1':3,'2,1,1,1':2,'1,1,1,1,1':2};
 // Repeated main ingredients unlock a real cooked dish with standard pantry ingredients.
 const PANTRY=[['riceBowl','솥밥','🍚','지원',26],['friedEgg','달걀프라이','🍳','속사',26],['steak','소고기 스테이크','🥩','화력',35],['roastCarrot','당근구이','🥕','감속',26],['onionRoast','구운 양파','🧅','방깎',27],['tomatoSoup','토마토 수프','🥣','광역',27],['flatbread','플랫브레드','🫓','속사',25],['pudding','우유 푸딩','🍮','경제',25],['cheeseToast','치즈 토스트','🥪','지원',28],['grilledFish','생선구이','🐟','보스',32],['seaweedRoll','김주먹밥','🍙','지원',26],['grilledTteok','떡구이','🍡','광역',26],['spicyNoodles','고추장 비빔국수','🍜','방깎',29],['curryStew','카레 스튜','🍛','화력',31],['rootRoast','판타지 뿌리구이','🌱','감속',24],['salmonGrill','구운 연어','🐟','보스',40],['caviarCanape','캐비어 카나페','🥪','지원',49],['truffleRoast','트러플구이','🍄','방깎',49]].map(([id,name,icon,role,power],i)=>({id,name,icon,need:[i],role,power,pantry:true,simple:[0,1,2,3,4,9,11,14,15,17].includes(i)}));
-if(globalThis.unitIdentity)for(const r of [...RECIPE_POOL,...PANTRY,...guardians])unitIdentity.attach(r);
+if(globalThis.unitIdentity)for(const r of [...ALL_RECIPES,...PANTRY,...guardians])unitIdentity.attach(r);
 const INGREDIENT_SUIT=[0,2,2,1,1,1,0,2,2,3,3,0,1,1,1,3,3,1],INGREDIENT_STEP=[0,2,2,1,1,2,0,4,4,2,3,0,3,3,0,2,4,4];
 if(RECIPE_LAB||catalogData)CULINARY_INGREDIENTS.forEach((r,i)=>{INGREDIENT_SUIT.push(r[4]);INGREDIENT_STEP.push(r[5]);PANTRY.push({id:'pantry'+(i+18),name:r[6],icon:r[1],role:r[7],power:r[8],need:[i+18],pantry:true,simple:true})});
 if(catalogData){
@@ -1348,7 +1352,7 @@ function marketAllows(s,i){
  if(s?.ingredientDeck)return s.ingredientDeck.ids.includes(i);
  return !globalThis.soloCatalog||i<18||ingredientStage[i]<=marketStage(s);
 }
-const legacyPool=[...R,...ROYAL_RECIPES],regionPools=new Map();
+const legacyPool=[...R,...ROYAL_RECIPES].filter(hasUnitArt),regionPools=new Map();
 function cookingPool(s){
  if(tutorialActive)return R;
  if(!globalThis.soloCatalog)return RECIPE_POOL;
@@ -1363,7 +1367,7 @@ function secretReady(s,r){
 function marketGoal(s){
  if(!globalThis.soloCatalog||!marketStage(s)||!pinned)return null;
  const r=EXTRA_MAP.get(pinned)||PANTRY.find(x=>x.id===pinned)||R.find(x=>x.id===pinned);
- return r&&opensAt(r)<=marketStage(s)&&secretReady(s,r)?r:null;
+ return r&&hasUnitArt(r)&&opensAt(r)<=marketStage(s)&&secretReady(s,r)?r:null;
 }
 // Only held ingredients count towards a reroll. All replaced slots use the same distribution.
 const markets=new Map();
@@ -1945,6 +1949,7 @@ function defeatLimit(playMode=mode){return playMode==='ai'?50:globalThis.stdTurn
 function overflow(n,playMode=mode){return playMode==='ai'?n>50:n>=defeatLimit(playMode)}
 // Cards are a separate reward. Never reveal a hidden recipe in a shop preview.
 function cardAvailable(r){
+ if(!hasUnitArt(r))return false;
  if(r.highGrade)return true;
  if(!r.season)return RECIPE_LAB||!globalThis.soloCatalog||opensAt(r)<=worldJourney.marketCount()+1;
  return r.enabled&&(r.hidden?recipeJournal.has(r.id):worldJourney.marketCount()+1>=opensAt(r));
@@ -2032,7 +2037,9 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
 
 const COLLECTION_SAVE_KEY='nyamnyam.play.collection.v1';
 function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof navigator!=='undefined'?navigator.locks:null){
- const st=core.state,ids=new Set([...core.list.map(r=>r.id),...(globalThis.soloCatalog&&globalThis.seasonKitchen?.recipes||[]).map(r=>r.id)]),products=new Set(core.catalog.filter(p=>p.mock).map(p=>p.id));
+ // A temporary art hold must never invalidate saved cards, history or attendance.
+ const archived=globalThis.foodArtPending?[...ALL_RECIPES,...PANTRY].filter(r=>!hasUnitArt(r)):[];
+ const st=core.state,ids=new Set([...core.list.map(r=>r.id),...archived.map(r=>r.id),...(globalThis.soloCatalog&&globalThis.seasonKitchen?.recipes||[]).map(r=>r.id)]),products=new Set(core.catalog.filter(p=>p.mock).map(p=>p.id));
  let raw=null,status='ready',blocked=false,pendingWrites=0,queuedSnapshot=null,queue=Promise.resolve(),uncertainNext=null;
  const int=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
  function restore(text,validateOnly=false){
@@ -2063,7 +2070,7 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
   if(Object.hasOwn(v,'attendance')){
    const a=v.attendance;
    if(!a||!int(a.n,100000000)||typeof a.last!=='string'||!a.cards||Array.isArray(a.cards)||typeof a.cards!=='object'
-     ||Object.entries(a.cards).some(([id,c])=>!cards[id]||!c||(![1,4,6].includes(c.grade)&&!(c.grade===8&&core.list.some(r=>r.id===id&&r.highGrade===8)))||!['N','R','SR','SSR','UR'].includes(c.foil)))
+     ||Object.entries(a.cards).some(([id,c])=>!cards[id]||!c||(![1,4,6].includes(c.grade)&&!(c.grade===8&&[...core.list,...archived].some(r=>r.id===id&&r.highGrade===8)))||!['N','R','SR','SSR','UR'].includes(c.foil)))
     throw Error('invalid attendance reward');
    restored.attendance=a;
   }
@@ -2185,7 +2192,9 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
  if(!blocked&&storage.pending)save();
  return core;
 }
-const collectionLab=collectionPersistence(collectionCore([...RECIPE_POOL,...PANTRY],Math.random,undefined,cardAvailable),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},COLLECTION_SAVE_KEY+(globalThis.PANTRY_DATA?'.pantry':RECIPE_LAB?'.recipeLab':''));let collectionSnapshot={};function collectionFactor(id){return 1+.02*(collectionSnapshot[id]||0)}
+// PANTRY is positional (ingredient number is the index), never splice it.
+const visiblePantry=PANTRY.filter(hasUnitArt);
+const collectionLab=collectionPersistence(collectionCore([...RECIPE_POOL,...visiblePantry],Math.random,undefined,cardAvailable),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},COLLECTION_SAVE_KEY+(globalThis.PANTRY_DATA?'.pantry':RECIPE_LAB?'.recipeLab':''));let collectionSnapshot={};function collectionFactor(id){return 1+.02*(collectionSnapshot[id]||0)}
 function heroGrowthCore(){
  const slots=[["weapon","무기"],["head","투구"],["body","갑옷"],["feet","신발"],["neck","목걸이"],["ring","반지"]];
  const items=[
@@ -2629,7 +2638,7 @@ function options(s){
   if(secretReady(s,r)&&r.need.every(i=>counts[i])&&(!r.highGrade||highKitchen.matches(r,s.hand)))regular.push(r);
  }
  regular.sort((a,b)=>index.order.get(a)-index.order.get(b));
- const strong=['2,2,1','3,1,1','3,2','4,1','5'].includes(duplicateRankKey(s.hand)),pantry=PANTRY.filter((r,i)=>counts[i]>=2&&marketAllows(s,i));
+ const strong=['2,2,1','3,1,1','3,2','4,1','5'].includes(duplicateRankKey(s.hand)),pantry=PANTRY.filter((r,i)=>hasUnitArt(r)&&counts[i]>=2&&marketAllows(s,i));
  if(strong&&pantry.length&&(!RECIPE_LAB||tutorialActive))return [...regular,...pantry];
  return [...regular,...pantry,...Array.from(new Set(s.hand)).map(base)]
 }
@@ -2698,8 +2707,8 @@ function fusionRecipe(a,b){
 }
 function fusionHint(r){
  if(fusionHints.has(r.id))return fusionHints.get(r.id);
- const parents=[...PANTRY,...RECIPE_POOL].filter(x=>!x.highGrade&&x.need.length<r.need.length&&x.need.every(i=>r.need.includes(i)));
- for(const i of r.need)if(!PANTRY[i])parents.push(dish('raw'+i));
+ const parents=[...visiblePantry,...RECIPE_POOL].filter(x=>!x.highGrade&&x.need.length<r.need.length&&x.need.every(i=>r.need.includes(i)));
+ for(const i of r.need)if(!PANTRY[i]||!hasUnitArt(PANTRY[i]))parents.push(dish('raw'+i));
  let text='';
  outer:for(const a of parents)for(const b of parents){
   if(a===b||fusionRecipe(a,b)!==r)continue;
@@ -2716,7 +2725,10 @@ function exactCulinaryResult(x,y,s){
 }
 function foodMergeResult(x,y,s){
  const a=dish(x.id),b=dish(y.id);
- if(x.id===y.id)return x.id.startsWith('raw')?(PANTRY[Number(x.id.slice(3))]||a):a;
+ if(x.id===y.id){
+  const cooked=x.id.startsWith('raw')&&PANTRY[Number(x.id.slice(3))];
+  return cooked&&hasUnitArt(cooked)?cooked:a;
+ }
  if(a.sources||b.sources)return a.sources&&b.sources?(a.id<b.id?a:b):a.sources?a:b;
  const recipe=fusionRecipe(a,b);if(recipe)return recipe;
  if(x.grade!==y.grade)return x.grade>y.grade?a:b;
@@ -3611,7 +3623,15 @@ function rawBattleArt(id){
  // A reviewed standalone strip takes precedence, including its failure fallback.
  const body=!Object.hasOwn(approvedBattleArt.raw,id)&&globalThis.motionBank?.get(id)?.body;
  const spec=readyActors.get(id)||(body&&{src:body.image.src,frames:body.frames});
- if(!spec)return ingredientArt(Number(id.slice(3)));
+ if(!spec){
+  const i=Number(id.slice(3));
+  // The original ingredient stills distinguish raw units from the newly
+  // assigned character portraits. Keep all approved action strips above.
+  if(i>=18&&i<30&&globalThis.foodArtUsesIngredient?.(i)){
+   return newIngredientArt(i).replace('ingredients-r02.webp?v=3','ingredients-r01.webp');
+  }
+  return ingredientArt(i);
+ }
  return '<span class="piece rawActor" aria-hidden="true" style="display:inline-block;image-rendering:auto;background-image:url('+spec.src+')!important;background-size:'+(spec.frames*100)+'% 100%!important;background-repeat:no-repeat;background-position:0 0"></span>';
 }
 function strikeRawActor(cell,id){
@@ -3859,7 +3879,7 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
  function listMaterials(slot){
   const old=hand[slot],original=rankKey(hand);
   // Display only: count required copies (pantry dishes require two).
-  const goal=showHints&&(season?marketGoal(s):[...RECIPE_POOL,...PANTRY].find(r=>r.id===pinned));
+  const goal=showHints&&(season?marketGoal(s):[...RECIPE_POOL,...visiblePantry].find(r=>r.id===pinned));
   const required=goal?goal.need.flatMap(i=>goal.pantry?[i,i]:[i]):[];
   const progress=h=>{const pool=h.slice();return required.reduce((n,i)=>{const k=pool.indexOf(i);if(k<0)return n;pool.splice(k,1);return n+1},0)};
   const before=goal?progress(hand):0;
@@ -4073,7 +4093,7 @@ function resultRow(s,label){
 function retryRecipe(s,role){
  const deck=s.ingredientDeck;
  let best=null,score=0;
- for(const r of [...PANTRY,...cookingPool(s)]){
+ for(const r of [...visiblePantry,...cookingPool(s)]){
   if(r.role!==role||r.sources)continue;
   const need=recipeDeficit(r,[]);
   if(!need.length||need.length>5||need.some(i=>!(singleDrawProbability(i,1,s)>0)))continue;
@@ -4970,7 +4990,7 @@ function readRecipeJournal(key=recipeJournalKey){
 const recipeJournal=new Set([...readRecipeJournal(legacyJournalKey),...readRecipeJournal()]);
 function discoveryCount(){
  return [...recipeJournal].filter(id=>id==='hiddenTteok'||guardians.some(g=>g.id===id)||
-  PANTRY.some(r=>r.id===id)||RECIPE_POOL.some(r=>r.id===id)).length;
+  visiblePantry.some(r=>r.id===id)||RECIPE_POOL.some(r=>r.id===id)).length;
 }
 function discoverDish(id){
  if(tutorialActive||mode!=='solo'||id.startsWith('raw')||recipeJournal.has(id))return false;
@@ -4989,7 +5009,7 @@ function discoverDish(id){
  return true;
 }
 function openRecipeBook(){
- const owner=player,hand=$('homeScreen').hidden?owner?.hand:null,list=[...RECIPE_POOL,...PANTRY,...guardians,dish("hiddenTteok")];
+ const owner=player,hand=$('homeScreen').hidden?owner?.hand:null,list=[...RECIPE_POOL,...visiblePantry,...guardians,dish("hiddenTteok")];
  const roles=[...new Set(list.map(r=>r.role))];
  let category='';
  const tabs=['',...(HIGH_RECIPES.length?['상위']:[]),'한식','일식','양식','중식','디저트','길거리음식','해산물','전설','히든'];
@@ -5832,7 +5852,7 @@ function drawCost(button,count,cost){
  button.append(chip);
 }
 const recipeById=id=>collectionLab.list.find(r=>r.id===id);
-const portrait=(r,form=1)=>{const art=el('div');art.className='collectionPortrait';art.innerHTML=r.season?bookIcon(r):summonedArt(r,form);if(r.season)watchSheets(art);if(art.querySelector('.recipeIngredientPreview'))art.append(el('small','재료 미리보기'));return art};
+const portrait=(r,form=1)=>{const art=el('div');art.className='collectionPortrait';art.innerHTML=r.season?bookIcon(r):summonedArt(r,form);if(r.season)watchSheets(art);return art};
 function cardExchangePanel(){
  const c=collectionLab,st=c.state,cost=c.spareCost,rev=st.rev;
  const panel=el('details');panel.className='cardExchange';
@@ -5978,14 +5998,22 @@ function faceFor(r,grade,fresh=false,locked=false,form=1){
  face.className='cardFace recipeCard';face.dataset.foil=grade;
  const hidden=locked&&secretRecipe(r);
  form=Math.max(form||1,r.highGrade||1);
- const name=el('strong',hidden?'히든 요리':(form>1?'★'+form+' ':'')+foodMonsterName(r.id,form));
+ const name=el('strong',hidden?'히든 요리':foodMonsterName(r.id,form));
  const bonus=foil.bonus[grade];
- const badge=el('b',locked?'미수집':foil.show[grade]+(bonus?' +'+bonus+'%':''));
+ // Stars are the unit form. The independently rolled foil still owns
+ // the frame, inventory filter and bonus, never the unit's star count.
+ const foilLabel=foil.show[grade]+(bonus?' +'+bonus+'%':'');
+ const badge=el('b',locked?'미수집':form>1?'★'+form+(bonus?' +'+bonus+'%':''):foilLabel);
+ if(!locked)badge.title='카드 테두리 '+foilLabel;
  const chips=el('span');chips.append(el('i',hidden?'?':r.role),el('i',hidden?'???':r.signature?.title||'위력 '+r.power));
  if(r.highGrade){
-  const route=RANK[r.key][0].split(' · ')[0]+' · '+r.need.map(i=>M[i][0]+(requiredCopies(r,i)>1?'×'+requiredCopies(r,i):'')).join(' ');
-  face.title=route;chips.className='highRoute';
-  chips.replaceChildren(...route.split(' · ').map(line=>el('i',line)));
+  const ingredients=r.need.map(i=>{
+   const count=requiredCopies(r,i);
+   return (i===18?'면':M[i][0])+(count>1?'×'+count:'');
+  }).join(' + ');
+  face.title=RANK[r.key][0].split(' · ')[0]+' · '+ingredients;
+  chips.className='highRoute';
+  chips.replaceChildren(el('i',r.need.length>3?r.skillName:ingredients));
  }
  face.append(name,portrait(r,form),badge,chips);
  if(!locked)window.itemMark?.(face,"permanent");

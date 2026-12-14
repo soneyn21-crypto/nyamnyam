@@ -111,3 +111,6 @@ svg.rangeToken{
 @keyframes lifeBrace{0%,100%{transform:rotate(var(--watch,0deg))}40%{transform:rotate(var(--watch,0deg)) scale(1.009,.967)}}
 @keyframes lifeGlint{0%,100%{transform:rotate(-20deg) scale(0)}38%{transform:rotate(20deg) scale(1)}}
 @keyframes lifeRise{0%,100%{transform:translateY(0) scale(0)}22%{transform:translateY(-2px) scale(1)}75%{transform:translateY(-21px) scale(.64)}92%{transform:translateY(-26px) scale(0)}}
+/* The last ex27 cell includes the edge of its neighbour after the
+   transparent gutter at x=297..298 of 384. Keep the complete tail. */
+.piece[style*="evo-hq-r08-ex27.webp"][data-evo-form="2"]{clip-path:inset(0 22.4% 0 0)}

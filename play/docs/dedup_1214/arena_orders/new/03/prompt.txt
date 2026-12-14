@@ -1,0 +1,11 @@
+Style reference: /home/claude/namechk/unit_style_ref.jpg
+Create four entirely new and original character designs. Do not adapt a previous unit. Use a distinct silhouette and palette for each recipe; no recolors or repeated body plans.
+Match the game reference: adorable semi-realistic 3D food creatures, warm studio lighting, rounded volumes, readable eyes, tactile food textures, crisp full-body outlines. Each recipe IS the creature’s body and identity, never just a prop or costume.
+
+Layout: a single 1536x1152 white canvas containing FOUR individual 384x1152 vertical evolution sheets, left to right. Each column contains three 384x384 cells. Row 1 (y=0–383): cute basic form. Row 2 (y=384–767): grown form wielding a culinary fantasy weapon. Row 3 (y=768–1151): majestic final evolution. Keep the same individual recognizable across all three rows. Exactly one full character per cell. Leave at least 8% (31 pixels) pure white margin on ALL FOUR sides INSIDE EVERY CELL including ears, horns, tails and weapon tips. No crossing cell boundaries. No shadows outside the safe area, frames, lines, text, numbers, logos, scenery or cropped parts.
+
+Column placement, left to right (IDs are filenames only):
+1. x=0–383 | ex39 | beef Wellington. Silhouette: barrel-shaped lattice crust with a beef core. Palette: copper and burgundy.
+2. x=384–767 | ex40 | royal salmon pie. Silhouette: crowned oval pastry with a scale crust. Palette: amber and turquoise.
+3. x=768–1151 | ex41 | black pearl seafood platter. Silhouette: open scallop shell with a dark pearl belly. Palette: midnight and seafoam.
+4. x=1152–1535 | ex43 | caviar and salmon cream tart. Silhouette: fluted tart with a spiral cream crest. Palette: apricot and onyx.
