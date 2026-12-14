@@ -380,6 +380,55 @@ const artHold=Object.freeze({
  yamLatte:true,
 });
 globalThis.foodArtPending=id=>artHold[id]===true;
+// Approved result -> original recipes. Toggling artHold off restores the
+// original result without touching the saved card or recipe registry.
+const alternateFoodResults=new Map();
+for(const [target,sources] of Object.entries({
+ pancake:'ex06 butterCookie sweetFritter almondCookie',
+ curry:'ex07 ex15 chickenCurry potatoCurry chickenPotatoCurry ex24',
+ riceBowl:'ex08 chickenRice soyRice pepperRice eggplantRice duckRice mangoRice pineRice peanutRice',
+ rootRoast:'ex09 herbMushroom',
+ spicyNoodles:'ex10 porkRamen',
+ tomatoSoup:'ex11',
+ ricecake:'ex12',
+ bulgogi:'ex13 porkDumpling garlicPork pantry20',
+ fish:'ex14 crabSoup',
+ cheese:'ex16 cheesePotato butterPotato cornButter ex42',
+ risotto:'ex17 mushroomRisotto seafoodRisotto',
+ grilledTteok:'ex19',
+ roastCarrot:'ex20',
+ seaweedRoll:'ex21 cucumberRoll',
+ salmonSteak:'ex23 ex25',
+ salmonSushi:'ex26 tunaSushi',
+ caviarCanape:'ex28 ex38',
+ omelet:'ex32 spinachEgg',
+ soup:'ex34 potatoSoup onion mushroomSoup cornSoup pumpkinSoup porkGukbap',
+ pizza:'ex35',
+ caviarToast:'ex37 ex43',
+ steak:'ex39 pantry21 lambOnion',
+ sushi:'ex41 shrimpSushi',
+ bibimbap:'ex44 shrimpRice',
+ ramen:'shrimpRamen abaloneRamen cheeseRamen eggRamen scallionRamen pantry18',
+ seaRamen:'lobsterSeaRamen clamNoodles',
+ kimchiRice:'eggKimchiRice porkKimchiRice cheeseKimchiRice pantry19',
+ curryStew:'kimchiStew mapoTofu braisedTofu',
+ pudding:'strawberryMilk strawberryCream yamLatte bananaMilk peachCream berryMuffin brownie coffeeLatte creamCake weddingCake pantry23 pantry26',
+ fruitSmoothie:'mixedJuice hallabongMilk',
+ eggRice:'abalonePorridge',
+ grilledFish:'abaloneGarlic lemonFish pantry25',
+ pantry24:'garlicShrimp shrimpTempura lobsterButter',
+ scallionPancake:'kimchiPancake seafoodPancake cabbagePancake',
+ cheeseToast:'garlicBread',
+ trufflePasta:'mushroomPasta',
+ pasta:'shrimpPasta',
+ friedEgg:'chiliEgg',
+ onionRoast:'squidFry pantry28 pantry29',
+ grapePunch:'melonPunch',
+ flatbread:'oliveBread',
+})){
+ for(const source of sources.split(' '))alternateFoodResults.set(source,target);
+}
+globalThis.foodResultId=id=>globalThis.foodArtPending(id)?alternateFoodResults.get(id):id;
 for(const [id,pending] of Object.entries(artHold)){
  if(!pending)foodEvolutionHQ07[id]='art/arena/'+id+'.webp';
 }
