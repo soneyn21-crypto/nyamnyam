@@ -38,7 +38,7 @@ const unitNameForms=Object.freeze({
  ex05:["토달몽", "토달두꺼비", "여명 화염두꺼비"],
  ex06:["캐롯팬", "메이플팬", "당근꿀 탑장"],
  ex07:["밀키퐁", "밀크카레", "밀크 카레왕"],
- ex08:["치주미", "치즈알밥", "황금 치즈밥"],
+ ex08:["치주미", "치즈창병", "황금 누룽기사"],
  ex09:["뿌리전콩", "루트디스크", "바삭 원반왕"],
  ex10:["비빔홍", "홍면투사", "불면발 대장"],
  ex11:["토마올", "토마보울", "홍탕 요리장"],
@@ -54,7 +54,7 @@ const unitNameForms=Object.freeze({
  ex21:["노리연", "연어김돌", "밤바다 김장군"],
  ex22:["연크밍", "크림사자", "연어빛 천익왕"],
  ex23:["파이핀", "파이메이지", "산호불 마도사"],
- ex24:["연카롱", "연카철퇴", "사막 비늘왕"],
+ ex24:["연어롱", "연어창룡", "노을 카레룡"],
  ex25:["치연이", "연어치즈볼", "노릇살 대장"],
  ex26:["연알이", "스시펀치", "황금알 초밥왕"],
  ex27:["캐달이", "캐달백호", "별알 성호"],
@@ -74,7 +74,7 @@ const unitNameForms=Object.freeze({
  ex41:["흑진링", "흑진검객", "심연 진주검"],
  ex42:["퐁치즈", "멜팅치즈", "황금 퐁듀왕"],
  ex43:["펄타니", "진주악사", "백야 성가대장"],
- ex44:["산솥몽", "산솥대장", "산해 가마왕"],
+ ex44:["산솥몽", "산해숟가락", "산해 가마왕"],
  ex45:["별연콩", "연어구미", "별연어 구미호"],
  ex46:["묵룡이", "묵염비룡", "흑야 멸룡왕"],
  ex47:["해태밍", "백옥해태", "서광 해태"],
@@ -94,10 +94,10 @@ const unitNameForms=Object.freeze({
  kimchiStew:["돈탕링", "김치냄비", "홍탕 폭주왕"],
  garlicPork:["갈릭돈", "직화돈육", "불향 갈릭왕"],
  garlicChicken:["코코아", "갈릭불새", "불마늘 흑봉"],
- chickenRice:["꼬꼬미", "꼬꼬주걱", "오색 덮밥장"],
- chickenCurry:["카리꼬", "카리부리", "황사 강철추"],
- potatoCurry:["감카미", "감자카레볼", "황금 카레장"],
- chickenPotatoCurry:["포테꼬", "포테해머", "금빛 지진왕"],
+ chickenRice:["닭밥콩", "꼬치볼", "숯불 닭밥대장"],
+ chickenCurry:["카리꼬", "치킨철퇴", "황금 카레봉황"],
+ potatoCurry:["포테곰", "감자망치", "황금 감자곰"],
+ chickenPotatoCurry:["포테멍", "감자철퇴", "황금 감자룡"],
  potatoSoup:["포타링", "포타보울", "햇살 수프왕"],
  cheesePotato:["치포니", "치포사제", "치즈별 천사"],
  mixedJuice:["주시팝", "시트러스", "과즙 팝스타"],
@@ -120,7 +120,7 @@ const unitNameForms=Object.freeze({
  strawberryCream:["딸기몽", "크림베리", "생크림 공주"],
  butterCookie:["쿠키루", "쿠키해머", "황금칩 번개왕"],
  butterPotato:["버감몽", "버터법사", "황금불 현자"],
- soyRice:["콩밥알", "새싹완두", "푸른콩 대장"],
+ soyRice:["콩알몽", "콩지팡이", "흑콩 왕관술사"],
  cornSoup:["옥수삐", "옥수도사", "황야 돌풍왕"],
  cornButter:["콘꾸미", "옥수포수", "버터콘 대장"],
  yamLatte:["구마롱", "구마마녀", "보랏빛 몽술사"],
@@ -135,11 +135,11 @@ const unitNameForms=Object.freeze({
  eggplantRice:["가지링", "가지흑술사", "보라밤 마왕"],
  spinachEgg:["시금찌", "시금셰프", "초록 잎새장"],
  pumpkinSoup:["펌키", "통호박", "호박등 대장"],
- duckRice:["오리몽", "깃털법사", "비취 날개령"],
+ duckRice:["덕밥이", "오리창병", "훈제 날개장군"],
  lambOnion:["램꼬미", "램격투가", "산양 철각왕"],
  tunaSushi:["튜나비", "튜나쌍검", "남해 폭풍날개"],
  squidFry:["먹물링", "먹물소용돌이", "검은파도 해룡"],
- octopusRice:["문어볼", "솥문어", "심해 솥문어왕"],
+ octopusRice:["문어볼", "문어삼지창", "가마솥 문어왕"],
  crabSoup:["꽃게몽", "집게돌격대", "적갑 파성왕"],
  clamNoodles:["조개비", "조개창병", "바다별 성창"],
  lobsterButter:["랍비루", "랍비랜서", "홍각 용기병"],
@@ -225,7 +225,7 @@ const unitNameForms=Object.freeze({
  pantry29:["마늘몽", "마늘해머", "은빛 마늘왕"],
  hiddenTteok:["즉떡콩", "즉떡마녀", "화산 대마도사"]
 });
-const foodNamesR10=Object.freeze({"abaloneMoon": ["자개콩", "전복여우", "달빛 자개여우"], "abalonePorridge": ["자개미", "자개바드", "자개죽 명인"], "bananaMilk": ["바나몽", "바나원숭", "바나나 풍차왕"], "berryMuffin": ["블루팡", "베리래빗", "블루베리 궁수"], "bibimbap": ["비빔콩", "비빔주술사", "오색 천뢰술사"], "bisqueRamen": ["비스룡", "비스화룡", "홍해 멸염룡"], "blackRisotto": ["흑송돈", "흑송돌격저", "흑립 대지저"], "blini": ["펄리호", "백진주범", "흑진 유성호"], "bouillabaisse": ["부야링", "부야풍술사", "대해 용왕"], "burger": ["버거삐", "버거뒤집개", "강철번 철권왕"], "cabbagePancake": ["배추링", "배추가드", "겹잎 배추왕"], "caviarCanape": ["캐비삐", "캐비석궁수", "진주 천궁수"], "cheese": ["치알몽", "치알망치", "황금알 철퇴수"], "cheeseKimchiRice": ["치볶이", "치즈철판", "노릇 철판장"], "cheeseToast": ["치즈룡", "치즈비룡", "황금 치즈룡"], "chickenRice": ["꼬꼬미", "꼬꼬주걱", "오색 덮밥장"], "chiliEgg": ["홍란이", "홍란펀치", "불맛 노른왕"], "coffeeLatte": ["라테퐁", "라테덕", "카페 거품왕"], "cornButter": ["콘꾸미", "옥수포수", "버터콘 대장"], "creamCake": ["크레미", "크림뭉게", "구름 크림왕"], "cucumberRoll": ["오롤이", "김롤펀치", "초록 김롤왕"], "curryStew": ["카리팟", "사막황금병", "황사 철갑병"], "eggRamen": ["노른별", "노른창수", "새벽별 면창왕"], "ex03": ["치떡콩", "치즈화염창", "백열 불꽃장창"], "ex04": ["불꼬미", "불침어", "홍련 창가시어"], "ex05": ["토달몽", "토달두꺼비", "여명 화염두꺼비"], "ex06": ["캐롯팬", "메이플팬", "당근꿀 탑장"], "ex07": ["밀키퐁", "밀크카레", "밀크 카레왕"], "ex08": ["치주미", "치즈알밥", "황금 치즈밥"], "ex09": ["뿌리전콩", "루트디스크", "바삭 원반왕"], "ex10": ["비빔홍", "홍면투사", "불면발 대장"], "ex11": ["토마올", "토마보울", "홍탕 요리장"], "ex12": ["설모찌", "모찌곰", "우유 찹쌀곰"], "ex15": ["카레토", "토스트맨", "황금빵 권왕"], "ex16": ["치즈짝", "크래커듀오", "바삭 쌍봉군"], "ex18": ["루티아", "뿌리거북", "뿌리숲 현무"], "ex19": ["꼬치콩", "쌍떡탄", "불꼬치 형제"], "ex20": ["당토링", "샐러토끼", "당근꽃 바니"], "ex21": ["노리연", "연어김돌", "밤바다 김장군"], "ex22": ["연크밍", "크림사자", "연어빛 천익왕"], "ex25": ["치연이", "연어치즈볼", "노릇살 대장"], "ex26": ["연알이", "스시펀치", "황금알 초밥왕"], "ex27": ["캐달이", "캐달백호", "별알 성호"], "ex32": ["송오미", "송로오믈렛", "트러플 포근왕"], "ex33": ["송로비", "송로백호", "숯불 송로호"], "ex34": ["송크밍", "송로방울", "흑송로 마스터"], "ex35": ["송피찌", "송로피자", "화덕 치즈왕"], "ex36": ["송떡몽", "송로해태", "먹구름 떡해태"], "ex38": ["송캐비", "진주펀치", "흑진주 탑장"], "ex42": ["퐁치즈", "멜팅치즈", "황금 퐁듀왕"], "ex44": ["산솥몽", "산솥대장", "산해 가마왕"], "ex45": ["별연콩", "연어구미", "별연어 구미호"], "ex46": ["묵룡이", "묵염비룡", "흑야 멸룡왕"], "ex47": ["해태밍", "백옥해태", "서광 해태"], "ex48": ["오색링", "오색용장", "오색 만찬룡"], "flatbread": ["납작이", "납작구르기", "바삭 밀망치"], "foieOpera": ["오페그리", "황금익수", "밤하늘 익왕"], "friedEgg": ["에그링", "백금익조", "골든에그 비조"], "garlicBread": ["바게링", "바게봉술사", "마늘빵 해머"], "garlicPork": ["갈릭돈", "직화돈육", "불향 갈릭왕"], "grilledFish": ["피쉬링", "마린 피셔", "파도 지느러미"], "grilledTteok": ["떡보끼", "쌍검떡귀", "화염 떡도깨비"], "hallabongMilk": ["한라몽", "한라새", "귤빛 노을새"], "herbMushroom": ["허브송", "버섯모자", "잎새 버섯장"], "honeyRiceCake": ["꿀떡콩", "꿀날개룡", "황금 꿀떡룡"], "kimbap": ["노리룡", "노리해룡", "청해 김해룡"], "kimchiPancake": ["김전이", "부침펀치", "불향 부침왕"], "kimchiRice": ["깍두리", "깍두철퇴", "홍련 솥전사"], "kimchiStew": ["돈탕링", "김치냄비", "홍탕 폭주왕"], "lemonFish": ["레몬핀", "레몬피셔", "황금꼬리 왕"], "melonPunch": ["수박잉", "멜론볼", "한여름 수박장"], "mixedJuice": ["주시팝", "시트러스", "과즙 팝스타"], "mushroomPasta": ["양송링", "버섯면돌", "황금송이 셰프"], "mushroomRisotto": ["양송솥", "버섯쌀알", "향긋 솥셰프"], "mushroomSoup": ["숲그릇", "버섯바게트", "고소한 숲셰프"], "octopusRice": ["문어볼", "솥문어", "심해 솥문어왕"], "omelet": ["오므몽", "오므방패병", "황금 익갑병"], "onion": ["어니수", "양파펀치", "황금 양파왕"], "pancake": ["팬케콩", "팬케상인", "꿀빛 팬케왕"], "pantry18": ["면사리", "면봉술사", "꼬불면 대장"], "pantry19": ["김잎이", "김치칼잡이", "홍잎 김치장"], "pantry20": ["돼지콩", "삼겹포크", "불판 포크왕"], "pantry21": ["꼬꼬탄", "닭칼잡이", "불꽃 닭장군"], "pantry22": ["감자링", "통감자수", "불가마 감자왕"], "pantry23": ["오렌찌", "오렌지검사", "감귤 검객"], "pantry24": ["슈림피", "해류창수", "홍각 해왕"], "pantry26": ["사과삐", "사과국자", "홍옥 셰프"], "pantry28": ["대파찌", "대파봉술사", "푸른 대파왕"], "pantry29": ["마늘몽", "마늘해머", "은빛 마늘왕"], "pasta": ["토면문", "토마촉수", "적광 면문어"], "peachCream": ["복숭이", "복숭크림", "도화 크림요정"], "peanutRice": ["땅콩링", "땅콩상인", "땅콩 보물왕"], "pepperRice": ["파프삐", "파프철퇴", "오색 볶음대장"], "pizza": ["피자링", "화덕도끼병", "홍염 화덕령"], "porcini": ["포르랑", "포르독아", "황림 포자랑"], "porkDumpling": ["만두돈", "포동만두", "한입 만두왕"], "porkKimchiRice": ["돈치몽", "김치꿀꿀", "불판 돼지왕"], "potatoCurry": ["감카미", "감자카레볼", "황금 카레장"], "potatoSoup": ["포타링", "포타보울", "햇살 수프왕"], "pudding": ["푸딩사", "카라멜사자", "황금당 사자왕"], "pumpkinSoup": ["펌키", "통호박", "호박등 대장"], "ramen": ["라멘링", "면창병", "염면 대장군"], "riceBowl": ["솥동이", "솥창수", "풍년 돌솥왕"], "ricecake": ["떡국사", "백설사자", "새해 백사왕"], "risotto": ["치쌀콩", "버섯주술사", "황금늪 포자술사"], "rootRoast": ["뿌리몽", "뿌리세이지", "숲속 뿌리왕"], "salmonGrill": ["살모링", "빙해해마", "설빙 엄니해마"], "salmonSushi": ["연초상", "연어검상", "북해 비늘상어"], "scallionPancake": ["파라온", "파잎창수", "녹풍 대선인"], "scallionRamen": ["대파둥", "송송라멘", "대파향 면왕"], "scarletPearl": ["홍주링", "홍옥비룡", "홍옥 캐비룡"], "seaweedRoll": ["노리링", "녹명닌자", "흑해 풍마"], "shrimpPasta": ["새토리", "토마토면", "새우면 권왕"], "shrimpRice": ["새우밥알", "웍돌이", "황금 웍대장"], "shrimpTempura": ["새우삐", "새우검객", "바삭 새우왕"], "soup": ["당구리", "당근수룡", "주홍 눈보라룡"], "soyRice": ["콩밥알", "새싹완두", "푸른콩 대장"], "spicyNoodles": ["장비비", "고추곤봉", "매운불 화염병"], "spinachEgg": ["시금찌", "시금셰프", "초록 잎새장"], "strawberryCake": ["베리슈", "베리뿔마", "딸기꽃 천마"], "strawberryCream": ["딸기몽", "크림베리", "생크림 공주"], "strawberryMilk": ["베리쥬", "딸기밀키", "딸기우유 선장"], "sushi": ["스시공", "스시쌍도", "대양 파도룡"], "sweetFritter": ["바삭마", "구마화술사", "자색 고구마왕"], "truffleBurger": ["트러번", "트러대검병", "흑향 버거왕"], "trufflePasta": ["송면문", "송로촉수", "검은숲 면크라켄"], "truffleRoast": ["송로링", "송로암흑병", "흑향 참철마"], "tteok": ["떡볶찌", "떡볶쌍검", "매운 떡장군"], "tunaRose": ["로즈핀", "로즈쌍검", "장미 쌍검어"], "weddingCake": ["웨딩벨", "웨딩사제", "순백 크림퀸"], "kimchiCheeseRamen": ["치라홍", "치즈화룡", "용암 면룡왕"], "ex40": ["로제핀", "파이불새", "황금결 연어봉"], "grapePunch": ["포도콩", "포도익호", "자줏빛 포도왕"], "fruitSmoothie": ["밀키귤", "과즙기린", "무지개 밀키린"], "seaRamen": ["해면몽", "해물파룡", "푸른 면해룡"], "garlicChicken": ["코코아", "갈릭불새", "불마늘 흑봉"]});// 12/14 그림-이름 대조(Gemini) 교체
+const foodNamesR10=Object.freeze({"abaloneMoon": ["자개콩", "전복여우", "달빛 자개여우"], "abalonePorridge": ["자개미", "자개바드", "자개죽 명인"], "bananaMilk": ["바나몽", "바나원숭", "바나나 풍차왕"], "berryMuffin": ["블루팡", "베리래빗", "블루베리 궁수"], "bibimbap": ["비빔콩", "비빔주술사", "오색 천뢰술사"], "bisqueRamen": ["비스룡", "비스화룡", "홍해 멸염룡"], "blackRisotto": ["흑송돈", "흑송돌격저", "흑립 대지저"], "blini": ["펄리호", "백진주범", "흑진 유성호"], "bouillabaisse": ["부야링", "부야풍술사", "대해 용왕"], "burger": ["버거삐", "버거뒤집개", "강철번 철권왕"], "cabbagePancake": ["배추링", "배추가드", "겹잎 배추왕"], "caviarCanape": ["캐비삐", "캐비석궁수", "진주 천궁수"], "cheese": ["치알몽", "치알망치", "황금알 철퇴수"], "cheeseKimchiRice": ["치볶이", "치즈철판", "노릇 철판장"], "cheeseToast": ["치즈룡", "치즈비룡", "황금 치즈룡"], "chickenRice": ["닭밥콩", "꼬치볼", "숯불 닭밥대장"], "chiliEgg": ["홍란이", "홍란펀치", "불맛 노른왕"], "coffeeLatte": ["라테퐁", "라테덕", "카페 거품왕"], "cornButter": ["콘꾸미", "옥수포수", "버터콘 대장"], "creamCake": ["크레미", "크림뭉게", "구름 크림왕"], "cucumberRoll": ["오롤이", "김롤펀치", "초록 김롤왕"], "curryStew": ["카리팟", "사막황금병", "황사 철갑병"], "eggRamen": ["노른별", "노른창수", "새벽별 면창왕"], "ex03": ["치떡콩", "치즈화염창", "백열 불꽃장창"], "ex04": ["불꼬미", "불침어", "홍련 창가시어"], "ex05": ["토달몽", "토달두꺼비", "여명 화염두꺼비"], "ex06": ["캐롯팬", "메이플팬", "당근꿀 탑장"], "ex07": ["밀키퐁", "밀크카레", "밀크 카레왕"], "ex08": ["치주미", "치즈창병", "황금 누룽기사"], "ex09": ["뿌리전콩", "루트디스크", "바삭 원반왕"], "ex10": ["비빔홍", "홍면투사", "불면발 대장"], "ex11": ["토마올", "토마보울", "홍탕 요리장"], "ex12": ["설모찌", "모찌곰", "우유 찹쌀곰"], "ex15": ["카레토", "토스트맨", "황금빵 권왕"], "ex16": ["치즈짝", "크래커듀오", "바삭 쌍봉군"], "ex18": ["루티아", "뿌리거북", "뿌리숲 현무"], "ex19": ["꼬치콩", "쌍떡탄", "불꼬치 형제"], "ex20": ["당토링", "샐러토끼", "당근꽃 바니"], "ex21": ["노리연", "연어김돌", "밤바다 김장군"], "ex22": ["연크밍", "크림사자", "연어빛 천익왕"], "ex25": ["치연이", "연어치즈볼", "노릇살 대장"], "ex26": ["연알이", "스시펀치", "황금알 초밥왕"], "ex27": ["캐달이", "캐달백호", "별알 성호"], "ex32": ["송오미", "송로오믈렛", "트러플 포근왕"], "ex33": ["송로비", "송로백호", "숯불 송로호"], "ex34": ["송크밍", "송로방울", "흑송로 마스터"], "ex35": ["송피찌", "송로피자", "화덕 치즈왕"], "ex36": ["송떡몽", "송로해태", "먹구름 떡해태"], "ex38": ["송캐비", "진주펀치", "흑진주 탑장"], "ex42": ["퐁치즈", "멜팅치즈", "황금 퐁듀왕"], "ex44": ["산솥몽", "산해숟가락", "산해 가마왕"], "ex45": ["별연콩", "연어구미", "별연어 구미호"], "ex46": ["묵룡이", "묵염비룡", "흑야 멸룡왕"], "ex47": ["해태밍", "백옥해태", "서광 해태"], "ex48": ["오색링", "오색용장", "오색 만찬룡"], "flatbread": ["납작이", "납작구르기", "바삭 밀망치"], "foieOpera": ["오페그리", "황금익수", "밤하늘 익왕"], "friedEgg": ["에그링", "백금익조", "골든에그 비조"], "garlicBread": ["바게링", "바게봉술사", "마늘빵 해머"], "garlicPork": ["갈릭돈", "직화돈육", "불향 갈릭왕"], "grilledFish": ["피쉬링", "마린 피셔", "파도 지느러미"], "grilledTteok": ["떡보끼", "쌍검떡귀", "화염 떡도깨비"], "hallabongMilk": ["한라몽", "한라새", "귤빛 노을새"], "herbMushroom": ["허브송", "버섯모자", "잎새 버섯장"], "honeyRiceCake": ["꿀떡콩", "꿀날개룡", "황금 꿀떡룡"], "kimbap": ["노리룡", "노리해룡", "청해 김해룡"], "kimchiPancake": ["김전이", "부침펀치", "불향 부침왕"], "kimchiRice": ["깍두리", "깍두철퇴", "홍련 솥전사"], "kimchiStew": ["돈탕링", "김치냄비", "홍탕 폭주왕"], "lemonFish": ["레몬핀", "레몬피셔", "황금꼬리 왕"], "melonPunch": ["수박잉", "멜론볼", "한여름 수박장"], "mixedJuice": ["주시팝", "시트러스", "과즙 팝스타"], "mushroomPasta": ["양송링", "버섯면돌", "황금송이 셰프"], "mushroomRisotto": ["양송솥", "버섯쌀알", "향긋 솥셰프"], "mushroomSoup": ["숲그릇", "버섯바게트", "고소한 숲셰프"], "octopusRice": ["문어볼", "문어삼지창", "가마솥 문어왕"], "omelet": ["오므몽", "오므방패병", "황금 익갑병"], "onion": ["어니수", "양파펀치", "황금 양파왕"], "pancake": ["팬케콩", "팬케상인", "꿀빛 팬케왕"], "pantry18": ["면사리", "면봉술사", "꼬불면 대장"], "pantry19": ["김잎이", "김치칼잡이", "홍잎 김치장"], "pantry20": ["돼지콩", "삼겹포크", "불판 포크왕"], "pantry21": ["꼬꼬탄", "닭칼잡이", "불꽃 닭장군"], "pantry22": ["감자링", "통감자수", "불가마 감자왕"], "pantry23": ["오렌찌", "오렌지검사", "감귤 검객"], "pantry24": ["슈림피", "해류창수", "홍각 해왕"], "pantry26": ["사과삐", "사과국자", "홍옥 셰프"], "pantry28": ["대파찌", "대파봉술사", "푸른 대파왕"], "pantry29": ["마늘몽", "마늘해머", "은빛 마늘왕"], "pasta": ["토면문", "토마촉수", "적광 면문어"], "peachCream": ["복숭이", "복숭크림", "도화 크림요정"], "peanutRice": ["땅콩링", "땅콩상인", "땅콩 보물왕"], "pepperRice": ["파프삐", "파프철퇴", "오색 볶음대장"], "pizza": ["피자링", "화덕도끼병", "홍염 화덕령"], "porcini": ["포르랑", "포르독아", "황림 포자랑"], "porkDumpling": ["만두돈", "포동만두", "한입 만두왕"], "porkKimchiRice": ["돈치몽", "김치꿀꿀", "불판 돼지왕"], "potatoCurry": ["포테곰", "감자망치", "황금 감자곰"], "potatoSoup": ["포타링", "포타보울", "햇살 수프왕"], "pudding": ["푸딩사", "카라멜사자", "황금당 사자왕"], "pumpkinSoup": ["펌키", "통호박", "호박등 대장"], "ramen": ["라멘링", "면창병", "염면 대장군"], "riceBowl": ["솥동이", "솥창수", "풍년 돌솥왕"], "ricecake": ["떡국사", "백설사자", "새해 백사왕"], "risotto": ["치쌀콩", "버섯주술사", "황금늪 포자술사"], "rootRoast": ["뿌리몽", "뿌리세이지", "숲속 뿌리왕"], "salmonGrill": ["살모링", "빙해해마", "설빙 엄니해마"], "salmonSushi": ["연초상", "연어검상", "북해 비늘상어"], "scallionPancake": ["파라온", "파잎창수", "녹풍 대선인"], "scallionRamen": ["대파둥", "송송라멘", "대파향 면왕"], "scarletPearl": ["홍주링", "홍옥비룡", "홍옥 캐비룡"], "seaweedRoll": ["노리링", "녹명닌자", "흑해 풍마"], "shrimpPasta": ["새토리", "토마토면", "새우면 권왕"], "shrimpRice": ["새우밥알", "웍돌이", "황금 웍대장"], "shrimpTempura": ["새우삐", "새우검객", "바삭 새우왕"], "soup": ["당구리", "당근수룡", "주홍 눈보라룡"], "soyRice": ["콩알몽", "콩지팡이", "흑콩 왕관술사"], "spicyNoodles": ["장비비", "고추곤봉", "매운불 화염병"], "spinachEgg": ["시금찌", "시금셰프", "초록 잎새장"], "strawberryCake": ["베리슈", "베리뿔마", "딸기꽃 천마"], "strawberryCream": ["딸기몽", "크림베리", "생크림 공주"], "strawberryMilk": ["베리쥬", "딸기밀키", "딸기우유 선장"], "sushi": ["스시공", "스시쌍도", "대양 파도룡"], "sweetFritter": ["바삭마", "구마화술사", "자색 고구마왕"], "truffleBurger": ["트러번", "트러대검병", "흑향 버거왕"], "trufflePasta": ["송면문", "송로촉수", "검은숲 면크라켄"], "truffleRoast": ["송로링", "송로암흑병", "흑향 참철마"], "tteok": ["떡볶찌", "떡볶쌍검", "매운 떡장군"], "tunaRose": ["로즈핀", "로즈쌍검", "장미 쌍검어"], "weddingCake": ["웨딩벨", "웨딩사제", "순백 크림퀸"], "kimchiCheeseRamen": ["치라홍", "치즈화룡", "용암 면룡왕"], "ex40": ["로제핀", "파이불새", "황금결 연어봉"], "grapePunch": ["포도콩", "포도익호", "자줏빛 포도왕"], "fruitSmoothie": ["밀키귤", "과즙기린", "무지개 밀키린"], "seaRamen": ["해면몽", "해물파룡", "푸른 면해룡"], "garlicChicken": ["코코아", "갈릭불새", "불마늘 흑봉"], "chickenCurry": ["카리꼬", "치킨철퇴", "황금 카레봉황"], "chickenPotatoCurry": ["포테멍", "감자철퇴", "황금 감자룡"], "duckRice": ["덕밥이", "오리창병", "훈제 날개장군"], "ex24": ["연어롱", "연어창룡", "노을 카레룡"]});// 12/14 그림-이름 대조(Gemini) 교체
 function foodMonsterName(id,grade=1){
  const names=foodNamesR10[id]||foodNamesR05[id]||foodMonsterNames[id]||unitNameForms[id];
  return names?names[grade>=6?2:grade>=3?1:0]:dish(id).name;
@@ -245,7 +245,6 @@ const reusedFoodArt=Object.freeze({
  ex36:"art/reuse/us_u42-01.webp",
  ex46:"art/reuse/us_u43-01.webp",
  ex40:"art/reuse/us_u44-01.webp",
- octopusRice:"art/reuse/us_u45-01.webp",
  abaloneMoon:"art/reuse/us_u51-01.webp",
  ex47:"art/reuse/us_u53-01.webp",
  ex18:"art/reuse/us_u55-01.webp",
@@ -262,6 +261,7 @@ const reusedFoodArt=Object.freeze({
 // Temporary hold only. Install art/arena/<id>.webp (1 x 3) and
 // change that ID to false. No save migration or pool edits are needed.
 const artHold=Object.freeze({
+ octopusRice:false,
  abaloneGarlic:true,
  abalonePorridge:true,
  abaloneRamen:true,
@@ -276,9 +276,9 @@ const artHold=Object.freeze({
  cheeseKimchiRice:true,
  cheesePotato:true,
  cheeseRamen:true,
- chickenCurry:true,
- chickenPotatoCurry:true,
- chickenRice:true,
+ chickenCurry:false,
+ chickenPotatoCurry:false,
+ chickenRice:false,
  chiliEgg:true,
  clamNoodles:true,
  coffeeLatte:true,
@@ -287,13 +287,13 @@ const artHold=Object.freeze({
  crabSoup:true,
  creamCake:true,
  cucumberRoll:true,
- duckRice:true,
+ duckRice:false,
  eggKimchiRice:true,
  eggRamen:true,
  eggplantRice:true,
  ex06:true,
  ex07:true,
- ex08:true,
+ ex08:false,
  ex09:true,
  ex10:true,
  ex11:true,
@@ -307,7 +307,7 @@ const artHold=Object.freeze({
  ex20:true,
  ex21:true,
  ex23:true,
- ex24:true,
+ ex24:false,
  ex25:true,
  ex26:true,
  ex28:true,
@@ -320,7 +320,7 @@ const artHold=Object.freeze({
  ex41:true,
  ex42:true,
  ex43:true,
- ex44:true,
+ ex44:false,
  garlicBread:true,
  garlicPork:true,
  garlicShrimp:true,
@@ -358,7 +358,7 @@ const artHold=Object.freeze({
  porkGukbap:true,
  porkKimchiRice:true,
  porkRamen:true,
- potatoCurry:true,
+ potatoCurry:false,
  potatoSoup:true,
  pumpkinSoup:true,
  scallionRamen:true,
@@ -369,7 +369,7 @@ const artHold=Object.freeze({
  shrimpRice:true,
  shrimpSushi:true,
  shrimpTempura:true,
- soyRice:true,
+ soyRice:false,
  spinachEgg:true,
  squidFry:true,
  strawberryCream:true,
@@ -504,7 +504,7 @@ function summonedArt(r,grade){
  return '<span class="piece dishArt cookedActor form'+form+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(actor-'+f.sheet+form+'.webp);background-repeat:no-repeat;background-size:'+f.n*100+'% '+f.n*100+'%;background-position:'+f.x+'% '+f.y+'%"></span>';
 }
 function summonPreview(r,grade){
- if(Object.hasOwn(reusedFoodArt,r.id))return '<div class="summonPreview"><span>'+summonedArt(r,grade)+'<small>★'+grade+' '+foodMonsterName(r.id,grade)+'</small></span></div>';
+ if(artHold[r.id]===false||Object.hasOwn(reusedFoodArt,r.id))return '<div class="summonPreview"><span>'+summonedArt(r,grade)+'<small>★'+grade+' '+foodMonsterName(r.id,grade)+'</small></span></div>';
  if(!r.season&&dishArt(r).includes('recipeIngredientPreview'))return '<div class="summonPreview"><span>'+dishArt(r)+'<small>재료 미리보기</small></span></div>';
  if(!r.season&&!actorFrames.has(r.id)&&!Object.hasOwn(foodEvolutionR05,r.id)&&!Object.hasOwn(foodEvolutionHQ07,r.id)&&!Object.hasOwn(foodEvolutionSolo,r.id)&&!Object.hasOwn(foodEvolutionFrames,r.id)){
   const preview=dishArt(r);

@@ -66,6 +66,10 @@ PROBE=r"""table=>{
   for(const g of [1,2,3,4,5,6,7,8,9])check(foodMonsterName(id,g)===meta.names[g<3?0:g<6?1:2],id+' names');
   if(foodArtPending(id))continue;
   const frames=[1,3,6,7].map(g=>key(summonedArt(r,g)));
+  if(meta.source==='arena-1214'){
+   check(foodResultId(id)===id&&!foodArtPending(id),'still held '+id);
+   for(const [j,g] of [1,3,6].entries())check(key(summonPreview(r,g))===frames[j],'preview '+id);
+  }
   check(frames[2]===frames[3],id+' final');
   if(id==='ex27')check(getComputedStyle(host.firstElementChild).clipPath.includes('22.4%'),'ex27 bleed');
   if(!r.sources&&id!=='hiddenTteok'){
@@ -120,6 +124,10 @@ def main(url):
     report=[]
     rows=[]
     for i,*frames,weapon in data['result']:
+        if table[i]['source']=='arena-1214':
+            path=f'art/arena/{i}.webp'
+            assert sheet(path).size==(384,1152) and frames==[f'{path}#1,3,0,{j}' for j in range(3)],i
+            assert not any(any(edges(cell(k))) for k in frames),i
         for k in frames:
             im=cell(k)
             bbox=im.getbbox()
@@ -150,7 +158,8 @@ def main(url):
         if i not in final:
             continue
         if 'artTier' in meta:
-            assert grade==meta['artTier'] and final[i].split('#')[0]=='art/reuse/'+row['원본'],i
+            folder='arena' if meta['source']=='arena-1214' else 'reuse'
+            assert grade==meta['artTier'] and final[i].split('#')[0]==f"art/{folder}/"+row['원본'],i
         roster.append([i,meta['names'][2],meta['recipe'],final[i],grade])
     roster.sort(key=lambda r:(rank.index(r[-1]),r[0]))
     write('roster_final.csv',['id','이름','레시피','그림 파일','등급 제안'],roster)

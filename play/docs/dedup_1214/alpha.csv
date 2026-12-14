@@ -8,8 +8,10 @@ ex02,"evo-hq-r08-ex02.webp#1,3,0,2",0,0,0,0
 ex03,"evo-hq-r08-ex03.webp#1,3,0,2",0,0,0,0
 ex04,"evo-hq-r08-ex04.webp#1,3,0,2",0,0,0,0
 ex05,"evo-hq-r08-ex05.webp#1,3,0,2",0,0,0,0
+ex08,"art/arena/ex08.webp#1,3,0,2",0,0,0,0
 ex18,"art/reuse/us_u55-01.webp#1,1,0,0",0,0,0,0
 ex22,"art/reuse/us_u56-01.webp#1,1,0,0",0,0,0,0
+ex24,"art/arena/ex24.webp#1,3,0,2",0,0,0,0
 ex27,"evo-hq-r08-ex27.webp#1,3,0,2",0,0,0,0
 ex29,"evo-hq-r08-ex29.webp#1,3,0,2",0,0,0,0
 ex30,"evo-hq-r08-ex30.webp#1,3,0,2",0,0,0,0
@@ -17,6 +19,7 @@ ex31,"evo-hq-r08-ex31.webp#1,3,0,2",0,0,0,0
 ex33,"art/reuse/us_u61-01.webp#1,1,0,0",0,0,0,0
 ex36,"art/reuse/us_u42-01.webp#1,1,0,0",0,0,0,0
 ex40,"art/reuse/us_u44-01.webp#1,1,0,0",0,0,0,0
+ex44,"art/arena/ex44.webp#1,3,0,2",0,0,0,0
 ex45,"art/reuse/us_u41-01.webp#1,1,0,0",0,0,0,0
 ex46,"art/reuse/us_u43-01.webp#1,1,0,0",0,0,0,0
 ex47,"art/reuse/us_u53-01.webp#1,1,0,0",0,0,0,0
@@ -26,9 +29,15 @@ kimchiRamen,"evo-hq-r08-kimchiRamen.webp#1,3,0,2",0,0,0,0
 kimchiCheeseRamen,"art/reuse/us_u23-01.webp#1,1,0,0",0,0,0,0
 kimchiRice,"evo-hq-r08-kimchiRice.webp#1,3,0,2",0,0,0,0
 garlicChicken,"art/reuse/us_u65-01.webp#1,1,0,0",0,0,0,0
+chickenRice,"art/arena/chickenRice.webp#1,3,0,2",0,0,0,0
+chickenCurry,"art/arena/chickenCurry.webp#1,3,0,2",0,0,0,0
+potatoCurry,"art/arena/potatoCurry.webp#1,3,0,2",0,0,0,0
+chickenPotatoCurry,"art/arena/chickenPotatoCurry.webp#1,3,0,2",0,0,0,0
 fruitSmoothie,"art/reuse/us_u58-01.webp#1,1,0,0",0,0,0,0
 scallionPancake,"evo-hq-r08-scallionPancake.webp#1,3,0,2",0,0,0,0
-octopusRice,"art/reuse/us_u45-01.webp#1,1,0,0",0,0,0,0
+soyRice,"art/arena/soyRice.webp#1,3,0,2",0,0,0,0
+duckRice,"art/arena/duckRice.webp#1,3,0,2",0,0,0,0
+octopusRice,"art/arena/octopusRice.webp#1,3,0,2",0,0,0,0
 honeyRiceCake,"art/reuse/us_u62-01.webp#1,1,0,0",0,0,0,0
 grapePunch,"art/reuse/us_u57-01.webp#1,1,0,0",0,0,0,0
 seaRamen,"art/reuse/us_u59-01.webp#1,1,0,0",0,0,0,0

@@ -123,13 +123,15 @@
   "recipe": "치즈 주먹밥",
   "names": [
    "치주미",
-   "치즈알밥",
-   "황금 치즈밥"
+   "치즈창병",
+   "황금 누룽기사"
   ],
-  "source": "dedup-1214",
+  "source": "arena-1214",
   "ballot": 11,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artTier": "희귀",
+  "artStory": "치즈를 두른 삼각 주먹밥이 구운 누룽지 방패를 든다"
  },
  "ex09": {
   "recipe": "뿌리 채소전",
@@ -318,14 +320,16 @@
  "ex24": {
   "recipe": "연어 카레",
   "names": [
-   "연카롱",
-   "연카철퇴",
-   "사막 비늘왕"
+   "연어롱",
+   "연어창룡",
+   "노을 카레룡"
   ],
-  "source": "vote",
+  "source": "arena-1214",
   "ballot": 27,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artTier": "전설",
+  "artStory": "연어 지느러미와 주황빛 비늘을 가진 용이 카레 불꽃을 휘감는다"
  },
  "ex25": {
   "recipe": "연어 치즈구이",
@@ -565,13 +569,15 @@
   "recipe": "산해진미 솥밥",
   "names": [
    "산솥몽",
-   "산솥대장",
+   "산해숟가락",
    "산해 가마왕"
   ],
-  "source": "dedup-1214",
+  "source": "arena-1214",
   "ballot": 47,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artTier": "희귀",
+  "artStory": "산과 바다의 재료를 품은 무쇠솥에 버섯 어깨갑옷이 돋는다"
  },
  "ex45": {
   "recipe": "별빛 궁전 연어 정찬",
@@ -825,50 +831,58 @@
  "chickenRice": {
   "recipe": "닭고기 덮밥",
   "names": [
-   "꼬꼬미",
-   "꼬꼬주걱",
-   "오색 덮밥장"
+   "닭밥콩",
+   "꼬치볼",
+   "숯불 닭밥대장"
   ],
-  "source": "dedup-1214",
+  "source": "arena-1214",
   "ballot": 68,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artTier": "하급",
+  "artStory": "닭꼬치를 휘두르는 덮밥 그릇에 직화 닭고기가 쌓인다"
  },
  "chickenCurry": {
   "recipe": "치킨 카레",
   "names": [
    "카리꼬",
-   "카리부리",
-   "황사 강철추"
+   "치킨철퇴",
+   "황금 카레봉황"
   ],
-  "source": "vote",
+  "source": "arena-1214",
   "ballot": 69,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artTier": "영웅",
+  "artStory": "카레빛 깃털과 닭다리 철퇴를 지닌 병아리가 봉황으로 자란다"
  },
  "potatoCurry": {
   "recipe": "감자 카레",
   "names": [
-   "감카미",
-   "감자카레볼",
-   "황금 카레장"
+   "포테곰",
+   "감자망치",
+   "황금 감자곰"
   ],
-  "source": "dedup-1214",
+  "source": "arena-1214",
   "ballot": 70,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artTier": "영웅",
+  "artStory": "감자 갑옷을 입은 곰의 등에서 황금 카레가 흐른다"
  },
  "chickenPotatoCurry": {
   "recipe": "치킨 감자 카레",
   "names": [
-   "포테꼬",
-   "포테해머",
-   "금빛 지진왕"
+   "포테멍",
+   "감자철퇴",
+   "황금 감자룡"
   ],
-  "source": "vote",
+  "source": "arena-1214",
   "ballot": 71,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artTier": "전설",
+  "artStory": "감자 갑옷을 두른 강아지가 날개를 펼친 황금 용으로 자란다"
  },
  "potatoSoup": {
   "recipe": "감자수프",
@@ -1139,14 +1153,16 @@
  "soyRice": {
   "recipe": "콩밥",
   "names": [
-   "콩밥알",
-   "새싹완두",
-   "푸른콩 대장"
+   "콩알몽",
+   "콩지팡이",
+   "흑콩 왕관술사"
   ],
-  "source": "dedup-1214",
+  "source": "arena-1214",
   "ballot": 94,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artTier": "희귀",
+  "artStory": "검은콩이 보랏빛 왕관과 어깨 장식으로 자란다"
  },
  "cornSoup": {
   "recipe": "옥수수 수프",
@@ -1319,14 +1335,16 @@
  "duckRice": {
   "recipe": "오리덮밥",
   "names": [
-   "오리몽",
-   "깃털법사",
-   "비취 날개령"
+   "덕밥이",
+   "오리창병",
+   "훈제 날개장군"
   ],
-  "source": "vote",
+  "source": "arena-1214",
   "ballot": 109,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artTier": "영웅",
+  "artStory": "훈제 오리 껍질이 날개 갑옷으로 펼쳐진다"
  },
  "lambOnion": {
   "recipe": "양고기 양파꼬치",
@@ -1368,14 +1386,14 @@
   "recipe": "문어솥밥",
   "names": [
    "문어볼",
-   "솥문어",
-   "심해 솥문어왕"
+   "문어삼지창",
+   "가마솥 문어왕"
   ],
-  "source": "dedup-1214",
+  "source": "arena-1214",
   "ballot": 113,
   "votes": "BAA",
   "winner": "A",
-  "artStory": "솥밥의 김으로 여덟 촉수를 감싼다",
+  "artStory": "문어가 솥뚜껑 왕관을 쓰고 여덟 팔을 펼친다",
   "artTier": "영웅"
  },
  "crabSoup": {

@@ -8,8 +8,10 @@ ex02,"evo-hq-r08-ex02.webp#1,3,0,0","evo-hq-r08-ex02.webp#1,3,0,1","evo-hq-r08-e
 ex03,"evo-hq-r08-ex03.webp#1,3,0,0","evo-hq-r08-ex03.webp#1,3,0,1","evo-hq-r08-ex03.webp#1,3,0,2",spear
 ex04,"evo-hq-r08-ex04.webp#1,3,0,0","evo-hq-r08-ex04.webp#1,3,0,1","evo-hq-r08-ex04.webp#1,3,0,2",dart
 ex05,"evo-hq-r08-ex05.webp#1,3,0,0","evo-hq-r08-ex05.webp#1,3,0,1","evo-hq-r08-ex05.webp#1,3,0,2",blunt
+ex08,"art/arena/ex08.webp#1,3,0,0","art/arena/ex08.webp#1,3,0,1","art/arena/ex08.webp#1,3,0,2",magic
 ex18,"art/reuse/us_u55-01.webp#1,1,0,0","art/reuse/us_u55-01.webp#1,1,0,0","art/reuse/us_u55-01.webp#1,1,0,0",magic
 ex22,"art/reuse/us_u56-01.webp#1,1,0,0","art/reuse/us_u56-01.webp#1,1,0,0","art/reuse/us_u56-01.webp#1,1,0,0",magic
+ex24,"art/arena/ex24.webp#1,3,0,0","art/arena/ex24.webp#1,3,0,1","art/arena/ex24.webp#1,3,0,2",blunt
 ex27,"evo-hq-r08-ex27.webp#1,3,0,0","evo-hq-r08-ex27.webp#1,3,0,1","evo-hq-r08-ex27.webp#1,3,0,2",magic
 ex29,"evo-hq-r08-ex29.webp#1,3,0,0","evo-hq-r08-ex29.webp#1,3,0,1","evo-hq-r08-ex29.webp#1,3,0,2",magic
 ex30,"evo-hq-r08-ex30.webp#1,3,0,0","evo-hq-r08-ex30.webp#1,3,0,1","evo-hq-r08-ex30.webp#1,3,0,2",magic
@@ -17,6 +19,7 @@ ex31,"evo-hq-r08-ex31.webp#1,3,0,0","evo-hq-r08-ex31.webp#1,3,0,1","evo-hq-r08-e
 ex33,"art/reuse/us_u61-01.webp#1,1,0,0","art/reuse/us_u61-01.webp#1,1,0,0","art/reuse/us_u61-01.webp#1,1,0,0",sword
 ex36,"art/reuse/us_u42-01.webp#1,1,0,0","art/reuse/us_u42-01.webp#1,1,0,0","art/reuse/us_u42-01.webp#1,1,0,0",twin
 ex40,"art/reuse/us_u44-01.webp#1,1,0,0","art/reuse/us_u44-01.webp#1,1,0,0","art/reuse/us_u44-01.webp#1,1,0,0",magic
+ex44,"art/arena/ex44.webp#1,3,0,0","art/arena/ex44.webp#1,3,0,1","art/arena/ex44.webp#1,3,0,2",magic
 ex45,"art/reuse/us_u41-01.webp#1,1,0,0","art/reuse/us_u41-01.webp#1,1,0,0","art/reuse/us_u41-01.webp#1,1,0,0",sword
 ex46,"art/reuse/us_u43-01.webp#1,1,0,0","art/reuse/us_u43-01.webp#1,1,0,0","art/reuse/us_u43-01.webp#1,1,0,0",breath
 ex47,"art/reuse/us_u53-01.webp#1,1,0,0","art/reuse/us_u53-01.webp#1,1,0,0","art/reuse/us_u53-01.webp#1,1,0,0",charge
@@ -26,9 +29,15 @@ kimchiRamen,"evo-hq-r08-kimchiRamen.webp#1,3,0,0","evo-hq-r08-kimchiRamen.webp#1
 kimchiCheeseRamen,"art/reuse/us_u23-01.webp#1,1,0,0","art/reuse/us_u23-01.webp#1,1,0,0","art/reuse/us_u23-01.webp#1,1,0,0",spear
 kimchiRice,"evo-hq-r08-kimchiRice.webp#1,3,0,0","evo-hq-r08-kimchiRice.webp#1,3,0,1","evo-hq-r08-kimchiRice.webp#1,3,0,2",blunt
 garlicChicken,"art/reuse/us_u65-01.webp#1,1,0,0","art/reuse/us_u65-01.webp#1,1,0,0","art/reuse/us_u65-01.webp#1,1,0,0",fist
+chickenRice,"art/arena/chickenRice.webp#1,3,0,0","art/arena/chickenRice.webp#1,3,0,1","art/arena/chickenRice.webp#1,3,0,2",magic
+chickenCurry,"art/arena/chickenCurry.webp#1,3,0,0","art/arena/chickenCurry.webp#1,3,0,1","art/arena/chickenCurry.webp#1,3,0,2",blunt
+potatoCurry,"art/arena/potatoCurry.webp#1,3,0,0","art/arena/potatoCurry.webp#1,3,0,1","art/arena/potatoCurry.webp#1,3,0,2",blunt
+chickenPotatoCurry,"art/arena/chickenPotatoCurry.webp#1,3,0,0","art/arena/chickenPotatoCurry.webp#1,3,0,1","art/arena/chickenPotatoCurry.webp#1,3,0,2",blunt
 fruitSmoothie,"art/reuse/us_u58-01.webp#1,1,0,0","art/reuse/us_u58-01.webp#1,1,0,0","art/reuse/us_u58-01.webp#1,1,0,0",magic
 scallionPancake,"evo-hq-r08-scallionPancake.webp#1,3,0,0","evo-hq-r08-scallionPancake.webp#1,3,0,1","evo-hq-r08-scallionPancake.webp#1,3,0,2",magic
-octopusRice,"art/reuse/us_u45-01.webp#1,1,0,0","art/reuse/us_u45-01.webp#1,1,0,0","art/reuse/us_u45-01.webp#1,1,0,0",magic
+soyRice,"art/arena/soyRice.webp#1,3,0,0","art/arena/soyRice.webp#1,3,0,1","art/arena/soyRice.webp#1,3,0,2",magic
+duckRice,"art/arena/duckRice.webp#1,3,0,0","art/arena/duckRice.webp#1,3,0,1","art/arena/duckRice.webp#1,3,0,2",magic
+octopusRice,"art/arena/octopusRice.webp#1,3,0,0","art/arena/octopusRice.webp#1,3,0,1","art/arena/octopusRice.webp#1,3,0,2",magic
 honeyRiceCake,"art/reuse/us_u62-01.webp#1,1,0,0","art/reuse/us_u62-01.webp#1,1,0,0","art/reuse/us_u62-01.webp#1,1,0,0",magic
 grapePunch,"art/reuse/us_u57-01.webp#1,1,0,0","art/reuse/us_u57-01.webp#1,1,0,0","art/reuse/us_u57-01.webp#1,1,0,0",magic
 seaRamen,"art/reuse/us_u59-01.webp#1,1,0,0","art/reuse/us_u59-01.webp#1,1,0,0","art/reuse/us_u59-01.webp#1,1,0,0",spear
