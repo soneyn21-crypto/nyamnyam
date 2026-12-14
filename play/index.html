@@ -3934,6 +3934,8 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
   const before=goal?progress(hand):0;
   const guardian=battleGoal(s),currentSources=exchangeGoalSources(s,guardian,hand);
   const recipesBefore=exchangeRecipeMap(s,hand);
+  // 12/14 대표 '추천은 제일 강해지는 것': 추천과 같은 기준(소환·합성 후 전장 전력)으로 모든 후보를 재고 그 순서로 정렬
+  const exTargets=exchangeTargets(s),exMemo=new Map(),powerOf=h=>strongestExchangeDish(s,h,exTargets,exMemo)?.utility||0,basePower=powerOf(hand);
   const choices=[],rankOrder=new Map();
   M.forEach((x,j)=>{
    if(j===old||!marketAllows(s,j)||(!isWild&&VALUE[j]>exchangeCap(s,selectedMethod)))return;
@@ -3943,8 +3945,9 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
    const note=lost?' · 목표 G2 재료 잃음':
     sources.length?' · '+guardian.name+' G2 재료':'';
    // 12/14 대표 '교환 창도 직관적이어야': 결과를 잘리지 않는 칩(족보·등급·공격)으로, 지금보다 좋아지면 ▲ 표시
+   const power=powerOf(next);
    const resultKey=rankKey(next),up=handPower[resultKey]>handPower[original],same=handPower[resultKey]===handPower[original];
-   const delta='<small class="exRes'+(up?' up':same?' same':' down')+'"><b class="exRank">'+(up?'▲ ':'')+handLabel(next)+'</b>'+handMeter(resultKey)+'<span class="exChip">G'+RANK_GRADE[resultKey]+'</span><span class="exChip atk">공격 '+tradeBonus(s,next)+'</span>'+(goal?'<span class="exChip">목표 '+progress(next)+'/'+required.length+'</span>':'')+(note?'<span class="exChip warn">'+note.replace(/^ · /,'')+'</span>':'')+'</small>';
+   const delta='<small class="exRes'+(up?' up':same?' same':' down')+'"><b class="exRank">'+(up?'▲ ':'')+handLabel(next)+'</b>'+handMeter(resultKey)+'<span class="exChip">G'+RANK_GRADE[resultKey]+'</span><span class="exChip atk">공격 '+tradeBonus(s,next)+'</span>'+(power>basePower?'<span class="exChip atk">전력 +'+Math.max(1,Math.round((power/(basePower||1)-1)*100))+'%</span>':'')+(goal?'<span class="exChip">목표 '+progress(next)+'/'+required.length+'</span>':'')+(note?'<span class="exChip warn">'+note.replace(/^ · /,'')+'</span>':'')+'</small>';
    const recommended=slot===preferredSlot&&j===recommendedMaterial;
    const changes=exchangeRecipeDelta(recipesBefore,exchangeRecipeMap(s,next),hand,next);
    const choice=[(recommended?'<i class="exRecBadge">추천</i>':'')+'<span class="exHead">'+ingredientArt(j)+' '+x[0]+'</span>'+delta+changes,()=>{
@@ -3956,7 +3959,7 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
      if(pick)exchangePicks.set(hand,pick.r.id);
     }
     activeRecipe=null;close();revealHand(original);log('재료 교체 완료')
-   },'exchangeChoice'+(recommended?' exchangeGuideChoice':'')];choices.push(choice);rankOrder.set(choice,rankStrength(rankKey(next))+(preferGoal&&goal&&progress(next)===required.length?1000:0)+(recommended&&guardian?100:recommended?.001:0));
+   },'exchangeChoice'+(recommended?' exchangeGuideChoice':'')];choices.push(choice);rankOrder.set(choice,power*1e3+rankStrength(rankKey(next))+(preferGoal&&goal&&progress(next)===required.length?1e12:0)+(recommended?1e-3:0));
   });
   if(!tutorialActive)choices.sort((a,b)=>rankOrder.get(b)-rankOrder.get(a));
   dialog((slot+1)+'번 '+M[old][0]+' 교환 · '+(selectedMethod||isWild?price():(exchangeCost(s,0)*100)+'G'),'<p class="exNow"><span>지금 '+handLabel(hand)+' · 공격 '+tradeBonus(s,hand)+handMeter(original)+'</span><b>바꿀 재료를 누르면 바로 교환</b></p>'+(goal?'<p>목표 '+goal.name+' · 재료 충족 수 (전장 배치와 별개)</p>':'')+'<nav class="exchangeNav"></nav>',choices);
