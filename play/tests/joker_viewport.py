@@ -18,6 +18,7 @@ with sync_playwright() as pw:
     page.add_init_script("""window.stdTurnInTest=true;
       window.fullRequests=0;Element.prototype.requestFullscreen=async()=>{window.fullRequests++};
       localStorage.setItem('nyamnyam.play.tutorial.v1','done');
+      localStorage.setItem('nyamnyam.play.tour.v1','done');
       localStorage.setItem('nyamnyam.play.story.v2','["opening:1"]');
       localStorage.setItem('nyamnyam.play.helper.v1','off')""")
     page.goto(sys.argv[1]+'?fx=1')
