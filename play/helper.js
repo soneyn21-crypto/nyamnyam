@@ -31,7 +31,7 @@
   if(!s||s.status!=='live')return;
   if(owner!==s){
    owner=s;seen=new Set();hide();
-   setTimeout(()=>say('hello',window.stdTurn?.on?.()?'소환 후 <b>전투 시작</b>을 눌러요.':'요리몬은 자동으로 공격해요.',s),1200);
+   setTimeout(()=>say('hello',window.stdTurn?.on?.()?'소환하면 다음 패가 자동으로 나와요.':'요리몬은 자동으로 공격해요.',s),1200);
    return;
   }
   try{if(modal||document.querySelector('dialog[open]')||paused)return}catch{}

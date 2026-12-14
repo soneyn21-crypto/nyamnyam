@@ -15,7 +15,6 @@
   let t=node.data,o=t;
   if(p.classList.contains('stdCost')&&/^\d+$/.test(t.trim()))t=f(t.trim())+'G';
   else if(p.id==='coins'&&/^\d+$/.test(t.trim()))t=f(t.trim());
-  else if(p.closest('#quickDraw')&&/·\s*\d+\s*$/.test(t))t=t.replace(/(·\s*)(\d+)(\s*)$/,(m,a,n,b)=>a+f(n)+'G'+b);
   else if(/코인/.test(t))t=conv(t,tight(p)||t.trim().length<=12);
   if(!(tight(p)||t.trim().length<=12)&&/\dG(?![\dA-Za-z])/.test(t))t=t.replace(/(\d[\d,]*)G(?![\dA-Za-z])/g,'$1 골드');
   if(t!==o)node.data=t;

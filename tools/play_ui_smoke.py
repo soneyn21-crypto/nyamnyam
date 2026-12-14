@@ -54,10 +54,11 @@ def check_screen(browser, w, h):
     skip = page.get_by_role('button', name='건너뛰기', exact=True)
     if skip.is_visible():
         skip.tap()
-    page.wait_for_selector('#quickDraw')
+    # 12/14: 재료 받기 버튼 삭제(자동 패) — 있으면 누르고 없으면 자동 지급을 기다림
     assert not page.is_visible('#liveBuildMarker')
-    check_targets(page, '#matchMenu, #quickDraw')
-    page.tap('#quickDraw')
+    if page.locator('#quickDraw:visible').count():
+        check_targets(page, '#matchMenu, #quickDraw')
+        page.tap('#quickDraw')
     page.wait_for_selector('#slots .ingredientName:visible')
     # Exercise the longest name without changing the hand or writing saved data.
     assert page.locator('#slots .ingredientName').evaluate_all('''labels => {

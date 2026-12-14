@@ -3,7 +3,7 @@
  'use strict';
  const INTRO='nyamnyam.play.intro.v1';
  const introCards=[
-  ['500 골드로 재료 5장 받기','적을 잡아 골드를 모아요.','food'],
+  ['요리몬을 소환해요','골드가 있으면 다음 패가 자동으로 나와요.','food'],
   ['같은 별끼리 자동 합성','같은 별 두 마리가 더 강해져요.','guardian'],
   ['보스를 막으면 승리!','8라운드까지 버텨요.','boss']
  ];
@@ -109,8 +109,8 @@
   }
   if(prep!==player||!prep||!window.stdTurn?.on())return;
   if(stdTurn.phase!=='prep'||ended){prep=null;return}
-  if(player.cooks)return document.querySelector('.turnBar button');
-  if(!player.hand)return $('quickDraw');
+  if(player.cooks)return $('turnStart');
+  if(!player.hand)return;
   if(!player.rankSeen)return $('summary');
   if(!player.exchanged)return document.querySelector('#pokerChaseActions .exchangeGuideLine')||$('exchange');
   return player.rerollCount?$('cook'):$('reroll');
@@ -144,12 +144,12 @@
   const blocked=busy();
   if(active&&$('tutorialGuide').hidden!==(!!blocked||ended))$('tutorialGuide').hidden=!!blocked||ended;
   const t=!blocked&&$('homeScreen').hidden&&actionable();
-  const waiting=t&&((t.matches('.slot,#reroll')&&performance.now()<reelLockUntil)||t.hasAttribute('data-hand-wait'));
+  const waiting=t&&((t.matches('.slot,#reroll,#cook,#exchange,.recipe')&&performance.now()<reelLockUntil)||t.hasAttribute('data-hand-wait'));
   const r=!waiting&&visibleRect(t);
   if(!r){if(!layer.hidden)setVis(false);return}
   const step=active?tutorialStep:-1;
   let text=active?$('tutorialText').textContent:
-   player.cooks?'전투 시작을 눌러요.':player.hand?'요리몬을 소환해요.':'재료 받기를 눌러요.';
+   '요리몬을 소환해요.';
   if(t.matches('.startFirstBattle'))text='1-1 실전을 시작해요.';
   if(t.matches('[data-practice-modal]')&&step===8)text=t.matches('.exchangeChoice')?
    (t.querySelector('.exHead')?.textContent.includes('당근')?'당근으로 교환해요.':'새 재료를 눌러요.'):'바꿀 재료를 눌러요.';
@@ -157,14 +157,14 @@
   if(t.matches('.exchangeGuideLine'))text='추천 교환을 눌러 봐요.';
   if(prep&&t.id==='exchange')text='재료 교환을 눌러요.';
   if(prep&&t.closest('#dialog'))text=t.matches('.exchangeChoice')?'새 재료를 눌러요.':'바꿀 재료를 눌러요.';
-  if(t.matches('.exchangeGuideChoice'))text='추천 재료를 눌러 교환해요.';
-  if(t.id==='quickDraw')text='재료 받기 레버를 누르거나 아래로 당겨요.';
-  if(t.id==='reroll')text='다시 돌리기 레버로 패를 바꿔요.';
+  if(t.matches('.exchangeGuideChoice'))text='추천 교환 · '+t.querySelector('.exHead').textContent.trim()+' 선택';
+  if(t.id==='turnStart')text=t.textContent+(t.textContent==='전투 시작'?'을':'를')+' 눌러요.';
+  if(t.id==='reroll')text='다시 돌리기를 눌러요.';
   if(t.id==='cook')text='소환을 눌러요.';
   const title=active&&!ended?$('tutorialStep').textContent:'첫 실전';
   if(caption.textContent!==title)caption.textContent=title;
   if(main.textContent!==text)main.textContent=text;
-  if(step===5){if(!quick.isConnected)bub.append(quick)}else quick.remove();
+  if(step===6){if(!quick.isConnected)bub.append(quick)}else quick.remove();
   setVis(true);
   const pad=3,box={x:r.x-pad,y:r.y-pad,w:r.width+2*pad,h:r.height+2*pad};
   for(const n of [hole,ring])Object.assign(n.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
@@ -187,6 +187,7 @@
  function resumeCoach(){
   cancelAnimationFrame(tracking);
   if(!document.hidden&&!document.documentElement.classList.contains('battleSleeping'))tracking=requestAnimationFrame(track);
+  else if(!touring)setVis(false);
  }
  addEventListener('nyambattlesleep',resumeCoach);
  resumeCoach();
@@ -272,7 +273,7 @@
    [()=>[...document.querySelectorAll('#heroPanel button')].find(b=>/출전/.test(b.textContent)),'출전','출전한 영웅은 다음 전투에 참여해요.']]],
   ['settings',()=>document.querySelector('#settingsSheet[open]'),[
    [q('#settingsSheet .stdVolRow'),'음악 크기','막대로 배경음악 크기를 조절해요.'],
-   [q('#autoStrategySettings legend'),'전투 도우미','자동 합성과 재료 받기를 설정해요.'],
+   [q('#autoStrategySettings legend'),'전투 도우미','자동 합성을 설정해요.'],
    [q('#settingsSheet #tutorialStart'),'다시 배우기','튜토리얼과 소개 카드를 다시 봐요.']]],
   ['missions',()=>document.querySelector('dialog.stdDaily[open] .msTabs'),[
    [q('dialog.stdDaily .msTabs'),'미션','빨간 점은 받을 보상이 있다는 뜻이에요.'],

@@ -16,8 +16,8 @@ with sync_playwright() as pw:
     ev=page.evaluate
     ev("""()=>{
      beginGame('solo');if(modal)close();playing=false;paused=false;
-     const s=player;s.board.fill(null);s.cooks=5;
-     ['gTiger','ramen','gJelly','gDragon','kimbap'].forEach((id,i)=>s.board[[1,9,10,5,19][i]]=makeUnit(dish(id),4,.99));
+     const s=player;s.board.fill(null);s.cooks=6;
+     ['gTiger','ramen','gJelly','gDragon','kimbap','gJelly'].forEach((id,i)=>s.board[[1,2,10,5,19,4][i]]=makeUnit(dish(id),4,.99));
      s.hand=[0,1,5,7,14];render();stdTurn.prepare(s);
     }""")
     ev("""()=>{
@@ -28,16 +28,28 @@ with sync_playwright() as pw:
        for(let i=0;i<21;i++){
         selected=i;player.board[i]=u;paintUnitRange();
         const b=$('rangeArea').getBBox();
+        const dy=n===3&&Math.floor(i/7)===1?2:1;
+        const inside=(x,y)=>Math.abs(x-i%7)<=n&&Math.abs(y-Math.floor(i/7))<=dy;
+        let tiles=0;
+        for(let y=-1;y<=3;y++)for(let x=-1;x<=7;x++)
+         if((x===-1||x===7||y===-1||y===3)&&inside(x,y))tiles++;
+        const box=rangeBox(i,n);
+        if(box.tiles!==tiles||box.vertical!==dy||box.ys.length!==2*dy+2)throw Error([i,n,tiles]);
         for(let k=0;k<512;k++){
          const d=(k+.37)/512,[x,y]=pos(d);
          const col=Math.floor((x-16)*7/68),row=Math.floor((y-18)*3/64);
-         const want=Math.max(Math.abs(col-i%7),Math.abs(row-Math.floor(i/7)))<=n;
+         const want=inside(col,row);
          const lit=x>=b.x&&x<b.x+b.width&&y>=b.y&&y<b.y+b.height;
          if(inUnitRange(i,u,{d})!==want||lit!==want)throw Error([i,n,k]);
         }
        }
       }
       player.board=saved;selected=-1;paintUnitRange();
+      // In the three innermost positions medium units cannot reach either horizontal lane.
+      const mixed=Array.from({length:21},(_,i)=>makeUnit(dish(i<3?'gJelly':'ramen'),4,0));
+      const plan=boardFormation.plan(mixed);
+      if(plan.some((u,i)=>!u||!rangeBox(i,unitRange(u)).tiles))throw Error('unreachable auto placement');
+      if(![9,10,11].every(i=>unitRange(plan[i])===3))throw Error('middle row assignment');
     }""")
     def snap(name):
         if len(sys.argv)>2:
@@ -47,21 +59,26 @@ with sync_playwright() as pw:
         page.wait_for_timeout(350)
         assert ev("""()=>{
           const tokens=[...document.querySelectorAll('#grid .cell>.rangeToken')];
-          return tokens.length===5&&tokens.every(b=>{
+          return tokens.length===6&&tokens.every(b=>{
            const t=b.parentNode.querySelector('.unitbonus'),r=b.getBoundingClientRect();
            return t.textContent==='+99%'&&r.width>0&&r.left>=t.getBoundingClientRect().right;
           });
         }"""),w
-        for i,n in ([(1,1),(9,2),(10,3)] if w==915 else [(1,1)]):
+        for i,n in ([(1,1),(2,2),(4,3),(10,3)] if w==915 else [(4,3)]):
             cell=page.locator('#grid .cell').nth(i)
             cell.tap(timeout=3000)
             page.wait_for_timeout(200)
             assert ev("Number($('unitRangeLayer').dataset.reach)")==n
             assert page.locator('#rangeArea').is_visible()
-            snap(f'{w}-{n}')
+            v=2 if i==10 else 1
+            badge=cell.locator('.rangeToken')
+            assert badge.get_attribute('data-vertical')==str(v)
+            assert badge.get_attribute('data-reach')==str(n)
+            assert ev("Number($('unitRangeLayer').dataset.vertical)")==v
+            snap(f'{w}-{n}x{v}')
             cell.tap(timeout=3000)
             page.locator('#rangeArea').wait_for(state='hidden',timeout=2000)
-    b=page.locator('#grid .cell').nth(9).bounding_box()
+    b=page.locator('#grid .cell').nth(2).bounding_box()
     page.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2)
     page.mouse.down()
     page.wait_for_timeout(550)

@@ -550,7 +550,7 @@ function rankImpact(level,groups,still){
   }));
 }
 
-function revealHand(original,rerolling=false){
+function revealHand(original,rerolling=false,automatic=false){
   silenceReels();
   const h=player.hand;if(!h)return;
   const key=rankKey(h);const level=({straight:2,flush:3,royal:5,straightFlush:5,fourStep:1,pairStraight:2,pairFlush:3,fullFlush:4})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
@@ -574,11 +574,14 @@ function revealHand(original,rerolling=false){
   previousHand=h;
   previousValues=h.slice();
   const still=reduced.matches;
-  const at=(ms,fn)=>timers.push(setTimeout(()=>{if(player.hand===h&&!document.hidden)fn()},ms));
+  const at=(ms,fn)=>timers.push(setTimeout(()=>{
+    if(player.hand!==h||document.hidden){silenceReels();return}
+    fn();
+  },ms));
   let end=0;const stops=[];
   moving.forEach((s,i)=>{
     const tension=i===moving.length-1&&handPower[key]>=5;
-    end=still?0:260+i*105+(tension?240:0);
+    end=still?0:automatic?115+i*48:260+i*105+(tension?240:0);
     stops.push(end);
     const f=s.querySelector('.food');
     if(!still)spinStrip(s,f,i,h[slots.indexOf(s)],end);
@@ -589,9 +592,11 @@ function revealHand(original,rerolling=false){
     });
   });
   const hit=end+40+level*14;
-  // The lever changes from draw to paid reroll. Keep the same guard interval
-  // on reduced-motion devices without playing the animation.
-  reelLockUntil=performance.now()+Math.max(end,680)+250;
+  reelLockUntil=performance.now()+end+250;
+  if(automatic){
+    if(!still)try{scoreReels(stops,0,hit)}catch{}
+    return;
+  }
   if(rerolling){
     if(still)upgrade();else at(end,upgrade);
     try{scoreReels(still?[0]:stops,0,hit)}catch{}

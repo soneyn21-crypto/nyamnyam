@@ -45,8 +45,8 @@ def verify(page):
         assert page.evaluate('''()=>{
           if($('recipePicker')?.getClientRects().length)return false;
           const buttons=['reroll','exchange','wild','cook'].map($);
-          const row=buttons.slice(0,innerHeight<=440?3:2).map(b=>b.getBoundingClientRect());
-          return row.every(r=>Math.abs(r.top-row[0].top)<1 && Math.abs(r.height-row[0].height)<1 && Math.abs(r.width-row[0].width)<1)
+          const row=buttons.slice(0,2).map(b=>b.getBoundingClientRect());
+          return row.every(r=>r.height>=48 && r.width>=48 && Math.abs(r.top-row[0].top)<1 && Math.abs(r.height-row[0].height)<1 && Math.abs(r.width-row[0].width)<1)
             && buttons.every(b=>{
               const r=b.getBoundingClientRect();
               return r.width>=40 && r.height>=30 && r.bottom<=innerHeight+1

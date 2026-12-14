@@ -32,9 +32,11 @@
   const key=slot+':'+reach;
   if(geometry.has(key))return geometry.get(key);
   const box=rangeBox(slot,reach);
+  if(!box.tiles)return 0;
+  // Sample time on the track. The first quarter is the top lane, where every pack arrives.
   let hits=0;
   for(let k=0;k<96;k++){
-   if(box.onPath(k/96))hits++;
+   if(box.onPath(k/96))hits+=k<24?1.6:1;
   }
   geometry.set(key,hits);
   return hits;
@@ -50,7 +52,7 @@
     const center=dx+dy,corner=(BOARD_COLUMNS+BOARD_ROWS-2)/2-center;
     const hits=coverage(slot,range);
     // A cell that can never touch the track is always the last resort.
-    let cost=hits?-hits*(1+.12*unit.grade):1000;
+    let cost=hits?-hits*(1+.25*unit.grade):1000;
     if(range<2)cost-=center*4;
     if(range>=3)cost+=center*10;
     if(area)cost+=corner*13;
@@ -67,7 +69,7 @@
   return undo?.owner===s&&undo.wave===s.wave&&same(undo.after,s.board);
  }
  function move(s){
-  if(s!==player||s.status!=='live'||!stdTurn.on()||stdTurn.phase!=='prep'||modal||paused||ended||dragRange||globalThis.summonCine?.active)return;
+  if(s!==player||s.status!=='live'||!stdTurn.on()||stdTurn.phase!=='prep'||stdTurn.handLocked()||modal||paused||ended||dragRange||globalThis.summonCine?.active)return;
   const before=s.board.slice(),back=valid(s),after=back?undo.before:plan(before);
   if(!back&&same(before,after)){battleMoment('배치 완료','현재 배치를 유지해요');return}
   const animate=!globalThis.stdPower?.low&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -83,7 +85,7 @@
   });
  }
  function update(bar,s){
-  if(stdTurn.phase!=='prep'){
+  if(stdTurn.phase!=='prep'||stdTurn.handLocked()){
    undo=null;
    const button=bar.querySelector('#autoArrange');
    if(button&&!button.hidden)button.hidden=true;
