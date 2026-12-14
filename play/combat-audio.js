@@ -31,12 +31,12 @@
   'boss-footsteps':[0,1.55,.45], 'boss-roar':[0,2.28,.54],
   'arrow-shot':[.015,.2,.72], 'arrow-volley':[.045,.64,.96],
   'cannon-1':[0,.95,.7], 'cannon-2':[0,.46,.58],
-  'fire-magic':[.02,.58,.46], 'ice-freeze':[.01,.7,1.45],
+  'fire-magic':[.02,.58,.46], 'ice-freeze':[.01,.7,.45],
   'explosion-deep':[.15,1.04,.48], 'magic-impact':[.015,.62,.41],
   'wind-whoosh':[.02,.185,.59], 'wind-long':[.07,.84,.23],
-  'water-magic':[.71,1.02,.24], 'holy-cast':[.01,1.48,1.05],
+  'water-magic':[.71,1.02,.24], 'holy-cast':[.01,1.48,.3],
   'rock-smash':[0,.45,.47], 'epic-reveal':[1,2.24,.29],
-  'coin-collect':[0,.39,.46], 'coin-get':[.02,.65,.155], 'card-flip':[.03,.39,1.6],
+  'coin-collect':[0,.39,.46], 'coin-get':[.02,.65,.1], 'card-flip':[.03,.39,.6],
   'level-up':[0,.88,.55], 'victory-fanfare':[0,3.28,.9]
  };
  const clips=new Map(),loading=new Map();
@@ -88,20 +88,22 @@
   if(uiBus)return uiBus;
   bus=audio.createGain();bus.gain.value=volume;
   const limit=audio.createDynamicsCompressor();
-  limit.threshold.value=-15;limit.ratio.value=6;limit.attack.value=.003;
-  bus.connect(limit).connect(audio.destination);
+  // 12/14 대표 '쿵! 드드드 할 때 노이즈처럼 깨짐': 압축기 자동 증폭으로 0dB를 넘어 찢어짐 → 앞단 감쇠 + 하드 리미터 + 최종 여유
+  limit.threshold.value=-10;limit.knee.value=0;limit.ratio.value=20;limit.attack.value=.001;limit.release.value=.15;
+  const pre=audio.createGain();pre.gain.value=.7;const post=audio.createGain();post.gain.value=.72;
+  bus.connect(pre).connect(limit).connect(post).connect(audio.destination);
   uiBus=audio.createGain();uiBus.connect(bus);
   const echo=audio.createDelay(),feedback=audio.createGain();
   echo.delayTime.value=.091;feedback.gain.value=.16;
   uiBus.connect(echo).connect(feedback).connect(bus);feedback.connect(echo);
   // Keep reel, UI and music out of the battle room. Both SFX paths share the slider.
   battleBus=audio.createBiquadFilter();
-  battleBus.type='lowpass';battleBus.frequency.value=7000;battleBus.Q.value=-3;
+  battleBus.type='lowpass';battleBus.frequency.value=7000;battleBus.Q.value=.5;
   const comp=audio.createDynamicsCompressor();
   comp.threshold.value=-20;comp.ratio.value=2;comp.attack.value=.009;comp.release.value=.12;
   battleBus.connect(comp).connect(bus);
   // Sparse early reflections, no feedback or per-voice delay nodes.
-  for(const [seconds,level] of [[.017,.11],[.033,.075],[.057,.05],[.083,.03]]){
+  for(const [seconds,level] of [[.023,.05],[.061,.03]]){
    const delay=audio.createDelay(.1),wet=audio.createGain();
    delay.delayTime.value=seconds;wet.gain.value=level;
    battleBus.connect(delay).connect(wet).connect(comp);
