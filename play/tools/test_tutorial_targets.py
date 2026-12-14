@@ -42,7 +42,7 @@ def run(browser, url, base, w, h):
     folder.mkdir(parents=True, exist_ok=True)
     p = browser.new_page(viewport=dict(width=w, height=h), has_touch=True)
     p.set_default_timeout(18000)
-    p.add_init_script('window.stdIntroInTest=window.stdTurnInTest=true')
+    p.add_init_script('window.stdHelperInTest=window.stdIntroInTest=window.stdTurnInTest=true')
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.goto(url, wait_until='domcontentloaded')

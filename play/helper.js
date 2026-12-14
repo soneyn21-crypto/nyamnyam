@@ -12,11 +12,13 @@
  const hide=()=>{if(box.hidden)return;box.hidden=true;clearTimeout(timer);if(held){held=false;try{paused=false;prev=performance.now()}catch{}}};
  addEventListener('pointerdown',e=>{if(box.hidden)return;if(performance.now()-lastAt<350)return;if(e.target.closest&&e.target.closest('dialog[open],#overlay')){hide();return}e.stopPropagation();e.preventDefault();const stop=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>removeEventListener('click',stop,true),400);hide()},true);
  let seen=new Set(),owner=null,timer=0,lastAt=0;
- function say(id,html){
+ function say(id,html,source=owner){
+  if(source!==player||tutorialActive||ended||!$('homeScreen').hidden||window.stdPreparing?.(player)||!on())return;
+  if(id==='hello'&&window.stdTurn?.on()&&stdTurn.phase!=='prep')return;
   if(seen.has(id))return;
   if(window.stdTurn?.locked(player,3)&&['pair','twopair'].includes(id))return;
   if(window.stdTurn?.locked(player,6)&&id==='nopair')return;
-  try{if(modal||paused||document.querySelector('dialog[open]')){if(id==='hello')setTimeout(()=>say(id,html),1500);return}}catch{}const now=performance.now();if(now-lastAt<6000&&!box.hidden)return;
+  try{if(modal||paused||document.querySelector('dialog[open]')){if(id==='hello')setTimeout(()=>say(id,html,source),1500);return}}catch{}const now=performance.now();if(now-lastAt<6000&&!box.hidden)return;
   seen.add(id);lastAt=now;
   const host=document.getElementById('field')?.parentElement;if(!host)return;if(box.parentNode!==host)host.append(box);
   box.querySelector('p').innerHTML=html;box.hidden=false;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
@@ -25,9 +27,13 @@
  }
  const counts=h=>{const c={};for(const m of h||[])c[m]=(c[m]||0)+1;return Object.values(c).sort((a,b)=>b-a)};
  function tick(){
-  let s;try{if(mode!=='solo'||tutorialActive||window.stdPreparing?.(player)||!on())return;s=player}catch{return}
+  let s;try{if(mode!=='solo'||tutorialActive||!$('homeScreen').hidden||window.stdPreparing?.(player)||!on()){hide();return}s=player}catch{return}
   if(!s||s.status!=='live')return;
-  if(owner!==s){owner=s;seen=new Set();hide();setTimeout(()=>say('hello',window.stdTurn?.on?.()?'<b>준비</b> 때 패를 맞추고 <b>전투 시작</b>을 눌러요. 준비 중엔 시간이 멈춰요!':'이번 판은 진짜 전투예요! 제가 옆에서 <b>꿀팁</b>만 살짝 알려 드릴게요. 고르는 건 셰프님 마음이에요.'),1200);return}
+  if(owner!==s){
+   owner=s;seen=new Set();hide();
+   setTimeout(()=>say('hello',window.stdTurn?.on?.()?'소환 후 <b>전투 시작</b>을 눌러요.':'요리몬은 자동으로 공격해요.',s),1200);
+   return;
+  }
   try{if(modal||document.querySelector('dialog[open]')||paused)return}catch{}
   const alive=s.enemies.filter(e=>e.hp>0),lim=typeof defeatLimit==='function'?defeatLimit():100;
   const fight=!!window.stdTurn?.on?.()&&stdTurn.phase==='fight';
