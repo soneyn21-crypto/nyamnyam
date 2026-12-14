@@ -6,6 +6,8 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
     for count in (20,90):
         page=open_game(browser,sys.argv[1])
+        # Gameplay time is suspended during a new account's opening hand reveal.
+        page.wait_for_function('!window.stdRankPaused?.()')
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.evaluate("""count=>{
@@ -43,6 +45,10 @@ with sync_playwright() as pw:
               const s=player;s.nextSpawn=s.time;s.enemies.length=0;s.incoming=[];
               s.offer=null;s.jokerQueue=[];if(modal)close();render();
             }""")
+            # Wait for gameplay to resume after the transition, independent of animation speed.
+            page.wait_for_function('''()=>{
+              const t=player.time; step(player,.001,false); return player.time>t
+            }''',timeout=5500)
             for i in range(6):
                 report=page.evaluate("""()=>{
                   const s=player;
