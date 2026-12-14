@@ -38,7 +38,8 @@ with sync_playwright() as pw:
     for w,h in [(915,360),(412,915)]:
         page.evaluate("""()=>{
           const s=player;
-          s.offer={event:{id:'mid',label:'웨이브 보상'},choices:eligible(s).slice(0,3)};
+          s.boostUntil=s.riskUntil=s.powerEnd=0;render();
+          s.offer={event:{id:'mid',label:'웨이브 보상'},choices:[JOKERS.find(j=>j.id==='steadyFire'),...eligible(s).filter(j=>j.id!=='steadyFire').slice(0,2)]};
           maybeJoker()
         }""")
         page.wait_for_selector('.dealDealer',timeout=5000)
@@ -57,6 +58,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(600)
         after=page.evaluate(MEASURE)
         print(w,h,after,flush=True)
+        assert page.locator('#field.jokerFire').count()==1
         assert before==after and after['clip']==after['field'],after
         assert not page.locator('.dealStage').count()
         assert page.evaluate('fullRequests')==0,'card triggered fullscreen'
