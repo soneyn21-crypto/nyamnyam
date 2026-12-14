@@ -360,7 +360,7 @@
  // A single victim gets one contact. Nearby copies of a silhouette coalesce;
  // an unrelated victim can still show a different skill. Scan <= MAX, not enemies.
  // Optional Arena sheets. Decode once, retain the original strip on errors.
- const atlas=new Map(),slots=['slash','lightning','ice','earth','water','holy','magic'];
+ const atlas=new Map(),slots=['slash'];
  const sheetSlot={'hit-fire':'fire','hit-ice':'ice','hit-earth':'earth','hit-lightning':'lightning',
   'water-hit':'water','water-skill':'water','grape-hit':'magic','grape-skill':'magic','hit-holy':'holy','hit-space':'magic'};
  for(const key of slots){
@@ -753,13 +753,13 @@
   const sw=image.naturalWidth/cols,sh=image.naturalHeight/rows;
   sheets.set(element,{...sheets.get(element),[phase]:{image,cols,frames,sw,sh,blend}});
  }
- fx.skillSheetsReady=fetch(root+'index.json').then(r=>r.json()).then(({defaults,elements})=>{
+ fx.skillSheetsReady=fetch(root+'index.json').then(r=>r.json()).then(({defaults,elements,available})=>{
   const requests=[];
   for(const [element,overrides] of Object.entries(elements)){
    if(!/^[a-z0-9-]+$/.test(element))continue;
    for(const phase of ['cast','projectile','impact','residue']){
     const config=overrides[phase]===undefined?defaults[phase]:overrides[phase];
-    if(config)requests.push(loadPhase(element,phase,config));
+    if(config&&(!available||available.includes(element+'_'+phase)))requests.push(loadPhase(element,phase,config));
    }
   }
   return Promise.allSettled(requests);

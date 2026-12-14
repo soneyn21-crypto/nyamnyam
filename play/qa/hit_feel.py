@@ -116,6 +116,8 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     setup(p,url)
     p.wait_for_function('stdBattleFx.atlas.size===stdBattleFx.slots.length')
     p.evaluate("""()=>{
+      // The synthetic atlas is served above. Production has no lightning sheet.
+      stdBattleFx.atlas.set('lightning',stdBattleFx.atlas.get('slash'));
       const {u,i,e}=equip('gDragon',7);
       stdBattleFx.impact(i,u,e,'chain');
       const el=document.querySelector('[data-art="vfx-lightning"]');

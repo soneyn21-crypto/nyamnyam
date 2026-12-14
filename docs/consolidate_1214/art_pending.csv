@@ -1,0 +1,75 @@
+﻿분류,경로,대체 상태 또는 공유 ID
+선택 효과,play/art/fx/vfx-lightning.webp,기존 효과 유지
+선택 효과,play/art/fx/vfx-ice.webp,기존 효과 유지
+선택 효과,play/art/fx/vfx-earth.webp,기존 효과 유지
+선택 효과,play/art/fx/vfx-water.webp,기존 효과 유지
+선택 효과,play/art/fx/vfx-holy.webp,기존 효과 유지
+선택 효과,play/art/fx/vfx-magic.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/fire_cast.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/fire_projectile.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/fire_impact.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/fire_residue.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/ice_cast.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/ice_projectile.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/ice_impact.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/ice_residue.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/lightning_cast.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/lightning_projectile.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/lightning_impact.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/lightning_residue.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/water_cast.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/water_projectile.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/water_impact.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/water_residue.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/earth_cast.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/earth_projectile.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/earth_impact.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/earth_residue.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/nature_cast.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/nature_projectile.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/nature_impact.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/nature_residue.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/magic_cast.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/magic_projectile.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/magic_impact.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/magic_residue.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/holy_cast.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/holy_projectile.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/holy_impact.webp,기존 효과 유지
+선택 스킬,play/art/fx/skill/holy_residue.webp,기존 효과 유지
+공용 그림 판정,play/evo-hq-r07-onionRoast.webp,play:onion;play:onionRoast;play:pantry28;play:pantry29
+공용 그림 판정,play/evo-hq-r07-pantry24.webp,play:pantry24;play:shrimpTempura
+공용 그림 판정,play/evo-hq-r07-pantry27.webp,play:herbMushroom;play:pantry27
+공용 그림 판정,play/evo-hq-r07-ramen.webp,play:abaloneRamen;play:cheeseRamen;play:clamNoodles;play:eggRamen;play:kimchiCheeseRamen;play:lobsterSeaRamen;play:pantry18;play:porkRamen;play:ramen;play:scallionRamen;play:seaRamen;play:shrimpRamen
+공용 그림 판정,play/evo-hq-r07-salmonGrill.webp,play:abaloneGarlic;play:salmonGrill
+공용 그림 판정,play/evo-hq-r07-tomatoSoup.webp,play:crabSoup;play:ex11;play:kimchiStew;play:tomatoSoup
+공용 그림 판정,play/evo-hq-r08-bibimbap.webp,play:bibimbap;play:eggplantRice;play:ex48
+공용 그림 판정,play/evo-hq-r08-bulgogi.webp,play:bulgogi;play:ex13;play:ex14;play:garlicPork;play:pantry20;play:porkDumpling
+공용 그림 판정,play/evo-hq-r08-caviarCanape.webp,play:caviarCanape;play:ex38
+공용 그림 판정,play/evo-hq-r08-cheeseToast.webp,play:brownie;play:cheeseToast
+공용 그림 판정,play/evo-hq-r08-curry.webp,play:chickenCurry;play:chickenPotatoCurry;play:curry;play:ex07;play:ex15;play:ex24;play:potatoCurry
+공용 그림 판정,play/evo-hq-r08-curryStew.webp,play:braisedTofu;play:curryStew;play:porkGukbap
+공용 그림 판정,play/evo-hq-r08-eggRice.webp,play:cheeseKimchiRice;play:eggKimchiRice;play:eggRice;play:pepperRice;play:pineRice;play:porkKimchiRice;play:shrimpRice
+공용 그림 판정,play/evo-hq-r08-flatbread.webp,play:almondCookie;play:butterCookie;play:cabbagePancake;play:ex09;play:ex16;play:ex28;play:flatbread;play:garlicBread;play:kimchiPancake;play:oliveBread;play:seafoodPancake
+공용 그림 판정,play/evo-hq-r08-friedEgg.webp,play:chiliEgg;play:ex20;play:friedEgg
+공용 그림 판정,play/evo-hq-r08-gratin.webp,play:ex42;play:gratin
+공용 그림 판정,play/evo-hq-r08-grilledFish.webp,play:garlicShrimp;play:grilledFish;play:lemonFish;play:pantry25;play:squidFry
+공용 그림 판정,play/evo-hq-r08-grilledTteok.webp,play:ex19;play:ex36;play:grilledTteok
+공용 그림 판정,play/evo-hq-r08-kimbap.webp,play:cucumberRoll;play:kimbap
+공용 그림 판정,play/evo-hq-r08-omelet.webp,play:ex32;play:omelet;play:spinachEgg
+공용 그림 판정,play/evo-hq-r08-pancake.webp,play:berryMuffin;play:creamCake;play:ex06;play:ex23;play:ex40;play:ex43;play:pancake;play:peachCream;play:strawberryCream;play:weddingCake
+공용 그림 판정,play/evo-hq-r08-pizza.webp,play:ex35;play:pizza
+공용 그림 판정,play/evo-hq-r08-pudding.webp,play:bananaMilk;play:coffeeLatte;play:fruitSmoothie;play:grapePunch;play:hallabongMilk;play:melonPunch;play:mixedJuice;play:pantry23;play:pantry26;play:pudding;play:strawberryMilk;play:yamLatte
+공용 그림 판정,play/evo-hq-r08-riceBowl.webp,play:chickenRice;play:duckRice;play:ex08;play:ex44;play:mangoRice;play:octopusRice;play:peanutRice;play:riceBowl;play:soyRice
+공용 그림 판정,play/evo-hq-r08-ricecake.webp,play:ex12;play:honeyRiceCake;play:ricecake
+공용 그림 판정,play/evo-hq-r08-risotto.webp,play:ex17;play:mushroomRisotto;play:risotto;play:seafoodRisotto
+공용 그림 판정,play/evo-hq-r08-rootRoast.webp,play:butterPotato;play:cheesePotato;play:cornButter;play:pantry22;play:rootRoast;play:sweetFritter
+공용 그림 판정,play/evo-hq-r08-salmonSteak.webp,play:ex25;play:lobsterButter;play:salmonSteak
+공용 그림 판정,play/evo-hq-r08-salmonSushi.webp,play:ex26;play:ex37;play:salmonSushi;play:shrimpSushi
+공용 그림 판정,play/evo-hq-r08-seaweedRoll.webp,play:ex21;play:seaweedRoll
+공용 그림 판정,play/evo-hq-r08-soup.webp,play:abalonePorridge;play:cornSoup;play:ex18;play:ex22;play:ex34;play:mushroomSoup;play:potatoSoup;play:pumpkinSoup;play:soup
+공용 그림 판정,play/evo-hq-r08-spicyNoodles.webp,play:ex10;play:mapoTofu;play:pantry19;play:spicyNoodles
+공용 그림 판정,play/evo-hq-r08-steak.webp,play:garlicChicken;play:lambOnion;play:pantry21;play:steak
+공용 그림 판정,play/evo-hq-r08-sushi.webp,play:sushi;play:tunaSushi
+공용 그림 판정,play/evo-hq-r08-trufflePasta.webp,play:mushroomPasta;play:shrimpPasta;play:trufflePasta
+공용 그림 판정,play/evo-hq-r08-truffleRoast.webp,play:ex33;play:ex39;play:ex41;play:ex45;play:ex46;play:ex47;play:truffleRoast

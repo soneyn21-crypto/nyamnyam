@@ -965,7 +965,21 @@
  @media(max-width:760px){#collectionLab .forge aside button[aria-pressed]{width:48px!important;font-size:10.5px!important}}
  #heroPanel .heroDetails>button{height:46px!important;min-height:46px!important;box-sizing:border-box!important}
  #overlay #dialog .recipeTabs button{flex:0 0 80px!important;width:80px!important;padding-inline:3px!important}
- html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin[data-key]{flex:none!important;min-width:0!important;width:clamp(134px,16vw,154px)!important;margin-inline:7px!important}
+ @media(orientation:landscape){
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin[data-key]{flex:none!important;min-width:0!important;width:clamp(134px,16vw,154px)!important;margin-inline:7px!important}
+ }
+ @media(orientation:portrait) and (max-width:540px){
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin[data-key]{width:auto!important;min-width:0!important;gap:1px!important;padding-inline:13px 2px!important}
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin b{font-size:clamp(10px,3.1vw,15px)!important}
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin::before{width:25px!important;height:25px!important}
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin i{width:19px!important;height:19px!important}
+  #collectionLab .cardLibrary.forge{grid-template-columns:minmax(0,1fr) 41%!important}
+  #collectionLab .forge .cardTiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:170px!important}
+  #collectionLab .forgeDetail{min-width:0!important;grid-template-columns:minmax(0,1fr)!important}
+  #collectionLab .forgeDetail>.recipeCard{width:100%!important;height:auto!important;min-width:0!important;max-height:100%!important;aspect-ratio:2/3!important}
+  #collectionLab .forgeDetail>div:not(.recipeCard){font-size:13px!important;grid-template-columns:1fr!important}
+  #collectionLab .forgeDetail button{font-size:14px!important;white-space:normal!important}
+ }
  #settingsSheet>.sheetHead{padding-inline:10px!important}
  #settingsSheet>.sheetHead h2{margin-inline:0!important}
  #settingsSheet .setGroup .settingsGrid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}

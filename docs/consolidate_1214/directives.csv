@@ -1,0 +1,115 @@
+﻿날짜,지시,현재 상태,근거 파일,판정 근거·남은 일,출처
+2026-12-09,탈것과 날개 탑승 미리보기,미반영,play/shop.js,현행 상점에서 해당 경로 없음,nyam-ops/decisions/대표요청_전체목록_상태.md 3
+2026-12-09,재미 토너먼트 결과 반영,미반영,docs/RELEASE-PLAN.md,현행 대응 증거 없음,nyam-ops/decisions/대표요청_전체목록_상태.md 24
+2026-12-13,서버 인증·저장과 보상형 광고,미반영,docs/RELEASE-PLAN.md,N29 및 결제 검증 운영 환경 미확인,nyam-ops/decisions/대표지시_통합_20261213_0859.md 2
+2026-12-14,포커·과일 두 모드 진입 카드,미반영,play/lobby.js,회의 결론. 현행 로비에 두 카드 없음,nyam-ops/library/00_스튜디오_운영/회의종합_과일모드_20261214.md 1
+2026-12-14,과일 모드 UI 통일,미반영,play/index.html,별도 구판 유지. 통합 미확인,nyam-ops/library/00_스튜디오_운영/회의종합_과일모드_20261214.md 2
+2026-12-14,비동기 대전과 친구 코드,미반영,play/index.html,회의 우선안. 해당 흐름 미확인,nyam-ops/library/00_스튜디오_운영/회의종합_과일모드_20261214.md 3
+2026-12-14 15:24,요리몬 배경 잔여물 제거,부분,play/evo-hq-r08-lambCrown.webp;docs/consolidate_1214/applied.json,기존 68종 처리 후 추가 5시트의 약한 잔여물 제거. 나머지 보류,git 89ac622
+2026-12-14 15:11,뭉친 화염 두 종 제거 후 만화풍 교체,부분,play/battlefx.js;play/docs/fx_arena_1214.md,기존 제거 확인. 교체 원화 미납품,git d3730a8
+2026-12-14 14:36,그림에 맞는 요리몬 이름,부분,play/unit-names.json;play/actors.js,43종 변경 이력. 동시 사용 시트 36개는 개별 판정 필요,git ce2c622
+2026-12-14 14:43,전투 상태표시줄 색 맞춤,부분,play/index.html,테마색 처리 있음. 실기기 전환 검증 필요,git fcf7290
+2026-12-14 14:12/14:15,속성 명중 시트·빔 복원 및 고밀도만 절전 축소,부분,play/battlefx.js;play/hitfeel.js,원래 경로 유지. 선택 속성 시트 미납품,git bfd161c
+2026-12-13 23:36,결제 없이 비공개 테스트 먼저 올리기,부분,docs/RELEASE-PLAN.md,D1 결정 기록. 업로드 확인 전,git 7d4d095
+2026-12-13,팝업 틀 통일,부분,play/popup-std.css,카드 강화·도감 등 별도 양식 잔존,git 9fdf846
+2026-12-10,첫 다섯 라운드 적 체력 완화,부분,play/turn.js;play/tests/clear-rates.csv,구 엔진 변경. 현행 다섯 라운드 전수 비교 미실시,git 488cbe2
+2026-12-09,캐릭터 전신과 장비 표시,부분,char.js;play/hero-split.js,구판 창과 현재 영웅 창은 다름,nyam-ops/decisions/대표요청_전체목록_상태.md 1
+2026-12-09,장비별 개별 그림과 잘림 정리,부분,play/art/tools;docs/asset_audit_1214/inventory.csv,도구별 이미지 있음. 착용 상태 전수 검수 전,nyam-ops/decisions/대표요청_전체목록_상태.md 2
+2026-12-09,무기 영문 키 대신 아이콘,부분,play/art/tools,도구 이미지와 현행 상점 위주,nyam-ops/decisions/대표요청_전체목록_상태.md 4
+2026-12-09,승급 비용 잘림 수정,부분,play/hero-grade.js,구판 v65 완료 기록. 현행 전 등급 미검증,nyam-ops/decisions/대표요청_전체목록_상태.md 5
+2026-12-09,베타 배지 전투력 가림 해소,부분,play/index.html,현재 검사 화면에서 가림 미관측. 구판 별도,nyam-ops/decisions/대표요청_전체목록_상태.md 8
+2026-12-09,결과창 마스코트 가림 해소,부분,play/index.html,구판 조치 기록. 이번 결과창 미검사,nyam-ops/decisions/대표요청_전체목록_상태.md 9
+2026-12-09,등급 구분 개선,부분,play/kitchen.css,등급 라벨 적용. 구판 등급과 다름,nyam-ops/decisions/대표요청_전체목록_상태.md 12
+2026-12-09,그림체·폰트 통일,부분,docs/asset_audit_1214/README.md,판정 대기,nyam-ops/decisions/대표요청_전체목록_상태.md 15
+2026-12-09,적과 보스 개성 강화,부분,play/mobvariety.js;play/bossintro.js,외형 다양화. 동작 일부만 전용,nyam-ops/decisions/대표요청_전체목록_상태.md 19
+2026-12-09,만석일 때 판매 외 대안,부분,play/turn.js,자동 합성 가능 조건에 한함,nyam-ops/decisions/대표요청_전체목록_상태.md 21
+2026-12-09,첫 합성 가이드 및 자동화,부분,play/coach.js,자동 합성 확인. 구판 빠른 조합 대체,nyam-ops/decisions/대표요청_전체목록_상태.md 22
+2026-12-09,배속 해금 조건 명시,부분,play/index.html,체험 경로 있음. 만료 기기 미검증,nyam-ops/decisions/대표요청_전체목록_상태.md 23
+2026-12-09,상점·패스·환불,부분,play/shop.js;docs/RELEASE-PLAN.md,모의 구매 단계,nyam-ops/decisions/대표요청_전체목록_상태.md 25
+2026-12-09,소리 테마 통일,부분,play/sound-pick.html;play/combat-audio.js,후보와 전투음 확인. 최종 선정 미확인,nyam-ops/decisions/대표요청_전체목록_상태.md 26
+2026-12-10,공격 방식 개성 강화,부분,play/battlefx.js,역할별 궤적 있음. 빔 제거는 후속 변경,nyam-ops/decisions/대표피드백_베타2차_20261210_1959.md 1
+2026-12-10,맵 뒤 비침 수정,부분,play/ui-battle.css,세 뷰포트에서 미관측. 기기 호환성 미확인,nyam-ops/decisions/대표피드백_베타2차_20261210_1959.md 3
+2026-12-10,히든 조합 비공개,부분,play/high-recipes.js,미공개 실루엣 있음. 전체 힌트 분기 미검증,nyam-ops/decisions/대표피드백_베타2차_20261210_1959.md 4
+2026-12-10,숫자·무늬 등 포커 요소 강화,부분,play/index.html,무늬와 족보 노출. 일반 포커 전 규칙과 다름,nyam-ops/decisions/대표피드백_베타2차_20261210_1959.md 8
+2026-12-13,앱판에서 최신 플레이 버전 연결,부분,app/index.html;docs/RELEASE-PLAN.md,연결 코드 확인. TWA 기기 확인 전,nyam-ops/decisions/대표지시_통합_20261213_0859.md 3
+2026-12-13,픽셀 기본과 기존 그림 스킨 분리,부분,play/pixelskin.js,후보 14종만 조건부. 후속 통일 판정 우선,nyam-ops/decisions/대표지시_통합_20261213_0859.md 4
+2026-12-13,속성별 공격과 피격 시트 교체,부분,play/art/fx/skill/index.json;play/battlefx.js,확정 시트 유지. 추가 납품 대기,nyam-ops/decisions/대표지시_통합_20261213_0859.md 5
+2026-12-13,재료 한 줄과 조작 상자 크기 통일,부분,play/kitchen.css,세 화면 대조. 모든 기기 미검증,nyam-ops/decisions/대표지시_통합_20261213_0859.md 6
+2026-12-13,1-1 기본 봇 승률 60%,부분,play/tests/clear-rates.csv;docs/RELEASE-PLAN.md,기존 자료 39/40. 같은 봇·버전인지 미확인,nyam-ops/decisions/대표지시_통합_20261213_0859.md 7 N14
+2026-12-13,첫 가이드 보스·보상 재접속 복원,부분,play/save-recovery.js;play/index.html,첫 상점 가이드 재개 확인. 보스까지 미검증,nyam-ops/decisions/대표지시_통합_20261213_0859.md 7 N28
+2026-12-13,기존 P1·P2 잔여 항목 전부 수정,부분,docs/RELEASE-PLAN.md,전체 종결 증거 없음,nyam-ops/decisions/대표지시_통합_20261213_0859.md 8
+2026-12-13,맵·데미지 스킨과 상품 구성 확대,부분,play/shop.js,상품과 안내 항목 혼재,nyam-ops/decisions/대표지시_통합_20261213_0859.md 9
+2026-12-13,대전과 몬스터 전송·배속 규칙,부분,play/index.html,AI 대전 코드. 실시간은 후속 보류,nyam-ops/decisions/대표지시_통합_20261213_0859.md 10
+2026-12-13,조커 등급별 체감 차이와 확률 검증,부분,play/index.html;play/qa/test_joker_catalog.py,등급별 구현. 승률 검증 전,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 2
+2026-12-13,고등급 소환 및 순차 슬롯 연출,부분,play/summon.js;play/rankfx.js,일부 고등급 원화 보류,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 5
+2026-12-13,상점 준비 중 상품 줄이기,부분,play/shop.js,실제 상품과 준비 항목 공존,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 6
+2026-12-13,1-1 난이도 재측정,부분,docs/RELEASE-PLAN.md,N14와 같은 과제,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 8
+2026-12-13,상황에 따른 연출 강도 차등,부분,play/rankfx.js;play/summon.js,연출 분기 확인. 체감 평가 대기,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 10:58
+2026-12-13,실패해도 얻는 것이 있는 재도전 흐름,부분,play/index.html,재도전 안내 있음. 보상 체감 미검증,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 12:31
+2026-12-13,짧은 문구·둥근 글꼴·설명 탭 넘김,부분,play/coach.js;play/index.html,첫 경로 점검. 모든 팝업 망라하지 않음,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 문구
+2026-12-13,출처·상업권 확인된 그림만 사용,부분,docs/ARENA-ASSETS.md;docs/RELEASE-PLAN.md,R14 상업 출시 차단 항목 잔존,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 권리
+2026-12-13,시즌·영웅 스토리와 시네마틱,부분,play/world.js;play/cinema.js,시네마틱과 시작 이야기 확인,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 스토리
+2026-12-13,재료가 연결되는 합성 결과,부분,play/index.html,전체 조합 개연성 재검토 대기,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 합성
+2026-12-13,모든 레시피 실전 도달 가능,부분,play/high-recipes.js,조건별 후보 존재. 전수 플레이 전,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 레시피
+2026-12-13,웨이브 단위 효과·딜러 연출,부분,play/index.html;play/gacha-fx.js,선택과 효과 문구 확인. 전체 체감 판정 전,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 조커
+2026-12-13,구형 공용 그림 교체,부분,play/actors.js;docs/asset_audit_1214/inventory.csv,여러 ID가 같은 그림을 사용,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 유닛
+2026-12-13,적과 보스 걷기·공격 모션,부분,play/enemy-sprites.js;play/art/enemy,전용 포즈 일부 적용,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 몬스터
+2026-12-13,전투음과 유닛 콘셉트 일치,부분,play/combat-audio.js,종류별 분기. 음질 전수 검수 미실시,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 사운드
+2026-12-13,4-10 난이도 개선,부분,play/tests/clear-rates.csv,현행 밸런스 재현 판정 대기,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 난이도
+2026-12-13,이번 주 스토어 출시 준비,부분,docs/RELEASE-PLAN.md,미결정·차단 항목 남음,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 출시
+2026-12-14,문장 골드·숫자 버튼 G 표기,부분,play/coinunit.js,첫 경로 대조. 나머지 화면 검토 필요,nyam-ops/library/00_스튜디오_운영/인수인계_20261214_1010.md 문구
+2026-12-14,팩별 정체성과 카드 강화 개선,부분,play/shop.js;play/kitchen.css,세로 강화 잘림 수정. 시즌 상품 미확인,nyam-ops/library/00_스튜디오_운영/인수인계_20261214_1010.md 상점
+2026-12-14,AI 독립 판정 후 반영,부분,docs/asset_audit_1214/README.md,그림체 외부 판정 대기,nyam-ops/library/00_스튜디오_운영/인수인계_20261214_1010.md 검수
+2026-12-14,세로 기본 방향 검토,부분,play/manifest.webmanifest;play/kitchen.css,세로 재화·강화 점검. 방향 최종 판정 전,docs/RELEASE-PLAN.md D7
+2026-12-14,Arena 원본 상업권 확인·교체,부분,docs/ARENA-ASSETS.md,내부 검토와 상업 출시 구분,docs/RELEASE-PLAN.md R14
+2026-12-14,출시판 무제한 재화와 모의 결제 분리,부분,play/index.html,현재 테스트 세션에 대량 재화 노출,docs/RELEASE-PLAN.md R03
+2026-12-14,자동 패와 실제 버튼에 맞춘 문구·이름,부분,play/index.html;play/suggest.js,실제 경로와 조커 재료 받기 수정. 분기 전체 미검증,대표 요청 및 작업 대화 13:10
+2026-12-14,있는 그림부터 정리하고 스타일 통일,부분,docs/asset_audit_1214/inventory.csv;docs/consolidate_1214/applied.json,보정 마스크 5개만 적용. 스타일 선별 대기,대표 요청 및 작업 대화 15:35
+2026-12-14 14:39,잘린 3단계 13종 다시 자르기,완료,play/evo-hq-r08-cheese.webp;play/evo-hq-r08-porcini.webp,시트 교체 이력과 현재 파일 확인,git a02f7de
+2026-12-14 13:39,정식 원화 전까지 임시 출현·목적지 표시 숨김,완료,play/index.html;play/art/ui/spawn-gate.webp,e7a98be에서 정식 출현 그림 연결. 목적지 숨김 유지,git 471100b
+2026-12-14 13:00,절전에서도 공격 모션 유지,완료,play/motion-bank.js;play/battlefx.js,80마리 기준 분기,git fc5cdb8
+2026-12-14 12:48,만들 수 있는 요리 라벨 제거,완료,play/index.html,실전 패에서 미표시,git d828dce
+2026-12-14 12:19,교환 카드 축소와 추천 테두리,완료,play/index.html,기본 카드와 추천 강조 분리,git bd21d95
+2026-12-14,다른 요리 선택기를 숨기고 소환 버튼 확장,완료,play/index.html,첫 패에서 확인,git 5e1dacd
+2026-12-14,덱 편성 버튼 제거,완료,play/index.html,로비·전투에서 미노출,git 2fe7859
+2026-12-13,솔로 준비·전투 기본 고정,완료,play/turn.js,신규 세션 3웨이브 확인,git 7125c18
+2026-12-13,카드팩별 뽑기와 10장 결과,완료,play/index.html;play/kitchen.css,세로형은 두 열,git b792046
+2026-12-13,로비 메뉴와 하단 시작 영역 배치,완료,play/lobby.js;play/ui-lobby.css,세로 재화 겹침 추가 수정,git 4868c6b
+2026-12-13,상점 탭·상품 카드·가격 검색 정비,완료,play/shop.js,세 화면 진입 확인,git 484f61f
+2026-12-09,우편함과 퀘스트 보강,완료,play/index.html;play/daily.js,보상함과 미션 구현,nyam-ops/decisions/대표요청_전체목록_상태.md 7
+2026-12-09,라운드·적·속도 표시,완료,play/turn.js;play/ui-battle.css,전투 캡처 확인,nyam-ops/decisions/대표요청_전체목록_상태.md 11
+2026-12-09,이미지 로고,완료,play/logo.webp,타이틀 확인,nyam-ops/decisions/대표요청_전체목록_상태.md 13
+2026-12-09,설정 용어와 네 탭,완료,play/index.html,설정 캡처,nyam-ops/decisions/대표요청_전체목록_상태.md 14
+2026-12-09,유닛별 역할 차별화,완료,play/unit-identity.js;docs/unit_profiles_1214.md,개별 사거리와 공격 프로필,nyam-ops/decisions/대표요청_전체목록_상태.md 16
+2026-12-09,배치 전략 안내,완료,play/unit-identity.js;play/formation.js,사거리 배지와 배치 기준,nyam-ops/decisions/대표요청_전체목록_상태.md 20
+2026-12-09,앱 설치·로딩 팁,완료,play/install.js;play/index.html,추천 덱 내용은 폐기,nyam-ops/decisions/대표요청_전체목록_상태.md 27
+2026-12-10,튜토리얼과 능력치 설명,완료,play/coach.js;play/unit-identity.js,실습 완료,nyam-ops/decisions/대표피드백_베타2차_20261210_1959.md 2
+2026-12-10,초반 실전까지 가이드 유지,완료,play/coach.js,첫 패 교환과 전투 진입 확인,nyam-ops/decisions/대표피드백_베타2차_20261210_1959.md 5
+2026-12-10,유닛별 사거리 적용,완료,play/unit-identity.js,단중장 구분,nyam-ops/decisions/대표피드백_베타2차_20261210_1959.md 6
+2026-12-10,스테이지별 맵 변형,완료,play/stages.js;play/field-2.webp,필드 이미지 분리,nyam-ops/decisions/대표피드백_베타2차_20261210_1959.md 7
+2026-12-13,개발자 등록 완료 처리,완료,docs/RELEASE-PLAN.md,등록비 완료 기록. 콘솔 앱 생성과 별개,nyam-ops/decisions/대표지시_통합_20261213_0859.md 1
+2026-12-13,피해 공식 공용 처리,완료,play/index.html,resolvedDamage와 dealDamage 확인,nyam-ops/decisions/대표지시_통합_20261213_0859.md 7 N17
+2026-12-13,반복 조작 자동화,완료,play/index.html;play/turn.js,소환 후 자동 패와 합성,nyam-ops/decisions/대표지시_통합_20261213_0859.md 11
+2026-12-13,영웅 등급 혜택,완료,play/hero-grade.js,등급별 혜택 표기,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 1
+2026-12-13,영웅 선택창에 역할과 혜택 표시,완료,play/hero-split.js;play/index.html,영웅 설명과 역할 표,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 3
+2026-12-13,조커 새로고침 게임 내 모의 광고,완료,play/index.html,새로고침 선택 경로,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 4
+2026-12-13,만능 재료 사용 안내,완료,play/suggest.js,wild 조건 확인,nyam-ops/decisions/대표지시_누락점검_20261213_1010.md 7
+2026-12-13,족보별 다른 연출,완료,play/rankfx.js,족보별 분기,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 족보
+2026-12-13,화폐 표시 배율과 획득 연출,완료,play/coinunit.js;play/coinfx.js,단위 ×100. 골드·G 분리,nyam-ops/library/00_스튜디오_운영/웹Claude_대표지시요약_20261213.md 재화
+2026-12-14,공개판·저장키·확정 모션 보존,완료,AGENTS.md,이번 변경 범위 확인,nyam-ops/library/00_스튜디오_운영/인수인계_20261214_1010.md 운영
+2026-12-14,옛 모드·덱·다른 요리·드래그 합성 노출 금지,완료,play/index.html;play/coach.js,현재 검사 경로 기준. 옛 모드는 보관,nyam-ops/library/00_스튜디오_운영/인수인계_20261214_1010.md 폐기
+2026-12-14,상위 요리 16종과 고유 스탯,완료,play/high-recipes.js;play/unit-identity.js,공개 여부와 별개로 데이터 존재,nyam-ops/library/00_스튜디오_운영/인수인계_20261214_1010.md 통합
+2026-12-14,단계별 강조 요소와 실제 버튼 일치,완료,play/tools/test_tutorial_targets.py,세 화면 사각형·중심 대조,대표 요청 및 작업 대화 08:52
+2026-12-14,로비에서 설치 선택 후 첫 판 제안,완료,play/install.js,테스트용 설치 이벤트 재현,대표 요청 및 작업 대화 08:54
+2026-12-14,첫 패 교환과 다시 돌리기 체험,완료,play/coach.js;play/turn.js,교환→다시 돌리기→소환 실측,대표 요청 및 작업 대화 10:55
+2026-12-14,교환창 축소와 닫기 위치,완료,play/index.html,세로 제목의 반복 문구 축소,대표 요청 및 작업 대화 12:45
+2026-12-14,새 기능 전 지시 대조와 자동 화면 검수,완료,docs/consolidate_1214/check.py,요청 경로 점검과 후속 목록 작성,대표 요청 및 작업 대화 16:25
+2026-12-13,폭식 대작전 재작업,폐기,play/feast.js,후속 12/14 인수인계로 보관,git f6e0a48
+2026-12-13,모든 빔 대신 재료 투척,폐기,play/battlefx.js,12/14 14:12 숨결 빔 복원으로 대체,git fbea4c0
+2026-12-09,숫자 K 단위 교체,폐기,play/coinunit.js,대표 취소,nyam-ops/decisions/대표요청_전체목록_상태.md 6
+2026-12-09,덱 저장 라벨과 그림,폐기,play/index.html,덱 폐기,nyam-ops/decisions/대표요청_전체목록_상태.md 10
+2026-12-09,덱 시너지 적용,폐기,play/index.html,덱 폐기,nyam-ops/decisions/대표요청_전체목록_상태.md 17
+2026-12-09,신수 스킬 정리,폐기,play/index.html,개념 폐기,nyam-ops/decisions/대표요청_전체목록_상태.md 18
+2026-12-13,폭식 콘텐츠 재개,폐기,play/feast.js,12/14 보관 지시 우선,nyam-ops/decisions/대표지시_통합_20261213_0859.md 12
+2026-12-14,실시간 PvP 우선 개발,폐기,docs/RELEASE-PLAN.md,회의에서 보류,nyam-ops/library/00_스튜디오_운영/회의종합_과일모드_20261214.md 3b
+2026-12-14,구형 배속·진주 환율 등 4건,폐기,docs/RELEASE-PLAN.md,현행 대상 제외 기록,docs/RELEASE-PLAN.md D4

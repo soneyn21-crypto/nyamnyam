@@ -1,0 +1,37 @@
+[
+  {
+    "file": "play/evo-hq-r08-lambCrown.webp",
+    "stage": 1,
+    "mask": "docs/asset_audit_1214/normalized/evo-hq-r08-lambCrown-01.webp",
+    "removed": 422,
+    "maxAlpha": 40
+  },
+  {
+    "file": "play/evo-hq-r08-pancake.webp",
+    "stage": 3,
+    "mask": "docs/asset_audit_1214/normalized/evo-hq-r08-pancake-03.webp",
+    "removed": 187,
+    "maxAlpha": 40
+  },
+  {
+    "file": "play/evo-hq-r08-cheese.webp",
+    "stage": 1,
+    "mask": "docs/asset_audit_1214/normalized/evo-hq-r08-cheese-01.webp",
+    "removed": 133,
+    "maxAlpha": 39
+  },
+  {
+    "file": "play/evo-hq-r08-spicyNoodles.webp",
+    "stage": 1,
+    "mask": "docs/asset_audit_1214/normalized/evo-hq-r08-spicyNoodles-01.webp",
+    "removed": 116,
+    "maxAlpha": 40
+  },
+  {
+    "file": "play/evo-hq-r08-grilledFish.webp",
+    "stage": 1,
+    "mask": "docs/asset_audit_1214/normalized/evo-hq-r08-grilledFish-01.webp",
+    "removed": 106,
+    "maxAlpha": 40
+  }
+]

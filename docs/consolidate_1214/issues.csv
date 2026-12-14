@@ -1,0 +1,14 @@
+﻿심각도,화면,캡처 경로,원인 추정,처리,근거
+상,첫 로딩 3종,screens/844x390/01-title.jpg,선택 효과 6종과 스킬 32종 미납품 경로 선요청으로 404,납품 목록만 로드하고 기존 대체 효과 유지,play/battlefx.js
+상,세로 로비,before/40-lobby.jpg,재화 3칸 고정 최소 폭으로 숫자와 추가 버튼 겹침,세로 폭에 맞게 간격과 너비 수정,play/kitchen.css
+상,세로 강화,before/44-upgrade.jpg,카드와 상세 영역 최소 폭 합계가 화면 초과 및 레벨 세 줄,상세 영역과 버튼 폭 조정,play/kitchen.css
+중,가로 844 실습,before/07-choice.jpg,선택지 너비와 간격으로 두 번째 카드 일부 잘림,좁은 화면 카드 간격과 폭 조정,play/index.html
+중,세로 재료 선택,before/15-material.jpg,중복 교환 안내로 제목 세 줄,중복 제거 및 여백 축소,play/index.html
+중,세로 교환 확인,before/26-trade.jpg,버튼에 교환 명칭 반복으로 줄바꿈,가격과 교환권 조건 유지하며 축약,play/index.html
+중,조커와 패 안내,screens/844x390/17-joker.jpg,자동 지급 전 재료 받기 문구 잔존,현재 지급 조건으로 수정,play/index.html · play/suggest.js · play/themes.js
+중,첫 안내와 전투,screens/844x390/30-start.jpg,합성 및 전투 버튼과 배속 안내가 실제 조건과 다름,잠금 상태와 실제 조작에 맞게 수정,play/coach.js
+중,도감 이름 데이터,해당 없음,ex47 최종 이름에 폐기 명칭 및 요리 5종 미공개 표기 잔존,서광 해태로 통일하고 등록 요리명 반영,play/unit-names.json · play/tests/unit_names.py
+중,진화 원본 시트,해당 없음,다섯 셀에 분리된 저투명도 픽셀,검증된 조각 964픽셀 제거,applied.json
+하,가로 844 당근 선택 10·11,screens/844x390/10-carrot1.jpg,안내창의 실전 시작과 뒤쪽 카드 사각형 교차,현재 누르는 당근 칸 정상으로 유지,screens/844x390/checks.json
+하,전투 공용 그림,screens/390x844/36-wave2.jpg,서로 다른 이름에 동일 시트 연결 사례,공유 의도 판정 대기,art_pending.csv
+하,카드팩 가장자리,screens/390x844/42-packs.jpg,일부 그림에서 가장자리 접촉과 흰 외곽 감지,장식과 배경 혼입 구분 필요해 유지,art_checks.csv

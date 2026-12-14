@@ -24,6 +24,8 @@ for element in ('fire','ice','earth'):
         image.save(out,'WEBP',lossless=True)
         assets[f'{element}_{phase}.webp']=out.getvalue()
 
+manifest['available']=[Path(name).stem for name in assets]
+
 def serve(route):
     name=route.request.url.split('/')[-1]
     if name=='index.json':

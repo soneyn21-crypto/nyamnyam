@@ -5,6 +5,7 @@
     "impact":     { "cols": 4, "rows": 4, "frames": 16 },
     "residue":    { "cols": 4, "rows": 2, "frames": 8 }
   },
+  "available": [],
   "elements": {
     "fire": {},
     "ice": {},
