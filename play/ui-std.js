@@ -132,7 +132,7 @@
     // 카드 선택과 동시에 화면 회전·전체화면 전환이 겹치지 않게 다음 일반 터치까지 미룬다.
     let pending = false;
     const goFull = (e) => {
-      if (pending || off() || document.fullscreenElement || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || document.querySelector('.dealStage') ||
+      if (pending || off() || document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches || document.querySelector('.dealStage') ||
           e.target?.closest?.('#expandGame,#screenSwitch,.jokerchoice,[data-joker-id]')) return;
       pending = true;
       document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}).finally(() => { pending = false; });
