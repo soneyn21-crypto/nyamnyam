@@ -87,7 +87,7 @@
   const categoryNames={all:'전체 검색',featured:'추천',owned:'보유 외형',theme:'테마·맵·카드',tool:'조리 도구',
     hero:'캐릭터·영웅',skill:'스킬·연출',accessory:'날개·탈것·펫',utility:'편의권',bundle:'패키지',
     money:'재화',free:'무료 보상',gift:'선물'};
-  const guideGroups={diamonds:'money',starter:'bundle',growth:'bundle',honey:'utility',pass:'utility',
+  const guideGroups={diamonds:'money',starter:'bundle',growth:'free',honey:'utility',pass:'utility',
     unitSkin:'hero',mapSkin:'theme',damageSkin:'skill',basketSkin:'theme',rankSkin:'skill',mythic:'hero',
     adfree:'utility',speed:'utility',preset:'utility',vip:'utility',gift:'gift',event:'bundle'};
   for(const i of items)i.category=i.category||(i.group==='tool'?'tool':'theme');
@@ -99,8 +99,8 @@
       action:p.id==='speed'||p.mock?'homePaid':null
     }));
     return [
-      {id:'freeTokens',name:'뽑기 토큰 20개',detail:collectionLab.state.usedFree?'이미 받은 보상이에요.':'무료 1회 · 요리몬 뽑기 창에서 받아요.',
-        category:'free',action:collectionLab.state.usedFree?null:'collectionOpen'},
+      {id:'freeTokens',name:'뽑기 토큰 20개',detail:collectionLab.state.usedFree?'이미 받은 보상이에요.':'무료 1회 · 우편함에서 받아요.',
+        category:'free',action:collectionLab.state.usedFree?null:'homePaid'},
       {id:'mythic-curry',name:'신화 세트 · 카레드래곤',category:'hero',soon:true,
         detail:'카레드래곤·카레와이번·카레드레이크 신화 스킨 3종 + 전용 레시피 지급 + 신수 용염형 데미지 스킨. 원화 제작 중이에요 · 찜해 두면 출시 때 바로 찾을 수 있어요.'},
       ...guide.filter(g=>!['guide-mapSkin','guide-damageSkin','guide-mythic','guide-starter'].includes(g.id)),
@@ -141,7 +141,7 @@
     }else if(item.id==='guide-gift'){
       policy.textContent='수신자 확인과 중복 보유 검사, 취소·환불 처리가 마련되기 전까지 선물할 수 없어요.';
     }else if(item.id==='freeTokens'){
-      policy.textContent='뽑기에서 한 번만 받는 무료 보상이에요. 체험 상점 잔액과 별개예요.';
+      policy.textContent='우편함에서 한 번만 받는 무료 보상이에요. 체험 상점 잔액과 별개예요.';
     }else if(item.action==='homePaid'){
       policy.textContent=item.id==='guide-speed'?'한 번 사면 영구 · AI 대전은 양쪽 같은 속도':'무료 체험용 기록만 남아요. 실제 상품이나 유료 권리는 지급되지 않아요.';
     }else{
@@ -173,7 +173,7 @@
     }
     if(item.action){
       const go=document.createElement('button');
-      go.textContent=item.id==='guide-speed'?((typeof speedOwned==='function'&&speedOwned())?'보유 중':'3배속 구매'):item.action==='homePaid'?'체험 안내 열기':'뽑기로 이동';
+      go.textContent=item.id==='guide-speed'?((typeof speedOwned==='function'&&speedOwned())?'보유 중':'3배속 구매'):item.action==='homePaid'?'우편함 열기':'뽑기로 이동';
       if(item.id==='guide-speed'&&typeof speedOwned==='function'&&speedOwned())go.disabled=true;
       else if(item.id==='guide-speed'&&!billingReady()){go.textContent='3배속 영구 구매 · 준비 중';go.disabled=true}
       go.onclick=()=>{
@@ -345,7 +345,7 @@
     if(item.section)return {charge:'money',item:'utility'}[item.section]||item.section;
     if(item.currency)return 'skin';
     const c=item.category;
-    if(c==='free'||c==='gift')return 'free';
+    if(c==='free'||c==='gift'||item.id==='guide-speed')return 'free';
     if(c==='money')return 'money';
     if(c==='bundle')return 'bundle';
     if(c==='utility')return 'utility';

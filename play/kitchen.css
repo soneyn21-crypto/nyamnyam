@@ -325,3 +325,332 @@
 @layer kitchen {
  @media(orientation:landscape){.lobNav #portraitStore{display:none!important}}
 }
+
+/* Collection counter and foil wrappers */
+@layer cardShop {
+ #collectionLab[open],dialog.packOpening[open]{
+  --text:#fff1d3;--gold:#f5cf85;--line:#867052;--panel:#22283d;
+  position:fixed!important;inset:0!important;margin:auto!important;width:100vw!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;padding:0!important;gap:0!important;
+  border:0!important;border-radius:0!important;color:var(--text)!important;
+  background:radial-gradient(ellipse at 50% 45%,#30384f,#14172a 80%)!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;font:normal clamp(14px,2.4dvh,19px)/1.2 Kitchen,sans-serif!important;
+ }
+ #collectionLab::before,#collectionLab::after,#collectionLab button::before,#collectionLab button::after{display:none!important}
+ #collectionLab .collectionHead{
+  display:flex!important;align-items:center!important;gap:1.5vw!important;position:static!important;
+  height:auto!important;min-height:0!important;margin:0!important;padding:1dvh 2vw!important;
+  background:#111527!important;border:0!important;border-bottom:1px solid var(--line)!important;
+ }
+ #collectionLab #collectionTitle{font:normal 1.4em Kitchen!important;color:var(--gold)!important;background:none!important;padding:0!important;margin:0!important;white-space:nowrap!important}
+ #collectionLab .labNav,#collectionLab .collectionWallet,#collectionLab .bannerDraws{
+  display:flex!important;flex-wrap:nowrap!important;gap:.5vw!important;background:none!important;
+  padding:0!important;margin:0!important;width:auto!important;border:none!important;box-shadow:none!important
+ }
+ #collectionLab .labNav{flex:1!important;position:static!important}
+ #collectionLab .cwPill{display:flex!important;align-items:center!important;gap:.35em!important;background:none!important;border:0!important;padding:0 .2em!important;color:var(--gold)!important}
+ #collectionLab .cwPill:nth-child(2)::before{content:'';width:1.35em;height:1.35em;background:url(art/ui/icon-medal-purple.webp) center/contain}
+ #collectionLab .cwPill small,#collectionLab .cwPill b{font:inherit!important;color:inherit!important}
+ #collectionLab .cwPill small{color:#d6d9e7!important;font-size:.88em!important}
+ #collectionLab button,#collectionLab .cardExchange summary,dialog.packOpening button{
+  position:relative!important;inset:auto!important;translate:none!important;min-width:0!important;max-width:none!important;
+  min-height:clamp(32px,6dvh,48px)!important;height:auto!important;width:auto!important;
+  margin:0!important;padding:3px .65em!important;border:1px solid #626b87!important;border-radius:7px!important;
+  background:linear-gradient(#363e59,#252c42)!important;color:var(--text)!important;box-shadow:inset 0 1px #ffffff15!important;
+  font:normal clamp(14px,2.45dvh,19px)/1.15 Kitchen,sans-serif!important;text-shadow:none!important;white-space:nowrap!important;
+  cursor:pointer;text-align:center!important;letter-spacing:0!important;
+ }
+ #collectionLab .labNav button{width:clamp(55px,7.5vw,120px)!important}
+ #collectionLab button:is([aria-pressed=true],.ten:enabled),#collectionLab .cardTiles article>button:enabled:first-of-type{
+  background:linear-gradient(#ffe3a0,#dfaa54)!important;color:#302132!important;border-color:#ffecbe!important
+ }
+ #collectionLab button:disabled{opacity:.65!important;cursor:default}
+ #collectionLab button:enabled:hover{filter:brightness(1.15)!important}
+ #collectionLab .collectionHead .collectionClose{width:clamp(34px,6dvh,48px)!important;padding:0!important;font-size:22px!important}
+ #collectionLab .collectionBody,#collectionLab .collectionFooter{
+  display:block!important;position:relative!important;inset:auto!important;margin:0!important;padding:1.5dvh 2vw!important;
+  background:none!important;box-shadow:none!important;border:0!important;color:var(--text)!important;width:100%!important;min-width:0!important;
+ }
+ #collectionLab .collectionFooter:empty{display:none!important}
+ #collectionLab .collectionFooter{padding:0 2vw 1dvh!important;text-align:center}
+ #collectionLab :is(p,h3,details,summary,small){color:inherit!important}
+ #collectionLab .packShelf{
+  height:100%;min-height:255px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;
+  background:linear-gradient(transparent 85%,#f9da8a24 85.3%,transparent 88%);gap:1vw;
+ }
+ #collectionLab .packSlot{height:100%;display:flex;flex-direction:column;align-items:center;gap:1.3dvh;min-width:0}
+ #collectionLab button.packDetails{
+  display:flex!important;flex:1;flex-direction:column;align-items:center;justify-content:center;
+  width:100%!important;min-height:0!important;gap:.8dvh;padding:0!important;background:none!important;
+  border:0!important;box-shadow:none!important;overflow:visible!important;
+ }
+ #collectionLab .packDetails>b{font:normal clamp(19px,4dvh,32px)/1.08 Kitchen!important;color:var(--gold)!important}
+ #collectionLab .packDetails>span:last-child{display:flex;align-items:center;gap:.6em;height:4dvh;color:#d3daed;font-size:.9em}
+ #collectionLab .bannerDraws{width:100%!important;justify-content:center!important}
+ #collectionLab .bannerDraws button{padding:.55em .25em!important;flex:1;max-width:148px!important}
+ #collectionLab .tokenCost{font-size:1em!important}
+ .booster{
+  --foil:#72e7cb;--depth:#09534e;--trim:url(art/joker-frame-1.webp);
+  position:relative;display:block;isolation:isolate;aspect-ratio:3/5;height:min(100%,calc(100dvh - 30dvh - 62px),34vw);
+  max-width:94%;flex:none;container-type:size;overflow:hidden;
+  background:var(--trim) center 15%/100% 150% no-repeat,var(--depth);
+  box-shadow:0 12px 18px #04030ea8,0 0 24px color-mix(in srgb,var(--foil) 18%,transparent);
+  transition:transform .28s;
+ }
+ .booster[data-key=mom]{--foil:#ffac8b;--depth:#861b35;--trim:url(art/joker-frame-4.webp)}
+ .booster[data-key=dad]{--foil:#8cdeff;--depth:#1b488b;--trim:url(art/joker-frame-2.webp)}
+ .booster[data-key=visit]{--foil:#efb5ff;--depth:#642296;--trim:url(art/joker-frame-3.webp)}
+ #collectionLab .packDetails:is(:active,:focus-visible) .booster{transform:perspective(650px) rotateY(-12deg) rotateZ(-3deg) scale(1.055)}
+ .booster>img{position:absolute;inset:0;width:100%!important;height:100%!important}
+ .booster .packHero{position:absolute;inset:12% 3% 10%;display:grid;place-items:center;background:radial-gradient(circle,var(--foil),transparent 62%),repeating-conic-gradient(#fff1 0deg 6deg,transparent 7deg 14deg);mask-image:linear-gradient(transparent,black 24% 74%,transparent)}
+ .booster .packHero>*{width:93cqw!important;height:93cqw!important;filter:drop-shadow(0 4px 5px #0009)}
+ .booster>b,.booster>i{position:absolute;left:0;right:0;text-align:center;letter-spacing:.12em;color:#fff1c9!important;text-shadow:0 2px 2px #201025,0 0 7px #170826;font:normal 10cqw Kitchen!important;top:11%}
+ .booster>i{top:73%;font-size:8cqw!important;letter-spacing:.22em;background:linear-gradient(90deg,transparent,var(--depth),transparent);padding:3%}
+ .booster:not(:has(img))::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0007,#fff6 2%,transparent 3% 4%),linear-gradient(var(--foil),var(--depth),var(--foil));mask-image:linear-gradient(black 7%,transparent 7% 92%,black 92%)}
+ .booster::after,.recipeCard:is([data-foil=SR],[data-foil=SSR],[data-foil=UR])::after{
+  content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(112deg,transparent 36%,#57ddff50,#ffaaff52,#fff9,#fff89545,transparent 64%) 100% 0/420% 100%;
+  animation:packShine 5.6s ease-in-out infinite;
+ }
+ @keyframes packShine{0%,22%{background-position:100% 0}72%,100%{background-position:0 0}}
+ .guestRibbon{position:absolute;top:3%;right:0;transform:rotate(6deg);padding:.28em .85em;background:#b13761;color:#fff5ce;border-block:1px solid #ffda91;box-shadow:0 3px 7px #0006}
+ .nextGuest{display:inline-flex;align-items:center;gap:4px}
+ .nextGuest .collectionPortrait{width:1.8em!important;height:1.8em!important;background:#abb1cb!important}
+ .nextGuest .piece,.unknown .piece{filter:brightness(0)}
+ #collectionLab .weeklyGuest{display:flex;align-items:center;justify-content:center;gap:1.5vw;background:#342744;border:1px solid #87688f;padding:6px;color:#ffdcaa}
+ .weeklyGuest .booster{height:15dvh}
+ #collectionLab .drawRateSummary{color:#322139}
+ #collectionLab .rewardMail{margin:5dvh auto;width:min(92%,720px);text-align:center}
+ .rewardMail>div{display:flex;align-items:center;justify-content:space-between;padding:1em;background:#242b43;border:1px solid #57617d;margin-bottom:10px;border-radius:8px}
+}
+@layer cardShop {
+ #collectionLab .packSlot,#collectionLab .drawResult{background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+ #collectionLab .cardLibrary{display:grid;grid-template-columns:clamp(118px,14vw,210px) 1fr;gap:1vw;height:100%;min-height:310px}
+ .cardLibrary aside{display:flex;flex-direction:column;gap:.7dvh;overflow:auto;padding-right:.65vw;border-right:1px solid #686175}
+ #collectionLab .cardLibrary aside>b{color:var(--gold);text-align:center;font-weight:400}
+ #collectionLab .cardLibrary aside button,#collectionLab .cardExchange summary{min-height:clamp(29px,6.8dvh,52px)!important;display:grid;place-items:center}
+ #collectionLab .cardExchange{background:none!important;margin:0!important;padding:0!important;border:0!important}
+ #collectionLab .cardExchange[open]{position:absolute;inset:4% 5% auto;z-index:10;padding:12px!important;background:#262d44!important;box-shadow:0 5px 32px #060918;border:1px solid var(--gold)!important}
+ #collectionLab .cardExchange[open] summary::after{content:'닫기';position:absolute;right:12px}
+ #collectionLab .cardExchange select{min-width:0!important;max-width:100%!important}
+ .cardTiles,.resultTiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:calc(50% - .6dvh);gap:1.2dvh .8vw;overflow:auto;align-content:start;min-height:0}
+ .cardTiles article{display:flex;flex-direction:column;align-items:center;gap:.45dvh;min-height:0;min-width:0}
+ .cardTiles article small{font-size:clamp(11px,2.1dvh,16px)!important;white-space:nowrap}
+ #collectionLab .cardTiles article button{
+  width:100%!important;max-width:210px!important;min-height:clamp(24px,4.6dvh,38px)!important;padding:1px!important;
+  font-size:clamp(12px,2.2dvh,17px)!important
+ }
+ #collectionLab .cardTiles article .foilUp{font-size:clamp(11px,2dvh,15px)!important}
+ .cardTiles>.stdEmpty{grid-column:1/-1}
+ #collectionLab .drawResult{height:100%;display:grid;grid-template-rows:auto 1fr;color:var(--gold)!important}
+ #collectionLab .drawResult h3{font:normal 1.15em Kitchen!important;text-align:center;margin:0 0 1dvh!important}
+ .resultTiles{justify-items:center}
+ .resultTiles:has(>:only-child){grid-template-columns:1fr;grid-auto-rows:100%}
+ .resultTiles:has(>:nth-child(5):last-child){grid-auto-rows:100%}
+ #collectionLab .collectionFooter .collectionActions{background:none!important;padding:0!important;gap:1vw!important}
+ .recipeCard.cardFace{
+  --tint:#a0c4db;--base:#213752;
+  height:100%;width:100%;max-width:30dvh;position:relative;container-type:size;isolation:isolate;overflow:hidden;
+  border:2px solid var(--tint)!important;border-radius:6px!important;
+  background:radial-gradient(ellipse,var(--tint),var(--base) 70%)!important;
+  box-shadow:inset 0 0 0 2px #100d22,inset 0 0 0 3px var(--tint)!important;
+ }
+ .recipeCard[data-foil=R]{--tint:#cde6ff;--base:#3e4ba0}
+ .recipeCard[data-foil=SR]{--tint:#ffdb6b;--base:#814419}
+ .recipeCard[data-foil=SSR]{--tint:#ff9acb;--base:#701748}
+ .recipeCard[data-foil=UR]{--tint:#a5fff4;--base:#6732ad}
+ .recipeCard::before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(#fff2 0deg 5deg,transparent 6deg 12deg);opacity:.55}
+ .recipeCard.cardFace strong{
+  inset:3px 3px auto!important;height:18%!important;white-space:nowrap!important;
+  background:linear-gradient(115deg,var(--tint),#fff1ce,var(--tint))!important;color:#171127!important;
+  font:normal min(var(--label-size,16px),10cqw) Kitchen!important
+ }
+ .recipeCard.cardFace .collectionPortrait{
+  inset:52% auto auto 50%!important;translate:-50% -50%!important;width:min(96cqw,59cqh)!important;height:min(96cqw,59cqh)!important;
+  background:none!important;border-radius:0!important;filter:drop-shadow(0 3px 2px #0008)
+ }
+ .recipeCard>b,.recipeCard>u{
+  position:absolute;top:23%;left:3%;padding:1px 4px;border-radius:4px;background:#12162afa;
+  font:normal clamp(10px,8cqh,24px) Kitchen!important;color:var(--tint)!important;text-decoration:none
+ }
+ .recipeCard>u{left:auto;right:3%;background:#b12044;color:white!important}
+ .recipeCard>span{position:absolute;inset:auto 4px 4px;height:17%;display:flex;gap:3%;justify-content:center;align-items:center}
+ .recipeCard>span i{background:#141328e6;color:#fff4da!important;padding:.1em .35em;border-radius:4px;white-space:nowrap;font:normal min(9cqw,clamp(10px,8cqh,22px)) Kitchen!important}
+ @media (max-width:780px){
+  #collectionLab #collectionTitle,#collectionLab .cwPill small{display:none!important}
+  #collectionLab .cwPill:last-child:not(:nth-child(2)) small{display:block!important}
+  #collectionLab .labNav button{width:47px!important;padding:2px!important}
+  #collectionLab .cardTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #collectionLab .weeklyGuest{flex-wrap:wrap}
+ }
+ @media (orientation:portrait){
+  #collectionLab .collectionHead{flex-wrap:wrap!important}
+  #collectionLab .labNav{order:3;width:100%!important;flex-basis:100%!important;justify-content:center}
+  #collectionLab .packShelf{grid-template-columns:repeat(2,1fr);height:auto;gap:18px 6px}
+  .booster{height:min(27dvh,55vw)}
+  #collectionLab .cardLibrary{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .cardLibrary aside{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  #collectionLab .cardTiles,.resultTiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:245px}
+  #collectionLab .collectionFooter .collectionActions{grid-template-columns:repeat(3,1fr)!important}
+  #collectionLab .collectionFooter button{font-size:12px!important;padding:2px!important}
+ }
+ @media(prefers-reduced-motion:reduce){.booster::after,.recipeCard::after{animation:none!important}}
+}
+@layer cardShop {
+ #collectionLab[open]{border-image:none!important;box-shadow:none!important}
+ #collectionLab .packDetails>b{position:relative}
+ #collectionLab .packDetails .booster{box-shadow:0 3px 15px #04030e99,0 0 22px color-mix(in srgb,var(--foil) 16%,transparent)}
+ #collectionLab .bannerDraws button{font-size:clamp(13px,2.35dvh,18px)!important}
+ #collectionLab .drawRateSummary>div{background:#343a53!important;color:#ffdf9e!important;border:1px solid #827661!important}
+ #collectionLab .drawRateSummary .foilOdds{grid-column:1/-1!important;color:#fff1cf!important;font-size:1em!important}
+ #collectionLab .drawQuote{background:#1a2133!important;color:#fff1cf!important;border-color:#656e89!important}
+ #collectionLab .drawQuote>div{color:inherit!important;background:none!important}
+ #collectionLab .cardTiles article:has(>button:last-child:first-of-type)::after{content:'';min-height:clamp(24px,4.6dvh,38px)}
+ #collectionLab .cardTiles .recipeCard{min-height:0;max-width:90%}
+ #collectionLab .recipeCard strong{font-size:min(var(--label-size,16px),10cqw,15cqh)!important}
+ #collectionLab .firstCollectionGuide,#collectionLab .stdEmpty{color:#322139!important}
+}
+@layer cardShop {
+ dialog.packOpening[open]{
+  display:grid!important;place-items:center;grid-template:1fr/1fr!important;overflow:hidden!important;
+  touch-action:none;cursor:pointer;perspective:1000px;isolation:isolate;
+  background:radial-gradient(ellipse,#455477,#131428 68%,#070915)!important
+ }
+ .packOpening::backdrop{background:#080817}
+ .packOpening>*{position:absolute;pointer-events:none}
+ dialog.packOpening button{position:absolute!important;pointer-events:auto;z-index:3}
+ dialog.packOpening .advance{inset:auto auto 4dvh!important;min-width:220px!important}
+ dialog.packOpening .skip{inset:3dvh 3vw auto auto!important}
+ .packOpening .seal{height:min(68dvh,110vw);aspect-ratio:3/5;animation:packZoom .46s both;z-index:2}
+ .seal .booster{position:absolute;inset:0;height:100%;max-width:none;box-shadow:none;transition:none}
+ .seal .booster:first-child{clip-path:polygon(0 13%,30% 14%,54% 12%,74% 14%,100% 12%,100% 100%,0 100%)}
+ .seal .booster:last-child{clip-path:polygon(0 0,100% 0,100% 12.2%,74% 14.2%,54% 12.2%,30% 14.2%,0 13.2%)}
+ [data-phase=torn] .seal .booster:last-child{animation:tearTop .6s ease-in both}
+ [data-phase=torn] .seal .booster:first-child{animation:dropWrapper .52s .22s ease-in both}
+ .deckBack,.packOpening .recipeCard{height:min(57dvh,94vw);aspect-ratio:2/3;width:auto;max-width:none}
+ .deckBack i{position:absolute;inset:0;border:3px solid #edc68d;border-radius:9px;background:url(logo.webp) center/80% auto no-repeat,repeating-radial-gradient(ellipse,#1d2338 0 5%,#4d5469 5.5% 6%),#151629;box-shadow:inset 0 0 0 5px #13142a,inset 0 0 0 6px #dfa762,0 3px 15px #070619}
+ .deckBack i:first-child{rotate:-10deg}
+ .deckBack i:nth-child(2){rotate:9deg}
+ .packOpening:not([data-phase=torn]) .deckBack,.packOpening[data-phase=flip] .seal{display:none}
+ [data-phase=torn] .deckBack{animation:deckJump .65s .16s both}
+ .packOpening .recipeCard{animation:turnFace .38s both;filter:drop-shadow(0 0 12px var(--tint))}
+ .packOpening.finalCard .recipeCard{height:min(72dvh,122vw)}
+ .packOpening[data-phase=flip]::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#d0ebff66,transparent 50%);animation:gradeLight 1s both}
+ .packOpening[data-grade=R]::before{background:repeating-conic-gradient(#fff3,transparent 8deg),radial-gradient(circle,#fff,transparent 65%)}
+ .packOpening[data-grade=SR]::before{background:linear-gradient(90deg,transparent 28%,#e96918aa,#ffef9a 41% 59%,#e96918aa,transparent 72%),repeating-linear-gradient(90deg,transparent 0 4%,#ffdd6544 4.3%,transparent 5%)}
+ dialog.packOpening:is([data-grade=SSR],[data-grade=UR]){background:#040411!important}
+ .packOpening:is([data-grade=SSR],[data-grade=UR])::before{background:radial-gradient(circle,white 6%,transparent 53%),repeating-conic-gradient(#ff4673,#ffda57,#44f9ff,#965fff,#ff4673 70deg);animation:prismBurst 1.9s both}
+ @keyframes packZoom{from{transform:scale(.33) rotate(-9deg);opacity:.3}75%{transform:scale(1.06)}}
+ @keyframes tearTop{to{transform:translate(60%,-36%) rotate(38deg);opacity:0}}
+ @keyframes dropWrapper{to{transform:translateY(130%) rotate(-9deg)}}
+ @keyframes deckJump{from{transform:translateY(25%) scale(.66);opacity:0}55%{transform:translateY(-16%) scale(1.08)}}
+ @keyframes turnFace{from{transform:rotateY(-90deg) scale(.7)}75%{transform:rotateY(10deg) scale(1.04)}}
+ @keyframes gradeLight{from{opacity:0}35%{opacity:1}to{opacity:.45}}
+ @keyframes prismBurst{0%{opacity:0}18%{opacity:0}30%{opacity:1;filter:brightness(2)}100%{opacity:.18;transform:scale(1.45) rotate(22deg)}}
+}
+@layer cardShop {
+ #collectionLab .firstCollectionGuide button{min-height:44px!important;white-space:normal!important}
+ #collectionLab .firstCollectionGuide{height:auto!important;overflow-wrap:anywhere}
+}
+@layer cardShop {
+ #collectionLab .weeklyGuest .recipeCard{height:min(32dvh,240px);width:min(22dvh,168px)}
+ #collectionLab .weeklyGuest .booster{height:min(32dvh,240px)}
+ #collectionLab .weeklyGuest .nextGuest .collectionPortrait{width:3em!important;height:3em!important}
+ @media(max-height:530px){
+  #collectionLab .weeklyGuest .recipeCard{height:23dvh;width:20dvh}
+  #collectionLab .weeklyGuest .booster{height:23dvh}
+  #collectionLab .weeklyGuest{gap:1vw;padding:3px}
+  #collectionLab .drawQuote summary{min-height:30px!important;padding:4px!important}
+ }
+}
+@layer cardShop {
+ #collectionLab .weeklyGuest .recipeCard strong{font-size:min(14cqw,16cqh)!important}
+ #collectionLab .weeklyGuest .recipeCard>span i{font-size:min(11cqw,9cqh)!important}
+ #collectionLab .weeklyGuest .recipeCard>b{font-size:clamp(10px,7cqh,16px)!important}
+ @media(max-height:530px){
+  #collectionLab .collectionBody:has(.weeklyGuest){padding-block:.4dvh!important}
+  #collectionLab .weeklyGuest{padding:2px!important}
+  #collectionLab .weeklyGuest .recipeCard{width:24dvh}
+ }
+}
+
+@layer cardShop {
+ dialog.attendance[open]{
+  --gold:#ffda89;--cream:#fff1d5;
+  display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;gap:1.5dvh!important;
+  width:min(96vw,1120px)!important;height:min(95dvh,660px)!important;
+  max-width:none!important;max-height:none!important;overflow:auto!important;
+  border:1px solid #ac885a!important;border-radius:15px!important;padding:0 1.6vw 2dvh!important;
+  background:radial-gradient(ellipse at top,#303854,#111326 85%)!important;
+  color:var(--cream)!important;font:normal clamp(14px,2.55dvh,19px)/1.2 Kitchen,sans-serif!important;
+ }
+ dialog.attendance>header{
+  background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #af94616b!important;
+  min-height:clamp(44px,8dvh,68px)!important;display:grid!important;place-items:center!important;
+ }
+ dialog.attendance>header h3{font:normal clamp(21px,4dvh,32px) Kitchen!important;color:var(--gold)!important;background:none!important}
+ .attendance .attContent{min-height:0;position:relative}
+ .rewardWeek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.9fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:1.5dvh .85vw;height:100%}
+ .rewardCell{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.4dvh;
+  border-radius:10px;border:1px solid #505b77;background:linear-gradient(150deg,#343e5c,#21273d);
+  position:relative;min-height:0;overflow:hidden;
+ }
+ .rewardCell .booster{height:49%;box-shadow:0 2px 8px #060916;flex:none}
+ .rewardCell .rewardDay{color:#ced6f8;font-size:.95em}
+ .rewardCell b{color:var(--cream)!important;font-weight:normal!important;white-space:nowrap}
+ .rewardCell small{color:#ffd993!important;font:normal .88em Kitchen!important;white-space:nowrap}
+ .rewardCell[data-state=got]:not(.weekPrize){opacity:.66}
+ .rewardCell[data-state=got] .rewardDay{color:#8bf6d4}
+ .rewardCell[data-state=now]{box-shadow:inset 0 0 0 2px #ffcf78,0 0 12px #ffce6644}
+ .rewardCell[data-state=now] .rewardDay{color:#ffdf95}
+ .weekPrize{grid-column:4;grid-row:1/3;background:radial-gradient(ellipse,#884a80,#371d4b 72%);border-color:#deb067;gap:1dvh}
+ .weekPrize>b{color:var(--gold)!important;font-size:clamp(19px,3.7dvh,30px)!important}
+ .weekPrize::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 40%,#ffdd8955,transparent 60%) 100% 0/380% 100%;animation:packShine 4s infinite}
+ .prizeFan{position:relative;height:53%;width:100%;display:grid;place-items:center}
+ .prizeFan .recipeCard{position:absolute;height:88%;width:auto;aspect-ratio:2/3;transform-origin:center 95%;box-shadow:0 3px 8px #110f27!important}
+ .prizeFan .recipeCard:first-child{transform:translateX(-50%) rotate(-14deg)}
+ .prizeFan .recipeCard:last-child{transform:translateX(50%) rotate(14deg)}
+ .prizeFan .recipeCard:nth-child(2){z-index:1;transform:translateY(-5%)}
+ .prizeFan .recipeCard:not(:nth-child(2)) :is(strong,span:not(.piece),b){visibility:hidden}
+ .prizeFan .recipeCard:not(:nth-child(2)) .piece{filter:brightness(.2)}
+ .attMessage{text-align:center;color:#f1e8db;white-space:nowrap}
+ dialog.attendance button.attClaim{
+  justify-self:center!important;border-radius:8px!important;border:1px solid #ffedaf!important;
+  background:linear-gradient(#ffe6a7,#e6ae53)!important;box-shadow:none!important;color:#342133!important;
+  font:normal clamp(17px,3dvh,24px) Kitchen!important;min-height:44px!important;width:min(76vw,360px)!important;
+  padding:4px 12px!important;margin:0!important;text-shadow:none!important
+ }
+ dialog.attendance .attClaim:disabled{opacity:.6}
+ .rewardChoices,.attResult{height:100%;display:flex;align-items:center;justify-content:center;gap:2vw}
+ dialog.attendance button.rewardChoice{
+  height:98%!important;width:min(26vw,40dvh)!important;max-width:none!important;min-height:0!important;
+  display:flex!important;flex-direction:column;align-items:center;gap:1dvh;padding:1.4dvh!important;
+  background:#20263e!important;border:2px solid #546383!important;border-radius:10px!important;
+  font:inherit!important;color:var(--cream)!important;box-shadow:none!important;text-shadow:none!important
+ }
+ dialog.attendance button.rewardChoice[aria-pressed=true]{background:#564025!important;border-color:var(--gold)!important;box-shadow:0 0 14px #f4ca6777!important}
+ .rewardChoice .recipeCard,.attResult .recipeCard{max-width:none;min-height:0;width:auto;aspect-ratio:2/3}
+ .rewardChoice .recipeCard{height:auto;flex:1;width:100%}
+ .rewardChoice>span{white-space:nowrap}
+ .attResult .recipeCard,.rewardChoice .recipeCard{animation:turnFace .46s both}
+ @media(max-height:460px){
+  .rewardCell .booster{height:43%}
+  .rewardCell{gap:0}
+ }
+ @media(orientation:portrait){
+  .rewardWeek{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr 1.55fr}
+  .weekPrize{grid-column:1/-1;grid-row:3;gap:0}
+  .weekPrize .prizeFan{height:49%}
+  .rewardChoices{flex-wrap:wrap;gap:4px}
+  dialog.attendance button.rewardChoice{height:49%!important;width:45%!important;font-size:12px!important}
+  .attMessage{white-space:normal}
+  .attResult .recipeCard{width:78vw;height:auto}
+ }
+ @media(prefers-reduced-motion:reduce){.weekPrize::before,.attendance .recipeCard{animation:none!important}}
+}
+@layer cardShop {
+ dialog.attendance>header h3{white-space:nowrap!important;display:block!important;width:max-content!important;max-width:100%!important;margin:0!important;padding:0!important}
+ dialog.attendance>header h3::before,dialog.attendance>header h3::after{display:none!important}
+ .attendance .rewardCell .booster{margin:2px auto}
+}
