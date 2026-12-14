@@ -250,8 +250,14 @@ function crowdTile(img,side){
 }
 
 let crowdSize=0;
+function releaseCrowdArt(){
+ crowdArt.clear();
+ for(const slot of crowdPool)slot.img=null;
+}
+addEventListener('nyampower',releaseCrowdArt);
+addEventListener('pagehide',()=>{if(!crowdSize)releaseCrowdArt()});
 function batchEnemies(list){
- const dense=globalThis.stdTurn?.on()&&list.length>=(crowdSize?32:48);
+ const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(crowdSize?16:24):(crowdSize?32:48));
  if(!dense){
   for(let i=0;i<crowdSize;i++)crowdPool[i].enemy=null;
   if(crowdSize){
@@ -270,7 +276,9 @@ function batchEnemies(list){
   const id=e.type==='child'?'split':e.type;
   if(!crowdArt.has(id)){
    const img=new Image();
-   img.src='art/enemy-'+id+'.webp';
+   const prefix=globalThis.stdPower?.low?'compact/'+(devicePixelRatio<=1.5?48:96)+'-':'art/';
+   if(prefix!=='art/')img.onerror=()=>{img.onerror=null;img.src='art/enemy-'+id+'.webp'};
+   img.src=prefix+'enemy-'+id+'.webp';
    crowdArt.set(id,img);
   }
   const img=crowdArt.get(id);
@@ -304,6 +312,7 @@ function paintCrowd(fraction){
  if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
  c.clearRect(0,0,w,h);
  const still=stillEnemies?.matches;
+ const compact=globalThis.stdPower?.low&&crowdSize>=80;
  const bank=!still&&globalThis.motionBank?.curves;
  for(let i=0;i<crowdSize;i++){
   const n=crowdPool[i],d=still?n.to:n.from+(n.to-n.from)*fraction;
@@ -311,11 +320,14 @@ function paintCrowd(fraction){
   const offset=n.lane*h;
   const px=Math.round(x*w/100+(dir%2?offset:0)),py=Math.round(y*h/100+(dir%2?0:offset));
   const side=Math.round(h*(n.child?.057:.082));
-  const frames=n.fast&&enemySheets.get('fast');
+  // Keep damaged enemies and the leading stretch animated. Distant
+  // escorts reuse a single frame and never allocate flashes or gait strips.
+  const simple=compact&&d%1<.8&&!n.flash&&n.until<=player.time;
+  const frames=!simple&&n.fast&&enemySheets.get('fast');
   const img=frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
   const art=crowdTile(img,side)[(dir<2)===n.fast?1:0];
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
-  const clip=bank?.[n.gait]?.[n.uid&1];
+  const clip=!simple&&bank?.[n.gait]?.[n.uid&1];
   const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;
   const tile=art;
   if(n.flash&&!tile.flash){
@@ -342,6 +354,16 @@ function paintCrowd(fraction){
 // force a style/layout flush on every interpolated frame.
 const crowdNumbers=Array.from({length:12},()=>({until:0}));
 function crowdDamage(hits,group=false){
+ if(globalThis.stdPower?.low&&hits.length){
+  // Combine each paint into one number, anchored on the largest contact.
+  let amount=0,anchor=hits[0],critical=false;
+  for(const q of hits){
+   if(q.loss>0)amount+=q.loss;
+   if(q.loss>anchor.loss)anchor=q;
+   critical||=q.critical;
+  }
+  hits=[{...anchor,critical,loss:amount,lines:null}];group=false;
+ }
  const now=performance.now();
  for(const q of hits){
   const n=crowdNumbers.find((n,i)=>(group||i<3)&&n.until<=now);

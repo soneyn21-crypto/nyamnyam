@@ -227,7 +227,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   };
  }
  setInterval(()=>{
-  if(document.hidden)return;
+  if(document.hidden||paused)return;
   ui();
   dispatchEvent(new Event('nyamturnui'));
  },300);

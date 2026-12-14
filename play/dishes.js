@@ -361,7 +361,7 @@ function damageRow(row,boss){
 }
 function showDamage(field,hits){
  const group=hits.length>1&&hits.some(q=>q.cadence==='splash'||q.cadence==='area'||q.recipeCue==='area');
- if(typeof crowdSize!=='undefined'&&crowdSize&&speed===3&&!stillEnemies?.matches){
+ if(typeof crowdSize!=='undefined'&&crowdSize&&(speed===3||globalThis.stdPower?.low)&&!stillEnemies?.matches){
   crowdDamage(hits,group);return;
  }
  const priority=q=>q.critical?4:q.enemy.type==='boss'?3:q.cadence==='heavy'?2:q.origin?0:1;

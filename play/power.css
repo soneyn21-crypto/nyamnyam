@@ -1,0 +1,25 @@
+@layer nyamScreen {
+ html.lowPower body :is(#field,#rivalField,#grid,#enemies,.battleHUD,.kitchen,.dealStage),
+ html.lowPower body :is(#field,#rivalField,.battleHUD,.kitchen,.dealStage) *{
+  filter:none!important;backdrop-filter:none!important;box-shadow:none!important;
+  text-shadow:none!important;transition:none!important;
+ }
+ html.lowPower body #field :is(.aura-tip,.food,.piece,.cell,.enemy,.jzDanger,.stageTerrain){
+  animation:none!important;
+ }
+ html.lowPower body #field :is(.evoTrail,.hitTrail,.particle),html.lowPower body #field .aura-tip::after{display:none!important}
+ html.battleSleeping body :is(#field,#rivalField,#grid,#enemies,.kitchen) *{animation-play-state:paused!important}
+ html body #settingsSheet #powerMode{grid-column:1/-1;min-height:42px;white-space:nowrap}
+}
+@media (max-resolution:1.5dppx) and (max-width:1024px) {
+ html.lowPower body .wrap .layout .mapViewport{--map-art:url(compact/field-orchard.webp)!important}
+ html.lowPower body[data-stage="2"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/field-2.webp)!important}
+ html.lowPower body[data-stage="3"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/field-3.webp)!important}
+ html.lowPower body[data-stage="4"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/field-4.webp)!important}
+ html.lowPower body[data-stage="5"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/field-5.webp)!important}
+ html.lowPower body[data-stage="6"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/field-6.webp)!important}
+ html.lowPower body[data-stage="7"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/field-7.webp)!important}
+ html.lowPower body[data-stage="8"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/field-8.webp)!important}
+ html.lowPower body[data-stage="9"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/field-9.webp)!important}
+ html.lowPower body[data-stage="10"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/field-10.webp)!important}
+}

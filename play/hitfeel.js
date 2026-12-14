@@ -97,7 +97,7 @@
   if(owner!==s)reset(s);
   const now=performance.now(),boss=dead.find(e=>e.type==='boss');
   count(now,dead.length,!!boss);
-  if(reduced.matches)return;
+  if(reduced.matches||window.stdPower?.low)return;
   const dense=s.enemies.length+dead.length>=60;
   if(!canvas.isConnected)$('field').append(canvas);
   const w=Math.round(laneWidth||$('field').clientWidth),h=Math.round(laneHeight||$('field').clientHeight);
@@ -120,7 +120,7 @@
   if(!raf)raf=requestAnimationFrame(paint);
  }
  function shake(now){
-  if(impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
+  if(!window.stdPower?.low&&impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
    lastShake=now;
    // Shake the lane alone in dense mode. Moving the whole board forces
    // expensive compositing of every card, control and translucent overlay.
@@ -128,6 +128,9 @@
    layer.animate([0,-2,1,0].map(x=>({transform:'translateX('+x+'px)'})),120);
   }
  }
+ addEventListener('nyambattlesleep',()=>{
+  if(document.hidden||paused){cancelAnimationFrame(raf);raf=0;canvas.remove()}
+ });
  function paint(now){
   raf=0;
   if(owner!==player||document.hidden||reduced.matches||!$('homeScreen').hidden){reset(null);return}

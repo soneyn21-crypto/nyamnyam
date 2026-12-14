@@ -64,7 +64,7 @@
  let layer=null,W=1,H=1,live=0,warm=false;const stat={shots:0,skills:{}};
  const last=new WeakMap(),armed=new WeakMap(),skillAt=new WeakMap(),tagAt=new WeakMap();
  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
- const ok=s=>!(s?.enemies?.length>=60&&speed===3)&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
+ const ok=s=>!(globalThis.stdPower?.low&&s?.enemies.length>=24)&&!(s?.enemies?.length>=60&&speed===3)&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
  // Avoid a forced layout between each impact and the next projectile.
  let observed;
  const bounds=new ResizeObserver(([entry])=>{
@@ -81,7 +81,7 @@
   return W>40;
  }
  function node(tag,img,w,h){
-  if(live>=(player?.enemies.length>=60?(sp()===3?2:10):MAX))return null;
+  if(live>=(globalThis.stdPower?.low?2:player?.enemies.length>=60?(sp()===3?2:10):MAX))return null;
   const el=document.createElement(tag);
   if(el.isConnected){el.className='';el.style.cssText=''}
   if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}

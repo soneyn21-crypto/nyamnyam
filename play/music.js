@@ -71,6 +71,16 @@
   next.play().catch(()=>{});
  }
  let last=performance.now(),checkAt=0;
+ let tickId=0;
+ function resumeMusic(){
+  cancelAnimationFrame(tickId);
+  if(document.hidden||document.documentElement.classList.contains('battleSleeping')){
+   for(const deck of decks)deck.pause();
+   return;
+  }
+  tickId=requestAnimationFrame(tick);
+ }
+ addEventListener('nyambattlesleep',resumeMusic);
  function tick(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(unlocked){
@@ -91,7 +101,7 @@
     else if(deck.volume>0&&!deck.ended&&deck.paused&&!deck.error&&on&&i===front)deck.play().catch(()=>{});
    });
   }
-  requestAnimationFrame(tick);
+  tickId=requestAnimationFrame(tick);
  }
  const silence=()=>{if(!allowed())for(const a of decks){a.pause();a.volume=0}};
  document.addEventListener('visibilitychange',silence);
@@ -100,7 +110,7 @@
  addEventListener('pointerdown',unlock,{capture:true});
  addEventListener('keydown',unlock,{capture:true});
  addEventListener('stdassets',()=>{if(window.stdAssets?.music?.[current])current=''});
- requestAnimationFrame(tick);
+ resumeMusic();
  window.stdMusic={
   duck(ms,level=.15){const now=performance.now();if(now<duckUntil&&duckLevel<level)return;duckUntil=now+ms;duckLevel=level},
   get volume(){return BASE/.5},

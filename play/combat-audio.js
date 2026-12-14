@@ -134,7 +134,7 @@
    const gap=kind==='card-flip'?.09:major?.19:skill?.24:.076;
    if(t-(last.get(tag)??-1)<gap)return;
    if(active.size>=8&&/^(coin-|card-flip)/.test(kind))return;
-   if(active.size>=(major?8:strong?6:4)){
+   if(active.size>=(window.stdPower?.low?(major?3:2):major?8:strong?6:4)){
     if(!major)return;
     active.values().next().value.stop();
    }
@@ -300,7 +300,7 @@
   }catch{}
  }
  function ui(file,gain,rate=1){
-  if(!audioAllowed()||!volume||media.size>=4)return;
+  if(!audioAllowed()||!volume||media.size>=(window.stdPower?.low?1:4))return;
   const a=new Audio(file);a.baseGain=gain;media.add(a);a.volume=gain*volume;a.playbackRate=rate;
   a.onpause=a.onended=a.onerror=()=>media.delete(a);a.play().catch(()=>media.delete(a));return a;
  }

@@ -198,7 +198,7 @@
 
     last = now;
     if (preview) { preview.paint(now/1000); return; }
-    const dense=player?.enemies.length>=60;
+    const dense=window.stdPower?.low||player?.enemies.length>=60;
     if (dense && now-lastPaint<240) return;
     lastPaint = now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -212,8 +212,10 @@
     last = 0;
     grid.classList.toggle('aura-paused',lite || document.hidden || !visible || !!preview);
     canvas.hidden = lite || document.hidden || !!preview || !visible || !units.length || !enabled;
-    if (!document.hidden && (preview || !canvas.hidden)) frame = requestAnimationFrame(loop);
+    if (!document.hidden && (preview || !canvas.hidden&&!document.documentElement.classList.contains("battleSleeping"))) frame = requestAnimationFrame(loop);
   }
+  addEventListener('nyambattlesleep',sync);
+  addEventListener('nyampower',()=>{frames.clear();sync()});
   function scan() {
     units = [];
     grid.querySelectorAll('.aura-tip').forEach(el=>el.classList.remove('aura-tip'));
