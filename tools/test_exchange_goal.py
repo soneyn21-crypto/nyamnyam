@@ -27,7 +27,7 @@ def verify(page):
       s.hold=[goal.slot];check(bestExchangeRank(s)?.slot!==goal.slot,'held slot');
       s.hold=[];s.hand=[0,1,5,1,14];
       s.exchangeCoupon=3;s.joker='wild';
-      for(const m of [null,0,3,-1])check(!bestExchangeRank(s,m),'G3 would lose both G2 recipes');
+      for(const m of [null,0,3,-1])check(bestExchangeRank(s,m)?.rankId==='3,1,1','stronger G3 takes precedence over G2 goal');
       mode='ai';check(bestExchangeRank(s),'AI inherited solo goal');
       mode='solo';tutorialActive=true;check(!bestExchangeRank(s),'tutorial hint');
       tutorialActive=false;
@@ -40,7 +40,7 @@ def verify(page):
         page.set_viewport_size(dict(width=width, height=height))
         line = page.locator('.exchangeGuideLine')
         text = line.inner_text()
-        assert all(label in text for label in ('몽젤', '★2', '300G', '조리 시 2/2')), text
+        assert all(label in text for label in ('몽젤', '★2', '프리미엄 교환권', '조리 시 2/2')), text
         assert line.evaluate('(b)=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1')
         assert page.evaluate('''()=>{
           if($('recipePicker')?.getClientRects().length)return false;
@@ -62,7 +62,7 @@ def verify(page):
     page.evaluate("close()")
     page.locator('.exchangeGuideLine').tap()
     page.locator('.exchangeGuideChoice').tap()
-    assert page.evaluate("""!modal&&player.exchanged&&player.coins===7&&player.exchangeCoupon===3&&
+    assert page.evaluate("""!modal&&player.exchanged&&player.coins===10&&!player.exchangeCoupon&&
         player.joker==='wild'&&activeRecipe==='omelet'&&cookGrade(dish(activeRecipe),player.hand)===2""")
 
 

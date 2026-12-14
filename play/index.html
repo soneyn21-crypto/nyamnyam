@@ -1482,63 +1482,142 @@ function exchangeGoalSources(s,goal,hand){
 function losesGoalSource(current,next){
  return current.some(r=>!next.some(other=>other.id===r.id));
 }
-// Preserve cookable G2 sources, then compare rank, goal readiness and combat value.
-// Enumerate each swap once, preferring ordinary coins over scarce items for the same swap.
-const exchangeGuideCache=new WeakMap();
-function bestExchangeRank(s,onlyMethod=null){
- if(tutorialActive||!s||s.status!=='live'||!Array.isArray(s.hand)||s.hand.length!==5)return null;
- const methods=[...(s.exchanged?[]:exchangeMethods(s)),...(s.joker==='wild'?[-1]:[])].filter(t=>onlyMethod===null||t===onlyMethod);
- if(!methods.length)return null;
- const goal=battleGoal(s);
- const targetDish=s.ingredientDeck&&s===player&&showHints&&pinned?pantryGoalRecipe(s.ingredientDeck,pinned):marketGoal(s);
- const key=JSON.stringify([goal?.id,targetDish?.id,s.hand,s.hold,methods,methods.map(t=>t===-1?0:exchangeCost(s,t)),
-  s.joker,s.wave,threatKey(s),s.board.map(u=>u&&[u.id,u.grade,!!u.mergeLocked])]);
- const old=exchangeGuideCache.get(s);if(old?.key===key)return old.plan;
- const deficit=targetDish?recipeDeficit(targetDish,s.hand).length:0;
- const protectedSources=exchangeGoalSources(s,goal,s.hand);
- const now=rankStrength(rankKey(s.hand));let score=now;
- const candidates=[];
- for(let i=0;i<5;i++){
-  if(s.hold.includes(i))continue;
-  for(let j=0;j<M.length;j++){
-   if(j===s.hand[i]||!marketAllows(s,j))continue;
-   const method=methods.find(t=>t===-1||VALUE[j]<=exchangeCap(s,t));
-   if(method===undefined)continue;
-   const hand=s.hand.slice();hand[i]=j;
-   const rankId=rankKey(hand),value=rankStrength(rankId);
-   if(value<=now||value<score)continue;
-   if(targetDish&&recipeDeficit(targetDish,hand).length>deficit)continue;
-   if(protectedSources.length&&losesGoalSource(protectedSources,exchangeGoalSources(s,goal,hand)))continue;
-   if(value>score){score=value;candidates.length=0}
-   candidates.push({slot:i,material:j,old:s.hand[i],rankId,score,method,hand});
+// Project one summon without allocating a UID, awarding jokers or mutating the live board.
+const exchangeGuideCache=new WeakMap(),exchangePicks=new WeakMap();
+const projectedTurn=Symbol('projectedTurn');
+function exchangeProjection(s,board){
+ return {...s,board,[projectedTurn]:turnBattle(s)};
+}
+function exchangeTargets(s){
+ const live=s.enemies.filter(e=>e.hp>0);
+ // No enemies have spawned in an empty preparation phase. Use a small normal pack.
+ return live.length?live:[0,.04,.08].map((d,i)=>({uid:i,type:'normal',hp:100,max:100,d}));
+}
+// Expected team damage per second. Critical hits already have mean factor 1.
+// Share the combat engine's attack, interval, defenses, courses and secondary hit rules.
+function exchangeFieldPower(s,targets){
+ const lead=targets.reduce((a,b)=>b.d>a.d?b:a);
+ const healer=targets.find(e=>e.elite==='bless');
+ const elite=targets.find(e=>e.type==='boss')||healer||(turnBattle(s)&&targets.find(e=>e.type==='armor'));
+ let total=0,mark=0,haste=0,rally=0,peel=0;
+ for(const u of s.board){
+  if(!u||strategyFrozen(s,u))continue;
+  const r=dish(u.id),interval=unitInterval(r,s,u);
+  const target=r.role==='보스'&&elite||healer||lead;
+  const power=attackPower(u)*(1+(s.titleAttack||0)/100)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);
+  const hit=unitStrikeDamage(s,u,r,target,power);
+  // The range skill banks 8% of primary damage, split across its victims.
+  let damage=hit*1.08;
+  if(r.profile){
+   // spread can install a zone or status. Only its damage callbacks belong in the estimate.
+   const origin={...target};
+   unitIdentity.spread({...s,zones:[]},u,r,origin,targets.map(e=>e===target?origin:e),power,(_,amount)=>{damage+=amount});
+   if(r.profile.kind==='insect')damage+=power*.12;
+  }else if(r.role==='광역'){
+   for(const e of targets.filter(e=>e!==target&&pathGap(e.d,target.d)<.11).slice(0,turnBattle(s)?11:3))
+    damage+=unitStrikeDamage(s,u,r,e,power,.43);
   }
+  if(r.highGrade)damage+=hit*.056;
+  else if(r.signature){
+   const {effect,every,strength}=r.signature,k=strength/(100*every);
+   const uptime=Math.min(1,2/(every*interval));
+   if(effect==='burst'||effect==='echo'||effect==='hunt'&&target.type==='boss')damage+=hit*k;
+   if(['chain','spread','pierce'].includes(effect)){
+    const nearby=targets.filter(e=>e!==target&&(effect==='pierce'?(e.d-target.d+1)%1<.12:pathGap(e.d,target.d)<.10));
+    for(const e of nearby.slice(0,effect==='spread'?3:2))damage+=unitStrikeDamage(s,u,r,e,power,k);
+   }
+   if(effect==='burn')damage+=hit*strength/100*uptime*interval;
+   if(effect==='rally')rally=Math.max(rally,strength/100*uptime);
+   if(effect==='haste')haste+=k/interval;
+   if(effect==='peel')peel=Math.max(peel,strength/100*uptime);
+   if(effect==='mark')mark=Math.max(mark,.12*uptime);
+  }else if(r.skill==='burst')damage+=hit*.15;
+  else if(r.skill==='boss'&&target.type==='boss')damage+=hit*.15;
+  else if(r.skill==='burn')damage+=hit*.12*Math.min(interval,2);
+  else if(r.skill==='mark')mark=.12;
+  if(turnBattle(s)&&stdTurn.family(r)==='hot')damage+=hit*.12*Math.min(3,5*interval);
+  const has=tag=>u.effects?.some(x=>x.tag===tag);
+  if(has('방깎'))damage+=hit*(1-stageArmor(s,target))*.5;
+  if(has('강타')&&target.type==='boss')damage+=hit*.18;
+  if(has('광역')||has('연쇄')){
+   const other=targets.find(e=>e!==target);
+   if(other)damage+=unitStrikeDamage(s,u,r,other,power,.20);
+  }
+  if(has('화상')||has('약화')||has('지원'))damage+=hit*.08;
+  total+=damage/interval;
  }
+ return total*(1+mark+peel*(1-stageArmor(s,lead)))*(1+rally)*(1+haste);
+}
+function strongestExchangeDish(s,hand,targets,memo=new Map()){
+ const [name,baseBonus]=rank(hand),bonus=baseBonus*(s.joker==='gold'?2:1);
+ const {quality,effects,value}=modifiers(hand);
+ const index=free(s);
+ if(index<0)return null;
+ // Equal summon stats on this board produce the same entire merge chain.
+ const traits=JSON.stringify([name,bonus,value,effects]);
  let best=null;
- const profile=candidates.length?combatProfile(s):null;
- for(const candidate of candidates){
-  const {hand,method}=candidate;
-  const bonus=rank(hand)[1]*(s.joker==='gold'?2:1),m=modifiers(hand);
-  let utility=0,recipe=null,unitLabel=null,priority=0;
-  const sources=exchangeGoalSources(s,goal,hand);
-  // Match the cook panel's order when several source recipes are possible.
-  const target=sources.length?cookingChoices({...s,hand},sources).sort((a,b)=>Number(b.ready)-Number(a.ready))[0]:null;
-  if(target)priority=target.ready?2:1;
-  for(const r of target?[target.r]:options({...s,hand})){
-   const u={id:r.id,grade:cookGrade(r,hand),bonus,quality:m.quality,effects:m.effects};
-   const power=combatRecipeScore(r,attackPower(u),s,profile,u);
-   if(power>utility){utility=power;recipe=r.name;unitLabel=foodMonsterName(r.id,u.grade)}
+ for(const r of options({...s,hand})){
+  const grade=cookGrade(r,hand),key=r.id+':'+grade+traits;
+  const cached=memo.get(key);
+  if(cached){
+   if(!best||cached.utility>best.utility)best=cached;
+   continue;
   }
-  const cost=methods.indexOf(method);
-  if(!best||priority>best.priority||priority===best.priority&&
-    (utility>best.utility||utility===best.utility&&cost<best.cost))
-  {
-   const count=target?s.board.filter(u=>u?.id===target.r.id&&u.grade===2&&!u.mergeLocked).length:0;
-   const progress=count>=2?'합성 가능':free(s)<0?'빈칸 필요':'조리 시 '+(count+1)+'/2';
-   best={...candidate,utility,recipe,unitLabel,cost,priority,goalId:goal?.id,
-    goalLabel:target?goal.name+' · '+foodMonsterName(target.r.id,2)+' G2 '+progress:''};
+  const board=s.board.slice();
+  board[index]={id:r.id,grade,bonus,quality,effects,value,rankBonus:bonus,rankOrigins:[{name,bonus}]};
+  const view=exchangeProjection(s,board);
+  if(autoMergeEnabled&&turnBattle(s)&&s.board.some(Boolean)){
+   let pair;
+   while((pair=bestAutoPair(view))){
+    board[pair.a]=null;
+    board[pair.b]=pair.p;
+    view.mergeSpice=false;
+   }
+  }
+  const result={utility:exchangeFieldPower(view,targets),r,grade};
+  memo.set(key,result);
+  if(!best||result.utility>best.utility)best=result;
+ }
+ return best;
+}
+function bestExchangeRank(s,onlyMethod=null){
+ if(tutorialActive||!s||s.status!=='live'||s.hand?.length!==5||free(s)<0||turnBattle(s)&&!boardReady())return null;
+ const methods=s.exchanged||globalThis.stdTurn?.locked(s,6)?[]:exchangeMethods(s);
+ if(s.joker==='wild')methods.push(-1);
+ const price=t=>t===-1?0:exchangeCost(s,t);
+ const allowed=methods.filter(t=>onlyMethod===null||t===onlyMethod).sort((a,b)=>price(a)-price(b));
+ if(!allowed.length)return null;
+ const goal=battleGoal(s);
+ const key=JSON.stringify([s.hand,s.hold,allowed.map(t=>[t,price(t)]),s.joker,s.wave,s.stageNo,s.levelNo,
+  s.recipeCombo,s.ingredientDeck?.ids,s.economy,s.time,s.boostUntil,s.boostFactor,s.riskUntil,s.riskFactor,
+  s.mergeSpice,autoMergeEnabled,turnBattle(s),goal?.id,s.chef,s.titleAttack,s.board,
+  s.enemies.map(e=>[e.type,e.elite,e.hp,e.max,e.d,e.slow,e.markUntil,e.shredUntil,e.armorShred,e.shellUntil,e.guardUntil])]);
+ const old=exchangeGuideCache.get(s);
+ if(old?.key===key)return old.plan;
+ const targets=exchangeTargets(s),memo=new Map();
+ const current=strongestExchangeDish(s,s.hand,targets,memo);
+ let best=null;
+ for(let slot=0;slot<s.hand.length;slot++){
+  if(s.hold.includes(slot))continue;
+  for(let material=0;material<M.length;material++){
+   if(material===s.hand[slot]||!marketAllows(s,material))continue;
+   const method=allowed.find(t=>t===-1||VALUE[material]<=exchangeCap(s,t));
+   if(method===undefined)continue;
+   const hand=s.hand.slice();hand[slot]=material;
+   const result=strongestExchangeDish(s,hand,targets,memo);
+   if(!result||result.utility<=(current?.utility??0))continue;
+   const {utility,r,grade}=result,cost=price(method);
+   if(best&&(utility<best.utility||utility===best.utility&&cost>=best.cost))continue;
+   const rankId=rankKey(hand),unitLabel=foodMonsterName(r.id,grade);
+   const count=s.board.filter(u=>u?.id===r.id&&u.grade===2&&!u.mergeLocked).length;
+   const progress=count>=2?'합성 가능':'조리 시 '+(count+1)+'/2';
+   best={slot,material,old:s.hand[slot],rankId,score:rankStrength(rankId),method,hand,
+    utility,recipe:r.name,recipeId:r.id,unitLabel,cost,goalId:goal?.id,
+    goalLabel:grade===2&&goal?.sources.includes(r.id)?goal.name+' · '+unitLabel+' G2 '+progress:''};
   }
  }
- exchangeGuideCache.set(s,{key,plan:best});return best;
+ exchangeGuideCache.set(s,{key,plan:best});
+ return best;
 }
 // Only compare coin trades when chasing the highest hand still leaves no cooked dish.
 function openingFoodTrade(s,plan){
@@ -1749,7 +1828,7 @@ function lokiRefresh(s,offer){
 function nextOffer(s){if(s.status!=='live')return null;if(s.offer){const valid=eligible(s);const choices=s.offer.choices.filter(j=>valid.some(v=>v.id===j.id));if(choices.length&&choices.length===s.offer.choices.length)return s.offer;
  if(!valid.length){s.jokerQueue.unshift(s.offer.event);s.offer=null;return null}
  const target=s.offer.choices.length||jokerOfferCount(s);const pool=valid.filter(j=>!choices.some(c=>c.id===j.id));while(choices.length<target&&pool.length){choices.push(takeTierJoker(s,pool))}s.offer={event:s.offer.event,choices};return s.offer;}if(!s.jokerQueue.length||s.status!=='live')return null;const event=s.jokerQueue.shift();let pool=eligible(s);let choices=[];if(tutorialActive&&event.id==='first'&&!s.joker)choices=['wild','gold','coins'].map(id=>JOKERS.find(j=>j.id===id));else{while(choices.length<3&&pool.length){choices.push(takeTierJoker(s,pool))}if(!choices.length){s.jokerQueue.unshift(event);return null;}}s.offer={event,choices:extendHeroOffer(s,choices)};return s.offer}
-function turnBattle(s){return s===player&&globalThis.stdTurn?.on()}
+function turnBattle(s){return (s===player||s?.[projectedTurn])&&globalThis.stdTurn?.on()}
 function jokerRound(s){return s.wave+(s.turnExtra||0)}
 function jokerEnd(s,j){
  // Timed solo contracts last through the boss. Consumables still resolve once.
@@ -3747,12 +3826,16 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
    // 12/14 대표 '교환 창도 직관적이어야': 결과를 잘리지 않는 칩(족보·등급·공격)으로, 지금보다 좋아지면 ▲ 표시
    const resultKey=rankKey(next),up=handPower[resultKey]>handPower[original],same=handPower[resultKey]===handPower[original];
    const delta='<small class="exRes'+(up?' up':same?' same':' down')+'"><b class="exRank">'+(up?'▲ ':'')+handLabel(next)+'</b>'+handMeter(resultKey)+'<span class="exChip">G'+RANK_GRADE[resultKey]+'</span><span class="exChip atk">공격 '+tradeBonus(s,next)+'</span>'+(goal?'<span class="exChip">목표 '+progress(next)+'/'+required.length+'</span>':'')+(note?'<span class="exChip warn">'+note.replace(/^ · /,'')+'</span>':'')+'</small>';
-   const recommended=slot===preferredSlot&&j===recommendedMaterial&&!lost;
+   const recommended=slot===preferredSlot&&j===recommendedMaterial;
    const changes=exchangeRecipeDelta(recipesBefore,exchangeRecipeMap(s,next),hand,next);
    const choice=[(recommended?'<i class="exRecBadge">추천</i>':'')+'<span class="exHead">'+ingredientArt(j)+' '+x[0]+'</span>'+delta+changes,()=>{
     if(player!==s||s.hand!==hand||hand[slot]!==old||s.hold.includes(slot)||ended||s.status!=='live')return;
     if(isWild){if(s.joker!=='wild')return;hand[slot]=j;s.joker=null}
     else if(!validMethod()||!exchange(s,slot,j,selectedMethod))return;
+    if(!preferGoal&&!tutorialActive){
+     const pick=strongestExchangeDish(s,hand,exchangeTargets(s));
+     if(pick)exchangePicks.set(hand,pick.r.id);
+    }
     activeRecipe=null;close();revealHand(original);log('재료 교체 완료')
    },'exchangeChoice'+(recommended?' exchangeGuideChoice':'')];choices.push(choice);rankOrder.set(choice,rankStrength(rankKey(next))+(preferGoal&&goal&&progress(next)===required.length?1000:0)+(recommended&&guardian?100:recommended?.001:0));
   });
@@ -4543,7 +4626,8 @@ if(k!==lastHandKey||recipeView?.hand!==s.hand){
   choices.sort((a,b)=>priority(b)-priority(a));
  }
  if(pantryPin)choices.sort((a,b)=>Number(b.r.id===pantryPin)-Number(a.r.id===pantryPin));
- activeRecipe=choices[0]?.r.id||null;
+ const picked=exchangePicks.get(s.hand);
+ activeRecipe=choices.find(c=>c.r.id===picked)?.r.id||choices[0]?.r.id||null;
  if(recipeView?.hand!==s.hand||recipeView?.layoutKey!==layoutKey){
   const box=$('recipes'),sameHand=recipeView?.hand===s.hand&&recipeView?.values===s.hand?.join(',')&&recipeView?.best===activeRecipe;
   const left=sameHand?box.scrollLeft:0,top=sameHand?box.scrollTop:0;
