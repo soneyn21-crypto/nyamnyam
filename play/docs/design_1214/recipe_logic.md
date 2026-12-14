@@ -1,6 +1,6 @@
 # 조합 검토
 
-기본 조미료와 물은 공통이다. 합성은 앞 요리 중 같은 종류 두 장을 사용한다. 속성은 조리 열원 또는 캐릭터의 무기 테마다. 그림 링크는 원화 검수표와 같은 ID를 쓴다.
+기본 조미료와 물은 공통이다. 합성은 앞 요리 중 같은 종류 두 장을 사용한다. 속성은 조리 열원 또는 캐릭터의 무기 테마다. [그림 검수표](../dedup_1214/mapping.csv)와 같은 ID를 쓴다. 재료 규칙은 요리명의 핵심 식재료와 찬 음료의 불 속성을 검사한다. 원화의 미적 적합성은 자동 판정하지 않는다.
 
 |재료 또는 합성 원본|결과|★|조건|최종형 · 무기 · 속성 · 범위|판정|수정|
 |---|---|---:|---|---|---|---|
@@ -95,8 +95,131 @@
 |떡 + 고추장 + 달걀|즉석떡볶이 (hiddenTteok)|6|떡볶이★2~8 + 달걀★1|화산 대마도사 · magic Y · fire · blast|규칙 통과|earth → fire|
 |닭고기 + 마늘|마늘 닭구이 (garlicChicken)|5|필수 재료 포함|불마늘 흑봉 · fist B · earth · strike|규칙 통과|—|
 |포도 + 수박|수박 포도화채 (grapePunch)|5|필수 재료 포함|자줏빛 포도왕 · magic V · ice · zone|규칙 통과|—|
-|트러플 + 떡 + 치즈|송로 향 떡구이 (ex36)|6|필수 재료 포함|먹구름 떡해태 · twin/spirit D · nature · strike|규칙 통과|—|
+|트러플 + 떡 + 치즈|송로 향 떡구이 (ex36)|6|필수 재료 포함|먹구름 떡해태 · twin/spirit D · nature · strike|규칙 통과|트러플 떡구이 → 송로 향 떡구이|
 |연어 + 트러플 + 밀가루 + 우유|왕실 연어 파이 (ex40)|6|필수 재료 포함|황금결 연어봉 · magic Y · earth · blast|규칙 통과|—|
 |라면 면 + 고추장 + 치즈 + 김치|김치치즈라면 (kimchiCheeseRamen)|6|필수 재료 포함|용암 면룡왕 · spear R · fire · line|규칙 통과|—|
 |오렌지 + 사과 + 우유|사과 오렌지 우유 스무디 (fruitSmoothie)|4|필수 재료 포함|무지개 밀키린 · magic O · ice · zone|규칙 통과|—|
 |라면 면 + 고추장 + 새우 + 오징어|해물라면 (seaRamen)|6|필수 재료 포함|푸른 면해룡 · spear S · water · line|규칙 통과|—|
+
+## 원화 대기 레시피의 대체 결과
+
+재료가 결정하는 메뉴 이름을 유지한다. 전투에서는 확정된 대체 캐릭터의 등급·무기·속성을 사용한다. 보류 ID로 새 카드를 지급하지 않는다.
+
+|재료|완성 메뉴|대체 캐릭터|속성|판정|수정|
+|---|---|---|---|---|---|
+|돼지고기 + 마늘|마늘 돼지고기구이 (garlicPork)|홍련 철권 (bulgogi)|earth|재료 규칙 통과|메뉴명 보존|
+|감자 + 우유|감자수프 (potatoSoup)|주홍 눈보라룡 (soup)|fire|재료 규칙 통과|메뉴명 보존|
+|오렌지 + 사과|사과 오렌지주스 (mixedJuice)|무지개 밀키린 (fruitSmoothie)|ice|재료 규칙 통과|메뉴명 보존|
+|버섯 + 우유|버섯수프 (mushroomSoup)|주홍 눈보라룡 (soup)|fire|재료 규칙 통과|메뉴명 보존|
+|딸기 + 우유|딸기우유 (strawberryMilk)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|딸기 + 생크림|딸기 크림컵 (strawberryCream)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|콩 + 쌀|고소한 콩밥 (soyRice)|풍년 돌솥왕 (riceBowl)|holy|재료 규칙 통과|콩밥 → 고소한 콩밥|
+|옥수수 + 버터|버터 옥수수 (cornButter)|황금알 철퇴수 (cheese)|earth|재료 규칙 통과|메뉴명 보존|
+|고추 + 달걀|고추 달걀볶음 (chiliEgg)|골든에그 비조 (friedEgg)|earth|재료 규칙 통과|메뉴명 보존|
+|시금치 + 달걀|시금치 달걀말이 (spinachEgg)|황금 익갑병 (omelet)|earth|재료 규칙 통과|메뉴명 보존|
+|호박 + 우유|호박 수프 (pumpkinSoup)|주홍 눈보라룡 (soup)|fire|재료 규칙 통과|메뉴명 보존|
+|바나나 + 우유|바나나우유 (bananaMilk)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|레몬 + 생선|레몬 생선구이 (lemonFish)|파도 지느러미 (grilledFish)|ice|재료 규칙 통과|메뉴명 보존|
+|복숭아 + 생크림|복숭아 크림 (peachCream)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|수박 + 우유|수박화채 (melonPunch)|자줏빛 포도왕 (grapePunch)|ice|재료 규칙 통과|메뉴명 보존|
+|커피콩 + 우유|카페라테 (coffeeLatte)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|한라봉 + 우유|한라봉 셰이크 (hallabongMilk)|무지개 밀키린 (fruitSmoothie)|ice|재료 규칙 통과|메뉴명 보존|
+|허브 + 버섯|허브 버섯구이 (herbMushroom)|숲속 뿌리왕 (rootRoast)|nature|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 새우|새우튀김 (shrimpTempura)|홍각 해왕 (pantry24)|ice|재료 규칙 통과|메뉴명 보존|
+|양파 + 치즈|양파수프 (onion)|주홍 눈보라룡 (soup)|fire|재료 규칙 통과|메뉴명 보존|
+|라면 면×2|라면사리 (pantry18)|염면 대장군 (ramen)|fire|재료 규칙 통과|메뉴명 보존|
+|김치×2|볶음김치 (pantry19)|홍련 솥전사 (kimchiRice)|fire|재료 규칙 통과|메뉴명 보존|
+|돼지고기×2|돼지고기구이 (pantry20)|홍련 철권 (bulgogi)|earth|재료 규칙 통과|메뉴명 보존|
+|닭고기×2|닭구이 (pantry21)|화산 철권 (steak)|earth|재료 규칙 통과|메뉴명 보존|
+|오렌지×2|오렌지주스 (pantry23)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|사과×2|사과주스 (pantry26)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|대파×2|대파구이 (pantry28)|월영 구미호 (onionRoast)|magic|재료 규칙 통과|메뉴명 보존|
+|마늘×2|통마늘 오븐구이 (pantry29)|월영 구미호 (onionRoast)|magic|재료 규칙 통과|마늘 닭구이와 구별|
+|당근 + 밀가루 + 달걀|당근 팬케이크 (ex06)|꿀빛 팬케왕 (pancake)|earth|재료 규칙 통과|메뉴명 보존|
+|우유 + 카레가루 + 당근|우유 카레 (ex07)|황사 파갑왕 (curry)|fire|재료 규칙 통과|메뉴명 보존|
+|쌀 + 치즈 + 김|치즈 주먹밥 (ex08)|풍년 돌솥왕 (riceBowl)|holy|재료 규칙 통과|메뉴명 보존|
+|판타지 뿌리 + 밀가루 + 달걀|뿌리 채소전 (ex09)|숲속 뿌리왕 (rootRoast)|nature|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 고추장 + 토마토|매콤 비빔면 (ex10)|매운불 화염병 (spicyNoodles)|fire|재료 규칙 통과|메뉴명 보존|
+|토마토 + 생선 + 양파|토마토 생선 스튜 (ex11)|용암 현무 (tomatoSoup)|fire|재료 규칙 통과|메뉴명 보존|
+|우유 + 떡 + 쌀|우유 찹쌀떡 (ex12)|새해 백사왕 (ricecake)|holy|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 카레가루 + 소고기|카레 빵 (ex15)|황사 파갑왕 (curry)|fire|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 김 + 치즈|김 치즈 크래커 (ex16)|황금알 철퇴수 (cheese)|earth|재료 규칙 통과|메뉴명 보존|
+|떡 + 토마토 + 고추장|떡 꼬치 (ex19)|화염 떡도깨비 (grilledTteok)|fire|재료 규칙 통과|메뉴명 보존|
+|당근 + 달걀 + 오이|당근 달걀 샐러드 (ex20)|포레스트 캐롯로드 (roastCarrot)|fire|재료 규칙 통과|우유 → 오이 (재료 30종 실험판은 토마토)|
+|연어 + 쌀 + 김|연어 김말이 (ex21)|흑해 풍마 (seaweedRoll)|nature|재료 규칙 통과|메뉴명 보존|
+|연어 + 치즈 + 토마토|연어 치즈구이 (ex25)|홍련 연어창 (salmonSteak)|ice|재료 규칙 통과|메뉴명 보존|
+|연어 + 달걀 + 쌀|연어 달걀 초밥 (ex26)|북해 비늘상어 (salmonSushi)|water|재료 규칙 통과|메뉴명 보존|
+|트러플 + 달걀 + 우유|트러플 오믈렛 (ex32)|황금 익갑병 (omelet)|earth|재료 규칙 통과|메뉴명 보존|
+|트러플 + 우유 + 판타지 뿌리|트러플 크림수프 (ex34)|주홍 눈보라룡 (soup)|fire|재료 규칙 통과|메뉴명 보존|
+|트러플 + 밀가루 + 치즈|트러플 피자 (ex35)|홍염 화덕령 (pizza)|fire|재료 규칙 통과|메뉴명 보존|
+|트러플 + 캐비어 + 밀가루 + 치즈|트러플 캐비어 카나페 (ex38)|진주 천궁수 (caviarCanape)|water|재료 규칙 통과|메뉴명 보존|
+|트러플 + 치즈 + 우유 + 밀가루|트러플 치즈 퐁뒤 (ex42)|황금알 철퇴수 (cheese)|earth|재료 규칙 통과|메뉴명 보존|
+|소고기 + 생선 + 트러플 + 쌀|산해진미 솥밥 (ex44)|오색 천뢰술사 (bibimbap)|earth|재료 규칙 통과|메뉴명 보존|
+|라면 면 + 고추장 + 대파|대파라면 (scallionRamen)|염면 대장군 (ramen)|fire|재료 규칙 통과|메뉴명 보존|
+|쌀 + 김치 + 돼지고기|돼지고기 김치볶음밥 (porkKimchiRice)|홍련 솥전사 (kimchiRice)|fire|재료 규칙 통과|메뉴명 보존|
+|김치 + 돼지고기 + 대파|돼지고기 김치찌개 (kimchiStew)|황사 철갑병 (curryStew)|fire|재료 규칙 통과|메뉴명 보존|
+|닭고기 + 쌀 + 달걀|닭고기 달걀 덮밥 (chickenRice)|풍년 돌솥왕 (riceBowl)|holy|재료 규칙 통과|닭고기 덮밥 → 닭고기 달걀 덮밥|
+|쌀 + 카레가루 + 감자|감자 카레 (potatoCurry)|황사 파갑왕 (curry)|fire|재료 규칙 통과|메뉴명 보존|
+|쌀 + 새우 + 달걀|새우볶음밥 (shrimpRice)|오색 천뢰술사 (bibimbap)|earth|재료 규칙 통과|메뉴명 보존|
+|쌀 + 버섯 + 치즈|버섯 리소토 (mushroomRisotto)|황금늪 포자술사 (risotto)|earth|재료 규칙 통과|메뉴명 보존|
+|김치 + 밀가루 + 달걀|김치전 (kimchiPancake)|녹풍 대선인 (scallionPancake)|fire|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 버섯 + 우유|버섯 크림 파스타 (mushroomPasta)|검은숲 면크라켄 (trufflePasta)|nature|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 새우 + 토마토|새우 토마토 파스타 (shrimpPasta)|적광 면문어 (pasta)|fire|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 돼지고기 + 양배추|돼지고기 양배추 만두 (porkDumpling)|홍련 철권 (bulgogi)|earth|재료 규칙 통과|메뉴명 보존|
+|오이 + 쌀 + 김|오이 김초밥 (cucumberRoll)|흑해 풍마 (seaweedRoll)|nature|재료 규칙 통과|메뉴명 보존|
+|블루베리 + 밀가루 + 달걀|블루베리 머핀 (berryMuffin)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|쌀 + 김치 + 달걀 + 치즈|치즈 김치볶음밥 (cheeseKimchiRice)|홍련 솥전사 (kimchiRice)|fire|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 달걀 + 생크림|생크림 케이크 (creamCake)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|감자 + 치즈|치즈 감자구이 (cheesePotato)|황금알 철퇴수 (cheese)|earth|재료 규칙 통과|메뉴명 보존|
+|쌀 + 새우|새우초밥 (shrimpSushi)|대양 파도룡 (sushi)|ice|재료 규칙 통과|메뉴명 보존|
+|전복 + 마늘|전복 마늘구이 (abaloneGarlic)|파도 지느러미 (grilledFish)|ice|재료 규칙 통과|메뉴명 보존|
+|새우 + 마늘|마늘 새우구이 (garlicShrimp)|홍각 해왕 (pantry24)|ice|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 마늘|마늘빵 (garlicBread)|황금 치즈룡 (cheeseToast)|earth|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 버터|버터 쿠키 (butterCookie)|꿀빛 팬케왕 (pancake)|earth|재료 규칙 통과|메뉴명 보존|
+|감자 + 버터|버터 감자구이 (butterPotato)|황금알 철퇴수 (cheese)|earth|재료 규칙 통과|메뉴명 보존|
+|옥수수 + 우유|옥수수 수프 (cornSoup)|주홍 눈보라룡 (soup)|fire|재료 규칙 통과|메뉴명 보존|
+|고구마 + 우유|고구마 라테 (yamLatte)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|고구마 + 밀가루|고구마튀김 (sweetFritter)|꿀빛 팬케왕 (pancake)|earth|재료 규칙 통과|메뉴명 보존|
+|두부 + 양파|두부조림 (braisedTofu)|황사 철갑병 (curryStew)|fire|재료 규칙 통과|메뉴명 보존|
+|배추 + 밀가루|배추전 (cabbagePancake)|녹풍 대선인 (scallionPancake)|fire|재료 규칙 통과|메뉴명 보존|
+|가지 + 쌀|가지덮밥 (eggplantRice)|풍년 돌솥왕 (riceBowl)|holy|재료 규칙 통과|메뉴명 보존|
+|오리고기 + 쌀|오리덮밥 (duckRice)|풍년 돌솥왕 (riceBowl)|holy|재료 규칙 통과|메뉴명 보존|
+|양고기 + 양파|양고기 양파꼬치 (lambOnion)|화산 철권 (steak)|earth|재료 규칙 통과|메뉴명 보존|
+|참치 + 쌀|참치초밥 (tunaSushi)|북해 비늘상어 (salmonSushi)|water|재료 규칙 통과|메뉴명 보존|
+|오징어 + 밀가루|오징어튀김 (squidFry)|월영 구미호 (onionRoast)|magic|재료 규칙 통과|메뉴명 보존|
+|바지락 + 밀가루|바지락 칼국수 (clamNoodles)|푸른 면해룡 (seaRamen)|water|재료 규칙 통과|메뉴명 보존|
+|랍스터 + 버터|랍스터 버터구이 (lobsterButter)|홍각 해왕 (pantry24)|ice|재료 규칙 통과|메뉴명 보존|
+|땅콩 + 쌀|땅콩밥 (peanutRice)|풍년 돌솥왕 (riceBowl)|holy|재료 규칙 통과|메뉴명 보존|
+|올리브 + 밀가루|올리브 빵 (oliveBread)|바삭 밀망치 (flatbread)|earth|재료 규칙 통과|메뉴명 보존|
+|전복×2|전복구이 (pantry25)|파도 지느러미 (grilledFish)|ice|재료 규칙 통과|메뉴명 보존|
+|소고기 + 밀가루 + 양파|고기 만두 (ex13)|홍련 철권 (bulgogi)|earth|재료 규칙 통과|메뉴명 보존|
+|생선 + 밀가루 + 당근|생선 만두 (ex14)|파도 폭풍왕 (fish)|ice|재료 규칙 통과|메뉴명 보존|
+|쌀 + 토마토 + 치즈|토마토 리소토 (ex17)|황금늪 포자술사 (risotto)|earth|재료 규칙 통과|메뉴명 보존|
+|연어 + 밀가루 + 달걀|연어 파이 (ex23)|홍련 연어창 (salmonSteak)|ice|재료 규칙 통과|메뉴명 보존|
+|연어 + 카레가루 + 쌀|연어 카레 (ex24)|황사 파갑왕 (curry)|fire|재료 규칙 통과|메뉴명 보존|
+|캐비어 + 판타지 뿌리 + 달걀|캐비어 뿌리전 (ex28)|진주 천궁수 (caviarCanape)|water|재료 규칙 통과|감자 없는 레시피에서 감자풍 표현 제거|
+|연어 + 캐비어 + 쌀 + 김|황금 연어 캐비어 초밥 (ex37)|흑야 빛의사제 (caviarToast)|fire|재료 규칙 통과|메뉴명 보존|
+|소고기 + 트러플 + 밀가루 + 달걀|왕실 비프 웰링턴 (ex39)|화산 철권 (steak)|earth|재료 규칙 통과|메뉴명 보존|
+|생선 + 연어 + 캐비어 + 쌀|흑진주 해산물 정식 (ex41)|대양 파도룡 (sushi)|ice|재료 규칙 통과|메뉴명 보존|
+|캐비어 + 연어 + 우유 + 밀가루|캐비어 연어 크림 타르트 (ex43)|흑야 빛의사제 (caviarToast)|fire|재료 규칙 통과|메뉴명 보존|
+|라면 면 + 고추장 + 치즈|치즈라면 (cheeseRamen)|염면 대장군 (ramen)|fire|재료 규칙 통과|메뉴명 보존|
+|라면 면 + 고추장 + 달걀|달걀라면 (eggRamen)|염면 대장군 (ramen)|fire|재료 규칙 통과|메뉴명 보존|
+|라면 면 + 고추장 + 돼지고기|돼지고기 라면 (porkRamen)|매운불 화염병 (spicyNoodles)|fire|재료 규칙 통과|메뉴명 보존|
+|라면 면 + 고추장 + 새우|새우라면 (shrimpRamen)|염면 대장군 (ramen)|fire|재료 규칙 통과|메뉴명 보존|
+|라면 면 + 고추장 + 전복|전복라면 (abaloneRamen)|염면 대장군 (ramen)|fire|재료 규칙 통과|메뉴명 보존|
+|쌀 + 김치 + 달걀|달걀 김치볶음밥 (eggKimchiRice)|홍련 솥전사 (kimchiRice)|fire|재료 규칙 통과|메뉴명 보존|
+|쌀 + 돼지고기 + 대파|돼지국밥 (porkGukbap)|주홍 눈보라룡 (soup)|fire|재료 규칙 통과|메뉴명 보존|
+|쌀 + 카레가루 + 닭고기|치킨 카레 (chickenCurry)|황사 파갑왕 (curry)|fire|재료 규칙 통과|메뉴명 보존|
+|쌀 + 카레가루 + 닭고기 + 감자|치킨 감자 카레 (chickenPotatoCurry)|황사 파갑왕 (curry)|fire|재료 규칙 통과|메뉴명 보존|
+|쌀 + 전복 + 마늘|전복죽 (abalonePorridge)|햇살 번개령 (eggRice)|earth|재료 규칙 통과|메뉴명 보존|
+|대파 + 밀가루 + 달걀 + 새우|바삭 해물파전 (seafoodPancake)|녹풍 대선인 (scallionPancake)|fire|재료 규칙 통과|해물파전 → 바삭 해물파전|
+|쌀 + 새우 + 전복 + 치즈|새우 전복 리소토 (seafoodRisotto)|황금늪 포자술사 (risotto)|earth|재료 규칙 통과|메뉴명 보존|
+|두부 + 돼지고기 + 고추|마파두부 (mapoTofu)|황사 철갑병 (curryStew)|fire|재료 규칙 통과|메뉴명 보존|
+|파프리카 + 쌀 + 양파|파프리카 볶음밥 (pepperRice)|풍년 돌솥왕 (riceBowl)|holy|재료 규칙 통과|메뉴명 보존|
+|꽃게 + 양파 + 고추|꽃게탕 (crabSoup)|파도 폭풍왕 (fish)|ice|재료 규칙 통과|메뉴명 보존|
+|망고 + 코코넛 + 쌀|망고 코코넛밥 (mangoRice)|풍년 돌솥왕 (riceBowl)|holy|재료 규칙 통과|메뉴명 보존|
+|파인애플 + 쌀 + 달걀|파인애플 볶음밥 (pineRice)|풍년 돌솥왕 (riceBowl)|holy|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 카카오 + 달걀|브라우니 (brownie)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|
+|아몬드 + 밀가루 + 버터|아몬드 쿠키 (almondCookie)|꿀빛 팬케왕 (pancake)|earth|재료 규칙 통과|메뉴명 보존|
+|라면 면 + 고추장 + 새우 + 오징어 + 랍스터|랍스터 해물라면 (lobsterSeaRamen)|푸른 면해룡 (seaRamen)|water|재료 규칙 통과|메뉴명 보존|
+|밀가루 + 달걀 + 생크림 + 딸기 + 블루베리|프리미엄 웨딩케이크 (weddingCake)|황금당 사자왕 (pudding)|holy|재료 규칙 통과|메뉴명 보존|

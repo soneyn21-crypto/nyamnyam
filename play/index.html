@@ -1372,7 +1372,7 @@ function secretReady(s,r){
 function marketGoal(s){
  if(!globalThis.soloCatalog||!marketStage(s)||!pinned)return null;
  const r=EXTRA_MAP.get(pinned)||PANTRY.find(x=>x.id===pinned)||R.find(x=>x.id===pinned);
- return r&&hasUnitArt(r)&&opensAt(r)<=marketStage(s)&&secretReady(s,r)?r:null;
+ return r&&hasUnitArt(r)&&nyamUnits.available(r.id)&&opensAt(r)<=marketStage(s)&&secretReady(s,r)?r:null;
 }
 // Only held ingredients count towards a reroll. All replaced slots use the same distribution.
 const markets=new Map();
@@ -1975,18 +1975,20 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
  const eventSlots=Object.values(nyamUnits.packs);
  for(const p of eventSlots)slots[p.packId]={name:p.name,cost:p.cost,high:p.cost===12,likes:[],scene:p.notice,event:p};
  const visibleSlots=()=>Object.fromEntries(Object.entries(slots).filter(([,s])=>!s.event||nyamUnits.live(s.event,clock())));
- const tier=r=>nyamUnits.byId[r.id]?+(nyamUnits.grade(r)>=5)+ +(nyamUnits.grade(r)>=7):r.highGrade?2:r.season?(r.hidden||r.need.length===5?2:r.need.length>=3?1:0):r.need.some(i=>i===16||i===17)?2:r.need.some(i=>i===2||i===15)?1:0;
+ // A backgrounded tab may skip both ends of a promotion.
+ const eventWindow=()=>eventSlots.map(p=>clock()<Date.parse(p.start)?0:clock()<Date.parse(p.end)?1:2).join('');
+ const tier=r=>nyamUnits.byId[r.id]?(nyamUnits.grade(r)>=7?2:nyamUnits.grade(r)>=5?1:0):r.highGrade?2:r.season?(r.hidden||r.need.length===5?2:r.need.length>=3?1:0):r.need.some(i=>i===16||i===17)?2:r.need.some(i=>i===2||i===15)?1:0;
  function odds(key,period=week()){const slot=visibleSlots()[key];if(!slot)return [];
   const eligibleCards=list.filter(r=>slot.event?nyamUnits.byId[r.id]?.packId===key:
    (!nyamUnits.byId[r.id]||nyamUnits.pool(r.id)===key)&&nyamUnits.permanent(nyamUnits.byId[r.id],clock())&&availableCard(r));
   const likes=key==="visit"?[weeklyIngredient(period)]:slot.likes;let weights=slot.high?[55,30,15]:[85,12,3];if(slot.high&&state.pity>=9)weights=[0,0,100];const available=[0,1,2].filter(t=>eligibleCards.some(r=>tier(r)===t));if(!available.includes(2)&&state.pity>=9&&slot.high)weights=available.includes(1)?[0,100,0]:[100,0,0];let raw=[];for(const t of available){const group=eligibleCards.filter(r=>tier(r)===t),w=group.map(r=>slot.event?(slot.event.rateUp[r.id]||1):slot.high&&r.need.some(i=>likes.includes(i))?2:1),sum=w.reduce((a,b)=>a+b,0);group.forEach((r,i)=>raw.push({id:r.id,weight:weights[t]*w[i]/sum}))}const total=raw.reduce((a,b)=>a+b.weight,0);if(!total)return [];let used=0;const out=raw.map(x=>{let exact=x.weight/total*1000000;let ppm=Math.floor(exact);used+=ppm;return {id:x.id,ppm,rem:exact-ppm}});out.sort((a,b)=>b.rem-a.rem||a.id.localeCompare(b.id));for(let i=0;i<1000000-used;i++)out[i].ppm++;return out.map(({id,ppm})=>({id,ppm})).sort((a,b)=>a.id.localeCompare(b.id))}
- function quote(key){const slot=visibleSlots()[key];if(!slot)return null;const period=week(),q={id:++quoteSeq,key,rev:state.rev,week:period,cost:slot.cost,window:Object.keys(visibleSlots()).join(),pool:odds(key,period)};pending.clear();pending.set(q.id,q);return {...q,pool:q.pool.map(x=>({...x}))}}
+ function quote(key){const slot=visibleSlots()[key];if(!slot)return null;const period=week(),q={id:++quoteSeq,key,rev:state.rev,week:period,cost:slot.cost,window:eventWindow(),pool:odds(key,period)};pending.clear();pending.set(q.id,q);return {...q,pool:q.pool.map(x=>({...x}))}}
  function grant(id){state.cards[id]=(state.cards[id]||0)+1}
- function draw(id){const q=pending.get(id);pending.delete(id);if(!q||q.window!==Object.keys(visibleSlots()).join()||q.rev!==state.rev||(q.key==="visit"&&q.week!==week())||state.tokens<q.cost||!q.pool.length)return null;let n=Math.floor(random()*1000000),p=q.pool.find(x=>(n-=x.ppm)<0);if(!p||!pool.has(p.id))return null;const r=pool.get(p.id);state.tokens-=q.cost;grant(r.id);if(slots[q.key].high){state.pity=tier(r)===2?0:Math.min(9,state.pity+1);state.mileage++}state.rev++;const scene=slots[q.key].high&&!r.need.some(i=>slots[q.key].likes.includes(i))?"새로운 동료가 등장합니다!":slots[q.key].scene;const receipt={id:r.id,name:r.name,key:q.key,scene,duplicate:state.cards[r.id]>1,rev:state.rev,time:clock(),cost:q.cost,ppm:p.ppm,balance:state.tokens};state.history.unshift(receipt);state.history=state.history.slice(0,100);return receipt}
+ function draw(id){const q=pending.get(id);pending.delete(id);if(!q||q.window!==eventWindow()||q.rev!==state.rev||(q.key==="visit"&&q.week!==week())||state.tokens<q.cost||!q.pool.length)return null;let n=Math.floor(random()*1000000),p=q.pool.find(x=>(n-=x.ppm)<0);if(!p||!pool.has(p.id))return null;const r=pool.get(p.id);state.tokens-=q.cost;grant(r.id);if(slots[q.key].high){state.pity=tier(r)===2?0:Math.min(9,state.pity+1);state.mileage++}state.rev++;const scene=slots[q.key].high&&!r.need.some(i=>slots[q.key].likes.includes(i))?"새로운 동료가 등장합니다!":slots[q.key].scene;const receipt={id:r.id,name:r.name,key:q.key,scene,duplicate:state.cards[r.id]>1,rev:state.rev,time:clock(),cost:q.cost,ppm:p.ppm,balance:state.tokens};state.history.unshift(receipt);state.history=state.history.slice(0,100);return receipt}
  // Multi-draw consumes a fresh quote per draw so the pity counter and exact odds update every time.
  function drawMany(id,count){
   const q=pending.get(id);
-  if(!q||q.window!==Object.keys(visibleSlots()).join()||q.rev!==state.rev||![1,5,10].includes(count)||state.tokens<q.cost*count||!q.pool.some(p=>p.ppm>0)||(q.key==="visit"&&q.week!==week()))return null;
+  if(!q||q.window!==eventWindow()||q.rev!==state.rev||![1,5,10].includes(count)||state.tokens<q.cost*count||!q.pool.some(p=>p.ppm>0)||(q.key==="visit"&&q.week!==week()))return null;
   const receipts=[];let next=id;
   for(let i=0;i<count;i++){
    const receipt=draw(next);if(!receipt)break;
@@ -2043,7 +2045,7 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
  ["event","한정 이벤트","행사 기간에만 만나는 특별 선물이에요.",false]
  ].map(([id,name,desc,mock])=>({id,name,desc,mock}));
  function mockBuy(id){if(globalThis.NYAM_RELEASE===true)return false;const p=catalog.find(x=>x.id===id);if(!p?.mock||state.owned[id])return false;state.owned[id]=true;state.receipts.unshift({id,type:"무결제 체험",time:clock()});state.rev++;return true}
- return {state,get slots(){return visibleSlots()},allSlots:slots,list,weeklyIngredient,odds,quote,draw,drawMany,cardProgress,upgrade,exchange,spareCost,acceptsCopy,tradeSpare,free,matchReward,catalog,mockBuy,levelBoost:id=>1+.02*(state.levels[id]||0)}
+ return {state,get slots(){return visibleSlots()},allSlots:slots,eventWindow,list,weeklyIngredient,odds,quote,draw,drawMany,cardProgress,upgrade,exchange,spareCost,acceptsCopy,tradeSpare,free,matchReward,catalog,mockBuy,levelBoost:id=>1+.02*(state.levels[id]||0)}
 }
 
 const COLLECTION_SAVE_KEY=globalThis.NYAM_RELEASE===true?'nyamnyam.play.release.collection.v1':'nyamnyam.play.collection.v1';
@@ -2134,12 +2136,12 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
  // Persist the claim counter, card and currencies together. A tab that lost
  // the lock race must never publish a speculative reward to the live state.
  core.claimAttendance=(attendance,id,copies,tokens,mileage,bonus)=>publishReward(()=>{
-   if(!core.list.some(r=>r.id===id))return false;
+   if(!core.list.some(r=>r.id===id)||!nyamUnits.permanent(nyamUnits.byId[id]))return false;
    if(st.attendance&&(attendance.n<=st.attendance.n||attendance.last<=st.attendance.last))return false;
    const next={...st,attendance,rev:st.rev+1,tokens:st.tokens+tokens,mileage:st.mileage+mileage,
     cards:{...st.cards,[id]:(st.cards[id]||0)+copies}};
    if(bonus){
-    if(bonus===id||attendance.n%7!==0||!core.list.some(r=>r.id===bonus&&nyamUnits.grade(r)===8))return false;
+    if(bonus===id||attendance.n%7!==0||!core.list.some(r=>r.id===bonus&&nyamUnits.grade(r)===8&&nyamUnits.permanent(nyamUnits.byId[r.id])))return false;
     next.cards[bonus]=(st.cards[bonus]||0)+1;
    }
    return next;
@@ -2644,7 +2646,7 @@ function base(m){const r={id:'raw'+m,name:M[m][0],icon:M[m][1],need:[m],role:'�
 const dishIndex=new Map();
 function dish(id){
  if(!dishIndex.size){
-  for(const r of [...guardians,...EXTRA_MAP.values(),...R,...PANTRY,{id:'hiddenTteok',name:'즉석떡볶이',icon:'🍲',need:[11,12,1],role:'광역',power:37}])if(!dishIndex.has(r.id))dishIndex.set(r.id,globalThis.unitIdentity?.attach(r)||r);
+  for(const r of [...guardians,...EXTRA_MAP.values(),...R,...PANTRY,nyamUnits.apply({id:'hiddenTteok',icon:'🍲'})])if(!dishIndex.has(r.id))dishIndex.set(r.id,globalThis.unitIdentity?.attach(r)||r);
   for(let i=0;i<M.length;i++)dishIndex.set('raw'+i,base(i));
  }
  return dishIndex.get(id)||base(Number(id.slice(3)));
@@ -6023,7 +6025,7 @@ function shelf(){
   const odds=btn('',()=>{selected=key;quote=collectionLab.quote(key);lastDraw=[];redraw()});
   odds.className='packDetails';odds.setAttribute('aria-label',s.name+' 확률 보기');
   odds.append(wrapper(key,star),el('b',s.name+'  ›'));
-  const info=el('span',s.event?s.event.notice:visit?M[s.likes[0]][0]+' UP · '+guest.left:({me:'기본 팩 · 확률 보기',mom:'당근·양파·토마토 UP',dad:'쌀·달걀·소고기·밀가루 UP'})[key]);
+  const info=el('span',s.event?'기간 한정 · 확률 보기':visit?M[s.likes[0]][0]+' UP · '+guest.left:({me:'기본 팩 · 확률 보기',mom:'당근·양파·토마토 UP',dad:'쌀·달걀·소고기·밀가루 UP'})[key]);
   if(visit){
    const ribbon=el('span','주간 한정');ribbon.className='guestRibbon';odds.append(ribbon);
    if(next){const peek=el('span','다음 주');peek.className='nextGuest';peek.append(portrait(next));odds.append(peek)}
@@ -6285,7 +6287,7 @@ if(screen==='shop'&&lastDraw.length){
  const actions=el('div');actions.className='collectionActions';actions.append(btn('획득 카드 강화',()=>{screen='cards';cardFilter='recent';quote=null;notice='';redraw()}),btn('모두 확인',()=>{lastDraw=[];quote=null;redraw()}));for(const count of [1,5,10]){const cost=collectionLab.slots[selected]?.cost*count;const again=btn(count+'회 다시 뽑기 · '+cost+' 토큰',()=>{if(!again.isConnected||!d.open)return;const fresh=collectionLab.quote(selected);const receipts=collectionLab.drawMany(fresh.id,count);if(!receipts){notice='토큰 부족 또는 조건 변경';redraw();return}lastDraw=receipts;notice='';redraw();d.querySelector('.collectionBody')?.scrollTo(0,0)});again.disabled=!Number.isFinite(cost)||collectionLab.state.tokens<cost;drawCost(again,count,cost);actions.append(again)}result.append(actions);d.append(result);
 }
 if(screen==='shop'&&!lastDraw.length){
- if(quote&&!collectionLab.slots[selected]){quote=null;notice='이벤트 기간이 끝났어요.'}
+ if(quote&&(!collectionLab.slots[selected]||quote.window!==collectionLab.eventWindow())){quote=null;notice='이벤트 기간이 끝났어요.'}
  if(!quote)d.append(shelf());
  if(!quote||selected==='visit'||nyamUnits.hasEvents)visitTimer=setTimeout(()=>{
   if(!d.open)return;
@@ -6307,7 +6309,13 @@ if(screen==='shop'&&!lastDraw.length){
   if(next){const peek=el('span','다음 주 · '+M[collectionLab.weeklyIngredient(guest.week+1)][0]);peek.className='nextGuest';peek.append(portrait(next));feature.append(peek)}
   d.append(feature);
  }
- if(quote){const summary=el('div');summary.className='drawRateSummary';const tiers=[0,0,0];for(const p of quote.pool){const r=collectionLab.cardProgress(p.id);if(r)tiers[r.tier]+=p.ppm}for(const [i,n] of tiers.entries()){const item=el('div');item.dataset.tier=String(i);item.append(el('small',tierNames[i]),el('strong',(n/10000).toFixed(2)+'%'));summary.append(item)}
+ if(quote){
+ const event=collectionLab.slots[selected].event;
+ if(event){
+  const boost=Object.entries(event.rateUp).map(([id,n])=>nyamUnits.byId[id].name+' ×'+n).join(', ');
+  d.append(el('small',event.notice+' · '+event.end+' 종료'+(boost?' · 같은 등급군에서 '+boost:'')));
+ }
+ const summary=el('div');summary.className='drawRateSummary';const tiers=[0,0,0];for(const p of quote.pool){const r=collectionLab.cardProgress(p.id);if(r)tiers[r.tier]+=p.ppm}for(const [i,n] of tiers.entries()){const item=el('div');item.dataset.tier=String(i);item.append(el('small',tierNames[i]),el('strong',(n/10000).toFixed(2)+'%'));summary.append(item)}
  const oddsLabel=el('small',window.stdFoil.oddsText);oddsLabel.className='foilOdds';summary.append(oddsLabel);
  d.append(el('h3',collectionLab.allSlots[selected].name+' · 획득 확률'+(selected==='mom'||selected==='dad'?' · '+collectionLab.slots[selected].likes.map(i=>M[i][0]).join('·')+' 요리 가중치 ×2':'')),summary);const details=el('details');details.open=false;details.className='drawQuote';details.append(el('summary','개별 요리몬 확률 펼치기'));for(const p of quote.pool.filter(p=>p.ppm>0))details.append(el('div',(recipeById(p.id)?.need.some(i=>collectionLab.slots[selected].likes.includes(i))?'UP · ':'')+cardUnitName(p.id)+' '+(p.ppm/10000).toFixed(4)+'%'));const current=quote;d.append(details,el('p','표시 확률은 첫 뽑기 기준입니다. 연속 뽑기는 매 회 희귀 보장 횟수와 확률을 갱신합니다. 실제 결제 없음.'));const payRow=el('div');payRow.className='quickDrawRow';d.append(payRow);for(const count of [1,5,10]){const cost=current.cost*count,missing=Math.max(0,cost-collectionLab.state.tokens);const buy=btn(missing?count+'회 · 토큰 '+missing+'개 부족':count+'회 뽑기 · '+cost+' 토큰',()=>{if(quote!==current||!buy.isConnected||!d.open)return;const receipts=collectionLab.drawMany(current.id,count);quote=null;lastDraw=receipts||[];notice=receipts?'':'조건 변경 또는 토큰 부족';redraw()});buy.disabled=missing>0||!current.pool.some(p=>p.ppm>0);buy.className='drawPay';if(!missing)drawCost(buy,count,cost);payRow.append(buy)}d.append(btn('취소',()=>{quote=null;redraw()}))}}
 if(screen==='cards'||screen==='album')d.append(library(screen==='album'));

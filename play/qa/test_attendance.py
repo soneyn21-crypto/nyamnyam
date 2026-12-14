@@ -81,7 +81,9 @@ def check(browser, width, height):
     p.click(".attClaim")
     snap(p, "selection")
     names = p.locator(".rewardChoice strong").all_text_contents()
-    assert len(set(names)) == 3 and all(name.startswith("★6") for name in names)
+    assert len(set(names)) == 3
+    badges = p.locator(".rewardChoice .recipeCard > b").all_text_contents()
+    assert len(badges) == 3 and all(text.startswith("★6") for text in badges)
     p.reload()
     enter(p)
     assert stored(p)["att"]["n"] == 6

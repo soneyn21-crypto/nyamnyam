@@ -5,8 +5,8 @@
  'use strict';
  const KEY='nyamnyam.play.daily.v1';
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
- const EVOLUTIONS=['steak','pudding','salmonGrill','riceBowl','friedEgg','onionRoast',
-  'seaweedRoll','curryStew','roastCarrot','grilledFish','grilledTteok','tomatoSoup'];
+ const EVOLUTIONS=nyamUnits.units.filter(u=>u.active&&u.packId==='base'&&Number.isInteger(u.attendanceOrder))
+  .sort((a,b)=>a.attendanceOrder-b.attendanceOrder).map(u=>u.id);
  const ATT=[
   {key:'me',t:20,label:collectionLab.slots.me.name},
   {key:'mom',m:10,label:collectionLab.slots.mom.name},

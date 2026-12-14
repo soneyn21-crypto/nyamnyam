@@ -94,21 +94,8 @@ globalThis.seasonKitchen=(()=>{
  const category=r=>r.cuisine||byId.get(r.id)||'길거리음식';
  const secret=r=>r.hidden||r.sources||r.id==='hiddenTteok';
  // The original 22 keep their roles, IDs and animations. Signatures are solo-only.
- const original={
-  eggRice:['볶음연사','echo',4,12],omelet:['노른자파열','burst',4,21],bibimbap:['오색비빔','chain',3,9],
-  curry:['향신료침식','peel',3,11],bulgogi:['불맛화염','burn',2,12],tteok:['고추장폭발','spread',4,10],
-  kimbap:['소풍행진','rally',4,8],sushi:['칼끝추격','hunt',4,20],soup:['당근소용돌이','chill',2,8],
-  pizza:['조각분산','spread',3,12],pasta:['면발관통','pierce',3,12],cheese:['치즈응원','haste',3,9],
-  pancake:['시럽저금','mint',3,8],gratin:['치즈불꽃','burn',4,11],fish:['전분장막','frost',4,7],
-  onion:['눈물표식','mark',3,10],ricecake:['새해축복','rally',3,10],risotto:['크림결속','haste',4,9],
-  salmonSushi:['회귀추적','hunt',3,22],caviarToast:['흑진주탄','echo',3,16],
-  trufflePasta:['포자균열','peel',4,15],salmonSteak:['불판작열','burst',3,21]
- };
  function attach(base){
-  for(const r of base){
-   const [title,effect,every,strength]=original[r.id];
-   r.signature={title,effect,every,strength};
-  }
+  for(const r of base)r.signature=nyamUnits.byId[r.id].signature;
  }
  function describe({title,effect,every,strength:k}){
   const text={

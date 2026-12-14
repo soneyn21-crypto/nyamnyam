@@ -433,7 +433,6 @@
    "skill": "support",
    "power": 27,
    "icon": "🥤",
-   "review": "fire → ice",
    "ballot": 74,
    "votes": "BAA",
    "winner": "A",
@@ -1083,7 +1082,6 @@
    "skill": "chain",
    "power": 25,
    "icon": "🍊",
-   "review": "fire → ice",
    "ballot": 130,
    "votes": "AAA",
    "winner": "A",
@@ -1262,7 +1260,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "visit"
+   "pool": "visit",
+   "highGrade": 5,
+   "period": 3,
+   "pattern": [
+    "장갑 균열",
+    1,
+    0
+   ],
+   "priority": 0
   },
   {
    "id": "pekingDuck",
@@ -1314,7 +1320,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "highGrade": 5,
+   "period": 4,
+   "pattern": [
+    "앞선 적 둘",
+    2,
+    0
+   ],
+   "priority": 1
   },
   {
    "id": "blackRisotto",
@@ -1367,7 +1381,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "dad"
+   "pool": "dad",
+   "highGrade": 5,
+   "period": 5,
+   "pattern": [
+    "후열 셋",
+    3,
+    0.4
+   ],
+   "priority": 2
   },
   {
    "id": "wagyu",
@@ -1419,7 +1441,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "mom"
+   "pool": "mom",
+   "highGrade": 5,
+   "period": 3,
+   "pattern": [
+    "체력 75% 초과",
+    1,
+    0.5
+   ],
+   "priority": 3
   },
   {
    "id": "blini",
@@ -1472,7 +1502,15 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "visit"
+   "pool": "visit",
+   "highGrade": 5,
+   "period": 4,
+   "pattern": [
+    "체력 25% 이하",
+    2,
+    0
+   ],
+   "priority": 4
   },
   {
    "id": "bisqueRamen",
@@ -1524,7 +1562,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "me"
+   "pool": "me",
+   "highGrade": 6,
+   "period": 6,
+   "pattern": [
+    "빠른 적 셋",
+    3,
+    0.25
+   ],
+   "priority": 6
   },
   {
    "id": "imperialSoup",
@@ -1576,7 +1622,15 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "highGrade": 6,
+   "period": 5,
+   "pattern": [
+    "보스 집중",
+    1,
+    0
+   ],
+   "priority": 7
   },
   {
    "id": "lambCrown",
@@ -1628,7 +1682,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "mom"
+   "pool": "mom",
+   "highGrade": 6,
+   "period": 4,
+   "pattern": [
+    "출구 쪽 둘",
+    2,
+    0.5
+   ],
+   "priority": 8
   },
   {
    "id": "tunaRose",
@@ -1680,7 +1742,15 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "highGrade": 6,
+   "period": 5,
+   "pattern": [
+    "교차 순번 둘",
+    2,
+    0.25
+   ],
+   "priority": 10
   },
   {
    "id": "goldCrab",
@@ -1731,7 +1801,15 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "dad"
+   "pool": "dad",
+   "highGrade": 7,
+   "period": 4,
+   "pattern": [
+    "체력이 더 많은 적",
+    1,
+    0.25
+   ],
+   "priority": 11
   },
   {
    "id": "abaloneMoon",
@@ -1783,7 +1861,15 @@
    "winner": "A",
    "artStory": "전복 껍데기의 푸른 자개가 꼬리마다 자란다",
    "artTier": "영웅",
-   "pool": "visit"
+   "pool": "visit",
+   "highGrade": 7,
+   "period": 4,
+   "pattern": [
+    "체력이 더 적은 적 셋",
+    3,
+    0
+   ],
+   "priority": 12
   },
   {
    "id": "scarletPearl",
@@ -1834,7 +1920,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "dad"
+   "pool": "dad",
+   "highGrade": 8,
+   "period": 7,
+   "pattern": [
+    "체력 25~75%인 적 둘",
+    2,
+    0.7
+   ],
+   "priority": 15
   },
   {
    "id": "eggRice",
@@ -1876,7 +1970,13 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "signature": {
+    "title": "볶음연사",
+    "effect": "echo",
+    "every": 4,
+    "strength": 12
+   }
   },
   {
    "id": "bulgogi",
@@ -1918,7 +2018,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "signature": {
+    "title": "불맛화염",
+    "effect": "burn",
+    "every": 2,
+    "strength": 12
+   }
   },
   {
    "id": "tteok",
@@ -1960,7 +2066,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "희귀",
-   "pool": "visit"
+   "pool": "visit",
+   "signature": {
+    "title": "고추장폭발",
+    "effect": "spread",
+    "every": 4,
+    "strength": 10
+   }
   },
   {
    "id": "sushi",
@@ -2003,7 +2115,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "dad"
+   "pool": "dad",
+   "signature": {
+    "title": "칼끝추격",
+    "effect": "hunt",
+    "every": 4,
+    "strength": 20
+   }
   },
   {
    "id": "soup",
@@ -2045,7 +2163,13 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "희귀",
-   "pool": "mom"
+   "pool": "mom",
+   "signature": {
+    "title": "당근소용돌이",
+    "effect": "chill",
+    "every": 2,
+    "strength": 8
+   }
   },
   {
    "id": "pasta",
@@ -2087,7 +2211,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "visit"
+   "pool": "visit",
+   "signature": {
+    "title": "면발관통",
+    "effect": "pierce",
+    "every": 3,
+    "strength": 12
+   }
   },
   {
    "id": "cheese",
@@ -2129,7 +2259,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "희귀",
-   "pool": "dad"
+   "pool": "dad",
+   "signature": {
+    "title": "치즈응원",
+    "effect": "haste",
+    "every": 3,
+    "strength": 9
+   }
   },
   {
    "id": "fish",
@@ -2171,7 +2307,13 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "signature": {
+    "title": "전분장막",
+    "effect": "frost",
+    "every": 4,
+    "strength": 7
+   }
   },
   {
    "id": "onion",
@@ -2210,7 +2352,13 @@
    "ballot": 174,
    "votes": "AAA",
    "winner": "A",
-   "result": "soup"
+   "result": "soup",
+   "signature": {
+    "title": "눈물표식",
+    "effect": "mark",
+    "every": 3,
+    "strength": 10
+   }
   },
   {
    "id": "ricecake",
@@ -2252,7 +2400,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "dad"
+   "pool": "dad",
+   "signature": {
+    "title": "새해축복",
+    "effect": "rally",
+    "every": 3,
+    "strength": 10
+   }
   },
   {
    "id": "salmonSushi",
@@ -2294,7 +2448,13 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "희귀",
-   "pool": "me"
+   "pool": "me",
+   "signature": {
+    "title": "회귀추적",
+    "effect": "hunt",
+    "every": 3,
+    "strength": 22
+   }
   },
   {
    "id": "salmonSteak",
@@ -2336,7 +2496,13 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "희귀",
-   "pool": "mom"
+   "pool": "mom",
+   "signature": {
+    "title": "불판작열",
+    "effect": "burst",
+    "every": 3,
+    "strength": 21
+   }
   },
   {
    "id": "riceBowl",
@@ -2375,7 +2541,8 @@
    "power": 26,
    "icon": "🍚",
    "artTier": "희귀",
-   "pool": "dad"
+   "pool": "dad",
+   "attendanceOrder": 3
   },
   {
    "id": "friedEgg",
@@ -2414,7 +2581,8 @@
    "power": 26,
    "icon": "🍳",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "attendanceOrder": 4
   },
   {
    "id": "steak",
@@ -2453,7 +2621,8 @@
    "power": 35,
    "icon": "🥩",
    "artTier": "영웅",
-   "pool": "visit"
+   "pool": "visit",
+   "attendanceOrder": 0
   },
   {
    "id": "roastCarrot",
@@ -2492,7 +2661,8 @@
    "power": 26,
    "icon": "🥕",
    "artTier": "희귀",
-   "pool": "visit"
+   "pool": "visit",
+   "attendanceOrder": 8
   },
   {
    "id": "onionRoast",
@@ -2531,7 +2701,8 @@
    "power": 27,
    "icon": "🧅",
    "artTier": "희귀",
-   "pool": "me"
+   "pool": "me",
+   "attendanceOrder": 5
   },
   {
    "id": "tomatoSoup",
@@ -2570,7 +2741,8 @@
    "power": 27,
    "icon": "🥣",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "attendanceOrder": 11
   },
   {
    "id": "flatbread",
@@ -2651,7 +2823,8 @@
    "power": 25,
    "icon": "🍮",
    "artTier": "영웅",
-   "pool": "visit"
+   "pool": "visit",
+   "attendanceOrder": 1
   },
   {
    "id": "cheeseToast",
@@ -2733,7 +2906,8 @@
    "power": 32,
    "icon": "🐟",
    "artTier": "희귀",
-   "pool": "visit"
+   "pool": "visit",
+   "attendanceOrder": 9
   },
   {
    "id": "seaweedRoll",
@@ -2773,7 +2947,8 @@
    "icon": "🍙",
    "review": "김주먹밥 → 바삭 김부각",
    "artTier": "희귀",
-   "pool": "mom"
+   "pool": "mom",
+   "attendanceOrder": 6
   },
   {
    "id": "grilledTteok",
@@ -2813,7 +2988,8 @@
    "icon": "🍡",
    "review": "떡구이 → 가래떡 구이",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "attendanceOrder": 10
   },
   {
    "id": "spicyNoodles",
@@ -2895,7 +3071,8 @@
    "power": 31,
    "icon": "🍛",
    "artTier": "영웅",
-   "pool": "visit"
+   "pool": "visit",
+   "attendanceOrder": 7
   },
   {
    "id": "rootRoast",
@@ -2976,7 +3153,8 @@
    "power": 40,
    "icon": "🐟",
    "artTier": "희귀",
-   "pool": "me"
+   "pool": "me",
+   "attendanceOrder": 2
   },
   {
    "id": "caviarCanape",
@@ -3459,7 +3637,7 @@
   },
   {
    "id": "pantry29",
-   "name": "마늘구이",
+   "name": "통마늘 오븐구이",
    "names": [
     "마늘몽",
     "마늘해머",
@@ -3494,7 +3672,8 @@
    "ballot": 210,
    "votes": "BAA",
    "winner": "A",
-   "result": "onionRoast"
+   "result": "onionRoast",
+   "review": "마늘 닭구이와 구별"
   },
   {
    "id": "ex01",
@@ -4207,11 +4386,16 @@
    "skill": "support",
    "power": 29,
    "icon": "🍽️",
-   "review": "우유 → 오이 · fire → nature",
+   "review": "우유 → 오이 (재료 30종 실험판은 토마토)",
    "ballot": 23,
    "votes": "AAA",
    "winner": "A",
-   "result": "roastCarrot"
+   "result": "roastCarrot",
+   "labNeed": [
+    3,
+    1,
+    5
+   ]
   },
   {
    "id": "ex21",
@@ -5932,7 +6116,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "visit"
+   "pool": "visit",
+   "highGrade": 5,
+   "period": 5,
+   "pattern": [
+    "입구의 적 넷",
+    4,
+    0
+   ],
+   "priority": 5
   },
   {
    "id": "porcini",
@@ -5988,7 +6180,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "highGrade": 6,
+   "period": 3,
+   "pattern": [
+    "길 중앙 넷",
+    4,
+    0.5
+   ],
+   "priority": 9
   },
   {
    "id": "foieOpera",
@@ -6044,7 +6244,15 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "dad"
+   "pool": "dad",
+   "highGrade": 7,
+   "period": 6,
+   "pattern": [
+    "다른 종류 넷",
+    4,
+    0.25
+   ],
+   "priority": 13
   },
   {
    "id": "azureDragon",
@@ -6099,7 +6307,15 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "mom"
+   "pool": "mom",
+   "highGrade": 8,
+   "period": 5,
+   "pattern": [
+    "같은 종류 여섯",
+    6,
+    0
+   ],
+   "priority": 14
   },
   {
    "id": "omelet",
@@ -6142,7 +6358,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "signature": {
+    "title": "노른자파열",
+    "effect": "burst",
+    "every": 4,
+    "strength": 21
+   }
   },
   {
    "id": "bibimbap",
@@ -6186,7 +6408,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "dad"
+   "pool": "dad",
+   "signature": {
+    "title": "오색비빔",
+    "effect": "chain",
+    "every": 3,
+    "strength": 9
+   }
   },
   {
    "id": "curry",
@@ -6229,7 +6457,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "visit"
+   "pool": "visit",
+   "signature": {
+    "title": "향신료침식",
+    "effect": "peel",
+    "every": 3,
+    "strength": 11
+   }
   },
   {
    "id": "kimbap",
@@ -6273,7 +6507,13 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "signature": {
+    "title": "소풍행진",
+    "effect": "rally",
+    "every": 4,
+    "strength": 8
+   }
   },
   {
    "id": "pizza",
@@ -6316,7 +6556,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "signature": {
+    "title": "조각분산",
+    "effect": "spread",
+    "every": 3,
+    "strength": 12
+   }
   },
   {
    "id": "pancake",
@@ -6359,7 +6605,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "희귀",
-   "pool": "dad"
+   "pool": "dad",
+   "signature": {
+    "title": "시럽저금",
+    "effect": "mint",
+    "every": 3,
+    "strength": 8
+   }
   },
   {
    "id": "gratin",
@@ -6402,7 +6654,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "visit"
+   "pool": "visit",
+   "signature": {
+    "title": "치즈불꽃",
+    "effect": "burn",
+    "every": 4,
+    "strength": 11
+   }
   },
   {
    "id": "risotto",
@@ -6445,7 +6703,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "희귀",
-   "pool": "visit"
+   "pool": "visit",
+   "signature": {
+    "title": "크림결속",
+    "effect": "haste",
+    "every": 4,
+    "strength": 9
+   }
   },
   {
    "id": "caviarToast",
@@ -6488,7 +6752,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "희귀",
-   "pool": "me"
+   "pool": "me",
+   "signature": {
+    "title": "흑진주탄",
+    "effect": "echo",
+    "every": 3,
+    "strength": 16
+   }
   },
   {
    "id": "trufflePasta",
@@ -6531,7 +6801,13 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "dad"
+   "pool": "dad",
+   "signature": {
+    "title": "포자균열",
+    "effect": "peel",
+    "every": 4,
+    "strength": 15
+   }
   },
   {
    "id": "hiddenTteok",
@@ -7750,7 +8026,7 @@
   },
   {
    "id": "ex28",
-   "name": "캐비어 감자풍 뿌리전",
+   "name": "캐비어 뿌리전",
    "names": [
     "캐뿌미",
     "흑진망치",
@@ -7787,7 +8063,8 @@
    "ballot": 31,
    "votes": "AAA",
    "winner": "A",
-   "result": "caviarCanape"
+   "result": "caviarCanape",
+   "review": "감자 없는 레시피에서 감자풍 표현 제거"
   },
   {
    "id": "ex36",
@@ -7832,7 +8109,8 @@
    "winner": "A",
    "artStory": "구운 떡에서 솟는 송로 향을 자줏빛 구름으로 뿜는다",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "review": "트러플 떡구이 → 송로 향 떡구이"
   },
   {
    "id": "ex37",
@@ -8552,7 +8830,7 @@
   },
   {
    "id": "seafoodPancake",
-   "name": "해물파전",
+   "name": "바삭 해물파전",
    "names": [
     "해파찌",
     "해파가드",
@@ -8590,7 +8868,8 @@
    "ballot": 85,
    "votes": "AAA",
    "winner": "A",
-   "result": "scallionPancake"
+   "result": "scallionPancake",
+   "review": "해물파전 → 바삭 해물파전"
   },
   {
    "id": "seafoodRisotto",

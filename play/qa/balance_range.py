@@ -63,7 +63,8 @@ def fit(data):
             offset=0
             if data['lab'] and x['grade']==1:
                 offset={'steak':.035,'bulgogi':-.035}.get(x['id'],0)
-            goal=mean*(1+offset)
+            # 96-unit rollout. Unscaled path means cleared 52 of 100 final-stage seeds.
+            goal=mean*(1+offset)*(1 if data["lab"] else 1.05)
             a,t=x['attack'],x['interval']
             old=value(x,a,t)
             ratio=goal/old

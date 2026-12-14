@@ -35,7 +35,7 @@ def audit(data,write=False):
     def record(k,v,i):
         old=seen.setdefault((k,v),i)
         if old!=i:problems[k].append((old,i))
-    lines=['# 조합 검토','', '기본 조미료와 물은 공통이다. 합성은 앞 요리 중 같은 종류 두 장을 사용한다. 속성은 조리 열원 또는 캐릭터의 무기 테마다. 그림 링크는 원화 검수표와 같은 ID를 쓴다.','', '|재료 또는 합성 원본|결과|★|조건|최종형 · 무기 · 속성 · 범위|판정|수정|','|---|---|---:|---|---|---|---|']
+    lines=['# 조합 검토','', '기본 조미료와 물은 공통이다. 합성은 앞 요리 중 같은 종류 두 장을 사용한다. 속성은 조리 열원 또는 캐릭터의 무기 테마다. [그림 검수표](../dedup_1214/mapping.csv)와 같은 ID를 쓴다. 재료 규칙은 요리명의 핵심 식재료와 찬 음료의 불 속성을 검사한다. 원화의 미적 적합성은 자동 판정하지 않는다.','', '|재료 또는 합성 원본|결과|★|조건|최종형 · 무기 · 속성 · 범위|판정|수정|','|---|---|---:|---|---|---|---|']
     names=[]
     for u in units:
         i=u['id'];s=u['casts'][-1]
@@ -57,6 +57,21 @@ def audit(data,write=False):
         if u['art']:record('원화 경로',str(u['art']),i)
         verdict='검토 필요' if issues else '규칙 통과'
         lines.append(f"|{mat}|{u['name']} ({i})|{u['grade']}|{route(u)}|{u['names'][-1]} · {u['motion']} · {s['element']} · {s['kind']}|{verdict}|{u.get('review','—')}|")
+    lines+=['','## 원화 대기 레시피의 대체 결과','',
+        '재료가 결정하는 메뉴 이름을 유지한다. 전투에서는 확정된 대체 캐릭터의 등급·무기·속성을 사용한다. 보류 ID로 새 카드를 지급하지 않는다.','',
+        '|재료|완성 메뉴|대체 캐릭터|속성|판정|수정|','|---|---|---|---|---|---|']
+    for u in data['units']:
+        if u['active']:continue
+        i=u['id']
+        if u.get('result') not in by:raise ValueError('missing redirect '+i)
+        target=by[u['result']]
+        names.append((i,re.sub(r'\W','',u['name']).lower()))
+        for need in [u['need']]+([u['labNeed']]if 'labNeed'in u else []):
+            issues=warning(dict(u,need=need,casts=target['casts']))
+            if issues:problems['대체 경고'].append((i,issues))
+            record('레시피',tuple(sorted(need*(2 if u.get('pantry')else 1))),i)
+        mat=' + '.join(data['ingredients'][j] for j in u['need'])+('×2'if u.get('pantry')else '')
+        lines.append(f"|{mat}|{u['name']} ({i})|{target['names'][-1]} ({target['id']})|{target['casts'][-1]['element']}|재료 규칙 통과|{u.get('review','메뉴명 보존')}|")
     for (a,x),(b,y) in combinations(names,2):
         if a!=b and near(x,y):problems['이름'].append((a,b,x,y))
     for file in [*ROOT.glob('*.js'),ROOT/'index.html',ROOT/'kitchen.css',ROOT/'data/units.js']:

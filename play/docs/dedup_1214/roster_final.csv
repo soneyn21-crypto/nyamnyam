@@ -1,27 +1,27 @@
 ﻿id,이름,레시피,그림 파일,등급 제안
 azureDragon,창천 용제,청룡 해물연회,"evo-hq-r08-azureDragon.webp#1,3,0,2",전설
 bisqueRamen,홍해 멸염룡,랍스터 비스크 라멘,"evo-hq-r08-bisqueRamen.webp#1,3,0,2",전설
-blackRisotto,흑립 대지저,흑트러플 리소토,"evo-hq-r08-blackRisotto.webp#1,3,0,2",전설
+blackRisotto,흑립 대지저,흑송로 솥 리소토,"evo-hq-r08-blackRisotto.webp#1,3,0,2",전설
 bouillabaisse,대해 용왕,부야베스,"evo-hq-r08-bouillabaisse.webp#1,3,0,2",전설
 ex03,백열 불꽃장창,치즈 떡볶이,"evo-hq-r08-ex03.webp#1,3,0,2",전설
 ex22,연어빛 천익왕,연어 크림수프,"art/reuse/us_u56-01.webp#1,1,0,0",전설
 ex46,흑야 멸룡왕,흑룡 트러플 만찬,"art/reuse/us_u43-01.webp#1,1,0,0",전설
 ex48,오색 만찬룡,천상 오색 궁중상,"art/reuse/us_u63-01.webp#1,1,0,0",전설
-foieOpera,밤하늘 익왕,푸아그라 오페라,"evo-hq-r08-foieOpera.webp#1,3,0,2",전설
-lambCrown,금관 돌진왕,허브 램 크라운,"evo-hq-r08-lambCrown.webp#1,3,0,2",전설
+foieOpera,밤하늘 익왕,오리 무스 오페라,"evo-hq-r08-foieOpera.webp#1,3,0,2",전설
+lambCrown,금관 돌진왕,램 크라운,"evo-hq-r08-lambCrown.webp#1,3,0,2",전설
 scarletPearl,홍옥 캐비룡,홍옥 캐비어 연회,"evo-hq-r08-scarletPearl.webp#1,3,0,2",전설
 thermidor,홍염 갑각제,랍스터 테르미도르,"evo-hq-r08-thermidor.webp#1,3,0,2",전설
 truffleBurger,흑향 버거왕,트러플 치즈버거,"evo-hq-r08-truffleBurger.webp#1,3,0,2",전설
 truffleRoast,흑향 참철마,트러플구이,"evo-hq-r08-truffleRoast.webp#1,3,0,2",전설
 wagyu,화산 우마왕,와규 스테이크,"evo-hq-r08-wagyu.webp#1,3,0,2",전설
 abaloneMoon,달빛 자개여우,달빛 전복,"art/reuse/us_u51-01.webp#1,1,0,0",영웅
-bibimbap,오색 천뢰술사,비빔밥,"evo-hq-r08-bibimbap.webp#1,3,0,2",영웅
+bibimbap,오색 천뢰술사,고추장 비빔밥,"evo-hq-r08-bibimbap.webp#1,3,0,2",영웅
 blini,흑진 유성호,캐비어 블리니,"evo-hq-r08-blini.webp#1,3,0,2",영웅
 bulgogi,홍련 철권,불고기,"evo-hq-r08-bulgogi.webp#1,3,0,2",영웅
 burger,강철번 철권왕,햄버거,"evo-hq-r08-burger.webp#1,3,0,2",영웅
-caviarCanape,진주 천궁수,캐비어 카나페,"evo-hq-r08-caviarCanape.webp#1,3,0,2",영웅
+caviarCanape,진주 천궁수,캐비어 한입,"evo-hq-r08-caviarCanape.webp#1,3,0,2",영웅
 cheeseBurger,황금 파쇄권,치즈버거,"evo-hq-r08-cheeseBurger.webp#1,3,0,2",영웅
-cheeseToast,황금 치즈룡,치즈 토스트,"evo-hq-r08-cheeseToast.webp#1,3,0,2",영웅
+cheeseToast,황금 치즈룡,구운 치즈칩,"evo-hq-r08-cheeseToast.webp#1,3,0,2",영웅
 curry,황사 파갑왕,카레라이스,"evo-hq-r08-curry.webp#1,3,0,2",영웅
 curryStew,황사 철갑병,카레 스튜,"evo-hq-r08-curryStew.webp#1,3,0,2",영웅
 eggRice,햇살 번개령,달걀볶음밥,"evo-hq-r08-eggRice.webp#1,3,0,2",영웅
@@ -34,7 +34,7 @@ ex29,은하 유성술사,캐비어 크림 파스타,"evo-hq-r08-ex29.webp#1,3,0,
 ex30,소용돌이 군주,캐비어 연어롤,"evo-hq-r08-ex30.webp#1,3,0,2",영웅
 ex31,흑림 파계자,트러플 리소토,"evo-hq-r08-ex31.webp#1,3,0,2",영웅
 ex33,숯불 송로호,트러플 스테이크,"art/reuse/us_u61-01.webp#1,1,0,0",영웅
-ex36,먹구름 떡해태,트러플 떡구이,"art/reuse/us_u42-01.webp#1,1,0,0",영웅
+ex36,먹구름 떡해태,송로 향 떡구이,"art/reuse/us_u42-01.webp#1,1,0,0",영웅
 ex40,황금결 연어봉,왕실 연어 파이,"art/reuse/us_u44-01.webp#1,1,0,0",영웅
 ex45,별연어 구미호,별빛 궁전 연어 정찬,"art/reuse/us_u41-01.webp#1,1,0,0",영웅
 ex47,서광 해태,해태 진주 크림 코스,"art/reuse/us_u53-01.webp#1,1,0,0",영웅
@@ -44,10 +44,10 @@ garlicChicken,불마늘 흑봉,마늘 닭구이,"art/reuse/us_u65-01.webp#1,1,0,
 goldCrab,황금 패왕게,황금 게찜,"evo-hq-r08-goldCrab.webp#1,3,0,2",영웅
 grapePunch,자줏빛 포도왕,수박 포도화채,"art/reuse/us_u57-01.webp#1,1,0,0",영웅
 gratin,백열 양파왕,양파 치즈 그라탱,"evo-hq-r08-gratin.webp#1,3,0,2",영웅
-grilledTteok,화염 떡도깨비,떡구이,"evo-hq-r08-grilledTteok.webp#1,3,0,2",영웅
+grilledTteok,화염 떡도깨비,가래떡 구이,"evo-hq-r08-grilledTteok.webp#1,3,0,2",영웅
 hiddenTteok,화산 대마도사,즉석떡볶이,"evo-hq-r08-hiddenTteok.webp#1,3,0,2",영웅
 imperialSoup,천화 불룡왕,불도장,"evo-hq-r08-imperialSoup.webp#1,3,0,2",영웅
-kimbap,청해 김해룡,김밥,"evo-hq-r08-kimbap.webp#1,3,0,2",영웅
+kimbap,청해 김해룡,당근 김밥,"evo-hq-r08-kimbap.webp#1,3,0,2",영웅
 kimchiCheeseRamen,용암 면룡왕,김치치즈라면,"art/reuse/us_u23-01.webp#1,1,0,0",영웅
 kimchiRamen,홍염 관통자,김치라면,"evo-hq-r08-kimchiRamen.webp#1,3,0,2",영웅
 kimchiRice,홍련 솥전사,김치볶음밥,"evo-hq-r08-kimchiRice.webp#1,3,0,2",영웅
@@ -62,10 +62,10 @@ ricecake,새해 백사왕,떡국,"evo-hq-r08-ricecake.webp#1,3,0,2",영웅
 rootRoast,숲속 뿌리왕,판타지 뿌리구이,"evo-hq-r08-rootRoast.webp#1,3,0,2",영웅
 scallionPancake,녹풍 대선인,파전,"evo-hq-r08-scallionPancake.webp#1,3,0,2",영웅
 seaRamen,푸른 면해룡,해물라면,"art/reuse/us_u59-01.webp#1,1,0,0",영웅
-spicyNoodles,매운불 화염병,고추장 비빔국수,"evo-hq-r08-spicyNoodles.webp#1,3,0,2",영웅
+spicyNoodles,매운불 화염병,고추장 볶음소스,"evo-hq-r08-spicyNoodles.webp#1,3,0,2",영웅
 steak,화산 철권,소고기 스테이크,"evo-hq-r08-steak.webp#1,3,0,2",영웅
 strawberryCake,딸기꽃 천마,딸기 케이크,"evo-hq-r08-strawberryCake.webp#1,3,0,2",영웅
-sushi,대양 파도룡,초밥,"evo-hq-r08-sushi.webp#1,3,0,2",영웅
+sushi,대양 파도룡,흰살 초밥,"evo-hq-r08-sushi.webp#1,3,0,2",영웅
 tomatoSoup,용암 현무,토마토 수프,"evo-hq-r07-tomatoSoup.webp#1,3,0,2",영웅
 trufflePasta,검은숲 면크라켄,트러플 파스타,"evo-hq-r08-trufflePasta.webp#1,3,0,2",영웅
 tunaRose,장미 쌍검어,참치 장미 사시미,"evo-hq-r08-tunaRose.webp#1,3,0,2",영웅
@@ -74,7 +74,7 @@ cheese,황금알 철퇴수,치즈오믈렛,"evo-hq-r08-cheese.webp#1,3,0,2",희�
 ex18,뿌리숲 현무,뿌리 수프,"art/reuse/us_u55-01.webp#1,1,0,0",희귀
 flatbread,바삭 밀망치,플랫브레드,"evo-hq-r08-flatbread.webp#1,3,0,2",희귀
 fruitSmoothie,무지개 밀키린,사과 오렌지 우유 스무디,"art/reuse/us_u58-01.webp#1,1,0,0",희귀
-gDragon,흑염 초코룡,초코 흑룡,"guardian-actions.webp#2,4,0,2",희귀
+gDragon,흑염 초코룡,철판 흑룡,"guardian-actions.webp#2,4,0,2",희귀
 gTiger,월광 백호,고글 백호,"guardian-actions.webp#2,4,0,1",희귀
 grilledFish,파도 지느러미,생선구이,"evo-hq-r08-grilledFish.webp#1,3,0,2",희귀
 honeyRiceCake,황금 꿀떡룡,꿀떡,"art/reuse/us_u62-01.webp#1,1,0,0",희귀
@@ -90,8 +90,8 @@ roastCarrot,포레스트 캐롯로드,당근구이,"evo-hq-r08-roastCarrot.webp#
 salmonGrill,설빙 엄니해마,구운 연어,"evo-hq-r07-salmonGrill.webp#1,3,0,2",희귀
 salmonSteak,홍련 연어창,연어 스테이크,"evo-hq-r08-salmonSteak.webp#1,3,0,2",희귀
 salmonSushi,북해 비늘상어,연어초밥,"evo-hq-r08-salmonSushi.webp#1,3,0,2",희귀
-seaweedRoll,흑해 풍마,김주먹밥,"evo-hq-r08-seaweedRoll.webp#1,3,0,2",희귀
+seaweedRoll,흑해 풍마,바삭 김부각,"evo-hq-r08-seaweedRoll.webp#1,3,0,2",희귀
 soup,주홍 눈보라룡,당근수프,"evo-hq-r08-soup.webp#1,3,0,2",희귀
 tteok,매운 떡장군,떡볶이,"evo-hq-r08-tteok.webp#1,3,0,2",희귀
-gCloud,천궁 해태,크림 해태,"guardian-actions.webp#2,4,0,3",하급
+gCloud,천궁 해태,찹쌀 해태,"guardian-actions.webp#2,4,0,3",하급
 gJelly,꿈별 몽젤,몽젤,"guardian-actions.webp#2,4,0,0",하급

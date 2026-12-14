@@ -31,15 +31,22 @@ def live(b):
             digest=hashlib.sha256(cell(file).tobytes()).digest()
             assert images.setdefault(digest,i)==i,(i,images[digest])
     d=p.evaluate("""()=>{
+      tutorialActive=false;
+      const s=state(1214);Object.assign(s,{stageNo:10,levelNo:30,wave:5,recipeCombo:true});
       const lab=collectionCore(collectionLab.list),data=nyamUnits.units.filter(u=>u.active);
       for(const u of data){
        const r=dish(u.id);
+       if(!r.sources&&r.id!=='hiddenTteok'&&nyamUnits.available(r.id)){
+         s.hand=[...(r.hand||r.need)];
+         while(s.hand.length<5)s.hand.push(s.hand[0]);
+         if(!options(s).some(v=>v.id===r.id))throw Error('unreachable '+r.id);
+       }
        if(r.id!==u.id||r.hand&&rankKey(r.hand)!==r.key||!r.sources&&r.id!=='hiddenTteok'&&!Number.isFinite(opensAt(r)))throw Error(u.id);
       }
       const pools=Object.keys(lab.slots).map(k=>lab.odds(k));
       lab.state.pity=9;
       for(const k of ['mom','dad','visit'])if(lab.odds(k).some(x=>x.ppm&&lab.cardProgress(x.id).tier!==2))throw Error(k);
-      return {pools,ids:lab.list.map(r=>r.id),offers:offers.map(o=>[o.id,o.name,o.stack?[o.stack,o.qty||1]:o.grant?.toString()||o.name]),
+      return {pools,ids:lab.list.filter(r=>nyamUnits.available(r.id)).map(r=>r.id),offers:offers.map(o=>[o.id,o.name,o.stack?[o.stack,o.qty||1]:o.grant?.toString()||o.name]),
        stats:data.map(u=>{const r=dish(u.id),a=r.profile;
         return [r.id,a.interval,a.power,a.hits,a.chain,a.radius,a.range,a.pierce,r.role,r.skill,u.casts.map(s=>s.kind)]})}
     }""")
@@ -52,7 +59,25 @@ def live(b):
             assert max(abs(a[i]/c[i]-1) for i in (1,2))>.02,(a,c)
     p.close()
     print('PASS live',len(frames['result']),len(images),len(d['offers']),list(map(len,d['pools'])))
+    d['imageCount']=len(images)
     return frames,d
+
+def report(frames,d,images):
+    n=len(frames['result']);held=len(frames['held'])
+    rows=[
+      ('그림',f'{n}종 × 3단계, 고유 픽셀 {images}개','렌더된 CSS의 원본 시트와 셀을 읽어 RGBA SHA-256 비교'),
+      ('이름',f'{n}종 × 세 형태 + 메뉴 {n+held}개','공백·기호 제거 후 다른 ID 간 삽입·삭제·치환 1자 이내'),
+      ('재료와 족보',f'{n}종, 대체 {held}개','재료 순서를 제거하고 개수를 유지한다. 합성 부모와 실제 족보, 마지막 지역 후보도 대조'),
+      ('수치와 스킬',f'{n}종','역할·효과·범위·히트·연쇄·반경·사거리·관통이 같고 공격력과 간격 모두 2% 이내'),
+      ('모션과 연출',f'{n}종 × 중간·최종','무기 동작, 범위, 시전 속성, 타격 이펙트의 조합'),
+      ('상시 팩',str(list(map(len,d['pools'])))+' 종','전체 지역 개방 시 각 후보 ID는 정확히 한 번. 팩마다 1,000,000 ppm'),
+      ('상점',str(len(d['offers']))+'개','실제 목록의 ID, 상품명, 지급 함수 또는 품목과 수량 비교'),
+      ('폐기 문구','게임 JS, HTML, 주 스타일, 정적 묶음','지정된 한국어 명칭과 공백 변형 검색')]
+    lines=['# 중복 검사','', '재현 명령은 `python play/qa/test_design.py "$PLAY_URL"`이다. 정적 데이터 검사와 Chromium 실측이 모두 성공해야 표를 생성한다.','',
+           '|대상|범위|검사 조건|충돌|','|---|---|---|---:|']
+    lines.extend(f'|{label}|{sample}|{method}|0|' for label,sample,method in rows)
+    lines+=['','대기 ID의 과거 캐릭터 이름은 저장 복구용이다. 같은 요리몬의 진화 단계와 원화 대기 메뉴가 의도적으로 공유하는 대체 결과는 별도 캐릭터로 세지 않는다. 상점에서 같은 통화를 다른 수량으로 주는 상품과 묶음에 포함된 개별 소모품은 구분한다.']
+    (OUT/'dup_check.md').write_text('\n'.join(lines)+'\n')
 
 def event(b,tmp,permanent):
     cfg=read(fixture)
@@ -103,5 +128,6 @@ def test():
         p.close();shutil.copy(DATA/'units.json',path)
         for flag in [True,False]:event(b,tmp,flag)
         b.close()
+        report(frames,d,d['imageCount'])
         return frames,d
 if __name__=='__main__':test()

@@ -20,6 +20,8 @@
   for(const k of ['name','role','skill','need','hand','key','sources','power','skillName']){
    if(u[k]!=null&&JSON.stringify(r[k])!==JSON.stringify(u[k]))r[k]=u[k];
   }
+  if(!u.legacy&&u.signature)r.signature=u.signature;
+  if(u.labNeed&&u.need.some(i=>i>=M.length))r.need=u.labNeed;
   return r;
  }
  globalThis.nyamUnits={byId,units,packs,hasEvents:events.length>0,live,permanent,available,pool,art,apply,ingredients,
