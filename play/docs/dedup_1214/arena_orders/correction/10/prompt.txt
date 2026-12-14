@@ -1,0 +1,11 @@
+Style reference: /home/claude/namechk/unit_style_ref.jpg
+Redraw the attached four designs. Retain each face, species, silhouette family and palette, correcting crop, foreign fragments, missing evolution stages and mismatched rendering. Repeated reference poses show the same identity, not the requested evolution.
+Match the game reference: adorable semi-realistic 3D food creatures, warm studio lighting, rounded volumes, readable eyes, tactile food textures, crisp full-body outlines. Each recipe IS the creature’s body and identity, never just a prop or costume.
+
+Layout: a single 1536x1152 white canvas containing FOUR individual 384x1152 vertical evolution sheets, left to right. Each column contains three 384x384 cells. Row 1 (y=0–383): cute basic form. Row 2 (y=384–767): grown form wielding a culinary fantasy weapon. Row 3 (y=768–1151): majestic final evolution. Keep the same individual recognizable across all three rows. Exactly one full character per cell. Leave at least 8% (31 pixels) pure white margin on ALL FOUR sides INSIDE EVERY CELL including ears, horns, tails and weapon tips. No crossing cell boundaries. No shadows outside the safe area, frames, lines, text, numbers, logos, scenery or cropped parts.
+
+Column placement, left to right (IDs are filenames only):
+1. x=0–383 | potatoSoup | potato soup.
+2. x=384–767 | mixedJuice | apple orange juice.
+3. x=768–1151 | shrimpRice | shrimp fried rice.
+4. x=1152–1535 | mushroomSoup | mushroom soup.
