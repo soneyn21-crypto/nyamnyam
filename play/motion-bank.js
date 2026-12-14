@@ -101,7 +101,7 @@ globalThis.motionBank=(()=>{
  function effect(c,x,y,time){
   if(!c)return;
   const fast=typeof speed!=='undefined'&&speed===3&&player?.enemies.length>=60;
-  if(effects.size>=(fast&&c.component!=='summon'?6:36))return;
+  if(effects.size>=(fast&&c.component!=='summon'?2:36))return;
   if(!effectSize)effectSize=Math.min(72,grids[0].offsetWidth);
   const el=tile(c,$('enemies'));
   position(el,c,x,y,effectSize);frame(el,c,0);
@@ -169,11 +169,16 @@ globalThis.motionBank=(()=>{
      (RECIPE_LAB||ROYAL_RECIPE_IDS.has(u.id))&&get(u.id,skill)||basic;
     const body=next?.body;
     const prep=body&&u.cd>0&&u.cd<=body.hitFrame/body.fps&&!strategyFrozen(s,u);
-    const target=prep&&s.enemies.filter(e=>e.hp>0&&inUnitRange(i,u,e)).reduce((a,b)=>{
-     if(!a)return b;
-     if(dish(u.id).role==='보스'&&(a.type==='boss')!==(b.type==='boss'))return b.type==='boss'?b:a;
-     return b.d>a.d?b:a;
-    },null);
+    let target=null;
+    if(prep){
+     const [x,y]=unitCenter(i),r2=unitRange(u)**2+1e-8,boss=dish(u.id).role==='보스';
+     for(const e of s.enemies){
+      if(e.hp<=0)continue;
+      const [ex,ey]=pos(e.d);
+      if((x-ex)**2+(y-ey)**2>r2)continue;
+      if(!target||(boss&&(e.type==='boss')!==(target.type==='boss')?e.type==='boss':e.d>target.d))target=e;
+     }
+    }
     c=target?body:basic?.idle;
     if(!c){if(o)remove(o);continue}
     if(!o)o={u,i,action:{},start:s.time};

@@ -3,8 +3,8 @@
  'use strict';
  const INTRO='nyamnyam.play.intro.v1';
  const introCards=[
-  ['500G로 재료 5장 받기','적을 잡아 G를 모아요.','food'],
-  ['같은 별끼리 자동 합성','특별한 조합으로 수호신을 불러요.','guardian'],
+  ['500 골드로 재료 5장 받기','적을 잡아 골드를 모아요.','food'],
+  ['같은 별끼리 자동 합성','같은 별 두 마리가 더 강해져요.','guardian'],
   ['보스를 막으면 승리!','8라운드까지 버텨요.','boss']
  ];
  const art=k=>{
@@ -45,7 +45,7 @@
  document.body.append(layer);
  // 안내 층은 '맨 위 층(popover)'에 올려서 상점·영웅 같은 창 위에도 보이게 한다
  const canPop=typeof layer.showPopover==='function';if(canPop)layer.setAttribute('popover','manual');
- const setVis=on=>{layer.hidden=!on;if(!canPop)return;try{const open=layer.matches(':popover-open');if(on){const top=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.classList.contains('coachIntro')).pop();const host=top||document.body;if(!open||layer.parentNode!==host){if(open)layer.hidePopover();host.append(layer);layer.showPopover()}}else if(open)layer.hidePopover()}catch{}};
+ const setVis=on=>{if(layer.hidden===on)layer.hidden=!on;if(!canPop)return;try{const open=layer.matches(':popover-open');if(on){const top=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.classList.contains('coachIntro')).pop();const host=top||document.body;if(!open||layer.parentNode!==host){if(open)layer.hidePopover();host.append(layer);layer.showPopover()}}else if(open)layer.hidePopover()}catch{}};
  const hole=layer.querySelector('.coachHole'),ring=layer.querySelector('.coachRing'),bub=layer.querySelector('.coachBubble');
  function placeBubble(r,box,bw,bh){
   // 위·아래가 좁으면 옆자리 폭에 맞춰 말풍선을 좁혀서 옆에 둔다(작은 화면)
@@ -75,13 +75,33 @@
   if(!tutorialActive||tutorialStep!==5)return;
   finishTutorial();ended=true;setVis(false);quick.remove();beginGame('solo',false,true);
  };
- let lastTarget,prep,observed;
- window.stdFirstPrep=s=>{if(window.stdTurn?.on())prep=s};
+ let lastTarget,prep,observed,dismissed;
+ // Tapping the explanation or background dismisses only the text. Never spend gold for the player.
+ document.addEventListener('click',e=>{
+  if(!prep||touring||layer.hidden||!lastTarget||lastTarget.contains(e.target))return;
+  if(!e.target.closest('button,[role=button],input,select,a'))dismissed=lastTarget;
+ },true);
+ window.stdFirstPrep=s=>{prep=s};
+ window.stdShowHand=s=>{
+  if(!window.stdPreparing(s)||!s.hand||s.rankSeen)return false;
+  const [name,bonus]=rank(s.hand);
+  const label=name.split(' · ')[0]+' · 공격 +'+Math.round(bonus*100)+'%';
+  if(tour([[()=>$('summary'),'족보 보기',label]],'지금 내 패',null,false)){
+   s.rankSeen=true;
+   render();
+  }
+  return true;
+ };
  window.stdPreparing=s=>prep===s&&stdTurn.phase==='prep';
  const busy=()=>window.summonCine?.active||document.querySelector('.stdCine,.summonScene,#rareArrival:not([hidden])');
  function actionable(){
   const dialog=document.querySelector('#overlay:not([hidden]) #dialog');
   if(document.querySelector('dialog[open],.stdHelper:not([hidden])'))return;
+  if(dialog&&prep===player&&prep){
+   return dialog.querySelector('.exchangeGuideChoice:not(:disabled)')||
+    dialog.querySelector('.exchangeChoice:not(:disabled)')||
+    (dialog.querySelector('h2,h3')?.textContent.startsWith('교환할 칸')&&dialog.querySelector('.options button:not(.wide)'));
+  }
   if(dialog)return dialog.querySelector('.startFirstBattle,[data-practice-modal]');
   if(tutorialActive&&!ended){
    const candidates=[...document.querySelectorAll('[data-practice-target]')];
@@ -91,13 +111,16 @@
   if(prep!==player||!prep||!window.stdTurn?.on())return;
   if(stdTurn.phase!=='prep'||ended){prep=null;return}
   if(player.cooks)return document.querySelector('.turnBar button');
-  return player.hand?$('cook'):$('quickDraw');
+  if(!player.hand)return $('quickDraw');
+  if(!player.rankSeen)return $('summary');
+  if(!player.exchanged)return document.querySelector('#pokerChaseActions .exchangeGuideLine')||$('exchange');
+  return player.rerollCount?$('cook'):$('reroll');
  }
  function visibleRect(el){
   if(!el||el.disabled||!el.getClientRects().length)return;
   let r=el.getBoundingClientRect();
   if(lastTarget!==el){
-   lastTarget=el;
+   lastTarget=el;dismissed=null;
    el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
    r=el.getBoundingClientRect();
   }
@@ -124,6 +147,12 @@
   if(t.matches('.startFirstBattle'))text='1-1 실전을 시작해요.';
   if(t.matches('[data-practice-modal]')&&step===8)text=t.matches('.exchangeChoice')?
    (t.querySelector('.exHead')?.textContent.includes('당근')?'당근으로 교환해요.':'새 재료를 눌러요.'):'바꿀 재료를 눌러요.';
+  if(t.id==='summary')text='지금 내 패를 눌러 족보를 봐요.';
+  if(t.matches('.exchangeGuideLine'))text='추천 교환을 눌러 봐요.';
+  if(prep&&t.id==='exchange')text='재료 교환을 눌러요.';
+  if(prep&&t.closest('#dialog'))text=t.matches('.exchangeChoice')?'새 재료를 눌러요.':'바꿀 재료를 눌러요.';
+  if(t.matches('.exchangeGuideChoice'))text='추천 재료를 눌러 교환해요.';
+  if(t.id==='reroll')text='다시 돌리기로 패를 바꿔요.';
   if(t.id==='cook')text='소환을 눌러요.';
   const title=active&&!ended?$('tutorialStep').textContent:'첫 실전';
   if(caption.textContent!==title)caption.textContent=title;
@@ -132,6 +161,8 @@
   setVis(true);
   const pad=3,box={x:r.x-pad,y:r.y-pad,w:r.width+2*pad,h:r.height+2*pad};
   for(const n of [hole,ring])Object.assign(n.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
+  bub.hidden=dismissed===t;
+  if(bub.hidden)return;
   const bw=Math.min(300,innerWidth-16);
   bub.style.width=bw+'px';
   placeBubble(r,box,bw,bub.offsetHeight);
@@ -158,7 +189,7 @@
   ['#rankbook','족보 보기','족보별 공격 보너스를 확인해요.'],
   ['#jokerstatus','조커 효과','조커 효과와 남은 시간을 확인해요.'],
   ['#chefCast','영웅 기술','영웅 기술은 충전되면 쓸 수 있어요.'],
-  ['#matchMenu','전투 설정','소리와 자동 재료 받기를 설정해요.']
+  ['#matchMenu','설정','일시정지와 소리 설정을 찾아봐요.']
  ];
  function tour(list=STOPS,label='편리한 기능',doneKey=TOUR,pause=true){
   if(touring||busy()||document.querySelector('.stdHelper:not([hidden])'))return false;
@@ -173,7 +204,7 @@
   const held=pause&&!paused;
   if(held)paused=true;
   quick.remove();
-  layer.classList.add('tour');
+  bub.hidden=false;layer.classList.add('tour');
   setVis(true);
   const next=document.createElement('button');
   next.className='coachNext';next.textContent='아무 곳이나 눌러 넘기기';bub.append(next);
@@ -190,7 +221,7 @@
   };
   const watch=setInterval(()=>{
    if(busy()||!layer.isConnected||host!==document.querySelector('dialog[open]')||overlay===$('overlay').hidden||
-      (!doneKey&&(!tutorialActive||ended)))end(false);
+      (!doneKey&&!prep&&(!tutorialActive||ended)))end(false);
   },80);
   layer.onclick=e=>{e.stopPropagation();if(++i<stops.length)show();else end(true)};
   show();return true;
@@ -211,16 +242,16 @@
  const ovTitle=re=>{const d=document.getElementById('overlay');return d&&!d.hidden&&re.test(document.getElementById('battleDialogTitle')?.textContent||'')?d:null};
  const GUIDES=[
   ['shop',()=>document.querySelector('#store.stdShop[open]'),[
-   [q('#store .stdSides'),'G 상점 · 다이아 상점','G나 다이아로 상품을 사요.'],
+   [q('#store .stdSides'),'골드 상점 · 다이아 상점','골드나 다이아로 상품을 사요.'],
    [q('#store .stdTabs'),'상점 둘러보기','왼쪽 탭에서 상품 종류를 골라요.'],
    [q('#store .stdCard .stdArt'),'상품 자세히 보기','상품 그림으로 착용 모습을 미리 봐요.'],
    [q('#store .stdCard .stdPrice'),'사기·장착','가격 버튼으로 구매하거나 장착해요.'],
-   [q('#store .stdWallet'),'내 재화','전투와 미션으로 G를 모아요.']]],
-  ['collection',()=>labTab()==='뽑기'&&document.querySelector('#collectionLab[open] .drawPack'),[
-   [q('#collectionLab .labNav'),'요리몬 창','뽑기·강화·기록 탭을 바꿀 수 있어요.'],
-   [q('#collectionLab .drawPack'),'카드팩','팩마다 잘 나오는 요리몬이 달라요.'],
-   [q('#collectionLab .drawPack .bannerDraw.ten'),'뽑기','한 번에 1장이나 10장을 뽑아요.'],
-   [q('#collectionLab .drawPack .drawOdds'),'확률 보기','카드별 뽑기 확률을 확인해요.']]],
+   [q('#store .stdWallet'),'내 재화','전투와 미션으로 골드를 모아요.']]],
+  ['collection',()=>labTab()==='뽑기'&&document.querySelector('#collectionLab[open] .packSlot'),[
+   [q('#collectionLab .labNav'),'카드 상점','뽑기·강화·도감·기록을 살펴봐요.'],
+   [q('#collectionLab .packSlot'),'카드팩','팩마다 잘 나오는 요리몬이 달라요.'],
+   [q('#collectionLab .packSlot .bannerDraw.ten'),'뽑기','한 번에 1장이나 10장을 뽑아요.'],
+   [q('#collectionLab .packSlot .packDetails'),'확률 보기','카드별 뽑기 확률을 확인해요.']]],
   ['hero',()=>document.querySelector('#heroPanel[open]'),[
    [q('#heroPanel .heroPortrait>strong'),'영웅','영웅마다 전투 기술이 달라요.'],
    [q('#heroPanel .heroPaging'),'영웅 고르기','화살표로 다른 영웅을 살펴봐요.'],
@@ -237,9 +268,8 @@
    [()=>document.querySelector('#dialog table tr:nth-child(2)')||document.querySelector('#dialog .dialogBody'),'족보표','위쪽 족보일수록 공격이 강해요.']]]
   ,['upgrade',()=>labTab()==='강화'&&document.querySelector('#collectionLab[open]'),[
    [q('#collectionLab .labNav button[aria-pressed=true]'),'강화','같은 카드를 합치면 등급이 올라요.']]]
-  ,['paid',()=>labTab()==='프리미엄'&&document.querySelector('#collectionLab[open]'),[
-   [q('#collectionLab .stdEmpty'),'프리미엄','패키지와 스킨은 상점에서 만나요.'],
-   [q('#collectionLab .labItem'),'무료 체험','무료 혜택을 확인해요.']]]
+  ,['paid',()=>labTab()==='무료 보상'&&document.querySelector('#collectionLab[open]'),[
+   [q('#collectionLab .rewardMail'),'보상 우편함','무료 보상을 확인해요.']]]
   ,['history',()=>labTab()==='기록'&&document.querySelector('#collectionLab[open]'),[
    [q('#collectionLab .labNav button[aria-pressed=true]'),'기록','뽑은 카드와 당시 확률을 확인해요.']]]
   ,['attendance',()=>document.querySelector('dialog.stdDaily[open] .attGrid'),[
@@ -252,17 +282,15 @@
    [q('#recipeSearch'),'찾기','요리나 재료 이름으로 검색해요.'],
    [q('#recipeRole'),'역할로 보기','공격 방식별로 요리를 살펴봐요.'],
    [q('#recipeResults button'),'목표 지정','목표 재료를 고정하고 다시 돌려요.']]]
-  ,['feast',()=>document.querySelector('#feastSheet[open] #fsPick:not([hidden])'),[
-   [q('#fsHeroes>*'),'폭식 대작전','수호신을 끌어서 먹이를 모아요.']]]
  ];
  setInterval(()=>{
   if(touring)return;
-  try{if(typeof tutorialActive!=='undefined'&&tutorialActive)return}catch{}
+  try{if(typeof tutorialActive!=='undefined'&&(tutorialActive||prep))return}catch{}
   if((navigator.webdriver&&!window.stdTourInTest)||document.querySelector('dialog.coachIntro[open]'))return;
   for(const [key,open,stops] of GUIDES){
    let seen=false;try{seen=localStorage.getItem(FIRST+key)==='done'}catch{}
    if(seen||!open())continue;
-   setTimeout(()=>{if(!touring&&open()&&!busy())tour(stops,'처음 오셨네요!',FIRST+key,false)},450);
+   setTimeout(()=>{if(!touring&&!prep&&!tutorialActive&&open()&&!busy())tour(stops,'처음 오셨네요!',FIRST+key,false)},450);
    break;
   }
  },600);

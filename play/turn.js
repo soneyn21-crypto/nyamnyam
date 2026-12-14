@@ -32,6 +32,7 @@
 #field .enemy.burning .hp i{background:#ff642c!important}
 #settingsSheet label:has([data-stage-locked]){display:none!important}
 #grid .pairSpark{position:absolute;top:1px;left:1px;z-index:6;color:#ffdf63;text-shadow:0 1px 2px #462400;font:16px/1 sans-serif;pointer-events:none}
+body[data-turn="prep"] #enemies,body[data-turn="prep"] #enemies *{visibility:hidden!important}
 body[data-turn="fight"] .pairSpark{display:none}
 .dishRule,.newControl{white-space:nowrap;word-break:keep-all;font:clamp(11px,3.4dvh,15px) Kitchen,sans-serif;text-align:center;padding:3px}
 .newControl{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:99999;background:#175344;color:#fff2be;padding:9px 16px;border-radius:20px;pointer-events:none}
@@ -122,25 +123,34 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  const controlKey='nyamnyam.play.stageUnlock.v1';
  let unlocked=1;
  try{unlocked=Number(localStorage.getItem(controlKey))||1}catch{unlocked=7}
- const locked=(s,n)=>n!==7&&s===player&&on()&&unlocked<n;
+ // 12/14 대표: 다시 돌리기·재료 교환(추천 교환 포함)은 처음부터 열어 둠
+ const OPEN=new Set([2,6]);
+ const locked=(s,n)=>n!==7&&!OPEN.has(n)&&s===player&&on()&&unlocked<n;
  function controls(){
   for(const [n,ids] of [[2,['reroll','rerollRankRisk']],[4,['wild','jokerstatus','lotteryOpen']],[5,['heroOpen','heroJob','chefBar','chefCast']],[6,['exchange','pokerChaseActions']],[1,['guardianGoal']]]){
    for(const id of ids){
     const el=document.getElementById(id);
     if(!el)continue;
-    const hide=on()&&unlocked<n;
+    const hide=on()&&unlocked<n&&!OPEN.has(n);
     if(hide&&el.style.display!=='none')el.style.setProperty('display','none','important');
     if(!hide&&el.hasAttribute('data-stage-locked'))el.style.removeProperty('display');
     el.toggleAttribute('data-stage-locked',hide);
    }
   }
  }
+ function enterPrep(s){
+  phase='prep';
+  if(!on())return;
+  document.body.dataset.turn='prep';
+  // Clear both renderers, never the simulation's survivor list or pending arrivals.
+  if(s===player&&(mobNodes.size||crowdSize))syncEnemies([]);
+ }
  function prepare(s){
   if(!on()){controls();return}
   const level=s.stageNo>1?7:Math.min(7,Math.max(s.levelNo||1,worldJourney.clearedCount()+1));
   unlock(level);
   controls();
-  owner=s;phase='prep';
+  owner=s;enterPrep(s);
  }
  function unlock(level){
   if(level>unlocked){
@@ -149,7 +159,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
    if(level===7)return;
    const note=document.createElement('div');
    note.className='newControl';note.role='status';
-   note.textContent=['','','다시 돌리기','재료 고정','조커','영웅','재료 교환'][level]+' 해금!';
+   if(OPEN.has(level))return;note.textContent=['','','다시 돌리기','재료 고정','조커','영웅','재료 교환'][level]+' 해금!';
    document.querySelector('.newControl')?.remove();
    document.body.append(note);setTimeout(()=>note.remove(),3000);
   }
@@ -163,11 +173,11 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   }
   controls();
   const s=typeof player!=='undefined'?player:null,f=document.getElementById('field');
-  if(s&&owner!==s){owner=s;phase='prep'}
+  if(s&&owner!==s){owner=s;enterPrep(s)}
   const show=on()&&s&&s.status==='live'&&phase==='prep'&&f;
   const turn=on()&&s&&s.status==='live'?phase:'';
   if(document.body.dataset.turn!==turn)document.body.dataset.turn=turn;
-  if(!show){if(bar)bar.hidden=true;return}
+  if(!show){if(bar&&!bar.hidden)bar.hidden=true;return}
   if(!bar||bar.parentNode!==f.parentElement){bar=document.createElement('div');bar.className='turnBar';bar.innerHTML='<div><b></b><br><small></small></div><button type="button">전투 시작</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();start()};f.parentElement.append(bar)}
   const w=roundOf(s);
   bar.querySelector('b').textContent='웨이브 '+w+' 준비';
@@ -177,20 +187,27 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   yieldTo();
  }
  // 등장·진화·고등급 연출이 뜨는 동안에는 준비 상자를 숨겨 연출을 가리지 않게 함
- function yieldTo(){if(!bar)return;const busy=['rareArrival','battleMoment'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden})||!!document.querySelector('dialog.gfx[open]');bar.classList.toggle('yield',busy)}
+ // 12/14 대표 '조커 끝나고 맵이 이래': 연출 요소가 hidden=false로 남으면 준비 상자가 투명(yield) 상태로 굳어 자리만 차지 → 실제로 보이는 연출만 인정 + 최대 4초 후 강제 복귀
+ let yieldSince=0,yieldTimer=0;
+ function shown(e){if(!e||e.hidden)return false;if(!e.getClientRects().length)return false;const cs=getComputedStyle(e);return cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>.05}
+ function yieldTo(){if(!bar)return;let busy=['rareArrival'].some(id=>shown(document.getElementById(id)))||!!document.querySelector('dialog.gfx[open]');
+  const now=performance.now();if(busy){if(!yieldSince)yieldSince=now;if(now-yieldSince>4000)busy=false;clearTimeout(yieldTimer);yieldTimer=setTimeout(yieldTo,4100)}else yieldSince=0;
+  bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;phase='fight';try{prev=performance.now()}catch{}ui()}
+ function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;phase='fight';document.body.dataset.turn='fight';if(playing)syncEnemies(s.enemies);try{prev=performance.now()}catch{}ui()}
  const baseStep=window.step;
  window.step=function(s,dt,isAI){
   if(window.stdRankPaused?.())return;
   if(isAI||!on()||s!==player)return baseStep.apply(this,arguments);
-  if(owner!==s){owner=s;phase='prep';return}
+  if(owner!==s){owner=s;enterPrep(s);return}
   if(phase==='prep')return;
   const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','코인 5개당 +1 · 최대 3',false)}catch{}}};
-  if(preStep(s,dt)){phase='prep';combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);return}
+  if(preStep(s,dt)){enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);if(playing)ui();return}
   const before=s.wave,out=baseStep.apply(this,arguments);
   if(s.status==='live'&&s.wave!==before){
-   phase='prep';combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);
+   enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);
+   // 12/14 대표 '웨이브 준비 창이 한 템포 늦어 렉 같다': 0.3초 주기 대기 없이 즉시 표시
+   if(playing)try{ui();queueMicrotask(()=>{try{render()}catch{}})}catch{}
   }
   return out;
  };

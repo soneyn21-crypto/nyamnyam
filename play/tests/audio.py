@@ -80,8 +80,8 @@ for kind,durations in {'boss':[1550,2280],'legend':[2240],'death':[1040],'rank':
  clips("combatAudio.play('"+kind+"')",durations)
 for id,grade,durations in [('grilledTteok',4,[310,520,580]),('steak',4,[580,450]),
                            ('roastCarrot',4,[350,185]),('curryStew',6,[840,450]),
-                           ('salmonGrill',7,[700]),('grilledFish',3,[1020]),
-                           ('cheese',4,[1480]),('gJelly',4,[620])]:
+                           ('salmonGrill',7,[1700]),('grilledFish',3,[1020]),
+                           ('cheese',4,[2500]),('gJelly',4,[2300])]:
  clips(f"combatAudio.play('hit',{grade},combatAudio.profile({{id:'{id}',grade:{grade}}}))",durations)
 for w,g,heavy,durations in [('bow',3,'false',[200]),('bow',5,'false',[640]),
                             ('cannon',6,'false',[460]),('cannon',8,'false',[950]),('sword',4,'true',[320])]:

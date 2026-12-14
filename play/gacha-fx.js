@@ -243,8 +243,64 @@
  };
  const art=id=>{try{return summonedArt(collectionLab.list.find(r=>r.id===id),1)||''}catch{try{return foodEvolutionArt(id,1)||''}catch{return ''}}};
  const nm=id=>{try{return foodMonsterName(id,1)}catch{return id}};
+ // The draw and foil ledgers have already settled. Only sort a display copy.
+ function openPack(receipts,grades){
+  const {faceFor,recipeById,packFor,applyCover}=window.cardPresentation;
+  const queue=receipts.map((receipt,i)=>({receipt,f:grades[i]}));
+  const rank=item=>ORDER.indexOf(item.f);
+  const best=queue.reduce((a,b)=>rank(b)>=rank(a)?b:a);
+  queue.push(...queue.splice(queue.indexOf(best),1));
+  const key=receipts[0].key;
+  const pack=document.querySelector('.packSlot[data-key="'+key+'"] .booster')?.cloneNode(true)
+   ||packFor(key);
+  const stage=document.createElement('dialog');stage.className='packOpening';
+  stage.setAttribute('aria-label','카드팩 개봉');
+  stage.innerHTML='<div class="seal"></div><div class="deckBack"><i></i><i></i><i></i></div><button class="advance">탭하거나 옆으로 밀어 뜯기</button><button class="skip">전부 열기</button>';
+  const seal=stage.querySelector('.seal'),hint=stage.querySelector('.advance');
+  const topSeal=pack.cloneNode(true);
+  applyCover(pack);applyCover(topSeal);
+  seal.append(pack,topSeal);
+  let timer,index=0,startX,phase='sealed';
+  function close(){
+   clearTimeout(timer);stage.close();stage.remove();
+  }
+  function flip(){
+   clearTimeout(timer);
+   if(index===queue.length){close();return}
+   const {receipt,f}=queue[index++];
+   const face=faceFor(recipeById(receipt.id),f,!receipt.duplicate,false,receipt.form);
+   stage.querySelector('.recipeCard')?.remove();
+   stage.append(face);window.fitKitchenCards?.(stage);
+   stage.dataset.phase=phase='flip';stage.dataset.grade=f;
+   for(const animation of stage.getAnimations())animation.currentTime=0;
+   stage.classList.toggle('finalCard',index===queue.length);
+   hint.textContent=index+' / '+queue.length+'   ·   '+(index===queue.length?'결과 보기':'다음 카드');
+   timer=setTimeout(flip,index===queue.length?1900:1050);
+   if(ORDER.indexOf(f)>=3)navigator.vibrate?.([40,35,80]);
+   globalThis.combatAudio?.play('level-up');
+  }
+  function advance(){
+   if(phase!=='sealed'){flip();return}
+   stage.dataset.phase=phase='torn';hint.textContent='탭해서 넘기기';
+   timer=setTimeout(flip,850);
+  }
+  stage.onclick=e=>e.target.closest('.skip')?close():advance();
+  stage.onpointerdown=e=>{startX=e.clientX};
+  stage.onpointerup=e=>{
+   if(phase!=='sealed'||Math.abs(e.clientX-startX)<28)return;
+   const suppress=e=>e.stopImmediatePropagation();
+   stage.addEventListener('click',suppress,{once:true,capture:true});
+   setTimeout(()=>stage.removeEventListener('click',suppress,true),0);
+   advance();
+  };
+  stage.oncancel=e=>{e.preventDefault();close()};
+  document.body.append(stage);stage.showModal();hint.focus();
+ }
  window.stdGachaFx=(receipts,grades)=>{
-  if(!receipts?.length||navigator.webdriver)return;
+  if(!receipts?.length||reduced())return;
+  if(window.cardPresentation&&(receipts[0].attendance||document.querySelector('#collectionLab[open]'))){
+   openPack(receipts,grades);return;
+  }
   stop?.();
   document.querySelector('dialog.gfx')?.remove();
   const SHOW=window.stdFoil?.show||{},BON=window.stdFoil?.bonus||{};
@@ -277,7 +333,7 @@
 .jokerBody img{position:absolute;left:50%;translate:-50%;height:100%;width:auto}
 .jokerEyes{mask-image:radial-gradient(ellipse 5% 4% at 72% 32%,black,transparent),radial-gradient(ellipse 4% 3% at 79% 38%,black,transparent);filter:brightness(2.6) drop-shadow(0 0 5px orange)}
 .jokerFlame{position:absolute;left:0;top:0;translate:-50% -50%;width:10dvh;height:17dvh;background:radial-gradient(ellipse,#fffde2 6%,#ffb432 23%,#ff431488 44%,transparent 68%);mix-blend-mode:screen}
-.jokerFire{position:absolute;inset:-28% -8% 64%;transform-origin:bottom;filter:drop-shadow(0 0 9px #ff461b);
+.dealStage .jokerBack > .jokerFire{position:absolute;inset:-28% -8% 64%;transform-origin:bottom;filter:drop-shadow(0 0 9px #ff461b);
  background:radial-gradient(ellipse 18% 68% at 28% 67%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse 21% 76% at 72% 60%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse at 50% 55%,#ff8534,#ff421880 44%,transparent 70%)}
 .dealBack.jokerBack{background:repeating-linear-gradient(45deg,#ffcc6612 0 2px,transparent 2px 12px),radial-gradient(ellipse,#672339,#180f1c 80%);box-shadow:0 3px 11px #000a,inset 0 0 0 9px #24131d,inset 0 0 0 12px #b68346}
 .jokerBack::before{content:'';position:absolute;inset:30% 28%;transform:rotate(45deg) skew(12deg,12deg);background:linear-gradient(135deg,#9f5e29,#ffe6a1,#ba7435);outline:3px double #e2b570;outline-offset:7px}

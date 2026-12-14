@@ -37,7 +37,7 @@ def verify(page, w, h):
             return d.scrollHeight <= d.clientHeight + 1 &&
                 // 지속형 조커는 '이번 웨이브 · ' 같은 기간 앞말을 붙여 보여 준다(aria-description과 같은 글).
                 d.querySelector('.jokerIntro').textContent === items[1].getAttribute('aria-description') &&
-                d.querySelector('.jokerIntro').textContent.endsWith(player.offer.choices[1].desc) &&
+                d.querySelector('.jokerIntro').textContent.endsWith(player.offer.choices[1].desc.replace(/([0-9,]+)G(?![0-9A-Za-z])/g,'$1 골드')) &&
                 items.every(n => n.offsetTop === items[0].offsetTop &&
                     size(n,'.jokerTier') >= 15 && size(n,'b') >= 16 &&
                     size(n,'.jokerKeyword') >= 13 && n.scrollWidth <= n.clientWidth + 1);

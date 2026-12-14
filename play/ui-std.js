@@ -129,9 +129,13 @@
   // 풀리면 다음 터치에 다시 켬. 설정에서 '전체화면 해제'를 직접 누른 경우(nyamnyam.play.full=0)만 존중.
   if (document.documentElement.requestFullscreen) {
     const off = () => { if (navigator.webdriver) return true; try { return localStorage.getItem('nyamnyam.play.full') === '0'; } catch (_) { return false; } };
+    // 카드 선택과 동시에 화면 회전·전체화면 전환이 겹치지 않게 다음 일반 터치까지 미룬다.
+    let pending = false;
     const goFull = (e) => {
-      if (off() || document.fullscreenElement || e?.target?.closest?.('#expandGame,#screenSwitch')) return;
-      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
+      if (pending || off() || document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches || document.querySelector('.dealStage') ||
+          e.target?.closest?.('#expandGame,#screenSwitch,.jokerchoice,[data-joker-id]')) return;
+      pending = true;
+      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}).finally(() => { pending = false; });
     };
     addEventListener('pointerup', goFull, { capture: true });
     addEventListener('click', goFull, { capture: true });
@@ -202,7 +206,7 @@
   let lastBurst = 0;
   function handBurst(rn) {
     const lv = handLevel(rn); if (!lv) return;
-    if (typeof window.stdRankFx === 'function') { if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {} return; } // 족보 연출은 rankfx에서 처리한다.
+    if (typeof window.stdRankFx === 'function') return; // Impact and haptics share one clock.
     const now = performance.now(); if (now - lastBurst < 600) return; lastBurst = now;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const field = $('field'); if (!field) return;
@@ -214,7 +218,7 @@
     setTimeout(() => el.remove(), lv >= 5 ? 1700 : 1300);
     if (!reduced && lv >= 5) { const f = document.createElement('i'); f.className = 'stdFlashLayer'; field.append(f); setTimeout(() => f.remove(), 520); }
     if (!reduced && lv >= 6) field.animate?.([{ translate: '0 0' }, { translate: '-6px 3px' }, { translate: '5px -4px' }, { translate: '-3px 2px' }, { translate: '0 0' }], { duration: 380 });
-    if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {}
+    if (!reduced && lv >= 4 && $('arrivalHaptic')?.checked) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {}
   }
   // ── 역전·결정타 컷인 (12/13 대표 지시: 유희왕 GX 역전 소환처럼 좋은 상황일수록 극적이고 웅장하게)
   // 판정은 건드리지 않고, 연출 동안만 양쪽 전투 시간을 멈춘다(공정). 탭하면 바로 결정타로 넘어간다.
@@ -222,6 +226,11 @@
   // Independent ownership so skipping a rank never releases a guardian/dish cut-in.
   let rankPause = null;
   window.stdRankPaused = () => rankPause === player && !!rankPause;
+  // Stop the render/auto-action loop as well as both simulation steps.
+  if (typeof window.battleClockActive === 'function') {
+    const active = window.battleClockActive;
+    window.battleClockActive = () => !window.stdRankPaused() && active();
+  }
   window.stdHoldRank = owner => {
     rankPause = owner;
     return () => {
@@ -319,12 +328,12 @@
     cutCur = el; lastCine = performance.now();
     sound(lv >= 6 ? 'summon_mythic' : 'summon_rare');
     try { window.stdMusic?.duck(lv >= 6 ? 2700 : 2300); } catch {}
-    try { navigator.vibrate?.([30, 60, 30]); } catch {}
+    if ($('arrivalHaptic')?.checked) try { navigator.vibrate?.([30, 60, 30]); } catch {}
     let done = false;
     const impact = () => {
       if (done) return; done = true;
       el.classList.add('impact'); sound(lv >= 6 ? 'jackpot' : 'critical');
-      try { navigator.vibrate?.([80, 40, 120]); } catch {}
+      if ($('arrivalHaptic')?.checked) try { navigator.vibrate?.([80, 40, 120]); } catch {}
       const f = document.getElementById('field');
       f?.animate?.([{ translate: '0 0' }, { translate: '-9px 5px' }, { translate: '8px -6px' }, { translate: '-5px 3px' }, { translate: '3px -2px' }, { translate: '0 0' }], { duration: 460 });
       setTimeout(() => { if (cutCur === el) cutCur = null; try { if (typeof prev !== 'undefined') prev = performance.now(); } catch {} }, 380);
@@ -424,4 +433,32 @@
   if(d instanceof HTMLDialogElement&&d.open){const r=d.getBoundingClientRect();
    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){const b=closer(d);if(b)b.click()}}
  },true);
+})();
+
+// 12/14 대표 '조커 끝나고 맵이 밀림': 모바일 크롬이 전체화면 전환·패널 변화 뒤 컨테이너 단위(cqw/cqh)를 늦게 갱신해 맵이 작게 남고 위로 밀림
+// → 맵 영역 크기가 바뀌면 필드 크기를 픽셀로 다시 박고, 지형 그림도 강제로 다시 그림
+(() => {
+  if (!window.ResizeObserver) return;
+  const seen = new WeakSet();
+  const sync = (v) => {
+    const w = v.clientWidth;
+    const rows = getComputedStyle(v).gridTemplateRows.split(' ');
+    const h = rows.length > 1 ? parseFloat(rows[0]) : v.clientHeight;
+    if (!w || !h) return;
+    for (const f of v.querySelectorAll(':scope > #field, :scope > #rivalField')) {
+      if (f.style.width !== w + 'px') f.style.setProperty('width', w + 'px', 'important');
+      if (f.style.height !== h + 'px') f.style.setProperty('height', h + 'px', 'important');
+      const t = f.querySelector('.stageTerrain');
+      if (t) { t.style.display = 'none'; void t.offsetWidth; t.style.display = ''; }
+    }
+  };
+  const ro = new ResizeObserver((es) => es.forEach((e) => sync(e.target)));
+  const watch = () => document.querySelectorAll('.mapViewport').forEach((v) => { if (!seen.has(v)) { seen.add(v); ro.observe(v); } });
+  watch(); setInterval(watch, 2000);
+  const all = () => document.querySelectorAll('.mapViewport').forEach(sync);
+  addEventListener('resize', () => requestAnimationFrame(all));
+  document.addEventListener('fullscreenchange', () => { requestAnimationFrame(all); setTimeout(all, 400); });
+  document.addEventListener('close', () => setTimeout(all, 50), true);
+  new MutationObserver(() => requestAnimationFrame(all)).observe(document.body, { attributes: true, attributeFilter: ['data-turn'] });
+  document.addEventListener('visibilitychange', () => setTimeout(all, 200));
 })();

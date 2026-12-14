@@ -1,6 +1,6 @@
 """Touch an alternative recipe and check the real pair after cooking it.
 
-Since card-fit the pair is merged automatically (tools/automerge_js.py); the result must
+Special pairs require explicit confirmation; the result must
 match the cook-path label and role shown in the recipe picker."""
 import sys
 from shutil import which
@@ -71,17 +71,29 @@ def check(p, lab, w, h, out):
       const a=label(player.board[0].id),b=label(preview(player,0,1).id);
       return a===b?a+' 유지':a+' → '+b;
     }''')
-    # card-fit: no merge suggestion card; the automatic merge makes the promised result.
+    # Both manual and automatic paths must deliver the previewed dish and role.
     q=p.evaluate('()=>{const q=preview(player,0,1);return [q.id,q.grade]}')
     assert not p.evaluate('player.merges')
-    # 12-14: the real-time timer (updateAutoMerge) only joins the same species, so two different dishes
-    # stay apart there. The default turn-based game merges them in the preparation phase
-    # (combineReady, prep-immediate auto-merge), and that merge must give the result the picker promised.
-    made=p.evaluate('autoTick(4)')
-    if not made:
-        assert p.evaluate('player.board[0]&&player.board[1]&&player.board[0].id!==player.board[1].id')
-        made=p.evaluate('()=>{const before=player.merges||0;combineReady(player);return (player.merges||0)-before}')
-    assert made==1
+    if lab:
+        assert p.evaluate("""()=>{
+          const s=player,[a,b]=s.board;
+          if(a.grade===b.grade||autoTick(4))return false;
+          window.stdTurnInTest=true;
+          try{
+            stdTurn.prepare(s);combineReady(s);
+            return !s.merges&&a===s.board[0]&&b===s.board[1];
+          }finally{window.stdTurnInTest=false}
+        }""")
+        cells=p.locator('#grid .cell')
+        for confirm in (False,True):
+            cells.nth(0).drag_to(cells.nth(1))
+            assert '특수 합성' in p.inner_text('#dialog')
+            p.locator('#dialog .options button').nth(0 if confirm else 1).click()
+            if not confirm:
+                assert p.evaluate('!player.merges&&player.board[0]&&!!player.board[1]')
+    else:
+        assert p.evaluate('autoTick(4)')==0
+        p.evaluate("combineReady(player)")
     p.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(modal)close()")
     assert p.evaluate('q=>player.merges===1&&player.board.filter(u=>u&&!u.mergeLocked).length===1&&player.board.some(u=>u?.id===q[0]&&u.grade===q[1])',q)
     assert p.evaluate('()=>roleName(dish(player.board.find(u=>u&&!u.mergeLocked).id).role).split(" · ")[0]')==role.split(' → ')[-1].removesuffix(' 유지')

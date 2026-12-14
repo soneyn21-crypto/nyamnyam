@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from shutil import which
 from threading import Thread
+import re
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -20,7 +21,8 @@ MATCH = """el => {
  const r=el.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
  const marks=[...document.querySelectorAll('.coachRing,.coachHole')].filter(n=>n.offsetWidth);
  const bubble=document.querySelector('.coachBubble').getBoundingClientRect();
- return marks.length===2 && !el.disabled && el.contains(document.elementFromPoint(x,y))
+ return r.width>0 && r.height>0 && el.checkVisibility({opacityProperty:true,visibilityProperty:true})
+  && marks.length===2 && !el.disabled && el.contains(document.elementFromPoint(x,y))
   && r.left>=-0.5 && r.top>=-0.5 && r.right<=innerWidth+.5 && r.bottom<=innerHeight+.5
   && (bubble.left>=r.right||bubble.right<=r.left||bubble.top>=r.bottom||bubble.bottom<=r.top)
   && marks.every(n=>{
@@ -42,7 +44,7 @@ def run(browser, url, base, w, h):
     folder.mkdir(parents=True, exist_ok=True)
     p = browser.new_page(viewport=dict(width=w, height=h), has_touch=True)
     p.set_default_timeout(18000)
-    p.add_init_script('window.stdHelperInTest=window.stdIntroInTest=window.stdTurnInTest=true')
+    p.add_init_script('window.stdHandsInTest=window.stdHelperInTest=window.stdIntroInTest=window.stdTurnInTest=true')
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.goto(url, wait_until='domcontentloaded')
@@ -55,7 +57,9 @@ def run(browser, url, base, w, h):
         count += 1
         p.screenshot(path=folder / f'{count:02}-{name}.png')
         assert not errors, errors[:3]
-        assert '수호신를' not in p.locator('body').inner_text()
+        visible = p.locator('body').inner_text()
+        obsolete = re.search(r'다른\s*요리|드래그\s*합성|덱|신수|수호신|폭식\s*대작전', visible)
+        assert not obsolete, (name, obsolete.group(), visible[:550])
 
     def tap(name, selector, step=None):
         target = p.locator(selector).first
@@ -64,6 +68,15 @@ def run(browser, url, base, w, h):
         target.wait_for()
         try:
             p.wait_for_function(f'el=>({MATCH})(el)', arg=target.element_handle())
+            hint = p.locator('.coachMain')
+            assert hint.evaluate('el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1'), name
+            label = {'draw':'재료 받기', 'again':'재료', 'reroll':'다시 돌리기', 'exchange':'재료 교환',
+                     'prep':'재료 받기', 'recommend':'추천 교환', 'trade':'추천', 'spin':'다시 돌리기',
+                     'summon':'소환', 'start':'전투 시작', 'rank':'지금 내 패'}.get(name)
+            if label:
+                content = target.evaluate('''e=>[e.innerText, getComputedStyle(e,'::before').content,
+                                            getComputedStyle(e,'::after').content].join(' ')''')
+                assert label in content and label in hint.inner_text(), (name, content, hint.inner_text())
             shot(name)
             assert target.evaluate(MATCH), name
             rect = target.bounding_box()
@@ -148,8 +161,17 @@ def run(browser, url, base, w, h):
     if p.evaluate('modal'):
         shot('story')
         p.tap('.filmSkip')
-    if not p.evaluate('!!player.hand'):
-        tap('prep', '#quickDraw')
+    assert not p.evaluate('!!player.hand')
+    tap('prep', '#quickDraw')
+    tap('rank', '#summary')
+    p.wait_for_selector('.coachLayer.tour')
+    shot('rank-info')
+    p.touchscreen.tap(12, 12)
+    tap('recommend', '#pokerChaseActions .exchangeGuideLine')
+    tap('trade', '#dialog .exchangeGuideChoice')
+    assert p.evaluate("player.exchanged && !player.rerollCount && $('cook').disabled")
+    tap('spin', '#reroll')
+    assert p.evaluate("player.exchanged && player.rerollCount===1")
     tap('summon', '#cook')
     tap('start', '.turnBar button')
     p.wait_for_function("stdTurn.phase==='fight' && !document.querySelector('.coachRing').offsetWidth")
@@ -203,7 +225,7 @@ if __name__ == '__main__':
         base = Path(sys.argv[2] if len(sys.argv)>2 else '/tmp/tutorial-targets')
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=which('chromium'))
-            for size in [(915, 412), (1280, 720), (390, 844)]:
+            for size in [(568, 320), (844, 390), (1280, 590), (915, 412), (1280, 720), (390, 844)]:
                 run(browser, url, base, *size)
             entry(browser, url)
             browser.close()
