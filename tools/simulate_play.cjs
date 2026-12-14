@@ -13,7 +13,7 @@ function section(from,to){
 }
 function engine(lab=false){
   const source=[
-    'let mode,economy,player,ai,tutorialActive=false; const N=20;',
+    'let mode,economy,player,ai,tutorialActive=false; const '+section('BOARD_COLUMNS=',', TOTAL=')+';',
     section('const M=[[','// Exact next-spin'),
     section('const JOKERS=[','const E={normal:'),
     section('function state(seed)','\n'),
