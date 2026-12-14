@@ -45,8 +45,12 @@ def verify(page):
         assert page.evaluate('''()=>{
           if($('recipePicker')?.getClientRects().length)return false;
           const buttons=['reroll','exchange','wild','cook'].map($);
-          const row=buttons.slice(0,innerHeight<=440?3:2).map(b=>b.getBoundingClientRect());
-          return row.every(r=>Math.abs(r.top-row[0].top)<1 && Math.abs(r.height-row[0].height)<1 && Math.abs(r.width-row[0].width)<1)
+          // The reroll lever now sits beside the five reels, apart from the action buttons.
+          const rects=buttons.map(b=>b.getBoundingClientRect());
+          const lever=rects[0],last=$('slots').lastElementChild.getBoundingClientRect();
+          return lever.left>=last.right-1 && lever.width>=48 && lever.height>=48
+            && rects.every((a,i)=>rects.slice(i+1).every(b=>
+              a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1))
             && buttons.every(b=>{
               const r=b.getBoundingClientRect();
               return r.width>=40 && r.height>=30 && r.bottom<=innerHeight+1

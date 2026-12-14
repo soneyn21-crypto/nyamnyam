@@ -32,9 +32,11 @@
   const key=slot+':'+reach;
   if(geometry.has(key))return geometry.get(key);
   const box=rangeBox(slot,reach);
+  if(!box.tiles)return 0;
+  // Sample time on the track. The first quarter is the top lane, where every pack arrives.
   let hits=0;
   for(let k=0;k<96;k++){
-   if(box.onPath(k/96))hits++;
+   if(box.onPath(k/96))hits+=k<24?1.6:1;
   }
   geometry.set(key,hits);
   return hits;
@@ -50,7 +52,7 @@
     const center=dx+dy,corner=(BOARD_COLUMNS+BOARD_ROWS-2)/2-center;
     const hits=coverage(slot,range);
     // A cell that can never touch the track is always the last resort.
-    let cost=hits?-hits*(1+.12*unit.grade):1000;
+    let cost=hits?-hits*(1+.25*unit.grade):1000;
     if(range<2)cost-=center*4;
     if(range>=3)cost+=center*10;
     if(area)cost+=corner*13;

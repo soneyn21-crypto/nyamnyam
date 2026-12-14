@@ -69,3 +69,8 @@ svg.rangeToken{
   html body .wrap .layout #field #grid .cell .unitbonus{transform:scaleX(.61)!important}
  }
 }
+
+/* A second blue ring marks the extra vertical reach in the middle row. */
+#grid svg.rangeToken[data-reach="3"][data-vertical="2"]{
+ outline:1px solid #c6ecff;outline-offset:-1px;
+}
