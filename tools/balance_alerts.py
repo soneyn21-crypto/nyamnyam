@@ -49,8 +49,8 @@ def simulation(focus):
         const ready=pairs.find(({p})=>dish(p.id).sources);
         if(ready)return merge(s,ready.a,ready.b,ready.p);
         if(s.hand&&free(s)>=0){"""),
-        ("const choice=deckCookingChoices(s,options(s))[0];",
-         "const list=deckCookingChoices(s,options(s));const choice=list.find(v=>v.ready)||list[0];"),
+        ("const choice=cookingChoices(s,options(s))[0];",
+         "const list=cookingChoices(s,options(s));const choice=list.find(v=>v.ready)||list[0];"),
         ("mergeAIAvailable(s);", """
         const safe=pairs.find(({a,b})=>![a,b].some(i=>dish(s.board[i].id).sources));
         if(safe)merge(s,safe.a,safe.b,safe.p);""")]:
@@ -83,7 +83,7 @@ def run(seeds):
         for policy in ["baseline","focus"]:
             rows = [{"rule":rule,"world":1,"level":1} for rule in ["kill","fixed"]]
             result = page.evaluate(simulation(policy=="focus"),dict(rows=rows,seeds=seeds))
-            raw["decks"] = result["decks"]
+            raw["decks"] = result["profiles"]
             for row in result["rows"]:
                 for style, sample in row["samples"].items():
                     raw["groups"][f"{row['rule']}/{policy}/{style}"] = sample["trials"]

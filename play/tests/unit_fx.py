@@ -26,6 +26,7 @@ SETUP="""async()=>{
 STAGE="""async id=>{
  const s=player;playing=false;clearPoses();clearContacts();
  s.board.fill(null);s.board[8]=makeUnit(dish(id),7,0);
+ s.cooks=1;stdTurn.start();
  render();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  const e=s.enemies[0];paintEnemyMotion(s,1);
  if(!inUnitRange(8,s.board[8],e))throw Error(id+' range');

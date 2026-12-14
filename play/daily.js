@@ -1,13 +1,20 @@
 /* 출석 보상 7일 + 일일 미션 + 빨간 점 알림 (2026-12-13 게임 필수요소 체크리스트 반영)
    메이저 게임 관례: 로비 첫 진입 시 출석 창 자동 표시, 미션은 진행도 막대와 [받기] 버튼, 받을 게 있으면 빨간 점.
-   저장: localStorage 'nyamnyam.play.daily.v1' (이 기기). 보상은 토큰·마일리지(요리몬 뽑기 재화)와 영웅 경험치. */
+   저장: localStorage 'nyamnyam.play.daily.v1' (이 기기). 출석 보상은 카드 수집 기록과 함께 저장한다. */
 (()=>{
  'use strict';
  const KEY='nyamnyam.play.daily.v1';
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const EVOLUTIONS=['steak','pudding','salmonGrill','riceBowl','friedEgg','onionRoast',
+  'seaweedRoll','curryStew','roastCarrot','grilledFish','grilledTteok','tomatoSoup'];
  const ATT=[
-  {t:20,label:'토큰 20'},{m:10,label:'마일리지 10'},{t:30,label:'토큰 30'},{t:50,label:'토큰 50'},
-  {t:40,label:'토큰 40'},{m:20,label:'마일리지 20'},{t:100,m:40,label:'토큰 100 + 마일리지 40',big:true}
+  {key:'me',t:20,label:'장바구니 팩'},
+  {key:'mom',m:10,label:'엄마 팩'},
+  {key:'me',form:4,foil:'SR',t:30,label:'★4 확정팩'},
+  {key:'dad',t:50,label:'아빠 팩'},
+  {key:'visit',t:40,label:'주간 손님 팩'},
+  {key:'mom',foil:'SR',m:20,label:'SSR 확정팩'},
+  {key:'visit',form:6,foil:'UR',t:100,m:40,label:'★6 요리몬 선택권',choose:true}
  ];
  const MISSIONS=[
   {id:'play',name:'전투 1판 하기',need:1,t:10},
@@ -33,11 +40,34 @@
   {id:'a_feast',name:'폭식 대장',stat:'feast',tiers:[1,10,30],r:[{t:20},{t:60},{t:150}]}
  ].filter(x=>x.id!=='a_feast'||/archivedModes=1/.test(location.search));
  const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
- let S;
- function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S||S.v!==1)S={v:1,att:{n:0,last:''},day:'',prog:{},got:[],allGot:false};S.week=S.week||'';S.wprog=S.wprog||{};S.wgot=S.wgot||[];S.stat=S.stat||{};S.ach=S.ach||{};roll()}
- function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}paintDots()}
+ let S,readOnly=false;
+ function load(){
+  let data;
+  readOnly=false;
+  try{
+   const raw=localStorage.getItem(KEY);
+   if(raw!==null){
+    data=JSON.parse(raw);
+    if(data?.v!==1||!Number.isSafeInteger(data.att?.n)||data.att.n<0||typeof data.att.last!=='string')
+     throw Error('invalid attendance');
+   }
+  }catch{readOnly=true;data=null}
+  S=data||{v:1,att:{n:0,last:''},day:''};
+  S.prog??={};S.got??=[];S.allGot??=false;S.week??='';S.wprog??={};S.wgot??=[];
+  S.stat??={};S.ach??={};roll();
+ }
+ function save(){
+  try{
+   if(!readOnly){
+    const disk=JSON.parse(localStorage.getItem(KEY));
+    if(disk?.v===1&&disk.att?.n>S.att.n)S.att=disk.att;
+    if(!disk||disk.v===1)localStorage.setItem(KEY,JSON.stringify(S));
+   }
+  }catch{}
+  paintDots();
+ }
  function roll(){const d=today();if(S.day!==d){S.day=d;S.prog={};S.got=[];S.allGot=false}const w=weekKey();if(S.week!==w){S.week=w;S.wprog={};S.wgot=[]}}
- const attReady=()=>{roll();return S.att.last!==today()};
+ const attReady=()=>{roll();syncAttendance();return !readOnly&&S.att.last<today()};
  const done=m=>(S.prog[m.id]||0)>=m.need;
  const wdone=m=>(S.wprog[m.id]||0)>=m.need;
  const achNext=a=>{const k=S.ach[a.id]||0;return k<a.tiers.length?k:-1};
@@ -74,21 +104,125 @@
   }
   return group;
  }
+ // The collection receipt also recovers a claim interrupted before daily.v1 was updated.
+ function syncAttendance(){
+  const receipt=collectionLab.state.attendance;
+  if(receipt&&receipt.n>S.att.n)Object.assign(S.att,{n:receipt.n,last:receipt.last});
+ }
+ function candidates(n){
+  const offset=Math.floor(n/7)*3%EVOLUTIONS.length;
+  return EVOLUTIONS.slice(offset,offset+3).map(id=>window.cardPresentation.recipeById(id));
+ }
+ function packPick(key){
+  let ticket=Math.floor(Math.random()*1000000);
+  const pick=collectionLab.odds(key).find(item=>(ticket-=item.ppm)<0);
+  return pick&&window.cardPresentation.recipeById(pick.id);
+ }
+ async function claim(n,chosen){
+  load();syncAttendance();
+  if(S.att.n!==n||!attReady())throw Error('출석 기록이 변경됐어요. 다시 열어 주세요.');
+  const reward=ATT[n%7],form=reward.form||1;
+  const choices=candidates(n);
+  const recipe=reward.choose?chosen:form===4?choices[Math.floor(Math.random()*3)]:packPick(reward.key);
+  if(!recipe||(reward.choose&&!choices.includes(recipe)))throw Error('후보를 다시 확인해 주세요.');
+  const id=recipe.id,st=collectionLab.state,foil=window.stdFoil;
+  const duplicate=!!st.cards[id],copies=duplicate&&reward.choose?3:1;
+  const grade=reward.foil||foil.sample();
+  const cards={...st.attendance?.cards},old=cards[id];
+  cards[id]={grade:Math.max(form,old?.grade||1),foil:foil.order.indexOf(old?.foil)>foil.order.indexOf(grade)?old.foil:grade};
+  const last=today();
+  const ok=await collectionLab.claimAttendance({n:n+1,last,cards},id,copies,reward.t||0,reward.m||0);
+  if(!ok)throw Error('저장할 수 없어요. 다른 창을 닫고 새로고침해 주세요.');
+  load();syncAttendance();save();
+  return {id,key:reward.key,form,duplicate,copies,grade,attendance:true};
+ }
+ function node(tag,cls,text){
+  const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e;
+ }
  function openAttendance(){
-  load();
+  load();syncAttendance();
+  const n=S.att.n,ready=attReady(),complete=!ready&&n>0&&n%7===0;
+  const day=complete?7:n%7,week=Math.floor((complete?n-1:n)/7)+1;
+  const choices=candidates(complete?n-1:n);
+  const {faceFor,packFor}=window.cardPresentation;
   sheet('출석 보상',d=>{
-   const grid=document.createElement('div');grid.className='attGrid';
-   const n=S.att.n%7,ready=attReady();
-   ATT.forEach((r,i)=>{
-    const c=document.createElement('div');c.className='attDay'+(r.big?' big':'');
-    c.dataset.state=i<n?'got':i===n&&ready?'now':'later';
-    c.innerHTML='<small>'+(i+1)+'일</small><b></b><i aria-hidden="true">✓</i>';c.querySelector('b').textContent=r.label;c.querySelector('b').before(rewardIcons(r));
-    grid.append(c);
+   d.classList.add('attendance');
+   const body=node('div','attContent'),note=node('div','attMessage');
+   note.setAttribute('role','status');
+   const go=node('button','attClaim');
+   go.type='button';
+   const title=d.querySelector('h3');
+   title.textContent=week+'주차 출석 보상';
+   const grid=node('div','rewardWeek');
+   ATT.forEach((reward,i)=>{
+    const cell=node('div','rewardCell');
+    cell.dataset.state=i<day?'got':i===day&&ready?'now':'later';
+    cell.append(node('span','rewardDay',(i+1)+'일차'+(i<day?' ✓':i===day&&ready?' · 오늘':'')));
+    if(reward.choose){
+     cell.classList.add('weekPrize');
+     cell.append(node('b','',reward.label));
+     const fan=node('div','prizeFan');
+     for(const r of choices)fan.append(faceFor(r,reward.foil,false,false,reward.form));
+     cell.append(fan,node('span','',complete?'이번 주 수령 완료':day===6&&ready?'오늘 1종 선택':'3종 중 1종 선택'));
+    }else{
+     cell.append(packFor(reward.key),node('b','',reward.label));
+    }
+    cell.append(node('small','',rewardText({t:reward.t,m:reward.m})));
+    grid.append(cell);
    });
-   const p=document.createElement('p');p.className='attNote';p.textContent=ready?'오늘 보상을 받아 가세요! 7일을 채우면 큰 보상이 기다려요.':'오늘 출석 완료! 내일 또 와 주세요.';
-   const go=document.createElement('button');go.type='button';go.className='stdGradeGo';go.textContent=ready?'보상 받기':'오늘 출석 완료';go.classList.add('primary');go.disabled=!ready;
-   go.onclick=()=>{if(!attReady())return;const r=ATT[S.att.n%7];grant(r);S.att.n++;S.att.last=today();save();try{navigator.vibrate?.(30)}catch{}toast(rewardText(r)+' 받았어요!');d.close()};
-   d.append(grid,p,go);
+   const remaining=7-day;
+   note.textContent=complete?'7일 출석 완료! 내일부터 새 후보가 찾아와요.':
+    day===6&&ready?'오늘은 ★6 요리몬을 직접 골라요!':'★6 선택권까지 출석 '+remaining+'회 남음'+(ready?' · 오늘 포함':'');
+   go.textContent=!ready?'오늘 출석 완료':day===6?'★6 선택권 열기':'오늘 보상 받기';
+   go.disabled=!ready||!navigator.locks?.request;
+   if(readOnly||!navigator.locks?.request){
+    note.textContent='기록을 보호하려면 기기 저장을 사용할 수 있는 브라우저에서 열어 주세요.';
+    go.textContent='저장 상태 확인 필요';
+   }
+   body.append(grid);d.append(body,note,go);
+   let selected,busy=false;
+   function choose(){
+    title.textContent='★6 요리몬 선택권';
+    const row=node('div','rewardChoices');
+    for(const r of choices){
+     const b=node('button','rewardChoice');
+     b.type='button';b.setAttribute('aria-pressed','false');
+     const duplicate=!!collectionLab.state.cards[r.id];
+     b.append(faceFor(r,'UR',false,false,6),node('span','',duplicate?'보유 중 · 강화 재료 3장':'신규 · 1마리'));
+     b.onclick=()=>{
+      if(busy)return;
+      selected=r;
+      for(const item of row.children)item.setAttribute('aria-pressed',String(item===b));
+      go.disabled=false;go.textContent=foodMonsterName(r.id,6)+' 받기';
+      note.textContent=duplicate?'선택하면 같은 카드 3장이 추가돼요.':'선택한 요리몬은 도감과 강화에서 볼 수 있어요.';
+     };
+     row.append(b);
+    }
+    body.replaceChildren(row);window.fitKitchenCards?.(body);
+    note.textContent='한 마리를 골라 주세요. 중복은 강화 재료 3장으로 받아요.';
+    go.disabled=true;go.textContent='1종 선택';
+   }
+   go.onclick=async()=>{
+    if(!d.open||busy||!ready)return;
+    if(day===6&&!selected){choose();return}
+    busy=true;go.disabled=true;
+    let receipt;
+    try{
+     const run=()=>claim(n,selected);
+     receipt=await navigator.locks.request(KEY,run);
+    }catch(error){
+     note.textContent=error.message||'저장 실패 · 새로고침 후 다시 시도해 주세요.';
+     busy=false;go.disabled=false;return;
+    }
+    const r=window.cardPresentation.recipeById(receipt.id);
+    const result=node('div','attResult');
+    result.append(faceFor(r,receipt.grade,!receipt.duplicate,false,receipt.form));
+    title.textContent=(day+1)+'일차 보상 수령 완료';
+    body.replaceChildren(result);window.fitKitchenCards?.(body);
+    note.textContent=(receipt.duplicate?'강화 재료 '+receipt.copies+'장':'신규 요리몬 1마리')+' · '+rewardText({t:ATT[day].t,m:ATT[day].m});
+    go.disabled=false;go.textContent='확인';go.onclick=()=>d.close();
+    if(d.open)window.stdGachaFx?.([receipt],[receipt.grade]);
+   };
   });
  }
  let msTab='daily';
@@ -96,7 +230,7 @@
  function row(reward,name,sub,pct,state,label,fn){const r=document.createElement('div');r.className='msRow';r.dataset.state=state;const parts=String(sub).split(' · ');const count=parts.length>1?parts.pop():'';r.innerHTML='<div class="msInfo"><b></b><small></small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(pct*100)+'%"></i></span><em class="msCount"></em></span></div><button type="button"></button>';r.prepend(rewardIcons(reward));r.querySelector('b').textContent=name;r.querySelector('small').textContent=parts.join(' · ');r.querySelector('.msCount').textContent=count;const b=r.querySelector('button');b.textContent=label;b.disabled=state!=='ready';b.onclick=fn;return r}
  function openMissions(){
   load();
-  if(msTab==='weekly')return sheet('주간 미션',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const m of WEEKLY){const v=S.wprog[m.id]||0,got=S.wgot.includes(m.id);list.append(row(m,m.name,rewardText(m)+' · '+v+'/'+m.need,v/m.need,got?'got':wdone(m)?'ready':'doing',got?'완료':wdone(m)?'받기':'진행 중',()=>{if(!wdone(m)||S.wgot.includes(m.id))return;grant(m);S.wgot.push(m.id);save();toast(rewardText(m)+' 받았어요!');d.close();openMissions()}))}const note=document.createElement('small');note.className='msNote';note.textContent='주간 미션은 매주 월요일에 새로 시작돼요.';d.append(list,note)});
+  if(msTab==='weekly')return sheet('주간 미션',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const m of WEEKLY){const v=Math.min(m.need,S.wprog[m.id]||0),got=S.wgot.includes(m.id);list.append(row(m,m.name,rewardText(m)+' · '+v+'/'+m.need,v/m.need,got?'got':wdone(m)?'ready':'doing',got?'완료':wdone(m)?'받기':'진행 중',()=>{if(!wdone(m)||S.wgot.includes(m.id))return;grant(m);S.wgot.push(m.id);save();toast(rewardText(m)+' 받았어요!');d.close();openMissions()}))}const note=document.createElement('small');note.className='msNote';note.textContent='주간 미션은 매주 월요일에 새로 시작돼요.';d.append(list,note)});
   if(msTab==='ach')return sheet('업적',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const a of ACH){const k=achNext(a),v=S.stat[a.stat]||0;if(k<0){list.append(row(null,a.name+' · 완료',a.tiers.at(-1)+' 달성',1,'got','완료',()=>{}));continue}const goal=a.tiers[k],r=a.r[k];list.append(row(r,a.name+' · '+(k+1)+'단계',rewardText(r)+' · '+Math.min(v,goal)+'/'+goal,Math.min(1,v/goal),achReady(a)?'ready':'doing',achReady(a)?'받기':'진행 중',()=>{if(!achReady(a))return;grant(r);S.ach[a.id]=k+1;save();toast(a.name+' 보상을 받았어요!');d.close();openMissions()}))}d.append(list)});
   sheet('일일 미션',d=>{tabs(d);
    const list=document.createElement('div');list.className='msList';
@@ -111,7 +245,8 @@
    }
    const allDone=MISSIONS.every(m=>S.got.includes(m.id));
    const bonus=document.createElement('div');bonus.className='msRow msBonus';bonus.dataset.state=S.allGot?'got':allDone?'ready':'doing';
-   bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>토큰 50 + 마일리지 20</small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(S.got.length/MISSIONS.length*100)+'%"></i></span><em class="msCount">'+S.got.length+'/'+MISSIONS.length+'</em></span></div><button type="button"></button>';
+   const claimed=MISSIONS.filter(m=>S.got.includes(m.id)).length;
+   bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>토큰 50 + 마일리지 20</small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(claimed/MISSIONS.length*100)+'%"></i></span><em class="msCount">'+claimed+'/'+MISSIONS.length+'</em></span></div><button type="button"></button>';
    bonus.prepend(rewardIcons(ALL_CLEAR));const bb=bonus.querySelector('button');bb.textContent=S.allGot?'완료':allDone?'받기':'진행 중';bb.disabled=S.allGot||!allDone;
    bb.onclick=()=>{if(S.allGot||!MISSIONS.every(m=>S.got.includes(m.id)))return;grant(ALL_CLEAR);S.allGot=true;save();wbump('w_daily');toast('보너스 받았어요!');d.close()};
    const claimable=MISSIONS.filter(m=>done(m)&&!S.got.includes(m.id));
@@ -146,7 +281,7 @@
  addEventListener('stdmatchend',e=>{bump('play');if(e.detail?.status==='won'){bump('win');wbump('w_win');stat('win')}});
  addEventListener('stdstars',e=>{if(e.detail?.n===3)stat('star3')});
  addEventListener('stdcook',e=>{if((e.detail?.level||0)>=4){bump('hand');wbump('w_hand')}});
- // 12/14 대표 '수호신 개념 빼고 몇 등급 이상 유닛 생성하기로': 보드에 새로 생긴 ★5+/★6+ 요리몬을 셈(합성·소환 모두)
+ // 보드에 새로 생긴 ★5+/★6+ 요리몬을 셈(합성·소환 모두)
  {const seen=new WeakSet();let primed=null;
   const scan=()=>{try{if(typeof player==='undefined'||!player||!Array.isArray(player.board))return;if(typeof tutorialActive!=='undefined'&&tutorialActive)return;
    const fresh=primed!==player;primed=player;

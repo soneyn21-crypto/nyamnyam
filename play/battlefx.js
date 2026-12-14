@@ -81,10 +81,11 @@
   return W>40;
  }
  function node(tag,img,w,h){
-  if(live>=(player?.enemies.length>=60?(sp()===3?4:10):MAX))return null;
+  if(live>=(player?.enemies.length>=60?(sp()===3?2:10):MAX))return null;
   const el=document.createElement(tag);
+  if(el.isConnected){el.className='';el.style.cssText=''}
   if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}
-  layer.append(el);live++;return el;
+  if(el.parentNode!==layer)layer.append(el);live++;return el;
  }
  const px=(x,y)=>[x*W/100,y*H/100];
  const sp=()=>Math.max(1,typeof speed==='number'?speed:1);
@@ -268,9 +269,12 @@
   an.onfinish=an.oncancel=()=>{el.remove();live--};
  }
  function pickTarget(s,i,u){
+  const [cx,cy]=unitCenter(i),range=unitRange(u)**2+1e-8;
   let best=null;const boss=dish(u.id).role==='보스',elite=boss&&turnBattle(s);
   for(const e of s.enemies){
-   if(!(e.hp>0)||!inUnitRange(i,u,e))continue;
+   if(!(e.hp>0))continue;
+   const [ex,ey]=pos(e.d);
+   if((cx-ex)**2+(cy-ey)**2>range)continue;
    if(!best){best=e;continue}
    if(boss&&(best.type==='boss')!==(e.type==='boss')){if(e.type==='boss')best=e;continue}
    if(elite&&(best.type==='armor')!==(e.type==='armor')){if(e.type==='armor')best=e;continue}
@@ -284,6 +288,7 @@
   const r=baseStep.apply(this,arguments);
   try{
    if(isAI||!ok(s)||s.status!=='live'||!s.enemies.length||!ready())return r;
+
    for(let i=0;i<s.board.length;i++){
     const u=s.board[i];if(!u)continue;
     const profile=dish(u.id).profile;

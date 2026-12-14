@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         page.evaluate("""()=>{
           beginGame('solo');if(modal)close();playing=false;
           const s=player;
-          s.board[0]=makeUnit(dish('gCloud'),7,0);s.cooks=1;
+          s.board[0]=makeUnit(dish('gCloud'),7,0);s.cooks=1;stdTurn.start();
           for(let i=0;i<120;i++){spawn(s,'normal');s.enemies[i].d=i/120}
           render();
         }""")
@@ -30,11 +30,18 @@ with sync_playwright() as pw:
           const field=$('field'),hits=Array.from({length:20},(_,i)=>({
             enemy:{uid:i,type:'normal'},x:10+i%4*23,y:34+Math.floor(i/4)*18,loss:i+1
           }));
-          speed=3;showDamage(field,hits);
+          if([1,100,1e5,1e9].map(fmtDmg).join('/')!=='1,000/10만/1억/1조')throw Error('damage scale');
+          const printed=[],ctx=CanvasRenderingContext2D.prototype,fill=ctx.fillText;
+          ctx.fillText=function(...args){printed.push(args[0]);return fill.apply(this,args)};
+          try{speed=3;showDamage(field,hits)}finally{ctx.fillText=fill}
+          if(printed.join('/')!=='1,000/2,000/3,000')throw Error('canvas damage '+printed);
           if(damageLabels.size||crowdNumbers.filter(n=>n.until).length!==3)throw Error('3x cap');
           clearContacts();
           speed=1;showDamage(field,hits);
           const pool=new Set([...damageLabels.values()].map(n=>n.el));
+          for(const [id,n] of damageLabels){
+            if(n.el.textContent!==fmtDmg(hits[id].loss))throw Error('DOM damage');
+          }
           clearContacts();showDamage(field,hits);
           if(pool.size!==4||damageLabels.size!==4||[...damageLabels.values()].some(n=>!pool.has(n.el)))throw Error('pool');
           clearContacts();
