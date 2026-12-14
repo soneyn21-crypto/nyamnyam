@@ -1,0 +1,93 @@
+"""Chromium regression for the live solo catalog. Pass /play/ URL, then optional screenshot directory."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import shutil
+import sys
+
+def run(browser):
+    p = browser.new_page(viewport={'width':915,'height':412}, has_touch=True,reduced_motion='reduce')
+    errors = []
+    p.on('pageerror', lambda error: errors.append(str(error)))
+    def snap(name):
+        p.wait_for_timeout(350)
+        if len(sys.argv)>2:
+            p.screenshot(path=Path(sys.argv[2])/(name+'.jpg'),quality=90)
+    p.add_init_script("""window.stdTurnInTest=true;
+    for(const [k,v] of Object.entries({'tutorial.v1':'done','story.v2':'["opening:1"]','beta.limits':'on'}))
+     localStorage.setItem('nyamnyam.play.'+k,v);""")
+    p.goto(sys.argv[1])
+    def boot():
+        p.wait_for_selector('#boot',state='detached')
+        p.wait_for_function("typeof stdDaily!=='undefined'")
+        p.evaluate('enterLobby()')
+    boot()
+    ev=p.evaluate
+    ev("""async()=>{
+     const c=collectionLab;c.state.cards.riceBowl=4;c.state.levels.riceBowl=2;c.state.pity=6;
+     c.setTrialGrowth(false);await c.whenSaved();
+     localStorage.setItem('nyamnyam.play.daily.v1',JSON.stringify({v:1,att:{n:6,last:''},day:'',prog:{},got:[],allGot:false}));
+    }""")
+    p.reload()
+    boot()
+    ev('stdDaily.openAttendance()')
+    go=p.locator('.stdDaily[open] .stdGradeGo')
+    go.wait_for(timeout=4000)
+    snap('day7')
+    go.tap()
+    ev('collectionLab.whenSaved()')
+    p.reload()
+    boot()
+    ev('stdDaily.openAttendance()')
+    assert go.is_disabled()
+    ev("""()=>{document.querySelector('.stdDaily[open]').close();
+     const c=collectionLab,st=c.state,leg=c.list.filter(r=>r.highGrade===8);
+     if(leg.length!==2||leg.reduce((n,r)=>n+(st.cards[r.id]||0),0)!==1||st.tokens!==220||
+      st.mileage!==40||st.pity!==6||st.cards.riceBowl!==4||st.levels.riceBowl!==2)throw Error(JSON.stringify(st));
+     for(const key of ['me','mom','dad']){
+      const odds=c.odds(key);
+      if(odds.reduce((n,r)=>n+r.ppm,0)!==1000000||HIGH_RECIPES.some(r=>!odds.some(x=>x.id===r.id&&x.ppm>0)))throw Error(key);
+     }
+     $('collectionOpen').click();
+    }""")
+    p.locator('.labNav button').nth(1).tap(timeout=4000)
+    p.locator('.highAlbum summary').tap(timeout=4000)
+    assert p.locator('.highAlbum .highSecret').count()==16
+    snap('album')
+    ev("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());openRecipeBook()}")
+    p.locator('[data-category="상위"]').tap(timeout=4000)
+    assert p.locator('#recipeResults .highSecret').count()==16
+    snap('book')
+    print(ev("""()=>{
+     close();beginGame('solo');if(modal)close();playing=false;
+     const s=player;s.stageNo=10;s.levelNo=30;
+     const old=[...RECIPE_POOL.filter(r=>!r.highGrade),...PANTRY,...guardians,dish('hiddenTteok')];
+     const dps=(r,g)=>attackPower(makeUnit(r,g,0))/baseUnitInterval(r);
+     const ratios=[],skills=new Set(old.map(r=>r.skill));
+     if([5,6,7,8].map(g=>HIGH_RECIPES.filter(r=>r.highGrade===g).length).join()!=='6,5,3,2')throw Error('grades');
+     for(const r of HIGH_RECIPES){
+      s.hand=r.hand.slice().reverse();
+      if(skills.has(r.skill)||!r.need.every(i=>marketOdds(s,2).weights[i]>0)||!options(s).includes(r)||
+       rankKey(s.hand)!==r.key||!summonedArt(r,r.highGrade).includes('highSecret'))throw Error(r.id);
+      skills.add(r.skill);
+      const hand=s.hand.slice();s.hand[0]=(hand[0]+1)%18;
+      if(options(s).includes(r)||recipeMissingCount(r,s.hand)!==1)throw Error('counterfeit '+r.id);
+      s.hand=hand;
+      const u=cook(s,r.id).u;
+      if(u.grade!==r.highGrade)throw Error('grade '+r.id);
+      const e={uid:1,hp:1e7,max:1e7,type:'normal',d:.5};s.enemies=[e];
+      for(let k=0;k<r.period;k++)extraSkill(s,0,u,e,1000,true,1000);
+      const boost=(e.max-e.hp)/1000/r.period;
+      const mean=old.reduce((n,x)=>n+dps(x,u.grade),0)/old.length;
+      const ratio=dps(r,u.grade)*(1+boost)/mean;
+      if(Math.abs(boost-.056)>.001||Math.abs(ratio-1)>.1)throw Error([r.id,ratio,boost]);
+      ratios.push(ratio);
+     }
+     return {legacy:old.length,cooked:ratios.length,min:Math.min(...ratios),max:Math.max(...ratios)};
+    }"""))
+    assert not errors,errors
+    p.close()
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+    run(browser)
+    browser.close()

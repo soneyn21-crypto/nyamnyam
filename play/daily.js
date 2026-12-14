@@ -7,7 +7,7 @@
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const ATT=[
   {t:20,label:'토큰 20'},{m:10,label:'마일리지 10'},{t:30,label:'토큰 30'},{t:50,label:'토큰 50'},
-  {t:40,label:'토큰 40'},{m:20,label:'마일리지 20'},{t:100,m:40,label:'토큰 100 + 마일리지 40',big:true}
+  {t:40,label:'토큰 40'},{m:20,label:'마일리지 20'},{t:100,m:40,legend:true,big:true}
  ];
  const MISSIONS=[
   {id:'play',name:'전투 1판 하기',need:1,t:10},
@@ -48,13 +48,20 @@
  function grant(r){
   try{
    const st=collectionLab.state;
+   if(r.legend){
+    const pool=collectionLab.list.filter(x=>x.highGrade===8);
+    if(pool.length){
+     const id=pool[Math.floor(Math.random()*pool.length)].id;
+     st.cards[id]=(st.cards[id]||0)+1;
+    }
+   }
    if(r.t)st.tokens=(st.tokens|0)+r.t;
    if(r.m)st.mileage=(st.mileage|0)+r.m;
    if(r.t||r.m){st.rev++;collectionLab.setTrialGrowth?.(st.trialGrowth)}
   }catch{}
   if(r.xp)try{const g=heroGrowth;g.st.xp=Math.min(540,g.st.xp+r.xp);if(typeof saveHeroProgress==='function')saveHeroProgress()}catch{}
  }
- const rewardText=r=>r.label||[r.t&&'토큰 '+r.t,r.m&&'마일리지 '+r.m,r.xp&&'영웅 경험치 '+r.xp].filter(Boolean).join(' + ');
+ const rewardText=r=>r.label||[r.t&&'토큰 '+r.t,r.m&&'마일리지 '+r.m,r.xp&&'영웅 경험치 '+r.xp,r.legend&&globalThis.highKitchen?.recipes.some(x=>x.highGrade===8)&&'전설 ★8 카드 1장'].filter(Boolean).join(' + ');
  function bump(id,n=1){roll();const m=MISSIONS.find(x=>x.id===id);if(!m)return;const before=done(m);S.prog[id]=Math.min(m.need,(S.prog[id]||0)+n);save();if(!before&&done(m))toast('미션 완료! '+m.name)}
  function toast(text){const t=document.createElement('div');t.className='stdToast';t.setAttribute('role','status');t.textContent=text;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 
@@ -82,7 +89,7 @@
    ATT.forEach((r,i)=>{
     const c=document.createElement('div');c.className='attDay'+(r.big?' big':'');
     c.dataset.state=i<n?'got':i===n&&ready?'now':'later';
-    c.innerHTML='<small>'+(i+1)+'일</small><b></b><i aria-hidden="true">✓</i>';c.querySelector('b').textContent=r.label;c.querySelector('b').before(rewardIcons(r));
+    c.innerHTML='<small>'+(i+1)+'일</small><b></b><i aria-hidden="true">✓</i>';c.querySelector('b').textContent=rewardText(r);c.querySelector('b').before(rewardIcons(r));
     grid.append(c);
    });
    const p=document.createElement('p');p.className='attNote';p.textContent=ready?'오늘 보상을 받아 가세요! 7일을 채우면 큰 보상이 기다려요.':'오늘 출석 완료! 내일 또 와 주세요.';

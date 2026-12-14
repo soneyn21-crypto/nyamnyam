@@ -43,6 +43,7 @@ for(const [id,file] of Object.entries(foodEvolutionNameAlias))foodEvolutionHQ07[
 // Pixel atlases are opt-in per verified species; preserve original art for future cosmetic skins.
 const foodPixelAtlases=Object.freeze({});
 function foodEvolutionArt(id,grade,appearance='default'){
+ const secret=globalThis.highKitchen?.portrait(id);if(secret)return secret;
  const pixel=appearance==='illustration'?null:foodPixelAtlases[id];
  if(pixel){const row=grade>=6?2:grade>=3?1:0;return '<span class="piece dishArt cookedActor evoActor form'+(row===0?2:3)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:pixelated;background-image:url('+pixel+');background-repeat:no-repeat;background-size:100% 300%;background-position:0% '+(row*50)+'%"></span>';}
 
