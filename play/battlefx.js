@@ -101,7 +101,7 @@
  let layer=null,W=1,H=1,live=0;const stat={shots:0,skills:{}};
  const last=new WeakMap(),armed=new WeakMap(),skillAt=new WeakMap(),tagAt=new WeakMap();
  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
- const ok=s=>!(s?.enemies?.length>=60&&speed===3)&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
+ const ok=s=>!(globalThis.stdTurn?.on()&&stdTurn.phase==='prep')&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
  // Avoid a forced layout between each impact and the next projectile.
  let observed;
  const bounds=new ResizeObserver(([entry])=>{
@@ -116,11 +116,36 @@
   }
   return W>40;
  }
+ // Keep a small pool of dense-wave shots in their own layout boundary.
+ const shots=[],leased=new Set();
+ function clear(){
+  cur=null;
+  for(const f of flights.values())retire(f);
+  for(const entry of active)entry.dispose();
+  for(const el of leased)release(el,el.trigger);
+ }
+ const packed=()=>globalThis.stdCombatPerf?.low||sp()===3&&player?.enemies.length>=60;
+ function release(el,animation){
+  if(!leased.delete(el))return;
+  el.trigger=null;
+  if(animation)animation.onfinish=animation.oncancel=null;
+  if(el.anchor){anchors.delete(el.anchor);el.anchor=null}
+  for(const a of el.getAnimations({subtree:true}))a.cancel();
+  el.replaceChildren();
+  for(const key of Object.keys(el.dataset))delete el.dataset[key];
+  live=Math.max(0,live-1);
+  if(el.localName!=='i'||!packed()||!el.isConnected||shots.length>=3){el.remove();return}
+
+  el.style.visibility='hidden';
+  shots.push(el);
+ }
  function node(tag,img,w,h){
-  if(live>=(player?.enemies.length>=60?(sp()===3?4:10):MAX))return null;
-  const el=document.createElement(tag);
+  if(live>=(packed()?2:player?.enemies.length>=60?10:MAX))return null;
+  const el=tag==='i'&&shots.length?shots.pop():document.createElement(tag);
+  leased.add(el);el.trigger=null;
+  el.className='';el.style.cssText='';
   if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}
-  layer.append(el);live++;return el;
+  if(el.parentNode!==layer)layer.append(el);live++;return el;
  }
  const px=(x,y)=>[x*W/100,y*H/100];
  const sp=()=>Math.max(1,typeof speed==='number'?speed:1);
@@ -183,7 +208,7 @@
  const anchors=new Set(),flights=new Map();
  function point(e){
   const n=mobNodes.get(e);
-  if(n?.sprite?.isConnected&&player.enemies.length<48){
+  if(!packed()&&n?.sprite?.isConnected&&player.enemies.length<48){
    const r=n.sprite.getBoundingClientRect(),lane=$('enemies').getBoundingClientRect();
    if(r.width&&lane.width)return [(r.left+r.width/2-lane.left)*W/lane.width,(r.top+r.height/2-lane.top)*H/lane.height,r.height*H/lane.height];
   }
@@ -191,7 +216,7 @@
   return p||[...px(...pos(e.d)),Math.min(34,H*.082)];
  }
  function origin(i){
-  if(player.enemies.length>=48)return [...px(...unitCenter(i)),20];
+  if(packed()||player.enemies.length>=48)return [...px(...unitCenter(i)),20];
   const actor=grids[i]?.querySelector('.food .piece'),r=actor?.getBoundingClientRect();
   if(!r?.width)return [...px(...unitCenter(i)),20];
   const lane=$('enemies').getBoundingClientRect();
@@ -202,7 +227,7 @@
   el.dataset.target=e.uid;
   el.style.translate=x+'px '+(y+dy)+'px';
   const p=globalThis.enemyPaintPoint?.(e);
-  if(p)anchors.add({el,e,dx:x-p[0],dy:y+dy-p[1]});
+  if(p)anchors.add(el.anchor={el,e,dx:x-p[0],dy:y+dy-p[1]});
  }
  function paint(){
   for(const a of anchors){
@@ -227,18 +252,20 @@
  }
  function retire(f){
   if(!f||flights.get(f.i)!==f)return;
-  flights.delete(f.i);clearTimeout(f.timer);f.el.remove();live--;
+  flights.delete(f.i);clearTimeout(f.timer);release(f.el);
  }
  function shoot(i,u,target,leadMs,launch=true){
+  if(packed()&&live>=2)return;
   if(!inUnitRange(i,u,target)||globalThis.motionBank?.visible===false)return;
   const cfg=ROLE[dish(u.id).role]||ROLE.기본;
   const [ax,ay,r]=origin(i),end=point(target),[bx,by,h]=end;
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+
   if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1;
   else if(!(sp()===3&&player.enemies.length>=60&&globalThis.motionBank?.get(u.id)?.body))lunge(i,ux,uy,cfg,leadMs);
   stat.shots++;
   retire(flights.get(i));
-  if(!launch||player.enemies.length>=48||impactPrefs.sprites===false)return;
+  if(!launch||impactPrefs.sprites===false)return;
   const {shot,family,kind}=describe(u);
   if(!shot)return;
   const beam=kind==='breath',w=Math.min(30,h*.82);
@@ -247,6 +274,7 @@
   el.dataset.kind=kind;
   el.dataset.art=shot;
   if(beam){
+   unitFx.tint(el,unitFx.profile(u.id,u.grade),A+shot+'.webp');
    el.style.transformOrigin='0 50%';el.style.marginLeft='0';
    el.style.backgroundSize='100% 100%';
    el.style.clipPath='polygon(0 40%,100% 0,100% 100%,0 60%)';
@@ -260,6 +288,9 @@
  const active=new Set();
  function impact(i,u,e,skill='',delay=0){
   if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false||impactPrefs.sprites===false)return;
+  // At mass-wave speed the shared canvas owns contact flashes and numbers.
+  // Keep pooled flight cues but skip individual impact layers.
+  if(sp()===3&&player.enemies.length>=180)return;
   const xy=point(e),[x,y,h]=xy,[ax,ay,r]=origin(i);
   const dist=Math.hypot(x-ax,y-ay);
   const fx=unitFx.profile(u.id,u.grade),profile=describe(u);
@@ -290,7 +321,7 @@
   if(sheet)stepFrames(el,sheet,ms,delay);
   // Keep the painted highlights. Only the edge light uses the ingredient palette.
   if(shape==='claw'||shape==='cross')unitFx.tint(el,fx,A+image+'.webp');
-  if(skill&&player.enemies.length<48)el.style.filter='drop-shadow(0 0 2px '+fx.edge+')';
+  if(skill&&!packed()&&player.enemies.length<48)el.style.filter='drop-shadow(0 0 2px '+fx.edge+')';
   const aim=Math.atan2(y-ay,x-ax)*180/Math.PI;
   const angle=shape==='thrust'?aim+180:shape==='arc'?aim:0;
   const spin=shape==='seal'?80:shape==='arc'?28:0;
@@ -300,15 +331,18 @@
    {duration:ms,delay,fill:'both',easing:'ease-out'});
   const entry={el,e,xy,size,shape,skill,dispose(){
    if(!active.delete(entry))return;
-   el.remove();live--;
+   release(el,a);
   }};
-  active.add(entry);
+  el.trigger=a;active.add(entry);
   a.onfinish=a.oncancel=entry.dispose;
  }
  function pickTarget(s,i,u){
+  const [cx,cy]=unitCenter(i),range=unitRange(u)**2+1e-8;
   let best=null;const boss=dish(u.id).role==='보스',elite=boss&&turnBattle(s);
   for(const e of s.enemies){
-   if(!(e.hp>0)||!inUnitRange(i,u,e))continue;
+   if(!(e.hp>0))continue;
+   const [ex,ey]=pos(e.d);
+   if((cx-ex)**2+(cy-ey)**2>range)continue;
    if(!best){best=e;continue}
    if(boss&&(best.type==='boss')!==(e.type==='boss')){if(e.type==='boss')best=e;continue}
    if(elite&&(best.type==='armor')!==(e.type==='armor')){if(e.type==='armor')best=e;continue}
@@ -322,6 +356,7 @@
   const r=baseStep.apply(this,arguments);
   try{
    if(isAI||!ok(s)||s.status!=='live'||!s.enemies.length||!ready())return r;
+   if(packed()&&live>=2)return r;
    for(let i=0;i<s.board.length;i++){
     const u=s.board[i];if(!u)continue;
     if(u.cd>LEAD){armed.set(u,true);continue}
@@ -351,6 +386,7 @@
   try{
    if(ok(s)&&inUnitRange(i,u,target)&&ready()){
     retire(flights.get(i));
+    if(packed()&&live>=2){cur=null;return r}
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){
      last.set(u,performance.now());shoot(i,u,target,90,globalThis.unitFx?.profile(u.id,u.grade).kind==='breath');
     }
@@ -398,7 +434,7 @@
   el.style.cssText='left:0;top:0;font-size:11px;translate:-50% -100%;-webkit-text-stroke:2px #522200';
   follow(el,c.target,xy,-xy[2]*.47);
   const a=el.animate([{scale:'.85'},{scale:'1'},{scale:'1'}],{duration:470});
-  a.onfinish=a.oncancel=()=>{el.remove();live--};
+  el.trigger=a;a.onfinish=a.oncancel=()=>release(el,a);
  }
  // 레시피 고유 스킬(관통·강타 등)이 실제로 발동했으면 그 이름으로 보여 준다.
  if(typeof extraSkill==='function'){
@@ -431,5 +467,5 @@
    if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
   };
  }
- window.stdBattleFx={describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+ window.stdBattleFx={clear,describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();

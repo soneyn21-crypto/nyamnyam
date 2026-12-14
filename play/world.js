@@ -249,13 +249,14 @@ const worldJourney=(()=>{
    const b=document.createElement('button');b.textContent=text;b.disabled=disabled;b.title=hint;
    b.setAttribute('aria-pressed',String(active));b.onclick=action;bar.append(b);
   }
-  modes.forEach((m,k)=>button(m+['',' ×1.5',' ×2.2'][k],k>0&&!unlocked(w,k),d===k,()=>browse(w,k),k&&!unlocked(w,k)?'지역 보통 30단계 완료 후 해금':['기본 난이도','체력·물량 ×1.6 · 승리 보상 ×1.5','체력·물량 ×2.5 · 승리 보상 ×2.2'][k]));
+  const hint=k=>k?'체력·물량 ×'+stageStrength({stageNo:w,difficulty:k})+' · 보상 ×'+[1,1.5,2.2][k]:'기본 난이도';
+  modes.forEach((m,k)=>button(m+['',' ×1.5',' ×2.2'][k],k>0&&!unlocked(w,k),d===k,()=>browse(w,k),k&&!unlocked(w,k)?'지역 보통 30단계 완료 후 해금':hint(k)));
   button('무한 탑 · 최고 '+best+'층',cleared!==total,!!floor,()=>{tower(best+1);paint();el('worldSheet').close()},cleared===total?'다음 도전 '+(best+1)+'층':'보통 300단계 완료 후 해금');
   const done=tracks[d][w-1];
   const [food,title,intro,ending]=tales[w-1];
   el('worldPick').value=String(w);renderRealmMap(w);
   el('worldStory').textContent=owned(w)?chapters[w-1][2]:mission(w,1);
-  el('worldPrize').textContent=d?modes[d]+' '+done+' / 30 · '+(d===1?'체력·물량 ×1.6 · 보상 ×1.5':'체력·물량 ×2.5 · 보상 ×2.2'):(owned(w)?'보상 획득 완료 · ':'지역 클리어 보상 · ')+M[food][0]+' · 칭호 〈'+title+'〉';
+  el('worldPrize').textContent=d?modes[d]+' '+done+' / 30 · '+hint(d):(owned(w)?'보상 획득 완료 · ':'지역 클리어 보상 · ')+M[food][0]+' · 칭호 〈'+title+'〉';
   const grid=el('worldLevels');grid.replaceChildren();
   for(let l=1;l<=span;l++){
    const n=(w-1)*span+l,b=document.createElement('button');
