@@ -329,7 +329,7 @@
     busy=true;go.disabled=true;
     if(selected){
      const ok=await window.batchConfirm('★6 선택 확정',foodMonsterName(selected.id,6),
-      [collectionLab.state.cards[selected.id]?'강화 재료 3장':'신규 요리몬 1마리','전설 ★8 카드 1장',rewardText(ATT[day])],
+      [collectionLab.state.cards[selected.id]?'강화 재료 3장':'신규 요리몬 1마리','전설 ★8 카드 1장',rewardText({t:ATT[day].t,m:ATT[day].m})],
       '받은 뒤에는 다른 요리몬으로 바꿀 수 없어요.');
      if(!ok||!d.open){busy=false;go.disabled=false;return}
     }
