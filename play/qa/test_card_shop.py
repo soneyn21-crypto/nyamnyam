@@ -1,0 +1,78 @@
+"""Run with python play/qa/test_card_shop.py http://127.0.0.1:8766/play/"""
+from pathlib import Path
+from shutil import which
+import sys
+
+from playwright.sync_api import sync_playwright
+
+
+def check(browser, width, height):
+    page = browser.new_page(viewport=dict(width=width, height=height))
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    # Supply a temporary cover only for basket. Other packs must retain their art.
+    sample = Path(__file__).resolve().parents[1] / "art/joker-frame-2.webp"
+    page.route("**/art/packs/*.webp", lambda route: route.fulfill(status=404))
+    page.route("**/art/packs/basket.webp", lambda route: route.fulfill(path=sample))
+    page.goto(sys.argv[1])
+    page.wait_for_selector("#boot", state="detached")
+    page.click("#guest")
+    page.click("#collectionOpen")
+    page.wait_for_selector('.booster[data-key=me] img')
+    assert page.locator(".booster .packHero").count() == 3
+    assert page.locator(".labNav button").all_inner_texts() == ["뽑기", "강화", "도감", "기록"]
+    assert page.evaluate("""()=> {
+      const packs=[...document.querySelectorAll('.packSlot')];
+      return packs.length===4 && new Set(packs.map(n=>n.offsetTop)).size===1 &&
+       packs.every(n=>n.getBoundingClientRect().bottom<=innerHeight);
+    }""")
+    page.locator(".packDetails").last.click()
+    first = page.locator(".weeklyGuest>b").inner_text()
+    odds = page.evaluate("collectionLab.odds('visit')")
+    page.clock.set_fixed_time(page.evaluate("Date.now()/1000+604800"))
+    page.locator(".labNav button").first.click()
+    page.locator(".packDetails").last.click()
+    assert first != page.locator(".weeklyGuest>b").inner_text()
+    assert odds == page.evaluate("collectionLab.odds('visit')")
+    assert page.locator(".collectionBody").evaluate("e=>e.scrollHeight<=e.clientHeight+1")
+    page.locator(".labNav button").first.click()
+    page.evaluate("stdFoil.state.pity=59")
+    ledger = "[collectionLab.state.tokens,stdFoil.state.pulls,collectionLab.state.rev]"
+    tokens, pulls, rev = page.evaluate(ledger)
+    page.locator(".bannerDraw.ten").first.click()
+    page.wait_for_selector(".packOpening .seal img")
+    page.mouse.move(width*.42, height*.35)
+    page.mouse.down()
+    page.mouse.move(width*.65, height*.35)
+    page.mouse.up()
+    page.wait_for_selector('.packOpening[data-phase=torn]')
+    page.evaluate("""()=>{for(let i=0;i<10;i++)document.querySelector('.packOpening .advance').click()}""")
+    assert page.locator(".packOpening.finalCard").get_attribute("data-grade") in ("SSR", "UR")
+    page.click(".packOpening .skip")
+    assert page.evaluate(ledger) == [tokens-50, pulls+10, rev+10]
+    assert page.locator(".resultTiles .recipeCard").count() == 10
+    assert page.locator(".resultTiles u").count() > 0
+    page.evaluate("collectionLab.list.slice(0,15).forEach(r=>collectionLab.state.cards[r.id]=4)")
+    page.locator(".labNav button").nth(1).click()
+    assert page.locator(".cwPill").count() == 2
+    assert page.locator(".cardTiles article").nth(9).evaluate("e=>e.getBoundingClientRect().bottom<=innerHeight")
+    page.get_by_text("강화 · 3장 소모", exact=True).first.click()
+    assert page.evaluate("collectionLab.list.some(r=>collectionLab.state.cards[r.id]===1 && collectionLab.state.levels[r.id]===1)")
+    page.locator(".labNav button").nth(2).click()
+    page.locator(".cardTiles").evaluate("grid=>grid.scrollTop=grid.scrollHeight")
+    page.wait_for_selector(".cardTiles article:last-child .recipeCard")
+    page.click(".collectionClose")
+    page.evaluate("collectionLab.state.usedFree=true;collectionLab.state.owned.growth=true;localStorage.setItem(SPEED_TRIAL_KEY,'1')")
+    page.click("#homePaid")
+    assert "지금 받을 보상이 없어요" in page.locator(".rewardMail").inner_text()
+    assert not errors, errors
+    page.close()
+    print("PASS", width, height)
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which("chromium"))
+    for size in [(915, 412), (1280, 720)]:
+        check(browser, *size)
+    browser.close()
