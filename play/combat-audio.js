@@ -36,8 +36,8 @@
   'wind-whoosh':[.02,.185,.59], 'wind-long':[.07,.84,.23],
   'water-magic':[.71,1.02,.24], 'holy-cast':[.01,1.48,.3],
   'rock-smash':[0,.45,.47], 'epic-reveal':[1,2.24,.29],
-  'coin-collect':[0,.39,.46], 'coin-get':[.02,.65,.1], 'card-flip':[.03,.39,.6],
-  'level-up':[0,.88,.55], 'victory-fanfare':[0,3.28,.9]
+  'coin-collect':[0,.39,.46], 'coin-get':[.02,.65,.155], 'card-flip':[.03,.39,.6],
+  'level-up':[0,.88,.55], 'magic-grand':[0,2.3,.5], 'holy-grand':[0,2.5,.6], 'ice-grand':[0,1.7,.55], 'victory-fanfare':[0,3.28,.9]
  };
  const clips=new Map(),loading=new Map();
  function loadClip(name){
@@ -62,11 +62,11 @@
   removeEventListener('pointerdown',warm,true);removeEventListener('keydown',warm,true);
  }
  addEventListener('pointerdown',warm,true);addEventListener('keydown',warm,true);
- const elements={water:'water-magic',fire:'fire-magic',ice:'ice-freeze',earth:'rock-smash',
-  wind:'wind-whoosh',holy:'holy-cast',magic:'magic-impact'};
- const weapons={spear:'spear-stab',blunt:'impact-ground',magic:'magic-impact',sand:'wind-long'};
+ const elements={water:'water-magic',fire:'fire-magic',ice:'ice-grand',earth:'rock-smash',
+  wind:'wind-whoosh',holy:'holy-grand',magic:'magic-grand'};
+ const weapons={spear:'spear-stab',blunt:'impact-ground',magic:'magic-grand',sand:'wind-long'};
  const events={boss:'boss-roar',death:'explosion-deep',legend:'epic-reveal',jackpot:'impact-cinematic',
-  cutin:'magic-impact',critical:'sword-slice-heavy',rank:'impact-cinematic'};
+  cutin:'magic-grand',critical:'sword-slice-heavy',rank:'impact-cinematic'};
  let slash=0;
  function samples(kind,grade,p,skill,heavy){
   if(cues[kind])return [kind];
@@ -78,8 +78,8 @@
    weapon==='sword'?(heavy||p.boss||skill?'sword-slice-heavy':(++slash%2?'sword-slash-1':'sword-slash-2')):
    weapon==='bow'?(grade>=5?'arrow-volley':'arrow-shot'):
    weapon==='cannon'?(grade>=7?'cannon-1':'cannon-2'):weapons[weapon];
-  const effect={zone:'ice-freeze',burn:'fire-magic',pierce:'wind-whoosh',area:'explosion-deep',
-   burst:'impact-cinematic',boss:'impact-cinematic',mark:'magic-impact'}[skill];
+  const effect={zone:'ice-grand',burn:'fire-magic',pierce:'wind-whoosh',area:'explosion-deep',
+   burst:'impact-cinematic',boss:'impact-cinematic',mark:'magic-grand'}[skill];
   const element=elements[p.texture||p.element];
   const impact=p.boss?'impact-ground':weapon==='food'?'rock-smash':null;
   return [...new Set([hit,impact,weapon==='twin'?'sword-slash-2':null,effect,element].filter(Boolean))].slice(0,3);
@@ -207,11 +207,12 @@
     const root=({boss:55,death:46,legend:110,rank:98,critical:74,cutin:87,jackpot:131})[kind]||82;
     air(2400,90,.78,.47);boom(112,.69,.35,.13);
     const dark=kind==='boss'||kind==='death';
-    (dark?[1,1.06,1.5]:[1,1.5,2,2.5]).forEach((ratio,i)=>
-     layer(dark?'sawtooth':'triangle',root*ratio,root*ratio*(dark?.52:1),1.17,.13,i*.056));
+    // 12/14 대표 '챠라라랑 경박': 올라가는 아르페지오 삭제 → 동시에 울리는 낮은 파워코드가 아래로 가라앉는 웅장한 울림
+    (dark?[1,1.06,1.5]:[.5,1,1.5]).forEach(ratio=>
+     layer('sawtooth',root*ratio,root*ratio*.72,1.2,.1,0));
     if(battle){layer('metal',1850,560,.14,.24,.03);return}
-    if(grade>=6)ring(880,660,.88,.08,.24);
-    if(grade>=8){boom(174,.75,.32,.23);ring(1320,990,.91,.07,.32)}
+    if(grade>=6)boom(98,.9,.3,.18);
+    if(grade>=8){boom(174,.75,.32,.23);boom(66,1.1,.34,.3)}
     return;
    }
    if(kind==='fall'){
@@ -228,8 +229,8 @@
      case 'blunt':boom(118,.48,.45,at);air(540,130,.31,.55,at);break;
      case 'bow':ring(420,93,.15,.17,at);air(3300,630,.14,.31,at+.028);break;
      case 'cannon':boom(205,.56,.39,at);air(1800,104,.54,.58,at);break;
-     case 'magic':ring(390,155,.32,.15,at);air(2200,390,.36,.35,at);break;
-     case 'sand':for(let i=0;i<4;i++)air(490+i*390,320,.47,.23,at+i*.061);break;
+     case 'magic':boom(150,.42,.3,at);air(900,180,.4,.3,at);break;
+     case 'sand':air(700,220,.5,.34,at);boom(130,.4,.22,at);break;
      default:air(1250,420,.108,.32,at);
     }
    }
@@ -242,7 +243,7 @@
      case 'ice':air(4800,1700,.13,.42,at);layer('metal',2400,870,.115,.16,at+.038);break;
      case 'wind':air(620,4300,.29,.28,at);break;
      case 'earth':air(380,80,.41,.46,at);boom(97,.22,.23,at+.052);break;
-     case 'holy':ring(392,294,.29,.09,at);air(1240,580,.22,.23,at+.04);break;
+     case 'holy':boom(196,.5,.26,at);air(1240,580,.22,.23,at+.04);break;
      case 'nature':air(2700,760,.19,.24,at);ring(360,161,.09,.11,at+.048);break;
      case 'bolt':for(let i=0;i<3;i++)air(5600,320,.083,.4,at+i*.051);break;
      default:ring(480,122,.45,.13,at);
