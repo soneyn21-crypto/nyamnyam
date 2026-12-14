@@ -69,7 +69,7 @@
   return undo?.owner===s&&undo.wave===s.wave&&same(undo.after,s.board);
  }
  function move(s){
-  if(s!==player||s.status!=='live'||!stdTurn.on()||stdTurn.phase!=='prep'||stdTurn.handLocked()||modal||paused||ended||dragRange||globalThis.summonCine?.active)return;
+  if(!globalThis.stdWallet?.formation||s!==player||s.status!=='live'||!stdTurn.on()||stdTurn.phase!=='prep'||stdTurn.handLocked()||modal||paused||ended||dragRange||globalThis.summonCine?.active)return;
   const before=s.board.slice(),back=valid(s),after=back?undo.before:plan(before);
   if(!back&&same(before,after)){battleMoment('배치 완료','현재 배치를 유지해요');return}
   const animate=!globalThis.stdPower?.low&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,25 +84,34 @@
      {duration:220,easing:'ease-out'});
   });
  }
- function update(bar,s){
-  if(stdTurn.phase!=='prep'||stdTurn.handLocked()){
-   undo=null;
-   const button=bar.querySelector('#autoArrange');
-   if(button&&!button.hidden)button.hidden=true;
-   return;
+ let dock,button;
+ function clear(){
+  undo=null;
+  if(!dock)return;
+  const guide=document.getElementById('contextGuide');
+  if(dock.contains(guide))document.querySelector('#field .track').before(guide);
+  dock.remove();dock=button=null;
+ }
+ function update(s){
+  if(!globalThis.stdWallet?.formation||stdTurn.phase!=='prep'||stdTurn.handLocked()){
+   clear();return;
   }
   if(!valid(s))undo=null;
-  let b=bar.querySelector('#autoArrange');
-  if(!b){
-   b=document.createElement('button');b.id='autoArrange';b.type='button';
-   b.onclick=e=>{e.stopPropagation();move(player);update(bar,player)};
-   bar.append(b);
+  if(!dock){
+   dock=document.createElement('div');dock.id='formationDock';
+   button=document.createElement('button');button.id='autoArrange';button.type='button';
+   button.innerHTML='<img src="art/ui/icon-chefhat-2.webp" alt=""><span aria-hidden="true">↶</span>';
+   button.onclick=e=>{e.stopPropagation();move(player);update(player)};
+   dock.append(button,document.getElementById('contextGuide'));
+   document.getElementById('versusFields').after(dock);
   }
-  if(b.hidden)b.hidden=false;
   const label=undo?'되돌리기':'자동 배치';
-  if(b.textContent!==label)b.textContent=label;
+  if(button.title!==label){
+   button.title=label;button.setAttribute('aria-label',label);
+   button.dataset.undo=String(!!undo);
+  }
   const disabled=!s.board.some(Boolean);
-  if(b.disabled!==disabled)b.disabled=disabled;
+  if(button.disabled!==disabled)button.disabled=disabled;
  }
- globalThis.boardFormation={plan,update,clear(){undo=null}};
+ globalThis.boardFormation={plan,update,clear};
 })();
