@@ -1,7 +1,7 @@
 """Render per-unit metrics and paired campaign results from balance_range.py verify."""
 from pathlib import Path
 import sys,json,statistics
-from balance_range import ROOT, groups
+from balance_range import ROOT
 
 folder=Path(sys.argv[1])
 def load(label):
