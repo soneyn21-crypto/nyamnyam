@@ -19,8 +19,17 @@
   ['scarletPearl',8,'5',[16,16,16,16,16],'보스','일식 개화',7,e=>e.hp>=e.max*.25&&e.hp<=e.max*.75]
  ];
  const power={속사:17.8,화력:32.2,방깎:29.7,보스:33,감속:28,광역:31.4};
+ // Priority, number of recipients, and proportion reserved for the primary target.
+ const patterns={
+  thermidor:['장갑 균열',1,0],pekingDuck:['앞선 적 둘',2,0],blackRisotto:['후열 셋',3,.4],
+  wagyu:['체력 75% 초과',1,.5],blini:['체력 25% 이하',2,0],bouillabaisse:['입구의 적 넷',4,0],
+  bisqueRamen:['빠른 적 셋',3,.25],imperialSoup:['보스 집중',1,0],lambCrown:['출구 쪽 둘',2,.5],
+  porcini:['길 중앙 넷',4,.5],tunaRose:['교차 순번 둘',2,.25],goldCrab:['체력이 더 많은 적',1,.25],
+  abaloneMoon:['체력이 더 적은 적 셋',3,0],foieOpera:['다른 종류 넷',4,.25],
+  azureDragon:['같은 종류 여섯',6,0],scarletPearl:['체력 25~75%인 적 둘',2,.7]
+ };
  const recipes=rows.map(([id,highGrade,key,hand,role,skillName,period,select],i)=>({
-  id,highGrade,key,hand,role,skillName,period,select,skill:'haute_'+id,
+  id,highGrade,key,hand,role,skillName,period,select,pattern:patterns[id],skill:'haute_'+id,
   name:(highGrade===8?'전설 ':'')+'★'+highGrade+' · ??? 미공개 '+String(i+1).padStart(2,'0'),
   need:[...new Set(hand)],power:power[role],icon:'？'
  }));
@@ -33,14 +42,22 @@
  function matches(r,hand){
   return rankKey(hand)===r.key&&r.hand.length===hand.length&&!recipeDeficit(r,hand).length;
  }
- // A single echo per cycle. The first qualifying living enemy intercepts the
- // echo, otherwise the current target receives it. Never multiply by crowd size.
+ // Divide a fixed damage budget. A lone opponent takes the entire pulse.
  function strike(s,u,r,target,damage,hit){
   u.hauteBeat=(u.hauteBeat||0)+1;
   if(u.hauteBeat<r.period)return;
   u.hauteBeat=0;
-  const recipient=s.enemies.find(e=>e.hp>0&&r.select(e,target))||target;
-  hit(recipient,damage*.056*r.period);
+  const [,limit,share]=r.pattern,others=[];
+  for(const e of s.enemies){
+   if(e===target||e.hp<=0||!r.select(e,target))continue;
+   others.push(e);
+   if(others.length===limit)break;
+  }
+  const total=damage*.056*r.period;
+  if(!others.length){hit(target,total);return}
+  const main=target.hp>0?total*share:0;
+  if(main)hit(target,main);
+  for(const e of others)hit(e,(total-main)/others.length,target,'splash');
  }
  globalThis.highKitchen={recipes,portrait,matches,strike};
 })();

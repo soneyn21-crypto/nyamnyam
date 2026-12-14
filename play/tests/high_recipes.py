@@ -67,7 +67,7 @@ def run(browser):
      for(const r of HIGH_RECIPES){
       s.hand=r.hand.slice().reverse();
       if(skills.has(r.skill)||!r.need.every(i=>marketOdds(s,2).weights[i]>0)||!options(s).includes(r)||
-       rankKey(s.hand)!==r.key||!summonedArt(r,r.highGrade).includes('highSecret'))throw Error(r.id);
+       cookingChoices(s,options(s))[0]?.r!==r||rankKey(s.hand)!==r.key||!summonedArt(r,r.highGrade).includes('highSecret'))throw Error(r.id);
       skills.add(r.skill);
       const hand=s.hand.slice();s.hand[0]=(hand[0]+1)%18;
       if(options(s).includes(r)||recipeMissingCount(r,s.hand)!==1)throw Error('counterfeit '+r.id);
@@ -80,10 +80,25 @@ def run(browser):
       const mean=old.reduce((n,x)=>n+dps(x,u.grade),0)/old.length;
       const ratio=dps(r,u.grade)*(1+boost)/mean;
       if(Math.abs(boost-.056)>.001||Math.abs(ratio-1)>.1)throw Error([r.id,ratio,boost]);
+      const pool=Array.from({length:12},(_,j)=>({...e,uid:j+2,hp:j%2?1e6:1e7,d:j/12,type:['boss','fast','armor'][j%3]}));
+      s.enemies=[e,...pool];
+      const health=()=>s.enemies.reduce((n,t)=>n+t.hp,0),before=health();
+      for(let k=0;k<r.period;k++)extraSkill(s,0,u,e,10000,true,10000);
+      if(Math.abs(before-health()-560*r.period)>5)throw Error('uncapped '+r.id);
       ratios.push(ratio);
      }
      return {legacy:old.length,cooked:ratios.length,min:Math.min(...ratios),max:Math.max(...ratios)};
     }"""))
+    p.emulate_media(reduced_motion='no-preference')
+    ev("""()=>{
+      summonCine.cancel();stdSummonTest('gJelly',4);
+      const scene=document.querySelector('.summonScene.jade');
+      if(scene.querySelector('small').textContent!=='★4')throw Error('title');
+      for(const a of scene.getAnimations({subtree:true})){
+       a.pause();a.currentTime=a.effect.getTiming().duration*.68;
+      }
+    }""")
+    snap('cutin')
     assert not errors,errors
     p.close()
 

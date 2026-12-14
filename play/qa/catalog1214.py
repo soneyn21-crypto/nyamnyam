@@ -48,8 +48,8 @@ audit = r"""async()=>{
   dps.push([r.id,r.name,r.power/interval,recipeBasePower(r)/interval,opensAt(r)]);
  }
  for(const src of Object.values(window.stdAssets?.cutin||{}))if(typeof src==='string')files.add(src);
- for(let n=1;n<=50;n++){
-  const s=Object.assign(state(n),{stageNo:Math.ceil(n/10),levelNo:(n-1)%10+1,recipeDeck:[]});
+ for(let n=1;n<=300;n++){
+  const s=Object.assign(state(n),{stageNo:Math.ceil(n/30),levelNo:(n-1)%30+1,recipeDeck:[]});
   for(const r of cookingPool(s))check(ids.has(r.id)&&opensAt(r)<=n,'pool '+r.id);
   roll(s);
   const plan=bestExchangeRank(s);

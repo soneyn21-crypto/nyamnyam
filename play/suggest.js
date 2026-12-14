@@ -30,7 +30,7 @@ document.addEventListener('visibilitychange',releaseThreat,true);
 globalThis.addEventListener?.('blur',releaseThreat);
 globalThis.addEventListener?.('pagehide',releaseThreat);
 function trait(r,s){
- if(r.highGrade)return r.skillName+' · '+r.period+'타마다 추가타';
+ if(r.highGrade)return r.skillName+' · '+r.period+'타마다 '+r.pattern[0]+' 우선 추가타';
  const base=({'광역':turnBattle(s)?'주변 최대 11명 추가타':'주변 최대 3명 추가타','속사':baseUnitInterval(r).toFixed(2)+'초마다 기본 공격','방깎':RECIPE_LAB&&!tutorialActive?'갑옷 무시 · 2초간 막히는 피해의 25% 회복(중첩 없음)':'갑옷이 두꺼운 적에게 강해요','보스':turnBattle(s)?'보스·정예 우선 ×2.4':'보스 우선 ×1.65','감속':RECIPE_LAB&&!tutorialActive?'이동속도 55% · 보스 72% · 1.7초':'맞은 적 이동속도 55% · 1.7초','경제':s.economy==='kill'?'12%로 +100G':'단일 공격','지원':RECIPE_LAB&&!tutorialActive?'다른 아군 피해 8% 증가 · 중첩 없음':'단일 공격','화력':'단일 화력'})[r.role]||'단일 공격';const extra=r.skill||r.signature?skillText(r,s):'';return extra?(r.skill==='support'?extra:base+' · '+extra):base;
 }
 function estimate(r,p,s){
@@ -50,7 +50,7 @@ function cookingChoices(s,options){
   const g=grade===2&&guardians.find(g=>g.sources.includes(r.id));
   const ready=g&&s.board.some(u=>u?.grade===2&&!u.mergeLocked&&u.id===r.id);
   return {r,grade,power,g,ready,score:handRecipeScore(s,r,s.hand,profile)*(ready?1.2:1)};
- }).sort((a,b)=>b.score-a.score);
+ }).sort((a,b)=>(b.r.highGrade||0)-(a.r.highGrade||0)||b.score-a.score);
 }
 // Sample enemy pressure when the board changes. Never move a potential
 // target just because enemies spawned, died or changed the splash estimate.
