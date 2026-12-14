@@ -4758,6 +4758,22 @@ function openBattleSettings(){
  dialog('전투 설정',`<p class="settingIntro">설정 중 전투 시간이 멈춥니다.</p><small id="controlsStatus" role="status" ${controlsTemporary?'':'hidden'}>${controlsTemporary?'왼손 조작 설정은 이번 접속에만 적용됩니다.':''}</small>`,opts)
 }
 $('matchMenu').onclick=openBattleSettings;
+// 12/14 대표 '게임 끌 때 종료할까요? 알림 한 번': 뒤로가기(안드로이드) 누르면 확인창, 브라우저 닫기는 전투 중일 때 기본 확인
+{try{history.pushState({nyamGuard:1},'')}catch{}
+ let leaving=false;
+ addEventListener('popstate',()=>{
+  if(leaving)return;
+  try{history.pushState({nyamGuard:1},'')}catch{}
+  if(typeof modal!=='undefined'&&modal){try{close()}catch{}return}
+  const wasPaused=typeof paused!=='undefined'&&paused;const live=typeof player!=='undefined'&&player&&player.status==='live'&&!ended;
+  if(live&&!wasPaused)$('pause').click();
+  dialog('게임을 종료할까요?','<p>진행 상황은 자동 저장돼요.</p>',[
+   ['계속하기',()=>{close();if(live&&!wasPaused&&paused)$('pause').click()},'primary wide'],
+   ['종료',()=>{leaving=true;close();try{window.close()}catch{}history.go(-2)},'wide']
+  ]);
+ });
+ addEventListener('beforeunload',e=>{if(!leaving&&typeof player!=='undefined'&&player?.status==='live'&&!ended&&!navigator.webdriver){e.preventDefault();e.returnValue=''}});
+}
 // 12/14 대표 '게임 중 화면 이탈 후 돌아오면 메이저 게임처럼 일시정지 창(계속/로비)': 나가면 자동 일시정지, 돌아오면 창 표시
 {let autoPaused=false;
  document.addEventListener('visibilitychange',()=>{
