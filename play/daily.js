@@ -103,13 +103,14 @@
     if(i!==2)b.setAttribute('aria-pressed',String(i===Number(monthly)));
     b.onclick=()=>{if(busy)return;if(i===2){dlg.close();return}monthly=!!i;draw()};head.append(b);
    }
-   const note=node('div','passNote',monthly?'꿀단지 30일 · 즉시 1,000G ＋ 매일 200G':month()+' · 일일 +25 / 주간 +100 경험치');
+   const note=node('div','passNote',monthly?'꿀단지 30일 · 즉시 1,000골드':month()+' · 일일 +25 / 주간 +100 경험치');
    const locked=node('button','',monthly?'월간 구매 · 준비 중':'프리미엄 · 준비 중');locked.disabled=true;
    const level=Math.floor(s.xp/100);
    if(!monthly){
     const meter=node('progress','');meter.max=3000;meter.value=s.xp;meter.setAttribute('aria-label','시즌 경험치');
     note.append(meter,level+'단계 · '+s.xp+'/3000');
    }
+   if(monthly)note.append(node('span','saleLabel','매일 +200G'));
    note.append(locked);
    body.classList.toggle('calendar',monthly);
    function cell(reward){
@@ -148,6 +149,14 @@
   }
   document.body.append(dlg);dlg.showModal();draw();dlg.onclose=()=>dlg.remove();
  };
+ let grants=[];
+ function queueMission(parts){
+  if(!grants.length)queueMicrotask(()=>{
+   const list=grants.splice(0);
+   window.rewardShow?.({parts:list.length>3?['미션 보상 '+list.length+'종']:list,type:'once',count:list.length,target:'보상 +'});
+  });
+  grants.push(...parts);
+ }
  function grant(r){
   missionXP(r);
   try{
@@ -156,6 +165,10 @@
    if(r.m)st.mileage=(st.mileage|0)+r.m;
    if(r.t||r.m){st.rev++;collectionLab.setTrialGrowth?.(st.trialGrowth)}
   }catch{}
+  if(MISSIONS.includes(r)||WEEKLY.includes(r)||r===ALL_CLEAR||r.t||r.m){
+   const parts=[r.t&&'토큰 '+r.t,r.m&&'마일리지 '+r.m,r.xp&&'경험치 '+r.xp].filter(Boolean);
+   if(parts.length)queueMission(parts);
+  }
   if(r.xp)try{const g=heroGrowth;g.st.xp=Math.min(540,g.st.xp+r.xp);if(typeof saveHeroProgress==='function')saveHeroProgress()}catch{}
  }
  const rewardText=r=>r.label||[r.t&&'토큰 '+r.t,r.m&&'마일리지 '+r.m,r.xp&&'영웅 경험치 '+r.xp].filter(Boolean).join(' + ');
@@ -166,6 +179,7 @@
   const d=document.createElement('dialog');d.className='stdGradeSheet stdDaily';
   const h=document.createElement('header');const t=document.createElement('h3');t.textContent=title;
   const x=document.createElement('button');x.type='button';x.className='stdX';x.setAttribute('aria-label','닫기');x.onclick=()=>d.close();h.append(t,x);d.append(h);
+  if(title==='일일 미션'||title==='주간 미션')h.insertBefore(node('span','saleLabel',title==='일일 미션'?'오늘만':'주간 한정'),x);
   build(d);d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{d.remove();paintDots()});
   document.body.append(d);d.showModal();return d;
  }
@@ -176,7 +190,7 @@
   for(const icon of icons.filter(Boolean)){
    const img=new Image();img.alt='';img.src='art/ui/icon-'+icon+'.webp';group.append(img);
   }
-  return group;
+  if(reward)window.itemMark?.(group,'once');return group;
  }
  // The collection receipt also recovers a claim interrupted before daily.v1 was updated.
  function syncAttendance(){

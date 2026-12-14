@@ -12,7 +12,8 @@
   const NICK = 'nyamnyam.play.nick.v1';
   const nick = () => { try { return (localStorage.getItem(NICK) || '').trim() || '게스트 셰프'; } catch { return '게스트 셰프'; } };
   const profile = make('button', 'lobProfile', { type: 'button' });
-  const paintProfile = () => { profile.innerHTML = '<span class="lobAvatar" aria-hidden="true"></span><span class="lobWho"><span class="lobName"></span><small>내 프로필</small></span>'; profile.querySelector('.lobName').textContent = nick(); profile.setAttribute('aria-label', '내 프로필 · ' + nick()); };
+  const paintProfile = () => { profile.innerHTML = '<span class="lobAvatar" aria-hidden="true"></span><span class="lobWho"><span class="lobName"></span><small>내 프로필</small></span>'; if(profile.dataset.patron)profile.querySelector('small').textContent='★ 첫 단골';profile.querySelector('.lobName').textContent = nick(); profile.setAttribute('aria-label', '내 프로필 · ' + nick()); };
+  try{if(localStorage.getItem('nyamnyam.play.firstPurchase.v1'))profile.dataset.patron='첫 단골'}catch{}
   paintProfile();
   profile.onclick = () => {
     const d = document.createElement('dialog'); d.className = 'stdGradeSheet lobProfileSheet';

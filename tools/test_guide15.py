@@ -115,7 +115,7 @@ def check(browser, url, w, h, drag, first, second, expected):
         print('natural clock', p.evaluate('[player.time,player.kills]'))
     else:
         p.evaluate("player.time=12;finish();render()")
-    assert '영웅' in p.inner_text('#dialog') and '수호신' in p.inner_text('#dialog')
+    assert '영웅' in p.inner_text('#dialog') and '상위 요리몬' in p.inner_text('#dialog')
     assert not errors, errors
     if w in (568,844):
         p.tap('#dialog .startFirstBattle')

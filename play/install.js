@@ -119,7 +119,7 @@ window.addEventListener('pageshow',checkBetaVersion);
   const help=document.querySelector('#settingsSheet .settingsHelp>summary');if(help)help.textContent='게임 정보';
  }
  by('homeSettings').onclick=()=>{
-  sync();by('settingsStatus').textContent=document.querySelector('.top .tag').textContent;
+  sync();by('settingsStatus').textContent='버전 '+document.querySelector('.top .tag').textContent.replace(/[^0-9]+/g,'.').replace(/^\./,'');
   by('settingsSheet').showModal();
  };
  by('masterSwitch').onclick=()=>{by('soundToggle').click();sync()};

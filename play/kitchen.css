@@ -685,8 +685,7 @@
  .useBadge svg{height:1em;width:1em}
  [data-usage=equip]>.itemEdge .useBadge{background:#1456a1!important}
  [data-usage=permanent]>.itemEdge .useBadge{background:#ffce53!important;color:#432000!important}
- #heroOpen[data-patron]{outline:2px double #ffcb58!important;outline-offset:-3px}
- #heroOpen[data-patron]::after{content:attr(data-patron);position:absolute;right:1px;top:0;background:#422552;color:#ffe08b;font:11px Kitchen;padding:2px}
+ .lobProfile[data-patron]{outline:2px double #ffcb58!important;outline-offset:-3px}
  dialog.rewardShow[open]{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:1.5dvh!important;box-sizing:border-box;display:flex!important;flex-flow:column;gap:2dvh;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse,#85522f,#160e25ed 65%)!important;color:#ffe4ac!important;border:0!important;font:clamp(13px,3.6dvh,24px) Kitchen;text-align:center}
  dialog.rewardShow[data-tier="3"]{background:repeating-conic-gradient(#ffd38417 0 5deg,transparent 6deg 14deg),radial-gradient(ellipse,#f4bb58,#532566 48%,#180d2a 87%)!important}
  .rewardShow header{align-self:flex-end;background:#231537;border:1px solid gold;border-radius:2em;padding:.26em .85em}
@@ -779,4 +778,38 @@
  #store .sheetHead .openBag{background:#433a52!important;color:#fff3ba!important}
  #collectionLab[data-screen=paid] .labNav button{width:auto!important;min-width:74px!important}
  #shopDetail .shopItemTools{width:100%!important;justify-content:center!important}
+}
+@layer cardShop{
+ .quietReward{position:fixed!important;inset:auto 10% 9%;pointer-events:none;z-index:10005;padding:8px 10px;background:#301d38;color:#ffdc7c;text-align:center;font:16px Kitchen;border-radius:9px}
+ html body[data-lobby] #homeScreen #playMenu .lobStageName{white-space:normal!important;overflow-wrap:anywhere!important;word-break:keep-all!important;font-size:clamp(11px,1.7vw,15px)!important}
+ @media(max-width:480px){html body #store.stdShop .stdTabs{display:flex!important;gap:1px!important;padding-inline:1px!important}html body #store.stdShop .stdTabs>button{font-size:12px!important;flex:1!important;padding:0!important;min-width:44px!important}}
+}
+@layer cardShop{
+ .rewardTicket:has(.rewardArt)::before{display:none}
+ .rewardArt{display:grid;place-items:center;align-self:end}
+ .rewardArt>*{height:17dvh!important;width:17dvh!important;max-width:95%!important;object-fit:contain}
+ .saleLabel{display:inline-block;background:#ad2430;color:#fff8c4!important;padding:3px 7px;border-radius:5px;transform:rotate(-4deg);font:clamp(11px,1.45vw,16px) Kitchen!important;white-space:nowrap}
+ .stdDaily header .saleLabel{position:absolute;right:14%}
+ .rewardIcons .useBadge{font-size:10px!important;top:-7px!important}
+ .rewardIcons .itemEdge{border:0}
+ #store .stdCard.stdBanner .stdBadge.sale{display:block!important}
+ @media(max-height:389px) and (orientation:landscape){
+  #store.stdShop #shelf article.stdCard:not(.stdBanner,.stdPinFree){padding:4px!important;row-gap:2px!important;grid-template-rows:52px auto auto minmax(44px,auto)!important;min-height:max-content!important}
+  #store.stdShop #shelf article.stdCard:not(.stdBanner,.stdPinFree) button.stdArt{height:52px!important}
+ }
+}
+@layer cardShop{
+ #shopDetail .shopItemTools .shopWish{margin:0!important}
+ #store.stdShop #shelf{grid-auto-rows:max-content!important;align-content:start!important}
+ #store.stdShop #shelf article.stdCard .stdWhy{min-height:0!important}
+ #store.stdShop #shelf article.stdCard button.stdArt .stdGuideArt{max-height:100%!important;width:clamp(44px,11dvh,72px)!important}
+ [data-joker-id]>.itemEdge{top:11%!important}
+ #heroPanel[data-view=chara]>small{display:none!important}
+ #heroPanel[data-view=chara]>header h2::after{color:#fff3d7!important;font:18px Kitchen!important}
+}
+@layer cardShop{
+ #dialog .lotteryLead[data-usage]{padding:23px 6px 6px!important}
+ .passBody:not(.calendar){scroll-snap-type:x proximity}
+ .passBody:not(.calendar) .passStep{scroll-snap-align:start;width:calc((100% - 24px)/5)}
+ @media(min-width:1000px){.passBody:not(.calendar) .passStep{width:calc((100% - 36px)/7)}}
 }

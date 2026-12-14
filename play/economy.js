@@ -121,12 +121,12 @@
  };
  const titleKey='nyamnyam.play.firstPurchase.v1';
  function title(){
-  const profile=document.getElementById('heroOpen');
-  if(profile){profile.dataset.patron='첫 단골';profile.title='기념 칭호 · 첫 단골'}
+  const profile=document.querySelector('.lobProfile');
+  if(profile){profile.dataset.patron='첫 단골';profile.title='기념 칭호 · 첫 단골';const label=profile.querySelector('small');if(label)label.textContent='★ 첫 단골'}
  }
  try{if(localStorage.getItem(titleKey))title()}catch{}
  const thanks=['셰프님, 고맙습니다!','오늘도 찾아주셨네요!','셰프님을 위해 준비했어요!','정성을 담았어요!','함께해 주셔서 감사해요!','다음 요리도 기대할게요!'];
- window.rewardShow=({parts,type='permanent',tier=1,purchase=false,count=1,target,card,summary})=>{
+ window.rewardShow=({parts,icons,type='permanent',tier=1,purchase=false,count=1,target,card,summary})=>{
   if(!parts.length)return;
   let first=false;
   if(purchase)try{
@@ -142,10 +142,18 @@
   const counter=n=>dest.textContent=(target||labels[type])+n.toLocaleString('ko-KR');
   counter(0);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const wait=reduce?0:80,delay=reduce?0:180,end=wait+(parts.length-1)*delay+520;
+  if(reduce){
+   const note=document.createElement('div');note.className='quietReward';note.setAttribute('role','status');
+   note.textContent=dlg.children[2].textContent+(first?' · ★ 첫 단골':'');
+   (document.querySelector('dialog[open]:modal')||document.body).append(note);
+   setTimeout(()=>note.remove(),1800);return;
+  }
+  const wait=80,delay=180,end=wait+(parts.length-1)*delay+520;
   for(const [i,name] of parts.entries()){
    const tile=i===0&&card?card:document.createElement('div');
-   if(!tile.classList.contains('recipeCard')){tile.className='rewardTicket';tile.textContent=name;itemMark(tile,type)}
+   if(!tile.classList.contains('recipeCard')){tile.className='rewardTicket';tile.textContent=name;
+    if(icons?.[i]){const icon=document.createElement('div');icon.className='rewardArt';icon.innerHTML=icons[i];tile.prepend(icon)}
+    itemMark(tile,type)}
    line.append(tile);
   }
   document.body.append(dlg);dlg.showModal();skip.focus();
@@ -158,7 +166,7 @@
    if(t<1)frame=requestAnimationFrame(tick);
   }
   const sound=setTimeout(()=>globalThis.combatAudio?.play(tier===3?'legend':'rank'),wait);
-  if(!reduce){
+  {
    frame=requestAnimationFrame(tick);
    dlg.animate([{filter:'brightness(1.9)'},{filter:'brightness(1)'}],{delay:wait,duration:410});
    const rect=dest.getBoundingClientRect();
@@ -172,7 +180,7 @@
     tile.animate([{opacity:1},{opacity:0,transform:'translate('+(rect.x+rect.width/2-r.x-r.width/2)+'px,'+(rect.y-r.y-r.height/2)+'px) scale(.08)'}],{delay:end+700,duration:400,fill:'forwards'});
    }
    dlg.children[2].animate([{transform:'scale(.5)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:end,fill:'both'});
-  }else counter(count);
+  }
   const timeout=setTimeout(()=>dlg.close(),end+1500);
   dlg.onclick=()=>dlg.close();
   dlg.onclose=()=>{clearTimeout(timeout);clearTimeout(sound);cancelAnimationFrame(frame);dlg.remove()};

@@ -46,6 +46,7 @@ for t in tools/test-*.cjs; do run "node/$(basename "$t" .cjs)" node "$t"; done
 for t in test_play_battle test_first_guide test_rewards test_simulate_growth; do run "py/$t" python3 "tools/$t.py"; done
 
 # 2) 브라우저 테스트 (로컬 서버의 /play/)
+run browser/ui_audit python3 tools/ui_audit.py "$URL" "$LOG/ui-audit"
 run browser/test_guide15_reload python3 tools/test_guide15.py "$URL" --reload
 for t in test_save_recovery test_exchange_goal test_exchange_recipes test_guide15 test_royal_preview test_guardian_ui \
   play_ui_smoke test_play_dialogs test_strategy test_contacts test_terrain test_first_strategy test_orchard test_spares \
