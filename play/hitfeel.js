@@ -6,7 +6,7 @@
  const pieces=Array.from({length:96},()=>({end:0}));
  const images=new Map(),white=new WeakMap(),recent=[];
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
  canvas.className='killLayer';canvas.setAttribute('aria-hidden','true');
  const badge=document.createElement('b'),meter=document.createElement('div');
  badge.className='killBurst';meter.className='killMeter';
@@ -122,7 +122,10 @@
  function shake(now){
   if(impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
    lastShake=now;
-   $('field').animate([0,-2,1,0].map(x=>({transform:'translateX('+x+'px)'})),120);
+   // Shake the lane alone in dense mode. Moving the whole board forces
+   // expensive compositing of every card, control and translucent overlay.
+   const layer=owner?.enemies.length>=180?$('enemies'):$('field');
+   layer.animate([0,-2,1,0].map(x=>({transform:'translateX('+x+'px)'})),120);
   }
  }
  function paint(now){

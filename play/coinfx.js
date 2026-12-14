@@ -30,9 +30,12 @@
   const r=hud.getBoundingClientRect();if(!r.width)return;
   const tx=r.left+r.width/2,ty=r.top+r.height/2,field=document.getElementById('enemies').getBoundingClientRect();
   const n=origins.length||Math.min(6,Math.ceil(Math.log2(delta+1)));
+  // Batch the payout under load. Keep the actual first drop position
+  // and the full amount, but animate only one representative per group.
+  const dense=owner?.enemies.length>=180;
   let launched=0;
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const slot of pool){
-   if(launched>=n)break;
+   if(launched>=(dense?1:n))break;
    if(slot.busy)continue;
    const i=launched++,p=origins[i],sx=field.left+field.width*(p?.x??.5),sy=field.top+field.height*(p?.y??.45);
    const c=slot.el,bend=(Math.random()-.5)*74;
@@ -56,13 +59,14 @@
    a.onremove=()=>{if(!c.isConnected)slot.busy=false};
    a.onfinish=()=>{
     c.remove();slot.busy=false;
-    a.cancel();
+    a.oncancel=null;a.cancel();
     c.firstElementChild.getAnimations().forEach(anim=>anim.cancel());
     if(i%3===0)clink(n);
-    if(!i)hud.animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],240);
+    if(!i&&!dense)hud.animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],240);
    };
   }
   if(!launched)clink(n);
+  if(dense)return;
   const g=document.createElement('b');g.className='cfxGain';g.textContent='+'+(delta*K).toLocaleString('ko-KR')+'G';document.body.append(g);
   g.animate([{translate:(r.left)+'px '+(r.bottom+2)+'px',opacity:0,scale:'.7'},{offset:.2,opacity:1,scale:'1.1'},{offset:.75,opacity:1,scale:'1'},{translate:(r.left)+'px '+(r.bottom+16)+'px',opacity:0}],{duration:1100,fill:'both'}).onfinish=()=>g.remove();
  }

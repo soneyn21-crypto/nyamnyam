@@ -22,6 +22,11 @@ with sync_playwright() as pw:
         page.wait_for_function("()=>{syncEnemies(player.enemies);return crowdSize===120}")
         page.evaluate("""()=>{
           if(mobNodes.size||document.querySelectorAll('#enemies canvas').length!==1)throw Error('not batched');
+          player.enemies.shift();
+          const survivor=player.enemies[0];
+          survivor.hp=survivor.max/2;
+          batchEnemies(player.enemies);
+          if(crowdPool[0].enemy!==survivor||!crowdPool[0].flash)throw Error('lost flash after death');
           const field=$('field'),hits=Array.from({length:20},(_,i)=>({
             enemy:{uid:i,type:'normal'},x:10+i%4*23,y:34+Math.floor(i/4)*18,loss:i+1
           }));

@@ -258,7 +258,9 @@ function batchEnemies(list){
   if(slot.enemy!==e){
    slot.enemy=e;slot.uid=e.uid;slot.to=e.d;slot.time=null;
    slot.point=enemyPoints.get(e)||[0,0,24];enemyPoints.set(e,slot.point);
-   slot.flash=false;slot.hp=e.hp/e.max;slot.until=e.hp<e.max?player.time+.5:0;
+   // Removing an earlier enemy shifts the pool. Keep the last health
+   // sample on the enemy's render point so surviving AoE hits still flash.
+   slot.flash=false;slot.hp=slot.point.lastHP??1;slot.until=slot.point.barUntil??0;
   }
   if(e.hp/e.max<slot.hp){
    slot.until=player.time+1;
@@ -268,7 +270,8 @@ function batchEnemies(list){
    slot.from=slot.to;slot.to=e.d;slot.time=player.time;
   }
   slot.gait=gaitTable[e.type]?.[0]||'beast';
-  slot.img=img;slot.hp=e.hp/e.max;slot.child=e.type==='child';slot.fast=id==='fast';
+  slot.point.barUntil=slot.until;slot.point.lastHP=e.hp/e.max;
+  slot.img=img;slot.hp=slot.point.lastHP;slot.child=e.type==='child';slot.fast=id==='fast';
  }
  for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=null;
  return remaining;
