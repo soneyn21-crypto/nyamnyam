@@ -643,9 +643,8 @@ html body #grid .cell:nth-child(3n+2) .food>.piece{animation-delay:-1.3s}
 .stdCine .cineArt{width:min(42vh,256px);height:min(42vh,256px)}
 .stdCine.lv6 .cineArt{width:min(52vh,280px);height:min(52vh,280px)}
 .stdCine .cineArt .piece{scale:1!important;transform:none;animation:none!important}
-.stdCine .cineArt:has([style*="evo-r05"],[style*="evo-r03"],[style*="evo-food-r02"],[style*="evo-r06"]){width:min(34vh,170px);height:min(34vh,170px)}
+.stdCine .cineArt.smallSource{width:min(34vh,170px);height:min(34vh,170px)}
 .stdCine .cineArt img{image-rendering:auto}
-.stdCine .cineArt:has([style*="actor-"]){width:min(34vh,170px);height:min(34vh,170px)}
 /* 2026-12-13 대표: "다들 꾸물꾸물거리는 게 마음에 안 든다" — 늘었다 줄었다 하는 숨쉬기 움직임 제거. 대기 동작은 포즈 그림(Arena)으로 교체 예정 */
 html body #grid .cell .food>.piece{animation:none!important}
 /* 제목줄 우측 버튼(로키 교체 등) 누를 때 위아래로 튀는 현상: 가운데 정렬을 translate로 분리하고 눌림 변형 금지 */
