@@ -8,11 +8,11 @@
  const EVOLUTIONS=['steak','pudding','salmonGrill','riceBowl','friedEgg','onionRoast',
   'seaweedRoll','curryStew','roastCarrot','grilledFish','grilledTteok','tomatoSoup'];
  const ATT=[
-  {key:'me',t:20,label:'장바구니 팩'},
-  {key:'mom',m:10,label:'엄마 팩'},
+  {key:'me',t:20,label:collectionLab.slots.me.name},
+  {key:'mom',m:10,label:collectionLab.slots.mom.name},
   {key:'me',form:4,foil:'SR',t:30,label:'★4 확정팩'},
-  {key:'dad',t:50,label:'아빠 팩'},
-  {key:'visit',t:40,label:'주간 손님 팩'},
+  {key:'dad',t:50,label:collectionLab.slots.dad.name},
+  {key:'visit',t:40,label:collectionLab.slots.visit.name},
   {key:'mom',foil:'SR',m:20,label:'SSR 확정팩'},
   {key:'visit',form:6,foil:'UR',t:100,m:40,label:'★6 요리몬 선택권',choose:true}
  ];
@@ -193,8 +193,8 @@
  }
  function prize(n){
   if(n%10===0)return {label:'★6 요리몬',form:6,icon:'cards'};
-  if(n%5===0)return {label:'주간 손님 팩',key:'visit',icon:'ticket'};
-  if(n%3===0)return {label:'엄마 팩',key:'mom',icon:'ticket'};
+  if(n%5===0)return {label:collectionLab.slots.visit.name,key:'visit',icon:'ticket'};
+  if(n%3===0)return {label:collectionLab.slots.mom.name,key:'mom',icon:'ticket'};
   return {label:'500G',gold:500,icon:'coin'};
  }
  window.batchConfirm=(title,total,lines,hint='',action='모두 받기')=>new Promise(resolve=>{

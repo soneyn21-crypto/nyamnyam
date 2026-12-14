@@ -28,14 +28,30 @@ def check(browser, width, height):
       return packs.length===4 && new Set(packs.map(n=>n.offsetTop)).size===1 &&
        packs.every(n=>n.getBoundingClientRect().bottom<=innerHeight);
     }""")
+    assert page.locator('.guestRibbon').inner_text() == '주간 한정'
     page.locator(".packDetails").last.click()
+    assert page.evaluate("Object.values(collectionLab.slots).map(s=>s.name)") == [
+        '당근 기사단', '홍염의 용왕', '철판의 투사', '황혼의 주문']
+    assert page.evaluate("""()=>{
+      let now=2971*604800000;
+      const lab=collectionCore([7,13,8,9,12].map(i=>({id:'test'+i,need:[i]})),()=>0,()=>now);
+      const stale=lab.quote('visit');
+      for(const ingredient of [13,8,9,12,7,13]){
+        const rows=lab.odds('visit');
+        if(lab.slots.visit.likes[0]!==ingredient||rows.reduce((n,p)=>n+p.ppm,0)!==1000000)return false;
+        const featured=rows.find(p=>p.id==='test'+ingredient);
+        if(!rows.every(p=>p===featured||Math.abs(featured.ppm-2*p.ppm)<=2))return false;
+        now+=604800000;
+      }
+      return lab.draw(stale.id)===null&&lab.state.tokens===120;
+    }""")
     first = page.locator(".weeklyGuest>b").inner_text()
     odds = page.evaluate("collectionLab.odds('visit')")
     page.clock.set_fixed_time(page.evaluate("Date.now()/1000+604800"))
     page.locator(".labNav button").first.click()
     page.locator(".packDetails").last.click()
     assert first != page.locator(".weeklyGuest>b").inner_text()
-    assert odds == page.evaluate("collectionLab.odds('visit')")
+    assert odds != page.evaluate("collectionLab.odds('visit')")
     assert page.locator(".collectionBody").evaluate("e=>e.scrollHeight<=e.clientHeight+1")
     page.locator(".labNav button").first.click()
     page.evaluate("stdFoil.state.pity=59")

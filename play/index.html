@@ -1823,13 +1823,21 @@ function cardAvailable(r){
 function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availableCard=()=>true){
  const list=recipes.filter(r=>r&&typeof r.id==="string"&&Array.isArray(r.need)),pool=new Map(list.map(r=>[r.id,r]));
  const state={tokens:120,cards:{},levels:{},pity:0,mileage:0,history:[],owned:{},receipts:[],equipped:{},usedFree:false,trialGrowth:false,passClaims:{},rev:0,deck:[],deckStyle:'balanced'};
- const slots={me:{name:"내 장바구니",cost:5,high:false,likes:[],scene:"직접 장을 보고 왔어요!"},mom:{name:"엄마",cost:12,high:true,likes:[3,4,5],scene:"마트 다녀왔어! 오늘은 뭐가 나왔을까?"},dad:{name:"아빠",cost:12,high:true,likes:[0,1,2,6],scene:"이것도 맛있어 보이더라!"},visit:{name:"방문 친척",cost:12,high:true,likes:[13],scene:"놀러 오는 길에 장을 봐 왔어!"}};
  const week=()=>Math.floor(clock()/604800000);let quoteSeq=0;const pending=new Map(),matches=new WeakSet();
+ // Keep curry powder in launch week 2971. Reuse the existing quote expiry boundary.
+ const rotation=[7,13,8,9,12];
+ const weeklyIngredient=w=>rotation[w%rotation.length];
+ const slots={
+  me:{name:"당근 기사단",cost:5,high:false,likes:[],scene:"기사단이 출정합니다!"},
+  mom:{name:"홍염의 용왕",cost:12,high:true,likes:[3,4,5],scene:"홍염의 용왕이 깨어납니다!"},
+  dad:{name:"철판의 투사",cost:12,high:true,likes:[0,1,2,6],scene:"불꽃 속에서 투사가 등장합니다!"},
+  visit:{name:"황혼의 주문",cost:12,high:true,get likes(){return [weeklyIngredient(week())]},scene:"황혼의 주문이 펼쳐집니다!"}
+ };
  const tier=r=>r.highGrade?2:r.season?(r.hidden||r.need.length===5?2:r.need.length>=3?1:0):r.need.some(i=>i===16||i===17)?2:r.need.some(i=>i===2||i===15)?1:0;
- function odds(key){const eligibleCards=list.filter(availableCard);const slot=slots[key];if(!slot)return [];let weights=slot.high?[55,30,15]:[85,12,3];if(slot.high&&state.pity>=9)weights=[0,0,100];const available=[0,1,2].filter(t=>eligibleCards.some(r=>tier(r)===t));if(!available.includes(2)&&state.pity>=9&&slot.high)weights=[0,100,0];let raw=[];for(const t of available){const group=eligibleCards.filter(r=>tier(r)===t),w=group.map(r=>slot.high&&r.need.some(i=>slot.likes.includes(i))?2:1),sum=w.reduce((a,b)=>a+b,0);group.forEach((r,i)=>raw.push({id:r.id,weight:weights[t]*w[i]/sum}))}const total=raw.reduce((a,b)=>a+b.weight,0);if(!total)return [];let used=0;const out=raw.map(x=>{let exact=x.weight/total*1000000;let ppm=Math.floor(exact);used+=ppm;return {id:x.id,ppm,rem:exact-ppm}});out.sort((a,b)=>b.rem-a.rem||a.id.localeCompare(b.id));for(let i=0;i<1000000-used;i++)out[i].ppm++;return out.map(({id,ppm})=>({id,ppm})).sort((a,b)=>a.id.localeCompare(b.id))}
- function quote(key){const slot=slots[key];if(!slot)return null;const q={id:++quoteSeq,key,rev:state.rev,week:week(),cost:slot.cost,pool:odds(key)};pending.clear();pending.set(q.id,q);return {...q,pool:q.pool.map(x=>({...x}))}}
+ function odds(key,period=week()){const eligibleCards=list.filter(availableCard);const slot=slots[key];if(!slot)return [];const likes=key==="visit"?[weeklyIngredient(period)]:slot.likes;let weights=slot.high?[55,30,15]:[85,12,3];if(slot.high&&state.pity>=9)weights=[0,0,100];const available=[0,1,2].filter(t=>eligibleCards.some(r=>tier(r)===t));if(!available.includes(2)&&state.pity>=9&&slot.high)weights=[0,100,0];let raw=[];for(const t of available){const group=eligibleCards.filter(r=>tier(r)===t),w=group.map(r=>slot.high&&r.need.some(i=>likes.includes(i))?2:1),sum=w.reduce((a,b)=>a+b,0);group.forEach((r,i)=>raw.push({id:r.id,weight:weights[t]*w[i]/sum}))}const total=raw.reduce((a,b)=>a+b.weight,0);if(!total)return [];let used=0;const out=raw.map(x=>{let exact=x.weight/total*1000000;let ppm=Math.floor(exact);used+=ppm;return {id:x.id,ppm,rem:exact-ppm}});out.sort((a,b)=>b.rem-a.rem||a.id.localeCompare(b.id));for(let i=0;i<1000000-used;i++)out[i].ppm++;return out.map(({id,ppm})=>({id,ppm})).sort((a,b)=>a.id.localeCompare(b.id))}
+ function quote(key){const slot=slots[key];if(!slot)return null;const period=week(),q={id:++quoteSeq,key,rev:state.rev,week:period,cost:slot.cost,pool:odds(key,period)};pending.clear();pending.set(q.id,q);return {...q,pool:q.pool.map(x=>({...x}))}}
  function grant(id){state.cards[id]=(state.cards[id]||0)+1}
- function draw(id){const q=pending.get(id);pending.delete(id);if(!q||q.rev!==state.rev||(q.key==="visit"&&q.week!==week())||state.tokens<q.cost||!q.pool.length)return null;let n=Math.floor(random()*1000000),p=q.pool.find(x=>(n-=x.ppm)<0);if(!p||!pool.has(p.id))return null;const r=pool.get(p.id);state.tokens-=q.cost;grant(r.id);if(slots[q.key].high){state.pity=tier(r)===2?0:Math.min(9,state.pity+1);state.mileage++}state.rev++;const scene=slots[q.key].high&&!r.need.some(i=>slots[q.key].likes.includes(i))?"오늘은 평소랑 다른 걸 골랐어!":slots[q.key].scene;const receipt={id:r.id,name:r.name,key:q.key,scene,duplicate:state.cards[r.id]>1,rev:state.rev,time:clock(),cost:q.cost,ppm:p.ppm,balance:state.tokens};state.history.unshift(receipt);state.history=state.history.slice(0,100);return receipt}
+ function draw(id){const q=pending.get(id);pending.delete(id);if(!q||q.rev!==state.rev||(q.key==="visit"&&q.week!==week())||state.tokens<q.cost||!q.pool.length)return null;let n=Math.floor(random()*1000000),p=q.pool.find(x=>(n-=x.ppm)<0);if(!p||!pool.has(p.id))return null;const r=pool.get(p.id);state.tokens-=q.cost;grant(r.id);if(slots[q.key].high){state.pity=tier(r)===2?0:Math.min(9,state.pity+1);state.mileage++}state.rev++;const scene=slots[q.key].high&&!r.need.some(i=>slots[q.key].likes.includes(i))?"새로운 동료가 등장합니다!":slots[q.key].scene;const receipt={id:r.id,name:r.name,key:q.key,scene,duplicate:state.cards[r.id]>1,rev:state.rev,time:clock(),cost:q.cost,ppm:p.ppm,balance:state.tokens};state.history.unshift(receipt);state.history=state.history.slice(0,100);return receipt}
  // Multi-draw consumes a fresh quote per draw so the pity counter and exact odds update every time.
  function drawMany(id,count){
   const q=pending.get(id);
@@ -1890,7 +1898,7 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
  ["event","한정 이벤트","행사 기간에만 만나는 특별 선물이에요.",false]
  ].map(([id,name,desc,mock])=>({id,name,desc,mock}));
  function mockBuy(id){const p=catalog.find(x=>x.id===id);if(!p?.mock||state.owned[id])return false;state.owned[id]=true;state.receipts.unshift({id,type:"무결제 체험",time:clock()});state.rev++;return true}
- return {state,slots,list,odds,quote,draw,drawMany,cardProgress,upgrade,exchange,spareCost,acceptsCopy,tradeSpare,free,matchReward,catalog,mockBuy,levelBoost:id=>1+.02*(state.levels[id]||0)}
+ return {state,slots,list,weeklyIngredient,odds,quote,draw,drawMany,cardProgress,upgrade,exchange,spareCost,acceptsCopy,tradeSpare,free,matchReward,catalog,mockBuy,levelBoost:id=>1+.02*(state.levels[id]||0)}
 }
 
 const COLLECTION_SAVE_KEY='nyamnyam.play.collection.v1';
@@ -5712,22 +5720,23 @@ function guideDetail(){
  }
  return '';
 }
-// Same epoch as collectionCore.quote. Guest picks only feature cards from the existing pool.
-const weekMs=604800000, guests=['이모','삼촌','할머니','사촌형','고모'];
+// Same epoch as collectionCore.quote.
+const weekMs=604800000;
 let visitTimer,cardObserver;
 d.addEventListener('close',()=>{clearTimeout(visitTimer);cardObserver?.disconnect()});
 function visitor(now=Date.now()){
  const week=Math.floor(now/weekMs), hours=Math.ceil(((week+1)*weekMs-now)/3600000);
- return {week,name:guests[week%guests.length],left:(hours>=24?Math.floor(hours/24)+'일 ':'')+hours%24+'시간'};
+ return {week,left:(hours>=24?Math.floor(hours/24)+'일 ':'')+hours%24+'시간'};
 }
 function packStars(key,slot,week){
  const candidates=collectionLab.odds(key).filter(p=>p.ppm).map(p=>recipeById(p.id));
- const liked=candidates.filter(r=>r.need.some(i=>slot.likes.includes(i)));
- const pool=liked.length?liked:candidates;
- pool.sort((a,b)=>collectionLab.cardProgress(b.id).tier-collectionLab.cardProgress(a.id).tier||a.id.localeCompare(b.id));
- if(!pool.length)return [];
- const i=key==='visit'?week%pool.length:0;
- return [pool[i],pool[(i+1)%pool.length]];
+ candidates.sort((a,b)=>collectionLab.cardProgress(b.id).tier-collectionLab.cardProgress(a.id).tier||a.id.localeCompare(b.id));
+ if(key!=='visit')return [candidates.find(r=>r.need.some(i=>slot.likes.includes(i)))||candidates[0]];
+ return [week,week+1].map(w=>{
+  const ingredient=collectionLab.weeklyIngredient(w);
+  const pool=candidates.filter(r=>r.need.includes(ingredient));
+  return pool.length?pool[w%pool.length]:null;
+ });
 }
 const covers=new Map();
 function applyCover(pack){
@@ -5756,10 +5765,10 @@ function shelf(){
   const box=el('section');box.className='packSlot';box.dataset.key=key;
   const odds=btn('',()=>{selected=key;quote=collectionLab.quote(key);lastDraw=[];redraw()});
   odds.className='packDetails';odds.setAttribute('aria-label',s.name+' 확률 보기');
-  odds.append(wrapper(key,star),el('b',s.name+(visit?' · '+guest.name:'')+'  ›'));
-  const info=el('span',visit?'카레 픽업 · '+guest.left:({me:'기본 팩 · 확률 보기',mom:'당근·양파·토마토 UP',dad:'쌀·달걀·소고기·밀가루 UP'})[key]);
+  odds.append(wrapper(key,star),el('b',s.name+'  ›'));
+  const info=el('span',visit?M[s.likes[0]][0]+' UP · '+guest.left:({me:'기본 팩 · 확률 보기',mom:'당근·양파·토마토 UP',dad:'쌀·달걀·소고기·밀가루 UP'})[key]);
   if(visit){
-   const ribbon=el('span','이번 주 손님');ribbon.className='guestRibbon';odds.append(ribbon);
+   const ribbon=el('span','주간 한정');ribbon.className='guestRibbon';odds.append(ribbon);
    if(next){const peek=el('span','다음 주');peek.className='nextGuest';peek.append(portrait(next));odds.append(peek)}
   }
   odds.append(info);
@@ -5989,7 +5998,7 @@ if(firstGuideCollection&&guideSteps[screen]){
 if(screen==='shop'&&lastDraw.length){
  const result=el('section');result.className='drawResult';result.setAttribute('aria-label','요리몬 획득 결과');
  const first=lastDraw.filter(x=>!x.duplicate).length;
- result.append(el('h3',lastDraw.length+'장 획득 · 신규 '+first+'장'));
+ result.append(el('h3',collectionLab.slots[selected].name+' · '+lastDraw.length+'장 획득 · 신규 '+first+'장'));
  const grid=el('div');grid.className='resultTiles';
  for(const receipt of lastDraw){
   const r=recipeById(receipt.id);
@@ -6002,21 +6011,21 @@ if(screen==='shop'&&!lastDraw.length){
  if(!quote)d.append(shelf());
  if(!quote||selected==='visit')visitTimer=setTimeout(()=>{
   if(!d.open)return;
-  if(quote&&quote.week!==visitor().week){quote=null;notice='이번 주 손님이 바뀌었어요.'}
+  if(quote&&quote.week!==visitor().week){quote=null;notice='주간 픽업 재료가 바뀌었어요.'}
   redraw();
  },3600000-Date.now()%3600000+20);
  if(firstGuideCollection&&!collectionLab.state.usedFree&&!quote)d.append(btn('무료 체험 토큰 받기',()=>{notice=collectionLab.free()?'20개 지급':'이미 받았습니다.';quote=null;redraw()}));
  if(quote&&selected==='visit'){
   const guest=visitor(),slot=collectionLab.slots.visit,[star,next]=packStars('visit',slot,guest.week);
   const feature=el('section');feature.className='weeklyGuest';
-  feature.append(wrapper('visit',star),el('b','이번 주 손님 · '+guest.name),el('span',guest.left+' 남음'));
+  feature.append(wrapper('visit',star),el('b','주간 한정 · '+M[slot.likes[0]][0]),el('span',guest.left+' 남음'));
   if(star){
    const pick=faceFor(star,window.stdFoil.best(star.id));
    pick.querySelector('b').textContent='픽업';
    feature.append(pick);
   }
   feature.append(el('span',M[slot.likes[0]][0]+' 포함 시 같은 재료 등급 내 가중치 ×2'));
-  if(next){const peek=el('span','다음 주 · '+guests[(guest.week+1)%guests.length]);peek.className='nextGuest';peek.append(portrait(next));feature.append(peek)}
+  if(next){const peek=el('span','다음 주 · '+M[collectionLab.weeklyIngredient(guest.week+1)][0]);peek.className='nextGuest';peek.append(portrait(next));feature.append(peek)}
   d.append(feature);
  }
  if(quote){const summary=el('div');summary.className='drawRateSummary';const tiers=[0,0,0];for(const p of quote.pool){const r=collectionLab.cardProgress(p.id);if(r)tiers[r.tier]+=p.ppm}for(const [i,n] of tiers.entries()){const item=el('div');item.dataset.tier=String(i);item.append(el('small',tierNames[i]),el('strong',(n/10000).toFixed(2)+'%'));summary.append(item)}
