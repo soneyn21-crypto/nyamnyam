@@ -168,7 +168,7 @@
      cell.append(packFor(reward.key),node('b','',reward.label));
     }
     cell.append(node('small','',rewardText({t:reward.t,m:reward.m})));
-    grid.append(cell);
+    window.itemMark?.(cell,'once');grid.append(cell);
    });
    const remaining=7-day;
    note.textContent=complete?'7일 출석 완료! 내일부터 새 후보가 찾아와요.':

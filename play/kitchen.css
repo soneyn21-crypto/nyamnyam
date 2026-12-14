@@ -676,3 +676,80 @@
  #collectionLab .forgeDetail .forgeAction{background:linear-gradient(#ffe899,#f1ac44)!important;color:#351929!important;font-size:clamp(15px,3.1dvh,23px)!important;min-height:clamp(34px,8dvh,56px)!important}
  @media(max-width:760px){#collectionLab .forge aside>b{display:none}#collectionLab .forge .cardTiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 }
+@layer cardShop{
+ [data-usage]{position:relative}
+ .itemEdge{position:absolute!important;inset:1px!important;pointer-events:none!important;z-index:4;box-sizing:border-box;border:1px solid #ff8848;border-radius:12px;color:white}
+ [data-usage=equip]>.itemEdge{border:3px ridge #80ceff;border-radius:2px}
+ [data-usage=permanent]>.itemEdge{border:3px double #ffc558;border-radius:6px}
+ .itemEdge .useBadge{position:absolute!important;inset:0 auto auto 0!important;display:flex!important;align-items:center;gap:2px;background:#ad3409!important;border-radius:3px 3px 6px 3px;padding:2px 4px!important;color:#fff!important;font:normal clamp(10px,1.26vw,14px)/1.12 Kitchen,sans-serif!important;white-space:nowrap;text-shadow:none!important}
+ .useBadge svg{height:1em;width:1em}
+ [data-usage=equip]>.itemEdge .useBadge{background:#1456a1!important}
+ [data-usage=permanent]>.itemEdge .useBadge{background:#ffce53!important;color:#432000!important}
+ #heroOpen[data-patron]{outline:2px double #ffcb58!important;outline-offset:-3px}
+ #heroOpen[data-patron]::after{content:attr(data-patron);position:absolute;right:1px;top:0;background:#422552;color:#ffe08b;font:11px Kitchen;padding:2px}
+ dialog.rewardShow[open]{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:1.5dvh!important;box-sizing:border-box;display:flex!important;flex-flow:column;gap:2dvh;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse,#85522f,#160e25ed 65%)!important;color:#ffe4ac!important;border:0!important;font:clamp(13px,3.6dvh,24px) Kitchen;text-align:center}
+ dialog.rewardShow[data-tier="3"]{background:repeating-conic-gradient(#ffd38417 0 5deg,transparent 6deg 14deg),radial-gradient(ellipse,#f4bb58,#532566 48%,#180d2a 87%)!important}
+ .rewardShow header{align-self:flex-end;background:#231537;border:1px solid gold;border-radius:2em;padding:.26em .85em}
+ .rewardLine{height:43dvh;display:flex;gap:2vw;justify-content:center}
+ .rewardLine .recipeCard,.rewardTicket{width:min(29dvh,26vw);max-width:none}
+ .rewardTicket{display:grid;place-items:center;word-break:keep-all;padding:4px;box-sizing:border-box;border-radius:9px;background:linear-gradient(132deg,#432853,#764289,#221d3b);box-shadow:0 0 25px #fbb64e88}
+ .rewardTicket:before{content:'✦';color:#ffe6a8;font-size:10dvh;margin-top:4dvh}
+ [data-tier="3"] .rewardTicket{background:linear-gradient(135deg,#953666,#374197,#289089,#813a92)}
+ .rewardShow>strong{background:linear-gradient(95deg,transparent,#a52b42 15% 85%,transparent);color:#ffe09e!important;padding:1dvh 9vw;font:normal clamp(14px,4.3dvh,30px) Kitchen}
+ .rewardCoin{position:absolute;top:50%;left:50%;background:gold;border-radius:50%;width:9px;height:9px;box-shadow:0 0 10px #ffe598}
+ .rewardCoin:nth-child(even){background:#96ecff;border-radius:1px;rotate:0deg}
+ .rewardShow button{background:transparent!important;color:white!important;border:none!important;min-height:30px!important}
+}
+@layer cardShop{
+ .recipeCard>.itemEdge{top:22%!important;bottom:21%!important;border-width:0 0 0 2px}
+ .recipeCard>.itemEdge .useBadge{font-size:min(9cqw,12px)!important;padding:1px 2px!important}
+ .recipeCard>b{left:auto;right:2%;font-size:min(10cqw,8cqh,21px)!important}
+ .recipeCard>u{top:auto;bottom:22%;font-size:min(12cqw,18px)!important}
+ .rewardMail>div[data-usage],#heroPanel button[data-usage]{padding-top:21px!important}
+ #collectionLab .packDetails .nextGuest{position:absolute;right:0;bottom:25%;background:#1d1a33;font-size:11px;border-radius:6px}
+ #collectionLab .packDetails>span:last-child{font:clamp(10px,1.6vw,17px) Kitchen!important;white-space:nowrap}
+ #collectionLab .packDetails{position:relative!important;justify-content:flex-end!important}
+ #collectionLab .packDetails .booster{height:min(34vw,calc(100% - 13dvh - 5px))!important}
+ #collectionLab .bannerDraws{gap:.5vw!important}
+ #collectionLab .bannerDraws button{position:relative;display:flex!important;gap:.34vw!important;align-items:center!important;justify-content:center!important;min-width:0!important;border-radius:6px!important;padding:2px!important;height:clamp(39px,8dvh,55px)!important}
+ #collectionLab .bannerDraws button b{font:clamp(12px,1.8vw,20px) Kitchen!important}
+ #collectionLab .bannerDraws .tokenCost{display:inline-flex!important;gap:2px!important;align-items:center!important;padding:0!important;font:clamp(11px,1.6vw,18px) Kitchen!important}
+ #collectionLab .drawExtra{position:absolute;top:-7px;right:0;background:#ac2533;color:white!important;transform:rotate(-4deg);border-radius:3px;padding:1px 3px;font:clamp(9px,1.2vw,13px) Kitchen!important}
+ #collectionLab .packSlot{gap:2.6dvh}
+ #collectionLab .packShelf{min-height:0}
+}
+@layer cardShop{
+ #store .stdCard .stdBadge{inset:4px 4px auto auto!important;z-index:5!important;white-space:nowrap;padding:2px 5px!important;font:clamp(10px,1.2vw,14px) Kitchen!important}
+ #store .stdBadge:is(.bonus,.sale){transform:rotate(6deg);background:#bd222f!important;color:#fff5a6!important;font-size:clamp(14px,1.7vw,22px)!important;border:2px solid #ffde78;border-radius:50%;padding:5px!important}
+ #store .stdCard:is(.stdBanner,.stdPinFree)::before{display:none!important}
+ #store .stdCard .stdWhy,#store .stdCard .stdName,.stdRoom :is(.srName,.srDetail),#shopDetail :is(p,h2,small){display:block!important;white-space:normal!important;overflow:visible!important;height:auto!important;max-height:none!important;line-height:1.25!important;overflow-wrap:anywhere;word-break:keep-all;text-overflow:clip!important}
+ #store .stdRoom{overflow-y:auto!important;min-height:0!important}
+ #store .stdRoom>*{flex:none!important}
+ #store .stdRoom .srStage{height:clamp(74px,26dvh,186px)!important}
+ #shopDetail[open],#buySheet[open]{max-height:94dvh!important;overflow-y:auto!important}
+ #shopDetail[open]{display:flex!important;flex-direction:column!important;gap:6px!important;align-items:stretch!important;padding:10px!important}
+ #shopDetail>*{flex:none!important;margin:0 auto!important;max-width:100%!important}
+ #buySheet small{white-space:normal!important;overflow:visible!important;height:auto!important;max-height:none!important}
+ .goodsList{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin:5px 0;font:13px Kitchen}
+ .goodsList del,.stdWhy del{color:#948d89}
+ .goodsPart{display:flex;align-items:center;padding:18px 7px 4px;gap:4px;max-width:100%;background:#fff3d8;color:#382031;font:12px Kitchen}
+ .goodsPart>span:first-child{display:grid;place-items:center;width:22px;height:22px;overflow:hidden}
+ .goodsPart>span:first-child>*{width:22px!important;height:22px!important;object-fit:contain}
+ .goodsPart .useBadge{font-size:10px!important}
+}
+@layer cardShop{
+ .inventory[open],.passBook[open]{background:#1c2036!important;color:#ffe6ad!important;border:2px solid #b48d60!important;border-radius:12px!important;width:min(94vw,1050px)!important;max-height:94dvh!important;box-sizing:border-box;padding:9px!important;overflow:auto!important;font:clamp(13px,2.8dvh,19px) Kitchen}
+ :is(.inventory,.passBook) header{display:flex;gap:5px;align-items:center;position:sticky;top:0;z-index:6;background:#1c2036;padding-bottom:6px}
+ :is(.inventory,.passBook) header button:last-child{margin-left:auto}
+ :is(.inventory,.passBook) button{background:#373854!important;color:white!important;border:1px solid #716b8d!important;border-radius:6px!important;min-height:38px!important;font:inherit!important;padding:4px 10px!important}
+ :is(.inventory,.passBook) :is([aria-pressed=true],button.claimPass:enabled){background:#ffe094!important;color:#391f19!important}
+ .inventory section{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
+ .inventory .bagCell{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:98px!important;text-align:center;padding:21px 6px 6px!important;background:#39304b;color:white;word-break:keep-all}
+ .bagCell>img,.bagCell>.stdGuideArt{width:42px!important;height:42px!important;object-fit:contain}
+ .bagCell>b{position:absolute;right:7px;top:4px;color:#ffdc74}
+ .rewardCell .useBadge{font-size:10px!important}
+ .rewardCell>.itemEdge{top:19%!important;border:0}
+ .weekPrize>.itemEdge{top:23%!important}
+ .prizeFan .itemEdge{display:none}
+ @media(max-width:680px){#store .sheetHead h2{display:none!important}#store .sheetHead{gap:3px!important}#store .sheetHead .stdWallet{flex:1;min-width:0}}
+}

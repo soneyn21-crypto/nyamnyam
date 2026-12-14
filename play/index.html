@@ -1776,7 +1776,23 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
  function matchReward(owner,outcome){if(!owner||typeof owner!=="object"||matches.has(owner)||!["live","won","lost"].includes(owner.status)||owner.time<30||owner.cooks<1)return false;const result=outcome==="win"||outcome==="loss"?outcome:outcome==="draw"||outcome===undefined?({won:"win",lost:"loss"})[owner.status]:null;if(!result)return false;matches.add(owner);state.tokens+=result==="win"?Math.round(12*(typeof stageReward==="function"?stageReward(owner):1)):5;state.rev++;return true}
  function free(){if(state.usedFree)return false;state.usedFree=true;state.tokens+=20;state.rev++;return true}
  const catalog=[
- ["diamonds","다이아 충전","권리 원장/결제 연동 필요",false],["starter","첫 구매·시작 패키지","확정 외형·프로필",true],["growth","성장 응원 상자","성장 기념 외형",true],["honey","꿀단지 30일","기간별 판외 혜택",false],["pass","시즌 패스","무료·유료 트랙/소급 지급 필요",false],["unitSkin","요리몬·신수 스킨","기존 승인 에셋 필요",false],["mapSkin","시장·레스토랑·포장마차 맵","기존 승인 에셋 필요",false],["damageSkin","데미지 스킨","실제 피해 수치 불변",false],["basketSkin","바구니·주방 스킨","기존 승인 에셋 필요",false],["rankSkin","족보·합성 연출","판정 불변",false],["mythic","신화급·국가별 컬렉션","확정 레시피 동봉 후보",false],["adfree","광고 제거","현재 광고 없음",false],["speed","3배속 공유 편의","기존 무료 1·2배속 보호",false],["preset","프리셋 편의","기존 무료 기능 보호",false],["vip","냠냠 단골","전투력 0",false],["gift","친구 선물","서버/수령/환불 필요",false],["event","한정 이벤트","복각·보유 보호",false]
+ ["diamonds","다이아 충전","다이아로 스킨과 아이템을 살 수 있어요.",false],
+ ["starter","시작 패키지","골드 5,000과 토큰 20개, 비상 냄비 2개가 들어 있어요.",true],
+ ["growth","성장 응원 상자","가방에 성장 기념 배지 1개를 간직해요. 능력치는 그대로예요.",true],
+ ["honey","꿀단지 30일","첫날 보상과 30일간의 출석 선물을 확인하세요.",false],
+ ["pass","시즌 패스","미션을 완료하고 단계별로 카드팩과 골드를 받아요.",false],
+ ["unitSkin","요리몬 스킨","요리몬의 모습을 바꿔요. 공격력은 그대로예요.",false],
+ ["mapSkin","시장·레스토랑·포장마차","전투 배경을 원하는 가게로 바꿔요.",false],
+ ["damageSkin","데미지 스킨","피해 숫자의 글씨와 색을 바꿔요.",false],
+ ["basketSkin","바구니·주방 스킨","재료 바구니와 주방을 꾸며요.",false],
+ ["rankSkin","족보·합성 연출","족보 완성 및 합성 효과를 바꿔요.",false],
+ ["mythic","세계 요리 컬렉션","나라별 요리몬을 테마로 한 외형 세트예요.",false],
+ ["adfree","광고 제거","지금은 광고 없이 플레이할 수 있어요.",false],
+ ["speed","전투 3배속","솔로 전투를 세 배 빠르게 진행해요.",false],
+ ["preset","프리셋","자주 쓰는 설정을 저장하고 불러와요.",false],
+ ["vip","냠냠 단골","프로필에 단골 표시를 달아요.",false],
+ ["gift","친구 선물","친구에게 선물할 수 있는 꾸러미예요.",false],
+ ["event","한정 이벤트","행사 기간에만 만나는 특별 선물이에요.",false]
  ].map(([id,name,desc,mock])=>({id,name,desc,mock}));
  function mockBuy(id){const p=catalog.find(x=>x.id===id);if(!p?.mock||state.owned[id])return false;state.owned[id]=true;state.receipts.unshift({id,type:"무결제 체험",time:clock()});state.rev++;return true}
  return {state,slots,list,odds,quote,draw,drawMany,cardProgress,upgrade,exchange,spareCost,acceptsCopy,tradeSpare,free,matchReward,catalog,mockBuy,levelBoost:id=>1+.02*(state.levels[id]||0)}
@@ -3279,7 +3295,7 @@ function paintJokerEffects(s){
  tag(s.interestEnd,'◎ 이자');
  tag(s.huntEnd||s.rewardEnd,'⊙ '+(s.killGold||0)*100+'/1200G');
  if(s.reserve)tags.push('▤ +1,000G 다음 웨이브');
- if(s.board.some(u=>u?.jokerBonus))tags.push('✦ 영구 강화');
+ if(s.board.some(u=>u?.jokerBonus))tags.push('✦ 이번 판 강화');
  const text=tags.join('  ·  ');
  if(hud.textContent!==text){hud.textContent=text;hud.title=text}
 }
@@ -3329,7 +3345,7 @@ cards.forEach((card,i)=>{
   span.textContent=line;return span;
  }));
  card.title=detail;
- card.setAttribute('aria-description',detail);
+ card.setAttribute('aria-description',detail);window.itemMark?.(card,'once','이번 판');
  card.removeAttribute('aria-pressed');
  const preview=()=>{if(valid()&&armed&&!committed)intro.textContent=detail};
  card.onfocus=card.onpointerenter=preview;
@@ -5120,7 +5136,7 @@ function renderPicker(){
  d.append(grid,el('small','선택하면 상세 정보로 돌아갑니다. 영입 및 출전은 상세 화면에서 결정합니다.'));
 }
 
-function redraw(){d.replaceChildren();d.classList.toggle('heroPicking',picker);d.dataset.heroTab=tab;d.scrollTop=0;if(picker){renderPicker();return}const head=el('header');head.append(el('h2','영웅 정보'),button('플레이어 외형',()=>chefAvatar.open()),button('닫기',()=>d.close()));d.append(head);const guideHint=el('small',({job:'영웅마다 고유 기술이 달라요. 보유 영웅을 선택해 출전!',equip:'장비를 선택해 영웅 강화!',stat:'능력치를 확인하고 성장 방향 선택!',pet:'펫 외형을 확인해요.',mount:'탈것 외형을 확인해요.',wing:'날개 외형을 확인해요.'})[tab]||'');guideHint.className='featureGuideHint';d.append(guideHint);const layout=el('div');layout.className='heroLayout';const left=el('nav');for(const [id,t] of [['job','영웅'],['equip','장비'],['stat','능력치'],['pet','펫'],['mount','탈것'],['wing','날개']]){const b=decorate(button(t,()=>{tab=id;redraw()}),id);b.setAttribute('aria-pressed',String(tab===id));left.append(b)}const center=el('section');center.className='heroPortrait';const name=roles[job.value]||roles.none,L=heroGrowth.level(),owned=heroRoster.has(job.value),st=effectiveHeroStats(job.value,owned&&heroGrowth.st.enabled,RECIPE_LAB,heroGrowth.stats());center.append(el('strong',name[0]+(job.value==='none'?'':' · Lv.'+L)),el('small',job.value==='none'?'전투 영웅 미지정':L===10?'최대 레벨':('다음 레벨까지 '+(60-heroGrowth.st.xp%60)+' XP')),el('small',job.value==='none'?'영웅 미선택':!owned?'미보유 · 영입 가능':active.value===job.value?'다음 전투 출전 지정':'보유 중 · 출전 가능'));const meter=el('progress');meter.max=60;meter.value=L===10?60:heroGrowth.st.xp%60;meter.setAttribute('aria-label','다음 레벨 경험치');meter.style.visibility=job.value==='none'?'hidden':'visible';center.append(meter);if(typeof heroGradeBlock==='function'&&job.value!=='none')center.append(heroGradeBlock(job.value,owned,L,redraw));const equips=el('div');equips.className='heroEquipGrid';for(const slot of ['head','body','feet','neck','ring','weapon']){const label=heroGrowth.slots.find(v=>v[0]===slot)[1];const item=heroGrowth.items.find(i=>i.id===heroGrowth.st.equipped[slot]);const b=decorate(button('',()=>{tab='equip';openGear.clear();openGear.add(slot);requestedGear=slot;redraw()}),slot);b.append(el('strong',label),el('small',item?.name||'미장착'));b.disabled=!owned||job.value==='none';b.setAttribute('aria-label',label+' 장비 · '+(item?.name||'미장착'));equips.append(b)}const stageBox=el('div');stageBox.className='heroStage';
+function redraw(){d.replaceChildren();d.classList.toggle('heroPicking',picker);d.dataset.heroTab=tab;d.scrollTop=0;if(picker){renderPicker();return}const head=el('header');head.append(el('h2','영웅 정보'),button('플레이어 외형',()=>chefAvatar.open()),button('닫기',()=>d.close()));d.append(head);const guideHint=el('small',({job:'영웅마다 고유 기술이 달라요. 보유 영웅을 선택해 출전!',equip:'장비를 선택해 영웅 강화!',stat:'능력치를 확인하고 성장 방향 선택!',pet:'펫 외형을 확인해요.',mount:'탈것 외형을 확인해요.',wing:'날개 외형을 확인해요.'})[tab]||'');guideHint.className='featureGuideHint';d.append(guideHint);const layout=el('div');layout.className='heroLayout';const left=el('nav');for(const [id,t] of [['job','영웅'],['equip','장비'],['stat','능력치'],['pet','펫'],['mount','탈것'],['wing','날개']]){const b=decorate(button(t,()=>{tab=id;redraw()}),id);b.setAttribute('aria-pressed',String(tab===id));left.append(b)}const center=el('section');center.className='heroPortrait';const name=roles[job.value]||roles.none,L=heroGrowth.level(),owned=heroRoster.has(job.value),st=effectiveHeroStats(job.value,owned&&heroGrowth.st.enabled,RECIPE_LAB,heroGrowth.stats());center.append(el('strong',name[0]+(job.value==='none'?'':' · Lv.'+L)),el('small',job.value==='none'?'전투 영웅 미지정':L===10?'최대 레벨':('다음 레벨까지 '+(60-heroGrowth.st.xp%60)+' XP')),el('small',job.value==='none'?'영웅 미선택':!owned?'미보유 · 영입 가능':active.value===job.value?'다음 전투 출전 지정':'보유 중 · 출전 가능'));const meter=el('progress');meter.max=60;meter.value=L===10?60:heroGrowth.st.xp%60;meter.setAttribute('aria-label','다음 레벨 경험치');meter.style.visibility=job.value==='none'?'hidden':'visible';center.append(meter);if(typeof heroGradeBlock==='function'&&job.value!=='none')center.append(heroGradeBlock(job.value,owned,L,redraw));const equips=el('div');equips.className='heroEquipGrid';for(const slot of ['head','body','feet','neck','ring','weapon']){const label=heroGrowth.slots.find(v=>v[0]===slot)[1];const item=heroGrowth.items.find(i=>i.id===heroGrowth.st.equipped[slot]);const b=decorate(button('',()=>{tab='equip';openGear.clear();openGear.add(slot);requestedGear=slot;redraw()}),slot);b.append(el('strong',label),el('small',item?.name||'미장착'));b.disabled=!owned||job.value==='none';b.setAttribute('aria-label',label+' 장비 · '+(item?.name||'미장착'));window.itemMark?.(b,'equip');equips.append(b)}const stageBox=el('div');stageBox.className='heroStage';
 const roleNames={midas:"투자·고등급 집중",chronos:"재료 예측·목표 조합",pandora:"즉흥·다양한 요리",anansi:"배치·이종 능력 연계",loki:'조커 전략',demeter:'재료 수급',hermes:'교역 지원',anubis:'보스 처형',fire:'보스 화력',storm:'공격 속도',ice:'감속 제어',team:'전술 지원'};
 if(job.value==='none'){stageBox.append(el('strong','영웅 미지정'),el('small','보유 영웅을 선택하면 출전 효과를 확인할 수 있습니다.'))}else{const card=el('div');card.className='heroRoleCard';card.append(sigil(job.value),el('strong',roleNames[job.value]),el('small','계약 상징 · 전신 원화 준비 중'));stageBox.append(card)}
 const keys=catalogMode||!heroRoster.has(job.value)?['none',...HERO_IDS]:['none',...heroRoster.list()],at=Math.max(0,keys.indexOf(job.value));syncHeroLobby();const paging=el('div');paging.className='heroPaging';const prevHero=button('‹',()=>{job.value=keys[(at+keys.length-1)%keys.length];openGear.clear();redraw()}),nextHero=button('›',()=>{job.value=keys[(at+1)%keys.length];openGear.clear();redraw()});prevHero.setAttribute('aria-label','이전 영웅');nextHero.setAttribute('aria-label','다음 영웅');paging.append(prevHero,el('small',(at+1)+' / '+keys.length),nextHero);center.append(stageBox,equips,paging);const right=el('section');right.className='heroDetails';
@@ -5132,7 +5148,7 @@ if(tab==='job'){
  action.className='heroDeploy';action.disabled=owned&&active.value===job.value;right.append(action);if(!owned)right.append(el('small','영입 후 보유 목록에서 자유롭게 출전할 수 있습니다. 실제 결제 없음.'));
  right.append(growthToggle());
 }
-else if(!owned){right.append(el('h3','영입 필요'),el('p','영입 후 장비 및 성장 기능을 이용할 수 있습니다.'),button('영웅 도감으로',()=>{catalogMode=true;tab='job';redraw()}))}else if(tab==='stat'&&job.value==='none'){right.append(el('h3','영웅 미선택'),el('p','요리몬만으로 전투합니다. 영웅 공격과 기술은 적용되지 않습니다.'))}else if(tab==='stat'&&strategyHero(job.value)){right.append(el('h3','실제 전략 효과'),el('p',name[1]),el('p',name[2]),el('p','평타 '+((job.value==='pandora'?11:10)*st.power).toFixed(1)+' / '+st.interval.toFixed(2)+'초 · 아군 실피해 예산 8% 이내'),el('p','표식 '+strategyMarkDuration({growth:st}).toFixed(2)+'초 · 특수기 판당 1회'),growthToggle(),el('h3','남은 성장 포인트 '+heroGrowth.points()));for(const [k,t] of [['power','평타 피해'],['skill','표식 지속'],['cooldown','첫 특수기 준비(로키 제외)']]){const b=button(t+' · '+heroGrowth.st.invest[k]+'/6',()=>{if(heroGrowth.train(k))saveHeroProgress();redraw()});b.disabled=heroGrowth.points()<1||heroGrowth.st.invest[k]>=6||(k==='cooldown'&&job.value==='loki');right.append(b)}}else if(tab==='stat'){
+else if(!owned){right.append(el('h3','영입 필요'),el('p','영입 후 장비 및 성장 기능을 이용할 수 있습니다.'),button('영웅 도감으로',()=>{catalogMode=true;tab='job';redraw()}))}else if(tab==='stat'&&job.value==='none'){right.append(el('h3','영웅 미선택'),el('p','요리몬만으로 전투합니다. 영웅 공격과 기술은 적용되지 않습니다.'))}else if(tab==='stat'&&strategyHero(job.value)){right.append(el('h3','실제 전략 효과'),el('p',name[1]),el('p',name[2]),el('p','평타 '+((job.value==='pandora'?11:10)*st.power).toFixed(1)+' / '+st.interval.toFixed(2)+'초 · 아군 실피해 예산 8% 이내'),el('p','표식 '+strategyMarkDuration({growth:st}).toFixed(2)+'초 · 특수기 판당 1회'),growthToggle(),el('h3','남은 성장 포인트 '+heroGrowth.points()));for(const [k,t] of [['power','평타 피해'],['skill','표식 지속'],['cooldown','첫 특수기 준비(로키 제외)']]){const b=button(t+' · '+heroGrowth.st.invest[k]+'/6',()=>{if(heroGrowth.train(k)){saveHeroProgress();window.rewardShow?.({parts:[statLabel[k]],target:'강화 ▲ '})}redraw()});b.disabled=heroGrowth.points()<1||heroGrowth.st.invest[k]>=6||(k==='cooldown'&&job.value==='loki');right.append(b)}}else if(tab==='stat'){
  const id=job.value,support=['demeter','hermes'].includes(id),team=id==='team';
  const applies=owned&&heroGrowth.st.enabled&&!RECIPE_LAB;
  const unavailable=k=>support&&k!=='power'||team&&k==='skill';
@@ -5147,13 +5163,16 @@ else if(!owned){right.append(el('h3','영입 필요'),el('p','영입 후 장비 
   const blocked=unavailable(k);
   const b=button(statLabel[k]+' 강화 · '+heroGrowth.st.invest[k]+'/6'+(blocked?' · 이 영웅에 효과 없음':''),()=>{
    if(!owned||job.value!==id||!heroRoster.has(id)||unavailable(k))return;
-   if(heroGrowth.train(k))saveHeroProgress();redraw()
+   if(heroGrowth.train(k)){saveHeroProgress();window.rewardShow?.({parts:[statLabel[k]],target:'강화 ▲ '})}redraw()
   });
-  b.disabled=!owned||blocked||heroGrowth.points()<1||heroGrowth.st.invest[k]>=6;
+  window.itemMark?.(b,"permanent");b.disabled=!owned||blocked||heroGrowth.points()<1||heroGrowth.st.invest[k]>=6;
   right.append(b)
  }
 }
-else if(tab==='equip'&&job.value==='none'){right.append(el('h3','장비'),el('p','먼저 영웅을 선택하세요.'))}else if(tab==='equip'){right.append(el('h3','장비 장착'),el('p','레벨이 오르면 무료 장비가 열립니다.'),growthToggle(),button('추천 장비 장착',()=>{heroGrowth.autoEquip();saveHeroProgress();redraw()}));for(const [slot,label] of heroGrowth.slots){const group=el('details');group.dataset.gearSlot=slot;group.open=openGear.has(slot);group.append(el('summary',label+' · '+(heroGrowth.items.find(i=>i.id===heroGrowth.st.equipped[slot])?.name||'미장착')));group.ontoggle=()=>{if(!group.isConnected)return;if(group.open)openGear.add(slot);else openGear.delete(slot)};for(const i of heroGrowth.items.filter(i=>i.slot===slot)){const equipped=heroGrowth.st.equipped[slot]===i.id;const b=button(i.name+' · '+itemText(i)+(L<i.level?' · Lv.'+i.level+' 해금':equipped?' · 장착 중 (해제)':' · 장착'),()=>{openGear.add(slot);requestedGear=slot;if(heroGrowth.equip(i.id))saveHeroProgress();redraw()});b.disabled=L<i.level;b.setAttribute('aria-pressed',String(heroGrowth.st.equipped[slot]===i.id));group.append(b)}right.append(group)}}
+else if(tab==='equip'&&job.value==='none'){right.append(el('h3','장비'),el('p','먼저 영웅을 선택하세요.'))}else if(tab==='equip'){right.append(el('h3','장비 장착'),el('p','레벨이 오르면 무료 장비가 열립니다.'),growthToggle(),button('추천 장비 장착',()=>{heroGrowth.autoEquip();saveHeroProgress();redraw()}));for(const [slot,label] of heroGrowth.slots){const group=el('details');group.dataset.gearSlot=slot;group.open=openGear.has(slot);group.append(el('summary',label+' · '+(heroGrowth.items.find(i=>i.id===heroGrowth.st.equipped[slot])?.name||'미장착')));group.ontoggle=()=>{if(!group.isConnected)return;if(group.open)openGear.add(slot);else openGear.delete(slot)};for(const i of heroGrowth.items.filter(i=>i.slot===slot)){const equipped=heroGrowth.st.equipped[slot]===i.id;const b=button(i.name+' · '+itemText(i)+(L<i.level?' · Lv.'+i.level+' 해금':equipped?' · 장착 중 (해제)':' · 장착'),()=>{openGear.add(slot);requestedGear=slot;if(heroGrowth.equip(i.id))saveHeroProgress();redraw()});b.disabled=L<i.level;b.setAttribute('aria-pressed',String(heroGrowth.st.equipped[slot]===i.id));window.itemMark?.(b,'equip');
+ const prev=heroGrowth.items.find(x=>x.id===heroGrowth.st.equipped[slot]);
+ if(prev&&!equipped)b.append(el('small',' ▼ '+prev.name+' '+itemText(prev)+' → ▲ '+i.name+' '+itemText(i)));
+ group.append(b)}right.append(group)}}
 else{right.append(el('h3',({pet:'펫',mount:'탈것',wing:'날개'})[tab]),el('p','획득·장착 기능 준비 중'))}layout.append(left,center,right);const saveNote=el('small','무료 영입 체험 · 출전 변경은 다음 전투부터 적용 · '),saveStatus=el('span',heroSaveMessage());saveStatus.dataset.heroSaveStatus='';saveNote.append(saveStatus);d.append(layout,saveNote);if(tab==='equip'&&requestedGear){const slot=requestedGear;requestedGear=null;const target=Array.from(right.querySelectorAll('details')).find(x=>x.dataset.gearSlot===slot);target?.querySelector('summary')?.focus({preventScroll:true});if(target)right.scrollTop=Math.max(0,target.offsetTop-right.offsetTop);}}
 const openHero=(all)=>{if($('homeScreen').hidden||$('playMenu').hidden)return;catalogMode=all;picker=all;tab='job';job.value=heroRoster.active(active.value);if(job.value==='none')job.value=heroRoster.list()[0]||'none';requestedGear=null;openGear.clear();redraw();if(!d.open)d.showModal()};$('heroOpen').onclick=()=>openHero(false);syncHeroLobby();
 })();
@@ -5163,7 +5182,7 @@ const btn=(t,fn)=>{const b=el('button',t);b.type='button';b.onclick=fn;return b}
 const tierNames=['기본 재료','특선 재료','희귀 재료'];
 function drawCost(button,count,cost){
  button.setAttribute('aria-label',button.textContent);
- button.textContent=count+'회 뽑기 ';
+ button.replaceChildren(el('b',count+'회'));
  const chip=el('small',cost.toLocaleString('ko-KR'));chip.className='tokenCost';
  button.append(chip);
 }
@@ -5189,6 +5208,7 @@ function cardExchangePanel(){
   apply.disabled=true;
   const r=recipeById(to.value);
   const ok=from.value?c.tradeSpare(from.value,r.id,rev):c.exchange(r.id,rev);
+  if(ok)window.rewardShow?.({parts:[r.name],tier:2,target:'도감 +',card:faceFor(r,stdFoil.best(r.id))});
   notice=ok?r.name+' +1장 · 보유 '+st.cards[r.id]+'장':'보유량을 다시 확인하세요';
   redraw();
  });
@@ -5220,7 +5240,8 @@ function cardExchangePanel(){
  panel.append(el('small','여분 '+cost+'장 → 같은 등급 보유 카드 1장'),grid);
  return panel;
 }
-const upgradeButton=r=>{const p=collectionLab.cardProgress(r.id);const b=btn(p.level>=5?'최대 강화':p.ready?'강화 · '+p.cost+'장 소모':p.missing+'장 더 필요',()=>{if(!b.isConnected||!d.open)return;const upgraded=collectionLab.upgrade(r.id);if(upgraded)globalThis.combatAudio?.play('level-up');notice=upgraded?'':'강화 조건을 다시 확인하세요.';redraw();
+const upgradeButton=r=>{const p=collectionLab.cardProgress(r.id);const b=btn(p.level>=5?'최대 강화':p.ready?'강화 · '+p.cost+'장 소모':p.missing+'장 더 필요',()=>{if(!b.isConnected||!d.open)return;const upgraded=collectionLab.upgrade(r.id);notice=upgraded?'':'강화 조건을 다시 확인하세요.';redraw();
+ if(upgraded)window.rewardShow?.({parts:[r.name],tier:2,target:'★ Lv.',count:p.level+1,summary:r.name+' · 공격 +'+(p.level+1)*2+'%',card:faceFor(r,stdFoil.best(r.id))});
  if(upgraded)d.querySelector('.forgeDetail')?.animate([{filter:'brightness(2.5)',transform:'scale(.95)'},{filter:'brightness(1)',transform:'scale(1)'}],650)});b.disabled=!p.ready;return b};
 const guideSteps={
  shop:['1/2 · 요리몬 수집','cards','카드 강화 알아보기'],
@@ -5261,14 +5282,15 @@ function applyCover(pack){
   img.src='art/packs/'+(key==='me'?'basket':key)+'.webp';
   covers.set(key,img.decode().then(()=>img,()=>null));
  }
- covers.get(key).then(img=>{if(img)pack.replaceChildren(img.cloneNode())});
+ covers.get(key).then(img=>{if(img)pack.replaceChildren(img.cloneNode(),pack.querySelector('i')||el('i',packLabels[key]))});
 }
+const packLabels={me:'BASIC',mom:'HOME',dad:'GRILL',visit:'EVENT'};
 function wrapper(key,star){
  const pack=el('span');pack.className='booster';pack.dataset.key=key;
  const hero=el('span');hero.className='packHero';
  if(star){hero.innerHTML=resultArt(star,6)||'';if(!hero.childElementCount)hero.append(portrait(star))}
  applyCover(pack);
- pack.append(hero,el('b','NYAMNYAM'),el('i',key==='me'?'BASIC':'SPECIAL'));
+ pack.append(hero,el('b','NYAMNYAM'),el('i',packLabels[key]));
  return pack;
 }
 function shelf(){
@@ -5280,10 +5302,10 @@ function shelf(){
   const odds=btn('',()=>{selected=key;quote=collectionLab.quote(key);lastDraw=[];redraw()});
   odds.className='packDetails';odds.setAttribute('aria-label',s.name+' 확률 보기');
   odds.append(wrapper(key,star),el('b',s.name+(visit?' · '+guest.name:'')+'  ›'));
-  const info=el('span',visit?guest.left+' 남음':s.high?'고급 · 확률 보기':'일반 · 확률 보기');
+  const info=el('span',visit?'카레 픽업 · '+guest.left:({me:'기본 팩 · 확률 보기',mom:'당근·양파·토마토 UP',dad:'쌀·달걀·소고기·밀가루 UP'})[key]);
   if(visit){
    const ribbon=el('span','이번 주 손님');ribbon.className='guestRibbon';odds.append(ribbon);
-   if(next){const peek=el('span','다음 주');peek.className='nextGuest';peek.append(portrait(next));info.append(peek)}
+   if(next){const peek=el('span','다음 주');peek.className='nextGuest';peek.append(portrait(next));odds.append(peek)}
   }
   odds.append(info);
   const row=el('div');row.className='bannerDraws';
@@ -5296,7 +5318,8 @@ function shelf(){
     notice=lastDraw.length?'':'토큰이 부족해요';redraw();
    });
    drawCost(b,count,cost);b.setAttribute('aria-label',s.name+' '+count+'회 뽑기 · '+cost+' 토큰');
-   b.className='bannerDraw'+(count===10?' ten':'');b.disabled=collectionLab.state.tokens<cost;row.append(b);
+   b.className='bannerDraw'+(count===10?' ten':'');
+   if(count===10&&s.high){const tag=el('span','마일리지 +10');tag.className='drawExtra';b.append(tag)}b.disabled=collectionLab.state.tokens<cost;row.append(b);
   }
   box.append(odds,row);grid.append(box);
  }
@@ -5311,6 +5334,7 @@ function faceFor(r,grade,fresh=false,locked=false,form=1){
  const badge=el('b',locked?'미수집':foil.show[grade]+(bonus?' +'+bonus+'%':''));
  const chips=el('span');chips.append(el('i',hidden?'?':r.role),el('i',hidden?'???':r.signature?.title||'위력 '+r.power));
  face.append(name,portrait(r,form),badge,chips);
+ if(!locked)window.itemMark?.(face,"permanent");
  if(locked)face.classList.add('unknown');
  if(fresh)face.append(el('u','NEW'));
  return face;
@@ -5345,7 +5369,7 @@ function library(album){
  const detail=el('section');
  if(!album){
   layout.classList.add('forge');detail.className='forgeDetail';
-  const help=btn('?',()=>{notice=notice?'':'같은 카드로 공격력을 올려요. 합성은 등급을 올려요.';redraw()});
+  const help=btn('?',()=>{notice=notice?'':'게이지에는 원본 1장이 포함돼요. 강화는 공격력, 합성은 등급을 올려요.';redraw()});
   help.setAttribute('aria-label','강화와 합성 도움말');
   side.append(cardExchangePanel(),help);
  }
@@ -5400,7 +5424,9 @@ function mailbox(){
  const panel=el('section');panel.className='rewardMail';
  const trial=speedTrial(),c=collectionLab;
  function offer(label,action,claim){
-  const row=el('div');row.append(el('span',label),btn(action,()=>{if(!row.isConnected)return;notice=claim();redraw()}));panel.append(row);
+  const row=el('div');row.append(el('span',label),btn(action,()=>{if(!row.isConnected)return;notice=claim();redraw();
+   if(/지급|완료|시작/.test(notice))window.rewardShow?.({parts:[label.split(' · ')[0]],type:action==='체험 받기'?'permanent':'once',purchase:action==='체험 받기',target:label.includes('토큰')?'토큰 +':'보상 +',count:label.includes('토큰')?20:1})
+  }));window.itemMark?.(row,action==='체험 받기'?'permanent':'once');panel.append(row);
  }
  if(!c.state.usedFree)offer('뽑기 토큰 20개','받기',()=>c.free()?'토큰 20개 지급':'이미 받았어요');
  if(trial.available&&!speedOwned())offer('전투 3배속 체험',trial.label,()=>startSpeedTrial()?'3배속 체험 시작':'체험 기간을 확인하세요');
@@ -5478,7 +5504,7 @@ if(screen==='shop'&&!lastDraw.length){
  }
  if(quote){const summary=el('div');summary.className='drawRateSummary';const tiers=[0,0,0];for(const p of quote.pool){const r=collectionLab.cardProgress(p.id);if(r)tiers[r.tier]+=p.ppm}for(const [i,n] of tiers.entries()){const item=el('div');item.dataset.tier=String(i);item.append(el('small',tierNames[i]),el('strong',(n/10000).toFixed(2)+'%'));summary.append(item)}
  const oddsLabel=el('small',window.stdFoil.oddsText);oddsLabel.className='foilOdds';summary.append(oddsLabel);
- d.append(el('h3',collectionLab.slots[selected].name+' · 획득 확률'),summary);const details=el('details');details.open=false;details.className='drawQuote';details.append(el('summary','개별 요리몬 확률 펼치기'));for(const p of quote.pool.filter(p=>p.ppm>0))details.append(el('div',(collectionLab.list.find(r=>r.id===p.id)?.name||p.id)+' '+(p.ppm/10000).toFixed(4)+'%'));const current=quote;d.append(details,el('p','표시 확률은 첫 뽑기 기준입니다. 연속 뽑기는 매 회 희귀 보장 횟수와 확률을 갱신합니다. 실제 결제 없음.'));const payRow=el('div');payRow.className='quickDrawRow';d.append(payRow);for(const count of [1,5,10]){const cost=current.cost*count,missing=Math.max(0,cost-collectionLab.state.tokens);const buy=btn(missing?count+'회 · 토큰 '+missing+'개 부족':count+'회 뽑기 · '+cost+' 토큰',()=>{if(quote!==current||!buy.isConnected||!d.open)return;const receipts=collectionLab.drawMany(current.id,count);quote=null;lastDraw=receipts||[];notice=receipts?'':'조건 변경 또는 토큰 부족';redraw()});buy.disabled=missing>0||!current.pool.some(p=>p.ppm>0);buy.className='drawPay';if(!missing)drawCost(buy,count,cost);payRow.append(buy)}d.append(btn('취소',()=>{quote=null;redraw()}))}}
+ d.append(el('h3',collectionLab.slots[selected].name+' · 획득 확률'+(selected==='mom'||selected==='dad'?' · '+collectionLab.slots[selected].likes.map(i=>M[i][0]).join('·')+' 요리 가중치 ×2':'')),summary);const details=el('details');details.open=false;details.className='drawQuote';details.append(el('summary','개별 요리몬 확률 펼치기'));for(const p of quote.pool.filter(p=>p.ppm>0))details.append(el('div',(recipeById(p.id)?.need.some(i=>collectionLab.slots[selected].likes.includes(i))?'UP · ':'')+(recipeById(p.id)?.name||p.id)+' '+(p.ppm/10000).toFixed(4)+'%'));const current=quote;d.append(details,el('p','표시 확률은 첫 뽑기 기준입니다. 연속 뽑기는 매 회 희귀 보장 횟수와 확률을 갱신합니다. 실제 결제 없음.'));const payRow=el('div');payRow.className='quickDrawRow';d.append(payRow);for(const count of [1,5,10]){const cost=current.cost*count,missing=Math.max(0,cost-collectionLab.state.tokens);const buy=btn(missing?count+'회 · 토큰 '+missing+'개 부족':count+'회 뽑기 · '+cost+' 토큰',()=>{if(quote!==current||!buy.isConnected||!d.open)return;const receipts=collectionLab.drawMany(current.id,count);quote=null;lastDraw=receipts||[];notice=receipts?'':'조건 변경 또는 토큰 부족';redraw()});buy.disabled=missing>0||!current.pool.some(p=>p.ppm>0);buy.className='drawPay';if(!missing)drawCost(buy,count,cost);payRow.append(buy)}d.append(btn('취소',()=>{quote=null;redraw()}))}}
 if(screen==='cards'||screen==='album')d.append(library(screen==='album'));
 if(screen==='paid')d.append(mailbox());
 if(screen==='history'){if(!collectionLab.state.history.length&&!collectionLab.state.receipts.length)d.append(stdEmpty('아직 뽑기 기록이 없어요','뽑은 요리몬과 확률이 여기에 남아요','요리몬 뽑으러 가기',()=>{screen='shop';redraw()}));for(const r of collectionLab.state.history)d.append(el('p',r.name+' · '+(r.duplicate?'중복':'신규')+' · '+collectionLab.slots[r.key].name+' · '+r.cost+' 토큰 · 확률 '+(r.ppm/10000).toFixed(4)+'% · 잔액 '+r.balance.toLocaleString('ko-KR')));for(const r of collectionLab.state.receipts)d.append(el('p',r.id+' · '+r.type))}
