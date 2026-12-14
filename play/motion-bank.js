@@ -426,7 +426,7 @@ globalThis.motionBank=(()=>{
  }
  function effect(c,x,y,time){
   if(!c)return;
-  const fast=typeof speed!=='undefined'&&speed===3&&player?.enemies.length>=60;
+  const fast=globalThis.stdCombatPerf?.low||typeof speed!=='undefined'&&speed===3&&player?.enemies.length>=60;
   if(effects.size>=(fast&&c.component!=='summon'?2:36))return;
   if(!effectSize)effectSize=Math.min(72,grids[0].offsetWidth);
   const el=tile(c,$('enemies'));
@@ -570,7 +570,7 @@ globalThis.motionBank=(()=>{
  }).catch(()=>console.warn('Motion curves unavailable, using existing poses'));
  let visible=true;
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe($('field'));
- const simple=()=>navigator.hardwareConcurrency<=2||speed===3||player.enemies.length>=48;
+ const simple=()=>globalThis.stdCombatPerf?.low||navigator.hardwareConcurrency<=2||speed===3||player.enemies.length>=48;
  function family(id,grade){return unitFx.profile(id,grade).family}
  function select(sprite,id,grade){
   let combo=combos.get(sprite);

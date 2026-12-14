@@ -2695,7 +2695,7 @@ function syncPoses(s,motion){
  }
  if(!jobs.length)return;
  // pos() uses #enemies percentages; aim in physical pixels.
- const compact=speed===3&&s.enemies.length>=60;
+ const compact=globalThis.stdCombatPerf?.low||speed===3&&s.enemies.length>=60;
  // Rotate the two fallback pose slots without changing combat or motion-bank timing.
  if(compact&&jobs.length>2){
   const offset=Math.floor(s.time*4)%jobs.length;
@@ -3083,6 +3083,17 @@ function eventAccent(el,frames,duration,delay=0){
  animation.addEventListener('cancel',release,{once:true});
 }
 let battleMomentTimer=null,lastImpactAt=-Infinity;
+// Integration UI can opt in/out at runtime, or pass null for device defaults.
+// This is presentation state only. No save keys or simulation timing change.
+globalThis.stdCombatPerf=(()=>{
+ const auto=navigator.hardwareConcurrency<=2||navigator.deviceMemory<=2||
+  (navigator.maxTouchPoints>0&&navigator.hardwareConcurrency<=4);
+ let override=null;
+ return {
+  get low(){return override??auto},
+  setLow(value){override=typeof value==='boolean'?value:null}
+ };
+})();
 function enhancedFeedback(){return $('strongFeedback')?.checked!==false}
 function clearBattleMoment(){if(battleMomentTimer!==null){clearTimeout(battleMomentTimer);battleMomentTimer=null}const box=$('battleMoment');if(box){box.hidden=true;box.replaceChildren();eventMotion.get(box)?.cancel?.()}}
 function battleMoment(title,detail,essential=false){
@@ -3889,7 +3900,7 @@ function syncHits(s){
  // Confirmed heavy/boss contact only. Throttle audio and camera accent; never pause simulation.
  if(enhancedFeedback()&&motion&&now-lastImpactAt>=280&&hits.some(q=>q.critical||q.cadence==='heavy'||q.enemy.type==='boss')){
   lastImpactAt=now;
-  if(impactPrefs.camera&&!(speed===3&&s.enemies.length>=60)){
+  if(!globalThis.stdCombatPerf?.low&&impactPrefs.camera&&!(speed===3&&s.enemies.length>=60)){
    const shake=hits.some(q=>q.critical)?2:1;
    eventAccent($('field'),[{transform:'none'},{offset:.23,transform:'translateX('+shake+'px)'},{offset:.55,transform:'translateX(-'+shake+'px)'},{transform:'none'}],120);
   }
@@ -3976,7 +3987,11 @@ function paintRivalArena(s){
 }
 
 function syncEnemies(list,contactsOnly=false){
- if(globalThis.stdTurn?.on()&&stdTurn.phase==='prep')list=[];
+ if(globalThis.stdTurn?.on()&&stdTurn.phase==='prep'){
+  list=[];
+  globalThis.stdBattleFx?.clear?.();
+  globalThis.stdHitFeel?.prepare?.();
+ }
  if(!contactsOnly)$('field').classList.toggle('massWave',list.length>=180);
  if(!contactsOnly)$('field').classList.toggle('fastCrowd',speed===3&&list.length>=60);
  if(typeof updateBossGauge==='function')updateBossGauge(list.find(e=>e.type==='boss'&&e.hp>0));
