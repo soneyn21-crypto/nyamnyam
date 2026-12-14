@@ -9,7 +9,7 @@ SETUP="""async()=>{
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
  const s=player;s.enemies=[];s.stageNo=5;s.levelNo=7;s.nextSpawn=Infinity;s.board.fill(null);
  paused=modal=ended=false;
- spawn(s,'normal');const e=s.enemies[0];e.hp=e.max=100000;e.d=.36;
+ spawn(s,'normal');const e=s.enemies[0];e.hp=e.max=100000;e.d=(unitCenter(2)[0]-8)/336;
  await motionBank.curvesReady;
  for(const id of ['gDragon','gTiger','gCloud','gJelly'])motionBank.get(id);
  if(window.unitFx){
@@ -25,13 +25,13 @@ SETUP="""async()=>{
 }"""
 STAGE="""async id=>{
  const s=player;playing=false;clearPoses();clearContacts();
- s.board.fill(null);s.board[8]=makeUnit(dish(id),7,0);
+ s.board.fill(null);s.board[2]=makeUnit(dish(id),7,0);
  s.cooks=1;stdTurn.start();render();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  const e=s.enemies[0];paintEnemyMotion(s,1);
- if(!inUnitRange(8,s.board[8],e))throw Error(id+' range');
+ if(!inUnitRange(2,s.board[2],e))throw Error(id+' range');
 }"""
 DRAW="""id=>{
- const s=player,i=8,u=s.board[i],e=s.enemies[0],fx=stdBattleFx;
+ const s=player,i=2,u=s.board[i],e=s.enemies[0],fx=stdBattleFx;
  playing=true;fx.ready();
  fx.shoot(i,u,e,250);
  const tick=performance.now;

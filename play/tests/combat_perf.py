@@ -9,8 +9,8 @@ with sync_playwright() as pw:
     p.evaluate("""async()=>{
       playing=false;const s=player,fx=stdBattleFx;
       s.board.fill(null);s.enemies=[];s.cooks=1;
-      const u=s.board[8]=makeUnit(dish('gDragon'),7,0);
-      spawn(s,'normal');const e=s.enemies[0];e.d=.36;
+      const u=s.board[2]=makeUnit(dish('gDragon'),7,0);
+      spawn(s,'normal');const e=s.enemies[0];e.d=(unitCenter(2)[0]-8)/336;
       stdTurn.start();render();
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       paintEnemyMotion(s,1);fx.ready();
@@ -19,12 +19,12 @@ with sync_playwright() as pw:
       const check=(ok,label)=>{if(!ok)throw Error(label)};
       check(stdCombatPerf.low,'switch on');
       const current=()=>document.querySelector('.bfLayer i:not([style*="visibility: hidden"])');
-      fx.shoot(8,u,e,500);
+      fx.shoot(2,u,e,500);
       const shot=current();
       check(shot?.dataset.projectile,'projectile');
       fx.clear();
       check(!fx.live()&&shot.isConnected,'pool');
-      fx.impact(8,u,e,'area');
+      fx.impact(2,u,e,'area');
       check(current()===shot&&shot.dataset.impact==='area'&&!shot.dataset.projectile,'reuse');
       fx.clear();
       check(!shot.children.length&&!shot.getAnimations({subtree:true}).length,'stale strip');
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
       check(!stdCombatPerf.low,'switch off');
       speed=3;
       while(s.enemies.length<60)spawn(s,'normal');
-      for(let i=0;i<5;i++)fx.impact(8,u,{...e,uid:800+i,d:.33+i*.02},'area');
+      for(let i=0;i<5;i++)fx.impact(2,u,{...e,uid:800+i,d:e.d+i*.003},'area');
       check(fx.live()>0&&fx.live()<=2,'dense limit');
       fx.clear();check(!fx.live()&&fx.count()<=2,'release');
       stdCombatPerf.setLow(null);check(stdCombatPerf.low===low,'auto');
