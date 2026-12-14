@@ -1352,9 +1352,10 @@ function marketAllows(s,i){
  if(s?.ingredientDeck)return s.ingredientDeck.ids.includes(i);
  return !globalThis.soloCatalog||i<18||ingredientStage[i]<=marketStage(s);
 }
-const legacyPool=[...R,...ROYAL_RECIPES].filter(hasUnitArt),regionPools=new Map();
+const tutorialPool=R.filter(hasUnitArt);
+const legacyPool=[...tutorialPool,...ROYAL_RECIPES.filter(hasUnitArt)],regionPools=new Map();
 function cookingPool(s){
- if(tutorialActive)return R;
+ if(tutorialActive)return tutorialPool;
  if(!globalThis.soloCatalog)return RECIPE_POOL;
  const stage=marketStage(s);
  if(!stage)return legacyPool;
@@ -3623,15 +3624,7 @@ function rawBattleArt(id){
  // A reviewed standalone strip takes precedence, including its failure fallback.
  const body=!Object.hasOwn(approvedBattleArt.raw,id)&&globalThis.motionBank?.get(id)?.body;
  const spec=readyActors.get(id)||(body&&{src:body.image.src,frames:body.frames});
- if(!spec){
-  const i=Number(id.slice(3));
-  // The original ingredient stills distinguish raw units from the newly
-  // assigned character portraits. Keep all approved action strips above.
-  if(i>=18&&i<30&&globalThis.foodArtUsesIngredient?.(i)){
-   return newIngredientArt(i).replace('ingredients-r02.webp?v=3','ingredients-r01.webp');
-  }
-  return ingredientArt(i);
- }
+ if(!spec)return ingredientArt(Number(id.slice(3)));
  return '<span class="piece rawActor" aria-hidden="true" style="display:inline-block;image-rendering:auto;background-image:url('+spec.src+')!important;background-size:'+(spec.frames*100)+'% 100%!important;background-repeat:no-repeat;background-position:0 0"></span>';
 }
 function strikeRawActor(cell,id){

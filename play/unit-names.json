@@ -243,13 +243,15 @@
   "recipe": "뿌리 수프",
   "names": [
    "루티아",
-   "루트펀치",
-   "뿌리권 대가"
+   "뿌리거북",
+   "뿌리숲 현무"
   ],
   "source": "dedup-1214",
   "ballot": 21,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "등딱지의 뿌리에서 맑은 국물이 샘솟는다",
+  "artTier": "희귀"
  },
  "ex19": {
   "recipe": "떡 꼬치",
@@ -291,13 +293,15 @@
   "recipe": "연어 크림수프",
   "names": [
    "연크밍",
-   "연어크림손",
-   "금빛 연어셰프"
+   "크림사자",
+   "연어빛 천익왕"
   ],
   "source": "dedup-1214",
   "ballot": 25,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "크림처럼 포개진 갈기에 연어빛이 번진다",
+  "artTier": "전설"
  },
  "ex23": {
   "recipe": "연어 파이",
@@ -423,13 +427,15 @@
   "recipe": "트러플 스테이크",
   "names": [
    "송로비",
-   "비프철권",
-   "직화 송로왕"
+   "송로백호",
+   "숯불 송로호"
   ],
   "source": "dedup-1214",
   "ballot": 36,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "송로 무늬 털에 직화 구이의 향이 밴다",
+  "artTier": "영웅"
  },
  "ex34": {
   "recipe": "트러플 크림수프",
@@ -459,13 +465,15 @@
   "recipe": "트러플 떡구이",
   "names": [
    "송떡몽",
-   "송로쌍검",
-   "밤송이 떡장군"
+   "송로해태",
+   "먹구름 떡해태"
   ],
   "source": "dedup-1214",
   "ballot": 39,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "구운 떡에서 솟는 송로 향을 자줏빛 구름으로 뿜는다",
+  "artTier": "영웅"
  },
  "ex37": {
   "recipe": "황금 연어 캐비어 초밥",
@@ -507,13 +515,15 @@
   "recipe": "왕실 연어 파이",
   "names": [
    "로제핀",
-   "로제술사",
-   "홍해 대마법사"
+   "파이불새",
+   "황금결 연어봉"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 43,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "파이의 바삭한 겹을 닮은 연어빛 불꽃 날개",
+  "artTier": "영웅"
  },
  "ex41": {
   "recipe": "흑진주 해산물 정식",
@@ -567,13 +577,15 @@
   "recipe": "별빛 궁전 연어 정찬",
   "names": [
    "별연콩",
-   "별초밥",
-   "은하 연어왕"
+   "연어구미",
+   "별연어 구미호"
   ],
   "source": "dedup-1214",
   "ballot": 48,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "아홉 꼬리가 별빛에 연어 살처럼 물든다",
+  "artTier": "영웅"
  },
  "ex46": {
   "recipe": "흑룡 트러플 만찬",
@@ -582,10 +594,12 @@
    "묵염비룡",
    "흑야 멸룡왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 49,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "트러플의 검은 껍질을 닮은 비늘에 숯불이 감돈다",
+  "artTier": "전설"
  },
  "ex47": {
   "recipe": "해태 진주 크림 코스",
@@ -594,22 +608,26 @@
    "백옥해태",
    "서광 해태"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 50,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "진주 크림을 머금은 뿔과 흰 털",
+  "artTier": "영웅"
  },
  "ex48": {
   "recipe": "천상 오색 궁중상",
   "names": [
    "오색링",
-   "돌솥펀치",
-   "오색 돌솥왕"
+   "오색용장",
+   "오색 만찬룡"
   ],
   "source": "dedup-1214",
   "ballot": 51,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "오색 찰밥의 빛을 모아 궁중의 칼을 벼린다",
+  "artTier": "전설"
  },
  "ramen": {
   "recipe": "라면",
@@ -648,13 +666,15 @@
   "recipe": "김치치즈라면",
   "names": [
    "치라홍",
-   "치라홍창",
-   "용암 나선창"
+   "치즈화룡",
+   "용암 면룡왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 55,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "김치의 매운 불길을 치즈빛 뿔에 두른다",
+  "artTier": "영웅"
  },
  "eggRamen": {
   "recipe": "달걀라면",
@@ -792,13 +812,15 @@
   "recipe": "마늘 닭구이",
   "names": [
    "코코아",
-   "갈릭권사",
-   "불마늘 권황"
+   "갈릭불새",
+   "불마늘 흑봉"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 67,
   "votes": "BBA",
-  "winner": "B"
+  "winner": "B",
+  "artStory": "구운 마늘을 닮은 황금 깃에 불씨가 맺힌다",
+  "artTier": "영웅"
  },
  "chickenRice": {
   "recipe": "닭고기 덮밥",
@@ -888,13 +910,15 @@
   "recipe": "사과 오렌지 우유 스무디",
   "names": [
    "밀키귤",
-   "밀키술사",
-   "귤빛 빙결사"
+   "과즙기린",
+   "무지개 밀키린"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 75,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "여러 과즙이 우유와 섞여 갈기 위로 흐른다",
+  "artTier": "희귀"
  },
  "shrimpRice": {
   "recipe": "새우볶음밥",
@@ -1344,13 +1368,15 @@
   "recipe": "문어솥밥",
   "names": [
    "문어볼",
-   "문어다리",
-   "여덟발 솥장"
+   "솥문어",
+   "심해 솥문어왕"
   ],
   "source": "dedup-1214",
   "ballot": 113,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "솥밥의 김으로 여덟 촉수를 감싼다",
+  "artTier": "영웅"
  },
  "crabSoup": {
   "recipe": "꽃게탕",
@@ -1475,14 +1501,16 @@
  "honeyRiceCake": {
   "recipe": "꿀떡",
   "names": [
-   "꿀떡곰",
-   "꿀단지곰",
-   "황금 꿀떡왕"
+   "꿀떡콩",
+   "꿀날개룡",
+   "황금 꿀떡룡"
   ],
   "source": "dedup-1214",
   "ballot": 124,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "꿀떡에서 흐른 꿀이 날개와 꼬리에 맺힌다",
+  "artTier": "희귀"
  },
  "brownie": {
   "recipe": "브라우니",
@@ -1560,13 +1588,15 @@
   "recipe": "수박 포도화채",
   "names": [
    "포도콩",
-   "포도마녀",
-   "자수정 빙마"
+   "포도익호",
+   "자줏빛 포도왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 131,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "화채 속 포도즙이 날개에 스며든다",
+  "artTier": "영웅"
  },
  "herbMushroom": {
   "recipe": "허브 버섯구이",
@@ -1608,13 +1638,15 @@
   "recipe": "해물라면",
   "names": [
    "해면몽",
-   "해면창병",
-   "해일 삼지창"
+   "해물파룡",
+   "푸른 면해룡"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 135,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "해물 육수의 파도에 면발 같은 수염이 휘감긴다",
+  "artTier": "영웅"
  },
  "lobsterSeaRamen": {
   "recipe": "랍스터 해물라면",
@@ -1848,13 +1880,15 @@
   "recipe": "달빛 전복",
   "names": [
    "자개콩",
-   "전복검사",
-   "달빛 전복왕"
+   "전복여우",
+   "달빛 자개여우"
   ],
   "source": "dedup-1214",
   "ballot": 155,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "전복 껍데기의 푸른 자개가 꼬리마다 자란다",
+  "artTier": "영웅"
  },
  "foieOpera": {
   "recipe": "푸아그라 오페라",
@@ -2388,13 +2422,15 @@
   "recipe": "감자구이",
   "names": [
    "감자링",
-   "포테뒤집개",
-   "황금 감자셰프"
+   "통감자수",
+   "불가마 감자왕"
   ],
   "source": "dedup-1214",
   "ballot": 203,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "노릇한 통감자 껍질이 돌갑옷처럼 단단해진다",
+  "artTier": "희귀"
  },
  "pantry23": {
   "recipe": "오렌지주스",

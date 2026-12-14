@@ -17,7 +17,7 @@ OUT = ROOT / 'docs/dedup_1214'
 def write(file, header, rows):
     with (OUT/file).open('w',encoding='utf-8-sig') as f:
         w=csv.writer(f,lineterminator='\n')
-        w.writerow(header.split())
+        w.writerow(header.split() if isinstance(header,str) else header)
         w.writerows(rows)
 
 
@@ -57,7 +57,7 @@ PROBE=r"""table=>{
   return path+'#'+[cols,rows,x,y].join(',');
  }
  const ids=Object.keys(table),held=ids.filter(foodArtPending);
- for(const r of [...RECIPE_POOL,...visiblePantry,...collectionLab.list])check(!held.includes(r.id),r.id);
+ for(const r of [...tutorialPool,...legacyPool,...RECIPE_POOL,...visiblePantry,...collectionLab.list])check(!held.includes(r.id),r.id);
  for(const k of Object.keys(collectionLab.slots))for(const row of collectionLab.odds(k))check(!held.includes(row.id),row.id);
  const result=[];
  for(const id of ids){
@@ -134,7 +134,26 @@ def main(url):
         rows.append([i,*frames,weapon])
     write('mapping.csv','id baby grown final weapon',rows)
     write('alpha.csv','id final top left right bottom',report)
-    write('need_art.csv','id 레시피 1단 2단 3단 상태',[[i,table[i]['recipe'],*table[i]['names'],'원화 대기'] for i in data['held']])
+    write('need_art.csv','id 레시피 1단 2단 3단 상태 등급',[[i,table[i]['recipe'],*table[i]['names'],'배정 보류','하급'] for i in data['held']])
+    with (OUT/'tiers.csv').open(encoding='utf-8-sig') as f:
+        proposals=list(csv.DictReader(f))
+    assert len(proposals)==len(table) and {r['id'] for r in proposals}==set(table)
+    rank=['전설','영웅','희귀','하급']
+    final={i:frames[2] for i,*frames in rows}
+    assert set(final).isdisjoint(data['held']) and set(final)|set(data['held'])==set(table)
+    roster=[]
+    for row in proposals:
+        i=row['id']
+        meta=table[i]
+        grade=row['미술등급']
+        assert grade in rank and row['최종명']==meta['names'][2] and row['레시피']==meta['recipe'],i
+        if i not in final:
+            continue
+        if 'artTier' in meta:
+            assert grade==meta['artTier'] and final[i].split('#')[0]=='art/reuse/'+row['원본'],i
+        roster.append([i,meta['names'][2],meta['recipe'],final[i],grade])
+    roster.sort(key=lambda r:(rank.index(r[-1]),r[0]))
+    write('roster_final.csv',['id','이름','레시피','그림 파일','등급 제안'],roster)
     print('PASS',len(rows),'visible,',len(data['held']),'pending, 0 shared, 0 retired names, 0 edge contacts')
 
 
