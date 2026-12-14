@@ -69,7 +69,7 @@
   return undo?.owner===s&&undo.wave===s.wave&&same(undo.after,s.board);
  }
  function move(s){
-  if(s!==player||s.status!=='live'||!stdTurn.on()||stdTurn.phase!=='prep'||modal||paused||ended||dragRange||globalThis.summonCine?.active)return;
+  if(s!==player||s.status!=='live'||!stdTurn.on()||stdTurn.phase!=='prep'||stdTurn.handLocked()||modal||paused||ended||dragRange||globalThis.summonCine?.active)return;
   const before=s.board.slice(),back=valid(s),after=back?undo.before:plan(before);
   if(!back&&same(before,after)){battleMoment('배치 완료','현재 배치를 유지해요');return}
   const animate=!globalThis.stdPower?.low&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,7 +85,7 @@
   });
  }
  function update(bar,s){
-  if(stdTurn.phase!=='prep'){
+  if(stdTurn.phase!=='prep'||stdTurn.handLocked()){
    undo=null;
    const button=bar.querySelector('#autoArrange');
    if(button&&!button.hidden)button.hidden=true;

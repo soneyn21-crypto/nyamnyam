@@ -11,54 +11,63 @@ def check(page, width, height):
 
     def capture(state):
         if len(sys.argv)>2:
-            page.screenshot(path=Path(sys.argv[2])/f'reel-{width}-{state}.png')
+            page.wait_for_selector(".discoveryNotice",state="hidden")
+            page.screenshot(path=Path(sys.argv[2])/f'auto-{width}-{state}.png')
 
     def rack():
         return page.locator('#slots .slot').evaluate_all(
             'els=>els.map(e=>e.getBoundingClientRect().toJSON())')
 
-    def pull(dx, dy):
-        x = box['x']+box['width']/2
-        y = box['y']+box['height']*.38
-        page.mouse.move(x,y)
-        page.mouse.down()
-        page.mouse.move(x+dx,y+dy,steps=5)
-        page.mouse.up()
-
     page.evaluate("""()=>{
+        beginGame('solo',false,false,1);if(modal)close();playing=true;
+        if(!player.hand)throw Error("missing opening hand");
         silenceReels();
-        Object.assign(player,{coins:50,hand:null,totalRolls:6,economy:'kill',draws:0,
+        Object.assign(player,{coins:5,hand:[0,0,1,1,2],totalRolls:1,economy:'kill',draws:1,
             hold:[],exchanged:false,rerollCount:0,levelNo:1});
-        // Pin the result to exercise the extra pause before a high hand.
-        drawBasket=()=>[7,7,0,7,7];
+        drawBasket=()=>[1,0,4,1,7];
         render();
     }""")
-    page.wait_for_timeout(500)
-    assert page.locator('.reelBack:visible').count()==5
-    assert page.locator('#quickDraw small').inner_text()=='600G'
-    box=page.locator('#quickDraw').bounding_box()
-    assert min(box['width'],box['height'])>=48
+    page.wait_for_timeout(800)
+    assert not page.locator('#roll,#quickDraw,.reelLever').count()
+    assert page.is_hidden('#turnStart')
     initial=rack()
-    capture('empty')
-    pull(-40,4)
-    assert page.evaluate('player.hand===null && player.coins===50')
-    pull(0,54)
-    page.wait_for_timeout(1850)
-    assert page.evaluate('[player.coins,player.rerollCount,player.totalRolls]')==[44,0,7]
-    assert page.locator('#reroll').bounding_box()==box and initial==rack()
-    assert page.locator('#reroll small').inner_text()=='300G'
-    capture('hand')
-    page.tap('#slots .slot')
-    assert page.evaluate('player.hold')==[0]
-    cost=page.evaluate('rerollCost(player)')
-    pull(0,38)
-    page.wait_for_timeout(1250)
-    assert page.evaluate('[player.hand[0],player.coins,player.rerollCount]')==[7,44-cost,1]
-    page.evaluate('()=>{player.hand=null;player.hold=[];player.draws=0;render()}')
-    page.tap('#slots .slot:nth-child(4)')
-    assert page.evaluate('player.totalRolls===8 && player.rerollCount===0')
-    page.wait_for_timeout(1400)
-    print(width,'drag, cancel, tap, hold, prices and zero slot drift passed')
+    assert len(initial)==5
+    page.evaluate("""()=>{window.spinSeen=false;const watch=new MutationObserver(()=>{
+        if(document.querySelector('.rollWindow')){window.spinSeen=true;watch.disconnect()}
+    });watch.observe($('slots'),{childList:true,subtree:true})}""")
+    page.tap('#cook')
+    assert page.evaluate('window.spinSeen')
+    page.wait_for_function("player.cooks===1")
+    assert page.evaluate("player.totalRolls===2 && player.coins===0 && !!player.hand && !stdTurn.handLocked()")
+    page.wait_for_timeout(850)
+    assert rack()==initial
+    assert page.is_enabled('#cook') and page.is_disabled('#exchange') and page.is_disabled('#reroll')
+    assert page.inner_text('#turnStart')=='바로 전투'
+    capture('ready')
+    page.tap('#cook')
+    page.wait_for_selector('.handLocked #turnStart')
+    page.wait_for_timeout(500)
+    assert page.evaluate("player.cooks===2 && player.totalRolls===2 && !player.hand && stdTurn.handLocked()")
+    assert page.is_hidden('#autoArrange') and page.inner_text('#turnStart')=='전투 시작'
+    assert all(page.is_disabled('#'+i) for i in ['cook','exchange','reroll'])
+    assert rack()==initial
+    box=page.locator('#turnStart').bounding_box()
+    assert box['height']>=height*.35 and box['width']>=initial[0]['width']*4
+    capture('locked')
+    source,dest,uid=page.evaluate("""()=>{
+        const a=player.board.findIndex(Boolean),b=player.board.indexOf(null);
+        return [...[a,b].map(i=>{const r=grids[i].getBoundingClientRect();
+          return [r.x+r.width/2,r.y+r.height/2]}),player.board[a].uid];
+    }""")
+    page.mouse.move(*source)
+    page.mouse.down()
+    page.mouse.move(*dest,steps=6)
+    page.mouse.up()
+    assert page.evaluate("!modal && stdTurn.handLocked()")
+    assert page.evaluate("([x,y])=>player.board[grids.indexOf(document.elementFromPoint(x,y).closest('.cell'))]?.uid",dest)==uid
+    page.tap('#turnStart')
+    assert page.evaluate("stdTurn.phase==='fight' && !stdTurn.handLocked() && $('turnStart').hidden")
+    print(width,'auto-deal, final summon, lock, drag and fight passed')
 
 
 if __name__=='__main__':
@@ -73,8 +82,7 @@ if __name__=='__main__':
             localStorage.setItem('nyamnyam.play.tutorial.v1','done')""")
         page.goto(sys.argv[1],wait_until='domcontentloaded')
         page.wait_for_selector('#boot',state='detached',timeout=45000)
-        page.evaluate("()=>{beginGame('solo');if(modal)close();playing=true;render()}")
-        for size in [(568,320),(844,390),(1280,590)]:
+        for size in [(568,320),(844,390),(915,412),(1280,590)]:
             check(page,*size)
         assert not errors,errors
         browser.close()

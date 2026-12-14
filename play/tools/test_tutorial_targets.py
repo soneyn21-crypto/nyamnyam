@@ -76,8 +76,8 @@ def run(browser, url, base, w, h):
             hint = p.locator('.coachMain')
             assert hint.evaluate('el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1'), name
             label = {'draw':'재료 받기', 'again':'재료', 'reroll':'다시 돌리기', 'exchange':'재료 교환',
-                     'prep':'재료 받기', 'recommend':'추천 교환', 'trade':'추천', 'spin':'다시 돌리기',
-                     'summon':'소환', 'start':'전투 시작', 'rank':'지금 내 패'}.get(name)
+                     'prep':'재료 받기', 'recommend':'추천 교환', 'trade':target.locator('.exHead').inner_text() if name=='trade' else None, 'spin':'다시 돌리기',
+                     'summon':'소환', 'start':'바로 전투', 'rank':'지금 내 패'}.get(name)
             if label:
                 content = target.evaluate('''e=>[e.innerText, getComputedStyle(e,'::before').content,
                                             getComputedStyle(e,'::after').content].join(' ')''')
@@ -113,7 +113,7 @@ def run(browser, url, base, w, h):
         shot(f'intro{i+1}')
         p.tap('.coachIntro h3')
     # A moving button must be followed, a covered/offscreen one must lose both marks.
-    draw = p.locator('#quickDraw')
+    draw = p.locator('#recipes [data-dish=eggRice]')
     def aligned():
         p.wait_for_function(f'el=>({MATCH})(el)', arg=draw.element_handle())
     aligned()
@@ -128,7 +128,7 @@ def run(browser, url, base, w, h):
     p.wait_for_selector('.coachRing', state='hidden')
     assert not p.is_visible('.coachHole')
     p.evaluate("document.querySelector('#cover').remove()")
-    tap('draw', '#quickDraw', 0)
+    assert p.evaluate('!!player.hand') and not p.locator('#quickDraw,#roll').count()
     dish = 'omelet' if w == 1280 else 'eggRice'
     recipe = f'#recipes [data-dish="{dish}"]'
     if w == 1280:
@@ -138,13 +138,11 @@ def run(browser, url, base, w, h):
         p.tap(recipe)
     else:
         tap('choice', recipe, 1)
-    tap('again', '#quickDraw', 2)
     tap('same', recipe, 3)
     p.wait_for_selector('.summonScene')
     p.wait_for_function("!document.querySelector('.coachRing').offsetWidth && $('tutorialGuide').hidden")
     assert p.evaluate("player.board.some(u=>u&&dish(u.id).sources)")
     shot('auto-merge')
-    tap('extra', '#quickDraw', 5)
     for i in (1, 2):
         tap(f'carrot{i}', f'#slots .slot:nth-child({i})', 6)
     tap('reroll', '#reroll', 7)
@@ -168,8 +166,7 @@ def run(browser, url, base, w, h):
     if p.evaluate('modal'):
         shot('story')
         p.tap('.filmSkip')
-    assert not p.evaluate('!!player.hand')
-    tap('prep', '#quickDraw')
+    assert p.evaluate('!!player.hand')
     p.wait_for_function("!document.querySelector('.rollWindow,[data-hand-wait]')")
     assert p.is_enabled('#reroll') and p.is_enabled('#exchange')
     tap('rank', '#summary')
@@ -182,7 +179,7 @@ def run(browser, url, base, w, h):
     tap('spin', '#reroll')
     assert p.evaluate("player.exchanged && player.rerollCount===1")
     tap('summon', '#cook')
-    p.wait_for_selector('.turnBar button:enabled')
+    p.wait_for_selector('#turnStart:enabled')
     p.wait_for_function('playing && !summonCine.active')
     p.evaluate('''()=>{
         Object.defineProperty(document,'hidden',{value:true,configurable:true});
@@ -195,7 +192,7 @@ def run(browser, url, base, w, h):
     assert not p.is_visible('.coachHole')
     shot('pause')
     p.tap('#dialog .primary:has-text("계속하기")')
-    tap('start', '.turnBar button')
+    tap('start', '#turnStart')
     p.wait_for_function("stdTurn.phase==='fight' && !document.querySelector('.coachRing').offsetWidth")
     shot('battle')
     p.evaluate('window.stdTourInTest=true')
