@@ -8,17 +8,27 @@
  const UP={N:{cards:2,gold:500},R:{cards:3,gold:2000},SR:{cards:5,gold:8000},SSR:{cards:8,gold:30000}};
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object'&&v.ids)return v}catch{}return {ids:{},pity:0,pulls:0}};
  const S=read(),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
- const best=id=>{const o=S.ids[id];if(!o)return 'N';for(let i=ORDER.length-1;i>0;i--)if(o[ORDER[i]])return ORDER[i];return 'N'};
+ const best=id=>{
+  const gift=collectionLab.state.attendance?.cards[id]?.foil;
+  for(let i=ORDER.length-1;i>0;i--)if(S.ids[id]?.[ORDER[i]]||gift===ORDER[i])return ORDER[i];
+  return 'N';
+ };
  const add=(id,r)=>{(S.ids[id]||(S.ids[id]={}))[r]=((S.ids[id][r])|0)+1};
+ function sample(){
+  let n=Math.random();
+  for(const [r,p] of RATE)if((n-=p)<0)return r;
+  return 'N';
+ }
  function roll(){
   S.pulls++;S.pity++;
   if(S.pity>=PITY){S.pity=0;return 'SSR'}
-  let n=Math.random();for(const [r,p] of RATE){if((n-=p)<0){if(r==='SSR'||r==='UR')S.pity=0;return r}}
-  return 'N';
+  const r=sample();
+  if(r==='SSR'||r==='UR')S.pity=0;
+  return r;
  }
  const grades=new WeakMap();
- window.stdFoil={upgradeBtn,receiptGrade:r=>grades.get(r)||'N',best,show:SHOW,order:ORDER,name:NAME,up:UP,bonus:BONUS,state:S,
-  counts(){const c={N:0,R:0,SR:0,SSR:0,UR:0};for(const id in S.ids)c[best(id)]++;return c},
+ window.stdFoil={sample,upgradeBtn,receiptGrade:r=>grades.get(r)||'N',best,show:SHOW,order:ORDER,name:NAME,up:UP,bonus:BONUS,state:S,
+  counts(){const c={N:0,R:0,SR:0,SSR:0,UR:0};for(const id of new Set([...Object.keys(S.ids),...Object.keys(collectionLab.state.attendance?.cards||{})]))c[best(id)]++;return c},
   grantSSR(){try{const own=collectionLab.list.filter(r=>collectionLab.state.cards[r.id]>0&&ORDER.indexOf(best(r.id))<3);if(!own.length)return null;const r=own[Math.floor(Math.random()*own.length)];add(r.id,'SSR');save();return r}catch{return null}}
  };
 

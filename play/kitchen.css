@@ -573,3 +573,84 @@
   #collectionLab .weeklyGuest .recipeCard{width:24dvh}
  }
 }
+
+@layer cardShop {
+ dialog.attendance[open]{
+  --gold:#ffda89;--cream:#fff1d5;
+  display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;gap:1.5dvh!important;
+  width:min(96vw,1120px)!important;height:min(95dvh,660px)!important;
+  max-width:none!important;max-height:none!important;overflow:auto!important;
+  border:1px solid #ac885a!important;border-radius:15px!important;padding:0 1.6vw 2dvh!important;
+  background:radial-gradient(ellipse at top,#303854,#111326 85%)!important;
+  color:var(--cream)!important;font:normal clamp(14px,2.55dvh,19px)/1.2 Kitchen,sans-serif!important;
+ }
+ dialog.attendance>header{
+  background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #af94616b!important;
+  min-height:clamp(44px,8dvh,68px)!important;display:grid!important;place-items:center!important;
+ }
+ dialog.attendance>header h3{font:normal clamp(21px,4dvh,32px) Kitchen!important;color:var(--gold)!important;background:none!important}
+ .attendance .attContent{min-height:0;position:relative}
+ .rewardWeek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.9fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:1.5dvh .85vw;height:100%}
+ .rewardCell{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.4dvh;
+  border-radius:10px;border:1px solid #505b77;background:linear-gradient(150deg,#343e5c,#21273d);
+  position:relative;min-height:0;overflow:hidden;
+ }
+ .rewardCell .booster{height:49%;box-shadow:0 2px 8px #060916;flex:none}
+ .rewardCell .rewardDay{color:#ced6f8;font-size:.95em}
+ .rewardCell b{color:var(--cream)!important;font-weight:normal!important;white-space:nowrap}
+ .rewardCell small{color:#ffd993!important;font:normal .88em Kitchen!important;white-space:nowrap}
+ .rewardCell[data-state=got]:not(.weekPrize){opacity:.66}
+ .rewardCell[data-state=got] .rewardDay{color:#8bf6d4}
+ .rewardCell[data-state=now]{box-shadow:inset 0 0 0 2px #ffcf78,0 0 12px #ffce6644}
+ .rewardCell[data-state=now] .rewardDay{color:#ffdf95}
+ .weekPrize{grid-column:4;grid-row:1/3;background:radial-gradient(ellipse,#884a80,#371d4b 72%);border-color:#deb067;gap:1dvh}
+ .weekPrize>b{color:var(--gold)!important;font-size:clamp(19px,3.7dvh,30px)!important}
+ .weekPrize::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 40%,#ffdd8955,transparent 60%) 100% 0/380% 100%;animation:packShine 4s infinite}
+ .prizeFan{position:relative;height:53%;width:100%;display:grid;place-items:center}
+ .prizeFan .recipeCard{position:absolute;height:88%;width:auto;aspect-ratio:2/3;transform-origin:center 95%;box-shadow:0 3px 8px #110f27!important}
+ .prizeFan .recipeCard:first-child{transform:translateX(-50%) rotate(-14deg)}
+ .prizeFan .recipeCard:last-child{transform:translateX(50%) rotate(14deg)}
+ .prizeFan .recipeCard:nth-child(2){z-index:1;transform:translateY(-5%)}
+ .prizeFan .recipeCard:not(:nth-child(2)) :is(strong,span:not(.piece),b){visibility:hidden}
+ .prizeFan .recipeCard:not(:nth-child(2)) .piece{filter:brightness(.2)}
+ .attMessage{text-align:center;color:#f1e8db;white-space:nowrap}
+ dialog.attendance button.attClaim{
+  justify-self:center!important;border-radius:8px!important;border:1px solid #ffedaf!important;
+  background:linear-gradient(#ffe6a7,#e6ae53)!important;box-shadow:none!important;color:#342133!important;
+  font:normal clamp(17px,3dvh,24px) Kitchen!important;min-height:44px!important;width:min(76vw,360px)!important;
+  padding:4px 12px!important;margin:0!important;text-shadow:none!important
+ }
+ dialog.attendance .attClaim:disabled{opacity:.6}
+ .rewardChoices,.attResult{height:100%;display:flex;align-items:center;justify-content:center;gap:2vw}
+ dialog.attendance button.rewardChoice{
+  height:98%!important;width:min(26vw,40dvh)!important;max-width:none!important;min-height:0!important;
+  display:flex!important;flex-direction:column;align-items:center;gap:1dvh;padding:1.4dvh!important;
+  background:#20263e!important;border:2px solid #546383!important;border-radius:10px!important;
+  font:inherit!important;color:var(--cream)!important;box-shadow:none!important;text-shadow:none!important
+ }
+ dialog.attendance button.rewardChoice[aria-pressed=true]{background:#564025!important;border-color:var(--gold)!important;box-shadow:0 0 14px #f4ca6777!important}
+ .rewardChoice .recipeCard,.attResult .recipeCard{max-width:none;min-height:0;width:auto;aspect-ratio:2/3}
+ .rewardChoice .recipeCard{height:auto;flex:1;width:100%}
+ .rewardChoice>span{white-space:nowrap}
+ .attResult .recipeCard,.rewardChoice .recipeCard{animation:turnFace .46s both}
+ @media(max-height:460px){
+  .rewardCell .booster{height:43%}
+  .rewardCell{gap:0}
+ }
+ @media(orientation:portrait){
+  .rewardWeek{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr 1.55fr}
+  .weekPrize{grid-column:1/-1;grid-row:3;gap:0}
+  .weekPrize .prizeFan{height:49%}
+  .rewardChoices{flex-wrap:wrap;gap:4px}
+  dialog.attendance button.rewardChoice{height:49%!important;width:45%!important;font-size:12px!important}
+  .attMessage{white-space:normal}
+  .attResult .recipeCard{width:78vw;height:auto}
+ }
+ @media(prefers-reduced-motion:reduce){.weekPrize::before,.attendance .recipeCard{animation:none!important}}
+}
+@layer cardShop {
+ dialog.attendance>header h3{white-space:nowrap!important;display:block!important;width:max-content!important;max-width:100%!important;margin:0!important;padding:0!important}
+ dialog.attendance>header h3::before,dialog.attendance>header h3::after{display:none!important}
+ .attendance .rewardCell .booster{margin:2px auto}
+}

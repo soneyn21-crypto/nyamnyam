@@ -1793,6 +1793,15 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
   // Round-trip legacy fields verbatim. They never determine eligibility or power.
   const {deck,deckStyle}=v;
   const restored={...st,tokens:v.tokens,pity:v.pity,mileage:v.mileage,rev:v.rev,usedFree:v.usedFree,trialGrowth:v.trialGrowth,cards,levels,owned,history,receipts,deck,deckStyle};
+  // Optional v1 extension. Old snapshots must still round-trip byte-for-byte.
+  delete restored.attendance;
+  if(Object.hasOwn(v,'attendance')){
+   const a=v.attendance;
+   if(!a||!int(a.n,100000000)||typeof a.last!=='string'||!a.cards||Array.isArray(a.cards)||typeof a.cards!=='object'
+     ||Object.entries(a.cards).some(([id,c])=>!cards[id]||!c||![1,4,6].includes(c.grade)||!['N','R','SR','SSR','UR'].includes(c.foil)))
+    throw Error('invalid attendance reward');
+   restored.attendance=a;
+  }
   // Preserve unknown fields on disk. Only write snapshots that round-trip exactly.
   const canonical=x=>JSON.stringify(x,(_,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
   const exact=canonical(d)===canonical({version:1,state:restored});
@@ -1839,6 +1848,25 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
  }
  for(const name of ['draw','drawMany','upgrade','exchange','tradeSpare','matchReward','free','mockBuy']){const original=core[name];core[name]=(...args)=>{const result=original(...args);if(result)save();return result}}
  core.setTrialGrowth=value=>{st.trialGrowth=!!value;st.rev++;save()};
+ // Persist the claim counter, card and currencies together. A tab that lost
+ // the lock race must never publish a speculative reward to the live state.
+ core.claimAttendance=async (attendance,id,copies,tokens,mileage)=>{
+  if(blocked||!locks?.request)return false;
+  await queue;
+  return locks.request(key,{mode:'exclusive'},()=>{
+   if(blocked||pendingWrites||uncertainNext!==null||storage.pending||storage.getItem(key)!==raw)return false;
+   if(st.attendance&&(attendance.n<=st.attendance.n||attendance.last<=st.attendance.last))return false;
+   const next={...st,attendance,rev:st.rev+1,tokens:st.tokens+tokens,mileage:st.mileage+mileage,
+    cards:{...st.cards,[id]:(st.cards[id]||0)+copies}};
+   const text=JSON.stringify({version:1,state:next});
+   restore(text,true);
+   try{storage.setItem(key,text)}catch{/* Verify even when the write threw. */}
+   if(storage.getItem(key)!==text)return false;
+   raw=text;Object.assign(st,next);
+   status=storage.pending?'session':'local';refresh();
+   return true;
+  });
+ };
  core.saveLabel=label;
  core.whenSaved=()=>queue;
  core.needsRetry=()=>!blocked&&!!locks?.request&&!pendingWrites&&status==='session';
@@ -5124,7 +5152,7 @@ function drawCost(button,count,cost){
  button.append(chip);
 }
 const recipeById=id=>collectionLab.list.find(r=>r.id===id);
-const portrait=r=>{const art=el('div');art.className='collectionPortrait';art.innerHTML=r.season?bookIcon(r):summonedArt(r,1);if(r.season)watchSheets(art);if(art.querySelector('.recipeIngredientPreview'))art.append(el('small','재료 미리보기'));return art};
+const portrait=(r,form=1)=>{const art=el('div');art.className='collectionPortrait';art.innerHTML=r.season?bookIcon(r):summonedArt(r,form);if(r.season)watchSheets(art);if(art.querySelector('.recipeIngredientPreview'))art.append(el('small','재료 미리보기'));return art};
 function cardExchangePanel(){
  const c=collectionLab,st=c.state,cost=c.spareCost,rev=st.rev;
  const panel=el('details');panel.className='cardExchange';
@@ -5257,15 +5285,15 @@ function shelf(){
  }
  return grid;
 }
-function faceFor(r,grade,fresh=false,locked=false){
+function faceFor(r,grade,fresh=false,locked=false,form=1){
  const foil=window.stdFoil,face=el('div');
  face.className='cardFace recipeCard';face.dataset.foil=grade;
  const hidden=locked&&secretRecipe(r);
- const name=el('strong',hidden?'히든 요리':foodMonsterName(r.id,1));
+ const name=el('strong',hidden?'히든 요리':(form>1?'★'+form+' ':'')+foodMonsterName(r.id,form));
  const bonus=foil.bonus[grade];
  const badge=el('b',locked?'미수집':foil.show[grade]+(bonus?' +'+bonus+'%':''));
  const chips=el('span');chips.append(el('i',hidden?'?':r.role),el('i',hidden?'???':r.signature?.title||'위력 '+r.power));
- face.append(name,portrait(r),badge,chips);
+ face.append(name,portrait(r,form),badge,chips);
  if(locked)face.classList.add('unknown');
  if(fresh)face.append(el('u','NEW'));
  return face;
@@ -5301,7 +5329,7 @@ function library(album){
  if(!album)visible.sort((a,b)=>Number(cardProgress(b.id).ready)-Number(cardProgress(a.id).ready)||cardProgress(b.id).tier-cardProgress(a.id).tier||a.name.localeCompare(b.name,'ko'));
  function fill(row,r){
   const p=cardProgress(r.id);
-  row.append(faceFor(r,foil.best(r.id),false,!p.cards));
+  row.append(faceFor(r,foil.best(r.id),false,!p.cards,state.attendance?.cards[r.id]?.grade));
   if(!album){
    row.append(el('small','Lv.'+p.level+' · 공격 +'+p.level*2+'% · '+p.cards+'장'),upgradeButton(r));
    foil.upgradeBtn(row,r.id);

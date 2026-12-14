@@ -268,7 +268,7 @@
    clearTimeout(timer);
    if(index===queue.length){close();return}
    const {receipt,f}=queue[index++];
-   const face=faceFor(recipeById(receipt.id),f,!receipt.duplicate);
+   const face=faceFor(recipeById(receipt.id),f,!receipt.duplicate,false,receipt.form);
    stage.querySelector('.recipeCard')?.remove();
    stage.append(face);window.fitKitchenCards?.(stage);
    stage.dataset.phase=phase='flip';stage.dataset.grade=f;
@@ -298,7 +298,7 @@
  }
  window.stdGachaFx=(receipts,grades)=>{
   if(!receipts?.length||reduced())return;
-  if(window.cardPresentation&&document.querySelector('#collectionLab[open]')){
+  if(window.cardPresentation&&(receipts[0].attendance||document.querySelector('#collectionLab[open]'))){
    openPack(receipts,grades);return;
   }
   stop?.();
