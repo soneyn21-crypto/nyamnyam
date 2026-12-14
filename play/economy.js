@@ -27,6 +27,14 @@
   on(f){listeners.add(f)}
  };
  window.stdWallet=wallet;
+ // Direction means beneficial or detrimental. Shorter intervals are better.
+ window.statDelta=(label,before,after,unit='%',lower=false)=>{
+  const n=document.createElement('span');
+  const a=+before.toFixed(3),b=+after.toFixed(3),sign=Math.sign(b-a)*(lower?-1:1);
+  n.className='statDelta';n.dataset.change=sign>0?'up':sign<0?'down':'same';
+  n.textContent=label+' '+a+(a===b?unit+' 유지':' → '+b+unit+(sign>0?' ▲':' ▼'));
+  return n;
+ };
 
  // 소모품 가방
  const inv=Object.assign({startcoin:0,revive:0,charm:0,goldx2:0},read(IK,{}));
@@ -103,6 +111,7 @@
   settledMatches.add(player);
   g=Math.round(goldFor(e.detail)*(e.detail.status==='won'?stageReward(player):1));
   try{if(player?.stdEco?.goldx2)g*=2}catch{}
+  if(mode==='solo'&&player.titleGold)g+=Math.round(g*player.titleGold/100);
   wallet.gold=w.gold+g;
   try{if(player?.stdEco?.charm){tok=5;collectionLab.state.tokens+=5;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth)}}catch{}
   let tries=0;
@@ -132,7 +141,7 @@
  const titleKey='nyamnyam.play.firstPurchase.v1';
  function title(){
   const profile=document.querySelector('.lobProfile');
-  if(profile){profile.dataset.patron='첫 단골';profile.title='기념 칭호 · 첫 단골';const label=profile.querySelector('small');if(label)label.textContent='★ 첫 단골'}
+  if(profile){profile.dataset.patron='첫 단골';profile.title='기념 칭호 · 첫 단골';const label=profile.querySelector('small');if(label)label.textContent='★ 첫 단골';window.stdTitles?.sync()}
  }
  try{if(localStorage.getItem(titleKey))title()}catch{}
  const thanks=['셰프님, 고맙습니다!','오늘도 찾아주셨네요!','셰프님을 위해 준비했어요!','정성을 담았어요!','함께해 주셔서 감사해요!','다음 요리도 기대할게요!'];

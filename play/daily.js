@@ -73,7 +73,111 @@
  const achNext=a=>{const k=S.ach[a.id]||0;return k<a.tiers.length?k:-1};
  const achReady=a=>{const k=achNext(a);return k>=0&&(S.stat[a.stat]||0)>=a.tiers[k]};
  const missionReady=()=>{roll();return MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id)))||WEEKLY.some(m=>wdone(m)&&!S.wgot.includes(m.id))||ACH.some(achReady)};
- function stat(k,n=1){S.stat[k]=(S.stat[k]||0)+n;const a=ACH.find(x=>x.stat===k);save();if(a&&achReady(a))toast('업적 달성! '+a.name)}
+ // Ownership is derived from existing achievements and chapter receipts. Only
+ // the chosen ID is new, so changing devices/tabs cannot duplicate rewards.
+ const titleKey='nyamnyam.play.titles.v1';
+ const ranks=['일반','고급','희귀','영웅','고대','전설','신화'];
+ const names={
+  recipes:['맛 탐험가','레시피 수집가','미식 연구가','황금 조리서'],
+  win:['첫 승의 맛','승부사','무패의 주방','승리의 거장'],
+  guardian:['별 요리사','별빛 조련사','별을 굽는 자'],
+  star3:['빈틈없는 방어','철벽 셰프','완벽한 만찬'],
+  draw:['팩 수집가','카드 감별사','행운의 손']
+ };
+ const grades={recipes:[0,2,4,5],win:[0,1,4,6],guardian:[1,3,5],star3:[1,3,6],draw:[0,2,5]};
+ function makeTitle(id,name,rank,owned,goal,attack){
+  const amount=attack?(rank>=3?2:1):(rank>=3?3:2);
+  return {id,name,rank,owned,goal,attack:attack?amount:0,gold:attack?0:amount,
+   effect:(attack?'요리몬 공격 +':'전투 골드 +')+amount+'%'};
+ }
+ function achievementTitle(a,i){
+  return makeTitle(a.id+'.'+i,names[a.stat][i],grades[a.stat][i],
+   (S.stat[a.stat]||0)>=a.tiers[i]||(S.ach[a.id]||0)>i,
+   a.name+' '+(i+1)+'단계 · '+Math.min(S.stat[a.stat]||0,a.tiers[i])+'/'+a.tiers[i],
+   ['win','guardian','star3'].includes(a.stat));
+ }
+ function titles(){
+  const list=ACH.filter(a=>names[a.stat]).flatMap(a=>a.tiers.map((_,i)=>achievementTitle(a,i)));
+  for(const w of worldJourney.titles())list.push(makeTitle(String(w.id),w.name,Math.min(6,Math.floor(w.id*0.65)),w.owned,'지역 '+w.id+' 클리어',w.id%2===0));
+  let patron=false;
+  try{patron=!!localStorage.getItem('nyamnyam.play.firstPurchase.v1')}catch{}
+  list.push(makeTitle('patron','첫 단골',1,patron,'상점 첫 구매',false));
+  return list;
+ }
+ function selected(){
+  try{return localStorage.getItem(titleKey)}catch{return null}
+ }
+ function current(list=titles()){
+  const id=selected()??String(worldJourney.legacyTitle());
+  return list.find(t=>t.owned&&t.id===id);
+ }
+ function sync(){
+  const list=titles(),active=current(list),id=active?.id||'0';
+  const pick=document.getElementById('worldWear');
+  if(pick){
+   pick.replaceChildren(new Option('칭호 없음','0'));
+   for(const t of list.filter(t=>t.owned)){
+    const option=new Option(t.name+' · '+t.effect,t.id);
+    option.dataset.titleRank=t.rank;pick.add(option);
+   }
+   pick.disabled=pick.options.length===1;pick.value=id;
+  }
+  const label=document.getElementById('worldTitle');
+  label.hidden=!active;label.textContent=active?'〈'+active.name+'〉 '+active.effect:'';
+  const profile=document.querySelector('.lobProfile'),tag=profile?.querySelector('.lobWho small');
+  if(!tag)return;
+  profile.classList.toggle('hasTitle',!!active);
+  tag.textContent=active?'✦ '+active.name:'내 프로필';
+  tag.dataset.titleRank=active?.rank??'';
+  profile.title=active?active.name+' · '+active.effect:'내 프로필';
+  profile.setAttribute('aria-label','내 프로필 · '+profile.querySelector('.lobName').textContent+(active?' · '+profile.title:''));
+ }
+ function equip(id){
+  load();
+  if(id!=='0'&&!titles().some(t=>t.id===id&&t.owned)){sync();return false}
+  try{
+   localStorage.setItem(titleKey,id);
+   if(selected()!==id)throw Error();
+  }catch{sync();toast('칭호를 저장할 수 없어요.');return false}
+  sync();return true;
+ }
+ function openTitles(){
+  load();
+  const d=node('dialog','titleBook'),head=node('header',''),close=node('button','stdX','×');
+  const bar=node('div','titleBar'),grid=node('div','titleGrid');
+  close.type='button';close.setAttribute('aria-label','닫기');close.onclick=()=>d.close();
+  d.setAttribute('aria-label','칭호 보관함');
+  head.append(node('h2','','칭호 보관함'),close);
+  function draw(){
+   const list=titles(),active=current(list),owned=list.filter(t=>t.owned);
+   bar.replaceChildren(node('b','',owned.length+' / '+list.length+'개'),node('span','',active?active.name+' · '+active.effect:'한 번에 한 개만 장착해요'));
+   grid.replaceChildren();
+   for(const t of list.sort((a,b)=>Number(b.owned)-Number(a.owned)||b.rank-a.rank)){
+    const on=t.id===active?.id;
+    const b=node('button','titleEntry'),tag=node('small','',ranks[t.rank]);
+    b.type='button';b.dataset.id=t.id;b.dataset.titleRank=t.rank;b.disabled=!t.owned;
+    b.setAttribute('aria-pressed',String(on));
+    b.append(tag,node('strong','',t.name),node('span','',t.effect),node('small','',t.owned?on?'장착 중 · 해제':'장착하기':t.goal));
+    b.onclick=()=>{if(equip(on?'0':t.id)){draw();grid.querySelector('[data-id="'+t.id+'"]')?.focus({preventScroll:true})}};
+    grid.append(b);
+   }
+  }
+  draw();d.append(head,bar,grid,node('small','titleFoot','장착한 동안 다음 솔로 전투부터 적용돼요.'));
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+ }
+ window.stdTitles={sync,equip,current,open:openTitles,hasChoice:()=>selected()!==null};
+ addEventListener('storage',e=>{
+  if([KEY,titleKey,'nyamnyam.play.firstPurchase.v1'].includes(e.key)){load();sync()}
+ });
+ function stat(k,n=1){
+  const before=S.stat[k]||0;S.stat[k]=before+n;
+  const a=ACH.find(x=>x.stat===k);save();
+  if(!a)return;
+  const newly=a.tiers.flatMap((goal,i)=>before<goal&&S.stat[k]>=goal&&i>=(S.ach[a.id]||0)?[i]:[]);
+  if(!newly.length)return;
+  if(!names[k])return toast('업적 달성! '+a.name);
+  sync();toast('칭호 획득 · '+newly.map(i=>names[k][i]).join(' · '));
+ }
  function wbump(id,n=1){roll();const m=WEEKLY.find(x=>x.id===id);if(!m)return;const before=wdone(m);S.wprog[id]=Math.min(m.need,(S.wprog[id]||0)+n);save();if(!before&&wdone(m))toast('주간 미션 완료! '+m.name)}
  // A season is a local calendar month. XP comes from unique mission receipts.
  const month=()=>today().slice(0,7);
@@ -97,7 +201,7 @@
   const d=node('dialog','batchConfirm'),list=node('ul',''),actions=node('footer','');
   const cancel=node('button','','취소'),ok=node('button','batchOK',action);
   d.setAttribute('aria-label',title);
-  for(const line of lines)list.append(node('li','',line));
+  for(const line of lines){const li=node('li','');li.append(line);list.append(li)}
   actions.append(cancel,ok);
   d.append(node('h2','',title),node('strong','',total),list);
   if(hint)d.append(node('small','',hint));
@@ -406,7 +510,7 @@
  function openMissions(){
   load();
   if(msTab==='weekly')return sheet('주간 미션',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const m of WEEKLY){const v=Math.min(m.need,S.wprog[m.id]||0),got=S.wgot.includes(m.id);list.append(row(m,m.name,rewardText(m)+' · '+v+'/'+m.need,v/m.need,got?'got':wdone(m)?'ready':'doing',got?'완료':wdone(m)?'받기':'진행 중',()=>{if(!wdone(m)||S.wgot.includes(m.id))return;grant(m);S.wgot.push(m.id);save();toast(rewardText(m)+' 받았어요!');d.close();openMissions()}))}const note=document.createElement('small');note.className='msNote';note.textContent='주간 미션은 매주 월요일에 새로 시작돼요.';missionAll('weekly',d,list);d.append(list,note)});
-  if(msTab==='ach')return sheet('업적',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const a of ACH){const k=achNext(a),v=S.stat[a.stat]||0;if(k<0){list.append(row(null,a.name+' · 완료',a.tiers.at(-1)+' 달성',1,'got','완료',()=>{}));continue}const goal=a.tiers[k],r=a.r[k];list.append(row(r,a.name+' · '+(k+1)+'단계',rewardText(r)+' · '+Math.min(v,goal)+'/'+goal,Math.min(1,v/goal),achReady(a)?'ready':'doing',achReady(a)?'받기':'진행 중',()=>{if(!achReady(a))return;grant(r);S.ach[a.id]=k+1;save();toast(a.name+' 보상을 받았어요!');d.close();openMissions()}))}missionAll('ach',d,list);d.append(list)});
+  if(msTab==='ach')return sheet('업적',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const a of ACH){const k=achNext(a),v=S.stat[a.stat]||0;if(k<0){list.append(row(null,a.name+' · 완료',a.tiers.at(-1)+' 달성',1,'got','완료',()=>{}));continue}const goal=a.tiers[k],r=a.r[k];list.append(row(r,a.name+' · '+(k+1)+'단계'+(names[a.stat]?' · '+names[a.stat][k]:''),rewardText(r)+' · '+Math.min(v,goal)+'/'+goal,Math.min(1,v/goal),achReady(a)?'ready':'doing',achReady(a)?'받기':'진행 중',()=>{if(!achReady(a))return;grant(r);S.ach[a.id]=k+1;save();toast(a.name+' 보상을 받았어요!');d.close();openMissions()}))}missionAll('ach',d,list);d.append(list)});
   sheet('일일 미션',d=>{tabs(d);
    const list=document.createElement('div');list.className='msList';
    for(const m of MISSIONS){
@@ -466,7 +570,7 @@
  const feastEnd=document.getElementById('fsEnd');
  if(feastEnd)new MutationObserver(()=>{if(!feastEnd.hidden){bump('feast');stat('feast')}}).observe(feastEnd,{attributes:true,attributeFilter:['hidden']});
 
- load();
+ load();sync();
  if(!RECIPE_LAB)recipes(discoveryCount());
  let autoShown=false;
  const tick=()=>{

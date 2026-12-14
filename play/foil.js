@@ -61,6 +61,7 @@
   if(!b){b=document.createElement('button');b.type='button';b.className='foilUp';row.append(b)}
   const ok=have-1>=need.cards&&gold>=need.gold;
   b.textContent='합성 '+SHOW[next]+' · '+need.cards+'장 + '+need.gold.toLocaleString('ko-KR')+'G';
+  b.append(statDelta('공격',BONUS[cur],BONUS[next]));
   b.disabled=!ok;b.title='공격 +'+BONUS[next]+'% · 카드 '+need.cards+'장 + '+need.gold+' 골드';
   b.onclick=()=>{
    try{

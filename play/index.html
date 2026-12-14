@@ -2065,10 +2065,11 @@ function heroGrowthCore(){
  function award(owner,outcome){if(!owner||typeof owner!=='object'||settled.has(owner)||!['win','loss'].includes(outcome)||!owner.chef||owner.time<30||owner.cooks<1)return 0;settled.add(owner);const before=st.xp;st.xp=Math.min(540,st.xp+(outcome==='win'?Math.round(30*(typeof stageReward==='function'?stageReward(owner):1)):10));return st.xp-before}
  function train(key){if(!Object.hasOwn(st.invest,key)||points()<1||st.invest[key]>=6)return false;st.invest[key]++;return true}
  function equip(id){const i=items.find(x=>x.id===id);if(!i||i.level>level())return false;st.equipped[i.slot]=st.equipped[i.slot]===id?null:id;return true}
- function stats(){let a={power:st.invest.power*.02,skill:st.invest.skill*.02,cooldown:st.invest.cooldown*.01,interval:0,duration:0};for(const id of Object.values(st.equipped)){const item=items.find(x=>x.id===id&&x.level<=level());if(item)for(const [k,v] of Object.entries(item.stats))a[k]+=v}
+ function stats(equipped=st.equipped,invest=st.invest){let a={power:invest.power*.02,skill:invest.skill*.02,cooldown:invest.cooldown*.01,interval:0,duration:0};for(const id of Object.values(equipped)){const item=items.find(x=>x.id===id&&x.level<=level());if(item)for(const [k,v] of Object.entries(item.stats))a[k]+=v}
  return {power:1+Math.min(.25,a.power),skill:1+Math.min(.25,a.skill),cooldown:45*(1-Math.min(.15,a.cooldown)),interval:1.5*(1-Math.min(.10,a.interval)),duration:8+Math.min(2,a.duration)}}
- function autoEquip(){for(const [slot] of slots){const choices=items.filter(i=>i.slot===slot&&i.level<=level()).sort((a,b)=>b.level-a.level||a.id.localeCompare(b.id));if(choices.length)st.equipped[slot]=choices[0].id}return stats()}
- return {st,slots,items,level,points,award,train,equip,stats,autoEquip};
+ function recommended(){const result={...st.equipped};for(const [slot] of slots){const choices=items.filter(i=>i.slot===slot&&i.level<=level()).sort((a,b)=>b.level-a.level||a.id.localeCompare(b.id));if(choices.length)result[slot]=choices[0].id}return result}
+ function autoEquip(){Object.assign(st.equipped,recommended());return stats()}
+ return {st,slots,items,level,points,award,train,equip,stats,autoEquip,recommended};
 }
 // Separate session progress by selected hero. Match rewards always belong to the hero that actually fought.
 const heroProfiles=new Map();
@@ -3022,7 +3023,7 @@ let target=primary.reduce((a,b)=>{
  if(specialist&&(a.type==='boss')!==(b.type==='boss'))return b.type==='boss'?b:a;
  if(huntElite&&(a.type==='armor')!==(b.type==='armor'))return b.type==='armor'?b:a;
  return b.d>a.d?b:a;
-});let power=attackPower(u)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;const roll=criticalStrike(s,u,r,i);
+});let power=attackPower(u)*(1+(s.titleAttack||0)/100)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;const roll=criticalStrike(s,u,r,i);
 let damage=unitStrikeDamage(s,u,r,target,power)*roll.factor;const hpBefore=target.hp;lokiCredit(s,target,damage/(targetVulnerability(s,target)*strategyPowerFactor(s,u)));let hit;
 const strikes=r.profile?.hits||1;
 for(let n=0;n<strikes&&target.hp>0;n++)jokerStrike(s,u,target,damage/strikes);
@@ -3815,7 +3816,12 @@ function openSpeedTrial(){
  if(!window.NYAM_BILLING_READY)for(const b of $('dialog').querySelectorAll('button'))if(b.textContent.includes('영구 구매')){b.textContent='3배속 영구 구매 · 7,900원 · 준비 중';b.disabled=true;b.classList.add('billingSoon')}
 }
 function selectMode(){close();showHome()}
-function reset(guideFirst=false){reelLockUntil=0;fusionQueue.length=0;mergeTimers.clear();cancelUnitDrag();clearRareArrival();dragRange=null;waitingArrival=null;jokerNotice=null;clearPoses();dialogEpoch++;pairKey="";lastHandKey="";recipeView=null;pressedThreat=null;lastPanel="";speed=speedForReset(mode,sharedTriple,preferredSpeed);let seed=rngSeed();collectionSnapshot=!tutorialActive&&mode==='solo'?Object.fromEntries(Object.entries(collectionLab.state.levels).filter(([id])=>collectionLab.state.cards[id]>0)):{};player=state(seed);ai=state(seed);assignStage(player,ai,mode);globalThis.stdTurn?.prepare(player);player.recipeDeck=[];const job=tutorialActive||globalThis.stdTurn?.locked(player,5)?'none':heroRoster.active($('heroJob')?.value||'none');player.chef=makeChef(job,!tutorialActive&&!RECIPE_LAB&&mode==='solo'&&heroGrowth.st.enabled?heroGrowth.stats():null);ai.chef=makeChef(job);if(typeof heroGradeApply==='function'&&!tutorialActive&&!RECIPE_LAB&&mode==='solo')heroGradeApply(player,job);if(globalThis.PANTRY_DATA&&!tutorialActive&&mode==="solo")player.ingredientDeck=currentPantryDeck(player.stageNo);if(globalThis.stdTurn?.on()){
+function reset(guideFirst=false){reelLockUntil=0;fusionQueue.length=0;mergeTimers.clear();cancelUnitDrag();clearRareArrival();dragRange=null;waitingArrival=null;jokerNotice=null;clearPoses();dialogEpoch++;pairKey="";lastHandKey="";recipeView=null;pressedThreat=null;lastPanel="";speed=speedForReset(mode,sharedTriple,preferredSpeed);let seed=rngSeed();collectionSnapshot=!tutorialActive&&mode==='solo'?Object.fromEntries(Object.entries(collectionLab.state.levels).filter(([id])=>collectionLab.state.cards[id]>0)):{};player=state(seed);ai=state(seed);assignStage(player,ai,mode);
+if(!tutorialActive&&mode==='solo'){
+ const title=globalThis.stdTitles?.current();
+ if(title){player.titleGold=title.gold;player.titleAttack=title.attack}
+}
+globalThis.stdTurn?.prepare(player);player.recipeDeck=[];const job=tutorialActive||globalThis.stdTurn?.locked(player,5)?'none':heroRoster.active($('heroJob')?.value||'none');player.chef=makeChef(job,!tutorialActive&&!RECIPE_LAB&&mode==='solo'&&heroGrowth.st.enabled?heroGrowth.stats():null);ai.chef=makeChef(job);if(typeof heroGradeApply==='function'&&!tutorialActive&&!RECIPE_LAB&&mode==='solo')heroGradeApply(player,job);if(globalThis.PANTRY_DATA&&!tutorialActive&&mode==="solo")player.ingredientDeck=currentPantryDeck(player.stageNo);if(globalThis.stdTurn?.on()){
  if(guideFirst===true&&player.stageNo===1&&player.levelNo===1&&!player.ingredientDeck)window.stdFirstPrep(player);
 
 }if(tutorialActive){tutorialStep=0;practiceMoved=false;player.stageNo=ai.stageNo=1;player.levelNo=ai.levelNo=1;player.coins=60;document.body.dataset.stage='1';paintStageEdges(1,1,'solo')}playing=false;ended=false;paused=false;modal=false;selected=-1;activeRecipe=null;firstJoker=false;logs=[];acc=0;$('overlay').hidden=true;$('hint').textContent=!tutorialActive&&mode==='solo'?worldJourney.missionHint(player):'요리를 소환하세요.';$('log').textContent='';$('cookreceipt').textContent='';$('pause').textContent='일시정지';dealNext(player);render()}
@@ -5528,6 +5534,16 @@ const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textCo
 const button=(t,fn)=>{const n=el('button',t);n.type='button';n.onclick=fn;return n};
 const syncHeroLobby=()=>{if(!$('heroOpen').querySelector('.lobbyEntryArt'))$('heroOpen').innerHTML='<span class="lobbyEntryArt heroEntryArt" aria-hidden="true"></span><span>영웅</span>';$('heroOpen').setAttribute('aria-label','영웅 · 보유 '+heroRoster.list().length+'/'+HERO_IDS.length)};
 const statLabel={power:'평타 공격력',skill:'고유기 피해',cooldown:'재사용 대기시간',interval:'평타 간격',duration:'지원 지속시간'};
+function gearComparison(after,keys){
+ const before=heroGrowth.stats(),line=el('small');
+ line.className='gearComparison';
+ const short={power:'평타',skill:'기술',interval:'간격',duration:'지속',cooldown:'재사용'};
+ for(const k of new Set(keys)){
+  const percent=k==='power'||k==='skill',value=x=>percent?(x-1)*100:x;
+  line.append(statDelta(short[k],value(before[k]),value(after[k]),percent?'%':'초',k==='cooldown'||k==='interval'));
+ }
+ return line;
+}
 const itemText=i=>Object.entries(i.stats).map(([k,v])=>statLabel[k]+' '+(k==='duration'?'+'+v+'초':(k==='cooldown'||k==='interval'?'-':'+')+Math.round(v*100)+'%')).join(' · ');
 
 const heroGlyphs={job:'M12 3 20 7v6c0 4-4 7-8 9-4-2-8-5-8-9V7z M9 11l2 2 4-4',equip:'M8 3 4 6 2 11l5 2v8h10v-8l5-2-2-5-4-3-4 3z',stat:'M4 20V13h4v7m2 0V9h4v11m2 0V4h4v16',pet:'M12 12c-4-4-8 2-6 5 1 3 4 1 6 1s5 2 6-1c2-3-2-9-6-5M5 7v2m5-5v2m4-2v2m5 1v2',mount:'M4 20v-7l4-4 1-5 4 3 4-2 3 4-2 6h-6l-3 5M7 20h2m8 0h3',wing:'M12 20C8 16 3 14 2 5c5 1 8 4 10 8 2-4 5-7 10-8-1 9-6 11-10 15z',head:'M4 13V9a8 8 0 0 1 16 0v4l-4 2v5H8v-5z M4 13h16',body:'M8 3 3 7l3 5 2-1v10h8V11l2 1 3-5-5-4-4 4z',feet:'M5 3h7v10l6 3 2 4H4V13z',neck:'M5 3c0 9 3 13 7 13s7-4 7-13M12 15l3 3-3 4-3-4z',ring:'M9 3h6l2 4-5 5-5-5z M7 9a7 7 0 1 0 10 0',weapon:'M4 20 8 16m-5-3 8 8M8 15 19 3l2 1-1 4-9 10',pick:'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z'};
@@ -5594,12 +5610,23 @@ else if(!owned){right.append(el('h3','영입 필요'),el('p','영입 후 장비 
    if(heroGrowth.train(k)){saveHeroProgress();window.rewardShow?.({parts:[statLabel[k]],target:'강화 ▲ '})}redraw()
   });
   window.itemMark?.(b,"permanent");b.disabled=!owned||blocked||heroGrowth.points()<1||heroGrowth.st.invest[k]>=6;
+  if(!blocked&&heroGrowth.st.invest[k]<6){
+   const invest={...heroGrowth.st.invest,[k]:heroGrowth.st.invest[k]+1};
+   b.append(gearComparison(heroGrowth.stats(undefined,invest),[k]));
+  }
   right.append(b)
  }
 }
-else if(tab==='equip'&&job.value==='none'){right.append(el('h3','장비'),el('p','먼저 영웅을 선택하세요.'))}else if(tab==='equip'){right.append(el('h3','장비 장착'),el('p','레벨이 오르면 무료 장비가 열립니다.'),growthToggle(),button('추천 장비 장착',()=>{heroGrowth.autoEquip();saveHeroProgress();redraw()}));for(const [slot,label] of heroGrowth.slots){const group=el('details');group.dataset.gearSlot=slot;group.open=openGear.has(slot);group.append(el('summary',label+' · '+(heroGrowth.items.find(i=>i.id===heroGrowth.st.equipped[slot])?.name||'미장착')));group.ontoggle=()=>{if(!group.isConnected)return;if(group.open)openGear.add(slot);else openGear.delete(slot)};for(const i of heroGrowth.items.filter(i=>i.slot===slot)){const equipped=heroGrowth.st.equipped[slot]===i.id;const b=button(i.name+' · '+itemText(i)+(L<i.level?' · Lv.'+i.level+' 해금':equipped?' · 장착 중 (해제)':' · 장착'),()=>{openGear.add(slot);requestedGear=slot;if(heroGrowth.equip(i.id))saveHeroProgress();redraw()});b.disabled=L<i.level;b.setAttribute('aria-pressed',String(heroGrowth.st.equipped[slot]===i.id));window.itemMark?.(b,'equip');
+else if(tab==='equip'&&job.value==='none'){right.append(el('h3','장비'),el('p','먼저 영웅을 선택하세요.'))}else if(tab==='equip'){right.append(el('h3','장비 장착'),el('p','성장 적용 시 능력치 · 레벨에 따라 무료 해금'),growthToggle());
+ const auto=button('추천 장비 장착',()=>{heroGrowth.autoEquip();saveHeroProgress();redraw()});
+ const before=heroGrowth.stats(),after=heroGrowth.stats(heroGrowth.recommended());
+ const changes=Object.keys(after).filter(k=>Math.abs(after[k]-before[k])>1e-6);
+ if(changes.length)auto.append(gearComparison(after,changes));
+ right.append(auto);
+ for(const [slot,label] of heroGrowth.slots){const group=el('details');group.dataset.gearSlot=slot;group.open=openGear.has(slot);group.append(el('summary',label+' · '+(heroGrowth.items.find(i=>i.id===heroGrowth.st.equipped[slot])?.name||'미장착')));group.ontoggle=()=>{if(!group.isConnected)return;if(group.open)openGear.add(slot);else openGear.delete(slot)};for(const i of heroGrowth.items.filter(i=>i.slot===slot)){const equipped=heroGrowth.st.equipped[slot]===i.id;const b=button(i.name+' · '+itemText(i)+(L<i.level?' · Lv.'+i.level+' 해금':equipped?' · 장착 중 (해제)':' · 장착'),()=>{openGear.add(slot);requestedGear=slot;if(heroGrowth.equip(i.id))saveHeroProgress();redraw()});b.disabled=L<i.level;b.setAttribute('aria-pressed',String(heroGrowth.st.equipped[slot]===i.id));window.itemMark?.(b,'equip');
  const prev=heroGrowth.items.find(x=>x.id===heroGrowth.st.equipped[slot]);
- if(prev&&!equipped)b.append(el('small',' ▼ '+prev.name+' '+itemText(prev)+' → ▲ '+i.name+' '+itemText(i)));
+ const next=heroGrowth.stats({...heroGrowth.st.equipped,[slot]:equipped?null:i.id});
+ b.append(gearComparison(next,[...Object.keys(prev?.stats||{}),...Object.keys(i.stats)]));
  group.append(b)}right.append(group)}}
 else{right.append(el('h3',({pet:'펫',mount:'탈것',wing:'날개'})[tab]),el('p','획득·장착 기능 준비 중'))}layout.append(left,center,right);const saveNote=el('small','무료 영입 체험 · 출전 변경은 다음 전투부터 적용 · '),saveStatus=el('span',heroSaveMessage());saveStatus.dataset.heroSaveStatus='';saveNote.append(saveStatus);d.append(layout,saveNote);if(tab==='equip'&&requestedGear){const slot=requestedGear;requestedGear=null;const target=Array.from(right.querySelectorAll('details')).find(x=>x.dataset.gearSlot===slot);target?.querySelector('summary')?.focus({preventScroll:true});if(target)right.scrollTop=Math.max(0,target.offsetTop-right.offsetTop);}}
 const openHero=(all)=>{if($('homeScreen').hidden||$('playMenu').hidden)return;catalogMode=all;picker=all;tab='job';job.value=heroRoster.active(active.value);if(job.value==='none')job.value=heroRoster.list()[0]||'none';requestedGear=null;openGear.clear();redraw();if(!d.open)d.showModal()};$('heroOpen').onclick=()=>openHero(false);syncHeroLobby();
@@ -5818,7 +5845,7 @@ function library(album){
   const p=cardProgress(focusCard),max=p.level===5,next=Math.min(5,p.level+1);
   const stats=el('div'),gauge=el('progress'),action=upgradeButton(r);
   gauge.max=p.cost+1;gauge.value=p.cards;gauge.setAttribute('aria-label','보유 장수');
-  stats.append(el('b','Lv.'+p.level+(max?'':' → Lv.'+next)),el('strong','공격 +'+p.level*2+'%'+(max?'':' → +'+next*2+'%')));
+  stats.append(el('b','Lv.'+p.level+(max?'':' → Lv.'+next)),max?el('strong','공격 +10%'):statDelta('공격',p.level*2,next*2));
   if(!max)stats.append(gauge,el('small',p.cards+'/'+gauge.max+'장'));
   action.className='forgeAction';
   detail.replaceChildren(faceFor(r,foil.best(focusCard),false,false,state.attendance?.cards[focusCard]?.grade),stats,action);
@@ -5867,7 +5894,10 @@ function batchControl(){
  const b=btn('일괄 강화',async()=>{
   if(!b.isConnected||!d.open||b.disabled)return;
   const summary=plan.rows.length+'종 · '+plan.steps+'회 강화 · 카드 '+plan.total+'장 소모';
-  const lines=plan.rows.map(r=>r.name+'  Lv.'+r.from+' → '+r.to+' · '+r.cost+'장');
+  const lines=plan.rows.map(r=>{
+   const line=el('div',r.name+'  Lv.'+r.from+' → '+r.to+' · '+r.cost+'장　');
+   line.append(statDelta('공격',r.from*2,r.to*2));return line;
+  });
   b.disabled=true;
   try{
    if(!await window.batchConfirm('일괄 강화',summary,lines,'레벨만 강화해요. 골드 소모 없음 · 취소 불가','강화하기'))return;
