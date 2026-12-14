@@ -32,7 +32,7 @@ Attach [HQ07 reference](../play/evo-hq-r07-curryStew.webp) for palette, warm con
 
 ### 01 · ★5 랍스터 테르미도르 (`thermidor`)
 
-포카드 · 랍스터 ×4 + 치즈  
+포카드 · 랍스터 ×4 + 치즈<br>
 **껍질 가르기** · 3타마다 장갑 균열 우선 · 분산 대상 최대 1 · 주 대상 배정 0%
 
 Create four original HQ07-style mobile RPG sprites for Lobster Thermidor, a coral-red reef lion. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -44,7 +44,7 @@ Create four original HQ07-style mobile RPG sprites for Lobster Thermidor, a cora
 
 ### 02 · ★5 북경오리 (`pekingDuck`)
 
-포카드 · 오리고기 ×4 + 양파  
+포카드 · 오리고기 ×4 + 양파<br>
 **비취 활공** · 4타마다 앞선 적 둘 우선 · 분산 대상 최대 2 · 주 대상 배정 0%
 
 Create four original HQ07-style mobile RPG sprites for Peking Duck, a lacquered firebird. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -56,7 +56,7 @@ Create four original HQ07-style mobile RPG sprites for Peking Duck, a lacquered 
 
 ### 03 · ★5 흑트러플 리소토 (`blackRisotto`)
 
-풀하우스 · 트러플 ×3 + 쌀 ×2  
+풀하우스 · 트러플 ×3 + 쌀 ×2<br>
 **향의 여운** · 5타마다 후열 셋 우선 · 분산 대상 최대 3 · 주 대상 배정 40%
 
 Create four original HQ07-style mobile RPG sprites for Black Truffle Risotto, a midnight forest boar. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -68,7 +68,7 @@ Create four original HQ07-style mobile RPG sprites for Black Truffle Risotto, a 
 
 ### 04 · ★5 와규 스테이크 (`wagyu`)
 
-풀하우스 · 소고기 ×3 + 버섯 ×2  
+풀하우스 · 소고기 ×3 + 버섯 ×2<br>
 **마블링 절단** · 3타마다 체력 75% 초과 우선 · 분산 대상 최대 1 · 주 대상 배정 50%
 
 Create four original HQ07-style mobile RPG sprites for Wagyu Steak, a basalt bull. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -80,7 +80,7 @@ Create four original HQ07-style mobile RPG sprites for Wagyu Steak, a basalt bul
 
 ### 05 · ★5 캐비어 블리니 (`blini`)
 
-풀하우스 · 캐비어 ×3 + 밀가루 ×2  
+풀하우스 · 캐비어 ×3 + 밀가루 ×2<br>
 **흑진주 회수** · 4타마다 체력 25% 이하 우선 · 분산 대상 최대 2 · 주 대상 배정 0%
 
 Create four original HQ07-style mobile RPG sprites for Caviar Blini, a black pearl snow leopard. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -92,7 +92,7 @@ Create four original HQ07-style mobile RPG sprites for Caviar Blini, a black pea
 
 ### 06 · ★5 부야베스 (`bouillabaisse`)
 
-스트레이트 플러시 · 바지락 + 레몬 + 생선 + 김 + 캐비어  
+스트레이트 플러시 · 바지락 + 레몬 + 생선 + 김 + 캐비어<br>
 **사프란 조류** · 5타마다 입구의 적 넷 우선 · 분산 대상 최대 4 · 주 대상 배정 0%
 
 Create four original HQ07-style mobile RPG sprites for Bouillabaisse, a Mediterranean reef kraken. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -104,7 +104,7 @@ Create four original HQ07-style mobile RPG sprites for Bouillabaisse, a Mediterr
 
 ### 07 · ★6 랍스터 비스크 라멘 (`bisqueRamen`)
 
-포카드 · 랍스터 ×4 + 라면 면  
+포카드 · 랍스터 ×4 + 라면 면<br>
 **면발 낚시** · 6타마다 빠른 적 셋 우선 · 분산 대상 최대 3 · 주 대상 배정 25%
 
 Create four original HQ07-style mobile RPG sprites for Lobster Bisque Ramen, a scarlet noodle wyvern. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -116,7 +116,7 @@ Create four original HQ07-style mobile RPG sprites for Lobster Bisque Ramen, a s
 
 ### 08 · ★6 불도장 (`imperialSoup`)
 
-포카드 · 전복 ×4 + 닭고기  
+포카드 · 전복 ×4 + 닭고기<br>
 **봉인 해제** · 5타마다 보스 집중 우선 · 분산 대상 최대 1 · 주 대상 배정 0%
 
 Create four original HQ07-style mobile RPG sprites for Imperial Abalone Soup, a sealed earthenware golem. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -128,7 +128,7 @@ Create four original HQ07-style mobile RPG sprites for Imperial Abalone Soup, a 
 
 ### 09 · ★6 허브 양갈비 크라운 (`lambCrown`)
 
-파이브 카드 · 양고기 ×5  
+파이브 카드 · 양고기 ×5<br>
 **왕관 추격** · 4타마다 출구 쪽 둘 우선 · 분산 대상 최대 2 · 주 대상 배정 50%
 
 Create four original HQ07-style mobile RPG sprites for Herb Rack of Lamb, a mountain ram. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -140,7 +140,7 @@ Create four original HQ07-style mobile RPG sprites for Herb Rack of Lamb, a moun
 
 ### 10 · ★6 포르치니 숲의 커리 (`porcini`)
 
-스트레이트 플러시 · 감자 + 양파 + 버섯 + 카레가루 + 트러플  
+스트레이트 플러시 · 감자 + 양파 + 버섯 + 카레가루 + 트러플<br>
 **숲의 맥박** · 3타마다 길 중앙 넷 우선 · 분산 대상 최대 4 · 주 대상 배정 50%
 
 Create four original HQ07-style mobile RPG sprites for Porcini Curry, a mushroom grove elk. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -152,7 +152,7 @@ Create four original HQ07-style mobile RPG sprites for Porcini Curry, a mushroom
 
 ### 11 · ★6 참치 장미 사시미 (`tunaRose`)
 
-파이브 카드 · 참치 ×5  
+파이브 카드 · 참치 ×5<br>
 **홍옥 교차** · 5타마다 교차 순번 둘 우선 · 분산 대상 최대 2 · 주 대상 배정 25%
 
 Create four original HQ07-style mobile RPG sprites for Tuna Rose Sashimi, a ruby manta ray. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -164,7 +164,7 @@ Create four original HQ07-style mobile RPG sprites for Tuna Rose Sashimi, a ruby
 
 ### 12 · ★7 황금 꽃게찜 (`goldCrab`)
 
-파이브 카드 · 꽃게 ×5  
+파이브 카드 · 꽃게 ×5<br>
 **황금 탈피** · 4타마다 체력이 더 많은 적 우선 · 분산 대상 최대 1 · 주 대상 배정 25%
 
 Create four original HQ07-style mobile RPG sprites for Golden Steamed Crab, a gilded island crab. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -176,7 +176,7 @@ Create four original HQ07-style mobile RPG sprites for Golden Steamed Crab, a gi
 
 ### 13 · ★7 전복 달빛 구이 (`abaloneMoon`)
 
-파이브 카드 · 전복 ×5  
+파이브 카드 · 전복 ×5<br>
 **달빛 공명** · 4타마다 체력이 더 적은 적 셋 우선 · 분산 대상 최대 3 · 주 대상 배정 0%
 
 Create four original HQ07-style mobile RPG sprites for Moonlit Roast Abalone, a nacreous lunar hare. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -188,7 +188,7 @@ Create four original HQ07-style mobile RPG sprites for Moonlit Roast Abalone, a 
 
 ### 14 · ★7 오리 간 오페라 (`foieOpera`)
 
-스트레이트 플러시 · 생크림 + 버터 + 소고기 + 오리고기 + 치즈  
+스트레이트 플러시 · 생크림 + 버터 + 소고기 + 오리고기 + 치즈<br>
 **오페라 변주** · 6타마다 다른 종류 넷 우선 · 분산 대상 최대 4 · 주 대상 배정 25%
 
 Create four original HQ07-style mobile RPG sprites for Duck Liver Opera Terrine, a masked opera conductor. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -200,7 +200,7 @@ Create four original HQ07-style mobile RPG sprites for Duck Liver Opera Terrine,
 
 ### 15 · 전설 ★8 청해 용왕 해물찜 (`azureDragon`)
 
-스트레이트 플러시 · 오징어 + 참치 + 새우 + 김 + 랍스터  
+스트레이트 플러시 · 오징어 + 참치 + 새우 + 김 + 랍스터<br>
 **청해 역류** · 5타마다 같은 종류 여섯 우선 · 분산 대상 최대 6 · 주 대상 배정 0%
 
 Create four original HQ07-style mobile RPG sprites for Azure Dragon Seafood Banquet, a colossal tide dragon. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
@@ -212,7 +212,7 @@ Create four original HQ07-style mobile RPG sprites for Azure Dragon Seafood Banq
 
 ### 16 · 전설 ★8 홍옥 캐비어 연회 (`scarletPearl`)
 
-파이브 카드 · 캐비어 ×5  
+파이브 카드 · 캐비어 ×5<br>
 **일식 개화** · 7타마다 체력 25~75%인 적 둘 우선 · 분산 대상 최대 2 · 주 대상 배정 70%
 
 Create four original HQ07-style mobile RPG sprites for Scarlet Pearl Caviar Banquet, a crimson eclipse spirit. Use rich hand-painted highlights, crisp warm outlines and a three-quarter front view. Deliver each stage as its own centered full-body image with transparent padding.
