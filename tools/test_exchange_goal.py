@@ -43,7 +43,7 @@ def verify(page):
         assert all(label in text for label in ('몽젤', '★2', '300G', '조리 시 2/2')), text
         assert line.evaluate('(b)=>b.scrollWidth<=b.clientWidth+1 && b.scrollHeight<=b.clientHeight+1')
         assert page.evaluate('''()=>{
-          if($('recipePicker').getClientRects().length)return false;
+          if($('recipePicker')?.getClientRects().length)return false;
           const buttons=['reroll','exchange','wild','cook'].map($);
           const row=buttons.slice(0,innerHeight<=440?3:2).map(b=>b.getBoundingClientRect());
           return row.every(r=>Math.abs(r.top-row[0].top)<1 && Math.abs(r.height-row[0].height)<1 && Math.abs(r.width-row[0].width)<1)
