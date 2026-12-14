@@ -31,12 +31,12 @@
   'boss-footsteps':[0,1.55,.45], 'boss-roar':[0,2.28,.54],
   'arrow-shot':[.015,.2,.72], 'arrow-volley':[.045,.64,.96],
   'cannon-1':[0,.95,.7], 'cannon-2':[0,.46,.58],
-  'fire-magic':[.02,.58,.46], 'ice-freeze':[.01,.7,1.45],
+  'fire-magic':[.02,.58,.46], 'ice-freeze':[.01,.7,.45],
   'explosion-deep':[.15,1.04,.48], 'magic-impact':[.015,.62,.41],
   'wind-whoosh':[.02,.185,.59], 'wind-long':[.07,.84,.23],
-  'water-magic':[.71,1.02,.24], 'holy-cast':[.01,1.48,1.05],
+  'water-magic':[.71,1.02,.24], 'holy-cast':[.01,1.48,.3],
   'rock-smash':[0,.45,.47], 'epic-reveal':[1,2.24,.29],
-  'coin-collect':[0,.39,.46], 'coin-get':[.02,.65,.155], 'card-flip':[.03,.39,1.6],
+  'coin-collect':[0,.39,.46], 'coin-get':[.02,.65,.1], 'card-flip':[.03,.39,.6],
   'level-up':[0,.88,.55], 'victory-fanfare':[0,3.28,.9]
  };
  const clips=new Map(),loading=new Map();
