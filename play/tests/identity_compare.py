@@ -1,7 +1,7 @@
 """python play/tests/identity_compare.py BEFORE_URL AFTER_URL [TRIALS]"""
 from clear import RUN,open_game,shutil,sys,sync_playwright
 import json
-sim=RUN.replace('const wins=[];', 'const wins=[];').replace("step(s,.1,false);","step(s,.1,false);").replace("s.enemies.length]);","s.enemies.length,stdTurn.roundOf(s),s.board.length,s.coins]);")
+sim=RUN.replace("s.enemies.length]);","s.enemies.length,stdTurn.roundOf(s),s.board.length,s.coins]);")
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
     for url in sys.argv[1:3]:

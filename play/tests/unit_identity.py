@@ -49,6 +49,8 @@ with sync_playwright() as pw:
             ev("()=>{close();openRecipeBook()}")
             page.locator('#recipeSearch').fill('라면')
         page.locator('#dialog .identityMeters').first.wait_for(timeout=3500)
+        if label=='book':
+            page.locator('#dialog .identityMeters').first.evaluate("n=>n.scrollIntoView({block:'center'})")
         page.wait_for_timeout(400)
         if out:page.screenshot(path=out/(label+'.jpg'),quality=92)
         assert ev("""()=>[...document.querySelectorAll('#dialog .identityMeters')].every(x=>

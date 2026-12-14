@@ -20,6 +20,9 @@
  };
  function style(r){
   const name=r.name+' '+r.id;
+  // Match the final-form breath entries in the motion catalog, including aliases.
+  if(['ex46','garlicShrimp','squidFry','lemonFish','grilledFish','pantry25'].includes(r.id))return 'monster';
+  if(r.id==='honeyRiceCake')return 'insect';
   if(/용왕|드래곤|흑룡|괴수|해태|dragon|wyvern/i.test(name))return 'monster';
   if(/곤충|꿀벌|사마귀|풍뎅|나비|beetle/i.test(name))return 'insect';
   if(/라면|국수|우동|면발|파스타|누들|냉면|ramen/i.test(name))return 'noodle';
@@ -57,6 +60,7 @@
   const direct=r.skill==='burst'?.15:p.kind==='insect'?.12:0;
   const budget=r.id.startsWith('raw')?30:52;
   p.power=round(budget*(.95+roll(11)*.01)*p.interval/(1+direct+.22*extra));
+  if(r.id.startsWith('raw')){p.crit=0;p.multiplier=1}
   p.hit=p.power/p.hits;
   r.profile=Object.freeze(p);
   return r;
@@ -104,7 +108,7 @@
  function bars(r,u){
   if(!r.profile||r.highGrade)return '';
   const p=r.profile,period=u?unitInterval(r,player,u):p.interval;
-  const values=[['◷','공속',round(1/period),4],['✦','피해',round((u?attackPower(u):p.power)/p.hits),90*(u?unitGradeFactor(u.grade):1)],['↝','연쇄',p.chain,6],['◎','광역',Math.round(p.radius*100),20],['⌖','거리',p.range,90]];
+  const values=[['◷','공속',round(1/period),4],['✦','1타',round((u?attackPower(u):p.power)/p.hits),90*(u?unitGradeFactor(u.grade):1)],['↝','연쇄',p.chain,6],['◎','광역',Math.round(p.radius*100),20],['⌖','거리',p.range,90]];
   return '<div class="identityMeters">'+values.map(([icon,label,x,max])=>
    '<span title="'+label+' '+x+'"><b>'+icon+' '+label+'</b><i style="--fill:'+Math.min(100,x/max*100)+'%"></i>'+x+'</span>').join('')+'</div>';
  }
