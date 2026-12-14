@@ -32,6 +32,7 @@
 #field .enemy.burning .hp i{background:#ff642c!important}
 #settingsSheet label:has([data-stage-locked]){display:none!important}
 #grid .pairSpark{position:absolute;top:1px;left:1px;z-index:6;color:#ffdf63;text-shadow:0 1px 2px #462400;font:16px/1 sans-serif;pointer-events:none}
+body[data-turn="prep"] #enemies,body[data-turn="prep"] #enemies *{visibility:hidden!important}
 body[data-turn="fight"] .pairSpark{display:none}
 .dishRule,.newControl{white-space:nowrap;word-break:keep-all;font:clamp(11px,3.4dvh,15px) Kitchen,sans-serif;text-align:center;padding:3px}
 .newControl{position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:99999;background:#175344;color:#fff2be;padding:9px 16px;border-radius:20px;pointer-events:none}
@@ -135,12 +136,19 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
    }
   }
  }
+ function enterPrep(s){
+  phase='prep';
+  if(!on())return;
+  document.body.dataset.turn='prep';
+  // Clear both renderers, never the simulation's survivor list or pending arrivals.
+  if(s===player&&(mobNodes.size||crowdSize))syncEnemies([]);
+ }
  function prepare(s){
   if(!on()){controls();return}
   const level=s.stageNo>1?7:Math.min(7,Math.max(s.levelNo||1,worldJourney.clearedCount()+1));
   unlock(level);
   controls();
-  owner=s;phase='prep';
+  owner=s;enterPrep(s);
  }
  function unlock(level){
   if(level>unlocked){
@@ -163,7 +171,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   }
   controls();
   const s=typeof player!=='undefined'?player:null,f=document.getElementById('field');
-  if(s&&owner!==s){owner=s;phase='prep'}
+  if(s&&owner!==s){owner=s;enterPrep(s)}
   const show=on()&&s&&s.status==='live'&&phase==='prep'&&f;
   const turn=on()&&s&&s.status==='live'?phase:'';
   if(document.body.dataset.turn!==turn)document.body.dataset.turn=turn;
@@ -179,18 +187,18 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  // 등장·진화·고등급 연출이 뜨는 동안에는 준비 상자를 숨겨 연출을 가리지 않게 함
  function yieldTo(){if(!bar)return;const busy=['rareArrival','battleMoment'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden})||!!document.querySelector('dialog.gfx[open]');bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;phase='fight';try{prev=performance.now()}catch{}ui()}
+ function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;phase='fight';document.body.dataset.turn='fight';if(playing)syncEnemies(s.enemies);try{prev=performance.now()}catch{}ui()}
  const baseStep=window.step;
  window.step=function(s,dt,isAI){
   if(window.stdRankPaused?.())return;
   if(isAI||!on()||s!==player)return baseStep.apply(this,arguments);
-  if(owner!==s){owner=s;phase='prep';return}
+  if(owner!==s){owner=s;enterPrep(s);return}
   if(phase==='prep')return;
   const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','코인 5개당 +1 · 최대 3',false)}catch{}}};
-  if(preStep(s,dt)){phase='prep';combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);return}
+  if(preStep(s,dt)){enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);return}
   const before=s.wave,out=baseStep.apply(this,arguments);
   if(s.status==='live'&&s.wave!==before){
-   phase='prep';combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);
+   enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);
   }
   return out;
  };

@@ -55,7 +55,9 @@ for t in test_save_recovery test_exchange_goal test_exchange_recipes test_guide1
   test_ai_duel test_duel_recap test_control_side test_resume test_battle_reload test_checkpoint_edges test_fx_catalog \
   test_joker_catalog test_joker_refresh test_raw_runtime test_damage_targets test_motion_bank test_motion_faults \
   test_raw_delivery test_pantry_battle test_pantry_icons test_pantry_swaps test_pantry_goals; do
-  run "browser/$t" python3 "tools/$t.py" "$URL"
+  target=$URL
+  case "$t" in test_ai_duel|test_resume) target="${URL}?archivedModes=1";; esac
+  run "browser/$t" python3 "tools/$t.py" "$target"
 done
 run browser/test_motion_bank_live python3 tools/test_motion_bank.py "${URL}?ingredientDeck=1" --live-only
 run browser/test_motion_clock python3 tools/test_motion_clock.py "${URL}?ingredientDeck=1"
@@ -66,6 +68,15 @@ run browser/test_dense_clock python3 tools/test_dense_clock.py "${URL}?ingredien
 [ -f play/tests/meeting.py ] && run play/tests_meeting python3 play/tests/meeting.py "$URL"
 [ -f play/qa/test_joker_catalog.py ] && run play/qa_test_joker_catalog python3 play/qa/test_joker_catalog.py "$URL"
 [ -f tools/test_ui_kit.py ] && run browser/test_ui_kit python3 tools/test_ui_kit.py "$URL"
+
+# The same local server drives the additional December 14 regression cases.
+for t in test_auto_merge test_handlock test_turn test_trade_discovery test_trade_matrix; do
+  run "browser/$t" python3 "tools/$t.py" "$URL"
+done
+run node/campaign node play/tests/campaign.cjs
+for t in crowd fusion play_checks campaign; do
+  run "play/$t" python3 "play/tests/$t.py" "$URL"
+done
 
 echo "== reg_play: $pass passed, $fail failed"
 for f in "${failed[@]}"; do echo "   failed: $f"; done

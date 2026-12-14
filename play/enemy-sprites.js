@@ -77,7 +77,9 @@ function paintEnemyMotion(s,fraction){
   const d=reduced?n.to:n.from+(n.to-n.from)*n.fraction;
   const dir=Math.floor((d%1)*4);
   const [x,y]=pos(d);
-  n.screenX=x*laneWidth/100;n.screenY=y*laneHeight/100;
+  const lateral=(e.lane||0)*laneHeight;
+  n.screenX=x*laneWidth/100+(dir%2?lateral:0);
+  n.screenY=y*laneHeight/100+(dir%2?0:lateral);
   n.el.style.translate=n.screenX+'px '+n.screenY+'px';
   const art=n.sprite;
   if(n.atlasBoss){enemySprite(n,e,s.time,s.stageNo);continue}
@@ -167,7 +169,7 @@ function batchEnemies(list){
   if(slot.time!==player.time){
    slot.from=slot.to;slot.to=e.d;slot.time=player.time;
   }
-  slot.img=img;slot.hp=e.hp/e.max;slot.child=e.type==='child';slot.fast=id==='fast';
+  slot.lane=e.lane??(e.uid%3-1)*.033;slot.img=img;slot.hp=e.hp/e.max;slot.child=e.type==='child';slot.fast=id==='fast';
  }
  return remaining;
 }
@@ -180,7 +182,7 @@ function paintCrowd(fraction){
  for(let i=0;i<crowdSize;i++){
   const n=crowdPool[i],d=still?n.to:n.from+(n.to-n.from)*fraction;
   const dir=Math.floor(d%1*4),[x,y]=pos(d);
-  const offset=(n.uid%3-1)*h*.033;
+  const offset=n.lane*h;
   const px=Math.round(x*w/100+(dir%2?offset:0)),py=Math.round(y*h/100+(dir%2?0:offset));
   const side=Math.round(h*(n.child?.057:.082));
   const frames=n.fast&&enemySheets.get('fast');

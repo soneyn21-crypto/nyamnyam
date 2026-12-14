@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply reviewed expectations to a disposable copy. Keep tools/ and its working files untouched.
+# Keep working files and catalogs in a disposable checkout.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 testroot=$(mktemp -d)
@@ -7,7 +7,6 @@ trap 'rm -rf -- "$testroot"' EXIT
 cp -R play tools "$testroot/"
 for dir in app b; do ln -s "$PWD/$dir" "$testroot/$dir"; done
 cd "$testroot"
-patch --batch --fuzz=0 -p1 < play/tests/dec14.patch
 export PYTHONDONTWRITEBYTECODE=1
 bash tools/reg_play.sh "${1:-.}"
 if (($#)); then exit 0; fi

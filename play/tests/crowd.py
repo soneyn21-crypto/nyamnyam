@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         page.evaluate("""()=>{
           beginGame('solo');if(modal)close();playing=false;
           const s=player;
-          s.board[0]=makeUnit(dish('gCloud'),7,0);s.cooks=1;
+          s.board[0]=makeUnit(dish('gCloud'),7,0);s.cooks=1;stdTurn.start();
           for(let i=0;i<120;i++){spawn(s,'normal');s.enemies[i].d=i/120}
           render();
         }""")

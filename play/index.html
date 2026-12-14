@@ -2398,7 +2398,7 @@ function spawnPack(s,type,round){
  for(let j=1;j<size;j++){
   spawn(s,'normal');
   const e=s.enemies.at(-1);
-  e.d=j*.012;e.hp*=.12;e.max=e.hp;e.escort=true;
+  e.hp*=.12;e.max=e.hp;e.escort=true;
  }
 }
 function spawn(s,type){let e=E[type];let scale=4+(s.economy==='kill'?6:1.6)*(s.wave-1);let hp=e.hp*scale*stageHealth(s,type)*stageStrength(s);
@@ -2701,17 +2701,24 @@ function settleJokers(s,w,isAI){
  s.jokerGold=s.jokerDamage=s.killGold=0;
  for(const key of ['interestEnd','saleEnd','huntEnd'])if(s[key]<=w)s[key]=0;
 }
-function step(s,dt,isAI){if(s.status!=='live')return;s.time+=dt;if(s.doubleUntil&&s.time>=s.doubleUntil){s.doubleUntil=0;s.killMultiplier=1}s.freezeTime=Math.max(0,s.freezeTime-dt);let oldWave=s.wave;s.wave=Math.min(5,Math.floor(s.time/WAVE)+1);if(s.wave!==oldWave){const invested=s.reserve>0;settleJokers(s,oldWave+(s.turnExtra||0),isAI);if(!isAI&&duelIncomeRate(s)===2)battleMoment('양쪽 기본 보상 2배',s.economy==='fixed'?'단계 보상 70코인':'이번 웨이브 처치 코인 ×2',true);s.draws=0;s.extraDraw=Number(invested);if(s.economy==='fixed'){s.coins=Math.min(999,s.coins+35*duelIncomeRate(s));s.reserve=0}else if(s.coins<rollCost(s))s.coins=rollCost(s);}let w=s.wave;if(s.time>=s.nextSpawn&&s.time<TOTAL-12){let i=s.spawn++;let type=w===1?'normal':w===2?(i%2?'fast':'normal'):w===3?['armor','normal','fast'][i%3]:['normal','fast','armor','split'][i%4];spawnPack(s,stageEnemy(s,w,i,type),jokerRound(s));s.nextSpawn+=w===1?(i%3===2?4.8:.32):Math.max(1.1,1.9-w*.12)}if(turnBattle(s)&&w<5&&s.time-(w-1)*36>=26&&s.eliteRound!==jokerRound(s)){
+function step(s,dt,isAI){if(s.status!=='live')return;s.time+=dt;if(s.doubleUntil&&s.time>=s.doubleUntil){s.doubleUntil=0;s.killMultiplier=1}s.freezeTime=Math.max(0,s.freezeTime-dt);let oldWave=s.wave;s.wave=Math.min(5,Math.floor(s.time/WAVE)+1);if(s.wave!==oldWave){const invested=s.reserve>0;settleJokers(s,oldWave+(s.turnExtra||0),isAI);if(!isAI&&duelIncomeRate(s)===2)battleMoment('양쪽 기본 보상 2배',s.economy==='fixed'?'단계 보상 70코인':'이번 웨이브 처치 코인 ×2',true);s.draws=0;s.extraDraw=Number(invested);if(s.economy==='fixed'){s.coins=Math.min(999,s.coins+35*duelIncomeRate(s));s.reserve=0}else if(s.coins<rollCost(s))s.coins=rollCost(s);}let w=s.wave;if(s.time>=s.nextSpawn&&s.time<TOTAL-12){let i=s.spawn++;let type=w===1?'normal':w===2?(i%2?'fast':'normal'):w===3?['armor','normal','fast'][i%3]:['normal','fast','armor','split'][i%4];const start=s.enemies.length;
+ spawnPack(s,stageEnemy(s,w,i,type),jokerRound(s));
+ const gap=w===1?(i%3===2?4.8:.32):Math.max(1.1,1.9-w*.12);
+ if(turnBattle(s)){
+  scatterPack(s,start,true);
+  s.nextSpawn+=packInterval(s,i,w,gap);
+ }else s.nextSpawn+=gap}if(turnBattle(s)&&w<5&&s.time-(w-1)*36>=26&&s.eliteRound!==jokerRound(s)){
  s.eliteRound=jokerRound(s);spawn(s,'armor');
- const elite=s.enemies.at(-1);elite.hp*=1.6;elite.max=elite.hp;
+ const elite=s.enemies.at(-1);elite.hp*=1.6;elite.max=elite.hp;scatterPack(s,s.enemies.length-1,false);
 }
 if(turnBattle(s)){
+ releasePack(s,dt);
  const round=jokerRound(s);
  if(s.time-(s.wave-1)*WAVE>=12)regionalWave(s,round);
  specialWave(s,round);
 }
 if(s.time>=144&&!s.bossSpawn)finalPack(s);
-stageTick(s);while(s.extra>0){spawn(s,'fast');s.enemies.at(-1).sent=true;s.extra--}chefTick(s,isAI);extraTick(s,dt,isAI);globalThis.stdTurn?.tick(s,dt);for(let e of s.enemies){if(e.hp<=0)continue;e.d+=E[e.type].speed*dt*(s.time<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);e.slow=Math.max(0,e.slow-dt)}for(let i=0;i<N;i++){let u=s.board[i];if(!u||strategyFrozen(s,u))continue;u.cd-=dt;if(u.cd>0)continue;const [cx,cy]=unitCenter(i),rangeSq=unitRange(u)**2+1e-8;let targets=s.enemies.filter(e=>e.hp>0),primary=targets.filter(e=>{const [ex,ey]=pos(e.d);return (cx-ex)**2+(cy-ey)**2<=rangeSq});if(!primary.length){u.cd=0;continue}let r=dish(u.id);const specialist=r.role==='보스',huntElite=specialist&&turnBattle(s);
+stageTick(s);while(s.extra>0){spawn(s,'fast');s.enemies.at(-1).sent=true;s.extra--}chefTick(s,isAI);extraTick(s,dt,isAI);globalThis.stdTurn?.tick(s,dt);for(let e of s.enemies){if(e.hp<=0)continue;e.d+=E[e.type].speed*(e.pace||1)*dt*(s.time<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);e.slow=Math.max(0,e.slow-dt)}for(let i=0;i<N;i++){let u=s.board[i];if(!u||strategyFrozen(s,u))continue;u.cd-=dt;if(u.cd>0)continue;const [cx,cy]=unitCenter(i),rangeSq=unitRange(u)**2+1e-8;let targets=s.enemies.filter(e=>e.hp>0),primary=targets.filter(e=>{const [ex,ey]=pos(e.d);return (cx-ex)**2+(cy-ey)**2<=rangeSq});if(!primary.length){u.cd=0;continue}let r=dish(u.id);const specialist=r.role==='보스',huntElite=specialist&&turnBattle(s);
 let target=primary.reduce((a,b)=>{
  if(specialist&&(a.type==='boss')!==(b.type==='boss'))return b.type==='boss'?b:a;
  if(huntElite&&(a.type==='armor')!==(b.type==='armor'))return b.type==='armor'?b:a;
@@ -3844,6 +3851,7 @@ function paintRivalArena(s){
 }
 
 function syncEnemies(list,contactsOnly=false){
+ if(globalThis.stdTurn?.on()&&stdTurn.phase==='prep')list=[];
  if(!contactsOnly)$('field').classList.toggle('fastCrowd',speed===3&&list.length>=60);
  if(typeof batchEnemies==='function')list=batchEnemies(list);
  if(typeof prepareEnemyLane==="function")prepareEnemyLane(player.stageNo);
@@ -4174,7 +4182,7 @@ let pairs=pairOptions(s);s.contextGuidePairs=pairs;$('inspect').disabled=selecte
  const label=u?.mergeLocked?'합성 잠금 · 해제하기':u?`${foodMonsterName(u.id,u.grade)} G${u.grade} +${Math.round((u.bonus+(u.lineageBonus||0))*100)}%`:highestSingle?'★ 단발 최고 '+Math.round(highestSingle):'요리몬 정보';
  if(button.textContent!==label)button.textContent=label;
  button.title=u?label+' · 족보 보너스 및 상세 정보':highestSingle?'★ 기본 단발 공격 1위 · 적 방어와 역할 보정 전 · 동률 모두 표시':'요리몬 정보';
-}$('roll').disabled=!practiceAllows(s,'roll')||!!s.hand||s.coins<rollCost(s)||free(s)<0||!canRoll(s)||ended;$('reroll').disabled=!s.hand||!canReroll(s)||s.coins<rerollCost(s)||ended||!practiceAllows(s,'reroll');$('exchange').disabled=!practiceAllows(s,'exchange')||!s.hand||s.exchanged||s.coins<exchangeCost(s)||ended;$('wild').disabled=s.joker!=='wild'||!s.hand||ended;$('roll').textContent='재료 받기 · '+rollCost(s)+(economy==='fixed'?' ('+(drawLimit(s)-s.draws)+'/'+drawLimit(s)+')':'');$('reroll').textContent=!canReroll(s)?'다시 돌리기 완료':(s.saleEnd?'다시 돌리기 반값 · ':'다시 돌리기 · ')+rerollCost(s)+(economy==='fixed'?' ('+(rerollLimit(s)-s.rerollCount)+'/'+rerollLimit(s)+')':'');$('exchange').textContent=s.exchanged?'교환 완료':s.exchangeCoupon?'재료 교환 · 교환권 보유':(s.saleEnd?'교환 반값 · ':'재료 교환 · ')+exchangeCost(s,0);$('cook').disabled=!practiceAllows(s,'cook')||!activeRecipe||free(s)<0||ended;const quickGrade=activeRecipe?cookGrade(dish(activeRecipe),s.hand):0;const goalCook=!!pantryPin&&activeRecipe===pantryPin||quickGrade===2&&battleGoal(s)?.sources.includes(activeRecipe);
+}$('roll').disabled=!practiceAllows(s,'roll')||!!s.hand||s.coins<rollCost(s)||free(s)<0||!canRoll(s)||ended;$('reroll').disabled=!s.hand||!canReroll(s)||s.coins<rerollCost(s)||ended||!practiceAllows(s,'reroll');$('exchange').disabled=!practiceAllows(s,'exchange')||!s.hand||s.exchanged||s.coins<exchangeCost(s)||ended;$('wild').disabled=s.joker!=='wild'||!s.hand||ended;$('roll').textContent='재료 받기 · '+rollCost(s)+(economy==='fixed'?' ('+(drawLimit(s)-s.draws)+'/'+drawLimit(s)+')':'');$('reroll').textContent=!canReroll(s)?'다시 돌리기 완료':(s.saleEnd?'다시 돌리기 반값 · ':'다시 돌리기 · ')+rerollCost(s)+(economy==='fixed'?' ('+(rerollLimit(s)-s.rerollCount)+'/'+rerollLimit(s)+')':'');$('exchange').textContent=s.exchanged?'교환 완료':s.exchangeCoupon?'교환 · 교환권 1':(s.saleEnd?'교환 반값 · ':'재료 교환 · ')+exchangeCost(s,0);$('cook').disabled=!practiceAllows(s,'cook')||!activeRecipe||free(s)<0||ended;const quickGrade=activeRecipe?cookGrade(dish(activeRecipe),s.hand):0;const goalCook=!!pantryPin&&activeRecipe===pantryPin||quickGrade===2&&battleGoal(s)?.sources.includes(activeRecipe);
 const quickId=activeRecipe?activeRecipe+':'+!!goalCook+':'+quickGrade+':'+rankKey(s.hand)+':'+(free(s)<0):'';
 if($('cook').dataset.recipe!==quickId){
  $('cook').dataset.recipe=quickId;
@@ -4201,7 +4209,8 @@ $('drawHint').textContent=!canRoll(s)
  :cookGoal?'목표 · '+cookGoal.name+' · 재료 추첨 '+Math.round(targetShare(s,cookGoal)*100)+'%'
  :'재료 5장 받기 · 중복·문양·숫자로 족보 완성';
 $('reroll').innerHTML=actionArt(13)+($('wild').hidden?$('reroll').textContent:$('reroll').textContent.replace(' · ',' ').replace('다시 돌리기 완료','돌리기 완료'));
-$('exchange').innerHTML=actionArt(4)+$('exchange').textContent.replace('재료 교환 · 교환권 보유','<span class="ticketPrefix">재료 교환 · </span>교환권 보유');
+$('exchange').classList.toggle('withCoupon',!!s.exchangeCoupon&&!s.exchanged);
+$('exchange').innerHTML=actionArt(4)+$('exchange').textContent;
 $('wild').innerHTML=actionArt(0)+'만능 재료';
 }
 paintPokerChaseActions(s);paintRerollRankRisk(s);paintContextGuide(s,s.contextGuidePairs||[]);paintBattleCue(s);practiceGuide(s);syncEnemies(s.enemies);syncHits(s);$('ai').hidden=true;paintRivalArena(mode==='ai'?ai:null);}

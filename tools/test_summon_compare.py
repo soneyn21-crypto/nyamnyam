@@ -32,12 +32,13 @@ def check_roles(p,width,height):
       FILL;render();
       // 12-14: the real-time timer only joins the same species, so the roles survive even a full board.
       if(autoTick(6))throw Error('role lost on a full board');
-      // The default turn-based game merges them in the preparation phase, into the previewed result.
-      const n=s.merges||0;combineReady(s);
-      if((s.merges||0)-n!==1)throw Error('prep did not merge');
-      return [q.id,s.board[1]?.id,!s.board[0]];
+      const dps=u=>attackPower(u)/unitInterval(dish(u.id),s,u);
+      const before=s.board.map(u=>u.uid);
+      if(dps(q)>=dps(s.board[0])+dps(s.board[1]))throw Error('expected loss fixture');
+      combineReady(s);
+      return !s.merges&&s.board.every((u,i)=>u?.uid===before[i]);
     }""".replace('FILL',fill_locked(2)).replace('CLEARJS',CLEAR))
-    assert result[0]==result[1] and result[2],result
+    assert result
     print('PASS merge role kept',width,flush=True)
     # Full board: same-species pair first, the unique armor-ignore unit stays.
     assert p.evaluate("""()=>{
@@ -46,7 +47,13 @@ def check_roles(p,width,height):
       const s=player;s.cooks=3;
       ['onionRoast','steak','steak'].forEach((id,i)=>s.board[i]=makeUnit(dish(id),1,0));
       FILL;render();
-      if(autoTick(6)!==1)return 'merges';
+      if(autoTick(6)||s.merges)return 'loss merged';
+      window.stdTurnInTest=true;
+      try{
+        stdTurn.prepare(s);
+        if(!bestAutoPair(s))return 'no positive pair';
+        combineReady(s);
+      }finally{window.stdTurnInTest=false}
       return s.board[0]?.id==='onionRoast'&&s.board[0].grade===1&&!s.board[1]&&s.board[2]?.id==='steak'&&s.board[2].grade===2||
         JSON.stringify(s.board.slice(0,3).map(u=>u&&[u.id,u.grade]));
     }""".replace('FILL',fill_locked(3)).replace('CLEARJS',CLEAR))==True
@@ -97,7 +104,13 @@ def check_full(p):
           if(autoTick(4))return 'stale lock merged';
           s.board[18].mergeLocked=false;s.board[19].mergeLocked=false;render();
           if(pairOptions(s).length!==3)return 'pairs '+pairOptions(s).length;
-          if(autoTick(4)!==1)return 'no merge';
+          if(autoTick(4)||s.merges)return 'loss merged';
+          window.stdTurnInTest=true;
+          try{
+            stdTurn.prepare(s);
+            if(!bestAutoPair(s))return 'no positive pair';
+            combineReady(s);
+          }finally{window.stdTurnInTest=false}
           return s.merges===1&&free(s)===18&&s.board[19].grade===2&&
             s.board[0].id==='onionRoast'&&s.board.slice(1,18).every(u=>u.mergeLocked&&u.grade===1)||'result';
         }""")==True

@@ -32,14 +32,15 @@ def long_projection():
         ('if(!r.duplicate)owned[p.tier]++;', '''if(!r.duplicate){
           owned[p.tier]++;
           const unique=owned[0]+owned[1]+owned[2];
-          if(unique===COLLECTION_DECK_LIMIT)mark('deckReady');
+          // Legacy R32 collection milestone before 806ed5a removed preferred decks.
+          if(unique===12)mark('deckReady');
           if(unique===pool.length)mark('allCards');
        }'''),
         ("'evolution','guardian','allGuardiansSeen'","'evolution','guardian','allGuardiansSeen','deckReady','allCards'"),
         ('rows.push({day,matches', '''const capped=Object.keys(cards.state.levels).filter(id=>cards.state.levels[id]===5);
        const waste=capped.reduce((sum,id)=>sum+cards.state.cards[id]-1,0);
        if(waste!==postCapPulls)throw Error('surplus duplicate mismatch');
-       rows.push({maxedCards:capped.length,postCapPulls,
+       rows.push({deckReady:Number(owned[0]+owned[1]+owned[2]>=12),maxedCards:capped.length,postCapPulls,
          duplicates:draws-owned[0]-owned[1]-owned[2],allCards:Number(owned[0]+owned[1]+owned[2]===pool.length),
          day,matches'''),
     ]:

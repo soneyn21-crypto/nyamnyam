@@ -32,6 +32,42 @@ const bossProfiles=Object.freeze([
  {name:'밀랍 대계약자',pattern:['guard','jam','shell']}
 ]);
 function expandedBoss(s){return typeof mode!=='undefined'&&mode==='solo'&&!(typeof tutorialActive!=='undefined'&&tutorialActive)&&!!bossProfiles[s.stageNo]}
+// Formation randomness never consumes the hand, joker or reward streams.
+function packRandom(s){
+ let n=s.formationSeed??(s.seed^0x52a7c1);
+ n=(Math.imul(n,1664525)+1013904223)>>>0;
+ s.formationSeed=n;
+ return n/4294967296;
+}
+const rushRhythm=[.60,.78,1.74,.53,.82,1.53];
+function packInterval(s,i,w,gap){
+ // Preserve the first wave's breaks and the six-pack mean thereafter.
+ const jitter=(packRandom(s)-.5)*.36;
+ return gap*(w===1?1:rushRhythm[i%6])*(1+jitter);
+}
+function scatterPack(s,start,stagger=false){
+ const group=s.enemies.splice(start),count=group.length;
+ const flip=packRandom(s)<.5?-1:1,center=.036+.015*packRandom(s);
+ // Stagger three lanes around a shared center. The lead armor joins from behind.
+ for(let j=0;j<count;j++){
+  const e=group[j],row=Math.floor(j/3),lane=(j+row)%3-1;
+  e.lane=flip*(lane*.048+(packRandom(s)-.5)*.014);
+  e.pace=1+.40*(packRandom(s)-.5);
+  e.d=Math.max(0,center+(row-Math.floor((count-1)/3)/2)*.022+
+    (packRandom(s)-.5)*.009+(lane===0?.008:0)-(e.type==='armor'?.012:0));
+  const delay=stagger?Math.floor(packRandom(s)*3):0;
+  if(delay&&j!==count-1)(s.incoming??=[]).push({e,delay});
+  else s.enemies.push(e);
+ }
+}
+function releasePack(s,dt){
+ if(!s.incoming?.length)return;
+ for(let i=s.incoming.length-1;i>=0;i--){
+  const pending=s.incoming[i];
+  pending.delay-=10*dt;
+  if(pending.delay<=0){s.enemies.push(pending.e);s.incoming.splice(i,1)}
+ }
+}
 // Season 1 deck offset, reinforcement slots and regional skill windows.
 const regionalEvents=['','수레 돌진','덩굴 매복','샘의 갑옷','오븐 과열','밀물','용광로','재생 안개','향신료 폭풍','서리 갑옷','밀랍 봉인'];
 const stageWindows=['','','2','3','4','5','23','34','45','245','2345'];
@@ -53,10 +89,12 @@ function regionalWave(s,round){
   for(const e of s.enemies)if(e.type==='armor')e.guardUntil=s.time+4;
  }else{
   const count=Math.round((kind==='rush'?4:2)*(s.floor?1:stageStrength(s)));
+  const start=s.enemies.length;
   for(let j=0;j<count;j++){
    spawn(s,kind==='rush'?'fast':kind==='swarm'?'split':'armor');
-   const e=s.enemies.at(-1);e.escort=true;e.d=.012*j;
+   const e=s.enemies.at(-1);e.escort=true;
   }
+  scatterPack(s,start);
  }
  s.stageNotice=regionalEvents[s.stageNo]+' · '+stageSkills[kind];s.stageNoticeUntil=s.time+3;
 }
@@ -67,7 +105,16 @@ function bossPlan(s){
  return plan.slice(offset).concat(plan.slice(0,offset));
 }
 function stageReward(s){return [1,1.5,2.2][s.difficulty]||1}
-function stageStrength(s){return s.floor?1+s.floor*.025:([1,1.6,2.5][s.difficulty]||1)}
+// Multiplying both HP and headcount compounds pressure against the fixed 300 cap.
+// Keep per-realm tuning independent from clear rewards.
+const tierPressure=[
+ null,[1.60,2.02],[1.34,1.52],[1.36,1.54],[1.17,1.29],[1.14,1.24],
+ [1.14,1.23],[1.15,1.25],[1.13,1.21],[1.12,1.20],[1.10,1.18]
+];
+function stageStrength(s){
+ if(s.floor)return 1+s.floor*.025;
+ return tierPressure[s.stageNo]?.[s.difficulty-1]??1;
+}
 // The introductory orchard encounter still teaches the original boss sequence.
 function bossStage(s){
  if(s.floor)return s.floor%10===0;
@@ -85,12 +132,13 @@ function finalPack(s){
 function specialWave(s,round){
  if(!s.levelNo||s.levelNo%5||s.specialRound===round||round!==3+(s.levelNo/5)%4)return;
  s.specialRound=round;
- const rush=s.levelNo%10===5;
+ const rush=s.levelNo%10===5,start=s.enemies.length;
  for(let j=0;j<Math.round((rush?12:3)*(s.floor?1:stageStrength(s)));j++){
   spawn(s,rush?'fast':'armor');
-  const e=s.enemies.at(-1);e.escort=true;e.d=j*.012;
+  const e=s.enemies.at(-1);e.escort=true;
   e.hp*=rush?.23:1.6;e.max=e.hp;
  }
+ scatterPack(s,start);
  s.stageNotice=rush?'돌격병 물량 공세':'정예 방패병 증원';s.stageNoticeUntil=s.time+3;
 }
 function bossName(s){return expandedBoss(s)?bossProfiles[s.stageNo].name:'보스'}
