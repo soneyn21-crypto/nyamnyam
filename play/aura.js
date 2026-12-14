@@ -198,6 +198,11 @@
 
     last = now;
     if (preview) { preview.paint(now/1000); return; }
+    if(globalThis.stdCombatPerf?.low||player?.enemies.length>=180){
+      if(!canvas.hidden){ctx.clearRect(0,0,canvas.width,canvas.height);canvas.hidden=true}
+      return;
+    }
+    if(canvas.hidden)canvas.hidden=false;
     const dense=player?.enemies.length>=60;
     if (dense && now-lastPaint<240) return;
     lastPaint = now;
@@ -221,7 +226,8 @@
       player.board.forEach((unit,i)=>{
         if (!unit || unit.grade<5) return;
         const cell = grid.children[i];
-        const kind = byDish[unit.id] || 'seal';
+        const fx=globalThis.unitFx?.profile(unit.id,unit.grade);
+        const kind = fx?.kind==='breath'?'shade':({fire:'fire',earth:'spark',nature:'seal',water:'wave',ice:'wave',magic:'stars',holy:'stars'})[fx?.element]||byDish[unit.id]||'seal';
         if (!lite && kind==='blade') blade(cell.querySelector('.evoActor'),unit.id,unit.grade);
         units.push({cell,kind,grade:unit.grade,phase:i*.723});
       });

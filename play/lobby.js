@@ -53,6 +53,7 @@
   // 왼쪽 빠른 메뉴
   for (const id of ['homePaid', 'cinemaOpen']) move(id, side);
   // 오른쪽 위 도구
+  move('lobbyInstall', tools);
   move('homeSettings', tools);
   move('backWelcome', tools);
   // 가운데·오른쪽 아래 전투

@@ -4,6 +4,7 @@
  const K=100,css=document.createElement('style');css.textContent=`
  .cfxCoin{position:fixed;z-index:60;width:22px;height:22px;pointer-events:none;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#fff7c2 0 18%,#ffd84a 38%,#e9a514 70%,#a86a00 100%);box-shadow:0 0 6px #ffd76aaa,inset 0 -2px 0 #9a5f00}
+ .cfxCoin i{position:absolute;right:-4px;top:-4px;width:14px;height:14px;background:white;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
  .cfxGain{position:fixed;z-index:61;pointer-events:none;font:900 clamp(13px,3.4dvh,19px) Kitchen,sans-serif;color:#fff3b0;
   -webkit-text-stroke:3px #6b3a00;paint-order:stroke fill;white-space:nowrap;letter-spacing:.02em}
  #coins.cfxBump{animation:cfxBump .32s cubic-bezier(.3,1.8,.5,1)}
@@ -13,44 +14,73 @@
  const allowed=()=>{try{return typeof audioAllowed!=='function'||audioAllowed()}catch{return true}};
  function clink(n){const now=performance.now();if(now-sndAt<110||!allowed())return;sndAt=now;
   window.combatAudio?.play(n>=5?'coin-get':'coin-collect')}
+ const pool=Array.from({length:12},()=>{
+  const el=document.createElement('i');el.className='cfxCoin';el.innerHTML='<i></i>';
+  el.style.left=el.style.top='-11px';
+  return {el,busy:false};
+ });
+ const origins=[];
+ function earned(s,e){
+  if(s!==player||origins.length>=pool.length)return;
+  const p=globalThis.enemyPaintPoint?.(e),[x,y]=pos(e.d);
+  origins.push({s,x:p?.[0]&&laneWidth?p[0]/laneWidth:x/100,y:p?.[1]&&laneHeight?p[1]/laneHeight:y/100});
+ }
  function burst(delta){
-  const hud=document.getElementById('coins');if(!hud)return;const r=hud.getBoundingClientRect();if(!r.width)return;
-  const tx=r.left+r.width/2,ty=r.top+r.height/2,field=document.getElementById('field')?.getBoundingClientRect();
-  const n=Math.max(2,Math.min(10,Math.round(Math.log2(delta+1)*2)));
-  for(let i=0;i<n;i++){const c=document.createElement('i');c.className='cfxCoin';document.body.append(c);
-   const sx=field?field.left+field.width*(.35+Math.random()*.3):tx,sy=field?field.top+field.height*(.4+Math.random()*.25):ty+60;
-   const mx=(sx+tx)/2+(Math.random()-.5)*120,my=Math.min(sy,ty)-40-Math.random()*60;
-   const a=c.animate([{translate:sx+'px '+sy+'px',scale:'.4',opacity:0},{offset:.15,scale:'1.1',opacity:1},{offset:.55,translate:mx+'px '+my+'px',scale:'1'},{translate:(tx-11)+'px '+(ty-11)+'px',scale:'.55',opacity:.9}],
-    {duration:520+i*45,delay:i*40,easing:'cubic-bezier(.45,0,.3,1)',fill:'both'});
-   a.onfinish=()=>{c.remove();if(i%2===0)clink(n);hud.classList.remove('cfxBump');void hud.offsetWidth;hud.classList.add('cfxBump')};
+  const hud=document.getElementById('coins');if(!hud)return;
+  const r=hud.getBoundingClientRect();if(!r.width)return;
+  const tx=r.left+r.width/2,ty=r.top+r.height/2,field=document.getElementById('enemies').getBoundingClientRect();
+  const n=origins.length||Math.min(6,Math.ceil(Math.log2(delta+1)));
+  // Batch the payout under load. Keep the actual first drop position
+  // and the full amount, but animate only one representative per group.
+  const dense=globalThis.stdCombatPerf?.low||owner?.enemies.length>=180;
+  let launched=0;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const slot of pool){
+   if(launched>=(dense?1:n))break;
+   if(slot.busy)continue;
+   const i=launched++,p=origins[i],sx=field.left+field.width*(p?.x??.5),sy=field.top+field.height*(p?.y??.45);
+   const c=slot.el,bend=(Math.random()-.5)*74;
+   slot.busy=true;document.body.append(c);
+   const dropX=sx+bend*.46,dropY=Math.min(innerHeight-14,sy+12);
+   const point=(x,y,k)=>'translate('+x+'px,'+y+'px) scale('+k+')';
+   const frames=[{offset:0,transform:point(sx,sy,.42)},
+    {offset:.16,transform:point(sx+bend*.24,sy-29,1.04),easing:'ease-in'},
+    {offset:.31,transform:point(dropX,dropY,.84)},
+    {offset:.38,transform:point(dropX,dropY-3,1.1)}];
+   c.firstElementChild.animate([{transform:'scale(0)'},{offset:.35,transform:'scale(0)'},
+    {offset:.44,transform:'scale(1.3)'},{offset:.54,transform:'scale(0)'},{transform:'scale(0)'}],
+    {duration:850,delay:i*32,fill:'both'});
+   for(let j=0;j<=12;j++){
+    const u=j/12,t=u*u,x=dropX+(tx-dropX)*t+bend*4*u*(1-u);
+    const y=dropY+(ty-dropY)*t-4*u*(1-u)*Math.min(55,sy*.42);
+    frames.push({offset:.5+.5*u,transform:point(x,y,1-.6*t)});
+   }
+   const a=c.animate(frames,{duration:850,delay:i*32,fill:'both'});
+   a.oncancel=()=>{c.remove();slot.busy=false};
+   a.onremove=()=>{if(!c.isConnected)slot.busy=false};
+   a.onfinish=()=>{
+    c.remove();slot.busy=false;
+    a.oncancel=null;a.cancel();
+    c.firstElementChild.getAnimations().forEach(anim=>anim.cancel());
+    if(i%3===0)clink(n);
+    if(!i&&!dense)hud.animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],240);
+   };
   }
+  if(!launched)clink(n);
+  if(dense)return;
   const g=document.createElement('b');g.className='cfxGain';g.textContent='+'+(delta*K).toLocaleString('ko-KR')+'G';document.body.append(g);
   g.animate([{translate:(r.left)+'px '+(r.bottom+2)+'px',opacity:0,scale:'.7'},{offset:.2,opacity:1,scale:'1.1'},{offset:.75,opacity:1,scale:'1'},{translate:(r.left)+'px '+(r.bottom+16)+'px',opacity:0}],{duration:1100,fill:'both'}).onfinish=()=>g.remove();
  }
  function tick(){
   let s=null;try{s=player}catch{}
-  if(s&&s!==owner){owner=s;last=s.coins}
+  if(s&&s!==owner){
+   owner=s;last=s.coins;acc=accT=origins.length=0;
+   for(const slot of pool)if(slot.busy)slot.el.getAnimations().forEach(a=>a.cancel());
+  }
   else if(s&&typeof s.coins==='number'&&last!=null&&s.status==='live'){
    const d=s.coins-last;last=s.coins;
    if(d>0){acc+=d;if(!accT)accT=performance.now()}
-   if(acc&&performance.now()-accT>140){if(!(navigator.webdriver&&!window.stdCoinFxInTest))burst(acc);acc=0;accT=0}
+   if(acc&&performance.now()-accT>140){if(!(navigator.webdriver&&!window.stdCoinFxInTest))burst(acc);origins.length=0;acc=0;accT=0}
   }
  }
- let total=0,until=0,lastSound=0,badge,timer,comboOwner;
- function combo(s,n){
-  if(!playing||ended||document.hidden)return;
-  const now=performance.now();
-  if(comboOwner!==s||now>until)total=0;
-  comboOwner=s;until=now+1100;total+=n;
-  if(now-lastSound>100&&allowed()){lastSound=now;chime(530+Math.min(total,30)*12,.06,1,980)}
-  if(total<2)return;
-  if(!badge){
-   badge=document.createElement('b');
-   badge.style.cssText='position:absolute;top:12%;left:50%;translate:-50% 0;z-index:8;pointer-events:none;font:22px Kitchen,sans-serif;color:#ffeb79;text-shadow:0 2px 3px #531d09';
-   document.getElementById('field').append(badge);
-  }
-  badge.hidden=false;badge.textContent=total+' 콤보!';
-  clearTimeout(timer);timer=setTimeout(()=>badge.hidden=true,1100);
- }
- window.stdCoinFx={burst,tick,combo};
+ window.stdCoinFx={burst,tick,earned};
 })();
