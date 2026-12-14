@@ -172,8 +172,9 @@
   bub.style.width=bw+'px';
   placeBubble(r,box,bw,bub.offsetHeight);
  }
+ let tracking=0;
  function track(){
-  requestAnimationFrame(track);
+  tracking=requestAnimationFrame(track);
   if(typeof tutorialActive==='undefined')return;
   tick();
   if(tutorialActive&&$('homeScreen').hidden&&practiceMoved&&!ended&&!modal&&observed!==player&&!busy()){
@@ -181,7 +182,12 @@
    tour([[()=>document.querySelector('#grid'),'이동 완료','요리몬이 자동으로 공격해요.']],'전투 체험',null,false);
   }
  }
- requestAnimationFrame(track);
+ function resumeCoach(){
+  cancelAnimationFrame(tracking);
+  if(!document.hidden&&!document.documentElement.classList.contains('battleSleeping'))tracking=requestAnimationFrame(track);
+ }
+ addEventListener('nyambattlesleep',resumeCoach);
+ resumeCoach();
  // 처음 시작하거나 다시 볼 때, 첫 버튼을 누르기 전에 소개한다.
  window.stdPracticeIntro=()=>{
   if((!navigator.webdriver||window.stdIntroInTest)&&!document.querySelector('.coachIntro[open]'))intro();
@@ -221,7 +227,7 @@
   const end=done=>{
    clearInterval(watch);touring=false;next.remove();layer.onclick=null;
    layer.classList.remove('tour');setVis(false);
-   if(held){paused=false;prev=performance.now()}
+   if(held){paused=false;prev=performance.now();globalThis.syncBattleSleep?.()}
    if(done&&doneKey)try{localStorage.setItem(doneKey,'done')}catch{}
   };
   const watch=setInterval(()=>{
@@ -232,7 +238,7 @@
   show();return true;
  }
  let touring=false;window.stdTour=tour;
- setInterval(()=>{
+;(globalThis.stdPower?.every||setInterval)(()=>{
   if(typeof player==='undefined'||touring||busy()||paused||prep===player)return;
   let need=false;try{need=localStorage.getItem(TOUR)!=='done'&&localStorage.getItem('nyamnyam.play.tutorial.v1')==='done'&&!tutorialActive&&(!navigator.webdriver||window.stdTourInTest)}catch{}
   if(!need)return;
@@ -288,7 +294,7 @@
    [q('#recipeRole'),'역할로 보기','공격 방식별로 요리를 살펴봐요.'],
    [q('#recipeResults button'),'목표 지정','목표 재료를 고정하고 다시 돌려요.']]]
  ];
- setInterval(()=>{
+;(globalThis.stdPower?.every||setInterval)(()=>{
   if(touring)return;
   try{if(typeof tutorialActive!=='undefined'&&(tutorialActive||prep))return}catch{}
   if((navigator.webdriver&&!window.stdTourInTest)||document.querySelector('dialog.coachIntro[open]'))return;

@@ -193,7 +193,7 @@ body .layout .actions #cook:not(:disabled){background:#146049;color:#fff7cb;bord
  body .layout .kitchen .recipe small{line-height:1.1}
  body .layout .kitchen .recipes .dishArt{width:1.5em;height:1.5em}
  body .layout .kitchen .cookreceipt:not(:empty){max-height:2.5em;overflow:auto}
- body .layout .panel:has(#suggestPairs:not([hidden])) .hint{display:none}
+ body .layout .panel.kitchen:has(#suggestPairs:not([hidden])) .hint{display:none}
 }
 /* Keep the recipe strip reachable on short phones, including with the last
    cooking receipt and a full set of merge suggestions. */

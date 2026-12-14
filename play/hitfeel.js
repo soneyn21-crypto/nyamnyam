@@ -67,8 +67,8 @@
   if(!badge.isConnected)$('field').append(badge);
   badge.dataset.tier=tier;badge.textContent='멀티킬 ×'+combo;
   if(up&&!reduced.matches){
-   badge.getAnimations().forEach(a=>a.cancel());
-   badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
+   badge.pulse?.cancel();
+   badge.pulse=badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
   }
   clearTimeout(hide);hide=setTimeout(()=>badge.remove(),560);
  }
@@ -101,7 +101,7 @@
   if(owner!==s)reset(s);
   const now=performance.now(),boss=dead.find(e=>e.type==='boss');
   count(now,dead.length,!!boss);
-  if(reduced.matches)return;
+  if(reduced.matches||window.stdPower?.low)return;
   const dense=s.enemies.length+dead.length>=60;
   if(!canvas.isConnected)$('field').append(canvas);
   const w=Math.round(laneWidth||$('field').clientWidth),h=Math.round(laneHeight||$('field').clientHeight);
@@ -136,6 +136,9 @@
    layer.animate([0,-2,1,0].map(x=>({transform:'translateX('+x+'px)'})),120);
   }
  }
+ addEventListener('nyambattlesleep',()=>{
+  if(document.hidden||paused){cancelAnimationFrame(raf);raf=0;canvas.remove()}
+ });
  function paint(now){
   raf=0;
   if(owner!==player||document.hidden||reduced.matches||!$('homeScreen').hidden){reset(null);return}

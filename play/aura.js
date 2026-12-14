@@ -23,7 +23,7 @@
   const key = 'fdp.unitAura';
   let enabled = true;
   try { enabled = localStorage.getItem(key) !== 'off'; } catch {}
-  let lite = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2;
+  let lite = !window.stdPower && (navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2);
   const tau = 2 * Math.PI;
   const textures = {};
   for (const [name,file] of Object.entries({fire:'sl-rise-fire',wave:'sl-sweep-cyan',
@@ -191,14 +191,14 @@
   }
   function loop(now) {
     frame = requestAnimationFrame(loop);
-    if (!lite && !preview && last && player?.enemies.length<60) {
+    if (!window.stdPower && !lite && !preview && last && player?.enemies.length<60) {
       slow = Math.max(0,slow+(now-last>23 ? 3 : -1));
       if (slow>24) { lite=true; sync(); return; }
     }
 
     last = now;
     if (preview) { preview.paint(now/1000); return; }
-    const dense=player?.enemies.length>=60;
+    const dense=window.stdPower?.low||player?.enemies.length>=60;
     if (dense && now-lastPaint<240) return;
     lastPaint = now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -212,8 +212,10 @@
     last = 0;
     grid.classList.toggle('aura-paused',lite || document.hidden || !visible || !!preview);
     canvas.hidden = lite || document.hidden || !!preview || !visible || !units.length || !enabled;
-    if (!document.hidden && (preview || !canvas.hidden)) frame = requestAnimationFrame(loop);
+    if (!document.hidden && (preview || !canvas.hidden&&!document.documentElement.classList.contains("battleSleeping"))) frame = requestAnimationFrame(loop);
   }
+  addEventListener('nyambattlesleep',sync);
+  addEventListener('nyampower',()=>{frames.clear();sync()});
   function scan() {
     units = [];
     grid.querySelectorAll('.aura-tip').forEach(el=>el.classList.remove('aura-tip'));

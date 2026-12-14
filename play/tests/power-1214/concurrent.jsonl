@@ -1,0 +1,4 @@
+{"window": 1, "seconds": 12.012300000000746, "elapsed": 12.012300000000746, "low": false, "mode": "normal", "plays": 1, "painted": 312, "dealers": 1, "overlap": 44, "count": 300, "units": 8, "speed": 3, "live": true, "heap": 10228324, "readyMs": 6831, "frames": 311, "fps": 26.32, "p95ms": 100, "maxms": 883.3}
+{"total": 1, "frames": 311, "fps": 26.32, "p95ms": 100, "maxms": 883.3}
+{"window": 1, "seconds": 12.008599999999628, "elapsed": 12.008599999999628, "low": true, "mode": "low", "plays": 1, "painted": 199, "dealers": 1, "overlap": 56, "count": 300, "units": 8, "speed": 3, "live": true, "heap": 9882013, "readyMs": 6409, "frames": 198, "fps": 16.71, "p95ms": 216.6, "maxms": 683.3}
+{"total": 1, "frames": 198, "fps": 16.71, "p95ms": 216.6, "maxms": 683.3}

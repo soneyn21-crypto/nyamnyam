@@ -83,7 +83,7 @@ done
 for t in test_attendance test_card_shop; do
   if [[ -f play/qa/$t.py ]]; then run "play/$t" python3 "play/qa/$t.py" "$URL"; fi
 done
-for t in board_geometry unit_identity high_recipes; do
+for t in board_geometry unit_identity high_recipes formation power_mode; do
   if [[ -f play/tests/$t.py ]]; then run "play/$t" python3 "play/tests/$t.py" "$URL"; fi
 done
 

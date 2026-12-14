@@ -12,7 +12,9 @@ PROBE="""([size,rate])=>{
   const s=player=state(803),ids=['gTiger','gCloud','gDragon','gJelly','raw1','raw3','raw22','raw30'];
   s.nextSpawn=Infinity;s.chef=null;
   for(let i=0;i<size;i++){
-   s.board[i]=makeUnit(dish(ids[i%8]),3,0);s.board[i].cd=.2+i*.02;
+   // Keep the melee actor next to the lane when filling the central row.
+   const slot=i===7?8:i===8?7:i===9?13:i===13?9:i;
+   s.board[slot]=makeUnit(dish(ids[i%8]),3,0);s.board[slot].cd=.2+i*.02;
   }
   for(let i=0;i<80;i++){
    spawn(s,'normal');const e=s.enemies[i];e.hp=e.max=100000;e.d=i/100;
@@ -37,7 +39,10 @@ PROBE="""([size,rate])=>{
    for(const [i,{el,time}] of last){
     if(el&&time===s.time&&!el.isConnected)restarts++;
    }
-   for(const e of s.enemies)if(mobNodes.get(e)?.value!==e.hp)stale++;
+   for(const e of s.enemies){
+    const n=mobNodes.get(e);
+    if(n?n.value!==e.hp:enemyPoints.get(e)?.lastHP!==e.hp/e.max)stale++;
+   }
   }
   return {size,rate,hits,late,stale,restarts,actors:seen.size,time:s.time,seed:s.seed,
     damage:s.enemies.reduce((v,e)=>v+e.max-e.hp,0)};
@@ -53,6 +58,9 @@ def main():
         # Keep all duplicate actors on the board for the full six-second sample.
         p.add_init_script("localStorage.setItem('nyamnyam.play.autoMerge.v1','off')")
         p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+        # Verify full motion strips at both display cadences. The capped
+        # power-saving canvas has its own contact and timing tests.
+        p.add_init_script("localStorage.setItem('nyamnyam.play.power.v1','normal')")
         p.goto(sys.argv[1],timeout=45000)
         p.wait_for_selector('#boot',state='detached')
         assert p.evaluate('motionBank.ready')==8

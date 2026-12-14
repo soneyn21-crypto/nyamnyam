@@ -1,0 +1,6 @@
+{"window": 1, "seconds": 12.103, "elapsed": 12.103, "low": false, "mode": "baseline", "plays": 1, "painted": 39, "dealers": 1, "overlap": 10, "count": 300, "units": 8, "speed": 3, "live": true, "heap": 10421261, "readyMs": 7094, "frames": 37, "fps": 3.2, "p95ms": 616.6, "maxms": 833.3}
+{"total": 1, "frames": 37, "fps": 3.2, "p95ms": 616.6, "maxms": 833.3}
+{"window": 1, "seconds": 12.104799999998882, "elapsed": 12.104799999998882, "low": false, "mode": "normal", "plays": 1, "painted": 191, "dealers": 1, "overlap": 53, "count": 300, "units": 8, "speed": 3, "live": true, "heap": 13859091, "readyMs": 4208, "frames": 190, "fps": 15.99, "p95ms": 216.7, "maxms": 900}
+{"total": 1, "frames": 190, "fps": 15.99, "p95ms": 216.7, "maxms": 900}
+{"window": 1, "seconds": 12.11110000000149, "elapsed": 12.11110000000149, "low": true, "mode": "low", "plays": 1, "painted": 198, "dealers": 1, "overlap": 88, "count": 300, "units": 8, "speed": 3, "live": true, "heap": 10861543, "readyMs": 5021, "frames": 197, "fps": 16.51, "p95ms": 166.6, "maxms": 533.2}
+{"total": 1, "frames": 197, "fps": 16.51, "p95ms": 166.6, "maxms": 533.2}

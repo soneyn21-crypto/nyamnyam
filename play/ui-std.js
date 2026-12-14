@@ -269,6 +269,9 @@
     template.innerHTML = art;
     const piece = template.content.firstElementChild;
     if (!piece) return;
+    // Test the detached cut-in once. Global :has([style]) selectors otherwise
+    // invalidate unrelated battle panels on every projectile movement.
+    box.classList.toggle('smallSource', !!template.content.querySelector('[style*="evo-r05"],[style*="evo-r03"],[style*="evo-food-r02"],[style*="evo-r06"],[style*="actor-"]'));
     const direct = piece.tagName === 'IMG';
     const src = direct ? piece.getAttribute('src') : piece.style.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
     if (!src) {

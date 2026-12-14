@@ -933,3 +933,10 @@ html body .wrap .layout .hud > div[data-power] #wave {color:var(--hand-color)!im
  html body .wrap .layout .kitchen.fixedHand .turnBar #autoArrange::before{display:none!important}
  html body .wrap .layout .kitchen.fixedHand .turnBar #autoArrange[hidden]{display:none!important}
 }
+@layer nyamScreen {
+ /* The fixed hand action row normally stacks its price. A coupon is one label. */
+ html body .wrap .layout .kitchen.fixedHand .actions #exchange.withCoupon {
+  white-space:nowrap!important;flex-wrap:nowrap!important;padding-inline:0!important;
+  font-size:clamp(10px,1.2vw,14px)!important;letter-spacing:-.05em!important
+ }
+}

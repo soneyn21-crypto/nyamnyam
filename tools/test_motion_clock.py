@@ -14,7 +14,7 @@ PROBE="""([ids,hz,rate])=>{
    const s=player=state(803),u=s.board[0]=makeUnit(dish(id),3,0);
    s.stageNo=s.levelNo=1;s.nextSpawn=Infinity;s.chef=null;
    spawn(s,'normal');const e=s.enemies[0];
-   s.freezeTime=20;e.hp=e.max=100000;e.d=.001;
+   s.freezeTime=20;e.hp=e.max=100000;e.d=(unitCenter(0)[0]-8)/336;
    u.cd=.28;u.effects=[{tag:'속사'}];
    playing=true;paused=ended=modal=false;prev=1000;render();
    const clip=motionBank.get(id).body;
@@ -47,6 +47,9 @@ def main():
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+        # Verify full motion strips at both display cadences. The capped
+        # power-saving canvas has its own contact and timing tests.
+        p.add_init_script("localStorage.setItem('nyamnyam.play.power.v1','normal')")
         p.goto(sys.argv[1],timeout=45000)
         p.wait_for_selector('#boot',state='detached')
         assert p.evaluate('motionBank.ready')==8

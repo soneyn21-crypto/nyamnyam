@@ -44,7 +44,7 @@ BENCH = """({seed,grade,draws,lab})=>{
    for(const id of new Set(options(s).map(r=>r.id)))offers[id]=(offers[id]||0)+1;
  }
  const seconds=15, dt=.1, hp=1e7, ally=dish('raw0');
- function measure(r,type,count,partner=false){
+ function measure(r,type,count,partner=false,stationary=false){
    const s=state(seed);
    s.stageNo=1;s.levelNo=1;s.nextSpawn=Infinity;s.aiDelay=Infinity;
    for(let i=0;i<count;i++){
@@ -53,10 +53,12 @@ BENCH = """({seed,grade,draws,lab})=>{
      e.d=.01+i*.015;e.hp=e.max=hp;
    }
    const u=r?s.board[7]=makeUnit(r,grade,0):null;
-   if(partner)s.board[12]=makeUnit(ally,grade,0);
+   if(partner)s.board[0]=makeUnit(ally,grade,0);
    let shots=0,ready=0,slow=0,shred=0,mark=0,burn=0;
    const coins=s.coins;
    for(let i=0;i<seconds/dt;i++){
+     // Isolate type multipliers at identical uptime on the left edge of slot 7.
+     if(stationary||type==='armor')for(const e of s.enemies)e.d=.875;
      if(u&&s.enemies.some(e=>inUnitRange(7,u,e)))ready++;
      const before=u?.cd;
      step(s,dt,true);
@@ -87,6 +89,7 @@ BENCH = """({seed,grade,draws,lab})=>{
      opening:{offers:count,probability:count/draws,expectedDraws:count?draws/count:null,
        equivalentCoins:count?cost*draws/count:null},
      single:measure(r,'normal',1),cluster:measure(r,'normal',6),armor,
+     fixedNormal:measure(r,'normal',1,false,true),fixedBoss:measure(r,'boss',1,false,true),
      boss:measure(r,'boss',1),fast:measure(r,'fast',1),
      armorTeamDps:duo,armorInteractionDps:duo-baseline-armor.dps};
  });

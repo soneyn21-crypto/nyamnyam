@@ -9,7 +9,7 @@
  box.innerHTML='<i class="shFace" aria-hidden="true"></i><div><small>몽젤 도우미</small><p></p><em>화면 아무 곳이나 누르면 계속해요</em></div>';
  // 12/13 대표: 팁이 뜨면 전투를 멈추고, 화면 아무 곳이나 누르면 닫히며 이어진다(X를 찾아 누를 필요 없음)
  let held=false;
- const hide=()=>{if(box.hidden)return;box.hidden=true;clearTimeout(timer);if(held){held=false;try{paused=false;prev=performance.now()}catch{}}};
+ const hide=()=>{if(box.hidden)return;box.hidden=true;clearTimeout(timer);if(held){held=false;try{paused=false;prev=performance.now();globalThis.syncBattleSleep?.()}catch{}}};
  addEventListener('pointerdown',e=>{if(box.hidden)return;if(performance.now()-lastAt<350)return;if(e.target.closest&&e.target.closest('dialog[open],#overlay')){hide();return}e.stopPropagation();e.preventDefault();const stop=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>removeEventListener('click',stop,true),400);hide()},true);
  let seen=new Set(),owner=null,timer=0,lastAt=0;
  function say(id,html,source=owner){
@@ -53,7 +53,7 @@
  }
  addEventListener('stdcook',e=>{if(!on()||mode!=='solo')return;const lv=e.detail?.level||0;if(lv>=4)say('bighand','높은 족보로 더 강해졌어요!')});
  addEventListener('stdmatchend',e=>{if(e.detail?.status==='won'){try{localStorage.setItem(WINS,String((+localStorage.getItem(WINS)||0)+1))}catch{}}hide()});
- setInterval(tick,700);
+;(globalThis.stdPower?.every||setInterval)(tick,700);
  // 설정 '솔로 전투 보조'에 도우미 팁 켜기/끄기
  const fs=document.getElementById('autoStrategySettings');
  if(fs&&!document.getElementById('helperTips')){const lab=document.createElement('label');lab.innerHTML='<input id="helperTips" type="checkbox"> 몽젤 도우미 팁 보기';fs.prepend(lab);const cb=lab.querySelector('input');cb.checked=on();cb.onchange=()=>{try{localStorage.setItem(KEY,cb.checked?'on':'off')}catch{}if(!cb.checked)box.hidden=true}}

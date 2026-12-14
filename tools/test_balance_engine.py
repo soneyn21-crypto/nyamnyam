@@ -44,7 +44,9 @@ class BenchTests(unittest.TestCase):
             rows = {r['id']: r for r in report['rows']}
             jelly, tiger, dragon = (rows[k] for k in ['gJelly','gTiger','gDragon'])
             self.assertGreater(jelly['cluster']['dps'], 2*jelly['single']['dps'])
-            self.assertGreater(dragon['boss']['dps'], dragon['single']['dps'])
+            # Shorter reach gives moving bosses and normal enemies different contact windows.
+            self.assertEqual(dragon['fixedBoss']['shots'], dragon['fixedNormal']['shots'])
+            self.assertGreater(dragon['fixedBoss']['dps'], dragon['fixedNormal']['dps'])
             self.assertEqual(tiger['armorInteractionDps'] > .001, lab == 'lab')
             self.assertEqual(tiger['armor']['shredTargetSeconds'] > 0, lab == 'lab')
             self.assertGreater(max(r['fast']['slowTargetSeconds'] for r in rows.values()), 0)
