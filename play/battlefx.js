@@ -185,6 +185,7 @@
   const el=grids[i]?.querySelector('.food');if(!el?.animate)return;
   const r=cfg.reach*Math.min(1.25,Math.max(.8,(heights.get(grids[i])||60)/60));
   const T=leadMs+190;
+  globalThis.unitIdle?.hold(grids[i],T);
   lunges.get(el)?.cancel();
   const an=el.animate([
    {translate:'0 0',easing:'ease-in'},
@@ -212,6 +213,7 @@
   const set=f=>ov.style.backgroundPosition=(f*100/(P.n-1))+'% 0';
   set(1);food.append(ov);const vis=pc.style.visibility;pc.style.visibility='hidden';
   const t1=leadMs*.55,t2=leadMs+150,t3=leadMs+330;
+  globalThis.unitIdle?.hold(grids[i],t3);
   const ts=[setTimeout(()=>set(2),t1),setTimeout(()=>set(3),t2),setTimeout(()=>{ov.remove();pc.style.visibility=vis},t3)];
   ov.dataset.t=ts.join(',');return true;
  }

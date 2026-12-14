@@ -405,3 +405,114 @@ function strikeActor(cell,dx,dy,role,id,grade){
   pose(1,0,0,0,1)
  ]),{duration:fast?105:heavy?185:165});
 }
+
+// Board only. Combat owns the sprite and its transform. The outer layers
+// can be paused without cancelling an attack, pose sheet or weapon trail.
+globalThis.unitIdle=(()=>{
+ const cells=new Map(),reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+ const range=(a,b)=>a+Math.random()*(b-a);
+ const next=now=>now+range(4000,9000);
+ function mount(cell,u,i){
+  cells.delete(cell);
+  if(!u)return;
+  const food=cell.querySelector('.food'),piece=food?.firstElementChild;
+  if(!piece)return;
+  const layer=(host,cls)=>{
+   const el=document.createElement('span');
+   el.className=cls;el.setAttribute('aria-hidden','true');host.append(el);return el;
+  };
+  const root=layer(food,'idleLife');
+  root.style.setProperty('--breath',range(2.6,3.6).toFixed(3)+'s');
+  root.style.setProperty('--shift',range(5.6,8.2).toFixed(3)+'s');
+  root.style.setProperty('--phase',-range(0,8).toFixed(3)+'s');
+  layer(root,'idleShadow');
+  const aim=layer(root,'idleAim'),shift=layer(aim,'idleWeight'),body=layer(shift,'idleBody');
+  while(food.firstChild!==root)body.append(food.firstChild);
+  const finish=ev=>{
+   const cls={lifeLook:'look',lifeBrace:'brace',lifeGlint:'glint'}[ev.animationName];
+   if(cls)ev.target.classList.remove(cls);
+  };
+  root.addEventListener('animationend',finish);
+  root.addEventListener('animationcancel',finish);
+  const fx=u.id.startsWith('raw')?null:globalThis.unitFx?.profile(u.id,u.grade);
+  let shine=null;
+  if(u.grade>=3&&fx&&['sword','twin','spear','blunt','bow','cannon','magic'].includes(fx.kind)){
+   const tip=globalThis.summonCine?.weaponTip?.(piece,u.id,u.grade);
+   if(tip){
+    shine=layer(body,'idleShine');
+    shine.style.left=tip[0]+'%';shine.style.top=tip[1]+'%';
+   }
+  }
+  if(u.grade>=6){
+   root.style.setProperty('--aura',fx?.edge||'#ffe794');
+   for(let j=0;j<(u.grade>=8?3:2);j++){
+    const mote=layer(root,'idleMote');
+    mote.style.left=[10,84,26][j]+'%';
+    mote.style.animationDelay=-(j*1.23+range(.1,.7))+'s';
+   }
+  }
+  cells.set(cell,{root,aim,i,shine,next:next(performance.now()),until:0,angle:0,side:i%2?1:-1});
+ }
+ function hold(cell,ms){
+  const a=cells.get(cell);
+  if(!a)return;
+  a.until=Math.max(a.until,performance.now()+ms);
+  a.root.classList.add('takingAction');
+  a.aim.classList.remove('look','brace');
+  a.shine?.classList.remove('glint');
+ }
+ let last=-Infinity;
+ const points=[];
+ function tick(s,now){
+  if(!s||!cells.size||now-last<150||reduced?.matches||!$('homeScreen').hidden||modal||ended)return;
+  last=now;
+  const grid=$('grid');
+  const fight=playing&&(!globalThis.stdTurn?.on()||!boardReady());
+  const lite=s.enemies.length>=80;
+  grid.classList.toggle('breathOnly',lite);
+  if(grid.classList.contains('unitDragging'))return;
+  // Project each living enemy once per sample. Never read layout or touch game RNG.
+  let count=0;
+  if(fight&&!lite){
+   for(const e of s.enemies){
+    if(e.hp<=0)continue;
+    const [x,y]=pos(e.d),vertical=Math.floor(e.d%1*4)%2;
+    const p=points[count++]??=[0,0],offset=(e.lane||0)*laneHeight;
+    p[0]=x*laneWidth/100+(vertical?offset:0);
+    p[1]=y*laneHeight/100+(vertical?0:offset);
+   }
+  }
+  for(const [cell,a] of cells){
+   const u=s.board[a.i];
+   if(!u||!a.root.isConnected){cells.delete(cell);continue}
+   const anim=activePoses.get(a.i)?.animation;
+   const busy=now<a.until||anim?.playState==='running'||globalThis.motionBank?.posing?.(a.i);
+   a.root.classList.toggle('takingAction',!!busy);
+   if(busy||lite)continue;
+   let angle=0;
+   if(count){
+    const [x,y]=unitCenter(a.i);
+    let best=Infinity,dx=0;
+    for(let j=0;j<count;j++){
+     const xx=points[j][0]-x*laneWidth/100,yy=points[j][1]-y*laneHeight/100;
+     const d=xx*xx+yy*yy;
+     if(d<best){best=d;dx=xx}
+    }
+    if(Math.abs(dx)>1)a.side=Math.sign(dx);
+    angle=a.side*(1+.8*Math.abs(dx)/Math.sqrt(best||1));
+   }
+   angle=Math.round(angle*5)/5;
+   if(a.angle!==angle){
+    a.angle=angle;
+    a.aim.style.setProperty('--watch',angle+'deg');
+   }
+   if(now<a.next)continue;
+   a.next=next(now);
+   const action=Math.floor(Math.random()*(a.shine?3:2));
+   a.aim.style.setProperty('--turn',a.side*2.3+'deg');
+   const el=action===2?a.shine:a.aim,cls=['look','brace','glint'][action];
+   el.classList.add(cls);
+  }
+ }
+ return {mount,hold,tick};
+})();

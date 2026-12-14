@@ -372,6 +372,7 @@ globalThis.motionBank=(()=>{
    const duration=u.cd*1000/speed;
    const anim=sprite.animate(frames,{duration,fill:'forwards'});
    if(enhancedFeedback())props(sprite,choice,(tx-x)*laneWidth,(ty-y)*laneHeight,anim,c.keys.slice(0,c.hitFrame+1),duration,true);
+   globalThis.unitIdle?.hold(grids[i],duration);
    windups.set(i,{anim,sprite,u,choice});
   }
  }
@@ -477,5 +478,6 @@ globalThis.motionBank=(()=>{
   anim.addEventListener('finish',()=>layer.remove());
   anim.addEventListener('cancel',()=>layer.remove());
  }
- return {ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
+ function posing(i){return windups.has(i)||owners.get(i)?.c.component==='body'}
+ return {posing,ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
 })();
