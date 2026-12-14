@@ -1177,7 +1177,7 @@ addEventListener('DOMContentLoaded',()=>{set();const h=document.getElementById('
 .identityMeters b{display:block;font-weight:400;font-size:11px}
 .identityMeters i{display:block;height:4px;margin:2px;border-radius:3px;background:linear-gradient(90deg,#20816a var(--fill),#c7bba4 var(--fill))}
 </style>
-<template id="gameScripts"><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3"></script><script src="unit-identity.js?v=reach2-pwr2-sq1-rect1-grow"></script><script src="skill-range.js"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2"></script><script src="mobvariety.js?v=mv1-pwr2"></script><script src="enemy-sprites.js?v=34-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2-fx2"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2"></script><script src="dishes.js?v=contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2-sq1"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1-pwr2"></script><script src="actors.js?v=e2-z1-s1-high3-hq1-hq-pwr2-a7-4-cr1-cr2-cr3-uc1-nm1-cl1"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2"></script><script src="chef-avatar.js?v=15-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2"></script><script>
+<template id="gameScripts"><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3"></script><script src="unit-identity.js?v=reach2-pwr2-sq1-rect1-grow-br1"></script><script src="skill-range.js"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2"></script><script src="mobvariety.js?v=mv1-pwr2"></script><script src="enemy-sprites.js?v=34-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2-fx2"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2"></script><script src="dishes.js?v=contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2-sq1"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1-pwr2"></script><script src="actors.js?v=e2-z1-s1-high3-hq1-hq-pwr2-a7-4-cr1-cr2-cr3-uc1-nm1-cl1"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2"></script><script src="chef-avatar.js?v=15-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2"></script><script>
 'use strict';
 function piece(index){
   return '<span class="piece" aria-hidden="true"'+(index<18?' data-symbol="'+M[index][1]+'"':'')+' style="background-position:'+((index%5)*25)+'% '+(Math.floor(index/5)*25)+'%"></span>';
@@ -2536,7 +2536,13 @@ function mergeCollectionNote(result,parents){
  return '<p class="small">보유 카드 강화는 유지돼요. 다른 종류로 합성하면 이전 종류의 카드 강화 효과는 이어지지 않아요.</p>';
 }
 function makeUnit(r,g,b){return {uid:uid(),id:r.id,grade:g,bonus:b,cd:0,rankName:'합성 상속',rankBonus:0,rankOrigins:[],lineageBonus:0,collectionBoost:collectionFactor(r.id)}}function recipeBasePower(r){if(r.profile)return r.profile.power;if(globalThis.stdTurn?.on()&&!RECIPE_LAB&&!r.sources&&!r.id.startsWith('raw')){const interval=baseUnitInterval(r),dps=r.power/interval;const edge=Math.max(36,Math.min(64,dps));return Math.round((r.power+(edge-dps)*interval*.6)*10)/10;}return RECIPE_LAB&&!tutorialActive&&!r.sources?Math.round(r.power*({속사:.94,광역:.98,방깎:1,보스:1,경제:1.04,지원:1,감속:1.04}[r.role]||1)*10)/10:r.power}
-function attackPower(u){const r=dish(u.id),p=r.profile;const scale=p&&!(u.grade>=3&&u.grade<6)?unitIdentity.factor(unitRange(u))/unitIdentity.factor(p.range):1;return recipeBasePower(r)*scale*unitGradeFactor(u.grade)*(1+u.bonus+(u.quality||0)+(u.lineageBonus||0))*(u.collectionBoost??collectionFactor(u.id))*(u.cheer||1)}const mergePairCache=new WeakMap();
+// Data pairs are [strike, interval] per weapon evolution. No saved multipliers.
+function rangeBudget(u,column){
+ if(!u||tutorialActive)return 1;
+ const row=globalThis.rangeBudgets?.[+RECIPE_LAB]?.[u.id];
+ return row?.[(u.grade<3?0:u.grade<6?2:4)+column]??1;
+}
+function attackPower(u){const r=dish(u.id),p=r.profile;const scale=p&&!(u.grade>=3&&u.grade<6)?unitIdentity.factor(unitRange(u))/unitIdentity.factor(p.range):1;return recipeBasePower(r)*scale*rangeBudget(u,0)*unitGradeFactor(u.grade)*(1+u.bonus+(u.quality||0)+(u.lineageBonus||0))*(u.collectionBoost??collectionFactor(u.id))*(u.cheer||1)}const mergePairCache=new WeakMap();
 function mergeBoardSignature(s){
  return JSON.stringify([s.status,tutorialActive,globalThis.stdTurn?.locked(s,7),s.mergeSpice,s.board.map(u=>u&&[u.uid,u.id,u.grade,u.bonus,u.cheer,u.quality,u.lineageBonus,u.rankBonus,u.rankOrigins,u.effects,u.value,!!u.mergeLocked])]);
 }
@@ -2695,7 +2701,7 @@ const COMBAT_ROLES=Object.freeze({속사:[.42,57],광역:[.74,63],감속:[.66,62
 const COMBAT_SKILLS=Object.freeze({pierce:[.94,5],chain:[1.06,3],area:[1.05,-2],burst:[1.08,0],boss:[1.05,4],burn:[.98,0],zone:[1.04,3],mark:[.96,2],support:[1,0],income:[1,0]});
 function unitGradeFactor(g){const n=Math.max(0,Math.min(8,Number(g)-1));return !RECIPE_LAB||tutorialActive?Math.pow(1.72,n):Math.pow(1.72,Math.min(1,n))*Math.pow(1.76,Math.max(0,Math.min(4,n-1)))*Math.pow(1.82,Math.max(0,n-5))}
 function baseUnitInterval(r){if(r.profile)return r.profile.interval;if(tutorialActive)return r.role==='속사'?.4:.7;return Math.round((COMBAT_ROLES[r.role]?.[0]||.7)*(COMBAT_SKILLS[r.skill]?.[0]||1)*100)/100}
-function unitInterval(r,s,u){return baseUnitInterval(r)*chefInterval(s)*(u?.effects?.some(x=>x.tag==='속사')?.88:1)*(typeof bossJamFactor==='function'?bossJamFactor(s,u):1)}
+function unitInterval(r,s,u){return baseUnitInterval(r)*rangeBudget(u,1)*chefInterval(s)*(u?.effects?.some(x=>x.tag==='속사')?.88:1)*(typeof bossJamFactor==='function'?bossJamFactor(s,u):1)}
 function rangeClass(u){return unitIdentity.band(unitRange(u))+'거리'}
 function unitRange(u){
  const p=dish(u.id).profile;
