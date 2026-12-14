@@ -431,7 +431,7 @@
    const info=el('buySheet').querySelector('small');
    const current=find(equipped[i.group])?.name||'기본 외형';
    info.textContent=i.group?'장착 슬롯에 끼워 계속 사용 · ▼ '+current+' → ▲ '+i.name+' (외형만 변경)':
-    usage(i)==='permanent'?'구매 즉시 영구 적용':i.stack?!inv.auto(i.stack)?'가방에 보관 · 자동 사용 꺼짐':i.stack==='revive'?'패배 직전 1회 사용':i.qty?'다음 판부터 매판 1장 사용':'다음 판 1회 사용':bundles[i.id]?'재화 즉시 지급 · 소모품은 가방에 보관':'구매 즉시 잔액에 추가';
+    usage(i)==='permanent'?'구매 즉시 영구 적용':i.stack?!inv.auto(i.stack)?'가방에 보관 · 자동 사용 꺼짐':i.stack==='revive'?'패배 직전 1회 사용':i.qty?'다음 판부터 매판 1장 사용':'다음 판 1회 사용':i.id==='b-items'?'가방에 11개 보관 · 한 판에 종류별 1회':bundles[i.id]?'재화 즉시 지급 · 소모품은 가방에 보관':'구매 즉시 잔액에 추가';
    if(bundles[i.id]||deal(i))components(i,info);
   }
   function celebrate(i,wear){
