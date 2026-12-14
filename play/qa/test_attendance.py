@@ -100,9 +100,10 @@ def check(browser, width, height):
     state = stored(p)
     assert state["att"]["n"] == 7 and state["custom"] == "keep"
     assert state["stat"]["win"] == 13 and state["ach"]["a_win"] == 2
-    assert p.evaluate("Object.values(collectionLab.state.cards).reduce((a,b)=>a+b,0)") == (9 if duplicate else 7)
+    assert p.evaluate("Object.values(collectionLab.state.cards).reduce((a,b)=>a+b,0)") == (10 if duplicate else 8)
     assert p.evaluate("[collectionLab.state.tokens,collectionLab.state.mileage,collectionLab.state.pity,stdFoil.state.pulls]") == [360,70,0,0]
     p.click("#dailyAtt")
+    assert p.evaluate("Object.values(collectionLab.state.attendance.cards).filter(c=>c.grade===8).length===1")
     assert p.locator(".attClaim").is_disabled()
     p.click(".attendance .stdX")
     p.click("#collectionOpen")

@@ -132,7 +132,7 @@
   cards[id]={grade:Math.max(form,old?.grade||1),foil:foil.order.indexOf(old?.foil)>foil.order.indexOf(grade)?old.foil:grade};
   const last=today();
   const legends=reward.choose?collectionLab.list.filter(r=>r.highGrade===8):[];
-  const bonus=legends[Math.floor(Math.random()*legends.length)]?.id;
+  const bonus=legends.length?legends[Math.floor(Math.random()*legends.length)].id:null;
   if(bonus)cards[bonus]={grade:8,foil:cards[bonus]?.foil||'N'};
   const ok=await collectionLab.claimAttendance({n:n+1,last,cards},id,copies,reward.t||0,reward.m||0,bonus);
   if(!ok)throw Error('저장할 수 없어요. 다른 창을 닫고 새로고침해 주세요.');

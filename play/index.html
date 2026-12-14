@@ -1077,7 +1077,7 @@ html body #overlay #dialog:has(#retryLead)>.options button{min-height:44px!impor
 #field.jokerFire .cell[data-evo-grade]:not([data-evo-grade=""]),#field .cell.jokerCheer{outline:2px solid #ffd160!important;outline-offset:-3px;box-shadow:inset 0 0 14px #ff9125,0 0 7px #ffbb43!important}
 #field.jokerFire .hitLoss,#field .hitLoss.jokerBonus{color:#ffdf52!important;text-shadow:0 1px 4px #a32600!important}
 #field.jokerIce .enemy{filter:drop-shadow(0 0 5px cyan);background:#8beaff66;border-radius:35%;outline:1px solid #c7fcff}
-</style><link rel="stylesheet" href="kitchen.css?v=3-i1214b-m6-c1-n1"><script defer src="kitchen.js?v=3-i1214b-m6-c1-n1"></script><link rel="stylesheet" href="aura.css?v=1-m7-c1-n1"><script defer src="aura.js?v=1-m7-c1-n1"></script>
+</style><link rel="stylesheet" href="kitchen.css?v=3-i1214b-m6-c1-n1-high"><script defer src="kitchen.js?v=3-i1214b-m6-c1-n1"></script><link rel="stylesheet" href="aura.css?v=1-m7-c1-n1"><script defer src="aura.js?v=1-m7-c1-n1"></script>
 <style id="bigUnits">@layer nyamScreen{html body #field #grid .cell .food{overflow:visible!important}html body #field #grid .cell .food .piece{scale:1.32!important;transform-origin:50% 85%!important}html body #field #grid .cell:is([data-arrival-tier="rare"],[data-arrival-tier="guardian"],[data-arrival-tier="gold"],[data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food .piece{scale:1.4!important}html body #field #grid .cell{overflow:visible!important}html body #field #grid .cell .rank{z-index:3!important}}</style><style id="exDialogClear">@layer nyamScreen{
 html body #dialog .exNow{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;margin:4px 0 8px!important;padding:6px 12px!important;border-radius:12px!important;background:#f3e6c8!important;white-space:nowrap!important}
 html body #dialog .exNow span{color:#6b4a2a!important;font-size:.92em!important}
@@ -5343,7 +5343,8 @@ function faceFor(r,grade,fresh=false,locked=false,form=1){
  const chips=el('span');chips.append(el('i',hidden?'?':r.role),el('i',hidden?'???':r.signature?.title||'위력 '+r.power));
  if(r.highGrade){
   const route=RANK[r.key][0].split(' · ')[0]+' · '+r.need.map(i=>M[i][0]+(requiredCopies(r,i)>1?'×'+requiredCopies(r,i):'')).join(' ');
-  face.title=route;chips.replaceChildren(el('i',route));
+  face.title=route;chips.className='highRoute';
+  chips.replaceChildren(...route.split(' · ').map(line=>el('i',line)));
  }
  face.append(name,portrait(r,form),badge,chips);
  if(locked)face.classList.add('unknown');

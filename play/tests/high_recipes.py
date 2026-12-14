@@ -30,16 +30,21 @@ def run(browser):
     p.reload()
     boot()
     ev('stdDaily.openAttendance()')
-    go=p.locator('.stdDaily[open] .stdGradeGo')
+    go=p.locator('.attClaim')
     go.wait_for(timeout=4000)
     snap('day7')
     go.tap()
+    page_choice=p.locator('.rewardChoice')
+    assert page_choice.count()==3
+    page_choice.first.tap()
+    go.tap()
+    p.wait_for_function('collectionLab.state.attendance?.n===7')
     ev('collectionLab.whenSaved()')
     p.reload()
     boot()
     ev('stdDaily.openAttendance()')
     assert go.is_disabled()
-    ev("""()=>{document.querySelector('.stdDaily[open]').close();
+    ev("""()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());
      const c=collectionLab,st=c.state,leg=c.list.filter(r=>r.highGrade===8);
      if(leg.length!==2||leg.reduce((n,r)=>n+(st.cards[r.id]||0),0)!==1||st.tokens!==220||
       st.mileage!==40||st.pity!==6||st.cards.riceBowl!==4||st.levels.riceBowl!==2)throw Error(JSON.stringify(st));
@@ -49,10 +54,11 @@ def run(browser):
      }
      $('collectionOpen').click();
     }""")
-    p.locator('.labNav button').nth(1).tap(timeout=4000)
-    p.locator('.highAlbum summary').tap(timeout=4000)
-    assert p.locator('.highAlbum .highSecret').count()==16
+    p.locator('.labNav button').nth(2).tap(timeout=4000)
+    p.get_by_role('button',name='상위 요리몬',exact=True).tap(timeout=4000)
+    assert p.locator('.cardTiles article').count()==16 and p.locator('.cardTiles .highSecret').count()>=10
     snap('album')
+    assert ev("[...document.querySelectorAll('.cardTiles .highRoute i')].every(n=>n.scrollWidth<=n.clientWidth+1)")
     ev("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());openRecipeBook()}")
     p.locator('[data-category="상위"]').tap(timeout=4000)
     assert p.locator('#recipeResults .highSecret').count()==16
@@ -61,7 +67,7 @@ def run(browser):
      close();beginGame('solo');if(modal)close();playing=false;
      const s=player;s.stageNo=10;s.levelNo=30;
      const old=[...RECIPE_POOL.filter(r=>!r.highGrade),...PANTRY,...guardians,dish('hiddenTteok')];
-     const dps=(r,g)=>attackPower(makeUnit(r,g,0))/baseUnitInterval(r);
+     const dps=(r,g)=>attackPower({...makeUnit(r,g,0),collectionBoost:1})/baseUnitInterval(r);
      const ratios=[],skills=new Set(old.map(r=>r.skill));
      if([5,6,7,8].map(g=>HIGH_RECIPES.filter(r=>r.highGrade===g).length).join()!=='6,5,3,2')throw Error('grades');
      for(const r of HIGH_RECIPES){

@@ -654,3 +654,11 @@
  dialog.attendance>header h3::before,dialog.attendance>header h3::after{display:none!important}
  .attendance .rewardCell .booster{margin:2px auto}
 }
+.recipeCard>span.highRoute {
+ inset:auto 3px 3px;height:auto;display:block;text-align:center;
+ background:#141328ec;border-radius:5px;padding:2px;
+}
+.recipeCard>span.highRoute i {
+ display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+ padding:0;background:none;font:normal min(9cqw,12px)/1.2 Kitchen,sans-serif!important;
+}
