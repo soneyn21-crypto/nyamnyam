@@ -130,7 +130,7 @@
   if (document.documentElement.requestFullscreen) {
     const off = () => { if (navigator.webdriver) return true; try { return localStorage.getItem('nyamnyam.play.full') === '0'; } catch (_) { return false; } };
     const goFull = (e) => {
-      if (off() || document.fullscreenElement || e?.target?.closest?.('#expandGame,#screenSwitch')) return;
+      if (off() || document.fullscreenElement || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || e?.target?.closest?.('#expandGame,#screenSwitch')) return;
       document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
     };
     addEventListener('pointerup', goFull, { capture: true });
@@ -424,4 +424,32 @@
   if(d instanceof HTMLDialogElement&&d.open){const r=d.getBoundingClientRect();
    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){const b=closer(d);if(b)b.click()}}
  },true);
+})();
+
+// 12/14 대표 '조커 끝나고 맵이 밀림': 모바일 크롬이 전체화면 전환·패널 변화 뒤 컨테이너 단위(cqw/cqh)를 늦게 갱신해 맵이 작게 남고 위로 밀림
+// → 맵 영역 크기가 바뀌면 필드 크기를 픽셀로 다시 박고, 지형 그림도 강제로 다시 그림
+(() => {
+  if (!window.ResizeObserver) return;
+  const seen = new WeakSet();
+  const sync = (v) => {
+    const w = v.clientWidth;
+    const rows = getComputedStyle(v).gridTemplateRows.split(' ');
+    const h = rows.length > 1 ? parseFloat(rows[0]) : v.clientHeight;
+    if (!w || !h) return;
+    for (const f of v.querySelectorAll(':scope > #field, :scope > #rivalField')) {
+      if (f.style.width !== w + 'px') f.style.setProperty('width', w + 'px', 'important');
+      if (f.style.height !== h + 'px') f.style.setProperty('height', h + 'px', 'important');
+      const t = f.querySelector('.stageTerrain');
+      if (t) { t.style.display = 'none'; void t.offsetWidth; t.style.display = ''; }
+    }
+  };
+  const ro = new ResizeObserver((es) => es.forEach((e) => sync(e.target)));
+  const watch = () => document.querySelectorAll('.mapViewport').forEach((v) => { if (!seen.has(v)) { seen.add(v); ro.observe(v); } });
+  watch(); setInterval(watch, 2000);
+  const all = () => document.querySelectorAll('.mapViewport').forEach(sync);
+  addEventListener('resize', () => requestAnimationFrame(all));
+  document.addEventListener('fullscreenchange', () => { requestAnimationFrame(all); setTimeout(all, 400); });
+  document.addEventListener('close', () => setTimeout(all, 50), true);
+  new MutationObserver(() => requestAnimationFrame(all)).observe(document.body, { attributes: true, attributeFilter: ['data-turn'] });
+  document.addEventListener('visibilitychange', () => setTimeout(all, 200));
 })();

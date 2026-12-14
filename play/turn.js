@@ -180,7 +180,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  // 12/14 대표 '조커 끝나고 맵이 이래': 연출 요소가 hidden=false로 남으면 준비 상자가 투명(yield) 상태로 굳어 자리만 차지 → 실제로 보이는 연출만 인정 + 최대 4초 후 강제 복귀
  let yieldSince=0,yieldTimer=0;
  function shown(e){if(!e||e.hidden)return false;if(!e.getClientRects().length)return false;const cs=getComputedStyle(e);return cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>.05}
- function yieldTo(){if(!bar)return;let busy=['rareArrival','battleMoment'].some(id=>shown(document.getElementById(id)))||!!document.querySelector('dialog.gfx[open]');
+ function yieldTo(){if(!bar)return;let busy=['rareArrival'].some(id=>shown(document.getElementById(id)))||!!document.querySelector('dialog.gfx[open]');
   const now=performance.now();if(busy){if(!yieldSince)yieldSince=now;if(now-yieldSince>4000)busy=false;clearTimeout(yieldTimer);yieldTimer=setTimeout(yieldTo,4100)}else yieldSince=0;
   bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
@@ -192,10 +192,12 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   if(owner!==s){owner=s;phase='prep';return}
   if(phase==='prep')return;
   const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','코인 5개당 +1 · 최대 3',false)}catch{}}};
-  if(preStep(s,dt)){phase='prep';combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);return}
+  if(preStep(s,dt)){phase='prep';combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);ui();return}
   const before=s.wave,out=baseStep.apply(this,arguments);
   if(s.status==='live'&&s.wave!==before){
    phase='prep';combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);
+   // 12/14 대표 '웨이브 준비 창이 한 템포 늦어 렉 같다': 0.3초 주기 대기 없이 즉시 표시
+   try{ui();queueMicrotask(()=>{try{render()}catch{}})}catch{}
   }
   return out;
  };
