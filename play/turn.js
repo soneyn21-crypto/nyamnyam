@@ -181,7 +181,12 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   yieldTo();
  }
  // 등장·진화·고등급 연출이 뜨는 동안에는 준비 상자를 숨겨 연출을 가리지 않게 함
- function yieldTo(){if(!bar)return;const busy=['rareArrival','battleMoment'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden})||!!document.querySelector('dialog.gfx[open]');bar.classList.toggle('yield',busy)}
+ // 12/14 대표 '조커 끝나고 맵이 이래': 연출 요소가 hidden=false로 남으면 준비 상자가 투명(yield) 상태로 굳어 자리만 차지 → 실제로 보이는 연출만 인정 + 최대 4초 후 강제 복귀
+ let yieldSince=0,yieldTimer=0;
+ function shown(e){if(!e||e.hidden)return false;if(!e.getClientRects().length)return false;const cs=getComputedStyle(e);return cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>.05}
+ function yieldTo(){if(!bar)return;let busy=['rareArrival','battleMoment'].some(id=>shown(document.getElementById(id)))||!!document.querySelector('dialog.gfx[open]');
+  const now=performance.now();if(busy){if(!yieldSince)yieldSince=now;if(now-yieldSince>4000)busy=false;clearTimeout(yieldTimer);yieldTimer=setTimeout(yieldTo,4100)}else yieldSince=0;
+  bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
  function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;phase='fight';try{prev=performance.now()}catch{}ui()}
  const baseStep=window.step;
