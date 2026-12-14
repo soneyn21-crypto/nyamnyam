@@ -6,7 +6,7 @@
  const NAMES=['견습','숙련','일류','명장','대가','전설'];
  const COST=[0,30,60,100,150,220];
  const NEED=[0,2,4,6,8,10];
- const PERKS=['기본 상태','판 시작 코인 +4','영웅 공격 피해 +10%','첫 기술 준비 20% 빠르게','판 시작 코인 +4 추가 (총 +8)','영웅 공격·기술 피해 +20%'];
+ const PERKS=['기본 상태','시작 골드 400 추가','영웅 공격 피해 +10%','첫 기술 준비 20% 빠르게','시작 골드 400 추가 · 총 800','영웅 공격·기술 피해 +20%'];
  let data={version:1,grades:{}};
  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.version===1&&d.grades&&typeof d.grades==='object')data=d}catch{}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}};
@@ -88,7 +88,7 @@
    const big=document.createElement('div');big.className='stdGradeBig';
    big.innerHTML='<span></span><em>→</em><span></span>';
    const [a,b]=big.querySelectorAll('span');a.textContent='★'+g+' '+NAMES[g-1];b.textContent='★'+(g+1)+' '+NAMES[g];
-   const perk=document.createElement('p');perk.className='stdGradePerk';perk.textContent='새 혜택: '+PERKS[g];
+   const perk=document.createElement('p');perk.className='stdGradePerk';perk.textContent='새 혜택 · '+PERKS[g];
    const need=document.createElement('ul');need.className='stdGradeNeed';
    const lv=document.createElement('li'),tk=document.createElement('li');
    lv.textContent='영웅 Lv.'+NEED[g]+' (현재 Lv.'+level+')';lv.dataset.ok=level>=NEED[g]?'1':'0';

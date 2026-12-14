@@ -4,19 +4,22 @@
  const f=n=>(Math.round(Number(String(n).replace(/,/g,''))*K)).toLocaleString('ko-KR');
  // 12/14 대표 'G만 쓰니 없어 보인다 → 상황에 맞게 골드/G': 명사·문장 속 금액은 '골드', 버튼·배지·칩처럼 좁은 곳의 숫자만 'G'
  const conv=(t,compact)=>{const U=compact?'G':' 골드';return t
+  .replace(/코인 ([+−-])(\d[\d,]*)/g,(m,sign,n)=>sign+f(n)+U)
   .replace(/코인 (\d[\d,]*)개(당)?/g,(m,n,d)=>f(n)+U+(d||''))
   .replace(/(\d[\d,]*)(\s?)코인/g,(m,n)=>f(n)+U)
   .replace(/코인/g,'골드')
+  .replace(/골드(으로|을|은|이(?=\s|$)|과)/g,(_,particle)=>'골드'+({으로:'로',을:'를',은:'는',이:'가',과:'와'})[particle])
   .replace(/상한 999\b/g,'상한 '+f(999))};
- const tight=p=>!!p.closest('button,.stdCost,.exChip,.chip,[class*=Chip],[class*=badge],[class*=Badge],[class*=cost],[class*=Cost],[class*=price],[class*=Price]');
+ const tight=p=>!!p.closest('button,#jokerWaves,#fightPrice,.stdCost,.exChip,.chip,[class*=Chip],[class*=badge],[class*=Badge],[class*=cost],[class*=Cost],[class*=price],[class*=Price]');
  const fix=node=>{
   if(seen.get(node)===node.data)return;
   const p=node.parentElement;if(!p||p.closest('script,style,textarea,input,[data-no-coinunit]'))return;
   let t=node.data,o=t;
   if(p.classList.contains('stdCost')&&/^\d+$/.test(t.trim()))t=f(t.trim())+'G';
   else if(p.id==='coins'&&/^\d+$/.test(t.trim()))t=f(t.trim());
-  else if(/코인/.test(t))t=conv(t,tight(p)||t.trim().length<=12);
-  if(!(tight(p)||t.trim().length<=12)&&/\dG(?![\dA-Za-z])/.test(t))t=t.replace(/(\d[\d,]*)G(?![\dA-Za-z])/g,'$1 골드');
+  else if(/코인/.test(t))t=conv(t,tight(p));
+  if(tight(p))t=t.replace(/(\d[\d,]*)\s*골드(?![가-힣])/g,'$1G');
+  if(!tight(p)&&/\dG(?![\dA-Za-z])/.test(t))t=t.replace(/(\d[\d,]*)G(?![\dA-Za-z])/g,'$1 골드');
   if(t!==o)node.data=t;
   seen.set(node,node.data);
  };
@@ -24,8 +27,8 @@
  const ATTRS=['aria-description','aria-label','title'];
  const fixAttr=(el,a)=>{
   const v=el.getAttribute(a);
-  if(!v||!/코인/.test(v)||el.closest('[data-no-coinunit]'))return;
-  const t=conv(v,false);if(t!==v)el.setAttribute(a,t);
+  if(!v||!/(코인|\dG)/.test(v)||el.closest('[data-no-coinunit]'))return;
+  const t=conv(v,false).replace(/(\d[\d,]*)G(?![\dA-Za-z])/g,'$1 골드');if(t!==v)el.setAttribute(a,t);
  };
  const fixAttrs=root=>{
   for(const a of ATTRS)if(root.hasAttribute(a))fixAttr(root,a);

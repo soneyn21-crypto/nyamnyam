@@ -17,7 +17,7 @@ def verify(page):
       check($('autoMergeRule').value==='off','automation must be opt-in');
       s.coins=10;s.hand=[0,0,0,0,5];s.exchangeCoupon=3;s.joker='wild';
       const snapshot=JSON.stringify(s),normal=bestExchangeRank(s);
-      check(normal.method===0&&normal.slot===4&&normal.material===0,'keep premium ticket');
+      check(normal.method===3&&normal.slot===4&&normal.material===0,'same result uses zero gold');
       check(JSON.stringify(s)===snapshot,'guide consumed');
       s.hold=[4];check(bestExchangeRank(s)?.slot!==4,'held');
       s.hold=[];s.coins=0;
@@ -39,7 +39,7 @@ def verify(page):
     assert page.evaluate("!player.exchangeCoupon&&player.exchanged&&player.coins===0&&player.hand[4]===17")
     page.evaluate("""()=>{
       const check=(ok,msg)=>{if(!ok)throw Error(msg)};
-      reset();const s=player;
+      reset();const s=player;s.hand=null;
       const policy={merge:'safe'};
       for(let i=0;i<8;i++)s.board[i]=makeUnit(i%2?R[0]:base(1),1,0);
       check(!autoActionPlan(s,{merge:'off'}),'off');
@@ -72,7 +72,7 @@ def verify(page):
       const unit=id=>makeUnit(dish(id),2,0);
       s.board[0]=unit('omelet');
       s.hand=[0,1,5,7,14];render();
-      check($('recipes').querySelector('[data-dish]').dataset.goal==='gJelly','goal recipe first');
+      check(guardianGoal.sources.includes(activeRecipe),'goal recipe first');
       check($('cook').innerText.includes('목표')&&activeRecipe==='omelet','visible goal');
       s.hand=null;
       for(let i=1;i<8;i++)s.board[i]=unit(i===1?'omelet':'eggRice');

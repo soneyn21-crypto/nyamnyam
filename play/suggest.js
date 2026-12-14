@@ -78,14 +78,14 @@ function getAdvice(s,api){
  if(live.length>=4&&!role("광역"))add("area",78,"적이 몰리면 여러 대상을 때리는 광역 요리몬을 섞어보세요.","군중 증가");
  if(fast>=2&&!role("속사"))add("rapid",73,"빠른 적이 늘었어요. 연사형은 공격 기회를 자주 얻어요.","속도형 적");
  if(live.length>=5&&!role("감속"))add("slow",62,"감속 요리몬으로 적의 이동을 늦춰보세요. 감속 자체가 처치를 대신하진 않아요.","감속 역할 없음");
- if(kind==="kill"&&s.coins<api.rollCost(s)&&!role("경제")&&n>0)add("income",70,"코인이 부족해요. 처치 보상과 코인 수급형을 활용해보세요.","코인 부족");
+ if(kind==="kill"&&s.coins<api.rollCost(s)&&!role("경제")&&n>0)add("income",70,"골드가 부족하면 처치 보상을 노려요.","코인 부족");
  if(kind==="fixed"&&s.draws>=2)add("fixed",70,"이번 웨이브의 장보기를 다 썼어요. 다음 웨이브에 다시 공급돼요.","단계 공급 한도");
  if(hand.length&&[...groups.values()].some(v=>v>=2)&&s.hold.length===0&&api.canReroll(s)&&s.coins>=api.rerollCost(s))add("hold",67,"같은 재료를 남겨두고 다시 받으면 더 높은 족보에 도전할 수 있어요. 비용도 확인하세요.","반복 재료 존재");
  if(s.joker==="gold"&&hand.length)add("gold",65,"황금 조커는 다음 요리의 족보 보너스를 두 배로 만들어요. 좋은 패에 쓰면 효과가 커요.","황금 조커 보유");
  if(s.joker==="wild"&&hand.length)add("wild",69,"만능 재료는 한 칸을 원하는 재료로 바꿀 수 있어요. 목표 요리나 족보를 노려보세요.","만능 재료 보유");
- if(pairs.length&&n<=8&&n>1)add("keep",56,"빈칸이 넉넉해요. 지금 합치지 않고 여러 요리몬을 유지하는 것도 전략이에요.","전장 여유");
+ if(pairs.length&&n<=8&&n>1)add("keep",56,"유지할 요리몬은 합성 잠금을 켜요.","전장 여유");
  if(n>0&&new Set(board.map(u=>api.dish(u.id).role)).size<=2&&n>=5)add("mix",45,"공격 방식이 비슷한 요리몬이 많아요. 다른 역할을 한 마리 섞어보세요.","역할 집중");
- if(!s.cooks)add("start",60,"먼저 재료를 받아 요리몬을 한 마리 만들어보세요.","첫 조리 전");
+ if(!s.cooks)add("start",60,"첫 패로 요리몬을 소환해요.","첫 조리 전");
  return candidates.sort((a,b)=>b.priority-a.priority||a.key.localeCompare(b.key));
 }
 function nextHint(s,tracker,api){

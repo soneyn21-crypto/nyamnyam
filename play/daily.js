@@ -307,7 +307,14 @@
  }
  const rewardText=r=>r.label||[r.t&&'토큰 '+r.t,r.m&&'마일리지 '+r.m,r.xp&&'영웅 경험치 '+r.xp].filter(Boolean).join(' + ');
  function bump(id,n=1){roll();const m=MISSIONS.find(x=>x.id===id);if(!m)return;const before=done(m);S.prog[id]=Math.min(m.need,(S.prog[id]||0)+n);save();if(!before&&done(m))toast('미션 완료! '+m.name)}
- function toast(text){const t=document.createElement('div');t.className='stdToast';t.setAttribute('role','status');t.textContent=text;document.body.append(t);setTimeout(()=>t.remove(),2200)}
+ function toast(text){const t=document.createElement('div');t.className='stdToast';t.setAttribute('role','status');t.textContent=text;
+  // Settlement already has a reward panel. Keep mission notifications in its flow.
+  requestAnimationFrame(()=>{
+   const body=document.querySelector('#overlay:not([hidden]) #dialog .dialogBody:has(.resultSheet)');
+   if(body){t.className='resultMissionNote';body.prepend(t)}
+   else document.body.append(t);
+   setTimeout(()=>t.remove(),2200);
+  })}
 
  function sheet(title,build){
   const d=document.createElement('dialog');d.className='stdGradeSheet stdDaily';

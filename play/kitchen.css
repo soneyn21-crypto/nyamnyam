@@ -965,7 +965,21 @@
  @media(max-width:760px){#collectionLab .forge aside button[aria-pressed]{width:48px!important;font-size:10.5px!important}}
  #heroPanel .heroDetails>button{height:46px!important;min-height:46px!important;box-sizing:border-box!important}
  #overlay #dialog .recipeTabs button{flex:0 0 80px!important;width:80px!important;padding-inline:3px!important}
- html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin[data-key]{flex:none!important;min-width:0!important;width:clamp(134px,16vw,154px)!important;margin-inline:7px!important}
+ @media(orientation:landscape){
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin[data-key]{flex:none!important;min-width:0!important;width:clamp(134px,16vw,154px)!important;margin-inline:7px!important}
+ }
+ @media(orientation:portrait) and (max-width:540px){
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin[data-key]{width:auto!important;min-width:0!important;gap:1px!important;padding-inline:13px 2px!important}
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin b{font-size:clamp(10px,3.1vw,15px)!important}
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin::before{width:25px!important;height:25px!important}
+  html body[data-lobby] #homeScreen #playMenu .lobWallet .lobCoin i{width:19px!important;height:19px!important}
+  #collectionLab .cardLibrary.forge{grid-template-columns:minmax(0,1fr) 41%!important}
+  #collectionLab .forge .cardTiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:170px!important}
+  #collectionLab .forgeDetail{min-width:0!important;grid-template-columns:minmax(0,1fr)!important}
+  #collectionLab .forgeDetail>.recipeCard{width:100%!important;height:auto!important;min-width:0!important;max-height:100%!important;aspect-ratio:2/3!important}
+  #collectionLab .forgeDetail>div:not(.recipeCard){font-size:13px!important;grid-template-columns:1fr!important}
+  #collectionLab .forgeDetail button{font-size:14px!important;white-space:normal!important}
+ }
  #settingsSheet>.sheetHead{padding-inline:10px!important}
  #settingsSheet>.sheetHead h2{margin-inline:0!important}
  #settingsSheet .setGroup .settingsGrid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}
@@ -1177,4 +1191,41 @@ body #collectionLab .eliteAlbum .eliteTotal p{grid-column:1}
   #collectionLab .collectionBody:has(.weeklyGuest) .drawQuote summary{min-height:26px!important;padding:2px!important}
   #collectionLab .collectionBody:has(.weeklyGuest) .drawQuote{padding-block:0!important}
  }
+}
+
+@layer cardShop {
+ /* Keep card artwork and card controls intact inside the standard popup frame. */
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid])[open]{
+  background:#f3e8d5!important;border:2px solid #bca57e!important;border-radius:16px!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;color:#49372d!important
+ }
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .collectionHead{
+  background:#314b40!important;color:#fff8ea!important;gap:6px!important;padding:5px 8px!important
+ }
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .collectionClose{
+  border:1px solid #bca57e!important;border-radius:50%!important;background:#f3e8d5!important;
+  flex:0 0 36px!important;width:36px!important;height:36px!important;min-height:36px!important;
+  color:#49372d!important;font:24px/1 Kitchen,sans-serif!important;text-shadow:none!important
+ }
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) :is(.collectionBody,.collectionFooter){
+  color:#49372d!important;--gold:#764918
+ }
+ html body #collectionLab .cardLibrary :is(.recipeCard,.cardExchange[open]){--gold:#f5cf85;--text:#fff1d3}
+ html body :is(dialog,#overlay #dialog,[role=dialog],.stdHelper,.coachBubble) :is(h1,h2,h3,h4,p,small,button,label,li,summary,select),
+ html body :is(dialog,#overlay #dialog,[role=dialog]){font-family:Kitchen,sans-serif!important;word-break:keep-all}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp{
+  flex:none!important;min-width:max-content!important;padding-inline:6px!important;white-space:nowrap!important
+ }
+ html body #heroPanel .stdGradeUp small{white-space:nowrap!important;line-height:1.2!important}
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .labNav{order:0}
+ html body #collectionLab .forge .cardTiles article.ready>small{color:#714608!important;text-shadow:none!important}
+ html body #collectionLab .forge .cardTiles article.ready[aria-pressed=true]>small{color:#ffe597!important}
+ @media(orientation:portrait){
+  html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .labNav{order:3!important}
+  html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .collectionWallet{margin-left:auto!important}
+ }
+ html body #collectionLab[open] .collectionHead .collectionClose{order:2!important}
+ html body #collectionLab[open] .rewardMail>div{color:#fff1d3!important}
+ html body #collectionLab:modal[data-screen=shop] .collectionHead{background:#314b40!important}
+ #dialog .resultMissionNote{position:static;color:#314b40;text-align:center;font:14px/1.25 Kitchen,sans-serif}
 }

@@ -13,8 +13,14 @@ SNAP="""()=>[mode,playing,paused,seq,speed,collectionSnapshot,...[player,ai].map
 
 def check(browser,mode):
     p=browser.new_page(viewport=dict(width=568,height=320),has_touch=True,reduced_motion='reduce')
-    p.add_init_script("""localStorage.setItem('nyamnyam.play.tutorial.v1','done');
-        localStorage.setItem('nyamnyam.play.controls.v1','left')""")
+    p.add_init_script("""window.stdTurnInTest=true;
+        localStorage.setItem('nyamnyam.play.stageUnlock.v1','7');
+        localStorage.setItem('nyamnyam.play.tour.v1','done');
+        localStorage.setItem('nyamnyam.play.helper.v1','off');
+        localStorage.setItem('nyamnyam.play.tutorial.v1','done');
+        localStorage.setItem('nyamnyam.play.controls.v1','left');
+        localStorage.setItem('nyamnyam.play.story.v2','["opening:1"]');
+        localStorage.setItem('nyamnyam.play.beta.limits','on')""")
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.goto(sys.argv[1])
@@ -39,14 +45,18 @@ def check(browser,mode):
         p.tap('#resumeGame')
         assert saved==run(SNAP),tag
 
-    p.tap('#quickDraw')
+    p.wait_for_selector('#cook:enabled')
+    p.wait_for_timeout(800)
     p.wait_for_function("!document.querySelector('.rankStamp')")
     p.locator('#slots .slot').nth(1).tap()
+    p.wait_for_timeout(400)
     p.tap('#reroll')
+    p.wait_for_timeout(600)
     p.wait_for_function("!document.querySelector('.rankStamp')")
     assert run('player.rerollCount===1&&player.hold.includes(1)')
     recover('hand')
     p.tap('#cook')
+    if mode=='solo':p.tap('#turnStart')
     p.wait_for_function('player.time>=1 && player.enemies.length>0')
     p.tap('#matchMenu')
     p.locator('#dialog .options button').filter(has_text='일시정지').tap()

@@ -1,0 +1,585 @@
+[
+ {
+  "screen": "title",
+  "path": "screens/844x390/01-title.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "logo.webp"
+  ],
+  "controls": 6
+ },
+ {
+  "screen": "install",
+  "path": "screens/844x390/02-install.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 2
+ },
+ {
+  "screen": "learn",
+  "path": "screens/844x390/03-learn.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 2
+ },
+ {
+  "screen": "intro1",
+  "path": "screens/844x390/04-intro1.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 2
+ },
+ {
+  "screen": "intro2",
+  "path": "screens/844x390/05-intro2.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/boss-369.webp"
+  ],
+  "controls": 2
+ },
+ {
+  "screen": "intro3",
+  "path": "screens/844x390/06-intro3.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/boss-369.webp"
+  ],
+  "controls": 2
+ },
+ {
+  "screen": "choice",
+  "path": "screens/844x390/07-choice.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "pieces.webp",
+   "dishes.webp",
+   "evo-hq-r08-eggRice.webp"
+  ],
+  "controls": 15
+ },
+ {
+  "screen": "same",
+  "path": "screens/844x390/08-same.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-eggRice.webp",
+   "pieces.webp",
+   "dishes.webp"
+  ],
+  "controls": 16
+ },
+ {
+  "screen": "auto-merge",
+  "path": "screens/844x390/09-auto-merge.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "guardian-actions.webp",
+   "pieces.webp",
+   "dishes.webp",
+   "evo-hq-r08-roastCarrot.webp",
+   "evo-hq-r08-eggRice.webp"
+  ],
+  "controls": 0
+ },
+ {
+  "screen": "carrot1",
+  "path": "screens/844x390/10-carrot1.jpg",
+  "errors": [],
+  "warnings": [
+   "overlap 실전 시작 /  캐롯비\n★2 · 공격 75\n맞은",
+   "overlap 실전 시작 /  당구리\n★2 · 공격 94\n맞은"
+  ],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "guardian-actions.webp",
+   "pieces.webp",
+   "dishes.webp",
+   "evo-hq-r08-roastCarrot.webp"
+  ],
+  "controls": 17
+ },
+ {
+  "screen": "carrot2",
+  "path": "screens/844x390/11-carrot2.jpg",
+  "errors": [],
+  "warnings": [
+   "overlap 실전 시작 /  당구리\n★2 · 공격 94\n맞은"
+  ],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "guardian-actions.webp",
+   "pieces.webp",
+   "dishes.webp",
+   "evo-hq-r08-roastCarrot.webp"
+  ],
+  "controls": 17
+ },
+ {
+  "screen": "reroll",
+  "path": "screens/844x390/12-reroll.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "guardian-actions.webp",
+   "pieces.webp",
+   "dishes.webp",
+   "evo-hq-r08-roastCarrot.webp"
+  ],
+  "controls": 16
+ },
+ {
+  "screen": "exchange",
+  "path": "screens/844x390/13-exchange.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "guardian-actions.webp",
+   "pieces.webp",
+   "dishes.webp",
+   "evo-hq-r08-roastCarrot.webp"
+  ],
+  "controls": 16
+ },
+ {
+  "screen": "slot",
+  "path": "screens/844x390/14-slot.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "pieces.webp"
+  ],
+  "controls": 4
+ },
+ {
+  "screen": "material",
+  "path": "screens/844x390/15-material.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "pieces.webp"
+  ],
+  "controls": 6
+ },
+ {
+  "screen": "cook",
+  "path": "screens/844x390/16-cook.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "guardian-actions.webp",
+   "pieces.webp",
+   "dishes.webp",
+   "evo-hq-r08-roastCarrot.webp"
+  ],
+  "controls": 14
+ },
+ {
+  "screen": "joker",
+  "path": "screens/844x390/17-joker.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 3
+ },
+ {
+  "screen": "unit",
+  "path": "screens/844x390/18-unit.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-roastCarrot.webp",
+   "guardian-actions.webp"
+  ],
+  "controls": 5
+ },
+ {
+  "screen": "move",
+  "path": "screens/844x390/19-move.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "guardian-actions.webp"
+  ],
+  "controls": 6
+ },
+ {
+  "screen": "moved",
+  "path": "screens/844x390/20-moved.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "guardian-actions.webp",
+   "art/mob/corn.webp",
+   "art/mob/monkey.webp"
+  ],
+  "controls": 1
+ },
+ {
+  "screen": "finish",
+  "path": "screens/844x390/21-finish.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 3
+ },
+ {
+  "screen": "story",
+  "path": "screens/844x390/22-story.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 1
+ },
+ {
+  "screen": "rank",
+  "path": "screens/844x390/23-rank.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "pieces.webp",
+   "evo-hq-r08-grilledFish.webp"
+  ],
+  "controls": 10
+ },
+ {
+  "screen": "rank-info",
+  "path": "screens/844x390/24-rank-info.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "pieces.webp",
+   "evo-hq-r08-grilledFish.webp"
+  ],
+  "controls": 1
+ },
+ {
+  "screen": "recommend",
+  "path": "screens/844x390/25-recommend.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "pieces.webp",
+   "evo-hq-r08-grilledFish.webp"
+  ],
+  "controls": 11
+ },
+ {
+  "screen": "trade",
+  "path": "screens/844x390/26-trade.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "pieces.webp"
+  ],
+  "controls": 10
+ },
+ {
+  "screen": "spin",
+  "path": "screens/844x390/27-spin.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "pieces.webp",
+   "evo-hq-r08-grilledFish.webp"
+  ],
+  "controls": 10
+ },
+ {
+  "screen": "summon",
+  "path": "screens/844x390/28-summon.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "pieces.webp",
+   "pantry-icons.webp",
+   "evo-hq-r08-ricecake.webp"
+  ],
+  "controls": 10
+ },
+ {
+  "screen": "pause",
+  "path": "screens/844x390/29-pause.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 3
+ },
+ {
+  "screen": "start",
+  "path": "screens/844x390/30-start.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-ricecake.webp",
+   "pieces.webp"
+  ],
+  "controls": 12
+ },
+ {
+  "screen": "battle",
+  "path": "screens/844x390/31-battle.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-ricecake.webp",
+   "art/ui/icon-swords.webp",
+   "pieces.webp"
+  ],
+  "controls": 8
+ },
+ {
+  "screen": "tour",
+  "path": "screens/844x390/32-tour.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-ricecake.webp",
+   "art/ui/icon-swords.webp",
+   "pieces.webp"
+  ],
+  "controls": 1
+ },
+ {
+  "screen": "tour",
+  "path": "screens/844x390/33-tour.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-ricecake.webp",
+   "art/ui/icon-swords.webp",
+   "pieces.webp"
+  ],
+  "controls": 1
+ },
+ {
+  "screen": "wave1",
+  "path": "screens/844x390/34-wave1.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-ricecake.webp",
+   "compact/48-mob-monkey.webp",
+   "compact/48-mob-bean.webp",
+   "compact/48-mob-corn.webp",
+   "pieces.webp"
+  ],
+  "controls": 8
+ },
+ {
+  "screen": "after1",
+  "path": "screens/844x390/35-after1.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-ricecake.webp",
+   "pieces.webp"
+  ],
+  "controls": 13
+ },
+ {
+  "screen": "wave2",
+  "path": "screens/844x390/36-wave2.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "pieces.webp",
+   "evo-hq-r08-ricecake.webp",
+   "compact/48-mob-pbear.webp",
+   "compact/48-mob-corn.webp",
+   "compact/48-mob-monkey.webp",
+   "compact/48-mob-bean.webp",
+   "art/ui/icon-swords.webp"
+  ],
+  "controls": 9
+ },
+ {
+  "screen": "after2",
+  "path": "screens/844x390/37-after2.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "pieces.webp",
+   "evo-hq-r08-ricecake.webp",
+   "evo-hq-r08-salmonSushi.webp"
+  ],
+  "controls": 14
+ },
+ {
+  "screen": "wave3",
+  "path": "screens/844x390/38-wave3.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-cheeseToast.webp",
+   "pieces.webp",
+   "evo-hq-r08-seaweedRoll.webp",
+   "compact/48-mob-hbear.webp",
+   "art/ui/icon-swords.webp",
+   "pantry-icons.webp"
+  ],
+  "controls": 10
+ },
+ {
+  "screen": "after3",
+  "path": "screens/844x390/39-after3.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "evo-hq-r08-cheeseToast.webp",
+   "pieces.webp",
+   "evo-hq-r08-seaweedRoll.webp",
+   "pantry-icons.webp",
+   "evo-hq-r07-tomatoSoup.webp"
+  ],
+  "controls": 15
+ },
+ {
+  "screen": "lobby",
+  "path": "screens/844x390/40-lobby.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 18
+ },
+ {
+  "screen": "shop",
+  "path": "screens/844x390/41-shop.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/icon-gift.webp",
+   "art/ui/icon-chest-open.webp",
+   "art/ui/icon-cards.webp",
+   "art/ui/icon-ticket.webp"
+  ],
+  "controls": 18
+ },
+ {
+  "screen": "packs",
+  "path": "screens/844x390/42-packs.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/packs/basket.webp",
+   "art/packs/mom.webp",
+   "art/packs/dad.webp",
+   "art/packs/visit.webp",
+   "evo-hq-r08-cheeseToast.webp"
+  ],
+  "controls": 15
+ },
+ {
+  "screen": "result",
+  "path": "screens/844x390/43-result.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "evo-hq-r08-soup.webp",
+   "evo-hq-r08-rootRoast.webp",
+   "evo-hq-r08-omelet.webp",
+   "evo-hq-r08-pancake.webp",
+   "evo-hq-r08-curry.webp",
+   "evo-hq-r08-bulgogi.webp",
+   "evo-hq-r08-riceBowl.webp"
+  ],
+  "controls": 12
+ },
+ {
+  "screen": "upgrade",
+  "path": "screens/844x390/44-upgrade.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "evo-hq-r08-bulgogi.webp",
+   "evo-hq-r08-rootRoast.webp",
+   "evo-hq-r08-soup.webp",
+   "evo-hq-r08-riceBowl.webp",
+   "evo-hq-r08-omelet.webp",
+   "evo-hq-r08-curry.webp",
+   "evo-hq-r08-pancake.webp"
+  ],
+  "controls": 16
+ },
+ {
+  "screen": "album",
+  "path": "screens/844x390/45-album.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "evo-hq-r08-eggRice.webp",
+   "evo-hq-r08-omelet.webp",
+   "evo-hq-r08-bibimbap.webp",
+   "evo-hq-r08-curry.webp",
+   "evo-hq-r08-bulgogi.webp",
+   "evo-hq-r08-tteok.webp",
+   "evo-hq-r08-kimbap.webp",
+   "evo-hq-r08-sushi.webp",
+   "evo-hq-r08-soup.webp",
+   "evo-hq-r08-pizza.webp"
+  ],
+  "controls": 15
+ },
+ {
+  "screen": "settings",
+  "path": "screens/844x390/46-settings.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 9
+ },
+ {
+  "screen": "joker-live",
+  "path": "screens/844x390/47-joker-live.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [],
+  "controls": 3
+ },
+ {
+  "screen": "joker-picked",
+  "path": "screens/844x390/48-joker-picked.jpg",
+  "errors": [],
+  "warnings": [],
+  "art": [
+   "art/ui/spawn-gate.webp",
+   "pantry-icons.webp",
+   "pieces.webp",
+   "evo-hq-r08-burger.webp"
+  ],
+  "controls": 13
+ }
+]

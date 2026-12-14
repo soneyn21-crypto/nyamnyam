@@ -50,7 +50,7 @@
  <div class="themeBody">
  <div class="themeExample">
  <div class="themeScene"><span>전장 조명</span></div>
- <div class="themeMenu"><b>오늘의 메뉴</b><span>재료 받기</span><span>조커</span></div>
+ <div class="themeMenu"><b>오늘의 메뉴</b><span>자동 패 지급</span><span>조커</span></div>
  </div>
  <div class="themeChoices">
  <label>적용할 곳<select id="themeScope"><option value="both">전장 + 화면</option><option value="map">전장 조명만</option><option value="ui">화면 색상만</option></select></label>

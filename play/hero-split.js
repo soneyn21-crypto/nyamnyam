@@ -22,7 +22,7 @@
 #heroPanel[data-view="chara"]>header>h2{font-size:0!important}
 #heroPanel[data-view="chara"]>header>h2::after{content:"내 캐릭터";font:normal 24px Kitchen,sans-serif}
 #heroPanel[data-view="chara"] .heroStage::before{content:"내 캐릭터 장비";display:block;text-align:center;font:normal clamp(16px,4dvh,22px) Kitchen,sans-serif;color:#fff3d6;padding:6px 0}
-#heroPanel[data-view="chara"] .heroStage::after{content:"장비·능력치·펫·탈것·날개는 여기 내 캐릭터에서 관리해요.";display:block;text-align:center;font:13px Kitchen,sans-serif;color:#e8dcc4;opacity:.9;padding:0 8px}
+#heroPanel[data-view="chara"] .heroStage::after{content:"장비 칸을 눌러요.";display:block;text-align:center;font:13px Kitchen,sans-serif;color:#e8dcc4;opacity:.9;padding:0 8px}
 `;
  document.head.append(css);
 })();

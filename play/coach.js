@@ -3,8 +3,8 @@
  'use strict';
  const INTRO='nyamnyam.play.intro.v1';
  const introCards=[
-  ['요리몬을 소환해요','골드가 있으면 다음 패가 자동으로 나와요.','food'],
-  ['같은 별끼리 자동 합성','같은 별 두 마리가 더 강해져요.','guardian'],
+  ['요리몬을 소환해요','소환하면 골드로 다음 패를 사요.','food'],
+  ['같은 별끼리 자동 합성','잠근 요리몬은 합성에서 빠져요.','guardian'],
   ['보스를 막으면 승리!','8라운드까지 버텨요.','boss']
  ];
  const art=k=>{
@@ -158,7 +158,7 @@
   if(prep&&t.id==='exchange')text='재료 교환을 눌러요.';
   if(prep&&t.closest('#dialog'))text=t.matches('.exchangeChoice')?'새 재료를 눌러요.':'바꿀 재료를 눌러요.';
   if(t.matches('.exchangeGuideChoice'))text='추천 교환 · '+t.querySelector('.exHead').textContent.trim()+' 선택';
-  if(t.id==='turnStart')text=t.textContent+(t.textContent==='전투 시작'?'을':'를')+' 눌러요.';
+  if(t.id==='turnStart')text=stdTurn.handLocked()?'패가 잠겼어요. 전투 시작을 눌러요.':'바로 전투를 눌러요.';
   if(t.id==='reroll')text='다시 돌리기를 눌러요.';
   if(t.id==='cook')text='소환을 눌러요.';
   const title=active&&!ended?$('tutorialStep').textContent:'첫 실전';
@@ -199,10 +199,10 @@
  // 첫 실전의 설명은 어느 곳을 눌러도 넘어간다.
  const TOUR='nyamnyam.play.tour.v1';
  const STOPS=[
-  ['#speed','빠르게 보기','배속 버튼으로 1배속과 2배속을 바꿔요.'],
+  ['#speed','빠르게 보기','배속 버튼으로 속도를 바꿔요.'],
   ['#rankbook','족보 보기','족보별 공격 보너스를 확인해요.'],
   ['#jokerstatus','조커 효과','조커 효과와 남은 시간을 확인해요.'],
-  ['#chefCast','영웅 기술','영웅 기술은 충전되면 쓸 수 있어요.'],
+  ['#chefCast','영웅 기술','영웅마다 기술 조건이 달라요.'],
   ['#matchMenu','설정','일시정지와 소리 설정을 찾아봐요.']
  ];
  function tour(list=STOPS,label='편리한 기능',doneKey=TOUR,pause=true){
@@ -257,8 +257,8 @@
  const GUIDES=[
   ['shop',()=>document.querySelector('#store.stdShop[open]:not([data-shop-view=draw])'),[
    [q('#store .stdSides'),'골드 상점 · 다이아 상점','골드나 다이아로 상품을 사요.'],
-   [q('#store .stdTabs'),'상점 둘러보기','왼쪽 탭에서 상품 종류를 골라요.'],
-   [q('#store .stdCard .stdArt'),'상품 자세히 보기','상품 그림으로 착용 모습을 미리 봐요.'],
+   [q('#store .stdTabs'),'상점 둘러보기','탭에서 상품 종류를 골라요.'],
+   [q('#store .stdCard .stdArt'),'상품 자세히 보기','상품 그림을 눌러 효과를 확인해요.'],
    [q('#store .stdCard .stdPrice'),'사기·장착','가격 버튼으로 구매하거나 장착해요.'],
    [q('#store .stdWallet'),'내 재화','전투와 미션으로 골드를 모아요.']]],
   ['collection',()=>document.querySelector('#store[open] #collectionLab[open] .packSlot'),[

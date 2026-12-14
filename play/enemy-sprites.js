@@ -537,7 +537,7 @@ const eliteFeedback=(()=>{
   const summary=document.createElement('section');
   summary.className='eliteTotal';
   const n=Object.keys(eliteMobs.types).filter(found).length;
-  summary.innerHTML='<b>변종 도감 · '+n+' / 7</b><p>첫 처치마다 상점 골드 +10G</p><p>선두는 전투 골드 · 호위는 상점 골드</p>';
+  summary.innerHTML='<b>변종 도감 · '+n+' / 7</b><p>첫 처치마다 상점 골드 10 추가</p><p>선두는 전투 골드 · 호위는 상점 골드</p>';
   grid.append(summary);
  }
  return {mount,kill,album,tile};

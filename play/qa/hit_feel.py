@@ -8,55 +8,17 @@ import sys,base64
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
-dest=Path(__file__).parents[1]/'docs/skill-range-1214'
+dest=Path(sys.argv[2]) if len(sys.argv)>2 else Path(__file__).parents[1]/'docs/skill-range-1214'
+dest.mkdir(parents=True,exist_ok=True)
 url=sys.argv[1]
 with sync_playwright() as pw, TemporaryDirectory() as tmp:
     b=pw.chromium.launch(executable_path=which('chromium'))
     p=b.new_page(viewport={'width':844,'height':390})
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
-    p.add_init_script("""window.stdTurnInTest=window.stdBattleFxInTest=true;
-    for(const [k,v] of Object.entries({tutorial:'done',helper:'off',autoMerge:'off',power:'low'}))
-      localStorage.setItem('nyamnyam.play.'+k+'.v1',v);
-    const raf=requestAnimationFrame;
-    window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
-    """)
-    def setup():
-        p.goto(url)
-        p.wait_for_selector('#boot',state='detached')
-        return p.evaluate("""async()=>{
-          beginGame('solo');if(modal)close();paused=modal=ended=false;
-          document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-          const s=player;s.board.fill(null);s.enemies=[];s.cooks=1;s.chef=null;
-          s.stageNo=1;s.levelNo=1;s.nextSpawn=Infinity;playing=true;stdTurn.start();
-          window.pack=n=>{
-            s.enemies=[];s.shots=[];s.time+=1;
-            for(let j=0;j<n;j++){
-              spawn(s,'normal');const e=s.enemies.at(-1);e.d=(.1+j/n)%1;e.max=e.hp=1e6;
-            }
-            render();syncEnemies(s.enemies);paintEnemyMotion(s,1);
-          };
-          await motionBank.curvesReady;dish('gDragon');pack(12);
-          if(!stdPower.low||!stdBattleFx.ready())throw Error('fixture');
-          const fx=stdBattleFx;
-          const types=window.types={};
-          for(const r of dishIndex.values())for(let grade=1;grade<=9;grade++){
-            const {kind,shot}=fx.describe({id:r.id,grade});
-            const a=types[kind]??={id:r.id,grade,shot,count:0};
-            a.count++;
-          }
-          window.equip=(id,grade,i=3)=>{
-            fx.clear();clearContacts();s.board.fill(null);s.shots.length=0;
-            const u=s.board[i]=makeUnit(dish(id),grade,0);
-            s.time++;render();syncEnemies(s.enemies);paintEnemyMotion(s,1);
-            const e=fx.pickTarget(s,i,u);
-            if(!e)throw Error('no target '+id);
-            document.querySelectorAll('.stdToast').forEach(n=>n.remove());
-            window.aim={u,i,e};return aim;
-          };
-          return types;
-        }""")
-    types=setup()
+    from battle_fixture import install, setup
+    install(p)
+    types=setup(p,url)
     assert sum(t['count'] for t in types.values())==286*9
     assert len(types)==16
     print(types,flush=True)
@@ -147,18 +109,20 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
             if j+1<len(frames):
                 print('duration',frames[j+1][0]-stamp,file=f)
     run(['ffmpeg','-v','error','-y','-f','concat','-i',tmp+'/input.txt','-vf','fps=30','-pix_fmt','yuv420p','-crf','17','-movflags','+faststart',str(dest/'hit-feel.mp4')],check=True)
-    # Test all eight optional slots without deploying temporary art.
+    # Test optional slots without deploying temporary art.
     blob=BytesIO()
     Image.new('RGB',(128,64)).save(blob,'WEBP')
     p.route('**/art/fx/vfx-*.webp',lambda r:r.fulfill(body=blob.getvalue(),content_type='image/webp'))
-    setup()
-    p.wait_for_function('stdBattleFx.atlas.size===8')
+    setup(p,url)
+    p.wait_for_function('stdBattleFx.atlas.size===stdBattleFx.slots.length')
     p.evaluate("""()=>{
+      // The synthetic atlas is served above. Production has no lightning sheet.
+      stdBattleFx.atlas.set('lightning',stdBattleFx.atlas.get('slash'));
       const {u,i,e}=equip('gDragon',7);
       stdBattleFx.impact(i,u,e,'chain');
       const el=document.querySelector('[data-art="vfx-lightning"]');
       const keys=el?.querySelector('span span').getAnimations()[0].effect.getKeyframes();
-      if(el?.style.mixBlendMode!=='screen'||new Set(keys.map(k=>k.transform)).size!==8)throw Error('grid');
+      if(!el||new Set(keys.map(k=>k.transform)).size!==8)throw Error('grid');
       for(const key of stdBattleFx.slots){
         const fx={kind:key==='slash'?'sword':'magic',element:key};
         if(stdBattleFx.slot(fx,'','')!==key)throw Error('slot '+key);

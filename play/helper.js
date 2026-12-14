@@ -37,6 +37,7 @@
   try{if(modal||document.querySelector('dialog[open]')||paused)return}catch{}
   const alive=s.enemies.filter(e=>e.hp>0),lim=typeof defeatLimit==='function'?defeatLimit():100;
   const fight=!!window.stdTurn?.on?.()&&stdTurn.phase==='fight';
+  if(!fight&&s.merges>0&&autoMergeEnabled&&!seen.has('merge'))say('merge','<b>자동 합성!</b> 남길 요리몬은 잠가요.');
   if(!fight&&s.hand){
    const c=counts(s.hand);let rn='';try{rn=String(rank(s.hand)[0]||'').split(' · ')[0]}catch{}
    if(/스트레이트|플러시|풀하우스|포카드|파이브|로열/.test(rn))say('goodhand','<b>'+rn+'</b>! 지금 소환하기 좋아요.');
@@ -45,7 +46,7 @@
    else if(c[0]===2)say('pair','같은 재료를 고정하고 다시 돌려요.');
    else if(!$('exchange').disabled)say('nopair','<b>재료 교환</b>으로 짝을 맞춰요.');
   }
-  if(!fight&&!s.hand&&s.cooks>=1&&s.coins>=12&&s.board.some(v=>!v))say('coins','골드로 재료를 더 받을 수 있어요.');
+  if(!fight&&!s.hand&&s.cooks>=1&&s.coins>=12&&s.board.some(v=>!v))say('coins','소환하면 다음 패가 자동으로 와요.');
   if(alive.length>=lim*.4&&alive.length<lim*.7)say('crowd','<b>광역</b> 공격은 여러 적을 맞혀요.');
   if(alive.length>=lim*.7)say('danger',fight?'다음 준비 때 화력을 높여요.':'요리몬을 더 소환해요.');
   if(alive.some(e=>e.type==='boss'))say('boss','<b>보스</b>는 체력이 높아요.');

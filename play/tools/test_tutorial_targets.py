@@ -44,7 +44,7 @@ PROMPT = """{
 }"""
 
 
-def run(browser, url, base, w, h):
+def run(browser, url, base, w, h, audit=None):
     folder = base / f'{w}x{h}'
     folder.mkdir(parents=True, exist_ok=True)
     p = browser.new_page(viewport=dict(width=w, height=h), has_touch=True)
@@ -52,6 +52,7 @@ def run(browser, url, base, w, h):
     p.add_init_script('window.stdHandsInTest=window.stdHelperInTest=window.stdIntroInTest=window.stdTurnInTest=true')
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
+    if audit: audit.attach(p)
     p.goto(url, wait_until='domcontentloaded')
     p.wait_for_selector('#boot', state='detached', timeout=45000)
     count = 0
@@ -60,10 +61,13 @@ def run(browser, url, base, w, h):
         nonlocal count
         print(w, name, flush=True)
         count += 1
+        if audit:
+            audit.capture(p, name)
+            return
         p.screenshot(path=folder / f'{count:02}-{name}.png')
         assert not errors, errors[:3]
         visible = p.locator('body').inner_text()
-        obsolete = re.search(r'다른\s*요리|드래그\s*합성|덱|신수|수호신|폭식\s*대작전', visible)
+        obsolete = re.search(r'재료\s*받기|만들 수 있는 요리|다른\s*요리|드래그\s*합성|덱|신수|수호신|폭식\s*대작전', visible)
         assert not obsolete, (name, obsolete.group(), visible[:550])
 
     def tap(name, selector, step=None):
@@ -75,9 +79,9 @@ def run(browser, url, base, w, h):
             p.wait_for_function(f'el=>({MATCH})(el)', arg=target.element_handle())
             hint = p.locator('.coachMain')
             assert hint.evaluate('el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1'), name
-            label = {'draw':'재료 받기', 'again':'재료', 'reroll':'다시 돌리기', 'exchange':'재료 교환',
-                     'prep':'재료 받기', 'recommend':'추천 교환', 'trade':target.locator('.exHead').inner_text() if name=='trade' else None, 'spin':'다시 돌리기',
-                     'summon':'소환', 'start':'바로 전투', 'rank':'지금 내 패'}.get(name)
+            label = {'reroll':'다시 돌리기', 'exchange':'재료 교환',
+                     'recommend':'추천 교환', 'trade':target.locator('.exHead').inner_text() if name=='trade' else None, 'spin':'다시 돌리기',
+                     'summon':'소환', 'next':'소환', 'start':'바로 전투', 'locked':'전투 시작', 'rank':'지금 내 패'}.get(name)
             if label:
                 content = target.evaluate('''e=>[e.innerText, getComputedStyle(e,'::before').content,
                                             getComputedStyle(e,'::after').content].join(' ')''')
@@ -151,10 +155,20 @@ def run(browser, url, base, w, h):
     tap('material', '#dialog .exchangeChoice:has(.exHead:text("당근"))', 8)
     tap('cook', '#recipes .recipe:not(:disabled)', 9)
     tap('joker', '#dialog [data-joker-tier]', 10)
-    source = p.evaluate('player.board.findIndex(Boolean)') + 1
+    # Short-range units may have no empty tile covering the entrance.
+    source = p.evaluate('''()=>{
+        const i=player.board.findIndex(u=>u && player.board.some((v,k)=>!v&&inUnitRange(k,u,{d:0})));
+        return i<0?player.board.findIndex(Boolean):i;
+    }''') + 1
     tap('unit', f'#grid .cell:nth-child({source})', 11)
     assert p.evaluate('selected>=0')
-    dest = p.evaluate('player.board.findIndex((u,i)=>!u&&inUnitRange(i,player.board[selected],{d:0}))') + 1
+    dest = p.evaluate('''()=>{
+        for(let k=0;k<96;k++){
+            const i=player.board.findIndex((u,i)=>!u&&inUnitRange(i,player.board[selected],{d:k/96}));
+            if(i>=0)return i+1;
+        }
+        throw Error('No reachable empty tile');
+    }''')
     tap('move', f'#grid .cell:nth-child({dest})', 11)
     p.wait_for_selector('.coachLayer.tour')
     assert p.evaluate('practiceMoved') and not p.is_visible('.coachRing')
@@ -169,6 +183,7 @@ def run(browser, url, base, w, h):
     assert p.evaluate('!!player.hand')
     p.wait_for_function("!document.querySelector('.rollWindow,[data-hand-wait]')")
     assert p.is_enabled('#reroll') and p.is_enabled('#exchange')
+    assert p.is_hidden('#turnStart') and not p.locator('#autoArrange').count()
     tap('rank', '#summary')
     p.wait_for_selector('.coachLayer.tour')
     shot('rank-info')
@@ -192,7 +207,12 @@ def run(browser, url, base, w, h):
     assert not p.is_visible('.coachHole')
     shot('pause')
     p.tap('#dialog .primary:has-text("계속하기")')
-    tap('start', '#turnStart')
+    if p.evaluate('stdTurn.handLocked()'):
+        assert p.is_hidden('#autoArrange')
+        assert p.evaluate("$('cook').closest('[inert]')!==null")
+        tap('locked', '#turnStart')
+    else:
+        tap('start', '#turnStart')
     p.wait_for_function("stdTurn.phase==='fight' && !document.querySelector('.coachRing').offsetWidth")
     shot('battle')
     p.evaluate('window.stdTourInTest=true')
@@ -203,6 +223,9 @@ def run(browser, url, base, w, h):
         p.touchscreen.tap(20, 20)
         assert count < 40
     assert p.evaluate("localStorage.getItem('nyamnyam.play.tour.v1')==='done'")
+    if audit:
+        audit.continue_game(p)
+        return
     p.close()
 
     # Visit the redesigned card shop independently of the optional collection reward path.
@@ -210,14 +233,16 @@ def run(browser, url, base, w, h):
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.add_init_script('''window.stdTourInTest=true;
         localStorage.setItem('nyamnyam.play.tutorial.v1','done');
+        localStorage.setItem('nyamnyam.play.firstopen.shop','done');
         localStorage.setItem('nyamnyam.play.tour.v1','done')''')
     p.goto(url)
     p.wait_for_selector('#boot', state='detached')
     p.tap('#guest')
-    p.tap('#collectionOpen')
+    p.tap('#shopOpen')
+    p.tap('#store .stdTabs [data-section=draw]')
     p.wait_for_selector('#collectionLab[open] .packSlot')
     p.wait_for_selector('.coachLayer.tour', timeout=5000)
-    for title in ('카드 상점', '카드팩', '뽑기', '확률 보기'):
+    for title in ('뽑기', '황혼의 주문', '뽑기', '확률 보기'):
         p.wait_for_function('t=>document.querySelector(".coachBubble small").innerText.endsWith(t)', arg=title)
         assert not p.is_visible('.coachRing')
         shot('shop')
