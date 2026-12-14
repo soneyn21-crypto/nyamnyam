@@ -32,8 +32,8 @@
   const addMileage=n=>{try{collectionLab.state.mileage+=n;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);return true}catch{return false}};
   const STACK=[
    {id:'i-startcoin',section:'item',stack:'startcoin',currency:'gold',price:150,name:'든든한 장바구니',art:kitIcon('coin'),detail:'다음 솔로 전투를 시작 골드 +1,000으로 시작해요. 전투에 들어가면 자동으로 1개 써요.'},
-   {id:'i-revive',section:'item',stack:'revive',currency:'gold',price:300,name:'비상 냄비',art:ico(3,2),detail:'적이 넘쳐서 지기 직전, 기본 \'한 번 더!\'를 쓴 뒤에도 한 번 더 살아나요. 앞선 적 절반을 치우고 4초 얼려요.'},
-   {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:200,name:'행운 부적',art:kitIcon('ticket'),detail:'다음 솔로 전투가 끝나면 이기든 지든 뽑기 토큰 +5를 더 받아요.'},
+   {id:'i-revive',section:'item',stack:'revive',currency:'gold',price:500,name:'비상 냄비',art:ico(3,2),detail:'적이 넘쳐서 지기 직전, 기본 \'한 번 더!\'를 쓴 뒤에도 한 번 더 살아나요. 앞선 적 절반을 치우고 4초 얼려요.'},
+   {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:250,name:'행운 부적',art:kitIcon('ticket'),detail:'다음 솔로 전투가 끝나면 이기든 지든 뽑기 토큰 +5를 더 받아요.'},
    {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:kitIcon('coin'),detail:'다음 솔로 전투에서 받는 골드가 2배가 돼요.'},
    {id:'i-goldx2-3',section:'item',stack:'goldx2',qty:3,currency:'cash',price:75,name:'골드 2배권 3장',art:kitIcon('coin'),detail:'골드 2배권 3장 묶음 · 다음 솔로 전투부터 한 판에 한 장씩 써요.'},
    {id:'i-heroxp',section:'item',grant:()=>{try{const job=document.getElementById('heroJob')?.value||'none';if(job==='none'){status('먼저 영웅 창에서 출전할 영웅을 골라 주세요.');return false}const g=heroGrowth;if(g.level()>=10){status('이미 최고 레벨이에요.');return false}g.st.xp=Math.min(540,g.st.xp+60);saveHeroProgress();status('영웅 경험치 +60! 지금 Lv.'+g.level());return true}catch{return false}},currency:'gold',price:500,name:'영웅 수련서',art:kitIcon('chefhat'),detail:'지금 출전 중인 영웅의 경험치 +60(1레벨만큼). 레벨이 오르면 기술 포인트를 받아요.'},

@@ -6,7 +6,6 @@ import secrets
 import logging
 from playwright.async_api import Error as EngineError
 from pathlib import Path
-from aiohttp import web
 from dataclasses import dataclass, field
 
 # The server drives both boards. Neither browser-side AI nor reward settlement runs.
@@ -220,6 +219,7 @@ class Lab:
         self.cleaner=asyncio.create_task(self.cleanup_loop())
 
     async def join(self,op,code):
+        from aiohttp import web
         async with self.lobby:
             now=asyncio.get_running_loop().time()
             room=None
@@ -255,6 +255,7 @@ class Lab:
                 return web.json_response(dict(token=token,code=room.code,waiting=not room.page))
 
     async def handle(self,request):
+        from aiohttp import web
         origin=request.headers.get('Origin')
         if request.content_type!='application/json' or (origin and
                 origin!='http://127.0.0.1:'+str(request.transport.get_extra_info('sockname')[1])):
@@ -352,6 +353,7 @@ class Lab:
                 await room.page.close()
 
     def app(self):
+        from aiohttp import web
         app=web.Application(client_max_size=1024)
         app.router.add_post('/duel',self.handle)
         app.on_startup.append(self.start)
@@ -360,6 +362,7 @@ class Lab:
 
 
 async def serve(browser):
+    from aiohttp import web
     """Bind only to an ephemeral loopback port. The game engine gets a fresh context."""
     lab=Lab(browser,None)
     app=lab.app()
