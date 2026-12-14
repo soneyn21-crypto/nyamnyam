@@ -248,14 +248,18 @@ function crowdTile(img,side){
  }
  return scaled;
 }
-let crowdSize=0;
+let crowdSize=0,artOwner,artScale,artVersion=0;
 function releaseCrowdArt(){
- crowdArt.clear();
+ crowdArt.clear();artVersion++;
  // In-flight slots keep the current image until the next batch.
 }
 addEventListener('nyampower',releaseCrowdArt);
 addEventListener('pagehide',()=>{if(!crowdSize)releaseCrowdArt()});
 function batchEnemies(list){
+ const scale=globalThis.stdPower?.low?(devicePixelRatio<=1.5?48:96):0;
+ if(artOwner!==player||scale!==artScale){
+  releaseCrowdArt();artOwner=player;artScale=scale;
+ }
  const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(crowdSize?16:24):(crowdSize?32:48));
  if(!dense){
   for(let i=0;i<crowdSize;i++)crowdPool[i].enemy=crowdPool[i].img=null;
@@ -263,7 +267,7 @@ function batchEnemies(list){
    crowdContext.clearRect(0,0,crowdLayer.width,crowdLayer.height);
    for(const n of crowdNumbers)n.until=0;
   }
-  crowdSize=0;crowdLayer.hidden=true;
+  crowdSize=0;if(!crowdLayer.hidden)crowdLayer.hidden=true;
   return list;
  }
  if(!crowdLayer.isConnected)document.getElementById('enemies').prepend(crowdLayer);
@@ -273,15 +277,21 @@ function batchEnemies(list){
  for(const e of list){
   if(e.type==='boss'){remaining.push(e);continue}
   const id=e.type==='child'?'split':e.type;
-  const original=window.mobVariant?.(e)||('art/enemy-'+id+'.webp');
-  const src=globalThis.stdPower?.asset(original)??original;
-  if(!crowdArt.has(src)){
-   const img=new Image();
-   if(src!==original)img.onerror=()=>{img.onerror=null;img.src=original};
-   img.src=src;
-   crowdArt.set(src,img);
+  // Stable slots keep their decoded tile. No per-tick filename construction
+  // or map lookup until a death moves the slot, quality changes or art expires.
+  const cached=crowdPool[crowdSize];
+  let img=cached?.enemy===e&&cached.version===artVersion&&cached.type===e.type?cached.img:null;
+  if(!img){
+   const original=window.mobVariant?.(e)||('art/enemy-'+id+'.webp');
+   const src=globalThis.stdPower?.asset(original)??original;
+   img=crowdArt.get(src);
+   if(!img){
+    img=new Image();
+    if(src!==original)img.onerror=()=>{img.onerror=null;img.src=original};
+    img.src=src;
+    crowdArt.set(src,img);
+   }
   }
-  const img=crowdArt.get(src);
   if(!img.naturalWidth&&!globalThis.stdPower?.low){remaining.push(e);continue}
   const slot=crowdPool[crowdSize++]??={};
   if(slot.enemy!==e){
@@ -301,6 +311,7 @@ function batchEnemies(list){
   slot.lane=e.lane??(e.uid%3-1)*.033;
   slot.gait=gaitTable[e.type]?.[0]||'beast';
   slot.point.barUntil=slot.until;slot.point.lastHP=e.hp/e.max;
+  slot.version=artVersion;slot.type=e.type;
   slot.img=img;slot.hp=slot.point.lastHP;slot.child=e.type==='child';slot.fast=id==='fast';
  }
  for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=crowdPool[i].img=null;

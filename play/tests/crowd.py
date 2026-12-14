@@ -34,6 +34,16 @@ with sync_playwright() as pw:
           const printed=[],ctx=CanvasRenderingContext2D.prototype,fill=ctx.fillText;
           ctx.fillText=function(...args){printed.push(args[0]);return fill.apply(this,args)};
           try{speed=3;showDamage(field,hits)}finally{ctx.fillText=fill}
+          if(stdPower.low){
+           if(printed.join('/')!==fmtDmg(210)||damageLabels.size||crowdNumbers.filter(n=>n.until).length!==1)throw Error('combined numbers '+printed);
+           clearContacts();
+           speed=1;showDamage(field,hits);
+           if(damageLabels.size||!crowdNumbers.some(n=>n.until))throw Error('low at 1x');
+           clearContacts();
+           player.enemies.length=1;syncEnemies(player.enemies);
+           if(!crowdLayer.hidden||mobNodes.size!==1)throw Error('low sparse');
+           return;
+          }
           if(printed.join('/')!=='1,000/2,000/3,000')throw Error('canvas damage '+printed);
           if(damageLabels.size||crowdNumbers.filter(n=>n.until).length!==3)throw Error('3x cap');
           clearContacts();
@@ -49,13 +59,11 @@ with sync_playwright() as pw:
           player.enemies.length=1;syncEnemies(player.enemies);
           if(!crowdLayer.hidden||mobNodes.size!==1)throw Error('sparse');
         }""")
-        if cores == 8:
-            page.wait_for_function("!$('unitAura').hidden")
-            page.evaluate("$('grid').style.transform='translateX(-300vw)'")
-            page.wait_for_function("$('unitAura').hidden")
-        else:
-            page.wait_for_function("$('grid').classList.contains('aura-paused')")
-            assert page.evaluate("$('unitAura').hidden")
+        assert page.evaluate("stdPower.low") == (cores == 2)
+        # Power saving uses cached aura stamps. Offscreen boards still stop.
+        page.wait_for_function("!$('unitAura').hidden")
+        page.evaluate("$('grid').style.transform='translateX(-300vw)'")
+        page.wait_for_function("$('unitAura').hidden && $('grid').classList.contains('aura-paused')")
         # Exercise the real loss transition, including the visible counter.
         page.evaluate("""()=>{
           const s=player;
