@@ -113,7 +113,7 @@ METRICS=r"""root=>{
  // Check individual action rows too: a flush title cannot mask a shifted button.
  const rows=[
   ['#buySheet',['#confirmEquip','#cancelBuy,#confirmBuy']],
-  ['.sheetHead',['.openBag,.stdFind,#themeOpen,form button']],
+  ['.sheetHead',['.openBag,[data-section=pass],.stdFind,#themeOpen,form button']],
   ['.stdTabs',['button']],['.stdRoom',['.srBuy,.stdShowMore']]
  ];
  for(const [selector,sets] of rows){
@@ -193,10 +193,24 @@ def check(browser,w,h):
     p.locator('[data-gear-slot] summary').first.click()
     snap('gear')
     close()
+    click('#shopOpen')
+    assert p.locator('.stdTabs button').all_inner_texts()==['추천','뽑기','패키지','소비','장비','재화','무료']
+    click('.stdTabs [data-section=draw]')
+    snap('packs','#store')
+    assert p.locator('#store[open] .packSlot').count()==4
+    assert p.locator('#store .packSlot').evaluate_all('''els=>new Set(els.map(e=>e.offsetTop)).size===1
+        && els.every(e=>e.querySelector('.booster').offsetHeight>75 && e.getBoundingClientRect().bottom<=innerHeight)''')
+    click('.stdTabs [data-section=utility]')
+    assert not p.locator('#collectionLab[open]').count()
+    click('#store form button')
+    click('.lobCoin[data-key=tokens]')
+    assert p.is_visible('#store[open] [data-section=draw][aria-pressed=true]')
+    click('.collectionClose')
     click('#collectionOpen')
-    snap('packs')
+    assert p.is_visible('#collectionLab[data-screen=cards] .forge')
+    p.locator('.labNav button').first.click()
     p.locator('.packDetails').last.click()
-    snap('guest')
+    snap('guest','#collectionLab')
     p.evaluate('collectionLab.list.slice(0,18).forEach((r,i)=>collectionLab.state.cards[r.id]=i%6+1)')
     for i,name in [(1,'forge'),(2,'album')]:
         p.locator('.labNav button').nth(i).click()
@@ -204,7 +218,7 @@ def check(browser,w,h):
     p.locator('.labNav button').first.click()
     p.locator('.bannerDraw.ten').first.click()
     click('.packOpening .skip')
-    snap('result')
+    snap('result','#collectionLab')
     close()
     click('#shopOpen')
     for tab in ('featured','skin','utility','money','bundle','free'):

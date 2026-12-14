@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     p.tap('#shopOpen')
     for w,h in [(568,320),(667,375),(844,390),(915,412),(1280,720),(390,844),(360,800)]:
         p.set_viewport_size(dict(width=w,height=h))
-        for section in ('featured','skin','bundle','utility','money','free'):
+        for section in ('featured','draw','bundle','utility','skin','money','free'):
             tab=p.locator('.stdTabs [data-section="'+section+'"]')
             tab.tap()
             assert tab.get_attribute('aria-pressed')=='true'
@@ -25,6 +25,7 @@ with sync_playwright() as pw:
               const rect=n=>n.getBoundingClientRect(),nav=rect(document.querySelector('.stdTabs'));
               const store=rect(document.getElementById('store')),errors=[];
               for(const n of document.querySelectorAll('.stdTabs button,#store .sheetHead button,#store .stdNote')){
+                if(!n.getClientRects().length)continue;
                 const r=rect(n),box=n.closest('.stdTabs')?nav:store;
                 if(r.left<box.left-1||r.right>box.right+1||r.bottom>box.bottom+1||r.top<box.top-1||
                    n.scrollWidth>n.clientWidth+1||n.matches('button')&&(r.width<44||r.height<44||!n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))))errors.push(n.innerText);

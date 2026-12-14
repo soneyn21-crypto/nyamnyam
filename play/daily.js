@@ -93,6 +93,19 @@
   if(n%3===0)return {label:'엄마 팩',key:'mom',icon:'ticket'};
   return {label:'500G',gold:500,icon:'coin'};
  }
+ window.batchConfirm=(title,total,lines,hint='',action='모두 받기')=>new Promise(resolve=>{
+  const d=node('dialog','batchConfirm'),list=node('ul',''),actions=node('footer','');
+  const cancel=node('button','','취소'),ok=node('button','batchOK',action);
+  d.setAttribute('aria-label',title);
+  for(const line of lines)list.append(node('li','',line));
+  actions.append(cancel,ok);
+  d.append(node('h2','',title),node('strong','',total),list);
+  if(hint)d.append(node('small','',hint));
+  d.append(actions);
+  cancel.onclick=()=>d.close();ok.onclick=()=>{ok.disabled=true;d.close('ok')};
+  d.onclose=()=>{d.remove();resolve(d.returnValue==='ok')};
+  document.body.append(d);d.showModal();
+ });
  window.openPass=(monthly=false)=>{
   const dlg=node('dialog','passBook'),key=passKey();
   dlg.setAttribute('aria-label','패스');let busy=false;
@@ -117,6 +130,38 @@
     const tile=node('div','passTile'),icon=new Image();icon.src='art/ui/icon-'+reward.icon+'.webp';icon.alt='';
     tile.append(icon,reward.label);itemMark(tile,reward.form?'permanent':'once');return tile;
    }
+   const available=Array.from({length:level},(_,i)=>i+1).filter(n=>!s.taken.includes(n));
+   async function take(numbers){
+    if(busy||!numbers.length||!dlg.open||key!==passKey())return;
+    busy=true;
+    try{
+     const rewards=numbers.map(n=>{
+      const reward=prize(n);
+      const id=reward.form?EVOLUTIONS[(n/10+Number(month().slice(-2)))%EVOLUTIONS.length]:reward.key?packPick(reward.key)?.id:null;
+      if(!reward.gold&&!id)throw Error();
+      return {n,id,foil:reward.form?'UR':reward.key?window.stdFoil.sample():null,grade:reward.form||1,gold:reward.gold||0};
+     });
+     if(!await collectionLab.claimPassBatch(key,rewards))throw Error();
+     const gold=rewards.reduce((v,r)=>v+r.gold,0),cards=rewards.filter(r=>r.id);
+     if(gold)stdWallet.gold+=gold;
+     draw();
+     const first=cards[0],r=first&&cardPresentation.recipeById(first.id);
+     const parts=[gold&&gold.toLocaleString('ko-KR')+'G',cards.length&&(cards.length===1?foodMonsterName(first.id,first.grade):'카드 '+cards.length+'장')].filter(Boolean);
+     window.rewardShow?.({parts,tier:cards.some(c=>c.grade===6)?3:cards.length?2:1,
+      count:rewards.length,target:'패스 +',card:r&&cardPresentation.faceFor(r,first.foil,false,false,first.grade)});
+    }catch{note.textContent='저장 기록을 확인한 후 다시 열어 주세요.'}
+    finally{busy=false}
+   }
+   if(!monthly){
+    const all=node('button','passAll','모두 받기');all.disabled=!available.length;
+    all.onclick=async()=>{
+     if(busy||all.disabled)return;
+     all.disabled=true;
+     if(await window.batchConfirm('시즌 패스','무료 보상 '+available.length+'개',available.map(n=>n+'단계 · '+prize(n).label)))await take(available);
+     all.disabled=false;
+    };
+    head.insertBefore(all,head.lastChild);
+   }
    for(let n=1;n<=30;n++){
     const step=node('div','passStep'),reward=prize(n);
     step.append(node('b','',n+(monthly?'일':'단계')));
@@ -124,22 +169,7 @@
     else{
      const taken=s.taken.includes(n),b=node('button','claimPass',taken?'완료':level<n?'무료 · 잠김':'무료 받기');
      b.disabled=taken||level<n;
-     b.onclick=async()=>{
-      if(busy||!dlg.open||key!==passKey()||season().taken.includes(n)||level<n)return;
-      busy=true;b.disabled=true;
-      try{
-       const id=reward.form?EVOLUTIONS[(n/10+Number(month().slice(-2)))%EVOLUTIONS.length]:reward.key?packPick(reward.key)?.id:null;
-       if(!reward.gold&&!id)throw Error();
-       const grade=reward.form?'UR':reward.key?window.stdFoil.sample():null;
-       if(!await collectionLab.claimPass(key,n,id,grade,reward.form||1))throw Error();
-       if(reward.gold)stdWallet.gold+=reward.gold;
-       draw();
-       const r=id&&cardPresentation.recipeById(id);
-       window.rewardShow?.({parts:[id?foodMonsterName(id,reward.form||1):reward.label],tier:reward.form?3:id?2:1,
-        count:reward.gold||1,target:id?'도감 +':'골드 +',card:r&&cardPresentation.faceFor(r,grade,false,false,reward.form||1)});
-      }catch{note.textContent='저장 기록을 확인한 후 다시 열어 주세요.'}
-      finally{busy=false}
-     };
+     b.onclick=()=>{if(b.isConnected&&!b.disabled)take([n])};
      step.append(cell(reward),b,cell({icon:'cards',form:6,label:n%5?'SSR 카드':'★6 요리몬'}),node('small','','프리미엄'));
     }
     body.append(step);
@@ -157,7 +187,7 @@
   });
   grants.push(...parts);
  }
- function grant(r){
+ function grant(r,quiet=false){
   missionXP(r);
   try{
    const st=collectionLab.state;
@@ -167,7 +197,7 @@
   }catch{}
   if(MISSIONS.includes(r)||WEEKLY.includes(r)||r===ALL_CLEAR||r.t||r.m){
    const parts=[r.t&&'토큰 '+r.t,r.m&&'마일리지 '+r.m,r.xp&&'경험치 '+r.xp].filter(Boolean);
-   if(parts.length)queueMission(parts);
+   if(!quiet&&parts.length)queueMission(parts);
   }
   if(r.xp)try{const g=heroGrowth;g.st.xp=Math.min(540,g.st.xp+r.xp);if(typeof saveHeroProgress==='function')saveHeroProgress()}catch{}
  }
@@ -264,7 +294,7 @@
    const remaining=7-day;
    note.textContent=complete?'7일 출석 완료! 내일부터 새 후보가 찾아와요.':
     day===6&&ready?'★6 직접 선택 · 전설 ★8 카드 1장 추가':'★6 선택권까지 출석 '+remaining+'회 남음'+(ready?' · 오늘 포함':'');
-   go.textContent=!ready?'오늘 출석 완료':day===6?'★6 선택권 열기':'오늘 보상 받기';
+   go.textContent=!ready?'오늘 출석 완료':day===6?'★6 선택권 열기':'오늘 보상 모두 받기';
    go.disabled=!ready||!navigator.locks?.request;
    if(readOnly||!navigator.locks?.request){
     note.textContent='기록을 보호하려면 기기 저장을 사용할 수 있는 브라우저에서 열어 주세요.';
@@ -297,6 +327,12 @@
     if(!d.open||busy||!ready)return;
     if(day===6&&!selected){choose();return}
     busy=true;go.disabled=true;
+    if(selected){
+     const ok=await window.batchConfirm('★6 선택 확정',foodMonsterName(selected.id,6),
+      [collectionLab.state.cards[selected.id]?'강화 재료 3장':'신규 요리몬 1마리','전설 ★8 카드 1장',rewardText({t:ATT[day].t,m:ATT[day].m})],
+      '받은 뒤에는 다른 요리몬으로 바꿀 수 없어요.');
+     if(!ok||!d.open){busy=false;go.disabled=false;return}
+    }
     let receipt;
     try{
      const run=()=>claim(n,selected);
@@ -320,10 +356,57 @@
  let msTab='daily';
  function tabs(d){const t=document.createElement('div');t.className='msTabs';for(const [k,n] of [['daily','일일'],['weekly','주간'],['ach','업적']]){const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(msTab===k));const dot=(k==='daily'&&(MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id)))))||(k==='weekly'&&WEEKLY.some(m=>wdone(m)&&!S.wgot.includes(m.id)))||(k==='ach'&&ACH.some(achReady));if(dot)b.classList.add('hasDot');b.onclick=()=>{msTab=k;d.close();openMissions()};t.append(b)}d.append(t)}
  function row(reward,name,sub,pct,state,label,fn){const r=document.createElement('div');r.className='msRow';r.dataset.state=state;const parts=String(sub).split(' · ');const count=parts.length>1?parts.pop():'';r.innerHTML='<div class="msInfo"><b></b><small></small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(pct*100)+'%"></i></span><em class="msCount"></em></span></div><button type="button"></button>';r.prepend(rewardIcons(reward));r.querySelector('b').textContent=name;r.querySelector('small').textContent=parts.join(' · ');r.querySelector('.msCount').textContent=count;const b=r.querySelector('button');b.textContent=label;b.disabled=state!=='ready';b.onclick=fn;return r}
+ // The album and achievements share the same tier counters. Claim each
+ // unlocked tier in order, including tiers hidden behind the next reward.
+ function pendingRewards(group){
+  const jobs=[];
+  if(group==='daily'){
+   for(const m of MISSIONS)if(done(m)&&!S.got.includes(m.id))jobs.push([m.name,m,()=>S.got.push(m.id)]);
+   if(!S.allGot&&MISSIONS.every(m=>done(m)||S.got.includes(m.id)))
+    jobs.push([ALL_CLEAR.label,ALL_CLEAR,()=>{S.allGot=true;wbump('w_daily')}]);
+  }else if(group==='weekly'){
+   for(const m of WEEKLY)if(wdone(m)&&!S.wgot.includes(m.id))jobs.push([m.name,m,()=>S.wgot.push(m.id)]);
+  }else for(const a of ACH){
+   if(group==='album'&&!['a_recipe','a_draw'].includes(a.id))continue;
+   for(let i=S.ach[a.id]||0;i<a.tiers.length&&(S.stat[a.stat]||0)>=a.tiers[i];i++)
+    jobs.push([a.name+' '+(i+1)+'단계',a.r[i],()=>S.ach[a.id]=i+1]);
+  }
+  return jobs;
+ }
+ function collectButton(group,refresh){
+  const jobs=pendingRewards(group);
+  const b=node('button','stdGradeGo msAll','모두 받기'+(jobs.length?' ('+jobs.length+')':''));
+  b.disabled=!jobs.length||readOnly;
+  b.onclick=async()=>{
+   if(b.disabled||!b.isConnected)return;
+   b.disabled=true;
+   const labels=list=>list.map(([name,r])=>name+' · '+rewardText(r));
+   const totals=['t','m'].map(k=>jobs.reduce((v,j)=>v+(j[1][k]||0),0));
+   const parts=[totals[0]&&'토큰 '+totals[0],totals[1]&&'마일리지 '+totals[1]].filter(Boolean);
+   const stamp=S.day+' '+S.week;
+   try{
+    if(!await window.batchConfirm(group==='album'?'도감 보상':'보상 '+jobs.length+'개',parts.join(' · '),labels(jobs)))return;
+    if(!b.isConnected||!b.closest('dialog')?.open)return;
+    load();
+    const fresh=pendingRewards(group);
+    if(readOnly||stamp!==S.day+' '+S.week||JSON.stringify(labels(jobs))!==JSON.stringify(labels(fresh))){
+     refresh();toast('받을 보상이 바뀌었어요. 다시 확인해 주세요.');return;
+    }
+    for(const [,reward,mark] of fresh){mark();grant(reward,true)}
+    save();refresh();window.rewardShow?.({parts,type:'once',count:fresh.length,target:'보상 +'});
+   }finally{b.disabled=false}
+  };
+  return b;
+ }
+ function missionAll(group,d,list){
+  const b=collectButton(group,()=>{d.close();openMissions()});
+  if(!b.disabled)list.prepend(b);
+ }
+ function albumButton(refresh){load();return collectButton('album',refresh)}
  function openMissions(){
   load();
-  if(msTab==='weekly')return sheet('주간 미션',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const m of WEEKLY){const v=Math.min(m.need,S.wprog[m.id]||0),got=S.wgot.includes(m.id);list.append(row(m,m.name,rewardText(m)+' · '+v+'/'+m.need,v/m.need,got?'got':wdone(m)?'ready':'doing',got?'완료':wdone(m)?'받기':'진행 중',()=>{if(!wdone(m)||S.wgot.includes(m.id))return;grant(m);S.wgot.push(m.id);save();toast(rewardText(m)+' 받았어요!');d.close();openMissions()}))}const note=document.createElement('small');note.className='msNote';note.textContent='주간 미션은 매주 월요일에 새로 시작돼요.';d.append(list,note)});
-  if(msTab==='ach')return sheet('업적',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const a of ACH){const k=achNext(a),v=S.stat[a.stat]||0;if(k<0){list.append(row(null,a.name+' · 완료',a.tiers.at(-1)+' 달성',1,'got','완료',()=>{}));continue}const goal=a.tiers[k],r=a.r[k];list.append(row(r,a.name+' · '+(k+1)+'단계',rewardText(r)+' · '+Math.min(v,goal)+'/'+goal,Math.min(1,v/goal),achReady(a)?'ready':'doing',achReady(a)?'받기':'진행 중',()=>{if(!achReady(a))return;grant(r);S.ach[a.id]=k+1;save();toast(a.name+' 보상을 받았어요!');d.close();openMissions()}))}d.append(list)});
+  if(msTab==='weekly')return sheet('주간 미션',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const m of WEEKLY){const v=Math.min(m.need,S.wprog[m.id]||0),got=S.wgot.includes(m.id);list.append(row(m,m.name,rewardText(m)+' · '+v+'/'+m.need,v/m.need,got?'got':wdone(m)?'ready':'doing',got?'완료':wdone(m)?'받기':'진행 중',()=>{if(!wdone(m)||S.wgot.includes(m.id))return;grant(m);S.wgot.push(m.id);save();toast(rewardText(m)+' 받았어요!');d.close();openMissions()}))}const note=document.createElement('small');note.className='msNote';note.textContent='주간 미션은 매주 월요일에 새로 시작돼요.';missionAll('weekly',d,list);d.append(list,note)});
+  if(msTab==='ach')return sheet('업적',d=>{tabs(d);const list=document.createElement('div');list.className='msList';for(const a of ACH){const k=achNext(a),v=S.stat[a.stat]||0;if(k<0){list.append(row(null,a.name+' · 완료',a.tiers.at(-1)+' 달성',1,'got','완료',()=>{}));continue}const goal=a.tiers[k],r=a.r[k];list.append(row(r,a.name+' · '+(k+1)+'단계',rewardText(r)+' · '+Math.min(v,goal)+'/'+goal,Math.min(1,v/goal),achReady(a)?'ready':'doing',achReady(a)?'받기':'진행 중',()=>{if(!achReady(a))return;grant(r);S.ach[a.id]=k+1;save();toast(a.name+' 보상을 받았어요!');d.close();openMissions()}))}missionAll('ach',d,list);d.append(list)});
   sheet('일일 미션',d=>{tabs(d);
    const list=document.createElement('div');list.className='msList';
    for(const m of MISSIONS){
@@ -341,8 +424,7 @@
    bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>토큰 50 + 마일리지 20</small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(claimed/MISSIONS.length*100)+'%"></i></span><em class="msCount">'+claimed+'/'+MISSIONS.length+'</em></span></div><button type="button"></button>';
    bonus.prepend(rewardIcons(ALL_CLEAR));const bb=bonus.querySelector('button');bb.textContent=S.allGot?'완료':allDone?'받기':'진행 중';bb.disabled=S.allGot||!allDone;
    bb.onclick=()=>{if(S.allGot||!MISSIONS.every(m=>S.got.includes(m.id)))return;grant(ALL_CLEAR);S.allGot=true;save();wbump('w_daily');toast('보너스 받았어요!');d.close()};
-   const claimable=MISSIONS.filter(m=>done(m)&&!S.got.includes(m.id));
-   if(claimable.length>1){const all=document.createElement('button');all.type='button';all.className='stdGradeGo msAll';all.textContent='모두 받기 ('+claimable.length+')';all.onclick=()=>{for(const m of MISSIONS)if(done(m)&&!S.got.includes(m.id)){grant(m);S.got.push(m.id)}save();toast(claimable.length+'개 보상을 받았어요!');d.close();openMissions()};list.prepend(all)}
+   missionAll('daily',d,list);
    const note=document.createElement('small');note.className='msNote';note.textContent='미션은 매일 자정에 새로 시작돼요.';
    d.append(list,bonus,note);
   });
@@ -351,7 +433,7 @@
   if(!Number.isInteger(count)||count<=(S.stat.recipes||0))return;
   stat('recipes',count-(S.stat.recipes||0));
  }
- window.stdDaily={openAttendance,openMissions,bump,recipes};
+ window.stdDaily={openAttendance,openMissions,bump,recipes,albumButton};
 
  // 로비 왼쪽 빠른 메뉴에 출석·미션 버튼 + 빨간 점
  function mount(){

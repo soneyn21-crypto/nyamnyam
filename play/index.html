@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><script id="hapticBoost">/* 12/14 대표 '진동 약한 건 조금 더 올려줘': 짧은 울림을 최소 45ms·1.4배(최대 180ms)로 */(()=>{const n=navigator,v=n.vibrate&&n.vibrate.bind(n);if(!v)return;n.vibRaw=v;const up=x=>Math.min(180,Math.max(45,Math.round(x*1.4)));n.vibrate=p=>{try{if(typeof p==='number')return v(p?up(p):0);if(Array.isArray(p))return v(p.map((x,i)=>i%2?x:(x?up(x):0)));}catch{}return v(p)};/* 12/14 대표 '어떤 걸 터치하든 진동 기본': 누를 수 있는 것을 누르면 짧은 진동 */addEventListener('pointerdown',e=>{try{if(document.getElementById('arrivalHaptic')?.checked===false)return;const t=e.target.closest?.('button,a,[role=button],summary,label,select,input,.cell,[data-slot],[onclick]');if(t&&!t.disabled)v(22)}catch{}},{capture:true,passive:true})})()</script><meta charset="utf-8"><script>
+<!doctype html><html lang="ko"><head><style>@layer cardShop, nyamScreen, nyamBase;</style><script id="hapticBoost">/* 12/14 대표 '진동 약한 건 조금 더 올려줘': 짧은 울림을 최소 45ms·1.4배(최대 180ms)로 */(()=>{const n=navigator,v=n.vibrate&&n.vibrate.bind(n);if(!v)return;n.vibRaw=v;const up=x=>Math.min(180,Math.max(45,Math.round(x*1.4)));n.vibrate=p=>{try{if(typeof p==='number')return v(p?up(p):0);if(Array.isArray(p))return v(p.map((x,i)=>i%2?x:(x?up(x):0)));}catch{}return v(p)};/* 12/14 대표 '어떤 걸 터치하든 진동 기본': 누를 수 있는 것을 누르면 짧은 진동 */addEventListener('pointerdown',e=>{try{if(document.getElementById('arrivalHaptic')?.checked===false)return;const t=e.target.closest?.('button,a,[role=button],summary,label,select,input,.cell,[data-slot],[onclick]');if(t&&!t.disabled)v(22)}catch{}},{capture:true,passive:true})})()</script><meta charset="utf-8"><script>
 // Snapshot pre-existing progress before first-run initialization writes defaults.
 try {
  const key='nyamnyam.play.stageUnlock.v1';
@@ -1809,9 +1809,9 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
   }
   return receipts.length?receipts:null;
  }
- function cardProgress(id){
+ function cardProgress(id,source=state){
   if(!pool.has(id))return null;
-  const level=state.levels[id]||0,cards=state.cards[id]||0,cost=3+level*2;
+  const level=source.levels[id]||0,cards=source.cards[id]||0,cost=3+level*2;
   return {level,cards,cost,missing:Math.max(0,cost+1-cards),ready:level<5&&cards>=cost+1,tier:tier(pool.get(id))};
  }
  function upgrade(id){const p=cardProgress(id);if(!p?.ready)return false;state.cards[id]-=p.cost;state.levels[id]=p.level+1;state.rev++;return true}
@@ -1955,13 +1955,39 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
    }
    return next;
  });
- core.claimPass=(season,n,id,foil,grade)=>publishReward(()=>{
+ // Simulate on a copy using the same costs, retained copy and cap as single upgrades.
+ function planLevels(){
+  const next={...st,levels:{...st.levels},cards:{...st.cards}},rows=[];
+  let total=0,steps=0;
+  for(const r of core.list){
+   let p=core.cardProgress(r.id,next);
+   if(!p?.ready)continue;
+   const from=p.level,have=p.cards;
+   while(p.ready){
+    next.cards[r.id]-=p.cost;next.levels[r.id]=p.level+1;
+    total+=p.cost;steps++;next.rev++;
+    p=core.cardProgress(r.id,next);
+   }
+   rows.push({id:r.id,name:r.name,from,to:p.level,cost:have-p.cards});
+  }
+  return {next,preview:{rev:st.rev,total,steps,rows}};
+ }
+ core.levelPreview=()=>planLevels().preview;
+ core.upgradeAll=expected=>publishReward(()=>{
+  const {next,preview}=planLevels();
+  return preview.steps&&JSON.stringify(preview)===JSON.stringify(expected)?next:null;
+ });
+ core.claimPass=(season,n,id,foil,grade)=>core.claimPassBatch(season,[{n,id,foil,grade}]);
+ core.claimPassBatch=(season,rewards)=>publishReward(()=>{
   const p=st.passClaims[season];
-  if(!p||p.xp<n*100||p.taken.includes(n))return null;
-  const next={...st,rev:st.rev+1,passClaims:{...st.passClaims,[season]:{...p,taken:[...p.taken,n]}}};
-  if(id){
-   const a=st.attendance||{n:0,last:'',cards:{}},old=a.cards[id],order=['N','R','SR','SSR','UR'];
-   next.cards={...st.cards,[id]:(st.cards[id]||0)+1};
+  if(!p||!rewards.length)return null;
+  const taken=[...p.taken],next={...st,rev:st.rev+rewards.length,passClaims:{...st.passClaims,[season]:{...p,taken}}};
+  for(const {n,id,foil,grade} of rewards){
+   if(!Number.isInteger(n)||n<1||n>30||p.xp<n*100||taken.includes(n))return null;
+   taken.push(n);
+   if(!id)continue;
+   const a=next.attendance||{n:0,last:'',cards:{}},old=a.cards[id],order=['N','R','SR','SSR','UR'];
+   next.cards={...next.cards,[id]:(next.cards[id]||0)+1};
    next.attendance={...a,cards:{...a.cards,[id]:{grade:Math.max(grade,old?.grade||1),foil:order.indexOf(old?.foil)>order.indexOf(foil)?old.foil:foil}}};
   }
   return next;
@@ -5659,6 +5685,8 @@ function shelf(){
    const cost=s.cost*count;
    const b=btn('',()=>{
     if(!b.isConnected||!d.open)return;
+    // Make room for the result before drawMany opens the animation above it.
+    if(!d.matches(':modal')){d.close();d.showModal()}
     selected=key;const q=collectionLab.quote(key);
     lastDraw=collectionLab.drawMany(q.id,count)||[];quote=null;
     notice=lastDraw.length?'':'토큰이 부족해요';redraw();
@@ -5776,10 +5804,30 @@ function library(album){
  if(!album&&visible.length){layout.append(detail);select(visible.find(r=>r.id===focusCard)||visible[0])}
  return layout;
 }
+function batchControl(){
+ if(screen==='album')return window.stdDaily.albumButton(redraw);
+ const plan=collectionLab.levelPreview();
+ const b=btn('일괄 강화',async()=>{
+  if(!b.isConnected||!d.open||b.disabled)return;
+  const summary=plan.rows.length+'종 · '+plan.steps+'회 강화 · 카드 '+plan.total+'장 소모';
+  const lines=plan.rows.map(r=>r.name+'  Lv.'+r.from+' → '+r.to+' · '+r.cost+'장');
+  b.disabled=true;
+  try{
+   if(!await window.batchConfirm('일괄 강화',summary,lines,'레벨만 강화해요. 골드 소모 없음 · 취소 불가','강화하기'))return;
+   if(!b.isConnected||!d.open)return;
+   if(!await collectionLab.upgradeAll(plan))throw Error();
+   notice=summary;redraw();
+   window.rewardShow({parts:['강화 '+plan.rows.length+'종','카드 −'+plan.total+'장'],tier:3,target:'레벨 ▲ ',count:plan.steps,summary});
+  }catch{notice='기록이 바뀌었거나 저장할 수 없어요. 다시 확인해 주세요.';redraw()}
+  finally{b.disabled=false}
+ });
+ b.disabled=!plan.steps;return b;
+}
 function mailbox(){
  const panel=el('section');panel.className='rewardMail';
- const trial=speedTrial(),c=collectionLab;
+ const trial=speedTrial(),c=collectionLab,offers=[];
  function offer(label,action,claim){
+  offers.push({label,claim});
   const row=el('div');row.append(el('span',label),btn(action,()=>{if(!row.isConnected)return;notice=claim();redraw();
    if(/지급|완료|시작/.test(notice))window.rewardShow?.({parts:[label.split(' · ')[0]],type:action==='체험 받기'?'permanent':'once',purchase:action==='체험 받기',target:label.includes('토큰')?'토큰 +':'보상 +',count:label.includes('토큰')?20:1})
   }));window.itemMark?.(row,action==='체험 받기'?'permanent':'once');panel.append(row);
@@ -5789,19 +5837,45 @@ function mailbox(){
  for(const p of c.catalog)if(p.mock&&p.id!=='starter'&&!c.state.owned[p.id])
   offer(p.name+' · '+p.desc,'체험 받기',()=>c.mockBuy(p.id)?p.name+' 받기 완료':'이미 받았어요');
  if(!panel.children.length)panel.append(el('h3','지금 받을 보상이 없어요'),el('p','새 보상이 도착하면 여기에 표시돼요.'));
+ if(offers.length){
+  const all=btn('모두 받기',async()=>{
+   if(!all.isConnected||all.disabled)return;
+   all.disabled=true;
+   try{
+    if(!await window.batchConfirm('우편함',offers.length+'개 모두 받기',offers.map(o=>o.label),
+      trial.available&&!speedOwned()?'3배속 체험 시간도 지금부터 시작돼요.':''))return;
+    if(!d.open||!all.isConnected)return;
+    const parts=offers.filter(o=>/지급|완료|시작/.test(o.claim())).map(o=>o.label.split(' · ')[0]);
+    notice=parts.length+'개 받았어요';redraw();
+    if(parts.length)window.rewardShow({parts,summary:notice,target:'우편 +',count:parts.length});
+   }finally{all.disabled=false}
+  });
+  all.className='batchAction';panel.prepend(all);
+ }
  panel.append(btn('상점 열기',()=>{d.close();$('shopOpen').click()}));
  return panel;
 }
 
 const redraw=()=>{
+ // Keep the same quote, draw and receipt controls when switching between
+ // the in-store shelf and its full-screen details.
+ if(d.parentElement!==document.body){
+  if(screen!=='shop'){
+   window.packShelfView.detach();$('store').close();d.showModal();
+  }else{
+   const detail=!!quote||lastDraw.length>0;
+   if(d.open&&d.matches(':modal')!==detail)d.close();
+   if(!d.open)detail?d.showModal():d.show();
+  }
+ }
  const prev=d.dataset.screen,oldScroll=d.querySelector('.cardTiles')?.scrollTop||0;
  clearTimeout(visitTimer);cardObserver?.disconnect();
  d.dataset.screen=screen;d.replaceChildren();
- const title=el('h2',screen==='paid'?'보상 우편함':'카드 상점'),wallet=el('div'),navNode=el('div');
+ const title=el('h2',screen==='paid'?'보상 우편함':screen==='shop'?(quote?'획득 확률':lastDraw.length?'뽑기 결과':'상점'):'요리몬'),wallet=el('div'),navNode=el('div');
  navNode.className='labNav';
- const tabs=screen==='paid'?[['paid','무료 보상']]:[['shop','뽑기'],['cards','강화'],['album','도감'],['history','기록']];
+ const tabs=screen==='paid'?[['paid','무료 보상']]:[['shop','상점'],['cards','강화'],['album','도감'],['history','기록']];
  for(const [id,t] of tabs){
-  const tabButton=btn(t,()=>{screen=id;notice='';quote=null;cardFilter='all';if(id==='shop')lastDraw=[];redraw()});
+  const tabButton=btn(t,()=>{if(id==='shop'&&screen!=='shop'){d.close();window.openPackShop();return}screen=id;notice='';quote=null;cardFilter='all';if(id==='shop')lastDraw=[];redraw()});
   tabButton.setAttribute('aria-pressed',String(screen===id));
   if(screen===id)tabButton.setAttribute('aria-current','page');
   navNode.append(tabButton);
@@ -5835,7 +5909,7 @@ if(screen==='shop'&&lastDraw.length){
   grid.append(faceFor(r,window.stdFoil.receiptGrade(receipt),!receipt.duplicate));
  }
  result.append(grid);
- const actions=el('div');actions.className='collectionActions';actions.append(btn('획득 카드 강화',()=>{screen='cards';cardFilter='recent';quote=null;notice='';redraw()}),btn('뽑기 종류 변경',()=>{lastDraw=[];quote=null;redraw()}));for(const count of [1,5,10]){const cost=collectionLab.slots[selected]?.cost*count;const again=btn(count+'회 다시 뽑기 · '+cost+' 토큰',()=>{if(!again.isConnected||!d.open)return;const fresh=collectionLab.quote(selected);const receipts=collectionLab.drawMany(fresh.id,count);if(!receipts){notice='토큰 부족 또는 조건 변경';redraw();return}lastDraw=receipts;notice='';redraw();d.querySelector('.collectionBody')?.scrollTo(0,0)});again.disabled=!Number.isFinite(cost)||collectionLab.state.tokens<cost;drawCost(again,count,cost);actions.append(again)}result.append(actions);d.append(result);
+ const actions=el('div');actions.className='collectionActions';actions.append(btn('획득 카드 강화',()=>{screen='cards';cardFilter='recent';quote=null;notice='';redraw()}),btn('모두 확인',()=>{lastDraw=[];quote=null;redraw()}));for(const count of [1,5,10]){const cost=collectionLab.slots[selected]?.cost*count;const again=btn(count+'회 다시 뽑기 · '+cost+' 토큰',()=>{if(!again.isConnected||!d.open)return;const fresh=collectionLab.quote(selected);const receipts=collectionLab.drawMany(fresh.id,count);if(!receipts){notice='토큰 부족 또는 조건 변경';redraw();return}lastDraw=receipts;notice='';redraw();d.querySelector('.collectionBody')?.scrollTo(0,0)});again.disabled=!Number.isFinite(cost)||collectionLab.state.tokens<cost;drawCost(again,count,cost);actions.append(again)}result.append(actions);d.append(result);
 }
 if(screen==='shop'&&!lastDraw.length){
  if(!quote)d.append(shelf());
@@ -5863,11 +5937,21 @@ if(screen==='shop'&&!lastDraw.length){
  d.append(el('h3',collectionLab.slots[selected].name+' · 획득 확률'+(selected==='mom'||selected==='dad'?' · '+collectionLab.slots[selected].likes.map(i=>M[i][0]).join('·')+' 요리 가중치 ×2':'')),summary);const details=el('details');details.open=false;details.className='drawQuote';details.append(el('summary','개별 요리몬 확률 펼치기'));for(const p of quote.pool.filter(p=>p.ppm>0))details.append(el('div',(recipeById(p.id)?.need.some(i=>collectionLab.slots[selected].likes.includes(i))?'UP · ':'')+(recipeById(p.id)?.name||p.id)+' '+(p.ppm/10000).toFixed(4)+'%'));const current=quote;d.append(details,el('p','표시 확률은 첫 뽑기 기준입니다. 연속 뽑기는 매 회 희귀 보장 횟수와 확률을 갱신합니다. 실제 결제 없음.'));const payRow=el('div');payRow.className='quickDrawRow';d.append(payRow);for(const count of [1,5,10]){const cost=current.cost*count,missing=Math.max(0,cost-collectionLab.state.tokens);const buy=btn(missing?count+'회 · 토큰 '+missing+'개 부족':count+'회 뽑기 · '+cost+' 토큰',()=>{if(quote!==current||!buy.isConnected||!d.open)return;const receipts=collectionLab.drawMany(current.id,count);quote=null;lastDraw=receipts||[];notice=receipts?'':'조건 변경 또는 토큰 부족';redraw()});buy.disabled=missing>0||!current.pool.some(p=>p.ppm>0);buy.className='drawPay';if(!missing)drawCost(buy,count,cost);payRow.append(buy)}d.append(btn('취소',()=>{quote=null;redraw()}))}}
 if(screen==='cards'||screen==='album')d.append(library(screen==='album'));
 if(screen==='paid')d.append(mailbox());
-if(screen==='history'){if(!collectionLab.state.history.length&&!collectionLab.state.receipts.length)d.append(stdEmpty('아직 뽑기 기록이 없어요','뽑은 요리몬과 확률이 여기에 남아요','요리몬 뽑으러 가기',()=>{screen='shop';redraw()}));for(const r of collectionLab.state.history)d.append(el('p',r.name+' · '+(r.duplicate?'중복':'신규')+' · '+collectionLab.slots[r.key].name+' · '+r.cost+' 토큰 · 확률 '+(r.ppm/10000).toFixed(4)+'% · 잔액 '+r.balance.toLocaleString('ko-KR')));for(const r of collectionLab.state.receipts)d.append(el('p',r.id+' · '+r.type))}
+if(screen==='history'){if(!collectionLab.state.history.length&&!collectionLab.state.receipts.length)d.append(stdEmpty('아직 뽑기 기록이 없어요','뽑은 요리몬과 확률이 여기에 남아요','상점 뽑기로',()=>{d.close();window.openPackShop()}));for(const r of collectionLab.state.history)d.append(el('p',r.name+' · '+(r.duplicate?'중복':'신규')+' · '+collectionLab.slots[r.key].name+' · '+r.cost+' 토큰 · 확률 '+(r.ppm/10000).toFixed(4)+'% · 잔액 '+r.balance.toLocaleString('ko-KR')));for(const r of collectionLab.state.receipts)d.append(el('p',r.id+' · '+r.type))}
 const content=Array.from(d.children);
  title.id='collectionTitle';d.setAttribute('aria-labelledby',title.id);wallet.className='collectionWallet';
  wallet.replaceChildren(...[['토큰',collectionLab.state.tokens],['마일리지',collectionLab.state.mileage],...(screen==='shop'?[['희귀 확정까지',(10-collectionLab.state.pity)+'회']]:[])].map(([k,v])=>{const pill=el('span');pill.className='cwPill';pill.append(el('small',k),el('b',typeof v==='number'?v.toLocaleString('ko-KR'):v));return pill}));
- const head=el('header');head.className='collectionHead';const x=btn('×',()=>{quote=null;d.close()});x.className='collectionClose';x.setAttribute('aria-label','닫기');head.append(title,navNode,wallet,x);
+ const head=el('header');head.className='collectionHead';const x=btn('×',()=>{
+  if(d.parentElement!==document.body){
+   if(quote||lastDraw.length){quote=null;lastDraw=[];notice='';redraw()}
+   else $('store').close();
+  }else{quote=null;d.close()}
+ });x.className='collectionClose';x.setAttribute('aria-label','닫기');head.append(title);
+ if(d.parentElement===document.body||quote||lastDraw.length)head.append(navNode);
+ if(screen==='cards'||screen==='album'){
+  const all=batchControl();all.className='batchAction';head.append(all);
+ }
+ head.append(wallet,x);
  const mainBody=el('main');mainBody.className='collectionBody';mainBody.tabIndex=0;
  const foot=el('footer');foot.className='collectionFooter';const status=el('small',notice);status.setAttribute('role','status');
  const saved=el('span',collectionLab.saveLabel());saved.dataset.collectionSaveStatus='';if(notice)foot.append(status);if(!/저장 준비|저장 완료/.test(saved.textContent))foot.append(saved);
@@ -5879,7 +5963,20 @@ const content=Array.from(d.children);
  if(tiles&&prev===screen)tiles.scrollTop=oldScroll;
  };
 function openCollectionFromLobby(target){if(!document.getElementById('homeScreen').hidden&&!$('playMenu').hidden){quote=null;lastDraw=[];cardFilter='all';screen=target==='shop'&&firstGuideCollection?firstGuidePhase:target;notice='';redraw();if(!d.open)d.showModal();d.querySelector('.collectionBody').scrollTop=0}}
-document.getElementById('collectionOpen').onclick=()=>openCollectionFromLobby('shop');
+window.packShelfView={
+ mount(host){
+  if(d.parentElement!==host){if(d.open)d.close();host.append(d)}
+  screen='shop';quote=null;lastDraw=[];notice='';redraw();
+ },
+ detach(){
+  if(d.parentElement===document.body)return;
+  clearTimeout(visitTimer);quote=null;lastDraw=[];d.close();d.replaceChildren();document.body.append(d);
+ }
+};
+d.addEventListener('cancel',e=>{
+ if(d.parentElement!==document.body){e.preventDefault();d.querySelector('.collectionClose')?.click()}
+});
+document.getElementById('collectionOpen').onclick=()=>openCollectionFromLobby(firstGuideCollection?'shop':'cards');
 
 $('homePaid').onclick=()=>openCollectionFromLobby('paid');
 })();

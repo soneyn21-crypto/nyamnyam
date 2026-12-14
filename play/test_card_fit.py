@@ -12,8 +12,9 @@ def verify(page, width, height):
     page.goto(sys.argv[1], timeout=90000)
     page.wait_for_selector('#boot', state='detached')
     page.click('#guest')
-    page.click('#collectionOpen')
-    assert page.locator('#collectionLab .labNav button').count() == 4
+    page.click('#shopOpen')
+    page.click('.stdTabs [data-section=draw]')
+    assert page.locator('#store .packSlot').count() == 4
     page.locator('.bannerDraw.ten').first.click()
     page.wait_for_function("""() => document.querySelectorAll('.cardFace [style*="--portrait-fit"]').length===10""")
     page.evaluate('document.fonts.ready')
@@ -29,7 +30,7 @@ def verify(page, width, height):
           });
     }""")
     page.evaluate("""() => {
-        $('collectionLab').close();
+        $('collectionLab').close();$('store').close();
         const s=collectionLab.state;
         const ids=collectionLab.list.slice(0,2).map(r=>r.id);
         for(const id of ids){s.cards[id]=1;s.levels[id]=3}

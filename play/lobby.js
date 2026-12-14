@@ -30,8 +30,8 @@
   const coin = (key, label) => {
     const b = make('button', 'lobCoin', { type: 'button' });
     b.dataset.key = key;
-    b.setAttribute('aria-label', label + ' 충전하러 가기');
-    b.onclick = () => $('collectionOpen')?.click();
+    b.setAttribute('aria-label', label + (key==='tokens'?' · 상점 뽑기':key==='mileage'?' · 카드 강화':' 충전하러 가기'));
+    b.onclick = () => key==='tokens'?window.openPackShop():$('collectionOpen')?.click();
     wallet.append(b);
     return b;
   };
