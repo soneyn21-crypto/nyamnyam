@@ -136,7 +136,7 @@ def run(browser, url, base, w, h):
     p.wait_for_selector('.summonScene')
     p.wait_for_function("!document.querySelector('.coachRing').offsetWidth && $('tutorialGuide').hidden")
     assert p.evaluate("player.board.some(u=>u&&dish(u.id).sources)")
-    shot('merge-guardian')
+    shot('auto-merge')
     tap('extra', '#quickDraw', 5)
     for i in (1, 2):
         tap(f'carrot{i}', f'#slots .slot:nth-child({i})', 6)
@@ -163,6 +163,7 @@ def run(browser, url, base, w, h):
         p.tap('.filmSkip')
     assert not p.evaluate('!!player.hand')
     tap('prep', '#quickDraw')
+    assert p.is_enabled('#reroll') and p.is_enabled('#exchange')
     tap('rank', '#summary')
     p.wait_for_selector('.coachLayer.tour')
     shot('rank-info')
@@ -173,6 +174,19 @@ def run(browser, url, base, w, h):
     tap('spin', '#reroll')
     assert p.evaluate("player.exchanged && player.rerollCount===1")
     tap('summon', '#cook')
+    p.wait_for_selector('.turnBar button:enabled')
+    p.wait_for_function('playing && !summonCine.active')
+    p.evaluate('''()=>{
+        Object.defineProperty(document,'hidden',{value:true,configurable:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+    }''')
+    p.wait_for_selector('#dialog .primary:has-text("계속하기")')
+    p.wait_for_selector('.coachRing', state='hidden')
+    assert not p.is_visible('.coachHole')
+    shot('pause')
+    p.tap('#dialog .primary:has-text("계속하기")')
     tap('start', '.turnBar button')
     p.wait_for_function("stdTurn.phase==='fight' && !document.querySelector('.coachRing').offsetWidth")
     shot('battle')
@@ -184,6 +198,26 @@ def run(browser, url, base, w, h):
         p.touchscreen.tap(20, 20)
         assert count < 40
     assert p.evaluate("localStorage.getItem('nyamnyam.play.tour.v1')==='done'")
+    p.close()
+
+    # Visit the redesigned card shop independently of the optional collection reward path.
+    p = browser.new_page(viewport=dict(width=w, height=h), has_touch=True)
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.add_init_script('''window.stdTourInTest=true;
+        localStorage.setItem('nyamnyam.play.tutorial.v1','done');
+        localStorage.setItem('nyamnyam.play.tour.v1','done')''')
+    p.goto(url)
+    p.wait_for_selector('#boot', state='detached')
+    p.tap('#guest')
+    p.tap('#collectionOpen')
+    p.wait_for_selector('#collectionLab[open] .packSlot')
+    p.wait_for_selector('.coachLayer.tour', timeout=5000)
+    for title in ('카드 상점', '카드팩', '뽑기', '확률 보기'):
+        p.wait_for_function('t=>document.querySelector(".coachBubble small").innerText.endsWith(t)', arg=title)
+        assert not p.is_visible('.coachRing')
+        shot('shop')
+        p.touchscreen.tap(12, 12)
+    assert not p.is_visible('.coachLayer')
     p.close()
 
 
