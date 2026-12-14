@@ -60,7 +60,7 @@ const guardians=[
  {id:'gCloud',name:'크림 해태',role:'광역',power:27,need:[11],sources:['grilledTteok','tteok','eggRice']}
 ];
 function guardianGuide(){
- return '<details><summary>4총사 소환법 · 같은 G2 요리 두 개 합성</summary><p>아래 목록에서 한 요리를 골라 같은 요리 두 개를 합치면 G3 요리몬이 소환됩니다.</p>'+guardians.map(g=>'<p>'+dishArt(g)+' <b>'+g.name+' · '+g.role+'</b><br>'+g.sources.map(id=>dish(id).name).join(' / ')+'</p>').join('')+'</details>';
+ return '<details><summary>★3 합성법 · 같은 G2 요리 두 개 합성</summary><p>아래 목록에서 한 요리를 골라 같은 요리 두 개를 합치면 G3 요리몬이 소환됩니다.</p>'+guardians.map(g=>'<p>'+dishArt(g)+' <b>'+g.name+' · '+g.role+'</b><br>'+g.sources.map(id=>dish(id).name).join(' / ')+'</p>').join('')+'</details>';
 }
 
 // The guide and field share the same full-body identity. Only the field animates.

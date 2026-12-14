@@ -102,7 +102,7 @@
       {id:'freeTokens',name:'뽑기 토큰 20개',detail:collectionLab.state.usedFree?'이미 받은 보상이에요.':'무료 1회 · 요리몬 뽑기 창에서 받아요.',
         category:'free',action:collectionLab.state.usedFree?null:'collectionOpen'},
       {id:'mythic-curry',name:'신화 세트 · 카레드래곤',category:'hero',soon:true,
-        detail:'카레드래곤·카레와이번·카레드레이크 신화 스킨 3종 + 전용 레시피 지급 + 신수 용염형 데미지 스킨. 원화 제작 중이에요 · 찜해 두면 출시 때 바로 찾을 수 있어요.'},
+        detail:'카레드래곤·카레와이번·카레드레이크 신화 스킨 3종 + 전용 레시피 지급 + 용염형 데미지 스킨. 원화 제작 중이에요 · 찜해 두면 출시 때 바로 찾을 수 있어요.'},
       ...guide.filter(g=>!['guide-mapSkin','guide-damageSkin','guide-mythic','guide-starter'].includes(g.id)),
       {id:'accessories',name:'날개·탈것·펫',category:'accessory',detail:'외형 컬렉션 준비 중 · 현재 판매하지 않아요.'}
     ];

@@ -1,5 +1,5 @@
 /* 폭식 대작전 (대표 채택안 12/10 · 재작업 12/13)
-   한 손 이동만으로 음식을 먹고 커지며, 쫓아오던 적을 거꾸로 쫓아 먹고, 거대 신수가 되어 무리를 쓸어버리는 2분 휴식 모드.
+   한 손 이동만으로 음식을 먹고 커지며, 쫓아오던 적을 거꾸로 쫓아 먹고, 거대 요리몬가 되어 무리를 쓸어버리는 2분 휴식 모드.
    메인 전투·재화·저장과 분리(최고 점수만 이 기기에 기록). 그림은 기존 승인 에셋만 사용. */
 (()=>{
  'use strict';
@@ -342,7 +342,7 @@
   ctx.fillStyle=giant?'#ffcf5a':'#53f5a7';ctx.fillRect(12,H-19,W*.32*pct,9);
   ctx.fillStyle='#fff';ctx.font='bold 14px Kitchen,sans-serif';ctx.textAlign='left';
   ctx.strokeStyle='#392313';ctx.lineWidth=3;
-  const label=giant?'거대 신수  '+Math.ceil(G.giant)+'초':'Lv.'+Math.floor(G.size)+'  거대화까지';
+  const label=giant?'거대 요리몬  '+Math.ceil(G.giant)+'초':'Lv.'+Math.floor(G.size)+'  거대화까지';
   ctx.strokeText(label,14,H-25);ctx.fillText(label,14,H-25);
  }
  window.feastDebug=()=>G;
