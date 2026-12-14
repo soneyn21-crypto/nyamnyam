@@ -35,12 +35,16 @@
   clearTimeout(hide);badge.remove();canvas.remove();meter.remove();
   if(raf)cancelAnimationFrame(raf);raf=0;
  }
+ function prepare(){
+  if(owner!==null)reset(null);
+ }
  function counters(s){
+  if(globalThis.stdTurn?.on()&&stdTurn.phase==='prep'){prepare();return}
   if(s!==owner){
    reset(s);
    for(const type of ['normal','armor','split','fast','boss'])image(src(type,s.stageNo));
   }
-  const left=s.enemies.length+(s.packQueue?.length||0);
+  const left=s.enemies.length+(s.incoming?.length||0);
   if(!s.kills&&!left){meter.remove();return}
   if(!meter.isConnected)$('field').append(meter);
   const label='처치 '+s.kills+'   ·   남은 적 '+left;
@@ -90,7 +94,7 @@
   b.start=now+hold;b.ms=boss?620:320;b.end=b.start+b.ms;b.flash=impactPrefs.flash;
   const dir=Math.floor(e.d%1*4);
   b.flip=mobNodes.get(e)?.facing??((dir<2)===(slide||boss));
-  scatter(b,dense);
+  if(!globalThis.stdCombatPerf?.low)scatter(b,dense);
  }
  function kills(s,dead){
   if(s!==player||!playing||document.hidden||globalThis.motionBank?.visible===false)return;
@@ -114,13 +118,17 @@
   if(boss){
    slowUntil=now+300;
    launch(s,boss,now,hold,dense);
-   if(impactPrefs.camera)$('field').animate([0,-5,4,-3,2,-1,0].map(x=>({transform:'translate('+x+'px,'+(-x*.55)+'px)'})),290);
+   if(!globalThis.stdCombatPerf?.low&&impactPrefs.camera)$('field').animate([0,-5,4,-3,2,-1,0].map(x=>({transform:'translate('+x+'px,'+(-x*.55)+'px)'})),290);
   }
-  for(const e of dead)if(e!==boss)launch(s,e,now,hold,dense);
+  let remaining=globalThis.stdCombatPerf?.low?8:bodies.length;
+  for(const e of dead)if(e!==boss){
+   launch(s,e,now,hold,dense);
+   if(!--remaining)break;
+  }
   if(!raf)raf=requestAnimationFrame(paint);
  }
  function shake(now){
-  if(impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
+  if(!globalThis.stdCombatPerf?.low&&impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
    lastShake=now;
    // Shake the lane alone in dense mode. Moving the whole board forces
    // expensive compositing of every card, control and translucent overlay.
@@ -166,5 +174,5 @@
   }
   if(live)raf=requestAnimationFrame(paint);else canvas.remove();
  }
- window.stdHitFeel={on:true,kills,counters,shake,pace:now=>now<slowUntil?.32:1};
+ window.stdHitFeel={on:true,prepare,kills,counters,shake,pace:now=>now<slowUntil?.32:1};
 })();

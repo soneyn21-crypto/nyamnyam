@@ -59,7 +59,7 @@ const gaitTransforms=new WeakMap();
 function gaitFrame(n,art,reduced){
  const clips=globalThis.motionBank?.curves[n.gait];
  if(reduced||!clips){if(n.walk!=null){art.style.transform='';n.walk=null}return}
- const clip=clips[n.variant],lite=navigator.hardwareConcurrency<=2||crowdSize>0;
+ const clip=clips[n.variant],lite=globalThis.stdCombatPerf?.low||navigator.hardwareConcurrency<=2||crowdSize>0;
  const frame=Math.floor(n.phase*.25*(clip.frames-1)/(lite?3:1))*(lite?3:1);
  if(n.walk===frame)return;
  n.walk=frame;
@@ -171,7 +171,7 @@ function paintEnemyMotion(s,fraction){
    }
    placed.push(n);
   }
-  n.point[0]=n.screenX;n.point[1]=n.screenY;n.point[2]=n.height||32;
+  n.point[0]=n.screenX;n.point[1]=n.screenY;n.point[2]=(n.height||32)*(e.lane==null||e.type==='boss'?1:e.type==='armor'?.84:.66);
   n.el.style.translate=n.screenX+'px '+n.screenY+'px';
   const art=n.sprite;
   if(n.atlasBoss){enemySprite(n,e,s.time,s.stageNo);continue}
@@ -248,7 +248,6 @@ function crowdTile(img,side){
  }
  return scaled;
 }
-
 let crowdSize=0;
 function batchEnemies(list){
  const dense=globalThis.stdTurn?.on()&&list.length>=(crowdSize?32:48);
@@ -304,7 +303,7 @@ function paintCrowd(fraction){
  if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
  c.clearRect(0,0,w,h);
  const still=stillEnemies?.matches;
- const bank=!still&&globalThis.motionBank?.curves;
+ const bank=!still&&!globalThis.stdCombatPerf?.low&&globalThis.motionBank?.curves;
  for(let i=0;i<crowdSize;i++){
   const n=crowdPool[i],d=still?n.to:n.from+(n.to-n.from)*fraction;
   const dir=Math.floor(d%1*4),[x,y]=pos(d);
@@ -313,11 +312,10 @@ function paintCrowd(fraction){
   const side=Math.round(h*(n.child?.057:.082));
   const frames=n.fast&&enemySheets.get('fast');
   const img=frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
-  const art=crowdTile(img,side)[(dir<2)===n.fast?1:0];
+  const tile=crowdTile(img,side)[(dir<2)===n.fast?1:0];
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
   const clip=bank?.[n.gait]?.[n.uid&1];
   const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;
-  const tile=art;
   if(n.flash&&!tile.flash){
    const lit=tile.flash=document.createElement('canvas');
    lit.width=lit.height=side;
