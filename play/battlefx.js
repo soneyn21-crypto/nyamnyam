@@ -6,36 +6,75 @@
  if(typeof step!=='function'||typeof queuePose!=='function'||window.stdBattleFx)return;
  const A='art/fx/',LEAD=.2,MAX=30;
  const ROLE={
-  속사:{shot:'shot-yellow',size:30,ms:[70,150],reach:9},
-  광역:{shot:'shot-bomb',size:30,ms:[150,260],reach:15,lob:1,hit:'hit-shock',hs:58},
-  감속:{shot:'shot-ice',size:30,ms:[100,190],reach:11,turn:45,hit:'hit-ice',hs:38},
-  보스:{shot:'shot-red',size:50,ms:[90,170],reach:18,hit:'hit-flash',hs:60},
-  방깎:{shot:'shot-blade',size:34,ms:[110,200],reach:13,spin:1,hit:'hit-cross',hs:46},
-  화력:{shot:'shot-orange',size:42,ms:[90,170],reach:15,hit:'hit-flash',hs:44},
-  경제:{shot:'shot-star',size:22,ms:[110,200],reach:10,spin:1},
-  지원:{shot:'shot-leaf',size:26,ms:[110,200],reach:9,spin:1},
-  기본:{shot:'shot-white',size:32,ms:[90,170],reach:11}
+  속사:{reach:9},
+  광역:{reach:15},
+  감속:{reach:11},
+  보스:{reach:18},
+  방깎:{reach:13},
+  화력:{reach:15},
+  경제:{reach:10},
+  지원:{reach:9},
+  기본:{reach:11}
  };
- const SKILL={
-  chain:['연쇄','sk-chain',64],area:['폭발','sk-area',104],pierce:['관통','sk-pierce',0],zone:['빙결','sk-zone',96],
-  mark:['약화','sk-mark',74],burn:['화상','sk-burn',66],burst:['강타','sk-burst',96],boss:['보스 특효','sk-boss',110]
+ // One identity per attack. Keep the audio profile and the public weapon()
+ // query stable: dishes.js also uses it to yield ownership of the projectile.
+ const SKILL={chain:['연쇄'],area:['폭발'],pierce:['관통'],zone:['빙결'],
+  mark:['약화'],burn:['화상'],burst:['강타'],boss:['보스 특효']};
+ const SIGNATURE={echo:'burst',burst:'burst',spread:'area',chain:'chain',pierce:'pierce',
+  hunt:'boss',chill:'zone',frost:'zone',burn:'burn',mark:'mark',peel:'mark'};
+ const SHEET={'water-hit':8,'grape-hit':8,'water-skill':12,'grape-skill':12};
+ const SHAPE={
+  'sheet-water-hit':'splash','sheet-grape-hit':'splash',
+  'sheet-water-skill':'vortex','sheet-grape-skill':'vortex',
+  'sl-cross-gold':'cross','sl-claw-red':'claw','sl-thrust-orange':'thrust',
+  'sl-rise-fire':'flame','sl-smash-gold':'crater','sl-holy-cross':'star',
+  'sl-sweep-cyan':'arc','sl-arc-bolt':'electric','shot-spear':'shards',
+  'hit-shock':'ring','shot-ice':'shards','sk-area':'eruption','sk-burst':'breaker',
+  'sk-chain':'pillar','sk-burn':'sphere','sk-boss':'judgment','sk-mark':'seal'
  };
- // 프레임 시트(가로 한 줄): 이름 → 칸 수
- const SHEET={'water-hit':8,'water-skill':12,'grape-hit':8,'grape-shot':8,'grape-skill':12,'berry-shot':8,'manual-aoe':8,
-  'hit-fire':8,'hit-ice':8,'hit-lightning':8,'hit-water':8,'hit-earth':8,'hit-nature':8,'hit-holy':8,'hit-space':8};
- // 속성: 날아가는 것(그림 또는 시트) · 맞은 자리 시트 · 스킬 큰 시트
- const EL={
-  water:{shot:'shot-water',hit:'water-hit',big:'water-skill',hs:74,size:26},
-  ice:{shot:'shot-ice',hit:'hit-ice',big:'water-skill',hs:70,size:28,turn:45},
-  fire:{sheet:'berry-shot',hit:'hit-fire',big:'manual-aoe',hs:76,size:58},
-  holy:{shot:'shot-holy',hit:'hit-holy',big:'manual-aoe',hs:74,size:30,spin:1},
-  magic:{sheet:'grape-shot',hit:'grape-hit',big:'grape-skill',hs:74,size:56},
-  nature:{shot:'shot-leaf',hit:'hit-nature',big:'manual-aoe',hs:66,size:26,spin:1},
-  earth:{shot:'shot-rock',hit:'hit-earth',big:'manual-aoe',hs:80,size:28,lob:1},
-  spear:{shot:'shot-spear',hit:'hit-nature',big:'manual-aoe',hs:66,size:46},
-  blade:{shot:'shot-blade',hit:'grape-hit',big:'grape-skill',hs:66,size:36,spin:1},
-  bolt:{shot:'shot-yellow',hit:'hit-lightning',big:'manual-aoe',hs:70,size:32}
- };
+ // Reuse the anatomy, equipment and ingredient palette from the motion audit.
+ // Do not infer a second weapon from the economy/combat role.
+ const BASIC={breath:'sl-rise-fire',claw:'sl-claw-red',charge:'sl-smash-gold',fist:'sl-smash-gold',
+  twin:'sl-cross-gold',sword:'sl-sweep-cyan',spear:'sl-thrust-orange',blunt:'sl-smash-gold',
+  gust:'sheet-water-hit',frost:'shot-ice',spirit:'sheet-grape-hit',dart:'sl-thrust-orange'};
+ const ELEMENT={fire:'sl-rise-fire',water:'sheet-water-hit',holy:'sl-holy-cross',magic:'sheet-grape-hit',
+  earth:'hit-shock',nature:'sl-sweep-cyan',ice:'shot-ice'};
+ const profiles=new WeakMap();
+ function describe(u){
+  const fx=unitFx.profile(u.id,u.grade);
+  if(profiles.has(fx))return profiles.get(fx);
+  const {kind,element,art,family}=fx;
+  const fire=element==='fire',ice=element==='ice',water=element==='water',dark=element==='magic';
+  const slam=family==='blunt',cut=kind==='twin'||kind==='sword';
+  const shot=kind==='food'?null:kind==='breath'?'sk-pierce':kind==='magic'?
+   (ice||water?'wp-iceshard':element==='nature'?'wp-leafspiral':element==='holy'?'wp-holylance':'wp-arcane'):
+   family==='magic'||family==='bow'?art:null;
+  const basic=BASIC[kind]||ELEMENT[element];
+  const r=dish(u.id),theme=[r.name,r.material,r.concept].join(' ');
+  const frozen=ice||kind==='frost'||/얼음|스무디|화채|생선전|튀김/.test(theme);
+  const ground=/뿌리|버섯|안개|대파|감자|균사/.test(theme);
+  const volley=/파편|크래커|쿠키|꼬치|연사|빵/.test(theme);
+  // A status should not replay the unit's own basic contact.
+  const distinct=(img,alt)=>SHAPE[img]===SHAPE[basic]?alt:img;
+  const skills={
+   area:kind==='charge'?'hit-shock':kind==='breath'||fire?'sk-area':
+    kind==='spirit'||dark?'sheet-grape-skill':water?'sheet-water-skill':slam?'hit-shock':'sk-burst',
+   chain:distinct(water?'sheet-water-hit':dark?'sheet-grape-hit':'sk-chain','sl-arc-bolt'),
+   pierce:volley?'shot-spear':cut?distinct('sl-cross-gold','sl-sweep-cyan'):distinct('sl-thrust-orange','shot-spear'),
+   zone:frozen?distinct('shot-ice','sheet-water-skill'):ground?distinct('hit-shock','sk-mark'):dark?'sheet-grape-skill':'sheet-water-skill',
+   mark:kind==='claw'?'sl-cross-gold':cut?distinct('sl-cross-gold','sk-mark'):slam?'hit-shock':'sk-mark',
+   burn:kind==='breath'?'sk-area':fire?'sk-burn':distinct('sl-rise-fire','sk-burn'),
+   burst:slam?'hit-shock':fire?'sk-area':water?distinct('sheet-water-hit','sk-burst'):'sk-burst',
+   boss:kind==='breath'?'sk-area':kind==='spear'?'shot-spear':kind==='claw'?'sl-cross-gold':slam?'hit-shock':'sk-boss'
+  };
+  // Keep the primary skill distinct even on a low-grade ingredient pose.
+  for(const k of Object.keys(skills)){
+   if(SHAPE[skills[k]]===SHAPE[basic])skills[k]=k==='area'?'sk-burst':'sl-smash-gold';
+  }
+  const profile=Object.freeze({kind,family,element,art,shot,basic,skills:Object.freeze(skills)});
+  profiles.set(fx,profile);
+  return profile;
+ }
  // 요리몬 생김새·무기에 맞춘 속성 (없으면 역할 기본값)
  const UNIT={roastCarrot:'spear',rootRoast:'nature',bibimbap:'nature',soup:'nature',kimbap:'nature',seaweedRoll:'blade',onionRoast:'blade',
   grilledFish:'water',sushi:'water',salmonSushi:'water',fish:'water',salmonSteak:'water',caviarCanape:'water',caviarToast:'water',
@@ -46,9 +85,7 @@
   steak:'earth',grilledTteok:'fire',riceBowl:'nature',curryStew:'earth',onion:'earth',
   gJelly:'magic',gTiger:'bolt',gDragon:'fire',gCloud:'holy'};
  const ROLE_EL={속사:'bolt',광역:'fire',감속:'ice',보스:'holy',방깎:'magic',화력:'fire',경제:'holy',지원:'nature',기본:'nature'};
- const elOf=u=>EL[UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature'];
- // 2026-12-13 대표: "공격 다양성 고대무기~현대무기부터 판타지 마법까지" — 무기를 든 전사형(G3~5)은 시대 무기, 전설형(G6+)은 마법/현대 화기를 쏜다.
- // 아기형(G1~2)은 지금처럼 재료를 던진다. 그림: Arena 제작 wp-*.webp(오른쪽을 향함).
+ // Legacy categories remain inputs to combatAudio.profile and foodShot.
  const WTIER={fire:['arrowfire','rocket'],ice:['iceshard','iceshard'],water:['shuriken','laser'],holy:['hammer','holylance'],magic:['dagger','arcane'],
   nature:['axe','leafspiral'],earth:['slingrock','boulder'],spear:['bolt','arrowfire'],blade:['shuriken','dagger'],bolt:['musket','laser']};
  const weaponOf=u=>{if(!u||(u.grade||1)<3)return null;const t=u.grade>=6?1:0,role=dish(u.id).role;
@@ -61,10 +98,10 @@
 .bfLayer b[data-k=zone]{-webkit-text-stroke-color:#17508a}.bfLayer b[data-k=mark]{-webkit-text-stroke-color:#5a2a8c}.bfLayer b[data-k=chain]{-webkit-text-stroke-color:#8a6a00}
 .bfLayer b[data-k=burn],.bfLayer b[data-k=area]{-webkit-text-stroke-color:#a3260d}`;
  document.head.append(st);
- let layer=null,W=1,H=1,live=0,warm=false;const stat={shots:0,skills:{}};
+ let layer=null,W=1,H=1,live=0;const stat={shots:0,skills:{}};
  const last=new WeakMap(),armed=new WeakMap(),skillAt=new WeakMap(),tagAt=new WeakMap();
  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
- const ok=s=>!(s?.enemies?.length>=60&&speed===3)&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
+ const ok=s=>!(globalThis.stdTurn?.on()&&stdTurn.phase==='prep')&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
  // Avoid a forced layout between each impact and the next projectile.
  let observed;
  const bounds=new ResizeObserver(([entry])=>{
@@ -77,13 +114,36 @@
    bounds.disconnect();bounds.observe(host);observed=host;
    W=host.clientWidth;H=host.clientHeight;
   }
-  if(!warm){warm=true;for(const n of new Set([...Object.values(EL).map(e=>e.shot),'chain'].filter(Boolean)))new Image().src=A+n+'.webp'}
   return W>40;
  }
+ // Keep a small pool of dense-wave shots in their own layout boundary.
+ const shots=[],leased=new Set();
+ function clear(){
+  cur=null;
+  for(const f of flights.values())retire(f);
+  for(const entry of active)entry.dispose();
+  for(const el of leased)release(el,el.trigger);
+ }
+ const packed=()=>globalThis.stdCombatPerf?.low||sp()===3&&player?.enemies.length>=60;
+ function release(el,animation){
+  if(!leased.delete(el))return;
+  el.trigger=null;
+  if(animation)animation.onfinish=animation.oncancel=null;
+  if(el.anchor){anchors.delete(el.anchor);el.anchor=null}
+  for(const a of el.getAnimations({subtree:true}))a.cancel();
+  el.replaceChildren();
+  for(const key of Object.keys(el.dataset))delete el.dataset[key];
+  live=Math.max(0,live-1);
+  if(el.localName!=='i'||!packed()||!el.isConnected||shots.length>=3){el.remove();return}
+
+  el.style.visibility='hidden';
+  shots.push(el);
+ }
  function node(tag,img,w,h){
-  if(live>=(player?.enemies.length>=60?(sp()===3?2:10):MAX))return null;
-  const el=document.createElement(tag);
-  if(el.isConnected){el.className='';el.style.cssText=''}
+  if(live>=(packed()?2:player?.enemies.length>=60?10:MAX))return null;
+  const el=tag==='i'&&shots.length?shots.pop():document.createElement(tag);
+  leased.add(el);el.trigger=null;
+  el.className='';el.style.cssText='';
   if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}
   if(el.parentNode!==layer)layer.append(el);live++;return el;
  }
@@ -98,9 +158,10 @@
   el.style.backgroundImage='none';el.style.overflow='hidden';el.append(strip);
   return el;
  }
- function stepFrames(el,name,from,to,ms){
-  const frame=i=>({transform:'translateX('+(-i*100/SHEET[name])+'%)'});
-  return el.firstElementChild.animate([frame(from),frame(to)],{duration:ms,fill:'both',easing:'steps('+(to-from)+',end)'});
+ function stepFrames(el,name,ms,delay){
+  const count=SHEET[name];
+  el.firstElementChild.animate([{transform:'translateX(0)'},{transform:'translateX(-100%)'}],
+   {duration:ms,delay,fill:'both',easing:'steps('+count+',end)'});
  }
  // 자세 시트는 자체 예비 동작을 사용하고 나머지는 목표 방향으로만 이동한다.
  const lunges=new WeakMap(),heights=new WeakMap();
@@ -147,7 +208,7 @@
  const anchors=new Set(),flights=new Map();
  function point(e){
   const n=mobNodes.get(e);
-  if(n?.sprite?.isConnected&&player.enemies.length<48){
+  if(!packed()&&n?.sprite?.isConnected&&player.enemies.length<48){
    const r=n.sprite.getBoundingClientRect(),lane=$('enemies').getBoundingClientRect();
    if(r.width&&lane.width)return [(r.left+r.width/2-lane.left)*W/lane.width,(r.top+r.height/2-lane.top)*H/lane.height,r.height*H/lane.height];
   }
@@ -155,7 +216,7 @@
   return p||[...px(...pos(e.d)),Math.min(34,H*.082)];
  }
  function origin(i){
-  if(player.enemies.length>=48)return [...px(...unitCenter(i)),20];
+  if(packed()||player.enemies.length>=48)return [...px(...unitCenter(i)),20];
   const actor=grids[i]?.querySelector('.food .piece'),r=actor?.getBoundingClientRect();
   if(!r?.width)return [...px(...unitCenter(i)),20];
   const lane=$('enemies').getBoundingClientRect();
@@ -164,15 +225,15 @@
  function follow(el,e,xy,dy=0){
   const [x,y]=xy;
   el.dataset.target=e.uid;
-  el.style.transform='translate('+x+'px,'+(y+dy)+'px)';
+  el.style.translate=x+'px '+(y+dy)+'px';
   const p=globalThis.enemyPaintPoint?.(e);
-  if(p)anchors.add({el,e,dx:x-p[0],dy:y+dy-p[1]});
+  if(p)anchors.add(el.anchor={el,e,dx:x-p[0],dy:y+dy-p[1]});
  }
  function paint(){
   for(const a of anchors){
    if(!a.el.isConnected){anchors.delete(a);continue}
    const p=globalThis.enemyPaintPoint?.(a.e);
-   if(p)a.el.style.transform='translate('+(p[0]+a.dx)+'px,'+(p[1]+a.dy)+'px)';
+   if(p)a.el.style.translate=(p[0]+a.dx)+'px '+(p[1]+a.dy)+'px';
   }
   for(const f of flights.values())moveShot(f);
  }
@@ -191,31 +252,32 @@
  }
  function retire(f){
   if(!f||flights.get(f.i)!==f)return;
-  flights.delete(f.i);clearTimeout(f.timer);f.el.remove();live--;
+  flights.delete(f.i);clearTimeout(f.timer);release(f.el);
  }
  function shoot(i,u,target,leadMs,launch=true){
+  if(packed()&&live>=2)return;
   if(!inUnitRange(i,u,target)||globalThis.motionBank?.visible===false)return;
   const cfg=ROLE[dish(u.id).role]||ROLE.기본;
   const [ax,ay,r]=origin(i),end=point(target),[bx,by,h]=end;
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+
   if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1;
   else if(!(sp()===3&&player.enemies.length>=60&&globalThis.motionBank?.get(u.id)?.body))lunge(i,ux,uy,cfg,leadMs);
   stat.shots++;
   retire(flights.get(i));
-  const fx=globalThis.unitFx?.profile(u.id,u.grade),family=fx?.family;
-  if(!launch||!['bow','magic'].includes(family)||player.enemies.length>=48)return;
-  const wp=weaponOf(u),w=Math.min(30,h*.82);
-  const image=fx?.art||(family==='magic'?'wp-arcane':'wp-'+(['musket','cannon','rocket','bolt','arrowfire'].includes(wp)?wp:'arrowfire'));
-  const el=node('i',image,w,w*.62);if(!el)return;
+  if(!launch||impactPrefs.sprites===false)return;
+  const {shot,family,kind}=describe(u);
+  if(!shot)return;
+  const beam=kind==='breath',w=Math.min(30,h*.82);
+  const el=node('i',shot,w,beam?h:w*.62);if(!el)return;
   el.dataset.projectile=family;
-  if(fx)unitFx.tint(el,fx,A+image+'.webp');
-  const beam=fx?.kind==='breath';
+  el.dataset.kind=kind;
+  el.dataset.art=shot;
   if(beam){
+   unitFx.tint(el,unitFx.profile(u.id,u.grade),A+shot+'.webp');
    el.style.transformOrigin='0 50%';el.style.marginLeft='0';
-   el.style.height=h+'px';el.style.marginTop=-h/2+'px';
+   el.style.backgroundSize='100% 100%';
    el.style.clipPath='polygon(0 40%,100% 0,100% 100%,0 60%)';
-   el.style.maskImage='url('+A+'kn/smoke-08.webp)';
-   el.style.background='linear-gradient(0deg,'+fx.base+','+fx.edge+' 45%,#ffde92 50%,'+fx.edge+' 60%,'+fx.base+')';
   }
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
   // Delay release for short flights so arrival stays on the confirmed hit frame.
@@ -224,49 +286,58 @@
   const f={el,e:target,i,u,sx,sy,beam,width:w,end,start:performance.now()+leadMs-ms,ms};
   flights.set(i,f);f.timer=setTimeout(()=>retire(f),leadMs+50);moveShot(f);
  }
- const hitArt={chain:'hit-lightning',area:'manual-aoe',pierce:'hit-space',zone:'hit-ice',
-  mark:'grape-skill',burn:'hit-fire',burst:'water-skill',boss:'hit-holy'};
- function impact(i,u,e,skill=''){
-  if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false)return;
+ // A single victim gets one contact. Nearby copies of a silhouette coalesce;
+ // an unrelated victim can still show a different skill. Scan <= MAX, not enemies.
+ const active=new Set();
+ function impact(i,u,e,skill='',delay=0){
+  if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false||impactPrefs.sprites===false)return;
+  // At mass-wave speed the shared canvas owns contact flashes and numbers.
+  // Keep pooled flight cues but skip individual impact layers.
+  if(sp()===3&&player.enemies.length>=180)return;
   const xy=point(e),[x,y,h]=xy,[ax,ay,r]=origin(i);
   const dist=Math.hypot(x-ax,y-ay);
-  const size=Math.min(h*(skill?1.36:1.08),Math.max(0,(dist-r*.9)*1.6));
+  const fx=unitFx.profile(u.id,u.grade),profile=describe(u);
+  const image=profile.skills[skill]||profile.basic,shape=SHAPE[image];
+  const sheet=image.startsWith('sheet-')?image.slice(6):null;
+  const native=sheet?192:image==='shot-ice'?128:160;
+  const size=Math.min(native/Math.max(1,window.devicePixelRatio||1),h*(skill?1.36:1.08),(dist-r*.9)*1.6);
   if(size<6)return;
-  const fx=globalThis.unitFx?.profile(u.id,u.grade);
-  const signature={breath:'manual-aoe',claw:'hit-nature',fist:'hit-earth',charge:'hit-earth',
-   spirit:'grape-skill',gust:'water-skill',frost:'hit-ice',dart:'hit-nature',spear:'hit-lightning',twin:'hit-nature'};
-  const name=signature[fx?.kind]||hitArt[skill]||EL[fx?.element]?.hit||elOf(u).hit;
-  const el=sheetNode(name,size);if(!el)return;
-  el.dataset.impact=skill||'basic';
-  if(fx){
-   unitFx.tint(el.firstChild,fx,A+'sheet-'+name+'.webp');
-   el.dataset.kind=fx.kind;
-   if(fx.kind==='claw'||fx.kind==='breath'||u.grade>=6||skill){
-    const detail=document.createElement('span');
-    const art=fx.kind==='breath'?'sl-claw-red':fx.art;
-    detail.style.cssText='position:absolute;inset:0';
-    unitFx.tint(detail,fx,A+art+'.webp');el.append(detail);
-    const aim=Math.atan2(y-ay,x-ax);
-    const motion=fx.kind==='gust'||fx.kind==='spirit'?'rotate(110deg)':
-     fx.kind==='spear'||fx.kind==='dart'?'translateX(20%)':'scale(1)';
-    detail.animate([{transform:'rotate('+aim+'rad) scale(.35)'},
-     {offset:.26,transform:'rotate('+aim+'rad) scale(1)'},
-     {transform:'rotate('+aim+'rad) '+motion+' scale(0)'}],{duration:(skill?350:220)/Math.sqrt(sp()),fill:'both'});
-    if(fx.kind==='breath'&&u.grade>=6){
-     const cross=detail.cloneNode();cross.style.scale='-1 1';el.append(cross);
-     cross.animate([{transform:'scale(0)'},{offset:.4,transform:'scale(1)'},{transform:'scale(0)'}],{duration:220/Math.sqrt(sp()),fill:'both'});
-    }
+  const replace=[];
+  for(const v of active){
+   if(!v.el.isConnected){v.dispose();continue}
+   if(v.e!==e){
+    if(v.shape!==shape)continue;
+    const p=globalThis.enemyPaintPoint?.(v.e)||v.xy;
+    if(Math.hypot(x-p[0],y-p[1])>(size+v.size)*.65)continue;
    }
+   if(!skill||(v.skill&&(v.e!==e||skill===v.skill)))return;
+   replace.push(v);
   }
+  for(const v of replace)v.dispose();
+  const el=sheet?sheetNode(sheet,size):node('i',image,size);if(!el)return;
+  el.dataset.impact=skill||'basic';
+  el.dataset.kind=fx.kind;
+  el.dataset.shape=shape;
+  el.dataset.art=image;
   follow(el,e,xy);
-  const an=stepFrames(el,name,0,SHEET[name]-1,(skill?360:230)/Math.sqrt(sp()));
-  if(fx?.family==='blunt'){
-   const ring=document.createElement('span');
-   ring.style.cssText='position:absolute;inset:65% 0 4%;border-radius:50%;border:2px solid #ffdb71;box-shadow:inset 0 0 3px white';
-   ring.style.borderColor=fx.edge;el.append(ring);
-   ring.animate([{transform:'scale(.16)'},{offset:.7,transform:'scale(.96)'},{transform:'scale(1,0)'}],{duration:an.effect.getTiming().duration,fill:'both'});
-  }
-  an.onfinish=an.oncancel=()=>{el.remove();live--};
+  const ms=(skill?360:230)/Math.sqrt(sp());
+  if(sheet)stepFrames(el,sheet,ms,delay);
+  // Keep the painted highlights. Only the edge light uses the ingredient palette.
+  if(shape==='claw'||shape==='cross')unitFx.tint(el,fx,A+image+'.webp');
+  if(skill&&!packed()&&player.enemies.length<48)el.style.filter='drop-shadow(0 0 2px '+fx.edge+')';
+  const aim=Math.atan2(y-ay,x-ax)*180/Math.PI;
+  const angle=shape==='thrust'?aim+180:shape==='arc'?aim:0;
+  const spin=shape==='seal'?80:shape==='arc'?28:0;
+  const a=el.animate([{scale:'.48',rotate:(angle-spin)+'deg',opacity:0},
+   {offset:.17,scale:'1',opacity:1},{offset:.62,opacity:1,rotate:angle+'deg'},
+   {scale:shape==='ring'?'1 .45':'.94',rotate:angle+'deg',opacity:0}],
+   {duration:ms,delay,fill:'both',easing:'ease-out'});
+  const entry={el,e,xy,size,shape,skill,dispose(){
+   if(!active.delete(entry))return;
+   release(el,a);
+  }};
+  el.trigger=a;active.add(entry);
+  a.onfinish=a.oncancel=entry.dispose;
  }
  function pickTarget(s,i,u){
   const [cx,cy]=unitCenter(i),range=unitRange(u)**2+1e-8;
@@ -320,6 +391,7 @@
   try{
    if(ok(s)&&inUnitRange(i,u,target)&&ready()){
     retire(flights.get(i));
+    if(packed()&&live>=2){cur=null;return r}
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){
      last.set(u,performance.now());shoot(i,u,target,90,globalThis.unitFx?.profile(u.id,u.grade).kind==='breath');
     }
@@ -333,9 +405,9 @@
   return r;
  };
  const baseHit=queueHit;
- queueHit=function(s,i,e,from,branch){
+ queueHit=function(s,i,e,from,branch,loss){
   const c=cur;
-  if(c&&s===c.s&&i===c.i&&s.board[i]===c.u){
+  if(c&&s===c.s&&i===c.i&&s.board[i]===c.u&&loss>0){
    if(e!==c.target){c.extra.push(e);if(branch==='chain')c.chain=true}
    else if(branch)c.again=true;
   }
@@ -343,12 +415,23 @@
  };
  function skillFx(c){
   const cfg=SKILL[c.skill];
-  if(!cfg||!ok(c.s)||!ready()||!inUnitRange(c.i,c.u,c.target))return;
+  if(!cfg||impactPrefs.sprites===false||!ok(c.s)||!ready()||!inUnitRange(c.i,c.u,c.target))return;
   const now=performance.now(),gap=c.skill==='burn'||c.skill==='zone'||c.skill==='mark'?900:320;
-  if(now-(skillAt.get(c.u)||0)<gap/Math.sqrt(sp()))return;
+  if(now-(skillAt.get(c.u)??-Infinity)<gap/Math.sqrt(sp())){
+   impact(c.i,c.u,c.target);return;
+  }
   skillAt.set(c.u,now);stat.skills[c.skill]=(stat.skills[c.skill]||0)+1;
   impact(c.i,c.u,c.target,c.skill);
-  for(const e of c.extra.slice(0,3))impact(c.i,c.u,e,c.skill);
+  // One detonation for the whole area. Chain and pierce progress in hit order.
+  if(c.skill==='chain'||c.skill==='pierce'){
+   const seen=new Set([c.target]);
+   for(const e of c.extra){
+    if(seen.has(e))continue;
+    impact(c.i,c.u,e,c.skill,seen.size*(c.skill==='chain'?65:38)/sp());
+    seen.add(e);
+    if(seen.size===4)break;
+   }
+  }
   if(now-(tagAt.get(c.u)||0)<1100||player.enemies.length>=48)return;
   const xy=point(c.target),el=node('b');if(!el)return;
   tagAt.set(c.u,now);
@@ -356,7 +439,7 @@
   el.style.cssText='left:0;top:0;font-size:11px;translate:-50% -100%;-webkit-text-stroke:2px #522200';
   follow(el,c.target,xy,-xy[2]*.47);
   const a=el.animate([{scale:'.85'},{scale:'1'},{scale:'1'}],{duration:470});
-  a.onfinish=a.oncancel=()=>{el.remove();live--};
+  el.trigger=a;a.onfinish=a.oncancel=()=>release(el,a);
  }
  // 레시피 고유 스킬(관통·강타 등)이 실제로 발동했으면 그 이름으로 보여 준다.
  if(typeof extraSkill==='function'){
@@ -364,12 +447,18 @@
   extraSkill=function(s,i,u){
    const c=cur,mine=c&&s===c.s&&i===c.i&&c.u===u?c:null;
    if(!mine)return baseSkill.apply(this,arguments);
+   const signature=dish(u.id).signature,priorHits=u.signatureHits||0;
    const n=mine.extra.length,again=mine.again,before=pendingPoses.get(s)?.get(i)?.skill;
    mine.again=false;
    try{return baseSkill.apply(this,arguments)}
    finally{
     const sk=(typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(u.id)?.skill)||'';
     if(sk&&SKILL[sk]&&(mine.extra.length>n||mine.again||(!before&&pendingPoses.get(s)?.get(i)?.skill===sk)))mine.recipe=sk;
+    if(signature&&u.signatureHits>priorHits&&u.signatureHits%signature.every===0){
+     // spread and pierce use a chain branch internally. Show the actual recipe.
+     const kind=SIGNATURE[signature.effect];
+     if(kind&&(mine.extra.length>n||mine.again||['mark','zone','burn'].includes(kind)))mine.recipe=kind;
+    }
     mine.again=mine.again||again;
    }
   };
@@ -383,5 +472,5 @@
    if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
   };
  }
- window.stdBattleFx={pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+ window.stdBattleFx={clear,describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();

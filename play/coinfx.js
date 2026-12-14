@@ -32,7 +32,7 @@
   const n=origins.length||Math.min(6,Math.ceil(Math.log2(delta+1)));
   // Batch the payout under load. Keep the actual first drop position
   // and the full amount, but animate only one representative per group.
-  const dense=owner?.enemies.length>=180;
+  const dense=globalThis.stdCombatPerf?.low||owner?.enemies.length>=180;
   let launched=0;
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const slot of pool){
    if(launched>=(dense?1:n))break;
