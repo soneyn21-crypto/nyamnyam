@@ -1122,3 +1122,17 @@ html body .wrap .layout .kitchen.practiceKitchen #drawPanel #slots .slot {height
   }
  }
 }
+
+/* Enemy-only ornaments share the sprite's transform, including at low power. */
+#field .enemy.eliteMob{z-index:4;overflow:visible!important}
+#field .eliteRing{position:absolute;inset:0;border-radius:50%;border:2px solid var(--tint);box-shadow:0 0 0 1px #302033;pointer-events:none}
+.eliteBadge{display:grid;place-items:center;width:19px;height:19px;background:#241833;color:var(--tint);font:bold 15px/1 system-ui,sans-serif;border-radius:50%;border:2px solid var(--tint);box-sizing:border-box;text-shadow:none}
+#field .eliteRing .eliteBadge{position:absolute;top:-14px;left:50%;translate:-50% 0}
+#field .enemy.elite-mist .hp{display:none!important}
+.fightBanner{position:relative}
+.fightBanner:has(.eliteWin) :is(img,strong){visibility:hidden}
+.fightBanner .eliteWin{position:absolute;inset:0 35% 0 0;pointer-events:none;display:grid;align-content:center;text-align:center;white-space:nowrap;container-type:inline-size}
+.fightBanner .eliteWin b{color:#fff0a5;font:clamp(14px,min(12cqw,5dvh),26px)/1.1 var(--ui-font);-webkit-text-stroke:3px #3d1e30;paint-order:stroke fill}
+.fightBanner .eliteWin small{font:clamp(10px,min(8.3cqw,3.5dvh),18px)/1.25 var(--ui-font);color:var(--tint)}
+.fightNext{position:relative}
+.fightNext .eliteIntro{position:absolute;inset:0;display:grid;place-items:center;background:#244847;color:#fff2b8!important;white-space:nowrap;font-size:clamp(11px,1.36vw,17px)!important}

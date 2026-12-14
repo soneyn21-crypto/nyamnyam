@@ -2212,7 +2212,11 @@ function strategySlowFactor(s,e){
  const c=s.chef;return c&&strategyHero(c.id)&&c.slowUid===e.uid&&s.time<c.slowUntil ? .92 : 1;
 }
 // Strongest slow wins; boss resistance applies only in expanded mode.
-function enemyMoveFactor(s,e){if(e.slow>0||s.freezeTime>0)return RECIPE_LAB&&!tutorialActive&&e.type==='boss'?.72:.55;return strategySlowFactor(s,e)}
+function enemyMoveFactor(s,e){
+ if(e.elite==='sprint')return e.slow>0||s.freezeTime>0||strategySlowFactor(s,e)<1 ? .35 : 1.45;
+ if(e.slow>0||s.freezeTime>0)return RECIPE_LAB&&!tutorialActive&&e.type==='boss'?.72:.55;
+ return strategySlowFactor(s,e)
+}
 function applyUnitSlow(e,duration){if(e.hp>0)e.slow=Math.max(e.slow||0,duration)}
 function targetVulnerability(s,e){const hero=lokiMarkFactor(s,e)-1,mark=s.time<(e.markUntil||0)?.12:0;return 1+Math.min(.16,hero+mark)}
 // Resolve each victim from the same pre-defense power. Never transfer a
@@ -2250,7 +2254,8 @@ function criticalStrike(s,u,r,i){
  return {critical,factor:(critical?multiple:1)/(1+chance*(multiple-1))};
 }
 function unitStrikeDamage(s,u,r,target,power,scale=1){
- const armor=r.role==='방깎'?1:stageArmor(s,target);
+ const pierce=target.elite==='iron'&&(r.profile?.pierce||r.skill==='pierce'||u.effects?.some(x=>x.tag==='방깎'));
+ const armor=pierce||r.role==='방깎'?1:stageArmor(s,target);
  const boss=r.role!=='보스'?1:turnBattle(s)&&['armor','boss'].includes(target.type)?2.4:target.type==='boss'?1.65:1;
  return resolvedDamage(power,armor,boss,chefPassive(s,u,target),scale*(globalThis.stdTurn?.factor(s,u,r,target)??1));
 }
@@ -2984,7 +2989,10 @@ function extraSupport(s,u){if(tutorialActive||dish(u.id).role==='지원')return 
  return Math.max(1+rally,s.board.some(v=>eligible(v)&&EXTRA_MAP.get(v.id)?.skill==='support')?1.10:RECIPE_LAB&&s.board.some(v=>eligible(v)&&dish(v.id).role==='지원')?1.08:1)}
 function duelIncomeRate(s){return mode==='ai'&&s.wave===3?2:1}
 function jokerStrike(s,u,e,amount){
- const loss=dealDamage(e,amount);
+ // Units have no health. Return one fifth of close damage as recovery time.
+ const reflected=e.elite==='mirror'&&unitRange(u)===1;
+ const loss=dealDamage(e,reflected?amount*.8:amount);
+ if(reflected&&loss>0)u.cd+=Math.min(.12,loss*.25/Math.max(1,attackPower(u))*.16);
  const factor=s.time<s.boostUntil?s.boostFactor:1;
  const base=1+u.bonus+(u.quality||0)+(u.lineageBonus||0);
  const extra=loss-amount*(1-(u.jokerBonus||0)/base)/factor/(u.cheer||1);
@@ -3021,9 +3029,18 @@ if(turnBattle(s)){
  specialWave(s,round);
 }
 if(s.time>=144&&!s.bossSpawn)finalPack(s);
-stageTick(s);while(s.extra>0){spawn(s,'fast');s.enemies.at(-1).sent=true;s.extra--}chefTick(s,isAI);extraTick(s,dt,isAI);globalThis.stdTurn?.tick(s,dt);for(let e of s.enemies){if(e.hp<=0)continue;e.d+=E[e.type].speed*(e.pace||1)*dt*(s.time<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);e.slow=Math.max(0,e.slow-dt)}for(let i=0;i<N;i++){let u=s.board[i];if(!u||strategyFrozen(s,u))continue;u.cd-=dt;if(u.cd>0)continue;const reach=rangeBox(i,unitRange(u));let targets=s.enemies.filter(e=>e.hp>0),primary=targets.filter(e=>reach.onPath(e.d));if(!primary.length){u.cd=0;continue}let r=dish(u.id);const specialist=r.role==='보스',huntElite=specialist&&turnBattle(s);
+stageTick(s);while(s.extra>0){spawn(s,'fast');s.enemies.at(-1).sent=true;s.extra--}chefTick(s,isAI);extraTick(s,dt,isAI);globalThis.stdTurn?.tick(s,dt);
+for(const e of s.enemies){
+ if(e.hp<=0)continue;
+ const old=e.d;
+ e.d+=E[e.type].speed*(e.pace||1)*dt*(s.time<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);
+ if(e.elite)eliteMobs.move(s,e,dt,old);
+ e.slow=Math.max(0,e.slow-dt);
+}
+for(let i=0;i<N;i++){let u=s.board[i];if(!u||strategyFrozen(s,u))continue;u.cd-=dt;if(u.cd>0)continue;const reach=rangeBox(i,unitRange(u));let targets=s.enemies.filter(e=>e.hp>0),primary=targets.filter(e=>reach.onPath(e.d));if(!primary.length){u.cd=0;continue}let r=dish(u.id);const specialist=r.role==='보스',huntElite=specialist&&turnBattle(s);
 let target=primary.reduce((a,b)=>{
  if(specialist&&(a.type==='boss')!==(b.type==='boss'))return b.type==='boss'?b:a;
+ if((a.elite==='bless')!==(b.elite==='bless'))return b.elite==='bless'?b:a;
  if(huntElite&&(a.type==='armor')!==(b.type==='armor'))return b.type==='armor'?b:a;
  return b.d>a.d?b:a;
 });let power=attackPower(u)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;const roll=criticalStrike(s,u,r,i);
@@ -3069,7 +3086,24 @@ for(let e of dead){s.kills++;if(e.type==='boss')s.bossKills++;if(s.economy==='ki
   s.killGold=(s.killGold||0)+bonus;
   s.jokerGold=(s.jokerGold||0)+bonus;
   if(!isAI){jokerFloat('+'+bonus*100+'G',...pos(e.d));chime(1046,.09,3,1568)}
- }}if(e.type==='split'){for(let i=0;i<2;i++){spawn(s,'child');s.enemies.at(-1).d=e.d+i*.016;if(e.sent)s.enemies.at(-1).sent=true;if(e.escort)s.enemies.at(-1).escort=true}}}s.coins=Math.min(999,s.coins);s.peakEnemies=Math.max(s.peakEnemies||0,s.enemies.length);if(overflow(s.enemies.length))s.status='lost';else if(s.time>=TOTAL&&s.bossSpawn&&s.enemies.length===0)s.status='won';else if(s.time>=TOTAL+(globalThis.stdTurn?.overtime(s)??30))s.status='lost';if(s.status!=='live')settleJokers(s,jokerRound(s),isAI);awardJokers(s);if(isAI&&s.status==='live'){s.aiDelay-=dt;if(s.aiDelay<=0){actAI(s);s.aiDelay=1.6}}}
+ }}
+ if(e.elite)eliteMobs.reward(s,e);
+ if(e.type==='split'||e.elite==='split'){
+  for(let i=0;i<2;i++){
+   spawn(s,'child');
+   const child=s.enemies.at(-1);
+   child.d=e.d+i*.016;
+   if(e.sent)child.sent=true;
+   if(e.escort)child.escort=true;
+   if(e.elite==='split'){
+    child.hp=child.max=e.max*.28;
+    child.escort=true;
+    child.lane=(e.lane||0)+(i?1:-1)*.018;
+   }
+  }
+ }
+}
+s.coins=Math.min(999,s.coins);s.peakEnemies=Math.max(s.peakEnemies||0,s.enemies.length);if(overflow(s.enemies.length))s.status='lost';else if(s.time>=TOTAL&&s.bossSpawn&&s.enemies.length===0)s.status='won';else if(s.time>=TOTAL+(globalThis.stdTurn?.overtime(s)??30))s.status='lost';if(s.status!=='live')settleJokers(s,jokerRound(s),isAI);awardJokers(s);if(isAI&&s.status==='live'){s.aiDelay-=dt;if(s.aiDelay<=0){actAI(s);s.aiDelay=1.6}}}
 let tutorialActive=false,tutorialStep=0;
 const TUTORIAL_SAVE_KEY='nyamnyam.play.tutorial.v1';
 function tutorialCompleted(){try{return localStorage.getItem(TUTORIAL_SAVE_KEY)==='done'}catch{return false}}
@@ -4204,7 +4238,8 @@ function syncEnemies(list,contactsOnly=false){
  const el=(globalThis.stdPower?.low&&e.type!=='boss'&&mobPool.pop())||document.createElement('div');el.className='enemy'+(e.type==='boss'?' boss':'');el.dataset.enemyType=e.type;el.setAttribute('aria-label',({normal:'일반 적',fast:'돌격병',armor:'방패병',split:'분열병',child:'분열된 적',boss:typeof bossName==='function'?bossName(player):'보스'})[e.type]||'적');
  el.innerHTML=(typeof enemySprite==="function"?"<span class=\"piece raider\"></span>":piece(enemyArt[e.type]))+'<div class="hp"><i></i></div>'+(e.type==='boss'?'<span class="enemyBossTag" aria-hidden="true">BOSS</span>':'');
  $('enemies').append(el);n={el,hp:el.querySelector('i')};mobNodes.set(e,n);
- if(typeof initEnemyMotion==="function")initEnemyMotion(n,e,player)
+ if(typeof initEnemyMotion==="function")initEnemyMotion(n,e,player);
+ if(e.elite)eliteFeedback.mount(el,e);
  }
  if(contactsOnly&&n.value===e.hp)continue;
  if(!n.sprite){const [x,y]=pos(e.d);n.el.style.left=x+'%';n.el.style.top=y+'%'}
@@ -5786,6 +5821,7 @@ function library(album){
  layout.className='cardLibrary';grid.className='cardTiles';
  side.append(el('b','수집 '+owned.length+'/'+list.length),el('b','강화 가능 '+ready.length));
  const filters={all:[album?'전체 카드':'전체 보유',()=>true]};
+ if(album)filters.elite=['변종',()=>false];
  if(album&&HIGH_RECIPES.length)filters.high=['상위 요리몬',r=>!!r.highGrade];
  if(album)filters.missing=['미수집',r=>!state.cards[r.id]];
  else{
@@ -5798,6 +5834,7 @@ function library(album){
   const b=btn(label,()=>{cardFilter=key;redraw();d.querySelector('.cardTiles').scrollTop=0});
   b.setAttribute('aria-pressed',String(key===cardFilter));side.append(b);
  }
+ if(album&&cardFilter==='elite'){eliteFeedback.album(grid);layout.append(side,grid);return layout}
  const detail=el('section');
  if(!album){
   layout.classList.add('forge');detail.className='forgeDetail';
@@ -6000,7 +6037,7 @@ const content=Array.from(d.children);
   }else{quote=null;d.close()}
  });x.className='collectionClose';x.setAttribute('aria-label','닫기');head.append(title);
  if(d.parentElement===document.body||quote||lastDraw.length)head.append(navNode);
- if(screen==='cards'||screen==='album'){
+ if(screen==='cards'||screen==='album'&&cardFilter!=='elite'){
   const all=batchControl();all.className='batchAction';head.append(all);
  }
  head.append(wallet,x);
