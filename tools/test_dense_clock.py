@@ -12,9 +12,10 @@ PROBE="""([size,rate])=>{
   const s=player=state(803),ids=['gTiger','gCloud','gDragon','gJelly','raw1','raw3','raw22','raw30'];
   s.nextSpawn=Infinity;s.chef=null;
   for(let i=0;i<size;i++){
-   // Keep the melee actor next to the lane when filling the central row.
+   // Keep melee beside the lane. The three inner cells require long reach.
    const slot=i===7?8:i===8?7:i===9?13:i===13?9:i;
-   s.board[slot]=makeUnit(dish(ids[i%8]),3,0);s.board[slot].cd=.2+i*.02;
+   const id=slot>=9&&slot<=11?'gJelly':ids[i%8];
+   s.board[slot]=makeUnit(dish(id),3,0);s.board[slot].cd=.2+i*.02;
   }
   for(let i=0;i<80;i++){
    spawn(s,'normal');const e=s.enemies[i];e.hp=e.max=100000;e.d=i/100;
