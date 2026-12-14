@@ -138,7 +138,7 @@
     description.textContent=item.detail;
     policy.textContent=item.group?'같은 종류는 하나만 장착해요.':'';
     const payment=document.createElement('small');
-    payment.textContent=unavailable(item)?priceLabel(item):'';
+    payment.textContent=unavailable(item)?priceLabel(item):item.currency?'게임 재화만 사용해요. 실제 결제는 없어요.':'';
     detail.classList.add('stdNice');
     const big=document.createElement('div');big.className='sdArt';big.innerHTML=item.art||(typeof guideArt==='function'?guideArt(item.id):'');
     const why=document.createElement('div');why.className='sdWhy';why.textContent=whyOf(item);
@@ -309,7 +309,7 @@
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
   // 12-14 청크 D: 분류 6개(메이저 게임 상점 관례). 골드/다이아 상점 나눔은 없애고 가격 버튼에 재화 아이콘을 붙인다.
-  const SECTIONS=[['featured','추천'],['bundle','패키지'],['money','재화'],['utility','아이템'],['skin','스킨'],['free','무료']];
+  const SECTIONS=[['featured','추천'],['bundle','패키지'],['money','재화'],['utility','아이템'],['skin','스킨'],['free','무료'],['pass','패스']];
   const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','t-wok','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
@@ -365,7 +365,7 @@
   for(const n of [store.querySelector(':scope>small'),store.querySelector('.balances'),store.querySelector('.shopTabs'),el('wearing'),filters,el('topUp')])if(n)n.hidden=true;
   const body=document.createElement('div');body.className='stdBody';
   const nav=document.createElement('nav');nav.className='stdTabs';nav.setAttribute('aria-label','상점 분류');
-  for(const [key,name] of SECTIONS){const b=document.createElement('button');b.type='button';b.dataset.section=key;b.textContent=name;b.onclick=()=>{if(pending)return;endPreview();section=key;renderShop();el('shelf').scrollTop=0};nav.append(b)}
+  for(const [key,name] of SECTIONS){const b=document.createElement('button');b.type='button';b.dataset.section=key;b.textContent=name;b.onclick=()=>{if(pending)return;endPreview();if(key==='pass')return window.openPass();section=key;renderShop();el('shelf').scrollTop=0};nav.append(b)}
   el('shelf').before(body);body.append(nav,el('shelf'));
   const sides=document.createElement('div');sides.className='stdSides';sides.setAttribute('role','group');sides.setAttribute('aria-label','상점 종류');
   for(const [k,n,sub] of [['gold','골드 상점',''],['cash','다이아 상점','']]){const b=document.createElement('button');b.type='button';b.dataset.side=k;b.innerHTML='<b>'+n+'</b>';b.onclick=()=>{if(pending)return;endPreview();side=k;section='featured';renderShop();el('shelf').scrollTop=0};sides.append(b)}
@@ -376,7 +376,7 @@
   function sectionOf(item){
     if(item.section)return {charge:'money',item:'utility'}[item.section]||item.section;
     if(item.currency)return 'skin';
-    const c=item.category;
+    if(['guide-honey','guide-pass'].includes(item.id))return 'pass';const c=item.category;
     if(c==='free'||c==='gift'||item.id==='guide-speed')return 'free';
     if(c==='money')return 'money';
     if(c==='bundle')return 'bundle';

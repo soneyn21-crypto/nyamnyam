@@ -753,3 +753,30 @@
  .prizeFan .itemEdge{display:none}
  @media(max-width:680px){#store .sheetHead h2{display:none!important}#store .sheetHead{gap:3px!important}#store .sheetHead .stdWallet{flex:1;min-width:0}}
 }
+@layer cardShop{
+ .passNote{display:flex;align-items:center;gap:1vw;white-space:nowrap;font-size:clamp(11px,1.6vw,17px)}
+ .passNote progress{min-width:40px;width:14vw;accent-color:#ffcc65}
+ .passNote button{margin-left:auto}
+ .passBody{display:flex;gap:6px;overflow:auto;margin-top:5px}
+ .passStep{flex:none;width:clamp(103px,14vw,152px);background:#35314c;text-align:center;padding:4px;box-sizing:border-box;border-radius:6px;display:grid;gap:3px;align-content:start}
+ .passStep small{color:#ffc971}
+ .passTile{padding:18px 2px 5px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:clamp(11px,1.36vw,15px)}
+ .passTile img{width:clamp(19px,5dvh,44px)}
+ .passTile .useBadge{font-size:10px!important}
+ .passStep .claimPass{min-height:30px!important;padding:2px!important}
+ .passBook button:disabled{opacity:.72}
+ .passBody.calendar{display:grid;grid-template-columns:repeat(10,1fr);max-height:61dvh}
+ .calendar .passStep{width:auto}
+ @media(max-width:960px){.passBody.calendar{grid-template-columns:repeat(6,1fr)}}
+ @media(max-height:365px){.passBook header button,.passNote button{min-height:31px!important}.passBook .passTile{padding-top:16px}}
+}
+@layer cardShop{
+ @media(max-height:430px) and (min-width:761px){
+  html body #store.stdShop .stdTabs{gap:1px!important;padding:0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:44px!important;align-content:start!important}
+  html body #store.stdShop .stdTabs button{min-width:44px!important;padding:0!important;font-size:13px!important}
+  html body #store.stdShop .stdBody{grid-template-columns:100px minmax(0,1fr) clamp(190px,27vw,260px)!important}
+ }
+ #store .sheetHead .openBag{background:#433a52!important;color:#fff3ba!important}
+ #collectionLab[data-screen=paid] .labNav button{width:auto!important;min-width:74px!important}
+ #shopDetail .shopItemTools{width:100%!important;justify-content:center!important}
+}

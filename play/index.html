@@ -1822,7 +1822,10 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
   const receipts=(Array.isArray(v.receipts)?v.receipts:[]).filter(r=>r&&products.has(r.id)&&r.type==='무결제 체험').slice(0,100);
   // Round-trip legacy fields verbatim. They never determine eligibility or power.
   const {deck,deckStyle}=v;
-  const restored={...st,tokens:v.tokens,pity:v.pity,mileage:v.mileage,rev:v.rev,usedFree:v.usedFree,trialGrowth:v.trialGrowth,cards,levels,owned,history,receipts,deck,deckStyle};
+  const passClaims=v.passClaims;
+  if(!passClaims||typeof passClaims!=='object'||Array.isArray(passClaims))throw Error('pass');
+  for(const [k,s] of Object.entries(passClaims))if(/^season-/.test(k)&&(!s||!int(s.xp,3000)||!s.earned||typeof s.earned!=='object'||!Array.isArray(s.taken)||s.taken.some(n=>!int(n,30)||!n)))throw Error('season');
+  const restored={...st,passClaims,tokens:v.tokens,pity:v.pity,mileage:v.mileage,rev:v.rev,usedFree:v.usedFree,trialGrowth:v.trialGrowth,cards,levels,owned,history,receipts,deck,deckStyle};
   // Optional v1 extension. Old snapshots must still round-trip byte-for-byte.
   delete restored.attendance;
   if(Object.hasOwn(v,'attendance')){
@@ -1880,14 +1883,27 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
  core.setTrialGrowth=value=>{st.trialGrowth=!!value;st.rev++;save()};
  // Persist the claim counter, card and currencies together. A tab that lost
  // the lock race must never publish a speculative reward to the live state.
- core.claimAttendance=async (attendance,id,copies,tokens,mileage)=>{
+ core.claimAttendance=(attendance,id,copies,tokens,mileage)=>publishReward(()=>{
+  if(st.attendance&&(attendance.n<=st.attendance.n||attendance.last<=st.attendance.last))return null;
+  return {...st,attendance,rev:st.rev+1,tokens:st.tokens+tokens,mileage:st.mileage+mileage,cards:{...st.cards,[id]:(st.cards[id]||0)+copies}};
+ });
+ core.claimPass=(season,n,id,foil,grade)=>publishReward(()=>{
+  const p=st.passClaims[season];
+  if(!p||p.xp<n*100||p.taken.includes(n))return null;
+  const next={...st,rev:st.rev+1,passClaims:{...st.passClaims,[season]:{...p,taken:[...p.taken,n]}}};
+  if(id){
+   const a=st.attendance||{n:0,last:'',cards:{}},old=a.cards[id],order=['N','R','SR','SSR','UR'];
+   next.cards={...st.cards,[id]:(st.cards[id]||0)+1};
+   next.attendance={...a,cards:{...a.cards,[id]:{grade:Math.max(grade,old?.grade||1),foil:order.indexOf(old?.foil)>order.indexOf(foil)?old.foil:foil}}};
+  }
+  return next;
+ });
+ async function publishReward(build){
   if(blocked||!locks?.request)return false;
   await queue;
   return locks.request(key,{mode:'exclusive'},()=>{
    if(blocked||pendingWrites||uncertainNext!==null||storage.pending||storage.getItem(key)!==raw)return false;
-   if(st.attendance&&(attendance.n<=st.attendance.n||attendance.last<=st.attendance.last))return false;
-   const next={...st,attendance,rev:st.rev+1,tokens:st.tokens+tokens,mileage:st.mileage+mileage,
-    cards:{...st.cards,[id]:(st.cards[id]||0)+copies}};
+   const next=build();if(!next)return false;
    const text=JSON.stringify({version:1,state:next});
    restore(text,true);
    try{storage.setItem(key,text)}catch{/* Verify even when the write threw. */}
