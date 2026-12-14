@@ -116,7 +116,7 @@ function scoreReels(stops,level,hit){
   stops.forEach((ms,i)=>{
     voice(ms,395,.083,.16,'triangle',112);
     voice(ms,3100,.036,.18,'brush');
-    voice(ms+5,[523,587,659,784,880][i],.098,.047);
+    voice(ms+6,156,.112,.19,'triangle',54);
   });
   if(level<=0)return;
   if(level>=5&&globalThis.combatAudio){
@@ -550,12 +550,12 @@ function rankImpact(level,groups,still){
   }));
 }
 
-function revealHand(original){
+function revealHand(original,rerolling=false){
   silenceReels();
   const h=player.hand;if(!h)return;
   const key=rankKey(h);const level=({straight:2,flush:3,royal:5,straightFlush:5,fourStep:1,pairStraight:2,pairFlush:3,fullFlush:4})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
   // 교환·다시 돌리기에서는 결과를 즉시 읽게 하고, 상승일 때만 한 번 강조한다.
-  if(original){
+  function upgrade(){
     const before=handPower[original],after=handPower[key];
     if(after<=before)return;
     const fill=document.querySelector('#summary .handMeter i');
@@ -566,6 +566,7 @@ function revealHand(original){
     globalThis.combatAudio?.ui?.('../s/boss_stomp.mp3',.55,.85);
     return;
   }
+  if(original&&!rerolling)return upgrade();
   const groups=rankVisualGroups(h).map(g=>g.map(i=>slots[i]));
   // Exchange mutates one position in place. A draw/reroll replaces the array.
   const exchanging=previousHand===h && previousValues.some((value,i)=>value!==h[i]);
@@ -576,19 +577,27 @@ function revealHand(original){
   const at=(ms,fn)=>timers.push(setTimeout(()=>{if(player.hand===h&&!document.hidden)fn()},ms));
   let end=0;const stops=[];
   moving.forEach((s,i)=>{
-    // The slight final hesitation is identical for every outcome.
-    end=still?i*24:180+i*80+(i>0&&i===moving.length-1?85:0);
+    const tension=i===moving.length-1&&handPower[key]>=5;
+    end=still?0:260+i*105+(tension?240:0);
     stops.push(end);
     const f=s.querySelector('.food');
     if(!still)spinStrip(s,f,i,h[slots.indexOf(s)],end);
     at(end,()=>{
       settleStrip(s);
-      if(i===moving.length-1&&level<=0)pulse(8);
+      if(!still)pulse(i===moving.length-1?22:8);
       if(!still&&f)animateReel(f,[{transform:'translateY(-5px)'},{transform:'translateY(3px) scaleY(.92)'},{transform:'none'}],180);
     });
   });
   const hit=end+40+level*14;
-  try{scoreReels(stops,level,hit)}catch{/* Visual results still work without a usable audio graph. */}
+  // The lever changes from draw to paid reroll. Keep the same guard interval
+  // on reduced-motion devices without playing the animation.
+  reelLockUntil=performance.now()+Math.max(end,680)+250;
+  if(rerolling){
+    if(still)upgrade();else at(end,upgrade);
+    try{scoreReels(still?[0]:stops,0,hit)}catch{}
+    return;
+  }
+  try{scoreReels(still?[0]:stops,level,hit)}catch{/* Visual results still work without a usable audio graph. */}
   if(level<0)return;
   const owner=player,cooks=owner.cooks;
   // Gold is consumed by cooking, which may happen before the last reel stops.

@@ -144,7 +144,8 @@
   const blocked=busy();
   if(active&&$('tutorialGuide').hidden!==(!!blocked||ended))$('tutorialGuide').hidden=!!blocked||ended;
   const t=!blocked&&$('homeScreen').hidden&&actionable();
-  const r=visibleRect(t);
+  const waiting=t&&((t.matches('.slot,#reroll')&&performance.now()<reelLockUntil)||t.hasAttribute('data-hand-wait'));
+  const r=!waiting&&visibleRect(t);
   if(!r){if(!layer.hidden)setVis(false);return}
   const step=active?tutorialStep:-1;
   let text=active?$('tutorialText').textContent:
@@ -157,7 +158,8 @@
   if(prep&&t.id==='exchange')text='재료 교환을 눌러요.';
   if(prep&&t.closest('#dialog'))text=t.matches('.exchangeChoice')?'새 재료를 눌러요.':'바꿀 재료를 눌러요.';
   if(t.matches('.exchangeGuideChoice'))text='추천 재료를 눌러 교환해요.';
-  if(t.id==='reroll')text='다시 돌리기로 패를 바꿔요.';
+  if(t.id==='quickDraw')text='재료 받기 레버를 누르거나 아래로 당겨요.';
+  if(t.id==='reroll')text='다시 돌리기 레버로 패를 바꿔요.';
   if(t.id==='cook')text='소환을 눌러요.';
   const title=active&&!ended?$('tutorialStep').textContent:'첫 실전';
   if(caption.textContent!==title)caption.textContent=title;

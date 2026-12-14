@@ -81,6 +81,8 @@ def run(browser, url, base, w, h):
             if label:
                 content = target.evaluate('''e=>[e.innerText, getComputedStyle(e,'::before').content,
                                             getComputedStyle(e,'::after').content].join(' ')''')
+                if name=='rank':
+                    content+=' '+p.locator('.handLabel.owned:visible').inner_text()
                 assert label in content and label in hint.inner_text(), (name, content, hint.inner_text())
             shot(name)
             assert target.evaluate(MATCH), name
@@ -168,6 +170,7 @@ def run(browser, url, base, w, h):
         p.tap('.filmSkip')
     assert not p.evaluate('!!player.hand')
     tap('prep', '#quickDraw')
+    p.wait_for_function("!document.querySelector('.rollWindow,[data-hand-wait]')")
     assert p.is_enabled('#reroll') and p.is_enabled('#exchange')
     tap('rank', '#summary')
     p.wait_for_selector('.coachLayer.tour')

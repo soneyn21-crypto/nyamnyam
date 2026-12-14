@@ -8,10 +8,10 @@ from playwright.sync_api import sync_playwright
 
 
 MEASURE = """() => [...document.querySelectorAll(
-    '#quickDraw,#exchange,#reroll,.turnBar button'
+    '#drawPanel .reelLever:not([hidden]),#exchange,#cook,.turnBar button:not(#autoArrange)'
 )].map(b => {
     const {x,y,width,height}=b.getBoundingClientRect();
-    return [b.id||'start',x,y,width,height];
+    return [b.matches('.reelLever')?'lever':b.id||'start',x,y,width,height];
 })"""
 
 
@@ -24,13 +24,13 @@ def check(page, width, height):
         player.hand=null; player.coins=100; player.draws=0; player.hold=[];
         render();
     }""")
-    page.wait_for_selector('.fixedHand.emptyHand .emptyCook')
+    page.wait_for_selector('.fixedHand.emptyHand .reelBack')
     page.wait_for_selector('.turnBar button')
     page.wait_for_function("!$('quickDraw').disabled")
     page.evaluate("document.fonts.ready")
     initial = page.evaluate(MEASURE)
     assert len(initial) == 4 and all(min(r[3:]) >= 48 for r in initial), initial
-    _, x, y, w, h = next(r for r in initial if r[0] == 'quickDraw')
+    _, x, y, w, h = next(r for r in initial if r[0] == 'lever')
     before = page.evaluate('[player.totalRolls,player.cooks,player.coins,rollCost(player)]')
     # Tap the original physical location, never re-locate the target between taps.
     start = time.monotonic()
@@ -56,7 +56,7 @@ def check(page, width, height):
     if len(sys.argv)>2:
         page.screenshot(path=Path(sys.argv[2])/f'hand-{width}.png')
     page.evaluate("()=>{player.hand=[0,0,0,0,0];player.exchanged=true;render()}")
-    page.wait_for_selector('.emptyGuide', timeout=2000)
+    page.wait_for_selector('#pokerChaseActions', state='hidden', timeout=2000)
     assert page.locator('#cook').bounding_box() == cook
     assert page.evaluate(MEASURE) == initial
     if len(sys.argv)>2:
