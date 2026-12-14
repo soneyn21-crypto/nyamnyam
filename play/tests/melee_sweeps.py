@@ -22,10 +22,10 @@ SETUP="""async ([count,rate])=>{
  stdTurn.start();render();await motionBank.curvesReady;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  syncEnemies(s.enemies);paintEnemyMotion(s,1);
- window.calls=[];window.seen=[];
+ window.aimsQA={};window.calls=[];window.seen=[];
  const pose=queuePose;
  queuePose=function(owner,i,u,e){
-  if(owner===s)calls.push([i,unitIdentity.form(u.id,u.grade),s.time]);
+  if(owner===s)aimsQA[i]=pos(e.d);if(owner===s)calls.push([i,unitIdentity.form(u.id,u.grade),s.time]);
   return pose.apply(this,arguments);
  };
  playing=true;
@@ -38,6 +38,12 @@ STEP="""()=>{
  for(const mask of added){
   const i=grids.indexOf(mask.closest('.cell')),r=mask.getBoundingClientRect();
   if(!r.width||!r.height||!mask.children.length)throw Error('invisible sweep');
+  const actor=mask.closest('.food').querySelector('.piece').getBoundingClientRect();
+  const lane=$('enemies').getBoundingClientRect(),[x,y]=aimsQA[i];
+  const dx=lane.left+lane.width*x/100-actor.left-actor.width/2;
+  const dy=lane.top+lane.height*y/100-actor.top-actor.height/2;
+  const m=new DOMMatrix(getComputedStyle(mask.parentElement).transform);
+  if((dx*m.a+dy*m.b)<.88*Math.hypot(dx,dy))throw Error('wrong direction '+i);
   seen.push([i,mask.dataset.sweep,s.time]);
  }
  return [calls.slice(n),added.length];

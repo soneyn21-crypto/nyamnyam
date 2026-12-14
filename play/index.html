@@ -1482,7 +1482,7 @@ function bestExchangeRank(s,onlyMethod=null){
  for(const candidate of candidates){
   const {hand,method}=candidate;
   const bonus=rank(hand)[1]*(s.joker==='gold'?2:1),m=modifiers(hand);
-  let utility=0,recipe=null,priority=0;
+  let utility=0,recipe=null,unitLabel=null,priority=0;
   const sources=exchangeGoalSources(s,goal,hand);
   // Match the cook panel's order when several source recipes are possible.
   const target=sources.length?cookingChoices({...s,hand},sources).sort((a,b)=>Number(b.ready)-Number(a.ready))[0]:null;
@@ -1490,7 +1490,7 @@ function bestExchangeRank(s,onlyMethod=null){
   for(const r of target?[target.r]:options({...s,hand})){
    const u={id:r.id,grade:cookGrade(r,hand),bonus,quality:m.quality,effects:m.effects};
    const power=combatRecipeScore(r,attackPower(u),s,profile,u);
-   if(power>utility){utility=power;recipe=r.name}
+   if(power>utility){utility=power;recipe=r.name;unitLabel=foodMonsterName(r.id,u.grade)}
   }
   const cost=methods.indexOf(method);
   if(!best||priority>best.priority||priority===best.priority&&
@@ -1498,8 +1498,8 @@ function bestExchangeRank(s,onlyMethod=null){
   {
    const count=target?s.board.filter(u=>u?.id===target.r.id&&u.grade===2&&!u.mergeLocked).length:0;
    const progress=count>=2?'합성 가능':free(s)<0?'빈칸 필요':'조리 시 '+(count+1)+'/2';
-   best={...candidate,utility,recipe,cost,priority,goalId:goal?.id,
-    goalLabel:target?goal.name+' · '+target.r.name+' G2 '+progress:''};
+   best={...candidate,utility,recipe,unitLabel,cost,priority,goalId:goal?.id,
+    goalLabel:target?goal.name+' · '+foodMonsterName(target.r.id,2)+' G2 '+progress:''};
   }
  }
  exchangeGuideCache.set(s,{key,plan:best});return best;
@@ -1520,7 +1520,7 @@ function openingFoodTrade(s,plan){
    if(score<floor||best&&score<best.score)continue;
    const top=cookingChoices(t,options(t)).find(c=>!c.r.id.startsWith('raw'));
    if(top&&(!best||score>best.score||top.score>best.utility)){
-    best={slot,material,rankId,score,recipe:top.r.name,utility:top.score};
+    best={slot,material,rankId,score,recipe:foodMonsterName(top.r.id,cookGrade(top.r,t.hand)),utility:top.score};
    }
   }
  }
@@ -1569,7 +1569,7 @@ function paintPokerChaseActions(s){
  if(plan.goalLabel){
   button.textContent+=' · '+plan.goalLabel;
   button.title+=' · 목표 요리몬 '+plan.goalLabel;
- }else if(plan.recipe)button.title+=' · 추천 요리 '+plan.recipe;
+ }else if(plan.recipe)button.title+=' · 추천 요리몬 '+plan.unitLabel;
  if(food){
   button.textContent='족보·요리 비교 · '+exchangeCost(s,0)+'코인';
   button.title=rankName+' 또는 '+food.recipe+' · '+exchangeMethodText(s,0);
@@ -2501,7 +2501,7 @@ function fusionHint(r){
  let text='';
  outer:for(const a of parents)for(const b of parents){
   if(a===b||fusionRecipe(a,b)!==r)continue;
-  text='<small class="fusionHint">이 조합이면 '+a.name+' + '+b.name+' → '+r.name+'</small>';
+  text='<small class="fusionHint">이 조합이면 '+cardUnitName(a.id)+' + '+cardUnitName(b.id)+' → '+cardUnitName(r.id)+'</small>';
   break outer;
  }
  fusionHints.set(r.id,text);
@@ -2831,7 +2831,7 @@ function syncPoses(s,motion){
  }
  if(!jobs.length)return;
  // pos() uses #enemies percentages; aim in physical pixels.
- const compact=globalThis.stdCombatPerf?.low||speed===3||s.enemies.length>=48;
+ const compact=globalThis.stdCombatPerf?.low||speed===3&&s.enemies.length>=60;
  // Rotate the two fallback pose slots without changing combat or motion-bank timing.
  if(compact&&jobs.length>2){
   const offset=Math.floor(s.time*4)%jobs.length;
@@ -3566,7 +3566,7 @@ if(mode==='solo'&&!player.refreshed&&offer.event.id!=='first'){
 }}
 // Compare the same cookable IDs as the kitchen, excluding uncooked units.
 function exchangeRecipeMap(s,hand){
- return new Map(options({...s,hand}).filter(r=>!r.id.startsWith('raw')).map(r=>[r.id,r.name]));
+ return new Map(options({...s,hand}).filter(r=>!r.id.startsWith('raw')).map(r=>[r.id,foodMonsterName(r.id,cookGrade(r,hand))]));
 }
 function shortDishRole(id){return roleName(dish(id).role).split(' · ')[0]}
 function tradeBonus(s,hand){
@@ -3581,7 +3581,7 @@ function exchangeRecipeDelta(before,after){
    if(other.has(id))continue;
    const role=label(id);
    const mark=!tutorialActive&&role&&!roles.has(role);
-   names.push(name+(mark?' <span class="tradeRole">('+role+')</span>':''));
+   names.push(name+' <small>'+dish(id).name+'</small>'+(mark?' <span class="tradeRole">('+role+')</span>':''));
    roles.add(role);
   }
   return names.length?'<span class="recipeDelta '+kind+'">'+title+' '+names.join(' · ')+'</span>':'';
@@ -3817,7 +3817,7 @@ function retryCookTip(s,role){
  const r=retryRecipe(s,role);
  if(!r)return '';
  const ingredients=r.pantry?M[r.need[0]][0]+' 2장':r.need.map(i=>M[i][0]).join(' + ');
- return ingredients+' → '+r.name;
+ return ingredients+' → '+cardUnitName(r.id);
 }
 // One actionable observation before the long recap. Never alter a deck or spend items.
 function retryLead(s){
@@ -3828,7 +3828,7 @@ function retryLead(s){
  const packed=crowd||(!boss&&s.bossKills&&alive.length>=5);
  const cook=(role,label)=>{
   const r=retryRecipe(s,role);
-  return r?label+' · '+r.name+' 조리':'단일 공격 화력 보강';
+  return r?label+' · '+cardUnitName(r.id)+' 소환':'단일 공격 화력 보강';
  };
  const reason=crowd?'적 '+s.enemies.length+'마리 도달':'시간 종료 · '+(boss?'보스 '+bossHealthText(boss)+' 남음':armor&&!packed?'방어형 '+armor+'마리 남음':'적 '+alive.length+'마리 남음');
  let move;
@@ -4472,7 +4472,7 @@ const handKey=s.hand&&rankKey(s.hand);
 const rankHTML=s.hand?`<div class="rankline"><b>${handLabel(s.hand)}</b><span class="bonus">공격 +${Math.round(p[1]*100*(s.joker==='gold'?2:1))}%</span>${activeTags.length?'<span class="handTags" title="'+activeTags.map(tagName).join(' · ')+'">'+activeTags.join(' · ')+'</span>':''}</div>${handMeter(handKey)}`:'';
 const nextPrice=s.freeRoll?'무료':rollCost(s)+'코인';
 let details=s.hand?`<div>고정 ${s.hold.length}/4${canRoll(s)?' · 다음 패 '+nextPrice:''}</div>`:'';
-if(showHints&&pinned&&(!globalThis.soloCatalog||marketGoal(s))){let missing=shownNeeds(dish(pinned),s.hand);details=`<div class=pinstatus>목표 ${dish(pinned).name} · ${missing?missing+' 필요':free(s)<0?'재료 충족 · 빈칸 필요':'조리 가능'}</div>`;}
+if(showHints&&pinned&&(!globalThis.soloCatalog||marketGoal(s))){let missing=shownNeeds(dish(pinned),s.hand);details=`<div class=pinstatus>목표 ${cardUnitName(pinned)} · ${missing?missing+' 필요':free(s)<0?'재료 충족 · 빈칸 필요':'조리 가능'}</div>`;}
 // Preserve the animated rank title through coin, hold and threat changes.
 const summary=$('summary');
 paintHandPower(summary,handKey);
