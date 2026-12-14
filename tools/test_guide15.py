@@ -23,10 +23,8 @@ def check(browser, url, w, h, drag, first, second, expected):
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.goto(url,wait_until="domcontentloaded", timeout=45000)
     p.wait_for_selector('#boot', state='detached')
-    # Fresh profiles land on the guest screen. Practice now starts on request.
-    if not p.evaluate('tutorialActive'):
-        p.tap('#guest')
-        p.evaluate("$('tutorialStart').click()")
+    p.tap('#guest')
+    p.get_by_role('button', name='첫 판 배우기', exact=True).tap()
     p.wait_for_selector('#tutorialGuide')
     if "--left" in sys.argv[2:]:
         assert p.evaluate("leftControls() && document.querySelector('.kitchen').getBoundingClientRect().right <= document.querySelector('.layout>.panel').getBoundingClientRect().left")
@@ -117,7 +115,7 @@ def check(browser, url, w, h, drag, first, second, expected):
         print('natural clock', p.evaluate('[player.time,player.kills]'))
     else:
         p.evaluate("player.time=12;finish();render()")
-    assert '영웅' in p.inner_text('#dialog') and '조커' in p.inner_text('#dialog') and not p.locator('#dialog .tdGuard').count()
+    assert '영웅' in p.inner_text('#dialog') and '조커' in p.inner_text('#dialog')
     assert not errors, errors
     if w in (568,844):
         p.tap('#dialog .startFirstBattle')

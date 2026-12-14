@@ -44,6 +44,11 @@ def verify(page, width, height):
         chooseCell(0);chooseCell(1);
         if(modal||player.merges)throw Error('manual merge');
         selected=-1;
+        // The new unit balance makes this omelet pair lose DPS. Keep it separate.
+        updateAutoMerge(player,0);
+        if(player.merges)throw Error('unsafe preparation merge');
+        for(const i of [0,1])player.board[i]=makeUnit(dish('curry'),2,0);
+        if(!bestAutoPair(player))throw Error('expected safe curry pair');
         player.board[0].mergeLocked=true;
         updateAutoMerge(player,0);
         if(player.merges)throw Error('locked merge');

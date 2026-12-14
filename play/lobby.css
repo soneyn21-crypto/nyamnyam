@@ -267,6 +267,10 @@ body #dialog:not(.jokerchoice):has(.exchangeNav)>.options{
 }
 body #dialog .exchangeNav{display:flex;justify-content:center;gap:10px}
 body #dialog .exchangeNav button{min-height:40px;min-width:86px}
+@media (max-height: 360px) {
+ /* The coach already identifies the ingredient. Leave room for a full card. */
+ body #dialog:has(.exchangeNav) > .practiceDialogNote { display:none!important }
+}
 body #dialog .mergeSkip{display:flex;align-items:center;gap:8px;padding:8px 4px;cursor:pointer}
 body #dialog .mergeSkip input{width:22px;height:22px;accent-color:#18694f}
 body #dialog .resultSheet{font:17px/1.35 Kitchen;text-align:center}

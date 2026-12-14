@@ -100,7 +100,7 @@ with sync_playwright() as pw:
           const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]
         })]""")
     before=state()
-    assert len(before)==24
+    assert len(before)==3+1+7*3  # player values, field and all board cells
     shot('equipped')
     p.evaluate("$('shopOpen').click()")
     p.tap('#themeOpen')
@@ -114,5 +114,5 @@ with sync_playwright() as pw:
     load()
     assert p.evaluate("document.body.dataset.restMap==='house'&&document.body.dataset.restUi==='house'")
     assert not errors,errors
-    print('PASS theme preview, map and UI, restore, wishlist, trial, 20 cells unchanged')
+    print('PASS theme preview, map and UI, restore, wishlist, trial, 21 cells unchanged')
     b.close()
