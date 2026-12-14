@@ -32,7 +32,18 @@ with sync_playwright() as pw:
       const dps=(power*direct+.22*secondary)/p.interval;
       if(!Number.isFinite(dps)||Math.abs(dps/(raw?30:52)-1)>.12)throw Error(r.id+' '+dps);
       if(Math.abs(p.hit*p.hits-power)>1e-6||unitRange(u)!==p.range||baseUnitInterval(r)!==p.interval)throw Error(r.id);
-      budgets.push([r.id,r.name,r.role,p,dps]);
+      const forms=[];
+      for(const grade of [1,3,5,6,7,8]){
+       const current=makeUnit(r,grade,0),reach=unitRange(current),fx=unitFx.profile(r.id,grade);
+       const expected=/^(fist|blunt|claw|sword|twin|charge)$/.test(fx.kind)?[1,1.5]:
+         /^(food|spear|gust|frost|breath)$/.test(fx.kind)?[2,2.5]:[3,4];
+       if(!fx.art||reach<expected[0]||reach>expected[1])throw Error([r.id,grade,fx.kind,reach]);
+       if(fx.kind==='cannon'&&!p.targets)throw Error('cannon area '+r.id);
+       const corrected=dps*unitIdentity.factor(reach)/unitIdentity.factor(p.range);
+       if(Math.abs(corrected/(raw?30:52)-1)>.12)throw Error([r.id,grade,corrected]);
+       forms.push({grade,reach,weapon:fx.kind,band:unitIdentity.band(reach)});
+      }
+      budgets.push([r.id,r.name,r.role,p,dps,forms]);
      }
      const ramen=dish('ramen').profile,steak=dish('steak').profile;
      if(ramen.chain!==6||ramen.hits<2||steak.crit<.2||steak.interval<1.2||!dish('gDragon').profile.radius)throw Error('flavour');
