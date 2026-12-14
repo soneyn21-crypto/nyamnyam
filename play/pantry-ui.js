@@ -162,7 +162,7 @@ window.openPantryDeck = function () {
       midas:'마이다스 · G4 이상 화력 강화',
       chronos:'크로노스 · 빠른 적 우선 공격',
       anansi:'아난시 · 다른 역할 2종을 나란히 배치',
-      loki:'로키 · 조커 최대 4택'
+      loki:'로키 · 조커 최대 4장 중 1장'
     })[hero] || '판도라 추천 · 역할 3종 배치 시 피해 +1%';
     const rare = after.filter(r=>r.need.some(i=>deck.rare.includes(i)));
     // Never label a preview that drops the goal or a whole role as an upgrade.

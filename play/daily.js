@@ -19,9 +19,9 @@
  const MISSIONS=[
   {id:'play',name:'전투 1판 하기',need:1,t:10},
   {id:'win',name:'전투 1판 승리하기',need:1,t:20},
-  {id:'hand',name:'풀하우스 이상 족보 3번 만들기',need:3,t:15},
-  {id:'guardian',name:'★5 이상 요리몬 1마리 만들기',need:1,m:10},
-  {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:10},
+  {id:'hand',name:'풀하우스 이상 3회',need:3,t:15},
+  {id:'guardian',name:'★5 이상 요리몬 1마리 소환·합성',need:1,m:10},
+  {id:'draw',name:'요리몬 카드 1장 뽑기',need:1,t:10},
   {id:'feast',name:'폭식 대작전 1판 하기',need:1,m:10}
  ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 폭식대작전 보관 → 미션에서 제외
  const ALL_CLEAR={t:50,m:20,label:'모든 미션 완료 보너스'};
@@ -34,7 +34,7 @@
  const ACH=[
   {id:'a_recipe',name:'레시피 탐험가',stat:'recipes',tiers:[5,25,80,150],r:[{t:10},{t:20},{t:40},{t:80}]},
   {id:'a_win',name:'승리의 맛',stat:'win',tiers:[1,10,50,200],r:[{t:20},{t:60},{t:150},{t:400}]},
-  {id:'a_guardian',name:'상위 요리몬 조련사',stat:'guardian',tiers:[1,10,50],r:[{m:20},{m:60},{m:150}]},
+  {id:'a_guardian',name:'★5 이상 요리몬 조련사',stat:'guardian',tiers:[1,10,50],r:[{m:20},{m:60},{m:150}]},
   {id:'a_star',name:'완벽한 방어',stat:'star3',tiers:[1,5,10],r:[{t:30},{t:80},{t:200}]},
   {id:'a_draw',name:'요리몬 수집가',stat:'draw',tiers:[10,100,500],r:[{m:20},{m:80},{m:200}]},
   {id:'a_feast',name:'폭식 대장',stat:'feast',tiers:[1,10,30],r:[{t:20},{t:60},{t:150}]}
