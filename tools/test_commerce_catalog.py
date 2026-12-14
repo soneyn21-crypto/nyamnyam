@@ -22,7 +22,10 @@ def validate(data):
     assert pvp['outcomes']['won-live']=='win' and pvp['outcomes']['live-won']=='loss'
     assert [x['count'] for x in pvp['firstLosingEnemyCount']]==[100,51]
     p=shop['products']
-    assert len({i['id'] for i in p})==len(p)==71  # 12-13: 도구·맵·타격 스킨, 안내 상품이 늘어 26→71
+    assert len({i['id'] for i in p})==len(p)==72
+    placement=next(i for i in p if i['id']=='i-formation')
+    assert placement['duration']=='permanent' and placement['restore']=='playWallet'
+    assert placement['currency']=='gold' and placement['price']==1500 and placement['once']
     assert all(not i['gift'] and not i['realPayment'] for i in p)
     assert sum(i['status']=='trialShop' and i['restore']=='none' for i in p)==55
     assert len(shop['freePaletteStudies'])==11  # themes.js manifest 11종

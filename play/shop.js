@@ -1,4 +1,4 @@
-// Session-only preview. This ledger is never connected to combat coins or storage.
+// Shop currency and permanent items use the play wallet, separate from battle coins.
 (() => {
   const el=id=>document.getElementById(id);
   const items=[
@@ -30,7 +30,12 @@
   const inv=window.stdInv;
   const addTokens=n=>{try{collectionLab.state.tokens+=n;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);return true}catch{return false}};
   const addMileage=n=>{try{collectionLab.state.mileage+=n;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);return true}catch{return false}};
+  const formationId='i-formation';
+  if(credits.formation)owned.add(formationId);
   const STACK=[
+   {id:formationId,section:'item',category:'utility',once:true,grant:()=>credits.purchaseFormation(),
+    currency:'gold',price:credits.formationPrice,name:'자동 배치',art:kitIcon('chefhat-2'),
+    detail:'이 기기에서 영구 해금해요. 전투 준비 중 맵 왼쪽 아래 모자를 누르면 사거리와 역할에 맞춰 배치해요. 한 번 되돌릴 수 있어요.'},
    {id:'i-startcoin',section:'item',stack:'startcoin',currency:'gold',price:150,name:'든든한 장바구니',art:kitIcon('coin'),detail:'다음 솔로 전투를 시작 골드 +1,000으로 시작해요. 전투에 들어가면 자동으로 1개 써요.'},
    {id:'i-revive',section:'item',stack:'revive',currency:'gold',price:500,name:'비상 냄비',art:ico(3,2),detail:'적이 넘쳐서 지기 직전, 기본 \'한 번 더!\'를 쓴 뒤에도 한 번 더 살아나요. 앞선 적 절반을 치우고 4초 얼려요.'},
    {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:250,name:'행운 부적',art:kitIcon('ticket'),detail:'다음 솔로 전투가 끝나면 이기든 지든 뽑기 토큰 +5를 더 받아요.'},
@@ -85,7 +90,7 @@
   // A wish is only a preference. No currency, inventory, or receipt is restored from it.
   const wishKey='nyamnyam.play.shop.wishes.v1';
   const categoryNames={all:'전체 검색',featured:'추천',owned:'보유 외형',theme:'테마·맵·카드',tool:'조리 도구',
-    hero:'캐릭터·영웅',skill:'스킬·연출',accessory:'날개·탈것·펫',utility:'편의권',bundle:'패키지',
+    hero:'캐릭터·영웅',skill:'스킬·연출',accessory:'날개·탈것·펫',utility:'장비/편의',bundle:'패키지',
     money:'재화',free:'무료 보상',gift:'선물'};
   const guideGroups={diamonds:'money',starter:'bundle',growth:'free',honey:'utility',pass:'utility',
     unitSkin:'hero',mapSkin:'theme',damageSkin:'skill',basketSkin:'theme',rankSkin:'skill',mythic:'hero',
@@ -309,7 +314,7 @@
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
   const SECTIONS=[['featured','추천'],['bundle','패키지'],['money','재화'],['utility','아이템'],['skin','스킨'],['free','무료'],['pass','패스']];
-  const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','t-wok','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
+  const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','i-formation','t-wok','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
   const store=el('store');store.classList.add('stdShop');
@@ -342,6 +347,7 @@
     }
     for(const i of items){
      if(i.stack&&!i.qty&&inv.get(i.stack))entry('once',i.name+' · 자동 '+(inv.auto(i.stack)?'켜짐':'꺼짐'),i.art,()=>{inv.setAuto(i.stack,!inv.auto(i.stack));draw(key)},inv.get(i.stack));
+     if(i.id===formationId&&owned.has(i.id))entry('permanent',i.name,i.art);
      if(i.group&&owned.has(i.id))entry('equip',i.name+(equipped[i.group]===i.id?' · 장착 중':' · 장착'),i.art,()=>{buyOrEquip(i);draw(key)});
     }
     if(typeof heroGrowth!=='undefined'&&el('heroJob')?.value!=='none'){
@@ -386,7 +392,7 @@
   }
   const unavailable=i=>i.id==='guide-speed'?speedOwned():i.charge?!billingReady():!i.currency&&!i.action;
   const usage=i=>i.group||/Skin$|accessories|mythic/.test(i.id)?'equip':
-    /^(i-heroxp|c-ssr|guide-(growth|speed|preset|vip|adfree))$/.test(i.id)?'permanent':'once';
+    /^(i-formation|i-heroxp|c-ssr|guide-(growth|speed|preset|vip|adfree))$/.test(i.id)?'permanent':'once';
   const bundles={
    'b-items':[['i-startcoin',5],['i-revive',3],['i-charm',3]],
    'b-starter':[['gold',5000],['x-tokens10',2],['i-revive',2]]
@@ -452,8 +458,15 @@
      const done=()=>{if(pending&&pending!==request)return;el('confirmEquip').hidden=false;el('confirmBuy').textContent='구매만 하기';};
      el('confirmBuy').onclick=()=>{
       if(!store.open||!el('buySheet').open||pending!==request||credits[currency]<item.price)return;
-      credits[currency]-=item.price;pending=null;
-      if(item.stack)inv.add(item.stack,item.qty||1);else if(item.grant()===false){credits[currency]+=item.price;el('buySheet').close();done();return}
+      pending=null;
+      if(item.id===formationId){
+       if(!item.grant()){
+        el('buySheet').close();done();status('구매를 저장하지 못했어요. 골드는 차감되지 않았어요.');return;
+       }
+      }else{
+       credits[currency]-=item.price;
+       if(item.stack)inv.add(item.stack,item.qty||1);else if(item.grant()===false){credits[currency]+=item.price;el('buySheet').close();done();return}
+      }
       if(item.once)owned.add(item.id);
       el('buySheet').close();done();if(detail.open)detail.close();renderShop();
       celebrate(item);if(!['c-ssr','i-heroxp'].includes(item.id))status(item.name+' 구매 완료!'+(item.stack?' 보유 '+inv.get(item.stack)+'개 · 다음 전투에서 자동으로 써요.':''));
@@ -490,14 +503,14 @@
     return item.action?'보기':'준비 중';
   }
   const aisles=[
-    ['bundle','추천 패키지','gift'],['cards','카드·뽑기','cards'],['gear','장비','chefhat'],
+    ['bundle','추천 패키지','gift'],['cards','카드·뽑기','cards'],['gear','장비/편의','chefhat'],
     ['use','소모품','chest'],['growth','영구 강화','medal-purple'],
     ['decor','맵·꾸미기','diamond'],['wallet','재화','coin']
   ];
   function aisle(item){
     if(item.section==='bundle')return 'bundle';
     if(['freeTokens','x-tokens10','c-tokens30'].includes(item.id))return 'cards';
-    if(item.group==='tool')return 'gear';
+    if(item.group==='tool'||item.id===formationId)return 'gear';
     if(item.stack)return 'use';
     if(usage(item)==='permanent')return 'growth';
     return item.charge||item.section==='money'?'wallet':'decor';
@@ -519,7 +532,7 @@
     baseDetails(item);itemMark(detail.querySelector('.sdArt'),usage(item));components(item,detail.querySelector('p'));
     const wishRow=toolsFor(item);wishRow.querySelector('.shopDetails')?.remove();detail.insertBefore(wishRow,detail.lastElementChild);
     if(!item.currency)return;
-    if(item.stack||item.grant){const row=document.createElement('div');row.className='stdDetailActions';const buy=document.createElement('button');buy.type='button';buy.className='stdPrimary';buy.textContent=/^[\d,]+$/.test(priceLabel(item))?money(item.price,item.currency)+' 구매':priceLabel(item);buy.onclick=()=>buyOrEquip(item);row.append(buy);detail.insertBefore(row,detail.lastElementChild);return}
+    if(item.stack||item.grant){const row=document.createElement('div');row.className='stdDetailActions';const buy=document.createElement('button');buy.type='button';buy.className='stdPrimary';buy.textContent=/^[\d,]+$/.test(priceLabel(item))?money(item.price,item.currency)+' 구매':priceLabel(item);buy.disabled=!!item.once&&owned.has(item.id);buy.onclick=()=>buyOrEquip(item);row.append(buy);detail.insertBefore(row,detail.lastElementChild);return}
     const row=document.createElement('div');row.className='stdDetailActions';
     const trying=preview?.id===item.id;
     const trial=document.createElement('button');trial.type='button';trial.textContent=trying?'미리 착용 끝내기':'무료로 미리 착용';

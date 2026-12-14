@@ -62,7 +62,7 @@ def engine():
 EXTRACT = """({seed,count})=>{
  const gear=heroGrowthCore(), core=collectionCore([...R,...PANTRY]);
  const products=__shop.items.map(({art,...v})=>({...v,status:'trialShop',preview:true,limit:1,equip:v.group,contents:v.detail,
-   duration:'page',restore:'none',affordableInitially:v.price<=__shop.credits[v.currency]}));
+   duration:v.id==='i-formation'?'permanent':'page',restore:v.id==='i-formation'?'playWallet':'none',affordableInitially:v.price<=__shop.credits[v.currency]}));
  for(const guide of __shop.guides){
    const entry=core.catalog.find(c=>'guide-'+c.id===guide.id);
    const speed=entry?.id==='speed',free=guide.id==='freeTokens',mock=!!entry?.mock;

@@ -975,3 +975,29 @@
  .passTile{height:clamp(40px,11.5dvh,72px)!important;box-sizing:border-box}
  .rewardShow>header{align-self:center!important}
 }
+
+/* Keep the store's category grids in the same cascade layer as their layout. */
+@layer nyamScreen {
+ html body #store.stdShop[open] #shelf{grid-auto-rows:max-content!important;align-content:start!important}
+ html body #store.stdShop[open] .stdTabs,
+ html body #store.stdShop[open] #shelf .stdChips{display:grid!important}
+ html body #store.stdShop[open] #shelf .stdChips{position:static!important;grid-auto-rows:44px!important}
+ html body #store.stdShop[open] #shelf .stdChips button{padding-inline:2px!important}
+ html body #store.stdShop[open] .stdTabs>button{min-width:0!important;padding-inline:1px!important;min-height:44px!important}
+ @media(orientation:landscape) and (min-height:390px) and (max-height:510px){
+  html body #store.stdShop[open] .stdBody{grid-template-columns:148px minmax(0,1fr) clamp(200px,27vw,280px)!important}
+ }
+ @media(max-width:480px){
+  html body #store.stdShop[open] .stdTabs{gap:2px!important;padding-inline:2px!important}
+  html body #store.stdShop[open] .stdTabs>button{font-size:12px!important}
+ }
+}
+@layer nyamScreen {
+ #collectionLab .collectionBody .drawQuote summary{color:#fff1cf!important}
+ @media(orientation:landscape) and (max-height:530px){
+  #collectionLab .collectionBody:has(.weeklyGuest) .drawRateSummary>div{
+   display:flex!important;align-items:center;justify-content:center;gap:8px;padding:3px!important
+  }
+  #collectionLab .collectionBody:has(.weeklyGuest) .drawQuote{padding:0 6px!important}
+ }
+}
