@@ -26,7 +26,7 @@ function firstVisit(kind){
  const title=install?'앱으로 설치':ios?'홈 화면에 추가':'첫 판을 함께 해 볼까요?';
  const detail=install?'전체화면 · 빠른 실행 · 이 기기에 안전하게 저장':ios?
   '<svg viewBox="0 0 132 42" width="132" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18v20h32V18M22 27V3m-9 9 9-9 9 9M52 21h25m-8-8 8 8-8 8"/><rect x="94" y="4" width="34" height="34" rx="7"/><path d="M111 12v18m-9-9h18"/></svg><br>Safari에서 공유 → 홈 화면에 추가 → 추가':
-  '재료 받기부터 첫 전투까지 연습해요.';
+  '소환과 첫 전투를 연습해요.';
  welcomeCard.innerHTML='<h2 id="firstVisitTitle">'+title+'</h2><p>'+detail+'</p><button class="visitGo">'+
   (install?'설치하기':ios?'확인':'첫 판 배우기')+'</button><button class="visitLater">'+(ios?'나중에':install?'나중에':'로비 둘러보기')+'</button>';
  const later=()=>{

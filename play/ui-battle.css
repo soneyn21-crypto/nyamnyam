@@ -278,7 +278,7 @@ html body .wrap .layout .kitchen .exchangeGuideLine::before {
 }
 
 /* ── 7. 행동 버튼: 다시 돌리기·재료 교환(옥) / 소환(금) ── */
-html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#quickDraw,#wild) {
+html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#wild) {
   border: 2px solid var(--ui-walnut-deep) !important; border-radius: var(--ui-r-pill) !important;
   box-shadow: var(--ui-bevel), var(--ui-shadow-btn) !important; font-family: var(--ui-font) !important;
   background-size: auto !important;
@@ -708,7 +708,7 @@ html body .wrap .layout .kitchen.fixedHand {
   display:grid!important;
   grid-template-columns:repeat(4,minmax(0,1fr))!important;
   grid-template-rows:clamp(26px,8dvh,48px) var(--chip) minmax(0,1fr) clamp(44px,11.6dvh,65px)
-    0 clamp(38px,10dvh,58px) var(--chip) clamp(50px,15dvh,112px) var(--bar)!important;
+    0 clamp(36px,9.4dvh,54px) clamp(24px,6dvh,42px) clamp(54px,16dvh,116px) var(--bar)!important;
   gap:var(--gap-y) 3px!important;
   align-items:stretch!important;
 }
@@ -746,24 +746,23 @@ html body .wrap .layout .kitchen.fixedHand {
   /* display:contents인 준비창은 자식에 직접 양보 상태를 적용한다. */
   & .turnBar.yield > * {visibility:hidden!important}
   & .turnBar br,& .turnBar b {display:none!important}
-  & :is(#exchange,#wild),& .turnBar button {
+  & :is(#reroll,#exchange,#wild),& .turnBar button {
     grid-row:9; width:100%!important; height:100%!important; min-height:48px!important; min-width:0!important;
     flex-direction:column!important; justify-content:center!important; align-items:center!important; gap:2px!important;
     padding:1px!important; margin:0!important; font:clamp(12px,3.2dvh,16px)/1.05 var(--ui-font)!important;
     border-radius:12px!important; animation:none!important; transform:none!important; scale:1!important; white-space:normal!important;
   }
-  & .turnBar button:not(#autoArrange) {grid-column:3/5!important}
   & .turnBar button{display:flex!important}
-  & :is(#reroll,#exchange)::before,& #quickDraw::after,& #wild .actionArt {display:none!important}
+  & :is(#reroll,#exchange)::before,& #wild .actionArt {display:none!important}
   & .actions .stdCost {position:static!important; font-size:11px!important; padding:0 3px!important}
   & #unitInspectBar {grid-row:1; z-index:3; align-self:stretch}
   & #unitInspectBar #inspect {height:100%!important; min-height:0!important; width:100%!important}
 }
 html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand .turnBar > div {display:none!important}
-html body:is([data-turn="prep"],[data-turn="fight"]) .wrap .layout .kitchen.fixedHand #wild:not([hidden]) {grid-row:6; grid-column:4!important; min-height:0!important; font-size:12px!important}
+html body .wrap .layout .kitchen.fixedHand #wild:not([hidden]) {grid-row:6; grid-column:4!important; min-height:0!important; font-size:12px!important}
 @media(max-height:380px){
   html body .wrap .layout .kitchen.fixedHand {
-    grid-template-rows:23px 16px minmax(0,1fr) 39px 0 36px 16px 48px 48px!important;
+    grid-template-rows:23px 16px minmax(0,1fr) 39px 0 33px 23px 52px 48px!important;
     gap:1px 2px!important;
     & #summary > div:last-child {font:11px/1 var(--ui-font)!important}
     & .handLabel {font-size:11px}
@@ -787,7 +786,7 @@ html body .wrap .layout .kitchen.fixedHand {
   & #summary > div:last-child {font:11px/1 var(--ui-font)!important}
   & #cook {font-size:14px!important}
   & #cook .piece {width:28px!important;height:28px!important}
-  & :is(#exchange,#wild),& .turnBar button {font-size:13px!important}
+  & :is(#reroll,#exchange,#wild),& .turnBar button {font-size:13px!important}
  }
 }
 }
@@ -818,6 +817,13 @@ html body .wrap .layout .kitchen.fixedHand {
     border:2px solid transparent!important;
     background:linear-gradient(160deg,color-mix(in srgb,var(--hand-color) 28%,#131824),#182132 55%,#121823) padding-box,var(--hand-rim) border-box!important;
     box-shadow:inset 0 1px #ffffff40,0 2px 0 #1c1011!important;
+  }
+  /* Reuse the guide row without moving the cards or the action buttons. */
+  &:has(#pokerChaseActions[hidden]):not(:has(#wild:not([hidden]))) #summary[data-power] {
+    grid-row:4/7;grid-template-rows:1fr 8px 1fr;
+    & .handMeter {height:8px!important}
+    & .rankline b {font-size:clamp(16px,4.4dvh,24px)!important}
+    & .bonus {font-size:clamp(13px,3.2dvh,17px)!important}
   }
   & #summary[data-power] .rankline {
     flex-wrap:nowrap!important;white-space:nowrap;gap:5px!important;line-height:1!important;margin:0!important;
@@ -937,45 +943,18 @@ html body .wrap .layout .hud > div[data-power] #wave {color:var(--hand-color)!im
  }
 }
 
-/* One stationary five-reel rack. Both lever actions use the same hit area. */
+/* Five equal tracks stay put while the next hand is dealt. */
 @layer nyamScreen {
-.reelPrompt {display:none}
 html body .wrap .layout .kitchen:is(.fixedHand,.practiceKitchen) {
  & #drawPanel {
-  grid-row:3;grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr) clamp(49px,6.8vw,78px);
-  grid-template-rows:minmax(0,1fr);gap:4px!important;align-items:stretch!important;
-  min-height:0!important;height:100%!important;width:100%!important;padding:0!important;margin:0!important;
+  grid-row:3;grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);min-height:0!important;height:100%!important;
+  width:100%!important;padding:0!important;margin:0!important;
  }
  & #drawPanel #slots {
   grid-row:1!important;grid-column:1!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  width:100%!important;min-width:0!important;gap:2px!important;margin:0!important;max-height:none!important;
+  width:100%!important;min-width:0!important;gap:3px!important;margin:0!important;max-height:none!important;
  }
- & #drawPanel :is(#quickDraw,#reroll).reelLever {
-  grid-area:1/2!important;position:relative!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;
-  padding:2px!important;gap:1px!important;width:100%!important;height:100%!important;min-width:0!important;
-  min-height:48px!important;max-height:none!important;overflow:hidden;touch-action:none;user-select:none;
-  background:linear-gradient(100deg,#f3b535,#fff0a2 37%,#d1841a 88%)!important;
-  border:2px solid #87501b!important;border-radius:11px!important;box-shadow:inset 0 0 0 1px #fff3aa,0 2px #402113!important;
-  font:clamp(10px,1.26vw,14px)/1.1 var(--ui-font)!important;color:#48220e!important;text-shadow:0 1px #ffec8e!important;
- }
- & #drawPanel :is(#quickDraw,#reroll).reelLever[hidden],
- & #drawPanel .reelLever:is(#quickDraw,#reroll)::before,& #drawPanel .reelLever:is(#quickDraw,#reroll)::after {display:none!important}
- & #drawPanel .reelLever > * {pointer-events:none;white-space:nowrap}
- & #drawPanel .reelLever b {font:inherit!important;letter-spacing:-.07em}
- & #drawPanel .reelLever small {
-  background:#402012;border-radius:8px;color:#ffed89;font:clamp(11px,1.45vw,16px)/1.15 var(--ui-font)!important;text-shadow:none;padding:1px 2px;
- }
- & #drawPanel .reelLever i {
-  position:relative;align-self:stretch;justify-self:center;width:13px;min-height:0;border-radius:12px;
-  background:linear-gradient(90deg,#8a501d,#2b1612 35% 65%,#77401d);box-shadow:0 1px 1px #ffefab,inset 0 2px 3px #190b06;
- }
- & #drawPanel .reelLever i::before {
-  content:"";position:absolute;left:50%;top:3%;translate:-50% var(--pull,0px);width:clamp(20px,6.3dvh,40px);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 34% 23%,#fffde1 5%,#ffe468 18%,#ffb51b 40%,#be5809 65%,#ffe181 81%);
-  box-shadow:0 0 0 2px #713811,0 3px 3px #4e210aa6,inset 0 0 0 1px #ffe682;transition:translate .16s ease-out;
- }
- & #drawPanel .reelLever.pulling i::before {transition:none}
- & #drawPanel .reelLever:disabled {filter:saturate(.4) brightness(.85)!important}
  & #slots .slot[data-tier=""] {
   position:relative!important;display:grid!important;place-items:center!important;
   background:repeating-linear-gradient(45deg,#ffefaa0d 0 2px,transparent 2px 7px),linear-gradient(#784033,#471f30 70%,#2e1820)!important;
@@ -988,16 +967,11 @@ html body .wrap .layout .kitchen:is(.fixedHand,.practiceKitchen) {
  & .reelBack::after {top:auto;bottom:7%}
 }
 html body .wrap .layout .kitchen.fixedHand {
- & #exchange {grid-column:1/3!important}
- & #wild:not([hidden]) {grid-row:6!important;grid-column:4!important;min-height:0!important}
- &.emptyHand .result {display:none!important}
- &.emptyHand .reelPrompt {
-  grid-area:4/1/8/-1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
-  background:radial-gradient(ellipse,#83432a,transparent 74%);color:#ffdc85;text-shadow:0 2px #441e15;
- }
- & .reelPrompt strong {font:clamp(20px,5.8dvh,32px)/1.15 var(--ui-font)}
- & .reelPrompt strong::before,& .reelPrompt strong::after {content:"✦";font-size:.65em;margin:0 14px}
- &.emptyHand .reelPrompt #drawHint {display:block!important;background:none!important;padding:0!important;line-height:1.2!important}
+ & #reroll {grid-column:1/3!important;display:flex!important}
+ & #exchange {grid-column:3/5!important}
+ & #reroll small {color:#fff0a8;background:#49301b;padding:1px 8px;border-radius:10px;font:clamp(11px,2.7dvh,15px)/1.1 var(--ui-font)}
+ & #cook .piece {width:clamp(24px,8dvh,58px)!important;height:clamp(24px,8dvh,58px)!important}
+ & #cook {font-size:clamp(14px,3.9dvh,21px)!important}
  &.emptyHand #cook {opacity:.58!important}
  & #pokerChaseActions .exchangeGuideLine {min-height:0!important;max-height:100%!important}
  & #drawPanel #slots .slot .ingredientName > span {white-space:nowrap!important;font-size:clamp(10px,1.35vw,14px)!important}
@@ -1016,14 +990,10 @@ html body .wrap .layout .kitchen.practiceKitchen #drawPanel {
  height:clamp(68px,22dvh,126px)!important;flex:0 0 auto!important;
 }
 html body .wrap .layout .kitchen.practiceKitchen #drawPanel #slots .slot {height:100%!important;min-height:0!important}
-@media(prefers-reduced-motion:reduce){.reelLever i::before{transition:none!important}}
 }
 @layer nyamScreen {
  html body .wrap .layout .kitchen.fixedHand:has(.rollWindow) {
   & #summary,& #pokerChaseActions,& .result {visibility:hidden!important}
-  & .reelPrompt {display:flex;grid-area:4/1/8/-1;align-items:center;justify-content:center}
-  & .reelPrompt strong {display:none}
-  & .reelPrompt::after {content:"✦   ✦   ✦";font-size:22px;color:#ffc754;letter-spacing:6px}
   & #contextGuide {visibility:hidden!important}
   & #cook {visibility:hidden!important}
  }
@@ -1031,12 +1001,44 @@ html body .wrap .layout .kitchen.practiceKitchen #drawPanel #slots .slot {height
 
 @layer nyamScreen {
  html body:has(.rollWindow) #contextGuide {visibility:hidden!important}
- html body .wrap .layout .kitchen.fixedHand:not(:has(.turnBar:not([hidden]))) #exchange {grid-column:1/-1!important}
 }
 @layer nyamScreen {
  html body .wrap .layout .kitchen.fixedHand:has(#wild:not([hidden])) #pokerChaseActions .exchangeGuideLine {
-   white-space:normal!important;line-height:1.1!important;font-size:clamp(10px,2.65dvh,13px)!important;
+   white-space:normal!important;line-height:1!important;font-size:clamp(10px,2.65dvh,13px)!important;
    padding:0 2px!important;gap:2px!important;
  }
  html body .wrap .layout .kitchen.fixedHand:has(#wild:not([hidden])) #pokerChaseActions .exchangeGuideLine::before {display:none!important}
+}
+
+@layer nyamScreen {
+ html body .wrap .layout .kitchen.fixedHand {
+  position:relative!important;isolation:isolate;
+  & .turnBar #turnStart[hidden] {display:none!important}
+  & .turnBar #turnStart:not([hidden]) {
+    grid-area:7/1/8/3!important;min-height:0!important;width:100%!important;
+    color:#ffe7af!important;border:0!important;background:#332332!important;
+    box-shadow:none!important;text-shadow:none!important;font-size:clamp(12px,3dvh,17px)!important;
+    flex-direction:row!important;gap:5px!important;touch-action:manipulation;
+  }
+  & .turnBar #turnStart::before {display:none!important}
+  & .turnBar #turnStart::after {content:"›";font-size:1.25em}
+  &.handLocked > :not(.turnBar) {filter:brightness(.36) saturate(.45);pointer-events:none}
+  &.handLocked .turnBar > div {display:none!important}
+  &.handLocked .turnBar #turnStart:not([hidden]) {
+   position:absolute!important;inset:0!important;grid-area:auto!important;margin:auto!important;z-index:8;
+   width:90%!important;height:41%!important;border-radius:20px!important;
+   background:linear-gradient(#fff7b0,#ffc83d 48%,#efa31e 52%,#ffcc4e)!important;
+   color:#42200d!important;text-shadow:0 2px #fff3ac!important;
+   border:3px solid #6c3614!important;
+   box-shadow:inset 0 0 0 3px #fff19a,0 5px #7b3e11,0 10px 25px #1a0b09aa!important;
+   font:clamp(30px,8dvh,54px)/1.12 var(--ui-font)!important;flex-direction:column!important;gap:7px!important;
+  }
+  &.handLocked .turnBar #turnStart::before {
+   content:"골드 부족"!important;display:block!important;background:#552c15 var(--ui-i-lock) 8px center/15px no-repeat!important;
+   mask:none!important;padding:4px 12px 4px 28px!important;border-radius:16px;width:auto!important;height:auto!important;
+   font:clamp(12px,3dvh,17px)/1.1 var(--ui-font)!important;color:#fff3ab;text-shadow:none;
+  }
+  &.handLocked .turnBar #turnStart::after {display:none}
+ }
+ html body:has(.handLocked) #contextGuide {display:none!important}
 }

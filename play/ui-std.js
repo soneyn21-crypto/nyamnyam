@@ -114,7 +114,7 @@
     };
     fix(); new MutationObserver(fix).observe(b, { childList: true, characterData: true, subtree: true });
   };
-  for (const id of ['roll', 'reroll', 'exchange']) coinCost($(id));
+  for (const id of ['reroll', 'exchange']) coinCost($(id));
 
   // 영웅 창 옆 메뉴 버튼 표시용 클래스
   const hero = $('heroPanel');
@@ -390,29 +390,6 @@
     if (label) { const b = document.createElement('button'); b.type = 'button'; b.className = 'stdEmptyGo'; b.textContent = label; b.onclick = fn; box.append(b); }
     return box;
   };
-  // 반복 터치 줄이기: 요리 후 재료 자동 받기 (솔로 전투 보조, 선택 · 기본 끔). 무엇을 요리할지는 계속 플레이어가 정한다.
-  const AUTO_DRAW = 'nyamnyam.play.autodraw.v1';
-  (() => {
-    const fs = document.getElementById('autoStrategySettings'); if (!fs || document.getElementById('autoDrawAfterCook')) return;
-    const lab = document.createElement('label'); lab.innerHTML = '<input id="autoDrawAfterCook" type="checkbox"> 요리 후 재료 자동 받기';
-    const anchor = document.getElementById('autoCookSafe')?.closest('label'); anchor ? anchor.after(lab) : fs.append(lab);
-    const cb = lab.querySelector('input'); try { cb.checked = localStorage.getItem(AUTO_DRAW) === 'on'; } catch {}
-    cb.onchange = () => { try { localStorage.setItem(AUTO_DRAW, cb.checked ? 'on' : 'off'); } catch {} };
-  })();
-  addEventListener('stdcook', () => {
-    let on = false; try { on = localStorage.getItem(AUTO_DRAW) === 'on'; } catch {}
-    if (!on) return;
-    const tryDraw = (n = 0) => {
-      try {
-        if (mode !== 'solo' || tutorialActive || player.status !== 'live') return;
-        const busy = modal || paused || cutCur || document.querySelector('dialog[open]');
-        if (busy) { if (n < 20) setTimeout(() => tryDraw(n + 1), 400); return; }
-        if (player.hand) return;
-        const vis = el => el && !el.disabled && !el.hidden && el.offsetParent !== null; const b = [document.getElementById('quickDraw'), document.getElementById('roll')].find(vis); if (b) b.click();
-      } catch {}
-    };
-    setTimeout(tryDraw, 550);
-  });
   const TERM_G = /(^|[^A-Za-z0-9_])G([1-9])(?![0-9A-Za-z_])/g;
   const fixText = n => { const t = n.nodeValue; if (!t || !t.includes('G')) return; const v = t.replace(TERM_G, '$1★$2'); if (v !== t) n.nodeValue = v; };
   const walk = root => { if (!root) return; if (root.nodeType === 3) { fixText(root); return; } if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(root.nodeName)) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentNode; if (p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) continue; fixText(n); } };
