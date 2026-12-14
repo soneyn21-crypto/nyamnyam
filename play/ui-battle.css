@@ -911,7 +911,7 @@ html body .wrap .layout .hud > div[data-power] #wave {color:var(--hand-color)!im
   }
 }
 #rareArrival[data-power] {border-color:var(--hand-color)!important}
-.summonScene[data-power] {--light:var(--hand-color)!important}
+.summonScene[data-power] {--light:var(--hand-color)}
 .summonScene[data-power]::after,.rfx[data-power]::after {
   content:"";position:absolute;inset:0;pointer-events:none;border:4px solid;border-image:var(--hand-rim) 1;
   box-shadow:inset 0 0 28px color-mix(in srgb,var(--hand-color) 40%,transparent);

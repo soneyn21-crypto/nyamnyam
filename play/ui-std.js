@@ -326,12 +326,19 @@
     const ratio = host.clientWidth * .54 / title.scrollWidth;
     if (ratio < 1) title.style.fontSize = Math.floor(parseFloat(getComputedStyle(title).fontSize) * ratio) + 'px';
     cutCur = el; lastCine = performance.now();
+    // Only animate the loaded illustration. A badge or fallback has no weapon socket.
+    const portraitSwing = setTimeout(() => {
+      const sprite = el.querySelector('.cineArt > .evoActor');
+      if (u && sprite && cutCur === el && !done)
+        window.summonCine?.reveal(sprite, u.id, u.grade, 640);
+    }, 550);
     sound(lv >= 6 ? 'summon_mythic' : 'summon_rare');
     try { window.stdMusic?.duck(lv >= 6 ? 2700 : 2300); } catch {}
     if ($('arrivalHaptic')?.checked) try { navigator.vibrate?.([30, 60, 30]); } catch {}
     let done = false;
     const impact = () => {
       if (done) return; done = true;
+      clearTimeout(portraitSwing);
       el.classList.add('impact'); sound(lv >= 6 ? 'jackpot' : 'critical');
       if ($('arrivalHaptic')?.checked) try { navigator.vibrate?.([80, 40, 120]); } catch {}
       const f = document.getElementById('field');
