@@ -5,13 +5,7 @@
   line:['일직선',5,5],cross:['십자',4,6],fan:['부채꼴',4,4.8],
   zone:['장판',5,6.4],world:['전체',Infinity,16]
  };
- const specials={
-  gDragon:'fan',gTiger:'cross',gCloud:'blast',gJelly:'zone',
-  thermidor:'strike',pekingDuck:'fan',blackRisotto:'zone',wagyu:'line',blini:'strike',
-  bouillabaisse:'fan',bisqueRamen:'line',imperialSoup:'blast',lambCrown:'strike',
-  porcini:'zone',tunaRose:'cross',goldCrab:'ring',abaloneMoon:'blast',
-  foieOpera:'cross',azureDragon:'fan',scarletPearl:'blast'
- };
+ const specials={};
  // Base ingredients have no evolved weapon. Match their silhouette and use.
  const ingredients={
   strike:[2,20,21,25,48,54,62,66,67],
@@ -22,14 +16,11 @@
   zone:[7,12,14,17,19,27,31,34,42,63,68,69,70]
  };
  for(const [kind,ids] of Object.entries(ingredients))for(const id of ids)specials['raw'+id]=kind;
- const storms={gDragon:'fire',gJelly:'magic',gCloud:'holy',gTiger:'ice',
-  ex45:'holy',ex46:'fire',ex47:'holy',ex48:'fire',
-  goldCrab:'holy',abaloneMoon:'water',foieOpera:'magic',azureDragon:'water',scarletPearl:'fire'};
  const cache=new WeakMap();
  function describe(r,grade){
-  const world=grade>=6&&storms[r.id];
+  const authored=globalThis.nyamUnits?.byId[r.id]?.casts[+(grade>=6)];
   const variants=cache.get(r)||[];
-  const slot=world?2:grade>=6?1:0;
+  const slot=+(grade>=6);
   if(variants[slot])return variants[slot];
   const weapon=unitIdentity.form(r.id,grade>=6?7:4);
   const palette=unitIdentity.rows[r.id]?.split(' ')[1];
@@ -37,8 +28,8 @@
   const specialElement=r.skill==='burn'||/매운|매콤|김치|고추|카레/.test(theme)?'fire':
    /스무디|화채|빙수|아이스/.test(theme)?'ice':
    /트러플|버섯|뿌리/.test(theme)&&weapon!=='breath'?'nature':null;
-  const element=world||specialElement||({D:'fire',R:'fire',O:'fire',S:'water',G:'nature',I:'ice',V:'magic',P:'magic',W:'holy'})[palette]||'earth';
-  const kind=world?'world':specials[r.id]||(
+  const element=specialElement||({D:'fire',R:'fire',O:'fire',S:'water',G:'nature',I:'ice',V:'magic',P:'magic',W:'holy'})[palette]||'earth';
+  const kind=specials[r.id]||(
    r.skill==='pierce'||r.profile?.kind==='noodle'?'line':
    r.skill==='zone'||r.skill==='burn'||r.profile?.kind==='soup'?'zone':
    weapon==='breath'||weapon==='gust'?'fan':
@@ -49,8 +40,9 @@
    weapon==='frost'||r.role==='감속'?'zone':
    weapon==='claw'||weapon==='sword'?'fan':
    weapon==='dart'||weapon==='magic'?'strike':'ring');
-  const [label,reach,cooldown]=types[kind];
-  variants[slot]=Object.freeze({kind,label,reach,cooldown,element});
+  const cast=authored||{kind,element};
+  const [label,reach,cooldown]=types[cast.kind];
+  variants[slot]=Object.freeze({...cast,label,reach,cooldown});
   cache.set(r,variants);
   return variants[slot];
  }

@@ -46,13 +46,19 @@ def run(browser):
     ev('stdDaily.openAttendance()')
     assert go.is_disabled()
     ev("""()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-     const c=collectionLab,st=c.state,leg=c.list.filter(r=>r.highGrade===8);
-     if(leg.length!==2||leg.reduce((n,r)=>n+(st.cards[r.id]||0),0)!==1||st.tokens!==220||
+     const c=collectionLab,st=c.state,leg=c.list.filter(r=>nyamUnits.grade(r)===8);
+     if(leg.length!==7||leg.reduce((n,r)=>n+(st.cards[r.id]||0),0)!==1||st.tokens!==220||
       st.mileage!==40||st.pity!==6||st.cards.riceBowl!==4||st.levels.riceBowl!==2)throw Error(JSON.stringify(st));
-     for(const key of ['me','mom','dad']){
+     const offered=new Set();
+     for(const key of ['me','mom','dad','visit']){
       const odds=c.odds(key);
-      if(odds.reduce((n,r)=>n+r.ppm,0)!==1000000||HIGH_RECIPES.some(r=>!odds.some(x=>x.id===r.id&&x.ppm>0)))throw Error(key);
+      if(odds.reduce((n,r)=>n+r.ppm,0)!==1000000)throw Error(key);
+      for(const x of odds.filter(x=>x.ppm)){
+       if(offered.has(x.id))throw Error('overlap '+x.id);
+       offered.add(x.id);
+      }
      }
+     if(HIGH_RECIPES.some(r=>!offered.has(r.id)))throw Error('missing pack');
      $('collectionOpen').click();
     }""")
     p.locator('.labNav button').nth(2).tap(timeout=4000)
@@ -74,7 +80,10 @@ def run(browser):
      close();beginGame('solo');if(modal)close();playing=false;
      const s=player;s.stageNo=10;s.levelNo=30;
      const old=[...RECIPE_POOL.filter(r=>!r.highGrade),...PANTRY,...guardians,dish('hiddenTteok')];
-     const dps=(r,g)=>attackPower({...makeUnit(r,g,0),collectionBoost:1})/baseUnitInterval(r);
+     // Test the original unscaled signature budget. The paired range test
+     // evaluates live per-weapon values with path coverage and team effects.
+     const dps=(r,g)=>{const u={...makeUnit(r,g,0),collectionBoost:1};
+      return attackPower(u)/rangeBudget(u,0)/baseUnitInterval(r)};
      const ratios=[],skills=new Set(old.map(r=>r.skill));
      if([5,6,7,8].map(g=>HIGH_RECIPES.filter(r=>r.highGrade===g).length).join()!=='6,5,3,2')throw Error('grades');
      for(const r of HIGH_RECIPES){

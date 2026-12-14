@@ -44,7 +44,7 @@ function dishArt(recipe) {
   const id = typeof recipe === 'string' ? recipe : recipe?.id;
   const secret=globalThis.highKitchen?.portrait(id);if(secret)return secret;
   if (/^raw\d+$/.test(id)) return typeof ingredientArt==='function'?ingredientArt(Number(id.slice(3))):piece(Number(id.slice(3)));
-  const g=guardians.findIndex(x=>x.id===id);
+  const g=globalThis.nyamUnits?.byId[id]?.art?.row??guardians.findIndex(x=>x.id===id);
   if(g>=0)return '<span class="piece guardianPreview" aria-hidden="true" style="display:inline-block;vertical-align:middle;background-image:url(guardian-actions.webp);background-repeat:no-repeat;background-size:200% 400%;background-position:0% '+(g*100/3)+'%"></span>';
   const frame = dishFrames.get(id);
   if (frame === undefined) {const r=typeof recipe==='object'?recipe:(typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(id))||(typeof PANTRY!=='undefined'&&PANTRY.find(x=>x.id===id));return recipeIngredientPreview(r);}
