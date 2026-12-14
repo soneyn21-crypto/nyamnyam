@@ -150,13 +150,13 @@ function dropFood(i){
 function clearFood(){for(const i of foodShotsLive.keys())dropFood(i)}
 function aimFood(s,i,u,ticks){
  const bossFirst=dish(u.id).role==='보스';
- const [cx,cy]=unitCenter(i),r2=unitRange(u)**2+1e-8;
+ const reach=rangeBox(i,unitRange(u));
  let best=null;
  for(const e of s.enemies){
   if(e.hp<=0)continue;
   const d=e.d+ticks*.1*E[e.type].speed*(s.time+.1<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);
   const [x,y]=pos(d);
-  if(cellDistanceSq(x-cx,y-cy)>r2)continue;
+  if(!reach.contains(x,y))continue;
   const boss=bossFirst&&e.type==='boss';
   if(!best||(boss!==best.boss?boss:d>best.d))best={enemy:e,boss,d,x,y};
  }

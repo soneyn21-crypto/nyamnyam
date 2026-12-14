@@ -343,12 +343,11 @@
   a.onfinish=a.oncancel=entry.dispose;
  }
  function pickTarget(s,i,u){
-  const [cx,cy]=unitCenter(i),range=unitRange(u)**2+1e-8;
+  const reach=rangeBox(i,unitRange(u));
   let best=null;const boss=dish(u.id).role==='보스',elite=boss&&turnBattle(s);
   for(const e of s.enemies){
    if(!(e.hp>0))continue;
-   const [ex,ey]=pos(e.d);
-   if(cellDistanceSq(cx-ex,cy-ey)>range)continue;
+   if(!reach.onPath(e.d))continue;
    if(!best){best=e;continue}
    if(boss&&(best.type==='boss')!==(e.type==='boss')){if(e.type==='boss')best=e;continue}
    if(elite&&(best.type==='armor')!==(e.type==='armor')){if(e.type==='armor')best=e;continue}

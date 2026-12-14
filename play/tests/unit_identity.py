@@ -35,9 +35,9 @@ with sync_playwright() as pw:
       const forms=[];
       for(const grade of [1,3,5,6,7,8]){
        const current=makeUnit(r,grade,0),reach=unitRange(current),fx=unitFx.profile(r.id,grade);
-       const expected=/^(fist|blunt|claw|sword|twin|charge)$/.test(fx.kind)?[1,1.5]:
-         /^(food|spear|gust|frost|breath)$/.test(fx.kind)?[2,2.5]:[3,4];
-       if(!fx.art||reach<expected[0]||reach>expected[1])throw Error([r.id,grade,fx.kind,reach]);
+       const expected=/^(fist|blunt|claw|sword|twin|charge)$/.test(fx.kind)?1:
+         /^(food|spear|gust|frost|breath)$/.test(fx.kind)?2:3;
+       if(!fx.art||reach!==expected)throw Error([r.id,grade,fx.kind,reach]);
        if(fx.kind==='cannon'&&!p.targets)throw Error('cannon area '+r.id);
        const corrected=dps*unitIdentity.factor(reach)/unitIdentity.factor(p.range);
        if(grade>=(r.highGrade||1)&&Math.abs(corrected/(raw?30:52)-1)>.12)throw Error([r.id,grade,corrected]);

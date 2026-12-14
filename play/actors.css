@@ -19,7 +19,7 @@ body .layout .kitchen .recipe .summonGrade.advanced{color:#154e89}
 body #field #grid{inset:18% 16%!important;gap:0!important;z-index:1}
 #unitRangeLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
 #unitRangeLayer[hidden],#rareArrival[hidden]{display:none!important}
-#unitRangeCircle{fill:#85d8c326;stroke:#fff0ad;stroke-width:.52;stroke-dasharray:1.5 1}
+
 #field #grid .cell .food{overflow:visible}
 #field #grid .cell .food .piece{scale:1.06}
 #field #grid .cell:is([data-arrival-tier="rare"],[data-arrival-tier="guardian"],[data-arrival-tier="gold"],[data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food .piece{scale:1.10}
@@ -39,3 +39,33 @@ body #field #grid{inset:18% 16%!important;gap:0!important;z-index:1}
 #chefBar{display:flex;gap:5px;align-items:center;justify-content:space-between;background:#f9e5b3;padding:3px 7px;border-radius:7px}#chefBar[hidden]{display:none}#chefCast{min-height:36px;background:#176651;color:#fff4dc}.chefImpact{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);color:#ffcb43;text-shadow:0 0 4px #fff;font-size:24px;animation:chefFade .24s forwards}.chefImpact.ice{color:#82e6ff}.chefImpact.storm{color:#f7ed54}@keyframes chefFade{to{opacity:0;transform:translate(-50%,-60%) scale(1.4)}}
 
 .recipeArtTrial{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:none}.recipeArtTrial small{font-size:8px;color:#513e2a;background:#fff6d6;padding:1px 3px;border-radius:3px}#guestSessionNote[data-recipe-lab=true]::after{content:' · 확장 요리 시험 · 전투 저장 없음';color:#ffe59b}
+
+/* The board, its path and the stat chips share one reach palette. */
+:is(.rangeToken,#unitRangeLayer)[data-reach="1"]{--tone:#d14d43;--ink:#fff}
+:is(.rangeToken,#unitRangeLayer)[data-reach="2"]{--tone:#f4c449;--ink:#402609}
+:is(.rangeToken,#unitRangeLayer)[data-reach="3"]{--tone:#367dd4;--ink:#fff}
+#rangeArea{fill:var(--tone);fill-opacity:.22;stroke:var(--tone);stroke-width:2.5;vector-effect:non-scaling-stroke}
+#rangeLines{fill:none;stroke:var(--tone);stroke-opacity:.63;stroke-width:1;vector-effect:non-scaling-stroke}
+svg.rangeToken{
+ display:inline-block;vertical-align:middle;width:1.2em;height:1.2em;
+ border-radius:50%;box-sizing:border-box;padding:1px;background:var(--tone);
+ color:var(--ink);pointer-events:none;box-shadow:0 0 0 1px #372617a8;
+}
+@layer nyamScreen {
+ html body #field #grid .cell>svg.rangeToken,
+ html body #collectionLab .cardTiles .recipeCard>svg.rangeToken{
+  position:absolute!important;z-index:6;inset:auto 0 0 auto!important;
+  width:clamp(12px,31cqh,21px)!important;height:clamp(12px,31cqh,21px)!important;
+ }
+ html body #collectionLab .cardTiles .recipeCard>svg.rangeToken{
+  inset:36% 4px auto auto!important;width:17px!important;height:17px!important;
+ }
+ html body .wrap .layout #field #grid .cell .unitbonus{
+  left:0!important;right:auto!important;top:auto!important;bottom:0!important;
+  font-size:clamp(8px,14cqw,11px)!important;padding-inline:1px!important;
+  transform-origin:bottom left;
+ }
+ @media(max-width:700px){
+  html body .wrap .layout #field #grid .cell .unitbonus{transform:scaleX(.61)!important}
+ }
+}
