@@ -41,7 +41,7 @@
 
  // 말풍선·조명
  const layer=document.createElement('div');layer.className='coachLayer';layer.hidden=true;
- layer.innerHTML='<i class="coachHole"></i><i class="coachRing"></i><div class="coachBubble"><small></small><p class="coachDid"></p><p class="coachWhy"></p><p class="coachMain"></p><p class="coachSub"></p><b class="coachArrow" aria-hidden="true"></b></div>';
+ layer.innerHTML='<i class="coachHole"></i><i class="coachRing"></i><div class="coachBubble"><small></small><p class="coachMain"></p><b class="coachArrow" aria-hidden="true"></b></div>';
  document.body.append(layer);
  // 안내 층은 '맨 위 층(popover)'에 올려서 상점·영웅 같은 창 위에도 보이게 한다
  const canPop=typeof layer.showPopover==='function';if(canPop)layer.setAttribute('popover','manual');
@@ -110,11 +110,11 @@
  }
  function tick(){
   if(touring)return;
-  const active=typeof tutorialActive!=='undefined'&&tutorialActive&&$('homeScreen').hidden;
+  const active=tutorialActive&&$('homeScreen').hidden;
   if(prep&&prep!==player)prep=null;
   if(!active&&!prep){if(!layer.hidden)setVis(false);return}
   const blocked=busy();
-  if(active)$('tutorialGuide').hidden=!!blocked||ended;
+  if(active&&$('tutorialGuide').hidden!==(!!blocked||ended))$('tutorialGuide').hidden=!!blocked||ended;
   const t=!blocked&&$('homeScreen').hidden&&actionable();
   const r=visibleRect(t);
   if(!r){if(!layer.hidden)setVis(false);return}
@@ -140,30 +140,18 @@
   requestAnimationFrame(track);
   if(typeof tutorialActive==='undefined')return;
   tick();
-  if(tutorialActive&&practiceMoved&&!ended&&!modal&&observed!==player&&!busy()){
+  if(tutorialActive&&$('homeScreen').hidden&&practiceMoved&&!ended&&!modal&&observed!==player&&!busy()){
    observed=player;
    tour([[()=>document.querySelector('#grid'),'이동 완료','요리몬이 자동으로 공격해요.']],'전투 체험',null,false);
   }
  }
  requestAnimationFrame(track);
- // 튜토리얼을 시작할 때마다(다시 보기 포함) 게임 소개 카드부터 — 건너뛰기 가능
- let introShown=false,wasPractice=false;
- let introAt=-1e9;// 같은 시작 동작에서 두 번 튀는 클릭은 무시
- document.addEventListener('click',e=>{if(e.target.closest?.('#tutorialStart'))setTimeout(()=>{try{if(tutorialActive&&(tutorialStep|0)===0&&performance.now()-introAt>2000&&!document.querySelector('dialog.coachIntro[open]'))introShown=false}catch{}},50)});
- setInterval(()=>{
-  let on=false;try{on=!!tutorialActive}catch{}
-  if(!on){wasPractice=false;introShown=false;return}
-  if(!document.body.dataset.practice)return;
-  if(!wasPractice){wasPractice=true;introShown=false}
-  if(introShown)return;
-  let step=0;try{step=tutorialStep|0}catch{}
-  if(step>0||(navigator.webdriver&&!window.stdIntroInTest)){introShown=true;return}
-  const home=document.getElementById('homeScreen');
-  if((home&&!home.hidden)||document.querySelector('dialog[open]'))return;// 전장이 보이고 다른 창이 없을 때
-  introShown=true;introAt=performance.now();intro();
- },300);
+ // 처음 시작하거나 다시 볼 때, 첫 버튼을 누르기 전에 소개한다.
+ window.stdPracticeIntro=()=>{
+  if((!navigator.webdriver||window.stdIntroInTest)&&!document.querySelector('.coachIntro[open]'))intro();
+ };
 
- // 따라 하기를 마친 뒤 첫 실전에서 편리한 기능 둘러보기 (한 번만, [다음]으로 넘김)
+ // 첫 실전의 설명은 어느 곳을 눌러도 넘어간다.
  const TOUR='nyamnyam.play.tour.v1';
  const STOPS=[
   ['#speed','빠르게 보기','배속 버튼으로 1배속과 2배속을 바꿔요.'],
@@ -173,7 +161,7 @@
   ['#matchMenu','전투 설정','소리와 자동 재료 받기를 설정해요.']
  ];
  function tour(list=STOPS,label='편리한 기능',doneKey=TOUR,pause=true){
-  if(touring||busy())return false;
+  if(touring||busy()||document.querySelector('.stdHelper:not([hidden])'))return false;
   const stops=list.filter(([q])=>{
    const el=typeof q==='string'?document.querySelector(q):q();
    return el?.getClientRects().length;
@@ -201,7 +189,7 @@
    if(done&&doneKey)try{localStorage.setItem(doneKey,'done')}catch{}
   };
   const watch=setInterval(()=>{
-   if(busy()||host!==document.querySelector('dialog[open]')||overlay===$('overlay').hidden||
+   if(busy()||!layer.isConnected||host!==document.querySelector('dialog[open]')||overlay===$('overlay').hidden||
       (!doneKey&&(!tutorialActive||ended)))end(false);
   },80);
   layer.onclick=e=>{e.stopPropagation();if(++i<stops.length)show();else end(true)};

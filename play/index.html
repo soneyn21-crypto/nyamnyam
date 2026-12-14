@@ -4889,7 +4889,7 @@ function beginGame(nextMode,triple=defaultTriple,fromPractice=false,confirmed=0)
   render();
   if(nextMode==='solo'&&!RECIPE_LAB)worldJourney.introSlides(player);
 }
-$('tutorialStart').onclick=(e,ok)=>{if(!ok&&sessionStarted&&!ended){kitConfirm('현재 전투를 종료하고 연습할까요?',{title:'연습하기',ok:'연습 시작'}).then(y=>{if(y)$('tutorialStart').onclick(null,true)});return}if($('settingsSheet').open)$('settingsSheet').close();if($('startSheet').open)$('startSheet').close();tutorialActive=true;economy='kill';mode='solo';sharedTriple=false;reset();sessionStarted=true;$('homeScreen').hidden=true;render()};$('tutorialExit').onclick=()=>{if(!tutorialActive)return;dialog('연습 종료','<p>연습 중인 전투는 저장하지 않습니다.</p>',[['로비',()=>{tutorialActive=false;ended=true;close();showHome()},'primary'],['계속 연습',close]])};$('homeButton').onclick=showHome;
+$('tutorialStart').onclick=(e,ok)=>{if(!ok&&sessionStarted&&!ended){kitConfirm('현재 전투를 종료하고 연습할까요?',{title:'연습하기',ok:'연습 시작'}).then(y=>{if(y)$('tutorialStart').onclick(null,true)});return}if($('settingsSheet').open)$('settingsSheet').close();if($('startSheet').open)$('startSheet').close();tutorialActive=true;economy='kill';mode='solo';sharedTriple=false;reset();sessionStarted=true;$('homeScreen').hidden=true;render();window.stdPracticeIntro?.()};$('tutorialExit').onclick=()=>{if(!tutorialActive)return;dialog('연습 종료','<p>연습 중인 전투는 저장하지 않습니다.</p>',[['로비',()=>{tutorialActive=false;ended=true;close();showHome()},'primary'],['계속 연습',close]])};$('homeButton').onclick=showHome;
 $('resumeGame').onclick=()=>{if(!sessionStarted||ended)return;clearBattleClock();$('homeScreen').hidden=true;render();if(player.offer||player.jokerQueue?.length)maybeJoker()};
 $('soloStart').onclick=()=>beginGame('solo');
 $('aiStart').onclick=()=>beginGame('ai');

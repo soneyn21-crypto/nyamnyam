@@ -92,6 +92,22 @@ def run(browser, url, base, w, h):
         assert not p.is_visible('.coachRing')
         shot(f'intro{i+1}')
         p.tap('.coachIntro h3')
+    # A moving button must be followed, a covered/offscreen one must lose both marks.
+    draw = p.locator('#quickDraw')
+    def aligned():
+        p.wait_for_function(f'el=>({MATCH})(el)', arg=draw.element_handle())
+    aligned()
+    draw.evaluate("el=>el.style.translate='0 -12px'")
+    aligned()
+    draw.evaluate("el=>el.style.translate='200vw 0'")
+    p.wait_for_selector('.coachRing', state='hidden')
+    assert not p.is_visible('.coachHole')
+    draw.evaluate("el=>el.style.removeProperty('translate')")
+    aligned()
+    p.evaluate("document.body.insertAdjacentHTML('beforeend','<div id=cover style=position:fixed;inset:0;z-index:999999;background:black></div>')")
+    p.wait_for_selector('.coachRing', state='hidden')
+    assert not p.is_visible('.coachHole')
+    p.evaluate("document.querySelector('#cover').remove()")
     tap('draw', '#quickDraw', 0)
     dish = 'omelet' if w == 1280 else 'eggRice'
     recipe = f'#recipes [data-dish="{dish}"]'
@@ -117,9 +133,11 @@ def run(browser, url, base, w, h):
     tap('material', '#dialog .exchangeChoice:has(.exHead:text("당근"))', 8)
     tap('cook', '#recipes .recipe:not(:disabled)', 9)
     tap('joker', '#dialog [data-joker-tier]', 10)
-    tap('unit', '#grid [data-practice-target]', 11)
+    source = p.evaluate('player.board.findIndex(Boolean)') + 1
+    tap('unit', f'#grid .cell:nth-child({source})', 11)
     assert p.evaluate('selected>=0')
-    tap('move', '#grid [data-practice-target]', 11)
+    dest = p.evaluate('player.board.findIndex((u,i)=>!u&&inUnitRange(i,player.board[selected],{d:0}))') + 1
+    tap('move', f'#grid .cell:nth-child({dest})', 11)
     p.wait_for_selector('.coachLayer.tour')
     assert p.evaluate('practiceMoved') and not p.is_visible('.coachRing')
     shot('moved')

@@ -16,6 +16,10 @@ const iosSafari=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform
 const iosGuide=iosSafari&&/Version\/.*Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
 const installSeen='nyamnyam.play.installPrompt.v1';
 let offered=false;
+function recentlyOffered(){
+ try{return Date.now()-Number(localStorage.getItem(installSeen))<86400000}catch{return false}
+}
+if(recentlyOffered())lobbyInstall.classList.add('pending');
 function firstVisit(kind){
  const install=kind==='install',ios=kind==='ios';
  welcomeCard.dataset.view=kind;
@@ -45,9 +49,7 @@ function offerFirstVisit(){
  // Give the lobby a paint and Chrome a chance to deliver beforeinstallprompt.
  setTimeout(()=>{
   if(sessionStarted||tutorialDone||document.getElementById('playMenu').hidden||document.querySelector('dialog[open]')){offered=false;return}
-  let recent=false;
-  try{recent=Date.now()-Number(localStorage.getItem(installSeen))<86400000}catch{}
-  if(recent)lobbyInstall.classList.add('pending');
+  const recent=recentlyOffered();
   if(!installedApp()&&!recent&&(installRequest||iosGuide)){
    try{localStorage.setItem(installSeen,String(Date.now()))}catch{}
    firstVisit('install');
