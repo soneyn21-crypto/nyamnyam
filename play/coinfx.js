@@ -11,9 +11,7 @@
  @media (prefers-reduced-motion:reduce){.cfxCoin{display:none}}`;document.head.append(css);
  let last=null,owner=null,sndAt=0,acc=0,accT=0;
  const allowed=()=>{try{return typeof audioAllowed!=='function'||audioAllowed()}catch{return true}};
- // 12/14 09:23 대표 '챠라랑 경박한 소리 쓰지 마': 전투 중엔 동전 소리를 1.5초에 한 번·큰 획득만, 처치 콤보 상승음 제거
- function fighting(){try{return document.body.dataset.turn==='fight'||(typeof playing!=='undefined'&&playing&&player?.status==='live'&&document.body.dataset.turn!=='prep')}catch{return false}}
- function clink(n){const now=performance.now();if(fighting()&&(n<30||now-sndAt<1500))return;if(now-sndAt<110||!allowed())return;sndAt=now;
+ function clink(n){const now=performance.now();if(now-sndAt<110||!allowed())return;sndAt=now;
   window.combatAudio?.play(n>=5?'coin-get':'coin-collect')}
  function burst(delta){
   const hud=document.getElementById('coins');if(!hud)return;const r=hud.getBoundingClientRect();if(!r.width)return;
@@ -44,7 +42,7 @@
   const now=performance.now();
   if(comboOwner!==s||now>until)total=0;
   comboOwner=s;until=now+1100;total+=n;
-  
+  if(now-lastSound>100&&allowed()){lastSound=now;chime(530+Math.min(total,30)*12,.06,1,980)}
   if(total<2)return;
   if(!badge){
    badge=document.createElement('b');
