@@ -509,3 +509,12 @@ body #heroPanel .heroEquipGrid button:is(:nth-child(1),:nth-child(3),:nth-child(
  body #heroPanel .heroLayout>nav button,body #heroPanel .heroEquipGrid button{border-image:none;border-color:ButtonText}
  body #heroPanel .heroEquipGrid button:is(:nth-child(1),:nth-child(3),:nth-child(6)) .wardrobeIcon svg{visibility:visible}
 }
+
+#firstVisit{box-sizing:border-box;width:min(92vw,390px);max-height:94dvh;padding:20px;border:3px solid #c08a46;border-radius:22px;background:#fff6db;color:#513220;text-align:center;font:16px/1.4 Kitchen,sans-serif;box-shadow:0 8px 0 #73442d}
+#firstVisit::backdrop{background:#1f141061}
+#firstVisit h2{margin:0;font-size:24px}
+#firstVisit p{font-size:clamp(13px,3.6vw,16px);margin:14px 0}
+#firstVisit button{display:block;width:100%;min-height:42px;border:none;background:transparent;color:#644433;font:inherit}
+#firstVisit .visitGo{border-radius:14px;background:#23684f;color:#fff9dc;font-size:22px;min-height:54px;box-shadow:0 4px #133e31;margin-bottom:8px}
+body #homeScreen #playMenu .lobTools #lobbyInstall[hidden]{display:none!important}
+#lobbyInstall.pending:after{content:"";position:absolute;top:0;right:0;width:9px;height:9px;background:#eb3636;border:1px solid white;border-radius:50%}
