@@ -29,7 +29,7 @@
   azureDragon:['같은 종류 여섯',6,0],scarletPearl:['체력 25~75%인 적 둘',2,.7]
  };
  // 12/14 원화 도착분은 이름·그림 공개(Arena 원화 → evo-hq-r08-<id>.webp)
- const REVEALED={thermidor:'랍스터 테르미도르',pekingDuck:'북경오리',blackRisotto:'흑트러플 리소토',wagyu:'와규 스테이크',blini:'캐비어 블리니',bouillabaisse:'부야베스',bisqueRamen:'랍스터 비스크 라멘',imperialSoup:'불도장',lambCrown:'허브 램 크라운',goldCrab:'황금 게찜',porcini:'포르치니 커리',tunaRose:'참치 장미 사시미',foieOpera:'푸아그라 오페라'};
+ const REVEALED={thermidor:'랍스터 테르미도르',pekingDuck:'북경오리',blackRisotto:'흑트러플 리소토',wagyu:'와규 스테이크',blini:'캐비어 블리니',bouillabaisse:'부야베스',bisqueRamen:'랍스터 비스크 라멘',imperialSoup:'불도장',lambCrown:'허브 램 크라운',goldCrab:'황금 게찜',porcini:'포르치니 커리',tunaRose:'참치 장미 사시미',foieOpera:'푸아그라 오페라',abaloneMoon:'달빛 전복',azureDragon:'청룡 해물연회'};
  const recipes=rows.map(([id,highGrade,key,hand,role,skillName,period,select],i)=>({
   id,highGrade,key,hand,role,skillName,period,select,pattern:patterns[id],skill:'haute_'+id,
   name:REVEALED[id]||((highGrade===8?'전설 ':'')+'★'+highGrade+' · ??? 미공개 '+String(i+1).padStart(2,'0')),
