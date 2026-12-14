@@ -1625,7 +1625,7 @@ const JOKERS=[
 {id:'panic',title:'🥄 긴급 일제공격',desc:'일반 적 최대 8마리 현재 체력 −25%'},
 {id:'burst',title:'🔥 화덕 과열',desc:'피해 +32%'},
 {id:'riskCoin',economy:'kill',title:'💰 긴급 자금',desc:'최대 14코인 · 피해 −5%'},
- {"id":"prepKit","title":"✦ 예비 양념","desc":"최대 4코인 · 다시 돌리기 최대 600G 할인","tier":1,"art":3},
+ {"id":"prepKit","title":"✦ 예비 양념","desc":"최대 4코인 · 다음 다시 돌리기 최대 600G 할인","tier":1,"art":3},
  {"id":"marketNote","title":"✦ 시장 전표","desc":"최대 3코인 · 일반 교환권","tier":1,"art":4},
  {"id":"coldMist","title":"✦ 서리 안개","desc":"감속 · 최대 4코인","tier":0,"art":7},
  {"id":"basketAid","title":"✦ 장바구니 지원","desc":"패 한도 +1 · 최대 3코인","tier":2,"art":5},
@@ -1633,7 +1633,7 @@ const JOKERS=[
  {"id":"knifeReady","title":"✦ 칼날 정비","desc":"공격 대기가 긴 3마리 대기 초기화 · 최대 4코인","tier":0,"art":6},
  {"id":"slowFront","title":"✦ 선두 저지","desc":"일반 적 최대 4마리 현재 체력 −15% · 전체 감속","tier":0,"art":7},
  {"id":"hunterNote","title":"✦ 이자 저금통","desc":"즉시 최대 3코인 · 웨이브마다 잔액의 25% 이자 (최대 800G, 100G 단위 내림)","tier":1,"art":2},
- {"id":"doublePermit","title":"✦ 쌍둥이 교환증","desc":"최대 5코인 · 다시 돌리기 최대 600G 할인 · 고급 교환권","tier":2,"art":4},
+ {"id":"doublePermit","title":"✦ 쌍둥이 교환증","desc":"최대 5코인 · 다음 다시 돌리기 최대 600G 할인 · 고급 교환권","tier":2,"art":4},
  {"id":"steadyFire","title":"✦ 안정된 화덕","desc":"피해 +24%","tier":2,"art":10},
  {"id":"coldMarket","title":"✦ 겨울 시장","desc":"감속 · 최대 10코인","tier":2,"art":7},
  {"id":"cookingRelay","title":"✦ 조리 릴레이","desc":"다음 합성 공격 +20% · 다음 패 무료","tier":2,"art":6},
@@ -2336,7 +2336,7 @@ function openLokiForge(){
  if(!choices.size)return;
  const rows=options(owner).filter(r=>choices.has(r.id)).map(r=>[foodMonsterName(r.id,4)+' · ★4',()=>{if(player!==owner)return;close();cookSelected(r.id,true)}]);
  rows.push(['취소',close]);
- dialog('로키 · 등급 +1','<p>★4로 소환할 카드를 골라요. 조커 교체 기회도 써요.</p>',rows);
+ dialog('로키 · 등급 +1','<p>★4로 소환할 카드를 골라요. 조커 교체는 쓸 수 없어요.</p>',rows);
 }
 function chefPassive(s,u,e){const c=s.chef;if(!c)return targetVulnerability(s,e);return (c.id==='anubis'&&e.type==='boss'&&e.hp<=e.max*.35?1.18:1)* (c.id==='fire'&&e.type==='boss'||c.id==='ice'&&e.slow>0||c.id==='team'&&u.grade<=2?1.08:1)*(s.time<c.boostUntil?1.15:1)*targetVulnerability(s,e)*strategyPowerFactor(s,u)}
 function chefInterval(s){return s.chef?.id==='storm'?.97:1}
@@ -3408,41 +3408,41 @@ function layoutJokerOffers(root,count){
 }
 const JOKER_KEYWORDS=Object.freeze({
  "wild": "재료 1개 교체",
- "gold": "다음 족보 보너스 ×2",
+ "gold": "다음 족보|보너스 ×2",
  "coins": "즉시 최대 8코인",
- "reroll": "다시 돌리기·일반 교환 반값",
- "exchange": "중급까지 무료 교환",
+ "reroll": "다시 돌리기|일반 교환 반값",
+ "exchange": "중급까지|무료 교환",
  "roll": "다음 패 1회 무료",
- "merge": "다음 합성 공격 +20%",
- "freeze": "적 감속 · 최대 6코인",
+ "merge": "다음 합성|공격 +20%",
+ "freeze": "적 감속|최대 6코인",
  "double": "피해 +10%|처치 보상 ×2|상한 1,200G",
  "send": "일반 적 최대 2마리|상대에게 전송",
  "cheer": "배치한 요리몬|공격 +5%",
- "exchangeHigh": "고급까지 무료 교환",
- "exchangePremium": "피해 +25%|모든 등급 무료 교환|최대 10코인",
- "bounty": "일반 적 처치 +100G|최대 1,200G",
+ "exchangeHigh": "고급까지|무료 교환",
+ "exchangePremium": "피해 +25%|전 등급 교환권|최대 10코인",
+ "bounty": "일반 적 +100G|한도 1,200G",
  "extraDraw": "이번 웨이브|패 한도 +1",
- "extraReroll": "다시 돌리기 +1회|패 한도 +1",
- "reserve": "지금 최대 3코인|다음 웨이브 +1,000G|패 한도 +1",
- "panic": "일반 적 최대 8마리|체력 −25%",
+ "extraReroll": "다시 돌리기 +1|패 한도 +1",
+ "reserve": "지금 최대 3코인|다음 웨이브|+1,000G|패 한도 +1",
+ "panic": "일반 적 최대 8|현재 체력 −25%",
  "burst": "피해 +32%",
  "riskCoin": "최대 14코인|피해 −5%",
- "prepKit": "최대 4코인|다시 돌리기 최대 600G 할인",
+ "prepKit": "최대 4코인|다시 돌리기|최대 600G 할인",
  "marketNote": "최대 3코인|일반 교환권",
- "coldMist": "감속 · 최대 4코인",
+ "coldMist": "적 감속|최대 4코인",
  "basketAid": "패 한도 +1|최대 3코인",
  "quickOrder": "다음 패 무료|최대 6코인",
- "knifeReady": "3마리 대기 초기화|최대 4코인",
- "slowFront": "일반 적 최대 4마리|체력 −15% · 감속",
+ "knifeReady": "최대 3마리|공격 대기 초기화|최대 4코인",
+ "slowFront": "일반 적 최대 4|현재 체력 −15%|전체 감속",
  "hunterNote": "최대 3코인|이자 25%|최대 800G",
- "doublePermit": "최대 5코인|다시 돌리기 최대 600G 할인|고급 교환권",
+ "doublePermit": "최대 5코인|다시 돌리기|최대 600G 할인|고급 교환권",
  "steadyFire": "피해 +24%",
- "coldMarket": "감속 · 최대 10코인",
- "cookingRelay": "다음 합성 공격 +20%|다음 패 무료",
- "deepFrost": "감속 · 피해 +12%|최대 14코인",
- "forgeOverture": "감속 · 피해 +20%",
- "royalFeast": "감속 · 피해 +30%|최대 12코인|공격 대기 초기화",
- "goldenTable": "피해 +20%|다음 족보 보너스 ×2|다음 패 무료|최대 20코인"
+ "coldMarket": "적 감속|최대 10코인",
+ "cookingRelay": "다음 합성|공격 +20%|다음 패 무료",
+ "deepFrost": "적 감속|피해 +12%|최대 14코인",
+ "forgeOverture": "적 감속|피해 +20%",
+ "royalFeast": "적 감속|피해 +30%|최대 12코인|공격 대기 초기화",
+ "goldenTable": "피해 +20%|족보 보너스 ×2|다음 패 무료|최대 20코인"
 });
 function jokerFloat(text,x,y,ms=900){
  const node=document.createElement('strong');
@@ -3474,8 +3474,8 @@ function paintJokerEffects(s){
  tag(s.saleEnd,'⇄ 반값');
  tag(s.interestEnd,'◎ 이자');
  tag(s.huntEnd||s.rewardEnd,'⊙ '+(s.killGold||0)*100+'/1200G');
- if(s.reserve)tags.push('▤ +1,000G 다음 웨이브');
- if(s.board.some(u=>u?.jokerBonus))tags.push('✦ 이번 판 강화');
+ if(s.reserve)tags.push('다음 웨이브 +1,000G · 패 한도 +1');
+ if(s.board.some(u=>u?.jokerBonus||u?.cheer>1))tags.push('✦ 이번 판 강화');
  const text=tags.join('  ·  ');
  if(hud.textContent!==text){hud.textContent=text;hud.title=text}
 }
@@ -3489,7 +3489,8 @@ function maybeJoker(){if(modal||ended||!player||player.status!=='live')return;le
    close();maybeJoker();return;
   }
   const actualCoin=JOKER_CATALOG[j.id].effectParams.coins?player.coins-coinsBefore:null;
-  const receipt=actualCoin===null?title+' 적용 · '+j.desc:title+' · 실제 획득 '+actualCoin+'코인'+(actualCoin===0?' (보유 상한)':'')+(j.id==='coins'?'':' · '+j.desc);
+  const applied=actualCoin===null?j.desc:j.desc.replace(/최대 \d+코인/,actualCoin?'+'+actualCoin+'코인':'골드 상한');
+  const receipt=title+' · '+applied;
   const coinText='획득 '+actualCoin+'코인'+(actualCoin===0?' · 상한':'')+(j.id==='riskCoin'?' · 피해 −5%':'');
   jokerNotice={text:actualCoin===null?title+' 적용':coinText,until:performance.now()+(actualCoin===null?1550:2200)};
   close();
@@ -3497,7 +3498,7 @@ function maybeJoker(){if(modal||ended||!player||player.status!=='live')return;le
   eventAccent($('jokerstatus'),[{filter:'brightness(1.4)',boxShadow:'0 0 8px #ffbd3d'},{filter:'none',boxShadow:'none'}],470);
   $('cookreceipt').textContent=receipt;
   showArrival();
-  chime(JOKER_CATALOG[j.id].selectHz,.32,12,[660,784,988,1175,1568][jokerTier(j)]||988);battleMoment(JOKER_TIER_LABEL[jokerTier(j)]+' 조커 획득!',title+' · '+j.desc);maybeJoker();
+  chime(JOKER_CATALOG[j.id].selectHz,.32,12,[660,784,988,1175,1568][jokerTier(j)]||988);battleMoment(JOKER_TIER_LABEL[jokerTier(j)]+' 조커 획득!',title+' · '+applied);maybeJoker();
  }];
 });
 dialog(offer.event?.label?'조커 선택 · '+offer.event.label:'조커 선택','<p class="jokerIntro">조커 한 장을 골라요.</p>',choices);$('dialog').classList.remove('stdGuard');$('dialog').classList.add('jokerchoice');layoutJokerOffers($('dialog'),choices.length);const root=$('dialog'),cards=Array.from(root.querySelectorAll('.options button')),epoch=dialogEpoch,owner=player;
@@ -3511,21 +3512,21 @@ cards.forEach((card,i)=>{
  const info=JOKER_CATALOG[offer.choices[i].id],tier=info.tier;card.dataset.jokerId=info.id;attachTarotArt(card,info);card.dataset.jokerTier=String(tier);card.disabled=true;card.setAttribute('aria-pressed','false');
  const waves=info.duration?jokerEnd(player,info)-jokerRound(player)+1:0;
  const prefix=waves&&turnBattle(player)?'전투 종료까지':waves?(waves===1?'이번 웨이브':waves+'웨이브'):'';
- const detail=(prefix?prefix+' · ':'')+info.desc.replace(/(\d[\d,]*)G(?![\dA-Za-z])/g,'$1 골드');
+ const detail=(prefix?prefix+' · ':'')+info.desc.replace(/(\d+)코인/g,(_,n)=>(n*100).toLocaleString('ko-KR')+' 골드').replace(/(\d[\d,]*)G(?![\dA-Za-z])/g,'$1 골드');
  if(info.effectParams.coins){
   const amount=Math.max(0,Math.min(info.effectParams.coins,player.coins===undefined?info.effectParams.coins:999-player.coins));
   const summary=card.querySelector('.jokerKeyword');
-  summary.textContent=summary.textContent.replace(/최대 [\d,]+(?:코인|G)/,'+'+amount+'코인');
+  summary.textContent=summary.textContent.replace(/최대 \d+코인/,'+'+(amount*100).toLocaleString('ko-KR')+'G');
  }
  const keyword=card.querySelector('.jokerKeyword');
  const lines=keyword.textContent.split('|');
- if(prefix)lines.unshift(prefix);
+
  keyword.replaceChildren(...lines.map(line=>{
   const span=document.createElement('span');
   span.textContent=line;return span;
  }));
  card.title=detail;
- card.setAttribute('aria-description',detail);window.itemMark?.(card,'once','이번 판');
+ card.setAttribute('aria-description',detail);window.itemMark?.(card,'once',prefix||'이번 판');
  card.removeAttribute('aria-pressed');
  const preview=()=>{if(valid()&&armed&&!committed)intro.textContent=detail};
  card.onfocus=card.onpointerenter=preview;
@@ -3536,12 +3537,12 @@ cards.forEach((card,i)=>{
   commits[i]?.call(card);
  };
 });
-const unlock=()=>{if(!valid())return;armed=true;cards.forEach(card=>card.disabled=false);intro.textContent=cards.length===4?'로키 덕분에 4장 중 한 장을 골라요.':'조커 한 장을 골라요.'};
+const unlock=()=>{if(!valid())return;armed=true;cards.forEach(card=>card.disabled=false);intro.textContent=cards.length===4?'로키 · 4장 중 한 장을 골라요.':'조커 한 장을 골라요.'};
 if(still||!window.stdJokerFx)unlock();else window.stdJokerFx(cards,unlock);
 const utility=document.createElement('div');utility.className='jokerUtilitiesR07';root.append(utility);
 if(player.chef?.id==='loki'&&!player.chef.lokiUsed){
  const button=document.createElement('button');button.type='button';
- button.textContent='✦ 조커 교체';button.title='등급 상승과 조커 교체 중 하나만 판당 1회';button.setAttribute('aria-label',button.title);button.className='jokerUtilityR07';
+ button.textContent='로키 · 조커 교체';button.title='등급 상승과 조커 교체 중 하나만 판당 1회';button.setAttribute('aria-label',button.title);button.className='jokerUtilityR07';
  button.disabled=alternatives(player,offer).length<jokerOfferCount(player);
  const epoch=dialogEpoch,owner=player;
  button.onclick=()=>{if(!modal||dialogEpoch!==epoch||player!==owner||owner.offer!==offer)return;if(lokiRefresh(owner,offer)){close();maybeJoker()}};
@@ -3901,7 +3902,7 @@ function bindResultSave(panel,owner){
 function finish(){
  if(tutorialActive&&!ended&&tutorialStep===11&&player.time>=12){
  const firstBattle=!tutorialDone&&!RECIPE_LAB&&chosenWorld()===1&&chosenLevel()===1;
- if(!tutorialDone&&!firstGuidePhase)setFirstGuidePhase('shop');finishTutorial();ended=true;cancelUnitDrag();clearRareArrival();dialog('연습 끝! 정말 잘했어요','<div class="tutDone"><p class="tdLead">기본은 다 배웠어요! 배운 걸 정리해 볼까요?</p><ol class="tdList"><li><b>소환</b> 소환 후 골드로 다음 패를 자동 구매해요.</li><li><b>합성</b> 같은 별끼리 자동 합성돼요.</li><li> <b>골드 부족</b> 패가 잠기면 이동 후 전투 시작을 눌러요.</li></ol><p class="tdMore"><b>영웅</b>은 로비에서 데려와 기술로 도와요. <b>조커</b>는 이번 판 도움 카드예요.</p></div>',[
+ if(!tutorialDone&&!firstGuidePhase)setFirstGuidePhase('shop');finishTutorial();ended=true;cancelUnitDrag();clearRareArrival();dialog('연습 끝! 정말 잘했어요','<div class="tutDone"><p class="tdLead">기본은 다 배웠어요! 배운 걸 정리해 볼까요?</p><ol class="tdList"><li><b>소환</b> 소환 후 골드로 다음 패를 자동 구매해요.</li><li><b>합성</b> 같은 별끼리 자동 합성돼요.</li><li> <b>골드 부족</b> 패가 잠기면 전투 시작을 눌러요.</li></ol><p class="tdMore"><b>영웅</b>은 로비에서 데려와 기술로 도와요. <b>조커</b>는 이번 판 도움 카드예요.</p></div>',[
   ...(firstBattle?[['1-1 실전 시작 · 도우미와 함께',()=>{close();try{localStorage.setItem('nyamnyam.play.helper.v1','on')}catch{}beginGame('solo',false,true)},'startFirstBattle','진짜 전투예요. 도우미가 옆에서 팁을 알려 줘요.']]:[]),
   ['연습 한 번 더',()=>{tutorialActive=false;close();showHome();setTimeout(()=>$('tutorialStart')?.click(),200)},'','처음부터 천천히 다시 해 봐요.'],
   [firstGuideCollection?'수집 안내':'로비로',()=>{tutorialActive=false;close();showHome();if(firstGuideCollection)$("collectionOpen").click()},'primary']
@@ -4209,7 +4210,7 @@ function firstHeroHint(s){
  const tip=({midas:s.board.filter(Boolean).length>=2?'황금 숙성 · 한 마리가 5초 쉬고 45초간 피해 +20%':'',
   anansi:'다른 역할이 이웃하면 두 마리를 연결할 수 있어요.',
   pandora:'계약을 고르면 조건에 맞는 요리몬이 25초간 강해져요.',
-  loki:'이번 요리 G4 또는 조커 교체 · 한 번만 선택해요.'})[c.id];
+  loki:'등급 +1과 조커 교체 중 하나만 써요.'})[c.id];
  if(!tip)return '';
  if(!heroHintUntil.has(c))heroHintUntil.set(c,s.time+6);
  return s.time<heroHintUntil.get(c)?tip:'';
@@ -4256,7 +4257,7 @@ function paintBattleCue(s){
  let text='';
  if(!tutorialActive&&!ended&&s.status==='live'&&showHints&&(first||aiMatch)){
   if(remaining<=5)text='위험 · '+remaining+'마리 더 쌓이면 패배';
-  else if(!s.cooks)text=s.hand?(globalThis.stdTurn?.on?.()?'준비 중 · 시간이 멈춰 있어요':'첫 요리 소환 시 전투 시작'):aiMatch?'51마리 패배 · 동시 탈락 무승부':(globalThis.stdTurn?.on?.()?'준비 중엔 시간이 멈춰요':'첫 요리 전까지 시간은 멈춰요');
+  else if(!s.cooks)text=s.hand?(globalThis.stdTurn?.on?.()?'준비 중 · 시간이 멈춰 있어요':'첫 소환 후 자동 전투'):aiMatch?'51마리 패배 · 동시 탈락 무승부':(globalThis.stdTurn?.on?.()?'준비 중엔 시간이 멈춰요':'첫 요리 전까지 시간은 멈춰요');
   else if(s.time>=180)text='연장전 · 남은 적 '+n+'마리';
   else if(s.bossSpawn&&s.enemies.some(e=>e.type==='boss'))text='보스와 남은 적을 모두 처치하세요';
   else if(aiMatch&&s.time>=134&&!s.bossSpawn)text='보스 등장까지 '+Math.max(1,Math.ceil(144-s.time))+'초';
@@ -4382,7 +4383,7 @@ function render(){if(!player)return;
  if(!paused&&!document.hidden&&document.documentElement?.classList?.contains('battleSleeping'))syncBattleSleep();
 const fixedHand=!tutorialActive;
 handPanel.classList.toggle('fixedHand',fixedHand);
-let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='영웅 로키 · 최대 4장 중 1장 · '+lokiForgeStatus(s);cb.textContent='등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 소환 · 가능한 투페어·트리플만 ★3→4 · 조커 교체와 택 1';}else if(strategyHero(c.id)){$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=tutorialActive?'연습은 1배속 고정':mode==='ai'?'양쪽 전투 속도 전환':'전투 속도 전환';renderStage(s);paintCombatCounters(s);
+let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='로키 · '+lokiForgeStatus(s);cb.textContent='등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 소환 · 가능한 투페어·트리플만 ★3→4 · 조커 교체와 택 1';}else if(strategyHero(c.id)){$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=tutorialActive?'연습은 1배속 고정':mode==='ai'?'양쪽 전투 속도 전환':'전투 속도 전환';renderStage(s);paintCombatCounters(s);
 if(jokerNotice&&performance.now()>=jokerNotice.until)jokerNotice=null;
 paintJokerEffects(s);
 const jokerText=jokerNotice?.text||[s.joker==='wild'?'만능 재료':s.joker==='gold'?'황금 조커':'',s.freeRoll?'다음 패 무료':'',s.rerollCoupon?'다시 돌리기 할인':'',s.exchangeCoupon?exchangeLabel(s):'',s.mergeSpice?'합성 향신료':'',s.extraDraw?'패 한도 +1':'',s.extraReroll?'다시 돌리기 +1회':''].filter(Boolean).join(' · ')||'조커 없음';
@@ -5441,7 +5442,7 @@ Promise.race([Promise.allSettled([...ready,document.fonts.ready]),new Promise(r=
 </script><script>
 (()=>{const d=document.createElement('dialog');d.id='heroPanel';document.body.append(d);const active=$('heroJob');active.value=heroRoster.active(savedHeroes?.active||'none');const job={value:'none'};let tab='job',catalogMode=false,picker=false;const heroGrowth=new Proxy({}, {get(_,key){return growthFor(job.value)[key]}});const openGear=new Set();let requestedGear=null;
 const lore={midas:"식탁을 황금으로 바꾸어 잃었던 왕. 요리몬의 진짜 가치를 되찾기 위해 황금의 힘을 빌려준다.",chronos:"멈춰 버린 고대 시계탑에서 두 갈래 미래를 관측해 원정대의 선택을 돕는다.",pandora:"잃어버린 향신료 정령들을 상자에 모으는 여행자. 봉인마다 다른 전술을 발견한다.",anansi:"흩어진 요리몬들의 이야기를 황금 실로 연결하는 직조자. 약한 요리몬도 쓸모 있는 동료로 만든다.",none:'계약을 선택하지 않고 요리몬만 지휘한다.',loki:'위조 계약의 허점을 찾는 교섭가. 검은 밀랍의 문양을 추적하며 조커 계약을 다룬다.',demeter:'식량 수송로를 지키던 수확의 수호자. 도난당한 재료를 되찾기 위해 원정대에 합류했다.',hermes:'봉쇄된 교역로를 알고 있는 전령. 상인과의 거래로 수송로를 다시 연결한다.',anubis:'계약 위조를 심판하는 봉인의 감시자. 마지막 증거를 지키는 군단장과 맞선다.',fire:'봉인 대장간의 수호자. 파괴된 레시피 조각을 복원하고 군단의 방어를 무너뜨린다.',storm:'항로를 지키던 폭풍의 수호자. 차단된 바닷길을 열어 수송선을 호위한다.',ice:'설원의 증인을 호위하는 길잡이. 적의 추격을 늦추어 원정대가 증거를 확보하도록 돕는다.',team:'여덟 계약을 하나의 원정대로 묶는 지휘관. 낮은 등급의 요리몬도 전술적으로 활용한다.'};
-const roles={midas:["마이다스 · 황금의 손","G4 이상 피해 +2% · 방어형 적 우선 평타 및 표식 피해 +4%","선택 G2 이상 요리몬 5초 공격 정지 → 45초 피해 +20% · 중단 시 강화 없음","판당 1회"],chronos:["크로노스 · 시간의 관측자","빠른 적 우선 평타 · 대상 2초 이동속도 -8% · 강한 감속과 비중첩","유료 다시 돌리기 1회 비용으로 고정칸을 유지한 두 결과 중 선택","판당 1회"],pandora:["판도라 · 봉인의 수집가","서로 다른 역할 3종 이상일 때 피해 +1% · 평타 저주 교대","계약 3택 · 선택 조건을 충족한 요리몬 25초 피해 +4%","판당 1회"],anansi:["아난시 · 황금 실의 직조자","인접한 서로 다른 역할의 요리몬 피해 +2% · 평타 감속 8%","인접 이종 요리몬 2마리 12초 연결 · 피해 +10%, 감속 연계 시 약한 감속","판당 1회"],none:['영웅 없이','요리몬만으로 전투합니다.','없음','없음'],loki:['로키 · 장난의 신','조커 최대 4장 중 1장 · 보조 평타(아군 실피해의 최대 8%) · 표식 2초 피해 +4%','운명의 장난: 무료 조커 교체 또는 5~7번째 소환 때 ★3→4','둘 중 하나만 판당 1회'],demeter:['데메테르 · 풍요의 여신','재료 2개 이상 고정 시 다시 돌리기 2코인 할인','풍요의 축복: 다음 다시 돌리기 최대 6코인 할인권 지급','60초'],hermes:['헤르메스 · 전령의 신','일반 재료 교환 비용 3→1코인','신속한 교역: 무료 고급 교환권 지급','60초'],anubis:['아누비스 · 심판의 신','체력 35% 이하 보스에게 요리몬 피해 +18%','최후의 심판: 보스 우선 260 피해 (일반 적 95)','45초'],fire:['헤파이스토스','보스에게 요리몬 피해 +8%','화덕 일격: 보스 우선 180 피해','45초'],storm:['토르','모든 요리몬 공격 간격 3% 감소','연쇄 번개: 가까운 적 최대 4마리, 첫 타격 85 피해','45초'],ice:['스카디','느려진 적에게 요리몬 피해 +8%','서리 파동: 최대 6마리에게 30 피해 및 4초 감속','45초'],team:['아테나','G1~G2 요리몬 피해 +8%','집중 지휘: 8초간 요리몬 피해 +15%','45초']};
+const roles={midas:["마이다스 · 황금의 손","G4 이상 피해 +2% · 방어형 적 우선 평타 및 표식 피해 +4%","선택 G2 이상 요리몬 5초 공격 정지 → 45초 피해 +20% · 중단 시 강화 없음","판당 1회"],chronos:["크로노스 · 시간의 관측자","빠른 적 우선 평타 · 대상 2초 이동속도 -8% · 강한 감속과 비중첩","유료 다시 돌리기 1회 비용으로 고정칸을 유지한 두 결과 중 선택","판당 1회"],pandora:["판도라 · 봉인의 수집가","서로 다른 역할 3종 이상일 때 피해 +1% · 평타 저주 교대","계약 3택 · 선택 조건을 충족한 요리몬 25초 피해 +4%","판당 1회"],anansi:["아난시 · 황금 실의 직조자","인접한 서로 다른 역할의 요리몬 피해 +2% · 평타 감속 8%","인접 이종 요리몬 2마리 12초 연결 · 피해 +10%, 감속 연계 시 약한 감속","판당 1회"],none:['영웅 없이','요리몬만으로 전투합니다.','없음','없음'],loki:['로키 · 장난의 신','조커 최대 4장 중 1장 · 보조 평타(아군 실피해의 최대 8%) · 표식 2초 피해 +4%','5~7번째 소환 · 가능한 투페어·트리플만 ★3→4','등급 상승과 무료 조커 교체 중 판당 하나만'],demeter:['데메테르 · 풍요의 여신','재료 2개 이상 고정 시 다시 돌리기 2코인 할인','풍요의 축복: 다음 다시 돌리기 최대 6코인 할인권 지급','60초'],hermes:['헤르메스 · 전령의 신','일반 재료 교환 비용 3→1코인','신속한 교역: 무료 고급 교환권 지급','60초'],anubis:['아누비스 · 심판의 신','체력 35% 이하 보스에게 요리몬 피해 +18%','최후의 심판: 보스 우선 260 피해 (일반 적 95)','45초'],fire:['헤파이스토스','보스에게 요리몬 피해 +8%','화덕 일격: 보스 우선 180 피해','45초'],storm:['토르','모든 요리몬 공격 간격 3% 감소','연쇄 번개: 가까운 적 최대 4마리, 첫 타격 85 피해','45초'],ice:['스카디','느려진 적에게 요리몬 피해 +8%','서리 파동: 최대 6마리에게 30 피해 및 4초 감속','45초'],team:['아테나','G1~G2 요리몬 피해 +8%','집중 지휘: 8초간 요리몬 피해 +15%','45초']};
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
 const button=(t,fn)=>{const n=el('button',t);n.type='button';n.onclick=fn;return n};
 const syncHeroLobby=()=>{if(!$('heroOpen').querySelector('.lobbyEntryArt'))$('heroOpen').innerHTML='<span class="lobbyEntryArt heroEntryArt" aria-hidden="true"></span><span>영웅</span>';$('heroOpen').setAttribute('aria-label','영웅 · 보유 '+heroRoster.list().length+'/'+HERO_IDS.length)};

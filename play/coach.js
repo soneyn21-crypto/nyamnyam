@@ -109,7 +109,10 @@
   }
   if(prep!==player||!prep||!window.stdTurn?.on())return;
   if(stdTurn.phase!=='prep'||ended){prep=null;return}
-  if(player.cooks)return $('turnStart');
+  if(player.cooks){
+   if(player.cooks===1&&player.hand&&player.coins<rollCost(player)&&!$('cook').disabled)return $('cook');
+   return $('turnStart');
+  }
   if(!player.hand)return;
   if(!player.rankSeen)return $('summary');
   if(!player.exchanged)return document.querySelector('#pokerChaseActions .exchangeGuideLine')||$('exchange');
@@ -160,7 +163,7 @@
   if(t.matches('.exchangeGuideChoice'))text='추천 교환 · '+t.querySelector('.exHead').textContent.trim()+' 선택';
   if(t.id==='turnStart')text=stdTurn.handLocked()?'골드 부족 · 전투 시작을 눌러요.':'바로 전투를 눌러요.';
   if(t.id==='reroll')text='다시 돌리기를 눌러요.';
-  if(t.id==='cook')text='소환을 눌러요.';
+  if(t.id==='cook')text=prep&&player.cooks?'자동으로 나온 패로 소환해요.':'소환을 눌러요.';
   const title=active&&!ended?$('tutorialStep').textContent:'첫 실전';
   if(caption.textContent!==title)caption.textContent=title;
   if(main.textContent!==text)main.textContent=text;

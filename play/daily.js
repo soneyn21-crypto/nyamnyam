@@ -21,7 +21,7 @@
   {id:'win',name:'전투 1판 승리하기',need:1,t:20},
   {id:'hand',name:'풀하우스 이상 3회',need:3,t:15},
   {id:'guardian',name:'★5 이상 요리몬 1마리 소환·합성',need:1,m:10},
-  {id:'draw',name:'요리몬 카드 1장 뽑기',need:1,t:10},
+  {id:'draw',name:'요리몬 카드 뽑기 1회',need:1,t:10},
   {id:'feast',name:'폭식 대작전 1판 하기',need:1,m:10}
  ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 폭식대작전 보관 → 미션에서 제외
  const ALL_CLEAR={t:50,m:20,label:'모든 미션 완료 보너스'};
