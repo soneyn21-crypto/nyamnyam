@@ -22,7 +22,12 @@
   const ramp=progress**1.6;
   return 1+ramp*(boss?2.1:.32);
  }
- const kOf=s=>(s.stageNo===1&&s.levelNo<=3?K_EASY:K)[roundOf(s)-1];
+ // Count the repeated fourth wave as rounds 5–7. Keep bosses and tower unchanged.
+ const opening=[.90,.91,.92,.93,.94];
+ function kOf(s){
+  const i=roundOf(s)-1;
+  return (s.stageNo===1&&s.levelNo<=3?K_EASY:K)[i]*(s.floor||RECIPE_LAB?1:opening[i]??1);
+ }
  // 4-30부터 최종 정리 시간은 15초. 이전 스테이지와 실시간은 30초 유지.
  const overtime=s=>on()&&s===player&&(s.stageNo>4||s.stageNo===4&&s.levelNo===30)?15:30;
  const clock=s=>{const w=s.wave>=5?5:s.wave,left=Math.max(0,Math.ceil(w*36-s.time));return s.wave>=5?(s.time>=180?'연장 '+Math.max(0,Math.ceil(180+overtime(s)-s.time))+'초':(bossStage(s)?'보스 ':'정예 ')+left+'초'):left+'초'};
@@ -165,6 +170,13 @@ body[data-turn="fight"] .pairSpark{display:none}
   controls();
   owner=s;enterPrep(s);
  }
+ // Reattach a live turn without re-dealing, merging or starting a second fight.
+ function restoreTurn(s,turn){
+  if(!on()||!turn||turn.phase!=='fight'||!s.cooks||
+     !Number.isSafeInteger(turn.kills)||turn.kills<0||turn.kills>s.kills)return;
+  owner=s;phase='fight';waveStartKills=turn.kills;
+  document.body.dataset.turn=phase;
+ }
  function unlock(level){
   if(level>unlocked){
    unlocked=level;
@@ -212,7 +224,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(phase==='fight')fightReport(s,w);
   const label=(el,value)=>{if(el.textContent!==value)el.textContent=value};
   label(bar.querySelector('b'),'웨이브 '+w+' 준비');
-  label(bar.querySelector('small'),handLocked()?'골드 부족':w===8?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1]);
+  label(bar.querySelector('small'),handLocked()?'골드 부족':free(s)<0?'만석 · 바로 전투 가능':w===8?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1]);
   const btn=bar.querySelector('button');
   const locked=handLocked();
   setLock(locked);
@@ -240,7 +252,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(isAI||!on()||s!==player)return baseStep.apply(this,arguments);
   if(owner!==s){owner=s;enterPrep(s);return}
   if(phase==='prep')return;
-  const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','코인 5개당 +1 · 최대 3',false)}catch{}}};
+  const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','500 골드당 100 골드 · 최대 300 골드',false)}catch{}}};
   if(preStep(s,dt)){enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();dealNext(s);if(playing)ui();return}
   const before=s.wave,out=baseStep.apply(this,arguments);
   if(s.status==='live'&&s.wave!==before){
@@ -271,5 +283,5 @@ body[data-turn="fight"] .pairSpark{display:none}
   dispatchEvent(new Event('nyamturnui'));
  },300);
  controls();
- window.stdTurn={family,handLocked,syncPanel:ui,overtime,prepare,combine,locked,tick,season,factor,description,enabled,on,K,K_EASY,GRADE,ROUNDS,roundOf,preStep,kOf,clock,get phase(){return phase},start};
+ window.stdTurn={restoreTurn,snapshot:()=>on()?{phase,kills:waveStartKills}:null,family,handLocked,syncPanel:ui,overtime,prepare,combine,locked,tick,season,factor,description,enabled,on,K,K_EASY,GRADE,ROUNDS,roundOf,preStep,kOf,clock,get phase(){return phase},start};
 })();

@@ -12,3 +12,14 @@
 하,가로 844 당근 선택 10·11,screens/844x390/10-carrot1.jpg,안내창의 실전 시작과 뒤쪽 카드 사각형 교차,현재 누르는 당근 칸 정상으로 유지,screens/844x390/checks.json
 하,전투 공용 그림,screens/390x844/36-wave2.jpg,서로 다른 이름에 동일 시트 연결 사례,공유 의도 판정 대기,art_pending.csv
 하,카드팩 가장자리,screens/390x844/42-packs.jpg,일부 그림에서 가장자리 접촉과 흰 외곽 감지,장식과 배경 혼입 구분 필요해 유지,art_checks.csv
+중,2차 · 카드 강화·도감,round2/844x390/cards.jpg;round2/1280x720/cards.jpg;round2/390x844/cards.jpg,카드 전용 CSS 우선 및 기록 탭의 잘못된 함수 참조,공통 틀과 우상단 닫기 적용. 빈 기록에서 뽑기 연결 및 보유 기록 이름 복구,play/kitchen.css;play/index.html
+중,2차 · 솔로 일반 스테이지,round2/844x390/joker1.jpg;round2/1280x720/joker1.jpg;round2/390x844/joker1.jpg,기존 1-1 웨이브 보정과 8라운드 턴제 기준이 다름,일반 적 1~5라운드 10·9·8·7·6% 완화. 보스와 후반 유지,play/turn.js;docs/consolidate_1214/round2/hp.csv
+중,2차 · 영웅 등급,round2/844x390/cost5.jpg;round2/1280x720/cost5.jpg;round2/390x844/cost5.jpg,작은 초상화 하단에서 버튼 수축 가능,최소 폭 보장. 30·60·100·150·220 토큰 및 최고 등급 확인,play/hero-grade.js;play/kitchen.css
+중,2차 · 승패 정산,round2/844x390/reward.jpg;round2/1280x720/reward.jpg;round2/390x844/reward.jpg,마스코트 가림 미재현. 미션 알림이 결과 글을 덮고 토큰 집계는 이전 명칭 사용,알림을 본문에 배치. 토큰과 실제 라운드 표시 및 결과 버튼 확인,play/daily.js;play/risk.js;play/index.html
+중,2차 · 전장 만석,round2/844x390/full.jpg;round2/1280x720/full.jpg;round2/390x844/full.jpg,합성 잠금 상태만 안내,잠긴 유닛으로 가득 찬 상태에서 바로 전투 안내 및 버튼 활성 확인,play/index.html;play/turn.js
+중,2차 · 3배속 체험 종료,round2/844x390/speed-expired.jpg;round2/1280x720/speed-expired.jpg;round2/390x844/speed-expired.jpg,체험 만료 시 이용 조건 불명확,1·2배속 무료와 3배속 체험·영구권 안내. 신규·진행·만료·보유 확인,play/index.html
+중,2차 · 설명 팝업,round2/844x390/rank.jpg;round2/1280x720/rank.jpg;round2/390x844/rank.jpg,공통 안내창에서 닫기 동작과 글꼴 차이,공통 글꼴 및 안내 문구 정리. 설명 탭 닫기와 확인창 선택 보호,play/kitchen.css;play/ui-polish.js;play/ui-std.js;play/index.html
+중,2차 · 상품 목록,round2/844x390/shop-money.jpg;round2/1280x720/shop-money.jpg;round2/390x844/shop-money.jpg,판매 전 상품도 추천과 필터 목록에 포함,미판매 항목과 출시 예정 필터 제외. 뽑기 외 6개 분류 확인,play/shop.js
+중,2차 · 금액 안내·버튼,round2/844x390/full.jpg;round2/1280x720/full.jpg;round2/390x844/full.jpg,문자열 길이 기준과 부호 있는 금액 때문에 단위 불일치,골드와 G를 용도로 구분. 승급·이자·행운권·도감·접근성 문구 확인,play/coinunit.js;play/index.html;play/hero-grade.js;play/enemy-sprites.js
+상,2차 · 1-1 첫 보스전,round2/844x390/restored.jpg;round2/1280x720/restored.jpg;round2/390x844/restored.jpg,탭 복원 시 턴 진행 단계가 준비로 초기화,같은 탭 보스·체력·시계와 전투 단계 복원. 정산 후 2회 재접속에 토큰 중복 없음,play/index.html;play/turn.js;play/save-recovery.js
+중,2차 · 조커 7개 동시 표시,round2/844x390/joker7.jpg;round2/1280x720/joker7.jpg;round2/390x844/joker7.jpg,우하단 필드 내부에서 적 이동로를 덮음,턴 전투 정보 패널 하단으로 분리. 1개·7개에서 필드와 교차 없음,play/index.html;play/coinunit.js

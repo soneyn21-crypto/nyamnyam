@@ -1140,8 +1140,19 @@ html body #dialog:has(.exchangeChoice) .exchangeNav:has(button:only-child){displ
 }</style><style id="gateHold">/* 12/14 13:39 대표: 임시 게이트 넣지 말고 정식 그림 만들면 넣기 */@layer nyamScreen{html body #field .kitchenGoal{display:none!important}html body #field .spawnGate{width:min(13%,24cqh)!important;left:.5%!important;top:.5%!important;opacity:1!important}html body #field .spawnGate::before,html body #field .spawnGate::after,html body #field .spawnGate b{display:none!important}html body #field .spawnGate img{width:100%!important;height:auto!important;filter:drop-shadow(0 3px 4px #0006)}html body[data-turn=fight] #field .spawnGate img{content:url(art/ui/spawn-gate-open.webp)}
 html body #field .spawnGate img{transform:rotate(-32deg)!important;transform-origin:50% 60%}}</style><script id="themeTint">/* 12/14 대표: 전체화면이 잠깐 풀릴 때 위쪽 상태표시줄이 상아색 띠로 보임 → 전투 중엔 게임 테두리 색으로 맞춤 */
 (()=>{const m=document.querySelector('meta[name=theme-color]');if(!m)return;const set=()=>{const h=document.getElementById('homeScreen');m.content=h&&!h.hidden?'#fff3d6':'#17242b'};
-addEventListener('DOMContentLoaded',()=>{set();const h=document.getElementById('homeScreen');h&&new MutationObserver(set).observe(h,{attributes:true,attributeFilter:['hidden']})});})();</script><style id="jokerWavesSlim">/* 12/14 대표 17:27 '전투 너무 가려': 조커 지속효과 띠를 좌하단 구석의 작은 반투명 칩으로 */
+addEventListener('DOMContentLoaded',()=>{set();const h=document.getElementById('homeScreen');h&&new MutationObserver(set).observe(h,{attributes:true,attributeFilter:['hidden']})});})();</script><style id="jokerWavesSlim">/* 12/14 대표 17:27 '전투 너무 가려': 조커 지속효과 띠를 우하단 구석의 작은 반투명 칩으로 */
 html body #field #jokerWaves{left:auto!important;right:1%!important;top:auto!important;bottom:1.5%!important;transform:none!important;max-width:46%!important;font-size:clamp(9px,2.4dvh,12px)!important;line-height:1.15!important;padding:2px 7px!important;border-radius:8px!important;background:#21152a99!important;border-color:#f6b94d88!important;opacity:.9;white-space:normal;text-align:right}
+@layer cardShop{
+ html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand:has(>#jokerWaves:not(:empty)){
+  grid-template-rows:15% minmax(0,1fr) auto 34% auto!important
+ }
+ html body .wrap .layout .kitchen.fixedHand>#jokerWaves{
+  position:static!important;transform:none!important;grid-area:5/1/6/-1!important;justify-self:end;
+  width:fit-content;max-width:100%!important;margin:0;padding:2px 5px!important;
+  font:clamp(10px,2.4dvh,12px)/1.16 Kitchen,sans-serif!important;word-break:keep-all;
+  text-align:right;background:#21152a99!important;border:1px solid #f6b94d88;border-radius:8px
+ }
+}
 </style></head><body><span id="liveBuildMarker" style="position:fixed;top:2px;right:4px;z-index:9999;pointer-events:none;font:10px system-ui;color:#fff;background:#182b32b0;padding:2px 4px;border-radius:3px">LAB 34 · R25 · s46</span><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span></div><section id="homeScreen"><div><h1><img src="logo.webp" alt="냠냠! 포커 디펜스"></h1><div id="welcome"><div id="entryTools"><button id="installGame" class="accountLink" style="margin:0 0 12px">앱 다운로드 / 설치</button></div><button id="guest" style="width:100%;background:#ffbd37;color:#48210c">게스트로 입장</button><small class="accountNotice">계정 기능은 준비 중이에요</small><button class="accountLink" data-page="login">로그인</button> <button class="accountLink" data-page="signup">회원가입</button> <button class="accountLink" data-page="quick">간편가입</button></div><div id="playMenu" hidden><h2>전투 로비</h2><div id="record" hidden></div><small id="firstPlayHint" hidden></small><button id="resumeGame" hidden>이어하기</button><button id="deploy" type="button">시작하기</button><div class="friendEntry" id="heroLobbyEntry"><button id="heroOpen" type="button">영웅</button><button id="collectionOpen" type="button"><span class="lobbyEntryArt foodEntryArt" aria-hidden="true"></span><span>요리몬</span></button><button id="homePaid" type="button"><span class="lobbyActionArt" aria-hidden="true" style="background-position:0% 0%"></span><span>우편함</span></button><select id="heroJob" hidden aria-label="현재 선택 영웅"><option value="none">영웅 없이</option><option value="loki">로키 · 장난의 신</option><option value="midas">마이다스 · 황금의 손</option><option value="chronos">크로노스 · 시간의 관측자</option><option value="pandora">판도라 · 봉인의 수집가</option><option value="anansi">아난시 · 황금 실의 직조자</option></select></div><button id="cinemaOpen" type="button" style="width:100%;margin:8px 0;min-height:44px">시네마틱 극장</button><button class="accountLink" id="backWelcome">타이틀로</button></div><nav class="homeTools"><button id="shopOpen" aria-label="상점" title="상점"><span class="menuArt" style="background-position:0% 0%"></span><strong>상점</strong></button><button id="homeBook" aria-label="레시피" title="레시피"><span class="menuArt" style="background-position:100% 0%"></span><strong>레시피</strong></button><button id="homeRanks" aria-label="족보" title="족보"><span class="menuArt" style="background-position:0% 100%"></span><strong>족보</strong></button><button id="homeSettings" aria-label="설정" title="설정"><span class="menuArt" style="background-position:100% 100%"></span><strong>설정</strong></button></nav></div></section>
 <dialog id="startSheet" aria-labelledby="startSheetTitle"><header class="sheetHead"><h2 id="startSheetTitle">전투 선택</h2><form method="dialog"><button type="submit" aria-label="닫기">×</button></form></header><section id="battleSetup"><strong id="worldTitle" hidden></strong><button id="worldOpen" aria-haspopup="dialog">스테이지 선택</button><label for="income">보상 방식</label><select id="income" aria-label="재화 방식"><option value="kill">처치 보상</option><option value="fixed">단계 보상</option></select><div class="choices" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:5px"><button id="soloStart"><span class="menuArt" style="background-position:100% 100%"></span>전투 시작</button><button id="aiStart">AI 대전</button><button id="aiSpeedStart" title="무료 체험 중 양쪽에 3배속 적용" style="padding-inline:2px">AI 3배속</button></div></section><form method="dialog"><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><button type="button" class="startBack" id="feastEntry" aria-haspopup="dialog">폭식 대작전</button><button type="submit" class="startBack">돌아가기</button></div></form></dialog><dialog id="feastSheet" aria-labelledby="feastHeading" style="background:#f3e8d5;color:#49372d;text-align:center;width:min(92vw,570px);max-height:94dvh;overflow:auto;padding:10px;border:2px solid #bca57e;border-radius:18px">
 <header class="sheetHead"><h2 id="feastHeading" style="margin:0;font-size:20px">폭식 대작전</h2><form method="dialog"><button aria-label="닫기" style="min-height:44px;min-width:44px">×</button></form></header>
@@ -1162,7 +1173,7 @@ html body #field #jokerWaves{left:auto!important;right:1%!important;top:auto!imp
 <dialog id="buySheet" aria-labelledby="confirmName"><h2 id="confirmName"></h2><p id="confirmCost"></p><small>베타 기간 체험 잔액으로 사요. 산 물건은 이 기기에 저장돼요.</small><button id="confirmEquip">구매 후 바로 장착</button><button id="confirmBuy">구매만 하기</button><button id="cancelBuy" autofocus>취소</button></dialog>
 <dialog id="settingsSheet" aria-labelledby="settingsTitle"><header class="sheetHead"><h2 id="settingsTitle">설정</h2><form method="dialog"><button type="submit" aria-label="설정 닫기">×</button></form></header><small class="featureGuideHint">소리·합성 확인·화면을 내 취향에 맞게!</small><small>타격 연출과 진동은 이 기기에 저장됩니다. 전체 소리를 끄면 음악도 멈춥니다.</small><label><input type="checkbox" id="shortSummon"> 등장 연출 짧게</label><label><input type="checkbox" id="arrivalHaptic" checked> 재료·등장 진동 (지원 기기)</label><label><input type="checkbox" id="strongFeedback" checked> 강화 타격·족보 연출</label>
 <div class="settingsGrid"><button id="masterSwitch"></button><button id="musicSwitch"></button><button type="button" id="autoMergeSwitch" role="switch"></button><button id="screenSwitch">전체화면</button><button id="guideInstall">앱 설치</button><button id="checkBuild">업데이트 확인</button><button id="tutorialStart" type="button">튜토리얼 다시 하기</button></div><div hidden><button id="lobbyInstall" type="button">앱 다운로드 / 설치</button></div><details class="settingsHelp"><summary>게임 안내</summary><small id="guestSessionNote">게스트 베타 · 현재 전투는 저장되지 않지만 영웅·뽑기·카드와 솔로 진행 기록은 기기에 남습니다.</small></details><fieldset id="autoStrategySettings" disabled><legend>솔로 전투 보조</legend><small id="autoStrategyAvailability">확장 솔로 전투 전용 기능입니다.</small><label><input id="autoCookSafe" type="checkbox"> 내가 받은 재료로만 자동 조리</label><label>목표 요리몬 <select id="guardianGoal"><option value="">지정 안 함</option></select></label><label>추가 합성 기준 <select id="autoMergeRule"><option value="off">기본 합성만</option><option value="safe">8기 이상 · 전장 효율 유지</option><option value="space">16기 이상 · 빈칸 확보</option></select></label><small>잠그지 않은 같은 별끼리 자동 합성해요. 전투 중 생긴 조합은 다음 준비 때 합쳐져요. 선택한 요리몬의 상세 정보에서 잠글 수 있어요.</small></fieldset><small id="settingsStatus" role="status"></small><form method="dialog"><button id="nativeSettingsReturn" type="submit" class="primary">이전 화면으로 돌아가기</button></form></dialog><dialog id="account"><button class="dismiss" id="dismissAccount" aria-label="닫기">닫기</button><h2 id="accountTitle"></h2>
-<p>게스트 베타입니다. 계정 연결은 준비 중이며, 새로고침하면 현재 전투가 종료됩니다. 솔로 완료 단계, 칭호, 영웅 보유·장비·성장·출전은 이 기기에 저장합니다.</p>
+<p>진행 기록은 이 기기에 저장돼요. 같은 탭에서 새로고침하면 전투를 이어갈 수 있어요.</p>
 <section id="emailFields"><label>이메일<input disabled placeholder="이메일 주소"></label><label>비밀번호<input disabled type="password" placeholder="비밀번호"></label><label id="repeatPassword">비밀번호 확인<input disabled type="password" placeholder="비밀번호 다시 입력"></label><button disabled id="emailAction"></button><button data-page="quick">간편 계정 연결</button></section>
 <section id="providers" hidden><button disabled>Google로 계속하기 · 준비 중</button><button disabled>Apple로 계속하기 · 준비 중</button><button disabled>카카오로 계속하기 · 준비 중</button><button data-page="signup">이메일로 가입</button></section>
 <button class="go" id="dialogGuest">게스트로 입장</button></dialog><div id="rotateNotice" role="note">가로 화면에서는 카드를 한 줄로 볼 수 있어요.</div><div class="wrap"><header class="top"><div><h1>냠냠디펜스 <span class="tag">LAB 34 · R25 · s46</span></h1><div class="sub">레시피 포커 디펜스 · 게스트 테스트</div></div><div class="row"><button id="homeButton">홈</button><button id="mode" hidden>솔로</button><button id="soundToggle" hidden>소리 켬</button><button id="pause">일시정지</button><button id="book" hidden>요리 조합표</button><button id="rankbook" hidden>포커 족보</button><button id="reset" hidden>다시 하기</button></div></header><main class="layout"><section class="panel"><div class="hud"><div><small id="stageWaveLabel">웨이브</small><strong id="wave">1 / 5</strong></div><div><small id="clockLabel">남은 시간</small><strong id="time">3:00</strong></div><div id="danger"><small>살아있는 적</small><strong id="count">0 / 100</strong></div><div><small><span class="piece" style="background-position:100% 100%"></span> 코인</small><strong id="coins">35</strong></div><button id="speed" type="button" aria-label="전투 배속 변경">1×</button><button id="matchMenu" type="button" aria-label="전투 설정과 도감">설정</button></div><div id="stageCue"></div><div id="tutorialGuide" role="status" aria-live="polite" hidden><div class="tutorialCopy"><b id="tutorialStep"></b><span id="tutorialText"></span><progress id="tutorialProgress" max="12" value="1" aria-label="튜토리얼 진행 단계"></progress></div><div class="tutorialNext"><span aria-hidden="true">→</span><strong id="tutorialAction"></strong><button id="tutorialExit">연습 종료</button></div></div><div id="versusFields"><div id="myArena"><div id="myArenaCaption" class="versusCaption" hidden><b>내 전장</b><span id="myArenaStats"></span></div><div class="mapViewport"><div class="field" id="field"><div id="contextGuide" hidden role="status" aria-live="polite"></div><div class="track"></div><span class="routeMarker spawnGate"><img src="art/ui/spawn-gate.webp" alt="몬스터 출현"><b aria-hidden="true">➜</b></span><span class="routeMarker kitchenGoal"><img src="art/ui/icon-chefhat.webp" alt="주방 도착"><b aria-hidden="true">↑</b></span><svg id="unitRangeLayer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden><rect id="rangeArea"/><path id="rangeLines"/></svg><div class="grid" id="grid"></div><div id="enemies"></div><div id="rareArrival" role="status" aria-live="polite" hidden></div><div id="battleMoment" role="status" aria-live="polite" hidden></div><svg class="fx" id="fx" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div></div></div><section id="rivalArena" hidden aria-label="AI 상대 전장"><div class="versusCaption"><b>AI 상대</b><span id="rivalArenaStats"></span></div><div class="mapViewport"><div id="rivalField" class="field"><div class="grid" id="rivalGrid"></div><div id="rivalEnemies"></div><svg id="rivalFx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div></section></div><div class="bar"><i id="progress" style="width:100%;transform-origin:left;transform:scaleX(0)"></i></div><div id="chefBar" hidden><span id="chefAvatarSprite" role="img" aria-label="플레이어 외형" hidden></span><span id="chefName"></span><button id="chefCast" type="button" disabled>고유 기술</button></div><div id="strategyTip" role="status" aria-live="polite" hidden></div><div class="hint" id="hint">요리를 소환하세요.</div><div class="ai" id="ai" hidden><b>AI 상대</b> · <span id="aistat"></span><div class="mini" id="aigrid"></div></div><div class="log" id="log"></div></section><section class="panel kitchen">
@@ -1669,7 +1680,7 @@ function compareOpeningTrades(s,plan,food){
    activeRecipe=null;close();revealHand(original);log('재료 교체 완료');
   },'openingTrade '+style];
  };
- dialog('첫 손패 · 교환 비교','<p>현재 족보 공격 '+tradeBonus(s,hand)+' · 누르면 즉시 교환 · 조리는 별도</p>',[
+ dialog('첫 패 · 교환 비교','<p>현재 족보 공격 '+tradeBonus(s,hand)+' · 누르면 즉시 교환 · 조리는 별도</p>',[
   choice(plan,'족보','원재료만 출전 가능','rankTrade'),
   choice(food,'요리',food.recipe+' 조리 가능','foodTrade'),
   ['직접 고르기',()=>{const ok=valid();close();if(ok)chooseMaterial(false)}],
@@ -2435,10 +2446,10 @@ function strategyOpen(){
  if(c.id==='chronos'){
   const q=strategyFuture(owner);if(!q)return;
   const label=(key,h)=>{const profile=RECIPE_LAB?combatProfile(owner):undefined;const recipes=options({...owner,hand:h}).slice().sort((a,b)=>handRecipeScore(owner,b,h,profile)-handRecipeScore(owner,a,h,profile)),best=recipes[0];return '<span class="futureLabel">'+key+' · '+rank(h)[0]+'</span><span class="futureCards">'+h.map((m,i)=>'<span class="futureMaterial'+(owner.hold.includes(i)?' held':'')+'">'+ingredientArt(m)+'<small>'+M[m][0]+'</small></span>').join('')+'</span><small>'+(best?'추천 '+best.name+' · G'+cookGrade(best,h):'조리 후보 없음')+'</small>'};
-  dialog('크로노스 · 두 미래','<p>다시 돌리기 비용 1회 지불 완료. 금색 테두리는 고정 재료입니다. A 또는 B 중 하나를 선택하세요.</p>',[[label('A',q.a),()=>{if(player!==owner)return;strategyFuturePick(owner,q,'a');close()},'strategyFutureChoice'],[label('B',q.b),()=>{if(player!==owner)return;strategyFuturePick(owner,q,'b');close()},'strategyFutureChoice']]);return;
+  dialog('크로노스 · 두 미래','<p>비용 1회 차감 · 금색은 고정 · A나 B를 골라요.</p>',[[label('A',q.a),()=>{if(player!==owner)return;strategyFuturePick(owner,q,'a');close()},'strategyFutureChoice'],[label('B',q.b),()=>{if(player!==owner)return;strategyFuturePick(owner,q,'b');close()},'strategyFutureChoice']]);return;
  }
  const rows=strategyChoices(owner).map(q=>[q.label,()=>{if(player===owner&&strategyCommit(owner,q)){$('hint').textContent=CHEF_JOBS[c.id].skill+' 발동';}close()},'strategyTargetChoice']);rows.push(['취소',close]);
- const help={midas:'5초 쉬고 45초간 피해 +20% · 합성하면 사라져요',pandora:'선택한 계약의 조건에 해당하는 요리몬만 25초간 피해 +4%. 조건에 맞는 요리몬을 추가 배치해도 적용됩니다.',anansi:'인접한 다른 역할 두 마리의 피해 +10%, 12초 지속. 멀리 이동하거나 합성으로 소비하면 연결이 종료됩니다.'};
+ const help={midas:'5초 쉬고 45초간 피해 +20% · 합성하면 사라져요',pandora:'계약에 맞는 요리몬은 25초간 피해 +4% · 추가 소환도 적용',anansi:'다른 역할 이웃 둘은 12초간 피해 +10% · 분리·합성 시 종료'};
  dialog(CHEF_JOBS[c.id].name+' · '+CHEF_JOBS[c.id].skill,'<p>'+help[c.id]+'</p><p>판당 1회</p>',rows);
 }
 function strategyStatus(s){
@@ -2503,7 +2514,7 @@ function openLokiForge(){
  if(!choices.size)return;
  const rows=options(owner).filter(r=>choices.has(r.id)).map(r=>[foodMonsterName(r.id,4)+' · 위조 G4',()=>{if(player!==owner)return;close();cookSelected(r.id,true)}]);
  rows.push(['취소',close]);
- dialog('로키 · 운명의 위조','<p>현재 G3 요리 중 합법적인 G4 풀하우스 조합을 선택하세요. 실제 재료 특성은 그대로 유지합니다. 무료 조커 교체와 판당 1회 한도를 공유합니다.</p>',rows);
+ dialog('로키 · 운명의 위조','<p>G3 → G4 풀하우스를 골라요. 재료 특성 유지 · 조커 교체와 합쳐 판당 1회</p>',rows);
 }
 function chefPassive(s,u,e){const c=s.chef;if(!c)return targetVulnerability(s,e);return (c.id==='anubis'&&e.type==='boss'&&e.hp<=e.max*.35?1.18:1)* (c.id==='fire'&&e.type==='boss'||c.id==='ice'&&e.slow>0||c.id==='team'&&u.grade<=2?1.08:1)*(s.time<c.boostUntil?1.15:1)*targetVulnerability(s,e)*strategyPowerFactor(s,u)}
 function chefInterval(s){return s.chef?.id==='storm'?.97:1}
@@ -3681,6 +3692,9 @@ function paintJokerEffects(s){
  if(!hud){
   hud=document.createElement('div');hud.id='jokerWaves';field.append(hud);
  }
+ // Keep the status chip off the enemy path during turn battles.
+ const host=globalThis.stdTurn?.on()&&stdTurn.phase==='fight'?document.querySelector('.kitchen.fixedHand'):field;
+ if(host&&hud.parentElement!==host)host.append(hud);
  const round=jokerRound(s);
  const tags=[];
  function tag(end,label){if(end>=round)tags.push(label+' '+(end-round+1)+'웨이브')}
@@ -3872,7 +3886,7 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
    const detail=plan?(plan.slot+1)+'번 → '+M[plan.material][0]+' · '+RANK[plan.rankId][0].split(' · ')[0]+(plan.goalLabel?' · '+plan.goalLabel:''):'';
    return [exchangeMethodText(s,t)+'<small>'+limit+(detail?' · '+detail:'')+'</small>',methods().includes(t)?()=>{selectedMethod=t;openSelected()}:null,'exchangeMethodChoice'];
   });
-  dialog('교환 방식 선택','<p>교환권은 직접 선택한 경우에만 사용합니다. 한 손패당 교환 1회.</p>',[...choices,cancel]);
+  dialog('교환 방식 선택','<p>패마다 1회 · 교환권은 선택할 때만 써요.</p>',[...choices,cancel]);
  }
  if(isWild){openSelected();return}
  if(selectedMethod!==null){openSelected();return}
@@ -3924,7 +3938,7 @@ chime(523,special ? .35 : .25,special?18:12,special?1318:784);log(`${outcome} ·
 let sharedTriple=false,preferredSpeed=1;
 // Browser trial only. The legacy zero-price flag is neither a purchase nor a start date.
 const SPEED_TRIAL_KEY='nyam.speedTrial.started.v2',SPEED_DAY=24*60*60*1000;
-const SPEED_INFO='웹 테스트 · 영구 이용권 국내 7,900원 예정 · 실제 결제 및 자동 갱신 없음';
+const SPEED_INFO='영구권 7,900원 예정 · 결제·자동 갱신 없음';
 function speedTrial(withLabel=true){
  try{
   const value=localStorage.getItem(SPEED_TRIAL_KEY);
@@ -3951,17 +3965,23 @@ function startSpeedTrial(){
  }
  return speedTrialActive()
 }
+function speedHint(){
+ if(tutorialActive)return '연습은 1배속 고정';
+ if(speedOwned())return '1·2·3배속 이용 가능';
+ const trial=speedTrial();
+ return '1·2배속 무료 · 3배속 '+(trial.active?'체험 중':trial.available?'첫 24시간 무료':'영구 이용권 필요');
+}
 function openSpeedTrial(){
  if(speedOwned()){speed=preferredSpeed=3;render();return}
  const trial=speedTrial();
- const buttons=[['3배속 영구 구매 · 7,900원',buySpeed3,'primary wide'],['1배속으로',()=>{speed=preferredSpeed=1;close()}],['2배속 유지',close]];
- if(trial.available)buttons.splice(1,0,['24시간 무료 체험',()=>{
+ const buttons=[['1배속으로',()=>{speed=preferredSpeed=1;close()}],['2배속 유지',close]];
+ if(window.NYAM_BILLING_READY===true)buttons.unshift(['3배속 영구 구매 · 7,900원',buySpeed3,'primary wide']);
+ if(trial.available)buttons.unshift(['24시간 무료 체험',()=>{
   if(startSpeedTrial()){speed=preferredSpeed=3;close()}
-  else dialog('3배속 체험','<p>체험을 시작할 수 없습니다. 저장 설정과 체험 기간을 확인하세요.</p>',[['닫기',close]])
+  else dialog('3배속 체험','<p>저장 설정과 체험 기간을 확인해요.</p>',[['닫기',close]])
  }]);
- dialog('3배속 이용권','<p>1·2배속은 무료입니다. '+trial.label+'</p><small>'+SPEED_INFO+'</small>',buttons);
- // 실결제 연결 전: 유료 버튼은 '준비 중'으로 막는다(출시 요건 R03). window.NYAM_BILLING_READY 가 켜지면 원래대로.
- if(!window.NYAM_BILLING_READY)for(const b of $('dialog').querySelectorAll('button'))if(b.textContent.includes('영구 구매')){b.textContent='3배속 영구 구매 · 7,900원 · 준비 중';b.disabled=true;b.classList.add('billingSoon')}
+ dialog('3배속 이용권','<p>1·2배속 무료 · 3배속은 체험 또는 이용권 필요</p><p>'+trial.label+'</p><small>'+SPEED_INFO+'</small>',buttons);
+
 }
 function selectMode(){close();showHome()}
 function reset(guideFirst=false){reelLockUntil=0;fusionQueue.length=0;mergeTimers.clear();cancelUnitDrag();clearRareArrival();dragRange=null;waitingArrival=null;jokerNotice=null;clearPoses();dialogEpoch++;pairKey="";lastHandKey="";recipeView=null;pressedThreat=null;lastPanel="";speed=speedForReset(mode,sharedTriple,preferredSpeed);let seed=rngSeed();collectionSnapshot=!tutorialActive&&mode==='solo'?Object.fromEntries(Object.entries(collectionLab.state.levels).filter(([id])=>collectionLab.state.cards[id]>0)):{};player=state(seed);ai=state(seed);assignStage(player,ai,mode);
@@ -4138,7 +4158,7 @@ function finish(){
  const tokensBefore=collectionLab.state.tokens;let heroXP=0;if(!tutorialActive&&!RECIPE_LAB){collectionLab.matchReward(player,battleOutcome());heroXP=growthFor(player.chef?.id||'none').award(player,battleOutcome());if(heroXP>0)saveHeroProgress()}const tokensEarned=collectionLab.state.tokens-tokensBefore;const tokenReceipt=RECIPE_LAB||tutorialActive?'':(orchardCheckpoint(player)==='정산'?'<p class="small">'+(player.bossKills>0?'보스 처치':'보스 미처치')+' · 정산 후 로비에서 수집 안내를 확인하세요.</p>':'')+'<p class="small">'+(tokensEarned>0?'이번 판 뽑기 토큰 +'+tokensEarned:'이번 판 뽑기 토큰 지급 없음')+' · <span data-collection-save-status>'+collectionLab.saveLabel()+'</span></p><button type="button" data-retry-result hidden disabled>저장 실패 항목 다시 시도</button>';
  const sec=Math.floor(player.time+1e-8);
  const elapsed=Math.floor(sec/60)+'분 '+sec%60+'초';
- const stats=player.board.filter(Boolean),roleSet=new Set(stats.map(u=>dish(u.id).role)),topGrade=Math.max(0,...stats.map(u=>u.grade));const summary=(heroXP?'<p class="small">'+(CHEF_JOBS[player.chef.id]?.name||'영웅')+' 경험치 +'+heroXP+' · Lv.'+growthFor(player.chef.id).level()+' · <span data-hero-save-status>'+heroSaveMessage()+'</span></p>':'')+'<p class="small">이번 판: 남은 요리몬 '+stats.length+'마리 · 역할 '+roleSet.size+'종 · 최고 '+(topGrade?'★'+topGrade:'없음')+' · 실제 합성 '+player.merges+'회</p>';const body=summary+tokenReceipt+'<div class="resultSheet"><strong>'+player.wave+'웨이브 · '+elapsed+' · '+(player.economy==='kill'?'처치 보상':'단계 보상')+'</strong>'+(mode==='ai'?'<p class=aiDetails>내 전장 · '+resultCause(player)+'<br>AI 전장 · '+resultCause(ai)+'</p>':resultRow(player,'내 전장'))+matchHighlights(player)+battleAdvice(player)+'</div>';
+ const stats=player.board.filter(Boolean),roleSet=new Set(stats.map(u=>dish(u.id).role)),topGrade=Math.max(0,...stats.map(u=>u.grade));const summary=(heroXP?'<p class="small">'+(CHEF_JOBS[player.chef.id]?.name||'영웅')+' 경험치 +'+heroXP+' · Lv.'+growthFor(player.chef.id).level()+' · <span data-hero-save-status>'+heroSaveMessage()+'</span></p>':'')+'<p class="small">이번 판: 남은 요리몬 '+stats.length+'마리 · 역할 '+roleSet.size+'종 · 최고 '+(topGrade?'★'+topGrade:'없음')+' · 실제 합성 '+player.merges+'회</p>';const body=summary+tokenReceipt+'<div class="resultSheet"><strong>'+(globalThis.stdTurn?.on()?stdTurn.roundOf(player):player.wave)+'웨이브 · '+elapsed+' · '+(player.economy==='kill'?'처치 보상':'단계 보상')+'</strong>'+(mode==='ai'?'<p class=aiDetails>내 전장 · '+resultCause(player)+'<br>AI 전장 · '+resultCause(ai)+'</p>':resultRow(player,'내 전장'))+matchHighlights(player)+battleAdvice(player)+'</div>';
  if(tutorialActive){dialog('연습 종료','<p>연습 결과는 저장하지 않습니다.</p>',[['로비',()=>{tutorialActive=false;close();showHome()},'primary']]);return}if(RECIPE_LAB){dialog(resultTitle(),body+'<p class="small">시험 전투 · 성장 보상 및 단계 기록 없음</p>',[['다시 하기',()=>worldJourney.replay(player),'primary'],['로비',selectMode]]);return}if(mode==='solo'){worldJourney.result(player,body,retryLead(player));resultReaction();return}
  dialog(resultTitle(),aiRecap()+(player.jokerReport?'<p>'+player.jokerReport+'</p>':'')+body,[['다시 하기',()=>{close();reset()},'primary'],['로비',selectMode]]);resultReaction();
 }
@@ -4305,7 +4325,7 @@ function paintRivalArena(s){
  const stats=state=>{
   const count=state.enemies.length,limit=defeatLimit(),top=Math.max(0,...state.board.filter(Boolean).map(u=>u.grade));
   const tag=count>limit?'초과':count===limit?'한계':count>=Math.ceil(limit*.7)?'위험':'적';
-  return tag+' '+count+'/'+limit+' · '+(duelIncomeRate(state)===2?(state.economy==='fixed'?'+70':'코인×2'):(top?'G'+top:'대기'));
+  return tag+' '+count+'/'+limit+' · '+(duelIncomeRate(state)===2?(state.economy==='fixed'?'+7,000G':'코인×2'):(top?'G'+top:'대기'));
  };
  for(const [id,state] of [['myArenaStats',player],['rivalArenaStats',s]]){const el=$(id),value=stats(state);if(el.textContent!==value)el.textContent=value;}
  caption.dataset.danger=String(player.enemies.length>=Math.ceil(defeatLimit()*.7));arena.querySelector('.versusCaption').dataset.danger=String(s.enemies.length>=Math.ceil(defeatLimit()*.7));
@@ -4447,7 +4467,7 @@ function orchardArmorPreview(s,available){
 function guideChoice(s,available){
  if(s.status!=='live'||s.wave>5)return ['',''];
  if(s.offer||s.jokerQueue?.length)return ['','조커 선택을 마치고 전투를 이어가세요.'];
- if(!available.space)return ['','전장이 가득 찼어요. 잠금 상태를 확인하세요.'];
+ if(!available.space)return ['',globalThis.stdTurn?.on()?'만석이에요. 바로 전투를 눌러요.':'만석이에요. 합성 잠금을 확인해요.'];
  const goal=battleGoal(s);
  if(goal&&available.cook&&s.hand&&goal.sources.includes(activeRecipe)&&cookGrade(dish(activeRecipe),s.hand)===2)
   return ['cook',goal.name+' 재료 · '+foodMonsterName(activeRecipe,2)+' G2를 모으세요.'];
@@ -4602,7 +4622,7 @@ function render(){if(!player)return;
  if(!paused&&!document.hidden&&document.documentElement?.classList?.contains('battleSleeping'))syncBattleSleep();
 const fixedHand=!tutorialActive;
 handPanel.classList.toggle('fixedHand',fixedHand);
-let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='영웅 로키 · 최대 4택 · '+lokiForgeStatus(s);cb.textContent='스킬 ·요리 등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 소환조리 때중 투페어·트리플을G3→G4 한 등급 올려요가능 · 판당무료 조커 교체와 1회 공유';}else if(strategyHero(c.id)){$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=tutorialActive?'연습은 1배속 고정':mode==='ai'?'양쪽 전투 속도 전환':'전투 속도 전환';renderStage(s);paintCombatCounters(s);
+let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='영웅 로키 · 최대 4택 · '+lokiForgeStatus(s);cb.textContent='스킬 ·요리 등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 소환조리 때중 투페어·트리플을G3→G4 한 등급 올려요가능 · 판당무료 조커 교체와 1회 공유';}else if(strategyHero(c.id)){$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=speedHint();renderStage(s);paintCombatCounters(s);
 if(jokerNotice&&performance.now()>=jokerNotice.until)jokerNotice=null;
 paintJokerEffects(s);
 const jokerText=jokerNotice?.text||[s.joker==='wild'?'만능 재료':s.joker==='gold'?'황금 조커':'',s.freeRoll?'다음 패 무료':'',s.rerollCoupon?'다시 돌리기 할인':'',s.exchangeCoupon?exchangeLabel(s):'',s.mergeSpice?'합성 향신료':'',s.extraDraw?'자동 패 +1회':'',s.extraReroll?'다시 돌리기 +1회':''].filter(Boolean).join(' · ')||'조커 없음';
@@ -4705,7 +4725,7 @@ let pairs=pairOptions(s);s.contextGuidePairs=pairs;$('inspect').disabled=selecte
 const quickId=activeRecipe?activeRecipe+':'+!!goalCook+':'+quickGrade+':'+rankKey(s.hand)+':'+(free(s)<0):'';
 if($('cook').dataset.recipe!==quickId){
  $('cook').dataset.recipe=quickId;
- $('cook').innerHTML=free(s)<0?'전장 가득':activeRecipe?`${goalCook?'목표':'소환'} · ${handLabel(s.hand)} · G${quickGrade}<br>${summonedArt(dish(activeRecipe),quickGrade)} ${foodMonsterName(activeRecipe,quickGrade)}${recipeRarityLabel(dish(activeRecipe))}`:'요리하기';
+ $('cook').innerHTML=free(s)<0?(globalThis.stdTurn?.on()?'만석 · 바로 전투 가능':'만석 · 합성 잠금 확인'):activeRecipe?`${goalCook?'목표':'소환'} · ${handLabel(s.hand)} · G${quickGrade}<br>${summonedArt(dish(activeRecipe),quickGrade)} ${foodMonsterName(activeRecipe,quickGrade)}${recipeRarityLabel(dish(activeRecipe))}`:'요리하기';
 }
 const empty=!s.hand;
 $('reroll').hidden=empty&&!fixedHand;
@@ -4973,7 +4993,7 @@ function openRecipeBook(){
  more.onclick=()=>{if(!current()||more.hidden)return;page+=24;redraw(false)};redraw();
 }
 
-$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog(tutorialActive?'포커 족보 · 연습':'포커 족보 15종 · 실제 공격 보너스',(tutorialActive?'<p>연습에서는 기본 족보 7종을 사용합니다. 실전에서는 15종으로 확장됩니다.</p>':'<p>재료의 중복·문양·조리 숫자로 판정 · 가장 높은 족보 하나 적용</p>')+'<table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).filter(([key])=>!tutorialActive||/^[0-9,]+$/.test(key)).sort((a,b)=>rankStrength(b[0])-rankStrength(a[0])).map(([key,r])=>`<tr class="${r===p?'current':''}${globalThis.stdHands?.lockLabel(key)?' hlLocked':''}"><td>${r[0]}${globalThis.stdHands?.lockLabel(key)?'<small class="hlLock">'+stdHands.lockLabel(key)+'</small>':''}</td><td>${r[2]}</td><td>★${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 족보 공격 보너스만 2배. 로열 코스는 최고급 지정 재료 5종 조합.</p><p class="small">표의 ★는 조리 기준이에요. 원재료는 족보와 관계없이 ★1이에요.</p>'+(tutorialActive?'':'<p class="small">카드 이름 옆 문양·숫자(1~5)가 족보 기준입니다. 희귀도 숫자(1·2·4·7)는 별도입니다.</p>')+'',[['닫기',close,'wide']])};
+$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog(tutorialActive?'포커 족보 · 연습':'족보 15종 · 공격 보너스',(tutorialActive?'<p>연습 7종 · 실전 15종</p>':'<p>재료의 중복·문양·조리 숫자로 판정 · 가장 높은 족보 하나 적용</p>')+'<table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).filter(([key])=>!tutorialActive||/^[0-9,]+$/.test(key)).sort((a,b)=>rankStrength(b[0])-rankStrength(a[0])).map(([key,r])=>`<tr class="${r===p?'current':''}${globalThis.stdHands?.lockLabel(key)?' hlLocked':''}"><td>${r[0]}${globalThis.stdHands?.lockLabel(key)?'<small class="hlLock">'+stdHands.lockLabel(key)+'</small>':''}</td><td>${r[2]}</td><td>★${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 족보 공격 보너스만 2배. 로열 코스는 최고급 지정 재료 5종 조합.</p><p class="small">표의 ★는 조리 기준이에요. 원재료는 족보와 관계없이 ★1이에요.</p>'+(tutorialActive?'':'<p class="small">카드 이름 옆 문양·숫자(1~5)가 족보 기준입니다. 희귀도 숫자(1·2·4·7)는 별도입니다.</p>')+'',[['닫기',close,'wide']])};
 
 function paintLottery(s){
  const b=$('lotteryOpen'),visible=mode==='solo'&&!tutorialActive;
@@ -4995,11 +5015,11 @@ function openLottery(){
   const result=purchaseLottery(owner,mode==='solo',tutorialActive);
   if(!result){close();return}
   lastPanel='';lastHandKey='';pairKey='';pairBoardKey='';
-  const body='<p class="lotteryResult" data-tier="'+result.tier+'"><b>'+result.label+'</b><br>'+result.reward+'</p><p>남은 코인 '+owner.coins+' · 남은 구매 '+(LOTTERY_MAX-owner.lotteryCount)+'회</p>';
+  const body='<p class="lotteryResult" data-tier="'+result.tier+'"><b>'+result.label+'</b><br>'+result.reward+'</p><p>남은 골드 '+(owner.coins*100).toLocaleString('ko-KR')+' · 남은 구매 '+(LOTTERY_MAX-owner.lotteryCount)+'회</p>';
   log('행운권 · '+result.label+' · '+result.reward);
   dialog('행운권 결과',body,[['전투 계속',()=>{close();maybeJoker()},'primary wide']]);
  },'primary lotteryBuy']];
- dialog('주방 행운권','<p class="lotteryLead">전투 코인 '+LOTTERY_COST+'개 · 2웨이브부터 웨이브당 1회 · 한 판 최대 '+LOTTERY_MAX+'회</p>'+odds+'<p class="lotteryNote">보상이 없어도 쓴 코인은 돌려받지 않아요. 조리와 합성에 필요한 코인을 남겨 두세요.</p>'+(reason?'<p class="lotteryBlock">'+reason+'</p>':''),actions);
+ dialog('주방 행운권','<p class="lotteryLead">전투 코인 '+LOTTERY_COST+'개 · 2웨이브부터 웨이브당 1회 · 한 판 최대 '+LOTTERY_MAX+'회</p>'+odds+'<p class="lotteryNote">환불 불가 · 다음 패에 쓸 골드를 남겨요.</p>'+(reason?'<p class="lotteryBlock">'+reason+'</p>':''),actions);
  window.itemMark?.($('dialog').querySelector('.lotteryLead'),'once','이번 판');
 }
 $('lotteryOpen').onclick=openLottery;
@@ -5013,7 +5033,7 @@ function chooseGuardianGoal(){
   g.name+(g===guardianGoal?' ✓':''),()=>pick(g.id),'guardianPick',
   g.sources.map(id=>foodMonsterName(id,2)).join(' · ')
  ]);
- dialog('목표 요리몬','<p>같은 요리 G2 두 마리를 합치세요. 목표 재료는 추가 합성에서 빼요. 같은 요리몬의 자동 합성을 막으려면 잠그세요.</p>',
+ dialog('목표 요리몬','<p>같은 G2 둘은 자동 합성돼요. 남길 요리몬은 잠가요.</p>',
   [...choices,['목표 해제',()=>pick(''),'clearGoal'],['뒤로',()=>{close();openBattleSettings()}]]);
 }
 // Presentation settings never enter combat saves or the simulation clock.
@@ -5072,7 +5092,7 @@ function openBattleSettings(){
  if(modal||ended)return;
  const next=fn=>{close();fn()};
  const opts=[
- ['배속',tutorialActive?null:()=>$('speed').click(),'settingOption',tutorialActive?'연습은 1배속 고정':'전투 진행 속도',()=>speed+'×'],
+ ['배속',tutorialActive?null:()=>$('speed').click(),'settingOption',speedHint(),()=>speed+'×'],
  [paused?'전투 계속':'일시정지',()=>next(()=>$('pause').click()),'settingOption','전투 시간 멈춤 / 재개'],
 
 
@@ -5093,7 +5113,7 @@ function openBattleSettings(){
  ['로비',()=>next(showHome),'settingLink','현재 전투 유지'],
  ['계속하기',close,'primary wide settingDone']
  ];
- dialog('전투 설정',`<p class="settingIntro">설정 중 전투 시간이 멈춥니다.</p><small id="controlsStatus" role="status" ${controlsTemporary?'':'hidden'}>${controlsTemporary?'왼손 조작 설정은 이번 접속에만 적용됩니다.':''}</small>`,opts)
+ dialog('전투 설정',`<p class="settingIntro">설정 중에는 전투가 멈춰요.</p><small id="controlsStatus" role="status" ${controlsTemporary?'':'hidden'}>${controlsTemporary?'왼손 조작 설정은 이번 접속에만 적용됩니다.':''}</small>`,opts)
 }
 $('matchMenu').onclick=openBattleSettings;
 // 12/14 대표 '게임 끌 때 종료할까요? 알림 한 번': 뒤로가기(안드로이드) 누르면 확인창, 브라우저 닫기는 전투 중일 때 기본 확인
@@ -5480,7 +5500,7 @@ $('detailsButton').onclick=()=>{
   const multiplier=player.joker==='gold'?2:1;
   const power=attackPower({id:recipe.id,grade,bonus:bonus*multiplier,quality:material.quality});
   const needs=shownNeeds(recipe);
-  dialog(foodMonsterName(recipe.id,grade), `${summonPreview(recipe,grade)}<p>${stage(recipe)}${recipeRarityLabel(recipe)} · ${roleName(recipe.role)} · G${grade}${recipeGradeFloor(recipe)>RANK_GRADE[rankKey(hand)]?' (최고급 요리 최소 G3 적용)':''}</p><p><b>공격 방식</b> · ${trait(recipe,player)}<br>기본 공격 간격 ${unitInterval(recipe,player,{effects:material.effects}).toFixed(2)}초 · 사거리 ${unitIdentity.size(unitRange({id:recipe.id,grade}))}</p>
+  dialog(foodMonsterName(recipe.id,grade), `${summonPreview(recipe,grade)}<p>${stage(recipe)}${recipeRarityLabel(recipe)} · ${roleName(recipe.role)} · G${grade}${recipeGradeFloor(recipe)>RANK_GRADE[rankKey(hand)]?' (최소 G3)':''}</p><p><b>공격 방식</b> · ${trait(recipe,player)}<br>기본 공격 간격 ${unitInterval(recipe,player,{effects:material.effects}).toFixed(2)}초 · 사거리 ${unitIdentity.size(unitRange({id:recipe.id,grade}))}</p>
   <p>${needs} ${recipe.pantry?'(기본 부재료 보충)':''}</p>
   <p>${name} · ${description}<br>족보 +${Math.round(bonus*multiplier*100)}% ${multiplier===2?'(황금 적용)':''}<br>
   재료 가치 ${material.value} · 품질 +${Math.round(material.quality*100)}%<br>
@@ -5505,7 +5525,7 @@ function enterLobby(){paintTutorialLobby();window.offerFirstVisit?.();if(RECIPE_
  if(resume){
   const label=tutorialActive?'연습 중':mode==='ai'?'AI 대전':'솔로 '+player.stageNo+'-'+player.levelNo;
   const phase=orchardCheckpoint(player);
-  const progress=player.time>=TOTAL?'연장전':phase==='보스'?'보스전':phase==='잔적'?'보스 처치 · 남은 적 '+player.enemies.length+'마리':player.wave+'/5 웨이브';
+  const progress=player.time>=TOTAL?'연장전':phase==='보스'?'보스전':phase==='잔적'?'보스 처치 · 남은 적 '+player.enemies.length+'마리':globalThis.stdTurn?.on()?stdTurn.roundOf(player)+'/8 웨이브':player.wave+'/5 웨이브';
   $('record').textContent=label+' · '+progress+(paused?' · 일시정지':'');
   $('resumeGame').setAttribute('aria-describedby','record');
  }
@@ -5663,7 +5683,7 @@ Promise.race([Promise.allSettled([...ready,document.fonts.ready]),new Promise(r=
 </script><script>
 (()=>{const d=document.createElement('dialog');d.id='heroPanel';document.body.append(d);const active=$('heroJob');active.value=heroRoster.active(savedHeroes?.active||'none');const job={value:'none'};let tab='job',catalogMode=false,picker=false;const heroGrowth=new Proxy({}, {get(_,key){return growthFor(job.value)[key]}});const openGear=new Set();let requestedGear=null;
 const lore={midas:"식탁을 황금으로 바꾸어 잃었던 왕. 요리몬의 진짜 가치를 되찾기 위해 황금의 힘을 빌려준다.",chronos:"멈춰 버린 고대 시계탑에서 두 갈래 미래를 관측해 원정대의 선택을 돕는다.",pandora:"잃어버린 향신료 정령들을 상자에 모으는 여행자. 봉인마다 다른 전술을 발견한다.",anansi:"흩어진 요리몬들의 이야기를 황금 실로 연결하는 직조자. 약한 요리몬도 쓸모 있는 동료로 만든다.",none:'계약을 선택하지 않고 요리몬만 지휘한다.',loki:'위조 계약의 허점을 찾는 교섭가. 검은 밀랍의 문양을 추적하며 조커 계약을 다룬다.',demeter:'식량 수송로를 지키던 수확의 수호자. 도난당한 재료를 되찾기 위해 원정대에 합류했다.',hermes:'봉쇄된 교역로를 알고 있는 전령. 상인과의 거래로 수송로를 다시 연결한다.',anubis:'계약 위조를 심판하는 봉인의 감시자. 마지막 증거를 지키는 군단장과 맞선다.',fire:'봉인 대장간의 수호자. 파괴된 레시피 조각을 복원하고 군단의 방어를 무너뜨린다.',storm:'항로를 지키던 폭풍의 수호자. 차단된 바닷길을 열어 수송선을 호위한다.',ice:'설원의 증인을 호위하는 길잡이. 적의 추격을 늦추어 원정대가 증거를 확보하도록 돕는다.',team:'여덟 계약을 하나의 원정대로 묶는 지휘관. 낮은 등급의 요리몬도 전술적으로 활용한다.'};
-const roles={midas:["마이다스 · 황금의 손","G4 이상 피해 +2% · 방어형 적 우선 평타 및 표식 피해 +4%","선택 G2 이상 요리몬 5초 공격 정지 → 45초 피해 +20% · 중단 시 강화 없음","판당 1회"],chronos:["크로노스 · 시간의 관측자","빠른 적 우선 평타 · 대상 2초 이동속도 -8% · 강한 감속과 비중첩","유료 다시 돌리기 1회 비용으로 고정칸을 유지한 두 결과 중 선택","판당 1회"],pandora:["판도라 · 봉인의 수집가","서로 다른 역할 3종 이상일 때 피해 +1% · 평타 저주 교대","계약 3택 · 선택 조건을 충족한 요리몬 25초 피해 +4%","판당 1회"],anansi:["아난시 · 황금 실의 직조자","인접한 서로 다른 역할의 요리몬 피해 +2% · 평타 감속 8%","인접 이종 요리몬 2마리 12초 연결 · 피해 +10%, 감속 연계 시 약한 감속","판당 1회"],none:['영웅 없이','요리몬만으로 전투합니다.','없음','없음'],loki:['로키 · 장난의 신','조커 최대 4택 · 보조 평타(아군 실피해의 최대 8%) · 표식 2초 피해 +4%','운명의 장난: 무료 조커 교체 또는 5~7번째 조리 중 G3→G4 위조','판당 1회 공유'],demeter:['데메테르 · 풍요의 여신','재료 2개 이상 고정 시 다시 돌리기 2코인 할인','풍요의 축복: 다음 다시 돌리기 최대 6코인 할인권 지급','60초'],hermes:['헤르메스 · 전령의 신','일반 재료 교환 비용 3→1코인','신속한 교역: 무료 고급 교환권 지급','60초'],anubis:['아누비스 · 심판의 신','체력 35% 이하 보스에게 요리몬 피해 +18%','최후의 심판: 보스 우선 260 피해 (일반 적 95)','45초'],fire:['헤파이스토스','보스에게 요리몬 피해 +8%','화덕 일격: 보스 우선 180 피해','45초'],storm:['토르','모든 요리몬 공격 간격 3% 감소','연쇄 번개: 가까운 적 최대 4마리, 첫 타격 85 피해','45초'],ice:['스카디','느려진 적에게 요리몬 피해 +8%','서리 파동: 최대 6마리에게 30 피해 및 4초 감속','45초'],team:['아테나','G1~G2 요리몬 피해 +8%','집중 지휘: 8초간 요리몬 피해 +15%','45초']};
+const roles={midas:["마이다스 · 황금의 손","G4 이상 피해 +2% · 방어형 적 우선 평타 및 표식 피해 +4%","선택 G2 이상 요리몬 5초 공격 정지 → 45초 피해 +20% · 중단 시 강화 없음","판당 1회"],chronos:["크로노스 · 시간의 관측자","빠른 적 우선 평타 · 대상 2초 이동속도 -8% · 강한 감속과 비중첩","유료 다시 돌리기 1회 비용으로 고정칸을 유지한 두 결과 중 선택","판당 1회"],pandora:["판도라 · 봉인의 수집가","서로 다른 역할 3종 이상일 때 피해 +1% · 평타 저주 교대","계약 3택 · 선택 조건을 충족한 요리몬 25초 피해 +4%","판당 1회"],anansi:["아난시 · 황금 실의 직조자","인접한 서로 다른 역할의 요리몬 피해 +2% · 평타 감속 8%","인접 이종 요리몬 2마리 12초 연결 · 피해 +10%, 감속 연계 시 약한 감속","판당 1회"],none:['영웅 없이','요리몬만으로 전투합니다.','없음','없음'],loki:['로키 · 장난의 신','조커 최대 4택 · 보조 평타(아군 실피해의 최대 8%) · 표식 2초 피해 +4%','운명의 장난: 무료 조커 교체 또는 5~7번째 조리 중 G3→G4 위조','판당 1회 공유'],demeter:['데메테르 · 풍요의 여신','재료 2개 이상 고정 시 다시 돌리기 2코인 할인','풍요의 축복: 다음 다시 돌리기 최대 6코인 할인권 지급','60초'],hermes:['헤르메스 · 전령의 신','일반 교환 300 → 100 골드','신속한 교역: 무료 고급 교환권 지급','60초'],anubis:['아누비스 · 심판의 신','체력 35% 이하 보스에게 요리몬 피해 +18%','최후의 심판: 보스 우선 260 피해 (일반 적 95)','45초'],fire:['헤파이스토스','보스에게 요리몬 피해 +8%','화덕 일격: 보스 우선 180 피해','45초'],storm:['토르','모든 요리몬 공격 간격 3% 감소','연쇄 번개: 가까운 적 최대 4마리, 첫 타격 85 피해','45초'],ice:['스카디','느려진 적에게 요리몬 피해 +8%','서리 파동: 최대 6마리에게 30 피해 및 4초 감속','45초'],team:['아테나','G1~G2 요리몬 피해 +8%','집중 지휘: 8초간 요리몬 피해 +15%','45초']};
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
 const button=(t,fn)=>{const n=el('button',t);n.type='button';n.onclick=fn;return n};
 const syncHeroLobby=()=>{if(!$('heroOpen').querySelector('.lobbyEntryArt'))$('heroOpen').innerHTML='<span class="lobbyEntryArt heroEntryArt" aria-hidden="true"></span><span>영웅</span>';$('heroOpen').setAttribute('aria-label','영웅 · 보유 '+heroRoster.list().length+'/'+HERO_IDS.length)};
@@ -6020,7 +6040,7 @@ function library(album){
   else{row.dataset.index=i;cardObserver.observe(row)}
   grid.append(row);
  }
- if(!visible.length)grid.append(stdEmpty(owned.length?'조건에 맞는 카드가 없어요':'아직 모은 카드가 없어요','다른 등급도 확인해 보세요','뽑기 열기',()=>{screen='shop';lastDraw=[];redraw()}));
+ if(!visible.length)grid.append(stdEmpty(owned.length?'조건에 맞는 카드가 없어요':'아직 모은 카드가 없어요','다른 등급도 확인해 보세요','뽑기 열기',()=>{d.close();window.openPackShop()}));
  layout.append(side,grid);
  if(!album&&visible.length){layout.append(detail);select(visible.find(r=>r.id===focusCard)||visible[0])}
  return layout;
@@ -6161,7 +6181,7 @@ if(screen==='shop'&&!lastDraw.length){
  d.append(el('h3',collectionLab.slots[selected].name+' · 획득 확률'+(selected==='mom'||selected==='dad'?' · '+collectionLab.slots[selected].likes.map(i=>M[i][0]).join('·')+' 요리 가중치 ×2':'')),summary);const details=el('details');details.open=false;details.className='drawQuote';details.append(el('summary','개별 요리몬 확률 펼치기'));for(const p of quote.pool.filter(p=>p.ppm>0))details.append(el('div',(recipeById(p.id)?.need.some(i=>collectionLab.slots[selected].likes.includes(i))?'UP · ':'')+cardUnitName(p.id)+' '+(p.ppm/10000).toFixed(4)+'%'));const current=quote;d.append(details,el('p','표시 확률은 첫 뽑기 기준입니다. 연속 뽑기는 매 회 희귀 보장 횟수와 확률을 갱신합니다. 실제 결제 없음.'));const payRow=el('div');payRow.className='quickDrawRow';d.append(payRow);for(const count of [1,5,10]){const cost=current.cost*count,missing=Math.max(0,cost-collectionLab.state.tokens);const buy=btn(missing?count+'회 · 토큰 '+missing+'개 부족':count+'회 뽑기 · '+cost+' 토큰',()=>{if(quote!==current||!buy.isConnected||!d.open)return;const receipts=collectionLab.drawMany(current.id,count);quote=null;lastDraw=receipts||[];notice=receipts?'':'조건 변경 또는 토큰 부족';redraw()});buy.disabled=missing>0||!current.pool.some(p=>p.ppm>0);buy.className='drawPay';if(!missing)drawCost(buy,count,cost);payRow.append(buy)}d.append(btn('취소',()=>{quote=null;redraw()}))}}
 if(screen==='cards'||screen==='album')d.append(library(screen==='album'));
 if(screen==='paid')d.append(mailbox());
-if(screen==='history'){if(!collectionLab.state.history.length&&!collectionLab.state.receipts.length)d.append(stdEmpty('아직 뽑기 기록이 없어요','뽑은 요리몬과 확률이 여기에 남아요','상점요리몬 뽑으러 가기로',()=>{d.sclos-re();window.openPackS='shop';redraw()}));for(const r of collectionLab.state.history)d.append(el('p',car.dUnitName(r.id,r.form)+' · '+(r.duplicate?'중복':'신규')+' · '+collectionLab.slots[r.key].name+' · '+r.cost+' 토큰 · 확률 '+(r.ppm/10000).toFixed(4)+'% · 잔액 '+r.balance.toLocaleString('ko-KR')));for(const r of collectionLab.state.receipts)d.append(el('p',r.id+' · '+r.type))}
+if(screen==='history'){if(!collectionLab.state.history.length&&!collectionLab.state.receipts.length)d.append(stdEmpty('아직 뽑기 기록이 없어요','뽑은 요리몬과 확률이 여기에 남아요','뽑기 열기',()=>{d.close();window.openPackShop()}));for(const r of collectionLab.state.history)d.append(el('p',cardUnitName(r.id,r.form)+' · '+(r.duplicate?'중복':'신규')+' · '+collectionLab.slots[r.key].name+' · '+r.cost+' 토큰 · 확률 '+(r.ppm/10000).toFixed(4)+'% · 잔액 '+r.balance.toLocaleString('ko-KR')));for(const r of collectionLab.state.receipts)d.append(el('p',r.id+' · '+r.type))}
 const content=Array.from(d.children);
  title.id='collectionTitle';d.setAttribute('aria-labelledby',title.id);wallet.className='collectionWallet';
  wallet.replaceChildren(...[['토큰',collectionLab.state.tokens],['마일리지',collectionLab.state.mileage],...(screen==='shop'?[['희귀 확정까지',(10-collectionLab.state.pity)+'회']]:[])].map(([k,v])=>{const pill=el('span');pill.className='cwPill';pill.append(el('small',k),el('b',typeof v==='number'?v.toLocaleString('ko-KR'):v));return pill}));
@@ -6257,7 +6277,7 @@ $('homePaid').onclick=()=>openCollectionFromLobby('paid');
    const practice=tutorialActive?{step:tutorialStep,moved:practiceMoved,completed:tutorialDone}:null;
    if(!sessionStarted||ended||(!practice&&!tutorialDone)||player.status!=='live'||
       (!practice&&!playing&&!player.hand&&!orchardCheckpoint(player))||mode==='ai'&&ai.status!=='live'){clear();return}
-   write({kind:key,entry:nav.currentEntry.key,build,mode,playing,paused,speed,sharedTriple,practice,
+   write({kind:key,entry:nav.currentEntry.key,build,mode,playing,paused,speed,sharedTriple,practice,turn:globalThis.stdTurn?.snapshot?.(),
     seq,player:snapshot(player),ai:snapshot(ai),collectionSnapshot,pinned,showHints});
   }catch{ /* Unavailable history must never prevent leaving the page. */ }
  }
@@ -6284,6 +6304,7 @@ $('homePaid').onclick=()=>openCollectionFromLobby('paid');
   }
   mode=data.mode;economy=data.player.economy;seq=data.seq;
   player=data.player;ai=data.ai;playing=data.playing;paused=data.paused;
+  if(!lesson)globalThis.stdTurn?.restoreTurn?.(player,data.turn);
   collectionSnapshot=data.collectionSnapshot;showHints=data.showHints;pinned=data.pinned;
   sharedTriple=data.sharedTriple;speed=preferredSpeed=speedForReset(mode,false,data.speed);
   document.body.dataset.stage=String(player.stageNo);

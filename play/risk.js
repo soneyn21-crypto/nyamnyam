@@ -39,7 +39,7 @@
    try{
     if(mode==='solo'&&!tutorialActive&&player){
      const n=read(LOSS)[stage()]||0;
-     if(n>=2){player.coins+=8;setTimeout(()=>{const t=document.createElement('div');t.className='stdToast';t.textContent='연패 도우미: 시작 코인 +8 · 이번엔 꼭 이겨요!';document.body.append(t);setTimeout(()=>t.remove(),2600)},900)}
+     if(n>=2){player.coins+=8;setTimeout(()=>{const t=document.createElement('div');t.className='stdToast';t.textContent='연패 보너스 · 800 골드 추가';document.body.append(t);setTimeout(()=>t.remove(),2600)},900)}
     }
    }catch{}
    return out;
@@ -52,7 +52,7 @@
   try{if(mode!=='solo')return}catch{return}
   const won=e.detail?.status==='won',k=stage();
   const ls=read(LOSS);ls[k]=won?0:(ls[k]||0)+1;write(LOSS,ls);
-  const bw=read(BEST),wave=player?.wave||e.detail?.wave||1,prev=bw[k]||0,newBest=wave>prev;if(newBest){bw[k]=wave;write(BEST,bw)}
+  const bw=read(BEST),wave=window.stdTurn?.on()?stdTurn.roundOf(player):player?.wave||e.detail?.wave||1,prev=bw[k]||0,newBest=wave>prev;if(newBest){bw[k]=wave;write(BEST,bw)}
   const tokens0=(()=>{try{return collectionLab.state.tokens}catch{return 0}})();
   let tries=0;
   const put=()=>{
@@ -60,9 +60,9 @@
    if(!dlg||ov?.hidden||!/방어 (성공|실패)/.test(dlg.textContent)){if(++tries<30)setTimeout(put,150);return}
    if(dlg.querySelector('.stdGains'))return;
    const gained=[];
-   const m=dlg.textContent.match(/장보기 토큰 \+(\d+)/);if(m)gained.push(['토큰','+'+m[1]]);
+   const m=dlg.textContent.match(/(?:장보기|뽑기) 토큰 \+(\d+)/);if(m)gained.push(['토큰','+'+m[1]]);
    try{if(player.chef&&player.time>=30&&player.cooks>=1&&heroGrowth.st.enabled)gained.push(['영웅 EXP',won?'+30':'+10'])}catch{}
-   for(const p of dlg.querySelectorAll('p.small'))if(/(장보기|뽑기) 토큰/.test(p.textContent))p.classList.add('stdHidden');
+   for(const p of dlg.querySelectorAll('p.small'))if(m&&/(장보기|뽑기) 토큰/.test(p.textContent))p.classList.add('stdHidden');
    gained.push(['미션','+1']);
    gained.push([newBest?'신기록':'웨이브',String(wave)]);
    const box=document.createElement('div');box.className='stdGains'+(won?' won':'');
@@ -70,7 +70,7 @@
    const row=document.createElement('div');row.className='stdGainRow';
    for(const [a,b] of gained){const c=document.createElement('span');c.innerHTML='<small></small><strong></strong>';c.querySelector('small').textContent=a;c.querySelector('strong').textContent=b;row.append(c)}
    row.style.setProperty('--n',gained.length);box.append(row);
-   if(!won&&(ls[k]||0)>=2){const tip=document.createElement('small');tip.className='stdGainTip';tip.textContent='다음 판 시작 코인 +8';box.append(tip)}
+   if(!won&&(ls[k]||0)>=2){const tip=document.createElement('small');tip.className='stdGainTip';tip.textContent='다음 판 시작 골드 800 추가';box.append(tip)}
    const anchor=dlg.querySelector('.stdStars')||dlg.firstElementChild;anchor.after(box);
   };
   setTimeout(put,260);
