@@ -22,7 +22,15 @@
   mark:['약화'],burn:['화상'],burst:['강타'],boss:['보스 특효']};
  const SIGNATURE={echo:'burst',burst:'burst',spread:'area',chain:'chain',pierce:'pierce',
   hunt:'boss',chill:'zone',frost:'zone',burn:'burn',mark:'mark',peel:'mark'};
- const SHEET={'water-hit':8,'grape-hit':8,'water-skill':12,'grape-skill':12};
+ const SHEET={'water-hit':8,'water-skill':12,'grape-hit':8,'grape-shot':8,'grape-skill':12,'berry-shot':8,'manual-aoe':8,
+  'hit-fire':8,'hit-ice':8,'hit-lightning':8,'hit-water':8,'hit-earth':8,'hit-nature':8,'hit-holy':8,'hit-space':8};
+ // 2026-12-14 대표 "아까 좋았는데 허접해졌다": 10:17 이전의 프레임 시트 명중(속성 시트+무기 디테일+둔기 고리)을 되살림.
+ const EL_HIT={water:'water-hit',ice:'hit-ice',fire:'hit-fire',holy:'hit-holy',magic:'grape-hit',nature:'hit-nature',
+  earth:'hit-earth',spear:'hit-nature',blade:'grape-hit',bolt:'hit-lightning'};
+ const HIT_ART={chain:'hit-lightning',area:'manual-aoe',pierce:'hit-space',zone:'hit-ice',
+  mark:'grape-skill',burn:'hit-fire',burst:'water-skill',boss:'hit-holy'};
+ const SIGN={breath:'manual-aoe',claw:'hit-nature',fist:'hit-earth',charge:'hit-earth',
+  spirit:'grape-skill',gust:'water-skill',frost:'hit-ice',dart:'hit-nature',spear:'hit-lightning',twin:'hit-nature'};
  const SHAPE={
   'sheet-water-hit':'splash','sheet-grape-hit':'splash',
   'sheet-water-skill':'vortex','sheet-grape-skill':'vortex',
@@ -124,7 +132,8 @@
   for(const entry of active)entry.dispose();
   for(const el of leased)release(el,el.trigger);
  }
- const packed=()=>globalThis.stdCombatPerf?.low||sp()===3&&player?.enemies.length>=60;
+ // 절전이어도 적 80마리 미만이면 정식 연출 유지(대표: 최적화로 확정 이펙트 끄지 말 것, 개수만 줄임)
+ const packed=()=>globalThis.stdCombatPerf?.low&&player?.enemies.length>=80||sp()===3&&player?.enemies.length>=60;
  function release(el,animation){
   if(!leased.delete(el))return;
   el.trigger=null;
@@ -143,7 +152,7 @@
   shots.push(el);
  }
  function node(tag,img,w,h){
-  if(live>=(packed()?2:player?.enemies.length>=60?10:MAX))return null;
+  if(live>=(packed()?6:player?.enemies.length>=60?14:MAX))return null;
   const el=tag==='i'&&shots.length?shots.pop():document.createElement(tag);
   leased.add(el);el.trigger=null;
   el.className='';el.style.cssText='';
@@ -258,7 +267,7 @@
   flights.delete(f.i);clearTimeout(f.timer);release(f.el);
  }
  function shoot(i,u,target,leadMs,launch=true){
-  if(packed()&&live>=2)return;
+  if(packed()&&live>=6)return;
   if(!inUnitRange(i,u,target)||globalThis.motionBank?.visible===false)return;
   const cfg=ROLE[dish(u.id).role]||ROLE.기본;
   const [ax,ay,r]=origin(i),end=point(target),[bx,by,h]=end;
@@ -276,10 +285,12 @@
   el.dataset.projectile=family;
   el.dataset.kind=kind;
   el.dataset.art=shot;
+  if(!beam&&family)unitFx.tint(el,unitFx.profile(u.id,u.grade),A+shot+'.webp');
   if(beam){
-   unitFx.tint(el,unitFx.profile(u.id,u.grade),A+shot+'.webp');
+   const bf=unitFx.profile(u.id,u.grade);
    el.style.transformOrigin='0 50%';el.style.marginLeft='0';
-   el.style.backgroundSize='100% 100%';
+   el.style.maskImage='url('+A+'kn/smoke-08.webp)';
+   el.style.background='linear-gradient(0deg,'+bf.base+','+bf.edge+' 45%,#ffde92 50%,'+bf.edge+' 60%,'+bf.base+')';
    el.style.clipPath='polygon(0 40%,100% 0,100% 100%,0 60%)';
   }
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
@@ -294,49 +305,53 @@
  const active=new Set();
  function impact(i,u,e,skill='',delay=0){
   if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false||impactPrefs.sprites===false)return;
-  // At mass-wave speed the shared canvas owns contact flashes and numbers.
-  // Keep pooled flight cues but skip individual impact layers.
   if(sp()===3&&player.enemies.length>=180)return;
   const xy=point(e),[x,y,h]=xy,[ax,ay,r]=origin(i);
   const dist=Math.hypot(x-ax,y-ay);
-  const fx=unitFx.profile(u.id,u.grade),profile=describe(u);
-  const image=profile.skills[skill]||profile.basic,shape=SHAPE[image];
-  const sheet=image.startsWith('sheet-')?image.slice(6):null;
-  const native=sheet?192:image==='shot-ice'?128:160;
-  const size=Math.min(native/Math.max(1,window.devicePixelRatio||1),h*(skill?1.36:1.08),(dist-r*.9)*1.6);
+  const size=Math.min(h*(skill?1.36:1.08),Math.max(0,(dist-r*.9)*1.6));
   if(size<6)return;
-  const replace=[];
+  // 같은 적에게 같은 명중이 겹칠 때만 하나로 합친다(다른 적·다른 스킬은 모두 보여 줌).
   for(const v of active){
    if(!v.el.isConnected){v.dispose();continue}
-   if(v.e!==e){
-    if(v.shape!==shape)continue;
-    const p=globalThis.enemyPaintPoint?.(v.e)||v.xy;
-    if(Math.hypot(x-p[0],y-p[1])>(size+v.size)*.65)continue;
-   }
-   if(!skill||(v.skill&&(v.e!==e||skill===v.skill)))return;
-   replace.push(v);
+   if(v.e===e&&v.skill===skill&&!skill)return;
+   if(v.e===e&&skill&&v.skill===skill)v.dispose();
   }
-  for(const v of replace)v.dispose();
-  const el=sheet?sheetNode(sheet,size):node('i',image,size);if(!el)return;
-  el.dataset.impact=skill||'basic';
-  el.dataset.kind=fx.kind;
-  el.dataset.shape=shape;
-  el.dataset.art=image;
-  follow(el,e,xy);
+  const fx=unitFx.profile(u.id,u.grade);
+  const element=UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature';
+  const name=SIGN[fx?.kind]||HIT_ART[skill]||EL_HIT[fx?.element]||EL_HIT[element]||'hit-nature';
+  const el=sheetNode(name,size);if(!el)return;
+  el.dataset.impact=skill||'basic';el.dataset.kind=fx.kind;el.dataset.art='sheet-'+name;
   const ms=(skill?360:230)/Math.sqrt(sp());
-  if(sheet)stepFrames(el,sheet,ms,delay);
-  // Keep the painted highlights. Only the edge light uses the ingredient palette.
-  if(shape==='claw'||shape==='cross')unitFx.tint(el,fx,A+image+'.webp');
-  if(skill&&!packed()&&player.enemies.length<48)el.style.filter='drop-shadow(0 0 2px '+fx.edge+')';
-  const aim=Math.atan2(y-ay,x-ax)*180/Math.PI;
-  const angle=shape==='thrust'?aim+180:shape==='arc'?aim:0;
-  const spin=shape==='seal'?80:shape==='arc'?28:0;
-  const a=el.animate([{scale:'.48',rotate:(angle-spin)+'deg',opacity:0},
-   {offset:.17,scale:'1',opacity:1},{offset:.62,opacity:1,rotate:angle+'deg'},
-   {scale:shape==='ring'?'1 .45':'.94',rotate:angle+'deg',opacity:0}],
-   {duration:ms,delay,fill:'both',easing:'ease-out'});
-  const entry={el,e,xy,size,shape,skill,dispose(){
+  unitFx.tint(el.firstChild,fx,A+'sheet-'+name+'.webp');
+  const extra=[];
+  if(fx.kind==='claw'||fx.kind==='breath'||u.grade>=6||skill){
+   const detail=document.createElement('span');
+   const art=fx.kind==='breath'?'sl-claw-red':fx.art;
+   detail.style.cssText='position:absolute;inset:0';
+   unitFx.tint(detail,fx,A+art+'.webp');el.append(detail);
+   const aim=Math.atan2(y-ay,x-ax);
+   const motion=fx.kind==='gust'||fx.kind==='spirit'?'rotate(110deg)':fx.kind==='spear'||fx.kind==='dart'?'translateX(20%)':'scale(1)';
+   extra.push(detail.animate([{transform:'rotate('+aim+'rad) scale(.35)'},{offset:.26,transform:'rotate('+aim+'rad) scale(1)'},
+    {transform:'rotate('+aim+'rad) '+motion+' scale(0)'}],{duration:(skill?350:220)/Math.sqrt(sp()),delay,fill:'both'}));
+   if(fx.kind==='breath'&&u.grade>=6){
+    const cross=detail.cloneNode();cross.style.scale='-1 1';el.append(cross);
+    extra.push(cross.animate([{transform:'scale(0)'},{offset:.4,transform:'scale(1)'},{transform:'scale(0)'}],{duration:220/Math.sqrt(sp()),delay,fill:'both'}));
+   }
+  }
+  if(fx.family==='blunt'){
+   const ring=document.createElement('span');
+   ring.style.cssText='position:absolute;inset:65% 0 4%;border-radius:50%;border:2px solid #ffdb71;box-shadow:inset 0 0 3px white';
+   ring.style.borderColor=fx.edge;el.append(ring);
+   extra.push(ring.animate([{transform:'scale(.16)'},{offset:.7,transform:'scale(.96)'},{transform:'scale(1,0)'}],{duration:ms,delay,fill:'both'}));
+  }
+  follow(el,e,xy);
+  el.style.overflow='visible';el.firstChild.style.overflow='hidden';
+  const count=SHEET[name];
+  const a=el.firstChild.animate([{transform:'translateX(0)'},{transform:'translateX(-'+(100-100/count)+'%)'}],
+   {duration:ms,delay,fill:'both',easing:'steps('+(count-1)+',end)'});
+  const entry={el,e,xy,size,skill,dispose(){
    if(!active.delete(entry))return;
+   for(const x of extra)x.cancel();
    release(el,a);
   }};
   el.trigger=a;active.add(entry);
@@ -393,7 +408,7 @@
   try{
    if(ok(s)&&inUnitRange(i,u,target)&&ready()){
     retire(flights.get(i));
-    if(packed()&&live>=2){cur=null;return r}
+    if(packed()&&live>=6){cur=null;return r}
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){
      last.set(u,performance.now());shoot(i,u,target,90,globalThis.unitFx?.profile(u.id,u.grade).kind==='breath');
     }
