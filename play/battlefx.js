@@ -280,7 +280,10 @@
    el.style.clipPath='polygon(0 40%,100% 0,100% 100%,0 60%)';
   }
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
-  const f={el,e:target,i,u,sx,sy,beam,width:w,end,start:performance.now(),ms:leadMs};
+  // Delay release for short flights so arrival stays on the confirmed hit frame.
+  const velocity=dish(u.id).profile?.velocity;
+  const ms=velocity?Math.min(leadMs,Math.max(20,1000*(len-reach)/velocity/sp())):leadMs;
+  const f={el,e:target,i,u,sx,sy,beam,width:w,end,start:performance.now()+leadMs-ms,ms};
   flights.set(i,f);f.timer=setTimeout(()=>retire(f),leadMs+50);moveShot(f);
  }
  // A single victim gets one contact. Nearby copies of a silhouette coalesce;
@@ -356,15 +359,17 @@
   const r=baseStep.apply(this,arguments);
   try{
    if(isAI||!ok(s)||s.status!=='live'||!s.enemies.length||!ready())return r;
-   if(packed()&&live>=2)return r;
+
    for(let i=0;i<s.board.length;i++){
     const u=s.board[i];if(!u)continue;
-    if(u.cd>LEAD){armed.set(u,true);continue}
-    if(!(u.cd>0)||!armed.get(u))continue;
+    const profile=dish(u.id).profile;
+    const lead=profile?Math.min(profile.interval*.6,105/profile.velocity):LEAD;
+    if(u.cd>lead){armed.set(u,true);continue}
+    if(!(u.cd>0)||armed.get(u)===false)continue;
     if(typeof strategyFrozen==='function'&&strategyFrozen(s,u))continue;
     const t=pickTarget(s,i,u);if(!t)continue;
     armed.set(u,false);last.set(u,performance.now());
-    shoot(i,u,t,Math.max(60,u.cd*1000/sp()));
+    shoot(i,u,t,Math.max(30,u.cd*1000/sp()));
    }
   }catch(e){console.warn('battlefx',e)}
   return r;

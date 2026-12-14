@@ -628,7 +628,7 @@ globalThis.motionBank=(()=>{
   for(let i=0;i<s.board.length;i++){
    const u=s.board[i],old=windups.get(i);
    if(old&&pending?.get(i)?.uid===old.u.uid&&u===old.u&&!pending.get(i).released)continue;
-   const prep=u&&u.id!=='roastCarrot'&&u.cd>0&&u.cd<=.24&&!pending?.has(i)&&!u.id.startsWith('raw')&&
+   const prep=u&&u.id!=='roastCarrot'&&u.cd>0&&u.cd<=Math.min(.32,(dish(u.id).profile?.interval??.7)*.38)&&!pending?.has(i)&&!u.id.startsWith('raw')&&
     !globalThis.summonCine?.hasPose(u.id,u.grade)&&!strategyFrozen(s,u)&&!get(u.id)?.body;
    const sprite=prep&&grids[i].querySelector('.food .evoActor');
    const target=sprite&&globalThis.stdBattleFx?.pickTarget?.(s,i,u);
@@ -659,7 +659,7 @@ globalThis.motionBank=(()=>{
   const critical=contactByCell.get(cell)?.critical;
   contactByCell.delete(cell);
   const lite=simple(),hold=impactPrefs.hold?(critical?110:Math.min(65,impactMix.hitstop)):0;
-  const tail=c.keys.slice(c.hitFrame),ms=Math.min(310,1000*(tail.length-1)/c.fps)/speed;
+  const tail=c.keys.slice(c.hitFrame),ms=Math.min(310,(dish(id).profile?.interval??.7)*510,1000*(tail.length-1)/c.fps)/speed;
   const duration=ms+hold;
   const frames=[];
   tail.forEach((k,j)=>{

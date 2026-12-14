@@ -198,11 +198,6 @@
 
     last = now;
     if (preview) { preview.paint(now/1000); return; }
-    if(globalThis.stdCombatPerf?.low||player?.enemies.length>=180){
-      if(!canvas.hidden){ctx.clearRect(0,0,canvas.width,canvas.height);canvas.hidden=true}
-      return;
-    }
-    if(canvas.hidden)canvas.hidden=false;
     const dense=player?.enemies.length>=60;
     if (dense && now-lastPaint<240) return;
     lastPaint = now;
