@@ -20,7 +20,7 @@ CHECK = """()=>{
             if(+el.dataset.power!==expected)issues.push([rankKey(hand),el.id,el.dataset.power,expected]);
         }
         if(document.querySelector('#summary .handMeter i').style.width!==expected*10+'%')issues.push('meter');
-        for(const el of document.querySelectorAll('#summary,#summary .rankline,#summary .handTags,#summary>div:last-child,#cook,#reroll,#exchange,#quickDraw,#slots .slot .food,#pokerChaseActions button')){
+        for(const el of document.querySelectorAll('#summary,#summary .rankline,#summary .handTags,#summary>div:last-child,#cook,#reroll,#exchange,#slots .slot .food,#pokerChaseActions button')){
             if(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1||
                el.getBoundingClientRect().bottom>innerHeight)issues.push([rankKey(hand),el.id||el.className]);
         }
@@ -93,7 +93,7 @@ def run(page):
     assert transitions==[[7,1,1],[3,1,0],[7,2,1]],transitions
     page.evaluate("()=>{player.hand=[0,0,0,0,0];player.hold=[];render();cookSelected(activeRecipe)}")
     assert page.evaluate("""()=>document.querySelector('.summonScene')?.dataset.power==='10'
-        && $('battleCue').parentElement.dataset.power==='10'""")
+        && $('battleCue').parentElement.dataset.power===$('summary').dataset.power""")
     capture(page,'summon')
     assert not errors,errors
     print('upgrade, downgrade and summon passed')

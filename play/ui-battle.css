@@ -313,12 +313,7 @@ html body .wrap .layout .kitchen #cook {
   text-shadow: 0 1px 0 rgb(255 248 214/.75) !important; font-size: 15px !important; line-height: 1.2 !important;
 }
 html body .wrap .layout .kitchen #cook:disabled { background: var(--ui-face-cream) !important; color: var(--ui-ink-soft) !important; filter: none !important; }
-html body .wrap .layout .kitchen #quickDraw {
-  background: var(--ui-face-gold) !important; color: var(--ui-walnut-deep) !important;
-  text-shadow: 0 1px 0 rgb(255 248 214/.75) !important;
-}
-html body .wrap .layout .kitchen #quickDraw:disabled { filter: grayscale(.6) brightness(.95) !important; }
-html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#quickDraw):not(:disabled):active { filter: brightness(.92) !important; }
+html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook):not(:disabled):active { filter: brightness(.92) !important; }
 html body .wrap .layout .kitchen button[data-guide]:not(:disabled) {
   outline: 3px solid var(--ui-gold-hi) !important; outline-offset: 1px !important;
 }
@@ -1022,7 +1017,11 @@ html body .wrap .layout .kitchen.practiceKitchen #drawPanel #slots .slot {height
   }
   & .turnBar #turnStart::before {display:none!important}
   & .turnBar #turnStart::after {content:"›";font-size:1.25em}
-  &.handLocked > :not(.turnBar) {filter:brightness(.36) saturate(.45);pointer-events:none}
+  &.handLocked > :not(.turnBar) {pointer-events:none}
+  &.handLocked::after {
+    content:"";position:absolute;inset:0;z-index:7;
+    border-radius:inherit;background:rgb(18 10 20 / 65%);pointer-events:none;
+  }
   &.handLocked .turnBar > div {display:none!important}
   &.handLocked .turnBar #turnStart:not([hidden]) {
    position:absolute!important;inset:0!important;grid-area:auto!important;margin:auto!important;z-index:8;
@@ -1041,4 +1040,10 @@ html body .wrap .layout .kitchen.practiceKitchen #drawPanel #slots .slot {height
   &.handLocked .turnBar #turnStart::after {display:none}
  }
  html body:has(.handLocked) #contextGuide {display:none!important}
+}
+
+@media(orientation:landscape) {
+  body[data-turn="prep"] .discoveryNotice {
+    left:27vw;top:20%;max-width:47vw;padding:5px 10px;font-size:clamp(12px,3.3dvh,16px);
+  }
 }

@@ -192,7 +192,6 @@ body .layout .kitchen:not(.practiceKitchen) #recipes{display:none!important}
  body .layout .kitchen:not(.practiceKitchen) .actions button{min-height:44px;padding:3px 2px;line-height:1.15}
  body .layout .kitchen:not(.practiceKitchen) .actions #cook{grid-column:1/-1;min-height:48px}
  body .layout .kitchen:not(.practiceKitchen) #drawPanel{min-height:74px;gap:4px}
- body .layout .kitchen:not(.practiceKitchen) #quickDraw .actionArt{width:clamp(30px,12dvh,70px);height:clamp(30px,12dvh,70px)}
  body .layout .kitchen:not(.practiceKitchen) .slot{min-height:44px}
  body .layout .kitchen:not(.practiceKitchen) #cookreceipt{max-height:2.5em;overflow:auto}
  body .layout .kitchen:not(.practiceKitchen) .meta{display:none}
@@ -221,7 +220,6 @@ body .wrap .layout .combinebar #inspect[hidden]{display:none!important}
 body .wrap .layout #combine[data-hidden-ready]{outline:2px solid #b381de;outline-offset:-2px;color:#35204f;background:#e5d8fb}
 body .wrap .layout #combine[data-hidden-ready]::after{content:' · 히든';font-size:.85em}
 body .wrap .layout #combine:disabled:not([data-guide]){opacity:.5}
-body .wrap .layout .kitchen #quickDraw{min-height:65px}
 body .wrap .layout .kitchen #drawPanel{flex:1 0 auto;min-height:0;justify-content:center}
 body .wrap .layout .kitchen #drawHint{font-size:11px;line-height:1.2}
 body .wrap .layout .kitchen #recipes{min-height:45px}
@@ -429,7 +427,7 @@ body[data-practice] #dialog .practiceDialogNote{margin:4px 0 7px;padding:7px 9px
 body[data-practice] #dialog .options button,body[data-practice] #dialog .pairlist button{font-size:clamp(14px,3.6dvh,19px);line-height:1.25}
 body[data-practice] #dialog .dialogBody{font-size:clamp(14px,3.6dvh,19px);line-height:1.35}
 body[data-practice] #dialog .small{font-size:clamp(12px,3dvh,16px)}
-body[data-practice] #recipes .recipe,body[data-practice] #quickDraw,body[data-practice] :is(#combine,#reroll,#exchange,#cook){font-size:clamp(14px,3.7dvh,19px);line-height:1.15}
+body[data-practice] #recipes .recipe,body[data-practice] :is(#combine,#reroll,#exchange,#cook){font-size:clamp(14px,3.7dvh,19px);line-height:1.15}
 @media(orientation:landscape) and (max-height:400px){body .wrap .layout #tutorialGuide:not([hidden]){padding:4px 5px;gap:4px}body #tutorialGuide #tutorialStep{font-size:16px}body #tutorialGuide #tutorialText{font-size:14px}body #tutorialGuide #tutorialAction{font-size:12px}#tutorialGuide .tutorialNext>span{font-size:20px}}
 @media(orientation:portrait){body .wrap .layout #tutorialGuide:not([hidden]){grid-template-columns:1fr auto}#tutorialGuide .tutorialNext{grid-template-columns:1fr}#tutorialGuide .tutorialNext>span{display:none}}
 </style><style id="quickMerge07R05">
@@ -529,7 +527,6 @@ body .wrap .layout .kitchen:not(.practiceKitchen) .actions button:not([hidden]){
 body .wrap .layout .kitchen:not(.practiceKitchen) .actions #cook:not([hidden]){min-height:clamp(56px,14dvh,94px);font-size:clamp(15px,3.7dvh,23px)}
 body .wrap .layout .kitchen:not(.practiceKitchen) .actions #wild:not([hidden]){grid-column:1/-1}
 body .wrap .layout .kitchen #drawPanel:not([hidden]){flex:1 0 auto;justify-content:center}
-body .wrap .layout .kitchen #quickDraw{min-height:clamp(72px,17dvh,124px);font-size:clamp(18px,4.5dvh,30px)}
 body .wrap .layout #suggestPairs .quickMergeCard[data-guide]{outline:2px solid #f4d361;outline-offset:-3px}
 @media(orientation:landscape) and (max-height:380px){body .wrap .layout .kitchen:not(.practiceKitchen) .actions button:not([hidden]){min-height:44px}body .wrap .layout .kitchen:not(.practiceKitchen) .actions #cook:not([hidden]){min-height:52px}}
 </style><style>
@@ -1137,7 +1134,7 @@ html body #dialog:has(.exchangeChoice) .exchangeNav:has(button:only-child){displ
 
 <div class="battleTools"><span id="battleCue" hidden></span><span class="chip" id="jokerstatus">조커 없음</span><button id="battleBookQuick" type="button">조합표</button><button id="lotteryOpen" type="button" hidden>행운권</button></div><div id="drawPanel">
  <div class="slots" id="slots"></div>
-</div><div class="summary" id="summary" role="button" tabindex="0" title="요리 상세 보기" aria-label="족보와 요리 상세 보기">재료를 받으면 포커 족보가 자동 판정됩니다.</div><div id="pokerChaseActions" hidden aria-label="상위 족보 도전"></div><small id="rerollRankRisk" hidden aria-label="재공급 족보 확률"></small><div class="cookreceipt" id="cookreceipt" role="status"></div><button id="detailsButton">선택 요리 상세</button><div class="recipes" id="recipes"></div><div class="actions"><button id="reroll" type="button">다시 돌리기</button><button id="exchange">재료 교환 · 8</button><button id="wild">조커 사용</button><div class="cookActionRow"><button id="cook" class="primary cook" disabled>요리하기</button></div></div><div class="combinebar" id="unitInspectBar" hidden><button id="inspect" hidden>선택 유닛 정보</button></div><div class="meta">재료를 터치하면 최대 4개 고정 (고정 수에 따라 재공급 비용 증가) · 빈칸을 눌러 이동하거나 드래그로 자리를 바꿔요. 배치 위치에 따라 실제 공격 가능한 범위가 달라집니다.</div><div class="meta">※ 한 판 3분 목표 · 턴제 300마리 도달 시 패배 · 마지막 적과 보스 처치 시 승리. 실제 조리법은 주요 재료 2~3종으로 단순화했습니다.</div></section></main><div class="foot">독립 체험판 / 이모지 임시 표식 / 제품 수치 미확정 / 계정 서버·실제 결제 미연동 / 일부 진행 기기 저장 / 기존 게임과 연결되지 않음</div></div><div class="overlay" id="overlay" hidden><div class="dialog" id="dialog"></div></div>
+</div><div class="summary" id="summary" role="button" tabindex="0" title="요리 상세 보기" aria-label="족보와 요리 상세 보기"></div><div id="pokerChaseActions" hidden aria-label="상위 족보 도전"></div><small id="rerollRankRisk" hidden aria-label="재공급 족보 확률"></small><div class="cookreceipt" id="cookreceipt" role="status"></div><button id="detailsButton">선택 요리 상세</button><div class="recipes" id="recipes"></div><div class="actions"><button id="reroll" type="button">다시 돌리기</button><button id="exchange">재료 교환 · 8</button><button id="wild">조커 사용</button><div class="cookActionRow"><button id="cook" class="primary cook" disabled>요리하기</button></div></div><div class="combinebar" id="unitInspectBar" hidden><button id="inspect" hidden>선택 유닛 정보</button></div><div class="meta">재료를 터치하면 최대 4개 고정 (고정 수에 따라 재공급 비용 증가) · 빈칸을 눌러 이동하거나 드래그로 자리를 바꿔요. 배치 위치에 따라 실제 공격 가능한 범위가 달라집니다.</div><div class="meta">※ 한 판 3분 목표 · 턴제 300마리 도달 시 패배 · 마지막 적과 보스 처치 시 승리. 실제 조리법은 주요 재료 2~3종으로 단순화했습니다.</div></section></main><div class="foot">독립 체험판 / 이모지 임시 표식 / 제품 수치 미확정 / 계정 서버·실제 결제 미연동 / 일부 진행 기기 저장 / 기존 게임과 연결되지 않음</div></div><div class="overlay" id="overlay" hidden><div class="dialog" id="dialog"></div></div>
 <style>
 .identityMeters{display:flex;gap:3px;max-width:100%;margin:4px 0;color:inherit;font:12px/1.15 Kitchen,sans-serif}
 .identityMeters span{flex:1;min-width:0;text-align:center;white-space:nowrap}
@@ -3881,7 +3878,7 @@ function bindResultSave(panel,owner){
 function finish(){
  if(tutorialActive&&!ended&&tutorialStep===11&&player.time>=12){
  const firstBattle=!tutorialDone&&!RECIPE_LAB&&chosenWorld()===1&&chosenLevel()===1;
- if(!tutorialDone&&!firstGuidePhase)setFirstGuidePhase('shop');finishTutorial();ended=true;cancelUnitDrag();clearRareArrival();dialog('연습 끝! 정말 잘했어요','<div class="tutDone"><p class="tdLead">기본은 다 배웠어요! 배운 걸 정리해 볼까요?</p><ol class="tdList"><li><b>재료 받기</b> 500G로 재료 카드 5장</li><li><b>짝 맞추기</b> 같은 재료가 많을수록 강해요</li><li><b>요리하기</b> 요리몬이 나와서 알아서 공격</li><li><b>합치기</b> 같은 요리몬 2마리 → 더 강하게</li></ol><p class="tdMore"><b>영웅</b>은 로비에서 데려와 기술로 도와요. <b>조커</b>는 이번 판 도움 카드예요.</p></div>',[
+ if(!tutorialDone&&!firstGuidePhase)setFirstGuidePhase('shop');finishTutorial();ended=true;cancelUnitDrag();clearRareArrival();dialog('연습 끝! 정말 잘했어요','<div class="tutDone"><p class="tdLead">기본은 다 배웠어요! 배운 걸 정리해 볼까요?</p><ol class="tdList"><li><b>소환</b> 골드가 있으면 다음 패가 자동으로 나와요.</li><li><b>합성</b> 같은 별 두 마리가 합쳐져요.</li><li><b>전투 시작</b> 요리몬이 알아서 공격해요.</li></ol><p class="tdMore"><b>영웅</b>은 로비에서 데려와 기술로 도와요. <b>조커</b>는 이번 판 도움 카드예요.</p></div>',[
   ...(firstBattle?[['1-1 실전 시작 · 도우미와 함께',()=>{close();try{localStorage.setItem('nyamnyam.play.helper.v1','on')}catch{}beginGame('solo',false,true)},'startFirstBattle','진짜 전투예요. 도우미가 옆에서 팁을 알려 줘요.']]:[]),
   ['연습 한 번 더',()=>{tutorialActive=false;close();showHome();setTimeout(()=>$('tutorialStart')?.click(),200)},'','처음부터 천천히 다시 해 봐요.'],
   [firstGuideCollection?'수집 안내':'로비로',()=>{tutorialActive=false;close();showHome();if(firstGuideCollection)$("collectionOpen").click()},'primary']

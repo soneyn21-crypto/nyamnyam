@@ -8,29 +8,27 @@ from playwright.sync_api import sync_playwright
 
 
 MEASURE = """() => [...document.querySelectorAll(
-    '#drawPanel .reelLever:not([hidden]),#exchange,#cook,.turnBar button:not(#autoArrange)'
+    '#reroll,#exchange,#cook'
 )].map(b => {
     const {x,y,width,height}=b.getBoundingClientRect();
-    return [b.matches('.reelLever')?'lever':b.id||'start',x,y,width,height];
+    return [b.id,x,y,width,height];
 })"""
 
 
 def check(page, width, height):
     page.set_viewport_size(dict(width=width, height=height))
     page.evaluate("""()=>{
-        beginGame('solo');
+        beginGame('solo',false,false,1);
         if(modal)close();
-        // Turn mode automatically deals the first hand. Start at an empty tray.
-        player.hand=null; player.coins=100; player.draws=0; player.hold=[];
+        player.hand=[0,0,1,1,2];player.coins=0;player.hold=[];
         render();
     }""")
-    page.wait_for_selector('.fixedHand.emptyHand .reelBack')
-    page.wait_for_selector('.turnBar button')
-    page.wait_for_function("!$('quickDraw').disabled")
+    page.wait_for_selector('#cook:enabled')
+    page.wait_for_timeout(650)
     page.evaluate("document.fonts.ready")
     initial = page.evaluate(MEASURE)
-    assert len(initial) == 4 and all(min(r[3:]) >= 48 for r in initial), initial
-    _, x, y, w, h = next(r for r in initial if r[0] == 'lever')
+    assert len(initial) == 3 and all(min(r[3:]) >= 48 for r in initial), initial
+    _, x, y, w, h = next(r for r in initial if r[0] == 'cook')
     before = page.evaluate('[player.totalRolls,player.cooks,player.coins,rollCost(player)]')
     # Tap the original physical location, never re-locate the target between taps.
     start = time.monotonic()
@@ -40,9 +38,9 @@ def check(page, width, height):
         current = page.evaluate(MEASURE)
         assert initial == current, (width, i, initial, current)
     assert page.evaluate('[player.totalRolls,player.cooks,player.coins,!!player.hand,modal,stdTurn.phase]') == [
-        before[0]+1, before[1], before[2]-before[3], True, False, 'prep']
+        before[0], before[1]+1, 0, False, False, 'prep']
     # A hand with multiple possible dishes still exposes a single full-width result.
-    page.evaluate("()=>{player.hand=[0,0,1,2,3];render()}")
+    page.evaluate("()=>{player.coins=100;player.hand=[0,0,1,2,3];render()}")
     page.wait_for_selector('#cook')
     assert page.evaluate('''()=>{
         const cook=$('cook'), row=cook.parentElement;
@@ -94,10 +92,15 @@ def check(page, width, height):
     assert page.evaluate(MEASURE) == initial
     if width == 1280:
         page.evaluate("()=>{player.cooks=1;render()}")
-        page.wait_for_function("!document.querySelector('.turnBar button').disabled")
+        page.wait_for_function("!document.querySelector('#turnStart').disabled")
         page.wait_for_timeout(300)
-        page.tap('.turnBar button')
-        assert page.evaluate("stdTurn.phase==='fight' && document.querySelector('.turnBar button').disabled")
+        before = page.evaluate('player.board.map(u=>u?.uid)')
+        page.tap('#autoArrange')
+        assert page.evaluate('player.board.map(u=>u?.uid)') != before
+        page.tap('#autoArrange')
+        assert page.evaluate('player.board.map(u=>u?.uid)') == before
+        page.tap('#turnStart')
+        assert page.evaluate("stdTurn.phase==='fight' && document.querySelector('#turnStart').disabled")
         assert page.evaluate(MEASURE) == initial
     print(f'PASS {width}x{height} 20 taps @ 150 ms, 0 px drift', initial)
 
