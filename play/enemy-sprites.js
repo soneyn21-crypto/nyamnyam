@@ -267,12 +267,13 @@ function batchEnemies(list){
  for(const e of list){
   if(e.type==='boss'){remaining.push(e);continue}
   const id=e.type==='child'?'split':e.type;
-  if(!crowdArt.has(id)){
+  const src=window.mobVariant?.(e)||('art/enemy-'+id+'.webp');
+  if(!crowdArt.has(src)){
    const img=new Image();
-   img.src='art/enemy-'+id+'.webp';
-   crowdArt.set(id,img);
+   img.src=src;
+   crowdArt.set(src,img);
   }
-  const img=crowdArt.get(id);
+  const img=crowdArt.get(src);
   if(!img.naturalWidth){remaining.push(e);continue}
   const slot=crowdPool[crowdSize++]??={};
   if(slot.enemy!==e){

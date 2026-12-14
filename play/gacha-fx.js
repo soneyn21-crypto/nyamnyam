@@ -261,8 +261,9 @@
   applyCover(pack);applyCover(topSeal);
   seal.append(pack,topSeal);
   let timer,index=0,startX,phase='sealed';
-  function close(){
+  function close(skip=false){
    clearTimeout(timer);stage.close();stage.remove();
+   if(!skip)window.rewardShow?.({parts:[nm(best.receipt.id)],count:queue.length,target:'도감 +',summary:queue.length+'장 · '+nm(best.receipt.id),tier:Math.min(3,1+rank(best)),card:faceFor(recipeById(best.receipt.id),best.f,false,false,best.receipt.form)});
   }
   function flip(){
    clearTimeout(timer);
@@ -284,7 +285,7 @@
    stage.dataset.phase=phase='torn';hint.textContent='탭해서 넘기기';
    timer=setTimeout(flip,850);
   }
-  stage.onclick=e=>e.target.closest('.skip')?close():advance();
+  stage.onclick=e=>e.target.closest('.skip')?close(true):advance();
   stage.onpointerdown=e=>{startX=e.clientX};
   stage.onpointerup=e=>{
    if(phase!=='sealed'||Math.abs(e.clientX-startX)<28)return;
@@ -293,7 +294,7 @@
    setTimeout(()=>stage.removeEventListener('click',suppress,true),0);
    advance();
   };
-  stage.oncancel=e=>{e.preventDefault();close()};
+  stage.oncancel=e=>{e.preventDefault();close(true)};
   document.body.append(stage);stage.showModal();hint.focus();
  }
  window.stdGachaFx=(receipts,grades)=>{
