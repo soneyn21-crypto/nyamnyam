@@ -21,6 +21,11 @@ MATCH = """el => {
  const r=el.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
  const marks=[...document.querySelectorAll('.coachRing,.coachHole')].filter(n=>n.offsetWidth);
  const bubble=document.querySelector('.coachBubble').getBoundingClientRect();
+ const list=el.closest("#dialog .options");
+ if(list&&el.matches(".exchangeChoice")){
+   const bounds=list.getBoundingClientRect();
+   if(r.top<bounds.top-1||r.bottom>bounds.bottom+1)return false;
+ }
  return r.width>0 && r.height>0 && el.checkVisibility({opacityProperty:true,visibilityProperty:true})
   && marks.length===2 && !el.disabled && el.contains(document.elementFromPoint(x,y))
   && r.left>=-0.5 && r.top>=-0.5 && r.right<=innerWidth+.5 && r.bottom<=innerHeight+.5
