@@ -1,0 +1,76 @@
+"""Three seconds of real fixed simulation ticks. Optional 915x412 GIF output."""
+from pathlib import Path
+from io import BytesIO
+import shutil,sys
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+SETUP="""async ([count,rate])=>{
+ beginGame('solo');if(modal)close();
+ playing=false;paused=ended=modal=false;speed=preferredSpeed=rate;
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ const s=player;s.stageNo=5;s.levelNo=7;s.cooks=4;s.nextSpawn=Infinity;s.chef=null;
+ s.board.fill(null);s.enemies=[];
+ const ids=['kimbap','onionRoast','pasta','ex05'];
+ window.slotsQA=[0,2,4,6];
+ ids.forEach((id,j)=>s.board[slotsQA[j]]=makeUnit(dish(id),4,0));
+ for(let j=0;j<count;j++){
+  spawn(s,'normal');const e=s.enemies.at(-1);
+  e.hp=e.max=1e9;e.d=(.16+((slotsQA[j%4]+.5)*.68/7)-.08)/3.36;
+  e.freeze=100;e.pace=0;
+ }
+ stdTurn.start();render();await motionBank.curvesReady;
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ syncEnemies(s.enemies);paintEnemyMotion(s,1);
+ window.calls=[];window.seen=[];
+ const pose=queuePose;
+ queuePose=function(owner,i,u,e){
+  if(owner===s)calls.push([i,unitIdentity.form(u.id,u.grade),s.time]);
+  return pose.apply(this,arguments);
+ };
+ playing=true;
+ return [stdPower.mode,enhancedFeedback(),slotsQA.map(i=>unitIdentity.form(s.board[i].id,4))];
+}"""
+STEP="""()=>{
+ const s=player,n=calls.length,prior=new Set(document.querySelectorAll('[data-sweep]'));
+ step(s,.1,false);syncEnemies(s.enemies);syncHits(s);paintEnemyMotion(s,1);
+ const added=[...document.querySelectorAll('[data-sweep]')].filter(el=>!prior.has(el));
+ for(const mask of added){
+  const i=grids.indexOf(mask.closest('.cell')),r=mask.getBoundingClientRect();
+  if(!r.width||!r.height||!mask.children.length)throw Error('invisible sweep');
+  seen.push([i,mask.dataset.sweep,s.time]);
+ }
+ return [calls.slice(n),added.length];
+}"""
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+    for mode,count,speed in [('normal',4,1),('low',24,1),('normal',84,3),('low',180,3)]:
+        p=browser.new_page(viewport={'width':915,'height':412},has_touch=True)
+        errors=[]
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        p.add_init_script("""window.stdTurnInTest=window.stdBattleFxInTest=true;
+          const raf=requestAnimationFrame;window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
+          for(const [k,v] of Object.entries({'power.v1':'%s','tutorial.v1':'done','story.v2':'["opening:1"]','helper.v1':'off','autoMerge.v1':'off'}))
+           localStorage.setItem('nyamnyam.play.'+k,v);"""%mode)
+        p.goto(sys.argv[1])
+        p.wait_for_selector('#boot',state='detached')
+        setup=p.evaluate(SETUP,[count,speed])
+        print(setup,count,flush=True)
+        p.wait_for_timeout(350)
+        images=[]
+        for tick in range(30):
+            events,n=p.evaluate(STEP)
+            if events and n!=len(events):
+                print('missing',events,n,flush=True)
+            if len(sys.argv)>2 and speed==1:
+                images.append(Image.open(BytesIO(p.screenshot())).convert('RGB'))
+            else:
+                p.wait_for_timeout(20)
+        calls,seen=p.evaluate('[calls,seen]')
+        print('attacks',len(calls),'sweeps',len(seen),flush=True)
+        assert setup==[mode,True,['sword','twin','spear','blunt']],setup
+        assert {c[0] for c in calls}=={0,2,4,6} and sorted(calls)==sorted(seen) and not errors,(calls,seen,errors)
+        if images:
+            images[0].save(Path(sys.argv[2])/f'melee-{mode}.gif',save_all=True,append_images=images[1:],duration=100,loop=0)
+        p.close()
+    browser.close()

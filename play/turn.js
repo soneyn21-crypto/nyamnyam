@@ -139,6 +139,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   }
  }
  function enterPrep(s){
+  if(phase==='fight')cancelUnitDrag();
   phase='prep';
   if(!on())return;
   document.body.dataset.turn='prep';

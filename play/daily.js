@@ -135,7 +135,7 @@
        if(reward.gold)stdWallet.gold+=reward.gold;
        draw();
        const r=id&&cardPresentation.recipeById(id);
-       window.rewardShow?.({parts:[id?foodMonsterName(id,reward.form||1):reward.label],tier:reward.form?3:id?2:1,
+       window.rewardShow?.({parts:[id?cardUnitName(id,reward.form):reward.label],tier:reward.form?3:id?2:1,
         count:reward.gold||1,target:id?'도감 +':'골드 +',card:r&&cardPresentation.faceFor(r,grade,false,false,reward.form||1)});
       }catch{note.textContent='저장 기록을 확인한 후 다시 열어 주세요.'}
       finally{busy=false}
