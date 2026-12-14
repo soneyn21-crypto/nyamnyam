@@ -125,7 +125,21 @@
   for(const a of media)a.pause();
   media.clear();last.clear();
  }
+ // 12/14 13:34 대표: 전투 타격마다 스킬 강도별 진동(소리 꺼도 동작, 진동 설정 존중)
+ let buzzAt=0;
+ function buzz(kind,grade,skill,heavy){
+  try{
+   if(document.hidden||document.getElementById('arrivalHaptic')?.checked===false)return;
+   const v=navigator.vibRaw||navigator.vibrate?.bind(navigator);if(!v)return;
+   const now=performance.now(),major=/^(boss|death|legend|jackpot|critical|cutin)/.test(kind);
+   const ms=major?90:heavy?55:skill?Math.min(25+grade*5,60):kind==='hit'?18:0;
+   if(!ms)return;
+   const gap=major?150:skill||heavy?110:140;
+   if(now-buzzAt<gap)return;buzzAt=now;v.call?v.call(navigator,ms):v(ms);
+  }catch{}
+ }
  function play(kind,grade=1,p={},skill='',heavy=false){
+  buzz(kind,grade,skill,heavy);
   try{
    if(!audioAllowed()||!volume)return;
    armReels();if(!audio||audio.state==='closed')return;
