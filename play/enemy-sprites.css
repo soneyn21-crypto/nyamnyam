@@ -4,3 +4,18 @@
 #battleBossHP{position:absolute;top:2px;left:22%;width:56%;z-index:10;pointer-events:none;border-radius:12px;border:2px solid #ffe08b;background:#3c1626;box-shadow:0 2px 0 #401825;overflow:hidden;line-height:16px;text-align:center}
 #battleBossHP i{position:absolute;inset:0;background:linear-gradient(#ff9c5b,#e54138 50%,#bf2245);transform-origin:left}
 #battleBossHP strong{position:relative;color:#fff8da;font:900 13px/16px Kitchen,sans-serif;-webkit-text-stroke:2.5px #65191a;paint-order:stroke fill}
+#field .killLayer{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+#field .killBurst,#field .killMeter{position:absolute;left:50%;translate:-50% 0;pointer-events:none;z-index:9;white-space:nowrap;text-align:center;font-family:Kitchen,sans-serif}
+#field .killBurst{top:12%;font-size:clamp(21px,6.5dvh,36px);color:#fff39d;paint-order:stroke fill;-webkit-text-stroke:5px #67201d;text-shadow:0 4px #a23b19}
+#field .killBurst[data-tier="2"]{color:#ffb336}
+#field .killBurst[data-tier="3"]{color:#ff8047;-webkit-text-stroke-color:#510725}
+#field .killMeter{bottom:0;background:#29161ee8;color:#fff8d1;min-width:25%;border-radius:7px;padding:0 8px 3px;font-size:clamp(10px,2.65dvh,14px);line-height:1.12;overflow:hidden}
+#field .killMeter i{position:absolute;bottom:0;left:0;height:3px;width:100%;background:#83f386;transform-origin:left}
+/* Spend the frame budget on movement rather than animated glows. */
+html body .mapViewport:has(#field.massWave),html body #field.massWave,
+html body #field.massWave :is(.food,.piece,.cell,.rank,.grade,.jzDanger),
+html body #field.massWave :is(.cell,.food,.piece)::before,
+html body #field.massWave :is(.cell,.food,.piece)::after{
+ animation:none!important;filter:none!important;backdrop-filter:none!important
+}
+#field.massWave #enemies{isolation:isolate}

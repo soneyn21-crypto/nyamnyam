@@ -85,7 +85,10 @@ ATLAS = """async()=>{
   if(!swing)throw Error('no body motion '+id);
   const svg=box.querySelector('.tipTrail svg');
   swing.cancel();
-  if(!svg){blank.push([url,grade]);continue}
+  if(!svg){
+   if(!box.querySelector('.unitAccent'))throw Error('missing alternate '+id);
+   blank.push([url,grade]);continue;
+  }
   const [x,y]=svg.style.transformOrigin.split(' ').map(parseFloat);
   const img=new Image();img.src=url.slice(5,-2);await img.decode();
   ctx.clearRect(0,0,200,200);
@@ -93,7 +96,7 @@ ATLAS = """async()=>{
   const px=ctx.getImageData(x*2-4,y*2-4,9,9).data;
   if(!px.some((a,i)=>i%4===3&&a>125))throw Error('detached tip '+id+grade);
  }
- if(seen.size<115||blank.length!==5)throw Error('check sockets '+JSON.stringify([seen.size,blank]));
+ if(seen.size<115||blank.length<60||blank.length>=seen.size)throw Error('check sockets '+JSON.stringify([seen.size,blank]));
  return [seen.size,blank.length];
 }"""
 

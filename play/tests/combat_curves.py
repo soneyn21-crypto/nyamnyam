@@ -10,7 +10,7 @@ import sys
 SETUP = """async()=>{
  await motionBank.curvesReady;
  playing=false;speed=1;player.enemies=[];player.board.fill(null);
- const ids=['onionRoast','ramen','steak','pantry24','salmonGrill','pudding'];
+ const ids=['onionRoast','ramen','steak','pantry24','caviarCanape','pudding'];
  const types=['fast','normal','child','split','boss'];
  const q=document.createElement('div');
  q.id='motionQA';

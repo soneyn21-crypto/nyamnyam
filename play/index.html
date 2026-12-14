@@ -2661,6 +2661,12 @@ function syncPoses(s,motion){
   }
  }
  for(const {i,p,dx,dy} of jobs){
+  if(speed===3&&s.enemies.length>=180){
+   const food=grids[i].querySelector('.food');
+   const f=6/(Math.hypot(dx,dy)||1);
+   food?.animate([{transform:'translate('+dx*f+'px,'+dy*f+'px)'},{transform:'none'}],105);
+   continue;
+  }
   if(compact&&globalThis.motionBank?.get(p.id)?.body)continue;
   if(p.id.startsWith('raw')&&grids[i].querySelector('[data-motion="body"]'))continue;
   const role=dish(p.id).role;
@@ -2669,7 +2675,7 @@ function syncPoses(s,motion){
    (globalThis.summonCine?.strike(grids[i].querySelector('.food .guardianActor'),dx,dy,p.id,p.grade)||strikeGuardian(grids[i],dx<0)):
    (readyActors.has(p.id)?strikeRawActor(grids[i],p.id):(typeof strikeActor==='function'&&strikeActor(grids[i],dx,dy,role,p.id,s.board[i].grade))||strikeCook(grids[i],dx,dy,role));
   if(animation)activePoses.set(i,{...p,animation});
-  if(p.skill&&enhancedFeedback()){const art=grids[i]?.querySelector('.food');const tint=({chain:'#ffe58e',pierce:'#d8f6ff',area:'#ffb46e',burn:'#ff8a4e',zone:'#a7ebff',mark:'#d9adff',burst:'#ffda87',boss:'#ffe198'})[p.skill];if(tint)eventAccent(art,[{filter:'brightness(1.25) drop-shadow(0 0 5px '+tint+')',scale:'1.10'},{offset:.35,filter:'drop-shadow(0 0 3px '+tint+')',scale:'1.03'},{filter:'none',scale:'1'}],230)}
+  if(p.skill&&enhancedFeedback()){const art=grids[i]?.querySelector('.food');const tint=globalThis.unitFx?.profile(p.id,p.grade).edge||({chain:'#ffe58e',pierce:'#d8f6ff',area:'#ffb46e',burn:'#ff8a4e',zone:'#a7ebff',mark:'#d9adff',burst:'#ffda87',boss:'#ffe198'})[p.skill];if(tint)eventAccent(art,[{filter:'brightness(1.25) drop-shadow(0 0 5px '+tint+')',scale:'1.10'},{offset:.35,filter:'drop-shadow(0 0 3px '+tint+')',scale:'1.03'},{filter:'none',scale:'1'}],230)}
  }
 }
 function pathGap(a,b){const q=Math.abs(((a%1)+1)%1-((b%1)+1)%1);return Math.min(q,1-q)}
@@ -2759,13 +2765,10 @@ if(r.role==='감속')applyUnitSlow(target,1.7);if(s.economy==='kill'&&!target.se
  }
  u.directTotal=(u.directTotal||0)+dealt;if(u.directTotal>(s.directLeader?.damage||0))s.directLeader={id:u.id,grade:u.grade,damage:u.directTotal}}strategyLinkHit(s,u,target);extraSkill(s,i,u,target,damage,isAI,power);globalThis.stdTurn?.season(s,i,u,r,target,damage,targets);}
 let dead=s.enemies.filter(e=>e.hp<=0);s.enemies=s.enemies.filter(e=>e.hp>0);
-// DOM kills already have hitfeel's combo and death audio. Only fill in batched kills.
-if(dead.length&&turnBattle(s)){
- const unseen=dead.filter(e=>!globalThis.stdHitFeel||!mobNodes.has(e)).length;
- if(unseen)globalThis.stdCoinFx?.combo(s,unseen);
-}
+if(dead.length&&!isAI)globalThis.stdHitFeel?.kills(s,dead);
 for(let e of dead){s.kills++;if(e.type==='boss')s.bossKills++;if(s.economy==='kill'&&!e.sent&&!e.escort){const base=(e.type==='boss'?18:1)*duelIncomeRate(s);
  const bonus=Math.max(0,Math.min(999-s.coins-base,12-(s.killGold||0),base*(s.killMultiplier-1)+Number(!!s.huntEnd&&e.type!=='boss')));
+ if(!isAI&&s.coins<999)globalThis.stdCoinFx?.earned(s,e);
  s.coins+=base+bonus;
  if(bonus){
   s.killGold=(s.killGold||0)+bonus;
@@ -3766,10 +3769,10 @@ function flashEnemy(n,e,heavy=false){
  if(reaction){
   const art=n.sprite;
   n.recoil?.cancel();
-  n.recoil=art.animate(reaction,{duration:heavy?200:145});
+  n.recoil=art.animate(reaction,{duration:248});
   // A constant white silhouette for one pulse. Only the transform interpolates.
   const filter=impactPrefs.flash?'brightness(0) invert(1)':'none';
-  n.flash=art.animate([{filter},{filter}],{duration:55});
+  n.flash=art.animate([{filter},{filter}],{duration:1000/60});
   return;
  }
  const lit=impactPrefs.flash?'brightness(0) invert(1)':'none';
@@ -3800,8 +3803,11 @@ function syncHits(s){
  syncPoses(s,motion);
  const hits=s.shots.splice(0).filter(q=>q.loss>0);
  globalThis.combatAudio?.contacts(hits);
+ if(motion&&hits.length>1&&hits.some(q=>q.cadence==='area'||q.cadence==='splash'||q.recipeCue==='area'))globalThis.stdHitFeel?.shake(now);
  const crowd=motion&&s.board.filter(Boolean).length>8&&flightLayer?.isConnected;
- showContacts(crowd?flightCanvas:svg.parentElement,hits,impactPrefs);
+ if(speed===3&&s.enemies.length>=180){
+  if(impactPrefs.numbers!==false&&impactMix.dmgnum)showDamage(svg.parentElement,hits);
+ }else showContacts(crowd?flightCanvas:svg.parentElement,hits,impactPrefs);
  // Confirmed heavy/boss contact only. Throttle audio and camera accent; never pause simulation.
  if(enhancedFeedback()&&motion&&now-lastImpactAt>=280&&hits.some(q=>q.critical||q.cadence==='heavy'||q.enemy.type==='boss')){
   lastImpactAt=now;
@@ -3892,6 +3898,7 @@ function paintRivalArena(s){
 }
 
 function syncEnemies(list,contactsOnly=false){
+ if(!contactsOnly)$('field').classList.toggle('massWave',list.length>=180);
  if(!contactsOnly)$('field').classList.toggle('fastCrowd',speed===3&&list.length>=60);
  if(typeof updateBossGauge==='function')updateBossGauge(list.find(e=>e.type==='boss'&&e.hp>0));
  if(typeof batchEnemies==='function')list=batchEnemies(list);
@@ -4135,6 +4142,7 @@ function hudText(id,value){
  if(node.textContent!==String(value))node.textContent=value;
 }
 function paintCombatCounters(s){
+ globalThis.stdHitFeel?.counters(s);
  {const threat=state=>state.enemies.some(e=>e.type==='boss'&&e.hp>0)?'boss':state.enemies.length>=Math.ceil(defeatLimit()*.7)?'danger':'';const map=$('field'),flag=threat(s);if(map.dataset.mapThreat!==flag)map.dataset.mapThreat=flag;if(mode==='ai'&&ai){const rival=$('rivalField'),v=threat(ai);if(rival.dataset.mapThreat!==v)rival.dataset.mapThreat=v}}
  hudText('wave',globalThis.stdTurn?.on?.()?stdTurn.roundOf(s)+' / '+stdTurn.ROUNDS:s.wave+' / 5');
  const overtime=s.time>=TOTAL&&s.status!=='won';hudText('clockLabel',overtime?'연장전':'남은 시간');let remain=Math.max(0,Math.ceil(TOTAL+(overtime?30:0)-s.time-1e-8));
@@ -4834,7 +4842,7 @@ function frame(now){
  avatarFrameActive=true;
  const dt=prev?Math.max(0,Math.min(.25,(now-prev)/1000)):0;
  if(speed===3&&!speedTrialActive())speed=preferredSpeed=2;
- prev=now;acc+=dt*speed;
+ prev=now;acc+=dt*speed*(mode==='solo'?(globalThis.stdHitFeel?.pace(now)??1):1);
  const tickStart=player.time;
  while(acc+1e-9>=.1&&battleClockActive()){
   step(player,.1,false);if(mode==='ai')step(ai,.1,true);

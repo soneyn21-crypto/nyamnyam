@@ -69,7 +69,9 @@ const assert=require('node:assert/strict');
    const a=grids[7].querySelector('.food').getAnimations().find(a=>a.id==='bf');
    if(!a||a.effect.getKeyframes().some(k=>k.rotate||k.scale))throw Error('lunge');
    dealDamage(boss,boss.hp);
-   if(!document.querySelector('.hfCorpse img'))throw Error('death fade');
+   // Only confirmed removals emit death FX. They share a bounded canvas.
+   step(s,.001,false);
+   if(!document.querySelector('.killLayer'))throw Error('death fade');
   });
   await page.waitForFunction(()=>!document.querySelector('.bfPose'));
   assert.deepEqual(errors,[]);
