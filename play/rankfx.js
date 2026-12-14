@@ -199,7 +199,7 @@
   update();
   if(!root.isConnected)return false;
   const grade=[1,3,5,key==='royal'?9:7][size];
-  if(!short)window.combatAudio?.play(['card-flip','wind-whoosh','holy-cast','legend'][size],grade);
+  if(!short)window.combatAudio?.play(['card-flip','wind-whoosh','holy-grand','legend'][size],grade);
   impactTimer=setTimeout(()=>{
    if(!full&&!short){
     release=window.stdHoldRank?.(owner);
