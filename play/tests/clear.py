@@ -11,15 +11,10 @@ RUN="""([first,n,difficulty=0,span=1,tower=false])=>{
  const use=applyJoker,join=merge;
  applyJoker=function(...args){const ok=use(...args);if(ok)jokers++;return ok};
  merge=function(...args){const ok=join(...args);if(ok&&args[4]==='autoMerge')auto++;return ok};
- // Act as a player confirming a special drag when there is no safe auto pair.
+ // Live drag swaps positions. Only safe automatic merges may consume units.
  mergeAIAvailable=s=>{
   const q=bestAutoPair(s);
-  if(q)return merge(s,q.a,q.b,q.p,'autoMerge');
-  const drag=pairOptions(s).find(p=>p.p.hidden);
-  if(!drag||!boardReady())return false;
-  const ok=merge(s,drag.a,drag.b,drag.p,'drag');
-  if(ok)manual++;
-  return ok;
+  return !!q&&merge(s,q.a,q.b,q.p,'autoMerge');
  };
  // Suppress presentation only. Keep combat, economy, offers, preparation and overtime.
  queueHit=()=>({loss:0});queuePose=()=>{};battleMoment=()=>{};
@@ -38,7 +33,7 @@ RUN="""([first,n,difficulty=0,span=1,tower=false])=>{
      actAI(s);
      if(!manual&&boardReady()){
       const pair=bestAutoPair(s);
-      if(pair&&merge(s,pair.a,pair.b,pair.p,'drag'))manual++;
+      if(pair&&swapBoardUnits(s,pair.a,pair.b,s.board[pair.a].uid,s.board[pair.b].uid))manual++;
      }
      combineReady(s);
      if(before.every((v,i)=>v===[s.coins,s.hand,s.cooks,s.merges,s.offer,s.joker,s.rerolled,s.exchanged][i]))break;

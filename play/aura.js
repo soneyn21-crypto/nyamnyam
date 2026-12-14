@@ -160,13 +160,13 @@
   // Bake only the frames actually used, once the source images have loaded.
   const frames = new Map();
   function drawLite(u,seconds) {
-    const index = Math.floor(seconds*10)%20;
+    const index = Math.floor(seconds*6)%12;
     const key = u.kind+':'+u.grade+':'+index;
     let tile = frames.get(key);
     if (!tile) {
       tile = document.createElement('canvas');
       tile.width = tile.height = 88;
-      draw(tile.getContext('2d'),u.kind,u.grade,index/10,44,44,52);
+      draw(tile.getContext('2d'),u.kind,u.grade,index/6,44,44,52);
       if (frames.size >= 256) frames.delete(frames.keys().next().value);
       frames.set(key,tile);
     }
@@ -203,7 +203,7 @@
     lastPaint = now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     for (const u of dense?units.slice(0,6):units) {
-      if (dense) drawLite(u,now/1000+u.phase);
+      if (dense) drawLite(u,now/1000);
       else draw(ctx,u.kind,u.grade,now/1000+u.phase,u.x,u.y,u.size);
     }
   }

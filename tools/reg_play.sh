@@ -56,7 +56,7 @@ for t in test_save_recovery test_exchange_goal test_exchange_recipes test_guide1
   test_joker_catalog test_joker_refresh test_raw_runtime test_damage_targets test_motion_bank test_motion_faults \
   test_raw_delivery test_pantry_battle test_pantry_icons test_pantry_swaps test_pantry_goals; do
   target=$URL
-  case "$t" in test_ai_duel|test_resume) target="${URL}?archivedModes=1";; esac
+  case "$t" in test_ai_duel|test_resume|test_second_cook|test_first_strategy) target="${URL}?archivedModes=1";; esac
   run "browser/$t" python3 "tools/$t.py" "$target"
 done
 run browser/test_motion_bank_live python3 tools/test_motion_bank.py "${URL}?ingredientDeck=1" --live-only

@@ -200,12 +200,12 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   if(owner!==s){owner=s;enterPrep(s);return}
   if(phase==='prep')return;
   const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','코인 5개당 +1 · 최대 3',false)}catch{}}};
-  if(preStep(s,dt)){enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);ui();return}
+  if(preStep(s,dt)){enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);if(playing)ui();return}
   const before=s.wave,out=baseStep.apply(this,arguments);
   if(s.status==='live'&&s.wave!==before){
    enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();if(!s.hand)roll(s);
    // 12/14 대표 '웨이브 준비 창이 한 템포 늦어 렉 같다': 0.3초 주기 대기 없이 즉시 표시
-   try{ui();queueMicrotask(()=>{try{render()}catch{}})}catch{}
+   if(playing)try{ui();queueMicrotask(()=>{try{render()}catch{}})}catch{}
   }
   return out;
  };
