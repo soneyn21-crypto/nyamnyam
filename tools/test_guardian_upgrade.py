@@ -56,6 +56,8 @@ with sync_playwright() as pw:
                   player.board[1].grade===g&&player.summoned.size===1&&!modal&&
                   /★[1-9] 상위 요리몬 탄생/.test($('cookreceipt').textContent)&&
                   (cost===id||!player.board.some(u=>u?.id===cost&&!u.mergeLocked))""",[result,case[2]+1,cost_id]),(w,case,rev)
+                if i==0 and not rev:
+                    assert p.locator('.summonScene.jade .scTitle small').last.text_content(timeout=2000)=='★4'
                 if len(sys.argv)>2 and not rev:p.screenshot(path=Path(sys.argv[2])/f'upgrade-{w}-{i}.png')
         print('PASS guardian upgrade',w,flush=True)
     assert not errors,errors
