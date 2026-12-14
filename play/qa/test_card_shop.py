@@ -18,10 +18,11 @@ def check(browser, width, height):
     page.goto(sys.argv[1])
     page.wait_for_selector("#boot", state="detached")
     page.click("#guest")
-    page.click("#collectionOpen")
+    page.click("#shopOpen")
+    page.click(".stdTabs [data-section=draw]")
     page.wait_for_selector('.booster[data-key=me] img')
     assert page.locator(".booster .packHero").count() == 3
-    assert page.locator(".labNav button").all_inner_texts() == ["뽑기", "강화", "도감", "기록"]
+    assert page.is_visible("#store[open] .stdTabs [data-section=draw][aria-pressed=true]")
     assert page.evaluate("""()=> {
       const packs=[...document.querySelectorAll('.packSlot')];
       return packs.length===4 && new Set(packs.map(n=>n.offsetTop)).size===1 &&

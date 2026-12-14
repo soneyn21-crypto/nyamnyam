@@ -254,14 +254,14 @@
  const labTab=()=>document.querySelector('#collectionLab[open] .labNav button[aria-pressed=true]')?.textContent.trim()||'';
  const ovTitle=re=>{const d=document.getElementById('overlay');return d&&!d.hidden&&re.test(document.getElementById('battleDialogTitle')?.textContent||'')?d:null};
  const GUIDES=[
-  ['shop',()=>document.querySelector('#store.stdShop[open]'),[
+  ['shop',()=>document.querySelector('#store.stdShop[open]:not([data-shop-view=draw])'),[
    [q('#store .stdSides'),'골드 상점 · 다이아 상점','골드나 다이아로 상품을 사요.'],
    [q('#store .stdTabs'),'상점 둘러보기','왼쪽 탭에서 상품 종류를 골라요.'],
    [q('#store .stdCard .stdArt'),'상품 자세히 보기','상품 그림으로 착용 모습을 미리 봐요.'],
    [q('#store .stdCard .stdPrice'),'사기·장착','가격 버튼으로 구매하거나 장착해요.'],
    [q('#store .stdWallet'),'내 재화','전투와 미션으로 골드를 모아요.']]],
-  ['collection',()=>labTab()==='뽑기'&&document.querySelector('#collectionLab[open] .packSlot'),[
-   [q('#collectionLab .labNav'),'카드 상점','뽑기·강화·도감·기록을 살펴봐요.'],
+  ['collection',()=>document.querySelector('#store[open] #collectionLab[open] .packSlot'),[
+   [q('#store .stdTabs [data-section=draw]'),'뽑기','상점에서 카드팩을 골라요.'],
    [q('#collectionLab .packSlot'),'카드팩','팩마다 잘 나오는 요리몬이 달라요.'],
    [q('#collectionLab .packSlot .bannerDraw.ten'),'뽑기','한 번에 1장이나 10장을 뽑아요.'],
    [q('#collectionLab .packSlot .packDetails'),'확률 보기','카드별 뽑기 확률을 확인해요.']]],
