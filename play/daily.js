@@ -93,6 +93,19 @@
   if(n%3===0)return {label:'엄마 팩',key:'mom',icon:'ticket'};
   return {label:'500G',gold:500,icon:'coin'};
  }
+ window.batchConfirm=(title,total,lines,hint='',action='모두 받기')=>new Promise(resolve=>{
+  const d=node('dialog','batchConfirm'),list=node('ul',''),actions=node('footer','');
+  const cancel=node('button','','취소'),ok=node('button','batchOK',action);
+  d.setAttribute('aria-label',title);
+  for(const line of lines)list.append(node('li','',line));
+  actions.append(cancel,ok);
+  d.append(node('h2','',title),node('strong','',total),list);
+  if(hint)d.append(node('small','',hint));
+  d.append(actions);
+  cancel.onclick=()=>d.close();ok.onclick=()=>{ok.disabled=true;d.close('ok')};
+  d.onclose=()=>{d.remove();resolve(d.returnValue==='ok')};
+  document.body.append(d);d.showModal();
+ });
  window.openPass=(monthly=false)=>{
   const dlg=node('dialog','passBook'),key=passKey();
   dlg.setAttribute('aria-label','패스');let busy=false;
@@ -184,7 +197,7 @@
   }catch{}
   if(MISSIONS.includes(r)||WEEKLY.includes(r)||r===ALL_CLEAR||r.t||r.m){
    const parts=[r.t&&'토큰 '+r.t,r.m&&'마일리지 '+r.m,r.xp&&'경험치 '+r.xp].filter(Boolean);
-   if(parts.length&&!quiet)queueMission(parts);
+   if(!quiet&&parts.length)queueMission(parts);
   }
   if(r.xp)try{const g=heroGrowth;g.st.xp=Math.min(540,g.st.xp+r.xp);if(typeof saveHeroProgress==='function')saveHeroProgress()}catch{}
  }
@@ -281,7 +294,7 @@
    const remaining=7-day;
    note.textContent=complete?'7일 출석 완료! 내일부터 새 후보가 찾아와요.':
     day===6&&ready?'★6 직접 선택 · 전설 ★8 카드 1장 추가':'★6 선택권까지 출석 '+remaining+'회 남음'+(ready?' · 오늘 포함':'');
-   go.textContent=!ready?'오늘 출석 완료':day===6?'★6 선택권 열기':'오늘 보상 받기';
+   go.textContent=!ready?'오늘 출석 완료':day===6?'★6 선택권 열기':'오늘 보상 모두 받기';
    go.disabled=!ready||!navigator.locks?.request;
    if(readOnly||!navigator.locks?.request){
     note.textContent='기록을 보호하려면 기기 저장을 사용할 수 있는 브라우저에서 열어 주세요.';
@@ -301,7 +314,7 @@
       if(busy)return;
       selected=r;
       for(const item of row.children)item.setAttribute('aria-pressed',String(item===b));
-      go.disabled=false;go.textContent=foodMonsterName(r.id,6)+' 받기';
+      go.disabled=false;go.textContent=cardUnitName(r.id,6)+' 받기';
       note.textContent=duplicate?'선택하면 같은 카드 3장이 추가돼요.':'선택한 요리몬은 도감과 강화에서 볼 수 있어요.';
      };
      row.append(b);
@@ -343,19 +356,6 @@
  let msTab='daily';
  function tabs(d){const t=document.createElement('div');t.className='msTabs';for(const [k,n] of [['daily','일일'],['weekly','주간'],['ach','업적']]){const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(msTab===k));const dot=(k==='daily'&&(MISSIONS.some(m=>done(m)&&!S.got.includes(m.id))||(!S.allGot&&MISSIONS.every(m=>S.got.includes(m.id)))))||(k==='weekly'&&WEEKLY.some(m=>wdone(m)&&!S.wgot.includes(m.id)))||(k==='ach'&&ACH.some(achReady));if(dot)b.classList.add('hasDot');b.onclick=()=>{msTab=k;d.close();openMissions()};t.append(b)}d.append(t)}
  function row(reward,name,sub,pct,state,label,fn){const r=document.createElement('div');r.className='msRow';r.dataset.state=state;const parts=String(sub).split(' · ');const count=parts.length>1?parts.pop():'';r.innerHTML='<div class="msInfo"><b></b><small></small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(pct*100)+'%"></i></span><em class="msCount"></em></span></div><button type="button"></button>';r.prepend(rewardIcons(reward));r.querySelector('b').textContent=name;r.querySelector('small').textContent=parts.join(' · ');r.querySelector('.msCount').textContent=count;const b=r.querySelector('button');b.textContent=label;b.disabled=state!=='ready';b.onclick=fn;return r}
- window.batchConfirm=(title,total,lines,hint='',action='모두 받기')=>new Promise(resolve=>{
-  const d=node('dialog','batchConfirm'),list=node('ul',''),actions=node('footer','');
-  const cancel=node('button','','취소'),ok=node('button','batchOK',action);
-  d.setAttribute('aria-label',title);
-  for(const line of lines)list.append(node('li','',line));
-  actions.append(cancel,ok);
-  d.append(node('h2','',title),node('strong','',total),list);
-  if(hint)d.append(node('small','',hint));
-  d.append(actions);
-  cancel.onclick=()=>d.close();ok.onclick=()=>{ok.disabled=true;d.close('ok')};
-  d.onclose=()=>{d.remove();resolve(d.returnValue==='ok')};
-  document.body.append(d);d.showModal();
- });
  // The album and achievements share the same tier counters. Claim each
  // unlocked tier in order, including tiers hidden behind the next reward.
  function pendingRewards(group){

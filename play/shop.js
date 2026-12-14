@@ -33,10 +33,10 @@
   const formationId='i-formation';
   if(credits.formation)owned.add(formationId);
   const STACK=[
-   {id:'i-startcoin',section:'item',stack:'startcoin',currency:'gold',price:150,name:'든든한 장바구니',art:kitIcon('coin'),detail:'다음 솔로 전투 시작 시 +1,000G. 전투에 들어가면 자동으로 1개 써요.'},
    {id:formationId,section:'item',category:'utility',once:true,grant:()=>credits.purchaseFormation(),
     currency:'gold',price:credits.formationPrice,name:'자동 배치',art:kitIcon('chefhat-2'),
-    detail:'이 기기에서 영구 해금 · 준비 중 맵 왼쪽 아래 모자로 배치·되돌리기'},
+    detail:'이 기기에서 영구 해금 · 준비 중 맵 왼쪽 아래 모자로 자동 배치 · 되돌리기 1회'},
+   {id:'i-startcoin',section:'item',stack:'startcoin',currency:'gold',price:150,name:'든든한 장바구니',art:kitIcon('coin'),detail:'다음 솔로 전투 시작 시 +1,000G. 전투에 들어가면 자동으로 1개 써요.'},
    {id:'i-revive',section:'item',stack:'revive',currency:'gold',price:500,name:'비상 냄비',art:ico(3,2),detail:'적이 넘쳐서 지기 직전, 기본 \'한 번 더!\'를 쓴 뒤에도 한 번 더 살아나요. 앞선 적 절반을 치우고 4초 얼려요.'},
    {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:250,name:'행운 부적',art:kitIcon('ticket'),detail:'다음 솔로 전투 종료 시 뽑기 토큰 +5'},
    {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:kitIcon('coin'),detail:'다음 솔로 전투의 종료 보상 골드 2배'},
@@ -313,7 +313,7 @@
 
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
-  const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['money','재화'],['utility','아이템'],['skin','스킨'],['free','무료'],['pass','패스']];
+  const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['utility','소비'],['skin','장비'],['money','재화'],['free','무료']];
   const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','i-formation','t-wok','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
@@ -328,6 +328,10 @@
   wallet.after(findBtn);
   const bagBtn=document.createElement('button');
   bagBtn.id='shopBag';bagBtn.type='button';bagBtn.textContent='가방';bagBtn.className='openBag';wallet.after(bagBtn);
+  const passBtn=document.createElement('button');
+  passBtn.type='button';passBtn.dataset.section='pass';passBtn.textContent='패스';
+  passBtn.onclick=()=>{if(!pending){endPreview();window.openPass()}};
+  bagBtn.after(passBtn);
   bagBtn.onclick=()=>{
    if(pending)return;
    const d=document.createElement('dialog');d.className='inventory';d.setAttribute('aria-label','가방');
@@ -374,7 +378,6 @@
   function switchSection(key){
     if(pending)return;
     endPreview();
-    if(key==='pass')return window.openPass();
     if(key==='draw'||section==='draw'){
       filters.hidden=true;search.value='';category.value='all';wishesOnly=false;
     }
@@ -620,7 +623,7 @@
     let list=section==='featured'?HOT.map(id=>all.find(x=>x.id===id)).filter(Boolean):all.filter(x=>sectionOf(x)===section);
     if(section==='skin'){
       const kindOf=x=>x.kind||(x.group==='cards'?'cards':x.group==='tool'?'tool':x.group==='field'?'map':x.soon?'soon':'etc');
-      const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','스킨 종류');
+      const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','장비·스킨 종류');
       for(const [k,n] of [['all','전체'],['unit','요리몬'],['map','맵'],['dmg','데미지'],['cards','재료 카드'],['tool','조리 도구'],['soon','출시 예정']]){
         const c=document.createElement('button');c.type='button';c.textContent=n;c.setAttribute('aria-pressed',String(skinKind===k));
         c.onclick=()=>{if(pending)return;endPreview();skinKind=k;renderShop();el('shelf').scrollTop=0};chips.append(c);

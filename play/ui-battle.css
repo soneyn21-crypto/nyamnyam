@@ -1058,3 +1058,67 @@ html body .wrap .layout .kitchen.practiceKitchen #drawPanel #slots .slot {height
     left:27vw;top:20%;max-width:47vw;padding:5px 10px;font-size:clamp(12px,3.3dvh,16px);
   }
 }
+
+@layer nyamScreen {
+ html.hasCardBack body .wrap .layout .kitchen #slots .slot[data-tier=""] .reelBack {
+  background:url("art/ui/card-back.webp") center/cover no-repeat!important;
+  & i,&::before,&::after {display:none!important}
+ }
+ html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand {
+  --gold:#ffdc8a;
+  background:radial-gradient(ellipse at 50% 38%,#215a58,transparent 65%),linear-gradient(#132e35,#101d29)!important;
+  grid-template-rows:15% minmax(0,1fr) auto 34%!important;
+  gap:0!important;padding:clamp(6px,1.8dvh,12px)!important;
+  & .owned,& #summary,& .actions,& #pokerChaseActions,& #rerollRankRisk {display:none!important}
+  & .battleTools {grid-row:3;height:auto!important;min-height:0!important}
+  & .battleTools:has(#battleCue[hidden]):has(#jokerstatus:empty):has(#lotteryOpen[hidden]):not(:has(.rankStamp)) {display:none!important}
+  & .fightBanner,& .fightReport {display:grid!important;grid-column:1/-1;color:#fff8e6;font-family:var(--ui-font);text-shadow:0 2px 2px #0006}
+  & .fightBanner {
+   grid-row:1;grid-template-columns:auto 1fr auto;align-items:center;gap:7px;
+   border-bottom:1px solid #fbdb874d;padding:0 3%;
+   & img {width:clamp(28px,8dvh,46px)}
+   & strong {font:clamp(20px,5.4dvh,32px)/1 var(--ui-font);text-align:left;color:var(--gold)}
+   & span {font-size:clamp(13px,3.6dvh,19px);color:#ccede8}
+  }
+  & #drawPanel {grid-row:2;pointer-events:none;container-type:size}
+  & #drawPanel #slots {align-items:center!important;overflow:visible!important}
+  &:not(.emptyHand) #drawPanel #slots .slot {height:min(90%,32cqw)!important}
+  &.emptyHand #drawPanel #slots {
+   grid-template-columns:repeat(5,15%)!important;justify-content:center;gap:0!important;
+   & .slot {
+    justify-self:center;width:auto!important;height:min(44cqw,76cqh)!important;aspect-ratio:5/7;
+    border-radius:9% / 6.43%!important;box-shadow:0 4px 8px #030f17aa!important;
+    opacity:1!important;filter:none!important;transform:none!important;
+   }
+   & .slot:nth-child(1) {rotate:-12deg;top:6%}
+   & .slot:nth-child(2) {rotate:-6deg;top:-1%;z-index:1}
+   & .slot:nth-child(3) {top:-3%;z-index:2}
+   & .slot:nth-child(4) {rotate:6deg;top:-1%;z-index:1}
+   & .slot:nth-child(5) {rotate:12deg;top:6%}
+  }
+  & .fightReport {
+   grid-row:4;grid-template-rows:1fr 38%;align-self:stretch;min-height:0;
+   background:#091926a6;border:1px solid #477071;border-radius:14px;overflow:hidden;
+   & .fightStats {display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center}
+   & .fightStats div {color:#bdd5dd;font-size:clamp(12px,3dvh,16px);line-height:1.15}
+   & .fightStats div+div {border-left:1px solid #43616a}
+   & b {font-weight:400}
+   & .fightStats b {display:block;font-size:clamp(19px,5.2dvh,32px);margin-top:3px;color:#fff}
+   & #fightKills {color:#74ead0}
+   & #fightPrice {color:var(--gold)}
+   & .fightNext {display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:#244847;border-top:1px solid #477071;font-size:clamp(13px,3.4dvh,18px)}
+   & .fightNext span {color:#a2dbce;font-size:.9em}
+  }
+ }
+ @media(prefers-reduced-motion:no-preference) {
+  html body[data-turn="fight"] .fixedHand #slots .slot[data-tier=""]::after {
+   content:"";position:absolute;inset:0;pointer-events:none;
+   background:linear-gradient(110deg,transparent 28%,#ffefbc30 50%,transparent 72%);
+   animation:backGlint 7s ease-in-out infinite;
+  }
+  @keyframes backGlint {
+   0%,74% {transform:translateX(-110%)}
+   100% {transform:translateX(110%)}
+  }
+ }
+}

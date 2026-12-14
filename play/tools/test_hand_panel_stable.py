@@ -44,7 +44,7 @@ def check(page, width, height):
     page.wait_for_selector('#cook')
     assert page.evaluate('''()=>{
         const cook=$('cook'), row=cook.parentElement;
-        return options(player).length>1 && cook.textContent.includes(dish(activeRecipe).name)
+        return options(player).length>1 && cook.textContent.includes(foodMonsterName(activeRecipe,cookGrade(dish(activeRecipe),player.hand)))
             && row.querySelectorAll('button').length===1
             && !document.querySelector('#recipePicker,.recipePickChoice,.emptyPick,#recipes button')
             && Math.abs(cook.getBoundingClientRect().width-row.getBoundingClientRect().width)<1;
@@ -101,7 +101,8 @@ def check(page, width, height):
         assert page.evaluate('player.board.map(u=>u?.uid)') == before
         page.tap('#turnStart')
         assert page.evaluate("stdTurn.phase==='fight' && document.querySelector('#turnStart').disabled")
-        assert page.evaluate(MEASURE) == initial
+        assert page.is_visible('.fightReport') and page.is_hidden('#cook')
+        assert page.evaluate("!!player.hand && document.querySelectorAll('#slots .ingredientName').length===5")
     print(f'PASS {width}x{height} 20 taps @ 150 ms, 0 px drift', initial)
 
 
