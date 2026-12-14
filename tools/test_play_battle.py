@@ -47,14 +47,14 @@ def test_play_battle():
           check(speed===1&&$('speed').disabled&&tutorialActive,'tutorial speed');
           const s=player;
           for(let n=0;n<2;n++){
-            check(roll(s),'practice draw');
+            check(n===0 ? !!s.hand : dealNext(s),'automatic practice hand');
             render();
             check($('reroll').disabled&&$('exchange').disabled&&slots[0].disabled&&!$('cook').disabled,'only cooking enabled');
             check(cook(s,options(s).find(o=>!o.id.startsWith('raw')).id),'practice cook');
           }
           const q=preview(s,0,1);
           check(q&&merge(s,0,1,q)&&!merge(s,0,1,q),'merge once');
-          check(roll(s),'third draw');
+          check(dealNext(s),'third draw');
           render();
           check($('reroll').disabled&&$('cook').disabled&&!slots[0].disabled,'hold step');
           s.hand.forEach((m,i)=>{if(m===3&&!s.hold.includes(i))slots[i].click()});  // 12/13: 당근 모두 고정

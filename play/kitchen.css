@@ -401,6 +401,7 @@
  .booster[data-key=dad]{--foil:#8cdeff;--depth:#1b488b;--trim:url(art/joker-frame-2.webp)}
  .booster[data-key=visit]{--foil:#efb5ff;--depth:#642296;--trim:url(art/joker-frame-3.webp)}
  #collectionLab .packDetails:is(:active,:focus-visible) .booster{transform:perspective(650px) rotateY(-12deg) rotateZ(-3deg) scale(1.055)}
+  .booster:has(>img){background:none!important}
  .booster>img{position:absolute;inset:0;width:100%!important;height:100%!important}
  .booster .packHero{position:absolute;inset:12% 3% 10%;display:grid;place-items:center;background:radial-gradient(circle,var(--foil),transparent 62%),repeating-conic-gradient(#fff1 0deg 6deg,transparent 7deg 14deg);mask-image:linear-gradient(transparent,black 24% 74%,transparent)}
  .booster .packHero>*{width:93cqw!important;height:93cqw!important;filter:drop-shadow(0 4px 5px #0009)}

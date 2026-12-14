@@ -414,16 +414,22 @@
   'M4 20 16 8M13 7l8-4-4 8-4-4ZM6 15l3 3',
   'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8M17 4h3v3'
  ];
- const badges=symbols.map((path,n)=>n?
-  '<svg class="rangeToken" data-reach="'+n+'" viewBox="0 0 24 24" role="img" aria-label="'+band(n)+'거리 '+n+'칸"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>':'');
- const badge=n=>badges[n];
+ // Unplaced cards describe both possibilities. Board badges reflect the current slot.
+ const height=(n,i)=>i>=0?rangeBox(i,n).vertical:n===3?0:1;
+ const size=(n,i)=>'↔'+n+' ↕'+(height(n,i)||'1~2');
+ const badges=symbols.map((path,n)=>[0,1,2].map(v=>{
+  const label=band(n)+'거리 가로 ±'+n+'칸, 세로 '+(v?'±'+v+'칸':'±1칸, 가운데 행 ±2칸');
+  return '<svg class="rangeToken" data-reach="'+n+'" data-vertical="'+v+'" viewBox="0 0 24 24" role="img" aria-label="'+label+'"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+ }));
+ const badge=(n,i)=>badges[n][height(n,i)];
  function bars(r,u){
   if(!r.profile)return '';
   const p=r.profile,period=u?unitInterval(r,player,u):p.interval;
   const reach=u?unitRange(u):r.highGrade>=6?p.finalRange:p.range;
-  const values=[['◷','공속',round(1/period),4],['✦','1타',round((u?attackPower(u):p.power)/p.hits),90*(u?unitGradeFactor(u.grade):1)],['↝','연쇄',p.chain,6],['◎','광역',Math.round(p.radius*100),20],[badge(reach),band(reach)+'거리',reach,3]];
-  return '<div class="identityMeters">'+values.map(([icon,label,x,max])=>
-   '<span title="'+label+' '+x+'"><b>'+icon+' '+label+'</b><i style="--fill:'+Math.min(100,x/max*100)+'%"></i>'+x+'</span>').join('')+'</div>';
+  const slot=u?player.board.indexOf(u):-1;
+  const values=[['◷','공속',round(1/period),4],['✦','1타',round((u?attackPower(u):p.power)/p.hits),90*(u?unitGradeFactor(u.grade):1)],['↝','연쇄',p.chain,6],['◎','광역',Math.round(p.radius*100),20],[badge(reach,slot),band(reach)+'거리',reach,3,size(reach,slot)]];
+  return '<div class="identityMeters">'+values.map(([icon,label,x,max,text=x])=>
+   '<span title="'+label+' '+text+'"><b>'+icon+' '+label+'</b><i style="--fill:'+Math.min(100,x/max*100)+'%"></i>'+text+'</span>').join('')+'</div>';
  }
- globalThis.unitIdentity={attach,spread,bars,badge,form,rows:Object.freeze(rows),lengths:Object.freeze(lengths),band,factor};
+ globalThis.unitIdentity={attach,spread,bars,badge,size,form,rows:Object.freeze(rows),lengths:Object.freeze(lengths),band,factor};
 })();
