@@ -1,0 +1,10 @@
+# 01 · Orchard raiders · four replacements
+
+Use the attached combat reference `/home/claude/namechk/battle_scene.jpg`. Match its cheerful Korean food fantasy game, sculpted rounded volumes, soft caramel shadows and jewel highlights. Produce four separate 1024 × 1024 RGBA images, one original full body per file. Leave at least 8% empty transparent space on all four sides, including ears, leaves, tails, hooves and glow. Keep the same three-quarter camera, light from upper left and baseline at 90% height. Face left. No scene, tile, floor shadow, label, text, signature or opaque matte. Preserve solid white fur and black eye pixels. Inspect over a lime lawn and a dark path at 32 px.
+
+1. **cpanda.webp · normal raider**. A tiny cherry panda with deep cocoa eye patches, a creamy muzzle and a glossy cherry backpack. One bent cherry stem echoes a curious eyebrow. Show both ears and a mischievous glance as the raised paw snatches a cherry. The black facial patches must be solid. Keep negative space around the legs.
+2. **ant.webp · fast raider**. A raspberry candy ant sprinting low with a polished three-segment body and two clearly separated antennae. Four short running feet and two front paws tucked around one sugar pearl. Make the three lobes and hooked antennae readable at thumbnail size. Leave clear air above its back.
+3. **ginkgo.webp · normal raider**. A plump golden ginkgo sprout thief with one asymmetrical fan-shaped leaf hood, a tiny round seed satchel and two amber feet. Create a clean scalloped leaf edge, a warm ivory face and a narrow shaded rim separating the hood from the cheeks. Avoid yellow-on-yellow blur.
+4. **unicorn.webp · armored raider**. A small strawberry nougat pony leaning forward in a braced stance. A spiraled golden wafer horn rises between two ears. Three overlapping pink candy plates cover the shoulder. Keep a solid ivory face with a luminous black eye and a clear rim around the nose. Separate the tail from the hind leg.
+
+Export straight alpha, one lossless WebP per subject. Return the 1024 px masters for review before the game generates its 256, 96 and 48 px versions.

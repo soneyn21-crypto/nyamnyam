@@ -10932,7 +10932,7 @@
     },
     {
       "id": "legacy:u42",
-      "name": "천둥 해태 신수",
+      "name": "천둥 해태",
       "role": "boss",
       "range": "ranged",
       "attack": 3217,
@@ -10986,7 +10986,7 @@
     },
     {
       "id": "legacy:u44",
-      "name": "신수 주작",
+      "name": "주작",
       "role": "sup",
       "range": 215,
       "attack": 2410,

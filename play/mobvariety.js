@@ -2,39 +2,36 @@
 // 외형만 바꾸며 적 종류(일반·돌격·방패·분열)의 능력·판정은 그대로 둔다. 보스는 기존 보스 그림 유지.
 (()=>{
  'use strict';
+ const eliteArt={iron:'cryhedge',mirror:'bdrag',thief:'mole',sprint:'hop',split:'meloct',mist:'cloud',bless:'bfairy'};
  const POOL={
-  normal:['raccoon','mouse','cat','pcat','mfox','pfox','monkey','tmonkey','rabbit','hedge','mole','wmole','cpanda','sheep','csheep','llama','lduck','kiwibird','toucan','rbird','imp','corn','broc','bean','grape','cheese','choco','cupcake','icecream','tmush','ginkgo','hop'],
-  fast:['bee','mbee','mosq','moth','bat','crow','ladybug','rbfly','ant','earwig','spider','kowl','bfairy','cfairy','snake','cham','mlizard'],
-  armor:['boar','pboar','turtle','fturtle','beetle','hbear','mbear','pbear','goat','ccrab','cbeaver','cryhedge','mossbot','chest','hpony','unicorn'],
-  split:['jelly','cloud','flame','moon','moct','meloct','axolotl','aworm','snail','rsnail','stink','swhale','wshark','sdragon','sdrg2','bdrag','ipeng']
+  child:['bean','grape','axolotl'],
+  normal:['raccoon','mouse','cat','pcat','mfox','pfox','monkey','tmonkey','rabbit','hedge','wmole','sheep','csheep','llama','lduck','kiwibird','toucan','rbird','imp','corn','broc','cheese','choco','cupcake','icecream','tmush','ginkgo'],
+  fast:['bee','mbee','mosq','moth','bat','crow','ladybug','rbfly','ant','earwig','spider','kowl','cfairy','snake','cham','mlizard'],
+  armor:['boar','pboar','turtle','fturtle','beetle','hbear','mbear','pbear','goat','ccrab','cbeaver','mossbot','chest','hpony','unicorn'],
+  split:['jelly','flame','moon','moct','aworm','snail','rsnail','stink','swhale','wshark','sdragon','sdrg2','ipeng']
  };
  const stageKey=()=>{try{return (player?.stageNo||1)*31+(player?.levelNo||1)*7}catch{return 7}};
  // 한 판에 종류별 3가지 외형을 골라 섞어 씀(판마다 바뀜)
- function pick(type,uid){
-  const t=type==='child'?'split':type,list=POOL[t];if(!list)return null;
-  const k=stageKey(),n=list.length;
-  const slot=(uid>>>0)%3;
-  return 'art/mob/'+list[(slot===0?k:slot===1?k*3+5:k*7+11)%n]+'.webp';
+ function pick(type,uid,elite){
+  if(elite&&eliteArt[elite])return 'art/mob/'+eliteArt[elite]+'.webp';
+  const list=POOL[type];if(!list)return null;
+  const offset=(uid>>>0)%3;
+  return 'art/mob/'+list[(stageKey()+offset)%list.length]+'.webp';
  }
- window.mobVariant=e=>{try{if(!e||e.type==='boss')return null;if(typeof mode!=='undefined'&&mode!=='solo')return null;return pick(e.type,e.uid??0)}catch{return null}};
- // DOM으로 그려지는 적(소수일 때): 그림 교체
- const seen=new WeakSet();let uidCounter=0;
- function paint(el){
-  const type=el.dataset.enemyType;if(!type||type==='boss')return;
-  if(typeof mode!=='undefined'&&mode!=='solo')return;
-  const piece=el.querySelector('.piece.raider')||el.querySelector('.piece');if(!piece||seen.has(piece))return;seen.add(piece);
-  const original=pick(type,++uidCounter);if(!original)return;const src=window.stdPower?.asset(original)||original;
+ window.mobVariant=e=>{
+  if(!e||e.type==='boss')return null;
+  if(typeof mode!=='undefined'&&mode!=='solo'&&e.type!=='child')return null;
+  return pick(e.type,e.uid,e.elite);
+ };
+ // Both renderers resolve the same spawn ID before the first paint.
+ window.applyMobArt=(piece,e)=>{
+  const original=window.mobVariant(e);if(!original)return;
+  const src=window.stdPower?.asset(original)||original;
   piece.style.setProperty('background-image','url('+src+')','important');
   piece.style.setProperty('background-size','contain','important');
   piece.style.setProperty('background-position','center bottom','important');
   piece.style.setProperty('background-repeat','no-repeat','important');
- }
- const start=()=>{
-  const host=document.getElementById('enemies');if(!host){setTimeout(start,500);return}
-  host.querySelectorAll('.enemy').forEach(paint);
-  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.classList?.contains('enemy'))paint(n);else n.querySelectorAll?.('.enemy').forEach(paint)}}).observe(host,{childList:true,subtree:true});
+ };
   // 미리 받아 두기(첫 등장 깜빡임 방지)
   setTimeout(()=>{for(const t of ['normal','fast','armor','split'])for(let u=0;u<3;u++){const s=pick(t,u);if(s)new Image().src=window.stdPower?.asset(s)||s}},1500);
- };
- document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
 })();

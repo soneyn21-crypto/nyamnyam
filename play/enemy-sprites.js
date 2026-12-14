@@ -50,7 +50,7 @@ function prepareEnemyLane(stage){
  laneObserver.observe(lane);
  laneWidth=lane.clientWidth;laneHeight=lane.clientHeight;
 }
-// Motion, pixels per cycle, source reaction variants. Child shares the split illustration.
+// Motion, pixels per cycle, source reaction variants. Children have a separate skin pool.
 const gaitTable={
  normal:['beast',36],fast:['biped',58],armor:['biped',52],split:['wing',68],child:['slime',39],
  boss:['boss',80],'boss:10':['wing',84]
@@ -119,6 +119,7 @@ function updateBossGauge(e){
 }
 function initEnemyMotion(n,e,s){
  n.sprite=n.el.firstElementChild;
+ window.applyMobArt?.(n.sprite,e);
  enemyOwner.set(n.sprite,n);enemyBounds.observe(n.sprite);
  n.point=[0,0,32];enemyPoints.set(e,n.point);
  if(e.lane!=null&&e.type!=='boss'){
@@ -280,13 +281,13 @@ function batchEnemies(list){
  crowdSize=0;
  for(const e of list){
   if(e.type==='boss'){remaining.push(e);continue}
-  const id=e.type==='child'?'split':e.type;
+  const id=e.type;
   // Stable slots keep their decoded tile. No per-tick filename construction
   // or map lookup until a death moves the slot, quality changes or art expires.
   const cached=crowdPool[crowdSize];
   let img=cached?.enemy===e&&cached.version===artVersion&&cached.type===e.type?cached.img:null;
   if(!img){
-   const original=window.mobVariant?.(e)||('art/enemy-'+id+'.webp');
+   const original=window.mobVariant?.(e)||(id==='child'?'art/mob/bean.webp':'art/enemy-'+id+'.webp');
    const src=globalThis.stdPower?.asset(original)??original;
    img=crowdArt.get(src);
    if(!img){
