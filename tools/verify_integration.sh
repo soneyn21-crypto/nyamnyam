@@ -37,7 +37,7 @@ run() {
   if ! "$@" | tee "$out/$name"; then echo "Failed $name" >&2; failed=1; fi
 }
 # Keep tracing and other browsers off the CPU during the stress run.
-run perf.jsonl python3 tools/integration_perf.py "$url" "${REPEATS:-1}"
+run perf.jsonl python3 tools/integration_perf.py "$url" "${REPEATS:-3}"
 run economy.json python3 tools/integration_economy.py "$url"
 run recipes.csv python3 play/tests/role_damage.py "$url"
 run audio.log python3 play/tests/audio.py "$url"

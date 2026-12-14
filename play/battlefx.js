@@ -94,7 +94,7 @@
   shots.push(el);
  }
  function node(tag,img,w,h){
-  if(live>=(player?.enemies.length>=60?(sp()===3?3:10):MAX))return null;
+  if(live>=(player?.enemies.length>=60?(sp()===3?2:10):MAX))return null;
   const el=tag==='i'&&shots.length?shots.pop():document.createElement(tag);
   if(el.isConnected){el.className='';el.style.cssText=''}
   if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}
@@ -183,7 +183,7 @@
  }
  // 발사체
  function shoot(i,u,target,leadMs){
-  if(packed()&&live>=3)return;
+  if(packed()&&live>=2)return;
   const cfg=ROLE[dish(u.id).role]||ROLE.기본,E=elOf(u);
   const [x,y]=unitCenter(i),[tx,ty]=pos(target.d),[ax,ay]=px(x,y),[bx,by]=px(tx,ty);
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,ang=Math.atan2(dy,dx)*180/Math.PI;
@@ -232,7 +232,7 @@
   const r=baseStep.apply(this,arguments);
   try{
    if(isAI||!ok(s)||s.status!=='live'||!s.enemies.length||!ready())return r;
-   if(packed()&&live>=3)return r;
+   if(packed()&&live>=2)return r;
    for(let i=0;i<s.board.length;i++){
     const u=s.board[i];if(!u)continue;
     if(u.cd>LEAD){armed.set(u,true);continue}
@@ -260,6 +260,7 @@
   const r=basePose.apply(this,arguments);
   try{
    if(ok(s)&&ready()){
+    if(packed()&&live>=2){cur=null;return r}
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){last.set(u,performance.now());shoot(i,u,target,70)}
     // Only the pose sheet hides the actor. Keep authored strikes on visible sprites.
     const pending=pendingPoses.get(s)?.get(i);

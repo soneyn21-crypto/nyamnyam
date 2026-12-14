@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         }
         return [stdWallet.gold-g,lab.state.tokens-t];
       });
-      const rare=new Set(lab.list.filter(r=>r.season?(r.hidden||r.need.length===5):r.need.some(i=>i===16||i===17)).map(r=>r.id));
+      const rare=new Set(lab.list.filter(r=>lab.cardProgress(r.id).tier===2).map(r=>r.id));
       const top=()=>lab.odds('mom').reduce((n,r)=>n+(rare.has(r.id)?r.ppm:0),0);
       lab.state.pity=8;const ninth=top();
       lab.state.pity=9;const tenth=top();

@@ -78,6 +78,14 @@ for t in crowd fusion play_checks campaign wave_formation joker_viewport; do
   run "play/$t" python3 "play/tests/$t.py" "$URL"
 done
 
+# Exercise newly merged features without requiring optional branches.
+for t in test_attendance test_card_shop; do
+  if [[ -f play/qa/$t.py ]]; then run "play/$t" python3 "play/qa/$t.py" "$URL"; fi
+done
+for t in board_geometry unit_identity high_recipes; do
+  if [[ -f play/tests/$t.py ]]; then run "play/$t" python3 "play/tests/$t.py" "$URL"; fi
+done
+
 echo "== reg_play: $pass passed, $fail failed"
 for f in "${failed[@]}"; do echo "   failed: $f"; done
 [ "$fail" -eq 0 ]

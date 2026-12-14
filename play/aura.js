@@ -160,13 +160,13 @@
   // Bake only the frames actually used, once the source images have loaded.
   const frames = new Map();
   function drawLite(u,seconds) {
-    const index = Math.floor(seconds*6)%12;
+    const index = Math.floor(seconds*4)%8;
     const key = u.kind+':'+u.grade+':'+index;
     let tile = frames.get(key);
     if (!tile) {
       tile = document.createElement('canvas');
       tile.width = tile.height = 88;
-      draw(tile.getContext('2d'),u.kind,u.grade,index/6,44,44,52);
+      draw(tile.getContext('2d'),u.kind,u.grade,index/4,44,44,52);
       if (frames.size >= 256) frames.delete(frames.keys().next().value);
       frames.set(key,tile);
     }
@@ -199,7 +199,7 @@
     last = now;
     if (preview) { preview.paint(now/1000); return; }
     const dense=player?.enemies.length>=60;
-    if (dense && now-lastPaint<85) return;
+    if (dense && now-lastPaint<240) return;
     lastPaint = now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     for (const u of dense?units.slice(0,6):units) {
