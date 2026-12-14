@@ -215,7 +215,7 @@ function crowdDamage(hits){
    ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#421729';
   }
   n.until=now+340;n.x=q.x;n.y=q.y;
-  const text=q.loss*10<.5?'<1':Math.round(q.loss*10).toLocaleString('ko-KR');
+  const text=(globalThis.fmtDmg||(v=>Math.round(v*10).toLocaleString('ko-KR')))(q.loss);
   n.ctx.clearRect(0,0,96,24);
   n.ctx.fillStyle=q.jokerBonus?'#ffe553':'#fff';
   n.ctx.strokeText(text,48,17,90);n.ctx.fillText(text,48,17,90);

@@ -16,7 +16,7 @@
   {id:'guardian',name:'신수 1번 소환하기',need:1,m:10},
   {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:10},
   {id:'feast',name:'폭식 대작전 1판 하기',need:1,m:10}
- ];
+ ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 폭식대작전 보관 → 미션에서 제외
  const ALL_CLEAR={t:50,m:20,label:'모든 미션 완료 보너스'};
  const WEEKLY=[
   {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:80},
@@ -31,7 +31,7 @@
   {id:'a_star',name:'완벽한 방어',stat:'star3',tiers:[1,5,10],r:[{t:30},{t:80},{t:200}]},
   {id:'a_draw',name:'요리몬 수집가',stat:'draw',tiers:[10,100,500],r:[{m:20},{m:80},{m:200}]},
   {id:'a_feast',name:'폭식 대장',stat:'feast',tiers:[1,10,30],r:[{t:20},{t:60},{t:150}]}
- ];
+ ].filter(x=>x.id!=='a_feast'||/archivedModes=1/.test(location.search));
  const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
  let S;
  function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S||S.v!==1)S={v:1,att:{n:0,last:''},day:'',prog:{},got:[],allGot:false};S.week=S.week||'';S.wprog=S.wprog||{};S.wgot=S.wgot||[];S.stat=S.stat||{};S.ach=S.ach||{};roll()}

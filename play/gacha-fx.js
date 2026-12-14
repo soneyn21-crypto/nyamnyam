@@ -333,7 +333,7 @@
 .jokerBody img{position:absolute;left:50%;translate:-50%;height:100%;width:auto}
 .jokerEyes{mask-image:radial-gradient(ellipse 5% 4% at 72% 32%,black,transparent),radial-gradient(ellipse 4% 3% at 79% 38%,black,transparent);filter:brightness(2.6) drop-shadow(0 0 5px orange)}
 .jokerFlame{position:absolute;left:0;top:0;translate:-50% -50%;width:10dvh;height:17dvh;background:radial-gradient(ellipse,#fffde2 6%,#ffb432 23%,#ff431488 44%,transparent 68%);mix-blend-mode:screen}
-.jokerFire{position:absolute;inset:-28% -8% 64%;transform-origin:bottom;filter:drop-shadow(0 0 9px #ff461b);
+.dealStage .jokerBack > .jokerFire{position:absolute;inset:-28% -8% 64%;transform-origin:bottom;filter:drop-shadow(0 0 9px #ff461b);
  background:radial-gradient(ellipse 18% 68% at 28% 67%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse 21% 76% at 72% 60%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse at 50% 55%,#ff8534,#ff421880 44%,transparent 70%)}
 .dealBack.jokerBack{background:repeating-linear-gradient(45deg,#ffcc6612 0 2px,transparent 2px 12px),radial-gradient(ellipse,#672339,#180f1c 80%);box-shadow:0 3px 11px #000a,inset 0 0 0 9px #24131d,inset 0 0 0 12px #b68346}
 .jokerBack::before{content:'';position:absolute;inset:30% 28%;transform:rotate(45deg) skew(12deg,12deg);background:linear-gradient(135deg,#9f5e29,#ffe6a1,#ba7435);outline:3px double #e2b570;outline-offset:7px}
