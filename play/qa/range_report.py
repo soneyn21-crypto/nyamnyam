@@ -30,7 +30,7 @@ for i,(w,v) in sorted(pre.items()):
     out.append(f'|{(i-1)//30+1}-{(i-1)%30+1}|{w}%|{z}%|{v:.2f}|{q:.2f}|')
 avg=lambda rows,k:statistics.mean(x[k] for x in rows.values())
 out+=['|전체|%.1f%%|%.1f%%|%.3f|%.3f|'%(avg(pre,0),avg(post,0),avg(pre,1),avg(post,1)),'']
-for label,title in [('normal','기본 모드'),('lab','레시피 실험 모드')]:
+for label,title in [('normal','기본 모드'),('lab','레시피 실험 모드'),('deck','재료 덱 모드')]:
     rows=json.loads((folder/(label+'.json')).read_text())
     out += ['## '+title,'',f"{len(rows)//9}종 × 9등급에서 그룹 평균 대비 최대 편차 {max(abs(x['deviation']) for x in rows)*100:.5f}%.",
             '', '|사거리|★6 표본 수|평균 공격력 변화|','|---|---:|---:|']

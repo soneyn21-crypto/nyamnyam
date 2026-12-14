@@ -6,20 +6,21 @@ from playwright.sync_api import sync_playwright
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
+QUERIES=('', '?recipeLab=1', '?ingredientDeck=1')
 JS=Path(__file__).with_suffix('.js').read_text()
 def read(url,lab):
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=shutil.which('chromium'))
         p=b.new_page(reduced_motion='reduce')
         p.add_init_script("window.stdTurnInTest=true;localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
-        p.goto(url+('?recipeLab=1' if lab else ''))
+        p.goto(url+QUERIES[lab])
         p.wait_for_selector('#boot',state='detached')
         p.evaluate("beginGame('solo');if(modal)close();playing=false")
         if p.evaluate("!!globalThis.rangeBudgets"):
             p.evaluate("globalThis.rangeBudgets=undefined")
         data=p.evaluate(JS)
         b.close()
-        assert data['lab']==lab
+        assert data['lab']==bool(lab)
         return data
 
 def team(x,t,magic_share=0,resistance=0,magic_shred=0):
@@ -54,8 +55,15 @@ def fit(data):
     table=defaultdict(list)
     for group in groups(data['result']).values():
         # Keep each rarity's pre-patch mean path value at each evolution.
-        goal=statistics.mean(value(x,x['attack'],x['interval']) for x in group)
+        mean=statistics.mean(value(x,x['attack'],x['interval']) for x in group)
         for x in group:
+            # The lab grants armor shred to onionRoast. At equal effective
+            # value, sheet DPS then favors consuming the only shredder.
+            # Preserve the same-unit pair priority with a zero-sum offset.
+            offset=0
+            if data['lab'] and x['grade']==1:
+                offset={'steak':.035,'bulgogi':-.035}.get(x['id'],0)
+            goal=mean*(1+offset)
             a,t=x['attack'],x['interval']
             old=value(x,a,t)
             ratio=goal/old
@@ -86,7 +94,7 @@ def audit(url,lab):
         b=pw.chromium.launch(executable_path=shutil.which('chromium'))
         p=b.new_page(reduced_motion='reduce')
         p.add_init_script("window.stdTurnInTest=true;localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
-        p.goto(url+('?recipeLab=1' if lab else ''))
+        p.goto(url+QUERIES[lab])
         p.wait_for_selector('#boot',state='detached')
         p.evaluate("beginGame('solo');if(modal)close();playing=false")
         live=p.evaluate("""()=>{
@@ -97,7 +105,13 @@ def audit(url,lab):
             const u=makeUnit(r,g,0);u.collectionBoost=1;
             rows.push([r.id,g,unitRange(u),attackPower(u),unitInterval(r,s,u),skillRange.describe(r,g).kind]);
           }
-          return [rangeBudgets[+RECIPE_LAB],rows]
+          // The archived 1.72x growth curve has its own fusion breakpoints.
+          window.stdTurnInTest=false;
+          for(const r of dishIndex.values()){
+            const u=makeUnit(r,3,0);
+            if(rangeBudget(u,0)!==1||rangeBudget(u,1)!==1)throw Error(r.id);
+          }
+          return [rangeBudgets[globalThis.PANTRY_DATA?2:+RECIPE_LAB],rows]
         }""")
         b.close()
     assert live[0]==expected,'stale numeric table'
@@ -118,7 +132,8 @@ def audit(url,lab):
             x['deviation']=x['newV']/m-1
             assert abs(x['deviation'])<=.08,(key,x)
     sample=dict(rows[0],shred=0,aura=0,mark=False,slow=0,sig=None)
-    assert team(sample,1)==0 and team(sample,1,.5,.4,.25)>0
+    assert team(sample,1)==0
+    assert abs(team(sample,1,.5,.4,.25)-40*sample['joint']*.05/4)<1e-9
     assert team(dict(sample,shred=.1),1)>0
     for n in (1,2,3):
         changes=[x['newA']/x['oldA'] for x in rows if x['n']==n]
@@ -128,11 +143,11 @@ def audit(url,lab):
 
 if __name__=='__main__':
     if sys.argv[1]=='generate':
-        write([read(sys.argv[2],lab) for lab in (False,True)])
+        write([read(sys.argv[2],lab) for lab in range(3)])
     elif sys.argv[1]=='verify':
-        for lab in (False,True):
+        for lab in range(3):
             rows=audit(sys.argv[2],lab)
             if len(sys.argv)>3:
-                (Path(sys.argv[3])/('lab.json' if lab else 'normal.json')).write_text(json.dumps(rows))
+                (Path(sys.argv[3])/('normal.json','lab.json','deck.json')[lab]).write_text(json.dumps(rows))
     else:
         raise SystemExit('generate URL | verify URL [output directory]')
