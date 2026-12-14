@@ -3,7 +3,8 @@
 //  - 다이아: 유료 재화(베타는 체험 잔액). 실제 결제는 대표 승인 전까지 연결하지 않음
 //  - 베타(BETA_UNLIMITED)에서는 불러올 때 잔액을 넉넉히 채워 둔다. 출시 때 beta.js만 끄면 실제 경제로 동작
 (() => {
- const WK='nyamnyam.play.wallet.v1',IK='nyamnyam.play.inv.v1',SK='nyamnyam.play.shopown.v1',AK='nyamnyam.play.autouse.v1';
+ const prefix=window.NYAM_RELEASE===true?'nyamnyam.play.release.':'nyamnyam.play.';
+ const WK=prefix+'wallet.v1',IK=prefix+'inv.v1',SK=prefix+'shopown.v1',AK=prefix+'autouse.v1';
  const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch{return d}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
  const w=Object.assign({gold:1500,cash:300},read(WK,{}));// 처음 시작 선물: 골드 1,500 · 다이아 300
@@ -21,6 +22,14 @@
   Object.assign(w,next);notify();return true;
  }
  const wallet={
+  fruitBonus(){
+   const now=new Date(),day=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+   const current=read(WK,null);
+   if(!current||current.fruitDay>=day||!Number.isSafeInteger(current.gold))return false;
+   const next={...current,fruitDay:day,gold:current.gold+30};
+   try{localStorage.setItem(WK,JSON.stringify(next))}catch{return false}
+   Object.assign(w,next);notify();return true;
+  },
   // Store discovery and its one-time bonus in the same wallet snapshot.
   discovered:id=>Array.isArray(w.variants)&&w.variants.includes(id),
   collectVariant(id,bounty){

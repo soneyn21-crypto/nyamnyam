@@ -3,7 +3,7 @@
  'use strict';
  const INTRO='nyamnyam.play.intro.v1';
  const introCards=[
-  ['요리몬을 소환해요','소환하면 골드로 다음 패를 자동 구매해요.','food'],
+  ['요리몬을 소환해요','소환하면 골드로 다음 패를 사요.','food'],
   ['같은 별끼리 자동 합성','잠근 요리몬은 합성에서 빠져요.','guardian'],
   ['보스를 막으면 승리!','8라운드까지 버텨요.','boss']
  ];

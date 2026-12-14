@@ -164,7 +164,7 @@
       const path = [];
       if(u.grade<9)path.push('같은 ★' + u.grade + ' 두 마리 → <b>★' + (u.grade + 1) + '</b>');
       try {
-        const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
+        const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id) && !secretRecipe(g));
         if (gs.length && !window.stdTurn?.locked(player,7)) path.push('합성 대상 · ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
       } catch {}
       const values = [attackPower(u).toFixed(1), unitIdentity.size(unitRange(u),player.board.indexOf(u)), unitInterval(r,player,u).toFixed(2)+'초'];
