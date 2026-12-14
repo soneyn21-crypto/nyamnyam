@@ -137,6 +137,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   }
  }
  function enterPrep(s){
+  if(phase==='fight')cancelUnitDrag();
   phase='prep';
   if(!on())return;
   document.body.dataset.turn='prep';

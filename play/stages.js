@@ -205,7 +205,7 @@ function stageTick(s){
   s.stageNotice='상태이상 해제 · 빠르게 다시 적용';
  }else if(kind==='jam'){
   const u=s.board.filter(Boolean).filter(v=>!strategyFrozen(s,v)).sort((a,b)=>attackPower(b)/unitInterval(dish(b.id),s,b)-attackPower(a)/unitInterval(dish(a.id),s,a)||a.uid-b.uid)[0];
-  if(u){u.jamUntil=s.time+5;s.stageNotice=dish(u.id).name+' · 5초 공격 간격 +25%'}
+  if(u){u.jamUntil=s.time+5;s.stageNotice=foodMonsterName(u.id,u.grade)+' · 5초 공격 간격 +25%'}
   else s.stageNotice='교란 대상 없음';
  }else if(kind==='guard'){
   const targets=s.enemies.filter(e=>e.type==='armor'&&e.hp>0).sort((a,b)=>b.d-a.d||a.uid-b.uid).slice(0,3);

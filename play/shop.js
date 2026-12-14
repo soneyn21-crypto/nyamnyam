@@ -47,7 +47,7 @@
    {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:kitIcon('coin'),detail:'골드 3,000을 바로 받아요.'},
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:kitIcon('chest'),detail:'골드 20,000을 바로 받아요.',hot:true},
    {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'뽑기 토큰 30개',art:kitIcon('ticket'),detail:'요리몬 뽑기 토큰 30개. 기본 팩 6회 뽑기를 바로 할 수 있어요.'},
-   {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('UR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(foodMonsterName(r.id,1)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('cards'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +35%)으로 올려 줘요.'},
+   {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('UR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(cardUnitName(r.id)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('cards'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +35%)으로 올려 줘요.'},
    {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:120,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3.',hot:true},
    {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 뽑기 토큰 20 + 비상 냄비 2.'}
   ];
@@ -358,7 +358,7 @@
     if(document.querySelector('.lobProfile[data-patron]'))entry('permanent','첫 단골 칭호',kitIcon('medal-purple'));
     if(st.owned.growth)entry('permanent','성장 기념 배지',kitIcon('medal-purple'));
     if(typeof speedOwned==='function'&&speedOwned())entry('permanent','전투 3배속',guideArt('guide-speed'));
-    for(const r of collectionLab.list)if(st.cards[r.id])entry('permanent',r.name+' · Lv.'+(st.levels[r.id]||0),kitIcon('cards'),null,st.cards[r.id]);
+    for(const r of collectionLab.list)if(st.cards[r.id])entry('permanent',cardUnitName(r.id,st.attendance?.cards?.[r.id]?.grade)+' · Lv.'+(st.levels[r.id]||0),kitIcon('cards'),null,st.cards[r.id]);
     if(!grid.children.length)grid.append('아직 보유한 아이템이 없어요.');
    }
    for(const [key,label] of [['','전체'],['equip','장착'],['permanent','영구'],['once','1회'],['close','닫기']]){

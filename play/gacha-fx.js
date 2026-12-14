@@ -241,8 +241,8 @@
   if(skipJoker())return unlock();
   reveal(document.body,cards,cards.map(c=>Math.max(0,Number(c.dataset.jokerTier)-1)),unlock,true);
  };
- const art=id=>{try{return summonedArt(collectionLab.list.find(r=>r.id===id),1)||''}catch{try{return foodEvolutionArt(id,1)||''}catch{return ''}}};
- const nm=id=>{try{return foodMonsterName(id,1)}catch{return id}};
+ const art=(id,form)=>{try{const r=collectionLab.list.find(r=>r.id===id);return summonedArt(r,Math.max(r.highGrade||1,form||1))||''}catch{try{return foodEvolutionArt(id,1)||''}catch{return ''}}};
+ const nm=receipt=>{try{return cardUnitName(receipt.id,receipt.form)}catch{return receipt.id}};
  // The draw and foil ledgers have already settled. Only sort a display copy.
  function openPack(receipts,grades){
   const {faceFor,recipeById,packFor,applyCover}=window.cardPresentation;
@@ -263,7 +263,7 @@
   let timer,index=0,startX,phase='sealed';
   function close(skip=false){
    clearTimeout(timer);stage.close();stage.remove();
-   if(!skip)window.rewardShow?.({parts:[nm(best.receipt.id)],count:queue.length,target:'도감 +',summary:queue.length+'장 · '+nm(best.receipt.id),tier:Math.min(3,1+rank(best)),card:faceFor(recipeById(best.receipt.id),best.f,false,false,best.receipt.form)});
+   if(!skip)window.rewardShow?.({parts:[nm(best.receipt)],count:queue.length,target:'도감 +',summary:queue.length+'장 · '+nm(best.receipt),tier:Math.min(3,1+rank(best)),card:faceFor(recipeById(best.receipt.id),best.f,false,false,best.receipt.form)});
   }
   function flip(){
    clearTimeout(timer);
@@ -311,8 +311,8 @@
   const grid=d.querySelector('.gfxGrid'),cards=[];
   receipts.forEach((r,i)=>{
    const f=grades[i]||'N',c=document.createElement('div');c.className='gfxCard';c.dataset.f=f;c.style.setProperty('--cc',colors[grade[f]]);
-   c.innerHTML='<div class="gfxFace"><em>'+(SHOW[f]||f)+'</em>'+(BON[f]?'<span class="cardBonus">+'+BON[f]+'%</span>':'')+'<span class="gfxArt">'+art(r.id)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div>';
-   c.querySelector('strong').textContent=nm(r.id);c.querySelectorAll('.gfxArt [data-evo-species]').forEach(x=>x.removeAttribute('data-evo-species'));grid.append(c);cards.push(c);
+   c.innerHTML='<div class="gfxFace"><em>'+(SHOW[f]||f)+'</em>'+(BON[f]?'<span class="cardBonus">+'+BON[f]+'%</span>':'')+'<span class="gfxArt">'+art(r.id,r.form)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div>';
+   c.querySelector('strong').textContent=nm(r);c.querySelectorAll('.gfxArt [data-evo-species]').forEach(x=>x.removeAttribute('data-evo-species'));grid.append(c);cards.push(c);
   });
   document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.showModal();
 
