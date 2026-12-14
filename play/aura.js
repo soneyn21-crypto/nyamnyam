@@ -23,7 +23,7 @@
   const key = 'fdp.unitAura';
   let enabled = true;
   try { enabled = localStorage.getItem(key) !== 'off'; } catch {}
-  let lite = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2;
+  let lite = !window.stdPower && (navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2);
   const tau = 2 * Math.PI;
   const textures = {};
   for (const [name,file] of Object.entries({fire:'sl-rise-fire',wave:'sl-sweep-cyan',
@@ -191,7 +191,7 @@
   }
   function loop(now) {
     frame = requestAnimationFrame(loop);
-    if (!lite && !preview && last && player?.enemies.length<60) {
+    if (!window.stdPower && !lite && !preview && last && player?.enemies.length<60) {
       slow = Math.max(0,slow+(now-last>23 ? 3 : -1));
       if (slow>24) { lite=true; sync(); return; }
     }

@@ -345,7 +345,7 @@
   for(const e of s.enemies){
    if(!(e.hp>0))continue;
    const [ex,ey]=pos(e.d);
-   if((cx-ex)**2+(cy-ey)**2>range)continue;
+   if(cellDistanceSq(cx-ex,cy-ey)>range)continue;
    if(!best){best=e;continue}
    if(boss&&(best.type==='boss')!==(e.type==='boss')){if(e.type==='boss')best=e;continue}
    if(elite&&(best.type==='armor')!==(e.type==='armor')){if(e.type==='armor')best=e;continue}
@@ -408,7 +408,7 @@
  queueHit=function(s,i,e,from,branch,loss){
   const c=cur;
   if(c&&s===c.s&&i===c.i&&s.board[i]===c.u&&loss>0){
-   if(e!==c.target){c.extra.push(e);if(branch==='chain')c.chain=true}
+   if(e!==c.target){c.extra.push(e);if(branch==='chain')c.chain=true;if(branch==='pierce')c.recipe='pierce'}
    else if(branch)c.again=true;
   }
   return baseHit.apply(this,arguments);

@@ -94,7 +94,7 @@ window.openPantryDeck = function () {
   modal.id = 'pantryDeck';
   modal.setAttribute('aria-labelledby','pantryTitle');
   modal.innerHTML = `<style>${style}</style>
-    <header><strong id="pantryTitle">${badge("breadBasket")}식재료 덱 · W${world}</strong>
+    <header><strong id="pantryTitle">${badge("breadBasket")}식재료 조합 · W${world}</strong>
       <select id="pantryStrategy" aria-label="추천 전략"><option value="">자동 추천</option>${options}</select>
       <button id="pantryClose" aria-label="닫기">×</button></header>
     <div class="pdMain">
@@ -108,10 +108,10 @@ window.openPantryDeck = function () {
       </div>
       <div id="pantryStats" tabindex="0"></div>
     </div>
-    <footer><select id="pantryPreset" aria-label="프리셋 번호"><option value="1">덱 1</option><option value="2">덱 2</option><option value="3">덱 3</option></select>
+    <footer><select id="pantryPreset" aria-label="프리셋 번호"><option value="1">조합 1</option><option value="2">조합 2</option><option value="3">조합 3</option></select>
       <button id="pantrySave">저장</button><button id="pantryLoad">불러오기</button>
-      <button id="pantryRecent">최근 덱</button><span id="pantryStatus" role="status"></span>
-      <button id="pantryApply">덱 적용</button></footer>`;
+      <button id="pantryRecent">최근 조합</button><span id="pantryStatus" role="status"></span>
+      <button id="pantryApply">조합 적용</button></footer>`;
   const el = id => modal.querySelector('#pantry'+id);
   const note = text => {el('Status').textContent = text};
   let deck = active, slot = 0, candidates;
@@ -174,7 +174,7 @@ window.openPantryDeck = function () {
     const summary = (title,rows) => '<details><summary>'+title+' '+rows.length+'종</summary>'+dishes(rows)+'</details>';
     el('Stats').innerHTML =
       '<div class="pdCount">'+badge('menuStand')+'가능 '+after.length+'종 · 미발견 '+after.filter(r=>!recipeJournal.has(r.id)).length+'종</div>'+
-      '<select id="pantryGoal" aria-label="목표 요리로 덱 맞추기"><option value="">'+(deck.goalId?'목표 해제 · 재료 유지':'목표 요리로 덱 맞추기')+'</option>'+goals+'</select>'+
+      '<select id="pantryGoal" aria-label="목표 요리로 조합 맞추기"><option value="">'+(deck.goalId?'목표 해제 · 재료 유지':'목표 요리로 조합 맞추기')+'</option>'+goals+'</select>'+
       changes('추가',added,'pdGain')+changes('제외',removed,'pdLoss')+
       '<div class="pdRoles"><span>공격 '+count(['화력','광역','속사'])+'</span><span>방어 무시 '+count(['방깎'])+'</span><span>지원 '+count(['지원','경제'])+'</span>'+
       '<span>제어 '+count(['감속'])+'</span><span>보스 '+count(['보스'])+'</span><span>공중 미적용</span></div>'+
@@ -250,20 +250,20 @@ window.openPantryDeck = function () {
     paint();
     el('Slots').children[slot].focus({preventScroll:true});
   };
-  el('Recent').onclick=()=>reset(active,'적용 중인 덱 복구');
+  el('Recent').onclick=()=>reset(active,'적용 중인 조합 복구');
   el('Save').onclick=()=>{
     try {
       localStorage.setItem(key(el('Preset').value),JSON.stringify(config()));
-      note('덱 '+el('Preset').value+' 기기 저장 완료');
+      note('조합 '+el('Preset').value+' 기기 저장 완료');
     } catch {note('기기 저장 실패')}
   };
   el('Load').onclick=()=>{
     let data;
     try {data=JSON.parse(localStorage.getItem(key(el('Preset').value)))}
-    catch {return note('저장한 덱을 읽지 못했어요')}
+    catch {return note('저장한 조합을 읽지 못했어요')}
     if(!data)return note('빈 저장 칸입니다');
     if(!Object.hasOwn(strategies,data.strategy)||!Array.isArray(data.selected)||data.selected.length!==6||
-      new Set(data.selected).size!==6||!data.selected.every(i=>eligible.includes(i)))return note('저장한 덱을 확인해 주세요');
+      new Set(data.selected).size!==6||!data.selected.every(i=>eligible.includes(i)))return note('저장한 조합을 확인해 주세요');
     reset(build(data),'현재 월드에 맞춰 불러옴');
   };
   el('Apply').onclick=()=>{

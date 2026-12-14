@@ -174,15 +174,20 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   controls();
   const s=typeof player!=='undefined'?player:null,f=document.getElementById('field');
   if(s&&owner!==s){owner=s;enterPrep(s)}
-  const show=on()&&s&&s.status==='live'&&phase==='prep'&&f;
+  const show=on()&&s&&s.status==='live'&&f;
   const turn=on()&&s&&s.status==='live'?phase:'';
   if(document.body.dataset.turn!==turn)document.body.dataset.turn=turn;
-  if(!show){if(bar&&!bar.hidden)bar.hidden=true;return}
-  if(!bar||bar.parentNode!==f.parentElement){bar=document.createElement('div');bar.className='turnBar';bar.innerHTML='<div><b></b><br><small></small></div><button type="button">전투 시작</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();start()};f.parentElement.append(bar)}
+  if(!show){globalThis.boardFormation?.clear();if(bar&&!bar.hidden)bar.hidden=true;return}
+  if(!bar){bar=document.createElement('div');bar.className='turnBar';bar.innerHTML='<div><b></b><br><small></small></div><button type="button">전투 시작</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();start()}}
+  const parent=document.querySelector('.kitchen');
+  if(bar.parentNode!==parent)parent.append(bar);
   const w=roundOf(s);
   bar.querySelector('b').textContent='웨이브 '+w+' 준비';
   bar.querySelector('small').textContent=w===8?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1];
-  const btn=bar.querySelector('button');btn.disabled=!s.cooks;btn.textContent=s.cooks?'전투 시작':'소환 먼저';
+  const btn=bar.querySelector('button');
+  btn.disabled=phase==='fight'||!s.cooks;
+  btn.textContent=phase==='fight'?'전투 중':s.cooks?'전투 시작':'소환 먼저';
+  globalThis.boardFormation?.update(bar,s);
   bar.hidden=false;
   yieldTo();
  }
@@ -226,7 +231,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
    return base.apply(this,arguments);
   };
  }
- setInterval(()=>{
+;(globalThis.stdPower?.every||setInterval)(()=>{
   if(document.hidden||paused)return;
   ui();
   dispatchEvent(new Event('nyamturnui'));

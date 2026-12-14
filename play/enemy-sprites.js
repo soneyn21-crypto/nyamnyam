@@ -251,14 +251,14 @@ function crowdTile(img,side){
 let crowdSize=0;
 function releaseCrowdArt(){
  crowdArt.clear();
- for(const slot of crowdPool)slot.img=null;
+ // In-flight slots keep the current image until the next batch.
 }
 addEventListener('nyampower',releaseCrowdArt);
 addEventListener('pagehide',()=>{if(!crowdSize)releaseCrowdArt()});
 function batchEnemies(list){
  const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(crowdSize?16:24):(crowdSize?32:48));
  if(!dense){
-  for(let i=0;i<crowdSize;i++)crowdPool[i].enemy=null;
+  for(let i=0;i<crowdSize;i++)crowdPool[i].enemy=crowdPool[i].img=null;
   if(crowdSize){
    crowdContext.clearRect(0,0,crowdLayer.width,crowdLayer.height);
    for(const n of crowdNumbers)n.until=0;
@@ -273,15 +273,16 @@ function batchEnemies(list){
  for(const e of list){
   if(e.type==='boss'){remaining.push(e);continue}
   const id=e.type==='child'?'split':e.type;
-  if(!crowdArt.has(id)){
+  const original=window.mobVariant?.(e)||('art/enemy-'+id+'.webp');
+  const src=globalThis.stdPower?.asset(original)??original;
+  if(!crowdArt.has(src)){
    const img=new Image();
-   const prefix=globalThis.stdPower?.low?'compact/'+(devicePixelRatio<=1.5?48:96)+'-':'art/';
-   if(prefix!=='art/')img.onerror=()=>{img.onerror=null;img.src='art/enemy-'+id+'.webp'};
-   img.src=prefix+'enemy-'+id+'.webp';
-   crowdArt.set(id,img);
+   if(src!==original)img.onerror=()=>{img.onerror=null;img.src=original};
+   img.src=src;
+   crowdArt.set(src,img);
   }
-  const img=crowdArt.get(id);
-  if(!img.naturalWidth){remaining.push(e);continue}
+  const img=crowdArt.get(src);
+  if(!img.naturalWidth&&!globalThis.stdPower?.low){remaining.push(e);continue}
   const slot=crowdPool[crowdSize++]??={};
   if(slot.enemy!==e){
    slot.enemy=e;slot.uid=e.uid;slot.to=e.d;slot.time=null;
@@ -302,7 +303,7 @@ function batchEnemies(list){
   slot.point.barUntil=slot.until;slot.point.lastHP=e.hp/e.max;
   slot.img=img;slot.hp=slot.point.lastHP;slot.child=e.type==='child';slot.fast=id==='fast';
  }
- for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=null;
+ for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=crowdPool[i].img=null;
  return remaining;
 }
 function paintCrowd(fraction){
@@ -324,6 +325,11 @@ function paintCrowd(fraction){
   const simple=compact&&d%1<.8&&!n.flash&&n.until<=player.time;
   const frames=!simple&&n.fast&&enemySheets.get('fast');
   const img=frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
+  if(!img?.naturalWidth){
+   c.fillStyle='#fb9';c.fillRect(px-3,py-3,6,6);
+   n.point[0]=px;n.point[1]=py;n.point[2]=side;
+   n.left=px-8;n.top=py-(side>>1);continue;
+  }
   const tile=crowdTile(img,side)[(dir<2)===n.fast?1:0];
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
   const clip=!simple&&bank?.[n.gait]?.[n.uid&1];

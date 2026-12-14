@@ -53,7 +53,7 @@
  }
  addEventListener('stdcook',e=>{if(!on()||mode!=='solo')return;const lv=e.detail?.level||0;if(lv>=4)say('bighand','높은 족보로 더 강해졌어요!')});
  addEventListener('stdmatchend',e=>{if(e.detail?.status==='won'){try{localStorage.setItem(WINS,String((+localStorage.getItem(WINS)||0)+1))}catch{}}hide()});
- setInterval(tick,700);
+;(globalThis.stdPower?.every||setInterval)(tick,700);
  // 설정 '솔로 전투 보조'에 도우미 팁 켜기/끄기
  const fs=document.getElementById('autoStrategySettings');
  if(fs&&!document.getElementById('helperTips')){const lab=document.createElement('label');lab.innerHTML='<input id="helperTips" type="checkbox"> 몽젤 도우미 팁 보기';fs.prepend(lab);const cb=lab.querySelector('input');cb.checked=on();cb.onchange=()=>{try{localStorage.setItem(KEY,cb.checked?'on':'off')}catch{}if(!cb.checked)box.hidden=true}}

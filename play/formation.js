@@ -1,0 +1,106 @@
+// Solve a rectangular minimum-cost assignment, one unit per slot.
+// The solver runs once per request. It never changes combat RNG or the unit objects.
+(()=>{
+ function assign(cost){
+  const n=cost.length,m=cost[0]?.length||0;
+  const u=Array(n+1).fill(0),v=Array(m+1).fill(0),p=Array(m+1).fill(0),via=Array(m+1).fill(0);
+  for(let i=1;i<=n;i++){
+   p[0]=i;
+   let j=0;
+   const seen=Array(m+1).fill(false),min=Array(m+1).fill(Infinity);
+   do{
+    seen[j]=true;
+    const row=p[j];
+    let delta=Infinity,next=0;
+    for(let k=1;k<=m;k++)if(!seen[k]){
+     const score=cost[row-1][k-1]-u[row]-v[k];
+     if(score<min[k]){min[k]=score;via[k]=j}
+     if(min[k]<delta){delta=min[k];next=k}
+    }
+    for(let k=0;k<=m;k++){
+     if(seen[k]){u[p[k]]+=delta;v[k]-=delta}
+     else min[k]-=delta;
+    }
+    j=next;
+   }while(p[j]);
+   do{const next=via[j];p[j]=p[next];j=next}while(j);
+  }
+  return p.slice(1).map(row=>row-1);
+ }
+ const geometry=new Map();
+ function coverage(slot,reach){
+  const key=slot+':'+reach;
+  if(geometry.has(key))return geometry.get(key);
+  const [x,y]=unitCenter(slot);
+  let hits=0;
+  for(let k=0;k<96;k++){
+   const [a,b]=pos(k/96);
+   if(cellDistanceSq(x-a,y-b)<=reach*reach)hits++;
+  }
+  geometry.set(key,hits);
+  return hits;
+ }
+ function plan(board){
+  const units=board.filter(Boolean),cells=board.map((_,i)=>unitCenter(i));
+  const costs=units.map(unit=>{
+   const r=dish(unit.id),range=unitRange(unit);
+   const area=r.role==='광역'||r.profile?.targets;
+   const support=r.role==='지원'||r.skill==='support';
+   return cells.map(([x,y],slot)=>{
+    const dx=Math.abs(50-x)*BOARD_COLUMNS/68,dy=Math.abs(50-y)*BOARD_ROWS/64;
+    const center=dx+dy,corner=(BOARD_COLUMNS+BOARD_ROWS-2)/2-center;
+    const hits=coverage(slot,range);
+    // A cell that can never touch the track is always the last resort.
+    let cost=hits?-hits*(1+.12*unit.grade):1000;
+    if(range<2)cost-=center*4;
+    if(range>=3)cost+=center*10;
+    if(area)cost+=corner*13;
+    if(support)cost+=center*21;
+    if(board[slot]===unit)cost-=.01;
+    return cost;
+   });
+  });
+  return units.length?assign(costs).map(i=>units[i]??null):board.slice();
+ }
+ let undo=null;
+ const same=(a,b)=>a.length===b.length&&a.every((unit,i)=>b[i]===unit);
+ function valid(s){
+  return undo?.owner===s&&undo.wave===s.wave&&same(undo.after,s.board);
+ }
+ function move(s){
+  if(s!==player||s.status!=='live'||!stdTurn.on()||stdTurn.phase!=='prep'||modal||paused||ended||dragRange||globalThis.summonCine?.active)return;
+  const before=s.board.slice(),back=valid(s),after=back?undo.before:plan(before);
+  if(!back&&same(before,after)){battleMoment('배치 완료','현재 배치를 유지해요');return}
+  const animate=!globalThis.stdPower?.low&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rects=animate?grids.map(cell=>cell.getBoundingClientRect()):null;
+  undo=back?null:{owner:s,wave:s.wave,before,after};
+  s.board.splice(0,s.board.length,...after);
+  selected=-1;lastPanel='';clearPoses();render();
+  if(animate)after.forEach((unit,i)=>{
+   if(!unit||unit===before[i])return;
+   const from=rects[before.indexOf(unit)],to=rects[i];
+   grids[i].querySelector('.food')?.animate([{translate:(from.left-to.left)+'px '+(from.top-to.top)+'px'},{translate:'0 0'}],
+     {duration:220,easing:'ease-out'});
+  });
+ }
+ function update(bar,s){
+  if(stdTurn.phase!=='prep'){
+   undo=null;
+   const button=bar.querySelector('#autoArrange');
+   if(button)button.hidden=true;
+   return;
+  }
+  if(!valid(s))undo=null;
+  let b=bar.querySelector('#autoArrange');
+  if(!b){
+   b=document.createElement('button');b.id='autoArrange';b.type='button';
+   b.onclick=e=>{e.stopPropagation();move(player);update(bar,player)};
+   bar.append(b);
+  }
+  b.hidden=false;
+  const label=undo?'되돌리기':'자동 배치';
+  if(b.textContent!==label)b.textContent=label;
+  b.disabled=!s.board.some(Boolean);
+ }
+ globalThis.boardFormation={plan,update,clear(){undo=null}};
+})();

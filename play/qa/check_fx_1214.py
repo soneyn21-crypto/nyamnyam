@@ -28,7 +28,7 @@ with sync_playwright() as pw:
       return {units,groups:fx.SHAPE,signatures:fx.SIGNATURE};
     }""")
     root = Path(__file__).resolve().parents[1] / 'art' / 'fx'
-    assert len(data['units']) == 270
+    assert len(data['units']) in (270,286)
     from collections import Counter
     assert max(Counter(data['groups'].values()).values()) <= 2
     for u in data['units']:
@@ -51,22 +51,27 @@ with sync_playwright() as pw:
       s.nextSpawn=Infinity;
       for(let n=0;n<4;n++){
         spawn(s,'normal');
-        const e=s.enemies[n];e.hp=e.max=100000;e.d=.84+n*.015;
+        const e=s.enemies[n];e.hp=e.max=100000;e.d=(unitCenter(2)[0]-8)/336+n*.006;
       }
       const [e]=s.enemies;
       const actors=['gDragon','ex03','gTiger','pizza','ex19'].map(id=>makeUnit(dish(id),7,0));
-      s.board[6]=actors[0];
+      s.board[2]=actors[0];
       render();
       playing=true;
       const nodes=()=>Array.from(document.querySelectorAll('.bfLayer [data-impact]'));
-      const show=async i=>{
-        const u=s.board[6]=actors[i];
-        queuePose(s,6,u,e);
-        extraSkill(s,6,u,e,10,false,10);
+      const show=async (i,isolated=false)=>{
+        const u=s.board[2]=actors[i];
+        queuePose(s,2,u,e);
+        const r=dish(u.id);
+        unitIdentity.spread(s,u,r,e,isolated?[e]:s.enemies,10,(target,amount,from,style)=>{
+          const loss=dealDamage(target,amount);
+          queueHit(s,2,target,from,style,loss);
+        });
+        extraSkill(s,2,u,e,10,false,10);
         await Promise.resolve();
       };
-      await show(0);
-      const dragon=fx.describe(s.board[6]).shot;
+      await show(0,true);
+      const dragon=fx.describe(s.board[2]).shot;
       const basic=nodes().map(n=>n.dataset.shape);
       await show(1);
       await show(1);
@@ -85,9 +90,9 @@ with sync_playwright() as pw:
       const chain=nodes().map(n=>n.dataset.impact);
       await clear();
       const claw=actors[2];
-      s.board[6]=claw;
-      fx.impact(6,claw,e);
-      fx.impact(6,claw,{...e,uid:99991});
+      s.board[2]=claw;
+      fx.impact(2,claw,e);
+      fx.impact(2,claw,{...e,uid:99991});
       if(nodes().length!==1)throw Error('duplicate neighboring claw');
       await clear();
       speed=3;

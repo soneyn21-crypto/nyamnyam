@@ -101,6 +101,6 @@
    dangerEl.classList.toggle('on',r>=.7);dangerEl.classList.toggle('hot',r>=.88);
   }catch{}
  }
- watch();setInterval(()=>{watch();danger()},300);
+ watch();(globalThis.stdPower?.every||setInterval)(()=>{watch();danger()},300);
  window.stdJuice={on:true,puff,particle};
 })();

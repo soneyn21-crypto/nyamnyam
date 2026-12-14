@@ -107,3 +107,82 @@
   setTimeout(put,320);
  });
 })();
+
+// Presentation only. Call after settlement, never grant anything from a timer.
+(()=>{
+ const paths={equip:'M8 1 14 3V8Q14 12 8 15Q2 12 2 8V3Z',permanent:'M8 0 10 5 16 6 12 10 13 16 8 13 3 16 4 10 0 6 6 5Z',once:'M5 1H11V3H10V6Q17 13 10 15H6Q-1 13 6 6V3H5Z'};
+ window.itemMark=(host,type,label)=>{
+  host.dataset.usage=type;
+  host.querySelector(':scope>.itemEdge')?.remove();
+  const edge=document.createElement('div');edge.className='itemEdge';
+  edge.innerHTML='<span class="useBadge"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" d="'+paths[type]+'"/></svg></span>';
+  edge.firstChild.append(label||({equip:'장착',permanent:'영구',once:'1회'})[type]);
+  host.append(edge);
+ };
+ const titleKey='nyamnyam.play.firstPurchase.v1';
+ function title(){
+  const profile=document.querySelector('.lobProfile');
+  if(profile){profile.dataset.patron='첫 단골';profile.title='기념 칭호 · 첫 단골';const label=profile.querySelector('small');if(label)label.textContent='★ 첫 단골'}
+ }
+ try{if(localStorage.getItem(titleKey))title()}catch{}
+ const thanks=['셰프님, 고맙습니다!','오늘도 찾아주셨네요!','셰프님을 위해 준비했어요!','정성을 담았어요!','함께해 주셔서 감사해요!','다음 요리도 기대할게요!'];
+ window.rewardShow=({parts,icons,type='permanent',tier=1,purchase=false,count=1,target,card,summary})=>{
+  if(!parts.length)return;
+  let first=false;
+  if(purchase)try{
+   first=!localStorage.getItem(titleKey);
+   if(first){localStorage.setItem(titleKey,'첫 단골');title();tier=3}
+  }catch{}
+  const dlg=document.createElement('dialog');dlg.className='rewardShow';dlg.dataset.tier=tier;
+  dlg.innerHTML='<header></header><div class="rewardLine"></div><strong>획득!</strong><div class="thanks"></div><button>탭해서 닫기</button>';
+  const dest=dlg.firstChild,line=dlg.children[1],skip=dlg.lastChild;
+  dlg.children[2].textContent='획득! '+(summary||parts.join(' · '));
+  dlg.children[3].textContent=(first?'★ 첫 단골 칭호 획득 · ':'셰프  ')+thanks[Math.floor(Math.random()*thanks.length)];
+  const labels={equip:'장비칸 +',permanent:'성장 ▲ ',once:'가방 +'};
+  const counter=n=>dest.textContent=(target||labels[type])+n.toLocaleString('ko-KR');
+  counter(0);
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce){
+   const note=document.createElement('div');note.className='quietReward';note.setAttribute('role','status');
+   note.textContent=dlg.children[2].textContent+(first?' · ★ 첫 단골':'');
+   (document.querySelector('dialog[open]:modal')||document.body).append(note);
+   setTimeout(()=>note.remove(),1800);return;
+  }
+  const wait=80,delay=180,end=wait+(parts.length-1)*delay+520;
+  for(const [i,name] of parts.entries()){
+   const tile=i===0&&card?card:document.createElement('div');
+   if(!tile.classList.contains('recipeCard')){tile.className='rewardTicket';tile.textContent=name;
+    if(icons?.[i]){const icon=document.createElement('div');icon.className='rewardArt';icon.innerHTML=icons[i];tile.prepend(icon)}
+    itemMark(tile,type)}
+   line.append(tile);
+  }
+  document.body.append(dlg);dlg.showModal();skip.focus();
+  const start=performance.now();
+  let frame;
+  function tick(now){
+   if(!dlg.open)return;
+   const t=Math.min(1,Math.max(0,(now-start-wait)/620));
+   counter(Math.round(count*(1-(1-t)**3)));
+   if(t<1)frame=requestAnimationFrame(tick);
+  }
+  const sound=setTimeout(()=>globalThis.combatAudio?.play(tier===3?'legend':'rank'),wait);
+  {
+   frame=requestAnimationFrame(tick);
+   dlg.animate([{filter:'brightness(1.9)'},{filter:'brightness(1)'}],{delay:wait,duration:410});
+   const rect=dest.getBoundingClientRect();
+   for(let i=0;i<tier*8;i++){
+    const coin=document.createElement('i');coin.className='rewardCoin';dlg.append(coin);
+    coin.animate([{transform:'translate(0,0)'},{transform:'translate('+(Math.random()-.5)*65+'vw,'+(Math.random()-.5)*48+'vh)',offset:.4},{transform:'translate('+(rect.x+rect.width/2-innerWidth/2)+'px,'+(rect.y+rect.height/2-innerHeight/2)+'px)',opacity:0}],{duration:610,delay:wait+i*9,fill:'both'});
+   }
+   for(const [i,tile] of [...line.children].entries()){
+    tile.animate([{transform:'perspective(500px) rotateY(100deg) scale(.7)',opacity:0},{transform:'scale('+(1+tier*.05)+')',offset:.78},{transform:'none',opacity:1}],{duration:460,delay:wait+i*delay,fill:'both'});
+    const r=tile.getBoundingClientRect();
+    tile.animate([{opacity:1},{opacity:0,transform:'translate('+(rect.x+rect.width/2-r.x-r.width/2)+'px,'+(rect.y-r.y-r.height/2)+'px) scale(.08)'}],{delay:end+700,duration:400,fill:'forwards'});
+   }
+   dlg.children[2].animate([{transform:'scale(.5)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:end,fill:'both'});
+  }
+  const timeout=setTimeout(()=>dlg.close(),end+1500);
+  dlg.onclick=()=>dlg.close();
+  dlg.onclose=()=>{clearTimeout(timeout);clearTimeout(sound);cancelAnimationFrame(frame);dlg.remove()};
+ };
+})();

@@ -33,7 +33,20 @@
   }
   last=now;
  }
- window.stdPower={get low(){return low()},get mode(){return mode},cycle,label,sample};
+ function asset(path){
+  if(!low()||!/^art\/(mob\/|enemy-(normal|armor|fast|split)\.)/.test(path))return path;
+  return 'compact/'+(devicePixelRatio<=1.5?48:96)+'-'+path.slice(4).replace('/','-');
+ }
+ function every(fn,ms){
+  let timer=0;
+  function sync(){
+   clearInterval(timer);
+   if(!document.hidden&&!root.classList.contains('battleSleeping'))timer=setInterval(fn,ms);
+  }
+  addEventListener('nyambattlesleep',sync);
+  sync();
+ }
+ window.stdPower={asset,every,get low(){return low()},get mode(){return mode},cycle,label,sample};
  apply();
  function mount(){
   const menu=document.querySelector('#settingsSheet .settingsGrid');
