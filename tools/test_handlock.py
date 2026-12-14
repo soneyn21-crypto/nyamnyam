@@ -1,8 +1,8 @@
 # 족보 해금: 처음엔 쉬운 족보만, 클리어 수에 따라 열림. 잠긴 족보는 열린 족보 중 가장 높은 것으로 인정.
-import sys
+import sys, shutil
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
-    b=pw.chromium.launch();p=b.new_page(viewport={'width':915,'height':412})
+    b=pw.chromium.launch(executable_path=shutil.which("chromium"));p=b.new_page(viewport={'width':915,'height':412})
     errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:200]))
     p.add_init_script("window.stdHandsInTest=true;localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
     p.goto(sys.argv[1]);p.wait_for_timeout(2000)

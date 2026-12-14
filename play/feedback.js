@@ -467,7 +467,7 @@ function celebrateActualRank(h,still,bonus){
  node.setAttribute('aria-hidden','true');
  Object.assign(node.style,{position:'absolute',inset:'0',zIndex:'45',pointerEvents:'none',display:'grid',placeItems:'center',overflow:'hidden'});
  const plaque=document.createElement('div');
- Object.assign(plaque.style,{position:'relative',maxWidth:'94%',textAlign:'center',padding:'8px 18px',border:'2px solid '+color,borderRadius:'12px',background:'linear-gradient(145deg,#172c32ee,#352735ee)',color,boxShadow:'0 0 20px '+color+'88',font:'bold clamp(14px,3.4dvh,24px)/1.25 system-ui,sans-serif'});
+ Object.assign(plaque.style,{position:'relative',maxWidth:'94%',textAlign:'center',padding:'8px 18px',border:'2px solid '+color,borderRadius:'12px',background:'linear-gradient(145deg,#172c32ee,#352735ee)',color,boxShadow:'0 0 20px '+color+'88',font:'bold clamp(14px,3.4dvh,24px)/1.25 Kitchen,sans-serif'});
  for(const [value,size] of [[symbol,'1.1em'],[name.split(' · ')[0],'1.45em'],[praise,'.8em'],['족보 공격 +'+Math.round(bonus*100)+'%','1em']]){
  const line=document.createElement('div');line.textContent=value;line.style.fontSize=size;plaque.append(line)}
  node.append(plaque);field.append(node);
@@ -595,16 +595,16 @@ function revealHand(original){
   const hand=h.slice(),bonus=rank(h)[1]*(owner.joker==='gold'?2:1);
   timers.push(setTimeout(()=>{
     if(document.hidden||player!==owner||!(player.hand===h||(!player.hand&&owner.cooks>cooks)))return;
-    pulse([0,9,[8,55,9],19,[13,65,18],[15,42,23],[22,48,30]][level]);
     announceRank(level,hand,still);
     let shown=false;
     try{shown=window.stdRankFx?.(key,still,hand,bonus)}catch{}
+    if(!shown)pulse([0,9,[8,55,9],19,[13,65,18],[15,42,23],[22,48,30]][level]);
     // Use just one extra surface per hand. Keep the compact stamp in all modes.
     if(!shown&&typeof enhancedFeedback==='function'&&enhancedFeedback()){
       if(level>=4)celebrateActualRank(hand,still,bonus);
       else if(level>=2&&typeof rankMoment==='function'&&player.hand===h)rankMoment(level,hand,bonus);
     }
-    if(player.hand===h)rankImpact(level,groups,still);
+    if(!shown&&player.hand===h)rankImpact(level,groups,still);
     else for(const slot of slots)settleStrip(slot);
   },hit));
 }

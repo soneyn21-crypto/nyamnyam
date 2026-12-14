@@ -25,7 +25,7 @@ def verify(page, width, height):
           [...document.querySelectorAll('.cardFace')].every(face=>{
             const name=face.querySelector('strong'), art=face.querySelector('.piece');
             return name.clientWidth>=name.scrollWidth-1 && name.clientHeight>=name.scrollHeight-1 &&
-              rect(art).height>0 && rect(name).top>rect(face.querySelector('.collectionPortrait')).bottom;
+              rect(art).height>0 && rect(name).bottom<=rect(face.querySelector('.collectionPortrait')).top+1;
           });
     }""")
     page.evaluate("""() => {
