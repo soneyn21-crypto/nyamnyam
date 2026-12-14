@@ -3566,14 +3566,14 @@ if(mode==='solo'&&!player.refreshed&&offer.event.id!=='first'){
 }}
 // Compare the same cookable IDs as the kitchen, excluding uncooked units.
 function exchangeRecipeMap(s,hand){
- return new Map(options({...s,hand}).filter(r=>!r.id.startsWith('raw')).map(r=>[r.id,foodMonsterName(r.id,cookGrade(r,hand))]));
+ return new Map(options({...s,hand}).filter(r=>!r.id.startsWith('raw')).map(r=>[r.id,r.name]));
 }
 function shortDishRole(id){return roleName(dish(id).role).split(' · ')[0]}
 function tradeBonus(s,hand){
  return '+'+Math.round(rank(hand)[1]*(s.joker==='gold'?2:1)*100)+'%';
 }
 // These are cookable roles, independent of units already deployed.
-function exchangeRecipeDelta(before,after){
+function exchangeRecipeDelta(before,after,oldHand,newHand){
  const label=shortDishRole;
  function row(source,other,kind,title){
   const roles=new Set(Array.from(other.keys(),label)),names=[];
@@ -3581,7 +3581,9 @@ function exchangeRecipeDelta(before,after){
    if(other.has(id))continue;
    const role=label(id);
    const mark=!tutorialActive&&role&&!roles.has(role);
-   names.push(name+' <small>'+dish(id).name+'</small>'+(mark?' <span class="tradeRole">('+role+')</span>':''));
+   const hand=kind==='added'?newHand:oldHand;
+   const unit=foodMonsterName(id,hand?cookGrade(dish(id),hand):1);
+   names.push(unit+' <small>'+name+'</small>'+(mark?' <span class="tradeRole">('+role+')</span>':''));
    roles.add(role);
   }
   return names.length?'<span class="recipeDelta '+kind+'">'+title+' '+names.join(' · ')+'</span>':'';
@@ -3627,7 +3629,7 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
    const resultKey=rankKey(next),up=handPower[resultKey]>handPower[original],same=handPower[resultKey]===handPower[original];
    const delta='<small class="exRes'+(up?' up':same?' same':' down')+'"><b class="exRank">'+(up?'▲ ':'')+handLabel(next)+'</b>'+handMeter(resultKey)+'<span class="exChip">G'+RANK_GRADE[resultKey]+'</span><span class="exChip atk">공격 '+tradeBonus(s,next)+'</span>'+(goal?'<span class="exChip">목표 '+progress(next)+'/'+required.length+'</span>':'')+(note?'<span class="exChip warn">'+note.replace(/^ · /,'')+'</span>':'')+'</small>';
    const recommended=slot===preferredSlot&&j===recommendedMaterial&&!lost;
-   const changes=exchangeRecipeDelta(recipesBefore,exchangeRecipeMap(s,next));
+   const changes=exchangeRecipeDelta(recipesBefore,exchangeRecipeMap(s,next),hand,next);
    const choice=[(recommended?'<i class="exRecBadge">추천</i>':'')+'<span class="exHead">'+ingredientArt(j)+' '+x[0]+'</span>'+delta+changes,()=>{
     if(player!==s||s.hand!==hand||hand[slot]!==old||s.hold.includes(slot)||ended||s.status!=='live')return;
     if(isWild){if(s.joker!=='wild')return;hand[slot]=j;s.joker=null}
