@@ -55,9 +55,9 @@ with sync_playwright() as pw:
        const s=player=state(12);assignStage(s,{},'solo');
        check(s.difficulty===d&&s.stageNo===10&&s.levelNo===1,'selection');
        for(let i=0;i<10;i++)spawnPack(s,'normal',1);
-       check(s.enemies.length===[50,80,125][d]&&s.enemies.filter(e=>!e.escort).length===10,'count');
+       check(s.enemies.length===[50,55,59][d]&&s.enemies.filter(e=>!e.escort).length===10,'count');
        if(!d)hp=s.enemies[0].hp;
-       check(Math.abs(s.enemies[0].hp/hp-[1,1.6,2.5][d])<1e-6,'HP');
+       check(Math.abs(s.enemies[0].hp/hp-[1,1.10,1.18][d])<1e-6,'HP');
        Object.assign(s,{status:'won',time:180,wave:5,kills:2000,chef:makeChef('loki'),cooks:2});
        const gold=stdWallet.gold,tokens=collectionLab.state.tokens,hero=heroGrowthCore();
        for(let i=0;i<2;i++)dispatchEvent(new CustomEvent('stdmatchend',{detail:{status:'won',kills:s.kills}}));

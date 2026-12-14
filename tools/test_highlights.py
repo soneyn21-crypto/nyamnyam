@@ -33,7 +33,7 @@ with sync_playwright() as pw:
           return document.querySelector('.matchHighlights').innerText
         }""")
         print(w,report)
-        assert all(word in report for word in ['파이브','몽젤','직접 피해 1위','방어형 1','속도형 2'])
+        assert all(word in report for word in ['파이브','몽젤','직접 피해 1위','7,000','방어형 1','속도형 2'])
         line=p.locator('.matchHighlights')
         line.scroll_into_view_if_needed()
         assert line.evaluate('n=>n.scrollWidth<=n.clientWidth+1')
@@ -92,13 +92,13 @@ with sync_playwright() as pw:
               }
               spawn(s,'fast');
               s.status='lost';
-              if(!battleAdvice(s).includes('체력 합계 12,008'))throw Error('missing total');
+              if(!battleAdvice(s).includes('체력 합계 120만'))throw Error('missing total');
               s.board[0]=makeUnit(dish('onionRoast'),1,0);
               finish();return foodMonsterName('onionRoast',1);
             }""")
             advice.scroll_into_view_if_needed()
             text=advice.inner_text()
-            assert all(k in text for k in ('방어형 2마리','체력 합계 12,008',name,'방어 무시 유지 여부')),text
+            assert all(k in text for k in ('방어형 2마리','체력 합계 120만',name,'방어 무시 유지 여부')),text
             assert advice.evaluate('n=>n.scrollWidth<=n.clientWidth+1')
             if len(sys.argv)>2:p.screenshot(path=Path(sys.argv[2])/f'armor-retry-{lab}-{w}.png')
             p.locator('#dialog .options button').filter(has_text='다시 하기').tap()

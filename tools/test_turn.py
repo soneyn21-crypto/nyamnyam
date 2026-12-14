@@ -1,9 +1,9 @@
 # 턴제(준비→전투) 기본 모드 점검: 준비 중 시간 정지, 전투 시작 후 진행, 웨이브가 바뀌면 다시 준비, 전투 중 재료 받기 잠금, ★ 3배
-import sys
+import sys, shutil
 from playwright.sync_api import sync_playwright
 U=sys.argv[1]
 with sync_playwright() as pw:
-    b=pw.chromium.launch();c=b.new_context(viewport={'width':915,'height':412});p=c.new_page()
+    b=pw.chromium.launch(executable_path=shutil.which("chromium"));c=b.new_context(viewport={'width':915,'height':412});p=c.new_page()
     errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:200]))
     p.add_init_script("window.stdTurnInTest=true;localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.helper.v1','off')")
     p.goto(U);p.wait_for_timeout(1500)

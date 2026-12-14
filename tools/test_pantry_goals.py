@@ -100,14 +100,14 @@ with sync_playwright() as pw:
         s.coins=4;s.exchangeCoupon=0;s.joker=null;
         render();
     }""")
-    assert '500G 부족' in p.inner_text('.pantryBlocker')
+    assert '500 골드 부족' in p.inner_text('.pantryBlocker')
     if out:p.screenshot(path=out/'short.png')
     p.evaluate("""()=>{
         const s=player;
         s.hand=dish(pinned).need.slice();s.hand[0]=s.hand[1];
         s.coins=1;s.hold=[];render();
     }""")
-    assert '목표 교환 · 300G 중 200G 부족' in p.inner_text('.pantryBlocker')
+    assert '목표 교환 · 300 골드 중 200 골드 부족' in p.inner_text('.pantryBlocker')
     p.evaluate("""()=>{
         const s=player;
         s.hand=dish(pinned).need.slice();s.hand[4]=s.hand[0];
