@@ -277,8 +277,8 @@ html body .wrap .layout .kitchen .exchangeGuideLine::before {
   -webkit-mask: var(--ui-i-swap) center/contain no-repeat; mask: var(--ui-i-swap) center/contain no-repeat;
 }
 
-/* ── 7. 행동 버튼: 다시 돌리기·재료 교환(옥) / 소환(금) / 다른 요리(크림) ── */
-html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#recipePicker,#quickDraw,#wild) {
+/* ── 7. 행동 버튼: 다시 돌리기·재료 교환(옥) / 소환(금) ── */
+html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#quickDraw,#wild) {
   border: 2px solid var(--ui-walnut-deep) !important; border-radius: var(--ui-r-pill) !important;
   box-shadow: var(--ui-bevel), var(--ui-shadow-btn) !important; font-family: var(--ui-font) !important;
   background-size: auto !important;
@@ -313,21 +313,12 @@ html body .wrap .layout .kitchen #cook {
   text-shadow: 0 1px 0 rgb(255 248 214/.75) !important; font-size: 15px !important; line-height: 1.2 !important;
 }
 html body .wrap .layout .kitchen #cook:disabled { background: var(--ui-face-cream) !important; color: var(--ui-ink-soft) !important; filter: none !important; }
-html body .wrap .layout .kitchen #recipePicker {
-  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 1px !important;
-  background: var(--ui-face-cream) !important; color: var(--ui-ink) !important; border-radius: var(--ui-r-m) !important; padding: 2px !important;
-}
-html body .wrap .layout .kitchen #recipePicker::before {
-  content: "" !important; width: 18px; height: 18px; background: var(--ui-jade); flex: none;
-  -webkit-mask: var(--ui-i-book) center/contain no-repeat; mask: var(--ui-i-book) center/contain no-repeat;
-}
-html body .wrap .layout .kitchen #recipePicker small { font: 12px/1.1 var(--ui-font) !important; color: var(--ui-ink) !important; }
 html body .wrap .layout .kitchen #quickDraw {
   background: var(--ui-face-gold) !important; color: var(--ui-walnut-deep) !important;
   text-shadow: 0 1px 0 rgb(255 248 214/.75) !important;
 }
 html body .wrap .layout .kitchen #quickDraw:disabled { filter: grayscale(.6) brightness(.95) !important; }
-html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#recipePicker,#quickDraw):not(:disabled):active { filter: brightness(.92) !important; }
+html body .wrap .layout .kitchen :is(#reroll,#exchange,#cook,#quickDraw):not(:disabled):active { filter: brightness(.92) !important; }
 html body .wrap .layout .kitchen button[data-guide]:not(:disabled) {
   outline: 3px solid var(--ui-gold-hi) !important; outline-offset: 1px !important;
 }
@@ -711,16 +702,14 @@ html body .wrap .layout .kitchen.fixedHand {
   & .actions,& #drawPanel,& .turnBar:not([hidden]) {display:contents!important}
   & .cookActionRow {
     grid-row:8; grid-column:1/-1!important; display:grid!important; gap:4px!important;
-    grid-template-columns:minmax(0,1fr) 25%!important; margin:0!important; min-height:0!important;
+    grid-template-columns:minmax(0,1fr)!important; margin:0!important; min-height:0!important;
   }
-  & #cook,& #recipePicker {height:100%!important; min-height:0!important; margin:0!important; border-radius:12px!important}
+  & #cook {height:100%!important; min-height:0!important; margin:0!important; border-radius:12px!important}
   & #cook {grid-column:1; padding:1px!important}
-  & #recipePicker {grid-column:2}
-  & #recipePicker[hidden],& #cook[hidden],& #wild[hidden] {display:none!important}
+  & #cook[hidden],& #wild[hidden] {display:none!important}
   & .handBlank {align-items:center; justify-content:center; border:1px solid #ffffff47; background:#28182559; border-radius:10px; color:#e2cfc0; font:clamp(12px,3dvh,16px) var(--ui-font)}
-  & .emptyPick {grid-row:8; grid-column:4}
-  & .emptyCook {grid-row:8; grid-column:1/4}
-  &:has(#recipePicker[hidden]) .emptyPick,&.emptyHand .emptyCook,&:has(#pokerChaseActions:is([hidden],[data-stage-locked])) .emptyGuide {display:flex}
+  & .emptyCook {grid-row:8; grid-column:1/-1}
+  &.emptyHand .emptyCook,&:has(#pokerChaseActions:is([hidden],[data-stage-locked])) .emptyGuide {display:flex}
   & #drawHint {display:none!important}
   &.emptyHand #drawHint {display:flex!important; grid-row:3; grid-column:1/-1; align-items:center; justify-content:center; color:#fff0d1; padding:8px; background:#35231888; border-radius:10px}
   & .turnBar > div {grid-column:2/-1; grid-row:2; text-align:right; align-self:center}

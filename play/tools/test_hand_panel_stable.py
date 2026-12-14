@@ -24,7 +24,7 @@ def check(page, width, height):
         player.hand=null; player.coins=100; player.draws=0; player.hold=[];
         render();
     }""")
-    page.wait_for_selector('.fixedHand.emptyHand .emptyPick')
+    page.wait_for_selector('.fixedHand.emptyHand .emptyCook')
     page.wait_for_selector('.turnBar button')
     page.wait_for_function("!$('quickDraw').disabled")
     page.evaluate("document.fonts.ready")
@@ -41,19 +41,26 @@ def check(page, width, height):
         assert initial == current, (width, i, initial, current)
     assert page.evaluate('[player.totalRolls,player.cooks,player.coins,!!player.hand,modal,stdTurn.phase]') == [
         before[0]+1, before[1], before[2]-before[3], True, False, 'prep']
-    # Exercise both candidate states and a missing exchange recommendation.
+    # A hand with multiple possible dishes still exposes a single full-width result.
     page.evaluate("()=>{player.hand=[0,0,1,2,3];render()}")
-    page.wait_for_selector('#recipePicker')
+    page.wait_for_selector('#cook')
+    assert page.evaluate('''()=>{
+        const cook=$('cook'), row=cook.parentElement;
+        return options(player).length>1 && cook.textContent.includes(dish(activeRecipe).name)
+            && row.querySelectorAll('button').length===1
+            && !document.querySelector('#recipePicker,.recipePickChoice,.emptyPick,#recipes button')
+            && Math.abs(cook.getBoundingClientRect().width-row.getBoundingClientRect().width)<1;
+    }''')
     assert page.evaluate(MEASURE) == initial
     cook = page.locator('#cook').bounding_box()
     if len(sys.argv)>2:
         page.screenshot(path=Path(sys.argv[2])/f'hand-{width}.png')
     page.evaluate("()=>{player.hand=[0,0,0,0,0];player.exchanged=true;render()}")
-    page.wait_for_selector('.emptyPick', timeout=2000)
+    page.wait_for_selector('.emptyGuide', timeout=2000)
     assert page.locator('#cook').bounding_box() == cook
     assert page.evaluate(MEASURE) == initial
     if len(sys.argv)>2:
-        page.screenshot(path=Path(sys.argv[2])/f'candidate-{width}.png')
+        page.screenshot(path=Path(sys.argv[2])/f'no-guide-{width}.png')
     # New choices must ignore pointer clicks during the transition, then accept them.
     page.evaluate("()=>{player.exchanged=false;render()}")
     page.wait_for_timeout(300)
@@ -70,6 +77,21 @@ def check(page, width, height):
         if(modal)close();
         return accepted&&changed;
     }"""), 'exchange option still blocked'
+    # Different grades keep the pair out of automatic fusion. A swap must not open a merge dialog.
+    ids = page.evaluate("""()=>{
+        player.board[0]=makeUnit(dish('omelet'),2,0);
+        player.board[1]=makeUnit(dish('eggRice'),3,0);
+        render();
+        return player.board.slice(0,2).map(u=>u.uid);
+    }""")
+    a,b = page.evaluate("grids.slice(0,2).map(c=>{const r=c.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})")
+    page.mouse.move(*a)
+    page.mouse.down()
+    page.mouse.move(*b, steps=6)
+    page.mouse.up()
+    assert page.evaluate("player.board.slice(0,2).map(u=>u?.uid)") == ids[::-1]
+    assert page.evaluate("!modal && $('overlay').hidden && player.merges===0")
+    assert page.evaluate(MEASURE) == initial
     if width == 1280:
         page.evaluate("()=>{player.cooks=1;render()}")
         page.wait_for_function("!document.querySelector('.turnBar button').disabled")
