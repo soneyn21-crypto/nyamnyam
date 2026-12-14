@@ -418,7 +418,7 @@
  const height=(n,i)=>i>=0?rangeBox(i,n).vertical:n===3?0:1;
  const size=(n,i)=>'↔'+n+' ↕'+(height(n,i)||'1~2');
  const badges=symbols.map((path,n)=>[0,1,2].map(v=>{
-  const label=band(n)+'거리 가로 ±'+n+'칸, 세로 '+(v?'±'+v+'칸':'±1칸, 가운데 행 ±2칸');
+  const label=band(n)+'거리 가로 ±'+n+'칸, 세로 '+(v?'±'+v+'칸':'±1칸, 안쪽 두 줄 ±2칸');
   return '<svg class="rangeToken" data-reach="'+n+'" data-vertical="'+v+'" viewBox="0 0 24 24" role="img" aria-label="'+label+'"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
  }));
  const badge=(n,i)=>badges[n][height(n,i)];

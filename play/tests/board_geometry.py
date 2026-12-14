@@ -18,7 +18,7 @@ with sync_playwright() as pw:
      beginGame('solo');if(modal)close();
      const ids=['gTiger','ramen','eggRice','steak','gDragon','curryStew','sushi','gJelly','omelet','gCloud'];
      player.hand=[0,1,5,7,14];
-     player.board.length=ai.board.length=20;
+     player.board.length=21;ai.board.length=20;player.board[20]=makeUnit(dish("ramen"),4,.12);
      ids.forEach((id,i)=>player.board[i*2+(i%2)]=makeUnit(dish(id),i%5+2,.12));
      player.cooks=ids.length;
      return player.board.map(u=>u?.uid||null);
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
     for _ in range(2):
         after=ev("player.board.map(u=>u?.uid||null)")
-        assert after==before+[None] and ev("ai.board.length===21&&!ai.board[20]"),after
+        assert after==before+[None]*7 and ev("ai.board.length===28&&ai.board.slice(20).every(u=>!u)"),after
         if not _:page.reload();page.wait_for_selector('#boot',state='detached')
     ev("""()=>{$('resumeGame').click();if(modal)close();document.querySelectorAll('dialog[open]').forEach(d=>d.close());
      playing=false;paused=false;render();stdTurn.prepare(player);
@@ -50,11 +50,11 @@ with sync_playwright() as pw:
         }""")
         print(w,sizes,flush=True)
         if len(sys.argv)>2:page.screenshot(path=Path(sys.argv[2])/f'board-{w}.jpg',quality=92)
-        assert sizes[0]==21 and sizes[-1]<3 and .89<=sizes[4]/sizes[2]<=1.01,sizes
+        assert sizes[0]==28 and sizes[-1]<3 and .89<=sizes[4]/sizes[2]<=1.01,sizes
     cells=page.locator('#grid .cell')
-    cells.nth(0).drag_to(cells.nth(20))
-    assert ev('player.board[20]?.uid')==before[0]
-    cells.nth(20).drag_to(cells.nth(19))
-    assert ev('player.board[19]?.uid')==before[0] and ev('player.board[20]?.uid')==before[19]
+    cells.nth(0).drag_to(cells.nth(27))
+    assert ev('player.board[27]?.uid')==before[0]
+    cells.nth(27).drag_to(cells.nth(19))
+    assert ev('player.board[19]?.uid')==before[0] and ev('player.board[27]?.uid')==before[19]
     assert not errors,errors
     browser.close()

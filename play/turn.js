@@ -20,7 +20,7 @@
   if(s.stageNo===1)return 1;
   // Spread the old mid-season pressure over all ten realms.
   const ramp=progress**1.6;
-  return 1+ramp*(boss?2.4:.32);
+  return 1+ramp*(boss?2.1:.32);
  }
  const kOf=s=>(s.stageNo===1&&s.levelNo<=3?K_EASY:K)[roundOf(s)-1];
  // 4-30부터 최종 정리 시간은 15초. 이전 스테이지와 실시간은 30초 유지.
