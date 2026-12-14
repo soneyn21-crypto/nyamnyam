@@ -869,3 +869,6 @@ html body #worldSheet #worldLevels .stageNode[data-boss] small {visibility:visib
  html body dialog#worldSheet[open] #worldPrize {grid-area:4/2!important;align-self:center;white-space:nowrap}
 }
 }
+html body[data-lobby] #homeScreen #playMenu .lobTools #lobbyInstall::before {
+ --lob-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5'/%3E%3C/svg%3E");
+}

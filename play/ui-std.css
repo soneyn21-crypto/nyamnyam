@@ -702,3 +702,13 @@ html body #dialog .options>button.exchangeChoice .tradeRole{display:none}
 
 /* 12/14 대표: 조커 선택 상단 띠 글씨가 위로 쏠림 → 띠 높이 안에서 세로 가운데 */
 html body .dialog.jokerchoice > h2{display:flex!important;align-items:center!important;justify-content:center!important;padding-top:0!important;padding-bottom:0!important}
+
+/* 코치 좌표는 프레임마다 현재 버튼에 맞춘다. */
+.coachLayer :is(.coachHole,.coachRing,.coachBubble){box-sizing:border-box;transition:none}
+.coachLayer .coachRing{scale:1!important}
+.coachLayer .practiceQuick{pointer-events:auto}
+.coachLayer.tour{background:#180f0866}
+.coachLayer.tour :is(.coachHole,.coachRing,.coachArrow){display:none}
+html body .coachLayer.tour .coachBubble{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(94vw,430px)!important}
+html body .coachLayer .coachBubble .coachMain{font-size:16px!important}
+body:has(.coachLayer:not([hidden])) .turnBar button{animation:none!important}

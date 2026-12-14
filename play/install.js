@@ -7,17 +7,76 @@ window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   installRequest = event;
 });
-window.addEventListener('appinstalled',()=>{appInstalledThisSession=true;syncInstall()});
-installButton.onclick = async () => {
-  if (installRequest) {
-    const request = installRequest;
-    installRequest = null;
-    try{await request.prompt();await request.userChoice;syncInstall();return}catch{}
-  }
-  (window.nyamAlert||alert)('아이폰은 Safari에서 공유 → 홈 화면에 추가를 선택하세요. 안드로이드는 Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 메신저 안에서 열었다면 먼저 기본 브라우저로 여세요.',{title:'앱 설치 방법'});
+const lobbyInstall=document.getElementById('lobbyInstall');
+const welcomeCard=document.createElement('dialog');
+welcomeCard.id='firstVisit';
+welcomeCard.setAttribute('aria-labelledby','firstVisitTitle');
+document.body.append(welcomeCard);
+const iosSafari=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const iosGuide=iosSafari&&/Version\/.*Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+const installSeen='nyamnyam.play.installPrompt.v1';
+let offered=false;
+function firstVisit(kind){
+ const install=kind==='install',ios=kind==='ios';
+ welcomeCard.dataset.view=kind;
+ const title=install?'앱으로 설치':ios?'홈 화면에 추가':'첫 판을 함께 해 볼까요?';
+ const detail=install?'전체화면 · 빠른 실행 · 이 기기에 안전하게 저장':ios?
+  '<svg viewBox="0 0 132 42" width="132" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18v20h32V18M22 27V3m-9 9 9-9 9 9M52 21h25m-8-8 8 8-8 8"/><rect x="94" y="4" width="34" height="34" rx="7"/><path d="M111 12v18m-9-9h18"/></svg><br>Safari에서 공유 → 홈 화면에 추가 → 추가':
+  '재료 받기부터 첫 전투까지 연습해요.';
+ welcomeCard.innerHTML='<h2 id="firstVisitTitle">'+title+'</h2><p>'+detail+'</p><button class="visitGo">'+
+  (install?'설치하기':ios?'확인':'첫 판 배우기')+'</button><button class="visitLater">'+(ios?'나중에':install?'나중에':'로비 둘러보기')+'</button>';
+ const later=()=>{
+  if(kind==='learn'||tutorialDone)welcomeCard.close();
+  else {lobbyInstall.classList.add('pending');firstVisit('learn')}
+ };
+ welcomeCard.oncancel=e=>{e.preventDefault();later()};
+ welcomeCard.querySelector('.visitLater').onclick=later;
+ welcomeCard.querySelector('.visitGo').onclick=()=>{
+  if(install)installButton.click();
+  else if(ios)later();
+  else {welcomeCard.close();document.getElementById('tutorialStart').click()}
+ };
+ if(!welcomeCard.open)welcomeCard.showModal();
+ welcomeCard.querySelector('.visitGo').focus();
+}
+function offerFirstVisit(){
+ if(offered||sessionStarted||tutorialDone||firstGuideCollection)return;
+ offered=true;
+ // Give the lobby a paint and Chrome a chance to deliver beforeinstallprompt.
+ setTimeout(()=>{
+  if(sessionStarted||tutorialDone||document.getElementById('playMenu').hidden||document.querySelector('dialog[open]')){offered=false;return}
+  let recent=false;
+  try{recent=Date.now()-Number(localStorage.getItem(installSeen))<86400000}catch{}
+  if(recent)lobbyInstall.classList.add('pending');
+  if(!installedApp()&&!recent&&(installRequest||iosGuide)){
+   try{localStorage.setItem(installSeen,String(Date.now()))}catch{}
+   firstVisit('install');
+  }else firstVisit('learn');
+ },400);
+}
+function installComplete(){
+ appInstalledThisSession=true;syncInstall();
+ if(welcomeCard.open&&welcomeCard.dataset.view!=='learn')firstVisit('learn');
+}
+window.addEventListener('appinstalled',installComplete);
+installButton.onclick=async()=>{
+ if(installedApp())return;
+ if(installRequest){
+  const request=installRequest;
+  installRequest=null;
+  try{
+   await request.prompt();
+   if((await request.userChoice).outcome==='accepted')installComplete();
+   else if(welcomeCard.open)welcomeCard.querySelector('.visitLater').click();
+   return;
+  }catch{}
+ }
+ if(iosGuide){firstVisit('ios');return}
+ if(welcomeCard.open)welcomeCard.querySelector('.visitLater').click();
+ (window.nyamAlert||alert)('Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 아이폰은 Safari에서 공유 → 홈 화면에 추가를 선택하세요.',{title:'앱 설치 방법'});
 };
-
-document.getElementById('lobbyInstall').onclick=()=>installButton.click();
+lobbyInstall.innerHTML='<span class="lobToolName">설치</span>';
+lobbyInstall.onclick=()=>installButton.click();
 const root=document.documentElement;
 const fullMode=matchMedia('(display-mode: fullscreen)');
 const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);

@@ -25,7 +25,7 @@
  }
  const counts=h=>{const c={};for(const m of h||[])c[m]=(c[m]||0)+1;return Object.values(c).sort((a,b)=>b-a)};
  function tick(){
-  let s;try{if(mode!=='solo'||tutorialActive||!on())return;s=player}catch{return}
+  let s;try{if(mode!=='solo'||tutorialActive||window.stdPreparing?.(player)||!on())return;s=player}catch{return}
   if(!s||s.status!=='live')return;
   if(owner!==s){owner=s;seen=new Set();hide();setTimeout(()=>say('hello',window.stdTurn?.on?.()?'<b>준비</b> 때 패를 맞추고 <b>전투 시작</b>을 눌러요. 준비 중엔 시간이 멈춰요!':'이번 판은 진짜 전투예요! 제가 옆에서 <b>꿀팁</b>만 살짝 알려 드릴게요. 고르는 건 셰프님 마음이에요.'),1200);return}
   try{if(modal||document.querySelector('dialog[open]')||paused)return}catch{}
