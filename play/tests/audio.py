@@ -79,9 +79,11 @@ for kind,durations in {'boss':[1550,2280],'legend':[2240],'death':[1040],'rank':
                        'victory-fanfare':[3280],'card-flip':[390]}.items():
  clips("combatAudio.play('"+kind+"')",durations)
 for id,grade,durations in [('grilledTteok',4,[310,520,580]),('steak',4,[580,450]),
-                           ('roastCarrot',4,[350,185]),('curryStew',6,[840,450]),
-                           ('salmonGrill',7,[700]),('grilledFish',3,[1020]),
-                           ('cheese',4,[1480]),('gJelly',4,[620])]:
+                           ('roastCarrot',4,[350,185]),('curryStew',4,[840,450]),
+                           ('salmonGrill',7,[700]),('grilledFish',3,[840]),
+                           ('cheese',4,[580,450]),('gJelly',4,[620]),
+                           ('gDragon',7,[580,1040]),('gTiger',7,[185,450]),
+                           ('gCloud',7,[580]),('grilledTteok',7,[620])]:
  clips(f"combatAudio.play('hit',{grade},combatAudio.profile({{id:'{id}',grade:{grade}}}))",durations)
 for w,g,heavy,durations in [('bow',3,'false',[200]),('bow',5,'false',[640]),
                             ('cannon',6,'false',[460]),('cannon',8,'false',[950]),('sword',4,'true',[320])]:
