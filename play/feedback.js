@@ -575,7 +575,9 @@ function revealHand(original,rerolling=false,automatic=false){
   previousValues=h.slice();
   const still=reduced.matches;
   const at=(ms,fn)=>timers.push(setTimeout(()=>{
-    if(player.hand!==h||document.hidden){silenceReels();return}
+    if(document.hidden){silenceReels();return}
+    // A quick cook removes the slots. Leave the captured result timer intact.
+    if(player.hand!==h)return;
     fn();
   },ms));
   let end=0;const stops=[];

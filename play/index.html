@@ -1175,7 +1175,7 @@ html body #field .spawnGate img{transform:rotate(-32deg)!important;transform-ori
 .identityMeters b{display:block;font-weight:400;font-size:11px}
 .identityMeters i{display:block;height:4px;margin:2px;border-radius:3px;background:linear-gradient(90deg,#20816a var(--fill),#c7bba4 var(--fill))}
 </style>
-<template id="gameScripts"><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3"></script><script src="unit-identity.js?v=reach2-pwr2-sq1-rect1-grow"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2"></script><script src="mobvariety.js?v=mv1-pwr2"></script><script src="enemy-sprites.js?v=34-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2-fx2"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2"></script><script src="dishes.js?v=contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2-sq1"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1-pwr2"></script><script src="actors.js?v=e2-z1-s1-high3-hq1-hq-pwr2-a7-4-cr1-cr2-cr3"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2"></script><script src="chef-avatar.js?v=15-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2"></script><script>
+<template id="gameScripts"><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3"></script><script src="unit-identity.js?v=reach2-pwr2-sq1-rect1-grow"></script><script src="skill-range.js"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2"></script><script src="mobvariety.js?v=mv1-pwr2"></script><script src="enemy-sprites.js?v=34-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2-fx2"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2"></script><script src="dishes.js?v=contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2-sq1"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1-pwr2"></script><script src="actors.js?v=e2-z1-s1-high3-hq1-hq-pwr2-a7-4-cr1-cr2-cr3"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2"></script><script src="chef-avatar.js?v=15-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2"></script><script>
 'use strict';
 function piece(index){
   return '<span class="piece" aria-hidden="true"'+(index<18?' data-symbol="'+M[index][1]+'"':'')+' style="background-position:'+((index%5)*25)+'% '+(Math.floor(index/5)*25)+'%"></span>';
@@ -2820,13 +2820,13 @@ const hitLimit=24;
 // 11: Coalesce per victim before the SVG budget is applied. Refresh insertion
 // order, so repeated hits cannot evict unrelated targets before presentation.
 function queueHit(s,i,e,from=null,branch=null,loss=0,source=null){
- if(branch==='splash'&&s.shots.length>=12&&turnBattle(s))return;
+ if(branch==='splash'&&s.enemies.length>=80&&s.shots.length>=12&&turnBattle(s))return;
  const [x,y]=pos(e.d);
  const old=s.shots.findIndex(q=>q.enemy.uid===e.uid);
  const previous=s.shots[old],lines=previous?.lines?.slice(-3)||[];
  if(loss>0)lines.push({loss});
  let priorCue=null,priorVisual=null,priorRecipeCue=null,priorRecipeVisual=null;if(old>=0){const prev=s.shots.splice(old,1)[0];loss+=prev.loss;priorCue=prev.chefCue||null;priorRecipeCue=prev.recipeCue||null;priorRecipeVisual=prev.recipeVisual||null;if(priorCue&&(source==='residual-burn'||source==='hero-passive'||i>=0))priorVisual={style:prev.style,cadence:prev.cadence}}
- const hit={i,x,y,loss,lines,critical:!!previous?.critical,jokerBonus:!!s.board[i]?.jokerBonus,enemy:e,secondary:!!(source||from||branch),attacker:s.board[i]?.uid,dishId:s.board[i]?.id,origin:from?pos(from.d):null,...contactStyle(s.board[i],e,branch)};
+ const hit={i,x,y,loss,lines,rangeKind:previous?.rangeKind,rangeElement:previous?.rangeElement,critical:!!previous?.critical,jokerBonus:!!s.board[i]?.jokerBonus,enemy:e,secondary:!!(source||from||branch),attacker:s.board[i]?.uid,dishId:s.board[i]?.id,origin:from?pos(from.d):null,...contactStyle(s.board[i],e,branch)};
  if(priorCue)hit.chefCue=priorCue;if(priorVisual)Object.assign(hit,priorVisual);if(priorRecipeCue)hit.recipeCue=priorRecipeCue;if(priorRecipeVisual)hit.recipeVisual=priorRecipeVisual;hit.grade=s.board[i]?.grade||0;s.shots.push(hit);return hit;
 }
 // 08: Pose events belong to attackers, not to the target trace queue.
@@ -3027,6 +3027,12 @@ let target=primary.reduce((a,b)=>{
 let damage=unitStrikeDamage(s,u,r,target,power)*roll.factor;const hpBefore=target.hp;lokiCredit(s,target,damage/(targetVulnerability(s,target)*strategyPowerFactor(s,u)));let hit;
 const strikes=r.profile?.hits||1;
 for(let n=0;n<strikes&&target.hp>0;n++)jokerStrike(s,u,target,damage/strikes);
+// Bank 8% of confirmed primary HP loss once, independent of victim count.
+if(!tutorialActive){
+ if(u.rangeWait==null)u.rangeWait=Math.min(6.4,skillRange.describe(r,u.grade).cooldown);
+ u.rangeEnergy=(u.rangeEnergy||0)+.08*(hpBefore-Math.max(0,target.hp));
+ u.rangeAttackAt=s.time;
+}
 if(!isAI){hit=queueHit(s,i,target);queuePose(s,i,u,target);
  const pose=pendingPoses.get(s)?.get(i);if(pose)pose.critical=roll.critical;}else if(damage>0)queueRivalTrace(s,i,target);if(r.profile){
  unitIdentity.spread(s,u,r,target,targets,power,(e,amount,from,style)=>{
@@ -3049,6 +3055,7 @@ if(r.role==='감속')applyUnitSlow(target,1.7);if(s.economy==='kill'&&!target.se
   if(hit.lines)hit.lines.push({loss:dealt,critical:roll.critical});
  }
  u.directTotal=(u.directTotal||0)+dealt;if(u.directTotal>(s.directLeader?.damage||0))s.directLeader={id:u.id,grade:u.grade,damage:u.directTotal}}strategyLinkHit(s,u,target);extraSkill(s,i,u,target,damage,isAI,power);globalThis.stdTurn?.season(s,i,u,r,target,damage,targets);}
+skillRange.tick(s,dt,isAI);
 let dead=s.enemies.filter(e=>e.hp<=0);s.enemies=s.enemies.filter(e=>e.hp>0);
 if(dead.length&&!isAI)globalThis.stdHitFeel?.kills(s,dead);
 for(let e of dead){s.kills++;if(e.type==='boss')s.bossKills++;if(s.economy==='kill'&&!e.sent&&!e.escort){const base=(e.type==='boss'?18:1)*duelIncomeRate(s);
@@ -4049,35 +4056,21 @@ const slots=Array.from({length:5},(_,i)=>{let b=document.createElement('button')
 const mobNodes=new Map(),mobPool=[];
 globalThis.addEventListener?.('nyampower',()=>{mobPool.length=0});
 let hitOwner=null;
-function flashEnemy(n,e,heavy=false){
- const now=performance.now();
- if(now-n.lastFlash<90)return;
- n.lastFlash=now;
- n.flash?.cancel();
- const dir=Math.floor((e.d%1)*4);
- const travel=(heavy?5:3)*impactMix.knock/100;
- const kick=([-1,0,1,0][dir]*travel)+'px '+([0,-1,0,1][dir]*travel)+'px';
- const reaction=typeof enemyReaction==='function'&&enemyReaction(n,false,dir,travel);
- if(reaction){
-  const art=n.sprite;
-  n.recoil?.cancel();
-  n.recoil=art.animate(reaction,{duration:248});
-  // A constant white silhouette for one pulse. Only the transform interpolates.
-  const filter=impactPrefs.flash?'brightness(0) invert(1)':'none';
-  n.flash=art.animate([{filter},{filter}],{duration:1000/60});
-  return;
+function flashEnemy(n,e,feel){
+ const art=n.sprite||n.el.firstElementChild;
+ const {hold,kick}=feel;
+ n.lastFlash=performance.now();
+ n.flash?.cancel();n.recoil?.cancel();
+ const dir=Math.floor(e.d%1*4);
+ const move='translate('+[-1,0,1,0][dir]*kick+'px,'+[0,-1,0,1][dir]*kick+'px)';
+ const crush='scale(1.28,.71)';
+ n.recoil=art.animate([{transform:crush},{offset:hold/290,transform:crush},
+  {offset:(hold+46)/290,transform:move+' scale(.9,1.12)'},
+  {offset:.84,transform:'scale(1.06,.96)'},{transform:'none'}],290);
+ if(impactPrefs.flash){
+  const filter='brightness(3) saturate(.15)';
+  n.flash=art.animate([{filter},{filter}],60);
  }
- const lit=impactPrefs.flash?'brightness(0) invert(1)':'none';
- const hold=heavy&&impactPrefs.hold?Math.min(.4,impactMix.hitstop/200):.09;
- // Keep the facing scale on the sprite and apply impact squash to its parent.
- if(heavy&&impactPrefs.hold){
-  const m=impactMix,scale=(1+m.squash*.0007)+' '+(1-m.squash*.0007);
-  n.el.animate([{scale},{offset:hold,scale},{offset:.42,scale:'1'},{offset:.68,scale:'.98 1.02'},{scale:'1'}],{duration:200});
- }
- n.flash=n.el.firstElementChild.animate([
-  {filter:lit,translate:'0 0'},{offset:hold,filter:lit,translate:'0 0'},
-  {offset:.42,filter:'none',translate:kick},{filter:'none',translate:'0 0'}
- ],{duration:heavy?200:145});
 }
 function syncHits(s){
  if(s!==player){s.shots.length=0;pendingPoses.delete(s);return}
@@ -4092,21 +4085,19 @@ function syncHits(s){
  globalThis.motionBank?.sync(s,pendingPoses.get(s),motion);
  if(!s.shots.length&&!activePoses.size&&!pendingPoses.has(s))return;
  const inset=matchMedia('(max-height:510px) and (orientation:landscape)').matches?20:18;
+ const pending=pendingPoses.get(s);
+ if(pending)for(const q of s.shots)q.authoredSkill=pending.get(q.i)?.skill;
  syncPoses(s,motion);
  const hits=s.shots.splice(0).filter(q=>q.loss>0);
  globalThis.combatAudio?.contacts(hits);
- if(motion&&hits.length>1&&hits.some(q=>q.cadence==='area'||q.cadence==='splash'||q.recipeCue==='area'))globalThis.stdHitFeel?.shake(now);
+ if(motion&&hits.length)globalThis.stdBattleFx?.contacts?.(hits,now);
  const crowd=motion&&s.board.filter(Boolean).length>8&&flightLayer?.isConnected;
- if(globalThis.stdPower?.low&&s.enemies.length>=24||speed===3&&s.enemies.length>=180){
+ if(globalThis.stdPower?.low&&s.enemies.length>=80||speed===3&&s.enemies.length>=180){
   if(impactPrefs.numbers!==false&&impactMix.dmgnum)showDamage(svg.parentElement,hits);
  }else showContacts(crowd?flightCanvas:svg.parentElement,hits,impactPrefs);
- // Confirmed heavy/boss contact only. Throttle audio and camera accent; never pause simulation.
+ // Legacy audio fallback for confirmed heavy and boss contacts.
  if(enhancedFeedback()&&motion&&now-lastImpactAt>=280&&hits.some(q=>q.critical||q.cadence==='heavy'||q.enemy.type==='boss')){
   lastImpactAt=now;
-  if(!globalThis.stdCombatPerf?.low&&impactPrefs.camera&&!(speed===3&&s.enemies.length>=60)){
-   const shake=hits.some(q=>q.critical)?2:1;
-   eventAccent($('field'),[{transform:'none'},{offset:.23,transform:'translateX('+shake+'px)'},{offset:.55,transform:'translateX(-'+shake+'px)'},{transform:'none'}],120);
-  }
   if(!globalThis.combatAudio&&typeof combatImpactSound==='function')combatImpactSound(hits.some(q=>q.enemy.type==='boss'));
  }
  if(!motion)for(const q of hits){
@@ -4115,12 +4106,11 @@ function syncHits(s){
   if(!reducedHits.has(n))n.el.classList.add("hitConfirmed");
   reducedHits.set(n,now+180);
  }
- // All living hit targets can flash even when there is room for only 24 lines.
  // Only the final flash on a target survives this paint. Keep all damage events.
  if(motion)for(const q of new Map(hits.map(hit=>[hit.enemy,hit])).values()){
   const n=mobNodes.get(q.enemy);
   if(!n||!n.el.isConnected||!(q.loss>0))continue;
-  flashEnemy(n,q.enemy,q.cadence==='heavy');
+  flashEnemy(n,q.enemy,q.feel||{hold:0,kick:8});
  }
  // Generic source-to-target traces removed; confirmed contact sprites, damage numbers and actor poses remain.
 }
@@ -5016,7 +5006,7 @@ $('inspect').onclick=()=>{
     ${globalThis.unitIdentity?.bars(r,u)||''}
     ${r.profile?'<small>'+r.profile.hits+'연타 · 관통 '+r.profile.pierce+'명 · 투사체 '+r.profile.velocity+'px/s</small>':''}
     ${globalThis.stdTurn?.description(r)||''}
-    <details class=stdUnitMore><summary>자세한 수치</summary><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p>${u.id.startsWith('raw')?'':'<p>치명타 확률 '+Number((critChance(player,u)*100).toFixed(1))+'% · 치명 피해 ×'+(r.profile?.multiplier??1.8)+' · 평균 피해 기준으로 보정</p>'}<p>공격 간격: ${unitInterval(r,player,u).toFixed(2)}초 (현재 재료·영웅 효과 포함) · ${rangeClass(u)} · 사거리 ${unitIdentity.size(unitRange(u),player.board.indexOf(u))} (광역·연쇄 추가타는 사거리 밖에도 닿을 수 있어요)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${recipeBasePower(r)} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 요리몬 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p></details>
+    <details class=stdUnitMore><summary>자세한 수치</summary><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p>${u.id.startsWith('raw')?'':'<p>치명타 확률 '+Number((critChance(player,u)*100).toFixed(1))+'% · 치명 피해 ×'+(r.profile?.multiplier??1.8)+' · 평균 피해 기준으로 보정</p>'}<p>공격 간격: ${unitInterval(r,player,u).toFixed(2)}초 (현재 재료·영웅 효과 포함) · ${rangeClass(u)} · 스킬 ${skillRange.describe(r,u.grade).label} · 사거리 ${unitIdentity.size(unitRange(u),player.board.indexOf(u))} (광역·연쇄 추가타는 사거리 밖에도 닿을 수 있어요)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${recipeBasePower(r)} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 요리몬 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p></details>
    </div>
   </section>`,[['닫기',close,'wide']]);
  if(!canLock)return;
@@ -5299,7 +5289,7 @@ function frame(now){
    syncEnemies(player.enemies,true);
    // Keep the expensive generic contact layer batched on crowded boards.
    // Registered strips follow simulation time independently from that queue.
-   if(player.board.filter(Boolean).length<=8&&!(player.enemies.length>=60&&turnBattle(player)))syncHits(player);
+   if(player.enemies.length<80||player.board.filter(Boolean).length<=8&&!turnBattle(player))syncHits(player);
    else{
     globalThis.motionBank?.sync(player,pendingPoses.get(player),!matchMedia('(prefers-reduced-motion:reduce)').matches,true);
     confirmFlights(player,impactPrefs);
@@ -5310,7 +5300,7 @@ function frame(now){
  }
  if(!battleClockActive()){avatarFrameActive=false;clearBattleClock();}
  else if(globalThis.stdTurn?.on?.()&&stdTurn.phase==='prep')clearFood();
- else if(globalThis.stdPower?.low&&player.enemies.length>=24)clearFood();
+ else if(globalThis.stdPower?.low&&player.enemies.length>=80)clearFood();
  else syncFoodFlights(player,acc);
  scheduleBattleFrame();
 }

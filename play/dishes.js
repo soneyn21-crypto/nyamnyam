@@ -197,7 +197,7 @@ function syncFoodFlights(s,partial){
  for(let i=0;i<s.board.length;i++){
   const u=s.board[i],old=foodShotsLive.get(i);
   if(!u||u.cd<=0||u.cd>.2||strategyFrozen(s,u)){if(old)dropFood(i);continue}
-  if((!navigator.webdriver||globalThis.stdBattleFxInTest)&&globalThis.stdBattleFx?.weapon?.(u)){if(old)dropFood(i);continue}
+  if((!navigator.webdriver||globalThis.stdBattleFxInTest)&&globalThis.stdBattleFx?.ownsFlight?.(u)){if(old)dropFood(i);continue}
   // Match step's repeated subtraction, including fractional cooldown residue.
   const ticks=u.cd-.1>0?2:1,remaining=ticks*.1-partial;
   if(remaining>.175||remaining<=0){if(old)dropFood(i);continue}
@@ -360,8 +360,8 @@ function damageRow(row,boss){
  return el;
 }
 function showDamage(field,hits){
- const group=hits.length>1&&hits.some(q=>q.cadence==='splash'||q.cadence==='area'||q.recipeCue==='area');
- if(typeof crowdSize!=='undefined'&&crowdSize&&(speed===3||globalThis.stdPower?.low)&&!stillEnemies?.matches){
+ const all=player.enemies.length<80,group=all||hits.length>1;
+ if(typeof crowdSize!=='undefined'&&crowdSize&&!all&&(speed===3||globalThis.stdPower?.low)&&!stillEnemies?.matches){
   crowdDamage(hits,group);return;
  }
  const priority=q=>q.critical?4:q.enemy.type==='boss'?3:q.cadence==='heavy'?2:q.origin?0:1;
@@ -376,13 +376,13 @@ function showDamage(field,hits){
   const overlaps=group?[]:Array.from(damageLabels).filter(([,n])=>Math.abs(n.x-x)<17&&Math.abs(n.y-y)<16);
   if(overlaps.some(([,n])=>n.priority>=priority(q)))continue;
   for(const [k] of overlaps)releaseDamage(k);
-  if(damageLabels.size>=(group?12:4)){
+  if(damageLabels.size>=(all?80:group?12:4)){
    const [k,n]=Array.from(damageLabels).sort((a,b)=>a[1].priority-b[1].priority)[0];
    if(n.priority>=priority(q))continue;
    releaseDamage(k);
   }
   const el=damagePool.pop()||document.createElement('span');
-  const duration=750;
+  const duration=295;
   let offset=(p?.[2]||32)*.5+10;
   const edge=p?Math.min(p[0],laneWidth-p[0]):Infinity;
   const stack=[...recent,...rows].slice(-4);
@@ -407,9 +407,11 @@ function showDamage(field,hits){
    el.style.transform='translate(-50%,-100%) scaleX('+fit+')';
   }
   if(!stillEnemies?.matches)for(const line of el.children){
-   const peak=line.classList.contains('crit')?1.22:1.05;
-   line.animate([{transform:'scale(.8)'},{offset:.16,transform:'translateY(-3.75px) scale('+peak+')'},
-    {offset:.32,transform:'translateY(-7.5px)'},{transform:'translateY(-23.4375px)'}],{duration,fill:'forwards'});
+   const crit=line.classList.contains('crit'),peak=crit?2:1.28;
+   if(crit)line.style.filter='drop-shadow(1px 1px 0 #ffda35) drop-shadow(-1px -1px 0 #ac0a13)';
+   const tilt=crit?'rotate(-10deg) ':'';
+   line.animate([{transform:'scale(.8)'},{offset:.16,transform:tilt+'translateY(-6px) scale('+peak+')'},
+    {offset:.62,opacity:1,transform:tilt+'translateY(-14px) scale('+(crit?1.45:1)+')'},{opacity:0,transform:'translateY(-22px)'}],{duration,fill:'forwards'});
   }
  }
 }
