@@ -129,9 +129,13 @@
   // 풀리면 다음 터치에 다시 켬. 설정에서 '전체화면 해제'를 직접 누른 경우(nyamnyam.play.full=0)만 존중.
   if (document.documentElement.requestFullscreen) {
     const off = () => { if (navigator.webdriver) return true; try { return localStorage.getItem('nyamnyam.play.full') === '0'; } catch (_) { return false; } };
+    // 카드 선택과 동시에 화면 회전·전체화면 전환이 겹치지 않게 다음 일반 터치까지 미룬다.
+    let pending = false;
     const goFull = (e) => {
-      if (off() || document.fullscreenElement || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || e?.target?.closest?.('#expandGame,#screenSwitch')) return;
-      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
+      if (pending || off() || document.fullscreenElement || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || document.querySelector('.dealStage') ||
+          e.target?.closest?.('#expandGame,#screenSwitch,.jokerchoice,[data-joker-id]')) return;
+      pending = true;
+      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}).finally(() => { pending = false; });
     };
     addEventListener('pointerup', goFull, { capture: true });
     addEventListener('click', goFull, { capture: true });
