@@ -1017,3 +1017,29 @@
  #collectionLab .collectionBody:has(.drawQuote)>*+*{margin-top:2px!important}
  #collectionLab .resultTiles .recipeCard>b{right:4px!important;padding-inline:3px}
 }
+@layer cardShop {
+ dialog.batchConfirm[open]{
+  width:min(94vw,460px)!important;max-height:92dvh!important;box-sizing:border-box!important;
+  padding:14px!important;display:flex!important;flex-direction:column;gap:10px;overflow:auto;
+  border:2px solid #eac379!important;border-radius:15px!important;color:#fff0d5!important;
+  background:linear-gradient(#252f48,#171b30)!important;text-align:center;
+  font:clamp(14px,2.7dvh,19px)/1.3 Kitchen!important;
+ }
+ dialog.batchConfirm::backdrop{background:#090e21ac}
+ dialog.batchConfirm h2{font:1.35em Kitchen!important;background:none!important;color:#f8d993!important;margin:0!important;padding:0!important}
+ dialog.batchConfirm strong{color:#ffd984}
+ dialog.batchConfirm ul{margin:0;padding:0 8px;min-height:38px;overflow-y:auto;list-style:none;background:#101529;border-radius:8px}
+ dialog.batchConfirm li{padding:8px 0;border-bottom:1px solid #ffffff22}
+ dialog.batchConfirm footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ dialog.batchConfirm footer button{height:44px!important;margin:0!important;width:100%!important;border-radius:8px!important;color:#fff!important;background:#394566!important;border:1px solid #7786a6!important;font:inherit!important}
+ #collectionLab button.batchAction,.passBook button.passAll,dialog.batchConfirm footer button.batchOK{
+  background:linear-gradient(#ffeaac,#e6a33e)!important;color:#3c2309!important;border:1px solid #f0cc79!important;white-space:nowrap!important
+ }
+ #collectionLab .rewardMail .batchAction{margin-bottom:8px!important}
+ #collectionLab .collectionHead .batchAction{font-size:clamp(12px,1.6vw,18px)!important;min-width:68px!important}
+ .passBook header button.passAll{width:clamp(94px,15vw,170px)!important;box-sizing:border-box}
+ @media(max-width:760px){
+  #collectionLab .collectionHead:has(.batchAction){gap:4px!important;padding-inline:6px!important}
+  #collectionLab .collectionHead .batchAction{padding:3px!important}
+ }
+}

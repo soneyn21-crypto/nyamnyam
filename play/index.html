@@ -1814,9 +1814,9 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
   }
   return receipts.length?receipts:null;
  }
- function cardProgress(id){
+ function cardProgress(id,source=state){
   if(!pool.has(id))return null;
-  const level=state.levels[id]||0,cards=state.cards[id]||0,cost=3+level*2;
+  const level=source.levels[id]||0,cards=source.cards[id]||0,cost=3+level*2;
   return {level,cards,cost,missing:Math.max(0,cost+1-cards),ready:level<5&&cards>=cost+1,tier:tier(pool.get(id))};
  }
  function upgrade(id){const p=cardProgress(id);if(!p?.ready)return false;state.cards[id]-=p.cost;state.levels[id]=p.level+1;state.rev++;return true}
@@ -1960,13 +1960,39 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
    }
    return next;
  });
- core.claimPass=(season,n,id,foil,grade)=>publishReward(()=>{
+ // Simulate on a copy using the same costs, retained copy and cap as single upgrades.
+ function planLevels(){
+  const next={...st,levels:{...st.levels},cards:{...st.cards}},rows=[];
+  let total=0,steps=0;
+  for(const r of core.list){
+   let p=core.cardProgress(r.id,next);
+   if(!p?.ready)continue;
+   const from=p.level,have=p.cards;
+   while(p.ready){
+    next.cards[r.id]-=p.cost;next.levels[r.id]=p.level+1;
+    total+=p.cost;steps++;next.rev++;
+    p=core.cardProgress(r.id,next);
+   }
+   rows.push({id:r.id,name:r.name,from,to:p.level,cost:have-p.cards});
+  }
+  return {next,preview:{rev:st.rev,total,steps,rows}};
+ }
+ core.levelPreview=()=>planLevels().preview;
+ core.upgradeAll=expected=>publishReward(()=>{
+  const {next,preview}=planLevels();
+  return preview.steps&&JSON.stringify(preview)===JSON.stringify(expected)?next:null;
+ });
+ core.claimPass=(season,n,id,foil,grade)=>core.claimPassBatch(season,[{n,id,foil,grade}]);
+ core.claimPassBatch=(season,rewards)=>publishReward(()=>{
   const p=st.passClaims[season];
-  if(!p||p.xp<n*100||p.taken.includes(n))return null;
-  const next={...st,rev:st.rev+1,passClaims:{...st.passClaims,[season]:{...p,taken:[...p.taken,n]}}};
-  if(id){
-   const a=st.attendance||{n:0,last:'',cards:{}},old=a.cards[id],order=['N','R','SR','SSR','UR'];
-   next.cards={...st.cards,[id]:(st.cards[id]||0)+1};
+  if(!p||!rewards.length)return null;
+  const taken=[...p.taken],next={...st,rev:st.rev+rewards.length,passClaims:{...st.passClaims,[season]:{...p,taken}}};
+  for(const {n,id,foil,grade} of rewards){
+   if(!Number.isInteger(n)||n<1||n>30||p.xp<n*100||taken.includes(n))return null;
+   taken.push(n);
+   if(!id)continue;
+   const a=next.attendance||{n:0,last:'',cards:{}},old=a.cards[id],order=['N','R','SR','SSR','UR'];
+   next.cards={...next.cards,[id]:(next.cards[id]||0)+1};
    next.attendance={...a,cards:{...a.cards,[id]:{grade:Math.max(grade,old?.grade||1),foil:order.indexOf(old?.foil)>order.indexOf(foil)?old.foil:foil}}};
   }
   return next;
@@ -5784,10 +5810,30 @@ function library(album){
  if(!album&&visible.length){layout.append(detail);select(visible.find(r=>r.id===focusCard)||visible[0])}
  return layout;
 }
+function batchControl(){
+ if(screen==='album')return window.stdDaily.albumButton(redraw);
+ const plan=collectionLab.levelPreview();
+ const b=btn('일괄 강화',async()=>{
+  if(!b.isConnected||!d.open||b.disabled)return;
+  const summary=plan.rows.length+'종 · '+plan.steps+'회 강화 · 카드 '+plan.total+'장 소모';
+  const lines=plan.rows.map(r=>r.name+'  Lv.'+r.from+' → '+r.to+' · '+r.cost+'장');
+  b.disabled=true;
+  try{
+   if(!await window.batchConfirm('일괄 강화',summary,lines,'레벨만 강화해요. 골드 소모 없음 · 취소 불가'))return;
+   if(!b.isConnected||!d.open)return;
+   if(!await collectionLab.upgradeAll(plan))throw Error();
+   notice=summary;redraw();
+   window.rewardShow({parts:['강화 '+plan.rows.length+'종','카드 −'+plan.total+'장'],tier:3,target:'레벨 ▲ ',count:plan.steps,summary});
+  }catch{notice='기록이 바뀌었거나 저장할 수 없어요. 다시 확인해 주세요.';redraw()}
+  finally{b.disabled=false}
+ });
+ b.disabled=!plan.steps;return b;
+}
 function mailbox(){
  const panel=el('section');panel.className='rewardMail';
- const trial=speedTrial(),c=collectionLab;
+ const trial=speedTrial(),c=collectionLab,offers=[];
  function offer(label,action,claim){
+  offers.push({label,claim});
   const row=el('div');row.append(el('span',label),btn(action,()=>{if(!row.isConnected)return;notice=claim();redraw();
    if(/지급|완료|시작/.test(notice))window.rewardShow?.({parts:[label.split(' · ')[0]],type:action==='체험 받기'?'permanent':'once',purchase:action==='체험 받기',target:label.includes('토큰')?'토큰 +':'보상 +',count:label.includes('토큰')?20:1})
   }));window.itemMark?.(row,action==='체험 받기'?'permanent':'once');panel.append(row);
@@ -5797,6 +5843,21 @@ function mailbox(){
  for(const p of c.catalog)if(p.mock&&p.id!=='starter'&&!c.state.owned[p.id])
   offer(p.name+' · '+p.desc,'체험 받기',()=>c.mockBuy(p.id)?p.name+' 받기 완료':'이미 받았어요');
  if(!panel.children.length)panel.append(el('h3','지금 받을 보상이 없어요'),el('p','새 보상이 도착하면 여기에 표시돼요.'));
+ if(offers.length){
+  const all=btn('모두 받기',async()=>{
+   if(!all.isConnected||all.disabled)return;
+   all.disabled=true;
+   try{
+    if(!await window.batchConfirm('우편함',offers.length+'개 모두 받기',offers.map(o=>o.label),
+      trial.available&&!speedOwned()?'3배속 체험 시간도 지금부터 시작돼요.':''))return;
+    if(!d.open||!all.isConnected)return;
+    const parts=offers.filter(o=>/지급|완료|시작/.test(o.claim())).map(o=>o.label.split(' · ')[0]);
+    notice=parts.length+'개 받았어요';redraw();
+    if(parts.length)window.rewardShow({parts,summary:notice,target:'우편 +',count:parts.length});
+   }finally{all.disabled=false}
+  });
+  all.className='batchAction';panel.prepend(all);
+ }
  panel.append(btn('상점 열기',()=>{d.close();$('shopOpen').click()}));
  return panel;
 }
@@ -5854,7 +5915,7 @@ if(screen==='shop'&&lastDraw.length){
   grid.append(faceFor(r,window.stdFoil.receiptGrade(receipt),!receipt.duplicate));
  }
  result.append(grid);
- const actions=el('div');actions.className='collectionActions';actions.append(btn('획득 카드 강화',()=>{screen='cards';cardFilter='recent';quote=null;notice='';redraw()}),btn('뽑기 종류 변경',()=>{lastDraw=[];quote=null;redraw()}));for(const count of [1,5,10]){const cost=collectionLab.slots[selected]?.cost*count;const again=btn(count+'회 다시 뽑기 · '+cost+' 토큰',()=>{if(!again.isConnected||!d.open)return;const fresh=collectionLab.quote(selected);const receipts=collectionLab.drawMany(fresh.id,count);if(!receipts){notice='토큰 부족 또는 조건 변경';redraw();return}lastDraw=receipts;notice='';redraw();d.querySelector('.collectionBody')?.scrollTo(0,0)});again.disabled=!Number.isFinite(cost)||collectionLab.state.tokens<cost;drawCost(again,count,cost);actions.append(again)}result.append(actions);d.append(result);
+ const actions=el('div');actions.className='collectionActions';actions.append(btn('획득 카드 강화',()=>{screen='cards';cardFilter='recent';quote=null;notice='';redraw()}),btn('모두 확인',()=>{lastDraw=[];quote=null;redraw()}));for(const count of [1,5,10]){const cost=collectionLab.slots[selected]?.cost*count;const again=btn(count+'회 다시 뽑기 · '+cost+' 토큰',()=>{if(!again.isConnected||!d.open)return;const fresh=collectionLab.quote(selected);const receipts=collectionLab.drawMany(fresh.id,count);if(!receipts){notice='토큰 부족 또는 조건 변경';redraw();return}lastDraw=receipts;notice='';redraw();d.querySelector('.collectionBody')?.scrollTo(0,0)});again.disabled=!Number.isFinite(cost)||collectionLab.state.tokens<cost;drawCost(again,count,cost);actions.append(again)}result.append(actions);d.append(result);
 }
 if(screen==='shop'&&!lastDraw.length){
  if(!quote)d.append(shelf());
@@ -5893,6 +5954,9 @@ const content=Array.from(d.children);
   }else{quote=null;d.close()}
  });x.className='collectionClose';x.setAttribute('aria-label','닫기');head.append(title);
  if(d.parentElement===document.body||quote||lastDraw.length)head.append(navNode);
+ if(screen==='cards'||screen==='album'){
+  const all=batchControl();all.className='batchAction';head.append(all);
+ }
  head.append(wallet,x);
  const mainBody=el('main');mainBody.className='collectionBody';mainBody.tabIndex=0;
  const foot=el('footer');foot.className='collectionFooter';const status=el('small',notice);status.setAttribute('role','status');
