@@ -104,11 +104,11 @@
     const fx=document.createElement('div');fx.className='stdGradeFx';fx.textContent='★'.repeat(g+1);
     const t=document.createElement('p');t.className='stdGradePerk';t.textContent=NAMES[g]+' 등급 달성 · '+PERKS[g];
     const okb=document.createElement('button');okb.type='button';okb.className='stdGradeGo';okb.textContent='확인';okb.onclick=()=>d.close();
-    d.append(fx,t,okb);try{navigator.vibrate?.(40)}catch{}
+    d.append(fx,t,okb);window.rewardShow?.({parts:[NAMES[g]],target:'영웅 ★',count:g+1,tier:3});try{navigator.vibrate?.(40)}catch{}
     d.addEventListener('close',()=>{try{redraw()}catch{}},{once:true});
    };
    const hint=document.createElement('small');hint.textContent='토큰은 솔로 전투 승리 12개 · 패배 5개를 받아요.';
-   d.append(big,perk,need,go,hint);
+   window.itemMark?.(big,'permanent');d.append(big,perk,need,go,hint);
   });
  }
 })();

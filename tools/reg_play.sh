@@ -46,12 +46,13 @@ for t in tools/test-*.cjs; do run "node/$(basename "$t" .cjs)" node "$t"; done
 for t in test_play_battle test_first_guide test_rewards test_simulate_growth; do run "py/$t" python3 "tools/$t.py"; done
 
 # 2) 브라우저 테스트 (로컬 서버의 /play/)
+run browser/ui_audit python3 tools/ui_audit.py "$URL" "$LOG/ui-audit"
 run browser/test_guide15_reload python3 tools/test_guide15.py "$URL" --reload
 for t in test_save_recovery test_exchange_goal test_exchange_recipes test_guide15 test_royal_preview test_guardian_ui \
   play_ui_smoke test_play_dialogs test_strategy test_contacts test_terrain test_first_strategy test_orchard test_spares \
   test_second_cook test_opening_trade test_battle_css test_load_recovery test_storage_quota test_save_exit \
   test_background_save test_summon_compare test_merge_targets test_guardian_upgrade test_food_shots test_slot_faces \
-  test_impact_settings test_highlights test_retry_lead test_unit_lock test_restaurant test_shop_layout test_theme_maps \
+  test_impact_settings test_highlights test_retry_lead test_unit_lock test_restaurant test_shop_selection test_shop_layout test_theme_maps \
   test_ai_duel test_duel_recap test_control_side test_resume test_battle_reload test_checkpoint_edges test_fx_catalog \
   test_joker_catalog test_joker_refresh test_raw_runtime test_damage_targets test_motion_bank test_motion_faults \
   test_raw_delivery test_pantry_battle test_pantry_icons test_pantry_swaps test_pantry_goals; do

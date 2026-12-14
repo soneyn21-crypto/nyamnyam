@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             print(w,guardian,flush=True)
             if len(sys.argv)>2 and i==2:p.screenshot(path=Path(sys.argv[2])/f'targets-{w}.png')
             # A reward/joker window may follow a first summon; the receipt still names the summon.
-            assert p.evaluate('/(신수|수호신) 소환/.test($("cookreceipt").textContent)'),p.evaluate('[$("cookreceipt").textContent,modal&&$("battleDialogTitle").innerText]')
+            assert p.evaluate('/상위 요리몬 소환/.test($("cookreceipt").textContent)'),p.evaluate('[$("cookreceipt").textContent,modal&&$("battleDialogTitle").innerText]')
             p.evaluate('if(modal)close()')
     p.evaluate('setAutoMerge(true)')
     assert not errors,errors
