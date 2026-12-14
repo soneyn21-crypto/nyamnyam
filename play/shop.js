@@ -307,13 +307,13 @@
   el('buySheet').addEventListener('cancel',()=>{pending=null});
   el('cancelBuy').onclick=cancelPurchase;
   el('store').addEventListener('close',()=>{if(!el('store').open){endPreview();cancelPurchase();if(detail.open)detail.close();if(demo.open)demo.close()}});
-  el('shopOpen').onclick=()=>{if(el('store').open)return;cancelPurchase();renderShop();status('골드는 전투·미션으로 모아요 · 가방에서 자동 사용을 바꿔요.');el('store').showModal()};
+  el('shopOpen').onclick=()=>{if(el('store').open)return;cancelPurchase();section='featured';renderShop();status('골드는 전투·미션으로 모아요 · 가방에서 자동 사용을 바꿔요.');el('store').showModal()};
   for(const key of ['gold','cash'])el(key+'Tab').onclick=()=>{if(pending)return;endPreview();search.value='';category.value='all';wishesOnly=false;tab=key;renderShop();status('같은 종류의 외형은 하나만 장착됩니다.')};
   el('topUp').onclick=()=>{if(!el('store').open||pending)return;credits[tab]+=500;renderShop();status(money(500,tab)+' 무료 지급 완료.')};
 
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
-  const SECTIONS=[['featured','추천'],['bundle','패키지'],['money','재화'],['utility','아이템'],['skin','스킨'],['free','무료'],['pass','패스']];
+  const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['utility','소비'],['skin','장비'],['money','재화'],['free','무료']];
   const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','i-formation','t-wok','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
@@ -328,6 +328,10 @@
   wallet.after(findBtn);
   const bagBtn=document.createElement('button');
   bagBtn.id='shopBag';bagBtn.type='button';bagBtn.textContent='가방';bagBtn.className='openBag';wallet.after(bagBtn);
+  const passBtn=document.createElement('button');
+  passBtn.type='button';passBtn.dataset.section='pass';passBtn.textContent='패스';
+  passBtn.onclick=()=>{if(!pending){endPreview();window.openPass()}};
+  bagBtn.after(passBtn);
   bagBtn.onclick=()=>{
    if(pending)return;
    const d=document.createElement('dialog');d.className='inventory';d.setAttribute('aria-label','가방');
@@ -371,13 +375,29 @@
   for(const n of [store.querySelector(':scope>small'),store.querySelector('.balances'),store.querySelector('.shopTabs'),el('wearing'),filters,el('topUp')])if(n)n.hidden=true;
   const body=document.createElement('div');body.className='stdBody';
   const nav=document.createElement('nav');nav.className='stdTabs';nav.setAttribute('aria-label','상점 분류');
-  for(const [key,name] of SECTIONS){const b=document.createElement('button');b.type='button';b.dataset.section=key;b.textContent=name;b.onclick=()=>{if(pending)return;endPreview();if(key==='pass')return window.openPass();section=key;renderShop();el('shelf').scrollTop=0};nav.append(b)}
+  function switchSection(key){
+    if(pending)return;
+    endPreview();
+    if(key==='draw'||section==='draw'){
+      filters.hidden=true;search.value='';category.value='all';wishesOnly=false;
+    }
+    section=key;renderShop();el('shelf').scrollTop=0;
+  }
+  for(const [key,name] of SECTIONS){
+    const b=document.createElement('button');b.type='button';b.dataset.section=key;b.textContent=name;
+    b.onclick=()=>switchSection(key);nav.append(b);
+  }
+  window.openPackShop=()=>{
+    if(pending)return;
+    if(!store.open)el('shopOpen').click();
+    switchSection('draw');
+  };
   el('shelf').before(body);body.append(nav,el('shelf'));
   const sides=document.createElement('div');sides.className='stdSides';sides.setAttribute('role','group');sides.setAttribute('aria-label','상점 종류');
   for(const [k,n,sub] of [['gold','골드 상점',''],['cash','다이아 상점','']]){const b=document.createElement('button');b.type='button';b.dataset.side=k;b.innerHTML='<b>'+n+'</b>';b.onclick=()=>{if(pending)return;endPreview();side=k;section='featured';renderShop();el('shelf').scrollTop=0};sides.append(b)}
   body.before(sides);sides.hidden=true;
   head.after(filters);
-  store.addEventListener('close',()=>{if(!store.open){filters.hidden=true;search.value='';category.value='all';wishesOnly=false}});
+  store.addEventListener('close',()=>{if(!store.open){window.packShelfView?.detach();filters.hidden=true;search.value='';category.value='all';wishesOnly=false}});
   el('shopStatus').classList.add('stdNote');
   function sectionOf(item){
     if(item.section)return {charge:'money',item:'utility'}[item.section]||item.section;
@@ -592,12 +612,18 @@
     for(const b of sides.children)b.setAttribute('aria-pressed',String(b.dataset.side===side));store.dataset.side=side;
     for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.section===section));
     const shelf=el('shelf');shelf.replaceChildren();
+    store.dataset.shopView=section;
+    if(section==='draw'){
+      window.packShelfView.mount(body);
+      return;
+    }
+    window.packShelfView?.detach();
     const all=allNow();
     const q=search.value.trim().toLocaleLowerCase();
     let list=section==='featured'?HOT.map(id=>all.find(x=>x.id===id)).filter(Boolean):all.filter(x=>sectionOf(x)===section);
     if(section==='skin'){
       const kindOf=x=>x.kind||(x.group==='cards'?'cards':x.group==='tool'?'tool':x.group==='field'?'map':x.soon?'soon':'etc');
-      const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','스킨 종류');
+      const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','장비·스킨 종류');
       for(const [k,n] of [['all','전체'],['unit','요리몬'],['map','맵'],['dmg','데미지'],['cards','재료 카드'],['tool','조리 도구'],['soon','출시 예정']]){
         const c=document.createElement('button');c.type='button';c.textContent=n;c.setAttribute('aria-pressed',String(skinKind===k));
         c.onclick=()=>{if(pending)return;endPreview();skinKind=k;renderShop();el('shelf').scrollTop=0};chips.append(c);
