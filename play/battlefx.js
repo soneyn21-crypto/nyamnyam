@@ -325,7 +325,7 @@
  // A single victim gets one contact. Nearby copies of a silhouette coalesce;
  // an unrelated victim can still show a different skill. Scan <= MAX, not enemies.
  // Optional Arena sheets. Decode once, retain the original strip on errors.
- const atlas=new Map(),slots=['slash','fire','lightning','ice','earth','water','holy','magic'];
+ const atlas=new Map(),slots=['slash','fire','fire2','lightning','ice','earth','water','holy','magic'];
  const sheetSlot={'hit-fire':'fire','hit-ice':'ice','hit-earth':'earth','hit-lightning':'lightning',
   'water-hit':'water','water-skill':'water','grape-hit':'magic','grape-skill':'magic','hit-holy':'holy','hit-space':'magic'};
  for(const key of slots){
@@ -335,9 +335,11 @@
   }).catch(()=>{});
  }
  function slot(fx,skill,name){
+  // A fire basic uses the small explosion even on a melee actor.
+  if(skill==='area'||skill==='burn')return 'fire';
+  if(fx.element==='fire')return skill?'fire':'fire2';
+  if(['sword','claw','twin','spear','fist','blunt','charge'].includes(fx.kind))return 'slash';
   if(skill==='chain')return 'lightning';
-  if(skill==='burn')return 'fire';
-  if(!skill&&['sword','claw','twin'].includes(fx.kind))return 'slash';
   if(fx.kind==='breath')return fx.element;
   return sheetSlot[name]||fx.element;
  }
@@ -654,7 +656,9 @@
  const clamp=t=>Math.max(0,Math.min(1,t)),out=t=>1-(1-clamp(t))**3;
  let owner,raf=0,hero,W,H;
  function stamp(name,x,y,w,h,alpha=1,rot=0,t=0,glow=false){
-  const grid=name.startsWith('sheet-')&&fx.atlas.get(fx.sheetSlot[name.slice(6)]);
+  const key=name==='sk-area'||name==='sheet-manual-aoe'?'fire':
+   name==='vfx-slash'?'slash':fx.sheetSlot[name.slice(6)];
+  const grid=key&&fx.atlas.get(key);
   if(grid&&alpha>0&&w>0&&h>0){
    const k=Math.min(7,Math.floor(clamp(t)*8)),d=grid.naturalHeight/2;
    ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=clamp(alpha);
@@ -695,7 +699,7 @@
    }else if(fire){
     const f=clamp(t*2.3-(j%3)*.105);
     stamp('wp-cannon',x+H*.56*(1-f),y-H*(1-f),H*.47,H*.21,alpha,2.08);
-    stamp('sk-area',x,y,H*.37*f,H*.46*f,alpha*f*.7);
+    stamp('sk-area',x,y,H*.52*f,H*.52*f,alpha*f,0,clamp((t-(j%3)*.045)*1.14));
    }else{
     const p=clamp(t*2.5-(j%3)*.12);
     stamp('sk-chain',x,y*.5,W*1.2/n,y*1.3,alpha*p);
@@ -713,16 +717,17 @@
   switch(a.kind){
    case 'world':storm(c,t,alpha);return;
    case 'strike':
+    if(c.contact)stamp(c.contact,x,y,w*1.85,h*1.85,alpha,0,t);
     stamp('sk-boss',x+(1-p)*w,y-(1-p)*h,w*1.48,h*1.55,alpha);
     stamp(slash,x,y,w*1.24*p,h*1.24*p,alpha,t*.6,t,true);
     break;
    case 'ring':
     stamp('hit-shock',x,y,w*2.24*p,h*2.45*p,alpha);
-    stamp(core,x,y,w*p,h*p,alpha,0,t);break;
+    stamp(fx.atlas.has('fire')?'sk-area':core,x,y,w*2*p,h*2*p,alpha,0,t);break;
    case 'blast':{
     stamp('sheet-hit-earth',x,y,5*w,5*h,alpha,0,t*.83);
     stamp('sheet-manual-aoe',x,y,5.1*w,5.1*h,alpha*.73,0,t);
-    stamp(core,x,y-h*.48*p,w*1.68*p,h*1.76*p,alpha*.88,0,t);
+    if(core!=='sk-area'||!fx.atlas.has('fire'))stamp(core,x,y-h*.48*p,w*1.68*p,h*1.76*p,alpha*.88,0,t);
     stamp('sl-smash-gold',x,y-h*.26,w*2.3*p,h*1.45*p,alpha*.62,0,0,true);
     const n=dense?5:11;
     for(let j=0;j<n;j++){
@@ -768,7 +773,7 @@
   if(owner!==player||!playing||ended||document.hidden||!impactPrefs.sprites||
     (globalThis.stdTurn?.on()&&stdTurn.phase==='prep')){clear();return}
   if(paused||modal){raf=requestAnimationFrame(paint);return}
-  ctx.clearRect(0,0,W,H);
+  ctx.clearRect(0,0,W,H);canvas.style.mixBlendMode='normal';
   for(const c of casts){
    const t=c.area.kind==='zone'?(player.time-c.time)/2:(now-c.start)/c.ms;
    if(t>=1||t<-.1){casts.delete(c);continue}
@@ -807,7 +812,9 @@
   }
   if(world)cutin(u);
   const points=world?victims.slice(0,dense?16:80).map(e=>pos(e.d)):[];
-  casts.add({area,dense,points,element:area.element,time:player.time,start:performance.now(),ms:world?470:300});
+  const key=fx.slot(unitFx.profile(u.id,u.grade),'strike','');
+  const contact=area.element==='fire'||key==='fire'?'sk-area':key==='slash'?'vfx-slash':null;
+  casts.add({area,dense,points,contact,element:area.element,time:player.time,start:performance.now(),ms:world?470:300});
   if(!raf)raf=requestAnimationFrame(paint);
  }
  const previous=fx.clear;

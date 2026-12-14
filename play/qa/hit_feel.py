@@ -59,6 +59,24 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     types=setup()
     assert sum(t['count'] for t in types.values())==286*9
     assert len(types)==16
+    p.wait_for_function("['slash','fire','fire2'].every(k=>stdBattleFx.atlas.has(k))")
+    p.evaluate("""()=>{
+      const fx=stdBattleFx;
+      for(const [kind,element,skill,key] of [
+        ['sword','earth','','slash'],['sword','earth','burst','slash'],
+        ['breath','fire','','fire2'],['breath','fire','burn','fire'],
+        ['sword','earth','area','fire'],['magic','ice','','ice']]){
+        const model={kind,element};
+        if(fx.slot(model,skill,'')!==key)throw Error('slot '+key);
+      }
+      for(const [id,g,skill,key] of [['ex01',3,'','slash'],['ex01',3,'burst','slash'],
+        ['gDragon',4,'','fire2'],['gDragon',4,'burn','fire'],['ex01',3,'area','fire']]){
+        const {i,u,e}=equip(id,g);fx.impact(i,u,e,skill);
+        const node=document.querySelector('[data-art="vfx-'+key+'"]');
+        const keys=node?.querySelector('span span').getAnimations()[0].effect.getKeyframes();
+        if(node?.style.mixBlendMode!=='screen'||new Set(keys.map(k=>k.transform)).size!==8)throw Error('real grid '+key);
+      }
+    }""")
     print(types,flush=True)
     p.wait_for_timeout(600)
     results=p.evaluate("""()=>{
@@ -147,21 +165,21 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
             if j+1<len(frames):
                 print('duration',frames[j+1][0]-stamp,file=f)
     run(['ffmpeg','-v','error','-y','-f','concat','-i',tmp+'/input.txt','-vf','fps=30','-pix_fmt','yuv420p','-crf','17','-movflags','+faststart',str(dest/'hit-feel.mp4')],check=True)
-    # Test all eight optional slots without deploying temporary art.
+    # Test all slots without deploying temporary art.
     blob=BytesIO()
     Image.new('RGB',(128,64)).save(blob,'WEBP')
     p.route('**/art/fx/vfx-*.webp',lambda r:r.fulfill(body=blob.getvalue(),content_type='image/webp'))
     setup()
-    p.wait_for_function('stdBattleFx.atlas.size===8')
+    p.wait_for_function('stdBattleFx.atlas.size===stdBattleFx.slots.length')
     p.evaluate("""()=>{
-      const {u,i,e}=equip('gDragon',7);
+      const {u,i,e}=equip('gJelly',7);
       stdBattleFx.impact(i,u,e,'chain');
       const el=document.querySelector('[data-art="vfx-lightning"]');
       const keys=el?.querySelector('span span').getAnimations()[0].effect.getKeyframes();
       if(el?.style.mixBlendMode!=='screen'||new Set(keys.map(k=>k.transform)).size!==8)throw Error('grid');
       for(const key of stdBattleFx.slots){
         const fx={kind:key==='slash'?'sword':'magic',element:key};
-        if(stdBattleFx.slot(fx,'','')!==key)throw Error('slot '+key);
+        if(stdBattleFx.slot(fx,key==='fire'?'burn':'','')!==key)throw Error('slot '+key);
       }
     }""")
     assert not errors,errors
