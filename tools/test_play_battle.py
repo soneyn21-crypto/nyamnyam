@@ -31,14 +31,27 @@ def test_play_battle():
           localStorage.setItem('nyam.speedTrial.v1','1');
           check(!speedTrialActive()&&speedTrial().available,'legacy grant');
           beginGame('solo');
-          $('speed').click();
-          check(speed===2,'free 2x');
-          $('speed').click();
-          check(modal&&!battleClockActive()&&$('dialog').textContent.includes('7,900원'),'trial dialog');
           const btn=t=>[...$('dialog').querySelectorAll('button')].find(b=>b.textContent.includes(t));
-          check(btn('영구 구매'),'buy button');
-          btn('1배속으로').click();
-          check(speed===1&&!speedTrialActive(),'free 1x without trial');
+          // 결제 연동 여부에 따른 노출만 검증한다. 구매는 실행하지 않는다.
+          const billing=window.NYAM_BILLING_READY;
+          try {
+            for(const ready of [false,true]){
+              window.NYAM_BILLING_READY=ready;
+              $('speed').click();
+              check(speed===2,'free 2x');
+              $('speed').click();
+              check(modal&&!battleClockActive()&&$('dialog').textContent.includes('7,900원'),'trial dialog');
+              const buy=btn('영구 구매'),trial=btn('무료 체험');
+              check(trial&&!trial.disabled,'free trial available');
+              if(ready)check(buy&&!buy.disabled&&buy.textContent.includes('7,900원'),'permanent pass when billing ready');
+              else check(!buy,'no purchase before billing');
+              btn('1배속으로').click();
+              check(speed===1&&!speedTrialActive(),'free 1x without trial');
+            }
+          } finally {
+            if(billing===undefined)delete window.NYAM_BILLING_READY;
+            else window.NYAM_BILLING_READY=billing;
+          }
           $('speed').click();$('speed').click();
           btn('무료 체험').click();
           check(speed===3&&speedTrialActive(),'activated');
