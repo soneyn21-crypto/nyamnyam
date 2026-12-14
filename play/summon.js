@@ -226,7 +226,13 @@ window.summonCine=(()=>{
  }
  function reveal(sprite,id,grade,duration){
   if(!sprite||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  if(grade>=POSE_ART[id]||sprite.classList.contains('guardianActor'))
+  if(grade>=POSE_ART[id])return strike(sprite,1,-.24,id,grade,duration);
+  const fx=globalThis.unitFx?.profile(id,grade);
+  if(fx&&!['twin','sword','spear'].includes(fx.kind)){
+   unitFx.accent(sprite.parentElement,fx,duration,grade);
+   return strike(sprite,1,-.24,id,grade,duration);
+  }
+  if(sprite.classList.contains('guardianActor'))
    return strike(sprite,1,-.24,id,grade,duration);
   if(sprite.classList.contains('evoActor'))return swing(sprite,duration);
  }
@@ -306,6 +312,13 @@ window.summonCine=(()=>{
   const duration=short?800:3000,kind=theme(id,grade);
   const scene=document.createElement('div');
   scene.className='summonScene '+kind;
+  const fx=globalThis.unitFx?.profile(id,grade);
+  if(fx){
+   scene.style.setProperty('--light',fx.edge);
+   scene.style.setProperty('--tone',fx.base);
+   scene.style.setProperty('--dark',fx.kind==='breath'?'#1f0b15':'#211523');
+   scene.style.setProperty('--wing','url(art/fx/kn/smoke-08.webp)');
+  }
   scene.setAttribute('role','status');
   scene.innerHTML=`<div class="scWorld">
     <div class="scHalo"><canvas width="600" height="600"></canvas></div>
@@ -374,7 +387,7 @@ window.summonCine=(()=>{
    reveal(hero.firstElementChild,id,grade,short?260:640);
   });
   at(short?194:1245,()=>{
-   globalThis.combatAudio?.play('sword-slice-heavy',grade);
+   globalThis.combatAudio?.play('hit',grade,combatAudio.profile({id,grade}),'',true);
    if(impactPrefs.camera)animate(world,[{translate:'0 0'},{translate:'-5px 2px'},{translate:'4px -2px'},{translate:'-2px 1px'},{translate:'0 0'}],145);
    if(impactPrefs.flash)animate(get('.scFloor'),[{opacity:1,scale:'1.45'},{opacity:.65,scale:'1'}],250);
    if(impactPrefs.arrivalHaptic&&navigator.userActivation?.hasBeenActive)navigator.vibrate?.(45);

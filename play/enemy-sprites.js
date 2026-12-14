@@ -194,8 +194,8 @@ function paintEnemyMotion(s,fraction){
 
 // Dense waves share one canvas. Bosses retain the full DOM animation and hit cues.
 const crowdLayer=document.createElement('canvas'),crowdArt=new Map(),crowdPool=[];
-crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-const crowdContext=crowdLayer.getContext('2d',{desynchronized:true});
+crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;contain:strict;will-change:transform';
+const crowdContext=crowdLayer.getContext('2d',{desynchronized:true,willReadFrequently:true});
 const thumbnails=new WeakMap();
 function crowdTile(img){
  if(!thumbnails.has(img)){
@@ -258,14 +258,20 @@ function batchEnemies(list){
   if(slot.enemy!==e){
    slot.enemy=e;slot.uid=e.uid;slot.to=e.d;slot.time=null;
    slot.point=enemyPoints.get(e)||[0,0,24];enemyPoints.set(e,slot.point);
-   slot.hp=e.hp/e.max;slot.until=e.hp<e.max?player.time+.5:0;
+   // Removing an earlier enemy shifts the pool. Keep the last health
+   // sample on the enemy's render point so surviving AoE hits still flash.
+   slot.flash=false;slot.hp=slot.point.lastHP??1;slot.until=slot.point.barUntil??0;
   }
-  if(e.hp/e.max<slot.hp)slot.until=player.time+1;
+  if(e.hp/e.max<slot.hp){
+   slot.until=player.time+1;
+   slot.flash=impactPrefs.flash&&!stillEnemies?.matches;
+  }
   if(slot.time!==player.time){
    slot.from=slot.to;slot.to=e.d;slot.time=player.time;
   }
   slot.gait=gaitTable[e.type]?.[0]||'beast';
-  slot.img=img;slot.hp=e.hp/e.max;slot.child=e.type==='child';slot.fast=id==='fast';
+  slot.point.barUntil=slot.until;slot.point.lastHP=e.hp/e.max;
+  slot.img=img;slot.hp=slot.point.lastHP;slot.child=e.type==='child';slot.fast=id==='fast';
  }
  for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=null;
  return remaining;
@@ -289,7 +295,15 @@ function paintCrowd(fraction){
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
   const clip=bank?.[n.gait]?.[n.uid&1];
   const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;
-  c.drawImage(sizedTile(art,side,n.child),px-(side>>1),py-(side>>1)-lift);
+  const tile=sizedTile(art,side,n.child);
+  if(n.flash&&!tile.flash){
+   const lit=tile.flash=document.createElement('canvas');
+   lit.width=lit.height=side;
+   const ctx=lit.getContext('2d');ctx.drawImage(tile,0,0);
+   ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,side,side);
+  }
+  c.drawImage(n.flash?tile.flash:tile,px-(side>>1),py-(side>>1)-lift);
+  n.flash=false;
   n.point[0]=px;n.point[1]=py-lift;n.point[2]=side;
   n.left=px-8;n.top=py-(side>>1)-lift;
  }
@@ -304,11 +318,11 @@ function paintCrowd(fraction){
 }
 // Rasterize only when a slot receives a new amount. Text on the live canvas can
 // force a style/layout flush on every interpolated frame.
-const crowdNumbers=Array.from({length:3},()=>({until:0}));
-function crowdDamage(hits){
+const crowdNumbers=Array.from({length:12},()=>({until:0}));
+function crowdDamage(hits,group=false){
  const now=performance.now();
  for(const q of hits){
-  const n=crowdNumbers.find(n=>n.until<=now);
+  const n=crowdNumbers.find((n,i)=>(group||i<3)&&n.until<=now);
   if(!n)break;
   if(!(q.loss>0))continue;
   if(!n.tile){
@@ -318,7 +332,7 @@ function crowdDamage(hits){
    ctx.font='bold 14px sans-serif';ctx.textAlign='center';
    ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#421729';
   }
-  n.until=now+340;n.x=q.x;n.y=q.y;n.point=enemyPoints.get(q.enemy);
+  n.until=now+750;n.x=q.x;n.y=q.y;n.point=enemyPoints.get(q.enemy);
   const rows=q.lines?.length?q.lines:[q];
   n.count=Math.min(3,rows.length);
   n.ctx.clearRect(0,0,96,72);
@@ -337,7 +351,8 @@ function paintCrowdNumbers(c,w,h){
  for(const n of crowdNumbers){
   if(n.until<=now)continue;
   const x=Math.max(0,Math.min(w-96,(n.point?.[0]??n.x*w/100)-48));
-  const y=Math.max(0,(n.point?.[1]??n.y*h/100)-43-21*(n.count-1)+(n.until-now)*.04);
+  const anchor=n.point?.[1]??n.y*h/100;
+  const y=Math.max(0,anchor+(anchor<21*n.count+34?32:-21*n.count-12)-(750-n.until+now)*.03125);
   c.drawImage(n.tile,0,0,96,n.count*21+3,Math.round(x),Math.round(y),96,n.count*21+3);
  }
 }

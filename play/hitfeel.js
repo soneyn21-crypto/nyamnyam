@@ -1,105 +1,170 @@
-// 2026-12-13 대표: "요리몬이 몬스터 잡을 때 타격감이 너무 없어" — 기존 확정 연출(번쩍임·포즈·피해 숫자)은 그대로 두고 그 위에 얹는 층.
-// 맞을 때: 흰 섬광과 밀림 + 불꽃 / 죽을 때: 터지며 날아감 + 파편 + 소리(5연속부터 충격음 강조) + 진동 / 연속 처치 숫자 / 보스 처치: 화면 번쩍 + 크게 흔들림
-(function(){
- if(typeof dealDamage!=='function'||window.stdHitFeel)return;
- const st=document.createElement('style');st.textContent=`
-#field .hfLayer{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden;border-radius:inherit}
-.hfSpark{position:absolute;width:var(--s,26px);height:var(--s,26px);translate:-50% -50%;background:
- radial-gradient(circle,#fff 0 18%,rgba(255,236,150,.95) 19% 34%,transparent 36%),
- conic-gradient(from 0deg,transparent 0 6%,#ffe27a 7% 10%,transparent 11% 23%,#fff 24% 27%,transparent 28% 40%,#ffb347 41% 44%,transparent 45% 57%,#fff 58% 61%,transparent 62% 74%,#ffe27a 75% 78%,transparent 79% 91%,#fff 92% 95%,transparent 96%);
- border-radius:50%;mix-blend-mode:screen;animation:hfSpark .17s ease-out forwards}
-@keyframes hfSpark{0%{scale:.3;opacity:1;rotate:0deg}60%{opacity:1}100%{scale:1.35;opacity:0;rotate:28deg}}
-.hfGhost{position:absolute;translate:-50% -50%;animation:hfGhost .36s cubic-bezier(.2,.7,.3,1) forwards;filter:brightness(2.2) saturate(.6)}
-.hfGhost .hp,.hfGhost .enemyBossTag{display:none!important}
-#field .hfGhost.hfCorpse{animation:hfCorpse 2.4s linear forwards;filter:none;z-index:0}
-#field .hfCorpse .hp{display:none!important}
-@keyframes hfCorpse{0%{translate:-50% -50%;filter:brightness(3) saturate(0);opacity:1;rotate:0deg}5%{translate:calc(-50% + var(--dx)*.6) calc(-50% - 10px);filter:brightness(2.2) saturate(.3)}11%{translate:calc(-50% + var(--dx)) -50%;filter:brightness(1.2) saturate(.6);rotate:var(--rot);scale:1.04 .92}18%{filter:brightness(.85) saturate(.55);scale:1 .95;opacity:1}50%{opacity:1}100%{translate:calc(-50% + var(--dx)) -48%;rotate:var(--rot);scale:1 .9;filter:brightness(.7) saturate(.4);opacity:0}}
-@keyframes hfGhost{0%{scale:1.25;opacity:1}35%{filter:brightness(1.5)}100%{translate:calc(-50% + var(--dx)) calc(-50% + var(--dy));scale:.35;rotate:var(--rot);opacity:0}}
-.hfRing{position:absolute;width:var(--s,44px);height:var(--s,44px);translate:-50% -50%;border-radius:50%;border:3px solid #fff3b0;box-shadow:0 0 10px #ffd54a,inset 0 0 8px #ffd54a;animation:hfRing .3s ease-out forwards}
-@keyframes hfRing{0%{scale:.2;opacity:1}100%{scale:1.5;opacity:0;border-width:1px}}
-.hfBit{position:absolute;width:7px;height:7px;border-radius:2px;translate:-50% -50%;background:var(--c,#ffe27a);animation:hfBit .42s cubic-bezier(.15,.6,.4,1) forwards}
-@keyframes hfBit{0%{opacity:1;scale:1.2}100%{translate:calc(-50% + var(--dx)) calc(-50% + var(--dy));opacity:0;scale:.3;rotate:200deg}}
-.hfCombo{position:absolute;right:8px;top:8px;font:900 clamp(18px,6dvh,30px) Kitchen,sans-serif;color:#fff;-webkit-text-stroke:1.5px #7a2d12;paint-order:stroke fill;text-shadow:0 2px 0 #7a2d12,0 0 12px #ffb347;white-space:nowrap;transform-origin:100% 0}
-.hfCombo small{font-size:.55em;margin-left:3px;color:#ffe27a}
-.hfCombo.pop{animation:hfCombo .22s cubic-bezier(.2,1.8,.4,1)}
-@keyframes hfCombo{0%{scale:1.6}100%{scale:1}}
-.hfCombo.out{transition:opacity .35s;opacity:0}
-.hfFlash{position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,.95),rgba(255,220,120,.5) 35%,transparent 70%);animation:hfFlash .45s ease-out forwards}
-@keyframes hfFlash{0%{opacity:1}100%{opacity:0}}`;
- document.head.append(st);
- const reduced=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch{return false}};
- let layer=null,live=0,lastHit=new WeakMap(),lastVib=0,combo=0,comboAt=0,comboEl=null,comboTimer=0;
- const L=()=>{const f=document.getElementById('field');if(!f)return null;if(!layer||layer.parentNode!==f){layer=document.createElement('div');layer.className='hfLayer';layer.setAttribute('aria-hidden','true');f.append(layer);comboEl=null}return layer};
- const put=(cls,x,y,ms,vars)=>{const l=L();if(!l||live>46)return null;const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';if(vars)for(const k in vars)d.style.setProperty(k,vars[k]);l.append(d);live++;setTimeout(()=>{d.remove();live--},ms);return d};
- // Both layers fill the field. Reuse the interpolated pose, avoiding a
- // synchronous layout after each damage flash in a multi-target attack.
- const hitPoint=n=>{
-  if(typeof laneWidth!=='undefined'&&laneWidth&&laneHeight&&Number.isFinite(n.screenX)){
-   const size=Math.max(10,Math.min(32,.13*Math.min(laneWidth,laneHeight)));
-   return [n.screenX,n.screenY,size,laneWidth,laneHeight];
+// Collect confirmed deaths once per simulation tick. The pool, combo window
+// and presentation clock belong to the view, never to saves or reward RNG.
+(()=>{
+ if(window.stdHitFeel)return;
+ const bodies=Array.from({length:48},()=>({end:0}));
+ const pieces=Array.from({length:96},()=>({end:0}));
+ const images=new Map(),white=new WeakMap(),recent=[];
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+ canvas.className='killLayer';canvas.setAttribute('aria-hidden','true');
+ const badge=document.createElement('b'),meter=document.createElement('div');
+ badge.className='killBurst';meter.className='killMeter';
+ meter.innerHTML='<i></i><span></span>';
+ let owner,raf=0,tier=0,lastSound=-Infinity,lastStop=-Infinity,lastShake=-Infinity,slowUntil=0,hide,combo=0;
+ const random=(lo,hi)=>lo+Math.random()*(hi-lo);
+ const src=(type,stage)=>type==='boss'?'boss-'+(368+stage):'enemy-'+(type==='child'?'split':type);
+ function image(key){
+  if(!images.has(key)){
+   const img=new Image();img.src='art/'+key+'.webp';images.set(key,img);
   }
-  return at(n.el);
- };
- const at=el=>{const l=L();if(!l||!el?.isConnected)return null;const a=el.getBoundingClientRect(),b=l.getBoundingClientRect();return [a.left+a.width/2-b.left,a.top+a.height/2-b.top,a.width,b.width,b.height]};
- function pop(boss){
-  window.combatAudio?.play(boss?'death':'fall',boss?8:2,{combo});
+  return images.get(key);
  }
- function showCombo(){
-  const l=L();if(!l)return;if(!comboEl||!comboEl.isConnected){comboEl=document.createElement('div');comboEl.className='hfCombo';l.append(comboEl)}
-  comboEl.innerHTML=combo+'<small>연속!</small>';comboEl.classList.remove('out','pop');void comboEl.offsetWidth;comboEl.classList.add('pop');
-  clearTimeout(comboTimer);comboTimer=setTimeout(()=>{comboEl?.classList.add('out');combo=0},1500);
- }
- function onHit(e,dead){
-  let n;try{n=mobNodes.get(e)}catch{return}
-  if(!n||!n.el?.isConnected||globalThis.motionBank?.visible===false)return;
-  const now=performance.now(),boss=e.type==='boss';
-  if(!dead){
-   if(now-(lastHit.get(e)||0)<110)return;lastHit.set(e,now);
-   flashEnemy(n,e,boss);
-   if(live<14){const p=hitPoint(n);if(p)put('hfSpark',p[0]+(Math.random()-.5)*p[2]*.4,p[1]+(Math.random()-.5)*p[2]*.4,180,{'--s':Math.max(18,p[2]*(boss?1.1:.9))+'px'})}
-   return;
+ function silhouette(img){
+  if(!white.has(img)){
+   const tile=document.createElement('canvas');tile.width=tile.height=96;
+   const c=tile.getContext('2d');c.drawImage(img,0,0,96,96);
+   c.globalCompositeOperation='source-in';c.fillStyle='white';c.fillRect(0,0,96,96);
+   white.set(img,tile);
   }
-  const p=hitPoint(n);if(!p)return;const [x,y,w,W,H]=p;
-  let dx=x-W/2,dy=y-H/2;const len=Math.hypot(dx,dy)||1;dx=dx/len;dy=dy/len;const far=boss?70:38+Math.random()*18;
-  const l=L();
-  // 메이플식: 하얗게 번쩍 → 살짝 튕겨 밀림 → 그 자리에 쓰러져 2~3초에 걸쳐 서서히 사라짐
-  if(l&&live<40){
-   const g=n.el.cloneNode(true),fall=typeof enemyReaction==='function'&&enemyReaction(n,true);
-   g.className=n.el.className+' hfGhost hfCorpse';g.removeAttribute('aria-label');
-   g.style.left=x+'px';g.style.top=y+'px';g.style.translate='-50% -50%';
-   const ms=fall?(boss?680:420):(boss?3000:2400);
-   g.style.animationDuration=ms+'ms';g.style.position='absolute';g.style.pointerEvents='none';
-   if(fall){
-    g.style.animation='none';g.firstElementChild.style.filter='';
-    g.firstElementChild.animate(fall,{duration:ms,fill:'forwards'});
-   }else{
-    const side=dx<0?-1:1;
-    g.style.setProperty('--dx',side*(boss?16:10)+'px');g.style.setProperty('--rot',side*(boss?10:16)+'deg');
+  return white.get(img);
+ }
+ function reset(s){
+  owner=s;slowUntil=tier=combo=0;lastSound=lastStop=-Infinity;recent.length=0;
+  for(const pool of [bodies,pieces])for(const v of pool)v.end=0;
+  clearTimeout(hide);badge.remove();canvas.remove();meter.remove();
+  if(raf)cancelAnimationFrame(raf);raf=0;
+ }
+ function counters(s){
+  if(s!==owner){
+   reset(s);
+   for(const type of ['normal','armor','split','fast','boss'])image(src(type,s.stageNo));
+  }
+  const left=s.enemies.length+(s.packQueue?.length||0);
+  if(!s.kills&&!left){meter.remove();return}
+  if(!meter.isConnected)$('field').append(meter);
+  const label='처치 '+s.kills+'   ·   남은 적 '+left;
+  if(meter.lastChild.textContent!==label){
+   meter.lastChild.textContent=label;
+   meter.firstChild.style.transform='scaleX('+s.kills/Math.max(1,s.kills+left)+')';
+  }
+ }
+ function count(now,n,boss){
+  while(recent.length&&now-recent[0].time>500)recent.shift();
+  const prior=recent.reduce((v,r)=>v+r.n,0);
+  recent.push({time:now,n});combo=prior+n;
+  const rank=v=>v>=20?3:v>=10?2:v>=5?1:0;
+  tier=rank(combo);
+  const up=tier>rank(prior);
+  if(boss||up||now-lastSound>=150){
+   lastSound=now;window.combatAudio?.play(boss?'death':'fall',boss?8:2,{combo},'',up);
+  }
+  if(!tier)return;
+  if(!badge.isConnected)$('field').append(badge);
+  badge.dataset.tier=tier;badge.textContent='멀티킬 ×'+combo;
+  if(up&&!reduced.matches){
+   badge.getAnimations().forEach(a=>a.cancel());
+   badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
+  }
+  clearTimeout(hide);hide=setTimeout(()=>badge.remove(),560);
+ }
+ function scatter(b,dense){
+  const boss=b.type==='boss',shield=b.type==='armor',slide=b.type==='fast';
+  const total=boss?26:dense?2:shield?7:slide?3:5;
+  for(let i=0;i<total;i++){
+   const p=pieces.find(v=>v.end<=b.start);if(!p)break;
+   const angle=random(-3.1,-.04),distance=random(.48,1.65)*b.size;
+   p.start=b.start+i%4*11;p.ms=boss?630:random(250,420);p.end=p.start+p.ms;
+   p.x=b.x;p.y=b.y;p.dx=Math.cos(angle)*distance;p.dy=Math.sin(angle)*distance;
+   p.spin=random(-9,9);p.size=random(.075,.17)*b.size;p.shield=shield;
+   p.color=(shield?['#ddefff','#6798c7','#ffc147']:slide?['#ffebbc','#f9c77c']:['#ff8633','#fff3ae','#ffd027','#ef4934'])[i%(shield?3:slide?2:4)];
+  }
+ }
+ function launch(s,e,now,hold,dense){
+  const boss=e.type==='boss',slide=e.type==='fast';
+  const b=bodies.find(v=>v.end<=now)||(boss?bodies[0]:null);if(!b)return;
+  const p=globalThis.enemyPaintPoint?.(e),[x,y]=pos(e.d);
+  b.x=p?.[0]||x*canvas.width/100;b.y=p?.[1]||y*canvas.height/100;
+  b.size=p?.[2]||canvas.height*(boss?.24:.1);
+  b.type=e.type;b.img=image(src(e.type,s.stageNo));
+  b.start=now+hold;b.ms=boss?620:320;b.end=b.start+b.ms;b.flash=impactPrefs.flash;
+  const dir=Math.floor(e.d%1*4);
+  b.flip=mobNodes.get(e)?.facing??((dir<2)===(slide||boss));
+  scatter(b,dense);
+ }
+ function kills(s,dead){
+  if(s!==player||!playing||document.hidden||globalThis.motionBank?.visible===false)return;
+  if(owner!==s)reset(s);
+  const now=performance.now(),boss=dead.find(e=>e.type==='boss');
+  count(now,dead.length,!!boss);
+  if(reduced.matches)return;
+  const dense=s.enemies.length+dead.length>=60;
+  if(!canvas.isConnected)$('field').append(canvas);
+  const w=Math.round(laneWidth||$('field').clientWidth),h=Math.round(laneHeight||$('field').clientHeight);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  // Only the first eligible finisher gets a local hold. Never stall input,
+  // damage resolution or the second player's clock.
+  let hold=0;
+  if(impactPrefs.hold&&now-lastStop>240){
+   for(const q of s.shots)if((q.critical||q.cadence==='heavy')&&q.enemy.hp<=0&&dead.includes(q.enemy)){
+    hold=q.critical?56:38;lastStop=now;break;
    }
-   (document.getElementById('enemies')||l).append(g);live++;setTimeout(()=>{g.remove();live--},ms+30);
   }
-  put('hfRing',x,y,310,{'--s':Math.max(34,w*(boss?2.6:1.5))+'px'});
-  const bits=boss?10:4,cols=['#ffe27a','#fff','#ff8a5c','#ffd54a'];
-  for(let i=0;i<bits;i++){const a=Math.random()*Math.PI*2,r=(boss?46:24)+Math.random()*22;put('hfBit',x,y,430,{'--dx':Math.cos(a)*r+'px','--dy':Math.sin(a)*r+'px','--c':cols[i%4]})}
-  combo=now-comboAt<1500?combo+1:1;comboAt=now;if(combo>=5)showCombo();
-  pop(boss);
-  try{if(now-lastVib>90||boss){lastVib=now;navigator.vibrate?.(boss?[25,30,70]:8)}}catch{}
+  if(!boss&&dead.length>1)shake(now);
   if(boss){
-   put('hfFlash',0,0,460,{'--x':x+'px','--y':y+'px'});
-   try{document.getElementById('field').animate([{translate:'0 0'},{translate:'-7px 3px'},{translate:'6px -4px'},{translate:'-5px -2px'},{translate:'4px 3px'},{translate:'-2px 1px'},{translate:'0 0'}],{duration:380,easing:'ease-out'})}catch{}
-   // 줌 펀치: 보스 마무리 한 방에만, 맞은 자리 쪽으로 살짝 확대됐다 돌아옴
-   try{const f=document.getElementById('field');f.style.transformOrigin=x+'px '+y+'px';f.animate([{scale:'1'},{offset:.18,scale:'1.07'},{offset:.55,scale:'1.07'},{scale:'1'}],{duration:520,easing:'ease-out'})}catch{}
-  }else if(combo>=8&&combo%4===0){
-   try{document.getElementById('field').animate([{translate:'0 0'},{translate:'-3px 1px'},{translate:'3px -1px'},{translate:'0 0'}],{duration:140})}catch{}
+   slowUntil=now+300;
+   launch(s,boss,now,hold,dense);
+   if(impactPrefs.camera)$('field').animate([0,-5,4,-3,2,-1,0].map(x=>({transform:'translate('+x+'px,'+(-x*.55)+'px)'})),290);
+  }
+  for(const e of dead)if(e!==boss)launch(s,e,now,hold,dense);
+  if(!raf)raf=requestAnimationFrame(paint);
+ }
+ function shake(now){
+  if(impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
+   lastShake=now;
+   // Shake the lane alone in dense mode. Moving the whole board forces
+   // expensive compositing of every card, control and translucent overlay.
+   const layer=owner?.enemies.length>=180?$('enemies'):$('field');
+   layer.animate([0,-2,1,0].map(x=>({transform:'translateX('+x+'px)'})),120);
   }
  }
- const base=dealDamage;
- window.dealDamage=function(target,amount,cap){
-  const loss=base.apply(this,arguments);
-  try{
-   if(loss>0&&target&&typeof player!=='undefined'&&player&&player.status==='live'&&!document.hidden&&!reduced()&&player.enemies.includes(target))onHit(target,!(target.hp>0));
-  }catch{}
-  return loss;
- };
- window.stdHitFeel={on:true};
+ function paint(now){
+  raf=0;
+  if(owner!==player||document.hidden||reduced.matches||!$('homeScreen').hidden){reset(null);return}
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let live=false;
+  for(const b of bodies){
+   if(b.end<=now)continue;
+   live=true;
+   const elapsed=Math.max(0,now-b.start),boss=b.type==='boss';
+   // A stationary silhouette, then two diminishing blinks. Only debris travels.
+   const t=Math.min(1,elapsed/b.ms),size=b.size;
+   const fade=boss?Math.max(0,elapsed-300)/320:t;
+   if(boss){
+    ctx.beginPath();ctx.arc(b.x,b.y,b.size*(.28+1.45*t),0,Math.PI*2);
+    ctx.lineWidth=1+8*(1-t);ctx.strokeStyle='#ffba32';ctx.stroke();
+    ctx.fillStyle='rgba(255,124,29,'+(.62*(1-t))+')';ctx.fill();
+   }
+   if(b.img.naturalWidth){
+    const img=b.flash?silhouette(b.img):b.img,ratio=img.naturalWidth/img.naturalHeight||b.img.naturalWidth/b.img.naturalHeight;
+    const width=size*Math.min(1,ratio),height=size*Math.min(1,1/ratio);
+    ctx.save();ctx.translate(b.x,b.y);if(b.flip)ctx.scale(-1,1);
+    if(!b.flash)ctx.globalAlpha=Math.max(0,1-fade)*(Math.floor(fade*5)%2?.48:1);
+    ctx.drawImage(img,-width/2,-height/2,width,height);ctx.restore();
+   }
+   b.flash=false;
+  }
+  for(const p of pieces){
+   if(p.end<=now)continue;
+   live=true;if(now<p.start)continue;
+   const t=(now-p.start)/p.ms,r=p.size*(1-t);
+   ctx.save();ctx.translate(p.x+p.dx*t,p.y+p.dy*t+2*p.size*t*t*6);
+   ctx.rotate(t*p.spin);ctx.fillStyle=p.color;ctx.beginPath();
+   if(p.shield){ctx.moveTo(-r,-r);ctx.lineTo(r*1.6,0);ctx.lineTo(-r*.6,r);ctx.closePath()}
+   else ctx.ellipse(0,0,r,.64*r,0,0,Math.PI*2);
+   ctx.fill();ctx.restore();
+  }
+  if(live)raf=requestAnimationFrame(paint);else canvas.remove();
+ }
+ window.stdHitFeel={on:true,kills,counters,shake,pace:now=>now<slowUntil?.32:1};
 })();

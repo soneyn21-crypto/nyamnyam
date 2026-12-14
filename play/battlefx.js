@@ -180,6 +180,11 @@
   if(player.board[i]!==u||!inUnitRange(i,u,e)||!el.isConnected){retire(f);return}
   const [x,y]=globalThis.enemyPaintPoint?.(e)||f.end;
   const t=Math.min(1,Math.max(0,(performance.now()-start)/ms));
+  if(f.beam){
+   const length=Math.hypot(x-sx,y-sy);
+   el.style.transform='translate('+sx+'px,'+sy+'px) rotate('+Math.atan2(y-sy,x-sx)+'rad) scaleX('+Math.min(1,t*1.3)*length/f.width+')';
+   return;
+  }
   el.style.transform='translate('+(sx+(x-sx)*t)+'px,'+(sy+(y-sy)*t)+'px) rotate('+Math.atan2(y-sy,x-sx)+'rad)';
   if(t===1)retire(f);
  }
@@ -196,14 +201,23 @@
   else if(!(sp()===3&&player.enemies.length>=60&&globalThis.motionBank?.get(u.id)?.body))lunge(i,ux,uy,cfg,leadMs);
   stat.shots++;
   retire(flights.get(i));
-  const family=globalThis.motionBank?.family(u.id,u.grade);
+  const fx=globalThis.unitFx?.profile(u.id,u.grade),family=fx?.family;
   if(!launch||!['bow','magic'].includes(family)||player.enemies.length>=48)return;
   const wp=weaponOf(u),w=Math.min(30,h*.82);
-  const image=family==='magic'?'wp-arcane':'wp-'+(['musket','cannon','rocket','bolt','arrowfire'].includes(wp)?wp:'arrowfire');
+  const image=fx?.art||(family==='magic'?'wp-arcane':'wp-'+(['musket','cannon','rocket','bolt','arrowfire'].includes(wp)?wp:'arrowfire'));
   const el=node('i',image,w,w*.62);if(!el)return;
   el.dataset.projectile=family;
+  if(fx)unitFx.tint(el,fx,A+image+'.webp');
+  const beam=fx?.kind==='breath';
+  if(beam){
+   el.style.transformOrigin='0 50%';el.style.marginLeft='0';
+   el.style.height=h+'px';el.style.marginTop=-h/2+'px';
+   el.style.clipPath='polygon(0 40%,100% 0,100% 100%,0 60%)';
+   el.style.maskImage='url('+A+'kn/smoke-08.webp)';
+   el.style.background='linear-gradient(0deg,'+fx.base+','+fx.edge+' 45%,#ffde92 50%,'+fx.edge+' 60%,'+fx.base+')';
+  }
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
-  const f={el,e:target,i,u,sx,sy,end,start:performance.now(),ms:leadMs};
+  const f={el,e:target,i,u,sx,sy,beam,width:w,end,start:performance.now(),ms:leadMs};
   flights.set(i,f);f.timer=setTimeout(()=>retire(f),leadMs+50);moveShot(f);
  }
  const hitArt={chain:'hit-lightning',area:'manual-aoe',pierce:'hit-space',zone:'hit-ice',
@@ -214,15 +228,38 @@
   const dist=Math.hypot(x-ax,y-ay);
   const size=Math.min(h*(skill?1.36:1.08),Math.max(0,(dist-r*.9)*1.6));
   if(size<6)return;
-  const name=hitArt[skill]||elOf(u).hit;
+  const fx=globalThis.unitFx?.profile(u.id,u.grade);
+  const signature={breath:'manual-aoe',claw:'hit-nature',fist:'hit-earth',charge:'hit-earth',
+   spirit:'grape-skill',gust:'water-skill',frost:'hit-ice',dart:'hit-nature',spear:'hit-lightning',twin:'hit-nature'};
+  const name=signature[fx?.kind]||hitArt[skill]||EL[fx?.element]?.hit||elOf(u).hit;
   const el=sheetNode(name,size);if(!el)return;
   el.dataset.impact=skill||'basic';
+  if(fx){
+   unitFx.tint(el.firstChild,fx,A+'sheet-'+name+'.webp');
+   el.dataset.kind=fx.kind;
+   if(fx.kind==='claw'||fx.kind==='breath'||u.grade>=6||skill){
+    const detail=document.createElement('span');
+    const art=fx.kind==='breath'?'sl-claw-red':fx.art;
+    detail.style.cssText='position:absolute;inset:0';
+    unitFx.tint(detail,fx,A+art+'.webp');el.append(detail);
+    const aim=Math.atan2(y-ay,x-ax);
+    const motion=fx.kind==='gust'||fx.kind==='spirit'?'rotate(110deg)':
+     fx.kind==='spear'||fx.kind==='dart'?'translateX(20%)':'scale(1)';
+    detail.animate([{transform:'rotate('+aim+'rad) scale(.35)'},
+     {offset:.26,transform:'rotate('+aim+'rad) scale(1)'},
+     {transform:'rotate('+aim+'rad) '+motion+' scale(0)'}],{duration:(skill?350:220)/Math.sqrt(sp()),fill:'both'});
+    if(fx.kind==='breath'&&u.grade>=6){
+     const cross=detail.cloneNode();cross.style.scale='-1 1';el.append(cross);
+     cross.animate([{transform:'scale(0)'},{offset:.4,transform:'scale(1)'},{transform:'scale(0)'}],{duration:220/Math.sqrt(sp()),fill:'both'});
+    }
+   }
+  }
   follow(el,e,xy);
   const an=stepFrames(el,name,0,SHEET[name]-1,(skill?360:230)/Math.sqrt(sp()));
-  if(globalThis.motionBank?.family(u.id,u.grade)==='blunt'){
+  if(fx?.family==='blunt'){
    const ring=document.createElement('span');
    ring.style.cssText='position:absolute;inset:65% 0 4%;border-radius:50%;border:2px solid #ffdb71;box-shadow:inset 0 0 3px white';
-   el.append(ring);
+   ring.style.borderColor=fx.edge;el.append(ring);
    ring.animate([{transform:'scale(.16)'},{offset:.7,transform:'scale(.96)'},{transform:'scale(1,0)'}],{duration:an.effect.getTiming().duration,fill:'both'});
   }
   an.onfinish=an.oncancel=()=>{el.remove();live--};
@@ -275,7 +312,9 @@
   try{
    if(ok(s)&&inUnitRange(i,u,target)&&ready()){
     retire(flights.get(i));
-    if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){last.set(u,performance.now());shoot(i,u,target,70,false)}
+    if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){
+     last.set(u,performance.now());shoot(i,u,target,90,globalThis.unitFx?.profile(u.id,u.grade).kind==='breath');
+    }
     // Only the pose sheet hides the actor. Keep authored strikes on visible sprites.
     const pending=pendingPoses.get(s)?.get(i);
     if(pending&&grids[i]?.querySelector('.bfPose'))pending.released=true;
@@ -336,5 +375,5 @@
    if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
   };
  }
- window.stdBattleFx={pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+ window.stdBattleFx={pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();
