@@ -36,7 +36,7 @@ RUN="""([first,n,difficulty=0,span=1,tower=false])=>{
     for(let a=0;a<35;a++){
      const before=[s.coins,s.hand,s.cooks,s.merges,s.offer,s.joker,s.rerolled,s.exchanged];
      actAI(s);
-     if(!manual&&span>1&&boardReady()){
+     if(!manual&&boardReady()){
       const pair=bestAutoPair(s);
       if(pair&&merge(s,pair.a,pair.b,pair.p,'drag'))manual++;
      }

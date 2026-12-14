@@ -108,8 +108,8 @@ function stageReward(s){return [1,1.5,2.2][s.difficulty]||1}
 // Multiplying both HP and headcount compounds pressure against the fixed 300 cap.
 // Keep per-realm tuning independent from clear rewards.
 const tierPressure=[
- null,[1.60,2.02],[1.34,1.52],[1.36,1.54],[1.17,1.29],[1.14,1.24],
- [1.14,1.23],[1.15,1.25],[1.13,1.21],[1.12,1.20],[1.10,1.18]
+ null,[1.79,2.09],[1.40,1.55],[1.36,1.54],[1.17,1.29],[1.16,1.28],
+ [1.13,1.22],[1.15,1.25],[1.11,1.19],[1.12,1.20],[1.10,1.18]
 ];
 function stageStrength(s){
  if(s.floor)return 1+s.floor*.025;

@@ -61,8 +61,11 @@ def check_two_tabs(browser, url):
     # Both tabs read the same revision. Only one may claim the free tokens.
     for page in pages:
         assert page.evaluate('collectionLab.free()')
-    assert pages[0].evaluate('collectionLab.whenSaved()')
-    assert not pages[1].evaluate('collectionLab.whenSaved()')
+    # Which renderer acquires the Web Lock first is unspecified.
+    saved = [page.evaluate('collectionLab.whenSaved()') for page in pages]
+    assert sorted(saved) == [False, True], saved
+    if saved[1]:
+        pages.reverse()
     assert not pages[1].evaluate('collectionLab.needsRetry()')
     assert '다른 창' in pages[1].evaluate('collectionLab.saveLabel()')
     pages[1].reload()

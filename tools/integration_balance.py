@@ -15,7 +15,7 @@ def sample(page, first, n, difficulty, span, tower=False):
     assert len(data)==n and len({r[7] for r in data})==span
     wins = sum(r[0]=='won' for r in data)
     sums = [sum(r[i] for r in data) for i in (8,9,10)]
-    if span>1 and not all(sums):
+    if not all(sums):
         raise AssertionError((first,difficulty,sums))
     return [difficulty, first, first+span-1, wins, n, round(100*wins/n,2),
             max(r[3] for r in data), *sums]

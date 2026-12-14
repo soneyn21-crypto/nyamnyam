@@ -683,3 +683,9 @@ html body #dialog .unitIngredients > span { white-space:nowrap!important; flex:n
   padding-inline:3px!important;letter-spacing:-.035em!important
  }
 }
+/* These layers already have absolute, inset-based dimensions. Keep transient
+   projectiles and motion strips from invalidating the outer battle layout. */
+#field.fastCrowd :is(#grid,#enemies,.bfLayer) { contain:layout size style }
+
+#field.fastCrowd :is(#unitAura,#enemies>canvas) { will-change:transform }
+.dealStage { contain:strict }

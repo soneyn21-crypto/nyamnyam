@@ -175,7 +175,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   const show=on()&&s&&s.status==='live'&&phase==='prep'&&f;
   const turn=on()&&s&&s.status==='live'?phase:'';
   if(document.body.dataset.turn!==turn)document.body.dataset.turn=turn;
-  if(!show){if(bar)bar.hidden=true;return}
+  if(!show){if(bar&&!bar.hidden)bar.hidden=true;return}
   if(!bar||bar.parentNode!==f.parentElement){bar=document.createElement('div');bar.className='turnBar';bar.innerHTML='<div><b></b><br><small></small></div><button type="button">전투 시작</button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();start()};f.parentElement.append(bar)}
   const w=roundOf(s);
   bar.querySelector('b').textContent='웨이브 '+w+' 준비';

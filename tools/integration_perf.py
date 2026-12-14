@@ -38,7 +38,7 @@ SCENE = """async () => {
   aura+=a;dealer+=b;numbers+=c;overlap+=a&&b&&c;
   frames.push([last-start,now-last,b,performance.memory.usedJSHeapSize]);last=now;
  }
- if(s.status!=='live'||speed!==3||s.enemies.length!==300||crowdSize!==300||!dealer||!numbers||s.time<=t)
+ if(s.status!=='live'||speed!==3||s.enemies.length!==300||crowdSize!==300||!dealer||!numbers||!overlap||s.board.filter(Boolean).length!==8||s.time<=t)
   throw Error(JSON.stringify({speed,status:s.status,count:crowdSize,dealer,numbers,aura,time:s.time}));
  function stats(rows){
   if(!rows.length)return {fps:0,p95ms:null};

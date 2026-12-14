@@ -29,7 +29,7 @@ const chefAvatar=(()=>{
  function reset(){owner=null;hitAt=-Infinity;hitWall=-Infinity;lastFrame=-1;contactPending=false;paintBattleIdle()}
  function interruptBattleMotion(){hitAt=-Infinity;hitWall=-Infinity;contactPending=false;lastFrame=-1;const node=by('chefAvatarSprite');if(node&&!node.hidden){paintNode(node,0);lastFrame=0}}
  function hit(s){if(owner!==s){owner=s;hitAt=-Infinity;hitWall=-Infinity}hitAt=s.time;hitWall=performance.now();contactPending=true}
- function paint(s,active=true){battleChefPresent=!!s?.chef;const node=by('chefAvatarSprite');if(!node)return;if(!ready||!s?.chef){owner=null;hitAt=-Infinity;hitWall=-Infinity;contactPending=false;lastFrame=-1;node.hidden=true;return}if(owner!==s){owner=s;hitAt=-Infinity;hitWall=-Infinity;lastFrame=-1;contactPending=false}
+ function paint(s,active=true){battleChefPresent=!!s?.chef;const node=by('chefAvatarSprite');if(!node)return;if(!ready||!s?.chef){owner=null;hitAt=-Infinity;hitWall=-Infinity;contactPending=false;lastFrame=-1;if(!node.hidden)node.hidden=true;return}if(owner!==s){owner=s;hitAt=-Infinity;hitWall=-Infinity;lastFrame=-1;contactPending=false}
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const funded=!['loki','midas','chronos','pandora','anansi'].includes(s.chef.id)||(s.chef.lokiCredit||0)>0;
  const age=(performance.now()-hitWall)/1000;

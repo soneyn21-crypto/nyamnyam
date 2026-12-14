@@ -27,8 +27,14 @@ with sync_playwright() as pw:
             document.querySelector('#enemies .enemy,#enemies canvas:not([hidden])'))throw Error('prep overlap')
         }""")
         page.wait_for_timeout(600)
-        print(count,page.locator('#exchange').evaluate('b=>[b.outerHTML,b.scrollWidth,b.clientWidth]'),flush=True)
-        assert page.locator('#exchange').evaluate("""b=>b.innerText.trim()==='교환 · 교환권 1'&&b.scrollWidth<=b.clientWidth+1""")
+        if count==90:
+            assert page.evaluate('!crowdContext.getImageData(0,0,crowdLayer.width,crowdLayer.height).data.some(Boolean)')
+        print('PASS prep',count,flush=True)
+        assert page.locator('#exchange').evaluate("""b=>{
+            const range=document.createRange();
+            range.selectNodeContents(b.lastChild);
+            return b.innerText.trim()==='교환 · 교환권 1'&&b.scrollWidth<=b.clientWidth+1&&range.getClientRects().length===1
+        }""")
         page.evaluate("""n=>{
           stdTurn.start();render();if(player.enemies.length!==n||mobNodes.size+crowdSize!==n)throw Error('resume')
         }""",count)

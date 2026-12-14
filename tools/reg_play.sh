@@ -74,7 +74,7 @@ for t in test_auto_merge test_handlock test_turn test_trade_discovery test_trade
   run "browser/$t" python3 "tools/$t.py" "$URL"
 done
 run node/campaign node play/tests/campaign.cjs
-for t in crowd fusion play_checks campaign; do
+for t in crowd fusion play_checks campaign wave_formation joker_viewport; do
   run "play/$t" python3 "play/tests/$t.py" "$URL"
 done
 
