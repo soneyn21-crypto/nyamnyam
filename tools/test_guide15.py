@@ -23,6 +23,10 @@ def check(browser, url, w, h, drag, first, second, expected):
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.goto(url,wait_until="domcontentloaded", timeout=45000)
     p.wait_for_selector('#boot', state='detached')
+    # Fresh profiles land on the guest screen. Practice now starts on request.
+    if not p.evaluate('tutorialActive'):
+        p.tap('#guest')
+        p.evaluate("$('tutorialStart').click()")
     p.wait_for_selector('#tutorialGuide')
     if "--left" in sys.argv[2:]:
         assert p.evaluate("leftControls() && document.querySelector('.kitchen').getBoundingClientRect().right <= document.querySelector('.layout>.panel').getBoundingClientRect().left")
