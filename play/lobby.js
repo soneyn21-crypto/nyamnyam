@@ -19,8 +19,12 @@
     const d = document.createElement('dialog'); d.className = 'stdGradeSheet lobProfileSheet';
     d.innerHTML = '<header><h3>내 프로필</h3><button type="button" class="stdX" aria-label="닫기"></button></header><label class="lobNickRow">닉네임<input maxlength="10" autocomplete="off"></label><div class="lobProfileBtns"><button type="button" class="stdGradeGo lobSave">저장</button><button type="button" class="lobLook">외형 변경</button><button type="button" class="lobLook lobChara">내 캐릭터</button></div><small>닉네임과 외형은 이 기기에 저장돼요.</small>';
     const input = d.querySelector('input'); input.value = nick() === '게스트 셰프' ? '' : nick(); input.placeholder = '게스트 셰프';
+    const active=window.stdTitles.current();
+    const book=make('button','titleOpen',{type:'button',textContent:'칭호 보관함　'+(active?active.name+' · '+active.effect:'장착하기')+'  ›'});
+    book.onclick=()=>{d.close();window.stdTitles.open()};
+    d.querySelector('.lobNickRow').after(book);
     d.querySelector('.stdX').onclick = () => d.close();
-    d.querySelector('.lobSave').onclick = () => { try { localStorage.setItem(NICK, input.value.trim().slice(0, 10)); } catch {} paintProfile(); d.close(); };
+    d.querySelector('.lobSave').onclick = () => { try { localStorage.setItem(NICK, input.value.trim().slice(0, 10)); } catch {} paintProfile(); window.stdTitles?.sync(); d.close(); };
     d.querySelector('.lobLook').onclick = () => { d.close(); try { chefAvatar.open(); } catch {} }; d.querySelector('.lobChara').onclick = () => { d.close(); window.stdCharacter?.open(); };
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
     d.addEventListener('close', () => d.remove());

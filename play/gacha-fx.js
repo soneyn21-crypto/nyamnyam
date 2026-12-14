@@ -254,7 +254,7 @@
   const pack=document.querySelector('.packSlot[data-key="'+key+'"] .booster')?.cloneNode(true)
    ||packFor(key);
   const stage=document.createElement('dialog');stage.className='packOpening';
-  stage.setAttribute('aria-label','카드팩 개봉');
+  stage.setAttribute('aria-label',collectionLab.slots[key].name+' 개봉');
   stage.innerHTML='<div class="seal"></div><div class="deckBack"><i></i><i></i><i></i></div><button class="advance">탭하거나 옆으로 밀어 뜯기</button><button class="skip">건너뛰기</button>';
   const seal=stage.querySelector('.seal'),hint=stage.querySelector('.advance');
   const topSeal=pack.cloneNode(true);

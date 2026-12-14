@@ -42,11 +42,11 @@
    {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:kitIcon('coin'),detail:'다음 솔로 전투에서 받는 골드가 2배가 돼요.'},
    {id:'i-goldx2-3',section:'item',stack:'goldx2',qty:3,currency:'cash',price:75,name:'골드 2배권 3장',art:kitIcon('coin'),detail:'골드 2배권 3장 묶음 · 다음 솔로 전투부터 한 판에 한 장씩 써요.'},
    {id:'i-heroxp',section:'item',grant:()=>{try{const job=document.getElementById('heroJob')?.value||'none';if(job==='none'){status('먼저 영웅 창에서 출전할 영웅을 골라 주세요.');return false}const g=heroGrowth;if(g.level()>=10){status('이미 최고 레벨이에요.');return false}g.st.xp=Math.min(540,g.st.xp+60);saveHeroProgress();status('영웅 경험치 +60! 지금 Lv.'+g.level());return true}catch{return false}},currency:'gold',price:500,name:'영웅 수련서',art:kitIcon('chefhat'),detail:'지금 출전 중인 영웅의 경험치 +60(1레벨만큼). 레벨이 오르면 기술 포인트를 받아요.'},
-   {id:'x-tokens10',section:'money',grant:()=>addTokens(10),currency:'gold',price:600,name:'뽑기 토큰 10개',art:kitIcon('ticket'),detail:'골드로 요리몬 뽑기 토큰을 사요. 10개면 기본 팩 2회 뽑기를 할 수 있어요.'},
+   {id:'x-tokens10',section:'money',grant:()=>addTokens(10),currency:'gold',price:600,name:'뽑기 토큰 10개',art:kitIcon('ticket'),detail:'골드로 요리몬 뽑기 토큰을 사요. 10개면 당근 기사단 2회 뽑기를 할 수 있어요.'},
    {id:'x-mileage30',section:'money',grant:()=>addMileage(30),currency:'gold',price:900,name:'마일리지 30',art:kitIcon('medal-purple'),detail:'원하는 요리몬과 바꿀 수 있는 마일리지를 골드로 사요.'},
    {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:kitIcon('coin'),detail:'골드 3,000을 바로 받아요.'},
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:kitIcon('chest'),detail:'골드 20,000을 바로 받아요.',hot:true},
-   {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'뽑기 토큰 30개',art:kitIcon('ticket'),detail:'요리몬 뽑기 토큰 30개. 기본 팩 6회 뽑기를 바로 할 수 있어요.'},
+   {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'뽑기 토큰 30개',art:kitIcon('ticket'),detail:'요리몬 뽑기 토큰 30개. 당근 기사단 6회 뽑기를 바로 할 수 있어요.'},
    {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('UR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(cardUnitName(r.id)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('cards'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +35%)으로 올려 줘요.'},
    {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:120,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3.',hot:true},
    {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 뽑기 토큰 20 + 비상 냄비 2.'}
@@ -134,7 +134,7 @@
   detail.id='shopDetail';detail.setAttribute('aria-labelledby','shopDetailName');
   document.body.append(detail);
   // 왜 사면 좋은지 한 줄(카드·쇼룸·상세 공통)
-  const WHY={'i-startcoin':'시작 골드 +1,000 → 첫 요리가 빨라져요','i-revive':'지기 직전 한 번 더 살아나요','i-charm':'이기든 지든 토큰 +5','i-goldx2':'이번 판 골드 2배','i-goldx2-3':'3판 동안 골드 2배','i-heroxp':'영웅 경험치 +60','x-tokens10':'기본 팩 2회 가능','x-mileage30':'원하는 요리몬으로 교환','c-gold3k':'골드 3,000 즉시 지급','c-gold20k':'골드 20,000','c-tokens30':'기본 팩 6회 가능','c-ssr':'UR 카드 1장 확정','b-items':'아이템 11개','b-starter':'1회 한정 · 골드 5,000 + 토큰 20 + 부활 2','skin-pixel':'요리몬이 픽셀 그림체로 변신','freeTokens':'우편함에서 1회 수령'};
+  const WHY={'i-startcoin':'시작 골드 +1,000 → 첫 요리가 빨라져요','i-revive':'지기 직전 한 번 더 살아나요','i-charm':'이기든 지든 토큰 +5','i-goldx2':'이번 판 골드 2배','i-goldx2-3':'3판 동안 골드 2배','i-heroxp':'영웅 경험치 +60','x-tokens10':'당근 기사단 2회 가능','x-mileage30':'원하는 요리몬으로 교환','c-gold3k':'골드 3,000 즉시 지급','c-gold20k':'골드 20,000','c-tokens30':'당근 기사단 6회 가능','c-ssr':'UR 카드 1장 확정','b-items':'아이템 11개','b-starter':'1회 한정 · 골드 5,000 + 토큰 20 + 부활 2','skin-pixel':'요리몬이 픽셀 그림체로 변신','freeTokens':'우편함에서 1회 수령'};
   function whyOf(item){if(WHY[item.id])return WHY[item.id];if(item.charge)return '다이아 '+item.dia.toLocaleString('ko-KR')+'개';if(item.kind==='map'||item.group==='field')return '전장 분위기가 통째로 바뀌어요';if(item.kind==='dmg')return '타격 숫자가 화려해져요';if(item.group==='tool')return '조리 버튼에 내 도구가 떠요';if(item.group==='cards')return '재료 카드가 빛나요';return ''}
   function openDetails(item){
     detail.replaceChildren();
@@ -456,7 +456,7 @@
    el('buySheet').dataset.id=i.id;
    const info=el('buySheet').querySelector('small');
    const current=find(equipped[i.group])?.name||'기본 외형';
-   info.textContent=i.group?'장착 슬롯에 끼워 계속 사용 · ▼ '+current+' → ▲ '+i.name+' (외형만 변경)':
+   info.textContent=i.group?'장착 슬롯에 끼워 계속 사용 · '+current+' → '+i.name+' (능력치 동일)':
     usage(i)==='permanent'?'구매 즉시 영구 적용':i.stack?!inv.auto(i.stack)?'가방에 보관 · 자동 사용 꺼짐':i.stack==='revive'?'패배 직전 1회 사용':i.qty?'다음 판부터 매판 1장 사용':'다음 판 1회 사용':i.id==='b-items'?'가방에 11개 보관 · 한 판에 종류별 1회':bundles[i.id]?'재화 즉시 지급 · 소모품은 가방에 보관':'구매 즉시 잔액에 추가';
    if(bundles[i.id]||deal(i))components(i,info);
   }
@@ -569,7 +569,7 @@
   // ── 쇼룸(대표 12/13: 메이플처럼 옆에 예시 창을 띄워 장착한 모습을 보여 줘 사고 싶게) — 고른 상품을 작은 전투 장면에 바로 입혀 보여 준다
   const room=document.createElement('aside');room.className='stdRoom';body.append(room);
   let picked=null;
-  const FXCAP={'i-startcoin':'시작 골드 1,600 → 2,600','i-revive':'지기 직전 한 번 더 부활!','i-charm':'전투가 끝나면 토큰 +5','i-goldx2':'받는 골드 ×2','i-goldx2-3':'받는 골드 ×2 (3판)','i-heroxp':'영웅 레벨 +1','x-tokens10':'기본 팩 2회','x-mileage30':'원하는 요리몬과 교환','c-gold3k':'골드 +3,000','c-gold20k':'골드 +20,000','c-tokens30':'기본 팩 6회','c-ssr':'UR 카드 1장 확정','b-items':'아이템 11개 한 번에','b-starter':'골드·토큰·부활 세트'};
+  const FXCAP={'i-startcoin':'시작 골드 1,600 → 2,600','i-revive':'지기 직전 한 번 더 부활!','i-charm':'전투가 끝나면 토큰 +5','i-goldx2':'받는 골드 ×2','i-goldx2-3':'받는 골드 ×2 (3판)','i-heroxp':'영웅 레벨 +1','x-tokens10':'당근 기사단 2회','x-mileage30':'원하는 요리몬과 교환','c-gold3k':'골드 +3,000','c-gold20k':'골드 +20,000','c-tokens30':'당근 기사단 6회','c-ssr':'UR 카드 1장 확정','b-items':'아이템 11개 한 번에','b-starter':'골드·토큰·부활 세트'};
   const pc=n=>'<i class="srPiece" style="background-position:'+((n%5)*25)+'% '+(Math.floor(n/5)*25)+'%"></i>';
   // The shelf price and preview buy button must refer to the same product.
   function selectProduct(item){

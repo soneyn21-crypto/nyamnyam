@@ -159,6 +159,7 @@ const worldJourney=(()=>{
   if(status)status.textContent=sessionOnly||pending||!locks?.request?notice():'';
   el('worldTitle').textContent=worn?'〈'+tales[worn-1][1]+'〉':'';
   el('worldTitle').hidden=!worn;
+  globalThis.stdTitles?.sync();
  }
  function commit(){
   if(!dirty)return;
@@ -224,6 +225,7 @@ const worldJourney=(()=>{
   el('guestSessionNote').textContent=notice();
   el('worldTitle').textContent=worn?'〈'+tales[worn-1][1]+'〉':'';
   el('worldTitle').hidden=!worn;
+  globalThis.stdTitles?.sync();
  }
  const realmMeta=[["풍요의 왕국","검은 밀랍","데메테르 · 로키","속사 · 광역"],["덩굴의 기록관","조작된 장부","로키 · 아난시","광역 · 연쇄"],["태초의 뿌리","마른 샘","아난시","방어 무시"],["황금 왕국의 변경","식은 오븐","마이다스","감속 · 속사"],["폭풍의 항로","항구 봉쇄","토르 · 헤르메스","광역 · 감속"],["신들의 대장간","봉인의 대장간","헤파이스토스","방어 무시"],["금단의 봉인지","밀수 항로","판도라","보스 집중"],["망자의 교역로","향신료의 거래","아누비스","감속 · 방어 무시"],["영원한 겨울","얼어붙은 증거","스카디 · 크로노스","방어 무시"],["신들의 왕좌","최후의 계약","아테나","복합 편성"]];
  function renderRealmMap(w){
@@ -286,7 +288,7 @@ const worldJourney=(()=>{
    pick.add(new Option(w+' · '+name(w)+(!available(w)?' (잠김)':''),String(w)));
    if(owned(w))titles.add(new Option(tales[w-1][1],String(w)));
   }
-  titles.value=String(worn);titles.disabled=!owned(1);
+  titles.value=String(worn);titles.disabled=!owned(1);globalThis.stdTitles?.sync();
   el('worldCount').innerHTML='<span class="worldChip worldChipStar">클리어 <b>'+cleared+'</b> / '+total+'</span><span class="worldChip worldChipFood">되찾은 재료 <b>'+tales.filter((_,i)=>owned(i+1)).length+'</b> / 10</span>';
   browse(world(selection),difficulty);el('worldSheet').showModal();el('worldSheet').scrollTop=0;
  }
@@ -304,6 +306,7 @@ const worldJourney=(()=>{
   const relabel=(sel,text)=>{const lab=el(sel)?.closest('label');const t=lab&&[...lab.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t)t.textContent=text};
   relabel('worldPick','지역 ');relabel('worldWear','칭호 ');
   el('worldWear').onchange=e=>{
+   if(globalThis.stdTitles)return stdTitles.equip(e.target.value);
    const w=Number(e.target.value);read();
    if(w!==0&&!owned(w))return;
    worn=w;titleIntent={auto:false};save();paint();syncNotice();
@@ -333,14 +336,14 @@ const worldJourney=(()=>{
   if(first){
    tracks[d][w-1]=l;
    if(!d)cleared++;
-   if(award&&w===1&&!worn){worn=w;titleIntent={auto:true}}
+   if(award&&w===1&&!worn&&!globalThis.stdTitles?.hasChoice()){worn=w;titleIntent={auto:true}}
    save();
   }else if(won&&dirty)save();
   const next=won&&(!d||l<span)&&canPlay(n+1,d)?n+1:0;
   const opened=first&&next&&(l<span||w>legacy);
   stage(next||n,d);
   let story=won?(l===span?chapters[w-1][2]:l+' / 30 방어 성공 · 남은 단계 '+(span-l)):'수송로를 확보하지 못했다. '+M[food][0]+' 회수 작전을 다시 준비하라.';
-  if(award)story+='<br>칭호 〈'+title+'〉 획득 · '+(worn===w?'장착 완료':'로비에서 단계를 선택해 장착');
+  if(award)story+='<br>칭호 〈'+title+'〉 획득 · '+((globalThis.stdTitles?stdTitles.current()?.id===String(w):worn===w)?'장착 완료':'로비에서 단계를 선택해 장착');
   if(first&&!d&&l===span)story+='<br>어려움 · 지옥 해금'+(cleared===total?' · 무한 탑 해금':'');
   if(opened)story+='<br>'+label(next)+' 해금';
   if(won&&!first)story+='<br>이미 완료한 단계입니다. 최초 보상은 한 번만 지급됩니다.';
@@ -356,7 +359,8 @@ const worldJourney=(()=>{
  }
  // 로비 스테이지 배너(lobby.js)용 읽기 전용 정보: 저장·진행에는 손대지 않는다.
  const lobbyInfo=()=>{const w=world(selection),l=level(selection);return {star:starKey(w,l,difficulty,floor),caption:floor?'무한 탑 '+floor+'층':modes[difficulty]+' '+w+'-'+l,n:selection,world:w,level:l,name:name(w),realm:realmMeta[w-1]?.[0]||name(w),scene:scenery[w-1],mission:missionScenes[w]?.[sceneIndex(l)]||'',cleared,total}};
- return {run,starKey,lobbyInfo,marketCount:()=>frontier()-1,clearedCount:()=>cleared,needsRetry,retrySave,whenSaved,world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
+ const titles=()=>tales.map((t,i)=>({id:i+1,name:t[1],owned:owned(i+1)}));
+ return {titles,legacyTitle:()=>worn,run,starKey,lobbyInfo,marketCount:()=>frontier()-1,clearedCount:()=>cleared,needsRetry,retrySave,whenSaved,world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
 })();
 function chosenWorld(){return worldJourney.world()}
 function chosenLevel(){return worldJourney.level()}
