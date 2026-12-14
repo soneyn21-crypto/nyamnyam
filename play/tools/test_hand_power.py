@@ -71,7 +71,7 @@ def run(page):
                 .every(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1);
         }"""),w
         print(w,'hand and exchange passed')
-    transitions=page.evaluate("""()=>{
+    transitions=page.evaluate("""async()=>{
         const state=()=>[+$('summary').dataset.power,cues,
             document.querySelector('#summary .handMeter i').getAnimations().length];
         document.querySelector('.exchangeGuideChoice').click();
@@ -80,7 +80,12 @@ def run(page):
             for(const id of [2,0]){
                 drawMat=()=>id;
                 player.hold=[0,1,2,3];player.rerollCount=0;player.exchanged=false;
-                render();$('reroll').click();results.push(state());
+                render();$('reroll').click();
+                await new Promise(resolve=>{
+                    const done=()=>document.querySelector('.rollWindow')?requestAnimationFrame(done):resolve();
+                    done();
+                });
+                results.push(state());
             }
         } finally {drawMat=saved}
         return results;
