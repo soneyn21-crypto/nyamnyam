@@ -164,6 +164,7 @@
  const thanks=['셰프님, 고맙습니다!','오늘도 찾아주셨네요!','셰프님을 위해 준비했어요!','정성을 담았어요!','함께해 주셔서 감사해요!','다음 요리도 기대할게요!'];
  window.rewardShow=({parts,icons,type='permanent',tier=1,purchase=false,count=1,target,card,summary})=>{
   if(!parts.length)return;
+  window.combatAudio?.accent?.('reward');
   let first=false;
   if(purchase)try{
    first=!localStorage.getItem(titleKey);

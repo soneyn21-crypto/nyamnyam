@@ -1,0 +1,147 @@
+﻿이벤트,파일(play 기준),출처,연결,상태,길이(s),LUFS-I,dBTP
+전투 음악 (bgm 03 battle fruit),audio/cc0/battleA.mp3,OpenGameArt · Battle Theme A · cynicmusic · CC0,assets.js / sound-pick.html,선택 후보,,,
+강한 한 방 (critical),audio/cc0/blade.mp3,OpenGameArt · blade_01 (80 CC0 RPG SFX) · rubberduck · CC0,assets.js / sound-pick.html,선택 후보,,,
+상점 음악 (bgm 05 shop),audio/cc0/bossa.mp3,OpenGameArt · Bossa Shop Theme (HD) · SpringySpringo · CC0,assets.js / sound-pick.html,선택 후보,,,
+상점 음악 (bgm 05 shop),audio/cc0/buy.mp3,OpenGameArt · Buy Something! · CleytonKauffman · CC0,assets.js / sound-pick.html,기본 매핑,,,
+카드팩 열기 (summon open),audio/cc0/cardfan.mp3,OpenGameArt · card-fan-1 (Casino Audio) · Kenney · CC0,assets.js / sound-pick.html,선택 후보,,,
+코인 받기 (coin),audio/cc0/coin8.mp3,OpenGameArt · coin1 (10 8bit coin sounds) · Luke.RUSTLTD · CC0,assets.js / sound-pick.html,선택 후보,,,
+코인 받기 (coin),audio/cc0/coinkn.mp3,OpenGameArt · handleCoins (RPG Audio) · Kenney · CC0,assets.js / sound-pick.html,선택 후보,,,
+코인 받기 (coin),audio/cc0/coinrpg.mp3,OpenGameArt · item_coins_01 (80 CC0 RPG SFX) · rubberduck · CC0,assets.js / sound-pick.html,기본 매핑,,,
+대박 족보 (jackpot),audio/cc0/cozyjingle.mp3,OpenGameArt · Cozy Puzzle Clear (Jingle) · MintoDog 외 · CC0,assets.js / sound-pick.html,기본 매핑,,,
+뽑기 음악 (bgm 06 summon),audio/cc0/cozyloop.mp3,OpenGameArt · Cozy Puzzle Clear (Loop) · MintoDog 외 · CC0,assets.js / sound-pick.html,기본 매핑,,,
+로비 음악 (bgm 01 home day),audio/cc0/critters.mp3,OpenGameArt · Curious Critters · Matthew Pablo · CC-BY 3.0,assets.js / sound-pick.html,선택 후보,,,
+위기·보스 음악 (bgm 04 battle boss),audio/cc0/epicboss.mp3,OpenGameArt · Epic Boss Battle · Juhani Junkala (SubspaceAudio) · CC0,assets.js / sound-pick.html,기본 매핑,,,
+뽑기 음악 (bgm 06 summon),audio/cc0/festival.mp3,OpenGameArt · Enchanted Festival (Loop) · Matthew Pablo · CC-BY 3.0,assets.js / sound-pick.html,선택 후보,,,
+위기·보스 음악 (bgm 04 battle boss),audio/cc0/fight.mp3,OpenGameArt · Fast fight / battle music · Ville Nousiainen / Xythe / mutkanto · CC0,assets.js / sound-pick.html,선택 후보,,,
+전설 등장 (summon mythic),audio/cc0/heavyfan.mp3,OpenGameArt · Victory Fanfare (Short) · cynicmusic · CC0,assets.js / sound-pick.html,기본 매핑,,,
+강한 한 방 (critical),audio/cc0/hit25.mp3,OpenGameArt · hit25 (37 hits/punches) · Independent.nu · CC0,assets.js / sound-pick.html,기본 매핑,,,
+상점 음악 (bgm 05 shop),audio/cc0/itemshop.mp3,OpenGameArt · Item Shop · controllerhead · CC0,assets.js / sound-pick.html,선택 후보,,,
+강한 한 방 (critical),audio/cc0/jhit.mp3,OpenGameArt · jingles_HIT00 (Music Jingles) · Kenney · CC0,assets.js / sound-pick.html,선택 후보,,,
+고등급 등장·역전 컷인 (summon rare),audio/cc0/magic1.mp3,OpenGameArt · magic1 (RPG Sound Pack) · artisticdude · CC0,assets.js / sound-pick.html,선택 후보,,,
+로비 음악 (bgm 01 home day),audio/cc0/meadow.mp3,OpenGameArt · Lively Meadow (Song Loop) · Matthew Pablo · CC-BY 3.0,assets.js / sound-pick.html,선택 후보,,,
+전설 등장 (summon mythic),audio/cc0/meadowfan.mp3,OpenGameArt · Lively Meadow Victory Fanfare · Matthew Pablo · CC-BY 3.0,assets.js / sound-pick.html,선택 후보,,,
+전설 등장 (summon mythic),audio/cc0/nes00.mp3,OpenGameArt · jingles_NES00 (Music Jingles) · Kenney · CC0,assets.js / sound-pick.html,선택 후보,,,
+카드팩 열기 (summon open),audio/cc0/packopen.mp3,OpenGameArt · cards-pack-open-1 (Casino Audio) · Kenney · CC0,assets.js / sound-pick.html,기본 매핑,,,
+고등급 등장·역전 컷인 (summon rare),audio/cc0/pizza03.mp3,OpenGameArt · jingles_PIZZA03 (Music Jingles) · Kenney · CC0,assets.js / sound-pick.html,기본 매핑,,,
+보스 등장 경고 (boss warning),audio/cc0/roar.mp3,OpenGameArt · creature_roar_01 (80 CC0 RPG SFX) · rubberduck · CC0,assets.js / sound-pick.html,기본 매핑,,,
+보스 등장 경고 (boss warning),audio/cc0/roar2.mp3,OpenGameArt · creature_roar_02 (80 CC0 RPG SFX) · rubberduck · CC0,assets.js / sound-pick.html,선택 후보,,,
+대박 족보 (jackpot),audio/cc0/sax07.mp3,OpenGameArt · jingles_SAX07 (Music Jingles) · Kenney · CC0,assets.js / sound-pick.html,선택 후보,,,
+전투 음악 (bgm 03 battle fruit),audio/cc0/sour.mp3,OpenGameArt · Deliciously Sour · Matthew Pablo · CC-BY 3.0,assets.js / sound-pick.html,선택 후보,,,
+고등급 등장·역전 컷인 (summon rare),audio/cc0/steel07.mp3,OpenGameArt · jingles_STEEL07 (Music Jingles) · Kenney · CC0,assets.js / sound-pick.html,선택 후보,,,
+전투 음악 (bgm 03 battle fruit),audio/cc0/td.mp3,OpenGameArt · Tower Defense Theme · DST · CC0,assets.js / sound-pick.html,기본 매핑,,,
+로비 음악 (bgm 01 home day),audio/cc0/town.mp3,OpenGameArt · Town Theme RPG · cynicmusic · CC0,assets.js / sound-pick.html,기본 매핑,,,
+battle 배경음 · 첫 출격,s/battle.mp3,프로젝트 합성,music.js,기존,,,
+boss 배경음 · 마지막 화덕,s/boss.mp3,프로젝트 합성,music.js,기존,,,
+daily 배경음 · 오늘의 선물,s/daily.mp3,프로젝트 합성,music.js,기존,,,
+danger 배경음 · 밀려오는 파도,s/danger.mp3,프로젝트 합성,music.js,기존,,,
+feast 배경음 · 한입 대축제,s/feast.mp3,프로젝트 합성,music.js,기존,,,
+joker 배경음 · joker,s/joker.mp3,OpenGameArt CC0 · Pro Sensory · [Taking you to the Circus](https://opengameart.org/content/taking-you-to-the-circus),music.js,기존,,,
+lobby 배경음 · 첫 한 입,s/lobby.mp3,프로젝트 합성,music.js,기존,,,
+lose 배경음 · 꺼지는 등불,s/lose.mp3,프로젝트 합성,music.js,기존,,,
+map1 배경음 · 사과꽃의 아침,s/map1.mp3,프로젝트 합성,music.js,기존,,,
+map10 배경음 · 궁전의 불빛,s/map10.mp3,프로젝트 합성,music.js,기존,,,
+map2 배경음 · 잎새 사이,s/map2.mp3,프로젝트 합성,music.js,기존,,,
+map3 배경음 · 북소리 발자국,s/map3.mp3,프로젝트 합성,music.js,기존,,,
+map4 배경음 · 딸기빛 소풍,s/map4.mp3,프로젝트 합성,music.js,기존,,,
+map5 배경음 · 파도의 식탁,s/map5.mp3,프로젝트 합성,music.js,기존,,,
+map6 배경음 · 불씨를 깨워,s/map6.mp3,프로젝트 합성,music.js,기존,,,
+map7 배경음 · 안개 속 한 걸음,s/map7.mp3,프로젝트 합성,music.js,기존,,,
+map8 배경음 · 황사의 장단,s/map8.mp3,프로젝트 합성,music.js,기존,,,
+map9 배경음 · 눈꽃 종,s/map9.mp3,프로젝트 합성,music.js,기존,,,
+march1 배경음 · 사과꽃의 아침 · 행진,s/march1.mp3,프로젝트 합성,music.js,기존,,,
+march10 배경음 · 궁전의 불빛 · 행진,s/march10.mp3,프로젝트 합성,music.js,기존,,,
+march2 배경음 · 잎새 사이 · 행진,s/march2.mp3,프로젝트 합성,music.js,기존,,,
+march3 배경음 · 북소리 발자국 · 행진,s/march3.mp3,프로젝트 합성,music.js,기존,,,
+march4 배경음 · 딸기빛 소풍 · 행진,s/march4.mp3,프로젝트 합성,music.js,기존,,,
+march5 배경음 · 파도의 식탁 · 행진,s/march5.mp3,프로젝트 합성,music.js,기존,,,
+march6 배경음 · 불씨를 깨워 · 행진,s/march6.mp3,프로젝트 합성,music.js,기존,,,
+march7 배경음 · 안개 속 한 걸음 · 행진,s/march7.mp3,프로젝트 합성,music.js,기존,,,
+march8 배경음 · 황사의 장단 · 행진,s/march8.mp3,프로젝트 합성,music.js,기존,,,
+march9 배경음 · 눈꽃 종 · 행진,s/march9.mp3,프로젝트 합성,music.js,기존,,,
+금속 타격,s/metal.mp3,OpenGameArt CC0 · BMacZero · [Metal Impact Sounds](https://opengameart.org/content/metal-impact-sounds),combat-audio.js,기존,,,
+omen 배경음 · omen,s/omen.mp3,OpenGameArt CC0 · Bobjt · [ring master](https://opengameart.org/content/ring-master),music.js,기존,,,
+danger 배경음,s/px/bgm/battle-moment-of-truth.mp3,Pixabay · lui_epicmusic-moment-of-truth-215397,music.js,기존,,,
+battle 배경음,s/px/bgm/battle-prelude.mp3,Pixabay · lui_epicmusic-prelude-to-the-beginning-212319,music.js,기존,,,
+finale 배경음,s/px/bgm/boss-final.mp3,Pixabay · alperomeresin-the-final-boss-battle-158700,music.js,기존,,,
+boss 배경음,s/px/bgm/boss-to-the-death.mp3,Pixabay · junipersona-to-the-death-159171,music.js,기존,,,
+joker 배경음,s/px/bgm/joker-halloween-waltz.mp3,Pixabay · harumachimusic-halloween-night-waltz-238151,music.js,기존,,,
+spooky 배경음,s/px/bgm/joker-spooky.mp3,Pixabay · sound4stock-halloween-spooky-music-620458,music.js,기존,,,
+lobby 배경음,s/px/bgm/lobby-bon-voyage.mp3,Pixabay · harumachimusic-bon-voyage-magnificent-bright-uplifting-orchestra-205093,music.js,기존,,,
+map1 배경음,s/px/bgm/region-medieval.mp3,Pixabay · deuslower-fantasy-medieval-ambient-237371,music.js,기존,,,
+map7 배경음,s/px/bgm/region-mysterious-box.mp3,Pixabay · harumachimusic-a-mysterious-little-box-ancient-like-folk-music-233859,music.js,기존,,,
+shop 배경음,s/px/bgm/shop-tavern.mp3,Pixabay · deuslower-medieval-citytavern-ambient-235876,music.js,기존,,,
+화살·투척,s/px/sfx/arrow-shot.mp3,Pixabay · djartmusic-arrow-swish_03-306040,combat-audio.js / rankfx.js,기존,,,
+고등급 일제사격·페어스트레이트,s/px/sfx/arrow-volley.mp3,Pixabay · djartmusic-many-arrows-flying-by-306037,combat-audio.js / rankfx.js,기존,,,
+보스 발걸음,s/px/sfx/boss-footsteps.mp3,Pixabay · universfield-heavy-walking-footsteps-352771,combat-audio.js / rankfx.js,기존,,,
+보스 포효,s/px/sfx/boss-roar.mp3,Pixabay · freesound_community-low-monster-roar-97413,combat-audio.js / rankfx.js,기존,,,
+고등급 대포,s/px/sfx/cannon-1.mp3,Pixabay · universfield-cannon-shot-352459,combat-audio.js / rankfx.js,기존,,,
+대포·포카드,s/px/sfx/cannon-2.mp3,Pixabay · universfield-cannon-shot-326182,combat-audio.js / rankfx.js,기존,,,
+카드 뒤집기·조커·하이카드·원페어·투페어,s/px/sfx/card-flip.mp3,Pixabay · freesound_community-flipcard-91468,combat-audio.js / rankfx.js,기존,,,
+소량 골드·원페어,s/px/sfx/coin-collect.mp3,Pixabay · liecio-collect-points-190037,combat-audio.js / rankfx.js,기존,,,
+다량 골드·하이카드·포스텝,s/px/sfx/coin-get.mp3,Pixabay · koiroylers-get-coin-351945,combat-audio.js / rankfx.js,기존,,,
+전설 등장,s/px/sfx/epic-reveal.mp3,Pixabay · alex_kizenkov-dark-engine-logo-141942,combat-audio.js / rankfx.js,기존,,,
+폭발·광역·처치·파이브카드,s/px/sfx/explosion-deep.mp3,Pixabay · daviddumaisaudio-large-underwater-explosion-190270,combat-audio.js / rankfx.js,기존,,,
+불꽃·화상,s/px/sfx/fire-magic.mp3,Pixabay · yodguard-fire-magic-5-378639,combat-audio.js / rankfx.js,기존,,,
+신성 시전 (로딩만 확인),s/px/sfx/holy-cast.mp3,Pixabay · dragon-studio-holy-spell-cast-450460,combat-audio.js / rankfx.js,기존,,,
+신성·로열·풀플러시·로열,s/px/sfx/holy-grand.mp3,db1dde4 추가 · 원출처 미확인,combat-audio.js / rankfx.js,기존,,,
+빙결,s/px/sfx/ice-freeze.mp3,Pixabay · chisper-ice-spell-freeze-645289,combat-audio.js / rankfx.js,기존,,,
+냉기 영역·트리플,s/px/sfx/ice-grand.mp3,db1dde4 추가 · 원출처 미확인,combat-audio.js / rankfx.js,기존,,,
+잭팟·강타,s/px/sfx/impact-cinematic.mp3,Pixabay · universfield-cinematic-impact-hit-352702,combat-audio.js / rankfx.js,기존,,,
+둔기·돌진·풀하우스,s/px/sfx/impact-ground.mp3,Pixabay · universfield-ground-impact-352053,combat-audio.js / rankfx.js,기존,,,
+팩 카드·승급·투페어·페어플러시,s/px/sfx/level-up.mp3,Pixabay · universfield-level-up-191997,combat-audio.js / rankfx.js,기존,,,
+마법·컷인·페어스트레이트·플러시·페어플러시,s/px/sfx/magic-grand.mp3,db1dde4 추가 · 원출처 미확인,combat-audio.js / rankfx.js,기존,,,
+정령 명중,s/px/sfx/magic-impact.mp3,Pixabay · rescopicsound-elemental-magic-spell-impact-outgoing-228342,combat-audio.js / rankfx.js,기존,,,
+바위·낙하·포카드,s/px/sfx/rock-smash.mp3,Pixabay · freesound_community-rock-smash-6304,combat-audio.js / rankfx.js,기존,,,
+찌르기·스트레이트,s/px/sfx/spear-stab.mp3,Pixabay · brvhrtz-stab-f-01-brvhrtz-224599,combat-audio.js / rankfx.js,기존,,,
+베기·쌍검,s/px/sfx/sword-slash-1.mp3,Pixabay · 54427377-sword-slash-476148,combat-audio.js / rankfx.js,기존,,,
+교대 베기,s/px/sfx/sword-slash-2.mp3,Pixabay · daviddumaisaudio-sword-slash-and-swing-185432,combat-audio.js / rankfx.js,기존,,,
+강한 베기·치명타·스트레이트플러시,s/px/sfx/sword-slice-heavy.mp3,Pixabay · universfield-sword-blade-slicing-flesh-352708,combat-audio.js / rankfx.js,기존,,,
+승리·로열·로열,s/px/sfx/victory-fanfare.mp3,Pixabay · universfield-victory-fanfare-152480,combat-audio.js / rankfx.js,기존,,,
+물 마법·플러시·풀플러시,s/px/sfx/water-magic.mp3,Pixabay · dragon-studio-elemental-spell-impact-water-478377,combat-audio.js / rankfx.js,기존,,,
+돌풍·트리플·풀하우스·스트레이트플러시,s/px/sfx/wind-long.mp3,Pixabay · lordsonny-long-whoosh-194554,combat-audio.js / rankfx.js,기존,,,
+관통·바람·포스텝·스트레이트,s/px/sfx/wind-whoosh.mp3,Pixabay · dragon-studio-whoosh-effect-382717,combat-audio.js / rankfx.js,기존,,,
+shop 배경음 · 시장 골목,s/shop.mp3,프로젝트 합성,music.js,기존,,,
+summon 배경음 · 봉인의 카드,s/summon.mp3,프로젝트 합성,music.js,기존,,,
+win 배경음 · 식탁을 돌려줘,s/win.mp3,프로젝트 합성,music.js,기존,,,
+조커·족보 상승,../s/boss_stomp.mp3,제공 팩 · 개별 원출처 미확인,gacha-fx.js / assets.js,기존 외부 경로,,,
+조커 화염,../s/fire_hit.mp3,제공 팩 · 개별 원출처 미확인,gacha-fx.js / assets.js,기존 외부 경로,,,
+조커 착지,../s/hammer_hit.mp3,제공 팩 · 개별 원출처 미확인,gacha-fx.js / assets.js,기존 외부 경로,,,
+팩 개봉,../s/summon_open.mp3,제공 팩 · 개별 원출처 미확인,gacha-fx.js / assets.js,기본 경로 → audio/cc0/packopen.mp3,,,
+전설 공개,../s/summon_mythic.mp3,제공 팩 · 개별 원출처 미확인,gacha-fx.js / assets.js,기본 경로 → audio/cc0/heavyfan.mp3,,,
+잭팟,../s/jackpot.mp3,제공 팩 · 개별 원출처 미확인,gacha-fx.js / assets.js,기본 경로 → audio/cc0/cozyjingle.mp3,,,
+릴 정지·족보·선택·소환·충격,Web Audio,프로젝트 자체 합성,feedback.js,기존,,,
+타격·처치·강타·보스·마법·컷인,Web Audio,프로젝트 자체 합성,combat-audio.js,기존,,,
+베기,audio/kitchen/slice.mp3,Lumina SFX · light-blade-swish + arcade-cracker-pop,battlefx.js,추가,0.186,-17.05,-1.59
+찌르기,audio/kitchen/jab.mp3,Lumina SFX · soft-air-whip-cut + plant-pot-tap,battlefx.js,추가,0.19,-17.35,-1.36
+투척,audio/kitchen/toss.mp3,Lumina SFX · soft-air-swipe-right + water-drops-from-spout,battlefx.js,추가,0.26,-15.95,-3.02
+마법,audio/kitchen/magic.mp3,Lumina SFX · frost-spell-cast + potion-bottle-fizz,battlefx.js,추가,0.44,-16.05,-4.56
+명중,audio/kitchen/pop.mp3,Lumina SFX · jar-cooling-seal-pop + water-drops-from-spout,combat-audio.js,추가,0.22,-15.85,-1.41
+광역,audio/kitchen/area.mp3,Lumina SFX · arcade-cracker-pop + potion-bottle-fizz + jar-cooling-seal-pop,combat-audio.js,추가,0.45,-16.05,-3.77
+원페어,audio/kitchen/rank-pair.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck,rankfx.js / feedback.js,추가,0.273,-15.95,-2.44
+투페어,audio/kitchen/rank-two.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck,rankfx.js / feedback.js,추가,0.275,-16.05,-2.44
+포스텝,audio/kitchen/rank-steps.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck,rankfx.js / feedback.js,추가,0.308,-16.05,-3.77
+트리플,audio/kitchen/rank-trio.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime,rankfx.js / feedback.js,추가,0.314,-16.05,-4.31
+스트레이트,audio/kitchen/rank-run.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime,rankfx.js / feedback.js,추가,0.348,-16.05,-4.94
+페어스트레이트,audio/kitchen/rank-rails.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime,rankfx.js / feedback.js,추가,0.357,-15.95,-5.06
+플러시,audio/kitchen/rank-vortex.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime + healing-spell-bloom,rankfx.js / feedback.js,추가,0.824,-16.01,-3.99
+페어플러시,audio/kitchen/rank-wings.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime + healing-spell-bloom,rankfx.js / feedback.js,추가,0.824,-16.03,-4.39
+풀하우스,audio/kitchen/rank-house.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime + healing-spell-bloom,rankfx.js / feedback.js,추가,0.824,-16.01,-4.34
+풀플러시,audio/kitchen/rank-seal.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime + healing-spell-bloom + cinematic-chapter-card-thump,rankfx.js / feedback.js,추가,0.834,-16.02,-4.82
+포카드,audio/kitchen/rank-quad.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime + healing-spell-bloom + cinematic-chapter-card-thump,rankfx.js / feedback.js,추가,0.834,-16.03,-5.3
+스트레이트플러시,audio/kitchen/rank-slash.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime + healing-spell-bloom + cinematic-chapter-card-thump,rankfx.js / feedback.js,추가,0.834,-15.98,-5.61
+파이브카드,audio/kitchen/rank-nova.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime + healing-spell-bloom + cinematic-chapter-card-thump + quest-completed-chime,rankfx.js / feedback.js,추가,1.064,-15.98,-5.72
+로열,audio/kitchen/rank-royal.mp3,Lumina SFX · plant-pot-tap + menu-confirm-pluck + coin-pickup-chime + healing-spell-bloom + cinematic-chapter-card-thump + glass-edge-title-rise + quest-completed-chime,rankfx.js / feedback.js,추가,1.064,-16.01,-6.46
+조커등장,audio/kitchen/joker.mp3,Lumina SFX · card-reveal-flips-into-focus + glass-edge-title-rise + menu-confirm-pluck,index.html,추가,0.594,-16.03,-4.25
+합체,audio/kitchen/merge.mp3,Lumina SFX · jar-cooling-seal-pop + healing-spell-bloom,index.html,추가,0.698,-15.97,-3.18
+뒤집기,audio/kitchen/flip.mp3,Lumina SFX · card-reveal-flips-into-focus,gacha-fx.js,추가,0.134,-16.05,-1.69
+R,audio/kitchen/foil-r.mp3,Lumina SFX · coin-pickup-chime + menu-confirm-pluck,gacha-fx.js,추가,0.271,-15.95,-1.87
+SR,audio/kitchen/foil-sr.mp3,Lumina SFX · coin-pickup-chime + menu-confirm-pluck + glass-edge-title-rise,gacha-fx.js,추가,0.576,-16.0,-4.31
+SSR,audio/kitchen/foil-ssr.mp3,Lumina SFX · coin-pickup-chime + menu-confirm-pluck + glass-edge-title-rise + healing-spell-bloom,gacha-fx.js,추가,0.777,-16.04,-5.66
+UR,audio/kitchen/foil-ur.mp3,Lumina SFX · coin-pickup-chime + menu-confirm-pluck + glass-edge-title-rise + healing-spell-bloom + quest-completed-chime,gacha-fx.js,추가,0.817,-15.95,-5.91
+일반보상·출석,audio/kitchen/reward.mp3,Lumina SFX · coin-counter-payout-settle + coin-pickup-chime,economy.js / daily.js,추가,0.219,-16.05,-2.32
+광고완료·조커재추첨,audio/kitchen/ad.mp3,Lumina SFX · reward-drawer-delivered + quest-accepted-chime,index.html,추가,0.464,-15.95,-2.95
+버튼탭,audio/kitchen/tap.mp3,Lumina SFX · menu-focus-tap + jar-cooling-seal-pop,combat-audio.js,추가,0.078,-16.75,-1.56
+웨이브시작,audio/kitchen/wave.mp3,Lumina SFX · kitchen-kettle-lid-set-into-rim + quest-accepted-chime,turn.js,추가,0.518,-16.0,-1.72
+보스등장,audio/kitchen/boss.mp3,Lumina SFX · cinematic-chapter-card-thump + shadow-spell-cast,combat-audio.js,추가,0.96,-16.02,-3.55
+승리,audio/kitchen/win.mp3,Lumina SFX · quest-completed-chime + healing-spell-bloom + coin-pickup-chime,index.html,추가,0.902,-16.04,-5.43
+패배,audio/kitchen/lose.mp3,Lumina SFX · menu-cancel-release + menu-confirm-pluck + plant-pot-tap,index.html,추가,0.712,-16.67,-1.33

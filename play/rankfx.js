@@ -248,12 +248,17 @@
    ],ms*.48,ms*(.36+i%5*.034));
   }
  }
+ function sound(key){
+  const scene=ranks[key]?.scene;
+  if(scene&&scene!=='high')window.combatAudio?.accent?.('rank-'+scene);
+ }
  let cancel;
  function show(key,still,hand=player?.hand,bonus=RANK[key]?.[1]){
   if(!Object.hasOwn(ranks,key)||hand?.length!==5||!player||document.hidden||ended||
     !document.getElementById('homeScreen')?.hidden||(navigator.webdriver&&!window.stdRankFxInTest)||
     document.querySelector('.stdCine'))return false;
   cancel?.();
+  sound(key);
   const owner=player,spec=ranks[key],{scene,tint,shake,intro,hit}=spec;
   const reducedMotion=still||matchMedia('(prefers-reduced-motion:reduce)').matches;
   const lite=reducedMotion||!impactPrefs.sprites||!enhancedFeedback();
@@ -328,7 +333,7 @@
   update();
   return true;
  }
- window.stdRankFx=Object.assign(show,{keys:Object.keys(ranks),
+ window.stdRankFx=Object.assign(show,{sound,keys:Object.keys(ranks),
   logo:hand=>logos[Object.keys(logos).find(key=>RANK[key][0].split(' · ')[0]===hand)],
   cancel:()=>cancel?.()});
 })();

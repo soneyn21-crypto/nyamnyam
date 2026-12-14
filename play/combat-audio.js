@@ -42,6 +42,60 @@
   'level-up':[0,.88,.55], 'magic-grand':[0,2.3,.5], 'holy-grand':[0,2.5,.6], 'ice-grand':[0,1.7,.55], 'victory-fanfare':[0,3.28,.9]
  };
  const clips=new Map(),loading=new Map();
+ // Short accents share the game's SFX slider and limiter. Reserve the
+ // foreground for reveals, even on a crowded board.
+ const accents=new Set(),pending=new Map(),buffers=new Map(),recent=new Map();
+ const quick=new Set(['slice','jab','toss','magic','pop','area','tap']);
+ const names=new Set('slice jab toss magic pop area tap wave boss merge win lose joker flip foil-r foil-sr foil-ssr foil-ur reward ad rank-pair rank-two rank-steps rank-trio rank-run rank-rails rank-vortex rank-wings rank-house rank-seal rank-quad rank-slash rank-nova rank-royal'.split(' '));
+ let epoch=0;
+ function prepare(name){
+  if(!pending.has(name)){
+   const context=audio;
+   pending.set(name,fetch('audio/kitchen/'+name+'.mp3')
+    .then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
+    .then(bytes=>context.decodeAudioData(bytes))
+    .then(b=>buffers.set(name,b))
+    .catch(()=>pending.delete(name)));
+  }
+  return pending.get(name);
+ }
+ function accent(name){
+  if(!names.has(name)||!volume||!audioAllowed())return;
+  try{
+   armReels();if(!audio||audio.state==='closed')return;
+   const now=performance.now(),serial=epoch,small=quick.has(name);
+   const tag=small&&!['tap','pop','area'].includes(name)?'launch':name;
+   if(now-(recent.get(tag)??-Infinity)<(tag==='tap'?75:small?135:180))return;
+   recent.set(tag,now);
+   function start(){
+    if(serial!==epoch||!volume||!audioAllowed()||!buffers.has(name)||
+       performance.now()-now>(small?100:300))return;
+    const cap=window.stdPower?.low?2:4;
+    if(small&&accents.size>=cap-1)return;
+    if(accents.size>=cap){
+     const first=accents.values().next().value;
+     first.stop();accents.delete(first);
+    }
+    const src=audio.createBufferSource(),gain=audio.createGain();
+    src.buffer=buffers.get(name);
+    gain.gain.value=(small?.16:.32)/Math.sqrt(1+accents.size);
+    src.connect(gain).connect(output());
+    src.onended=()=>{accents.delete(src);gain.disconnect()};
+    src.start();accents.add(src);
+   }
+   if(buffers.has(name))start();
+   else prepare(name).then(start).catch(()=>{});
+  }catch{/* Optional accents never block an action. */}
+ }
+ function launch(u){
+  const p=profile(u),w=p.accent||p.weapon;
+  const kind=({sword:'slice',twin:'slice',claw:'slice',spear:'jab',charge:'jab',
+   bow:'toss',cannon:'toss',dart:'toss',food:'toss',blunt:'jab',fist:'jab'})[w];
+  accent(kind||'magic');
+ }
+ document.addEventListener('click',e=>{
+  if(e.isTrusted&&e.target.closest?.('button:enabled:not(#soundToggle)'))accent('tap');
+ },true);
  function loadClip(name){
   if(loading.has(name))return loading.get(name);
   const request=fetch('s/px/sfx/'+name+'.mp3')
@@ -61,6 +115,7 @@
   if(!audioAllowed()||!volume)return;
   armReels();if(!audio)return;
   for(const name of Object.keys(cues))loadClip(name);
+  for(const name of quick)prepare(name);
   removeEventListener('pointerdown',warm,true);removeEventListener('keydown',warm,true);
  }
  addEventListener('pointerdown',warm,true);addEventListener('keydown',warm,true);
@@ -121,6 +176,9 @@
   return uiBus;
  }
  function stop(){
+  epoch++;recent.clear();
+  for(const src of accents)src.stop();
+  accents.clear();
   for(const v of active)v.stop();
   for(const a of media)a.pause();
   media.clear();last.clear();
@@ -153,6 +211,8 @@
     active.values().next().value.stop();
    }
    last.set(tag,t);
+   if(kind==='hit')accent(['area','zone','burst','splash','chain','world'].includes(skill)?'area':'pop');
+   if(kind==='boss')accent('boss');
    const overrideKey={legend:'cutinLegend',jackpot:'impactLegend',boss:'boss',cutin:'cutin'}[kind];
    const override=overrideKey&&window.stdAssets?.sfx?.[overrideKey];
    if(override){window.stdMusic?.duck(950,.29);ui(override,.78+Math.random()*.1,.97+Math.random()*.06);return}
@@ -318,7 +378,7 @@
   const a=new Audio(file);a.baseGain=gain;media.add(a);a.volume=gain*volume;a.playbackRate=rate;
   a.onpause=a.onended=a.onerror=()=>media.delete(a);a.play().catch(()=>media.delete(a));return a;
  }
- window.combatAudio={play,contacts,profile,output,stop,ui,get count(){return active.size}};
+ window.combatAudio={accent,launch,play,contacts,profile,output,stop,ui,get count(){return active.size}};
  const row=document.querySelector('.stdVolRow')?.cloneNode(true);
  if(row){
   row.querySelector('span').textContent='효과음';
