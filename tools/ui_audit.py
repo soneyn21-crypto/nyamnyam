@@ -97,7 +97,7 @@ def check(browser,w,h):
         click('[data-section='+tab+']')
         snap(tab,'#store')
         if tab=='utility':
-            p.locator('[data-id=i-goldx2-3] .stdPrice').scroll_into_view_if_needed()
+            p.locator('[data-id=i-goldx2-3]').evaluate("e=>e.scrollIntoView({block:'start'})")
             snap('discount','#store')
             click('[data-id=i-goldx2-3] .stdPrice')
             snap('price','#buySheet')
