@@ -164,7 +164,7 @@
       const path = [];
       if(u.grade<9)path.push('같은 ★' + u.grade + ' 두 마리 → <b>★' + (u.grade + 1) + '</b>');
       try {
-        const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
+        const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id) && !secretRecipe(g));
         if (gs.length && !window.stdTurn?.locked(player,7)) path.push('합성 대상 · ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
       } catch {}
       const values = [attackPower(u).toFixed(1), unitIdentity.size(unitRange(u),player.board.indexOf(u)), unitInterval(r,player,u).toFixed(2)+'초'];
@@ -335,7 +335,10 @@
       spark.style.cssText = 'left:' + (16 + i * 37 % 68) + '%;top:' + (i * 53 % 100) + '%;animation-delay:-' + i * .17 + 's';
       band.append(spark);
     }
-    el.querySelector('b').textContent = hand;
+    const logo = !opt.title && window.stdRankFx?.logo?.(hand);
+    const headline = el.querySelector('.cineText b');
+    headline.textContent = logo || hand;
+    if (logo) headline.classList.add('rankLogo');
     el.querySelector('em').textContent = opt.sub ?? who;
     host.append(el);
     const title = el.querySelector('.cineText b');

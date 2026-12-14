@@ -366,6 +366,7 @@
   const ok=await collectionLab.claimAttendance({n:n+1,last,cards},id,copies,reward.t||0,reward.m||0,bonus);
   if(!ok)throw Error('저장할 수 없어요. 다른 창을 닫고 새로고침해 주세요.');
   load();syncAttendance();save();
+  window.combatAudio?.accent?.('reward');
   return {id,bonus,key:reward.key,form,duplicate,copies,grade,attendance:true};
  }
  function node(tag,cls,text){

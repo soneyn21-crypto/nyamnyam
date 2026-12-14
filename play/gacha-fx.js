@@ -19,6 +19,10 @@
  }
  let stop;
  const JOKER_PACE=1;
+ function flipSound(foil){
+  globalThis.combatAudio?.accent?.('flip');
+  if(ORDER.indexOf(foil)>0)globalThis.combatAudio?.accent?.('foil-'+foil.toLowerCase());
+ }
  function reveal(host,cards,levels,done,joker=false){
   stop?.();
   const layer=document.createElement('div');
@@ -229,7 +233,7 @@
      {transform:'perspective(750px) rotateY(90deg)',opacity:0});
     animate(back,frames.map(f=>({easing:'ease-in-out',...f})),flip,0,'linear');
     // main sound-match: 카드마다 넘김 소리, 금색(SR) 카드는 컷인 소리. 전설은 위의 암전 소리가 맡는다.
-    at(flip,()=>{window.combatAudio?.play('card-flip');if(level===2)window.combatAudio?.play('cutin',4)});
+    at(flip,()=>{if(!joker)flipSound(cards[i].dataset.f);window.combatAudio?.play('card-flip');if(level===2)window.combatAudio?.play('cutin',4)});
     if(level)animate(back,[{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 0 3px var(--edge),0 0 26px 6px var(--edge)'}],140,land-120);
     animate(card,[{transform:'perspective(750px) rotateY(-90deg)',opacity:0},
      {offset:.48,opacity:1,transform:'scale('+[1,1.03,1.06,1.14][level]+')',filter:legend?'brightness(1.9)':'none'},
@@ -272,6 +276,7 @@
    const face=faceFor(recipeById(receipt.id),f,!receipt.duplicate,false,receipt.form);
    stage.querySelector('.recipeCard')?.remove();
    stage.append(face);window.fitKitchenCards?.(stage);
+   flipSound(f);
    stage.dataset.phase=phase='flip';stage.dataset.grade=f;
    for(const animation of stage.getAnimations())animation.currentTime=0;
    stage.classList.toggle('finalCard',index===queue.length);
@@ -311,7 +316,8 @@
   const grid=d.querySelector('.gfxGrid'),cards=[];
   receipts.forEach((r,i)=>{
    const f=grades[i]||'N',c=document.createElement('div');c.className='gfxCard';c.dataset.f=f;c.style.setProperty('--cc',colors[grade[f]]);
-   c.innerHTML='<div class="gfxFace"><em>'+(SHOW[f]||f)+'</em>'+(BON[f]?'<span class="cardBonus">+'+BON[f]+'%</span>':'')+'<span class="gfxArt">'+art(r.id,r.form)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div>';
+   const stars=Math.max(r.form||1,dish(r.id).highGrade||1);
+   c.innerHTML='<div class="gfxFace"><em>'+(stars>1?'★'+stars:SHOW[f]||f)+'</em>'+(BON[f]?'<span class="cardBonus">+'+BON[f]+'%</span>':'')+'<span class="gfxArt">'+art(r.id,r.form)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div>';
    c.querySelector('strong').textContent=nm(r);c.querySelectorAll('.gfxArt [data-evo-species]').forEach(x=>x.removeAttribute('data-evo-species'));grid.append(c);cards.push(c);
   });
   document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.showModal();

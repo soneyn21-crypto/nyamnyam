@@ -57,7 +57,7 @@
   const charges=CHARGE.map(([n,bonus,won],i)=>({id:'d-'+n,section:'charge',charge:true,bonus,base:n,dia:n+bonus,won,name:'다이아 '+n.toLocaleString('ko-KR')+(bonus?' +'+bonus:''),art:kitIcon('diamond'),category:'money',hot:i===3,
     detail:'다이아 '+(n+bonus).toLocaleString('ko-KR')+'개'+(bonus?' ('+n+'+'+bonus+')':'')+' · ₩'+won.toLocaleString('ko-KR')}));
   // 실결제(원화) 상품은 결제가 연결되기 전까지 '준비 중'으로 막는다(출시 요건 R03). 연결되면 window.NYAM_BILLING_READY=true.
-  const billingReady=()=>window.NYAM_BILLING_READY===true;
+  const billingReady=()=>!window.NYAM_RELEASE&&window.NYAM_BILLING_READY===true;
   const chargeBuy=item=>{if(!billingReady())return;credits.cash+=item.dia;renderShop();status('다이아 '+item.dia.toLocaleString('ko-KR')+'개 충전 완료! (베타 무료 지급 · 결제 없음)')};
   // ── 2026-12-13 대표 지시: 실제 판매 상품 — 맵 스킨 10종 · 데미지 스킨 6종 · 신화 세트(원화 제작 중)
   const RT=window.restTheme;
@@ -143,7 +143,7 @@
     description.textContent=item.detail;
     policy.textContent=item.group?'같은 종류는 하나만 장착해요.':'';
     const payment=document.createElement('small');
-    payment.textContent=unavailable(item)?priceLabel(item):item.currency?'게임 재화만 사용해요. 실제 결제는 없어요.':'';
+    payment.textContent=unavailable(item)?priceLabel(item):item.currency?'게임 재화만 써요. 결제·환불은 없어요.':'';
     detail.classList.add('stdNice');
     const big=document.createElement('div');big.className='sdArt';big.innerHTML=item.art||(typeof guideArt==='function'?guideArt(item.id):'');
     const why=document.createElement('div');why.className='sdWhy';why.textContent=whyOf(item);

@@ -558,6 +558,7 @@ function revealHand(original,rerolling=false,automatic=false){
   function upgrade(){
     const before=handPower[original],after=handPower[key];
     if(after<=before)return;
+    window.stdRankFx?.sound?.(key);
     const fill=document.querySelector('#summary .handMeter i');
     if(!reduced.matches&&fill?.animate){
       animateReel(fill,[{transform:'scaleX('+before/after+')'},{transform:'scaleX(1)'}],
@@ -596,6 +597,7 @@ function revealHand(original,rerolling=false,automatic=false){
   const hit=end+40+level*14;
   reelLockUntil=performance.now()+end+250;
   if(automatic){
+    at(end,()=>window.stdRankFx?.sound?.(key));
     if(!still)try{scoreReels(stops,0,hit)}catch{}
     return;
   }
@@ -614,6 +616,7 @@ function revealHand(original,rerolling=false,automatic=false){
     announceRank(level,hand,still);
     let shown=false;
     try{shown=window.stdRankFx?.(key,still,hand,bonus)}catch{}
+    if(!shown)window.stdRankFx?.sound?.(key);
     if(!shown)pulse([0,9,[8,55,9],19,[13,65,18],[15,42,23],[22,48,30]][level]);
     // Use just one extra surface per hand. Keep the compact stamp in all modes.
     if(!shown&&typeof enhancedFeedback==='function'&&enhancedFeedback()){

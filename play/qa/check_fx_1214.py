@@ -58,7 +58,7 @@ with sync_playwright() as pw:
       s.board[2]=actors[0];
       render();
       playing=true;
-      const nodes=()=>Array.from(document.querySelectorAll('.bfLayer [data-impact]'));
+      const nodes=()=>Array.from(document.querySelectorAll('.bfLayer [data-impact],#enemies .arenaImpact[data-impact]'));
       const show=async (i,isolated=false)=>{
         const u=s.board[2]=actors[i];
         queuePose(s,2,u,e);
@@ -72,7 +72,7 @@ with sync_playwright() as pw:
       };
       await show(0,true);
       const dragon=fx.describe(s.board[2]).shot;
-      const basic=nodes().map(n=>n.dataset.shape);
+      const basic=nodes().map(n=>n.dataset.art);
       await show(1);
       await show(1);
       await show(0);
@@ -103,8 +103,9 @@ with sync_playwright() as pw:
       return {basic,area,spread,chain,dense,dragon};
     }""")
     print(result, issues)
-    assert result['dragon']=='sk-pierce' and result['basic']==['flame']
-    assert result['area']==['area'] and result['spread']==['area']
+    assert result['dragon']=='sk-pierce' and result['basic']==['sheet-manual-aoe']
+    # Sparse boards retain the initial stroke until its fade completes.
+    assert result['area']==['basic','area','area','area'] and result['spread']==['area']
     assert result['chain'] and set(result['chain'])=={'chain'}
     assert not result['dense'] and not issues
     browser.close()
