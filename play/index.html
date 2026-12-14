@@ -5220,7 +5220,8 @@ function cardExchangePanel(){
  panel.append(el('small','여분 '+cost+'장 → 같은 등급 보유 카드 1장'),grid);
  return panel;
 }
-const upgradeButton=r=>{const p=collectionLab.cardProgress(r.id);const b=btn(p.level>=5?'최대 강화':p.ready?'강화 · '+p.cost+'장 소모':p.missing+'장 더 필요',()=>{if(!b.isConnected||!d.open)return;const upgraded=collectionLab.upgrade(r.id);if(upgraded)globalThis.combatAudio?.play('level-up');notice=upgraded?r.name+' 강화 완료 · 다음 솔로 전투에 반영 가능':'강화 조건을 다시 확인하세요.';redraw()});b.disabled=!p.ready;return b};
+const upgradeButton=r=>{const p=collectionLab.cardProgress(r.id);const b=btn(p.level>=5?'최대 강화':p.ready?'강화 · '+p.cost+'장 소모':p.missing+'장 더 필요',()=>{if(!b.isConnected||!d.open)return;const upgraded=collectionLab.upgrade(r.id);if(upgraded)globalThis.combatAudio?.play('level-up');notice=upgraded?'':'강화 조건을 다시 확인하세요.';redraw();
+ if(upgraded)d.querySelector('.forgeDetail')?.animate([{filter:'brightness(2.5)',transform:'scale(.95)'},{filter:'brightness(1)',transform:'scale(1)'}],650)});b.disabled=!p.ready;return b};
 const guideSteps={
  shop:['1/2 · 요리몬 수집','cards','카드 강화 알아보기'],
  cards:['2/2 · 카드 강화',null,'가이드 완료']
@@ -5321,6 +5322,7 @@ window.cardPresentation={
   return wrapper(key,star);
  }
 };
+let focusCard;
 function library(album){
  const {list,state,cardProgress}=collectionLab,foil=window.stdFoil;
  const owned=list.filter(r=>state.cards[r.id]),ready=owned.filter(r=>cardProgress(r.id).ready);
@@ -5340,15 +5342,38 @@ function library(album){
   const b=btn(label,()=>{cardFilter=key;redraw();d.querySelector('.cardTiles').scrollTop=0});
   b.setAttribute('aria-pressed',String(key===cardFilter));side.append(b);
  }
- if(!album)side.append(cardExchangePanel());
+ const detail=el('section');
+ if(!album){
+  layout.classList.add('forge');detail.className='forgeDetail';
+  const help=btn('?',()=>{notice=notice?'':'같은 카드로 공격력을 올려요. 합성은 등급을 올려요.';redraw()});
+  help.setAttribute('aria-label','강화와 합성 도움말');
+  side.append(cardExchangePanel(),help);
+ }
  const visible=(album?list:owned).filter(filters[cardFilter][1]);
  if(!album)visible.sort((a,b)=>Number(cardProgress(b.id).ready)-Number(cardProgress(a.id).ready)||cardProgress(b.id).tier-cardProgress(a.id).tier||a.name.localeCompare(b.name,'ko'));
+ function select(r){
+  focusCard=r.id;
+  for(const node of grid.children)node.setAttribute('aria-pressed',String(node.dataset.id===focusCard));
+  const p=cardProgress(focusCard),max=p.level===5,next=Math.min(5,p.level+1);
+  const stats=el('div'),gauge=el('progress'),action=upgradeButton(r);
+  gauge.max=p.cost+1;gauge.value=p.cards;gauge.setAttribute('aria-label','보유 장수');
+  stats.append(el('b','Lv.'+p.level+(max?'':' → Lv.'+next)),el('strong','공격 +'+p.level*2+'%'+(max?'':' → +'+next*2+'%')));
+  if(!max)stats.append(gauge,el('small',p.cards+'/'+gauge.max+'장'));
+  action.className='forgeAction';
+  detail.replaceChildren(faceFor(r,foil.best(focusCard),false,false,state.attendance?.cards[focusCard]?.grade),stats,action);
+  foil.upgradeBtn(detail,focusCard);
+  window.fitKitchenCards?.(detail);
+ }
  function fill(row,r){
   const p=cardProgress(r.id);
   row.append(faceFor(r,foil.best(r.id),false,!p.cards,state.attendance?.cards[r.id]?.grade));
   if(!album){
-   row.append(el('small','Lv.'+p.level+' · 공격 +'+p.level*2+'% · '+p.cards+'장'),upgradeButton(r));
-   foil.upgradeBtn(row,r.id);
+   row.dataset.id=r.id;row.tabIndex=0;row.setAttribute('role','button');
+   row.setAttribute('aria-pressed',String(r.id===focusCard));
+   row.classList.toggle('ready',p.ready);
+   row.append(el('small',(p.ready?'▲ ':'')+'Lv.'+p.level+' · '+p.cards+'장'));
+   row.onclick=()=>select(r);
+   row.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(r)}};
   }
  }
  // Keep scroll geometry stable without decoding the entire album on entry.
@@ -5367,7 +5392,9 @@ function library(album){
   grid.append(row);
  }
  if(!visible.length)grid.append(stdEmpty(owned.length?'조건에 맞는 카드가 없어요':'아직 모은 카드가 없어요','다른 등급도 확인해 보세요','뽑기 열기',()=>{screen='shop';lastDraw=[];redraw()}));
- layout.append(side,grid);return layout;
+ layout.append(side,grid);
+ if(!album&&visible.length){layout.append(detail);select(visible.find(r=>r.id===focusCard)||visible[0])}
+ return layout;
 }
 function mailbox(){
  const panel=el('section');panel.className='rewardMail';
