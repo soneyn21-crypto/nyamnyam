@@ -28,14 +28,16 @@
   abaloneMoon:['체력이 더 적은 적 셋',3,0],foieOpera:['다른 종류 넷',4,.25],
   azureDragon:['같은 종류 여섯',6,0],scarletPearl:['체력 25~75%인 적 둘',2,.7]
  };
+ // 12/14 원화 도착분은 이름·그림 공개(Arena 원화 → evo-hq-r08-<id>.webp)
+ const REVEALED={thermidor:'랍스터 테르미도르',pekingDuck:'북경오리',blackRisotto:'흑트러플 리소토',wagyu:'와규 스테이크'};
  const recipes=rows.map(([id,highGrade,key,hand,role,skillName,period,select],i)=>({
   id,highGrade,key,hand,role,skillName,period,select,pattern:patterns[id],skill:'haute_'+id,
-  name:(highGrade===8?'전설 ':'')+'★'+highGrade+' · ??? 미공개 '+String(i+1).padStart(2,'0'),
+  name:REVEALED[id]||((highGrade===8?'전설 ':'')+'★'+highGrade+' · ??? 미공개 '+String(i+1).padStart(2,'0')),
   need:[...new Set(hand)],power:power[role],icon:'？'
  }));
  const ids=new Map(recipes.map((r,i)=>[r.id,i]));
  function portrait(id){
-  if(!ids.has(id))return '';
+  if(!ids.has(id)||REVEALED[id])return '';
   // Silhouette of approved existing artwork only.
   return '<span class="piece dishArt highSecret" aria-hidden="true" style="display:inline-block;vertical-align:middle;background:url(guardian-actions.webp) 0 '+(ids.get(id)%4*100/3)+'% / 200% 400% no-repeat;filter:brightness(0)!important"></span>';
  }
