@@ -35,7 +35,11 @@ with sync_playwright() as pw:
       }
       if(!stdPower.low)throw Error('expected low power');
       await motionBank.curvesReady;
-      await Promise.all(performance.getEntriesByType('resource').filter(r=>r.name.includes('/art/fx/')&&!r.name.includes('/vfx-'))
+      // Required FX must decode. Optional Arena stages may be absent.
+      await stdBattleFx.skillSheetsReady;
+      await Promise.all(performance.getEntriesByType('resource').filter(r=>
+        r.name.includes('/art/fx/')&&!r.name.includes('/vfx-')&&
+        (!r.name.includes('/fx/skill/')||r.name.endsWith('.webp')&&r.responseStatus===200))
         .map(r=>{const img=new Image();img.src=r.name;return img.decode()}));
       dish('gDragon');
       return [...dishIndex.values()].map(r=>[r.id,r.name,...[1,3,6].map(grade=>{

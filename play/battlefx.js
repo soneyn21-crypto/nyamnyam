@@ -645,14 +645,15 @@
    impact(c.i,c.u,c.target);return;
   }
   skillAt.set(c.u,now);stat.skills[c.skill]=(stat.skills[c.skill]||0)+1;
-  impact(c.i,c.u,c.target,c.skill,0,c.again);
-  if(['chain','pierce','area'].includes(c.skill))window.stdBattleFx.connect(c);
+  const seq=window.stdBattleFx.skillSequence(c),delay=seq?.delay||0;
+  if(!seq?.impact)impact(c.i,c.u,c.target,c.skill,delay,c.again);
+  if(['chain','pierce','area'].includes(c.skill))window.stdBattleFx.connect(c,delay,seq?.impact);
   // One detonation for the whole area. Chain and pierce progress in hit order.
   if(c.skill==='chain'||c.skill==='pierce'){
    const seen=new Set([c.target]),interval=Math.min(c.skill==='chain'?65:38,120/Math.max(1,c.extra.length));
    for(const e of c.extra){
     if(seen.has(e))continue;
-    impact(c.i,c.u,e,c.skill,seen.size*interval);
+    impact(c.i,c.u,e,c.skill,delay+seen.size*interval);
     seen.add(e);
     if(player.enemies.length>=80&&seen.size===4)break;
    }
@@ -738,6 +739,88 @@
   ctx.drawImage(image,k%columns*sw,Math.floor(k/columns)*sh,sw,sh,-dw/2,-dh/2,dw,dh);
   ctx.restore();
  }
+ // Optional Arena cells. Snapshot the available phases once per cast, so
+ // finishing a download during flight never changes the current sequence.
+ const root='art/fx/skill/',sheets=new Map();
+ async function loadPhase(element,phase,config){
+  const {rows,cols,frames=rows*cols,blend}=config;
+  if(![rows,cols,frames].every(n=>Number.isSafeInteger(n)&&n>0)||frames>rows*cols)return;
+  if(phase==='impact'?(frames<12||frames>16):phase!=='projectile'&&frames!==8)return;
+  const image=new Image();
+  image.src=root+element+'_'+phase+'.webp';
+  await image.decode();
+  if(image.naturalWidth%cols||image.naturalHeight%rows)return;
+  const sw=image.naturalWidth/cols,sh=image.naturalHeight/rows;
+  sheets.set(element,{...sheets.get(element),[phase]:{image,cols,frames,sw,sh,blend}});
+ }
+ fx.skillSheetsReady=fetch(root+'index.json').then(r=>r.json()).then(({defaults,elements})=>{
+  const requests=[];
+  for(const [element,overrides] of Object.entries(elements)){
+   if(!/^[a-z0-9-]+$/.test(element))continue;
+   for(const phase of ['cast','projectile','impact','residue']){
+    const config=overrides[phase]===undefined?defaults[phase]:overrides[phase];
+    if(config)requests.push(loadPhase(element,phase,config));
+   }
+  }
+  return Promise.allSettled(requests);
+ }).catch(()=>{}); // Offline, missing or invalid manifest keeps the original effects.
+ function cell(sheet,t,x,y,size,opacity,angle=0){
+  const {image,cols,frames,sw,sh,blend}=sheet;
+  const k=Math.min(frames-1,Math.floor(clamp(t)*frames)),scale=size/Math.max(sw,sh);
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=clamp(opacity);
+  if(blend==='screen')ctx.globalCompositeOperation='screen';
+  ctx.drawImage(image,k%cols*sw,Math.floor(k/cols)*sh,sw,sh,-sw*scale/2,-sh*scale/2,sw*scale,sh*scale);
+  ctx.restore();
+ }
+ const gatherMs=112,flightMs=128,contactMs=gatherMs+flightMs,burstMs=224,fadeMs=128;
+ function sequence(element,from,to,size,target){
+  const phases=sheets.get(element);
+  if(!phases||!surface())return;
+  const area={kind:'sequence',element,phases,from,to,size,target};
+  enqueue(area,[],contactMs+burstMs+fadeMs);
+  return {delay:contactMs,impact:!!phases.impact};
+ }
+ fx.skillSequence=c=>{
+  const element=c.skill==='chain'?'lightning':c.skill==='burn'?'fire':fx.element(c.u);
+  if(!sheets.has(element))return;
+  const target=fx.point(c.target);
+  return sequence(element,fx.origin(c.i),target,target[2]*2.65,c.target);
+ };
+ function drawSequence({area,elapsed,dense}){
+  // Follow live enemies without layout reads. Lock the last point for the debris.
+  if(area.target){
+   const p=globalThis.enemyPaintPoint?.(area.target);
+   if(p)area.to=p.slice(0,2);
+   if(elapsed>=contactMs)area.target=null;
+  }
+  const {phases,element,from:[sx,sy],to:[x,y],size}=area;
+  const [,bolt,,fragment]=lookup[element]||lookup.magic;
+  if(elapsed<gatherMs){
+   const t=elapsed/gatherMs;
+   if(phases.cast)cell(phases.cast,t,sx,sy,size*.88,1);
+   else stamp('hit-flash',sx,sy,size*(1-.8*t),size*(1-.8*t),Math.sin(Math.PI*t),t*2,0,true);
+  }else if(elapsed<contactMs){
+   const dx=x-sx,dy=y-sy,angle=Math.atan2(dy,dx);
+   for(let j=dense?1:4;j>=0;j--){
+    const age=elapsed-gatherMs-j*10;
+    if(age<0)continue;
+    const t=age/flightMs,px=sx+t*dx,py=sy+t*dy;
+    const d=size*(.52-.065*j),alpha=j ? .5*(1-j/5) : 1,loop=age/64%1;
+    if(phases.projectile)cell(phases.projectile,loop,px,py,d,alpha,angle);
+    else stamp(bolt,px,py,d,d,alpha,angle,loop);
+   }
+  }else if(elapsed<contactMs+burstMs){
+   // Missing impacts are handled by the native contact strip or area renderer.
+   if(phases.impact)cell(phases.impact,(elapsed-contactMs)/burstMs,x,y,size,1);
+  }else{
+   const t=(elapsed-contactMs-burstMs)/fadeMs,alpha=(1-t)**2;
+   if(phases.residue)cell(phases.residue,t,x,y,size,alpha);
+   else for(let i=0;i<(dense?2:5);i++){
+    const a=i*2.4,r=size*(.24+.29*t),d=size*(.2-.12*t);
+    stamp(fragment,x+Math.cos(a)*r,y+Math.sin(a)*r+size*.14*t*t,d,d,alpha*.75,a+t,t);
+   }
+  }
+ }
  function ray(art,x,y,dx,dy,width,t,alpha){
   // Each sample is a complete moving sprite. The tail drains past the endpoint.
   const angle=Math.atan2(dy,dx),length=Math.hypot(dx,dy);
@@ -815,6 +898,7 @@
   for(const [x,y] of points)stamp('hit-flash',x*W/100,y*H/100,42*(1-t),42*(1-t),alpha*.83,t*3,0,true);
  }
  function draw(c,t){
+  if(c.area.kind==='sequence'){drawSequence(c);return}
   if(c.area.kind==='chain'||c.area.kind==='pierce'){arcs(c,t);return}
   const {area:a,dense}=c,[core,beam,slash,shard]=lookup[a.element];
   const x=a.cx*W/100,y=a.cy*H/100,w=a.w*W/100,h=a.h*H/100;
@@ -828,12 +912,12 @@
    case 'ring':
     stamp('hit-shock',x,y,w*2.24*p,h*2.45*p,alpha);
     ripple(x,y,Math.min(w,h),t,dense);
-    stamp(core,x,y,w*p,h*p,alpha,t*.8,t);break;
+    if(!a.customImpact)stamp(core,x,y,w*p,h*p,alpha,t*.8,t);break;
    case 'blast':{
     stamp('sheet-hit-earth',x,y,5*w,5*h,alpha,0,t*.83);
-    stamp('sheet-manual-aoe',x,y,3*w,3*h,alpha*.94,0,t);
+    if(!a.customImpact)stamp('sheet-manual-aoe',x,y,3*w,3*h,alpha*.94,0,t);
     ripple(x,y,Math.min(w,h)*2,t,dense);
-    stamp(core,x,y-h*.48*p,w*1.68*p,h*1.76*p,alpha*.88,0,t);
+    if(!a.customImpact)stamp(core,x,y-h*.48*p,w*1.68*p,h*1.76*p,alpha*.88,0,t);
     stamp('sl-smash-gold',x,y-h*.26,w*2.3*p,h*1.45*p,alpha*.62,t*.5,0,true);
     const n=dense?5:11;
     for(let j=0;j<n;j++){
@@ -882,7 +966,8 @@
   if(paused||modal){raf=requestAnimationFrame(paint);return}
   ctx.clearRect(0,0,W,H);
   for(const c of casts){
-   c.elapsed=Math.max(0,now-c.start);
+   if(now<c.start)continue;
+   c.elapsed=now-c.start;
    const t=c.area.kind==='zone'?Math.min(1,Math.max((player.time-c.time)/2,Math.min(.12,c.elapsed/2000))):c.elapsed/c.ms;
    if(t>=1||t<-.1){casts.delete(c);continue}
    draw(c,clamp(t));
@@ -914,7 +999,11 @@
   const dense=player.enemies.length>=80;
   if(world)cutin(u);
   const points=world?victims.slice(0,dense?16:80).map(e=>pos(e.d)):[];
-  enqueue(area,points,world?400:390);
+  const seq=sequence(area.element,[area.x*W/100,area.y*H/100],[area.cx*W/100,area.cy*H/100],
+   2.2*Math.min(area.w*W/100,area.h*H/100),
+   area.kind==='strike'?victims.find(e=>e.uid===area.uid):null);
+  if(seq?.impact&&area.kind==='strike')return;
+  enqueue(seq?.impact?{...area,customImpact:true}:area,points,world?400:390,seq?.delay);
  }
  function surface(){
   if(owner!==player){clear();owner=player}
@@ -927,15 +1016,15 @@
   }
   return true;
  }
- function enqueue(area,points,ms){
-  casts.add({area,dense:player.enemies.length>=80,points,element:area.element,time:player.time,start:performance.now(),ms});
+ function enqueue(area,points,ms,delay=0){
+  casts.add({area,dense:player.enemies.length>=80,points,element:area.element,time:player.time,start:performance.now()+delay,ms});
   if(!raf)raf=requestAnimationFrame(paint);
  }
- fx.connect=c=>{
+ fx.connect=(c,delay=0,customImpact=false)=>{
   if(!surface())return;
   const [x,y]=fx.point(c.target);
   if(c.skill==='area'){
-   enqueue({kind:'ring',cx:x*100/W,cy:y*100/H,w:10,h:100/6,element:fx.element(c.u)},[],345);
+   enqueue({kind:'ring',customImpact,cx:x*100/W,cy:y*100/H,w:10,h:100/6,element:fx.element(c.u)},[],345,delay);
    return;
   }
   const points=[[x,y]];
@@ -943,7 +1032,7 @@
    if(e!==c.target)points.push(fx.point(e).slice(0,2));
    if(player.enemies.length>=80&&points.length===4)break;
   }
-  if(points.length>1)enqueue({kind:c.skill},points,355);
+  if(points.length>1)enqueue({kind:c.skill},points,355,delay);
  };
  const previous=fx.clear;
  fx.clear=()=>{clear();previous()};
