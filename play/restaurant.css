@@ -149,7 +149,7 @@
   html body #homeScreen #playMenu :is(#deploy,#resumeGame,#cinemaOpen):enabled,
   html body #homeScreen #playMenu #heroLobbyEntry button:enabled,
   html body #startSheet #battleSetup :is(#soloStart,#aiStart,#aiSpeedStart,#worldOpen):enabled,
-  html body .wrap>.layout .panel.kitchen:has(#slots) :is(#quickDraw,#cook,#reroll,#exchange,#recipePicker):enabled,
+  html body .wrap>.layout .panel.kitchen:has(#slots) :is(#quickDraw,#cook,#reroll,#exchange):enabled,
   html body .wrap>.layout .panel .hud :is(#matchMenu,#speed):enabled,
   html body #collectionLab :is(.labNav,.deckStyles) button[aria-pressed=true],
   html body #collectionLab .collectionFooter button:last-child:enabled,
@@ -169,7 +169,7 @@
   }
   html body #homeScreen #playMenu #heroLobbyEntry button:enabled,
   html body #startSheet #battleSetup :is(#aiStart,#aiSpeedStart):enabled,
-  html body .wrap>.layout .panel.kitchen:has(#slots) .actions :is(#reroll,#exchange,#recipePicker):enabled,
+  html body .wrap>.layout .panel.kitchen:has(#slots) .actions :is(#reroll,#exchange):enabled,
   html body .wrap>.layout .panel .hud #speed:enabled,
   html body #store #shelf article button[aria-pressed=false]:enabled {
     --rest-face:var(--rest-cream);
