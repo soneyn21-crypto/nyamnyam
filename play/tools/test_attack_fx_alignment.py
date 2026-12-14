@@ -12,6 +12,7 @@ SETUP = """async()=>{
  const s=player;s.hand=[1,2,3,4,5];s.enemies=[];s.stageNo=5;s.levelNo=7;s.board.fill(null);s.nextSpawn=Infinity;
  const ids=['onionRoast','ramen','steak','pantry24','caviarCanape','pudding'];
  for(const [j,id] of ids.entries())s.board[[6,7,8,11,12,13][j]]=makeUnit(dish(id),4,0);
+ s.cooks=1;stdTurn.start();
  for(const d of [.84,.565,.4,.92,.17,.325]){
   spawn(s,'normal');const e=s.enemies.at(-1);e.d=d;e.hp=e.max=1000000;
  }

@@ -10,11 +10,11 @@ def layout(left):
       const [board,kitchen]=[...document.querySelectorAll('.layout>.panel')].map(n=>n.getBoundingClientRect());
       const cells=[...document.querySelectorAll('#grid .cell')], cards=player.hand?[...slots]:[];
       if(!(left?kitchen.right<=board.left:board.right<=kitchen.left))throw Error('panel order');
-      if(cells.length!==20||(player.hand&&cards.length!==5))throw Error('count');
+      if(cells.length!==N||(player.hand&&cards.length!==5))throw Error('count');
       return [...cells,...cards].map((n,i)=>{
-        const r=n.getBoundingClientRect(),base=i<20?board:kitchen;
+        const r=n.getBoundingClientRect(),base=i<cells.length?board:kitchen;
         if(r.width<=0||r.left<0||r.right>innerWidth+1||r.bottom>innerHeight+1||
-           (i>20&&cards[i-21].getBoundingClientRect().right>r.left+1))throw Error('target '+i+' '+JSON.stringify(r));
+           (i>cells.length&&cards[i-cells.length-1].getBoundingClientRect().right>r.left+1))throw Error('target '+i+' '+JSON.stringify(r));
         return [r.left-base.left,r.top-base.top,r.width,r.height]
       })
     }""",left)
@@ -51,7 +51,7 @@ def check(w,h,mode):
     p.wait_for_function('player.time>0')
     src=run('playing=false;player.board.findIndex(Boolean)')
     assert src>=0
-    dst=(src+1)%20
+    dst=(src+1)%run("N")
     def point(i):
         r=p.locator('#grid .cell').nth(i).bounding_box()
         return r['x']+r['width']/2,r['y']+r['height']/2

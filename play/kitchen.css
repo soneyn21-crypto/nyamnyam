@@ -226,7 +226,7 @@
   .wrap .layout>.panel:first-child #versusFields{min-height:0!important;flex:1!important}
   .kitchen .actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important}
   .kitchen .actions button{min-width:0!important;min-height:38px!important;height:auto!important;padding:4px!important;font-size:15px!important}
-  .kitchen .cookActionRow{grid-column:1/-1!important;grid-template-columns:minmax(0,1fr) 68px!important}
+  .kitchen .cookActionRow{grid-column:1/-1!important;grid-template-columns:minmax(0,1fr)!important}
   .kitchen #detailsButton{display:none!important}
   .kitchen #quickDraw{height:78px!important;font-size:21px!important;border:0!important}
   .kitchen #quickDraw>*{max-height:60px!important;font-size:19px!important}

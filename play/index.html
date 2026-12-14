@@ -9,7 +9,7 @@ try {
 } catch {}
 </script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>냠냠! 포커 디펜스 · 베타</title><style>
 #pokerChaseActions:not([hidden]){display:grid;gap:3px;margin:3px 0;min-width:0}#pokerChaseActions>div{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:3px 5px;border:1px solid #b8cbb6;border-radius:6px;background:#fffdf6;color:#25382e}#pokerChaseActions small{min-width:0;font-size:11px;line-height:1.25;overflow-wrap:anywhere}#pokerChaseActions>div>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;flex-shrink:0}#pokerChaseActions button{font-size:11px;min-height:36px;padding:4px 6px;border-radius:6px;background:#e6efe3;color:#1e513c;border:1px solid #a7bea6}#pokerChaseActions button:disabled{opacity:.6}#pokerChaseActions[hidden]{display:none!important}#rerollRankRisk:not([hidden]){display:block;line-height:1.35;padding:2px 5px;font-size:11px;color:inherit}#rerollRankRisk[hidden]{display:none!important}
-:root{color-scheme:light;--ink:#25382e;--muted:#617467;--line:#d4ded2;--paper:#fffdf6;--green:#277b59;--dark:#1e513c;--gold:#b78532}*{box-sizing:border-box}body{margin:0;background:#edf0e7;color:var(--ink);font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;font-size:14px}button,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--paper);min-height:44px;padding:8px 11px;font-weight:700}button:disabled{opacity:.42;cursor:default}button:focus-visible{outline:3px solid #b78532;outline-offset:2px}.primary{color:white;background:var(--green);border-color:var(--green)}.secondary{color:var(--dark);background:#e6efe3}.wrap{max-width:1060px;margin:auto;padding:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.top h1{font-size:21px;margin:0;letter-spacing:-.8px}.sub{font-size:12px;color:var(--muted);margin-top:2px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--paper);font-size:12px;white-space:nowrap}.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:11px;min-width:0}.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.hud>div{padding:7px;background:#eaf0e5;border-radius:9px;text-align:center;min-width:0}.hud small{display:block;color:var(--muted);font-size:11px}.hud strong{font-size:18px;font-variant-numeric:tabular-nums}.danger strong{color:#ad4131}.field{position:relative;background:#c2d4ae;border:1px solid #8da985;border-radius:16px;aspect-ratio:1.35;overflow:hidden;max-height:380px}.track{position:absolute;inset:5%;border:clamp(18px,3.3vw,30px) solid #d8c6a0;border-radius:15px;box-shadow:inset 0 0 0 2px #a7b396,0 0 0 1px #a5ad91}.grid{position:absolute;inset:18% 16%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:3px}.cell{min-height:0;padding:0;border:1px solid #8eaa7f;background:#e2ead1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;position:relative}.cell .food{font-size:clamp(19px,4.1vw,34px)}.cell .rank{position:absolute;top:1px;right:2px;font-size:10px;color:#fff;background:#487151;border-radius:3px;padding:1px 3px}.cell .name{font-size:9px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:1px}.cell.selected{outline:3px solid #e4a627;z-index:2}.cell.target{background:#f7e8b9;border-color:#c9a54b}.enemy{position:absolute;transform:translate(-50%,-50%);font-size:19px;pointer-events:none;z-index:3;line-height:1}.enemy.boss{font-size:32px}.enemy .hp{height:3px;background:#9c4f49;border-radius:3px;width:22px;margin:2px auto;overflow:hidden}.enemy .hp i{display:block;height:100%;background:#6bad5c}.enemy.boss .hp{width:36px}.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}.hint{min-height:38px;padding:8px 0 0;color:var(--muted);font-size:12px}.kitchen h2,.panel h2{font-size:15px;margin:0 0 7px}.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.slot{padding:4px 1px;min-height:64px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f7f2e5}.slot .food{font-size:clamp(21px,4vw,32px)}.slot small{font-size:11px;white-space:nowrap}.summary{background:#e8eee2;padding:8px;border-radius:9px;margin:7px 0;font-size:12px;min-height:34px}.recipes{display:flex;gap:5px;overflow:auto;padding:2px 0 5px;min-height:60px}.recipe{min-width:105px;max-width:145px;text-align:left;font-size:12px;padding:6px;white-space:nowrap}.recipe.active{background:#e4edda;border:2px solid #4c8e68}.recipe small{display:block;color:var(--muted);font-size:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.actions button{min-height:44px;font-size:13px}.actions .cook{grid-column:span 2;font-size:16px}.meta{margin-top:8px;color:var(--muted);font-size:11px;line-height:1.4}.ai{margin-top:8px;padding:7px 9px;border-radius:9px;background:#f1eadc;font-size:12px}.ai .mini{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:4px}.ai .mini span{height:20px;text-align:center;background:#e2ddcb;border-radius:3px;font-size:13px}.log{max-height:75px;overflow:auto;margin-top:5px;color:var(--muted);font-size:11px}.log div{padding:2px 0;border-bottom:1px solid #eee}.foot{font-size:11px;color:var(--muted);margin:9px 2px}.overlay{position:fixed;inset:0;z-index:20;background:#1b3529a0;display:flex;align-items:center;justify-content:center;padding:12px}.overlay[hidden]{display:none}.dialog{width:min(490px,100%);max-height:90vh;overflow:auto;background:var(--paper);border-radius:17px;padding:17px;box-shadow:0 12px 48px #0003}.dialog h2{font-size:19px;margin:0 0 8px}.dialog p{font-size:13px;line-height:1.5}.dialog .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dialog .options button{text-align:left;padding:10px;min-height:52px}.dialog .wide{grid-column:1/-1}.dialog .small{font-size:11px;color:var(--muted)}.dialog .recipesall{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dialog .recipesall div{background:#edf0e7;border-radius:8px;padding:7px;font-size:12px}.dialog .recipesall small{display:block;color:var(--muted)}.warning{color:#a5412e}.tag{font-size:10px;color:#b78532;font-weight:700}.bar{height:5px;border-radius:4px;overflow:hidden;background:#e4e9db;margin-top:5px}.bar i{display:block;height:100%;background:#438c63}.nowrap{white-space:nowrap}
+:root{color-scheme:light;--ink:#25382e;--muted:#617467;--line:#d4ded2;--paper:#fffdf6;--green:#277b59;--dark:#1e513c;--gold:#b78532}*{box-sizing:border-box}body{margin:0;background:#edf0e7;color:var(--ink);font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;font-size:14px}button,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--paper);min-height:44px;padding:8px 11px;font-weight:700}button:disabled{opacity:.42;cursor:default}button:focus-visible{outline:3px solid #b78532;outline-offset:2px}.primary{color:white;background:var(--green);border-color:var(--green)}.secondary{color:var(--dark);background:#e6efe3}.wrap{max-width:1060px;margin:auto;padding:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.top h1{font-size:21px;margin:0;letter-spacing:-.8px}.sub{font-size:12px;color:var(--muted);margin-top:2px}.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--paper);font-size:12px;white-space:nowrap}.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:11px;min-width:0}.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.hud>div{padding:7px;background:#eaf0e5;border-radius:9px;text-align:center;min-width:0}.hud small{display:block;color:var(--muted);font-size:11px}.hud strong{font-size:18px;font-variant-numeric:tabular-nums}.danger strong{color:#ad4131}.field{position:relative;background:#c2d4ae;border:1px solid #8da985;border-radius:16px;aspect-ratio:1.35;overflow:hidden;max-height:380px}.track{position:absolute;inset:5%;border:clamp(18px,3.3vw,30px) solid #d8c6a0;border-radius:15px;box-shadow:inset 0 0 0 2px #a7b396,0 0 0 1px #a5ad91}.grid{position:absolute;inset:18% 16%;display:grid;grid-template-columns:repeat(var(--board-columns),minmax(0,1fr));grid-template-rows:repeat(var(--board-rows),minmax(0,1fr));gap:3px}.cell{min-height:0;padding:0;border:1px solid #8eaa7f;background:#e2ead1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;position:relative}.cell .food{font-size:clamp(19px,4.1vw,34px)}.cell .rank{position:absolute;top:1px;right:2px;font-size:10px;color:#fff;background:#487151;border-radius:3px;padding:1px 3px}.cell .name{font-size:9px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:1px}.cell.selected{outline:3px solid #e4a627;z-index:2}.cell.target{background:#f7e8b9;border-color:#c9a54b}.enemy{position:absolute;transform:translate(-50%,-50%);font-size:19px;pointer-events:none;z-index:3;line-height:1}.enemy.boss{font-size:32px}.enemy .hp{height:3px;background:#9c4f49;border-radius:3px;width:22px;margin:2px auto;overflow:hidden}.enemy .hp i{display:block;height:100%;background:#6bad5c}.enemy.boss .hp{width:36px}.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}.hint{min-height:38px;padding:8px 0 0;color:var(--muted);font-size:12px}.kitchen h2,.panel h2{font-size:15px;margin:0 0 7px}.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.slot{padding:4px 1px;min-height:64px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f7f2e5}.slot .food{font-size:clamp(21px,4vw,32px)}.slot small{font-size:11px;white-space:nowrap}.summary{background:#e8eee2;padding:8px;border-radius:9px;margin:7px 0;font-size:12px;min-height:34px}.recipes{display:flex;gap:5px;overflow:auto;padding:2px 0 5px;min-height:60px}.recipe{min-width:105px;max-width:145px;text-align:left;font-size:12px;padding:6px;white-space:nowrap}.recipe.active{background:#e4edda;border:2px solid #4c8e68}.recipe small{display:block;color:var(--muted);font-size:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.actions button{min-height:44px;font-size:13px}.actions .cook{grid-column:span 2;font-size:16px}.meta{margin-top:8px;color:var(--muted);font-size:11px;line-height:1.4}.ai{margin-top:8px;padding:7px 9px;border-radius:9px;background:#f1eadc;font-size:12px}.ai .mini{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:4px}.ai .mini span{height:20px;text-align:center;background:#e2ddcb;border-radius:3px;font-size:13px}.log{max-height:75px;overflow:auto;margin-top:5px;color:var(--muted);font-size:11px}.log div{padding:2px 0;border-bottom:1px solid #eee}.foot{font-size:11px;color:var(--muted);margin:9px 2px}.overlay{position:fixed;inset:0;z-index:20;background:#1b3529a0;display:flex;align-items:center;justify-content:center;padding:12px}.overlay[hidden]{display:none}.dialog{width:min(490px,100%);max-height:90vh;overflow:auto;background:var(--paper);border-radius:17px;padding:17px;box-shadow:0 12px 48px #0003}.dialog h2{font-size:19px;margin:0 0 8px}.dialog p{font-size:13px;line-height:1.5}.dialog .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dialog .options button{text-align:left;padding:10px;min-height:52px}.dialog .wide{grid-column:1/-1}.dialog .small{font-size:11px;color:var(--muted)}.dialog .recipesall{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dialog .recipesall div{background:#edf0e7;border-radius:8px;padding:7px;font-size:12px}.dialog .recipesall small{display:block;color:var(--muted)}.warning{color:#a5412e}.tag{font-size:10px;color:#b78532;font-weight:700}.bar{height:5px;border-radius:4px;overflow:hidden;background:#e4e9db;margin-top:5px}.bar i{display:block;height:100%;background:#438c63}.nowrap{white-space:nowrap}
 
 @media(max-height:510px) and (orientation:landscape){.wrap{padding:5px;max-width:none}.top{margin-bottom:4px}.top h1{font-size:16px}.top .sub{display:none}.top button{min-height:33px;padding:4px 8px;font-size:12px}.layout{grid-template-columns:1.05fr 1fr;gap:6px}.panel{padding:6px;border-radius:10px}.hud{gap:3px;margin-bottom:4px}.hud>div{padding:3px}.hud strong{font-size:14px}.hud small{font-size:9px}.field{height:min(43vh,250px);aspect-ratio:auto}.track{border-width:18px}.grid{inset:20% 16%;gap:2px}.cell .food{font-size:19px}.cell .name{font-size:7px}.cell .rank{font-size:8px}.enemy{font-size:15px}.enemy.boss{font-size:24px}.hint{min-height:22px;font-size:10px;padding-top:4px}.kitchen h2{font-size:12px;margin-bottom:3px}.slots{gap:3px}.slot{min-height:47px}.slot .food{font-size:22px}.slot small{font-size:9px}.summary{margin:4px 0;padding:5px;min-height:26px;font-size:10px}.recipes{min-height:42px;padding:0 0 3px}.recipe{min-width:81px;font-size:10px;min-height:38px;padding:3px}.recipe small{font-size:9px}.actions{gap:3px}.actions button{min-height:40px;padding:5px;font-size:12px}.actions .cook{font-size:13px}.log,.foot,.meta{display:none}.ai{margin-top:3px;padding:4px}.ai .mini{display:none}.dialog{max-height:95vh}.dialog .options button{min-height:40px}}
 .summary{border:1px solid #a3b99e;background:#edf3e5;line-height:1.35}.summary b{color:#1d6545;font-size:16px}.summary .rankline{display:flex;align-items:baseline;justify-content:space-between;gap:5px}.summary .bonus{font-weight:800;color:#a05a16}.summary .rankdesc{font-size:11px;color:#49644c}.slot.match-a{box-shadow:inset 0 -4px #38845e}.slot.match-b{box-shadow:inset 0 -4px #b47c32}.slot .matchcount{font-size:9px;position:absolute;bottom:1px;right:3px;color:#226242;font-weight:800}.slot.match-b .matchcount{color:#9a5b1e}.cell .unitbonus{position:absolute;top:1px;left:1px;background:#fff6ca;color:#875011;font-size:8px;border-radius:3px;padding:1px 2px}.combinebar{display:flex;gap:5px;margin-top:5px}.combinebar button{flex:1;font-size:12px;min-height:40px;padding:5px}.combinebar .ready{background:#277b59;color:white}.cookreceipt{font-size:11px;line-height:1.3;color:#3d654c;padding:4px 0;min-height:17px}.ranktable{width:100%;border-collapse:collapse;font-size:12px}.ranktable td,.ranktable th{padding:5px 3px;border-bottom:1px solid #d4ded2;text-align:left}.ranktable tr.current{background:#e1edce}.pairlist{display:grid;gap:5px}.pairlist button{text-align:left;font-size:12px}.pairlist small{display:block;color:#617467}.recipe small{white-space:normal}.recipe{min-width:120px}.summary .rankline b{font-size:15px}@media(max-height:510px) and (orientation:landscape){.summary .rankline b{font-size:12px}.summary .rankdesc{font-size:9px}.combinebar button{min-height:32px;font-size:10px}.cookreceipt{font-size:9px;padding:2px 0}.cell .unitbonus{font-size:7px}.recipe{min-width:87px}.recipe small{font-size:8px}.summary{padding:4px}.slot .matchcount{font-size:8px}}
@@ -175,45 +175,12 @@ body .layout .kitchen .battleTools #jokerstatus{flex:1 1 100%;min-width:0;white-
 body .layout .kitchen .battleTools button{flex:1 1 0;min-width:0;min-height:44px;padding:3px 5px;font:clamp(12px,2.6dvh,16px)/1.15 Kitchen,sans-serif;white-space:normal;word-break:keep-all}
 body .layout .kitchen .battleTools #lotteryOpen:not(:disabled){color:#184c3e;background:#e5f2d5;border:1px solid #72936a}
 body .layout .kitchen:not(.practiceKitchen) #recipes{display:none!important}
-body .layout .kitchen #recipePicker{min-height:44px;flex:0 0 auto;color:#155644;background:#fff6dc;border:1px solid #b8a46d;font:clamp(12px,2.8dvh,17px)/1.2 Kitchen,sans-serif;padding:3px 6px;white-space:normal}
-#recipePicker[hidden],#lotteryOpen[hidden],#battleBookQuick[hidden]{display:none!important}
+#lotteryOpen[hidden],#battleBookQuick[hidden]{display:none!important}
 #dialog .lotteryOdds{display:grid;grid-template-columns:auto auto 1fr;gap:5px 9px;align-items:center;text-align:left;font-size:13px}
 #dialog .lotteryOdds b,#dialog .lotteryOdds span{line-height:1.3}
 #dialog .lotteryResult{text-align:center;background:#eef4e4;border:1px solid #a2ba87;border-radius:10px;padding:10px;font-size:18px}
 #dialog .lotteryResult[data-tier="0"]{background:#f2eee5;border-color:#c6bda9}
 #dialog .lotteryResult[data-tier="1"]{background:#fff1c9;border-color:#b89c51}
-#dialog .options .recipePickChoice{white-space:normal;text-align:center;min-height:52px;line-height:1.2}
-#dialog .recipePickChoice small{display:block}
-#dialog .recipePickChoice small.cookRole{color:#234666;font-weight:800;word-break:keep-all}
-#dialog .recipePickChoice small.cookPath{font-weight:800;color:#186042;text-wrap:balance;word-break:keep-all}
-@media(orientation:landscape) and (min-width:540px){
- body #dialog .options:has(.cookRole):not(:has(.recipePickChoice:nth-child(5))) .recipePickChoice small:first-of-type{display:inline;margin-left:6px}
- body #dialog .options:has(.cookRole) .recipePickChoice{padding:5px 3px}
- body #dialog .options:has(.cookRole) .recipePickChoice small{margin:2px 0;line-height:1.16}
- body #dialog .options:has(.recipePickChoice:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
- body #dialog .options:has(.recipePickChoice:nth-child(5)) .recipePickChoice{padding:5px 3px;min-width:0;overflow-wrap:anywhere}
- body #dialog .options:has(.recipePickChoice:nth-child(5)) .recipePickChoice small{margin:2px 0;line-height:1.16}
- body #dialog .options:has(.recipePickChoice:nth-child(5)) button.wide{min-height:40px}
- body #dialog .options:has(.cookRole):has(.recipePickChoice:nth-child(5)) .recipePickChoice{padding-block:3px}
-}
-#dialog .recipePickChoice small.pickSummary,#dialog .pickToggle{display:none}
-@media(orientation:landscape) and (min-width:540px) and (max-height:480px){
- body #dialog:has(.recipePickChoice){position:relative;width:min(98vw,820px)!important;max-width:98vw!important;display:flex;flex-direction:column;overflow:hidden!important;padding:6px!important}
- body #dialog:has(.recipePickChoice) h2{min-height:36px;display:grid;place-items:center;padding:0 73px}
- body #dialog:has(.recipePickChoice) .options{overflow-y:auto!important;position:static;min-height:0!important;flex:1 1 auto!important;grid-auto-rows:max-content}
- body #dialog:has(.recipePickChoice) .pickToggle{display:block;position:absolute;left:8px;top:6px;width:70px;min-height:40px}
- body #dialog:has(.recipePickChoice) .wide{position:absolute;right:8px;top:6px;width:70px;min-height:40px}
- body #dialog .options:has(.recipePickChoice:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
- body #dialog:has(.recipePickChoice) .dialogBody{display:none}
- body #dialog:has(.recipePickChoice:nth-child(5)){max-height:calc(100dvh - 12px)!important}
- body #dialog:has(.recipePickChoice) .options:has(.recipePickChoice:nth-child(7)){padding-top:3px;gap:4px}
- body #dialog:has(.recipePickChoice) .options:has(.recipePickChoice:nth-child(7)) .recipePickChoice small{margin:0}
- body #dialog:has(.recipePickChoice) .options:has(.recipePickChoice:nth-child(7)) .recipePickChoice{padding-block:2px}
- body #dialog:has(.recipePickChoice) .recipePickChoice small{margin:1px 0;line-height:1.14}
- body #dialog:has(.recipePickChoice) .recipePickChoice{padding-block:3px}
- body #dialog:has(.recipePickChoice) .options:not(.fullTraits):has(.recipePickChoice:nth-child(5)) .pickDetail{display:none!important}
- body #dialog:has(.recipePickChoice) .options:not(.fullTraits):has(.recipePickChoice:nth-child(5)) .pickSummary{display:block}
-}
 @media(orientation:landscape){
  body .wrap>.layout{grid-template-columns:minmax(0,1.65fr) minmax(236px,1fr);gap:5px}
  body .wrap>.layout>.panel:first-child{padding:4px}
@@ -242,7 +209,6 @@ body .wrap .layout .battleTools #jokerstatus{font-size:11px;padding:2px 4px;bord
 body .wrap .layout .battleTools #jokerstatus:empty{display:none}
 body .wrap .layout #cookreceipt{display:none!important}
 body .wrap .layout .kitchen #summary{margin:0;padding:3px;min-height:0}
-body .wrap .layout #recipePicker{min-height:38px}
 body .wrap .layout #stageCue{display:none}
 body .wrap .layout #contextGuide{position:absolute;z-index:6;bottom:4px;left:12%;right:12%;pointer-events:none;background:#fff5ddeb;max-height:3em;overflow:hidden}
 body .wrap .layout .panel:first-child{position:relative}
@@ -716,7 +682,7 @@ body .wrap .layout #versusFields[data-versus="true"] #myArena,body .wrap .layout
 body .wrap .layout #rivalArena[hidden],body .wrap .layout #myArenaCaption[hidden]{display:none!important}
 body .wrap .layout #versusFields[data-versus="true"] #field,body .wrap .layout #rivalField{flex:1 1 0;min-height:0;min-width:0;margin:0;height:auto;max-height:none;aspect-ratio:auto}
 body .wrap .layout #rivalField{background:url(field-orchard.webp) 50% 52%/93.333% 133.333% no-repeat,url(field-edge.webp) center/100% 100% no-repeat #a8bc69;border:1px solid #9a6740;isolation:isolate;container-type:size}
-body .wrap .layout #rivalGrid{position:absolute;inset:18% 16%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;pointer-events:none}
+body .wrap .layout #rivalGrid{position:absolute;inset:18% 16%;display:grid;grid-template-columns:repeat(var(--board-columns),minmax(0,1fr));grid-template-rows:repeat(var(--board-rows),minmax(0,1fr));gap:2px;pointer-events:none}
 body .wrap .layout #rivalGrid .rivalCell{container-type:size;position:relative;min-width:0;min-height:0;display:grid;place-items:center}
 body .wrap .layout #rivalGrid .rivalCell .piece{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:100%;max-height:100%;margin:0}
 body .wrap .layout #rivalGrid .rivalGrade{position:absolute;top:0;right:0;z-index:1;background:#61402c;color:#fff3d3;font:clamp(8px,2.5dvh,12px)/1.15 Kitchen,sans-serif;border-radius:3px;padding:1px 2px}
@@ -778,12 +744,9 @@ body .wrap .layout .mapViewport #field[data-map-threat="danger"]{box-shadow:0 0 
 body .wrap .layout .mapViewport #rivalField[data-map-threat="boss"]{box-shadow:0 0 0 2px #d18e46,0 0 14px #b44b3f88}
 }
 @supports not (container-type:size){body .wrap .layout .mapViewport{display:contents}}
-</style><style id="systemNavigationR01">html{overscroll-behavior:auto}body .wrap{padding-inline-start:max(3px,env(safe-area-inset-left));padding-inline-end:max(3px,env(safe-area-inset-right))}body #homeScreen{padding-left:max(3px,env(safe-area-inset-left));padding-bottom:max(3px,env(safe-area-inset-bottom))}</style><style id="compactCookingAndArtR02">body .wrap .layout .kitchen .actions .cookActionRow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:4px;min-width:0}
+</style><style id="systemNavigationR01">html{overscroll-behavior:auto}body .wrap{padding-inline-start:max(3px,env(safe-area-inset-left));padding-inline-end:max(3px,env(safe-area-inset-right))}body #homeScreen{padding-left:max(3px,env(safe-area-inset-left));padding-bottom:max(3px,env(safe-area-inset-bottom))}</style><style id="compactCookingAndArtR02">body .wrap .layout .kitchen .actions .cookActionRow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:4px;min-width:0}
 body .wrap .layout .kitchen .actions .cookActionRow #cook{grid-column:auto;min-width:0;width:100%}
-body .wrap .layout .kitchen .actions .cookActionRow #recipePicker:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(52px,8vw,80px);min-height:44px;gap:2px;padding:3px;color:#244f3c;background:#fff5d9;border:1px solid #bb995b;border-radius:9px;line-height:1.15}
-body .wrap .layout .kitchen .actions .cookActionRow #recipePicker span{font-size:22px}
-body .wrap .layout .kitchen .actions .cookActionRow #recipePicker small{font:clamp(10px,2.5dvh,13px)/1.15 Kitchen,sans-serif}
-body .wrap .layout .kitchen .actions .cookActionRow:has(#cook[hidden]){display:none!important}body .wrap .layout .kitchen .actions .cookActionRow:has(#recipePicker[hidden]){grid-template-columns:minmax(0,1fr)}body .wrap .layout .kitchen .actions .cookActionRow #recipePicker small{font-size:clamp(12px,3dvh,16px)}
+body .wrap .layout .kitchen .actions .cookActionRow:has(#cook[hidden]){display:none!important}
 @supports (width:1cqw) and (container-type:size){body[data-stage][data-field-skin="garden"] .wrap .layout .mapViewport #field{background:var(--map-art) var(--map-pos)/var(--map-size) no-repeat,url(field-edge.webp) center/cover no-repeat #99bc58!important}}
 body .wrap .layout .mapViewport::before{background:linear-gradient(135deg,#182d26bb,#37462eaa),url(field-edge.webp) center/cover no-repeat!important}
 @container unit (min-aspect-ratio: 3/2){
@@ -1075,8 +1038,43 @@ html body #overlay #dialog:has(#retryLead)>.options button{min-height:44px!impor
 #field.jokerFire .cell[data-evo-grade]:not([data-evo-grade=""]),#field .cell.jokerCheer{outline:2px solid #ffd160!important;outline-offset:-3px;box-shadow:inset 0 0 14px #ff9125,0 0 7px #ffbb43!important}
 #field.jokerFire .hitLoss,#field .hitLoss.jokerBonus{color:#ffdf52!important;text-shadow:0 1px 4px #a32600!important}
 #field.jokerIce .enemy{filter:drop-shadow(0 0 5px cyan);background:#8beaff66;border-radius:35%;outline:1px solid #c7fcff}
-</style><link rel="stylesheet" href="kitchen.css?v=3-i1214b-m6-c1-n1"><script defer src="kitchen.js?v=3-i1214b-m6-c1-n1"></script><link rel="stylesheet" href="aura.css?v=1-m7-c1-n1"><script defer src="aura.js?v=1-m7-c1-n1-integration1-dense2"></script>
-<style id="buySheetFix">@layer nyamScreen{html body dialog#buySheet > #confirmEquip:not([hidden]),html body dialog#buySheet > #confirmEquip[hidden] + #confirmBuy,html body dialog#buySheet > #confirmEquip[hidden] ~ #cancelBuy,html body dialog#buySheet > #confirmBuy:not([hidden]){margin:0!important}html body #buySheet > :is(#confirmEquip,#confirmBuy,#cancelBuy){position:static!important;left:auto!important;right:auto!important;translate:none!important;transform:none!important;justify-self:stretch!important} html body dialog#buySheet[open] { display: grid !important; grid-template-columns: 1fr 1fr !important; column-gap: 12px !important; row-gap: 10px !important; padding-left: 18px !important; padding-right: 18px !important; box-sizing: border-box !important; } html body #buySheet > :is(h2, p, small) { grid-column: 1 / -1 !important; } html body #buySheet > :is(#confirmEquip, #confirmBuy, #cancelBuy) { margin: 0 !important; width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; } html body #buySheet > #confirmEquip:not([hidden]) { grid-column: 1 / -1 !important; grid-row: auto !important; } html body #buySheet > #confirmEquip:not([hidden]) ~ #confirmBuy { grid-column: 1 !important; grid-row: auto !important; } html body #buySheet > #confirmEquip:not([hidden]) ~ #cancelBuy { grid-column: 2 !important; grid-row: auto !important; } }</style><style id="bigUnits">@layer nyamScreen{html body #field #grid .cell .food{overflow:visible!important}html body #field #grid .cell .food .piece{scale:1.32!important;transform-origin:50% 85%!important}html body #field #grid .cell:is([data-arrival-tier="rare"],[data-arrival-tier="guardian"],[data-arrival-tier="gold"],[data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food .piece{scale:1.4!important}html body #field #grid .cell{overflow:visible!important}html body #field #grid .cell .rank{z-index:3!important}}</style><style id="exDialogClear">@layer nyamScreen{html body #overlay #dialog:not(.jokerchoice) .options > button.exchangeChoice{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}html body #dialog button.exchangeChoice .recipeDelta{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.35!important;font-size:.8em!important;padding:0 4px!important}html body #dialog button.exchangeChoice .recipeDelta.removed{opacity:.75}
+</style><link rel="stylesheet" href="kitchen.css?v=3-i1214b-m6-c1-n1"><script defer src="kitchen.js?v=3-i1214b-m6-c1-n1"></script><link rel="stylesheet" href="aura.css?v=1-m7-c1-n1"><script defer src="aura.js?v=1-m7-c1-n1-integration1-dense2-uid2"></script>
+<style id="buySheetFix">@layer nyamScreen{html body dialog#buySheet > #confirmEquip:not([hidden]),html body dialog#buySheet > #confirmEquip[hidden] + #confirmBuy,html body dialog#buySheet > #confirmEquip[hidden] ~ #cancelBuy,html body dialog#buySheet > #confirmBuy:not([hidden]){margin:0!important}html body #buySheet > :is(#confirmEquip,#confirmBuy,#cancelBuy){position:static!important;left:auto!important;right:auto!important;translate:none!important;transform:none!important;justify-self:stretch!important} html body dialog#buySheet[open] { display: grid !important; grid-template-columns: 1fr 1fr !important; column-gap: 12px !important; row-gap: 10px !important; padding-left: 18px !important; padding-right: 18px !important; box-sizing: border-box !important; } html body #buySheet > :is(h2, p, small) { grid-column: 1 / -1 !important; } html body #buySheet > :is(#confirmEquip, #confirmBuy, #cancelBuy) { margin: 0 !important; width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; } html body #buySheet > #confirmEquip:not([hidden]) { grid-column: 1 / -1 !important; grid-row: auto !important; } html body #buySheet > #confirmEquip:not([hidden]) ~ #confirmBuy { grid-column: 1 !important; grid-row: auto !important; } html body #buySheet > #confirmEquip:not([hidden]) ~ #cancelBuy { grid-column: 2 !important; grid-row: auto !important; } }</style>
+
+<style id="bigUnits">@layer nyamScreen{html body #field #grid .cell .food{overflow:visible!important}html body #field #grid .cell .food .piece{scale:1.32!important;transform-origin:50% 85%!important}html body #field #grid .cell:is([data-arrival-tier="rare"],[data-arrival-tier="guardian"],[data-arrival-tier="gold"],[data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food .piece{scale:1.4!important}html body #field #grid .cell{overflow:visible!important}html body #field #grid .cell .rank{z-index:3!important}}</style>
+<style id="boardLayout">@layer nyamScreen {
+ html body .wrap .layout :is(#grid,#rivalGrid){
+  grid-template-columns:repeat(var(--board-columns),minmax(0,1fr))!important;
+  grid-template-rows:repeat(var(--board-rows),minmax(0,1fr))!important;
+  inset:18% 16%!important;gap:1px!important;padding:0!important;container-type:size;align-items:center!important;
+ }
+ html body .wrap .layout #grid .cell {
+  height:min(100%,15cqw)!important;border-width:1px!important;padding:0!important;min-height:0!important;
+  container-type:size;overflow:visible!important;
+ }
+ html body .wrap .layout #grid .cell .food {
+  position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;
+  width:100%!important;height:100%!important;margin:0!important;overflow:visible!important;
+ }
+ html body .wrap .layout #field #grid .cell .food .piece {
+  width:min(96cqh,110cqw)!important;height:min(96cqh,110cqw)!important;
+  max-width:none!important;max-height:none!important;scale:1!important;
+ }
+ html body .wrap .layout #grid .cell :is(.rank,.unitbonus){
+  width:auto!important;height:auto!important;top:-1px!important;bottom:auto!important;left:0!important;right:auto!important;
+  z-index:4!important;font:clamp(9px,12cqh,12px)/1 Kitchen,sans-serif!important;
+  padding:1px 2px!important;border-radius:3px!important;background:#174535e8!important;
+  color:#fff7cd!important;white-space:nowrap!important;pointer-events:none;
+ }
+ html body .wrap .layout #grid .cell .unitbonus {
+  left:auto!important;right:-1px!important;top:auto!important;bottom:-1px!important;
+  color:#fff2a3!important;font-size:clamp(8px,10cqh,11px)!important;
+ }
+ @media(max-width:660px) and (orientation:landscape){
+  html body .wrap .layout #grid .cell .rank {top:-5px!important;padding:0 1px!important}
+  html body .wrap .layout #grid .cell .unitbonus {bottom:-4px!important;padding:0 1px!important}
+ }
+}</style><style id="exDialogClear">@layer nyamScreen{
 html body #dialog .exNow{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;margin:4px 0 8px!important;padding:6px 12px!important;border-radius:12px!important;background:#f3e6c8!important;white-space:nowrap!important}
 html body #dialog .exNow span{color:#6b4a2a!important;font-size:.92em!important}
 html body #dialog .exNow b{color:#2f6b4f!important;font-size:.92em!important}
@@ -1090,7 +1088,7 @@ html body #dialog button.exchangeChoice .exChip.atk{background:#1f5e46!important
 html body #dialog button.exchangeChoice .exChip.warn{background:#f6d2c8!important;color:#8a2a17!important}
 html body #overlay #dialog:not(.jokerchoice) .options > button.exchangeChoice.exchangeGuideChoice:not(.primary,.wide,[data-joker-id]),html body #dialog .options button.exchangeChoice.exchangeGuideChoice{background:linear-gradient(#e3f6ec,#c9ebd9)!important;border:3px solid #2f8a63!important;box-shadow:0 0 0 3px #2f8a6333,0 3px 0 #1d5a41!important}
 html body #dialog button.exchangeChoice .exRecBadge{position:absolute!important;top:5px;left:6px;padding:1px 10px!important;border-radius:999px!important;background:#2f8a63!important;color:#fff!important;font:normal 12px/1.5 Kitchen,sans-serif!important;box-shadow:0 1px 0 #0004}
-}</style><style id="handLabels">@layer nyamScreen{@media (max-height:440px){html body .wrap .layout .kitchen #summary{margin-top:5px!important;padding-top:7px!important}html body .wrap .layout .kitchen .exchangeGuideLine,html body .wrap .layout .kitchen #pokerChaseActions .exchangeGuideLine{margin-top:6px!important;padding-top:4px!important}html body .wrap .layout .kitchen #summary::before,html body .wrap .layout .kitchen .exchangeGuideLine::after{font-size:9.5px!important;top:-7px!important}} html body .wrap .layout .kitchen #summary { position: relative !important; padding-top: 12px !important; margin-top: 10px !important; overflow: visible !important; } html body .wrap .layout .kitchen #summary::before {   content: "지금 내 패" !important; position: absolute !important; top: -9px; left: 12px; z-index: 2;   padding: 1px 9px !important; border-radius: 999px !important; background: var(--ui-wine, #7a2e3a) !important; color: #fff6dc !important;   font: 11px/1.5 var(--ui-font) !important; letter-spacing: .02em; box-shadow: 0 1px 0 rgba(0,0,0,.35); pointer-events: none; white-space: nowrap; } html body .wrap .layout .kitchen .exchangeGuideLine, html body .wrap .layout .kitchen #pokerChaseActions .exchangeGuideLine {   position: relative !important; margin-top: 12px !important; padding-top: 9px !important;   background: linear-gradient(#e3f6ec, #c9ebd9) !important; color: #134634 !important;   border: 2px solid #2f8a63 !important; box-shadow: 0 2px 0 #1d5a41 !important; } html body .wrap .layout .kitchen .exchangeGuideLine::after, html body .wrap .layout .kitchen #pokerChaseActions .exchangeGuideLine::after {   content: "추천 교환" !important; position: absolute !important; top: -10px; left: 12px; z-index: 2;   padding: 1px 9px !important; border-radius: 999px !important; background: #2f8a63 !important; color: #fff !important;   font: 11px/1.5 var(--ui-font) !important; box-shadow: 0 1px 0 rgba(0,0,0,.3); pointer-events: none; white-space: nowrap; } }</style><style id="exTicketFix">@layer nyamScreen{html body #exchange .exTicket{display:inline-flex!important;flex-direction:column!important;align-items:center!important;line-height:1.1!important;white-space:nowrap!important;word-break:keep-all!important}html body #exchange .exTicket small{font-size:.72em!important;opacity:.9;white-space:nowrap!important}}</style><style id="noRecipePicker">/* 12/14 대표: 다른 요리 고르기 창 삭제(효용 없음·거슬림) */@layer nyamScreen{html body .wrap .layout .kitchen .actions button#recipePicker,html body .wrap .layout .kitchen button#recipePicker{display:none!important}html body .wrap .layout .kitchen .actions .cookActionRow{grid-template-columns:1fr!important}html body .wrap .layout .kitchen .actions .cookActionRow #cook{grid-column:1/-1!important;width:100%!important}}</style>
+}</style><style id="handLabels">@layer nyamScreen{@media (max-height:440px){html body .wrap .layout .kitchen #summary{margin-top:5px!important;padding-top:7px!important}html body .wrap .layout .kitchen .exchangeGuideLine,html body .wrap .layout .kitchen #pokerChaseActions .exchangeGuideLine{margin-top:6px!important;padding-top:4px!important}html body .wrap .layout .kitchen #summary::before,html body .wrap .layout .kitchen .exchangeGuideLine::after{font-size:9.5px!important;top:-7px!important}} html body .wrap .layout .kitchen #summary { position: relative !important; padding-top: 12px !important; margin-top: 10px !important; overflow: visible !important; } html body .wrap .layout .kitchen #summary::before {   content: "지금 내 패" !important; position: absolute !important; top: -9px; left: 12px; z-index: 2;   padding: 1px 9px !important; border-radius: 999px !important; background: var(--ui-wine, #7a2e3a) !important; color: #fff6dc !important;   font: 11px/1.5 var(--ui-font) !important; letter-spacing: .02em; box-shadow: 0 1px 0 rgba(0,0,0,.35); pointer-events: none; white-space: nowrap; } html body .wrap .layout .kitchen .exchangeGuideLine, html body .wrap .layout .kitchen #pokerChaseActions .exchangeGuideLine {   position: relative !important; margin-top: 12px !important; padding-top: 9px !important;   background: linear-gradient(#e3f6ec, #c9ebd9) !important; color: #134634 !important;   border: 2px solid #2f8a63 !important; box-shadow: 0 2px 0 #1d5a41 !important; } html body .wrap .layout .kitchen .exchangeGuideLine::after, html body .wrap .layout .kitchen #pokerChaseActions .exchangeGuideLine::after {   content: "추천 교환" !important; position: absolute !important; top: -10px; left: 12px; z-index: 2;   padding: 1px 9px !important; border-radius: 999px !important; background: #2f8a63 !important; color: #fff !important;   font: 11px/1.5 var(--ui-font) !important; box-shadow: 0 1px 0 rgba(0,0,0,.3); pointer-events: none; white-space: nowrap; } }</style><style id="exTicketFix">@layer nyamScreen{html body #exchange .exTicket{display:inline-flex!important;flex-direction:column!important;align-items:center!important;line-height:1.1!important;white-space:nowrap!important;word-break:keep-all!important}html body #exchange .exTicket small{font-size:.72em!important;opacity:.9;white-space:nowrap!important}}</style>
 <style id="startSoloFull">/* 12/14 대표: 보관 모드 숨김 뒤 혼자 남은 시작 버튼을 가운데 꽉 차게 */@layer nyamScreen{html body dialog#startSheet #battleSetup div.choices.soloOnly{grid-template-columns:1fr!important}html body dialog#startSheet #battleSetup div.choices.soloOnly>button#soloStart{grid-column:1/-1!important;width:100%!important;justify-content:center!important}}</style>
 </head><body><span id="liveBuildMarker" style="position:fixed;top:2px;right:4px;z-index:9999;pointer-events:none;font:10px system-ui;color:#fff;background:#182b32b0;padding:2px 4px;border-radius:3px">LAB 34 · R25 · s46</span><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span></div><section id="homeScreen"><div><h1><img src="logo.webp" alt="냠냠! 포커 디펜스"></h1><div id="welcome"><div id="entryTools"><button id="installGame" class="accountLink" style="margin:0 0 12px">앱 다운로드 / 설치</button></div><button id="guest" style="width:100%;background:#ffbd37;color:#48210c">게스트로 입장</button><small class="accountNotice">계정 기능은 준비 중이에요</small><button class="accountLink" data-page="login">로그인</button> <button class="accountLink" data-page="signup">회원가입</button> <button class="accountLink" data-page="quick">간편가입</button></div><div id="playMenu" hidden><h2>전투 로비</h2><div id="record" hidden></div><small id="firstPlayHint" hidden></small><button id="resumeGame" hidden>이어하기</button><button id="deploy" type="button">시작하기</button><div class="friendEntry" id="heroLobbyEntry"><button id="heroOpen" type="button">영웅</button><button id="collectionOpen" type="button"><span class="lobbyEntryArt foodEntryArt" aria-hidden="true"></span><span>요리몬</span></button><button id="homePaid" type="button"><span class="lobbyActionArt" aria-hidden="true" style="background-position:0% 0%"></span><span>우편함</span></button><select id="heroJob" hidden aria-label="현재 선택 영웅"><option value="none">영웅 없이</option><option value="loki">로키 · 장난의 신</option><option value="midas">마이다스 · 황금의 손</option><option value="chronos">크로노스 · 시간의 관측자</option><option value="pandora">판도라 · 봉인의 수집가</option><option value="anansi">아난시 · 황금 실의 직조자</option></select></div><button id="cinemaOpen" type="button" style="width:100%;margin:8px 0;min-height:44px">시네마틱 극장</button><button class="accountLink" id="backWelcome">타이틀로</button></div><nav class="homeTools"><button id="shopOpen" aria-label="상점" title="상점"><span class="menuArt" style="background-position:0% 0%"></span><strong>상점</strong></button><button id="homeBook" aria-label="레시피" title="레시피"><span class="menuArt" style="background-position:100% 0%"></span><strong>레시피</strong></button><button id="homeRanks" aria-label="족보" title="족보"><span class="menuArt" style="background-position:0% 100%"></span><strong>족보</strong></button><button id="homeSettings" aria-label="설정" title="설정"><span class="menuArt" style="background-position:100% 100%"></span><strong>설정</strong></button></nav></div></section>
 <dialog id="startSheet" aria-labelledby="startSheetTitle"><header class="sheetHead"><h2 id="startSheetTitle">전투 선택</h2><form method="dialog"><button type="submit" aria-label="닫기">×</button></form></header><section id="battleSetup"><strong id="worldTitle" hidden></strong><button id="worldOpen" aria-haspopup="dialog">스테이지 선택</button><label for="income">보상 방식</label><select id="income" aria-label="재화 방식"><option value="kill">처치 보상</option><option value="fixed">단계 보상</option></select><div class="choices" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:5px"><button id="soloStart"><span class="menuArt" style="background-position:100% 100%"></span>전투 시작</button><button id="aiStart">AI 대전</button><button id="aiSpeedStart" title="무료 체험 중 양쪽에 3배속 적용" style="padding-inline:2px">AI 3배속</button></div></section><form method="dialog"><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><button type="button" class="startBack" id="feastEntry" aria-haspopup="dialog">폭식 대작전</button><button type="submit" class="startBack">돌아가기</button></div></form></dialog><dialog id="feastSheet" aria-labelledby="feastHeading" style="background:#f3e8d5;color:#49372d;text-align:center;width:min(92vw,570px);max-height:94dvh;overflow:auto;padding:10px;border:2px solid #bca57e;border-radius:18px">
@@ -1115,8 +1113,20 @@ html body #dialog button.exchangeChoice .exRecBadge{position:absolute!important;
 <p>게스트 베타입니다. 계정 연결은 준비 중이며, 새로고침하면 현재 전투가 종료됩니다. 솔로 완료 단계, 칭호, 영웅 보유·장비·성장·출전은 이 기기에 저장합니다.</p>
 <section id="emailFields"><label>이메일<input disabled placeholder="이메일 주소"></label><label>비밀번호<input disabled type="password" placeholder="비밀번호"></label><label id="repeatPassword">비밀번호 확인<input disabled type="password" placeholder="비밀번호 다시 입력"></label><button disabled id="emailAction"></button><button data-page="quick">간편 계정 연결</button></section>
 <section id="providers" hidden><button disabled>Google로 계속하기 · 준비 중</button><button disabled>Apple로 계속하기 · 준비 중</button><button disabled>카카오로 계속하기 · 준비 중</button><button data-page="signup">이메일로 가입</button></section>
-<button class="go" id="dialogGuest">게스트로 입장</button></dialog><div id="rotateNotice" role="note">가로 화면에서는 카드를 한 줄로 볼 수 있어요.</div><div class="wrap"><header class="top"><div><h1>냠냠디펜스 <span class="tag">LAB 34 · R25 · s46</span></h1><div class="sub">레시피 포커 디펜스 · 게스트 테스트</div></div><div class="row"><button id="homeButton">홈</button><button id="mode" hidden>솔로</button><button id="soundToggle" hidden>소리 켬</button><button id="pause">일시정지</button><button id="book" hidden>요리 조합표</button><button id="rankbook" hidden>포커 족보</button><button id="reset" hidden>다시 하기</button></div></header><main class="layout"><section class="panel"><div class="hud"><div><small id="stageWaveLabel">웨이브</small><strong id="wave">1 / 5</strong></div><div><small id="clockLabel">남은 시간</small><strong id="time">3:00</strong></div><div id="danger"><small>살아있는 적</small><strong id="count">0 / 100</strong></div><div><small><span class="piece" style="background-position:100% 100%"></span> 코인</small><strong id="coins">35</strong></div><button id="speed" type="button" aria-label="전투 배속 변경">1×</button><button id="matchMenu" type="button" aria-label="전투 설정과 도감">설정</button></div><div id="stageCue"></div><div id="tutorialGuide" role="status" aria-live="polite" hidden><div class="tutorialCopy"><b id="tutorialStep"></b><span id="tutorialText"></span><progress id="tutorialProgress" max="12" value="1" aria-label="튜토리얼 진행 단계"></progress></div><div class="tutorialNext"><span aria-hidden="true">→</span><strong id="tutorialAction"></strong><button id="tutorialExit">연습 종료</button></div></div><div id="versusFields"><div id="myArena"><div id="myArenaCaption" class="versusCaption" hidden><b>내 전장</b><span id="myArenaStats"></span></div><div class="mapViewport"><div class="field" id="field"><div id="contextGuide" hidden role="status" aria-live="polite"></div><div class="track"></div><svg id="unitRangeLayer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden><circle id="unitRangeCircle"/></svg><div class="grid" id="grid"></div><div id="enemies"></div><div id="rareArrival" role="status" aria-live="polite" hidden></div><div id="battleMoment" role="status" aria-live="polite" hidden></div><svg class="fx" id="fx" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div></div></div><section id="rivalArena" hidden aria-label="AI 상대 전장"><div class="versusCaption"><b>AI 상대</b><span id="rivalArenaStats"></span></div><div class="mapViewport"><div id="rivalField" class="field"><div class="grid" id="rivalGrid"></div><div id="rivalEnemies"></div><svg id="rivalFx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div></section></div><div class="bar"><i id="progress" style="width:100%;transform-origin:left;transform:scaleX(0)"></i></div><div id="chefBar" hidden><span id="chefAvatarSprite" role="img" aria-label="플레이어 외형" hidden></span><span id="chefName"></span><button id="chefCast" type="button" disabled>고유 기술</button></div><div id="strategyTip" role="status" aria-live="polite" hidden></div><div class="hint" id="hint">재료를 받으면 첫 요리를 만들 수 있어요.</div><div class="ai" id="ai" hidden><b>AI 상대</b> · <span id="aistat"></span><div class="mini" id="aigrid"></div></div><div class="log" id="log"></div></section><section class="panel kitchen"><div class="battleTools"><span id="battleCue" hidden></span><span class="chip" id="jokerstatus">조커 없음</span><button id="battleBookQuick" type="button">조합표</button><button id="lotteryOpen" type="button" hidden>행운권</button></div><div class="slots" id="slots"></div><div class="summary" id="summary" role="button" tabindex="0" title="요리 상세 보기" aria-label="족보와 요리 상세 보기">재료를 받으면 포커 족보가 자동 판정됩니다.</div><div id="pokerChaseActions" hidden aria-label="상위 족보 도전"></div><small id="rerollRankRisk" hidden aria-label="재공급 족보 확률"></small><div class="cookreceipt" id="cookreceipt" role="status"></div><button id="detailsButton">선택 요리 상세</button><div id="drawPanel"><button id="quickDraw" type="button"></button><small id="drawHint"></small></div><div class="recipes" id="recipes"></div><div class="actions"><button id="roll" class="secondary">재료 받기 · 5</button><button id="reroll">다시 돌리기 · 6</button><button id="exchange">재료 교환 · 8</button><button id="wild">조커 사용</button><div class="cookActionRow"><button id="cook" class="primary cook" disabled>요리하기</button><button id="recipePicker" type="button" hidden aria-label="다른 요리 선택"><small>다른 요리</small></button></div></div><div class="combinebar" id="unitInspectBar" hidden><button id="inspect" hidden>선택 유닛 정보</button></div><div class="meta">재료를 터치하면 최대 4개 고정 (고정 수에 따라 재공급 비용 증가) · 빈칸을 눌러 이동하거나 드래그로 자리를 바꿔요. 배치 위치에 따라 실제 공격 가능한 범위가 달라집니다.</div><div class="meta">※ 한 판 3분 목표 · 턴제 300마리 도달 시 패배 · 마지막 적과 보스 처치 시 승리. 실제 조리법은 주요 재료 2~3종으로 단순화했습니다.</div></section></main><div class="foot">독립 체험판 / 이모지 임시 표식 / 제품 수치 미확정 / 계정 서버·실제 결제 미연동 / 일부 진행 기기 저장 / 기존 게임과 연결되지 않음</div></div><div class="overlay" id="overlay" hidden><div class="dialog" id="dialog"></div></div>
-<template id="gameScripts"><script src="season-art.js?v=1-c1-n1"></script><script src="season-recipes.js?v=1-c1-n1"></script><script src="mobvariety.js?v=mv1"></script><script src="enemy-sprites.js?v=34-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-mv"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1"></script><script src="dishes.js?v=contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1"></script><script src="actors.js?v=e2-z1-s1"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2"></script><script src="chef-avatar.js?v=15-avatar-contact-i1214b-m6-c1-n1-integration1"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3"></script><script>
+<button class="go" id="dialogGuest">게스트로 입장</button></dialog><div id="rotateNotice" role="note">가로 화면에서는 카드를 한 줄로 볼 수 있어요.</div><div class="wrap"><header class="top"><div><h1>냠냠디펜스 <span class="tag">LAB 34 · R25 · s46</span></h1><div class="sub">레시피 포커 디펜스 · 게스트 테스트</div></div><div class="row"><button id="homeButton">홈</button><button id="mode" hidden>솔로</button><button id="soundToggle" hidden>소리 켬</button><button id="pause">일시정지</button><button id="book" hidden>요리 조합표</button><button id="rankbook" hidden>포커 족보</button><button id="reset" hidden>다시 하기</button></div></header><main class="layout"><section class="panel"><div class="hud"><div><small id="stageWaveLabel">웨이브</small><strong id="wave">1 / 5</strong></div><div><small id="clockLabel">남은 시간</small><strong id="time">3:00</strong></div><div id="danger"><small>살아있는 적</small><strong id="count">0 / 100</strong></div><div><small><span class="piece" style="background-position:100% 100%"></span> 코인</small><strong id="coins">35</strong></div><button id="speed" type="button" aria-label="전투 배속 변경">1×</button><button id="matchMenu" type="button" aria-label="전투 설정과 도감">설정</button></div><div id="stageCue"></div><div id="tutorialGuide" role="status" aria-live="polite" hidden><div class="tutorialCopy"><b id="tutorialStep"></b><span id="tutorialText"></span><progress id="tutorialProgress" max="12" value="1" aria-label="튜토리얼 진행 단계"></progress></div><div class="tutorialNext"><span aria-hidden="true">→</span><strong id="tutorialAction"></strong><button id="tutorialExit">연습 종료</button></div></div><div id="versusFields"><div id="myArena"><div id="myArenaCaption" class="versusCaption" hidden><b>내 전장</b><span id="myArenaStats"></span></div><div class="mapViewport"><div class="field" id="field"><div id="contextGuide" hidden role="status" aria-live="polite"></div><div class="track"></div><svg id="unitRangeLayer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden><circle id="unitRangeCircle"/></svg><div class="grid" id="grid"></div><div id="enemies"></div><div id="rareArrival" role="status" aria-live="polite" hidden></div><div id="battleMoment" role="status" aria-live="polite" hidden></div><svg class="fx" id="fx" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div></div></div><section id="rivalArena" hidden aria-label="AI 상대 전장"><div class="versusCaption"><b>AI 상대</b><span id="rivalArenaStats"></span></div><div class="mapViewport"><div id="rivalField" class="field"><div class="grid" id="rivalGrid"></div><div id="rivalEnemies"></div><svg id="rivalFx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div></section></div><div class="bar"><i id="progress" style="width:100%;transform-origin:left;transform:scaleX(0)"></i></div><div id="chefBar" hidden><span id="chefAvatarSprite" role="img" aria-label="플레이어 외형" hidden></span><span id="chefName"></span><button id="chefCast" type="button" disabled>고유 기술</button></div><div id="strategyTip" role="status" aria-live="polite" hidden></div><div class="hint" id="hint">재료를 받으면 첫 요리를 만들 수 있어요.</div><div class="ai" id="ai" hidden><b>AI 상대</b> · <span id="aistat"></span><div class="mini" id="aigrid"></div></div><div class="log" id="log"></div></section><section class="panel kitchen">
+<div class="handLabel owned">지금 내 패</div>
+<div class="handLabel change">추천 교환 →</div>
+<div class="handLabel result">만들 수 있는 요리</div>
+<div class="handBlank emptyGuide">추천 없음</div>
+<div class="handBlank emptyCook">재료를 받아 주세요</div>
+<div class="battleTools"><span id="battleCue" hidden></span><span class="chip" id="jokerstatus">조커 없음</span><button id="battleBookQuick" type="button">조합표</button><button id="lotteryOpen" type="button" hidden>행운권</button></div><div class="slots" id="slots"></div><div class="summary" id="summary" role="button" tabindex="0" title="요리 상세 보기" aria-label="족보와 요리 상세 보기">재료를 받으면 포커 족보가 자동 판정됩니다.</div><div id="pokerChaseActions" hidden aria-label="상위 족보 도전"></div><small id="rerollRankRisk" hidden aria-label="재공급 족보 확률"></small><div class="cookreceipt" id="cookreceipt" role="status"></div><button id="detailsButton">선택 요리 상세</button><div id="drawPanel"><button id="quickDraw" type="button"></button><small id="drawHint"></small></div><div class="recipes" id="recipes"></div><div class="actions"><button id="roll" class="secondary">재료 받기 · 5</button><button id="reroll">다시 돌리기 · 6</button><button id="exchange">재료 교환 · 8</button><button id="wild">조커 사용</button><div class="cookActionRow"><button id="cook" class="primary cook" disabled>요리하기</button><button id="recipePicker" type="button" hidden aria-label="다른 요리 선택"><small>다른 요리</small></button></div></div><div class="combinebar" id="unitInspectBar" hidden><button id="inspect" hidden>선택 유닛 정보</button></div><div class="meta">재료를 터치하면 최대 4개 고정 (고정 수에 따라 재공급 비용 증가) · 빈칸을 눌러 이동하거나 드래그로 자리를 바꿔요. 배치 위치에 따라 실제 공격 가능한 범위가 달라집니다.</div><div class="meta">※ 한 판 3분 목표 · 턴제 300마리 도달 시 패배 · 마지막 적과 보스 처치 시 승리. 실제 조리법은 주요 재료 2~3종으로 단순화했습니다.</div></section></main><div class="foot">독립 체험판 / 이모지 임시 표식 / 제품 수치 미확정 / 계정 서버·실제 결제 미연동 / 일부 진행 기기 저장 / 기존 게임과 연결되지 않음</div></div><div class="overlay" id="overlay" hidden><div class="dialog" id="dialog"></div></div>
+<style>
+.identityMeters{display:flex;gap:3px;max-width:100%;margin:4px 0;color:inherit;font:12px/1.15 Kitchen,sans-serif}
+.identityMeters span{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.identityMeters b{display:block;font-weight:400;font-size:11px}
+.identityMeters i{display:block;height:4px;margin:2px;border-radius:3px;background:linear-gradient(90deg,#20816a var(--fill),#c7bba4 var(--fill))}
+</style>
+<template id="gameScripts"><script src="unit-identity.js?v=1"></script><script src="season-art.js?v=1-c1-n1"></script><script src="season-recipes.js?v=1-c1-n1"></script><script src="mobvariety.js?v=mv1"></script><script src="enemy-sprites.js?v=34-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-mv-uid2"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1"></script><script src="dishes.js?v=contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1"></script><script src="actors.js?v=e2-z1-s1"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2"></script><script src="chef-avatar.js?v=15-avatar-contact-i1214b-m6-c1-n1-integration1"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3"></script><script>
 'use strict';
 function piece(index){
   return '<span class="piece" aria-hidden="true"'+(index<18?' data-symbol="'+M[index][1]+'"':'')+' style="background-position:'+((index%5)*25)+'% '+(Math.floor(index/5)*25)+'%"></span>';
@@ -1178,6 +1188,7 @@ const RANK={'5':['파이브 카드 · 한상차림',1.5,'같은 재료 5개'],'4
 const RANK_GRADE={'5':6,'4,1':5,'3,2':4,'3,1,1':3,'2,2,1':3,'2,1,1,1':2,'1,1,1,1,1':2};
 // Repeated main ingredients unlock a real cooked dish with standard pantry ingredients.
 const PANTRY=[['riceBowl','솥밥','🍚','지원',26],['friedEgg','달걀프라이','🍳','속사',26],['steak','소고기 스테이크','🥩','화력',35],['roastCarrot','당근구이','🥕','감속',26],['onionRoast','구운 양파','🧅','방깎',27],['tomatoSoup','토마토 수프','🥣','광역',27],['flatbread','플랫브레드','🫓','속사',25],['pudding','우유 푸딩','🍮','경제',25],['cheeseToast','치즈 토스트','🥪','지원',28],['grilledFish','생선구이','🐟','보스',32],['seaweedRoll','김주먹밥','🍙','지원',26],['grilledTteok','떡구이','🍡','광역',26],['spicyNoodles','고추장 비빔국수','🍜','방깎',29],['curryStew','카레 스튜','🍛','화력',31],['rootRoast','판타지 뿌리구이','🌱','감속',24],['salmonGrill','구운 연어','🐟','보스',40],['caviarCanape','캐비어 카나페','🥪','지원',49],['truffleRoast','트러플구이','🍄','방깎',49]].map(([id,name,icon,role,power],i)=>({id,name,icon,need:[i],role,power,pantry:true,simple:[0,1,2,3,4,9,11,14,15,17].includes(i)}));
+if(globalThis.unitIdentity)for(const r of [...RECIPE_POOL,...PANTRY,...guardians])unitIdentity.attach(r);
 const INGREDIENT_SUIT=[0,2,2,1,1,1,0,2,2,3,3,0,1,1,1,3,3,1],INGREDIENT_STEP=[0,2,2,1,1,2,0,4,4,2,3,0,3,3,0,2,4,4];
 if(RECIPE_LAB||catalogData)CULINARY_INGREDIENTS.forEach((r,i)=>{INGREDIENT_SUIT.push(r[4]);INGREDIENT_STEP.push(r[5]);PANTRY.push({id:'pantry'+(i+18),name:r[6],icon:r[1],role:r[7],power:r[8],need:[i+18],pantry:true,simple:true})});
 if(catalogData){
@@ -1199,6 +1210,33 @@ function rankKey(hand){
  if(ROYAL_COURSES.some(course=>course.every(i=>hand.includes(i))))return 'royal';
  const straight=steps.length===5;
  if(flush&&straight)return 'straightFlush';if(flush)return 'flush';if(straight)return 'straight';if(fourSteps)return 'fourStep';return key;
+}
+// 표시 단계만 공유한다. 실제 판정은 해금 상태를 반영한 rankKey, 전투 계산은 rankStrength를 따른다.
+const handPower={
+ '1,1,1,1,1':1,fourStep:2,'2,1,1,1':2,'2,2,1':3,'3,1,1':4,
+ straight:5,pairStraight:5,flush:6,pairFlush:6,'3,2':7,fullFlush:7,
+ '4,1':8,straightFlush:9,royal:9,'5':10
+};
+const handColors=['','#bfc6d0','#65e797','#71dbff','#609dff','#bb91ff','#ff92d0','#ffa957','#ff6469','#ffdb55','#a8fff0'];
+const summonHands=new WeakMap();
+function paintHandPower(node,key){
+ const level=handPower[key];
+ if(Number(node.dataset.power||0)===(level||0))return;
+ if(!level){
+  delete node.dataset.power;
+  node.style.removeProperty('--hand-color');
+  return;
+ }
+ node.dataset.power=level;
+ node.style.setProperty('--hand-color',handColors[level]);
+}
+function handMeter(key){
+ return '<span class="handMeter" aria-hidden="true" data-hand="'+key+'"><i style="width:'+handPower[key]*10+'%"></i></span>';
+}
+function paintTradePower(){
+ for(const meter of $('dialog').querySelectorAll('.handMeter')){
+  paintHandPower(meter.closest('button,.exNow'),meter.dataset.hand);
+ }
 }
 function rankStrength(key){return RANK_GRADE[key]*10+RANK[key][1]}
 // Stage numbers match worldJourney. Preserve the original 18 ingredients in every region.
@@ -1472,17 +1510,18 @@ function openingFoodTrade(s,plan){
 }
 function compareOpeningTrades(s,plan,food){
  const hand=s.hand,price=exchangeCost(s,0);
+ const original=rankKey(hand);
  const stamp=()=>JSON.stringify([s.hand,s.hold,s.joker,s.totalRolls,s.cooks,s.ingredientDeck?.ids]);
  const before=stamp();
  const valid=()=>!ended&&!paused&&player===s&&s.hand===hand&&stamp()===before&&s.status==='live'&&
   !s.exchanged&&showHints&&!pinned&&!battleGoal(s)&&exchangeCost(s,0)===price&&s.coins>=price;
  const choice=(p,label,result,style)=>{
-  const text='<b>'+label+' · '+RANK[p.rankId][0].split(' · ')[0]+' '+tradeBonus(s,hand.map((m,i)=>i===p.slot?p.material:m))+'</b><small>'+
+  const text=handMeter(p.rankId)+'<b>'+label+' · '+RANK[p.rankId][0].split(' · ')[0]+' '+tradeBonus(s,hand.map((m,i)=>i===p.slot?p.material:m))+'</b><small>'+
    (p.slot+1)+'번 '+M[hand[p.slot]][0]+' → '+M[p.material][0]+'</small><small>'+result+
    '</small><strong>'+price+'코인으로 교환</strong>';
   return [text,()=>{
    if(!valid()||!exchange(s,p.slot,p.material,0)){close();return}
-   activeRecipe=null;close();revealHand();log('재료 교체 완료');
+   activeRecipe=null;close();revealHand(original);log('재료 교체 완료');
   },'openingTrade '+style];
  };
  dialog('첫 손패 · 교환 비교','<p>현재 족보 공격 '+tradeBonus(s,hand)+' · 누르면 즉시 교환 · 조리는 별도</p>',[
@@ -1491,6 +1530,7 @@ function compareOpeningTrades(s,plan,food){
   ['직접 고르기',()=>{const ok=valid();close();if(ok)chooseMaterial(false)}],
   ['취소',close]
  ]);
+ paintTradePower();
 }
 function paintPokerChaseActions(s){
  const box=$('pokerChaseActions');if(!box)return;
@@ -1716,7 +1756,10 @@ function applyJoker(s,id){if(s.status!=='live'||!s.offer?.choices.some(j=>j.id==
 
  practiceJoker(s);return true}
 const E={normal:{icon:'👾',hp:100,speed:.073,armor:1,name:'일반'},fast:{icon:'💨',hp:67,speed:.13,armor:1,name:'속도형'},armor:{icon:'🪨',hp:165,speed:.055,armor:.6,name:'방어형'},split:{icon:'🟣',hp:105,speed:.07,armor:1,name:'분열형'},child:{icon:'•',hp:32,speed:.10,armor:1,name:'분열체'},boss:{icon:'🐲',hp:1600,speed:.045,armor:.85,name:'보스'}};
-const $=id=>document.getElementById(id), N=20, TOTAL=180, WAVE=36;let mode='solo',economy='kill',pinned=null,showHints=true,speed=1,paused=false,modal=false,skipMerge=readMergePreviewPreference(),player,ai,playing=false,ended=false,selected=-1,activeRecipe=null,seq=0,acc=0,prev=0,logs=[],displayClock=0,firstJoker=false;const rngSeed=()=>Math.floor(Math.random()*4294967296)>>>0;function rng(s){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296}function rewardRng(s){if(!Number.isInteger(s.rewardSeed))s.rewardSeed=(s.seed^0x9e3779b9)>>>0;s.rewardSeed=(Math.imul(s.rewardSeed,1664525)+1013904223)>>>0;return s.rewardSeed/4294967296}function uid(){return ++seq}
+const $=id=>document.getElementById(id), BOARD_COLUMNS=7, BOARD_ROWS=3, N=BOARD_COLUMNS*BOARD_ROWS, TOTAL=180, WAVE=36;
+document.documentElement.style.setProperty('--board-columns',BOARD_COLUMNS);
+document.documentElement.style.setProperty('--board-rows',BOARD_ROWS);
+let mode='solo',economy='kill',pinned=null,showHints=true,speed=1,paused=false,modal=false,skipMerge=readMergePreviewPreference(),player,ai,playing=false,ended=false,selected=-1,activeRecipe=null,seq=0,acc=0,prev=0,logs=[],displayClock=0,firstJoker=false;const rngSeed=()=>Math.floor(Math.random()*4294967296)>>>0;function rng(s){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296}function rewardRng(s){if(!Number.isInteger(s.rewardSeed))s.rewardSeed=(s.seed^0x9e3779b9)>>>0;s.rewardSeed=(Math.imul(s.rewardSeed,1664525)+1013904223)>>>0;return s.rewardSeed/4294967296}function uid(){return ++seq}
 function defeatLimit(playMode=mode){return playMode==='ai'?50:globalThis.stdTurn?.on()?300:100}
 function overflow(n,playMode=mode){return playMode==='ai'?n>50:n>=defeatLimit(playMode)}
 // Cards are a separate reward. Never reveal a hidden recipe in a shop preview.
@@ -2047,7 +2090,7 @@ const CONTRACTS=[
  {id:'mixed',name:'균형의 식탁',description:'서로 다른 요리 4종 이상'}
 ];
 function strategyHero(id){return STRATEGY_HEROES.has(id)}
-function strategyAdjacent(a,b){return a>=0&&b>=0&&a<N&&b<N&&Math.abs(a%5-b%5)+Math.abs(Math.floor(a/5)-Math.floor(b/5))===1}
+function strategyAdjacent(a,b){return a>=0&&b>=0&&a<N&&b<N&&Math.abs(a%BOARD_COLUMNS-b%BOARD_COLUMNS)+Math.abs(Math.floor(a/BOARD_COLUMNS)-Math.floor(b/BOARD_COLUMNS))===1}
 function strategyRole(u){return dish(u.id).role}
 function strategyNeighbor(s,u){
  const i=s.board.indexOf(u);return i>=0&&s.board.some((v,j)=>v&&strategyAdjacent(i,j)&&strategyRole(v)!==strategyRole(u));
@@ -2102,11 +2145,11 @@ function dealDamage(target,amount,cap=Infinity){
 function critChance(s,u,r=dish(u.id)){
  const role=r.role==='보스'?.04:r.role==='속사'?.025:r.role==='화력'?.02:0;
  const joker=!!u.jokerBonus||u.cheer>1||s.joker==='gold';
- return Math.min(.30,.05+.01*Math.max(0,u.grade-1)+role+(joker?.05:0));
+ return Math.min(.35,(r.profile?.crit??(.05+role))+.01*Math.max(0,u.grade-1)+(joker?.05:0));
 }
 function criticalStrike(s,u,r,i){
  if(u.id.startsWith('raw'))return {critical:false,factor:1};
- const chance=critChance(s,u,r),multiple=1.8;
+ const chance=critChance(s,u,r),multiple=r.profile?.multiplier??1.8;
  // Replaying the same encounter and formation gives the same roll even
  // when the shuffled ingredient deck or presentation settings change.
  const stage=(s.stageNo||1)*31+(s.levelNo||1);
@@ -2135,7 +2178,7 @@ function strategyReady(s){
  if(c.id==='anansi')return s.board.some(u=>u&&strategyNeighbor(s,u));
  return false;
 }
-function strategySlot(i){return ['윗줄','둘째 줄','셋째 줄','아랫줄'][Math.floor(i/5)]+' '+(i%5+1)+'번째'}
+function strategySlot(i){return ['윗줄','가운데 줄','아랫줄'][Math.floor(i/BOARD_COLUMNS)]+' '+(i%BOARD_COLUMNS+1)+'번째'}
 function strategyChoices(s){
  if(!strategyReady(s))return [];
  const c=s.chef;
@@ -2331,11 +2374,11 @@ function purchaseLottery(s,solo,practice){
 // Mix the lottery stream before the LCG. The old XOR mask nearly complemented
 // the reward mask, coupling early prizes to failed reward rolls.
 function state(seed){let l=(seed^0x61c88647)>>>0;l=Math.imul(l^(l>>>16),0x7feb352d);l=Math.imul(l^(l>>>15),0x846ca68b);return {peakEnemies:0,seed,lotterySeed:(l^(l>>>16))>>>0,lotteryCount:0,lotteryWave:0,rewardSeed:(seed^0x9e3779b9)>>>0,offerSeed:(seed^0xa3c59ac3)>>>0,board:Array(N).fill(null),hand:null,hold:[],rerolled:false,exchanged:false,coins:economy==='kill'?16:35,economy,draws:0,totalRolls:0,extraDraw:0,extraReroll:0,bountyLeft:0,reserve:0,boostUntil:0,riskUntil:0,doubleUntil:0,rerollCount:0,cookWave:0,killMultiplier:1,time:0,spawn:0,nextSpawn:.8,enemies:[],status:'live',joker:null,cooks:0,kills:0,extra:0,aiDelay:0,shots:[],wave:1,merges:0,highHands:0,bossKills:0,claimed:[],jokerQueue:[],offer:null,freeRoll:false,rerollCoupon:false,exchangeCoupon:false,mergeSpice:false,freezeTime:0}}
-function base(m){return {id:'raw'+m,name:M[m][0],icon:M[m][1],need:[m],role:'기본',power:15+VALUE[m]*3}}
+function base(m){const r={id:'raw'+m,name:M[m][0],icon:M[m][1],need:[m],role:'기본',power:15+VALUE[m]*3};return globalThis.unitIdentity?.attach(r)||r}
 const dishIndex=new Map();
 function dish(id){
  if(!dishIndex.size){
-  for(const r of [...guardians,...EXTRA_MAP.values(),...R,...PANTRY,{id:'hiddenTteok',name:'즉석떡볶이',icon:'🍲',need:[11,12,1],role:'광역',power:37}])if(!dishIndex.has(r.id))dishIndex.set(r.id,r);
+  for(const r of [...guardians,...EXTRA_MAP.values(),...R,...PANTRY,{id:'hiddenTteok',name:'즉석떡볶이',icon:'🍲',need:[11,12,1],role:'광역',power:37}])if(!dishIndex.has(r.id))dishIndex.set(r.id,globalThis.unitIdentity?.attach(r)||r);
   for(let i=0;i<M.length;i++)dishIndex.set('raw'+i,base(i));
  }
  return dishIndex.get(id)||base(Number(id.slice(3)));
@@ -2390,7 +2433,7 @@ function mergeCollectionNote(result,parents){
  if(result.hidden||!parents.some(u=>u.id!==result.id&&u.collectionBoost>1))return '';
  return '<p class="small">보유 카드 강화는 유지돼요. 다른 종류로 합성하면 이전 종류의 카드 강화 효과는 이어지지 않아요.</p>';
 }
-function makeUnit(r,g,b){return {uid:uid(),id:r.id,grade:g,bonus:b,cd:0,rankName:'합성 상속',rankBonus:0,rankOrigins:[],lineageBonus:0,collectionBoost:collectionFactor(r.id)}}function recipeBasePower(r){if(globalThis.stdTurn?.on()&&!RECIPE_LAB&&!r.sources&&!r.id.startsWith('raw')){const interval=baseUnitInterval(r),dps=r.power/interval;const edge=Math.max(36,Math.min(64,dps));return Math.round((r.power+(edge-dps)*interval*.6)*10)/10;}return RECIPE_LAB&&!tutorialActive&&!r.sources?Math.round(r.power*({속사:.94,광역:.98,방깎:1,보스:1,경제:1.04,지원:1,감속:1.04}[r.role]||1)*10)/10:r.power}
+function makeUnit(r,g,b){return {uid:uid(),id:r.id,grade:g,bonus:b,cd:0,rankName:'합성 상속',rankBonus:0,rankOrigins:[],lineageBonus:0,collectionBoost:collectionFactor(r.id)}}function recipeBasePower(r){if(r.profile)return r.profile.power;if(globalThis.stdTurn?.on()&&!RECIPE_LAB&&!r.sources&&!r.id.startsWith('raw')){const interval=baseUnitInterval(r),dps=r.power/interval;const edge=Math.max(36,Math.min(64,dps));return Math.round((r.power+(edge-dps)*interval*.6)*10)/10;}return RECIPE_LAB&&!tutorialActive&&!r.sources?Math.round(r.power*({속사:.94,광역:.98,방깎:1,보스:1,경제:1.04,지원:1,감속:1.04}[r.role]||1)*10)/10:r.power}
 function attackPower(u){return recipeBasePower(dish(u.id))*unitGradeFactor(u.grade)*(1+u.bonus+(u.quality||0)+(u.lineageBonus||0))*(u.collectionBoost??collectionFactor(u.id))*(u.cheer||1)}const mergePairCache=new WeakMap();
 function mergeBoardSignature(s){
  return JSON.stringify([s.status,tutorialActive,globalThis.stdTurn?.locked(s,7),s.mergeSpice,s.board.map(u=>u&&[u.uid,u.id,u.grade,u.bonus,u.cheer,u.quality,u.lineageBonus,u.rankBonus,u.rankOrigins,u.effects,u.value,!!u.mergeLocked])]);
@@ -2401,7 +2444,7 @@ function pairOptions(s){
  const out=[];for(let a=0;a<N;a++)if(s.board[a])for(let b=a+1;b<N;b++)if(s.board[b]){const p=preview(s,a,b);if(p)out.push({a,b,p})}
  out.sort((a,b)=>Number(b.p.hidden)-Number(a.p.hidden));mergePairCache.set(s,{key,pairs:out});return out;
 }
-function cook(s,id,forge=false){if(!practiceAllows(s,'cook')||(tutorialActive&&s===player&&[1,3].includes(tutorialStep)&&id.startsWith('raw')))return null;if(s.status!=='live'||!s.hand||free(s)<0)return null;const r=options(s).find(r=>r.id===id);if(!r)return null;const forged=forge?lokiForgeHands(s).get(id):null;if(forge&&!forged)return null;const [naturalName,bonus]=rank(forged||s.hand),rn=forged?'위조 '+naturalName:naturalName;let b=bonus*(s.joker==='gold'?2:1);if(s.joker==='gold')s.joker=null;let u=makeUnit(r,cookGrade(r,forged||s.hand),b);if(b>bonus)u.jokerBonus=b-bonus;let mod=modifiers(s.hand);u.quality=mod.quality;u.effects=mod.effects;u.value=mod.value;if(RANK_GRADE[rankKey(s.hand)]>=4)s.highHands++;const strength=rankStrength(rankKey(forged||s.hand));if(!s.bestCook||s.bestCook.strength<strength)s.bestCook={name:rn.split(' · ')[0],strength};u.rankName=rn;u.rankBonus=b;u.rankOrigins=[{name:rn,bonus:b}];s.board[free(s)]=u;if(forged)s.chef.lokiUsed=true;s.hand=null;s.hold=[];s.cooks++;s.recipeCombo=u.grade>=3;practiceCook(s);awardJokers(s);if(s.economy==='kill'&&s.cooks%3===0)s.coins+=1;if(mode==='ai'&&rn.startsWith('파이브 카드')){let opp=s===player?ai:player;if(opp.status==='live')opp.extra+=2}return {u,r,rn,b}}
+function cook(s,id,forge=false){if(!practiceAllows(s,'cook')||(tutorialActive&&s===player&&[1,3].includes(tutorialStep)&&id.startsWith('raw')))return null;if(s.status!=='live'||!s.hand||free(s)<0)return null;const r=options(s).find(r=>r.id===id);if(!r)return null;const forged=forge?lokiForgeHands(s).get(id):null;if(forge&&!forged)return null;const cookedKey=rankKey(forged||s.hand),[naturalName,bonus]=RANK[cookedKey],rn=forged?'위조 '+naturalName:naturalName;let b=bonus*(s.joker==='gold'?2:1);if(s.joker==='gold')s.joker=null;let u=makeUnit(r,cookGrade(r,forged||s.hand),b);if(b>bonus)u.jokerBonus=b-bonus;let mod=modifiers(s.hand);u.quality=mod.quality;u.effects=mod.effects;u.value=mod.value;if(RANK_GRADE[rankKey(s.hand)]>=4)s.highHands++;const strength=rankStrength(cookedKey);if(!s.bestCook||s.bestCook.strength<strength)s.bestCook={name:rn.split(' · ')[0],strength};u.rankName=rn;u.rankBonus=b;u.rankOrigins=[{name:rn,bonus:b}];s.board[free(s)]=u;if(forged)s.chef.lokiUsed=true;s.hand=null;s.hold=[];s.cooks++;s.recipeCombo=u.grade>=3;practiceCook(s);awardJokers(s);if(s.economy==='kill'&&s.cooks%3===0)s.coins+=1;if(mode==='ai'&&rn.startsWith('파이브 카드')){let opp=s===player?ai:player;if(opp.status==='live')opp.extra+=2}return {u,r,rn,b,cookedKey}}
 // Unordered recipe data shared by simulation, the book and the live board.
 // Both parents must contribute. Never invent a missing ingredient.
 const fusionTable=new Map(), fusionHints=new Map();
@@ -2502,15 +2545,15 @@ function spawn(s,type){let e=E[type];let scale=4+(s.economy==='kill'?6:1.6)*(s.w
  // Orchard 1-1 only. Preserve opening waves, bosses, fixed income, PvP and labs.
  if(type==='armor'&&mode==='solo'&&!tutorialActive&&!RECIPE_LAB&&!s.ingredientDeck&&s.economy==='kill'&&s.stageNo===1&&s.levelNo===1&&s.wave>=3)hp*=.60;
  s.enemies.push({uid:uid(),type,hp,max:hp,d:0,slow:0});}
-function unitCenter(i){return [16+(i%5+.5)*68/5,18+(Math.floor(i/5)+.5)*64/4]}
+function unitCenter(i){return [16+(i%BOARD_COLUMNS+.5)*68/BOARD_COLUMNS,18+(Math.floor(i/BOARD_COLUMNS)+.5)*64/BOARD_ROWS]}
 // R20: one source of truth for combat, AI and visible recipe stats. Keep tutorial and standard mode unchanged.
 const COMBAT_ROLES=Object.freeze({속사:[.42,57],광역:[.74,63],감속:[.66,62],보스:[.78,83],방깎:[.70,74],화력:[.76,68],경제:[.68,65],지원:[.66,65],기본:[.70,62]});
 const COMBAT_SKILLS=Object.freeze({pierce:[.94,5],chain:[1.06,3],area:[1.05,-2],burst:[1.08,0],boss:[1.05,4],burn:[.98,0],zone:[1.04,3],mark:[.96,2],support:[1,0],income:[1,0]});
 function unitGradeFactor(g){const n=Math.max(0,Math.min(8,Number(g)-1));return !RECIPE_LAB||tutorialActive?Math.pow(1.72,n):Math.pow(1.72,Math.min(1,n))*Math.pow(1.76,Math.max(0,Math.min(4,n-1)))*Math.pow(1.82,Math.max(0,n-5))}
-function baseUnitInterval(r){if(tutorialActive)return r.role==='속사'?.4:.7;return Math.round((COMBAT_ROLES[r.role]?.[0]||.7)*(COMBAT_SKILLS[r.skill]?.[0]||1)*100)/100}
+function baseUnitInterval(r){if(r.profile)return r.profile.interval;if(tutorialActive)return r.role==='속사'?.4:.7;return Math.round((COMBAT_ROLES[r.role]?.[0]||.7)*(COMBAT_SKILLS[r.skill]?.[0]||1)*100)/100}
 function unitInterval(r,s,u){return baseUnitInterval(r)*chefInterval(s)*(u?.effects?.some(x=>x.tag==='속사')?.88:1)*(typeof bossJamFactor==='function'?bossJamFactor(s,u):1)}
 function rangeClass(u){const r=unitRange(u);return r<=62?'단거리':r<=74?'중거리':'원거리'}
-function unitRange(u){const r=dish(u.id),base=COMBAT_ROLES[r.role]?.[1]||65;return !tutorialActive?Math.max(50,Math.min(87,base+(COMBAT_SKILLS[r.skill]?.[1]||0))):base}
+function unitRange(u){const r=dish(u.id);if(r.profile)return r.profile.range;const base=COMBAT_ROLES[r.role]?.[1]||65;return !tutorialActive?Math.max(50,Math.min(87,base+(COMBAT_SKILLS[r.skill]?.[1]||0))):base}
 function inUnitRange(i,u,e){const [x,y]=unitCenter(i),[ex,ey]=pos(e.d);return (x-ex)**2+(y-ey)**2<=unitRange(u)**2+1e-8}
 function pos(d){let t=((d%1)+1)%1*4;return t<1?[8+84*t,8]:t<2?[92,8+84*(t-1)]:t<3?[92-84*(t-2),92]:[8,92-84*(t-3)]}
 // AI consumes a coupon only through the same validated action as the player.
@@ -2733,8 +2776,8 @@ function syncPoses(s,motion){
  const validRect=r=>r&&[r.left,r.top,r.width,r.height].every(Number.isFinite)&&r.width>0&&r.height>0;
  for(const job of jobs){
   const {i,p}=job;
-  job.dx=p.x-(16+(i%5+.5)*68/5);
-  job.dy=p.y-(18+(Math.floor(i/5)+.5)*16);
+  const [x,y]=unitCenter(i);
+  job.dx=p.x-x;job.dy=p.y-y;
   if(compact){job.dx*=laneWidth/100;job.dy*=laneHeight/100}
   const sprite=validRect(lane)?grids[i]?.querySelector('.food .piece')?.getBoundingClientRect?.():null;
   if(validRect(sprite)){
@@ -2761,12 +2804,17 @@ function syncPoses(s,motion){
  }
 }
 function pathGap(a,b){const q=Math.abs(((a%1)+1)%1-((b%1)+1)%1);return Math.min(q,1-q)}
-function skillText(r,s){if(r.signature&&mode==='solo'&&!tutorialActive)return season.describe(r.signature);return ({chain:'추가 적 최대 3마리 연쇄 타격',area:'주 대상 근처 추가 적 최대 2마리 타격',pierce:'경로 앞쪽 추가 적 최대 2마리 타격',zone:'맞은 지점 주변 적 1.8초 동안 이동속도 감소 · 보스 감속 저항',mark:'맞은 적 2초간 받는 피해 12% 증가 · 영웅 표식 합계 최대 16%',burn:'2초 동안 초당 이번 타격 피해의 12% 추가 · 재생 보스 회복 억제',burst:'세 번째 공격마다 추가 피해 45%',boss:'보스에게 추가 피해 15%',support:'다른 아군 피해 10% 증가 · 중첩 없음',income:s.economy==='kill'?'공격 시 12% 확률로 코인 +1':'단일 공격'})[r.skill]||''}
+function skillText(r,s){
+ if(r.profile&&['area','chain','pierce'].includes(r.skill)){
+  const p=r.profile;
+  return [p.chain&&'연쇄 '+p.chain+'명',p.pierce&&'관통 '+p.pierce+'명',p.targets&&'광역 최대 '+p.targets+'명'].filter(Boolean).join(' · ');
+ }
+ if(r.signature&&mode==='solo'&&!tutorialActive)return season.describe(r.signature);return ({chain:'추가 적 최대 3마리 연쇄 타격',area:'주 대상 근처 추가 적 최대 2마리 타격',pierce:'경로 앞쪽 추가 적 최대 2마리 타격',zone:'맞은 지점 주변 적 1.8초 동안 이동속도 감소 · 보스 감속 저항',mark:'맞은 적 2초간 받는 피해 12% 증가 · 영웅 표식 합계 최대 16%',burn:'2초 동안 초당 이번 타격 피해의 12% 추가 · 재생 보스 회복 억제',burst:'세 번째 공격마다 추가 피해 45%',boss:'보스에게 추가 피해 15%',support:'다른 아군 피해 10% 증가 · 중첩 없음',income:s.economy==='kill'?'공격 시 12% 확률로 코인 +1':'단일 공격'})[r.skill]||''}
 function extraSkill(s,i,u,target,damage,isAI,power){
  if(tutorialActive)return;
  const r=dish(u.id);
  if(r.signature&&mode==='solo')return season.strike(s,i,u,target,damage,isAI,power,r);
- if(!EXTRA_MAP.has(u.id))return;
+ if(!EXTRA_MAP.has(u.id)||r.profile&&['chain','area','pierce'].includes(r.skill))return;
  const en=s.enemies.filter(e=>e!==target&&e.hp>0),near=(a,n)=>en.filter(e=>pathGap(e.d,a.d)<=n).sort((x,y)=>pathGap(x.d,a.d)-pathGap(y.d,a.d)||x.uid-y.uid);
  // Presentation only: record confirmed recipe effects without creating extra damage or poses.
  const note=(e,branch=null)=>{if(isAI)return;const q=s.shots?.find(q=>q.enemy?.uid===e.uid);if(q){q.recipeCue=r.skill;q.recipeVisual={...contactStyle(u,e,branch),grade:u.grade||0};}
@@ -2777,14 +2825,14 @@ function extraSkill(s,i,u,target,damage,isAI,power){
  case 'chain':{let prev=target,seen=new Set([target.uid]);for(const k of [.40,.25,.15]){let e=near(prev,.16).find(q=>!seen.has(q.uid)&&q.hp>0);if(!e)break;seen.add(e.uid);hit(e,unitStrikeDamage(s,u,r,e,power,k),prev,'chain');prev=e}break}
  case 'area':for(const e of near(target,.065).slice(0,2))hit(e,unitStrikeDamage(s,u,r,e,power,.22),target,'splash');break;
  case 'pierce':for(const e of en.filter(e=>((e.d-target.d)%1+1)%1<.10).sort((a,b)=>((a.d-target.d)%1+1)%1-((b.d-target.d)%1+1)%1).slice(0,2))hit(e,unitStrikeDamage(s,u,r,e,power,.30),target,'chain');break;
- case 'zone':{s.zones??=[];s.zones=s.zones.filter(z=>z.key!==u.uid);s.zones.push({key:u.uid,d:target.d,until:s.time+1.8});note(target);break}
+ case 'zone':{s.zones??=[];s.zones=s.zones.filter(z=>z.key!==u.uid);s.zones.push({key:u.uid,d:target.d,radius:r.profile?.radius,until:s.time+1.8});note(target);break}
  case 'mark':if(target.hp>0){target.markUntil=Math.max(target.markUntil||0,s.time+2);note(target)}break;
  case 'burn':if(target.hp>0){if(s.time+1e-9>=(target.burnUntil||0)||damage*.12>=(target.burnDps||0)){target.burnDps=damage*.12;target.burnOwner=u.uid;target.burnUntil=s.time+2;note(target)}}break;
  case 'burst':u.skillHits=(u.skillHits||0)+1;if(u.skillHits%3===0)hit(target,damage*.45,null,'splash');break;
  case 'boss':if(target.type==='boss')hit(target,damage*.15,null,'splash');break;
  }
 }
-function extraTick(s,dt,isAI){if(!RECIPE_LAB&&!s.zones?.length&&!s.enemies.some(e=>e.burnDps>0))return;const alive=new Set(s.board.filter(Boolean).map(u=>u.uid));s.zones=(s.zones||[]).filter(z=>z.until>s.time&&alive.has(z.key));for(const e of s.enemies){if(e.hp<=0)continue;if(s.zones.some(z=>pathGap(z.d,e.d)<=.065))e.slow=Math.max(e.slow,.25);const burnUntil=e.burnUntil||0,burnDt=Math.max(0,Math.min(dt,burnUntil-(s.time-dt)));if(burnDt>0&&e.burnDps>0){const loss=dealDamage(e,e.burnDps*burnDt);if(!isAI&&loss>0)queueHit(s,s.board.findIndex(u=>u?.uid===e.burnOwner),e,null,null,loss,'residual-burn')}if(s.time>=burnUntil)e.burnDps=0}}
+function extraTick(s,dt,isAI){if(!RECIPE_LAB&&!s.zones?.length&&!s.enemies.some(e=>e.burnDps>0))return;const alive=new Set(s.board.filter(Boolean).map(u=>u.uid));s.zones=(s.zones||[]).filter(z=>z.until>s.time&&alive.has(z.key));for(const e of s.enemies){if(e.hp<=0)continue;if(s.zones.some(z=>pathGap(z.d,e.d)<=(z.radius??.065)))e.slow=Math.max(e.slow,.25);const burnUntil=e.burnUntil||0,burnDt=Math.max(0,Math.min(dt,burnUntil-(s.time-dt)));if(burnDt>0&&e.burnDps>0){const loss=dealDamage(e,e.burnDps*burnDt);if(!isAI&&loss>0)queueHit(s,s.board.findIndex(u=>u?.uid===e.burnOwner),e,null,null,loss,'residual-burn')}if(s.time>=burnUntil)e.burnDps=0}}
 function extraSupport(s,u){if(tutorialActive||dish(u.id).role==='지원')return 1;const eligible=v=>v&&!strategyFrozen(s,v);
  let rally=0;
  if(season&&mode==='solo')for(const ally of s.board){
@@ -2836,8 +2884,16 @@ let target=primary.reduce((a,b)=>{
  if(huntElite&&(a.type==='armor')!==(b.type==='armor'))return b.type==='armor'?b:a;
  return b.d>a.d?b:a;
 });let power=attackPower(u)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;const roll=criticalStrike(s,u,r,i);
-let damage=unitStrikeDamage(s,u,r,target,power)*roll.factor;const hpBefore=target.hp;lokiCredit(s,target,damage/(targetVulnerability(s,target)*strategyPowerFactor(s,u)));let hit;jokerStrike(s,u,target,damage);if(!isAI){hit=queueHit(s,i,target);queuePose(s,i,u,target);
- const pose=pendingPoses.get(s)?.get(i);if(pose)pose.critical=roll.critical;}else if(damage>0)queueRivalTrace(s,i,target);if(r.role==='광역')for(let e of targets.filter(e=>e!==target&&pathGap(e.d,target.d)<.11).slice(0,turnBattle(s)?11:3)){const before=e.hp;jokerStrike(s,u,e,unitStrikeDamage(s,u,r,e,power,.43));if(!isAI)queueHit(s,i,e,target,"splash",before-Math.max(0,e.hp));}// High-grade overkill can clear nearby escorts. Boss specialists keep their single target.
+let damage=unitStrikeDamage(s,u,r,target,power)*roll.factor;const hpBefore=target.hp;lokiCredit(s,target,damage/(targetVulnerability(s,target)*strategyPowerFactor(s,u)));let hit;
+const strikes=r.profile?.hits||1;
+for(let n=0;n<strikes&&target.hp>0;n++)jokerStrike(s,u,target,damage/strikes);
+if(!isAI){hit=queueHit(s,i,target);queuePose(s,i,u,target);
+ const pose=pendingPoses.get(s)?.get(i);if(pose)pose.critical=roll.critical;}else if(damage>0)queueRivalTrace(s,i,target);if(r.profile){
+ unitIdentity.spread(s,u,r,target,targets,power,(e,amount,from,style)=>{
+  const before=e.hp;jokerStrike(s,u,e,amount);
+  if(!isAI)queueHit(s,i,e,from,style,before-e.hp);
+ });
+}else if(r.role==='광역')for(let e of targets.filter(e=>e!==target&&pathGap(e.d,target.d)<.11).slice(0,turnBattle(s)?11:3)){const before=e.hp;jokerStrike(s,u,e,unitStrikeDamage(s,u,r,e,power,.43));if(!isAI)queueHit(s,i,e,target,"splash",before-Math.max(0,e.hp));}// High-grade overkill can clear nearby escorts. Boss specialists keep their single target.
 if(turnBattle(s)&&r.role!=='광역'&&r.role!=='보스'&&target.hp<=0&&u.grade>=3){
  let spare=damage-hpBefore,left=Math.min(5,u.grade-2);
  for(const e of targets){
@@ -3078,7 +3134,7 @@ function battleMoment(title,detail,essential=false){
 function rankMoment(level,h,bonus=rank(h)[1]){if(level<2||level>=4||!player||!enhancedFeedback())return;const [name]=rank(h);battleMoment(name.split(' · ')[0],'족보 공격 +'+Math.round(bonus*100)+'%')}
 function clearRareArrival(){globalThis.summonCine?.cancel();clearBattleMoment();if(arrivalTimer!==null){clearTimeout(arrivalTimer);arrivalTimer=null}const box=$('rareArrival');if(box){box.hidden=true;box.replaceChildren();delete box.dataset.evolution}}
 function arrivalKind(u,hidden){return hidden?'hidden':u.grade>=7?'prismatic':u.grade>=6?'gold':dish(u.id).sources?'guardian':u.grade>=4?'rare':'normal'}
-function presentRareArrival(u,kind){if(u.grade>=6||kind==='hidden')globalThis.combatAudio?.play('legend',u.grade);const box=$('rareArrival');if(!box||!['hidden','prismatic','gold','guardian','rare'].includes(kind))return;clearRareArrival();const title=document.createElement('strong'),name=document.createElement('span');title.textContent=kind==='hidden'?'히든 요리몬 등장!':guardianUpgrade(u)?'상위 요리몬 강화 완료!':kind==='guardian'?'수호 요리몬 등장!':'G'+u.grade+' 고등급 요리몬 등장!';name.textContent=foodMonsterName(u.id,u.grade)+' · G'+u.grade;const art=document.createElement('div');art.className='rareArrivalArt';art.innerHTML=resultArt(dish(u.id),u.grade);if(art.innerHTML.includes('recipeIngredientPreview'))name.textContent+=' · 임시 재료 그림';box.dataset.kind=kind;const stat=document.createElement('small');stat.textContent='단발 공격 '+Math.round(attackPower(u))+' · 족보 공격 +'+Math.round((u.rankBonus||0)*100)+'%';stat.style.cssText='font-weight:800;color:#ffe6a0;text-align:center;font-size:clamp(12px,2.8dvh,18px)';box.append(title,art,name,stat);box.hidden=false;if(enhancedFeedback()){eventAccent(box,[{opacity:.55,scale:'.82'},{offset:.22,opacity:1,scale:'1.07'},{opacity:1,scale:'1'}],480);chime(kind==='hidden'||kind==='guardian'?392:523,.42,0,kind==='prismatic'?1568:1046);if(!matchMedia('(prefers-reduced-motion:reduce)').matches){eventAccent(art,[{opacity:.3,scale:'.65',filter:'brightness(1.6)'},{offset:.38,opacity:1,scale:'1.12',filter:'brightness(1.15)'},{opacity:1,scale:'1',filter:'none'}],620)}}const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!reduced&&$('arrivalHaptic')?.checked&&typeof navigator.vibrate==='function'){try{navigator.vibrate(kind==='hidden'||kind==='guardian'?[65,45,95]:[35,25,60])}catch{}}arrivalTimer=setTimeout(()=>{arrivalTimer=null;box.hidden=true;box.replaceChildren()},enhancedFeedback()?(kind==='hidden'||kind==='guardian'?1950:1550):1100)}
+function presentRareArrival(u,kind){if(u.grade>=6||kind==='hidden')globalThis.combatAudio?.play('legend',u.grade);const box=$('rareArrival');if(!box||!['hidden','prismatic','gold','guardian','rare'].includes(kind))return;clearRareArrival();paintHandPower(box,summonHands.get(u));const title=document.createElement('strong'),name=document.createElement('span');title.textContent=kind==='hidden'?'히든 요리몬 등장!':guardianUpgrade(u)?'상위 요리몬신수 강화 완료!':kind==='guardian'?'수호 요리몬 등장!':'G'+u.grade+' 고등급 요리몬 등장!';name.textContent=foodMonsterName(u.id,u.grade)+' · G'+u.grade;const art=document.createElement('div');art.className='rareArrivalArt';art.innerHTML=resultArt(dish(u.id),u.grade);if(art.innerHTML.includes('recipeIngredientPreview'))name.textContent+=' · 임시 재료 그림';box.dataset.kind=kind;const stat=document.createElement('small');stat.textContent='단발 공격 '+Math.round(attackPower(u))+' · 족보 공격 +'+Math.round((u.rankBonus||0)*100)+'%';stat.style.cssText='font-weight:800;color:#ffe6a0;text-align:center;font-size:clamp(12px,2.8dvh,18px)';box.append(title,art,name,stat);box.hidden=false;if(enhancedFeedback()){eventAccent(box,[{opacity:.55,scale:'.82'},{offset:.22,opacity:1,scale:'1.07'},{opacity:1,scale:'1'}],480);chime(kind==='hidden'||kind==='guardian'?392:523,.42,0,kind==='prismatic'?1568:1046);if(!matchMedia('(prefers-reduced-motion:reduce)').matches){eventAccent(art,[{opacity:.3,scale:'.65',filter:'brightness(1.6)'},{offset:.38,opacity:1,scale:'1.12',filter:'brightness(1.15)'},{opacity:1,scale:'1',filter:'none'}],620)}}const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!reduced&&$('arrivalHaptic')?.checked&&typeof navigator.vibrate==='function'){try{navigator.vibrate(kind==='hidden'||kind==='guardian'?[65,45,95]:[35,25,60])}catch{}}arrivalTimer=setTimeout(()=>{arrivalTimer=null;box.hidden=true;box.replaceChildren()},enhancedFeedback()?(kind==='hidden'||kind==='guardian'?1950:1550):1100)}
 function paintUnitRange(){const layer=$('unitRangeLayer'),ring=$('unitRangeCircle');if(!layer||!ring)return;const d=dragRange,idx=d?.index??selected,u=d?.unit??player?.board[idx];if(!u||idx<0||ended||modal||!$('homeScreen').hidden){layer.setAttribute('hidden','');return}const [x,y]=unitCenter(idx);ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.setAttribute('r',unitRange(u));layer.removeAttribute('hidden')}
 function showEvolutionMoment(p,cell,quick=false,afterCine=false){
  if(!enhancedFeedback()||!p.parents||p.owner!==player||!mergeArrivalAllowed(player))return false;
@@ -3125,7 +3181,7 @@ function showArrival(){
  globalThis.motionBank?.summon(player,i,pending.unit);
  const cell=$('grid').children[i],kind=arrivalKind(pending.unit,!!pending.hidden),strong=pending.special;if(pending.kind==='merge'){playMergeArrival(pending,i);if(!showEvolutionMoment(pending,cell,skipMerge&&!(tutorialActive&&tutorialStep<11)))presentRareArrival(pending.unit,kind);return}presentRareArrival(pending.unit,kind);
  if(strong){const fx={...pending,owner:player,level:mergeArrivalLevel(pending.unit.grade,kind==='guardian',false)};playMergeArrival(fx,i)}
- const glow=kind==='prismatic'?'#e7a6ff':kind==='hidden'?'#e0a0ff':strong?'#ffbd3d':'#fff4aa';
+ const glow=handColors[handPower[summonHands.get(pending.unit)]]||(kind==='prismatic'?'#e7a6ff':kind==='hidden'?'#e0a0ff':strong?'#ffbd3d':'#fff4aa');
  eventAccent(cell,[
   {filter:'brightness(1.18) drop-shadow(0 0 1px '+glow+')'},
   {offset:.31,filter:'brightness(1.31) drop-shadow(0 0 7px '+glow+')'},
@@ -3455,7 +3511,7 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
   ...available.map(i=>[(i+1)+'번 '+ingredientArt(hand[i])+' '+M[hand[i]][0],()=>listMaterials(i)]),cancel
  ]);
  function listMaterials(slot){
-  const old=hand[slot];
+  const old=hand[slot],original=rankKey(hand);
   // Display only: count required copies (pantry dishes require two).
   const goal=showHints&&(season?marketGoal(s):[...RECIPE_POOL,...PANTRY].find(r=>r.id===pinned));
   const required=goal?goal.need.flatMap(i=>goal.pantry?[i,i]:[i]):[];
@@ -3472,19 +3528,20 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
    const note=lost?' · 목표 G2 재료 잃음':
     sources.length?' · '+guardian.name+' G2 재료':'';
    // 12/14 대표 '교환 창도 직관적이어야': 결과를 잘리지 않는 칩(족보·등급·공격)으로, 지금보다 좋아지면 ▲ 표시
-   const up=rankStrength(rankKey(next))>rankStrength(rankKey(hand)),same=rankKey(next)===rankKey(hand);
-   const delta='<small class="exRes'+(up?' up':same?' same':' down')+'"><b class="exRank">'+(up?'▲ ':'')+handLabel(next)+'</b><span class="exChip">G'+RANK_GRADE[rankKey(next)]+'</span><span class="exChip atk">공격 '+tradeBonus(s,next)+'</span>'+(goal?'<span class="exChip">목표 '+progress(next)+'/'+required.length+'</span>':'')+(note?'<span class="exChip warn">'+note.replace(/^ · /,'')+'</span>':'')+'</small>';
+   const resultKey=rankKey(next),up=handPower[resultKey]>handPower[original],same=handPower[resultKey]===handPower[original];
+   const delta='<small class="exRes'+(up?' up':same?' same':' down')+'"><b class="exRank">'+(up?'▲ ':'')+handLabel(next)+'</b>'+handMeter(resultKey)+'<span class="exChip">G'+RANK_GRADE[resultKey]+'</span><span class="exChip atk">공격 '+tradeBonus(s,next)+'</span>'+(goal?'<span class="exChip">목표 '+progress(next)+'/'+required.length+'</span>':'')+(note?'<span class="exChip warn">'+note.replace(/^ · /,'')+'</span>':'')+'</small>';
    const recommended=slot===preferredSlot&&j===recommendedMaterial&&!lost;
    const changes=exchangeRecipeDelta(recipesBefore,exchangeRecipeMap(s,next));
    const choice=[(recommended?'<i class="exRecBadge">추천</i>':'')+'<span class="exHead">'+ingredientArt(j)+' '+x[0]+'</span>'+delta+changes,()=>{
     if(player!==s||s.hand!==hand||hand[slot]!==old||s.hold.includes(slot)||ended||s.status!=='live')return;
     if(isWild){if(s.joker!=='wild')return;hand[slot]=j;s.joker=null}
     else if(!validMethod()||!exchange(s,slot,j,selectedMethod))return;
-    activeRecipe=null;close();revealHand();log('재료 교체 완료')
+    activeRecipe=null;close();revealHand(original);log('재료 교체 완료')
    },'exchangeChoice'+(recommended?' exchangeGuideChoice':'')];choices.push(choice);rankOrder.set(choice,rankStrength(rankKey(next))+(preferGoal&&goal&&progress(next)===required.length?1000:0)+(recommended&&guardian?100:recommended?.001:0));
   });
   if(!tutorialActive)choices.sort((a,b)=>rankOrder.get(b)-rankOrder.get(a));
-  dialog((slot+1)+'번 '+M[old][0]+' 교환 · '+price(),'<p class="exNow"><span>지금 '+handLabel(hand)+' · 공격 '+tradeBonus(s,hand)+'</span><b>바꿀 재료를 누르면 바로 교환</b></p>'+(goal?'<p>목표 '+goal.name+' · 재료 충족 수 (전장 배치와 별개)</p>':'')+'<nav class="exchangeNav"></nav>',choices);
+  dialog((slot+1)+'번 '+M[old][0]+' 교환 · '+price(),'<p class="exNow"><span>지금 '+handLabel(hand)+' · 공격 '+tradeBonus(s,hand)+handMeter(original)+'</span><b>바꿀 재료를 누르면 바로 교환</b></p>'+(goal?'<p>목표 '+goal.name+' · 재료 충족 수 (전장 배치와 별개)</p>':'')+'<nav class="exchangeNav"></nav>',choices);
+  paintTradePower();
   const nav=$('dialog').querySelector('.exchangeNav');
   const epoch=dialogEpoch;
   const links=available.length>1?[['다른 칸 선택',listSlots]]:[];
@@ -3811,16 +3868,6 @@ function bindUnitDrag(env){
  return cancel;
 }
 const cancelUnitDrag=bindUnitDrag({grid:$('grid'),cells:grids,doc:document,win:globalThis,now:()=>performance.now(),owner:()=>player,canDrag:()=>boardReady()&&(!tutorialActive||tutorialStep===4||tutorialStep>=11),
- onMerge:(from,to)=>{
-  const s=player,x=s.board[from],y=s.board[to],p=preview(s,from,to);
-  const special=x.grade!==y.grade||p?.hidden;
-  const reason=x.mergeLocked||y.mergeLocked?'합성이 잠겨 있어요':x.grade!==y.grade?'등급이 달라요':x.grade>=9?'최고 등급이에요':'조합 재료가 아니에요';
-  const body=p?(special?'특수 합성 · ':'')+dish(p.id).name+' ★'+p.grade:reason;
-  dialog('조합할까요?','<p style="font:18px Kitchen,sans-serif">'+body+'</p>',p?[
-   ['조합',()=>{close();if(player===s&&boardReady()&&s.board[from]===x&&s.board[to]===y)confirmBoardMerge(from,to,p,false)},'primary'],
-   ['취소',close]
-  ]:[['확인',close]]);
- },
  canInspect:()=>!!player&&player.status==='live'&&!ended&&!modal&&$('homeScreen').hidden,onRange:d=>{dragRange=d;paintUnitRange()},onSwap:(from,to,occupied)=>{if(tutorialActive&&tutorialStep===11)practiceMoved=true;clearMovedPoses(from,to);selected=-1;lastPanel='';pairKey='';pairBoardKey='';$('hint').textContent=occupied?'두 요리몬의 자리를 바꿨어요.':'요리몬을 옮겼어요.';render()}});
 const slots=Array.from({length:5},(_,i)=>{let b=document.createElement('button');b.className='slot';b.onclick=()=>{if(globalThis.stdTurn?.locked(player,3)||!player.hand||(!canReroll(player)&&!player.hold.includes(i))||ended||modal)return;if(!practiceAllows(player,'hold'))return;let k=player.hold.indexOf(i);if(k>=0)player.hold.splice(k,1);else if(player.hold.length<4)player.hold.push(i);else $('hint').textContent='최대 네 칸까지 고정할 수 있어요.';practiceHold(player);render()};$('slots').append(b);return b});let lastHandKey='',recipeView=null;
 const mobNodes=new Map();
@@ -4025,7 +4072,7 @@ function armorCounterDish(s){
     !s.enemies.some(e=>e.type==='armor'&&e.hp>0)||
     battleGoal(s)||(s.ingredientDeck&&pinned)||s.board.some(u=>u&&dish(u.id).role==='방깎')||
     recipeView?.hand!==s.hand)return null;
- return recipeView.cards.find(({r})=>r.role==='방깎')?.r;
+ return activeRecipe&&dish(activeRecipe).role==='방깎'?dish(activeRecipe):null;
 }
 // First live 1-1 only. The existing validated tab snapshot carries this flag.
 // Progress is derived from actual events. Never grant or replay a reward here.
@@ -4125,23 +4172,16 @@ function paintBattleCue(s){
  if(el.textContent!==text)el.textContent=text;
  if(el.hidden!==!text)el.hidden=!text;
 }
-// Preview identity and grade only. Cooking still deploys a separate unit.
-function secondCookPaths(s,choices){
- const paths=new Map();
- if(mode!=='solo'||tutorialActive||s.status!=='live'||!s.hand||s.cooks!==1||s.merges||
-    s.board.filter(Boolean).length!==1)return paths;
+// 현재 소환 결과가 첫 요리몬과 자동 합성되는 경우만 안내한다.
+function secondCookPath(s,choice){
+ if(!choice||mode!=='solo'||tutorialActive||s.status!=='live'||!s.hand||s.cooks!==1||s.merges||
+    s.board.filter(Boolean).length!==1)return null;
  const a=s.board.findIndex(Boolean),b=free(s);
- if(b<0||s.board[a].mergeLocked)return paths;
+ if(b<0||s.board[a].mergeLocked)return null;
  const trial={...s,board:s.board.slice()};
- for(const {r,grade} of choices){
-  trial.board[b]={id:r.id,grade,bonus:0};
-  const p=preview(trial,Math.min(a,b),Math.max(a,b));
-  if(p&&!p.hidden){
-   const initial=shortDishRole(s.board[a].id),result=shortDishRole(p.id);
-   paths.set(r.id,{id:p.id,grade:p.grade,initial,result});
-  }
- }
- return paths;
+ trial.board[b]={id:choice.r.id,grade:choice.grade,bonus:0};
+ const path=preview(trial,Math.min(a,b),Math.max(a,b));
+ return path&&!path.hidden?path:null;
 }
 function openingLesson(s,available){
  if(s.offer||s.jokerQueue?.length||s.status!=='live'||s.enemies.length>=14||!available.space)return null;
@@ -4157,11 +4197,9 @@ function openingLesson(s,available){
   if(s.hold.length&&available.reroll)return ['reroll','고정한 칸은 남아요 · 나머지만 다시 돌리기 '+rerollCost(s)+'코인'];
  }
  if(s.cooks===1&&activeRecipe&&showHints&&!battleGoal(s)&&!(s.ingredientDeck&&pinned)&&
-    recipeView?.hand===s.hand&&recipeView.paths?.size){
-  const path=recipeView.paths.get(activeRecipe);
-  if(path)return ['cook','추천 조리 후 '+foodMonsterName(path.id,path.grade)+' G'+path.grade+' 합성 가능'];
-  if(!$('recipePicker').hidden&&!$('recipePicker').disabled)
-   return ['recipePicker','두 마리로 싸우거나 다른 요리로 합성 준비'];
+    recipeView?.hand===s.hand&&recipeView.path){
+  const path=recipeView.path;
+  return ['cook','추천 조리 후 '+foodMonsterName(path.id,path.grade)+' G'+path.grade+' 합성 가능'];
  }
  if(s.cooks<2&&activeRecipe)return ['cook',rank(s.hand)[0].split(' · ')[0]+' · 소환을 눌러 '+dish(activeRecipe).name+' 출전'];
  return null;
@@ -4195,13 +4233,12 @@ function paintContextGuide(s,pairs){
  const heroCue=eligible&&showHints&&(!urgent||s.time>=TOTAL)&&bossHeroCue(s);
  // Keep incoming attacks and live overtime boss HP visible.
  const counter=enabled&&!heroCue&&(!urgent||s.bossKills)&&armorCounterDish(s);
- const route=counter&&(counter.id===activeRecipe?'cook':'recipePicker');
- const cleanup=route&&!$(route).disabled&&!$(route).hidden&&[route,'방어형 대응 · '+(route==='cook'?'바로 조리':'다른 요리')+' → '+counter.name];
+ const cleanup=counter&&!$('cook').disabled&&!$('cook').hidden&&['cook','방어형 대응 · 바로 조리 → '+counter.name];
  // Keep the initial lessons on 1-1. Later stages only get the incoming armor cue.
  const preview=enabled&&!eligible&&!urgent&&orchardArmorPreview(s,available);
  const [target,message]=heroCue?['chefCast',heroCue]:fighting?['',urgent||'']:cleanup||preview|| (urgent?['',urgent]:lesson||(eligible&&showHints?guideChoice(s,available):['','']));
  if(hint.hasAttribute('data-lesson')!==!!lesson)hint.toggleAttribute('data-lesson',!!lesson);
- for(const id of ['quickDraw','cook','recipePicker','reroll','chefCast']){
+ for(const id of ['quickDraw','cook','reroll','chefCast']){
   const b=$(id),on=id===target&&!b.hidden&&!b.disabled;
   if(b.hasAttribute('data-guide')!==on)b.toggleAttribute('data-guide',on);
  }
@@ -4225,7 +4262,11 @@ function paintCombatCounters(s){
  const progress=Math.min(1,overtime?(s.time-TOTAL)/(globalThis.stdTurn?.overtime(s)??30):s.time/TOTAL);
  $('progress').style.transform='scaleX('+progress+')';
 }
-function render(){if(!player)return;let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='영웅 로키 · '+lokiForgeStatus(s);cb.textContent='스킬 · 등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 소환 때 투페어·트리플을 한 등급 올려요 · 판당 1회';}else if(strategyHero(c.id)){$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=tutorialActive?'연습은 1배속 고정':mode==='ai'?'양쪽 전투 속도 전환':'전투 속도 전환';renderStage(s);paintCombatCounters(s);
+const handPanel=$('slots').closest('.kitchen');
+function render(){if(!player)return;
+const fixedHand=!tutorialActive;
+handPanel.classList.toggle('fixedHand',fixedHand);
+let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='영웅 로키 · 최대 4택 · '+lokiForgeStatus(s);cb.textContent='스킬 ·요리 등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 소환조리 때중 투페어·트리플을G3→G4 한 등급 올려요가능 · 판당무료 조커 교체와 1회 공유';}else if(strategyHero(c.id)){$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=tutorialActive?'연습은 1배속 고정':mode==='ai'?'양쪽 전투 속도 전환':'전투 속도 전환';renderStage(s);paintCombatCounters(s);
 if(jokerNotice&&performance.now()>=jokerNotice.until)jokerNotice=null;
 paintJokerEffects(s);
 const jokerText=jokerNotice?.text||[s.joker==='wild'?'만능 재료':s.joker==='gold'?'황금 조커':'',s.freeRoll?'무료 재료 받기':'',s.rerollCoupon?'다시 돌리기 할인':'',s.exchangeCoupon?exchangeLabel(s):'',s.mergeSpice?'합성 향신료':'',s.extraDraw?'재료 받기 +1회':'',s.extraReroll?'다시 돌리기 +1회':''].filter(Boolean).join(' · ')||'조커 없음';
@@ -4264,10 +4305,11 @@ if(k!==lastHandKey||recipeView?.hand!==s.hand){
  if(recipeView?.hand!==s.hand||recipeView?.layoutKey!==layoutKey){
   const box=$('recipes'),sameHand=recipeView?.hand===s.hand&&recipeView?.values===s.hand?.join(',')&&recipeView?.best===activeRecipe;
   const left=sameHand?box.scrollLeft:0,top=sameHand?box.scrollTop:0;
-  const view=recipeView={hand:s.hand,values:s.hand?.join(','),best:activeRecipe,layoutKey,cards:[],paths:secondCookPaths(s,choices)};
+  const view=recipeView={hand:s.hand,values:s.hand?.join(','),best:activeRecipe,layoutKey,cards:[],path:secondCookPath(s,choices[0])};
   const current=()=>s===player&&recipeView===view&&player.hand===view.hand&&!ended&&!modal;
   box.replaceChildren();
-  for(const {r,grade,power,g,ready} of choices){
+  // 따라 하기에서만 개별 요리 카드를 사용한다.
+  if(tutorialActive)for(const {r,grade,power,g,ready} of choices){
    const b=document.createElement('button');
    b.dataset.dish=r.id;
    if(goal&&g===goal)b.dataset.goal=g.id;
@@ -4294,9 +4336,15 @@ if(k!==lastHandKey||recipeView?.hand!==s.hand){
  }
 }
 let p=s.hand?rank(s.hand):null;const activeTags=s.hand?modifiers(s.hand).tags.filter(t=>t!=='수급'||s.economy==='kill'):[];
-const rankHTML=s.hand?`<div class="rankline"><b>${p[0]}</b><span class="bonus">공격 +${Math.round(p[1]*100*(s.joker==='gold'?2:1))}%</span>${activeTags.length?'<span class="handTags">'+activeTags.map(tagName).join(' · ')+'</span>':''}</div>`:'재료를 받아 포커 족보를 완성하세요.';let details=s.hand?`<div>고정 ${s.hold.length}/4 · ${canReroll(s)?'다시 돌리기 '+rerollCost(s)+'코인'+(s.coins<rerollCost(s)?' ('+(rerollCost(s)-s.coins)+' 부족)':''):'이번 패 다시 돌리기 완료'}</div>`:'';if(showHints&&pinned&&(!globalThis.soloCatalog||marketGoal(s))){let missing=shownNeeds(dish(pinned),s.hand);details+=`<div class=pinstatus>목표 ${dish(pinned).name} · ${missing?missing+' 필요':free(s)<0?'재료 충족 · 빈칸 필요':'조리 가능'}</div>`;}
+const handKey=s.hand&&rankKey(s.hand);
+const rankHTML=s.hand?`<div class="rankline"><b>${handLabel(s.hand)}</b><span class="bonus">공격 +${Math.round(p[1]*100*(s.joker==='gold'?2:1))}%</span>${activeTags.length?'<span class="handTags" title="'+activeTags.map(tagName).join(' · ')+'">'+activeTags.join(' · ')+'</span>':''}</div>${handMeter(handKey)}`:'재료를 받아 포커 족보를 완성하세요.';let details=s.hand?`<div>고정 ${s.hold.length}/4 · ${canReroll(s)?'다시 돌리기 '+rerollCost(s)+'코인'+(s.coins<rerollCost(s)?' ('+(rerollCost(s)-s.coins)+' 부족)':''):'이번 패 다시 돌리기 완료'}</div>`:'';if(showHints&&pinned&&(!globalThis.soloCatalog||marketGoal(s))){let missing=shownNeeds(dish(pinned),s.hand);details=`<div class=pinstatus>목표 ${dish(pinned).name} · ${missing?missing+' 필요':free(s)<0?'재료 충족 · 빈칸 필요':'조리 가능'}</div>`;}
 // Preserve the animated rank title through coin, hold and threat changes.
 const summary=$('summary');
+paintHandPower(summary,handKey);
+paintHandPower($('cook'),handKey);
+const shownKey=handKey||summonHands.get(s);
+paintHandPower($('battleCue').parentElement,shownKey);
+paintHandPower($('wave').parentElement,shownKey);
 const viewingRank=window.stdPreparing?.(s)&&!s.rankSeen;
 summary.title=viewingRank?'족보 보기':'요리 상세 보기';
 summary.setAttribute('aria-label',viewingRank?'지금 내 패 · 족보 보기':'족보와 요리 상세 보기');
@@ -4319,19 +4367,17 @@ if($('cook').dataset.recipe!==quickId){
  $('cook').innerHTML=free(s)<0?'전장 가득':activeRecipe?`${goalCook?'목표':'소환'} · ${handLabel(s.hand)} · G${quickGrade}<br>${summonedArt(dish(activeRecipe),quickGrade)} ${dish(activeRecipe).name}${recipeRarityLabel(dish(activeRecipe))}`:'요리하기';
 }
 const empty=!s.hand;
-const alternateCount=empty?0:Math.max(0,(recipeView?.cards.length||0)-1);
-$('recipePicker').hidden=empty||tutorialActive||window.stdPreparing?.(s)||alternateCount===0;
-$('recipePicker').disabled=ended||s.status!=='live'||free(s)<0;
-$('recipePicker').setAttribute('aria-label','다른 요리 '+alternateCount+'종 선택');
-$('drawPanel').hidden=!empty;
+$('drawPanel').hidden=!fixedHand&&!empty;
+handPanel.classList.toggle('emptyHand',empty);
 $('slots').hidden=empty;
 $('summary').hidden=empty&&!(showHints&&pinned);
 $('recipes').hidden=empty;
 $('roll').hidden=true;
-for(const id of ['reroll','exchange','cook'])$(id).hidden=empty;
+for(const id of ['reroll','exchange'])$(id).hidden=empty&&!fixedHand;
+$('cook').hidden=empty;
 $('wild').hidden=empty||s.joker!=='wild';
 $('quickDraw').disabled=$('roll').disabled;
-$('quickDraw').innerHTML=actionArt(12)+'<b>'+$('roll').textContent+'</b>';
+$('quickDraw').innerHTML=fixedHand?'<b>재료 받기</b><small>'+rollCost(s)+'코인</small>':actionArt(12)+'<b>'+$('roll').textContent+'</b>';
 $('drawHint').textContent=!canRoll(s)
  ?(s.wave===5?'마지막 웨이브의 재료 받기를 모두 사용했어요.':(s.wave+1)+'웨이브에 다시 받을 수 있어요.')
  :free(s)<0?'전장이 가득 찼어요. 잠금 상태를 확인하세요.'
@@ -4344,7 +4390,66 @@ $('exchange').innerHTML=actionArt(4)+$('exchange').textContent;
 $('wild').innerHTML=actionArt(0)+'만능 재료';
 }
 paintPokerChaseActions(s);paintRerollRankRisk(s);paintContextGuide(s,s.contextGuidePairs||[]);paintBattleCue(s);practiceGuide(s);syncEnemies(s.enemies);syncHits(s);$('ai').hidden=true;paintRivalArena(mode==='ai'?ai:null);}
-$('quickDraw').onclick=()=>$('roll').click();$('roll').onclick=()=>{if(roll(player)){activeRecipe=null;render();revealHand()}};$('reroll').onclick=()=>{if(reroll(player)){activeRecipe=null;render();revealHand()}};$('exchange').onclick=()=>chooseMaterial(false);$('wild').onclick=()=>chooseMaterial(true);
+$('quickDraw').onclick=()=>$('roll').click();$('roll').onclick=()=>{if(roll(player)){activeRecipe=null;render();revealHand()}};$('reroll').onclick=()=>{
+ const original=player.hand&&rankKey(player.hand);
+ if(reroll(player)){activeRecipe=null;render();revealHand(original)}
+};$('exchange').onclick=()=>chooseMaterial(false);$('wild').onclick=()=>chooseMaterial(true);
+// 패가 바뀌거나 선택창이 열린 직후, 새 동작으로 연타가 넘어가지 않게 한다.
+{
+ const until=new WeakMap();
+ function protect(button){
+  const deadline=performance.now()+250;
+  until.set(button,deadline);
+  // 전환 중에도 버튼이 차지하는 칸과 포커스는 유지한다.
+  if(!button.hasAttribute('aria-disabled')||button.hasAttribute('data-hand-wait')){
+   button.setAttribute('aria-disabled','true');
+   button.setAttribute('data-hand-wait','');
+   setTimeout(()=>{
+    if(until.get(button)!==deadline)return;
+    button.removeAttribute('data-hand-wait');
+    button.removeAttribute('aria-disabled');
+   },250);
+  }
+ }
+ const actions='#cook,#wild,#exchange,#reroll,.turnBar button,.exchangeGuideLine';
+ let previous=new Set(),hand,recipe;
+ function updateActions(){
+  const changed=hand!==player?.hand||recipe!==$('cook').dataset.recipe;
+  hand=player?.hand;recipe=$('cook').dataset.recipe;
+  const active=new Set();
+  for(const button of handPanel.querySelectorAll(actions)){
+   if(button.disabled||button.closest('[hidden],[data-stage-locked]'))continue;
+   active.add(button);
+   if(changed||!previous.has(button))protect(button);
+  }
+  previous=active;
+ }
+ new MutationObserver(updateActions).observe(handPanel,{
+  subtree:true,attributes:true,attributeFilter:['data-recipe','hidden','disabled','data-stage-locked'],childList:true
+ });
+ // 재료 받기는 기존 지급 조건만 검사한다.
+ let panelDialog=false;
+ document.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button||!handPanel.classList.contains('fixedHand'))return;
+  if(e.isTrusted||e.detail){
+   if(performance.now()<until.get(button)){
+    e.preventDefault();e.stopImmediatePropagation();return;
+   }
+  }
+  if(!modal){
+   panelDialog=handPanel.contains(button)&&button.matches(actions);
+   if(panelDialog&&e.detail)protect(button);
+  }
+ },true);
+ new MutationObserver(()=>{
+  if(!panelDialog)return;
+  if($('overlay').hidden){
+   panelDialog=false;
+   handPanel.querySelectorAll(actions).forEach(protect);
+  }else $('dialog').querySelectorAll('.options button').forEach(protect);
+ }).observe($('overlay'),{attributes:true,attributeFilter:['hidden']});
+}
 // LAB27 07 gesture guard, adapted for LAB28. A tap may only confirm
 // the exact recommendation the player touched, even if another finger rerolls.
 const quickPresses=new Map();
@@ -4386,10 +4491,14 @@ $('cook').onclick=e=>{
  clearQuick();
  cookSelected(p.recipe);
 };
-function cookSelected(id,forge=false){if(ended||modal)return;if(tutorialActive&&[1,3].includes(tutorialStep)&&id.startsWith('raw')){$('tutorialText').textContent='원재료가 아닌 완성 요리를 선택하세요.';return;}let result=cook(player,id,forge===true);if(!result)return;const fresh=discoverDish(result.r.id);activeRecipe=null;start();const combined=globalThis.stdTurn?.on()?combineReady(player,true,false):null;log(`${fresh?'첫 발견 · ':''}${foodMonsterName(result.u.id,result.u.grade)} G${result.u.grade} · ${result.rn} +${Math.round(result.b*100)}%`);$('cookreceipt').innerHTML=`${fresh?'첫 발견 · ':''}${summonedArt(result.r,result.u.grade)} ${foodMonsterName(result.u.id,result.u.grade)} · ${result.r.name}${recipeRarityLabel(result.r)} G${result.u.grade} · ${summonTraits(result.u)} · 단발 ${Math.round(attackPower(result.u))} · ${result.rn} +${Math.round(result.b*100)}%`;if(combined){
+function cookSelected(id,forge=false){if(ended||modal)return;if(tutorialActive&&[1,3].includes(tutorialStep)&&id.startsWith('raw')){$('tutorialText').textContent='원재료가 아닌 완성 요리를 선택하세요.';return;}let result=cook(player,id,forge===true);if(!result)return;
+const cookedKey=result.cookedKey;
+summonHands.set(player,cookedKey);
+const fresh=discoverDish(result.r.id);activeRecipe=null;start();const combined=globalThis.stdTurn?.on()?combineReady(player,true,false):null;log(`${fresh?'첫 발견 · ':''}${foodMonsterName(result.u.id,result.u.grade)} G${result.u.grade} · ${result.rn} +${Math.round(result.b*100)}%`);$('cookreceipt').innerHTML=`${fresh?'첫 발견 · ':''}${summonedArt(result.r,result.u.grade)} ${foodMonsterName(result.u.id,result.u.grade)} · ${result.r.name}${recipeRarityLabel(result.r)} G${result.u.grade} · ${summonTraits(result.u)} · 단발 ${Math.round(attackPower(result.u))} · ${result.rn} +${Math.round(result.b*100)}%`;if(combined){
  selected=-1;
  $('cookreceipt').textContent='자동 합성 · '+dish(combined.id).name+' ★'+combined.grade;
 }
+summonHands.set(combined||result.u,cookedKey);
 waitingArrival={unit:combined||result.u,special:(combined||result.u).grade>=4};render();maybeJoker();showArrival()};$('speed').onclick=()=>{if(tutorialActive)return;if(speed===2&&!speedTrialActive()){openSpeedTrial();return}speed=speed===1?2:speed===2?3:1;preferredSpeed=speed;render()};$('pause').onclick=()=>{paused=!paused;if(paused){chefAvatar.interruptBattleMotion();clearRareArrival();clearPoses();}$('pause').textContent=paused?'계속':'일시정지'};$('reset').onclick=()=>dialog('다시 하기','<p>현재 전투를 종료하고 처음부터 다시 시작할까요?</p>',[['취소',close],['다시 하기',()=>worldJourney.replay(player),'primary retryConfirm']]);$('mode').onclick=selectMode;$('book').onclick=openRecipeBook;
 function recipeMissingCount(r,hand){
  const h=hand||[];
@@ -4428,7 +4537,7 @@ function bookEntry(r,missing,hand,stageNo){
  const combo=r.hidden&&($('homeScreen').hidden===false||!secretReady(player,r));
  const ready=hand&&!special&&!locked&&!combo&&missing===0;
  const action=special||((locked||combo)&&pinned!==r.id)?'':'<button type="button" data-pin="'+r.id+'">'+(pinned===r.id?'목표 해제':'목표 지정')+'</button>';
- return '<div data-ready="'+(ready?'yes':'no')+'"><b>'+title+(recipeJournal.has(r.id)?' ✓ 발견':' · 미발견')+'</b><small>'+route+'</small><small>'+detail+'</small>'+(special||hidden?'':fusionHint(r))+level+
+ return '<div data-ready="'+(ready?'yes':'no')+'"><b>'+title+(recipeJournal.has(r.id)?' ✓ 발견':' · 미발견')+'</b><small>'+route+'</small><small>'+detail+'</small>'+(hidden?'':globalThis.unitIdentity?.bars(r)||'')+(special||hidden?'':fusionHint(r))+level+
   (r.hidden&&!hidden?'<small>2웨이브부터 · ★3 이상 조리 직후</small>':'')+
   (hand&&!special&&!locked&&!combo?'<small>'+(ready?'재료 충족':missing+'개 부족')+'</small>':'')+action+'</div>';
 }
@@ -4538,65 +4647,6 @@ function openLottery(){
 }
 $('lotteryOpen').onclick=openLottery;
 $('battleBookQuick').onclick=()=>{if(!modal&&!ended)$('book').click()};
-$('recipePicker').onclick=()=>{
- if(ended||modal||!player?.hand||!$('homeScreen').hidden)return;
- const owner=player,hand=owner.hand,signature=hand.join(','),choices=cookingChoices(owner,options(owner)).filter(x=>x.r.id!==activeRecipe);
- if(!choices.length)return;
- const buttons=choices.map(({r,grade,power})=>[menuIcon(r)+' <b>'+r.name+'</b><small>G'+grade+recipeRarityLabel(r)+' · 공격&nbsp;'+Math.round(power)+'</small><small>'+trait(r,owner)+'</small>',()=>{
-  if(player!==owner||owner.hand!==hand||hand.join(',')!==signature||owner.status!=='live'||free(owner)<0)return;
-  close();cookSelected(r.id)
- },'recipePickChoice']);
- buttons.push(['취소',close,'wide']);
- const paths=secondCookPaths(owner,choices);
- dialog(paths.size?'다른 요리 · 누르면 조리':'다른 요리 선택',paths.size?'<p>첫 요리몬 역할 → 합성 후 역할 · 조리하면 자동 합성 규칙을 적용해요.</p>':'<p>원하는 역할을 골라 조리하세요.</p>',buttons);
- if(choices.length>=5){
-  const list=$('dialog').querySelector('.options'),toggle=document.createElement('button');
-  toggle.type='button';
-  toggle.className='pickToggle';
-  toggle.textContent='상세';
-  toggle.setAttribute('aria-expanded','false');
-  toggle.onclick=()=>{
-   const expanded=list.classList.toggle('fullTraits');
-   toggle.textContent=expanded?'요약':'상세';
-   toggle.setAttribute('aria-expanded',String(expanded));
-   list.scrollTop=0;
-  };
-  $('dialog').append(toggle);
- }
- const counter=$('recipePicker').hasAttribute('data-guide')&&armorCounterDish(owner);
- $('dialog').querySelectorAll('.recipePickChoice').forEach((b,i)=>{
-  b.disabled=free(owner)<0;
-  if(choices.length>=5){
-   const detail=b.querySelector('small:last-of-type'),summary=document.createElement('small');
-   detail.className='pickDetail';
-   summary.className='pickSummary';
-   summary.textContent=shortDishRole(choices[i].r.id);
-   summary.title=detail.textContent;
-   summary.setAttribute('aria-label',detail.textContent);
-   detail.after(summary);
-  }
-  const path=paths.get(choices[i].r.id);
-  if(path){
-   const line=document.createElement('small');
-   line.className='cookPath';
-   line.textContent='합성 시 '+foodMonsterName(path.id,path.grade)+' G'+path.grade;
-   const role=document.createElement('small');
-   role.className='cookRole';
-   role.textContent=path.initial===path.result?path.result+' 유지':path.initial+' → '+path.result;
-   if(choices.length>=7&&path.initial!==path.result){
-    const compact={'여러 적 공격':'광역','적 이동 저지':'감속','빠른 연사':'속사','아군 지원':'지원','집중 공격':'화력','보스 집중':'보스','단일 공격':'단일','코인 수급':'수급'};
-    role.setAttribute('aria-label',role.textContent);
-    role.title=role.textContent;
-    role.textContent=(compact[path.initial]||path.initial)+' → '+(compact[path.result]||path.result);
-   }
-   b.append(line,role);
-  }
-  if(counter?.id===choices[i].r.id){
-   b.dataset.counter='armor';
-   b.querySelector('b').prepend('방어 무시 · ');
-  }
- });
-};
 function chooseGuardianGoal(){
  const pick=value=>{
   const select=$('guardianGoal');
@@ -4726,8 +4776,10 @@ $('inspect').onclick=()=>{
    </div>
    <div class="unitSummary">
     ${stdUnitChips(r,u)}
+    ${globalThis.unitIdentity?.bars(r,u)||''}
+    ${r.profile?'<small>'+r.profile.hits+'연타 · 관통 '+r.profile.pierce+'명 · 투사체 '+r.profile.velocity+'px/s</small>':''}
     ${globalThis.stdTurn?.description(r)||''}
-    <details class=stdUnitMore><summary>자세한 수치</summary><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p>${u.id.startsWith('raw')?'':'<p>치명타 확률 '+Number((critChance(player,u)*100).toFixed(1))+'% · 치명 피해 ×1.8 · 평균 피해 기준으로 보정</p>'}<p>공격 간격: ${unitInterval(r,player,u).toFixed(2)}초 (현재 재료·영웅 효과 포함) · ${rangeClass(u)} · 사거리 ${unitRange(u)} / 전장 폭 100 (광역·연쇄 추가타는 사거리 밖에도 닿을 수 있어요)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${recipeBasePower(r)} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 요리몬 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p></details>
+    <details class=stdUnitMore><summary>자세한 수치</summary><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p>${u.id.startsWith('raw')?'':'<p>치명타 확률 '+Number((critChance(player,u)*100).toFixed(1))+'% · 치명 피해 ×'+(r.profile?.multiplier??1.8)+' · 평균 피해 기준으로 보정</p>'}<p>공격 간격: ${unitInterval(r,player,u).toFixed(2)}초 (현재 재료·영웅 효과 포함) · ${rangeClass(u)} · 사거리 ${unitRange(u)} / 전장 폭 100 (광역·연쇄 추가타는 사거리 밖에도 닿을 수 있어요)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${recipeBasePower(r)} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 요리몬 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p></details>
    </div>
   </section>`,[['닫기',close,'wide']]);
  if(!canLock)return;
@@ -5166,7 +5218,7 @@ if(globalThis.PANTRY_DATA){
 $('summary').onclick=()=>window.stdShowHand?.(player)?undefined:player.hand?$('detailsButton').click():$('rankbook').click();
 $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('summary').click()}};
 requestAnimationFrame(frame);
-</script><script src="motion-bank.js?v=r63-i1214b-m6-c1-n1-pb14-integration1"></script><script src="feedback.js?v=pulse-r32r-sm1-i1214b-m6-c1-n1"></script><script src="install.js?v=34-r25-play-s46-g1-z1-s1"></script><script src="hero-grade.js?v=g2-i1214b-m6-c1-n1"></script><script src="beta.js?v=b1-i1214b-m6-c1-n1"></script><script src="economy.js?v=e3-i1214b-m6-c1-n1-s1"></script><script src="shop.js?v=restaurant-r44-i1214b-m6-c1-n1-r3-integration1"></script><script src="lobby.js?v=std6-i1214b-m6-c1-n1-s1"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1"></script><script src="ui-std.js?v=g1-z1-s1w-mz1-vp-sa"></script><script src="music.js?v=m3-sm1-px1-i1214b-m6-c1-n1"></script><script src="combat-audio.js?v=1-px1-i1214b-m6-c1-n1-q1-r2-g1"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14"></script><script src="daily.js?v=d4-i1214b-m6-c1-n1-nf-g5"></script><script src="gacha-fx.js?v=gf8-sm1-px1-i1214b-m6-c1-n1-vp"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1"></script><script src="cinema.js?v=1-i1214b-m6-c1-n1"></script><script src="bossintro.js?v=film1-sm1-i1214b-m6-c1-n1"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1"></script><script src="hero-split.js?v=hs2-i1214b-m6-c1-n1"></script><script src="hitfeel.js?v=hf3-sm1-i1214b-m6-c1-n1-pb14"></script><script src="battlefx.js?v=bf6-sm1-i1214b-m6-c1-n1-pb14-integration1-dense2"></script><script src="spritefit.js?v=sf1-i1214b-m6-c1-n1-pb14"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd"></script><script>
+</script><script src="motion-bank.js?v=r63-i1214b-m6-c1-n1-pb14-integration1-uid2"></script><script src="feedback.js?v=pulse-r32r-sm1-i1214b-m6-c1-n1"></script><script src="install.js?v=34-r25-play-s46-g1-z1-s1"></script><script src="hero-grade.js?v=g2-i1214b-m6-c1-n1"></script><script src="beta.js?v=b1-i1214b-m6-c1-n1"></script><script src="economy.js?v=e3-i1214b-m6-c1-n1-s1"></script><script src="shop.js?v=restaurant-r44-i1214b-m6-c1-n1-r3-integration1"></script><script src="lobby.js?v=std6-i1214b-m6-c1-n1-s1"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1"></script><script src="ui-std.js?v=g1-z1-s1w-mz1-vp-sa"></script><script src="music.js?v=m3-sm1-px1-i1214b-m6-c1-n1"></script><script src="combat-audio.js?v=1-px1-i1214b-m6-c1-n1-q1-r2-g1-uid2"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14"></script><script src="daily.js?v=d4-i1214b-m6-c1-n1-nf-g5"></script><script src="gacha-fx.js?v=gf8-sm1-px1-i1214b-m6-c1-n1-vp"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1"></script><script src="cinema.js?v=1-i1214b-m6-c1-n1"></script><script src="bossintro.js?v=film1-sm1-i1214b-m6-c1-n1"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1"></script><script src="hero-split.js?v=hs2-i1214b-m6-c1-n1"></script><script src="hitfeel.js?v=hf3-sm1-i1214b-m6-c1-n1-pb14"></script><script src="battlefx.js?v=bf6-sm1-i1214b-m6-c1-n1-pb14-integration1-dense2-uid2"></script><script src="spritefit.js?v=sf1-i1214b-m6-c1-n1-pb14"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd"></script><script>
 for(const joker of JOKERS)joker.desc=window.stdCoinUnit?.conv(joker.desc)??joker.desc;
 </script><script src="rankfx.js?v=rk4-i1214b-m6-c1-n1-g1"></script><script src="coinfx.js?v=cf1-sm1-px1-i1214b-m6-c1-n1-pb14-q2"></script><script src="juice.js?v=jz1-i1214b-m6-c1-n1"></script><script src="turn.js?v=t9-i1214b-m6-c1-n1-r3-pb14-s1-integration1-op">
 </script><script src="handlock.js?v=hl1-i1214b-m6-c1-n1-pb14"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1"></script><script src="coach.js?v=c9d-i1214b-m6-c1-n1-w1"></script><script src="helper.js?v=h9-i1214b-m6-c1-n1"></script><script>
@@ -5644,6 +5696,8 @@ $('homePaid').onclick=()=>openCollectionFromLobby('paid');
   if(old?.kind===key)write(null);
  }
  function board(s,sequence){
+  // Existing checkpoints use stable slot indices, including links to hero abilities.
+  if(Array.isArray(s?.board)&&s.board.length===20)s.board.push(null);
   const int=Number.isSafeInteger;
   if(!s||s.status!=='live'||!['kill','fixed'].includes(s.economy)||
      !Number.isFinite(s.time)||s.time<0||s.time>TOTAL+30||

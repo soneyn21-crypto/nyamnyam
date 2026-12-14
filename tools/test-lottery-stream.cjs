@@ -7,7 +7,7 @@ function slice(start,end){
  assert(i>=0 && j>i,start);
  return source.slice(i,j);
 }
-const game=Function("const N=20,economy='kill',tutorialActive=true;"+
+const game=Function("const "+(source.includes('BOARD_COLUMNS=')?slice('BOARD_COLUMNS=',', TOTAL='):'N=20')+",economy='kill',tutorialActive=true;"+
  slice('function rng(s)','function uid()')+
  slice('function takeTierJoker(s,pool)','\n')+
  slice('const LOTTERY_COST','function base(m)')+

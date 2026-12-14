@@ -301,7 +301,8 @@ window.summonCine=(()=>{
   }
  }
  let current=null;
- function show({id,grade},cell,land,history=seen){
+ function show(unit,cell,land,history=seen){
+  const {id,grade}=unit;
   current?.finish(false);
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const owner=player||document;
@@ -312,6 +313,7 @@ window.summonCine=(()=>{
   const duration=short?800:3000,kind=theme(id,grade);
   const scene=document.createElement('div');
   scene.className='summonScene '+kind;
+  paintHandPower(scene,summonHands.get(unit));
   const fx=globalThis.unitFx?.profile(id,grade);
   if(fx){
    scene.style.setProperty('--light',fx.edge);
