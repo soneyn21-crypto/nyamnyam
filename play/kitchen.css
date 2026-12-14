@@ -1192,3 +1192,40 @@ body #collectionLab .eliteAlbum .eliteTotal p{grid-column:1}
   #collectionLab .collectionBody:has(.weeklyGuest) .drawQuote{padding-block:0!important}
  }
 }
+
+@layer cardShop {
+ /* Keep card artwork and card controls intact inside the standard popup frame. */
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid])[open]{
+  background:#f3e8d5!important;border:2px solid #bca57e!important;border-radius:16px!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;color:#49372d!important
+ }
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .collectionHead{
+  background:#314b40!important;color:#fff8ea!important;gap:6px!important;padding:5px 8px!important
+ }
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .collectionClose{
+  border:1px solid #bca57e!important;border-radius:50%!important;background:#f3e8d5!important;
+  flex:0 0 36px!important;width:36px!important;height:36px!important;min-height:36px!important;
+  color:#49372d!important;font:24px/1 Kitchen,sans-serif!important;text-shadow:none!important
+ }
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) :is(.collectionBody,.collectionFooter){
+  color:#49372d!important;--gold:#764918
+ }
+ html body #collectionLab .cardLibrary :is(.recipeCard,.cardExchange[open]){--gold:#f5cf85;--text:#fff1d3}
+ html body :is(dialog,#overlay #dialog,[role=dialog],.stdHelper,.coachBubble) :is(h1,h2,h3,h4,p,small,button,label,li,summary,select),
+ html body :is(dialog,#overlay #dialog,[role=dialog]){font-family:Kitchen,sans-serif!important;word-break:keep-all}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp{
+  flex:none!important;min-width:max-content!important;padding-inline:6px!important;white-space:nowrap!important
+ }
+ html body #heroPanel .stdGradeUp small{white-space:nowrap!important;line-height:1.2!important}
+ html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .labNav{order:0}
+ html body #collectionLab .forge .cardTiles article.ready>small{color:#714608!important;text-shadow:none!important}
+ html body #collectionLab .forge .cardTiles article.ready[aria-pressed=true]>small{color:#ffe597!important}
+ @media(orientation:portrait){
+  html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .labNav{order:3!important}
+  html body #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history],[data-screen=paid]) .collectionWallet{margin-left:auto!important}
+ }
+ html body #collectionLab[open] .collectionHead .collectionClose{order:2!important}
+ html body #collectionLab[open] .rewardMail>div{color:#fff1d3!important}
+ html body #collectionLab:modal[data-screen=shop] .collectionHead{background:#314b40!important}
+ #dialog .resultMissionNote{position:static;color:#314b40;text-align:center;font:14px/1.25 Kitchen,sans-serif}
+}

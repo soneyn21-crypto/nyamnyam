@@ -216,7 +216,7 @@
     el('wearing').textContent='현재 장착 · '+(worn.join(' / ')||'기본 외형');
     const shelf=el('shelf');shelf.replaceChildren();
     const query=search.value.trim().toLocaleLowerCase();
-    const matches=[...items,...guideItems()].filter(item=>{
+    const matches=[...items,...guideItems()].filter(listed).filter(item=>{
       if(!browsing())return item.currency===tab;
       if(wishesOnly&&!wishes.has(item.id))return false;
       if(category.value==='owned'&&!owned.has(item.id))return false;
@@ -444,7 +444,7 @@
    if(bundles[i.id]){
     // Each component has a gold price. Never convert this sum to diamonds.
     const sum=bundles[i.id].reduce((v,[id,n])=>v+n*(id==='gold'?1:find(id).price),0);
-    const line=document.createElement('span');line.className='sumPrice';line.textContent='낱개 합계 '+sum.toLocaleString('ko-KR')+'G · 패키지 '+i.price+' 다이아';list.append(line);
+    const line=document.createElement('span');line.className='sumPrice';line.textContent='낱개 합계 '+sum.toLocaleString('ko-KR')+' 골드 · 패키지 '+i.price+' 다이아';list.append(line);
    }
    for(const [label,art] of parts(i)){
     const part=document.createElement('span');part.className='goodsPart';part.innerHTML='<span>'+art+'</span>';
@@ -605,7 +605,12 @@
     buy.onclick=()=>{if(!buy.isConnected||picked!==item.id)return;[...el('shelf').querySelectorAll('.stdCard')].find(c=>c.dataset.id===item.id)?.querySelector('.stdPrice')?.click()};
     room.querySelector('.stdShowMore').onclick=()=>{if(!pending&&store.open)openDetails(item)};
   }
-  const allNow=()=>[...charges,...items,...guideItems().filter(g=>g.id!=='guide-diamonds')];
+  function listed(item){
+    if(item.soon||item.id==='guide-diamonds')return false;
+    if(item.id==='guide-speed'&&!billingReady()&&!speedOwned())return false;
+    return priceLabel(item)!=='준비 중';
+  }
+  const allNow=()=>[...charges,...items,...guideItems()].filter(listed);
   renderShop=function(){
     persist();
     for(const w of wallet.children)w.innerHTML='<i class="stdCoinIco" aria-hidden="true"></i><span>'+credits[w.dataset.currency].toLocaleString('ko-KR')+'</span><b aria-hidden="true">+</b>';
@@ -624,12 +629,12 @@
     if(section==='skin'){
       const kindOf=x=>x.kind||(x.group==='cards'?'cards':x.group==='tool'?'tool':x.group==='field'?'map':x.soon?'soon':'etc');
       const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','장비·스킨 종류');
-      for(const [k,n] of [['all','전체'],['unit','요리몬'],['map','맵'],['dmg','데미지'],['cards','재료 카드'],['tool','조리 도구'],['soon','출시 예정']]){
+      for(const [k,n] of [['all','전체'],['unit','요리몬'],['map','맵'],['dmg','데미지'],['cards','재료 카드'],['tool','조리 도구']]){
         const c=document.createElement('button');c.type='button';c.textContent=n;c.setAttribute('aria-pressed',String(skinKind===k));
         c.onclick=()=>{if(pending)return;endPreview();skinKind=k;renderShop();el('shelf').scrollTop=0};chips.append(c);
       }
       pendingChips=chips;
-      if(skinKind!=='all')list=list.filter(x=>kindOf(x)===skinKind||(skinKind==='soon'&&!x.currency&&!x.action));
+      if(skinKind!=='all')list=list.filter(x=>kindOf(x)===skinKind);
     }
     if(!filters.hidden&&browsing())list=all.filter(item=>{
       if(wishesOnly&&!wishes.has(item.id))return false;

@@ -16,13 +16,14 @@
   if(box)return box;
   box=document.createElement('dialog');box.className='ui-confirm';box.setAttribute('aria-labelledby','uiConfirmTitle');box.setAttribute('aria-describedby','uiConfirmText');
   box.innerHTML='<div class="ui-titlebar"><h2 id="uiConfirmTitle"></h2></div><p id="uiConfirmText"></p><div class="ui-confirm__row"><button type="button" class="ui-btn ui-btn--ghost" data-act="no"></button><button type="button" class="ui-btn ui-btn--primary" data-act="yes"></button></div>';
-  box.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b)done(b.dataset.act==='yes')});
+  box.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b)done(b.dataset.act==='yes');else if(box.dataset.alert==='true')done(true)});
   box.addEventListener('cancel',e=>{e.preventDefault();done(false)});
   document.body.append(box);return box;
  }
  function done(v){const p=pending;pending=null;if(box?.open)box.close();if(p)p(v)}
  function ask(text,o={}){
   const d=build();if(pending)done(false);
+  d.dataset.alert=String(!!o.alert);
   d.querySelector('h2').textContent=o.title||(o.alert?'안내':'확인');
   d.querySelector('p').textContent=String(text);
   const yes=d.querySelector('[data-act=yes]'),no=d.querySelector('[data-act=no]');
