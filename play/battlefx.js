@@ -497,12 +497,17 @@
   const xy=point(e),[x,y,h]=xy,[ax,ay]=origin(i);
   const size=h*(skill==='chain'?2:skill?2.65:1.86);
   if(size<6)return;
+  // Coalesce coincident claw contacts in this tick only. Preserve later hits and fades.
+  const fx=unitFx.profile(u.id,u.grade);
+  if(!skill&&fx.kind==='claw'&&!repeat){
+   for(const v of active)if(v.source===u&&!v.skill&&v.tick===player.time&&v.delay===delay&&
+     Math.hypot(v.xy[0]-x,v.xy[1]-y)<size*.12)return;
+  }
   // Keep the preceding stroke through its fade on sparse boards.
   for(const v of active){
    if(!v.el.isConnected){v.dispose();continue}
    if(player.enemies.length>=80&&v.e===e&&v.skill===skill)v.dispose();
   }
-  const fx=unitFx.profile(u.id,u.grade);
   const element=UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature';
   const name=(skill==='chain'||skill==='pierce'?HIT_ART[skill]:SIGN[fx?.kind])||HIT_ART[skill]||EL_HIT[fx?.element]||EL_HIT[element]||'hit-nature';
   const el=sheetNode(name,size);if(!el)return;
@@ -556,7 +561,7 @@
    tile.animate(keys,{duration:span,delay:start,fill:'both'});
   }
   const a=el.animate([{opacity:0},{offset:.09,opacity:1},{offset:.75,opacity:1},{opacity:0}],{duration:ms,delay,fill:'both'});
-  const entry={el,e,xy,size,skill,dispose(){
+  const entry={el,e,xy,size,skill,source:u,tick:player.time,delay,dispose(){
    if(!active.delete(entry))return;
    for(const x of extra)x.cancel();
    release(el,a);

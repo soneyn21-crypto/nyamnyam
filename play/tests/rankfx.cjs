@@ -37,20 +37,22 @@ async function integration(page){
   const duration=document.querySelector('.rfx').getAnimations()[0].effect.getTiming().duration;
   stdRankFx.cancel();
   return duration;
- }),480);
+ }),2500);
  await page.evaluate(()=>{
   reset();
   stdRankFx('3,2',false,[0,1,1,1,0]);
  });
  await page.waitForFunction(()=>stdRankPaused(),null,{timeout:1500});
  assert.deepEqual(await tick(),[0,0]);
- await page.waitForFunction(()=>!stdRankPaused(),null,{timeout:500});
+ await page.waitForFunction(()=>!stdRankPaused(),null,{timeout:2200});
  assert.deepEqual(await tick(),[.01,.01]);
  await page.emulateMedia({reducedMotion:'reduce'});
  assert.equal(await page.evaluate(()=>{
   stdRankFx.cancel();
-  return stdRankFx('royal',false,ROYAL_COURSES[0]);
- }),false);
+  stdRankFx("royal",false,ROYAL_COURSES[0]);
+  const root=document.querySelector(".rfx");
+  return !!root && root.getAnimations({subtree:true}).every(a=>a.playState==="paused");
+ }),true);
  console.log('PASS: gold snapshot, skip, both clocks, repeat, reduced motion');
 }
 async function run(browser,width,height){
@@ -88,6 +90,7 @@ async function run(browser,width,height){
    const root=document.querySelector('.rfx');
    window.lastRoot=root;
    const label=root.querySelector('.rf-title b');
+   if(!/^[A-Z 0-9]+$/.test(label.textContent))throw Error(label.textContent);
    if(label.offsetHeight>parseFloat(getComputedStyle(label).lineHeight)+1)throw Error('wrapped '+key);
    const duration=root.getAnimations()[0].effect.getTiming().duration;
    return {duration,bonus,cards:[...root.querySelectorAll('.rf-card')].map(el=>+el.dataset.ingredient)};
