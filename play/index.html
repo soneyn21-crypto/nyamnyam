@@ -4626,6 +4626,26 @@ function openBattleSettings(){
  dialog('전투 설정',`<p class="settingIntro">설정 중 전투 시간이 멈춥니다.</p><small id="controlsStatus" role="status" ${controlsTemporary?'':'hidden'}>${controlsTemporary?'왼손 조작 설정은 이번 접속에만 적용됩니다.':''}</small>`,opts)
 }
 $('matchMenu').onclick=openBattleSettings;
+// 12/14 대표 '게임 중 화면 이탈 후 돌아오면 메이저 게임처럼 일시정지 창(계속/로비)': 나가면 자동 일시정지, 돌아오면 창 표시
+{let autoPaused=false;
+ document.addEventListener('visibilitychange',()=>{
+  try{
+   if(document.hidden){
+    if(typeof player!=='undefined'&&player&&player.status==='live'&&!ended&&!tutorialActive&&$('homeScreen')?.hidden!==false&&!modal&&!paused){$('pause').click();autoPaused=true}
+    return;
+   }
+   if(!autoPaused)return;autoPaused=false;
+   if(!player||player.status!=='live'||ended||!paused)return;
+   if(modal)close();
+   const resume=()=>{close();if(paused)$('pause').click()};
+   dialog('일시정지','<p class="pauseNote">게임이 잠시 멈춰 있어요.</p>',[
+    ['계속하기',resume,'primary wide'],
+    ['전투 설정',()=>{close();setTimeout(openBattleSettings,0)},'wide'],
+    ['로비로',()=>{close();showHome()},'wide']
+   ]);
+  }catch{}
+ });
+}
 const nativeSettings=$('settingsSheet');nativeSettings.addEventListener('click',e=>{if(e.target!==nativeSettings)return;const r=nativeSettings.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)nativeSettings.close()});nativeSettings.addEventListener('close',()=>{clearBattleClock();render()});
 let dismissPointer=null;const overlayEl=$('overlay');overlayEl.addEventListener('pointerdown',e=>{dismissPointer=e.target===overlayEl&&modal?{id:e.pointerId,epoch:dialogEpoch}:null});overlayEl.addEventListener('pointercancel',()=>{dismissPointer=null});overlayEl.addEventListener('click',e=>{const p=dismissPointer;dismissPointer=null;if(e.target===overlayEl&&p&&p.epoch===dialogEpoch&&modal&&$('dialog').dataset.safeDismiss==='yes'){e.preventDefault();e.stopPropagation();close()}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&$('dialog').dataset.safeDismiss==='yes'&&!document.querySelector('dialog[open]')){e.preventDefault();close()}});
 $('chefCast').onclick=()=>{if(!playing||paused||modal||ended)return;if(player.chef?.id==='loki'){openLokiForge();return}if(strategyHero(player.chef?.id)){strategyOpen();return}if(chefRequest(player))render()};
