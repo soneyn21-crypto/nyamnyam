@@ -38,6 +38,7 @@ def run(browser):
     assert page_choice.count()==3
     page_choice.first.tap()
     go.tap()
+    p.tap('.batchConfirm .batchOK')
     p.wait_for_function('collectionLab.state.attendance?.n===7')
     ev('collectionLab.whenSaved()')
     p.reload()
@@ -56,12 +57,12 @@ def run(browser):
     }""")
     p.locator('.labNav button').nth(2).tap(timeout=4000)
     p.get_by_role('button',name='상위 요리몬',exact=True).tap(timeout=4000)
-    assert p.locator('.cardTiles article').count()==16 and p.locator('.cardTiles .highSecret').count()>=10
+    assert p.locator('.cardTiles article').count()==16 and p.locator('.cardTiles .collectionPortrait .dishArt').count()>=10
     snap('album')
     assert ev("[...document.querySelectorAll('.cardTiles .highRoute i')].every(n=>n.scrollWidth<=n.clientWidth+1)")
     ev("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());openRecipeBook()}")
     p.locator('[data-category="상위"]').tap(timeout=4000)
-    assert p.locator('#recipeResults .highSecret').count()==16
+    assert p.locator('#recipeResults .dishArt').count()==16
     snap('book')
     print(ev("""()=>{
      close();beginGame('solo');if(modal)close();playing=false;
@@ -73,7 +74,7 @@ def run(browser):
      for(const r of HIGH_RECIPES){
       s.hand=r.hand.slice().reverse();
       if(skills.has(r.skill)||!r.need.every(i=>marketOdds(s,2).weights[i]>0)||!options(s).includes(r)||
-       cookingChoices(s,options(s))[0]?.r!==r||rankKey(s.hand)!==r.key||!summonedArt(r,r.highGrade).includes('highSecret'))throw Error(r.id);
+       cookingChoices(s,options(s))[0]?.r!==r||rankKey(s.hand)!==r.key||!summonedArt(r,r.highGrade).includes('dishArt'))throw Error(r.id);
       skills.add(r.skill);
       const hand=s.hand.slice();s.hand[0]=(hand[0]+1)%18;
       if(options(s).includes(r)||recipeMissingCount(r,s.hand)!==1)throw Error('counterfeit '+r.id);

@@ -10,7 +10,7 @@
   const card=n.closest('[data-joker-id],.cardFace,.gfxFace'),joker=card?.matches('[data-joker-id]');
   // 2026-12-13 대표: 카드마다 글씨 크기가 들쭉날쭉하고 큰 건 너무 큼 → 카드 폭 기준 적당한 상한(짧은 글도 커지지 않음).
   const cap=card?.clientWidth?Math.max(effect?13:joker?16:15,Math.round(card.clientWidth*(effect?.07:joker?.085:.1))):99;
-  const min=effect?10:compact?10:joker?16:11;
+  const min=effect||compact?10:joker?16:11;
   const max=Math.max(min,Math.min(compact?16:effect?28:30,Math.floor(height*.88),cap));
   const value=n.textContent.trim();
   // Each effect is one line. Measure real rows instead of concatenating them.

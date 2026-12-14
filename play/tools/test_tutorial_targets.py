@@ -179,6 +179,7 @@ def run(browser, url, base, w, h):
     assert p.evaluate('!!player.hand')
     p.wait_for_function("!document.querySelector('.rollWindow,[data-hand-wait]')")
     assert p.is_enabled('#reroll') and p.is_enabled('#exchange')
+    assert p.is_hidden('#turnStart') and not p.locator('#autoArrange').count()
     tap('rank', '#summary')
     p.wait_for_selector('.coachLayer.tour')
     shot('rank-info')
@@ -230,14 +231,16 @@ def run(browser, url, base, w, h):
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.add_init_script('''window.stdTourInTest=true;
         localStorage.setItem('nyamnyam.play.tutorial.v1','done');
+        localStorage.setItem('nyamnyam.play.firstopen.shop','done');
         localStorage.setItem('nyamnyam.play.tour.v1','done')''')
     p.goto(url)
     p.wait_for_selector('#boot', state='detached')
     p.tap('#guest')
-    p.tap('#collectionOpen')
+    p.tap('#shopOpen')
+    p.tap('#store .stdTabs [data-section=draw]')
     p.wait_for_selector('#collectionLab[open] .packSlot')
     p.wait_for_selector('.coachLayer.tour', timeout=5000)
-    for title in ('카드 상점', '카드팩', '뽑기', '확률 보기'):
+    for title in ('뽑기', '카드팩', '뽑기', '확률 보기'):
         p.wait_for_function('t=>document.querySelector(".coachBubble small").innerText.endsWith(t)', arg=title)
         assert not p.is_visible('.coachRing')
         shot('shop')

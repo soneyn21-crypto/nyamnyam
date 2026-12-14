@@ -22,7 +22,7 @@ with sync_playwright() as pw:
           const q=preview(s,0,1);check(q?.id===out,[a,b,q?.id,out].join(' '));
         }
       }
-      check(bookEntry(dish('cheeseBurger'),0,null,53).includes('→ 치즈버거'),'book');
+      check(bookEntry(dish('cheeseBurger'),0,null,53).includes('→ '+cardUnitName('cheeseBurger')),'book');
       s.board.fill(null);s.cooks=2;
       s.board[0]=unit('burger');s.board[1]=unit('raw8');s.board[2]=unit('raw2');
       s.board[0].mergeLocked=true;
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
       s.wave=1;s.time=35.95;s.nextSpawn=44;playing=true;
       step(s,.1,false);
       check(stdTurn.phase==='prep'&&s.merges===1&&s.board[1].id==='cheeseBurger','prep '+s.merges);
-      check(document.querySelectorAll('.fusionFly').length===2&&document.querySelector('.fusionPop').textContent.includes('치즈버거'),'flight');
+      check(document.querySelectorAll('.fusionFly').length===2&&document.querySelector('.fusionPop').textContent.includes(foodMonsterName(s.board[1].id,s.board[1].grade)),'flight');
     }""")
     page.wait_for_timeout(650)
     assert not page.locator('.fusionFly').count()

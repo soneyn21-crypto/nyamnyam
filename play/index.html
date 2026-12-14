@@ -1118,7 +1118,7 @@ html body #dialog:has(.exchangeChoice) .exchangeNav:has(button:only-child){displ
 <label>로비 칭호 <select id="worldWear"></select></label><small id="worldSaveNote" role="status"></small>
 </dialog><dialog id="store" aria-labelledby="storeTitle">
 <header class="sheetHead"><h2 id="storeTitle">체험 상점</h2><form method="dialog"><button>닫기</button></form></header>
-<small>결제 없는 체험 상점 · 잔액과 체험 외형은 새로고침 시 초기화돼요. 테마와 찜은 이 기기에 저장돼요.</small>
+<small>실제 결제 없이 체험해요. 구매 내역은 이 기기에 저장돼요.</small>
 <div class="balances"><b id="goldBalance"></b><b id="cashBalance"></b></div>
 <div class="shopTabs"><button id="goldTab">골드 · 조리도구 외형</button><button id="cashTab">캐시 · 꾸미기</button></div>
 <small id="wearing"></small><section id="shelf" aria-label="상품 미리보기"></section><button id="topUp"></button><p id="shopStatus" role="status"></p></dialog>
@@ -2139,7 +2139,7 @@ const CONTRACTS=[
  {id:'small',name:'작은 영웅들',description:'G1~G2 요리몬'},
  {id:'crown',name:'고독한 왕관',description:'현재 가장 높은 등급의 요리몬'},
  {id:'variety',name:'뜻밖의 인연',description:'서로 다른 역할 3종 이상'},
- {id:'mixed',name:'균형의 식탁',description:'서로 다른 요리 4종 이상'}
+ {id:'mixed',name:'균형의 식탁',description:'요리 종류 4개 이상'}
 ];
 function strategyHero(id){return STRATEGY_HEROES.has(id)}
 function strategyAdjacent(a,b){return a>=0&&b>=0&&a<N&&b<N&&Math.abs(a%BOARD_COLUMNS-b%BOARD_COLUMNS)+Math.abs(Math.floor(a/BOARD_COLUMNS)-Math.floor(b/BOARD_COLUMNS))===1}
@@ -3861,7 +3861,7 @@ function retryLead(s){
  };
  const reason=crowd?'적 '+s.enemies.length+'마리 도달':'시간 종료 · '+(boss?'보스 '+bossHealthText(boss)+' 남음':armor&&!packed?'방어형 '+armor+'마리 남음':'적 '+alive.length+'마리 남음');
  let move;
- if(!s.cooks)move='첫 패로 요리몬 소환';
+ if(!s.cooks)move='첫 요리몬 소환';
  else if(packed){
   move=has('광역')?'광역 요리몬 강화':cook('광역','광역');
  }else if(boss){
@@ -4282,14 +4282,14 @@ function guideChoice(s,available){
  if(s.hand){
   const weak=RANK_GRADE[rankKey(s.hand)]===2;
   if(s.cooks>=2&&s.wave<=2&&s.enemies.length<14&&!s.guideRerollLearned&&weak){
-   if(s.hold.length&&available.reroll)return ['reroll','고정 완료! 다시 돌리기로 나머지 재료만 바꿔 보세요.'];
-   if(!s.hold.length&&available.hold)return ['hold','빛나는 재료를 눌러 고정해 보세요. 지금 요리해도 괜찮아요.'];
+   if(s.hold.length&&available.reroll)return ['reroll','다시 돌리기로 나머지만 바꿔요.'];
+   if(!s.hold.length&&available.hold)return ['hold','남길 재료를 눌러 고정해요.'];
   }
-  if(available.cook)return ['cook',s.cooks===0?'첫 요리 · 소환을 누르면 바로 전장에 나가요.':'족보를 확인하고 소환하세요.'];
+  if(available.cook)return ['cook',s.cooks===0?'첫 패로 소환해요.':'족보를 확인하고 소환하세요.'];
   if(available.reroll)return ['reroll','같은 재료·문양·연속 숫자로 더 높은 족보를 노려요.'];
-  return ['','재료와 조리 가능한 요리를 확인하세요.'];
+  return ['','지금 내 패를 확인해요.'];
  }
- if(globalThis.stdTurn?.on?.())return ['',stdTurn.phase==='prep'?'배치를 확인하세요':'전투 중 · 재료는 다음 준비 때'];
+ if(globalThis.stdTurn?.on?.())return ['',stdTurn.phase==='prep'?'배치를 확인하세요':'전투 중에도 드래그로 이동해요.'];
  return ['','전투 진행 중 · 다음 재료 수급 기회를 기다리세요.'];
 }
 function paintBattleCue(s){
@@ -4300,7 +4300,7 @@ function paintBattleCue(s){
  let text='';
  if(!tutorialActive&&!ended&&s.status==='live'&&showHints&&(first||aiMatch)){
   if(remaining<=5)text='위험 · '+remaining+'마리 더 쌓이면 패배';
-  else if(!s.cooks)text=s.hand?(globalThis.stdTurn?.on?.()?'준비 중 · 시간이 멈춰 있어요':'첫 소환 후 자동 전투'):aiMatch?'51마리 패배 · 동시 탈락 무승부':(globalThis.stdTurn?.on?.()?'준비 중엔 시간이 멈춰요':'첫 요리 전까지 시간은 멈춰요');
+  else if(!s.cooks)text=s.hand?(globalThis.stdTurn?.on?.()?'준비 중 · 시간이 멈춰 있어요':'첫 요리몬 소환 후 자동 전투'):aiMatch?'51마리 패배 · 동시 탈락 무승부':(globalThis.stdTurn?.on?.()?'준비 중엔 시간이 멈춰요':'첫 요리 전까지 시간은 멈춰요');
   else if(s.time>=180)text='연장전 · 남은 적 '+n+'마리';
   else if(s.bossSpawn&&s.enemies.some(e=>e.type==='boss'))text='보스와 남은 적을 모두 처치하세요';
   else if(aiMatch&&s.time>=134&&!s.bossSpawn)text='보스 등장까지 '+Math.max(1,Math.ceil(144-s.time))+'초';
@@ -4339,7 +4339,7 @@ function openingLesson(s,available){
   const path=recipeView.path;
   return ['cook','소환 후 '+foodMonsterName(path.id,path.grade)+' G'+path.grade+' 합성 가능'];
  }
- if(s.cooks<2&&activeRecipe)return ['cook',rank(s.hand)[0].split(' · ')[0]+' · 소환을 눌러 '+foodMonsterName(activeRecipe,cookGrade(dish(activeRecipe),s.hand))+' 출전'];
+ if(s.cooks<2&&activeRecipe)return ['cook',rank(s.hand)[0].split(' · ')[0]+' · 소환으로 '+foodMonsterName(activeRecipe,cookGrade(dish(activeRecipe),s.hand))+' 출전'];
  return null;
 }
 // The final wave owns the guide during boss telegraphs. Between them, name
@@ -4362,7 +4362,7 @@ function bossHeroCue(s){
 function paintContextGuide(s,pairs){
  const hint=$('contextGuide');
  const opening=!tutorialActive&&mode==='solo'&&!ended&&s.stageNo===1&&s.levelNo===1&&s.wave<=2&&s.merges===0;
- const enabled=!window.stdPreparing?.(s)&&(showHints||opening)&&!tutorialActive&&mode==='solo'&&!ended;
+ const enabled=!window.stdPreparing?.(s)&&!globalThis.stdTurn?.handLocked?.()&&!modal&&!paused&&(showHints||opening)&&!tutorialActive&&mode==='solo'&&!ended;
  const urgent=enabled&&(finalWaveGuide(s)||orchardCheckpointTip(s));
  const eligible=enabled&&(s.stageNo||1)===1&&(s.levelNo||1)===1;
  const available={space:free(s)>=0,merge:pairs.length>0,hidden:pairs.some(q=>q.p.hidden),cook:!$('cook').disabled,reroll:!$('reroll').disabled,hold:!globalThis.stdTurn?.locked(s,3)&&!!s.hand&&canReroll(s)&&s.coins>=rerollCost({...s,hold:[0]})};
@@ -4371,17 +4371,17 @@ function paintContextGuide(s,pairs){
  const heroCue=eligible&&showHints&&(!urgent||s.time>=TOTAL)&&bossHeroCue(s);
  // Keep incoming attacks and live overtime boss HP visible.
  const counter=enabled&&!heroCue&&(!urgent||s.bossKills)&&armorCounterDish(s);
- const cleanup=counter&&!$('cook').disabled&&!$('cook').hidden&&['cook','방어형 대응 · 바로 조리 → '+foodMonsterName(counter.id,cookGrade(counter,s.hand))];
+ const cleanup=counter&&!$('cook').disabled&&!$('cook').hidden&&['cook','방어형 대응 · 소환 → '+foodMonsterName(counter.id,cookGrade(counter,s.hand))];
  // Keep the initial lessons on 1-1. Later stages only get the incoming armor cue.
  const preview=enabled&&!eligible&&!urgent&&orchardArmorPreview(s,available);
- const [target,message]=heroCue?['chefCast',heroCue]:fighting?['',urgent||'']:cleanup||preview|| (urgent?['',urgent]:lesson||(eligible&&showHints?guideChoice(s,available):['','']));
+ const [target,message]=heroCue?['chefCast',heroCue]:fighting?['',urgent||'전투 중에도 드래그로 이동해요.']:cleanup||preview|| (urgent?['',urgent]:lesson||(eligible&&showHints?guideChoice(s,available):['','']));
  if(hint.hasAttribute('data-lesson')!==!!lesson)hint.toggleAttribute('data-lesson',!!lesson);
  for(const id of ['cook','reroll','chefCast']){
-  const b=$(id),on=id===target&&!b.hidden&&!b.disabled;
+  const b=$(id),on=id===target&&!b.hidden&&!b.disabled&&!b.closest('[inert]')&&b.getClientRects().length>0;
   if(b.hasAttribute('data-guide')!==on)b.toggleAttribute('data-guide',on);
  }
  const best=target==='hold'&&s.hand?Array.from(new Set(s.hand)).sort((a,b)=>s.hand.filter(x=>x===b).length-s.hand.filter(x=>x===a).length||VALUE[b]-VALUE[a])[0]:null;
- slots.forEach((b,i)=>{const on=target==='hold'&&!b.disabled&&s.hand[i]===best;if(b.hasAttribute('data-guide')!==on)b.toggleAttribute('data-guide',on)});
+ slots.forEach((b,i)=>{const on=target==='hold'&&!b.disabled&&i===s.hand.indexOf(best);if(b.hasAttribute('data-guide')!==on)b.toggleAttribute('data-guide',on)});
  if(hint.textContent!==message)hint.textContent=message;
  if(hint.hidden!==!message)hint.hidden=!message;
 }
@@ -4668,7 +4668,7 @@ $('cook').onclick=e=>{
  clearQuick();
  cookSelected(p.recipe);
 };
-function cookSelected(id,forge=false){if(ended||modal)return;if(tutorialActive&&[1,3].includes(tutorialStep)&&id.startsWith('raw')){$('tutorialText').textContent='원재료가 아닌 완성 요리를 선택하세요.';return;}let result=cook(player,id,forge===true);if(!result)return;
+function cookSelected(id,forge=false){if(ended||modal)return;if(tutorialActive&&[1,3].includes(tutorialStep)&&id.startsWith('raw')){$('tutorialText').textContent='빛나는 소환 카드를 눌러요.';return;}let result=cook(player,id,forge===true);if(!result)return;
 const cookedKey=result.cookedKey;
 summonHands.set(player,cookedKey);
 const fresh=discoverDish(result.r.id);activeRecipe=null;start();const combined=globalThis.stdTurn?.on()?combineReady(player,true,false):null;log(`${fresh?'첫 발견 · ':''}${foodMonsterName(result.u.id,result.u.grade)} G${result.u.grade} · ${result.rn} +${Math.round(result.b*100)}%`);$('cookreceipt').innerHTML=`${fresh?'첫 발견 · ':''}${summonedArt(result.r,result.u.grade)} ${foodMonsterName(result.u.id,result.u.grade)} ${recipeRarityLabel(result.r)} G${result.u.grade} · ${summonTraits(result.u)} · 단발 ${Math.round(attackPower(result.u))} · ${result.rn} +${Math.round(result.b*100)}%`;if(combined){
@@ -4709,9 +4709,9 @@ function bookEntry(r,missing,hand,stageNo){
  const hidden=secretRecipe(r),special=r.sources||r.id==='hiddenTteok';
  const unlock=globalThis.soloCatalog?opensAt(r):1,locked=unlock>stageNo;
  const title=hidden?'<span aria-hidden="true" style="filter:brightness(0)">'+bookIcon(r)+'</span> 히든 요리':bookIcon(r)+' '+foodMonsterName(r.id,r.highGrade||1)+recipeRarityLabel(r)+(r.sources?'':' <small>'+r.name+'</small>');
- const route=r.sources?'같은 ★2 요리 두 개를 합성 · '+r.sources.map(id=>foodMonsterName(id,2)).join(' / '):
+ const route=r.sources?'★2 요리몬 두 마리 자동 합성 · '+r.sources.map(id=>foodMonsterName(id,2)).join(' / '):
   r.hidden?(hidden?'단서 · '+M[r.need[0]][0]+' 외 '+(r.need.length-1)+'종':shownNeeds(r)):
-  hidden?'떡볶이와 노른자를 품은 원재료를 합쳐 보세요':special?'★2~8 떡볶이와 ★1 달걀을 합성':shownNeeds(r);
+  hidden?'떡과 달걀로 특별 합성을 노려요':special?'★2~8 '+foodMonsterName('tteok',2)+' 계열과 ★1 '+foodMonsterName('raw1',1)+' 자동 합성':shownNeeds(r);
  const detail=r.highGrade?RANK[r.key][0]:r.hidden&&hidden?'2웨이브부터 · ★3 이상 조리 직후 도전':hidden?'전장에서 특별 합성':(ROYAL_RECIPE_IDS.has(r.id)?'로열 코스 5장':stage(r))+' · '+roleName(r.role)+' · '+trait(r,{economy});
  const level=locked?'<small>'+STAGE_NAMES[Math.ceil(unlock/30)]+' '+Math.ceil(unlock/30)+'-'+((unlock-1)%30+1)+'부터</small>':'';
  const combo=r.hidden&&($('homeScreen').hidden===false||!secretReady(player,r));
@@ -4764,7 +4764,7 @@ function openRecipeBook(){
  const controls=bar+'<div class="recipeFilters"><input type="search" id="recipeSearch" aria-label="요리 또는 재료 검색" placeholder="요리·재료 검색"><select id="recipeRole" aria-label="전투 역할"><option value="">전체 역할</option>'+roles.map(r=>'<option value="'+r+'">'+roleName(r)+'</option>').join('')+'</select><div class="recipeFilterToggles">'+(hand?'<label><input id="recipeReadyOnly" type="checkbox"> 재료 충족만 보기</label>':'')+'<span id="recipeCount" class="recipeCount" role="status"></span></div></div>';
  const known=items=>items.filter(r=>recipeJournal.has(r.id)).length;
  const progress=items=>known(items)+'/'+items.length+' · '+(items.length?Math.floor(known(items)*100/items.length):0)+'%';
- dialog('레시피북 · 수집 '+progress(list),'<p class="featureGuideHint">'+(globalThis.soloCatalog?'목표 재료 추첨 확률은 카드당 26%, G3 이상 조리 직후 48%예요. 같은 재료 2장 요리는 12%예요. 리롤 전 필요한 패를 잠그세요.':'재료 충족은 현재 손패 기준입니다.')+'</p>'+controls+'<details><summary>조리 및 합성 안내</summary><p>주요 재료가 맞으면 조리할 수 있습니다. 반복 재료는 기초 조리로 완성되며 요리 희귀도와 전투 등급은 별개입니다.</p>'+guardianGuide()+'</details><div id="recipeResults" class="recipesall"></div><button id="recipeMore" type="button" hidden>더 보기</button>',[['힌트 '+(showHints?'끄기':'켜기'),()=>{showHints=!showHints;close()}],['닫기',close]]);
+ dialog('레시피북 · 수집 '+progress(list),'<p class="featureGuideHint">'+(globalThis.soloCatalog?'목표 재료 확률 26% · ★3 이상 소환 직후 48% · 같은 재료 2장 요리 12%</p><p>다시 돌리기 전에 남길 재료를 눌러 고정해요.':'재료 충족은 현재 손패 기준입니다.')+'</p>'+controls+'<details><summary>조리 및 합성 안내</summary><p>주요 재료가 맞으면 조리할 수 있습니다. 반복 재료는 기초 조리로 완성되며 요리 희귀도와 전투 등급은 별개입니다.</p>'+guardianGuide()+'</details><div id="recipeResults" class="recipesall"></div><button id="recipeMore" type="button" hidden>더 보기</button>',[['힌트 '+(showHints?'끄기':'켜기'),()=>{showHints=!showHints;close()}],['닫기',close]]);
  const epoch=dialogEpoch,search=$('recipeSearch'),role=$('recipeRole'),only=$('recipeReadyOnly'),box=$('recipeResults'),more=$('recipeMore');let page=24;
  const current=()=>modal&&dialogEpoch===epoch&&player===owner;
  function redraw(resetPage=true){
