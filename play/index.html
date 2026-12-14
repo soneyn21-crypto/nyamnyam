@@ -2396,12 +2396,12 @@ function spawnPack(s,type,round){
  // Carry fractional escorts across packs so 1.6 × 4 averages 6.4.
  const exact=baseSize*(s.floor?1:stageStrength(s))+(s.packRemainder||0);
  const size=Math.floor(exact+1e-8);s.packRemainder=exact-size;
- for(let j=1;j<size;j++){
-  spawn(s,'normal');
-  const e=s.enemies.at(-1);
-  e.d=j*.012;e.hp*=.12;e.max=e.hp;e.escort=true;
- }
+ // 12/14 대표 '한 번에 5마리씩 생기니 구슬꿰듯 죽는다 → 한 마리씩 줄줄이': 호위병을 동시에 만들지 않고 시간차로 하나씩 내보냄
+ const gap=Math.max(.12,Math.min(.38,(s.wave===1?.9:Math.max(1.1,1.9-s.wave*.12))/Math.max(1,size)));
+ s.packQueue=s.packQueue||[];
+ for(let j=1;j<size;j++)s.packQueue.push(s.time+j*gap*(.75+((j*7919+s.spawn*104729)%100)/200));
 }
+function drainPack(s){const q=s.packQueue;if(!q||!q.length)return;if(s.packWave!==s.wave){s.packWave=s.wave;if(q[0]<s.time-3){q.length=0;return}}while(q.length&&q[0]<=s.time){q.shift();spawn(s,'normal');const e=s.enemies.at(-1);if(e){e.hp*=.12;e.max=e.hp;e.escort=true}}}
 function spawn(s,type){let e=E[type];let scale=4+(s.economy==='kill'?6:1.6)*(s.wave-1);let hp=e.hp*scale*stageHealth(s,type)*stageStrength(s);
  // Orchard 1-1 only. Preserve opening waves, bosses, fixed income, PvP and labs.
  if(type==='armor'&&mode==='solo'&&!tutorialActive&&!RECIPE_LAB&&!s.ingredientDeck&&s.economy==='kill'&&s.stageNo===1&&s.levelNo===1&&s.wave>=3)hp*=.60;
@@ -2702,7 +2702,7 @@ function settleJokers(s,w,isAI){
  s.jokerGold=s.jokerDamage=s.killGold=0;
  for(const key of ['interestEnd','saleEnd','huntEnd'])if(s[key]<=w)s[key]=0;
 }
-function step(s,dt,isAI){if(s.status!=='live')return;s.time+=dt;if(s.doubleUntil&&s.time>=s.doubleUntil){s.doubleUntil=0;s.killMultiplier=1}s.freezeTime=Math.max(0,s.freezeTime-dt);let oldWave=s.wave;s.wave=Math.min(5,Math.floor(s.time/WAVE)+1);if(s.wave!==oldWave){const invested=s.reserve>0;settleJokers(s,oldWave+(s.turnExtra||0),isAI);if(!isAI&&duelIncomeRate(s)===2)battleMoment('양쪽 기본 보상 2배',s.economy==='fixed'?'단계 보상 70코인':'이번 웨이브 처치 코인 ×2',true);s.draws=0;s.extraDraw=Number(invested);if(s.economy==='fixed'){s.coins=Math.min(999,s.coins+35*duelIncomeRate(s));s.reserve=0}else if(s.coins<rollCost(s))s.coins=rollCost(s);}let w=s.wave;if(s.time>=s.nextSpawn&&s.time<TOTAL-12){let i=s.spawn++;let type=w===1?'normal':w===2?(i%2?'fast':'normal'):w===3?['armor','normal','fast'][i%3]:['normal','fast','armor','split'][i%4];spawnPack(s,stageEnemy(s,w,i,type),jokerRound(s));s.nextSpawn+=w===1?(i%3===2?4.8:.32):Math.max(1.1,1.9-w*.12)}if(turnBattle(s)&&w<5&&s.time-(w-1)*36>=26&&s.eliteRound!==jokerRound(s)){
+function step(s,dt,isAI){if(s.status!=='live')return;s.time+=dt;if(s.doubleUntil&&s.time>=s.doubleUntil){s.doubleUntil=0;s.killMultiplier=1}s.freezeTime=Math.max(0,s.freezeTime-dt);let oldWave=s.wave;s.wave=Math.min(5,Math.floor(s.time/WAVE)+1);if(s.wave!==oldWave){const invested=s.reserve>0;settleJokers(s,oldWave+(s.turnExtra||0),isAI);if(!isAI&&duelIncomeRate(s)===2)battleMoment('양쪽 기본 보상 2배',s.economy==='fixed'?'단계 보상 70코인':'이번 웨이브 처치 코인 ×2',true);s.draws=0;s.extraDraw=Number(invested);if(s.economy==='fixed'){s.coins=Math.min(999,s.coins+35*duelIncomeRate(s));s.reserve=0}else if(s.coins<rollCost(s))s.coins=rollCost(s);}drainPack(s);let w=s.wave;if(s.time>=s.nextSpawn&&s.time<TOTAL-12){let i=s.spawn++;let type=w===1?'normal':w===2?(i%2?'fast':'normal'):w===3?['armor','normal','fast'][i%3]:['normal','fast','armor','split'][i%4];spawnPack(s,stageEnemy(s,w,i,type),jokerRound(s));s.nextSpawn+=w===1?(i%3===2?4.8:.32):Math.max(1.1,1.9-w*.12)}if(turnBattle(s)&&w<5&&s.time-(w-1)*36>=26&&s.eliteRound!==jokerRound(s)){
  s.eliteRound=jokerRound(s);spawn(s,'armor');
  const elite=s.enemies.at(-1);elite.hp*=1.6;elite.max=elite.hp;
 }
