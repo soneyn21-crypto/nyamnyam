@@ -197,7 +197,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const w=roundOf(s);
   const label=(el,value)=>{if(el.textContent!==value)el.textContent=value};
   label(bar.querySelector('b'),'웨이브 '+w+' 준비');
-  label(bar.querySelector('small'),handLocked()?'골드 부족':w===8?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1]);
+  label(bar.querySelector('small'),handLocked()?'골드 부족 · 이동만 가능':w===8?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1]);
   const btn=bar.querySelector('button');
   const locked=handLocked();
   setLock(locked);

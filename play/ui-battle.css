@@ -1044,7 +1044,7 @@ html body .wrap .layout .kitchen.practiceKitchen #drawPanel #slots .slot {height
    font:clamp(30px,8dvh,54px)/1.12 var(--ui-font)!important;flex-direction:column!important;gap:7px!important;
   }
   &.handLocked .turnBar #turnStart::before {
-   content:"골드 부족"!important;display:block!important;background:#552c15 var(--ui-i-lock) 8px center/15px no-repeat!important;
+   content:"골드 부족 · 이동만 가능"!important;display:block!important;background:#552c15 var(--ui-i-lock) 8px center/15px no-repeat!important;
    mask:none!important;padding:4px 12px 4px 28px!important;border-radius:16px;width:auto!important;height:auto!important;
    font:clamp(12px,3dvh,17px)/1.1 var(--ui-font)!important;color:#fff3ab;text-shadow:none;
   }

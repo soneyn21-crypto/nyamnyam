@@ -55,7 +55,6 @@ def check(browser, width, height):
     assert page.locator(".resultTiles .recipeCard").count() == 10
     assert page.locator(".resultTiles u").count() > 0
     page.evaluate("collectionLab.list.slice(0,15).forEach(r=>collectionLab.state.cards[r.id]=4)")
-    page.get_by_role("button",name="뽑기 종류 변경",exact=True).click()
     page.locator(".labNav button").nth(1).click()
     assert page.locator(".cwPill").count() == 2
     assert page.locator(".cardTiles article").nth(9).evaluate("e=>e.getBoundingClientRect().bottom<=innerHeight")

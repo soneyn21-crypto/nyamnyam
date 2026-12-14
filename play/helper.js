@@ -31,7 +31,7 @@
   if(!s||s.status!=='live')return;
   if(owner!==s){
    owner=s;seen=new Set();hide();
-   setTimeout(()=>say('hello',window.stdTurn?.on?.()?'소환하면 다음 패가 자동으로 나와요.':'요리몬은 자동으로 공격해요.',s),1200);
+   setTimeout(()=>say('hello',window.stdTurn?.on?.()?'소환 후 다음 패는 골드로 자동 구매해요.':'요리몬은 자동으로 공격해요.',s),1200);
    return;
   }
   try{if(modal||document.querySelector('dialog[open]')||paused)return}catch{}
@@ -45,7 +45,7 @@
    else if(c[0]===2)say('pair','같은 재료를 고정하고 다시 돌려요.');
    else if(!$('exchange').disabled)say('nopair','<b>재료 교환</b>으로 짝을 맞춰요.');
   }
-  if(!fight&&!s.hand&&s.cooks>=1&&s.coins>=12&&s.board.some(v=>!v))say('coins','골드로 재료를 더 받을 수 있어요.');
+  if(window.stdTurn?.handLocked?.()){say('locked','골드 부족 · 요리몬만 옮길 수 있어요.');return}
   if(alive.length>=lim*.4&&alive.length<lim*.7)say('crowd','<b>광역</b> 공격은 여러 적을 맞혀요.');
   if(alive.length>=lim*.7)say('danger',fight?'다음 준비 때 화력을 높여요.':'요리몬을 더 소환해요.');
   if(alive.some(e=>e.type==='boss'))say('boss','<b>보스</b>는 체력이 높아요.');

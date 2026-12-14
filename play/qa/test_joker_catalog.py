@@ -12,11 +12,17 @@ with sync_playwright() as pw:
     p.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
     p.goto(sys.argv[1])
     p.wait_for_selector('#boot',state='detached')
+    if p.is_visible('#guest'):
+        p.tap('#guest')
     run=p.evaluate
-    run("beginGame('solo');if(modal)close();setImpactOption('jokerReveal',false)")
+    run("beginGame('solo',false,false,1);if(modal)close();setImpactOption('jokerReveal',false)")
     p.reload()
     p.wait_for_selector('#boot',state='detached')
-    run("beginGame('solo');if(modal)close();player.coins=997;player.wave=4;player.time=108;playing=false")
+    if p.is_visible('#guest'):
+        p.tap('#guest')
+    run("beginGame('solo',false,false,1);if(modal)close();player.coins=997;player.wave=4;player.time=108;playing=false")
+    if p.is_visible('.filmSkip'):
+        p.tap('.filmSkip')
     assert not run('impactPrefs.jokerReveal')
     for w,h in [(568,320),(667,375),(844,390),(915,412),(1280,720)]:
         p.set_viewport_size(dict(width=w,height=h))

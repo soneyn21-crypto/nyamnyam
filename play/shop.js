@@ -33,20 +33,20 @@
   const formationId='i-formation';
   if(credits.formation)owned.add(formationId);
   const STACK=[
+   {id:'i-startcoin',section:'item',stack:'startcoin',currency:'gold',price:150,name:'든든한 장바구니',art:kitIcon('coin'),detail:'다음 솔로 전투 시작 시 +1,000G. 전투에 들어가면 자동으로 1개 써요.'},
    {id:formationId,section:'item',category:'utility',once:true,grant:()=>credits.purchaseFormation(),
     currency:'gold',price:credits.formationPrice,name:'자동 배치',art:kitIcon('chefhat-2'),
-    detail:'이 기기에서 영구 해금해요. 전투 준비 중 맵 왼쪽 아래 모자를 누르면 사거리와 역할에 맞춰 배치해요. 한 번 되돌릴 수 있어요.'},
-   {id:'i-startcoin',section:'item',stack:'startcoin',currency:'gold',price:150,name:'든든한 장바구니',art:kitIcon('coin'),detail:'다음 솔로 전투를 시작 골드 +1,000으로 시작해요. 전투에 들어가면 자동으로 1개 써요.'},
+    detail:'이 기기에서 영구 해금 · 준비 중 맵 왼쪽 아래 모자로 배치·되돌리기'},
    {id:'i-revive',section:'item',stack:'revive',currency:'gold',price:500,name:'비상 냄비',art:ico(3,2),detail:'적이 넘쳐서 지기 직전, 기본 \'한 번 더!\'를 쓴 뒤에도 한 번 더 살아나요. 앞선 적 절반을 치우고 4초 얼려요.'},
-   {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:250,name:'행운 부적',art:kitIcon('ticket'),detail:'다음 솔로 전투가 끝나면 이기든 지든 뽑기 토큰 +5를 더 받아요.'},
-   {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:kitIcon('coin'),detail:'다음 솔로 전투에서 받는 골드가 2배가 돼요.'},
+   {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:250,name:'행운 부적',art:kitIcon('ticket'),detail:'다음 솔로 전투 종료 시 뽑기 토큰 +5'},
+   {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:kitIcon('coin'),detail:'다음 솔로 전투의 종료 보상 골드 2배'},
    {id:'i-goldx2-3',section:'item',stack:'goldx2',qty:3,currency:'cash',price:75,name:'골드 2배권 3장',art:kitIcon('coin'),detail:'골드 2배권 3장 묶음 · 다음 솔로 전투부터 한 판에 한 장씩 써요.'},
    {id:'i-heroxp',section:'item',grant:()=>{try{const job=document.getElementById('heroJob')?.value||'none';if(job==='none'){status('먼저 영웅 창에서 출전할 영웅을 골라 주세요.');return false}const g=heroGrowth;if(g.level()>=10){status('이미 최고 레벨이에요.');return false}g.st.xp=Math.min(540,g.st.xp+60);saveHeroProgress();status('영웅 경험치 +60! 지금 Lv.'+g.level());return true}catch{return false}},currency:'gold',price:500,name:'영웅 수련서',art:kitIcon('chefhat'),detail:'지금 출전 중인 영웅의 경험치 +60(1레벨만큼). 레벨이 오르면 기술 포인트를 받아요.'},
-   {id:'x-tokens10',section:'money',grant:()=>addTokens(10),currency:'gold',price:600,name:'뽑기 토큰 10개',art:kitIcon('ticket'),detail:'골드로 요리몬 뽑기 토큰을 사요. 10개면 기본 팩 2회 뽑기를 할 수 있어요.'},
+   {id:'x-tokens10',section:'money',grant:()=>addTokens(10),currency:'gold',price:600,name:'뽑기 토큰 10개',art:kitIcon('ticket'),detail:'상점 뽑기에 쓰는 뽑기 토큰 10개'},
    {id:'x-mileage30',section:'money',grant:()=>addMileage(30),currency:'gold',price:900,name:'마일리지 30',art:kitIcon('medal-purple'),detail:'원하는 요리몬과 바꿀 수 있는 마일리지를 골드로 사요.'},
    {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:kitIcon('coin'),detail:'골드 3,000을 바로 받아요.'},
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:kitIcon('chest'),detail:'골드 20,000을 바로 받아요.',hot:true},
-   {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'뽑기 토큰 30개',art:kitIcon('ticket'),detail:'요리몬 뽑기 토큰 30개. 기본 팩 6회 뽑기를 바로 할 수 있어요.'},
+   {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'뽑기 토큰 30개',art:kitIcon('ticket'),detail:'상점 뽑기에 쓰는 뽑기 토큰 30개'},
    {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('UR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(cardUnitName(r.id)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('cards'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +35%)으로 올려 줘요.'},
    {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:120,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3.',hot:true},
    {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 뽑기 토큰 20 + 비상 냄비 2.'}
@@ -127,7 +127,7 @@
     if(Array.isArray(saved))for(const id of saved)if(known.has(id))wishes.add(id);
   }catch{}
   const browsing=()=>category.value!=='all'||!!search.value.trim()||wishesOnly;
-  function filter(){if(pending)return;endPreview();renderShop();status('골드 또는 다이아 탭을 누르면 검색 조건이 초기화돼요.')}
+  function filter(){if(pending)return;endPreview();renderShop();status('검색을 닫으면 조건이 초기화돼요.')}
   search.oninput=category.onchange=filter;
   wishesButton.onclick=()=>{if(pending)return;wishesOnly=!wishesOnly;filter()};
   const detail=document.createElement('dialog');
@@ -307,13 +307,13 @@
   el('buySheet').addEventListener('cancel',()=>{pending=null});
   el('cancelBuy').onclick=cancelPurchase;
   el('store').addEventListener('close',()=>{if(!el('store').open){endPreview();cancelPurchase();if(detail.open)detail.close();if(demo.open)demo.close()}});
-  el('shopOpen').onclick=()=>{if(el('store').open)return;cancelPurchase();renderShop();status('골드는 전투·미션으로 모아요 · 가방에서 자동 사용을 바꿔요.');el('store').showModal()};
+  el('shopOpen').onclick=()=>{if(el('store').open)return;cancelPurchase();section='featured';renderShop();status('골드는 전투·미션으로 모아요 · 가방에서 자동 사용을 바꿔요.');el('store').showModal()};
   for(const key of ['gold','cash'])el(key+'Tab').onclick=()=>{if(pending)return;endPreview();search.value='';category.value='all';wishesOnly=false;tab=key;renderShop();status('같은 종류의 외형은 하나만 장착됩니다.')};
   el('topUp').onclick=()=>{if(!el('store').open||pending)return;credits[tab]+=500;renderShop();status(money(500,tab)+' 무료 지급 완료.')};
 
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
-  const SECTIONS=[['featured','추천'],['bundle','패키지'],['money','재화'],['utility','아이템'],['skin','스킨'],['free','무료'],['pass','패스']];
+  const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['money','재화'],['utility','아이템'],['skin','스킨'],['free','무료'],['pass','패스']];
   const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','i-formation','t-wok','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
@@ -371,13 +371,30 @@
   for(const n of [store.querySelector(':scope>small'),store.querySelector('.balances'),store.querySelector('.shopTabs'),el('wearing'),filters,el('topUp')])if(n)n.hidden=true;
   const body=document.createElement('div');body.className='stdBody';
   const nav=document.createElement('nav');nav.className='stdTabs';nav.setAttribute('aria-label','상점 분류');
-  for(const [key,name] of SECTIONS){const b=document.createElement('button');b.type='button';b.dataset.section=key;b.textContent=name;b.onclick=()=>{if(pending)return;endPreview();if(key==='pass')return window.openPass();section=key;renderShop();el('shelf').scrollTop=0};nav.append(b)}
+  function switchSection(key){
+    if(pending)return;
+    endPreview();
+    if(key==='pass')return window.openPass();
+    if(key==='draw'||section==='draw'){
+      filters.hidden=true;search.value='';category.value='all';wishesOnly=false;
+    }
+    section=key;renderShop();el('shelf').scrollTop=0;
+  }
+  for(const [key,name] of SECTIONS){
+    const b=document.createElement('button');b.type='button';b.dataset.section=key;b.textContent=name;
+    b.onclick=()=>switchSection(key);nav.append(b);
+  }
+  window.openPackShop=()=>{
+    if(pending)return;
+    if(!store.open)el('shopOpen').click();
+    switchSection('draw');
+  };
   el('shelf').before(body);body.append(nav,el('shelf'));
   const sides=document.createElement('div');sides.className='stdSides';sides.setAttribute('role','group');sides.setAttribute('aria-label','상점 종류');
   for(const [k,n,sub] of [['gold','골드 상점',''],['cash','다이아 상점','']]){const b=document.createElement('button');b.type='button';b.dataset.side=k;b.innerHTML='<b>'+n+'</b>';b.onclick=()=>{if(pending)return;endPreview();side=k;section='featured';renderShop();el('shelf').scrollTop=0};sides.append(b)}
   body.before(sides);sides.hidden=true;
   head.after(filters);
-  store.addEventListener('close',()=>{if(!store.open){filters.hidden=true;search.value='';category.value='all';wishesOnly=false}});
+  store.addEventListener('close',()=>{if(!store.open){window.packShelfView?.detach();filters.hidden=true;search.value='';category.value='all';wishesOnly=false}});
   el('shopStatus').classList.add('stdNote');
   function sectionOf(item){
     if(item.section)return {charge:'money',item:'utility'}[item.section]||item.section;
@@ -592,6 +609,12 @@
     for(const b of sides.children)b.setAttribute('aria-pressed',String(b.dataset.side===side));store.dataset.side=side;
     for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.section===section));
     const shelf=el('shelf');shelf.replaceChildren();
+    store.dataset.shopView=section;
+    if(section==='draw'){
+      window.packShelfView.mount(body);
+      return;
+    }
+    window.packShelfView?.detach();
     const all=allNow();
     const q=search.value.trim().toLocaleLowerCase();
     let list=section==='featured'?HOT.map(id=>all.find(x=>x.id===id)).filter(Boolean):all.filter(x=>sectionOf(x)===section);

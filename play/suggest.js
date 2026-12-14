@@ -72,20 +72,20 @@ function getAdvice(s,api){
  const boss=live.some(e=>e.type==='boss'),shell=live.some(e=>e.type==='boss'&&s.time<e.shellUntil),armor=live.some(e=>e.type==='armor'),fast=live.filter(e=>e.type==='fast').length;
  const pairs=api.pairs(s),candidates=[];
  const add=(key,priority,text,why)=>candidates.push({key,priority,text,why});
- if(shell&&!role("방깎"))add("shell",96,"보스가 갑옷을 입었어요. 방어 무시 공격을 찾아보세요.","보스 갑옷");
- if(boss&&!role("보스"))add("boss",90,"보스가 등장했어요. 보스를 우선 공격하는 요리몬도 좋은 선택이에요.","보스 등장");
- if(armor&&!role("방깎"))add("armor",80,"방어형 적이 보여요. 방어를 무시하는 공격이 도움이 돼요.","방어형 적");
- if(live.length>=4&&!role("광역"))add("area",78,"적이 몰리면 여러 대상을 때리는 광역 요리몬을 섞어보세요.","군중 증가");
- if(fast>=2&&!role("속사"))add("rapid",73,"빠른 적이 늘었어요. 연사형은 공격 기회를 자주 얻어요.","속도형 적");
- if(live.length>=5&&!role("감속"))add("slow",62,"감속 요리몬으로 적의 이동을 늦춰보세요. 감속 자체가 처치를 대신하진 않아요.","감속 역할 없음");
- if(kind==="kill"&&s.coins<api.rollCost(s)&&!role("경제")&&n>0)add("income",70,"코인이 부족해요. 처치 보상과 코인 수급형을 활용해보세요.","코인 부족");
- if(kind==="fixed"&&s.draws>=2)add("fixed",70,"이번 웨이브의 장보기를 다 썼어요. 다음 웨이브에 다시 공급돼요.","단계 공급 한도");
- if(hand.length&&[...groups.values()].some(v=>v>=2)&&s.hold.length===0&&api.canReroll(s)&&s.coins>=api.rerollCost(s))add("hold",67,"같은 재료를 남겨두고 다시 받으면 더 높은 족보에 도전할 수 있어요. 비용도 확인하세요.","반복 재료 존재");
- if(s.joker==="gold"&&hand.length)add("gold",65,"황금 조커는 다음 요리의 족보 보너스를 두 배로 만들어요. 좋은 패에 쓰면 효과가 커요.","황금 조커 보유");
- if(s.joker==="wild"&&hand.length)add("wild",69,"만능 재료는 한 칸을 원하는 재료로 바꿀 수 있어요. 목표 요리나 족보를 노려보세요.","만능 재료 보유");
- if(pairs.length&&n<=8&&n>1)add("keep",56,"빈칸이 넉넉해요. 지금 합치지 않고 여러 요리몬을 유지하는 것도 전략이에요.","전장 여유");
- if(n>0&&new Set(board.map(u=>api.dish(u.id).role)).size<=2&&n>=5)add("mix",45,"공격 방식이 비슷한 요리몬이 많아요. 다른 역할을 한 마리 섞어보세요.","역할 집중");
- if(!s.cooks)add("start",60,"먼저 재료를 받아 요리몬을 한 마리 만들어보세요.","첫 조리 전");
+ if(shell&&!role("방깎"))add("shell",96,"보스 갑옷에는 방어 무시 공격이 좋아요.","보스 갑옷");
+ if(boss&&!role("보스"))add("boss",90,"보스를 먼저 공격하는 요리몬을 써 봐요.","보스 등장");
+ if(armor&&!role("방깎"))add("armor",80,"방어형 적에게는 방어 무시 공격이 좋아요.","방어형 적");
+ if(live.length>=4&&!role("광역"))add("area",78,"몰려오는 적은 광역 공격으로 막아요.","군중 증가");
+ if(fast>=2&&!role("속사"))add("rapid",73,"빠른 적은 연사로 막아요.","속도형 적");
+ if(live.length>=5&&!role("감속"))add("slow",62,"감속으로 적을 늦춰요.","감속 역할 없음");
+ if(kind==="kill"&&s.coins<api.rollCost(s)&&!role("경제")&&n>0)add("income",70,"적을 잡아 골드를 모아요.","코인 부족");
+ if(kind==="fixed"&&s.draws>=2+(s.extraDraw||0))add("fixed",70,"이번 패 한도를 다 썼어요.","단계 공급 한도");
+ if(!globalThis.stdTurn?.locked?.(s,3)&&hand.length&&[...groups.values()].some(v=>v>=2)&&s.hold.length===0&&api.canReroll(s)&&s.coins>=api.rerollCost(s))add("hold",67,"남길 재료를 고정하고 다시 돌려요.","반복 재료 존재");
+ if(s.joker==="gold"&&hand.length)add("gold",65,"다음 소환의 족보 보너스가 두 배예요.","황금 조커 보유");
+ if(s.joker==="wild"&&hand.length)add("wild",69,"만능 재료로 한 칸을 바꿔요.","만능 재료 보유");
+ if(pairs.length&&n<=8&&n>1)add("keep",56,"남길 요리몬은 상세 정보에서 합성을 잠가요.","전장 여유");
+ if(n>0&&new Set(board.map(u=>api.dish(u.id).role)).size<=2&&n>=5)add("mix",45,"공격 방식이 다른 요리몬을 섞어 봐요.","역할 집중");
+ if(!s.cooks)add("start",60,"첫 패로 요리몬을 소환해요.","첫 조리 전");
  return candidates.sort((a,b)=>b.priority-a.priority||a.key.localeCompare(b.key));
 }
 function nextHint(s,tracker,api){
