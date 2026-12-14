@@ -246,12 +246,14 @@
    if(isAI||!ok(s)||s.status!=='live'||!s.enemies.length||!ready())return r;
    for(let i=0;i<s.board.length;i++){
     const u=s.board[i];if(!u)continue;
-    if(u.cd>LEAD){armed.set(u,true);continue}
+    const profile=dish(u.id).profile;
+    const lead=profile?Math.min(profile.interval*.6,105/profile.velocity):LEAD;
+    if(u.cd>lead){armed.set(u,true);continue}
     if(!(u.cd>0)||!armed.get(u))continue;
     if(typeof strategyFrozen==='function'&&strategyFrozen(s,u))continue;
     const t=pickTarget(s,i,u);if(!t)continue;
     armed.set(u,false);last.set(u,performance.now());
-    shoot(i,u,t,Math.max(60,u.cd*1000/sp()));
+    shoot(i,u,t,Math.max(30,u.cd*1000/sp()));
    }
   }catch(e){console.warn('battlefx',e)}
   return r;
