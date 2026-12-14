@@ -231,11 +231,10 @@ globalThis.motionBank=(()=>{
     const prep=body&&u.cd>0&&u.cd<=body.hitFrame/body.fps&&!strategyFrozen(s,u);
     let target=null;
     if(prep){
-     const [x,y]=unitCenter(i),r2=unitRange(u)**2+1e-8,boss=dish(u.id).role==='보스';
+     const reach=rangeBox(i,unitRange(u)),boss=dish(u.id).role==='보스';
      for(const e of s.enemies){
       if(e.hp<=0)continue;
-      const [ex,ey]=pos(e.d);
-      if(cellDistanceSq(x-ex,y-ey)>r2)continue;
+      if(!reach.onPath(e.d))continue;
       if(!target||(boss&&(e.type==='boss')!==(target.type==='boss')?e.type==='boss':e.d>target.d))target=e;
      }
     }

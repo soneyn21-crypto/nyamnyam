@@ -94,7 +94,7 @@ def check(browser, url, w, h, drag, first, second, expected):
     advance(11, marked)
     assert p.evaluate("""() => {
         const u=player.board[selected], target=grids.indexOf(document.querySelector('#grid [data-practice-target]'));
-        return !!u&&!$('unitRangeLayer').hidden&&+$('unitRangeCircle').getAttribute('r')===unitRange(u)
+        return !!u&&!$('unitRangeLayer').hasAttribute('hidden')&&+$('unitRangeLayer').dataset.reach===unitRange(u)&&+$('rangeArea').getAttribute('width')>0
           && target>=0&&!player.board[target]&&inUnitRange(target,u,{d:0});
     }""")
     target = p.evaluate("grids.indexOf(document.querySelector('#grid [data-practice-target]'))")

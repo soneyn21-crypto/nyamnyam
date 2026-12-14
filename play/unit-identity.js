@@ -281,16 +281,16 @@
  for(const id of ['ramen','cheeseRamen','kimchiRamen','kimchiCheeseRamen','eggRamen','scallionRamen','porkRamen','shrimpRamen','abaloneRamen','seaRamen','lobsterSeaRamen','clamNoodles','spicyNoodles','pasta','trufflePasta']){
   if(rows[id])rows[id]='spear '+rows[id].split(' ')[1];
  }
- const lengths={sword:1.5,twin:1.45,blunt:1.45,claw:1.4,charge:1.5,fist:1.4,
-  spear:2.5,breath:2.5,gust:2.4,frost:2.35,food:2.5,
-  bow:4,dart:3.5,cannon:3.6,magic:3.8,spirit:3.7};
+ const lengths={sword:1,twin:1,blunt:1,claw:1,charge:1,fist:1,
+  spear:2,breath:2,gust:2,frost:2,food:2,
+  bow:3,dart:3,cannon:3,magic:3,spirit:3};
  function form(id,grade){
   const [mid,final=mid]=(rows[id]||'food Y').split(' ')[0].split('/');
   if(grade<3&&id!=='hiddenTteok'&&!/^g[A-Z]/.test(id))return 'food';
   return grade>=6?final:mid;
  }
- const band=range=>range<=1.5?'단':range<=2.5?'중':'장';
- const factor=range=>range<=1.5?1.06:range<=2.5?1:.95;
+ const band=range=>['','단','중','장'][range];
+ const factor=range=>range===1?1.06:range===2?1:.95;
  const styles={
   noodle:[.29,.55,74,4,0,0,3,.06,1.55,480],
   roast:[1.08,1.54,62,0,0,0,1,.20,2.1,270],
@@ -358,7 +358,7 @@
   // target budget close to the old mean and limit the six-neighbour premium.
   if(r.highGrade){
    p.secondaryScale=extra?Math.min(1,.82/extra):1;
-   const focused=(p.range<=1.5?44.6:p.range>=3?43.55:44)+roll(4)*.05;
+   const focused=(p.range===1?44.6:p.range>=3?43.55:44)+roll(4)*.05;
    p.power=round(focused*p.interval/factor(p.range));
   }
   if(r.id.startsWith('raw')){p.crit=0;p.multiplier=1}
@@ -407,13 +407,23 @@
    for(const e of line.slice(0,p.pierce))deal(e,.6/p.pierce,origin,'pierce');
   }
  }
+ // The same glyphs are used on the board, cards and stat panels.
+ const symbols=[
+  '',
+  'M4 20 9 15M5 12l7 7M8 13 17 4l4-1-1 4-9 9',
+  'M4 20 16 8M13 7l8-4-4 8-4-4ZM6 15l3 3',
+  'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8M17 4h3v3'
+ ];
+ const badges=symbols.map((path,n)=>n?
+  '<svg class="rangeToken" data-reach="'+n+'" viewBox="0 0 24 24" role="img" aria-label="'+band(n)+'거리 '+n+'칸"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>':'');
+ const badge=n=>badges[n];
  function bars(r,u){
-  if(!r.profile||r.highGrade)return '';
+  if(!r.profile)return '';
   const p=r.profile,period=u?unitInterval(r,player,u):p.interval;
-  const reach=u?unitRange(u):p.range;
-  const values=[['◷','공속',round(1/period),4],['✦','1타',round((u?attackPower(u):p.power)/p.hits),90*(u?unitGradeFactor(u.grade):1)],['↝','연쇄',p.chain,6],['◎','광역',Math.round(p.radius*100),20],['⌖',band(reach)+'거리',reach,4]];
+  const reach=u?unitRange(u):r.highGrade>=6?p.finalRange:p.range;
+  const values=[['◷','공속',round(1/period),4],['✦','1타',round((u?attackPower(u):p.power)/p.hits),90*(u?unitGradeFactor(u.grade):1)],['↝','연쇄',p.chain,6],['◎','광역',Math.round(p.radius*100),20],[badge(reach),band(reach)+'거리',reach,3]];
   return '<div class="identityMeters">'+values.map(([icon,label,x,max])=>
    '<span title="'+label+' '+x+'"><b>'+icon+' '+label+'</b><i style="--fill:'+Math.min(100,x/max*100)+'%"></i>'+x+'</span>').join('')+'</div>';
  }
- globalThis.unitIdentity={attach,spread,bars,form,rows:Object.freeze(rows),lengths:Object.freeze(lengths),band,factor};
+ globalThis.unitIdentity={attach,spread,bars,badge,form,rows:Object.freeze(rows),lengths:Object.freeze(lengths),band,factor};
 })();

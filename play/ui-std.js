@@ -146,7 +146,7 @@
   window.stdUnitChips = (r, u) => {
     try {
       const chips = [ROLE_CHIP[r.role] || r.role];
-      try { chips.push('⌖ '+rangeClass(u)); } catch {}
+      try { chips.push(unitIdentity.badge(unitRange(u))+' '+rangeClass(u)); } catch {}
       try { const t = unitInterval(r, player, u); chips.push(t <= .55 ? '공격 매우 빠름' : t <= .75 ? '공격 빠름' : t >= 1.05 ? '공격 느림' : '공격 보통'); } catch {}
       const path = [];
       if(u.grade<9)path.push('같은 ★' + u.grade + ' 두 마리 → <b>★' + (u.grade + 1) + '</b>');

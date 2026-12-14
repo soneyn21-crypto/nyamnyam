@@ -31,11 +31,10 @@
  function coverage(slot,reach){
   const key=slot+':'+reach;
   if(geometry.has(key))return geometry.get(key);
-  const [x,y]=unitCenter(slot);
+  const box=rangeBox(slot,reach);
   let hits=0;
   for(let k=0;k<96;k++){
-   const [a,b]=pos(k/96);
-   if(cellDistanceSq(x-a,y-b)<=reach*reach)hits++;
+   if(box.onPath(k/96))hits++;
   }
   geometry.set(key,hits);
   return hits;
