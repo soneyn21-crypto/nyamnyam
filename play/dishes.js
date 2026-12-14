@@ -278,8 +278,10 @@ function showContacts(field,hits,prefs={}){
   if(q.recipeCue&&!q.chefCue){el.classList.add('recipeSkillContact');el.dataset.recipeCue=q.recipeCue;el.dataset.recipeBoss=q.enemy.type==='boss'?'1':'0';}
   if(['loki','midas','chronos','pandora','anansi'].includes(q.chefCue)){el.classList.add('strategyContact');el.dataset.heroCue=q.chefCue;}
   el.setAttribute('aria-hidden','true');
-  el.style.left=q.x+'%';
-  el.style.top=q.y+'%';
+  const xy=globalThis.enemyPaintPoint?.(q.enemy);
+  el.style.left=xy?xy[0]+'px':q.x+'%';
+  el.style.top=xy?xy[1]+'px':q.y+'%';
+  if(xy){el.style.maxWidth=el.style.maxHeight=xy[2]*1.4+'px'}
   // Reuse the painted effect frames only for confirmed elemental hits.
   // A hero cue owns the contact if multiple attacks land on the same target.
   const element=q.chefCue||(q.recipeCue==='burn'?'fire':q.recipeCue==='zone'?'ice':null);
@@ -301,33 +303,73 @@ function showContacts(field,hits,prefs={}){
 
 // Display HP actually lost, capped at remaining life. Within one rendered
 // frame, repeated hits on the same target are already summed by queueHit.
+// An optional skin supplies one decoded image per glyph. Korean units and
+// punctuation without sprites continue to use Kitchen.
+const damageGlyphs=new Map();
+globalThis.damageSkins={
+ register(id,images){damageGlyphs.set(id,images)},
+ current(){return damageGlyphs.get(document.body.dataset.dmgSkin)||damageGlyphs.get(document.body.dataset.damageStyle)}
+};
+function damageRow(row,boss){
+ const el=document.createElement('span'),skin=damageSkins.current();
+ el.className='damageRow'+(row.critical?' crit':'')+(boss?' bossHit':'');
+ if(row.critical){
+  const badge=document.createElement('small');
+  badge.textContent='★치명';el.append(badge);
+ }
+ const text=fmtDmg(row.loss);
+ if(!skin)el.append(text);
+ else for(const ch of text){
+  const glyph=skin[ch];
+  if(glyph?.naturalWidth){const img=glyph.cloneNode();img.alt=ch;el.append(img)}
+  else el.append(ch);
+ }
+ return el;
+}
 function showDamage(field,hits){
  if(typeof crowdSize!=='undefined'&&crowdSize&&speed===3&&!stillEnemies?.matches){
-  crowdDamage(hits);
-  return;
+  crowdDamage(hits);return;
  }
- const priority=q=>q.enemy.type==='boss'?3:q.cadence==='heavy'?2:q.origin?0:1;
+ const priority=q=>q.critical?4:q.enemy.type==='boss'?3:q.cadence==='heavy'?2:q.origin?0:1;
  for(const q of hits.slice().sort((a,b)=>priority(b)-priority(a)||b.loss-a.loss)){
   if(!(q.loss>0))continue;
-  const id=q.enemy.uid,x=Math.min(90,Math.max(10,q.x)),y=q.y<20?q.y+13:q.y-10;
+  const id=q.enemy.uid,old=damageLabels.get(id),boss=q.enemy.type==='boss';
+  const p=globalThis.enemyPaintPoint?.(q.enemy);
+  const x=p&&laneWidth?p[0]*100/laneWidth:q.x,y=p&&laneHeight?p[1]*100/laneHeight:q.y;
+  const rows=(q.lines?.length?q.lines:[q]).slice(-4);
+  const recent=old?.enemy===q.enemy&&performance.now()-old.at<220?old.rows:[];
   releaseDamage(id);
   const overlaps=Array.from(damageLabels).filter(([,n])=>Math.abs(n.x-x)<17&&Math.abs(n.y-y)<16);
   if(overlaps.some(([,n])=>n.priority>=priority(q)))continue;
-  for(const [k,n] of overlaps){releaseDamage(k)}
+  for(const [k] of overlaps)releaseDamage(k);
   if(damageLabels.size>=4){
    const [k,n]=Array.from(damageLabels).sort((a,b)=>a[1].priority-b[1].priority)[0];
    if(n.priority>=priority(q))continue;
    releaseDamage(k);
   }
   const el=damagePool.pop()||document.createElement('span');
-  el.style.scale=String(.8+impactMix.dmgnum*.002);
-  el.style.animationDuration=Math.round(impactMix.numberMs*(priority(q)>=2?.5:.375))+"ms";
+  const duration=q.critical?560:420;
+  const offset=(p?.[2]||32)*.5+14;
+  const edge=p?Math.min(p[0],laneWidth-p[0]):Infinity;
+  const stack=[...recent,...rows].slice(-4);
   el.className='hitLoss'+(q.jokerBonus?' jokerBonus':'')+(priority(q)>=2?' emph':'');
-  el.setAttribute('aria-hidden','true');
-  el.style.left=x+'%';el.style.top=y+'%';
-  el.textContent=fmtDmg(q.loss);
-  const timer=setTimeout(()=>releaseDamage(id),parseInt(el.style.animationDuration,10)+20);
-  damageLabels.set(id,{el,x,y,priority:priority(q),timer});
-  field.append(el);
+  el.setAttribute('aria-hidden','true');el.dataset.target=id;
+  el.style.cssText='animation:none;left:0;top:0;z-index:12;transform:translate(-50%,-100%);white-space:nowrap';
+  if(p)el.style.translate=p[0]+'px '+(p[1]-offset)+'px';
+  else{el.style.left=x+'%';el.style.top='calc('+y+'% - '+offset+'px)'}
+  el.replaceChildren(...stack.map(row=>damageRow(row,boss)));
+  const timer=setTimeout(()=>releaseDamage(id),duration);
+  damageLabels.set(id,{el,x,y,priority:priority(q),timer,enemy:q.enemy,offset,rows:stack,at:performance.now()});
+  ($('enemies')||field).append(el);
+  if(edge<86){
+   // Keep the anchor exactly above the target and fit the widest hit to the lane.
+   const fit=Math.min(1,Math.max(1,edge-3)*2/(el.offsetWidth*(q.critical?1.22:1.05)));
+   el.style.transform='translate(-50%,-100%) scaleX('+fit+')';
+  }
+  if(!stillEnemies?.matches)for(const line of el.children){
+   const peak=line.classList.contains('crit')?1.22:1.05;
+   line.animate([{transform:'scale(.8)'},{offset:.17,transform:'translateY(-3px) scale('+peak+')'},
+    {offset:.4,transform:'translateY(-6px)'},{transform:'translateY(-19px)'}],{duration,fill:'forwards'});
+  }
  }
 }

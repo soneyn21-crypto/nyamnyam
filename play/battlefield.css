@@ -498,3 +498,8 @@ body .wrap .layout .panel #field #contextGuide{z-index:1;bottom:1px}
 
 /* 2026-12-13: 빔 대신 던지는 재료 조각(pieces/ingredients 아틀라스 재사용, 코드 도형 아님). */
 #field .foodShot{position:absolute;z-index:6;pointer-events:none;width:clamp(20px,6dvh,34px);aspect-ratio:1;transform:translate(-50%,-50%);background-repeat:no-repeat;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 2px #0007)}
+#field .damageRow{display:block;text-align:center;font:900 clamp(14px,3.7dvh,21px)/1.16 Kitchen,sans-serif;color:inherit;-webkit-text-stroke:3px #542213;paint-order:stroke fill;letter-spacing:.15px;text-shadow:0 2px 0 #491419}
+#field .damageRow.crit{font-size:clamp(18px,4.8dvh,26px);color:#ffaf36;-webkit-text-stroke:4px #a21e0b;text-shadow:0 3px 0 #701409}
+#field .damageRow.crit small{font:900 .65em Kitchen,sans-serif;color:#fff397;margin-right:3px;-webkit-text-stroke:3px #a21e0b}
+#field .damageRow.bossHit{zoom:1.12}
+#field .damageRow img{height:1em;vertical-align:middle}

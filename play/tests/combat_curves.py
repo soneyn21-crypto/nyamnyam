@@ -22,6 +22,7 @@ SETUP = """async()=>{
  #motionQA label{display:block;position:absolute;bottom:9px;left:0;width:100%;color:#e5f7ff;font:700 14px system-ui}
  #motionQA .food,#motionQA .qaEnemy{display:block;position:absolute;top:11px;left:50%;margin-left:-44px;width:88px;height:88px}
  #motionQA .food .piece,#motionQA .qaEnemy>.piece{display:block!important;width:100%!important;height:100%!important;position:relative;scale:1;animation:none!important}
+ #motionQA .food{width:61px;height:61px;top:24px;left:36%;margin-left:-30px}
  #motionQA .qaEnemy>.piece{background:center bottom/contain no-repeat}
  #motionQA time{color:#90dcdf;font:600 14px monospace}
  </style><header>01　WEAPON MOTION <time></time></header><section></section><header>02　ENEMY GAIT <time>915 × 412　/　100 ms</time></header><section></section>`;

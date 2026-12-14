@@ -131,7 +131,7 @@
     active.values().next().value.stop();
    }
    last.set(tag,t);
-   const overrideKey={legend:'cutinLegend',critical:'impact',jackpot:'impactLegend',boss:'boss',cutin:'cutin'}[kind];
+   const overrideKey={legend:'cutinLegend',jackpot:'impactLegend',boss:'boss',cutin:'cutin'}[kind];
    const override=overrideKey&&window.stdAssets?.sfx?.[overrideKey];
    if(override){window.stdMusic?.duck(950,.29);ui(override,.78+Math.random()*.1,.97+Math.random()*.06);return}
    const battle=!major||kind==='boss'||kind==='death'||kind==='critical';
@@ -207,6 +207,7 @@
     const dark=kind==='boss'||kind==='death';
     (dark?[1,1.06,1.5]:[1,1.5,2,2.5]).forEach((ratio,i)=>
      layer(dark?'sawtooth':'triangle',root*ratio,root*ratio*(dark?.52:1),1.17,.13,i*.056));
+    if(kind==='critical'){layer('metal',2200,360,.25,.45,.008);boom(86,.24,.32,.018);return}
     if(battle){layer('metal',1850,560,.14,.24,.03);return}
     if(grade>=6)ring(880,660,.88,.08,.24);
     if(grade>=8){boom(174,.75,.32,.23);ring(1320,990,.91,.07,.32)}
@@ -265,6 +266,7 @@
  function contacts(hits){
   try{
    if(!audioAllowed()||!hits.length)return;
+   if(hits.some(q=>q.critical))play('critical',6,{},'',true);
    const byUnit=new Map();
    for(const q of hits){
     if(!q.dishId)continue;

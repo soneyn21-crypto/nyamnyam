@@ -323,6 +323,7 @@ globalThis.motionBank=(()=>{
    windups.set(i,{anim,sprite,u,choice});
   }
  }
+ const contactByCell=new WeakMap();
  function attack(cell,sprite,dx,dy,id,grade){
   if(globalThis.summonCine?.hasPose(id,grade)||get(id)?.body||!visible)return;
   const i=grids.indexOf(cell),w=windups.get(i);
@@ -331,7 +332,9 @@ globalThis.motionBank=(()=>{
   w?.anim.cancel();windups.delete(i);
   const {c,type,combo}=choice;
   combo.index++;
-  const lite=simple(),hold=impactPrefs.hold?Math.min(65,impactMix.hitstop):0;
+  const critical=contactByCell.get(cell)?.critical;
+  contactByCell.delete(cell);
+  const lite=simple(),hold=impactPrefs.hold?(critical?110:Math.min(65,impactMix.hitstop)):0;
   const tail=c.keys.slice(c.hitFrame),ms=Math.min(310,1000*(tail.length-1)/c.fps)/speed;
   const duration=ms+hold;
   const frames=[];
@@ -344,47 +347,47 @@ globalThis.motionBank=(()=>{
   if(!lite&&enhancedFeedback())weaponFx(sprite,choice,dx,dy,anim,duration);
   return anim;
  }
+ // Local +X always points at the target. The aperture starts at the rim
+ // of the body and only exposes the outward half of the sweep.
  function weaponFx(sprite,{type,c,i},dx,dy,anim,duration){
   props(sprite,{type,i},dx,dy,anim,c.keys.slice(c.hitFrame),duration,false);
-  const layer=document.createElement('span'),angle=Math.atan2(dy,dx)*180/Math.PI;
-  layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible';
+  const layer=document.createElement('span'),angle=Math.atan2(dy,dx);
+  const box=sprite.getBoundingClientRect(),host=sprite.parentElement.getBoundingClientRect();
+  const size=Math.max(box.width,box.height)||42;
+  const left=box.left+box.width/2-host.left,top=box.top+box.height/2-host.top;
+  layer.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+left+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;translate:-50% -50%;transform:rotate('+angle+'rad)';
   sprite.after(layer);
   const ghost=sprite.cloneNode(false);
   ghost.className='';ghost.removeAttribute('data-evo-species');
-  ghost.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;opacity:.27';
+  ghost.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;opacity:.22;transform:rotate('+(-angle)+'rad) scaleX('+(dx<0?-1:1)+')';
   layer.append(ghost);
-  ghost.animate([{transform:'scaleX('+(dx<0?-1:1)+')'},{transform:'translate('+(-Math.sign(dx)*18)+'%,0) scale(0)'}],{duration,fill:'forwards'});
-  const line=type==='spear'||type==='sword'&&i===2;
-  const ring=type==='magic'||type==='blunt';
+  ghost.animate([{transform:'translateX(-9%) rotate('+(-angle)+'rad)'},{transform:'translateX(-25%) rotate('+(-angle)+'rad) scale(0)'}],{duration,fill:'forwards'});
+  const mask=document.createElement('span');
+  mask.dataset.sweep=type;
+  mask.style.cssText='position:absolute;left:100%;top:-4%;width:54%;height:108%;overflow:hidden;clip-path:ellipse(100% 50% at 0 50%)';
+  layer.append(mask);
+  const tail=c.keys.slice(c.releaseFrame),line=type==='spear'||type==='sword'&&i===2;
   const color=({twin:'#70fff4',sword:'#ffdc63',spear:'#95eaff',magic:'#cb8cff',blunt:'#ffad49',bow:'#ffe984'})[type];
-  const tail=c.keys.slice(c.releaseFrame);
   for(let j=0;j<(type==='twin'?2:1);j++){
-   const el=document.createElement('span');
-   const direction=(i===1?-1:1)*(j?-1:1);
-   const base=type==='blunt'?0:angle;
-   const css=ring?'border:3px double white;box-shadow:0 0 5px '+color+',inset 0 0 5px '+color+';border-radius:50%':
+   const el=document.createElement('span'),direction=(i===1?-1:1)*(j?-1:1);
+   const css=type==='magic'?'border:3px double white;background:repeating-conic-gradient(#fff7 0deg 4deg,transparent 4deg 30deg),radial-gradient(transparent 45%,#efc8ff 46% 49%,transparent 50%)':
     type==='bow'?'background:radial-gradient(white 15%,#ffe891 40%,#fc8212 70%);clip-path:polygon(0 48%,35% 39%,25% 4%,55% 37%,100% 50%,55% 60%,25% 96%,35% 60%)':
     line?'background:linear-gradient(90deg,transparent,white 55%,'+color+');clip-path:polygon(0 47%,65% 44%,100% 50%,65% 56%,0 53%)':
-    'border-radius:50%;border-top:4px solid white;box-shadow:0 -3px 3px '+color+';clip-path:inset(-12% -8% 52%)';
-   el.style.cssText='position:absolute;inset:0;'+css;
-   if(type==='magic'){
-    el.style.background='repeating-conic-gradient(#fff7 0deg 4deg,transparent 4deg 30deg),radial-gradient(transparent 45%,#efc8ff 46% 49%,transparent 50%)';
-   }
-   layer.append(el);
+    'border-right:4px solid white;box-shadow:inset -3px 0 3px '+color+',3px 0 3px '+color;
+   el.style.cssText='position:absolute;inset:5% 6%;border-radius:50%;'+css;
+   mask.append(el);
    el.animate(tail.map((k,n)=>{
     const t=n/(tail.length-1),arm=k[5]*direction;
-    const path=type==='blunt'?'translate(20%,45%) scale('+(1+t)+','+(.32-t*.15)+')':
-     type==='magic'?'translateX(56%) scale(.45,.82) rotate('+arm+'deg)':
-     line?'translateX('+(50+t*48)+'%) scaleX(1.25)':
-     type==='bow'?'translateX(56%) rotate('+arm*.14+'deg) scale(.52)':
-     type==='twin'&&i===2?'translateX(39%) rotate('+(direction*45+arm*.13)+'deg) translateY(36%) scale(1.4,.72)':
-     'translateX(29%) rotate('+(direction*56+arm*.42)+'deg) scale(1.18,.78)';
-    return {transform:'rotate('+base+'deg) '+path+' scale('+(1-t*t)+')'};
-   }),{duration,delay:j&&i!==2?duration*.19:0,fill:'both'});
+    const path=type==='blunt'?'scale(1,'+(.55+.4*t)+')':
+     type==='magic'?'scale(.94,.82) rotate('+arm+'deg)':
+     line?'scaleX(1.2)':type==='bow'?'rotate('+arm*.14+'deg) scale(1,.66)':
+     'rotate('+(direction*(i===2?38:24)+arm*.35)+'deg) translateX(-12%)';
+    return {transform:path+' scale('+(1-t*t)+')'};
+   }),{duration,delay:j&&i!==2?duration*.16:0,fill:'both'});
   }
   if(type==='blunt'&&impactPrefs.camera)$('field').animate(tail.map(k=>({transform:'translateY('+k[3]*23+'px)'})),{duration});
   anim.addEventListener('finish',()=>layer.remove());
   anim.addEventListener('cancel',()=>layer.remove());
  }
- return {ready,get,clear,sync,summon,curves,curvesReady,attack,family,get visible(){return visible}};
+ return {ready,get,clear,sync,summon,curves,curvesReady,attack,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
 })();

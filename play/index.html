@@ -2024,6 +2024,26 @@ function dealDamage(target,amount,cap=Infinity){
  target.hp-=loss;
  return loss;
 }
+// A replayable independent roll. Do not advance draw, offer or reward streams.
+function critChance(s,u,r=dish(u.id)){
+ const role=r.role==='보스'?.04:r.role==='속사'?.025:r.role==='화력'?.02:0;
+ const joker=!!u.jokerBonus||u.cheer>1||s.joker==='gold';
+ return Math.min(.30,.05+.01*Math.max(0,u.grade-1)+role+(joker?.05:0));
+}
+function criticalStrike(s,u,r,i){
+ if(u.id.startsWith('raw'))return {critical:false,factor:1};
+ const chance=critChance(s,u,r),multiple=1.8;
+ // Replaying the same encounter and formation gives the same roll even
+ // when the shuffled ingredient deck or presentation settings change.
+ const stage=(s.stageNo||1)*31+(s.levelNo||1);
+ const tick=Math.round(s.time*1000)+(s.turnExtra||0)*36000;
+ let h=Math.imul(stage,0x27d4eb2d)^Math.imul(tick,0x9e3779b1)^Math.imul(i+1,0x85ebca6b);
+ for(let j=0;j<u.id.length;j++)h=Math.imul(h^u.id.charCodeAt(j),16777619);
+ h=Math.imul(h^(h>>>16),0x7feb352d);
+ h=Math.imul(h^(h>>>15),0x846ca68b);
+ const critical=((h^(h>>>16))>>>0)/4294967296<chance;
+ return {critical,factor:(critical?multiple:1)/(1+chance*(multiple-1))};
+}
 function unitStrikeDamage(s,u,r,target,power,scale=1){
  const armor=r.role==='방깎'?1:stageArmor(s,target);
  const boss=r.role!=='보스'?1:turnBattle(s)&&['armor','boss'].includes(target.type)?2.4:target.type==='boss'?1.65:1;
@@ -2551,8 +2571,10 @@ function queueHit(s,i,e,from=null,branch=null,loss=0,source=null){
  if(branch==='splash'&&s.shots.length>=12&&turnBattle(s))return;
  const [x,y]=pos(e.d);
  const old=s.shots.findIndex(q=>q.enemy.uid===e.uid);
+ const previous=s.shots[old],lines=previous?.lines?.slice(-3)||[];
+ if(loss>0)lines.push({loss});
  let priorCue=null,priorVisual=null,priorRecipeCue=null,priorRecipeVisual=null;if(old>=0){const prev=s.shots.splice(old,1)[0];loss+=prev.loss;priorCue=prev.chefCue||null;priorRecipeCue=prev.recipeCue||null;priorRecipeVisual=prev.recipeVisual||null;if(priorCue&&(source==='residual-burn'||source==='hero-passive'||i>=0))priorVisual={style:prev.style,cadence:prev.cadence}}
- const hit={i,x,y,loss,jokerBonus:!!s.board[i]?.jokerBonus,enemy:e,secondary:!!(source||from||branch),attacker:s.board[i]?.uid,dishId:s.board[i]?.id,origin:from?pos(from.d):null,...contactStyle(s.board[i],e,branch)};
+ const hit={i,x,y,loss,lines,critical:!!previous?.critical,jokerBonus:!!s.board[i]?.jokerBonus,enemy:e,secondary:!!(source||from||branch),attacker:s.board[i]?.uid,dishId:s.board[i]?.id,origin:from?pos(from.d):null,...contactStyle(s.board[i],e,branch)};
  if(priorCue)hit.chefCue=priorCue;if(priorVisual)Object.assign(hit,priorVisual);if(priorRecipeCue)hit.recipeCue=priorRecipeCue;if(priorRecipeVisual)hit.recipeVisual=priorRecipeVisual;hit.grade=s.board[i]?.grade||0;s.shots.push(hit);return hit;
 }
 // 08: Pose events belong to attackers, not to the target trace queue.
@@ -2641,6 +2663,7 @@ function syncPoses(s,motion){
   if(compact&&globalThis.motionBank?.get(p.id)?.body)continue;
   if(p.id.startsWith('raw')&&grids[i].querySelector('[data-motion="body"]'))continue;
   const role=dish(p.id).role;
+  globalThis.motionBank?.markContact?.(grids[i],p);
   const animation=p.released?null:guardians.some(g=>g.id===p.id)?
    (globalThis.summonCine?.strike(grids[i].querySelector('.food .guardianActor'),dx,dy,p.id,p.grade)||strikeGuardian(grids[i],dx<0)):
    (readyActors.has(p.id)?strikeRawActor(grids[i],p.id):(typeof strikeActor==='function'&&strikeActor(grids[i],dx,dy,role,p.id,s.board[i].grade))||strikeCook(grids[i],dx,dy,role));
@@ -2716,7 +2739,9 @@ let target=primary.reduce((a,b)=>{
  if(specialist&&(a.type==='boss')!==(b.type==='boss'))return b.type==='boss'?b:a;
  if(huntElite&&(a.type==='armor')!==(b.type==='armor'))return b.type==='armor'?b:a;
  return b.d>a.d?b:a;
-});let power=attackPower(u)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;let damage=unitStrikeDamage(s,u,r,target,power);const hpBefore=target.hp;lokiCredit(s,target,damage/(targetVulnerability(s,target)*strategyPowerFactor(s,u)));let hit;jokerStrike(s,u,target,damage);if(!isAI){hit=queueHit(s,i,target);queuePose(s,i,u,target)}else if(damage>0)queueRivalTrace(s,i,target);if(r.role==='광역')for(let e of targets.filter(e=>e!==target&&pathGap(e.d,target.d)<.11).slice(0,turnBattle(s)?11:3)){const before=e.hp;jokerStrike(s,u,e,unitStrikeDamage(s,u,r,e,power,.43));if(!isAI)queueHit(s,i,e,target,"splash",before-Math.max(0,e.hp));}// High-grade overkill can clear nearby escorts. Boss specialists keep their single target.
+});let power=attackPower(u)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;const roll=criticalStrike(s,u,r,i);
+let damage=unitStrikeDamage(s,u,r,target,power)*roll.factor;const hpBefore=target.hp;lokiCredit(s,target,damage/(targetVulnerability(s,target)*strategyPowerFactor(s,u)));let hit;jokerStrike(s,u,target,damage);if(!isAI){hit=queueHit(s,i,target);queuePose(s,i,u,target);
+ const pose=pendingPoses.get(s)?.get(i);if(pose)pose.critical=roll.critical;}else if(damage>0)queueRivalTrace(s,i,target);if(r.role==='광역')for(let e of targets.filter(e=>e!==target&&pathGap(e.d,target.d)<.11).slice(0,turnBattle(s)?11:3)){const before=e.hp;jokerStrike(s,u,e,unitStrikeDamage(s,u,r,e,power,.43));if(!isAI)queueHit(s,i,e,target,"splash",before-Math.max(0,e.hp));}// High-grade overkill can clear nearby escorts. Boss specialists keep their single target.
 if(turnBattle(s)&&r.role!=='광역'&&r.role!=='보스'&&target.hp<=0&&u.grade>=3){
  let spare=damage-hpBefore,left=Math.min(5,u.grade-2);
  for(const e of targets){
@@ -2726,7 +2751,12 @@ if(turnBattle(s)&&r.role!=='광역'&&r.role!=='보스'&&target.hp<=0&&u.grade>=3
   if(!isAI&&loss)queueHit(s,i,e,target,'splash',loss);
  }
 }
-if(r.role==='감속')applyUnitSlow(target,1.7);if(s.economy==='kill'&&!target.sent&&r.role==='경제'&&rewardRng(s)<.12)s.coins++;let fx=u.effects||[];if(fx.some(x=>x.tag==='감속'))applyUnitSlow(target,1.4);if(fx.some(x=>x.tag==='방깎'))dealDamage(target,damage*(1-stageArmor(s,target))*.5);if(RECIPE_LAB&&!tutorialActive){if(r.role==='방깎')applyArmorShred(s,target,.25);else if(fx.some(x=>x.tag==='방깎'))applyArmorShred(s,target,.10);}if(fx.some(x=>x.tag==='강타')&&target.type==='boss')dealDamage(target,damage*.18);if(fx.some(x=>x.tag==='수급')&&s.economy==='kill'&&!target.sent&&rewardRng(s)<.06)s.coins++;if(fx.some(x=>x.tag==='광역'||x.tag==='연쇄')){let other=targets.find(e=>e!==target&&e.hp>0);if(other){const before=other.hp;jokerStrike(s,u,other,unitStrikeDamage(s,u,r,other,power,.20));if(!isAI)queueHit(s,i,other,target,fx.some(x=>x.tag==="연쇄")?"chain":"splash",before-Math.max(0,other.hp));}}if(fx.some(x=>x.tag==='화상'||x.tag==='약화'||x.tag==='지원'))dealDamage(target,damage*.08);if(hit){const dealt=hpBefore-Math.max(0,target.hp);hit.loss+=dealt;u.directTotal=(u.directTotal||0)+dealt;if(u.directTotal>(s.directLeader?.damage||0))s.directLeader={id:u.id,grade:u.grade,damage:u.directTotal}}strategyLinkHit(s,u,target);extraSkill(s,i,u,target,damage,isAI,power);globalThis.stdTurn?.season(s,i,u,r,target,damage,targets);}
+if(r.role==='감속')applyUnitSlow(target,1.7);if(s.economy==='kill'&&!target.sent&&r.role==='경제'&&rewardRng(s)<.12)s.coins++;let fx=u.effects||[];if(fx.some(x=>x.tag==='감속'))applyUnitSlow(target,1.4);if(fx.some(x=>x.tag==='방깎'))dealDamage(target,damage*(1-stageArmor(s,target))*.5);if(RECIPE_LAB&&!tutorialActive){if(r.role==='방깎')applyArmorShred(s,target,.25);else if(fx.some(x=>x.tag==='방깎'))applyArmorShred(s,target,.10);}if(fx.some(x=>x.tag==='강타')&&target.type==='boss')dealDamage(target,damage*.18);if(fx.some(x=>x.tag==='수급')&&s.economy==='kill'&&!target.sent&&rewardRng(s)<.06)s.coins++;if(fx.some(x=>x.tag==='광역'||x.tag==='연쇄')){let other=targets.find(e=>e!==target&&e.hp>0);if(other){const before=other.hp;jokerStrike(s,u,other,unitStrikeDamage(s,u,r,other,power,.20));if(!isAI)queueHit(s,i,other,target,fx.some(x=>x.tag==="연쇄")?"chain":"splash",before-Math.max(0,other.hp));}}if(fx.some(x=>x.tag==='화상'||x.tag==='약화'||x.tag==='지원'))dealDamage(target,damage*.08);if(hit){const dealt=hpBefore-Math.max(0,target.hp);hit.loss+=dealt;
+ if(dealt>0){
+  hit.critical ||= roll.critical;
+  if(hit.lines)hit.lines.push({loss:dealt,critical:roll.critical});
+ }
+ u.directTotal=(u.directTotal||0)+dealt;if(u.directTotal>(s.directLeader?.damage||0))s.directLeader={id:u.id,grade:u.grade,damage:u.directTotal}}strategyLinkHit(s,u,target);extraSkill(s,i,u,target,damage,isAI,power);globalThis.stdTurn?.season(s,i,u,r,target,damage,targets);}
 let dead=s.enemies.filter(e=>e.hp<=0);s.enemies=s.enemies.filter(e=>e.hp>0);
 // DOM kills already have hitfeel's combo and death audio. Only fill in batched kills.
 if(dead.length&&turnBattle(s)){
@@ -3772,9 +3802,12 @@ function syncHits(s){
  const crowd=motion&&s.board.filter(Boolean).length>8&&flightLayer?.isConnected;
  showContacts(crowd?flightCanvas:svg.parentElement,hits,impactPrefs);
  // Confirmed heavy/boss contact only. Throttle audio and camera accent; never pause simulation.
- if(enhancedFeedback()&&motion&&now-lastImpactAt>=280&&hits.some(q=>q.cadence==='heavy'||q.enemy.type==='boss')){
+ if(enhancedFeedback()&&motion&&now-lastImpactAt>=280&&hits.some(q=>q.critical||q.cadence==='heavy'||q.enemy.type==='boss')){
   lastImpactAt=now;
-  if(impactPrefs.camera&&!(speed===3&&s.enemies.length>=60))eventAccent($('field'),[{translate:'0 0'},{offset:.23,translate:'1px 0'},{offset:.55,translate:'-1px 0'},{translate:'0 0'}],120);
+  if(impactPrefs.camera&&!(speed===3&&s.enemies.length>=60)){
+   const shake=hits.some(q=>q.critical)?2:1;
+   eventAccent($('field'),[{transform:'none'},{offset:.23,transform:'translateX('+shake+'px)'},{offset:.55,transform:'translateX(-'+shake+'px)'},{transform:'none'}],120);
+  }
   if(!globalThis.combatAudio&&typeof combatImpactSound==='function')combatImpactSound(hits.some(q=>q.enemy.type==='boss'));
  }
  if(!motion)for(const q of hits){
@@ -3848,17 +3881,22 @@ function paintRivalArena(s){
   let n=rivalRender.mobs.get(e);
   if(!n){const el=document.createElement('div');el.className='enemy'+(e.type==='boss'?' boss':'');el.dataset.enemyType=e.type;el.dataset.sent=String(!!e.sent);el.innerHTML=(typeof enemySprite==='function'?'<span class="piece raider"></span>':piece(enemyArt[e.type]))+'<div class="hp"><i></i></div>';$('rivalEnemies').append(el);n={el,hp:el.querySelector('i')};rivalRender.mobs.set(e,n)}
   const [x,y]=pos(e.d);n.el.style.left=x+'%';n.el.style.top=y+'%';if(typeof enemySprite==='function')enemySprite(n,e,s.time,s.stageNo);
-  if(n.value!==e.hp){n.value=e.hp;n.hp.style.width=Math.max(0,e.hp/e.max*100)+'%'}
+  if(e.hp<n.value){
+  n.el.classList.add('recentHit');clearTimeout(n.hpTimer);
+  n.hpTimer=setTimeout(()=>n.el.classList.remove('recentHit'),760);
+ }
+ if(n.value!==e.hp){n.value=e.hp;n.hp.style.width=Math.max(0,e.hp/e.max*100)+'%'}
  }
  paintRivalTraces(s);
 }
 
 function syncEnemies(list,contactsOnly=false){
  if(!contactsOnly)$('field').classList.toggle('fastCrowd',speed===3&&list.length>=60);
+ if(typeof updateBossGauge==='function')updateBossGauge(list.find(e=>e.type==='boss'&&e.hp>0));
  if(typeof batchEnemies==='function')list=batchEnemies(list);
  if(typeof prepareEnemyLane==="function")prepareEnemyLane(player.stageNo);
  const live=new Set(list);
- for(const [e,n] of mobNodes)if(!live.has(e)){n.flash?.cancel();n.el.remove();mobNodes.delete(e)}
+ for(const [e,n] of mobNodes)if(!live.has(e)){n.flash?.cancel();if(n.sprite)enemyBounds.unobserve(n.sprite);clearTimeout(n.hpTimer);n.el.remove();mobNodes.delete(e)}
  for(const e of list){
  let n=mobNodes.get(e);
  if(!n){
@@ -3873,6 +3911,10 @@ function syncEnemies(list,contactsOnly=false){
  n.el.classList.toggle('iced',e.iced>0);
  n.el.classList.toggle('burning',!!e.flames?.length);
  n.el.classList.toggle('lokiMarked',e.hp>0&&lokiMarkFactor(player,e)>1);n.el.classList.toggle('strategySlowed',e.hp>0&&strategySlowFactor(player,e)<1);
+ if(e.hp<n.value){
+  n.el.classList.add('recentHit');clearTimeout(n.hpTimer);
+  n.hpTimer=setTimeout(()=>n.el.classList.remove('recentHit'),760);
+ }
  if(n.value!==e.hp){n.value=e.hp;n.hp.style.width=Math.max(0,e.hp/e.max*100)+'%'}
  }
  if(!contactsOnly&&typeof paintEnemyMotion==='function')paintEnemyMotion(player,Math.min(1,acc*10));
@@ -4577,7 +4619,7 @@ $('inspect').onclick=()=>{
    <div class="unitSummary">
     ${stdUnitChips(r,u)}
     ${globalThis.stdTurn?.description(r)||''}
-    <details class=stdUnitMore><summary>자세한 수치</summary><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p><p>공격 간격: ${unitInterval(r,player,u).toFixed(2)}초 (현재 재료·영웅 효과 포함) · ${rangeClass(u)} · 사거리 ${unitRange(u)} / 전장 폭 100 (광역·연쇄 추가타는 사거리 밖에도 닿을 수 있어요)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${recipeBasePower(r)} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 요리몬 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p></details>
+    <details class=stdUnitMore><summary>자세한 수치</summary><p><b>${roleName(r.role)}</b> · ${trait(r,player)}</p>${u.id.startsWith('raw')?'':'<p>치명타 확률 '+Number((critChance(player,u)*100).toFixed(1))+'% · 치명 피해 ×1.8 · 평균 피해 기준으로 보정</p>'}<p>공격 간격: ${unitInterval(r,player,u).toFixed(2)}초 (현재 재료·영웅 효과 포함) · ${rangeClass(u)} · 사거리 ${unitRange(u)} / 전장 폭 100 (광역·연쇄 추가타는 사거리 밖에도 닿을 수 있어요)</p><p>재료 효과: ${(u.effects||[]).map(x=>tagName(x.tag)).join(', ')||'없음'} · 가치 보정 +${Math.round((u.quality||0)*100)}%</p><p>기본 공격 ${recipeBasePower(r)} · 족보·합성 보너스 +${Math.round(u.bonus*100)}% · 두 요리몬 계승 추가 +${Math.round((u.lineageBonus||0)*100)}%</p><p><b>${Math.abs(attackPower(u)-topSingleHit(player.board))<1e-8?'★ 전장 최고 · ':''}기본 단발 공격 ${attackPower(u).toFixed(1)}</b> (적 방어·역할 보정 전)</p></details>
    </div>
   </section>`,[['닫기',close,'wide']]);
  if(!canLock)return;

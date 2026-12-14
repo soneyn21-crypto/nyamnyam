@@ -1,1 +1,6 @@
 .enemy .piece.raider{background:url(enemy-sprites.webp) no-repeat;background-size:1500% 1800%}
+#field #enemies .enemy .hp{position:absolute;left:8%;top:-4px;margin:0;visibility:hidden}
+#field #enemies .enemy.recentHit:not(.boss) .hp{visibility:visible}
+#battleBossHP{position:absolute;top:2px;left:22%;width:56%;z-index:10;pointer-events:none;border-radius:12px;border:2px solid #ffe08b;background:#3c1626;box-shadow:0 2px 0 #401825;overflow:hidden;line-height:16px;text-align:center}
+#battleBossHP i{position:absolute;inset:0;background:linear-gradient(#ff9c5b,#e54138 50%,#bf2245);transform-origin:left}
+#battleBossHP strong{position:relative;color:#fff8da;font:900 13px/16px Kitchen,sans-serif;-webkit-text-stroke:2.5px #65191a;paint-order:stroke fill}
