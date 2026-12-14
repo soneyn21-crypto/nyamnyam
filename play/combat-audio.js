@@ -86,7 +86,7 @@
    weapon==='cannon'?(grade>=7?'cannon-1':'cannon-2'):weapons[weapon];
   const effect={zone:'ice-grand',burn:'fire-magic',pierce:'wind-whoosh',area:'explosion-deep',
    burst:'impact-cinematic',boss:'impact-cinematic',mark:'magic-grand'}[skill];
-  const element=elements[p.texture||p.element];
+  const element=weapon==='spear'?'wind-whoosh':elements[p.texture||p.element];
   const impact=p.boss?'impact-ground':weapon==='food'?'rock-smash':null;
   return [...new Set([hit,impact,weapon==='twin'?'sword-slash-2':null,effect,element].filter(Boolean))].slice(0,3);
  }
