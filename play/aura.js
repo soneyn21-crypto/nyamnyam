@@ -221,7 +221,8 @@
       player.board.forEach((unit,i)=>{
         if (!unit || unit.grade<5) return;
         const cell = grid.children[i];
-        const kind = byDish[unit.id] || 'seal';
+        const fx=globalThis.unitFx?.profile(unit.id,unit.grade);
+        const kind = fx?.kind==='breath'?'shade':({fire:'fire',earth:'spark',nature:'seal',water:'wave',ice:'wave',magic:'stars',holy:'stars'})[fx?.element]||byDish[unit.id]||'seal';
         if (!lite && kind==='blade') blade(cell.querySelector('.evoActor'),unit.id,unit.grade);
         units.push({cell,kind,grade:unit.grade,phase:i*.723});
       });

@@ -142,7 +142,31 @@ window.summonCine=(()=>{
  const seen=new WeakMap(),previews=new WeakMap(),poses=new Map();
  const eligible=u=>!!u&&(u.grade>=5||u.id==='hiddenTteok'||!!dish(u.id).sources);
  const theme=(id,g)=>id==='hiddenTteok'?'void':dish(id).sources?'jade':g>=7?'star':g===6?'gold':'fire';
- const arcs={void:'shadow-purple',jade:'sweep-cyan',star:'crescent-ice',gold:'arc-bolt',fire:'rise-fire'};
+ // Atlas-local endpoints in a 100 x 100 cell, middle then final form.
+ // Look up the actual illustration so recipe aliases inherit the same socket.
+ // A null socket means there is no exposed weapon in that drawing.
+ const tips={
+  ex01:[[6,45],[6,42]],ex02:[[94,33],[87,26]],ex03:[[16,8],[14,8]],
+  ex04:[[96,33],[96,20]],ex05:[[6,44],[92,34]],pancake:[[16,31],[20,37]],
+  curry:[[12,41],[17,18]],riceBowl:[[94,10],null],flatbread:[[90,22],[93,10]],
+  spicyNoodles:[[92,27],[92,26]],tomatoSoup:[null,null],ricecake:[[96,37],[92,36]],
+  bulgogi:[[92,28],[92,27]],risotto:[[84,42],[78,24]],soup:[[12,31],[11,81]],
+  grilledTteok:[[6,34],[73,28]],friedEgg:[[11,16],[68,17]],
+  seaweedRoll:[[92,33],[75,56]],salmonSteak:[[95,24],[95,7]],salmonSushi:[[92,55],[88,30]],
+  ex27:[[94,41],[90,12]],ex29:[[89,9],[79,8]],ex30:[[89,36],[88,39]],
+  ex31:[[88,16],[83,11]],omelet:[[6,25],[28,34]],truffleRoast:[[94,30],[92,42]],
+  pizza:[[15,42],[94,29]],caviarCanape:[[90,74],[96,76]],gratin:[[84,6],[14,14]],
+  bibimbap:[[91,27],[19,9]],ramen:[[92,42],[90,22]],kimchiRamen:[[12,10],[16,7]],
+  kimchiRice:[[14,7],[19,8]],eggRice:[[91,37],[88,29]],curryStew:[[14,20],[66,89]],
+  steak:[[6,67],[8,65]],rootRoast:[[6,20],[94,22]],pudding:[[86,24],[83,15]],
+  salmonGrill:[[96,73],[93,74]],grilledFish:[[95,45],[92,38]],scallionPancake:[[18,6],[12,6]],
+  trufflePasta:[[90,21],[87,5]],kimbap:[[11,19],[92,23]],sushi:[[94,31],null],
+  cheeseToast:[[95,22],[93,9]],pantry27:[[94,31],[92,34]],pantry24:[[96,42],[95,30]],
+  burger:[[8,38],[14,35]],cheeseBurger:[[6,43],[5,55]],truffleBurger:[[5,91],[96,24]],
+  strawberryCake:[[96,35],[96,26]],tteok:[[95,46],[90,15]],pasta:[[6,20],[16,24]],
+  cheese:[[8,24],[13,35]],fish:[[14,13],null],onionRoast:[[90,44],[80,95]],
+  caviarToast:[[94,46],[88,22]],roastCarrot:[[95,36],[93,24]],hiddenTteok:[[16,38],[31,21]]
+ };
  // Species with separate pose art in art/pose/<id>-{ready,slash,finish}.webp and the minimum grade it depicts (final form).
  const POSE_ART={hiddenTteok:0,curry:6};
  function warm(id,grade=9){
@@ -153,6 +177,64 @@ window.summonCine=(()=>{
    img.onload=()=>{frames[key]={backgroundImage:'url("'+img.src+'")',backgroundPosition:'center',backgroundSize:'contain'}};
    img.src='art/pose/'+encodeURIComponent(id)+'-'+key+'.webp';
   }
+ }
+ // One rotational pivot for the artwork and the trailing edge. The local
+ // arc ends exactly at the socket. Subtract the painted pixels from the foreground ribbon.
+ function swing(sprite,duration){
+  const atlas=sprite.style.backgroundImage.match(/evo-hq-r\d+-(\w+)\.webp/);
+  const tip=tips[atlas?.[1]]?.[Number(sprite.dataset.evoForm)-1];
+  const clip=globalThis.motionBank?.curves?.sword?.[0];
+  if(!clip)return null;
+  const side=tip?.[0]<50?-1:1;
+  const {keys,hitFrame:hit}=clip;
+  const angles=keys.map(k=>k[5]);
+  const start=angles.indexOf(Math.min(...angles)),peak=angles.indexOf(Math.max(...angles));
+  // Retarget the sampled arm angle to the entire illustration. Hit at 32%
+  // matches the existing slice sound on both the short and long reveals.
+  const at=i=>i<=hit ? .32*i/hit : .32+.68*(i-hit)/(keys.length-1-hit);
+  const frames=keys.map((k,i)=>({offset:at(i),transform:'rotate('+side*k[5]*(tip ? .32 : .12)+'deg)'}));
+  const body=sprite.animate(frames,duration);
+  if(!tip)return body;
+  const [x,y]=tip,dx=x-50,dy=y-50,r=Math.hypot(dx,dy);
+  const angle=Math.atan2(dy,dx)*180/Math.PI;
+  const trail=document.createElement('span');
+  trail.className='tipTrail';trail.setAttribute('aria-hidden','true');
+  const point=(radius,a)=>[50+radius*Math.cos(a),50-radius*Math.sin(a)].join(' ');
+  const end=point(r,0),tail=point(r,.52);
+  trail.innerHTML=`<span class="tipMask"><svg viewBox="0 0 100 100" overflow="visible">
+   <g transform="rotate(${angle} 50 50) translate(0 ${side<0?100:0}) scale(1 ${side})">
+    <path fill="var(--light,#ffdc77)" d="M${end} Q${point(r+8,.22)} ${tail} Q${point(r-1,.25)} ${end}"/>
+    <path fill="none" stroke="white" stroke-width="1.1" d="M${tail} A${r} ${r} 0 0 1 ${end}"/>
+    <circle cx="${50+r}" cy="50" r="2" fill="white"/>
+   </g></svg></span>`;
+  // A double-size mask permits overshoot. Center the chosen atlas cell
+  // in it, with the neighbouring rows outside the socket's sweep.
+  const mask=trail.firstElementChild;
+  mask.style.maskImage='linear-gradient(white,white),'+sprite.style.backgroundImage;
+  mask.style.maskPosition='center,50% '+(sprite.dataset.evoForm==='2'?'100%':'50%');
+  sprite.after(trail);
+  trail.animate(frames,duration);
+  // Reveal only during forward travel. Collapse towards the tip, never
+  // toward the face, while the sampled shoulder returns to neutral.
+  const svg=mask.firstElementChild;
+  svg.style.transformOrigin=x+'% '+y+'%';
+  svg.animate([{transform:'scale(0)'},{offset:at(start),transform:'scale(0)'},
+   {offset:at(hit),transform:'scale(1)'},{offset:at(peak),transform:'scale(1)'},
+   {offset:at(peak+1),transform:'scale(0)'},{transform:'scale(0)'}],{duration,fill:'both'});
+  body.onfinish=body.oncancel=()=>trail.remove();
+  return body;
+ }
+ function reveal(sprite,id,grade,duration){
+  if(!sprite||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(grade>=POSE_ART[id])return strike(sprite,1,-.24,id,grade,duration);
+  const fx=globalThis.unitFx?.profile(id,grade);
+  if(fx&&!['twin','sword','spear'].includes(fx.kind)){
+   unitFx.accent(sprite.parentElement,fx,duration,grade);
+   return strike(sprite,1,-.24,id,grade,duration);
+  }
+  if(sprite.classList.contains('guardianActor'))
+   return strike(sprite,1,-.24,id,grade,duration);
+  if(sprite.classList.contains('evoActor'))return swing(sprite,duration);
  }
  function strike(sprite,dx,dy,id,grade,duration=205){
   if(!sprite?.animate)return null;
@@ -172,27 +254,8 @@ window.summonCine=(()=>{
     offset,easing:'steps(1,end)',...idle,...(guardian&&key==='slash'?{backgroundPositionX:'100%'}:{}),...frames[key]
    })),duration);
   }
-  const host=sprite.parentElement;
-  // Keep the authored body and atlas. Omit duplicate translucent overlays in a fast crowd.
-  if(typeof speed!=='undefined'&&speed===3&&player?.enemies.length>=60){
-   body.onfinish=body.oncancel=()=>art?.cancel();
-   return body;
-  }
-  const ghost=sprite.cloneNode(false),arc=document.createElement('i');
-  ghost.classList.add('summonEcho');
-  arc.className='summonArc';
-  arc.style.backgroundImage='url(art/fx/sl-'+arcs[theme(id,grade)]+'.webp)';
-  arc.style.rotate=Math.atan2(dy,dx)+'rad';
-  host.append(ghost,arc);
-  ghost.animate([{opacity:0},{offset:.24,opacity:0},{offset:.33,opacity:.45},{opacity:0,translate:(-side*15)+'% 3%'}],duration);
-  ghost.style.transform='scaleX('+side+') skewX(5deg)';
-  const intensity=frames.slash ? .54 : 1;
-  const reach=18/(Math.hypot(dx,dy)||1);
-  const thrust=dx*reach+'% '+dy*reach+'%';
-  arc.animate([{opacity:0},{offset:.21,opacity:0,translate:'0 0',scale:'.54'},
-   {offset:.34,opacity:intensity,translate:thrust,scale:'1'},{offset:hold,opacity:intensity,translate:thrust,scale:'1'},
-   {opacity:0,scale:'1.13',translate:(dx/(Math.hypot(dx,dy)||1)*35)+'% '+(dy/(Math.hypot(dx,dy)||1)*35)+'%'}],duration);
-  body.onfinish=body.oncancel=()=>{art?.cancel();ghost.remove();arc.remove()};
+  // The dedicated slash frames already contain the exact painted stroke.
+  body.onfinish=body.oncancel=()=>art?.cancel();
   return body;
  }
  // Paint fine detail once. Only composite transforms and opacity during playback.
@@ -249,6 +312,13 @@ window.summonCine=(()=>{
   const duration=short?800:3000,kind=theme(id,grade);
   const scene=document.createElement('div');
   scene.className='summonScene '+kind;
+  const fx=globalThis.unitFx?.profile(id,grade);
+  if(fx){
+   scene.style.setProperty('--light',fx.edge);
+   scene.style.setProperty('--tone',fx.base);
+   scene.style.setProperty('--dark',fx.kind==='breath'?'#1f0b15':'#211523');
+   scene.style.setProperty('--wing','url(art/fx/kn/smoke-08.webp)');
+  }
   scene.setAttribute('role','status');
   scene.innerHTML=`<div class="scWorld">
     <div class="scHalo"><canvas width="600" height="600"></canvas></div>
@@ -297,6 +367,9 @@ window.summonCine=(()=>{
   const y=dest?dest.top+dest.height/2-innerHeight*.42:innerHeight*.29;
   const size=dest?dest.width/hero.offsetWidth:.15;
   animate(world,[{opacity:1},{offset:.82,opacity:1},{opacity:0}]);
+  // Spread the mirrored background ornaments during the strike.
+  animate(get('.scWings'),[{transform:'scale(.96)'},{offset:.3,transform:'scale(1.16)'},
+   {offset:.58,transform:'scale(1.16)'},{transform:'scale(1)'}]);
   animate(get('.scSky'),[{translate:'0 0'},{translate:'0 -16%'}]);
   animate(get('.scHalo canvas'),[{rotate:'0deg'},{rotate:'36deg'}]);
   animate(get('.scHalo'),[{scale:'.32',opacity:0},{offset:.16,scale:'1',opacity:1},{scale:'1.15',opacity:.65}]);
@@ -311,10 +384,10 @@ window.summonCine=(()=>{
   animate(get('.scTitle'),[{opacity:0},{offset:short ? .13:.48,opacity:0,translate:'0 15%'},
    {offset:short ? .24:.55,opacity:1,translate:'0 0'},{offset:.82,opacity:1},{offset:.89,opacity:0},{opacity:0}]);
   at(short?110:1040,()=>{
-   strike(hero.firstElementChild,1,-.24,id,grade,short?260:640);
+   reveal(hero.firstElementChild,id,grade,short?260:640);
   });
   at(short?194:1245,()=>{
-   globalThis.combatAudio?.play('sword-slice-heavy',grade);
+   globalThis.combatAudio?.play('hit',grade,combatAudio.profile({id,grade}),'',true);
    if(impactPrefs.camera)animate(world,[{translate:'0 0'},{translate:'-5px 2px'},{translate:'4px -2px'},{translate:'-2px 1px'},{translate:'0 0'}],145);
    if(impactPrefs.flash)animate(get('.scFloor'),[{opacity:1,scale:'1.45'},{opacity:.65,scale:'1'}],250);
    if(impactPrefs.arrivalHaptic&&navigator.userActivation?.hasBeenActive)navigator.vibrate?.(45);
@@ -326,5 +399,5 @@ window.summonCine=(()=>{
   show({id,grade},document.getElementById('grid')?.children[i<0?7:i],null,previews);
   return true;
  };
- return {eligible,strike,show,fallbackArt,get active(){return !!current},cancel(){current?.finish(false)}};
+ return {hasPose:(id,grade)=>grade>=POSE_ART[id],eligible,strike,reveal,show,fallbackArt,get active(){return !!current},cancel(){current?.finish(false)}};
 })();

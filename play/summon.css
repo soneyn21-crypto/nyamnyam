@@ -20,7 +20,7 @@
 }
 .scHalo canvas {width:100%;opacity:.88}
 .scSky {height:122%}
-.scWings {width:165dvh;height:96dvh}
+.scWings {width:165dvh;height:96dvh;opacity:.48}
 .scWings::before,.scWings::after {
  content:"";position:absolute;inset:0 48% 0 0;background:var(--wing) center/contain no-repeat;
 }
@@ -32,9 +32,12 @@
 .scFloor {top:61%;width:88dvh;background:url(art/fx/sl-smash-gold.webp) center/contain no-repeat;opacity:.65}
 .scHero {width:min(53dvh,65vw);display:grid;place-items:center;filter:drop-shadow(0 3px 3px #100518aa) drop-shadow(0 0 6px var(--light))}
 .scHero>.piece {display:block;width:100%!important;height:100%!important;position:absolute;inset:0;margin:0}
-.summonEcho,.summonArc {position:absolute!important;pointer-events:none;opacity:0}
-.summonEcho {filter:brightness(2);mix-blend-mode:screen}
-.summonArc {inset:-25%;background:center/contain no-repeat;z-index:3}
+.scHero>.piece,.stdCine .cineArt>.evoActor {z-index:1;transform-origin:50% 50%}
+.stdCine .cineArt>.evoActor {position:absolute;inset:0}
+.tipTrail {position:absolute;inset:0;z-index:0;pointer-events:none}
+.tipMask {position:absolute;inset:-50%;padding:25%;box-sizing:border-box;mask-origin:border-box,content-box;mask-clip:border-box,content-box;mask-size:100% 100%,100% 300%;mask-repeat:no-repeat;mask-composite:exclude}
+@supports (mask-composite:exclude){.tipTrail {z-index:2}}
+.tipTrail svg {position:absolute;inset:25%;display:block;width:50%;height:50%;overflow:visible;filter:drop-shadow(0 0 2px var(--light,#ffdc77))}
 .scTitle {
  position:absolute;inset:65% 0 auto;line-height:1.1;padding:1.5dvh 0 4dvh;
  background:linear-gradient(90deg,transparent,#080313c9 38% 62%,transparent);

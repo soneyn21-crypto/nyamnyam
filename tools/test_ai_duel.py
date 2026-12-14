@@ -32,7 +32,7 @@ with sync_playwright() as pw:
             const a=$('field').getBoundingClientRect(),b=$('rivalField').getBoundingClientRect();
             return a.width>0&&b.width>0&&a.right<=b.left+1&&b.right<=innerWidth&&
               $('rivalArena').innerText.includes('AI')&&!$('rivalArena').querySelector('button,input,select,a')&&
-              $('rivalGrid').children.length===20
+              $('rivalGrid').children.length===N
         }"""),w
         if len(sys.argv)>2:p.screenshot(path=Path(sys.argv[2])/f'ai-{w}.png')
     print('PASS AI labelled, same opening and clock, two boards, read-only opponent, 50/51 boundary')
