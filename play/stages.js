@@ -55,6 +55,7 @@ function scatterPack(s,start,stagger=false){
   e.pace=1+.40*(packRandom(s)-.5);
   e.d=Math.max(0,center+(row-Math.floor((count-1)/3)/2)*.022+
     (packRandom(s)-.5)*.009+(lane===0?.008:0)-(e.type==='armor'?.012:0));
+  eliteMobs.roll(s,e);
   const delay=stagger?Math.floor(packRandom(s)*3):0;
   if(delay&&j!==count-1)(s.incoming??=[]).push({e,delay});
   else s.enemies.push(e);
@@ -216,7 +217,12 @@ function stageTick(s){
   for(let k=0;k<count;k++){spawn(s,kind==='rush'?'fast':kind==='swarm'?'split':'armor');s.enemies.at(-1).d=boss.d+.015*k}
  }
 }
-function stageArmor(s,e){const base=(e.type==='boss'&&s.time<e.shellUntil||e.type==='armor'&&s.time<(e.guardUntil||0))?.45:E[e.type].armor;const shred=s.time<(e.shredUntil||0)?Math.min(.25,Math.max(0,e.armorShred||0)):0;return base+(1-base)*shred}
+function stageArmor(s,e){
+ const guarded=e.type==='boss'&&s.time<e.shellUntil||e.type==='armor'&&s.time<(e.guardUntil||0);
+ const base=e.elite==='iron' ? .55 : guarded ? .45 : E[e.type].armor;
+ const shred=s.time<(e.shredUntil||0)?Math.min(.25,Math.max(0,e.armorShred||0)):0;
+ return base+(1-base)*shred;
+}
 function applyArmorShred(s,e,strength){if(e.hp<=0)return;const live=s.time<(e.shredUntil||0);if(!live||strength>=(e.armorShred||0)){e.armorShred=Math.min(.25,strength);e.shredUntil=s.time+2}}
 function stageCue(s){
  if(!stageActive(s)&&!expandedBoss(s))return '';
@@ -317,3 +323,57 @@ function paintStageEdges(world,level,mode){
  }
  grid.parentElement.insertBefore(layer,grid);
 }
+
+// Normal pack members only. Keep the formation, deck, crit and reward RNGs independent.
+const eliteMobs=(()=>{
+ const types={
+  iron:['철갑','◆','#70bcff','피해 45% 감소','관통 · 방깎으로 갑옷 돌파',2],
+  mirror:['반사','↶','#da9aff','근접 피해 20% 반사','중거리 · 장거리로 공략',2],
+  thief:['도둑','G','#ffcb48','첫 바퀴에 100G 훔침','처치하면 골드 전액 회수',3],
+  sprint:['질주','»','#ff865c','이동 속도 45% 증가','감속 시 기본 속도의 35%',2],
+  split:['분열','✤','#98df53','처치 시 작은 적 둘 등장','광역으로 한꺼번에 처리',2],
+  mist:['안개','≋','#9de8ec','체력바가 보이지 않음','집중 공격으로 확실히 마무리',2],
+  bless:['축복','✚','#ff8db3','주변 적의 체력을 회복','사거리 안에서 우선 공격',3]
+ };
+ const ids=Object.keys(types);
+ function rand(s){
+  let x=s.mutationSeed??(s.seed^0x5ad128ba);
+  x=(Math.imul(x,1664525)+1013904223)>>>0;
+  s.mutationSeed=x;
+  return x/4294967296;
+ }
+ function chance(s){
+  const round=jokerRound(s);
+  return round>=8&&bossStage(s)?0:Math.min(.06,.01+(round-1)*.05/6);
+ }
+ function roll(s,e){
+  if(e.type!=='normal'||e.elite||!turnBattle(s)||tutorialActive||RECIPE_LAB)return;
+  const p=chance(s);
+  if(!p||rand(s)>=p)return;
+  e.elite=ids[Math.floor(rand(s)*ids.length)];
+ }
+ function move(s,e,dt,old){
+  if(e.elite==='thief'&&!e.stolen&&Math.floor(e.d)>Math.floor(old)&&s.coins>=1){
+   e.stolen=1;s.coins--;
+   if(playing&&s===player)jokerFloat('도둑 −100G',...pos(e.d),700);
+  }
+  if(e.elite!=='bless')return;
+  e.healIn=(e.healIn??2)-dt;
+  if(e.healIn>0)return;
+  e.healIn+=2;
+  for(const other of s.enemies){
+   if(other===e||other.hp<=0||other.hp>=other.max||other.type==='boss'||pathGap(e.d,other.d)>.07)continue;
+   other.hp=Math.min(other.max,other.hp+.04*other.max);
+  }
+ }
+ function reward(s,e){
+  const amount=types[e.elite][5];
+  // Escorts have no in-round income. Give their bounty in shop gold instead.
+  const shop=e.escort||s.economy!=='kill';
+  s.coins+=(shop?0:amount-1)+(e.stolen||0);
+  if(s!==player||!playing)return;
+  const first=globalThis.stdWallet?.collectVariant(e.elite,shop?amount:0);
+  eliteFeedback.kill(s,e,amount,shop,first);
+ }
+ return {types,chance,roll,move,reward};
+})();

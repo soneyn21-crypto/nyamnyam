@@ -21,6 +21,14 @@
   Object.assign(w,next);notify();return true;
  }
  const wallet={
+  // Store discovery and its one-time bonus in the same wallet snapshot.
+  discovered:id=>Array.isArray(w.variants)&&w.variants.includes(id),
+  collectVariant(id,bounty){
+   const first=!wallet.discovered(id);
+   if(first)w.variants=[...(Array.isArray(w.variants)?w.variants:[]),id];
+   if(first||bounty)wallet.gold+=bounty+(first?10:0);
+   return first;
+  },
   formationPrice,purchaseFormation,get formation(){return w.formation===true},
   get gold(){return w.gold},set gold(v){w.gold=Math.max(0,Math.floor(+v||0));changed()},
   get cash(){return w.cash},set cash(v){w.cash=Math.max(0,Math.floor(+v||0));changed()},

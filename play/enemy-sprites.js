@@ -295,6 +295,7 @@ function batchEnemies(list){
   if(!img.naturalWidth&&!globalThis.stdPower?.low){remaining.push(e);continue}
   const slot=crowdPool[crowdSize++]??={};
   if(slot.enemy!==e){
+   slot.emblem=e.elite?eliteFeedback.tile(e.elite):null;
    slot.enemy=e;slot.uid=e.uid;slot.to=e.d;slot.time=null;
    slot.point=enemyPoints.get(e)||[0,0,24];enemyPoints.set(e,slot.point);
    // Removing an earlier enemy shifts the pool. Keep the last health
@@ -360,7 +361,8 @@ function paintCrowd(fraction){
   c.fillStyle=back?'#421729':'#ff9069';
   for(let i=0;i<crowdSize;i++){
    const n=crowdPool[i];
-   if(n.until>player.time)c.fillRect(n.left,n.top,back?16:Math.ceil(16*n.hp),2);
+   if(back&&n.emblem)c.drawImage(n.emblem,n.point[0]-17,Math.max(0,n.point[1]-29));
+   if(n.until>player.time&&n.enemy.elite!=='mist')c.fillRect(n.left,n.top,back?16:Math.ceil(16*n.hp),2);
   }
  }
  paintCrowdNumbers(c,w,h);
@@ -415,3 +417,104 @@ function paintCrowdNumbers(c,w,h){
   c.drawImage(n.tile,0,0,96,n.count*21+3,Math.round(x),Math.round(y),96,n.count*21+3);
  }
 }
+
+// Dense crowds reuse a single pre-rendered tile per variant.
+const eliteFeedback=(()=>{
+ const found=id=>globalThis.stdWallet?.discovered(id);
+ let introduced=false;
+ function intro(){
+  if(!playing||introduced)return;
+  introduced=true;
+  const key='nyamnyam.play.elite.intro.v1';
+  try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch{}
+  const tip=document.createElement('span');
+  tip.className='eliteIntro';tip.setAttribute('role','status');
+  tip.textContent='아이콘이 뜬 변종을 잡으면 골드가 더 나와요!';
+  document.querySelector('.fightNext')?.append(tip);
+  setTimeout(()=>tip.remove(),4200);
+ }
+ const tiles=new Map();
+ function tile(id){
+  intro();
+  if(tiles.has(id))return tiles.get(id);
+  const [,glyph,color]=eliteMobs.types[id];
+  const icon=document.createElement('canvas');icon.width=34;icon.height=46;
+  const c=icon.getContext('2d');
+  c.beginPath();c.arc(17,29,13,0,2*Math.PI);
+  c.lineWidth=4;c.strokeStyle='#251832';c.stroke();
+  c.lineWidth=2;c.strokeStyle=color;c.stroke();
+  c.beginPath();c.arc(17,9,8,0,2*Math.PI);c.fillStyle='#241833';c.fill();c.stroke();
+  c.fillStyle=color;c.font='bold 12px system-ui';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(glyph,17,9);tiles.set(id,icon);return icon;
+ }
+ function badge(id){
+  const [name,glyph,color]=eliteMobs.types[id];
+  const b=document.createElement('b');
+  b.className='eliteBadge';b.style.setProperty('--tint',color);b.textContent=glyph;
+  b.title=name;b.setAttribute('aria-hidden','true');
+  return b;
+ }
+ function mount(el,e){
+  const id=e.elite;
+  if(!id)return;
+  const [name,,color,trait]=eliteMobs.types[id];
+  el.classList.add('eliteMob','elite-'+id);
+  el.style.setProperty('--tint',color);el.style.scale='.86';
+  el.setAttribute('aria-label',name+' 변종 · '+trait);
+  const ring=document.createElement('span');ring.className='eliteRing';
+  ring.append(badge(id));el.append(ring);
+  intro();
+ }
+ // Reserve a single announcement slot in the side panel. Batch simultaneous
+ // kills without covering a placement cell or hiding the wave counter.
+ let burst,timeout;
+ function kill(s,e,amount,shop,first){
+  intro();
+  const battle=(shop?0:amount)+(e.stolen||0);
+  for(let i=shop?0:1;i<battle;i++)globalThis.stdCoinFx?.earned(s,e);
+  const panel=document.querySelector('.fightBanner');
+  if(!panel)return;
+  if(burst?.owner!==s||burst.time!==s.time){
+   clearTimeout(timeout);
+   burst?.label.remove();
+   const label=document.createElement('div');
+   label.className='eliteWin';label.setAttribute('role','status');
+   label.append(document.createElement('b'),document.createElement('small'));
+   panel.append(label);
+   burst={owner:s,time:s.time,label,count:0,gold:0,wallet:0,registered:0};
+   if(!stillEnemies?.matches)label.firstChild.animate([
+    {transform:'scale(.77)'},{offset:.35,transform:'scale(1.1)'},{transform:'scale(1)'}
+   ],255);
+  }
+  const {label}=burst;
+  burst.count++;burst.gold+=battle*100;
+  burst.wallet+=(shop?amount:0)+(first?10:0);
+  if(first)burst.registered++;
+  label.style.setProperty('--tint',eliteMobs.types[e.elite][2]);
+  label.firstChild.textContent='변종 격파!'+(burst.count>1?' ×'+burst.count:first?' 첫 등록':'');
+  label.lastChild.textContent=[burst.gold?'전투 +'+burst.gold+'G':'',burst.wallet?'상점 +'+burst.wallet+'G':''].filter(Boolean).join(' · ');
+  clearTimeout(timeout);
+  timeout=setTimeout(()=>{label.remove();burst=null},burst.registered?1400:850);
+ }
+ function album(grid){
+  grid.classList.add('eliteAlbum');
+  for(const [id,[name,,color,trait,counter,mult]] of Object.entries(eliteMobs.types)){
+   const row=document.createElement('section'),known=found(id);
+   row.style.setProperty('--tint',color);
+   const icon=document.createElement('div'),title=document.createElement('b');
+   icon.append(badge(id));title.textContent=name;
+   const state=document.createElement('span');state.textContent=known?'✓ 등록':'미발견';
+   state.className=known?'registered':'';
+   const body=document.createElement('p'),tip=document.createElement('p');
+   body.textContent=trait;tip.textContent=counter;
+   const bounty=document.createElement('strong');bounty.textContent='×'+mult;
+   row.append(icon,title,state,bounty,body,tip);grid.append(row);
+  }
+  const summary=document.createElement('section');
+  summary.className='eliteTotal';
+  const n=Object.keys(eliteMobs.types).filter(found).length;
+  summary.innerHTML='<b>변종 도감 · '+n+' / 7</b><p>첫 처치마다 상점 골드 +10G</p><p>선두는 전투 골드 · 호위는 상점 골드</p>';
+  grid.append(summary);
+ }
+ return {mount,kill,album,tile};
+})();
