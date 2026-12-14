@@ -1229,14 +1229,3 @@ body #collectionLab .eliteAlbum .eliteTotal p{grid-column:1}
  html body #collectionLab:modal[data-screen=shop] .collectionHead{background:#314b40!important}
  #dialog .resultMissionNote{position:static;color:#314b40;text-align:center;font:14px/1.25 Kitchen,sans-serif}
 }
-
-/* Stars describe the summon. Foil is an independent, upgradeable border. */
-@layer cardShop{
- html body .recipeCard.cardFace>b.foilLabel{
-  font:normal min(7.4cqw,5.4cqh,16px)/1.25 Kitchen!important;
-  max-width:77%;white-space:nowrap;padding:2px 4px!important;
- }
- html body .recipeCard.cardFace>span.highRoute i:first-child{
-  color:#ffdf84!important;font-size:min(7.2cqw,14px)!important;white-space:nowrap!important
- }
-}

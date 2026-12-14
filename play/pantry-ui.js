@@ -81,7 +81,7 @@ window.openPantryDeck = function () {
     if(pantryGoalRecipe(next,goalId))next.goalId=goalId;
     return next;
   };
-  const pool = [...RECIPE_POOL,...PANTRY].filter(r => r && r.need?.length);
+  const pool = [...RECIPE_POOL,...visiblePantry].filter(r => r && r.need?.length);
   const available = ids => {
     const bag = new Set(ids);
     return pool.filter(r => r.need.every(i => bag.has(i) || items[i]?.seasoning));

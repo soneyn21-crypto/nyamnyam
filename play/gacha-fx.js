@@ -311,7 +311,8 @@
   const grid=d.querySelector('.gfxGrid'),cards=[];
   receipts.forEach((r,i)=>{
    const f=grades[i]||'N',c=document.createElement('div');c.className='gfxCard';c.dataset.f=f;c.style.setProperty('--cc',colors[grade[f]]);
-   c.innerHTML='<div class="gfxFace"><em>'+(SHOW[f]||f)+'</em>'+(BON[f]?'<span class="cardBonus">+'+BON[f]+'%</span>':'')+'<span class="gfxArt">'+art(r.id,r.form)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div>';
+   const stars=Math.max(r.form||1,dish(r.id).highGrade||1);
+   c.innerHTML='<div class="gfxFace"><em>'+(stars>1?'★'+stars:SHOW[f]||f)+'</em>'+(BON[f]?'<span class="cardBonus">+'+BON[f]+'%</span>':'')+'<span class="gfxArt">'+art(r.id,r.form)+'</span><strong></strong>'+(r.duplicate?'':'<u>NEW</u>')+'</div>';
    c.querySelector('strong').textContent=nm(r);c.querySelectorAll('.gfxArt [data-evo-species]').forEach(x=>x.removeAttribute('data-evo-species'));grid.append(c);cards.push(c);
   });
   document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.showModal();

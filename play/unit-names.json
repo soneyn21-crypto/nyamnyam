@@ -98,11 +98,11 @@
  "ex06": {
   "recipe": "당근 팬케이크",
   "names": [
-   "당케키",
-   "당케바드",
-   "황금밭 요정"
+   "캐롯팬",
+   "메이플팬",
+   "당근꿀 탑장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 9,
   "votes": "AAA",
   "winner": "A"
@@ -110,11 +110,11 @@
  "ex07": {
   "recipe": "우유 카레",
   "names": [
-   "우카롱",
-   "밀크가드",
-   "백사막 거신"
+   "밀키퐁",
+   "밀크카레",
+   "밀크 카레왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 10,
   "votes": "AAA",
   "winner": "A"
@@ -123,10 +123,10 @@
   "recipe": "치즈 주먹밥",
   "names": [
    "치주미",
-   "치즈클레릭",
-   "녹는별 수호령"
+   "치즈알밥",
+   "황금 치즈밥"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 11,
   "votes": "AAA",
   "winner": "A"
@@ -134,11 +134,11 @@
  "ex09": {
   "recipe": "뿌리 채소전",
   "names": [
-   "뿌리쿵",
-   "뿌리철퇴",
-   "대지 분쇄자"
+   "뿌리전콩",
+   "루트디스크",
+   "바삭 원반왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 12,
   "votes": "AAA",
   "winner": "A"
@@ -146,11 +146,11 @@
  "ex10": {
   "recipe": "매콤 비빔면",
   "names": [
-   "비비린",
-   "비비불꽃",
-   "홍염 회오리"
+   "비빔홍",
+   "홍면투사",
+   "불면발 대장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 13,
   "votes": "AAA",
   "winner": "A"
@@ -158,11 +158,11 @@
  "ex11": {
   "recipe": "토마토 생선 스튜",
   "names": [
-   "토리핀",
-   "토리돌격대",
-   "용암 갑주어"
+   "토마올",
+   "토마보울",
+   "홍탕 요리장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 14,
   "votes": "BAA",
   "winner": "A"
@@ -171,10 +171,10 @@
   "recipe": "우유 찹쌀떡",
   "names": [
    "설모찌",
-   "설화술사",
-   "눈꽃 백토끼"
+   "모찌곰",
+   "우유 찹쌀곰"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 15,
   "votes": "AAA",
   "winner": "A"
@@ -206,11 +206,11 @@
  "ex15": {
   "recipe": "카레 빵",
   "names": [
-   "카빵이",
-   "카리워리어",
-   "황사 파쇄왕"
+   "카레토",
+   "토스트맨",
+   "황금빵 권왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 18,
   "votes": "AAA",
   "winner": "A"
@@ -218,11 +218,11 @@
  "ex16": {
   "recipe": "김 치즈 크래커",
   "names": [
-   "노리칩",
-   "노리타격대",
-   "암초 뇌격수"
+   "치즈짝",
+   "크래커듀오",
+   "바삭 쌍봉군"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 19,
   "votes": "BAA",
   "winner": "A"
@@ -243,22 +243,24 @@
   "recipe": "뿌리 수프",
   "names": [
    "루티아",
-   "뿌리주술사",
-   "늪바람 현자"
+   "뿌리거북",
+   "뿌리숲 현무"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 21,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "등딱지의 뿌리에서 맑은 국물이 샘솟는다",
+  "artTier": "희귀"
  },
  "ex19": {
   "recipe": "떡 꼬치",
   "names": [
-   "떡꼬비",
-   "꼬비쌍검",
-   "홍련 도깨비"
+   "꼬치콩",
+   "쌍떡탄",
+   "불꼬치 형제"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 22,
   "votes": "AAA",
   "winner": "A"
@@ -266,11 +268,11 @@
  "ex20": {
   "recipe": "당근 달걀 샐러드",
   "names": [
-   "당달이",
-   "당달가드",
-   "햇살 돌격대장"
+   "당토링",
+   "샐러토끼",
+   "당근꽃 바니"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 23,
   "votes": "AAA",
   "winner": "A"
@@ -278,11 +280,11 @@
  "ex21": {
   "recipe": "연어 김말이",
   "names": [
-   "연김몽",
-   "연김검객",
-   "월하 흑파검"
+   "노리연",
+   "연어김돌",
+   "밤바다 김장군"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 24,
   "votes": "AAA",
   "winner": "A"
@@ -291,13 +293,15 @@
   "recipe": "연어 크림수프",
   "names": [
    "연크밍",
-   "크림술사",
-   "설풍 인도자"
+   "크림사자",
+   "연어빛 천익왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 25,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "크림처럼 포개진 갈기에 연어빛이 번진다",
+  "artTier": "전설"
  },
  "ex23": {
   "recipe": "연어 파이",
@@ -326,11 +330,11 @@
  "ex25": {
   "recipe": "연어 치즈구이",
   "names": [
-   "치즈핀",
-   "황금작살",
-   "황혼 산호창"
+   "치연이",
+   "연어치즈볼",
+   "노릇살 대장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 28,
   "votes": "AAA",
   "winner": "A"
@@ -338,11 +342,11 @@
  "ex26": {
   "recipe": "연어 달걀 초밥",
   "names": [
-   "연달콩",
-   "연달점성가",
-   "일식 심판관"
+   "연알이",
+   "스시펀치",
+   "황금알 초밥왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 29,
   "votes": "AAA",
   "winner": "A"
@@ -410,11 +414,11 @@
  "ex32": {
   "recipe": "트러플 오믈렛",
   "names": [
-   "송달콩",
-   "송달해머",
-   "자정 불정령"
+   "송오미",
+   "송로오믈렛",
+   "트러플 포근왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 35,
   "votes": "AAA",
   "winner": "A"
@@ -422,23 +426,25 @@
  "ex33": {
   "recipe": "트러플 스테이크",
   "names": [
-   "송비밍",
-   "송비검사",
-   "흑송 검제"
+   "송로비",
+   "송로백호",
+   "숯불 송로호"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 36,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "송로 무늬 털에 직화 구이의 향이 밴다",
+  "artTier": "영웅"
  },
  "ex34": {
   "recipe": "트러플 크림수프",
   "names": [
-   "트루미",
-   "안개술사",
-   "밤안개 풍백"
+   "송크밍",
+   "송로방울",
+   "흑송로 마스터"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 37,
   "votes": "AAA",
   "winner": "A"
@@ -447,10 +453,10 @@
   "recipe": "트러플 피자",
   "names": [
    "송피찌",
-   "송피철퇴",
-   "흑화산 수호령"
+   "송로피자",
+   "화덕 치즈왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 38,
   "votes": "AAA",
   "winner": "A"
@@ -459,13 +465,15 @@
   "recipe": "트러플 떡구이",
   "names": [
    "송떡몽",
-   "송로쌍검",
-   "어둠 떡귀신"
+   "송로해태",
+   "먹구름 떡해태"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 39,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "구운 떡에서 솟는 송로 향을 자줏빛 구름으로 뿜는다",
+  "artTier": "영웅"
  },
  "ex37": {
   "recipe": "황금 연어 캐비어 초밥",
@@ -483,10 +491,10 @@
   "recipe": "트러플 캐비어 카나페",
   "names": [
    "송캐비",
-   "송로궁수",
-   "흑진주 신궁"
+   "진주펀치",
+   "흑진주 탑장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 41,
   "votes": "AAA",
   "winner": "A"
@@ -507,13 +515,15 @@
   "recipe": "왕실 연어 파이",
   "names": [
    "로제핀",
-   "로제술사",
-   "홍해 대마법사"
+   "파이불새",
+   "황금결 연어봉"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 43,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "파이의 바삭한 겹을 닮은 연어빛 불꽃 날개",
+  "artTier": "영웅"
  },
  "ex41": {
   "recipe": "흑진주 해산물 정식",
@@ -530,11 +540,11 @@
  "ex42": {
   "recipe": "트러플 치즈 퐁뒤",
   "names": [
-   "송퐁이",
-   "퐁듀망치",
-   "황금늪 거인"
+   "퐁치즈",
+   "멜팅치즈",
+   "황금 퐁듀왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 45,
   "votes": "AAA",
   "winner": "A"
@@ -555,10 +565,10 @@
   "recipe": "산해진미 솥밥",
   "names": [
    "산솥몽",
-   "산솥도사",
-   "산해 지령왕"
+   "산솥대장",
+   "산해 가마왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 47,
   "votes": "AAA",
   "winner": "A"
@@ -567,13 +577,15 @@
   "recipe": "별빛 궁전 연어 정찬",
   "names": [
    "별연콩",
-   "별빛검사",
-   "성운 검황"
+   "연어구미",
+   "별연어 구미호"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 48,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "아홉 꼬리가 별빛에 연어 살처럼 물든다",
+  "artTier": "영웅"
  },
  "ex46": {
   "recipe": "흑룡 트러플 만찬",
@@ -582,10 +594,12 @@
    "묵염비룡",
    "흑야 멸룡왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 49,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "트러플의 검은 껍질을 닮은 비늘에 숯불이 감돈다",
+  "artTier": "전설"
  },
  "ex47": {
   "recipe": "해태 진주 크림 코스",
@@ -594,22 +608,26 @@
    "백옥해태",
    "서광 해태"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 50,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "진주 크림을 머금은 뿔과 흰 털",
+  "artTier": "영웅"
  },
  "ex48": {
   "recipe": "천상 오색 궁중상",
   "names": [
    "오색링",
-   "오색술사",
-   "천궁 오뢰포"
+   "오색용장",
+   "오색 만찬룡"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 51,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "오색 찰밥의 빛을 모아 궁중의 칼을 벼린다",
+  "artTier": "전설"
  },
  "ramen": {
   "recipe": "라면",
@@ -648,22 +666,24 @@
   "recipe": "김치치즈라면",
   "names": [
    "치라홍",
-   "치라홍창",
-   "용암 나선창"
+   "치즈화룡",
+   "용암 면룡왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 55,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "김치의 매운 불길을 치즈빛 뿔에 두른다",
+  "artTier": "영웅"
  },
  "eggRamen": {
   "recipe": "달걀라면",
   "names": [
    "노른별",
    "노른창수",
-   "새벽별 신창"
+   "새벽별 면창왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 56,
   "votes": "BAA",
   "winner": "A"
@@ -671,11 +691,11 @@
  "scallionRamen": {
   "recipe": "대파라면",
   "names": [
-   "파루엘",
-   "대파창병",
-   "푸른숲 빙창"
+   "대파둥",
+   "송송라멘",
+   "대파향 면왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 57,
   "votes": "ABA",
   "winner": "A"
@@ -743,11 +763,11 @@
  "porkKimchiRice": {
   "recipe": "돼지고기 김치볶음밥",
   "names": [
-   "돈김이",
-   "돈김가드",
-   "불갈기 정령왕"
+   "돈치몽",
+   "김치꿀꿀",
+   "불판 돼지왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 63,
   "votes": "AAA",
   "winner": "A"
@@ -768,10 +788,10 @@
   "recipe": "돼지고기 김치찌개",
   "names": [
    "돈탕링",
-   "화염돌격대",
+   "김치냄비",
    "홍탕 폭주왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 65,
   "votes": "AAA",
   "winner": "A"
@@ -779,11 +799,11 @@
  "garlicPork": {
   "recipe": "마늘 돼지고기구이",
   "names": [
-   "알리돈",
-   "마늘곤봉",
-   "은빛 파갑권"
+   "갈릭돈",
+   "직화돈육",
+   "불향 갈릭왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 66,
   "votes": "BAA",
   "winner": "A"
@@ -792,22 +812,24 @@
   "recipe": "마늘 닭구이",
   "names": [
    "코코아",
-   "갈릭권사",
-   "불마늘 권황"
+   "갈릭불새",
+   "불마늘 흑봉"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 67,
   "votes": "BBA",
-  "winner": "B"
+  "winner": "B",
+  "artStory": "구운 마늘을 닮은 황금 깃에 불씨가 맺힌다",
+  "artTier": "영웅"
  },
  "chickenRice": {
   "recipe": "닭고기 덮밥",
   "names": [
    "꼬꼬미",
-   "꼬꼬술사",
-   "일출 봉황령"
+   "꼬꼬주걱",
+   "오색 덮밥장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 68,
   "votes": "AAA",
   "winner": "A"
@@ -828,10 +850,10 @@
   "recipe": "감자 카레",
   "names": [
    "감카미",
-   "감카방패",
-   "모래늪 수문장"
+   "감자카레볼",
+   "황금 카레장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 70,
   "votes": "AAA",
   "winner": "A"
@@ -851,11 +873,11 @@
  "potatoSoup": {
   "recipe": "감자수프",
   "names": [
-   "포타몽",
-   "포타법사",
-   "구름 눈보라"
+   "포타링",
+   "포타보울",
+   "햇살 수프왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 72,
   "votes": "AAA",
   "winner": "A"
@@ -875,11 +897,11 @@
  "mixedJuice": {
   "recipe": "사과 오렌지주스",
   "names": [
-   "사귤이",
-   "사귤악사",
-   "과수원 빛요정"
+   "주시팝",
+   "시트러스",
+   "과즙 팝스타"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 74,
   "votes": "BAA",
   "winner": "A"
@@ -888,22 +910,24 @@
   "recipe": "사과 오렌지 우유 스무디",
   "names": [
    "밀키귤",
-   "밀키술사",
-   "귤빛 빙결사"
+   "과즙기린",
+   "무지개 밀키린"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 75,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "여러 과즙이 우유와 섞여 갈기 위로 흐른다",
+  "artTier": "희귀"
  },
  "shrimpRice": {
   "recipe": "새우볶음밥",
   "names": [
-   "새밥콩",
-   "새우곤봉",
-   "파도불 정령"
+   "새우밥알",
+   "웍돌이",
+   "황금 웍대장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 76,
   "votes": "AAA",
   "winner": "A"
@@ -925,9 +949,9 @@
   "names": [
    "자개미",
    "자개바드",
-   "비취 바람신"
+   "자개죽 명인"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 78,
   "votes": "BAA",
   "winner": "A"
@@ -947,11 +971,11 @@
  "mushroomSoup": {
   "recipe": "버섯수프",
   "names": [
-   "포자비",
-   "포자마녀",
-   "균사 안개령"
+   "숲그릇",
+   "버섯바게트",
+   "고소한 숲셰프"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 80,
   "votes": "BAA",
   "winner": "A"
@@ -959,11 +983,11 @@
  "mushroomRisotto": {
   "recipe": "버섯 리소토",
   "names": [
-   "머쉬쌀",
-   "머쉬술사",
-   "지하숲 저주왕"
+   "양송솥",
+   "버섯쌀알",
+   "향긋 솥셰프"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 81,
   "votes": "AAA",
   "winner": "A"
@@ -995,11 +1019,11 @@
  "kimchiPancake": {
   "recipe": "김치전",
   "names": [
-   "홍전이",
-   "홍전망치",
-   "격화 철퇴왕"
+   "김전이",
+   "부침펀치",
+   "불향 부침왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 84,
   "votes": "AAA",
   "winner": "A"
@@ -1021,9 +1045,9 @@
   "names": [
    "바게링",
    "바게봉술사",
-   "바삭 뇌신"
+   "마늘빵 해머"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 86,
   "votes": "BAA",
   "winner": "A"
@@ -1031,11 +1055,11 @@
  "mushroomPasta": {
   "recipe": "버섯 크림 파스타",
   "names": [
-   "버크몽",
-   "버크장창",
-   "백림 서리창"
+   "양송링",
+   "버섯면돌",
+   "황금송이 셰프"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 87,
   "votes": "AAA",
   "winner": "A"
@@ -1043,11 +1067,11 @@
  "shrimpPasta": {
   "recipe": "새우 토마토 파스타",
   "names": [
-   "새토콩",
-   "새토창병",
-   "토마 불꽃창"
+   "새토리",
+   "토마토면",
+   "새우면 권왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 88,
   "votes": "AAA",
   "winner": "A"
@@ -1067,11 +1091,11 @@
  "strawberryMilk": {
   "recipe": "딸기우유",
   "names": [
-   "딸우링",
-   "딸기클레릭",
-   "새봄 치유사"
+   "베리쥬",
+   "딸기밀키",
+   "딸기우유 선장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 90,
   "votes": "AAA",
   "winner": "A"
@@ -1079,11 +1103,11 @@
  "strawberryCream": {
   "recipe": "딸기 크림컵",
   "names": [
-   "베리퐁",
-   "베리마녀",
-   "분홍눈 여왕"
+   "딸기몽",
+   "크림베리",
+   "생크림 공주"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 91,
   "votes": "BAA",
   "winner": "A"
@@ -1115,11 +1139,11 @@
  "soyRice": {
   "recipe": "콩밥",
   "names": [
-   "콩콩이",
-   "콩콩상인",
-   "풍요 콩정령"
+   "콩밥알",
+   "새싹완두",
+   "푸른콩 대장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 94,
   "votes": "BAA",
   "winner": "A"
@@ -1139,11 +1163,11 @@
  "cornButter": {
   "recipe": "버터 옥수수",
   "names": [
-   "버콘링",
-   "콘메이지",
-   "황금탄 지휘자"
+   "콘꾸미",
+   "옥수포수",
+   "버터콘 대장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 96,
   "votes": "AAA",
   "winner": "A"
@@ -1165,9 +1189,9 @@
   "names": [
    "바삭마",
    "구마화술사",
-   "자염 파괴신"
+   "자색 고구마왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 98,
   "votes": "AAA",
   "winner": "A"
@@ -1201,9 +1225,9 @@
   "names": [
    "배추링",
    "배추가드",
-   "겹잎 거신"
+   "겹잎 배추왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 101,
   "votes": "AAA",
   "winner": "A"
@@ -1211,11 +1235,11 @@
  "porkDumpling": {
   "recipe": "돼지고기 양배추 만두",
   "names": [
-   "양배찌",
-   "양배망치",
-   "강철잎 권왕"
+   "만두돈",
+   "포동만두",
+   "한입 만두왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 102,
   "votes": "AAA",
   "winner": "A"
@@ -1223,11 +1247,11 @@
  "cucumberRoll": {
   "recipe": "오이 김초밥",
   "names": [
-   "오이몽",
-   "오이쾌검",
-   "녹월 섬검"
+   "오롤이",
+   "김롤펀치",
+   "초록 김롤왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 103,
   "votes": "BAA",
   "winner": "A"
@@ -1235,11 +1259,11 @@
  "chiliEgg": {
   "recipe": "고추 달걀볶음",
   "names": [
-   "칠리콩",
-   "칠리곤봉",
-   "화산 돌격왕"
+   "홍란이",
+   "홍란펀치",
+   "불맛 노른왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 104,
   "votes": "BAA",
   "winner": "A"
@@ -1249,9 +1273,9 @@
   "names": [
    "파프삐",
    "파프철퇴",
-   "오색 화신"
+   "오색 볶음대장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 105,
   "votes": "AAA",
   "winner": "A"
@@ -1272,10 +1296,10 @@
   "recipe": "시금치 달걀말이",
   "names": [
    "시금찌",
-   "시금방패",
-   "녹빛 수호령"
+   "시금셰프",
+   "초록 잎새장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 107,
   "votes": "BAA",
   "winner": "A"
@@ -1283,11 +1307,11 @@
  "pumpkinSoup": {
   "recipe": "호박 수프",
   "names": [
-   "호박이",
-   "호박술사",
-   "가을 서리바람"
+   "펌키",
+   "통호박",
+   "호박등 대장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 108,
   "votes": "BAA",
   "winner": "A"
@@ -1343,14 +1367,16 @@
  "octopusRice": {
   "recipe": "문어솥밥",
   "names": [
-   "팔랑묵",
-   "팔랑주술사",
-   "팔해 수령왕"
+   "문어볼",
+   "솥문어",
+   "심해 솥문어왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 113,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "솥밥의 김으로 여덟 촉수를 감싼다",
+  "artTier": "영웅"
  },
  "crabSoup": {
   "recipe": "꽃게탕",
@@ -1391,11 +1417,11 @@
  "bananaMilk": {
   "recipe": "바나나우유",
   "names": [
-   "바나링",
-   "바나법사",
-   "달빛 잠술사"
+   "바나몽",
+   "바나원숭",
+   "바나나 풍차왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 117,
   "votes": "AAA",
   "winner": "A"
@@ -1403,11 +1429,11 @@
  "lemonFish": {
   "recipe": "레몬 생선구이",
   "names": [
-   "레몬찌",
-   "레몬돌풍",
-   "뇌광 황룡"
+   "레몬핀",
+   "레몬피셔",
+   "황금꼬리 왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 118,
   "votes": "BAA",
   "winner": "A"
@@ -1416,10 +1442,10 @@
   "recipe": "복숭아 크림",
   "names": [
    "복숭이",
-   "복숭사제",
-   "도화 신선"
+   "복숭크림",
+   "도화 크림요정"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 119,
   "votes": "BAA",
   "winner": "A"
@@ -1451,11 +1477,11 @@
  "melonPunch": {
   "recipe": "수박화채",
   "names": [
-   "수박삐",
-   "수박빙술사",
-   "한여름 빙후"
+   "수박잉",
+   "멜론볼",
+   "한여름 수박장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 122,
   "votes": "AAA",
   "winner": "A"
@@ -1463,11 +1489,11 @@
  "berryMuffin": {
   "recipe": "블루베리 머핀",
   "names": [
-   "블루빈",
-   "블루메이지",
-   "남빛 별사수"
+   "블루팡",
+   "베리래빗",
+   "블루베리 궁수"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 123,
   "votes": "BAA",
   "winner": "A"
@@ -1475,14 +1501,16 @@
  "honeyRiceCake": {
   "recipe": "꿀떡",
   "names": [
-   "꿀떡찌",
-   "꿀빛무녀",
-   "금밀 봉인사"
+   "꿀떡콩",
+   "꿀날개룡",
+   "황금 꿀떡룡"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 124,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "꿀떡에서 흐른 꿀이 날개와 꼬리에 맺힌다",
+  "artTier": "희귀"
  },
  "brownie": {
   "recipe": "브라우니",
@@ -1499,11 +1527,11 @@
  "coffeeLatte": {
   "recipe": "카페라테",
   "names": [
-   "커피콩",
-   "모카법사",
-   "흑향 유성왕"
+   "라테퐁",
+   "라테덕",
+   "카페 거품왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 126,
   "votes": "BAA",
   "winner": "A"
@@ -1525,9 +1553,9 @@
   "names": [
    "땅콩링",
    "땅콩상인",
-   "보물밭 지신"
+   "땅콩 보물왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 128,
   "votes": "AAA",
   "winner": "A"
@@ -1548,10 +1576,10 @@
   "recipe": "한라봉 셰이크",
   "names": [
    "한라몽",
-   "한라술사",
-   "귤빛 태양신"
+   "한라새",
+   "귤빛 노을새"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 130,
   "votes": "AAA",
   "winner": "A"
@@ -1560,22 +1588,24 @@
   "recipe": "수박 포도화채",
   "names": [
    "포도콩",
-   "포도마녀",
-   "자수정 빙마"
+   "포도익호",
+   "자줏빛 포도왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 131,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "화채 속 포도즙이 날개에 스며든다",
+  "artTier": "영웅"
  },
  "herbMushroom": {
   "recipe": "허브 버섯구이",
   "names": [
-   "허브삐",
-   "허브사제",
-   "향기숲 대현자"
+   "허브송",
+   "버섯모자",
+   "잎새 버섯장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 132,
   "votes": "BAA",
   "winner": "A"
@@ -1583,11 +1613,11 @@
  "shrimpTempura": {
   "recipe": "새우튀김",
   "names": [
-   "튀새링",
-   "튀새창수",
-   "바삭 연격창"
+   "새우삐",
+   "새우검객",
+   "바삭 새우왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 133,
   "votes": "AAA",
   "winner": "A"
@@ -1595,11 +1625,11 @@
  "cheeseKimchiRice": {
   "recipe": "치즈 김치볶음밥",
   "names": [
-   "치김이",
-   "치김망치",
-   "황홍 불꽃령"
+   "치볶이",
+   "치즈철판",
+   "노릇 철판장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 134,
   "votes": "AAA",
   "winner": "A"
@@ -1608,13 +1638,15 @@
   "recipe": "해물라면",
   "names": [
    "해면몽",
-   "해면창병",
-   "해일 삼지창"
+   "해물파룡",
+   "푸른 면해룡"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 135,
   "votes": "AAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "해물 육수의 파도에 면발 같은 수염이 휘감긴다",
+  "artTier": "영웅"
  },
  "lobsterSeaRamen": {
   "recipe": "랍스터 해물라면",
@@ -1657,9 +1689,9 @@
   "names": [
    "트러번",
    "트러대검병",
-   "흑향 암흑거신"
+   "흑향 버거왕"
   ],
-  "source": "art-match-1214",
+  "source": "dedup-1214",
   "ballot": 139,
   "votes": "BAA",
   "winner": "A"
@@ -1667,11 +1699,11 @@
  "creamCake": {
   "recipe": "생크림 케이크",
   "names": [
-   "크리밍",
-   "크림바드",
-   "구름 성가왕"
+   "크레미",
+   "크림뭉게",
+   "구름 크림왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 140,
   "votes": "BAA",
   "winner": "A"
@@ -1693,9 +1725,9 @@
   "names": [
    "웨딩벨",
    "웨딩사제",
-   "순백 축복신"
+   "순백 크림퀸"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 142,
   "votes": "AAA",
   "winner": "A"
@@ -1765,9 +1797,9 @@
   "names": [
    "부야링",
    "부야풍술사",
-   "대해 폭풍신"
+   "대해 용왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 148,
   "votes": "AAA",
   "winner": "A"
@@ -1847,14 +1879,16 @@
  "abaloneMoon": {
   "recipe": "달빛 전복",
   "names": [
-   "월아토",
-   "월아수호토",
-   "달무리 해토신"
+   "자개콩",
+   "전복여우",
+   "달빛 자개여우"
   ],
-  "source": "art-match-1214",
+  "source": "dedup-1214",
   "ballot": 155,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "전복 껍데기의 푸른 자개가 꼬리마다 자란다",
+  "artTier": "영웅"
  },
  "foieOpera": {
   "recipe": "푸아그라 오페라",
@@ -1881,13 +1915,13 @@
   "winner": "A"
  },
  "scarletPearl": {
-  "recipe": "전설 ★8 · ??? 미공개 16",
+  "recipe": "홍옥 캐비어 연회",
   "names": [
    "홍주링",
-   "홍주마도사",
-   "진홍 별의여제"
+   "홍옥비룡",
+   "홍옥 캐비룡"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 158,
   "votes": "AAA",
   "winner": "A"
@@ -1957,9 +1991,9 @@
   "names": [
    "떡볶찌",
    "떡볶쌍검",
-   "매운바람 신장"
+   "매운 떡장군"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 164,
   "votes": "AAA",
   "winner": "A"
@@ -2041,9 +2075,9 @@
   "names": [
    "팬케콩",
    "팬케상인",
-   "꿀빛 행운신"
+   "꿀빛 팬케왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 171,
   "votes": "AAA",
   "winner": "A"
@@ -2075,11 +2109,11 @@
  "onion": {
   "recipe": "양파수프",
   "names": [
-   "양파비",
-   "양파쌍도",
-   "서리 은여우"
+   "어니수",
+   "양파펀치",
+   "황금 양파왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 174,
   "votes": "AAA",
   "winner": "A"
@@ -2161,9 +2195,9 @@
   "names": [
    "솥동이",
    "솥창수",
-   "풍작 솥거신"
+   "풍년 돌솥왕"
   ],
-  "source": "art-match-1214"
+  "source": "dedup-1214"
  },
  "friedEgg": {
   "recipe": "달걀프라이",
@@ -2215,9 +2249,9 @@
   "names": [
    "납작이",
    "납작구르기",
-   "밀밭 뇌신"
+   "바삭 밀망치"
   ],
-  "source": "art-match-1214",
+  "source": "dedup-1214",
   "ballot": 187,
   "votes": "BAA",
   "winner": "A"
@@ -2248,9 +2282,9 @@
   "names": [
    "피쉬링",
    "마린 피셔",
-   "청룡어신"
+   "파도 지느러미"
   ],
-  "source": "confirmed"
+  "source": "dedup-1214"
  },
  "seaweedRoll": {
   "recipe": "김주먹밥",
@@ -2296,9 +2330,9 @@
   "names": [
    "뿌리몽",
    "뿌리세이지",
-   "고대숲 수호목"
+   "숲속 뿌리왕"
   ],
-  "source": "art-match-1214",
+  "source": "dedup-1214",
   "ballot": 195,
   "votes": "BAA",
   "winner": "A"
@@ -2339,11 +2373,11 @@
  "pantry18": {
   "recipe": "라면사리",
   "names": [
-   "꼬불이",
-   "꼬불검사",
-   "나선 연타왕"
+   "면사리",
+   "면봉술사",
+   "꼬불면 대장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 199,
   "votes": "BAA",
   "winner": "A"
@@ -2351,11 +2385,11 @@
  "pantry19": {
   "recipe": "볶음김치",
   "names": [
-   "볶김몽",
-   "볶김불씨",
-   "홍염 부식령"
+   "김잎이",
+   "김치칼잡이",
+   "홍잎 김치장"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 200,
   "votes": "AAA",
   "winner": "A"
@@ -2364,10 +2398,10 @@
   "recipe": "돼지고기구이",
   "names": [
    "돼지콩",
-   "돈육해머",
-   "불판 철권왕"
+   "삼겹포크",
+   "불판 포크왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 201,
   "votes": "AAA",
   "winner": "A"
@@ -2376,10 +2410,10 @@
   "recipe": "닭구이",
   "names": [
    "꼬꼬탄",
-   "꼬꼬권사",
+   "닭칼잡이",
    "불꽃 닭장군"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 202,
   "votes": "BAA",
   "winner": "A"
@@ -2388,22 +2422,24 @@
   "recipe": "감자구이",
   "names": [
    "감자링",
-   "감자술사",
-   "동토 봉인왕"
+   "통감자수",
+   "불가마 감자왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 203,
   "votes": "BAA",
-  "winner": "A"
+  "winner": "A",
+  "artStory": "노릇한 통감자 껍질이 돌갑옷처럼 단단해진다",
+  "artTier": "희귀"
  },
  "pantry23": {
   "recipe": "오렌지주스",
   "names": [
    "오렌찌",
-   "오렌상인",
-   "감귤 황금왕"
+   "오렌지검사",
+   "감귤 검객"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 204,
   "votes": "BAA",
   "winner": "A"
@@ -2433,10 +2469,10 @@
   "recipe": "사과주스",
   "names": [
    "사과삐",
-   "사과바드",
-   "홍옥 치유신"
+   "사과국자",
+   "홍옥 셰프"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 207,
   "votes": "BAA",
   "winner": "A"
@@ -2454,10 +2490,10 @@
   "recipe": "대파구이",
   "names": [
    "대파찌",
-   "대파쌍도",
-   "푸른 서리발톱"
+   "대파봉술사",
+   "푸른 대파왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 209,
   "votes": "AAA",
   "winner": "A"
@@ -2466,10 +2502,10 @@
   "recipe": "마늘구이",
   "names": [
    "마늘몽",
-   "마늘쌍검",
-   "은빛 늑대왕"
+   "마늘해머",
+   "은빛 마늘왕"
   ],
-  "source": "vote",
+  "source": "dedup-1214",
   "ballot": 210,
   "votes": "BAA",
   "winner": "A"

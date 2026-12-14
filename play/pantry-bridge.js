@@ -8,7 +8,7 @@
   if(data?.version===1&&modes.includes(data.strategy)&&Array.isArray(data.selected))saved=data;
  }catch{}
  window.pantryGoalRecipe=(deck,id=deck.goalId)=>typeof id==='string'?
-  [...RECIPE_POOL,...PANTRY].find(r=>r.id===id&&r.need.length&&r.need.every(i=>deck.ids.includes(i))):undefined;
+  [...RECIPE_POOL,...visiblePantry].find(r=>r.id===id&&r.need.length&&r.need.every(i=>deck.ids.includes(i))):undefined;
  window.currentPantryDeck=(world=Number(chosenWorld())||1)=>{
   const strategy=saved.strategy||'korean';
   const deck={...PantryEngine.build({world,strategy,selected:saved.selected}),strategy,world};
@@ -55,6 +55,7 @@
   return '<span aria-hidden="true" class="piece pantryStamp" data-art="'+key+'" style="display:inline-block;vertical-align:middle;'+bg+'image-rendering:auto!important"></span>';
  };
  window.pantryGoalDeck=(deck,r)=>{
+  if(!hasUnitArt(r))return null;
   const requested=r.need.filter(PantryEngine.selectable);
   // Displacing a specialty can also change the fallback specialty.
   for(const required of [requested.filter(i=>!deck.regional.includes(i)),requested]){
