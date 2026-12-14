@@ -23,10 +23,11 @@ class References(HTMLParser):
         self.files = {}
         self.labels = []
 
-    def add(self, url):
+    def add(self, url, *, image=False):
         if url.startswith('data:'):
             return
-        if not re.fullmatch(r'[A-Za-z0-9_-]+\.[A-Za-z0-9]+(?:\?v=[A-Za-z0-9_.-]+)?', url):
+        ui_image = image and re.fullmatch(r'art/ui/[A-Za-z0-9_-]+\.webp', url)
+        if not ui_image and not re.fullmatch(r'[A-Za-z0-9_-]+\.[A-Za-z0-9]+(?:\?v=[A-Za-z0-9_.-]+)?', url):
             raise ValueError(f'unexpected play asset URL {url[:100]}')
         name = url.partition('?')[0]
         if self.files.setdefault(name, url) != url:
@@ -36,7 +37,7 @@ class References(HTMLParser):
         key = {'script':'src', 'link':'href', 'img':'src'}.get(tag)
         url = dict(attrs).get(key)
         if url:
-            self.add(url)
+            self.add(url, image=tag == 'img')
 
     def handle_data(self, data):
         match = re.fullmatch(r'LAB (\d+) · R(\d+) · s(\d+)', data.strip())
@@ -62,7 +63,12 @@ def parse(html):
         raise ValueError('review ingredient deck loader')
     names, version = loader[0]
     for name in re.findall(r"'([a-z]+)'",names):
-        refs.add(f'pantry-{name}.js?v={version}')
+        url = f'pantry-{name}.js?v={version}'
+        # The optional deck and the normal catalog load different icon URLs.
+        if name == 'icons' and 'pantry-icons.js' in refs.files:
+            refs.files[url] = url
+        else:
+            refs.add(url)
     required = {'stages.js','motion-bank.js','pantry-engine.js','pantry-bridge.js',
                 'pantry-ui.js','pantry-icons.js','pantry-data.js','save-recovery.js'}
     if not required.issubset(refs.files):
@@ -130,7 +136,7 @@ def audit(root, live=False):
 
     def compare(item):
         name,url = item
-        path = folder / name
+        path = folder / name.partition('?')[0]
         if not path.resolve().is_relative_to(folder.resolve()):
             raise ValueError(name)
         local = path.read_bytes()
