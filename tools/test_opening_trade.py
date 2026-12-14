@@ -15,7 +15,10 @@ def check(p, lab, w, h, out):
              draws:1,coins:11,chef:null,exchangeCoupon:0,joker:null,cooks:0});
           render();
           const plan=bestExchangeRank(s),alt=openingFoodTrade(s,plan);
-          if(!alt)throw Error(JSON.stringify([plan,s.status,s.ingredientDeck?.ids]));
+          if(!alt){
+            if(!plan||plan.recipeId.startsWith('raw'))throw Error('missing stronger opening dish');
+            return {direct:true,rank:plan.hand,raw:s.hand,recipe:plan.recipeId,slot:plan.slot};
+          }
           if(openingFoodTrade({...s,totalRolls:2},plan)||openingFoodTrade({...s,coins:0},plan))
              throw Error('eligibility');
           return {rank:plan.hand,food:s.hand.map((v,i)=>i===alt.slot?alt.material:v),
@@ -23,6 +26,25 @@ def check(p, lab, w, h, out):
         }""",lab)
         p.locator('.exchangeGuideLine').tap()
         assert p.evaluate('player.coins===11&&!player.exchanged')
+        if info.get('direct'):
+            # A winning cooked dish now goes directly to the same red recommendation.
+            choice=p.locator('.exchangeGuideChoice')
+            assert choice.count()==1
+            if action=='cancel':
+                p.locator('.exchangeNav button').filter(has_text='취소').tap()
+            elif action=='manual':
+                p.locator('.exchangeNav button').filter(has_text='다른 칸').tap()
+                assert p.evaluate('modal') and not choice.count()
+            else:
+                if action=='held':
+                    p.evaluate('i=>player.hold.push(i)',info['slot'])
+                choice.tap()
+            paid=action in ('rank','food')
+            assert p.evaluate('[player.hand,player.coins,!!player.exchanged,player.cooks]')==[
+                info['rank' if paid else 'raw'],8 if paid else 11,paid,0]
+            if paid:
+                assert p.evaluate('activeRecipe')==info['recipe']
+            continue
         food=p.locator('.foodTrade')
         assert info['recipe'] in food.inner_text() and '300G' in food.inner_text()
         assert p.evaluate("""()=>[...document.querySelectorAll('.openingTrade')].every(el=>{

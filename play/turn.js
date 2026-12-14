@@ -83,7 +83,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   return lines.filter(Boolean).map(t=>'<div class="dishRule">'+t+'</div>').join('');
  }
  function factor(s,u,r,e){
-  if(!on()||s!==player)return 1;
+  if(!turnBattle(s))return 1;
   return (course(s,family(r))?1.25:1)*(passive[stdFoil.best(u.id)]?.[1](e)??1);
  }
  function tick(s,dt){
@@ -271,5 +271,5 @@ body[data-turn="fight"] .pairSpark{display:none}
   dispatchEvent(new Event('nyamturnui'));
  },300);
  controls();
- window.stdTurn={handLocked,syncPanel:ui,overtime,prepare,combine,locked,tick,season,factor,description,enabled,on,K,K_EASY,GRADE,ROUNDS,roundOf,preStep,kOf,clock,get phase(){return phase},start};
+ window.stdTurn={family,handLocked,syncPanel:ui,overtime,prepare,combine,locked,tick,season,factor,description,enabled,on,K,K_EASY,GRADE,ROUNDS,roundOf,preStep,kOf,clock,get phase(){return phase},start};
 })();
