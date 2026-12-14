@@ -21,6 +21,18 @@ PROBE = r"""async expected=>{
   for(const r of cookingPool(s))expose(r,'stage '+i);
  }
  const sources=[...ALL_RECIPES,...PANTRY],held=sources.filter(r=>foodArtPending(r.id));
+ if(globalThis.PantryEngine){
+  const initial=currentPantryDeck(1);
+  for(const r of held)check(!pantryGoalDeck(initial,r),'held deck goal '+r.id);
+  for(const r of rosterById.values()){
+   const deck=pantryGoalDeck(initial,r);
+   check(deck&&pantryGoalRecipe(deck)===r,'deck goal '+r.id);
+   const s=state(3);
+   s.ingredientDeck=deck;
+   s.hand=(r.pantry?[r.need[0],r.need[0]]:r.need).concat(deck.common).slice(0,5);
+   check(options(s).some(item=>item.id===r.id),'missing deck option '+r.id);
+  }
+ }
  // Exercise shop odds and pack grants in an isolated, unsaved wallet.
  for(const key of Object.keys(collectionLab.slots)){
   for(const item of collectionLab.odds(key))expose(item,'shop');
