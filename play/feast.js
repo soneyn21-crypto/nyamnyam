@@ -1,4 +1,4 @@
-/* 폭식 대작전 (대표 채택안 12/10 · 재작업 12/13)
+/* 간식 원정 (대표 채택안 12/10 · 재작업 12/13)
    한 손 이동만으로 음식을 먹고 커지며, 쫓아오던 적을 거꾸로 쫓아 먹고, 거대 요리몬가 되어 무리를 쓸어버리는 2분 휴식 모드.
    메인 전투·재화·저장과 분리(최고 점수만 이 기기에 기록). 그림은 기존 승인 에셋만 사용. */
 (()=>{
@@ -28,9 +28,9 @@
  const best=()=>{try{return +localStorage.getItem(BEST)||0}catch{return 0}};
 
  sheet.removeAttribute('style');sheet.className='feastStd';
- sheet.innerHTML=`<div class="fsTop"><b id="feastHeading">폭식 대작전</b><span id="fsInfo"></span><form method="dialog"><button class="stdXText" aria-label="닫기">닫기</button></form></div>
+ sheet.innerHTML=`<div class="fsTop"><b id="feastHeading">간식 원정</b><span id="fsInfo"></span><form method="dialog"><button class="stdXText" aria-label="닫기">닫기</button></form></div>
  <div class="fsStage"><canvas id="fsCanvas"></canvas>
-  <div class="fsPick" id="fsReady"><h3>폭식 대작전</h3><p>아무 데나 눌러 끌기 · 먹고 커지면 쫓아오던 적도 꿀꺽!</p><div class="fsHeroes" id="fsHeroes"></div><small id="fsBest"></small></div>
+  <div class="fsPick" id="fsReady"><h3>간식 원정</h3><p>아무 데나 눌러 끌기 · 먹고 커지면 쫓아오던 적도 꿀꺽!</p><div class="fsHeroes" id="fsHeroes"></div><small id="fsBest"></small></div>
   <div class="fsBanner" id="fsBanner" hidden></div>
   <div class="fsEnd" id="fsEnd" hidden><h3>완식!</h3><p id="fsResult"></p><button type="button" id="fsAgain">다시 도전</button></div>
  </div><div id="fsStick" hidden aria-hidden="true"><i></i></div>`;

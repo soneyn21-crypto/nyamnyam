@@ -906,7 +906,7 @@
  function draw(c,t){
   if(c.area.kind==='sequence'){drawSequence(c);return}
   if(c.area.kind==='chain'||c.area.kind==='pierce'){arcs(c,t);return}
-  const {area:a,dense}=c,[core,beam,slash,shard]=lookup[a.element];
+  const {area:a,dense}=c,[core,beam,slash,shard]=lookup[a.effect||a.element];
   const x=a.cx*W/100,y=a.cy*H/100,w=a.w*W/100,h=a.h*H/100;
   const p=out(t*2.5),fade=clamp((1-t)*2.4),alpha=fade*clamp(t*14);
   switch(a.kind){

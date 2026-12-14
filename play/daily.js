@@ -5,8 +5,8 @@
  'use strict';
  const KEY='nyamnyam.play.daily.v1';
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
- const EVOLUTIONS=['steak','pudding','salmonGrill','riceBowl','friedEgg','onionRoast',
-  'seaweedRoll','curryStew','roastCarrot','grilledFish','grilledTteok','tomatoSoup'];
+ const EVOLUTIONS=nyamUnits.units.filter(u=>nyamUnits.available(u.id)&&u.packId==='base'&&Number.isInteger(u.attendanceOrder))
+  .sort((a,b)=>a.attendanceOrder-b.attendanceOrder).map(u=>u.id);
  const ATT=[
   {key:'me',t:20,label:collectionLab.slots.me.name},
   {key:'mom',m:10,label:collectionLab.slots.mom.name},
@@ -22,8 +22,8 @@
   {id:'hand',name:'풀하우스 이상 족보 3번 만들기',need:3,t:15},
   {id:'guardian',name:'★5 이상 요리몬 1마리 만들기',need:1,m:10},
   {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:10},
-  {id:'feast',name:'폭식 대작전 1판 하기',need:1,m:10}
- ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 폭식대작전 보관 → 미션에서 제외
+  {id:'feast',name:'간식 원정 1판 하기',need:1,m:10}
+ ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 간식 원정 보관 → 미션에서 제외
  const ALL_CLEAR={t:50,m:20,label:'모든 미션 완료 보너스'};
  const WEEKLY=[
   {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:80},
@@ -241,7 +241,7 @@
     try{
      const rewards=numbers.map(n=>{
       const reward=prize(n);
-      const id=reward.form?EVOLUTIONS[(n/10+Number(month().slice(-2)))%EVOLUTIONS.length]:reward.key?packPick(reward.key)?.id:null;
+      const id=passCard(n,reward);
       if(!reward.gold&&!id)throw Error();
       return {n,id,foil:reward.form?'UR':reward.key?window.stdFoil.sample():null,grade:reward.form||1,gold:reward.gold||0};
      });
@@ -338,9 +338,16 @@
   const receipt=collectionLab.state.attendance;
   if(receipt&&receipt.n>S.att.n)Object.assign(S.att,{n:receipt.n,last:receipt.last});
  }
+ function passCard(n,reward=prize(n)){
+  return reward.form?EVOLUTIONS[(n/10+Number(month().slice(-2)))%EVOLUTIONS.length]:reward.key?packPick(reward.key)?.id:null;
+ }
+ function legendChoices(id){
+  return collectionLab.list.filter(r=>r.id!==id&&nyamUnits.available(r.id)&&nyamUnits.grade(r)===8&&nyamUnits.permanent(nyamUnits.byId[r.id]));
+ }
  function candidates(n){
   const offset=Math.floor(n/7)*3%EVOLUTIONS.length;
-  return EVOLUTIONS.slice(offset,offset+3).map(id=>window.cardPresentation.recipeById(id));
+  return Array.from({length:Math.min(3,EVOLUTIONS.length)},(_,j)=>
+   window.cardPresentation.recipeById(EVOLUTIONS[(offset+j)%EVOLUTIONS.length])).filter(Boolean);
  }
  function packPick(key){
   let ticket=Math.floor(Math.random()*1000000);
@@ -352,7 +359,7 @@
   if(S.att.n!==n||!attReady())throw Error('출석 기록이 변경됐어요. 다시 열어 주세요.');
   const reward=ATT[n%7],form=reward.form||1;
   const choices=candidates(n);
-  const recipe=reward.choose?chosen:form===4?choices[Math.floor(Math.random()*3)]:packPick(reward.key);
+  const recipe=reward.choose?chosen:form===4?choices[Math.floor(Math.random()*choices.length)]:packPick(reward.key);
   if(!recipe||(reward.choose&&!choices.includes(recipe)))throw Error('후보를 다시 확인해 주세요.');
   const id=recipe.id,st=collectionLab.state,foil=window.stdFoil;
   const duplicate=!!st.cards[id],copies=duplicate&&reward.choose?3:1;
@@ -360,7 +367,7 @@
   const cards={...st.attendance?.cards},old=cards[id];
   cards[id]={grade:Math.max(form,old?.grade||1),foil:foil.order.indexOf(old?.foil)>foil.order.indexOf(grade)?old.foil:grade};
   const last=today();
-  const legends=reward.choose?collectionLab.list.filter(r=>r.highGrade===8):[];
+  const legends=reward.choose?legendChoices(id):[];
   const bonus=legends.length?legends[Math.floor(Math.random()*legends.length)].id:null;
   if(bonus)cards[bonus]={grade:8,foil:cards[bonus]?.foil||'N'};
   const ok=await collectionLab.claimAttendance({n:n+1,last,cards},id,copies,reward.t||0,reward.m||0,bonus);

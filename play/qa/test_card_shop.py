@@ -34,13 +34,15 @@ def check(browser, width, height):
         '당근 기사단', '홍염의 용왕', '철판의 투사', '황혼의 주문']
     assert page.evaluate("""()=>{
       let now=2971*604800000;
-      const lab=collectionCore([7,13,8,9,12].map(i=>({id:'test'+i,need:[i]})),()=>0,()=>now);
+      // Isolate weekly weighting with five registered cards in the same pack and tier.
+      const ids={7:'pudding',13:'curryStew',8:'cheeseToast',9:'pasta',12:'spicyNoodles'};
+      const lab=collectionCore([7,13,8,9,12].map(i=>({id:ids[i],need:[i]})),()=>0,()=>now);
       const stale=lab.quote('visit');
       for(const ingredient of [13,8,9,12,7,13]){
         const rows=lab.odds('visit');
         if(lab.slots.visit.likes[0]!==ingredient||rows.reduce((n,p)=>n+p.ppm,0)!==1000000)return false;
-        const featured=rows.find(p=>p.id==='test'+ingredient);
-        if(!rows.every(p=>p===featured||Math.abs(featured.ppm-2*p.ppm)<=2))return false;
+        const featured=rows.find(p=>p.id===ids[ingredient]);
+        if(rows.length!==5||!featured||!rows.every(p=>p===featured||Math.abs(featured.ppm-2*p.ppm)<=2))return false;
         now+=604800000;
       }
       return lab.draw(stale.id)===null&&lab.state.tokens===120;
