@@ -60,6 +60,7 @@ function foodEvolutionArt(id,grade,appearance='default'){
 }
 function strikeEvolutionActor(cell,dx,dy,id,grade){
  const sprite=cell.querySelector('.food .evoActor');if(!sprite?.animate)return null;
+ const attack=globalThis.motionBank?.attack(cell,sprite,dx,dy,id,grade);if(attack)return attack;
  if(globalThis.summonCine?.eligible({id,grade}))return summonCine.strike(sprite,dx,dy,id,grade);
  const norm=Math.hypot(dx,dy)||1,x=dx/norm,y=dy/norm,side=dx<0?-1:1;
  const sign=id==='grilledFish'&&grade<3?-side:side;
@@ -160,7 +161,7 @@ function warmStrike(key){
 }
 function strikeActor(cell,dx,dy,role,id,grade){
  // 12/14: 새 r07/r08 진화 그림을 쓰는 요리몬은 예전 쿵푸 strike-*.webp 아틀라스로 바뀌면 안 된다 → 그림 교체 없이 진화 그림 그대로 돌진
- if(grade>=5&&cell.querySelector('.food .evoActor'))return strikeEvolutionActor(cell,dx,dy,id,grade);
+ if(cell.querySelector('.food .evoActor'))return strikeEvolutionActor(cell,dx,dy,id,grade);
  if(Object.hasOwn(foodEvolutionHQ07,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  if(Object.hasOwn(foodEvolutionFrames,id)||Object.hasOwn(foodEvolutionSolo,id)||Object.hasOwn(foodEvolutionR05,id))return strikeEvolutionActor(cell,dx,dy,id,grade);
  const frame=actorFrames.get(id);

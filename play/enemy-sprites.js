@@ -50,8 +50,77 @@ function prepareEnemyLane(stage){
  laneObserver.observe(lane);
  laneWidth=lane.clientWidth;laneHeight=lane.clientHeight;
 }
+// Motion, pixels per cycle, source reaction variants. Child shares the split illustration.
+const gaitTable={
+ normal:['beast',36],fast:['biped',58],armor:['biped',52],split:['wing',68],child:['slime',39],
+ boss:['boss',80],'boss:10':['wing',84]
+};
+const gaitTransforms=new WeakMap();
+function gaitFrame(n,art,reduced){
+ const clips=globalThis.motionBank?.curves[n.gait];
+ if(reduced||!clips){if(n.walk!=null){art.style.transform='';n.walk=null}return}
+ const clip=clips[n.variant],lite=navigator.hardwareConcurrency<=2||crowdSize>0;
+ const frame=Math.floor(n.phase*.25*(clip.frames-1)/(lite?3:1))*(lite?3:1);
+ if(n.walk===frame)return;
+ n.walk=frame;
+ if(!gaitTransforms.has(clip)){
+  gaitTransforms.set(clip,clip.keys.map(([x,y,a,s])=>{
+   const squash=n.gait==='slime'?s:0;
+   return 'translate('+x+'%,'+(-y)+'%) rotate('+a+'deg) scale('+(1-squash)+','+(1+squash)+')';
+  }));
+ }
+ art.style.transform=gaitTransforms.get(clip)[frame];
+ if(n.gait!=='boss'||lite)return;
+ const down=clip.keys[frame][1]<.8;
+ if(down&&n.down===false&&enhancedFeedback()){
+  const dust=document.createElement('span');
+  dust.style.cssText='position:absolute;left:5%;bottom:0;width:90%;height:12%;border-radius:50%;background:#31142266;box-shadow:-6px -3px 3px #ffd693bb,6px -2px 3px #ffe8b888;pointer-events:none';
+  n.el.append(dust);
+  const a=dust.animate(clip.keys.slice(0,12).map((k,i)=>({transform:'translateX('+k[0]+'px) scale('+(1+i*.09)+','+(1-i/11)+')'})),{duration:190});
+  a.onfinish=a.oncancel=()=>dust.remove();
+ }
+ n.down=down;
+}
+function enemyReaction(n,dead,dir=0,travel=0){
+ const clips=globalThis.motionBank?.curves[dead?'death':'hit'];
+ if(!clips||stillEnemies?.matches||!motionBank.visible)return;
+ const clip=clips[n.gait==='boss'&&!dead?2:n.variant];
+ const side=n.right?1:-1;
+ return clip.keys.map(([x,y,a,s],i)=>{
+  const dx=dead?side*x+'%':x*[1,0,-1,0][dir]*travel+'px';
+  const dy=dead?-y+'%':(x*[0,1,0,-1][dir]*travel-y*.3)+'px';
+  const scale=dead?Math.min(1,(clip.frames-1-i)/6):1;
+  return {transform:'translate('+dx+','+dy+') rotate('+a*side+'deg) scale('+scale*(1-s)+','+scale*(1+s)+')'};
+ });
+}
+// Visual records live outside serialized enemies. Retain one final point for kills.
+const enemyPoints=new WeakMap();
+function enemyPaintPoint(e){return enemyPoints.get(e)}
+const enemyBounds=new ResizeObserver(entries=>{
+ for(const item of entries){
+  const n=enemyOwner.get(item.target);
+  if(n)n.height=item.contentRect.height;
+ }
+});
+const enemyOwner=new WeakMap();
+let bossGauge;
+function updateBossGauge(e){
+ if(!e){if(bossGauge)bossGauge.hidden=true;return}
+ if(!bossGauge){
+  bossGauge=document.createElement('div');bossGauge.id='battleBossHP';
+  bossGauge.innerHTML='<i></i><strong></strong>';
+  $('field').append(bossGauge);
+ }
+ bossGauge.hidden=false;
+ const f=Math.max(0,Math.min(1,e.hp/e.max));
+ bossGauge.firstChild.style.transform='scaleX('+f+')';
+ const title=bossName(player)+'　'+Math.ceil(f*100)+'%';
+ if(bossGauge.lastChild.textContent!==title)bossGauge.lastChild.textContent=title;
+}
 function initEnemyMotion(n,e,s){
  n.sprite=n.el.firstElementChild;
+ enemyOwner.set(n.sprite,n);enemyBounds.observe(n.sprite);
+ n.point=[0,0,32];enemyPoints.set(e,n.point);
  if(e.lane!=null&&e.type!=='boss'){
   n.el.style.scale=e.type==='armor'?'.84':'.66';
   n.el.classList.add('packMember');
@@ -59,6 +128,9 @@ function initEnemyMotion(n,e,s){
  n.id=e.type==='boss'?'boss:'+s.stageNo:e.type;
  // The AI arena still uses the original directional atlas for its boss.
  n.atlasBoss=e.type==='boss'&&mode!=='solo';
+ const [gait,stride]=gaitTable[n.id]||gaitTable[e.type]||gaitTable.normal;
+ n.gait=gait;n.stride=stride;n.variant=Math.random()<.5?0:1;
+ n.sprite.style.transformOrigin='50% 88%';
  n.phase=Math.random()*4;
  n.from=n.to=n.distance=e.d;
  n.pulse=s.stagePulses||0;
@@ -68,6 +140,7 @@ function initEnemyMotion(n,e,s){
 // Keep all visual state off the saved enemies. Interpolate the last fixed tick,
 // including slow and dash, around the corners of the rectangular path.
 function paintEnemyMotion(s,fraction){
+ if(globalThis.motionBank?.visible===false)return;
  paintCrowd(fraction);
  const reduced=stillEnemies?.matches;
  const placed=[];
@@ -98,6 +171,7 @@ function paintEnemyMotion(s,fraction){
    }
    placed.push(n);
   }
+  n.point[0]=n.screenX;n.point[1]=n.screenY;n.point[2]=n.height||32;
   n.el.style.translate=n.screenX+'px '+n.screenY+'px';
   const art=n.sprite;
   if(n.atlasBoss){enemySprite(n,e,s.time,s.stageNo);continue}
@@ -120,7 +194,7 @@ function paintEnemyMotion(s,fraction){
   n.pulse=pulse;
   n.distance=d;
   // Each side spans .25 laps. Integrate screen distance, not elapsed time.
-  const stepPixels=e.type==='boss'?11:15;
+  const stepPixels=n.stride/4;
   n.phase=(n.phase+Math.abs(delta)*3.36*(dir%2?laneHeight:laneWidth)/stepPixels)%4;
   if(n.layers){
    const frame=reduced?1:s.time<n.attackUntil?3:walkCycle[Math.floor(n.phase)];
@@ -128,18 +202,20 @@ function paintEnemyMotion(s,fraction){
     if(n.frame!=null)n.layers[n.frame].style.visibility='hidden';
     n.layers[frame].style.visibility='visible';n.frame=frame;
    }
-  }else{
-   const beat=n.phase%2;
-   const rise=reduced||!delta?0:beat<.6?Math.round(2*Math.sin(Math.PI*beat/.6)):0;
-   if(rise!==n.rise){art.style.translate='0 '+(-rise)+'px';n.rise=rise}
   }
+  gaitFrame(n,art,reduced);
+ }
+ globalThis.stdBattleFx?.paint?.();
+ if(typeof damageLabels!=='undefined')for(const entry of damageLabels.values()){
+  const p=enemyPoints.get(entry.enemy);
+  if(p)entry.el.style.translate=p[0]+'px '+(p[1]-entry.offset)+'px';
  }
 }
 
 // Dense waves share one canvas. Bosses retain the full DOM animation and hit cues.
 const crowdLayer=document.createElement('canvas'),crowdArt=new Map(),crowdPool=[];
-crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-const crowdContext=crowdLayer.getContext('2d',{desynchronized:true});
+crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;contain:strict;will-change:transform';
+const crowdContext=crowdLayer.getContext('2d',{desynchronized:true,willReadFrequently:true});
 const thumbnails=new WeakMap();
 // Cache the final raster size for each source. Rebuild lazily after resizing.
 function crowdTile(img,side){
@@ -172,10 +248,12 @@ function crowdTile(img,side){
  }
  return scaled;
 }
+
 let crowdSize=0;
 function batchEnemies(list){
  const dense=globalThis.stdTurn?.on()&&list.length>=(crowdSize?32:48);
  if(!dense){
+  for(let i=0;i<crowdSize;i++)crowdPool[i].enemy=null;
   if(crowdSize){
    crowdContext.clearRect(0,0,crowdLayer.width,crowdLayer.height);
    for(const n of crowdNumbers)n.until=0;
@@ -185,7 +263,7 @@ function batchEnemies(list){
  }
  if(!crowdLayer.isConnected)document.getElementById('enemies').prepend(crowdLayer);
  if(crowdLayer.hidden)crowdLayer.hidden=false;
- const remaining=[];
+ const remaining=[],previousSize=crowdSize;
  crowdSize=0;
  for(const e of list){
   if(e.type==='boss'){remaining.push(e);continue}
@@ -198,12 +276,26 @@ function batchEnemies(list){
   const img=crowdArt.get(id);
   if(!img.naturalWidth){remaining.push(e);continue}
   const slot=crowdPool[crowdSize++]??={};
-  if(slot.uid!==e.uid){slot.uid=e.uid;slot.to=e.d;slot.time=null}
+  if(slot.enemy!==e){
+   slot.enemy=e;slot.uid=e.uid;slot.to=e.d;slot.time=null;
+   slot.point=enemyPoints.get(e)||[0,0,24];enemyPoints.set(e,slot.point);
+   // Removing an earlier enemy shifts the pool. Keep the last health
+   // sample on the enemy's render point so surviving AoE hits still flash.
+   slot.flash=false;slot.hp=slot.point.lastHP??1;slot.until=slot.point.barUntil??0;
+  }
+  if(e.hp/e.max<slot.hp){
+   slot.until=player.time+1;
+   slot.flash=impactPrefs.flash&&!stillEnemies?.matches;
+  }
   if(slot.time!==player.time){
    slot.from=slot.to;slot.to=e.d;slot.time=player.time;
   }
-  slot.lane=e.lane??(e.uid%3-1)*.033;slot.img=img;slot.hp=e.hp/e.max;slot.child=e.type==='child';slot.fast=id==='fast';
+  slot.lane=e.lane??(e.uid%3-1)*.033;
+  slot.gait=gaitTable[e.type]?.[0]||'beast';
+  slot.point.barUntil=slot.until;slot.point.lastHP=e.hp/e.max;
+  slot.img=img;slot.hp=slot.point.lastHP;slot.child=e.type==='child';slot.fast=id==='fast';
  }
+ for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=null;
  return remaining;
 }
 function paintCrowd(fraction){
@@ -212,6 +304,7 @@ function paintCrowd(fraction){
  if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
  c.clearRect(0,0,w,h);
  const still=stillEnemies?.matches;
+ const bank=!still&&globalThis.motionBank?.curves;
  for(let i=0;i<crowdSize;i++){
   const n=crowdPool[i],d=still?n.to:n.from+(n.to-n.from)*fraction;
   const dir=Math.floor(d%1*4),[x,y]=pos(d);
@@ -221,47 +314,67 @@ function paintCrowd(fraction){
   const frames=n.fast&&enemySheets.get('fast');
   const img=frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
   const art=crowdTile(img,side)[(dir<2)===n.fast?1:0];
-  c.drawImage(art,px-(side>>1),py-(side>>1));
-  n.left=px-8;n.top=py-(side>>1);
+  // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
+  const clip=bank?.[n.gait]?.[n.uid&1];
+  const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;
+  const tile=art;
+  if(n.flash&&!tile.flash){
+   const lit=tile.flash=document.createElement('canvas');
+   lit.width=lit.height=side;
+   const ctx=lit.getContext('2d');ctx.drawImage(tile,0,0);
+   ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,side,side);
+  }
+  c.drawImage(n.flash?tile.flash:tile,px-(side>>1),py-(side>>1)-lift);
+  n.flash=false;
+  n.point[0]=px;n.point[1]=py-lift;n.point[2]=side;
+  n.left=px-8;n.top=py-(side>>1)-lift;
  }
  for(const back of [true,false]){
   c.fillStyle=back?'#421729':'#ff9069';
   for(let i=0;i<crowdSize;i++){
    const n=crowdPool[i];
-   if(n.hp<1)c.fillRect(n.left,n.top,back?16:Math.ceil(16*n.hp),2);
+   if(n.until>player.time)c.fillRect(n.left,n.top,back?16:Math.ceil(16*n.hp),2);
   }
  }
  paintCrowdNumbers(c,w,h);
 }
 // Rasterize only when a slot receives a new amount. Text on the live canvas can
 // force a style/layout flush on every interpolated frame.
-const crowdNumbers=Array.from({length:3},()=>({until:0}));
-function crowdDamage(hits){
+const crowdNumbers=Array.from({length:12},()=>({until:0}));
+function crowdDamage(hits,group=false){
  const now=performance.now();
  for(const q of hits){
-  const n=crowdNumbers.find(n=>n.until<=now);
+  const n=crowdNumbers.find((n,i)=>(group||i<3)&&n.until<=now);
   if(!n)break;
   if(!(q.loss>0))continue;
   if(!n.tile){
    n.tile=document.createElement('canvas');
-   n.tile.width=96;n.tile.height=24;
+   n.tile.width=96;n.tile.height=72;
    const ctx=n.ctx=n.tile.getContext('2d');
    ctx.font='bold 14px sans-serif';ctx.textAlign='center';
    ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#421729';
   }
-  n.until=now+340;n.x=q.x;n.y=q.y;
-  const text=(globalThis.fmtDmg||(v=>Math.round(v*10).toLocaleString('ko-KR')))(q.loss);
-  n.ctx.clearRect(0,0,96,24);
-  n.ctx.fillStyle=q.jokerBonus?'#ffe553':'#fff';
-  n.ctx.strokeText(text,48,17,90);n.ctx.fillText(text,48,17,90);
+  n.until=now+750;n.x=q.x;n.y=q.y;n.point=enemyPoints.get(q.enemy);
+  const rows=q.lines?.length?q.lines:[q];
+  n.count=Math.min(3,rows.length);
+  n.ctx.clearRect(0,0,96,72);
+  for(let j=0;j<n.count;j++){
+   const row=rows[rows.length-n.count+j],y=17+j*21;
+   n.ctx.font='900 '+(row.critical?17:14)+'px Kitchen,sans-serif';
+   n.ctx.strokeStyle=row.critical?'#931b08':'#421729';
+   const text=(row.critical?'★치명 ':'')+fmtDmg(row.loss);
+   n.ctx.fillStyle=row.critical?'#ffb342':q.jokerBonus?'#ffe553':'#fff';
+   n.ctx.strokeText(text,48,y,90);n.ctx.fillText(text,48,y,90);
+  }
  }
 }
 function paintCrowdNumbers(c,w,h){
  const now=performance.now();
  for(const n of crowdNumbers){
   if(n.until<=now)continue;
-  const x=Math.max(0,Math.min(w-96,n.x*w/100-48));
-  const y=Math.max(0,n.y*h/100-37+(n.until-now)*.04);
-  c.drawImage(n.tile,Math.round(x),Math.round(y));
+  const x=Math.max(0,Math.min(w-96,(n.point?.[0]??n.x*w/100)-48));
+  const anchor=n.point?.[1]??n.y*h/100;
+  const y=Math.max(0,anchor+(anchor<21*n.count+34?32:-21*n.count-12)-(750-n.until+now)*.03125);
+  c.drawImage(n.tile,0,0,96,n.count*21+3,Math.round(x),Math.round(y),96,n.count*21+3);
  }
 }

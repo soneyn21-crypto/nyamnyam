@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "curves": "curves.json",
   "clips": [
     {
       "characterId": "gJelly",

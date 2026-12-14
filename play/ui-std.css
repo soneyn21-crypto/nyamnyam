@@ -642,7 +642,7 @@ html body #grid .cell:nth-child(3n+2) .food>.piece{animation-delay:-1.3s}
 /* 2026-12-13 대표: 족보 컷인 크게 나올 때 흐릿함 — 원본 해상도 이상으로 키우지 않음 */
 .stdCine .cineArt{width:min(42vh,256px);height:min(42vh,256px)}
 .stdCine.lv6 .cineArt{width:min(52vh,280px);height:min(52vh,280px)}
-.stdCine .cineArt .evoActor,.stdCine .cineArt .piece{scale:1!important;transform:none!important;animation:none!important}
+.stdCine .cineArt .piece{scale:1!important;transform:none;animation:none!important}
 .stdCine .cineArt:has([style*="evo-r05"],[style*="evo-r03"],[style*="evo-food-r02"],[style*="evo-r06"]){width:min(34vh,170px);height:min(34vh,170px)}
 .stdCine .cineArt img{image-rendering:auto}
 .stdCine .cineArt:has([style*="actor-"]){width:min(34vh,170px);height:min(34vh,170px)}

@@ -22,6 +22,8 @@
   const texture=({pantry24:'water',pantry27:'nature',ramen:'fire'})[u.id]||
    (/불꽃|화염|불씨/.test(material)?'fire':/물결|물줄기|해류|국물|거품|과즙|수프|파도/.test(material)?'water':
    /포자|잎맥|꽃잎/.test(material)?'nature':/종을|빛무리/.test(material)?'holy':undefined);
+  const fx=globalThis.unitFx?.profile(u.id,u.grade);
+  if(fx)return {el:fx.element,wp,weapon:fx.kind,accent:u.id==='curryStew'&&u.grade<6?'sand':fx.kind==='fist'?'blunt':fx.kind,element:fx.element};
   return {el,wp,weapon:families[wp]||'food',accent,element,texture};
  }
  // Pixabay originals remain untouched. Cue points in seconds, then relative gain.
@@ -69,10 +71,14 @@
   cutin:'magic-grand',critical:'sword-slice-heavy',rank:'impact-cinematic'};
  let slash=0;
  function samples(kind,grade,p,skill,heavy){
+  if(kind==='critical'&&p.weapon&&!['sword','twin','spear'].includes(p.weapon))return ['impact-ground'];
   if(cues[kind])return [kind];
   if(kind==='boss')return ['boss-footsteps','boss-roar'];
   if(kind==='fall')return p.combo>=5?['rock-smash']:[];
   if(kind!=='hit')return [events[kind]].filter(Boolean);
+  const nature={breath:['fire-magic','explosion-deep'],charge:['impact-ground'],claw:['wind-whoosh','rock-smash'],
+   gust:['wind-long'],frost:['ice-freeze'],spirit:['magic-impact'],dart:['arrow-shot'],food:['impact-ground']}[p.weapon];
+  if(nature)return nature;
   const weapon=p.accent||p.weapon;
   const hit=weapon==='twin'?'sword-slash-1':
    weapon==='sword'?(heavy||p.boss||skill?'sword-slice-heavy':(++slash%2?'sword-slash-1':'sword-slash-2')):
@@ -80,7 +86,7 @@
    weapon==='cannon'?(grade>=7?'cannon-1':'cannon-2'):weapons[weapon];
   const effect={zone:'ice-grand',burn:'fire-magic',pierce:'wind-whoosh',area:'explosion-deep',
    burst:'impact-cinematic',boss:'impact-cinematic',mark:'magic-grand'}[skill];
-  const element=elements[p.texture||p.element];
+  const element=weapon==='spear'?'wind-whoosh':elements[p.texture||p.element];
   const impact=p.boss?'impact-ground':weapon==='food'?'rock-smash':null;
   return [...new Set([hit,impact,weapon==='twin'?'sword-slash-2':null,effect,element].filter(Boolean))].slice(0,3);
  }
@@ -133,7 +139,7 @@
     active.values().next().value.stop();
    }
    last.set(tag,t);
-   const overrideKey={legend:'cutinLegend',critical:'impact',jackpot:'impactLegend',boss:'boss',cutin:'cutin'}[kind];
+   const overrideKey={legend:'cutinLegend',jackpot:'impactLegend',boss:'boss',cutin:'cutin'}[kind];
    const override=overrideKey&&window.stdAssets?.sfx?.[overrideKey];
    if(override){window.stdMusic?.duck(950,.29);ui(override,.78+Math.random()*.1,.97+Math.random()*.06);return}
    const battle=!major||kind==='boss'||kind==='death'||kind==='critical';
@@ -210,18 +216,25 @@
     // 12/14 대표 '챠라라랑 경박': 올라가는 아르페지오 삭제 → 동시에 울리는 낮은 파워코드가 아래로 가라앉는 웅장한 울림
     (dark?[1,1.06,1.5]:[.5,1,1.5]).forEach(ratio=>
      layer('sawtooth',root*ratio,root*ratio*.72,1.2,.1,0));
+    if(kind==='critical'){if(p.weapon==='breath')air(540,80,.43,.6);else layer('metal',2200,360,.25,.45,.008);boom(86,.24,.32,.018);return}
     if(battle){layer('metal',1850,560,.14,.24,.03);return}
     if(grade>=6)boom(98,.9,.3,.18);
     if(grade>=8){boom(174,.75,.32,.23);boom(66,1.1,.34,.3)}
     return;
    }
    if(kind==='fall'){
-    air(1280,160,.18,.54);
-    layer('metal',2250,680,.105,p.combo>=5?.46:.21,.012);
+    const tier=p.combo>=20?3:p.combo>=10?2:p.combo>=5?1:0;
+    air(920,115,.14+tier*.025,.39);
+    boom(114-tier*12,.12+tier*.045,.26+tier*.07,.012);
+    if(tier>=2)layer('sawtooth',107,48,.16,.08*tier,.023);
     return;
    }
    function strike(w,at=0){
     switch(w){
+     case 'breath':boom(92,.55,.55,at);air(610,78,.49,.65,at);break;
+     case 'claw':air(3700,180,.14,.64,at);air(2100,150,.16,.38,at+.043);break;
+     case 'gust':air(1500,220,.44,.49,at);break;
+     case 'fist':case 'charge':boom(105,.28,.5,at);break;
      case 'sword':case 'twin':
       air(5500,740,.15,.58,at);layer('metal',3200,940,.16,.25,at);
       if(w==='twin')strike('sword',at+.081);break;
@@ -268,6 +281,8 @@
  function contacts(hits){
   try{
    if(!audioAllowed()||!hits.length)return;
+   const crit=hits.find(q=>q.critical);
+   if(crit)play('critical',6,crit.dishId?profile({id:crit.dishId,grade:crit.grade}):{},'',true);
    const byUnit=new Map();
    for(const q of hits){
     if(!q.dishId)continue;
