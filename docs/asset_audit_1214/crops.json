@@ -1,0 +1,5159 @@
+{
+  "a/ms_ant.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_ant-01.webp",
+      "removed": 0,
+      "scale": 0.9391
+    }
+  ],
+  "a/ms_aworm.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_aworm-01.webp",
+      "removed": 0,
+      "scale": 1.08
+    }
+  ],
+  "a/ms_axolotl.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_axolotl-01.webp",
+      "removed": 0,
+      "scale": 1.0
+    }
+  ],
+  "a/ms_bat.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_bat-01.webp",
+      "removed": 0,
+      "scale": 0.96
+    }
+  ],
+  "a/ms_bdrag.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_bdrag-01.webp",
+      "removed": 0,
+      "scale": 1.0485
+    }
+  ],
+  "a/ms_bean.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_bean-01.webp",
+      "removed": 0,
+      "scale": 0.8816
+    }
+  ],
+  "a/ms_bee.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_bee-01.webp",
+      "removed": 0,
+      "scale": 0.9391
+    }
+  ],
+  "a/ms_beetle.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_beetle-01.webp",
+      "removed": 0,
+      "scale": 0.931
+    }
+  ],
+  "a/ms_bfairy.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_bfairy-01.webp",
+      "removed": 0,
+      "scale": 0.9774
+    }
+  ],
+  "a/ms_boar.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_boar-01.webp",
+      "removed": 0,
+      "scale": 0.9391
+    }
+  ],
+  "a/ms_broc.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_broc-01.webp",
+      "removed": 0,
+      "scale": 0.9774
+    }
+  ],
+  "a/ms_cat.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cat-01.webp",
+      "removed": 0,
+      "scale": 0.8926
+    }
+  ],
+  "a/ms_cat2.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cat2-01.webp",
+      "removed": 0,
+      "scale": 0.9153
+    }
+  ],
+  "a/ms_cbeaver.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cbeaver-01.webp",
+      "removed": 0,
+      "scale": 1.0141
+    }
+  ],
+  "a/ms_ccrab.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_ccrab-01.webp",
+      "removed": 0,
+      "scale": 1.0189
+    }
+  ],
+  "a/ms_cfairy.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cfairy-01.webp",
+      "removed": 0,
+      "scale": 1.0141
+    }
+  ],
+  "a/ms_cham.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cham-01.webp",
+      "removed": 0,
+      "scale": 0.9038
+    }
+  ],
+  "a/ms_cheese.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cheese-01.webp",
+      "removed": 0,
+      "scale": 0.9954
+    }
+  ],
+  "a/ms_chest.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_chest-01.webp",
+      "removed": 0,
+      "scale": 1.0093
+    }
+  ],
+  "a/ms_choco.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_choco-01.webp",
+      "removed": 0,
+      "scale": 0.9954
+    }
+  ],
+  "a/ms_cloud.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cloud-01.webp",
+      "removed": 0,
+      "scale": 0.9191
+    }
+  ],
+  "a/ms_corn.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_corn-01.webp",
+      "removed": 0,
+      "scale": 0.9231
+    }
+  ],
+  "a/ms_cpanda.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cpanda-01.webp",
+      "removed": 0,
+      "scale": 0.973
+    }
+  ],
+  "a/ms_crow.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_crow-01.webp",
+      "removed": 0,
+      "scale": 0.9391
+    }
+  ],
+  "a/ms_cryhedge.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cryhedge-01.webp",
+      "removed": 0,
+      "scale": 1.0141
+    }
+  ],
+  "a/ms_csheep.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_csheep-01.webp",
+      "removed": 0,
+      "scale": 0.931
+    }
+  ],
+  "a/ms_cupcake.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_cupcake-01.webp",
+      "removed": 0,
+      "scale": 0.8745
+    }
+  ],
+  "a/ms_earwig.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_earwig-01.webp",
+      "removed": 0,
+      "scale": 0.927
+    }
+  ],
+  "a/ms_flame.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_flame-01.webp",
+      "removed": 0,
+      "scale": 0.9774
+    }
+  ],
+  "a/ms_fturtle.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_fturtle-01.webp",
+      "removed": 0,
+      "scale": 1.0385
+    }
+  ],
+  "a/ms_ginkgo.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_ginkgo-01.webp",
+      "removed": 0,
+      "scale": 0.9686
+    }
+  ],
+  "a/ms_goat.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_goat-01.webp",
+      "removed": 0,
+      "scale": 0.9474
+    }
+  ],
+  "a/ms_grape.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_grape-01.webp",
+      "removed": 0,
+      "scale": 0.9515
+    }
+  ],
+  "a/ms_hbear.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_hbear-01.webp",
+      "removed": 0,
+      "scale": 0.9558
+    }
+  ],
+  "a/ms_hedge.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_hedge-01.webp",
+      "removed": 0,
+      "scale": 0.9231
+    }
+  ],
+  "a/ms_hop.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_hop-01.webp",
+      "removed": 0,
+      "scale": 0.9076
+    }
+  ],
+  "a/ms_hpony.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_hpony-01.webp",
+      "removed": 0,
+      "scale": 0.9954
+    }
+  ],
+  "a/ms_icecream.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_icecream-01.webp",
+      "removed": 0,
+      "scale": 1.0588
+    }
+  ],
+  "a/ms_imp.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_imp-01.webp",
+      "removed": 0,
+      "scale": 1.0047
+    }
+  ],
+  "a/ms_ipeng.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_ipeng-01.webp",
+      "removed": 0,
+      "scale": 0.973
+    }
+  ],
+  "a/ms_jelly.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_jelly-01.webp",
+      "removed": 0,
+      "scale": 1.0047
+    }
+  ],
+  "a/ms_kiwibird.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_kiwibird-01.webp",
+      "removed": 0,
+      "scale": 1.0588
+    }
+  ],
+  "a/ms_kowl.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_kowl-01.webp",
+      "removed": 0,
+      "scale": 1.064
+    }
+  ],
+  "a/ms_ladybug.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_ladybug-01.webp",
+      "removed": 0,
+      "scale": 1.0286
+    }
+  ],
+  "a/ms_lduck.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_lduck-01.webp",
+      "removed": 0,
+      "scale": 1.0189
+    }
+  ],
+  "a/ms_llama.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_llama-01.webp",
+      "removed": 0,
+      "scale": 1.0093
+    }
+  ],
+  "a/ms_mbear.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_mbear-01.webp",
+      "removed": 0,
+      "scale": 1.0286
+    }
+  ],
+  "a/ms_mbee.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_mbee-01.webp",
+      "removed": 0,
+      "scale": 0.9863
+    }
+  ],
+  "a/ms_meloct.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_meloct-01.webp",
+      "removed": 0,
+      "scale": 0.9818
+    }
+  ],
+  "a/ms_mfox.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_mfox-01.webp",
+      "removed": 0,
+      "scale": 1.0237
+    }
+  ],
+  "a/ms_mlizard.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_mlizard-01.webp",
+      "removed": 0,
+      "scale": 0.9643
+    }
+  ],
+  "a/ms_moct.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_moct-01.webp",
+      "removed": 0,
+      "scale": 0.9774
+    }
+  ],
+  "a/ms_mole.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_mole-01.webp",
+      "removed": 0,
+      "scale": 1.0047
+    }
+  ],
+  "a/ms_monkey.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_monkey-01.webp",
+      "removed": 0,
+      "scale": 1.0189
+    }
+  ],
+  "a/ms_moon.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_moon-01.webp",
+      "removed": 0,
+      "scale": 1.0693
+    }
+  ],
+  "a/ms_mosq.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_mosq-01.webp",
+      "removed": 0,
+      "scale": 0.927
+    }
+  ],
+  "a/ms_mossbot.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_mossbot-01.webp",
+      "removed": 0,
+      "scale": 0.973
+    }
+  ],
+  "a/ms_moth.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_moth-01.webp",
+      "removed": 0,
+      "scale": 0.927
+    }
+  ],
+  "a/ms_mouse.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_mouse-01.webp",
+      "removed": 0,
+      "scale": 0.9351
+    }
+  ],
+  "a/ms_pbear.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_pbear-01.webp",
+      "removed": 0,
+      "scale": 1.0335
+    }
+  ],
+  "a/ms_pboar.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_pboar-01.webp",
+      "removed": 0,
+      "scale": 0.9643
+    }
+  ],
+  "a/ms_pcat.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_pcat-01.webp",
+      "removed": 0,
+      "scale": 0.9954
+    }
+  ],
+  "a/ms_pfox.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_pfox-01.webp",
+      "removed": 0,
+      "scale": 0.9954
+    }
+  ],
+  "a/ms_rabbit.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_rabbit-01.webp",
+      "removed": 0,
+      "scale": 0.931
+    }
+  ],
+  "a/ms_raccoon.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_raccoon-01.webp",
+      "removed": 0,
+      "scale": 0.9391
+    }
+  ],
+  "a/ms_rbfly.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_rbfly-01.webp",
+      "removed": 0,
+      "scale": 1.0385
+    }
+  ],
+  "a/ms_rbird.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_rbird-01.webp",
+      "removed": 0,
+      "scale": 1.0537
+    }
+  ],
+  "a/ms_rsnail.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_rsnail-01.webp",
+      "removed": 0,
+      "scale": 1.0141
+    }
+  ],
+  "a/ms_sdragon.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_sdragon-01.webp",
+      "removed": 0,
+      "scale": 0.8816
+    }
+  ],
+  "a/ms_sdrg2.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_sdrg2-01.webp",
+      "removed": 0,
+      "scale": 0.96
+    }
+  ],
+  "a/ms_sheep.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_sheep-01.webp",
+      "removed": 0,
+      "scale": 0.9391
+    }
+  ],
+  "a/ms_snail.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_snail-01.webp",
+      "removed": 0,
+      "scale": 0.9351
+    }
+  ],
+  "a/ms_snake.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_snake-01.webp",
+      "removed": 0,
+      "scale": 0.9191
+    }
+  ],
+  "a/ms_spider.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_spider-01.webp",
+      "removed": 0,
+      "scale": 0.9558
+    }
+  ],
+  "a/ms_stink.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_stink-01.webp",
+      "removed": 0,
+      "scale": 0.9391
+    }
+  ],
+  "a/ms_swhale.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_swhale-01.webp",
+      "removed": 0,
+      "scale": 0.9153
+    }
+  ],
+  "a/ms_tmonkey.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_tmonkey-01.webp",
+      "removed": 0,
+      "scale": 0.9432
+    }
+  ],
+  "a/ms_tmush.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_tmush-01.webp",
+      "removed": 0,
+      "scale": 1.0189
+    }
+  ],
+  "a/ms_toucan.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_toucan-01.webp",
+      "removed": 0,
+      "scale": 0.927
+    }
+  ],
+  "a/ms_turtle.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_turtle-01.webp",
+      "removed": 0,
+      "scale": 0.9474
+    }
+  ],
+  "a/ms_unicorn.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_unicorn-01.webp",
+      "removed": 0,
+      "scale": 0.8926
+    }
+  ],
+  "a/ms_wmole.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_wmole-01.webp",
+      "removed": 0,
+      "scale": 0.973
+    }
+  ],
+  "a/ms_wshark.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ms_wshark-01.webp",
+      "removed": 0,
+      "scale": 0.878
+    }
+  ],
+  "a/us_u01.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u01-01.webp",
+      "removed": 0,
+      "scale": 0.7152
+    }
+  ],
+  "a/us_u02.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u02-01.webp",
+      "removed": 0,
+      "scale": 0.7129
+    }
+  ],
+  "a/us_u03.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u03-01.webp",
+      "removed": 0,
+      "scale": 0.7152
+    }
+  ],
+  "a/us_u04.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u04-01.webp",
+      "removed": 0,
+      "scale": 0.7687
+    }
+  ],
+  "a/us_u05.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u05-01.webp",
+      "removed": 0,
+      "scale": 0.7714
+    }
+  ],
+  "a/us_u06.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u06-01.webp",
+      "removed": 0,
+      "scale": 0.7855
+    }
+  ],
+  "a/us_u07.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u07-01.webp",
+      "removed": 0,
+      "scale": 0.7883
+    }
+  ],
+  "a/us_u08.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u08-01.webp",
+      "removed": 0,
+      "scale": 0.7448
+    }
+  ],
+  "a/us_u09.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u09-01.webp",
+      "removed": 0,
+      "scale": 0.7855
+    }
+  ],
+  "a/us_u10.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u10-01.webp",
+      "removed": 0,
+      "scale": 0.7714
+    }
+  ],
+  "a/us_u11.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u11-01.webp",
+      "removed": 0,
+      "scale": 0.7448
+    }
+  ],
+  "a/us_u12.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u12-01.webp",
+      "removed": 0,
+      "scale": 0.7526
+    }
+  ],
+  "a/us_u13.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u13-01.webp",
+      "removed": 0,
+      "scale": 0.7372
+    }
+  ],
+  "a/us_u14.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u14-01.webp",
+      "removed": 0,
+      "scale": 0.7448
+    }
+  ],
+  "a/us_u15.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u15-01.webp",
+      "removed": 0,
+      "scale": 0.7474
+    }
+  ],
+  "a/us_u16.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u16-01.webp",
+      "removed": 0,
+      "scale": 0.7883
+    }
+  ],
+  "a/us_u17.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u17-01.webp",
+      "removed": 0,
+      "scale": 0.7448
+    }
+  ],
+  "a/us_u18.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u18-01.webp",
+      "removed": 0,
+      "scale": 0.7474
+    }
+  ],
+  "a/us_u19.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u19-01.webp",
+      "removed": 0,
+      "scale": 0.7248
+    }
+  ],
+  "a/us_u20.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u20-01.webp",
+      "removed": 0,
+      "scale": 0.7474
+    }
+  ],
+  "a/us_u21.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u21-01.webp",
+      "removed": 0,
+      "scale": 0.7526
+    }
+  ],
+  "a/us_u22.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u22-01.webp",
+      "removed": 0,
+      "scale": 0.7372
+    }
+  ],
+  "a/us_u23.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u23-01.webp",
+      "removed": 0,
+      "scale": 0.7526
+    }
+  ],
+  "a/us_u23L.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u23L-01.webp",
+      "removed": 0,
+      "scale": 0.777
+    }
+  ],
+  "a/us_u24.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u24-01.webp",
+      "removed": 0,
+      "scale": 0.7526
+    }
+  ],
+  "a/us_u25.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u25-01.webp",
+      "removed": 0,
+      "scale": 0.7687
+    }
+  ],
+  "a/us_u26.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u26-01.webp",
+      "removed": 0,
+      "scale": 0.7372
+    }
+  ],
+  "a/us_u27.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u27-01.webp",
+      "removed": 0,
+      "scale": 0.7633
+    }
+  ],
+  "a/us_u28.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u28-01.webp",
+      "removed": 0,
+      "scale": 0.7423
+    }
+  ],
+  "a/us_u29.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u29-01.webp",
+      "removed": 0,
+      "scale": 0.7248
+    }
+  ],
+  "a/us_u30.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u30-01.webp",
+      "removed": 0,
+      "scale": 0.7633
+    }
+  ],
+  "a/us_u31.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u31-01.webp",
+      "removed": 0,
+      "scale": 0.7248
+    }
+  ],
+  "a/us_u32.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u32-01.webp",
+      "removed": 0,
+      "scale": 0.7714
+    }
+  ],
+  "a/us_u33.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u33-01.webp",
+      "removed": 0,
+      "scale": 0.7423
+    }
+  ],
+  "a/us_u34.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u34-01.webp",
+      "removed": 0,
+      "scale": 0.7397
+    }
+  ],
+  "a/us_u35.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u35-01.webp",
+      "removed": 0,
+      "scale": 0.7397
+    }
+  ],
+  "a/us_u36.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u36-01.webp",
+      "removed": 0,
+      "scale": 0.7397
+    }
+  ],
+  "a/us_u37.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u37-01.webp",
+      "removed": 0,
+      "scale": 0.7633
+    }
+  ],
+  "a/us_u38.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u38-01.webp",
+      "removed": 0,
+      "scale": 0.7372
+    }
+  ],
+  "a/us_u39.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u39-01.webp",
+      "removed": 0,
+      "scale": 0.7474
+    }
+  ],
+  "a/us_u40.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u40-01.webp",
+      "removed": 0,
+      "scale": 0.72
+    }
+  ],
+  "a/us_u41.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u41-01.webp",
+      "removed": 0,
+      "scale": 0.7474
+    }
+  ],
+  "a/us_u42.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u42-01.webp",
+      "removed": 0,
+      "scale": 0.8182
+    }
+  ],
+  "a/us_u42s1.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u42s1-01.webp",
+      "removed": 0,
+      "scale": 0.864
+    }
+  ],
+  "a/us_u43.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u43-01.webp",
+      "removed": 0,
+      "scale": 0.7448
+    }
+  ],
+  "a/us_u44.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u44-01.webp",
+      "removed": 0,
+      "scale": 0.931
+    }
+  ],
+  "a/us_u45.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u45-01.webp",
+      "removed": 0,
+      "scale": 0.7423
+    }
+  ],
+  "a/us_u45s1.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u45s1-01.webp",
+      "removed": 0,
+      "scale": 0.7347
+    }
+  ],
+  "a/us_u46.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u46-01.webp",
+      "removed": 0,
+      "scale": 0.7224
+    }
+  ],
+  "a/us_u47.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u47-01.webp",
+      "removed": 0,
+      "scale": 0.9474
+    }
+  ],
+  "a/us_u48.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u48-01.webp",
+      "removed": 0,
+      "scale": 0.7224
+    }
+  ],
+  "a/us_u49.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u49-01.webp",
+      "removed": 0,
+      "scale": 0.7347
+    }
+  ],
+  "a/us_u50.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u50-01.webp",
+      "removed": 0,
+      "scale": 0.7248
+    }
+  ],
+  "a/us_u51.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u51-01.webp",
+      "removed": 0,
+      "scale": 0.7579
+    }
+  ],
+  "a/us_u52.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u52-01.webp",
+      "removed": 0,
+      "scale": 0.812
+    }
+  ],
+  "a/us_u53.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u53-01.webp",
+      "removed": 0,
+      "scale": 0.927
+    }
+  ],
+  "a/us_u54.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u54-01.webp",
+      "removed": 0,
+      "scale": 0.9076
+    }
+  ],
+  "a/us_u55.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u55-01.webp",
+      "removed": 0,
+      "scale": 0.766
+    }
+  ],
+  "a/us_u56.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u56-01.webp",
+      "removed": 0,
+      "scale": 0.7526
+    }
+  ],
+  "a/us_u57.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u57-01.webp",
+      "removed": 0,
+      "scale": 0.7526
+    }
+  ],
+  "a/us_u57s1.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u57s1-01.webp",
+      "removed": 0,
+      "scale": 0.7526
+    }
+  ],
+  "a/us_u58.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u58-01.webp",
+      "removed": 0,
+      "scale": 0.7941
+    }
+  ],
+  "a/us_u59.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u59-01.webp",
+      "removed": 0,
+      "scale": 0.766
+    }
+  ],
+  "a/us_u59s1.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u59s1-01.webp",
+      "removed": 0,
+      "scale": 0.766
+    }
+  ],
+  "a/us_u60.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u60-01.webp",
+      "removed": 0,
+      "scale": 0.8
+    }
+  ],
+  "a/us_u60s1.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u60s1-01.webp",
+      "removed": 0,
+      "scale": 0.8
+    }
+  ],
+  "a/us_u61.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u61-01.webp",
+      "removed": 0,
+      "scale": 0.8
+    }
+  ],
+  "a/us_u61s1.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u61s1-01.webp",
+      "removed": 0,
+      "scale": 0.7579
+    }
+  ],
+  "a/us_u62.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u62-01.webp",
+      "removed": 0,
+      "scale": 0.7347
+    }
+  ],
+  "a/us_u63.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u63-01.webp",
+      "removed": 0,
+      "scale": 0.8372
+    }
+  ],
+  "a/us_u64.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u64-01.webp",
+      "removed": 0,
+      "scale": 0.806
+    }
+  ],
+  "a/us_u65.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/us_u65-01.webp",
+      "removed": 0,
+      "scale": 0.9191
+    }
+  ],
+  "b/us_u23.webp": [
+    {
+      "cell": 2,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/b-us_u23-02.webp",
+      "removed": 0,
+      "scale": 1.2857
+    },
+    {
+      "cell": 6,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/b-us_u23-06.webp",
+      "removed": 0,
+      "scale": 1.2857
+    }
+  ],
+  "b/us_u61s1.webp": [
+    {
+      "cell": 2,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/b-us_u61s1-02.webp",
+      "removed": 0,
+      "scale": 1.2343
+    },
+    {
+      "cell": 6,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/b-us_u61s1-06.webp",
+      "removed": 0,
+      "scale": 1.2343
+    }
+  ],
+  "play/actor-b2.webp": [
+    {
+      "cell": 1,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-01.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-02.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 3,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-03.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 4,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-04.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 5,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-05.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 6,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-06.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 7,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-07.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 8,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-08.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 9,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-09.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 10,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-10.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 11,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-11.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 12,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-12.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 13,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-13.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 14,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-14.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 15,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-15.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 16,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-b2-16.webp",
+      "removed": 0,
+      "scale": 1.3158
+    }
+  ],
+  "play/actor-b3.webp": [
+    {
+      "cell": 1,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-01.webp",
+      "removed": 0,
+      "scale": 1.4834
+    },
+    {
+      "cell": 2,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-02.webp",
+      "removed": 0,
+      "scale": 1.4834
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-03.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 4,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-04.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 5,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-05.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 6,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-06.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 7,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-07.webp",
+      "removed": 0,
+      "scale": 1.4933
+    },
+    {
+      "cell": 8,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-08.webp",
+      "removed": 0,
+      "scale": 1.4834
+    },
+    {
+      "cell": 9,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-09.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 10,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-10.webp",
+      "removed": 0,
+      "scale": 1.4834
+    },
+    {
+      "cell": 11,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-11.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 12,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-12.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 13,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-13.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 14,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-14.webp",
+      "removed": 0,
+      "scale": 1.4834
+    },
+    {
+      "cell": 15,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-15.webp",
+      "removed": 0,
+      "scale": 1.4834
+    },
+    {
+      "cell": 16,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-b3-16.webp",
+      "removed": 0,
+      "scale": 1.4834
+    }
+  ],
+  "play/actor-c2.webp": [
+    {
+      "cell": 1,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-01.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-02.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 3,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-03.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 4,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-04.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 5,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-05.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 6,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-06.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 7,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-07.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 8,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-08.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 9,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-09.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 10,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-10.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 11,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-11.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 12,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-12.webp",
+      "removed": 0,
+      "scale": 1.3245
+    },
+    {
+      "cell": 13,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-13.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 14,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-14.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 15,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-15.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 16,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-c2-16.webp",
+      "removed": 0,
+      "scale": 1.3158
+    }
+  ],
+  "play/actor-c3.webp": [
+    {
+      "cell": 1,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-01.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 2,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-02.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-03.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 4,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-04.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 5,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-05.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 6,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-06.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 7,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-07.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 8,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-08.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 9,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-09.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 10,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-10.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 11,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-11.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 12,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-12.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 13,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-13.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 14,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-14.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 15,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-15.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 16,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-c3-16.webp",
+      "removed": 0,
+      "scale": 1.4737
+    }
+  ],
+  "play/actor-d2.webp": [
+    {
+      "cell": 1,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-d2-01.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-d2-02.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 3,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-d2-03.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 4,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-d2-04.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 5,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-d2-05.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 6,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-d2-06.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 7,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-d2-07.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 8,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-d2-08.webp",
+      "removed": 0,
+      "scale": 1.3158
+    },
+    {
+      "cell": 9,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/actor-d2-09.webp",
+      "removed": 0,
+      "scale": 1.3158
+    }
+  ],
+  "play/actor-d3.webp": [
+    {
+      "cell": 1,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-d3-01.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 2,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-d3-02.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-d3-03.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 4,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-d3-04.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 5,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-d3-05.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 6,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-d3-06.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 7,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-d3-07.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 8,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-d3-08.webp",
+      "removed": 0,
+      "scale": 1.4737
+    },
+    {
+      "cell": 9,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/actor-d3-09.webp",
+      "removed": 0,
+      "scale": 1.4737
+    }
+  ],
+  "play/art/boss-369.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-369-01.webp",
+      "removed": 10399,
+      "scale": 0.3423
+    }
+  ],
+  "play/art/boss-370.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-370-01.webp",
+      "removed": 14968,
+      "scale": 0.3541
+    }
+  ],
+  "play/art/boss-371.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-371-01.webp",
+      "removed": 4409,
+      "scale": 0.3506
+    }
+  ],
+  "play/art/boss-372.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-372-01.webp",
+      "removed": 9739,
+      "scale": 0.3489
+    }
+  ],
+  "play/art/boss-373.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-373-01.webp",
+      "removed": 8392,
+      "scale": 0.3478
+    }
+  ],
+  "play/art/boss-374.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-374-01.webp",
+      "removed": 8007,
+      "scale": 0.3564
+    }
+  ],
+  "play/art/boss-375.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-375-01.webp",
+      "removed": 7023,
+      "scale": 0.3564
+    }
+  ],
+  "play/art/boss-376.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-376-01.webp",
+      "removed": 14942,
+      "scale": 0.3506
+    }
+  ],
+  "play/art/boss-377.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-377-01.webp",
+      "removed": 6129,
+      "scale": 0.3541
+    }
+  ],
+  "play/art/boss-378.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boss-378-01.webp",
+      "removed": 47719,
+      "scale": 0.3375
+    }
+  ],
+  "play/art/enemy-armor.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/enemy-armor-01.webp",
+      "removed": 1515,
+      "scale": 0.8504
+    }
+  ],
+  "play/art/enemy-fast.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/enemy-fast-01.webp",
+      "removed": 6214,
+      "scale": 0.9191
+    }
+  ],
+  "play/art/enemy-normal.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/enemy-normal-01.webp",
+      "removed": 1965,
+      "scale": 0.8538
+    }
+  ],
+  "play/art/enemy-split.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/enemy-split-01.webp",
+      "removed": 1645,
+      "scale": 0.864
+    }
+  ],
+  "play/art/mob/ant.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ant-01.webp",
+      "removed": 311,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/aworm.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/aworm-01.webp",
+      "removed": 230,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/axolotl.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/axolotl-01.webp",
+      "removed": 189,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/bat.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/bat-01.webp",
+      "removed": 142,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/bdrag.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/bdrag-01.webp",
+      "removed": 194,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/bean.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/bean-01.webp",
+      "removed": 219,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/bee.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/bee-01.webp",
+      "removed": 219,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/beetle.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/beetle-01.webp",
+      "removed": 275,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/bfairy.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/bfairy-01.webp",
+      "removed": 181,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/boar.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/boar-01.webp",
+      "removed": 218,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/broc.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/broc-01.webp",
+      "removed": 171,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/cat.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cat-01.webp",
+      "removed": 241,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/cat2.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cat2-01.webp",
+      "removed": 200,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/cbeaver.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cbeaver-01.webp",
+      "removed": 141,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/ccrab.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ccrab-01.webp",
+      "removed": 203,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/cfairy.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cfairy-01.webp",
+      "removed": 96,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/cham.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cham-01.webp",
+      "removed": 186,
+      "scale": 0.9908
+    }
+  ],
+  "play/art/mob/cheese.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cheese-01.webp",
+      "removed": 222,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/chest.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/chest-01.webp",
+      "removed": 297,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/choco.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/choco-01.webp",
+      "removed": 108,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/cloud.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cloud-01.webp",
+      "removed": 243,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/corn.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/corn-01.webp",
+      "removed": 158,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/cpanda.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cpanda-01.webp",
+      "removed": 278,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/crow.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/crow-01.webp",
+      "removed": 162,
+      "scale": 0.9954
+    }
+  ],
+  "play/art/mob/cryhedge.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cryhedge-01.webp",
+      "removed": 171,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/csheep.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/csheep-01.webp",
+      "removed": 211,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/cupcake.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/cupcake-01.webp",
+      "removed": 168,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/earwig.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/earwig-01.webp",
+      "removed": 431,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/flame.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/flame-01.webp",
+      "removed": 193,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/fturtle.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/fturtle-01.webp",
+      "removed": 293,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/ginkgo.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ginkgo-01.webp",
+      "removed": 160,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/goat.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/goat-01.webp",
+      "removed": 345,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/grape.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/grape-01.webp",
+      "removed": 318,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/hbear.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/hbear-01.webp",
+      "removed": 199,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/hedge.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/hedge-01.webp",
+      "removed": 172,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/hop.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/hop-01.webp",
+      "removed": 259,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/hpony.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/hpony-01.webp",
+      "removed": 195,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/icecream.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/icecream-01.webp",
+      "removed": 165,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/imp.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/imp-01.webp",
+      "removed": 131,
+      "scale": 1.0693
+    }
+  ],
+  "play/art/mob/ipeng.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ipeng-01.webp",
+      "removed": 213,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/jelly.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/jelly-01.webp",
+      "removed": 209,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/kiwibird.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/kiwibird-01.webp",
+      "removed": 198,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/kowl.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/kowl-01.webp",
+      "removed": 196,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/ladybug.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/ladybug-01.webp",
+      "removed": 222,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/lduck.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/lduck-01.webp",
+      "removed": 287,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/llama.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/llama-01.webp",
+      "removed": 140,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/mbear.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/mbear-01.webp",
+      "removed": 232,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/mbee.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/mbee-01.webp",
+      "removed": 163,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/meloct.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/meloct-01.webp",
+      "removed": 205,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/mfox.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/mfox-01.webp",
+      "removed": 254,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/mlizard.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/mlizard-01.webp",
+      "removed": 135,
+      "scale": 0.9686
+    }
+  ],
+  "play/art/mob/moct.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/moct-01.webp",
+      "removed": 205,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/mole.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/mole-01.webp",
+      "removed": 133,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/monkey.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/monkey-01.webp",
+      "removed": 170,
+      "scale": 1.0854
+    }
+  ],
+  "play/art/mob/moon.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/moon-01.webp",
+      "removed": 175,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/mosq.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/mosq-01.webp",
+      "removed": 312,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/mossbot.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/mossbot-01.webp",
+      "removed": 174,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/moth.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/moth-01.webp",
+      "removed": 268,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/mouse.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/mouse-01.webp",
+      "removed": 241,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/pbear.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/pbear-01.webp",
+      "removed": 201,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/pboar.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/pboar-01.webp",
+      "removed": 94,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/pcat.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/pcat-01.webp",
+      "removed": 206,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/pfox.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/pfox-01.webp",
+      "removed": 176,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/rabbit.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/rabbit-01.webp",
+      "removed": 272,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/raccoon.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/raccoon-01.webp",
+      "removed": 188,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/rbfly.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/rbfly-01.webp",
+      "removed": 236,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/rbird.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/rbird-01.webp",
+      "removed": 180,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/rsnail.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/rsnail-01.webp",
+      "removed": 178,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/sdragon.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/sdragon-01.webp",
+      "removed": 202,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/sdrg2.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/sdrg2-01.webp",
+      "removed": 173,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/sheep.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/sheep-01.webp",
+      "removed": 272,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/snail.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/snail-01.webp",
+      "removed": 210,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/snake.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/snake-01.webp",
+      "removed": 167,
+      "scale": 1.0093
+    }
+  ],
+  "play/art/mob/spider.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/spider-01.webp",
+      "removed": 198,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/stink.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/stink-01.webp",
+      "removed": 241,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/swhale.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/swhale-01.webp",
+      "removed": 217,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/tmonkey.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/tmonkey-01.webp",
+      "removed": 223,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/tmush.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/tmush-01.webp",
+      "removed": 236,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/toucan.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/toucan-01.webp",
+      "removed": 144,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/turtle.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/turtle-01.webp",
+      "removed": 273,
+      "scale": 0.96
+    }
+  ],
+  "play/art/mob/unicorn.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/unicorn-01.webp",
+      "removed": 291,
+      "scale": 0.9558
+    }
+  ],
+  "play/art/mob/wmole.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/wmole-01.webp",
+      "removed": 210,
+      "scale": 0.9643
+    }
+  ],
+  "play/art/mob/wshark.webp": [
+    {
+      "cell": 1,
+      "stage": null,
+      "path": "docs/asset_audit_1214/normalized/wshark-01.webp",
+      "removed": 242,
+      "scale": 0.9558
+    }
+  ],
+  "play/evo-food-r02.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-01.webp",
+      "removed": 0,
+      "scale": 1.1892
+    },
+    {
+      "cell": 2,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-02.webp",
+      "removed": 0,
+      "scale": 1.1892
+    },
+    {
+      "cell": 3,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-03.webp",
+      "removed": 0,
+      "scale": 1.1892
+    },
+    {
+      "cell": 4,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-04.webp",
+      "removed": 0,
+      "scale": 1.1892
+    },
+    {
+      "cell": 5,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-05.webp",
+      "removed": 0,
+      "scale": 1.3514
+    },
+    {
+      "cell": 6,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-06.webp",
+      "removed": 0,
+      "scale": 1.3514
+    },
+    {
+      "cell": 7,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-07.webp",
+      "removed": 0,
+      "scale": 1.3605
+    },
+    {
+      "cell": 8,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-08.webp",
+      "removed": 0,
+      "scale": 1.3605
+    },
+    {
+      "cell": 9,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-09.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 10,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-10.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 11,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-11.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 12,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-food-r02-12.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-hq-r07-curryStew.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-curryStew-01.webp",
+      "removed": 0,
+      "scale": 0.9832
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-curryStew-02.webp",
+      "removed": 0,
+      "scale": 1.1173
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-curryStew-03.webp",
+      "removed": 0,
+      "scale": 1.2514
+    }
+  ],
+  "play/evo-hq-r07-grilledFish.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-grilledFish-01.webp",
+      "removed": 0,
+      "scale": 0.9888
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-grilledFish-02.webp",
+      "removed": 0,
+      "scale": 1.1173
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-grilledFish-03.webp",
+      "removed": 0,
+      "scale": 1.2514
+    }
+  ],
+  "play/evo-hq-r07-grilledTteok.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-grilledTteok-01.webp",
+      "removed": 0,
+      "scale": 0.9832
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-grilledTteok-02.webp",
+      "removed": 0,
+      "scale": 1.1173
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-grilledTteok-03.webp",
+      "removed": 0,
+      "scale": 1.2584
+    }
+  ],
+  "play/evo-hq-r07-onionRoast.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-onionRoast-01.webp",
+      "removed": 0,
+      "scale": 0.7458
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-onionRoast-02.webp",
+      "removed": 0,
+      "scale": 0.8475
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-onionRoast-03.webp",
+      "removed": 0,
+      "scale": 0.9492
+    }
+  ],
+  "play/evo-hq-r07-pantry24.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-pantry24-01.webp",
+      "removed": 0,
+      "scale": 0.7458
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-pantry24-02.webp",
+      "removed": 0,
+      "scale": 0.8475
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-pantry24-03.webp",
+      "removed": 0,
+      "scale": 0.9492
+    }
+  ],
+  "play/evo-hq-r07-pantry27.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-pantry27-01.webp",
+      "removed": 0,
+      "scale": 0.7458
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-pantry27-02.webp",
+      "removed": 0,
+      "scale": 0.8475
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-pantry27-03.webp",
+      "removed": 0,
+      "scale": 0.9492
+    }
+  ],
+  "play/evo-hq-r07-pudding.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-pudding-01.webp",
+      "removed": 0,
+      "scale": 0.7458
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-pudding-02.webp",
+      "removed": 1,
+      "scale": 0.8475
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-pudding-03.webp",
+      "removed": 0,
+      "scale": 0.9492
+    }
+  ],
+  "play/evo-hq-r07-ramen.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-ramen-01.webp",
+      "removed": 0,
+      "scale": 0.7458
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-ramen-02.webp",
+      "removed": 0,
+      "scale": 0.8475
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-ramen-03.webp",
+      "removed": 0,
+      "scale": 0.9492
+    }
+  ],
+  "play/evo-hq-r07-riceBowl.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-riceBowl-01.webp",
+      "removed": 0,
+      "scale": 0.9832
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-riceBowl-02.webp",
+      "removed": 0,
+      "scale": 1.1173
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-riceBowl-03.webp",
+      "removed": 0,
+      "scale": 1.2514
+    }
+  ],
+  "play/evo-hq-r07-roastCarrot.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-roastCarrot-01.webp",
+      "removed": 0,
+      "scale": 0.9832
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-roastCarrot-02.webp",
+      "removed": 0,
+      "scale": 1.1173
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-roastCarrot-03.webp",
+      "removed": 0,
+      "scale": 1.2514
+    }
+  ],
+  "play/evo-hq-r07-salmonGrill.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-salmonGrill-01.webp",
+      "removed": 0,
+      "scale": 0.7489
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-salmonGrill-02.webp",
+      "removed": 0,
+      "scale": 0.8475
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-salmonGrill-03.webp",
+      "removed": 0,
+      "scale": 0.9573
+    }
+  ],
+  "play/evo-hq-r07-seaweedRoll.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-seaweedRoll-01.webp",
+      "removed": 0,
+      "scale": 0.9832
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-seaweedRoll-02.webp",
+      "removed": 0,
+      "scale": 1.1173
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-seaweedRoll-03.webp",
+      "removed": 0,
+      "scale": 1.2514
+    }
+  ],
+  "play/evo-hq-r07-steak.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-steak-01.webp",
+      "removed": 0,
+      "scale": 0.9832
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-steak-02.webp",
+      "removed": 0,
+      "scale": 1.1173
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-steak-03.webp",
+      "removed": 0,
+      "scale": 1.2655
+    }
+  ],
+  "play/evo-hq-r07-tomatoSoup.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-tomatoSoup-01.webp",
+      "removed": 0,
+      "scale": 0.7458
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-tomatoSoup-02.webp",
+      "removed": 0,
+      "scale": 0.8475
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r07-tomatoSoup-03.webp",
+      "removed": 0,
+      "scale": 0.9492
+    }
+  ],
+  "play/evo-hq-r08-abaloneMoon.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-abaloneMoon-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-abaloneMoon-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-abaloneMoon-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-azureDragon.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-azureDragon-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-azureDragon-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-azureDragon-03.webp",
+      "removed": 2,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-bibimbap.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bibimbap-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bibimbap-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bibimbap-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-bisqueRamen.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bisqueRamen-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bisqueRamen-02.webp",
+      "removed": 17,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bisqueRamen-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-blackRisotto.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-blackRisotto-01.webp",
+      "removed": 0,
+      "scale": 0.5043
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-blackRisotto-02.webp",
+      "removed": 0,
+      "scale": 0.5666
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-blackRisotto-03.webp",
+      "removed": 62,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-blini.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-blini-01.webp",
+      "removed": 65,
+      "scale": 0.5087
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-blini-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-blini-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-bouillabaisse.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bouillabaisse-01.webp",
+      "removed": 14,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bouillabaisse-02.webp",
+      "removed": 1,
+      "scale": 0.5666
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bouillabaisse-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-bulgogi.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bulgogi-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bulgogi-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-bulgogi-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-burger.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-burger-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-burger-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-burger-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-caviarCanape.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-caviarCanape-01.webp",
+      "removed": 54,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-caviarCanape-02.webp",
+      "removed": 47,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-caviarCanape-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-caviarToast.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-caviarToast-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-caviarToast-02.webp",
+      "removed": 0,
+      "scale": 0.5666
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-caviarToast-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-cheese.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-cheese-01.webp",
+      "removed": 133,
+      "scale": 0.5057
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-cheese-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-cheese-03.webp",
+      "removed": 26,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-cheeseBurger.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-cheeseBurger-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-cheeseBurger-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-cheeseBurger-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-cheeseToast.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-cheeseToast-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-cheeseToast-02.webp",
+      "removed": 30,
+      "scale": 0.5848
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-cheeseToast-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-curry.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-curry-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-curry-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-curry-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-curryStew.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-curryStew-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-curryStew-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-curryStew-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-eggRice.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-eggRice-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-eggRice-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-eggRice-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-ex01.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex01-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex01-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex01-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-ex02.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex02-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex02-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex02-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-ex03.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex03-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex03-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex03-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-ex04.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex04-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex04-02.webp",
+      "removed": 0,
+      "scale": 0.5666
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex04-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-ex05.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex05-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex05-02.webp",
+      "removed": 37,
+      "scale": 0.5917
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex05-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-ex27.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex27-01.webp",
+      "removed": 0,
+      "scale": 0.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex27-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex27-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-ex29.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex29-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex29-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex29-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-ex30.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex30-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex30-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex30-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-ex31.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex31-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex31-02.webp",
+      "removed": 80,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ex31-03.webp",
+      "removed": 20,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-fish.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-fish-01.webp",
+      "removed": 27,
+      "scale": 0.5043
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-fish-02.webp",
+      "removed": 1,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-fish-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-flatbread.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-flatbread-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-flatbread-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-flatbread-03.webp",
+      "removed": 14,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-foieOpera.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-foieOpera-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-foieOpera-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-foieOpera-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-friedEgg.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-friedEgg-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-friedEgg-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-friedEgg-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-goldCrab.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-goldCrab-01.webp",
+      "removed": 68,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-goldCrab-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-goldCrab-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-gratin.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-gratin-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-gratin-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-gratin-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-grilledFish.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-grilledFish-01.webp",
+      "removed": 106,
+      "scale": 0.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-grilledFish-02.webp",
+      "removed": 18,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-grilledFish-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-grilledTteok.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-grilledTteok-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-grilledTteok-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-grilledTteok-03.webp",
+      "removed": 14,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-hiddenTteok.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-hiddenTteok-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-hiddenTteok-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-hiddenTteok-03.webp",
+      "removed": 14,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-imperialSoup.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-imperialSoup-01.webp",
+      "removed": 49,
+      "scale": 0.5223
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-imperialSoup-02.webp",
+      "removed": 12,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-imperialSoup-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-kimbap.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-kimbap-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-kimbap-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-kimbap-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-kimchiRamen.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-kimchiRamen-01.webp",
+      "removed": 64,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-kimchiRamen-02.webp",
+      "removed": 14,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-kimchiRamen-03.webp",
+      "removed": 9,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-kimchiRice.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-kimchiRice-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-kimchiRice-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-kimchiRice-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-lambCrown.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-lambCrown-01.webp",
+      "removed": 422,
+      "scale": 0.5366
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-lambCrown-02.webp",
+      "removed": 40,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-lambCrown-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-omelet.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-omelet-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-omelet-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-omelet-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-pancake.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pancake-01.webp",
+      "removed": 11,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pancake-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pancake-03.webp",
+      "removed": 187,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-pasta.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pasta-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pasta-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pasta-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-pekingDuck.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pekingDuck-01.webp",
+      "removed": 0,
+      "scale": 0.5029
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pekingDuck-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pekingDuck-03.webp",
+      "removed": 64,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-pizza.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pizza-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pizza-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pizza-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-porcini.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-porcini-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-porcini-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-porcini-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-pudding.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pudding-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pudding-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-pudding-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-riceBowl.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-riceBowl-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-riceBowl-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-riceBowl-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-ricecake.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ricecake-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ricecake-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-ricecake-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-risotto.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-risotto-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-risotto-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-risotto-03.webp",
+      "removed": 4,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-roastCarrot.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-roastCarrot-01.webp",
+      "removed": 0,
+      "scale": 0.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-roastCarrot-02.webp",
+      "removed": 11,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-roastCarrot-03.webp",
+      "removed": 24,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-rootRoast.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-rootRoast-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-rootRoast-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-rootRoast-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-salmonSteak.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-salmonSteak-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-salmonSteak-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-salmonSteak-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-salmonSushi.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-salmonSushi-01.webp",
+      "removed": 0,
+      "scale": 0.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-salmonSushi-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-salmonSushi-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-scallionPancake.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-scallionPancake-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-scallionPancake-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-scallionPancake-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-scarletPearl.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-scarletPearl-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-scarletPearl-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-scarletPearl-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-seaweedRoll.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-seaweedRoll-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-seaweedRoll-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-seaweedRoll-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-soup.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-soup-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-soup-02.webp",
+      "removed": 52,
+      "scale": 0.597
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-soup-03.webp",
+      "removed": 59,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-spicyNoodles.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-spicyNoodles-01.webp",
+      "removed": 116,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-spicyNoodles-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-spicyNoodles-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-steak.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-steak-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-steak-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-steak-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-strawberryCake.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-strawberryCake-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-strawberryCake-02.webp",
+      "removed": 30,
+      "scale": 0.6061
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-strawberryCake-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-sushi.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-sushi-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-sushi-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-sushi-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-thermidor.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-thermidor-01.webp",
+      "removed": 0,
+      "scale": 0.4986
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-thermidor-02.webp",
+      "removed": 0,
+      "scale": 0.5714
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-thermidor-03.webp",
+      "removed": 22,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-truffleBurger.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-truffleBurger-01.webp",
+      "removed": 0,
+      "scale": 0.5029
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-truffleBurger-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-truffleBurger-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-trufflePasta.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-trufflePasta-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-trufflePasta-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-trufflePasta-03.webp",
+      "removed": 0,
+      "scale": 0.6346
+    }
+  ],
+  "play/evo-hq-r08-truffleRoast.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-truffleRoast-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-truffleRoast-02.webp",
+      "removed": 0,
+      "scale": 0.5698
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-truffleRoast-03.webp",
+      "removed": 0,
+      "scale": 0.6382
+    }
+  ],
+  "play/evo-hq-r08-tteok.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-tteok-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-tteok-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-tteok-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-tunaRose.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-tunaRose-01.webp",
+      "removed": 0,
+      "scale": 0.5014
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-tunaRose-02.webp",
+      "removed": 0,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-tunaRose-03.webp",
+      "removed": 50,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-hq-r08-wagyu.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-wagyu-01.webp",
+      "removed": 0,
+      "scale": 0.4986
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-wagyu-02.webp",
+      "removed": 22,
+      "scale": 0.5682
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-hq-r08-wagyu-03.webp",
+      "removed": 0,
+      "scale": 0.6364
+    }
+  ],
+  "play/evo-r03-onion.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r03-onion-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r03-onion-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r03-onion-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r03-rice.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r03-rice-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r03-rice-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r03-rice-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r03-tomato.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r03-tomato-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r03-tomato-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r03-tomato-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r05-curry.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-curry-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-curry-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-curry-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r05-mochi.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-mochi-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-mochi-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-mochi-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r05-mushroom.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-mushroom-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-mushroom-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-mushroom-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r05-pudding.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-pudding-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-pudding-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-pudding-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r05-ramen.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-ramen-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-ramen-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-ramen-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r05-salmon.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-salmon-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-salmon-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-salmon-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r05-seaweed.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-seaweed-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-seaweed-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-seaweed-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r05-shrimp.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-shrimp-01.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-shrimp-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r05-shrimp-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ],
+  "play/evo-r06-curry-hq.webp": [
+    {
+      "cell": 1,
+      "stage": 1,
+      "path": "docs/asset_audit_1214/normalized/evo-r06-curry-hq-01.webp",
+      "removed": 0,
+      "scale": 1.3134
+    },
+    {
+      "cell": 2,
+      "stage": 2,
+      "path": "docs/asset_audit_1214/normalized/evo-r06-curry-hq-02.webp",
+      "removed": 0,
+      "scale": 1.5
+    },
+    {
+      "cell": 3,
+      "stage": 3,
+      "path": "docs/asset_audit_1214/normalized/evo-r06-curry-hq-03.webp",
+      "removed": 0,
+      "scale": 1.5
+    }
+  ]
+}

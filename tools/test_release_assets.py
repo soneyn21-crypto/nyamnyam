@@ -16,6 +16,14 @@ class ReleaseAudit(unittest.TestCase):
             report=release.audit(self.root,True)
         self.assertTrue(any(key.startswith('pantry-bridge.js?') for key in report['sha256']))
         self.assertIn('motions/ASSET_MANIFEST.json',report['sha256'])
+        self.assertEqual(sum(key.startswith('pantry-icons.js?') for key in report['sha256']), 2)
+
+    def test_ui_images(self):
+        _, files = release.parse(self.html+'<img src="art/ui/icon-chefhat.webp">')
+        self.assertIn('art/ui/icon-chefhat.webp', files)
+        for bad in ['<img src="art/ui/../outside.webp">', '<script src="art/ui/item.webp"></script>']:
+            with self.assertRaises(ValueError):
+                release.parse(self.html+bad)
 
     def test_stale_asset(self):
         with patch.object(release,'fetch',return_value=b'old'):
