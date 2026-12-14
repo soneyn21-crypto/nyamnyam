@@ -42,13 +42,13 @@
   return hits;
  }
  function plan(board){
-  const units=board.filter(Boolean),cells=board.map((_,i)=>unitCenter(i));
+  const units=board.filter(Boolean);
   const costs=units.map(unit=>{
    const r=dish(unit.id),range=unitRange(unit);
    const area=r.role==='광역'||r.profile?.targets;
    const support=r.role==='지원'||r.skill==='support';
-   return cells.map(([x,y],slot)=>{
-    const dx=Math.abs(50-x)*BOARD_COLUMNS/68,dy=Math.abs(50-y)*BOARD_ROWS/64;
+   return board.map((_,slot)=>{
+    const dx=Math.abs(slot%BOARD_COLUMNS-(BOARD_COLUMNS-1)/2),dy=Math.abs(Math.floor(slot/BOARD_COLUMNS)-(BOARD_ROWS-1)/2);
     const center=dx+dy,corner=(BOARD_COLUMNS+BOARD_ROWS-2)/2-center;
     const hits=coverage(slot,range);
     // A cell that can never touch the track is always the last resort.

@@ -25,19 +25,19 @@ with sync_playwright() as pw:
       for(const [id,n] of [['gTiger',1],['ramen',2],['gJelly',3]]){
        const u=makeUnit(dish(id),4,0);
        if(unitRange(u)!==n)throw Error(id);
-       for(let i=0;i<21;i++){
+       for(let i=0;i<28;i++){
         selected=i;player.board[i]=u;paintUnitRange();
         const b=$('rangeArea').getBBox();
-        const dy=n===3&&Math.floor(i/7)===1?2:1;
+        const dy=n===3&&[1,2].includes(Math.floor(i/7))?2:1;
         const inside=(x,y)=>Math.abs(x-i%7)<=n&&Math.abs(y-Math.floor(i/7))<=dy;
         let tiles=0;
-        for(let y=-1;y<=3;y++)for(let x=-1;x<=7;x++)
-         if((x===-1||x===7||y===-1||y===3)&&inside(x,y))tiles++;
+        for(let y=-1;y<=4;y++)for(let x=-1;x<=7;x++)
+         if((x===-1||x===7||y===-1||y===4)&&inside(x,y))tiles++;
         const box=rangeBox(i,n);
         if(box.tiles!==tiles||box.vertical!==dy||box.ys.length!==2*dy+2)throw Error([i,n,tiles]);
         for(let k=0;k<512;k++){
          const d=(k+.37)/512,[x,y]=pos(d);
-         const col=Math.floor((x-16)*7/68),row=Math.floor((y-18)*3/64);
+         const col=Math.floor((x-15)/10),row=Math.floor(y*6/100-1);
          const want=inside(col,row);
          const lit=x>=b.x&&x<b.x+b.width&&y>=b.y&&y<b.y+b.height;
          if(inUnitRange(i,u,{d})!==want||lit!==want)throw Error([i,n,k]);
@@ -45,11 +45,11 @@ with sync_playwright() as pw:
        }
       }
       player.board=saved;selected=-1;paintUnitRange();
-      // In the three innermost positions medium units cannot reach either horizontal lane.
-      const mixed=Array.from({length:21},(_,i)=>makeUnit(dish(i<3?'gJelly':'ramen'),4,0));
+      // In the six innermost positions medium units cannot reach either horizontal lane.
+      const mixed=Array.from({length:28},(_,i)=>makeUnit(dish(i<6?'gJelly':'ramen'),4,0));
       const plan=boardFormation.plan(mixed);
       if(plan.some((u,i)=>!u||!rangeBox(i,unitRange(u)).tiles))throw Error('unreachable auto placement');
-      if(![9,10,11].every(i=>unitRange(plan[i])===3))throw Error('middle row assignment');
+      if(![9,10,11,16,17,18].every(i=>unitRange(plan[i])===3))throw Error('middle row assignment');
     }""")
     def snap(name):
         if len(sys.argv)>2:
@@ -90,4 +90,4 @@ with sync_playwright() as pw:
     snap('album')
     assert not errors,errors
     browser.close()
-    print('PASS 32256 path checks, badges, selection, hold and album')
+    print('PASS 43008 path checks, badges, selection, hold and album')
