@@ -2,7 +2,7 @@
 // and presentation clock belong to the view, never to saves or reward RNG.
 (()=>{
  if(window.stdHitFeel)return;
- const bodies=Array.from({length:48},()=>({end:0}));
+ const bodies=Array.from({length:80},()=>({end:0}));
  const pieces=Array.from({length:96},()=>({end:0}));
  const images=new Map(),white=new WeakMap(),recent=[];
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -101,8 +101,8 @@
   if(owner!==s)reset(s);
   const now=performance.now(),boss=dead.find(e=>e.type==='boss');
   count(now,dead.length,!!boss);
-  if(reduced.matches||window.stdPower?.low)return;
-  const dense=s.enemies.length+dead.length>=60;
+  if(reduced.matches)return;
+  const dense=s.enemies.length+dead.length>=80;
   if(!canvas.isConnected)$('field').append(canvas);
   const w=Math.round(laneWidth||$('field').clientWidth),h=Math.round(laneHeight||$('field').clientHeight);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -110,8 +110,8 @@
   // damage resolution or the second player's clock.
   let hold=0;
   if(impactPrefs.hold&&now-lastStop>240){
-   for(const q of s.shots)if((q.critical||q.cadence==='heavy')&&q.enemy.hp<=0&&dead.includes(q.enemy)){
-    hold=q.critical?56:38;lastStop=now;break;
+   for(const q of s.shots)if((q.rangeKind||q.critical||q.cadence==='heavy')&&q.enemy.hp<=0&&dead.includes(q.enemy)){
+    hold=q.rangeKind==='world'?120:70;lastStop=now;break;
    }
   }
   if(!boss&&dead.length>1)shake(now);
@@ -120,7 +120,7 @@
    launch(s,boss,now,hold,dense);
    if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80)&&impactPrefs.camera)$('field').animate([0,-5,4,-3,2,-1,0].map(x=>({transform:'translate('+x+'px,'+(-x*.55)+'px)'})),290);
   }
-  let remaining=globalThis.stdCombatPerf?.low?8:bodies.length;
+  let remaining=dense&&globalThis.stdCombatPerf?.low?8:bodies.length;
   for(const e of dead)if(e!==boss){
    launch(s,e,now,hold,dense);
    if(!--remaining)break;

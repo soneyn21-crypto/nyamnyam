@@ -141,12 +141,14 @@ function initEnemyMotion(n,e,s){
 // including slow and dash, around the corners of the rectangular path.
 function paintEnemyMotion(s,fraction){
  if(globalThis.motionBank?.visible===false)return;
- paintCrowd(fraction);
+ const now=performance.now();
+ paintCrowd(fraction,now);
  const reduced=stillEnemies?.matches;
  const placed=[];
 
  for(const [e,n] of mobNodes){
   if(!n.sprite||e.hp<=0)continue;
+  if(globalThis.stdBattleFx?.reactions?.get(e)?.until>now)continue;
   if(n.tick!==s.time){
    if(s.time<n.tick)n.attackUntil=0; // extra turn rewinds the wave clock
    n.from=n.to;n.to=e.d;n.tick=s.time;n.fraction=0;
@@ -317,7 +319,7 @@ function batchEnemies(list){
  for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=crowdPool[i].img=null;
  return remaining;
 }
-function paintCrowd(fraction){
+function paintCrowd(fraction,now){
  if(!crowdSize||!laneWidth||!laneHeight)return;
  const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
  if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
@@ -345,13 +347,22 @@ function paintCrowd(fraction){
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
   const clip=!simple&&bank?.[n.gait]?.[n.uid&1];
   const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;
+  const f=globalThis.stdBattleFx?.reactions?.get(n.enemy);
+  const age=f?now-f.start:Infinity;
+  if(age<60&&impactPrefs.flash)n.flash=true;
   if(n.flash&&!tile.flash){
    const lit=tile.flash=document.createElement('canvas');
    lit.width=lit.height=side;
    const ctx=lit.getContext('2d');ctx.drawImage(tile,0,0);
    ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,side,side);
   }
-  c.drawImage(n.flash?tile.flash:tile,px-(side>>1),py-(side>>1)-lift);
+  if(age<290){
+   const dt=now-f.until,t=Math.min(1,Math.max(0,dt/46));
+   const k=f.kick*t*Math.max(0,1-Math.max(0,dt-46)/(244-f.hold));
+   const sx=side*(1+.28*(1-t)),sy=side*(1-.29*(1-t));
+   const x=(dt<0?f.x:px)+[-1,0,1,0][dir]*k,y=(dt<0?f.y:py-lift)+[0,-1,0,1][dir]*k;
+   c.drawImage(n.flash?tile.flash:tile,x-sx/2,y-sy/2,sx,sy);
+  }else c.drawImage(n.flash?tile.flash:tile,px-(side>>1),py-(side>>1)-lift);
   n.flash=false;
   n.point[0]=px;n.point[1]=py-lift;n.point[2]=side;
   n.left=px-8;n.top=py-(side>>1)-lift;
@@ -391,13 +402,13 @@ function crowdDamage(hits,group=false){
    ctx.font='bold 14px sans-serif';ctx.textAlign='center';
    ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#421729';
   }
-  n.until=now+750;n.x=q.x;n.y=q.y;n.point=enemyPoints.get(q.enemy);
+  n.until=now+295;n.crit=q.critical;n.x=q.x;n.y=q.y;n.point=enemyPoints.get(q.enemy);
   const rows=q.lines?.length?q.lines:[q];
   n.count=Math.min(3,rows.length);
   n.ctx.clearRect(0,0,96,72);
   for(let j=0;j<n.count;j++){
    const row=rows[rows.length-n.count+j],y=17+j*21;
-   n.ctx.font='900 '+(row.critical?17:14)+'px Kitchen,sans-serif';
+   n.ctx.font='900 '+(row.critical?28:14)+'px Kitchen,sans-serif';
    n.ctx.strokeStyle=row.critical?'#931b08':'#421729';
    const text=(row.critical?'★치명 ':'')+fmtDmg(row.loss);
    n.ctx.fillStyle=row.critical?'#ffb342':q.jokerBonus?'#ffe553':'#fff';
@@ -411,7 +422,9 @@ function paintCrowdNumbers(c,w,h){
   if(n.until<=now)continue;
   const x=Math.max(0,Math.min(w-96,(n.point?.[0]??n.x*w/100)-48));
   const anchor=n.point?.[1]??n.y*h/100;
-  const y=Math.max(0,anchor+(anchor<21*n.count+34?32:-21*n.count-12)-(750-n.until+now)*.03125);
-  c.drawImage(n.tile,0,0,96,n.count*21+3,Math.round(x),Math.round(y),96,n.count*21+3);
+  const y=Math.max(0,anchor+(anchor<21*n.count+34?32:-21*n.count-12)-(295-n.until+now)*.075);
+  const scale=1+.4*Math.sin(Math.PI*Math.min(1,(295-n.until+now)/145));
+  c.save();c.translate(x+48,y+12);if(n.crit)c.rotate(-.12);c.scale(scale,scale);
+  c.drawImage(n.tile,-48,-12);c.restore();
  }
 }
