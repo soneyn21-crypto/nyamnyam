@@ -52,3 +52,20 @@
 .scTitle strong {display:block;font-size:min(10dvh,10vw);font-weight:400;margin:.8dvh 0 1.4dvh;color:#fffbeb}
 .scTitle span {display:block;font-size:min(5dvh,5vw);white-space:nowrap;color:var(--light)}
 .scSkip {position:absolute;bottom:2.8dvh;right:2.5vw;color:#fff9;font-size:clamp(11px,2.8dvh,18px)}
+
+/* The third omelet form has a luminous rim in the original atlas.
+   Feather just the rim, keeping its face, wing tips and feet opaque. */
+.summonScene .scHero:has(>[data-evo-species="omelet"][data-evo-form="2"]){
+ filter:drop-shadow(0 5px 8px #2a0c06aa);
+}
+.summonScene .scHero:has(>[data-evo-species="omelet"][data-evo-form="2"])::before{
+ content:"";position:absolute;inset:-22%;border-radius:50%;
+ background:radial-gradient(ellipse,#fff6b7 22%,#ffc35599 40%,#ff981e33 55%,transparent 70%);
+}
+.summonScene .scHero>[data-evo-species="omelet"][data-evo-form="2"]{
+ mask-image:radial-gradient(ellipse 44% 48% at 50% 53%,black 58%,#0009 82%,transparent),
+  radial-gradient(ellipse 25% 38% at 21% 25%,black 66%,transparent),
+  radial-gradient(ellipse 25% 38% at 79% 25%,black 66%,transparent),
+  radial-gradient(ellipse 11% 20% at 37% 82%,black 60%,transparent),
+  radial-gradient(ellipse 10% 20% at 62% 78%,black 60%,transparent);
+}

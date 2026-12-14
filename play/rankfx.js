@@ -19,6 +19,12 @@
   '5':cue('nova',2300,'#ffad21',9,120,'legend','explosion-deep'),
   royal:cue('royal',2500,'#ffce3d',10,140,'holy-grand','victory-fanfare')
  };
+ const logos={
+  '1,1,1,1,1':'HIGH CARD',fourStep:'FOUR STEP','2,1,1,1':'ONE PAIR','2,2,1':'TWO PAIR',
+  straight:'STRAIGHT',pairStraight:'PAIR STRAIGHT','3,1,1':'THREE OF A KIND',
+  flush:'FLUSH',pairFlush:'PAIR FLUSH','3,2':'FULL HOUSE',fullFlush:'FULL HOUSE FLUSH',
+  '4,1':'FOUR OF A KIND',straightFlush:'STRAIGHT FLUSH','5':'FIVE OF A KIND',royal:'ROYAL COURSE'
+ };
  const style=document.createElement('style');
  style.textContent=`
  .rfx{position:fixed;inset:0;overflow:hidden;z-index:1100;font:normal 1em Kitchen,sans-serif;isolation:isolate;touch-action:none;cursor:pointer;background:radial-gradient(ellipse at 50% 38%,var(--tint) 0%,#211437ec 46%,#08091bed 99%)}
@@ -40,7 +46,10 @@
  .rfx .rf-skip{position:absolute;bottom:3%;left:50%;translate:-50%;font:16px Kitchen,sans-serif;color:#fff5cd;text-shadow:0 2px 4px #000}
  .rfx .rf-beam{width:150vw;height:.095em;background:linear-gradient(transparent,var(--tint) 43%,#fff 48% 52%,var(--tint) 57%,transparent);mix-blend-mode:screen}
  .rfx .rf-cut{width:130vw;height:.22em;background:linear-gradient(90deg,transparent,#100921 28% 72%,transparent);border-block:.006em solid var(--tint);display:grid;place-items:center}
- .rfx .rf-cut b{font:900 .105em/1 Kitchen,sans-serif;color:#fff9dc;text-shadow:0 0 .12em var(--tint)}
+ @font-face{font-family:TitanOne;src:url(fonts/TitanOne-Regular.ttf) format('truetype');font-display:swap}
+ .rfx .rf-title b,.stdCine .cineText b.rankLogo{font-family:TitanOne,Kitchen,sans-serif;font-weight:400;letter-spacing:-.025em;transform:skew(-7deg);filter:drop-shadow(0 .065em 0 #683161) drop-shadow(0 .05em 0 #230d2b) drop-shadow(0 0 .08em #100820)}
+ .rfx .rf-title b:after{background-image:linear-gradient(#fff 20%,#fff3a5 49%,#ffa730 50%,#ffdc5d 81%,#fff2b9)}
+ .rfx .rf-cut b{font:400 .105em/1 TitanOne,Kitchen,sans-serif;color:#fff9dc;text-shadow:0 0 .12em var(--tint)}
  .rfx .crown{width:.267em;top:29%;filter:drop-shadow(0 0 .024em gold);z-index:9}
  .rfx .rf-star{width:.055em;height:.055em;background:radial-gradient(white 12%,#fff7ab 30%,var(--tint));clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);z-index:10}
  .rfx .rf-suit{width:.12em;height:.12em;display:grid;place-items:center;color:#fff5ca;filter:drop-shadow(0 0 .01em var(--tint))}
@@ -274,7 +283,7 @@
   document.addEventListener('visibilitychange',finish,{once:true});
   release=window.stdHoldRank?.(owner);
   const stage=add(root,'rf-stage');
-  const name=RANK[key][0].split(' · ')[0];
+  const name=logos[key];
   if(!lite){
    spectacle(stage,spec,['♣','♥','♦','♠'][INGREDIENT_SUIT[hand[0]]]);
    if(shake>=5){
@@ -289,7 +298,7 @@
   const title=add(stage,'rf-title');
   const label=add(title,'','b'),value=add(title,'','span');
   label.textContent=label.dataset.text=name;
-  label.style.fontSize=Math.min(.14,1.16/name.length)+'em';
+  label.style.fontSize=Math.min(.14,1.72/name.length)+'em';
   value.textContent=value.dataset.text='공격 +'+Math.round(bonus*100)+'%';
   if(!lite){
    add(root,'rf-skip').textContent='탭하여 건너뛰기';
@@ -319,5 +328,7 @@
   update();
   return true;
  }
- window.stdRankFx=Object.assign(show,{keys:Object.keys(ranks),cancel:()=>cancel?.()});
+ window.stdRankFx=Object.assign(show,{keys:Object.keys(ranks),
+  logo:hand=>logos[Object.keys(logos).find(key=>RANK[key][0].split(' · ')[0]===hand)],
+  cancel:()=>cancel?.()});
 })();

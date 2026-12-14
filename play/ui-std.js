@@ -335,7 +335,10 @@
       spark.style.cssText = 'left:' + (16 + i * 37 % 68) + '%;top:' + (i * 53 % 100) + '%;animation-delay:-' + i * .17 + 's';
       band.append(spark);
     }
-    el.querySelector('b').textContent = hand;
+    const logo = !opt.title && window.stdRankFx?.logo?.(hand);
+    const headline = el.querySelector('.cineText b');
+    headline.textContent = logo || hand;
+    if (logo) headline.classList.add('rankLogo');
     el.querySelector('em').textContent = opt.sub ?? who;
     host.append(el);
     const title = el.querySelector('.cineText b');
