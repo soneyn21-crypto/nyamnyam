@@ -4615,7 +4615,7 @@ $('matchMenu').onclick=openBattleSettings;
  document.addEventListener('visibilitychange',()=>{
   try{
    if(document.hidden){
-    if(typeof player!=='undefined'&&player&&player.status==='live'&&!ended&&!tutorialActive&&$('homeScreen')?.hidden!==false&&!modal&&!paused){$('pause').click();autoPaused=true}
+    if(typeof player!=='undefined'&&player&&playing&&player.status==='live'&&!ended&&!tutorialActive&&$('homeScreen')?.hidden!==false&&!modal&&!paused){$('pause').click();autoPaused=true}
     return;
    }
    if(!autoPaused)return;autoPaused=false;
