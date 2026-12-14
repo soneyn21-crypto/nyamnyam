@@ -75,7 +75,7 @@
   if(!tutorialActive||tutorialStep!==5)return;
   finishTutorial();ended=true;setVis(false);quick.remove();beginGame('solo',false,true);
  };
- let lastTarget,prep,observed,dismissed;
+ let lastTarget,modalSize,prep,observed,dismissed;
  // Tapping the explanation or background dismisses only the text. Never spend gold for the player.
  document.addEventListener('click',e=>{
   if(!prep||touring||layer.hidden||!lastTarget||lastTarget.contains(e.target))return;
@@ -119,12 +119,18 @@
  function visibleRect(el){
   if(!el||el.disabled||!el.getClientRects().length)return;
   let r=el.getBoundingClientRect();
-  if(lastTarget!==el){
+  const size=el.closest('#dialog')?[el.offsetWidth,el.offsetHeight,innerWidth,innerHeight].join(','):'';
+  if(lastTarget!==el||modalSize!==size){
+   modalSize=size;
    lastTarget=el;dismissed=null;
-   el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   el.scrollIntoView({block:size?'center':'nearest',inline:'nearest',behavior:'instant'});
    r=el.getBoundingClientRect();
   }
   if(r.width<4||r.height<4||r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5)return;
+  if(el.matches('.exchangeChoice')){
+   const list=el.closest('.options')?.getBoundingClientRect();
+   if(list&&(r.top<list.top-1||r.bottom>list.bottom+1))return;
+  }
   if(el.checkVisibility&&!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))return;
   for(const [x,y] of [[.5,.5],[.15,.2],[.85,.2],[.15,.8],[.85,.8]]){
    if(!el.contains(document.elementFromPoint(r.x+r.width*x,r.y+r.height*y)))return;

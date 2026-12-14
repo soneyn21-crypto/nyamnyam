@@ -16,7 +16,12 @@ CHECK = """old=>{
    lastPanel='';
    render();
    for(const [n,id] of [[2,'reroll'],[4,'jokerstatus'],[5,'heroOpen'],[6,'exchange'],[1,'guardianGoal']]){
-     const locked=!old&&level<n;
+     const slotAction=id==='reroll'||id==='exchange';
+     const locked=!slotAction&&!old&&level<n;
+     if(slotAction){
+       const button=$(id);
+       check(!button.disabled&&button.getClientRects().length>0,id+' available from 1-1');
+     }
      check(stdTurn.locked(s,n)===locked,id+' lock');
      if(locked)check(getComputedStyle($(id)).display==='none',id+' visible');
    }
