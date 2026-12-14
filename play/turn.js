@@ -182,13 +182,15 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
   const parent=document.querySelector('.kitchen');
   if(bar.parentNode!==parent)parent.append(bar);
   const w=roundOf(s);
-  bar.querySelector('b').textContent='웨이브 '+w+' 준비';
-  bar.querySelector('small').textContent=w===8?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1];
+  const label=(el,value)=>{if(el.textContent!==value)el.textContent=value};
+  label(bar.querySelector('b'),'웨이브 '+w+' 준비');
+  label(bar.querySelector('small'),w===8?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1]);
   const btn=bar.querySelector('button');
-  btn.disabled=phase==='fight'||!s.cooks;
-  btn.textContent=phase==='fight'?'전투 중':s.cooks?'전투 시작':'소환 먼저';
+  const disabled=phase==='fight'||!s.cooks;
+  if(btn.disabled!==disabled)btn.disabled=disabled;
+  label(btn,phase==='fight'?'전투 중':s.cooks?'전투 시작':'소환 먼저');
   globalThis.boardFormation?.update(bar,s);
-  bar.hidden=false;
+  if(bar.hidden)bar.hidden=false;
   yieldTo();
  }
  // 등장·진화·고등급 연출이 뜨는 동안에는 준비 상자를 숨겨 연출을 가리지 않게 함

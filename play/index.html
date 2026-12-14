@@ -1126,7 +1126,7 @@ html body #dialog button.exchangeChoice .exRecBadge{position:absolute!important;
 .identityMeters b{display:block;font-weight:400;font-size:11px}
 .identityMeters i{display:block;height:4px;margin:2px;border-radius:3px;background:linear-gradient(90deg,#20816a var(--fill),#c7bba4 var(--fill))}
 </style>
-<template id="gameScripts"><script src="high-recipes.js?v=1-pwr2"></script><script src="unit-identity.js?v=reach2-pwr2"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2"></script><script src="mobvariety.js?v=mv1-pwr2"></script><script src="enemy-sprites.js?v=34-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-pwr2"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2"></script><script src="dishes.js?v=contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1-pwr2"></script><script src="actors.js?v=e2-z1-s1-high3-pwr2"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2"></script><script src="chef-avatar.js?v=15-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2"></script><script>
+<template id="gameScripts"><script src="high-recipes.js?v=1-pwr2"></script><script src="unit-identity.js?v=reach2-pwr2"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2"></script><script src="mobvariety.js?v=mv1-pwr2"></script><script src="enemy-sprites.js?v=34-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2"></script><script src="dishes.js?v=contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1-pwr2"></script><script src="actors.js?v=e2-z1-s1-high3-pwr2"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2"></script><script src="chef-avatar.js?v=15-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2"></script><script>
 'use strict';
 function piece(index){
   return '<span class="piece" aria-hidden="true"'+(index<18?' data-symbol="'+M[index][1]+'"':'')+' style="background-position:'+((index%5)*25)+'% '+(Math.floor(index/5)*25)+'%"></span>';
@@ -2771,6 +2771,7 @@ function syncPoses(s,motion){
   }
  }
  if(!pending)return;
+ if(globalThis.stdPower?.low&&s.enemies.length>=24)return;
  const jobs=[];
  for(const [i,p] of pending){
   if(!same(p))continue;
@@ -4045,7 +4046,6 @@ function syncEnemies(list,contactsOnly=false){
  const live=new Set(list);
  for(const [e,n] of mobNodes)if(!live.has(e)){n.flash?.cancel();if(n.sprite)enemyBounds.unobserve(n.sprite);clearTimeout(n.hpTimer);n.el.remove();mobNodes.delete(e);
   if(globalThis.stdPower?.low&&e.type!=='boss'&&mobPool.length<24){
-   for(const anim of n.el.getAnimations({subtree:true}))anim.cancel();
    n.el.removeAttribute('style');n.el.replaceChildren();mobPool.push(n.el);
   }}
  for(const e of list){
@@ -4272,7 +4272,9 @@ function paintContextGuide(s,pairs){
 }
 function hudText(id,value){
  const node=$(id);
- if(node.textContent!==String(value))node.textContent=value;
+ if(node.textContent===String(value))return;
+ if(node.childNodes.length===1&&node.firstChild.nodeType===3)node.firstChild.data=value;
+ else node.textContent=value;
 }
 function paintCombatCounters(s){
  globalThis.stdHitFeel?.counters(s);
@@ -5043,7 +5045,7 @@ globalThis.addEventListener?.('pageshow',syncBattleSleep);
 function frame(now){
  gameFrame=0;
  if(document.hidden||paused){syncBattleSleep();return}
- if(globalThis.stdPower?.low&&lastPaintAt&&now-lastPaintAt<1000/30-.5){scheduleBattleFrame();return}
+ if(globalThis.stdPower?.low&&lastPaintAt&&now>lastPaintAt&&now-lastPaintAt<1000/30-.5){scheduleBattleFrame();return}
  lastPaintAt=now;
  globalThis.stdPower?.sample(now,battleClockActive());
 

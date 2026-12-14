@@ -28,6 +28,7 @@
  const at=el=>{const l=L();if(!l||!el?.isConnected)return null;const a=el.getBoundingClientRect(),b=l.getBoundingClientRect();return [a.left+a.width/2-b.left,a.top+a.height/2-b.top,a.width]};
  // 부드러운 입자 하나: 이동·크기·회전·투명도를 WAAPI 한 번으로. 끝나면 스스로 지움.
  function particle(img,x,y,size,color,frames,ms,easing,cap=36,target=null){
+  if(globalThis.stdPower?.low&&live>=4)return;
   const l=target||L();if(!l||live>cap)return;
   const d=document.createElement('i');d.className='jzP';
   d.style.setProperty('--m','url('+A+img+'.webp)');d.style.setProperty('--s',Math.round(size)+'px');d.style.setProperty('--c',color);
@@ -37,6 +38,7 @@
   const done=()=>{d.remove();live=Math.max(0,live-1)};a.onfinish=done;a.oncancel=done;
  }
  function sheet(x,y,size,ms){
+  if(globalThis.stdPower?.low)return;
   const l=L();if(!l||live>60)return;
   const d=document.createElement('i');d.className='jzSheet';d.style.setProperty('--s',Math.round(size)+'px');
   d.style.translate=x+'px '+y+'px';l.append(d);live++;
@@ -67,7 +69,7 @@
  window.dealDamage=function(target,amount,cap){
   const loss=base.apply(this,arguments);
   try{
-   if(loss>0&&target&&!(target.hp>0)&&liveGame()&&sprites()&&player.enemies.includes(target)){
+   if(!globalThis.stdPower?.low&&loss>0&&target&&!(target.hp>0)&&liveGame()&&sprites()&&player.enemies.includes(target)){
     const n=mobNodes.get(target),p=n&&at(n.el);if(p)puff(p[0],p[1],p[2],target.type==='boss');
    }
   }catch{}
@@ -76,7 +78,7 @@
  // ── 2) 등장: 새 적 노드가 붙으면(막 출발한 적만) 쏙 튀어나오기 + 흙먼지
  function entrance(el){
   try{
-   if(!liveGame()||!sprites()||el.classList.contains('hfGhost'))return;
+   if(globalThis.stdPower?.low||!liveGame()||!sprites()||el.classList.contains('hfGhost'))return;
    let e=null;for(const [k,v] of mobNodes)if(v.el===el){e=k;break}
    if(!e||!(e.d<.02))return;
    const boss=e.type==='boss';

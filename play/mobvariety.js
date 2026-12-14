@@ -20,10 +20,9 @@
  // DOM으로 그려지는 적(소수일 때): 그림 교체
  const seen=new WeakSet();let uidCounter=0;
  function paint(el){
-  if(seen.has(el))return;seen.add(el);
   const type=el.dataset.enemyType;if(!type||type==='boss')return;
   if(typeof mode!=='undefined'&&mode!=='solo')return;
-  const piece=el.querySelector('.piece.raider')||el.querySelector('.piece');if(!piece)return;
+  const piece=el.querySelector('.piece.raider')||el.querySelector('.piece');if(!piece||seen.has(piece))return;seen.add(piece);
   const original=pick(type,++uidCounter);if(!original)return;const src=window.stdPower?.asset(original)||original;
   piece.style.setProperty('background-image','url('+src+')','important');
   piece.style.setProperty('background-size','contain','important');

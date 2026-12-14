@@ -130,7 +130,10 @@
   el.trigger=null;
   if(animation)animation.onfinish=animation.oncancel=null;
   if(el.anchor){anchors.delete(el.anchor);el.anchor=null}
-  for(const a of el.getAnimations({subtree:true}))a.cancel();
+  // These are the only two animations owned by a pooled effect. Looking up
+  // all subtree animations forces a style flush between consecutive shots.
+  animation?.cancel();
+  el.stripAnimation?.cancel();el.stripAnimation=null;
   el.replaceChildren();
   for(const key of Object.keys(el.dataset))delete el.dataset[key];
   live=Math.max(0,live-1);
@@ -160,7 +163,7 @@
  }
  function stepFrames(el,name,ms,delay){
   const count=SHEET[name];
-  el.firstElementChild.animate([{transform:'translateX(0)'},{transform:'translateX(-100%)'}],
+  el.stripAnimation=el.firstElementChild.animate([{transform:'translateX(0)'},{transform:'translateX(-100%)'}],
    {duration:ms,delay,fill:'both',easing:'steps('+count+',end)'});
  }
  // 자세 시트는 자체 예비 동작을 사용하고 나머지는 목표 방향으로만 이동한다.

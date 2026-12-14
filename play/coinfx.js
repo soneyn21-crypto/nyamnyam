@@ -46,7 +46,7 @@
     {offset:.16,transform:point(sx+bend*.24,sy-29,1.04),easing:'ease-in'},
     {offset:.31,transform:point(dropX,dropY,.84)},
     {offset:.38,transform:point(dropX,dropY-3,1.1)}];
-   c.firstElementChild.animate([{transform:'scale(0)'},{offset:.35,transform:'scale(0)'},
+   const glint=c.firstElementChild.animate([{transform:'scale(0)'},{offset:.35,transform:'scale(0)'},
     {offset:.44,transform:'scale(1.3)'},{offset:.54,transform:'scale(0)'},{transform:'scale(0)'}],
     {duration:850,delay:i*32,fill:'both'});
    for(let j=0;j<=12;j++){
@@ -54,13 +54,13 @@
     const y=dropY+(ty-dropY)*t-4*u*(1-u)*Math.min(55,sy*.42);
     frames.push({offset:.5+.5*u,transform:point(x,y,1-.6*t)});
    }
-   const a=c.animate(frames,{duration:850,delay:i*32,fill:'both'});
-   a.oncancel=()=>{c.remove();slot.busy=false};
+   const a=slot.run=c.animate(frames,{duration:850,delay:i*32,fill:'both'});
+   a.oncancel=()=>{glint.cancel();c.remove();slot.busy=false;slot.run=null};
    a.onremove=()=>{if(!c.isConnected)slot.busy=false};
    a.onfinish=()=>{
     c.remove();slot.busy=false;
     a.oncancel=null;a.cancel();
-    c.firstElementChild.getAnimations().forEach(anim=>anim.cancel());
+    glint.cancel();slot.run=null;
     if(i%3===0)clink(n);
     if(!i&&!dense)hud.animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],240);
    };
@@ -74,7 +74,7 @@
   let s=null;try{s=player}catch{}
   if(s&&s!==owner){
    owner=s;last=s.coins;acc=accT=origins.length=0;
-   for(const slot of pool)if(slot.busy)slot.el.getAnimations().forEach(a=>a.cancel());
+   for(const slot of pool)if(slot.busy)slot.run?.cancel();
   }
   else if(s&&typeof s.coins==='number'&&last!=null&&s.status==='live'){
    const d=s.coins-last;last=s.coins;

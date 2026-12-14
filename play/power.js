@@ -21,7 +21,7 @@
  }
  // Two sustained slow windows, measured only while the battle clock runs.
  function sample(now,active){
-  if(!active||mode!=='auto'||low()){last=0;return}
+  if(!active||mode!=='auto'||low()){last=total=samples=bad=0;return}
   const dt=now-last;
   if(last&&dt>0&&dt<1500){
    samples++;total+=dt;

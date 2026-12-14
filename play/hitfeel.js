@@ -67,8 +67,8 @@
   if(!badge.isConnected)$('field').append(badge);
   badge.dataset.tier=tier;badge.textContent='멀티킬 ×'+combo;
   if(up&&!reduced.matches){
-   badge.getAnimations().forEach(a=>a.cancel());
-   badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
+   badge.pulse?.cancel();
+   badge.pulse=badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
   }
   clearTimeout(hide);hide=setTimeout(()=>badge.remove(),560);
  }
