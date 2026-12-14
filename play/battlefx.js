@@ -350,7 +350,7 @@
   clip.style.cssText='display:block;position:absolute;inset:0;overflow:hidden';
   el.prepend(clip);clip.append(child);
   if(img){
-   el.dataset.art='vfx-'+key;el.style.mixBlendMode='screen';
+   el.dataset.art='vfx-'+key;
    // Blend against the board, outside the isolated projectile stacking context.
    el.className='arenaImpact';$('enemies').append(el);
    child.style.cssText='display:block;width:400%;height:200%;background:url('+img.src+') 0 0/100% 100%';
