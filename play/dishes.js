@@ -206,7 +206,7 @@ function syncFoodFlights(s,partial){
    dropFood(i);shot=null;
   }
   if(!shot){
-   if(foodShotsLive.size>=12)continue;
+   if(foodShotsLive.size>=(speed===3&&s.enemies.length>=60?2:12))continue;
    const need=dish(u.id).need;
    if(!need?.length)continue;
    const aim=aimFood(s,i,u,ticks);if(!aim)continue;
@@ -244,7 +244,10 @@ function showContacts(field,hits,prefs={}){
  if(prefs.sprites===false||!impactMix.spark)return;
  hits=hits.filter(q=>!earlyContacts.has(q));
  // Bound both DOM occupancy and work per paint. Never retain an enemy object.
- const limit=8;
+ const limit=typeof crowdSize!=='undefined'&&crowdSize&&speed===3?2:8;
+ // The crowd canvas already draws ordinary damage. Reserve DOM bursts for
+ // skill contacts when the 3x wave also has projectiles and actor poses.
+ if(limit===2&&!stillEnemies?.matches)hits=hits.filter(q=>q.recipeCue||q.chefCue||q.enemy.type==='boss');
  const special=hits.filter(q=>q.chefCue||q.recipeCue).sort((a,b)=>Number(!!b.chefCue)-Number(!!a.chefCue)||Number(b.enemy.type==='boss')-Number(a.enemy.type==='boss'));
  const chosen=special.slice(0,limit),space=limit-chosen.length;if(space>0)chosen.push(...hits.filter(q=>!q.chefCue&&!q.recipeCue).slice(-space));
  for(const q of chosen){

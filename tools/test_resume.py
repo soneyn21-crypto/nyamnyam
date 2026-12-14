@@ -50,6 +50,10 @@ def check(w,h,mode,side):
     p.wait_for_timeout(340)
     assert snapshot()==hidden
     run("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))")
+    # Returning from the background now requires an explicit resume.
+    assert hidden[3] and snapshot()==hidden and run('modal && paused')
+    p.locator('#dialog').get_by_role('button',name='계속하기',exact=True).tap()
+    assert run('!modal && !paused')
     p.wait_for_function('t=>player.time>t',arg=hidden[4][0])
     if side:
         menu('일시정지')

@@ -82,15 +82,27 @@
   if(!warm){warm=true;for(const n of new Set([...Object.values(EL).map(e=>e.shot),'chain'].filter(Boolean)))new Image().src=A+n+'.webp'}
   return W>40;
  }
+ // Keep a small pool of dense-wave shots in their own layout boundary.
+ const shots=[];
+ const packed=()=>sp()===3&&player?.enemies.length>=60;
+ function release(el,animation){
+  animation.onfinish=animation.oncancel=null;
+  live=Math.max(0,live-1);
+  if(el.localName!=='i'||!packed()||!el.isConnected||shots.length>=3){el.remove();return}
+  for(const a of el.getAnimations())a.cancel();
+  el.style.visibility='hidden';
+  shots.push(el);
+ }
  function node(tag,img,w,h){
-  if(live>=(player?.enemies.length>=60?(sp()===3?4:10):MAX))return null;
-  const el=document.createElement(tag);
+  if(live>=(player?.enemies.length>=60?(sp()===3?2:10):MAX))return null;
+  const el=tag==='i'&&shots.length?shots.pop():document.createElement(tag);
+  if(el.isConnected){el.className='';el.style.cssText=''}
   if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}
-  layer.append(el);live++;return el;
+  if(el.parentNode!==layer)layer.append(el);live++;return el;
  }
  function play(el,frames,opt,then){
   const a=el.animate(frames,{fill:'both',easing:'linear',...opt});
-  const done=()=>{if(el.isConnected){el.remove();live=Math.max(0,live-1)}then&&then()};
+  const done=()=>{release(el,a);then&&then()};
   a.onfinish=done;a.oncancel=done;return a;
  }
  const px=(x,y)=>[x*W/100,y*H/100];
@@ -116,7 +128,7 @@
   const el=sheetNode(name,size);if(!el)return;const [a,b]=px(x,y),n=SHEET[name];
   el.style.translate=a+'px '+b+'px';el.style.rotate=rot+'deg';
   const an=stepFrames(el,name,0,n-1,ms);
-  const done=()=>{if(el.isConnected){el.remove();live=Math.max(0,live-1)}};an.onfinish=done;an.oncancel=done;
+  const done=()=>{release(el,an)};an.onfinish=done;an.oncancel=done;
  }
  // 자세 시트는 자체 예비 동작을 사용하고 나머지는 목표 방향으로만 이동한다.
  const lunges=new WeakMap(),heights=new WeakMap();
@@ -171,6 +183,7 @@
  }
  // 발사체
  function shoot(i,u,target,leadMs){
+  if(packed()&&live>=2)return;
   const cfg=ROLE[dish(u.id).role]||ROLE.기본,E=elOf(u);
   const [x,y]=unitCenter(i),[tx,ty]=pos(target.d),[ax,ay]=px(x,y),[bx,by]=px(tx,ty);
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,ang=Math.atan2(dy,dx)*180/Math.PI;
@@ -200,9 +213,12 @@
   });
  }
  function pickTarget(s,i,u){
+  const [cx,cy]=unitCenter(i),range=unitRange(u)**2+1e-8;
   let best=null;const boss=dish(u.id).role==='보스',elite=boss&&turnBattle(s);
   for(const e of s.enemies){
-   if(!(e.hp>0)||!inUnitRange(i,u,e))continue;
+   if(!(e.hp>0))continue;
+   const [ex,ey]=pos(e.d);
+   if((cx-ex)**2+(cy-ey)**2>range)continue;
    if(!best){best=e;continue}
    if(boss&&(best.type==='boss')!==(e.type==='boss')){if(e.type==='boss')best=e;continue}
    if(elite&&(best.type==='armor')!==(e.type==='armor')){if(e.type==='armor')best=e;continue}
@@ -216,6 +232,7 @@
   const r=baseStep.apply(this,arguments);
   try{
    if(isAI||!ok(s)||s.status!=='live'||!s.enemies.length||!ready())return r;
+   if(packed()&&live>=2)return r;
    for(let i=0;i<s.board.length;i++){
     const u=s.board[i];if(!u)continue;
     if(u.cd>LEAD){armed.set(u,true);continue}
@@ -243,6 +260,7 @@
   const r=basePose.apply(this,arguments);
   try{
    if(ok(s)&&ready()){
+    if(packed()&&live>=2){cur=null;return r}
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){last.set(u,performance.now());shoot(i,u,target,70)}
     // Only the pose sheet hides the actor. Keep authored strikes on visible sprites.
     const pending=pendingPoses.get(s)?.get(i);

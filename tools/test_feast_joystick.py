@@ -23,7 +23,7 @@ def test_feast_joystick():
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
-        page.goto(f'http://127.0.0.1:{server.server_port}/play/')
+        page.goto(f'http://127.0.0.1:{server.server_port}/play/?archivedModes=1')
         page.wait_for_selector('#boot', state='detached')
         for selector in ['#guest', '#deploy', '#feastEntry']:
             page.tap(selector)

@@ -206,7 +206,7 @@
   let lastBurst = 0;
   function handBurst(rn) {
     const lv = handLevel(rn); if (!lv) return;
-    if (typeof window.stdRankFx === 'function') { if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {} return; } // 족보 연출은 rankfx에서 처리한다.
+    if (typeof window.stdRankFx === 'function') return; // Impact and haptics share one clock.
     const now = performance.now(); if (now - lastBurst < 600) return; lastBurst = now;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const field = $('field'); if (!field) return;
@@ -218,7 +218,7 @@
     setTimeout(() => el.remove(), lv >= 5 ? 1700 : 1300);
     if (!reduced && lv >= 5) { const f = document.createElement('i'); f.className = 'stdFlashLayer'; field.append(f); setTimeout(() => f.remove(), 520); }
     if (!reduced && lv >= 6) field.animate?.([{ translate: '0 0' }, { translate: '-6px 3px' }, { translate: '5px -4px' }, { translate: '-3px 2px' }, { translate: '0 0' }], { duration: 380 });
-    if (lv >= 4) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {}
+    if (!reduced && lv >= 4 && $('arrivalHaptic')?.checked) try { navigator.vibrate?.(lv >= 6 ? [40, 40, 80] : 35); } catch {}
   }
   // ── 역전·결정타 컷인 (12/13 대표 지시: 유희왕 GX 역전 소환처럼 좋은 상황일수록 극적이고 웅장하게)
   // 판정은 건드리지 않고, 연출 동안만 양쪽 전투 시간을 멈춘다(공정). 탭하면 바로 결정타로 넘어간다.
@@ -226,6 +226,11 @@
   // Independent ownership so skipping a rank never releases a guardian/dish cut-in.
   let rankPause = null;
   window.stdRankPaused = () => rankPause === player && !!rankPause;
+  // Stop the render/auto-action loop as well as both simulation steps.
+  if (typeof window.battleClockActive === 'function') {
+    const active = window.battleClockActive;
+    window.battleClockActive = () => !window.stdRankPaused() && active();
+  }
   window.stdHoldRank = owner => {
     rankPause = owner;
     return () => {
@@ -323,12 +328,12 @@
     cutCur = el; lastCine = performance.now();
     sound(lv >= 6 ? 'summon_mythic' : 'summon_rare');
     try { window.stdMusic?.duck(lv >= 6 ? 2700 : 2300); } catch {}
-    try { navigator.vibrate?.([30, 60, 30]); } catch {}
+    if ($('arrivalHaptic')?.checked) try { navigator.vibrate?.([30, 60, 30]); } catch {}
     let done = false;
     const impact = () => {
       if (done) return; done = true;
       el.classList.add('impact'); sound(lv >= 6 ? 'jackpot' : 'critical');
-      try { navigator.vibrate?.([80, 40, 120]); } catch {}
+      if ($('arrivalHaptic')?.checked) try { navigator.vibrate?.([80, 40, 120]); } catch {}
       const f = document.getElementById('field');
       f?.animate?.([{ translate: '0 0' }, { translate: '-9px 5px' }, { translate: '8px -6px' }, { translate: '-5px 3px' }, { translate: '3px -2px' }, { translate: '0 0' }], { duration: 460 });
       setTimeout(() => { if (cutCur === el) cutCur = null; try { if (typeof prev !== 'undefined') prev = performance.now(); } catch {} }, 380);
