@@ -677,3 +677,101 @@ html body #dialog .unitIngredients > span { white-space:nowrap!important; flex:n
  html body #field.fastCrowd #grid .food .piece {filter:none!important}
  html body #field.fastCrowd .jzDanger {box-shadow:inset 0 0 0 4px #e834348c!important}
 }
+
+/* 패, 교환 예상, 조리 결과와 하단 조작부는 서로 독립된 행을 쓴다. */
+@layer nyamScreen {
+.handLabel,.handBlank { display:none }
+html body .wrap .layout .kitchen.fixedHand {
+  --chip: clamp(18px,5dvh,32px);
+  --bar: clamp(48px,12dvh,74px);
+  --gap-y: clamp(2px,calc(2dvh - 5px),10px);
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:clamp(26px,8dvh,48px) var(--chip) minmax(0,1fr) clamp(34px,10dvh,62px)
+    var(--chip) clamp(36px,10dvh,68px) var(--chip) clamp(50px,15dvh,112px) var(--bar)!important;
+  gap:var(--gap-y) 3px!important;
+  align-items:stretch!important;
+}
+html body .wrap .layout .kitchen.fixedHand {
+  & > * { grid-column:1/-1; min-width:0; margin:0!important }
+  & .battleTools { grid-row:1; height:100%!important; min-height:0!important }
+  & .handLabel { display:flex; align-items:center; justify-self:start; padding:0 11px; font:clamp(12px,3.2dvh,17px)/1 var(--ui-font); text-shadow:none; border-radius:6px }
+  & .owned { grid-row:2; color:#39220e; background:#ffe29b; font-size:clamp(14px,3.6dvh,19px); border-radius:12px }
+  & #slots { grid-row:3; min-height:0!important; height:100%!important; max-height:none!important; align-items:stretch!important }
+  & #slots .slot { min-height:0!important; height:100%!important; max-height:none!important; width:100%!important }
+  & #summary { grid-row:4; height:100%!important; min-height:0!important; overflow:auto!important; padding:1px!important }
+  & .change { grid-row:5; color:#d2fff4; background:#155957; border:1px dashed #82dfcc }
+  & #pokerChaseActions,& .emptyGuide { grid-row:6; margin:0!important; min-height:0 }
+  & #pokerChaseActions .exchangeGuideLine,& .emptyGuide {
+    height:100%!important; border:2px dashed #74cdbf!important; border-radius:9px!important;
+    background:#163e40!important; color:#d9fff6!important; padding:1px 3px!important;
+  }
+  & .exchangeGuideLine::before {display:none!important}
+  & .result {grid-row:7; background:#693d56; border-left:4px solid #ffc4ab; color:#ffdfca}
+  & .actions,& #drawPanel,& .turnBar:not([hidden]) {display:contents!important}
+  & .cookActionRow {
+    grid-row:8; grid-column:1/-1!important; display:grid!important; gap:4px!important;
+    grid-template-columns:minmax(0,1fr) 25%!important; margin:0!important; min-height:0!important;
+  }
+  & #cook,& #recipePicker {height:100%!important; min-height:0!important; margin:0!important; border-radius:12px!important}
+  & #cook {grid-column:1; padding:1px!important}
+  & #recipePicker {grid-column:2}
+  & #recipePicker[hidden],& #cook[hidden],& #wild[hidden] {display:none!important}
+  & .handBlank {align-items:center; justify-content:center; border:1px solid #ffffff47; background:#28182559; border-radius:10px; color:#e2cfc0; font:clamp(12px,3dvh,16px) var(--ui-font)}
+  & .emptyPick {grid-row:8; grid-column:4}
+  & .emptyCook {grid-row:8; grid-column:1/4}
+  &:has(#recipePicker[hidden]) .emptyPick,&.emptyHand .emptyCook,&:has(#pokerChaseActions:is([hidden],[data-stage-locked])) .emptyGuide {display:flex}
+  & #drawHint {display:none!important}
+  &.emptyHand #drawHint {display:flex!important; grid-row:3; grid-column:1/-1; align-items:center; justify-content:center; color:#fff0d1; padding:8px; background:#35231888; border-radius:10px}
+  & .turnBar > div {grid-column:2/-1; grid-row:2; text-align:right; align-self:center}
+  & .turnBar br,& .turnBar b {display:none!important}
+  & :is(#quickDraw,#reroll,#exchange,#wild),& .turnBar button {
+    grid-row:9; width:100%!important; height:100%!important; min-height:48px!important; min-width:0!important;
+    flex-direction:column!important; justify-content:center!important; align-items:center!important; gap:2px!important;
+    padding:1px!important; margin:0!important; font:clamp(12px,3.2dvh,16px)/1.05 var(--ui-font)!important;
+    border-radius:12px!important; animation:none!important; transform:none!important; scale:1!important; white-space:normal!important;
+  }
+  & #quickDraw {grid-column:1; display:flex!important}
+  & #quickDraw :is(b,small) {font:inherit!important}
+  & #quickDraw small {font-size:12px!important}
+  & #reroll {grid-column:2}
+  & #exchange {grid-column:3}
+  & .turnBar button,& #wild {grid-column:4!important}
+  & .turnBar button{display:flex!important}
+  & :is(#reroll,#exchange)::before,& #quickDraw::after,& #wild .actionArt {display:none!important}
+  & .actions .stdCost {position:static!important; font-size:11px!important; padding:0 3px!important}
+  & #unitInspectBar {grid-row:1; z-index:3; align-self:stretch}
+  & #unitInspectBar #inspect {height:100%!important; min-height:0!important; width:100%!important}
+}
+html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand .turnBar > div {display:none!important}
+html body:is([data-turn="prep"],[data-turn="fight"]) .wrap .layout .kitchen.fixedHand #wild:not([hidden]) {grid-row:5; grid-column:3/5!important; min-height:0!important; font-size:12px!important}
+@media(max-height:380px){
+  html body .wrap .layout .kitchen.fixedHand {
+    grid-template-rows:23px 16px minmax(0,1fr) 31px 16px 34px 16px 48px 48px!important;
+    gap:1px 2px!important;
+    & #summary > div:last-child {font:11px/1 var(--ui-font)!important}
+    & .handLabel {font-size:11px}
+    & #pokerChaseActions .exchangeGuideLine {font-size:11px!important}
+  }
+}
+}
+@layer nyamScreen {
+html body .wrap .layout .kitchen.fixedHand {
+  & #slots .slot .food {height:100%!important;grid-template-rows:minmax(0,1fr)!important}
+  & #cook .piece {width:clamp(22px,6.8dvh,48px)!important;height:clamp(22px,6.8dvh,48px)!important}
+  & #cook {font-size:clamp(13px,3.6dvh,18px)!important}
+  & #pokerChaseActions .pantryBlocker {height:100%;overflow:auto}
+}
+@media(orientation:portrait) {
+ html body .wrap .layout .kitchen.fixedHand {
+  height:clamp(340px,43dvh,480px)!important; max-height:none!important;
+  grid-template-rows:30px 19px minmax(0,1fr) 38px 18px 36px 18px 54px 48px!important;
+  gap:2px 3px!important;
+  & .handLabel {font-size:13px}
+  & #summary > div:last-child {font:11px/1 var(--ui-font)!important}
+  & #cook {font-size:14px!important}
+  & #cook .piece {width:28px!important;height:28px!important}
+  & :is(#quickDraw,#reroll,#exchange,#wild),& .turnBar button {font-size:13px!important}
+ }
+}
+}

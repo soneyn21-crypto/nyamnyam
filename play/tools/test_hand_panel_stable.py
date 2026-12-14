@@ -1,0 +1,97 @@
+"""python play/tools/test_hand_panel_stable.py http://localhost:3012/play/"""
+import shutil
+import sys
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+MEASURE = """() => [...document.querySelectorAll(
+    '#quickDraw,#exchange,#reroll,.turnBar button'
+)].map(b => {
+    const {x,y,width,height}=b.getBoundingClientRect();
+    return [b.id||'start',x,y,width,height];
+})"""
+
+
+def check(page, width, height):
+    page.set_viewport_size(dict(width=width, height=height))
+    page.evaluate("""()=>{
+        beginGame('solo');
+        if(modal)close();
+        // Turn mode automatically deals the first hand. Start at an empty tray.
+        player.hand=null; player.coins=100; player.draws=0; player.hold=[];
+        render();
+    }""")
+    page.wait_for_selector('.fixedHand.emptyHand .emptyPick')
+    page.wait_for_selector('.turnBar button')
+    page.wait_for_function("!$('quickDraw').disabled")
+    page.evaluate("document.fonts.ready")
+    initial = page.evaluate(MEASURE)
+    assert len(initial) == 4 and all(min(r[3:]) >= 48 for r in initial), initial
+    _, x, y, w, h = next(r for r in initial if r[0] == 'quickDraw')
+    before = page.evaluate('[player.totalRolls,player.cooks,player.coins,rollCost(player)]')
+    # Tap the original physical location, never re-locate the target between taps.
+    start = time.monotonic()
+    for i in range(20):
+        time.sleep(max(0, start + i * .150 - time.monotonic()))
+        page.touchscreen.tap(x+w/2, y+h/2)
+        current = page.evaluate(MEASURE)
+        assert initial == current, (width, i, initial, current)
+    assert page.evaluate('[player.totalRolls,player.cooks,player.coins,!!player.hand,modal,stdTurn.phase]') == [
+        before[0]+1, before[1], before[2]-before[3], True, False, 'prep']
+    # Exercise both candidate states and a missing exchange recommendation.
+    page.evaluate("()=>{player.hand=[0,0,1,2,3];render()}")
+    page.wait_for_selector('#recipePicker')
+    assert page.evaluate(MEASURE) == initial
+    cook = page.locator('#cook').bounding_box()
+    if len(sys.argv)>2:
+        page.screenshot(path=Path(sys.argv[2])/f'hand-{width}.png')
+    page.evaluate("()=>{player.hand=[0,0,0,0,0];player.exchanged=true;render()}")
+    page.wait_for_selector('.emptyPick', timeout=2000)
+    assert page.locator('#cook').bounding_box() == cook
+    assert page.evaluate(MEASURE) == initial
+    if len(sys.argv)>2:
+        page.screenshot(path=Path(sys.argv[2])/f'candidate-{width}.png')
+    # New choices must ignore pointer clicks during the transition, then accept them.
+    page.evaluate("()=>{player.exchanged=false;render()}")
+    page.wait_for_timeout(300)
+    page.tap('#exchange')
+    assert page.evaluate("""()=>{
+        const choice=document.querySelector('#dialog .options button');
+        return !choice.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+    }"""), 'new exchange option accepted a rapid tap'
+    page.wait_for_timeout(300)
+    assert page.evaluate("""()=>{
+        const choice=document.querySelector('#dialog .options button');
+        const accepted=choice.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+        const changed=!choice.isConnected;
+        if(modal)close();
+        return accepted&&changed;
+    }"""), 'exchange option still blocked'
+    if width == 1280:
+        page.evaluate("()=>{player.cooks=1;render()}")
+        page.wait_for_function("!document.querySelector('.turnBar button').disabled")
+        page.wait_for_timeout(300)
+        page.tap('.turnBar button')
+        assert page.evaluate("stdTurn.phase==='fight' && document.querySelector('.turnBar button').disabled")
+        assert page.evaluate(MEASURE) == initial
+    print(f'PASS {width}x{height} 20 taps @ 150 ms, 0 px drift', initial)
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+    page = browser.new_page(has_touch=True, reduced_motion='reduce')
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.add_init_script("""window.stdTurnInTest=true;
+        localStorage.setItem('nyamnyam.play.stageUnlock.v1','7');
+        localStorage.setItem('nyamnyam.play.tutorial.v1','done');
+        localStorage.setItem('nyamnyam.play.helper.v1','off')""")
+    page.goto(sys.argv[1], timeout=60000)
+    page.wait_for_selector('#boot', state='detached')
+    for size in [(915, 412), (1280, 720)]:
+        check(page, *size)
+    assert not errors, errors
+    browser.close()
