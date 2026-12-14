@@ -54,7 +54,7 @@ with sync_playwright() as pw:
                 assert merged==1,(w,case,rev)
                 assert p.evaluate("""([id,g,cost])=>player.merges===1&&!player.board[0]&&player.board[1].id===id&&
                   player.board[1].grade===g&&player.summoned.size===1&&!modal&&
-                  /(신수|수호신) 강화/.test($('cookreceipt').textContent)&&
+                  /상위 요리몬 강화/.test($('cookreceipt').textContent)&&
                   (cost===id||!player.board.some(u=>u?.id===cost&&!u.mergeLocked))""",[result,case[2]+1,cost_id]),(w,case,rev)
                 if len(sys.argv)>2 and not rev:p.screenshot(path=Path(sys.argv[2])/f'upgrade-{w}-{i}.png')
         print('PASS guardian upgrade',w,flush=True)

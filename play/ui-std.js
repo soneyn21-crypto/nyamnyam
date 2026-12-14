@@ -152,7 +152,7 @@
       if(u.grade<9)path.push('같은 ★' + u.grade + ' 두 마리 → <b>★' + (u.grade + 1) + '</b>');
       try {
         const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
-        if (gs.length && !window.stdTurn?.locked(player,7)) path.push('신수 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
+        if (gs.length && !window.stdTurn?.locked(player,7)) path.push('상위 요리몬 재료: ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
       } catch {}
       const values = [attackPower(u).toFixed(1), unitRange(u), unitInterval(r,player,u).toFixed(2)+'초'];
       const names = ['공격력','사거리','공격 간격'];
@@ -358,7 +358,7 @@
     if (performance.now() - lastCine < 15000 && lv < 6) return false;
     cutIn(res, lv, comeback); return true;
   }
-  // 신수 첫 강림: 한 판에서 처음 신수가 나오면 무조건 컷인 (15초 제한 무시, 판마다 신수 종류별 1회)
+  // 상위 요리몬 첫 강림: 한 판에서 처음 상위 요리몬이 나오면 무조건 컷인 (15초 제한 무시, 판마다 상위 요리몬 종류별 1회)
   const seenGuardian = new WeakMap();
   if (typeof window.merge === 'function' && !window.merge.stdCine) {
     const baseMerge = window.merge;
@@ -370,7 +370,7 @@
           if (r && r.sources) {
             const seen = seenGuardian.get(s) || new Set(); seenGuardian.set(s, seen);
             dispatchEvent(new CustomEvent('stdguardian', { detail: { id: r.id } }));
-            if (!window.summonCine?.eligible(u) && !seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { title: r.name, sub: '전장을 지키는 수호신이 깨어났다', cls: 'guardian' }); }
+            if (!window.summonCine?.eligible(u) && !seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { title: r.name, sub: '전장을 지키는 상위 요리몬이 깨어났다', cls: 'guardian' }); }
           }
         }
       } catch {}
@@ -411,9 +411,9 @@
     setTimeout(tryDraw, 550);
   });
   // 유저용 용어: 작업 은어(G2·4총사)를 보이는 글에서 쉬운 말로 (데이터·판정은 그대로)
-  //  G2 → ★2 (요리몬 별 단계) · 4총사·신수 → 수호신 (화면 글자만, 한 이름으로 통일)
-  const TERM_G = /(^|[^A-Za-z0-9_])G([1-9])(?![0-9A-Za-z_])/g, TERM_4 = /4총사/g, TERM_S = /신수/g;
-  const fixText = n => { const t = n.nodeValue; if (!t || (t.indexOf('G') < 0 && t.indexOf('총사') < 0 && t.indexOf('신수') < 0)) return; const v = t.replace(TERM_G, '$1★$2').replace(TERM_4, '수호신').replace(TERM_S, '수호신').replace(/수호신를/g,'수호신을').replace(/수호신가/g,'수호신이'); if (v !== t) n.nodeValue = v; };
+  //  G2 → ★2 (요리몬 별 단계) · 4총사·상위 요리몬 → 상위 요리몬 (화면 글자만, 한 이름으로 통일)
+  const TERM_G = /(^|[^A-Za-z0-9_])G([1-9])(?![0-9A-Za-z_])/g;
+  const fixText = n => { const t = n.nodeValue; if (!t || (t.indexOf('G') < 0)) return; const v = t.replace(TERM_G, '$1★$2'); if (v !== t) n.nodeValue = v; };
   const walk = root => { if (!root) return; if (root.nodeType === 3) { fixText(root); return; } if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(root.nodeName)) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentNode; if (p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) continue; fixText(n); } };
   walk(document.body);
   new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') fixText(m.target); else for (const n of m.addedNodes) walk(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
