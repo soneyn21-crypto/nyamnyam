@@ -123,13 +123,15 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
  const controlKey='nyamnyam.play.stageUnlock.v1';
  let unlocked=1;
  try{unlocked=Number(localStorage.getItem(controlKey))||1}catch{unlocked=7}
- const locked=(s,n)=>n!==7&&s===player&&on()&&unlocked<n;
+ // 12/14 대표: 다시 돌리기·재료 교환(추천 교환 포함)은 처음부터 열어 둠
+ const OPEN=new Set([2,6]);
+ const locked=(s,n)=>n!==7&&!OPEN.has(n)&&s===player&&on()&&unlocked<n;
  function controls(){
   for(const [n,ids] of [[2,['reroll','rerollRankRisk']],[4,['wild','jokerstatus','lotteryOpen']],[5,['heroOpen','heroJob','chefBar','chefCast']],[6,['exchange','pokerChaseActions']],[1,['guardianGoal']]]){
    for(const id of ids){
     const el=document.getElementById(id);
     if(!el)continue;
-    const hide=on()&&unlocked<n;
+    const hide=on()&&unlocked<n&&!OPEN.has(n);
     if(hide&&el.style.display!=='none')el.style.setProperty('display','none','important');
     if(!hide&&el.hasAttribute('data-stage-locked'))el.style.removeProperty('display');
     el.toggleAttribute('data-stage-locked',hide);
@@ -157,7 +159,7 @@ body[data-turn="fight"] #quickDraw::after{content:"전투 중";position:absolute
    if(level===7)return;
    const note=document.createElement('div');
    note.className='newControl';note.role='status';
-   note.textContent=['','','다시 돌리기','재료 고정','조커','영웅','재료 교환'][level]+' 해금!';
+   if(OPEN.has(level))return;note.textContent=['','','다시 돌리기','재료 고정','조커','영웅','재료 교환'][level]+' 해금!';
    document.querySelector('.newControl')?.remove();
    document.body.append(note);setTimeout(()=>note.remove(),3000);
   }
