@@ -1,12 +1,9 @@
 // Reel result presentation only. Keep the captured hand even if cooking has consumed it.
 (() => {
  const ranks = {
-  '1,1,1,1,1':[0,'#ffedac'],
-  '2,1,1,1':[0,'#70ffc2'], '2,2,1':[0,'#54fff6'],
-  fourStep:[1,'#6acaff'], '3,1,1':[1,'#55bcff'], straight:[1,'#29ebff'],
-  pairStraight:[1,'#50ffd3'], flush:[1,'#d590ff'], pairFlush:[1,'#ff92dc'],
-  '3,2':[2,'#ffa347'], fullFlush:[2,'#ff719b'], '4,1':[2,'#ff7236'],
-  straightFlush:[3,'#ed8aff'], '5':[3,'#ffba20'], royal:[3,'#ffc01c']
+  '1,1,1,1,1':0,'2,1,1,1':0,'2,2,1':0,
+  fourStep:1,'3,1,1':1,straight:1,pairStraight:1,flush:1,pairFlush:1,
+  '3,2':2,fullFlush:2,'4,1':2,straightFlush:3,'5':3,royal:3
  };
  // Register Arena art in assets.json under rankPlate.{small,medium,large,legend}.
  // Don't request unpublished files on every game launch.
@@ -145,11 +142,12 @@
   const owner=player,now=performance.now();
   const short=previous?.owner===owner&&(previous.key===key||now-previous.time<2200);
   previous={owner,key,time:now};
-  const [tier,color]=ranks[key],size=short?0:tier;
+  const tier=ranks[key],color=handColors[handPower[key]],size=short?0:tier;
   const ms=short?480:[600,1000,1400,2000][tier],full=size===3;
   const width=Math.min(innerWidth*.95,innerHeight*.94,820)*[.66,.81,.93,1][size];
   const root=add(document.body,'rfx');
   root.dataset.rank=key;
+  paintHandPower(root,key);
   root.style.fontSize=width+'px';
   root.style.setProperty('--glow',color);
   root.style.background=`radial-gradient(ellipse at 50% 43%,${color}44,#120a28${['77','aa','db','fa'][size]} 78%)`;

@@ -485,6 +485,7 @@ function announceRank(level,h,still){
   const stamp=document.createElement('span');
   rankStamp=stamp;
   stamp.className='rankStamp rankStamp'+level;
+  paintHandPower(stamp,rankKey(h));
   stamp.setAttribute('role','status');
   const label=document.createElement('strong');
   label.textContent=rank(h)[0].split(' · ')[0];
@@ -522,7 +523,7 @@ function announceRank(level,h,still){
 function rankImpact(level,groups,still){
   const summary=document.getElementById('summary');
   const title=summary.querySelector?.('.rankline b');
-  const shade=['','#75a963','#36aa92','#328dc6','#8962bf','#d57a25','#d5a019'][level];
+  const shade=handColors[Number(summary.dataset.power)]||'#bfc6d0';
   const glow='inset 0 0 0 3px '+shade;
   const duration=350+level*58;
   animateReel(summary,[{boxShadow:'none'},{offset:.14,boxShadow:glow,backgroundColor:'#fff4cf'},{boxShadow:'none'}],{duration});
@@ -549,10 +550,22 @@ function rankImpact(level,groups,still){
   }));
 }
 
-function revealHand(){
+function revealHand(original){
   silenceReels();
   const h=player.hand;if(!h)return;
   const key=rankKey(h);const level=({straight:2,flush:3,royal:5,straightFlush:5,fourStep:1,pairStraight:2,pairFlush:3,fullFlush:4})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
+  // 교환·다시 돌리기에서는 결과를 즉시 읽게 하고, 상승일 때만 한 번 강조한다.
+  if(original){
+    const before=handPower[original],after=handPower[key];
+    if(after<=before)return;
+    const fill=document.querySelector('#summary .handMeter i');
+    if(!reduced.matches&&fill?.animate){
+      animateReel(fill,[{transform:'scaleX('+before/after+')'},{transform:'scaleX(1)'}],
+        {duration:360,easing:'ease-out'});
+    }
+    globalThis.combatAudio?.ui?.('../s/boss_stomp.mp3',.55,.85);
+    return;
+  }
   const groups=rankVisualGroups(h).map(g=>g.map(i=>slots[i]));
   // Exchange mutates one position in place. A draw/reroll replaces the array.
   const exchanging=previousHand===h && previousValues.some((value,i)=>value!==h[i]);

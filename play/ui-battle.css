@@ -678,7 +678,7 @@ html body .wrap .layout .kitchen.fixedHand {
   --gap-y: clamp(2px,calc(2dvh - 5px),10px);
   display:grid!important;
   grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  grid-template-rows:clamp(26px,8dvh,48px) var(--chip) minmax(0,1fr) clamp(34px,10dvh,62px)
+  grid-template-rows:clamp(26px,8dvh,48px) var(--chip) minmax(0,1fr) clamp(44px,11.6dvh,65px)
     var(--chip) clamp(36px,10dvh,68px) var(--chip) clamp(50px,15dvh,112px) var(--bar)!important;
   gap:var(--gap-y) 3px!important;
   align-items:stretch!important;
@@ -736,7 +736,7 @@ html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand .turnBar > div {di
 html body:is([data-turn="prep"],[data-turn="fight"]) .wrap .layout .kitchen.fixedHand #wild:not([hidden]) {grid-row:5; grid-column:3/5!important; min-height:0!important; font-size:12px!important}
 @media(max-height:380px){
   html body .wrap .layout .kitchen.fixedHand {
-    grid-template-rows:23px 16px minmax(0,1fr) 31px 16px 34px 16px 48px 48px!important;
+    grid-template-rows:23px 16px minmax(0,1fr) 39px 16px 34px 16px 48px 48px!important;
     gap:1px 2px!important;
     & #summary > div:last-child {font:11px/1 var(--ui-font)!important}
     & .handLabel {font-size:11px}
@@ -754,7 +754,7 @@ html body .wrap .layout .kitchen.fixedHand {
 @media(orientation:portrait) {
  html body .wrap .layout .kitchen.fixedHand {
   height:clamp(340px,43dvh,480px)!important; max-height:none!important;
-  grid-template-rows:30px 19px minmax(0,1fr) 38px 18px 36px 18px 54px 48px!important;
+  grid-template-rows:30px 19px minmax(0,1fr) 44px 18px 36px 18px 54px 48px!important;
   gap:2px 3px!important;
   & .handLabel {font-size:13px}
   & #summary > div:last-child {font:11px/1 var(--ui-font)!important}
@@ -762,5 +762,126 @@ html body .wrap .layout .kitchen.fixedHand {
   & #cook .piece {width:28px!important;height:28px!important}
   & :is(#quickDraw,#reroll,#exchange,#wild),& .turnBar button {font-size:13px!important}
  }
+}
+}
+
+/* 줄 수를 늘리지 않고 열 칸으로 비교한다. 채움 폭은 실제 해금된 족보를 따른다. */
+@layer nyamScreen {
+[data-power] {
+  --hand-rim:linear-gradient(var(--hand-color),var(--hand-color));
+  --hand-ink:color-mix(in srgb,var(--hand-color) 50%,#101427);
+}
+[data-power="10"] {
+  --hand-rim:linear-gradient(105deg,#ff8ba4,#ffcb61,#fff695,#6affc6,#79dfff,#c7a1ff,#ff8ba4);
+}
+.handMeter {
+  display:block!important;flex:none!important;box-sizing:border-box!important;
+  width:100%!important;height:5px!important;padding:0!important;margin:0!important;
+  background:#ffffff29!important;border-radius:2px;overflow:hidden;
+  mask-image:repeating-linear-gradient(90deg,#000 0 calc(10% - 2px),transparent calc(10% - 2px) 10%);
+}
+.handMeter i {display:block;height:100%;transform-origin:left;background:var(--hand-rim)}
+html body .wrap .layout .kitchen.fixedHand {
+  & #summary::before,& #pokerChaseActions .exchangeGuideLine::after {content:none!important}
+  & #pokerChaseActions .exchangeGuideLine {margin:0!important}
+  & #summary[data-power] {
+    display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 5px 1fr;
+    align-items:center;box-sizing:border-box;position:relative;
+    padding:1px 8px!important;margin:0!important;overflow:hidden!important;
+    border:2px solid transparent!important;
+    background:linear-gradient(160deg,color-mix(in srgb,var(--hand-color) 28%,#131824),#182132 55%,#121823) padding-box,var(--hand-rim) border-box!important;
+    box-shadow:inset 0 1px #ffffff40,0 2px 0 #1c1011!important;
+  }
+  & #summary[data-power] .rankline {
+    flex-wrap:nowrap!important;white-space:nowrap;gap:5px!important;line-height:1!important;margin:0!important;
+  }
+  & #summary[data-power] .rankline b {font:clamp(13px,3.5dvh,19px)/1 var(--ui-font)!important;color:var(--hand-color)!important}
+  & #summary[data-power] .bonus {background:none!important;padding:0!important;color:#fff!important;font:12px/1 var(--ui-font)!important}
+  & #summary[data-power] .handTags {color:#ffe5bc!important;font-size:11px!important;white-space:nowrap;line-height:1!important}
+  & #summary[data-power] > div:last-child {font:clamp(11px,2.6dvh,14px)/1 var(--ui-font)!important;color:#eff3ff!important;margin:0!important}
+  & #summary:is([data-power="8"],[data-power="9"],[data-power="10"]) {
+    box-shadow:0 0 9px color-mix(in srgb,var(--hand-color) 65%,transparent),inset 0 0 12px #ffffff25!important;
+  }
+  & #summary:is([data-power="8"],[data-power="9"],[data-power="10"])::before {
+    content:"✦"!important;inset:0 4px auto auto!important;background:none!important;
+    padding:0!important;color:var(--hand-color)!important;font:13px/1 var(--ui-font)!important;
+    box-shadow:none!important;
+  }
+  & #summary:is([data-power="8"],[data-power="9"],[data-power="10"])::after {
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(110deg,transparent 40%,#ffffff38 50%,transparent 60%);
+    transform:translateX(-100%);
+  }
+  & #summary[data-power="10"] .rankline b {
+    background:var(--hand-rim)!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;
+  }
+  & .battleTools[data-power],& #cook[data-power],& .rankStamp[data-power] {
+    border-color:var(--hand-color)!important;
+  }
+  & .battleTools[data-power],& .rankStamp[data-power] {
+    background:linear-gradient(155deg,var(--hand-ink),#151c2a 72%)!important;
+  }
+  & .rankStamp[data-power] strong {color:var(--hand-color)!important}
+  & #cook[data-power] {box-shadow:inset 0 0 0 1px #fff9,0 2px 0 #241819!important}
+  & #cook[data-power="10"] {background:linear-gradient(#fff7d8,#eab962) padding-box,var(--hand-rim) border-box!important;border-color:transparent!important}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #summary[data-power]::before {animation:handSparkle 2.4s ease-in-out infinite}
+  #summary[data-power]::after {animation:handShine 3.4s ease-in-out infinite}
+  #summary[data-power="10"] .handMeter i {background-size:200%;animation:handFoil 3s ease-in-out alternate infinite}
+}
+@keyframes handSparkle {0%,100%{opacity:.35}50%{opacity:1;filter:drop-shadow(0 0 3px currentColor)}}
+@keyframes handShine {0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes handFoil {from{background-position:0%}to{background-position:100%}}
+html body #overlay #dialog:not(.jokerchoice) .options > button:is(.exchangeChoice,.openingTrade)[data-power]:not(.primary,.wide,[data-joker-id]) {
+  border:2px solid transparent!important;
+  background:linear-gradient(#fffdf6,color-mix(in srgb,var(--hand-color) 18%,#fff8ed)) padding-box,var(--hand-rim) border-box!important;
+  box-shadow:0 2px 0 var(--hand-ink)!important;
+}
+html body #overlay #dialog .options > button.exchangeGuideChoice[data-power] {
+  outline:2px solid #218353!important;outline-offset:1px!important;
+}
+html body #dialog button.exchangeChoice[data-power] .exRes .exRank {color:var(--hand-ink)!important;white-space:normal!important;word-break:keep-all}
+html body #dialog [data-power] .handMeter {background:#35291933!important;height:4px!important}
+html body #dialog .exNow[data-power] {border-left:5px solid var(--hand-color)!important}
+html body #dialog .exNow .handMeter {margin-top:4px!important}
+html body #dialog .exNow > span {flex:1;min-width:0}
+html body #dialog .exchangeChoice .exRes {width:100%!important}
+html body #dialog button.exchangeChoice[data-power] {min-width:0!important;gap:3px!important;padding:6px 5px!important}
+html body #dialog button.exchangeGuideChoice[data-power] {padding-top:24px!important}
+html body #dialog .options > button.exchangeChoice[data-power] {
+  height:auto!important;min-height:92px!important;max-height:none!important;
+}
+html body #dialog .options > button.exchangeChoice[data-power] .recipeDelta {
+  white-space:normal!important;overflow-wrap:anywhere;line-height:1.2!important;
+}
+html body #dialog .options > button.exchangeChoice[data-power] .exRes {font-size:clamp(12px,2.6dvh,15px)!important}
+html body #dialog button.exchangeChoice .exChip {font-size:11px!important}
+html body #dialog .options:has(.exchangeChoice) {grid-auto-rows:max-content!important}
+html body .wrap .layout .hud > div[data-power] {
+  border-color:transparent!important;
+  background:linear-gradient(155deg,var(--hand-ink),#171727) padding-box,var(--hand-rim) border-box!important;
+}
+html body .wrap .layout .hud > div[data-power] #wave {color:var(--hand-color)!important}
+@media(orientation:landscape) and (max-height:440px) {
+  html body #overlay #dialog:not(.jokerchoice):has(.exchangeChoice) {width:min(96vw,860px)!important;max-width:96vw!important}
+  html body #dialog:has(.exchangeChoice) .exNow {margin:1px 0 3px!important;padding:3px 8px!important}
+  html body #dialog:has(.exchangeChoice) .exchangeNav button {min-height:34px!important}
+  html body #dialog:has(.exchangeChoice) .exRecBadge {font-size:10px!important}
+}
+@media(orientation:landscape) and (min-width:720px) {
+  html body #overlay #dialog:has(.exchangeChoice) {width:min(94vw,860px)!important;max-width:94vw!important}
+  html body #overlay #dialog .options:has(.exchangeChoice) {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media (orientation:landscape) and (max-height:340px) {
+  html body .wrap .layout .kitchen.fixedHand #slots .slot .matchcount {
+    font-size:9px!important;line-height:10px!important;padding:0 2px!important;
+  }
+}
+#rareArrival[data-power] {border-color:var(--hand-color)!important}
+.summonScene[data-power] {--light:var(--hand-color)!important}
+.summonScene[data-power]::after,.rfx[data-power]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border:4px solid;border-image:var(--hand-rim) 1;
+  box-shadow:inset 0 0 28px color-mix(in srgb,var(--hand-color) 40%,transparent);
 }
 }
