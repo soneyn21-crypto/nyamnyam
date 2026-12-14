@@ -358,8 +358,8 @@
   // target budget close to the old mean and limit the six-neighbour premium.
   if(r.highGrade){
    p.secondaryScale=extra?Math.min(1,.82/extra):1;
-   const focused=extra?43+roll(13)*.1:44.2+roll(6)*.1;
-   p.power=round(focused*p.interval);
+   const focused=(p.range<=1.5?44.6:p.range>=3?43.55:44)+roll(4)*.05;
+   p.power=round(focused*p.interval/factor(p.range));
   }
   if(r.id.startsWith('raw')){p.crit=0;p.multiplier=1}
   p.power=round(p.power*factor(p.range));

@@ -14,7 +14,7 @@ def verify(page):
       guardianGoal=null;
       s.hand=[0,1,5,7,14];s.coins=10;s.board[0]=makeUnit(dish('omelet'),2,0);
       const normal=bestExchangeRank(s);
-      check(normal.slot===0&&normal.material===1,'baseline recommendation changed');
+      check(normal.slot===4&&normal.material===1&&normal.recipe==='오므라이스'&&!normal.goalLabel,'baseline recommendation changed');
       guardianGoal=guardians.find(g=>g.id==='gJelly');
       const before=JSON.stringify(s),goal=bestExchangeRank(s);
       check(goal.rankId===normal.rankId&&goal.recipe==='오므라이스','prefer matching G2');

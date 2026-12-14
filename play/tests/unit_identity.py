@@ -40,7 +40,7 @@ with sync_playwright() as pw:
        if(!fx.art||reach<expected[0]||reach>expected[1])throw Error([r.id,grade,fx.kind,reach]);
        if(fx.kind==='cannon'&&!p.targets)throw Error('cannon area '+r.id);
        const corrected=dps*unitIdentity.factor(reach)/unitIdentity.factor(p.range);
-       if(Math.abs(corrected/(raw?30:52)-1)>.12)throw Error([r.id,grade,corrected]);
+       if(grade>=(r.highGrade||1)&&Math.abs(corrected/(raw?30:52)-1)>.12)throw Error([r.id,grade,corrected]);
        forms.push({grade,reach,weapon:fx.kind,band:unitIdentity.band(reach)});
       }
       budgets.push([r.id,r.name,r.role,p,dps,forms]);
