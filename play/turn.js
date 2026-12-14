@@ -136,6 +136,20 @@ body[data-turn="fight"] .pairSpark{display:none}
    }
   }
  }
+ // A missing or undecodable illustration leaves the built-in suit pattern intact.
+ const backArt=new Image();
+ backArt.onload=()=>document.documentElement.classList.add('hasCardBack');
+ backArt.src='art/ui/card-back.webp';
+ let waveStartKills=0;
+ function fightReport(s,w){
+  hudText('fightWave','웨이브 '+w+' / '+ROUNDS);
+  hudText('fightAlive',String(s.enemies.length));
+  hudText('fightKills',String(s.kills-waveStartKills));
+  const cost=rollCost(s);
+  hudText('fightPrice',cost?(globalThis.stdCoinUnit?.f(cost)??cost*100)+'G':'무료');
+  hudText('fightNextLabel',w===ROUNDS?'최종 목표':'다음 웨이브');
+  hudText('fightPreview',w===ROUNDS?'남은 적 모두 처치':w===ROUNDS-1&&!bossStage(s)?'정예 등장':NEXT[w]);
+ }
  function enterPrep(s){
   if(phase==='fight')cancelUnitDrag();
   phase='prep';
@@ -195,6 +209,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const parent=document.querySelector('.kitchen');
   if(bar.parentNode!==parent)parent.append(bar);
   const w=roundOf(s);
+  if(phase==='fight')fightReport(s,w);
   const label=(el,value)=>{if(el.textContent!==value)el.textContent=value};
   label(bar.querySelector('b'),'웨이브 '+w+' 준비');
   label(bar.querySelector('small'),handLocked()?'골드 부족':w===8?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1]);
@@ -218,7 +233,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const now=performance.now();if(busy){if(!yieldSince)yieldSince=now;if(now-yieldSince>4000)busy=false;clearTimeout(yieldTimer);yieldTimer=setTimeout(yieldTo,4100)}else yieldSince=0;
   bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;phase='fight';document.body.dataset.turn='fight';if(playing)syncEnemies(s.enemies);try{prev=performance.now()}catch{}ui()}
+ function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';document.body.dataset.turn='fight';if(playing)syncEnemies(s.enemies);try{prev=performance.now()}catch{}ui()}
  const baseStep=window.step;
  window.step=function(s,dt,isAI){
   if(window.stdRankPaused?.())return;
