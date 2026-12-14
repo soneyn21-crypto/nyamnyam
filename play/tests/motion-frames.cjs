@@ -10,11 +10,12 @@ const assert=require('node:assert/strict');
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
    localStorage.setItem('nyamnyam.play.tutorial.v1','done');
+   localStorage.setItem('nyamnyam.play.power.v1','normal');
    window.stdBattleFxInTest=true;
    const raf=requestAnimationFrame;
    window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
   });
-  await page.goto('http://127.0.0.1:3000/index.html');
+  await page.goto(process.argv[2]||'http://127.0.0.1:3000/index.html');
   await page.waitForFunction(()=>window.stdBattleFx);
   await page.evaluate(()=>{
    mode='solo';tutorialActive=false;reset();player.stageNo=2;
@@ -65,7 +66,12 @@ const assert=require('node:assert/strict');
    if(n.frame!==3||!n.layers[3].src.endsWith('boss-370-attack.webp'))throw Error('boss skill');
    for(let i=0;i<7;i++)s.board[i]=makeUnit(dish('roastCarrot'),i+1,0);
    s.board[7]=makeUnit(dish('ramen'),3,0);render();
-   for(let i=0;i<8;i++)queuePose(s,i,s.board[i],boss);
+   // The square range check requires a legal target for each grade.
+   for(let i=0;i<8;i++){
+    boss.d=i===7?.75+(92-unitCenter(i)[1])/336:(unitCenter(i)[0]-8)/336;
+    if(!inUnitRange(i,s.board[i],boss))throw Error('pose fixture out of range '+i);
+    queuePose(s,i,s.board[i],boss);
+   }
    for(let i=0;i<7;i++)if(!grids[i].querySelector('.bfPose'))throw Error('grade '+(i+1));
    const a=grids[7].querySelector('.food').getAnimations().find(a=>a.id==='bf');
    if(!a||a.effect.getKeyframes().some(k=>k.rotate||k.scale))throw Error('lunge');

@@ -401,5 +401,9 @@ window.summonCine=(()=>{
   show({id,grade},document.getElementById('grid')?.children[i<0?7:i],null,previews);
   return true;
  };
- return {hasPose:(id,grade)=>grade>=POSE_ART[id],eligible,strike,reveal,show,fallbackArt,get active(){return !!current},cancel(){current?.finish(false)}};
+ function weaponTip(sprite,id,grade){
+  const atlas=sprite.style.backgroundImage.match(/evo-hq-r\d+-(\w+)\.webp/);
+  return (tips[atlas?.[1]]||tips[id])?.[grade>=6?1:0];
+ }
+ return {weaponTip,hasPose:(id,grade)=>grade>=POSE_ART[id],eligible,strike,reveal,show,fallbackArt,get active(){return !!current},cancel(){current?.finish(false)}};
 })();

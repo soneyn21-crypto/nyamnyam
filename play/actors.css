@@ -74,3 +74,40 @@ svg.rangeToken{
 #grid svg.rangeToken[data-reach="3"][data-vertical="2"]{
  outline:1px solid #c6ecff;outline-offset:-1px;
 }
+
+/* Idle motion is confined to the board. Badges, drag copies and FX keep their anchors. */
+.idleLife,.idleAim,.idleWeight,.idleBody{position:relative;display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;transform-origin:50% 100%;pointer-events:none}
+.idleShadow,.idleShine,.idleMote{display:none;position:absolute;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+ #grid .idleBody{animation:lifeBreath var(--breath) ease-in-out var(--phase) infinite}
+ #grid:not(.breathOnly) .idleWeight{animation:lifeWeight var(--shift) ease-in-out var(--phase) infinite}
+ #grid:not(.breathOnly) .idleShadow{
+  display:block;left:18%;width:64%;bottom:3%;height:14%;border-radius:50%;
+  background:radial-gradient(ellipse,#381d1480, #442b203c 51%,transparent 72%);
+  animation:lifeGround var(--breath) ease-in-out var(--phase) infinite;
+ }
+ #grid:not(.breathOnly) .idleAim{transform:rotate(var(--watch,0deg));transition:transform .24s ease-out}
+ #grid:not(.breathOnly) .idleAim.look{animation:lifeLook .54s ease-in-out}
+ #grid:not(.breathOnly) .idleAim.brace{animation:lifeBrace .62s ease-in-out}
+ #grid:not(.breathOnly) .idleShine.glint{
+  display:block;z-index:2;width:23%;aspect-ratio:1;translate:-50% -50%;
+  background:radial-gradient(closest-side,#fff 45%,#fff6b7 72%,#ffc144);
+  clip-path:polygon(50% 0,60% 39%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+  animation:lifeGlint .43s ease-out both;
+ }
+ #grid:not(.breathOnly) .idleMote{
+  display:block;bottom:9%;width:clamp(2px,5%,4px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(white 22%,var(--aura) 54%,transparent 74%);
+  animation:lifeRise 3.9s ease-out infinite both;
+ }
+ #grid.unitDragging .idleAim,#grid .idleLife.takingAction .idleAim{transition:none}
+ #grid.unitDragging .idleLife :is(.idleShadow,.idleBody,.idleAim,.idleWeight,.idleShine,.idleMote),
+ #grid .idleLife.takingAction :is(.idleShadow,.idleBody,.idleAim,.idleWeight,.idleShine,.idleMote){animation-play-state:paused}
+}
+@keyframes lifeBreath{0%,100%{transform:scale(1)}48%{transform:scale(.992,1.018)}}
+@keyframes lifeGround{0%,100%{transform:scale(1.045,1.04)}48%{transform:scale(.955,.94)}}
+@keyframes lifeWeight{0%,100%{transform:skewX(-.95deg)}52%{transform:skewX(.95deg)}}
+@keyframes lifeLook{0%,100%{transform:rotate(var(--watch,0deg))}28%,40%{transform:rotate(calc(var(--watch,0deg) + var(--turn)))}}
+@keyframes lifeBrace{0%,100%{transform:rotate(var(--watch,0deg))}40%{transform:rotate(var(--watch,0deg)) scale(1.009,.967)}}
+@keyframes lifeGlint{0%,100%{transform:rotate(-20deg) scale(0)}38%{transform:rotate(20deg) scale(1)}}
+@keyframes lifeRise{0%,100%{transform:translateY(0) scale(0)}22%{transform:translateY(-2px) scale(1)}75%{transform:translateY(-21px) scale(.64)}92%{transform:translateY(-26px) scale(0)}}
