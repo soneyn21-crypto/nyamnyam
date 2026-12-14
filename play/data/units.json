@@ -84,7 +84,7 @@
     "몽젤",
     "꿈별 몽젤"
    ],
-   "grade": 3,
+   "grade": 1,
    "packId": "base",
    "legacy": true,
    "source": "guardian",
@@ -113,7 +113,8 @@
     "omelet",
     "friedEgg"
    ],
-   "power": 28
+   "power": 28,
+   "artTier": "하급"
   },
   {
    "id": "gTiger",
@@ -151,7 +152,8 @@
     "sushi",
     "fish"
    ],
-   "power": 32
+   "power": 32,
+   "artTier": "희귀"
   },
   {
    "id": "gDragon",
@@ -159,7 +161,7 @@
    "names": [
     "철판룡",
     "철판 흑룡",
-    "흑염 철판룡"
+    "흑염 초코룡"
    ],
    "grade": 3,
    "packId": "base",
@@ -190,7 +192,8 @@
     "curry"
    ],
    "power": 32,
-   "review": "초코 흑룡 → 철판 흑룡"
+   "review": "초코 흑룡 → 철판 흑룡",
+   "artTier": "희귀"
   },
   {
    "id": "gCloud",
@@ -200,7 +203,7 @@
     "찹쌀 해태",
     "천궁 해태"
    ],
-   "grade": 3,
+   "grade": 2,
    "packId": "base",
    "legacy": true,
    "source": "guardian",
@@ -229,7 +232,8 @@
     "eggRice"
    ],
    "power": 27,
-   "review": "크림 해태 → 찹쌀 해태"
+   "review": "크림 해태 → 찹쌀 해태",
+   "artTier": "하급"
   },
   {
    "id": "ramen",
@@ -239,7 +243,7 @@
     "면창병",
     "염면 대장군"
    ],
-   "grade": 2,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -268,6 +272,7 @@
    "skill": "pierce",
    "power": 27,
    "icon": "🍜",
+   "artTier": "희귀",
    "pool": "visit"
   },
   {
@@ -278,7 +283,7 @@
     "깍두철퇴",
     "홍련 솥전사"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -307,6 +312,10 @@
    "skill": "area",
    "power": 27,
    "icon": "🍚",
+   "ballot": 61,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "dad"
   },
   {
@@ -321,19 +330,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     20,
     29
    ],
    "role": "방깎",
    "motion": "blunt/fist B",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-11.webp",
-     "art/reuse/actor-c3-11.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "ring",
@@ -349,7 +353,10 @@
    "skill": "mark",
    "power": 31,
    "icon": "🥩",
-   "pool": "mom"
+   "ballot": 66,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "bulgogi"
   },
   {
    "id": "potatoSoup",
@@ -363,19 +370,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     22,
     7
    ],
    "role": "감속",
    "motion": "magic/gust W",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-d2-02.webp",
-     "art/reuse/actor-d3-02.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -391,7 +393,10 @@
    "skill": "zone",
    "power": 25,
    "icon": "🥣",
-   "pool": "mom"
+   "ballot": 72,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "soup"
   },
   {
    "id": "mixedJuice",
@@ -405,18 +410,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     23,
     26
    ],
    "role": "지원",
    "motion": "magic O",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u49-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -433,7 +434,10 @@
    "power": 27,
    "icon": "🥤",
    "review": "fire → ice",
-   "pool": "me"
+   "ballot": 74,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "fruitSmoothie"
   },
   {
    "id": "mushroomSoup",
@@ -447,19 +451,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     27,
     7
    ],
    "role": "감속",
    "motion": "magic/gust G",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-d2-09.webp",
-     "art/reuse/actor-d3-09.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -475,7 +474,10 @@
    "skill": "zone",
    "power": 26,
    "icon": "🥣",
-   "pool": "visit"
+   "ballot": 80,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "soup"
   },
   {
    "id": "strawberryMilk",
@@ -489,18 +491,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     30,
     7
    ],
    "role": "지원",
    "motion": "magic P",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u01-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -516,7 +514,10 @@
    "skill": "support",
    "power": 25,
    "icon": "🥛",
-   "pool": "visit"
+   "ballot": 90,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "strawberryCream",
@@ -530,18 +531,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     30,
     68
    ],
    "role": "감속",
    "motion": "magic P",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/cupcake-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -557,7 +554,10 @@
    "skill": "zone",
    "power": 25,
    "icon": "🍓",
-   "pool": "mom"
+   "ballot": 91,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "soyRice",
@@ -571,18 +571,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     35,
     0
    ],
    "role": "경제",
    "motion": "magic/spirit W",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/bean-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -599,7 +595,10 @@
    "power": 25,
    "icon": "🍚",
    "review": "콩밥 → 고소한 콩밥",
-   "pool": "dad"
+   "ballot": 94,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "riceBowl"
   },
   {
    "id": "cornButter",
@@ -613,18 +612,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     36,
     31
    ],
    "role": "속사",
    "motion": "magic Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u12-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "cross",
@@ -640,7 +635,10 @@
    "skill": "chain",
    "power": 25,
    "icon": "🌽",
-   "pool": "mom"
+   "ballot": 96,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "cheese"
   },
   {
    "id": "chiliEgg",
@@ -654,19 +652,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     42,
     1
    ],
    "role": "속사",
    "motion": "blunt/charge R",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-08.webp",
-     "art/reuse/actor-b3-08.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -682,7 +675,10 @@
    "skill": "burn",
    "power": 25,
    "icon": "🍳",
-   "pool": "dad"
+   "ballot": 104,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "friedEgg"
   },
   {
    "id": "spinachEgg",
@@ -696,18 +692,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     45,
     1
    ],
    "role": "지원",
    "motion": "blunt/spirit G",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u20-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "ring",
@@ -723,7 +715,10 @@
    "skill": "support",
    "power": 25,
    "icon": "🍳",
-   "pool": "mom"
+   "ballot": 107,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "omelet"
   },
   {
    "id": "pumpkinSoup",
@@ -737,18 +732,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     46,
     7
    ],
    "role": "감속",
    "motion": "magic/gust Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/ms_pcat-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -764,17 +755,20 @@
    "skill": "zone",
    "power": 25,
    "icon": "🥣",
-   "pool": "visit"
+   "ballot": 108,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "soup"
   },
   {
    "id": "octopusRice",
    "name": "문어솥밥",
    "names": [
     "문어볼",
-    "문어다리",
-    "여덟발 솥장"
+    "솥문어",
+    "심해 솥문어왕"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -786,9 +780,7 @@
    "role": "광역",
    "motion": "magic/spirit V",
    "art": {
-    "reusedFoodArt": [
-     "art/reuse/moct-01.webp"
-    ]
+    "reusedFoodArt": "art/reuse/us_u45-01.webp"
    },
    "casts": [
     {
@@ -805,6 +797,11 @@
    "skill": "chain",
    "power": 29,
    "icon": "🐙",
+   "ballot": 113,
+   "votes": "BAA",
+   "winner": "A",
+   "artStory": "솥밥의 김으로 여덟 촉수를 감싼다",
+   "artTier": "영웅",
    "pool": "dad"
   },
   {
@@ -819,18 +816,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     55,
     7
    ],
    "role": "감속",
    "motion": "magic Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u21-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -846,7 +839,10 @@
    "skill": "zone",
    "power": 25,
    "icon": "🍌",
-   "pool": "me"
+   "ballot": 117,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "lemonFish",
@@ -860,19 +856,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     56,
     9
    ],
    "role": "방깎",
    "motion": "gust/breath B",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-16.webp",
-     "art/reuse/actor-b3-16.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "fan",
@@ -888,7 +879,10 @@
    "skill": "mark",
    "power": 25,
    "icon": "🍋",
-   "pool": "visit"
+   "ballot": 118,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "grilledFish"
   },
   {
    "id": "peachCream",
@@ -902,18 +896,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     57,
     68
    ],
    "role": "지원",
    "motion": "magic P",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/icecream-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -929,7 +919,10 @@
    "skill": "support",
    "power": 25,
    "icon": "🍑",
-   "pool": "dad"
+   "ballot": 119,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "melonPunch",
@@ -943,18 +936,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     60,
     7
    ],
    "role": "감속",
    "motion": "magic R",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/ms_wmole-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -970,17 +959,20 @@
    "skill": "zone",
    "power": 25,
    "icon": "🍉",
-   "pool": "visit"
+   "ballot": 122,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "grapePunch"
   },
   {
    "id": "honeyRiceCake",
    "name": "꿀떡",
    "names": [
-    "꿀떡곰",
-    "꿀단지곰",
-    "황금 꿀떡왕"
+    "꿀떡콩",
+    "꿀날개룡",
+    "황금 꿀떡룡"
    ],
-   "grade": 2,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -992,15 +984,13 @@
    "role": "감속",
    "motion": "magic W",
    "art": {
-    "reusedFoodArt": [
-     "art/reuse/hbear-01.webp"
-    ]
+    "reusedFoodArt": "art/reuse/us_u62-01.webp"
    },
    "casts": [
     {
      "kind": "zone",
      "element": "holy",
-     "effect": "earth"
+     "effect": "holy"
     },
     {
      "kind": "zone",
@@ -1011,6 +1001,11 @@
    "skill": "zone",
    "power": 25,
    "icon": "🍡",
+   "ballot": 124,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "꿀떡에서 흐른 꿀이 날개와 꼬리에 맺힌다",
+   "artTier": "희귀",
    "pool": "mom"
   },
   {
@@ -1025,18 +1020,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     65,
     7
    ],
    "role": "속사",
    "motion": "magic B",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u17-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -1052,7 +1043,10 @@
    "skill": "pierce",
    "power": 25,
    "icon": "☕",
-   "pool": "mom"
+   "ballot": 126,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "hallabongMilk",
@@ -1066,18 +1060,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     71,
     7
    ],
    "role": "광역",
    "motion": "magic O",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u52-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "cross",
@@ -1094,7 +1084,10 @@
    "power": 25,
    "icon": "🍊",
    "review": "fire → ice",
-   "pool": "visit"
+   "ballot": 130,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "fruitSmoothie"
   },
   {
    "id": "herbMushroom",
@@ -1108,18 +1101,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     73,
     27
    ],
    "role": "지원",
    "motion": "magic G",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/ms_tmush-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -1135,7 +1124,10 @@
    "skill": "support",
    "power": 25,
    "icon": "🍄",
-   "pool": "mom"
+   "ballot": 132,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "rootRoast"
   },
   {
    "id": "shrimpTempura",
@@ -1149,16 +1141,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     6,
     24
    ],
    "role": "속사",
    "motion": "spear S",
-   "art": {
-    "reusedFoodArt": 24
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -1174,7 +1164,10 @@
    "skill": "pierce",
    "power": 25,
    "icon": "🍤",
-   "pool": "dad"
+   "ballot": 133,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pantry24"
   },
   {
    "id": "burger",
@@ -1184,7 +1177,7 @@
     "버거뒤집개",
     "강철번 철권왕"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -1213,6 +1206,10 @@
    "skill": "burst",
    "power": 29,
    "icon": "🍔",
+   "ballot": 137,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "dad"
   },
   {
@@ -1223,7 +1220,7 @@
     "랍스집게",
     "홍염 갑각제"
    ],
-   "grade": 5,
+   "grade": 8,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -1261,6 +1258,10 @@
    "power": 29.7,
    "icon": "？",
    "skillName": "껍질 가르기",
+   "ballot": 143,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
    "pool": "visit"
   },
   {
@@ -1271,7 +1272,7 @@
     "붉은날개",
     "홍풍 비천왕"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -1309,6 +1310,10 @@
    "power": 17.8,
    "icon": "？",
    "skillName": "비취 활공",
+   "ballot": 144,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "mom"
   },
   {
@@ -1319,7 +1324,7 @@
     "흑송돌격저",
     "흑립 대지저"
    ],
-   "grade": 5,
+   "grade": 7,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -1358,6 +1363,10 @@
    "icon": "？",
    "skillName": "향의 여운",
    "review": "흑트러플 리소토 → 흑송로 솥 리소토",
+   "ballot": 145,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
    "pool": "dad"
   },
   {
@@ -1368,7 +1377,7 @@
     "와규뿔소",
     "화산 우마왕"
    ],
-   "grade": 5,
+   "grade": 7,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -1406,7 +1415,11 @@
    "power": 33,
    "icon": "？",
    "skillName": "마블링 절단",
-   "pool": "me"
+   "ballot": 146,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
+   "pool": "mom"
   },
   {
    "id": "blini",
@@ -1416,7 +1429,7 @@
     "백진주범",
     "흑진 유성호"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -1455,7 +1468,11 @@
    "icon": "？",
    "skillName": "흑진주 회수",
    "review": "fire → water",
-   "pool": "dad"
+   "ballot": 147,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "visit"
   },
   {
    "id": "bisqueRamen",
@@ -1465,7 +1482,7 @@
     "비스화룡",
     "홍해 멸염룡"
    ],
-   "grade": 6,
+   "grade": 8,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -1503,7 +1520,11 @@
    "power": 17.8,
    "icon": "？",
    "skillName": "면발 낚시",
-   "pool": "mom"
+   "ballot": 149,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
+   "pool": "me"
   },
   {
    "id": "imperialSoup",
@@ -1551,7 +1572,11 @@
    "power": 32.2,
    "icon": "？",
    "skillName": "봉인 해제",
-   "pool": "visit"
+   "ballot": 150,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "me"
   },
   {
    "id": "lambCrown",
@@ -1561,7 +1586,7 @@
     "왕관산양",
     "금관 돌진왕"
    ],
-   "grade": 6,
+   "grade": 7,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -1599,7 +1624,11 @@
    "icon": "？",
    "skillName": "왕관 추격",
    "review": "허브 램 크라운 → 램 크라운",
-   "pool": "me"
+   "ballot": 151,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
+   "pool": "mom"
   },
   {
    "id": "tunaRose",
@@ -1647,6 +1676,10 @@
    "icon": "？",
    "skillName": "홍옥 교차",
    "review": "fire → water",
+   "ballot": 153,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "mom"
   },
   {
@@ -1657,7 +1690,7 @@
     "금갑집게",
     "황금 패왕게"
    ],
-   "grade": 7,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -1694,6 +1727,10 @@
    "power": 32.2,
    "icon": "？",
    "skillName": "황금 탈피",
+   "ballot": 154,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "dad"
   },
   {
@@ -1701,10 +1738,10 @@
    "name": "달빛 전복",
    "names": [
     "자개콩",
-    "전복검사",
-    "달빛 전복왕"
+    "전복여우",
+    "달빛 자개여우"
    ],
-   "grade": 7,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -1715,7 +1752,7 @@
    "role": "감속",
    "motion": "spirit P",
    "art": {
-    "reusedFoodArt": 25
+    "reusedFoodArt": "art/reuse/us_u51-01.webp"
    },
    "casts": [
     {
@@ -1741,6 +1778,11 @@
    "power": 28,
    "icon": "？",
    "skillName": "달빛 공명",
+   "ballot": 155,
+   "votes": "BAA",
+   "winner": "A",
+   "artStory": "전복 껍데기의 푸른 자개가 꼬리마다 자란다",
+   "artTier": "영웅",
    "pool": "visit"
   },
   {
@@ -1788,7 +1830,11 @@
    "power": 33,
    "icon": "？",
    "skillName": "일식 개화",
-   "pool": "me"
+   "ballot": 158,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
+   "pool": "dad"
   },
   {
    "id": "eggRice",
@@ -1798,7 +1844,7 @@
     "알밥해머",
     "햇살 번개령"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -1816,7 +1862,7 @@
     {
      "kind": "ring",
      "element": "earth",
-     "effect": "holy"
+     "effect": "earth"
     },
     {
      "kind": "ring",
@@ -1826,7 +1872,11 @@
    ],
    "power": 23,
    "icon": "🍳",
-   "pool": "mom"
+   "ballot": 159,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "me"
   },
   {
    "id": "bulgogi",
@@ -1836,7 +1886,7 @@
     "불고망치",
     "홍련 철권"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -1854,17 +1904,21 @@
     {
      "kind": "ring",
      "element": "earth",
-     "effect": "fire"
+     "effect": "holy"
     },
     {
      "kind": "ring",
      "element": "earth",
-     "effect": "holy"
+     "effect": "earth"
     }
    ],
    "power": 30,
    "icon": "🥩",
-   "pool": "visit"
+   "ballot": 163,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "mom"
   },
   {
    "id": "tteok",
@@ -1874,7 +1928,7 @@
     "떡볶쌍검",
     "매운 떡장군"
    ],
-   "grade": 2,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -1902,7 +1956,11 @@
    ],
    "power": 26,
    "icon": "🍢",
-   "pool": "me"
+   "ballot": 164,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "희귀",
+   "pool": "visit"
   },
   {
    "id": "sushi",
@@ -1912,7 +1970,7 @@
     "스시쌍도",
     "대양 파도룡"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -1941,6 +1999,10 @@
    "power": 34,
    "icon": "🍣",
    "review": "초밥 → 흰살 초밥",
+   "ballot": 166,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "dad"
   },
   {
@@ -1951,7 +2013,7 @@
     "당근수룡",
     "주홍 눈보라룡"
    ],
-   "grade": 2,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -1979,6 +2041,10 @@
    ],
    "power": 24,
    "icon": "🥣",
+   "ballot": 167,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "희귀",
    "pool": "mom"
   },
   {
@@ -1989,7 +2055,7 @@
     "토마촉수",
     "적광 면문어"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2017,6 +2083,10 @@
    ],
    "power": 25,
    "icon": "🍝",
+   "ballot": 169,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "visit"
   },
   {
@@ -2027,7 +2097,7 @@
     "치알망치",
     "황금알 철퇴수"
    ],
-   "grade": 2,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2045,7 +2115,7 @@
     {
      "kind": "ring",
      "element": "earth",
-     "effect": "magic"
+     "effect": "fire"
     },
     {
      "kind": "blast",
@@ -2055,7 +2125,11 @@
    ],
    "power": 25,
    "icon": "🧀",
-   "pool": "me"
+   "ballot": 170,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "희귀",
+   "pool": "dad"
   },
   {
    "id": "fish",
@@ -2065,7 +2139,7 @@
     "핀망치",
     "파도 폭풍왕"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -2093,7 +2167,11 @@
    ],
    "power": 31,
    "icon": "🐟",
-   "pool": "dad"
+   "ballot": 173,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "me"
   },
   {
    "id": "onion",
@@ -2107,19 +2185,14 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     4,
     8
    ],
    "role": "감속",
    "motion": "twin/claw W",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-11.webp",
-     "art/reuse/actor-b3-11.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -2134,7 +2207,10 @@
    ],
    "power": 24,
    "icon": "🧅",
-   "pool": "mom"
+   "ballot": 174,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "soup"
   },
   {
    "id": "ricecake",
@@ -2144,7 +2220,7 @@
     "백설사자",
     "새해 백사왕"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2162,7 +2238,7 @@
     {
      "kind": "zone",
      "element": "holy",
-     "effect": "magic"
+     "effect": "earth"
     },
     {
      "kind": "zone",
@@ -2172,7 +2248,11 @@
    ],
    "power": 28,
    "icon": "🥣",
-   "pool": "visit"
+   "ballot": 175,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "dad"
   },
   {
    "id": "salmonSushi",
@@ -2182,7 +2262,7 @@
     "연어검상",
     "북해 비늘상어"
    ],
-   "grade": 2,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2210,6 +2290,10 @@
    ],
    "power": 42,
    "icon": "🍣",
+   "ballot": 177,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "희귀",
    "pool": "me"
   },
   {
@@ -2220,7 +2304,7 @@
     "연화창수",
     "홍련 연어창"
    ],
-   "grade": 2,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -2248,6 +2332,10 @@
    ],
    "power": 43,
    "icon": "🐟",
+   "ballot": 180,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "희귀",
    "pool": "mom"
   },
   {
@@ -2258,7 +2346,7 @@
     "솥창수",
     "풍년 돌솥왕"
    ],
-   "grade": 1,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -2275,17 +2363,18 @@
     {
      "kind": "strike",
      "element": "holy",
-     "effect": "earth"
+     "effect": "holy"
     },
     {
      "kind": "ring",
      "element": "holy",
-     "effect": "earth"
+     "effect": "holy"
     }
    ],
    "pantry": true,
    "power": 26,
    "icon": "🍚",
+   "artTier": "희귀",
    "pool": "dad"
   },
   {
@@ -2296,7 +2385,7 @@
     "백금익조",
     "골든에그 비조"
    ],
-   "grade": 1,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2313,7 +2402,7 @@
     {
      "kind": "ring",
      "element": "earth",
-     "effect": "nature"
+     "effect": "magic"
     },
     {
      "kind": "blast",
@@ -2324,7 +2413,8 @@
    "pantry": true,
    "power": 26,
    "icon": "🍳",
-   "pool": "visit"
+   "artTier": "영웅",
+   "pool": "mom"
   },
   {
    "id": "steak",
@@ -2334,7 +2424,7 @@
     "스테이크 브루저",
     "화산 철권"
    ],
-   "grade": 1,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "confirmed",
@@ -2356,13 +2446,14 @@
     {
      "kind": "ring",
      "element": "earth",
-     "effect": "fire"
+     "effect": "holy"
     }
    ],
    "pantry": true,
    "power": 35,
    "icon": "🥩",
-   "pool": "me"
+   "artTier": "영웅",
+   "pool": "visit"
   },
   {
    "id": "roastCarrot",
@@ -2372,7 +2463,7 @@
     "캐롯레인저",
     "포레스트 캐롯로드"
    ],
-   "grade": 1,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "confirmed",
@@ -2400,17 +2491,18 @@
    "pantry": true,
    "power": 26,
    "icon": "🥕",
-   "pool": "mom"
+   "artTier": "희귀",
+   "pool": "visit"
   },
   {
    "id": "onionRoast",
    "name": "구운 양파",
    "names": [
-    "꼬마 어니링",
+    "양파고리",
     "어니블레이드",
     "월영 구미호"
    ],
-   "grade": 1,
+   "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "confirmed",
@@ -2438,7 +2530,8 @@
    "pantry": true,
    "power": 27,
    "icon": "🧅",
-   "pool": "dad"
+   "artTier": "희귀",
+   "pool": "me"
   },
   {
    "id": "tomatoSoup",
@@ -2448,7 +2541,7 @@
     "홍갑귀",
     "용암 현무"
    ],
-   "grade": 1,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "confirmed",
@@ -2470,13 +2563,14 @@
     {
      "kind": "zone",
      "element": "fire",
-     "effect": "earth"
+     "effect": "fire"
     }
    ],
    "pantry": true,
    "power": 27,
    "icon": "🥣",
-   "pool": "visit"
+   "artTier": "영웅",
+   "pool": "me"
   },
   {
    "id": "flatbread",
@@ -2486,7 +2580,7 @@
     "납작구르기",
     "바삭 밀망치"
    ],
-   "grade": 1,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -2503,7 +2597,7 @@
     {
      "kind": "ring",
      "element": "earth",
-     "effect": "ice"
+     "effect": "nature"
     },
     {
      "kind": "ring",
@@ -2514,7 +2608,11 @@
    "pantry": true,
    "power": 25,
    "icon": "🫓",
-   "pool": "me"
+   "ballot": 187,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "희귀",
+   "pool": "dad"
   },
   {
    "id": "pudding",
@@ -2524,7 +2622,7 @@
     "카라멜사자",
     "황금당 사자왕"
    ],
-   "grade": 1,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2541,7 +2639,7 @@
     {
      "kind": "strike",
      "element": "holy",
-     "effect": "magic"
+     "effect": "earth"
     },
     {
      "kind": "strike",
@@ -2552,6 +2650,7 @@
    "pantry": true,
    "power": 25,
    "icon": "🍮",
+   "artTier": "영웅",
    "pool": "visit"
   },
   {
@@ -2562,7 +2661,7 @@
     "치즈비룡",
     "황금 치즈룡"
    ],
-   "grade": 1,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2591,6 +2690,10 @@
    "power": 28,
    "icon": "🥪",
    "review": "치즈 토스트 → 구운 치즈칩",
+   "ballot": 189,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "visit"
   },
   {
@@ -2601,7 +2704,7 @@
     "마린 피셔",
     "파도 지느러미"
    ],
-   "grade": 1,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -2629,6 +2732,7 @@
    "pantry": true,
    "power": 32,
    "icon": "🐟",
+   "artTier": "희귀",
    "pool": "visit"
   },
   {
@@ -2639,7 +2743,7 @@
     "녹명닌자",
     "흑해 풍마"
    ],
-   "grade": 1,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2668,6 +2772,7 @@
    "power": 26,
    "icon": "🍙",
    "review": "김주먹밥 → 바삭 김부각",
+   "artTier": "희귀",
    "pool": "mom"
   },
   {
@@ -2678,7 +2783,7 @@
     "쌍검떡귀",
     "화염 떡도깨비"
    ],
-   "grade": 1,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2707,7 +2812,8 @@
    "power": 26,
    "icon": "🍡",
    "review": "떡구이 → 가래떡 구이",
-   "pool": "dad"
+   "artTier": "영웅",
+   "pool": "mom"
   },
   {
    "id": "spicyNoodles",
@@ -2717,7 +2823,7 @@
     "고추곤봉",
     "매운불 화염병"
    ],
-   "grade": 1,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2746,6 +2852,10 @@
    "power": 29,
    "icon": "🍜",
    "review": "고추장 비빔국수 → 고추장 볶음소스",
+   "ballot": 193,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "visit"
   },
   {
@@ -2756,7 +2866,7 @@
     "사막황금병",
     "황사 철갑병"
    ],
-   "grade": 1,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2773,7 +2883,7 @@
     {
      "kind": "zone",
      "element": "fire",
-     "effect": "earth"
+     "effect": "fire"
     },
     {
      "kind": "zone",
@@ -2784,6 +2894,7 @@
    "pantry": true,
    "power": 31,
    "icon": "🍛",
+   "artTier": "영웅",
    "pool": "visit"
   },
   {
@@ -2794,7 +2905,7 @@
     "뿌리세이지",
     "숲속 뿌리왕"
    ],
-   "grade": 1,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -2811,7 +2922,7 @@
     {
      "kind": "zone",
      "element": "nature",
-     "effect": "earth"
+     "effect": "nature"
     },
     {
      "kind": "zone",
@@ -2822,7 +2933,11 @@
    "pantry": true,
    "power": 24,
    "icon": "🌱",
-   "pool": "me"
+   "ballot": 195,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "dad"
   },
   {
    "id": "salmonGrill",
@@ -2832,7 +2947,7 @@
     "빙해해마",
     "설빙 엄니해마"
    ],
-   "grade": 1,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2860,7 +2975,8 @@
    "pantry": true,
    "power": 40,
    "icon": "🐟",
-   "pool": "mom"
+   "artTier": "희귀",
+   "pool": "me"
   },
   {
    "id": "caviarCanape",
@@ -2899,7 +3015,11 @@
    "power": 49,
    "icon": "🥪",
    "review": "캐비어 카나페 → 캐비어 한입 · fire → water",
-   "pool": "mom"
+   "ballot": 197,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "me"
   },
   {
    "id": "truffleRoast",
@@ -2909,7 +3029,7 @@
     "송로암흑병",
     "흑향 참철마"
    ],
-   "grade": 5,
+   "grade": 7,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -2937,7 +3057,11 @@
    "pantry": true,
    "power": 49,
    "icon": "🍄",
-   "pool": "dad"
+   "ballot": 198,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
+   "pool": "visit"
   },
   {
    "id": "pantry18",
@@ -2951,15 +3075,13 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     18
    ],
    "role": "속사",
    "motion": "sword/fist W",
-   "art": {
-    "reusedFoodArt": 18
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -2975,7 +3097,10 @@
    "pantry": true,
    "power": 23,
    "icon": "🍜",
-   "pool": "mom"
+   "ballot": 199,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "ramen"
   },
   {
    "id": "pantry19",
@@ -2989,15 +3114,13 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     19
    ],
    "role": "방깎",
    "motion": "spirit R",
-   "art": {
-    "reusedFoodArt": 19
-   },
+   "art": {},
    "casts": [
     {
      "kind": "ring",
@@ -3013,7 +3136,10 @@
    "pantry": true,
    "power": 27,
    "icon": "🥬",
-   "pool": "visit"
+   "ballot": 200,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "kimchiRice"
   },
   {
    "id": "pantry20",
@@ -3027,15 +3153,13 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     20
    ],
    "role": "화력",
    "motion": "blunt/fist B",
-   "art": {
-    "reusedFoodArt": 20
-   },
+   "art": {},
    "casts": [
     {
      "kind": "ring",
@@ -3051,7 +3175,10 @@
    "pantry": true,
    "power": 34,
    "icon": "🥩",
-   "pool": "me"
+   "ballot": 201,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "bulgogi"
   },
   {
    "id": "pantry21",
@@ -3065,15 +3192,13 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     21
    ],
    "role": "화력",
    "motion": "fist Y",
-   "art": {
-    "reusedFoodArt": 21
-   },
+   "art": {},
    "casts": [
     {
      "kind": "ring",
@@ -3089,17 +3214,20 @@
    "pantry": true,
    "power": 28,
    "icon": "🍗",
-   "pool": "mom"
+   "ballot": 202,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "steak"
   },
   {
    "id": "pantry22",
    "name": "감자구이",
    "names": [
     "감자링",
-    "포테뒤집개",
-    "황금 감자셰프"
+    "통감자수",
+    "불가마 감자왕"
    ],
-   "grade": 1,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -3110,7 +3238,7 @@
    "role": "감속",
    "motion": "magic O",
    "art": {
-    "reusedFoodArt": 22
+    "reusedFoodArt": "art/reuse/us_u60-01.webp"
    },
    "casts": [
     {
@@ -3127,7 +3255,12 @@
    "pantry": true,
    "power": 25,
    "icon": "🥔",
-   "pool": "dad"
+   "ballot": 203,
+   "votes": "BAA",
+   "winner": "A",
+   "artStory": "노릇한 통감자 껍질이 돌갑옷처럼 단단해진다",
+   "artTier": "희귀",
+   "pool": "mom"
   },
   {
    "id": "pantry23",
@@ -3141,15 +3274,13 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     23
    ],
    "role": "경제",
    "motion": "magic S",
-   "art": {
-    "reusedFoodArt": 23
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -3165,7 +3296,10 @@
    "pantry": true,
    "power": 24,
    "icon": "🍊",
-   "pool": "visit"
+   "ballot": 204,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "pantry24",
@@ -3175,7 +3309,7 @@
     "해류창수",
     "홍각 해왕"
    ],
-   "grade": 1,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -3203,7 +3337,8 @@
    "pantry": true,
    "power": 29,
    "icon": "🦐",
-   "pool": "me"
+   "artTier": "희귀",
+   "pool": "dad"
   },
   {
    "id": "pantry26",
@@ -3217,15 +3352,13 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     26
    ],
    "role": "지원",
    "motion": "magic G",
-   "art": {
-    "reusedFoodArt": 26
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -3241,17 +3374,20 @@
    "pantry": true,
    "power": 24,
    "icon": "🍎",
-   "pool": "mom"
+   "ballot": 207,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "pantry27",
    "name": "버섯구이",
    "names": [
-    "꼬마 머쉬링",
+    "버섯우산",
     "포자술사",
     "균림 현자"
    ],
-   "grade": 1,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
    "source": "confirmed",
@@ -3268,18 +3404,19 @@
     {
      "kind": "strike",
      "element": "nature",
-     "effect": "holy"
+     "effect": "nature"
     },
     {
      "kind": "strike",
      "element": "nature",
-     "effect": "holy"
+     "effect": "nature"
     }
    ],
    "pantry": true,
    "power": 25,
    "icon": "🍄",
-   "pool": "dad"
+   "artTier": "희귀",
+   "pool": "mom"
   },
   {
    "id": "pantry28",
@@ -3293,15 +3430,13 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     28
    ],
    "role": "감속",
    "motion": "twin/claw Y",
-   "art": {
-    "reusedFoodArt": 28
-   },
+   "art": {},
    "casts": [
     {
      "kind": "cross",
@@ -3317,7 +3452,10 @@
    "pantry": true,
    "power": 24,
    "icon": "🌿",
-   "pool": "dad"
+   "ballot": 209,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "onionRoast"
   },
   {
    "id": "pantry29",
@@ -3331,15 +3469,13 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     29
    ],
    "role": "방깎",
    "motion": "twin/claw Y",
-   "art": {
-    "reusedFoodArt": 29
-   },
+   "art": {},
    "casts": [
     {
      "kind": "cross",
@@ -3355,7 +3491,10 @@
    "pantry": true,
    "power": 25,
    "icon": "🧄",
-   "pool": "visit"
+   "ballot": 210,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "onionRoast"
   },
   {
    "id": "ex01",
@@ -3365,7 +3504,7 @@
     "비프나이트",
     "불갈기 검왕"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -3395,6 +3534,10 @@
    "skill": "burst",
    "power": 29,
    "icon": "🍽️",
+   "ballot": 4,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "mom"
   },
   {
@@ -3405,7 +3548,7 @@
     "달빛노리",
     "황금달 무녀"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -3424,28 +3567,32 @@
     {
      "kind": "strike",
      "element": "nature",
-     "effect": "magic"
+     "effect": "earth"
     },
     {
      "kind": "strike",
      "element": "nature",
-     "effect": "magic"
+     "effect": "earth"
     }
    ],
    "skill": "support",
    "power": 29,
    "icon": "🍽️",
+   "ballot": 5,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "dad"
   },
   {
    "id": "ex03",
    "name": "치즈 떡볶이",
    "names": [
-    "치떡콩",
+    "치즈창떡",
     "치즈화염창",
     "백열 불꽃장창"
    ],
-   "grade": 4,
+   "grade": 7,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -3475,7 +3622,11 @@
    "skill": "area",
    "power": 29,
    "icon": "🍽️",
-   "pool": "visit"
+   "ballot": 6,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
+   "pool": "me"
   },
   {
    "id": "ex04",
@@ -3485,7 +3636,7 @@
     "불침어",
     "홍련 창가시어"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -3515,6 +3666,10 @@
    "skill": "burn",
    "power": 29,
    "icon": "🍽️",
+   "ballot": 7,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "me"
   },
   {
@@ -3525,7 +3680,7 @@
     "토달두꺼비",
     "여명 화염두꺼비"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -3555,13 +3710,17 @@
    "skill": "pierce",
    "power": 29,
    "icon": "🍽️",
+   "ballot": 8,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "mom"
   },
   {
    "id": "ex06",
    "name": "당근 팬케이크",
    "names": [
-    "꼬마 캐롯팬",
+    "캐롯팬",
     "메이플팬",
     "당근꿀 탑장"
    ],
@@ -3569,7 +3728,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     3,
     6,
@@ -3577,12 +3736,7 @@
    ],
    "role": "경제",
    "motion": "magic Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-d2-06.webp",
-     "art/reuse/actor-d3-06.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -3598,7 +3752,10 @@
    "skill": "income",
    "power": 29,
    "icon": "🍽️",
-   "pool": "dad"
+   "ballot": 9,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pancake"
   },
   {
    "id": "ex07",
@@ -3612,7 +3769,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     7,
     13,
@@ -3620,12 +3777,7 @@
    ],
    "role": "감속",
    "motion": "blunt Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-04.webp",
-     "art/reuse/actor-c3-04.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -3641,7 +3793,10 @@
    "skill": "zone",
    "power": 29,
    "icon": "🍽️",
-   "pool": "visit"
+   "ballot": 10,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "curry"
   },
   {
    "id": "ex08",
@@ -3649,13 +3804,13 @@
    "names": [
     "치주미",
     "치즈알밥",
-    "찬란한 황금 치즈밥"
+    "황금 치즈밥"
    ],
    "grade": 3,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     0,
     8,
@@ -3663,12 +3818,7 @@
    ],
    "role": "지원",
    "motion": "magic/spirit W",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-07.webp",
-     "art/reuse/actor-c3-07.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -3684,7 +3834,10 @@
    "skill": "support",
    "power": 29,
    "icon": "🍽️",
-   "pool": "me"
+   "ballot": 11,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "riceBowl"
   },
   {
    "id": "ex09",
@@ -3698,7 +3851,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     14,
     6,
@@ -3706,12 +3859,7 @@
    ],
    "role": "광역",
    "motion": "blunt G",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-13.webp",
-     "art/reuse/actor-b3-13.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "blast",
@@ -3727,7 +3875,10 @@
    "skill": "area",
    "power": 29,
    "icon": "🍽️",
-   "pool": "dad"
+   "ballot": 12,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "rootRoast"
   },
   {
    "id": "ex10",
@@ -3741,7 +3892,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     6,
     12,
@@ -3749,12 +3900,7 @@
    ],
    "role": "속사",
    "motion": "spirit R",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-03.webp",
-     "art/reuse/actor-c3-03.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -3770,13 +3916,16 @@
    "skill": "burn",
    "power": 29,
    "icon": "🍽️",
-   "pool": "mom"
+   "ballot": 13,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "spicyNoodles"
   },
   {
    "id": "ex11",
    "name": "토마토 생선 스튜",
    "names": [
-    "꼬마 토마올",
+    "토마올",
     "토마보울",
     "홍탕 요리장"
    ],
@@ -3784,7 +3933,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     5,
     9,
@@ -3792,12 +3941,7 @@
    ],
    "role": "광역",
    "motion": "charge R",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-12.webp",
-     "art/reuse/actor-b3-12.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -3813,7 +3957,10 @@
    "skill": "area",
    "power": 29,
    "icon": "🍽️",
-   "pool": "visit"
+   "ballot": 14,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "tomatoSoup"
   },
   {
    "id": "ex12",
@@ -3827,7 +3974,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     7,
     11,
@@ -3835,11 +3982,7 @@
    ],
    "role": "감속",
    "motion": "magic W",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/mbear-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -3855,7 +3998,10 @@
    "skill": "zone",
    "power": 29,
    "icon": "🍽️",
-   "pool": "me"
+   "ballot": 15,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "ricecake"
   },
   {
    "id": "ex15",
@@ -3869,7 +4015,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     6,
     13,
@@ -3877,12 +4023,7 @@
    ],
    "role": "화력",
    "motion": "blunt Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-15.webp",
-     "art/reuse/actor-b3-15.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -3898,13 +4039,16 @@
    "skill": "burn",
    "power": 29,
    "icon": "🍽️",
-   "pool": "dad"
+   "ballot": 18,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "curry"
   },
   {
    "id": "ex16",
    "name": "김 치즈 크래커",
    "names": [
-    "꼬마 치즈짝",
+    "치즈짝",
     "크래커듀오",
     "바삭 쌍봉군"
    ],
@@ -3912,7 +4056,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     6,
     10,
@@ -3920,12 +4064,7 @@
    ],
    "role": "속사",
    "motion": "blunt Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-02.webp",
-     "art/reuse/actor-c3-02.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -3941,17 +4080,20 @@
    "skill": "pierce",
    "power": 29,
    "icon": "🍽️",
-   "pool": "visit"
+   "ballot": 19,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "cheese"
   },
   {
    "id": "ex18",
    "name": "뿌리 수프",
    "names": [
     "루티아",
-    "루트펀치",
-    "뿌리권 대가"
+    "뿌리거북",
+    "뿌리숲 현무"
    ],
-   "grade": 3,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -3964,26 +4106,28 @@
    "role": "감속",
    "motion": "magic/gust G",
    "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-05.webp",
-     "art/reuse/actor-c3-05.webp"
-    ]
+    "reusedFoodArt": "art/reuse/us_u55-01.webp"
    },
    "casts": [
     {
      "kind": "zone",
      "element": "nature",
-     "effect": "holy"
+     "effect": "earth"
     },
     {
      "kind": "zone",
      "element": "nature",
-     "effect": "earth"
+     "effect": "nature"
     }
    ],
    "skill": "zone",
    "power": 29,
    "icon": "🍽️",
+   "ballot": 21,
+   "votes": "BAA",
+   "winner": "A",
+   "artStory": "등딱지의 뿌리에서 맑은 국물이 샘솟는다",
+   "artTier": "희귀",
    "pool": "mom"
   },
   {
@@ -3998,7 +4142,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     11,
     5,
@@ -4006,12 +4150,7 @@
    ],
    "role": "광역",
    "motion": "twin/spirit R",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-10.webp",
-     "art/reuse/actor-c3-10.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "cross",
@@ -4027,7 +4166,10 @@
    "skill": "chain",
    "power": 29,
    "icon": "🍽️",
-   "pool": "me"
+   "ballot": 22,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "grilledTteok"
   },
   {
    "id": "ex20",
@@ -4041,7 +4183,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     3,
     1,
@@ -4049,11 +4191,7 @@
    ],
    "role": "지원",
    "motion": "blunt/charge O",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/ms_rabbit-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "ring",
@@ -4070,13 +4208,16 @@
    "power": 29,
    "icon": "🍽️",
    "review": "우유 → 오이 · fire → nature",
-   "pool": "mom"
+   "ballot": 23,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "roastCarrot"
   },
   {
    "id": "ex21",
    "name": "연어 김말이",
    "names": [
-    "꼬마 노리연",
+    "노리연",
     "연어김돌",
     "밤바다 김장군"
    ],
@@ -4084,7 +4225,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     15,
     0,
@@ -4092,12 +4233,7 @@
    ],
    "role": "보스",
    "motion": "sword S",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-01.webp",
-     "art/reuse/actor-c3-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "cross",
@@ -4113,17 +4249,20 @@
    "skill": "chain",
    "power": 34,
    "icon": "🍽️",
-   "pool": "dad"
+   "ballot": 24,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "seaweedRoll"
   },
   {
    "id": "ex22",
    "name": "연어 크림수프",
    "names": [
     "연크밍",
-    "연어크림손",
-    "금빛 연어셰프"
+    "크림사자",
+    "연어빛 천익왕"
    ],
-   "grade": 4,
+   "grade": 7,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -4136,10 +4275,7 @@
    "role": "감속",
    "motion": "magic/gust S",
    "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-06.webp",
-     "art/reuse/actor-b3-06.webp"
-    ]
+    "reusedFoodArt": "art/reuse/us_u56-01.webp"
    },
    "casts": [
     {
@@ -4156,6 +4292,11 @@
    "skill": "zone",
    "power": 34,
    "icon": "🍽️",
+   "ballot": 25,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "크림처럼 포개진 갈기에 연어빛이 번진다",
+   "artTier": "전설",
    "pool": "mom"
   },
   {
@@ -4170,7 +4311,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     15,
     8,
@@ -4178,12 +4319,7 @@
    ],
    "role": "광역",
    "motion": "spear S",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-06.webp",
-     "art/reuse/actor-c3-06.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "blast",
@@ -4199,7 +4335,10 @@
    "skill": "area",
    "power": 34,
    "icon": "🍽️",
-   "pool": "visit"
+   "ballot": 28,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "salmonSteak"
   },
   {
    "id": "ex26",
@@ -4213,7 +4352,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     15,
     1,
@@ -4221,12 +4360,7 @@
    ],
    "role": "보스",
    "motion": "magic S",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-03.webp",
-     "art/reuse/actor-b3-03.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -4242,7 +4376,10 @@
    "skill": "boss",
    "power": 34,
    "icon": "🍽️",
-   "pool": "me"
+   "ballot": 29,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "salmonSushi"
   },
   {
    "id": "ex27",
@@ -4252,7 +4389,7 @@
     "캐달백호",
     "별알 성호"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -4271,28 +4408,32 @@
     {
      "kind": "strike",
      "element": "magic",
-     "effect": "ice"
+     "effect": "magic"
     },
     {
      "kind": "strike",
      "element": "magic",
-     "effect": "ice"
+     "effect": "magic"
     }
    ],
    "skill": "support",
    "power": 34,
    "icon": "🍽️",
-   "pool": "visit"
+   "ballot": 30,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "dad"
   },
   {
    "id": "ex29",
    "name": "캐비어 크림 파스타",
    "names": [
-    "꼬마 펄리나",
-    "날쌘 펄리세이지",
+    "진주크림",
+    "유성진주술사",
     "은하 유성술사"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -4322,6 +4463,10 @@
    "skill": "chain",
    "power": 34,
    "icon": "🍽️",
+   "ballot": 32,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "me"
   },
   {
@@ -4332,7 +4477,7 @@
     "롤리마도사",
     "소용돌이 군주"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -4362,6 +4507,10 @@
    "skill": "chain",
    "power": 34,
    "icon": "🍽️",
+   "ballot": 33,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "mom"
   },
   {
@@ -4372,7 +4521,7 @@
     "송로흑술사",
     "흑림 파계자"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -4391,17 +4540,21 @@
     {
      "kind": "strike",
      "element": "nature",
-     "effect": "fire"
+     "effect": "holy"
     },
     {
      "kind": "strike",
      "element": "nature",
-     "effect": "fire"
+     "effect": "holy"
     }
    ],
    "skill": "mark",
    "power": 34,
    "icon": "🍽️",
+   "ballot": 34,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "dad"
   },
   {
@@ -4416,7 +4569,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     17,
     1,
@@ -4424,12 +4577,7 @@
    ],
    "role": "화력",
    "motion": "blunt/spirit B",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-14.webp",
-     "art/reuse/actor-c3-14.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -4445,17 +4593,20 @@
    "skill": "burn",
    "power": 34,
    "icon": "🍽️",
-   "pool": "visit"
+   "ballot": 35,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "omelet"
   },
   {
    "id": "ex33",
    "name": "트러플 스테이크",
    "names": [
-    "꼬마 송로비",
-    "비프철권",
-    "직화 송로왕"
+    "숯불호야",
+    "송로백호",
+    "숯불 송로호"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -4468,10 +4619,7 @@
    "role": "보스",
    "motion": "sword D",
    "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-09.webp",
-     "art/reuse/actor-b3-09.webp"
-    ]
+    "reusedFoodArt": "art/reuse/us_u61-01.webp"
    },
    "casts": [
     {
@@ -4488,13 +4636,18 @@
    "skill": "boss",
    "power": 34,
    "icon": "🍽️",
+   "ballot": 36,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "송로 무늬 털에 직화 구이의 향이 밴다",
+   "artTier": "영웅",
    "pool": "me"
   },
   {
    "id": "ex34",
    "name": "트러플 크림수프",
    "names": [
-    "꼬마 송크밍",
+    "송크밍",
     "송로방울",
     "흑송로 마스터"
    ],
@@ -4502,7 +4655,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     17,
     7,
@@ -4510,12 +4663,7 @@
    ],
    "role": "감속",
    "motion": "magic/gust D",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-08.webp",
-     "art/reuse/actor-c3-08.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -4531,7 +4679,10 @@
    "skill": "zone",
    "power": 34,
    "icon": "🍽️",
-   "pool": "visit"
+   "ballot": 37,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "soup"
   },
   {
    "id": "ex35",
@@ -4545,7 +4696,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     17,
     6,
@@ -4553,12 +4704,7 @@
    ],
    "role": "광역",
    "motion": "blunt/spirit D",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-d2-03.webp",
-     "art/reuse/actor-d3-03.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "blast",
@@ -4574,7 +4720,10 @@
    "skill": "area",
    "power": 34,
    "icon": "🍽️",
-   "pool": "dad"
+   "ballot": 38,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pizza"
   },
   {
    "id": "ex38",
@@ -4588,7 +4737,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     17,
     16,
@@ -4597,12 +4746,7 @@
    ],
    "role": "지원",
    "motion": "bow S",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-04.webp",
-     "art/reuse/actor-b3-04.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -4618,7 +4762,10 @@
    "skill": "support",
    "power": 38,
    "icon": "🍽️",
-   "pool": "mom"
+   "ballot": 41,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "caviarCanape"
   },
   {
    "id": "ex42",
@@ -4632,7 +4779,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     17,
     8,
@@ -4641,12 +4788,7 @@
    ],
    "role": "광역",
    "motion": "blunt Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-d2-05.webp",
-     "art/reuse/actor-d3-05.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "blast",
@@ -4662,7 +4804,10 @@
    "skill": "area",
    "power": 38,
    "icon": "🍽️",
-   "pool": "me"
+   "ballot": 45,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "cheese"
   },
   {
    "id": "ex44",
@@ -4676,7 +4821,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     2,
     9,
@@ -4685,12 +4830,7 @@
    ],
    "role": "방깎",
    "motion": "magic/spirit V",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-07.webp",
-     "art/reuse/actor-b3-07.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -4706,15 +4846,18 @@
    "skill": "mark",
    "power": 38,
    "icon": "🍽️",
-   "pool": "dad"
+   "ballot": 47,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "bibimbap"
   },
   {
    "id": "ex45",
    "name": "별빛 궁전 연어 정찬",
    "names": [
     "별연콩",
-    "별초밥",
-    "은하 연어왕"
+    "연어구미",
+    "별연어 구미호"
    ],
    "grade": 6,
    "packId": "base",
@@ -4731,16 +4874,13 @@
    "role": "보스",
    "motion": "sword S",
    "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-d2-01.webp",
-     "art/reuse/actor-d3-01.webp"
-    ]
+    "reusedFoodArt": "art/reuse/us_u41-01.webp"
    },
    "casts": [
     {
      "kind": "cross",
      "element": "water",
-     "effect": "ice"
+     "effect": "water"
     },
     {
      "kind": "world",
@@ -4751,7 +4891,12 @@
    "skill": "chain",
    "power": 38,
    "icon": "🍽️",
-   "pool": "mom"
+   "ballot": 48,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "아홉 꼬리가 별빛에 연어 살처럼 물든다",
+   "artTier": "영웅",
+   "pool": "dad"
   },
   {
    "id": "ex46",
@@ -4761,10 +4906,10 @@
     "묵염비룡",
     "흑야 멸룡왕"
    ],
-   "grade": 6,
+   "grade": 8,
    "packId": "base",
    "legacy": true,
-   "source": "vote",
+   "source": "dedup-1214",
    "active": true,
    "need": [
     2,
@@ -4776,9 +4921,7 @@
    "role": "화력",
    "motion": "breath D",
    "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u43-01.webp"
-    ]
+    "reusedFoodArt": "art/reuse/us_u43-01.webp"
    },
    "casts": [
     {
@@ -4795,7 +4938,12 @@
    "skill": "burn",
    "power": 38,
    "icon": "🍽️",
-   "pool": "visit"
+   "ballot": 49,
+   "votes": "BAA",
+   "winner": "A",
+   "artStory": "트러플의 검은 껍질을 닮은 비늘에 숯불이 감돈다",
+   "artTier": "전설",
+   "pool": "dad"
   },
   {
    "id": "ex47",
@@ -4808,7 +4956,7 @@
    "grade": 6,
    "packId": "base",
    "legacy": true,
-   "source": "vote",
+   "source": "dedup-1214",
    "active": true,
    "need": [
     16,
@@ -4820,9 +4968,7 @@
    "role": "지원",
    "motion": "charge W",
    "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u53-01.webp"
-    ]
+    "reusedFoodArt": "art/reuse/us_u53-01.webp"
    },
    "casts": [
     {
@@ -4839,17 +4985,22 @@
    "skill": "support",
    "power": 38,
    "icon": "🍽️",
-   "pool": "me"
+   "ballot": 50,
+   "votes": "BAA",
+   "winner": "A",
+   "artStory": "진주 크림을 머금은 뿔과 흰 털",
+   "artTier": "영웅",
+   "pool": "visit"
   },
   {
    "id": "ex48",
    "name": "천상 오색 궁중상",
    "names": [
     "오색링",
-    "돌솥펀치",
-    "오색 돌솥왕"
+    "오색용장",
+    "오색 만찬룡"
    ],
-   "grade": 6,
+   "grade": 8,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -4864,10 +5015,7 @@
    "role": "광역",
    "motion": "magic/cannon Y",
    "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-12.webp",
-     "art/reuse/actor-c3-12.webp"
-    ]
+    "reusedFoodArt": "art/reuse/us_u63-01.webp"
    },
    "casts": [
     {
@@ -4884,7 +5032,12 @@
    "skill": "area",
    "power": 38,
    "icon": "🍽️",
-   "pool": "dad"
+   "ballot": 51,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "오색 찰밥의 빛을 모아 궁중의 칼을 벼린다",
+   "artTier": "전설",
+   "pool": "visit"
   },
   {
    "id": "kimchiRamen",
@@ -4894,7 +5047,7 @@
     "매운삼지창",
     "홍염 관통자"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -4924,13 +5077,17 @@
    "skill": "burn",
    "power": 30,
    "icon": "🍜",
+   "ballot": 54,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "visit"
   },
   {
    "id": "scallionRamen",
    "name": "대파라면",
    "names": [
-    "꼬마 대파둥",
+    "대파둥",
     "송송라멘",
     "대파향 면왕"
    ],
@@ -4938,7 +5095,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     18,
     12,
@@ -4946,12 +5103,7 @@
    ],
    "role": "감속",
    "motion": "spear G",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-01.webp",
-     "art/reuse/actor-b3-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -4967,7 +5119,10 @@
    "skill": "zone",
    "power": 28,
    "icon": "🍜",
-   "pool": "mom"
+   "ballot": 57,
+   "votes": "ABA",
+   "winner": "A",
+   "result": "ramen"
   },
   {
    "id": "porkKimchiRice",
@@ -4981,7 +5136,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     0,
     19,
@@ -4989,11 +5144,7 @@
    ],
    "role": "화력",
    "motion": "blunt/spirit B",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/boar-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -5009,7 +5160,10 @@
    "skill": "burst",
    "power": 33,
    "icon": "🍚",
-   "pool": "dad"
+   "ballot": 63,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "kimchiRice"
   },
   {
    "id": "kimchiStew",
@@ -5023,7 +5177,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     19,
     20,
@@ -5031,12 +5185,7 @@
    ],
    "role": "광역",
    "motion": "charge R",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-09.webp",
-     "art/reuse/actor-c3-09.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -5052,13 +5201,16 @@
    "skill": "burn",
    "power": 32,
    "icon": "🍲",
-   "pool": "me"
+   "ballot": 65,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "curryStew"
   },
   {
    "id": "chickenRice",
    "name": "닭고기 달걀 덮밥",
    "names": [
-    "꼬마 꼬꼬미",
+    "꼬꼬미",
     "꼬꼬주걱",
     "오색 덮밥장"
    ],
@@ -5066,7 +5218,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     21,
     0,
@@ -5074,11 +5226,7 @@
    ],
    "role": "보스",
    "motion": "magic/spirit Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u09-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -5095,7 +5243,10 @@
    "power": 30,
    "icon": "🍚",
    "review": "닭고기 덮밥 → 닭고기 달걀 덮밥",
-   "pool": "dad"
+   "ballot": 68,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "riceBowl"
   },
   {
    "id": "potatoCurry",
@@ -5109,7 +5260,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     0,
     13,
@@ -5117,12 +5268,7 @@
    ],
    "role": "감속",
    "motion": "blunt Y",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-13.webp",
-     "art/reuse/actor-c3-13.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -5138,7 +5284,10 @@
    "skill": "zone",
    "power": 28,
    "icon": "🍛",
-   "pool": "visit"
+   "ballot": 70,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "curry"
   },
   {
    "id": "shrimpRice",
@@ -5152,7 +5301,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     0,
     24,
@@ -5160,12 +5309,7 @@
    ],
    "role": "속사",
    "motion": "blunt/spirit S",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-15.webp",
-     "art/reuse/actor-c3-15.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -5181,7 +5325,10 @@
    "skill": "pierce",
    "power": 29,
    "icon": "🍚",
-   "pool": "mom"
+   "ballot": 76,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "bibimbap"
   },
   {
    "id": "mushroomRisotto",
@@ -5195,7 +5342,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     0,
     27,
@@ -5203,12 +5350,7 @@
    ],
    "role": "방깎",
    "motion": "magic G",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-02.webp",
-     "art/reuse/actor-b3-02.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -5224,7 +5366,10 @@
    "skill": "mark",
    "power": 29,
    "icon": "🍚",
-   "pool": "dad"
+   "ballot": 81,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "risotto"
   },
   {
    "id": "scallionPancake",
@@ -5234,7 +5379,7 @@
     "파잎창수",
     "녹풍 대선인"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -5264,13 +5409,17 @@
    "skill": "area",
    "power": 28,
    "icon": "🥞",
-   "pool": "me"
+   "ballot": 83,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "mom"
   },
   {
    "id": "kimchiPancake",
    "name": "김치전",
    "names": [
-    "꼬마 김전이",
+    "김전이",
     "부침펀치",
     "불향 부침왕"
    ],
@@ -5278,7 +5427,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     19,
     6,
@@ -5286,12 +5435,7 @@
    ],
    "role": "광역",
    "motion": "blunt R",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-d2-08.webp",
-     "art/reuse/actor-d3-08.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -5307,13 +5451,16 @@
    "skill": "burn",
    "power": 29,
    "icon": "🥞",
-   "pool": "dad"
+   "ballot": 84,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "scallionPancake"
   },
   {
    "id": "mushroomPasta",
    "name": "버섯 크림 파스타",
    "names": [
-    "꼬마 양송링",
+    "양송링",
     "버섯면돌",
     "황금송이 셰프"
    ],
@@ -5321,7 +5468,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     6,
     27,
@@ -5329,12 +5476,7 @@
    ],
    "role": "감속",
    "motion": "spear W",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-b2-05.webp",
-     "art/reuse/actor-b3-05.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -5350,7 +5492,10 @@
    "skill": "zone",
    "power": 29,
    "icon": "🍝",
-   "pool": "visit"
+   "ballot": 87,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "trufflePasta"
   },
   {
    "id": "shrimpPasta",
@@ -5364,7 +5509,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     6,
     24,
@@ -5372,12 +5517,7 @@
    ],
    "role": "광역",
    "motion": "spear R",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-d2-04.webp",
-     "art/reuse/actor-d3-04.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -5393,7 +5533,10 @@
    "skill": "chain",
    "power": 30,
    "icon": "🍝",
-   "pool": "mom"
+   "ballot": 88,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pasta"
   },
   {
    "id": "porkDumpling",
@@ -5407,7 +5550,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     6,
     20,
@@ -5415,11 +5558,7 @@
    ],
    "role": "보스",
    "motion": "blunt/fist G",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/ms_pboar-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -5435,7 +5574,10 @@
    "skill": "boss",
    "power": 33,
    "icon": "🥟",
-   "pool": "dad"
+   "ballot": 102,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "bulgogi"
   },
   {
    "id": "cucumberRoll",
@@ -5449,7 +5591,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     41,
     0,
@@ -5457,12 +5599,7 @@
    ],
    "role": "속사",
    "motion": "sword G",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-c2-16.webp",
-     "art/reuse/actor-c3-16.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "line",
@@ -5478,7 +5615,10 @@
    "skill": "pierce",
    "power": 29,
    "icon": "🍣",
-   "pool": "visit"
+   "ballot": 103,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "seaweedRoll"
   },
   {
    "id": "berryMuffin",
@@ -5492,7 +5632,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     61,
     6,
@@ -5500,11 +5640,7 @@
    ],
    "role": "속사",
    "motion": "magic V",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u03-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "cross",
@@ -5520,13 +5656,16 @@
    "skill": "chain",
    "power": 29,
    "icon": "🫐",
-   "pool": "me"
+   "ballot": 123,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "cheeseKimchiRice",
    "name": "치즈 김치볶음밥",
    "names": [
-    "꼬마 치볶이",
+    "치볶이",
     "치즈철판",
     "노릇 철판장"
    ],
@@ -5534,7 +5673,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     0,
     19,
@@ -5543,12 +5682,7 @@
    ],
    "role": "광역",
    "motion": "blunt/spirit R",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/actor-d2-07.webp",
-     "art/reuse/actor-d3-07.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "zone",
@@ -5564,7 +5698,10 @@
    "skill": "burn",
    "power": 33,
    "icon": "🧀",
-   "pool": "dad"
+   "ballot": 134,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "kimchiRice"
   },
   {
    "id": "cheeseBurger",
@@ -5574,7 +5711,7 @@
     "치버권사",
     "황금 파쇄권"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -5593,18 +5730,22 @@
     {
      "kind": "ring",
      "element": "earth",
-     "effect": "fire"
+     "effect": "holy"
     },
     {
      "kind": "ring",
      "element": "earth",
-     "effect": "ice"
+     "effect": "fire"
     }
    ],
    "skill": "mark",
    "power": 33,
    "icon": "🍔",
-   "pool": "dad"
+   "ballot": 138,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "mom"
   },
   {
    "id": "truffleBurger",
@@ -5614,7 +5755,7 @@
     "트러대검병",
     "흑향 버거왕"
    ],
-   "grade": 5,
+   "grade": 7,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -5634,18 +5775,22 @@
     {
      "kind": "strike",
      "element": "nature",
-     "effect": "water"
+     "effect": "magic"
     },
     {
      "kind": "strike",
      "element": "nature",
-     "effect": "water"
+     "effect": "magic"
     }
    ],
    "skill": "boss",
    "power": 40,
    "icon": "🍔",
-   "pool": "visit"
+   "ballot": 139,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "전설",
+   "pool": "me"
   },
   {
    "id": "creamCake",
@@ -5659,7 +5804,7 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": true,
+   "active": false,
    "need": [
     6,
     1,
@@ -5667,11 +5812,7 @@
    ],
    "role": "지원",
    "motion": "magic W",
-   "art": {
-    "reusedFoodArt": [
-     "art/reuse/us_u48-01.webp"
-    ]
-   },
+   "art": {},
    "casts": [
     {
      "kind": "strike",
@@ -5687,17 +5828,20 @@
    "skill": "support",
    "power": 29,
    "icon": "🍰",
-   "pool": "dad"
+   "ballot": 140,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "strawberryCake",
    "name": "딸기 케이크",
    "names": [
-    "꼬마 베리슈",
+    "딸기설탕",
     "베리뿔마",
     "딸기꽃 천마"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -5728,6 +5872,10 @@
    "skill": "chain",
    "power": 33,
    "icon": "🍰",
+   "ballot": 141,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "dad"
   },
   {
@@ -5738,7 +5886,7 @@
     "부야풍술사",
     "대해 용왕"
    ],
-   "grade": 5,
+   "grade": 7,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
@@ -5780,7 +5928,11 @@
    "icon": "？",
    "skillName": "사프란 조류",
    "review": "earth → water",
-   "pool": "mom"
+   "ballot": 148,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
+   "pool": "visit"
   },
   {
    "id": "porcini",
@@ -5811,12 +5963,12 @@
     {
      "kind": "zone",
      "element": "nature",
-     "effect": "earth"
+     "effect": "nature"
     },
     {
      "kind": "zone",
      "element": "fire",
-     "effect": "nature"
+     "effect": "fire"
     }
    ],
    "skill": "haute_porcini",
@@ -5832,6 +5984,10 @@
    "icon": "？",
    "skillName": "숲의 맥박",
    "review": "earth → fire",
+   "ballot": 152,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "me"
   },
   {
@@ -5842,7 +5998,7 @@
     "황금익수",
     "밤하늘 익왕"
    ],
-   "grade": 7,
+   "grade": 8,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -5884,6 +6040,10 @@
    "icon": "？",
    "skillName": "오페라 변주",
    "review": "푸아그라 오페라 → 오리 무스 오페라",
+   "ballot": 156,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "전설",
    "pool": "dad"
   },
   {
@@ -5935,6 +6095,10 @@
    "power": 31.4,
    "icon": "？",
    "skillName": "청해 역류",
+   "ballot": 157,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "전설",
    "pool": "mom"
   },
   {
@@ -5945,7 +6109,7 @@
     "오므방패병",
     "황금 익갑병"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -5964,7 +6128,7 @@
     {
      "kind": "ring",
      "element": "holy",
-     "effect": "earth"
+     "effect": "holy"
     },
     {
      "kind": "ring",
@@ -5974,17 +6138,21 @@
    ],
    "power": 36,
    "icon": "🍳",
+   "ballot": 160,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
    "pool": "mom"
   },
   {
    "id": "bibimbap",
    "name": "고추장 비빔밥",
    "names": [
-    "꼬마 비빔콩",
+    "고추장군",
     "비빔주술사",
     "오색 천뢰술사"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -6014,17 +6182,21 @@
    "power": 28,
    "icon": "🥗",
    "review": "비빔밥 → 고추장 비빔밥",
-   "pool": "visit"
+   "ballot": 161,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "dad"
   },
   {
    "id": "curry",
    "name": "카레라이스",
    "names": [
-    "꼬마 카레삐",
+    "카레노랑",
     "카레철퇴",
     "황사 파갑왕"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -6053,17 +6225,21 @@
    ],
    "power": 33,
    "icon": "🍛",
-   "pool": "me"
+   "ballot": 162,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "visit"
   },
   {
    "id": "kimbap",
    "name": "당근 김밥",
    "names": [
-    "한입 노리룡",
+    "당근김말이",
     "노리해룡",
     "청해 김해룡"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -6093,17 +6269,21 @@
    "power": 25,
    "icon": "🍙",
    "review": "김밥 → 당근 김밥",
-   "pool": "mom"
+   "ballot": 165,
+   "votes": "BAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "me"
   },
   {
    "id": "pizza",
    "name": "마르게리타 피자",
    "names": [
-    "꼬마 피자링",
+    "마르게링",
     "화덕도끼병",
     "홍염 화덕령"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -6132,7 +6312,11 @@
    ],
    "power": 34,
    "icon": "🍕",
-   "pool": "dad"
+   "ballot": 168,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "mom"
   },
   {
    "id": "pancake",
@@ -6161,17 +6345,21 @@
     {
      "kind": "strike",
      "element": "earth",
-     "effect": "fire"
+     "effect": "earth"
     },
     {
      "kind": "strike",
      "element": "earth",
-     "effect": "holy"
+     "effect": "earth"
     }
    ],
    "power": 23,
    "icon": "🥞",
-   "pool": "visit"
+   "ballot": 171,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "희귀",
+   "pool": "dad"
   },
   {
    "id": "gratin",
@@ -6181,7 +6369,7 @@
     "그라곤봉",
     "백열 양파왕"
    ],
-   "grade": 4,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -6210,13 +6398,17 @@
    ],
    "power": 29,
    "icon": "🧀",
-   "pool": "me"
+   "ballot": 172,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "visit"
   },
   {
    "id": "risotto",
    "name": "치즈 리소토",
    "names": [
-    "꼬마 치쌀콩",
+    "치즈쌀알",
     "버섯주술사",
     "황금늪 포자술사"
    ],
@@ -6239,27 +6431,31 @@
     {
      "kind": "strike",
      "element": "earth",
-     "effect": "magic"
+     "effect": "holy"
     },
     {
      "kind": "strike",
      "element": "earth",
-     "effect": "fire"
+     "effect": "holy"
     }
    ],
    "power": 31,
    "icon": "🍚",
-   "pool": "mom"
+   "ballot": 176,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "희귀",
+   "pool": "visit"
   },
   {
    "id": "caviarToast",
    "name": "캐비어 토스트",
    "names": [
-    "꼬마 진토링",
+    "까만진주",
     "진주클레릭",
     "흑야 빛의사제"
    ],
-   "grade": 5,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
    "source": "vote",
@@ -6288,17 +6484,21 @@
    ],
    "power": 52,
    "icon": "🥪",
-   "pool": "visit"
+   "ballot": 178,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "희귀",
+   "pool": "me"
   },
   {
    "id": "trufflePasta",
    "name": "트러플 파스타",
    "names": [
-    "꼬마 송면문",
+    "송로매듭",
     "송로촉수",
     "검은숲 면크라켄"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "art-match-1214",
@@ -6317,23 +6517,27 @@
     {
      "kind": "line",
      "element": "nature",
-     "effect": "holy"
+     "effect": "nature"
     },
     {
      "kind": "line",
      "element": "nature",
-     "effect": "holy"
+     "effect": "nature"
     }
    ],
    "power": 53,
    "icon": "🍝",
-   "pool": "me"
+   "ballot": 179,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅",
+   "pool": "dad"
   },
   {
    "id": "hiddenTteok",
    "name": "즉석떡볶이",
    "names": [
-    "꼬마 즉떡콩",
+    "즉떡별",
     "즉떡마녀",
     "화산 대마도사"
    ],
@@ -6366,28 +6570,34 @@
    ],
    "power": 37,
    "icon": "🍲",
-   "review": "earth → fire"
+   "review": "earth → fire",
+   "ballot": 211,
+   "votes": "AAA",
+   "winner": "A",
+   "artTier": "영웅"
   },
   {
    "id": "garlicChicken",
    "name": "마늘 닭구이",
    "names": [
     "코코아",
-    "갈릭권사",
-    "불마늘 권황"
+    "갈릭불새",
+    "불마늘 흑봉"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
-   "source": "vote",
-   "active": false,
+   "source": "dedup-1214",
+   "active": true,
    "need": [
     21,
     29
    ],
    "role": "화력",
    "motion": "fist B",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/reuse/us_u65-01.webp"
+   },
    "casts": [
     {
      "kind": "strike",
@@ -6402,7 +6612,13 @@
    ],
    "skill": "burst",
    "power": 29,
-   "icon": "🍗"
+   "icon": "🍗",
+   "ballot": 67,
+   "votes": "BBA",
+   "winner": "B",
+   "artStory": "구운 마늘을 닮은 황금 깃에 불씨가 맺힌다",
+   "artTier": "영웅",
+   "pool": "mom"
   },
   {
    "id": "cheesePotato",
@@ -6438,7 +6654,11 @@
    ],
    "skill": "support",
    "power": 27,
-   "icon": "🥔"
+   "icon": "🥔",
+   "ballot": 73,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "cheese"
   },
   {
    "id": "shrimpSushi",
@@ -6474,7 +6694,11 @@
    ],
    "skill": "boss",
    "power": 29,
-   "icon": "🍣"
+   "icon": "🍣",
+   "ballot": 77,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "sushi"
   },
   {
    "id": "abaloneGarlic",
@@ -6510,7 +6734,11 @@
    ],
    "skill": "boss",
    "power": 33,
-   "icon": "🐚"
+   "icon": "🐚",
+   "ballot": 79,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "grilledFish"
   },
   {
    "id": "garlicShrimp",
@@ -6546,7 +6774,11 @@
    ],
    "skill": "pierce",
    "power": 28,
-   "icon": "🦐"
+   "icon": "🦐",
+   "ballot": 82,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "pantry24"
   },
   {
    "id": "garlicBread",
@@ -6582,7 +6814,11 @@
    ],
    "skill": "pierce",
    "power": 26,
-   "icon": "🥖"
+   "icon": "🥖",
+   "ballot": 86,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "cheeseToast"
   },
   {
    "id": "butterCookie",
@@ -6618,7 +6854,11 @@
    ],
    "skill": "pierce",
    "power": 25,
-   "icon": "🍪"
+   "icon": "🍪",
+   "ballot": 92,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pancake"
   },
   {
    "id": "butterPotato",
@@ -6654,7 +6894,11 @@
    ],
    "skill": "burst",
    "power": 25,
-   "icon": "🥔"
+   "icon": "🥔",
+   "ballot": 93,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "cheese"
   },
   {
    "id": "cornSoup",
@@ -6690,7 +6934,11 @@
    ],
    "skill": "area",
    "power": 25,
-   "icon": "🌽"
+   "icon": "🌽",
+   "ballot": 95,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "soup"
   },
   {
    "id": "yamLatte",
@@ -6726,7 +6974,11 @@
    ],
    "skill": "zone",
    "power": 25,
-   "icon": "🍠"
+   "icon": "🍠",
+   "ballot": 97,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "sweetFritter",
@@ -6762,7 +7014,11 @@
    ],
    "skill": "burst",
    "power": 25,
-   "icon": "🍠"
+   "icon": "🍠",
+   "ballot": 98,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pancake"
   },
   {
    "id": "braisedTofu",
@@ -6798,7 +7054,11 @@
    ],
    "skill": "mark",
    "power": 25,
-   "icon": "🍲"
+   "icon": "🍲",
+   "ballot": 99,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "curryStew"
   },
   {
    "id": "cabbagePancake",
@@ -6834,7 +7094,11 @@
    ],
    "skill": "area",
    "power": 25,
-   "icon": "🥬"
+   "icon": "🥬",
+   "ballot": 101,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "scallionPancake"
   },
   {
    "id": "eggplantRice",
@@ -6870,7 +7134,11 @@
    ],
    "skill": "mark",
    "power": 25,
-   "icon": "🍆"
+   "icon": "🍆",
+   "ballot": 106,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "riceBowl"
   },
   {
    "id": "duckRice",
@@ -6906,7 +7174,11 @@
    ],
    "skill": "burst",
    "power": 29,
-   "icon": "🍚"
+   "icon": "🍚",
+   "ballot": 109,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "riceBowl"
   },
   {
    "id": "lambOnion",
@@ -6942,7 +7214,11 @@
    ],
    "skill": "pierce",
    "power": 29,
-   "icon": "🍢"
+   "icon": "🍢",
+   "ballot": 110,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "steak"
   },
   {
    "id": "tunaSushi",
@@ -6978,7 +7254,11 @@
    ],
    "skill": "pierce",
    "power": 29,
-   "icon": "🍣"
+   "icon": "🍣",
+   "ballot": 111,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "salmonSushi"
   },
   {
    "id": "squidFry",
@@ -7014,7 +7294,11 @@
    ],
    "skill": "zone",
    "power": 25,
-   "icon": "🦑"
+   "icon": "🦑",
+   "ballot": 112,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "onionRoast"
   },
   {
    "id": "clamNoodles",
@@ -7050,7 +7334,11 @@
    ],
    "skill": "support",
    "power": 25,
-   "icon": "🍜"
+   "icon": "🍜",
+   "ballot": 115,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "seaRamen"
   },
   {
    "id": "lobsterButter",
@@ -7086,7 +7374,11 @@
    ],
    "skill": "boss",
    "power": 32,
-   "icon": "🦞"
+   "icon": "🦞",
+   "ballot": 116,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pantry24"
   },
   {
    "id": "peanutRice",
@@ -7122,7 +7414,11 @@
    ],
    "skill": "income",
    "power": 25,
-   "icon": "🥜"
+   "icon": "🥜",
+   "ballot": 128,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "riceBowl"
   },
   {
    "id": "oliveBread",
@@ -7158,43 +7454,55 @@
    ],
    "skill": "pierce",
    "power": 25,
-   "icon": "🫒"
+   "icon": "🫒",
+   "ballot": 129,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "flatbread"
   },
   {
    "id": "grapePunch",
    "name": "수박 포도화채",
    "names": [
     "포도콩",
-    "포도마녀",
-    "자수정 빙마"
+    "포도익호",
+    "자줏빛 포도왕"
    ],
-   "grade": 2,
+   "grade": 5,
    "packId": "base",
    "legacy": true,
-   "source": "vote",
-   "active": false,
+   "source": "dedup-1214",
+   "active": true,
    "need": [
     72,
     60
    ],
    "role": "감속",
    "motion": "magic V",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/reuse/us_u57-01.webp"
+   },
    "casts": [
     {
      "kind": "zone",
      "element": "ice",
-     "effect": "water"
+     "effect": "ice"
     },
     {
      "kind": "zone",
      "element": "ice",
-     "effect": "water"
+     "effect": "ice"
     }
    ],
    "skill": "zone",
    "power": 25,
-   "icon": "🍇"
+   "icon": "🍇",
+   "ballot": 131,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "화채 속 포도즙이 날개에 스며든다",
+   "artTier": "영웅",
+   "pool": "mom"
   },
   {
    "id": "pantry25",
@@ -7229,7 +7537,11 @@
    ],
    "pantry": true,
    "power": 34,
-   "icon": "🐚"
+   "icon": "🐚",
+   "ballot": 206,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "grilledFish"
   },
   {
    "id": "ex13",
@@ -7266,7 +7578,11 @@
    ],
    "skill": "burst",
    "power": 29,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 16,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "bulgogi"
   },
   {
    "id": "ex14",
@@ -7303,7 +7619,11 @@
    ],
    "skill": "boss",
    "power": 29,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 17,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "fish"
   },
   {
    "id": "ex17",
@@ -7340,7 +7660,11 @@
    ],
    "skill": "mark",
    "power": 29,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 20,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "risotto"
   },
   {
    "id": "ex23",
@@ -7377,7 +7701,11 @@
    ],
    "skill": "burst",
    "power": 34,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 26,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "salmonSteak"
   },
   {
    "id": "ex24",
@@ -7414,7 +7742,11 @@
    ],
    "skill": "mark",
    "power": 34,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 27,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "curry"
   },
   {
    "id": "ex28",
@@ -7451,21 +7783,25 @@
    ],
    "skill": "zone",
    "power": 34,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 31,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "caviarCanape"
   },
   {
    "id": "ex36",
-   "name": "트러플 떡구이",
+   "name": "송로 향 떡구이",
    "names": [
     "송떡몽",
-    "송로쌍검",
-    "밤송이 떡장군"
+    "송로해태",
+    "먹구름 떡해태"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": false,
+   "active": true,
    "need": [
     17,
     11,
@@ -7473,7 +7809,9 @@
    ],
    "role": "화력",
    "motion": "twin/spirit D",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/reuse/us_u42-01.webp"
+   },
    "casts": [
     {
      "kind": "cross",
@@ -7488,7 +7826,13 @@
    ],
    "skill": "burst",
    "power": 34,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 39,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "구운 떡에서 솟는 송로 향을 자줏빛 구름으로 뿜는다",
+   "artTier": "영웅",
+   "pool": "me"
   },
   {
    "id": "ex37",
@@ -7526,7 +7870,11 @@
    ],
    "skill": "chain",
    "power": 38,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 40,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "caviarToast"
   },
   {
    "id": "ex39",
@@ -7564,21 +7912,25 @@
    ],
    "skill": "burst",
    "power": 38,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 42,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "steak"
   },
   {
    "id": "ex40",
    "name": "왕실 연어 파이",
    "names": [
-    "로제핀",
-    "로제술사",
-    "홍해 대마법사"
+    "파이깃털",
+    "파이불새",
+    "황금결 연어봉"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
-   "source": "vote",
-   "active": false,
+   "source": "dedup-1214",
+   "active": true,
    "need": [
     15,
     17,
@@ -7587,7 +7939,9 @@
    ],
    "role": "광역",
    "motion": "magic Y",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/reuse/us_u44-01.webp"
+   },
    "casts": [
     {
      "kind": "blast",
@@ -7602,7 +7956,13 @@
    ],
    "skill": "area",
    "power": 38,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 43,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "파이의 바삭한 겹을 닮은 연어빛 불꽃 날개",
+   "artTier": "영웅",
+   "pool": "dad"
   },
   {
    "id": "ex41",
@@ -7640,7 +8000,11 @@
    ],
    "skill": "boss",
    "power": 38,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 44,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "sushi"
   },
   {
    "id": "ex43",
@@ -7678,7 +8042,11 @@
    ],
    "skill": "support",
    "power": 38,
-   "icon": "🍽️"
+   "icon": "🍽️",
+   "ballot": 46,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "caviarToast"
   },
   {
    "id": "cheeseRamen",
@@ -7715,21 +8083,25 @@
    ],
    "skill": "pierce",
    "power": 30,
-   "icon": "🍜"
+   "icon": "🍜",
+   "ballot": 53,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "ramen"
   },
   {
    "id": "kimchiCheeseRamen",
    "name": "김치치즈라면",
    "names": [
     "치라홍",
-    "치라홍창",
-    "용암 나선창"
+    "김치면룡",
+    "용암 면룡왕"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
-   "source": "vote",
-   "active": false,
+   "source": "dedup-1214",
+   "active": true,
    "need": [
     18,
     12,
@@ -7738,22 +8110,30 @@
    ],
    "role": "광역",
    "motion": "spear R",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/reuse/us_u23-01.webp"
+   },
    "casts": [
     {
      "kind": "line",
      "element": "fire",
-     "effect": "water"
+     "effect": "ice"
     },
     {
      "kind": "line",
      "element": "fire",
-     "effect": "water"
+     "effect": "ice"
     }
    ],
    "skill": "area",
    "power": 34,
-   "icon": "🍜"
+   "icon": "🍜",
+   "ballot": 55,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "김치의 매운 불길을 치즈빛 뿔에 두른다",
+   "artTier": "영웅",
+   "pool": "me"
   },
   {
    "id": "eggRamen",
@@ -7790,7 +8170,11 @@
    ],
    "skill": "burst",
    "power": 29,
-   "icon": "🍜"
+   "icon": "🍜",
+   "ballot": 56,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "ramen"
   },
   {
    "id": "porkRamen",
@@ -7827,7 +8211,11 @@
    ],
    "skill": "burst",
    "power": 33,
-   "icon": "🍜"
+   "icon": "🍜",
+   "ballot": 58,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "spicyNoodles"
   },
   {
    "id": "shrimpRamen",
@@ -7864,7 +8252,11 @@
    ],
    "skill": "chain",
    "power": 32,
-   "icon": "🍜"
+   "icon": "🍜",
+   "ballot": 59,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "ramen"
   },
   {
    "id": "abaloneRamen",
@@ -7901,7 +8293,11 @@
    ],
    "skill": "boss",
    "power": 34,
-   "icon": "🍜"
+   "icon": "🍜",
+   "ballot": 60,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "ramen"
   },
   {
    "id": "eggKimchiRice",
@@ -7938,7 +8334,11 @@
    ],
    "skill": "area",
    "power": 30,
-   "icon": "🍚"
+   "icon": "🍚",
+   "ballot": 62,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "kimchiRice"
   },
   {
    "id": "porkGukbap",
@@ -7975,7 +8375,11 @@
    ],
    "skill": "burst",
    "power": 33,
-   "icon": "🍲"
+   "icon": "🍲",
+   "ballot": 64,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "soup"
   },
   {
    "id": "chickenCurry",
@@ -8012,7 +8416,11 @@
    ],
    "skill": "mark",
    "power": 32,
-   "icon": "🍛"
+   "icon": "🍛",
+   "ballot": 69,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "curry"
   },
   {
    "id": "chickenPotatoCurry",
@@ -8050,21 +8458,25 @@
    ],
    "skill": "area",
    "power": 34,
-   "icon": "🍛"
+   "icon": "🍛",
+   "ballot": 71,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "curry"
   },
   {
    "id": "fruitSmoothie",
    "name": "사과 오렌지 우유 스무디",
    "names": [
     "밀키귤",
-    "밀키술사",
-    "귤빛 빙결사"
+    "과즙기린",
+    "무지개 밀키린"
    ],
-   "grade": 3,
+   "grade": 4,
    "packId": "base",
    "legacy": true,
-   "source": "vote",
-   "active": false,
+   "source": "dedup-1214",
+   "active": true,
    "need": [
     23,
     26,
@@ -8072,7 +8484,9 @@
    ],
    "role": "감속",
    "motion": "magic O",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/reuse/us_u58-01.webp"
+   },
    "casts": [
     {
      "kind": "zone",
@@ -8087,7 +8501,13 @@
    ],
    "skill": "zone",
    "power": 28,
-   "icon": "🥤"
+   "icon": "🥤",
+   "ballot": 75,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "여러 과즙이 우유와 섞여 갈기 위로 흐른다",
+   "artTier": "희귀",
+   "pool": "me"
   },
   {
    "id": "abalonePorridge",
@@ -8124,7 +8544,11 @@
    ],
    "skill": "support",
    "power": 34,
-   "icon": "🥣"
+   "icon": "🥣",
+   "ballot": 78,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "eggRice"
   },
   {
    "id": "seafoodPancake",
@@ -8162,7 +8586,11 @@
    ],
    "skill": "chain",
    "power": 32,
-   "icon": "🥞"
+   "icon": "🥞",
+   "ballot": 85,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "scallionPancake"
   },
   {
    "id": "seafoodRisotto",
@@ -8200,7 +8628,11 @@
    ],
    "skill": "boss",
    "power": 35,
-   "icon": "🍚"
+   "icon": "🍚",
+   "ballot": 89,
+   "votes": "BAA",
+   "winner": "A",
+   "result": "risotto"
   },
   {
    "id": "mapoTofu",
@@ -8237,7 +8669,11 @@
    ],
    "skill": "burn",
    "power": 33,
-   "icon": "🌶️"
+   "icon": "🌶️",
+   "ballot": 100,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "curryStew"
   },
   {
    "id": "pepperRice",
@@ -8274,7 +8710,11 @@
    ],
    "skill": "chain",
    "power": 29,
-   "icon": "🫑"
+   "icon": "🫑",
+   "ballot": 105,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "riceBowl"
   },
   {
    "id": "crabSoup",
@@ -8311,7 +8751,11 @@
    ],
    "skill": "burn",
    "power": 33,
-   "icon": "🦀"
+   "icon": "🦀",
+   "ballot": 114,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "fish"
   },
   {
    "id": "mangoRice",
@@ -8348,7 +8792,11 @@
    ],
    "skill": "income",
    "power": 29,
-   "icon": "🥭"
+   "icon": "🥭",
+   "ballot": 120,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "riceBowl"
   },
   {
    "id": "pineRice",
@@ -8385,7 +8833,11 @@
    ],
    "skill": "area",
    "power": 29,
-   "icon": "🍍"
+   "icon": "🍍",
+   "ballot": 121,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "riceBowl"
   },
   {
    "id": "brownie",
@@ -8422,7 +8874,11 @@
    ],
    "skill": "burst",
    "power": 29,
-   "icon": "🍫"
+   "icon": "🍫",
+   "ballot": 125,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pudding"
   },
   {
    "id": "almondCookie",
@@ -8459,21 +8915,25 @@
    ],
    "skill": "mark",
    "power": 29,
-   "icon": "🍪"
+   "icon": "🍪",
+   "ballot": 127,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pancake"
   },
   {
    "id": "seaRamen",
    "name": "해물라면",
    "names": [
     "해면몽",
-    "해면창병",
-    "해일 삼지창"
+    "해물파룡",
+    "푸른 면해룡"
    ],
-   "grade": 5,
+   "grade": 6,
    "packId": "base",
    "legacy": true,
-   "source": "vote",
-   "active": false,
+   "source": "dedup-1214",
+   "active": true,
    "need": [
     18,
     12,
@@ -8482,22 +8942,30 @@
    ],
    "role": "광역",
    "motion": "spear S",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/reuse/us_u59-01.webp"
+   },
    "casts": [
     {
      "kind": "line",
      "element": "water",
-     "effect": "ice"
+     "effect": "water"
     },
     {
      "kind": "line",
      "element": "water",
-     "effect": "ice"
+     "effect": "water"
     }
    ],
    "skill": "chain",
    "power": 33,
-   "icon": "🍜"
+   "icon": "🍜",
+   "ballot": 135,
+   "votes": "AAA",
+   "winner": "A",
+   "artStory": "해물 육수의 파도에 면발 같은 수염이 휘감긴다",
+   "artTier": "영웅",
+   "pool": "visit"
   },
   {
    "id": "lobsterSeaRamen",
@@ -8536,7 +9004,11 @@
    ],
    "skill": "boss",
    "power": 40,
-   "icon": "🦞"
+   "icon": "🦞",
+   "ballot": 136,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "seaRamen"
   },
   {
    "id": "weddingCake",
@@ -8575,7 +9047,11 @@
    ],
    "skill": "support",
    "power": 37,
-   "icon": "🎂"
+   "icon": "🎂",
+   "ballot": 142,
+   "votes": "AAA",
+   "winner": "A",
+   "result": "pudding"
   }
  ]
 }

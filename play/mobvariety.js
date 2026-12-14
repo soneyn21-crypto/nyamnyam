@@ -8,9 +8,6 @@
   armor:['boar','pboar','turtle','fturtle','beetle','hbear','mbear','pbear','goat','ccrab','cbeaver','cryhedge','mossbot','chest','hpony','unicorn'],
   split:['jelly','cloud','flame','moon','moct','meloct','axolotl','aworm','snail','rsnail','stink','swhale','wshark','sdragon','sdrg2','bdrag','ipeng']
  };
- // These original characters now belong to a single recipe each.
- const assigned=new Set(["rabbit", "boar", "bean", "cupcake", "icecream", "wmole", "tmush", "hbear", "moct", "pcat", "mbear", "pboar"]);
- for(const key of Object.keys(POOL))POOL[key]=POOL[key].filter(id=>!assigned.has(id));
  const stageKey=()=>{try{return (player?.stageNo||1)*31+(player?.levelNo||1)*7}catch{return 7}};
  // 한 판에 종류별 3가지 외형을 골라 섞어 씀(판마다 바뀜)
  function pick(type,uid){

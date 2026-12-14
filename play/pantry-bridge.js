@@ -55,6 +55,7 @@
   return '<span aria-hidden="true" class="piece pantryStamp" data-art="'+key+'" style="display:inline-block;vertical-align:middle;'+bg+'image-rendering:auto!important"></span>';
  };
  window.pantryGoalDeck=(deck,r)=>{
+  if(!hasUnitArt(r))return null;
   const requested=r.need.filter(PantryEngine.selectable);
   // Displacing a specialty can also change the fallback specialty.
   for(const required of [requested.filter(i=>!deck.regional.includes(i)),requested]){

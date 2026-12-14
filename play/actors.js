@@ -25,14 +25,11 @@ function cardUnitName(id,form=1){
 const foodEvolutionR05=nyamUnits.art('foodEvolutionR05');
 const foodEvolutionHQ07=nyamUnits.art('foodEvolutionHQ07');
 const reusedFoodArt=nyamUnits.art('reusedFoodArt');
-const assignedIngredients=new Set(Object.values(reusedFoodArt).filter(Number.isInteger));
-globalThis.foodArtUsesIngredient=id=>assignedIngredients.has(id);
 globalThis.foodArtPending=id=>nyamUnits.byId[id]?.active===false;
+globalThis.foodResultId=id=>globalThis.foodArtPending(id)?nyamUnits.byId[id].result:id;
 function reusedPortrait(id,grade){
- const frames=reusedFoodArt[id];
  const row=grade>=6?2:grade>=3?1:0;
- const bg=typeof frames==='number'?ingredientAtlasStyle(frames):
-  'background-image:url('+frames[Math.min(row,frames.length-1)]+');background-position:center;background-size:contain;';
+ const bg='background-image:url('+reusedFoodArt[id]+');background-position:center;background-size:contain;';
  return '<span class="piece dishArt cookedActor evoActor form'+(row?3:2)+'" data-evo-species="'+id+'" data-evo-form="'+row+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;image-rendering:auto;'+bg+'background-repeat:no-repeat"></span>';
 }
 // Pixel atlases are opt-in per verified species; preserve original art for future cosmetic skins.
