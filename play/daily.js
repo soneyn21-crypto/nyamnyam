@@ -93,9 +93,9 @@
   if(n%3===0)return {label:'엄마 팩',key:'mom',icon:'ticket'};
   return {label:'500G',gold:500,icon:'coin'};
  }
- window.batchConfirm=(title,total,lines,hint='')=>new Promise(resolve=>{
+ window.batchConfirm=(title,total,lines,hint='',action='모두 받기')=>new Promise(resolve=>{
   const d=node('dialog','batchConfirm'),list=node('ul',''),actions=node('footer','');
-  const cancel=node('button','','취소'),ok=node('button','batchOK',title==='일괄 강화'?'강화하기':'모두 받기');
+  const cancel=node('button','','취소'),ok=node('button','batchOK',action);
   d.setAttribute('aria-label',title);
   for(const line of lines)list.append(node('li','',line));
   actions.append(cancel,ok);
@@ -327,6 +327,12 @@
     if(!d.open||busy||!ready)return;
     if(day===6&&!selected){choose();return}
     busy=true;go.disabled=true;
+    if(selected){
+     const ok=await window.batchConfirm('★6 선택 확정',foodMonsterName(selected.id,6),
+      [collectionLab.state.cards[selected.id]?'강화 재료 3장':'신규 요리몬 1마리','전설 ★8 카드 1장',rewardText(ATT[day])],
+      '받은 뒤에는 다른 요리몬으로 바꿀 수 없어요.');
+     if(!ok||!d.open){busy=false;go.disabled=false;return}
+    }
     let receipt;
     try{
      const run=()=>claim(n,selected);

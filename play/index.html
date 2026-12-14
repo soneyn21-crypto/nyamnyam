@@ -5813,7 +5813,7 @@ function batchControl(){
   const lines=plan.rows.map(r=>r.name+'  Lv.'+r.from+' → '+r.to+' · '+r.cost+'장');
   b.disabled=true;
   try{
-   if(!await window.batchConfirm('일괄 강화',summary,lines,'레벨만 강화해요. 골드 소모 없음 · 취소 불가'))return;
+   if(!await window.batchConfirm('일괄 강화',summary,lines,'레벨만 강화해요. 골드 소모 없음 · 취소 불가','강화하기'))return;
    if(!b.isConnected||!d.open)return;
    if(!await collectionLab.upgradeAll(plan))throw Error();
    notice=summary;redraw();

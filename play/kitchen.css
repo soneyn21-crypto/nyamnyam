@@ -1044,3 +1044,10 @@
   #collectionLab .collectionHead .batchAction{padding:3px!important}
  }
 }
+@layer cardShop {
+ /* The recipe book's last column includes both axes of the attack range. */
+ #dialog .identityMeters{width:100%!important;box-sizing:border-box!important;gap:2px!important}
+ #dialog .identityMeters span{font:11px/1.2 Kitchen!important}
+ #dialog .identityMeters span:last-child{flex:0 0 70px!important}
+}
+@layer cardShop { .stdDaily .msList>.msAll{order:-2!important} }
