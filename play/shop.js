@@ -428,6 +428,7 @@
    node.append(list);
   }
   function confirmUsage(i){
+   el('buySheet').dataset.id=i.id;
    const info=el('buySheet').querySelector('small');
    const current=find(equipped[i.group])?.name||'기본 외형';
    info.textContent=i.group?'장착 슬롯에 끼워 계속 사용 · ▼ '+current+' → ▲ '+i.name+' (외형만 변경)':
@@ -449,7 +450,7 @@
      el('confirmName').textContent=item.name;
      el('confirmCost').textContent=money(item.price,currency)+' 사용 · 구매 후 '+money(credits[currency]-item.price,currency);
      el('confirmEquip').hidden=true;el('confirmBuy').textContent='구매';
-     const done=()=>{el('confirmEquip').hidden=false;el('confirmBuy').textContent='구매만 하기';};
+     const done=()=>{if(pending&&pending!==request)return;el('confirmEquip').hidden=false;el('confirmBuy').textContent='구매만 하기';};
      el('confirmBuy').onclick=()=>{
       if(!store.open||!el('buySheet').open||pending!==request||credits[currency]<item.price)return;
       credits[currency]-=item.price;pending=null;
@@ -470,6 +471,7 @@
     pending={item};const request=pending;
     el('confirmName').textContent=item.name;
     el('confirmCost').textContent=money(item.price,currency)+' 사용 · 구매 후 '+money(credits[currency]-item.price,currency);
+    el('confirmEquip').hidden=false;el('confirmBuy').textContent='구매만 하기';
     const purchase=wear=>{
       if(!store.open||!el('buySheet').open||pending!==request||owned.has(item.id)||credits[currency]<item.price)return;
       credits[currency]-=item.price;owned.add(item.id);afterOwn(item);pending=null;
@@ -526,7 +528,15 @@
   let picked=null;
   const FXCAP={'i-startcoin':'시작 골드 1,600 → 2,600','i-revive':'지기 직전 한 번 더 부활!','i-charm':'전투가 끝나면 토큰 +5','i-goldx2':'받는 골드 ×2','i-goldx2-3':'받는 골드 ×2 (3판)','i-heroxp':'영웅 레벨 +1','x-tokens10':'기본 팩 2회','x-mileage30':'원하는 요리몬과 교환','c-gold3k':'골드 +3,000','c-gold20k':'골드 +20,000','c-tokens30':'기본 팩 6회','c-ssr':'UR 카드 1장 확정','b-items':'아이템 11개 한 번에','b-starter':'골드·토큰·부활 세트'};
   const pc=n=>'<i class="srPiece" style="background-position:'+((n%5)*25)+'% '+(Math.floor(n/5)*25)+'%"></i>';
+  // The shelf price and preview buy button must refer to the same product.
+  function selectProduct(item){
+    picked=item.id;
+    for(const card of el('shelf').querySelectorAll('.stdCard'))card.classList.toggle('picked',card.dataset.id===picked);
+    paintRoom(item);
+  }
   function paintRoom(item){
+    room.dataset.id=item?.id||'';
+    room.scrollTop=0;
     if(!item){room.replaceChildren();return}
     const wearable=item.currency&&!item.stack&&!item.grant;
     let bg='url(field-orchard.webp) center/cover',frame='',cook='',dmg='<span class="srDmgPlain"><i>1,280</i><i>3,950</i></span>',px=false,cap='';
@@ -547,7 +557,7 @@
     if(cap)room.querySelector('.srCap').textContent=cap;
     room.querySelector('.srName').textContent=item.name;room.querySelector('.srDetail').textContent=item.detail||'';itemMark(room.querySelector('.srStage'),usage(item));components(item,room.querySelector('.srDetail'));
     const buy=room.querySelector('.srBuy');buy.textContent=(item.currency&&/^[\d,]+$/.test(priceLabel(item))?money(item.price,item.currency):priceLabel(item));buy.className='srBuy'+(item.currency?' '+item.currency:'');buy.disabled=unavailable(item)||!!item.once&&owned.has(item.id);
-    buy.onclick=()=>{[...el('shelf').querySelectorAll('.stdCard')].find(c=>c.dataset.id===item.id)?.querySelector('.stdPrice')?.click()};
+    buy.onclick=()=>{if(!buy.isConnected||picked!==item.id)return;[...el('shelf').querySelectorAll('.stdCard')].find(c=>c.dataset.id===item.id)?.querySelector('.stdPrice')?.click()};
     room.querySelector('.stdShowMore').onclick=()=>{if(!pending&&store.open)openDetails(item)};
   }
   const allNow=()=>[...charges,...items,...guideItems().filter(g=>g.id!=='guide-diamonds')];
@@ -593,13 +603,17 @@
       if(badge){const t=document.createElement('span');t.className='stdBadge '+badge[1];t.textContent=badge[0];card.append(t)}
       const art=document.createElement('button');art.type='button';art.className='stdArt';art.setAttribute('aria-label',item.name+' 상세');
       art.innerHTML=item.art||guideArt(item.id);
-      art.onclick=()=>{if(pending||!store.open)return;if(getComputedStyle(room).display==='none'){openDetails(item);return}picked=item.id;for(const c of el('shelf').querySelectorAll('.stdCard'))c.classList.toggle('picked',c.dataset.id===picked);paintRoom(item)};
+      art.onclick=()=>{
+        if(!card.isConnected||pending||!store.open)return;
+        selectProduct(item);
+        if(getComputedStyle(room).display==='none')openDetails(item);
+      };
       const name=document.createElement('b');name.className='stdName';name.textContent=item.name;
       const price=document.createElement('button');price.type='button';const have=item.currency&&owned.has(item.id)&&!item.stack&&!item.grant;
       price.className='stdPrice'+(item.currency&&!have&&!(item.once&&owned.has(item.id))?' cost '+item.currency:'')+(item.charge?' won':'')+(have?' equip':'');
       price.disabled=unavailable(item)||!!item.once&&owned.has(item.id);
       price.textContent=priceLabel(item);if(item.currency==='gold'&&/^[0-9,]+$/.test(price.textContent))price.append('G');price.setAttribute('aria-label',item.name+' '+(item.currency&&/^[\d,]+$/.test(price.textContent)?money(item.price,item.currency):price.textContent));
-      price.onclick=()=>{if(pending||!store.open)return;if(item.charge)chargeBuy(item);else if(item.currency)buyOrEquip(item);else if(item.action){const go=item.action;if(el('homeScreen').hidden||el('playMenu').hidden){status('로비에서 이용할 수 있어요.');return}endPreview();store.close();el(go).click()}else openDetails(item)};
+      price.onclick=()=>{if(!card.isConnected||pending||!store.open)return;selectProduct(item);if(item.charge)chargeBuy(item);else if(item.currency)buyOrEquip(item);else if(item.action){const go=item.action;if(el('homeScreen').hidden||el('playMenu').hidden){status('로비에서 이용할 수 있어요.');return}endPreview();store.close();el(go).click()}else openDetails(item)};
       const why=document.createElement('small');why.className='stdWhy';why.textContent=item.charge?'₩'+item.won.toLocaleString('ko-KR'):whyOf(item);
       if(item.bonus)name.textContent='다이아 '+item.base.toLocaleString('ko-KR');
       if(deal(item))compare(item,why);
