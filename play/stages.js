@@ -326,14 +326,15 @@ function paintStageEdges(world,level,mode){
 
 // Normal pack members only. Keep the formation, deck, crit and reward RNGs independent.
 const eliteMobs=(()=>{
+ const variant=(name,glyph,color,trait,counter,mult)=>({name,glyph,color,trait,counter,mult});
  const types={
-  iron:['철갑','◆','#70bcff','피해 45% 감소','관통 · 방깎으로 갑옷 돌파',2],
-  mirror:['반사','↶','#da9aff','근접 피해 20% 반사','중거리 · 장거리로 공략',2],
-  thief:['도둑','G','#ffcb48','첫 바퀴에 100G 훔침','처치하면 골드 전액 회수',3],
-  sprint:['질주','»','#ff865c','이동 속도 45% 증가','감속 시 기본 속도의 35%',2],
-  split:['분열','✤','#98df53','처치 시 작은 적 둘 등장','광역으로 한꺼번에 처리',2],
-  mist:['안개','≋','#9de8ec','체력바가 보이지 않음','집중 공격으로 확실히 마무리',2],
-  bless:['축복','✚','#ff8db3','주변 적의 체력을 회복','사거리 안에서 우선 공격',3]
+  iron:variant('철갑','◆','#70bcff','피해 45% 감소','관통 · 방깎으로 갑옷 돌파',2),
+  mirror:variant('반사','↶','#da9aff','근접 피해 20% 반사','중거리 · 장거리로 공략',2),
+  thief:variant('도둑','G','#ffcb48','첫 바퀴에 100G 훔침','처치하면 골드 전액 회수',3),
+  sprint:variant('질주','»','#ff865c','이동 속도 45% 증가','감속 시 기본 속도의 35%',2),
+  split:variant('분열','✤','#98df53','처치 시 작은 적 둘 등장','광역으로 한꺼번에 처리',2),
+  mist:variant('안개','≋','#9de8ec','체력바가 보이지 않음','집중 공격으로 확실히 마무리',2),
+  bless:variant('축복','✚','#ff8db3','주변 적의 체력을 회복','사거리 안에서 우선 공격',3)
  };
  const ids=Object.keys(types);
  function rand(s){
@@ -367,7 +368,7 @@ const eliteMobs=(()=>{
   }
  }
  function reward(s,e){
-  const amount=types[e.elite][5];
+  const amount=types[e.elite].mult;
   // Escorts have no in-round income. Give their bounty in shop gold instead.
   const shop=e.escort||s.economy!=='kill';
   s.coins+=(shop?0:amount-1)+(e.stolen||0);

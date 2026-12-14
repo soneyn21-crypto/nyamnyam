@@ -1,5 +1,5 @@
 """Browser checks for solo variants. URL and optional 915x412 screenshot folder."""
-import sys, shutil
+import sys, shutil, os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -17,7 +17,7 @@ SETUP="""()=>{
  window.makeMob=(id,d=.1)=>{
   spawn(s,'normal');
   const e=s.enemies.at(-1);
-  Object.assign(e,{elite:id,d,lane:0,hp:800,max:1000});return e;
+  Object.assign(e,{elite:id,d,lane:0,hp:800,max:1000,shieldFloor:0});return e;
  };
  const positions=[.044,.126,.206,.371,.553,.644,.864];
  for(const [j,id] of kinds.entries())makeMob(id,positions[j]);
@@ -33,6 +33,13 @@ RULES="""()=>{
  check(Math.abs(eliteMobs.chance(sample)-.06)<1e-8,'late');
  s.wave=5;s.turnExtra=3;s.levelNo=10;check(!eliteMobs.chance(s),'boss');
  s.levelNo=7;check(eliteMobs.chance(s)===.06,'nonboss final');s.wave=3;s.turnExtra=0;
+ const initial=s.mutationSeed;
+ for(let i=0;i<300;i++){
+  const e={type:['boss','armor','split','child','fast'][i%5]};eliteMobs.roll(s,e);
+  check(!e.elite,'not normal');
+ }
+ check(initial===s.mutationSeed,'non-normal consumed RNG');
+ s.mutationSeed=1214;
  const seed=s.seed,form=s.formationSeed;
  let count=0;
  for(let i=0;i<10000;i++){
@@ -51,6 +58,10 @@ RULES="""()=>{
  check(mirror.hp===620&&far.cd===20,'ranged');
  check(enemyMoveFactor(s,sprint)===1.45,'sprint');
  sprint.slow=1;check(enemyMoveFactor(s,sprint)===.35,'slow');
+ const long=makeUnit(dish('gJelly'),4,0),cd=long.cd;
+ check(unitRange(long)===3,'long');
+ jokerStrike(s,long,mirror,100);
+ check(mirror.hp===520&&long.cd===cd,'long reflection '+[mirror.hp,long.cd,cd]);
  const old=mist.d;mist.d=bless.d+.01;eliteMobs.move(s,bless,2,bless.d);mist.d=old;
  check(mist.hp===840&&iron.hp===800,'local healing');
  const node=mobNodes.get(mist).el;
@@ -58,6 +69,8 @@ RULES="""()=>{
  const gold=s.coins;thief.d=.999;
  step(s,.1,false);
  check(thief.stolen===1&&s.coins===gold-1,'lap theft');
+ eliteMobs.move(s,thief,.1,.999);
+ check(s.coins===gold-1,'repeated theft');
  window.startingGold=gold;window.walletGold=stdWallet.gold;
  return count
 }"""
@@ -68,8 +81,8 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.add_init_script("""window.stdTurnInTest=true;
       const raf=requestAnimationFrame;window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
-      for(const [k,v] of Object.entries({'tutorial.v1':'done','story.v2':'["opening:1"]','helper.v1':'off','autoMerge.v1':'off','power.v1':'low'}))
-        localStorage.setItem('nyamnyam.play.'+k,v);""")
+      for(const [k,v] of Object.entries({'tutorial.v1':'done','story.v2':'["opening:1"]','helper.v1':'off','autoMerge.v1':'off','power.v1':'%s'}))
+        localStorage.setItem('nyamnyam.play.'+k,v);"""%os.getenv("POWER","low"))
     def boot():
         page.goto(sys.argv[1])
         page.wait_for_selector('#boot',state='detached')
@@ -90,8 +103,7 @@ with sync_playwright() as pw:
     assert ev("player.coins===startingGold+3&&stdWallet.gold===walletGold+10")
     page.wait_for_timeout(180)
     assert ev("(()=>{const r=document.querySelector('.eliteWin').getBoundingClientRect();return r.left>=$('field').getBoundingClientRect().right&&r.right<=$('fightWave').getBoundingClientRect().left})()")
-    print(page.locator('.eliteWin').inner_text(),flush=True)
-    assert '400' in page.locator('.eliteWin').inner_text()
+    assert '전투 +400G' in page.locator('.eliteWin').inner_text()
     snap('thief')
     ev("""()=>{
      const s=player;const other=makeMob('thief');other.hp=0;other.escort=true;
@@ -103,17 +115,21 @@ with sync_playwright() as pw:
      s.enemies=[];syncEnemies([]);
      makeMob(null);syncEnemies(s.enemies);
      if(document.querySelector('.eliteMob'))throw Error('pooled badge');
-     s.enemies=[];s.board.fill(null);
+     s.enemies=[];const board=s.board.slice();s.board.fill(null);
      const u=s.board[0]=makeUnit(dish('kimbap'),4,0);
      const front=makeMob(null,.058),healer=makeMob('bless',.04);
      step(s,.1,false);
      if(healer.hp>=800)throw Error('priority');
-     s.enemies=[];
-     for(let j=0;j<300;j++)makeMob(j%17===0?kinds[(j/17)%7]:null,j/300).lane=(j%3-1)*.033;
+     s.enemies=[];s.board=board;
+     for(let j=0;j<300;j++){
+      const e=makeMob(j%17===0?kinds[(j/17)%7]:null,j/300);
+      e.lane=(j%3-1)*.033;
+      if(j%7)e.hp=e.max;
+     }
      render();syncEnemies(s.enemies);paintEnemyMotion(s,1);
     }""")
     page.wait_for_timeout(1400)
-    ev('paintEnemyMotion(player,1)')
+    ev('syncEnemies(player.enemies);paintEnemyMotion(player,1)')
     assert ev('crowdSize===300&&crowdPool.slice(0,300).filter(n=>n.emblem).length===18')
     snap('dense')
     page.reload()
@@ -126,6 +142,11 @@ with sync_playwright() as pw:
     page.wait_for_timeout(350)
     snap('album')
     assert page.locator('.eliteAlbum .registered').count()==7
+    assert ev("document.querySelector('.eliteAlbum').scrollHeight<=document.querySelector('.eliteAlbum').clientHeight+1")
+    for w,h in [(568,320),(412,915)]:
+        page.set_viewport_size({'width':w,'height':h})
+        page.wait_for_timeout(200)
+        assert ev("[...document.querySelectorAll('.eliteAlbum section')].every(el=>el.scrollWidth<=el.clientWidth+1)")
     assert not errors,errors
     browser.close()
     print('PASS solo variants, rewards, canvas, discovery persistence')

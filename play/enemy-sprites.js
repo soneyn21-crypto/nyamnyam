@@ -255,7 +255,9 @@ function releaseCrowdArt(){
 }
 addEventListener('nyampower',releaseCrowdArt);
 addEventListener('pagehide',()=>{if(!crowdSize)releaseCrowdArt()});
+const markedCrowd=[];
 function batchEnemies(list){
+ markedCrowd.length=0;
  const scale=globalThis.stdPower?.low?(devicePixelRatio<=1.5?48:96):0;
  if(artOwner!==player||scale!==artScale){
   releaseCrowdArt();artOwner=player;artScale=scale;
@@ -302,6 +304,7 @@ function batchEnemies(list){
    // sample on the enemy's render point so surviving AoE hits still flash.
    slot.flash=false;slot.hp=slot.point.lastHP??1;slot.until=slot.point.barUntil??0;
   }
+  if(slot.emblem)markedCrowd.push(slot);
   if(e.hp/e.max<slot.hp){
    slot.until=player.time+1;
    slot.flash=impactPrefs.flash&&!stillEnemies?.matches;
@@ -361,9 +364,17 @@ function paintCrowd(fraction){
   c.fillStyle=back?'#421729':'#ff9069';
   for(let i=0;i<crowdSize;i++){
    const n=crowdPool[i];
-   if(back&&n.emblem)c.drawImage(n.emblem,n.point[0]-17,Math.max(0,n.point[1]-29));
    if(n.until>player.time&&n.enemy.elite!=='mist')c.fillRect(n.left,n.top,back?16:Math.ceil(16*n.hp),2);
   }
+ }
+ // Paint the cached marks after all bars. Keep the rim centered on the
+ // sprite even when the upper road leaves no room above the head.
+ for(const n of markedCrowd){
+  const [x,y,side]=n.point;
+  const r=Math.round(side*.54);
+  c.drawImage(n.emblem,0,0,32,32,x-r,y-r,2*r,2*r);
+  const high=y-r<10;
+  c.drawImage(n.emblem,32,0,18,18,high?x+r-4:x-9,Math.max(0,high?y-10:y-r-16),18,18);
  }
  paintCrowdNumbers(c,w,h);
 }
@@ -437,18 +448,18 @@ const eliteFeedback=(()=>{
  function tile(id){
   intro();
   if(tiles.has(id))return tiles.get(id);
-  const [,glyph,color]=eliteMobs.types[id];
-  const icon=document.createElement('canvas');icon.width=34;icon.height=46;
+  const {glyph,color}=eliteMobs.types[id];
+  const icon=document.createElement('canvas');icon.width=50;icon.height=32;
   const c=icon.getContext('2d');
-  c.beginPath();c.arc(17,29,13,0,2*Math.PI);
+  c.beginPath();c.arc(16,16,14,0,2*Math.PI);
   c.lineWidth=4;c.strokeStyle='#251832';c.stroke();
   c.lineWidth=2;c.strokeStyle=color;c.stroke();
-  c.beginPath();c.arc(17,9,8,0,2*Math.PI);c.fillStyle='#241833';c.fill();c.stroke();
+  c.beginPath();c.arc(41,9,8,0,2*Math.PI);c.fillStyle='#241833';c.fill();c.stroke();
   c.fillStyle=color;c.font='bold 12px system-ui';c.textAlign='center';c.textBaseline='middle';
-  c.fillText(glyph,17,9);tiles.set(id,icon);return icon;
+  c.fillText(glyph,41,9);tiles.set(id,icon);return icon;
  }
  function badge(id){
-  const [name,glyph,color]=eliteMobs.types[id];
+  const {name,glyph,color}=eliteMobs.types[id];
   const b=document.createElement('b');
   b.className='eliteBadge';b.style.setProperty('--tint',color);b.textContent=glyph;
   b.title=name;b.setAttribute('aria-hidden','true');
@@ -457,7 +468,7 @@ const eliteFeedback=(()=>{
  function mount(el,e){
   const id=e.elite;
   if(!id)return;
-  const [name,,color,trait]=eliteMobs.types[id];
+  const {name,color,trait}=eliteMobs.types[id];
   el.classList.add('eliteMob','elite-'+id);
   el.style.setProperty('--tint',color);el.style.scale='.86';
   el.setAttribute('aria-label',name+' 변종 · '+trait);
@@ -478,7 +489,7 @@ const eliteFeedback=(()=>{
    clearTimeout(timeout);
    burst?.label.remove();
    const label=document.createElement('div');
-   label.className='eliteWin';label.setAttribute('role','status');
+   label.className='eliteWin';label.dataset.noCoinunit='';label.setAttribute('role','status');
    label.append(document.createElement('b'),document.createElement('small'));
    panel.append(label);
    burst={owner:s,time:s.time,label,count:0,gold:0,wallet:0,registered:0};
@@ -490,7 +501,7 @@ const eliteFeedback=(()=>{
   burst.count++;burst.gold+=battle*100;
   burst.wallet+=(shop?amount:0)+(first?10:0);
   if(first)burst.registered++;
-  label.style.setProperty('--tint',eliteMobs.types[e.elite][2]);
+  label.style.setProperty('--tint',eliteMobs.types[e.elite].color);
   label.firstChild.textContent='변종 격파!'+(burst.count>1?' ×'+burst.count:first?' 첫 등록':'');
   label.lastChild.textContent=[burst.gold?'전투 +'+burst.gold+'G':'',burst.wallet?'상점 +'+burst.wallet+'G':''].filter(Boolean).join(' · ');
   clearTimeout(timeout);
@@ -498,7 +509,7 @@ const eliteFeedback=(()=>{
  }
  function album(grid){
   grid.classList.add('eliteAlbum');
-  for(const [id,[name,,color,trait,counter,mult]] of Object.entries(eliteMobs.types)){
+  for(const [id,{name,color,trait,counter,mult}] of Object.entries(eliteMobs.types)){
    const row=document.createElement('section'),known=found(id);
    row.style.setProperty('--tint',color);
    const icon=document.createElement('div'),title=document.createElement('b');
