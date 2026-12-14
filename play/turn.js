@@ -137,6 +137,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   }
  }
  function enterPrep(s){
+  if(phase==='fight')cancelUnitDrag();
   phase='prep';
   if(!on())return;
   document.body.dataset.turn='prep';
@@ -205,7 +206,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(btn.disabled!==disabled)btn.disabled=disabled;
   label(btn,locked?'전투 시작':'바로 전투');
 
-  globalThis.boardFormation?.update(bar,s);
+  globalThis.boardFormation?.update(s);
   if(bar.hidden)bar.hidden=false;
   yieldTo();
  }

@@ -373,7 +373,7 @@
           if (r && r.sources) {
             const seen = seenGuardian.get(s) || new Set(); seenGuardian.set(s, seen);
             dispatchEvent(new CustomEvent('stdguardian', { detail: { id: r.id } }));
-            if (!window.summonCine?.eligible(u) && !seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { title: r.name, sub: '★'+u.grade+' 상위 요리몬 탄생', cls: 'guardian' }); }
+            if (!window.summonCine?.eligible(u) && !seen.has(r.id)) { seen.add(r.id); cutIn({ rn: '', r, u }, 6, false, { title: foodMonsterName(u.id,u.grade), sub: '★'+u.grade+' 상위 요리몬 탄생', cls: 'guardian' }); }
           }
         }
       } catch {}

@@ -91,7 +91,7 @@ def check(page, width, height):
     assert page.evaluate("!modal && $('overlay').hidden && player.merges===0")
     assert page.evaluate(MEASURE) == initial
     if width == 1280:
-        page.evaluate("()=>{player.cooks=1;render()}")
+        page.evaluate("()=>{player.cooks=1;player.board[10]=player.board[0];player.board[0]=null;render()}")
         page.wait_for_function("!document.querySelector('#turnStart').disabled")
         page.wait_for_timeout(300)
         before = page.evaluate('player.board.map(u=>u?.uid)')
@@ -111,6 +111,7 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.add_init_script("""window.stdTurnInTest=true;
+        localStorage.setItem("nyamnyam.play.wallet.v1",JSON.stringify({gold:1500,cash:300,formation:true}));
         localStorage.setItem('nyamnyam.play.stageUnlock.v1','7');
         localStorage.setItem('nyamnyam.play.tutorial.v1','done');
         localStorage.setItem('nyamnyam.play.helper.v1','off')""")

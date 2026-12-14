@@ -68,7 +68,7 @@
     collectionLab.state.cards[id]-=need.cards;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);
     window.stdWallet.gold-=need.gold;add(id,next);save();
     row.querySelector('.recipeCard').dataset.foil=next;row.classList.add('foilUpFx');setTimeout(()=>row.classList.remove('foilUpFx'),1200);
-    flash(next);window.rewardShow?.({parts:[foodMonsterName(id,1)],tier:3,summary:SHOW[next]+' · 공격 +'+BONUS[next]+'%',card:cardPresentation.faceFor(cardPresentation.recipeById(id),next)});
+    flash(next);window.rewardShow?.({parts:[cardUnitName(id)],tier:3,summary:SHOW[next]+' · 공격 +'+BONUS[next]+'%',card:cardPresentation.faceFor(cardPresentation.recipeById(id),next)});
     // 카드 수가 바뀌었으니 강화 화면을 새로 그린다(강화 가능 여부·진행 막대까지 맞추기)
     setTimeout(()=>{document.querySelector('#collectionLab[open] .labNav button[aria-pressed=true]')?.click()},650);
    }catch{}

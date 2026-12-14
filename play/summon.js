@@ -335,7 +335,7 @@ window.summonCine=(()=>{
   const get=q=>scene.querySelector(q),hero=get('.scHero'),world=get('.scWorld');
   get('small').textContent=kind==='jade'?'★'+grade:({void:'히든',star:'신화',fire:'영웅',gold:'전설'})[kind]+'   ·   ★'+grade;
   get('strong').textContent=foodMonsterName(id,grade);
-  get('.scTitle span').textContent=kind==='jade'?'':'“'+(lines[id]||extras[id]?.[1]||dish(id).name+'의 힘을 보여주지!')+'”';
+  get('.scTitle span').textContent=kind==='jade'?'':'“'+(lines[id]||extras[id]?.[1]||foodMonsterName(id,grade)+'의 힘을 보여주지!')+'”';
   const timers=[];
   let landingFade;
   function finish(landing=true){

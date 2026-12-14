@@ -46,6 +46,8 @@ def tomorrow(p):
 
 def claim(p):
     p.click(".attClaim")
+    if p.is_visible(".batchOK"):
+        p.click(".batchOK")
     p.wait_for_selector(".packOpening[open]")
     p.click(".packOpening .skip")
     p.wait_for_selector(".attResult")
@@ -89,6 +91,8 @@ def check(browser, width, height):
     p.locator(".rewardChoice").first.click()
     duplicate = "보유 중" in p.locator(".rewardChoice").first.inner_text()
     p.evaluate("document.querySelector('.attClaim').click();document.querySelector('.attClaim').click()")
+    assert p.locator(".batchConfirm").count()==1
+    p.click(".batchOK")
     p.click(".packOpening .advance")
     p.wait_for_selector(".packOpening.finalCard[data-grade=UR]")
     snap(p, "foil")
@@ -159,6 +163,7 @@ def check_interrupted_claim(browser):
     claim(p)
     assert stored(p)["att"]["n"] == 6
     other.click(".attClaim")
+    other.click(".batchOK")
     other.wait_for_function("document.querySelector('.attMessage').textContent.includes('새로고침')")
     assert other.evaluate("collectionLab.state.cards.steak") == 1
     p.reload()

@@ -80,7 +80,7 @@ for t in crowd fusion play_checks campaign wave_formation joker_viewport; do
 done
 
 # Exercise newly merged features without requiring optional branches.
-for t in test_attendance test_card_shop; do
+for t in test_attendance test_card_shop test_batch test_pass; do
   if [[ -f play/qa/$t.py ]]; then run "play/$t" python3 "play/qa/$t.py" "$URL"; fi
 done
 for t in board_geometry unit_identity high_recipes formation power_mode square_range; do

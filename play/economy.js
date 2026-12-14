@@ -10,8 +10,18 @@
  for(const k of ['gold','cash'])if(!Number.isSafeInteger(w[k])||w[k]<0)w[k]=0;
  if(window.BETA_UNLIMITED){w.gold=Math.max(w.gold,999999);w.cash=Math.max(w.cash,999999)}
  write(WK,w);
- const listeners=new Set(),changed=()=>{write(WK,w);for(const f of listeners)try{f()}catch{}};
+ const listeners=new Set(),notify=()=>{for(const f of listeners)try{f()}catch{}};
+ const changed=()=>{write(WK,w);notify()};
+ // The debit and permanent benefit must succeed together, even if storage is full.
+ const formationPrice=1500;
+ function purchaseFormation(){
+  if(w.formation===true||w.gold<formationPrice)return false;
+  const next={...w,gold:w.gold-formationPrice,formation:true};
+  try{localStorage.setItem(WK,JSON.stringify(next))}catch{return false}
+  Object.assign(w,next);notify();return true;
+ }
  const wallet={
+  formationPrice,purchaseFormation,get formation(){return w.formation===true},
   get gold(){return w.gold},set gold(v){w.gold=Math.max(0,Math.floor(+v||0));changed()},
   get cash(){return w.cash},set cash(v){w.cash=Math.max(0,Math.floor(+v||0));changed()},
   on(f){listeners.add(f)}

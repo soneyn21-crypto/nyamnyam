@@ -384,7 +384,7 @@ globalThis.motionBank=(()=>{
   w?.anim.cancel();windups.delete(i);
   const {c,type,combo}=choice;
   combo.index++;
-  const critical=contactByCell.get(cell)?.critical;
+  const contact=contactByCell.get(cell),critical=contact?.critical;
   contactByCell.delete(cell);
   const lite=simple(),hold=impactPrefs.hold?(critical?110:Math.min(65,impactMix.hitstop)):0;
   const tail=c.keys.slice(c.hitFrame),ms=Math.min(310,(dish(id).profile?.interval??.7)*510,1000*(tail.length-1)/c.fps)/speed;
@@ -396,31 +396,59 @@ globalThis.motionBank=(()=>{
   });
   if(hold)frames.unshift({...frames[0],offset:0});
   const anim=sprite.animate(frames,{duration});
-  if(!lite&&enhancedFeedback())weaponFx(sprite,choice,dx,dy,anim,duration);
+  if(enhancedFeedback()&&(!lite||melee.has(combo.fx.kind))){
+   weaponFx(sprite,choice,dx,dy,anim,duration,lite);
+   if(contact)contact.swept=true;
+  }
   return anim;
  }
  // Local +X always points at the target. The aperture starts at the rim
  // of the body and only exposes the outward half of the sweep.
- function weaponFx(sprite,{type,c,i,combo},dx,dy,anim,duration){
-  props(sprite,{type,i,combo},dx,dy,anim,c.keys.slice(c.hitFrame),duration,false);
+ const melee=new Set(['sword','twin','spear','blunt']);
+ // Pose sheets, registered clips and crowded turns can own the body independently.
+ // Reuse the same forward aperture even when no Quaternius body is mounted.
+ function contactTrail(cell,p,dx,dy){
+  if(!visible||!enhancedFeedback()||p.swept)return;
+  const fx=unitFx.profile(p.id,p.grade);
+  if(!melee.has(fx.kind))return;
+  const sprite=cell.querySelector('.food .piece');
+  if(!sprite)return;
+  const duration=Math.max(130,235/speed);
+  const choice=select(sprite,p.id,p.grade);
+  if(!choice)return;
+  choice.combo.index++;
+  weaponFx(sprite,choice,dx,dy,null,duration,true);
+  p.swept=true;
+ }
+ function weaponFx(sprite,{type,c,i,combo},dx,dy,anim,duration,lite){
+  if(!lite)props(sprite,{type,i,combo},dx,dy,anim,c.keys.slice(c.hitFrame),duration,false);
   const layer=document.createElement('span'),angle=Math.atan2(dy,dx);
   const box=sprite.getBoundingClientRect(),host=sprite.parentElement.getBoundingClientRect();
   const size=Math.max(box.width,box.height)||42;
   const left=box.left+box.width/2-host.left,top=box.top+box.height/2-host.top;
   layer.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+left+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;translate:-50% -50%;transform:rotate('+angle+'rad)';
   sprite.after(layer);
+  if(!lite){
   const ghost=sprite.cloneNode(false);
   ghost.className='';ghost.removeAttribute('data-evo-species');
   ghost.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;opacity:.22;transform:rotate('+(-angle)+'rad) scaleX('+(dx<0?-1:1)+')';
   layer.append(ghost);
   ghost.animate([{transform:'translateX(-9%) rotate('+(-angle)+'rad)'},{transform:'translateX(-25%) rotate('+(-angle)+'rad) scale(0)'}],{duration,fill:'forwards'});
+  }
   const mask=document.createElement('span');
   mask.dataset.sweep=type;
   mask.style.cssText='position:absolute;left:100%;top:-4%;width:54%;height:108%;overflow:hidden;clip-path:ellipse(100% 50% at 0 50%)';
   layer.append(mask);
-  const tail=c.keys.slice(c.releaseFrame),line=type==='spear'||type==='sword'&&i===2;
+  if(!anim)anim=layer.animate([{scale:1},{scale:.98}],{duration});
+  const keys=c.keys.slice(c.releaseFrame);
+  const tail=lite?[keys[0],keys[keys.length>>1],keys.at(-1)]:keys,line=type==='spear'||type==='sword'&&i===2;
   const fx=combo.fx,color=fx.edge;
-  if(fx.kind!==type||type==='blunt'){
+  if(type==='blunt'&&fx.kind===type){
+   const shock=document.createElement('span');
+   shock.style.cssText='position:absolute;inset:8% 9%;border-radius:50%;border-right:7px double white;background:radial-gradient(ellipse at left,transparent 42%,'+color+' 54%,#fff 58%,transparent 67%);transform-origin:left center';
+   mask.append(shock);
+   shock.animate([{transform:'scale(.4,.8)'},{offset:.32,transform:'scale(1)'},{transform:'scale(1.12,.04)'}],{duration,fill:'both'});
+  }else if(fx.kind!==type){
    const art=document.createElement('span');
    art.style.cssText='position:absolute;inset:12% 2%;transform-origin:0 50%';
    unitFx.tint(art,fx,'art/fx/'+fx.art+'.webp');mask.append(art);
@@ -431,21 +459,23 @@ globalThis.motionBank=(()=>{
    const css=type==='magic'?'border:3px double '+color+';background:repeating-conic-gradient(#fff7 0deg 4deg,transparent 4deg 30deg),radial-gradient(transparent 45%,'+color+' 46% 49%,transparent 50%)':
     type==='bow'?'background:radial-gradient(white 15%,#ffe891 40%,#fc8212 70%);clip-path:polygon(0 48%,35% 39%,25% 4%,55% 37%,100% 50%,55% 60%,25% 96%,35% 60%)':
     line?'background:linear-gradient(90deg,transparent,white 55%,'+color+');clip-path:polygon(0 47%,65% 44%,100% 50%,65% 56%,0 53%)':
-    'border-right:4px solid white;box-shadow:inset -3px 0 3px '+color+',3px 0 3px '+color;
+    'border-right:4px solid white;background:radial-gradient(ellipse at 28% 50%,transparent 48%,'+color+' 55%,#fff 60%,transparent 66%)';
    el.style.cssText='position:absolute;inset:5% 6%;border-radius:50%;'+css;
+   if(type==='twin')el.style.inset='16% 9%';
+   if(type==='spear')el.style.clipPath='polygon(0 46%,63% 46%,51% 36%,100% 50%,51% 64%,63% 54%,0 54%)';
    mask.append(el);
    el.animate(tail.map((k,n)=>{
     const t=n/(tail.length-1),arm=k[5]*direction;
-    const path=type==='blunt'?'scale(1,'+(.55+.4*t)+')':
+    const path=type==='twin'?'rotate('+(direction*43+arm*.18)+'deg) translateX(-13%)':
      type==='magic'?'scale(.94,.82) rotate('+arm+'deg)':
      line?'scaleX(1.2)':type==='bow'?'rotate('+arm*.14+'deg) scale(1,.66)':
      'rotate('+(direction*(i===2?38:24)+arm*.35)+'deg) translateX(-12%)';
     return {transform:path+' scale('+(1-t*t)+')'};
    }),{duration,delay:j&&i!==2?duration*.16:0,fill:'both'});
   }
-  if(type==='blunt'&&impactPrefs.camera)$('field').animate(tail.map(k=>({transform:'translateY('+k[3]*23+'px)'})),{duration});
+  if(!lite&&type==='blunt'&&impactPrefs.camera)$('field').animate(tail.map(k=>({transform:'translateY('+k[3]*23+'px)'})),{duration});
   anim.addEventListener('finish',()=>layer.remove());
   anim.addEventListener('cancel',()=>layer.remove());
  }
- return {ready,get,clear,sync,summon,curves,curvesReady,attack,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
+ return {ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
 })();

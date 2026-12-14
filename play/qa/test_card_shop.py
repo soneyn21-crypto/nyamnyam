@@ -18,10 +18,11 @@ def check(browser, width, height):
     page.goto(sys.argv[1])
     page.wait_for_selector("#boot", state="detached")
     page.click("#guest")
-    page.click("#collectionOpen")
+    page.click("#shopOpen")
+    page.click(".stdTabs [data-section=draw]")
     page.wait_for_selector('.booster[data-key=me] img')
     assert page.locator(".booster .packHero").count() == 3
-    assert page.locator(".labNav button").all_inner_texts() == ["뽑기", "강화", "도감", "기록"]
+    assert page.is_visible("#store[open] .stdTabs [data-section=draw][aria-pressed=true]")
     assert page.evaluate("""()=> {
       const packs=[...document.querySelectorAll('.packSlot')];
       return packs.length===4 && new Set(packs.map(n=>n.offsetTop)).size===1 &&
@@ -54,6 +55,7 @@ def check(browser, width, height):
     assert page.locator(".resultTiles .recipeCard").count() == 10
     assert page.locator(".resultTiles u").count() > 0
     page.evaluate("collectionLab.list.slice(0,15).forEach(r=>collectionLab.state.cards[r.id]=4)")
+    page.get_by_role("button",name="뽑기 종류 변경",exact=True).click()
     page.locator(".labNav button").nth(1).click()
     assert page.locator(".cwPill").count() == 2
     assert page.locator(".cardTiles article").nth(9).evaluate("e=>e.getBoundingClientRect().bottom<=innerHeight")

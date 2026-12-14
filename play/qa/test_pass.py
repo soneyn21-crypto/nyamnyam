@@ -14,6 +14,7 @@ with sync_playwright() as pw:
     p.evaluate("['play','win','hand','draw'].forEach(k=>stdDaily.bump(k,5))")
     p.click('#dailyMission')
     p.click('.msAll')
+    p.click('.batchOK')
     p.click('.rewardShow')
     p.evaluate("document.querySelector('.stdDaily').close()")
     p.evaluate('collectionLab.whenSaved()')
