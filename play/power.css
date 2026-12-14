@@ -4,10 +4,10 @@
   filter:none!important;backdrop-filter:none!important;box-shadow:none!important;
   text-shadow:none!important;transition:none!important;
  }
- html.lowPower body #field :is(.aura-tip,.food,.piece,.cell,.enemy,.jzDanger,.stageTerrain){
+ html.lowPower body #field :is(.aura-tip,.cell,.jzDanger,.stageTerrain){
   animation:none!important;
  }
- html.lowPower body #field :is(.evoTrail,.hitTrail,.particle),html.lowPower body #field .aura-tip::after{display:none!important}
+ /* 12/14 13:00 대표: 칼 휘두름 궤적·공격 모션은 절전 모드에서도 유지 */html.lowPower body #field .particle:nth-child(2n),html.lowPower body #field .aura-tip::after{display:none!important}
  html.battleSleeping body :is(#field,#rivalField,#grid,#enemies,.kitchen) *{animation-play-state:paused!important}
  html body #settingsSheet #powerMode{grid-column:1/-1;min-height:42px;white-space:nowrap}
 }

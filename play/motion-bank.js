@@ -183,7 +183,7 @@ globalThis.motionBank=(()=>{
  new ResizeObserver(invalidate).observe(document.getElementById('grid'));
  addEventListener('resize',invalidate);
  function sync(s,pending,motion,betweenPaints=false){
-  if(!motion||globalThis.stdPower?.low&&s.enemies.length>=24||speed===3&&s.enemies.length>=180){
+  if(!motion||globalThis.stdPower?.low&&s.enemies.length>=80||speed===3&&s.enemies.length>=180){
    if(owners.size||effects.size||windups.size)clear();
    return;
   }

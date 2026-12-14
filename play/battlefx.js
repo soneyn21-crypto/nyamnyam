@@ -101,7 +101,7 @@
  let layer=null,W=1,H=1,live=0;const stat={shots:0,skills:{}};
  const last=new WeakMap(),armed=new WeakMap(),skillAt=new WeakMap(),tagAt=new WeakMap();
  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
- const ok=s=>!(globalThis.stdPower?.low&&s?.enemies.length>=24)&&!(globalThis.stdTurn?.on()&&stdTurn.phase==='prep')&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
+ const ok=s=>!(globalThis.stdPower?.low&&s?.enemies.length>=80)&&!(globalThis.stdTurn?.on()&&stdTurn.phase==='prep')&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
  // Avoid a forced layout between each impact and the next projectile.
  let observed;
  const bounds=new ResizeObserver(([entry])=>{
