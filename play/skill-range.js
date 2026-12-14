@@ -49,8 +49,9 @@
    weapon==='frost'||r.role==='감속'?'zone':
    weapon==='claw'||weapon==='sword'?'fan':
    weapon==='dart'||weapon==='magic'?'strike':'ring');
-  const [label,reach,cooldown]=types[kind];
-  variants[slot]=Object.freeze({kind,label,reach,cooldown,element});
+  const cast=globalThis.nyamUnits?.byId[r.id]?.casts[+(grade>=6)]||{kind,element};
+  const [label,reach,cooldown]=types[cast.kind];
+  variants[slot]=Object.freeze({...cast,label,reach,cooldown});
   cache.set(r,variants);
   return variants[slot];
  }

@@ -20,6 +20,7 @@
  }
  const result=[];
  for(const r of dishIndex.values()){
+  if(globalThis.foodArtPending?.(r.id))continue;
   const raw=r.id.startsWith('raw'),p=r.profile;
   const rarity=raw?'재료'+VALUE[r.need[0]]:recipeRarity(r)||'일반';
   const u=makeUnit(r,3,0);

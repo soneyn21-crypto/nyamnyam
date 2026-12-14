@@ -22,8 +22,8 @@
   {id:'hand',name:'풀하우스 이상 족보 3번 만들기',need:3,t:15},
   {id:'guardian',name:'★5 이상 요리몬 1마리 만들기',need:1,m:10},
   {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:10},
-  {id:'feast',name:'폭식 대작전 1판 하기',need:1,m:10}
- ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 폭식대작전 보관 → 미션에서 제외
+  {id:'feast',name:'간식 원정 1판 하기',need:1,m:10}
+ ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 간식 원정 보관 → 미션에서 제외
  const ALL_CLEAR={t:50,m:20,label:'모든 미션 완료 보너스'};
  const WEEKLY=[
   {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:80},
@@ -360,7 +360,7 @@
   const cards={...st.attendance?.cards},old=cards[id];
   cards[id]={grade:Math.max(form,old?.grade||1),foil:foil.order.indexOf(old?.foil)>foil.order.indexOf(grade)?old.foil:grade};
   const last=today();
-  const legends=reward.choose?collectionLab.list.filter(r=>r.highGrade===8):[];
+  const legends=reward.choose?collectionLab.list.filter(r=>r.id!==id&&nyamUnits.grade(r)===8&&nyamUnits.permanent(nyamUnits.byId[r.id])):[];
   const bonus=legends.length?legends[Math.floor(Math.random()*legends.length)].id:null;
   if(bonus)cards[bonus]={grade:8,foil:cards[bonus]?.foil||'N'};
   const ok=await collectionLab.claimAttendance({n:n+1,last,cards},id,copies,reward.t||0,reward.m||0,bonus);

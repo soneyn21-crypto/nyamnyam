@@ -1,0 +1,8 @@
+{
+ "packId":"2026-12-winter","name":"눈꽃 밥상","start":"2026-12-01T00:00:00+09:00","end":"2027-01-01T00:00:00+09:00",
+ "cost":12,"permanent":true,"notice":"겨울 별미를 만나요","rateUp":{"snowRice":2},
+ "units":[
+  {"id":"snowRice","name":"눈꽃 버터 솥밥","names":["설미동자","서리솥 무사","설원 백미대장"],"grade":4,"active":true,"need":[0,31],"role":"감속","power":28,"motion":"frost I","art":{"foodEvolutionHQ07":"evo-hq-r07-riceBowl.webp"},"skill":"slow","casts":[{"kind":"cross","element":"ice","effect":"holy"},{"kind":"fan","element":"ice","effect":"holy"}]},
+  {"id":"snowCarrot","name":"겨울 당근버터 구이","names":["설산알뿌리","당근 설궁수","백은 설원사수"],"grade":4,"active":true,"need":[3,31],"role":"속사","power":26,"motion":"bow W","art":{"foodEvolutionHQ07":"evo-hq-r07-roastCarrot.webp"},"skill":"pierce","casts":[{"kind":"cross","element":"holy","effect":"ice"},{"kind":"line","element":"holy","effect":"ice"}]}
+ ]
+}

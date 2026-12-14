@@ -1,0 +1,21 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "oneOf":[
+  {"type":"object","required":["ingredients","units"],"properties":{"units":{"type":"array","items":{"$ref":"#/$defs/unit"}},"ingredients":{"type":"array","items":{"type":"string"}}}},
+  {"type":"object","required":["packId","name","notice","start","end","rateUp","permanent","cost","units"],"properties":{
+   "packId":{"pattern":"^[0-9]{4}-[0-9]{2}-[a-z0-9-]+$"},"start":{"type":"string","format":"date-time"},"end":{"type":"string","format":"date-time"},
+   "cost":{"enum":[5,12]},"permanent":{"type":"boolean"},"rateUp":{"type":"object","additionalProperties":{"type":"number","minimum":1,"maximum":100}},
+   "units":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/unit"}}
+  }}
+ ],
+ "$defs":{
+  "element":{"enum":["fire","ice","holy","water","nature","earth","magic"]},
+  "cast":{"type":"object","required":["kind","element","effect"],"properties":{"kind":{"enum":["strike","ring","line","fan","cross","blast","zone","world"]},"element":{"$ref":"#/$defs/element"},"effect":{"$ref":"#/$defs/element"}}},
+  "unit":{"type":"object","required":["id","name","names","active","grade","role","need","art","motion","casts","power"],"properties":{
+   "id":{"type":"string","pattern":"^[a-zA-Z][a-zA-Z0-9]*$"},"name":{"type":"string"},"names":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"string"}},
+   "grade":{"type":"integer","minimum":1,"maximum":8},"pool":{"enum":["me","mom","dad","visit"]},"active":{"type":"boolean"},"power":{"type":"number","exclusiveMinimum":0},
+   "need":{"type":"array","minItems":1,"maxItems":5,"items":{"type":"integer","minimum":0}},"role":{"enum":["광역","감속","지원","속사","방깎","보스","화력","경제"]},
+   "art":{"type":"object"},"motion":{"type":"string"},"skill":{"type":"string"},"casts":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/cast"}}
+  }}
+ }
+}

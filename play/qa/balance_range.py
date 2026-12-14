@@ -102,6 +102,7 @@ def audit(url,lab):
           const s=player=state(1214);s.chef=null;s.time=10;
           const rows=[];
           for(const r of dishIndex.values())for(let g=1;g<=9;g++){
+            if(globalThis.foodArtPending?.(r.id))continue;
             const u=makeUnit(r,g,0);u.collectionBoost=1;
             rows.push([r.id,g,unitRange(u),attackPower(u),unitInterval(r,s,u),skillRange.describe(r,g).kind]);
           }

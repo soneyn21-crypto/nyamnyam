@@ -1229,3 +1229,9 @@ body #collectionLab .eliteAlbum .eliteTotal p{grid-column:1}
  html body #collectionLab:modal[data-screen=shop] .collectionHead{background:#314b40!important}
  #dialog .resultMissionNote{position:static;color:#314b40;text-align:center;font:14px/1.25 Kitchen,sans-serif}
 }
+#collectionLab .packShelf.eventShelf{
+ grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max(155px,24%);
+ overflow-x:auto;scroll-snap-type:x proximity
+}
+#collectionLab .eventShelf .packSlot{scroll-snap-align:start}
+#collectionLab .albumGrade{display:block;color:var(--gold);text-align:center;font-size:12px;white-space:nowrap}
