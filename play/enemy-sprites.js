@@ -59,7 +59,7 @@ const gaitTransforms=new WeakMap();
 function gaitFrame(n,art,reduced){
  const clips=globalThis.motionBank?.curves[n.gait];
  if(reduced||!clips){if(n.walk!=null){art.style.transform='';n.walk=null}return}
- const clip=clips[n.variant],lite=globalThis.stdCombatPerf?.low||navigator.hardwareConcurrency<=2||crowdSize>0;
+ const clip=clips[n.variant],lite=(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80)||navigator.hardwareConcurrency<=2||crowdSize>0;
  const frame=Math.floor(n.phase*.25*(clip.frames-1)/(lite?3:1))*(lite?3:1);
  if(n.walk===frame)return;
  n.walk=frame;

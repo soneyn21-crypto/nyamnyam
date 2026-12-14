@@ -94,7 +94,7 @@
   b.start=now+hold;b.ms=boss?620:320;b.end=b.start+b.ms;b.flash=impactPrefs.flash;
   const dir=Math.floor(e.d%1*4);
   b.flip=mobNodes.get(e)?.facing??((dir<2)===(slide||boss));
-  if(!globalThis.stdCombatPerf?.low)scatter(b,dense);
+  if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80))scatter(b,dense);
  }
  function kills(s,dead){
   if(s!==player||!playing||document.hidden||globalThis.motionBank?.visible===false)return;
@@ -118,7 +118,7 @@
   if(boss){
    slowUntil=now+300;
    launch(s,boss,now,hold,dense);
-   if(!globalThis.stdCombatPerf?.low&&impactPrefs.camera)$('field').animate([0,-5,4,-3,2,-1,0].map(x=>({transform:'translate('+x+'px,'+(-x*.55)+'px)'})),290);
+   if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80)&&impactPrefs.camera)$('field').animate([0,-5,4,-3,2,-1,0].map(x=>({transform:'translate('+x+'px,'+(-x*.55)+'px)'})),290);
   }
   let remaining=globalThis.stdCombatPerf?.low?8:bodies.length;
   for(const e of dead)if(e!==boss){
@@ -128,7 +128,7 @@
   if(!raf)raf=requestAnimationFrame(paint);
  }
  function shake(now){
-  if(!globalThis.stdCombatPerf?.low&&impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
+  if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80)&&impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
    lastShake=now;
    // Shake the lane alone in dense mode. Moving the whole board forces
    // expensive compositing of every card, control and translucent overlay.
