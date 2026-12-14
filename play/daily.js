@@ -13,7 +13,7 @@
   {id:'play',name:'전투 1판 하기',need:1,t:10},
   {id:'win',name:'전투 1판 승리하기',need:1,t:20},
   {id:'hand',name:'풀하우스 이상 족보 3번 만들기',need:3,t:15},
-  {id:'guardian',name:'신수 1번 소환하기',need:1,m:10},
+  {id:'guardian',name:'★5 이상 요리몬 1마리 만들기',need:1,m:10},
   {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:10},
   {id:'feast',name:'폭식 대작전 1판 하기',need:1,m:10}
  ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 폭식대작전 보관 → 미션에서 제외
@@ -21,13 +21,13 @@
  const WEEKLY=[
   {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:80},
   {id:'w_hand',name:'이번 주 풀하우스 이상 20번',need:20,t:60},
-  {id:'w_guardian',name:'이번 주 신수 5번 소환',need:5,m:40},
+  {id:'w_guardian',name:'이번 주 ★6 이상 요리몬 3마리',need:3,m:40},
   {id:'w_daily',name:'일일 미션 보너스 5일 받기',need:5,t:100,m:40}
  ];
  const ACH=[
   {id:'a_recipe',name:'레시피 탐험가',stat:'recipes',tiers:[5,25,80,150],r:[{t:10},{t:20},{t:40},{t:80}]},
   {id:'a_win',name:'승리의 맛',stat:'win',tiers:[1,10,50,200],r:[{t:20},{t:60},{t:150},{t:400}]},
-  {id:'a_guardian',name:'수호신 소환사',stat:'guardian',tiers:[1,10,50],r:[{m:20},{m:60},{m:150}]},
+  {id:'a_guardian',name:'상위 요리몬 조련사',stat:'guardian',tiers:[1,10,50],r:[{m:20},{m:60},{m:150}]},
   {id:'a_star',name:'완벽한 방어',stat:'star3',tiers:[1,5,10],r:[{t:30},{t:80},{t:200}]},
   {id:'a_draw',name:'요리몬 수집가',stat:'draw',tiers:[10,100,500],r:[{m:20},{m:80},{m:200}]},
   {id:'a_feast',name:'폭식 대장',stat:'feast',tiers:[1,10,30],r:[{t:20},{t:60},{t:150}]}
@@ -146,7 +146,13 @@
  addEventListener('stdmatchend',e=>{bump('play');if(e.detail?.status==='won'){bump('win');wbump('w_win');stat('win')}});
  addEventListener('stdstars',e=>{if(e.detail?.n===3)stat('star3')});
  addEventListener('stdcook',e=>{if((e.detail?.level||0)>=4){bump('hand');wbump('w_hand')}});
- addEventListener('stdguardian',()=>{bump('guardian');wbump('w_guardian');stat('guardian')});
+ // 12/14 대표 '수호신 개념 빼고 몇 등급 이상 유닛 생성하기로': 보드에 새로 생긴 ★5+/★6+ 요리몬을 셈(합성·소환 모두)
+ {const seen=new WeakSet();let primed=null;
+  const scan=()=>{try{if(typeof player==='undefined'||!player||!Array.isArray(player.board))return;if(typeof tutorialActive!=='undefined'&&tutorialActive)return;
+   const fresh=primed!==player;primed=player;
+   for(const u of player.board){if(!u||typeof u!=='object'||seen.has(u))continue;seen.add(u);if(fresh)continue;const g=+u.grade||0;
+    if(g>=5){bump('guardian');stat('guardian')}if(g>=6)wbump('w_guardian')}}catch{}};
+  setInterval(scan,700)}
  const hookDraw=()=>{try{if(typeof collectionLab==='undefined'||collectionLab.__stdDaily||collectionLab.drawMany.stdDaily)return;collectionLab.__stdDaily=true;const base=collectionLab.drawMany;collectionLab.drawMany=function(...a){const r=base.apply(this,a);if(r&&r.length){bump('draw');stat('draw',r.length)}return r};collectionLab.drawMany.stdDaily=true}catch{}};
  const feastEnd=document.getElementById('fsEnd');
  if(feastEnd)new MutationObserver(()=>{if(!feastEnd.hidden){bump('feast');stat('feast')}}).observe(feastEnd,{attributes:true,attributeFilter:['hidden']});
