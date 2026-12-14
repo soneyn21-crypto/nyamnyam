@@ -32,15 +32,9 @@ with sync_playwright() as pw:
     drag(0,3)
     assert p.evaluate("!player.board[0]&&player.board[3]?.id==='eggRice'")
     drag(3,2)
-    assert '등급이 달라요' in p.inner_text('#dialog')
-    p.locator('#dialog .options button').first.click()
-    drag(3,1)
-    assert '특수 합성' in p.inner_text('#dialog')
-    p.locator('#dialog .options button').last.click()
-    assert p.evaluate("player.board[3]?.id==='eggRice'&&player.board[1]?.id==='raw19'")
-    drag(3,1)
-    p.locator('#dialog .options button').first.click()
-    assert p.evaluate("!player.board[3]&&player.board[1]?.id==='eggKimchiRice'")
+    assert p.evaluate("!modal&&player.board[2]?.id==='eggRice'&&player.board[3]?.id==='omelet'")
+    drag(2,1)
+    assert p.evaluate("!modal&&player.board[1]?.id==='eggRice'&&player.board[2]?.id==='raw19'&&!player.merges")
     p.evaluate("""()=>{
       for(const id of ['raw30','raw71','raw72','raw73','ex45']){
        selected=2;player.board[2]=makeUnit(dish(id),3,0);$('inspect').onclick();
@@ -55,4 +49,4 @@ with sync_playwright() as pw:
       const names=[...document.querySelectorAll('.realmCard span')];
       if(names.length!==10||names.some(n=>n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1))throw Error('region names '+JSON.stringify(names.map(n=>[n.textContent,n.scrollWidth,n.clientWidth,n.scrollHeight,n.clientHeight])));
     }""")
-    print('PASS rank, archived menu, drag, special, profiles, map')
+    print('PASS rank, archived menu, swap, special preview, profiles, map')

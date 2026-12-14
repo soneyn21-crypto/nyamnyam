@@ -15,7 +15,7 @@ SETUP = """async()=>{
  for(const d of [.84,.565,.4,.92,.17,.325]){
   spawn(s,'normal');const e=s.enemies.at(-1);e.d=d;e.hp=e.max=1000000;
  }
- render();await motionBank.curvesReady;
+ s.cooks=ids.length;stdTurn.start();render();await motionBank.curvesReady;
  window.box=el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,h:r.height}};
  window.indices=[6,7,8,11,12,13];
 }"""

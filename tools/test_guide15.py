@@ -89,7 +89,6 @@ def check(browser, url, w, h, drag, first, second, expected):
     marked = '#grid [data-practice-target]'
     assert p.locator(marked).count() == 1
     uid = p.evaluate("player.board[grids.indexOf(document.querySelector('#grid [data-practice-target]'))].uid")
-    source = p.locator(marked).bounding_box()
     advance(11, marked)
     assert p.evaluate("""() => {
         const u=player.board[selected], target=grids.indexOf(document.querySelector('#grid [data-practice-target]'));
@@ -98,11 +97,10 @@ def check(browser, url, w, h, drag, first, second, expected):
     }""")
     target = p.evaluate("grids.indexOf(document.querySelector('#grid [data-practice-target]'))")
     if drag:
-        dest = p.locator(marked).bounding_box()
-        p.mouse.move(source['x']+source['width']/2, source['y']+source['height']/2)
-        p.mouse.down()
-        p.mouse.move(dest['x']+dest['width']/2, dest['y']+dest['height']/2, steps=5)
-        p.mouse.up()
+        # The target moves on selection. Resolve the selected cell after that
+        # layout pass and let Chromium check that both cells receive input.
+        source = p.locator('#grid .cell').nth(p.evaluate('selected'))
+        source.drag_to(p.locator(marked))
     else:
         advance(11, marked)
     assert p.evaluate('i=>player.board[i]?.uid', target) == uid
