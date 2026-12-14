@@ -156,7 +156,7 @@ function aimFood(s,i,u,ticks){
   if(e.hp<=0)continue;
   const d=e.d+ticks*.1*E[e.type].speed*(s.time+.1<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);
   const [x,y]=pos(d);
-  if((x-cx)**2+(y-cy)**2>r2)continue;
+  if(cellDistanceSq(x-cx,y-cy)>r2)continue;
   const boss=bossFirst&&e.type==='boss';
   if(!best||(boss!==best.boss?boss:d>best.d))best={enemy:e,boss,d,x,y};
  }

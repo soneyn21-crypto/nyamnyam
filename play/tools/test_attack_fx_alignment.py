@@ -11,14 +11,16 @@ SETUP = """async()=>{
  playing=false;speed=1;modal=paused=ended=false;
  const s=player;s.hand=[1,2,3,4,5];s.enemies=[];s.stageNo=5;s.levelNo=7;s.board.fill(null);s.nextSpawn=Infinity;
  const ids=['onionRoast','ramen','steak','pantry24','caviarCanape','pudding'];
- for(const [j,id] of ids.entries())s.board[[6,7,8,11,12,13][j]]=makeUnit(dish(id),4,0);
- s.cooks=1;stdTurn.start();
- for(const d of [.84,.565,.4,.92,.17,.325]){
+ window.indices=[0,2,4,N-5,N-3,N-1];
+ for(const [j,id] of ids.entries())s.board[indices[j]]=makeUnit(dish(id),4,0);
+ for(const i of indices){
+  const [x,y]=unitCenter(i);
+  const d=y<50?(x-8)/336:.5+(92-x)/336;
   spawn(s,'normal');const e=s.enemies.at(-1);e.d=d;e.hp=e.max=1000000;
  }
  s.cooks=ids.length;stdTurn.start();render();await motionBank.curvesReady;
  window.box=el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,h:r.height}};
- window.indices=[6,7,8,11,12,13];
+
 }"""
 
 CHECK = """async()=>{
@@ -98,7 +100,7 @@ CHECK = """async()=>{
 
 CAPTURE = """async mode=>{
  const s=player;playing=true;paused=false;
- const i=8,u=s.board[i],e=s.enemies[2];
+ const i=indices[2],u=s.board[i],e=s.enemies[2];
  if(mode==='boss'){e.type='boss';s.enemies.splice(2,1);syncEnemies(s.enemies);s.enemies.push(e);e.hp=e.max*.68;syncEnemies(s.enemies);paintEnemyMotion(s,1)}
  if(mode==='before'||mode==='after'){
   for(const [j,k] of indices.entries()){
@@ -127,7 +129,10 @@ CAPTURE = """async mode=>{
 def open_page(browser, url):
     p=browser.new_page(viewport={'width':915,'height':412})
     p.on('pageerror',lambda e:errors.append(str(e)))
-    p.add_init_script("""window.stdTurnInTest=window.stdBattleFxInTest=true;
+    p.add_init_script("""Object.defineProperty(navigator,'hardwareConcurrency',{value:8});
+      Object.defineProperty(navigator,'deviceMemory',{value:8});
+      localStorage.setItem('nyamnyam.play.power.v1','normal');
+      window.stdTurnInTest=window.stdBattleFxInTest=true;
       const raf=requestAnimationFrame;window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
       for(const [k,v] of Object.entries({tutorial:'done',helper:'off',autoMerge:'off'}))
         localStorage.setItem('nyamnyam.play.'+k+'.v1',v);""")

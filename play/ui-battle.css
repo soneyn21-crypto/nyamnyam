@@ -706,3 +706,27 @@ html body #dialog .unitIngredients > span { white-space:nowrap!important; flex:n
   }
  }
 }
+
+@layer nyamScreen {
+ html body .wrap .layout .panel #field #contextGuide:not([hidden]),
+ html body .wrap .layout #contextGuide:not([hidden]){
+  left:4%!important;right:4%!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;line-height:1.1!important;font-size:clamp(10px,2.7dvh,12px)!important;
+  padding:2px 5px!important;pointer-events:none;z-index:3!important
+ }
+ html body .turnBar:not([hidden]){gap:4px!important;padding:2px 4px 2px 8px!important}
+ html body .turnBar button{white-space:nowrap!important;min-height:40px!important;padding-inline:10px!important}
+ html body .turnBar #autoArrange{
+  order:1;background:var(--ui-face-jade)!important;color:white!important;text-shadow:none!important;
+  animation:none!important;min-width:80px!important;font-size:14px!important
+ }
+ html body .turnBar #autoArrange::before{display:none!important}
+ html body .turnBar button:first-of-type{order:2}
+ @media(max-width:700px){
+  html body .turnBar b{font-size:12px!important}
+  html body .turnBar small{font-size:10px!important;white-space:nowrap}
+  html body .turnBar button{font-size:13px!important;padding-inline:6px!important;gap:2px!important}
+  html body .turnBar button::before{display:none!important}
+  html body .turnBar #autoArrange{min-width:67px!important;font-size:12px!important}
+ }
+}

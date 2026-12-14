@@ -146,7 +146,7 @@
   window.stdUnitChips = (r, u) => {
     try {
       const chips = [ROLE_CHIP[r.role] || r.role];
-      try { chips.push(rangeClass(u)); } catch {}
+      try { chips.push('⌖ '+rangeClass(u)); } catch {}
       try { const t = unitInterval(r, player, u); chips.push(t <= .55 ? '공격 매우 빠름' : t <= .75 ? '공격 빠름' : t >= 1.05 ? '공격 느림' : '공격 보통'); } catch {}
       const path = [];
       if(u.grade<9)path.push('같은 ★' + u.grade + ' 두 마리 → <b>★' + (u.grade + 1) + '</b>');
@@ -154,7 +154,7 @@
         const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id));
         if (gs.length && !window.stdTurn?.locked(player,7)) path.push('합성 대상 · ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
       } catch {}
-      const values = [attackPower(u).toFixed(1), unitRange(u), unitInterval(r,player,u).toFixed(2)+'초'];
+      const values = [attackPower(u).toFixed(1), unitRange(u)+'칸', unitInterval(r,player,u).toFixed(2)+'초'];
       const names = ['공격력','사거리','공격 간격'];
       return '<div class="unitStats">'+chips.map((chip,i)=>
         '<div><span>'+chip+'</span><small>'+names[i]+'</small><b>'+values[i]+'</b></div>').join('')+'</div>'+
