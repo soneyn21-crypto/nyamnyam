@@ -61,3 +61,10 @@
 
 - `play/assets.js`가 `../s/<이름>.mp3`(coin·summon_open 포함, 출처 미확인 예전 팩)를 부르는 순간 `play/audio/cc0/`의 CC0 파일로 바꿔 튼다. 파일별 출처는 `play/CREDITS-audio.md`.
 - 따라서 위 "기존 의존 파일" 두 개도 실제로는 CC0 파일(coinrpg.mp3·packopen.mp3)이 재생된다. 기기별로 `sound-pick.html`에서 '원래 소리'를 고른 경우에만 예전 파일이 나온다.
+
+## s/bgm2 (2026-12-15, Pixabay Content License — 상업적 사용 가능, 출처 표기 불필요, 유튜브 Content ID 등록곡 제외)
+lobby_1 Bouncy Plant Parade · lobby_2 Chiptune Garden Fight · lobby_3 Button Jingle(AI) · lobby_4 Magical Burger Town(AI)
+kitchen_1 Happy Cooking · kitchen_2 Baking Time · kitchen_3 Wiggle, Wobble, Woo
+battle_1 Cartoon Battle · battle_2 Mischief Mayhem(AI) · battle_3 Cherry Bomb
+boss_1 Boss Battle Music · boss_2 Japanese Gaming Boss Battle Music(AI) · boss_3 Dark Fight Music Boss
+gacha_1 cave · gacha_2 Fantasy Adventure Trailer · win_1 Victory Short(AI) · lose_1 KL Peach Game Over II

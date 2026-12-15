@@ -1,0 +1,497 @@
+[
+ {
+  "id": "001",
+  "name": "당근구이",
+  "design": "art/yorimon/001_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/001_s1.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/001_s2.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/001_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "002",
+  "name": "양파링",
+  "design": "art/yorimon/002_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/002_s1.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/002_s2.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/002_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "003",
+  "name": "김부각",
+  "design": "art/yorimon/003_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/003_s1.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/003_s2.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/003_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "004",
+  "name": "연어 스테이크",
+  "design": "art/yorimon/004_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/004_s1.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/004_s2.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/004_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "005",
+  "name": "회오리감자",
+  "design": "art/yorimon/005_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/005_s1.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/005_s2.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/005_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "006",
+  "name": "감자튀김",
+  "design": "art/yorimon/006_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/006_s1.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/006_s2.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/006_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "007",
+  "name": "버터 옥수수구이",
+  "design": "art/yorimon/007_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/007_s1.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/007_s2.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/007_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "008",
+  "name": "팝콘",
+  "design": "art/yorimon/008_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/008_s1.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/008_s2.webp",
+    "frames": 6,
+    "grid": [
+     3,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/008_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "009",
+  "name": "고추튀김",
+  "design": "art/yorimon/009_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/009_s1.webp",
+    "frames": 4,
+    "grid": [
+     2,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/009_s2.webp",
+    "frames": 6,
+    "grid": [
+     3,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/009_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "010",
+  "name": "버섯꼬치",
+  "design": "art/yorimon/010_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/010_s1.webp",
+    "frames": 4,
+    "grid": [
+     2,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/010_s2.webp",
+    "frames": 6,
+    "grid": [
+     3,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/010_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ },
+ {
+  "id": "011",
+  "name": "토마토 카프레제",
+  "design": "art/yorimon/011_design.webp",
+  "stages": [
+   {
+    "src": "art/yorimon/011_s1.webp",
+    "frames": 4,
+    "grid": [
+     2,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/011_s2.webp",
+    "frames": 6,
+    "grid": [
+     3,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   },
+   {
+    "src": "art/yorimon/011_s3.webp",
+    "frames": 8,
+    "grid": [
+     4,
+     2
+    ],
+    "size": [
+     1536,
+     1024
+    ]
+   }
+  ],
+  "idleFrame": 0,
+  "groundY": 461
+ }
+]
