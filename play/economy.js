@@ -174,8 +174,8 @@
   const dlg=document.createElement('dialog');dlg.className='rewardShow';dlg.dataset.tier=tier;
   dlg.innerHTML='<header></header><div class="rewardLine"></div><strong>획득!</strong><div class="thanks"></div><button>탭해서 닫기</button>';
   const dest=dlg.firstChild,line=dlg.children[1],skip=dlg.lastChild;
-  dlg.children[2].textContent='획득! '+(summary||parts.join(' · '));
-  dlg.children[3].textContent=(first?'★ 첫 단골 칭호 획득 · ':'셰프  ')+thanks[Math.floor(Math.random()*thanks.length)];
+  dlg.children[2].textContent='보상 획득!';dlg.children[2].title=summary||parts.join(' · ');
+  dlg.children[3].textContent=(first?'★ 첫 단골 칭호 획득 · ':'')+thanks[Math.floor(Math.random()*thanks.length)];
   const labels={equip:'장비칸 +',permanent:'성장 ▲ ',once:'가방 +'};
   const counter=n=>dest.textContent=(target||labels[type])+n.toLocaleString('ko-KR');
   counter(0);
@@ -189,8 +189,15 @@
   const wait=80,delay=180,end=wait+(parts.length-1)*delay+520;
   for(const [i,name] of parts.entries()){
    const tile=i===0&&card?card:document.createElement('div');
-   if(!tile.classList.contains('recipeCard')){tile.className='rewardTicket';tile.textContent=name;
-    if(icons?.[i]){const icon=document.createElement('div');icon.className='rewardArt';icon.innerHTML=icons[i];tile.prepend(icon)}
+   if(!tile.classList.contains('recipeCard')){tile.className='rewardTicket';
+    // 12-16 보상 칸: 그림 아이콘 + 이름 + 수량(가운데 정렬)
+    const mt=String(name).match(/^(.*?)\s*([+×x]?\s*[\d,]+\s*(?:장|개|회)?)$/);
+    const lab=document.createElement('span');lab.className='rwName';lab.textContent=mt?mt[1]:name;
+    const amt=document.createElement('b');amt.className='rwAmt';amt.textContent=mt?'+'+mt[2].replace(/^[+×x]\s*/,''):'';
+    if(icons?.[i]){const icon=document.createElement('div');icon.className='rewardArt';icon.innerHTML=icons[i];tile.append(icon)}
+    else{const ic=/토큰|뽑기권|티켓/.test(name)?'art/ui/icon-ticket.webp':/마일리지/.test(name)?'art/ui/icon-medal-purple.webp':/골드|코인/.test(name)?'art/ui/icon-coin.webp':/경험치/.test(name)?'art/ui2/ic_star.webp':/카드|조각/.test(name)?'art/ui3/card_back2.webp':'art/ui2/ic_gift.webp';
+     const icon=document.createElement('div');icon.className='rewardArt rwIco';icon.innerHTML='<img src="'+ic+'" alt="">';tile.append(icon)}
+    tile.append(lab);if(amt.textContent)tile.append(amt);
     itemMark(tile,type)}
    line.append(tile);
   }

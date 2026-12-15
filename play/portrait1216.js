@@ -2,12 +2,12 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1217b';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1217k';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
- const IC={'배속':'speed','일시정지':'pause','전투 계속':'play','저사양':'lowpower','자동 합성':'automerge','전략 안내':'help','전체 소리':'sound','배경 음악':'music','진동':'vibrate','로비':'home','다시 하기':'retry','요리 족보':'book','레시피':'book'};
- const SRC=n=>n==='play'?'art/ui3/gl_play.webp':n==='retry'?'art/ui3/gl_next.webp':n==='book'?'art/ui2/ic_book.webp':'art/ui3/ic_'+n+'.webp';
+ const IC={'배속':'speed','일시정지':'pause','전투 계속':'play','저사양':'lowpower','자동 합성':'automerge','전략 안내':'help','전체 소리':'sound','배경 음악':'music','진동':'vibrate','로비':'home','다시 하기':'retry','요리 족보':'book','레시피':'book','오라 효과':'aura','타격 연출':'hit','목표 요리몬':'goal','행운권':'ticket','왼손 조작':'hand','전체화면':'full'};
+ const MAP={play:'art/ui3/gl_play.webp',retry:'art/ui3/gl_next.webp',book:'art/ui2/ic_book.webp',aura:'art/ui2/ic_star.webp',hit:'art/ui/icon-swords.webp',goal:'art/ui2/eq_flag.webp',ticket:'art/ui/icon-ticket.webp',hand:'art/ui3/gl_play.webp',full:'art/ui3/gl_plus.webp'};const SRC=n=>MAP[n]||'art/ui3/ic_'+n+'.webp';
  function decorate(root){
   root.querySelectorAll('.battleSettingsMenu .options>button:not([data-p16])').forEach(b=>{
    b.dataset.p16=1;const t=(b.firstChild&&b.firstChild.textContent||b.textContent).trim();

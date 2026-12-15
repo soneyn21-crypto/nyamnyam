@@ -132,4 +132,36 @@ html body .sysPassRow>:first-child{text-align:center;justify-self:center}
 html body #overlay #dialog.r16Panel>#battleDialogTitle{background-size:100% 100%!important;width:min(calc(100% - 96px),300px)!important;height:auto!important;min-height:0!important;aspect-ratio:512/189;padding:0 14% 4%!important;box-sizing:border-box!important;font-size:clamp(16px,4.6vw,21px)!important}
 html body #overlay #dialog.r16Panel .dialogDismiss{right:-46px!important;top:42%!important;translate:0 -50%!important;width:38px!important;height:38px!important}
 @media (orientation:landscape) and (max-height:500px){html body #overlay #dialog.r16Panel>#battleDialogTitle{width:min(calc(100% - 96px),210px)!important}}
+/* 보상 획득 연출: 크림 보상 카드(그림·이름·수량 가운데) + 금 리본 제목 */
+html body dialog.rewardShow[open] .rewardLine{display:flex!important;flex-wrap:wrap!important;gap:12px!important;justify-content:center!important;align-items:stretch!important}
+html body dialog.rewardShow .rewardTicket{width:clamp(96px,27vw,132px)!important;height:auto!important;aspect-ratio:3/4;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:10px 6px!important;border:3px solid #d9b05e!important;border-radius:18px!important;background:radial-gradient(circle at 50% 36%,#fffbe8 0 34%,#fff1cf 35%,#f3dcae 100%)!important;box-shadow:0 0 0 2px #6b3f12,0 8px 18px #0008,inset 0 2px 0 #fff!important;color:#4a2e1a!important;text-align:center!important}
+html body dialog.rewardShow .rewardTicket::before{display:none!important;content:none!important}
+html body dialog.rewardShow .rewardTicket .rwIco{width:58%;aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 3px 3px #0005)}
+html body dialog.rewardShow .rewardTicket .rwIco img{width:100%;height:100%;object-fit:contain}
+html body dialog.rewardShow .rewardTicket .rwName{font:clamp(13px,3.6vw,16px)/1.15 Kitchen,sans-serif;color:#6a4626;white-space:nowrap}
+html body dialog.rewardShow .rewardTicket .rwAmt{font:clamp(20px,6vw,28px)/1 Kitchen,sans-serif;color:#b5541a;text-shadow:0 1px 0 #fff}
+html body dialog.rewardShow .rewardTicket .itemEdge{position:absolute;top:6px;left:6px}
+html body dialog.rewardShow>strong{background:url(art/ui3/ribbon_win.webp) center/100% 100% no-repeat!important;width:min(320px,86vw)!important;aspect-ratio:1024/306;height:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0 0 1%!important;color:#5a2e0c!important;font:clamp(18px,5.4vw,24px)/1 Kitchen,sans-serif!important;text-shadow:0 1px 0 #fff6d0!important;white-space:nowrap!important;box-sizing:border-box}
+html body dialog.rewardShow>.thanks{font:15px Kitchen,sans-serif!important;color:#ffe9b0!important;text-align:center!important}
+html body dialog.rewardShow[open] .rewardLine{height:auto!important;min-height:0!important;align-items:center!important}
+html body dialog.rewardShow .rewardTicket{width:clamp(110px,30vw,150px)!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;padding:16px 8px 14px!important;position:relative;overflow:visible!important}
+html body dialog.rewardShow .rewardTicket .rwIco{width:62%!important}
+html body dialog.rewardShow .rewardTicket .rwName{font-size:clamp(15px,4.2vw,18px)!important}
+html body dialog.rewardShow .rewardTicket .rwAmt{font-size:clamp(24px,7vw,32px)!important}
+html body dialog.rewardShow>header{align-self:center!important}
+/* 요리몬 보관함 상단·거르기: 게임 공통 모양(크림 알약 + 금색 선택)으로 통일 */
+html body #collectionLab .labNav{display:flex!important;gap:6px!important;justify-content:center!important}
+html body #collectionLab .labNav>button{flex:1 1 0!important;max-width:96px;min-height:40px!important;height:40px!important;padding:0 6px!important;border:2px solid #c9a15a!important;border-radius:20px!important;background:linear-gradient(#fffaf0,#efdcb6)!important;color:#4a2e1a!important;font:15px/1 Kitchen,sans-serif!important;box-shadow:0 2px 0 #7a5a30!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body #collectionLab .labNav>button:is([aria-pressed=true],[aria-selected=true],.on,.active){background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;border-color:#9a5b1a!important;color:#4a2508!important}
+html body #collectionLab .collectionHead .batchAction{min-height:36px!important;height:36px!important;padding:0 12px!important;border:2px solid #9a5b1a!important;border-radius:18px!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:14px/1 Kitchen,sans-serif!important;box-shadow:0 2px 0 #7a4512!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body #collectionLab .cardLibrary>aside>button{border:2px solid #c9a15a!important;border-radius:17px!important;background:linear-gradient(#fffaf0,#efdcb6)!important;color:#4a2e1a!important;box-shadow:0 2px 0 #7a5a30!important;font:13px/1 Kitchen,sans-serif!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body #collectionLab .cardLibrary>aside>button[aria-pressed=true]{background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;border-color:#9a5b1a!important;color:#4a2508!important}
+html body #collectionLab .cardLibrary>aside>details>summary{border:2px solid #2f6b52!important;border-radius:17px!important;background:linear-gradient(#3f8a6a,#256049)!important;color:#fff6e0!important;font:14px/1 Kitchen,sans-serif!important;min-height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body .stdEmpty .stdEmptyGo{min-height:44px!important;padding:0 22px!important;border:2px solid #9a5b1a!important;border-radius:22px!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:16px/1 Kitchen,sans-serif!important;box-shadow:0 3px 0 #7a4512!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+/* 지역 그림(월드 지도·결과창): 새 맵에서 길과 소품이 보이는 윗부분으로 */
+html body .realmCard img,html body .journeyClearArt img,html body #realmDetail img{object-fit:cover!important;object-position:50% 6%!important}
+/* 우편함 항목: 글씨 칸을 넓게, 세로 가운데 */
+html body .rewardMail>div{display:flex!important;align-items:center!important;gap:10px!important}
+html body .rewardMail>div>span{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important;font:15px/1.35 Kitchen,sans-serif!important;word-break:keep-all!important}
+html body .rewardMail>div>button{flex:none!important}
 }

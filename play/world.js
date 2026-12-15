@@ -38,7 +38,7 @@ const worldJourney=(()=>{
  }
  function missionHint(s){return mission(s.stageNo,s.levelNo);}
  // Story presentation only: no saves, rewards, timers, RNG, or combat state changes.
- const opening=[["프롤로그 · 만상의 세계수","세계수의 가지마다 서로 다른 세계가 존재했다. 신과 인간, 정령과 요리몬은 각자의 법칙 아래 살아갔다. 세계를 잇는 문은 오래전 봉인되었다.","story-worldtree.svg"],["대균열","봉인이 무너지자 다른 시대와 세계의 권능이 식재료에 깃들었다. 요리사는 그 힘을 결합하여 요리몬을 깨울 수 있었다.","field-edge.webp"],["여덟 수호 계약","아테나는 왕국의 수호자들을 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 계약의 허점을 조사했다.","hall.webp"],["경계의 계승자","수호 계약은 영원한 명령이 아니었다. 경계를 넘은 영웅은 원래의 힘을 온전히 쓸 수 없었고, 요리사는 서로 다른 권능을 연결할 수 있었다. 새로운 동료와 맺는 계약은 언제나 열려 있었다.","field-edge.webp"],["검은 밀랍","수확제 사흘 전, 토마토 수송대가 습격당했다. 가짜 왕국 인장과 검은 밀랍이 발견됐다. 태초의 레시피를 노리는 자가 내부에 있었다.","field-orchard.webp"],["첫 번째 원정","수송로를 확보하라. 사라진 레시피는 각 세계의 권능을 결합하는 열쇠다. 이를 되찾는 것이 모든 원정의 시작이다.","field-orchard.webp"]], scenery=["field-orchard.webp","field-2.webp","field-3.webp","field-4.webp","field-5.webp","field-6.webp","field-7.webp","field-8.webp","field-9.webp","field-10.webp"], seenStory=new Set();
+ const opening=[["프롤로그 · 만상의 세계수","세계수의 가지마다 서로 다른 세계가 존재했다. 신과 인간, 정령과 요리몬은 각자의 법칙 아래 살아갔다. 세계를 잇는 문은 오래전 봉인되었다.","story-worldtree.svg"],["대균열","봉인이 무너지자 다른 시대와 세계의 권능이 식재료에 깃들었다. 요리사는 그 힘을 결합하여 요리몬을 깨울 수 있었다.","field-edge.webp"],["여덟 수호 계약","아테나는 왕국의 수호자들을 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 계약의 허점을 조사했다.","hall.webp"],["경계의 계승자","수호 계약은 영원한 명령이 아니었다. 경계를 넘은 영웅은 원래의 힘을 온전히 쓸 수 없었고, 요리사는 서로 다른 권능을 연결할 수 있었다. 새로운 동료와 맺는 계약은 언제나 열려 있었다.","field-edge.webp"],["검은 밀랍","수확제 사흘 전, 토마토 수송대가 습격당했다. 가짜 왕국 인장과 검은 밀랍이 발견됐다. 태초의 레시피를 노리는 자가 내부에 있었다.","field-orchard.webp"],["첫 번째 원정","수송로를 확보하라. 사라진 레시피는 각 세계의 권능을 결합하는 열쇠다. 이를 되찾는 것이 모든 원정의 시작이다.","field-orchard.webp"]], scenery=["map2-1.webp","map2-2.webp","map2-3.webp","map2-4.webp","map2-5.webp","map2-6.webp","map2-7.webp","map2-8.webp","map2-9.webp","map2-10.webp"], seenStory=new Set();
  function showStory(frames,openingMovie,done,anchor){
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   showCinema({frames,done,anchor,draw(art,i){
@@ -241,7 +241,7 @@ const worldJourney=(()=>{
   }
   const selected=map.children[w-1];if(selected)map.scrollLeft=Math.max(0,selected.offsetLeft-map.offsetLeft-(map.clientWidth-selected.offsetWidth)/2);
   const panel=el('realmDetail'),data=realmMeta[w-1];panel.replaceChildren();panel.dataset.realm=w;
-  const image=node('img');image.src=w===1?'art/keyart-s1.webp?v=1':scenery[w-1];image.alt='';
+  const image=node('img');image.src=scenery[w-1];image.alt='';
   const info=node('section');info.append(node('small','제1부 · 대균열의 서막'),node('h3',data[0]),node('p','지역: '+name(w)+' · '+data[1]),node('p','관련 영웅: '+data[2]),node('p','권장 전략: '+data[3]),node('small',!available(w)?'앞 지역을 클리어하면 열려요.':tracks[0][w-1]+' / 30 스테이지 완료'));
   panel.append(image,info);
  }
