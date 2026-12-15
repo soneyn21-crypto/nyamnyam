@@ -1030,6 +1030,8 @@
   enqueue(seq?.impact?{...area,customImpact:true}:area,points,world?400:390,seq?.delay);
  }
  // 12-15 저사양: 크기는 ResizeObserver 로만 다시 읽는다(이펙트마다 clientWidth 를 읽으면 강제 레이아웃). 끄기: localStorage nyamnyam.play.perf1215=off
+ // 12-16: 이 블록에는 perfOn 이 없어 스킬 이펙트마다 ReferenceError(이펙트 안 그려짐 + 오류 스택이 쌓여 메모리 증가) → 같은 스위치를 여기서도 읽음
+ const perfOn=(()=>{try{return localStorage.getItem('nyamnyam.play.perf1215')!=='off'}catch{return true}})();
  let sized=null,dirty=true;
  function surface(){
   if(owner!==player){clear();owner=player}
