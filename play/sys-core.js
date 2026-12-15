@@ -228,7 +228,7 @@
   const n=idx(info.w,info.l);
   const before=unlockSnapshot();
   if(S.camp.prog[info.d]<n){
-   S.camp.prog[info.d]=n;out.first=true;out.reward=info.reward;grant(info.reward,out);
+   S.camp.prog[info.d]=n;out.first=true;S.camp.sel=null;   // 선택을 다음 단계(최전선)로out.reward=info.reward;grant(info.reward,out);
    if(info.d===0&&info.w===1&&info.l===1)metric('t11');
    if(info.d===0&&info.w===1&&info.l===3){metric('t13');if(S.tut.step==='battle')S.tut.step='pack'}
    if(info.d===0&&info.w===1&&info.l===10){metric('w1');S.tut.step='done'}

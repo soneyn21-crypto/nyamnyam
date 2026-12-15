@@ -426,7 +426,8 @@ globalThis.motionBank=(()=>{
  function weaponFx(sprite,{type,c,i,combo},dx,dy,anim,duration,lite){
   if(!lite)props(sprite,{type,i,combo},dx,dy,anim,c.keys.slice(c.hitFrame),duration,false);
   const layer=document.createElement('span'),angle=Math.atan2(dy,dx);
-  const box=sprite.getBoundingClientRect(),host=sprite.parentElement.getBoundingClientRect();
+  const rect=globalThis.nyamFrameRect||(el=>el.getBoundingClientRect());   // 12-15 저사양: 프레임당 한 번 잰 값 재사용
+  const box=rect(sprite),host=rect(sprite.parentElement);
   const size=Math.max(box.width,box.height)||42;
   const left=box.left+box.width/2-host.left,top=box.top+box.height/2-host.top;
   layer.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+left+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;translate:-50% -50%;transform:rotate('+angle+'rad)';

@@ -5,6 +5,8 @@
 (function(){
  if(typeof step!=='function'||typeof queuePose!=='function'||window.stdBattleFx)return;
  const A='art/fx/',LEAD=.2,MAX=120;
+ // 12-15 저사양 최적화 스위치(측정용 끄기: localStorage nyamnyam.play.perf1215=off)
+ const perfOn=(()=>{try{return localStorage.getItem('nyamnyam.play.perf1215')!=='off'}catch{return true}})();
  const ROLE={
   속사:{reach:9},
   광역:{reach:15},
@@ -214,10 +216,25 @@
  // All combat coordinates are local CSS pixels in #enemies. Keep the last
  // painted position for a lethal hit that has already left the simulation.
  const anchors=new Set(),flights=new Map();
+ // 12-15 저사양: 같은 화면 프레임 안에서는 사각형을 한 번만 잰다(발사마다 재면 강제 레이아웃이 반복됨). 위치 결과는 같다.
+ const rects=new Map();let rectAt=0;
+ function rectOf(el){
+  if(!perfOn)return el.getBoundingClientRect();
+  let r=rects.get(el);if(r)return r;
+  if(!rectAt){
+   rectAt=requestAnimationFrame(()=>{rects.clear();rectAt=0});
+   // 한 번 레이아웃할 때 판의 요리몬·적 길 사각형을 몰아서 잰다(사이에 쓰기가 없어 레이아웃 1회)
+   const lane=$('enemies');if(lane)rects.set(lane,lane.getBoundingClientRect());
+   for(const g of grids){const a=g?.querySelector('.food .piece');if(a){rects.set(a,a.getBoundingClientRect());const pa=a.parentElement;if(pa&&!rects.has(pa))rects.set(pa,pa.getBoundingClientRect())}}
+   r=rects.get(el);if(r)return r;
+  }
+  r=el.getBoundingClientRect();rects.set(el,r);return r;
+ }
+ globalThis.nyamFrameRect=rectOf;
  function point(e){
   const n=mobNodes.get(e);
   if(!packed()&&n?.sprite?.isConnected&&player.enemies.length<80){
-   const r=n.sprite.getBoundingClientRect(),lane=$('enemies').getBoundingClientRect();
+   const r=rectOf(n.sprite),lane=rectOf($('enemies'));
    if(r.width&&lane.width)return [(r.left+r.width/2-lane.left)*W/lane.width,(r.top+r.height/2-lane.top)*H/lane.height,r.height*H/lane.height];
   }
   const p=globalThis.enemyPaintPoint?.(e);
@@ -225,9 +242,9 @@
  }
  function origin(i){
   if(packed()||player.enemies.length>=80)return [...px(...unitCenter(i)),20];
-  const actor=grids[i]?.querySelector('.food .piece'),r=actor?.getBoundingClientRect();
+  const actor=grids[i]?.querySelector('.food .piece'),r=actor&&rectOf(actor);
   if(!r?.width)return [...px(...unitCenter(i)),20];
-  const lane=$('enemies').getBoundingClientRect();
+  const lane=rectOf($('enemies'));
   return [(r.left+r.width/2-lane.left)*W/lane.width,(r.top+r.height/2-lane.top)*H/lane.height,Math.min(r.width,r.height)*.5];
  }
  function follow(el,e,xy,dy=0){
@@ -410,6 +427,7 @@
    const t=Math.max(0,(now-f.start)/280);
    if(t>=1){sparks.delete(e);continue}
    const {x,y,r,count,color}=f,p=1-(1-t)**3;
+   if(perfOn&&(x<-2*r||y<-2*r||x>W+2*r||y>H+2*r))continue;   // 화면 밖 불꽃은 그리지 않음
    pen.save();pen.translate(x,y);pen.globalAlpha=Math.min(1,(1-t)*2);
    if(f.heavy&&earth.naturalWidth){
     pen.save();pen.globalAlpha*=f.group?.24:.48;
@@ -466,8 +484,8 @@
    if(impactPrefs.sprites&&(!dense||sparks.size<14))sparks.set(e,f);
   }
   if(sparks.size&&!sparkFrame){
-   const ratio=Math.min(devicePixelRatio,2);
-   sparkLayer.width=Math.round(W*ratio);sparkLayer.height=Math.round(H*ratio);
+   const ratio=Math.min(devicePixelRatio,2),sw=Math.round(W*ratio),sh=Math.round(H*ratio);
+   if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
    pen.setTransform(ratio,0,0,ratio,0,0);$('enemies').append(sparkLayer);drawSparks(now);
   }
   // Merge simultaneous full-screen accents to avoid strobing during volleys.
@@ -1011,15 +1029,20 @@
   if(seq?.impact&&area.kind==='strike')return;
   enqueue(seq?.impact?{...area,customImpact:true}:area,points,world?400:390,seq?.delay);
  }
+ // 12-15 저사양: 크기는 ResizeObserver 로만 다시 읽는다(이펙트마다 clientWidth 를 읽으면 강제 레이아웃). 끄기: localStorage nyamnyam.play.perf1215=off
+ let sized=null,dirty=true;
  function surface(){
   if(owner!==player){clear();owner=player}
   const host=$('enemies');
+  if(perfOn&&sized!==host&&typeof ResizeObserver==='function'){sized=host;dirty=true;new ResizeObserver(()=>{dirty=true}).observe(host)}
+  if(perfOn&&!dirty&&canvas.parentNode===host&&W&&H)return true;
   if(!canvas.isConnected||W!==host.clientWidth||H!==host.clientHeight){
    W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;
    const ratio=Math.min(2,devicePixelRatio||1);
    canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
    ctx.setTransform(ratio,0,0,ratio,0,0);host.append(canvas);
   }
+  dirty=false;
   return true;
  }
  function enqueue(area,points,ms,delay=0){

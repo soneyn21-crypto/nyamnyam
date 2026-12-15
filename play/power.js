@@ -1,6 +1,8 @@
 // Presentation policy only. Never change ticks, combat RNG or input timing.
 (()=>{
  const key='nyamnyam.play.power.v1',root=document.documentElement;
+ // 12-15 저사양 최적화(적 DOM 재사용 150개·이펙트 크기 캐시·화면 밖 불꽃 생략). 측정용 끄기: localStorage nyamnyam.play.perf1215=off
+ try{window.NYAM_PERF1215=localStorage.getItem('nyamnyam.play.perf1215')!=='off'}catch{window.NYAM_PERF1215=true}
  const modes=['auto','low','normal'];
  let mode='auto',slow=false,last=0,total=0,samples=0,bad=0;
  const small=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2;

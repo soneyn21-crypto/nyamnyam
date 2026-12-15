@@ -81,6 +81,13 @@ def new_player_flow(browser):
     page.click('#sysHub .sysTab[data-tab=gacha]')
     assert page.evaluate("[...document.querySelectorAll('.sysToast')].some(t=>t.textContent==='1-10 클리어 시 열림')")
     assert page.is_visible('#sysHub .sysTutAgain')
+    # 새 플레이어: 로비 배너·큰 전투 버튼이 모험 다음 단계(1-4)를 연다
+    page.evaluate("nyamSysUI.close()")
+    page.wait_for_timeout(300)
+    assert '노말 1-4' in page.inner_text('#playMenu .lobStage'), page.inner_text('#playMenu .lobStage')
+    page.click('#deploy')
+    page.wait_for_function("nyamSysBattle.active&&nyamSysBattle.active.key==='1-4'", timeout=8000)
+    assert abs(page.evaluate("nyamSysBattle.mods.dmg") - 1) > 1e-6        # 1-4부터 전투력 배율 적용
     m = page.evaluate("nyamSys.state.metrics")
     assert m.get('t11') and m.get('t13') and m.get('introPack'), m
     assert not errors, errors

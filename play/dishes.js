@@ -359,6 +359,13 @@ function damageRow(row,boss){
  }
  return el;
 }
+const damageFits=[];let damageFitRaf=0;
+function flushDamageFits(){
+ damageFitRaf=0;
+ const widths=damageFits.map(([el])=>el.isConnected?el.offsetWidth:0);
+ damageFits.forEach(([el,edge,crit],i)=>{if(!widths[i])return;const fit=Math.min(1,Math.max(1,edge-3)*2/(widths[i]*(crit?1.22:1.05)));el.style.transform='translate(-50%,-100%) scaleX('+fit+')'});
+ damageFits.length=0;
+}
 function showDamage(field,hits){
  const all=player.enemies.length<80,group=all||hits.length>1;
  if(typeof crowdSize!=='undefined'&&crowdSize&&!all&&(speed===3||globalThis.stdPower?.low)&&!stillEnemies?.matches){
@@ -403,8 +410,12 @@ function showDamage(field,hits){
   ($('enemies')||field).append(el);
   if(edge<86){
    // Keep the anchor exactly above the target and fit the widest hit to the lane.
+   // 12-15 저사양: 너비 읽기는 다음 프레임에 몰아서 한 번(숫자마다 강제 레이아웃 방지).
+   if(globalThis.NYAM_PERF1215){damageFits.push([el,edge,q.critical]);if(!damageFitRaf)damageFitRaf=requestAnimationFrame(flushDamageFits)}
+   else{
    const fit=Math.min(1,Math.max(1,edge-3)*2/(el.offsetWidth*(q.critical?1.22:1.05)));
    el.style.transform='translate(-50%,-100%) scaleX('+fit+')';
+   }
   }
   if(!stillEnemies?.matches)for(const line of el.children){
    const crit=line.classList.contains('crit'),peak=crit?2:1.28;

@@ -361,7 +361,29 @@
   if(main&&!powPill){powPill=h('div','sysPowPill');powPill.setAttribute('aria-hidden','true');main.prepend(powPill)}
   paintTile();
  }
+ // 새 플레이어: 로비 큰 전투 버튼·스테이지 배너가 모험(월드 40) 단계를 연다. 기존 플레이어는 예전 그대로.
+ const sysMain=()=>!S.state.legacy;
+ document.addEventListener('click',e=>{
+  if(!sysMain()||!document.body.dataset.lobby)return;
+  const deploy=e.target.closest?.('#deploy'),banner=e.target.closest?.('.lobStage');
+  if(!deploy&&!banner)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(banner){open('camp');return}
+  const sel=S.selected();window.nyamSysBattle?.start(S.stageInfo(sel.w,sel.l,sel.d));
+ },true);
+ function paintBanner(){
+  if(!sysMain())return;
+  const b=document.querySelector('#playMenu .lobStage');if(!b)return;
+  const sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d),no=b.querySelector('.lobStageNo'),nm=b.querySelector('.lobStageName');
+  const cap='스테이지 '+['노말','하드','헬'][sel.d]+' '+info.name;
+  if(no&&no.textContent!==cap)no.textContent=cap;
+  const name='권장 전투력 '+fmt(info.rec)+(info.boss?' · '+info.boss:'');
+  if(nm&&nm.textContent!==name)nm.textContent=name;
+  const st=S.state.camp.stars[info.key]||0;b.querySelectorAll('.lobStars i').forEach((n,i)=>n.classList.toggle('on',i<st));
+  b.setAttribute('aria-label',cap+' · 모험 지도');
+ }
  function paintTile(){
+  paintBanner();
   if(!tile)return;
   const bd=S.badges(),any=Object.values(bd).some(Boolean);
   let dot=tile.querySelector('.stdDot');if(any&&!dot){dot=h('i','stdDot');tile.append(dot)}else if(!any&&dot)dot.remove();
