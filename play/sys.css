@@ -198,3 +198,29 @@ body[data-sys-tint=hell] #field::after{content:"";position:absolute;inset:0;poin
  .sysSlot{min-height:104px}.sysSlot .sysCard{width:54px}
 }
 @media (prefers-reduced-motion:reduce){.sysCard,.sysZoom,.sysZoom .sysCard,.sysFingerHand,.sysCard .sysHolo{animation:none!important}}
+/* 12-16 뽑기 진열·상점 타일 */
+.sysShow{margin:10px 0 4px;padding:12px 10px 10px;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#7a2a2a,#3a1216);border:2px solid #d8b066;box-shadow:inset 0 0 0 2px #00000033;color:#fff4dc;text-align:center}
+.sysShowTitle{display:block;font:20px Kitchen,sans-serif;color:#ffe08a;text-shadow:0 2px 0 #4a1a0a}
+.sysShowFan{display:flex;justify-content:center;align-items:flex-end;height:clamp(150px,30dvh,230px);margin:6px 0 8px}
+.sysShowFan .sysCard{width:clamp(90px,28vw,130px);margin:0 -10px;transform:rotate(calc(var(--i)*9deg)) translateY(calc(var(--i)*var(--i)*12px));filter:drop-shadow(0 6px 8px #0007)}
+.sysShowFan .sysCard:nth-child(2){z-index:2;width:clamp(110px,34vw,156px)}
+.sysRarBar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 8px}
+.sysRarBar span{display:flex;flex-direction:column;align-items:center;padding:3px 0;border-radius:8px;background:#ffffff1a;border:1px solid #ffffff33}
+.sysRarBar span b{font:14px Kitchen,sans-serif}.sysRarBar span small{font-size:11px;opacity:.9}
+.sysRarBar span[data-rar=UR] b{color:#ff9ad0}.sysRarBar span[data-rar=SSR] b{color:#ffd45a}.sysRarBar span[data-rar=SR] b{color:#a8d6ff}
+.sysPityBar{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:6px;margin:4px 0;font-size:12px}
+.sysPityBar i{height:9px;border-radius:6px;background:#00000055;overflow:hidden;border:1px solid #d8b06688}
+.sysPityBar u{display:block;height:100%;background:linear-gradient(90deg,#ffcf5a,#ff8a4a);text-decoration:none}
+.sysShopHero{position:relative;height:clamp(150px,28dvh,220px);margin:8px 0;border-radius:16px;overflow:hidden;background:radial-gradient(110% 90% at 50% 30%,#7a2a2a,#2e0f12);border:2px solid #d8b066;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:10px;color:#fff4dc}
+.sysShopHero img{position:absolute;top:8%;width:clamp(70px,22vw,104px);filter:drop-shadow(0 6px 8px #0008)}
+.sysShopHero img:nth-child(1){left:calc(50% - 1.35*clamp(70px,22vw,104px));transform:rotate(-12deg)}
+.sysShopHero img:nth-child(2){left:calc(50% - .5*clamp(70px,22vw,104px));top:2%;z-index:1}
+.sysShopHero img:nth-child(3){left:calc(50% + .35*clamp(70px,22vw,104px));transform:rotate(12deg)}
+.sysShopHero b{position:relative;z-index:2;font:20px Kitchen,sans-serif;color:#ffe08a;text-shadow:0 2px 0 #4a1a0a}
+.sysShopHero small{position:relative;z-index:2;font-size:12px}
+.sysShopGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sysShopItem.sysShopTile{position:relative;flex-direction:column;justify-content:center;min-height:150px;margin:0;text-align:center}
+.sysShopTile img{width:72px!important;height:72px!important;object-fit:contain}
+.sysShopTile small{margin:2px 0 0!important;padding:3px 12px;border-radius:12px;background:#314b40;color:#fff6e6;opacity:1!important}
+.sysShopTile em{position:absolute;top:6px;right:6px;font-style:normal;font-size:12px;padding:2px 8px;border-radius:10px;background:#c0392b;color:#fff}
+.sysCard .sysArt .piece.guardianActor{background-size:200% 400%!important;background-position:0% var(--actor-row)!important;aspect-ratio:1;width:auto!important}

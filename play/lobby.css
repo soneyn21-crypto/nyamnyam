@@ -522,3 +522,6 @@ body #heroPanel .heroEquipGrid button:is(:nth-child(1),:nth-child(3),:nth-child(
 #firstVisit .visitGo{border-radius:14px;background:#23684f;color:#fff9dc;font-size:22px;min-height:54px;box-shadow:0 4px #133e31;margin-bottom:8px}
 body #homeScreen #playMenu .lobTools #lobbyInstall[hidden]{display:none!important}
 #lobbyInstall.pending:after{content:"";position:absolute;top:0;right:0;width:9px;height:9px;background:#eb3636;border:1px solid white;border-radius:50%}
+#boot{grid-template-rows:1fr auto auto;gap:10px}
+#boot>span{grid-row:2}
+#bootTip{grid-row:3;max-width:min(92vw,640px);padding:6px 14px;border-radius:14px;background:#1d140ecc;color:#fff3d6;font:14px/1.35 Kitchen,sans-serif;text-align:center;white-space:normal}

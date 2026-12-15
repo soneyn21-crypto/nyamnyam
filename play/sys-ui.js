@@ -187,6 +187,15 @@
   top.innerHTML='<b>요리몬 카드 뽑기</b><span>뽑기 레벨 '+r.level+'</span><span class="sysPity">★6까지 '+r.pity6+'회 · ★7까지 '+r.pity7+'회</span>';
   const info=h('button','sysInfo','ⓘ');info.type='button';info.setAttribute('aria-label','확률 보기');info.dataset.sys='odds';
   info.onclick=()=>oddsSheet();top.append(info);body.append(top);
+  // 12-16 뽑기 화면 채우기: 나올 수 있는 최고 등급 카드 진열 + 희귀도 확률 띠 + 천장 진행 막대
+  {const show=h('div','sysShow');const tops=D.units.filter(u=>S.artOk(u.id)).sort((a,b)=>b.star-a.star).slice(0,3);
+   const fan=h('div','sysShowFan');[tops[1],tops[0],tops[2]].filter(Boolean).forEach((u,i)=>{const c=card(u.id,i===1?'UR':'SSR');if(c){c.style.setProperty('--i',i-1);fan.append(c)}});
+   show.append(h('b','sysShowTitle','최고 ★'+(tops[0]?.star||7)+' 요리몬까지'),fan);
+   const bar=h('div','sysRarBar');for(const [k,v] of Object.entries(r.rarity)){const x=h('span','');x.dataset.rar=k;x.innerHTML='<b>'+k+'</b><small>'+(+v).toFixed(1)+'%</small>';bar.append(x)}
+   show.append(bar);
+   const pv=(left,tot,lab)=>{const w=h('div','sysPityBar');const done=Math.max(0,Math.min(1,1-left/tot));w.innerHTML='<small>'+lab+'</small><i><u style="width:'+(done*100).toFixed(1)+'%"></u></i><small>'+left+'회</small>';return w};
+   show.append(pv(r.pity6,D.gacha.pity6,'★6 보장'),pv(r.pity7,D.gacha.pity7,'★7 보장'));
+   body.append(show)}
   if(near.six||near.seven)body.append(h('p','sysWarn',near.seven?'★7 천장이 곧이에요!':'★6 천장이 곧이에요!'));
   if(r.soft)body.append(h('p','sysWarn','★7 확률 상승 중 · '+r.rate7.toFixed(1)+'%'));
   const row=h('div','sysPullRow');
@@ -266,10 +275,12 @@
    b.onclick=()=>{const res=S.openIntroPack();st.pending=null;S.save();if(res)reveal(res,()=>{window.nyamSysTut?.afterPack?.();open('form')})};
    body.append(b);
   }
-  const items=[['tickets10','뽑기권 10장','₩1,200'],['tickets100','뽑기권 100+10장 · 할인','₩11,000']];
-  for(const [id,name,price] of items){
-   const b=h('button','sysShopItem');b.type='button';b.innerHTML='<img src="art/ui/icon-ticket.webp" alt="" loading="lazy"><b>'+name+'</b><small>'+price+'</small>';
-   b.onclick=()=>fakePay(name,price,()=>{S.fakeBuy(id);toast('구매 완료 · '+name);open('shop')});body.append(b);
+  const hero=h('div','sysShopHero');hero.innerHTML='<img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><b>요리몬 카드 뽑기권</b><small>뽑기권으로 새 요리몬 카드를 모아요</small>';body.append(hero);
+  const items=[['tickets10','뽑기권 10장','₩1,200','art/ui/icon-ticket.webp',''],['tickets100','뽑기권 100+10장','₩11,000','art/ui/icon-chest.webp','할인']];
+  const grid=h('div','sysShopGrid');body.append(grid);
+  for(const [id,name,price,ico,tag] of items){
+   const b=h('button','sysShopItem sysShopTile');b.type='button';b.innerHTML=(tag?'<em>'+tag+'</em>':'')+'<img src="'+ico+'" alt="" loading="lazy"><b>'+name+'</b><small>'+price+'</small>';
+   b.onclick=()=>fakePay(name,price,()=>{S.fakeBuy(id);toast('구매 완료 · '+name);open('shop')});grid.append(b);
   }
   body.append(h('p','sysHint','무료 뽑기권은 미션·첫 클리어·패스로 넉넉히 받아요'));
  }
