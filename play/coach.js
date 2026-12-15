@@ -9,13 +9,13 @@
  ];
  const art=k=>{
   const p=(n)=>'<i class="cvPiece" style="background-position:'+((n%5)*25)+'% '+(Math.floor(n/5)*25)+'%"></i>';
-  if(k==='hello')return '<i class="cvGuard big" style="background-position:100% 0%"></i>';
+  if(k==='hello')return '<i class="cvMong"></i>';
   const ms=(n,c)=>'<i class="cvMs'+(c?' '+c:'')+'" style="background-image:url(../b/ms_'+n+'.webp)"></i>';
   if(k==='mob')return ms('aworm')+ms('bean')+ms('bdrag');
   if(k==='food')return p(1)+p(5)+p(8)+p(11)+p(3);
   if(k==='food2')return p(5)+p(5)+p(5)+p(8)+p(8);
-  if(k==='unit')return '<i class="cvGuard" style="background-position:0% 0%"></i>';
-  if(k==='joker')return '<i class="cvJoker"></i><i class="cvGuard big" style="background-position:100% 0%"></i>';
+  if(k==='unit')return '<i class="cvYori"></i>';
+  if(k==='joker')return '<i class="cvJoker"></i><i class="cvMong"></i>';
   // 보스 전용 원화(GPT 주문 369~)가 들어오면 assets.json의 intro.boss로 자동 교체
   const bossArt=window.stdAssets?.intro?.boss;
   if(bossArt)return '<span class="cvBoss"><img src="'+bossArt+'" alt=""><b>BOSS</b></span>';
