@@ -130,6 +130,7 @@
   try{if(player?.stdEco?.goldx2)g*=2}catch{}
   if(mode==='solo'&&player.titleGold)g+=Math.round(g*player.titleGold/100);
   wallet.gold=w.gold+g;
+  try{player.stdGoldEarned=g}catch{}// 12/15 ads.js '보상 2배'가 같은 금액을 한 번 더 준다
   try{if(player?.stdEco?.charm){tok=5;collectionLab.state.tokens+=5;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth)}}catch{}
   let tries=0;
   const put=()=>{
