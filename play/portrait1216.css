@@ -25,4 +25,22 @@ body #dialog.battleSettingsMenu .options>button.p16Has>:not(.p16Ico){grid-column
 html body:not([data-field-skin=garden]) .mapViewport .stageTerrain>div,html body:not([data-field-skin=garden]) .mapViewport .stageTerrain::before,html body:not([data-field-skin=garden]) .mapViewport .stageTerrain::after{display:none!important}
 html body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background:var(--map-art) var(--map-pos)/var(--map-size) no-repeat #a8bc69!important;will-change:transform}
 html.lowPower body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background-image:var(--map-art-low,var(--map-art))!important}
+/* 세로: 요리몬 보관함(강화) 거르기 줄 정리 */
+@media (orientation:portrait){
+ html body #collectionLab .cardLibrary{grid-template-columns:1fr!important;align-content:start!important}
+ html body #collectionLab .cardLibrary>aside{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;grid-template-columns:none!important;padding:8px!important;border-radius:14px!important;background:#fff8ea!important;border:1px solid #d9c49a!important;height:auto!important;max-height:none!important;position:static!important}
+ html body #collectionLab .cardLibrary>aside>b{display:inline-flex!important;font:13px Kitchen,sans-serif!important;color:#49372d!important;margin-right:6px!important}
+ html body #collectionLab .cardLibrary>aside>button{flex:0 0 auto!important;width:auto!important;min-width:44px!important;min-height:34px!important;padding:0 12px!important;margin:0!important;grid-column:auto!important;font-size:13px!important}
+ html body #collectionLab .cardLibrary>aside>details{order:9;flex:1 1 100%!important;width:100%!important;margin:0!important}
+ html body #collectionLab .cardLibrary>aside>details>summary{width:100%!important;justify-content:center!important}
+ html body #collectionLab .cardLibrary>:not(aside){min-height:0!important;width:100%!important}
+}
+/* 뽑기 결과: 어두운 무대 + 세로에선 카드 크게 */
+html body dialog.sysReveal[open]{background:radial-gradient(circle at 50% 42%,#6a3a1a 0%,#2a140a 55%,#0d0603 100%)!important;border:0!important;box-shadow:none!important;border-image:none!important}
+html body dialog.sysReveal[open]::before,html body dialog.sysReveal[open]::after{display:none!important}
+@media (orientation:portrait){
+ html body .sysReveal[data-n="10"] .sysRevealGrid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px!important;justify-items:center!important;padding:0 6px!important}
+ html body .sysReveal[data-n="10"] .sysCard{width:min(112px,28vw)!important}
+ html body .sysReveal[data-n="10"] .sysCard:first-child{grid-column:1/-1}
+}
 }
