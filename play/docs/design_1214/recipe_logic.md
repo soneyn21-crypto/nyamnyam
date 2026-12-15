@@ -109,6 +109,13 @@
 |쌀 + 카레가루 + 닭고기 + 감자|치킨 감자 카레 (chickenPotatoCurry)|5|필수 재료 포함|금빛 감자비룡 · blunt Y · fire · blast|규칙 통과|—|
 |오렌지 + 사과 + 우유|사과 오렌지 우유 스무디 (fruitSmoothie)|4|필수 재료 포함|무지개 밀키린 · magic O · ice · zone|규칙 통과|—|
 |라면 면 + 고추장 + 새우 + 오징어|해물라면 (seaRamen)|6|필수 재료 포함|푸른 면해룡 · spear S · water · line|규칙 통과|—|
+|감자 + 밀가루|회오리감자 (swirlPotato)|2|필수 재료 포함|폭풍 회오리왕 · gust O · earth · ring|규칙 통과|—|
+|감자 + 토마토|감자튀김 (frenchFries)|2|필수 재료 포함|황금 튀김장군 · dart R · fire · line|규칙 통과|—|
+|옥수수 + 치즈|버터 옥수수구이 (butterCornGrill)|2|필수 재료 포함|버터콘 사령관 · cannon Y · holy · blast|규칙 통과|—|
+|옥수수 + 쌀|팝콘 (popcorn)|2|필수 재료 포함|폭죽 팝콘왕 · cannon P · fire · blast|규칙 통과|—|
+|고추장 + 밀가루|고추튀김 (chiliFry)|2|필수 재료 포함|홍염 고추무사 · fist R · fire · strike|규칙 통과|—|
+|버섯 + 닭고기|버섯꼬치 (mushSkewer)|2|필수 재료 포함|숲의 꼬치대장 · spear G · earth · line|규칙 통과|—|
+|토마토 + 치즈|토마토 카프레제 (caprese)|2|필수 재료 포함|카프레제 성기사 · spear W · holy · cross|규칙 통과|—|
 
 ## 원화 대기 레시피의 대체 결과
 

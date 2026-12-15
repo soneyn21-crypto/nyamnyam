@@ -2492,7 +2492,9 @@
    "role": "화력",
    "motion": "spear I",
    "art": {
-    "foodEvolutionHQ07": "evo-hq-r08-salmonSteak.webp"
+    "foodEvolutionHQ07": "art/yorimon/px/004_pt.webp",
+    "legacyHQ07": "evo-hq-r08-salmonSteak.webp",
+    "yorimon": "004"
    },
    "casts": [
     {
@@ -2659,7 +2661,9 @@
    "role": "감속",
    "motion": "spear O",
    "art": {
-    "foodEvolutionHQ07": "evo-hq-r08-roastCarrot.webp"
+    "foodEvolutionHQ07": "art/yorimon/px/001_pt.webp",
+    "legacyHQ07": "evo-hq-r08-roastCarrot.webp",
+    "yorimon": "001"
    },
    "casts": [
     {
@@ -2699,7 +2703,9 @@
    "role": "방깎",
    "motion": "twin/claw V",
    "art": {
-    "foodEvolutionHQ07": "evo-hq-r07-onionRoast.webp"
+    "foodEvolutionHQ07": "art/yorimon/px/002_pt.webp",
+    "legacyHQ07": "evo-hq-r07-onionRoast.webp",
+    "yorimon": "002"
    },
    "casts": [
     {
@@ -2944,7 +2950,9 @@
    "role": "지원",
    "motion": "sword G",
    "art": {
-    "foodEvolutionHQ07": "evo-hq-r08-seaweedRoll.webp"
+    "foodEvolutionHQ07": "art/yorimon/px/003_pt.webp",
+    "legacyHQ07": "evo-hq-r08-seaweedRoll.webp",
+    "yorimon": "003"
    },
    "casts": [
     {
@@ -9379,6 +9387,293 @@
    "votes": "AAA",
    "winner": "A",
    "result": "pudding"
+  },
+  {
+   "id": "swirlPotato",
+   "name": "회오리감자",
+   "names": [
+    "회오리링",
+    "토네이도 포테",
+    "폭풍 회오리왕"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1216",
+   "active": true,
+   "need": [
+    22,
+    6
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "gust O",
+   "art": {
+    "foodEvolutionHQ07": "art/yorimon/px/005_pt.webp",
+    "yorimon": "005"
+   },
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "earth",
+     "effect": "earth"
+    },
+    {
+     "kind": "ring",
+     "element": "earth",
+     "effect": "earth"
+    }
+   ],
+   "power": 27,
+   "icon": "🥔",
+   "artTier": "하급",
+   "pool": "me",
+   "yorimon": "005"
+  },
+  {
+   "id": "frenchFries",
+   "name": "감자튀김",
+   "names": [
+    "프렌치링",
+    "프라이 기사",
+    "황금 튀김장군"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1216",
+   "active": true,
+   "need": [
+    22,
+    5
+   ],
+   "role": "속사",
+   "skill": "pierce",
+   "motion": "dart R",
+   "art": {
+    "foodEvolutionHQ07": "art/yorimon/px/006_pt.webp",
+    "yorimon": "006"
+   },
+   "casts": [
+    {
+     "kind": "line",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "line",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 26,
+   "icon": "🍟",
+   "artTier": "하급",
+   "pool": "me",
+   "yorimon": "006"
+  },
+  {
+   "id": "butterCornGrill",
+   "name": "버터 옥수수구이",
+   "names": [
+    "콘버티",
+    "옥수수 포수",
+    "버터콘 사령관"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1216",
+   "active": true,
+   "need": [
+    36,
+    8
+   ],
+   "role": "지원",
+   "skill": "support",
+   "motion": "cannon Y",
+   "art": {
+    "foodEvolutionHQ07": "art/yorimon/px/007_pt.webp",
+    "yorimon": "007"
+   },
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "blast",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 26,
+   "icon": "🌽",
+   "artTier": "하급",
+   "pool": "me",
+   "yorimon": "007"
+  },
+  {
+   "id": "popcorn",
+   "name": "팝콘",
+   "names": [
+    "팝콩이",
+    "팝팝 전사",
+    "폭죽 팝콘왕"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1216",
+   "active": true,
+   "need": [
+    36,
+    0
+   ],
+   "role": "광역",
+   "skill": "burst",
+   "motion": "cannon P",
+   "art": {
+    "foodEvolutionHQ07": "art/yorimon/px/008_pt.webp",
+    "yorimon": "008"
+   },
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "blast",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 27,
+   "icon": "🍿",
+   "artTier": "하급",
+   "pool": "me",
+   "yorimon": "008"
+  },
+  {
+   "id": "chiliFry",
+   "name": "고추튀김",
+   "names": [
+    "고추링",
+    "튀김 닌자",
+    "홍염 고추무사"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1216",
+   "active": true,
+   "need": [
+    12,
+    6
+   ],
+   "role": "화력",
+   "skill": "burn",
+   "motion": "fist R",
+   "art": {
+    "foodEvolutionHQ07": "art/yorimon/px/009_pt.webp",
+    "yorimon": "009"
+   },
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "strike",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 28,
+   "icon": "🌶️",
+   "artTier": "하급",
+   "pool": "me",
+   "yorimon": "009"
+  },
+  {
+   "id": "mushSkewer",
+   "name": "버섯꼬치",
+   "names": [
+    "꼬치버섯",
+    "버섯 창병",
+    "숲의 꼬치대장"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1216",
+   "active": true,
+   "need": [
+    27,
+    21
+   ],
+   "role": "방깎",
+   "skill": "chain",
+   "motion": "spear G",
+   "art": {
+    "foodEvolutionHQ07": "art/yorimon/px/010_pt.webp",
+    "yorimon": "010"
+   },
+   "casts": [
+    {
+     "kind": "line",
+     "element": "earth",
+     "effect": "nature"
+    },
+    {
+     "kind": "line",
+     "element": "earth",
+     "effect": "nature"
+    }
+   ],
+   "power": 27,
+   "icon": "🍄",
+   "artTier": "하급",
+   "pool": "me",
+   "yorimon": "010"
+  },
+  {
+   "id": "caprese",
+   "name": "토마토 카프레제",
+   "names": [
+    "카프링",
+    "토마 방패병",
+    "카프레제 성기사"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1216",
+   "active": true,
+   "need": [
+    5,
+    8
+   ],
+   "role": "감속",
+   "skill": "slow",
+   "motion": "spear W",
+   "art": {
+    "foodEvolutionHQ07": "art/yorimon/px/011_pt.webp",
+    "yorimon": "011"
+   },
+   "casts": [
+    {
+     "kind": "cross",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "cross",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 27,
+   "icon": "🍅",
+   "artTier": "하급",
+   "pool": "me",
+   "yorimon": "011"
   }
  ]
 }

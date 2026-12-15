@@ -115,7 +115,8 @@ def eff_dps(atk, aspd, shape, cov):
 # ── 레시피 100 (v3, 토마토 → 마늘) ────────────────────────────
 TIER_STAR = [(30, None), (25, 4), (20, 5), (15, 6), (10, 7)]   # 하급 30 은 10장씩 ★1·★2·★3
 ART_MATCH = {  # 레시피 번호 → 기존 그림 유닛 id (이름·주재료가 같은 것만)
-    1: 'roastCarrot', 2: 'onionRoast', 3: 'seaweedRoll', 4: 'salmonSteak', 10: 'pantry27', 12: 'friedEgg',
+    1: 'roastCarrot', 2: 'onionRoast', 3: 'seaweedRoll', 4: 'salmonSteak', 5: 'swirlPotato', 6: 'frenchFries',
+    7: 'butterCornGrill', 8: 'popcorn', 9: 'chiliFry', 10: 'mushSkewer', 11: 'caprese', 12: 'friedEgg',  # 1~11 = 12-16 신규 요리몬(art/yorimon)
     18: 'pantry24', 24: 'salmonSushi', 31: 'kimbap', 33: 'omelet', 35: 'cheeseBurger', 47: 'gratin',
     52: 'tteok', 56: 'pizza', 57: 'ramen', 87: 'bibimbap', 100: 'seaRamen',
 }
@@ -523,6 +524,9 @@ def write_doc(roster, cov, spread, f2p, whale, days_f2p, days_whale):
         L.append('| %s | %s | %d | %.1f | %.2f | %s | %s | %s | %.1f | %d | %s |' % (
             u['id'], u['name'], u['star'], u['atk'], u['aspd'], RANGE_KO[u['range']], ELEMENT_KO[u['element']],
             SKILL_KO[u['skill']], u['dps'], u['cost'], u['art'] or '-'))
+    horde = PLAY / 'docs/balance_horde_1216.md'   # 12-16 물량 전투 절(play/qa/horde_sim.py 결과) — 다시 만들어도 유지
+    if horde.exists():
+        L += ['', horde.read_text('utf-8').rstrip()]
     (PLAY / 'docs/balance_1215.md').write_text('\n'.join(L) + '\n', 'utf-8')
 
 

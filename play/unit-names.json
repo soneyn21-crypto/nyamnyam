@@ -2539,5 +2539,68 @@
   "ballot": 142,
   "votes": "AAA",
   "winner": "A"
+ },
+ "swirlPotato": {
+  "recipe": "회오리감자",
+  "names": [
+   "회오리링",
+   "토네이도 포테",
+   "폭풍 회오리왕"
+  ],
+  "source": "yorimon-1216"
+ },
+ "frenchFries": {
+  "recipe": "감자튀김",
+  "names": [
+   "프렌치링",
+   "프라이 기사",
+   "황금 튀김장군"
+  ],
+  "source": "yorimon-1216"
+ },
+ "butterCornGrill": {
+  "recipe": "버터 옥수수구이",
+  "names": [
+   "콘버티",
+   "옥수수 포수",
+   "버터콘 사령관"
+  ],
+  "source": "yorimon-1216"
+ },
+ "popcorn": {
+  "recipe": "팝콘",
+  "names": [
+   "팝콩이",
+   "팝팝 전사",
+   "폭죽 팝콘왕"
+  ],
+  "source": "yorimon-1216"
+ },
+ "chiliFry": {
+  "recipe": "고추튀김",
+  "names": [
+   "고추링",
+   "튀김 닌자",
+   "홍염 고추무사"
+  ],
+  "source": "yorimon-1216"
+ },
+ "mushSkewer": {
+  "recipe": "버섯꼬치",
+  "names": [
+   "꼬치버섯",
+   "버섯 창병",
+   "숲의 꼬치대장"
+  ],
+  "source": "yorimon-1216"
+ },
+ "caprese": {
+  "recipe": "토마토 카프레제",
+  "names": [
+   "카프링",
+   "토마 방패병",
+   "카프레제 성기사"
+  ],
+  "source": "yorimon-1216"
  }
 }

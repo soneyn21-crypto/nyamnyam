@@ -1,0 +1,209 @@
+/* 12-16 전 화면 디자인 검수 반영 (play/docs/design_audit_1216.md)
+   - CSS 도형·SVG 아이콘 대신 실제 그림: art/ui2(ic_*, eq_*, btn_*, card_*), art/ui(kit-frame·kit-banner·kit-close·icon-*)
+   - 레이어 ui16 은 index.html 맨 앞 @layer 선언에서 가장 먼저 → !important 규칙이 기존 레이어(nyamScreen 등)를 이긴다.
+   - 크기·배치는 가운데 정렬·줄바꿈·겹침 수정에 필요한 곳만 바꾼다. */
+@layer ui16 {
+:root{
+ /* 색 있는 SVG 아이콘(배경으로 쓰는 것) → 그림 */
+ --ui-i-star:url(art/ui2/ic_star.webp)!important;
+ --ui-i-lock:url(art/ui2/eq_lock.webp)!important;
+ --ui-i-gift:url(art/ui2/ic_gift.webp)!important;
+ --ui-i-coin:url(art/ui/icon-coin.webp)!important;
+ --ui-i-card:url(art/ui/icon-cards.webp)!important;
+ --ui-i-crown:url(art/ui/icon-trophy-laurel.webp)!important;
+ --ui-i-trophy:url(art/ui/icon-trophy.webp)!important;
+ --ui-i-medal:url(art/ui/icon-medal-gold.webp)!important;
+ --ui-i-chest:url(art/ui/icon-chest.webp)!important;
+ --ui-i-ticket:url(art/ui/icon-ticket.webp)!important;
+ --r16-btn-gold:url(art/ui2/btn_gold.webp);
+ --r16-btn-cream:url(art/ui2/btn_cream.webp);
+ --r16-btn-green:url(art/ui2/btn_green.webp);
+ --r16-ink:#4a2c0c;
+}
+
+/* ── 공통: 그림 버튼판(9분할) ── */
+.r16Btn,.r16Btn.primary{
+ border-style:solid!important;border-color:transparent!important;border-width:0 20px!important;
+ border-image:var(--r16-btn-cream) 0 128 fill / 0 20px stretch!important;
+ background:none!important;box-shadow:none!important;border-radius:0!important;
+ color:var(--r16-ink)!important;text-shadow:0 1px 0 #fff8e2!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+ text-align:center!important;white-space:nowrap!important;word-break:keep-all!important;
+ padding:0 6px!important;min-height:44px!important;font-family:Kitchen,sans-serif!important;
+}
+.r16Btn.primary,.r16Btn[data-r16="gold"]{border-image-source:var(--r16-btn-gold)!important}
+.r16Btn[data-r16="green"]{border-image-source:var(--r16-btn-green)!important;color:#fff6d8!important;text-shadow:0 1px 2px #0b3a24!important}
+.r16Btn:active{translate:0 1px;filter:brightness(.96)}
+.r16Btn::before{display:none!important}
+.r16Btn img.r16Ico{width:26px;height:26px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 0 rgb(0 0 0/.25))}
+
+/* ── 전투 대화창 공통: 그림 패널 + 리본 제목 ── */
+html body #overlay #dialog.r16Panel{
+ border:16px solid transparent!important;border-image:url(art/ui/kit-frame.webp) 42 fill / 16px stretch!important;
+ background:none!important;box-shadow:0 10px 30px rgb(0 0 0/.45)!important;border-radius:0!important;padding:4px 10px 8px!important;
+}
+html body #overlay #dialog.r16Panel>#battleDialogTitle{
+ background:url(art/ui/kit-banner.webp) center/100% 100% no-repeat!important;clip-path:none!important;border:0!important;box-shadow:none!important;
+ margin:0 auto 2px!important;width:min(100%,340px)!important;min-height:46px!important;padding:4px 44px 12px!important;flex:none!important;position:relative!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+ color:#fff7dc!important;font:400 clamp(16px,4.6dvh,22px)/1.1 Kitchen,sans-serif!important;white-space:nowrap!important;
+ -webkit-text-stroke:2px #1d4a33;paint-order:stroke fill;text-shadow:0 2px 0 #123423!important;overflow:visible!important;
+}
+html body #overlay #dialog.r16Panel>#battleDialogTitle::before,html body #overlay #dialog.r16Panel>#battleDialogTitle::after{display:none!important;content:none!important}
+html body #overlay #dialog.r16Panel .dialogDismiss{
+ position:absolute!important;right:-26px!important;top:50%!important;translate:0 -60%!important;width:40px!important;height:40px!important;
+ background:url(art/ui/kit-close.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important;font-size:0!important;color:transparent!important;
+}
+html body #overlay #dialog.r16Panel .dialogBody,html body #overlay #dialog.r16Panel .dialogBody p{text-align:center!important}
+
+/* ── 일시정지 창 ── */
+html body #overlay #dialog.r16Pause{width:min(86vw,380px)!important;padding-bottom:12px!important}
+html body #overlay #dialog.r16Pause .r16PauseArt{display:block;width:clamp(56px,16dvh,86px);height:clamp(56px,16dvh,86px);margin:2px auto 0;object-fit:contain;animation:r16Sway 2.4s ease-in-out infinite}
+@keyframes r16Sway{50%{rotate:8deg}}
+html body #overlay #dialog.r16Pause .pauseNote{margin:2px 0 6px!important;font:400 clamp(13px,3.8dvh,16px)/1.25 Kitchen,sans-serif!important;color:var(--r16-ink)!important}
+html body #overlay #dialog.r16Pause .options{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:0 6px!important}
+html body #overlay #dialog.r16Pause .options>button:first-child{grid-column:1/-1}
+html body #overlay #dialog.r16Pause .options>button{min-height:clamp(42px,12dvh,52px)!important;font-size:clamp(14px,4dvh,18px)!important;width:auto!important}
+
+/* ── 전투 설정(= 전투 중 메뉴) ── */
+html body #overlay #dialog.r16Panel.battleSettingsMenu .options{gap:6px!important}
+html body #overlay #dialog.r16Panel.battleSettingsMenu .options>button{
+ border:0!important;border-image:url(art/ui2/btn_small_cream.webp) 40 60 fill / 10px 14px stretch!important;
+ background:none!important;box-shadow:none!important;color:var(--r16-ink)!important;border-radius:0!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+ border-style:solid!important;border-color:transparent!important;border-width:7px 12px!important;padding:0 2px!important;min-height:38px!important;line-height:1.1!important;
+}
+html body #overlay #dialog.r16Panel.battleSettingsMenu .options>button.settingDanger{filter:hue-rotate(-28deg) saturate(1.5)}
+html body #overlay #dialog.r16Panel.battleSettingsMenu .settingDone{
+ border-style:solid!important;border-color:transparent!important;border-width:0 22px!important;border-image:var(--r16-btn-gold) 0 128 fill / 0 22px stretch!important;
+ background:none!important;box-shadow:none!important;color:var(--r16-ink)!important;min-height:46px!important;border-radius:0!important;
+}
+html body #overlay #dialog.r16Panel.battleSettingsMenu .prefsState{
+ background:#e8dcc0!important;color:#6b5434!important;border:1.5px solid #b89a63!important;border-radius:999px!important;padding:1px 10px!important;
+}
+html body #overlay #dialog.r16Panel.battleSettingsMenu [data-on="true"] .prefsState{background:#2f7d55!important;color:#fff7dc!important;border-color:#1d5b3c!important}
+html body #overlay #dialog.r16Panel.battleSettingsMenu .prefsState::before{display:none!important}
+html body #overlay #dialog.r16Panel.battleSettingsMenu .settingIntro{text-align:center!important;margin:0 0 4px!important}
+
+/* ── 결과 창(승리·패배): 리본·별 그림·보상 칸·그림 버튼, 개발용 설명 줄 숨김 ── */
+html body #overlay #dialog.r16Result>#battleDialogTitle{display:none!important}
+html body #overlay #dialog.r16Result{display:flex!important;flex-direction:column!important;width:min(94vw,560px)!important;max-width:none!important}
+html body #overlay #dialog.r16Result .options>button.primary:first-child:nth-last-child(3){flex-basis:100%!important;max-width:none!important}
+html body #overlay #dialog.r16Result .options>button{overflow:hidden!important;text-overflow:ellipsis!important}
+html body #overlay #dialog.r16Result .r16Ribbon{order:-3;flex:none;position:relative;margin:0 auto;width:min(100%,360px);height:clamp(58px,15dvh,78px);
+ background:url(art/ui/kit-banner.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:12px}
+html body #overlay #dialog.r16Result .r16Ribbon{background:none!important}
+html body #overlay #dialog.r16Result .r16Ribbon::before{content:"";position:absolute;inset:0;background:url(art/ui/kit-banner.webp) center/100% 100% no-repeat;z-index:-1}
+html body #overlay #dialog.r16Result.r16Win .r16Ribbon::before{filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.08)}
+html body #overlay #dialog.r16Result.r16Lose .r16Ribbon::before{filter:sepia(1) saturate(3) hue-rotate(-50deg) brightness(.82)}
+html body #overlay #dialog.r16Result .r16Ribbon{isolation:isolate}
+html body #overlay #dialog.r16Result .r16Sub{order:-3;flex:none;margin:-2px auto 2px;font:400 clamp(12px,3.4dvh,15px)/1.2 Kitchen,sans-serif;color:#6b4a22;white-space:nowrap;text-align:center}
+html body #overlay #dialog.r16Result .r16Ribbon b{font:400 clamp(24px,7dvh,34px)/1 Kitchen,sans-serif;color:#fff;letter-spacing:.06em;-webkit-text-stroke:3px #4a2c0c;paint-order:stroke fill;filter:hue-rotate(0)}
+html body #overlay #dialog.r16Result .r16Ribbon small{display:none;font:400 clamp(11px,3dvh,13px)/1.2 Kitchen,sans-serif;color:#fff7dc;-webkit-text-stroke:2px #2a1a08;paint-order:stroke fill;white-space:nowrap}
+html body #overlay #dialog.r16Result .stdFirstWin,html body #overlay #dialog.r16Result .stdStars{order:-2!important}
+html body #overlay #dialog.r16Result .r16Gains{order:-1;flex:none;display:flex;justify-content:center;gap:clamp(6px,2vw,12px);margin:6px auto 4px;flex-wrap:wrap}
+html body #overlay #dialog.r16Result .r16Gains span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:clamp(62px,15vw,84px);padding:4px 6px 5px;
+ border:8px solid transparent;border-image:url(art/ui2/btn_small_cream.webp) 40 60 fill / 8px 12px stretch;color:var(--r16-ink)}
+html body #overlay #dialog.r16Result .r16Gains img{width:clamp(26px,7.5dvh,36px);height:clamp(26px,7.5dvh,36px);object-fit:contain}
+html body #overlay #dialog.r16Result .r16Gains b{font:400 clamp(14px,4dvh,18px)/1.1 Kitchen,sans-serif;white-space:nowrap}
+html body #overlay #dialog.r16Result .r16Gains small{font:400 11px/1.1 Kitchen,sans-serif;color:#7a5a32;white-space:nowrap}
+html body #overlay #dialog.r16Result .dialogBody>p.small,
+html body #overlay #dialog.r16Result .resultSheet section small,
+html body #overlay #dialog.r16Result .resultSheet>strong,
+html body #overlay #dialog.r16Result .resultSheet section:first-of-type,
+html body #overlay #dialog.r16Result .resultSheet section:has(.small)>small,
+html body #overlay #dialog.r16Result .journeyResult .piece{display:none!important}
+html body #overlay #dialog.r16Result .journeyClearArt img{max-height:16dvh!important;object-fit:cover!important}
+html body #overlay #dialog.r16Result .resultSheet,html body #overlay #dialog.r16Result .resultSheet section{text-align:center!important}
+html body #overlay #dialog.r16Result .options{display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important}
+html body #overlay #dialog.r16Result .options>button{flex:1 1 0!important;min-width:min(30%,140px)!important;max-width:220px!important;min-height:clamp(42px,12dvh,52px)!important;font-size:clamp(13px,3.8dvh,17px)!important}
+html body #overlay #dialog.r16Result .stdStarRow{justify-content:center!important}
+html body #overlay #dialog.r16Result .sysResult,html body #overlay #dialog.r16Result .sysResStars{text-align:center!important;justify-content:center!important}
+
+/* ── 시트 제목: 한 글자 줄바꿈 방지·가운데 ── */
+dialog .sheetHead h2,#sysHub .sysTop h2,#sysHub h2{white-space:nowrap!important;word-break:keep-all!important;text-align:center!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* ── 전투 화면 ── */
+/* 하단 안내 한 줄(두 줄 겹침 수정) */
+#field #contextGuide{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;height:auto!important;min-height:0!important;
+ line-height:1.25!important;padding:2px 12px!important;display:block!important;text-align:center!important;font-size:clamp(10px,2.9dvh,13px)!important}
+#field #contextGuide[hidden]{display:none!important}
+/* 소환 버튼: 그림 왼쪽 · 글자 두 줄 가운데, 넘침 없이 */
+#cook.cook{display:grid!important;grid-template-columns:auto auto!important;grid-template-rows:auto auto!important;justify-content:center!important;align-content:center!important;align-items:center!important;column-gap:6px!important;row-gap:0!important;text-align:center!important;overflow:hidden!important;line-height:1.15!important}
+#cook.cook br{display:none!important}
+#cook.cook>.piece,#cook.cook>.evoActor,#cook.cook>span[class*="piece"]{grid-row:1/3;grid-column:1;width:clamp(28px,8dvh,40px)!important;height:clamp(28px,8dvh,40px)!important;margin:0!important}
+/* HUD 라벨 넘침 */
+.hud small{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;text-align:center!important}
+@media (max-width:440px){.hud small{font-size:10px!important;letter-spacing:-.03em}}
+
+/* ── 모험 수첩: 탭 그림 아이콘 · 뽑기 버튼 그림판 ── */
+#sysHub .sysTab .r16TabIco{width:20px;height:20px;object-fit:contain;flex:none;margin-right:3px;vertical-align:-4px}
+#sysHub .sysTab{display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important}
+#sysHub [data-pull]{border-style:solid!important;border-color:transparent!important;border-width:0 18px!important;border-image:var(--r16-btn-cream) 0 128 fill / 0 18px stretch!important;
+ background:none!important;box-shadow:none!important;border-radius:0!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
+#sysHub [data-pull="10"]{border-image-source:var(--r16-btn-gold)!important}
+#sysHub [data-pull] .r16Tk{width:22px;height:18px;object-fit:contain;vertical-align:-3px;margin-right:2px}
+#sysHub [data-pull]:disabled{filter:grayscale(.7) opacity(.7)}
+
+/* ── 무료 보상(우편함) 판: 남색 네모 → 크림 그림판 ── */
+.r16Mail .r16MailRow{border:12px solid transparent!important;border-image:url(art/ui/kit-frame.webp) 42 fill / 12px stretch!important;background:none!important;color:var(--r16-ink)!important;box-shadow:none!important;border-radius:0!important}
+
+/* ── 전투 하단: 처치 막대(killMeter)와 안내 줄 겹침 → 안내 줄을 위로 ── */
+body .wrap .layout .panel #field:has(.killMeter) #contextGuide{bottom:clamp(18px,5dvh,24px)!important}
+
+/* ── 영웅 장비 칸: 선 그림(svg) → 장비 그림 eq_* ── */
+[aria-label^="투구"] .wardrobeIcon,[aria-label^="갑옷"] .wardrobeIcon,[aria-label^="신발"] .wardrobeIcon,[aria-label^="목걸이"] .wardrobeIcon,[aria-label^="반지"] .wardrobeIcon,[aria-label^="무기"] .wardrobeIcon{
+ background:center/contain no-repeat!important;width:clamp(24px,7dvh,34px)!important;height:clamp(24px,7dvh,34px)!important;display:inline-block!important;border:0!important;box-shadow:none!important}
+[aria-label^="투구"] .wardrobeIcon{background-image:url(art/ui2/eq_helmet.webp)!important}
+[aria-label^="갑옷"] .wardrobeIcon{background-image:url(art/ui2/eq_armor.webp)!important}
+[aria-label^="신발"] .wardrobeIcon{background-image:url(art/ui2/eq_boots.webp)!important}
+[aria-label^="목걸이"] .wardrobeIcon{background-image:url(art/ui2/eq_necklace.webp)!important}
+[aria-label^="반지"] .wardrobeIcon{background-image:url(art/ui2/eq_ring.webp)!important}
+[aria-label^="무기"] .wardrobeIcon{background-image:url(art/ui2/eq_knife.webp)!important}
+[aria-label^="투구"] .wardrobeIcon svg,[aria-label^="갑옷"] .wardrobeIcon svg,[aria-label^="신발"] .wardrobeIcon svg,[aria-label^="목걸이"] .wardrobeIcon svg,[aria-label^="반지"] .wardrobeIcon svg,[aria-label^="무기"] .wardrobeIcon svg{display:none!important}
+.heroEquipGrid button{text-align:center!important;justify-items:center!important;align-items:center!important}
+
+/* ── 보상 우편함: 남색 네모 줄 → 크림 그림판 + 선물 그림 + 금 버튼 ── */
+#collectionLab .rewardMail>div[data-usage]{
+ border:12px solid transparent!important;border-image:url(art/ui/kit-frame.webp) 42 fill / 12px stretch!important;
+ background:none!important;color:#4a2c0c!important;box-shadow:none!important;border-radius:0!important;
+ display:grid!important;grid-template-columns:auto 1fr auto!important;align-items:center!important;gap:8px!important;padding:2px 4px!important}
+#collectionLab .rewardMail>div[data-usage]::before{content:"";width:clamp(30px,9dvh,42px);height:clamp(30px,9dvh,42px);background:url(art/ui2/ic_gift.webp) center/contain no-repeat}
+#collectionLab .rewardMail>div[data-usage]>span{text-align:left!important;color:#4a2c0c!important;font-family:Kitchen,sans-serif!important}
+#collectionLab .rewardMail>div[data-usage]>button,#collectionLab .rewardMail>.batchAction{
+ border-style:solid!important;border-color:transparent!important;border-width:0 16px!important;border-image:url(art/ui2/btn_gold.webp) 0 128 fill / 0 16px stretch!important;
+ background:none!important;box-shadow:none!important;color:#4a2c0c!important;border-radius:0!important;min-height:38px!important;white-space:nowrap!important;padding:0 4px!important}
+#collectionLab .rewardMail>button:not(.batchAction){
+ border-style:solid!important;border-color:transparent!important;border-width:0 16px!important;border-image:url(art/ui2/btn_green.webp) 0 128 fill / 0 16px stretch!important;
+ background:none!important;box-shadow:none!important;color:#fff6d8!important;border-radius:0!important;min-height:38px!important}
+#collectionLab .rewardMail .itemEdge{position:absolute!important}
+
+/* ── 출석(세로 화면): 칸 위아래 글자 잘림 → 그림 줄이고 글자 한 단계 작게 ── */
+@media (orientation:portrait){
+ dialog.attendance .rewardCell:not(.weekPrize){justify-content:space-evenly!important;gap:0!important;padding:3px 2px!important}
+ dialog.attendance .rewardCell:not(.weekPrize) .booster{height:40%!important}
+ dialog.attendance .rewardCell .rewardDay,dialog.attendance .rewardCell small{font-size:.78em!important;line-height:1.1!important}
+ dialog.attendance .rewardCell b{font-size:.86em!important;line-height:1.1!important}
+}
+
+/* ── 뽑기 확대 연출이 '건너뛰기' 버튼을 덮던 문제: 버튼 줄을 위로 ── */
+.sysReveal .sysZoom{z-index:1}
+.sysReveal .sysRevealBar{position:relative!important;z-index:2!important}
+
+/* ── 로비 스테이지 띠: 썸네일이 풀밭 가운데만 보이던 것 → 지역 풍경(윗부분)이 보이게 ── */
+html body[data-lobby] #homeScreen #playMenu .lobStageArt{background-position:50% 4%!important;background-size:cover!important}
+
+/* ── 상점 위 글자 알약(가방·패스·검색·테마) → 그림 아이콘 + 글자 ── */
+#store #shopBag,#store [data-section="pass"],#store .stdFind,#store #themeOpen{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;white-space:nowrap!important}
+#store #shopBag::before,#store button[data-section="pass"]::before,#store .stdFind::before,#store #themeOpen::before{content:"";width:20px;height:20px;flex:none;background:center/contain no-repeat}
+#store #shopBag::before{background-image:url(art/ui2/ic_bag.webp)}
+#store button[data-section="pass"]::before{background-image:url(art/ui/icon-ticket.webp)}
+#store .stdFind::before{background-image:url(art/ui2/ic_search.webp)}
+#store #themeOpen::before{background-image:url(art/ui2/ic_palette.webp)}
+#store .stdFind svg{display:none!important}
+
+/* ── 모험 단계 결과 별(글자 ★) → 별 그림 ── */
+#dialog .sysResStars span{color:transparent!important;background:url(art/ui2/ic_star.webp) top center/clamp(26px,8dvh,36px) no-repeat!important;padding-top:clamp(28px,8.5dvh,38px)!important;text-shadow:none!important;display:inline-flex!important;flex-direction:column!important;align-items:center!important}
+#dialog .sysResStars span:not(.on){filter:grayscale(1) opacity(.55)}
+#dialog .sysResStars span small{color:#5a3a1a!important}
+}

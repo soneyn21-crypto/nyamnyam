@@ -15,7 +15,7 @@
   let n=0;
   if(won){
    const lim=typeof defeatLimit==='function'?defeatLimit():100;
-   const peak=(player.peakEnemies||0);
+   const peak=(player.peakCore??player.peakEnemies??0); // 12-16 물량 전투: 대형 웨이브 잡몹은 별 판정에서 제외
    n=1+(peak<lim*.6?1:0)+(peak<lim*.3?1:0);
   }
   const k=worldJourney.starKey(player.stageNo,player.levelNo,player.difficulty,player.floor),prevBest=best[k]||0,isNew=n>prevBest;

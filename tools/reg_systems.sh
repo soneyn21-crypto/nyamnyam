@@ -16,5 +16,6 @@ run batch python3 play/qa/test_batch.py "$URL"
 run no_artless python3 play/tools/test_no_artless.py "$URL"
 run enemy_audit python3 play/qa/enemy_audit.py "$URL"
 [ -f play/qa/test_systems_1215.py ] && run systems_1215 python3 play/qa/test_systems_1215.py "$URL"
+[ -f play/qa/test_ui_yorimon_1216.py ] && run ui_yorimon_1216 python3 play/qa/test_ui_yorimon_1216.py "$URL"
 echo "== reg_systems: $pass passed, $fail failed ${failed[*]:-}"
 [ "$fail" -eq 0 ]

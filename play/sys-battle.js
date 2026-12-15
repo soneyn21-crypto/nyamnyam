@@ -60,7 +60,7 @@
   if(!active)return;
   try{if(player.sysKey!==active.key)return}catch{return}
   const lim=typeof defeatLimit==='function'?defeatLimit():100;
-  stat={won:e.detail?.status==='won',time:Math.round(player.time||0),leaked:(player.peakEnemies||0)<lim*.3?0:1};
+  stat={won:e.detail?.status==='won',time:Math.round(player.time||0),leaked:(player.peakCore??player.peakEnemies??0)<lim*.3?0:1};
  });
  // 결과: 시스템 단계 기록 + 짧은 결과 창(기존 단계 기록은 건드리지 않음)
  function sysResult(s){
