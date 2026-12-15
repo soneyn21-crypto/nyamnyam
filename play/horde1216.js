@@ -44,7 +44,7 @@
  }
  function warn(s,n){
   if(!playing||s!==player)return;
-  try{battleMoment('대형 웨이브!','적 '+n+'마리가 몰려와요',true)}catch{}
+  try{battleMoment('대형 웨이브!','적 '+n+'마리가 몰려와요',true);const bm=document.getElementById('battleMoment');if(bm){bm.classList.add('megaWave');setTimeout(()=>bm.classList.remove('megaWave'),1400)}}catch{}
   try{document.body.dataset.hordeWarn='1';setTimeout(()=>{delete document.body.dataset.hordeWarn},2600)}catch{}
   try{window.combatAudio?.play?.('wave-warning')}catch{}
  }

@@ -1,0 +1,28 @@
+/* 12-16 세로 화면 보정 + 새 그림 */
+@layer ui16{
+#field #battleMoment.megaWave strong{background:url(art/ui3/wave_banner.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:clamp(12px,3.2dvh,22px) clamp(70px,22vw,150px)!important;min-width:min(86vw,520px);color:#fff4d2;text-shadow:0 2px 0 #5a0d0d,0 0 6px #3a0606}
+#field #battleMoment.megaWave small{background:#4a0f0fd9!important}
+body #dialog.battleSettingsMenu .options>button.p16Has{display:grid!important;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;text-align:left}
+body #dialog.battleSettingsMenu .options>button.p16Has>.p16Ico{grid-row:1/span 3;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 0 #0003)}
+body #dialog.battleSettingsMenu .options>button.p16Has>:not(.p16Ico){grid-column:2}
+#homeScreen h1 img[src*="logo2"]{object-fit:contain}
+@media (orientation:portrait){
+ #boot{background:#7cc0f5 url(title_v.webp) center/cover no-repeat!important}
+}
+@media (orientation:portrait){
+ html body #homeScreen:has(#welcome:not([hidden])):not([hidden]){background:#7cc0f5 url(title_v.webp) center bottom/cover no-repeat!important}
+ html body #homeScreen:has(#playMenu:not([hidden])):not([hidden]){background:linear-gradient(180deg,rgb(18 10 5/.45),rgb(18 10 5/0) 14%),linear-gradient(0deg,rgb(40 26 18/.85),rgb(40 26 18/0) 26%),url(lobby_v.webp) center bottom/cover no-repeat,#cfe6f5!important}
+ html.lowPower body #homeScreen:has(#welcome:not([hidden])):not([hidden]){background-image:url(compact/title_v.webp)!important}
+ html.lowPower body #homeScreen:has(#playMenu:not([hidden])):not([hidden]){background:linear-gradient(180deg,rgb(18 10 5/.45),rgb(18 10 5/0) 14%),linear-gradient(0deg,rgb(40 26 18/.85),rgb(40 26 18/0) 26%),url(compact/lobby_v.webp) center bottom/cover no-repeat,#cfe6f5!important}
+}
+
+@media (orientation:portrait){
+ html body #homeScreen:has(#welcome:not([hidden])) > div{justify-content:flex-start!important}
+ html body #homeScreen:has(#welcome:not([hidden])) h1{position:fixed!important;top:max(96px,12dvh)!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important;width:min(72vw,330px)!important;z-index:3!important}
+ html body #homeScreen #welcome:not([hidden]){margin-top:auto!important}
+}
+/* 성능: 4조각 마스크 지형 → 정렬된 한 장(새 맵 4:3 기준). 같은 그림·같은 위치, 칠하기 부담만 줄임 */
+html body:not([data-field-skin=garden]) .mapViewport .stageTerrain>div,html body:not([data-field-skin=garden]) .mapViewport .stageTerrain::before,html body:not([data-field-skin=garden]) .mapViewport .stageTerrain::after{display:none!important}
+html body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background:var(--map-art) var(--map-pos)/var(--map-size) no-repeat #a8bc69!important;will-change:transform}
+html.lowPower body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background-image:var(--map-art-low,var(--map-art))!important}
+}

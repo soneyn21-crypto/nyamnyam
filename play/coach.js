@@ -25,7 +25,7 @@
   const d=document.createElement('dialog');d.className='coachIntro';let i=0;
   const draw=()=>{
    const [t,body,k]=introCards[i];
-   d.innerHTML='<div class="ciTop"><small>냠냠 포커 디펜스는?</small><button type="button" class="ciSkip">건너뛰기</button></div><div class="ciArt"></div><h3></h3><p></p><div class="ciDots"></div><button type="button" class="ciNext"></button>';
+   d.innerHTML='<div class="ciTop"><small>냠냠디펜스는?</small><button type="button" class="ciSkip">건너뛰기</button></div><div class="ciArt"></div><h3></h3><p></p><div class="ciDots"></div><button type="button" class="ciNext"></button>';
    d.querySelector('.ciArt').innerHTML=art(k);d.querySelector('h3').textContent=t;d.querySelector('p').innerHTML=body;
    d.querySelector('.ciDots').innerHTML=introCards.map((_,j)=>'<i'+(j===i?' class="on"':'')+'></i>').join('');
    const nx=d.querySelector('.ciNext');nx.textContent=i<introCards.length-1?'아무 곳이나 눌러 넘기기':'아무 곳이나 눌러 시작하기';

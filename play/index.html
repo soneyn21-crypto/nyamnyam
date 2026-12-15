@@ -5140,7 +5140,7 @@ function openRecipeBook(){
  more.onclick=()=>{if(!current()||more.hidden)return;page+=24;redraw(false)};redraw();
 }
 
-$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog(tutorialActive?'포커 족보 · 연습':'족보 15종 · 공격 보너스',(tutorialActive?'<p>연습 7종 · 실전 15종</p>':'<p>재료의 중복·문양·조리 숫자로 판정 · 가장 높은 족보 하나 적용</p>')+'<table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).filter(([key])=>!tutorialActive||/^[0-9,]+$/.test(key)).sort((a,b)=>rankStrength(b[0])-rankStrength(a[0])).map(([key,r])=>`<tr class="${r===p?'current':''}${globalThis.stdHands?.lockLabel(key)?' hlLocked':''}"><td>${r[0]}${globalThis.stdHands?.lockLabel(key)?'<small class="hlLock">'+stdHands.lockLabel(key)+'</small>':''}</td><td>${r[2]}</td><td>★${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 족보 공격 보너스만 2배. 로열 코스는 최고급 지정 재료 5종 조합.</p><p class="small">표의 ★는 조리 기준이에요. 원재료는 족보와 관계없이 ★1이에요.</p>'+(tutorialActive?'':'<p class="small">카드 이름 옆 문양·숫자(1~5)가 족보 기준입니다. 희귀도 숫자(1·2·4·7)는 별도입니다.</p>')+'',[['닫기',close,'wide']])};
+$('rankbook').onclick=()=>{let p=player.hand?rank(player.hand):null;dialog(tutorialActive?'요리 족보 · 연습':'족보 15종 · 공격 보너스',(tutorialActive?'<p>연습 7종 · 실전 15종</p>':'<p>재료의 중복·문양·조리 숫자로 판정 · 가장 높은 족보 하나 적용</p>')+'<table class="ranktable"><thead><tr><th>족보</th><th>재료 패턴</th><th>등급 / 공격</th></tr></thead><tbody>'+Object.entries(RANK).filter(([key])=>!tutorialActive||/^[0-9,]+$/.test(key)).sort((a,b)=>rankStrength(b[0])-rankStrength(a[0])).map(([key,r])=>`<tr class="${r===p?'current':''}${globalThis.stdHands?.lockLabel(key)?' hlLocked':''}"><td>${r[0]}${globalThis.stdHands?.lockLabel(key)?'<small class="hlLock">'+stdHands.lockLabel(key)+'</small>':''}</td><td>${r[2]}</td><td>★${RANK_GRADE[key]} / +${Math.round(r[1]*100)}%</td></tr>`).join('')+'</tbody></table><p class="small">황금 조커는 족보 공격 보너스만 2배. 로열 코스는 최고급 지정 재료 5종 조합.</p><p class="small">표의 ★는 조리 기준이에요. 원재료는 족보와 관계없이 ★1이에요.</p>'+(tutorialActive?'':'<p class="small">카드 이름 옆 문양·숫자(1~5)가 족보 기준입니다. 희귀도 숫자(1·2·4·7)는 별도입니다.</p>')+'',[['닫기',close,'wide']])};
 
 function paintLottery(s){
  const b=$('lotteryOpen'),visible=mode==='solo'&&!tutorialActive;
@@ -5253,7 +5253,7 @@ function openBattleSettings(){
  ['진동',()=>setImpactOption('arrivalHaptic',!impactPrefs.arrivalHaptic),'settingOption','지원 기기에서 재료와 등장 알림',()=>$('arrivalHaptic').checked],
  ...(mode==='solo'&&!tutorialActive&&!globalThis.stdTurn?.locked(player,7)?[['목표 요리몬',()=>next(chooseGuardianGoal),'settingLink goalPicker',guardianGoal?.name||'지정 안 함']]:[]),
  ['레시피',()=>next(()=>$('book').click()),'settingLink','재료별 요리 찾아보기'],
- ['포커 족보',()=>next(()=>$('rankbook').click()),'settingLink','등급·공격 보너스 확인'],
+ ['요리 족보',()=>next(()=>$('rankbook').click()),'settingLink','등급·공격 보너스 확인'],
  ...(mode==='solo'&&!tutorialActive&&!globalThis.stdTurn?.locked(player,4)?[['행운권 · '+LOTTERY_COST+'코인',()=>next(()=>openLottery()),'settingLink','구매 전에 확률 확인']]:[]),
  ['다시 하기',()=>next(()=>$('reset').click()),'settingDanger','현재 전투를 처음부터 다시 시작'],
  ...(typeof toggleGameFullscreen==='function'&&(typeof expand==='function'||inFull())?[[inFull()?'전체화면 해제':'전체화면 (선택)',()=>next(toggleGameFullscreen),'settingLink','기본은 시스템 탐색 버튼 사용']]:[]),
@@ -6512,7 +6512,7 @@ $('homePaid').onclick=()=>openCollectionFromLobby('paid');
 })();
 function resumeFirstCollection(){if(sessionStarted||document.getElementById('boot'))return false;if(firstGuideCollection){enterLobby();$('collectionOpen').click();return true}return true}
 if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection){const observer=new MutationObserver(()=>{if(!$('boot')){observer.disconnect();resumeFirstCollection()}});observer.observe(document.body,{childList:true});}}
-</script><script src="fun2.js?v=1215a"></script><script src="ads.js?v=1215a"></script><script src="data/sys-balance.js?v=1216a"></script><script src="sys-core.js?v=1215b"></script><script src="sys-ui.js?v=1215c"></script><script src="sys-battle.js?v=1216a"></script><script src="sys-tutorial.js?v=1215b"></script><script src="horde1216.js?v=1216a"></script><script src="ui1216.js?v=1216a"></script></template>
+</script><script src="fun2.js?v=1215a"></script><script src="ads.js?v=1215a"></script><script src="data/sys-balance.js?v=1216a"></script><script src="sys-core.js?v=1215b"></script><script src="sys-ui.js?v=1215c"></script><script src="sys-battle.js?v=1216a"></script><script src="sys-tutorial.js?v=1215b"></script><script src="horde1216.js?v=1216b"></script><script src="ui1216.js?v=1216b"></script><script src="portrait1216.js?v=1216c"></script></template>
 <script>
 (async function startKitchen(){
  const template=document.getElementById('gameScripts');

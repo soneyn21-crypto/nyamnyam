@@ -3,14 +3,14 @@
 (function(){
  'use strict';
  if(window.ui1216)return;
- const css=document.createElement('link');css.rel='stylesheet';css.href='ui1216.css?v=1216a';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='ui1216.css?v=1216b';document.head.append(css);
  const $=id=>document.getElementById(id);
  const img=(src,cls)=>{const i=document.createElement('img');i.src=src;i.alt='';i.className=cls||'r16Ico';i.decoding='async';i.draggable=false;return i};
  const ICON={
-  play:'art/ui/icon-swords.webp',next:'art/ui/icon-swords.webp',retry:'art/ui2/ic_time.webp',home:'art/ui/icon-chefhat.webp',
+  play:'art/ui/icon-swords.webp',next:'art/ui/icon-swords.webp',retry:'art/ui3/gl_play.webp',home:'art/ui3/ic_home.webp',
   settings:'art/ui2/ic_palette.webp',coin:'art/ui/icon-coin.webp',kill:'art/ui/icon-swords.webp',time:'art/ui2/ic_time.webp',
   ticket:'art/ui/icon-ticket.webp',chest:'art/ui/icon-chest-open.webp',trophy:'art/ui/icon-trophy.webp',gift:'art/ui2/ic_gift.webp',
-  pause:'art/ui2/ic_time.webp',star:'art/ui2/ic_star.webp'
+  pause:'art/ui3/ic_pause.webp',star:'art/ui2/ic_star.webp'
  };
  // 미리 받기(결과·일시정지 창에서 그림이 늦게 뜨지 않게)
  setTimeout(()=>{for(const s of new Set(Object.values(ICON).concat(['art/ui/kit-frame.webp','art/ui/kit-banner.webp','art/ui/kit-close.webp','art/ui2/btn_gold.webp','art/ui2/btn_cream.webp','art/ui2/btn_green.webp','art/ui2/btn_small_cream.webp','art/ui2/btn_round_cream.webp']))){const i=new Image();i.src=s}},1500);
