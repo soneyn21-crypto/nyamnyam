@@ -91,7 +91,7 @@
   new MutationObserver(relabel).observe(side, { childList: true });
   // 큰 시작 버튼: index.html enterLobby()가 '시작하기'/'처음부터'를 넣으면 표준 용어로 바꾼다.
   const deploy = $('deploy');
-  const DEPLOY = { '시작하기': '포커 모드', '처음부터': '새 포커 판' };
+  const DEPLOY = { '시작하기': '게임 시작', '처음부터': '새 게임' };
   const fixDeploy = () => { const t = deploy?.textContent.trim(); if (t && DEPLOY[t]) deploy.textContent = DEPLOY[t]; };
   if (deploy) new MutationObserver(fixDeploy).observe(deploy, { childList: true, characterData: true, subtree: true });
   // 현재 스테이지 배너: 누르면 월드 맵(스테이지 선택)이 열린다.
