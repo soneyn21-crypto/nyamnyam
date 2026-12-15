@@ -191,7 +191,7 @@ body .wrap .layout .panel #field:has(.killMeter) #contextGuide{bottom:clamp(18px
 .sysReveal .sysRevealBar{position:relative!important;z-index:2!important}
 
 /* ── 로비 스테이지 띠: 썸네일이 풀밭 가운데만 보이던 것 → 지역 풍경(윗부분)이 보이게 ── */
-html body[data-lobby] #homeScreen #playMenu .lobStageArt{background-position:50% 4%!important;background-size:cover!important}
+html body[data-lobby] #homeScreen #playMenu .lobStageArt{background-position:12% 14%!important;background-size:260% auto!important}
 
 /* ── 상점 위 글자 알약(가방·패스·검색·테마) → 그림 아이콘 + 글자 ── */
 #store #shopBag,#store [data-section="pass"],#store .stdFind,#store #themeOpen{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;white-space:nowrap!important}

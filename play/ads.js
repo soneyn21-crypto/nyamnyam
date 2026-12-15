@@ -225,7 +225,7 @@
   d.innerHTML='<b>냠냠 주방이 일했어요!</b><p class="adIdleTime"></p><ul></ul><div></div>';
   d.querySelector('.adIdleTime').textContent=(hh?hh+'시간 ':'')+mm+'분 동안'+(r.h>=CFG.idle.maxH?' (최대 8시간)':'');
   const ul=d.querySelector('ul');
-  for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.textContent=n+' +'+v.toLocaleString('ko-KR');ul.append(li)}
+  for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.dataset.k=n;const ic={'골드':'art/ui/icon-coin.webp','재료 바구니':'art/ui2/ic_bag.webp','뽑기권':'art/ui/icon-ticket.webp','카드 조각':'art/ui2/ic_star.webp'}[n];li.innerHTML=(ic?'<img src="'+ic+'" alt="">':'')+'<span></span><b></b>';li.querySelector('span').textContent=n;li.querySelector('b').textContent='+'+v.toLocaleString('ko-KR');ul.append(li)}
   const claim=k=>{const cur=idleState();cur.last=Date.now();write('idle',cur);grantIdle(r,k);d.close()};
   const take=document.createElement('button');take.type='button';take.id='adIdleTake';take.textContent='받기';take.onclick=()=>claim(1);
   const dbl=button('adIdleDouble','2배 받기',async()=>{take.disabled=dbl.disabled=true;

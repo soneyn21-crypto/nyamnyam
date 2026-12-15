@@ -3,7 +3,7 @@
 (function(){
  'use strict';
  if(window.ui1216)return;
- const css=document.createElement('link');css.rel='stylesheet';css.href='ui1216.css?v=1216b';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='ui1216.css?v=1216c';document.head.append(css);
  const $=id=>document.getElementById(id);
  const img=(src,cls)=>{const i=document.createElement('img');i.src=src;i.alt='';i.className=cls||'r16Ico';i.decoding='async';i.draggable=false;return i};
  const ICON={
