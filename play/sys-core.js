@@ -1,0 +1,376 @@
+/* 냠냠 시스템 코어 (2026-12-15, 기획안 v1): 카드 N~UR · 뽑기/천장 · 도감 · 출전 편성 · 전투력 · 월드 40 × 노말/하드/헬
+   · 미션 · 시즌 패스 · 이벤트(4총사 주간 픽업) · 랭킹(끝없는 심연) · 우편함 · 공지 · 기능 해금 · 튜토리얼 단계.
+   화면(DOM)은 sys-ui.js, 전투 연결은 sys-battle.js. 이 파일은 순수 로직이라 node 에서도 돈다(play/qa/test_sys_core.cjs).
+   저장: localStorage 'nyamnyam.play.sys.v1' 한 키(기존 키는 읽기만, 지우지 않음). 실제 결제 없음(가짜 처리). */
+(function(root){
+ 'use strict';
+ const D=root.NYAM_SYS_DATA;
+ if(!D||root.nyamSys)return;
+ const KEY='nyamnyam.play.sys.v1';
+ const R=D.rarities,LV=D.levels,WN=D.worlds,TOTAL=WN*LV;
+ const byId=Object.create(null);for(const u of D.units)byId[u.id]=u;
+ const store=root.__nyamSysStore||{get:k=>{try{return root.localStorage?.getItem(k)}catch{return null}},set:(k,v)=>{try{root.localStorage?.setItem(k,v);return true}catch{return false}}};
+ const now=()=>Date.now();
+ const pad=n=>String(n).padStart(2,'0');
+ const dayKey=(t=now())=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+ const weekNo=(t=now())=>Math.floor((t/864e5+3)/7);   // 월요일 시작 주 번호
+ let rnd=Math.random;
+
+ // ── 저장 ─────────────────────────────────────────────
+ function fresh(){
+  let legacy=false;
+  try{legacy=store.get('nyamnyam.play.tutorial.v1')==='done'||!!store.get('nyam.recipe.solo.progress.v1')}catch{}
+  return {v:1,created:now(),legacy,
+   tut:{step:legacy?'done':'battle',packOpened:legacy?false:false,hints:{},stuckShown:{}},
+   cards:{},shards:0,frags:{},tickets:legacy?30:10,eventTickets:0,
+   gacha:{pulls:0,since7:0,since6:0,log:[]},
+   form:{slots:Array(10).fill(null),hero:null},
+   camp:{prog:[0,0,0],stars:{},sel:null,lose:{},chest:{},first:{}},
+   mis:{day:'',week:0,d:{},w:{},cd:[],cw:[]},
+   pass:{season:1,xp:0,premium:false,free:[],paid:[]},
+   ev:{week:0,got:{}},abyss:{best:0,runs:[]},
+   mail:[],noticeRead:[],metrics:{},pending:null};
+ }
+ let S;
+ function load(){
+  let s=null;try{s=JSON.parse(store.get(KEY)||'null')}catch{s=null}
+  const f=fresh();
+  if(!s||s.v!==1){s=f;seedStart(s);}
+  for(const k of Object.keys(f))if(s[k]===undefined)s[k]=f[k];
+  return s;
+ }
+ function save(){return store.set(KEY,JSON.stringify(S))}
+ // 시작 덱: 하급 3장(N). 기존 플레이어는 입문 팩을 우편으로.
+ function seedStart(s){
+  for(const star of [1,2,3]){const u=pool(star)[0];if(u)s.cards[u.id]={N:1}}
+  s.mail.push({id:'welcome',t:'냠냠 왕국에 온 걸 환영해요',reward:{tickets:10},at:now()});
+  if(s.legacy){s.tut.step='done';s.mail.push({id:'introPack',t:'입문 팩 선물',reward:{introPack:1},at:now()})}
+ }
+
+ // ── 유닛·카드 ───────────────────────────────────────────
+ const artOk=id=>{const u=byId[id];if(!u||!u.art)return false;const nu=root.nyamUnits;if(nu&&typeof nu.available==='function'&&!nu.available(u.art))return false;return true};
+ const pools={};
+ function pool(star){return pools[star]||(pools[star]=D.units.filter(u=>u.star===star&&u.art&&u.kind!=='four'))}
+ const livePool=star=>pool(star).filter(u=>artOk(u.id));
+ function owned(id){return S.cards[id]||null}
+ function copies(o){if(!o)return 0;let n=0;for(const r of R)n+=(o[r]||0)*(r==='UR'?5:1);return n}
+ function unitBonus(id){
+  const o=owned(id);if(!o)return {passive:0,dupe:0,full:false,total:0};
+  let passive=0;for(const r of R)if(o[r])passive+=D.passive[r];
+  const full=R.every(r=>o[r]);
+  const dupe=D.dupeMax*(1-Math.pow(D.dupeBase,Math.max(0,copies(o)-1)));
+  return {passive,dupe,full,total:passive+dupe+(full?D.setUnit:0)};
+ }
+ function codex(){
+  let distinct=0,fulls=0;
+  for(const [id,o] of Object.entries(S.cards)){for(const r of R)if(o[r])distinct++;if(R.every(r=>o[r]))fulls++}
+  const book=Math.min(D.codexMax,distinct*D.codexPer);
+  return {distinct,fulls,book,account:fulls*D.setAccount,total:book+fulls*D.setAccount,max:D.units.filter(u=>u.art).length*R.length};
+ }
+ const DUPE_CAP=20;   // 중복 강화 상한(10%의 96%) 넘는 장은 조각으로
+ function addCard(id,rar,out){
+  const o=S.cards[id]||(S.cards[id]={});
+  const was=o[rar]||0;
+  if(copies(o)>=DUPE_CAP&&was){S.shards+=rar==='UR'?25:rar==='SSR'?10:rar==='SR'?5:rar==='R'?2:1;if(out)out.shard=true;return}
+  o[rar]=was+1;if(out){out.fresh=!was;}
+ }
+
+ // ── 영웅 ───────────────────────────────────────────────
+ const HERO_ELEM={midas:'light',chronos:'bolt',pandora:'dark',anansi:'nature',demeter:'nature',hermes:'water',anubis:'dark',loki:'sweet',fire:'fire',storm:'bolt',ice:'ice',team:'earth'};
+ function heroes(){
+  let jobs={};try{jobs=(typeof CHEF_JOBS!=='undefined'?CHEF_JOBS:root.CHEF_JOBS)||{}}catch{}const ids=Object.keys(jobs);
+  const list=(ids.length?ids:Object.keys(HERO_ELEM)).map(id=>({id,name:jobs[id]?.name||id,skill:jobs[id]?.skill||'',element:HERO_ELEM[id]||'earth'}));
+  return list;
+ }
+ function heroFactor(slots=S.form.slots,hero=S.form.hero){
+  if(!hero)return 1;
+  const h=heroes().find(x=>x.id===hero);if(!h)return 1;
+  let m=0;for(const id of slots)if(id&&byId[id]?.element===h.element)m++;
+  return 1+0.05+Math.min(.05,m*.01);
+ }
+
+ // ── 편성 · 전투력 ───────────────────────────────────────
+ const SLOT_OF=[];for(const s of D.slots)for(let i=0;i<s.size;i++)SLOT_OF.push(s);
+ function slotFits(i,id){const s=SLOT_OF[i],u=byId[id];return !!(s&&u&&u.star>=s.lo&&u.star<=s.hi)}
+ function formCost(slots=S.form.slots){let c=0;for(const id of slots)if(id)c+=byId[id]?.cost||0;return c}
+ function unitPower(id){const u=byId[id];if(!u)return 0;return u.base*D.starCoef[u.star]*(1+unitBonus(id).total)}
+ function power(slots=S.form.slots,hero=S.form.hero){
+  let sum=0;for(const id of slots)if(id&&owned(id))sum+=unitPower(id);
+  return Math.round(sum*(1+codex().total)*heroFactor(slots,hero));
+ }
+ function setSlot(i,id){
+  if(id&&(!owned(id)||!slotFits(i,id)))return {ok:false,why:'자리 안 맞음'};
+  const next=S.form.slots.slice();
+  if(id){const j=next.indexOf(id);if(j>=0)next[j]=null}
+  next[i]=id||null;
+  if(formCost(next)>D.costCap)return {ok:false,why:'코스트 초과'};
+  S.form.slots=next;save();track('form',1);return {ok:true};
+ }
+ function setHero(id){if(!heroes().some(h=>h.id===id))return false;S.form.hero=id;save();return true}
+ // 스테이지 기믹 → 대응 스킬(덱 추천)
+ const GIMMICKS=['적 가속','보스 방어 상승','분열','공격력 하락','사거리 축소','일정 시간 무적','소환 칸 봉쇄','재료 부패','공속 하락','족보 봉인','아군 성급 강등'];
+ const COUNTER={'적 가속':['field'],'보스 방어 상승':['pierce','single'],'분열':['chain','bigAoe','allAoe','midAoe'],'공격력 하락':['single','pierce'],'사거리 축소':['global'],'일정 시간 무적':['chain','field'],'소환 칸 봉쇄':['bigAoe','midAoe'],'재료 부패':['smallAoe','fan'],'공속 하락':['field','chain'],'족보 봉인':['allAoe','bigAoe'],'아군 성급 강등':['single','pierce']};
+ function gimmicks(w,d=0){const a=GIMMICKS[(w*7+3)%GIMMICKS.length],b=GIMMICKS[(w*5+1)%GIMMICKS.length];return d>=2&&a!==b?[a,b]:[a]}
+ function recommend(w=selected().w,d=selected().d){
+  const want=new Set(gimmicks(w,d).flatMap(g=>COUNTER[g]||[]));
+  const mine=Object.keys(S.cards).filter(id=>byId[id]&&artOkOrFour(id));
+  const score=id=>unitPower(id)*(want.has(byId[id].skill)?1.25:1)*(byId[id].range==='global'&&want.has('global')?1.2:1);
+  const slots=Array(10).fill(null);const used=new Set();
+  // 높은 칸부터 채우되 코스트 상한 안에서
+  const order=[9,6,7,8,3,4,5,0,1,2];
+  for(const i of order){
+   const cand=mine.filter(id=>!used.has(id)&&slotFits(i,id)).sort((a,b)=>score(b)-score(a));
+   for(const id of cand){const t=slots.slice();t[i]=id;if(formCost(t)<=D.costCap){slots[i]=id;used.add(id);break}}
+  }
+  // 코스트가 남으면 낮은 칸을 높은 유닛으로 바꿔 본다(간단 탐욕)
+  S.form.slots=slots;
+  if(!S.form.hero){const hs=heroes();let best=hs[0]?.id||null,bp=0;for(const h of hs){const p=power(slots,h.id);if(p>bp){bp=p;best=h.id}}S.form.hero=best}
+  save();return {slots,want:[...want],gimmicks:gimmicks(w,d)};
+ }
+ const artOkOrFour=id=>byId[id]?.kind==='four'||artOk(id);
+
+ // ── 사거리 커버율(네모 순환 길, balance_sim.py 와 같은 식) ─────
+ const N=9,PATH=[];for(let i=0;i<80;i++){const t=i/10;PATH.push([t,0],[8,t],[8-t,8],[0,8-t])}
+ function inRange(shape,ux,uy,px,py,grow=1){
+  const dx=px-ux,dy=py-uy,g=D.rangeGeom[shape]||{};
+  if(shape==='circle')return dx*dx+dy*dy<=(g.r*grow)**2;
+  if(shape==='line'){const horiz=Math.min(ux,N-1-ux)<Math.min(uy,N-1-uy);return horiz?Math.abs(dy)<=g.w:Math.abs(dx)<=g.w}
+  if(shape==='fan'){const d=Math.hypot(dx,dy);if(d===0)return true;if(d>g.r*grow)return false;let cx=ux-(N-1)/2,cy=uy-(N-1)/2;if(!cx&&!cy)cy=-1;const c=(dx*cx+dy*cy)/(d*Math.hypot(cx,cy));return Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI<=g.deg/2}
+  if(shape==='cross')return Math.abs(dx)<=g.w&&Math.abs(dy)<=g.arm*grow||Math.abs(dy)<=g.w&&Math.abs(dx)<=g.arm*grow;
+  return true;
+ }
+ function coverage(shape,ux,uy,grow=1){let n=0;for(const [x,y] of PATH)if(inRange(shape,ux,uy,x,y,grow))n++;return n/PATH.length}
+ function coverCells(shape,ux,uy,grow=1){return PATH.filter(([x,y])=>inRange(shape,ux,uy,x,y,grow))}
+
+ // ── 뽑기 ───────────────────────────────────────────────
+ const G=D.gacha;
+ const gachaLevel=()=>Math.min(G.levelMax,Math.floor(S.gacha.pulls/G.levelEvery));
+ function rate7(since=S.gacha.since7){if(since+1>=G.pity7)return 100;let b=G.star[7]+gachaLevel()*G.levelStar7;if(since+1>G.soft7)b+=(since+1-G.soft7)/(G.pity7-G.soft7)*30;return b}
+ function rates(){
+  const lvl=gachaLevel(),star={...G.star};star[6]+=lvl*G.levelStar6;star[7]+=lvl*G.levelStar7;
+  const rar={...G.rarity};rar.UR+=lvl*G.levelUR;
+  return {star,rarity:rar,level:lvl,pity6:G.pity6-S.gacha.since6,pity7:G.pity7-S.gacha.since7,soft:S.gacha.since7+1>G.soft7,rate7:rate7()};
+ }
+ function rollOne(){
+  const g=S.gacha,lvl=gachaLevel();
+  g.pulls++;
+  const p7=rate7(),p6=G.star[6]+lvl*G.levelStar6,x=rnd()*100;
+  let star;
+  if(x<p7)star=7;else if(g.since6+1>=G.pity6||x<p7+p6)star=6;
+  else{let y=rnd()*(G.star[1]+G.star[2]+G.star[3]+G.star[4]+G.star[5]);for(star=1;star<=5;star++){y-=G.star[star];if(y<0)break}if(star>5)star=5}
+  g.since7=star===7?0:g.since7+1;g.since6=star>=6?0:g.since6+1;
+  const rr={...G.rarity};rr.UR+=lvl*G.levelUR;let tot=0;for(const r of R)tot+=rr[r];
+  let y=rnd()*tot,rar='N';for(const r of R){y-=rr[r];if(y<0){rar=r;break}}
+  const list=livePool(star).length?livePool(star):livePool(star>=6?6:1);
+  const u=list[Math.floor(rnd()*list.length)];
+  const out={id:u.id,star:u.star,rar};addCard(u.id,rar,out);
+  return out;
+ }
+ function canPull(n){return S.tickets>=(G.cost[String(n)]||n)}
+ function pull(n){
+  n=[1,10,100].includes(n)?n:1;
+  const cost=G.cost[String(n)]||n;if(S.tickets<cost)return null;
+  S.tickets-=cost;const res=[];for(let i=0;i<n;i++)res.push(rollOne());
+  S.gacha.log=(S.gacha.log.concat(res.filter(r=>r.star>=6||r.rar==='UR'||r.rar==='SSR').map(r=>({...r,at:now()})))).slice(-50);
+  track('pull',n);save();return res;
+ }
+ // 천장 직전 알림 기준
+ const pityNear=()=>({six:G.pity6-S.gacha.since6<=5,seven:G.pity7-S.gacha.since7<=20});
+ // 입문 팩: ★6 1장 확정 + ★4~5 2장
+ function openIntroPack(){
+  if(S.tut.packOpened)return null;
+  const pick=star=>{const l=livePool(star);return l[Math.floor(rnd()*l.length)]};
+  const res=[[pick(6),'SR'],[pick(4),'R'],[pick(5),'R']].filter(([u])=>u).map(([u,r])=>{const o={id:u.id,star:u.star,rar:r};addCard(u.id,r,o);return o});
+  S.tut.packOpened=true;track('pack',1);metric('introPack');save();return res;
+ }
+
+ // ── 캠페인: 월드 40 × 10단계 × 노말/하드/헬 ───────────────
+ const idx=(w,l)=>(w-1)*LV+l;                          // 1..400
+ const wl=n=>({w:Math.floor((n-1)/LV)+1,l:(n-1)%LV+1});
+ function diffOpen(d){return d===0||S.camp.prog[d-1]>=TOTAL}
+ function canPlay(w,l,d){return diffOpen(d)&&w>=1&&w<=WN&&l>=1&&l<=LV&&idx(w,l)<=S.camp.prog[d]+1}
+ function frontier(d){return wl(Math.min(TOTAL,S.camp.prog[d]+1))}
+ function selected(){const s=S.camp.sel;if(s&&canPlay(s.w,s.l,s.d))return s;const d=diffOpen(2)?2:diffOpen(1)?1:0;const f=frontier(d);return {w:f.w,l:f.l,d}}
+ function select(w,l,d){if(!canPlay(w,l,d))return false;S.camp.sel={w,l,d};save();return true}
+ const cleared=(w,l,d=0)=>S.camp.prog[d]>=idx(w,l);
+ const recPower=(w,l,d)=>D.recPower[d][w-1][l-1];
+ const hpMult=(w,l,d)=>D.hpMult[d][w-1][l-1];
+ // 기존 전투 단계로 연결: 월드 1~10 그림·적 구성 재사용(11~40 은 임시 순환), 단계 1~10 → 기존 1~30 중 같은 성격
+ const LEVEL_MAP=[1,3,5,8,10,13,16,19,24,30];
+ function battleStage(w,l){return {world:(w-1)%10+1,level:LEVEL_MAP[l-1],map:D.maps[w-1],mapFile:(w<=D.mapReady?D.maps[w-1]:'map2-'+((w-1)%10+1))+'.webp'}}
+ function stageInfo(w,l,d){
+  const diff=D.difficulty[d];
+  return {w,l,d,key:(d?'d'+d+':':'')+w+'-'+l,name:w+'-'+l,boss:l===10?'월드 보스':l===5?'중간 보스':'',rec:recPower(w,l,d),hp:hpMult(w,l,d),
+   speed:diff.speed,phases:l%5===0?diff.bossPhases:0,elite:diff.eliteMul,gimmicks:gimmicks(w,d),diff,map:battleStage(w,l),reward:stageReward(w,l,d)};
+ }
+ function stageReward(w,l,d){
+  const inc=D.income,mul=[1,inc.clearHardMul,inc.clearHellMul][d];
+  const t=(l===10?inc.clearBoss10:l===5?inc.clearBoss5:inc.clearNormal)*mul;
+  const r={gold:(60+w*6+l*4)*(d+1),tickets:t,pass:10+l};
+  if(d===1&&l%5===0)r.srUp=1;
+  if(d===2&&l%5===0)r.frags=l===10?5:2;
+  if(d===2&&l===10)r.deco='헬 '+w+' 장식';
+  return r;
+ }
+ // 전투 배율(sys-battle.js): 튜토리얼 1-1~1-3 은 배율 없음
+ function battleMods(info,p=power()){
+  if(!info||(info.d===0&&info.w===1&&info.l<=3))return {hp:1,speed:1,dmg:1};
+  const ratio=Math.max(.35,p/D.pRef);
+  return {hp:info.hp,speed:info.speed,dmg:Math.min(4000,Math.pow(ratio,D.k))};
+ }
+ function result(info,won,stat={}){
+  if(!info)return null;
+  const out={won,first:false,reward:null,stars:0,newStars:0,unlocked:[]};
+  const key=info.key;
+  track('battle',1);
+  if(!won){S.camp.lose[key]=(S.camp.lose[key]||0)+1;out.stuck=S.camp.lose[key]>=2&&!S.tut.stuckShown[key];save();return out}
+  S.camp.lose[key]=0;track('win',1);if(info.l%5===0)track('boss',1);
+  const n=idx(info.w,info.l);
+  const before=unlockSnapshot();
+  if(S.camp.prog[info.d]<n){
+   S.camp.prog[info.d]=n;out.first=true;out.reward=info.reward;grant(info.reward,out);
+   if(info.d===0&&info.w===1&&info.l===1)metric('t11');
+   if(info.d===0&&info.w===1&&info.l===3){metric('t13');if(S.tut.step==='battle')S.tut.step='pack'}
+   if(info.d===0&&info.w===1&&info.l===10){metric('w1');S.tut.step='done'}
+  }
+  // 별 3개 도전: 무피해 · 시간 내 · 특정 편성
+  const goals=starGoals(info),got=goals.map(g=>!!g.test(stat));
+  const st=got.filter(Boolean).length,old=S.camp.stars[key]||0;
+  out.stars=st;if(st>old){S.camp.stars[key]=st;out.newStars=st-old}
+  // 월드 별 상자: 노말 기준 별 10·20·30개
+  const ws=worldStars(info.w,info.d);
+  for(const need of [10,20,30]){const ck=info.d+':'+info.w+':'+need;if(ws>=need&&!S.camp.chest[ck]){S.camp.chest[ck]=1;const r={tickets:D.income.starChestPerWorld*(need/10),gold:300};grant(r,out);(out.chests||(out.chests=[])).push(need)}}
+  const after=unlockSnapshot();out.unlocked=Object.keys(after).filter(k=>after[k]&&!before[k]);
+  if(info.d===0&&info.w===40&&info.l===10&&out.first)mailPush('hardOpen','하드 1월드가 열렸어요',{tickets:20});
+  if(info.d===1&&info.w===40&&info.l===10&&out.first)mailPush('hellOpen','헬 1월드가 열렸어요',{tickets:30});
+  save();return out;
+ }
+ function starGoals(info){
+  const sec=150+info.l*6;
+  const want=info.gimmicks.flatMap(g=>COUNTER[g]||[])[0]||'single';
+  return [
+   {id:'clean',text:'적을 한 마리도 놓치지 않기',test:s=>s.leaked===0},
+   {id:'time',text:sec+'초 안에 끝내기',test:s=>s.time>0&&s.time<=sec},
+   {id:'form',text:D.skillKo[want]+' 요리몬 편성',test:()=>S.form.slots.some(id=>id&&byId[id]?.skill===want)}
+  ];
+ }
+ function worldStars(w,d){let n=0;for(let l=1;l<=LV;l++)n+=S.camp.stars[(d?'d'+d+':':'')+w+'-'+l]||0;return n}
+ function grant(r,out){
+  if(!r)return;
+  if(r.tickets)S.tickets+=r.tickets;
+  if(r.gold){try{const w=root.stdWallet;if(w&&typeof w.gold==='number')w.gold=w.gold+r.gold;else S.gold=(S.gold||0)+r.gold}catch{S.gold=(S.gold||0)+r.gold}}
+  if(r.frags){const t=eventTaste();S.frags[t.id]=(S.frags[t.id]||0)+r.frags}
+  if(r.pass)passXp(r.pass);
+  if(r.introPack){S.tut.packOpened=false;S.pending='introPack'}
+  if(r.eventTickets)S.eventTickets+=r.eventTickets;
+  if(out)out.granted=(out.granted||[]).concat([r]);
+ }
+
+ // ── 기능 해금(기획안 "기능 해금 기준") ────────────────────
+ const UNLOCK={shop:[1,3],form:[1,3],hero:[1,5],gacha:[1,10],codex:[1,10],missions:[1,10],pass:[1,10],attend:[1,10],event:[1,10],hardPreview:[2,1],rank:[2,1],abyss:[3,1],weeklyBoss:[10,10]};
+ const FEAT_KO={shop:'상점',form:'출전 편성',hero:'영웅',gacha:'뽑기',codex:'도감',missions:'미션',pass:'시즌 패스',attend:'출석',event:'이벤트',hardPreview:'하드 예고',rank:'랭킹',abyss:'끝없는 심연',weeklyBoss:'주간 보스'};
+ function unlocked(f){if(S.legacy&&f!=='weeklyBoss'&&f!=='abyss'&&f!=='rank'&&f!=='hardPreview')return true;const u=UNLOCK[f];return !u||cleared(u[0],u[1],0)}
+ function lockText(f){const u=UNLOCK[f];return u?u[0]+'-'+u[1]+' 클리어 시 열림':''}
+ function unlockSnapshot(){const o={};for(const f of Object.keys(UNLOCK))o[f]=unlocked(f);return o}
+
+ // ── 미션 · 패스 ─────────────────────────────────────────
+ const MISSIONS={
+  d:[['battle','전투 3판 하기',3,1],['win','전투 2번 이기기',2,1],['pull','카드 10장 뽑기',10,1],['boss','보스 1번 잡기',1,1],['form','편성 바꾸기',1,1]],
+  w:[['battle','전투 25판 하기',25,6],['win','전투 15번 이기기',15,5],['pull','카드 60장 뽑기',60,4],['boss','보스 8번 잡기',8,5]]
+ };
+ function rollMissions(){
+  const d=dayKey(),w=weekNo();
+  if(S.mis.day!==d){S.mis.day=d;S.mis.d={};S.mis.cd=[]}
+  if(S.mis.week!==w){S.mis.week=w;S.mis.w={};S.mis.cw=[]}
+ }
+ function track(kind,n=1){rollMissions();S.mis.d[kind]=(S.mis.d[kind]||0)+n;S.mis.w[kind]=(S.mis.w[kind]||0)+n}
+ function missions(){
+  rollMissions();
+  const map=(list,prog,done,scope)=>list.map(([id,text,need,t])=>({id,scope,text,need,have:Math.min(need,prog[id]||0),reward:{tickets:t,pass:scope==='d'?20:60},done:(prog[id]||0)>=need,claimed:done.includes(id)}));
+  return {daily:map(MISSIONS.d,S.mis.d,S.mis.cd,'d'),weekly:map(MISSIONS.w,S.mis.w,S.mis.cw,'w')};
+ }
+ function claimMission(scope,id){
+  const m=missions()[scope==='d'?'daily':'weekly'].find(x=>x.id===id);
+  if(!m||!m.done||m.claimed)return null;
+  (scope==='d'?S.mis.cd:S.mis.cw).push(id);grant(m.reward);save();return m.reward;
+ }
+ const PASS_LV=30,PASS_XP=100;
+ function passXp(n){S.pass.xp=Math.min(PASS_LV*PASS_XP,S.pass.xp+n)}
+ function passLevel(){return Math.floor(S.pass.xp/PASS_XP)}
+ function passRow(lv){return {lv,free:lv%5===0?{tickets:3,gold:200}:{gold:100+lv*10},paid:lv%5===0?{tickets:8,eventTickets:2}:{tickets:2}}}
+ function passRows(){const out=[];for(let i=1;i<=PASS_LV;i++)out.push({...passRow(i),open:passLevel()>=i,gotFree:S.pass.free.includes(i),gotPaid:S.pass.paid.includes(i)});return out}
+ function claimPass(lv,line){
+  if(passLevel()<lv)return null;const row=passRow(lv);
+  if(line==='paid'){if(!S.pass.premium||S.pass.paid.includes(lv))return null;S.pass.paid.push(lv);grant(row.paid);save();return row.paid}
+  if(S.pass.free.includes(lv))return null;S.pass.free.push(lv);grant(row.free);save();return row.free;
+ }
+ // 가짜 결제: 실제 결제·영수증 서버 없음. 체험용 표시만.
+ function fakeBuy(product){
+  const receipt={id:'fake-'+now().toString(36),product,at:now(),test:true};
+  if(product==='pass')S.pass.premium=true;
+  else if(product==='tickets10')S.tickets+=10;
+  else if(product==='tickets100')S.tickets+=110;   // 할인 묶음(10% 덤)
+  else return null;
+  (S.receipts||(S.receipts=[])).push(receipt);save();return receipt;
+ }
+
+ // ── 이벤트: 4총사 주간 픽업 ───────────────────────────────
+ const FOUR=D.units.filter(u=>u.kind==='four');
+ function eventTaste(t=now()){return FOUR[weekNo(t)%FOUR.length]}
+ const EV={direct:.05,fragPerPull:1,need:100,cost:1};
+ function eventInfo(){const u=eventTaste();return {unit:u,frags:S.frags[u.id]||0,need:EV.need,direct:EV.direct,owned:!!owned(u.id),ends:(weekNo()+1)*7*864e5-3*864e5,tickets:S.eventTickets}}
+ function eventPull(){
+  if(S.eventTickets<EV.cost)return null;S.eventTickets-=EV.cost;
+  const u=eventTaste();let got=null;
+  S.frags[u.id]=(S.frags[u.id]||0)+EV.fragPerPull;
+  if(rnd()*100<EV.direct||S.frags[u.id]>=EV.need){if(S.frags[u.id]>=EV.need)S.frags[u.id]-=EV.need;got={id:u.id,star:8,rar:'SR'};addCard(u.id,'SR',got)}
+  track('pull',1);save();return {unit:u,got,frags:S.frags[u.id]};
+ }
+
+ // ── 랭킹: 끝없는 심연(로컬 기록) ─────────────────────────
+ function abyssInfo(f){const w=Math.min(WN,10+Math.ceil(f/2)),l=(f-1)%LV+1;const base=stageInfo(w,l,0);return {...base,key:'abyss:'+f,floor:f,name:'심연 '+f+'층',rec:Math.round(D.pRef*Math.pow(base.hp*(1+f*.04),1/D.k)),hp:base.hp*(1+f*.04)}}
+ function abyssRecord(f,won){if(!won)return false;S.abyss.runs=S.abyss.runs.concat([{f,at:now()}]).slice(-30);if(f>S.abyss.best){S.abyss.best=f;save();return true}save();return false}
+ function ranking(){
+  const me={name:'나',floor:S.abyss.best,me:true};
+  // 로컬 기록만: 이 기기의 최고 층 기록들을 날짜별로
+  const runs=S.abyss.runs.slice().sort((a,b)=>b.f-a.f||a.at-b.at).slice(0,10);
+  return {best:S.abyss.best,runs,me};
+ }
+
+ // ── 우편 · 공지 ─────────────────────────────────────────
+ function mailPush(id,t,reward){if(S.mail.some(m=>m.id===id))return;S.mail.push({id,t,reward,at:now()});}
+ function mailClaim(id){const m=S.mail.find(x=>x.id===id);if(!m||m.claimed)return null;m.claimed=true;grant(m.reward);save();return m.reward}
+ const NOTICES=[
+  {id:'n1215',t:'새 카드 뽑기 오픈',b:'1·10·100회 뽑기와 천장이 생겼어요.'},
+  {id:'n1215b',t:'4총사 주간 픽업',b:'매주 한 맛씩 조각을 모아요.'},
+  {id:'n1215c',t:'하드·헬 모드',b:'노말 40월드를 깨면 하드가 열려요.'}
+ ];
+ const notices=()=>NOTICES.map(n=>({...n,read:S.noticeRead.includes(n.id)}));
+ function readNotice(id){if(!S.noticeRead.includes(id)){S.noticeRead.push(id);save()}}
+ function badges(){
+  const m=missions();
+  return {
+   missions:unlocked('missions')&&[...m.daily,...m.weekly].some(x=>x.done&&!x.claimed),
+   pass:unlocked('pass')&&passRows().some(r=>r.open&&(!r.gotFree||S.pass.premium&&!r.gotPaid)),
+   mail:S.mail.some(x=>!x.claimed),notice:notices().some(n=>!n.read),
+   gacha:unlocked('gacha')&&S.tickets>=10,event:unlocked('event')&&S.eventTickets>0
+  };
+ }
+ function metric(k){if(!S.metrics[k]){S.metrics[k]=now()}}
+ function markHint(k){if(S.tut.hints[k])return false;S.tut.hints[k]=1;save();return true}
+
+ S=load();
+ if(!S.form.slots.some(Boolean))try{recommend(1,0)}catch{}
+ root.nyamSys={KEY,D,byId,get state(){return S},save,reload(){S=load();return S},reset(){S=fresh();seedStart(S);save();return S},
+  setRandom(f){rnd=f},dayKey,weekNo,
+  units:D.units,pool,livePool,artOk,owned,copies,unitBonus,codex,heroes,heroFactor,
+  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,power,setSlot,setHero,recommend,gimmicks,COUNTER,
+  coverage,coverCells,PATH,inRange,
+  rates,gachaLevel,canPull,pull,pityNear,openIntroPack,
+  idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,
+  unlocked,lockText,FEAT_KO,UNLOCK,
+  missions,claimMission,track,passLevel,passRows,claimPass,PASS_LV,PASS_XP,fakeBuy,
+  eventInfo,eventPull,eventTaste,abyssInfo,abyssRecord,ranking,
+  mailClaim,mailPush,notices,readNotice,badges,metric,markHint,
+  tutStep:()=>S.tut.step};
+})(typeof window!=='undefined'?window:globalThis);
