@@ -1,5 +1,5 @@
 // World 1-1 and AI deliberately use the original orchard combat loop.
-const STAGE_NAMES=['','과수원','덩굴숲','정글','딸기 언덕','수박 해변','화산섬','늪지','사막','설원','별빛 궁전'];
+const STAGE_NAMES=['','풍요의 왕국','덩굴의 기록관','태초의 뿌리','황금 왕국의 변경','폭풍의 항로','신들의 대장간','금단의 봉인지','망자의 교역로','영원한 겨울','신들의 왕좌'];
 const worldDecks=[
  null,
  ['nnf','nnff','nfna','nfasp','nfasp'],
