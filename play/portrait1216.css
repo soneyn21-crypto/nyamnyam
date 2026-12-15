@@ -7,7 +7,7 @@ body #dialog.battleSettingsMenu .options>button.p16Has>.p16Ico{grid-row:1/span 3
 body #dialog.battleSettingsMenu .options>button.p16Has>:not(.p16Ico){grid-column:2}
 #homeScreen h1 img[src*="logo2"]{object-fit:contain}
 @media (orientation:portrait){
- #boot{background-color:#7cc0f5!important;background-size:cover!important;background-position:center!important}
+ #boot{background-color:#3a1f14!important;background-size:cover!important;background-position:center!important}
 }
 @media (orientation:portrait){
  html body #homeScreen:has(#welcome:not([hidden])):not([hidden]){background:#7cc0f5 var(--key-art,url(key_v1.webp)) center bottom/cover no-repeat!important}

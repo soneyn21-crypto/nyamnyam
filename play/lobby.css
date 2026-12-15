@@ -1,4 +1,4 @@
-#boot{position:fixed;inset:0;z-index:9999;background:#a2d8ff url(load.webp) center/cover;display:grid;place-items:end center;padding:4vh;color:white;font:22px Kitchen}
+#boot{position:fixed;inset:0;z-index:9999;background:#3a1f14 url(load.webp) center/cover;display:grid;place-items:end center;padding:4vh;color:white;font:22px Kitchen}
 #boot span{background:#30241ede;padding:10px 24px;border-radius:30px}
 #homeScreen{background:#b3daf1 url(wide.webp) center/100% 100% no-repeat;padding:0 1.5vw 0 0;gap:0}
 #homeScreen>div{width:29vw;box-sizing:border-box;padding:1vw;background:#fff7eade;border:2px solid #fff2cb;border-radius:22px;box-shadow:0 6px 24px #42241138;max-height:95dvh}
