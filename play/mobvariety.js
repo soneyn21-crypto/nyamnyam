@@ -10,6 +10,11 @@
   armor:['boar','pboar','turtle','fturtle','beetle','hbear','mbear','pbear','goat','ccrab','cbeaver','mossbot','chest','hpony','unicorn'],
   split:['jelly','flame','moon','moct','aworm','snail','rsnail','stink','swhale','wshark','sdragon','sdrg2','ipeng']
  };
+
+ // 12/15 대표 '그림체 맞는 기존 그림은 몬스터·보스로 사용': 기존 그림 분류표의 엘리트·보스·일반 전환분을 무리에 섞음(원본은 그대로 보관)
+ POOL.normal.push('g_ex05','g_friedEgg','g_goldCrab','g_grilledFish','g_kimbap','g_pasta','g_pekingDuck','g_porcini','g_pudding','g_r06curryhq','g_salmonSushi','g_soup','g_strawberryCake','g_trufflePasta','g_tunaRose');
+ POOL.armor.push('g_abaloneMoon','g_azureDragon','g_bisqueRamen','g_blackRisotto','g_blini','g_cheeseToast','g_ex27','g_foieOpera','g_lambCrown','g_ricecake','g_thermidor','g_wagyu');
+ POOL.split.push('g_u23','g_u41','g_u42','g_u43','g_u44','g_u45','g_u51','g_u53','g_u55','g_u56','g_u57','g_u58','g_u59','g_u60','g_u61','g_u62','g_u63','g_u65');
  const stageKey=()=>{try{return (player?.stageNo||1)*31+(player?.levelNo||1)*7}catch{return 7}};
  // 한 판에 종류별 3가지 외형을 골라 섞어 씀(판마다 바뀜)
  function pick(type,uid,elite){
