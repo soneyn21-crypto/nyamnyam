@@ -69,4 +69,39 @@ html body dialog.adIdle[open] #adIdleTake{min-height:46px!important;border:0!imp
 html body .coachLayer .coachBubble::before{background:url(art/ui3/mongjel_face.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:52px!important;height:52px!important;top:-28px!important;filter:drop-shadow(0 2px 3px #0006)}
 html body .coachLayer .coachBubble small{padding-right:56px!important}
 html body .stdHelper .shFace{background:url(art/ui3/mongjel_face.webp) center/contain no-repeat!important}
+/* 글씨 크기 검수(세로): 12px 미만 글씨를 읽히는 크기로 */
+@media (orientation:portrait){
+ html body #slots .slot .ingredientName,html body #slots .slot .ingredientName span{font-size:12.5px!important;white-space:nowrap!important;letter-spacing:-.04em!important}
+ html body #slots .slot .slotMark{font-size:12px!important}
+ html body #slots .slot .rarity b{font-size:12px!important}
+ html body .actions .stdCost{font-size:12px!important}
+ html body .lobStageName{font-size:13px!important}
+ html body .sysWorldHead small{font-size:12.5px!important}
+ html body .sysCard .sysName{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92%;letter-spacing:-.04em}
+ html body .sysCard .sysStars{font-size:11px!important}
+ html body .sysCard .sysRar{font-size:10.5px!important}
+ html body .sysSlot .sysRange{font-size:12px!important}
+ html body .sysRarBar span small,html body .sysPityBar small{font-size:12px!important}
+ html body .sysPullRow .sysBtn small{font-size:12px!important}
+ html body .itemEdge .useBadge{font-size:11.5px!important}
+ html body #grid .cell .rank{font-size:11px!important}
+ html body #grid .cell .unitbonus{font-size:10px!important}
+ html body .stdGradeSheet .saleLabel{font-size:12px!important}
 }
+@media (orientation:portrait){
+ html body .sysHeroes .sysHeroChip small{font-size:12px!important}
+ html body .stdGrade .stdGradeUp small,html body .heroEquipGrid button small{font-size:12px!important}
+ html body #slots .slot .matchcount{font-size:12px!important}
+ html body #summary .handTags{font-size:12px!important}
+}
+@media (orientation:portrait){
+ html body .wrap .layout .hud>div::before{left:4px!important;top:4px!important;translate:none!important;width:17px!important;height:17px!important}
+ html body .wrap .layout .hud small{display:block!important;padding-left:16px!important;font-size:12px!important;letter-spacing:-.03em!important;text-align:center!important}
+ html body .wrap .layout .hud>div:is(:nth-child(2),:nth-child(3),:nth-child(4)) small{font-size:0!important}
+ html body .wrap .layout .hud>div:nth-child(2) small::after{content:"시간";font-size:12px}
+ html body .wrap .layout .hud>div:nth-child(3) small::after{content:"남은 적";font-size:12px}
+ html body .wrap .layout .hud>div:nth-child(4) small::after{content:"골드";font-size:12px}
+ html body .wrap .layout .hud>div:nth-child(1) small{font-size:11.5px!important}
+}
+}
+@layer ui16{@media (orientation:portrait) and (max-width:370px){html body .wrap .layout .hud>div:nth-child(1) small{font-size:10.5px!important;padding-left:17px!important}}}
