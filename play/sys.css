@@ -50,17 +50,17 @@
 .sysReward{color:#7a4a10;font-weight:700;margin:6px 0}
 .sysUnlock{color:#1f7a4d;font-weight:700;margin:6px 0}
 /* 카드: 기존 틀 그림 위에 그림·이름·별 */
-.sysCard{position:relative;width:96px;aspect-ratio:560/976;flex:none;border-radius:6px;overflow:hidden;animation:sysIn .35s both;contain:layout paint}
+.sysCard{position:relative;width:96px;aspect-ratio:490/790;flex:none;border-radius:6px;overflow:hidden;animation:sysIn .35s both;contain:layout paint}
 .sysCard .sysFrame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sysCard .sysArt{position:absolute;left:21%;top:13%;width:58%;height:34%;display:grid;place-items:center;overflow:hidden;border-radius:50%}
+.sysCard .sysArt{position:absolute;left:14%;top:12%;width:72%;height:42%;display:grid;place-items:center;overflow:hidden;border-radius:30% 30% 4% 4%}
 .sysCard .sysArt .piece{width:100%!important;height:100%!important;scale:1!important;background-size:contain;background-position:center}
-.sysCard .sysName{position:absolute;left:12%;right:12%;top:66%;font-size:11px;line-height:1.15;text-align:center;color:#3d2a1d;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.sysCard .sysStars{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-style:normal;font-size:10px;letter-spacing:-1px;text-shadow:0 1px 1px #0008}
+.sysCard .sysName{position:absolute;left:14%;right:14%;top:70%;font-size:11px;line-height:1.15;text-align:center;color:#3d2a1d;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sysCard .sysStars{position:absolute;left:0;right:0;top:57%;text-align:center;font-style:normal;font-size:10px;letter-spacing:-1px;text-shadow:0 1px 1px #0008}
 .sysCard[data-tier=low] .sysStars{color:#e6e9ef}
 .sysCard[data-tier=mid] .sysStars{color:#69b4ff}
 .sysCard[data-tier=high] .sysStars{color:#ffd23f}
 .sysCard[data-tier=top] .sysStars{background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bff95,#6bc5ff,#c56bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sysCard .sysRar{position:absolute;top:3%;left:50%;translate:-50% 0;font-size:9px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.sysCard .sysRar{position:absolute;bottom:7%;left:50%;translate:-50% 0;font-size:9px;font-weight:700;color:#6b4a2a}
 .sysCard .sysNew{position:absolute;top:2px;right:2px;text-decoration:none;font-size:9px;background:#ff4b3a;color:#fff;border-radius:6px;padding:1px 4px}
 .sysCard .sysHolo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.55;background:linear-gradient(115deg,transparent 20%,#ff8af2 35%,#8afff4 45%,#fff38a 55%,transparent 70%);background-size:250% 250%;animation:sysHolo 2.6s linear infinite}
 .sysCard[data-rar=SSR]{box-shadow:0 0 10px #ffd23f99}
@@ -109,19 +109,21 @@
 .sysOdds .sysCard{width:110px;margin:6px auto}
 .sysReveal{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;color:#fff;box-sizing:border-box;z-index:2147483000;background:radial-gradient(circle,#3b2412ee,#120a05f5);display:grid;grid-template-rows:1fr auto;padding:12px;font-family:var(--ui-font,inherit)}
 .sysReveal:not([open]){display:none}
+html body dialog.sysReveal.sysReveal.sysReveal[open]{background-color:#120a05!important;display:grid!important;background:radial-gradient(circle,#3b2412,#120a05)!important;border:0!important;padding:12px!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;inset:0!important}
 .sysReveal::backdrop{background:#000c}
-.sysRevealGrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:center;overflow:auto}
+.sysRevealGrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:safe center;overflow:auto}
 .sysReveal[data-n="1"] .sysCard{width:min(200px,40vw)}
 .sysReveal[data-n="10"] .sysCard,.sysReveal[data-n="3"] .sysCard{width:min(96px,17vw)}
 .sysReveal[data-n="100"] .sysReveal:not([open]){display:none}
+html body dialog.sysReveal.sysReveal.sysReveal[open]{background-color:#120a05!important;display:grid!important;background:radial-gradient(circle,#3b2412,#120a05)!important;border:0!important;padding:12px!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;inset:0!important}
 .sysReveal::backdrop{background:#000c}
 .sysRevealGrid{gap:3px}
-.sysReveal[data-n="100"] .sysCard{width:min(44px,9vw);border-radius:3px}
-.sysReveal[data-n="100"] .sysCard :is(.sysName,.sysRar){display:none}
+.sysReveal[data-n="100"] .sysCard{width:min(44px,8.4vw,calc(7.4dvh*.62));border-radius:3px}
+.sysReveal[data-n="100"] .sysCard :is(.sysName,.sysRar,.sysNew){display:none}
 .sysReveal .sysCard.top{outline:2px solid #ffd23f;box-shadow:0 0 12px #ffd23f}
 .sysRevealBar{display:flex;gap:10px;justify-content:center;padding-top:8px}
 .sysZoom{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:#000a;color:#fff;font-size:18px;animation:sysZoom .45s both}
-.sysZoom .sysCard{width:min(220px,46vw,30dvh*1.2);animation:sysZoomCard .6s both;box-shadow:0 0 40px #ffd23f}
+.sysReveal .sysZoom .sysCard{width:min(220px,46vw,calc(36dvh*.62));animation:sysZoomCard .6s both;box-shadow:0 0 40px #ffd23f}
 @keyframes sysZoom{from{opacity:0}to{opacity:1}}
 @keyframes sysZoomCard{0%{transform:scale(.2) rotate(-12deg)}60%{transform:scale(1.08)}100%{transform:none}}
 /* 도감 */

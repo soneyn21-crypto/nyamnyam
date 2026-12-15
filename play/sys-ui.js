@@ -1,5 +1,5 @@
 /* 냠냠 시스템 화면 (2026-12-15): 로비 "모험" 타일 → 모험 수첩(월드 40·편성·뽑기·도감·상점·미션·패스·이벤트·랭킹·우편·공지).
-   카드 틀은 art/joker-frame-*.webp 기존 그림만 쓴다(N 동 · R 은 · SR 청 · SSR 금 · UR 보라 왕관+홀로 연출).
+   카드 틀은 art/ui2/card_N~UR.webp(나무·은·청보석·금박·무지개 왕관) 그림을 쓰고 UR 은 홀로 빛 연출을 더한다.
    그림 없는 유닛(4총사 등)은 카드로 그리지 않는다. 문구는 짧게 한 줄. */
 (()=>{
  'use strict';
@@ -9,7 +9,6 @@
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const fmt=n=>Number(n||0).toLocaleString('ko-KR');
  const D=S.D;
- const FRAME={N:1,R:0,SR:2,SSR:4,UR:3};
  const STAR_TIER=s=>s<=3?'low':s<=5?'mid':s<=7?'high':'top';
  const RANGE_ICON={circle:'◎',line:'┃',fan:'◤',cross:'✚',global:'✺'};
  const topHost=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.body;
@@ -26,7 +25,7 @@
   const u=S.byId[id];const art=artHTML(id,rar);
   if(!u||!art)return null;                      // 그림 없으면 그리지 않음
   const c=h('div','sysCard');c.dataset.rar=rar;c.dataset.tier=STAR_TIER(u.star);c.dataset.id=id;
-  const f=h('img','sysFrame');f.alt='';f.loading='lazy';f.decoding='async';f.src='art/joker-frame-'+FRAME[rar]+'.webp';
+  const f=h('img','sysFrame');f.alt='';f.loading='lazy';f.decoding='async';f.src='art/ui2/card_'+rar+'.webp';
   const a=h('div','sysArt',art);
   const name=h('b','sysName');name.textContent=u.name;
   const stars=h('i','sysStars');stars.textContent='★'.repeat(u.star);stars.setAttribute('aria-label','별 '+u.star);
