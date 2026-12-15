@@ -1,0 +1,116 @@
+﻿검사,작업본 최종,실패 항목 원본 d92cd3e 재현,3fc8961 통합본 추가 검사,작업본 비고
+browser/play_ui_smoke,PASS,,,
+browser/test_ai_duel,FAIL,FAIL,,AssertionError
+browser/test_auto_merge,PASS,,,
+browser/test_background_save,PASS,,,
+browser/test_battle_css,PASS,,,
+browser/test_battle_reload,PASS,,,
+browser/test_checkpoint_edges,FAIL,FAIL,,playwright._impl._errors.TimeoutError: Page.tap: 시간 초과
+browser/test_contacts,PASS,,,
+browser/test_control_side,FAIL,FAIL,,playwright._impl._errors.TimeoutError: Page.tap: 시간 초과
+browser/test_damage_targets,PASS,,,
+browser/test_dense_clock,FAIL,FAIL,,AssertionError
+browser/test_duel_recap,FAIL,FAIL,,AssertionError: 첫 요리 소환 시 전투 시작
+browser/test_exchange_goal,PASS,,,
+browser/test_exchange_recipes,PASS,,,
+browser/test_first_strategy,FAIL,FAIL,,"AssertionError: (568, 'keep', ['빛나는 재료를 눌러 고정해 보세요. 지금 요리해도 괜찮아요.', True])"
+browser/test_food_shots,FAIL,FAIL,,AssertionError
+browser/test_fx_catalog,PASS,,,
+browser/test_guardian_ui,PASS,,,
+browser/test_guardian_upgrade,PASS,,,
+browser/test_guide15,FAIL,FAIL,,"AssertionError: (0, '빛나는 요리를 소환해요.')"
+browser/test_guide15_reload,FAIL,FAIL,,"AssertionError: (0, '빛나는 요리를 소환해요.')"
+browser/test_handlock,PASS,,,
+browser/test_highlights,PASS,,,
+browser/test_impact_settings,FAIL,FAIL,,AssertionError
+browser/test_joker_catalog,FAIL,FAIL,,AssertionError
+browser/test_joker_refresh,PASS,,,
+browser/test_load_recovery,FAIL,FAIL,,playwright._impl._errors.TimeoutError: Page.tap: 시간 초과
+browser/test_merge_targets,PASS,,,
+browser/test_motion_bank,PASS,,,
+browser/test_motion_bank_live,PASS,,,
+browser/test_motion_clock,PASS,,,
+browser/test_motion_faults,PASS,,,
+browser/test_opening_trade,PASS,,,
+browser/test_orchard,FAIL,FAIL,,AssertionError: 족보를 확인하고 소환하세요.
+browser/test_pantry_battle,FAIL,FAIL,,playwright._impl._errors.Error: Page.evaluate: Error: roll
+browser/test_pantry_goals,FAIL,FAIL,,AssertionError
+browser/test_pantry_icons,PASS,,,
+browser/test_pantry_swaps,PASS,,,
+browser/test_play_dialogs,FAIL,FAIL,,playwright._impl._errors.TimeoutError: Page.goto: 시간 초과
+browser/test_raw_delivery,PASS,,,
+browser/test_raw_runtime,PASS,,,
+browser/test_restaurant,FAIL,FAIL,,playwright._impl._errors.TimeoutError: Page.tap: 시간 초과
+browser/test_resume,FAIL,FAIL,,playwright._impl._errors.TimeoutError: Page.tap: 시간 초과
+browser/test_retry_lead,FAIL,FAIL,,AssertionError
+browser/test_royal_preview,PASS,,,
+browser/test_save_exit,PASS,,,
+browser/test_save_recovery,PASS,,,
+browser/test_second_cook,FAIL,FAIL,,playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'get')
+browser/test_shop_layout,PASS,,,
+browser/test_shop_selection,PASS,,,
+browser/test_slot_faces,PASS,,,
+browser/test_spares,PASS,,,
+browser/test_storage_quota,PASS,,,
+browser/test_strategy,PASS,PASS,,단독 재검사 통과
+browser/test_summon_compare,PASS,,,
+browser/test_terrain,FAIL,FAIL,,AssertionError
+browser/test_theme_maps,FAIL,FAIL,,playwright._impl._errors.TimeoutError: Page.tap: 시간 초과
+browser/test_trade_discovery,FAIL,FAIL,,playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'hasAttribute')
+browser/test_trade_matrix,FAIL,FAIL,,"playwright._impl._errors.Error: Page.evaluate: Error: Missing abaloneMoon in 18,12,25,18,18"
+browser/test_turn,PASS,,,
+browser/test_ui_kit,PASS,,,
+browser/test_unit_lock,FAIL,FAIL,,playwright._impl._errors.Error: Page.evaluate: Error: spare blocked
+browser/ui_audit,FAIL,FAIL,,playwright._impl._errors.TimeoutError: Locator.click: 시간 초과
+node/campaign,PASS,,,
+node/test-commerce,PASS,,,
+node/test-hero-save,PASS,,,
+node/test-lottery-stream,PASS,,,
+node/test-recovery,PASS,,,
+node/test-simulate-play,PASS,,,
+node/test-world-save,PASS,,,
+node/test_joker_balance,PASS,,,
+node/test_pantry_data,PASS,,,
+node/test_pantry_engine,PASS,,,
+play/board_geometry,PASS,,,
+play/campaign,PASS,,,
+play/crowd,FAIL,FAIL,,"playwright._impl._errors.Error: Page.evaluate: Error: canvas damage 1,000,2,000,3,000,4,000,5,000,6,000,7,000,8,000,9,00"
+play/formation,PASS,,,
+play/fusion,FAIL,FAIL,,playwright._impl._errors.Error: Page.evaluate: Error: book
+play/high_recipes,FAIL,FAIL,PASS,playwright._impl._errors.TimeoutError: Page.wait_for_function: 시간 초과
+play/joker_viewport,PASS,,,
+play/play_checks,PASS,,,
+play/power_mode,PASS,,,
+play/qa_test_joker_catalog,FAIL,FAIL,PASS,AssertionError
+play/square_range,PASS,,,
+play/test_attendance,PASS,,,
+play/test_batch,PASS,PASS,,단독 재검사 통과
+play/test_card_fit,PASS,,,
+play/test_card_shop,PASS,,,
+play/test_pass,PASS,,,
+play/tests_meeting,PASS,,,
+play/unit_identity,FAIL,FAIL,,playwright._impl._errors.Error: Page.evaluate: Error: eggRice 58.4305184
+play/wave_formation,FAIL,FAIL,FAIL,playwright._impl._errors.Error: Page.evaluate: Error: phase
+py/test_first_guide,PASS,,,
+py/test_play_battle,PASS,,,
+py/test_rewards,PASS,,,
+py/test_simulate_growth,PASS,,,
+unit/test_art_intake,PASS,,,
+unit/test_audit_play,PASS,,,
+unit/test_balance_engine,PASS,,,
+unit/test_character_package,PASS,,,
+unit/test_combat_catalog,PASS,,,
+unit/test_commerce_catalog,FAIL,FAIL,,playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'split')
+unit/test_culinary_import,PASS,,,
+unit/test_gemini_register,PASS,,,
+unit/test_guardian_paths,PASS,,,
+unit/test_pantry_registry,PASS,,,
+unit/test_raw_actor_sheet,PASS,,,
+unit/test_recipe_compare,PASS,,,
+unit/test_recipe_research,PASS,,,
+unit/test_release_assets,PASS,,,
+unit/test_sprite_batch,PASS,,,
+unit/test_sprite_pipeline,PASS,,,
+qa/enemy_audit,PASS,,PASS,별도 검사
+tests/elite_mobs,PASS,,PASS,별도 검사
+qa/rank-fx/check,PASS,,PASS,별도 검사
