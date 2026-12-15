@@ -221,7 +221,7 @@
     b.onclick=()=>{if(busy)return;if(i===2){dlg.close();return}monthly=!!i;draw()};head.append(b);
    }
    const note=node('div','passNote',monthly?'꿀단지 30일 · 즉시 1,000골드':month()+' · 일일 +25 / 주간 +100 경험치');
-   const locked=node('button','',monthly?'월간 구매 · 준비 중':'프리미엄 · 준비 중');locked.disabled=true;
+   const locked=node('button','',monthly?'월간 구매 · 준비 중':'프리미엄 · 준비 중');locked.disabled=true;locked.hidden=true;
    const level=Math.floor(s.xp/100);
    if(!monthly){
     const meter=node('progress','');meter.max=3000;meter.value=s.xp;meter.setAttribute('aria-label','시즌 경험치');
