@@ -27,7 +27,7 @@
   const c=h('div','sysCard');c.dataset.rar=rar;c.dataset.tier=STAR_TIER(u.star);c.dataset.id=id;
   const f=h('img','sysFrame');f.alt='';f.loading='lazy';f.decoding='async';f.src='art/ui2/card_'+rar+'.webp';
   const a=h('div','sysArt',art);
-  const name=h('b','sysName');name.textContent=u.name;
+  const name=h('b','sysName');name.textContent=u.name;name.style.setProperty('--len',Math.max(4,[...u.name].length));
   const stars=h('i','sysStars');stars.textContent='★'.repeat(u.star);stars.setAttribute('aria-label','별 '+u.star);
   const tag=h('small','sysRar');tag.textContent=rar;
   c.append(f,a,name,stars,tag);

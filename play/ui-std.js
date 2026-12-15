@@ -148,7 +148,7 @@
       if (pending || off() || document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches || document.querySelector('.dealStage') ||
           e.target?.closest?.('#expandGame,#screenSwitch,.jokerchoice,[data-joker-id]')) return;
       pending = true;
-      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}).finally(() => { pending = false; });
+      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}).finally(() => { pending = false; });
     };
     addEventListener('pointerup', goFull, { capture: true });
     addEventListener('click', goFull, { capture: true });
