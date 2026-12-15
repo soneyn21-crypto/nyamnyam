@@ -39,9 +39,9 @@ html.lowPower body:not([data-field-skin=garden]) .mapViewport .stageTerrain{back
 html body dialog.sysReveal[open]{background:radial-gradient(circle at 50% 42%,#6a3a1a 0%,#2a140a 55%,#0d0603 100%)!important;border:0!important;box-shadow:none!important;border-image:none!important}
 html body dialog.sysReveal[open]::before,html body dialog.sysReveal[open]::after{display:none!important}
 @media (orientation:portrait){
- html body .sysReveal[data-n="10"] .sysRevealGrid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px!important;justify-items:center!important;padding:0 6px!important}
- html body .sysReveal[data-n="10"] .sysCard{width:min(112px,28vw)!important}
- html body .sysReveal[data-n="10"] .sysCard:first-child{grid-column:1/-1}
+ html body .sysReveal[data-n="10"] .sysRevealGrid{display:flex!important;flex-wrap:wrap!important;gap:10px!important;justify-content:center!important;align-content:flex-start!important;padding:0 6px!important}
+ html body .sysReveal[data-n="10"] .sysCard{width:min(112px,28vw)!important;height:calc(min(112px,28vw)*790/490)!important}
+ html body .sysReveal[data-n="10"] .sysCard:first-child{margin:0 calc((100% - min(112px,28vw))/2)}
 }
 /* 방치 보상 창: 금 리본 제목 + 그림 보상 칸 + 금/크림 버튼 (글씨 대비 확보) */
 html body dialog.adIdle[open]{width:min(360px,90vw)!important;padding:62px 16px 16px!important;border:3px solid #c9a15a!important;border-radius:20px!important;background:linear-gradient(180deg,#fff8e8,#f3e2bf)!important;box-shadow:0 0 0 3px #5a3a1e,0 12px 30px #000a!important;overflow:visible!important;color:#4a2e1a!important;border-image:none!important}
@@ -79,9 +79,6 @@ html body .stdHelper .shFace{background:url(art/ui3/mongjel_face.webp) center/co
  html body .actions .stdCost{font-size:12px!important}
  html body .lobStageName{font-size:13px!important}
  html body .sysWorldHead small{font-size:12.5px!important}
- html body .sysCard .sysName{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92%;letter-spacing:-.04em}
- html body .sysCard .sysStars{font-size:11px!important}
- html body .sysCard .sysRar{font-size:10.5px!important}
  html body .sysSlot .sysRange{font-size:12px!important}
  html body .sysRarBar span small,html body .sysPityBar small{font-size:12px!important}
  html body .sysPullRow .sysBtn small{font-size:12px!important}

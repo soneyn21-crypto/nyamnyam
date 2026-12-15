@@ -224,3 +224,23 @@ body[data-sys-tint=hell] #field::after{content:"";position:absolute;inset:0;poin
 .sysShopTile small{margin:2px 0 0!important;padding:3px 12px;border-radius:12px;background:#314b40;color:#fff6e6;opacity:1!important}
 .sysShopTile em{position:absolute;top:6px;right:6px;font-style:normal;font-size:12px;padding:2px 8px;border-radius:10px;background:#c0392b;color:#fff}
 .sysCard .sysArt .piece.guardianActor{background-size:200% 400%!important;background-position:0% var(--actor-row)!important;aspect-ratio:1;width:auto!important}
+/* 12-16 카드 글씨 자리: 틀 그림의 띠·칸 중앙에 상하좌우 가운데 정렬(등급별 틀 위치가 달라 값 따로) */
+.sysCard{container-type:inline-size;--ny:66.5%;--by:82%;--ty:12%;--nc:#3d2414}
+.sysCard[data-rar=R]{--ny:66.5%;--by:80%;--ty:10%;--nc:#2e3236}
+.sysCard[data-rar=SR]{--ny:66.5%;--by:81%;--ty:12.5%;--nc:#fff}
+.sysCard[data-rar=SSR]{--ny:67.5%;--by:81%;--ty:13%;--nc:#4a2508}
+.sysCard[data-rar=UR]{--ny:68.5%;--by:82.5%;--ty:18.5%;--nc:#4a2a66}
+.sysCard .sysName{left:17%!important;right:17%!important;top:var(--ny)!important;translate:0 -50%;display:block!important;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:center;font:clamp(8px,10.5cqw,16px)/1.1 Kitchen,sans-serif!important;letter-spacing:-.06em;color:var(--nc)!important;-webkit-line-clamp:unset}
+.sysCard[data-rar=SR] .sysName{text-shadow:0 1px 1px #0a2a5a}
+.sysCard .sysStars{top:var(--by)!important;translate:0 -50%;line-height:1;font-size:clamp(7px,10cqw,18px)!important;letter-spacing:0!important}
+.sysCard[data-rar=N] .sysStars{color:#ffe9b0;text-shadow:0 1px 0 #3a200c,0 0 3px #000a}
+.sysCard .sysRar{top:var(--ty)!important;bottom:auto!important;translate:-50% -50%!important;line-height:1;font:clamp(6px,7.5cqw,13px)/1 Kitchen,sans-serif!important;color:var(--nc)!important}
+.sysCard[data-rar=SR] .sysRar{color:#fff}
+.sysCard .sysStars{text-shadow:0 1px 0 #000a,0 0 3px #0009!important}
+.sysAgain{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center;justify-items:stretch;width:min(420px,94vw);margin:6px auto 0}
+.sysAgain[hidden]{display:none}
+.sysAgainTk{grid-column:1/-1;text-align:center;color:#ffe6a8;font:14px Kitchen,sans-serif}
+.sysAgain .sysBtn{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;padding:0 6px}
+.sysCard{height:auto}
+.sysCard .sysFrame{position:relative!important;inset:auto!important;display:block;height:auto!important;aspect-ratio:490/790}
+.sysRevealBar .sysBtn[hidden]{display:none!important}

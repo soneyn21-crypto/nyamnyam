@@ -222,11 +222,17 @@
   const bar=h('div','sysRevealBar');
   const skip=h('button','sysBtn','건너뛰기');skip.type='button';
   const ok=h('button','sysBtn primary','확인');ok.type='button';ok.hidden=true;
-  bar.append(skip,ok);ov.append(grid,bar);document.body.append(ov);ov.showModal();
+  // 12-16 대표: 결과 화면에서 바로 다시 뽑기(1·10·100회)
+  const again=h('div','sysAgain');again.hidden=true;
+  const tk=h('small','sysAgainTk','');again.append(tk);
+  for(const n of [1,10,100]){const b=h('button','sysBtn'+(n===10?' primary':''),'한 번 더 '+n+'회');b.type='button';b.dataset.again=n;
+   b.onclick=()=>{const r2=S.pull(n);if(!r2){toast('뽑기권이 부족해요');return}ov.close();ov.remove();reveal(r2,done)};again.append(b)}
+  const paintAgain=()=>{tk.textContent='뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
+  bar.append(skip,ok);ov.append(grid,again,bar);document.body.append(ov);ov.showModal();
   sfx('card-flip');
   const tops=res.filter(x=>x.star>=6||x.rar==='UR'||x.rar==='SSR').sort((a,b)=>b.star-a.star||'NRSU'.indexOf(b.rar[0])-'NRSU'.indexOf(a.rar[0])).slice(0,5);
   let k=0,zoom=null,timer=0;
-  const finish=()=>{clearTimeout(timer);zoom?.remove();zoom=null;skip.hidden=true;ok.hidden=false;ov.classList.add('done')};
+  const finish=()=>{clearTimeout(timer);zoom?.remove();zoom=null;skip.hidden=true;ok.hidden=false;again.hidden=false;paintAgain();ov.classList.add('done')};
   const next=()=>{
    zoom?.remove();zoom=null;
    if(k>=tops.length){finish();return}
