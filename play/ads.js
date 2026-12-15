@@ -1,0 +1,245 @@
+// 12/15 광고·방치 보상 — 실제 광고 SDK·결제는 연결하지 않는다(가짜 3초 광고 · 가짜 구매).
+// 출시 때는 window.nyamAdProvider 를 실제 SDK 어댑터로 바꾸면 된다(showRewarded/showInterstitial/buyAdFree/restore).
+(()=>{
+ const P='nyamnyam.play.ads.';
+ const CFG=window.NYAM_ADS={
+  adMs:3000,
+  limits:{freeDraw:3,trade:5,shopRefresh:3,attend:1},   // 하루 횟수
+  drawTokens:5,                                          // 무료 뽑기 1회 = 뽑기 토큰 5
+  attendBonus:{tokens:5,gold:300},
+  interstitialEvery:3,                                   // 보상 화면 뒤 3판마다
+  idle:{maxH:8,minMin:10,perH:{gold:120,basket:.25,tokens:2,pieces:1},rollbackMs:120000},
+  deals:[['startcoin','든든한 장바구니',105],['revive','비상 냄비',350],['charm','행운 부적',175],['basket3','든든한 장바구니 3개',300]]
+ };
+ const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(P+k));return v??d}catch{return d}};
+ const write=(k,v)=>{try{localStorage.setItem(P+k,JSON.stringify(v))}catch{}};
+ const dayKey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+ const toast=t=>{const d=document.createElement('div');d.className='stdToast adToast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)};
+ if(!read('first',0))write('first',Date.now());
+
+ // ── 광고 제공자(테스트용 가짜). 실제 SDK는 넣지 않는다.
+ const fake={
+  name:'fake',
+  show(kind){
+   return new Promise(done=>{
+    const d=document.createElement('dialog');d.className='adFake';d.dataset.kind=kind;
+    d.innerHTML='<p class="adTag">테스트 광고</p><b class="adCount"></b><small></small><button type="button" class="adSkip"></button>';
+    const count=d.querySelector('.adCount'),btn=d.querySelector('.adSkip'),note=d.querySelector('small');
+    note.textContent=kind==='rewarded'?'끝까지 보면 보상을 받아요':'잠깐 광고가 나와요';
+    btn.textContent=kind==='rewarded'?'그만 보기':'닫기';
+    const end=performance.now()+CFG.adMs;let finished=false,timer;
+    const tick=()=>{const left=Math.max(0,end-performance.now());count.textContent=Math.ceil(left/1000)||'✓';
+     if(left<=0){finished=true;btn.textContent='보상 받기';if(kind!=='rewarded')d.close();return}timer=setTimeout(tick,100)};
+    btn.onclick=()=>d.close();
+    d.addEventListener('cancel',e=>{if(kind!=='rewarded'&&!finished)e.preventDefault()});
+    d.onclose=()=>{clearTimeout(timer);d.remove();done(finished)};
+    document.body.append(d);d.showModal();tick();
+   });
+  },
+  showRewarded(){return this.show('rewarded')},
+  showInterstitial(){return this.show('interstitial')},
+  // 가짜 구매: 영수증을 기기에 남기고 복원 때 다시 읽는다.
+  async buyAdFree(){write('receipt',{sku:'adfree',at:Date.now()});return true},
+  async restore(){return read('receipt',null)?.sku==='adfree'?['adfree']:[]}
+ };
+ if(!window.nyamAdProvider)window.nyamAdProvider=fake;
+ const provider=()=>window.nyamAdProvider||fake;
+
+ const st=()=>{const s=read('state',{});if(s.day!==dayKey())Object.assign(s,{day:dayKey(),used:{}});s.used=s.used||{};return s};
+ const left=place=>{const lim=CFG.limits[place];return lim==null?Infinity:lim-(st().used[place]||0)};
+ const spend=place=>{const s=st();s.used[place]=(s.used[place]||0)+1;write('state',s)};
+ const adFree=()=>read('adfree',false)===true;
+ const label=text=>(adFree()?'바로 받기 · ':'광고 보고 · ')+text;
+ let busy=false;
+ // 보상형 광고: 광고 제거면 광고 없이 바로 준다.
+ async function rewarded(place,grant){
+  if(busy||left(place)<=0)return false;
+  busy=true;
+  try{
+   const ok=adFree()||await provider().showRewarded(place);
+   if(!ok){toast('끝까지 봐야 보상을 받아요');return false}
+   spend(place);await grant();return true;
+  }finally{busy=false}
+ }
+ const addTokens=n=>{try{collectionLab.state.tokens+=n;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);return true}catch{return false}};
+ const addPieces=n=>{try{collectionLab.state.mileage=(collectionLab.state.mileage||0)+n;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);return true}catch{return false}};
+ const addGold=n=>{try{window.stdWallet.gold+=n;return true}catch{return false}};
+ const button=(id,text,on)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='adBtn';b.textContent=label(text);b.onclick=on;return b};
+ const solo=()=>{try{return mode==='solo'&&!tutorialActive&&!!player}catch{return false}};
+ const tutorialDone=()=>{try{return localStorage.getItem('nyamnyam.play.tutorial.v1')==='done'}catch{return false}};
+
+ // 1) 스테이지 보상 2배 + 전면 광고(3판마다, 첫날·튜토리얼 제외)
+ addEventListener('stdmatchend',()=>{
+  if(!solo())return;
+  const s=read('state2',{matches:0});s.matches=(s.matches||0)+1;write('state2',s);
+  const owner=player;let tries=0;
+  const put=()=>{
+   const box=document.querySelector('#dialog .stdGains');const gold=box?.querySelector('.ecoGold');
+   if(!gold){if(++tries<40)setTimeout(put,150);return}
+   if(box.querySelector('#adDouble'))return;
+   const g=owner.stdGoldEarned|0;if(!g)return;
+   const b=button('adDouble','보상 2배 (+'+g.toLocaleString('ko-KR')+' 골드)',async()=>{
+    if(owner.adDoubled)return;
+    if(await rewarded('stageDouble',()=>{owner.adDoubled=true;addGold(g)})){b.disabled=true;b.textContent='2배 받았어요 · +'+g.toLocaleString('ko-KR')}
+   });
+   box.append(b);
+  };setTimeout(put,500);
+  const first=Date.now()-read('first',Date.now())<864e5;
+  if(!adFree()&&!first&&tutorialDone()&&s.matches%CFG.interstitialEvery===0){
+   // 보상 화면이 뜬 뒤 닫히면(다시 하기·로비) 그때 한 번 보여 준다.
+   const shown=()=>{const g=document.querySelector('#dialog .stdGains');return !!g&&g.getClientRects().length>0};
+   let t=0;const appear=()=>{if(shown())gone();else if(++t<40)setTimeout(appear,150)};
+   const gone=()=>{if(shown()){setTimeout(gone,250);return}if(!adFree())provider().showInterstitial('afterResult')};
+   setTimeout(appear,300);
+  }
+ });
+
+ // 2) 부활: 무료 '한 번 더!'·비상 냄비를 다 쓴 뒤, 멈춘 채로 광고 부활을 물어본다.
+ const wrapLose=()=>{
+  const base=window.stdBeforeLose;if(typeof base!=='function'||base.adRevive)return;
+  const f=function(s){
+   if(base(s))return true;
+   try{
+    if(!solo()||s!==player||s.adRevived||!(typeof overflow==='function'&&overflow(s.enemies.length)))return false;
+    if(window.stdInv?.get('revive')>0&&window.stdInv.auto('revive')&&!s.stdPotUsed)return false;
+    s.adRevived=true;s.status='live';s.adHold=true;askRevive(s);return true;
+   }catch{return false}
+  };
+  Object.assign(f,base);f.adRevive=true;window.stdBeforeLose=f;
+ };
+ const wrapStep=()=>{
+  const base=window.step;if(typeof base!=='function'||base.adHold)return;
+  const f=function(...a){if(a[0]?.adHold)return;return base.apply(this,a)};
+  Object.assign(f,base);f.adHold=true;window.step=f;
+ };
+ function askRevive(s){
+  const d=document.createElement('dialog');d.className='adRevive';
+  d.innerHTML='<b>적이 넘쳤어요!</b><p>한 번 더 해 볼까요?</p><div></div>';
+  const row=d.querySelector('div'),no=document.createElement('button');no.type='button';no.textContent='포기하기';no.className='adNo';
+  const yes=button('adReviveYes','부활',async()=>{
+   yes.disabled=no.disabled=true;
+   const ok=await rewarded('revive',()=>{
+    const liveE=s.enemies.filter(e=>e.hp>0&&e.type!=='boss').sort((a,b)=>(b.d||0)-(a.d||0));
+    for(const e of liveE.slice(0,Math.ceil(liveE.length*.5)))e.hp=0;
+    s.enemies=s.enemies.filter(e=>e.hp>0);s.freezeTime=Math.max(s.freezeTime||0,4);
+   });
+   d.close();if(ok){s.adHold=false;toast('부활! 앞선 적을 치우고 4초 얼렸어요')}else lose(s);
+  });
+  no.onclick=()=>{d.close();lose(s)};
+  row.append(yes,no);document.body.append(d);d.showModal();
+  d.addEventListener('cancel',e=>e.preventDefault());
+ }
+ function lose(s){
+  s.adHold=false;if(s.status!=='live')return;s.status='lost';
+  try{dispatchEvent(new CustomEvent('stdmatchend',{detail:{status:'lost',kills:s.kills,wave:s.wave}}))}catch{}
+  try{finish()}catch{}
+ }
+
+ // 3) 교환·다시 돌리기 추가(전투 중, 판당 1회)
+ function tradeUI(){
+  const host=document.querySelector('.handLabel.owned');if(!host)return;
+  let b=document.getElementById('adTrade');
+  if(!b){b=button('adTrade','교환 +1',async()=>{const s=player;
+   if(await rewarded('trade',()=>{s.adTrade=true;s.exchanged=false;s.freeRoll=true;try{render()}catch{}}))toast('교환 1번 더 · 다음 패 무료')});host.append(b)}
+  let show=false;try{show=solo()&&player.status==='live'&&!ended&&player.exchanged&&!player.adTrade&&left('trade')>0&&!!player.hand}catch{}
+  if(b.hidden===show)b.hidden=!show;
+ }
+ setInterval(tradeUI,500);
+
+ // 4) 출석 보상 2배(오늘 출석을 받은 뒤)
+ new MutationObserver(()=>{
+  const d=document.querySelector('dialog.attendance[open]');if(!d||d.querySelector('#adAttend'))return;
+  if(d.querySelector('.rewardCell[data-state=now]')||!d.querySelector('.rewardCell[data-state=got]')||left('attend')<=0)return;
+  const b=button('adAttend','출석 2배 (토큰 +'+CFG.attendBonus.tokens+')',async()=>{
+   if(await rewarded('attend',()=>{addTokens(CFG.attendBonus.tokens);addGold(CFG.attendBonus.gold)})){b.disabled=true;b.textContent='출석 2배 받았어요'}
+  });
+  (d.querySelector('.attContent')||d).append(b);
+ }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-state','open']});
+
+ // 5) 상점 '무료 보상' 칸: 무료 뽑기 · 주방 특가(새로고침) · 광고 제거 · 구매 복원
+ function deals(force){
+  const s=read('deals',null);
+  if(!force&&s&&s.day===dayKey())return s;
+  const seed=(Date.now()/1000|0)+(s?.n||0);const pool=CFG.deals.map((d,i)=>[d,(seed*31+i*17)%97]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0][0]);
+  const n={day:dayKey(),n:(s?.n||0)+1,ids:pool,bought:[]};write('deals',n);return n;
+ }
+ function shelfUI(){
+  const shelf=document.getElementById('shelf');
+  const on=document.querySelector('#store[open] .stdTabs [data-section=free][aria-pressed=true]');
+  const old=document.getElementById('adShelf');
+  if(!shelf||!on){old?.remove();return}
+  if(old&&old.parentElement===shelf&&shelf.lastElementChild===old)return;
+  old?.remove();
+  const box=document.createElement('div');box.id='adShelf';
+  const h=t=>{const e=document.createElement('h3');e.className='adHead';e.textContent=t;box.append(e)};
+  h('광고 보상');
+  const draw=button('adFreeDraw','무료 뽑기 '+Math.max(0,left('freeDraw'))+'/'+CFG.limits.freeDraw,async()=>{
+   if(await rewarded('freeDraw',()=>addTokens(CFG.drawTokens))){toast('뽑기 토큰 +'+CFG.drawTokens+' (뽑기 1회분)');redraw()}});
+  draw.disabled=left('freeDraw')<=0;box.append(draw);
+  h('주방 특가');
+  const ds=deals(false),row=document.createElement('div');row.className='adDeals';
+  for(const id of ds.ids){const d=CFG.deals.find(x=>x[0]===id);if(!d)continue;
+   const b=document.createElement('button');b.type='button';b.className='adDeal';b.dataset.deal=id;
+   const sold=ds.bought.includes(id);b.disabled=sold;b.textContent=d[1]+' · '+(sold?'구매 완료':d[2]+' 골드');
+   b.onclick=()=>{const w=window.stdWallet;if(!w||w.gold<d[2]){toast('골드가 부족해요');return}
+    w.gold-=d[2];if(id==='basket3')window.stdInv?.add('startcoin',3);else window.stdInv?.add(id,1);
+    const cur=deals(false);cur.bought.push(id);write('deals',cur);toast(d[1]+' 구매 완료');redraw()};
+   row.append(b)}
+  box.append(row);
+  const ref=button('adShopRefresh','특가 새로고침 '+Math.max(0,left('shopRefresh'))+'/'+CFG.limits.shopRefresh,async()=>{
+   if(await rewarded('shopRefresh',()=>deals(true)))redraw()});
+  ref.disabled=left('shopRefresh')<=0;box.append(ref);
+  h('광고 제거');
+  const buy=document.createElement('button');buy.type='button';buy.id='adFreeBuy';buy.className='adBtn';
+  buy.textContent=adFree()?'광고 제거 · 보유 중':'광고 제거 · 테스트 구매';buy.disabled=adFree();
+  buy.onclick=async()=>{if(adFree())return;if(!confirmBuy())return;if(await provider().buyAdFree()){write('adfree',true);toast('광고 제거 완료 · 보상은 바로 받기');redraw()}};
+  const rs=document.createElement('button');rs.type='button';rs.id='adRestore';rs.className='adBtn';rs.textContent='구매 복원';
+  rs.onclick=async()=>{const got=await provider().restore();if(got.includes('adfree')){write('adfree',true);toast('광고 제거를 복원했어요')}else toast('복원할 구매가 없어요');redraw()};
+  box.append(buy,rs);
+  const note=document.createElement('small');note.className='adNote';note.textContent='테스트판 · 실제 결제·광고 없음';box.append(note);
+  shelf.append(box);
+ }
+ const confirmBuy=()=>true;// 가짜 구매 흐름: 결제창 없이 영수증만 남긴다.
+ function redraw(){document.getElementById('adShelf')?.remove();shelfUI()}
+ new MutationObserver(shelfUI).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','open']});
+
+ // 6) 방치 보상: 최대 8시간 · 기기 시간 되돌리기 방지
+ function idleState(){const now=Date.now(),s=read('idle',null)||{last:now,max:now};
+  if(now<s.max-CFG.idle.rollbackMs){s.last=now;s.max=now;s.rollback=true}else s.max=Math.max(s.max,now);
+  write('idle',s);return s}
+ function idleReward(ms){const h=Math.min(CFG.idle.maxH,ms/36e5),r=CFG.idle.perH;
+  return {h,gold:Math.floor(r.gold*h),basket:Math.floor(r.basket*h),tokens:Math.floor(r.tokens*h),pieces:Math.floor(r.pieces*h)}}
+ function grantIdle(r,k=1){addGold(r.gold*k);if(r.basket)window.stdInv?.add('startcoin',r.basket*k);if(r.tokens)addTokens(r.tokens*k);if(r.pieces)addPieces(r.pieces*k)}
+ let idleOpen=false;
+ function checkIdle(){
+  if(idleOpen||document.hidden)return;
+  const s=idleState();
+  if(s.rollback){delete s.rollback;write('idle',s);toast('기기 시간이 바뀌어 방치 보상을 새로 세요');return}
+  const home=document.getElementById('homeScreen');
+  if(!home||home.hidden||!tutorialDone()||document.querySelector('dialog[open]'))return;
+  const ms=Date.now()-s.last;if(ms<CFG.idle.minMin*6e4)return;
+  const r=idleReward(ms);if(!r.gold)return;
+  idleOpen=true;
+  const d=document.createElement('dialog');d.className='adIdle';
+  const hh=Math.floor(r.h),mm=Math.floor((r.h-hh)*60);
+  d.innerHTML='<b>냠냠 주방이 일했어요!</b><p class="adIdleTime"></p><ul></ul><div></div>';
+  d.querySelector('.adIdleTime').textContent=(hh?hh+'시간 ':'')+mm+'분 동안'+(r.h>=CFG.idle.maxH?' (최대 8시간)':'');
+  const ul=d.querySelector('ul');
+  for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.textContent=n+' +'+v.toLocaleString('ko-KR');ul.append(li)}
+  const claim=k=>{const cur=idleState();cur.last=Date.now();write('idle',cur);grantIdle(r,k);d.close()};
+  const take=document.createElement('button');take.type='button';take.id='adIdleTake';take.textContent='받기';take.onclick=()=>claim(1);
+  const dbl=button('adIdleDouble','2배 받기',async()=>{take.disabled=dbl.disabled=true;
+   const ok=await rewarded('idleDouble',()=>{});claim(ok?2:1);if(ok)toast('방치 보상 2배!')});
+  d.querySelector('div').append(dbl,take);
+  d.onclose=()=>{idleOpen=false;d.remove()};
+  document.body.append(d);d.showModal();
+ }
+ setInterval(()=>{if(!document.hidden)idleState()},60000);
+ addEventListener('pagehide',()=>idleState());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkIdle,600);else idleState()});
+ const hook=()=>{wrapLose();wrapStep()};
+ hook();addEventListener('load',hook);setTimeout(hook,1600);
+ setTimeout(checkIdle,1800);
+ new MutationObserver(()=>{if(!document.getElementById('homeScreen')?.hidden)setTimeout(checkIdle,400)}).observe(document.getElementById('homeScreen')||document.body,{attributes:true,attributeFilter:['hidden']});
+ window.nyamAds={cfg:CFG,rewarded,left,adFree,setAdFree:v=>write('adfree',!!v),idleReward,checkIdle,idleState,deals,provider};
+})();
