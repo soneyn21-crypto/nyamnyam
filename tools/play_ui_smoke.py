@@ -29,6 +29,9 @@ def check_screen(browser, w, h):
     page.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
     page.goto(URL)
     page.wait_for_selector('#boot', state='detached')
+    if h > w:  # 12-16: 가로 전용 — 세로 터치 화면은 '돌려 주세요' 덮개만 확인
+        assert page.evaluate("getComputedStyle(document.documentElement,'::after').content").find('돌려') >= 0
+        page.close(); return
     page.evaluate("document.fonts.ready")
     assert page.is_visible('#liveBuildMarker')
     check_targets(page, '#entryTools button, #guest')
