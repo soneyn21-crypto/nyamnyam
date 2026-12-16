@@ -206,4 +206,28 @@ html body #overlay #dialog .options:has(.exchangeChoice){align-items:stretch!imp
 @container (max-width:96px){.sysCard .sysName,.sysCard .sysRar{display:none!important}.sysCard .sysStars{font-size:10px!important;top:var(--ny)!important}}
 html body .heroChoose{border-style:solid!important;border-color:transparent!important;border-width:0 24px!important;border-image:url(art/ui2/btn_gold.webp) 0 128 fill / 0 24px stretch!important;background:none!important}
 @media (orientation:landscape) and (max-height:500px){html body #overlay #dialog.r16Result .dialogBody>:is(.journeyResult,.journeyClearArt,p:not(.r16Sub)){display:none!important}}
+/* 전투 설정 칸: 모든 칸 같은 높이, 내용 상하좌우 가운데 */
+body #dialog.battleSettingsMenu .options>button{box-sizing:border-box!important;justify-content:center!important;align-content:center!important;align-items:center!important;text-align:center!important}
+@media (orientation:portrait){body #dialog.battleSettingsMenu .options>button:not(.settingDone){height:88px!important;min-height:88px!important;display:flex!important;flex-direction:column!important;gap:3px!important;padding:4px 6px!important}
+ body #dialog.battleSettingsMenu .options>button.p16Has>.p16Ico{grid-row:auto!important;width:28px!important;height:28px!important}}
+@media (orientation:landscape){body #dialog.battleSettingsMenu .options>button:not(.settingDone){height:52px!important;min-height:52px!important;display:flex!important;flex-direction:column!important;gap:2px!important;padding:2px 6px!important}}
+/* 영웅 장비 칸: 그림 왼쪽·이름 오른쪽(잘림 없이), 중복 '장착' 표시 숨김 */
+html body .heroEquipGrid>button{display:grid!important;grid-template-columns:auto 1fr!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;column-gap:6px!important;row-gap:1px!important;padding:4px 8px!important;text-align:left!important;overflow:hidden!important}
+html body .heroEquipGrid>button>.wardrobeIcon,html body .heroEquipGrid>button>img{grid-row:1/span 2!important;width:30px!important;height:30px!important;margin:0!important}
+html body .heroEquipGrid>button>strong{font-size:14px!important;line-height:1.1!important;white-space:nowrap}
+html body .heroEquipGrid>button>small{font-size:12px!important;line-height:1.1!important;height:auto!important;white-space:nowrap;opacity:.85}
+html body .heroEquipGrid>button>.itemEdge{display:none!important}
+/* 도감 칸 높이 통일 */
+html body .sysCodex .sysCodexCell{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important}
+html body .sysCodex .sysCodexCell:not(:has(.sysDots))::after{content:"";display:block;height:31px;flex:none}
+/* 타이틀: 주문 띠와 로고 사이 간격 */
+@media (orientation:portrait){html body #homeScreen:has(#welcome:not([hidden])) h1{top:max(100px,11.5dvh)!important}}
+/* 전투 맵 9조각: 길 모서리·소품은 원래 비율 그대로, 곧은 길만 판 길이에 맞춤(가로·세로 공통) */
+html body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background:#a8bc69!important;border:0 solid transparent!important;
+ border-image-source:var(--map-art)!important;border-image-slice:23.6% 16.7% 18.2% 16.7% fill!important;
+ border-image-width:22.3cqw 21.04cqw 17.18cqw 21.04cqw!important;
+ border-image-outset:max(0px,calc(22.3cqw - 8cqh)) 13.04cqw max(0px,calc(17.18cqw - 8cqh)) 13.04cqw!important;
+ border-image-repeat:stretch round!important}
+html.lowPower body:not([data-field-skin=garden]) .mapViewport .stageTerrain{border-image-source:var(--map-art-low,var(--map-art))!important}
+@media (orientation:landscape){body #dialog.battleSettingsMenu .options>button .settingHint{display:none!important}body #dialog.battleSettingsMenu .options>button{border-top-width:4px!important;padding-top:0!important;padding-bottom:4px!important}}
 }
