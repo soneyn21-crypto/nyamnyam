@@ -5,6 +5,12 @@
    "slice": "17%",
    "width": "10% 7%",
    "card": "art/mapskin/street_card.webp"
+  },
+  "monte": {
+   "edge": "art/mapskin/monte_edge.webp",
+   "slice": "17%",
+   "width": "10% 7%",
+   "card": "art/mapskin/monte_card.webp"
   }
  },
  "music": {},
