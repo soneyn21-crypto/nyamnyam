@@ -361,4 +361,7 @@ html body #p16SkipTut{position:fixed!important;right:auto!important;bottom:auto!
 html body #p16SkipTut[hidden]{display:none!important}
 html body #p16SkipTut b{font-size:17px!important;color:#ffd77a!important;line-height:1!important;margin-top:-2px!important}
 @media (orientation:landscape) and (max-height:500px){html body #p16SkipTut{top:calc(env(safe-area-inset-top) + 58px)!important;height:32px!important;min-height:32px!important;font-size:13px!important}}
+
+/* 가로폰 노치 쪽 안전 여백에 밝은 바탕이 비치던 것: 바탕을 게임 톤(짙은 갈색)으로 */
+html{background:#2b180e!important}html body{background:#acd9ee url(wide.webp) 100% 13%/cover no-repeat!important}
 }
