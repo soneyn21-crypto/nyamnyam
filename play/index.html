@@ -1198,7 +1198,7 @@ html body #field #jokerWaves{left:auto!important;right:1%!important;top:auto!imp
  html body .handLabel.owned #oneMore{position:absolute;width:max-content!important;max-width:none!important;white-space:nowrap!important;left:0;top:50%;transform:translateY(-50%);z-index:4;background:#723445;color:#fff3bc;border-radius:12px;padding:4px 10px;font:clamp(11px,2.8dvh,15px)/1.1 Kitchen,sans-serif;pointer-events:none}
  @media(orientation:portrait){html body #welcome #titleOrder{inset:7% auto auto 50%!important;transform:translateX(-50%)!important}}
 }
-html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not(#installGame){display:none!important}</style><link rel="preload" href="fonts/TitanOne-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="modes.css"><link rel="stylesheet" href="maps40.css?v=1"><style id="p16RotFirst">@media (orientation:portrait) and (pointer:coarse){html::after{content:"가로로 돌려 주세요";position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#3a1f14 radial-gradient(circle at 50% 40%,#5a3320,#2a160e);color:#ffe9a6;font:20px/1.4 Kitchen,sans-serif;text-align:center}html,body{overflow:hidden}}</style></head><body><span id="liveBuildMarker" style="position:fixed;top:2px;right:4px;z-index:9999;pointer-events:none;font:10px Kitchen;color:#fff;background:#182b32b0;padding:2px 4px;border-radius:3px">12-16 20:00</span><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span><small id="bootTip"></small></div><script>/* 12-16 대표: 로딩 화면을 매번 다른 그림으로 + 한 줄 꿀팁 */
+html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not(#installGame){display:none!important}</style><link rel="preload" href="fonts/TitanOne-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="modes.css"><link rel="stylesheet" href="maps40.css?v=1"><style id="p16RotFirst">@media (orientation:portrait) and (pointer:coarse){html::after{content:"가로로 돌려 주세요";position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#3a1f14 radial-gradient(circle at 50% 40%,#5a3320,#2a160e);color:#ffe9a6;font:20px/1.4 Kitchen,sans-serif;text-align:center}html,body{overflow:hidden}}</style></head><body><span id="liveBuildMarker" style="position:fixed;top:2px;right:4px;z-index:9999;pointer-events:none;font:10px Kitchen;color:#fff;background:#182b32b0;padding:2px 4px;border-radius:3px">12-16 21:00</span><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span><small id="bootTip"></small></div><script>/* 12-16 대표: 로딩 화면을 매번 다른 그림으로 + 한 줄 꿀팁 */
 (function(){try{
  var T=['같은 별끼리 모으면 합성돼요. 설정에서 자동 합성을 켤 수 있어요.','족보가 높을수록 공격력이 크게 올라요.','재료가 안 맞으면 재료 교환으로 한 장만 바꿔 보세요.','다시 돌리기로 손패를 새로 뽑을 수 있어요.','전투 설정을 열면 전투가 잠시 멈춰요.','★6 카드는 50회, ★7 카드는 300회 안에 꼭 나와요.','무료 뽑기권은 미션·첫 클리어·패스로 받아요.','폰이 버벅이면 전투 설정의 저사양 모드를 켜 보세요.','요리몬을 길 모퉁이 가까이 두면 오래 때릴 수 있어요.','대형 웨이브 예고가 뜨면 광역 요리몬을 준비하세요.','도감을 채울수록 모든 요리몬이 조금씩 강해져요.','레시피에서 재료별로 만들 수 있는 요리를 찾아보세요.'];
  // One artwork per orientation per launch; no animation or speculative downloads.
@@ -1208,7 +1208,8 @@ html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not
  const wide={file:'wide.webp',compact:false,ratio:2,titleWidth:90};
  // Temporary portrait reuse slots: replace each with an approved key_hN.webp
  // descriptor ONLY after both full and compact files have been installed.
- const horizontal=[wide,portrait[0],portrait[1],load,portrait[2],portrait[3]];
+ const hk=n=>({file:'key_h'+n+'.webp',compact:true,ratio:1.777,titleWidth:77});
+ const horizontal=[wide,hk(1),load,hk(2),hk(3)]; // 12-16 가로 원화 3장(h4는 승인 원본 대기)
  const low=!!(root.classList.contains('lowPower')||navigator.connection?.saveData||(navigator.deviceMemory>0&&navigator.deviceMemory<=2));
  const picks=new Map(), requests=new Map();
  const props=['background-image','background-size','background-position','background-repeat','background-color'];
@@ -1235,7 +1236,7 @@ html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not
    return requests.get(url);
  }
  async function resolveArt(a,isPortrait,rev){
-   const fallback=isPortrait?[portrait[0],portrait[1]]:[load,portrait[0]];
+   const fallback=isPortrait?[portrait[0],portrait[1]]:[load,wide];
    for(const item of new Set([a,...fallback])){
      const urls=(low||(!isPortrait&&item.vertical))&&item.compact?['compact/'+item.file,item.file]:[item.file,...(item.compact?['compact/'+item.file]:[])];
      for(const url of urls){
@@ -1250,10 +1251,8 @@ html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not
    if(!el)return;
    const a=result?.item;
    let size='contain',position='center center';
-   if(!isPortrait&&isTitle&&a){
-     if(a.vertical){size='auto 94%';position='20% center';}
-     else {size='min('+a.titleWidth+'vw, '+(a.ratio*100)+'dvh) auto';position='left center';}
-   }
+   if(!isPortrait&&a&&!a.vertical){size='cover';position='left center';} // 12-16: 가로 원화는 화면 가득(오른쪽은 원화가 비워 둔 로고 자리)
+   else if(!isPortrait&&isTitle&&a){size='auto 94%';position='20% center';}
    if(!isPortrait&&!isTitle&&a?.vertical)position='center center';
    const values=[result?'url("'+result.url+'")':'none',size,position,'no-repeat','#253643'];
    props.forEach((p,i)=>el.style.setProperty(p,values[i],'important'));
