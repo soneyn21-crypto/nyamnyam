@@ -82,7 +82,6 @@ html body #startSheet label[for=income]{display:inline-flex;align-items:center;j
 /* 조커: 열린 직후 오터치 방지, 새로고침·로키는 제목 띠 오른쪽 작은 아이콘 */
 html body #overlay #dialog.jokerchoice.stdGuard .options{pointer-events:none}
 html body #overlay #dialog.jokerchoice #battleDialogTitle{position:relative}
-html body #overlay #dialog.jokerchoice #battleDialogTitle .stdJokerTool{position:absolute!important;right:8px;top:50%;transform:translateY(-50%);min-height:34px!important;height:34px;margin:0!important;padding:0 12px!important;border-radius:17px!important;font:normal 14px Kitchen,sans-serif!important;background:#F3E8D5!important;background-image:none!important;color:#314B40!important;border:1px solid #BCA57E!important;box-shadow:none!important;width:auto!important}
 /* 보상형 광고 모의 화면 */
 .stdAd{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#120d0acc}
 .stdAdBox{width:min(420px,88vw);padding:18px;border-radius:16px;background:#F3E8D5;border:1.5px solid #BCA57E;text-align:center;color:#49372D}
@@ -668,7 +667,6 @@ html body .wrap .layout .kitchen #slots .slot.slot>.food{
 /* 조커가 안착할 때 제목·설명과 교체 버튼이 같은 두 줄을 쓰도록 한다. */
 @media (orientation:landscape){
  html body #overlay #dialog.jokerchoice:has(.jokerUtilitiesR07>button)>:is(h2,.dialogBody){grid-column:1!important}
- html body #overlay #dialog.jokerchoice:has(.stdJokerTool)>.dialogBody{width:calc(100% - 108px)!important;justify-self:start}
  html body #overlay #dialog.jokerchoice.jokerchoice>.jokerUtilitiesR07{grid-column:2!important;grid-row:1/3!important}
  html body #overlay #dialog.jokerchoice.jokerchoice .options.options>button[data-joker-id][data-joker-tier]{
   height:min(72dvh,440px,calc(100dvh - 106px))!important

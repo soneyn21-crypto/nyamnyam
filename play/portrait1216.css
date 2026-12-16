@@ -836,3 +836,11 @@ html body #dialog.jokerchoice>.jokerUtilitiesR07{position:absolute!important}
 /* 12-16 23:00 대표: 대형 웨이브 알림 — 전장 정가운데 */
 html body #field #battleMoment#battleMoment{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;translate:-50% -50%!important;transform:none!important;margin:0!important}
 }
+
+@layer ui16 {
+ /* 교체나 새로고침이 하나만 남아도 제목과 분리해 오른쪽 위에 둔다. */
+ html body #overlay #dialog.jokerchoice>.jokerUtilitiesR07>button:only-child{margin-left:auto!important}
+ @media (orientation:landscape) and (min-width:761px){
+  html body #overlay #dialog.jokerchoice>.jokerUtilitiesR07{top:clamp(10px,3dvh,24px)!important}
+ }
+}

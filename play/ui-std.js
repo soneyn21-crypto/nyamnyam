@@ -184,12 +184,6 @@
     clearTimeout(guardTimer);
     box.classList.add('stdGuard');
     guardTimer = setTimeout(() => box.classList.remove('stdGuard'), 450);
-    // Keep both controls in their flex row when Loki and refresh are available.
-    const tools = box.querySelectorAll('.jokerUtilityR07');
-    if (tools.length === 1) {
-      tools[0].classList.add('stdJokerTool');
-      $('battleDialogTitle')?.append(tools[0]);
-    }
   }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
   // ── 보상형 광고 모의 화면 (실제 광고 SDK 연결 전, 브라우저 확인창 대신 게임 안 화면)
