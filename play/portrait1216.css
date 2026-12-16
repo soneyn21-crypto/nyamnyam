@@ -466,3 +466,26 @@ html body #turnStart.p16Flow::before{content:''!important;width:24px!important;h
 html body #turnStart.p16Flow::after{content:none!important}
 }
 }
+@layer ui16{
+/* 12-16 대표: 패 5장을 슬롯머신 릴 창처럼(금색 창틀+원통 음영), '지금 내 패'·'다음 적' 글씨 제거 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand .handLabel,html body .wrap .layout .kitchen.fixedHand .turnBar>div{display:none!important}
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(26px,8dvh,48px) 0 minmax(0,1fr) clamp(44px,11.6dvh,65px) clamp(36px,9.4dvh,54px) auto clamp(54px,15dvh,110px) var(--bar)!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{grid-row:3!important;padding:5px 6px!important;border-radius:12px!important;background:linear-gradient(#5a1220,#7d1a2b 50%,#5a1220)!important;box-shadow:inset 0 0 0 2px #e0b35a,inset 0 0 0 4px #5a1220,0 2px 6px #0006!important;box-sizing:border-box!important}
+html body .wrap .layout .kitchen.fixedHand #slots{gap:5px!important}
+html body .wrap .layout .kitchen #slots .slot::before{content:""!important;position:absolute!important;inset:-3px!important;z-index:2!important;pointer-events:none!important;border:7px solid transparent!important;border-image:url(art/ui3/slot_window.webp) 18 stretch!important;border-radius:10px!important;background:linear-gradient(#0008,#0000 22%,#0000 78%,#0008)!important;background-clip:padding-box!important}
+}
+}
+@layer ui16{
+/* 12-16 대표: 너무 붙지 않게 — 오른쪽 패널 모든 칸 사이 간격을 같은 값(10px)으로 균일하게 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{row-gap:clamp(6px,2.2dvh,10px)!important;padding-top:clamp(6px,2.2dvh,10px)!important;padding-bottom:clamp(6px,2.2dvh,10px)!important;box-sizing:border-box!important}
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(26px,8dvh,44px) 0 minmax(0,1fr) clamp(42px,11dvh,60px) clamp(34px,9dvh,50px) auto clamp(50px,14dvh,100px) var(--bar)!important}
+html body .wrap .layout .kitchen.fixedHand .handLabel{grid-row:2!important}
+html body .wrap .layout .kitchen.fixedHand>:is(.handLabel){margin-top:calc(-1 * clamp(6px,2.2dvh,10px))!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{padding:6px 8px!important}
+html body .wrap .layout .kitchen.fixedHand #slots{gap:8px!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange){margin:0!important}
+html body .wrap .layout .kitchen.fixedHand{column-gap:10px!important}
+}
+}
