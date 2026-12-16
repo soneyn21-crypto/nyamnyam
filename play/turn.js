@@ -237,7 +237,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const disabled=phase==='fight'||!s.cooks;
   if(btn.hidden!==disabled)btn.hidden=disabled;
   if(btn.disabled!==disabled)btn.disabled=disabled;
-  label(btn,locked?'전투 시작':'바로 전투');
+  label(btn,'바로 전투');
 
   globalThis.boardFormation?.update(s);
   if(bar.hidden)bar.hidden=false;
