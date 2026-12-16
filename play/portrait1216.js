@@ -167,3 +167,5 @@ setInterval(()=>{const w=document.getElementById('worldOpen');if(!w||!w.offsetPa
  const v=s?'url("'+s+'")':'';if(p.dataset.p16Scene!==v){p.dataset.p16Scene=v;p.classList.toggle('p16Scene',!!s);if(s)p.style.setProperty('--p16-scene',v)}},300);
 // 12-16 대표: 전투력은 오른쪽 위 버튼에 가려지지 않게 프로필 카드 안(이름 아래)에 표시
 setInterval(()=>{const pill=document.querySelector('#playMenu .sysPowPill'),who=document.querySelector('#playMenu .lobProfile .lobWho');if(!pill||!who)return;const wide=innerWidth>=700,main=document.querySelector('#playMenu .lobMain');if(wide&&pill.parentElement!==who){who.append(pill);who.classList.add('p16Pow')}else if(!wide&&main&&pill.parentElement!==main){main.prepend(pill);who.classList.remove('p16Pow')}},500);
+// 12-16 대표: 로비 프로필 카드 왼쪽 끝을 왼쪽 메뉴 줄(출석~모험)과 같은 선에 맞춤(노치 여백 차이 보정)
+setInterval(()=>{const p=document.querySelector('#playMenu .lobProfile'),s=document.querySelector('#playMenu .lobSide');if(!p||!s||!p.getClientRects().length||!s.getClientRects().length)return;const cur=parseFloat(p.style.marginLeft)||0,d=s.getBoundingClientRect().left-p.getBoundingClientRect().left;if(Math.abs(d)>1)p.style.setProperty('margin-left',(cur+d)+'px','important')},500);
