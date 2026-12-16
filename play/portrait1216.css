@@ -355,4 +355,10 @@ html body #collectionLab .cardLibrary>aside>button{white-space:nowrap!important;
  html body .heroEquipGrid>button>:is(img,i,.itemArt,svg){width:26px!important;height:26px!important;grid-row:1!important}
  html body .heroEquipGrid>button :is(strong,small,span){font-size:11px!important;white-space:nowrap!important;text-align:center!important;grid-column:1!important}
 }
+
+/* 튜토리얼 건너뛰기 버튼: 화면 위쪽 가운데, 모든 안내층 위 */
+html body #p16SkipTut{position:fixed!important;right:auto!important;bottom:auto!important;margin:0!important;inset-inline-end:auto!important;inset-block-end:auto!important;overflow:visible!important;z-index:2147483600!important;left:50%!important;top:calc(env(safe-area-inset-top) + 66px)!important;translate:-50% 0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;height:36px!important;min-height:36px!important;padding:0 14px 0 16px!important;border-radius:18px!important;border:2px solid #e2b555!important;background:linear-gradient(#5a3a22,#2e1a0e)!important;color:#fff4d8!important;font:14px/1 var(--ui-font,inherit)!important;box-shadow:0 0 0 1.5px #1a0d05,0 4px 10px rgb(0 0 0/.45)!important;pointer-events:auto!important;white-space:nowrap!important;cursor:pointer!important}
+html body #p16SkipTut[hidden]{display:none!important}
+html body #p16SkipTut b{font-size:17px!important;color:#ffd77a!important;line-height:1!important;margin-top:-2px!important}
+@media (orientation:landscape) and (max-height:500px){html body #p16SkipTut{top:calc(env(safe-area-inset-top) + 58px)!important;height:32px!important;min-height:32px!important;font-size:13px!important}}
 }

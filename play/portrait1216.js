@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218f';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218g';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -56,4 +56,35 @@
  window.p16OpenOld=openOld;
  setInterval(()=>{navHook();const top=document.querySelector('.sysCodexTop');if(!top||top.querySelector('.p16Old'))return;
   const btn=document.createElement('button');btn.type='button';btn.className='p16Old';btn.textContent='보관함·강화';btn.onclick=()=>openOld('강화');top.append(btn)},400);
+ // 12-16 대표 요청: 튜토리얼 건너뛰기 — 안내(연습판·손가락·말풍선·처음 안내)가 떠 있을 때만 위에 작은 버튼
+ const KEYS=['nyamnyam.play.tutorial.v1','nyamnyam.play.intro.v1','nyamnyam.play.tour.v1'].concat(['shop','collection','hero','settings','missions','ranks','upgrade','paid','history','attendance','cinema','recipe'].map(k=>'nyamnyam.play.firstopen.'+k));
+ function skipTutorial(){
+  for(const k of KEYS)try{localStorage.setItem(k,'done')}catch{}
+  try{finishTutorial()}catch{}
+  try{window.stdFirstPrep?.(null)}catch{}
+  try{const S=window.nyamSys;if(S){S.state.tut.step='done';for(const k of ['h11a','h11b','h12a','h12b','h13a','h15a'])S.state.tut.hints[k]=1;S.save()}window.nyamSysTut?.hide?.()}catch{}
+  document.querySelectorAll('.sysFinger').forEach(e=>e.remove());
+  const L=document.querySelector('.coachLayer');if(L){L.hidden=true;L.classList.remove('tour')}
+  document.querySelectorAll('dialog.coachIntro[open]').forEach(d=>{try{d.close()}catch{}});
+  try{const fv=document.getElementById('firstVisit');if(fv&&!fv.hidden)fv.querySelectorAll('button').forEach(b=>{if(/둘러보기|나중/.test(b.textContent))b.click()})}catch{}
+  try{if(typeof tutorialActive!=='undefined'&&tutorialActive){tutorialActive=false;try{close()}catch{}showHome()}}catch{}
+ }
+ window.nyamSkipTutorial=skipTutorial;
+ const sk=document.createElement('button');sk.type='button';sk.id='p16SkipTut';sk.hidden=true;const canPop=typeof sk.showPopover==='function';if(canPop)sk.popover='manual';let sig='';sk.innerHTML='<span>튜토리얼 건너뛰기</span><b>»</b>';
+ sk.addEventListener('click',async e=>{e.stopPropagation();e.preventDefault();
+  let ok=true;try{ok=await kitConfirm('안내를 모두 끄고 바로 플레이할까요?\n설정에서 언제든 다시 볼 수 있어요.',{title:'튜토리얼 건너뛰기',ok:'건너뛰기'})}catch{}
+  if(ok){skipTutorial();sk.hidden=true}},true);
+ document.body.append(sk);
+ setInterval(()=>{let on=false;
+  try{on=(typeof tutorialActive!=='undefined'&&tutorialActive)}catch{}
+  if(!on)on=!!document.querySelector('.sysFinger');
+  if(!on){const L=document.querySelector('.coachLayer');on=!!(L&&!L.hidden&&getComputedStyle(L).display!=='none'&&!L.classList.contains('p16NoDim'))}
+  if(!on)on=!!document.querySelector('dialog.coachIntro[open]');
+  if(on&&document.querySelector('dialog.ui-confirm[open]'))on=false;
+  sk.hidden=!on;
+  if(canPop){try{const ns=[...document.querySelectorAll('dialog[open]')].filter(d=>d.matches(':modal')).map(d=>d.id||d.className).join('|');
+   if(!on){if(sk.matches(':popover-open'))sk.hidePopover()}
+   else if(!sk.matches(':popover-open')||ns!==sig){if(sk.matches(':popover-open'))sk.hidePopover();sk.showPopover()}
+   sig=ns}catch{}}
+  },300);
 })();
