@@ -251,7 +251,7 @@ function assignStage(a,b,playMode){
 function renderStage(s){
  const label=document.getElementById('stageWaveLabel'),cue=document.getElementById('stageCue');
  const inBoss=expandedBoss(s)&&s.enemies.some(e=>e.type==='boss'&&e.hp>0);
- const title=(s.floor?'탑 '+s.floor+'층':(s.stageNo||1)+'-'+(s.levelNo||1))+' '+(inBoss?'보스':'웨이브');
+ const sysA=s===player&&globalThis.nyamSysBattle?.active;const title=(s.floor?'탑 '+s.floor+'층':sysA&&!sysA.floor?sysA.name:(s.stageNo||1)+'-'+(s.levelNo||1))+' '+(inBoss?'보스':'웨이브');
  if(label&&label.title!==(inBoss?bossName(s):''))label.title=inBoss?bossName(s):'';
  const training=s===player&&mode==='solo'&&s.stageNo===1&&s.levelNo===1&&s.wave<=2&&s.status==='live'&&!ended;
  const phase=training?(s.hand?'cook':canRoll(s)&&free(s)>=0&&s.coins>=rollCost(s)?'draw':'wait'):'';

@@ -44,6 +44,7 @@
  function start(info,replay=false){
   hook();
   active=info;mods=S.battleMods(info);stat={start:0};
+  try{const mf=info.map&&info.map.mapFile||'';if(info.w>10&&mf&&!/^map2-([1-9]|10)\.webp$/.test(mf))document.body.dataset.sysMap=mf.replace('.webp','');else delete document.body.dataset.sysMap}catch{}
   formArt=new Set(S.state.form.slots.filter(Boolean).map(id=>S.byId[id]?.art).filter(Boolean));
   tint(true);
   try{if(replay&&typeof close==='function')close()}catch{}
@@ -94,5 +95,5 @@
  const obs=new MutationObserver(()=>{const home=$e('homeScreen');if(home&&!home.hidden&&active&&(typeof ended==='undefined'||ended)){tint(false)}});
  if($e('homeScreen'))obs.observe($e('homeScreen'),{attributes:true,attributeFilter:['hidden']});
  hook();
- window.nyamSysBattle={start,get active(){return active},get mods(){return mods},stop(){active=null;tint(false)}};
+ window.nyamSysBattle={start,get active(){return active},get mods(){return mods},stop(){active=null;tint(false);delete document.body.dataset.sysMap}};
 })();

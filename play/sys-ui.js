@@ -15,6 +15,7 @@
  const toast=t=>{const d=h('div','stdToast sysToast');d.setAttribute('role','status');d.textContent=t;topHost().append(d);setTimeout(()=>d.remove(),2400)};
  const sfx=k=>{try{window.combatAudio?.play?.(k)}catch{}};
 
+ const WNAME=["풍요의 왕국", "덩굴의 기록관", "태초의 뿌리", "황금 왕국의 변경", "폭풍의 항로", "신들의 대장간", "금단의 봉인지", "망자의 교역로", "영원한 겨울", "신들의 왕좌", "소금 사막 염전", "산호 해저 시장", "심연 소금고래의 둥지", "버섯 안개 숲", "초콜릿 폭포 협곡", "치즈 동굴 광산", "벚꽃 떡집 마을", "대나무 만두 계곡", "꿀벌 벌집 언덕", "사탕 구름 하늘섬", "열대 과일 정글 섬", "증기 기관 주방 공장", "달빛 야시장 골목", "차밭 안개 산맥", "젤리 수정 동굴", "해적선 갑판 부엌", "유령 제과점 저택", "온천 달걀 마을", "태엽 디저트 공방", "거대 수박 밭", "포도원 고성", "피자 화덕 광장", "라면 국물 계곡", "마카롱 무지개 정원", "거목 다락 부엌", "별사탕 운석 분화구", "향신료 신전 유적", "구름 위 하늘 정원", "심해 얼음 수정궁", "균열의 혼돈 주방"];window.nyamWorldNames=WNAME;
  // ── 카드 한 장 ─────────────────────────────────────────
  function artHTML(id,rar){
   const u=S.byId[id];if(!u||!u.art||!S.artOk(id))return '';
@@ -90,7 +91,7 @@
   body.append(worlds);
   const info1=S.stageInfo(w,1,d);
   const head=h('div','sysWorldHead');
-  head.innerHTML='<b>'+dName[d]+' '+w+'월드</b><small>기믹 · '+esc(info1.gimmicks.join(' · '))+'</small><small>별 '+S.worldStars(w,d)+'/30</small>';
+  head.innerHTML='<b>'+dName[d]+' '+w+'월드 · '+esc(WNAME[w-1]||'')+'</b><small>기믹 · '+esc(info1.gimmicks.join(' · '))+'</small><small>별 '+S.worldStars(w,d)+'/30</small>';
   body.append(head);
   const list=h('div','sysStages');const pow=S.power();
   for(let l=1;l<=D.levels;l++){
@@ -393,7 +394,7 @@
   const sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d),no=b.querySelector('.lobStageNo'),nm=b.querySelector('.lobStageName');
   const cap='스테이지 '+['노말','하드','헬'][sel.d]+' '+info.name;
   if(no&&no.textContent!==cap)no.textContent=cap;
-  const name='권장 전투력 '+fmt(info.rec)+(info.boss?' · '+info.boss:'');
+  const name=(WNAME[sel.w-1]||'')+' · 권장 '+fmt(info.rec)+(info.boss?' · '+info.boss:'');
   if(nm&&nm.textContent!==name)nm.textContent=name;
   const st=S.state.camp.stars[info.key]||0;b.querySelectorAll('.lobStars i').forEach((n,i)=>n.classList.toggle('on',i<st));
   b.setAttribute('aria-label',cap+' · 모험 지도');

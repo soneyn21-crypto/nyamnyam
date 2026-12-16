@@ -1,0 +1,61 @@
+/* 12-16 월드 11~40 맵: 길 위치가 1월드 맵과 같아 같은 정렬값을 씀(장식 돌판 위치로 확인) */
+body[data-sys-map="map2-11"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-11.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-11"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-11.webp)!important}
+body[data-sys-map="map2-12"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-12.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-12"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-12.webp)!important}
+body[data-sys-map="map2-13"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-13.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-13"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-13.webp)!important}
+body[data-sys-map="map2-14"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-14.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-14"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-14.webp)!important}
+body[data-sys-map="map2-15"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-15.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-15"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-15.webp)!important}
+body[data-sys-map="map2-16"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-16.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-16"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-16.webp)!important}
+body[data-sys-map="map2-17"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-17.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-17"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-17.webp)!important}
+body[data-sys-map="map2-18"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-18.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-18"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-18.webp)!important}
+body[data-sys-map="map2-19"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-19.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-19"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-19.webp)!important}
+body[data-sys-map="map2-20"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-20.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-20"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-20.webp)!important}
+body[data-sys-map="map2-21"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-21.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-21"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-21.webp)!important}
+body[data-sys-map="map2-22"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-22.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-22"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-22.webp)!important}
+body[data-sys-map="map2-23"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-23.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-23"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-23.webp)!important}
+body[data-sys-map="map2-24"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-24.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-24"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-24.webp)!important}
+body[data-sys-map="map2-25"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-25.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-25"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-25.webp)!important}
+body[data-sys-map="map2-26"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-26.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-26"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-26.webp)!important}
+body[data-sys-map="map2-27"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-27.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-27"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-27.webp)!important}
+body[data-sys-map="map2-28"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-28.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-28"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-28.webp)!important}
+body[data-sys-map="map2-29"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-29.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-29"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-29.webp)!important}
+body[data-sys-map="map2-30"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-30.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-30"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-30.webp)!important}
+body[data-sys-map="map2-31"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-31.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-31"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-31.webp)!important}
+body[data-sys-map="map2-32"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-32.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-32"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-32.webp)!important}
+body[data-sys-map="map2-33"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-33.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-33"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-33.webp)!important}
+body[data-sys-map="map2-34"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-34.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-34"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-34.webp)!important}
+body[data-sys-map="map2-35"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-35.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-35"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-35.webp)!important}
+body[data-sys-map="map2-36"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-36.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-36"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-36.webp)!important}
+body[data-sys-map="map2-37"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-37.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-37"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-37.webp)!important}
+body[data-sys-map="map2-38"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-38.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-38"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-38.webp)!important}
+body[data-sys-map="map2-39"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-39.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-39"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-39.webp)!important}
+body[data-sys-map="map2-40"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-ratio:1.514124!important;--map-art:url(map2-40.webp)!important;--map-size:125.37313% 142.37288%!important;--map-pos:50.0000% 60.0800%!important}
+html.lowPower body[data-sys-map="map2-40"]:not([data-field-skin="garden"]) .wrap .layout #myArena .mapViewport{--map-art:url(compact/map2-40.webp)!important}
