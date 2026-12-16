@@ -158,7 +158,7 @@
   if(prep&&t.id==='exchange')text='재료 교환을 눌러요.';
   if(prep&&t.closest('#dialog'))text=t.matches('.exchangeChoice')?'새 재료를 눌러요.':'바꿀 재료를 눌러요.';
   if(t.matches('.exchangeGuideChoice'))text='추천 교환 · '+t.querySelector('.exHead').textContent.trim()+' 선택';
-  if(t.id==='turnStart')text='바로 전투를 눌러요.';
+  if(t.id==='turnStart')text='전투 시작을 눌러요.';
   if(t.id==='reroll')text='다시 돌리기를 눌러요.';
   if(t.id==='cook')text='소환을 눌러요.';
   const title=active&&!ended?$('tutorialStep').textContent:'첫 실전';

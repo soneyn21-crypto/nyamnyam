@@ -806,3 +806,13 @@ html body .wrap .layout .kitchen #turnStart#turnStart::before,html body .wrap .l
 html body .wrap .layout .kitchen #turnStart#turnStart::after{content:none!important;display:none!important}
 }
 @layer ui16{html body .wrap .layout #turnStart#turnStart:not(:disabled),html body .wrap .layout .handLocked #turnStart#turnStart:not(:disabled){pointer-events:auto!important}}
+@layer ui16{@media (orientation:landscape){
+/* 12-16 22:58 대표: 전투 시작은 맨 아래 줄, 전투 중엔 버튼 대신 "전투 중…" 안내 */
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(88px,25dvh,150px) clamp(46px,12.5dvh,62px) clamp(32px,8.5dvh,48px) clamp(52px,14.5dvh,92px) var(--bar) clamp(34px,9.5dvh,50px)!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{grid-row:4!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild){grid-row:5!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart#turnStart,html body .wrap .layout .kitchen.fixedHand #turnStart#turnStart[hidden]{grid-row:6!important}
+html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand #turnStart#turnStart{border-image:url(art/ui3/plate_info.webp) 80 fill / 8px stretch!important;color:#ffe6a8!important;text-shadow:0 1px 0 #000!important;pointer-events:none!important;font-size:16px!important;letter-spacing:.02em!important;animation:p16FightPulse 1.6s ease-in-out infinite!important}
+html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand #turnStart#turnStart::before{width:18px!important;height:18px!important;min-width:18px!important}
+@keyframes p16FightPulse{50%{opacity:.75}}
+}}
