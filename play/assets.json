@@ -17,6 +17,12 @@
    "slice": "17%",
    "width": "10% 7%",
    "card": "art/mapskin/stall_card.webp"
+  },
+  "champagne": {
+   "edge": "art/mapskin/champagne_edge.webp",
+   "slice": "17%",
+   "width": "10% 7%",
+   "card": "art/mapskin/champagne_card.webp"
   }
  },
  "music": {},
