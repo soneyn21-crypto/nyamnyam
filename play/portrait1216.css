@@ -399,4 +399,6 @@ html body #store div:has(> .adHead) .adDeals{display:flex!important;flex-directi
 html body #store :is(.adDeal,.adBtn):has(>b){display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;line-height:1.15!important}
 html body #store :is(.adDeal,.adBtn)>b{font-weight:inherit!important;white-space:nowrap!important}
 html body #store :is(.adDeal,.adBtn)>small{font-size:.86em!important;opacity:1!important;color:inherit!important;white-space:nowrap!important}
+
+html body #overlay #dialog.r16Panel>#battleDialogTitle{padding-bottom:16px!important;line-height:1!important;align-items:center!important}
 }

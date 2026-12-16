@@ -1,5 +1,5 @@
-@font-face{font-family:Kitchen;src:url(game.woff2)}
-@font-face{font-family:Jua;src:url(game.woff2)}
+@font-face{font-family:Kitchen;src:url(cookierun.woff2) format("woff2")}
+@font-face{font-family:Jua;src:url(cookierun.woff2) format("woff2")}
 body,button,.b,.mb,.panel,.top,.logo,.sm,h2{font-family:Kitchen,sans-serif!important}
 #sa,#h_inst,#h_who{display:none!important}
 #home .top{background:#24453f;color:#fff4d3;border:2px solid #e6bd74;border-radius:16px;padding:5px}
