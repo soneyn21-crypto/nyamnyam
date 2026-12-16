@@ -489,3 +489,17 @@ html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange){margin:0!impor
 html body .wrap .layout .kitchen.fixedHand{column-gap:10px!important}
 }
 }
+@layer ui16{
+/* 12-16 대표: '준비 중 · 시간이 멈춰 있어요' 띠 제거 → 그 자리까지 슬롯이 씀. 6줄을 같은 간격으로 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand>.battleTools{display:none!important}
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:minmax(0,1fr) clamp(42px,11dvh,60px) clamp(34px,9dvh,50px) auto clamp(50px,14dvh,100px) var(--bar)!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{grid-row:1!important}
+html body .wrap .layout .kitchen.fixedHand #summary{grid-row:2!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions{grid-row:3!important}
+html body .wrap .layout .kitchen.fixedHand :is(.result,#turnStart.p16Flow){grid-row:4!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{grid-row:5!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild),html body .wrap .layout .kitchen.fixedHand .turnBar button:not(.p16Flow){grid-row:6!important}
+html body .wrap .layout .kitchen.fixedHand>:is(.handLabel){margin-top:0!important}
+}
+}
