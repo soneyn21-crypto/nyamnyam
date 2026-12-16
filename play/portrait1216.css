@@ -227,7 +227,9 @@ html body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background:#a
  border-image-source:var(--map-art)!important;border-image-slice:23.6% 16.7% 18.2% 16.7% fill!important;
  border-image-width:22.3cqw 21.04cqw 17.18cqw 21.04cqw!important;
  border-image-outset:max(0px,calc(22.3cqw - 8cqh)) 13.04cqw max(0px,calc(17.18cqw - 8cqh)) 13.04cqw!important;
- border-image-repeat:stretch round!important}
+ border-image-repeat:stretch stretch!important}
 html.lowPower body:not([data-field-skin=garden]) .mapViewport .stageTerrain{border-image-source:var(--map-art-low,var(--map-art))!important}
 @media (orientation:landscape){body #dialog.battleSettingsMenu .options>button .settingHint{display:none!important}body #dialog.battleSettingsMenu .options>button{border-top-width:4px!important;padding-top:0!important;padding-bottom:4px!important}}
+/* 폰 다크 모드가 게임 색을 바꾸지 않게 */
+:root,html,body{color-scheme:only light!important}
 }
