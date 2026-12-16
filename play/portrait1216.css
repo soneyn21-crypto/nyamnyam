@@ -816,3 +816,19 @@ html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand #turnStart#turnSta
 html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand #turnStart#turnStart::before{width:18px!important;height:18px!important;min-width:18px!important}
 @keyframes p16FightPulse{50%{opacity:.75}}
 }}
+@layer ui16{
+/* 12-16 23:01 대표: 조커 창 — 리본·안내 가운데, 교체·새로고침 버튼은 오른쪽 위에 따로, 배경은 어둡고 신비롭게 */
+html body #dialog.jokerchoice{position:relative!important}
+html body #dialog.jokerchoice>h2,html body #dialog.jokerchoice>.dialogBody{grid-column:1/-1!important;justify-self:center!important;text-align:center!important}
+html body #dialog.jokerchoice>.dialogBody{color:#f3e2b0!important;text-shadow:0 1px 2px #000!important}
+html body #dialog.jokerchoice>.dialogBody *{color:inherit!important}
+html body #dialog.jokerchoice>.jokerUtilitiesR07{position:absolute!important;top:clamp(26px,7dvh,44px)!important;right:clamp(22px,4vw,40px)!important;grid-column:auto!important;z-index:3!important;display:flex!important;gap:8px!important}
+html body #dialog.jokerchoice{background:radial-gradient(60% 55% at 50% 45%,#3a1d5c 0%,#1d0f33 45%,#0a0614 100%)!important;background-color:#0a0614!important}
+html body #dialog.jokerchoice::before{content:''!important;position:absolute!important;inset:0!important;pointer-events:none!important;z-index:0!important;border-radius:inherit!important;background:radial-gradient(1.5px 1.5px at 12% 22%,#e9d8ff 60%,transparent),radial-gradient(1px 1px at 28% 70%,#c9a8ff 60%,transparent),radial-gradient(1.5px 1.5px at 66% 18%,#fff2c0 60%,transparent),radial-gradient(1px 1px at 82% 64%,#e9d8ff 60%,transparent),radial-gradient(1px 1px at 45% 88%,#c9a8ff 60%,transparent),radial-gradient(40% 30% at 50% 55%,rgba(170,90,255,.18),transparent 70%)!important;opacity:.9!important}
+html body #dialog.jokerchoice>*{position:relative;z-index:1}
+html body #dialog.jokerchoice>.jokerUtilitiesR07{position:absolute!important}
+}
+@layer ui16{html body #overlay #dialog.jokerchoice.jokerchoice{border-image-slice:42!important}}
+@layer ui16{html body #overlay #dialog.jokerchoice.jokerchoice{background:radial-gradient(60% 55% at 50% 45%,#3a1d5c 0%,#1d0f33 45%,#0a0614 100%) padding-box!important;background-color:#0a0614!important;box-shadow:0 0 0 2px #000,0 10px 40px #000c,inset 0 0 60px #6a2bb055!important}}
+@layer ui16{@media (max-width:760px){html body #overlay #dialog.jokerchoice>.jokerUtilitiesR07{left:16px!important;right:16px!important;top:14px!important;justify-content:space-between!important;pointer-events:none!important}html body #overlay #dialog.jokerchoice>.jokerUtilitiesR07>button{pointer-events:auto!important;font-size:11px!important;min-height:28px!important;height:28px!important;padding:0 8px!important;white-space:nowrap!important}}}
+@layer ui16{@media (max-width:760px){html body #overlay #dialog.jokerchoice.jokerchoice>.jokerUtilitiesR07{width:calc(100% - 32px)!important;max-width:none!important;margin:0!important;transform:none!important;translate:none!important}}}
