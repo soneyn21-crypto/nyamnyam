@@ -238,4 +238,8 @@ html.lowPower body:not([data-field-skin=garden]) .mapViewport .stageTerrain{bord
  html body .wrap .layout .kitchen .actions{gap:10px!important;margin-top:4px!important}
  html body .wrap .layout .kitchen .actions>button{min-height:52px!important}
 }
+/* 로비 아래 메뉴: 보이는 버튼 수에 맞춰 빈칸 없이 고르게 */
+html body[data-lobby] #homeScreen #playMenu .lobNav{display:flex!important;justify-content:space-evenly!important;align-items:stretch!important}
+html body[data-lobby] #homeScreen #playMenu .lobNav>*{flex:1 1 0!important;min-width:0!important}
+html body[data-lobby] #homeScreen #playMenu .lobNav>[hidden]{display:none!important}
 }
