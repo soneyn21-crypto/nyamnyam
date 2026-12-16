@@ -401,4 +401,11 @@ html body #store :is(.adDeal,.adBtn)>b{font-weight:inherit!important;white-space
 html body #store :is(.adDeal,.adBtn)>small{font-size:.86em!important;opacity:1!important;color:inherit!important;white-space:nowrap!important}
 
 html body #overlay #dialog.r16Panel>#battleDialogTitle{border-width:0 74px!important;border-image:url(art/ui3/title_ribbon.webp) 0 290 fill / 0 74px stretch!important;height:52px!important;padding:0 6px 10px!important;line-height:1!important;align-items:center!important;max-width:calc(100% - 40px)!important;min-width:250px!important;color:#fff6d8!important;text-shadow:0 2px 0 #0b3a26,0 0 4px #05251a!important}
+
+html body dialog.rewardShow[open] .rewardLine{align-items:flex-start!important;max-width:min(96vw,520px)!important;margin-inline:auto!important}
+html body dialog.rewardShow .rewardTicket{width:clamp(108px,29vw,148px)!important;aspect-ratio:3/4.3!important;height:auto!important;display:grid!important;grid-template-rows:minmax(0,1fr) auto auto!important;justify-items:center!important;align-items:center!important;row-gap:4px!important;padding:24px 8px 12px!important;overflow:hidden!important;box-sizing:border-box!important}
+html body dialog.rewardShow .rewardTicket>.rewardArt{width:72%!important;height:100%!important;max-height:100%!important;aspect-ratio:auto!important;display:grid!important;place-items:center!important;overflow:hidden!important;align-self:stretch!important;margin:0!important;transform:none!important}
+html body dialog.rewardShow .rewardTicket>.rewardArt>*{max-width:100%!important;max-height:100%!important;width:100%!important;height:100%!important;object-fit:contain!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;position:static!important;transform:none!important;margin:0!important;font-size:inherit!important}
+html body dialog.rewardShow .rewardTicket .rwName{white-space:normal!important;text-align:center!important;word-break:keep-all!important;line-height:1.15!important;min-height:2.3em!important;display:flex!important;align-items:center!important;justify-content:center!important}
+
 }

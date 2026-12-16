@@ -47,7 +47,7 @@
    {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:kitIcon('coin'),detail:'골드 3,000을 바로 받아요.'},
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:kitIcon('chest'),detail:'골드 20,000을 바로 받아요.',hot:true},
    {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'뽑기 토큰 30개',art:kitIcon('ticket'),detail:'요리몬 뽑기 토큰 30개. 당근 기사단 6회 뽑기를 바로 할 수 있어요.'},
-   {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('UR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(cardUnitName(r.id)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('cards'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +35%)으로 올려 줘요.'},
+   {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('UR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(cardUnitName(r.id)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('ur-ticket'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +35%)으로 올려 줘요.'},
    {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:120,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3.',hot:true},
    {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 뽑기 토큰 20 + 비상 냄비 2.'}
   ];
@@ -610,12 +610,16 @@
     if(item.id==='guide-speed'&&!billingReady()&&!speedOwned())return false;
     return priceLabel(item)!=='준비 중';
   }
+  let keepView='';
   const allNow=()=>[...charges,...items,...guideItems()].filter(listed);
   renderShop=function(){
     persist();
     for(const w of wallet.children)w.innerHTML='<i class="stdCoinIco" aria-hidden="true"></i><span>'+credits[w.dataset.currency].toLocaleString('ko-KR')+'</span><b aria-hidden="true">+</b>';
     for(const b of sides.children)b.setAttribute('aria-pressed',String(b.dataset.side===side));store.dataset.side=side;
     for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.section===section));
+    // 12-16 대표: 구매 뒤 다시 그릴 때 화면이 맨 위로 튀지 않게 — 같은 탭이면 보던 위치 그대로
+    {const view=section+'|'+side+'|'+(typeof skinKind!=='undefined'?skinKind:'');const sc=[];for(let n=el('shelf');n&&n!==document.body;n=n.parentElement)if(n.scrollTop)sc.push([n,n.scrollTop]);
+     if(view===keepView&&sc.length){const back=()=>{for(const [n,t] of sc)n.scrollTop=t};requestAnimationFrame(back);setTimeout(back,60)}keepView=view}
     const shelf=el('shelf');shelf.replaceChildren();
     store.dataset.shopView=section;
     if(section==='draw'){
