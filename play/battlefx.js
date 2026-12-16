@@ -231,6 +231,8 @@
   r=el.getBoundingClientRect();rects.set(el,r);return r;
  }
  globalThis.nyamFrameRect=rectOf;
+ // 12-16 끊김: 전투 중 적·요리몬 위치는 그리기 좌표로 계산(프레임마다 레이아웃 강제 읽기 없앰)
+ if(globalThis.nyamFxRectLimit==null)globalThis.nyamFxRectLimit=-1;
  function point(e){
   const n=mobNodes.get(e);
   if(!packed()&&n?.sprite?.isConnected&&player.enemies.length<(globalThis.nyamFxRectLimit||80)){
@@ -1036,7 +1038,7 @@
   if(owner!==player){clear();owner=player}
   const host=$('enemies');
   if(perfOn&&sized!==host&&typeof ResizeObserver==='function'){sized=host;dirty=true;new ResizeObserver(()=>{dirty=true}).observe(host)}
-  if(perfOn&&!dirty&&canvas.parentNode===host&&W&&H)return true;
+  if(perfOn&&!dirty&&W&&H&&canvas.width){if(canvas.parentNode!==host)host.append(canvas);return true}
   if(!canvas.isConnected||W!==host.clientWidth||H!==host.clientHeight){
    W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;
    const ratio=Math.min(2,devicePixelRatio||1);

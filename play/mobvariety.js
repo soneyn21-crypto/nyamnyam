@@ -15,6 +15,12 @@
  POOL.normal.push('g_ex05','g_friedEgg','g_goldCrab','g_grilledFish','g_kimbap','g_pasta','g_pekingDuck','g_porcini','g_pudding','g_r06curryhq','g_salmonSushi','g_soup','g_strawberryCake','g_trufflePasta','g_tunaRose');
  POOL.armor.push('g_abaloneMoon','g_azureDragon','g_bisqueRamen','g_blackRisotto','g_blini','g_cheeseToast','g_ex27','g_foieOpera','g_lambCrown','g_ricecake','g_thermidor','g_wagyu');
  POOL.split.push('g_u23','g_u41','g_u42','g_u43','g_u44','g_u45','g_u51','g_u53','g_u55','g_u56','g_u57','g_u58','g_u59','g_u60','g_u61','g_u62','g_u63','g_u65');
+ // 12-16 대표 '기존 몬스터 퀄리티 쓰레기 — 새로 만들어': 아레나로 새로 그린 음식 악당(걷기 4칸 포함)이 있으면 그 종류는 새 몬스터만 씀
+ {const NEW={child:['crumb','pea','seed','sugar'],normal:['moldbun','sourmilk','rotapple','burntoast','garlic','onion','egg','radish','dumpling','shroom'],
+   fast:['fly','rat','chili','ant','wasp','noodle','shrimp','beetle'],armor:['potknight','coconut','pineapple','crab','baguette','panturtle'],
+   split:['jelly','tofu','mochi','soup','custard','gum']};
+  const have=new Set(window.NYAM_MOB_WALK||[]);
+  for(const t in NEW){const l=NEW[t].map(n=>'n_'+n).filter(n=>have.has(n));if(l.length)POOL[t]=l}}
  const stageKey=()=>{try{return (player?.stageNo||1)*31+(player?.levelNo||1)*7}catch{return 7}};
  // 한 판에 종류별 3가지 외형을 골라 섞어 씀(판마다 바뀜)
  function pick(type,uid,elite){

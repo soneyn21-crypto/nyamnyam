@@ -163,7 +163,7 @@ body[data-r16dense] #grid .yoriActor{animation-play-state:paused!important}`;
    };cf._h16=1;
   }
   // d) 발사 위치: 적 40마리 이상이면 판 칸 중심·적 그림 좌표로(매 프레임 사각형 재기 생략)
-  globalThis.nyamFxRectLimit=40;
+  if(!(globalThis.nyamFxRectLimit<40))globalThis.nyamFxRectLimit=40;
   // c) 밀집 표시: 판 요리몬 대기 애니메이션 멈춤(공격 프레임은 그대로)
   let dense=false;
   setInterval(()=>{try{const d=!!(playing&&player&&player.enemies.length>=60);if(d!==dense){dense=d;document.body.toggleAttribute('data-r16dense',d)}}catch{}},500);

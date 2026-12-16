@@ -18,7 +18,8 @@
  new MutationObserver(()=>decorate(document)).observe(document.body,{childList:true,subtree:true});
  setTimeout(()=>{for(const n of ['logo2','ribbon_win','ribbon_lose','ic_pause','ic_home','wave_banner']){const i=new Image();i.src='art/ui3/'+n+'.webp'}},2000);
  // 안내 조명이 대상 없이 남아 화면 전체가 어두워지는 것 방지: 대상 칸이 없거나 말풍선이 안 보이면 어둡게 하지 않음
- setInterval(()=>{const L=document.querySelector('.coachLayer');if(!L)return;const h=L.querySelector('.coachHole'),b=L.querySelector('.coachBubble');if(!h)return;
+ window.p16Busy=()=>document.body.dataset.turn==='fight'&&document.getElementById('overlay')?.hidden!==false;
+ setInterval(()=>{const L=document.querySelector('.coachLayer');if(!L)return;if(L.hidden){L.classList.add('p16NoDim');return}const h=L.querySelector('.coachHole'),b=L.querySelector('.coachBubble');if(!h)return;
   const r=h.getBoundingClientRect(),br=b&&b.getBoundingClientRect();const lost=L.hidden||r.width<6||r.height<6||!br||br.width<4||(typeof tutorialActive!=='undefined'&&!tutorialActive&&!L.classList.contains('tour'));
   L.classList.toggle('p16NoDim',!!lost)},400);
  // 세로 로비 왼쪽 메뉴 줄이 아래 '이어하기'·스테이지 칸을 덮지 않게: 남는 높이에 맞춰 1줄 → 2줄 → 축소
@@ -44,7 +45,7 @@
  setInterval(fitRail,400);addEventListener('resize',()=>{railKey='?';fitRail()});
  // 모험 수첩 탭 줄: 고른 탭이 화면 밖이면 보이게 굴려 줌
  let lastTab=null;
- setInterval(()=>{const n=document.querySelector('.sysTabs');if(!n||!n.offsetParent)return;const on=n.querySelector('.sysTab.on');if(!on||on===lastTab)return;lastTab=on;
+ setInterval(()=>{if(p16Busy())return;const n=document.querySelector('.sysTabs');if(!n||!n.offsetParent)return;const on=n.querySelector('.sysTab.on');if(!on||on===lastTab)return;lastTab=on;
   const l=on.offsetLeft-n.offsetLeft,r=l+on.offsetWidth;if(l<n.scrollLeft+8||r>n.scrollLeft+n.clientWidth-8)n.scrollTo({left:Math.max(0,l-(n.clientWidth-on.offsetWidth)/2),behavior:'smooth'})},300);
  // 12-16 결정: 카드 시스템 입구 하나로 — 아래 '요리몬'은 새 카드 도감(모험 수첩 도감)으로,
  // 예전 요리몬 보관함(강화·기록)은 도감 위 버튼으로 이어 줌(기존 카드·토큰 그대로 보존)
@@ -78,7 +79,7 @@
  setInterval(()=>{let on=false;
   try{on=(typeof tutorialActive!=='undefined'&&tutorialActive)}catch{}
   if(!on)on=!!document.querySelector('.sysFinger');
-  if(!on){const L=document.querySelector('.coachLayer');on=!!(L&&!L.hidden&&getComputedStyle(L).display!=='none'&&!L.classList.contains('p16NoDim'))}
+  if(!on&&!p16Busy()){const L=document.querySelector('.coachLayer');on=!!(L&&!L.hidden&&getComputedStyle(L).display!=='none'&&!L.classList.contains('p16NoDim'))}
   if(!on)on=!!document.querySelector('dialog.coachIntro[open]');
   if(on&&document.querySelector('dialog.ui-confirm[open]'))on=false;
   sk.hidden=!on;
@@ -106,7 +107,7 @@
   const sp=q.firstChild;sp.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(sp).fontSize),n=0;while(sp.scrollWidth>sp.clientWidth+1&&f>13&&n++<8){f-=1;sp.style.setProperty('font-size',f+'px','important')}
  },100);
  // 리본 제목이 길면 글자를 조금씩 줄여 리본 안에 맞춤
- setInterval(()=>{const t=document.getElementById('battleDialogTitle');if(!t||!t.offsetParent)return;
+ setInterval(()=>{if(document.getElementById('overlay')?.hidden!==false)return;const t=document.getElementById('battleDialogTitle');if(!t||!t.offsetParent)return;
   if(t.dataset.p16fit!==t.textContent){t.style.removeProperty('font-size');t.dataset.p16fit=t.textContent}
   let f=parseFloat(getComputedStyle(t).fontSize),n=0;
   while(t.scrollWidth>t.clientWidth+1&&f>13&&n++<12){f-=1;t.style.setProperty('font-size',f+'px','important')}

@@ -28,9 +28,9 @@
   if(last&&dt>0&&dt<1500){
    samples++;total+=dt;
    if(total>=1200&&samples>=4){
-    bad=total/samples>28?bad+1:0;
+    bad=total/samples>40?bad+1:0;
     total=samples=0;
-    if(bad>=2){slow=true;apply()}
+    if(bad>=3){slow=true;apply()}
    }
   }
   last=now;

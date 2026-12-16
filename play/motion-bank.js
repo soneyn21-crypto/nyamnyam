@@ -423,13 +423,15 @@ globalThis.motionBank=(()=>{
   weaponFx(sprite,choice,dx,dy,null,duration,true);
   p.swept=true;
  }
+ let fxGeo=new WeakMap();addEventListener('resize',()=>{fxGeo=new WeakMap()});
  function weaponFx(sprite,{type,c,i,combo},dx,dy,anim,duration,lite){
   if(!lite)props(sprite,{type,i,combo},dx,dy,anim,c.keys.slice(c.hitFrame),duration,false);
   const layer=document.createElement('span'),angle=Math.atan2(dy,dx);
   const rect=globalThis.nyamFrameRect||(el=>el.getBoundingClientRect());   // 12-15 저사양: 프레임당 한 번 잰 값 재사용
-  const box=rect(sprite),host=rect(sprite.parentElement);
-  const size=Math.max(box.width,box.height)||42;
-  const left=box.left+box.width/2-host.left,top=box.top+box.height/2-host.top;
+  // 12-16 끊김: 요리몬 칸 위치는 거의 안 바뀌므로 2초 동안 잰 값을 다시 씀(공격마다 강제 레이아웃 방지)
+  const gk=sprite.closest('.cell')||sprite.parentElement||sprite;let g=fxGeo.get(gk);const now=performance.now();
+  if(!g||now-g.t>15000){const box=rect(sprite),host=rect(sprite.parentElement);g={t:now,w:innerWidth,h:innerHeight,size:Math.max(box.width,box.height)||42,left:box.left+box.width/2-host.left,top:box.top+box.height/2-host.top};if(box.width)fxGeo.set(gk,g)}
+  const {size,left,top}=g;
   layer.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+left+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;translate:-50% -50%;transform:rotate('+angle+'rad)';
   sprite.after(layer);
   if(!lite){
