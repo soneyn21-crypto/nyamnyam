@@ -62,26 +62,13 @@ def check_screen(browser, w, h):
     if page.locator('#quickDraw:visible').count():
         check_targets(page, '#matchMenu, #quickDraw')
         page.tap('#quickDraw')
-    page.wait_for_selector('#slots .ingredientName:visible')
-    # Exercise the longest name without changing the hand or writing saved data.
-    assert page.locator('#slots .ingredientName').evaluate_all('''labels => {
-        if (labels.length !== 5) return false;
-        return labels.every(label => {
-            const name = label.querySelector('span');
-            const previous = name.textContent;
-            name.textContent = '판타지 뿌리';
-            const oldLength = label.dataset.length; label.dataset.length = '6';  // 실제 렌더링과 같은 길이 표시
-            const mark = label.parentElement.querySelector('.slotMark');
-            const text = document.createRange();
-            text.selectNodeContents(name);
-            const visible = label.scrollWidth <= label.clientWidth + 1 &&
-                text.getBoundingClientRect().width <= label.clientWidth + 1 &&
-                mark && /^[♣♥♦♠][0-9]+$/.test(mark.textContent);
-            name.textContent = previous;
-            label.dataset.length = oldLength;
-            return visible;
-        });
-    }''')
+    page.wait_for_selector('#slots .slot:visible')
+    # 12-16 대표: 슬롯 재료 이름 글씨는 빼고 그림·문양만 — 5칸, 이름 숨김, 문양 정상
+    assert page.locator('#slots .slot').evaluate_all('''slots => slots.length === 5 && slots.every(s => {
+        const label = s.querySelector('.ingredientName');
+        const mark = s.querySelector('.slotMark');
+        return (!label || getComputedStyle(label).display === 'none') && mark && /^[♣♥♦♠][0-9]+$/.test(mark.textContent);
+    })''')
     assert not errors, errors
     page.close()
     print(f'{w}x{h} OK')

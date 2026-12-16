@@ -561,3 +561,81 @@ html body .wrap .layout .kitchen.fixedHand #battleCue{display:none!important}
 html body .wrap .layout .kitchen.fixedHand{position:relative!important}
 }
 }
+@layer ui16{
+/* 12-16 대표: 슬롯 높이 고정(길쭉 금지), 바로 전투 상시 고정 — 가능할 때만 활성, 아니면 회색 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{row-gap:0!important;grid-template-rows:clamp(92px,27dvh,150px) clamp(40px,10.5dvh,58px) clamp(32px,8.5dvh,48px) clamp(34px,9dvh,46px) clamp(50px,14dvh,92px) var(--bar)!important;align-content:space-evenly!important}
+html body .wrap .layout .kitchen.fixedHand>*,html body .wrap .layout .kitchen.fixedHand :is(#summary,#pokerChaseActions,#turnStart,.cookActionRow,#reroll,#exchange,#wild){margin-top:0!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{height:100%!important;min-height:0!important}
+html body .wrap .layout .kitchen.fixedHand #summary{height:100%!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions{height:100%!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{height:100%!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild){height:100%!important}
+html body .wrap .layout .kitchen.fixedHand .result{display:none!important}
+html body .wrap .layout .kitchen.fixedHand .turnBar,html body .wrap .layout .kitchen.fixedHand .turnBar[hidden]{display:contents!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart,html body .wrap .layout .kitchen.fixedHand #turnStart[hidden]{display:flex!important;grid-row:4!important;grid-column:1/-1!important;height:100%!important;min-height:0!important;position:static!important;width:100%!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;border:12px solid transparent!important;border-image:url(art/ui3/btn_battle.webp) 95 fill / 12px stretch!important;background:none!important;border-radius:0!important;box-shadow:0 3px 6px #0005!important;color:#fff!important;font:18px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;padding:0!important;transform:none!important;animation:none!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart::before{content:''!important;width:22px!important;height:22px!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;display:block!important;position:static!important;flex:none!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart::after{content:none!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart:is([hidden],:disabled,.p16Off){filter:grayscale(1) brightness(.72)!important;pointer-events:none!important;text-shadow:0 1px 0 #333!important}
+}
+}
+@layer ui16{@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(88px,26dvh,150px) clamp(46px,12.5dvh,62px) clamp(32px,8.5dvh,48px) clamp(32px,8.5dvh,46px) clamp(48px,13dvh,90px) var(--bar)!important}
+html body .wrap .layout .kitchen.fixedHand #summary{border-width:6px!important;border-image:url(art/ui3/plate_info.webp) 80 fill / 6px stretch!important;padding:0!important}
+}}
+@layer ui16{@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand #cook{border-width:8px!important;border-image:url(art/ui3/btn_summon.webp) 140 fill / 8px stretch!important;padding:0 4px!important}
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(88px,25dvh,150px) clamp(46px,12.5dvh,62px) clamp(32px,8.5dvh,48px) clamp(30px,8dvh,44px) clamp(52px,14.5dvh,92px) var(--bar)!important}
+}}
+@layer ui16{
+/* 12-16 대표: 슬롯 재료 이름 글씨 전부 제거 — 그림만 */
+html body .wrap .layout .kitchen #slots .slot .ingredientName{display:none!important}
+html body .wrap .layout .kitchen #slots .slot :is(img,.ingredientArt,.icon){max-height:78%!important}
+}
+@layer ui16{
+/* 12-16 대표: 패 한눈에 — 좌상단 문양+숫자 크게, 등급 보석은 우하단, 등급 테두리 진하게 */
+html body .wrap .layout .kitchen #slots .slot{--tc:#9aa3ad;position:relative!important;border:3px solid var(--tc)!important;box-shadow:inset 0 0 0 2px #fff8,0 0 0 1px #0006,0 0 8px color-mix(in srgb,var(--tc) 70%,transparent)!important}
+html body .wrap .layout .kitchen #slots .slot[data-tier="1"]{--tc:#9aa3ad}
+html body .wrap .layout .kitchen #slots .slot[data-tier="2"]{--tc:#3fbf4f}
+html body .wrap .layout .kitchen #slots .slot[data-tier="3"]{--tc:#2f8cff}
+html body .wrap .layout .kitchen #slots .slot[data-tier="4"]{--tc:#b04dff}
+html body .wrap .layout .kitchen #slots .slot:is([data-tier="5"],[data-tier="6"],[data-tier="7"]){--tc:#ffb81c}
+html body .wrap .layout .kitchen #slots .slot .slotMark{position:absolute!important;left:2px!important;top:2px!important;right:auto!important;bottom:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:26px!important;height:20px!important;padding:0 4px!important;border-radius:6px!important;background:#fffdf6!important;box-shadow:0 1px 2px #0006,inset 0 0 0 1px #0002!important;font:16px/1 var(--ui-font,inherit)!important;letter-spacing:-.03em!important;color:#222!important;z-index:3!important;transform:none!important}
+html body .wrap .layout .kitchen #slots .slot .slotMark:is([data-suit="1"],[data-suit="2"]){color:#e0262c!important}
+html body .wrap .layout .kitchen #slots .slot .rarity{position:absolute!important;right:2px!important;bottom:2px!important;top:auto!important;left:auto!important;width:20px!important;height:20px!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),var(--tc)!important;border:2px solid #fff!important;box-shadow:0 1px 3px #0008!important;z-index:3!important;transform:none!important}
+html body .wrap .layout .kitchen #slots .slot .rarity span{display:none!important}
+html body .wrap .layout .kitchen #slots .slot .rarity b{font:12px/1 var(--ui-font,inherit)!important;color:#fff!important;text-shadow:0 1px 1px #0009!important;background:none!important;padding:0!important}
+}
+@layer ui16{
+/* 같은 재료 개수(×2)는 좌하단 작은 알약 — 우하단 등급 보석과 겹치지 않게 */
+html body .wrap .layout .kitchen #slots .slot .matchcount{position:absolute!important;left:3px!important;bottom:3px!important;right:auto!important;top:auto!important;height:18px!important;min-width:26px!important;padding:0 5px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#2b1a12!important;border:1.5px solid #ffd36a!important;color:#ffe9a8!important;font:11px/1 var(--ui-font,inherit)!important;box-shadow:0 1px 2px #0008!important;z-index:3!important;transform:none!important}
+html body .wrap .layout .kitchen #slots .slot .matchcount::before{content:none!important}
+/* 12-16 대표: 전투 화면 맨 뒤 하늘 배경 제거 — 주방 분위기의 어두운 와인·나무 톤 */
+body:has(.layout .kitchen.fixedHand),body:has(.layout .kitchen.fixedHand) .wrap{background:radial-gradient(120% 90% at 50% 0%,#5a2a1e 0%,#341710 55%,#1c0c08 100%)!important;background-color:#24100b!important}
+body:has(.layout .kitchen.fixedHand)::before{content:''!important;position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 46px),radial-gradient(70% 60% at 50% 50%,transparent 55%,#0007 100%)}
+}
+@layer ui16{html body .wrap .layout .kitchen #slots .slot .matchcount{height:15px!important;min-width:0!important;padding:0 3px!important;font-size:10px!important;left:2px!important;bottom:3px!important;border-width:1px!important;letter-spacing:-.05em!important}}
+@layer ui16{@media (orientation:landscape) and (max-height:360px){html body .wrap .layout .kitchen #slots .slot .rarity{width:16px!important;height:16px!important;border-width:1.5px!important}html body .wrap .layout .kitchen #slots .slot .rarity b{font-size:10px!important}html body .wrap .layout .kitchen #slots .slot .matchcount{font-size:9px!important;height:13px!important;padding:0 2px!important}html body .wrap .layout .kitchen #slots .slot .slotMark{font-size:13px!important;height:17px!important;min-width:22px!important}}}
+@layer ui16{
+html body .lobProfile .lobWho.p16Pow>small:not(.sysPowPill){display:none!important}
+html body .lobProfile .lobWho .sysPowPill{display:inline-flex!important;align-items:center!important;gap:4px!important;align-self:flex-start!important;justify-self:start!important;margin:2px 0 0!important;padding:1px 8px!important;border-width:1px!important;font-size:11px!important;line-height:1.1!important;position:static!important}
+html body .lobProfile .lobWho .sysPowPill b{font-size:13px!important;color:#ffe6a8!important}
+}
+@layer ui16{
+html body .lobProfile .lobWho.p16Pow>small{display:revert!important}
+html body[data-lobby] #playMenu .lobProfile .sysPowPill{display:inline-flex!important;align-items:center!important;gap:4px!important;margin:0 0 0 4px!important;padding:2px 9px!important;border-width:1px!important;font-size:11px!important;line-height:1.1!important;position:static!important;flex:none!important;align-self:center!important}
+html body[data-lobby] #playMenu .lobProfile .sysPowPill b{font-size:14px!important;color:#ffe6a8!important}
+/* 칭호가 있어도 프로필 얼굴은 그대로, 카드는 왼쪽 메뉴 줄과 같은 선에 */
+html body[data-lobby] #playMenu .lobProfile.hasTitle .lobAvatar{display:block!important}
+html body[data-lobby] #playMenu .lobProfile,html body[data-lobby] #playMenu .lobProfile.hasTitle{padding:3px 10px 3px 4px!important;gap:6px!important;margin-left:0!important}
+}
+@layer ui16{
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow{display:grid!important;grid-template-columns:auto auto!important;column-gap:6px!important;row-gap:2px!important;align-items:center!important;justify-content:start!important;white-space:nowrap!important}
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow>:first-child{grid-column:1/-1!important}
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow>small{white-space:nowrap!important;font-size:11px!important}
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill{margin:0!important;padding:1px 7px!important}
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill b{font-size:12px!important}
+}
+@layer ui16{html body[data-lobby] #playMenu .lobProfile.hasTitle .lobWho.p16Pow>small:not(.sysPowPill){display:block!important}}
+@layer ui16{html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow>:first-child{justify-self:start!important;text-align:left!important}}
+@layer ui16{@media (orientation:landscape) and (max-width:700px){html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill{font-size:0!important;gap:3px!important;padding:1px 6px!important}html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill::before{content:'';width:11px;height:11px;background:url(art/ui/icon-swords.webp) center/contain no-repeat}html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill b{font-size:12px!important}html body[data-lobby] #playMenu .lobProfile .lobName{max-width:74px!important;overflow:hidden!important;text-overflow:ellipsis!important}}}

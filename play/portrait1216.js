@@ -114,7 +114,8 @@
  // 12-16 대표: '바로 전투'가 작은 띠로 숨어 있어 안 보임 → 전장 오른쪽 아래에 큼직한 버튼으로 띄움(준비 단계에만)
  setInterval(()=>{const b=document.getElementById('turnStart'),f=document.getElementById('field');if(!b||!f)return;
   const vis=!b.hidden&&!b.disabled&&!b.closest('.handLocked')&&document.getElementById('overlay')?.hidden!==false&&b.closest('.turnBar')&&!b.closest('.turnBar').hidden&&document.body.dataset.turn==='prep';
-  if(innerWidth>innerHeight){ // 12-16 대표: 가로는 오른쪽 패널 흐름 안에 넣고 간격을 고르게
+  if(innerWidth>innerHeight){ // 12-16 대표: 가로는 상시 고정, 가능할 때만 활성(아니면 회색)
+   if(!b.textContent.trim())b.textContent='바로 전투';b.classList.toggle('p16Off',!vis);
    b.classList.remove('p16Float','p16Gap');if(b.style.top||b.style.width){for(const k of ['top','left','width','height','min-height'])b.style.removeProperty(k)}
    b.classList.toggle('p16Flow',!!vis);document.body.classList.toggle('p16HasStart',!!vis);return}
   b.classList.remove('p16Flow');
@@ -148,3 +149,5 @@
 // 12-16 대표: 전투 선택의 스테이지 아이콘(투명 재료) → 실제 스테이지 맵 썸네일(로비 카드와 같은 그림)
 setInterval(()=>{const w=document.getElementById('worldOpen');if(!w||!w.offsetParent)return;const p=w.querySelector('.piece');if(!p)return;let s='';try{s=(typeof worldJourney!=='undefined'?worldJourney:window.worldJourney)?.lobbyInfo?.()?.scene||''}catch(e){}
  const v=s?'url("'+s+'")':'';if(p.dataset.p16Scene!==v){p.dataset.p16Scene=v;p.classList.toggle('p16Scene',!!s);if(s)p.style.setProperty('--p16-scene',v)}},300);
+// 12-16 대표: 전투력은 오른쪽 위 버튼에 가려지지 않게 프로필 카드 안(이름 아래)에 표시
+setInterval(()=>{const pill=document.querySelector('#playMenu .sysPowPill'),who=document.querySelector('#playMenu .lobProfile .lobWho');if(!pill||!who)return;const wide=innerWidth>=700,main=document.querySelector('#playMenu .lobMain');if(wide&&pill.parentElement!==who){who.append(pill);who.classList.add('p16Pow')}else if(!wide&&main&&pill.parentElement!==main){main.prepend(pill);who.classList.remove('p16Pow')}},500);
