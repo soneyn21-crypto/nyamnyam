@@ -12,11 +12,11 @@
   order:{share:.3,gold:200,tokens:3},
   // 3) 조리 도구 칸(판당 1칸). 기본 지급 3종 + 상점에서 산 조리 도구
   freeTools:['knife','whisk','wok'],
-  tools:{wok:['무쇠 웍',{all:.03}],knife:['셰프 칼과 도마',{mob:.06}],whisk:['거품기 볼',{aura:.02}],burner:['휴대용 버너',{boss:.06}],
-   mortar:['돌절구',{spoil:2}],grill:['그릴 프레스',{boss:.05}],roller:['밀대와 반죽',{coin:6}],skillet:['무쇠 프라이팬',{all:.04}],
-   steamer:['대나무 찜기',{slow:.15}],cleaver:['중식도',{mob:.08}],piping:['생크림 짤주머니',{secret:2}],kettle:['법랑 주전자',{coin:10}],
-   copper:['구리 소스팬',{order:1.5}],grinder:['원두 그라인더',{chain:1.5}],timer:['주방 타이머',{spoil:3}],waffle:['와플 기계',{aura:.03}],
-   roaster:['구리 로스팅 팬',{boss:.08}],spice:['향신료 선반',{all:.05}]},
+  tools:{wok:['무쇠 웍',{all:.03}],knife:['셰프 칼과 도마',{mob:.06}],whisk:['거품기 볼',{aura:.02}],burner:['휴대용 버너',{boss:.15}],
+   mortar:['돌절구',{spoil:3}],grill:['그릴 프레스',{boss:.12}],roller:['밀대와 반죽',{coin:15}],skillet:['무쇠 프라이팬',{all:.08}],
+   steamer:['대나무 찜기',{slow:.25}],cleaver:['중식도',{mob:.18}],piping:['생크림 짤주머니',{secret:2.5}],kettle:['법랑 주전자',{coin:25}],
+   copper:['구리 소스팬',{order:2}],grinder:['원두 그라인더',{chain:2}],timer:['주방 타이머',{spoil:5}],waffle:['와플 기계',{aura:.07}],
+   roaster:['구리 로스팅 팬',{boss:.20}],spice:['향신료 선반',{all:.10}],pan:['불꽃 팬',{all:.06}],pot:['청옥 냄비',{slow:.2,boss:.05}]},
   // 4) 비밀 레시피: 손패 재료 개수 조건(재료 번호: 개수)
   secrets:[
    ['gimbap','김밥 한 줄',{0:2,10:2}],['eggTower','달걀말이 탑',{1:3,7:1}],['fireTteok','불꽃 떡볶이',{11:2,12:2}],
@@ -42,11 +42,12 @@
  const sum=(a,k)=>a.reduce((n,x)=>n+(x?.[k]||0),0);
 
  // ── 조리 도구 칸
- const owned=()=>{const sv=window.stdShopSave?.load?.()||{};const o=new Set(CFG.freeTools);for(const id of sv.owned||[])if(String(id).startsWith('t-'))o.add(id.slice(2));return Object.keys(CFG.tools).filter(id=>o.has(id))};
+ const owned=()=>{const sv=window.stdShopSave?.load?.()||{};const o=new Set(CFG.freeTools);for(const id of sv.owned||[]){if(String(id).startsWith('t-'))o.add(id.slice(2));else if(id==='pan'||id==='pot')o.add(id)}return Object.keys(CFG.tools).filter(id=>o.has(id))};
  const toolId=()=>{const id=read('tool',CFG.freeTools[0]);return owned().includes(id)?id:null};
  const tool=()=>CFG.tools[toolId()]?.[1]||{};
  const fxText=f=>Object.entries(f).map(([k,v])=>({all:'피해 +'+Math.round(v*100)+'%',mob:'일반 적 +'+Math.round(v*100)+'%',boss:'보스 +'+Math.round(v*100)+'%',aura:'이웃 지원 +'+Math.round(v*100)+'%',
   slow:'감속 +'+Math.round(v*100)+'%',coin:'시작 코인 +'+v,spoil:'상하는 시간 +'+v+'회',secret:'비밀 레시피 골드 ×'+v,order:'주문 보상 ×'+v,chain:'조커 연계 ×'+v})[k]).join(' · ');
+ window.nyamToolFx=id=>CFG.tools[id]?fxText(CFG.tools[id][1]):'';window.nyamFreeTools=CFG.freeTools;
 
  // ── 족보·역할
  let byName=null;

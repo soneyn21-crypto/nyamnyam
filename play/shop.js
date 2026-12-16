@@ -2,14 +2,14 @@
 (() => {
   const el=id=>document.getElementById(id);
   const items=[
-    {id:'pan',group:'tool',currency:'gold',price:300,name:'불꽃 팬',art:'<img src="pan.webp" alt="">',detail:'전투 중 조리 버튼에 불꽃 팬을 표시합니다.'},
-    {id:'pot',group:'tool',currency:'gold',price:400,name:'청옥 냄비',art:'<img src="pot.webp" alt="">',detail:'전투 중 조리 버튼에 청옥 냄비를 표시합니다.'},
+    {id:'pan',group:'tool',currency:'gold',price:300,name:'불꽃 팬',art:'<img src="pan.webp" alt="">',get detail(){return '도구 칸에 끼우면 '+(window.nyamToolFx?.('pan')||'효과')+' · 영구 보유'},get tag(){return (window.nyamToolFx?.('pan')||'').split(' · ')[0]}},
+    {id:'pot',group:'tool',currency:'gold',price:400,name:'청옥 냄비',art:'<img src="pot.webp" alt="">',get detail(){return '도구 칸에 끼우면 '+(window.nyamToolFx?.('pot')||'효과')+' · 영구 보유'},get tag(){return (window.nyamToolFx?.('pot')||'').split(' · ')[0]}},
     {id:'honey',group:'cards',currency:'cash',price:200,name:'황금 재료 카드',art:'<span class="honeySample" aria-hidden="true" style="display:grid;place-items:center;box-sizing:border-box;height:100%;width:clamp(36px,10dvh,78px);padding:0"><span class="piece" style="background-position:0% 0%;width:clamp(20px,6dvh,42px);height:clamp(20px,6dvh,42px)"></span></span>',detail:'재료 다섯 칸에 황금 테두리를 입힙니다.'},
     {id:'garden',group:'field',currency:'cash',price:450,name:'정원 전장',art:'<img class="gardenSample" src="field-edge.webp" alt="">',detail:'과수원 정원의 풍경을 적용합니다. 적 이동 경로는 그대로입니다.'}
   ];
   // 조리 도구 18종(Gemini 주방 도구 아이콘) — 골드로 사서 조리 버튼에 표시(골드 소비처)
   const TOOLS=[['wok','무쇠 웍',300],['knife','셰프 칼과 도마',350],['whisk','거품기 볼',250],['burner','휴대용 버너',400],['mortar','돌절구',350],['grill','그릴 프레스',450],['roller','밀대와 반죽',300],['skillet','무쇠 프라이팬',400],['steamer','대나무 찜기',500],['cleaver','중식도',450],['piping','생크림 짤주머니',500],['kettle','법랑 주전자',550],['copper','구리 소스팬',700],['grinder','원두 그라인더',650],['timer','주방 타이머',400],['waffle','와플 기계',800],['roaster','구리 로스팅 팬',900],['spice','향신료 선반',1000]];
-  for(const [id,name,price] of TOOLS)items.push({id:'t-'+id,group:'tool',kind:'tool',currency:'gold',price,name,art:'<img src="art/tools/'+id+'.webp" alt="">',detail:'전투 중 조리 버튼에 '+name+'을(를) 표시해요. 능력치는 그대로예요.'});
+  for(const [id,name,price] of TOOLS)if(!['knife','whisk','wok'].includes(id))items.push({id:'t-'+id,group:'tool',kind:'tool',currency:'gold',price,name,art:'<img src="art/tools/'+id+'.webp" alt="">',get detail(){const fx=window.nyamToolFx?.(id)||'';return '도구 칸에 끼우면 '+(fx||'효과')+' · 영구 보유'},get tag(){return (window.nyamToolFx?.(id)||'').split(' · ')[0]}});
   {const st=document.createElement('style');st.textContent=TOOLS.map(([id])=>'body[data-tool-skin="t-'+id+'"] #cook::before{content:"";display:inline-block;width:1.7em;height:1.7em;vertical-align:middle;margin-right:3px;background:url(art/tools/'+id+'.webp) center/contain no-repeat}').join('\n');document.head.append(st)}
   // 요리몬 그림체 스킨(후보): 픽셀 스킨 — pixelskin.js가 실제 그림을 바꾼다
   if(window.stdPixelSkinOn)items.push({id:'skin-pixel',group:'unit',kind:'unit',category:'hero',currency:'cash',price:500,name:'픽셀 요리몬 스킨',
@@ -314,7 +314,7 @@
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
   const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['utility','소비'],['skin','장비'],['money','재화'],['free','무료']];
-  const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','i-formation','t-wok','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
+  const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','i-formation','t-roaster','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
   const store=el('store');store.classList.add('stdShop');
@@ -542,7 +542,7 @@
     const icon=card.querySelector('.useBadge');
     icon.replaceChildren(icon.firstElementChild);
     icon.setAttribute('role','img');icon.setAttribute('aria-label',label);icon.title=label;
-    const tag=deal(item)?.tag[0]||(item.bonus?'+'+item.bonus:'');
+    const tag=deal(item)?.tag[0]||item.tag||(item.bonus?'+'+item.bonus:'');
     if(tag){
       const badge=document.createElement('span');badge.className='stdBadge sale';badge.textContent=tag;card.append(badge);
     }
