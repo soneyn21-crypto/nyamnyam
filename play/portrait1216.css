@@ -325,4 +325,8 @@ html body #heroPanel button>strong{white-space:nowrap!important;letter-spacing:-
 
 html body .wrap .layout .kitchen.practiceKitchen .handLabel{display:none!important}
 html body .wrap .layout .kitchen.practiceKitchen #summary::before{content:none!important;display:none!important}
+
+/* 리본 제목 폭을 글자에 맞춘 뒤 닫기(×)가 리본 위에 얹히던 것: 닫기는 창 오른쪽 위 모서리 기준 */
+html body #overlay #dialog.r16Panel>#battleDialogTitle{position:static!important}html body #overlay #dialog.r16Panel{position:relative!important}
+html body #overlay #dialog.r16Panel>#battleDialogTitle>.stdX{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;translate:none!important;margin:0!important}
 }
