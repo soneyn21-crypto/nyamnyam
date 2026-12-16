@@ -1,27 +1,15 @@
 {
  "map": {
   "street": {
-   "edge": "art/mapskin/street_edge.webp",
-   "slice": "17%",
-   "width": "10% 7%",
    "card": "art/mapskin/street_card.webp"
   },
   "monte": {
-   "edge": "art/mapskin/monte_edge.webp",
-   "slice": "17%",
-   "width": "10% 7%",
    "card": "art/mapskin/monte_card.webp"
   },
   "stall": {
-   "edge": "art/mapskin/stall_edge.webp",
-   "slice": "17%",
-   "width": "10% 7%",
    "card": "art/mapskin/stall_card.webp"
   },
   "champagne": {
-   "edge": "art/mapskin/champagne_edge.webp",
-   "slice": "17%",
-   "width": "10% 7%",
    "card": "art/mapskin/champagne_card.webp"
   }
  },
