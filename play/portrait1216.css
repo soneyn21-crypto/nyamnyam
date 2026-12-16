@@ -552,3 +552,12 @@ html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange){border-width:1
 html body #field .orderBadge,html body #prepOrder{display:none!important}
 }
 }
+@layer ui16{
+@media (orientation:landscape){
+/* '준비 중' 문구만 지우고, 획득 골드 등 작은 칩은 슬롯 위에 얇게 겹쳐 표시 */
+html body .wrap .layout .kitchen.fixedHand>.battleTools{display:flex!important;position:absolute!important;top:2px!important;left:10px!important;right:10px!important;height:auto!important;max-height:none!important;z-index:6!important;justify-content:center!important;pointer-events:none!important;background:none!important;border:0!important;box-shadow:none!important}
+html body .wrap .layout .kitchen.fixedHand>.battleTools>*{pointer-events:auto}
+html body .wrap .layout .kitchen.fixedHand #battleCue{display:none!important}
+html body .wrap .layout .kitchen.fixedHand{position:relative!important}
+}
+}
