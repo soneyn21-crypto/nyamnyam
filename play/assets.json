@@ -1,10 +1,16 @@
 {
  "map": {
   "street": {
-   "edge": "art/mapskin/street_edge.webp",
-   "slice": "17%",
-   "width": "10% 7%",
    "card": "art/mapskin/street_card.webp"
+  },
+  "monte": {
+   "card": "art/mapskin/monte_card.webp"
+  },
+  "stall": {
+   "card": "art/mapskin/stall_card.webp"
+  },
+  "champagne": {
+   "card": "art/mapskin/champagne_card.webp"
   }
  },
  "music": {},
