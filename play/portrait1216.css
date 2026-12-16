@@ -367,4 +367,10 @@ html{background:#2b180e!important}html body{background:#acd9ee url(wide.webp) 10
 
 html body[data-lobby] #homeScreen #playMenu .lobSide>#cinemaOpen{display:none!important}
 html body #sysHub .sysHead .p16Story{height:34px!important;min-height:34px!important;padding:0 14px!important;border-radius:17px!important;border:2px solid #e2b555!important;background:linear-gradient(#6b4428,#3d2414)!important;color:#fff4d8!important;font:14px/1 var(--ui-font,inherit)!important;white-space:nowrap!important;margin-right:6px!important}
+
+/* 교환 창: 리본 제목 잘림 방지, 아래 고정 추천 교환 버튼 */
+html body #overlay #dialog.r16Panel>#battleDialogTitle{white-space:nowrap!important;width:max-content!important;max-width:calc(100% - 52px)!important;border-width:0 20px!important;border-image-width:0 20px!important;font-size:clamp(14px,4.3vw,19px)!important;padding-inline:6px!important;overflow:visible!important;text-overflow:clip!important}
+html body #dialog .p16ExRec{position:sticky!important;bottom:6px!important;z-index:5!important;display:flex!important;align-items:center!important;justify-content:center!important;width:calc(100% - 12px)!important;margin:10px auto 4px!important;min-height:56px!important;padding:0 16px!important;border-radius:16px!important;border:2px solid #9a5b1a!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:18px/1.1 var(--ui-font,inherit)!important;box-shadow:0 3px 0 #7a4a1a,0 6px 14px rgb(0 0 0/.35)!important;white-space:nowrap!important;flex:none!important;grid-column:1/-1!important}
+html body #dialog .p16ExRec span{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #dialog:not(:has(.exchangeChoice)) .p16ExRec{display:none!important}
 }

@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218i';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218k';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -92,4 +92,23 @@
   const b=document.createElement('button');b.type='button';b.className='p16Story';b.textContent='스토리';
   b.onclick=()=>{try{window.nyamSysUI?.close?.()}catch{}setTimeout(()=>document.getElementById('cinemaOpen')?.click(),60)};
   const t=head.querySelector('.sysTutAgain');t?t.before(b):head.append(b)},500);
+ // 12-16 대표: 교환 창 추천이 맨 위라 누르기 불편 → 창 아래 손가락 닿는 곳에 '추천 교환' 큰 버튼
+ setInterval(()=>{const d=document.getElementById('dialog');if(!d||document.getElementById('overlay')?.hidden)return;
+  const rec=d.querySelector('button.exchangeChoice.exchangeGuideChoice:not(:disabled)')||d.querySelector('button.exchangeChoice:not(:disabled)');
+  let q=d.querySelector('.p16ExRec');
+  if(!rec){q?.remove();return}
+  const name=(rec.querySelector('.exHead')?.textContent||'').trim(),rank=(rec.querySelector('.exRank')?.textContent||'').trim();
+  const label='추천 · '+name+(rank?' → '+rank.replace(/^▲\s*/,''):'');
+  if(q&&q.dataset.label===label&&q._t===rec)return;
+  if(!q){q=document.createElement('button');q.type='button';q.className='p16ExRec';d.append(q)}
+  q.dataset.label=label;q._t=rec;q.innerHTML='<span></span>';q.firstChild.textContent=label;
+  q.onclick=e=>{e.stopPropagation();rec.click()};
+  const sp=q.firstChild;sp.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(sp).fontSize),n=0;while(sp.scrollWidth>sp.clientWidth+1&&f>13&&n++<8){f-=1;sp.style.setProperty('font-size',f+'px','important')}
+ },250);
+ // 리본 제목이 길면 글자를 조금씩 줄여 리본 안에 맞춤
+ setInterval(()=>{const t=document.getElementById('battleDialogTitle');if(!t||!t.offsetParent)return;
+  if(t.dataset.p16fit!==t.textContent){t.style.removeProperty('font-size');t.dataset.p16fit=t.textContent}
+  let f=parseFloat(getComputedStyle(t).fontSize),n=0;
+  while(t.scrollWidth>t.clientWidth+1&&f>13&&n++<12){f-=1;t.style.setProperty('font-size',f+'px','important')}
+ },200);
 })();
