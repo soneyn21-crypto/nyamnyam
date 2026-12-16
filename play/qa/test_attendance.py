@@ -112,7 +112,7 @@ def check(browser, width, height):
     assert p.evaluate("Object.values(collectionLab.state.attendance.cards).filter(c=>c.grade===8).length===1")
     assert p.locator(".attClaim").is_disabled()
     p.click(".attendance .stdX")
-    p.click("#collectionOpen")
+    p.evaluate("p16OpenOld('')");p.wait_for_selector("#collectionLab[open]")
     for tab in [1, 2]:
         p.locator(".labNav button").nth(tab).click()
         p.locator(".cardLibrary aside button").get_by_text("LR", exact=True).click()

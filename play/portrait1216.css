@@ -329,4 +329,30 @@ html body .wrap .layout .kitchen.practiceKitchen #summary::before{content:none!i
 /* 리본 제목 폭을 글자에 맞춘 뒤 닫기(×)가 리본 위에 얹히던 것: 닫기는 창 오른쪽 위 모서리 기준 */
 html body #overlay #dialog.r16Panel>#battleDialogTitle{position:static!important}html body #overlay #dialog.r16Panel{position:relative!important}
 html body #overlay #dialog.r16Panel>#battleDialogTitle>.stdX{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;translate:none!important;margin:0!important}
+
+/* 공지: 가운데 몰린 한 줄 글 → 왼쪽 정렬 카드 줄, 펼침 화살표 오른쪽 */
+html body .sysNotice{display:block!important;margin:0 0 8px!important;border:1.5px solid #d9c49a!important;border-radius:12px!important;background:#fffaf0!important;box-shadow:0 2px 0 #c9b083!important;overflow:hidden!important}
+html body .sysNotice>summary{list-style:none!important;display:flex!important;align-items:center!important;gap:8px!important;min-height:48px!important;padding:0 40px 0 14px!important;position:relative!important;text-align:left!important;justify-content:flex-start!important;font:15px/1.3 var(--ui-font,inherit)!important;color:#4a2e1a!important;cursor:pointer!important}
+html body .sysNotice>summary::-webkit-details-marker{display:none!important}
+html body .sysNotice>summary::marker{content:''!important}
+html body .sysNotice>summary::after{content:'›'!important;position:absolute!important;right:16px!important;top:50%!important;translate:0 -50%!important;rotate:90deg!important;font-size:20px!important;color:#9a7a50!important}
+html body .sysNotice[open]>summary::after{rotate:-90deg!important}
+html body .sysNotice>summary::before{content:none!important}
+html body .sysNotice .sysNewDot{flex:none!important;width:9px!important;height:9px!important;border-radius:50%!important;background:#e5383b!important;margin:0!important}
+html body .sysNotice>p{margin:0!important;padding:10px 14px 12px!important;border-top:1px dashed #e2cfa6!important;font:14px/1.5 var(--ui-font,inherit)!important;color:#5a4030!important;text-align:left!important}
+/* 요리몬 도감(세로): 세로로 길게 쌓이던 걸러보기 버튼 → 가로로 줄바꿈 */
+@media (orientation:portrait){html body #collectionLab .cardLibrary>aside{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important}
+ html body #collectionLab .cardLibrary>aside>*{width:auto!important;flex:0 0 auto!important;margin:0!important}}
+
+html body .sysCodexTop{position:relative!important;padding-right:118px!important}
+html body .sysCodexTop .p16Old{position:absolute!important;right:6px!important;top:50%!important;translate:0 -50%!important;height:36px!important;min-height:36px!important;padding:0 12px!important;border-radius:18px!important;border:2px solid #9a5b1a!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:13px/1 var(--ui-font,inherit)!important;box-shadow:0 2px 0 #7a4a1a!important;white-space:nowrap!important}
+
+html body #collectionLab .cardLibrary>aside>button{white-space:nowrap!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;padding-inline:8px!important}
+
+/* 아주 작은 가로폰(568×320): 장비 칸 폭이 좁아 이름이 잘리던 것 → 그림 위·이름 아래로 */
+@media (orientation:landscape) and (max-height:360px){
+ html body .heroEquipGrid>button{grid-template-columns:1fr!important;grid-template-rows:auto auto auto!important;justify-items:center!important;text-align:center!important;padding:2px!important;row-gap:0!important}
+ html body .heroEquipGrid>button>:is(img,i,.itemArt,svg){width:26px!important;height:26px!important;grid-row:1!important}
+ html body .heroEquipGrid>button :is(strong,small,span){font-size:11px!important;white-space:nowrap!important;text-align:center!important;grid-column:1!important}
+}
 }

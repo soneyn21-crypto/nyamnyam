@@ -60,7 +60,7 @@ def run(page):
     page.click('.titleOpen')
     page.click('.titleBook .stdX')
     js("collectionLab.list.slice(0,20).forEach(r=>collectionLab.state.cards[r.id]=12)")
-    page.click('#collectionOpen')
+    page.evaluate("p16OpenOld('강화')");page.wait_for_selector('#collectionLab[open]');page.wait_for_timeout(600)
     assert page.locator('.forgeDetail [data-change=up]').count() >= 2
     capture('forge')
     page.click('.collectionClose')

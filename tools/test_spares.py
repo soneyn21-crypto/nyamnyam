@@ -32,7 +32,7 @@ def check(b,url,width,height):
       return [a,x,y]
     }""")
     p.locator('#guest').tap()
-    p.locator('#collectionOpen').tap()
+    p.evaluate("p16OpenOld('')");p.wait_for_selector('#collectionLab[open]')
     dialog=p.locator('#collectionLab')
     dialog.locator('.labNav button').nth(1).tap()
     panel=dialog.locator('.cardExchange')

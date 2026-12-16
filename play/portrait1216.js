@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218d';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218f';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -46,4 +46,14 @@
  let lastTab=null;
  setInterval(()=>{const n=document.querySelector('.sysTabs');if(!n||!n.offsetParent)return;const on=n.querySelector('.sysTab.on');if(!on||on===lastTab)return;lastTab=on;
   const l=on.offsetLeft-n.offsetLeft,r=l+on.offsetWidth;if(l<n.scrollLeft+8||r>n.scrollLeft+n.clientWidth-8)n.scrollTo({left:Math.max(0,l-(n.clientWidth-on.offsetWidth)/2),behavior:'smooth'})},300);
+ // 12-16 결정: 카드 시스템 입구 하나로 — 아래 '요리몬'은 새 카드 도감(모험 수첩 도감)으로,
+ // 예전 요리몬 보관함(강화·기록)은 도감 위 버튼으로 이어 줌(기존 카드·토큰 그대로 보존)
+ let passOld=false;
+ const navHook=()=>{const b=document.getElementById('collectionOpen');if(!b||b.dataset.p16)return;b.dataset.p16=1;
+  b.addEventListener('click',e=>{if(passOld||b.hasAttribute('data-sys-lock')||!window.nyamSysUI?.open)return;e.preventDefault();e.stopImmediatePropagation();window.nyamSysUI.open('codex')},true)};
+ const openOld=tab=>{try{window.nyamSysUI?.close?.()}catch{}passOld=true;document.getElementById('collectionOpen')?.click();passOld=false;
+  setTimeout(()=>{const t=[...document.querySelectorAll('#collectionLab .labNav>button')].find(x=>x.textContent.trim()===tab);t?.click()},250)};
+ window.p16OpenOld=openOld;
+ setInterval(()=>{navHook();const top=document.querySelector('.sysCodexTop');if(!top||top.querySelector('.p16Old'))return;
+  const btn=document.createElement('button');btn.type='button';btn.className='p16Old';btn.textContent='보관함·강화';btn.onclick=()=>openOld('강화');top.append(btn)},400);
 })();

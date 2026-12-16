@@ -57,7 +57,7 @@ def check(browser,w,h):
     click('#dailyAtt')
     shot('attendance')
     click('.stdDaily .stdX')
-    click('#collectionOpen')
+    ev("()=>p16OpenOld('강화')");p.wait_for_selector('#collectionLab[open] .batchAction')
     shot('forge')
     click('.batchAction')
     assert '43장' in p.inner_text('.batchConfirm')
@@ -94,8 +94,7 @@ def check(browser,w,h):
     collect('.msAll','weekly')
     assert len(ev(daily+'.wgot'))==4
     click('.stdDaily .stdX')
-    click('#collectionOpen')
-    p.locator('.labNav button').nth(2).click()
+    ev("()=>p16OpenOld('도감')");p.wait_for_timeout(700)
     collect('.batchAction','album')
     assert ev(daily+'.ach.a_recipe')==3 and ev(daily+'.ach.a_draw')==2
     assert p.is_disabled('.batchAction')
