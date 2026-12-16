@@ -364,4 +364,7 @@ html body #p16SkipTut b{font-size:17px!important;color:#ffd77a!important;line-he
 
 /* 가로폰 노치 쪽 안전 여백에 밝은 바탕이 비치던 것: 바탕을 게임 톤(짙은 갈색)으로 */
 html{background:#2b180e!important}html body{background:#acd9ee url(wide.webp) 100% 13%/cover no-repeat!important}
+
+html body[data-lobby] #homeScreen #playMenu .lobSide>#cinemaOpen{display:none!important}
+html body #sysHub .sysHead .p16Story{height:34px!important;min-height:34px!important;padding:0 14px!important;border-radius:17px!important;border:2px solid #e2b555!important;background:linear-gradient(#6b4428,#3d2414)!important;color:#fff4d8!important;font:14px/1 var(--ui-font,inherit)!important;white-space:nowrap!important;margin-right:6px!important}
 }

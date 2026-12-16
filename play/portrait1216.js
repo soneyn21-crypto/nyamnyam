@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218h';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218i';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -33,8 +33,8 @@
    for(const c of main.children){if(c.hidden)continue;const r=c.getBoundingClientRect();if(r.height<4||r.width<4)continue;if(r.left<sr.left+150)limit=Math.min(limit,r.top)}
    const avail=limit-12-sr.top,H=70,G=10,need=k=>k*H+(k-1)*G;
    let cols=1,z=1;
-   if(need(n)>avail){const z1=avail/need(n);if(z1>=.86)z=z1;else{cols=2;z=Math.min(1,avail/need(Math.ceil(n/2)))}}
-   z=Math.max(.6,Math.floor(z*100)/100);key=cols+'|'+z;
+   if(need(n)>avail)z=avail/need(n); // 12-16 대표: 항상 한 줄(5개), 모자라면 줄여서 맞춤
+   z=Math.max(.55,Math.floor(z*100)/100);key=cols+'|'+z;
   }
   if(key===railKey)return;railKey=key;
   if(!key){side.style.removeProperty('zoom');side.classList.remove('p16Two');return}
@@ -87,4 +87,9 @@
    else if(!sk.matches(':popover-open')||ns!==sig){if(sk.matches(':popover-open'))sk.hidePopover();sk.showPopover()}
    sig=ns}catch{}}
   },300);
+ // 12-16 대표: 왼쪽 메뉴 '스토리'는 숨기고 모험 수첩 머리줄의 '스토리' 버튼으로 옮김
+ setInterval(()=>{const head=document.querySelector('#sysHub .sysHead');if(!head||head.querySelector('.p16Story'))return;
+  const b=document.createElement('button');b.type='button';b.className='p16Story';b.textContent='스토리';
+  b.onclick=()=>{try{window.nyamSysUI?.close?.()}catch{}setTimeout(()=>document.getElementById('cinemaOpen')?.click(),60)};
+  const t=head.querySelector('.sysTutAgain');t?t.before(b):head.append(b)},500);
 })();
