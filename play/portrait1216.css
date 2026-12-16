@@ -385,4 +385,10 @@ html body:has(.kitchen .rollWindow) #turnStart{visibility:hidden!important;point
 
 
 #field #battleMoment.megaWave strong{background-size:100% 100%!important;width:min(86vw,560px)!important;min-width:0!important;max-width:none!important;height:auto!important;aspect-ratio:1400/259!important;padding:0 24%!important;box-sizing:border-box!important;display:grid!important;place-items:center!important;font-size:min(5.4vw,30px)!important;line-height:1!important;white-space:nowrap!important}
+
+html body #dialog.jokerchoice .jokerIntro{color:#6b4423!important;font-size:15px!important;text-shadow:none!important;opacity:1!important}
+html body #rotateNotice{display:none!important}
+
+@media (orientation:landscape) and (max-height:480px){html body #dialog.jokerchoice .options{zoom:.86}}
+@media (orientation:landscape) and (max-height:370px){html body #dialog.jokerchoice .options{zoom:.68}}
 }
