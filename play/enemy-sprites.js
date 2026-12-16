@@ -258,7 +258,7 @@ function releaseCrowdArt(){
 }
 addEventListener('nyampower',releaseCrowdArt);
 addEventListener('pagehide',()=>{if(!crowdSize)releaseCrowdArt()});
-const markedCrowd=[];
+const markedCrowd=[];const crowdWalk=new Map();
 function batchEnemies(list){
  markedCrowd.length=0;
  const scale=globalThis.stdPower?.low?(devicePixelRatio<=1.5?48:96):0;
@@ -320,6 +320,8 @@ function batchEnemies(list){
   slot.point.barUntil=slot.until;slot.point.lastHP=e.hp/e.max;
   slot.version=artVersion;slot.type=e.type;
   slot.img=img;slot.hp=slot.point.lastHP;slot.child=e.type==='child';slot.fast=id==='fast';
+  {const orig=window.mobVariant?.(e);const wn=orig&&window.mobWalkName?.(orig);
+   if(wn){let fr=crowdWalk.get(wn);if(!fr){fr=[0,1,2,3].map(k=>{const im=new Image();im.src='art/mob/walk/'+wn+'-'+k+'.webp';return im});crowdWalk.set(wn,fr)}slot.walk=fr}else slot.walk=null}
  }
  for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=crowdPool[i].img=null;
  return remaining;
@@ -341,14 +343,15 @@ function paintCrowd(fraction,now){
   // Keep damaged enemies and the leading stretch animated. Distant
   // escorts reuse a single frame and never allocate flashes or gait strips.
   const simple=compact&&d%1<.8&&!n.flash&&n.until<=player.time;
-  const frames=!simple&&n.fast&&enemySheets.get('fast');
-  const img=frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
+  const wf=!simple&&n.walk&&n.walk.every(im=>im.naturalWidth)?n.walk:null;
+  const frames=!wf&&!simple&&n.fast&&enemySheets.get('fast');
+  const img=wf?wf[still?0:(Math.floor(d*64)+(n.uid|0))%4]:frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
   if(!img?.naturalWidth){
    c.fillStyle='#fb9';c.fillRect(px-3,py-3,6,6);
    n.point[0]=px;n.point[1]=py;n.point[2]=side;
    n.left=px-8;n.top=py-(side>>1);continue;
   }
-  const tile=crowdTile(img,side)[(dir<2)===n.fast?1:0];
+  const tile=crowdTile(img,side)[(dir<2)===(n.fast&&!wf)?1:0];
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
   const clip=!simple&&bank?.[n.gait]?.[n.uid&1];
   const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;

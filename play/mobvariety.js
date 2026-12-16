@@ -29,8 +29,23 @@
   return pick(e.type,e.uid,e.elite);
  };
  // Both renderers resolve the same spawn ID before the first paint.
+ // 12-16: 아레나로 만든 4칸 걷기 시트(art/mob/walk/이름.webp)가 있으면 칸을 넘겨 걷게 함
+ const WALK=new Set(window.NYAM_MOB_WALK||[]);
+ const walkName=src=>{const m=/art\/mob\/([A-Za-z0-9_]+)\.webp$/.exec(src||'');return m&&WALK.has(m[1])?m[1]:null};
+ window.mobWalkName=walkName;
+ const walking=new Set();let walkTick=0;
+ setInterval(()=>{if(!walking.size)return;walkTick=(walkTick+1)%4;  for(const p of walking){if(!p.isConnected){walking.delete(p);continue}p.style.setProperty('background-position',((walkTick+(p._wp??=Math.random()*4|0))%4*100/3)+'% 100%','important')}},130);
  window.applyMobArt=(piece,e)=>{
   const original=window.mobVariant(e);if(!original)return;
+  const wn=walkName(original);
+  if(wn&&!(window.stdPower?.low&&window.stdPower?.every)){
+   piece.style.setProperty('background-image','url(art/mob/walk/'+wn+'.webp)','important');
+   piece.style.setProperty('background-size','400% 100%','important');
+   piece.style.setProperty('background-position','0% 100%','important');
+   piece.style.setProperty('background-repeat','no-repeat','important');
+   walking.add(piece);return;
+  }
+  walking.delete(piece);
   const src=window.stdPower?.asset(original)||original;
   piece.style.setProperty('background-image','url('+src+')','important');
   piece.style.setProperty('background-size','contain','important');
