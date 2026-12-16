@@ -1,5 +1,82 @@
 /* 12-16 세로 화면 보정 + 새 그림 */
 @layer ui16{
+/* 같은 줄 양 끝의 등급과 승급 사이에 영웅 전환 영역을 확보한다. */
+@media (max-width:420px), (orientation:landscape) and (max-height:450px){
+ html body #heroPanel .heroPortrait>.heroPaging{gap:3px!important;padding:0 12px 0 0!important}
+ html body #heroPanel .heroPortrait>.heroPaging button{flex:none!important;width:34px!important;min-width:34px!important;padding:0!important}
+ html body #heroPanel .heroPortrait>.heroPaging small{font-size:12px!important;white-space:nowrap!important}
+ html body #heroPanel .heroPortrait>.stdGrade{margin-inline:1px!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeStars{padding:1px 5px!important;gap:3px!important;min-width:0!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeStars span{display:none!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp{padding:0 3px!important;min-width:58px!important;flex-direction:column!important;gap:0!important;line-height:1!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp b{font-size:13px!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp small{font-size:11px!important}
+}
+@media (orientation:landscape) and (max-height:360px){
+ html body #heroPanel .heroPortrait .heroEquipGrid button{
+  padding:0 1px!important;display:grid!important;grid-template-columns:18px minmax(0,1fr)!important;
+  grid-template-rows:12px 12px!important;gap:0!important;place-content:center!important;place-items:center!important
+ }
+ html body #heroPanel .heroPortrait .heroEquipGrid button>:is(.wardrobeIcon,img,i,svg){
+  width:18px!important;height:18px!important;grid-row:1/3!important;grid-column:1!important
+ }
+ html body #heroPanel .heroPortrait .heroEquipGrid button :is(strong,small){
+  grid-column:2!important;line-height:12px!important;min-width:0!important;height:12px!important;max-width:100%!important;
+  font-size:10.5px!important;white-space:nowrap!important;letter-spacing:-.03em!important;text-align:center!important
+ }
+}
+
+html body:has(#overlay:not([hidden])) .f2Toast{visibility:hidden!important}
+html body .f2Toast{width:max-content!important;max-width:85vw!important;word-break:keep-all!important;text-align:center!important;pointer-events:none!important}
+html body #dialog:has(.exchangeChoice) .exchangeNav button:not(:last-child){min-width:110px!important;white-space:nowrap!important}
+html body #dialog:has(.exchangeChoice) .options{scroll-padding-bottom:72px}
+html body #dialog:has(.exchangeChoice) .p16ExRec{font-size:16px!important;padding:0 6px!important}
+html body[data-turn="fight"] .kitchen .hlNote,
+html body .kitchen.handLocked .hlNote,
+html body .kitchen.fixedHand:has(.hlNote:not([hidden])) .handLabel.owned{display:none!important}
+html body[data-turn="prep"] .kitchen.fixedHand .hlNote:not([hidden]){
+ position:static!important;grid-column:1/-1!important;grid-row:2!important;align-self:center!important;justify-self:start!important;
+ translate:none!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+ padding:0 6px!important;height:100%!important;max-width:calc(100% - 78px)!important;white-space:nowrap!important;
+ font:clamp(11px,2.4dvh,13px)/1 Kitchen,sans-serif!important;letter-spacing:-.025em!important
+}
+html body .kitchen.fixedHand .turnBar>div small{white-space:nowrap!important}
+html body #overlay #dialog:has(.exchangeChoice) .options{grid-auto-rows:minmax(max-content,1fr)!important}
+html body #sysHub .packDetails small{font-size:12px!important}
+html body #sysHub .sysStars{font-size:12px!important}
+html body #sysHub .sysNotice{white-space:normal!important;overflow-wrap:anywhere!important;word-break:keep-all!important}
+html body #guestSessionNote{white-space:normal!important;word-break:keep-all!important}
+
+@media(orientation:landscape) and (max-height:360px){
+ html body:has(#turnStart.p16Float) .wrap .layout .panel #field #contextGuide{
+  left:3%!important;right:106px!important;width:auto!important;max-width:none!important;
+  bottom:10px!important;translate:none!important;transform:none!important;padding:3px!important;
+  text-align:center!important;font:11px/1.2 Kitchen,sans-serif!important;letter-spacing:-.03em!important
+ }
+ html body #turnStart#turnStart.p16Float{font-size:15px!important;width:92px!important;padding:0 5px!important;gap:3px!important}
+ html body #turnStart#turnStart.p16Float::before{width:17px!important;height:17px!important}
+}
+html body #p16SkipTut.skipLobby{top:calc(env(safe-area-inset-top) + 158px)!important}
+@media(orientation:landscape){
+ html body #p16SkipTut.skipLobby{top:calc(env(safe-area-inset-top) + 110px)!important}
+}
+@media(orientation:landscape) and (max-height:420px){
+ html body #overlay #dialog:has(.exchangeChoice).r16Panel>#battleDialogTitle{height:40px!important;margin:0 auto!important;padding-bottom:6px!important}
+ html body #overlay #dialog:has(.exchangeChoice) .p16ExRec{min-height:38px!important;margin:4px auto!important;bottom:2px!important}
+ html body #overlay #dialog:has(.exchangeChoice) .options>button.exchangeChoice{gap:2px!important;padding:4px!important}
+ html body #overlay #dialog:has(.exchangeChoice) .dialogBody{padding:0!important;margin:0!important}
+}
+html body .handLocked #turnStart{animation:none!important}
+html body[data-turn="prep"] .kitchen:not(.handLocked) .actions button[data-no-gold]:disabled .stdCost{
+ font-size:0!important;min-width:68px!important;padding:1px 5px!important;line-height:1!important
+}
+html body[data-turn="prep"] .kitchen .actions button[data-no-gold]:disabled .stdCost::before{display:none!important}
+html body[data-turn="prep"] .kitchen .actions button[data-no-gold]:disabled .stdCost::after{
+ content:"골드 부족"!important;font:12px/1.15 Kitchen,sans-serif!important;white-space:nowrap!important
+}
+html body #sysHub img[src*="card_"]{object-fit:contain!important}
+html body .battleSettingsMenu .settingOption.p16Has{word-break:keep-all!important;text-wrap:balance}
+
 #field #battleMoment.megaWave strong{background:url(art/ui3/wave_banner.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:clamp(12px,3.2dvh,22px) clamp(70px,22vw,150px)!important;min-width:min(86vw,520px);color:#fff4d2;text-shadow:0 2px 0 #5a0d0d,0 0 6px #3a0606}
 #field #battleMoment.megaWave small{background:#4a0f0fd9!important}
 body #dialog.battleSettingsMenu .options>button.p16Has{display:grid!important;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;text-align:left}
@@ -366,7 +443,7 @@ html body #p16SkipTut b{font-size:17px!important;color:#ffd77a!important;line-he
 html{background:#2b180e!important}html body{background:#acd9ee url(wide.webp) 100% 13%/cover no-repeat!important}
 
 html body[data-lobby] #homeScreen #playMenu .lobSide>#cinemaOpen{display:none!important}
-html body #sysHub .sysHead .p16Story{height:34px!important;min-height:34px!important;padding:0 14px!important;border-radius:17px!important;border:2px solid #e2b555!important;background:linear-gradient(#6b4428,#3d2414)!important;color:#fff4d8!important;font:14px/1 var(--ui-font,inherit)!important;white-space:nowrap!important;margin-right:6px!important}
+html body #sysHub .sysHead .p16Story{height:40px!important;min-height:40px!important;padding:0 14px!important;border-radius:17px!important;border:2px solid #e2b555!important;background:linear-gradient(#6b4428,#3d2414)!important;color:#fff4d8!important;font:14px/1 var(--ui-font,inherit)!important;white-space:nowrap!important;margin-right:6px!important}
 
 /* 교환 창: 리본 제목 잘림 방지, 아래 고정 추천 교환 버튼 */
 html body #overlay #dialog.r16Panel>#battleDialogTitle{white-space:nowrap!important;width:max-content!important;max-width:calc(100% - 52px)!important;border-width:0 20px!important;border-image-width:0 20px!important;font-size:clamp(14px,4.3vw,19px)!important;padding-inline:6px!important;overflow:visible!important;text-overflow:clip!important}
@@ -375,7 +452,7 @@ html body #dialog .p16ExRec span{display:block!important;max-width:100%!importan
 html body #dialog:not(:has(.exchangeChoice)) .p16ExRec{display:none!important}
 
 /* 바로 전투: 전장 위 큰 버튼 */
-html body #turnStart.p16Float{position:fixed!important;z-index:40!important;width:auto!important;height:52px!important;min-height:52px!important;padding:0 18px 0 14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;border-radius:26px!important;border:2px solid #ffe08a!important;background:linear-gradient(#e2513a,#a8261b)!important;color:#fff!important;font:19px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;box-shadow:0 0 0 2px #4a1208,0 5px 12px rgb(0 0 0/.45)!important;animation:p16Pulse 1.6s ease-in-out infinite!important;visibility:visible!important;opacity:1!important}
+html body #turnStart.p16Float{position:fixed!important;z-index:40!important;width:auto!important;height:var(--floatHeight,52px)!important;min-height:0!important;padding:0 12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;border-radius:26px!important;border:2px solid #ffe08a!important;background:linear-gradient(#e2513a,#a8261b)!important;color:#fff!important;font:19px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;box-shadow:0 0 0 2px #4a1208,0 5px 12px rgb(0 0 0/.45)!important;animation:none!important;visibility:visible!important;opacity:1!important}
 html body #turnStart.p16Float::before{content:''!important;width:26px!important;height:26px!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;display:block!important;flex:none!important}
 html body #turnStart.p16Float::after{content:none!important}
 @keyframes p16Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
@@ -635,6 +712,88 @@ html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow>:first-child{grid-col
 html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow>small{white-space:nowrap!important;font-size:11px!important}
 html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill{margin:0!important;padding:1px 7px!important}
 html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill b{font-size:12px!important}
+}
+
+/* 연습에서만 두 요리와 각각의 정보 버튼을 한 화면에 맞춘다. */
+@layer ui16 {
+@media (orientation:portrait) and (max-width:460px) {
+ html body .wrap .layout .panel.kitchen.practiceKitchen {
+  gap:3px!important;padding:4px!important;
+  & #drawPanel {height:clamp(74px,10dvh,88px)!important;margin:0!important}
+  & #drawPanel #slots {height:100%!important;min-height:0!important}
+  & #summary {min-height:0!important;height:auto!important;padding:2px!important;margin:0!important}
+  & #recipes:not([hidden]) {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr) 44px)!important;gap:2px!important;padding:0!important;margin:0!important;height:82px!important;min-height:0!important;overflow:visible!important}
+  & #recipes :is(.recipe,.dishInfo){width:100%!important;min-width:0!important;margin:0!important;height:82px!important;min-height:0!important;padding:2px!important;line-height:1.08!important;box-sizing:border-box!important}
+  & #recipes .recipe small {font-size:12px!important;line-height:1.08!important;word-break:keep-all!important}
+  & .actions {margin:0!important;gap:4px!important}
+  & .actions :is(button,.cookActionRow):not([hidden]) {height:46px!important;min-height:46px!important;margin:0!important;padding-block:1px!important}
+ }
+}
+}
+
+@layer ui16 {
+ html body #dialog .recipesall {display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))!important;gap:8px!important}
+ html body #dialog .recipesall>div {min-width:0!important;height:auto!important;word-break:keep-all!important}
+ html body #dialog .recipesall .identityMeters {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;width:100%!important;height:auto!important;min-width:0!important}
+ html body #dialog .recipesall .identityMeters>span {min-width:0!important;width:auto!important;font-size:12px!important;text-align:center!important;line-height:1.25!important}
+ html body #dialog .recipesall .identityMeters>span:last-child {grid-column:1/-1!important}
+ html body #dialog .recipesall .identityMeters b {font-size:12px!important;white-space:nowrap!important}
+ html body #sysHub .sysStars,html body #store .packDetails :is(small,.nextGuest,.drawExtra,.tokenCost){font-size:12px!important}
+ html body #store .bannerDraw .drawExtra,html body #collectionLab .bannerDraw .drawExtra{position:static!important;transform:none!important;rotate:none!important;margin:0!important;line-height:1.1!important;font-size:12px!important;white-space:nowrap!important}
+ html body :is(#store,#collectionLab) .bannerDraw.ten {display:flex!important;flex-wrap:wrap!important;align-content:center!important;justify-content:center!important;gap:2px!important;min-height:54px!important;padding:3px!important}
+ html body :is(#adShelf,.adDeals)>button{height:52px!important;min-height:52px!important}
+ html body #sysHub .sysPassRow {grid-template-columns:32px repeat(2,minmax(0,1fr))!important}
+ html body #sysHub .sysNotice>p {white-space:normal!important;overflow-wrap:anywhere!important;word-break:keep-all!important}
+ html body #overlay #dialog.r16Panel:has(.recipesall) #battleDialogTitle {white-space:normal!important;line-height:1.1!important;max-width:calc(100% - 48px)!important;font-size:15px!important;text-align:center!important}
+ @media (orientation:landscape) and (max-height:500px){
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes:not([hidden]) {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr) 36px)!important;gap:2px!important;min-width:0!important;width:100%!important;padding:0!important;overflow:visible!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes :is(.recipe,.dishInfo){margin:0!important;min-width:0!important;width:100%!important;min-height:58px!important;height:auto!important;padding:1px!important;font-size:13px!important;line-height:1.05!important;white-space:normal!important;word-break:keep-all!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes .recipe small{font-size:11.5px!important;line-height:1.05!important}
+  html body:has(.practiceKitchen) #p16SkipTut {top:calc(env(safe-area-inset-top) + 4px)!important;left:75%!important;font-size:12px!important;height:32px!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions {display:grid!important;grid-template-columns:1fr 1fr 1.15fr!important;gap:3px!important;margin:0!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange,.cookActionRow){grid-column:auto!important;grid-row:auto!important;min-width:0!important;width:100%!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange,#cook){min-height:44px!important;padding:1px!important;font-size:12px!important;line-height:1.1!important;word-break:keep-all!important}
+ }
+}
+@layer ui16 {
+ html body:has(#overlay:not([hidden]) #dialog.battleSettingsMenu) .f2Toast {visibility:hidden!important}
+ html body #overlay #dialog.battleSettingsMenu .options>button.p16Has {gap:2px!important;padding:3px!important}
+ html body #overlay #dialog.battleSettingsMenu .options>button.p16Has .p16Ico {height:24px!important;width:24px!important;object-fit:contain!important}
+ html body #overlay #dialog.battleSettingsMenu .options>button.p16Has :is(small,span,b){line-height:1.1!important;word-break:keep-all!important}
+ html body :is(#store,#collectionLab) .packDetails :is(small,.tokenCost,.nextGuest),html body :is(#store,#collectionLab) .bannerDraw .tokenCost {font-size:12px!important}
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions .stdCost {position:static!important;transform:none!important;translate:none!important;line-height:1.05!important;margin:0!important}
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange){display:flex!important;flex-flow:column nowrap!important;justify-content:center!important;align-items:center!important;gap:1px!important}
+ @media (orientation:landscape) and (max-height:500px) {
+  html body #sysHub .sysPullRow {position:relative!important;bottom:auto!important}
+  html body #overlay #dialog.r16Result .options>button.r16Btn {flex:1 1 28%!important;min-width:0!important;width:auto!important;font-size:13px!important;white-space:normal!important;word-break:keep-all!important;padding:3px 5px!important}
+  html body #overlay #dialog.r16Result .options>button.r16Btn img {width:22px!important;height:22px!important;object-fit:contain!important}
+  html body #overlay #dialog.r16Result .r16Ribbon {width:180px!important}
+  html body #overlay #dialog.battleSettingsMenu .options>button.p16Has {height:60px!important;min-height:60px!important;line-height:1.05!important}
+  html body #overlay #dialog.battleSettingsMenu .options>button.p16Has :is(small,span,b){font-size:12px!important}
+ }
+}
+@layer ui16 {
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange) .actionArt,
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange)::before {display:none!important;content:none!important}
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange) :is(.stdCost,small) {display:inline-flex!important;justify-content:center!important;align-items:center!important;position:static!important;line-height:14px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0 3px!important;font-size:12px!important}
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange) {line-height:16px!important;gap:2px!important}
+ @media (orientation:landscape) and (max-height:370px) {
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions #cook .piece {display:none!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions #cook {font-size:12px!important;line-height:1.08!important;white-space:normal!important;height:auto!important;max-height:none!important}
+ }
+}
+@layer ui16 {
+ @media (orientation:landscape) and (min-height:501px) {
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes:not([hidden]) {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr) 44px)!important;align-content:center!important;gap:3px!important;min-width:0!important;width:100%!important;padding:0!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes :is(.recipe,.dishInfo){height:92px!important;width:100%!important;min-width:0!important;margin:0!important;padding:2px!important;line-height:1.1!important;font-size:15px!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes .recipe small{font-size:12px!important;line-height:1.15!important;word-break:keep-all!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions #cook {padding-inline:3px!important;white-space:normal!important;font-size:13px!important}
+ }
+ @media (orientation:landscape) and (max-width:620px){
+  html body #overlay #dialog.battleSettingsMenu .options {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html body #overlay #dialog.battleSettingsMenu .options>button.p16Has:not(.settingDone){font-size:13px!important;line-height:1.12!important}
+  html body #overlay #dialog.battleSettingsMenu .options>button.p16Has :is(small,span,b){white-space:nowrap!important;font-size:12px!important;letter-spacing:-.03em!important}
+ }
 }
 @layer ui16{html body[data-lobby] #playMenu .lobProfile.hasTitle .lobWho.p16Pow>small:not(.sysPowPill){display:block!important}}
 @layer ui16{html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow>:first-child{justify-self:start!important;text-align:left!important}}

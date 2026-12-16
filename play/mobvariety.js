@@ -39,17 +39,23 @@
  const WALK=new Set(window.NYAM_MOB_WALK||[]);
  const walkName=src=>{const m=/art\/mob\/([A-Za-z0-9_]+)\.webp$/.exec(src||'');return m&&WALK.has(m[1])?m[1]:null};
  window.mobWalkName=walkName;
+ const sheets=new Map();
+ for(const name of WALK){
+  const img=new Image();img.src='art/mob/walk/'+name+'.webp';
+  sheets.set(name,img);
+ }
  const walking=new Set();let walkTick=0;
- setInterval(()=>{if(!walking.size)return;walkTick=(walkTick+1)%4;  for(const p of walking){if(!p.isConnected){walking.delete(p);continue}p.style.setProperty('background-position',((walkTick+(p._wp??=Math.random()*4|0))%4*100/3)+'% 100%','important')}},130);
+ setInterval(()=>{if(!walking.size||document.hidden||typeof paused!=='undefined'&&paused||matchMedia('(prefers-reduced-motion: reduce)').matches)return;walkTick=(walkTick+1)%4;  for(const p of walking){if(!p.isConnected){walking.delete(p);continue}p.style.setProperty('background-position',((walkTick+p._wp)%4*100/3)+'% 100%','important')}},130);
  window.applyMobArt=(piece,e)=>{
   const original=window.mobVariant(e);if(!original)return;
   const wn=walkName(original);
-  if(wn&&!(window.stdPower?.low&&window.stdPower?.every)){
-   piece.style.setProperty('background-image','url(art/mob/walk/'+wn+'.webp)','important');
+  piece.walkLeft=!!wn;
+  if(wn){
+   piece.style.setProperty('background-image','url('+sheets.get(wn).src+')','important');
    piece.style.setProperty('background-size','400% 100%','important');
    piece.style.setProperty('background-position','0% 100%','important');
    piece.style.setProperty('background-repeat','no-repeat','important');
-   walking.add(piece);return;
+   piece._wp=(e.uid|0)&3;walking.add(piece);return;
   }
   walking.delete(piece);
   const src=window.stdPower?.asset(original)||original;

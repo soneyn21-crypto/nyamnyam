@@ -35,7 +35,7 @@
   const STACK=[
    {id:formationId,section:'item',category:'utility',once:true,grant:()=>credits.purchaseFormation(),
     currency:'gold',price:credits.formationPrice,name:'자동 배치',art:kitIcon('chefhat-2'),
-    detail:'이 기기에서 영구 해금해요. 전투 준비 중 맵 왼쪽 아래 모자를 누르면 사거리와 역할에 맞춰 배치해요. 한 번 되돌릴 수 있어요.'},
+    detail:'이 기기에서 영구 해금해요. 전투 전에 맵 왼쪽 아래 모자를 누르면 사거리와 역할에 맞춰 배치해요. 한 번 되돌릴 수 있어요.'},
    {id:'i-startcoin',section:'item',stack:'startcoin',currency:'gold',price:150,name:'든든한 장바구니',art:kitIcon('coin'),detail:'다음 솔로 전투를 시작 골드 +1,000으로 시작해요. 전투에 들어가면 자동으로 1개 써요.'},
    {id:'i-revive',section:'item',stack:'revive',currency:'gold',price:500,name:'비상 냄비',art:ico(3,2),detail:'적이 넘쳐서 지기 직전, 기본 \'한 번 더!\'를 쓴 뒤에도 한 번 더 살아나요. 앞선 적 절반을 치우고 4초 얼려요.'},
    {id:'i-charm',section:'item',stack:'charm',currency:'gold',price:250,name:'행운 부적',art:kitIcon('ticket'),detail:'다음 솔로 전투가 끝나면 이기든 지든 뽑기 토큰 +5를 더 받아요.'},
@@ -56,7 +56,7 @@
   const CHARGE=[[60,0,1200],[330,30,5900],[700,80,12000],[1500,250,25000],[4000,900,59000]];
   const charges=CHARGE.map(([n,bonus,won],i)=>({id:'d-'+n,section:'charge',charge:true,bonus,base:n,dia:n+bonus,won,name:'다이아 '+n.toLocaleString('ko-KR')+(bonus?' +'+bonus:''),art:kitIcon('diamond'),category:'money',hot:i===3,
     detail:'다이아 '+(n+bonus).toLocaleString('ko-KR')+'개'+(bonus?' ('+n+'+'+bonus+')':'')+' · ₩'+won.toLocaleString('ko-KR')}));
-  // 실결제(원화) 상품은 결제가 연결되기 전까지 '준비 중'으로 막는다(출시 요건 R03). 연결되면 window.NYAM_BILLING_READY=true.
+  // 실결제(원화) 상품은 결제가 연결되기 전까지 '판매 안 함'으로 막는다(출시 요건 R03). 연결되면 window.NYAM_BILLING_READY=true.
   const billingReady=()=>!window.NYAM_RELEASE&&window.NYAM_BILLING_READY===true;
   const chargeBuy=item=>{if(!billingReady())return;credits.cash+=item.dia;renderShop();status('다이아 '+item.dia.toLocaleString('ko-KR')+'개 충전 완료! (베타 무료 지급 · 결제 없음)')};
   // ── 2026-12-13 대표 지시: 실제 판매 상품 — 맵 스킨 10종 · 데미지 스킨 6종 · 신화 세트(원화 제작 중)
@@ -109,7 +109,7 @@
       {id:'mythic-curry',name:'신화 세트 · 카레드래곤',category:'hero',soon:true,
         detail:'카레드래곤·카레와이번·카레드레이크 신화 스킨 3종 + 전용 레시피 지급 + 용염 데미지 스킨.'},
       ...guide.filter(g=>!['guide-mapSkin','guide-damageSkin','guide-mythic','guide-starter'].includes(g.id)),
-      {id:'accessories',name:'날개·탈것·펫',category:'accessory',detail:'외형 컬렉션 준비 중 · 현재 판매하지 않아요.'}
+      {id:'accessories',name:'날개·탈것·펫',category:'accessory',detail:'현재 판매하지 않아요.'}
     ];
   }
   const filters=document.createElement('div');
@@ -170,7 +170,7 @@
       const go=document.createElement('button');
       go.textContent=item.id==='guide-speed'?((typeof speedOwned==='function'&&speedOwned())?'보유 중':'3배속 구매'):item.action==='homePaid'?'우편함 열기':'뽑기로 이동';
       if(item.id==='guide-speed'&&typeof speedOwned==='function'&&speedOwned())go.disabled=true;
-      else if(item.id==='guide-speed'&&!billingReady()){go.textContent='3배속 영구 구매 · 준비 중';go.disabled=true}
+      else if(item.id==='guide-speed'&&!billingReady()){go.textContent='3배속 영구 구매 · 판매 안 함';go.disabled=true}
       go.onclick=()=>{
         if(!go.isConnected||!detail.open||!el('store').open)return;
         if(item.id==='guide-speed'&&!billingReady())return;
@@ -514,13 +514,13 @@
     confirmUsage(item);el('buySheet').showModal();
   }
   function priceLabel(item){
-    if(item.charge)return billingReady()?'₩'+item.won.toLocaleString('ko-KR'):'준비 중';
+    if(item.charge)return billingReady()?'₩'+item.won.toLocaleString('ko-KR'):'판매 안 함';
     if(item.stack||item.grant)return item.once&&owned.has(item.id)?'구매 완료':item.price.toLocaleString('ko-KR');
     if(item.currency){const active=equipped[item.group]===item.id,have=owned.has(item.id);return active?'장착 해제':have?'장착':item.price.toLocaleString('ko-KR')}
     if(item.id==='freeTokens')return item.action?'무료 받기':'받음';
     if(item.id==='guide-speed')return speedOwned()?'보유 중':'무료 체험';
     if(item.id==='guide-growth'&&!item.action)return '보유 중';
-    return item.action?'보기':'준비 중';
+    return item.action?'보기':'판매 안 함';
   }
   const aisles=[
     ['bundle','추천 패키지','gift'],['cards','카드·뽑기','cards'],['gear','장비/편의','chefhat'],
@@ -609,7 +609,7 @@
     if(item.soon||item.id==='guide-diamonds'||item.id==='accessories'||item.id==='c-ssr')return false; // 12-16 대표: 레어 카드는 뽑기로만
     if((item.id==='garden'||item.id==='skin-pixel')&&!owned.has(item.id))return false; // 12-16 대표: 가치 없는 상품 판매 중지(보유자는 유지)
     if(item.id==='guide-speed'&&!billingReady()&&!speedOwned())return false;
-    return priceLabel(item)!=='준비 중';
+    return priceLabel(item)!=='판매 안 함';
   }
   let keepView='';
   const allNow=()=>[...charges,...items,...guideItems()].filter(listed);

@@ -216,6 +216,8 @@ body[data-turn="fight"] .pairSpark{display:none}
   const show=on()&&s&&s.status==='live'&&f;
   const turn=on()&&s&&s.status==='live'?phase:'';
   if(document.body.dataset.turn!==turn)document.body.dataset.turn=turn;
+  const prepHand=show&&phase==='prep'&&s.hand;
+  document.getElementById('exchange')?.toggleAttribute('data-no-gold',!!(prepHand&&!s.exchanged&&s.coins<exchangeCost(s)));
   if(!show){setLock(false);globalThis.boardFormation?.clear();if(bar&&!bar.hidden)bar.hidden=true;return}
   if(!bar){bar=document.createElement('div');bar.className='turnBar';bar.innerHTML='<div><b></b><br><small></small></div><button id="turnStart" type="button"></button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();start()}}
   const parent=document.querySelector('.kitchen');
@@ -228,6 +230,10 @@ body[data-turn="fight"] .pairSpark{display:none}
   const btn=bar.querySelector('button');
   const locked=handLocked();
   setLock(locked);
+  if(locked&&btn.classList.contains('p16Float')){
+   btn.classList.remove('p16Float');
+   for(const key of ['left','top','--floatHeight'])btn.style.removeProperty(key);
+  }
   const disabled=phase==='fight'||!s.cooks;
   if(btn.hidden!==disabled)btn.hidden=disabled;
   if(btn.disabled!==disabled)btn.disabled=disabled;

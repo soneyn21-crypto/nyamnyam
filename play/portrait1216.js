@@ -23,10 +23,20 @@
   const r=h.getBoundingClientRect(),br=b&&b.getBoundingClientRect();const lost=L.hidden||r.width<6||r.height<6||!br||br.width<4||(typeof tutorialActive!=='undefined'&&!tutorialActive&&!L.classList.contains('tour'));
   L.classList.toggle('p16NoDim',!!lost)},400);
  // 세로 로비 왼쪽 메뉴 줄이 아래 '이어하기'·스테이지 칸을 덮지 않게: 남는 높이에 맞춰 1줄 → 2줄 → 축소
- let railKey='';
+ let railKey='',previewCount=1;
+ // 월드 맵의 첫 줄에 들어갈 풍경만 로비에서 낮은 우선순위로 불러온다.
+ function warmMapRow(){
+  if(navigator.connection?.saveData)return;
+  const visible=Math.min(8,Math.ceil(innerWidth/154));
+  while(previewCount<visible){
+   const image=new Image();image.fetchPriority='low';
+   image.src='map2-'+(++previewCount)+'.webp';
+  }
+ }
  function fitRail(){
   const side=document.querySelector('#playMenu .lobSide'),main=document.querySelector('#playMenu .lobMain');
   if(!side||!main||!document.body.dataset.lobby)return;
+  warmMapRow();
   let key='';
   { // 12-16 대표: 가로·세로 모두 왼쪽 한 줄(세로 1열), 프로필 아래부터 바닥까지 맞춰 줄임
    const vis=[...side.children].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none'),n=vis.length;
@@ -77,10 +87,12 @@
  document.body.append(sk);
  setInterval(()=>{let on=false;
   try{on=(typeof tutorialActive!=='undefined'&&tutorialActive)}catch{}
-  if(!on)on=!!document.querySelector('.sysFinger');
-  if(!on&&!p16Busy()){const L=document.querySelector('.coachLayer');on=!!(L&&!L.hidden&&getComputedStyle(L).display!=='none'&&!L.classList.contains('p16NoDim'))}
+  if(!on)on=!!document.querySelector('.sysFinger')?.getClientRects().length;
+  if(!on){const L=document.querySelector('.coachLayer');on=!!(L&&!L.hidden&&getComputedStyle(L).display!=='none'&&!L.classList.contains('p16NoDim'))}
   if(!on)on=!!document.querySelector('dialog.coachIntro[open]');
   if(on&&document.querySelector('dialog.ui-confirm[open]'))on=false;
+  const lobby=!document.getElementById('homeScreen')?.hidden;
+  sk.classList.toggle('skipLobby',lobby&&!document.querySelector('dialog[open]'));
   sk.hidden=!on;
   if(canPop){try{const ns=[...document.querySelectorAll('dialog[open]')].filter(d=>d.matches(':modal')).map(d=>d.id||d.className).join('|');
    if(!on){if(sk.matches(':popover-open'))sk.hidePopover()}
@@ -88,23 +100,27 @@
    sig=ns}catch{}}
   },300);
  // 12-16 대표: 왼쪽 메뉴 '스토리'는 숨기고 모험 수첩 머리줄의 '스토리' 버튼으로 옮김
- setInterval(()=>{const head=document.querySelector('#sysHub .sysHead');if(!head||head.querySelector('.p16Story'))return;
+ function storyLink(){const head=document.querySelector('#sysHub .sysHead');if(!head||head.querySelector('.p16Story'))return;
   const b=document.createElement('button');b.type='button';b.className='p16Story';b.textContent='스토리';
   b.onclick=()=>{try{window.nyamSysUI?.close?.()}catch{}setTimeout(()=>document.getElementById('cinemaOpen')?.click(),60)};
-  const t=head.querySelector('.sysTutAgain');t?t.before(b):head.append(b)},500);
+  const t=head.querySelector('.sysTutAgain');t?t.before(b):head.append(b)}
+ storyLink();
+ new MutationObserver(storyLink).observe(document.getElementById('sysHub')||document.body,{childList:true,subtree:true});
  // 12-16 대표: 교환 창 추천이 맨 위라 누르기 불편 → 창 아래 손가락 닿는 곳에 '추천 교환' 큰 버튼
- setInterval(()=>{const d=document.getElementById('dialog');if(!d||document.getElementById('overlay')?.hidden)return;
+ function exchangeLink(){const d=document.getElementById('dialog');if(!d||document.getElementById('overlay')?.hidden)return;
   const rec=d.querySelector('button.exchangeChoice.exchangeGuideChoice:not(:disabled)')||d.querySelector('button.exchangeChoice:not(:disabled)');
   let q=d.querySelector('.p16ExRec');
   if(!rec){q?.remove();return}
   const name=(rec.querySelector('.exHead')?.textContent||'').trim(),rank=(rec.querySelector('.exRank')?.textContent||'').trim();
-  const label='추천 · '+name+(rank?' → '+rank.replace(/^▲\s*/,''):'');
+  const label='추천 · '+name+(rank?' → '+rank.replace(/^▲\s*/,'').split(/[★·\n]/)[0].trim():'');
   if(q&&q.dataset.label===label&&q._t===rec)return;
   if(!q){q=document.createElement('button');q.type='button';q.className='p16ExRec';d.append(q)}
   q.dataset.label=label;q._t=rec;q.innerHTML='<span></span>';q.firstChild.textContent=label;
-  q.onclick=e=>{e.stopPropagation();const live=d.querySelector('button.exchangeChoice.exchangeGuideChoice:not(:disabled)')||d.querySelector('button.exchangeChoice:not(:disabled)');(live||rec).click()};
+  q.onclick=e=>{e.stopPropagation();const live=d.querySelector('button.exchangeChoice.exchangeGuideChoice:not(:disabled)')||d.querySelector('button.exchangeChoice:not(:disabled)');if(live&&q.isConnected&&live===q._t)live.click()};
   const sp=q.firstChild;sp.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(sp).fontSize),n=0;while(sp.scrollWidth>sp.clientWidth+1&&f>13&&n++<8){f-=1;sp.style.setProperty('font-size',f+'px','important')}
- },100);
+ }
+ const exchangeDialog=document.getElementById('dialog');
+ if(exchangeDialog)new MutationObserver(exchangeLink).observe(exchangeDialog,{childList:true,subtree:true});
  // 리본 제목이 길면 글자를 조금씩 줄여 리본 안에 맞춤
  setInterval(()=>{if(document.getElementById('overlay')?.hidden!==false)return;const t=document.getElementById('battleDialogTitle');if(!t||!t.offsetParent)return;
   if(t.dataset.p16fit!==t.textContent){t.style.removeProperty('font-size');t.dataset.p16fit=t.textContent}
@@ -134,7 +150,7 @@
  (()=>{const urls=['pieces.webp?v=r7','ingredients-r02.webp?v=3','art/joker-frame-0.webp','art/joker-frame-1.webp','art/joker-frame-2.webp','art/joker-frame-3.webp','art/joker-frame-4.webp'];try{if(globalThis.PANTRY_ICONS)urls.push('pantry-icons.webp?v='+PANTRY_ICONS.sha256)}catch{}
   const keep=document.createElement('div');keep.id='p16Warm';keep.setAttribute('aria-hidden','true');
   keep.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.011;pointer-events:none;z-index:-1;contain:strict';
-  for(const u of urls){const i=new Image();i.decoding='sync';i.src=u;i.decode?.().catch(()=>{});const d=document.createElement('i');d.style.cssText='position:absolute;inset:0;background:url('+u+') 0 0/100% 100% no-repeat';keep.append(d)}
+  for(const u of new Set(urls)){const i=new Image();i.decoding='sync';i.src=u;i.decode?.().catch(()=>{});const d=document.createElement('i');d.style.cssText='position:absolute;inset:0;background:url('+u+') 0 0/100% 100% no-repeat';keep.append(d)}
   (document.body?Promise.resolve():new Promise(r=>addEventListener('DOMContentLoaded',r))).then(()=>document.body.append(keep))})();
 
  // 12-16 검수: 상점 무료 탭 광고·특가 버튼 — '이름 · 값'이 어중간하게 끊기지 않게 이름/값 두 줄로

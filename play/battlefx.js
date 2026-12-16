@@ -223,10 +223,7 @@
   let r=rects.get(el);if(r)return r;
   if(!rectAt){
    rectAt=requestAnimationFrame(()=>{rects.clear();rectAt=0});
-   // 한 번 레이아웃할 때 판의 요리몬·적 길 사각형을 몰아서 잰다(사이에 쓰기가 없어 레이아웃 1회)
-   const lane=$('enemies');if(lane)rects.set(lane,lane.getBoundingClientRect());
-   for(const g of grids){const a=g?.querySelector('.food .piece');if(a){rects.set(a,a.getBoundingClientRect());const pa=a.parentElement;if(pa&&!rects.has(pa))rects.set(pa,pa.getBoundingClientRect())}}
-   r=rects.get(el);if(r)return r;
+   // 이번 프레임에서 실제 요청한 요소만 한 번씩 측정한다.
   }
   r=el.getBoundingClientRect();rects.set(el,r);return r;
  }
@@ -428,7 +425,7 @@
   for(const [e,f] of sparks){
    const t=Math.max(0,(now-f.start)/280);
    if(t>=1){sparks.delete(e);continue}
-   const {x,y,r,count,color}=f,p=1-(1-t)**3;
+   const {x,y,r,color}=f,count=perfOn&&sparks.size>7?Math.min(f.count,3):f.count,p=1-(1-t)**3;
    if(perfOn&&(x<-2*r||y<-2*r||x>W+2*r||y>H+2*r))continue;   // 화면 밖 불꽃은 그리지 않음
    pen.save();pen.translate(x,y);pen.globalAlpha=Math.min(1,(1-t)*2);
    if(f.heavy&&earth.naturalWidth){
@@ -443,7 +440,7 @@
    pen.globalCompositeOperation='lighter';
    const d=r*(f.group?1.24:f.heavy?2:1.48)*(1-t);
    pen.save();pen.globalAlpha*=Math.max(0,1-t*3.4);
-   if(flare.naturalWidth)pen.drawImage(flare,-d/2,-d/2,d,d);
+   if(t<.295&&flare.naturalWidth)pen.drawImage(flare,-d/2,-d/2,d,d);
    pen.restore();pen.rotate((e.uid%13)*.38);
    for(let i=0;i<count;i++){
     pen.rotate(2*Math.PI/count);
@@ -483,7 +480,7 @@
    if(!q.rangeKind&&(q.recipeCue==='area'||q.authoredSkill==='area'||['area','splash'].includes(q.cadence))&&!waves.has(q.i)){
     waves.add(q.i);f.wave=Math.max(W*.1,h*2);
    }
-   if(impactPrefs.sprites&&(!dense||sparks.size<14))sparks.set(e,f);
+   if(impactPrefs.sprites&&(!dense||sparks.size<(globalThis.stdPower?.low?8:14)))sparks.set(e,f);
   }
   if(sparks.size&&!sparkFrame){
    const ratio=Math.min(devicePixelRatio,2),sw=Math.round(W*ratio),sh=Math.round(H*ratio);
@@ -737,6 +734,7 @@
  canvas.className='skillRangeArt';canvas.setAttribute('aria-hidden','true');
  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5';
  const lookup={
+  lightning:['sheet-hit-lightning','wp-laser','sl-arc-bolt','sk-chain'],
   fire:['sk-area','sk-pierce','sl-rise-fire','wp-cannon'],
   ice:['sheet-hit-ice','wp-iceshard','sl-crescent-ice','shot-ice'],
   water:['sheet-water-skill','wp-iceshard','sl-sweep-cyan','sheet-water-hit'],
@@ -778,7 +776,7 @@
   await image.decode();
   if(image.naturalWidth%cols||image.naturalHeight%rows)return;
   const sw=image.naturalWidth/cols,sh=image.naturalHeight/rows;
-  sheets.set(element,{...sheets.get(element),[phase]:{image,cols,frames,sw,sh,blend}});
+  sheets.set(element,{...sheets.get(element),[phase]:{image,cols,frames,sw,sh,blend,contrast:element==='nature'&&phase!=='residue'}});
  }
  fx.skillSheetsReady=fetch(root+'index.json').then(r=>r.json()).then(({defaults,elements,available})=>{
   const requests=[];
@@ -795,7 +793,8 @@
   const {image,cols,frames,sw,sh,blend}=sheet;
   const k=Math.min(frames-1,Math.floor(clamp(t)*frames)),scale=size/Math.max(sw,sh);
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=clamp(opacity);
-  if(blend==='screen')ctx.globalCompositeOperation='screen';
+  if(sheet.contrast&&opacity>.6){ctx.shadowColor='#123524';ctx.shadowOffsetY=1;ctx.shadowBlur=2}
+  else if(blend==='screen')ctx.globalCompositeOperation='screen';
   ctx.drawImage(image,k%cols*sw,Math.floor(k/cols)*sh,sw,sh,-sw*scale/2,-sh*scale/2,sw*scale,sh*scale);
   ctx.restore();
  }
@@ -803,7 +802,13 @@
  function sequence(element,from,to,size,target){
   const phases=sheets.get(element);
   if(!phases||!surface())return;
-  const area={kind:'sequence',element,phases,from,to,size,target};
+  const low=document.documentElement.classList.contains('lowPower');
+  const lite=low&&(player.enemies.length>=24||casts.size>=3);
+  if(target){
+   const h=globalThis.enemyPaintPoint?.(target)?.[2];
+   if(h>0)size=Math.max(h*1.85,Math.min(size,h*(lite?2.15:2.85)));
+  }
+  const area={kind:'sequence',element,phases,from,to,size,target,lite};
   enqueue(area,[],contactMs+burstMs+fadeMs);
   return {delay:contactMs,impact:!!phases.impact};
  }
@@ -823,12 +828,13 @@
   const {phases,element,from:[sx,sy],to:[x,y],size}=area;
   const [,bolt,,fragment]=lookup[element]||lookup.magic;
   if(elapsed<gatherMs){
+   if(area.lite)return;
    const t=elapsed/gatherMs;
    if(phases.cast)cell(phases.cast,t,sx,sy,size*.88,1);
    else stamp('hit-flash',sx,sy,size*(1-.8*t),size*(1-.8*t),Math.sin(Math.PI*t),t*2,0,true);
   }else if(elapsed<contactMs){
    const dx=x-sx,dy=y-sy,angle=Math.atan2(dy,dx);
-   for(let j=dense?1:4;j>=0;j--){
+   for(let j=area.lite?0:dense?1:4;j>=0;j--){
     const age=elapsed-gatherMs-j*10;
     if(age<0)continue;
     const t=age/flightMs,px=sx+t*dx,py=sy+t*dy;
@@ -841,7 +847,8 @@
    if(phases.impact)cell(phases.impact,(elapsed-contactMs)/burstMs,x,y,size,1);
   }else{
    const t=(elapsed-contactMs-burstMs)/fadeMs,alpha=(1-t)**2;
-   if(phases.residue)cell(phases.residue,t,x,y,size,alpha);
+   if(area.lite)return;
+   if(phases.residue)cell(phases.residue,t,x,Math.min(H-size*.06,y+size*.14),size,alpha);
    else for(let i=0;i<(dense?2:5);i++){
     const a=i*2.4,r=size*(.24+.29*t),d=size*(.2-.12*t);
     stamp(fragment,x+Math.cos(a)*r,y+Math.sin(a)*r+size*.14*t*t,d,d,alpha*.75,a+t,t);
@@ -927,7 +934,7 @@
  function draw(c,t){
   if(c.area.kind==='sequence'){drawSequence(c);return}
   if(c.area.kind==='chain'||c.area.kind==='pierce'){arcs(c,t);return}
-  const {area:a,dense}=c,[core,beam,slash,shard]=lookup[a.effect||a.element];
+  const {area:a,dense}=c,[core,beam,slash,shard]=lookup[a.effect]||lookup[a.element]||lookup.magic;
   const x=a.cx*W/100,y=a.cy*H/100,w=a.w*W/100,h=a.h*H/100;
   const p=out(t*2.5),fade=clamp((1-t)*2.4),alpha=fade*clamp(t*14);
   switch(a.kind){

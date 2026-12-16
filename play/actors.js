@@ -266,6 +266,10 @@ globalThis.unitIdle=(()=>{
   if(fight&&!lite){
    for(const e of s.enemies){
     if(e.hp<=0)continue;
+    const projected=globalThis.enemyPaintPoint?.(e);
+    if(projected&&(projected[0]||projected[1])){
+     const p=points[count++]??=[0,0];p[0]=projected[0];p[1]=projected[1];continue;
+    }
     const [x,y]=pos(e.d),vertical=Math.floor(e.d%1*4)%2;
     const p=points[count++]??=[0,0],offset=(e.lane||0)*Math.min(laneHeight,laneWidth*.75);
     p[0]=x*laneWidth/100+(vertical?offset:0);

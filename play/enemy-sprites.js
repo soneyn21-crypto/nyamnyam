@@ -187,7 +187,7 @@ function paintEnemyMotion(s,fraction){
   }
   // Supplied poses look left. The still normal and split illustrations look right.
   if(!(dir%2)||n.right==null)n.right=dir<2;
-  const leftFacing=n.layers||e.type==='fast'||e.type==='boss';
+  const leftFacing=art.walkLeft||n.layers||e.type==='fast'||e.type==='boss';
   const flip=leftFacing?n.right:!n.right;
   if(n.facing!==flip){art.style.scale=flip?'-1 1':'1 1';n.facing=flip}
   const delta=d-n.distance;
@@ -239,7 +239,7 @@ function crowdTile(img,side){
   thumbnails.set(img,[tile,mirror]);
  }
  const pair=thumbnails.get(img);
- let scaled=pair[side===Math.round(laneHeight*.057)?2:3];
+ let scaled=pair[side===Math.round(Math.min(laneHeight,laneWidth*.75)*.057)?2:3];
  if(!scaled||scaled[0].width!==side){
   scaled=pair.slice(0,2).map(src=>{
    const tile=document.createElement('canvas');
@@ -247,7 +247,7 @@ function crowdTile(img,side){
    tile.getContext('2d').drawImage(src,0,0,side,side);
    return tile;
   });
-  pair[side===Math.round(laneHeight*.057)?2:3]=scaled;
+  pair[side===Math.round(Math.min(laneHeight,laneWidth*.75)*.057)?2:3]=scaled;
  }
  return scaled;
 }
@@ -315,7 +315,8 @@ function batchEnemies(list){
   if(slot.time!==player.time){
    slot.from=slot.to;slot.to=e.d;slot.time=player.time;
   }
-  slot.lane=e.lane??(e.uid%3-1)*.033;
+  // 고유 번호로 3열을 유지해 앞 적이 사라져도 나머지가 차선을 바꾸지 않는다.
+  slot.lane=((e.uid>>>0)%3-1)*.044;
   slot.gait=gaitTable[e.type]?.[0]||'beast';
   slot.point.barUntil=slot.until;slot.point.lastHP=e.hp/e.max;
   slot.version=artVersion;slot.type=e.type;
@@ -337,21 +338,22 @@ function paintCrowd(fraction,now){
  for(let i=0;i<crowdSize;i++){
   const n=crowdPool[i],d=still?n.to:n.from+(n.to-n.from)*fraction;
   const dir=Math.floor(d%1*4),[x,y]=pos(d);
-  const offset=n.lane*h;
+  const offset=n.lane*Math.min(h,w*.75);
+  // 세로 전장의 좁은 길에서도 그림 크기와 차선 간격에 같은 기준을 쓴다.
   const px=Math.round(x*w/100+(dir%2?offset:0)),py=Math.round(y*h/100+(dir%2?0:offset));
-  const side=Math.round(h*(n.child?.057:.082));
+  const side=Math.round(Math.min(h,w*.75)*(n.child?.057:.082));
   // Keep damaged enemies and the leading stretch animated. Distant
   // escorts reuse a single frame and never allocate flashes or gait strips.
   const simple=compact&&d%1<.8&&!n.flash&&n.until<=player.time;
-  const wf=!simple&&n.walk&&n.walk.every(im=>im.naturalWidth)?n.walk:null;
+  const wf=n.walk&&n.walk.every(im=>im.naturalWidth)?n.walk:null;
   const frames=!wf&&!simple&&n.fast&&enemySheets.get('fast');
-  const img=wf?wf[still?0:(Math.floor(d*64)+(n.uid|0))%4]:frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
+  const img=wf?wf[still?0:(Math.floor(d*(simple?32:64))+(n.uid|0))%4]:frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
   if(!img?.naturalWidth){
    c.fillStyle='#fb9';c.fillRect(px-3,py-3,6,6);
    n.point[0]=px;n.point[1]=py;n.point[2]=side;
    n.left=px-8;n.top=py-(side>>1);continue;
   }
-  const tile=crowdTile(img,side)[(dir<2)===(n.fast&&!wf)?1:0];
+  const tile=crowdTile(img,side)[(dir<2)===!!(wf||n.fast)?1:0];
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
   const clip=!simple&&bank?.[n.gait]?.[n.uid&1];
   const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;
@@ -439,7 +441,23 @@ function paintCrowdNumbers(c,w,h){
   if(n.until<=now)continue;
   const x=Math.max(0,Math.min(w-96,(n.point?.[0]??n.x*w/100)-48));
   const anchor=n.point?.[1]??n.y*h/100;
-  const y=Math.max(0,anchor+(anchor<21*n.count+34?32:-21*n.count-12)-(295-n.until+now)*.075);
+  let y=Math.max(4,anchor+(anchor<21*n.count+34?32:-21*n.count-12)-(295-n.until+now)*.075);
+  // 앞에서 그린 숫자와 겹칠 때 화면 안의 가장 가까운 빈 줄을 찾는다.
+  const top=4,bottom=h-24*n.count-4,base=Math.min(bottom,y);
+  let free=false;
+  for(let j=0;j<=8;j++){
+   y=base+(j%2?1:-1)*Math.ceil(j/2)*30;
+   if(y<top||y>bottom)continue;
+   free=true;
+   for(const m of crowdNumbers){
+    if(m===n)break;
+    if(m.until<=now||m.rowY==null||Math.abs(x-m.rowX)>94)continue;
+    if(y<m.rowY+27*m.count&&m.rowY<y+27*n.count){free=false;break}
+   }
+   if(free)break;
+  }
+  n.rowX=x;n.rowY=free?y:null;
+  if(!free)continue;
   const scale=1+.4*Math.sin(Math.PI*Math.min(1,(295-n.until+now)/145));
   c.save();c.translate(x+48,y+12);if(n.crit)c.rotate(-.12);c.scale(scale,scale);
   c.drawImage(n.tile,-48,-12);c.restore();

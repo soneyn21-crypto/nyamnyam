@@ -51,7 +51,7 @@
   {const up=box.y-14,dn=innerHeight-(box.y+box.h)-14,lf=box.x-14,rt=innerWidth-(box.x+box.w)-14,side=Math.max(lf,rt)-8;
    if(Math.max(up,dn)<bh+8&&side>=240&&side<bw){bw=Math.floor(side);bub.style.width=bw+'px';bh=bub.offsetHeight||bh}}
   const arrow=bub.querySelector('.coachArrow');arrow.style.top='';arrow.style.left='';
-  const avoid=[box];
+  const avoid=[box];if(document.querySelector('.practiceKitchen')){const a=document.querySelector('.practiceKitchen .actions')?.getBoundingClientRect();if(a)avoid.push({x:a.x,y:a.y,w:a.width,h:a.height})}
   const cx=r.left+r.width/2,cy=r.top+r.height/2,clX=x=>Math.max(8,Math.min(innerWidth-bw-8,x)),clY=y=>Math.max(8,Math.min(innerHeight-bh-8,y));
   const cands=[
    {d:'up',x:clX(cx-bw/2),y:box.y+box.h+14,fit:innerHeight-(box.y+box.h)-14>=bh+8},

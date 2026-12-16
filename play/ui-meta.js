@@ -21,7 +21,9 @@
    nav=document.createElement('nav');nav.className='setNav';nav.setAttribute('aria-label','설정 분류');
    for(const [id,name] of GROUPS){
     const b=document.createElement('button');b.type='button';b.dataset.set=id;b.textContent=name;
-    b.onclick=()=>{const s=section(id);if(!s)return;sheet.scrollTo({top:s.offsetTop-nav.offsetHeight-head.offsetHeight-4,behavior:'smooth'});mark(id)};
+    b.onclick=()=>{const s=section(id);if(!s)return;const y=sheet.scrollTop+s.getBoundingClientRect().top-nav.getBoundingClientRect().bottom-6;
+     sheet.scrollTo({top:y,behavior:'instant'});
+     requested={id,y:sheet.scrollTop};mark(id)};
     nav.append(b);
    }
    head.after(nav);
@@ -47,15 +49,18 @@
   mark('sound');
  }
  function mark(id){for(const b of sheet.querySelectorAll('.setNav button'))b.setAttribute('aria-pressed',String(b.dataset.set===id))}
+ let requested=null;
  function track(){
+  if(requested&&Math.abs(sheet.scrollTop-requested.y)<1){mark(requested.id);return}
+  requested=null;
   const nav=sheet.querySelector('.setNav');if(!nav)return;
-  const top=sheet.scrollTop+nav.offsetTop+nav.offsetHeight+8;let cur='sound';
-  for(const s of sheet.querySelectorAll('.setGroup'))if(s.offsetTop<=top)cur=s.dataset.set;
+  const top=nav.getBoundingClientRect().bottom+10;let cur='sound';
+  for(const s of sheet.querySelectorAll('.setGroup'))if(s.getBoundingClientRect().top<=top)cur=s.dataset.set;
   if(sheet.scrollTop+sheet.clientHeight>=sheet.scrollHeight-2)cur=GROUPS.at(-1)[0];
   mark(cur);
  }
  // 소리 막대(music.js·combat-audio.js)와 '게임 방법 다시 보기'(coach.js)가 늦게 붙으므로 열 때마다 다시 정리한다.
- new MutationObserver(()=>{if(sheet.open){build();sheet.scrollTop=0}}).observe(sheet,{attributes:true,attributeFilter:['open']});
+ new MutationObserver(()=>{if(sheet.open){requested=null;build();sheet.scrollTop=0}}).observe(sheet,{attributes:true,attributeFilter:['open']});
  if(document.readyState!=='loading')build();else addEventListener('DOMContentLoaded',build);
 })();
 
