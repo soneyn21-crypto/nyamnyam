@@ -393,8 +393,6 @@ function showDamage(field,hits){
   let offset=(p?.[2]||32)*.5+10;
   const edge=p?Math.min(p[0],laneWidth-p[0]):Infinity;
   const stack=[...recent,...rows].slice(-4);
-  // 12-16: 몰려 있을 때 숫자끼리 겹치지 않게 위로 비켜 쌓기
-  if(p){const h=stack.length*20;for(let t=0;t<4;t++){const top=p[1]-offset;const hit=[...damageLabels.values()].find(n=>n.px!=null&&Math.abs(n.px-p[0])<46&&top>n.py-n.h-1&&top-h<n.py+1);if(!hit)break;offset=p[1]-(hit.py-hit.h-2)}}
   el.className='hitLoss'+(q.jokerBonus?' jokerBonus':'')+(priority(q)>=2?' emph':'');
   el.setAttribute('aria-hidden','true');el.dataset.target=id;
   el.style.cssText='animation:none;left:0;top:0;z-index:12;transform:translate(-50%,-100%);white-space:nowrap';
@@ -407,8 +405,12 @@ function showDamage(field,hits){
    offset=-(p[2]*.5+stack.length*21+15);
    el.style.translate=p[0]+'px '+(p[1]-offset)+'px';
   }
+  // 12-16: 몰려 있을 때 숫자끼리 겹치지 않게 비켜 쌓기(위 칸 공간 없으면 아래로)
+  if(p){const h=stack.reduce((a,r)=>a+(r.critical?30:21),0),down=offset<0;let crowded=false;for(let t=0;t<3;t++){const y=p[1]-offset;const hit=[...damageLabels.values()].find(n=>n.px!=null&&Math.abs(n.px-p[0])<50&&y>n.py-n.h-1&&y-h<n.py+1);if(!hit){crowded=false;break}crowded=true;if(t===2)break;offset=down?p[1]-(hit.py+h+2):p[1]-(hit.py-hit.h-2)}
+   if(crowded&&priority(q)<3){el.replaceChildren();damagePool.push(el);continue}
+   el.style.translate=p[0]+'px '+(p[1]-offset)+'px'}
   const timer=setTimeout(()=>releaseDamage(id),duration);
-  damageLabels.set(id,{el,x,y,priority:priority(q),timer,enemy:q.enemy,offset,rows:stack,at:performance.now(),px:p?p[0]:null,py:p?p[1]-offset:null,h:stack.length*20});
+  damageLabels.set(id,{el,x,y,priority:priority(q),timer,enemy:q.enemy,offset,rows:stack,at:performance.now(),px:p?p[0]:null,py:p?p[1]-offset:null,h:stack.reduce((a,r)=>a+(r.critical?30:21),0)});
   ($('enemies')||field).append(el);
   if(edge<86){
    // Keep the anchor exactly above the target and fit the widest hit to the lane.
@@ -420,11 +422,11 @@ function showDamage(field,hits){
    }
   }
   if(!stillEnemies?.matches)for(const line of el.children){
-   const crit=line.classList.contains('crit'),peak=crit?2:1.28;
+   const crit=line.classList.contains('crit'),peak=crit?1.6:1.22;
    if(crit)line.style.filter='drop-shadow(1px 1px 0 #ffda35) drop-shadow(-1px -1px 0 #ac0a13)';
    const tilt=crit?'rotate(-10deg) ':'';
    line.animate([{transform:'scale(.8)'},{offset:.16,transform:tilt+'translateY(-6px) scale('+peak+')'},
-    {offset:.62,opacity:1,transform:tilt+'translateY(-14px) scale('+(crit?1.45:1)+')'},{opacity:0,transform:'translateY(-22px)'}],{duration,fill:'forwards'});
+    {offset:.62,opacity:1,transform:tilt+'translateY(-14px) scale('+(crit?1.3:1)+')'},{opacity:0,transform:'translateY(-22px)'}],{duration,fill:'forwards'});
   }
  }
 }

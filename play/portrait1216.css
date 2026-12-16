@@ -309,4 +309,13 @@ html body #collectionLab .cardLibrary>aside>details>summary{padding-left:34px!im
 /* 영웅 정보 머리줄: 제목은 가운데 고정, 플레이어 외형은 왼쪽 작은 버튼 */
 html body #heroPanel>header>h2{flex:1 1 auto!important;order:0!important;padding-right:34px!important;padding-left:0!important;text-align:center!important;margin:0!important;white-space:nowrap!important}
 html body #heroPanel>header>button:not(:last-child){position:static!important;order:-1!important;flex:none!important;width:92px!important;height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:12px!important;border-radius:17px!important;border:2px solid #c9a15a!important;background:linear-gradient(#fffaf0,#efdcb6)!important;color:#4a2e1a!important;box-shadow:0 2px 0 #7a5a30!important;width:auto!important;min-width:0!important}
+
+@media (orientation:portrait){html body #collectionLab .collectionHead #collectionTitle{flex:1 1 0!important;font-size:clamp(16px,4.4vw,20px)!important}}
+html body #heroPanel button>strong{white-space:nowrap!important;letter-spacing:-.3px!important}
+
+@media (orientation:portrait){
+ html body #collectionLab .collectionWallet{gap:4px!important}
+ html body #collectionLab .collectionWallet .cwPill{padding:0 6px!important;font-size:13px!important;gap:3px!important}
+ html body .wrap .layout .kitchen.fixedHand{height:clamp(374px,45dvh,500px)!important}
+}
 }
