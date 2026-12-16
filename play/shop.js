@@ -606,7 +606,7 @@
     room.querySelector('.stdShowMore').onclick=()=>{if(!pending&&store.open)openDetails(item)};
   }
   function listed(item){
-    if(item.soon||item.id==='guide-diamonds'||item.id==='accessories')return false;
+    if(item.soon||item.id==='guide-diamonds'||item.id==='accessories'||item.id==='c-ssr')return false; // 12-16 대표: 레어 카드는 뽑기로만
     if((item.id==='garden'||item.id==='skin-pixel')&&!owned.has(item.id))return false; // 12-16 대표: 가치 없는 상품 판매 중지(보유자는 유지)
     if(item.id==='guide-speed'&&!billingReady()&&!speedOwned())return false;
     return priceLabel(item)!=='준비 중';
