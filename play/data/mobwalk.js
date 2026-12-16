@@ -1,1 +1,1 @@
-window.NYAM_MOB_WALK=["raccoon"];
+window.NYAM_MOB_WALK=["mouse", "pfox", "raccoon"];
