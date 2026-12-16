@@ -243,6 +243,9 @@
  }
  window.stdJokerFx=(cards,unlock)=>{
   if(skipJoker())return unlock();
+  // 12-16 대표: 연출이 깔리기 전 카드 앞면이 잠깐 보였다가 삐에로가 나오던 순서 꼬임 — 어두운 막이 다 덮을 때까지 앞면을 숨김
+  const dlg=cards[0]?.closest('#dialog');dlg?.classList.add('jokerDealing');
+  setTimeout(()=>dlg?.classList.remove('jokerDealing'),520);
   reveal(document.body,cards,cards.map(c=>Math.max(0,Number(c.dataset.jokerTier)-1)),unlock,true);
  };
  const art=(id,form)=>{try{const r=collectionLab.list.find(r=>r.id===id);return summonedArt(r,Math.max(r.highGrade||1,form||1))||''}catch{try{return foodEvolutionArt(id,1)||''}catch{return ''}}};
@@ -342,6 +345,7 @@
 .jokerFlame{position:absolute;left:0;top:0;translate:-50% -50%;width:10dvh;height:17dvh;background:radial-gradient(ellipse,#fffde2 6%,#ffb432 23%,#ff431488 44%,transparent 68%);mix-blend-mode:screen}
 .dealStage .jokerBack > .jokerFire{position:absolute;inset:-28% -8% 64%;transform-origin:bottom;filter:drop-shadow(0 0 9px #ff461b);
  background:radial-gradient(ellipse 18% 68% at 28% 67%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse 21% 76% at 72% 60%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse at 50% 55%,#ff8534,#ff421880 44%,transparent 70%)}
+#dialog.jokerDealing .options,#dialog.jokerDealing .dialogBody{visibility:hidden}
 .dealBack.jokerBack{background:repeating-linear-gradient(45deg,#ffcc6612 0 2px,transparent 2px 12px),radial-gradient(ellipse,#672339,#180f1c 80%);box-shadow:0 3px 11px #000a,inset 0 0 0 9px #24131d,inset 0 0 0 12px #b68346}
 .jokerBack::before{content:'';position:absolute;inset:30% 28%;transform:rotate(45deg) skew(12deg,12deg);background:linear-gradient(135deg,#9f5e29,#ffe6a1,#ba7435);outline:3px double #e2b570;outline-offset:7px}
 .dealBack{position:absolute;box-sizing:border-box;border-radius:9px;border:2px solid #d6b677;outline:1px solid #e9d49f88;outline-offset:-6px;
