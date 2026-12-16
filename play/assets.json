@@ -11,6 +11,12 @@
    "slice": "17%",
    "width": "10% 7%",
    "card": "art/mapskin/monte_card.webp"
+  },
+  "stall": {
+   "edge": "art/mapskin/stall_edge.webp",
+   "slice": "17%",
+   "width": "10% 7%",
+   "card": "art/mapskin/stall_card.webp"
   }
  },
  "music": {},
