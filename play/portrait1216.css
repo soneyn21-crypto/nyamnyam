@@ -129,9 +129,9 @@ html body .sysSlotName{width:auto!important;min-width:76px;white-space:nowrap}
 html body .sysPassRow{grid-template-columns:40px 1fr 1fr!important}
 html body .sysPassRow>:first-child{text-align:center;justify-self:center}
 /* 전투 대화창 제목 리본: 비율 유지(512:189), 닫기 단추는 틀 안쪽 */
-html body #overlay #dialog.r16Panel>#battleDialogTitle{background-size:100% 100%!important;width:min(calc(100% - 96px),300px)!important;height:auto!important;min-height:0!important;aspect-ratio:512/189;padding:0 14% 4%!important;box-sizing:border-box!important;font-size:clamp(16px,4.6vw,21px)!important}
-html body #overlay #dialog.r16Panel .dialogDismiss{right:-46px!important;top:42%!important;translate:0 -50%!important;width:38px!important;height:38px!important}
-@media (orientation:landscape) and (max-height:500px){html body #overlay #dialog.r16Panel>#battleDialogTitle{width:min(calc(100% - 96px),210px)!important}}
+html body #overlay #dialog.r16Panel>#battleDialogTitle{background:none!important;border-style:solid!important;border-width:0 46px!important;border-color:transparent!important;border-image:url(art/ui/kit-banner.webp) 0 150 fill / 0 46px stretch!important;width:fit-content!important;max-width:calc(100% - 92px)!important;min-width:180px;height:54px!important;min-height:0!important;aspect-ratio:auto!important;padding:0 4px 10px!important;box-sizing:border-box!important;margin:2px auto 4px!important;font-size:clamp(16px,4.6vw,21px)!important;overflow:hidden!important;text-overflow:ellipsis}
+html body #overlay #dialog.r16Panel .dialogDismiss{right:-56px!important;top:42%!important;translate:0 -50%!important;width:38px!important;height:38px!important}
+@media (orientation:landscape) and (max-height:500px){html body #overlay #dialog.r16Panel>#battleDialogTitle{height:46px!important;font-size:18px!important}}
 /* 보상 획득 연출: 크림 보상 카드(그림·이름·수량 가운데) + 금 리본 제목 */
 html body dialog.rewardShow[open] .rewardLine{display:flex!important;flex-wrap:wrap!important;gap:12px!important;justify-content:center!important;align-items:stretch!important}
 html body dialog.rewardShow .rewardTicket{width:clamp(96px,27vw,132px)!important;height:auto!important;aspect-ratio:3/4;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:10px 6px!important;border:3px solid #d9b05e!important;border-radius:18px!important;background:radial-gradient(circle at 50% 36%,#fffbe8 0 34%,#fff1cf 35%,#f3dcae 100%)!important;box-shadow:0 0 0 2px #6b3f12,0 8px 18px #0008,inset 0 2px 0 #fff!important;color:#4a2e1a!important;text-align:center!important}
@@ -164,4 +164,42 @@ html body .realmCard img,html body .journeyClearArt img,html body #realmDetail i
 html body .rewardMail>div{display:flex!important;align-items:center!important;gap:10px!important}
 html body .rewardMail>div>span{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important;font:15px/1.35 Kitchen,sans-serif!important;word-break:keep-all!important}
 html body .rewardMail>div>button{flex:none!important}
+/* 로비가 열려 있으면 뒤에 남은 전투 화면(패 뒷면 등)은 전부 숨김 */
+html body[data-lobby] .wrap,html body[data-lobby] .wrap *{visibility:hidden!important}
+/* 안내 조명: 대상이 없으면 어둡게 하지 않음 */
+html body .coachLayer.p16NoDim .coachHole{box-shadow:none!important}
+html body .coachLayer.p16NoDim.tour{background:transparent!important}
+/* 교환 선택 칸: 늘어나는 버튼 그림 대신 카드형(내용 높이에 맞춤, 글씨 가운데) */
+html body #overlay #dialog .options>button.exchangeChoice{border:2px solid #c9a15a!important;border-image:none!important;border-radius:14px!important;background:linear-gradient(#fffaf0,#f3e3c2)!important;box-shadow:0 2px 0 #8a6a3a!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;padding:8px 6px!important;height:auto!important;min-height:0!important;white-space:normal!important;text-align:center!important;overflow:hidden!important}
+html body #overlay #dialog .options>button.exchangeChoice.exchangeGuideChoice{border-color:#d07a1c!important;box-shadow:0 0 0 2px #f2b83a,0 2px 0 #8a6a3a!important}
+html body #overlay #dialog .options>button.exchangeChoice>*{max-width:100%!important;position:static!important;margin:0!important}
+html body #overlay #dialog .options>button.exchangeChoice .exHead{display:flex!important;align-items:center;justify-content:center;gap:4px;font:15px/1.1 Kitchen,sans-serif!important;white-space:nowrap}
+html body #overlay #dialog .options>button.exchangeChoice .exHead .piece{width:24px!important;height:24px!important}
+html body #overlay #dialog .options>button.exchangeChoice .exRes{display:flex!important;flex-wrap:wrap;justify-content:center;gap:3px;font-size:12px!important;line-height:1.2}
+html body #overlay #dialog .options>button.exchangeChoice .exRank{width:100%;font-size:14px!important}
+html body #overlay #dialog .options>button.exchangeChoice :is(.exGain,.exRecipe,small:last-child){font-size:12px!important;line-height:1.25!important;word-break:keep-all!important}
+html body #overlay #dialog .options:has(.exchangeChoice){align-items:stretch!important}
+/* 전투 설정 아이콘 칸: 세로에서만 아이콘 크게(가로는 원래의 작은 칸 유지) */
+@media (orientation:landscape){
+ body #dialog.battleSettingsMenu .options>button.p16Has{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-height:44px!important;gap:2px!important}
+ body #dialog.battleSettingsMenu .options>button.p16Has>.p16Ico{display:none!important}
+ html body #dialog.battleSettingsMenu .options>button{min-height:44px!important;height:auto!important;padding:3px 6px!important}
+ /* 상점·뽑기 진열은 가로에선 납작하게 */
+ html body .sysShopHero{height:120px!important}
+ html body .sysShopHero{justify-content:center!important;align-items:flex-start!important;padding:0 0 0 calc(50% - 20px)!important;gap:4px}
+ html body .sysShopHero img{width:56px!important;top:50%!important;translate:0 -50%}
+ html body .sysShopHero img:nth-child(1){left:calc(50% - 190px)!important}
+ html body .sysShopHero img:nth-child(2){left:calc(50% - 142px)!important}
+ html body .sysShopHero img:nth-child(3){left:calc(50% - 94px)!important}
+ html body .sysShopHero b{font-size:20px!important}
+ html body .sysShopGrid .sysShopTile{min-height:110px!important}
+ html body .sysShow{padding-top:18px!important;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto auto;column-gap:16px;align-items:center;text-align:left;padding:8px 14px!important}
+ html body .sysShowTitle{grid-column:2}
+ html body .sysShowFan{grid-column:1;grid-row:1/span 4;height:150px!important;margin:0!important}
+ html body .sysShowFan{width:230px}
+ html body .sysShowFan .sysCard{width:72px!important;height:calc(72px*790/490)!important;margin:0 -4px!important}
+ html body .sysShowFan .sysCard:nth-child(2){width:92px!important;height:calc(92px*790/490)!important}
+ html body .sysRarBar,html body .sysPityBar{grid-column:2}
+}
+@media (orientation:portrait){html body #overlay #dialog.r16Panel>#battleDialogTitle{border-width:0 30px!important;border-image-width:0 30px!important;max-width:calc(100% - 70px)!important;min-width:150px;font-size:clamp(13px,3.9vw,18px)!important;padding:0 2px 9px!important;letter-spacing:-.03em}}
 }

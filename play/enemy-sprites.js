@@ -159,14 +159,14 @@ function paintEnemyMotion(s,fraction){
   const d=reduced?n.to:n.from+(n.to-n.from)*n.fraction;
   const dir=Math.floor((d%1)*4);
   const [x,y]=pos(d);
-  const lateral=(e.lane||0)*laneHeight;
+  const lateral=(e.lane||0)*Math.min(laneHeight,laneWidth*.75); // 12-16 세로 화면: 짧은 변 기준(길 밖으로 퍼지지 않게)
   n.screenX=x*laneWidth/100+(dir%2?lateral:0);
   n.screenY=y*laneHeight/100+(dir%2?0:lateral);
   // Separate close neighbours visually within the same stretch of road.
   // Bounded to sparse DOM packs. Attack range and path progress stay untouched.
   if(e.lane!=null&&e.type!=='boss'){
    const vertical=dir%2,axis=vertical?'screenY':'screenX',cross=vertical?'screenX':'screenY';
-   const gap=laneHeight*.075,base=n[axis];
+   const gap=Math.min(laneHeight,laneWidth*.75)*.075,base=n[axis];
    for(const other of placed){
     if(Math.abs(n[cross]-other[cross])>gap*.72)continue;
     const d=n[axis]-other[axis];
