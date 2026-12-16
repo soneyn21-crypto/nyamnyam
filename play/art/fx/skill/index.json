@@ -22,19 +22,74 @@
     }
   },
   "available": [
-    "fire_impact"
+    "fire_cast",
+    "fire_impact",
+    "fire_projectile",
+    "fire_residue",
+    "ice_cast",
+    "ice_impact",
+    "ice_projectile",
+    "ice_residue",
+    "lightning_cast",
+    "lightning_impact"
   ],
   "elements": {
     "fire": {
+      "cast": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      },
+      "projectile": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      },
       "impact": {
         "cols": 4,
         "rows": 4,
-        "frames": 16,
-        "blend": "screen"
+        "frames": 16
+      },
+      "residue": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
       }
     },
-    "ice": {},
-    "lightning": {},
+    "ice": {
+      "cast": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      },
+      "projectile": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      },
+      "impact": {
+        "cols": 4,
+        "rows": 4,
+        "frames": 16
+      },
+      "residue": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      }
+    },
+    "lightning": {
+      "cast": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      },
+      "impact": {
+        "cols": 4,
+        "rows": 4,
+        "frames": 16
+      }
+    },
     "water": {},
     "earth": {},
     "nature": {},

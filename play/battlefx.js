@@ -729,6 +729,7 @@
 (()=>{
  const fx=globalThis.stdBattleFx;
  if(!fx)return;
+ const perfOn=(()=>{try{return localStorage.getItem('nyamnyam.play.perf1215')!=='off'}catch{return true}})(); // 12-16: 범위 이펙트 모듈에도 정의(없어서 스킬 범위 연출이 매번 오류로 멈췄음)
  const art=new Map(),casts=new Set();
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.className='skillRangeArt';canvas.setAttribute('aria-hidden','true');
