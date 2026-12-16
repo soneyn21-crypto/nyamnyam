@@ -1,1 +1,1 @@
-window.NYAM_MOB_WALK=["mouse", "n_burntoast", "n_crumb", "n_dumpling", "n_egg", "n_fly", "n_garlic", "n_moldbun", "n_onion", "n_pea", "n_radish", "n_rotapple", "n_seed", "n_shroom", "n_sourmilk", "n_sugar", "pfox", "raccoon"];
+window.NYAM_MOB_WALK=["mouse", "n_burntoast", "n_chili", "n_crumb", "n_dumpling", "n_egg", "n_fly", "n_garlic", "n_moldbun", "n_onion", "n_pea", "n_radish", "n_rat", "n_rotapple", "n_seed", "n_shroom", "n_sourmilk", "n_sugar", "pfox", "raccoon"];
