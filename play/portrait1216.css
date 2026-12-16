@@ -232,4 +232,10 @@ html.lowPower body:not([data-field-skin=garden]) .mapViewport .stageTerrain{bord
 @media (orientation:landscape){body #dialog.battleSettingsMenu .options>button .settingHint{display:none!important}body #dialog.battleSettingsMenu .options>button{border-top-width:4px!important;padding-top:0!important;padding-bottom:4px!important}}
 /* 폰 다크 모드가 게임 색을 바꾸지 않게 */
 :root,html,body{color-scheme:only light!important}
+/* 세로: 다시 돌리기·재료 교환이 화면 맨 아래(제스처 영역)에 붙지 않게 여백 */
+@media (orientation:portrait){
+ html body .wrap .layout .kitchen{padding-bottom:max(30px,calc(env(safe-area-inset-bottom) + 20px))!important}
+ html body .wrap .layout .kitchen .actions{gap:10px!important;margin-top:4px!important}
+ html body .wrap .layout .kitchen .actions>button{min-height:52px!important}
+}
 }
