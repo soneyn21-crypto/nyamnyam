@@ -3,7 +3,7 @@
  const mine=()=>document.getElementById('liveBuildMarker')?.textContent.trim();
  let busy=false;
  async function check(){
-  if(busy||document.hidden)return;busy=true;
+  if(busy||document.hidden)return;const d=document.body?.dataset||{};if((d.turn==='prep'||d.turn==='fight')&&!d.lobby)return;busy=true;
   try{
    const t=await (await fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'})).text();
    const m=t.match(/id="liveBuildMarker"[^>]*>([^<]*)</);
