@@ -393,6 +393,8 @@ function showDamage(field,hits){
   let offset=(p?.[2]||32)*.5+10;
   const edge=p?Math.min(p[0],laneWidth-p[0]):Infinity;
   const stack=[...recent,...rows].slice(-4);
+  // 12-16: 몰려 있을 때 숫자끼리 겹치지 않게 위로 비켜 쌓기
+  if(p){const h=stack.length*20;for(let t=0;t<4;t++){const top=p[1]-offset;const hit=[...damageLabels.values()].find(n=>n.px!=null&&Math.abs(n.px-p[0])<46&&top>n.py-n.h-1&&top-h<n.py+1);if(!hit)break;offset=p[1]-(hit.py-hit.h-2)}}
   el.className='hitLoss'+(q.jokerBonus?' jokerBonus':'')+(priority(q)>=2?' emph':'');
   el.setAttribute('aria-hidden','true');el.dataset.target=id;
   el.style.cssText='animation:none;left:0;top:0;z-index:12;transform:translate(-50%,-100%);white-space:nowrap';
@@ -406,7 +408,7 @@ function showDamage(field,hits){
    el.style.translate=p[0]+'px '+(p[1]-offset)+'px';
   }
   const timer=setTimeout(()=>releaseDamage(id),duration);
-  damageLabels.set(id,{el,x,y,priority:priority(q),timer,enemy:q.enemy,offset,rows:stack,at:performance.now()});
+  damageLabels.set(id,{el,x,y,priority:priority(q),timer,enemy:q.enemy,offset,rows:stack,at:performance.now(),px:p?p[0]:null,py:p?p[1]-offset:null,h:stack.length*20});
   ($('enemies')||field).append(el);
   if(edge<86){
    // Keep the anchor exactly above the target and fit the widest hit to the lane.

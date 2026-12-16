@@ -254,5 +254,11 @@ html body[data-lobby] #homeScreen #playMenu .lobNav{overflow:visible!important}h
 html body[data-lobby] #homeScreen #playMenu .lobSide>button[data-sys-lock]::before,html body[data-lobby] #homeScreen #playMenu .lobNav>button[data-sys-lock] :is(.menuArt,.lobbyActionArt,.lobbyEntryArt){opacity:.78!important}
 html body[data-lobby] #homeScreen #playMenu .lobSide>button.lobTile[data-sys-lock]{padding-top:8px!important}
 html body[data-lobby] #homeScreen #playMenu .lobSide.p16Two{grid-template-columns:repeat(2,66px)!important}
-}
 
+@media (orientation:portrait){body #dialog.battleSettingsMenu .options>button.p16Has>.p16Ico{width:36px!important;height:36px!important}
+ body #dialog.battleSettingsMenu .options>button:not(.settingDone){font-size:15px!important;gap:4px!important}}
+
+/* 영웅 등장 연출 이름 위 줄(영웅 · ★5): 세로 폭에서 오른쪽 잘림 방지 */
+html body .summonScene .scTitle small{font-size:min(3.7dvh,4.6vw)!important;letter-spacing:.1em!important;white-space:nowrap!important;text-align:center!important}
+html body .summonScene .scTitle small::before,html body .summonScene .scTitle small::after{width:min(17dvh,12vw)!important;margin:0 min(2dvh,2.4vw)!important}
+}

@@ -19,7 +19,7 @@
  const MISSIONS=[
   {id:'play',name:'전투 1판 하기',need:1,t:10},
   {id:'win',name:'전투 1판 승리하기',need:1,t:20},
-  {id:'hand',name:'풀하우스 이상 족보 3번 만들기',need:3,t:15},
+  {id:'hand',name:'풀하우스 이상 3번 만들기',need:3,t:15},
   {id:'guardian',name:'★5 이상 요리몬 1마리 만들기',need:1,m:10},
   {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:10},
   {id:'feast',name:'간식 원정 1판 하기',need:1,m:10}
