@@ -25,6 +25,7 @@
     "earth_cast",
     "earth_impact",
     "earth_projectile",
+    "earth_residue",
     "fire_cast",
     "fire_impact",
     "fire_projectile",
@@ -37,6 +38,14 @@
     "lightning_impact",
     "lightning_projectile",
     "lightning_residue",
+    "magic_cast",
+    "magic_impact",
+    "magic_projectile",
+    "magic_residue",
+    "nature_cast",
+    "nature_impact",
+    "nature_projectile",
+    "nature_residue",
     "water_cast",
     "water_impact",
     "water_projectile",
@@ -146,10 +155,57 @@
         "cols": 4,
         "rows": 4,
         "frames": 16
+      },
+      "residue": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
       }
     },
-    "nature": {},
-    "magic": {},
+    "nature": {
+      "cast": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      },
+      "projectile": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      },
+      "impact": {
+        "cols": 4,
+        "rows": 4,
+        "frames": 16
+      },
+      "residue": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      }
+    },
+    "magic": {
+      "cast": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      },
+      "projectile": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      },
+      "impact": {
+        "cols": 4,
+        "rows": 4,
+        "frames": 16
+      },
+      "residue": {
+        "cols": 4,
+        "rows": 2,
+        "frames": 8
+      }
+    },
     "holy": {}
   }
 }
