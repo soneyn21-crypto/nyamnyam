@@ -202,4 +202,8 @@ html body #overlay #dialog .options:has(.exchangeChoice){align-items:stretch!imp
  html body .sysRarBar,html body .sysPityBar{grid-column:2}
 }
 @media (orientation:portrait){html body #overlay #dialog.r16Panel>#battleDialogTitle{border-width:0 30px!important;border-image-width:0 30px!important;max-width:calc(100% - 70px)!important;min-width:150px;font-size:clamp(13px,3.9vw,18px)!important;padding:0 2px 9px!important;letter-spacing:-.03em}}
+/* 작은 카드(편성·도감·진열): 이름·등급 글씨는 읽히지 않으니 그림+별만, 별은 읽히는 크기 */
+@container (max-width:96px){.sysCard .sysName,.sysCard .sysRar{display:none!important}.sysCard .sysStars{font-size:10px!important;top:var(--ny)!important}}
+html body .heroChoose{border-style:solid!important;border-color:transparent!important;border-width:0 24px!important;border-image:url(art/ui2/btn_gold.webp) 0 128 fill / 0 24px stretch!important;background:none!important}
+@media (orientation:landscape) and (max-height:500px){html body #overlay #dialog.r16Result .dialogBody>:is(.journeyResult,.journeyClearArt,p:not(.r16Sub)){display:none!important}}
 }
