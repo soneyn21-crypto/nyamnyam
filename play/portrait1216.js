@@ -122,7 +122,7 @@
   b.style.setProperty('top',Math.round(bottom-52)+'px','important');b.style.setProperty('left',Math.round(r.right-12-b.offsetWidth)+'px','important')},150);
 
  // 12-16 대표: 교환 창 재료 아이콘이 늦게 뜸 → 아이콘 그림판을 미리 풀어 두고 화면 구석 1px에 계속 그려 두어 바로 뜨게 함
- (()=>{const urls=['pieces.webp?v=r6','ingredients-r02.webp?v=3','art/joker-frame-0.webp','art/joker-frame-1.webp','art/joker-frame-2.webp','art/joker-frame-3.webp','art/joker-frame-4.webp'];try{if(globalThis.PANTRY_ICONS)urls.push('pantry-icons.webp?v='+PANTRY_ICONS.sha256)}catch{}
+ (()=>{const urls=['pieces.webp?v=r7','ingredients-r02.webp?v=3','art/joker-frame-0.webp','art/joker-frame-1.webp','art/joker-frame-2.webp','art/joker-frame-3.webp','art/joker-frame-4.webp'];try{if(globalThis.PANTRY_ICONS)urls.push('pantry-icons.webp?v='+PANTRY_ICONS.sha256)}catch{}
   const keep=document.createElement('div');keep.id='p16Warm';keep.setAttribute('aria-hidden','true');
   keep.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.011;pointer-events:none;z-index:-1;contain:strict';
   for(const u of urls){const i=new Image();i.decoding='sync';i.src=u;i.decode?.().catch(()=>{});const d=document.createElement('i');d.style.cssText='position:absolute;inset:0;background:url('+u+') 0 0/100% 100% no-repeat';keep.append(d)}
@@ -131,4 +131,9 @@
  // 12-16 검수: 상점 무료 탭 광고·특가 버튼 — '이름 · 값'이 어중간하게 끊기지 않게 이름/값 두 줄로
  setInterval(()=>{for(const b of document.querySelectorAll('#store .adDeal,#store .adBtn')){const t=b.textContent.trim();if(b.dataset.p16s===t)continue;const i=t.lastIndexOf(' · ');if(i<0){b.dataset.p16s=t;continue}
   b.innerHTML='';const n=document.createElement('b'),v=document.createElement('small');n.textContent=t.slice(0,i);v.textContent=t.slice(i+3);b.append(n,v);b.dataset.p16s=b.textContent.trim()}},300);
+
+ // 12-16 대표: 손패 원재료는 요리몬이 아니라 슬롯 아이콘 같은 실제 재료 그림으로(기본 18종은 pieces.webp 교체, 고구마·옥수수는 art/raw)
+ (()=>{const RAW={'고구마':'sweetpotato','옥수수':'corn'};let tries=0;const t=setInterval(()=>{if(typeof ingredientArt!=='function'||typeof M==='undefined'){if(++tries>40)clearInterval(t);return}clearInterval(t);
+  const orig=ingredientArt;window.ingredientArt=ingredientArt=function(i){const n=M?.[i]?.[0];const f=n&&RAW[n];if(f)return '<span class="piece rawArt" aria-hidden="true" style="display:inline-block;background:url(art/raw/'+f+'.webp) center/contain no-repeat!important"></span>';return orig(i)};
+  try{render()}catch{}},250)})();
 })();
