@@ -274,8 +274,8 @@ html body #overlay #dialog .options:has(.exchangeChoice){align-items:stretch!imp
  html body .sysShowTitle{grid-column:2}
  html body .sysShowFan{grid-column:1;grid-row:1/span 4;height:150px!important;margin:0!important}
  html body .sysShowFan{width:230px}
- html body .sysShowFan .sysCard{width:72px!important;height:calc(72px*790/490)!important;margin:0 -4px!important}
- html body .sysShowFan .sysCard:nth-child(2){width:92px!important;height:calc(92px*790/490)!important}
+ html body .sysShowFan .sysCard{width:72px!important;height:auto!important;margin:0 -4px!important}
+ html body .sysShowFan .sysCard:nth-child(2){width:87px!important}
  html body .sysRarBar,html body .sysPityBar{grid-column:2}
 }
 @media (orientation:portrait){html body #overlay #dialog.r16Panel>#battleDialogTitle{border-width:0 30px!important;border-image-width:0 30px!important;max-width:calc(100% - 70px)!important;min-width:150px;font-size:clamp(13px,3.9vw,18px)!important;padding:0 2px 9px!important;letter-spacing:-.03em}}
@@ -835,4 +835,14 @@ html body #dialog.jokerchoice>.jokerUtilitiesR07{position:absolute!important}
 @layer ui16{
 /* 12-16 23:00 대표: 대형 웨이브 알림 — 전장 정가운데 */
 html body #field #battleMoment#battleMoment{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;translate:-50% -50%!important;transform:none!important;margin:0!important}
+}
+
+@layer ui16 {
+ /* 뽑기 이력이 있으면 버튼 줄의 하단 보정 여백을 카드에 넘기지 않는다. */
+ html body #sysHub .sysPullRow:has(+ .sysLog){margin-bottom:6px!important}
+ /* 카드 왕관·이름 띠 사이의 그림 칸은 등급별로 높이가 다르다. */
+ html body #sysHub :is(.sysShowFan,.sysLog) .sysCard[data-rar=SSR] .sysArt{top:20%!important;height:41%!important}
+ html body #sysHub :is(.sysShowFan,.sysLog) .sysCard[data-rar=UR] .sysArt{top:25%!important;height:37%!important}
+ html body #sysHub :is(.sysShowFan,.sysLog) .sysStars{font-size:min(12px,10.5cqw)!important;white-space:nowrap}
+ html body #sysHub .sysLog .sysCard:is([data-tier=low],[data-tier=mid]) .sysStars{font-size:10px!important}
 }
