@@ -832,3 +832,7 @@ html body #dialog.jokerchoice>.jokerUtilitiesR07{position:absolute!important}
 @layer ui16{html body #overlay #dialog.jokerchoice.jokerchoice{background:radial-gradient(60% 55% at 50% 45%,#3a1d5c 0%,#1d0f33 45%,#0a0614 100%) padding-box!important;background-color:#0a0614!important;box-shadow:0 0 0 2px #000,0 10px 40px #000c,inset 0 0 60px #6a2bb055!important}}
 @layer ui16{@media (max-width:760px){html body #overlay #dialog.jokerchoice>.jokerUtilitiesR07{left:16px!important;right:16px!important;top:14px!important;justify-content:space-between!important;pointer-events:none!important}html body #overlay #dialog.jokerchoice>.jokerUtilitiesR07>button{pointer-events:auto!important;font-size:11px!important;min-height:28px!important;height:28px!important;padding:0 8px!important;white-space:nowrap!important}}}
 @layer ui16{@media (max-width:760px){html body #overlay #dialog.jokerchoice.jokerchoice>.jokerUtilitiesR07{width:calc(100% - 32px)!important;max-width:none!important;margin:0!important;transform:none!important;translate:none!important}}}
+@layer ui16{
+/* 12-16 23:00 대표: 대형 웨이브 알림 — 전장 정가운데 */
+html body #field #battleMoment#battleMoment{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;translate:-50% -50%!important;transform:none!important;margin:0!important}
+}
