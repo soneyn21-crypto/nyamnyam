@@ -48,7 +48,7 @@
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:kitIcon('chest'),detail:'골드 20,000을 바로 받아요.',hot:true},
    {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:150,name:'뽑기 토큰 30개',art:kitIcon('ticket'),detail:'요리몬 뽑기 토큰 30개. 당근 기사단 6회 뽑기를 바로 할 수 있어요.'},
    {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('UR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(cardUnitName(r.id)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('ur-ticket'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +35%)으로 올려 줘요.'},
-   {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:120,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3.',hot:true},
+   {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:60,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3.',hot:true},
    {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(20);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 뽑기 토큰 20 + 비상 냄비 2.'}
   ];
   if(inv)items.push(...STACK);
@@ -606,7 +606,8 @@
     room.querySelector('.stdShowMore').onclick=()=>{if(!pending&&store.open)openDetails(item)};
   }
   function listed(item){
-    if(item.soon||item.id==='guide-diamonds')return false;
+    if(item.soon||item.id==='guide-diamonds'||item.id==='accessories')return false;
+    if((item.id==='garden'||item.id==='skin-pixel')&&!owned.has(item.id))return false; // 12-16 대표: 가치 없는 상품 판매 중지(보유자는 유지)
     if(item.id==='guide-speed'&&!billingReady()&&!speedOwned())return false;
     return priceLabel(item)!=='준비 중';
   }
