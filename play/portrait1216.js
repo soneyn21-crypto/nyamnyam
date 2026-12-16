@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1217v';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1217x';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -21,4 +21,25 @@
  setInterval(()=>{const L=document.querySelector('.coachLayer');if(!L)return;const h=L.querySelector('.coachHole'),b=L.querySelector('.coachBubble');if(!h)return;
   const r=h.getBoundingClientRect(),br=b&&b.getBoundingClientRect();const lost=L.hidden||r.width<6||r.height<6||!br||br.width<4||(typeof tutorialActive!=='undefined'&&!tutorialActive&&!L.classList.contains('tour'));
   L.classList.toggle('p16NoDim',!!lost)},400);
+ // 세로 로비 왼쪽 메뉴 줄이 아래 '이어하기'·스테이지 칸을 덮지 않게: 남는 높이에 맞춰 1줄 → 2줄 → 축소
+ let railKey='';
+ function fitRail(){
+  const side=document.querySelector('#playMenu .lobSide'),main=document.querySelector('#playMenu .lobMain');
+  if(!side||!main||!document.body.dataset.lobby)return;
+  let key='';
+  if(innerHeight>innerWidth){
+   const n=[...side.children].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none').length;
+   const sr=side.getBoundingClientRect();let limit=innerHeight;
+   for(const c of main.children){if(c.hidden)continue;const r=c.getBoundingClientRect();if(r.height<4||r.width<4)continue;if(r.left<sr.left+150)limit=Math.min(limit,r.top)}
+   const avail=limit-12-sr.top,H=70,G=10,need=k=>k*H+(k-1)*G;
+   let cols=1,z=1;
+   if(need(n)>avail){const z1=avail/need(n);if(z1>=.86)z=z1;else{cols=2;z=Math.min(1,avail/need(Math.ceil(n/2)))}}
+   z=Math.max(.6,Math.floor(z*100)/100);key=cols+'|'+z;
+  }
+  if(key===railKey)return;railKey=key;
+  if(!key){side.style.removeProperty('zoom');side.classList.remove('p16Two');return}
+  const [c,z]=key.split('|');side.classList.toggle('p16Two',c==='2');
+  if(+z<1)side.style.setProperty('zoom',z);else side.style.removeProperty('zoom');
+ }
+ setInterval(fitRail,400);addEventListener('resize',()=>{railKey='?';fitRail()});
 })();
