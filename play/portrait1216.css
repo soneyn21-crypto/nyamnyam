@@ -318,4 +318,11 @@ html body #heroPanel button>strong{white-space:nowrap!important;letter-spacing:-
  html body #collectionLab .collectionWallet .cwPill{padding:0 6px!important;font-size:13px!important;gap:3px!important}
  html body .wrap .layout .kitchen.fixedHand{height:clamp(374px,45dvh,500px)!important}
 }
+
+/* 첫 판 연습 주방(세로): 아래 다시 돌리기·교환 줄이 화면 밖으로 잘리던 것 — 내용 높이만큼 쓰고 전장이 줄어듦 */
+@media (orientation:portrait){html body .wrap .layout .kitchen.practiceKitchen{max-height:none!important;height:auto!important;overflow:visible!important}
+ html body .wrap .layout .kitchen.practiceKitchen #drawPanel{height:clamp(68px,12dvh,104px)!important}}
+
+html body .wrap .layout .kitchen.practiceKitchen .handLabel{display:none!important}
+html body .wrap .layout .kitchen.practiceKitchen #summary::before{content:none!important;display:none!important}
 }
