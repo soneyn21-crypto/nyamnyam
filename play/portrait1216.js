@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218p';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218s';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -126,4 +126,8 @@
   keep.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.011;pointer-events:none;z-index:-1;contain:strict';
   for(const u of urls){const i=new Image();i.decoding='sync';i.src=u;i.decode?.().catch(()=>{});const d=document.createElement('i');d.style.cssText='position:absolute;inset:0;background:url('+u+') 0 0/100% 100% no-repeat';keep.append(d)}
   (document.body?Promise.resolve():new Promise(r=>addEventListener('DOMContentLoaded',r))).then(()=>document.body.append(keep))})();
+
+ // 12-16 검수: 상점 무료 탭 광고·특가 버튼 — '이름 · 값'이 어중간하게 끊기지 않게 이름/값 두 줄로
+ setInterval(()=>{for(const b of document.querySelectorAll('#store .adDeal,#store .adBtn')){const t=b.textContent.trim();if(b.dataset.p16s===t)continue;const i=t.lastIndexOf(' · ');if(i<0){b.dataset.p16s=t;continue}
+  b.innerHTML='';const n=document.createElement('b'),v=document.createElement('small');n.textContent=t.slice(0,i);v.textContent=t.slice(i+3);b.append(n,v);b.dataset.p16s=b.textContent.trim()}},300);
 })();
