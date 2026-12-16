@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218z';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1219c';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -115,10 +115,15 @@
  // 12-16 대표: '바로 전투'가 작은 띠로 숨어 있어 안 보임 → 전장 오른쪽 아래에 큼직한 버튼으로 띄움(준비 단계에만)
  setInterval(()=>{const b=document.getElementById('turnStart'),f=document.getElementById('field');if(!b||!f)return;
   const vis=!b.hidden&&!b.disabled&&!b.closest('.handLocked')&&document.getElementById('overlay')?.hidden!==false&&b.closest('.turnBar')&&!b.closest('.turnBar').hidden&&document.body.dataset.turn==='prep';
-  b.classList.toggle('p16Float',!!vis);if(!vis){if(b.style.top){b.style.removeProperty('top');b.style.removeProperty('left')}return}
-  const r=f.getBoundingClientRect(),hint=f.querySelector('.fieldHint,.hint,[class*=Hint]');let bottom=r.bottom-10;
-  const hb=[...f.parentElement.querySelectorAll('*')].find(e=>e.offsetParent&&/소환을 눌러|족보를 확인/.test(e.textContent)&&e.children.length<3);
-  if(hb){const q=hb.getBoundingClientRect();if(q.top>r.top+r.height*.6)bottom=Math.min(bottom,q.top-8)}
+  b.classList.toggle('p16Float',!!vis);document.body.classList.toggle('p16HasStart',!!vis);if(!vis){b.classList.remove('p16Gap');if(b.style.top){for(const k of ['top','left','width','height','min-height'])b.style.removeProperty(k)}return}
+  // 12-16 대표: '추천 교환'과 '소환' 사이 빈 칸에 자연스럽게 넣음(빈 칸이 모자라면 전장 오른쪽 아래)
+  const act=document.getElementById('pokerChaseActions'),cook=document.getElementById('cook');
+  const a=act&&act.offsetParent?act.getBoundingClientRect():null,c=cook&&cook.offsetParent?cook.getBoundingClientRect():null;
+  if(a&&c&&c.top-a.bottom>=38){const h=Math.min(46,c.top-a.bottom-10);b.classList.add('p16Gap');
+   b.style.setProperty('top',Math.round(a.bottom+(c.top-a.bottom-h)/2)+'px','important');b.style.setProperty('left',Math.round(c.left)+'px','important');
+   b.style.setProperty('width',Math.round(c.width)+'px','important');b.style.setProperty('height',Math.round(h)+'px','important');b.style.setProperty('min-height',Math.round(h)+'px','important');return}
+  b.classList.remove('p16Gap');b.style.removeProperty('width');b.style.removeProperty('height');b.style.removeProperty('min-height');
+  const r=f.getBoundingClientRect();let bottom=r.bottom-10;
   b.style.setProperty('top',Math.round(bottom-52)+'px','important');b.style.setProperty('left',Math.round(r.right-12-b.offsetWidth)+'px','important')},150);
 
  // 12-16 대표: 교환 창 재료 아이콘이 늦게 뜸 → 아이콘 그림판을 미리 풀어 두고 화면 구석 1px에 계속 그려 두어 바로 뜨게 함

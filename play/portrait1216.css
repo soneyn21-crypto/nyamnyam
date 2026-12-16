@@ -408,4 +408,10 @@ html body dialog.rewardShow .rewardTicket>.rewardArt{width:72%!important;height:
 html body dialog.rewardShow .rewardTicket>.rewardArt>*{max-width:100%!important;max-height:100%!important;width:100%!important;height:100%!important;object-fit:contain!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;position:static!important;transform:none!important;margin:0!important;font-size:inherit!important}
 html body dialog.rewardShow .rewardTicket .rwName{white-space:normal!important;text-align:center!important;word-break:keep-all!important;line-height:1.15!important;min-height:2.3em!important;display:flex!important;align-items:center!important;justify-content:center!important}
 
+
+html body #turnStart.p16Float.p16Gap{border-radius:14px!important;padding:0 16px!important;font-size:18px!important;animation:none!important;box-shadow:0 0 0 2px #4a1208,0 3px 8px rgb(0 0 0/.4)!important}
+body[data-tool-skin] #cook{position:relative!important}
+body[data-tool-skin] #cook::before{position:absolute!important;left:10px!important;top:8px!important;width:30px!important;height:30px!important;margin:0!important;opacity:.95}
+
+body.p16HasStart .kitchen.fixedHand #cook{margin-top:16px!important;height:calc(100% - 16px)!important;min-height:0!important;box-sizing:border-box!important;align-self:end!important}
 }

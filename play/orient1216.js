@@ -1,9 +1,9 @@
-// 12-16 대표 결정: 전투는 가로 전용. 메뉴(로비·상점·도감 등)는 세로도 그대로 씀.
+// 12-16 대표 결정: 게임 전체 가로 전용(전투·로비·상점 모두). 세로로 들면 돌려 달라는 화면.
 // 전투 중 세로로 들면 '가로로 돌려 주세요' 화면을 덮고 전투를 잠깐 멈춤 → 가로로 돌리면 이어서 진행.
 (()=>{
  'use strict';
  const box=document.createElement('div');box.id='p16Rotate';box.hidden=true;box.setAttribute('role','alert');
- box.innerHTML='<div class="p16RotPhone"><i></i></div><b>가로로 돌려 주세요</b><small>전투는 가로 화면에서 진행돼요</small>';
+ box.innerHTML='<div class="p16RotPhone"><i></i></div><b>가로로 돌려 주세요</b><small>냠냠디펜스는 가로 화면 전용이에요</small>';
  const st=document.createElement('style');st.textContent=`
 #p16Rotate{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
  background:radial-gradient(ellipse at 50% 40%,#3a2416,#160c07 75%);color:#ffe9b8;font-family:Kitchen,sans-serif;text-align:center;touch-action:none}
@@ -21,11 +21,11 @@ html.lowPower .p16RotPhone{animation:none;transform:rotate(-90deg)}`;
  const portrait=()=>innerHeight>innerWidth*1.05;
  function sync(){
   mount();
-  const need=battle()&&portrait();
+  const need=portrait()&&!document.getElementById('boot')&&!(navigator.webdriver&&!/[?&]rot=1/.test(location.search));
   if(need&&box.hidden){
    box.hidden=false;
    try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch{}
-   try{if(typeof paused!=='undefined'&&!paused){paused=true;pausedByUs=true;syncBattleSleep()}}catch{}
+   try{if(battle()&&typeof paused!=='undefined'&&!paused){paused=true;pausedByUs=true;syncBattleSleep()}}catch{}
   }else if(!need&&!box.hidden){
    box.hidden=true;
    try{if(pausedByUs){pausedByUs=false;paused=false;syncBattleSleep()}}catch{}

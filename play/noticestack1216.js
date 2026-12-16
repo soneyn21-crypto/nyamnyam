@@ -1,0 +1,36 @@
+// 12-16 대표 '알림이 알림을 가림 — 겹치는 거 아예 없게': 화면 위 알림(토스트·주문 띠·발견 알림·전투 띠)을
+// 위에서부터 차례로 쌓아, 겹치면 아래로 내려 놓음. 오래된 토스트는 최대 3개까지만 남김.
+(()=>{
+ 'use strict';
+ const TOAST='.stdToast,.ui-toast';
+ const FIELD='#prepOrder,.orderBadge,.discoveryNotice,#battleMoment:not([hidden]),.fightBanner,.fsBanner';
+ const GAP=6;
+ const shown=el=>{if(!el.isConnected||el.hidden)return null;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return null;const s=getComputedStyle(el);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<.05)return null;return r};
+ const overlap=(a,b)=>a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2;
+ function layout(){
+  // 1) 토스트: 최신 3개만, 위에서부터 줄 세움
+  const toasts=[...document.querySelectorAll(TOAST)];
+  while(toasts.length>3)toasts.shift().remove();
+  // 2) 화면 고정 알림(전장 띠 등)이 차지한 자리
+  const fixed=[];
+  for(const el of document.querySelectorAll(FIELD)){el.style.removeProperty('margin-top');const r=shown(el);if(r)fixed.push({el,r})}
+  // 전장 알림끼리 겹치면 나중 것을 아래로
+  fixed.sort((a,b)=>a.r.top-b.r.top);
+  for(let i=1;i<fixed.length;i++){const cur=fixed[i];let dy=0;
+   for(let j=0;j<i;j++){const p=fixed[j];const moved={left:cur.r.left,right:cur.r.right,top:cur.r.top+dy,bottom:cur.r.bottom+dy};
+    if(overlap(moved,p.r))dy=p.r.bottom+GAP-cur.r.top}
+   if(dy>0){cur.el.style.setProperty('margin-top',Math.round(dy)+'px','important');cur.r={left:cur.r.left,right:cur.r.right,top:cur.r.top+dy,bottom:cur.r.bottom+dy}}
+   else cur.el.style.removeProperty('margin-top')}
+  if(fixed[0])fixed[0].el.style.removeProperty('margin-top');
+  // 3) 토스트를 다른 알림과 서로 안 겹치게 아래로 쌓기
+  let taken=fixed.map(f=>f.r);
+  for(const t of toasts){t.style.removeProperty('margin-top');const r=shown(t);if(!r)continue;let dy=0,again=true,n=0;
+   while(again&&n++<8){again=false;const m={left:r.left,right:r.right,top:r.top+dy,bottom:r.bottom+dy};for(const o of taken)if(overlap(m,o)){dy=o.bottom+GAP-r.top;again=true;break}}
+   if(dy>0)t.style.setProperty('margin-top',Math.round(dy)+'px','important');
+   taken.push({left:r.left,right:r.right,top:r.top+dy,bottom:r.bottom+dy})}
+ }
+ let q=0;const kick=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;try{layout()}catch{}})};
+ new MutationObserver(ms=>{for(const m of ms){for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches?.(TOAST)||n.matches?.(FIELD)||n.querySelector?.(TOAST))){kick();return}
+}}).observe(document.body,{childList:true,subtree:true});
+ setInterval(()=>{if(document.querySelectorAll(TOAST).length||document.querySelectorAll(FIELD).length>1)kick()},400);
+})();
