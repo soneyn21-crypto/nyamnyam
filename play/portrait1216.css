@@ -373,4 +373,13 @@ html body #overlay #dialog.r16Panel>#battleDialogTitle{white-space:nowrap!import
 html body #dialog .p16ExRec{position:sticky!important;bottom:6px!important;z-index:5!important;display:flex!important;align-items:center!important;justify-content:center!important;width:calc(100% - 12px)!important;margin:10px auto 4px!important;min-height:56px!important;padding:0 16px!important;border-radius:16px!important;border:2px solid #9a5b1a!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:18px/1.1 var(--ui-font,inherit)!important;box-shadow:0 3px 0 #7a4a1a,0 6px 14px rgb(0 0 0/.35)!important;white-space:nowrap!important;flex:none!important;grid-column:1/-1!important}
 html body #dialog .p16ExRec span{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 html body #dialog:not(:has(.exchangeChoice)) .p16ExRec{display:none!important}
+
+/* 바로 전투: 전장 위 큰 버튼 */
+html body #turnStart.p16Float{position:fixed!important;z-index:40!important;width:auto!important;height:52px!important;min-height:52px!important;padding:0 18px 0 14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;border-radius:26px!important;border:2px solid #ffe08a!important;background:linear-gradient(#e2513a,#a8261b)!important;color:#fff!important;font:19px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;box-shadow:0 0 0 2px #4a1208,0 5px 12px rgb(0 0 0/.45)!important;animation:p16Pulse 1.6s ease-in-out infinite!important;visibility:visible!important;opacity:1!important}
+html body #turnStart.p16Float::before{content:''!important;width:26px!important;height:26px!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;display:block!important;flex:none!important}
+html body #turnStart.p16Float::after{content:none!important}
+@keyframes p16Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+html.lowPower body #turnStart.p16Float{animation:none!important}
+/* 슬롯이 촤르륵 도는 동안엔 다른 버튼처럼 잠깐 숨김 */
+html body:has(.kitchen .rollWindow) #turnStart{visibility:hidden!important;pointer-events:none!important}
 }
