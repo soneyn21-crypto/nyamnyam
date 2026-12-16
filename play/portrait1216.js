@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1217z';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218a';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -42,4 +42,8 @@
   if(+z<1)side.style.setProperty('zoom',z);else side.style.removeProperty('zoom');
  }
  setInterval(fitRail,400);addEventListener('resize',()=>{railKey='?';fitRail()});
+ // 모험 수첩 탭 줄: 고른 탭이 화면 밖이면 보이게 굴려 줌
+ let lastTab=null;
+ setInterval(()=>{const n=document.querySelector('.sysTabs');if(!n||!n.offsetParent)return;const on=n.querySelector('.sysTab.on');if(!on||on===lastTab)return;lastTab=on;
+  const l=on.offsetLeft-n.offsetLeft,r=l+on.offsetWidth;if(l<n.scrollLeft+8||r>n.scrollLeft+n.clientWidth-8)n.scrollTo({left:Math.max(0,l-(n.clientWidth-on.offsetWidth)/2),behavior:'smooth'})},300);
 })();

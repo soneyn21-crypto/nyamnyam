@@ -316,15 +316,16 @@
   const top=h('div','sysPassTop','<b>시즌 '+st.pass.season+' 패스 · '+lv+'/'+S.PASS_LV+'</b><i class="sysBar"><i style="width:'+Math.round((st.pass.xp%S.PASS_XP)/S.PASS_XP*100)+'%"></i></i>');
   if(!st.pass.premium){const b=h('button','sysBtn primary','유료 줄 열기');b.type='button';b.onclick=()=>fakePay('시즌 패스','₩9,900',()=>{S.fakeBuy('pass');toast('유료 줄이 열렸어요');open('pass')});top.append(b)}
   body.append(top);
-  const g=h('div','sysPass');
+  const g=h('div','sysPass');g.append(h('div','sysPassRow sysPassHead','<b>단계</b><span>무료</span><span>유료</span>'));
   for(const r of S.passRows()){
    const row=h('div','sysPassRow');row.classList.toggle('open',r.open);
-   const cell=(line,rew,got,can)=>{const b=h('button','sysPassCell '+line,rewardText(rew)+(got?' ✓':''));b.type='button';b.disabled=!can||got;b.onclick=()=>{if(S.claimPass(r.lv,line)){toast('받았어요');open('pass')}};return b};
+   const cell=(line,rew,got,can)=>{const b=h('button','sysPassCell '+line+(got?' got':''),rewardHtml(rew)+(got?'<em class="sysPassGot">받음</em>':''));b.type='button';b.disabled=!can||got;b.onclick=()=>{if(S.claimPass(r.lv,line)){toast('받았어요');open('pass')}};return b};
    row.append(h('b','',String(r.lv)),cell('free',r.free,r.gotFree,r.open),cell('paid',r.paid,r.gotPaid,r.open&&st.pass.premium));
    g.append(row);
   }
   body.append(g);
  }
+ const rewardHtml=r=>[r.tickets&&['art/ui/icon-ticket.webp','뽑기권 '+r.tickets],r.gold&&['art/ui/icon-coin.webp','골드 '+fmt(r.gold)],r.eventTickets&&['art/ui/icon-medal-gold.webp','픽업권 '+r.eventTickets]].filter(Boolean).map(([i,t])=>'<span class="sysPassRw"><img src="'+i+'" alt="">'+t+'</span>').join('');
  const rewardText=r=>[r.tickets&&'뽑기권 '+r.tickets,r.gold&&'골드 '+fmt(r.gold),r.eventTickets&&'픽업권 '+r.eventTickets].filter(Boolean).join(' · ');
 
  // ── 이벤트: 4총사 주간 픽업 ───────────────────────────────

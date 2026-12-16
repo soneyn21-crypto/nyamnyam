@@ -261,4 +261,52 @@ html body[data-lobby] #homeScreen #playMenu .lobSide.p16Two{grid-template-column
 /* 영웅 등장 연출 이름 위 줄(영웅 · ★5): 세로 폭에서 오른쪽 잘림 방지 */
 html body .summonScene .scTitle small{font-size:min(3.7dvh,4.6vw)!important;letter-spacing:.1em!important;white-space:nowrap!important;text-align:center!important}
 html body .summonScene .scTitle small::before,html body .summonScene .scTitle small::after{width:min(17dvh,12vw)!important;margin:0 min(2dvh,2.4vw)!important}
+
+/* 12-16 검수: 세로에서 사라졌던 시트 제목(요리몬·보상 우편함) 복구, 버튼 1개뿐인 탭줄은 숨김 */
+@media (orientation:portrait){
+ html body #collectionLab .collectionHead #collectionTitle{display:block!important;flex:1 1 auto!important;min-width:0!important;font-size:20px!important;line-height:36px!important;text-align:left!important;padding-left:6px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+}
+html body #collectionLab .labNav:has(>button:only-child){display:none!important}
+
+html body .rewardMail>div>span>b{display:block!important;font:16px/1.25 Kitchen,sans-serif!important;color:#4a2508!important}
+html body .rewardMail>div>span>small{display:block!important;margin-top:3px!important;font:13px/1.35 Kitchen,sans-serif!important;color:#6b4a30!important;word-break:keep-all!important}
+html body #collectionLab .cardLibrary>aside>details>summary{justify-content:center!important;text-align:center!important;list-style:none!important}
+html body #collectionLab .cardLibrary>aside>details>summary::-webkit-details-marker{display:none!important}
+html body #collectionLab .cardLibrary>aside>details>summary::marker{content:''!important}
+
+html body #collectionLab .cardLibrary>aside>details>summary{position:relative!important}
+html body #collectionLab .cardLibrary>aside>details>summary::before{position:absolute!important;left:16px!important;top:50%!important;translate:0 -50%!important;margin:0!important}
+
+/* 시즌 패스 줄: 흐릿하게 사라지던 칸을 읽히게, 보상 아이콘+글씨, 무료/유료 머리줄 */
+html body .sysPassRow{opacity:1!important}
+html body .sysPassHead{position:sticky!important;top:0!important;z-index:2!important;background:#f3e8d5!important;padding:4px 0!important}
+html body .sysPassHead>*{text-align:center!important;font:13px/1 var(--ui-font,inherit)!important;color:#7a5a30!important}
+html body .sysPassRow>b{text-align:center!important;font:15px/1 var(--ui-font,inherit)!important;color:#5a3a20!important}
+html body .sysPassCell{opacity:1!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:2px 8px!important;min-height:44px!important;padding:4px 6px!important;font:13px/1.2 var(--ui-font,inherit)!important;color:#49372d!important}
+html body .sysPassRow:not(.open) .sysPassCell{background:#efe4cf!important;border-style:dashed!important;color:#7d6650!important}
+html body .sysPassRow:not(.open) .sysPassCell img{filter:saturate(.7)!important;opacity:.85!important}
+html body .sysPassRow.open .sysPassCell:not(:disabled){background:linear-gradient(#fff6d6,#ffe39a)!important;border-color:#c98a2a!important;box-shadow:0 0 0 2px #ffd56a66!important}
+html body .sysPassCell.got{background:#e3efe1!important;border-color:#7fae84!important}
+html body .sysPassRw{display:inline-flex!important;align-items:center!important;gap:4px!important;white-space:nowrap!important}
+html body .sysPassRw img{width:22px!important;height:22px!important;object-fit:contain!important}
+html body .sysPassGot{font-style:normal!important;font-size:12px!important;color:#2f6b3e!important;padding:1px 6px!important;border-radius:8px!important;background:#fff!important}
+html body .sysPassCell.paid{background:#f3e8ff!important;border-color:#a27bd0!important}
+html body .sysPassRow:not(.open) .sysPassCell.paid{background:#ece3f3!important}
+
+@media (orientation:portrait){html body .sysTabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)!important;mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)!important;padding-right:30px!important;scroll-padding-inline:12px!important}}
+
+@media (orientation:landscape) and (max-height:500px){
+ html body #overlay #dialog.r16Result .r16Ribbon{width:min(100%,250px)!important}
+ html body #overlay #dialog.r16Result .r16Gains span{min-width:64px!important;padding:2px 6px 3px!important}
+ html body #overlay #dialog.r16Result .r16Gains img{width:26px!important;height:26px!important}
+}
+
+html body #collectionLab .cardTiles:has(>.stdEmpty:only-child){grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:220px!important}
+html body #collectionLab .cardTiles>.stdEmpty:only-child{width:min(360px,92%)!important;margin:auto!important}
+
+html body #collectionLab .cardLibrary>aside>details>summary{padding-left:34px!important;padding-right:34px!important}
+
+/* 영웅 정보 머리줄: 제목은 가운데 고정, 플레이어 외형은 왼쪽 작은 버튼 */
+html body #heroPanel>header>h2{flex:1 1 auto!important;order:0!important;padding-right:34px!important;padding-left:0!important;text-align:center!important;margin:0!important;white-space:nowrap!important}
+html body #heroPanel>header>button:not(:last-child){position:static!important;order:-1!important;flex:none!important;width:92px!important;height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:12px!important;border-radius:17px!important;border:2px solid #c9a15a!important;background:linear-gradient(#fffaf0,#efdcb6)!important;color:#4a2e1a!important;box-shadow:0 2px 0 #7a5a30!important;width:auto!important;min-width:0!important}
 }
