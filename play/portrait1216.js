@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218m';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1218n';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -102,9 +102,9 @@
   if(q&&q.dataset.label===label&&q._t===rec)return;
   if(!q){q=document.createElement('button');q.type='button';q.className='p16ExRec';d.append(q)}
   q.dataset.label=label;q._t=rec;q.innerHTML='<span></span>';q.firstChild.textContent=label;
-  q.onclick=e=>{e.stopPropagation();rec.click()};
+  q.onclick=e=>{e.stopPropagation();const live=d.querySelector('button.exchangeChoice.exchangeGuideChoice:not(:disabled)')||d.querySelector('button.exchangeChoice:not(:disabled)');(live||rec).click()};
   const sp=q.firstChild;sp.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(sp).fontSize),n=0;while(sp.scrollWidth>sp.clientWidth+1&&f>13&&n++<8){f-=1;sp.style.setProperty('font-size',f+'px','important')}
- },250);
+ },100);
  // 리본 제목이 길면 글자를 조금씩 줄여 리본 안에 맞춤
  setInterval(()=>{const t=document.getElementById('battleDialogTitle');if(!t||!t.offsetParent)return;
   if(t.dataset.p16fit!==t.textContent){t.style.removeProperty('font-size');t.dataset.p16fit=t.textContent}
@@ -113,10 +113,17 @@
  },200);
  // 12-16 대표: '바로 전투'가 작은 띠로 숨어 있어 안 보임 → 전장 오른쪽 아래에 큼직한 버튼으로 띄움(준비 단계에만)
  setInterval(()=>{const b=document.getElementById('turnStart'),f=document.getElementById('field');if(!b||!f)return;
-  const vis=!b.hidden&&!b.disabled&&b.closest('.turnBar')&&!b.closest('.turnBar').hidden&&document.body.dataset.turn==='prep';
-  b.classList.toggle('p16Float',!!vis);if(!vis)return;
+  const vis=!b.hidden&&!b.disabled&&!b.closest('.handLocked')&&b.closest('.turnBar')&&!b.closest('.turnBar').hidden&&document.body.dataset.turn==='prep';
+  b.classList.toggle('p16Float',!!vis);if(!vis){if(b.style.top){b.style.removeProperty('top');b.style.removeProperty('left')}return}
   const r=f.getBoundingClientRect(),hint=f.querySelector('.fieldHint,.hint,[class*=Hint]');let bottom=r.bottom-10;
   const hb=[...f.parentElement.querySelectorAll('*')].find(e=>e.offsetParent&&/소환을 눌러|족보를 확인/.test(e.textContent)&&e.children.length<3);
   if(hb){const q=hb.getBoundingClientRect();if(q.top>r.top+r.height*.6)bottom=Math.min(bottom,q.top-8)}
   b.style.setProperty('top',Math.round(bottom-52)+'px','important');b.style.setProperty('left',Math.round(r.right-12-b.offsetWidth)+'px','important')},150);
+
+ // 12-16 대표: 교환 창 재료 아이콘이 늦게 뜸 → 아이콘 그림판을 미리 풀어 두고 화면 구석 1px에 계속 그려 두어 바로 뜨게 함
+ (()=>{const urls=['pieces.webp?v=r6','ingredients-r02.webp?v=3'];try{if(globalThis.PANTRY_ICONS)urls.push('pantry-icons.webp?v='+PANTRY_ICONS.sha256)}catch{}
+  const keep=document.createElement('div');keep.id='p16Warm';keep.setAttribute('aria-hidden','true');
+  keep.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.011;pointer-events:none;z-index:-1;contain:strict';
+  for(const u of urls){const i=new Image();i.decoding='sync';i.src=u;i.decode?.().catch(()=>{});const d=document.createElement('i');d.style.cssText='position:absolute;inset:0;background:url('+u+') 0 0/100% 100% no-repeat';keep.append(d)}
+  (document.body?Promise.resolve():new Promise(r=>addEventListener('DOMContentLoaded',r))).then(()=>document.body.append(keep))})();
 })();

@@ -382,4 +382,7 @@ html body #turnStart.p16Float::after{content:none!important}
 html.lowPower body #turnStart.p16Float{animation:none!important}
 /* 슬롯이 촤르륵 도는 동안엔 다른 버튼처럼 잠깐 숨김 */
 html body:has(.kitchen .rollWindow) #turnStart{visibility:hidden!important;pointer-events:none!important}
+
+
+#field #battleMoment.megaWave strong{background-size:100% 100%!important;width:min(86vw,560px)!important;min-width:0!important;max-width:none!important;height:auto!important;aspect-ratio:1400/259!important;padding:0 24%!important;box-sizing:border-box!important;display:grid!important;place-items:center!important;font-size:min(5.4vw,30px)!important;line-height:1!important;white-space:nowrap!important}
 }
