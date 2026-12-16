@@ -517,3 +517,38 @@ html body #startSheet #f2Kit #f2BossOrder{grid-column:1/-1!important;text-align:
 html body #startSheet section:has(#f2Kit){grid-template-columns:minmax(0,1fr) auto!important}
 html body #startSheet section:has(#f2Kit) #f2Kit{grid-column:1/-1!important}
 }
+@layer ui16{
+/* 12-16 대표: 도형 버튼 → 디자인 버튼 스킨(재미나이 버튼 세트, 9분할) */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand #cook{border:20px solid transparent!important;border-image:url(art/ui3/btn_summon.webp) 140 fill / 20px stretch!important;background:none!important;box-shadow:0 3px 6px #0005!important;color:#4a2206!important;text-shadow:0 1px 0 #fff3c0!important;padding:0 6px!important}
+html body .wrap .layout .kitchen.fixedHand #cook>*{position:relative}
+html body #turnStart.p16Flow{border:14px solid transparent!important;border-image:url(art/ui3/btn_battle.webp) 95 fill / 14px stretch!important;background:none!important;box-shadow:0 3px 6px #0005!important;border-radius:0!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange){border:14px solid transparent!important;border-image:url(art/ui3/btn_green.webp) 90 fill / 14px stretch!important;background:none!important;box-shadow:0 3px 6px #0005!important;border-radius:0!important;padding:0!important}
+html body .wrap .layout .kitchen.fixedHand #summary{border:12px solid transparent!important;border-image:url(art/ui3/plate_info.webp) 80 fill / 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions .exchangeGuideLine{border:12px solid transparent!important;border-image:url(art/ui3/plate_mint.webp) 80 fill / 12px stretch!important;background:none!important;border-radius:0!important;padding:0 2px!important}
+}
+}
+
+@layer ui16{
+/* 12-16 대표(백 번째): 오른쪽 패널 간격 — 빈 줄이 생겨도 간격이 두 배가 안 되게 '행 간격 0 + 보이는 칸마다 같은 위 여백' 방식 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{--p16g:clamp(6px,2.2dvh,10px);row-gap:0!important;grid-template-rows:minmax(0,1fr) auto auto auto auto auto!important}
+html body .wrap .layout .kitchen.fixedHand #summary{height:clamp(42px,11dvh,60px)!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions{height:clamp(34px,9dvh,50px)!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand .result:not([hidden]){margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart{grid-row:4!important;grid-column:1/-1!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{height:clamp(50px,14dvh,100px)!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild){height:var(--bar)!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{margin-top:0!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart:not([hidden]){position:static!important;width:100%!important;height:40px!important;min-height:40px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;border:14px solid transparent!important;border-image:url(art/ui3/btn_battle.webp) 95 fill / 14px stretch!important;background:none!important;border-radius:0!important;box-shadow:0 3px 6px #0005!important;color:#fff!important;font:18px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;padding:0!important;transform:none!important;animation:none!important;box-sizing:border-box!important;overflow:visible!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart:not([hidden])::before{content:''!important;width:24px!important;height:24px!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;display:block!important;position:static!important;flex:none!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart:not([hidden])::after{content:none!important}
+/* 소환 버튼 글씨가 스킨 테두리에 끼지 않게 테두리 폭 축소 */
+html body .wrap .layout .kitchen.fixedHand #cook{border-width:12px!important;border-image:url(art/ui3/btn_summon.webp) 140 fill / 12px stretch!important}
+html body .wrap .layout .kitchen.fixedHand #summary{border-width:8px!important;border-image:url(art/ui3/plate_info.webp) 80 fill / 8px stretch!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions .exchangeGuideLine{border-width:8px!important;border-image:url(art/ui3/plate_mint.webp) 80 fill / 8px stretch!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange){border-width:10px!important;border-image:url(art/ui3/btn_green.webp) 90 fill / 10px stretch!important}
+/* 전장의 '오늘의 주문' 띠 숨김(맵 가림) */
+html body #field .orderBadge,html body #prepOrder{display:none!important}
+}
+}
