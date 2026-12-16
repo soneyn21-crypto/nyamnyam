@@ -1200,11 +1200,111 @@ html body #field #jokerWaves{left:auto!important;right:1%!important;top:auto!imp
 }
 html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not(#installGame){display:none!important}</style><link rel="preload" href="fonts/TitanOne-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="modes.css"><link rel="stylesheet" href="maps40.css?v=1"><style id="p16RotFirst">@media (orientation:portrait) and (pointer:coarse){html::after{content:"가로로 돌려 주세요";position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#3a1f14 radial-gradient(circle at 50% 40%,#5a3320,#2a160e);color:#ffe9a6;font:20px/1.4 Kitchen,sans-serif;text-align:center}html,body{overflow:hidden}}</style></head><body><span id="liveBuildMarker" style="position:fixed;top:2px;right:4px;z-index:9999;pointer-events:none;font:10px Kitchen;color:#fff;background:#182b32b0;padding:2px 4px;border-radius:3px">12-16 20:00</span><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span><small id="bootTip"></small></div><script>/* 12-16 대표: 로딩 화면을 매번 다른 그림으로 + 한 줄 꿀팁 */
 (function(){try{
- var P=matchMedia('(orientation:portrait)').matches;
- var A=P?['key_v1.webp','key_v2.webp','key_v3.webp','key_v4.webp']:['load.webp','wide.webp','load.webp'];
  var T=['같은 별끼리 모으면 합성돼요. 설정에서 자동 합성을 켤 수 있어요.','족보가 높을수록 공격력이 크게 올라요.','재료가 안 맞으면 재료 교환으로 한 장만 바꿔 보세요.','다시 돌리기로 손패를 새로 뽑을 수 있어요.','전투 설정을 열면 전투가 잠시 멈춰요.','★6 카드는 50회, ★7 카드는 300회 안에 꼭 나와요.','무료 뽑기권은 미션·첫 클리어·패스로 받아요.','폰이 버벅이면 전투 설정의 저사양 모드를 켜 보세요.','요리몬을 길 모퉁이 가까이 두면 오래 때릴 수 있어요.','대형 웨이브 예고가 뜨면 광역 요리몬을 준비하세요.','도감을 채울수록 모든 요리몬이 조금씩 강해져요.','레시피에서 재료별로 만들 수 있는 요리를 찾아보세요.'];
- var k=+(localStorage.getItem('nyamBootN')||0);localStorage.setItem('nyamBootN',k+1);
- var b=document.getElementById('boot');var a=A[k%A.length];if(b)b.style.setProperty('background-image','url('+a+'),url(compact/'+a+')','important');if(P)document.documentElement.style.setProperty('--key-art','url('+A[k%A.length]+')');
+ // One artwork per orientation per launch; no animation or speculative downloads.
+ const root=document.documentElement, mq=matchMedia('(orientation:portrait)');
+ const portrait=[1,2,3,4].map(n=>({file:'key_v'+n+'.webp',compact:true,vertical:true}));
+ const load={file:'load.webp',compact:true,ratio:1.777,titleWidth:77};
+ const wide={file:'wide.webp',compact:false,ratio:2,titleWidth:90};
+ // Temporary portrait reuse slots: replace each with an approved key_hN.webp
+ // descriptor ONLY after both full and compact files have been installed.
+ const horizontal=[wide,portrait[0],portrait[1],load,portrait[2],portrait[3]];
+ const low=!!(root.classList.contains('lowPower')||navigator.connection?.saveData||(navigator.deviceMemory>0&&navigator.deviceMemory<=2));
+ const picks=new Map(), requests=new Map();
+ const props=['background-image','background-size','background-position','background-repeat','background-color'];
+ let home=null,welcome=null,saved=null,revision=0,activeKey=null,chosen=null,pending=false;
+ function select(isPortrait){
+   const key=isPortrait?'P':'L';if(picks.has(key))return picks.get(key);
+   const pool=isPortrait?portrait:horizontal.filter(a=>!low||a.compact);
+   let n=Math.floor(Math.random()*pool.length);
+   try{
+     const raw=localStorage.getItem('nyamKVNext'+key)??localStorage.getItem('nyamBootN')??'0';
+     const k=Number(raw);n=Number.isSafeInteger(k)&&k>=0?k%pool.length:0;
+     localStorage.setItem('nyamKVNext'+key,String((n+1)%pool.length));
+   }catch(e){} // Storage denial must not disable the loading screen.
+   const a=pool[n];picks.set(key,a);return a;
+ }
+ function request(url){
+   if(!requests.has(url))requests.set(url,new Promise(resolve=>{
+     const img=new Image();img.decoding='async';
+     if('fetchPriority' in img)img.fetchPriority=document.getElementById('boot')?'high':'auto';
+     img.onload=()=>{img.onload=img.onerror=null;resolve(url);};
+     img.onerror=()=>{img.onload=img.onerror=null;resolve(null);};
+     img.src=url;
+   }));
+   return requests.get(url);
+ }
+ async function resolveArt(a,isPortrait,rev){
+   const fallback=isPortrait?[portrait[0],portrait[1]]:[load,portrait[0]];
+   for(const item of new Set([a,...fallback])){
+     const urls=(low||(!isPortrait&&item.vertical))&&item.compact?['compact/'+item.file,item.file]:[item.file,...(item.compact?['compact/'+item.file]:[])];
+     for(const url of urls){
+       if(rev!==revision)return null;
+       const ok=await request(url);if(rev!==revision)return null;
+       if(ok)return {item,url:ok};
+     }
+   }
+   return null;
+ }
+ function paint(el,result,isPortrait,isTitle,loading=false){
+   if(!el)return;
+   const a=result?.item;
+   let size='contain',position='center center';
+   if(!isPortrait&&isTitle&&a){
+     if(a.vertical){size='auto 94%';position='20% center';}
+     else {size='min('+a.titleWidth+'vw, '+(a.ratio*100)+'dvh) auto';position='left center';}
+   }
+   if(!isPortrait&&!isTitle&&a?.vertical)position='center center';
+   const values=[result?'url("'+result.url+'")':'none',size,position,'no-repeat','#253643'];
+   props.forEach((p,i)=>el.style.setProperty(p,values[i],'important'));
+   el.dataset.keyvisual=result?.url||'';
+   el.dataset.keyvisualState=result?'ready':loading?'loading':'fallback';
+ }
+ function titleActive(){return !!(home&&welcome&&!home.hidden&&!welcome.hidden);}
+ function restoreTitle(){
+   if(!saved||!home)return;
+   props.forEach((p,i)=>{const [v,priority]=saved[i];if(v)home.style.setProperty(p,v,priority);else home.style.removeProperty(p);});
+   delete home.dataset.keyvisual;delete home.dataset.keyvisualState;saved=null;
+ }
+ function drawTitle(result,isPortrait,loading=false){
+   if(!titleActive()){restoreTitle();return;}
+   if(!saved)saved=props.map(p=>[home.style.getPropertyValue(p),home.style.getPropertyPriority(p)]);
+   paint(home,result,isPortrait,true,loading);
+ }
+ function refresh(){
+   const boot=document.getElementById('boot');
+   if(!titleActive())restoreTitle();
+   if(!boot&&!titleActive()){if(activeKey!==null){revision++;activeKey=null;chosen=null;pending=false;}return;}
+   const p=mq.matches,key=p?'P':'L';
+   if(activeKey===key){paint(boot,chosen,p,false,pending);drawTitle(chosen,p,pending);return;}
+   activeKey=key;chosen=null;pending=true;const rev=++revision;
+   paint(boot,null,p,false,true);drawTitle(null,p,true);
+   resolveArt(select(p),p,rev).then(result=>{
+     if(rev!==revision)return;
+     chosen=result;pending=false;paint(document.getElementById('boot'),result,p,false);drawTitle(result,p);
+   }).catch(()=>{});
+ }
+ // Prevent the old hardcoded title background from starting another download
+ // before the parser creates #homeScreen. Inline important wins when ready.
+ const guard=document.createElement('style');guard.id='nyamKeyvisualGuard';
+ guard.textContent='@layer nyamScreen {html body #homeScreen:has(#welcome:not([hidden])):not([hidden]){background-image:none!important}}';
+ document.head.append(guard);
+ const stateObserver=new MutationObserver(refresh);
+ function bind(){
+   const h=document.getElementById('homeScreen'),w=document.getElementById('welcome');
+   if(!h||!w)return false;
+   if(home===h&&welcome===w)return true;
+   home=h;welcome=w;
+   stateObserver.observe(home,{attributes:true,attributeFilter:['hidden']});
+   stateObserver.observe(welcome,{attributes:true,attributeFilter:['hidden']});
+   refresh();return true;
+ }
+ const parserObserver=new MutationObserver(()=>{if(bind())parserObserver.disconnect();});
+ if(!bind())parserObserver.observe(document.body,{childList:true});
+ document.addEventListener('DOMContentLoaded',()=>{bind();parserObserver.disconnect();},{once:true});
+ if(mq.addEventListener)mq.addEventListener('change',refresh);else mq.addListener(refresh);
+ // Boot artwork is independent of the existing game's progress/deadline.
+ refresh();
  var t=document.getElementById('bootTip');if(t)t.textContent='TIP · '+T[Math.floor(Math.random()*T.length)];
  window.nyamTips=T;
 }catch(e){}})();</script><section id="homeScreen"><div><h1><img src="logo.webp" alt="냠냠디펜스"></h1><div id="welcome"><div id="entryTools"><button id="installGame" class="accountLink" style="margin:0 0 12px">앱 다운로드 / 설치</button></div><button id="guest" style="width:100%;background:#ffbd37;color:#48210c">게스트로 입장</button><button class="accountLink" data-page="login" hidden>로그인</button> <button class="accountLink" data-page="signup" hidden>회원가입</button> <button class="accountLink" data-page="quick" hidden>간편가입</button></div><div id="playMenu" hidden><h2>전투 로비</h2><div id="record" hidden></div><small id="firstPlayHint" hidden></small><button id="resumeGame" hidden>이어하기</button><button id="deploy" type="button">시작하기</button><div class="friendEntry" id="heroLobbyEntry"><button id="heroOpen" type="button">영웅</button><button id="collectionOpen" type="button"><span class="lobbyEntryArt foodEntryArt" aria-hidden="true"></span><span>요리몬</span></button><button id="homePaid" type="button"><span class="lobbyActionArt" aria-hidden="true" style="background-position:0% 0%"></span><span>우편함</span></button><select id="heroJob" hidden aria-label="현재 선택 영웅"><option value="none">영웅 없이</option><option value="loki">로키 · 장난꾸러기 셰프</option><option value="midas">마이다스 · 황금의 손</option><option value="chronos">크로노스 · 시간의 관측자</option><option value="pandora">판도라 · 봉인의 수집가</option><option value="anansi">아난시 · 황금 실의 직조자</option></select></div><button id="cinemaOpen" type="button" style="width:100%;margin:8px 0;min-height:44px">시네마틱 극장</button><button class="accountLink" id="backWelcome">타이틀로</button></div><nav class="homeTools"><button id="shopOpen" aria-label="상점" title="상점"><span class="menuArt" style="background-position:0% 0%"></span><strong>상점</strong></button><button id="homeBook" aria-label="레시피" title="레시피"><span class="menuArt" style="background-position:100% 0%"></span><strong>레시피</strong></button><button id="homeRanks" aria-label="족보" title="족보"><span class="menuArt" style="background-position:0% 100%"></span><strong>족보</strong></button><button id="homeSettings" aria-label="설정" title="설정"><span class="menuArt" style="background-position:100% 100%"></span><strong>설정</strong></button></nav></div></section>
@@ -5818,7 +5918,7 @@ for(const joker of JOKERS)joker.desc=window.stdCoinUnit?.conv(joker.desc)??joker
 {
 const by=id=>document.getElementById(id);
 by('deploy').onclick=()=>{if(!by('startSheet').open)by('startSheet').showModal()};
-const assets=['wide','load','logo','hall','tools','pieces','menu','actions','dishes','guardian-actions','evo-food-r02','field-orchard','field-edge','button-jade','button-gold'];
+const assets=['logo','hall','tools','pieces','menu','actions','dishes','guardian-actions','evo-food-r02','field-orchard','field-edge','button-jade','button-gold'];
 const progress=by('loadProgress');progress.max=assets.length;progress.value=0;
 const atlasRetry={pieces:'pieceAtlas',dishes:'retryDishes','guardian-actions':'retryGuardian','evo-food-r02':'retryEvolution','enemy-sprites':'retryEnemy'};
 async function warmAsset(n){
