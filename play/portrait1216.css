@@ -449,3 +449,20 @@ html body .wrap .layout .panel:has(#chefBar:not([hidden])) #formationDock{bottom
 html body .wrap .layout .panel:has(#chefBar:not([hidden])) #field #contextGuide:not([hidden]){translate:0 -34px!important}
 }
 }
+@layer ui16{
+}
+@layer ui16{
+/* 12-16 대표: 오른쪽 패널 간격 일정 — 빈 줄(0행·결과행) 제거, 바로 전투는 교환과 소환 사이 한 줄로 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(26px,8dvh,48px) var(--chip) minmax(0,1fr) clamp(44px,11.6dvh,65px) clamp(36px,9.4dvh,54px) auto clamp(54px,15dvh,110px) var(--bar)!important;align-content:stretch!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions{grid-row:5!important}
+html body .wrap .layout .kitchen.fixedHand .result{grid-row:6!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{grid-row:7!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild),html body .wrap .layout .kitchen.fixedHand .turnBar button{grid-row:8!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart.p16Flow{grid-row:6!important;grid-column:1/-1!important}
+body.p16HasStart .wrap .layout .kitchen.fixedHand #cook{margin-top:0!important;height:100%!important}
+html body #turnStart.p16Flow{position:static!important;width:100%!important;height:40px!important;min-height:40px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;border-radius:12px!important;border:2px solid #ffe08a!important;background:linear-gradient(#e2513a,#a8261b)!important;color:#fff!important;font:18px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;box-shadow:0 0 0 2px #4a1208,0 3px 8px rgb(0 0 0/.4)!important;visibility:visible!important;opacity:1!important;box-sizing:border-box!important}
+html body #turnStart.p16Flow::before{content:''!important;width:24px!important;height:24px!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;display:block!important}
+html body #turnStart.p16Flow::after{content:none!important}
+}
+}

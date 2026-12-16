@@ -114,6 +114,10 @@
  // 12-16 대표: '바로 전투'가 작은 띠로 숨어 있어 안 보임 → 전장 오른쪽 아래에 큼직한 버튼으로 띄움(준비 단계에만)
  setInterval(()=>{const b=document.getElementById('turnStart'),f=document.getElementById('field');if(!b||!f)return;
   const vis=!b.hidden&&!b.disabled&&!b.closest('.handLocked')&&document.getElementById('overlay')?.hidden!==false&&b.closest('.turnBar')&&!b.closest('.turnBar').hidden&&document.body.dataset.turn==='prep';
+  if(innerWidth>innerHeight){ // 12-16 대표: 가로는 오른쪽 패널 흐름 안에 넣고 간격을 고르게
+   b.classList.remove('p16Float','p16Gap');if(b.style.top||b.style.width){for(const k of ['top','left','width','height','min-height'])b.style.removeProperty(k)}
+   b.classList.toggle('p16Flow',!!vis);document.body.classList.toggle('p16HasStart',!!vis);return}
+  b.classList.remove('p16Flow');
   b.classList.toggle('p16Float',!!vis);document.body.classList.toggle('p16HasStart',!!vis);if(!vis){b.classList.remove('p16Gap');if(b.style.top){for(const k of ['top','left','width','height','min-height'])b.style.removeProperty(k)}return}
   // 12-16 대표: '추천 교환'과 '소환' 사이 빈 칸에 자연스럽게 넣음(빈 칸이 모자라면 전장 오른쪽 아래)
   const act=document.getElementById('pokerChaseActions'),cook=document.getElementById('cook');
