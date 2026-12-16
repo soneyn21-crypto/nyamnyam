@@ -30,6 +30,7 @@
     "fire_impact",
     "fire_projectile",
     "fire_residue",
+    "holy_impact",
     "ice_cast",
     "ice_impact",
     "ice_projectile",
@@ -206,6 +207,12 @@
         "frames": 8
       }
     },
-    "holy": {}
+    "holy": {
+      "impact": {
+        "cols": 4,
+        "rows": 4,
+        "frames": 16
+      }
+    }
   }
 }
