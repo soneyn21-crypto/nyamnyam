@@ -28,18 +28,17 @@
   const side=document.querySelector('#playMenu .lobSide'),main=document.querySelector('#playMenu .lobMain');
   if(!side||!main||!document.body.dataset.lobby)return;
   let key='';
-  if(innerHeight>innerWidth){
-   const n=[...side.children].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none').length;
-   const sr=side.getBoundingClientRect();let limit=innerHeight;
-   for(const c of main.children){if(c.hidden)continue;const r=c.getBoundingClientRect();if(r.height<4||r.width<4)continue;if(r.left<sr.left+150)limit=Math.min(limit,r.top)}
-   const avail=limit-12-sr.top,H=70,G=10,need=k=>k*H+(k-1)*G;
-   let cols=1,z=1;
-   if(need(n)>avail)z=avail/need(n); // 12-16 대표: 항상 한 줄(5개), 모자라면 줄여서 맞춤
-   z=Math.max(.55,Math.floor(z*100)/100);key=cols+'|'+z;
+  { // 12-16 대표: 가로·세로 모두 왼쪽 한 줄(세로 1열), 프로필 아래부터 바닥까지 맞춰 줄임
+   const vis=[...side.children].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none'),n=vis.length;
+   const pf=document.querySelector('#playMenu .lobProfile'),T=Math.round((pf&&pf.offsetParent?pf.getBoundingClientRect().bottom:8)+10);
+   let limit=innerHeight-8;
+   for(const c of main.children){if(c.hidden)continue;const r=c.getBoundingClientRect();if(r.height<4||r.width<4)continue;if(r.left<100&&r.top>T)limit=Math.min(limit,r.top-6)}
+   const H=70,G=10,need=k=>k*H+(k-1)*G;let z=Math.min(1,(limit-T)/need(n));
+   z=Math.max(.5,Math.floor(z*100)/100);key='1|'+z+'|'+T;
   }
   if(key===railKey)return;railKey=key;
-  if(!key){side.style.removeProperty('zoom');side.classList.remove('p16Two');return}
-  const [c,z]=key.split('|');side.classList.toggle('p16Two',c==='2');
+  if(!key){side.style.removeProperty('zoom');side.classList.remove('p16Two','p16One');return}
+  const [c,z,T]=key.split('|');side.classList.toggle('p16Two',c==='2');side.classList.toggle('p16One',c==='1');side.style.setProperty('--p16T',(T/z)+'px');side.style.setProperty('--p16L',(10/z)+'px');
   if(+z<1)side.style.setProperty('zoom',z);else side.style.removeProperty('zoom');
  }
  setInterval(fitRail,400);addEventListener('resize',()=>{railKey='?';fitRail()});
