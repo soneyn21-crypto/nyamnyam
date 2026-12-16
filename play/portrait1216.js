@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1220b';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1220c';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -131,7 +131,7 @@
  setInterval(()=>{const b=document.getElementById('turnStart'),f=document.getElementById('field');if(!b||!f)return;
   const vis=!b.hidden&&!b.disabled&&!b.closest('.handLocked')&&document.getElementById('overlay')?.hidden!==false&&b.closest('.turnBar')&&!b.closest('.turnBar').hidden&&document.body.dataset.turn==='prep';
   if(innerWidth>innerHeight){ // 12-16 대표: 가로는 상시 고정, 가능할 때만 활성(아니면 회색)
-   if(!b.textContent.trim())b.textContent='바로 전투';b.classList.toggle('p16Off',!vis);
+   if(!b.textContent.trim())b.textContent='바로 전투';b.classList.remove('p16Off');
    b.classList.remove('p16Float','p16Gap');if(b.style.top||b.style.width){for(const k of ['top','left','width','height','min-height'])b.style.removeProperty(k)}
    b.classList.toggle('p16Flow',!!vis);document.body.classList.toggle('p16HasStart',!!vis);return}
   b.classList.remove('p16Flow');
