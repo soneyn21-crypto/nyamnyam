@@ -145,3 +145,6 @@
   const orig=ingredientArt;window.ingredientArt=ingredientArt=function(i){const n=M?.[i]?.[0];const f=n&&RAW[n];if(f)return '<span class="piece rawArt" aria-hidden="true" style="display:inline-block;background:url(art/raw/'+f+'.webp) center/contain no-repeat!important"></span>';return orig(i)};
   try{render()}catch{}},250)})();
 })();
+// 12-16 대표: 전투 선택의 스테이지 아이콘(투명 재료) → 실제 스테이지 맵 썸네일(로비 카드와 같은 그림)
+setInterval(()=>{const w=document.getElementById('worldOpen');if(!w||!w.offsetParent)return;const p=w.querySelector('.piece');if(!p)return;let s='';try{s=(typeof worldJourney!=='undefined'?worldJourney:window.worldJourney)?.lobbyInfo?.()?.scene||''}catch(e){}
+ const v=s?'url("'+s+'")':'';if(p.dataset.p16Scene!==v){p.dataset.p16Scene=v;p.classList.toggle('p16Scene',!!s);if(s)p.style.setProperty('--p16-scene',v)}},300);

@@ -503,3 +503,17 @@ html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild),html bod
 html body .wrap .layout .kitchen.fixedHand>:is(.handLabel){margin-top:0!important}
 }
 }
+@layer ui16{
+/* 12-16 대표: 전투 선택 시트 정리 */
+html body #startSheet #worldOpen .piece.p16Scene{width:64px!important;height:40px!important;flex:none!important;border-radius:9px!important;background:var(--p16-scene) center/cover no-repeat!important;box-shadow:0 0 0 2px #e6c06a,0 0 0 4px #6b4423,0 2px 4px #0006!important;font-size:0!important;overflow:hidden!important}
+html body #startSheet #worldOpen .piece.p16Scene>*{display:none!important}
+html body #startSheet .stdSeg{width:auto!important;min-width:max-content!important;flex:none!important}
+html body #startSheet .stdSeg>button{width:auto!important;min-width:5.2em!important;padding:0 12px!important;white-space:nowrap!important;overflow:visible!important}
+html body #startSheet #f2Kit{width:100%!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;box-sizing:border-box!important}
+html body #startSheet #f2Kit>button{width:100%!important;min-width:0!important}
+html body #startSheet #f2Kit #f2BossOrder{grid-column:1/-1!important;text-align:center!important;color:#8a3a12!important;font-weight:400!important}
+}
+@layer ui16{
+html body #startSheet section:has(#f2Kit){grid-template-columns:minmax(0,1fr) auto!important}
+html body #startSheet section:has(#f2Kit) #f2Kit{grid-column:1/-1!important}
+}
