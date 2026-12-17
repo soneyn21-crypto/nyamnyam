@@ -20,7 +20,7 @@ with sync_playwright() as pw:
   p.goto(url,wait_until='domcontentloaded',timeout=90000)
   p.wait_for_selector('#boot',state='detached',timeout=60000)
   p.tap('#guest');p.wait_for_timeout(1200)
-  p.get_by_text('친구 대전',exact=True).first.tap()
+  p.get_by_text('온라인 대전',exact=True).first.tap()
   p.wait_for_selector('[data-op=host]')
   return p
  a=start(568,320);c=start(844,390)
@@ -28,6 +28,21 @@ with sync_playwright() as pw:
   p.locator(f'[data-op="{op}"][data-x="{x}"]').first.tap()
  def check(p,needle):
   p.get_by_text(needle,exact=False).first.wait_for(timeout=14000)
+ if os.getenv('PUBLIC_DUEL'):
+  act(a,'find')
+  check(a,'상대를 찾는 중')
+  a.wait_for_timeout(2500)
+  assert not a.locator('[data-op=play]').count()
+  act(c,'find')
+  for p in (a,c):p.wait_for_selector('[data-op=play]',timeout=16000)
+  act(a,'play','send')
+  check(c,'적 25')
+  act(c,'play','0')
+  check(a,'초당 공격 5')
+  for p in (a,c):p.get_by_text('경기 종료',exact=True).first.wait_for(timeout=70000)
+  assert not errors,errors
+  print('public PASS')
+  sys.exit()
  for mode in ['duel','coop']:
   a.screenshot(path='/tmp/rooms-lobby.png')
   act(a,'host',mode)
@@ -49,7 +64,7 @@ with sync_playwright() as pw:
    act(a,'leave')
    check(c,'상대가 나갔습니다')
    act(c,'cancel')
-   a.get_by_text('친구 대전',exact=True).first.tap()
+   a.get_by_text('온라인 대전',exact=True).first.tap()
   else:
    for p in (a,c):p.get_by_text('경기 종료',exact=True).first.wait_for(timeout=75000)
    print('natural finish OK',flush=True)

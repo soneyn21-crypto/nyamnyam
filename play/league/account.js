@@ -3,7 +3,7 @@
   const b=document.createElement('button')
   b.id='chefAccount'
   b.textContent='계정 안내'
-  const open=()=>alert('현재 기기에 자동 저장됩니다. 친구 대전은 게스트로 이용할 수 있어요. 계정 가입과 기기 간 저장은 서버 연결 후 지원됩니다.')
+  const open=()=>alert('현재 기기에 자동 저장됩니다. 온라인 일반전과 친구 대전은 게스트로 이용할 수 있어요. 계정 가입과 기기 간 저장은 서버 연결 후 지원됩니다.')
   b.onclick=open
   document.getElementById('guest').after(b)
   window.chefCloud={user:'',open,save:async()=>{}}

@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=r1'
+import {rooms} from './rooms.js?v=arena1'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -260,11 +260,11 @@ export function openLeague(name){
   }
  }
  if(staticHost){
-  return rooms({root,btn,row,card,close,render(game,id){
-   state={me:{id:String(id)},players:{1:{name:'방장'},2:{name:'참가자'}},game,now:game.tick}
-   $('header').innerHTML='<b>셰프 리그</b>친구 경기 · '+(id===1?'방장':'참가자')
+  return rooms({root,btn,row,card,close,render(game,id,online=false){
+   state={me:{id:String(id)},players:online?{1:{name:'셰프 1'},2:{name:'셰프 2'}}:{1:{name:'방장'},2:{name:'참가자'}},game,now:game.tick}
+   $('header').innerHTML=online?'<b>셰프 리그 · 공개 일반전</b>':'<b>셰프 리그</b>친구 경기 · '+(id===1?'방장':'참가자')
    const html=fight(game)
-   if(html!==last)$('main').innerHTML=last=html
+   if(html!==last||!$('[data-op=play]'))$('main').innerHTML=last=html
    $('footer').textContent='초당 3G · 적이 12마리를 넘으면 피해를 받아요.'
   }})
  }

@@ -1,3 +1,4 @@
+import {findDuel} from './public.js?v=arena1'
 // Private, unranked play for static hosting. Paho MQTT 1.1.0 (EDL 1.0).
 // The broker sees ephemeral topics and ciphertext. No user ID or save data.
 let library
@@ -65,13 +66,15 @@ export function rooms({root,btn,row,card,close,render}){
   const old=room
   room=null
   if(!old)return
+  old.stop?.()
   clearInterval(old.loop)
   try{old.client.disconnect()}catch{}
  }
  function menu(msg=''){
   dispose()
-  $('header').innerHTML='<b>셰프 리그 · 친구와 플레이</b>'+btn('close','','닫기')
-  $('main').innerHTML=card('<b>60초 실시간 대전</b>한 명이 방을 만들고 상대에게 코드를 보내세요.',
+  $('header').innerHTML='<b>셰프 리그 · 온라인</b>'+btn('close','','닫기')
+  $('main').innerHTML=card(btn('find','','<img src="art/kitchen/battle.webp" alt=""> 공개 대전 찾기'),'60초 일반전 · 초대 없이 자동 매칭 · 랭킹 제외')+
+   card('<b>친구와 플레이</b>한 명이 방을 만들고 상대에게 코드를 보내세요.',
    row(btn('host','duel','<img src="art/kitchen/battle.webp" alt=""> 친선전 만들기'),btn('host','coop','<img src="art/kitchen/friends.webp" alt=""> 협동전 만들기')))+
    row('<input placeholder="받은 방 코드" aria-label="방 코드" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="40">',btn('join','','입장'))+
    '<small>방장이 판정하는 비공식 경기 · 랭킹과 보상에 반영되지 않아요.<br>방 생성·입장 시 EMQX 공개 테스트 중계망에 암호화된 경기 데이터만 전송해요.</small>'
@@ -168,6 +171,7 @@ export function rooms({root,btn,row,card,close,render}){
   const r=room
   if(r?.game&&!r.game.end){
    if(!confirm('경기에서 나갈까요?'))return
+   if(r.stop){dispose();close();return}
    if(r.host){r.game.end='left';await r.send({to:r.remote,g:r.game})}
    else await r.send({cmd:'leave'})
   }
@@ -179,6 +183,7 @@ export function rooms({root,btn,row,card,close,render}){
   if(!b||b.disabled)return
   const {op,x}=b.dataset
   if(op==='close'||op==='leave')return exit()
+  if(op==='find'){room=findDuel({root,btn,card,render,menu});return}
   if(op==='cancel')return menu()
   if(op==='play')return room?.move(x)
   if(op==='copy'){
