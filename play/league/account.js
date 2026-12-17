@@ -4,7 +4,7 @@
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
-  if(cloud)return (await import('./cloud.js?v=season1')).account(body)
+  if(cloud)return (await import('./cloud.js?v=verify1')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()

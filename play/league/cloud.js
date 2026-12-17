@@ -40,8 +40,8 @@ export async function account({op,name,password,snapshot,rev}){
   return {}
  }
  if(op==='join'||op==='login'){
-  const d=await post(op==='join'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email:name,password})
-  if(!d.access_token)throw Error('이메일의 인증 링크를 누르고 게임으로 돌아와 로그인하세요.')
+  const d=await post(op==='join'?'/auth/v1/signup?redirect_to='+encodeURIComponent('https://soneyn21-crypto.github.io/nyamnyam/play/verified.html'):'/auth/v1/token?grant_type=password',{email:name,password})
+  if(!d.access_token)throw Error('메일에서 인증한 뒤 이 창에서 로그인하세요. 연결 오류가 떠도 로그인을 시도해 보세요.')
   const data=await post('/rest/v1/rpc/nyam_cloud',{cmd:'login',data:{snapshot}},d.access_token)
   store(d)
   return {...data,name:d.user.email}

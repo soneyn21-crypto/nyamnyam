@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>냠냠디펜스 · 이메일 인증</title>
+<script>
+const result=new URLSearchParams(location.hash.slice(1)), query=new URLSearchParams(location.search)
+const failed=result.has('error')||query.has('error')||result.has('error_code')||query.has('error_code')
+const returned=result.has('access_token')||query.has('code')
+history.replaceState(null,'',location.pathname)
+</script>
+<style>
+body{margin:0;background:radial-gradient(ellipse at top,#324459,#101326);color:#fff7dc;min-height:100svh;display:grid;place-items:center;font:17px/1.6 system-ui;text-align:center}
+main{max-width:26em;padding:1.4em}h1{font-size:1.5em;color:#ffda81}p{word-break:keep-all}
+a{display:inline-block;background:linear-gradient(#ffedab,#efa832);color:#402210;padding:.7em 2em;border-radius:2em;font-weight:800;text-decoration:none;box-shadow:0 4px #955120}
+</style>
+<main><h1>냠냠디펜스</h1><p>게임으로 돌아가 가입한 이메일과 비밀번호로 로그인해 주세요.</p><a href="../app/">게임으로 돌아가기</a></main>
+<script>
+if(failed)document.querySelector('p').textContent='인증 링크가 만료되었거나 이미 사용되었습니다. 먼저 게임에서 로그인해 보세요.'
+else if(returned)document.querySelector('h1').textContent='이메일 인증이 완료됐어요'
+</script></html>
