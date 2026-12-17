@@ -339,7 +339,7 @@ globalThis.motionBank=(()=>{
     staff.style.cssText='position:absolute;top:48%;left:20%;width:55%;height:5%;background:linear-gradient(#fff1bb,#ba6b16);border-radius:100%';
     el.append(staff);
    }
-   sprite.after(el);
+   mountWeapon(sprite,el);
    el.animate(keys.map((k,n)=>{
     const swing=type==='spear'?k[5]*.09:type==='blunt'?k[2]*2-30:type==='magic'?-60+k[5]*.55:side*(32+k[5]);
     const scale=prep?1:1-(n/(keys.length-1))**2;
@@ -425,6 +425,24 @@ globalThis.motionBank=(()=>{
  }
  let fxGeo=new WeakMap();addEventListener('resize',()=>{fxGeo=new WeakMap()});
  const trailRoots=new WeakMap();
+ function mountWeapon(sprite,el){
+  // Keep the actor subtree stable while consecutive melee arcs start and end.
+  if(sprite.attachShadow){
+   let root=trailRoots.get(sprite);
+   if(!root||root.host.parentNode!==sprite.parentNode){
+    const host=document.createElement('span');
+    host.className='weaponMount';host.style.display='contents';
+    host.setAttribute('aria-hidden','true');
+    sprite.after(host);
+    root=host.attachShadow({mode:'open'});
+    const style=document.createElement('style');
+    style.textContent='*{box-sizing:border-box}';
+    root.append(style);
+    trailRoots.set(sprite,root);
+   }
+   root.append(el);
+  }else sprite.after(el);
+ }
  function weaponFx(sprite,{type,c,i,combo},dx,dy,anim,duration,lite){
   if(!lite)props(sprite,{type,i,combo},dx,dy,anim,c.keys.slice(c.hitFrame),duration,false);
   const layer=document.createElement('span'),angle=Math.atan2(dy,dx);
@@ -434,22 +452,7 @@ globalThis.motionBank=(()=>{
   if(!g||now-g.t>15000){const box=rect(sprite),host=rect(sprite.parentElement);g={t:now,w:innerWidth,h:innerHeight,size:Math.max(box.width,box.height)||42,left:box.left+box.width/2-host.left,top:box.top+box.height/2-host.top};if(box.width)fxGeo.set(gk,g)}
   const {size,left,top}=g;
   layer.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+left+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;translate:-50% -50%;transform:rotate('+angle+'rad)';
-  // Keep the actor subtree stable while consecutive melee arcs start and end.
-  if(lite&&sprite.attachShadow){
-   let root=trailRoots.get(sprite);
-   if(!root||root.host.parentNode!==sprite.parentNode){
-    const host=document.createElement('span');
-    host.style.display='contents';
-    host.setAttribute('aria-hidden','true');
-    sprite.after(host);
-    root=host.attachShadow({mode:'open'});
-    const style=document.createElement('style');
-    style.textContent='*{box-sizing:border-box}';
-    root.append(style);
-    trailRoots.set(sprite,root);
-   }
-   root.append(layer);
-  }else sprite.after(layer);
+  mountWeapon(sprite,layer);
   if(!lite){
   const ghost=sprite.cloneNode(false);
   ghost.className='';ghost.removeAttribute('data-evo-species');

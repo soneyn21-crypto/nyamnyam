@@ -30,6 +30,23 @@ with sync_playwright() as pw:
           syncEnemies(s.enemies);
         }""")
         page.wait_for_function("laneWidth>0 && laneHeight>0")
+        # Compare the isolated damage surface with the existing battlefield theme.
+        assert page.evaluate("""()=>{
+          const lane=$('enemies'),surface=damageParent($('field'));
+          const sample=document.createElement('span');
+          sample.className='hitLoss emph';sample.style.animation='none';
+          sample.innerHTML='<span class="damageRow">600</span><span class="damageRow crit"><small>치명</small>1200</span>';
+          const metrics=parent=>{
+            parent.append(sample);
+            return [sample,...sample.querySelectorAll('*')].map(el=>{
+              const s=getComputedStyle(el);
+              return [s.font,s.color,s.textShadow,s.webkitTextStroke,s.position,s.paintOrder];
+            });
+          };
+          const ref=metrics(lane),actual=metrics(surface);
+          sample.remove();
+          return surface!==lane&&JSON.stringify(ref)===JSON.stringify(actual);
+        }""")
         result = page.evaluate("""()=>{
           const s=player;playing=true;paintEnemyMotion(s,1);
           const nodes=new Set([...mobNodes.values()].map(n=>n.el));

@@ -20,3 +20,13 @@ dialog.nyBook{width:min(90vw,940px);height:88dvh;box-sizing:border-box;padding:2
 .nyBook .nyList article :is(span,small){color:#fff5dc!important}
 .nyBook .nyList article b{color:#ffd977!important}
 .filmScreen:has(.filmArt img[src*="boss-"]) .filmLine{inset-inline:auto;left:50%;transform:translateX(-50%);border:2px solid #e5b462;border-radius:1.3em;padding:.32em 1em;background:#221525ef}
+
+/* Use the decorative fan area only during combat, never the interactive hand. */
+body[data-turn="fight"] .fixedHand #drawPanel:has(> .nySpeech) .battleFan{bottom:clamp(26px,8dvh,48px)!important}
+#drawPanel > div.nySpeech{display:none}
+body[data-turn="fight"] .fixedHand #drawPanel > div.nySpeech{
+ position:absolute;inset:auto 2px 2px;transform:none;display:flex;justify-content:center;
+ height:clamp(22px,7dvh,44px);padding:0 3px;box-sizing:border-box;
+ gap:4px;font-size:clamp(10px,min(4cqw,3.1dvh),19px);box-shadow:none
+}
+#drawPanel > div.nySpeech img{width:auto;height:90%;max-width:12%}

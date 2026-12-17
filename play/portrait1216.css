@@ -421,8 +421,8 @@ html body .sysNotice>p{margin:0!important;padding:10px 14px 12px!important;borde
 @media (orientation:portrait){html body #collectionLab .cardLibrary>aside{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important}
  html body #collectionLab .cardLibrary>aside>*{width:auto!important;flex:0 0 auto!important;margin:0!important}}
 
-html body .sysCodexTop{position:relative!important;padding-right:118px!important}
-html body .sysCodexTop .p16Old{position:absolute!important;right:6px!important;top:50%!important;translate:0 -50%!important;height:36px!important;min-height:36px!important;padding:0 12px!important;border-radius:18px!important;border:2px solid #9a5b1a!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:13px/1 var(--ui-font,inherit)!important;box-shadow:0 2px 0 #7a4a1a!important;white-space:nowrap!important}
+html body .sysCodexTop{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 6px;margin:6px 0 8px}
+html body .sysCodexTop .p16Old{grid-area:1/2/3/3;position:relative!important;translate:none!important;height:36px!important;min-height:36px!important;padding:0 12px!important;border-radius:18px!important;border:2px solid #9a5b1a!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:13px/1 var(--ui-font,inherit)!important;box-shadow:0 2px 0 #7a4a1a!important;white-space:nowrap!important}
 
 html body #collectionLab .cardLibrary>aside>button{white-space:nowrap!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;padding-inline:8px!important}
 

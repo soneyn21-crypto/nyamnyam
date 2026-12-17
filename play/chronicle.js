@@ -57,6 +57,11 @@ window.chronicle=(()=>{
   d.className='nySpeech';line.textContent=text
   if(image){const pic=new Image();pic.src=image;pic.alt='';pic.onerror=()=>pic.remove();d.append(pic)}
   d.append(line);document.body.append(d)
+  // Wait until the turn panel has been mounted. Keep story text off combat units.
+  requestAnimationFrame(()=>{
+   const panel=document.querySelector('body[data-turn="fight"] .fixedHand #drawPanel')
+   if(panel&&d.isConnected)panel.append(d)
+  })
   const clear=()=>{d.remove();document.removeEventListener('pointerdown',clear,true)}
   document.addEventListener('pointerdown',clear,true)
   d.setAttribute('role','status');setTimeout(clear,2350)

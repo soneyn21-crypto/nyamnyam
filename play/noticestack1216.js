@@ -3,7 +3,7 @@
 (()=>{
  'use strict';
  const TOAST='.stdToast,.ui-toast';
- const FIELD='#prepOrder,.orderBadge,.discoveryNotice,#battleMoment:not([hidden]),.fightBanner,.fsBanner';
+ const FIELD='#prepOrder,.orderBadge,.discoveryNotice,#battleMoment:not([hidden]),.fsBanner';
  const GAP=6;
  const shown=el=>{if(!el.isConnected||el.hidden)return null;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return null;const s=getComputedStyle(el);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<.05)return null;return r};
  const overlap=(a,b)=>a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2;

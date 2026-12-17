@@ -42,10 +42,16 @@
   const n=Math.min(H.megaMax,H.target-s.enemies.length-(s.incoming?.length||0));
   return n>=H.megaMin?n:0;
  }
+ let warnTimer;
  function warn(s,n){
   if(!playing||s!==player)return;
   try{battleMoment('대형 웨이브!','적 '+n+'마리가 몰려와요',true);const bm=document.getElementById('battleMoment');if(bm){bm.classList.add('megaWave');setTimeout(()=>bm.classList.remove('megaWave'),1400)}}catch{}
-  try{document.body.dataset.hordeWarn='1';setTimeout(()=>{delete document.body.dataset.hordeWarn},2600)}catch{}
+  const field=document.getElementById('field');
+  if(field){
+   clearTimeout(warnTimer);
+   field.dataset.hordeWarn='1';
+   warnTimer=setTimeout(()=>{delete field.dataset.hordeWarn},2600);
+  }
   try{window.combatAudio?.play?.('wave-warning')}catch{}
  }
  function mega(s,r){
@@ -135,10 +141,10 @@
  st.textContent=`
 #field canvas.hordePop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 #field::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;box-shadow:inset 0 0 0 3px #ff5a3c,inset 0 0 28px #ff3b1f99}
-body[data-horde-warn] #field::after{animation:hordeWarn .45s ease-in-out 6 alternate}
+#field[data-horde-warn]::after{animation:hordeWarn .45s ease-in-out 6 alternate}
 @keyframes hordeWarn{from{opacity:.15}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){body[data-horde-warn] #field::after{animation:none;opacity:.8}}
-body[data-r16dense] #grid .yoriActor{animation-play-state:paused!important}`;
+@media (prefers-reduced-motion:reduce){#field[data-horde-warn]::after{animation:none;opacity:.8}}
+#grid[data-r16dense] .yoriActor{animation-play-state:paused!important}`;
  document.head.append(st);
 
  // 4) 최적화(끄기: localStorage nyamnyam.play.perf1216=off) — 적 60마리 이상일 때
@@ -167,7 +173,7 @@ body[data-r16dense] #grid .yoriActor{animation-play-state:paused!important}`;
   if(!(globalThis.nyamFxRectLimit<40))globalThis.nyamFxRectLimit=40;
   // c) 밀집 표시: 판 요리몬 대기 애니메이션 멈춤(공격 프레임은 그대로)
   let dense=false;
-  setInterval(()=>{try{const d=!!(playing&&player&&player.enemies.length>=60);if(d!==dense){dense=d;document.body.toggleAttribute('data-r16dense',d)}}catch{}},500);
+  setInterval(()=>{try{const d=!!(playing&&player&&player.enemies.length>=60);if(d!==dense){dense=d;document.getElementById('grid')?.toggleAttribute('data-r16dense',d)}}catch{}},500);
  }
  window.horde1216=H;
 })();

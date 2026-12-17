@@ -33,13 +33,14 @@ SETUP="""async ([count,rate,bottom])=>{
  return [stdPower.mode,enhancedFeedback(),slotsQA.map(i=>unitIdentity.form(s.board[i].id,4))];
 }"""
 STEP="""capture=>{
- const s=player,n=calls.length,prior=new Set(document.querySelectorAll('[data-sweep]'));
+ const sweeps=()=>[document,...Array.from(document.querySelectorAll('.weaponMount'),e=>e.shadowRoot).filter(Boolean)].flatMap(root=>[...root.querySelectorAll('[data-sweep]')]);
+ const s=player,n=calls.length,prior=new Set(sweeps());
  step(s,.1,false);syncEnemies(s.enemies);syncHits(s);paintEnemyMotion(s,1);
- const added=[...document.querySelectorAll('[data-sweep]')].filter(el=>!prior.has(el));
+ const added=sweeps().filter(el=>!prior.has(el));
  for(const mask of added){
-  const i=grids.indexOf(mask.closest('.cell')),r=mask.getBoundingClientRect();
+  const host=mask.getRootNode().host||mask,i=grids.indexOf(host.closest('.cell')),r=mask.getBoundingClientRect();
   if(!r.width||!r.height||!mask.children.length)throw Error('invisible sweep');
-  const actor=mask.closest('.food').querySelector('.piece').getBoundingClientRect();
+  const actor=host.closest('.food').querySelector('.piece').getBoundingClientRect();
   const lane=$('enemies').getBoundingClientRect(),[x,y]=aimsQA[i];
   const dx=lane.left+lane.width*x/100-actor.left-actor.width/2;
   const dy=lane.top+lane.height*y/100-actor.top-actor.height/2;

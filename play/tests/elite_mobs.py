@@ -104,6 +104,15 @@ with sync_playwright() as pw:
     page.wait_for_timeout(180)
     assert ev("(()=>{const r=document.querySelector('.eliteWin').getBoundingClientRect();return r.left>=$('field').getBoundingClientRect().right&&r.right<=$('fightWave').getBoundingClientRect().left})()")
     assert '전투 +400G' in page.locator('.eliteWin').inner_text()
+    assert ev("""()=>{
+      const panel=document.querySelector('.fightBanner').getBoundingClientRect();
+      return panel.top>=$('drawPanel').getBoundingClientRect().bottom &&
+        panel.bottom<=document.querySelector('.fightReport').getBoundingClientRect().top &&
+        [...document.querySelectorAll('.eliteWin b,.eliteWin small,#fightWave')].every(el=>{
+          const r=el.getBoundingClientRect();
+          return r.height>0&&r.top>=panel.top&&r.bottom<=panel.bottom&&el.scrollWidth<=el.clientWidth+1;
+        });
+    }""")
     snap('thief')
     ev("""()=>{
      const s=player;const other=makeMob('thief');other.hp=0;other.escort=true;
@@ -137,6 +146,8 @@ with sync_playwright() as pw:
     ev(SETUP)
     assert not page.locator('.eliteIntro').count()
     ev("()=>{playing=false;showHome();enterLobby();$('collectionOpen').click()}")
+    page.locator('#sysHub .p16Old').click()
+    page.wait_for_timeout(350)
     page.locator('.labNav button',has_text='도감').click()
     page.locator('.cardLibrary aside button',has_text='변종').click()
     page.wait_for_timeout(350)

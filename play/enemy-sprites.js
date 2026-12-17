@@ -586,8 +586,8 @@ const eliteFeedback=(()=>{
   try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch{}
   const tip=document.createElement('span');
   tip.className='eliteIntro';tip.setAttribute('role','status');
-  tip.textContent='아이콘이 뜬 변종을 잡으면 골드가 더 나와요!';
-  document.querySelector('.fightNext')?.append(tip);
+  tip.textContent='변종을 잡으면 추가 골드!';
+  document.querySelector('.fightBanner')?.append(tip);
   setTimeout(()=>tip.remove(),4200);
  }
  const tiles=new Map();
@@ -633,11 +633,15 @@ const eliteFeedback=(()=>{
   if(!panel)return;
   if(burst?.owner!==s||burst.time!==s.time){
    clearTimeout(timeout);
-   burst?.label.remove();
-   const label=document.createElement('div');
-   label.className='eliteWin';label.dataset.noCoinunit='';label.setAttribute('role','status');
-   label.append(document.createElement('b'),document.createElement('small'));
-   panel.append(label);
+   panel.querySelector('.eliteIntro')?.remove();
+   const label=burst?.label||document.createElement('div');
+   if(!label.isConnected){
+    label.className='eliteWin';label.dataset.noCoinunit='';label.setAttribute('role','status');
+    for(const tag of ['b','small']){
+     const row=document.createElement(tag);row.append(document.createTextNode(''));label.append(row);
+    }
+    panel.append(label);
+   }
    burst={owner:s,time:s.time,label,count:0,gold:0,wallet:0,registered:0};
    if(!stillEnemies?.matches)label.firstChild.animate([
     {transform:'scale(.77)'},{offset:.35,transform:'scale(1.1)'},{transform:'scale(1)'}
@@ -648,8 +652,8 @@ const eliteFeedback=(()=>{
   burst.wallet+=(shop?amount:0)+(first?10:0);
   if(first)burst.registered++;
   label.style.setProperty('--tint',eliteMobs.types[e.elite].color);
-  label.firstChild.textContent='변종 격파!'+(burst.count>1?' ×'+burst.count:first?' 첫 등록':'');
-  label.lastChild.textContent=[burst.gold?'전투 +'+burst.gold+'G':'',burst.wallet?'상점 +'+burst.wallet+'G':''].filter(Boolean).join(' · ');
+  label.firstChild.firstChild.data='변종 격파!'+(burst.count>1?' ×'+burst.count:first?' 첫 등록':'');
+  label.lastChild.firstChild.data=[burst.gold?'전투 +'+burst.gold+'G':'',burst.wallet?'상점 +'+burst.wallet+'G':''].filter(Boolean).join(' · ');
   clearTimeout(timeout);
   timeout=setTimeout(()=>{label.remove();burst=null},burst.registered?1400:850);
  }
