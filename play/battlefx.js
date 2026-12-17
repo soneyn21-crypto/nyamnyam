@@ -512,11 +512,15 @@
   }
   // Merge simultaneous full-screen accents to avoid strobing during volleys.
   if(white&&impactPrefs.flash&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){
-   lastPulse=now;flash?.remove();const cover=flash=document.createElement('div');
+   // Keep a transparent overlay mounted between hits. Reparenting it
+   // invalidates the entire HUD through body:has() rules in Chromium.
+   lastPulse=now;const cover=flash??=document.createElement('div');
+   if(!cover.isConnected){
    cover.style.cssText='position:fixed;inset:0;pointer-events:none;background:white;z-index:99999';
-   document.body.append(cover);
-   const a=cover.animate([{opacity:power===10?.55:.32},{opacity:0}],60);
-   a.onfinish=a.oncancel=()=>cover.remove();
+    cover.style.opacity='0';cover.setAttribute('aria-hidden','true');
+    document.body.append(cover);
+   }
+   cover.animate([{opacity:power===10?.55:.32},{opacity:0}],60);
   }
   if(impactPrefs.camera&&(now-lastCamera>220||power>(camera?.power||0))){
    lastCamera=now;camera?.cancel();

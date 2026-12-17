@@ -10,7 +10,12 @@
  canvas.className='killLayer';canvas.setAttribute('aria-hidden','true');
  const badge=document.createElement('b'),meter=document.createElement('div');
  badge.className='killBurst';meter.className='killMeter';
+ function setLabel(el,text){
+  if(!el.firstChild)el.append(document.createTextNode(text));
+  else if(el.firstChild.data!==text)el.firstChild.data=text;
+ }
  meter.innerHTML='<i></i><span></span>';
+ let releaseLayer;
  let owner,raf=0,tier=0,lastSound=-Infinity,lastStop=-Infinity,lastShake=-Infinity,slowUntil=0,hide,combo=0;
  const random=(lo,hi)=>lo+Math.random()*(hi-lo);
  const src=(type,stage)=>type==='boss'?'boss-'+(368+stage):'enemy-'+(type==='child'?'split':type);
@@ -32,7 +37,7 @@
  function reset(s){
   owner=s;slowUntil=tier=combo=0;lastSound=lastStop=-Infinity;recent.length=0;
   for(const pool of [bodies,pieces])for(const v of pool)v.end=0;
-  clearTimeout(hide);badge.remove();canvas.remove();meter.remove();
+  clearTimeout(hide);clearTimeout(releaseLayer);badge.remove();canvas.remove();meter.remove();
   if(raf)cancelAnimationFrame(raf);raf=0;
  }
  function prepare(){
@@ -50,7 +55,7 @@
   if(host&&meter.parentElement!==host)host.append(meter);
   const label='처치 '+s.kills+'   ·   남은 적 '+left;
   if(meter.lastChild.textContent!==label){
-   meter.lastChild.textContent=label;
+   setLabel(meter.lastChild,label);
    meter.firstChild.style.transform='scaleX('+s.kills/Math.max(1,s.kills+left)+')';
   }
  }
@@ -66,7 +71,7 @@
   }
   if(!tier)return;
   if(!badge.isConnected)$('field').append(badge);
-  if(badge.dataset.tier!==String(tier))badge.dataset.tier=tier;const caption='멀티킬 ×'+combo;if(badge.textContent!==caption)badge.textContent=caption;
+  if(badge.dataset.tier!==String(tier))badge.dataset.tier=tier;const caption='멀티킬 ×'+combo;setLabel(badge,caption);
   if(up&&!reduced.matches){
    badge.pulse?.cancel();
    badge.pulse=badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
@@ -116,6 +121,7 @@
   count(now,dead.length,!!boss);
   if(reduced.matches)return;
   const dense=s.enemies.length+dead.length>=80;
+  clearTimeout(releaseLayer);
   if(!canvas.isConnected)$('field').append(canvas);
   const w=Math.round(laneWidth||$('field').clientWidth),h=Math.round(laneHeight||$('field').clientHeight);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -193,7 +199,7 @@
   }
   ctx.resetTransform();
   if(live)raf=requestAnimationFrame(paint);
-  else canvas.remove();
+  else releaseLayer=setTimeout(()=>canvas.remove(),550); // Reuse the clear layer for adjacent bursts.
  }
  window.stdHitFeel={on:true,prepare,kills,counters,shake,pace:now=>now<slowUntil?.32:1};
 })();

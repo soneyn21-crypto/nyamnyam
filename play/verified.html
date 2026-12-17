@@ -13,10 +13,38 @@ history.replaceState(null,'',location.pathname)
 body{margin:0;background:radial-gradient(ellipse at top,#324459,#101326);color:#fff7dc;min-height:100svh;display:grid;place-items:center;font:17px/1.6 system-ui;text-align:center}
 main{max-width:26em;padding:1.4em}h1{font-size:1.5em;color:#ffda81}p{word-break:keep-all}
 a{display:inline-block;background:linear-gradient(#ffedab,#efa832);color:#402210;padding:.7em 2em;border-radius:2em;font-weight:800;text-decoration:none;box-shadow:0 4px #955120}
+@font-face{font-family:Kitchen;src:url(cookierun.woff2)}
+body{font-family:Kitchen,sans-serif}
+main{padding:1em;text-align:center}h1,p{margin:4px}
+form{display:grid;gap:8px}input,button{padding:9px;font:inherit;border-radius:12px;border:2px solid #dbad60}
+button{background:linear-gradient(#fff3be,#efaf39);color:#422309}
 </style>
 <main><h1>냠냠디펜스</h1><p>이 창을 닫고 가입하던 앱으로 돌아가세요.</p></main>
 <script>
 if(failed)document.querySelector('p').textContent='인증 링크가 만료되었거나 이미 사용되었습니다. 먼저 게임에서 로그인해 보세요.'
+else if(result.get('type')==='recovery'&&result.get('access_token')){
+ const token=result.get('access_token'),note=document.querySelector('p')
+ result.forEach((_,k)=>result.set(k,''))
+ document.querySelector('h1').textContent='비밀번호 재설정'
+ note.textContent='새 비밀번호를 두 번 입력하세요.'
+ note.setAttribute('role','status')
+ const form=document.createElement('form')
+ form.innerHTML='<input type="password" autocomplete="new-password" placeholder="새 비밀번호 · 8자 이상" required minlength="8" maxlength="128"><input type="password" autocomplete="new-password" placeholder="새 비밀번호 확인" required maxlength="128"><button>비밀번호 변경</button>'
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const [a,b,save]=form.elements
+  if(save.disabled)return
+  if(a.value!==b.value){note.textContent='비밀번호가 서로 달라요.';return}
+  save.disabled=true
+  try{
+   const {resetPassword}=await import('./league/cloud.js?v=recovery99')
+   await resetPassword(token,a.value)
+   form.reset();form.remove()
+   note.textContent='변경 완료! 앱에서 다시 로그인하세요.'
+  }catch(err){note.textContent=err.name==='Error'?err.message:'연결을 확인하고 다시 시도하세요.';save.disabled=false}
+ }
+ document.querySelector('main').append(form)
+}
 else if(returned){
  document.querySelector('h1').textContent='이메일 인증이 완료됐어요'
  if(window.BroadcastChannel){const c=new BroadcastChannel('nyam-mail-v1');c.postMessage('done');c.close()}

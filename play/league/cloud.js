@@ -17,6 +17,12 @@ async function post(path,body,token){
  }
  return d
 }
+// The recovery token belongs only to the mail tab, never the game save session.
+export async function resetPassword(token,password){
+ if(!token||password.length<8)throw Error('인증 링크와 비밀번호를 확인해 주세요.')
+ const r=await fetch(base+'/auth/v1/user',{method:'PUT',headers:{apikey,'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({password}),signal:AbortSignal.timeout(15000)})
+ if(!r.ok)throw Error(r.status===422?'이전과 다른 안전한 비밀번호를 입력하세요.':'인증이 만료됐어요. 메일을 다시 요청하세요.')
+}
 function store(d){
  localStorage.setItem(key,JSON.stringify({access:d.access_token,refresh:d.refresh_token,expires:d.expires_at,name:d.user.email}))
 }
@@ -50,6 +56,10 @@ export async function account({op,name,password,snapshot,rev}){
   return {}
  }
  const redirect='?redirect_to='+encodeURIComponent('https://soneyn21-crypto.github.io/nyamnyam/play/verified.html')
+ if(op==='recover'){
+  await post('/auth/v1/recover'+redirect,{email:name})
+  return {}
+ }
  if(op==='resend'){
   await post('/auth/v1/resend'+redirect,{type:'signup',email:name})
   return {pending:true}

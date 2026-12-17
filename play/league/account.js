@@ -4,7 +4,7 @@
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
-  if(cloud)return (await import('./cloud.js?v=sync93')).account(body)
+  if(cloud)return (await import('./cloud.js?v=recovery99')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()
@@ -76,6 +76,22 @@
 
   form.querySelector('p').textContent=user?user+' · 모험 진행, 편성, 영웅 자동 저장':'가입하면 게스트 기록을 이어받고, 로그인하면 계정 기록을 불러옵니다.'
   form.querySelector('div').innerHTML=(user?'<button value="logout">로그아웃</button><button value="login">다시 로그인</button>':'<button value="login">로그인</button><button value="join">회원가입</button>')+'<button type="button">닫기</button>'
+  if(cloud){
+   const recover=document.createElement('button')
+   recover.type='button';recover.className='recover';recover.textContent='비밀번호 재설정'
+   recover.onclick=async()=>{
+    if(busy||!id.reportValidity())return
+    if(Date.now()<resendAt){update('잠시 후 다시 시도하세요.');return}
+    busy=true;recover.disabled=true;pw.value=''
+    try{
+     await request({op:'recover',name:id.value.trim()})
+     resendAt=Date.now()+60000
+     update('가입한 주소라면 재설정 메일이 도착합니다.')
+    }catch(e){update(e.message)}
+    finally{busy=false;recover.disabled=false}
+   }
+   form.querySelector('div').append(recover)
+  }
   id.value=user;id.readOnly=!!user
   form.querySelector('[value=logout]')?.setAttribute('formnovalidate','')
   form.querySelector('[type=button]').onclick=()=>dialog.close()

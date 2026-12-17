@@ -129,14 +129,14 @@
  .batchConfirm footer button:first-child[data-glyph=exit]::before{display:none!important}
 }
 @layer actionFrames {
- #playMenu .lobTools :is(#homeSettings,#backWelcome):not([hidden]){
+ #playMenu .lobTools :is(#homeSettings,#backWelcome,#lobbyInstall):not([hidden]){
    display:flex!important;flex-flow:column nowrap!important;align-items:center!important;justify-content:center!important;gap:clamp(2px,.55dvh,4px)!important;
    height:clamp(44px,14dvh,96px)!important;width:clamp(44px,12dvh,88px)!important;font:clamp(10px,3dvh,18px)/1.1 Kitchen!important
  }
- #playMenu .lobTools :is(#homeSettings,#backWelcome)::before{
+ #playMenu .lobTools :is(#homeSettings,#backWelcome,#lobbyInstall)::before{
    position:static!important;inset:auto!important;width:clamp(27px,8.6dvh,62px)!important;height:clamp(27px,8.6dvh,62px)!important;flex:none!important;margin:0!important
  }
- #playMenu .lobTools :is(#homeSettings,#backWelcome)>:is(strong,.lobTileName){font:inherit!important;line-height:1.1!important;margin:0!important;height:auto!important}
+ #playMenu .lobTools :is(#homeSettings,#backWelcome,#lobbyInstall)>:is(strong,.lobTileName){font:inherit!important;line-height:1.1!important;margin:0!important;height:auto!important}
  #playMenu .lobSide button:not([hidden]) .lobTileName{min-width:0!important;width:100%!important}
  #playMenu .lobMain{right:3vw!important;width:40vw!important;bottom:24dvh!important}
  #playMenu .passAwards{flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;top:18dvh!important;right:3.6vw!important;width:auto!important;gap:3.4dvh!important}
@@ -222,5 +222,30 @@
  @media(orientation:landscape) and (max-width:700px){
   #heroPanel .heroPortrait>.heroPaging{padding:0!important}
   #heroPanel .heroPortrait>.stdGrade>.stdGradeStars::before{content:none!important}
+ }
+}
+
+@layer actionFrames {
+ #playMenu .lobWallet .lobCoin i{
+  min-width:0!important;min-height:0!important;
+  &::after{display:none!important;content:none!important}
+  display:block!important;width:clamp(19px,5dvh,27px)!important;height:clamp(19px,5dvh,27px)!important;
+  font-size:0!important;line-height:0!important;color:transparent!important;flex:none!important;
+  background:url(art/kitchen/plus.webp) center/contain no-repeat!important
+ }
+ #playMenu .passAwards .passAward .passRibbon{
+  bottom:2px!important;box-sizing:border-box!important;align-content:center!important;line-height:1!important
+ }
+ #sysHub .sysHead :is(.p16Story,.sysTutAgain)[data-glyph]{
+  height:clamp(36px,10dvh,42px)!important;min-height:36px!important;position:relative!important;
+  --lead:clamp(16px,4.4dvh,24px);padding-inline:calc(var(--lead) + 5px)!important;white-space:nowrap!important
+ }
+ #sysHub .sysHead :is(.p16Story,.sysTutAgain)[data-glyph]::before{
+  position:absolute!important;left:3px!important;top:50%!important;translate:0 -50%!important;
+  width:var(--lead)!important;height:var(--lead)!important;margin:0!important
+ }
+ @media(max-width:700px){
+  #sysHub .sysHead{gap:4px!important}
+  #sysHub .sysHead :is(.p16Story,.sysTutAgain)[data-glyph]{font-size:12px!important}
  }
 }

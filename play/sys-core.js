@@ -229,9 +229,19 @@
   return r;
  }
  // 전투 배율(sys-battle.js): 튜토리얼 1-1~1-3 은 배율 없음
+ // A counter is counted once per mechanic, regardless of duplicate slots.
+ function counterPlan(info,slots=S.form.slots){
+  if(!info?.boss||info.floor)return {bonus:0,total:0,hits:0};
+  const team=slots.filter(id=>id&&owned(id)).map(id=>byId[id]).filter(Boolean);
+  const goals=[...new Set(info.gimmicks)];
+  const hits=goals.filter(g=>team.some(u=>COUNTER[g]?.some(k=>u.skill===k||u.range===k))).length;
+  return {hits,total:goals.length,bonus:hits*4};
+ }
  function strategyTip(info){
   const counters=[...new Set(info.gimmicks.flatMap(g=>COUNTER[g]||[]))];
-  const key=counters.find(k=>S.form.slots.some(id=>id&&(byId[id]?.skill===k||byId[id]?.range===k)))||counters[0];
+  const ready=k=>S.form.slots.some(id=>id&&owned(id)&&(byId[id]?.skill===k||byId[id]?.range===k));
+  const missing=info.gimmicks.find(g=>COUNTER[g]&&!COUNTER[g].some(ready));
+  const key=(info.boss&&missing?COUNTER[missing][0]:counters.find(ready))||counters[0];
   return D.skillKo[key]||D.rangeKo[key]||'광역';
  }
  function battleMods(info,p=power()){
@@ -386,7 +396,7 @@
  root.nyamSys={KEY,D,byId,get state(){return S},save,reload(){S=load();return S},reset(){S=fresh();seedStart(S);save();return S},
   setRandom(f){rnd=f},dayKey,weekNo,
   units:D.units,pool,livePool,artOk,owned,copies,unitBonus,codex,heroes,heroFactor,
-  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,recommend,gimmicks,strategyTip,COUNTER,
+  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,recommend,gimmicks,counterPlan,strategyTip,COUNTER,
   coverage,coverCells,PATH,inRange,
   rates,gachaLevel,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,

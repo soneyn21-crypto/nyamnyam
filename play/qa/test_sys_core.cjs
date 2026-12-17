@@ -62,3 +62,14 @@ console.log('test_sys_core: ok · power',S.power(),'· pulls',S.state.gacha.pull
  assert(Math.abs(S.power(ids,hr.id)-before*1.10)<2);
  assert(!S.synergy([ids[0],ids[0],...ids.slice(2)],hr.id).secret);
 }
+// Boss preview and battle share a capped roster bonus, never awarded for locked units.
+{
+ const boss={boss:'월드 보스',gimmicks:['적 가속','분열']};
+ const team=['field','chain'].map(skill=>S.units.find(u=>u.skill===skill).id);
+ team.forEach(id=>S.state.cards[id]={N:1});
+ assert.equal(S.counterPlan(boss,team).bonus,8);
+ assert.equal(S.counterPlan(boss,[team[0],team[0]]).bonus,4);
+ assert.equal(S.counterPlan({...boss,boss:''},team).bonus,0);
+ delete S.state.cards[team[0]];
+ assert.equal(S.counterPlan(boss,team).bonus,4);
+}

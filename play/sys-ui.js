@@ -122,7 +122,10 @@
   const combo=S.synergy();
   const guide=h('div','sysMatchPlan');
   const preview=h('img','sysMapPreview');preview.src=info.map.mapFile;preview.alt='';
-  guide.append(preview,h('strong','',esc(WNAME[info.w-1])),h('span','','추천 · '+esc(S.strategyTip(info))));
+  const plan=S.counterPlan(info);
+  const strategy=plan.total&&plan.hits===plan.total?'약점 공략 · 보스 피해 +'+plan.bonus+'%':
+   plan.total?S.strategyTip(info)+' 편성 시 보스 피해 +4%':'추천 · '+S.strategyTip(info);
+  guide.append(preview,h('strong','',esc(WNAME[info.w-1])),h('span','',esc(strategy)));
   if(S.unlocked('hero'))guide.append(h('small','',combo.secret?'비밀 만찬 · 보스 피해 +8%':'조합 · '+esc(combo.hint)));
   box.prepend(guide);
   if(undo)rec.textContent='추천 취소';

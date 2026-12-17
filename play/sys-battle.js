@@ -27,7 +27,7 @@
   wrap('unitStrikeDamage',base=>function(s,u,r,target){
    const d=base.apply(this,arguments);
    if(!(live()&&s===player&&typeof d==='number'))return d;
-   const out=d*mods.dmg*(mods.feast&&target?.type==='boss'?1.08:1)*(u&&formArt.has(u.id)?1.05:1);
+   const out=d*mods.dmg*(target?.type==='boss'?1+((mods.feast?8:0)+mods.counter)/100:1)*(u&&formArt.has(u.id)?1.05:1);
    if(target&&target.type==='boss'&&active.phases>1&&target.hp>0){
     const left=(target.hp-out)/target.max,step=1/active.phases,next=(target.sysPhase||1);
     if(next<active.phases&&left<=1-step*next){target.sysPhase=next+1;target.pace=(target.pace||1)*1.15;try{battleMoment?.('보스 '+(next+1)+'페이즈!','더 빨라졌어요',true)}catch{}}
@@ -44,7 +44,7 @@
  // 단계 시작: 기존 beginGame('solo') 흐름 그대로(이어하기·코치·연출 유지)
  function start(info,replay=false){
   hook();
-  active=info;mods=S.battleMods(info);mods.feast=S.synergy().secret;stat={start:0};
+  active=info;mods=S.battleMods(info);mods.feast=S.synergy().secret;mods.counter=S.counterPlan(info).bonus;stat={start:0};
   try{const mf=info.map&&info.map.mapFile||'';if(info.w>10&&mf&&!/^map2-([1-9]|10)\.webp$/.test(mf))document.body.dataset.sysMap=mf.replace('.webp','');else delete document.body.dataset.sysMap}catch{}
   formArt=new Set(S.state.form.slots.filter(Boolean).map(id=>S.byId[id]?.art).filter(Boolean));
   tint(true);
@@ -87,7 +87,9 @@
   else if(next)actions.push(['다음 '+(next.floor?next.name:next.name),()=>{S.select(next.w,next.l,next.d);start(next,true)},'primary']);
   actions.push(['다시 하기',()=>start(info,true),next||pack?'':'primary'],['로비',()=>{active=null;tint(false);if(typeof selectMode==='function')selectMode();else{close();showHome()}window.nyamSysTut?.afterBattle?.(out,info)}]);
   const combo=S.synergy();
-  const goal=won&&next?'<p class="sysHint">다음 목표 · '+next.name+' · '+(next.rec>S.power()?'전투력 +'+S.formatPower(next.rec-S.power()):S.unlocked('hero')&&!combo.secret?combo.hint:'별 3개 도전')+'</p>':'';
+  const plan=S.counterPlan(next);
+  const hint=plan.hits<plan.total?S.strategyTip(next)+' 편성':next?.rec>S.power()?'전투력 +'+S.formatPower(next.rec-S.power()):S.unlocked('hero')&&!combo.secret?combo.hint:'별 3개 도전';
+  const goal=won&&next?'<p class="sysHint">다음 목표 · '+next.name+' · '+hint+'</p>':'';
   dialog(won?'냠냠 방어 완료!':'다시 도전해요',
    '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+goal+(won?'':'<p class="sysHint">'+(out.stuck?'덱 추천으로 편성 바꾸기':info.gimmicks[0]+' · '+S.strategyTip(info)+' 추천')+'</p>')+'</div>',actions);
   try{if(typeof resultReaction==='function')resultReaction()}catch{}
