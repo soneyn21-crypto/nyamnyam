@@ -36,6 +36,7 @@
   });
  }
  function tint(on){
+  if(!on)delete document.body.dataset.sysMap;
   const b=document.body;if(!b)return;
   const t=on&&active?(active.d===2?'hell':active.d===1?'dusk':''):'';
   if(t)b.dataset.sysTint=t;else delete b.dataset.sysTint;

@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  if(window.portrait1216)return;window.portrait1216=1;
- const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1220j';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='portrait1216.css?v=1220k';document.head.append(css);
  // 새 로고(포커 글자 없음)
  const logo=document.querySelector('#homeScreen h1 img');if(logo)logo.src='art/ui3/logo2.webp';
  // 전투 설정 타일 아이콘
@@ -20,7 +20,7 @@
  setTimeout(()=>{for(const n of ['logo2','ribbon_win','ribbon_lose','ic_pause','ic_home','wave_banner']){const i=new Image();i.src='art/ui3/'+n+'.webp'}},2000);
  // 안내 조명이 대상 없이 남아 화면 전체가 어두워지는 것 방지: 대상 칸이 없거나 말풍선이 안 보이면 어둡게 하지 않음
  window.p16Busy=()=>document.body.dataset.turn==='fight'&&document.getElementById('overlay')?.hidden!==false;
- setInterval(()=>{const L=document.querySelector('.coachLayer');if(!L)return;if(L.hidden){L.classList.add('p16NoDim');return}const h=L.querySelector('.coachHole'),b=L.querySelector('.coachBubble');if(!h)return;
+ setInterval(()=>{const L=document.querySelector('.coachLayer');if(!L)return;if(L.hidden){L.classList.toggle('p16NoDim',true);return}const h=L.querySelector('.coachHole'),b=L.querySelector('.coachBubble');if(!h)return;
   const r=h.getBoundingClientRect(),br=b&&b.getBoundingClientRect();const lost=L.hidden||r.width<6||r.height<6||!br||br.width<4||(typeof tutorialActive!=='undefined'&&!tutorialActive&&!L.classList.contains('tour'));
   L.classList.toggle('p16NoDim',!!lost)},400);
  // 세로 로비 왼쪽 메뉴 줄이 아래 '이어하기'·스테이지 칸을 덮지 않게: 남는 높이에 맞춰 1줄 → 2줄 → 축소

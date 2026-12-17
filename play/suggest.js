@@ -102,4 +102,4 @@ function nextHint(s,tracker,api){
 }
 const strategyTracker={};
 const strategyAPI={dish:id=>dish(id),pairs:s=>pairOptions(s),rollCost:s=>rollCost(s),rerollCost:s=>rerollCost(s),canReroll:s=>canReroll(s)};
-function renderStrategyTip(s){const el=$('strategyTip');if(!el)return;if(ended||s.status!=='live'||!showHints){el.hidden=true;return}const a=nextHint(s,strategyTracker,strategyAPI);if(!a){el.hidden=true;return}if(el.dataset.tip!==a.key||el.hidden){el.dataset.tip=a.key;el.textContent='꿀팁 · '+a.text;el.hidden=false}}
+function renderStrategyTip(s){const el=$('strategyTip');if(!el)return;if(ended||s.status!=='live'||!showHints){if(!el.hidden)el.hidden=true;return}const a=nextHint(s,strategyTracker,strategyAPI);if(!a){if(!el.hidden)el.hidden=true;return}if(el.dataset.tip!==a.key||el.hidden){el.dataset.tip=a.key;el.textContent='꿀팁 · '+a.text;el.hidden=false}}

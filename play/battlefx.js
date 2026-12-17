@@ -150,6 +150,7 @@
  const packed=()=>player?.enemies.length>=80&&(globalThis.stdCombatPerf?.low||sp()===3);
  function release(el,animation){
   if(!leased.delete(el))return;
+  el.remove();
   el.trigger=null;
   if(animation)animation.onfinish=animation.oncancel=null;
   if(el.anchor){anchors.delete(el.anchor);el.anchor=null}
@@ -158,17 +159,15 @@
   el.replaceChildren();
   for(const key of Object.keys(el.dataset))delete el.dataset[key];
   live=Math.max(0,live-1);
-  if(el.localName!=='i'||!packed()||!el.isConnected||shots.length>=3){el.remove();return}
-
-  el.style.visibility='hidden';
+  if(el.localName!=='i'||!packed()||shots.length>=6)return;
   shots.push(el);
  }
  function node(tag,img,w,h){
   if(live>=(packed()?6:player?.enemies.length>=80?14:MAX))return null;
   const el=tag==='i'&&shots.length?shots.pop():document.createElement(tag);
   leased.add(el);el.trigger=null;
-  el.className='';el.style.cssText='';
-  if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}
+  if(el.className)el.className='';
+  el.style.cssText=img?'background-image:url('+A+img+'.webp);width:'+w+'px;height:'+(h||w)+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-(h||w)/2)+'px':'';
   if(el.parentNode!==shotRoot)shotRoot.append(el);live++;return el;
  }
  const px=(x,y)=>[x*W/100,y*H/100];
@@ -414,7 +413,7 @@
   if(img){
    el.dataset.art='vfx-'+key;
    // The delivered slash sheet has real alpha.
-   el.className='arenaImpact';$('enemies').append(el);
+   el.className='arenaImpact';
    child.style.cssText='display:block;width:400%;height:200%;background:url('+img.src+') 0 0/contain no-repeat';
   }else if(skill!=='chain'&&skill!=='pierce')unitFx.tint(child,fx,A+'sheet-'+name+'.webp');
   const frames=Array.from({length:count+1},(_,i)=>{
@@ -479,7 +478,7 @@
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
   if(sparks.size)sparkFrame=requestAnimationFrame(drawSparks);
-  else sparkLayer.remove();
+  // Keep the transparent canvas mounted until clear() between battles.
  }
  function contacts(hits,now){
   if(!ok(player)||!ready())return;
@@ -506,7 +505,7 @@
   if(sparks.size&&!sparkFrame){
    const ratio=Math.min(devicePixelRatio,2),sw=Math.round(W*ratio),sh=Math.round(H*ratio);
    if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
-   sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);$('enemies').append(sparkLayer);drawSparks(now);
+   sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);if(!sparkLayer.isConnected)$('enemies').append(sparkLayer);drawSparks(now);
   }
   // Merge simultaneous full-screen accents to avoid strobing during volleys.
   if(white&&impactPrefs.flash&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){

@@ -47,15 +47,15 @@
   top.append(profile, wallet, tools);
 
   const side = make('div', 'lobSide');
-  const passes=make('div','passLinks'),awards=make('div','passAwards');
+  const awards=make('div','passAwards');
   for(const [monthly,title] of [[false,'시즌 패스'],[true,'월간 패스']]){
     const link=make('button','passAward');link.type='button';
     const emblem=make('img','passEmblem',{alt:'',src:monthly?'art/kitchen/month.webp':'art/kitchen/season.webp'});
     link.append(emblem,make('span','passRibbon',{textContent:title}));
     link.onclick=()=>window.openPass(monthly);awards.append(link);
   }
-  const league=make('button','passLink');league.type='button';league.textContent=location.hostname.endsWith('.github.io')?'온라인 대전':'유저 리그';league.onclick=()=>import('./league/ui.js?v=season2').then(m=>m.openLeague(nick()));passes.append(league);
-  side.append(passes);
+  const league=make('button','passLink');league.type='button';league.textContent=location.hostname.endsWith('.github.io')?'온라인 대전':'유저 리그';league.onclick=()=>import('./league/ui.js?v=season2').then(m=>m.openLeague(nick()));league.id='leagueOpen';
+
   const main = make('div', 'lobMain');
   const nav = make('nav', 'lobNav', { ariaLabel: '로비 메뉴' });
   nav.setAttribute('aria-label', '로비 메뉴');
@@ -63,6 +63,9 @@
   const move = (id, to) => { const n = $(id); if (n) to.append(n); return n; };
   // 하단 탭: 자주 쓰는 순서
   for (const id of ['shopOpen', 'collectionOpen', 'heroOpen', 'homeBook', 'homeRanks']) move(id, nav);
+  const leagueName=make('strong','',{textContent:league.textContent});
+  league.replaceChildren(leagueName);
+  nav.append(league);
   const portraitShop = $('portraitStore');
   if (portraitShop) { portraitShop.innerHTML = nav.querySelector('#shopOpen').innerHTML; portraitShop.setAttribute('aria-label', '상점'); nav.prepend(portraitShop); }
   // 왼쪽 빠른 메뉴
@@ -116,10 +119,10 @@
     stageCard.hidden = false;
     const stars = window.stdStars?.get?.(info.star) || 0;
     stageCard.querySelector('.lobStageArt').style.setProperty('--lob-scene', info.scene ? 'url("' + info.scene + '")' : 'none');
-    stageCard.querySelector('.lobStageNo').textContent = '스테이지 ' + info.caption;
-    stageCard.querySelector('.lobStageName').textContent = info.name + (info.mission ? ' · ' + info.mission : '');
+    stageCard.querySelector('.lobStageNo').textContent = '스테이지 선택  ›  ' + info.caption;
+    stageCard.querySelector('.lobStageName').textContent = info.name + (info.mission ? '　' + info.mission : '');
     stageCard.querySelectorAll('.lobStars i').forEach((n, i) => n.classList.toggle('on', i < stars));
-    stageCard.setAttribute('aria-label', '스테이지 ' + info.caption + ' ' + info.name + ' · 별 ' + stars + '개 · 스테이지 선택');
+    stageCard.setAttribute('aria-label', '스테이지 선택  ›  ' + info.caption + ' ' + info.name + ' · 별 ' + stars + '개 · 스테이지 선택');
   };
 
   function paint() {

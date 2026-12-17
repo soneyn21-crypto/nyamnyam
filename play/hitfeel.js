@@ -66,7 +66,7 @@
   }
   if(!tier)return;
   if(!badge.isConnected)$('field').append(badge);
-  badge.dataset.tier=tier;badge.textContent='멀티킬 ×'+combo;
+  if(badge.dataset.tier!==String(tier))badge.dataset.tier=tier;badge.textContent='멀티킬 ×'+combo;
   if(up&&!reduced.matches){
    badge.pulse?.cancel();
    badge.pulse=badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
@@ -176,7 +176,7 @@
    else ctx.ellipse(0,0,r,.64*r,0,0,Math.PI*2);
    ctx.fill();ctx.restore();
   }
-  if(live)raf=requestAnimationFrame(paint);else canvas.remove();
+  if(live)raf=requestAnimationFrame(paint);
  }
  window.stdHitFeel={on:true,prepare,kills,counters,shake,pace:now=>now<slowUntil?.32:1};
 })();

@@ -10,6 +10,13 @@
  #coins.cfxBump{animation:cfxBump .32s cubic-bezier(.3,1.8,.5,1)}
  @keyframes cfxBump{0%{scale:1}35%{scale:1.32;color:#fff6a8;text-shadow:0 0 10px #ffd76a}100%{scale:1}}
  @media (prefers-reduced-motion:reduce){.cfxCoin{display:none}}`;document.head.append(css);
+ // A payout should not invalidate unrelated HUD and lobby :has() rules.
+ const payout=document.createElement('div');
+ payout.style.display='contents';
+ payout.setAttribute('aria-hidden','true');
+ const payouts=payout.attachShadow({mode:'open'});
+ payouts.append(css.cloneNode(true));
+ document.body.append(payout);
  let last=null,owner=null,sndAt=0,acc=0,accT=0;
  const allowed=()=>{try{return typeof audioAllowed!=='function'||audioAllowed()}catch{return true}};
  function clink(n){const now=performance.now();if(now-sndAt<110||!allowed())return;sndAt=now;
@@ -59,7 +66,7 @@
    if(slot.busy)continue;
    const i=launched++,p=origins[i],sx=field.left+field.width*(p?.x??.5),sy=field.top+field.height*(p?.y??.45);
    const c=slot.el,bend=(Math.random()-.5)*74;
-   slot.busy=true;document.body.append(c);
+   slot.busy=true;payouts.append(c);
    const dropX=sx+bend*.46,dropY=Math.min(height-14,sy+12);
    const point=(x,y,k)=>'translate('+x+'px,'+y+'px) scale('+k+')';
    const frames=[{offset:0,transform:point(sx,sy,.42)},
@@ -87,7 +94,7 @@
   }
   if(!launched)clink(n);
   if(dense)return;
-  const g=document.createElement('b');g.className='cfxGain';g.textContent='+'+(delta*K).toLocaleString('ko-KR')+'G';document.body.append(g);
+  const g=document.createElement('b');g.className='cfxGain';g.textContent='+'+(delta*K).toLocaleString('ko-KR')+'G';payouts.append(g);
   g.animate([{translate:(r.left)+'px '+(r.bottom+2)+'px',opacity:0,scale:'.7'},{offset:.2,opacity:1,scale:'1.1'},{offset:.75,opacity:1,scale:'1'},{translate:(r.left)+'px '+(r.bottom+16)+'px',opacity:0}],{duration:1100,fill:'both'}).onfinish=()=>g.remove();
  }
  function tick(){

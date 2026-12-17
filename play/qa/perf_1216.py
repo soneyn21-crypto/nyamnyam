@@ -8,7 +8,9 @@ from playwright.sync_api import sync_playwright
 URL = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://127.0.0.1:8765/play/')
 arg = lambda k, d: type(d)(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
 RATE, RUNS, STAGE, SECS = arg('--rate', 4), arg('--runs', 2), arg('--stage', 15), arg('--secs', 8)
+BURST = arg('--burst',0)
 CROWD = arg('--crowd',0)
+if not 0 <= BURST <= CROWD: raise ValueError('burst must be between zero and crowd')
 SPEED = arg('--speed',3 if CROWD else 1)
 PROFILE = '--profile' in sys.argv
 ONLY = arg('--only', '')
@@ -29,10 +31,10 @@ setup = """n=>{
  if(window.horde1216){horde1216.times=[[0.5,1.5],[6,7.5],[12,13.5]];s._hordeRound=null}
 }"""
 sample = """async(secs)=>{
- const d=[],alive=[],start=performance.now();let t=start;const heap0=performance.memory?.usedJSHeapSize||0;
+ const kills=player.kills,d=[],alive=[],start=performance.now();let t=start;const heap0=performance.memory?.usedJSHeapSize||0;
  do{await new Promise(requestAnimationFrame);const now=performance.now();d.push(now-t);t=now;alive.push(player.enemies.length)}while(t-start<secs*1000);
  const sorted=[...d].sort((a,b)=>b-a);const tail=sorted.slice(0,Math.max(1,Math.ceil(d.length*.01)));
- return {fps:d.length*1000/(t-start),low:1000*tail.length/tail.reduce((a,b)=>a+b),long:d.filter(x=>x>50).length,
+ return {kills:player.kills-kills,p99:sorted[Math.floor(sorted.length*.01)],fps:d.length*1000/(t-start),low:1000*tail.length/tail.reduce((a,b)=>a+b),long:d.filter(x=>x>50).length,
   alive:alive.reduce((a,b)=>a+b,0)/alive.length,peak:Math.max(...alive),heapMB:((performance.memory?.usedJSHeapSize||0)-heap0)/1048576,status:player.status};
 }"""
 
@@ -55,7 +57,7 @@ def run(browser, on):
         page.evaluate('rate=>{speedTrialActive=()=>true;speed=rate;render()}', SPEED)
     if CROWD:
         # Isolated stress fixture only. Normal games end at 300.
-        page.evaluate('''([count,rate])=>{
+        page.evaluate('''([count,rate,burst])=>{
           const s=player;
           speedTrialActive=()=>true;speed=rate;
           defeatLimit=()=>count+1;
@@ -64,10 +66,27 @@ def run(browser, on):
             spawn(s,['normal','fast','armor'][i%3]);
             const e=s.enemies.at(-1);e.hp=e.max=1e10;e.d=i/count;
           }
+          const create=spawn;
+          if(burst){
+            const original=step;
+            let next=s.time+.5;
+            step=function(state,dt,ai){
+              if(state===s&&s.time>=next){
+                next+=1.5;
+                for(const e of s.enemies.slice(0,burst))dealDamage(e,e.hp);
+              }
+              const result=original.apply(this,arguments);
+              if(state===s&&s.status==='live')for(let i=s.enemies.length;i<count;i++){
+                create(s,['normal','fast','armor'][i%3]);
+                const e=s.enemies.at(-1);e.hp=e.max=1e10;
+              }
+              return result;
+            }
+          }
           spawn=()=>{};s.nextSpawn=1e6;s.eliteRound=jokerRound(s);
           if(window.horde1216)horde1216.enabled=false;
           render()
-        }''',[CROWD,SPEED])
+        }''',[CROWD,SPEED,BURST])
     page.wait_for_timeout(2500)
     if PROFILE:
         cdp.send('Profiler.enable'); cdp.send('Profiler.start')
@@ -111,7 +130,7 @@ def main():
             out.setdefault('on' if on else 'off', []).append(run(browser, on))
         browser.close()
     for k, v in out.items():
-        s = {m: round(statistics.mean(r[m] for r in v), 1) for m in ('fps', 'low', 'long', 'alive', 'peak', 'heapMB')}
+        s = {m: round(statistics.mean(r[m] for r in v), 1) for m in ('fps', 'low','kills','p99', 'long', 'alive', 'peak', 'heapMB')}
         print(k, json.dumps(s, ensure_ascii=False), [r.get('errors') for r in v if r.get('errors')])
         if PROFILE:
             for r in v[:1]:
