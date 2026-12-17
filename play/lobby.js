@@ -47,10 +47,12 @@
   top.append(profile, wallet, tools);
 
   const side = make('div', 'lobSide');
-  const passes=make('div','passLinks');
+  const passes=make('div','passLinks'),awards=make('div','passAwards');
   for(const [monthly,title] of [[false,'시즌 패스'],[true,'월간 패스']]){
-    const link=make('button','passLink');link.type='button';link.textContent=title;
-    link.onclick=()=>window.openPass(monthly);passes.append(link);
+    const link=make('button','passAward');link.type='button';
+    const emblem=make('img','passEmblem',{alt:'',src:monthly?'art/ui/pass-month.svg':'art/ui/pass-season.svg'});
+    link.append(emblem,make('span','passRibbon',{textContent:title}));
+    link.onclick=()=>window.openPass(monthly);awards.append(link);
   }
   const league=make('button','passLink');league.type='button';league.textContent='⚔ 유저 리그';league.onclick=()=>import('./league/ui.js?v=inline2').then(m=>m.openLeague(nick()));passes.append(league);
   side.append(passes);
@@ -108,6 +110,7 @@
   stageCard.innerHTML = '<span class="lobStageArt" aria-hidden="true"></span><span class="lobStageText"><small class="lobStageNo"></small><b class="lobStageName"></b></span><span class="lobStars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lobStageGo" aria-hidden="true"></span>';
   stageCard.onclick = () => $('worldOpen')?.click();
   main.insertBefore(stageCard, deploy || null);
+  main.insertBefore(awards,stageCard);
   const paintStage = () => {
     let info; try { info = worldJourney.lobbyInfo(); } catch { stageCard.hidden = true; return; }
     stageCard.hidden = false;
