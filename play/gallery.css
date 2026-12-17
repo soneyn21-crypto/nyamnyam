@@ -1,0 +1,141 @@
+@layer gallery {
+ @media (orientation:landscape){
+  #store.stdShop .stdBody{
+   --rail:clamp(88px,14.7vw,191px);display:grid!important;
+   grid-template-columns:var(--rail) minmax(0,1fr) clamp(206px,26vw,330px)!important;
+   grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important;min-height:0!important
+  }
+  #store.stdShop[data-shop-view=draw] .stdBody{grid-template-columns:var(--rail) minmax(0,1fr)!important}
+  #store .stdBody>.stdTabs{grid-area:1/1!important;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:repeat(7,minmax(0,1fr))!important;gap:clamp(2px,.75dvh,6px)!important;padding:4px!important;width:auto!important;min-height:0!important;height:auto!important;align-self:stretch!important;overflow:hidden!important}
+  #store .stdTabs>button[data-section]{grid-column:1!important;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;min-height:0!important;height:100%!important;padding:0 0 0 8%!important;gap:5%!important;font-size:clamp(12px,1.85vw,22px)!important}
+  #store .stdTabs button[data-section]>img{width:min(4.6vw,7.6dvh)!important;height:86%!important;object-fit:contain!important}
+  #store .stdBody>#shelf,#store .stdBody>#collectionLab{grid-area:1/2!important;min-width:0!important;min-height:0!important}
+  #store .stdBody>.stdRoom{grid-area:1/3!important;min-height:0!important}
+  #store .stdChips{display:flex!important;gap:4px!important;flex-wrap:nowrap!important;padding:4px 0!important;overflow:auto!important}
+  #store .stdChips button{flex:1 0 auto!important;min-width:0!important;padding:3px 5px!important;--sz:clamp(19px,5.6dvh,35px)!important}
+  @media(max-width:760px){
+   #store.stdShop .stdBody{grid-template-columns:var(--rail) minmax(0,1fr)!important}
+   #store .stdBody>.stdRoom{display:none!important}
+   #store.stdShop #shelf{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+   #store.stdShop #shelf .stdAisle{grid-column:1/-1!important}
+  }
+ }
+ #store .sheetHead button[data-glyph]{--sz:clamp(22px,6.2dvh,38px)!important}
+ #store .stdArt>img:not(.arenaPrint),#store .stdArt>span:only-child:not(.stdDmgArt,.piece,.stdMapArt)>img:only-child{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+ #store .stdCard .stdArt{min-height:0!important}
+ #store .stdCard .stdArt:has(.arenaPrint,.stdDmgArt){padding:0!important}
+ .arenaPrint{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:9px}
+ #store .srStage.skinDisplay{height:clamp(76px,27dvh,206px)!important;flex:none!important}
+ #store .skinDisplay>.arenaPrint{object-fit:contain!important}
+ #store .skinDisplay .itemEdge{display:none!important}
+ .stdDmgArt:has(.impactPrint){display:grid!important;grid-template-columns:42% 58%!important;grid-template-rows:1fr 1fr!important;place-items:center!important;width:100%!important;height:100%!important;gap:0!important;padding:3px!important;container-type:size}
+ .stdDmgArt img.impactPrint{grid-area:1/1/3/2!important;width:95%!important;height:95%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;border-radius:12%}
+ .stdDmgArt:has(.impactPrint) i{font-size:min(14cqw,35cqh)!important;line-height:1!important;transform:none!important;padding:1px 3px!important;white-space:nowrap!important}
+ .stdDmgArt:has(.impactPrint) i.emph{font-size:min(16cqw,38cqh)!important}
+ body[data-dmg-skin^="dmg-"] #field .hitLoss .damageRow{color:inherit!important;-webkit-text-stroke:inherit!important;text-shadow:inherit!important}
+ body[data-rest-map]:not([data-rest-map=house]) #myArena .stageTerrain{border-image:none!important;background:var(--skinPainting) center/cover no-repeat!important}
+ body[data-rest-map]:not([data-rest-map=house]) #field>.stdSkinFrame{display:none!important}
+ #heroPanel .chefPortrait{display:block;border:2px solid #f8d280;border-radius:16%;box-shadow:0 2px 7px #120c22aa;object-fit:cover;aspect-ratio:1}
+ #heroPanel .heroStage{container-type:size}
+ #heroPanel .heroRoleCard .chefPortrait{width:min(94cqw,calc(100cqh - 25px))!important;height:auto!important;max-height:none!important}
+ #heroPanel .heroPickerCard .chefPortrait{width:min(92%,13dvh,90px)!important;height:auto!important}
+ #heroPanel .gearOwner .chefPortrait{width:min(90%,12dvh)!important;height:auto!important}
+ #sysHub .sysHeroChip{display:grid!important;grid-template-columns:auto auto;align-items:center;column-gap:6px}
+ .sysHeroChip img{grid-row:1/3;width:36px;height:36px;border-radius:8px}
+ #cinemaTheater[open]{display:flex!important;flex-direction:column!important;width:min(96vw,1100px)!important;height:94dvh!important;overflow:hidden!important;padding:1.5dvh!important;gap:1dvh}
+ #cinemaTheater>header{height:13dvh!important;min-height:40px!important}
+ #cinemaList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;flex:1;min-height:0;gap:1.5dvh!important}
+ #cinemaList button{display:flex!important;position:relative!important;align-items:flex-end!important;justify-content:center!important;overflow:hidden!important;padding:0!important;min-height:0!important;border:2px solid #885c38!important;border-radius:12px!important;isolation:isolate}
+ #cinemaList button[aria-pressed=true]{border-color:#ffcf5f!important}
+ #cinemaList button img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:-1}
+ #cinemaList button strong{width:100%;color:#fff7d9!important;font:clamp(13px,3.7dvh,23px)/1.25 Kitchen;padding:2dvh 0 1dvh;background:linear-gradient(transparent,#160d20e8 48%);text-shadow:0 2px 2px #160812;white-space:nowrap}
+ #cinemaList button small{position:absolute!important;top:5px;left:6px;margin:0!important;font-size:clamp(10px,2.6dvh,15px)!important;color:white!important;background:#130d24dd!important}
+ #cinemaList button::before,#cinemaList button::after,#cinemaStatus:empty{display:none!important}
+ #cinemaDetail{font-size:clamp(12px,3.2dvh,20px)!important;text-align:center!important;padding:1dvh!important;min-height:0!important;margin:0!important}
+}
+@layer gallery{
+ #cinemaTheater #openLibrary,#supperBook button{display:block!important;position:static!important;width:auto!important;height:auto!important;min-height:30px!important;border:1px solid #ffcf7d!important;border-radius:9px!important;background:linear-gradient(#90402a,#59231e)!important;color:#fff2d0!important;font:clamp(13px,3dvh,19px) Kitchen!important;padding:4px 13px!important;white-space:nowrap}
+ #cinemaTheater #openLibrary{margin-left:auto!important;margin-right:55px!important}
+ #supperBook[open]{display:grid!important;grid-template-rows:auto 1fr auto!important;width:min(96vw,940px)!important;height:96dvh!important;max-height:96dvh!important;padding:0!important;background:#271d23!important;border:2px solid #d49854!important;border-radius:15px!important;color:#ffdc93!important;overflow:hidden!important}
+ #supperBook::backdrop{background:#130c15dd}
+ #supperBook nav,#supperBook footer{display:flex;justify-content:space-between;align-items:center;padding:1dvh 2vw;gap:10px;font:clamp(13px,3dvh,20px) Kitchen}
+ #supperBook select{min-width:0;max-width:58%;font:inherit;padding:4px;color:#32221a;background:#ffeccb;border-radius:6px}
+ #supperBook button:disabled{opacity:.5}
+ #supperBook article{overflow:auto!important;touch-action:pan-y!important;overscroll-behavior:contain;background:#fff6e4;color:#342222;padding:3dvh max(5%,(100% - 640px)/2) 7dvh;text-align:left;outline:none;font:clamp(16px,2.6vw,21px)/1.85 Kitchen,sans-serif;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;text-shadow:none;user-select:text}
+ #supperBook article img{width:100%;height:32dvh;object-fit:cover;border-radius:10px;display:block;margin-bottom:1em}
+ #supperBook article small{color:#914727}
+ #supperBook article h2{font-size:1.45em;margin:0 0 .7em;line-height:1.4}
+ #supperBook article p{margin:0 0 .85em}
+}
+@layer gallery{
+ #store .stdBody #shelf .stdChips button{width:auto!important;min-width:0!important;max-width:none!important;flex:1 0 60px!important}
+ #store .stdChips button{width:auto!important;max-width:none!important;flex:1 0 60px!important}
+ #store .stdChips{justify-content:flex-start!important}
+ #store .stdCard .arenaPrint{object-fit:contain!important;background:#2c1a23!important}
+ dialog:is(#heroPanel,#settingsSheet,#startSheet,#worldSheet,#collectionLab,#store,#cinemaTheater,#buySheet,#sysHub)[open]{
+  border:2px solid #ce9656!important;box-shadow:0 0 0 2px #311b22,0 9px 20px #10081999,inset 0 0 0 2px #ffe4a1!important}
+ dialog:is(#heroPanel,#settingsSheet,#startSheet,#worldSheet,#collectionLab,#store,#cinemaTheater,#buySheet,#sysHub)>:is(header,.sheetHead,.collectionHead),#supperBook nav{
+  background:linear-gradient(90deg,#102933c9,transparent 50%,#102933c9),linear-gradient(#458a76,#163f40 48%,#112934)!important;
+  color:#fff4d3!important;border-bottom:2px solid #d79b53!important;box-shadow:inset 0 1px #fff5c280,0 2px 5px #32171b55!important}
+ dialog:is(#heroPanel,#settingsSheet,#startSheet,#worldSheet,#collectionLab,#store,#cinemaTheater,#buySheet,#sysHub)>:is(header,.sheetHead,.collectionHead) h2{color:#fff1ca!important;text-shadow:0 2px 2px #130d1b!important}
+ #heroPanel.heroPicking[open]{background:linear-gradient(#0a1224ac,#130c20ed),url(art/chapters/5.webp) center/cover!important;display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;gap:1.6dvh!important;padding-bottom:1.5dvh!important}
+ #heroPanel.heroPicking>small{background:transparent!important;color:#ffe2ad!important;text-align:center!important}
+ #heroPanel .heroPickerFilters{gap:1vw!important}
+ #heroPanel .heroPickerFilters button,#supperBook button,#cinemaTheater #openLibrary{background:transparent url(art/ui2/btn_green.webp) center/100% 100% no-repeat!important;border:none!important;box-shadow:none!important;color:#fff9da!important;text-shadow:0 1px 2px #23111a!important;min-width:0!important;width:clamp(115px,20vw,215px)!important;height:clamp(34px,9dvh,55px)!important;font-size:clamp(12px,3.3dvh,20px)!important;justify-content:center!important;padding:0!important}
+ #heroPanel .heroPickerFilters button[aria-pressed=true],#cinemaTheater #openLibrary{background-image:url(art/ui2/btn_gold.webp)!important;color:#45201e!important;text-shadow:0 1px #fff7c3!important}
+ #heroPanel .heroPickerFilters button::before,#heroPanel .heroPickerCard::before,#heroPanel .heroPickerCard::after{display:none!important}
+ #heroPanel .heroPickerGrid{grid-template-columns:repeat(var(--count),minmax(0,1fr))!important;grid-auto-rows:100%!important;gap:1vw!important;padding:5px 1.4vw!important;overflow:auto!important}
+ #heroPanel .heroPickerCard{--tone:#64ecc2;display:grid!important;grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-columns:100%!important;gap:0!important;position:relative!important;border:2px solid #c79c61!important;border-radius:12px!important;background:#131523!important;box-shadow:0 3px 0 #080614!important;overflow:hidden!important;padding:0!important;align-items:center!important;justify-items:center!important;color:#fff2cc!important;text-shadow:0 2px 3px black!important;height:100%!important}
+ #heroPanel [data-chef=midas]{--tone:#ffc765}
+ #heroPanel [data-chef=chronos]{--tone:#92ccff}
+ #heroPanel [data-chef=pandora]{--tone:#f998fd}
+ #heroPanel [data-chef=anansi]{--tone:#ff8e74}
+ #heroPanel .heroPickerCard[aria-pressed=true]{border-color:#ffea94!important;box-shadow:0 0 9px #ffbd38!important}
+ #heroPanel .heroPickerCard .chefPortrait{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;mask-image:linear-gradient(black 75%,transparent)}
+ #heroPanel .heroPickerCard strong{font-size:clamp(15px,4.4dvh,30px)!important;color:#fff3cd!important;line-height:1.25!important}
+ #heroPanel .heroPickerCard small{font-size:clamp(11px,3dvh,19px)!important;line-height:1.35!important;color:var(--tone)!important;margin-bottom:1.6dvh!important;text-shadow:none!important}
+ #heroPanel .heroPickerCard small:nth-of-type(2){position:absolute;top:4px;left:4px;padding:2px 6px;border-radius:5px;color:#ffe5aa!important;background:#120f1de6;border:1px solid #ffc56688;font-size:clamp(10px,2.5dvh,15px)!important}
+ #heroPanel .heroPickerGrid:not(.solo) .heroBenefitQuick{display:none!important}
+ #heroPanel .solo .heroPickerCard{grid-template-columns:43% 57%!important;grid-template-rows:1fr auto 1fr!important}
+ #heroPanel .solo .heroPickerCard .chefPortrait{grid-row:1/4;mask-image:linear-gradient(90deg,black 80%,transparent)}
+ #heroPanel .solo strong{align-self:end}
+ #heroPanel .solo .heroBenefitQuick{align-self:start;color:white!important;background:none!important;max-width:90%;word-break:keep-all}
+ #cinemaTheater>header{margin-top:0!important;overflow:visible!important}
+ #cinemaList button strong{text-align:center!important}
+}
+@layer gallery{
+ #terrace[data-rest-map]:not([data-rest-map=house]) .themeScene{background:var(--skinPainting) center/cover no-repeat!important}
+ #heroPanel:not(.heroPicking) .heroStage:has(.chefPortrait){width:100%!important;border-radius:8px!important;background:linear-gradient(#0d152467,#101023bb),url(art/chapters/5.webp) center/cover!important}
+ #heroPanel .heroRoleCard:has(.chefPortrait){display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important}
+ #heroPanel .heroRoleCard .chefPortrait{width:min(94cqw,calc(100cqh - 25px))!important}
+}
+@layer gallery{
+ #store .stdCard .stdArt::before,#store .stdCard .stdArt::after{display:none!important}
+ #store .stdCard .stdArt{max-height:100%!important}
+ #store .stdCard .stdName{position:relative!important}
+ #store[data-shop-view=bundle] #shelf{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #store .stdRoom .stdShowMore{background:transparent url(art/ui2/btn_green.webp) center/100% 100% no-repeat!important;color:#fff4d8!important;text-decoration:none!important;padding:7px 12px!important;border:none!important}
+}
+:where(img,video){object-fit:contain}
+@layer gallery{
+ #store .booster>img,#heroPanel .chefPortrait,.sysHeroChip img,.filmArt video{object-fit:contain!important}
+ #heroPanel .heroPickerCard{background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--tone) 28%,#191628),#131523 78%)!important}
+ #heroPanel .heroPickerCard .chefPortrait{aspect-ratio:auto!important;mask-image:none!important}
+ #heroPanel .solo .heroPickerCard .chefPortrait{mask-image:none!important}
+ #heroPanel .heroPickerFilters button,#cinemaTheater #openLibrary,#supperBook button,#store .stdRoom .stdShowMore{background:none!important;border:0 solid transparent!important;border-image:url(art/ui2/btn_green.webp) 105 112 fill/44% 1.25em/0 stretch!important;border-radius:0!important}
+ #heroPanel .heroPickerFilters button[aria-pressed=true],#cinemaTheater #openLibrary{border-image-source:url(art/ui2/btn_gold.webp)!important}
+}
+@layer gallery{.nyFour img{filter:none!important;object-fit:cover!important;border:1px solid #d4a355;border-radius:8px}}
+@layer gallery{
+ #supperBook article img{float:left!important;height:clamp(55px,16dvh,110px)!important;width:auto!important;max-width:33%!important;object-fit:contain!important;margin:0 1em .8em 0!important}
+ #supperBook article img.novelHero{aspect-ratio:1}
+ #supperBook article img.novelWorld{aspect-ratio:16/9}
+ #supperBook article h2{text-align:left!important;font-size:clamp(18px,4dvh,29px)!important;word-break:keep-all}
+ #supperBook article p{clear:both!important;text-align:left!important}
+ #supperBook article{scroll-padding:1em}
+}
+@layer gallery{
+ #store .stdRoom .srActions :is(.srBuy,.stdShowMore){white-space:nowrap!important;font-size:clamp(12px,2.6dvh,16px)!important;padding:0 4px!important;min-height:38px!important}
+ #store .stdRoom .srActions .stdShowMore::before{display:none!important}
+}
+@layer gallery{#store .stdRoom .srActions{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important}}

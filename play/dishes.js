@@ -375,7 +375,7 @@ function damageRow(row,boss){
   badge.textContent='★치명';el.append(badge);
  }
  const text=fmtDmg(row.loss);
- if(!skin)el.append(damageBitmap(text,row.critical)||text);
+ if(!skin)el.append(document.body.dataset.dmgSkin?text:(damageBitmap(text,row.critical)||text));
  else for(const ch of text){
   const glyph=skin[ch];
   if(glyph?.naturalWidth){const img=glyph.cloneNode();img.alt=ch;el.append(img)}

@@ -38,7 +38,14 @@ const worldJourney=(()=>{
  }
  function missionHint(s){return mission(s.stageNo,s.levelNo);}
  // Story presentation only: no saves, rewards, timers, RNG, or combat state changes.
- const opening=[["프롤로그 · 만상의 세계수", "세계수엔 천 개의 부엌이 있었다", "story-worldtree.svg"], ["대균열", "엄마, 한 그릇 더!", "field-edge.webp"], ["여덟 수호 계약", "땡, 땡. 국자가 두 번 울렸다", "hall.webp"], ["경계의 계승자", "탐은 끝내 자신마저 삼켰다", "field-edge.webp"], ["검은 밀랍", "엄마가 수프를 잊은 밤", "field-orchard.webp"], ["첫 번째 원정", "나는 그 맛을 되찾으러 간다", "field-orchard.webp"]], scenery=["map2-1.webp","map2-2.webp","map2-3.webp","map2-4.webp","map2-5.webp","map2-6.webp","map2-7.webp","map2-8.webp","map2-9.webp","map2-10.webp"], seenStory=new Set();
+ const opening=[
+  ['만상의 세계수','세상엔 천 개의 부엌이 있었다',1],
+  ['식탁','엄마는 늘 수프를 세 그릇 끓였다',2],
+  ['대균열','그날 밤, 세계수가 갈라졌다',3],
+  ['끝없는 허기','탐은 제 몸마저 삼켰다',4],
+  ['아침','다음 날, 엄마는 그릇 하나를 치웠다',2],
+  ['첫 번째 원정','“우리 집엔 처음부터 둘이었잖니.”',12]
+ ].map(([name,copy,n])=>[name,copy,'art/chapters/'+n+'.webp']), scenery=["map2-1.webp","map2-2.webp","map2-3.webp","map2-4.webp","map2-5.webp","map2-6.webp","map2-7.webp","map2-8.webp","map2-9.webp","map2-10.webp"], seenStory=new Set();
  function showStory(frames,openingMovie,done,anchor){
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   showCinema({frames,done,anchor,delay:()=>3900,draw(art,i){
@@ -47,27 +54,6 @@ const worldJourney=(()=>{
    img.src=(reduced&&scene==='story-worldtree.svg')?'hall.webp':scene||'hall.webp';
    art.append(img);
    if(!reduced)img.animate?.([{opacity:.55},{opacity:1}],{duration:400});
-   if(openingMovie&&i===3){
-    img.src='art/ui/spawn-gate-open.webp';img.className='nyVoid';
-    const shadow=new Image();shadow.src='art/boss-378.webp';shadow.alt='';shadow.className='nyShadow';art.append(shadow)
-    if(!reduced)shadow.animate([{scale:'.76',opacity:.15},{scale:'1',opacity:1}],{duration:3700,fill:'both'})
-    return
-   }
-   if(!openingMovie||reduced)return;
-   const v=document.createElement('video');
-   if(!v.canPlayType?.('video/mp4'))return;
-   v.playsInline=true;v.defaultMuted=v.muted=true;v.hidden=true;
-   v.onplaying=()=>{v.hidden=false;img.hidden=true};
-   function dispose(){
-    if(!v.isConnected)return;
-    document.removeEventListener('visibilitychange',visibility);
-    v.onplaying=v.onerror=null;v.pause();v.removeAttribute('src');v.load();v.remove();img.hidden=false;
-   }
-   function visibility(){if(document.hidden)v.pause();else if(!v.ended)v.play().catch(()=>{if(!document.hidden)dispose()})}
-   v.onerror=dispose;
-   document.addEventListener('visibilitychange',visibility);
-   art.append(v);v.src='story-prologue-'+String(i+1).padStart(2,'0')+'.mp4?v=1';
-   visibility();return dispose;
   }});
  }
  const storyKey='nyamnyam.play.story.v2';

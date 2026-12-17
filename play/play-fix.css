@@ -210,11 +210,11 @@
   #store .stdTabs button img{width:23px!important}
  }
  #store .booster:has(>img){
-  aspect-ratio: .65!important;box-shadow:none!important;
-  mask:var(--pack-mask) center/100% 100% no-repeat!important;
+  aspect-ratio: .425!important;box-shadow:none!important;
+  mask:var(--pack-mask) center/contain no-repeat!important;
   transform:rotate(-4deg) scale(.94)
  }
- #store .booster>img{object-fit:fill!important}
+ #store .booster>img{object-fit:contain!important}
  #store .packSlot:is(:hover,:focus-within) .booster{transform:rotate(2deg) scale(.97)}
  .lobSave.stdGradeGo{background:var(--kit-gold)!important;border:2px solid #683914!important;border-radius:99px!important;box-shadow:inset 0 0 0 1px #fff5ab,0 2px #47261d!important}
 }

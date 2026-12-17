@@ -70,15 +70,15 @@
   const MAP_NAME={champagne:'샴페인 파티 홀',paris:'파리의 밤 비스트로',gastro:'미슐랭 스타 키친',tuscany:'토스카나 노을 정원',ivory:'아이보리 로열 살롱',monte:'몬테카를로 골드 살롱',market:'새벽 활어 시장',stall:'불야성 포장마차 거리',dessert:'달콤 마카롱 궁전',street:'네온 야시장'};
   if(RT)for(const t of RT.list()){
     if(t.id==='house')continue;
-    const art='<span class="stdMapArt" data-map-skin="'+t.id+'" aria-hidden="true" style="--l:'+t.light+';--s:'+t.shade+';--g:'+t.green+';--w:'+t.wine+';--b:'+t.brass+'"><b></b><i style="background:'+t.green+'"></i><i style="background:'+t.cream+'"></i><i style="background:'+t.wine+'"></i><i style="background:'+t.brass+'"></i></span>';
+    const art='<img class="arenaPrint" alt="" src="art/mapskin/'+t.id+'.webp">';
     items.push({id:'map-'+t.id,themeId:t.id,group:'restMap',category:'theme',kind:'map',currency:'cash',price:MAP_PRICE[t.id]||700,name:MAP_NAME[t.id]||t.name+' 전장',art,
       detail:t.description+' · 전장 조명과 화면 색상을 함께 바꿔요. 적 이동 경로와 능력치는 그대로예요.'});
     if(RT.owns(t.id)){owned.add('map-'+t.id);if(RT.current()===t.id)equipped.restMap='map-'+t.id}
   }
   const DMG=[['market','대박 세일 가격표',300,'노란 가격표에 찍히는 피해 숫자'],['stall','화르륵 불맛',400,'주황 불꽃이 피어오르는 숫자'],['gold','미슐랭 골드',600,'금박 테두리의 고급 숫자'],
     ['choco','사르르 초콜릿',400,'달콤한 초콜릿 글씨'],['frost','꽁꽁 얼음 결정',500,'얼음 결정처럼 반짝이는 숫자'],['ink','명필 붓글씨',500,'붓으로 찍은 먹물 숫자']];
-  for(const [id,name,price,desc] of DMG)items.push({id:'dmg-'+id,group:'dmg',category:'skill',kind:'dmg',currency:'cash',price,name:name+' 타격',
-    art:'<span class="stdDmgArt" data-skin="'+id+'" aria-hidden="true"><i>1,280</i><i class="emph">3,950</i></span>',
+  for(const [id,name,price,desc] of DMG)items.push({id:'dmg-'+id,group:'dmg',category:'skill',kind:'dmg',currency:'cash',price,name,
+    art:'<span class="stdDmgArt" data-skin="'+id+'" aria-hidden="true"><img class="impactPrint" src="art/impact/'+id+'.webp" alt=""><i>1,280</i><i class="emph">3,950</i></span>',
     detail:desc+' · 내가 주는 피해 숫자의 모양만 바뀌고 피해량은 그대로예요.'});
   const afterOwn=item=>{if(item.themeId)RT?.own(item.themeId)};
   new MutationObserver(()=>{
@@ -597,7 +597,7 @@
     if(!item){room.replaceChildren();return}
     const wearable=item.currency&&!item.stack&&!item.grant;
     let bg='url(field-orchard.webp) center/cover',frame='',cook='',dmg='<span class="srDmgPlain"><i>1,280</i><i>3,950</i></span>',px=false,cap='';
-    if(item.themeId&&RT){const t=RT.find?.(item.themeId)||RT.list().find(x=>x.id===item.themeId);const card=window.stdAssets?.map?.[item.themeId]?.card;if(card)bg='url('+card+') center/cover';else if(t)bg='linear-gradient(color-mix(in srgb,'+t.shade+' 62%,transparent),color-mix(in srgb,'+t.green+' 45%,transparent)),url(field-orchard.webp) center/cover'}
+    if(item.themeId)bg='url(art/mapskin/'+item.themeId+'.webp) center/cover';
     if(item.id==='garden')bg='url(field-edge.webp) center/cover';
     if(item.kind==='dmg')dmg='<span class="stdDmgArt srDmg" data-skin="'+item.id.slice(4)+'"><i>1,280</i><i class="emph">3,950</i></span>';
     if(item.group==='cards'){const f=frames.find(x=>x[0]===item.id);frame=f?f[2]:'#ffd257'}
@@ -611,6 +611,11 @@
         '<div class="srHand"'+(frame?' style="--fr:'+frame+'"':'')+'>'+pc(1)+pc(5)+pc(5)+pc(8)+pc(11)+'</div><div class="srCook">'+(cook?'<img src="'+cook+'" alt="">':'')+'요리</div>'
         :'<div class="srBig">'+(item.art||guideArt(item.id))+'</div>'+(cap?'<b class="srCap"></b>':''))+
       '</div><b class="srName"></b><p class="srDetail"></p><div class="srActions"><button type="button" class="srBuy"></button><button type="button" class="stdShowMore">상세 보기</button></div>';
+    if(item.kind==='map'||item.kind==='dmg'){
+      const stage=room.querySelector('.srStage');
+      stage.classList.add('skinDisplay');stage.innerHTML=item.art;
+      stage.style.background='none';
+    }
     if(cap)room.querySelector('.srCap').textContent=cap;
     room.querySelector('.srName').textContent=item.name;room.querySelector('.srDetail').textContent=item.detail||'';itemMark(room.querySelector('.srStage'),usage(item));components(item,room.querySelector('.srDetail'));
     const info=room.querySelector('.srDetail');

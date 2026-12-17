@@ -25,6 +25,8 @@
  function paint(el,{ui,map}){
   for(const token of ['cream','wood','green','wine','brass'])el.style.setProperty('--rest-'+token,ui[token]);
   for(const token of ['light','shade'])el.style.setProperty('--terrace-'+token,map[token]);
+  if(map.id===base)el.style.removeProperty('--skinPainting');
+  else el.style.setProperty('--skinPainting','url("art/mapskin/'+map.id+'.webp")');
   el.dataset.restUi=ui.id;el.dataset.restMap=map.id;
  }
  let equipped=read();

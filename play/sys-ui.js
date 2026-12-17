@@ -169,6 +169,7 @@
   if(!st.form.hero){const hs=S.heroes();if(hs[0])S.setHero(hs[0].id)}
   const heroOk=S.unlocked('hero');
   for(const hr of S.heroes()){const b=h('button','sysHeroChip',esc(hr.name)+'<small>'+esc(D.elementKo[hr.element]||'')+'</small>');b.type='button';
+   const portrait=new Image();portrait.src='art/portraits/'+hr.id+'.webp';portrait.alt='';b.prepend(portrait);
    b.classList.toggle('on',st.form.hero===hr.id);b.disabled=!heroOk&&st.form.hero!==hr.id;b.onclick=()=>{S.setHero(hr.id);open('form')};heroes.append(b)}
   if(heroOk){
    const c=S.synergy();
