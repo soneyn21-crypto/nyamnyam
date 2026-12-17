@@ -1,4 +1,14 @@
 (()=>{
+ if(location.hostname.endsWith('.github.io')){
+  const b=document.createElement('button')
+  b.id='chefAccount'
+  b.textContent='계정 안내'
+  const open=()=>alert('현재 기기에 자동 저장됩니다. 친구 대전은 게스트로 이용할 수 있어요. 계정 가입과 기기 간 저장은 서버 연결 후 지원됩니다.')
+  b.onclick=open
+  document.getElementById('guest').after(b)
+  window.chefCloud={user:'',open,save:async()=>{}}
+  return
+ }
  const keys=['nyam.recipe.solo.progress.v1',...['collection','heroes','tutorial','foil','stageUnlock','nick','sys','firstGuide'].map(x=>'nyamnyam.play.'+x+'.v1')]
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}

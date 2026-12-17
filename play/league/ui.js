@@ -1,3 +1,5 @@
+import {rooms} from './rooms.js?v=r1'
+const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:5px}
@@ -131,6 +133,7 @@ export function openLeague(name){
   restoreSpeed()
   if(!host.open)host.showModal()
  }
+ const originalClick=dock.onclick
  dock.onclick=expand
  function launch(){
   if(!native){
@@ -172,17 +175,17 @@ export function openLeague(name){
    pending=['play','1']
   }
  }
- const close=()=>{clearTimeout(timer);host.close();host.remove();restoreSpeed();dock.removeEventListener('click',reopen,true)}
+ const close=()=>{if(dock.onclick===expand)dock.onclick=originalClick;clearTimeout(timer);host.close();host.remove();restoreSpeed();dock.removeEventListener('click',reopen,true)}
  host.oncancel=e=>{e.preventDefault();if(!state?.game&&!state?.queue)close()}
  function fight(g){
   const {me,players}=state,a=g.players[me.id],t=g.tick-g.start
   const panel=([id,u])=>card('<b>'+ (id===me.id?'나 · ':'')+players[id].name+'</b>　♥ '+Math.max(0,u.hp)+'　방어 '+u.shield,bar(u.hp,100),
    '<div class="lane" title="'+(u.deck||[]).map(k=>S.byId[k]?.name).join(' · ')+'"><i role="img" aria-label="요리몬" style="background-position:center '+(u.atk<8?0:u.atk<13?50:100)+'%"></i>'+Array.from({length:Math.min(7,Math.ceil(u.foes/4))},(_,j)=>'<img style="right:'+j*9+'%" src="art/boss-369.webp" alt="">').join('')+'</div>',
    '적 '+u.foes+' · 초당 공격 '+u.atk+(g.mode==='boss'?' · 피해 '+u.damage:''))
-  return row('<b>'+modes[g.mode]+' · '+Math.min(12,1+Math.floor(t/5))+' / 12</b>',(60-t)+'초', '🪙 '+a.gold,btn('leave','','포기'))+
+  return row('<b>'+modes[g.mode]+' · '+Math.min(12,1+Math.floor(t/5))+' / 12</b>','<span>'+(60-t)+'초</span>', '<span><img alt="골드" style="height:1.2em;width:1.2em" src="art/kitchen/gold.webp"> '+a.gold+'</span>',btn('leave','','포기'))+
     '<div class="grid">'+Object.entries(g.players).map(panel).join('')+(g.mode==='boss'?card('월드 보스 · '+fmt(state.hp),bar(state.hp,100000),'누적 피해 '+fmt(me.damage)):'')+'</div>'+
     row(...['소환 +1','폭발 −40','회복 +14',g.mode==='coop'?'동료 보호':'적 25 전송'].slice(0,g.mode==='boss'?3:4).map((v,k)=>btn('play',k===3?'send':k,'<img alt="" src="art/ui/icon-'+['chefhat','swords','gift','boot'][k]+'.webp">'+v+'<br>'+[14,9,12,18][k]+'G',a.gold<[14,9,12,18][k]||a.ready>state.now)))+
-    '<small>초당 3G · 적이 12마리를 넘으면 피해를 받아요. 15초 이상, 행동 3회부터 보상</small>'
+    (staticHost?'':'<small>초당 3G · 적이 12마리를 넘으면 피해를 받아요. 15초 이상, 행동 3회부터 보상</small>')
  }
  function page(){
   const {me:p,players:P,guilds:G,game,queue,hp,rank,prize,left,now}=state
@@ -255,6 +258,15 @@ export function openLeague(name){
    if(pending){const next=pending;pending=null;sync(...next)}
    else if(host.open||native)timer=setTimeout(()=>sync(),state?.game?550:state?.queue?1000:3000)
   }
+ }
+ if(staticHost){
+  return rooms({root,btn,row,card,close,render(game,id){
+   state={me:{id:String(id)},players:{1:{name:'방장'},2:{name:'참가자'}},game,now:game.tick}
+   $('header').innerHTML='<b>셰프 리그</b>친구 경기 · '+(id===1?'방장':'참가자')
+   const html=fight(game)
+   if(html!==last)$('main').innerHTML=last=html
+   $('footer').textContent='초당 3G · 적이 12마리를 넘으면 피해를 받아요.'
+  }})
  }
  root.addEventListener('click',e=>{
   const b=e.target.closest('button')
