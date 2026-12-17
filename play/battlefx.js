@@ -429,7 +429,7 @@
  flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
  sparkLayer.className='strikeSparks';
  sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;contain:strict;will-change:transform';
- let sparkFrame=0,lastPulse=-Infinity,lastCamera=-Infinity,camera,flash;
+ let sparkRelease=0,sparkFrame=0,lastPulse=-Infinity,lastCamera=-Infinity,camera,flash;
  // Absolute transforms keep rotating fragments independent without a state stack.
  let sparkRatio=1;
  function drawSparks(now){
@@ -478,6 +478,8 @@
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
   if(sparks.size)sparkFrame=requestAnimationFrame(drawSparks);
+  else if(packed())sparkRelease=setTimeout(()=>sparkLayer.remove(),240);
+  else sparkLayer.remove();
   // Keep the transparent canvas mounted until clear() between battles.
  }
  function contacts(hits,now){
@@ -503,6 +505,7 @@
    if(impactPrefs.sprites&&(!dense||sparks.size<(globalThis.stdPower?.low?8:14)))sparks.set(e,f);
   }
   if(sparks.size&&!sparkFrame){
+   clearTimeout(sparkRelease);
    const ratio=Math.min(devicePixelRatio,2),sw=Math.round(W*ratio),sh=Math.round(H*ratio);
    if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
    sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);if(!sparkLayer.isConnected)$('enemies').append(sparkLayer);drawSparks(now);
