@@ -1,4 +1,4 @@
-"""python3 play/qa/perf_1216.py [URL] [--rate 4] [--runs 2] [--profile] [--stage 15] [--secs 8] [--crowd 300 --speed 3]
+"""python3 play/qa/perf_1216.py [URL] [--rate 4] [--runs 2] [--profile] [--stage 15] [--secs 8] [--crowd 300 --speed 3 --width 915 --height 412]
 물량 전투(12-16) 실제 판 측정: 턴제 자동 진행(actAI) + 대형 웨이브, 915×412 모바일, CPU N배 느리게.
 최적화 켬/끔(localStorage nyamnyam.play.perf1216=off)을 같은 빌드에서 비교. 출력: 평균 fps · 하위 1% fps · 50ms 넘는 프레임 · 평균/최대 적 수 · JS 힙 증가."""
 import json, shutil, statistics, sys
@@ -12,6 +12,7 @@ BURST = arg('--burst',0)
 CROWD = arg('--crowd',0)
 if not 0 <= BURST <= CROWD: raise ValueError('burst must be between zero and crowd')
 SPEED = arg('--speed',3 if CROWD else 1)
+WIDTH, HEIGHT = arg('--width',915), arg('--height',412)
 PROFILE = '--profile' in sys.argv
 ONLY = arg('--only', '')
 
@@ -31,16 +32,16 @@ setup = """n=>{
  if(window.horde1216){horde1216.times=[[0.5,1.5],[6,7.5],[12,13.5]];s._hordeRound=null}
 }"""
 sample = """async(secs)=>{
- const kills=player.kills,d=[],alive=[],start=performance.now();let t=start;const heap0=performance.memory?.usedJSHeapSize||0;
- do{await new Promise(requestAnimationFrame);const now=performance.now();d.push(now-t);t=now;alive.push(player.enemies.length)}while(t-start<secs*1000);
+ let fallback=false,minSpeed=Infinity;const kills=player.kills,d=[],alive=[],start=performance.now();let t=start;const heap0=performance.memory?.usedJSHeapSize||0;
+ do{await new Promise(requestAnimationFrame);const now=performance.now();d.push(now-t);t=now;alive.push(player.enemies.length);fallback ||= !!window.stdPower?.low;minSpeed=Math.min(minSpeed,speed)}while(t-start<secs*1000);
  const sorted=[...d].sort((a,b)=>b-a);const tail=sorted.slice(0,Math.max(1,Math.ceil(d.length*.01)));
- return {kills:player.kills-kills,late:d.filter(x=>x>1000/60+1).length,frames:d.length,p99:sorted[Math.floor(sorted.length*.01)],fps:d.length*1000/(t-start),low:1000*tail.length/tail.reduce((a,b)=>a+b),long:d.filter(x=>x>50).length,
+ return {fallback,minSpeed,minimum:Math.min(...alive),kills:player.kills-kills,late:d.filter(x=>x>1000/60+1).length,frames:d.length,p99:sorted[Math.floor(sorted.length*.01)],fps:d.length*1000/(t-start),low:1000*tail.length/tail.reduce((a,b)=>a+b),long:d.filter(x=>x>50).length,
   alive:alive.reduce((a,b)=>a+b,0)/alive.length,peak:Math.max(...alive),heapMB:((performance.memory?.usedJSHeapSize||0)-heap0)/1048576,status:player.status};
 }"""
 
 
 def run(browser, on):
-    page = browser.new_page(viewport=dict(width=915, height=412), is_mobile=True, has_touch=True)
+    page = browser.new_page(viewport=dict(width=WIDTH, height=HEIGHT), is_mobile=True, has_touch=True)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     cdp = page.context.new_cdp_session(page)
@@ -103,12 +104,12 @@ def run(browser, on):
         print('renderer ms/sec', {k:round((after[k]-before[k])*1000/duration,1)
               for k in ('RecalcStyleDuration','LayoutDuration','ScriptDuration','TaskDuration')}, flush=True)
     if CROWD or '--normal' in sys.argv:
-        assert not page.evaluate('stdPower.low'), 'unexpected quality fallback'
-        assert page.evaluate('speed')==SPEED and not errors, errors
+        assert not row['fallback'] and not page.evaluate('stdPower.low'), 'unexpected quality fallback'
+        assert row['minSpeed']==SPEED and page.evaluate('speed')==SPEED and not errors, (row,errors)
     if CROWD:
         if BURST: assert row['kills']>0
         print(row, page.evaluate('[speed,player.time,stdPower.low]'),flush=True)
-        assert row['alive']==CROWD and row['status']=='live' and page.evaluate('speed')==SPEED and not errors
+        assert row['minimum']==CROWD and row['alive']==CROWD and row['status']=='live' and page.evaluate('speed')==SPEED and not errors
     if PROFILE:
         prof = cdp.send('Profiler.stop')['profile']
         nodes = {n['id']: n for n in prof['nodes']}
@@ -127,6 +128,7 @@ def run(browser, on):
 
 
 def main():
+    print(URL.split('?')[0],WIDTH,HEIGHT,'speed',SPEED,'crowd',CROWD,'burst',BURST,'sec',SECS,flush=True)
     out = {}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'), args=['--enable-precise-memory-info'])
@@ -134,7 +136,7 @@ def main():
             out.setdefault('on' if on else 'off', []).append(run(browser, on))
         browser.close()
     for k, v in out.items():
-        s = {m: round(statistics.mean(r[m] for r in v), 1) for m in ('fps', 'low','frames','late','kills','p99', 'long', 'alive', 'peak', 'heapMB')}
+        s = {m: round(statistics.mean(r[m] for r in v), 1) for m in ('fps', 'low','frames','late','kills','p99', 'long', 'minimum', 'alive', 'peak', 'heapMB')}
         print(k, json.dumps(s, ensure_ascii=False), [r.get('errors') for r in v if r.get('errors')])
         if PROFILE:
             for r in v[:1]:

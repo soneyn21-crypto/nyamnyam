@@ -189,6 +189,7 @@
    ctx.fill();ctx.restore();
   }
   if(live)raf=requestAnimationFrame(paint);
+  else canvas.remove();
  }
  window.stdHitFeel={on:true,prepare,kills,counters,shake,pace:now=>now<slowUntil?.32:1};
 })();

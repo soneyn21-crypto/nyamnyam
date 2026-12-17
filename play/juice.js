@@ -24,15 +24,26 @@
  const liveGame=()=>{try{return typeof player!=='undefined'&&player&&player.status==='live'&&!document.hidden&&!reduced()}catch{return false}};
  let layer=null,live=0,lastSpawnPuff=0;
  const field=()=>document.getElementById('field');
- const L=()=>{const f=field();if(!f)return null;if(!layer||layer.parentNode!==f){layer=document.createElement('div');layer.className='jzLayer';layer.setAttribute('aria-hidden','true');f.append(layer)}return layer};
- const at=el=>{const l=L();if(!l||!el?.isConnected)return null;const a=el.getBoundingClientRect(),b=l.getBoundingClientRect();return [a.left+a.width/2-b.left,a.top+a.height/2-b.top,a.width]};
+ const L=()=>{const f=field();if(!f)return null;if(!layer||layer.parentNode!==f){layer=document.createElement('div');layer.className='jzLayer';layer.setAttribute('aria-hidden','true');// Isolate particle creation and expiration from the HUD selectors.
+   if(layer.attachShadow){
+    const root=layer.attachShadow({mode:'open'});
+    root.append(st.cloneNode(true));
+   }
+   f.append(layer)}return layer};
+ const at=(el,e)=>{
+  const l=L();if(!l||!el?.isConnected)return null;
+  // The lane and the effect layer share field coordinates. A simulation
+  // tick may kill several enemies before the browser lays out the frame.
+  const point=globalThis.enemyPaintPoint?.(e);
+  if(point&&(point[0]||point[1])&&e.type!=='boss')return point;
+  const a=el.getBoundingClientRect(),b=l.getBoundingClientRect();return [a.left+a.width/2-b.left,a.top+a.height/2-b.top,a.width]};
  // 부드러운 입자 하나: 이동·크기·회전·투명도를 WAAPI 한 번으로. 끝나면 스스로 지움.
  function particle(img,x,y,size,color,frames,ms,easing,cap=36,target=null){
   if(globalThis.stdPower?.low&&live>=4)return;
   const l=target||L();if(!l||live>cap)return;
   const d=document.createElement('i');d.className='jzP';
   d.style.setProperty('--m','url('+A+img+'.webp)');d.style.setProperty('--s',Math.round(size)+'px');d.style.setProperty('--c',color);
-  l.append(d);live++;
+  (l.shadowRoot||l).append(d);live++;
   const k=frames.map(f=>({transform:'translate('+(x+(f.dx||0))+'px,'+(y+(f.dy||0))+'px) scale('+(f.s??1)+') rotate('+(f.r||0)+'deg)',opacity:f.o??1,offset:f.t}));
   const a=d.animate(k,{duration:ms,easing:easing||'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
   const done=()=>{d.remove();live=Math.max(0,live-1)};a.onfinish=done;a.oncancel=done;
@@ -41,7 +52,7 @@
   if(globalThis.stdPower?.low)return;
   const l=L();if(!l||live>60)return;
   const d=document.createElement('i');d.className='jzSheet';d.style.setProperty('--s',Math.round(size)+'px');
-  d.style.translate=x+'px '+y+'px';l.append(d);live++;
+  d.style.translate=x+'px '+y+'px';(l.shadowRoot||l).append(d);live++;
   const N=11,k=[];for(let i=0;i<N;i++)k.push({backgroundPosition:(i/(N-1)*100)+'% 0'});
   const a=d.animate(k,{duration:ms,easing:'steps('+(N-1)+',jump-end)',fill:'forwards'});
   const done=()=>{d.remove();live=Math.max(0,live-1)};a.onfinish=done;a.oncancel=done;
@@ -70,7 +81,7 @@
   const loss=base.apply(this,arguments);
   try{
    if(!globalThis.stdPower?.low&&loss>0&&target&&!(target.hp>0)&&liveGame()&&sprites()&&player.enemies.includes(target)){
-    const n=mobNodes.get(target),p=n&&at(n.el);if(p)puff(p[0],p[1],p[2],target.type==='boss');
+    const n=mobNodes.get(target),p=n&&at(n.el,target);if(p)puff(p[0],p[1],p[2],target.type==='boss');
    }
   }catch{}
   return loss;
@@ -84,7 +95,7 @@
    const boss=e.type==='boss';
    el.animate([{scale:'.2 .2',opacity:0,offset:0},{scale:'1.25 .75',opacity:1,offset:.45},{scale:'.88 1.14',offset:.7},{scale:'1 1',opacity:1}],{duration:boss?420:300,easing:'ease-out'});
    const now=performance.now();if(now-lastSpawnPuff<140&&!boss)return;lastSpawnPuff=now;
-   requestAnimationFrame(()=>{const p=at(el);if(!p)return;
+   requestAnimationFrame(()=>{const p=at(el,e);if(!p)return;
     particle('smoke-10',p[0],p[1]+p[2]*.25,Math.max(30,p[2]*(boss?2.4:1.5)),'#e9dcbc',[{s:.3,o:.85},{s:1.2,o:0}],boss?560:380,'ease-out')});
   }catch{}
  }

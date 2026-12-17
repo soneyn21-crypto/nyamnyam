@@ -45,7 +45,7 @@
   const measure=globalThis.nyamFrameRect||((el)=>el.getBoundingClientRect());
   const lane=document.getElementById('enemies'),now=performance.now();
   if(!lane)return;
-  if(!geometry||geometry.hud!==hud||geometry.lane!==lane||now-geometry.time>1000){
+  if(!geometry||geometry.hud!==hud||geometry.lane!==lane||now-geometry.time>5000){
    const r=measure(hud),field=measure(lane);
    if(!r.width||!field.width)return;
    if(hud!==observedHud||lane!==observedLane){

@@ -43,7 +43,7 @@ const assert=require('node:assert/strict');
    if(n.frame!==3)throw Error('lap attack');
    dealDamage(e,1);
    s.shots.push({enemy:e,loss:1,cadence:"area"});syncHits(s);
-   if(!n.flash||!n.flash.effect.getKeyframes()[0].filter.includes('invert'))throw Error('hit');
+   if(!n.flash||!n.flash.effect.getKeyframes()[0].filter.includes('brightness(3) saturate(0.15)'))throw Error('hit');
    const stamps=[];
    await new Promise(resolve=>{
     function tick(now){

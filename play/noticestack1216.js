@@ -34,7 +34,32 @@
    taken.push({left:r.left,right:r.right,top:r.top+dy,bottom:r.bottom+dy})}
  }
  let q=0;const kick=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;try{layout()}catch{}})};
- new MutationObserver(ms=>{for(const m of ms){for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches?.(TOAST)||n.matches?.(FIELD)||n.querySelector?.(TOAST))){kick();return}
-}}).observe(document.body,{childList:true,subtree:true});
- setInterval(()=>{if(document.querySelectorAll(TOAST).length||document.querySelectorAll(FIELD).length>1)kick()},400);
+ // Reflow only if a notice actually changes. Mobs and attack trails
+ // come and go every tick and should never trigger a HUD measurement.
+ const selector=TOAST+','+FIELD.replace(':not([hidden])','');
+ const boxes=new ResizeObserver(kick);
+ const attrs=new MutationObserver(kick);
+ const watched=new Set();
+ function watch(){
+  const current=new Set(document.querySelectorAll(selector));
+  if(current.size===watched.size&&[...current].every(el=>watched.has(el)))return;
+  boxes.disconnect();attrs.disconnect();watched.clear();
+  for(const el of current){
+   watched.add(el);boxes.observe(el);
+   attrs.observe(el,{attributes:true,attributeFilter:['hidden','class']});
+  }
+  kick();
+ }
+ new MutationObserver(ms=>{
+  for(const m of ms){
+   if(watched.has(m.target)){kick();continue}
+   for(const nodes of [m.addedNodes,m.removedNodes])for(const el of nodes){
+    if(el.nodeType===1&&(el.matches(selector)||el.childElementCount&&el.querySelector(selector))){watch();return}
+   }
+  }
+ }).observe(document.body,{childList:true,subtree:true});
+ addEventListener('resize',kick);
+ addEventListener('animationstart',e=>{if(watched.has(e.target))kick()});
+ addEventListener('animationend',e=>{if(watched.has(e.target))kick()});
+ watch();
 })();

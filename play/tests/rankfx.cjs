@@ -66,10 +66,6 @@ async function run(browser,width,height){
  });
  await page.goto('http://127.0.0.1:3000/index.html');
  await page.waitForFunction(()=>window.stdRankFx&&window.stdJuice&&window.combatAudio);
- if(width<height)await page.addStyleTag({content:`
-  html body>.rfx[data-rank]:not(#rotateNotice),html body>.wrap:not(#rotateNotice){display:block!important}
-  html body>#rotateNotice{display:none!important}
- `});
  await page.evaluate(()=>{
   tutorialActive=false;
   mode='solo';
@@ -114,6 +110,6 @@ async function run(browser,width,height){
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium'});
  try{
-  for(const [w,h] of [[390,844],[844,390],[1280,720]])await run(b,w,h);
+  for(const [w,h] of [[568,320],[915,412],[1280,720]])await run(b,w,h);
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
