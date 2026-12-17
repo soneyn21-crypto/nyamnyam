@@ -74,8 +74,6 @@
  #playMenu .lobMain .lobStage .lobStars{filter:brightness(1.8) drop-shadow(0 1px #220d15)}
  button[data-glyph]{
   --sz:clamp(20px,6.2dvh,37px);
-  border-image:none!important;background:none!important;border-color:transparent!important;box-shadow:none!important;
-  color:#fff9db!important;text-shadow:-1px -1px #371423,1px -1px #371423,-1px 1px #371423,1px 1px #371423,0 2px 3px #140813!important;
   cursor:pointer;transition:filter .14s,translate .14s;
   &:enabled:hover{filter:brightness(1.14)!important}
   &:enabled:active{translate:0 2px!important}
@@ -124,7 +122,7 @@
  #cook[data-glyph] .piece{vertical-align:middle!important}
  #turnStart[data-glyph] >span{padding:0!important;margin:0!important}
  #dialog button[data-glyph]:is(.settingOption,.settingLink,.settingDanger,.settingDone,.r16Btn), .sysHub button[data-glyph]:not(.sysX,.sysTutAgain,.p16Story),.settingsGrid button[data-glyph], #store button.stdPrice,#store .stdTabs button[data-section],.passBook .passBody button[data-glyph]{color:#39202e!important;text-shadow:0 1px 1px #fff4d7!important}
- #store .stdCard button.stdPrice{background:none!important;box-shadow:none!important;border:0!important}
+
  button[data-glyph]:is(.settingOption,.settingLink,.settingDanger,.settingDone,.r16Btn) img{display:inline-block!important;width:clamp(20px,6dvh,36px)!important;height:clamp(20px,6dvh,36px)!important;object-fit:contain!important}
  #dialog button[data-glyph].settingOption .settingHint{display:none!important}
  #dialog button[data-glyph]:is(.settingOption,.settingLink,.settingDanger,.settingDone,.r16Btn) {min-width:0!important;padding-inline:2px!important;gap:3px!important}

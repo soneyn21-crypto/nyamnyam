@@ -1,6 +1,6 @@
 // Pause the battle while the boss introduction covers the field.
 (() => {
- const NAMES=['수확 약탈자','덩굴 군주','석갑 파수꾼','진홍 질주자','해류 포식자','화산 철갑왕','늪지 재생왕','모래폭풍 지휘관','빙결 수문장','밀랍 대계약자'];
+ const NAMES=['수확 약탈자','덩굴 군주','석갑 파수꾼','진홍 질주자','해류 포식자','화산 철갑왕','늪지 솥지기','모래폭풍 지휘관','빙결 수문장','밀랍 대계약자'];
  const seen=new WeakSet();
  function show(n){
   window.combatAudio?.play('boss',7);
@@ -9,7 +9,8 @@
   if(modal)return;
   dialog(title,'<div class="bossAnchor"></div>',[]);
   const owner=player,anchor=document.querySelector('#dialog .bossAnchor');
-  showCinema({frames:[[title,title]],anchor,delay:()=>2000,done:()=>{if(player===owner)close()},draw(root){
+  const r=mode==='solo'&&!owner.floor?window.chronicle?.record(owner):null
+  showCinema({frames:[[title,r?r[0]+' · '+r[2]:title]],anchor,delay:()=>2000,done:()=>{if(player===owner)close()},draw(root){
    const img=document.createElement('img');img.alt='';img.src=art;root.append(img);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
     img.animate([{opacity:0,transform:'translateX(8%)'},{opacity:1,transform:'none'}],{duration:350});

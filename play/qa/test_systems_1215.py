@@ -96,6 +96,11 @@ def new_player_flow(browser):
 
 def hub_screens(browser, w, h):
     page, errors = boot(browser, w, h, "localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+    parent = page
+    if h>w:
+        page.wait_for_selector('iframe')
+        page = page.locator('iframe').first.element_handle().content_frame()
+        page.wait_for_selector('#boot',state='detached')
     page.tap('#guest')
     page.wait_for_selector('#sysHubOpen')
     assert page.evaluate("nyamSys.state.legacy") and not page.evaluate("!!nyamSysBattle.active")   # 기존 흐름 그대로
@@ -144,7 +149,7 @@ def hub_screens(browser, w, h):
     # 포커 모드(기존)로 새 판을 열면 시스템 단계 해제
     assert not page.evaluate("!!nyamSysBattle.active")
     assert not errors, errors
-    page.close()
+    parent.close()
 
 
 def main():

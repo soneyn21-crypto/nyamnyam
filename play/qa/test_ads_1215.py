@@ -38,7 +38,7 @@ def check(out):
         p.tap('#guest')
         # 6) 방치 보상 팝업
         p.wait_for_selector('dialog.adIdle[open]')
-        assert '냠냠 주방이 일했어요!' in p.inner_text('dialog.adIdle')
+        assert '방치 보상' in p.inner_text('dialog.adIdle')
         p.screenshot(path=str(out / 'idle.png'))
         r = ev("nyamAds.idleReward(20*36e5)")
         assert r['h'] == 8, r   # 최대 8시간

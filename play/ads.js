@@ -218,11 +218,13 @@
  function idleReward(ms){const h=Math.min(CFG.idle.maxH,ms/36e5),r=CFG.idle.perH;
   return {h,gold:Math.floor(r.gold*h),basket:Math.floor(r.basket*h),tokens:Math.floor(r.tokens*h),pieces:Math.floor(r.pieces*h)}}
  function grantIdle(r,k=1){addGold(r.gold*k);if(r.basket)window.stdInv?.add('startcoin',r.basket*k);if(r.tokens)addTokens(r.tokens*k);if(r.pieces)addPieces(r.pieces*k)}
- let idleOpen=false;
+ // A fresh session has no offline time, even if the wall clock jumps forward.
+ let idleOpen=false,returned=!!read('idle',null);
  function checkIdle(){
   if(idleOpen||document.hidden)return;
   const s=idleState();
   if(s.rollback){delete s.rollback;write('idle',s);toast('기기 시간이 바뀌어 방치 보상을 새로 세요');return}
+  if(!returned)return;
   const home=document.getElementById('homeScreen');
   if(!home||home.hidden||document.getElementById('guest')?.offsetParent||!tutorialDone()||document.querySelector('dialog[open]'))return;
   const ms=Date.now()-s.last;if(ms<CFG.idle.minMin*6e4)return;
@@ -230,12 +232,12 @@
   idleOpen=true;
   const d=document.createElement('dialog');d.className='adIdle';
   const hh=Math.floor(r.h),mm=Math.floor((r.h-hh)*60);
-  d.innerHTML='<b>냠냠 주방이 일했어요!</b><p class="adIdleTime"></p><ul></ul><div></div>';
-  d.querySelector('.adIdleTime').textContent=(hh?hh+'시간 ':'')+mm+'분 동안'+(r.h>=CFG.idle.maxH?' (최대 8시간)':'');
+  d.innerHTML='<b>방치 보상</b><p class="adIdleTime"></p><ul></ul><div></div>';
+  d.querySelector('.adIdleTime').textContent=(hh?hh+'시간 ':'')+mm+'분 적립 · 최대 '+CFG.idle.maxH+'시간';
   const ul=d.querySelector('ul');
-  for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.dataset.k=n;const ic={'골드':'art/ui/icon-coin.webp','재료 바구니':'art/ui2/ic_bag.webp','뽑기권':'art/ui/icon-ticket.webp','카드 조각':'art/ui2/ic_star.webp'}[n];li.innerHTML=(ic?'<img src="'+ic+'" alt="">':'')+'<span></span><b></b>';li.querySelector('span').textContent=n;li.querySelector('b').textContent='+'+v.toLocaleString('ko-KR')+(n==='뽑기권'?'장':'');ul.append(li)}
+  for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.dataset.k=n;const ic={'골드':'art/ui/icon-coin.webp','재료 바구니':'art/kitchen/basket.webp','뽑기권':'art/ui/icon-ticket.webp','카드 조각':'art/ui/icon-cards.webp'}[n];li.innerHTML=(ic?'<img src="'+ic+'" alt="">':'')+'<span></span><b></b>';li.querySelector('span').textContent=n;li.querySelector('b').textContent='+'+v.toLocaleString('ko-KR')+(n==='뽑기권'?'장':'');ul.append(li)}
   const claim=k=>{const cur=idleState();cur.last=Date.now();write('idle',cur);grantIdle(r,k);d.close()};
-  const take=document.createElement('button');take.type='button';take.id='adIdleTake';take.textContent='받기';take.onclick=()=>claim(1);
+  const take=document.createElement('button');take.type='button';take.id='adIdleTake';take.textContent='바로 받기';take.onclick=()=>claim(1);
   const dbl=button('adIdleDouble','2배 받기',async()=>{take.disabled=dbl.disabled=true;
    const ok=await rewarded('idleDouble',()=>{});claim(ok?2:1);if(ok)toast('방치 보상 2배!')});
   if(available())d.querySelector('div').append(dbl);
@@ -245,7 +247,7 @@
  }
  setInterval(()=>{if(!document.hidden)idleState()},60000);
  addEventListener('pagehide',()=>idleState());
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkIdle,600);else idleState()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkIdle,600);else {returned=true;idleState()}});
  const hook=()=>{wrapLose();wrapStep()};
  hook();addEventListener('load',hook);setTimeout(hook,1600);
  setTimeout(checkIdle,1800);

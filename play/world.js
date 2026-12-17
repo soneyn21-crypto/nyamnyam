@@ -38,15 +38,21 @@ const worldJourney=(()=>{
  }
  function missionHint(s){return mission(s.stageNo,s.levelNo);}
  // Story presentation only: no saves, rewards, timers, RNG, or combat state changes.
- const opening=[["프롤로그 · 만상의 세계수","세계수의 가지마다 서로 다른 세계가 존재했다. 신과 인간, 정령과 요리몬은 각자의 법칙 아래 살아갔다. 세계를 잇는 문은 오래전 봉인되었다.","story-worldtree.svg"],["대균열","봉인이 무너지자 다른 시대와 세계의 권능이 식재료에 깃들었다. 요리사는 그 힘을 결합하여 요리몬을 깨울 수 있었다.","field-edge.webp"],["여덟 수호 계약","아테나는 왕국의 수호자들을 소집했다. 데메테르와 헤르메스는 식량과 교역을, 토르와 스카디는 항로와 설원을, 헤파이스토스와 아누비스는 봉인과 심판을 맡았다. 로키는 계약의 허점을 조사했다.","hall.webp"],["경계의 계승자","수호 계약은 영원한 명령이 아니었다. 경계를 넘은 영웅은 원래의 힘을 온전히 쓸 수 없었고, 요리사는 서로 다른 권능을 연결할 수 있었다. 새로운 동료와 맺는 계약은 언제나 열려 있었다.","field-edge.webp"],["검은 밀랍","수확제 사흘 전, 토마토 수송대가 습격당했다. 가짜 왕국 인장과 검은 밀랍이 발견됐다. 태초의 레시피를 노리는 자가 내부에 있었다.","field-orchard.webp"],["첫 번째 원정","수송로를 확보하라. 사라진 레시피는 각 세계의 권능을 결합하는 열쇠다. 이를 되찾는 것이 모든 원정의 시작이다.","field-orchard.webp"]], scenery=["map2-1.webp","map2-2.webp","map2-3.webp","map2-4.webp","map2-5.webp","map2-6.webp","map2-7.webp","map2-8.webp","map2-9.webp","map2-10.webp"], seenStory=new Set();
+ const opening=[["프롤로그 · 만상의 세계수", "세계수엔 천 개의 부엌이 있었다", "story-worldtree.svg"], ["대균열", "엄마, 한 그릇 더!", "field-edge.webp"], ["여덟 수호 계약", "땡, 땡. 국자가 두 번 울렸다", "hall.webp"], ["경계의 계승자", "탐은 끝내 자신마저 삼켰다", "field-edge.webp"], ["검은 밀랍", "엄마가 수프를 잊은 밤", "field-orchard.webp"], ["첫 번째 원정", "나는 그 맛을 되찾으러 간다", "field-orchard.webp"]], scenery=["map2-1.webp","map2-2.webp","map2-3.webp","map2-4.webp","map2-5.webp","map2-6.webp","map2-7.webp","map2-8.webp","map2-9.webp","map2-10.webp"], seenStory=new Set();
  function showStory(frames,openingMovie,done,anchor){
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-  showCinema({frames,done,anchor,draw(art,i){
+  showCinema({frames,done,anchor,delay:()=>3900,draw(art,i){
    const scene=frames[i][2];
    const img=document.createElement('img');img.alt='';
    img.src=(reduced&&scene==='story-worldtree.svg')?'hall.webp':scene||'hall.webp';
    art.append(img);
    if(!reduced)img.animate?.([{opacity:.55},{opacity:1}],{duration:400});
+   if(openingMovie&&i===3){
+    img.src='art/ui/spawn-gate-open.webp';img.className='nyVoid';
+    const shadow=new Image();shadow.src='art/boss-378.webp';shadow.alt='';shadow.className='nyShadow';art.append(shadow)
+    if(!reduced)shadow.animate([{scale:'.76',opacity:.15},{scale:'1',opacity:1}],{duration:3700,fill:'both'})
+    return
+   }
    if(!openingMovie||reduced)return;
    const v=document.createElement('video');
    if(!v.canPlayType?.('video/mp4'))return;
@@ -90,10 +96,16 @@ const worldJourney=(()=>{
   // Keep battle pause, save and result handling owned by the game dialog.
   dialog(frames[0][0],'<div class="storyAnchor"></div>',[['건너뛰기',finish,'filmSkip']]);
   const anchor=document.querySelector('#dialog .storyAnchor');
+  if(kind==='complete'){const r=window.chronicle?.record(s);if(r)frames.splice(0,frames.length,[chapter[0],r[3],scenery[w-1]],[chapter[0],w===10?'멀리서 국자가 세 번 울렸다':'기록을 찾았다 · '+r[4],scenery[w-1]])}
   if(anchor)showStory(frames,kind==='opening',finish,anchor);
   return true;
  }
- function introSlides(s){if(s.floor||s.difficulty||s.levelNo!==1)return;storySlides(s,s.stageNo===1?'opening':'region',close);}
+ function introSlides(s){if(s.floor||tutorialActive)return;
+  const enter=()=>window.chronicle?.enter(s);
+  if(s.levelNo===1&&window.chronicle?.world(s)===1&&!seenStory.has('opening:1')){
+   storySlides(s,'opening',()=>{close();enter()})
+  }else enter();
+ }
 
 
  const el=id=>document.getElementById(id);
@@ -290,7 +302,7 @@ const worldJourney=(()=>{
   }
   titles.value=String(worn);titles.disabled=!owned(1);globalThis.stdTitles?.sync();
   el('worldCount').innerHTML='<span class="worldChip worldChipStar">클리어 <b>'+cleared+'</b> / '+total+'</span><span class="worldChip worldChipFood">되찾은 재료 <b>'+tales.filter((_,i)=>owned(i+1)).length+'</b> / 10</span>';
-  browse(world(selection),difficulty);el('worldSheet').showModal();el('worldSheet').scrollTop=0;
+  browse(world(selection),difficulty);el('worldSheet').showModal();el('worldSheet').scrollTop=0;const selected=el('realmMap').querySelector('[aria-pressed=true]');if(selected)el('realmMap').scrollLeft=selected.offsetLeft-(el('realmMap').clientWidth-selected.offsetWidth)/2;
  }
  function replayOpening(){
   showStory(opening,true);
@@ -298,7 +310,7 @@ const worldJourney=(()=>{
  function bind(){
   el('worldOpen').onclick=open;
   const map=document.createElement('nav');map.id='realmMap';map.setAttribute('aria-label','세계수 원정 지역');const detail=document.createElement('div');detail.id='realmDetail';el('worldStory').before(map,detail);
-  const replayButton=document.createElement('button');replayButton.type='button';replayButton.id='worldStoryReplay';replayButton.textContent='프롤로그 다시 보기';replayButton.style.minHeight='44px';replayButton.onclick=replayOpening;el('worldStory').after(replayButton);
+  const replayButton=document.createElement('button');replayButton.type='button';replayButton.id='worldStoryReplay';replayButton.textContent='프롤로그 다시 보기';replayButton.style.minHeight='44px';replayButton.onclick=replayOpening;const journal=document.createElement('div');journal.id='realmJournal';el('worldStory').before(journal);journal.append(el('worldStory'),replayButton);
   el('worldPick').onchange=e=>browse(Number(e.target.value));
   // UI 청크 B: 표준 용어(월드 맵·지역·칭호)
   el('worldHeading').textContent='월드 맵';

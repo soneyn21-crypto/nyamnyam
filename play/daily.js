@@ -270,7 +270,7 @@
     finally{busy=false}
    }
    if(!monthly){
-    const all=node('button','passAll','모두 받기');all.disabled=!available.length;
+    const all=node('button','passAll','무료 일괄 수령');all.disabled=!available.length;
     all.onclick=async()=>{
      if(busy||all.disabled)return;
      all.disabled=true;
@@ -306,10 +306,17 @@
     const paid=node('button','paidClaim',got?'완료':s.premium&&level>=n?'유료 받기':'유료 · 잠김');
     paid.disabled=got||!s.premium||level<n;paid.onclick=()=>claim('paid',extra);
     step.append(cell({icon:'coin',label:'+'+extra+'G'}),paid);
+    step.dataset.status=level<n?'locked':step.querySelector('button:enabled')?'ready':'earned';
+    for(const button of step.querySelectorAll('button')){
+     if(button.textContent==='완료')button.dataset.done='true';
+     button.setAttribute('aria-label',step.firstChild.textContent+' '+(button===paid?'유료':'무료')+' '+button.previousElementSibling.textContent+' '+button.textContent.split(' ').at(-1));
+    }
     body.append(step);
    }
-   dlg.replaceChildren(head,note,body);
-   const next=body.querySelector('.claimPass:enabled,.paidClaim:enabled');
+   const legend=node('div','passLegend');
+   legend.append(node('b','',monthly?'일차':'단계'),node('b','','무료 보상'),node('b','','프리미엄 보상'));
+   dlg.replaceChildren(head,note,legend,body);
+   const next=body.querySelector('.claimPass:enabled,.paidClaim:enabled')||body.querySelector('[data-status=locked] button');
    if(next)body.scrollTop=next.parentElement.offsetTop-body.firstChild.offsetTop;
   }
   document.body.append(dlg);dlg.showModal();draw();dlg.onclose=()=>dlg.remove();

@@ -17,7 +17,7 @@ const stageTypes={n:'normal',p:'normal',f:'fast',s:'split',a:'armor'};
 const stagePatterns=[[],['rush','rush','rush'],['swarm','swarm','swarm'],['shell','shell','shell'],
  ['dash','rush','dash'],['swarm','rush','swarm'],['armor','shell','armor'],['mend','swarm','mend'],
  ['dash','armor','dash'],['shell','mend','shell'],['armor','swarm','shell']];
-const stageSkills={rush:'돌격병 증원',swarm:'분열병 증원',armor:'방패병 증원',shell:'4초 갑옷',dash:'전원 4초 가속',mend:'체력 3% 회복',purge:'상태이상 해제',jam:'주력 1기 공속 저하',guard:'방패병 방어 강화'};
+const stageSkills={rush:'돌격병 증원',swarm:'분열병 증원',armor:'방패병 증원',shell:'4초 갑옷',dash:'전원 4초 가속',mend:'4초 갑옷',purge:'상태이상 해제',jam:'주력 1기 공속 저하',guard:'방패병 방어 강화'};
 const bossProfiles=Object.freeze([
  null,
  {name:'수확 약탈자',pattern:['rush','dash','rush']},
@@ -26,7 +26,7 @@ const bossProfiles=Object.freeze([
  {name:'진홍 질주자',pattern:['dash','rush','purge']},
  {name:'해류 포식자',pattern:['swarm','dash','jam']},
  {name:'화산 철갑왕',pattern:['guard','shell','jam']},
- {name:'늪지 재생왕',pattern:['mend','purge','mend']},
+ {name:'늪지 솥지기',pattern:['mend','purge','mend']},
  {name:'모래폭풍 지휘관',pattern:['jam','armor','dash']},
  {name:'빙결 수문장',pattern:['shell','mend','purge']},
  {name:'밀랍 대계약자',pattern:['guard','jam','shell']}
@@ -87,7 +87,7 @@ function regionalWave(s,round){
  const plan=stagePatterns[s.stageNo],kind=plan[(round+s.levelNo)%plan.length];
  if(kind==='dash')s.dashUntil=s.time+4;
  else if(kind==='mend'){
-  for(const e of s.enemies)if(e.hp>0)e.hp=Math.min(e.max,e.hp+.03*e.max);
+  for(const e of s.enemies)if(e.hp>0)e.guardUntil=s.time+4;
  }else if(kind==='shell'){
   for(const e of s.enemies)if(e.type==='armor')e.guardUntil=s.time+4;
  }else{
@@ -144,9 +144,9 @@ function specialWave(s,round){
  scatterPack(s,start);
  s.stageNotice=rush?'돌격병 물량 공세':'정예 방패병 증원';s.stageNoticeUntil=s.time+3;
 }
-function bossName(s){return expandedBoss(s)?bossProfiles[s.stageNo].name:'보스'}
-function bossCounter(kind){return ({rush:'속사·광역',swarm:'광역·연쇄',armor:'방어 무시',shell:'방어 무시',dash:'감속',mend:'화상·보스 집중',purge:'빠른 재적용',jam:'화력 분산',guard:'방어 무시'})[kind]||''}
-function bossJamFactor(s,u){return expandedBoss(s)&&u&&s.time<(u.jamUntil||0)?1.25:1}
+function bossName(s){return expandedBoss(s)?(globalThis.chronicle?.record(s)?.[0]||bossProfiles[s.stageNo].name):'보스'}
+function bossCounter(kind){return ({rush:'속사·광역',swarm:'광역·연쇄',armor:'방어 무시',shell:'방어 무시',dash:'감속',mend:'방어 무시',purge:'빠른 재적용',jam:'화력 분산',guard:'방어 무시'})[kind]||''}
+function bossJamFactor(s,u){if(s.time<s.hushUntil)return 1.25;return expandedBoss(s)&&u&&s.time<(u.jamUntil||0)?1.25:1}
 const stageAdvice=['','속사로 돌격병 저지','분열 무리 · 광역 추천','방패 무리 · 방어 무시 추천','돌격 무리 · 감속 추천','분열과 속도 · 광역 추천','방패 증원 · 방어 무시 추천','회복 전 보스 집중','가속 대비 감속 추천','갑옷 대비 방어 무시 추천','증원과 갑옷 · 복합 편성'];
 // Each level rotates the formation and adds a distinct reinforcement cadence.
 const stageCadence=['','n','f','n','s','f','f','s','f','a','s'];
@@ -190,6 +190,21 @@ function stageTick(s){
  if(!stageActive(s)&&!expandedBoss(s))return;
  const boss=s.enemies.find(e=>e.type==='boss'&&e.hp>0);
  if(!boss)return;
+ if(globalThis.chronicle&&expandedBoss(s)&&s===player&&!s.floor){
+  const r=globalThis.chronicle.record(s);
+  if(boss.wardEnd&&s.time>=boss.wardEnd){delete boss.storyWard;delete boss.wardEnd}
+  // One signature on entry, one response at the chapter's health threshold.
+  const phase=boss.storyPhase||0;
+  if(r&&(!phase||(phase===1&&boss.hp*100<=boss.max*r[7]&&s.time>=boss.storyNext))){
+   boss.storyPhase=phase+1;boss.storyNext=s.time+4;
+   const kind=r[5+phase];
+   if(kind===0)s.hushUntil=s.time+4;
+   if(kind===1)s.sealUntil=s.time+4;
+   if(kind===2)boss.shellUntil=s.time+4;
+   if(kind===3){boss.storyWard=true;boss.wardEnd=s.time+1.2}
+   s.stageNotice=['공속 감소','공격 감소','갑옷 강화','잠시 무적'][kind];s.stageNoticeUntil=s.time+1.5;
+  }
+ }
  const now=Math.round(s.time*10),n=s.stagePulses||0;
  if(n>=3||now<1500+n*120)return;
  s.stagePulses=n+1;
@@ -198,9 +213,7 @@ function stageTick(s){
  if(kind==='shell')boss.shellUntil=s.time+4;
  else if(kind==='dash')s.dashUntil=s.time+4;
  else if(kind==='mend'){
-  const before=boss.hp,blocked=expandedBoss(s)&&(boss.flames?.length>0||s.time<(boss.burnUntil||0)&&boss.burnDps>0);
-  boss.hp=Math.min(boss.max,before+boss.max*(blocked?.015:.03));
-  s.stageNotice='보스 회복 +'+Math.round(boss.hp-before)+(blocked?' · 화상으로 회복 절반 억제':'');
+  boss.shellUntil=s.time+4;
  }else if(kind==='purge'){
   boss.slow=0;boss.iced=0;boss.flames=[];boss.burnUntil=0;boss.burnDps=0;boss.markUntil=0;boss.shredUntil=0;boss.armorShred=0;
   if(s.chef?.slowUid===boss.uid)s.chef.slowUntil=0;

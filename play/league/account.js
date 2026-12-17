@@ -4,7 +4,7 @@
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
-  if(cloud)return (await import('./cloud.js?v=flow3')).account(body)
+  if(cloud)return (await import('./cloud.js?v=flow4')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()
@@ -54,7 +54,7 @@
    b.textContent=left>0?'재전송 '+left+'초':'다시 보내기'
   }
   tick();timer=setInterval(tick,500)
-  update(sent?'돌아오면 자동으로 로그인합니다. 메일이 없으면 스팸함도 확인해 주세요.':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
+  update(sent?'스팸함 확인 · 기존 회원은 인증 확인으로 로그인':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
  }
  function resume(){
   if(!waiting||busy||!dialog.open||document.hidden||Date.now()-lastTry<1500)return
@@ -100,6 +100,7 @@
    if(op==='logout'&&last!==JSON.stringify(snapshot())&&!confirm('저장되지 않은 기록이 있어요. 로그아웃할까요?'))return
    const data=snapshot()
    const d=await request({op,name:id.value.trim(),password:pw.value,key:localStorage.getItem('fdp-league-key'),snapshot:cloud||op==='join'?data:{}})
+   if(d.loginSuggested){update('메일이 오지 않으면 로그인해 주세요.');form.querySelector('[value=login]').disabled=false;form.querySelector('[value=login]').focus();return}
    if(d.pending){if(dialog.open)waitForMail(op!=='login');return}
    waiting=false;clearInterval(timer)
    stopped=true

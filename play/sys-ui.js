@@ -262,6 +262,7 @@
  // ── 도감 ───────────────────────────────────────────────
  function viewCodex(){
   const cx=S.codex();
+  const book=h('button','nyOpen','보스 기록');book.type='button';book.onclick=()=>window.chronicle.book();body.append(book);
   body.append(h('div','sysCodexTop','<b>도감 보너스 +'+(cx.total*100).toFixed(1)+'%</b><small>카드 '+cx.distinct+'장 · 완성 '+cx.fulls+'종 · 장당 +0.1% (최대 10%) · 완성 1종당 +0.5%</small>'));
   for(let star=1;star<=7;star++){
    const units=S.pool(star).filter(u=>S.artOk(u.id));if(!units.length)continue;

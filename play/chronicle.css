@@ -1,0 +1,22 @@
+@font-face{font-family:NyStory;src:url(cookierun.woff2)}
+.nySpeech,.nyBook,.nyBook *,.nySpeech *,button.nyOpen,.filmScreen .filmLine{font-family:NyStory,sans-serif!important;font-weight:400!important;white-space:nowrap!important}
+div.nySpeech{position:fixed;inset:23dvh auto auto 29vw;transform:translateX(-50%);z-index:8200;display:flex;align-items:center;gap:1.6dvh;margin:0;pointer-events:none;padding:1dvh 3dvh 1dvh 1dvh;border:2px solid #efc471;border-radius:4dvh;background:linear-gradient(#fffce6,#f3d69f);color:#41202b;font-size:clamp(12px,3.4dvh,26px);box-shadow:0 3px 12px #160c2580}
+.nySpeech img{width:8dvh;height:8dvh;object-fit:contain;border-radius:50%}
+dialog.nyBook{width:min(90vw,940px);height:88dvh;box-sizing:border-box;padding:2dvh 3dvh;background:radial-gradient(ellipse at center,#513956,#24192e);border:3px solid #e9b965;border-radius:18px;color:#fff1cf;font-size:clamp(13px,3.7dvh,24px);overflow:auto}
+.nyBook::backdrop{background:#100c1dd9}
+.nyBook header,.nyFour,.nyList article{display:flex;justify-content:space-between;align-items:center}
+.nyBook header{position:sticky;top:-2dvh;background:#291c33;z-index:1;padding:1dvh 2dvh;color:#ffd782}
+.nyBook button,button.nyOpen{background:linear-gradient(#307a70,#103636)!important;border:2px solid #ecc270!important;color:#fff6df!important;padding:.4em 1em!important;border-radius:1em!important}
+.nyFour figure{text-align:center;margin:2dvh 0;width:24%;background:radial-gradient(#e0ae7199,transparent 70%)}
+.nyFour img{width:95%;height:22dvh;object-fit:contain;filter:brightness(0) drop-shadow(0 0 3px #ffd187)}
+.nyList{display:grid;grid-template-columns:1fr 1fr;gap:1dvh}
+.nyList article{color:#fff4d8!important;background:#36273d!important;border:1px solid #b88d61;border-radius:9px;padding:1.8dvh;flex-direction:column;gap:.4em;}
+.nyList b{color:#fbd984}
+.nyList small{font-size:.91em}
+.filmScreen .filmLine{font-size:clamp(14px,4dvh,34px)!important}
+.filmArt:has(.nyVoid){background:radial-gradient(ellipse at center,#6a2346,#200f29 50%,#070817 84%)}
+.filmArt img.nyVoid{filter:saturate(1.3) brightness(.82);opacity:.85}
+.filmArt img.nyShadow{inset:9% 10% 8%;width:80%;height:83%;filter:brightness(0) drop-shadow(0 0 3dvh #ff8058)}
+.nyBook .nyList article :is(span,small){color:#fff5dc!important}
+.nyBook .nyList article b{color:#ffd977!important}
+.filmScreen:has(.filmArt img[src*="boss-"]) .filmLine{inset-inline:auto;left:50%;transform:translateX(-50%);border:2px solid #e5b462;border-radius:1.3em;padding:.32em 1em;background:#221525ef}
