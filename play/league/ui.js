@@ -75,6 +75,35 @@ button[data-op=play]:disabled{opacity:.62}
 button[data-op=close]{font-size:0}
 main .row:has(>button[data-op=queue]),main .row:has(>button[data-op=play]){background:none;border:0}
 @media(max-width:680px){button[data-op]{font-size:12px;padding:2px}button[data-op] img{width:19px;height:21px}button[data-op=close]{font-size:0}}
+:host{background:linear-gradient(#0c1421ac,#190d20ef),url(art/chapters/11.webp) center/cover}
+header{background:linear-gradient(#326e63,#102b32);color:#ffedc2}
+button[data-op]:not([data-op=close]){
+ border:0 solid transparent!important;border-image:url(art/ui2/btn_green.webp) 105 112 fill/44% 1.4em!important;
+ padding:5px 12px;min-height:clamp(36px,9dvh,58px);line-height:1.2;word-break:keep-all}
+button[data-op]:is([data-op=find],[data-op=rank],[data-op=join],[data-op=accept],[data-op=tab]:disabled){
+ border-image-source:url(art/ui2/btn_gold.webp)!important;color:#371b1a!important;text-shadow:0 1px #fff1bd!important}
+button[data-op=close]{width:38px;min-height:38px;display:grid;place-items:center}
+button[data-op]:active{filter:brightness(1.14)}
+main:has([data-op=find]){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(min-content,1fr) auto auto;gap:clamp(4px,1.6dvh,14px);padding:2dvh 2%;background:none;align-content:center}
+main:has([data-op=find])>article{justify-content:center;padding:clamp(6px,2dvh,22px);background:linear-gradient(#1c122678,#1c0f20f5),url(art/chapters/11.webp) center/cover;border-color:#ca965a;margin:0}
+main:has([data-op=find])>article:nth-of-type(2){background-image:linear-gradient(#1c1226aa,#1c0f20f5),url(art/chapters/5.webp)}
+main:has([data-op=find])>article:nth-of-type(2) .row{flex-direction:column}
+main:has([data-op=find])>article:nth-of-type(2) button{max-width:none!important;width:100%;flex:1 0 auto}
+main:has([data-op=find])>.row{grid-row:2;margin:0;padding:4px;min-width:0;gap:3px;background:#171729e0}
+main:has([data-op=find])>.row button{flex:1;white-space:nowrap;max-width:none;padding-inline:5px}
+main:has([data-op=find])>.row input{width:58%;min-width:0;text-align:center}
+main:has([data-op=find])>small{grid-column:1/-1;color:#ffe9b5}
+main button[data-op=find]{flex:0 1 auto;max-width:350px;min-height:clamp(42px,12dvh,78px);font-size:clamp(16px,4.4dvh,26px)}
+main button[data-op=find] img{width:1.5em;height:1.5em}
+@media(max-width:740px){
+ main:has([data-op=find]){grid-template-columns:1.16fr 1fr;padding:4px 6px;gap:4px}
+ main:has([data-op=find])>.row button{font-size:11px;padding:0 4px;gap:1px}
+ main:has([data-op=find])>.row button img{width:16px;height:16px}
+ main:has([data-op=find]) small{font-size:11px}
+ main:has([data-op=find])>article{padding:3px}
+ main:has([data-op=find])>article:nth-of-type(2) button{min-height:32px;padding:2px}
+}
+
 `
 const modes={rank:'랭킹 아레나',fair:'균등 아레나',coop:'협동 방어',war:'길드전',boss:'월드 보스',duel:'친선전'}
 const tabs=['아레나','랭킹','월드 보스','길드','친구','명예 상점']

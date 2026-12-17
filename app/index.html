@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>냠냠! 포커 디펜스</title>
-<style>body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#231910;color:#fff3d7;font:600 16px system-ui;text-align:center}button{padding:12px 24px;color:#291c08;background:#ffc052;font:inherit;border:0;border-radius:12px}body:has(#getGame){background:linear-gradient(#130f2633,#130e27ed),url(../play/title_v.webp) center 36%/cover fixed;min-height:100svh}
+<title>냠냠디펜스</title>
+<style>@font-face{font-family:Kitchen;src:url(../play/cookierun.woff2) format("woff2");font-display:swap}body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#231910;color:#fff3d7;font:normal 16px Kitchen,system-ui;text-align:center}button{font:inherit;padding:12px 24px;color:#291c08;background:#ffc052;font:inherit;border:0;border-radius:12px}body:has(#getGame){background:linear-gradient(#130f2633,#130e27ed),url(../play/title_v.webp) center 36%/cover fixed;min-height:100svh}
 #getGame{display:grid;justify-items:center;width:min(92vw,450px);padding:2vh 0;gap:8px;text-shadow:0 2px 4px #120725}
 #getGame img{width:min(65vw,39svh,310px);filter:drop-shadow(0 4px 9px #210e26a8)}
 #getGame button:not([hidden]){cursor:pointer;min-height:44px}
@@ -12,6 +12,10 @@
 #getGame p{margin:6px 0 0;word-break:keep-all;overflow-wrap:anywhere}
 #getGame :is(#web,#copy){background:#17132cbb;color:#fff4ce;border:1px solid #f5cf8588;padding:6px 18px}
 @media(orientation:landscape) and (max-height:480px){#getGame{gap:4px}#getGame img{width:27svh}#getGame p{font-size:14px}}
+#getGame img{height:auto;object-fit:contain}
+#getGame :is(#download,#web,#copy){background:none;border:0 solid transparent;box-shadow:none;min-height:46px;border-radius:0;border-image:url(../play/art/ui2/btn_green.webp) 105 112 fill/44% 1.3em;font-weight:800;color:#fff9d7;text-shadow:0 2px #25110b}
+#getGame #download{border-image-source:url(../play/art/ui2/btn_gold.webp);min-height:54px;color:#442516;text-shadow:0 1px #fff2b6}
+@media(orientation:landscape) and (max-height:480px){#getGame{width:min(96vw,760px);grid-template-columns:36% 1fr;gap:6px 12px}#getGame img{grid-row:1/6;width:100%;max-height:68svh}#getGame #download{width:100%}#getGame>*:not(img){grid-column:2}}
 </style>
 </head><body>
 <main><p id="appStatus" role="status">주방을 준비하고 있어요…</p><button hidden id="appRetry" onclick="location.reload()">다시 연결</button></main>
@@ -35,11 +39,11 @@
   let skipped=false;
   try{skipped=sessionStorage.getItem('nyamapp-skip')==='1'}catch{}
   if(self===top&&!installed&&(!skipped||query.has('install'))&&!query.has('play')){
-    navigator.serviceWorker?.register(new URL('sw.js',app).href,{scope:app.pathname}).catch(()=>{});
+    navigator.serviceWorker?.register(new URL('sw.js',app).href,{scope:app.pathname,updateViaCache:'none'}).catch(()=>{});
     let promptEvent;
     addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e});
     document.body.innerHTML=`<main id="getGame">
-      <img src="../play/logo.webp" alt="냠냠 디펜스">
+      <img src="../play/art/ui3/logo2.webp" alt="냠냠 디펜스">
       <button id="download">앱 설치하기</button>
       <p id="steps" role="status">홈 화면에서 바로 게임을 시작하세요.</p>
       <button id="copy" hidden>설치 링크 복사</button>

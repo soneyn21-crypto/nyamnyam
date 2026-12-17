@@ -1,7 +1,7 @@
 {
-  "name": "냠냠! 포커 디펜스",
-  "short_name": "포커 디펜스",
-  "description": "재료 카드로 포커 족보를 맞추고, 요리몬을 소환해 몰려오는 적을 막아내는 요리 디펜스",
+  "name": "냠냠디펜스",
+  "short_name": "냠냠디펜스",
+  "description": "재료 카드로 족보를 맞추고, 요리몬을 소환해 몰려오는 적을 막아내는 요리 디펜스",
   "id": "/nyamnyam/app/",
   "start_url": "/nyamnyam/app/",
   "scope": "/nyamnyam/app/",

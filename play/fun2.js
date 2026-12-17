@@ -197,7 +197,7 @@
  }
  function refreshSheet(){
   const id=toolId(),btn=document.getElementById('f2ToolSlot');if(!btn)return;
-  const img=btn.querySelector('img');img.hidden=!id;if(id)img.src='art/tools/'+id+'.webp';
+  const img=btn.querySelector('img');img.hidden=!id;if(id)img.src=toolImage(id);
   btn.querySelector('b').textContent=id?CFG.tools[id][0]:'비어 있음';btn.title=id?fxText(CFG.tools[id][1]):'';
   document.querySelector('#f2SecretBook b').textContent=read('secrets',[]).length+' / '+CFG.secrets.length;
   let st=1,lv=1;try{st=chosenWorld();lv=chosenLevel()}catch{}
@@ -209,13 +209,16 @@
   d.querySelector('h3').textContent=title;d.querySelector('.f2Close').onclick=()=>d.close();
   d.onclose=()=>d.remove();fill(d.querySelector('.f2Body'),d);document.body.append(d);d.showModal();return d;
  }
+ function toolImage(id){
+  return (id==='pan'||id==='pot'?'':'art/tools/')+id+'.webp';
+ }
  function openTools(){
   sheet('조리 도구 칸',(body,d)=>{
    const have=owned(),cur=toolId();
    for(const [id,[name,fx]] of Object.entries(CFG.tools)){
     const b=document.createElement('button');b.type='button';b.className='f2Tool';b.dataset.tool=id;
     b.disabled=!have.includes(id);b.setAttribute('aria-pressed',String(id===cur));
-    b.innerHTML='<img alt="" src="art/tools/'+id+'.webp"><b></b><small></small>';
+    b.innerHTML='<img alt="" src="'+toolImage(id)+'"><b></b><small></small>';
     b.querySelector('b').textContent=name;b.querySelector('small').textContent=have.includes(id)?fxText(fx):'상점에서 구매';
     b.onclick=()=>{write('tool',id);refreshSheet();d.close()};body.append(b);
    }

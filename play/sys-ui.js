@@ -64,7 +64,7 @@
    b.classList.toggle('dot',!!bd[id])}
  }
  function open(id=tab){
-  tab=id;paintHead();body.replaceChildren();body.scrollTop=0;
+  tab=id;hub.dataset.section=id;paintHead();body.replaceChildren();body.scrollTop=0;
   ({camp:viewCamp,form:viewForm,gacha:viewGacha,codex:viewCodex,shop:viewShop,missions:viewMissions,pass:viewPass,event:viewEvent,rank:viewRank,mail:viewMail,notice:viewNotice}[id]||viewCamp)();
   if(!hub.open)hub.showModal();
   window.nyamSysTut?.onTab?.(id);
@@ -83,12 +83,18 @@
   const f=S.frontier(d),w=campView.w??(sel.d===d?sel.w:f.w);
   const worlds=h('div','sysWorlds');
   for(let i=1;i<=D.worlds;i++){
-   const b=h('button','sysWorld',String(i));b.type='button';
+   const b=h('button','sysWorld');b.type='button';
+   const thumb=new Image();thumb.alt='';thumb.loading='lazy';thumb.src=S.stageInfo(i,1,d).map.mapFile;
+   b.append(thumb,h('b','',String(i).padStart(2,'0')));b.title=WNAME[i-1];
    const open_=S.diffOpen(d)&&S.idx(i,1)<=S.state.camp.prog[d]+1;
    b.disabled=!open_;b.classList.toggle('on',i===w);b.classList.toggle('done',S.cleared(i,10,d));
    b.setAttribute('aria-label',i+'월드');b.onclick=()=>{campView={d,w:i};open('camp')};worlds.append(b);
   }
   body.append(worlds);
+  requestAnimationFrame(()=>{
+   const selected=worlds.querySelector('.on');
+   if(selected&&worlds.isConnected)worlds.scrollLeft=selected.offsetLeft-(worlds.clientWidth-selected.offsetWidth)/2;
+  });
   const info1=S.stageInfo(w,1,d);
   const head=h('div','sysWorldHead');
   head.innerHTML='<b>'+dName[d]+' '+w+'월드 · '+esc(WNAME[w-1]||'')+'</b><small>기믹 · '+esc(info1.gimmicks.join(' · '))+'</small><small>별 '+S.worldStars(w,d)+'/30</small>';
@@ -168,7 +174,7 @@
   const heroes=h('div','sysHeroes');
   if(!st.form.hero){const hs=S.heroes();if(hs[0])S.setHero(hs[0].id)}
   const heroOk=S.unlocked('hero');
-  for(const hr of S.heroes()){const b=h('button','sysHeroChip',esc(hr.name)+'<small>'+esc(D.elementKo[hr.element]||'')+'</small>');b.type='button';
+  for(const hr of S.heroes()){const b=h('button','sysHeroChip','<b>'+esc(hr.name)+'</b><small>'+esc(D.elementKo[hr.element]||'')+'</small>');b.type='button';
    const portrait=new Image();portrait.src='art/portraits/'+hr.id+'.webp';portrait.alt='';b.prepend(portrait);
    b.classList.toggle('on',st.form.hero===hr.id);b.disabled=!heroOk&&st.form.hero!==hr.id;b.onclick=()=>{S.setHero(hr.id);open('form')};heroes.append(b)}
   if(heroOk){
@@ -377,7 +383,9 @@
   const g=h('div','sysPass');g.append(h('div','sysPassRow sysPassHead','<b>단계</b><span>무료</span><span>유료</span>'));
   for(const r of S.passRows()){
    const row=h('div','sysPassRow');row.classList.toggle('open',r.open);
-   const cell=(line,rew,got,can)=>{const b=h('button','sysPassCell '+line+(got?' got':''),rewardHtml(rew)+(got?'<em class="sysPassGot">받음</em>':''));b.type='button';b.disabled=!can||got;b.onclick=()=>{if(S.claimPass(r.lv,line)){toast('받았어요');open('pass')}};return b};
+   const cell=(line,rew,got,can)=>{const b=h('button','sysPassCell '+line+(got?' got':''),rewardHtml(rew)+(got?'<em class="sysPassGot">받음</em>':''));b.type='button';b.disabled=!can||got;
+    if(!got)b.append(h('span','sysClaimLabel',can?'받기':line==='paid'&&!st.pass.premium?'잠김':r.lv+'단계'));
+    b.onclick=()=>{if(S.claimPass(r.lv,line)){toast('받았어요');open('pass')}};return b};
    row.append(h('b','',String(r.lv)),cell('free',r.free,r.gotFree,r.open),cell('paid',r.paid,r.gotPaid,r.open&&st.pass.premium));
    g.append(row);
   }

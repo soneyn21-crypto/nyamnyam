@@ -15,10 +15,11 @@ self.addEventListener('fetch',event=>{
   // Only subresources of an app-controlled tab. A navigation to play/ stays independent.
   const inGame=url.pathname.startsWith(PLAY.pathname)&&req.mode!=='navigate'&&event.clientId;
   if(!inApp&&!inGame)return;
-  if(inGame&&!/\.(html|js|css|woff2?|png|svg|webp)$/i.test(url.pathname))return;
+  if(inGame&&!/\.(html|js|css|txt|webmanifest|woff2?|png|svg|webp)$/i.test(url.pathname))return;
   const shell=inApp&&[APP.pathname,APP.pathname+'index.html'].includes(url.pathname);
   const key=shell?APP.href:req;
-  const network=fetch(req,shell?{cache:'no-store'}:undefined);
+  const code=/\.(html|js|css|txt|webmanifest)$/i.test(url.pathname);
+  const network=fetch(req,shell?{cache:'no-store'}:code?{cache:'no-cache'}:undefined);
   // Serve the network response immediately and only fall back to our own exact URL.
   event.respondWith(network.catch(async error=>{
     const saved=await (await caches.open(SHELL)).match(key);
