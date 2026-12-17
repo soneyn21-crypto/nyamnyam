@@ -16,9 +16,23 @@
   last=total=samples=bad=0;
   window.dispatchEvent(new Event('nyampower'));
  }
+ let pendingPower=null;
  function cycle(){
   mode=modes[(modes.indexOf(mode)+1)%3];slow=false;
   try{localStorage.setItem(key,mode)}catch{}
+  // Keep the paused battlefield on its current artwork until settings close.
+  const overlay=document.getElementById('overlay');
+  if(overlay&&!overlay.hidden&&overlay.querySelector('.battleSettingsMenu')){
+   if(!pendingPower){
+    pendingPower=new MutationObserver(()=>{
+     if(!overlay.hidden)return;
+     pendingPower.disconnect();pendingPower=null;
+     apply();
+    });
+    pendingPower.observe(overlay,{attributes:true,attributeFilter:['hidden']});
+   }
+   return;
+  }
   apply();
  }
  // Two sustained slow windows, measured only while the battle clock runs.

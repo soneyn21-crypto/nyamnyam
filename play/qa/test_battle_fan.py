@@ -26,6 +26,31 @@ with sync_playwright() as pw:
                 c.left>area.left+2 && c.right<area.right-2 &&
                 (!i || (cards[i-1].left<c.left && cards[i-1].right>c.left)));
         }"""), (w,h)
+        assert page.eval_on_selector('.fightNext', """row=>{
+            const r=row.getBoundingClientRect();
+            return row.parentNode.scrollHeight<=row.parentNode.clientHeight+1 &&
+              [...row.children].every(el=>{
+                const text=el.getBoundingClientRect();
+                return text.top>=r.top+2 && text.bottom<=r.bottom-2;
+              });
+        }""")
+        if w==780:
+            page.tap('#matchMenu')
+            page.wait_for_selector('#dialog.battleSettingsMenu.r16Panel')
+            page.evaluate("""window.skinChanges=[];
+                new MutationObserver(ms=>skinChanges.push(...ms)).observe(
+                    document.querySelector('#dialog'),{attributes:true,attributeFilter:['class']});
+                window.initialPower=document.documentElement.classList.contains('lowPower')""")
+            for label in ['배속','저사양 모드','전략 안내']:
+                option=page.locator('#dialog .settingOption').filter(has_text=label).first
+                badge=option.locator('.prefsState')
+                before=badge.inner_text()
+                option.tap()
+                page.wait_for_timeout(200)
+                assert badge.inner_text()!=before
+                assert page.evaluate("!skinChanges.length && initialPower===document.documentElement.classList.contains('lowPower')")
+            page.tap('#dialog .settingDone')
+            page.wait_for_function("document.documentElement.classList.contains('lowPower')===stdPower.low")
         page.evaluate('stdTurn.prepare(player);render()')
         assert page.is_visible('#slots') and not page.is_visible('.battleFan')
         print('PASS',w,h)

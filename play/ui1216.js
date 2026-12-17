@@ -78,7 +78,9 @@
   const d=$('dialog');if(!d||$('overlay')?.hidden)return;
   if(d.classList.contains('jokerchoice'))return;           // 조커 카드 창은 기존 그림 연출 유지
   const h=d.querySelector('#battleDialogTitle');const title=(h?.textContent||'').trim();
-  if(d.dataset.r16Title===title&&d.querySelector('[data-r16]'))return;
+  // Settings buttons keep their own artwork and never get a data-r16 marker.
+  // A badge update must not strip and reapply the whole dialog skin.
+  if(d.dataset.r16Title===title&&(d.matches('.battleSettingsMenu.r16Panel')||d.querySelector('[data-r16]')))return;
   d.classList.remove('r16Panel','r16Pause','r16Result','r16Win','r16Lose');
   d.querySelectorAll('.r16Ribbon,.r16Sub,.r16Gains').forEach(n=>n.remove());
   d.dataset.r16Title=title;
