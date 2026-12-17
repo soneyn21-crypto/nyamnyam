@@ -387,3 +387,25 @@
  #dialog .tutDone:not(:has(.tdGuard)){grid-template-columns:1fr!important}
  #dialog .tutDone .tdList{grid-template-columns:1fr!important;text-align:left!important}
 }
+
+@layer playFix {
+ .layout .hud>div:nth-child(-n+4){container-type:inline-size}
+ @media(orientation:landscape) and (min-width:721px){
+  .layout .hud>div:nth-child(-n+4){
+   --stat-icon:clamp(22px,3.35vw,32px);
+   padding-inline:calc(var(--stat-icon) + 6px) 3px!important
+  }
+  .layout .hud>div:nth-child(-n+4)::before{
+   width:var(--stat-icon)!important;height:var(--stat-icon)!important;left:4px!important;top:50%!important;translate:0 -50%!important
+  }
+  .layout .hud>div:nth-child(-n+4) small{font-size:min(12px,18cqw)!important;padding:0!important}
+  .layout .hud #stageWaveLabel{font-size:min(12px,16.5cqw)!important}
+  .layout .hud>div:nth-child(-n+4) strong{font-size:min(17px,25cqw)!important;letter-spacing:-.035em!important}
+  .layout .hud #danger #count{font-size:min(17px,21cqw)!important}
+ }
+ @media(orientation:landscape) and (max-width:720px){
+  .layout .hud>div:nth-child(-n+4)::before{width:22px!important;height:22px!important;top:2px!important}
+  .layout .hud>div:nth-child(-n+4) strong{font-size:min(13px,28cqw)!important}
+  .layout .hud #danger #count{font-size:min(13px,21cqw)!important;letter-spacing:-.05em!important}
+ }
+}
