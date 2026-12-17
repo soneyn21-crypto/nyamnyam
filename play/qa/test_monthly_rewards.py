@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     game.wait_for_selector('#guest',state='attached')
     game.wait_for_selector('#boot',state='detached')
     game.tap('#guest')
-    game.tap('.passLink:last-child')
+    game.tap('.passAward:last-child')
     assert game.locator('.claimPass:enabled').count()==0
     game.evaluate("document.querySelector('.passBook').close()")
     game.evaluate("""()=>{beginGame('solo');if(modal)close();playing=false;

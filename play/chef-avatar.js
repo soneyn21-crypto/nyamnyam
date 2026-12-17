@@ -5,7 +5,7 @@
 const chefAvatar=(()=>{
  const key='nyamnyam.play.avatarMotion.v1',W=768,H=576,cols=4,rows=3,contact=6;
  let src='',ready=false,storageOk=true,owner=null,hitAt=-Infinity,hitWall=-Infinity,lastFrame=-1,contactPending=false,seq=0,dialog=null,preview=null,raf=0,legacy=false,previewEpoch=0,battleChefPresent=false;
- const defaultAtlas='../beta/a/hero_f_pat.webp',legacyFrames=[0,0,1,1,2,2,3,3,2,1,0,0];
+ const defaultAtlas=globalThis.document?.querySelector?.('meta[name=chef-atlas]')?.content,legacyFrames=[0,0,1,1,2,2,3,3,2,1,0,0];
  const by=id=>document.getElementById(id);
  function xy(frame){const n=Math.max(0,Math.min(11,Math.floor(frame)));return (n%cols*100/(cols-1))+'% '+(Math.floor(n/cols)*100/(rows-1))+'%'}
  function frameAt(time,next,impact,hasTarget){
@@ -24,7 +24,7 @@ const chefAvatar=(()=>{
  function message(t){const e=by('avatarMotionStatus');if(e)e.textContent=t}
  async function set(url,persist,old=false){const attempt=++seq;await decode(url,old?1280:W,old?640:H);if(attempt!==seq)return false;stopPreview();interruptBattleMotion();src=url;legacy=old;ready=true;lastFrame=-1;if(persist)try{localStorage.setItem(key,url);storageOk=true}catch{storageOk=false}paintNode(preview,0);paintBattleIdle();message(old?'기존 딸기 기사 기본 외형 · 공격 원화 재사용':storageOk?'12프레임 외형 적용 · 기기에 저장':'12프레임 외형 적용 · 현재 세션만 유지');return true}
  function validData(v){return typeof v==='string'&&v.length<1500000&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(v)}
- async function loadDefault(){const attempt=seq+1;try{return await set(defaultAtlas,false,true)}catch{if(seq===attempt)message('기본 외형 로드 실패');return false}}
+ async function loadDefault(){if(!defaultAtlas){message('기본 외형 사용 중');return false}const attempt=seq+1;try{return await set(defaultAtlas,false,true)}catch{if(seq===attempt)message('기본 외형 로드 실패');return false}}
  async function init(){let v;try{v=localStorage.getItem(key)}catch{storageOk=false}if(validData(v)){const attempt=seq+1;try{await set(v,false);return}catch{if(seq!==attempt)return}}await loadDefault()}
  function reset(){owner=null;hitAt=-Infinity;hitWall=-Infinity;lastFrame=-1;contactPending=false;paintBattleIdle()}
  function interruptBattleMotion(){hitAt=-Infinity;hitWall=-Infinity;contactPending=false;lastFrame=-1;const node=by('chefAvatarSprite');if(node&&!node.hidden){paintNode(node,0);lastFrame=0}}

@@ -22,7 +22,7 @@
   const t=(b.textContent||'').trim().replace(/\s+/g,' ')
   let key=art[b.id]
   if(!key){
-   if(b.matches('.stdGradeStars'))key='badge'
+   if(b.matches('.stdGradeStars,.titleEntry'))key='badge'
    else if(b.matches('.stdX,.sysX,.ui-close,.dialogDismiss,.collectionClose,[aria-label="닫기"]'))key='exit'
    else if(b.matches('.stdPrice,.srBuy'))key=/무료/.test(t)?'gift':b.classList.contains('cash')?'gem':'gold'
    else if(t.length>55||(!t&&!b.getAttribute('aria-label')))return

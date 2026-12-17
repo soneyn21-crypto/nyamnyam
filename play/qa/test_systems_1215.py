@@ -70,8 +70,8 @@ def new_player_flow(browser):
     page.wait_for_selector('.sysReveal[open]')
     cards = page.evaluate("[...document.querySelectorAll('.sysRevealGrid .sysCard')].map(c=>+nyamSys.byId[c.dataset.id].star)")
     assert sorted(cards)[-1] == 6 and len(cards) == 3 and min(cards) >= 4, cards
-    page.click('.sysReveal .sysBtn:not(.primary)')                   # 건너뛰기
-    page.click('.sysReveal .sysBtn.primary')
+    page.click('.sysRevealBar .sysBtn:not(.primary)')                   # 건너뛰기
+    page.click('.sysRevealBar .sysBtn.primary')
     page.wait_for_selector('#sysHub [data-sys=recommend]')
     page.click('#sysHub [data-sys=recommend]')
     page.wait_for_timeout(200)
@@ -114,8 +114,8 @@ def hub_screens(browser, w, h):
     page.click('#sysHub [data-pull="100"]')
     page.wait_for_selector('.sysReveal[open]')
     assert page.evaluate("document.querySelectorAll('.sysRevealGrid .sysCard').length") == 100
-    page.click('.sysReveal .sysBtn:not(.primary)')
-    page.click('.sysReveal .sysBtn.primary')
+    page.click('.sysRevealBar .sysBtn:not(.primary)')
+    page.click('.sysRevealBar .sysBtn.primary')
     assert page.evaluate("nyamSys.state.gacha.pulls") == 100
     page.click('#sysHub [data-sys=odds]')
     assert '★7' in page.inner_text('.sysOdds')

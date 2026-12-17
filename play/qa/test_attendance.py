@@ -84,6 +84,8 @@ def check(browser, width, height):
     assert len(set(names)) == 3
     badges = p.locator(".rewardChoice .recipeCard > b").all_text_contents()
     assert len(badges) == 3 and all(text.startswith("★6") for text in badges)
+    # Isolate attendance from the separate idle reward earned by advancing the clock.
+    p.evaluate("localStorage.removeItem('nyamnyam.play.ads.idle')")
     p.reload()
     enter(p)
     assert stored(p)["att"]["n"] == 6
@@ -101,6 +103,8 @@ def check(browser, width, height):
     p.click(".packOpening .skip")
     snap(p, "received")
     p.click(".attClaim")
+    # Isolate attendance from the separate idle reward earned by advancing the clock.
+    p.evaluate("localStorage.removeItem('nyamnyam.play.ads.idle')")
     p.reload()
     enter(p)
     state = stored(p)
@@ -168,6 +172,8 @@ def check_interrupted_claim(browser):
     other.click(".batchOK")
     other.wait_for_function("document.querySelector('.attMessage').textContent.includes('새로고침')")
     assert other.evaluate("collectionLab.state.cards.steak") == 1
+    # Isolate attendance from the separate idle reward earned by advancing the clock.
+    p.evaluate("localStorage.removeItem('nyamnyam.play.ads.idle')")
     p.reload()
     enter(p)
     p.click("#dailyAtt")

@@ -27,7 +27,7 @@
     note.textContent=kind==='rewarded'?'끝까지 보면 보상을 받아요':'잠깐 광고가 나와요';
     btn.textContent=kind==='rewarded'?'그만 보기':'닫기';
     const end=performance.now()+CFG.adMs;let finished=false,timer;
-    const tick=()=>{const left=Math.max(0,end-performance.now());count.textContent=Math.ceil(left/1000)||'✓';
+    const tick=()=>{if(!d.open)return;const left=Math.max(0,end-performance.now());count.textContent=Math.ceil(left/1000)||'✓';
      if(left<=0){finished=true;btn.textContent='보상 받기';if(kind!=='rewarded')d.close();return}timer=setTimeout(tick,100)};
     btn.onclick=()=>d.close();
     d.addEventListener('cancel',e=>{if(kind!=='rewarded'&&!finished)e.preventDefault()});

@@ -39,6 +39,7 @@
  #playMenu .lobMain #deploy::after,#playMenu .lobMain #resumeGame::after{filter:hue-rotate(205deg) saturate(1.6)}
  #playMenu .lobNav button:not([data-sys-lock])::after{content:none!important}
  #playMenu .lobNav button{height:100%!important}
+ #playMenu .lobTools{gap:4px!important}
  #playMenu .lobTools button{min-width:44px!important}
  #playMenu .lobMain>.sysPowPill{top:auto!important;bottom:calc(100% + 6px)!important}
  #welcome :is(#guest,#chefAccount){grid-column:auto!important;grid-row:1!important;width:100%!important}
@@ -56,7 +57,7 @@
  #playMenu :is(.lobSide,.lobTools,.lobNav) button:not([hidden]) :is(span,strong):not(.stdDot,[class*=Art]){translate:none!important;rotate:none!important;scale:1!important;box-sizing:border-box!important}
  #playMenu .lobSide button:not([hidden]) span.lobTileName{font-size:15px!important;min-width:68px!important}
  #playMenu :is(.lobTools,.lobNav,.lobSide) button::before,#playMenu #deploy::after,#playMenu #resumeGame::after,#welcome button::after{animation:none!important;rotate:none!important;translate:none!important;scale:1!important;mask:none!important;clip-path:none!important}
- #playMenu .lobTools button:not([hidden]) :is(span,strong):not(.menuArt){min-width:0!important;width:105%!important;font-size:clamp(10px,3dvh,15px)!important;padding:0!important}
+ #playMenu .lobTools button:not([hidden],#cinemaOpen,#portraitStore) :is(span,strong):not(.menuArt){min-width:0!important;width:100%!important;font-size:clamp(10px,3dvh,15px)!important;padding:0!important}
  #playMenu .lobMain #deploy::after{transition:none!important}
  #playMenu .lobNav button:not([hidden]) :is(strong,span):not(.menuArt,.lobbyEntryArt){min-width:72px!important}
  #playMenu .lobTools button:not([hidden])::before{height:73%!important}
@@ -161,4 +162,59 @@
   #dialog.battleSettingsMenu>.options {grid-auto-rows:55px!important;row-gap:3px!important;scroll-snap-type:y proximity}
   #dialog.battleSettingsMenu>.options>button:not(.settingDone) {min-height:0!important;height:55px!important;padding-block:0!important;scroll-snap-align:start}
  }
+}
+@layer emblems {
+ body[data-turn=fight] .fightReport[data-order]:not([data-order=""])::before {position:static!important;grid-row:3;line-height:1.25;padding-block:2px}
+ body[data-turn=fight] .fightReport {height:max-content!important;grid-auto-rows:max-content!important}
+}
+@layer emblems {
+ .stdDaily header .stdX {position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;translate:none!important;z-index:2!important;transition:none!important}
+}
+@layer emblems {
+ #playMenu .lobSide .passLinks{bottom:26%!important}
+ #playMenu .lobMain .lobStage:not([hidden]){width:calc(100% - var(--rail-size,44px) - 14px)!important;justify-self:start!important;box-sizing:border-box!important}
+ #playMenu .lobTools button:not([hidden],#cinemaOpen,#portraitStore)>:is(span,strong):not(.menuArt,.lobbyActionArt,.lobbyEntryArt,.stdDot){width:100%!important;min-width:0!important;padding:0!important}
+}
+@layer emblems {
+ @media(max-width:680px){
+  #playMenu .lobTop:has(.lobProfile.hasTitle) .lobWallet{zoom:.84!important}
+ }
+}
+@layer emblems {
+ @media(max-width:720px) {
+  #playMenu .lobProfile.hasTitle .lobWho.p16Pow{grid-template-columns:minmax(0,74px)!important;row-gap:0!important}
+  #playMenu .lobProfile.hasTitle .lobWho.p16Pow>*{grid-column:1!important;min-width:0!important;max-width:100%!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #playMenu .lobProfile.hasTitle .lobWho.p16Pow .sysPowPill{padding-inline:1px!important}
+ }
+}
+@layer emblems {
+ .titleBook .titleEntry[data-glyph]{position:relative!important;padding-left:34px!important;grid-template-columns:minmax(0,1fr) auto!important;min-height:max-content!important}
+ .titleBook button.titleEntry[data-glyph]::before{position:absolute!important;left:4px!important;top:10px!important;--sz:24px}
+}
+@layer emblems {
+ @media(min-height:500px) and (orientation:landscape) {
+  #dialog.battleSettingsMenu>.options {grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(84px,auto)!important;row-gap:5px!important}
+  #dialog.battleSettingsMenu>.options>button:not(.settingDone) {min-height:84px!important;height:auto!important;padding-block:1px!important}
+  #dialog.battleSettingsMenu button.settingOption img{height:22px!important}
+ }
+ #collectionLab .labNav button[data-glyph]{display:flex!important;align-items:center!important;justify-content:center!important;padding:0 2px!important;gap:1px!important;--sz:18px}
+ #collectionLab .foilUp[data-glyph]{height:auto!important;min-height:max-content!important;white-space:normal!important;padding-block:5px!important}
+}
+@layer emblems {
+ #collectionLab .labNav button[data-glyph]{font-size:clamp(12px,2.2vw,16px)!important;padding-inline:0!important;gap:0!important}
+ #collectionLab .labNav button[data-glyph]::before{margin-right:1px!important}
+ #collectionLab .batchAction[data-glyph],#heroPanel button[data-glyph=profile]{--sz:22px;padding-block:0!important}
+ #collectionLab .collectionClose[data-glyph]{--sz:26px;display:grid!important;place-items:center!important}
+ #collectionLab .collectionClose[data-glyph]::before{margin:0!important}
+}
+@layer emblems {
+ #heroPanel .heroEquipGrid>button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:1px!important}
+ #heroPanel .heroEquipGrid>button>:is(small,strong){width:100%!important;max-width:100%!important;text-align:center!important;white-space:normal!important;line-height:1.08!important;overflow-wrap:anywhere}
+ #heroPanel .heroEquipGrid>button>.wardrobeIcon{display:block!important;width:clamp(15px,5dvh,26px)!important;height:clamp(15px,5dvh,26px)!important;margin:0!important}
+ #heroPanel .heroEquipGrid>button[data-glyph]:has(.wardrobeIcon)::before{display:none!important}
+}
+@layer emblems {
+ #heroPanel .heroPortrait .heroEquipGrid>button{display:grid!important;grid-template-columns:clamp(14px,4.7dvh,26px) minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:center!important}
+ #heroPanel .heroPortrait .heroEquipGrid>button>:is(small,strong){grid-column:2!important;height:auto!important;width:100%!important;font-size:clamp(10px,2.7dvh,14px)!important}
+ #heroPanel .heroPortrait .heroEquipGrid>button>.wardrobeIcon{grid-column:1!important;grid-row:1/3!important;width:100%!important}
 }
