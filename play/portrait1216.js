@@ -102,8 +102,18 @@
   sk.classList.toggle('skipField',!!field);
   if(field){
    const box=field.getBoundingClientRect();
-   sk.style.setProperty('--skip-x',(box.left+box.width*.5)+'px');
-   sk.style.setProperty('--skip-y',(box.top+box.height*.69)+'px');
+   const kitchen=document.querySelector('.panel.kitchen');
+   const panel=kitchen?.getBoundingClientRect();
+   const bottom=panel?.bottom-8;
+   const free=panel&&panel.width>=170&&![...kitchen.querySelectorAll('button:not([hidden]),[role=button],.turnBar,.fightInfo')].some(el=>{
+    const r=el.getBoundingClientRect();
+    return r.height&&r.bottom>bottom-37&&r.top<bottom&&getComputedStyle(el).visibility!=='hidden'
+   });
+   // Keep the skip action outside the placement grid, even in left-handed mode.
+   const x=free?panel.left+panel.width/2:box.left+box.width*.32;
+   const y=free?bottom-18:box.top+23;
+   sk.style.setProperty('--skip-x',x+'px');
+   sk.style.setProperty('--skip-y',y+'px');
   }
   sk.hidden=!on;
   if(canPop){try{const ns=[...document.querySelectorAll('dialog[open]')].filter(d=>d.matches(':modal')).map(d=>d.id||d.className).join('|');
