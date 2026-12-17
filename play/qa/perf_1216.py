@@ -1,4 +1,4 @@
-"""python3 play/qa/perf_1216.py [URL] [--rate 4] [--runs 2] [--profile] [--stage 15] [--secs 8]
+"""python3 play/qa/perf_1216.py [URL] [--rate 4] [--runs 2] [--profile] [--stage 15] [--secs 8] [--crowd 300 --speed 3]
 물량 전투(12-16) 실제 판 측정: 턴제 자동 진행(actAI) + 대형 웨이브, 915×412 모바일, CPU N배 느리게.
 최적화 켬/끔(localStorage nyamnyam.play.perf1216=off)을 같은 빌드에서 비교. 출력: 평균 fps · 하위 1% fps · 50ms 넘는 프레임 · 평균/최대 적 수 · JS 힙 증가."""
 import json, shutil, statistics, sys
@@ -8,6 +8,8 @@ from playwright.sync_api import sync_playwright
 URL = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://127.0.0.1:8765/play/')
 arg = lambda k, d: type(d)(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
 RATE, RUNS, STAGE, SECS = arg('--rate', 4), arg('--runs', 2), arg('--stage', 15), arg('--secs', 8)
+CROWD = arg('--crowd',0)
+SPEED = arg('--speed',3 if CROWD else 1)
 PROFILE = '--profile' in sys.argv
 ONLY = arg('--only', '')
 
@@ -43,14 +45,36 @@ def run(browser, on):
     page.add_init_script("""window.stdTurnInTest=window.stdBattleFxInTest=window.stdCoinFxInTest=true;
       localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.helper.v1','off');
       localStorage.setItem('nyamnyam.play.perf1216','%s');""" % ('on' if on else 'off'))
+    if CROWD:
+        page.add_init_script("localStorage.setItem('nyamnyam.play.power.v1','normal')")
     page.goto(URL)
     page.wait_for_selector('#boot', state='detached', timeout=60000)
     cdp.send('Emulation.setCPUThrottlingRate', dict(rate=RATE))
     page.evaluate(setup, STAGE)
+    if not CROWD and SPEED!=1:
+        page.evaluate('rate=>{speedTrialActive=()=>true;speed=rate;render()}', SPEED)
+    if CROWD:
+        # Isolated stress fixture only. Normal games end at 300.
+        page.evaluate('''([count,rate])=>{
+          const s=player;
+          speedTrialActive=()=>true;speed=rate;
+          defeatLimit=()=>count+1;
+          s.enemies.length=0;
+          for(let i=0;i<count;i++){
+            spawn(s,['normal','fast','armor'][i%3]);
+            const e=s.enemies.at(-1);e.hp=e.max=1e10;e.d=i/count;
+          }
+          spawn=()=>{};s.nextSpawn=1e6;s.eliteRound=jokerRound(s);
+          if(window.horde1216)horde1216.enabled=false;
+          render()
+        }''',[CROWD,SPEED])
     page.wait_for_timeout(2500)
     if PROFILE:
         cdp.send('Profiler.enable'); cdp.send('Profiler.start')
     row = page.evaluate(sample, SECS)
+    if CROWD:
+        print(row, page.evaluate('[speed,player.time,stdPower.low]'),flush=True)
+        assert row['alive']==CROWD and row['status']=='live' and page.evaluate('speed')==SPEED and not errors
     if PROFILE:
         prof = cdp.send('Profiler.stop')['profile']
         nodes = {n['id']: n for n in prof['nodes']}

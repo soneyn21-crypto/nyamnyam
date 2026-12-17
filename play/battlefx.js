@@ -109,7 +109,7 @@
 .bfLayer b[data-k=zone]{-webkit-text-stroke-color:#17508a}.bfLayer b[data-k=mark]{-webkit-text-stroke-color:#5a2a8c}.bfLayer b[data-k=chain]{-webkit-text-stroke-color:#8a6a00}
 .bfLayer b[data-k=burn],.bfLayer b[data-k=area]{-webkit-text-stroke-color:#a3260d}`;
  document.head.append(st);
- let layer=null,W=1,H=1,live=0;const stat={shots:0,skills:{}};
+ let layer=null,shotRoot=null,W=1,H=1,live=0;const stat={shots:0,skills:{}};
  const last=new WeakMap(),armed=new WeakMap(),skillAt=new WeakMap(),tagAt=new WeakMap();
  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  const ok=s=>!(globalThis.stdTurn?.on()&&stdTurn.phase==='prep')&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
@@ -120,7 +120,17 @@
  });
  function ready(){
   const host=document.getElementById('enemies');if(!host)return false;
-  if(!layer||!layer.isConnected||layer.parentNode!==host){layer=document.createElement('div');layer.className='bfLayer';layer.setAttribute('aria-hidden','true');host.append(layer)}
+  if(!layer||!layer.isConnected||layer.parentNode!==host){layer=document.createElement('div');layer.className='bfLayer';layer.setAttribute('aria-hidden','true');host.append(layer);
+   // A moving projectile updates its inline transform every paint. Keep
+   // these style mutations out of the HUD's relational CSS selectors.
+   shotRoot=layer;
+   if(layer.attachShadow){
+    const root=layer.attachShadow({mode:'open'});
+    const css=document.createElement('style');
+    css.textContent="*{box-sizing:border-box}"+st.textContent.replaceAll('.bfLayer ',':host ').replaceAll('#enemies .arenaImpact',':host .arenaImpact');
+    root.append(css);shotRoot=root;
+   }
+  }
   if(observed!==host){
    bounds.disconnect();bounds.observe(host);observed=host;
    W=host.clientWidth;H=host.clientHeight;
@@ -158,7 +168,7 @@
   leased.add(el);el.trigger=null;
   el.className='';el.style.cssText='';
   if(img){el.style.backgroundImage='url('+A+img+'.webp)';el.style.width=w+'px';el.style.height=(h||w)+'px';el.style.marginLeft=-w/2+'px';el.style.marginTop=-(h||w)/2+'px'}
-  if(el.parentNode!==layer)layer.append(el);live++;return el;
+  if(el.parentNode!==shotRoot)shotRoot.append(el);live++;return el;
  }
  const px=(x,y)=>[x*W/100,y*H/100];
  const sp=()=>Math.max(1,typeof speed==='number'?speed:1);
@@ -417,8 +427,10 @@
  const pen=sparkLayer.getContext('2d'),flare=new Image(),earth=new Image(),shock=new Image();
  flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
  sparkLayer.className='strikeSparks';
- sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9';
+ sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;contain:strict;will-change:transform';
  let sparkFrame=0,lastPulse=-Infinity,lastCamera=-Infinity,camera,flash;
+ // Absolute transforms keep rotating fragments independent without a state stack.
+ let sparkRatio=1;
  function drawSparks(now){
   sparkFrame=0;pen.clearRect(0,0,W,H);
   if(!ok(player)||!impactPrefs.sprites)sparks.clear();
@@ -427,21 +439,25 @@
    if(t>=1){sparks.delete(e);continue}
    const {x,y,r,color}=f,count=perfOn&&sparks.size>7?Math.min(f.count,3):f.count,p=1-(1-t)**3;
    if(perfOn&&(x<-2*r||y<-2*r||x>W+2*r||y>H+2*r))continue;   // 화면 밖 불꽃은 그리지 않음
-   pen.save();pen.translate(x,y);pen.globalAlpha=Math.min(1,(1-t)*2);
+   const ratio=sparkRatio,alpha=Math.min(1,(1-t)*2);
+   pen.setTransform(ratio,0,0,ratio,x*ratio,y*ratio);
    if(f.heavy&&earth.naturalWidth){
-    pen.save();pen.globalAlpha*=f.group?.24:.48;
+    pen.globalAlpha=alpha*(f.group?.24:.48);
     const h=earth.naturalHeight;
-    pen.drawImage(earth,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);pen.restore();
+    pen.drawImage(earth,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);
    }
    if(f.wave&&shock.naturalWidth){
     const d=f.wave*p;
-    pen.save();pen.globalAlpha*=.52;pen.drawImage(shock,-d,-d,2*d,2*d);pen.restore();
+    pen.globalAlpha=alpha*.52;pen.drawImage(shock,-d,-d,2*d,2*d);
    }
    pen.globalCompositeOperation='lighter';
-   const d=r*(f.group?1.24:f.heavy?2:1.48)*(1-t);
-   pen.save();pen.globalAlpha*=Math.max(0,1-t*3.4);
-   if(t<.295&&flare.naturalWidth)pen.drawImage(flare,-d/2,-d/2,d,d);
-   pen.restore();pen.rotate((e.uid%13)*.38);
+   if(t<.295&&flare.naturalWidth){
+    const d=r*(f.group?1.24:f.heavy?2:1.48)*(1-t);
+    pen.globalAlpha=alpha*Math.max(0,1-t*3.4);
+    pen.drawImage(flare,-d/2,-d/2,d,d);
+   }
+   pen.globalAlpha=alpha;
+   pen.rotate((e.uid%13)*.38);
    for(let i=0;i<count;i++){
     pen.rotate(2*Math.PI/count);
     const a=r*(i%2?.77:1.14)*p,b=a+r*(1-t)*.57;
@@ -449,14 +465,17 @@
     pen.lineTo(a,2.1*(1-t));pen.lineTo(a*.55,0);pen.fill();
     pen.fillStyle='#fff';pen.fillRect(a*.75,-.6,b*.85-a*.75,1.2);
    }
-   pen.restore();
+   pen.globalCompositeOperation='source-over';
    if(f.heavy){
+    pen.globalAlpha=1;
     for(let j=0;j<5;j++){
-     pen.save();pen.translate(x+(j-2)*r*p*.65,y+r*(t*t-1.8*t)*(1+j%2));
-     pen.rotate(j+t*9);pen.fillStyle=j%2?color:'#672e26';pen.fillRect(-2,-2,4*(1-t),6*(1-t));pen.restore();
+     const dx=x+(j-2)*r*p*.65,dy=y+r*(t*t-1.8*t)*(1+j%2);
+     pen.setTransform(ratio,0,0,ratio,dx*ratio,dy*ratio);
+     pen.rotate(j+t*9);pen.fillStyle=j%2?color:'#672e26';pen.fillRect(-2,-2,4*(1-t),6*(1-t));
     }
    }
   }
+  pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
   if(sparks.size)sparkFrame=requestAnimationFrame(drawSparks);
   else sparkLayer.remove();
  }
@@ -485,7 +504,7 @@
   if(sparks.size&&!sparkFrame){
    const ratio=Math.min(devicePixelRatio,2),sw=Math.round(W*ratio),sh=Math.round(H*ratio);
    if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
-   pen.setTransform(ratio,0,0,ratio,0,0);$('enemies').append(sparkLayer);drawSparks(now);
+   sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);$('enemies').append(sparkLayer);drawSparks(now);
   }
   // Merge simultaneous full-screen accents to avoid strobing during volleys.
   if(white&&impactPrefs.flash&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){
@@ -732,7 +751,7 @@
  const art=new Map(),casts=new Set();
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.className='skillRangeArt';canvas.setAttribute('aria-hidden','true');
- canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5';
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;contain:strict;will-change:transform';
  const lookup={
   lightning:['sheet-hit-lightning','wp-laser','sl-arc-bolt','sk-chain'],
   fire:['sk-area','sk-pierce','sl-rise-fire','wp-cannon'],

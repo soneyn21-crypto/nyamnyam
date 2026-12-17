@@ -27,8 +27,9 @@
  }
  function burst(delta){
   const hud=document.getElementById('coins');if(!hud)return;
-  const r=hud.getBoundingClientRect();if(!r.width)return;
-  const tx=r.left+r.width/2,ty=r.top+r.height/2,field=document.getElementById('enemies').getBoundingClientRect();
+  const measure=globalThis.nyamFrameRect||((el)=>el.getBoundingClientRect());
+  const r=measure(hud);if(!r.width)return;
+  const tx=r.left+r.width/2,ty=r.top+r.height/2,field=measure(document.getElementById('enemies'));
   const n=origins.length||Math.min(6,Math.ceil(Math.log2(delta+1)));
   // Batch the payout under load. Keep the actual first drop position
   // and the full amount, but animate only one representative per group.

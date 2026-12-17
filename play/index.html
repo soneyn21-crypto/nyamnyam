@@ -1354,7 +1354,7 @@ html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not
 .identityMeters b{display:block;font-weight:400;font-size:11px}
 .identityMeters i{display:block;height:4px;margin:2px;border-radius:3px;background:linear-gradient(90deg,#20816a var(--fill),#c7bba4 var(--fill))}
 </style>
-<template id="gameScripts"><script src="data/units.js?v=dd105-y1216"></script><script src="data/registry.js?v=dd105"></script><script src="yorimon-data.js?v=1216a"></script><script src="fun.js"></script><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3-dd2-dd105"></script><script src="unit-identity.js?v=reach2-pwr2-sq1-rect1-grow-dd105"></script><script src="skill-range.js"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2-dd105"></script><script src="data/mobwalk.js?v=w8"></script><script src="mobvariety.js?v=mv2-g47-w4-cx16"></script><script src="enemy-sprites.js?v=34-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2-fx2-ln1-w2-cx16"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2-rn2"></script><script src="dishes.js?v=c3-contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2-sq1-dd105-p1215-st3-j1-r7"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1-pwr2-m2"></script><script src="actors.js?v=e2-z1-s1-high3-hq1-hq-pwr2-a7-4-cr1-cr2-cr3-uc1-nm1-cl1-sync16-dd2-dd105-ln1-cx16"></script><script src="yorimon.js?v=1216a"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2-dd2"></script><script src="chef-avatar.js?v=16-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2-sync16"></script><script>
+<template id="gameScripts"><script src="data/units.js?v=dd105-y1216"></script><script src="data/registry.js?v=dd105"></script><script src="yorimon-data.js?v=1216a"></script><script src="fun.js"></script><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3-dd2-dd105"></script><script src="unit-identity.js?v=reach2-pwr2-sq1-rect1-grow-dd105"></script><script src="skill-range.js"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2-dd105"></script><script src="data/mobwalk.js?v=w8"></script><script src="mobvariety.js?v=mv2-g47-w4-cx16"></script><script src="enemy-sprites.js?v=35-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2-fx2-ln1-w2-cx16"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2-rn2"></script><script src="dishes.js?v=c3-contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2-sq1-dd105-p1215-st3-j1-r7"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=film1-i1214b-m6-c1-n3-s1-integration1-pwr2-m2"></script><script src="actors.js?v=e3-z1-s1-high3-hq1-hq-pwr2-a7-4-cr1-cr2-cr3-uc1-nm1-cl1-sync16-dd2-dd105-ln1-cx16"></script><script src="yorimon.js?v=1216a"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2-dd2"></script><script src="chef-avatar.js?v=16-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2-sync16"></script><script>
 'use strict';
 function piece(index){
   return '<span class="piece" aria-hidden="true"'+(index<18?' data-symbol="'+M[index][1]+'"':'')+' style="background-position:'+((index%5)*25)+'% '+(Math.floor(index/5)*25)+'%"></span>';
@@ -3046,7 +3046,12 @@ function rangeBox(i,reach){
  // Half-open cells give a point on an internal boundary exactly one owner.
  const box={xs,ys,left,right,top,bottom,vertical,tiles:far,contains(x,y){
   return x>=left&&x<right&&y>=top&&y<bottom;
- },onPath(d){const [x,y]=pos(d);return this.contains(x,y)}};
+ },onPath(d){
+  // Same coordinates as pos(), without allocating a pair per range check.
+  const t=((d%1)+1)%1*4;
+  return t<1?this.contains(8+84*t,8):t<2?this.contains(92,8+84*(t-1)):
+   t<3?this.contains(92-84*(t-2),92):this.contains(8,92-84*(t-3));
+ }};
  rangeBoxes.set(key,box);
  return box;
 }
@@ -3282,14 +3287,16 @@ function syncPoses(s,motion){
   // Keep contact trails on every attacker. Rotate only the full body poses.
   for(let j=2;j<jobs.length;j++)jobs[j].trailOnly=true;
  }
- const lane=compact?null:$('enemies')?.getBoundingClientRect?.();
+ const measure=globalThis.nyamFrameRect||((el)=>el.getBoundingClientRect());
+ const lane=compact?null:measure($('enemies'));
  const validRect=r=>r&&[r.left,r.top,r.width,r.height].every(Number.isFinite)&&r.width>0&&r.height>0;
  for(const job of jobs){
   const {i,p}=job;
   const [x,y]=unitCenter(i);
   job.dx=p.x-x;job.dy=p.y-y;
   if(compact){job.dx*=laneWidth/100;job.dy*=laneHeight/100}
-  const sprite=validRect(lane)?grids[i]?.querySelector('.food .piece')?.getBoundingClientRect?.():null;
+  const actor=validRect(lane)&&grids[i]?.querySelector('.food .piece');
+  const sprite=actor?measure(actor):null;
   if(validRect(sprite)){
    job.dx=lane.left+lane.width*p.x/100-(sprite.left+sprite.width/2);
    job.dy=lane.top+lane.height*p.y/100-(sprite.top+sprite.height/2);
@@ -3407,13 +3414,23 @@ for(const e of s.enemies){
  if(e.elite)eliteMobs.move(s,e,dt,old);
  e.slow=Math.max(0,e.slow-dt);
 }
-for(let i=0;i<N;i++){let u=s.board[i];if(!u||strategyFrozen(s,u))continue;u.cd-=dt;if(u.cd>0)continue;const reach=rangeBox(i,unitRange(u));let targets=s.enemies.filter(e=>e.hp>0),primary=targets.filter(e=>reach.onPath(e.d));if(!primary.length){u.cd=0;continue}let r=dish(u.id);const specialist=r.role==='보스',huntElite=specialist&&turnBattle(s);
-let target=primary.reduce((a,b)=>{
- if(specialist&&(a.type==='boss')!==(b.type==='boss'))return b.type==='boss'?b:a;
- if((a.elite==='bless')!==(b.elite==='bless'))return b.elite==='bless'?b:a;
- if(huntElite&&(a.type==='armor')!==(b.type==='armor'))return b.type==='armor'?b:a;
- return b.d>a.d?b:a;
-});let power=attackPower(u)*(1+(s.titleAttack||0)/100)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;const roll=criticalStrike(s,u,r,i);
+for(let i=0;i<N;i++){let u=s.board[i];if(!u||strategyFrozen(s,u))continue;u.cd-=dt;if(u.cd>0)continue;const reach=rangeBox(i,unitRange(u));
+ // Resolve the primary target as we collect living victims. Keep the original
+ // board order for secondary damage, ties, and deterministic replays.
+ const r=dish(u.id),specialist=r.role==='보스',huntElite=specialist&&turnBattle(s);
+ const targets=[];let target=null;
+ for(const e of s.enemies){
+  if(!(e.hp>0))continue;
+  targets.push(e);
+  if(!reach.onPath(e.d))continue;
+  if(!target){target=e;continue}
+  if(specialist&&(target.type==='boss')!==(e.type==='boss')){if(e.type==='boss')target=e}
+  else if((target.elite==='bless')!==(e.elite==='bless')){if(e.elite==='bless')target=e}
+  else if(huntElite&&(target.type==='armor')!==(e.type==='armor')){if(e.type==='armor')target=e}
+  else if(e.d>target.d)target=e;
+ }
+ if(!target){u.cd=0;continue}
+ let power=attackPower(u)*(1+(s.titleAttack||0)/100)*extraSupport(s,u)*(s.time<s.boostUntil?(s.boostFactor||1.25):s.time<s.riskUntil?(s.riskFactor||.85):1);let interval=unitInterval(r,s,u);u.cd+=interval;const roll=criticalStrike(s,u,r,i);
 let damage=unitStrikeDamage(s,u,r,target,power)*roll.factor;const hpBefore=target.hp;lokiCredit(s,target,damage/(targetVulnerability(s,target)*strategyPowerFactor(s,u)));let hit;
 const strikes=r.profile?.hits||1;
 for(let n=0;n<strikes&&target.hp>0;n++)jokerStrike(s,u,target,damage/strikes);
@@ -4640,7 +4657,7 @@ function syncEnemies(list,contactsOnly=false){
  const live=new Set(list);
  for(const [e,n] of mobNodes)if(!live.has(e)){n.flash?.cancel();if(n.sprite)enemyBounds.unobserve(n.sprite);clearTimeout(n.hpTimer);n.el.remove();mobNodes.delete(e);
   if((globalThis.stdPower?.low||globalThis.NYAM_PERF1215)&&e.type!=='boss'&&mobPool.length<(globalThis.NYAM_PERF1215?150:24)){
-   for(const a of [...n.el.attributes])a.name!=='class'&&n.el.removeAttribute(a.name);n.el.getAnimations?.().forEach(x=>x.cancel());n.el.replaceChildren();mobPool.push(n.el);
+   for(const a of [...n.el.attributes])a.name!=='class'&&n.el.removeAttribute(a.name);n.el.replaceChildren();mobPool.push(n.el);
   }}
  for(const e of list){
  let n=mobNodes.get(e);
@@ -4900,7 +4917,36 @@ function dealNext(s){
 }
 const handPanel=$('slots').closest('.kitchen');
 function paintHeroBar(s){
- const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='로키 · '+lokiForgeStatus(s);cb.textContent='요리 등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 소환 시 투페어·트리플을 ★3에서 ★4로 올려요. 로키 교체와 횟수를 공유해요.';}else if(strategyHero(c.id)){$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);
+ const bar=$('chefBar'),cb=$('chefCast'),c=s.chef;
+ if(bar.hidden!==!c)bar.hidden=!c;
+ bar.classList.toggle('chefBoostActive',!!c&&s.time<c.boostUntil);
+ if(c){
+  let name,label,disabled,title;
+  if(c.id==='loki'){
+   name='로키 · '+lokiForgeStatus(s);
+   label='요리 등급 +1';
+   disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;
+   title='5~7번째 소환 시 투페어·트리플을 ★3에서 ★4로 올려요. 로키 교체와 횟수를 공유해요.';
+  }else if(strategyHero(c.id)){
+   name='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);
+   const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;
+   label=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');
+   disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));
+   title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';
+  }else{
+   const wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));
+   name='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');
+   label=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');
+   disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);
+  }
+  hudText('chefName',name);
+  hudText('chefCast',label);
+  if(cb.hidden)cb.hidden=false;
+  if(cb.disabled!==!!disabled)cb.disabled=!!disabled;
+  if(title==null){if(cb.hasAttribute('title'))cb.removeAttribute('title')}
+  else if(cb.title!==title)cb.title=title;
+ }
+ renderStrategyTip(s);
 }
 function render(){if(!player)return;
  if(!paused&&!document.hidden&&document.documentElement?.classList?.contains('battleSleeping'))syncBattleSleep();
@@ -5762,9 +5808,9 @@ function frame(now){
   // before the next paint without rebuilding the controls or advancing time.
   if(player.time!==tickStart){
    syncEnemies(player.enemies,true);
-   // Keep the expensive generic contact layer batched on crowded boards.
-   // Registered strips follow simulation time independently from that queue.
-   if(player.enemies.length<80||player.board.filter(Boolean).length<=8&&!turnBattle(player))syncHits(player);
+   // Dense 3x hits already use canvas. Present them on the attack tick
+   // instead of releasing six ticks together on a 200 ms HUD refresh.
+   if((speed===3&&player.enemies.length>=180&&player.shots.length)||player.enemies.length<80||(!turnBattle(player)&&player.board.filter(Boolean).length<=8))syncHits(player);
    else{
     globalThis.motionBank?.sync(player,pendingPoses.get(player),!matchMedia('(prefers-reduced-motion:reduce)').matches,true);
     confirmFlights(player,impactPrefs);
@@ -5950,9 +5996,9 @@ if(globalThis.PANTRY_DATA){
 $('summary').onclick=()=>window.stdShowHand?.(player)?undefined:player.hand?$('detailsButton').click():$('rankbook').click();
 $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('summary').click()}};
 scheduleBattleFrame();
-</script><script src="motion-bank.js?v=r63-i1214b-m6-c1-n1-pb14-integration1-uid2-reach1-high3-pwr2-sq1-sw1-fx2-p1215-j3"></script><script src="feedback.js?v=sfx1-pulse-r32r-sm1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="install.js?v=34-r25-play-s46-g1-z1-s1-high3-pwr2"></script><script src="hero-grade.js?v=g2-i1214b-m6-c1-n1-high3-pwr2"></script><script src="beta.js?v=c3-b1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="economy.js?v=c4-e3-i1214b-m6-c1-n1-s1-high3-pwr2-fa1-grow-sfx1-rw1"></script><script src="shop.js?v=c3-restaurant-r44-i1214b-m6-c1-n1-r3-integration1-high3-pwr2-fa1-grow-r7-k2-t16bc-cx16"></script><script src="lobby.js?v=icons2"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=evening-c3-g1-z1-s1w-mz1-vp-sa-high3-pwr2-p3-sq1-rect1-o1"></script><script src="bgm2.js?v=b1"></script><script src="music.js?v=m3-sm1-px1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="combat-audio.js?v=1-px1-i1214b-m6-c1-n1-q1-r2-g1-uid2-high3-pwr2-hz1-sfx1"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=d4-i1214b-m6-c1-n1-nf-g5-high3-pwr2-sfx-dd105-m1"></script><script src="gacha-fx.js?v=gf8-sm1-px1-i1214b-m6-c1-n1-vp-high3-pwr2-dd2-sfx1-j1"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2"></script><script src="cinema.js?v=1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="bossintro.js?v=film1-sm1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=c3-hs2-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hitfeel.js?v=hf3-sm1-i1214b-m6-c1-n1-pb14-high3-pwr2-fx2"></script><script src="battlefx.js?v=evening-bf6-sm1-i1214b-m6-c1-n1-pb14-integration1-dense2-uid2-reach1-high3-pwr2-sq1-sw1-fx2-va-nf-sync16-sfx-dd105-p1215-h16-po1-j2-cx16"></script><script src="spritefit.js?v=sf1-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2"></script><script>
+</script><script src="motion-bank.js?v=r64-i1214b-m6-c1-n1-pb14-integration1-uid2-reach1-high3-pwr2-sq1-sw1-fx2-p1215-j3"></script><script src="feedback.js?v=sfx1-pulse-r32r-sm1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="install.js?v=34-r25-play-s46-g1-z1-s1-high3-pwr2"></script><script src="hero-grade.js?v=g2-i1214b-m6-c1-n1-high3-pwr2"></script><script src="beta.js?v=c3-b1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="economy.js?v=c4-e3-i1214b-m6-c1-n1-s1-high3-pwr2-fa1-grow-sfx1-rw1"></script><script src="shop.js?v=c3-restaurant-r44-i1214b-m6-c1-n1-r3-integration1-high3-pwr2-fa1-grow-r7-k2-t16bc-cx16"></script><script src="lobby.js?v=icons2"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=evening-c3-g1-z1-s1w-mz1-vp-sa-high3-pwr2-p3-sq1-rect1-o1"></script><script src="bgm2.js?v=b1"></script><script src="music.js?v=m3-sm1-px1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="combat-audio.js?v=1-px1-i1214b-m6-c1-n1-q1-r2-g1-uid2-high3-pwr2-hz1-sfx1"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=d4-i1214b-m6-c1-n1-nf-g5-high3-pwr2-sfx-dd105-m1"></script><script src="gacha-fx.js?v=gf8-sm1-px1-i1214b-m6-c1-n1-vp-high3-pwr2-dd2-sfx1-j1"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2"></script><script src="cinema.js?v=1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="bossintro.js?v=film1-sm1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=c3-hs2-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hitfeel.js?v=crowd-hf3-sm1-i1214b-m6-c1-n1-pb14-high3-pwr2-fx2"></script><script src="battlefx.js?v=crowd-bf6-sm1-i1214b-m6-c1-n1-pb14-integration1-dense2-uid2-reach1-high3-pwr2-sq1-sw1-fx2-va-nf-sync16-sfx-dd105-p1215-h16-po1-j2-cx16"></script><script src="spritefit.js?v=sf1-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2"></script><script>
 for(const joker of JOKERS)joker.desc=window.stdCoinUnit?.conv(joker.desc)??joker.desc;
-</script><script src="rankfx.js?v=evening-rk4-i1214b-m6-c1-n1-g1-high3-pwr2-sfx1"></script><script src="coinfx.js?v=cf1-sm1-px1-i1214b-m6-c1-n1-pb14-q2-high3-pwr2"></script><script src="juice.js?v=jz1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="formation.js?v=1-high3-pwr2-sq1-rect1-fa1-grow"></script><script src="turn.js?v=1219qa3-cx16-tsb">
+</script><script src="rankfx.js?v=evening-rk4-i1214b-m6-c1-n1-g1-high3-pwr2-sfx1"></script><script src="coinfx.js?v=cf2-sm1-px1-i1214b-m6-c1-n1-pb14-q2-high3-pwr2"></script><script src="juice.js?v=jz1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="formation.js?v=1-high3-pwr2-sq1-rect1-fa1-grow"></script><script src="turn.js?v=1219qa3-cx16-tsb">
 </script><script src="handlock.js?v=hl1-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1-high3-pwr2-h16"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1-high3-pwr2"></script><script src="coach.js?v=1219qa3-cx16-tsb"></script><script src="helper.js?v=c3-h9-i1214b-m6-c1-n1-high3-pwr2"></script><script>
 {
 const by=id=>document.getElementById(id);
@@ -6668,7 +6714,7 @@ $('homePaid').onclick=()=>openCollectionFromLobby('paid');
 })();
 function resumeFirstCollection(){if(sessionStarted||document.getElementById('boot'))return false;if(firstGuideCollection){enterLobby();$('collectionOpen').click();return true}return true}
 if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection){const observer=new MutationObserver(()=>{if(!$('boot')){observer.disconnect();resumeFirstCollection()}});observer.observe(document.body,{childList:true});}}
-</script><script src="fun2.js?v=1216t"></script><script src="ads.js?v=guard3-1215a-p16"></script><script src="data/sys-balance.js?v=1216d"></script><script src="sys-core.js?v=release3"></script><script src="sys-ui.js?v=release3"></script><script src="sys-battle.js?v=1216b-pow2"></script><script src="sys-tutorial.js?v=1215b"></script><script src="horde1216.js?v=1216b-j1"></script><script src="ui1216.js?v=1217c"></script><script src="portrait1216.js?v=icons2"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=n2"></script><script src="freshness1216.js?v=f2"></script></template>
+</script><script src="fun2.js?v=1216t"></script><script src="ads.js?v=guard3-1215a-p16"></script><script src="data/sys-balance.js?v=1216d"></script><script src="sys-core.js?v=release3"></script><script src="sys-ui.js?v=release3"></script><script src="sys-battle.js?v=1216b-pow2"></script><script src="sys-tutorial.js?v=1215b"></script><script src="horde1216.js?v=1216b-j1"></script><script src="ui1216.js?v=1217c"></script><script src="portrait1216.js?v=icons3"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=n2"></script><script src="freshness1216.js?v=f2"></script></template>
 <script>
 (async function startKitchen(){
  const template=document.getElementById('gameScripts');

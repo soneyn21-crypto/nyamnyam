@@ -247,6 +247,7 @@ globalThis.unitIdle=(()=>{
   const a=cells.get(cell);
   if(!a)return;
   a.until=Math.max(a.until,performance.now()+ms);
+  if(a.root.classList.contains('takingAction'))return;
   a.root.classList.add('takingAction');
   a.aim.classList.remove('look','brace');
   a.shine?.classList.remove('glint');

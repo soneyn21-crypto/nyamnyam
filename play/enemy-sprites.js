@@ -231,7 +231,7 @@ function paintEnemyMotion(s,fraction){
 // Dense waves share one canvas. Bosses retain the full DOM animation and hit cues.
 const crowdLayer=document.createElement('canvas'),crowdArt=new Map(),crowdPool=[];
 crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;contain:strict;will-change:transform';
-const crowdContext=crowdLayer.getContext('2d',{desynchronized:true,willReadFrequently:true});
+const crowdContext=crowdLayer.getContext('2d',{desynchronized:true});
 const thumbnails=new WeakMap();
 // Cache the final raster size for each source. Rebuild lazily after resizing.
 function crowdTile(img,side){
@@ -298,9 +298,12 @@ function batchEnemies(list){
   // Stable slots keep their decoded tile. No per-tick filename construction
   // or map lookup until a death moves the slot, quality changes or art expires.
   const cached=crowdPool[crowdSize];
-  let img=cached?.enemy===e&&cached.version===artVersion&&cached.type===e.type?cached.img:null;
+  let img=cached?.enemy===e&&cached.version===artVersion&&cached.type===id&&cached.elite===e.elite?cached.img:null;
+  const reuse=!!img;
+  let variant;
   if(!img){
-   const original=window.mobVariant?.(e)||(id==='child'?'art/mob/bean.webp':'art/enemy-'+id+'.webp');
+   variant=window.mobVariant?.(e);
+   const original=variant||(id==='child'?'art/mob/bean.webp':'art/enemy-'+id+'.webp');
    const src=globalThis.stdPower?.asset(original)??original;
    img=crowdArt.get(src);
    if(!img){
@@ -312,8 +315,8 @@ function batchEnemies(list){
   }
   if(!img.naturalWidth&&!globalThis.stdPower?.low){remaining.push(e);continue}
   const slot=crowdPool[crowdSize++]??={};
+  if(!reuse)slot.emblem=e.elite?eliteFeedback.tile(e.elite):null;
   if(slot.enemy!==e){
-   slot.emblem=e.elite?eliteFeedback.tile(e.elite):null;
    slot.enemy=e;slot.uid=e.uid;slot.to=e.d;slot.time=null;
    slot.point=enemyPoints.get(e)||[0,0,24];enemyPoints.set(e,slot.point);
    // Removing an earlier enemy shifts the pool. Keep the last health
@@ -328,14 +331,22 @@ function batchEnemies(list){
   if(slot.time!==player.time){
    slot.from=enemyPrevious.get(e)??slot.to;slot.to=e.d;slot.time=player.time;
   }
-  // 고유 번호로 3열을 유지해 앞 적이 사라져도 나머지가 차선을 바꾸지 않는다.
+  slot.point.barUntil=slot.until;slot.hp=slot.point.lastHP=e.hp/e.max;
+  // Movement and hit state change every tick. Sprite identity changes only
+  // on slot reassignment, transformation, or an art invalidation.
+  if(reuse)continue;
+  slot.elite=e.elite;
   slot.lane=((e.uid>>>0)%3-1)*.044;
-  slot.gait=gaitTable[e.type]?.[0]||'beast';
-  slot.point.barUntil=slot.until;slot.point.lastHP=e.hp/e.max;
-  slot.version=artVersion;slot.type=e.type;
-  slot.img=img;slot.hp=slot.point.lastHP;slot.child=e.type==='child';slot.fast=id==='fast';
-  {const orig=window.mobVariant?.(e);const wn=orig&&window.mobWalkName?.(orig);
-   if(wn){let fr=crowdWalk.get(wn);if(!fr){fr=[0,1,2,3].map(k=>{const im=new Image();im.src='art/mob/walk/'+wn+'-'+k+'.webp';return im});crowdWalk.set(wn,fr)}slot.walk=fr}else slot.walk=null}
+  slot.gait=gaitTable[id]?.[0]||'beast';
+  slot.version=artVersion;slot.type=id;
+  slot.img=img;slot.child=id==='child';slot.fast=id==='fast';
+  const wn=variant&&window.mobWalkName?.(variant);
+  let frames=wn&&crowdWalk.get(wn);
+  if(wn&&!frames){
+   frames=[0,1,2,3].map(k=>{const im=new Image();im.src='art/mob/walk/'+wn+'-'+k+'.webp';return im});
+   crowdWalk.set(wn,frames);
+  }
+  slot.walk=frames||null;
  }
  for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=crowdPool[i].img=null;
  return remaining;
@@ -348,18 +359,21 @@ function paintCrowd(fraction,now){
  const still=stillEnemies?.matches;
  const compact=globalThis.stdPower?.low&&crowdSize>=80;
  const bank=!still&&globalThis.motionBank?.curves;
+ const scale=Math.min(h,w*.75),adult=Math.round(scale*.082),child=Math.round(scale*.057);
+ const reactions=globalThis.stdBattleFx?.reactions;
+ const readyWalk=images=>images.ready||(images.ready=images.every(im=>im.naturalWidth));
  for(let i=0;i<crowdSize;i++){
   const n=crowdPool[i],d=still?n.to:gateDistance(n.enemy,n.from+(n.to-n.from)*fraction,fraction);
   const dir=Math.floor(d%1*4),[x,y]=pos(d);
   const entry=Math.min(1,d/.021);
-  const offset=entry*n.lane*Math.min(h,w*.75);
+  const offset=entry*n.lane*scale;
   // 세로 전장의 좁은 길에서도 그림 크기와 차선 간격에 같은 기준을 쓴다.
   const px=x*w/100+(dir%2?offset:0),py=y*h/100+(dir%2?0:offset);
-  const side=Math.round(Math.min(h,w*.75)*(n.child?.057:.082));
+  const side=n.child?child:adult;
   // Keep damaged enemies and the leading stretch animated. Distant
   // escorts reuse a single frame and never allocate flashes or gait strips.
   const simple=compact&&d%1<.8&&!n.flash&&n.until<=player.time;
-  const wf=n.walk&&n.walk.every(im=>im.naturalWidth)?n.walk:null;
+  const wf=n.walk&&readyWalk(n.walk)?n.walk:null;
   const frames=!wf&&!simple&&n.fast&&enemySheets.get('fast');
   const img=wf?wf[still?0:(Math.floor(d*(simple?32:64))+(n.uid|0))%4]:frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
   if(!img?.naturalWidth){
@@ -371,7 +385,7 @@ function paintCrowd(fraction,now){
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
   const clip=!simple&&bank?.[n.gait]?.[n.uid&1];
   const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;
-  const f=globalThis.stdBattleFx?.reactions?.get(n.enemy);
+  const f=reactions?.get(n.enemy);
   const age=f?now-f.start:Infinity;
   if(age<60&&impactPrefs.flash)n.flash=true;
   if(n.flash&&!tile.flash){
@@ -380,7 +394,7 @@ function paintCrowd(fraction,now){
    const ctx=lit.getContext('2d');ctx.drawImage(tile,0,0);
    ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,side,side);
   }
-  c.globalAlpha=entry;
+  if(entry<1)c.globalAlpha=entry;
   if(age<290){
    const dt=now-f.until,t=Math.min(1,Math.max(0,dt/46));
    const k=f.kick*t*Math.max(0,1-Math.max(0,dt-46)/(244-f.hold));
@@ -388,7 +402,7 @@ function paintCrowd(fraction,now){
    const x=(dt<0?f.x:px)+[-1,0,1,0][dir]*k,y=(dt<0?f.y:py-lift)+[0,-1,0,1][dir]*k;
    c.drawImage(n.flash?tile.flash:tile,x-sx/2,y-sy/2,sx,sy);
   }else c.drawImage(n.flash?tile.flash:tile,px-(side>>1),py-(side>>1)-lift);
-  c.globalAlpha=1;
+  if(entry<1)c.globalAlpha=1;
   n.flash=false;
   n.point[0]=px;n.point[1]=py-lift;n.point[2]=side;
   n.left=px-8;n.top=py-(side>>1)-lift;

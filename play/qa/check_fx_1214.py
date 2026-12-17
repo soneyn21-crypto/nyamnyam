@@ -28,7 +28,8 @@ with sync_playwright() as pw:
       return {units,groups:fx.SHAPE,signatures:fx.SIGNATURE};
     }""")
     root = Path(__file__).resolve().parents[1] / 'art' / 'fx'
-    assert len(data['units']) in (270,286)
+    roster=json.loads((root.parents[1]/'data/units.json').read_text())
+    assert len(data['units'])==len(roster['units'])+len(roster['ingredients'])
     from collections import Counter
     assert max(Counter(data['groups'].values()).values()) <= 2
     for u in data['units']:
@@ -58,7 +59,14 @@ with sync_playwright() as pw:
       s.board[2]=actors[0];
       render();
       playing=true;
-      const nodes=()=>Array.from(document.querySelectorAll('.bfLayer [data-impact],#enemies .arenaImpact[data-impact]'));
+      const nodes=()=>[...document.querySelectorAll('.bfLayer [data-impact],#enemies .arenaImpact[data-impact]'),...document.querySelector('.bfLayer')?.shadowRoot?.querySelectorAll('[data-impact]')||[]];
+      // An authored impact on the skill canvas replaces its fallback DOM strip.
+      const sequence=fx.skillSequence, canvasHits=[];
+      fx.skillSequence=c=>{
+        const seq=sequence(c);
+        if(seq?.impact)canvasHits.push(c.skill);
+        return seq;
+      };
       const show=async (i,isolated=false)=>{
         const u=s.board[2]=actors[i];
         queuePose(s,2,u,e);
@@ -76,7 +84,7 @@ with sync_playwright() as pw:
       await show(1);
       await show(1);
       await show(0);
-      const area=nodes().map(n=>n.dataset.impact);
+      const area=nodes().map(n=>n.dataset.impact).concat(canvasHits.splice(0));
       const clear=async()=>{
         for(const el of nodes())for(const a of el.getAnimations())a.finish();
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -84,10 +92,10 @@ with sync_playwright() as pw:
       await clear();
       actors[3].signatureHits=2;
       await show(3);
-      const spread=nodes().map(n=>n.dataset.impact);
+      const spread=nodes().map(n=>n.dataset.impact).concat(canvasHits.splice(0));
       await clear();
       await show(4);
-      const chain=nodes().map(n=>n.dataset.impact);
+      const chain=nodes().map(n=>n.dataset.impact).concat(canvasHits.splice(0));
       await clear();
       const claw=actors[2];
       s.board[2]=claw;

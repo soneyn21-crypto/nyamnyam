@@ -18,8 +18,9 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     p.on('pageerror',lambda e: errors.append(str(e)))
     from battle_fixture import install, setup
     install(p)
+    p.add_init_script("""window.fxNode=sel=>document.querySelector(sel)||document.querySelector('.bfLayer')?.shadowRoot?.querySelector(sel)""")
     types=setup(p,url)
-    assert sum(t['count'] for t in types.values())==286*9
+    assert sum(t['count'] for t in types.values())==p.evaluate("dishIndex.size")*9
     assert len(types)==16
     print(types,flush=True)
     p.wait_for_timeout(600)
@@ -28,10 +29,10 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
       for(const [k,t] of Object.entries(types)){
         const {u,i,e}=equip(t.id,t.grade);
         fx.shoot(i,u,e,135);
-        const proj=document.querySelector('[data-projectile]');
-        if(t.shot&&(!proj?.querySelector('.shotTrail')||!document.querySelector('[data-muzzle]')))throw Error('flight '+k);
+        const proj=window.fxNode('[data-projectile]');
+        if(t.shot&&(!proj?.querySelector('.shotTrail')||!window.fxNode('[data-muzzle]')))throw Error('flight '+k);
         fx.impact(i,u,e);
-        const strip=document.querySelector('[data-impact]');
+        const strip=window.fxNode('[data-impact]');
         if(!strip||strip.dataset.kind!==k)throw Error('impact '+k);
         const q=queueHit(s,i,e,null,null,183);syncHits(s);
         if(!q.feel||q.feel.count<6||!damageLabels.has(e.uid)||!mobNodes.get(e)?.recoil)throw Error('reaction '+k);
@@ -39,13 +40,13 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
       }
       for(const key of Object.keys(fx.SKILL)){
         const {u,i,e}=aim;fx.clear();fx.impact(i,u,e,key);
-        if(!document.querySelector('[data-impact="'+key+'"]'))throw Error(key);
+        if(!window.fxNode('[data-impact="'+key+'"]'))throw Error(key);
       }
       // Run a real pre-fire tick followed by a fixed-step contact.
       const {u,i,e}=equip('ex38',3);
       u.cd=.2;s.freezeTime=10;
       step(s,.1,false);
-      if(!document.querySelector('[data-projectile] .shotTrail'))throw Error('missing pre-fire');
+      if(!window.fxNode('[data-projectile] .shotTrail'))throw Error('missing pre-fire');
       const hp=e.hp;step(s,.1,false);syncHits(s);
       if(e.hp>=hp||!fx.reactions.has(e))throw Error('live contact');
       const c={x:8,y:8,cx:8,cy:8,w:10,h:100/6,d:0,angle:0,reach:4};
@@ -62,7 +63,11 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
           const time=s.time;u.rangeEnergy=10000;skillRange.tick(s,.1,false);
           const hits=s.shots.slice();syncHits(s);paintEnemyMotion(s,1);
           if(s.enemies.some(e=>e.hp>=e.max)||s.time!==time)throw Error('world tick');
-          if(n<80&&(hits.length!==n||damageLabels.size!==n||hits.some(q=>q.feel?.hold!==120||
+          // Numbers that cannot fit after three attempts are suppressed;
+          // validate all contacts independently of this display policy.
+          const expected=n>=80?12:n;
+          if(hits.length!==expected||new Set(hits.map(q=>q.enemy)).size!==expected)throw Error('missing hit');
+          if(n<80&&(!damageLabels.size||damageLabels.size>n||hits.some(q=>q.feel?.hold!==120||
             q.feel.kick!==14||q.feel.count!==10)))throw Error('world '+hits.length+' '+damageLabels.size);
           return [s.enemies.length,hits.length,damageLabels.size];
         }""",n),flush=True)
@@ -120,7 +125,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
       stdBattleFx.atlas.set('lightning',stdBattleFx.atlas.get('slash'));
       const {u,i,e}=equip('gDragon',7);
       stdBattleFx.impact(i,u,e,'chain');
-      const el=document.querySelector('[data-art="vfx-lightning"]');
+      const el=window.fxNode('[data-art="vfx-lightning"]');
       const keys=el?.querySelector('span span').getAnimations()[0].effect.getKeyframes();
       if(!el||new Set(keys.map(k=>k.transform)).size!==8)throw Error('grid');
       for(const key of stdBattleFx.slots){
@@ -130,7 +135,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     }""")
     assert not errors,errors
     b.close()
-    table=['# 공격 타입 전수 검사','', '일반 모드 286종 × 9등급에서 사용하는 공격 형태를 집계했다. 대표 ID와 등급은 각 형태의 첫 검증 사례다. 투사체는 발사 섬광과 꼬리, 모든 형태는 도착 시트와 피격 반응 및 피해 숫자를 검사했다.','',
+    table=['# 공격 타입 전수 검사','', '일반 모드 '+str(sum(t["count"] for t in types.values())//9)+'종 × 9등급에서 사용하는 공격 형태를 집계했다. 대표 ID와 등급은 각 형태의 첫 검증 사례다. 투사체는 발사 섬광과 꼬리, 모든 형태는 도착 시트와 피격 반응 및 피해 숫자를 검사했다.','',
            '|공격 형태|조합 수|검사 예시|발사·꼬리|명중 시트|피격·숫자|','|---|---|---|---|---|---|']
     for k,n,uid,g,shot,strip in results:
         table.append(f'|{k}|{n}|{uid} G{g}|{shot or "근접"}|{strip}|통과|')

@@ -6,7 +6,7 @@
  const pieces=Array.from({length:96},()=>({end:0}));
  const images=new Map(),white=new WeakMap(),recent=[];
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.className='killLayer';canvas.setAttribute('aria-hidden','true');
  const badge=document.createElement('b'),meter=document.createElement('div');
  badge.className='killBurst';meter.className='killMeter';
