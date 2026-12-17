@@ -65,12 +65,25 @@ main>.row:has([data-op=form]){padding:0;background:none;border:0}
 @media(max-width:680px){.trophies article{padding-left:17%}.trophies article::before{left:1%;width:17%}.trophies article>b{font-size:1em}}
 @media(min-height:600px){[data-op=form],[data-op=account]{min-height:48px}}
 @media(min-height:400px){.trophies article{min-height:min(31dvh,260px)}.row [data-op=queue]{min-height:min(13dvh,110px)}.row [data-op=queue] img{width:2em}}
+
+button[data-op]{background:transparent!important;box-shadow:none!important;border:none!important;color:#fff9e3!important;text-shadow:0 2px 2px #160810!important;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+button[data-op] img{width:clamp(21px,6dvh,35px);height:clamp(21px,6dvh,35px);object-fit:contain;filter:drop-shadow(0 1px 2px #14092490)}
+button[data-op=tab]:disabled,button[data-op=sort]:disabled{filter:drop-shadow(0 0 4px #ffb325);color:#ffdd72!important}
+button[data-op=play]:disabled{opacity:.62}
+button[data-op=close]{font-size:0}
+main .row:has(>button[data-op=queue]),main .row:has(>button[data-op=play]){background:none;border:0}
+@media(max-width:680px){button[data-op]{font-size:12px;padding:2px}button[data-op] img{width:19px;height:21px}button[data-op=close]{font-size:0}}
 `
 const modes={rank:'랭킹 아레나',fair:'균등 아레나',coop:'협동 방어',war:'길드전',boss:'월드 보스',duel:'친선전'}
 const tabs=['아레나','랭킹','월드 보스','길드','친구','명예 상점']
 const icons=['swords','trophy','badge-fork','chefhat','gift','chest']
 const icon=i=>'<img alt="" src="art/ui/icon-'+icons[i]+'.webp">'
-const btn=(op,x,t,disabled=false)=>'<button data-op="'+op+'" data-x="'+x+'" '+(disabled?'disabled':'')+'>'+t+'</button>'
+const glyphs={close:'exit',account:'profile',form:'formation',campaign:'flag',leave:'back',cancel:'exit',add:'plus',create:'league',join:'enter',exit:'exit',check:'calendar',donate:'gold',accept:'check',invite:'battle',pair:'formation',gift:'gift',buy:'store',queue:'battle'}
+const btn=(op,x,t,disabled=false)=>{
+ const iconName=op==='sort'?({score:'trophy',power:'battle',wave:'flag',best:'speed',damage:'hero'}[x]):glyphs[op]
+ const picture=iconName&&!t.includes('<img')?'<img src="art/emblems/'+iconName+'.svg" alt="">':''
+ return '<button data-op="'+op+'" data-x="'+x+'" '+(op==='close'?'aria-label="닫기" ':'')+(disabled?'disabled':'')+'>'+picture+t+'</button>'
+}
 const row=(...x)=>'<div class="row">'+x.join('')+'</div>'
 const card=(...x)=>'<article>'+x.join('')+'</article>'
 const fmt=x=>x.toLocaleString('ko-KR')

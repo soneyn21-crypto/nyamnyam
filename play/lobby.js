@@ -54,7 +54,7 @@
     link.append(emblem,make('span','passRibbon',{textContent:title}));
     link.onclick=()=>window.openPass(monthly);awards.append(link);
   }
-  const league=make('button','passLink');league.type='button';league.textContent='⚔ 유저 리그';league.onclick=()=>import('./league/ui.js?v=inline2').then(m=>m.openLeague(nick()));passes.append(league);
+  const league=make('button','passLink');league.type='button';league.textContent='유저 리그';league.onclick=()=>import('./league/ui.js?v=illustrated2').then(m=>m.openLeague(nick()));passes.append(league);
   side.append(passes);
   const main = make('div', 'lobMain');
   const nav = make('nav', 'lobNav', { ariaLabel: '로비 메뉴' });
@@ -110,7 +110,7 @@
   stageCard.innerHTML = '<span class="lobStageArt" aria-hidden="true"></span><span class="lobStageText"><small class="lobStageNo"></small><b class="lobStageName"></b></span><span class="lobStars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lobStageGo" aria-hidden="true"></span>';
   stageCard.onclick = () => $('worldOpen')?.click();
   main.insertBefore(stageCard, deploy || null);
-  main.insertBefore(awards,stageCard);
+  menu.append(awards);
   const paintStage = () => {
     let info; try { info = worldJourney.lobbyInfo(); } catch { stageCard.hidden = true; return; }
     stageCard.hidden = false;

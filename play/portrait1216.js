@@ -48,6 +48,8 @@
    const H=70,G=10,need=k=>k*H+(k-1)*G;let z=Math.min(1,(limit-T)/need(n));
    z=Math.max(.5,Math.floor(z*100)/100);key='1|'+z+'|'+T;
   }
+   const awards=document.querySelector("#playMenu .passAwards");
+   if(awards){const [,scale,top]=key.split("|");awards.style.setProperty("--rail-size",70*scale+"px");awards.style.setProperty("--rail-gap",10*scale+"px");awards.style.setProperty("--rail-top",top+"px")}
   if(key===railKey)return;railKey=key;
   if(!key){side.style.removeProperty('zoom');side.classList.remove('p16Two','p16One');return}
   const [c,z,T]=key.split('|');side.classList.toggle('p16Two',c==='2');side.classList.toggle('p16One',c==='1');side.style.setProperty('--p16T',(T/z)+'px');side.style.setProperty('--p16L',(10/z)+'px');
