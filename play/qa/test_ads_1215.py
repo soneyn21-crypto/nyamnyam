@@ -130,8 +130,11 @@ def check(out):
         watch_ad(p)
         assert ev("stdWallet.gold") > g0
         assert ev("player.adDoubled===true")
-        # 전면 광고 규칙: 첫날 없음 · 3판마다
-        assert ev("nyamAds.cfg.interstitialEvery") == 3
+        # No result-exit ad or repeat grant.
+        assert ev("nyamAds.cfg.interstitialEvery === undefined && $('adDouble').disabled")
+        ev("close()")
+        p.wait_for_timeout(700)
+        assert not p.locator('dialog.adFake').count()
         # 4) 출석 2배: 출석 받은 날만
         assert ev("nyamAds.left('attend')") == 1
         assert not errors, errors

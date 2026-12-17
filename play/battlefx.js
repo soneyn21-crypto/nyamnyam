@@ -610,13 +610,13 @@
    for(let i=0;i<s.board.length;i++){
     const u=s.board[i];if(!u)continue;
     const profile=dish(u.id).profile;
-    const lead=profile?Math.max(.12,Math.min(profile.interval*.6,105/profile.velocity)):LEAD;
+    const lead=Math.max(.14*sp(),profile?Math.min(profile.interval*.6,105/profile.velocity):LEAD);
     if(u.cd>lead){armed.set(u,true);continue}
     if(!(u.cd>0)||armed.get(u)===false)continue;
     if(typeof strategyFrozen==='function'&&strategyFrozen(s,u))continue;
     const t=pickTarget(s,i,u);if(!t)continue;
     armed.set(u,false);last.set(u,performance.now());
-    shoot(i,u,t,Math.max(30,u.cd*1000/sp()));
+    shoot(i,u,t,Math.max(96,Math.ceil(u.cd*10)*100/sp()));
    }
   }catch(e){console.warn('battlefx',e)}
   return r;

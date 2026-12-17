@@ -210,26 +210,39 @@
   d.onclose=()=>{d.remove();resolve(d.returnValue==='ok')};
   document.body.append(d);d.showModal();
  });
+ const calendarKey=()=> 'calendar-'+month();
+ addEventListener('stdmatchend',async event=>{
+  if(event.detail?.status!=='won'||mode!=='solo'||tutorialActive)return;
+  const date=today(),stage=date+'-'+player.stageNo+'-'+player.levelNo;
+  await collectionLab.passEvent(passKey(),'win',stage);
+  await collectionLab.passEvent(calendarKey(),'win',date);
+ });
  window.openPass=(monthly=false)=>{
   const dlg=node('dialog','passBook'),key=passKey();
   dlg.setAttribute('aria-label','패스');let busy=false;
   function draw(){
-   const head=node('header',''),body=node('section','passBody'),s=season();
+   const head=node('header',''),body=node('section','passBody'),track=monthly?calendarKey():key;
+   const s=collectionLab.state.passClaims[track]||{xp:0,taken:[]};
    for(const [i,label] of ['시즌 패스','월간 패스','닫기'].entries()){
     const b=node('button','',label);b.type='button';
     if(i!==2)b.setAttribute('aria-pressed',String(i===Number(monthly)));
     b.onclick=()=>{if(busy)return;if(i===2){dlg.close();return}monthly=!!i;draw()};head.append(b);
    }
-   const note=node('div','passNote',monthly?'꿀단지 30일 · 즉시 1,000골드':month()+' · 일일 +25 / 주간 +100 경험치');
-   const locked=node('button','',monthly?'월간 구매 · 준비 중':'프리미엄 · 준비 중');locked.disabled=true;locked.hidden=true;
+   const note=node('div','passNote',monthly?'매일 첫 클리어 · 1단계': '스테이지별 하루 첫 승 +25 · 미션 +25~100');
+   const locked=node('button','passUnlock',s.premium?'유료 개방 완료':'유료 개방 · 체험');
+   locked.disabled=!!s.premium||!!window.NYAM_RELEASE;
+   locked.onclick=async()=>{
+    if(busy||!await window.batchConfirm(monthly?'월간 패스':'시즌 패스','실제 결제 없이 이번 달 유료 보상을 열어요',['이미 달성한 보상도 받을 수 있어요'],'','개방'))return;
+    if(await collectionLab.passEvent(track,'unlock'))draw();
+   };
    const level=Math.floor(s.xp/100);
    if(!monthly){
     const meter=node('progress','');meter.max=3000;meter.value=s.xp;meter.setAttribute('aria-label','시즌 경험치');
     note.append(meter,level+'단계 · '+s.xp+'/3000');
    }
-   if(monthly)note.append(node('span','saleLabel','매일 +200G'));
+   if(monthly)note.append(node('span','saleLabel',level+'단계'));
    note.append(locked);
-   body.classList.toggle('calendar',monthly);
+   body.classList.add('rewardTracks');
    function cell(reward){
     const tile=node('div','passTile'),icon=new Image();icon.src='art/ui/icon-'+reward.icon+'.webp';icon.alt='';
     tile.append(icon,reward.label);itemMark(tile,reward.form?'permanent':'once');return tile;
@@ -269,17 +282,35 @@
    for(let n=1;n<=30;n++){
     const step=node('div','passStep'),reward=prize(n);
     step.append(node('b','',n+(monthly?'일':'단계')));
-    if(monthly)step.append(cell({icon:'coin',label:'200G'}));
+    async function claim(line,amount){
+     if(busy||key!==passKey())return;
+     busy=true;
+     try{
+      if(await collectionLab.passEvent(track,line,n)){
+       stdWallet.gold+=amount;draw();window.rewardShow?.({parts:[amount+'G'],tier:1,count:1,target:'패스 +'});
+      }
+     }finally{busy=false}
+    }
+    if(monthly){
+     const b=node('button','claimPass',s.taken.includes(n)?'완료':level<n?'무료 · 잠김':'무료 받기');
+     b.disabled=level<n||s.taken.includes(n);b.onclick=()=>claim('free',200);
+     step.append(cell({icon:'coin',label:'200G'}),b);
+    }
     else{
      const taken=s.taken.includes(n),b=node('button','claimPass',taken?'완료':level<n?'무료 · 잠김':'무료 받기');
      b.disabled=taken||level<n;
      b.onclick=()=>{if(b.isConnected&&!b.disabled)take([n])};
-     step.append(cell(reward),b,cell({icon:'cards',form:6,label:n%5?'SSR 카드':'★6 요리몬'}),node('small','','프리미엄'));
+     step.append(cell(reward),b);
     }
+    const extra=monthly?400:1000,got=s.paid?.includes(n);
+    const paid=node('button','paidClaim',got?'완료':s.premium&&level>=n?'유료 받기':'유료 · 잠김');
+    paid.disabled=got||!s.premium||level<n;paid.onclick=()=>claim('paid',extra);
+    step.append(cell({icon:'coin',label:'+'+extra+'G'}),paid);
     body.append(step);
    }
    dlg.replaceChildren(head,note,body);
-   if(!monthly)body.scrollLeft=(body.firstChild.offsetWidth+6)*Math.min(29,Math.max(0,Array.from({length:30},(_,i)=>i+1).find(n=>!s.taken.includes(n))-1||0));
+   const next=body.querySelector('.claimPass:enabled,.paidClaim:enabled');
+   if(next)body.scrollTop=next.parentElement.offsetTop-body.firstChild.offsetTop;
   }
   document.body.append(dlg);dlg.showModal();draw();dlg.onclose=()=>dlg.remove();
  };

@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta name="color-scheme" content="only light"><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>@layer ui16, cardShop, nyamScreen, nyamBase;</style><script id="hapticBoost">/* 12/14 대표 '진동 약한 건 조금 더 올려줘': 짧은 울림을 최소 45ms·1.4배(최대 180ms)로 */(()=>{const n=navigator,v=n.vibrate&&n.vibrate.bind(n);if(!v)return;n.vibRaw=p=>n.userActivation?.hasBeenActive===false?false:v(p);const up=x=>Math.min(180,Math.max(45,Math.round(x*1.4)));n.vibrate=p=>{if(n.userActivation?.hasBeenActive===false)return false;try{if(typeof p==='number')return v(p?up(p):0);if(Array.isArray(p))return v(p.map((x,i)=>i%2?x:(x?up(x):0)));}catch{}return v(p)};/* 12/14 대표 '어떤 걸 터치하든 진동 기본': 누를 수 있는 것을 누르면 짧은 진동 */addEventListener('pointerdown',e=>{try{if(document.getElementById('arrivalHaptic')?.checked===false)return;const t=e.target.closest?.('button,a,[role=button],summary,label,select,input,.cell,[data-slot],[onclick]');if(t&&!t.disabled)v(22)}catch{}},{capture:true,passive:true})})()</script><meta charset="utf-8"><script>
+<!doctype html><html lang="ko"><head><style>@layer playFix;</style><link rel="stylesheet" href="play-fix.css"><script src="landscape.js"></script><meta name="color-scheme" content="only light"><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>@layer ui16, cardShop, nyamScreen, nyamBase;</style><script id="hapticBoost">/* 12/14 대표 '진동 약한 건 조금 더 올려줘': 짧은 울림을 최소 45ms·1.4배(최대 180ms)로 */(()=>{const n=navigator,v=n.vibrate&&n.vibrate.bind(n);if(!v)return;n.vibRaw=p=>n.userActivation?.hasBeenActive===false?false:v(p);const up=x=>Math.min(180,Math.max(45,Math.round(x*1.4)));n.vibrate=p=>{if(n.userActivation?.hasBeenActive===false)return false;try{if(typeof p==='number')return v(p?up(p):0);if(Array.isArray(p))return v(p.map((x,i)=>i%2?x:(x?up(x):0)));}catch{}return v(p)};/* 12/14 대표 '어떤 걸 터치하든 진동 기본': 누를 수 있는 것을 누르면 짧은 진동 */addEventListener('pointerdown',e=>{try{if(document.getElementById('arrivalHaptic')?.checked===false)return;const t=e.target.closest?.('button,a,[role=button],summary,label,select,input,.cell,[data-slot],[onclick]');if(t&&!t.disabled)v(22)}catch{}},{capture:true,passive:true})})()</script><meta charset="utf-8"><script>
 // Snapshot pre-existing progress before first-run initialization writes defaults.
 try {
  const key='nyamnyam.play.stageUnlock.v1';
@@ -1198,7 +1198,7 @@ html body #field #jokerWaves{left:auto!important;right:1%!important;top:auto!imp
  html body .handLabel.owned #oneMore{position:absolute;width:max-content!important;max-width:none!important;white-space:nowrap!important;left:0;top:50%;transform:translateY(-50%);z-index:4;background:#723445;color:#fff3bc;border-radius:12px;padding:4px 10px;font:clamp(11px,2.8dvh,15px)/1.1 Kitchen,sans-serif;pointer-events:none}
  @media(orientation:portrait){html body #welcome #titleOrder{inset:7% auto auto 50%!important;transform:translateX(-50%)!important}}
 }
-html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not(#installGame){display:none!important}</style><link rel="preload" href="fonts/TitanOne-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="modes.css"><link rel="stylesheet" href="maps40.css?v=1"><style id="p16RotFirst">@media (orientation:portrait) and (pointer:coarse){html::after{content:"가로로 돌려 주세요";position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#3a1f14 radial-gradient(circle at 50% 40%,#5a3320,#2a160e);color:#ffe9a6;font:20px/1.4 Kitchen,sans-serif;text-align:center}html,body{overflow:hidden}}</style></head><body><span id="liveBuildMarker" style="position:fixed;top:2px;right:4px;z-index:9999;pointer-events:none;font:10px Kitchen;color:#fff;background:#182b32b0;padding:2px 4px;border-radius:3px">12-16 23:15</span><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span><small id="bootTip"></small></div><script>/* 12-16 대표: 로딩 화면을 매번 다른 그림으로 + 한 줄 꿀팁 */
+html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not(#installGame){display:none!important}</style><link rel="preload" href="fonts/TitanOne-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="modes.css"><link rel="stylesheet" href="maps40.css?v=1"></head><body><span id="liveBuildMarker" style="position:fixed;top:2px;right:4px;z-index:9999;pointer-events:none;font:10px Kitchen;color:#fff;background:#182b32b0;padding:2px 4px;border-radius:3px">12-16 23:15</span><div id="boot" role="status"><span>주방을 준비하고 있어요…<progress id="loadProgress" aria-label="리소스 준비"></progress></span><small id="bootTip"></small></div><script>/* 12-16 대표: 로딩 화면을 매번 다른 그림으로 + 한 줄 꿀팁 */
 (function(){try{
  var T=['같은 별끼리 모으면 합성돼요. 설정에서 자동 합성을 켤 수 있어요.','족보가 높을수록 공격력이 크게 올라요.','재료가 안 맞으면 재료 교환으로 한 장만 바꿔 보세요.','다시 돌리기로 손패를 새로 뽑을 수 있어요.','전투 설정을 열면 전투가 잠시 멈춰요.','★6 카드는 50회, ★7 카드는 300회 안에 꼭 나와요.','무료 뽑기권은 미션·첫 클리어·패스로 받아요.','폰이 버벅이면 전투 설정의 저사양 모드를 켜 보세요.','요리몬을 길 모퉁이 가까이 두면 오래 때릴 수 있어요.','대형 웨이브 예고가 뜨면 광역 요리몬을 준비하세요.','도감을 채울수록 모든 요리몬이 조금씩 강해져요.','레시피에서 재료별로 만들 수 있는 요리를 찾아보세요.'];
  // One artwork per orientation per launch; no animation or speculative downloads.
@@ -2308,6 +2308,29 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
   const {next,preview}=planLevels();
   return preview.steps&&JSON.stringify(preview)===JSON.stringify(expected)?next:null;
  });
+ // Keep calendar and premium receipts separate from existing season claims.
+ core.passEvent=(key,action,n)=>publishReward(()=>{
+  const claims={...st.passClaims};
+  const current=claims[key]||{xp:0,taken:[],earned:{}};
+  const p={...current,earned:{...current.earned},taken:[...current.taken]};
+  const monthly=key.startsWith('calendar-');
+  if(action==='win'){
+   if(p.earned[n])return null;
+   p.earned[n]=true;p.xp=Math.min(3000,p.xp+(monthly?100:25));
+  }else if(action==='unlock'){
+   if(window.NYAM_RELEASE||p.premium)return null;
+   p.premium=true;
+  }else{
+   if(!Number.isInteger(n)||n<1||n>30||p.xp<n*100)return null;
+   if(action==='paid'&&p.premium)p.paid=[...(p.paid||[])];
+   else if(action!=='free'||!monthly)return null;
+   const list=action==='free'?p.taken:p.paid;
+   if(list.includes(n))return null;
+   list.push(n);
+  }
+  claims[key]=p;
+  return {...st,rev:st.rev+1,passClaims:claims};
+ });
  core.claimPass=(season,n,id,foil,grade)=>core.claimPassBatch(season,[{n,id,foil,grade}]);
  core.claimPassBatch=(season,rewards)=>publishReward(()=>{
   const p=st.passClaims[season];
@@ -2977,6 +3000,7 @@ function spawnPack(s,type,round){
   e.hp*=.12;e.max=e.hp;e.escort=true;
  }
 }
+const enemyPrevious=new WeakMap();
 function spawn(s,type){let e=E[type];let scale=4+(s.economy==='kill'?6:1.6)*(s.wave-1);let hp=e.hp*scale*stageHealth(s,type)*stageStrength(s);
  // Orchard 1-1 only. Preserve opening waves, bosses, fixed income, PvP and labs.
  if(type==='armor'&&mode==='solo'&&!tutorialActive&&!RECIPE_LAB&&!s.ingredientDeck&&s.economy==='kill'&&s.stageNo===1&&s.levelNo===1&&s.wave>=3)hp*=.60;
@@ -3376,6 +3400,7 @@ stageTick(s);while(s.extra>0){spawn(s,'fast');s.enemies.at(-1).sent=true;s.extra
 for(const e of s.enemies){
  if(e.hp<=0)continue;
  const old=e.d;
+ enemyPrevious.set(e,old);
  e.d+=E[e.type].speed*(e.pace||1)*dt*(s.time<s.dashUntil?1.7:1)*enemyMoveFactor(s,e);
  if(e.elite)eliteMobs.move(s,e,dt,old);
  e.slow=Math.max(0,e.slow-dt);
@@ -3858,7 +3883,7 @@ function layoutJokerOffers(root,count){
  const options=root.querySelector('.options');
  if(!options||!Number.isInteger(count)||count<1||count>4)return;
  options.style.setProperty('display','grid','important');
- options.style.setProperty('--choices',count);options.style.setProperty('grid-template-columns','repeat(var(--joker-columns,var(--choices)),minmax(0,1fr))','important');
+ options.style.setProperty('--choices',count);options.style.setProperty('grid-template-columns','repeat(var(--choices),minmax(0,1fr))','important');
  options.style.setProperty('grid-auto-flow','row','important');
  // Compact joker cards on short landscape screens; keep every offer selectable.
  root.classList.toggle('jokerCompact',matchMedia('(orientation: landscape) and (max-height: 430px)').matches);
@@ -4864,11 +4889,14 @@ function dealNext(s){
  return true;
 }
 const handPanel=$('slots').closest('.kitchen');
+function paintHeroBar(s){
+ const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='로키 · '+lokiForgeStatus(s);cb.textContent='요리 등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 소환 시 투페어·트리플을 ★3에서 ★4로 올려요. 로키 교체와 횟수를 공유해요.';}else if(strategyHero(c.id)){$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);
+}
 function render(){if(!player)return;
  if(!paused&&!document.hidden&&document.documentElement?.classList?.contains('battleSleeping'))syncBattleSleep();
 const fixedHand=!tutorialActive;
 handPanel.classList.toggle('fixedHand',fixedHand);
-let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';const bar=$('chefBar'),cb=$('chefCast');bar.hidden=!s.chef;bar.classList.toggle('chefBoostActive',!!s.chef&&s.time<s.chef.boostUntil);if(s.chef){const c=s.chef,wait=Math.max(0,Math.ceil(c.ready-s.time-1e-8));$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+(s.time<c.boostUntil?' · 지원 '+Math.ceil(c.boostUntil-s.time)+'초':'');cb.textContent=CHEF_JOBS[c.id].skill+(wait?' · '+wait+'초':' · 준비');cb.disabled=!!wait||c.request||!playing||paused||modal||ended||(c.id==='demeter'?!!s.rerollCoupon:c.id==='hermes'?!!s.exchangeCoupon:!chefLive(s).length);cb.hidden=false;if(c.id==='loki'){$('chefName').textContent='영웅 로키 · 최대 4택 · '+lokiForgeStatus(s);cb.textContent='스킬 ·요리 등급 +1';cb.disabled=c.lokiUsed||!playing||paused||modal||ended||!lokiForgeHands(s).size;cb.title='5~7번째 소환조리 때중 투페어·트리플을G3→G4 한 등급 올려요가능 · 판당무료 조커 교체와 1회 공유';}else if(strategyHero(c.id)){$('chefName').textContent='영웅 '+CHEF_JOBS[c.id].name+' · '+strategyStatus(s);const cancelInvest=c.id==='midas'&&c.invest&&s.time<c.invest.unlock;cb.textContent=cancelInvest?'숙성 중단':CHEF_JOBS[c.id].skill+(c.id==='chronos'&&strategyReady(s)?' · '+rerollCost(s)+'코인':'');cb.disabled=!playing||paused||modal||ended||(!cancelInvest&&!strategyReady(s));cb.title=cancelInvest?'강화 없이 즉시 복귀 · 사용 횟수 복구 없음':'판당 1회';}else cb.removeAttribute('title')}renderStrategyTip(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=speedHint();renderStage(s);paintCombatCounters(s);
+let s=player;chefAvatar.paint(s,battleClockActive());paintLottery(s);$('recipes').closest('.kitchen').classList.toggle('practiceKitchen',tutorialActive);if(RECIPE_LAB)$('guestSessionNote').dataset.recipeLab='true';paintHeroBar(s);pruneMergeArrival(s);paintUnitRange();hudText('mode',(economy==='kill'?'처치':'확정')+' · '+(mode==='solo'?'솔로':'AI'));hudText('speed',speed+'×');$('speed').disabled=tutorialActive;$('speed').title=speedHint();renderStage(s);paintCombatCounters(s);
 if(jokerNotice&&performance.now()>=jokerNotice.until)jokerNotice=null;
 paintJokerEffects(s);
 nyamFun.paint(s);
@@ -5134,6 +5162,11 @@ function recipeMissingCount(r,hand){
  const h=hand||[];
  return [...new Set(r.need)].reduce((n,i)=>n+Math.max(0,requiredCopies(r,i)-h.filter(m=>m===i).length),0);
 }
+function secretHint(r){
+ if(r.id==='hiddenTteok')return '★2~8 '+dish('tteok').name+' + ★1 '+dish('raw1').name+' 합성';
+ if(r.sources)return '★2 자동 합성 · '+r.sources.map(id=>foodMonsterName(id,2)).join(' / ');
+ return '2웨이브부터 ★3 이상 조리 직후 · '+(r.need||[]).map(i=>M[i]?.[0]||'면').join(' + ')+' 조리';
+}
 function secretRecipe(r){return seasonKitchen.secret(r)&&!recipeJournal.has(r.id)}
 function categoryMatches(r,category){
  if(nyamUnits.packs[nyamUnits.byId[r.id]?.packId]?.name===category)return true;
@@ -5159,7 +5192,7 @@ function watchSheets(root){
  for(const el of root.querySelectorAll('[data-sheet]'))sheetObserver.observe(el);
 }
 function bookEntry(r,missing,hand,stageNo){
- if(secretRecipe(r))return '<div data-ready="no"><b>히든 요리 · 미발견</b><small>발견하면 조합이 열려요.</small></div>';
+ if(secretRecipe(r))return '<div data-ready="no"><details class="bookLock"><summary>히든 요리 · 해금 방법</summary><small>'+secretHint(r)+'</small></details></div>';
  const special=r.sources||r.id==='hiddenTteok';
  const unlock=globalThis.soloCatalog?opensAt(r):1,locked=unlock>stageNo;
  const title=bookIcon(r)+' '+foodMonsterName(r.id,r.highGrade||1)+recipeRarityLabel(r)+(r.sources?'':' <small>'+r.name+'</small>');
@@ -5288,7 +5321,7 @@ function chooseGuardianGoal(){
  };
  const choices=guardians.map(g=>[
   g.name+(g===guardianGoal?' ✓':''),()=>pick(g.id),'guardianPick',
-  secretRecipe(g)?'발견하면 조합이 열려요.':g.sources.map(id=>foodMonsterName(id,2)).join(' · ')
+  secretRecipe(g)?secretHint(g):g.sources.map(id=>foodMonsterName(id,2)).join(' · ')
  ]);
  dialog('목표 요리몬','<p>★2 둘은 자동 합성돼요. 남길 땐 잠가요.</p>',
   [...choices,['목표 해제',()=>pick(''),'clearGoal'],['뒤로',()=>{close();openBattleSettings()}]]);
@@ -5698,12 +5731,13 @@ function frame(now){
   displayClock=0;
   // Preparation controls are locked throughout a turn fight. Continue painting
   // counters and contacts at their regular cadence between control refreshes.
-  const fast=(globalThis.stdPower?.low||speed===3&&player.enemies.length>=60)&&turnBattle(player)&&stdTurn.phase==='fight'&&battleClockActive();
+  const fast=turnBattle(player)&&stdTurn.phase==='fight'&&battleClockActive();
   // No preparation controls change during a locked wave. Render again on
   // board replacement, phase transition, or modal, without a periodic rebuild.
   if(fast&&paintedTurn?.owner===player&&paintedTurn.round===stdTurn.roundOf(player)&&
      player.board.every((u,i)=>u===paintedTurn.board[i])){
    chefAvatar.paint(player,true);
+   paintHeroBar(player);
    paintCombatCounters(player);
    paintBattleCue(player);
    syncEnemies(player.enemies);
@@ -6224,6 +6258,7 @@ function faceFor(r,grade,fresh=false,locked=false,form=1){
  }
  face.append(name,portrait(r,form),badge,chips);
  if(!locked)window.itemMark?.(face,"permanent");
+ if(hidden){face.classList.add('recipeLock');face.title=secretHint(r)}
  if(locked)face.classList.add('unknown');
  if(fresh)face.append(el('u','NEW'));
  return face;
@@ -6287,6 +6322,11 @@ function library(album){
  function fill(row,r){
   const p=cardProgress(r.id);
   row.append(faceFor(r,foil.best(r.id),false,!p.cards,state.attendance?.cards[r.id]?.grade));
+  if(album&&!p.cards&&secretRecipe(r)){
+   const hint=el('button','해금 방법');
+   hint.type='button';hint.onclick=()=>{hint.textContent=secretHint(r)};
+   row.append(hint);
+  }
   if(album&&(p.cards||!secretRecipe(r))){
    const pack=nyamUnits.packs[nyamUnits.byId[r.id]?.packId];
    const label=el('small','★'+nyamUnits.grade(r)+(pack?' · '+pack.name:''));

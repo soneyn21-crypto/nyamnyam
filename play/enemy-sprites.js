@@ -140,6 +140,13 @@ function initEnemyMotion(n,e,s){
 }
 // Keep all visual state off the saved enemies. Interpolate the last fixed tick,
 // including slow and dash, around the corners of the rectangular path.
+function gateDistance(e,d,fraction){
+ const at=gateEntry.get(e);
+ if(at==null)return d;
+ const age=player.time-at+fraction*.1;
+ if(age>=.36||age<0){gateEntry.delete(e);return d}
+ return d*(1-(1-age/.36)**2);
+}
 function paintEnemyMotion(s,fraction){
  if(globalThis.motionBank?.visible===false)return;
  const now=performance.now();
@@ -152,14 +159,20 @@ function paintEnemyMotion(s,fraction){
   if(globalThis.stdBattleFx?.reactions?.get(e)?.until>now)continue;
   if(n.tick!==s.time){
    if(s.time<n.tick)n.attackUntil=0; // extra turn rewinds the wave clock
-   n.from=n.to;n.to=e.d;n.tick=s.time;n.fraction=0;
+   n.from=enemyPrevious.get(e)??n.to;n.to=e.d;n.tick=s.time;n.fraction=0;
   }
   // Clearing the display clock on pause must not move an enemy backwards.
   n.fraction=Math.max(n.fraction,fraction);
-  const d=reduced?n.to:n.from+(n.to-n.from)*n.fraction;
+  const d=reduced?n.to:gateDistance(e,n.from+(n.to-n.from)*n.fraction,n.fraction);
   const dir=Math.floor((d%1)*4);
   const [x,y]=pos(d);
-  const lateral=(e.lane||0)*Math.min(laneHeight,laneWidth*.75); // 12-16 세로 화면: 짧은 변 기준(길 밖으로 퍼지지 않게)
+  const entry=Math.min(1,d/.021);
+  if(entry<1||n.entering){
+   n.entering=entry<1;
+   n.el.style.opacity=String(entry);
+   n.el.style.scale=String((e.lane==null||e.type==='boss'?1:e.type==='armor'?.84:.66)*(.55+.45*entry));
+  }
+  const lateral=entry*(e.lane||0)*Math.min(laneHeight,laneWidth*.75); // 12-16 세로 화면: 짧은 변 기준(길 밖으로 퍼지지 않게)
   n.screenX=x*laneWidth/100+(dir%2?lateral:0);
   n.screenY=y*laneHeight/100+(dir%2?0:lateral);
   // Separate close neighbours visually within the same stretch of road.
@@ -313,7 +326,7 @@ function batchEnemies(list){
    slot.flash=impactPrefs.flash&&!stillEnemies?.matches;
   }
   if(slot.time!==player.time){
-   slot.from=slot.to;slot.to=e.d;slot.time=player.time;
+   slot.from=enemyPrevious.get(e)??slot.to;slot.to=e.d;slot.time=player.time;
   }
   // 고유 번호로 3열을 유지해 앞 적이 사라져도 나머지가 차선을 바꾸지 않는다.
   slot.lane=((e.uid>>>0)%3-1)*.044;
@@ -336,11 +349,12 @@ function paintCrowd(fraction,now){
  const compact=globalThis.stdPower?.low&&crowdSize>=80;
  const bank=!still&&globalThis.motionBank?.curves;
  for(let i=0;i<crowdSize;i++){
-  const n=crowdPool[i],d=still?n.to:n.from+(n.to-n.from)*fraction;
+  const n=crowdPool[i],d=still?n.to:gateDistance(n.enemy,n.from+(n.to-n.from)*fraction,fraction);
   const dir=Math.floor(d%1*4),[x,y]=pos(d);
-  const offset=n.lane*Math.min(h,w*.75);
+  const entry=Math.min(1,d/.021);
+  const offset=entry*n.lane*Math.min(h,w*.75);
   // 세로 전장의 좁은 길에서도 그림 크기와 차선 간격에 같은 기준을 쓴다.
-  const px=Math.round(x*w/100+(dir%2?offset:0)),py=Math.round(y*h/100+(dir%2?0:offset));
+  const px=x*w/100+(dir%2?offset:0),py=y*h/100+(dir%2?0:offset);
   const side=Math.round(Math.min(h,w*.75)*(n.child?.057:.082));
   // Keep damaged enemies and the leading stretch animated. Distant
   // escorts reuse a single frame and never allocate flashes or gait strips.
@@ -366,6 +380,7 @@ function paintCrowd(fraction,now){
    const ctx=lit.getContext('2d');ctx.drawImage(tile,0,0);
    ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,side,side);
   }
+  c.globalAlpha=entry;
   if(age<290){
    const dt=now-f.until,t=Math.min(1,Math.max(0,dt/46));
    const k=f.kick*t*Math.max(0,1-Math.max(0,dt-46)/(244-f.hold));
@@ -373,6 +388,7 @@ function paintCrowd(fraction,now){
    const x=(dt<0?f.x:px)+[-1,0,1,0][dir]*k,y=(dt<0?f.y:py-lift)+[0,-1,0,1][dir]*k;
    c.drawImage(n.flash?tile.flash:tile,x-sx/2,y-sy/2,sx,sy);
   }else c.drawImage(n.flash?tile.flash:tile,px-(side>>1),py-(side>>1)-lift);
+  c.globalAlpha=1;
   n.flash=false;
   n.point[0]=px;n.point[1]=py-lift;n.point[2]=side;
   n.left=px-8;n.top=py-(side>>1)-lift;

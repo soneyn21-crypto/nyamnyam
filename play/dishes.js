@@ -202,7 +202,7 @@ function syncFoodFlights(s,partial){
   const ticks=u.cd-.1>0?2:1,remaining=ticks*.1-partial;
   if(remaining>.175||remaining<=0){if(old)dropFood(i);continue}
   let shot=old;
-  if(shot&&(shot.unit!==u||shot.grade!==u.grade||shot.time!==s.time||shot.target.hp<=0||!shot.el.isConnected)){
+  if(shot&&(shot.unit!==u||shot.grade!==u.grade||Math.abs(shot.arrival-(s.time+ticks*.1))>.001||shot.target.hp<=0||!shot.el.isConnected)){
    dropFood(i);shot=null;
   }
   if(!shot){
@@ -219,7 +219,7 @@ function syncFoodFlights(s,partial){
    el.style.cssText=art;el.style.scale=String(size*(u.grade>=3?1.30:u.grade===2?1.15:1));
    const [sx,sy]=unitCenter(i);
 
-   shot={el,target:aim.enemy,unit:u,grade:u.grade,time:s.time,ms,arc,sx,sy,dx:aim.x-sx,dy:aim.y-sy};
+   shot={el,target:aim.enemy,unit:u,grade:u.grade,arrival:s.time+ticks*.1,ms,arc,sx,sy,dx:aim.x-sx,dy:aim.y-sy};
    foodShotsLive.set(i,shot);flightSurface(field).append(el);
   }
   const {el,ms,arc,sx,sy,dx,dy}=shot,t=1-remaining*1000/ms;

@@ -1,0 +1,104 @@
+@layer playFix {
+ #rotateNotice{display:none!important}
+ #dialog.jokerchoice{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto minmax(0,1fr)!important;
+  width:min(96vw,158dvh,1080px)!important;max-width:96vw!important;
+  height:min(95dvh,590px)!important;max-height:95dvh!important;
+  padding:clamp(9px,3dvh,22px) 3vw!important;gap:1dvh!important;
+  box-sizing:border-box!important;overflow:hidden!important
+ }
+ #dialog.jokerchoice>.options{
+  grid-column:1!important;grid-row:3!important;width:100%!important;min-width:0!important;
+  height:100%!important;min-height:0!important;grid-template-rows:minmax(0,1fr)!important;
+  zoom:1!important;justify-items:center!important;align-items:center!important;container-type:size;
+  margin:0!important;padding:0!important
+ }
+ #dialog.jokerchoice>.options>button[data-joker-id]{
+  grid-column:auto!important;grid-row:1!important;min-height:0!important;min-width:0!important;
+  width:min(56cqh,100%)!important;height:auto!important;aspect-ratio: .56!important;
+  max-height:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important
+ }
+ #dialog.jokerchoice #battleDialogTitle{height:clamp(30px,10dvh,60px)!important;min-height:0!important;font-size:clamp(12px,3.7dvh,22px)!important;padding:0!important;margin:0!important}
+ #dialog.jokerchoice .jokerIntro{margin:0!important;font-size:clamp(11px,3.3dvh,18px)!important;line-height:1.2!important;min-height:0!important}
+ #dialog.jokerchoice>.jokerUtilitiesR07{top:3dvh!important;left:3vw!important;right:3vw!important;width:auto!important;justify-content:space-between!important;pointer-events:none}
+ #dialog.jokerchoice .jokerUtilityR07{pointer-events:auto;position:static!important;transform:none!important;margin:0!important;font-size:clamp(10px,3dvh,16px)!important;padding:0 6px!important;min-height:28px!important}
+ #dialog.jokerchoice .jokerUtilityR07:only-child{margin-left:auto!important}
+ .panel #chefBar:not([hidden]),.panel #formationDock{position:static!important;flex:0 0 30px!important;height:30px!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-items:center!important}
+ #formationDock #autoArrange{border-radius:10px!important;width:auto!important;height:30px!important;min-height:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:0 9px!important;flex:none!important;color:white!important;line-height:1!important}
+ #autoArrange :is(img,span){position:static!important;width:21px!important;height:21px!important;font:700 21px/21px sans-serif!important;margin:0!important;transform:none!important}
+ #autoArrange b{font-size:12px!important;color:white!important}
+ body[data-turn=fight] .fightBanner>:is(img,strong,#fightWave){display:none!important}
+ .f2Tool,.f2Tool :is(b,small){color:white!important;-webkit-text-fill-color:white!important;text-shadow:0 1px 2px #16101b!important;opacity:1!important}
+ .f2Tool{background:linear-gradient(#385069,#1c293a)!important}
+ .f2Tool:disabled{background:#464451!important;border-color:#74717b!important}
+ .recipeLock{position:relative!important;isolation:isolate;min-height:76px!important;padding-bottom:5px!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-direction:column!important;color:#fff0bc!important;background:#252039!important}
+ .recipeLock:before{content:''!important;position:absolute!important;inset:0 0 18px!important;background:url(chain.svg) center/contain no-repeat!important;z-index:3!important}
+ .recipeLock>*{visibility:hidden!important}
+ .f2Entry[aria-expanded=true]{white-space:normal!important;color:white!important;background:#205347!important}
+}
+@layer playFix {
+ #dialog.jokerchoice>.jokerUtilitiesR07{inset:3dvh 3vw auto!important;grid-area:auto!important;max-width:none!important;width:calc(100% - 6vw)!important;translate:none!important;transform:none!important;margin:0!important;height:clamp(30px,10dvh,60px)!important;align-items:center!important}
+ .f2Entry{opacity:1!important}
+ .packPile{display:grid!important;width:100%!important;height:100%!important;place-items:center!important;position:relative;isolation:isolate}
+ .packPile>span{position:absolute!important;inset:9% 16%!important;display:grid!important;place-items:center!important;transform:translate(calc((var(--i) - (var(--total) - 1)/2)*15%),calc(((var(--total) - 1)/2 - var(--i))*11%));filter:drop-shadow(0 1px 1px #371e1c88)}
+ .packPile img,.doubleGold img{width:100%!important;height:100%!important;object-fit:contain!important;max-height:100%!important}
+ .doubleGold{position:relative;display:block;height:100%;max-height:74px}
+ .doubleGold b{position:absolute;bottom:0;right:0;color:white!important;background:#7d3017;border-radius:6px;padding:0 4px}
+ #shelf #adShelf{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;background:#382635;border-radius:12px;color:#fff2c9}
+ #adShelf .adHead{color:#ffdb91!important;margin:0;text-align:center}
+ #adShelf .adHead:nth-of-type(1){grid-column:1;grid-row:1}
+ #adFreeDraw{grid-column:1;grid-row:2}
+ #adShelf .adHead:nth-of-type(3){grid-column:2;grid-row:1}
+ #adFreeBuy{grid-column:2;grid-row:2}
+ #adRestore{grid-column:2;grid-row:3}
+ #adShopRefresh{grid-column:1;grid-row:3}
+ #adShelf :is(.adDeals,.adHead:nth-of-type(2),.adNote){grid-column:1/-1;text-align:center}
+ #adShelf .adDeals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #adShelf button{border-radius:9px!important;min-width:0!important;width:100%!important;min-height:36px!important;height:auto!important;white-space:normal!important;font-size:clamp(11px,2.8dvh,16px)!important;padding:4px!important}
+ .adDeal img{display:block;width:32px;height:32px;object-fit:contain;margin:auto}
+ #playMenu .passLinks{position:absolute!important;left:calc(100% + 10px);bottom:16%;display:grid!important;gap:4px}
+ #playMenu .passLinks button.passLink{position:static!important;display:block!important;min-height:32px!important;height:clamp(32px,7dvh,46px)!important;width:clamp(88px,16vw,150px)!important;background:linear-gradient(#674780,#361e50)!important;border:2px solid #f4c76c!important;border-radius:10px!important;color:#fff2c6!important;font-size:clamp(13px,3dvh,19px)!important;padding:0!important;white-space:nowrap!important}
+ #playMenu .passLinks button.passLink:last-child{background:linear-gradient(#22756e,#143e43)!important}
+ .passBook .passNote{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+ .passBook .rewardTracks{display:grid!important;grid-template-columns:1fr!important;overflow:auto!important;max-height:56dvh!important;gap:5px!important}
+ .rewardTracks .passStep{display:grid!important;width:100%!important;box-sizing:border-box;grid-template-columns:12% 22% 21% 22% 21%;align-items:center!important;gap:0!important;padding:5px!important}
+ .rewardTracks .passTile{display:flex!important;align-items:center;justify-content:center;gap:3px;min-height:0!important;height:auto!important;padding:0!important}
+ .rewardTracks .passTile img{width:24px!important;height:24px!important}
+ .rewardTracks .passTile:nth-child(4){color:#ffd373}
+ .passBook button.paidClaim:enabled,.passBook button.passUnlock:enabled{background:#89421e!important;color:#fff4bb!important}
+ .passBook button:disabled{opacity:.73}
+}
+@layer playFix {
+ #shelf:has(#adShelf){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #adShelf .adDeals{display:grid!important;gap:5px!important}
+ #adShelf .adNote{color:#eddfc8!important}
+ #adShelf button.adDeal{display:flex!important;flex-direction:column;align-items:center}
+ .actions:has(#adTrade:not([hidden])) #exchange:disabled{display:none!important}
+ #adTrade:not([hidden]){display:block!important;margin:0!important;grid-column:2!important;grid-row:1!important;z-index:3}
+ .rewardTracks .useBadge{display:none!important}
+}
+@layer playFix {
+ body[data-turn=fight] .fightReport{align-self:center!important;min-height:clamp(69px,19dvh,124px)!important;grid-template-rows:62% 38%!important}
+ .fightNext{padding-inline:3%!important;gap:4px;line-height:1.05!important;font-size:clamp(11px,3dvh,17px)!important}
+ .fightNext span{white-space:nowrap}
+ #fightPreview{text-align:right}
+}
+@layer playFix {
+ .bookLock{grid-column:1/-1}
+ .bookLock summary{cursor:pointer;min-height:48px;display:flex;align-items:center;background:url(chain.svg) left center/54px auto no-repeat;padding-left:60px}
+ .bookLock[open] summary{color:#ac7235}
+ #playMenu .passLinks{bottom:26%}
+}
+@layer playFix {
+ #dialog #adDouble{display:block!important;flex:none!important;order:-3!important;align-self:center!important;margin:2px auto!important;min-height:34px!important;padding:5px 18px!important;font-size:clamp(13px,3.3dvh,18px)!important;background:linear-gradient(#217760,#134236)!important;color:white!important;border:2px solid #ffcd69!important;border-radius:14px!important}
+}
+@layer playFix {
+ body[data-turn=fight] .fightReport:has(.killMeter){grid-template-rows:1fr auto auto!important;min-height:clamp(86px,23dvh,145px)!important}
+ .fightReport .killMeter{position:relative;text-align:center;color:#ffe5a2;line-height:1.4;font-size:clamp(10px,2.7dvh,15px)}
+ .fightReport .killMeter i{position:absolute;bottom:0;left:0;height:2px;width:100%;background:#eaba5b;transform-origin:left}
+ .fightReport .fightNext{min-height:21px}
+}
+@layer playFix {
+ body[data-turn=fight] .kitchen #summary{display:none!important}
+}

@@ -45,6 +45,12 @@
   top.append(profile, wallet, tools);
 
   const side = make('div', 'lobSide');
+  const passes=make('div','passLinks');
+  for(const [monthly,title] of [[false,'시즌 패스'],[true,'월간 패스']]){
+    const link=make('button','passLink');link.type='button';link.textContent=title;
+    link.onclick=()=>window.openPass(monthly);passes.append(link);
+  }
+  side.append(passes);
   const main = make('div', 'lobMain');
   const nav = make('nav', 'lobNav', { ariaLabel: '로비 메뉴' });
   nav.setAttribute('aria-label', '로비 메뉴');

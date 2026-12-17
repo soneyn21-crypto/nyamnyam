@@ -258,7 +258,8 @@
    for(const u of units){
     const o=S.owned(u.id),b=h('button','sysCodexCell');b.type='button';
     if(o){const c=card(u.id,bestRar(u.id));if(c)b.append(c);const dots=h('span','sysDots');for(const r of D.rarities){const i=h('i','',r[0]);i.classList.toggle('on',!!o[r]);i.title=r;dots.append(i)}b.append(dots);b.onclick=()=>unitSheet(u.id)}
-    else{b.classList.add('unknown');b.append(h('img','sysBack')),b.lastChild.src='art/ui/card-back.webp',b.lastChild.alt='',b.lastChild.loading='lazy';b.disabled=true}
+    else{b.classList.add('unknown');b.append(h('img','sysBack')),b.lastChild.src='art/ui/card-back.webp',b.lastChild.alt='',b.lastChild.loading='lazy';b.classList.add('recipeLock');b.setAttribute('aria-label','미수집 · 뽑기 안내');
+     b.onclick=()=>{if(!S.unlocked('gacha'))return toast(S.lockText('gacha'));open('gacha')}}
     g.append(b);
    }
    body.append(g);
@@ -283,10 +284,16 @@
    body.append(b);
   }
   const hero=h('div','sysShopHero');hero.innerHTML='<img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><b>요리몬 카드 뽑기권</b><small>뽑기권으로 새 요리몬 카드를 모아요</small>';body.append(hero);
-  const items=[['tickets10','뽑기권 10장','₩1,200','art/ui/icon-ticket.webp',''],['tickets100','뽑기권 100+10장','₩11,000','art/ui/icon-chest.webp','할인']];
+  const items=[['tickets10','뽑기권 10장','₩1,200','art/ui/icon-ticket.webp',''],['tickets100','뽑기권 100+10장','₩11,000','art/ui/icon-ticket.webp','할인']];
   const grid=h('div','sysShopGrid');body.append(grid);
   for(const [id,name,price,ico,tag] of items){
    const b=h('button','sysShopItem sysShopTile');b.type='button';b.innerHTML=(tag?'<em>'+tag+'</em>':'')+'<img src="'+ico+'" alt="" loading="lazy"><b>'+name+'</b><small>'+price+'</small>';
+   if(id==='tickets100'){
+    const icon=b.querySelector('img'),stack=h('span','packPile');
+    stack.style.setProperty('--total',4);
+    for(let i=0;i<4;i++){const layer=h('span','');layer.style.setProperty('--i',i);layer.append(icon.cloneNode());stack.append(layer)}
+    icon.replaceWith(stack);
+   }
    b.onclick=()=>fakePay(name,price,()=>{S.fakeBuy(id);toast('구매 완료 · '+name);open('shop')});grid.append(b);
   }
   body.append(h('p','sysHint','무료 뽑기권은 미션·첫 클리어·패스로 넉넉히 받아요'));

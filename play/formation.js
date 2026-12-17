@@ -100,14 +100,14 @@
   if(!dock){
    dock=document.createElement('div');dock.id='formationDock';
    button=document.createElement('button');button.id='autoArrange';button.type='button';
-   button.innerHTML='<img src="art/ui/icon-chefhat-2.webp" alt=""><span aria-hidden="true">↶</span>';
+   button.innerHTML='<img src="art/ui/icon-chefhat-2.webp" alt=""><span aria-hidden="true">↶</span><b></b>';
    button.onclick=e=>{e.stopPropagation();move(player);update(player)};
    dock.append(button,document.getElementById('contextGuide'));
    document.getElementById('versusFields').after(dock);
   }
   const label=undo?'되돌리기':'자동 배치';
   if(button.title!==label){
-   button.title=label;button.setAttribute('aria-label',label);
+   button.querySelector('b').textContent=label;button.title=label;button.setAttribute('aria-label',label);
    button.dataset.undo=String(!!undo);
   }
   const disabled=!s.board.some(Boolean);

@@ -45,6 +45,8 @@ function packInterval(s,i,w,gap){
  const jitter=(packRandom(s)-.5)*.36;
  return gap*(w===1?1:rushRhythm[i%6])*(1+jitter);
 }
+// Animate the spread from the gate without changing combat distances.
+const gateEntry=new WeakMap();
 function scatterPack(s,start,stagger=false){
  const group=s.enemies.splice(start),count=group.length;
  const flip=packRandom(s)<.5?-1:1,center=.036+.015*packRandom(s);
@@ -58,7 +60,7 @@ function scatterPack(s,start,stagger=false){
   eliteMobs.roll(s,e);
   const delay=stagger?Math.floor(packRandom(s)*3):0;
   if(delay&&j!==count-1)(s.incoming??=[]).push({e,delay});
-  else s.enemies.push(e);
+  else {gateEntry.set(e,s.time);s.enemies.push(e)}
  }
 }
 function releasePack(s,dt){
@@ -66,7 +68,7 @@ function releasePack(s,dt){
  for(let i=s.incoming.length-1;i>=0;i--){
   const pending=s.incoming[i];
   pending.delay-=10*dt;
-  if(pending.delay<=0){s.enemies.push(pending.e);s.incoming.splice(i,1)}
+  if(pending.delay<=0){gateEntry.set(pending.e,s.time);s.enemies.push(pending.e);s.incoming.splice(i,1)}
  }
 }
 // Season 1 deck offset, reinforcement slots and regional skill windows.

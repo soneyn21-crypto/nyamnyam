@@ -223,7 +223,21 @@
  function openBook(){
   sheet('비밀 레시피 도감',body=>{
    const found=read('secrets',[]);
-   for(const [id,name] of CFG.secrets){const n=document.createElement('div');n.className='f2Entry';n.dataset.found=String(found.includes(id));n.textContent=found.includes(id)?name:'???';body.append(n)}
+   for(const [id,name,need] of CFG.secrets){
+    const foundIt=found.includes(id),n=document.createElement('button');
+    n.type='button';n.className='f2Entry';n.dataset.found=String(foundIt);
+    const label=foundIt?name:'해금 방법';
+    const hint=Object.entries(need).map(([i,count])=>M[i][0]+' ×'+count).join(' + ');
+    n.textContent=label;n.setAttribute('aria-expanded','false');
+    n.onclick=()=>{
+     const show=n.getAttribute('aria-expanded')!=='true';
+     n.classList.toggle('recipeLock',!foundIt&&!show);
+     n.textContent=show?hint+' · 한 손패로 조리':label;
+     n.setAttribute('aria-expanded',String(show));
+    };
+    if(!foundIt)n.classList.add('recipeLock');
+    body.append(n);
+   }
    const p=document.createElement('p');p.className='f2Hint';p.textContent='특별한 재료 조합으로 처음 조리하면 기록돼요.';body.append(p);
   });
  }

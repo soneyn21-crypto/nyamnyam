@@ -46,7 +46,8 @@
   }
   const left=s.enemies.length+(s.incoming?.length||0);
   if(!s.kills&&!left){meter.remove();return}
-  if(!meter.isConnected)$('field').append(meter);
+  const host=globalThis.stdTurn?.on()&&stdTurn.phase==='fight'?document.querySelector('.fightReport'):$('field');
+  if(host&&meter.parentElement!==host)host.append(meter);
   const label='처치 '+s.kills+'   ·   남은 적 '+left;
   if(meter.lastChild.textContent!==label){
    meter.lastChild.textContent=label;

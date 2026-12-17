@@ -13,7 +13,13 @@ def boot(b, w, h, turn=False):
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.add_init_script(("window.stdTurnInTest=true;" if turn else "") + "localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.sys.v1',JSON.stringify({legacy:true}))")
-    pg.goto(URL); pg.wait_for_selector('#boot', state='detached', timeout=60000)
+    pg.goto(URL)
+    if h>w:
+        pg.wait_for_selector('iframe')
+        pg=pg.query_selector('iframe').content_frame()
+        pg.wait_for_selector('#guest',state='attached')
+        assert pg.evaluate('innerWidth > innerHeight')
+    pg.wait_for_selector('#boot', state='detached', timeout=60000)
     return pg, errs
 
 
@@ -84,7 +90,7 @@ def dialogs(b, w, h):
         assert r[0] and r[1] == word and r[2] >= 2 and r[3] and r[4] and r[5], (w, h, status, r)
         pg.evaluate("close()")
     assert not errs, errs
-    pg.close()
+    (pg.page if h>w else pg).close()
 
 
 def main():

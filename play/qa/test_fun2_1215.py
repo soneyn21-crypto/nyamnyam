@@ -34,7 +34,7 @@ def check(out):
         p.screenshot(path=str(out / 'sheet.png'))
         p.tap('#f2ToolSlot')
         p.wait_for_selector('dialog.f2Sheet .f2Tool')
-        assert p.locator('.f2Tool').count() == 18
+        assert p.locator('.f2Tool').count() == ev('Object.keys(nyamFun2.cfg.tools).length')
         assert p.locator('.f2Tool:not([disabled])').count() >= 3
         p.screenshot(path=str(out / 'tools.png'))
         p.tap('.f2Tool[data-tool=knife]')
@@ -43,6 +43,8 @@ def check(out):
         p.tap('#f2SecretBook')
         p.wait_for_selector('.f2Entry')
         assert p.locator('.f2Entry').count() == 6
+        p.locator('.f2Entry').first.click()
+        assert '×2' in p.locator('.f2Entry').first.inner_text()
         p.keyboard.press('Escape')
         p.tap('#soloStart')
         p.wait_for_timeout(600)

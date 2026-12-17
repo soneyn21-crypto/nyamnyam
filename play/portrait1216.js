@@ -39,7 +39,7 @@
   warmMapRow();
   let key='';
   { // 12-16 대표: 가로·세로 모두 왼쪽 한 줄(세로 1열), 프로필 아래부터 바닥까지 맞춰 줄임
-   const vis=[...side.children].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none'),n=vis.length;
+   const vis=[...side.children].filter(e=>!e.matches(".passLinks")&&!e.hidden&&getComputedStyle(e).display!=='none'),n=vis.length;
    const pf=document.querySelector('#playMenu .lobProfile'),T=Math.round((pf&&pf.offsetParent?pf.getBoundingClientRect().bottom:8)+10);
    let limit=innerHeight-8;
    for(const c of main.children){if(c.hidden)continue;const r=c.getBoundingClientRect();if(r.height<4||r.width<4)continue;if(r.left<100&&r.top>T)limit=Math.min(limit,r.top-6)}
@@ -155,7 +155,7 @@
 
  // 12-16 검수: 상점 무료 탭 광고·특가 버튼 — '이름 · 값'이 어중간하게 끊기지 않게 이름/값 두 줄로
  setInterval(()=>{for(const b of document.querySelectorAll('#store .adDeal,#store .adBtn')){const t=b.textContent.trim();if(b.dataset.p16s===t)continue;const i=t.lastIndexOf(' · ');if(i<0){b.dataset.p16s=t;continue}
-  b.innerHTML='';const n=document.createElement('b'),v=document.createElement('small');n.textContent=t.slice(0,i);v.textContent=t.slice(i+3);b.append(n,v);b.dataset.p16s=b.textContent.trim()}},300);
+  const image=b.querySelector('img');b.replaceChildren();if(image)b.append(image);const n=document.createElement('b'),v=document.createElement('small');n.textContent=t.slice(0,i);v.textContent=t.slice(i+3);b.append(n,v);b.dataset.p16s=b.textContent.trim()}},300);
 
  // 12-16 대표: 손패 원재료는 요리몬이 아니라 슬롯 아이콘 같은 실제 재료 그림으로(기본 18종은 pieces.webp 교체, 고구마·옥수수는 art/raw)
  (()=>{const RAW={'고구마':'sweetpotato','옥수수':'corn'};let tries=0;const t=setInterval(()=>{if(typeof ingredientArt!=='function'||typeof M==='undefined'){if(++tries>40)clearInterval(t);return}clearInterval(t);
