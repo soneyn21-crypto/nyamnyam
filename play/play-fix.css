@@ -266,3 +266,32 @@
   width:1.25em;height:1.25em;background:url(art/ui/icon-swords.webp) center/contain no-repeat
  }
 }
+
+/* Keep the fight illustration independent of the five live preparation slots. */
+@layer playFix {
+ .battleFan{display:none!important}
+ body[data-turn=fight] .kitchen.fixedHand{
+  & .fightBanner,& #drawPanel #slots{display:none!important}
+  & #drawPanel{
+   position:relative!important;isolation:isolate;overflow:hidden!important;pointer-events:none!important;
+   background:radial-gradient(ellipse at 50% 90%,#8c3742,#481525 65%,#270f1a)!important;
+   border:2px solid #d9aa55!important;box-shadow:inset 0 0 0 2px #391522,inset 0 0 14px #190714,0 2px 5px #0005!important
+  }
+  & #drawPanel::before,& #drawPanel::after{content:none!important}
+  & .battleFan{
+   display:block!important;position:absolute;inset:0;container-type:size;
+   background:linear-gradient(90deg,#220e1a66,transparent 35% 65%,#220e1a66)
+  }
+  & .battleFan i{
+   position:absolute;top:45%;left:50%;height:min(69cqh,34cqw);aspect-ratio:5/7;
+   border-radius:7% / 5%;background:#681322 url(art/ui/card-back.webp) center/cover no-repeat;
+   box-shadow:0 0 0 1px #ffe29c,0 1px 4px 2px #180510ad;
+   transform:translate(-50%,-50%) translateX(var(--x,0%)) translateY(var(--y,0%)) rotate(var(--angle,0deg))
+  }
+  & .battleFan i:nth-child(1){--x:-117%;--y:14%;--angle:-24deg}
+  & .battleFan i:nth-child(2){--x:-60%;--y:3.5%;--angle:-12deg;z-index:1}
+  & .battleFan i:nth-child(3){z-index:2}
+  & .battleFan i:nth-child(4){--x:60%;--y:3.5%;--angle:12deg;z-index:1}
+  & .battleFan i:nth-child(5){--x:117%;--y:14%;--angle:24deg}
+ }
+}
