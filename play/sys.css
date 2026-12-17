@@ -246,3 +246,9 @@ body[data-sys-tint=hell] #field::after{content:"";position:absolute;inset:0;poin
 .sysRevealBar .sysBtn[hidden]{display:none!important}
 /* 12-16 뽑기 버튼 줄: 화면 아래에 늘 보이게 */
 .sysPullRow{position:sticky;bottom:-18px;z-index:3;margin:12px -12px -18px!important;padding:10px 12px 14px;background:linear-gradient(transparent,#f7ecd6 28%)}
+.sysMapPreview{display:block;width:clamp(66px,10vw,124px);aspect-ratio:4/3;object-fit:cover;border:2px solid #b57830;border-radius:10px;box-shadow:0 2px 0 #70431a}
+.sysWorldHead:has(.sysMapPreview){align-items:center;gap:6px 12px}
+.sysMatchPlan{display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;background:linear-gradient(#194a42,#0d302f);color:#fff3d2;border:2px solid #c19447;border-radius:13px;padding:6px;margin-bottom:8px}
+.sysMatchPlan :is(strong,small,span){white-space:nowrap;color:inherit;font:clamp(12px,3.4dvh,18px) Kitchen,sans-serif}
+.sysMatchPlan strong{color:#ffdc81}
+@media(max-height:420px){.sysMatchPlan .sysMapPreview{width:56px}.sysMatchPlan{gap:3px 8px}}

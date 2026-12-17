@@ -114,3 +114,5 @@ svg.rangeToken{
 /* The last ex27 cell includes the edge of its neighbour after the
    transparent gutter at x=297..298 of 384. Keep the complete tail. */
 .piece[style*="evo-hq-r08-ex27.webp"][data-evo-form="2"]{clip-path:inset(0 22.4% 0 0)}
+
+#grid .idleBody.pauseBreath{animation-play-state:paused}

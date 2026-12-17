@@ -306,6 +306,16 @@ function batchEnemies(list){
   const id=e.type;
   // Stable slots keep their decoded tile. No per-tick filename construction
   // or map lookup until a death moves the slot, quality changes or art expires.
+  // A burst can remove a whole prefix. Swap surviving records back into
+  // draw order so their walk frames, interpolation and hit flashes follow them.
+  if(crowdPool[crowdSize]?.enemy!==e){
+   const prior=enemyPoints.get(e)?.poolIndex;
+   if(prior>crowdSize&&crowdPool[prior]?.enemy===e){
+    const displaced=crowdPool[crowdSize];
+    crowdPool[crowdSize]=crowdPool[prior];crowdPool[prior]=displaced;
+    if(displaced?.enemy)displaced.point.poolIndex=prior;
+   }
+  }
   const cached=crowdPool[crowdSize];
   let img=cached?.enemy===e&&cached.version===artVersion&&cached.type===id&&cached.elite===e.elite?cached.img:null;
   const reuse=!!img;
@@ -332,6 +342,7 @@ function batchEnemies(list){
    // sample on the enemy's render point so surviving AoE hits still flash.
    slot.flash=false;slot.hp=slot.point.lastHP??1;slot.until=slot.point.barUntil??0;
   }
+  slot.point.poolIndex=crowdSize-1;
   if(slot.emblem)markedCrowd.push(slot);
   if(e.hp/e.max<slot.hp){
    slot.until=player.time+1;
@@ -360,6 +371,7 @@ function batchEnemies(list){
  for(let i=crowdSize;i<previousSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
  return remaining;
 }
+const readyWalk=images=>images.ready||(images.ready=images.every(im=>im.naturalWidth));
 function paintCrowd(fraction,now){
  if(!crowdSize||!laneWidth||!laneHeight)return;
  const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
@@ -370,7 +382,7 @@ function paintCrowd(fraction,now){
  const bank=!still&&globalThis.motionBank?.curves;
  const scale=Math.min(h,w*.75),adult=Math.round(scale*.082),child=Math.round(scale*.057);
  const reactions=globalThis.stdBattleFx?.reactions;
- const readyWalk=images=>images.ready||(images.ready=images.every(im=>im.naturalWidth));
+
  for(let i=0;i<crowdSize;i++){
   const n=crowdPool[i];
   n.fraction=Math.max(n.fraction,fraction);
@@ -398,6 +410,7 @@ function paintCrowd(fraction,now){
    n.frameImage=img;n.frameSize=side;n.pair=crowdTile(img,side);
   }
   const tile=n.pair[(dir<2)===!!(wf||n.fast)?1:0];
+  n.point.surface=tile;
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
   const clip=!simple&&bank?.[n.gait]?.[n.uid&1];
   const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;

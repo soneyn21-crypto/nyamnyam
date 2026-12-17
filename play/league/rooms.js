@@ -1,5 +1,5 @@
-import {compete} from './cloud.js?v=season1'
-import {findDuel} from './public.js?v=season2'
+import {compete} from './cloud.js?v=sync93'
+import {findDuel} from './public.js?v=sync93'
 const encode=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 export function rooms({root,btn,row,card,close,render}){

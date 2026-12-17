@@ -92,6 +92,8 @@
   const info1=S.stageInfo(w,1,d);
   const head=h('div','sysWorldHead');
   head.innerHTML='<b>'+dName[d]+' '+w+'월드 · '+esc(WNAME[w-1]||'')+'</b><small>기믹 · '+esc(info1.gimmicks.join(' · '))+'</small><small>별 '+S.worldStars(w,d)+'/30</small>';
+  const preview=h('img','sysMapPreview');preview.src=info1.map.mapFile;preview.alt=WNAME[w-1];
+  head.prepend(preview);
   body.append(head);
   const list=h('div','sysStages');const pow=S.power();
   for(let l=1;l<=D.levels;l++){
@@ -103,7 +105,9 @@
   }
   body.append(list);
  }
- function stageSheet(info){
+ // Keep one undo only while this exact recommendation is still selected.
+ function stageSheet(info,undo=null){
+  body.scrollTop=0;
   body.replaceChildren();
   const pow=S.power(),ok=pow>=info.rec;
   const box=h('div','sysStageSheet');
@@ -115,7 +119,26 @@
   const row=h('div','sysRow');
   const back=h('button','sysBtn','뒤로');back.type='button';back.onclick=()=>open('camp');
   const rec=h('button','sysBtn','덱 추천');rec.type='button';rec.dataset.sys='recommend';
-  rec.onclick=()=>{if(!S.unlocked('form')){toast(S.lockText('form'));return}S.recommend(info.w,info.d);toast('추천 편성 완료 · 전투력 '+S.formatPower(S.power()));stageSheet(info)};
+  const combo=S.synergy();
+  const guide=h('div','sysMatchPlan');
+  const preview=h('img','sysMapPreview');preview.src=info.map.mapFile;preview.alt='';
+  guide.append(preview,h('strong','',esc(WNAME[info.w-1])),h('span','','추천 · '+esc(S.strategyTip(info))));
+  if(S.unlocked('hero'))guide.append(h('small','',combo.secret?'비밀 만찬 · 보스 피해 +8%':'조합 · '+esc(combo.hint)));
+  box.prepend(guide);
+  if(undo)rec.textContent='추천 취소';
+  rec.onclick=()=>{
+   if(!S.unlocked('form')){toast(S.lockText('form'));return}
+   const form=S.state.form;
+   if(undo){
+    if(undo.after!==JSON.stringify(form)){stageSheet(info);return}
+    form.slots=undo.slots;form.hero=undo.hero;S.save();toast('기존 편성 복원');stageSheet(info);
+   }else{
+    const last={slots:form.slots.slice(),hero:form.hero};
+    S.recommend(info.w,info.d);last.after=JSON.stringify(form);
+    toast('추천 편성 · 전투력 '+S.formatPower(S.power()));stageSheet(info,last);
+   }
+   hub.querySelector('.sysPow').innerHTML='전투력 <b>'+S.formatPower(S.power())+'</b>';
+  };
   const go=h('button','sysBtn primary','출전');go.type='button';go.dataset.sys='go';
   go.onclick=()=>{S.select(info.w,info.l,info.d);hub.close();window.nyamSysBattle?.start(info)};
   row.append(back,rec,go);box.append(row);body.append(box);

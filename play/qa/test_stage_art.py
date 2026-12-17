@@ -9,14 +9,20 @@ with sync_playwright() as pw:
     page.goto(sys.argv[1])
     page.wait_for_selector("#boot", state="detached")
     page.evaluate("beginGame('solo')")
-    for width,height in [(915,412),(1280,720)]:
+    for width,height in [(568,320),(915,412),(1280,720)]:
         page.set_viewport_size(dict(width=width,height=height))
-        errors = page.evaluate("""()=>{
+        errors = page.evaluate("""async()=>{
           const errors=[], terrain=document.querySelector('#myArena .stageTerrain');
           for(const low of [false,true]){
             document.documentElement.classList.toggle('lowPower',low);
             for(let w=1;w<=40;w++){
               const {world,mapFile}=nyamSys.battleStage(w,1);
+              if(mapFile!=='map2-'+w+'.webp') errors.push(['reused world',w,mapFile]);
+              if(innerWidth===568){
+                const img=new Image();
+                img.src=(low?'compact/':'')+mapFile;
+                try{await img.decode()}catch{errors.push(['missing',img.src])}
+              }
               document.body.dataset.stage=world;
               if(w>10) document.body.dataset.sysMap=mapFile.replace('.webp','');
               const css=getComputedStyle(terrain);

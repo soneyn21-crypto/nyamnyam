@@ -34,7 +34,7 @@ sample = """async(secs)=>{
  const kills=player.kills,d=[],alive=[],start=performance.now();let t=start;const heap0=performance.memory?.usedJSHeapSize||0;
  do{await new Promise(requestAnimationFrame);const now=performance.now();d.push(now-t);t=now;alive.push(player.enemies.length)}while(t-start<secs*1000);
  const sorted=[...d].sort((a,b)=>b-a);const tail=sorted.slice(0,Math.max(1,Math.ceil(d.length*.01)));
- return {kills:player.kills-kills,p99:sorted[Math.floor(sorted.length*.01)],fps:d.length*1000/(t-start),low:1000*tail.length/tail.reduce((a,b)=>a+b),long:d.filter(x=>x>50).length,
+ return {kills:player.kills-kills,late:d.filter(x=>x>1000/60+1).length,frames:d.length,p99:sorted[Math.floor(sorted.length*.01)],fps:d.length*1000/(t-start),low:1000*tail.length/tail.reduce((a,b)=>a+b),long:d.filter(x=>x>50).length,
   alive:alive.reduce((a,b)=>a+b,0)/alive.length,peak:Math.max(...alive),heapMB:((performance.memory?.usedJSHeapSize||0)-heap0)/1048576,status:player.status};
 }"""
 
@@ -47,7 +47,7 @@ def run(browser, on):
     page.add_init_script("""window.stdTurnInTest=window.stdBattleFxInTest=window.stdCoinFxInTest=true;
       localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.helper.v1','off');
       localStorage.setItem('nyamnyam.play.perf1216','%s');""" % ('on' if on else 'off'))
-    if CROWD:
+    if CROWD or '--normal' in sys.argv:
         page.add_init_script("localStorage.setItem('nyamnyam.play.power.v1','normal')")
     page.goto(URL)
     page.wait_for_selector('#boot', state='detached', timeout=60000)
@@ -102,7 +102,11 @@ def run(browser, on):
         duration = after['Timestamp'] - before['Timestamp']
         print('renderer ms/sec', {k:round((after[k]-before[k])*1000/duration,1)
               for k in ('RecalcStyleDuration','LayoutDuration','ScriptDuration','TaskDuration')}, flush=True)
+    if CROWD or '--normal' in sys.argv:
+        assert not page.evaluate('stdPower.low'), 'unexpected quality fallback'
+        assert page.evaluate('speed')==SPEED and not errors, errors
     if CROWD:
+        if BURST: assert row['kills']>0
         print(row, page.evaluate('[speed,player.time,stdPower.low]'),flush=True)
         assert row['alive']==CROWD and row['status']=='live' and page.evaluate('speed')==SPEED and not errors
     if PROFILE:
@@ -130,7 +134,7 @@ def main():
             out.setdefault('on' if on else 'off', []).append(run(browser, on))
         browser.close()
     for k, v in out.items():
-        s = {m: round(statistics.mean(r[m] for r in v), 1) for m in ('fps', 'low','kills','p99', 'long', 'alive', 'peak', 'heapMB')}
+        s = {m: round(statistics.mean(r[m] for r in v), 1) for m in ('fps', 'low','frames','late','kills','p99', 'long', 'alive', 'peak', 'heapMB')}
         print(k, json.dumps(s, ensure_ascii=False), [r.get('errors') for r in v if r.get('errors')])
         if PROFILE:
             for r in v[:1]:

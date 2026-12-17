@@ -66,18 +66,22 @@
   }
   if(!tier)return;
   if(!badge.isConnected)$('field').append(badge);
-  if(badge.dataset.tier!==String(tier))badge.dataset.tier=tier;badge.textContent='멀티킬 ×'+combo;
+  if(badge.dataset.tier!==String(tier))badge.dataset.tier=tier;const caption='멀티킬 ×'+combo;if(badge.textContent!==caption)badge.textContent=caption;
   if(up&&!reduced.matches){
    badge.pulse?.cancel();
    badge.pulse=badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
   }
   clearTimeout(hide);hide=setTimeout(()=>badge.remove(),560);
  }
+ // Each burst gets one pass over the pools, including a full board wipe.
+ let bodyCursor=0,pieceCursor=0;
  function scatter(b,dense){
   const boss=b.type==='boss',shield=b.type==='armor',slide=b.type==='fast';
   const total=boss?26:dense?2:shield?7:slide?3:5;
   for(let i=0;i<total;i++){
-   const p=pieces.find(v=>v.end<=b.start);if(!p)break;
+   while(pieceCursor<pieces.length&&pieces[pieceCursor].end>b.start)pieceCursor++;
+   if(pieceCursor===pieces.length)break;
+   const p=pieces[pieceCursor++];
    const angle=random(-3.1,-.04),distance=random(.48,1.65)*b.size;
    p.start=b.start+i%4*11;p.ms=boss?630:random(250,420);p.end=p.start+p.ms;
    p.x=b.x;p.y=b.y;p.dx=Math.cos(angle)*distance;p.dy=Math.sin(angle)*distance;
@@ -87,17 +91,20 @@
  }
  function launch(s,e,now,hold,dense){
   const boss=e.type==='boss',slide=e.type==='fast';
-  const b=bodies.find(v=>v.end<=now)||(boss?bodies[0]:null);if(!b)return;
+  while(bodyCursor<bodies.length&&bodies[bodyCursor].end>now)bodyCursor++;
+  const b=bodies[bodyCursor++]||(boss?bodies[0]:null);if(!b)return;
   const p=globalThis.enemyPaintPoint?.(e),[x,y]=pos(e.d);
   b.x=p?.[0]||x*canvas.width/100;b.y=p?.[1]||y*canvas.height/100;
   b.size=p?.[2]||canvas.height*(boss?.24:.1);
-  b.type=e.type;b.img=image(src(e.type,s.stageNo));
+  // Keep the exact facing and walk frame that was on screen at impact.
+  b.type=e.type;b.tile=!boss&&p?.surface;b.img=b.tile||image(src(e.type,s.stageNo));
   b.start=now+hold;b.ms=boss?620:320;b.end=b.start+b.ms;b.flash=impactPrefs.flash;
   const dir=Math.floor(e.d%1*4);
   b.flip=mobNodes.get(e)?.facing??((dir<2)===(slide||boss));
   if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80))scatter(b,dense);
  }
  function kills(s,dead){
+  bodyCursor=pieceCursor=0;
   if(s!==player||!playing||document.hidden||globalThis.motionBank?.visible===false)return;
   if(owner!==s)reset(s);
   const now=performance.now(),boss=dead.find(e=>e.type==='boss');
@@ -157,7 +164,12 @@
     ctx.lineWidth=1+8*(1-t);ctx.strokeStyle='#ffba32';ctx.stroke();
     ctx.fillStyle='rgba(255,124,29,'+(.62*(1-t))+')';ctx.fill();
    }
-   if(b.img.naturalWidth){
+   if(b.tile){
+    const img=b.flash?(b.tile.flash||silhouette(b.tile)):b.tile;
+    if(!b.flash)ctx.globalAlpha=(1-fade)*(Math.floor(fade*5)%2?.48:1);
+    ctx.drawImage(img,b.x-(size>>1),b.y-(size>>1),size,size);
+    ctx.globalAlpha=1;
+   }else if(b.img.naturalWidth){
     const img=b.flash?silhouette(b.img):b.img,ratio=img.naturalWidth/img.naturalHeight||b.img.naturalWidth/b.img.naturalHeight;
     const width=size*Math.min(1,ratio),height=size*Math.min(1,1/ratio);
     ctx.save();ctx.translate(b.x,b.y);if(b.flip)ctx.scale(-1,1);

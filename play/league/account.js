@@ -4,7 +4,7 @@
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
-  if(cloud)return (await import('./cloud.js?v=flow4')).account(body)
+  if(cloud)return (await import('./cloud.js?v=sync93')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()
@@ -89,6 +89,10 @@
   e.preventDefault()
   const op=e.submitter?.value||'login'
   if(!op||busy)return
+  if(cloud&&op==='join'&&(pw.value===id.value.trim()||/^(.)\1+$/.test(pw.value))){
+   update('이메일과 다른 비밀번호를 사용하고 반복 문자를 피해 주세요.')
+   pw.focus();return
+  }
   if(waiting&&op==='resend'&&Date.now()<resendAt)return
   if(user&&op==='login'&&!confirm('서버에 저장된 기록을 불러옵니다. 동기화되지 않은 변경은 사라집니다.'))return
   busy=true

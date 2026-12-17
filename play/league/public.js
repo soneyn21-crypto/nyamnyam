@@ -1,4 +1,4 @@
-import {compete} from './cloud.js?v=season1'
+import {compete} from './cloud.js?v=sync93'
 const endpoint='https://ndjxebbrkgwxagywnvmy.supabase.co/rest/v1/rpc/nyam_duel'
 const apikey='sb_publishable_G-CzZXjComRdkWeV8s9DAw_6f8gdk0w'
 export function findDuel({root,btn,card,render,menu,ranked=false,invite='',match=null,encode}){

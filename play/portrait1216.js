@@ -115,7 +115,8 @@
    sk.style.setProperty('--skip-x',x+'px');
    sk.style.setProperty('--skip-y',y+'px');
   }
-  sk.hidden=!on;
+  if(sk.hidden!==!on)sk.hidden=!on;
+  if(!on&&(!canPop||!sk.matches(':popover-open')))return;
   if(canPop){try{const ns=[...document.querySelectorAll('dialog[open]')].filter(d=>d.matches(':modal')).map(d=>d.id||d.className).join('|');
    if(!on){if(sk.matches(':popover-open'))sk.hidePopover()}
    else if(!sk.matches(':popover-open')||ns!==sig){if(sk.matches(':popover-open'))sk.hidePopover();sk.showPopover()}

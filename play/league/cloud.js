@@ -8,7 +8,7 @@ async function post(path,body,token){
   if(d.message==='conflict')throw Error('다른 기기에서 저장했습니다. 다시 로그인해 주세요.')
   if(d.error_code==='over_email_send_rate_limit')throw Error('메일 발송 한도 초과 · 1시간 뒤 재시도')
   if(d.error_code==='email_address_not_authorized')throw Error('메일 발송 대상이 제한돼 있어요.')
-  if(d.error_code==='user_already_exists')return {identities:[]}
+  if(path.startsWith('/auth/v1/signup')&&d.error_code==='user_already_exists')return {identities:[]}
   if(r.status===429)throw Error('요청이 많아요. 잠시 후 다시 시도해 주세요.')
   if(d.error_code==='email_not_confirmed'&&path.startsWith('/auth/v1/token?grant_type=password'))return {pending:true}
   if(d.error_code==='weak_password')throw Error('더 안전한 비밀번호를 입력해 주세요.')
@@ -25,9 +25,15 @@ async function session(){
  const s=JSON.parse(localStorage.getItem(key)||'null')
  if(!s||s.name!==localStorage.getItem('fdp-user'))throw Error('다시 로그인해 주세요.')
  if(s.expires*1000>Date.now()+60000)return s
- if(!renewing)renewing=post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh}).then(d=>{
-  if(JSON.parse(localStorage.getItem(key)||'null')?.refresh===s.refresh)store(d)
- }).finally(()=>renewing=null)
+ if(!renewing){
+  const refresh=async()=>{
+   // Another tab may already have rotated this one-time refresh token.
+   if(JSON.parse(localStorage.getItem(key)||'null')?.refresh!==s.refresh)return
+   const d=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh})
+   if(JSON.parse(localStorage.getItem(key)||'null')?.refresh===s.refresh)store(d)
+  }
+  renewing=(navigator.locks?navigator.locks.request(key,refresh):refresh()).finally(()=>renewing=null)
+ }
  await renewing
  const next=JSON.parse(localStorage.getItem(key)||'null')
  if(!next||next.name!==s.name)throw Error('다시 로그인해 주세요.')
@@ -53,6 +59,8 @@ export async function account({op,name,password,snapshot,rev}){
   if(op==='join'&&!d.access_token&&d.identities?.length===0)return {loginSuggested:true}
   if(!d.access_token)return {pending:true}
   const data=await post('/rest/v1/rpc/nyam_cloud',{cmd:'login',data:{snapshot}},d.access_token)
+  if(!data?.snapshot||typeof data.snapshot!=='object'||Array.isArray(data.snapshot)||!Number.isInteger(data.rev))
+   throw Error('저장 기록을 확인할 수 없어요. 다시 로그인해 주세요.')
   store(d)
   return {...data,name:d.user.email}
  }

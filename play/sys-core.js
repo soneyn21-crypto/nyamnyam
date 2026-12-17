@@ -229,6 +229,11 @@
   return r;
  }
  // 전투 배율(sys-battle.js): 튜토리얼 1-1~1-3 은 배율 없음
+ function strategyTip(info){
+  const counters=[...new Set(info.gimmicks.flatMap(g=>COUNTER[g]||[]))];
+  const key=counters.find(k=>S.form.slots.some(id=>id&&(byId[id]?.skill===k||byId[id]?.range===k)))||counters[0];
+  return D.skillKo[key]||D.rangeKo[key]||'광역';
+ }
  function battleMods(info,p=power()){
   if(!info||(info.d===0&&info.w===1&&info.l<=3))return {hp:1,speed:1,dmg:1};
   const ratio=Math.max(.35,p/D.pRef);
@@ -381,7 +386,7 @@
  root.nyamSys={KEY,D,byId,get state(){return S},save,reload(){S=load();return S},reset(){S=fresh();seedStart(S);save();return S},
   setRandom(f){rnd=f},dayKey,weekNo,
   units:D.units,pool,livePool,artOk,owned,copies,unitBonus,codex,heroes,heroFactor,
-  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,recommend,gimmicks,COUNTER,
+  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,recommend,gimmicks,strategyTip,COUNTER,
   coverage,coverCells,PATH,inRange,
   rates,gachaLevel,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,

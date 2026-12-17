@@ -442,6 +442,9 @@
     const h = rows.length > 1 ? parseFloat(rows[0]) : v.clientHeight;
     if (!w || !h) return;
     for (const f of v.querySelectorAll(':scope > #field, :scope > #rivalField')) {
+      // Keep the terrain refresh for a real resize. Turn changes often
+      // report exactly the same box and must not hide/reflow the map.
+      if (f.style.width === w + 'px' && f.style.height === h + 'px') continue;
       if (f.style.width !== w + 'px') f.style.setProperty('width', w + 'px', 'important');
       if (f.style.height !== h + 'px') f.style.setProperty('height', h + 'px', 'important');
       const t = f.querySelector('.stageTerrain');
@@ -451,10 +454,14 @@
   const ro = new ResizeObserver((es) => es.forEach((e) => sync(e.target)));
   const watch = () => document.querySelectorAll('.mapViewport').forEach((v) => { if (!seen.has(v)) { seen.add(v); ro.observe(v); } });
   watch(); setInterval(watch, 2000);
-  const all = () => document.querySelectorAll('.mapViewport').forEach(sync);
-  addEventListener('resize', () => requestAnimationFrame(all));
+  let pending=0;
+  const all = () => {
+    if(pending)return;
+    pending=requestAnimationFrame(()=>{pending=0;document.querySelectorAll('.mapViewport').forEach(sync)});
+  };
+  addEventListener('resize', all);
   document.addEventListener('fullscreenchange', () => { requestAnimationFrame(all); setTimeout(all, 400); });
   document.addEventListener('close', () => setTimeout(all, 50), true);
-  new MutationObserver(() => requestAnimationFrame(all)).observe(document.body, { attributes: true, attributeFilter: ['data-turn'] });
+  new MutationObserver(all).observe(document.body, { attributes: true, attributeFilter: ['data-turn'] });
   document.addEventListener('visibilitychange', () => setTimeout(all, 200));
 })();

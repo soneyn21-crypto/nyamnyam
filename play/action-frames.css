@@ -181,8 +181,6 @@
   #store .stdTabs button[data-section] img{width:clamp(24px,5dvh,40px)!important;height:clamp(24px,5dvh,40px)!important}
  }
  /* Grade just the background, never the road actors or damage labels. */
- img[src$="map2-2.webp"],.lobStageArt[style*="map2-2."],.p16Scene[style*="map2-2."],body[data-stage="2"]:not([data-sys-map]):not([data-field-skin=garden]) #field .stageTerrain{filter:hue-rotate(79deg) saturate(1.25) brightness(.84)!important}
- img[src$="map2-3.webp"],.lobStageArt[style*="map2-3."],.p16Scene[style*="map2-3."],body[data-stage="3"]:not([data-sys-map]):not([data-field-skin=garden]) #field .stageTerrain{filter:hue-rotate(-56deg) saturate(1.3) brightness(.95)!important}
  #realmMap .realmCard[data-locked=true] img{opacity:.75}
 }
 @layer actionFrames {
@@ -201,4 +199,28 @@
  #heroPanel[data-view] > header{justify-content:space-between!important}
  #heroPanel #heroGrowthSwitch{display:flex!important;align-items:center!important;justify-content:center!important;width:clamp(98px,18vw,158px)!important;background:linear-gradient(#fff7cd,#e2ad53)!important;border:2px solid #805020!important;box-shadow:inset 0 2px #fff9,0 2px #5e361e!important;color:#47240d!important;text-shadow:0 1px #fff7!important;font:clamp(13px,3dvh,19px) Kitchen!important;padding:0!important}
  #heroGrowthSwitch::before{content:none!important}
+}
+@layer actionFrames {
+ #sysHub .sysBody:has(.sysStageSheet){padding:clamp(5px,1.4dvh,12px)!important}
+ #sysHub .sysStageSheet{display:grid!important;grid-template-columns:minmax(0,36fr) minmax(0,64fr);grid-template-rows:repeat(5,auto) auto;align-items:center;align-content:center;column-gap:2%;row-gap:clamp(2px,.8dvh,8px);min-height:100%;max-width:900px;margin:auto!important}
+ #sysHub .sysStageSheet .sysMatchPlan{grid-area:1/1/6/2;align-self:stretch;display:flex;flex-direction:column;flex-wrap:nowrap;gap:clamp(2px,.8dvh,6px);padding:4px;margin:0}
+ #sysHub .sysMatchPlan .sysMapPreview{width:min(100%,38dvh);max-height:29dvh;object-fit:cover}
+ #sysHub .sysMatchPlan strong{font-size:clamp(14px,3.8dvh,22px)!important}
+ #sysHub .sysStageSheet>:is(h3,p,ol){margin:0!important;font:clamp(12px,3.15dvh,18px)/1.25 Kitchen!important;text-align:left!important;word-break:keep-all}
+ #sysHub .sysStageSheet>h3{font:clamp(16px,4.3dvh,26px) Kitchen!important;color:#125046!important}
+ #sysHub .sysStageSheet .sysBig b{font-size:1.24em!important}
+ #sysHub .sysStageSheet .sysGoals{list-style:none!important;padding:4px 7px!important;background:#fffaf0;border:1px solid #c49b60;border-radius:10px}
+ #sysHub .sysStageSheet .sysGoals li::before{content:"★";color:#ae6707;margin-right:6px}
+ #sysHub .sysStageSheet .sysRow{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1.28fr 1.6fr;gap:6px;margin:0!important}
+ #sysHub .sysStageSheet .sysBtn{--face:url(art/ui3/btn_teal.webp);display:flex!important;position:relative!important;align-items:center!important;justify-content:center!important;padding:0!important;min-width:0!important;width:100%!important;height:clamp(44px,11dvh,76px)!important;background:transparent var(--face) center/100% 100% no-repeat!important;font:clamp(15px,4dvh,24px) Kitchen!important;color:#fff7db!important;text-shadow:0 2px #46211b!important;border:none!important;box-shadow:none!important}
+ #sysHub .sysStageSheet .sysBtn::before{position:absolute!important;left:9%!important;top:50%!important;translate:0 -50%!important;--sz:clamp(18px,5dvh,36px)}
+ #sysHub .sysStageSheet [data-sys=recommend]{--face:url(art/ui3/btn_green.webp)}
+ #sysHub .sysStageSheet [data-sys=go]{--face:url(art/ui3/btn_battle.webp)}
+ @media(max-height:380px){#sysHub .sysMatchPlan .sysMapPreview{max-height:22dvh}}
+}
+@layer actionFrames {
+ @media(orientation:landscape) and (max-width:700px){
+  #heroPanel .heroPortrait>.heroPaging{padding:0!important}
+  #heroPanel .heroPortrait>.stdGrade>.stdGradeStars::before{content:none!important}
+ }
 }

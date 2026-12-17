@@ -89,7 +89,7 @@
   const combo=S.synergy();
   const goal=won&&next?'<p class="sysHint">다음 목표 · '+next.name+' · '+(next.rec>S.power()?'전투력 +'+S.formatPower(next.rec-S.power()):S.unlocked('hero')&&!combo.secret?combo.hint:'별 3개 도전')+'</p>':'';
   dialog(won?'냠냠 방어 완료!':'다시 도전해요',
-   '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+goal+(won?'':'<p class="sysHint">'+(out.stuck?'편성 추천으로 덱을 바꿔 봐요':'권장 전투력 '+S.formatPower(info.rec))+'</p>')+'</div>',actions);
+   '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+goal+(won?'':'<p class="sysHint">'+(out.stuck?'덱 추천으로 편성 바꾸기':info.gimmicks[0]+' · '+S.strategyTip(info)+' 추천')+'</p>')+'</div>',actions);
   try{if(typeof resultReaction==='function')resultReaction()}catch{}
   window.nyamSysTut?.onResult?.(out,info);
   window.nyamSysUI?.paintTile?.();

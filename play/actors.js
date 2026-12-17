@@ -241,12 +241,14 @@ globalThis.unitIdle=(()=>{
     mote.style.animationDelay=-(j*1.23+range(.1,.7))+'s';
    }
   }
-  cells.set(cell,{root,aim,i,shine,next:next(performance.now()),until:0,angle:0,side:i%2?1:-1});
+  cells.set(cell,{root,aim,body,i,shine,next:next(performance.now()),until:0,angle:0,side:i%2?1:-1});
  }
  function hold(cell,ms){
   const a=cells.get(cell);
   if(!a)return;
   a.until=Math.max(a.until,performance.now()+ms);
+  // In breathOnly the body is the sole animated layer. Pause just it.
+  if(a.lite){a.body.classList.toggle('pauseBreath',true);return}
   if(a.root.classList.contains('takingAction'))return;
   a.root.classList.add('takingAction');
   a.aim.classList.remove('look','brace');
@@ -282,7 +284,13 @@ globalThis.unitIdle=(()=>{
    if(!u||!a.root.isConnected){cells.delete(cell);continue}
    const anim=activePoses.get(a.i)?.animation;
    const busy=now<a.until||anim?.playState==='running'||globalThis.motionBank?.posing?.(a.i);
-   a.root.classList.toggle('takingAction',!!busy);
+   if(a.lite!==lite){
+    a.lite=lite;
+    if(lite)a.root.classList.remove('takingAction');
+    else a.body.classList.remove('pauseBreath');
+   }
+   if(lite)a.body.classList.toggle('pauseBreath',!!busy);
+   else a.root.classList.toggle('takingAction',!!busy);
    if(busy||lite)continue;
    let angle=0;
    if(count){
