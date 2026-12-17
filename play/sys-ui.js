@@ -56,7 +56,7 @@
  hub.addEventListener('close',()=>{paintTile();window.nyamSysTut?.onHubClose?.()});
  function paintHead(){
   hub.querySelector('.sysPow').innerHTML='전투력 <b>'+fmt(S.power())+'</b>';
-  hub.querySelector('.sysTix').innerHTML='<img src="art/ui/icon-ticket.webp" alt="" loading="lazy"> <b>'+fmt(S.state.tickets)+'</b>';
+  hub.querySelector('.sysTix').innerHTML='<img src="art/ui/icon-ticket.webp" alt="" loading="lazy"> <b>'+fmt(S.state.tickets)+'장</b>';
   hub.querySelector('.sysTutAgain').hidden=S.cleared(1,10,0)||S.state.legacy&&false;
   const bd=S.badges();
   for(const b of nav.children){const id=b.dataset.tab,feat=TABS.find(t=>t[0]===id)[2];b.classList.toggle('on',id===tab);b.setAttribute('aria-selected',String(id===tab));
@@ -270,7 +270,17 @@
   const d=h('dialog','sysOdds');
   d.innerHTML='<h3>'+esc(u.name)+' '+'★'.repeat(u.star)+'</h3><p>공격력 '+u.atk+' · 공속 '+u.aspd+' · '+D.rangeKo[u.range]+' · '+D.elementKo[u.element]+' · '+D.skillKo[u.skill]+'</p>'
    +'<p>보유 '+D.rarities.filter(r=>o[r]).join(' ')+' · 패시브 +'+(b.passive*100).toFixed(0)+'% · 중복 +'+(b.dupe*100).toFixed(1)+'%'+(b.full?' · 완성 +10%':'')+'</p><button type="button" class="sysBtn">닫기</button>';
-  const c=card(id,bestRar(id));if(c)d.querySelector('h3').after(c);
+  d.classList.add('unitGallery');
+  const row=h('div','unitGrades');
+  for(const rarity of D.rarities){
+   if(!o[rarity])continue;
+   const c=card(id,rarity);
+   if(c)row.append(c);
+  }
+  d.querySelector('h3').after(row);
+  const close=d.querySelector('button');
+  close.className='galleryClose';close.textContent='';close.setAttribute('aria-label','닫기');
+  d.prepend(close);
   d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
  }
 

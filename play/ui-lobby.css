@@ -162,7 +162,7 @@ html body[data-lobby] #homeScreen #playMenu .lobCoin::before {
  background: var(--lob-coin) center/contain no-repeat !important; filter: drop-shadow(0 2px 2px rgb(0 0 0/.45)) !important;
 }
 html body[data-lobby] #homeScreen #playMenu .lobCoin[data-key=gold] { --lob-coin: url(art/ui/icon-coin.webp) !important}
-html body[data-lobby] #homeScreen #playMenu .lobCoin[data-key=tokens] { --lob-coin: url(art/ui/icon-ticket.webp) !important}
+html body[data-lobby] #homeScreen #playMenu .lobCoin[data-key=cash] { --lob-coin: url(art/ui/icon-diamond.webp) !important}
 html body[data-lobby] #homeScreen #playMenu .lobCoin[data-key=mileage] { --lob-coin: url(art/ui/icon-medal-purple.webp) !important}
 html body[data-lobby] #homeScreen #playMenu .lobCoinName { display: none !important }
 html body[data-lobby] #homeScreen #playMenu .lobCoin b {

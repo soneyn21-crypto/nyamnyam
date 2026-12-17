@@ -176,7 +176,7 @@
    if(box.querySelector('.f2OrderGain'))return;
    const n=document.createElement('span');n.className='f2OrderGain';n.innerHTML='<small></small><strong></strong>';
    n.querySelector('small').textContent='보스 주문 · '+s.f2.order;
-   n.querySelector('strong').textContent=ok?'+'+gold+' 골드 · 토큰 +'+tok:'보스 피해 '+Math.round(share*100)+'%';
+   n.querySelector('strong').textContent=ok?'+'+gold+' 골드 · 뽑기권 +'+tok+'장':'보스 피해 '+Math.round(share*100)+'%';
    n.dataset.ok=String(ok);box.append(n);
   };setTimeout(put,360);
  });

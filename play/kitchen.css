@@ -3,7 +3,7 @@
 @layer kitchen {
  :root {
   --ink:#412711;--paper:#fff5d9;--leaf:#174535;--gap:6px;--radius:12px;
-  --face:Kitchen,sans-serif;--kit-gold:url(art/ui/kit-btn-gold.webp);--kit-green:url(art/ui/kit-btn-green.webp);
+  --face:Kitchen,sans-serif;--kit-gold:linear-gradient(#fff6b4,#ffdf44 18%,#ffbb09 78%,#ee9208 94%,#b9620b);--kit-green:url(art/ui/kit-btn-green.webp);
   --ticket:url(art/ui/icon-ticket.webp);--coin:url(art/ui/icon-coin.webp);
   --r:#cdf2ff;--sr:#a8acff;--ssr:#ffdf61;--ur:#ff996a;--lr:#ffddfa;
  }

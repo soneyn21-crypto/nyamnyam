@@ -34,13 +34,15 @@
   const coin = (key, label) => {
     const b = make('button', 'lobCoin', { type: 'button' });
     b.dataset.key = key;
-    b.setAttribute('aria-label', label + (key==='tokens'?' · 상점 뽑기':key==='mileage'?' · 카드 강화':' 충전하러 가기'));
-    b.onclick = () => key==='tokens'?window.openPackShop():$('collectionOpen')?.click();
+    b.setAttribute('aria-label', label + ' 충전하러 가기');
+    b.onclick = () => {
+      $('shopOpen')?.click();
+      document.querySelector('#store .stdTabs [data-section=money]')?.click();
+    };
     wallet.append(b);
     return b;
   };
-  const gold = coin('gold', '골드'); gold.onclick = () => $('shopOpen')?.click();
-  const tokens = coin('tokens', '뽑기 토큰'), mileage = coin('mileage', '마일리지');
+  const gold = coin('gold', '골드'), cash = coin('cash', '다이아');
   const tools = make('div', 'lobTools');
   top.append(profile, wallet, tools);
 
@@ -118,10 +120,8 @@
 
   function paint() {
     adopt(); relabel(); fixDeploy(); paintStage();
-    const st = (typeof collectionLab !== 'undefined' && collectionLab?.state) || {};
     gold.innerHTML = '<span class="lobCoinName">골드</span><b>' + Number(window.stdWallet?.gold || 0).toLocaleString('ko-KR') + '</b><i aria-hidden="true">+</i>';
-    tokens.innerHTML = '<span class="lobCoinName">토큰</span><b>' + Number(st.tokens || 0).toLocaleString('ko-KR') + '</b><i aria-hidden="true">+</i>';
-    mileage.innerHTML = '<span class="lobCoinName">마일리지</span><b>' + Number(st.mileage || 0).toLocaleString('ko-KR') + '</b><i aria-hidden="true">+</i>';
+    cash.innerHTML = '<span class="lobCoinName">다이아</span><b>' + Number(window.stdWallet?.cash || 0).toLocaleString('ko-KR') + '</b><i aria-hidden="true">+</i>';
   }
   window.stdWallet?.on?.(() => { if (document.body.dataset.lobby) paint(); });
   const sync = () => {

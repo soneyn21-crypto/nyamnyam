@@ -1,6 +1,6 @@
 /* 포기 리스크 낮추기 (2026-12-13 대표 공유 논문: 이탈 ≈ 난이도 × 리스크. 어려워도 잃는 게 적으면 계속한다)
    1) 한 번 더!: 솔로에서 적이 넘쳐 질 때 판마다 1번, 앞선 적 일부를 치우고 3초 정비 후 이어하기 (베타 무료, 출시 땐 선택형 광고)
-   2) 얻은 것 카드: 승패와 관계없이 이번 판에서 남는 것(토큰·영웅 경험치·미션·최고 웨이브)을 결과 창 맨 위에 크게
+   2) 얻은 것 카드: 승패와 관계없이 이번 판에서 남는 것(뽑기권·영웅 경험치·미션·최고 웨이브)을 결과 창 맨 위에 크게
    3) 연패 도우미: 같은 단계에서 2연패 이상이면 다음 판 시작 코인 +8 (AI 대전 제외) */
 (()=>{
  'use strict';
@@ -60,9 +60,9 @@
    if(!dlg||ov?.hidden||!/방어 (성공|실패)/.test(dlg.textContent)){if(++tries<30)setTimeout(put,150);return}
    if(dlg.querySelector('.stdGains'))return;
    const gained=[];
-   const m=dlg.textContent.match(/(?:장보기|뽑기) 토큰 \+(\d+)/);if(m)gained.push(['토큰','+'+m[1]]);
+   const m=dlg.textContent.match(/뽑기권 \+(\d+)/);if(m)gained.push(['뽑기권','+'+m[1]+'장']);
    try{if(player.chef&&player.time>=30&&player.cooks>=1&&heroGrowth.st.enabled)gained.push(['영웅 EXP',won?'+30':'+10'])}catch{}
-   for(const p of dlg.querySelectorAll('p.small'))if(m&&/(장보기|뽑기) 토큰/.test(p.textContent))p.classList.add('stdHidden');
+   for(const p of dlg.querySelectorAll('p.small'))if(m&&/뽑기권/.test(p.textContent))p.classList.add('stdHidden');
    gained.push(['미션','+1']);
    gained.push([newBest?'신기록':'웨이브',String(wave)]);
    const box=document.createElement('div');box.className='stdGains'+(won?' won':'');

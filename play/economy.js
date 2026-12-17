@@ -1,5 +1,5 @@
 // 2026-12-13 대표 지시: "게임 재화도 소비를 이끌어내야 한다" — 저장되는 지갑 · 판마다 골드 획득 · 소모품
-//  - 골드: 전투·미션으로 버는 게임 재화(소모품·토큰 교환·조리 도구·테두리 승급에 씀)
+//  - 골드: 전투·미션으로 버는 게임 재화(소모품·뽑기권 교환·조리 도구·테두리 승급에 씀)
 //  - 다이아: 유료 재화(베타는 체험 잔액). 실제 결제는 대표 승인 전까지 연결하지 않음
 //  - 베타(BETA_UNLIMITED)에서는 불러올 때 잔액을 넉넉히 채워 둔다. 출시 때 beta.js만 끄면 실제 경제로 동작
 (() => {
@@ -81,7 +81,7 @@
      const used=[];
      player.stdEco={goldx2:false,charm:false};
      if(window.stdInv.auto('startcoin')&&window.stdInv.use('startcoin')){player.coins+=10;used.push('든든한 장바구니 · 시작 코인 +10')}
-     if(window.stdInv.auto('charm')&&window.stdInv.use('charm')){player.stdEco.charm=true;used.push('행운 부적 · 끝나면 토큰 +5')}
+     if(window.stdInv.auto('charm')&&window.stdInv.use('charm')){player.stdEco.charm=true;used.push('행운 부적 · 끝나면 뽑기권 +5장')}
      if(window.stdInv.auto('goldx2')&&window.stdInv.use('goldx2')){player.stdEco.goldx2=true;used.push('골드 2배')}
      if(used.length)setTimeout(()=>toast('아이템 사용: '+used.join(' / ')),700);
     }
@@ -138,7 +138,7 @@
    if(!box){if(++tries<40)setTimeout(put,150);return}
    if(box.querySelector('.ecoGold'))return;
    const add=(a,b,c)=>{const s=document.createElement('span');s.className=c;s.innerHTML='<small></small><strong></strong>';s.querySelector('small').textContent=a;s.querySelector('strong').textContent=b;box.prepend(s)};
-   if(tok)add('행운 부적 토큰','+'+tok,'ecoTok');
+   if(tok)add('행운 부적 뽑기권','+'+tok+'장','ecoTok');
    add('골드'+(player?.stdEco?.goldx2?' (2배)':''),'+'+g.toLocaleString('ko-KR'),'ecoGold');
   };
   setTimeout(put,320);
@@ -195,7 +195,7 @@
     const lab=document.createElement('span');lab.className='rwName';lab.textContent=mt?mt[1]:name;
     const amt=document.createElement('b');amt.className='rwAmt';amt.textContent=mt?'+'+mt[2].replace(/^[+×x]\s*/,''):'';
     if(icons?.[i]){const icon=document.createElement('div');icon.className='rewardArt';icon.innerHTML=icons[i];tile.append(icon)}
-    else{const ic=/토큰|뽑기권|티켓/.test(name)?'art/ui/icon-ticket.webp':/마일리지/.test(name)?'art/ui/icon-medal-purple.webp':/골드|코인/.test(name)?'art/ui/icon-coin.webp':/경험치/.test(name)?'art/ui2/ic_star.webp':/카드|조각/.test(name)?'art/ui3/card_back2.webp':'art/ui2/ic_gift.webp';
+    else{const ic=/뽑기권|티켓/.test(name)?'art/ui/icon-ticket.webp':/마일리지/.test(name)?'art/ui/icon-medal-purple.webp':/골드|코인/.test(name)?'art/ui/icon-coin.webp':/경험치/.test(name)?'art/ui2/ic_star.webp':/카드|조각/.test(name)?'art/ui3/card_back2.webp':'art/ui2/ic_gift.webp';
      const icon=document.createElement('div');icon.className='rewardArt rwIco';icon.innerHTML='<img src="'+ic+'" alt="">';tile.append(icon)}
     tile.append(lab);if(amt.textContent)tile.append(amt);
     itemMark(tile,type)}

@@ -2167,7 +2167,7 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
  function free(){if(state.usedFree)return false;state.usedFree=true;state.tokens+=20;state.rev++;return true}
  const catalog=[
  ["diamonds","다이아 충전","다이아로 스킨과 아이템을 살 수 있어요.",false],
- ["starter","시작 패키지","골드 5,000과 토큰 20개, 비상 냄비 2개가 들어 있어요.",true],
+ ["starter","시작 패키지","골드 5,000과 뽑기권 20장, 비상 냄비 2개가 들어 있어요.",true],
  ["growth","성장 응원 상자","가방에 성장 기념 배지 1개를 간직해요. 능력치는 그대로예요.",true],
  ["honey","꿀단지 30일","첫날 보상과 30일간의 출석 선물을 확인하세요.",false],
  ["pass","시즌 패스","미션을 완료하고 단계별로 카드팩과 골드를 받아요.",false],
@@ -4428,7 +4428,7 @@ function finish(){
   if(outcome==='win')globalThis.combatAudio?.play('victory-fanfare');
   if(outcome!=='draw')globalThis.combatAudio?.accent?.(outcome==='win'?'win':'lose');
  }
- const tokensBefore=collectionLab.state.tokens;let heroXP=0;if(!tutorialActive&&!RECIPE_LAB){collectionLab.matchReward(player,battleOutcome());heroXP=growthFor(player.chef?.id||'none').award(player,battleOutcome());if(heroXP>0)saveHeroProgress()}const tokensEarned=collectionLab.state.tokens-tokensBefore;const tokenReceipt=RECIPE_LAB||tutorialActive?'':(orchardCheckpoint(player)==='정산'?'<p class="small">'+(player.bossKills>0?'보스 처치':'보스 미처치')+' · 정산 후 로비에서 수집 안내를 확인하세요.</p>':'')+'<p class="small">'+(tokensEarned>0?'이번 판 뽑기 토큰 +'+tokensEarned:'이번 판 뽑기 토큰 지급 없음')+' · <span data-collection-save-status>'+collectionLab.saveLabel()+'</span></p><button type="button" data-retry-result hidden disabled>저장 실패 항목 다시 시도</button>';
+ const tokensBefore=collectionLab.state.tokens;let heroXP=0;if(!tutorialActive&&!RECIPE_LAB){collectionLab.matchReward(player,battleOutcome());heroXP=growthFor(player.chef?.id||'none').award(player,battleOutcome());if(heroXP>0)saveHeroProgress()}const tokensEarned=collectionLab.state.tokens-tokensBefore;const tokenReceipt=RECIPE_LAB||tutorialActive?'':(orchardCheckpoint(player)==='정산'?'<p class="small">'+(player.bossKills>0?'보스 처치':'보스 미처치')+' · 정산 후 로비에서 수집 안내를 확인하세요.</p>':'')+'<p class="small">'+(tokensEarned>0?'이번 판 뽑기권 +'+tokensEarned+'장':'이번 판 뽑기권 지급 없음')+' · <span data-collection-save-status>'+collectionLab.saveLabel()+'</span></p><button type="button" data-retry-result hidden disabled>저장 실패 항목 다시 시도</button>';
  const sec=Math.floor(player.time+1e-8);
  const elapsed=Math.floor(sec/60)+'분 '+sec%60+'초';
  const stats=player.board.filter(Boolean),roleSet=new Set(stats.map(u=>dish(u.id).role)),topGrade=Math.max(0,...stats.map(u=>u.grade));const summary=(heroXP?'<p class="small">'+(CHEF_JOBS[player.chef.id]?.name||'영웅')+' 경험치 +'+heroXP+' · Lv.'+growthFor(player.chef.id).level()+' · <span data-hero-save-status>'+heroSaveMessage()+'</span></p>':'')+'<p class="small">이번 판: 남은 요리몬 '+stats.length+'마리 · 역할 '+roleSet.size+'종 · 최고 '+(topGrade?'★'+topGrade:'없음')+' · 실제 합성 '+player.merges+'회</p>';const body=summary+tokenReceipt+'<div class="resultSheet"><strong>'+(globalThis.stdTurn?.on()?stdTurn.roundOf(player):player.wave)+'웨이브 · '+elapsed+' · '+(player.economy==='kill'?'처치 보상':'단계 보상')+'</strong>'+(mode==='ai'?'<p class=aiDetails>내 전장 · '+resultCause(player)+'<br>AI 전장 · '+resultCause(ai)+'</p>':resultRow(player,'내 전장'))+matchHighlights(player)+battleAdvice(player)+'</div>';
@@ -6090,7 +6090,7 @@ const tierNames=['★1~4','★5~6','★7~8'];
 function drawCost(button,count,cost){
  button.setAttribute('aria-label',button.textContent);
  button.replaceChildren(el('b',count+'회'));
- const chip=el('small',cost.toLocaleString('ko-KR'));chip.className='tokenCost';
+ const chip=el('small',cost.toLocaleString('ko-KR')+'장');chip.className='tokenCost';
  button.append(chip);
 }
 const recipeById=id=>collectionLab.list.find(r=>r.id===id);
@@ -6156,7 +6156,7 @@ const guideSteps={
 };
 function guideDetail(){
  const {state,list}=collectionLab;
- if(screen==='shop')return state.usedFree||quote||lastDraw.length?'뽑기는 선택 · 비용과 확률을 확인하세요.':'뽑기는 선택 · 무료 토큰 20개를 받을 수 있어요.';
+ if(screen==='shop')return state.usedFree||quote||lastDraw.length?'뽑기는 선택 · 비용과 확률을 확인하세요.':'뽑기는 선택 · 무료 뽑기권 20장을 받을 수 있어요.';
  const owned=list.filter(r=>state.cards[r.id]>0);
  if(screen==='cards'){
   const ready=owned.filter(r=>collectionLab.cardProgress(r.id).ready).length;
@@ -6190,7 +6190,9 @@ function applyCover(pack){
   img.src='art/packs/'+(key==='me'?'basket':key)+'.webp';
   covers.set(key,img.decode().then(()=>img,()=>null));
  }
- covers.get(key).then(img=>{if(img)pack.replaceChildren(img.cloneNode(),pack.querySelector('i')||el('i',packLabels[key]||'EVENT'))});
+ covers.get(key).then(img=>{if(!img)return;
+  pack.style.setProperty('--pack-mask','url("'+img.src+'")');
+  pack.replaceChildren(img.cloneNode(),pack.querySelector('i')||el('i',packLabels[key]||'EVENT'))});
 }
 const packLabels={me:'BASIC',mom:'HOME',dad:'GRILL',visit:'EVENT'};
 function wrapper(key,star){
@@ -6226,9 +6228,9 @@ function shelf(){
     if(!d.matches(':modal')){d.close();d.showModal()}
     selected=key;const q=collectionLab.quote(key);if(!q){redraw();return}
     lastDraw=collectionLab.drawMany(q.id,count)||[];quote=null;
-    notice=lastDraw.length?'':'토큰이 부족해요';redraw();
+    notice=lastDraw.length?'':'뽑기권이 부족해요';redraw();
    });
-   drawCost(b,count,cost);b.setAttribute('aria-label',s.name+' '+count+'회 뽑기 · '+cost+' 토큰');
+   drawCost(b,count,cost);b.setAttribute('aria-label',s.name+' '+count+'회 뽑기 · '+cost+'장');
    b.className='bannerDraw'+(count===10?' ten':'');
    if(count===10&&s.high){const tag=el('span','마일리지 +10');tag.className='drawExtra';b.append(tag)}b.disabled=collectionLab.state.tokens<cost;row.append(b);
   }
@@ -6396,10 +6398,10 @@ function mailbox(){
  function offer(label,action,claim){
   offers.push({label,claim});
   const row=el('div'),lb=el('span'),[lt,...ld]=label.split(' · ');lb.append(el('b',lt));if(ld.length)lb.append(el('small',ld.join(' · ')));row.append(lb,btn(action,()=>{if(!row.isConnected)return;notice=claim();redraw();
-   if(/지급|완료|시작/.test(notice))window.rewardShow?.({parts:[label.split(' · ')[0]],type:action==='체험 받기'?'permanent':'once',purchase:action==='체험 받기',target:label.includes('토큰')?'토큰 +':'보상 +',count:label.includes('토큰')?20:1})
+   if(/지급|완료|시작/.test(notice))window.rewardShow?.({parts:[label.split(' · ')[0]],type:action==='체험 받기'?'permanent':'once',purchase:action==='체험 받기',target:label.includes('뽑기권')?'뽑기권 +':'보상 +',count:label.includes('뽑기권')?20:1})
   }));window.itemMark?.(row,action==='체험 받기'?'permanent':'once');panel.append(row);
  }
- if(!c.state.usedFree)offer('뽑기 토큰 20개','받기',()=>c.free()?'토큰 20개 지급':'이미 받았어요');
+ if(!c.state.usedFree)offer('뽑기권 20장','받기',()=>c.free()?'뽑기권 20장 지급':'이미 받았어요');
  if(trial.available&&!speedOwned())offer('전투 3배속 체험',trial.label,()=>startSpeedTrial()?'3배속 체험 시작':'체험 기간을 확인하세요');
  for(const p of c.catalog)if(p.mock&&p.id!=='starter'&&!c.state.owned[p.id])
   offer(p.name+' · '+p.desc,'체험 받기',()=>c.mockBuy(p.id)?p.name+' 받기 완료':'이미 받았어요');
@@ -6476,7 +6478,7 @@ if(screen==='shop'&&lastDraw.length){
   grid.append(faceFor(r,window.stdFoil.receiptGrade(receipt),!receipt.duplicate,false,receipt.form));
  }
  result.append(grid);
- const actions=el('div');actions.className='collectionActions';actions.append(btn('획득 카드 강화',()=>{screen='cards';cardFilter='recent';quote=null;notice='';redraw()}),btn('모두 확인',()=>{lastDraw=[];quote=null;redraw()}));for(const count of [1,5,10]){const cost=collectionLab.slots[selected]?.cost*count;const again=btn(count+'회 다시 뽑기 · '+cost+' 토큰',()=>{if(!again.isConnected||!d.open)return;const fresh=collectionLab.quote(selected);const receipts=collectionLab.drawMany(fresh.id,count);if(!receipts){notice='토큰 부족 또는 조건 변경';redraw();return}lastDraw=receipts;notice='';redraw();d.querySelector('.collectionBody')?.scrollTo(0,0)});again.disabled=!Number.isFinite(cost)||collectionLab.state.tokens<cost;drawCost(again,count,cost);actions.append(again)}result.append(actions);d.append(result);
+ const actions=el('div');actions.className='collectionActions';actions.append(btn('획득 카드 강화',()=>{screen='cards';cardFilter='recent';quote=null;notice='';redraw()}),btn('모두 확인',()=>{lastDraw=[];quote=null;redraw()}));for(const count of [1,5,10]){const cost=collectionLab.slots[selected]?.cost*count;const again=btn(count+'회 다시 뽑기 · '+cost+'장',()=>{if(!again.isConnected||!d.open)return;const fresh=collectionLab.quote(selected);const receipts=collectionLab.drawMany(fresh.id,count);if(!receipts){notice='뽑기권 부족 또는 조건 변경';redraw();return}lastDraw=receipts;notice='';redraw();d.querySelector('.collectionBody')?.scrollTo(0,0)});again.disabled=!Number.isFinite(cost)||collectionLab.state.tokens<cost;drawCost(again,count,cost);actions.append(again)}result.append(actions);d.append(result);
 }
 if(screen==='shop'&&!lastDraw.length){
  if(quote&&(!collectionLab.slots[selected]||quote.window!==collectionLab.eventWindow())){quote=null;notice='이벤트 기간이 끝났어요.'}
@@ -6487,7 +6489,7 @@ if(screen==='shop'&&!lastDraw.length){
   redraw();
  },Math.min(3600000-Date.now()%3600000,...Object.values(nyamUnits.packs)
   .flatMap(p=>[Date.parse(p.start),Date.parse(p.end)]).map(t=>t-Date.now()).filter(t=>t>0))+20);
- if(firstGuideCollection&&!collectionLab.state.usedFree&&!quote)d.append(btn('무료 체험 토큰 받기',()=>{notice=collectionLab.free()?'20개 지급':'이미 받았습니다.';quote=null;redraw()}));
+ if(firstGuideCollection&&!collectionLab.state.usedFree&&!quote)d.append(btn('무료 체험 뽑기권 받기',()=>{notice=collectionLab.free()?'20개 지급':'이미 받았습니다.';quote=null;redraw()}));
  if(quote&&selected==='visit'){
   const guest=visitor(),slot=collectionLab.slots.visit,[star,next]=packStars('visit',slot,guest.week);
   const feature=el('section');feature.className='weeklyGuest';
@@ -6509,13 +6511,13 @@ if(screen==='shop'&&!lastDraw.length){
  }
  const summary=el('div');summary.className='drawRateSummary';const tiers=[0,0,0];for(const p of quote.pool){const r=collectionLab.cardProgress(p.id);if(r)tiers[r.tier]+=p.ppm}for(const [i,n] of tiers.entries()){const item=el('div');item.dataset.tier=String(i);item.append(el('small',tierNames[i]),el('strong',(n/10000).toFixed(2)+'%'));summary.append(item)}
  const oddsLabel=el('small',window.stdFoil.oddsText);oddsLabel.className='foilOdds';summary.append(oddsLabel);
- d.append(el('h3',collectionLab.allSlots[selected].name+' · 획득 확률'+(selected==='mom'||selected==='dad'?' · '+collectionLab.slots[selected].likes.map(i=>M[i][0]).join('·')+' 요리 가중치 ×2':'')),summary);const details=el('details');details.open=false;details.className='drawQuote';details.append(el('summary','개별 요리몬 확률 펼치기'));for(const p of quote.pool.filter(p=>p.ppm>0))details.append(el('div',(recipeById(p.id)?.need.some(i=>collectionLab.slots[selected].likes.includes(i))?'UP · ':'')+cardUnitName(p.id)+' '+(p.ppm/10000).toFixed(4)+'%'));const current=quote;d.append(details,el('p','표시 확률은 첫 뽑기 기준입니다. 연속 뽑기는 매 회 희귀 보장 횟수와 확률을 갱신합니다. 실제 결제 없음.'));const payRow=el('div');payRow.className='quickDrawRow';d.append(payRow);for(const count of [1,5,10]){const cost=current.cost*count,missing=Math.max(0,cost-collectionLab.state.tokens);const buy=btn(missing?count+'회 · 토큰 '+missing+'개 부족':count+'회 뽑기 · '+cost+' 토큰',()=>{if(quote!==current||!buy.isConnected||!d.open)return;const receipts=collectionLab.drawMany(current.id,count);quote=null;lastDraw=receipts||[];notice=receipts?'':'조건 변경 또는 토큰 부족';redraw()});buy.disabled=missing>0||!current.pool.some(p=>p.ppm>0);buy.className='drawPay';if(!missing)drawCost(buy,count,cost);payRow.append(buy)}d.append(btn('취소',()=>{quote=null;redraw()}))}}
+ d.append(el('h3',collectionLab.allSlots[selected].name+' · 획득 확률'+(selected==='mom'||selected==='dad'?' · '+collectionLab.slots[selected].likes.map(i=>M[i][0]).join('·')+' 요리 가중치 ×2':'')),summary);const details=el('details');details.open=false;details.className='drawQuote';details.append(el('summary','개별 요리몬 확률 펼치기'));for(const p of quote.pool.filter(p=>p.ppm>0))details.append(el('div',(recipeById(p.id)?.need.some(i=>collectionLab.slots[selected].likes.includes(i))?'UP · ':'')+cardUnitName(p.id)+' '+(p.ppm/10000).toFixed(4)+'%'));const current=quote;d.append(details,el('p','표시 확률은 첫 뽑기 기준입니다. 연속 뽑기는 매 회 희귀 보장 횟수와 확률을 갱신합니다. 실제 결제 없음.'));const payRow=el('div');payRow.className='quickDrawRow';d.append(payRow);for(const count of [1,5,10]){const cost=current.cost*count,missing=Math.max(0,cost-collectionLab.state.tokens);const buy=btn(missing?count+'회 · 뽑기권 '+missing+'장 부족':count+'회 뽑기 · '+cost+'장',()=>{if(quote!==current||!buy.isConnected||!d.open)return;const receipts=collectionLab.drawMany(current.id,count);quote=null;lastDraw=receipts||[];notice=receipts?'':'조건 변경 또는 뽑기권 부족';redraw()});buy.disabled=missing>0||!current.pool.some(p=>p.ppm>0);buy.className='drawPay';if(!missing)drawCost(buy,count,cost);payRow.append(buy)}d.append(btn('취소',()=>{quote=null;redraw()}))}}
 if(screen==='cards'||screen==='album')d.append(library(screen==='album'));
 if(screen==='paid')d.append(mailbox());
-if(screen==='history'){if(!collectionLab.state.history.length&&!collectionLab.state.receipts.length)d.append(stdEmpty('아직 뽑기 기록이 없어요','뽑은 요리몬과 확률이 여기에 남아요','뽑기 열기',()=>{d.close();window.openPackShop()}));for(const r of collectionLab.state.history.filter(hasUnitArt))d.append(el('p',cardUnitName(r.id,r.form)+' · '+(r.duplicate?'중복':'신규')+' · '+collectionLab.slots[r.key].name+' · '+r.cost+' 토큰 · 확률 '+(r.ppm/10000).toFixed(4)+'% · 잔액 '+r.balance.toLocaleString('ko-KR')));for(const r of collectionLab.state.receipts)d.append(el('p',r.id+' · '+r.type))}
+if(screen==='history'){if(!collectionLab.state.history.length&&!collectionLab.state.receipts.length)d.append(stdEmpty('아직 뽑기 기록이 없어요','뽑은 요리몬과 확률이 여기에 남아요','뽑기 열기',()=>{d.close();window.openPackShop()}));for(const r of collectionLab.state.history.filter(hasUnitArt))d.append(el('p',cardUnitName(r.id,r.form)+' · '+(r.duplicate?'중복':'신규')+' · '+collectionLab.slots[r.key].name+' · '+r.cost+'장 · 확률 '+(r.ppm/10000).toFixed(4)+'% · 남은 뽑기권 '+r.balance.toLocaleString('ko-KR')+'장'));for(const r of collectionLab.state.receipts)d.append(el('p',r.id+' · '+r.type))}
 const content=Array.from(d.children);
  title.id='collectionTitle';d.setAttribute('aria-labelledby',title.id);wallet.className='collectionWallet';
- wallet.replaceChildren(...[['토큰',collectionLab.state.tokens],['마일리지',collectionLab.state.mileage],...(screen==='shop'?[['희귀 확정까지',(10-collectionLab.state.pity)+'회']]:[])].map(([k,v])=>{const pill=el('span');pill.className='cwPill';pill.append(el('small',k),el('b',typeof v==='number'?v.toLocaleString('ko-KR'):v));return pill}));
+ wallet.replaceChildren(...[['뽑기권',collectionLab.state.tokens.toLocaleString('ko-KR')+'장'],['마일리지',collectionLab.state.mileage],...(screen==='shop'?[['희귀 확정까지',(10-collectionLab.state.pity)+'회']]:[])].map(([k,v])=>{const pill=el('span');pill.className='cwPill';pill.append(el('small',k),el('b',typeof v==='number'?v.toLocaleString('ko-KR'):v));return pill}));
  const head=el('header');head.className='collectionHead';const x=btn('×',()=>{
   if(d.parentElement!==document.body){
    if(quote||lastDraw.length){quote=null;lastDraw=[];notice='';redraw()}
@@ -6530,7 +6532,7 @@ const content=Array.from(d.children);
  const mainBody=el('main');mainBody.className='collectionBody';mainBody.tabIndex=0;
  const foot=el('footer');foot.className='collectionFooter';const status=el('small',notice);status.setAttribute('role','status');
  const saved=el('span',collectionLab.saveLabel());saved.dataset.collectionSaveStatus='';if(notice)foot.append(status);if(!/저장 준비|저장 완료/.test(saved.textContent))foot.append(saved);
- for(const node of content){if(node.className==='drawPay'||node.textContent==='취소'||node.textContent==='무료 체험 토큰 받기'){if(node.textContent==='무료 체험 토큰 받기'){if(collectionLab.state.usedFree||quote)continue;node.textContent='무료 토큰 받기'}foot.append(node)}else mainBody.append(node)}
+ for(const node of content){if(node.className==='drawPay'||node.textContent==='취소'||node.textContent==='무료 체험 뽑기권 받기'){if(node.textContent==='무료 체험 뽑기권 받기'){if(collectionLab.state.usedFree||quote)continue;node.textContent='무료 뽑기권 받기'}foot.append(node)}else mainBody.append(node)}
  const actions=mainBody.querySelector('.drawResult .collectionActions');
  if(actions)foot.append(actions);
  d.replaceChildren(head,mainBody,foot);window.fitKitchenCards?.(d);

@@ -49,7 +49,7 @@
    const li=document.createElement('li');li.dataset.state=i+1<=g?'on':i+1===g+1?'next':'off';
    const s=document.createElement('b');s.textContent='★'+(i+1)+' '+NAMES[i];
    const p=document.createElement('span');p.textContent=PERKS[i];
-   const r=document.createElement('small');r.textContent=i?('Lv.'+NEED[i]+' · 토큰 '+COST[i]):'';
+   const r=document.createElement('small');r.textContent=i?('Lv.'+NEED[i]+' · 뽑기권 '+COST[i]+'장'):'';
    li.append(s,p,r);ol.append(li);
   }
   return ol;
@@ -74,7 +74,7 @@
   else{
    const ok=owned&&level>=NEED[g]&&tokens()>=COST[g];
    up.innerHTML='<b>승급</b><small></small>';
-   up.querySelector('small').textContent=!owned?'영입 후 가능':level<NEED[g]?'Lv.'+NEED[g]+' 필요':'토큰 '+COST[g];
+   up.querySelector('small').textContent=!owned?'영입 후 가능':level<NEED[g]?'Lv.'+NEED[g]+' 필요':'뽑기권 '+COST[g]+'장';
    up.dataset.ready=ok?'1':'0';up.disabled=!owned;
    up.onclick=()=>confirmUp(id,g,level,redraw);
   }
@@ -92,11 +92,11 @@
    const need=document.createElement('ul');need.className='stdGradeNeed';
    const lv=document.createElement('li'),tk=document.createElement('li');
    lv.textContent='영웅 Lv.'+NEED[g]+' (현재 Lv.'+level+')';lv.dataset.ok=level>=NEED[g]?'1':'0';
-   tk.textContent='토큰 '+COST[g]+' (보유 '+tokens()+')';tk.dataset.ok=tokens()>=COST[g]?'1':'0';
+   tk.textContent='뽑기권 '+COST[g]+'장'+' (보유 '+tokens()+'장)';tk.dataset.ok=tokens()>=COST[g]?'1':'0';
    need.append(lv,tk);
    const go=document.createElement('button');go.type='button';go.className='stdGradeGo';
    const can=level>=NEED[g]&&tokens()>=COST[g];
-   go.textContent=can?'승급하기':level<NEED[g]?'레벨이 부족해요':'토큰이 부족해요';go.disabled=!can;
+   go.textContent=can?'승급하기':level<NEED[g]?'레벨이 부족해요':'뽑기권이 부족해요';go.disabled=!can;
    go.onclick=()=>{
     if(!(level>=NEED[g]&&spend(COST[g])))return;
     data.grades[id]=g+1;save();
@@ -107,7 +107,7 @@
     d.append(fx,t,okb);window.rewardShow?.({parts:[NAMES[g]],target:'영웅 ★',count:g+1,tier:3});try{navigator.vibrate?.(40)}catch{}
     d.addEventListener('close',()=>{try{redraw()}catch{}},{once:true});
    };
-   const hint=document.createElement('small');hint.textContent='토큰은 솔로 전투 승리 12개 · 패배 5개를 받아요.';
+   const hint=document.createElement('small');hint.textContent='뽑기권은 솔로 전투 승리 12장 · 패배 5장을 받아요.';
    window.itemMark?.(big,'permanent');d.append(big,perk,need,go,hint);
   });
  }

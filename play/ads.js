@@ -5,7 +5,7 @@
  const CFG=window.NYAM_ADS={
   adMs:3000,
   limits:{freeDraw:3,trade:5,shopRefresh:3,attend:1},   // 하루 횟수
-  drawTokens:5,                                          // 무료 뽑기 1회 = 뽑기 토큰 5
+  drawTokens:5,                                          // 무료 뽑기 1회 = 뽑기권 5장
   attendBonus:{tokens:5,gold:300},
   idle:{maxH:8,minMin:10,perH:{gold:120,basket:.25,tokens:2,pieces:1},rollbackMs:120000},
   deals:[['startcoin','든든한 장바구니',105],['revive','비상 냄비',350],['charm','행운 부적',175],['basket3','든든한 장바구니 3개',300]]
@@ -148,7 +148,7 @@
  new MutationObserver(()=>{
   const d=document.querySelector('dialog.attendance[open]');if(!d||d.querySelector('#adAttend'))return;
   if(d.querySelector('.rewardCell[data-state=now]')||!d.querySelector('.rewardCell[data-state=got]')||left('attend')<=0)return;
-  const b=button('adAttend','출석 2배 (토큰 +'+CFG.attendBonus.tokens+')',async()=>{
+  const b=button('adAttend','출석 2배 (뽑기권 +'+CFG.attendBonus.tokens+'장)',async()=>{
    if(await rewarded('attend',()=>{addTokens(CFG.attendBonus.tokens);addGold(CFG.attendBonus.gold)})){b.disabled=true;b.textContent='출석 2배 받았어요'}
   });
   (d.querySelector('.attContent')||d).append(b);
@@ -172,7 +172,7 @@
   const h=t=>{const e=document.createElement('h3');e.className='adHead';e.textContent=t;box.append(e)};
   h('광고 보상');
   const draw=button('adFreeDraw','무료 뽑기 '+Math.max(0,left('freeDraw'))+'/'+CFG.limits.freeDraw,async()=>{
-   if(await rewarded('freeDraw',()=>addTokens(CFG.drawTokens))){toast('뽑기 토큰 +'+CFG.drawTokens+' (뽑기 1회분)');redraw()}});
+   if(await rewarded('freeDraw',()=>addTokens(CFG.drawTokens))){toast('뽑기권 +'+CFG.drawTokens+'장 (뽑기 1회분)');redraw()}});
   draw.disabled=left('freeDraw')<=0;box.append(draw);
   h('주방 특가');
   const ds=deals(false),row=document.createElement('div');row.className='adDeals';
@@ -225,7 +225,7 @@
   d.innerHTML='<b>냠냠 주방이 일했어요!</b><p class="adIdleTime"></p><ul></ul><div></div>';
   d.querySelector('.adIdleTime').textContent=(hh?hh+'시간 ':'')+mm+'분 동안'+(r.h>=CFG.idle.maxH?' (최대 8시간)':'');
   const ul=d.querySelector('ul');
-  for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.dataset.k=n;const ic={'골드':'art/ui/icon-coin.webp','재료 바구니':'art/ui2/ic_bag.webp','뽑기권':'art/ui/icon-ticket.webp','카드 조각':'art/ui2/ic_star.webp'}[n];li.innerHTML=(ic?'<img src="'+ic+'" alt="">':'')+'<span></span><b></b>';li.querySelector('span').textContent=n;li.querySelector('b').textContent='+'+v.toLocaleString('ko-KR');ul.append(li)}
+  for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.dataset.k=n;const ic={'골드':'art/ui/icon-coin.webp','재료 바구니':'art/ui2/ic_bag.webp','뽑기권':'art/ui/icon-ticket.webp','카드 조각':'art/ui2/ic_star.webp'}[n];li.innerHTML=(ic?'<img src="'+ic+'" alt="">':'')+'<span></span><b></b>';li.querySelector('span').textContent=n;li.querySelector('b').textContent='+'+v.toLocaleString('ko-KR')+(n==='뽑기권'?'장':'');ul.append(li)}
   const claim=k=>{const cur=idleState();cur.last=Date.now();write('idle',cur);grantIdle(r,k);d.close()};
   const take=document.createElement('button');take.type='button';take.id='adIdleTake';take.textContent='받기';take.onclick=()=>claim(1);
   const dbl=button('adIdleDouble','2배 받기',async()=>{take.disabled=dbl.disabled=true;

@@ -99,7 +99,7 @@
   for (const b of document.querySelectorAll('#startSheet .startBack')) if (b.type === 'submit') b.classList.add('stdHidden');
 
   // 개발용 문구 숨김
-  const devText = /새 카드 수집 기록 저장 준비|웹 테스트 · 실제 결제 없음|계정 기능은 준비 중|출시 예정 상품 · 무료 체험 소장권은 별도 표시합니다|실제 결제·계정 연동 없음|장보기 토큰 지급 없음/;
+  const devText = /새 카드 수집 기록 저장 준비|웹 테스트 · 실제 결제 없음|계정 기능은 준비 중|출시 예정 상품 · 무료 체험 소장권은 별도 표시합니다|실제 결제·계정 연동 없음|뽑기권 지급 없음/;
   const scrub = root => { for (const n of root.querySelectorAll('p,small,span,[data-collection-save-status]')) if (!n.children.length && devText.test(n.textContent)) n.classList.add('stdHidden'); };
   scrub(document);
   new MutationObserver(records => {

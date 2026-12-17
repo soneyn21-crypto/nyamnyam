@@ -242,7 +242,8 @@ body[data-turn="fight"] .pairSpark{display:none}
   const disabled=phase==='fight'||!s.cooks;
   if(btn.hidden!==disabled)btn.hidden=disabled;
   if(btn.disabled!==disabled)btn.disabled=disabled;
-  label(btn,phase==='fight'?'전투 중…':'전투 시작');
+  if(!btn.firstElementChild)btn.replaceChildren(document.createElement("span"));
+  label(btn.firstElementChild,phase==='fight'?'전투 중…':'전투 시작');
 
   globalThis.boardFormation?.update(s);
   if(bar.hidden)bar.hidden=false;

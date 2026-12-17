@@ -331,12 +331,12 @@
    if(r.t||r.m){st.rev++;collectionLab.setTrialGrowth?.(st.trialGrowth)}
   }catch{}
   if(MISSIONS.includes(r)||WEEKLY.includes(r)||r===ALL_CLEAR||r.t||r.m){
-   const parts=[r.t&&'토큰 '+r.t,r.m&&'마일리지 '+r.m,r.xp&&'경험치 '+r.xp].filter(Boolean);
+   const parts=[r.t&&'뽑기권 '+r.t+'장',r.m&&'마일리지 '+r.m,r.xp&&'경험치 '+r.xp].filter(Boolean);
    if(!quiet&&parts.length)queueMission(parts);
   }
   if(r.xp)try{const g=heroGrowth;g.st.xp=Math.min(540,g.st.xp+r.xp);if(typeof saveHeroProgress==='function')saveHeroProgress()}catch{}
  }
- const rewardText=r=>r.label||[r.t&&'토큰 '+r.t,r.m&&'마일리지 '+r.m,r.xp&&'영웅 경험치 '+r.xp].filter(Boolean).join(' + ');
+ const rewardText=r=>r.label||[r.t&&'뽑기권 '+r.t+'장',r.m&&'마일리지 '+r.m,r.xp&&'영웅 경험치 '+r.xp].filter(Boolean).join(' + ');
  function bump(id,n=1){roll();const m=MISSIONS.find(x=>x.id===id);if(!m)return;const before=done(m);S.prog[id]=Math.min(m.need,(S.prog[id]||0)+n);save();if(!before&&done(m))toast('미션 완료! '+m.name)}
  function toast(text){const t=document.createElement('div');t.className='stdToast';t.setAttribute('role','status');t.textContent=text;
   // Settlement already has a reward panel. Keep mission notifications in its flow.
@@ -532,7 +532,7 @@
    b.disabled=true;
    const labels=list=>list.map(([name,r])=>name+' · '+rewardText(r));
    const totals=['t','m'].map(k=>jobs.reduce((v,j)=>v+(j[1][k]||0),0));
-   const parts=[totals[0]&&'토큰 '+totals[0],totals[1]&&'마일리지 '+totals[1]].filter(Boolean);
+   const parts=[totals[0]&&'뽑기권 '+totals[0]+'장',totals[1]&&'마일리지 '+totals[1]].filter(Boolean);
    const stamp=S.day+' '+S.week;
    try{
     if(!await window.batchConfirm(group==='album'?'도감 보상':'보상 '+jobs.length+'개',parts.join(' · '),labels(jobs)))return;
@@ -571,7 +571,7 @@
    const allDone=MISSIONS.every(m=>S.got.includes(m.id));
    const bonus=document.createElement('div');bonus.className='msRow msBonus';bonus.dataset.state=S.allGot?'got':allDone?'ready':'doing';
    const claimed=MISSIONS.filter(m=>S.got.includes(m.id)).length;
-   bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>토큰 50 + 마일리지 20</small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(claimed/MISSIONS.length*100)+'%"></i></span><em class="msCount">'+claimed+'/'+MISSIONS.length+'</em></span></div><button type="button"></button>';
+   bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>뽑기권 50장 + 마일리지 20</small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(claimed/MISSIONS.length*100)+'%"></i></span><em class="msCount">'+claimed+'/'+MISSIONS.length+'</em></span></div><button type="button"></button>';
    bonus.prepend(rewardIcons(ALL_CLEAR));const bb=bonus.querySelector('button');bb.textContent=S.allGot?'완료':allDone?'받기':'진행 중';bb.disabled=S.allGot||!allDone;
    bb.onclick=()=>{if(S.allGot||!MISSIONS.every(m=>S.got.includes(m.id)))return;grant(ALL_CLEAR);S.allGot=true;save();wbump('w_daily');toast('보너스 받았어요!');d.close()};
    missionAll('daily',d,list);
