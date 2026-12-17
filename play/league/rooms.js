@@ -1,4 +1,5 @@
-import {findDuel} from './public.js?v=arena1'
+import {compete} from './cloud.js?v=season1'
+import {findDuel} from './public.js?v=season1'
 // Private, unranked play for static hosting. Paho MQTT 1.1.0 (EDL 1.0).
 // The broker sees ephemeral topics and ciphertext. No user ID or save data.
 let library
@@ -74,11 +75,49 @@ export function rooms({root,btn,row,card,close,render}){
   dispose()
   $('header').innerHTML='<b>셰프 리그 · 온라인</b>'+btn('close','','닫기')
   $('main').innerHTML=card(btn('find','','<img src="art/kitchen/battle.webp" alt=""> 공개 대전 찾기'),'60초 일반전 · 초대 없이 자동 매칭 · 랭킹 제외')+
-   card('<b>친구와 플레이</b>한 명이 방을 만들고 상대에게 코드를 보내세요.',
+   row(btn('board','','<img src="art/kitchen/trophy.webp" alt=""> 시즌 · 길드전'),btn('boss','','<img src="art/boss-369.webp" alt=""> 월드 보스'),btn('account','','계정'))+
+   card('<b>친구와 플레이</b>',
    row(btn('host','duel','<img src="art/kitchen/battle.webp" alt=""> 친선전 만들기'),btn('host','coop','<img src="art/kitchen/friends.webp" alt=""> 협동전 만들기')))+
    row('<input placeholder="받은 방 코드" aria-label="방 코드" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="40">',btn('join','','입장'))+
    '<small>방장이 판정하는 비공식 경기 · 랭킹과 보상에 반영되지 않아요.<br>방 생성·입장 시 EMQX 공개 테스트 중계망에 암호화된 경기 데이터만 전송해요.</small>'
-  $('footer').textContent=msg||'코드는 함께할 상대에게만 알려주세요.'
+  $('footer').textContent=msg||'친구에게 방 코드를 보내거나 받은 코드를 입력하세요.'
+ }
+ const clans=['','불꽃','파도','숲']
+ async function season(op,x){
+  if(!window.chefCloud?.user){$('footer').textContent='시즌과 월드 보스는 계정 로그인 후 참여할 수 있어요.';return}
+  if(op==='clan'&&!confirm(clans[x]+' 길드에 시즌 종료까지 소속됩니다. 가입할까요?'))return
+  dispose()
+  const r=room={}
+  const boss=op==='boss'||op==='hit'
+  $('header').innerHTML='<b>'+(boss?'월드 보스':'균등 랭킹전 · 시즌')+'</b>'+btn('cancel','','돌아가기')
+  async function refresh(cmd){
+   if(room!==r||r.busy)return
+   r.busy=true
+   try{
+    const d=await compete(cmd,null,Number(x)||null)
+    if(room!==r)return
+    if(boss){
+     const names=['','불','물','풀']
+     $('main').innerHTML=card('<b>월드 보스 '+(1+Math.floor(d.total/30000))+'단계 · 남은 체력 '+(30000-d.total%30000)+'</b>',
+      '<progress max="30000" value="'+(30000-d.total%30000)+'"></progress>',
+      '내 누적 피해 '+d.mine+' · 약점 '+names[d.weak],
+      row(...[1,2,3].map(i=>btn('hit',i,names[i]+' 공격'+(d.weak===i?' ×3':''),d.wait>0))))
+     $('footer').textContent='모두 함께 공격 · 약점은 6초마다 변경 · '+(d.wait?d.wait+'초 후 공격 가능':'공격 준비 완료')
+    }else{
+     const badge=d.previous>=100?'왕실 총주방장':d.previous>=30?'황금 셰프':d.previous>=5?'별빛 셰프':''
+     const leaders=(d.leaders||[]).map((l,i)=>'<div>'+(i+1)+'위　셰프 #'+l.number+'　'+l.points+'점</div>').join('')
+     $('main').innerHTML=card('<b>'+(badge?'★ '+badge+' · ':'')+'셰프 #'+d.number+' · '+d.points+'점 · '+d.games+'전 · 명예 '+d.honor+'</b>',
+      btn('rank','','<img src="art/kitchen/battle.webp" alt=""> 랭킹 대전 찾기'),'승리 +20 · 패배 −20 · 동일 능력치')+
+      card('<b>길드전 · '+(clans[d.clan]||'시즌 길드 선택')+'</b>',row(...[1,2,3].map(i=>btn('clan',i,clans[i]+' '+(d.clans?.[i]||0),!!d.clan))),
+      '10초 이상 랭킹전에서 승리 5 · 무승부 2 · 패배 1 명예')+
+      card('<b>시즌 순위</b>',leaders||'첫 경기를 시작해 보세요.')+card('<b>다음 시즌 칭호</b>','명예 5 별빛 셰프 · 30 황금 셰프 · 100 왕실 총주방장')
+     $('footer').textContent='28일 시즌 · 이전 시즌 명예 '+(d.previous||0)+' · 길드별 명예 합산'
+    }
+   }catch(e){if(room===r)menu(e.message)}
+   finally{r.busy=false}
+  }
+  await refresh(op)
+  if(room===r)r.loop=setInterval(()=>refresh(boss?'boss':'board'),boss?1200:12000)
  }
  async function connect(mode){
   const host=modes.includes(mode)
@@ -183,7 +222,9 @@ export function rooms({root,btn,row,card,close,render}){
   if(!b||b.disabled)return
   const {op,x}=b.dataset
   if(op==='close'||op==='leave')return exit()
-  if(op==='find'){room=findDuel({root,btn,card,render,menu});return}
+  if(op==='account'){dispose();close();window.chefCloud.open();return}
+  if(['clan','board','boss','hit'].includes(op))return season(op,x)
+  if(op==='find'||op==='rank'){dispose();room=findDuel({root,btn,card,render,menu,ranked:op==='rank'});return}
   if(op==='cancel')return menu()
   if(op==='play')return room?.move(x)
   if(op==='copy'){

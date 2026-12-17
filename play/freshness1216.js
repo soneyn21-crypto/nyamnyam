@@ -5,7 +5,7 @@
  async function check(){
   if(busy||document.hidden)return;const d=document.body?.dataset||{};if((d.turn==='prep'||d.turn==='fight')&&!d.lobby)return;busy=true;
   try{
-   const t=await (await fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'})).text();
+   const t=await (await fetch(new URL('index.html',document.baseURI).href+'?fresh='+Date.now(),{cache:'no-store'})).text();
    const m=t.match(/id="liveBuildMarker"[^>]*>([^<]*)</);
    const k='nyamnyam.play.freshReload';
    if(m&&mine()&&m[1].trim()!==mine()){

@@ -123,6 +123,7 @@
 
  // ── 편성: 10칸 3/3/3/1 · 코스트 · 영웅 · 덱 추천 · 사거리 커버율 ───
  let pickSlot=0;
+ let previousPower;
  function viewForm(){
   const st=S.state,sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d);
   const top=h('div','sysFormTop');
@@ -130,12 +131,23 @@
   const rec=h('button','sysBtn primary','덱 추천');rec.type='button';rec.dataset.sys='recommend';
   rec.onclick=()=>{const r=S.recommend();toast('기믹 대응 · '+r.gimmicks.join('·'));open('form')};
   top.append(rec);body.append(top);
+  const current=S.power(),gain=current-previousPower;
+  previousPower=current;
+  if(gain>0){
+   const value=top.querySelector('.sysBigPow b');
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)value.animate([{color:'#ffda60',textShadow:'0 0 8px #e87800'},{color:getComputedStyle(value).color}],{duration:850});
+   toast('전투력 +'+S.formatPower(gain));
+  }
   // 영웅(필수)
   const heroes=h('div','sysHeroes');
   if(!st.form.hero){const hs=S.heroes();if(hs[0])S.setHero(hs[0].id)}
   const heroOk=S.unlocked('hero');
   for(const hr of S.heroes()){const b=h('button','sysHeroChip',esc(hr.name)+'<small>'+esc(D.elementKo[hr.element]||'')+'</small>');b.type='button';
    b.classList.toggle('on',st.form.hero===hr.id);b.disabled=!heroOk&&st.form.hero!==hr.id;b.onclick=()=>{S.setHero(hr.id);open('form')};heroes.append(b)}
+  if(heroOk){
+   const c=S.synergy();
+   body.append(h('p','sysHint',(c.bonus?c.label+' · 전투력 +'+c.bonus+'%':'조합 보너스')+' · '+(c.secret?'보스 피해 +8%':'다음 조건 · '+c.hint)));
+  }
   body.append(h('p','sysHint',heroOk?'영웅 1명 필수 · 같은 속성 요리몬 1명당 +1%':'영웅은 '+S.lockText('hero').replace(' 시 열림','')+' 뒤 바꿀 수 있어요'),heroes);
   // 10칸
   const grid=h('div','sysSlots');const names={low:'하급 ★1~3',mid:'중급 ★4~5',high:'상급 ★6~7',top:'최상위 ★8'};

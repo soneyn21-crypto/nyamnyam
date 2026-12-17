@@ -37,7 +37,9 @@ with sync_playwright() as pw:
       for(const e of s.enemies){
         const bg=mobNodes.get(e).sprite.style.backgroundImage;
         if(e.type==="fast"&&mobNodes.get(e).layers?.every(img=>img.src.includes("/enemy-fast-")))continue;
-        if(!bg.includes(stdPower.asset(mobVariant(e))))throw Error('DOM '+e.type+' '+bg);
+        const walk=mobWalkName(mobVariant(e));
+        const src=walk?'art/mob/walk/'+walk+'.webp':stdPower.asset(mobVariant(e));
+        if(!bg.includes(src))throw Error('DOM '+e.type+' '+bg);
       }
       const group=s.enemies.slice();
       for(let j=0;j<40;j++)spawn(s,'normal');
@@ -46,6 +48,19 @@ with sync_playwright() as pw:
         const slot=crowdPool.find(n=>n.enemy===e);
         if(!slot?.img.src.endsWith(stdPower.asset(mobVariant(e))))throw Error('crowd '+e.type);
       }
+      const first=group[0];
+      const slot=crowdPool.find(n=>n.enemy===first);
+      const walk=mobWalkName(mobVariant(first));
+      if(walk&&(!slot.walk||slot.walk.length!==4||!slot.walk.every((im,i)=>im.src.endsWith('/walk/'+walk+'-'+i+'.webp'))))throw Error('walking frame mismatch');
+      // No sideways jump at a bend and no reverse step after a pause.
+      slot.lane=.044;slot.from=.249;slot.to=.251;slot.fraction=0;
+      paintEnemyMotion(s,.49);
+      const [x,y]=slot.point;
+      paintEnemyMotion(s,.51);
+      if(Math.hypot(x-slot.point[0],y-slot.point[1])>1)throw Error('corner discontinuity');
+      const after=slot.point.slice();
+      paintEnemyMotion(s,0);
+      if(after.some((v,i)=>v!==slot.point[i]))throw Error('pause rewind');
       return out;
     }""")
     b.close()

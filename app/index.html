@@ -12,6 +12,26 @@
   // Keep the TWA's top-level URL, query parameters, manifest and SW within app/.
   const app = new URL('./', location.href);
   const play = new URL('../play/', app);
+  // Keep both orientations under the same app URL and isolated save namespace.
+  if(self===top && innerHeight>innerWidth){
+    const frame=document.createElement('iframe');
+    frame.title='냠냠디펜스';
+    frame.allow='fullscreen; autoplay';
+    frame.style.cssText='position:fixed;inset:0;border:0;transform-origin:0 0';
+    const fit=()=>{
+      const tall=innerHeight>innerWidth;
+      frame.style.width=Math.max(innerWidth,innerHeight)+'px';
+      frame.style.height=Math.min(innerWidth,innerHeight)+'px';
+      frame.style.transform=tall?'translateX('+innerWidth+'px) rotate(90deg)':'none';
+    };
+    fit();
+    addEventListener('resize',fit);
+    const child=new URL(location.href);
+    child.searchParams.set('appFrame','1');
+    frame.src=child.href;
+    document.body.replaceChildren(frame);
+    return;
+  }
   const registration = navigator.serviceWorker?.register(new URL('sw.js',app).href,
     {scope:app.pathname,updateViaCache:'none'});
   registration?.catch(()=>{});

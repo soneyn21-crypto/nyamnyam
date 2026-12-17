@@ -92,7 +92,7 @@
   if(!ro&&typeof ResizeObserver==='function'){ro=new ResizeObserver(([en])=>{fw=en.contentRect.width;fh=en.contentRect.height});ro.observe(f);fw=f.clientWidth;fh=f.clientHeight}
   const w=fw,h=fh;if(!w||!h)return null;
   const dpr=Math.min(2,devicePixelRatio||1);
-  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
   return [w,h];
  }
  function paint(now){
@@ -100,17 +100,18 @@
   const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
   let any=false;
   if(sheet.complete&&sheet.naturalWidth)for(const p of parts){
-   if(!p.on)continue;const k=(now-p.t)/360;if(k>=1){p.on=false;continue}
+   if(!p.on)continue;const k=Math.max(0,(now-p.t)/360);if(k>=1){p.on=false;continue}
    any=true;const f=Math.min(7,Math.floor(k*8)),sz=p.s*(26+k*10);
    ctx.globalAlpha=1-k*.5;ctx.drawImage(sheet,f*128,0,128,128,p.x-sz/2,p.y-sz/2-k*14,sz,sz);
   }
   ctx.globalAlpha=1;
   if(any)raf=requestAnimationFrame(paint);
  }
+ const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
  function pops(s,dead){
-  if(!H.enabled||s!==player||!playing||document.hidden)return;
+  if(!H.enabled||s!==player||!playing||document.hidden||!dead.length)return;
   const now=performance.now();
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(reducedMotion.matches)return;
   const low=globalThis.stdCombatPerf?.low||globalThis.stdPower?.low;
   const dims=layer();if(!dims)return;
   let budget=low?2:6;
@@ -123,7 +124,7 @@
    if(x<-20||y<-20||x>dims[0]+20||y>dims[1]+20){p.on=false;continue}   // 화면 밖 생략
    Object.assign(p,{on:true,x,y,t:now,s:e.horde===2?.8:1});
   }
-  if(!raf)raf=requestAnimationFrame(paint);
+  if(!raf&&parts.some(p=>p.on))raf=requestAnimationFrame(paint);
  }
  const hook=()=>{
   const hf=globalThis.stdHitFeel;if(!hf||hf._horde)return;

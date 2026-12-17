@@ -71,7 +71,18 @@ def run(browser, on):
     page.wait_for_timeout(2500)
     if PROFILE:
         cdp.send('Profiler.enable'); cdp.send('Profiler.start')
+    if PROFILE:
+        cdp.send('Performance.enable')
+        def metrics():
+            return {m['name']:m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
+        before = metrics()
     row = page.evaluate(sample, SECS)
+    if PROFILE:
+        # JS samples alone hide browser style/layout work in "(program)".
+        after = metrics()
+        duration = after['Timestamp'] - before['Timestamp']
+        print('renderer ms/sec', {k:round((after[k]-before[k])*1000/duration,1)
+              for k in ('RecalcStyleDuration','LayoutDuration','ScriptDuration','TaskDuration')}, flush=True)
     if CROWD:
         print(row, page.evaluate('[speed,player.time,stdPower.low]'),flush=True)
         assert row['alive']==CROWD and row['status']=='live' and page.evaluate('speed')==SPEED and not errors

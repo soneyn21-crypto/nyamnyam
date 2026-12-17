@@ -34,9 +34,12 @@ rep={}
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=shutil.which('chromium'))
     for W,H in SIZES:
-        ctx=b.new_context(viewport=dict(width=W,height=H),has_touch=True);pg=ctx.new_page()
+        ctx=b.new_context(viewport=dict(width=W,height=H),has_touch=True);pg=ctx.new_page();pg.set_default_timeout(3500)
         pg.add_init_script("localStorage.setItem('nyamnyam.play.tutorial.v1','done');localStorage.setItem('nyamnyam.play.sys.v1',JSON.stringify({legacy:true}))")
         pg.goto(URL);pg.wait_for_selector('#boot',state='detached',timeout=45000);pg.wait_for_timeout(500)
+        if H>W:
+            pg=pg.wait_for_selector('iframe').content_frame()
+            pg.wait_for_selector('#guest',timeout=20000)
         for name,fn in m.SCREENS:
             key=f'{W}x{H} {name}'
             try:

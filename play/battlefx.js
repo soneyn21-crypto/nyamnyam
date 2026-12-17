@@ -111,7 +111,8 @@
  document.head.append(st);
  let layer=null,shotRoot=null,W=1,H=1,live=0;const stat={shots:0,skills:{}};
  const last=new WeakMap(),armed=new WeakMap(),skillAt=new WeakMap(),tagAt=new WeakMap();
- const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const motionQuery=matchMedia('(prefers-reduced-motion:reduce)');
+ const reduce=()=>motionQuery.matches;
  const ok=s=>!(globalThis.stdTurn?.on()&&stdTurn.phase==='prep')&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
  // Avoid a forced layout between each impact and the next projectile.
  let observed;
@@ -263,23 +264,24 @@
   const p=globalThis.enemyPaintPoint?.(e);
   if(p)anchors.add(el.anchor={el,e,dx:x-p[0],dy:y+dy-p[1]});
  }
- function paint(){
+ function paint(now=performance.now()){
   for(const a of anchors){
    if(!a.el.isConnected){anchors.delete(a);continue}
    const p=globalThis.enemyPaintPoint?.(a.e);
    if(p)a.el.style.translate=(p[0]+a.dx)+'px '+(p[1]+a.dy)+'px';
   }
-  for(const f of flights.values())moveShot(f);
+  for(const f of flights.values())moveShot(f,now);
  }
- function moveShot(f){
+ function moveShot(f,now=performance.now()){
   const {el,i,u,e,sx,sy,start,ms}=f;
   if(player.board[i]!==u||!inUnitRange(i,u,e)||!el.isConnected){retire(f);return}
   const [x,y]=globalThis.enemyPaintPoint?.(e)||f.end;
-  const t=Math.min(1,Math.max(0,(performance.now()-start)/ms));
+  const t=Math.min(1,Math.max(0,(now-start)/ms));
   const dx=x-sx,dy=y-sy,angle=Math.atan2(dy-4*f.arc*(1-2*t),dx);
   const px=sx+dx*t,py=sy+dy*t-4*f.arc*t*(1-t);
   el.style.opacity=Math.min(1,t*7);
   el.style.transform='translate('+px+'px,'+py+'px) rotate('+angle+'rad)';
+  if(!f.trail.length){if(t===1)retire(f,true);return}
   const cos=Math.cos(angle),sin=Math.sin(angle);
   for(let j=0;j<f.trail.length;j++){
    const tail=f.trail[j],q=(j+1)/(f.trail.length+1),at=t-q*(f.beam?.94:.52);
@@ -778,6 +780,13 @@
   const k=Math.min(n-1,Math.floor(clamp(t)*n));
   // The given dimensions are a bounding box. Preserve each cell's aspect.
   const scale=Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale;
+  if(!rot&&!glow&&!grid){
+   const previous=ctx.globalAlpha;
+   ctx.globalAlpha=clamp(alpha);
+   ctx.drawImage(image,k%columns*sw,Math.floor(k/columns)*sh,sw,sh,x-dw/2,y-dh/2,dw,dh);
+   ctx.globalAlpha=previous;
+   return;
+  }
   ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=clamp(alpha);
   if(glow||grid)ctx.globalCompositeOperation='screen';
   ctx.drawImage(image,k%columns*sw,Math.floor(k/columns)*sh,sw,sh,-dw/2,-dh/2,dw,dh);

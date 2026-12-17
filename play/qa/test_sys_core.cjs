@@ -45,3 +45,20 @@ assert(S.units.filter(u=>u.kind==='four').every(u=>!S.livePool(8).includes(u)));
 // 11) 저장 키 하나
 assert.deepEqual(Object.keys(mem),['nyamnyam.play.sys.v1']);
 console.log('test_sys_core: ok · power',S.power(),'· pulls',S.state.gacha.pulls);
+// Adventure gear bonuses are derived, never persisted or counted twice.
+{
+ const hr=S.heroes().find(h=>S.units.filter(u=>u.element===h.element).length>=2);
+ const team=S.units.filter(u=>u.element===hr.element).slice(0,2);
+ for(const u of S.units)if(team.length<4&&!team.some(a=>a.element===u.element))team.push(u);
+ const ids=team.map(u=>u.id);
+ ids.forEach(id=>S.state.cards[id]={N:1});
+ const gear={};
+ g.growthFor=()=>({st:{equipped:gear}});
+ const before=S.power(ids,hr.id);
+ gear.weapon='wood';
+ assert.equal(S.synergy(ids,hr.id).bonus,4);
+ gear.head='hat';
+ assert(S.synergy(ids,hr.id).secret);
+ assert(Math.abs(S.power(ids,hr.id)-before*1.10)<2);
+ assert(!S.synergy([ids[0],ids[0],...ids.slice(2)],hr.id).secret);
+}

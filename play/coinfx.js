@@ -25,23 +25,42 @@
   const p=globalThis.enemyPaintPoint?.(e),[x,y]=pos(e.d);
   origins.push({s,x:p?.[0]&&laneWidth?p[0]/laneWidth:x/100,y:p?.[1]&&laneHeight?p[1]/laneHeight:y/100});
  }
+ // HUD and lane are stationary during a wave. Avoid synchronous layout
+ // in each kill burst, including reads after appending individual coins.
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ let geometry,observedHud,observedLane;
+ const invalidate=()=>{geometry=null};
+ addEventListener('resize',invalidate);
+ addEventListener('scroll',invalidate,true);
+ const sizeObserver=new ResizeObserver(invalidate);
  function burst(delta){
   const hud=document.getElementById('coins');if(!hud)return;
   const measure=globalThis.nyamFrameRect||((el)=>el.getBoundingClientRect());
-  const r=measure(hud);if(!r.width)return;
-  const tx=r.left+r.width/2,ty=r.top+r.height/2,field=measure(document.getElementById('enemies'));
+  const lane=document.getElementById('enemies'),now=performance.now();
+  if(!lane)return;
+  if(!geometry||geometry.hud!==hud||geometry.lane!==lane||now-geometry.time>1000){
+   const r=measure(hud),field=measure(lane);
+   if(!r.width||!field.width)return;
+   if(hud!==observedHud||lane!==observedLane){
+    sizeObserver.disconnect();sizeObserver.observe(hud);sizeObserver.observe(lane);
+    observedHud=hud;observedLane=lane;
+   }
+   geometry={hud,lane,time:now,r,field,height:innerHeight};
+  }
+  const {r,field,height}=geometry;
+  const tx=r.left+r.width/2,ty=r.top+r.height/2;
   const n=origins.length||Math.min(6,Math.ceil(Math.log2(delta+1)));
   // Batch the payout under load. Keep the actual first drop position
   // and the full amount, but animate only one representative per group.
   const dense=globalThis.stdCombatPerf?.low||owner?.enemies.length>=180;
   let launched=0;
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const slot of pool){
+  if(!reduced.matches)for(const slot of pool){
    if(launched>=(dense?1:n))break;
    if(slot.busy)continue;
    const i=launched++,p=origins[i],sx=field.left+field.width*(p?.x??.5),sy=field.top+field.height*(p?.y??.45);
    const c=slot.el,bend=(Math.random()-.5)*74;
    slot.busy=true;document.body.append(c);
-   const dropX=sx+bend*.46,dropY=Math.min(innerHeight-14,sy+12);
+   const dropX=sx+bend*.46,dropY=Math.min(height-14,sy+12);
    const point=(x,y,k)=>'translate('+x+'px,'+y+'px) scale('+k+')';
    const frames=[{offset:0,transform:point(sx,sy,.42)},
     {offset:.16,transform:point(sx+bend*.24,sy-29,1.04),easing:'ease-in'},
@@ -74,7 +93,7 @@
  function tick(){
   let s=null;try{s=player}catch{}
   if(s&&s!==owner){
-   owner=s;last=s.coins;acc=accT=origins.length=0;
+   geometry=null;owner=s;last=s.coins;acc=accT=origins.length=0;
    for(const slot of pool)if(slot.busy)slot.run?.cancel();
   }
   else if(s&&typeof s.coins==='number'&&last!=null&&s.status==='live'){

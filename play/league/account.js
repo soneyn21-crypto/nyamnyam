@@ -1,18 +1,10 @@
 (()=>{
- if(location.hostname.endsWith('.github.io')){
-  const b=document.createElement('button')
-  b.id='chefAccount'
-  b.textContent='계정 안내'
-  const open=()=>alert('현재 기기에 자동 저장됩니다. 온라인 일반전과 친구 대전은 게스트로 이용할 수 있어요. 계정 가입과 기기 간 저장은 서버 연결 후 지원됩니다.')
-  b.onclick=open
-  document.getElementById('guest').after(b)
-  window.chefCloud={user:'',open,save:async()=>{}}
-  return
- }
+ const cloud=location.hostname.endsWith('.github.io')
  const keys=['nyam.recipe.solo.progress.v1',...['collection','heroes','tutorial','foil','stageUnlock','nick','sys','firstGuide'].map(x=>'nyamnyam.play.'+x+'.v1')]
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
+  if(cloud)return (await import('./cloud.js?v=season1')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()
@@ -34,7 +26,7 @@
  }
  const button=document.createElement('button')
  button.id='chefAccount'
- button.textContent=user?user+' · 계정':'계정 로그인 / 가입'
+ button.textContent=user?(cloud?'내':user+' ·')+' 계정':'계정 로그인 / 가입'
  const guest=document.getElementById('guest')
  guest.after(button)
  if(user)guest.textContent='이어하기'
@@ -43,6 +35,7 @@
  dialog.innerHTML='<form><h2>셰프 계정</h2><p></p><input aria-label="아이디" placeholder="아이디 · 영문과 숫자 4~24자" autocomplete="username" required maxlength="24"><input type="password" aria-label="비밀번호" autocomplete="current-password" placeholder="비밀번호 · 10자 이상" required minlength="10" maxlength="128"><div></div><small id="cloudNote" role="status"></small></form>'
  document.body.append(dialog)
  const form=dialog.querySelector('form'),[id,pw]=form.querySelectorAll('input')
+ if(cloud){id.type='email';id.maxLength=254;id.placeholder='이메일 주소';id.setAttribute('aria-label','이메일 주소')}
  function open(){
   form.querySelector('p').textContent=user?user+' · 모험 진행, 편성, 영웅 자동 저장':'가입하면 이 기기의 게스트 기록을 이어받습니다.'
   form.querySelector('div').innerHTML=(user?'<button value="logout">로그아웃</button><button value="login">다시 로그인</button>':'<button value="login">로그인</button><button value="join">회원가입</button>')+'<button type="button">닫기</button>'
@@ -65,7 +58,8 @@
    await save()
    if(op==='logout'&&last!==JSON.stringify(snapshot())&&!confirm('저장되지 않은 기록이 있어요. 로그아웃할까요?'))return
    const data=snapshot()
-   const d=await request({op,name:id.value.trim(),password:pw.value,key:localStorage.getItem('fdp-league-key'),snapshot:op==='join'?data:{}})
+   if(cloud&&op==='login'&&!user&&!confirm('기존 계정에는 서버 기록을 불러옵니다. 이 기기의 게스트 기록은 로그아웃하면 복원됩니다.'))return
+   const d=await request({op,name:id.value.trim(),password:pw.value,key:localStorage.getItem('fdp-league-key'),snapshot:cloud||op==='join'?data:{}})
    stopped=true
    if(op==='logout'){
     restore(JSON.parse(localStorage.getItem('fdp-guest-backup')||'{}'))

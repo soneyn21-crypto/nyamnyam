@@ -172,7 +172,7 @@ function paintEnemyMotion(s,fraction){
    n.el.style.opacity=String(entry);
    n.el.style.scale=String((e.lane==null||e.type==='boss'?1:e.type==='armor'?.84:.66)*(.55+.45*entry));
   }
-  const lateral=entry*(e.lane||0)*Math.min(laneHeight,laneWidth*.75); // 12-16 세로 화면: 짧은 변 기준(길 밖으로 퍼지지 않게)
+  const lateral=entry*(e.lane||0)*Math.min(laneHeight,laneWidth*.75)*crowdBend(d*4-Math.floor(d*4)); // 12-16 세로 화면: 짧은 변 기준(길 밖으로 퍼지지 않게)
   n.screenX=x*laneWidth/100+(dir%2?lateral:0);
   n.screenY=y*laneHeight/100+(dir%2?0:lateral);
   // Separate close neighbours visually within the same stretch of road.
@@ -221,7 +221,7 @@ function paintEnemyMotion(s,fraction){
   }
   gaitFrame(n,art,reduced);
  }
- globalThis.stdBattleFx?.paint?.();
+ globalThis.stdBattleFx?.paint?.(now);
  if(typeof damageLabels!=='undefined')for(const entry of damageLabels.values()){
   const p=enemyPoints.get(entry.enemy);
   if(p)entry.el.style.translate=p[0]+'px '+(p[1]-entry.offset)+'px';
@@ -229,10 +229,17 @@ function paintEnemyMotion(s,fraction){
 }
 
 // Dense waves share one canvas. Bosses retain the full DOM animation and hit cues.
+// Blend the lane offset through each bend instead of teleporting sideways.
+// Preserve world-space attack ranges and the fixed simulation clock.
+function crowdBend(progress){
+ const t=Math.min(1,Math.min(progress,1-progress)*16);
+ return t*t*(3-2*t);
+}
 const crowdLayer=document.createElement('canvas'),crowdArt=new Map(),crowdPool=[];
 crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;contain:strict;will-change:transform';
 const crowdContext=crowdLayer.getContext('2d',{desynchronized:true});
 const thumbnails=new WeakMap();
+const canSnapshot=typeof OffscreenCanvas!=='undefined'&&!!OffscreenCanvas.prototype.transferToImageBitmap;
 // Cache the final raster size for each source. Rebuild lazily after resizing.
 function crowdTile(img,side){
  if(!thumbnails.has(img)){
@@ -255,10 +262,12 @@ function crowdTile(img,side){
  let scaled=pair[side===Math.round(Math.min(laneHeight,laneWidth*.75)*.057)?2:3];
  if(!scaled||scaled[0].width!==side){
   scaled=pair.slice(0,2).map(src=>{
-   const tile=document.createElement('canvas');
-   tile.width=tile.height=side;
+   // Frequently redrawn source canvases incur dependency tracking in Chromium.
+   // Immutable snapshots let the compositor reuse a texture across all actors.
+   const tile=canSnapshot?new OffscreenCanvas(side,side):document.createElement('canvas');
+   if(!canSnapshot)tile.width=tile.height=side;
    tile.getContext('2d').drawImage(src,0,0,side,side);
-   return tile;
+   return canSnapshot?tile.transferToImageBitmap():tile;
   });
   pair[side===Math.round(Math.min(laneHeight,laneWidth*.75)*.057)?2:3]=scaled;
  }
@@ -280,7 +289,7 @@ function batchEnemies(list){
  }
  const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(crowdSize?16:24):(crowdSize?32:48));
  if(!dense){
-  for(let i=0;i<crowdSize;i++)crowdPool[i].enemy=crowdPool[i].img=null;
+  for(let i=0;i<crowdSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
   if(crowdSize){
    crowdContext.clearRect(0,0,crowdLayer.width,crowdLayer.height);
    for(const n of crowdNumbers)n.until=0;
@@ -329,14 +338,14 @@ function batchEnemies(list){
    slot.flash=impactPrefs.flash&&!stillEnemies?.matches;
   }
   if(slot.time!==player.time){
-   slot.from=enemyPrevious.get(e)??slot.to;slot.to=e.d;slot.time=player.time;
+   slot.from=enemyPrevious.get(e)??slot.to;slot.to=e.d;slot.time=player.time;slot.fraction=0;
   }
   slot.point.barUntil=slot.until;slot.hp=slot.point.lastHP=e.hp/e.max;
   // Movement and hit state change every tick. Sprite identity changes only
   // on slot reassignment, transformation, or an art invalidation.
   if(reuse)continue;
   slot.elite=e.elite;
-  slot.lane=((e.uid>>>0)%3-1)*.044;
+  slot.lane=e.lane??(((e.uid>>>0)%3-1)*.044);
   slot.gait=gaitTable[id]?.[0]||'beast';
   slot.version=artVersion;slot.type=id;
   slot.img=img;slot.child=id==='child';slot.fast=id==='fast';
@@ -348,7 +357,7 @@ function batchEnemies(list){
   }
   slot.walk=frames||null;
  }
- for(let i=crowdSize;i<previousSize;i++)crowdPool[i].enemy=crowdPool[i].img=null;
+ for(let i=crowdSize;i<previousSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
  return remaining;
 }
 function paintCrowd(fraction,now){
@@ -363,10 +372,14 @@ function paintCrowd(fraction,now){
  const reactions=globalThis.stdBattleFx?.reactions;
  const readyWalk=images=>images.ready||(images.ready=images.every(im=>im.naturalWidth));
  for(let i=0;i<crowdSize;i++){
-  const n=crowdPool[i],d=still?n.to:gateDistance(n.enemy,n.from+(n.to-n.from)*fraction,fraction);
-  const dir=Math.floor(d%1*4),[x,y]=pos(d);
+  const n=crowdPool[i];
+  n.fraction=Math.max(n.fraction,fraction);
+  const d=still?n.to:gateDistance(n.enemy,n.from+(n.to-n.from)*n.fraction,n.fraction);
+  const path=(d-Math.floor(d))*4,dir=Math.floor(path),q=path-dir;
+  const x=dir===0?8+84*q:dir===1?92:dir===2?92-84*q:8;
+  const y=dir===0?8:dir===1?8+84*q:dir===2?92:92-84*q;
   const entry=Math.min(1,d/.021);
-  const offset=entry*n.lane*scale;
+  const offset=entry*n.lane*scale*crowdBend(q);
   // 세로 전장의 좁은 길에서도 그림 크기와 차선 간격에 같은 기준을 쓴다.
   const px=x*w/100+(dir%2?offset:0),py=y*h/100+(dir%2?0:offset);
   const side=n.child?child:adult;
@@ -376,12 +389,15 @@ function paintCrowd(fraction,now){
   const wf=n.walk&&readyWalk(n.walk)?n.walk:null;
   const frames=!wf&&!simple&&n.fast&&enemySheets.get('fast');
   const img=wf?wf[still?0:(Math.floor(d*(simple?32:64))+(n.uid|0))%4]:frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
-  if(!img?.naturalWidth){
+  if(n.frameImage!==img&&!img?.naturalWidth){
    c.fillStyle='#fb9';c.fillRect(px-3,py-3,6,6);
    n.point[0]=px;n.point[1]=py;n.point[2]=side;
    n.left=px-8;n.top=py-(side>>1);continue;
   }
-  const tile=crowdTile(img,side)[(dir<2)===!!(wf||n.fast)?1:0];
+  if(n.frameImage!==img||n.frameSize!==side){
+   n.frameImage=img;n.frameSize=side;n.pair=crowdTile(img,side);
+  }
+  const tile=n.pair[(dir<2)===!!(wf||n.fast)?1:0];
   // Dense mode keeps the sampled footfall but skips rotation and DOM FX.
   const clip=!simple&&bank?.[n.gait]?.[n.uid&1];
   const lift=clip?Math.round(clip.keys[Math.floor(d*32*(clip.frames-1))%(clip.frames-1)][1]*side*.01):0;

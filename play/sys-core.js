@@ -96,9 +96,23 @@
  function unitPower(id){const u=byId[id];if(!u)return 0;return u.base*D.starCoef[u.star]*(1+unitBonus(id).total)}
  // UI points only. Keep combat ratios, thresholds and saved data in base units.
  const formatPower=value=>Math.round(value*100).toLocaleString('ko-KR');
+ // Always derive combos from the selected adventure hero, not the last lobby selection.
+ function synergy(slots=S.form.slots,hero=S.form.hero){
+  const h=heroes().find(x=>x.id===hero);
+  const team=[...new Set(slots.filter(id=>id&&owned(id)))].map(id=>byId[id]);
+  const matches=team.filter(u=>u.element===h?.element).length;
+  const types=new Set(team.map(u=>u.element)).size;
+  const gear=h&&typeof root.growthFor==='function'?root.growthFor(hero).st.equipped:{};
+  const focus=matches>=2&&!!gear.weapon;
+  const blend=types>=3&&!!gear.head&&!!h;
+  const secret=focus&&blend;
+  const bonus=(focus?4:0)+(blend?3:0)+(secret?3:0);
+  const hint=!h?'영웅 선택':!gear.weapon?'무기 장착':matches<2?'동일 속성 '+matches+'/2':!gear.head?'투구 장착':types<3?'서로 다른 속성 '+types+'/3':'비밀 능력 발동';
+  return {bonus,secret,hint,label:[focus?'화력 집중':'',blend?'오색 조리':'',secret?'비밀 만찬':''].filter(Boolean).join(' · ')};
+ }
  function power(slots=S.form.slots,hero=S.form.hero){
   let sum=0;for(const id of slots)if(id&&owned(id))sum+=unitPower(id);
-  return Math.round(sum*(1+codex().total)*heroFactor(slots,hero));
+  return Math.round(sum*(1+codex().total)*heroFactor(slots,hero)*(1+synergy(slots,hero).bonus/100));
  }
  function setSlot(i,id){
   if(id&&(!owned(id)||!slotFits(i,id)))return {ok:false,why:'자리 안 맞음'};
@@ -367,7 +381,7 @@
  root.nyamSys={KEY,D,byId,get state(){return S},save,reload(){S=load();return S},reset(){S=fresh();seedStart(S);save();return S},
   setRandom(f){rnd=f},dayKey,weekNo,
   units:D.units,pool,livePool,artOk,owned,copies,unitBonus,codex,heroes,heroFactor,
-  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,power,formatPower,setSlot,setHero,recommend,gimmicks,COUNTER,
+  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,recommend,gimmicks,COUNTER,
   coverage,coverCells,PATH,inRange,
   rates,gachaLevel,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,

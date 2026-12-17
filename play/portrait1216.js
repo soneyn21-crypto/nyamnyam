@@ -150,9 +150,11 @@
   while(t.scrollWidth>t.clientWidth+1&&f>13&&n++<12){f-=1;t.style.setProperty('font-size',f+'px','important')}
  },200);
  // 12-16 대표: '바로 전투'가 작은 띠로 숨어 있어 안 보임 → 전장 오른쪽 아래에 큼직한 버튼으로 띄움(준비 단계에만)
+ const landscapeStart=matchMedia('(orientation:landscape)');
  setInterval(()=>{const b=document.getElementById('turnStart'),f=document.getElementById('field');if(!b||!f)return;
+  if(document.body.dataset.turn==='fight'&&!document.body.classList.contains('p16HasStart')&&!b.classList.contains('p16Float')&&!b.classList.contains('p16Flow'))return;
   const vis=!b.hidden&&!b.disabled&&!b.closest('.handLocked')&&document.getElementById('overlay')?.hidden!==false&&b.closest('.turnBar')&&!b.closest('.turnBar').hidden&&document.body.dataset.turn==='prep';
-  if(innerWidth>innerHeight){ // 12-16 대표: 가로는 상시 고정, 가능할 때만 활성(아니면 회색)
+  if(landscapeStart.matches){ // 12-16 대표: 가로는 상시 고정, 가능할 때만 활성(아니면 회색)
    b.classList.remove('p16Off');
    b.classList.remove('p16Float','p16Gap');if(b.style.top||b.style.width){for(const k of ['top','left','width','height','min-height'])b.style.removeProperty(k)}
    b.classList.toggle('p16Flow',!!vis);document.body.classList.toggle('p16HasStart',!!vis);return}
