@@ -7,6 +7,8 @@ with sync_playwright() as pw:
   p.on('pageerror',lambda e:print('err',str(e)[:180]))
   p.set_default_timeout(6000)
   p.add_init_script("window.stdTurnInTest=true;localStorage.setItem('nyamnyam.play.tutorial.v1','done')")
+  # A slow or blocked stylesheet must never expose intrinsic sprite dimensions.
+  p.route("**/league/ui.css*", lambda route: route.abort())
   p.goto(os.getenv('LEAGUE_TEST_URL','http://localhost:8091/'),wait_until='domcontentloaded')
   p.wait_for_selector('#boot',state='detached',timeout=30000)
   p.tap('#guest')
@@ -14,6 +16,8 @@ with sync_playwright() as pw:
   p.screenshot(path=f'/tmp/lobby{w}.png')
   p.get_by_text('유저 리그',exact=False).first.tap()
   p.wait_for_selector('[data-op=queue]')
+  tabs=p.locator("dialog[open] nav").last.locator("button").evaluate_all("(els)=>els.map(e=>[e.offsetTop,e.querySelector('img').offsetWidth])")
+  assert len(tabs)==6 and len({t[0] for t in tabs})==1 and all(0<t[1]<42 for t in tabs),tabs
   p.screenshot(path=f'/tmp/lg{w}.png')
   return p
  a=start(568,320)

@@ -52,7 +52,7 @@
     const link=make('button','passLink');link.type='button';link.textContent=title;
     link.onclick=()=>window.openPass(monthly);passes.append(link);
   }
-  const league=make('button','passLink');league.type='button';league.textContent='⚔ 유저 리그';league.onclick=()=>import('./league/ui.js').then(m=>m.openLeague(nick()));passes.append(league);
+  const league=make('button','passLink');league.type='button';league.textContent='⚔ 유저 리그';league.onclick=()=>import('./league/ui.js?v=inline2').then(m=>m.openLeague(nick()));passes.append(league);
   side.append(passes);
   const main = make('div', 'lobMain');
   const nav = make('nav', 'lobNav', { ariaLabel: '로비 메뉴' });
