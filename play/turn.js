@@ -147,6 +147,11 @@ body[data-turn="fight"] .pairSpark{display:none}
  backArt.src='art/ui/card-back.webp';
  let waveStartKills=0;
  function fightReport(s,w){
+  const report=document.querySelector('.fightReport');
+  if(report){
+   const order=s.f2?.order&&window.nyamFun2?'보스 피해 '+Math.round(window.nyamFun2.cfg.order.share*100)+'% · '+s.f2.order.replace(/(으로|로)$/,''):'';
+   if(report.dataset.order!==order)report.dataset.order=order;
+  }
   hudText('fightWave','웨이브 '+w+' / '+ROUNDS);
   hudText('fightAlive',String(s.enemies.length));
   hudText('fightKills',String(s.kills-waveStartKills));

@@ -42,6 +42,8 @@
    const vis=[...side.children].filter(e=>!e.matches(".passLinks")&&!e.hidden&&getComputedStyle(e).display!=='none'),n=vis.length;
    const pf=document.querySelector('#playMenu .lobProfile'),T=Math.round((pf&&pf.offsetParent?pf.getBoundingClientRect().bottom:8)+10);
    let limit=innerHeight-8;
+   const nav=document.querySelector('#playMenu .lobNav')?.getBoundingClientRect();
+   if(nav?.height&&nav.left<100)limit=Math.min(limit,nav.top-8);
    for(const c of main.children){if(c.hidden)continue;const r=c.getBoundingClientRect();if(r.height<4||r.width<4)continue;if(r.left<100&&r.top>T)limit=Math.min(limit,r.top-6)}
    const H=70,G=10,need=k=>k*H+(k-1)*G;let z=Math.min(1,(limit-T)/need(n));
    z=Math.max(.5,Math.floor(z*100)/100);key='1|'+z+'|'+T;

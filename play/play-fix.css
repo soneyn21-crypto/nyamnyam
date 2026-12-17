@@ -2,11 +2,11 @@
  #rotateNotice{display:none!important}
  #dialog.jokerchoice{
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:auto auto minmax(0,1fr)!important;
+  grid-template-rows:auto clamp(27px,8dvh,44px) minmax(0,1fr)!important;
   width:min(96vw,158dvh,1080px)!important;max-width:96vw!important;
   height:min(95dvh,590px)!important;max-height:95dvh!important;
   padding:clamp(9px,3dvh,22px) 3vw!important;gap:1dvh!important;
-  box-sizing:border-box!important;overflow:hidden!important
+  box-sizing:border-box!important;overflow:hidden!important;scrollbar-gutter:auto!important
  }
  #dialog.jokerchoice>.options{
   grid-column:1!important;grid-row:3!important;width:100%!important;min-width:0!important;
@@ -19,11 +19,29 @@
   width:min(56cqh,100%)!important;height:auto!important;aspect-ratio: .56!important;
   max-height:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important
  }
- #dialog.jokerchoice #battleDialogTitle{height:clamp(30px,10dvh,60px)!important;min-height:0!important;font-size:clamp(12px,3.7dvh,22px)!important;padding:0!important;margin:0!important}
- #dialog.jokerchoice .jokerIntro{margin:0!important;font-size:clamp(11px,3.3dvh,18px)!important;line-height:1.2!important;min-height:0!important}
- #dialog.jokerchoice>.jokerUtilitiesR07{top:3dvh!important;left:3vw!important;right:3vw!important;width:auto!important;justify-content:space-between!important;pointer-events:none}
- #dialog.jokerchoice .jokerUtilityR07{pointer-events:auto;position:static!important;transform:none!important;margin:0!important;font-size:clamp(10px,3dvh,16px)!important;padding:0 6px!important;min-height:28px!important}
+ /* The ribbon and controls share a row, with independent bounds. */
+ #dialog.jokerchoice #battleDialogTitle{
+  grid-area:1/1!important;justify-self:center!important;align-self:center!important;
+  width:56%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;
+  margin:0!important;white-space:nowrap!important;justify-content:center!important;
+  height:clamp(32px,10dvh,54px)!important;min-height:0!important;
+  font-size:clamp(12px,min(2.6vw,4dvh),22px)!important;padding:0!important
+ }
+ #dialog.jokerchoice>.jokerUtilitiesR07{
+  grid-area:1/1!important;position:static!important;display:flex!important;
+  align-items:center!important;justify-content:space-between!important;align-self:stretch!important;
+  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+  translate:none!important;transform:none!important;pointer-events:none
+ }
+ #dialog.jokerchoice .jokerUtilityR07{
+  pointer-events:auto;position:static!important;transform:none!important;margin:0!important;
+  width:19%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;
+  height:clamp(32px,9dvh,46px)!important;min-height:0!important;white-space:nowrap!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  font-size:clamp(11px,min(2.3vw,3.5dvh),17px)!important;padding:0!important
+ }
  #dialog.jokerchoice .jokerUtilityR07:only-child{margin-left:auto!important}
+ #dialog.jokerchoice .jokerIntro{margin:0!important;font-size:clamp(11px,3.3dvh,18px)!important;line-height:1.2!important;min-height:0!important}
  .panel #chefBar:not([hidden]),.panel #formationDock{position:static!important;flex:0 0 30px!important;height:30px!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-items:center!important}
  #formationDock #autoArrange{border-radius:10px!important;width:auto!important;height:30px!important;min-height:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:0 9px!important;flex:none!important;color:white!important;line-height:1!important}
  #autoArrange :is(img,span){position:static!important;width:21px!important;height:21px!important;font:700 21px/21px sans-serif!important;margin:0!important;transform:none!important}
@@ -38,10 +56,9 @@
  .f2Entry[aria-expanded=true]{white-space:normal!important;color:white!important;background:#205347!important}
 }
 @layer playFix {
- #dialog.jokerchoice>.jokerUtilitiesR07{inset:3dvh 3vw auto!important;grid-area:auto!important;max-width:none!important;width:calc(100% - 6vw)!important;translate:none!important;transform:none!important;margin:0!important;height:clamp(30px,10dvh,60px)!important;align-items:center!important}
  .f2Entry{opacity:1!important}
  .packPile{display:grid!important;width:100%!important;height:100%!important;place-items:center!important;position:relative;isolation:isolate}
- .packPile>span{position:absolute!important;inset:9% 16%!important;display:grid!important;place-items:center!important;transform:translate(calc((var(--i) - (var(--total) - 1)/2)*15%),calc(((var(--total) - 1)/2 - var(--i))*11%));filter:drop-shadow(0 1px 1px #371e1c88)}
+ .packPile>span{position:absolute!important;inset:12% 16%!important;grid-template:minmax(0,1fr)/minmax(0,1fr);display:grid!important;place-items:center!important;transform:translate(calc((var(--i) - (var(--total) - 1)/2)*15%),calc(((var(--total) - 1)/2 - var(--i))*11%));filter:drop-shadow(0 1px 1px #371e1c88)}
  .packPile img,.doubleGold img{width:100%!important;height:100%!important;object-fit:contain!important;max-height:100%!important}
  .doubleGold{position:relative;display:block;height:100%;max-height:74px}
  .doubleGold b{position:absolute;bottom:0;right:0;color:white!important;background:#7d3017;border-radius:6px;padding:0 4px}
@@ -57,7 +74,7 @@
  #adShelf .adDeals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  #adShelf button{border-radius:9px!important;min-width:0!important;width:100%!important;min-height:36px!important;height:auto!important;white-space:normal!important;font-size:clamp(11px,2.8dvh,16px)!important;padding:4px!important}
  .adDeal img{display:block;width:32px;height:32px;object-fit:contain;margin:auto}
- #playMenu .passLinks{position:absolute!important;left:calc(100% + 10px);bottom:16%;display:grid!important;gap:4px}
+ #playMenu .passLinks{position:absolute!important;left:calc(100% + 10px);bottom:26%;display:grid!important;gap:4px}
  #playMenu .passLinks button.passLink{position:static!important;display:block!important;min-height:32px!important;height:clamp(32px,7dvh,46px)!important;width:clamp(88px,16vw,150px)!important;background:linear-gradient(#674780,#361e50)!important;border:2px solid #f4c76c!important;border-radius:10px!important;color:#fff2c6!important;font-size:clamp(13px,3dvh,19px)!important;padding:0!important;white-space:nowrap!important}
  #playMenu .passLinks button.passLink:last-child{background:linear-gradient(#22756e,#143e43)!important}
  .passBook .passNote{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
@@ -88,7 +105,6 @@
  .bookLock{grid-column:1/-1}
  .bookLock summary{cursor:pointer;min-height:48px;display:flex;align-items:center;background:url(chain.svg) left center/54px auto no-repeat;padding-left:60px}
  .bookLock[open] summary{color:#ac7235}
- #playMenu .passLinks{bottom:26%}
 }
 @layer playFix {
  #dialog #adDouble{display:block!important;flex:none!important;order:-3!important;align-self:center!important;margin:2px auto!important;min-height:34px!important;padding:5px 18px!important;font-size:clamp(13px,3.3dvh,18px)!important;background:linear-gradient(#217760,#134236)!important;color:white!important;border:2px solid #ffcd69!important;border-radius:14px!important}
@@ -101,4 +117,68 @@
 }
 @layer playFix {
  body[data-turn=fight] .kitchen #summary{display:none!important}
+}
+@layer playFix {
+ #dialog.jokerchoice .dialogBody{align-self:center!important;padding:0!important;margin:0!important;width:100%!important;max-width:100%!important}
+ #dialog.jokerchoice .jokerIntro{white-space:normal!important;word-break:keep-all}
+ /* Hand rank already appears in the summary and central announcement. */
+ .kitchen.fixedHand .battleTools .rankStamp{display:none!important}
+ .fightReport[data-order]:not([data-order=""]):before{
+  content:attr(data-order);display:block;position:absolute;bottom:calc(100% + 8px);
+  width:100%;text-align:center;font-size:clamp(12px,3dvh,17px);color:#ffdf9c
+ }
+ .fightReport[data-order]:not([data-order=""]){position:relative!important;overflow:visible!important}
+ .fightReport .fightNext:last-child{border-radius:0 0 13px 13px}
+ .packPile>span>*{min-height:0!important;min-width:0!important;max-height:100%!important;max-width:100%!important}
+ .packPile .doubleGold{width:100%!important}
+ .packPile>span:not(:last-child) .doubleGold b{display:none!important}
+ .doubleGold b{font-size:12px!important;line-height:1.15!important}
+ .srBig{grid-template:minmax(0,1fr)/minmax(0,1fr)!important}
+ .passBook .rewardTracks{scroll-snap-type:y proximity!important}
+ .rewardTracks .passStep{scroll-snap-align:start}
+ .rewardTracks .passStep button:disabled{opacity:1!important;color:#c8c4da!important;background:#2b293f!important}
+ .passBook .passAll:disabled{color:#dfdce8!important;background:#383549!important}
+ @media(max-height:360px){
+  #turnStart{line-height:1!important;font-size:15px!important;padding-block:0!important}
+  #playMenu .passLinks button.passLink{font-size:16px!important;min-height:40px!important;width:116px!important}
+ }
+}
+@layer playFix {
+ /* Keep names above the parchment and leave room for the longest counters. */
+ #dialog.jokerchoice [data-joker-id]>b{top:57%!important;height:8%!important}
+ .hud #danger{container-type:inline-size}
+ .hud #danger #count{font-size:clamp(10px,19cqw,22px)!important;white-space:nowrap!important;letter-spacing:-.035em!important}
+ .r16Result>.options{bottom:0!important;background:#fff4d7!important;box-shadow:0 12px #fff4d7!important}
+ @media(max-height:480px){
+  #dialog.r16Result>.options{flex-wrap:nowrap!important;gap:5px!important}
+  #dialog.r16Result>.options>button.r16Btn{flex:1 1 0!important;min-width:0!important;max-width:none!important;font-size:clamp(12px,2.25vw,15px)!important;line-height:1.12!important;padding-inline:4px!important}
+  #dialog.r16Result>.options>button.r16Btn.primary{flex-grow:1.5!important}
+  #dialog.r16Result>.options>button.r16Btn img{width:20px!important;height:20px!important}
+  .r16Result .stdStars{margin:0!important}
+ }
+}
+@layer playFix {
+ dialog.f2Sheet[open]{display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:min(92vw,720px)!important;max-width:92vw!important;max-height:90dvh!important;overflow:hidden!important;padding:14px 18px 18px!important}
+ .f2Sheet header{flex:none!important;margin:0 0 6px!important}
+ .f2Sheet .f2Body{min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;padding:2px}
+ .f2Sheet .f2Body:has(.f2Entry){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .f2Sheet .f2Entry{min-height:82px!important;padding:5px!important;line-height:1.2!important;white-space:normal!important;word-break:keep-all!important;font-size:13px!important}
+ .f2Sheet .f2Hint{text-align:center;color:#452713;opacity:1}
+ .f2Sheet .f2Tool b,.f2Sheet .f2Tool small{white-space:normal!important;word-break:keep-all!important}
+}
+@layer playFix {
+ .f2Sheet .f2Body:has(.f2Tool){grid-auto-rows:52px;scroll-snap-type:y proximity;max-height:calc(var(--rows,3)*60px - 8px)}
+ .f2Sheet .f2Tool{scroll-snap-align:start}
+ @media(min-height:370px){.f2Sheet .f2Body{--rows:4}}
+ @media(min-height:440px){.f2Sheet .f2Body{--rows:5}}
+ @media(min-height:510px){.f2Sheet .f2Body{--rows:6}}
+ @media(min-height:575px){.f2Sheet .f2Body{--rows:7}}
+}
+@layer playFix {
+ @media(max-height:355px){
+  #startSheet #battleSetup:not([hidden]){row-gap:4px!important;padding-top:4px!important}
+  #startSheet #f2Kit{row-gap:4px!important;margin:2px 0!important}
+  #startSheet #worldOpen{min-height:48px!important;height:48px!important;padding-block:2px!important}
+  #startSheet #worldOpen .piece.p16Scene{height:34px!important}
+ }
 }

@@ -31,6 +31,18 @@ with sync_playwright() as pw:
               maybeJoker();
               const cards=[...document.querySelectorAll('#dialog [data-joker-id]')];
               const box=$('dialog').getBoundingClientRect();
+              const title=$('battleDialogTitle').getBoundingClientRect();
+              const intro=$('dialog').querySelector('.jokerIntro').getBoundingClientRect();
+              const tools=[...$('dialog').querySelectorAll('.jokerUtilityR07')];
+              if(tools.length!==(n===4?2:1))throw Error('missing joker control');
+              for(const b of tools){
+                const r=b.getBoundingClientRect();
+                const gap=Math.max(title.left-r.right,r.left-title.right);
+                if(gap<6||r.left<box.left+6||r.right>box.right-6||r.bottom>intro.top||
+                   r.height<30||b.scrollWidth>b.clientWidth+1||
+                   Math.abs(r.top+r.height/2-title.top-title.height/2)>1)
+                  issues.push(['ribbon',b.textContent,gap,r.top,r.bottom,intro.top]);
+              }
               if(cards.length!==n)throw Error('count');
               cards.forEach((card,i)=>{
                 const r=card.getBoundingClientRect(),k=card.querySelector('.jokerKeyword'),t=k.getBoundingClientRect();

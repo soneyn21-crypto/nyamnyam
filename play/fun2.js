@@ -75,7 +75,6 @@
   const o=orderFor(s.stageNo,s.levelNo);
   s.f2={order:o[0],bossAll:0,bossHit:0,tool:toolId(),age:[0,0,0,0,0],jokers:[],dmg:0,paid:false};
   const t=tool();if(t.coin)s.coins+=t.coin;
-  setTimeout(()=>{if(player===s&&s.status==='live')toast('보스 주문 · '+o[0]+' 잡으면 보너스')},900);
  }
  const wrap=(name,make)=>{const base=window[name];if(typeof base!=='function'||base.f2)return;const f=make(base);Object.assign(f,base);f.f2=true;window[name]=f};
  function hook(){
@@ -200,7 +199,7 @@
   btn.querySelector('b').textContent=id?CFG.tools[id][0]:'비어 있음';btn.title=id?fxText(CFG.tools[id][1]):'';
   document.querySelector('#f2SecretBook b').textContent=read('secrets',[]).length+' / '+CFG.secrets.length;
   let st=1,lv=1;try{st=chosenWorld();lv=chosenLevel()}catch{}
-  document.getElementById('f2BossOrder').textContent='보스 주문 · '+orderFor(st,lv)[0]+' 잡으면 골드 +'+Math.round(CFG.order.gold*(tool().order||1));
+  document.getElementById('f2BossOrder').textContent='보스 주문 · '+orderFor(st,lv)[0]+' 보스 피해 '+Math.round(CFG.order.share*100)+'% · 골드 +'+Math.round(CFG.order.gold*(tool().order||1));
  }
  function sheet(title,fill){
   const d=document.createElement('dialog');d.className='f2Sheet';
