@@ -46,6 +46,7 @@ function prepareEnemyLane(stage){
  warmEnemyFrames('boss:'+stage);
  if(laneObserver)return;
  const lane=document.getElementById('enemies');
+ if(window.requestIdleCallback)requestIdleCallback(warmLane,{timeout:1800});else setTimeout(warmLane,0);
  laneObserver=new ResizeObserver(([{contentRect:r}])=>{laneWidth=r.width;laneHeight=r.height});
  laneObserver.observe(lane);
  laneWidth=lane.clientWidth;laneHeight=lane.clientHeight;
@@ -235,9 +236,38 @@ function crowdBend(progress){
  const t=Math.min(1,Math.min(progress,1-progress)*16);
  return t*t*(3-2*t);
 }
-const crowdLayer=document.createElement('canvas'),crowdArt=new Map(),crowdPool=[];
+let crowdLayer=document.createElement('canvas');
+const crowdArt=new Map(),crowdPool=[];
 crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;contain:strict;will-change:transform';
 const crowdContext=crowdLayer.getContext('2d',{desynchronized:true});
+const cpuLane=crowdLayer;
+let gpuLane=null, pendingLane=null;
+function useCpuLane(){
+ if(crowdLayer!==cpuLane){
+  cpuLane.hidden=crowdLayer.hidden;
+  if(crowdLayer.isConnected)crowdLayer.replaceWith(cpuLane);
+  crowdLayer=cpuLane;
+ }
+ gpuLane=null;pendingLane=null;
+}
+function lostLane(event){
+ const active=crowdLayer===event.target;
+ if(!active&&pendingLane?.canvas!==event.target)return;
+ useCpuLane();
+ if(active&&crowdSize)paintCrowd(0,performance.now());
+}
+// Compile once outside a spawn burst. Swap only at a paint boundary.
+function warmLane(){
+ if(gpuLane||pendingLane||typeof createCrowdBatch!=='function')return;
+ const canvas=document.createElement('canvas');
+ canvas.style.cssText=cpuLane.style.cssText;
+ try{
+  const batch=createCrowdBatch(canvas);
+  if(!batch)return;
+  canvas.addEventListener('webglcontextlost',lostLane);
+  pendingLane={batch,canvas};
+ }catch{useCpuLane()}
+}
 const thumbnails=new WeakMap();
 const canSnapshot=typeof OffscreenCanvas!=='undefined'&&!!OffscreenCanvas.prototype.transferToImageBitmap;
 // Cache the final raster size for each source. Rebuild lazily after resizing.
@@ -291,7 +321,7 @@ function batchEnemies(list){
  if(!dense){
   for(let i=0;i<crowdSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
   if(crowdSize){
-   crowdContext.clearRect(0,0,crowdLayer.width,crowdLayer.height);
+   crowdContext.clearRect(0,0,cpuLane.width,cpuLane.height);
    for(const n of crowdNumbers)n.until=0;
   }
   crowdSize=0;if(!crowdLayer.hidden)crowdLayer.hidden=true;
@@ -374,9 +404,20 @@ function batchEnemies(list){
 const readyWalk=images=>images.ready||(images.ready=images.every(im=>im.naturalWidth));
 function paintCrowd(fraction,now){
  if(!crowdSize||!laneWidth||!laneHeight)return;
+ if(pendingLane){
+  const {batch,canvas}=pendingLane;pendingLane=null;
+  crowdLayer.replaceWith(canvas);crowdLayer=canvas;gpuLane=batch;
+ }
+ if(gpuLane){
+  try{drawLane(fraction,now,gpuLane);return}
+  catch{useCpuLane()}
+ }
+ drawLane(fraction,now,null);
+}
+function drawLane(fraction,now,gpu){
  const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
  if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
- c.clearRect(0,0,w,h);
+ if(gpu)gpu.begin(w,h);else c.clearRect(0,0,w,h);
  const still=stillEnemies?.matches;
  const compact=globalThis.stdPower?.low&&crowdSize>=80;
  const bank=!still&&globalThis.motionBank?.curves;
@@ -402,7 +443,7 @@ function paintCrowd(fraction,now){
   const frames=!wf&&!simple&&n.fast&&enemySheets.get('fast');
   const img=wf?wf[still?0:(Math.floor(d*(simple?32:64))+(n.uid|0))%4]:frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
   if(n.frameImage!==img&&!img?.naturalWidth){
-   c.fillStyle='#fb9';c.fillRect(px-3,py-3,6,6);
+   if(gpu)gpu.bar(px-3,py-3,6,6,0xffbb99);else{c.fillStyle='#fb9';c.fillRect(px-3,py-3,6,6)}
    n.point[0]=px;n.point[1]=py;n.point[2]=side;
    n.left=px-8;n.top=py-(side>>1);continue;
   }
@@ -423,15 +464,18 @@ function paintCrowd(fraction,now){
    const ctx=lit.getContext('2d');ctx.drawImage(tile,0,0);
    ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,side,side);
   }
-  if(entry<1)c.globalAlpha=entry;
+  const frame=n.flash?tile.flash:tile;
+  if(!gpu&&entry<1)c.globalAlpha=entry;
   if(age<290){
    const dt=now-f.until,t=Math.min(1,Math.max(0,dt/46));
    const k=f.kick*t*Math.max(0,1-Math.max(0,dt-46)/(244-f.hold));
    const sx=side*(1+.28*(1-t)),sy=side*(1-.29*(1-t));
    const x=(dt<0?f.x:px)+[-1,0,1,0][dir]*k,y=(dt<0?f.y:py-lift)+[0,-1,0,1][dir]*k;
-   c.drawImage(n.flash?tile.flash:tile,x-sx/2,y-sy/2,sx,sy);
-  }else c.drawImage(n.flash?tile.flash:tile,px-(side>>1),py-(side>>1)-lift);
-  if(entry<1)c.globalAlpha=1;
+   if(gpu)gpu.sprite(frame,x-sx/2,y-sy/2,sx,sy,entry);
+   else c.drawImage(frame,x-sx/2,y-sy/2,sx,sy);
+  }else if(gpu)gpu.sprite(frame,px-(side>>1),py-(side>>1)-lift,side,side,entry);
+  else c.drawImage(frame,px-(side>>1),py-(side>>1)-lift);
+  if(!gpu&&entry<1)c.globalAlpha=1;
   n.flash=false;
   n.point[0]=px;n.point[1]=py-lift;n.point[2]=side;
   n.left=px-8;n.top=py-(side>>1)-lift;
@@ -440,7 +484,11 @@ function paintCrowd(fraction,now){
   c.fillStyle=back?'#421729':'#ff9069';
   for(let i=0;i<crowdSize;i++){
    const n=crowdPool[i];
-   if(n.until>player.time&&n.enemy.elite!=='mist')c.fillRect(n.left,n.top,back?16:Math.ceil(16*n.hp),2);
+   if(n.until>player.time&&n.enemy.elite!=='mist'){
+    const width=back?16:Math.ceil(16*n.hp);
+    if(gpu)gpu.bar(n.left,n.top,width,2,back?0x421729:0xff9069);
+    else c.fillRect(n.left,n.top,width,2);
+   }
   }
  }
  // Paint the cached marks after all bars. Keep the rim centered on the
@@ -448,11 +496,14 @@ function paintCrowd(fraction,now){
  for(const n of markedCrowd){
   const [x,y,side]=n.point;
   const r=Math.round(side*.54);
-  c.drawImage(n.emblem,0,0,32,32,x-r,y-r,2*r,2*r);
+  if(gpu)gpu.sprite(n.emblem,x-r,y-r,2*r,2*r,1,0,0,32,32);
+  else c.drawImage(n.emblem,0,0,32,32,x-r,y-r,2*r,2*r);
   const high=y-r<10;
-  c.drawImage(n.emblem,32,0,18,18,high?x+r-4:x-9,Math.max(0,high?y-10:y-r-16),18,18);
+  if(gpu)gpu.sprite(n.emblem,high?x+r-4:x-9,Math.max(0,high?y-10:y-r-16),18,18,1,32,0,18,18);
+  else c.drawImage(n.emblem,32,0,18,18,high?x+r-4:x-9,Math.max(0,high?y-10:y-r-16),18,18);
  }
- paintCrowdNumbers(c,w,h);
+ paintCrowdNumbers(c,w,h,gpu,now);
+ if(gpu)gpu.flush();
 }
 // Rasterize only when a slot receives a new amount. Text on the live canvas can
 // force a style/layout flush on every interpolated frame.
@@ -480,6 +531,7 @@ function crowdDamage(hits,group=false){
    ctx.font='bold 14px sans-serif';ctx.textAlign='center';
    ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#421729';
   }
+  n.revision=(n.revision||0)+1;
   n.until=now+295;n.crit=q.critical;n.x=q.x;n.y=q.y;n.point=enemyPoints.get(q.enemy);
   const rows=q.lines?.length?q.lines:[q];
   n.count=Math.min(3,rows.length);
@@ -494,8 +546,7 @@ function crowdDamage(hits,group=false){
   }
  }
 }
-function paintCrowdNumbers(c,w,h){
- const now=performance.now();
+function paintCrowdNumbers(c,w,h,gpu,now=performance.now()){
  for(const n of crowdNumbers){
   if(n.until<=now)continue;
   const x=Math.max(0,Math.min(w-96,(n.point?.[0]??n.x*w/100)-48));
@@ -518,6 +569,7 @@ function paintCrowdNumbers(c,w,h){
   n.rowX=x;n.rowY=free?y:null;
   if(!free)continue;
   const scale=1+.4*Math.sin(Math.PI*Math.min(1,(295-n.until+now)/145));
+  if(gpu){gpu.number(n,x+48,y+12,scale);continue}
   c.save();c.translate(x+48,y+12);if(n.crit)c.rotate(-.12);c.scale(scale,scale);
   c.drawImage(n.tile,-48,-12);c.restore();
  }

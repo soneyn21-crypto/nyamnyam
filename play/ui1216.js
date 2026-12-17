@@ -62,9 +62,9 @@
  }
  function decoratePause(d){
   d.classList.add('r16Panel','r16Pause');
-  const body=d.querySelector('.dialogBody');
-  if(body&&!body.querySelector('.r16PauseArt'))body.prepend(img(ICON.pause,'r16PauseArt'));
-  d.querySelectorAll('.options>button').forEach(b=>{const t=b.textContent;skinButton(b,b.classList.contains('primary')?'gold':/로비/.test(t)?'green':'cream',btnIcon(t))});
+  const heading=d.querySelector('#battleDialogTitle');
+  if(heading&&!heading.querySelector('.r16PauseArt'))heading.prepend(img(ICON.pause,'r16PauseArt'));
+  d.querySelectorAll('.options>button').forEach(b=>{const t=b.textContent;skinButton(b,b.classList.contains('primary')?'gold':/로비/.test(t)?'green':'cream',b.classList.contains('primary')?'art/kitchen/resume.webp':btnIcon(t))});
  }
  function decorateGeneric(d){
   d.classList.add('r16Panel');

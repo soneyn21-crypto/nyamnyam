@@ -145,7 +145,7 @@
   const host=document.querySelector('.kitchen .actions');if(!host)return;
   let b=document.getElementById('adTrade');
   if(!b){b=button('adTrade','교환 +1',async()=>{const s=player;
-   if(await rewarded('trade',()=>{s.adTrade=true;s.exchanged=false;s.freeRoll=true;try{render()}catch{}}))toast('교환 1번 더 · 다음 패 무료')});host.append(b)}
+   if(await rewarded('trade',()=>{s.adTrade=true;s.exchanged=false;s.freeRoll=true;try{render()}catch{}}))toast('교환 1번 더 · 다음 패 무료')});b.textContent=adFree()?'교환 +1':'광고로 교환 +1';host.append(b)}
   let show=false;try{show=solo()&&player.status==='live'&&!ended&&player.exchanged&&(!window.stdTurn?.on()||stdTurn.phase==='prep')&&!player.adTrade&&left('trade')>0&&!!player.hand}catch{}
   if(b.hidden===show)b.hidden=!show;
  }

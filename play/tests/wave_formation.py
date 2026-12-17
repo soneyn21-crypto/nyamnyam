@@ -20,9 +20,11 @@ with sync_playwright() as pw:
           scatterPack(s,0);render()
         }""",count)
         page.wait_for_function('n=>{syncEnemies(player.enemies);return (n===20?mobNodes.size:crowdSize)===n}',arg=count)
+        page.wait_for_function("!window.stdRankPaused?.()")
         page.evaluate("""()=>{
+          window.stdRankFxInTest=false;window.stdRankFx?.cancel(); // Isolate wave timing from opening hand animation.
           const s=player;step(s,.1,false);s.exchangeCoupon=1;s.exchanged=false;render();
-          if(s.wave!==4||stdTurn.phase!=='prep')throw Error('phase');
+          if(s.wave!==4||stdTurn.phase!=='prep')throw Error(JSON.stringify([s.time,s.wave,stdTurn.phase,s.status,window.stdRankPaused?.()]));
           const saved=JSON.stringify(s.enemies);
           step(s,.1,false);render();paintEnemyMotion(s,1);
           if(saved!==JSON.stringify(s.enemies)||mobNodes.size||crowdSize||

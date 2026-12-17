@@ -75,6 +75,11 @@
  }
  // Each burst gets one pass over the pools, including a full board wipe.
  let bodyCursor=0,pieceCursor=0;
+ // Unit paths preserve smooth scaled edges without rebuilding geometry
+ // for each flying fragment on every frame.
+ const shard=new Path2D(),crumb=new Path2D();
+ shard.moveTo(-1,-1);shard.lineTo(1.6,0);shard.lineTo(-.6,1);shard.closePath();
+ crumb.ellipse(0,0,1,.64,0,0,Math.PI*2);
  function scatter(b,dense){
   const boss=b.type==='boss',shield=b.type==='armor',slide=b.type==='fast';
   const total=boss?26:dense?2:shield?7:slide?3:5;
@@ -182,12 +187,11 @@
    if(p.end<=now)continue;
    live=true;if(now<p.start)continue;
    const t=(now-p.start)/p.ms,r=p.size*(1-t);
-   ctx.save();ctx.translate(p.x+p.dx*t,p.y+p.dy*t+2*p.size*t*t*6);
-   ctx.rotate(t*p.spin);ctx.fillStyle=p.color;ctx.beginPath();
-   if(p.shield){ctx.moveTo(-r,-r);ctx.lineTo(r*1.6,0);ctx.lineTo(-r*.6,r);ctx.closePath()}
-   else ctx.ellipse(0,0,r,.64*r,0,0,Math.PI*2);
-   ctx.fill();ctx.restore();
+   const cos=r*Math.cos(t*p.spin),sin=r*Math.sin(t*p.spin);
+   ctx.setTransform(cos,sin,-sin,cos,p.x+p.dx*t,p.y+p.dy*t+12*p.size*t*t);
+   ctx.fillStyle=p.color;ctx.fill(p.shield?shard:crumb);
   }
+  ctx.resetTransform();
   if(live)raf=requestAnimationFrame(paint);
   else canvas.remove();
  }

@@ -80,8 +80,13 @@
  window.dealDamage=function(target,amount,cap){
   const loss=base.apply(this,arguments);
   try{
-   if(!globalThis.stdPower?.low&&loss>0&&target&&!(target.hp>0)&&liveGame()&&sprites()&&player.enemies.includes(target)){
-    const n=mobNodes.get(target),p=n&&at(n.el,target);if(p)puff(p[0],p[1],p[2],target.type==='boss');
+   // Batched enemies already have a canvas finisher. Avoid scanning the
+   // entire wave for every kill when there is no DOM sprite to decorate.
+   if(loss>0&&target&&!(target.hp>0)&&!globalThis.stdPower?.low){
+    const n=mobNodes.get(target);
+    if(n&&liveGame()&&sprites()&&player.enemies.includes(target)){
+     const p=at(n.el,target);if(p)puff(p[0],p[1],p[2],target.type==='boss');
+    }
    }
   }catch{}
   return loss;

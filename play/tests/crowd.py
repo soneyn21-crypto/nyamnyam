@@ -44,8 +44,8 @@ with sync_playwright() as pw:
            if(!crowdLayer.hidden||mobNodes.size!==1)throw Error('low sparse');
            return;
           }
-          if(printed.join('/')!=='1,000/2,000/3,000')throw Error('canvas damage '+printed);
-          if(damageLabels.size||crowdNumbers.filter(n=>n.until).length!==3)throw Error('3x cap');
+          if(printed.join('/')!==hits.slice(0,12).map(h=>fmtDmg(h.loss)).join('/'))throw Error('canvas damage '+printed);
+          if(damageLabels.size||crowdNumbers.filter(n=>n.until).length!==12)throw Error('3x cap');
           clearContacts();
           speed=1;showDamage(field,hits);
           const pool=new Set([...damageLabels.values()].map(n=>n.el));
@@ -53,9 +53,9 @@ with sync_playwright() as pw:
             if(n.el.textContent!==fmtDmg(hits[id].loss))throw Error('DOM damage');
           }
           clearContacts();showDamage(field,hits);
-          if(pool.size!==4||damageLabels.size!==4||[...damageLabels.values()].some(n=>!pool.has(n.el)))throw Error('pool');
+          if(pool.size!==12||damageLabels.size!==12||[...damageLabels.values()].some(n=>!pool.has(n.el)))throw Error('pool');
           clearContacts();
-          if(damageLabels.size||damagePool.length!==4)throw Error('release');
+          if(damageLabels.size||damagePool.length!==12)throw Error('release');
           player.enemies.length=1;syncEnemies(player.enemies);
           if(!crowdLayer.hidden||mobNodes.size!==1)throw Error('sparse');
         }""")
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
         page.evaluate("""()=>{
           const s=player;
           s.nextSpawn=Infinity;s.chef=null;
-          s.stdPotUsed=1; // Isolate the free revive from optional inventory items.
+          s.stdPotUsed=1;s.adRevived=true; // Isolate the free rescue from both optional revives.
           if(defeatLimit()!==300||overflow(299)||!overflow(300))throw Error('defeat threshold');
           stdTurn.start();
           // Reaching 300 consumes the free rescue once. After that the same limit ends the run.

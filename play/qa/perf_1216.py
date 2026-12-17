@@ -14,6 +14,7 @@ if not 0 <= BURST <= CROWD: raise ValueError('burst must be between zero and cro
 SPEED = arg('--speed',3 if CROWD else 1)
 WIDTH, HEIGHT = arg('--width',915), arg('--height',412)
 PROFILE = '--profile' in sys.argv
+SOFTWARE_GL = '--software-gl' in sys.argv
 ONLY = arg('--only', '')
 
 setup = """n=>{
@@ -53,6 +54,13 @@ def run(browser, on):
     page.goto(URL)
     page.wait_for_selector('#boot', state='detached', timeout=60000)
     cdp.send('Emulation.setCPUThrottlingRate', dict(rate=RATE))
+    if SOFTWARE_GL:
+        # For shader verification only, never advertise emulated throughput as device FPS.
+        page.evaluate('''()=>{
+          const make=createCrowdBatch;
+          createCrowdBatch=canvas=>make(canvas,false);
+          if(!pendingLane&&!gpuLane)warmLane();
+        }''')
     page.evaluate(setup, STAGE)
     if not CROWD and SPEED!=1:
         page.evaluate('rate=>{speedTrialActive=()=>true;speed=rate;render()}', SPEED)
@@ -97,6 +105,15 @@ def run(browser, on):
             return {m['name']:m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
         before = metrics()
     row = page.evaluate(sample, SECS)
+    backend = page.evaluate('''()=>{
+      if(typeof gpuLane==="undefined"||!gpuLane)return 'Canvas2D';
+      const gl=crowdLayer.getContext('webgl2');
+      const info=gl.getExtension('WEBGL_debug_renderer_info');
+      return 'WebGL2 '+(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'unknown GPU');
+    }''')
+    print(backend,flush=True)
+    if SOFTWARE_GL and CROWD:
+        assert backend.startswith('WebGL2'), backend
     if PROFILE:
         # JS samples alone hide browser style/layout work in "(program)".
         after = metrics()
@@ -131,7 +148,7 @@ def main():
     print(URL.split('?')[0],WIDTH,HEIGHT,'speed',SPEED,'crowd',CROWD,'burst',BURST,'sec',SECS,flush=True)
     out = {}
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=shutil.which('chromium'), args=['--enable-precise-memory-info'])
+        browser = pw.chromium.launch(executable_path=shutil.which('chromium'), args=['--enable-precise-memory-info']+(['--enable-unsafe-swiftshader'] if SOFTWARE_GL else []))
         for on in ([True] if ONLY == 'on' else [False] if ONLY == 'off' else [False, True]) * RUNS:
             out.setdefault('on' if on else 'off', []).append(run(browser, on))
         browser.close()
