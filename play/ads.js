@@ -1,7 +1,8 @@
 // 12/15 광고·방치 보상 — 실제 광고 SDK·결제는 연결하지 않는다(가짜 3초 광고 · 가짜 구매).
 // 출시 때는 window.nyamAdProvider 를 실제 SDK 어댑터로 바꾸면 된다(showRewarded/buyAdFree/restore).
 (()=>{
- const P='nyamnyam.play.ads.';
+ const release=window.NYAM_RELEASE===true;
+ const P=release?'nyamnyam.play.release.ads.':'nyamnyam.play.ads.';
  const CFG=window.NYAM_ADS={
   adMs:3000,
   limits:{freeDraw:3,trade:5,shopRefresh:3,attend:1},   // 하루 횟수
@@ -40,21 +41,26 @@
   async buyAdFree(){write('receipt',{sku:'adfree',at:Date.now()});return true},
   async restore(){return read('receipt',null)?.sku==='adfree'?['adfree']:[]}
  };
- if(!window.nyamAdProvider)window.nyamAdProvider=fake;
- const provider=()=>window.nyamAdProvider||fake;
+ if(!release&&!window.nyamAdProvider)window.nyamAdProvider=fake;
+ const provider=()=>window.nyamAdProvider||(release?null:fake);
 
  const st=()=>{const s=read('state',{});if(s.day!==dayKey())Object.assign(s,{day:dayKey(),used:{}});s.used=s.used||{};return s};
  const left=place=>{const lim=CFG.limits[place];return lim==null?Infinity:lim-(st().used[place]||0)};
  const spend=place=>{const s=st();s.used[place]=(s.used[place]||0)+1;write('state',s)};
  const adFree=()=>read('adfree',false)===true;
+ const available=()=>adFree()||typeof provider()?.showRewarded==='function';
  const label=text=>(adFree()?'바로 받기 · ':'광고 보고 · ')+text;
  let busy=false;
  // 보상형 광고: 광고 제거면 광고 없이 바로 준다.
  async function rewarded(place,grant){
-  if(busy||left(place)<=0)return false;
+  if(!available()||busy||left(place)<=0)return false;
   busy=true;
   try{
-   const ok=adFree()||await provider().showRewarded(place);
+   let ok=adFree();
+   if(!ok){
+    try{ok=await provider().showRewarded(place)}
+    catch{toast('광고 연결 실패 · 다시 시도해 주세요');return false}
+   }
    if(!ok){toast('끝까지 봐야 보상을 받아요');return false}
    spend(place);await grant();return true;
   }finally{busy=false}
@@ -68,7 +74,7 @@
 
  // 승리 보상은 이미 지급됨. 현재 결과에서만 추가 골드를 선택한다.
  addEventListener('stdmatchend',event=>{
-  if(!solo()||event.detail?.status!=='won')return;
+  if(!available()||!solo()||event.detail?.status!=='won')return;
   const owner=player;
   let tries=0;
   function offer(){
@@ -98,7 +104,7 @@
   const f=function(s){
    if(base(s))return true;
    try{
-    if(!solo()||s!==player||s.adRevived||!(typeof overflow==='function'&&overflow(s.enemies.length)))return false;
+    if(!available()||!solo()||s!==player||s.adRevived||!(typeof overflow==='function'&&overflow(s.enemies.length)))return false;
     if(window.stdInv?.get('revive')>0&&window.stdInv.auto('revive')&&!s.stdPotUsed)return false;
     s.adRevived=true;s.status='live';s.adHold=true;askRevive(s);return true;
    }catch{return false}
@@ -135,6 +141,7 @@
 
  // 3) 교환·다시 돌리기 추가(전투 중, 판당 1회)
  function tradeUI(){
+  if(!available())return;
   const host=document.querySelector('.kitchen .actions');if(!host)return;
   let b=document.getElementById('adTrade');
   if(!b){b=button('adTrade','교환 +1',async()=>{const s=player;
@@ -146,7 +153,7 @@
 
  // 4) 출석 보상 2배(오늘 출석을 받은 뒤)
  new MutationObserver(()=>{
-  const d=document.querySelector('dialog.attendance[open]');if(!d||d.querySelector('#adAttend'))return;
+  const d=document.querySelector('dialog.attendance[open]');if(!available()||!d||d.querySelector('#adAttend'))return;
   if(d.querySelector('.rewardCell[data-state=now]')||!d.querySelector('.rewardCell[data-state=got]')||left('attend')<=0)return;
   const b=button('adAttend','출석 2배 (뽑기권 +'+CFG.attendBonus.tokens+'장)',async()=>{
    if(await rewarded('attend',()=>{addTokens(CFG.attendBonus.tokens);addGold(CFG.attendBonus.gold)})){b.disabled=true;b.textContent='출석 2배 받았어요'}
@@ -170,10 +177,10 @@
   old?.remove();
   const box=document.createElement('div');box.id='adShelf';
   const h=t=>{const e=document.createElement('h3');e.className='adHead';e.textContent=t;box.append(e)};
-  h('광고 보상');
+  if(available())h('광고 보상');
   const draw=button('adFreeDraw','무료 뽑기 '+Math.max(0,left('freeDraw'))+'/'+CFG.limits.freeDraw,async()=>{
    if(await rewarded('freeDraw',()=>addTokens(CFG.drawTokens))){toast('뽑기권 +'+CFG.drawTokens+'장 (뽑기 1회분)');redraw()}});
-  draw.disabled=left('freeDraw')<=0;box.append(draw);
+  draw.disabled=left('freeDraw')<=0;if(available())box.append(draw);
   h('주방 특가');
   const ds=deals(false),row=document.createElement('div');row.className='adDeals';
   for(const id of ds.ids){const d=CFG.deals.find(x=>x[0]===id);if(!d)continue;
@@ -188,7 +195,8 @@
   box.append(row);
   const ref=button('adShopRefresh','특가 새로고침 '+Math.max(0,left('shopRefresh'))+'/'+CFG.limits.shopRefresh,async()=>{
    if(await rewarded('shopRefresh',()=>deals(true)))redraw()});
-  ref.disabled=left('shopRefresh')<=0;box.append(ref);
+  ref.disabled=left('shopRefresh')<=0;if(available())box.append(ref);
+  if(release){shelf.append(box);return}
   h('광고 제거');
   const buy=document.createElement('button');buy.type='button';buy.id='adFreeBuy';buy.className='adBtn';
   buy.textContent=adFree()?'광고 제거 · 보유 중':'광고 제거 · 테스트 구매';buy.disabled=adFree();
@@ -230,7 +238,8 @@
   const take=document.createElement('button');take.type='button';take.id='adIdleTake';take.textContent='받기';take.onclick=()=>claim(1);
   const dbl=button('adIdleDouble','2배 받기',async()=>{take.disabled=dbl.disabled=true;
    const ok=await rewarded('idleDouble',()=>{});claim(ok?2:1);if(ok)toast('방치 보상 2배!')});
-  d.querySelector('div').append(dbl,take);
+  if(available())d.querySelector('div').append(dbl);
+  d.querySelector('div').append(take);
   d.onclose=()=>{idleOpen=false;d.remove()};
   document.body.append(d);d.showModal();
  }
@@ -242,5 +251,5 @@
  setTimeout(checkIdle,1800);
  document.getElementById("guest")?.addEventListener("click",()=>setTimeout(checkIdle,650));
  new MutationObserver(()=>{if(!document.getElementById('homeScreen')?.hidden)setTimeout(checkIdle,400)}).observe(document.getElementById('homeScreen')||document.body,{attributes:true,attributeFilter:['hidden']});
- window.nyamAds={cfg:CFG,rewarded,left,adFree,setAdFree:v=>write('adfree',!!v),idleReward,checkIdle,idleState,deals,provider};
+ window.nyamAds={cfg:CFG,rewarded,left,adFree,setAdFree:v=>!release&&write('adfree',!!v),idleReward,checkIdle,idleState,deals,provider};
 })();

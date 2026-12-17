@@ -1,0 +1,6 @@
+# Retain the legacy minigame in source control only.
+/fruit.js export-ignore
+/fruit.css export-ignore
+/fruit-store.js export-ignore
+/modes.js export-ignore
+/modes.css export-ignore

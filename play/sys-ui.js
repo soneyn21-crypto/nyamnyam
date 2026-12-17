@@ -304,6 +304,7 @@
     for(let i=0;i<4;i++){const layer=h('span','');layer.style.setProperty('--i',i);layer.append(icon.cloneNode());stack.append(layer)}
     icon.replaceWith(stack);
    }
+   if(window.NYAM_RELEASE===true){b.disabled=true;b.querySelector('small').textContent='판매 준비 중'}
    b.onclick=()=>fakePay(name,price,()=>{S.fakeBuy(id);toast('구매 완료 · '+name);open('shop')});grid.append(b);
   }
   body.append(h('p','sysHint','무료 뽑기권은 미션·첫 클리어·패스로 넉넉히 받아요'));
@@ -331,7 +332,7 @@
  function viewPass(){
   const st=S.state,lv=S.passLevel();
   const top=h('div','sysPassTop','<b>시즌 '+st.pass.season+' 패스 · '+lv+'/'+S.PASS_LV+'</b><i class="sysBar"><i style="width:'+Math.round((st.pass.xp%S.PASS_XP)/S.PASS_XP*100)+'%"></i></i>');
-  if(!st.pass.premium){const b=h('button','sysBtn primary','유료 줄 열기');b.type='button';b.onclick=()=>fakePay('시즌 패스','₩9,900',()=>{S.fakeBuy('pass');toast('유료 줄이 열렸어요');open('pass')});top.append(b)}
+  if(!st.pass.premium&&window.NYAM_RELEASE!==true){const b=h('button','sysBtn primary','유료 줄 열기');b.type='button';b.onclick=()=>fakePay('시즌 패스','₩9,900',()=>{S.fakeBuy('pass');toast('유료 줄이 열렸어요');open('pass')});top.append(b)}
   body.append(top);
   const g=h('div','sysPass');g.append(h('div','sysPassRow sysPassHead','<b>단계</b><span>무료</span><span>유료</span>'));
   for(const r of S.passRows()){

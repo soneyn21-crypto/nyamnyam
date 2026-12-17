@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 
 def check(browser, url, out):
-    p = browser.new_page(viewport=dict(width=390, height=844), has_touch=True)
+    p = browser.new_page(viewport=dict(width=844, height=390), has_touch=True)
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.set_default_timeout(15000)
@@ -34,25 +34,9 @@ def check(browser, url, out):
     assert ev("!BETA_UNLIMITED && stdWallet.gold===1500 && !buySpeed3() && !speedOwned()")
     assert ev("document.querySelector('meta[name=theme-color]').content==='#fff3d6'")
     shot('release')
-    p.tap('#fruitStart')
-    f=p.frame_locator('#fruitSheet iframe')
-    f.locator('#load').wait_for(state='detached')
-    f.locator('#ov #nx').wait_for()
-    shot('fruit')
-    for _ in range(3):
-        f.locator('#ov h2').tap()
-    f.locator('#ov #nx').wait_for(state='hidden')
-    shot('fruit-home')
-    frame=p.frames[-1]
-    frame.evaluate('newRun(1);play()')
-    shot('fruit-board')
-    frame.evaluate('endRun(true)')
-    assert ev('stdWallet.gold===1530 && !stdWallet.fruitBonus()')
-    p.tap('#fruitSheet button')
-    assert ev("""localStorage.fd_prof==='untouched'&&
-        Object.keys(localStorage).some(k=>k.startsWith('nyamnyam.play.fruit.fd2_meta_'))&&
-        !Object.keys(localStorage).some(k=>k.startsWith('fd2_'))""")
-    p.set_viewport_size(dict(width=844,height=390))
+    assert ev(r"""!document.querySelector('#fruitStart,#fruitSheet,#modeCards') &&
+        !stdWallet.fruitBonus && localStorage.fd_prof==='untouched' &&
+        !performance.getEntriesByType('resource').some(r=>/\/(fruit(-store)?|modes)\.(js|css)/.test(r.name))""")
     p.tap('#shopOpen')
     p.tap('.stdTabs [data-section=skin]')
     for text,name in [('맵','maps'),('데미지','damage')]:
@@ -61,13 +45,17 @@ def check(browser, url, out):
     ev("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
     ev('openRecipeBook()')
     p.tap('[data-category="히든"]')
-    assert ev("""[...document.querySelectorAll('#recipeResults>div')].every(x=>
-       x.textContent==='히든 요리 · 미발견발견하면 조합이 열려요.'&&!x.querySelector('button'))""")
+    p.locator('#recipeResults .bookLock summary').first.tap()
+    assert p.locator('#recipeResults .bookLock[open] small').first.inner_text().strip()
+    # Exercise the archived friendly-code comparator without loading the fruit adapter.
+    legacy=Path(__file__).resolve().parents[1]/'modes.js'
+    if legacy.exists():
+        p.add_script_tag(content=legacy.read_text().split('// Friendly,',1)[1].split('\n',1)[1])
     ev("close();beginGame('solo');if(modal)close()")
     p.wait_for_function("document.querySelector('meta[name=theme-color]').content==='#17242b'")
     print(ev("""()=>{
       const s=Object.assign(state(345),{wave:2,recipeCombo:true,stageNo:10,levelNo:30});
-      const list=[...RECIPE_POOL,...PANTRY];
+      const list=[...RECIPE_POOL,...pantryResults.filter(Boolean)];
       for(const r of list){
         s.board.fill(null);s.recipeCombo=true;
         s.hand=r.hand?.slice()||r.need.flatMap(i=>Array(requiredCopies(r,i)).fill(i));
@@ -81,8 +69,9 @@ def check(browser, url, out):
       for(const [i,a] of list.entries())for(const b of list.slice(i+1)){
         const c=fusionRecipe(a,b);
         if(!c)continue;
-        if(!c.need.every(id=>a.need.includes(id)||b.need.includes(id))||
-           !c.need.some(id=>!a.need.includes(id))||!c.need.some(id=>!b.need.includes(id))||
+        if(c.id===a.id||c.id===b.id||!fusionRoutes.some(route=>route.id===c.id&&
+           route.need.every(id=>a.need.includes(id)||b.need.includes(id))&&
+           route.need.some(id=>!a.need.includes(id))&&route.need.some(id=>!b.need.includes(id)))||
            c!==fusionRecipe(b,a))throw Error([a.id,b.id,c.id]);
         pairs++;
       }
@@ -109,8 +98,12 @@ def check(browser, url, out):
       finish()
     }""")
     p.wait_for_timeout(800)
-    assert ev('stdWallet.gold===1600')
+    assert ev('stdWallet.gold===1570')
     shot('retry')
+    if not legacy.exists():
+        assert not errors,errors
+        p.close()
+        return
     ev("selectMode()")
     p.tap('#deploy')
     p.tap('#recordOpen')

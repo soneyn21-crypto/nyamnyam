@@ -22,14 +22,6 @@
   Object.assign(w,next);notify();return true;
  }
  const wallet={
-  fruitBonus(){
-   const now=new Date(),day=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
-   const current=read(WK,null);
-   if(!current||current.fruitDay>=day||!Number.isSafeInteger(current.gold))return false;
-   const next={...current,fruitDay:day,gold:current.gold+30};
-   try{localStorage.setItem(WK,JSON.stringify(next))}catch{return false}
-   Object.assign(w,next);notify();return true;
-  },
   // Store discovery and its one-time bonus in the same wallet snapshot.
   discovered:id=>Array.isArray(w.variants)&&w.variants.includes(id),
   collectVariant(id,bounty){

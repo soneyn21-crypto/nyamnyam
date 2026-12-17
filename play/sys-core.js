@@ -308,6 +308,7 @@
  }
  // 가짜 결제: 실제 결제·영수증 서버 없음. 체험용 표시만.
  function fakeBuy(product){
+  if(root.NYAM_RELEASE===true)return null;
   const receipt={id:'fake-'+now().toString(36),product,at:now(),test:true};
   if(product==='pass')S.pass.premium=true;
   else if(product==='tickets10')S.tickets+=10;
