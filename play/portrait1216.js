@@ -92,7 +92,7 @@
   if(!on)on=!!document.querySelector('.sysFinger')?.getClientRects().length;
   if(!on){const L=document.querySelector('.coachLayer');on=!!(L&&!L.hidden&&getComputedStyle(L).display!=='none'&&!L.classList.contains('p16NoDim'))}
   if(!on)on=!!document.querySelector('dialog.coachIntro[open]');
-  if(on&&document.querySelector('dialog.ui-confirm[open]'))on=false;
+  if(on&&document.querySelector('dialog.ui-confirm[open],#overlay:not([hidden]) .tutDone'))on=false;
   const lobby=!document.getElementById('homeScreen')?.hidden;
   sk.classList.toggle('skipLobby',lobby&&!document.querySelector('dialog[open]'));
   sk.hidden=!on;

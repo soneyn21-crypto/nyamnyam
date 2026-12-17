@@ -68,10 +68,33 @@
    const box=document.createElement('div');box.className='stdGains'+(won?' won':'');
    const h=document.createElement('b');h.textContent=won?'획득':'남는 것';box.append(h);
    const row=document.createElement('div');row.className='stdGainRow';
-   for(const [a,b] of gained){const c=document.createElement('span');c.innerHTML='<small></small><strong></strong>';c.querySelector('small').textContent=a;c.querySelector('strong').textContent=b;row.append(c)}
+   for(const [a,b] of gained){const c=document.createElement('span');c.innerHTML='<small></small><strong></strong>';c.dataset.reward=a;c.querySelector('small').textContent=a;c.querySelector('strong').textContent=b;row.append(c)}
    row.style.setProperty('--n',gained.length);box.append(row);
    if(!won&&(ls[k]||0)>=2){const tip=document.createElement('small');tip.className='stdGainTip';tip.textContent='다음 판 시작 골드 800 추가';box.append(tip)}
    const anchor=dlg.querySelector('.stdStars')||dlg.firstElementChild;anchor.after(box);
+   const actions=dlg.querySelector('.options');
+   if(!actions)return;
+   const info=document.createElement('button');
+   info.type='button';info.className='resultInfo r16Btn';info.dataset.r16='cream';
+   info.textContent='상세';info.setAttribute('aria-label','보상 상세');
+   const icon=new Image();icon.src='art/ui2/ic_search.webp';icon.alt='';icon.className='r16Ico';info.prepend(icon);
+   info.onclick=()=>{
+    const detail=document.createElement('dialog');
+    detail.className='resultDetails';
+    const title=document.createElement('h3');title.textContent='전투 결과 상세';detail.append(title);
+    const line=text=>{if(text){const p=document.createElement('p');p.textContent=text;detail.append(p)}};
+    line(dlg.querySelector('.stdFirstWin')?.textContent);
+    line(dlg.querySelector('.stdStars small')?.textContent);
+    for(const chip of row.children){
+     line(chip.dataset.order?'보스 주문 · '+chip.dataset.order+' · '+chip.dataset.detail:
+      chip.querySelector('small').textContent+' '+chip.querySelector('strong').textContent);
+    }
+    for(const note of dlg.querySelectorAll('.resultMissionNote,.stdGainTip,.journeyResult'))line(note.textContent);
+    const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','닫기');
+    x.onclick=()=>detail.close();detail.append(x);
+    detail.onclose=()=>detail.remove();document.body.append(detail);detail.showModal();
+   };
+   actions.append(info);
   };
   setTimeout(put,260);
  });

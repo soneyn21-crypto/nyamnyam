@@ -175,8 +175,10 @@
    if(!box){if(++tries<40)setTimeout(put,150);return}
    if(box.querySelector('.f2OrderGain'))return;
    const n=document.createElement('span');n.className='f2OrderGain';n.innerHTML='<small></small><strong></strong>';
-   n.querySelector('small').textContent='보스 주문 · '+s.f2.order;
-   n.querySelector('strong').textContent=ok?'+'+gold+' 골드 · 뽑기권 +'+tok+'장':'보스 피해 '+Math.round(share*100)+'%';
+   n.dataset.order=s.f2.order;
+   n.querySelector('small').textContent='보스 주문';
+   n.dataset.detail=ok?'골드 +'+gold+' · 뽑기권 +'+tok+'장':'보스 피해 '+Math.round(share*100)+'%';
+   n.querySelector('strong').textContent=ok?'달성':Math.round(share*100)+'%';
    n.dataset.ok=String(ok);box.append(n);
   };setTimeout(put,360);
  });
