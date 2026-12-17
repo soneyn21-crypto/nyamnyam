@@ -20,9 +20,10 @@
   const box=document.createElement('div');box.id='uiIconSprite';box.setAttribute('aria-hidden','true');box.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';box.innerHTML=SPRITE;
   (document.body||document.documentElement).prepend(box);
  }
+ const kitchen={coin:'gold',chefhat:'hat',card:'cards',crown:'season',medal:'badge',daily:'calendar',settings:'gear',close:'exit',play:'resume',mission:'quest',shop:'store',refresh:'new',menu:'book'};
  function markup(name,opt={}){
   const label=opt.label?` role="img" aria-label="${String(opt.label).replace(/"/g,'&quot;')}"`:' aria-hidden="true"';
-  return `<svg class="ui-ico ui-ico--${name}${opt.className?' '+opt.className:''}"${label} focusable="false"><use href="#ui-i-${name}"/></svg>`;
+  return `<svg class="ui-ico ui-ico--${name}${opt.className?' '+opt.className:''}"${label} focusable="false"><image width="100%" height="100%" href="art/kitchen/${kitchen[name]||name}.webp"/></svg>`;
  }
  function nyamIcon(name,opt){mount();return markup(name,opt)}
  nyamIcon.el=(name,opt)=>{const t=document.createElement('template');t.innerHTML=nyamIcon(name,opt);return t.content.firstElementChild};

@@ -1,12 +1,13 @@
 // Artwork is decorative. Keep button children, handlers and accessible names intact.
 (()=>{
  const art={
-  themeOpen:'profile',speed:'speed',matchMenu:'pause',turnStart:'battle',reroll:'roll',exchange:'swap',cook:'hat',wild:'ticket',
+  themeOpen:'palette',speed:'speed',matchMenu:'pause',turnStart:'battle',reroll:'roll',exchange:'swap',cook:'hat',wild:'ticket',
   screenSwitch:'screen',expandGame:'screen',installGame:'install',heroDeploy:'flag',heroChoose:'hero',adDouble:'playad',
-  masterSwitch:'sound',musicSwitch:'music',autoMergeSwitch:'formation',guideInstall:'install',powerMode:'gear',
+  masterSwitch:'sound',musicSwitch:'music',autoMergeSwitch:'merge',guideInstall:'install',powerMode:'battery',
   tutorialStart:'story',coachAgain:'help',checkBuild:'roll',nativeSettingsReturn:'check',pantryLaunch:'bag'
  }
  const match=[
+ ['ticket',/^한 번 더/],['friends',/친구|친선|초대/],['guild',/길드/],['boss',/월드 보스/],['vibrate',/진동/],['battery',/저사양/],['merge',/자동 합성/],['palette',/테마/],['next',/^다음/],['new',/새로고침/],['season',/시즌패스/],['month',/월간패스/],['wok',/조리도구/],['joker',/조커/],['quill',/작성|편집/],
  ['pause',/^일시정지/],['resume',/전투 계속/],['aura',/오라/],['battle',/타격/],['rank',/^능력치/],['armor',/^장비/],['badge',/승급|훈장/],['map',/월드|지역|지도/],['formation',/자동 합성/],['screen',/왼손/],['music',/배경 음악/],['gear',/저사양/],['profile',/테마/],['book',/조합표/],['exit',/^(닫기|취소|나가기|포기|✕|✖|×|X|거절)$/],['back',/뒤로|돌아가|이전|복귀|^‹/],['resume',/이어하기|계속하기|재개/],['new',/새 게임|처음부터|다시 하기|재도전/],
  ['enter',/로그인|로그아웃|가입|접속/],['save',/저장|등록|적용/],['playad',/광고|동영상/],['roll',/다시 돌|새로고침|갱신|초기화/],['swap',/교환|교체|변경|전환/],
  ['check',/수락|확인|완료|선택|결정|동의|예$/],['install',/설치|다운로드/],['screen',/전체화면|전체 화면|왼손|화면/],['music',/음악|BGM/],['sound',/소리|효과음|진동/],['gear',/설정|저사양|조작|옵션/],
@@ -43,12 +44,13 @@
    else if(/무기|반지|투구|갑옷|방패|신발|목걸이/.test(t))key='armor'
    else if(/예|네|완료|결정/.test(t))key='check'
   }
+  if(!key&&!existing&&b.matches('.sysBtn,.stdShowMore,.r16Btn')&&t)key='next'
   if(!key&&!existing)return
   if(!key&&(!t||t.length>28))return
   if(!key)key='original'
   if(b.dataset.glyph===key)return
   b.dataset.glyph=key
-  if(key!=='original')b.style.setProperty('--glyph','url("art/emblems/'+key+'.svg")')
+  if(key!=='original')b.style.setProperty('--glyph','url("art/kitchen/'+key+'.webp")')
   b.toggleAttribute('data-with-art',!!existing&&!art[b.id])
   if(key==='exit'&&!b.getAttribute('aria-label'))b.setAttribute('aria-label',t||'닫기')
  }

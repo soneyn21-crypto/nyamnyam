@@ -50,11 +50,11 @@
   const passes=make('div','passLinks'),awards=make('div','passAwards');
   for(const [monthly,title] of [[false,'시즌 패스'],[true,'월간 패스']]){
     const link=make('button','passAward');link.type='button';
-    const emblem=make('img','passEmblem',{alt:'',src:monthly?'art/ui/pass-month.svg':'art/ui/pass-season.svg'});
+    const emblem=make('img','passEmblem',{alt:'',src:monthly?'art/kitchen/month.webp':'art/kitchen/season.webp'});
     link.append(emblem,make('span','passRibbon',{textContent:title}));
     link.onclick=()=>window.openPass(monthly);awards.append(link);
   }
-  const league=make('button','passLink');league.type='button';league.textContent='유저 리그';league.onclick=()=>import('./league/ui.js?v=illustrated2').then(m=>m.openLeague(nick()));passes.append(league);
+  const league=make('button','passLink');league.type='button';league.textContent='유저 리그';league.onclick=()=>import('./league/ui.js?paint80-v=illustrated2').then(m=>m.openLeague(nick()));passes.append(league);
   side.append(passes);
   const main = make('div', 'lobMain');
   const nav = make('nav', 'lobNav', { ariaLabel: '로비 메뉴' });

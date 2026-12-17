@@ -78,10 +78,10 @@ const modes={rank:'랭킹 아레나',fair:'균등 아레나',coop:'협동 방어
 const tabs=['아레나','랭킹','월드 보스','길드','친구','명예 상점']
 const icons=['swords','trophy','badge-fork','chefhat','gift','chest']
 const icon=i=>'<img alt="" src="art/ui/icon-'+icons[i]+'.webp">'
-const glyphs={close:'exit',account:'profile',form:'formation',campaign:'flag',leave:'back',cancel:'exit',add:'plus',create:'league',join:'enter',exit:'exit',check:'calendar',donate:'gold',accept:'check',invite:'battle',pair:'formation',gift:'gift',buy:'store',queue:'battle'}
+const glyphs={close:'exit',account:'profile',form:'formation',campaign:'flag',leave:'back',cancel:'exit',add:'plus',create:'guild',join:'enter',exit:'exit',check:'calendar',donate:'gold',accept:'check',invite:'battle',pair:'formation',gift:'gift',buy:'store',queue:'battle'}
 const btn=(op,x,t,disabled=false)=>{
  const iconName=op==='sort'?({score:'trophy',power:'battle',wave:'flag',best:'speed',damage:'hero'}[x]):glyphs[op]
- const picture=iconName&&!t.includes('<img')?'<img src="art/emblems/'+iconName+'.svg" alt="">':''
+ const picture=iconName&&!t.includes('<img')?'<img src="art/kitchen/'+iconName+'.webp" alt="">':''
  return '<button data-op="'+op+'" data-x="'+x+'" '+(op==='close'?'aria-label="닫기" ':'')+(disabled?'disabled':'')+'>'+picture+t+'</button>'
 }
 const row=(...x)=>'<div class="row">'+x.join('')+'</div>'
@@ -218,7 +218,7 @@ export function openLeague(name){
   const p=state.me,locked=state.game||state.queue
   $('header').innerHTML='<b>셰프 리그</b><span>'+p.name+' #'+p.id+'</span> 명예 '+fmt(p.honor)+(state.game?btn('campaign','',native?'전장 복귀':'모험 연동'):locked?'':btn('close','','✕'))
   $('nav').hidden=!!locked
-  if(!locked)$('nav').innerHTML=tabs.map((x,i)=>btn('tab',i,icon(i)+x+(i===4&&(p.requests.length||p.invite.until>state.now)?' ●':''),i===tab)).join('')
+  if(!locked)$('nav').innerHTML=tabs.map((x,i)=>btn('tab',i,'<img alt="" src="art/kitchen/'+['battle','ladder','boss','guild','friends','chest'][i]+'.webp">'+x+(i===4&&(p.requests.length||p.invite.until>state.now)?' ●':''),i===tab)).join('')
   const html=page()
   if(html!==last&&!$('input:focus')){
    const y=$('main').scrollTop

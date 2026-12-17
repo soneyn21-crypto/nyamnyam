@@ -145,7 +145,7 @@
    const b=h('button','sysSlot');b.type='button';b.dataset.slot=i;b.classList.toggle('on',i===pickSlot);
    const u=id&&S.byId[id];
    if(u){const c=card(id,bestRar(id));if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));b.append(h('small','sysRange',RANGE_ICON[u.range]+' '+Math.round(D.coverage[u.range].best*100)+'%'))}
-   else b.append(h('span','sysEmpty','+'));
+   else b.append(h('span','sysEmpty sysAdd','+'));
    b.onclick=()=>{pickSlot=i;open('form')};row.append(b);
   });
   body.append(grid);
