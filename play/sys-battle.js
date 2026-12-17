@@ -86,7 +86,7 @@
   else if(next)actions.push(['다음 '+(next.floor?next.name:next.name),()=>{S.select(next.w,next.l,next.d);start(next,true)},'primary']);
   actions.push(['다시 하기',()=>start(info,true),next||pack?'':'primary'],['로비',()=>{active=null;tint(false);if(typeof selectMode==='function')selectMode();else{close();showHome()}window.nyamSysTut?.afterBattle?.(out,info)}]);
   dialog(won?'냠냠 방어 완료!':'다시 도전해요',
-   '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+(won?'':'<p class="sysHint">'+(out.stuck?'편성 추천으로 덱을 바꿔 봐요':'권장 전투력 '+info.rec.toLocaleString('ko-KR'))+'</p>')+'</div>',actions);
+   '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+(won?'':'<p class="sysHint">'+(out.stuck?'편성 추천으로 덱을 바꿔 봐요':'권장 전투력 '+S.formatPower(info.rec))+'</p>')+'</div>',actions);
   try{if(typeof resultReaction==='function')resultReaction()}catch{}
   window.nyamSysTut?.onResult?.(out,info);
   window.nyamSysUI?.paintTile?.();

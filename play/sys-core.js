@@ -94,6 +94,8 @@
  function slotFits(i,id){const s=SLOT_OF[i],u=byId[id];return !!(s&&u&&u.star>=s.lo&&u.star<=s.hi)}
  function formCost(slots=S.form.slots){let c=0;for(const id of slots)if(id)c+=byId[id]?.cost||0;return c}
  function unitPower(id){const u=byId[id];if(!u)return 0;return u.base*D.starCoef[u.star]*(1+unitBonus(id).total)}
+ // UI points only. Keep combat ratios, thresholds and saved data in base units.
+ const formatPower=value=>Math.round(value*100).toLocaleString('ko-KR');
  function power(slots=S.form.slots,hero=S.form.hero){
   let sum=0;for(const id of slots)if(id&&owned(id))sum+=unitPower(id);
   return Math.round(sum*(1+codex().total)*heroFactor(slots,hero));
@@ -364,7 +366,7 @@
  root.nyamSys={KEY,D,byId,get state(){return S},save,reload(){S=load();return S},reset(){S=fresh();seedStart(S);save();return S},
   setRandom(f){rnd=f},dayKey,weekNo,
   units:D.units,pool,livePool,artOk,owned,copies,unitBonus,codex,heroes,heroFactor,
-  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,power,setSlot,setHero,recommend,gimmicks,COUNTER,
+  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,power,formatPower,setSlot,setHero,recommend,gimmicks,COUNTER,
   coverage,coverCells,PATH,inRange,
   rates,gachaLevel,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,

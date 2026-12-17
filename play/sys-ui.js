@@ -55,7 +55,7 @@
  hub.querySelector('.sysTutAgain').onclick=()=>{hub.close();S.state.tut.hints={};S.save();window.nyamSysTut?.replay()};
  hub.addEventListener('close',()=>{paintTile();window.nyamSysTut?.onHubClose?.()});
  function paintHead(){
-  hub.querySelector('.sysPow').innerHTML='전투력 <b>'+fmt(S.power())+'</b>';
+  hub.querySelector('.sysPow').innerHTML='전투력 <b>'+S.formatPower(S.power())+'</b>';
   hub.querySelector('.sysTix').innerHTML='<img src="art/ui/icon-ticket.webp" alt="" loading="lazy"> <b>'+fmt(S.state.tickets)+'장</b>';
   hub.querySelector('.sysTutAgain').hidden=S.cleared(1,10,0)||S.state.legacy&&false;
   const bd=S.badges();
@@ -98,7 +98,7 @@
    const info=S.stageInfo(w,l,d),can=S.canPlay(w,l,d);
    const b=h('button','sysStage');b.type='button';b.disabled=!can;b.dataset.stage=info.key;
    const st=S.state.camp.stars[info.key]||0;
-   b.innerHTML='<b>'+w+'-'+l+'</b>'+(info.boss?'<em>'+info.boss+'</em>':'')+'<span class="sysRec'+(pow>=info.rec?' ok':'')+'">권장 '+fmt(info.rec)+'</span><i class="sysStar3">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</i>';
+   b.innerHTML='<b>'+w+'-'+l+'</b>'+(info.boss?'<em>'+info.boss+'</em>':'')+'<span class="sysRec'+(pow>=info.rec?' ok':'')+'">권장 '+S.formatPower(info.rec)+'</span><i class="sysStar3">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</i>';
    b.onclick=()=>stageSheet(info);list.append(b);
   }
   body.append(list);
@@ -108,14 +108,14 @@
   const pow=S.power(),ok=pow>=info.rec;
   const box=h('div','sysStageSheet');
   box.innerHTML='<h3>'+['노말','하드','헬'][info.d]+' '+info.name+(info.boss?' · '+info.boss:'')+'</h3>'
-   +'<p class="sysBig">권장 전투력 <b>'+fmt(info.rec)+'</b> · 내 전투력 <b class="'+(ok?'ok':'low')+'">'+fmt(pow)+'</b></p>'
+   +'<p class="sysBig">권장 전투력 <b>'+S.formatPower(info.rec)+'</b> · 내 전투력 <b class="'+(ok?'ok':'low')+'">'+S.formatPower(pow)+'</b></p>'
    +'<p>기믹 · '+esc(info.gimmicks.join(' · '))+(info.d?' · 적 속도 +'+Math.round((info.speed-1)*100)+'%':'')+(info.phases>1?' · 보스 '+info.phases+'페이즈':'')+'</p>'
    +'<ol class="sysGoals">'+S.starGoals(info).map(g=>'<li>'+esc(g.text)+'</li>').join('')+'</ol>'
    +'<p class="sysReward">첫 클리어 · 골드 '+fmt(info.reward.gold)+(info.reward.tickets?' · 뽑기권 '+info.reward.tickets:'')+(info.reward.frags?' · 4총사 조각 '+info.reward.frags:'')+(info.reward.srUp?' · SR 확률 업':'')+'</p>';
   const row=h('div','sysRow');
   const back=h('button','sysBtn','뒤로');back.type='button';back.onclick=()=>open('camp');
   const rec=h('button','sysBtn','덱 추천');rec.type='button';rec.dataset.sys='recommend';
-  rec.onclick=()=>{if(!S.unlocked('form')){toast(S.lockText('form'));return}S.recommend(info.w,info.d);toast('추천 편성 완료 · 전투력 '+fmt(S.power()));stageSheet(info)};
+  rec.onclick=()=>{if(!S.unlocked('form')){toast(S.lockText('form'));return}S.recommend(info.w,info.d);toast('추천 편성 완료 · 전투력 '+S.formatPower(S.power()));stageSheet(info)};
   const go=h('button','sysBtn primary','출전');go.type='button';go.dataset.sys='go';
   go.onclick=()=>{S.select(info.w,info.l,info.d);hub.close();window.nyamSysBattle?.start(info)};
   row.append(back,rec,go);box.append(row);body.append(box);
@@ -126,7 +126,7 @@
  function viewForm(){
   const st=S.state,sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d);
   const top=h('div','sysFormTop');
-  top.innerHTML='<div class="sysBigPow">전투력 <b>'+fmt(S.power())+'</b><small>권장 '+fmt(info.rec)+' · '+info.name+'</small></div><div class="sysCost">코스트 <b>'+S.formCost()+'</b>/'+D.costCap+'</div>';
+  top.innerHTML='<div class="sysBigPow">전투력 <b>'+S.formatPower(S.power())+'</b><small>권장 '+S.formatPower(info.rec)+' · '+info.name+'</small></div><div class="sysCost">코스트 <b>'+S.formCost()+'</b>/'+D.costCap+'</div>';
   const rec=h('button','sysBtn primary','덱 추천');rec.type='button';rec.dataset.sys='recommend';
   rec.onclick=()=>{const r=S.recommend();toast('기믹 대응 · '+r.gimmicks.join('·'));open('form')};
   top.append(rec);body.append(top);
@@ -156,7 +156,7 @@
   for(const id of cands){
    const u=S.byId[id],c=card(id,bestRar(id));
    const b=h('button','sysPickBtn');b.type='button';if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));
-   b.append(h('small','',RANGE_ICON[u.range]+' '+D.rangeKo[u.range]+' · '+D.skillKo[u.skill]+' · '+fmt(Math.round(S.unitPower(id)))));
+   b.append(h('small','',RANGE_ICON[u.range]+' '+D.rangeKo[u.range]+' · '+D.skillKo[u.skill]+' · '+S.formatPower(S.unitPower(id))));
    b.classList.toggle('on',st.form.slots[pickSlot]===id);
    b.onclick=()=>{const r=S.setSlot(pickSlot,st.form.slots[pickSlot]===id?null:id);if(!r.ok)toast(r.why);open('form')};
    list.append(b);
@@ -412,7 +412,7 @@
   const sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d),no=b.querySelector('.lobStageNo'),nm=b.querySelector('.lobStageName');
   const cap='스테이지 '+['노말','하드','헬'][sel.d]+' '+info.name;
   if(no&&no.textContent!==cap)no.textContent=cap;
-  const name=(WNAME[sel.w-1]||'')+' · 권장 '+fmt(info.rec)+(info.boss?' · '+info.boss:'');
+  const name=(WNAME[sel.w-1]||'')+' · 권장 '+S.formatPower(info.rec)+(info.boss?' · '+info.boss:'');
   if(nm&&nm.textContent!==name)nm.textContent=name;
   const st=S.state.camp.stars[info.key]||0;b.querySelectorAll('.lobStars i').forEach((n,i)=>n.classList.toggle('on',i<st));
   b.setAttribute('aria-label',cap+' · 모험 지도');
@@ -422,7 +422,7 @@
   if(!tile)return;
   const bd=S.badges(),any=Object.values(bd).some(Boolean);
   let dot=tile.querySelector('.stdDot');if(any&&!dot){dot=h('i','stdDot');tile.append(dot)}else if(!any&&dot)dot.remove();
-  if(powPill)powPill.innerHTML='전투력 <b>'+fmt(S.power())+'</b>';
+  if(powPill)powPill.innerHTML='전투력 <b>'+S.formatPower(S.power())+'</b>';
  }
  const mo=new MutationObserver(()=>{if(document.body.dataset.lobby){mountTile();paintTile()}});
  mo.observe(document.body,{attributes:true,attributeFilter:['data-lobby']});

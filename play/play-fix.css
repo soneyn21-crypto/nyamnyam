@@ -409,3 +409,18 @@
   .layout .hud #danger #count{font-size:min(13px,21cqw)!important;letter-spacing:-.05em!important}
  }
 }
+
+@layer playFix {
+ body[data-turn=fight] .fightReport[data-order]:not([data-order=""])::before{
+  bottom:auto!important;top:calc(100% + 4px)!important
+ }
+ body:not([data-turn=fight]) .kitchen.fixedHand:has(#jokerstatus:not(:empty)){
+  & #drawPanel{height:calc(100% - 18px)!important;align-self:start!important}
+  & >.battleTools{position:relative!important;grid-area:1 / 1 / 2 / -1!important;align-self:end!important;inset:auto!important;height:17px!important}
+  & #jokerstatus{line-height:16px!important;height:16px!important;padding-block:0!important;font-size:11px!important}
+ }
+ @media(max-height:400px){
+  #dialog.r16Pause .pauseNote{display:none!important}
+  #dialog.r16Pause .r16PauseArt{width:32px!important;height:32px!important;animation:none!important}
+ }
+}
