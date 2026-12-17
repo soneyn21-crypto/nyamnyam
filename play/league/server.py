@@ -2,17 +2,35 @@
 import hashlib, json, os, random, re, secrets, sqlite3, time
 from pathlib import Path
 from aiohttp import web
+from accounts import Accounts
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
 DAY = 86400
+BALANCE=json.JSONDecoder().raw_decode((ROOT/'data/sys-balance.js').read_text().split('window.NYAM_SYS_DATA=')[1])[0]
+UNITS={u['id']:u for u in BALANCE['units']}
+SLOTS=[s for s in BALANCE['slots'] for _ in range(s['size'])]
+
+def roster(slots):
+    require(isinstance(slots,list) and len(slots)==len(SLOTS),'편성을 확인하세요')
+    chosen=[]
+    for slot,k in zip(SLOTS,slots):
+        if k is None:continue
+        require(isinstance(k,str) and k in UNITS and k not in chosen,'요리몬 중복 또는 오류')
+        require(slot['lo']<=UNITS[k]['star']<=slot['hi'],'편성 위치 오류')
+        chosen.append(k)
+    require(sum(UNITS[k]['cost'] for k in chosen)<=BALANCE['costCap'],'편성 비용 초과')
+    return chosen
+
 MODES = ('rank','fair','coop','war','duel','boss')
 def require(ok, msg='지금은 할 수 없어요'):
     if not ok:
         raise ValueError(msg)
 
 def power(p):
-    return 43200 + p['xp'] * 120
+    deck=p.get('deck',[])
+    base=sum(UNITS[k]['base']*BALANCE['starCoef'][str(UNITS[k]['star'])] for k in deck)
+    return (round(base)*100 if deck else 43200) + p['xp'] * 120
 
 def prize(p):
     return 30 + min(6,p['score']//100)*20
@@ -90,7 +108,7 @@ class League:
             p=self.users[i]
             p.update(game=gid,result='',invite={})
             self.queue.pop(i,None)
-            g['players'][i]=dict(hp=100,foes=0,gold=30,atk=4+(0 if mode in ('fair','duel') else min(6,p['xp']//30)+min(2,self.guilds.get(p['guild'],{}).get('points',0)//100)),
+            g['players'][i]=dict(deck=p.get('deck',[]),incoming=0,aid=0,hp=100,foes=0,gold=30,atk=4+(0 if mode in ('fair','duel') else min(3,max(0,power(p)-43200)//65000)+min(6,p['xp']//30)+min(2,self.guilds.get(p['guild'],{}).get('points',0)//100)),
                 damage=0,moves=0,ready=self.now,shield=0)
         self.games[gid]=g
 
@@ -182,9 +200,11 @@ class League:
                 require(a['gold']>=18 and len(team)==2)
                 b=next(v for j,v in team.items() if j!=i)
                 if g['mode']=='coop':
+                    b['aid']+=1
                     b['shield']+=20
                     b['foes']=max(0,b['foes']-30)
                 else:
+                    b['incoming']+=1
                     b['foes']+=25
                 a['gold']-=18
             else:
@@ -295,7 +315,10 @@ def app_for(path):
     league=League(path)
     limits=defaultdict(list)
     registrations=defaultdict(list)
-    app=web.Application(client_max_size=2048)
+    app=web.Application(client_max_size=1000000)
+    accounts=Accounts(league.db)
+    app['league']=league
+    app.router.add_post('/account-api',accounts.handle)
     async def api(req):
         if req.content_type!='application/json' or req.headers.get('Sec-Fetch-Site')=='cross-site':
             raise web.HTTPForbidden()
@@ -310,11 +333,12 @@ def app_for(path):
             require(isinstance(data,dict))
             league.advance(now)
             key=str(data.get('key',''))
-            if hashlib.sha256(key.encode()).hexdigest() not in league.keys:
+            account=accounts.current(req)
+            if not account and hashlib.sha256(key.encode()).hexdigest() not in league.keys:
                 recent=registrations[ip]=[t for t in registrations[ip] if t>now-3600]
                 require(len(recent)<30,'잠시 후 다시 시도하세요')
                 recent.append(now)
-            i=league.enter(key,str(data.get('name','')))
+            i=account[1] if account else league.enter(key,str(data.get('name','')))
             league.online[i]=now
             p=league.users[i]
             p['seen']=now
@@ -322,6 +346,8 @@ def app_for(path):
             if data.get('op') and data.get('seq')==p['seq']+1:
                 p['seq']+=1
                 try:
+                    if data['op'] in ('queue','accept') and 'slots' in data:
+                        p['deck']=roster(data['slots'])
                     league.action(i,data['op'],str(data.get('x','')))
                 except ValueError as exc:
                     err=str(exc)
