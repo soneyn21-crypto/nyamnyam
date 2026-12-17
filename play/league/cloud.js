@@ -7,7 +7,8 @@ async function post(path,body,token){
  if(!r.ok){
   if(d.message==='conflict')throw Error('다른 기기에서 저장했습니다. 다시 로그인해 주세요.')
   if(r.status===429)throw Error('요청이 많아요. 잠시 후 다시 시도해 주세요.')
-  if(d.error_code==='email_not_confirmed')throw Error('이메일 인증 후 로그인하세요.')
+  if(d.error_code==='email_not_confirmed'&&path.startsWith('/auth/v1/token?grant_type=password'))return {pending:true}
+  if(d.error_code==='weak_password')throw Error('더 안전한 비밀번호를 입력해 주세요.')
   if(d.error_code==='invalid_credentials')throw Error('이메일과 비밀번호를 확인하세요.')
   throw Error(r.status===401?'다시 로그인해 주세요.':'연결 실패 · 잠시 후 다시 시도해 주세요.')
  }
@@ -39,9 +40,14 @@ export async function account({op,name,password,snapshot,rev}){
   if(old)await post('/auth/v1/logout?scope=local',{},old.access).catch(()=>{})
   return {}
  }
+ const redirect='?redirect_to='+encodeURIComponent('https://soneyn21-crypto.github.io/nyamnyam/play/verified.html')
+ if(op==='resend'){
+  await post('/auth/v1/resend'+redirect,{type:'signup',email:name})
+  return {pending:true}
+ }
  if(op==='join'||op==='login'){
-  const d=await post(op==='join'?'/auth/v1/signup?redirect_to='+encodeURIComponent('https://soneyn21-crypto.github.io/nyamnyam/play/verified.html'):'/auth/v1/token?grant_type=password',{email:name,password})
-  if(!d.access_token)throw Error('메일에서 인증한 뒤 이 창에서 로그인하세요. 연결 오류가 떠도 로그인을 시도해 보세요.')
+  const d=await post(op==='join'?'/auth/v1/signup'+redirect:'/auth/v1/token?grant_type=password',{email:name,password})
+  if(!d.access_token)return {pending:true}
   const data=await post('/rest/v1/rpc/nyam_cloud',{cmd:'login',data:{snapshot}},d.access_token)
   store(d)
   return {...data,name:d.user.email}

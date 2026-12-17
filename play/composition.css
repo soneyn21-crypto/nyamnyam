@@ -144,3 +144,9 @@
  #homeScreen #playMenu .passAwards{top:19dvh!important;gap:3dvh!important}
  #homeScreen #playMenu .lobMain #deploy:not([hidden])::before{translate:0 -.7dvh!important}
 }
+@layer composition{
+ #chefAuth input[hidden]{display:none!important}
+ #chefAuth p,#chefAuth #cloudNote{overflow-wrap:anywhere;word-break:keep-all;font-size:clamp(13px,3.5dvh,16px)!important;line-height:1.3}
+ #chefAuth button[value=resend]{padding-inline:6px!important}
+ #chefAuth button:disabled{opacity:.65!important}
+}

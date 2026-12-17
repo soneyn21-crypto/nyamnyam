@@ -4,7 +4,7 @@
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
-  if(cloud)return (await import('./cloud.js?v=verify1')).account(body)
+  if(cloud)return (await import('./cloud.js?v=flow3')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()
@@ -36,8 +36,45 @@
  document.body.append(dialog)
  const form=dialog.querySelector('form'),[id,pw]=form.querySelectorAll('input')
  if(cloud){id.type='email';id.maxLength=254;id.placeholder='이메일 주소';id.setAttribute('aria-label','이메일 주소')}
+ let waiting=false,busy=false,lastTry=0,resendAt=0,timer
+ const heading=form.querySelector('h2'),hint=form.querySelector('p')
+ function waitForMail(sent){
+  waiting=true
+  heading.textContent='메일 인증 대기 중'
+  hint.textContent=id.value+' · 메일에서 인증하고 이 앱으로 돌아오세요.'
+  id.hidden=pw.hidden=true
+  form.querySelector('div').innerHTML='<button value="login">인증 확인</button><button value="resend">다시 보내기</button><button type="button">수정</button>'
+  form.querySelector('[type=button]').onclick=()=>{const email=id.value;clearInterval(timer);waiting=false;status='';open();id.value=email}
+  if(sent)resendAt=Date.now()+60000
+  clearInterval(timer)
+  const tick=()=>{
+   const left=Math.ceil((resendAt-Date.now())/1000),b=form.querySelector('[value=resend]')
+   if(!b)return
+   b.disabled=busy||left>0
+   b.textContent=left>0?'재전송 '+left+'초':'다시 보내기'
+  }
+  tick();timer=setInterval(tick,500)
+  update(sent?'돌아오면 자동으로 로그인합니다. 메일이 없으면 스팸함도 확인해 주세요.':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
+ }
+ function resume(){
+  if(!waiting||busy||!dialog.open||document.hidden||Date.now()-lastTry<1500)return
+  form.requestSubmit(form.querySelector('[value=login]'))
+ }
+ if(cloud){
+  addEventListener('focus',resume)
+  document.addEventListener('visibilitychange',resume)
+  addEventListener('pageshow',resume)
+  if(window.BroadcastChannel){
+   const channel=new BroadcastChannel('nyam-mail-v1')
+   channel.onmessage=()=>setTimeout(resume,1600)
+  }
+ }
  function open(){
-  form.querySelector('p').textContent=user?user+' · 모험 진행, 편성, 영웅 자동 저장':'가입하면 이 기기의 게스트 기록을 이어받습니다.'
+  heading.textContent='셰프 계정'
+  id.hidden=pw.hidden=false
+  if(cloud){id.autocapitalize='none';id.spellcheck=false;pw.minLength=8;pw.placeholder='비밀번호 · 8자 이상'}
+
+  form.querySelector('p').textContent=user?user+' · 모험 진행, 편성, 영웅 자동 저장':'가입하면 게스트 기록을 이어받고, 로그인하면 계정 기록을 불러옵니다.'
   form.querySelector('div').innerHTML=(user?'<button value="logout">로그아웃</button><button value="login">다시 로그인</button>':'<button value="login">로그인</button><button value="join">회원가입</button>')+'<button type="button">닫기</button>'
   id.value=user;id.readOnly=!!user
   form.querySelector('[value=logout]')?.setAttribute('formnovalidate','')
@@ -45,21 +82,26 @@
   update(status||'다른 서비스와 다른 비밀번호를 사용하세요.')
   dialog.showModal()
  }
- dialog.onclose=()=>pw.value=''
+ dialog.onclose=()=>{waiting=false;clearInterval(timer);pw.value='';if(!user)status=''}
  button.onclick=open
  window.chefCloud={user,open,save}
  form.onsubmit=async e=>{
   e.preventDefault()
-  const op=e.submitter.value
-  if(!op)return
+  const op=e.submitter?.value||'login'
+  if(!op||busy)return
+  if(waiting&&op==='resend'&&Date.now()<resendAt)return
   if(user&&op==='login'&&!confirm('서버에 저장된 기록을 불러옵니다. 동기화되지 않은 변경은 사라집니다.'))return
+  busy=true
+  if(waiting)lastTry=Date.now()
+  update(op==='resend'?'인증 메일을 보내고 있어요…':op==='join'?'가입 신청 중…':'계정 확인 중…')
   for(const b of form.querySelectorAll('button'))b.disabled=true
   try{
    await save()
    if(op==='logout'&&last!==JSON.stringify(snapshot())&&!confirm('저장되지 않은 기록이 있어요. 로그아웃할까요?'))return
    const data=snapshot()
-   if(cloud&&op==='login'&&!user&&!confirm('기존 계정에는 서버 기록을 불러옵니다. 이 기기의 게스트 기록은 로그아웃하면 복원됩니다.'))return
    const d=await request({op,name:id.value.trim(),password:pw.value,key:localStorage.getItem('fdp-league-key'),snapshot:cloud||op==='join'?data:{}})
+   if(d.pending){if(dialog.open)waitForMail(op!=='login');return}
+   waiting=false;clearInterval(timer)
    stopped=true
    if(op==='logout'){
     restore(JSON.parse(localStorage.getItem('fdp-guest-backup')||'{}'))
@@ -73,8 +115,8 @@
     localStorage.setItem('fdp-synced',JSON.stringify(snapshot()))
    }
    location.reload()
-  }catch(e){update(e.message)}
-  finally{for(const b of form.querySelectorAll('button'))b.disabled=false}
+  }catch(e){update(e.name==='TimeoutError'||e instanceof TypeError?'연결이 지연됐어요. 다시 시도해 주세요.':e.message)}
+  finally{busy=false;for(const b of form.querySelectorAll('button'))b.disabled=b.value==='resend'&&Date.now()<resendAt}
  }
  if(user){
   setInterval(save,4000)
