@@ -120,7 +120,7 @@
     const stars = window.stdStars?.get?.(info.star) || 0;
     stageCard.querySelector('.lobStageArt').style.setProperty('--lob-scene', info.scene ? 'url("' + info.scene + '")' : 'none');
     stageCard.querySelector('.lobStageNo').textContent = '스테이지 선택  ›  ' + info.caption;
-    stageCard.querySelector('.lobStageName').textContent = info.name + (info.mission ? '　' + info.mission : '');
+    stageCard.querySelector('.lobStageName').textContent = info.name + (info.mission ? ' · ' + info.mission : '');
     stageCard.querySelectorAll('.lobStars i').forEach((n, i) => n.classList.toggle('on', i < stars));
     stageCard.setAttribute('aria-label', '스테이지 선택  ›  ' + info.caption + ' ' + info.name + ' · 별 ' + stars + '개 · 스테이지 선택');
   };

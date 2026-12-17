@@ -51,7 +51,7 @@
  #homeScreen #welcome :is(#guest,#chefAccount)::after,#playMenu .lobMain :is(#deploy,#resumeGame)::after{display:none!important}
  #homeScreen #welcome #guest,#playMenu .lobMain #deploy{--pic:url(art/kitchen/battle.webp)!important}
  #homeScreen #playMenu .lobMain{position:absolute!important;inset:auto 10vw 23dvh auto!important;transform:none!important;translate:none!important;display:flex!important;align-items:center!important;flex-direction:column!important;justify-content:end!important;gap:1.7dvh!important;max-height:none!important;height:auto!important;width:36vw!important}
- #homeScreen #playMenu .lobMain #deploy:not([hidden]),#homeScreen #playMenu .lobMain #resumeGame:not([hidden]){width:93%!important;max-width:none!important;height:17dvh!important;font-size:clamp(17px,5.5dvh,48px)!important;gap:2dvh!important;background-image:url(art/ui3/btn_battle.webp)!important}
+ #homeScreen #playMenu .lobMain #deploy:not([hidden]),#homeScreen #playMenu .lobMain #resumeGame:not([hidden]){width:100%!important;max-width:none!important;height:17dvh!important;font-size:clamp(17px,5.5dvh,48px)!important;gap:2dvh!important;background-image:url(art/ui3/btn_battle.webp)!important}
  #homeScreen #playMenu .lobMain :is(#deploy,#resumeGame):not([hidden])::before{width:10dvh!important;height:10dvh!important}
  #homeScreen #playMenu .lobMain:has(#resumeGame:not([hidden])) :is(#deploy,#resumeGame):not([hidden]){height:12dvh!important;font-size:4dvh!important}
  #homeScreen #playMenu .lobMain #resumeGame:not([hidden]){background-image:url(art/ui3/btn_green.webp)!important}
@@ -77,7 +77,7 @@
  }
 }
 @layer composition {
- #homeScreen #playMenu .lobMain{position:fixed!important;inset:auto 9.5vw 27dvh auto!important;margin:0!important;grid-area:auto!important;align-self:auto!important}
+ #homeScreen #playMenu .lobMain{position:fixed!important;inset:auto 10vw 31dvh auto!important;margin:0!important;grid-area:auto!important;align-self:auto!important}
  #homeScreen #playMenu .lobMain :is(#deploy,#resumeGame)::before,#homeScreen #welcome :is(#guest,#chefAccount)::before{
    mask:none!important;clip-path:none!important;border:none!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important;opacity:1!important
  }
@@ -132,4 +132,15 @@
  body #turnStart,#dialog:has(.stdGains) .options button:first-child{background-image:url(art/ui3/btn_battle.webp)!important}
  body #cook,#dialog #adDouble{background-image:url(art/ui3/btn_green.webp)!important}
  :is(#cook,#exchange,#reroll,#turnStart,#adDouble,#deploy,#guest,#chefAccount):enabled:active{filter:brightness(.85)!important;translate:0 1px}
+}
+@layer composition{
+ #homeScreen #playMenu .lobStageText{display:flex!important;flex-direction:column!important;align-items:flex-start!important;text-align:left!important;gap:.65dvh!important}
+ #homeScreen #playMenu .lobStageText>*{text-align:left!important;margin:0!important;padding:0!important}
+ #homeScreen #playMenu .lobStageNo{color:#ffdda5!important}
+ #homeScreen #playMenu .lobWallet .lobCoin{
+  background:linear-gradient(#211629e8,#412333dc)!important;border:1px solid #cd9e54!important;border-radius:6dvh!important;
+  box-shadow:inset 0 2px 3px #160e1a70,0 2px 4px #14081366!important;padding:.25dvh .6dvh!important
+ }
+ #homeScreen #playMenu .passAwards{top:19dvh!important;gap:3dvh!important}
+ #homeScreen #playMenu .lobMain #deploy:not([hidden])::before{translate:0 -.7dvh!important}
 }
