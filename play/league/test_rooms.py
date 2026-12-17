@@ -1,4 +1,4 @@
-"""Two isolated guest profiles, actual MQTT relay. No account or ranked writes."""
+"""Two isolated guest profiles, Supabase invitation rooms. No account or ranked writes."""
 import os,sys,shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
