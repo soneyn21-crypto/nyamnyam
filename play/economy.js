@@ -139,12 +139,12 @@
 
 // Presentation only. Call after settlement, never grant anything from a timer.
 (()=>{
- const paths={map:'M1 3 5 1 11 3 15 1V13L11 15 5 13 1 15ZM5 3V11L6 12V4ZM10 4V12L11 13V5Z',equip:'M8 1 14 3V8Q14 12 8 15Q2 12 2 8V3Z',permanent:'M8 0 10 5 16 6 12 10 13 16 8 13 3 16 4 10 0 6 6 5Z',once:'M5 1H11V3H10V6Q17 13 10 15H6Q-1 13 6 6V3H5Z'};
+ const marks={map:'map',equip:'formation',permanent:'star',once:'potion'};
  window.itemMark=(host,type,label)=>{
   host.dataset.usage=type;
   host.querySelector(':scope>.itemEdge')?.remove();
   const edge=document.createElement('div');edge.className='itemEdge';
-  edge.innerHTML='<span class="useBadge"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" d="'+paths[type]+'"/></svg></span>';
+  edge.innerHTML='<span class="useBadge"><img alt="" src="art/kitchen/'+(marks[type]||'info')+'.webp"></span>';
   edge.firstChild.append(label||({map:'맵',equip:'장착',permanent:'영구',once:'1회'})[type]);
   host.append(edge);
  };

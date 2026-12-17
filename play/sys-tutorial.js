@@ -22,6 +22,13 @@
   const x=Math.min(innerWidth-24,Math.max(24,r.left+r.width/2)),y=below?r.bottom:r.top;
   finger.style.left=x+'px';finger.style.top=y+'px';finger.dataset.dir=below?'down':'up';
   finger.style.setProperty('--fx',Math.round(Math.min(0,innerWidth-150-x)+Math.max(0,150-x))+'px');
+  // Keep the battle controls and card faces readable while pointing at them.
+  if(['slots','cook','reroll','exchange'].includes(el.id)&&r.left>275&&innerWidth>innerHeight){
+   finger.dataset.dir='right';
+   finger.style.left=(r.left-6)+'px';
+   finger.style.top=Math.max(45,Math.min(innerHeight-45,r.top+r.height/2))+'px';
+   finger.style.setProperty('--fx','0px');
+  }
   chain=then||null;
   return true;
  }

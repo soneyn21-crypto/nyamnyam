@@ -1,13 +1,13 @@
 // Artwork is decorative. Keep button children, handlers and accessible names intact.
 (()=>{
- const art={
+ const art={p16SkipTut:'speed',
   themeOpen:'palette',speed:'speed',matchMenu:'pause',turnStart:'battle',reroll:'roll',exchange:'swap',cook:'hat',wild:'ticket',
   screenSwitch:'screen',expandGame:'screen',installGame:'install',heroDeploy:'flag',heroChoose:'hero',adDouble:'playad',
   masterSwitch:'sound',musicSwitch:'music',autoMergeSwitch:'merge',guideInstall:'install',powerMode:'battery',
   tutorialStart:'story',coachAgain:'help',checkBuild:'roll',nativeSettingsReturn:'check',pantryLaunch:'bag'
  }
  const match=[
- ['ticket',/^한 번 더/],['friends',/친구|친선|초대/],['guild',/길드/],['boss',/월드 보스/],['vibrate',/진동/],['battery',/저사양/],['merge',/자동 합성/],['palette',/테마/],['next',/^다음/],['new',/새로고침/],['season',/시즌패스/],['month',/월간패스/],['wok',/조리도구/],['joker',/조커/],['quill',/작성|편집/],
+ ['battle',/^평타 피해/],['target',/^표식 지속/],['time',/^첫 특수기 준비/],['next',/^›$/],['ticket',/^한 번 더/],['friends',/친구|친선|초대/],['guild',/길드/],['boss',/월드 보스/],['vibrate',/진동/],['battery',/저사양/],['merge',/자동 합성/],['palette',/테마/],['next',/^다음/],['new',/새로고침/],['season',/시즌패스/],['month',/월간패스/],['wok',/조리도구/],['joker',/조커/],['quill',/작성|편집/],
  ['pause',/^일시정지/],['resume',/전투 계속/],['aura',/오라/],['battle',/타격/],['rank',/^능력치/],['armor',/^장비/],['badge',/승급|훈장/],['map',/월드|지역|지도/],['formation',/자동 합성/],['screen',/왼손/],['music',/배경 음악/],['gear',/저사양/],['profile',/테마/],['book',/조합표/],['exit',/^(닫기|취소|나가기|포기|✕|✖|×|X|거절)$/],['back',/뒤로|돌아가|이전|복귀|^‹/],['resume',/이어하기|계속하기|재개/],['new',/새 게임|처음부터|다시 하기|재도전/],
  ['enter',/로그인|로그아웃|가입|접속/],['save',/저장|등록|적용/],['playad',/광고|동영상/],['roll',/다시 돌|새로고침|갱신|초기화/],['swap',/교환|교체|변경|전환/],
  ['check',/수락|확인|완료|선택|결정|동의|예$/],['install',/설치|다운로드/],['screen',/전체화면|전체 화면|왼손|화면/],['music',/음악|BGM/],['sound',/소리|효과음|진동/],['gear',/설정|저사양|조작|옵션/],
@@ -22,6 +22,11 @@
   if(b.closest(excluded)||b.matches('#guest,#chefAccount'))return
   const t=(b.textContent||'').trim().replace(/\s+/g,' ')
   let key=art[b.id]
+  if(b.matches('.stdChips button'))key=({'전체':'formation','요리몬':'pet','맵':'map','데미지':'target','재료 카드':'cards','조리 도구':'wok'})[t]
+  if(b.matches('.paidClaim,.claimPass'))key=t.includes('잠김')?'lock':t.includes('완료')?'check':'gift'
+  if(b.matches('.visitGo'))key=t.includes('설치')?'install':t.includes('배우기')?'story':'check'
+  if(b.matches('.visitLater'))key='home'
+  if(!key&&b.matches('.settingOption,.settingLink,.settingDanger'))key=match.find(([,re])=>re.test(b.firstChild?.textContent||t))?.[0]||'gear'
   if(!key){
    if(b.matches('.stdGradeStars,.titleEntry'))key='badge'
    else if(b.matches('.stdX,.sysX,.ui-close,.dialogDismiss,.collectionClose,[aria-label="닫기"]'))key='exit'

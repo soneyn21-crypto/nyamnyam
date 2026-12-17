@@ -235,3 +235,74 @@
  }
  #worldLevels .stageNode[aria-pressed=true] .stageNum{filter:drop-shadow(0 0 4px #ffcd28)!important}
 }
+@layer emblems{
+ #sysHub .sysTabs{display:grid!important;grid-template-columns:repeat(11,minmax(0,1fr))!important;gap:0!important;padding:2px!important;mask:none!important;overflow:visible!important}
+ #sysHub .sysTabs .sysTab[data-tab]{width:100%!important;min-width:0!important;min-height:42px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;padding:1px 0!important;gap:1px!important;line-height:1.1!important;font-size:clamp(12px,2.15vw,16px)!important}
+ #sysHub .sysTabs .sysTab .r16TabIco{margin:0!important;width:clamp(21px,6dvh,29px)!important;height:clamp(21px,6dvh,29px)!important}
+ #sysHub .sysTab.locked::after{content:''!important;right:4%!important;top:0!important;background:url(art/kitchen/lock.webp) center/contain no-repeat!important;width:14px;height:14px}
+ @media(max-width:520px){#sysHub .sysTabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+ #store .stdChips button[data-glyph]{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;line-height:1.1!important;white-space:nowrap!important;padding:0!important;gap:1px!important;--sz:21px}
+ .passBook :is(.paidClaim,.claimPass)[data-glyph]{display:flex!important;align-items:center!important;justify-content:center!important;--sz:clamp(14px,3.7dvh,22px);padding:0!important;white-space:nowrap!important;font-size:clamp(11px,1.95vw,16px)!important}
+ .passBook header button[aria-pressed]{white-space:nowrap!important;padding:0 2px!important;font-size:clamp(11px,2.1vw,16px)!important}
+ #heroPanel .heroPortrait>.stdGrade>.stdGradeUp[data-glyph]{display:grid!important;grid-template-columns:17px auto!important;grid-template-rows:15px 13px!important;gap:0!important;padding:0!important;align-content:center!important;min-height:32px!important;height:32px!important;line-height:1!important;--sz:16px}
+ #heroPanel .stdGradeUp[data-glyph]::before{grid-row:1/3!important}
+ #heroPanel .stdGradeUp[data-glyph]>small{font-size:10px!important}
+ @media(orientation:landscape) and (max-height:499px){
+ #overlay #dialog.battleSettingsMenu>.options{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:clamp(48px,16dvh,72px)!important;gap:2px!important;padding:0!important;align-content:start!important;overflow:auto!important}
+ #overlay #dialog.battleSettingsMenu>.options>button:not(.settingDone){height:100%!important;min-height:0!important;padding:0!important;gap:0!important;font-size:clamp(11px,3.4dvh,15px)!important;line-height:1.1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;--sz:17px}
+ #overlay #dialog.battleSettingsMenu>.options>button img{height:clamp(17px,5.4dvh,25px)!important;width:auto!important;margin:0!important}
+ #overlay #dialog.battleSettingsMenu .prefsState{min-width:0!important;min-height:0!important;line-height:1.1!important;height:auto!important;font-size:clamp(11px,3.3dvh,14px)!important;padding:1px 4px!important;margin:1px 0!important}
+ #overlay #dialog.battleSettingsMenu .settingHint{display:none!important}
+ #overlay #dialog.battleSettingsMenu .settingIntro{display:none!important}
+ }
+}
+@layer emblems{
+ @media(orientation:landscape){
+ #overlay #dialog.battleSettingsMenu>.options{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:clamp(42px,14.2dvh,86px)!important;gap:1px!important;scroll-snap-type:none!important}
+ #overlay #dialog.battleSettingsMenu .settingDone{position:static!important;height:clamp(30px,9.7dvh,48px)!important;min-height:0!important;padding:0!important}
+ #overlay #dialog.battleSettingsMenu button.settingOption .prefsState{background:none!important;box-shadow:none!important;border:none!important;color:#693c20!important;text-shadow:none!important;flex:none!important;line-height:1.1!important;min-height:1.1em!important;padding:0!important}
+ #overlay #dialog.battleSettingsMenu button.settingOption[data-on=true] .prefsState{color:#096543!important}
+ }
+}
+@layer emblems{
+ .useBadge>img{width:1.15em!important;height:1.15em!important;object-fit:contain!important}
+ #store #shelf .stdCard .stdBadge.sale{transform:none!important;inset:3px 3px auto auto!important;font-size:clamp(11px,3dvh,14px)!important;padding:2px 4px!important}
+ #store #shelf .stdCard:has(.stdBadge.sale) .stdArt{padding-top:16px!important;box-sizing:border-box!important}
+ #playMenu .lobSide button:not([hidden]) span.lobTileName{min-width:0!important;width:100%!important;padding:0!important}
+ #playMenu .passAward .passRibbon{width:100%!important;left:0!important;white-space:nowrap!important;font-size:clamp(9px,calc(var(--rail-size,42px)*.20),14px)!important}
+ #dialog.battleSettingsMenu .options>button>.settingHint{display:none!important}
+ #dialog.battleSettingsMenu .options>button.settingLink::after{content:none!important}
+ @media(orientation:landscape) and (max-height:460px){
+ #dialog.r16Result:not(:has(.stdGains)) .r16Gains{margin:1px auto!important;gap:4px!important}
+ #dialog.r16Result:not(:has(.stdGains)) .r16Gains span{flex-direction:row!important;gap:3px!important;min-height:0!important;height:26px!important;padding:0 5px!important;background:none!important;box-shadow:none!important;border:none!important}
+ #dialog.r16Result:not(:has(.stdGains)) .r16Gains img{width:19px!important;height:19px!important}
+ #dialog.r16Result:not(:has(.stdGains)) .r16Gains :is(b,small){font-size:13px!important}
+ #dialog.r16Result:not(:has(.stdGains)) .resultSheet{display:flex!important;justify-content:center!important}
+ #dialog.r16Result:not(:has(.stdGains)) .resultSheet section{flex:1!important;padding:3px!important}
+ #dialog.r16Result:not(:has(.stdGains)) .resultSheet :is(p,b,small){font-size:12px!important;margin:0!important;line-height:1.2!important}
+ #dialog.r16Result:not(:has(.stdGains))>.options{margin:1px 0!important}
+ }
+ #summary[role=button]{background-image:url(art/kitchen/cards.webp)!important;background-repeat:no-repeat!important;background-position:3% center!important;background-size:clamp(14px,4dvh,24px) auto!important;padding-inline:clamp(20px,5dvh,30px)!important}
+ #pokerChaseActions .exchangeGuideLine::before{content:''!important;display:inline-block!important;width:15px!important;height:15px!important;mask:none!important;background:url(art/kitchen/swap.webp) center/contain no-repeat!important}
+}
+@layer emblems{
+ .sysFinger[data-dir=right]{translate:-100% -50%!important;flex-direction:row-reverse!important;align-items:center!important;width:max-content!important;max-width:265px!important}
+ .sysFinger[data-dir=right] .sysFingerHand{height:32px!important;width:32px!important;flex:none;background:url(art/kitchen/next.webp) center/contain no-repeat!important;animation:none!important}
+ .sysFinger[data-dir=right] .sysFingerHand::after,.filmScreen button.filmSkip::after{content:none!important}
+ #summary[role=button]{position:relative!important;background-image:none!important}
+ #summary[role=button]::before{position:absolute!important;content:''!important;inset:50% auto auto 3%!important;translate:0 -50%!important;width:clamp(14px,4dvh,24px)!important;aspect-ratio:1;height:auto!important;display:block!important;background:url(art/kitchen/cards.webp) center/contain no-repeat!important;mask:none!important;pointer-events:none}
+ #pokerChaseActions .exchangeGuideLine::before{padding:0!important;flex:none!important}
+ #pokerChaseActions .exchangeGuideLine{line-height:1.05!important;gap:3px!important;word-break:keep-all!important}
+ .kitchen #cook[data-glyph] .piece{width:clamp(16px,5dvh,32px)!important;height:clamp(16px,5dvh,32px)!important}
+ .kitchen #cook[data-glyph]{padding-block:0!important}
+}
+@layer emblems{
+ #p16SkipTut.skipField:not([hidden]){left:var(--skip-x)!important;top:var(--skip-y)!important;translate:-50% -50%!important}
+ #summary[role=button]::before{inset:24% auto auto 3%!important;animation:none!important;opacity:1!important}
+}
+@layer emblems{
+ #heroPanel .heroPaging button[data-glyph]{font-size:0!important;--sz:clamp(16px,4dvh,23px);display:grid!important;place-items:center!important;padding:0!important}
+ #heroPanel .heroPaging button[data-glyph]::before{margin:0!important}
+ #overlay #dialog.battleSettingsMenu .options>button[data-glyph]{border:0!important}
+ #p16SkipTut[data-glyph] b{display:none!important}
+}

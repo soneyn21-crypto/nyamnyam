@@ -98,8 +98,8 @@
  addEventListener('stdstars',()=>setTimeout(()=>{const d=$('dialog');const g=d?.querySelector('.r16Gains'),st=d?.querySelector('.stdStars');if(g&&st&&st.nextElementSibling!==g)st.after(g)},260));
 
  // 모험 수첩: 탭 아이콘·뽑기 버튼 그림판
- const TAB={camp:'art/ui/icon-swords.webp',form:'art/ui2/ic_chef.webp',gacha:'art/ui/icon-cards.webp',codex:'art/ui2/ic_book.webp',shop:'art/ui2/ic_bag.webp',
-  missions:'art/ui2/ic_quest.webp',pass:'art/ui/icon-ticket.webp',event:'art/ui2/ic_gift.webp',rank:'art/ui/icon-trophy.webp',mail:'art/ui/icon-scroll.webp',notice:'art/ui2/ic_search.webp'};
+ const TAB={camp:'art/ui/icon-swords.webp',form:'art/kitchen/formation.webp',gacha:'art/ui/icon-cards.webp',codex:'art/ui2/ic_book.webp',shop:'art/ui2/ic_bag.webp',
+  missions:'art/ui2/ic_quest.webp',pass:'art/kitchen/season.webp',event:'art/ui2/ic_gift.webp',rank:'art/ui/icon-trophy.webp',mail:'art/kitchen/mail.webp',notice:'art/kitchen/info.webp'};
  function scanHub(){
   const hub=$('sysHub');if(!hub||!hub.open)return;
   hub.querySelectorAll('.sysTab[data-tab]').forEach(t=>{const src=TAB[t.dataset.tab];if(src&&!t.querySelector('.r16TabIco'))t.prepend(img(src,'r16TabIco'))});
