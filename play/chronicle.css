@@ -11,6 +11,8 @@ dialog.nyBook{width:min(90vw,940px);height:88dvh;box-sizing:border-box;padding:2
 .nyFour img{width:95%;height:22dvh;object-fit:contain;filter:brightness(0) drop-shadow(0 0 3px #ffd187)}
 .nyList{display:grid;grid-template-columns:1fr 1fr;gap:1dvh}
 .nyList article{color:#fff4d8!important;background:#36273d!important;border:1px solid #b88d61;border-radius:9px;padding:1.8dvh;flex-direction:column;gap:.4em;}
+.nyList article:has(img){position:relative;padding-left:19dvh}
+.nyList article img{position:absolute;left:1dvh;top:5%;height:90%;width:17dvh;object-fit:contain}
 .nyList b{color:#fbd984}
 .nyList small{font-size:.91em}
 .filmScreen .filmLine{font-size:clamp(14px,4dvh,34px)!important}

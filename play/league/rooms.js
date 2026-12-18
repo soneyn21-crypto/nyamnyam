@@ -16,13 +16,13 @@ export function rooms({root,btn,row,card,close,render}){
  }
  function menu(msg=''){
   dispose()
-  $('header').innerHTML='<b>셰프 리그 · 온라인</b>'+btn('close','','닫기')
+  $('header').innerHTML='<b>셰프 리그 · 온라인</b>'+btn('form','','덱 편성')+btn('close','','닫기')
   $('main').innerHTML=card(btn('find','','<img src="art/kitchen/battle.webp" alt=""> 공개 대전 찾기'),'60초 일반전 · 초대 없이 자동 매칭 · 랭킹 제외')+
    row(btn('board','','<img src="art/kitchen/trophy.webp" alt=""> 시즌 · 길드전'),btn('boss','','<img src="art/boss-369.webp" alt=""> 월드 보스'),btn('account','','계정'))+
    card('<b>친구와 플레이</b>',
    row(btn('host','duel','<img src="art/kitchen/battle.webp" alt=""> 친선전 만들기'),btn('host','coop','<img src="art/kitchen/friends.webp" alt=""> 협동전 만들기')))+
    row('<input placeholder="받은 방 코드" aria-label="방 코드" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="40">',btn('join','','입장'))+
-   '<small>친구 경기도 서버에서 판정합니다. 랭킹과 보상에는 반영되지 않아요.</small>'
+   '<small>덱 순서대로 소환 · 대전 능력치는 모두 동일해요.</small>'
   $('footer').textContent=msg||'친구에게 방 코드를 보내거나 받은 코드를 입력하세요.'
  }
  const clans=['','불꽃','파도','숲']
@@ -49,11 +49,11 @@ export function rooms({root,btn,row,card,close,render}){
     if(boss){
      const names=['','불','물','풀']
      const tier=1+Math.floor(d.total/30000),hp=30000-d.total%30000
-     const n=(tier-1)%10,agent=['수확 약탈자','덩굴 군주','석갑 파수꾼','진홍 질주자','해류 포식자','화산 철갑왕','늪지 솥지기','모래폭풍 지휘관','빙결 수문장','밀랍 대계약자'][n]
+     const n=(tier-1)%40,agent=window.chronicle.at(n+1)[0]
      const art=$('.raidArt img'),stage=$('.raidArt')
      if(stage.dataset.tier!==String(tier)){
-      stage.dataset.tier=tier;art.src='art/boss-'+(369+n)+'.webp';art.alt=agent
-      stage.style.backgroundImage='linear-gradient(#16112715,#16112777),url(art/folio/'+[12,3,4,5,6,7,8,9,10,44][n]+'.webp)'
+      stage.dataset.tier=tier;art.src=window.chronicle.portrait(n+1);art.alt=agent
+      stage.style.backgroundImage='linear-gradient(#16112715,#16112777),url(art/folio/'+([1,3,4,5,6,7,8,9,10,44][n]||n+3)+'.webp)'
      }
      $('.raidInfo b').textContent=tier+'단계 · '+agent
      $('.raidInfo progress').value=hp
@@ -107,6 +107,7 @@ export function rooms({root,btn,row,card,close,render}){
   if(!b||b.disabled)return
   const {op,x}=b.dataset
   if(op==='close'||op==='leave')return exit()
+  if(op==='form'){dispose();close();window.nyamSysUI.open('form');return}
   if(op==='account'){dispose();close();window.chefCloud.open();return}
   if(op==='hit')return room?.strike?.(x)
   if(['clan','board','boss'].includes(op))return season(op,x)

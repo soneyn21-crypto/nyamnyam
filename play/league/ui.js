@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=raid119'
+import {rooms} from './rooms.js?v=raid122'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -30,6 +30,8 @@ meter{display:block;width:96%;height:12px}
 @keyframes march{to{transform:translate(-4px,3px)}}
 .boss{height:19dvh;width:auto}
 @media(max-height:380px){article,.row{padding:4px;gap:3px}nav{padding:3px}button{padding:3px}footer{font-size:11px}}
+.lane i.squad{background:none}
+.lane .squad>span,.lane .squad img{display:block;width:100%;height:100%;object-fit:contain}
 .lane i{position:absolute;height:100%;aspect-ratio:1;top:0;left:0;background:url(art/arena/chickenCurry.webp) center top/100% 300% no-repeat}
 main>.row:first-child [data-op=leave]{flex:none;padding-inline:14px;background:#67313d;color:#fff1dc}
 [data-op=play]:disabled{background:#494050;color:#dbcfc4;border-color:#90725a}
@@ -104,7 +106,14 @@ main button[data-op=find] img{width:1.5em;height:1.5em}
  main:has([data-op=find])>article:nth-of-type(2) button{min-height:32px;padding:2px}
 }
 
-.raid{height:clamp(110px,41dvh,330px);display:grid;grid-template-columns:42% 1fr;gap:2%;margin:0 0 5px;border:1px solid #cc985e;overflow:hidden;border-radius:12px;background:#17182c}
+main:has(.raid){display:flex;flex-direction:column;gap:1.5dvh}
+main:has(.raid) .row{margin:0}
+main button[data-op=hit]{position:relative}
+main button[data-op=hit]::before{content:"";position:absolute;left:7%;top:50%;height:82%;aspect-ratio:1;transform:translateY(-50%);background:var(--element) left top/400% 200% no-repeat}
+main button[data-op=hit][data-x="1"]{--element:url(art/fx/skill/fire_projectile.webp)}
+main button[data-op=hit][data-x="2"]{--element:url(art/fx/skill/water_projectile.webp)}
+main button[data-op=hit][data-x="3"]{--element:url(art/fx/skill/nature_projectile.webp)}
+.raid{flex:1;min-height:110px;display:grid;grid-template-columns:42% 1fr;gap:2%;margin:0 0 5px;border:1px solid #cc985e;overflow:hidden;border-radius:12px;background:#17182c}
 .raidArt{position:relative;min-height:0;background-size:cover;background-position:center}
 .raidArt img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 4px 4px #1d1223)}
 .raidArt strong{position:absolute;right:6%;top:8%;color:#ffde69;text-shadow:0 2px 4px #21080f;font-size:1.6em}
@@ -139,7 +148,7 @@ let current
 export function openLeague(name){
  if(current?.isConnected){if(!current.open)current.showModal();return}
  const S=window.nyamSys
- const host=current=document.createElement('dialog')
+ const host=current=document.createElement('dialog');host.dataset.arena='true'
  host.style.cssText='width:96dvw!important;height:94dvh!important;max-height:min(96dvh,690px)!important;max-width:1100px!important;border:2px solid #e3b45e!important;border-radius:18px!important;margin:auto!important;padding:0!important;background:#19172b!important;color:#fff4d9!important'
  const frame=document.createElement('div')
  frame.style.height='100%'
@@ -219,10 +228,25 @@ export function openLeague(name){
  }
  const close=()=>{if(dock.onclick===expand)dock.onclick=originalClick;clearTimeout(timer);host.close();host.remove();restoreSpeed();dock.removeEventListener('click',reopen,true)}
  host.oncancel=e=>{e.preventDefault();if(!state?.game&&!state?.queue)close()}
+ // Online summons use the saved order. The server alone determines the combat values.
+ const order=S.state.form.slots.filter(id=>id&&S.byId[id]?.art);
+ const captain=S.heroes().find(h=>h.id===window.chefDeck?.current);
+ function cardAt(atk){
+  return order.length?S.byId[order[Math.max(0,atk-4)%order.length]]:null
+ }
+ function squad(id,u){
+  const unit=id===state.me.id&&cardAt(u.atk);
+  if(unit){
+   const grade=u.atk<8?1:u.atk<13?3:6;
+   const art=foodEvolutionArt(unit.art,grade,'illustration')||summonedArt({id:unit.art},grade);
+   if(art)return '<i class="squad" role="img" aria-label="'+unit.name+'">'+art+'</i>'
+  }
+  return '<i role="img" aria-label="요리몬" style="background-position:center '+(u.atk<8?0:u.atk<13?50:100)+'%"></i>'
+ }
  function fight(g){
   const {me,players}=state,a=g.players[me.id],t=g.tick-g.start
   const panel=([id,u])=>card('<b>'+ (id===me.id?'나 · ':'')+players[id].name+'</b>　♥ '+Math.max(0,u.hp)+'　방어 '+u.shield,bar(u.hp,100),
-   '<div class="lane" title="'+(u.deck||[]).map(k=>S.byId[k]?.name).join(' · ')+'"><i role="img" aria-label="요리몬" style="background-position:center '+(u.atk<8?0:u.atk<13?50:100)+'%"></i>'+Array.from({length:Math.min(7,Math.ceil(u.foes/4))},(_,j)=>'<img style="right:'+j*9+'%" src="art/boss-369.webp" alt="">').join('')+'</div>',
+   '<div class="lane" title="'+(u.deck||[]).map(k=>S.byId[k]?.name).join(' · ')+'">'+squad(id,u)+Array.from({length:Math.min(7,Math.ceil(u.foes/4))},(_,j)=>'<img style="right:'+j*9+'%" src="art/boss-369.webp" alt="">').join('')+'</div>',
    '적 '+u.foes+' · 초당 공격 '+u.atk+(g.mode==='boss'?' · 피해 '+u.damage:''))
   return row('<b>'+modes[g.mode]+' · '+Math.min(12,1+Math.floor(t/5))+' / 12</b>','<span>'+(60-t)+'초</span>', '<span><img alt="골드" style="height:1.2em;width:1.2em" src="art/kitchen/gold.webp"> '+a.gold+'</span>',btn('leave','','포기'))+
     '<div class="grid">'+Object.entries(g.players).map(panel).join('')+(g.mode==='boss'?card('월드 보스 · '+fmt(state.hp),bar(state.hp,100000),'누적 피해 '+fmt(me.damage)):'')+'</div>'+
@@ -307,7 +331,9 @@ export function openLeague(name){
    $('header').innerHTML=online?(ranked?'<b>셰프 리그 · 균등 랭킹전</b>':'<b>셰프 리그 · 공개 일반전</b>'):'<b>셰프 리그</b>친구 경기 · '+(id===1?'방장':'참가자')
    const html=fight(game)
    if(html!==last||!$('[data-op=play]'))$('main').innerHTML=last=html
-   $('footer').textContent='초당 3G · 적이 12마리를 넘으면 피해를 받아요.'
+   const a=game.players[id],next=cardAt(a.atk+1);
+   const guide=a.foes>12?'폭발로 적을 줄이세요':a.hp<65?'회복으로 방어를 보충하세요':'적 12마리 초과 시 피해';
+   $('footer').textContent=(captain?captain.name+' · ':'')+(next?'다음 소환 '+next.name+' · ':'')+guide
   }})
  }
  root.addEventListener('click',e=>{

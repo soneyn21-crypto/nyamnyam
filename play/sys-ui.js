@@ -127,7 +127,7 @@
    if(r){
     const skills=['공속 감소','공격 감소','갑옷 강화','잠시 무적'];
     const preview=h('div','worldBossPreview');
-    const portrait=new Image();portrait.src='art/boss-'+(368+info.map.world)+'.webp';portrait.alt='';
+    const portrait=new Image();portrait.src=window.chronicle.portrait(info.w);portrait.alt='';
     preview.append(portrait,h('b','',esc(r[0])),h('span','',skills[r[5]]+' → '+r[7]+'% '+skills[r[6]]));
     box.querySelector('h3').after(preview);
    }
@@ -171,13 +171,13 @@
   const top=h('div','sysFormTop');
   top.innerHTML='<div class="sysBigPow">전투력 <b>'+S.formatPower(S.power())+'</b><small>권장 '+S.formatPower(info.rec)+' · '+info.name+'</small></div><div class="sysCost">코스트 <b>'+S.formCost()+'</b>/'+D.costCap+'</div>';
   const rec=h('button','sysBtn primary','덱 추천');rec.type='button';rec.dataset.sys='recommend';
-  rec.onclick=()=>{const r=S.recommend();toast('기믹 대응 · '+r.gimmicks.join('·'));open('form')};
+  rec.onclick=()=>{const r=S.recommend();open('form');deckStatus('기믹 대응 · '+r.gimmicks.join('·'))};
   top.append(rec);body.append(top);
   const decks=h('div','deckLibrary');
   const deckStatus=text=>{body.querySelector('.deckStatus').textContent=text};
   for(let i=0;i<3;i++){
    const snap=st.decks[i],group=h('div','deckSlot');
-   const load=h('button','deckLoad','덱 '+(i+1)+' · '+(snap?S.formatPower(S.power(snap.slots,snap.hero)):'비어 있음'));
+   const load=h('button','deckLoad','덱 '+(i+1)+' · '+(snap?(S.heroes().find(h=>h.id===snap.hero)?.name||'영웅 없음'):'비어 있음'));
    load.disabled=!snap;load.type='button';
    load.onclick=()=>{if(!S.useDeck(i))return toast('덱 구성을 확인해 주세요');open('form');deckStatus('덱 '+(i+1)+' 적용 · 편성한 요리몬 공격력 +5%')};
    const save=h('button','deckSave','저장');save.type='button';
@@ -195,20 +195,20 @@
   if(gain>0){
    const value=top.querySelector('.sysBigPow b');
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)value.animate([{color:'#ffda60',textShadow:'0 0 8px #e87800'},{color:getComputedStyle(value).color}],{duration:850});
-   toast('전투력 +'+S.formatPower(gain));
+   deckStatus('전투력 +'+S.formatPower(gain)+' · 덱 저장으로 편성을 남기세요');
   }
   // 영웅(필수)
   const heroes=h('div','sysHeroes');
-  if(!st.form.hero){const hs=S.heroes();if(hs[0])S.setHero(hs[0].id)}
+  if(window.chefDeck&&st.form.hero!==chefDeck.current){st.form.hero=chefDeck.current;S.save()}
   const heroOk=S.unlocked('hero');
-  for(const hr of S.heroes()){const b=h('button','sysHeroChip','<b>'+esc(hr.name)+'</b><small>'+esc(D.elementKo[hr.element]||'')+'</small>');b.type='button';
+  for(const hr of S.heroes()){const b=h('button','sysHeroChip','<b>'+esc(hr.name)+'</b><small>'+esc(window.chefDeck&&!chefDeck.has(hr.id)?'무료 영입':D.elementKo[hr.element]||'')+'</small>');b.type='button';
    const portrait=new Image();portrait.src='art/portraits/'+hr.id+'.webp';portrait.alt='';b.prepend(portrait);
    b.classList.toggle('on',st.form.hero===hr.id);b.disabled=!heroOk&&st.form.hero!==hr.id;b.onclick=()=>{S.setHero(hr.id);open('form')};heroes.append(b)}
   if(heroOk){
    const c=S.synergy();
    body.append(h('p','sysHint',(c.bonus?c.label+' · 전투력 +'+c.bonus+'%':'조합 보너스')+' · '+(c.secret?'보스 피해 +8%':'다음 조건 · '+c.hint)));
   }
-  body.append(h('p','sysHint',heroOk?'영웅 1명 필수 · 같은 속성 요리몬 1명당 +1%':'영웅은 '+S.lockText('hero').replace(' 시 열림','')+' 뒤 바꿀 수 있어요'),heroes);
+  body.append(h('p','sysHint',heroOk?'영웅과 같은 속성 1명당 편성 전투력 +1%':'영웅은 '+S.lockText('hero').replace(' 시 열림','')+' 뒤 바꿀 수 있어요'),heroes);
   // 10칸
   const grid=h('div','sysSlots');const names={low:'하급 ★1~3',mid:'중급 ★4~5',high:'상급 ★6~7',top:'최상위 ★8'};
   let row=null,last='';

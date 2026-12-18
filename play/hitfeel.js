@@ -18,7 +18,7 @@
  let releaseLayer;
  let owner,raf=0,tier=0,lastSound=-Infinity,lastStop=-Infinity,lastShake=-Infinity,slowUntil=0,hide,combo=0;
  const random=(lo,hi)=>lo+Math.random()*(hi-lo);
- const src=(type,stage)=>type==='boss'?'boss-'+(368+stage):'enemy-'+(type==='child'?'split':type);
+ const src=(type,s)=>type==='boss'?(window.chronicle?.art(s)?.slice(4,-5)||'boss-'+(368+s.stageNo)):'enemy-'+(type==='child'?'split':type);
  function image(key){
   if(!images.has(key)){
    const img=new Image();img.src='art/'+key+'.webp';images.set(key,img);
@@ -47,7 +47,7 @@
   if(globalThis.stdTurn?.on()&&stdTurn.phase==='prep'){prepare();return}
   if(s!==owner){
    reset(s);
-   for(const type of ['normal','armor','split','fast','boss'])image(src(type,s.stageNo));
+   for(const type of ['normal','armor','split','fast','boss'])image(src(type,s));
   }
   const left=s.enemies.length+(s.incoming?.length||0);
   if(!s.kills&&!left){meter.remove();return}
@@ -107,7 +107,7 @@
   b.x=p?.[0]||x*canvas.width/100;b.y=p?.[1]||y*canvas.height/100;
   b.size=p?.[2]||canvas.height*(boss?.24:.1);
   // Keep the exact facing and walk frame that was on screen at impact.
-  b.type=e.type;b.tile=!boss&&p?.surface;b.img=b.tile||image(src(e.type,s.stageNo));
+  b.type=e.type;b.tile=!boss&&p?.surface;b.img=b.tile||image(src(e.type,s));
   b.start=now+hold;b.ms=boss?620:320;b.end=b.start+b.ms;b.flash=impactPrefs.flash;
   const dir=Math.floor(e.d%1*4);
   b.flip=mobNodes.get(e)?.facing??((dir<2)===(slide||boss));

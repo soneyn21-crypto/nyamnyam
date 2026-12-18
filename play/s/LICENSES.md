@@ -71,3 +71,7 @@ gacha_1 cave · gacha_2 Fantasy Adventure Trailer · win_1 Victory Short(AI) · 
 
 ## 장면별 창작곡
 story-hearth.mp3(세 번째 그릇), story-wax.mp3(검은 밀랍), story-embers.mp3(식은 화덕)는 이 게임을 위해 음표를 작성하고 사인파와 잔향을 직접 합성한 곡이다. 외부 음원이나 녹음 샘플을 사용하지 않았다.
+
+### 신규 장면 음악
+
+story-oath.mp3 · story-tide.mp3 · story-forge.mp3 · story-archive.mp3 — 냠냠디펜스 전용 신규 작곡 및 합성 녹음. 외부 샘플과 음원 사용 없음.

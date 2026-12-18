@@ -468,6 +468,11 @@
     }};
    bundles[item.id]=contents;items.push(item);
   }
+  // Keep the same illustration on the shelf, confirmation and detail views.
+  ['items','starter','picnic','rescue','album','festival'].forEach((id,i)=>{
+   const item=find('b-'+id);
+   if(item)item.art='<img class="bundleArt" src="art/bundles/'+i+'.webp" alt="">';
+  });
   function parts(i){
    if(i.pair)return i.pair.map(p=>[p.name+(owned.has(p.id)?' · 보유':''),p.kind==='map'?p.art:'<img src="art/impact/'+p.id.slice(4)+'.webp" alt="">']);
    if(bundles[i.id])return bundles[i.id].map(([id,n])=>id==='gold'?['골드 '+n,kitIcon('coin')]:

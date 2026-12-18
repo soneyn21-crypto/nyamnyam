@@ -138,7 +138,9 @@ function showChapterFilm(title,prose,chapter,score,cast){
  const paintings=n=>'art/chapters/'+n+'.webp';
  // Establish location, then cut to people, objects and memories actually mentioned.
  const cues=[[/검은 밀랍|서명|인장|편지|도장|장부|계약서|명령서/,10],[/수송|마차|수레|바퀴/,9],[/어머니|엄마|식탁|부엌|의자/,2],[/여덟 셰프|수호 계약|왕궁|황실/,5],[/탐은|탐의|괴물|허기/,4],[/요리몬/,8],[/화덕|불씨|수프|냄비|솥/,6],[/원정|여행|성문|떠났/,12],[/뿌리|가지|나무/,1],[/칼|앞치마|요리사/,11]];
+ const agent=window.chronicle?.at(chapter+1)?.[0];
  const scenes=prose.map((copy,i)=>{
+  if(agent&&copy.includes(agent))return window.chronicle.portrait(chapter+1);
   if(chapter===0)return ['f1','f1','p11','f7','f2','p8','f2','p9','p9','f43','p5'].map(k=>
    k[0]==='p'?paintings(+k.slice(1)):'art/folio/'+k.slice(1)+'.webp')[i]||world;
   if(!i)return world;
@@ -176,8 +178,12 @@ function showChapterFilm(title,prose,chapter,score,cast){
   if(scene.dataset.src!==src){
    scene.dataset.src=src;
    const img=new Image();img.alt='';img.src=src;
-   img.className=src.includes('portraits')?'chapterActor':'chapterStill';
-   scene.replaceChildren(img);
+   const actor=/portraits|worldboss/.test(src);
+   img.className=actor?'chapterActor':'chapterStill';
+   if(actor){
+    const locationShot=new Image();locationShot.alt='';locationShot.src=world;locationShot.style.filter='brightness(.5)';
+    scene.replaceChildren(locationShot,img);
+   }else scene.replaceChildren(img);
   }
   back.disabled=!at;next.textContent=at===pages.length-1?'완료':'다음';
   if(!paused&&!document.hidden)timer=setTimeout(forward,Math.max(2550,copy.length*137));

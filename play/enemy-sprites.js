@@ -127,7 +127,7 @@ function initEnemyMotion(n,e,s){
   n.el.style.scale=e.type==='armor'?'.84':'.66';
   n.el.classList.add('packMember');
  }
- n.id=e.type==='boss'?'boss:'+s.stageNo:e.type;
+ n.id=e.type==='boss'?(mode==='solo'&&window.chronicle?.art(s)?'boss':'boss:'+s.stageNo):e.type;
  // The AI arena still uses the original directional atlas for its boss.
  n.atlasBoss=e.type==='boss'&&mode!=='solo';
  const [gait,stride]=gaitTable[n.id]||gaitTable[e.type]||gaitTable.normal;

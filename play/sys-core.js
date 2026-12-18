@@ -78,7 +78,7 @@
  // ── 영웅 ───────────────────────────────────────────────
  const HERO_ELEM={midas:'light',chronos:'bolt',pandora:'dark',anansi:'nature',demeter:'nature',hermes:'water',anubis:'dark',loki:'sweet',fire:'fire',storm:'bolt',ice:'ice',team:'earth'};
  function heroes(){
-  let jobs={};try{jobs=(typeof CHEF_JOBS!=='undefined'?CHEF_JOBS:root.CHEF_JOBS)||{}}catch{}const ids=Object.keys(jobs);
+  let jobs={};try{jobs=(typeof CHEF_JOBS!=='undefined'?CHEF_JOBS:root.CHEF_JOBS)||{}}catch{}const ids=root.chefDeck?.ids||Object.keys(jobs);
   const list=(ids.length?ids:Object.keys(HERO_ELEM)).map(id=>({id,name:jobs[id]?.name||id,skill:jobs[id]?.skill||'',element:HERO_ELEM[id]||'earth'}));
   return list;
  }
@@ -127,14 +127,22 @@
   const src=write?S.form:S.decks[i];
   if(!src||!Array.isArray(src.slots)||src.slots.length!==10||!src.slots.some(Boolean)||
      src.slots.some((id,j)=>id&&(!owned(id)||!slotFits(j,id)||src.slots.indexOf(id)!==j))||
-     formCost(src.slots)>D.costCap||(src.hero&&!heroes().some(h=>h.id===src.hero)))return false;
+     formCost(src.slots)>D.costCap||(src.hero&&src.hero!=='none'&&!heroes().some(h=>h.id===src.hero)))return false;
   const copy={hero:src.hero,slots:src.slots.slice()},before=write?S.decks[i]:S.form;
   if(write)S.decks[i]=copy;else S.form=copy;
-  if(save())return true;
+  if(save()){
+   if(!write&&root.chefDeck)root.chefDeck.select(copy.hero||'none',true);
+   return true;
+  }
   if(write)S.decks[i]=before;else S.form=before;
   return false;
  }
- function setHero(id){if(!heroes().some(h=>h.id===id))return false;S.form.hero=id;save();return true}
+ function setHero(id){
+  if(id!=='none'&&!heroes().some(h=>h.id===id))return false;
+  const before=S.form.hero;S.form.hero=id;
+  if(!save()){S.form.hero=before;return false}
+  return root.chefDeck?.select(id,true)??true;
+ }
  // 스테이지 기믹 → 대응 스킬(덱 추천)
  const GIMMICKS=['적 가속','보스 방어 상승','분열','공격력 하락','사거리 축소','일정 시간 무적','소환 칸 봉쇄','재료 부패','공속 하락','족보 봉인','아군 성급 강등'];
  const COUNTER={'적 가속':['field'],'보스 방어 상승':['pierce','single'],'분열':['chain','bigAoe','allAoe','midAoe'],'공격력 하락':['single','pierce'],'사거리 축소':['global'],'일정 시간 무적':['chain','field'],'소환 칸 봉쇄':['bigAoe','midAoe'],'재료 부패':['smallAoe','fan'],'공속 하락':['field','chain'],'족보 봉인':['allAoe','bigAoe'],'아군 성급 강등':['single','pierce']};
@@ -152,6 +160,7 @@
   }
   // 코스트가 남으면 낮은 칸을 높은 유닛으로 바꿔 본다(간단 탐욕)
   S.form.slots=slots;
+  if(!S.form.hero&&root.chefDeck)S.form.hero=root.chefDeck.current;
   if(!S.form.hero){const hs=heroes();let best=hs[0]?.id||null,bp=0;for(const h of hs){const p=power(slots,h.id);if(p>bp){bp=p;best=h.id}}S.form.hero=best}
   save();return {slots,want:[...want],gimmicks:gimmicks(w,d)};
  }

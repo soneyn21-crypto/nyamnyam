@@ -49,6 +49,8 @@ window.chronicle=(()=>{
  }
  sync()
  const world=s=>window.nyamSysBattle?.active?.w||s.stageNo
+ const portrait=w=>'art/worldboss/'+w+'.webp'
+ const art=s=>s?.levelNo===30&&!s.floor&&!window.nyamSysBattle?.active?.floor&&rows[world(s)-1]?portrait(world(s)):null
  const record=s=>rows[world(s)-1]
  function speech(s,text,image){
   if(!s||s!==player||mode!=='solo'||tutorialActive||!text)return
@@ -79,7 +81,7 @@ window.chronicle=(()=>{
   if(s.levelNo!==30||window.nyamSysBattle?.active?.floor)return
   const writable=sync();found.add(w)
   if(writable)try{localStorage.setItem(key,JSON.stringify([...found]))}catch{}
-  speech(s,r[0]+' · '+r[3],window.stdAssets?.boss?.[String(368+s.stageNo)])
+  speech(s,r[0]+' · '+r[3],art(s)||window.stdAssets?.boss?.[String(368+s.stageNo)])
  }
  function book(){
   sync()
@@ -95,10 +97,10 @@ window.chronicle=(()=>{
   rows.forEach(([name,entry,_,last,clue],i)=>{
    const item=document.createElement('article')
    item.innerHTML='<b>'+(i+1)+' · '+name+'</b><span>'+(found.has(i+1)?clue:'보스 처치로 해금')+'</span>'
-   if(found.has(i+1)){const t=document.createElement('small');t.textContent=last;item.append(t)}
+   if(found.has(i+1)){const pic=new Image();pic.src=portrait(i+1);pic.alt='';pic.loading='lazy';item.prepend(pic);const t=document.createElement('small');t.textContent=last;item.append(t)}
    list.append(item)
   })
   document.body.append(d);d.showModal()
  }
- return {enter,record,defeat,book,world,at:w=>rows[w-1]}
+ return {portrait,art,enter,record,defeat,book,world,at:w=>rows[w-1]}
 })()

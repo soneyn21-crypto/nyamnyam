@@ -431,7 +431,7 @@
  .chapterFilm[open]{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:hidden!important;inset:0!important}
  .chapterFilm .chapterScene{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center}
  .chapterFilm .chapterScene img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
- .chapterFilm .chapterScene .chapterActor{object-fit:contain}
+ .chapterFilm .chapterScene .chapterActor{object-fit:contain;height:66%;top:10%;filter:drop-shadow(0 6px 14px #170c10aa)}
  .chapterFilm header,.chapterFilm footer,.chapterFilm .filmLine{position:absolute!important;inset:auto 0 0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:2vw!important;margin:0!important;width:100%!important;transform:none!important;box-sizing:border-box!important;color:#fff1cd!important;text-shadow:0 2px 3px #000!important;background:#0e0a19ed!important}
  .chapterFilm header{inset:0 0 auto!important;height:15dvh!important;background:linear-gradient(#10091ce8,transparent)!important;font:clamp(14px,4dvh,28px) Kitchen!important}
  .chapterFilm footer{height:15dvh!important}

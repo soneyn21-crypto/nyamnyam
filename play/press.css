@@ -106,3 +106,7 @@
   #heroPanel[data-hero-tab=job] .heroDetails h3{display:none!important}
  }
 }
+@layer press {
+ :is(#store,#shopDetail) .bundleArt{display:block!important;object-fit:contain!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;filter:drop-shadow(0 2px 2px #612d1740)}
+ #store .stdCard .stdArt:has(>.bundleArt){background:transparent!important}
+}
