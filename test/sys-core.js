@@ -72,7 +72,7 @@
   let distinct=0,fulls=0;
   for(const [id,o] of Object.entries(S.cards)){for(const r of R)if(o[r])distinct++;if(R.every(r=>o[r]))fulls++}
   const book=Math.min(D.codexMax,distinct*D.codexPer);
-  return {distinct,fulls,book,account:fulls*D.setAccount,total:book+fulls*D.setAccount,max:D.units.filter(u=>u.art).length*R.length};
+  return {distinct,fulls,book,account:fulls*D.setAccount,total:book+fulls*D.setAccount,max:D.units.filter(u=>artOk(u.id)||u.kind==='four').length*R.length};
  }
  const DUPE_CAP=20;   // 중복 강화 상한(10%의 96%) 넘는 장은 조각으로
  function addCard(id,rar,out){

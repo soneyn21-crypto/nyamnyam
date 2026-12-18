@@ -365,7 +365,9 @@
   for(const u of units){
    const ready=art53.available(u.id),button=h('button','sysCodexCell');
    button.type='button';
-   button.append(card(u.id,bestRar(u.id)),h('small','',art53.tag(u.id)+' · '+(ready?(S.owned(u.id)?'보유':'미보유'):'원화 대기')));
+   const label=art53.tag(u.id)+' · '+(ready?(S.owned(u.id)?'보유':'미보유'):'준비 중')
+   button.setAttribute('aria-label',u.name+' '+label)
+   button.append(card(u.id,bestRar(u.id)),h('b','bookName',esc(u.name)),h('small','',label));
    button.onclick=()=>unitSheet(u.id);gallery.append(button);
   }
   body.append(h('h4','sysStarHead','요리몬 · '+units.length+'종'),gallery,h('h4','sysStarHead','★8 · 이벤트 4총사'));
@@ -384,9 +386,9 @@
   const track=h('div','evoTrack');
   for(const [i,g] of [1,3,6].entries()){
    const view=h('div','evoStep');
-   const label=id?S.byId[id]?.name:window.nyamUnits?.byId[art]?.names?.[i];
+   const label=id?S.byId[id]?.name:foodMonsterName(art,g);
    view.append(h('b','',(i+1)+'단계 · '+['★1~2','★3~5','★6~9'][i]),
-    h('div','evoView',art53.draw(id,g,true)||summonedArt({id:art},g)),h('span','',esc(label||'')));
+    h('div','evoView',(id&&art53.draw(id,g,true))||art53.preview(art,g,true)||summonedArt({id:art},g)),h('span','',esc(label||'')));
    track.append(view);
   }
   wrap.append(track,h('p','','소환 등급은 패와 레시피로 정해져요. 같은 별 두 기를 합성하면 ★가 하나 올라요.<br>★3에서 2단계, ★6에서 3단계로 진화해요. ★6부터 2×2칸을 차지해요.'),
@@ -416,7 +418,13 @@
    if(!S.owned(id))d.querySelectorAll('p')[1].textContent='미수집 · '+u.hero+' 주간 이벤트 픽업에서 획득';
   }
   d.querySelector('h3').after(row);
-  if(art53.available(id)) d.querySelector('h3').after(evolution(u.art,id));
+  if(art53.available(id)){
+   const forms=evolution(u.art,id)
+   const link=h('a','tryUnit','전장 체험')
+   link.target='_top';link.href='./?trial=1&unit='+u.no
+   forms.querySelector('.evoTrack').after(link)
+   d.querySelector('h3').after(forms)
+  }
   if(art53.available(id)&&!S.owned(id)){
    row.remove();
    d.querySelector('h3').append(' · 미보유');

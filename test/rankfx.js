@@ -287,7 +287,7 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
  let cancel;
  // A player can cook before the last reel stops. Keep only the exact hand's outcome.
  const cooked=new WeakMap();
- function recordCook(hand,u){if(hand&&u)cooked.set(hand,{id:u.id,grade:u.grade})}
+ function recordCook(hand,u){if(hand&&u)cooked.set(hand,{id:u.id,grade:u.grade,roster:window.art53?.resolve(u.id)})}
  function outcome(hand){
   if(cooked.has(hand))return cooked.get(hand);
   if(player?.hand!==hand||!activeRecipe)return;
@@ -328,17 +328,19 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
   document.addEventListener('visibilitychange',finish,{once:true});
   release=window.stdHoldRank?.(owner);
   const stage=add(root,'rf-stage');
-  const portrait=unit&&window.art53?.preview(unit.id,unit.grade,true);
-  if(portrait&&innerWidth>=innerHeight*1.46){
+  const roster=unit&&(unit.roster||window.art53?.resolve(unit.id))
+  const portrait=roster&&art53.draw(roster,unit.grade,true);
+  if(portrait){
+   if(innerWidth<innerHeight*1.46)root.style.fontSize=innerWidth*.53+'px';
    stage.classList.add('rf-paired');
    const figure=add(root,'rf-unit');
    figure.innerHTML=portrait;
    const halo=add(figure,'rf-halo');
    halo.innerHTML='<svg viewBox="-160 -160 320 320" fill="none" stroke="#e6b86e"><circle r="139" stroke-width="1.6"/><circle r="132" stroke-dasharray="1 4"/><circle r="125" stroke-opacity=".5"/>'+
     Array.from({length:12},(_,i)=>'<g transform="rotate('+i*30+')"><path d="M-32 -135Q-10 -137 0 -156Q10 -137 32 -135L0 -127Z" fill="#172339"/><path d="M0 -149L5 -140L0 -131L-5 -140Z" fill="var(--tint)"/><path d="M-11 -134L0 -111L11 -134"/></g>').join('')+'</svg>';
-   add(figure,'rf-number','small').textContent='◆  NO. '+art53.resolve(unit.id).slice(1)+'  ◆';
+   add(figure,'rf-number','small').textContent='◆  NO. '+roster.slice(1)+'  ◆';
    if(!lite)animate(halo,[{transform:'rotate(-33deg) scale(.63)'},{transform:'rotate(12deg) scale(1)'}],ms*.69,ms*.14);
-   add(figure,'','strong').textContent='★'+unit.grade+' '+foodMonsterName(unit.id,unit.grade);
+   add(figure,'','strong').textContent='★'+unit.grade+' '+nyamSys.byId[roster].name;
    if(!lite)animate(figure,[{opacity:0,transform:'translateX(12%) scale(.8)'},
     {opacity:1,transform:'scale(1.05)',offset:.65},{opacity:1,transform:'none'}],ms*.28,ms*.28);
   }

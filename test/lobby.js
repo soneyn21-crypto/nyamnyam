@@ -65,15 +65,16 @@
   for (const id of ['shopOpen', 'collectionOpen', 'heroOpen', 'homeBook', 'homeRanks']) move(id, nav);
   const leagueName=make('strong','',{textContent:league.textContent});
   league.replaceChildren(leagueName);
-  leagueName.textContent='6성 체험';
-  league.onclick=()=>{if(confirm('진행 중인 전투를 종료하고 6성 체험을 열까요? 체험 기록은 저장되지 않습니다.'))window.top.location.href=new URL('./?trial=1',location.href).href};
+  leagueName.textContent='전장 체험';
+  league.onclick=()=>{if(confirm('요리몬 100종 전장 체험을 열까요? 체험 기록은 저장되지 않습니다.'))window.top.location.href=new URL('./?trial=1',location.href).href};
   nav.append(league);
   const portraitShop = $('portraitStore');
   if (portraitShop) { portraitShop.innerHTML = nav.querySelector('#shopOpen').innerHTML; portraitShop.setAttribute('aria-label', '상점'); nav.prepend(portraitShop); }
   // 왼쪽 빠른 메뉴
   for (const id of ['homePaid', 'cinemaOpen']) move(id, side);
   // 오른쪽 위 도구
-  move('lobbyInstall', tools);
+  const testFlag=make('span','testFlag',{textContent:'테스트판'});
+  tools.append(testFlag);
   move('homeSettings', tools);
   move('backWelcome', tools);
   // 가운데·오른쪽 아래 전투

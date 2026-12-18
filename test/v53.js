@@ -4,16 +4,17 @@
  const tag=id=>sys.artOk(id)?id.slice(1):''
  const available=id=>!!(catalog[tag(id)]?.static||window.YORIMON_ART?.[tag(id)])
  function pending(id){
-  const k=tag(id)
-  return '<span class="piece dishArt cookedActor pending53" style="display:grid;place-items:center;font:bold 12px sans-serif;color:#ffeaac;text-shadow:0 1px 3px black;background:#25192de6;border-radius:10px">'+(k?'#'+k:'보관')+'</span>'
+  // Compact portraits are exported for every recovered unit. Missing sheet
+  // metadata must never put a piece of interface text on a live square.
+  return tag(id)?draw(id,sys.byId[id].star):''
  }
  const phase=g=>g>=6?3:g>=3?2:1
  function draw(id,grade,large=false){
   const k=tag(id),s=phase(grade),meta=catalog[k]
   const original=window.YORIMON_ART?.[k]
   if(original)return '<span class="piece dishArt cookedActor evoActor" data-unit53="'+id+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url('+original.pt+') center '+(s-1)*50+'%/100% 300% no-repeat"></span>'
-  if(!meta?.static)return k?pending(id):''
-  const size=large?meta.static[s-1]:160
+  if(!k)return ''
+  const size=large&&meta?.static?.[s-1]||160
   return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+k+'-'+s+'-'+size+'.webp'+(['091','092','100'].includes(k)&&s===3?'?tri1':'')+') center/contain no-repeat"></span>'
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -25,8 +26,19 @@
   if(!cache.has(src)){const img=new Image();img.src=src;cache.set(src,img)}
   return {img:cache.get(src),info,src}
  }
- function attack(sprite,windup=300,speed=1,aim){
+ // Two recovered final forms only have portrait art. Keep their own
+ // silhouette and use a timed lunge, with contact at the battle clock hit.
+ function soloPose(k,s){return +s===3&&(k==='025'||k==='027')&&!catalog[k]?.motion[3]}
+ function attack(sprite,windup=300,speed=1,aim=[1,0]){
   if(!sprite||reduce.matches)return
+  if(soloPose(sprite.dataset.y53,sprite.dataset.stage)){
+   const [x,y]=aim, fan=sprite.dataset.y53==='025'
+   const pose=(offset,r,lift)=>({offset,transform:'translate('+(x*r)+'%, '+(y*r-lift)+'%)',easing:'ease-out'})
+   sprite._strike53?.cancel()
+   const a=sprite.animate([pose(0,0,0),pose(.35,-6,fan?8:1),pose(.5,fan?11:16,0),
+     pose(.56,fan?10:15,0),pose(.76,-1,fan?4:1),pose(1,0,0)],{duration:windup*2})
+   a.playbackRate=speed;sprite._strike53=a;return a
+  }
   const m=warm(sprite)
   if(!m?.img.naturalWidth)return
   const [count,hit]=m.info
@@ -197,7 +209,10 @@
    }
   }
  }
- const hasMotion=(id,grade=6)=>!reduce.matches&&!!catalog[tag(resolve(id)||'')]?.motion[phase(grade)]
+ const hasMotion=(id,grade=6)=>{
+  const k=tag(resolve(id)||''),s=phase(grade)
+  return !reduce.matches&&(!!catalog[k]?.motion[s]||soloPose(k,s))
+ }
  // The enemy painter spreads a pack off the centre line. Keep combat coordinates intact.
  function paintPoint(target,x,y){
   const pt=target&&globalThis.enemyPaintPoint?.(target)
