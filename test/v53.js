@@ -1,0 +1,268 @@
+// Shared roster art adapter. The existing recipe table and loot pool stay authoritative.
+(()=>{
+ const catalog=window.yori53,sys=window.nyamSys
+ const tag=id=>sys.artOk(id)?id.slice(1):''
+ const available=id=>!!(catalog[tag(id)]?.static||window.YORIMON_ART?.[tag(id)])
+ function pending(id){
+  const k=tag(id)
+  return '<span class="piece dishArt cookedActor pending53" style="display:grid;place-items:center;font:bold 12px sans-serif;color:#ffeaac;text-shadow:0 1px 3px black;background:#25192de6;border-radius:10px">'+(k?'#'+k:'보관')+'</span>'
+ }
+ const phase=g=>g>=6?3:g>=3?2:1
+ function draw(id,grade,large=false){
+  const k=tag(id),s=phase(grade),meta=catalog[k]
+  const original=window.YORIMON_ART?.[k]
+  if(original)return '<span class="piece dishArt cookedActor evoActor" data-unit53="'+id+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url('+original.pt+') center '+(s-1)*50+'%/100% 300% no-repeat"></span>'
+  if(!meta?.static)return k?pending(id):''
+  const size=large?meta.static[s-1]:160
+  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+k+'-'+s+'-'+size+'.webp'+(['091','092','100'].includes(k)&&s===3?'?tri1':'')+') center/contain no-repeat"></span>'
+ }
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const cache=new Map()
+ function warm(sprite){
+  const k=sprite.dataset.y53,s=sprite.dataset.stage,info=catalog[k]?.motion[s]
+  if(!info)return
+  const src=k==='100'&&s==='3'&&sprite.closest('.scOcean')&&!globalThis.stdPower?.low?'art/v53/100-roar.webp':'art/v53/'+k+'-m'+s+'.webp'+(['091','092','100'].includes(k)&&s==='3'?'?tri1':'')
+  if(!cache.has(src)){const img=new Image();img.src=src;cache.set(src,img)}
+  return {img:cache.get(src),info,src}
+ }
+ function attack(sprite,windup=300,speed=1,aim){
+  if(!sprite||reduce.matches)return
+  const m=warm(sprite)
+  if(!m?.img.naturalWidth)return
+  const [count,hit]=m.info
+  const duration=windup*count/hit
+  const frames=strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,m.src,count,hit,aim)
+  sprite._strike53?.cancel()
+  const a=sprite.animate(frames,{duration})
+  a.playbackRate=speed;sprite._strike53=a
+  return a
+ }
+ // Unlinked pre-series recipes can still be cooked. These visual aliases
+ // never enter deck links, unlocks, save records or combat tables.
+ const legacyLooks={
+  eggRice:33,curry:50,bulgogi:58,sushi:24,soup:1,pasta:45,cheese:32,pancake:46,
+  fish:66,ricecake:52,risotto:44,caviarToast:30,trufflePasta:40,
+  ex01:74,ex02:31,ex03:52,ex04:66,ex05:33,ex08:21,ex18:47,ex22:4,ex24:76,
+  ex27:53,ex29:40,ex30:42,ex31:44,ex33:55,ex36:39,ex40:84,ex44:87,ex45:77,
+  ex46:83,ex47:46,ex48:89,kimchiRamen:57,kimchiCheeseRamen:57,kimchiRice:87,
+  garlicChicken:59,chickenRice:14,chickenCurry:38,potatoCurry:48,chickenPotatoCurry:82,
+  fruitSmoothie:27,scallionPancake:88,soyRice:21,duckRice:59,octopusRice:80,
+  honeyRiceCake:39,grapePunch:27,burger:35,truffleBurger:79,strawberryCake:46,
+  thermidor:81,pekingDuck:82,blackRisotto:44,wagyu:83,blini:53,bouillabaisse:81,
+  bisqueRamen:57,imperialSoup:76,lambCrown:69,porcini:64,tunaRose:77,goldCrab:63,
+  abaloneMoon:76,foieOpera:78,azureDragon:81,scarletPearl:77,riceBowl:21,steak:58,
+  tomatoSoup:90,flatbread:22,pudding:46,cheeseToast:13,grilledFish:4,grilledTteok:39,
+  spicyNoodles:72,curryStew:50,rootRoast:1,salmonGrill:4,caviarCanape:60,truffleRoast:10,
+  pantry22:5,pantry27:10,hiddenTteok:52,
+  // Old recipes outside the card collection used ingredient previews in battle.
+  ex06:46,ex07:50,ex09:88,ex10:72,ex11:81,ex12:52,
+  ex13:70,ex14:66,ex15:49,ex16:13,ex17:44,ex19:39,
+  ex20:32,ex21:42,ex23:84,ex25:60,ex26:24,ex28:41,
+  ex32:33,ex34:47,ex35:56,ex37:77,ex38:30,ex39:83,
+  ex41:81,ex42:73,ex43:60,cheeseRamen:57,eggRamen:57,scallionRamen:57,
+  porkRamen:57,shrimpRamen:57,abaloneRamen:57,eggKimchiRice:33,porkKimchiRice:87,porkGukbap:87,
+  kimchiStew:50,garlicPork:58,potatoSoup:47,cheesePotato:37,mixedJuice:27,shrimpRice:76,
+  shrimpSushi:77,abalonePorridge:76,abaloneGarlic:43,mushroomSoup:28,mushroomRisotto:44,garlicShrimp:43,
+  kimchiPancake:88,seafoodPancake:88,garlicBread:22,mushroomPasta:45,shrimpPasta:45,seafoodRisotto:76,
+  strawberryMilk:46,strawberryCream:46,butterCookie:30,butterPotato:5,cornSoup:36,cornButter:7,
+  yamLatte:37,sweetFritter:6,braisedTofu:37,mapoTofu:50,cabbagePancake:88,porkDumpling:70,
+  cucumberRoll:31,chiliEgg:12,pepperRice:87,eggplantRice:90,spinachEgg:32,pumpkinSoup:47,
+  lambOnion:14,tunaSushi:24,squidFry:19,crabSoup:75,clamNoodles:57,lobsterButter:81,
+  bananaMilk:46,lemonFish:66,peachCream:46,mangoRice:21,pineRice:87,melonPunch:27,
+  berryMuffin:46,brownie:46,coffeeLatte:30,almondCookie:30,peanutRice:21,oliveBread:22,
+  hallabongMilk:27,herbMushroom:55,shrimpTempura:18,cheeseKimchiRice:87,lobsterSeaRamen:57,creamCake:46,
+  weddingCake:46,pantry18:23,pantry19:52,pantry20:29,pantry21:59,pantry23:27,
+  pantry25:43,pantry26:27,pantry28:10,pantry29:65
+ }
+ const linked=id=>typeof player!=='undefined'&&player?.linkedCards?.[id]
+ function resolve(id,battle=true){
+  const link=battle&&linked(id)
+  if(link&&available(link))return link
+  const unit=series53.cards.get(id)?.u.id||id
+  if(series53.byUnit.has(unit))return unit
+  return Object.hasOwn(legacyLooks,id)?'r'+String(legacyLooks[id]).padStart(3,'0'):null
+ }
+ function preview(id,grade,large=false){
+  const unit=resolve(id)
+  return unit&&available(unit)?draw(unit,grade,large):''
+ }
+ function fromRecipe(id,grade,large){
+  return preview(id,grade,large)
+ }
+ // Contact-only overlays, no target lookup or damage calls.
+ function contact(field,id,grade,point){
+  const k=tag(id),stage=phase(grade)
+  if(reduce.matches||!catalog[k]?.static)return
+  let emitted=false
+  function flash(asset,x,y,angle,duration,frames){
+   if(point?.compact&&emitted)return
+   emitted=true
+   const img=new Image()
+   img.src='art/fx/'+asset+'.webp';img.alt=''
+   img.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:min(22cqw,42cqh);height:auto;translate:-50% -50%;rotate:'+angle+'deg;pointer-events:none'
+   if(point){
+    img.className="v53Impact"
+    img.style.left=(point.x+(x-73)*.36)+"%"
+    img.style.top=(point.y+(y-50)*.55)+"%"
+    img.style.width=(7+stage*1.45)+"%"
+    img.style.rotate=(angle+point.angle)+"deg"
+    duration=Math.max(85,duration/point.speed)
+   }
+   field.append(img)
+   img.animate(frames,{duration,easing:'ease-out'}).onfinish=()=>img.remove()
+  }
+  const burst=[{scale:'.28',opacity:1},{scale:'1',opacity:1,offset:.34},{scale:'1.12',opacity:0}]
+  const arc=[{transform:'rotate(-65deg) scale(.35)',opacity:.7},{transform:'rotate(12deg) scale(1.05)',offset:.6},{transform:'rotate(80deg) scale(1.1)',opacity:0}]
+  const jab=[{transform:'translateX(-55%) scaleX(.25)'},{transform:'translateX(0) scaleX(1.2)',offset:.45},{transform:'translateX(24%) scaleX(.85)',opacity:0}]
+  if(k==='053'){
+   flash(['sl-holy-cross','sl-thrust-orange','sl-cross-gold'][stage-1],72,50,0,220,[burst,jab,arc][stage-1])
+  }else if(k==='054'){
+   flash('sl-sweep-cyan',70,50,25,235,arc)
+   if(stage===3)flash('sl-crescent-pink',77,47,180,175,arc)
+  }else if(k==='055'){
+   flash('sl-smash-gold',71,56,15,215,[{transform:'translate(-25%,-36%) scale(.4)'},{transform:'translateY(10%) scale(1.1)',offset:.32},{transform:'scale(1.2,.55)',opacity:0}])
+  }else if(k==='056')flash('sl-whirl-green',72,50,0,240,arc)
+  else if(k==='057')flash('sl-claw-red',73,52,25,220,burst)
+  else if(k==='060')flash('sl-crescent-pink',72,50,-15,260,arc)
+  else if(k==='061')flash('sl-thrust-orange',74,50,0,145,jab)
+  else if(k==='076')flash('sl-rise-fire',73,50,0,230,[{transform:'translateY(36%) scaleY(.2)'},{transform:'translateY(-20%)',opacity:0}])
+  else if(k==='091')flash('sl-smash-gold',74,57,0,200,burst)
+  else {
+   // Contact choreography in local raid coordinates. All effects are decorative.
+   const fan=(asset,n,spread,angle=0)=>{for(let i=0;i<n;i++){
+    const t=i-(n-1)/2
+    flash(asset,73+Math.abs(t)*1.3,51+t*spread,angle+t*22,135+35*i,jab)
+   }}
+   const cross=(l,r)=>{flash(l,71,49,32,185,arc);flash(r,75,52,-65,235,jab)}
+   const hammer=(asset,x=73)=>flash(asset,x,58,0,245,[{transform:'translateY(-60%) scale(.4)'},{transform:'scale(1.25,.75)',offset:.4},{transform:'scale(1.5,.4)',opacity:0}])
+   const spin=(asset,turn=240)=>flash(asset,73,50,0,275,[{transform:'rotate(0) scale(.32)'},{transform:'rotate('+turn+'deg) scale(1.15)',offset:.74},{opacity:0,transform:'rotate('+turn*1.3+'deg) scale(.85)'}])
+   const wave=(a,b)=>{flash(a,70,58,-28,230,jab);flash(b,75,46,25,285,arc)}
+   const puff=(a)=>{for(const i of [-1,0,1])flash(a,72+i*3,50+i*i*4,i*28,220+i*45,[{transform:'scale(.13)'},{transform:'translateY(-24%) scale(.45)',offset:.66},{transform:'translateY(-50%) scale(.62)',opacity:0}])}
+   const cut='sl-cross-gold',push='sl-thrust-orange',ice='sl-crescent-ice',rose='sl-crescent-pink',fire='sl-rise-fire',paw='sl-claw-red',vine='sl-whirl-green',light='sl-holy-cross',ink='sl-shadow-purple',sweep='sl-sweep-cyan',smash='sl-smash-gold',bolt='sl-arc-bolt'
+   switch(+k){
+    case 12:case 35:case 45:hammer(smash);break
+    case 13:case 38:case 50:cross(paw,fire);break
+    case 14:case 17:case 30:wave(fire,cut);break
+    case 15:case 21:case 28:hammer(vine);break
+    case 16:case 19:case 40:spin(rose,-320);break
+    case 18:case 26:case 43:fan(fire,stage,4,-12);break
+    case 20:case 34:case 41:cross(sweep,paw);break
+    case 22:case 36:fan(cut,stage,3);break
+    case 23:case 32:case 48:spin(smash,420);break
+    case 24:case 31:case 42:wave(ice,sweep);break
+    case 25:case 29:case 51:wave(push,fire);break
+    case 27:case 44:case 47:puff(rose);break
+    case 33:case 37:case 46:flash(paw,73,49,15,200,arc);break
+    case 39:case 49:flash(push,73,50,0,190,jab);break
+    case 52:spin(paw,350);break
+    case 58:hammer(smash,70);hammer(paw,76);break
+    case 59:cross(push,paw);break
+    case 62:wave(sweep,push);break
+    case 63:cross(ice,rose);break
+    case 64:puff(smash);break
+    case 65:fan('shot-red',3,4);break
+    case 66:fan(push,2,2);break
+    case 67:cross(vine,cut);break
+    case 68:spin(rose);break
+    case 69:fan(smash,3,2,36);break
+    case 70:spin(smash,360);break
+    case 71:hammer(ink);break
+    case 72:wave(push,cut);break
+    case 73:flash(push,73,50,-15,230,arc);break
+    case 74:hammer(cut);break
+    case 75:cross(fire,paw);break
+    case 77:cross(cut,sweep);break
+    case 78:hammer(smash);flash(light,74,49,0,200,burst);break
+    case 79:hammer(smash);hammer(fire,76);break
+    case 80:puff(ink);flash(sweep,75,51,0,230,arc);break
+    case 81:cross(paw,smash);break
+    case 82:wave(paw,fire);break
+    case 83:fan(push,2,5);hammer(smash);break
+    case 84:fan(ice,3,3);break
+    case 85:fan(cut,4,4);break
+    case 86:flash(fire,72,50,90,235,jab);break
+    case 87:hammer(fire);puff('shot-red');break
+    case 88:cross(smash,cut);break
+    case 89:spin(vine,-300);flash(ink,74,52,0,195,burst);break
+    case 90:fan('shot-leaf',3,4,-45);spin(vine,110);break
+    case 92:spin(fire,310);break
+    case 93:cross(sweep,paw);puff('shot-water');break
+    case 94:spin(light,90);flash(rose,73,52,0,180,burst);break
+    case 95:fan(push,4,5,-30);break
+    case 96:fan(bolt,3,6);fan(cut,3,4);fan(vine,3,2);break
+    case 97:spin(cut,520);break
+    case 98:fan(fire,3,5,90);break
+    case 99:spin(smash,150);flash(light,73,50,0,165,burst);break
+    case 100:wave(ice,fire);flash(sweep,75,54,-15,210,burst);break
+   }
+  }
+ }
+ const hasMotion=(id,grade=6)=>!reduce.matches&&!!catalog[tag(resolve(id)||'')]?.motion[phase(grade)]
+ // The enemy painter spreads a pack off the centre line. Keep combat coordinates intact.
+ function paintPoint(target,x,y){
+  const pt=target&&globalThis.enemyPaintPoint?.(target)
+  return pt&&(pt[0]||pt[1])&&laneWidth>0&&laneHeight>0?[100*pt[0]/laneWidth,100*pt[1]/laneHeight]:[x,y]
+ }
+ // Draw the pressure jet in battle space, ending at the painted target.
+ // Two simultaneous plumes maximum. No additional damage or target queries.
+ function tidal(surface,x,y,dx,dy,speed,compact){
+  const length=Math.hypot(dx,dy)/100
+  if(!length||surface.querySelectorAll('.seaJet').length>=2)return
+  const lite=compact||globalThis.stdPower?.low
+  const range=Math.min(length*.22,60),size=lite?34:48
+  const canvas=document.createElement('canvas'),span=range+size*2
+  canvas.className='seaJet v53Impact'
+  canvas.width=Math.ceil(span);canvas.height=size*2
+  canvas.style.cssText='position:absolute;pointer-events:none;left:'+x+'%;top:'+y+'%;width:'+span+'px;height:'+size*2+'px;translate:-'+(range+size)+'px -'+size+'px;transform-origin:'+(range+size)+'px 50%;rotate:'+Math.atan2(dy,dx)+'rad'
+  const c=canvas.getContext('2d')
+  if(!c)return
+  surface.append(canvas)
+  const start=performance.now(),duration=Math.max(165,390/speed)
+  const grad=c.createLinearGradient(-range,0,0,0)
+  grad.addColorStop(0,'#00aaff00');grad.addColorStop(.26,'#1065e8');grad.addColorStop(1,'#32caff')
+  c.translate(range+size,size)
+  function draw(now){
+   const t=(now-start)/duration
+   if(t>=1||!canvas.isConnected){canvas.remove();return}
+   c.clearRect(-span,-size,span+size,size*2)
+   c.globalAlpha=Math.min(1,(1-t)*2)
+   if(t<.64){
+    const tail=range*(1-(t/.64)**2)
+    for(const side of [1,-1]){
+     c.beginPath()
+     for(let j=0;j<=22;j++){
+      const v=j/22
+      c.lineTo((v-1)*tail,side*Math.sin(v*8-12*t)*Math.sin(v*Math.PI)*size*.26)
+     }
+     for(const [w,col] of [[11,grad],[5,'#5bdeff'],[2,'#f4ffff']]){
+      c.strokeStyle=col;c.lineWidth=w*(1-t);c.stroke()
+     }
+    }
+   }
+   const radius=size*(.13+.68*Math.sqrt(t))
+   for(let j=0;j<(lite?6:14);j++){
+    const a=j*2.4,r=radius*(.68+(j%4)*.12)
+    c.beginPath();c.moveTo(Math.cos(a)*r*t,Math.sin(a)*r*t)
+    c.lineTo(Math.cos(a)*r,Math.sin(a)*r+t*t*7)
+    c.strokeStyle=j%2?'#c3ffff':'#38ceff';c.lineWidth=3*(1-t);c.stroke()
+   }
+   c.beginPath();c.arc(0,0,radius*.8,0,Math.PI*2);c.strokeStyle='#a0ffff';c.lineWidth=4*(1-t);c.stroke()
+   requestAnimationFrame(draw)
+  }
+  draw(start)
+ }
+ function boardHit(surface,sprite,p,dx,dy,speed,x=p.x,y=p.y,compact=false){
+  if(!sprite||!p||p.swept)return
+  const inSkill=p.grade>=6&&!reduce.matches&&globalThis.crownRig?.trace(surface,sprite,x,y,speed)
+  if(globalThis.sovereign?.has(+sprite.dataset.y53)&&p.grade>=6&&!reduce.matches&&globalThis.sovereign){
+   if(!inSkill)sovereign.strike(surface,Number(sprite.dataset.y53),p,x,y,dx,dy,speed,compact)
+   p.swept=true;return
+  }
+  if(sprite.dataset.y53==='100'&&p.grade>=6&&!reduce.matches){
+   tidal(surface,x,y,dx,dy,speed,compact);p.swept=true;return
+  }
+  contact(surface,'r'+sprite.dataset.y53,p.grade,{x,y,compact,angle:Math.atan2(dy,dx)*180/Math.PI,speed})
+  p.swept=true
+ }
+ window.art53={resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,fromRecipe,contact}
+})()

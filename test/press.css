@@ -1,0 +1,112 @@
+/* Shared painted action faces. Preserve icon hit boxes and the natural size of text. */
+@layer press {
+ :root{
+  --press-tomato:url(art/press/0.webp);--press-leaf:url(art/press/1.webp);--press-honey:url(art/press/2.webp);
+  --press-teal:url(art/press/3.webp);--press-cream:url(art/press/4.webp);--press-slate:url(art/press/5.webp)
+ }
+ :is(#guest,#chefAccount,#deploy,#resumeGame,#soloStart,#turnStart,#adIdleTake,#adIdleDouble,
+ #chefAuth form div button:not([aria-label=닫기]),#store .stdPrice,#heroPanel .heroPickerFilters button,
+ #sysHub .sysFormTop .sysBtn,.stdDaily .msTabs button,.stdDaily .msRow button,#welcome #entryTools button,
+ #openLibrary,#supperBook footer button,.chapterFilm button,.sysHead .p16Story,.sysHead .sysTutAgain,
+ #sysHub .deckSlot button,#sysHub .sysStageSheet .sysBtn,#sysHub .sysPassTop .sysBtn,
+ .heroDetails .heroDeploy,.heroDetails .heroChoose,.heroDetails>button:not([data-glyph=exit]),
+ .passBook .passAll,.passBook header button[aria-pressed],.passBook .passUnlock,.passBook .passStep button:enabled,
+ .batchConfirm footer .batchOK,#shopDetail .stdPrimary,#buySheet #confirmBuy,#buySheet #confirmEquip,
+ .ui-confirm__row [data-act=yes],#store .stdShowMore,.msAll,.stdGradeSheet .stdGradeGo){
+  --face-art:var(--press-teal);--lip:1.18em;
+  border:0 solid transparent!important;border-radius:0!important;
+  background:none!important;box-shadow:none!important;
+  border-image:var(--face-art) 78 138 fill / 42% min(var(--lip),21%) stretch!important;
+  border-image-repeat:stretch!important;
+  color:#fff8df!important;text-shadow:0 1px 2px #211222,0 1px 3px #140a17!important;
+  -webkit-text-stroke:0!important;filter:drop-shadow(0 1px 1px #36171e70)!important;
+  &:is(#deploy,#soloStart,#turnStart,[data-sys=go]){--face-art:var(--press-tomato)}
+  &:is(#chefAccount,#resumeGame,#adIdleTake,.heroDeploy,.passAll,.claimPass,.batchOK,.stdGradeGo,.msAll,[data-sys=recommend]){--face-art:var(--press-leaf)}
+  &:is(#guest,#adIdleDouble,#chefAuth button[value=login],#store .stdPrice.cost,.sysFormTop .sysBtn,#openLibrary,.heroChoose,.deckSave,.stdPrimary,#confirmBuy,#confirmEquip,.paidClaim,.passUnlock,[aria-pressed=true],[data-act=yes],.chapterFilm footer button:last-child,.sysPassTop .primary):enabled{
+   --face-art:var(--press-honey);color:#472006!important;text-shadow:0 1px 1px #fff8!important
+  }
+  &:is(.heroDetails>button:not(.heroDeploy),.p16Story,#welcome #entryTools button,#chefAuth .recover):enabled{
+   --face-art:var(--press-cream);color:#422317!important;text-shadow:0 1px #fff8!important
+  }
+  &:disabled{--face-art:var(--press-slate);color:#e5e2db!important;opacity:1!important}
+  &:enabled:active{filter:brightness(.9) drop-shadow(0 1px #3115)!important;scale:.98}
+ }
+ #homeScreen #playMenu .lobMain:has(#resumeGame:not([hidden])) #deploy{--face-art:var(--press-teal)}
+ #sysHub .deckSlot button{--lip:.84em}
+ #store .stdPrice,#welcome #entryTools button,.stdDaily .msRow button,.heroPickerFilters button{--lip:1em}
+ #chefAuth form div button[value=logout]{--face-art:var(--press-slate)}
+ #chefAuth form div button[value=join]{--face-art:var(--press-leaf)}
+ #chefAuth form div button:not([aria-label=닫기]){position:relative!important;justify-content:center!important;padding-inline:0!important}
+ #chefAuth form div button:not([aria-label=닫기]):before{position:absolute!important;inset:50% auto auto 10%!important;transform:none!important;translate:0 -50%!important}
+ .passBook button:disabled.passAll{--face-art:var(--press-slate)}
+ #sysHub .deckSlot .deckSave{--lip:.72em}
+ #sysHub .sysStageSheet .sysBtn::before{left:10%!important}
+ #sysHub .sysFormTop .sysBtn{min-width:clamp(90px,17vw,164px)!important}
+ .heroPortrait[data-chef] .stdGradeUp:disabled:not(:empty){line-height:1.12!important}
+ .chapterFilm button:before,.deckSlot button:after{display:none!important}
+ #cinemaTheater[open]>header{position:relative!important;box-sizing:border-box!important;padding-inline:1.5vw!important}
+ #cinemaTheater #cinemaTitle{grid-area:auto!important;position:absolute!important;inset:50% auto auto 50%!important;translate:-50% -50%!important;transform:none!important;padding:0!important;width:auto!important}
+ #cinemaTheater #openLibrary:before{left:11%!important}
+ #cinemaList button:disabled small:before{mask:none!important;background:transparent url(art/kitchen/lock.webp) center/contain no-repeat!important}
+ #cinemaList button:disabled img{opacity:.86!important;filter:brightness(.62) saturate(.63)!important}
+ #sysHub .sysHead :is(.sysTutAgain,.p16Story)[data-glyph]:before{left:10%!important}
+ #sysHub .sysHead :is(.sysTutAgain,.p16Story)[data-glyph]:not([hidden]){padding-inline:calc(var(--lead) + 14px)!important}
+ @media(max-width:650px){#sysHub .sysHead .sysPow{display:none!important}}
+ .passBook .passStep button:enabled:before{left:10%!important}
+ .passBook .passAll:before,.passBook header button[aria-pressed]:before{left:12%!important}
+ .heroDetails .heroDeploy:before,.heroDetails>button:not(.heroDeploy):before,.heroDetails .heroChoose:before{
+  position:absolute!important;inset:50% auto auto 12%!important;translate:0 -50%!important;transform:none!important;margin:0!important
+ }
+ .heroDetails .heroDeploy,.heroDetails>button,.heroDetails .heroChoose{position:relative!important;justify-content:center!important;text-align:center!important;padding-inline:0!important}
+}
+@layer press {
+ #sysHub .sysFormTop button.sysBtn[data-sys=recommend]{
+  position:relative!important;display:grid!important;place-items:center!important;width:clamp(120px,22vw,220px)!important;
+  padding:0!important;white-space:nowrap!important;height:clamp(40px,10dvh,64px)!important;font-size:clamp(13px,3.3dvh,21px)!important
+ }
+ #sysHub .sysFormTop button.sysBtn[data-sys=recommend]:before{position:absolute!important;inset:50% auto auto 10%!important;translate:0 -50%!important;margin:0!important;width:1.35em!important;height:1.35em!important}
+ #sysHub .deckStatus{text-align:center;min-height:1.4em}
+ #heroPanel[data-hero-tab=job]:not(.heroPicking) .heroDetails{
+  display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:1dvh!important
+ }
+ #heroPanel[data-hero-tab=job] .heroDetails>*{flex:none!important;margin-block:0!important}
+ #heroPanel[data-hero-tab=job] .heroDetails label{justify-content:center!important}
+ #heroPanel[data-hero-tab=job] .heroDetails p{word-break:keep-all!important;overflow-wrap:anywhere!important}
+ @media(min-height:500px){
+  #heroPanel[data-hero-tab=job] .heroDetails p{font:clamp(14px,2.6dvh,22px)/1.37 Kitchen!important}
+  #heroPanel[data-hero-tab=job] .heroDetails h3{font:clamp(16px,3.3dvh,26px) Kitchen!important}
+  #heroPanel[data-hero-tab=job] .heroDetails :is(button,label){font:clamp(15px,3dvh,24px) Kitchen!important}
+  #heroPanel[data-hero-tab=job] .heroDetails .heroChoose{min-height:8dvh!important}
+ }
+ @media(max-height:365px){
+  #heroPanel[data-hero-tab=job] .heroDetails{gap:3px!important}
+  #heroPanel[data-hero-tab=job] .heroDetails .heroDeploy{order:-1!important}
+ }
+}
+@layer press {
+ @media(max-height:365px){
+  #heroPanel[data-hero-tab=job] .heroDetails .heroFilters{order:-2!important}
+ }
+ #sysHub .sysStageSheet:has(.worldBossPreview) .sysMatchPlan{grid-row:1/7!important}
+ @media(max-height:460px){
+  #sysHub .sysStageSheet:has(.worldBossPreview){align-content:start!important;row-gap:2px!important}
+  #sysHub .sysStageSheet:has(.worldBossPreview) .sysMatchPlan{grid-row:1/5!important}
+  #sysHub .sysStageSheet .worldBossPreview{grid-area:5/1/6/2;display:grid;grid-template-columns:auto 1fr;gap:1px 3px;text-align:center;font-size:11px}
+  #sysHub .worldBossPreview img{grid-row:1/3;width:9dvh;height:9dvh}
+  #sysHub .sysStageSheet:has(.worldBossPreview) .sysReward{grid-area:5/2/6/3}
+  #sysHub .sysStageSheet:has(.worldBossPreview) .sysMatchPlan .sysMapPreview{width:16dvh!important;height:10dvh!important}
+ }
+}
+@layer press {
+ @media(max-height:460px){
+  #sysHub .sysStageSheet .worldBossPreview{grid-template-columns:10dvh 1fr}
+  #sysHub .sysStageSheet .worldBossPreview span{white-space:nowrap;letter-spacing:-.35px}
+ }
+ @media(max-height:365px){
+  #heroPanel[data-hero-tab=job] .heroDetails h3{display:none!important}
+ }
+}
+@layer press {
+ :is(#store,#shopDetail) .bundleArt{display:block!important;object-fit:contain!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;filter:drop-shadow(0 2px 2px #612d1740)}
+ #store .stdCard .stdArt:has(>.bundleArt){background:transparent!important}
+}

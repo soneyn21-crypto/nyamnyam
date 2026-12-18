@@ -1,0 +1,206 @@
+// Collect confirmed deaths once per simulation tick. The pool, combo window
+// and presentation clock belong to the view, never to saves or reward RNG.
+(()=>{
+ if(window.stdHitFeel)return;
+ const bodies=Array.from({length:80},()=>({end:0}));
+ const pieces=Array.from({length:96},()=>({end:0}));
+ const images=new Map(),white=new WeakMap(),recent=[];
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ canvas.className='killLayer';canvas.setAttribute('aria-hidden','true');
+ const badge=document.createElement('b'),meter=document.createElement('div');
+ badge.className='killBurst';meter.className='killMeter';
+ function setLabel(el,text){
+  if(!el.firstChild)el.append(document.createTextNode(text));
+  else if(el.firstChild.data!==text)el.firstChild.data=text;
+ }
+ meter.innerHTML='<i></i><span></span>';
+ let releaseLayer;
+ let owner,raf=0,tier=0,lastSound=-Infinity,lastStop=-Infinity,lastShake=-Infinity,slowUntil=0,hide,combo=0;
+ const random=(lo,hi)=>lo+Math.random()*(hi-lo);
+ const src=(type,s)=>type==='boss'?(window.chronicle?.art(s)?.slice(4,-5)||'boss-'+(368+s.stageNo)):'enemy-'+(type==='child'?'split':type);
+ function image(key){
+  if(!images.has(key)){
+   const img=new Image();img.src='art/'+key+'.webp';images.set(key,img);
+  }
+  return images.get(key);
+ }
+ function silhouette(img){
+  if(!white.has(img)){
+   const tile=document.createElement('canvas');tile.width=tile.height=96;
+   const c=tile.getContext('2d');c.drawImage(img,0,0,96,96);
+   c.globalCompositeOperation='source-in';c.fillStyle='white';c.fillRect(0,0,96,96);
+   white.set(img,tile);
+  }
+  return white.get(img);
+ }
+ function reset(s){
+  owner=s;slowUntil=tier=combo=0;lastSound=lastStop=-Infinity;recent.length=0;
+  for(const pool of [bodies,pieces])for(const v of pool)v.end=0;
+  clearTimeout(hide);clearTimeout(releaseLayer);badge.remove();canvas.remove();meter.remove();
+  if(raf)cancelAnimationFrame(raf);raf=0;
+ }
+ function prepare(){
+  if(owner!==null)reset(null);
+ }
+ function counters(s){
+  if(globalThis.stdTurn?.on()&&stdTurn.phase==='prep'){prepare();return}
+  if(s!==owner){
+   reset(s);
+   for(const type of ['normal','armor','split','fast','boss'])image(src(type,s));
+  }
+  const left=s.enemies.length+(s.incoming?.length||0);
+  if(!s.kills&&!left){meter.remove();return}
+  const host=globalThis.stdTurn?.on()&&stdTurn.phase==='fight'?document.querySelector('.fightReport'):$('field');
+  if(host&&meter.parentElement!==host)host.append(meter);
+  const label='처치 '+s.kills+'   ·   남은 적 '+left;
+  if(meter.lastChild.textContent!==label){
+   setLabel(meter.lastChild,label);
+   meter.firstChild.style.transform='scaleX('+s.kills/Math.max(1,s.kills+left)+')';
+  }
+ }
+ function count(now,n,boss){
+  while(recent.length&&now-recent[0].time>500)recent.shift();
+  const prior=recent.reduce((v,r)=>v+r.n,0);
+  recent.push({time:now,n});combo=prior+n;
+  const rank=v=>v>=20?3:v>=10?2:v>=5?1:0;
+  tier=rank(combo);
+  const up=tier>rank(prior);
+  if(boss||up||now-lastSound>=150){
+   lastSound=now;window.combatAudio?.play(boss?'death':'fall',boss?8:2,{combo},'',up);
+  }
+  if(!tier)return;
+  const dock=(document.body.dataset.turn==='fight'&&$('drawPanel'))||$('field');
+  if(badge.parentNode!==dock)dock.append(badge);
+  if(badge.dataset.tier!==String(tier))badge.dataset.tier=tier;const caption='멀티킬 ×'+combo;setLabel(badge,caption);
+  if(up&&!reduced.matches){
+   badge.pulse?.cancel();
+   badge.pulse=badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
+  }
+  clearTimeout(hide);hide=setTimeout(()=>badge.remove(),560);
+ }
+ // Each burst gets one pass over the pools, including a full board wipe.
+ let bodyCursor=0,pieceCursor=0;
+ // Unit paths preserve smooth scaled edges without rebuilding geometry
+ // for each flying fragment on every frame.
+ const shard=new Path2D(),crumb=new Path2D();
+ shard.moveTo(-1,-1);shard.lineTo(1.6,0);shard.lineTo(-.6,1);shard.closePath();
+ crumb.ellipse(0,0,1,.64,0,0,Math.PI*2);
+ function scatter(b,dense){
+  const boss=b.type==='boss',shield=b.type==='armor',slide=b.type==='fast';
+  const total=boss?26:dense?2:shield?7:slide?3:5;
+  for(let i=0;i<total;i++){
+   while(pieceCursor<pieces.length&&pieces[pieceCursor].end>b.start)pieceCursor++;
+   if(pieceCursor===pieces.length)break;
+   const p=pieces[pieceCursor++];
+   const angle=random(-3.1,-.04),distance=random(.48,1.65)*b.size;
+   p.start=b.start+i%4*11;p.ms=boss?630:random(250,420);p.end=p.start+p.ms;
+   p.x=b.x;p.y=b.y;p.dx=Math.cos(angle)*distance;p.dy=Math.sin(angle)*distance;
+   p.spin=random(-9,9);p.size=random(.075,.17)*b.size;p.shield=shield;
+   p.color=(shield?['#ddefff','#6798c7','#ffc147']:slide?['#ffebbc','#f9c77c']:['#ff8633','#fff3ae','#ffd027','#ef4934'])[i%(shield?3:slide?2:4)];
+  }
+ }
+ function launch(s,e,now,hold,dense){
+  const boss=e.type==='boss',slide=e.type==='fast';
+  while(bodyCursor<bodies.length&&bodies[bodyCursor].end>now)bodyCursor++;
+  const b=bodies[bodyCursor++]||(boss?bodies[0]:null);if(!b)return;
+  const p=globalThis.enemyPaintPoint?.(e),[x,y]=pos(e.d);
+  b.x=p?.[0]||x*canvas.width/100;b.y=p?.[1]||y*canvas.height/100;
+  b.size=p?.[2]||canvas.height*(boss?.24:.1);
+  // Keep the exact facing and walk frame that was on screen at impact.
+  b.type=e.type;b.tile=!boss&&p?.surface;b.img=b.tile||image(src(e.type,s));
+  b.start=now+hold;b.ms=boss?620:320;b.end=b.start+b.ms;b.flash=impactPrefs.flash;
+  const dir=Math.floor(e.d%1*4);
+  b.flip=mobNodes.get(e)?.facing??((dir<2)===(slide||boss));
+  if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80))scatter(b,dense);
+ }
+ function kills(s,dead){
+  bodyCursor=pieceCursor=0;
+  if(s!==player||!playing||document.hidden||globalThis.motionBank?.visible===false)return;
+  if(owner!==s)reset(s);
+  const now=performance.now(),boss=dead.find(e=>e.type==='boss');
+  count(now,dead.length,!!boss);
+  if(reduced.matches)return;
+  const dense=s.enemies.length+dead.length>=80;
+  clearTimeout(releaseLayer);
+  if(!canvas.isConnected)$('field').append(canvas);
+  const w=Math.round(laneWidth||$('field').clientWidth),h=Math.round(laneHeight||$('field').clientHeight);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  // Only the first eligible finisher gets a local hold. Never stall input,
+  // damage resolution or the second player's clock.
+  let hold=0;
+  if(impactPrefs.hold&&now-lastStop>240){
+   for(const q of s.shots)if((q.rangeKind||q.critical||q.cadence==='heavy')&&q.enemy.hp<=0&&dead.includes(q.enemy)){
+    hold=q.rangeKind==='world'?120:70;lastStop=now;break;
+   }
+  }
+  if(!boss&&dead.length>1)shake(now);
+  if(boss){
+   slowUntil=now+300;
+   launch(s,boss,now,hold,dense);
+   if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80)&&impactPrefs.camera)$('field').animate([0,-5,4,-3,2,-1,0].map(x=>({transform:'translate('+x+'px,'+(-x*.55)+'px)'})),290);
+  }
+  let remaining=dense&&globalThis.stdCombatPerf?.low?8:bodies.length;
+  for(const e of dead)if(e!==boss){
+   launch(s,e,now,hold,dense);
+   if(!--remaining)break;
+  }
+  if(!raf)raf=requestAnimationFrame(paint);
+ }
+ function shake(now){
+  if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80)&&impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
+   lastShake=now;
+   // Shake the lane alone in dense mode. Moving the whole board forces
+   // expensive compositing of every card, control and translucent overlay.
+   const layer=owner?.enemies.length>=180?$('enemies'):$('field');
+   layer.animate([0,-2,1,0].map(x=>({transform:'translateX('+x+'px)'})),120);
+  }
+ }
+ addEventListener('nyambattlesleep',()=>{
+  if(document.hidden||paused){cancelAnimationFrame(raf);raf=0;canvas.remove()}
+ });
+ function paint(now){
+  raf=0;
+  if(owner!==player||document.hidden||reduced.matches||!$('homeScreen').hidden){reset(null);return}
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let live=false;
+  for(const b of bodies){
+   if(b.end<=now)continue;
+   live=true;
+   const elapsed=Math.max(0,now-b.start),boss=b.type==='boss';
+   // A stationary silhouette, then two diminishing blinks. Only debris travels.
+   const t=Math.min(1,elapsed/b.ms),size=b.size;
+   const fade=boss?Math.max(0,elapsed-300)/320:t;
+   if(boss){
+    ctx.beginPath();ctx.arc(b.x,b.y,b.size*(.28+1.45*t),0,Math.PI*2);
+    ctx.lineWidth=1+8*(1-t);ctx.strokeStyle='#ffba32';ctx.stroke();
+    ctx.fillStyle='rgba(255,124,29,'+(.62*(1-t))+')';ctx.fill();
+   }
+   if(b.tile){
+    const img=b.flash?(b.tile.flash||silhouette(b.tile)):b.tile;
+    if(!b.flash)ctx.globalAlpha=(1-fade)*(Math.floor(fade*5)%2?.48:1);
+    ctx.drawImage(img,b.x-(size>>1),b.y-(size>>1),size,size);
+    ctx.globalAlpha=1;
+   }else if(b.img.naturalWidth){
+    const img=b.flash?silhouette(b.img):b.img,ratio=img.naturalWidth/img.naturalHeight||b.img.naturalWidth/b.img.naturalHeight;
+    const width=size*Math.min(1,ratio),height=size*Math.min(1,1/ratio);
+    ctx.save();ctx.translate(b.x,b.y);if(b.flip)ctx.scale(-1,1);
+    if(!b.flash)ctx.globalAlpha=Math.max(0,1-fade)*(Math.floor(fade*5)%2?.48:1);
+    ctx.drawImage(img,-width/2,-height/2,width,height);ctx.restore();
+   }
+   b.flash=false;
+  }
+  for(const p of pieces){
+   if(p.end<=now)continue;
+   live=true;if(now<p.start)continue;
+   const t=(now-p.start)/p.ms,r=p.size*(1-t);
+   const cos=r*Math.cos(t*p.spin),sin=r*Math.sin(t*p.spin);
+   ctx.setTransform(cos,sin,-sin,cos,p.x+p.dx*t,p.y+p.dy*t+12*p.size*t*t);
+   ctx.fillStyle=p.color;ctx.fill(p.shield?shard:crumb);
+  }
+  ctx.resetTransform();
+  if(live)raf=requestAnimationFrame(paint);
+  else releaseLayer=setTimeout(()=>canvas.remove(),550); // Reuse the clear layer for adjacent bursts.
+ }
+ window.stdHitFeel={on:true,prepare,kills,counters,shake,pace:now=>now<slowUntil?.32:1};
+})();

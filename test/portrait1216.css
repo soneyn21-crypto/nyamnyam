@@ -1,0 +1,833 @@
+/* 12-16 세로 화면 보정 + 새 그림 */
+@layer ui16{
+/* 같은 줄 양 끝의 등급과 승급 사이에 영웅 전환 영역을 확보한다. */
+@media (max-width:420px), (orientation:landscape) and (max-height:450px){
+ html body #heroPanel .heroPortrait>.heroPaging{gap:3px!important;padding:0 12px 0 0!important}
+ html body #heroPanel .heroPortrait>.heroPaging button{flex:none!important;width:34px!important;min-width:34px!important;padding:0!important}
+ html body #heroPanel .heroPortrait>.heroPaging small{font-size:12px!important;white-space:nowrap!important}
+ html body #heroPanel .heroPortrait>.stdGrade{margin-inline:1px!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeStars{padding:1px 5px!important;gap:3px!important;min-width:0!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeStars span{display:none!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp{padding:0 3px!important;min-width:58px!important;flex-direction:column!important;gap:0!important;line-height:1!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp b{font-size:13px!important}
+ html body #heroPanel .heroPortrait>.stdGrade>.stdGradeUp small{font-size:11px!important}
+}
+@media (orientation:landscape) and (max-height:360px){
+ html body #heroPanel .heroPortrait .heroEquipGrid button{
+  padding:0 1px!important;display:grid!important;grid-template-columns:18px minmax(0,1fr)!important;
+  grid-template-rows:12px 12px!important;gap:0!important;place-content:center!important;place-items:center!important
+ }
+ html body #heroPanel .heroPortrait .heroEquipGrid button>:is(.wardrobeIcon,img,i,svg){
+  width:18px!important;height:18px!important;grid-row:1/3!important;grid-column:1!important
+ }
+ html body #heroPanel .heroPortrait .heroEquipGrid button :is(strong,small){
+  grid-column:2!important;line-height:12px!important;min-width:0!important;height:12px!important;max-width:100%!important;
+  font-size:10.5px!important;white-space:nowrap!important;letter-spacing:-.03em!important;text-align:center!important
+ }
+}
+
+html body:has(#overlay:not([hidden])) .f2Toast{visibility:hidden!important}
+html body .f2Toast{width:max-content!important;max-width:85vw!important;word-break:keep-all!important;text-align:center!important;pointer-events:none!important}
+html body #dialog:has(.exchangeChoice) .exchangeNav button:not(:last-child){min-width:110px!important;white-space:nowrap!important}
+html body #dialog:has(.exchangeChoice) .options{scroll-padding-bottom:72px}
+html body #dialog:has(.exchangeChoice) .p16ExRec{font-size:16px!important;padding:0 6px!important}
+html body[data-turn="fight"] .kitchen .hlNote,
+html body .kitchen.handLocked .hlNote,
+html body .kitchen.fixedHand:has(.hlNote:not([hidden])) .handLabel.owned{display:none!important}
+html body[data-turn="prep"] .kitchen.fixedHand .hlNote:not([hidden]){
+ position:static!important;grid-column:1/-1!important;grid-row:2!important;align-self:center!important;justify-self:start!important;
+ translate:none!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+ padding:0 6px!important;height:100%!important;max-width:calc(100% - 78px)!important;white-space:nowrap!important;
+ font:clamp(11px,2.4dvh,13px)/1 Kitchen,sans-serif!important;letter-spacing:-.025em!important
+}
+html body .kitchen.fixedHand .turnBar>div small{white-space:nowrap!important}
+html body #overlay #dialog:has(.exchangeChoice) .options{grid-auto-rows:minmax(max-content,1fr)!important}
+html body #sysHub .packDetails small{font-size:12px!important}
+html body #sysHub .sysStars{font-size:12px!important}
+html body #sysHub .sysNotice{white-space:normal!important;overflow-wrap:anywhere!important;word-break:keep-all!important}
+html body #guestSessionNote{white-space:normal!important;word-break:keep-all!important}
+
+@media(orientation:landscape) and (max-height:360px){
+ html body:has(#turnStart.p16Float) .wrap .layout .panel #field #contextGuide{
+  left:3%!important;right:106px!important;width:auto!important;max-width:none!important;
+  bottom:10px!important;translate:none!important;transform:none!important;padding:3px!important;
+  text-align:center!important;font:11px/1.2 Kitchen,sans-serif!important;letter-spacing:-.03em!important
+ }
+ html body #turnStart#turnStart.p16Float{font-size:15px!important;width:92px!important;padding:0 5px!important;gap:3px!important}
+ html body #turnStart#turnStart.p16Float::before{width:17px!important;height:17px!important}
+}
+html body #p16SkipTut.skipLobby{top:calc(env(safe-area-inset-top) + 158px)!important}
+@media(orientation:landscape){
+ html body #p16SkipTut.skipLobby{top:calc(env(safe-area-inset-top) + 110px)!important}
+}
+@media(orientation:landscape) and (max-height:420px){
+ html body #overlay #dialog:has(.exchangeChoice).r16Panel>#battleDialogTitle{height:40px!important;margin:0 auto!important;padding-bottom:6px!important}
+ html body #overlay #dialog:has(.exchangeChoice) .p16ExRec{min-height:38px!important;margin:4px auto!important;bottom:2px!important}
+ html body #overlay #dialog:has(.exchangeChoice) .options>button.exchangeChoice{gap:2px!important;padding:4px!important}
+ html body #overlay #dialog:has(.exchangeChoice) .dialogBody{padding:0!important;margin:0!important}
+}
+html body .handLocked #turnStart{animation:none!important}
+html body[data-turn="prep"] .kitchen:not(.handLocked) .actions button[data-no-gold]:disabled .stdCost{
+ font-size:0!important;min-width:68px!important;padding:1px 5px!important;line-height:1!important
+}
+html body[data-turn="prep"] .kitchen .actions button[data-no-gold]:disabled .stdCost::before{display:none!important}
+html body[data-turn="prep"] .kitchen .actions button[data-no-gold]:disabled .stdCost::after{
+ content:"골드 부족"!important;font:12px/1.15 Kitchen,sans-serif!important;white-space:nowrap!important
+}
+html body #sysHub img[src*="card_"]{object-fit:contain!important}
+html body .battleSettingsMenu .settingOption.p16Has{word-break:keep-all!important;text-wrap:balance}
+
+#field #battleMoment.megaWave strong{background:url(art/ui3/wave_banner.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:clamp(12px,3.2dvh,22px) clamp(70px,22vw,150px)!important;min-width:min(86vw,520px);color:#fff4d2;text-shadow:0 2px 0 #5a0d0d,0 0 6px #3a0606}
+#field #battleMoment.megaWave small{background:#4a0f0fd9!important}
+body #dialog.battleSettingsMenu .options>button.p16Has{display:grid!important;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;text-align:left}
+body #dialog.battleSettingsMenu .options>button.p16Has>.p16Ico{grid-row:1/span 3;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 0 #0003)}
+body #dialog.battleSettingsMenu .options>button.p16Has>:not(.p16Ico){grid-column:2}
+#homeScreen h1 img[src*="logo2"]{object-fit:contain}
+@media (orientation:portrait){
+ #boot{background-color:#3a1f14!important;background-size:cover!important;background-position:center!important}
+}
+@media (orientation:portrait){
+ html body #homeScreen:has(#welcome:not([hidden])):not([hidden]){background:#7cc0f5 var(--key-art,url(key_v1.webp)) center bottom/cover no-repeat!important}
+ html body #homeScreen:has(#playMenu:not([hidden])):not([hidden]){background:linear-gradient(180deg,rgb(18 10 5/.45),rgb(18 10 5/0) 14%),linear-gradient(0deg,rgb(40 26 18/.85),rgb(40 26 18/0) 26%),url(lobby_v.webp) center bottom/cover no-repeat,#cfe6f5!important}
+ 
+ html.lowPower body #homeScreen:has(#playMenu:not([hidden])):not([hidden]){background:linear-gradient(180deg,rgb(18 10 5/.45),rgb(18 10 5/0) 14%),linear-gradient(0deg,rgb(40 26 18/.85),rgb(40 26 18/0) 26%),url(compact/lobby_v.webp) center bottom/cover no-repeat,#cfe6f5!important}
+}
+
+@media (orientation:portrait){
+ html body #homeScreen:has(#welcome:not([hidden])) > div{justify-content:flex-start!important}
+ html body #homeScreen:has(#welcome:not([hidden])) h1{position:fixed!important;top:max(84px,9.5dvh)!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important;width:min(60vw,290px)!important;z-index:3!important}
+ html body #homeScreen #welcome:not([hidden]){margin-top:auto!important}
+}
+/* 성능: 4조각 마스크 지형 → 정렬된 한 장(새 맵 4:3 기준). 같은 그림·같은 위치, 칠하기 부담만 줄임 */
+html body:not([data-field-skin=garden]) .mapViewport .stageTerrain>div,html body:not([data-field-skin=garden]) .mapViewport .stageTerrain::before,html body:not([data-field-skin=garden]) .mapViewport .stageTerrain::after{display:none!important}
+html body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background:var(--map-art) var(--map-pos)/var(--map-size) no-repeat #a8bc69!important;will-change:transform}
+html.lowPower body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background-image:var(--map-art-low,var(--map-art))!important}
+/* 세로: 요리몬 보관함(강화) 거르기 줄 정리 */
+@media (orientation:portrait){
+ html body #collectionLab .cardLibrary{grid-template-columns:1fr!important;align-content:start!important}
+ html body #collectionLab .cardLibrary>aside{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;grid-template-columns:none!important;padding:8px!important;border-radius:14px!important;background:#fff8ea!important;border:1px solid #d9c49a!important;height:auto!important;max-height:none!important;position:static!important}
+ html body #collectionLab .cardLibrary>aside>b{display:inline-flex!important;font:13px Kitchen,sans-serif!important;color:#49372d!important;margin-right:6px!important}
+ html body #collectionLab .cardLibrary>aside>button{flex:0 0 auto!important;width:auto!important;min-width:44px!important;min-height:34px!important;padding:0 12px!important;margin:0!important;grid-column:auto!important;font-size:13px!important}
+ html body #collectionLab .cardLibrary>aside>details{order:9;flex:1 1 100%!important;width:100%!important;margin:0!important}
+ html body #collectionLab .cardLibrary>aside>details>summary{width:100%!important;justify-content:center!important}
+ html body #collectionLab .cardLibrary>:not(aside){min-height:0!important;width:100%!important}
+}
+/* 뽑기 결과: 어두운 무대 + 세로에선 카드 크게 */
+html body dialog.sysReveal[open]{background:radial-gradient(circle at 50% 42%,#6a3a1a 0%,#2a140a 55%,#0d0603 100%)!important;border:0!important;box-shadow:none!important;border-image:none!important}
+html body dialog.sysReveal[open]::before,html body dialog.sysReveal[open]::after{display:none!important}
+@media (orientation:portrait){
+ html body .sysReveal[data-n="10"] .sysRevealGrid{display:flex!important;flex-wrap:wrap!important;gap:10px!important;justify-content:center!important;align-content:flex-start!important;padding:0 6px!important}
+ html body .sysReveal[data-n="10"] .sysCard{width:min(112px,28vw)!important;height:calc(min(112px,28vw)*790/490)!important}
+ html body .sysReveal[data-n="10"] .sysCard:first-child{margin:0 calc((100% - min(112px,28vw))/2)}
+}
+/* 방치 보상 창: 금 리본 제목 + 그림 보상 칸 + 금/크림 버튼 (글씨 대비 확보) */
+html body dialog.adIdle[open]{width:min(360px,90vw)!important;padding:62px 16px 16px!important;border:3px solid #c9a15a!important;border-radius:20px!important;background:linear-gradient(180deg,#fff8e8,#f3e2bf)!important;box-shadow:0 0 0 3px #5a3a1e,0 12px 30px #000a!important;overflow:visible!important;color:#4a2e1a!important;border-image:none!important}
+html body dialog.adIdle[open]::before,html body dialog.adIdle[open]::after{display:none!important}
+html body dialog.adIdle[open]>b{position:absolute!important;left:50%;top:0;transform:translate(-50%,-48%);width:min(340px,90vw);height:auto!important;aspect-ratio:1024/306;display:flex!important;align-items:center;justify-content:center;padding:0 0 1% 0!important;margin:0!important;background:url(art/ui3/ribbon_win.webp) center/100% 100% no-repeat!important;color:#5a2e0c!important;font:clamp(15px,4.6vw,19px)/1 Kitchen,sans-serif!important;text-shadow:0 1px 0 #fff6d0!important;white-space:nowrap;box-sizing:border-box}
+html body dialog.adIdle[open] .adIdleTime{margin:0 0 10px!important;color:#7a5532!important;font:14px Kitchen,sans-serif!important}
+html body dialog.adIdle[open] ul{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:0 0 14px!important}
+html body dialog.adIdle[open] li{display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:8px 4px!important;border-radius:14px!important;background:#fffdf6!important;border:2px solid #d9bd85!important;box-shadow:inset 0 -3px 0 #ecdcb8!important;color:#4a2e1a!important}
+html body dialog.adIdle[open] li:only-child,html body dialog.adIdle[open] li:last-child:nth-child(odd){grid-column:1/-1}
+html body dialog.adIdle[open] li img{width:40px;height:40px;object-fit:contain}
+html body dialog.adIdle[open] li span{font:13px Kitchen,sans-serif;color:#7a5532}
+html body dialog.adIdle[open] li b{font:20px Kitchen,sans-serif;color:#b5541a}
+html body dialog.adIdle[open]>div{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+html body dialog.adIdle[open] #adIdleDouble{min-height:52px!important;width:100%!important;margin:0!important;border:2px solid #9a5b1a!important;border-radius:26px!important;background:linear-gradient(#ffe896,#f6c04a 55%,#e09a2c)!important;color:#4a2508!important;font:18px Kitchen,sans-serif!important;box-shadow:0 4px 0 #7a4512,inset 0 2px 0 #fff7cf!important;outline:0!important}
+html body dialog.adIdle[open] #adIdleTake{min-height:46px!important;width:100%!important;margin:0!important;border:2px solid #b8925a!important;border-radius:24px!important;background:linear-gradient(#fffbf2,#efdcb6)!important;color:#4a2e1a!important;font:17px Kitchen,sans-serif!important;box-shadow:0 3px 0 #8a6a3a,inset 0 2px 0 #fff!important;outline:0!important}
+html body dialog.adIdle[open] li{min-height:0!important}
+html body dialog.adIdle[open] #adIdleDouble::before,html body dialog.adIdle[open] #adIdleDouble::after,html body dialog.adIdle[open] #adIdleTake::before,html body dialog.adIdle[open] #adIdleTake::after{display:none!important}
+/* 로비 재화(세로): 아이콘을 칸 안으로, 숫자 가운데·잘림 없이 */
+@media (orientation:portrait){
+ html body[data-lobby] #homeScreen #playMenu .lobWallet{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0!important;padding:0!important;width:100%!important;box-sizing:border-box!important}
+ html body[data-lobby] #homeScreen #playMenu .lobCoin[data-key]{display:grid!important;grid-template-columns:26px minmax(0,1fr) 20px!important;align-items:center!important;gap:2px!important;margin:0!important;padding:0 3px 0 4px!important;width:auto!important;min-width:0!important;height:40px!important;min-height:40px!important}
+ html body[data-lobby] #homeScreen #playMenu .lobCoin[data-key]::before{position:static!important;translate:none!important;width:26px!important;height:26px!important}
+ html body[data-lobby] #homeScreen #playMenu .lobCoin[data-key] b{text-align:center!important;font:clamp(12px,3.7vw,16px)/1 Kitchen,sans-serif!important;min-width:0!important;letter-spacing:-.02em!important;white-space:nowrap!important}
+ html body[data-lobby] #homeScreen #playMenu .lobCoin[data-key] i{width:20px!important;height:20px!important;font-size:14px!important}
+}
+/* 몽젤 도우미 얼굴: 전용 메달 그림 */
+html body .coachLayer .coachBubble::before{background:url(art/ui3/mongjel_face.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:52px!important;height:52px!important;top:-28px!important;filter:drop-shadow(0 2px 3px #0006)}
+html body .coachLayer .coachBubble small{padding-right:56px!important}
+html body .stdHelper .shFace{background:url(art/ui3/mongjel_face.webp) center/contain no-repeat!important}
+/* 글씨 크기 검수(세로): 12px 미만 글씨를 읽히는 크기로 */
+@media (orientation:portrait){
+ html body #slots .slot .ingredientName,html body #slots .slot .ingredientName span{font-size:12.5px!important;white-space:nowrap!important;letter-spacing:-.04em!important}
+ html body #slots .slot .slotMark{font-size:12px!important}
+ html body #slots .slot .rarity b{font-size:12px!important}
+ html body .actions .stdCost{font-size:12px!important}
+ html body .lobStageName{font-size:13px!important}
+ html body .sysWorldHead small{font-size:12.5px!important}
+ html body .sysSlot .sysRange{font-size:12px!important}
+ html body .sysRarBar span small,html body .sysPityBar small{font-size:12px!important}
+ html body .sysPullRow .sysBtn small{font-size:12px!important}
+ html body .itemEdge .useBadge{font-size:11.5px!important}
+ html body #grid .cell .rank{font-size:11px!important}
+ html body #grid .cell .unitbonus{font-size:10px!important}
+ html body .stdGradeSheet .saleLabel{font-size:12px!important}
+}
+@media (orientation:portrait){
+ html body .sysHeroes .sysHeroChip small{font-size:12px!important}
+ html body .stdGrade .stdGradeUp small,html body .heroEquipGrid button small{font-size:12px!important}
+ html body #slots .slot .matchcount{font-size:12px!important}
+ html body #summary .handTags{font-size:12px!important}
+}
+@media (orientation:portrait){
+ html body .wrap .layout .hud>div::before{left:4px!important;top:4px!important;translate:none!important;width:17px!important;height:17px!important}
+ html body .wrap .layout .hud small{display:block!important;padding-left:16px!important;font-size:12px!important;letter-spacing:-.03em!important;text-align:center!important}
+ html body .wrap .layout .hud>div:is(:nth-child(2),:nth-child(3),:nth-child(4)) small{font-size:0!important}
+ html body .wrap .layout .hud>div:nth-child(2) small::after{content:"시간";font-size:12px}
+ html body .wrap .layout .hud>div:nth-child(3) small::after{content:"남은 적";font-size:12px}
+ html body .wrap .layout .hud>div:nth-child(4) small::after{content:"골드";font-size:12px}
+ html body .wrap .layout .hud>div:nth-child(1) small{font-size:11.5px!important}
+}
+}
+@layer ui16{@media (orientation:portrait) and (max-width:370px){html body .wrap .layout .hud>div:nth-child(1) small{font-size:10.5px!important;padding-left:17px!important}}/* 결과 리본: 그림 비율 유지 */
+html body #overlay #dialog.r16Result .r16Ribbon{width:min(100%,360px)!important;height:auto!important;aspect-ratio:1024/306;padding-bottom:0!important}
+/* 첫 안내 카드의 몽젤·요리몬: 전용 그림 */
+.coachIntro .cvMong{display:block;width:clamp(80px,20dvh,120px);aspect-ratio:1;background:url(art/ui3/mongjel_face.webp) center/contain no-repeat}
+.coachIntro .cvYori{display:block;width:clamp(80px,20dvh,120px);aspect-ratio:1;background:url(art/yorimon/001_design.webp) 0% 50%/300% 100% no-repeat}
+/* 상점 상단 도구(가방·패스·검색·테마): 한 가지 모양(크림 둥근 네모), 아이콘 위·글씨 아래, 가운데 정렬 */
+html body #store.stdShop>.sheetHead :is(#shopBag,[data-section="pass"],.stdFind,#themeOpen){display:inline-flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;width:54px!important;min-width:54px!important;height:54px!important;min-height:54px!important;padding:3px 0 2px!important;margin:0!important;border:2px solid #c9a15a!important;border-radius:14px!important;background:linear-gradient(#fffaf0,#f0dfbd)!important;color:#4a2e1a!important;font:12px/1 Kitchen,sans-serif!important;letter-spacing:-.03em!important;box-shadow:0 2px 0 #7a5a30!important;overflow:hidden!important;white-space:nowrap!important;text-shadow:none!important}
+html body #store.stdShop>.sheetHead :is(#shopBag,[data-section="pass"],.stdFind,#themeOpen)::before{width:28px!important;height:28px!important;flex:none!important;margin:0!important}
+html body #store.stdShop>.sheetHead :is(#shopBag,[data-section="pass"],.stdFind,#themeOpen)::after{display:none!important}
+html body #store.stdShop>.sheetHead :is(#shopBag,[data-section="pass"],.stdFind,#themeOpen) :is(svg,.ui-ico){display:none!important}
+html body #store.stdShop .stdWallet .stdCoin{justify-content:center!important;text-align:center!important}
+/* 검수 1차(자동 검사 결과): 그림 늘어남·글씨 넘침 */
+html body .sysTix img,html body dialog[open] img:not(.sysFrame):not(.realmCard img){object-fit:contain!important}
+html body .sysShopHero img{height:auto!important;aspect-ratio:605/900}
+html body .sysCard[data-rar=SSR]{aspect-ratio:522/789!important}
+html body .sysCard[data-rar=SSR] .sysFrame{aspect-ratio:522/789!important}
+html body .sysCard[data-rar=UR]{aspect-ratio:485/831!important}
+html body .sysCard[data-rar=UR] .sysFrame{aspect-ratio:485/831!important}
+html body .sysCard[data-rar=R] .sysFrame{aspect-ratio:485/769!important}
+html body .sysCard[data-rar=SR] .sysFrame{aspect-ratio:485/776!important}
+html body .sysCard[data-rar=N] .sysFrame{aspect-ratio:491/773!important}
+html body .sysCard .sysName{font-size:min(10.5cqw,calc(62cqw / var(--len,5)))!important}
+html body .sysSlotName{width:auto!important;min-width:76px;white-space:nowrap}
+html body .sysPassRow{grid-template-columns:40px 1fr 1fr!important}
+html body .sysPassRow>:first-child{text-align:center;justify-self:center}
+/* 전투 대화창 제목 리본: 비율 유지(512:189), 닫기 단추는 틀 안쪽 */
+html body #overlay #dialog.r16Panel>#battleDialogTitle{background:none!important;border-style:solid!important;border-width:0 46px!important;border-color:transparent!important;border-image:url(art/ui/kit-banner.webp) 0 150 fill / 0 46px stretch!important;width:fit-content!important;max-width:calc(100% - 92px)!important;min-width:180px;height:54px!important;min-height:0!important;aspect-ratio:auto!important;padding:0 4px 10px!important;box-sizing:border-box!important;margin:2px auto 4px!important;font-size:clamp(16px,4.6vw,21px)!important;overflow:hidden!important;text-overflow:ellipsis}
+html body #overlay #dialog.r16Panel .dialogDismiss{right:-56px!important;top:42%!important;translate:0 -50%!important;width:38px!important;height:38px!important}
+@media (orientation:landscape) and (max-height:500px){html body #overlay #dialog.r16Panel>#battleDialogTitle{height:46px!important;font-size:18px!important}}
+/* 보상 획득 연출: 크림 보상 카드(그림·이름·수량 가운데) + 금 리본 제목 */
+html body dialog.rewardShow[open] .rewardLine{display:flex!important;flex-wrap:wrap!important;gap:12px!important;justify-content:center!important;align-items:stretch!important}
+html body dialog.rewardShow .rewardTicket{width:clamp(96px,27vw,132px)!important;height:auto!important;aspect-ratio:3/4;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:10px 6px!important;border:3px solid #d9b05e!important;border-radius:18px!important;background:radial-gradient(circle at 50% 36%,#fffbe8 0 34%,#fff1cf 35%,#f3dcae 100%)!important;box-shadow:0 0 0 2px #6b3f12,0 8px 18px #0008,inset 0 2px 0 #fff!important;color:#4a2e1a!important;text-align:center!important}
+html body dialog.rewardShow .rewardTicket::before{display:none!important;content:none!important}
+html body dialog.rewardShow .rewardTicket .rwIco{width:58%;aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 3px 3px #0005)}
+html body dialog.rewardShow .rewardTicket .rwIco img{width:100%;height:100%;object-fit:contain}
+html body dialog.rewardShow .rewardTicket .rwName{font:clamp(13px,3.6vw,16px)/1.15 Kitchen,sans-serif;color:#6a4626;white-space:nowrap}
+html body dialog.rewardShow .rewardTicket .rwAmt{font:clamp(20px,6vw,28px)/1 Kitchen,sans-serif;color:#b5541a;text-shadow:0 1px 0 #fff}
+html body dialog.rewardShow .rewardTicket .itemEdge{position:absolute;top:6px;left:6px}
+html body dialog.rewardShow>strong{background:url(art/ui3/ribbon_win.webp) center/100% 100% no-repeat!important;width:min(320px,86vw)!important;aspect-ratio:1024/306;height:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0 0 1%!important;color:#5a2e0c!important;font:clamp(18px,5.4vw,24px)/1 Kitchen,sans-serif!important;text-shadow:0 1px 0 #fff6d0!important;white-space:nowrap!important;box-sizing:border-box}
+html body dialog.rewardShow>.thanks{font:15px Kitchen,sans-serif!important;color:#ffe9b0!important;text-align:center!important}
+html body dialog.rewardShow[open] .rewardLine{height:auto!important;min-height:0!important;align-items:center!important}
+html body dialog.rewardShow .rewardTicket{width:clamp(110px,30vw,150px)!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;padding:16px 8px 14px!important;position:relative;overflow:visible!important}
+html body dialog.rewardShow .rewardTicket .rwIco{width:62%!important}
+html body dialog.rewardShow .rewardTicket .rwName{font-size:clamp(15px,4.2vw,18px)!important}
+html body dialog.rewardShow .rewardTicket .rwAmt{font-size:clamp(24px,7vw,32px)!important}
+html body dialog.rewardShow>header{align-self:center!important}
+/* 요리몬 보관함 상단·거르기: 게임 공통 모양(크림 알약 + 금색 선택)으로 통일 */
+html body #collectionLab .labNav{display:flex!important;gap:6px!important;justify-content:center!important}
+html body #collectionLab .labNav>button{flex:1 1 0!important;max-width:96px;min-height:40px!important;height:40px!important;padding:0 6px!important;border:2px solid #c9a15a!important;border-radius:20px!important;background:linear-gradient(#fffaf0,#efdcb6)!important;color:#4a2e1a!important;font:15px/1 Kitchen,sans-serif!important;box-shadow:0 2px 0 #7a5a30!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body #collectionLab .labNav>button:is([aria-pressed=true],[aria-selected=true],.on,.active){background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;border-color:#9a5b1a!important;color:#4a2508!important}
+html body #collectionLab .collectionHead .batchAction{min-height:36px!important;height:36px!important;padding:0 12px!important;border:2px solid #9a5b1a!important;border-radius:18px!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:14px/1 Kitchen,sans-serif!important;box-shadow:0 2px 0 #7a4512!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body #collectionLab .cardLibrary>aside>button{border:2px solid #c9a15a!important;border-radius:17px!important;background:linear-gradient(#fffaf0,#efdcb6)!important;color:#4a2e1a!important;box-shadow:0 2px 0 #7a5a30!important;font:13px/1 Kitchen,sans-serif!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body #collectionLab .cardLibrary>aside>button[aria-pressed=true]{background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;border-color:#9a5b1a!important;color:#4a2508!important}
+html body #collectionLab .cardLibrary>aside>details>summary{border:2px solid #2f6b52!important;border-radius:17px!important;background:linear-gradient(#3f8a6a,#256049)!important;color:#fff6e0!important;font:14px/1 Kitchen,sans-serif!important;min-height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body .stdEmpty .stdEmptyGo{min-height:44px!important;padding:0 22px!important;border:2px solid #9a5b1a!important;border-radius:22px!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:16px/1 Kitchen,sans-serif!important;box-shadow:0 3px 0 #7a4512!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+/* 지역 그림(월드 지도·결과창): 새 맵에서 길과 소품이 보이는 윗부분으로 */
+html body .realmCard img,html body .journeyClearArt img,html body #realmDetail img{object-fit:cover!important;object-position:50% 6%!important}
+/* 우편함 항목: 글씨 칸을 넓게, 세로 가운데 */
+html body .rewardMail>div{display:flex!important;align-items:center!important;gap:10px!important}
+html body .rewardMail>div>span{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important;font:15px/1.35 Kitchen,sans-serif!important;word-break:keep-all!important}
+html body .rewardMail>div>button{flex:none!important}
+/* 로비가 열려 있으면 뒤에 남은 전투 화면(패 뒷면 등)은 전부 숨김 */
+html body[data-lobby] .wrap,html body[data-lobby] .wrap *{visibility:hidden!important}
+/* 안내 조명: 대상이 없으면 어둡게 하지 않음 */
+html body .coachLayer.p16NoDim .coachHole{box-shadow:none!important}
+html body .coachLayer.p16NoDim.tour{background:transparent!important}
+/* 교환 선택 칸: 늘어나는 버튼 그림 대신 카드형(내용 높이에 맞춤, 글씨 가운데) */
+html body #overlay #dialog .options>button.exchangeChoice{border:2px solid #c9a15a!important;border-image:none!important;border-radius:14px!important;background:linear-gradient(#fffaf0,#f3e3c2)!important;box-shadow:0 2px 0 #8a6a3a!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;padding:8px 6px!important;height:auto!important;min-height:0!important;white-space:normal!important;text-align:center!important;overflow:hidden!important}
+html body #overlay #dialog .options>button.exchangeChoice.exchangeGuideChoice{border-color:#d07a1c!important;box-shadow:0 0 0 2px #f2b83a,0 2px 0 #8a6a3a!important}
+html body #overlay #dialog .options>button.exchangeChoice>*{max-width:100%!important;position:static!important;margin:0!important}
+html body #overlay #dialog .options>button.exchangeChoice .exHead{display:flex!important;align-items:center;justify-content:center;gap:4px;font:15px/1.1 Kitchen,sans-serif!important;white-space:nowrap}
+html body #overlay #dialog .options>button.exchangeChoice .exHead .piece{width:24px!important;height:24px!important}
+html body #overlay #dialog .options>button.exchangeChoice .exRes{display:flex!important;flex-wrap:wrap;justify-content:center;gap:3px;font-size:12px!important;line-height:1.2}
+html body #overlay #dialog .options>button.exchangeChoice .exRank{width:100%;font-size:14px!important}
+html body #overlay #dialog .options>button.exchangeChoice :is(.exGain,.exRecipe,small:last-child){font-size:12px!important;line-height:1.25!important;word-break:keep-all!important}
+html body #overlay #dialog .options:has(.exchangeChoice){align-items:stretch!important}
+/* 전투 설정 아이콘 칸: 세로에서만 아이콘 크게(가로는 원래의 작은 칸 유지) */
+@media (orientation:landscape){
+ body #dialog.battleSettingsMenu .options>button.p16Has{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-height:44px!important;gap:2px!important}
+ body #dialog.battleSettingsMenu .options>button.p16Has>.p16Ico{display:none!important}
+ html body #dialog.battleSettingsMenu .options>button{min-height:44px!important;height:auto!important;padding:3px 6px!important}
+ /* 상점·뽑기 진열은 가로에선 납작하게 */
+ html body .sysShopHero{height:120px!important}
+ html body .sysShopHero{justify-content:center!important;align-items:flex-start!important;padding:0 0 0 calc(50% - 20px)!important;gap:4px}
+ html body .sysShopHero img{width:56px!important;top:50%!important;translate:0 -50%}
+ html body .sysShopHero img:nth-child(1){left:calc(50% - 190px)!important}
+ html body .sysShopHero img:nth-child(2){left:calc(50% - 142px)!important}
+ html body .sysShopHero img:nth-child(3){left:calc(50% - 94px)!important}
+ html body .sysShopHero b{font-size:20px!important}
+ html body .sysShopGrid .sysShopTile{min-height:110px!important}
+ html body .sysShow{padding-top:18px!important;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto auto;column-gap:16px;align-items:center;text-align:left;padding:8px 14px!important}
+ html body .sysShowTitle{grid-column:2}
+ html body .sysShowFan{grid-column:1;grid-row:1/span 4;height:150px!important;margin:0!important}
+ html body .sysShowFan{width:230px}
+ html body .sysShowFan .sysCard{width:72px!important;height:calc(72px*790/490)!important;margin:0 -4px!important}
+ html body .sysShowFan .sysCard:nth-child(2){width:92px!important;height:calc(92px*790/490)!important}
+ html body .sysRarBar,html body .sysPityBar{grid-column:2}
+}
+@media (orientation:portrait){html body #overlay #dialog.r16Panel>#battleDialogTitle{border-width:0 30px!important;border-image-width:0 30px!important;max-width:calc(100% - 70px)!important;min-width:150px;font-size:clamp(13px,3.9vw,18px)!important;padding:0 2px 9px!important;letter-spacing:-.03em}}
+/* 작은 카드(편성·도감·진열): 이름·등급 글씨는 읽히지 않으니 그림+별만, 별은 읽히는 크기 */
+@container (max-width:96px){.sysCard .sysName,.sysCard .sysRar{display:none!important}.sysCard .sysStars{font-size:10px!important;top:var(--ny)!important}}
+html body .heroChoose{border-style:solid!important;border-color:transparent!important;border-width:0 24px!important;border-image:url(art/ui2/btn_gold.webp) 0 128 fill / 0 24px stretch!important;background:none!important}
+@media (orientation:landscape) and (max-height:500px){html body #overlay #dialog.r16Result .dialogBody>:is(.journeyResult,.journeyClearArt,p:not(.r16Sub)){display:none!important}}
+/* 전투 설정 칸: 모든 칸 같은 높이, 내용 상하좌우 가운데 */
+body #dialog.battleSettingsMenu .options>button{box-sizing:border-box!important;justify-content:center!important;align-content:center!important;align-items:center!important;text-align:center!important}
+@media (orientation:portrait){body #dialog.battleSettingsMenu .options>button:not(.settingDone){height:88px!important;min-height:88px!important;display:flex!important;flex-direction:column!important;gap:3px!important;padding:4px 6px!important}
+ body #dialog.battleSettingsMenu .options>button.p16Has>.p16Ico{grid-row:auto!important;width:28px!important;height:28px!important}}
+@media (orientation:landscape){body #dialog.battleSettingsMenu .options>button:not(.settingDone){height:52px!important;min-height:52px!important;display:flex!important;flex-direction:column!important;gap:2px!important;padding:2px 6px!important}}
+/* 영웅 장비 칸: 그림 왼쪽·이름 오른쪽(잘림 없이), 중복 '장착' 표시 숨김 */
+html body .heroEquipGrid>button{display:grid!important;grid-template-columns:auto 1fr!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;column-gap:6px!important;row-gap:1px!important;padding:4px 8px!important;text-align:left!important;overflow:hidden!important}
+html body .heroEquipGrid>button>.wardrobeIcon,html body .heroEquipGrid>button>img{grid-row:1/span 2!important;width:30px!important;height:30px!important;margin:0!important}
+html body .heroEquipGrid>button>strong{font-size:14px!important;line-height:1.1!important;white-space:nowrap}
+html body .heroEquipGrid>button>small{font-size:12px!important;line-height:1.1!important;height:auto!important;white-space:nowrap;opacity:.85}
+html body .heroEquipGrid>button>.itemEdge{display:none!important}
+/* 도감 칸 높이 통일 */
+html body .sysCodex .sysCodexCell{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important}
+html body .sysCodex .sysCodexCell:not(:has(.sysDots))::after{content:"";display:block;height:31px;flex:none}
+/* 타이틀: 주문 띠와 로고 사이 간격 */
+@media (orientation:portrait){html body #homeScreen:has(#welcome:not([hidden])) h1{top:max(100px,11.5dvh)!important}}
+/* 전투 맵 9조각: 길 모서리·소품은 원래 비율 그대로, 곧은 길만 판 길이에 맞춤(가로·세로 공통) */
+html body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background:#a8bc69!important;border:0 solid transparent!important;
+ border-image-source:var(--map-art)!important;border-image-slice:23.6% 16.7% 18.2% 16.7% fill!important;
+ border-image-width:22.3cqw 21.04cqw 17.18cqw 21.04cqw!important;
+ border-image-outset:max(0px,calc(22.3cqw - 8cqh)) 13.04cqw max(0px,calc(17.18cqw - 8cqh)) 13.04cqw!important;
+ border-image-repeat:stretch stretch!important}
+html.lowPower body:not([data-field-skin=garden]) .mapViewport .stageTerrain{border-image-source:var(--map-art-low,var(--map-art))!important}
+@media (orientation:landscape){body #dialog.battleSettingsMenu .options>button .settingHint{display:none!important}body #dialog.battleSettingsMenu .options>button{border-top-width:4px!important;padding-top:0!important;padding-bottom:4px!important}}
+/* 폰 다크 모드가 게임 색을 바꾸지 않게 */
+:root,html,body{color-scheme:only light!important}
+/* 세로: 다시 돌리기·재료 교환이 화면 맨 아래(제스처 영역)에 붙지 않게 여백 */
+@media (orientation:portrait){
+ html body .wrap .layout .kitchen{padding-bottom:max(30px,calc(env(safe-area-inset-bottom) + 20px))!important}
+ html body .wrap .layout .kitchen .actions{gap:10px!important;margin-top:4px!important}
+ html body .wrap .layout .kitchen .actions>button{min-height:52px!important}
+}
+/* 로비 아래 메뉴: 보이는 버튼 수에 맞춰 빈칸 없이 고르게 */
+html body[data-lobby] #homeScreen #playMenu .lobNav{display:flex!important;justify-content:space-evenly!important;align-items:stretch!important}
+html body[data-lobby] #homeScreen #playMenu .lobNav>*{flex:1 1 0!important;min-width:0!important}
+html body[data-lobby] #homeScreen #playMenu .lobNav>[hidden]{display:none!important}
+
+/* 12-16 잠긴 메뉴: 흑백 대신 원래 색 유지 + 단정한 자물쇠 띠, 잠긴 칸엔 알림 점 숨김 */
+html body #playMenu [data-sys-lock]{filter:none!important}
+html body #playMenu [data-sys-lock] .stdDot{display:none!important}
+html body[data-lobby] #homeScreen #playMenu :is(.lobSide,.lobNav)>button[data-sys-lock]::after{content:attr(data-sys-lock-short)!important;display:block!important;position:absolute!important;left:50%!important;right:auto!important;top:-8px!important;bottom:auto!important;translate:-50% 0!important;width:auto!important;height:auto!important;box-sizing:border-box!important;
+ padding:3px 8px 3px 22px!important;border-radius:999px!important;border:1.5px solid var(--ui-gold,#e2b555)!important;box-shadow:0 0 0 1.5px var(--ui-walnut-deep,#2b170c),0 2px 4px rgb(0 0 0/.35)!important;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2' fill='none' stroke='%23ffd77a' stroke-width='2'/%3E%3Crect x='2.5' y='7' width='11' height='8' rx='2' fill='%23ffd77a'/%3E%3Ccircle cx='8' cy='11' r='1.4' fill='%235a3418'/%3E%3C/svg%3E") 7px 50%/12px 12px no-repeat,linear-gradient(180deg,#6b4428,#3d2414)!important;
+ color:#fff4d8!important;font:12px/1 var(--ui-font,inherit)!important;letter-spacing:0!important;white-space:nowrap!important;text-shadow:0 1px 0 #2b170c!important;pointer-events:none!important;z-index:4!important;mask:none!important;-webkit-mask:none!important;opacity:1!important}
+html body[data-lobby] #homeScreen #playMenu .lobNav{overflow:visible!important}html body[data-lobby] #homeScreen #playMenu .lobNav>button[data-sys-lock]::after{top:-12px!important}
+html body[data-lobby] #homeScreen #playMenu .lobSide>button[data-sys-lock]::before,html body[data-lobby] #homeScreen #playMenu .lobNav>button[data-sys-lock] :is(.menuArt,.lobbyActionArt,.lobbyEntryArt){opacity:.78!important}
+html body[data-lobby] #homeScreen #playMenu .lobSide>button.lobTile[data-sys-lock]{padding-top:8px!important}
+html body[data-lobby] #homeScreen #playMenu .lobSide.p16Two{grid-template-columns:repeat(2,66px)!important}
+
+@media (orientation:portrait){body #dialog.battleSettingsMenu .options>button.p16Has>.p16Ico{width:36px!important;height:36px!important}
+ body #dialog.battleSettingsMenu .options>button:not(.settingDone){font-size:15px!important;gap:4px!important}}
+
+/* 영웅 등장 연출 이름 위 줄(영웅 · ★5): 세로 폭에서 오른쪽 잘림 방지 */
+html body .summonScene .scTitle small{font-size:min(3.7dvh,4.6vw)!important;letter-spacing:.1em!important;white-space:nowrap!important;text-align:center!important}
+html body .summonScene .scTitle small::before,html body .summonScene .scTitle small::after{width:min(17dvh,12vw)!important;margin:0 min(2dvh,2.4vw)!important}
+
+/* 12-16 검수: 세로에서 사라졌던 시트 제목(요리몬·보상 우편함) 복구, 버튼 1개뿐인 탭줄은 숨김 */
+@media (orientation:portrait){
+ html body #collectionLab .collectionHead #collectionTitle{display:block!important;flex:1 1 auto!important;min-width:0!important;font-size:20px!important;line-height:36px!important;text-align:left!important;padding-left:6px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+}
+html body #collectionLab .labNav:has(>button:only-child){display:none!important}
+
+html body .rewardMail>div>span>b{display:block!important;font:16px/1.25 Kitchen,sans-serif!important;color:#4a2508!important}
+html body .rewardMail>div>span>small{display:block!important;margin-top:3px!important;font:13px/1.35 Kitchen,sans-serif!important;color:#6b4a30!important;word-break:keep-all!important}
+html body #collectionLab .cardLibrary>aside>details>summary{justify-content:center!important;text-align:center!important;list-style:none!important}
+html body #collectionLab .cardLibrary>aside>details>summary::-webkit-details-marker{display:none!important}
+html body #collectionLab .cardLibrary>aside>details>summary::marker{content:''!important}
+
+html body #collectionLab .cardLibrary>aside>details>summary{position:relative!important}
+html body #collectionLab .cardLibrary>aside>details>summary::before{position:absolute!important;left:16px!important;top:50%!important;translate:0 -50%!important;margin:0!important}
+
+/* 시즌 패스 줄: 흐릿하게 사라지던 칸을 읽히게, 보상 아이콘+글씨, 무료/유료 머리줄 */
+html body .sysPassRow{opacity:1!important}
+html body .sysPassHead{position:sticky!important;top:0!important;z-index:2!important;background:#f3e8d5!important;padding:4px 0!important}
+html body .sysPassHead>*{text-align:center!important;font:13px/1 var(--ui-font,inherit)!important;color:#7a5a30!important}
+html body .sysPassRow>b{text-align:center!important;font:15px/1 var(--ui-font,inherit)!important;color:#5a3a20!important}
+html body .sysPassCell{opacity:1!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:2px 8px!important;min-height:44px!important;padding:4px 6px!important;font:13px/1.2 var(--ui-font,inherit)!important;color:#49372d!important}
+html body .sysPassRow:not(.open) .sysPassCell{background:#efe4cf!important;border-style:dashed!important;color:#7d6650!important}
+html body .sysPassRow:not(.open) .sysPassCell img{filter:saturate(.7)!important;opacity:.85!important}
+html body .sysPassRow.open .sysPassCell:not(:disabled){background:linear-gradient(#fff6d6,#ffe39a)!important;border-color:#c98a2a!important;box-shadow:0 0 0 2px #ffd56a66!important}
+html body .sysPassCell.got{background:#e3efe1!important;border-color:#7fae84!important}
+html body .sysPassRw{display:inline-flex!important;align-items:center!important;gap:4px!important;white-space:nowrap!important}
+html body .sysPassRw img{width:22px!important;height:22px!important;object-fit:contain!important}
+html body .sysPassGot{font-style:normal!important;font-size:12px!important;color:#2f6b3e!important;padding:1px 6px!important;border-radius:8px!important;background:#fff!important}
+html body .sysPassCell.paid{background:#f3e8ff!important;border-color:#a27bd0!important}
+html body .sysPassRow:not(.open) .sysPassCell.paid{background:#ece3f3!important}
+
+@media (orientation:portrait){html body .sysTabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)!important;mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)!important;padding-right:30px!important;scroll-padding-inline:12px!important}}
+
+@media (orientation:landscape) and (max-height:500px){
+ html body #overlay #dialog.r16Result .r16Ribbon{width:min(100%,250px)!important}
+ html body #overlay #dialog.r16Result .r16Gains span{min-width:64px!important;padding:2px 6px 3px!important}
+ html body #overlay #dialog.r16Result .r16Gains img{width:26px!important;height:26px!important}
+}
+
+html body #collectionLab .cardTiles:has(>.stdEmpty:only-child){grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:220px!important}
+html body #collectionLab .cardTiles>.stdEmpty:only-child{width:min(360px,92%)!important;margin:auto!important}
+
+html body #collectionLab .cardLibrary>aside>details>summary{padding-left:34px!important;padding-right:34px!important}
+
+/* 영웅 정보 머리줄: 제목은 가운데 고정, 플레이어 외형은 왼쪽 작은 버튼 */
+html body #heroPanel>header>h2{flex:1 1 auto!important;order:0!important;padding-right:34px!important;padding-left:0!important;text-align:center!important;margin:0!important;white-space:nowrap!important}
+html body #heroPanel>header>button:not(:last-child){position:static!important;order:-1!important;flex:none!important;width:92px!important;height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:12px!important;border-radius:17px!important;border:2px solid #c9a15a!important;background:linear-gradient(#fffaf0,#efdcb6)!important;color:#4a2e1a!important;box-shadow:0 2px 0 #7a5a30!important;width:auto!important;min-width:0!important}
+
+@media (orientation:portrait){html body #collectionLab .collectionHead #collectionTitle{flex:1 1 0!important;font-size:clamp(16px,4.4vw,20px)!important}}
+html body #heroPanel button>strong{white-space:nowrap!important;letter-spacing:-.3px!important}
+
+@media (orientation:portrait){
+ html body #collectionLab .collectionWallet{gap:4px!important}
+ html body #collectionLab .collectionWallet .cwPill{padding:0 6px!important;font-size:13px!important;gap:3px!important}
+ html body .wrap .layout .kitchen.fixedHand{height:clamp(374px,45dvh,500px)!important}
+}
+
+/* 첫 판 연습 주방(세로): 아래 다시 돌리기·교환 줄이 화면 밖으로 잘리던 것 — 내용 높이만큼 쓰고 전장이 줄어듦 */
+@media (orientation:portrait){html body .wrap .layout .kitchen.practiceKitchen{max-height:none!important;height:auto!important;overflow:visible!important}
+ html body .wrap .layout .kitchen.practiceKitchen #drawPanel{height:clamp(68px,12dvh,104px)!important}}
+
+html body .wrap .layout .kitchen.practiceKitchen .handLabel{display:none!important}
+html body .wrap .layout .kitchen.practiceKitchen #summary::before{content:none!important;display:none!important}
+
+/* 리본 제목 폭을 글자에 맞춘 뒤 닫기(×)가 리본 위에 얹히던 것: 닫기는 창 오른쪽 위 모서리 기준 */
+html body #overlay #dialog.r16Panel>#battleDialogTitle{position:static!important}html body #overlay #dialog.r16Panel{position:relative!important}
+html body #overlay #dialog.r16Panel>#battleDialogTitle>.stdX{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;translate:none!important;margin:0!important}
+
+/* 공지: 가운데 몰린 한 줄 글 → 왼쪽 정렬 카드 줄, 펼침 화살표 오른쪽 */
+html body .sysNotice{display:block!important;margin:0 0 8px!important;border:1.5px solid #d9c49a!important;border-radius:12px!important;background:#fffaf0!important;box-shadow:0 2px 0 #c9b083!important;overflow:hidden!important}
+html body .sysNotice>summary{list-style:none!important;display:flex!important;align-items:center!important;gap:8px!important;min-height:48px!important;padding:0 40px 0 14px!important;position:relative!important;text-align:left!important;justify-content:flex-start!important;font:15px/1.3 var(--ui-font,inherit)!important;color:#4a2e1a!important;cursor:pointer!important}
+html body .sysNotice>summary::-webkit-details-marker{display:none!important}
+html body .sysNotice>summary::marker{content:''!important}
+html body .sysNotice>summary::after{content:'›'!important;position:absolute!important;right:16px!important;top:50%!important;translate:0 -50%!important;rotate:90deg!important;font-size:20px!important;color:#9a7a50!important}
+html body .sysNotice[open]>summary::after{rotate:-90deg!important}
+html body .sysNotice>summary::before{content:none!important}
+html body .sysNotice .sysNewDot{flex:none!important;width:9px!important;height:9px!important;border-radius:50%!important;background:#e5383b!important;margin:0!important}
+html body .sysNotice>p{margin:0!important;padding:10px 14px 12px!important;border-top:1px dashed #e2cfa6!important;font:14px/1.5 var(--ui-font,inherit)!important;color:#5a4030!important;text-align:left!important}
+/* 요리몬 도감(세로): 세로로 길게 쌓이던 걸러보기 버튼 → 가로로 줄바꿈 */
+@media (orientation:portrait){html body #collectionLab .cardLibrary>aside{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important}
+ html body #collectionLab .cardLibrary>aside>*{width:auto!important;flex:0 0 auto!important;margin:0!important}}
+
+html body .sysCodexTop{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 6px;margin:6px 0 8px}
+html body .sysCodexTop .p16Old{grid-area:1/2/3/3;position:relative!important;translate:none!important;height:36px!important;min-height:36px!important;padding:0 12px!important;border-radius:18px!important;border:2px solid #9a5b1a!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:13px/1 var(--ui-font,inherit)!important;box-shadow:0 2px 0 #7a4a1a!important;white-space:nowrap!important}
+
+html body #collectionLab .cardLibrary>aside>button{white-space:nowrap!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;padding-inline:8px!important}
+
+/* 아주 작은 가로폰(568×320): 장비 칸 폭이 좁아 이름이 잘리던 것 → 그림 위·이름 아래로 */
+@media (orientation:landscape) and (max-height:360px){
+ html body .heroEquipGrid>button{grid-template-columns:1fr!important;grid-template-rows:auto auto auto!important;justify-items:center!important;text-align:center!important;padding:2px!important;row-gap:0!important}
+ html body .heroEquipGrid>button>:is(img,i,.itemArt,svg){width:26px!important;height:26px!important;grid-row:1!important}
+ html body .heroEquipGrid>button :is(strong,small,span){font-size:11px!important;white-space:nowrap!important;text-align:center!important;grid-column:1!important}
+}
+
+/* 튜토리얼 건너뛰기 버튼: 화면 위쪽 가운데, 모든 안내층 위 */
+html body #p16SkipTut{position:fixed!important;right:auto!important;bottom:auto!important;margin:0!important;inset-inline-end:auto!important;inset-block-end:auto!important;overflow:visible!important;z-index:2147483600!important;left:50%!important;top:calc(env(safe-area-inset-top) + 66px)!important;translate:-50% 0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;height:36px!important;min-height:36px!important;padding:0 14px 0 16px!important;border-radius:18px!important;border:2px solid #e2b555!important;background:linear-gradient(#5a3a22,#2e1a0e)!important;color:#fff4d8!important;font:14px/1 var(--ui-font,inherit)!important;box-shadow:0 0 0 1.5px #1a0d05,0 4px 10px rgb(0 0 0/.45)!important;pointer-events:auto!important;white-space:nowrap!important;cursor:pointer!important}
+html body #p16SkipTut[hidden]{display:none!important}
+html body #p16SkipTut b{font-size:17px!important;color:#ffd77a!important;line-height:1!important;margin-top:-2px!important}
+@media (orientation:landscape) and (max-height:500px){html body #p16SkipTut{top:calc(env(safe-area-inset-top) + 58px)!important;height:32px!important;min-height:32px!important;font-size:13px!important}}
+
+/* 가로폰 노치 쪽 안전 여백에 밝은 바탕이 비치던 것: 바탕을 게임 톤(짙은 갈색)으로 */
+html{background:#2b180e!important}html body{background:#acd9ee url(wide.webp) 100% 13%/cover no-repeat!important}
+
+html body[data-lobby] #homeScreen #playMenu .lobSide>#cinemaOpen{display:none!important}
+html body #sysHub .sysHead .p16Story{height:40px!important;min-height:40px!important;padding:0 14px!important;border-radius:17px!important;border:2px solid #e2b555!important;background:linear-gradient(#6b4428,#3d2414)!important;color:#fff4d8!important;font:14px/1 var(--ui-font,inherit)!important;white-space:nowrap!important;margin-right:6px!important}
+
+/* 교환 창: 리본 제목 잘림 방지, 아래 고정 추천 교환 버튼 */
+html body #overlay #dialog.r16Panel>#battleDialogTitle{white-space:nowrap!important;width:max-content!important;max-width:calc(100% - 52px)!important;border-width:0 20px!important;border-image-width:0 20px!important;font-size:clamp(14px,4.3vw,19px)!important;padding-inline:6px!important;overflow:visible!important;text-overflow:clip!important}
+html body #dialog .p16ExRec{position:sticky!important;bottom:6px!important;z-index:5!important;display:flex!important;align-items:center!important;justify-content:center!important;width:calc(100% - 12px)!important;margin:10px auto 4px!important;min-height:56px!important;padding:0 16px!important;border-radius:16px!important;border:2px solid #9a5b1a!important;background:linear-gradient(#ffe896,#f2b83a 60%,#d9922a)!important;color:#4a2508!important;font:18px/1.1 var(--ui-font,inherit)!important;box-shadow:0 3px 0 #7a4a1a,0 6px 14px rgb(0 0 0/.35)!important;white-space:nowrap!important;flex:none!important;grid-column:1/-1!important}
+html body #dialog .p16ExRec span{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #dialog:not(:has(.exchangeChoice)) .p16ExRec{display:none!important}
+
+/* 바로 전투: 전장 위 큰 버튼 */
+html body #turnStart.p16Float{position:fixed!important;z-index:40!important;width:auto!important;height:var(--floatHeight,52px)!important;min-height:0!important;padding:0 12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;border-radius:26px!important;border:2px solid #ffe08a!important;background:linear-gradient(#e2513a,#a8261b)!important;color:#fff!important;font:19px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;box-shadow:0 0 0 2px #4a1208,0 5px 12px rgb(0 0 0/.45)!important;animation:none!important;visibility:visible!important;opacity:1!important}
+html body #turnStart.p16Float::before{content:''!important;width:26px!important;height:26px!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;display:block!important;flex:none!important}
+html body #turnStart.p16Float::after{content:none!important}
+@keyframes p16Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+html.lowPower body #turnStart.p16Float{animation:none!important}
+/* 슬롯이 촤르륵 도는 동안엔 다른 버튼처럼 잠깐 숨김 */
+html body:has(.kitchen .rollWindow) #turnStart{visibility:hidden!important;pointer-events:none!important}
+
+
+#field #battleMoment.megaWave strong{background-size:100% 100%!important;width:min(86vw,560px)!important;min-width:0!important;max-width:none!important;height:auto!important;aspect-ratio:1400/259!important;padding:0 24%!important;box-sizing:border-box!important;display:grid!important;place-items:center!important;font-size:min(5.4vw,30px)!important;line-height:1!important;white-space:nowrap!important}
+
+html body #dialog.jokerchoice .jokerIntro{color:#6b4423!important;font-size:15px!important;text-shadow:none!important;opacity:1!important}
+html body #rotateNotice{display:none!important}
+
+@media (orientation:landscape) and (max-height:480px){html body #dialog.jokerchoice .options{zoom:.86}}
+@media (orientation:landscape) and (max-height:370px){html body #dialog.jokerchoice .options{zoom:.68}}
+
+html body #store :has(> article.stdCard):has(> div > .adHead) > article.stdCard{align-self:start!important}
+html body #store div:has(> .adHead) :is(.adBtn,.adDeal){width:100%!important;box-sizing:border-box!important;justify-content:center!important;text-align:center!important}
+html body #store div:has(> .adHead) .adDeals{display:flex!important;flex-direction:column!important;gap:6px!important;width:100%!important}
+
+html body #store :is(.adDeal,.adBtn):has(>b){display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;line-height:1.15!important}
+html body #store :is(.adDeal,.adBtn)>b{font-weight:inherit!important;white-space:nowrap!important}
+html body #store :is(.adDeal,.adBtn)>small{font-size:.86em!important;opacity:1!important;color:inherit!important;white-space:nowrap!important}
+
+html body #overlay #dialog.r16Panel>#battleDialogTitle{border-width:0 74px!important;border-image:url(art/ui3/title_ribbon.webp) 0 290 fill / 0 74px stretch!important;height:52px!important;padding:0 6px 10px!important;line-height:1!important;align-items:center!important;max-width:calc(100% - 40px)!important;min-width:250px!important;color:#fff6d8!important;text-shadow:0 2px 0 #0b3a26,0 0 4px #05251a!important}
+
+html body dialog.rewardShow[open] .rewardLine{align-items:flex-start!important;max-width:min(96vw,520px)!important;margin-inline:auto!important}
+html body dialog.rewardShow .rewardTicket{width:clamp(108px,29vw,148px)!important;aspect-ratio:3/4.3!important;height:auto!important;display:grid!important;grid-template-rows:minmax(0,1fr) auto auto!important;justify-items:center!important;align-items:center!important;row-gap:4px!important;padding:24px 8px 12px!important;overflow:hidden!important;box-sizing:border-box!important}
+html body dialog.rewardShow .rewardTicket>.rewardArt{width:72%!important;height:100%!important;max-height:100%!important;aspect-ratio:auto!important;display:grid!important;place-items:center!important;overflow:hidden!important;align-self:stretch!important;margin:0!important;transform:none!important}
+html body dialog.rewardShow .rewardTicket>.rewardArt>*{max-width:100%!important;max-height:100%!important;width:100%!important;height:100%!important;object-fit:contain!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;position:static!important;transform:none!important;margin:0!important;font-size:inherit!important}
+html body dialog.rewardShow .rewardTicket .rwName{white-space:normal!important;text-align:center!important;word-break:keep-all!important;line-height:1.15!important;min-height:2.3em!important;display:flex!important;align-items:center!important;justify-content:center!important}
+
+
+html body #turnStart.p16Float.p16Gap{border-radius:14px!important;padding:0 16px!important;font-size:18px!important;animation:none!important;box-shadow:0 0 0 2px #4a1208,0 3px 8px rgb(0 0 0/.4)!important}
+body[data-tool-skin] #cook{position:relative!important}
+body[data-tool-skin] #cook::before{position:absolute!important;left:10px!important;top:8px!important;width:30px!important;height:30px!important;margin:0!important;opacity:.95}
+
+body.p16HasStart .kitchen.fixedHand #cook{margin-top:16px!important;height:calc(100% - 16px)!important;min-height:0!important;box-sizing:border-box!important;align-self:end!important}
+}
+
+@layer ui16{html body[data-lobby] #homeScreen #playMenu .lobSide.p16One{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;grid-template-columns:none!important;gap:10px!important;width:auto!important;height:auto!important;position:fixed!important;left:var(--p16L,10px)!important;top:var(--p16T,60px)!important;margin:0!important;z-index:5}}
+@layer ui16{
+/* 12-16 대표: 방치 보상창 — 리본 글씨가 띠 안에 자연스럽게, 가로 화면에서 받기 버튼 안 잘리게 */
+html body dialog.adIdle[open]>b{width:min(320px,80vw)!important;transform:translate(-50%,-50%)!important;padding:0 0 .6% 0!important;font:clamp(14px,1.7vw + 6px,18px)/1 Kitchen,sans-serif!important;color:#6b3410!important;text-shadow:0 1px 0 #fff3c4,0 -1px 0 #e9c77a!important;letter-spacing:.5px}
+@media (orientation:landscape){
+html body dialog.adIdle[open]{width:min(560px,86vw)!important;max-height:none!important;padding:44px 14px 12px!important}
+html body dialog.adIdle[open] .adIdleTime{margin:0 0 6px!important;font-size:13px!important}
+html body dialog.adIdle[open] ul{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;grid-auto-flow:column!important;gap:6px!important;margin:0 0 10px!important}
+html body dialog.adIdle[open] li:only-child,html body dialog.adIdle[open] li:last-child:nth-child(odd){grid-column:auto!important}
+html body dialog.adIdle[open] li{padding:6px 4px!important}
+html body dialog.adIdle[open] li img{width:32px;height:32px}
+html body dialog.adIdle[open] li b{font-size:18px}
+html body dialog.adIdle[open]>div{grid-template-columns:1.4fr 1fr!important}
+html body dialog.adIdle[open] #adIdleDouble,html body dialog.adIdle[open] #adIdleTake{min-height:44px!important;font-size:16px!important}
+}
+@media (orientation:landscape) and (max-height:340px){html body dialog.adIdle[open]>b{width:min(260px,70vw)!important}html body dialog.adIdle[open]{padding-top:34px!important}html body dialog.adIdle[open] li img{width:26px;height:26px}}
+}
+@layer ui16{
+/* 12-16 대표: 전장 최대 — 자동배치 줄·영웅 줄을 전장 위에 겹쳐 띄움(별도 줄 차지 금지) */
+@media (orientation:landscape){
+html body .wrap .layout .panel{position:relative!important}
+html body .wrap .layout #chefBar:not([hidden]){position:absolute!important;left:12px;right:12px;bottom:14px;z-index:39;height:28px!important;padding:0 4px 0 6px!important;border-radius:14px!important;background:#fff3d4e8!important;box-shadow:0 2px 6px #0006!important;margin:0!important}
+html body .wrap .layout #chefBar #chefAvatarSprite{width:24px!important;height:24px!important}
+html body .wrap .layout #chefBar #chefName{font-size:12px!important}
+html body .wrap .layout #chefBar #chefCast{min-height:22px!important;height:22px!important;font-size:12px!important;padding:0 10px!important;border-radius:11px!important}
+html body .wrap .layout .panel:has(#chefBar:not([hidden])) #field #contextGuide:not([hidden]){translate:0 -34px!important}
+}
+}
+@layer ui16{
+}
+@layer ui16{
+/* 12-16 대표: 오른쪽 패널 간격 일정 — 빈 줄(0행·결과행) 제거, 바로 전투는 교환과 소환 사이 한 줄로 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(26px,8dvh,48px) var(--chip) minmax(0,1fr) clamp(44px,11.6dvh,65px) clamp(36px,9.4dvh,54px) auto clamp(54px,15dvh,110px) var(--bar)!important;align-content:stretch!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions{grid-row:5!important}
+html body .wrap .layout .kitchen.fixedHand .result{grid-row:6!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{grid-row:7!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild),html body .wrap .layout .kitchen.fixedHand .turnBar button{grid-row:8!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart.p16Flow{grid-row:6!important;grid-column:1/-1!important}
+body.p16HasStart .wrap .layout .kitchen.fixedHand #cook{margin-top:0!important;height:100%!important}
+html body #turnStart.p16Flow{position:static!important;width:100%!important;height:40px!important;min-height:40px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;border-radius:12px!important;border:2px solid #ffe08a!important;background:linear-gradient(#e2513a,#a8261b)!important;color:#fff!important;font:18px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;box-shadow:0 0 0 2px #4a1208,0 3px 8px rgb(0 0 0/.4)!important;visibility:visible!important;opacity:1!important;box-sizing:border-box!important}
+html body #turnStart.p16Flow::before{content:''!important;width:24px!important;height:24px!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;display:block!important}
+html body #turnStart.p16Flow::after{content:none!important}
+}
+}
+@layer ui16{
+/* 12-16 대표: 패 5장을 슬롯머신 릴 창처럼(금색 창틀+원통 음영), '지금 내 패'·'다음 적' 글씨 제거 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand .handLabel,html body .wrap .layout .kitchen.fixedHand .turnBar>div{display:none!important}
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(26px,8dvh,48px) 0 minmax(0,1fr) clamp(44px,11.6dvh,65px) clamp(36px,9.4dvh,54px) auto clamp(54px,15dvh,110px) var(--bar)!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{grid-row:3!important;padding:5px 6px!important;border-radius:12px!important;background:linear-gradient(#5a1220,#7d1a2b 50%,#5a1220)!important;box-shadow:inset 0 0 0 2px #e0b35a,inset 0 0 0 4px #5a1220,0 2px 6px #0006!important;box-sizing:border-box!important}
+html body .wrap .layout .kitchen.fixedHand #slots{gap:5px!important}
+html body .wrap .layout .kitchen #slots .slot::before{content:""!important;position:absolute!important;inset:-3px!important;z-index:2!important;pointer-events:none!important;border:7px solid transparent!important;border-image:url(art/ui3/slot_window.webp) 18 stretch!important;border-radius:10px!important;background:linear-gradient(#0008,#0000 22%,#0000 78%,#0008)!important;background-clip:padding-box!important}
+}
+}
+@layer ui16{
+/* 12-16 대표: 너무 붙지 않게 — 오른쪽 패널 모든 칸 사이 간격을 같은 값(10px)으로 균일하게 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{row-gap:clamp(6px,2.2dvh,10px)!important;padding-top:clamp(6px,2.2dvh,10px)!important;padding-bottom:clamp(6px,2.2dvh,10px)!important;box-sizing:border-box!important}
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(26px,8dvh,44px) 0 minmax(0,1fr) clamp(42px,11dvh,60px) clamp(34px,9dvh,50px) auto clamp(50px,14dvh,100px) var(--bar)!important}
+html body .wrap .layout .kitchen.fixedHand .handLabel{grid-row:2!important}
+html body .wrap .layout .kitchen.fixedHand>:is(.handLabel){margin-top:calc(-1 * clamp(6px,2.2dvh,10px))!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{padding:6px 8px!important}
+html body .wrap .layout .kitchen.fixedHand #slots{gap:8px!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange){margin:0!important}
+html body .wrap .layout .kitchen.fixedHand{column-gap:10px!important}
+}
+}
+@layer ui16{
+/* 12-16 대표: '준비 중 · 시간이 멈춰 있어요' 띠 제거 → 그 자리까지 슬롯이 씀. 6줄을 같은 간격으로 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand>.battleTools{display:none!important}
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:minmax(0,1fr) clamp(42px,11dvh,60px) clamp(34px,9dvh,50px) auto clamp(50px,14dvh,100px) var(--bar)!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{grid-row:1!important}
+html body .wrap .layout .kitchen.fixedHand #summary{grid-row:2!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions{grid-row:3!important}
+html body .wrap .layout .kitchen.fixedHand :is(.result,#turnStart.p16Flow){grid-row:4!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{grid-row:5!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild),html body .wrap .layout .kitchen.fixedHand .turnBar button:not(.p16Flow){grid-row:6!important}
+html body .wrap .layout .kitchen.fixedHand>:is(.handLabel){margin-top:0!important}
+}
+}
+@layer ui16{
+/* 12-16 대표: 전투 선택 시트 정리 */
+html body #startSheet #worldOpen .piece.p16Scene{width:64px!important;height:40px!important;flex:none!important;border-radius:9px!important;background:var(--p16-scene) center/cover no-repeat!important;box-shadow:0 0 0 2px #e6c06a,0 0 0 4px #6b4423,0 2px 4px #0006!important;font-size:0!important;overflow:hidden!important}
+html body #startSheet #worldOpen .piece.p16Scene>*{display:none!important}
+html body #startSheet .stdSeg{width:auto!important;min-width:max-content!important;flex:none!important}
+html body #startSheet .stdSeg>button{width:auto!important;min-width:5.2em!important;padding:0 12px!important;white-space:nowrap!important;overflow:visible!important}
+html body #startSheet #f2Kit{width:100%!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;box-sizing:border-box!important}
+html body #startSheet #f2Kit>button{width:100%!important;min-width:0!important}
+html body #startSheet #f2Kit #f2BossOrder{grid-column:1/-1!important;text-align:center!important;color:#8a3a12!important;font-weight:400!important}
+}
+@layer ui16{
+html body #startSheet section:has(#f2Kit){grid-template-columns:minmax(0,1fr) auto!important}
+html body #startSheet section:has(#f2Kit) #f2Kit{grid-column:1/-1!important}
+}
+@layer ui16{
+/* 12-16 대표: 도형 버튼 → 디자인 버튼 스킨(재미나이 버튼 세트, 9분할) */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand #cook{border:20px solid transparent!important;border-image:url(art/ui3/btn_summon.webp) 140 fill / 20px stretch!important;background:none!important;box-shadow:0 3px 6px #0005!important;color:#4a2206!important;text-shadow:0 1px 0 #fff3c0!important;padding:0 6px!important}
+html body .wrap .layout .kitchen.fixedHand #cook>*{position:relative}
+html body #turnStart.p16Flow{border:14px solid transparent!important;border-image:url(art/ui3/btn_battle.webp) 95 fill / 14px stretch!important;background:none!important;box-shadow:0 3px 6px #0005!important;border-radius:0!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange){border:14px solid transparent!important;border-image:url(art/ui3/btn_green.webp) 90 fill / 14px stretch!important;background:none!important;box-shadow:0 3px 6px #0005!important;border-radius:0!important;padding:0!important}
+html body .wrap .layout .kitchen.fixedHand #summary{border:12px solid transparent!important;border-image:url(art/ui3/plate_info.webp) 80 fill / 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 2px!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions .exchangeGuideLine{border:12px solid transparent!important;border-image:url(art/ui3/plate_mint.webp) 80 fill / 12px stretch!important;background:none!important;border-radius:0!important;padding:0 2px!important}
+}
+}
+
+@layer ui16{
+/* 12-16 대표(백 번째): 오른쪽 패널 간격 — 빈 줄이 생겨도 간격이 두 배가 안 되게 '행 간격 0 + 보이는 칸마다 같은 위 여백' 방식 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{--p16g:clamp(6px,2.2dvh,10px);row-gap:0!important;grid-template-rows:minmax(0,1fr) auto auto auto auto auto!important}
+html body .wrap .layout .kitchen.fixedHand #summary{height:clamp(42px,11dvh,60px)!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions{height:clamp(34px,9dvh,50px)!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand .result:not([hidden]){margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart{grid-row:4!important;grid-column:1/-1!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{height:clamp(50px,14dvh,100px)!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild){height:var(--bar)!important;margin-top:var(--p16g)!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{margin-top:0!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart:not([hidden]){position:static!important;width:100%!important;height:40px!important;min-height:40px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;border:14px solid transparent!important;border-image:url(art/ui3/btn_battle.webp) 95 fill / 14px stretch!important;background:none!important;border-radius:0!important;box-shadow:0 3px 6px #0005!important;color:#fff!important;font:18px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;padding:0!important;transform:none!important;animation:none!important;box-sizing:border-box!important;overflow:visible!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart:not([hidden])::before{content:''!important;width:24px!important;height:24px!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;display:block!important;position:static!important;flex:none!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart:not([hidden])::after{content:none!important}
+/* 소환 버튼 글씨가 스킨 테두리에 끼지 않게 테두리 폭 축소 */
+html body .wrap .layout .kitchen.fixedHand #cook{border-width:12px!important;border-image:url(art/ui3/btn_summon.webp) 140 fill / 12px stretch!important}
+html body .wrap .layout .kitchen.fixedHand #summary{border-width:8px!important;border-image:url(art/ui3/plate_info.webp) 80 fill / 8px stretch!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions .exchangeGuideLine{border-width:8px!important;border-image:url(art/ui3/plate_mint.webp) 80 fill / 8px stretch!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange){border-width:10px!important;border-image:url(art/ui3/btn_green.webp) 90 fill / 10px stretch!important}
+/* 전장의 '오늘의 주문' 띠 숨김(맵 가림) */
+html body #field .orderBadge,html body #prepOrder{display:none!important}
+}
+}
+@layer ui16{
+@media (orientation:landscape){
+/* '준비 중' 문구만 지우고, 획득 골드 등 작은 칩은 슬롯 위에 얇게 겹쳐 표시 */
+html body .wrap .layout .kitchen.fixedHand>.battleTools{display:flex!important;position:absolute!important;top:2px!important;left:10px!important;right:10px!important;height:auto!important;max-height:none!important;z-index:6!important;justify-content:center!important;pointer-events:none!important;background:none!important;border:0!important;box-shadow:none!important}
+html body .wrap .layout .kitchen.fixedHand>.battleTools>*{pointer-events:auto}
+html body .wrap .layout .kitchen.fixedHand #battleCue{display:none!important}
+html body .wrap .layout .kitchen.fixedHand{position:relative!important}
+}
+}
+@layer ui16{
+/* 12-16 대표: 슬롯 높이 고정(길쭉 금지), 바로 전투 상시 고정 — 가능할 때만 활성, 아니면 회색 */
+@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{row-gap:0!important;grid-template-rows:clamp(92px,27dvh,150px) clamp(40px,10.5dvh,58px) clamp(32px,8.5dvh,48px) clamp(34px,9dvh,46px) clamp(50px,14dvh,92px) var(--bar)!important;align-content:space-evenly!important}
+html body .wrap .layout .kitchen.fixedHand>*,html body .wrap .layout .kitchen.fixedHand :is(#summary,#pokerChaseActions,#turnStart,.cookActionRow,#reroll,#exchange,#wild){margin-top:0!important}
+html body .wrap .layout .kitchen.fixedHand #drawPanel{height:100%!important;min-height:0!important}
+html body .wrap .layout .kitchen.fixedHand #summary{height:100%!important}
+html body .wrap .layout .kitchen.fixedHand #pokerChaseActions{height:100%!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{height:100%!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild){height:100%!important}
+html body .wrap .layout .kitchen.fixedHand .result{display:none!important}
+html body .wrap .layout .kitchen.fixedHand .turnBar,html body .wrap .layout .kitchen.fixedHand .turnBar[hidden]{display:contents!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart,html body .wrap .layout .kitchen.fixedHand #turnStart[hidden]{display:flex!important;grid-row:4!important;grid-column:1/-1!important;height:100%!important;min-height:0!important;position:static!important;width:100%!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;border:12px solid transparent!important;border-image:url(art/ui3/btn_battle.webp) 95 fill / 12px stretch!important;background:none!important;border-radius:0!important;box-shadow:0 3px 6px #0005!important;color:#fff!important;font:18px/1 var(--ui-font,inherit)!important;text-shadow:0 2px 0 #5a1208!important;padding:0!important;transform:none!important;animation:none!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart::before{content:''!important;width:22px!important;height:22px!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;display:block!important;position:static!important;flex:none!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart::after{content:none!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart:is([hidden],:disabled,.p16Off){filter:grayscale(1) brightness(.72)!important;pointer-events:none!important;text-shadow:0 1px 0 #333!important}
+}
+}
+@layer ui16{@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(88px,26dvh,150px) clamp(46px,12.5dvh,62px) clamp(32px,8.5dvh,48px) clamp(32px,8.5dvh,46px) clamp(48px,13dvh,90px) var(--bar)!important}
+html body .wrap .layout .kitchen.fixedHand #summary{border-width:6px!important;border-image:url(art/ui3/plate_info.webp) 80 fill / 6px stretch!important;padding:0!important}
+}}
+@layer ui16{@media (orientation:landscape){
+html body .wrap .layout .kitchen.fixedHand #cook{border-width:8px!important;border-image:url(art/ui3/btn_summon.webp) 140 fill / 8px stretch!important;padding:0 4px!important}
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(88px,25dvh,150px) clamp(46px,12.5dvh,62px) clamp(32px,8.5dvh,48px) clamp(30px,8dvh,44px) clamp(52px,14.5dvh,92px) var(--bar)!important}
+}}
+@layer ui16{
+/* 12-16 대표: 슬롯 재료 이름 글씨 전부 제거 — 그림만 */
+html body .wrap .layout .kitchen #slots .slot .ingredientName{display:none!important}
+html body .wrap .layout .kitchen #slots .slot :is(img,.ingredientArt,.icon){max-height:78%!important}
+}
+@layer ui16{
+/* 12-16 대표: 패 한눈에 — 좌상단 문양+숫자 크게, 등급 보석은 우하단, 등급 테두리 진하게 */
+html body .wrap .layout .kitchen #slots .slot{--tc:#9aa3ad;position:relative!important;border:3px solid var(--tc)!important;box-shadow:inset 0 0 0 2px #fff8,0 0 0 1px #0006,0 0 8px color-mix(in srgb,var(--tc) 70%,transparent)!important}
+html body .wrap .layout .kitchen #slots .slot[data-tier="1"]{--tc:#9aa3ad}
+html body .wrap .layout .kitchen #slots .slot[data-tier="2"]{--tc:#3fbf4f}
+html body .wrap .layout .kitchen #slots .slot[data-tier="3"]{--tc:#2f8cff}
+html body .wrap .layout .kitchen #slots .slot[data-tier="4"]{--tc:#b04dff}
+html body .wrap .layout .kitchen #slots .slot:is([data-tier="5"],[data-tier="6"],[data-tier="7"]){--tc:#ffb81c}
+html body .wrap .layout .kitchen #slots .slot .slotMark{position:absolute!important;left:2px!important;top:2px!important;right:auto!important;bottom:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:26px!important;height:20px!important;padding:0 4px!important;border-radius:6px!important;background:#fffdf6!important;box-shadow:0 1px 2px #0006,inset 0 0 0 1px #0002!important;font:16px/1 var(--ui-font,inherit)!important;letter-spacing:-.03em!important;color:#222!important;z-index:3!important;transform:none!important}
+html body .wrap .layout .kitchen #slots .slot .slotMark:is([data-suit="1"],[data-suit="2"]){color:#e0262c!important}
+html body .wrap .layout .kitchen #slots .slot .rarity{position:absolute!important;right:2px!important;bottom:2px!important;top:auto!important;left:auto!important;width:20px!important;height:20px!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),var(--tc)!important;border:2px solid #fff!important;box-shadow:0 1px 3px #0008!important;z-index:3!important;transform:none!important}
+html body .wrap .layout .kitchen #slots .slot .rarity span{display:none!important}
+html body .wrap .layout .kitchen #slots .slot .rarity b{font:12px/1 var(--ui-font,inherit)!important;color:#fff!important;text-shadow:0 1px 1px #0009!important;background:none!important;padding:0!important}
+}
+@layer ui16{
+/* 같은 재료 개수(×2)는 좌하단 작은 알약 — 우하단 등급 보석과 겹치지 않게 */
+html body .wrap .layout .kitchen #slots .slot .matchcount{position:absolute!important;left:3px!important;bottom:3px!important;right:auto!important;top:auto!important;height:18px!important;min-width:26px!important;padding:0 5px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:9px!important;background:#2b1a12!important;border:1.5px solid #ffd36a!important;color:#ffe9a8!important;font:11px/1 var(--ui-font,inherit)!important;box-shadow:0 1px 2px #0008!important;z-index:3!important;transform:none!important}
+html body .wrap .layout .kitchen #slots .slot .matchcount::before{content:none!important}
+/* 12-16 대표: 전투 화면 맨 뒤 하늘 배경 제거 — 주방 분위기의 어두운 와인·나무 톤 */
+body.hasFixedHand,body.hasFixedHand .wrap{background:radial-gradient(120% 90% at 50% 0%,#5a2a1e 0%,#341710 55%,#1c0c08 100%)!important;background-color:#24100b!important}
+body.hasFixedHand::before{content:''!important;position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 46px),radial-gradient(70% 60% at 50% 50%,transparent 55%,#0007 100%)}
+}
+@layer ui16{html body .wrap .layout .kitchen #slots .slot .matchcount{height:15px!important;min-width:0!important;padding:0 3px!important;font-size:10px!important;left:2px!important;bottom:3px!important;border-width:1px!important;letter-spacing:-.05em!important}}
+@layer ui16{@media (orientation:landscape) and (max-height:360px){html body .wrap .layout .kitchen #slots .slot .rarity{width:16px!important;height:16px!important;border-width:1.5px!important}html body .wrap .layout .kitchen #slots .slot .rarity b{font-size:10px!important}html body .wrap .layout .kitchen #slots .slot .matchcount{font-size:9px!important;height:13px!important;padding:0 2px!important}html body .wrap .layout .kitchen #slots .slot .slotMark{font-size:13px!important;height:17px!important;min-width:22px!important}}}
+@layer ui16{
+html body .lobProfile .lobWho.p16Pow>small:not(.sysPowPill){display:none!important}
+html body .lobProfile .lobWho .sysPowPill{display:inline-flex!important;align-items:center!important;gap:4px!important;align-self:flex-start!important;justify-self:start!important;margin:2px 0 0!important;padding:1px 8px!important;border-width:1px!important;font-size:11px!important;line-height:1.1!important;position:static!important}
+html body .lobProfile .lobWho .sysPowPill b{font-size:13px!important;color:#ffe6a8!important}
+}
+@layer ui16{
+html body .lobProfile .lobWho.p16Pow>small{display:revert!important}
+html body[data-lobby] #playMenu .lobProfile .sysPowPill{display:inline-flex!important;align-items:center!important;gap:4px!important;margin:0 0 0 4px!important;padding:2px 9px!important;border-width:1px!important;font-size:11px!important;line-height:1.1!important;position:static!important;flex:none!important;align-self:center!important}
+html body[data-lobby] #playMenu .lobProfile .sysPowPill b{font-size:14px!important;color:#ffe6a8!important}
+/* 칭호가 있어도 프로필 얼굴은 그대로, 카드는 왼쪽 메뉴 줄과 같은 선에 */
+html body[data-lobby] #playMenu .lobProfile.hasTitle .lobAvatar{display:block!important}
+html body[data-lobby] #playMenu .lobProfile,html body[data-lobby] #playMenu .lobProfile.hasTitle{padding:3px 10px 3px 4px!important;gap:6px!important;margin-left:0!important}
+}
+@layer ui16{
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow{display:grid!important;grid-template-columns:auto auto!important;column-gap:6px!important;row-gap:2px!important;align-items:center!important;justify-content:start!important;white-space:nowrap!important}
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow>:first-child{grid-column:1/-1!important}
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow>small{white-space:nowrap!important;font-size:11px!important}
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill{margin:0!important;padding:1px 7px!important}
+html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill b{font-size:12px!important}
+}
+
+/* 연습에서만 두 요리와 각각의 정보 버튼을 한 화면에 맞춘다. */
+@layer ui16 {
+@media (orientation:portrait) and (max-width:460px) {
+ html body .wrap .layout .panel.kitchen.practiceKitchen {
+  gap:3px!important;padding:4px!important;
+  & #drawPanel {height:clamp(74px,10dvh,88px)!important;margin:0!important}
+  & #drawPanel #slots {height:100%!important;min-height:0!important}
+  & #summary {min-height:0!important;height:auto!important;padding:2px!important;margin:0!important}
+  & #recipes:not([hidden]) {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr) 44px)!important;gap:2px!important;padding:0!important;margin:0!important;height:82px!important;min-height:0!important;overflow:visible!important}
+  & #recipes :is(.recipe,.dishInfo){width:100%!important;min-width:0!important;margin:0!important;height:82px!important;min-height:0!important;padding:2px!important;line-height:1.08!important;box-sizing:border-box!important}
+  & #recipes .recipe small {font-size:12px!important;line-height:1.08!important;word-break:keep-all!important}
+  & .actions {margin:0!important;gap:4px!important}
+  & .actions :is(button,.cookActionRow):not([hidden]) {height:46px!important;min-height:46px!important;margin:0!important;padding-block:1px!important}
+ }
+}
+}
+
+@layer ui16 {
+ html body #dialog .recipesall {display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))!important;gap:8px!important}
+ html body #dialog .recipesall>div {min-width:0!important;height:auto!important;word-break:keep-all!important}
+ html body #dialog .recipesall .identityMeters {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;width:100%!important;height:auto!important;min-width:0!important}
+ html body #dialog .recipesall .identityMeters>span {min-width:0!important;width:auto!important;font-size:12px!important;text-align:center!important;line-height:1.25!important}
+ html body #dialog .recipesall .identityMeters>span:last-child {grid-column:1/-1!important}
+ html body #dialog .recipesall .identityMeters b {font-size:12px!important;white-space:nowrap!important}
+ html body #sysHub .sysStars,html body #store .packDetails :is(small,.nextGuest,.drawExtra,.tokenCost){font-size:12px!important}
+ html body #store .bannerDraw .drawExtra,html body #collectionLab .bannerDraw .drawExtra{position:static!important;transform:none!important;rotate:none!important;margin:0!important;line-height:1.1!important;font-size:12px!important;white-space:nowrap!important}
+ html body :is(#store,#collectionLab) .bannerDraw.ten {display:flex!important;flex-wrap:wrap!important;align-content:center!important;justify-content:center!important;gap:2px!important;min-height:54px!important;padding:3px!important}
+ html body :is(#adShelf,.adDeals)>button{height:52px!important;min-height:52px!important}
+ html body #sysHub .sysPassRow {grid-template-columns:32px repeat(2,minmax(0,1fr))!important}
+ html body #sysHub .sysNotice>p {white-space:normal!important;overflow-wrap:anywhere!important;word-break:keep-all!important}
+ html body #overlay #dialog.r16Panel:has(.recipesall) #battleDialogTitle {white-space:normal!important;line-height:1.1!important;max-width:calc(100% - 48px)!important;font-size:15px!important;text-align:center!important}
+ @media (orientation:landscape) and (max-height:500px){
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes:not([hidden]) {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr) 36px)!important;gap:2px!important;min-width:0!important;width:100%!important;padding:0!important;overflow:visible!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes :is(.recipe,.dishInfo){margin:0!important;min-width:0!important;width:100%!important;min-height:58px!important;height:auto!important;padding:1px!important;font-size:13px!important;line-height:1.05!important;white-space:normal!important;word-break:keep-all!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes .recipe small{font-size:11.5px!important;line-height:1.05!important}
+  html body:has(.practiceKitchen) #p16SkipTut {top:calc(env(safe-area-inset-top) + 4px)!important;left:75%!important;font-size:12px!important;height:32px!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions {display:grid!important;grid-template-columns:1fr 1fr 1.15fr!important;gap:3px!important;margin:0!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange,.cookActionRow){grid-column:auto!important;grid-row:auto!important;min-width:0!important;width:100%!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange,#cook){min-height:44px!important;padding:1px!important;font-size:12px!important;line-height:1.1!important;word-break:keep-all!important}
+ }
+}
+@layer ui16 {
+ html body:has(#overlay:not([hidden]) #dialog.battleSettingsMenu) .f2Toast {visibility:hidden!important}
+ html body #overlay #dialog.battleSettingsMenu .options>button.p16Has {gap:2px!important;padding:3px!important}
+ html body #overlay #dialog.battleSettingsMenu .options>button.p16Has .p16Ico {height:24px!important;width:24px!important;object-fit:contain!important}
+ html body #overlay #dialog.battleSettingsMenu .options>button.p16Has :is(small,span,b){line-height:1.1!important;word-break:keep-all!important}
+ html body :is(#store,#collectionLab) .packDetails :is(small,.tokenCost,.nextGuest),html body :is(#store,#collectionLab) .bannerDraw .tokenCost {font-size:12px!important}
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions .stdCost {position:static!important;transform:none!important;translate:none!important;line-height:1.05!important;margin:0!important}
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange){display:flex!important;flex-flow:column nowrap!important;justify-content:center!important;align-items:center!important;gap:1px!important}
+ @media (orientation:landscape) and (max-height:500px) {
+  html body #sysHub .sysPullRow {position:relative!important;bottom:auto!important}
+  html body #overlay #dialog.r16Result .options>button.r16Btn {flex:1 1 28%!important;min-width:0!important;width:auto!important;font-size:13px!important;white-space:normal!important;word-break:keep-all!important;padding:3px 5px!important}
+  html body #overlay #dialog.r16Result .options>button.r16Btn img {width:22px!important;height:22px!important;object-fit:contain!important}
+  html body #overlay #dialog.r16Result .r16Ribbon {width:180px!important}
+  html body #overlay #dialog.battleSettingsMenu .options>button.p16Has {height:60px!important;min-height:60px!important;line-height:1.05!important}
+  html body #overlay #dialog.battleSettingsMenu .options>button.p16Has :is(small,span,b){font-size:12px!important}
+ }
+}
+@layer ui16 {
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange) .actionArt,
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange)::before {display:none!important;content:none!important}
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange) :is(.stdCost,small) {display:inline-flex!important;justify-content:center!important;align-items:center!important;position:static!important;line-height:14px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0 3px!important;font-size:12px!important}
+ html body .wrap .layout .panel.kitchen.practiceKitchen .actions :is(#reroll,#exchange) {line-height:16px!important;gap:2px!important}
+ @media (orientation:landscape) and (max-height:370px) {
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions #cook .piece {display:none!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions #cook {font-size:12px!important;line-height:1.08!important;white-space:normal!important;height:auto!important;max-height:none!important}
+ }
+}
+@layer ui16 {
+ @media (orientation:landscape) and (min-height:501px) {
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes:not([hidden]) {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr) 44px)!important;align-content:center!important;gap:3px!important;min-width:0!important;width:100%!important;padding:0!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes :is(.recipe,.dishInfo){height:92px!important;width:100%!important;min-width:0!important;margin:0!important;padding:2px!important;line-height:1.1!important;font-size:15px!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen #recipes .recipe small{font-size:12px!important;line-height:1.15!important;word-break:keep-all!important}
+  html body .wrap .layout .panel.kitchen.practiceKitchen .actions #cook {padding-inline:3px!important;white-space:normal!important;font-size:13px!important}
+ }
+ @media (orientation:landscape) and (max-width:620px){
+  html body #overlay #dialog.battleSettingsMenu .options {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html body #overlay #dialog.battleSettingsMenu .options>button.p16Has:not(.settingDone){font-size:13px!important;line-height:1.12!important}
+  html body #overlay #dialog.battleSettingsMenu .options>button.p16Has :is(small,span,b){white-space:nowrap!important;font-size:12px!important;letter-spacing:-.03em!important}
+ }
+}
+@layer ui16{html body[data-lobby] #playMenu .lobProfile.hasTitle .lobWho.p16Pow>small:not(.sysPowPill){display:block!important}}
+@layer ui16{html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow>:first-child{justify-self:start!important;text-align:left!important}}
+@layer ui16{@media (orientation:landscape) and (max-width:700px){html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill{font-size:0!important;gap:3px!important;padding:1px 6px!important}html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill::before{content:'';width:11px;height:11px;background:url(art/ui/icon-swords.webp) center/contain no-repeat}html body[data-lobby] #playMenu .lobProfile .lobWho.p16Pow .sysPowPill b{font-size:12px!important}html body[data-lobby] #playMenu .lobProfile .lobName{max-width:74px!important;overflow:hidden!important;text-overflow:ellipsis!important}}}
+@layer ui16{
+/* 12-16 22:40 대표: 잠금 없음 — 바로 전투는 늘 같은 모습(회색 금지), 아이콘+글씨 한 덩어리로 가운데 */
+html body .wrap .layout .kitchen.fixedHand #turnStart#turnStart:is([hidden],:disabled,.p16Off),html body .wrap .layout .kitchen.fixedHand.handLocked #turnStart#turnStart,html body .wrap .layout .handLocked #turnStart#turnStart{filter:none!important;opacity:1!important;text-shadow:0 2px 0 #5a1208!important;color:#fff!important;border-image:url(art/ui3/btn_battle.webp) 95 fill / 12px stretch!important}
+html body .wrap .layout .kitchen #turnStart#turnStart{display:flex!important;justify-content:center!important;align-items:center!important;gap:6px!important;text-align:center!important;padding:0!important}
+html body .wrap .layout .kitchen #turnStart#turnStart::before,html body .wrap .layout .handLocked #turnStart#turnStart::before{content:''!important;width:22px!important;height:22px!important;min-width:22px!important;position:static!important;transform:none!important;margin:0!important;background:url(art/ui/icon-swords.webp) center/contain no-repeat!important;flex:none!important;display:block!important}
+html body .wrap .layout .kitchen #turnStart#turnStart::after{content:none!important;display:none!important}
+}
+@layer ui16{html body .wrap .layout #turnStart#turnStart:not(:disabled),html body .wrap .layout .handLocked #turnStart#turnStart:not(:disabled){pointer-events:auto!important}}
+@layer ui16{@media (orientation:landscape){
+/* 12-16 22:58 대표: 전투 시작은 맨 아래 줄, 전투 중엔 버튼 대신 "전투 중…" 안내 */
+html body .wrap .layout .kitchen.fixedHand{grid-template-rows:clamp(88px,25dvh,150px) clamp(46px,12.5dvh,62px) clamp(32px,8.5dvh,48px) clamp(52px,14.5dvh,92px) var(--bar) clamp(34px,9.5dvh,50px)!important}
+html body .wrap .layout .kitchen.fixedHand .cookActionRow{grid-row:4!important}
+html body .wrap .layout .kitchen.fixedHand :is(#reroll,#exchange,#wild){grid-row:5!important}
+html body .wrap .layout .kitchen.fixedHand #turnStart#turnStart,html body .wrap .layout .kitchen.fixedHand #turnStart#turnStart[hidden]{grid-row:6!important}
+html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand #turnStart#turnStart{border-image:url(art/ui3/plate_info.webp) 80 fill / 8px stretch!important;color:#ffe6a8!important;text-shadow:0 1px 0 #000!important;pointer-events:none!important;font-size:16px!important;letter-spacing:.02em!important;animation:p16FightPulse 1.6s ease-in-out infinite!important}
+html body[data-turn="fight"] .wrap .layout .kitchen.fixedHand #turnStart#turnStart::before{width:18px!important;height:18px!important;min-width:18px!important}
+@keyframes p16FightPulse{50%{opacity:.75}}
+}}
+@layer ui16{
+/* 12-16 23:01 대표: 조커 창 — 리본·안내 가운데, 교체·새로고침 버튼은 오른쪽 위에 따로, 배경은 어둡고 신비롭게 */
+html body #dialog.jokerchoice{position:relative!important}
+html body #dialog.jokerchoice>h2,html body #dialog.jokerchoice>.dialogBody{grid-column:1/-1!important;justify-self:center!important;text-align:center!important}
+html body #dialog.jokerchoice>.dialogBody{color:#f3e2b0!important;text-shadow:0 1px 2px #000!important}
+html body #dialog.jokerchoice>.dialogBody *{color:inherit!important}
+html body #dialog.jokerchoice>.jokerUtilitiesR07{position:absolute!important;top:clamp(26px,7dvh,44px)!important;right:clamp(22px,4vw,40px)!important;grid-column:auto!important;z-index:3!important;display:flex!important;gap:8px!important}
+html body #dialog.jokerchoice{background:radial-gradient(60% 55% at 50% 45%,#3a1d5c 0%,#1d0f33 45%,#0a0614 100%)!important;background-color:#0a0614!important}
+html body #dialog.jokerchoice::before{content:''!important;position:absolute!important;inset:0!important;pointer-events:none!important;z-index:0!important;border-radius:inherit!important;background:radial-gradient(1.5px 1.5px at 12% 22%,#e9d8ff 60%,transparent),radial-gradient(1px 1px at 28% 70%,#c9a8ff 60%,transparent),radial-gradient(1.5px 1.5px at 66% 18%,#fff2c0 60%,transparent),radial-gradient(1px 1px at 82% 64%,#e9d8ff 60%,transparent),radial-gradient(1px 1px at 45% 88%,#c9a8ff 60%,transparent),radial-gradient(40% 30% at 50% 55%,rgba(170,90,255,.18),transparent 70%)!important;opacity:.9!important}
+html body #dialog.jokerchoice>*{position:relative;z-index:1}
+html body #dialog.jokerchoice>.jokerUtilitiesR07{position:absolute!important}
+}
+@layer ui16{html body #overlay #dialog.jokerchoice.jokerchoice{border-image-slice:42!important}}
+@layer ui16{html body #overlay #dialog.jokerchoice.jokerchoice{background:radial-gradient(60% 55% at 50% 45%,#3a1d5c 0%,#1d0f33 45%,#0a0614 100%) padding-box!important;background-color:#0a0614!important;box-shadow:0 0 0 2px #000,0 10px 40px #000c,inset 0 0 60px #6a2bb055!important}}
+@layer ui16{@media (max-width:760px){html body #overlay #dialog.jokerchoice>.jokerUtilitiesR07{left:16px!important;right:16px!important;top:14px!important;justify-content:space-between!important;pointer-events:none!important}html body #overlay #dialog.jokerchoice>.jokerUtilitiesR07>button{pointer-events:auto!important;font-size:11px!important;min-height:28px!important;height:28px!important;padding:0 8px!important;white-space:nowrap!important}}}
+@layer ui16{@media (max-width:760px){html body #overlay #dialog.jokerchoice.jokerchoice>.jokerUtilitiesR07{width:calc(100% - 32px)!important;max-width:none!important;margin:0!important;transform:none!important;translate:none!important}}}
+@layer ui16{
+/* 12-16 23:00 대표: 대형 웨이브 알림 — 전장 정가운데 */
+html body #field #battleMoment#battleMoment{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;translate:-50% -50%!important;transform:none!important;margin:0!important}
+}

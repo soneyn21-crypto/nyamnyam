@@ -1,0 +1,50 @@
+#unitAura {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.aura-tip::after {
+  content: "";
+  position: absolute;
+  left: var(--tip-x);
+  top: var(--tip-y);
+  width: var(--tip-size);
+  aspect-ratio: 1;
+  transform: translate(-50%,-50%);
+  background: url(art/fx/kn/star-06.webp) center/95% no-repeat,
+    radial-gradient(closest-side,white,var(--tip-color) 32%,transparent);
+  mix-blend-mode: screen;
+  animation: tip-flare 1.7s infinite ease-in-out;
+  pointer-events: none;
+}
+.aura-tip { position: relative }
+@keyframes tip-flare {
+  0%,54%,100% { opacity:.68; background-size:54%,100% }
+  62%,79% { opacity:1; background-size:100%,100% }
+  71% { opacity:.8; background-size:70%,100% }
+}
+#stdAuraSheet {
+  background:#102437;
+  color:#ffe6aa;
+  width:min(94vw,860px);
+  padding:18px;
+  border:1px solid #c6a465;
+  border-radius:16px;
+  font:bold 17px system-ui;
+  text-align:center;
+}
+#stdAuraSheet::backdrop { background:#071521ef }
+#stdAuraSheet .samples {
+  display:grid;
+  grid-template-columns:1.15fr repeat(3,1fr);
+  align-items:center;
+  position:relative;
+  background:linear-gradient(110deg,#192e42,#253f50,#192e42);
+  border-radius:10px;
+}
+#stdAuraSheet canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+#stdAuraSheet .sample { display:grid; place-items:center; height:116px; position:relative }
+#stdAuraSheet .piece { width:92px; height:92px; position:relative }
+#stdAuraSheet strong { display:block; padding:10px }
+#stdAuraSheet button { float:right; color:white; background:#30536a }
+.aura-paused .aura-tip::after { animation-play-state:paused;visibility:hidden }

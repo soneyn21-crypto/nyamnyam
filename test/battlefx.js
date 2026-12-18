@@ -1,0 +1,1227 @@
+// 2026-12-13 대표: "몬스터를 보고 공격해야 하는데 죄다 정면 보고 … 스킬도 안 쓰고", "이펙트랑 소스 준 것도 활용해"
+// 기존 확정 연출(포즈 그림·명중 표시·피해 숫자·타격감)은 그대로 두고 그 위에 얹는 층. 판정·피해·저장은 건드리지 않음.
+// 1) 공격 직전 적 쪽으로 몸을 젖혔다가 달려들기  2) 역할별 발사체가 적에게 날아감  3) 스킬 발동 시 전용 이펙트 + 한 단어 표시
+// 그림은 전부 기존 원본(src/c14 fxw_*, sk_*)을 줄이고 색만 입힌 것(art/fx/).
+(function(){
+ if(typeof step!=='function'||typeof queuePose!=='function'||window.stdBattleFx)return;
+ const A='art/fx/',LEAD=.2,MAX=120;
+ // 12-15 저사양 최적화 스위치(측정용 끄기: localStorage nyamnyam.play.perf1215=off)
+ const perfOn=(()=>{try{return localStorage.getItem('nyamnyam.play.perf1215')!=='off'}catch{return true}})();
+ const ROLE={
+  속사:{reach:9},
+  광역:{reach:15},
+  감속:{reach:11},
+  보스:{reach:18},
+  방깎:{reach:13},
+  화력:{reach:15},
+  경제:{reach:10},
+  지원:{reach:9},
+  기본:{reach:11}
+ };
+ // One identity per attack. Keep the audio profile and the public weapon()
+ // query stable: dishes.js also uses it to yield ownership of the projectile.
+ const SKILL={chain:['연쇄'],area:['폭발'],pierce:['관통'],zone:['빙결'],
+  mark:['약화'],burn:['화상'],burst:['강타'],boss:['보스 특효']};
+ const SIGNATURE={echo:'burst',burst:'burst',spread:'area',chain:'chain',pierce:'pierce',
+  hunt:'boss',chill:'zone',frost:'zone',burn:'burn',mark:'mark',peel:'mark'};
+ const SHEET={'water-hit':8,'water-skill':12,'grape-hit':8,'grape-shot':8,'grape-skill':12,'berry-shot':8,'manual-aoe':8,
+  'hit-fire':8,'hit-ice':8,'hit-lightning':8,'hit-water':8,'hit-earth':8,'hit-nature':8,'hit-holy':8,'hit-space':8};
+ // 2026-12-14 대표 "아까 좋았는데 허접해졌다": 10:17 이전의 프레임 시트 명중(속성 시트+무기 디테일+둔기 고리)을 되살림.
+ const EL_HIT={water:'water-hit',ice:'hit-ice',fire:'hit-fire',holy:'hit-holy',magic:'grape-hit',nature:'hit-nature',
+  earth:'hit-earth',spear:'hit-nature',blade:'grape-hit',bolt:'hit-lightning'};
+ const HIT_ART={chain:'hit-lightning',area:'manual-aoe',pierce:'hit-space',zone:'hit-ice',
+  mark:'grape-skill',burn:'hit-fire',burst:'water-skill',boss:'hit-holy'};
+ const SIGN={breath:'manual-aoe',claw:'hit-nature',fist:'hit-earth',charge:'hit-earth',
+  spirit:'grape-skill',gust:'water-skill',frost:'hit-ice',dart:'hit-nature',spear:'hit-lightning',twin:'hit-nature'};
+ const SHAPE={
+  'sheet-water-hit':'splash','sheet-grape-hit':'splash',
+  'sheet-water-skill':'vortex','sheet-grape-skill':'vortex',
+  'sl-cross-gold':'cross','sl-claw-red':'claw','sl-thrust-orange':'thrust',
+  'sl-rise-fire':'flame','sl-smash-gold':'crater','sl-holy-cross':'star',
+  'sl-sweep-cyan':'arc','sl-arc-bolt':'electric','shot-spear':'shards',
+  'hit-shock':'ring','shot-ice':'shards','sk-area':'eruption','sk-burst':'breaker',
+  'sk-chain':'pillar','sk-burn':'sphere','sk-boss':'judgment','sk-mark':'seal'
+ };
+ // Reuse the anatomy, equipment and ingredient palette from the motion audit.
+ // Do not infer a second weapon from the economy/combat role.
+ const BASIC={breath:'sl-rise-fire',claw:'sl-claw-red',charge:'sl-smash-gold',fist:'sl-smash-gold',
+  twin:'sl-cross-gold',sword:'sl-sweep-cyan',spear:'sl-thrust-orange',blunt:'sl-smash-gold',
+  gust:'sheet-water-hit',frost:'shot-ice',spirit:'sheet-grape-hit',dart:'sl-thrust-orange'};
+ const ELEMENT={fire:'sl-rise-fire',water:'sheet-water-hit',holy:'sl-holy-cross',magic:'sheet-grape-hit',
+  earth:'hit-shock',nature:'sl-sweep-cyan',ice:'shot-ice'};
+ const profiles=new WeakMap();
+ function describe(u){
+  const fx=unitFx.profile(u.id,u.grade);
+  if(profiles.has(fx))return profiles.get(fx);
+  const {kind,element,art,family}=fx;
+  const fire=element==='fire',ice=element==='ice',water=element==='water',dark=element==='magic';
+  const slam=family==='blunt',cut=kind==='twin'||kind==='sword';
+  const shot=kind==='food'?'shot-orange':kind==='breath'?'sk-pierce':kind==='magic'?
+   (ice||water?'wp-iceshard':element==='nature'?'wp-leafspiral':element==='holy'?'wp-holylance':'wp-arcane'):
+   family==='magic'||family==='bow'?art:null;
+  const basic=BASIC[kind]||ELEMENT[element];
+  const r=dish(u.id),theme=[r.name,r.material,r.concept].join(' ');
+  const frozen=ice||kind==='frost'||/얼음|스무디|화채|생선전|튀김/.test(theme);
+  const ground=/뿌리|버섯|안개|대파|감자|균사/.test(theme);
+  const volley=/파편|크래커|쿠키|꼬치|연사|빵/.test(theme);
+  // A status should not replay the unit's own basic contact.
+  const distinct=(img,alt)=>SHAPE[img]===SHAPE[basic]?alt:img;
+  const skills={
+   area:kind==='charge'?'hit-shock':kind==='breath'||fire?'sk-area':
+    kind==='spirit'||dark?'sheet-grape-skill':water?'sheet-water-skill':slam?'hit-shock':'sk-burst',
+   chain:distinct(water?'sheet-water-hit':dark?'sheet-grape-hit':'sk-chain','sl-arc-bolt'),
+   pierce:volley?'shot-spear':cut?distinct('sl-cross-gold','sl-sweep-cyan'):distinct('sl-thrust-orange','shot-spear'),
+   zone:frozen?distinct('shot-ice','sheet-water-skill'):ground?distinct('hit-shock','sk-mark'):dark?'sheet-grape-skill':'sheet-water-skill',
+   mark:kind==='claw'?'sl-cross-gold':cut?distinct('sl-cross-gold','sk-mark'):slam?'hit-shock':'sk-mark',
+   burn:kind==='breath'?'sk-area':fire?'sk-burn':distinct('sl-rise-fire','sk-burn'),
+   burst:slam?'hit-shock':fire?'sk-area':water?distinct('sheet-water-hit','sk-burst'):'sk-burst',
+   boss:kind==='breath'?'sk-area':kind==='spear'?'shot-spear':kind==='claw'?'sl-cross-gold':slam?'hit-shock':'sk-boss'
+  };
+  // Keep the primary skill distinct even on a low-grade ingredient pose.
+  for(const k of Object.keys(skills)){
+   if(SHAPE[skills[k]]===SHAPE[basic])skills[k]=k==='area'?'sk-burst':'sl-smash-gold';
+  }
+  const profile=Object.freeze({kind,family,element,art,shot,basic,skills:Object.freeze(skills)});
+  profiles.set(fx,profile);
+  return profile;
+ }
+ // 요리몬 생김새·무기에 맞춘 속성 (없으면 역할 기본값)
+ const UNIT={roastCarrot:'spear',rootRoast:'nature',bibimbap:'nature',soup:'nature',kimbap:'nature',seaweedRoll:'blade',onionRoast:'blade',
+  grilledFish:'water',sushi:'water',salmonSushi:'water',fish:'water',salmonSteak:'water',caviarCanape:'water',caviarToast:'water',
+  salmonGrill:'ice',fruitSmoothie:'ice',
+  spicyNoodles:'fire',tteok:'fire',hiddenTteok:'fire',curry:'fire',pizza:'fire',bulgogi:'fire',tomatoSoup:'fire',pasta:'fire',
+  friedEgg:'holy',eggRice:'holy',omelet:'holy',cheese:'holy',cheeseToast:'holy',pancake:'holy',ricecake:'holy',pudding:'holy',flatbread:'holy',
+  trufflePasta:'magic',truffleRoast:'magic',risotto:'magic',gratin:'magic',
+  steak:'earth',grilledTteok:'fire',riceBowl:'nature',curryStew:'earth',onion:'earth',
+  gJelly:'magic',gTiger:'bolt',gDragon:'fire',gCloud:'holy'};
+ const ROLE_EL={속사:'bolt',광역:'fire',감속:'ice',보스:'holy',방깎:'magic',화력:'fire',경제:'holy',지원:'nature',기본:'nature'};
+ // Legacy categories remain inputs to combatAudio.profile and foodShot.
+ const WTIER={fire:['arrowfire','rocket'],ice:['iceshard','iceshard'],water:['shuriken','laser'],holy:['hammer','holylance'],magic:['dagger','arcane'],
+  nature:['axe','leafspiral'],earth:['slingrock','boulder'],spear:['bolt','arrowfire'],blade:['shuriken','dagger'],bolt:['musket','laser']};
+ const weaponOf=u=>{if(!u||(u.grade||1)<3)return null;const t=u.grade>=6?1:0,role=dish(u.id).role;
+  if(t&&role==='광역')return 'cannon';const k=UNIT[u.id]||ROLE_EL[role]||'nature';return WTIER[k]?.[t]||null};
+ const st=document.createElement('style');st.textContent=`
+#enemies .bfLayer{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:visible}
+.bfLayer i,#enemies .arenaImpact{position:absolute;display:block;left:0;top:0;background:center/contain no-repeat;will-change:translate,scale,opacity;pointer-events:none}
+#enemies .arenaImpact{z-index:8}
+.bfLayer i.sh{background-size:auto 100%;background-repeat:no-repeat;background-position:0 0}
+.bfLayer b{position:absolute;left:0;top:0;translate:-50% -50%;font:900 clamp(11px,3.6dvh,16px) Kitchen,sans-serif;color:#fff;-webkit-text-stroke:3px #5b2a10;paint-order:stroke fill;white-space:nowrap;letter-spacing:.02em}
+.bfLayer b[data-k=zone]{-webkit-text-stroke-color:#17508a}.bfLayer b[data-k=mark]{-webkit-text-stroke-color:#5a2a8c}.bfLayer b[data-k=chain]{-webkit-text-stroke-color:#8a6a00}
+.bfLayer b[data-k=burn],.bfLayer b[data-k=area]{-webkit-text-stroke-color:#a3260d}`;
+ document.head.append(st);
+ let layer=null,shotRoot=null,W=1,H=1,live=0;const stat={shots:0,skills:{}};
+ const last=new WeakMap(),armed=new WeakMap(),skillAt=new WeakMap(),tagAt=new WeakMap();
+ const motionQuery=matchMedia('(prefers-reduced-motion:reduce)');
+ const reduce=()=>motionQuery.matches;
+ const ok=s=>!(globalThis.stdTurn?.on()&&stdTurn.phase==='prep')&&globalThis.motionBank?.visible!==false&&s===player&&playing&&!paused&&!ended&&!document.hidden&&!reduce()&&(typeof enhancedFeedback!=='function'||enhancedFeedback());
+ // Avoid a forced layout between each impact and the next projectile.
+ let observed;
+ const bounds=new ResizeObserver(([entry])=>{
+  W=entry.contentRect.width;H=entry.contentRect.height;
+ });
+ function ready(){
+  const host=document.getElementById('enemies');if(!host)return false;
+  if(!layer||!layer.isConnected||layer.parentNode!==host){layer=document.createElement('div');layer.className='bfLayer';layer.setAttribute('aria-hidden','true');host.append(layer);
+   // A moving projectile updates its inline transform every paint. Keep
+   // these style mutations out of the HUD's relational CSS selectors.
+   shotRoot=layer;
+   if(layer.attachShadow){
+    const root=layer.attachShadow({mode:'open'});
+    const css=document.createElement('style');
+    css.textContent="*{box-sizing:border-box}"+st.textContent.replaceAll('.bfLayer ',':host ').replaceAll('#enemies .arenaImpact',':host .arenaImpact');
+    root.append(css);shotRoot=root;
+   }
+  }
+  if(observed!==host){
+   bounds.disconnect();bounds.observe(host);observed=host;
+   W=host.clientWidth;H=host.clientHeight;
+  }
+  return W>40;
+ }
+ // Keep a small pool of dense-wave shots in their own layout boundary.
+ const shots=[],leased=new Set();
+ function clear(){
+  cur=null;streaks.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
+  for(const f of flights.values())retire(f);
+  for(const entry of active)entry.dispose();
+  for(const el of leased)release(el,el.trigger);
+ }
+ // 절전이어도 적 80마리 미만이면 정식 연출 유지(대표: 최적화로 확정 이펙트 끄지 말 것, 개수만 줄임)
+ const packed=()=>player?.enemies.length>=80&&(globalThis.stdCombatPerf?.low||sp()===3);
+ function release(el,animation){
+  if(!leased.delete(el))return;
+  el.remove();
+  el.trigger=null;
+  if(animation)animation.onfinish=animation.oncancel=null;
+  if(el.anchor){anchors.delete(el.anchor);el.anchor=null}
+  // Drop animated children without forcing a subtree style flush.
+  animation?.cancel();
+  el.replaceChildren();
+  for(const key of Object.keys(el.dataset))delete el.dataset[key];
+  live=Math.max(0,live-1);
+  if(el.localName!=='i'||!packed()||shots.length>=6)return;
+  shots.push(el);
+ }
+ function node(tag,img,w,h){
+  if(live>=(packed()?6-streaks.size:player?.enemies.length>=80?14:MAX))return null;
+  const el=tag==='i'&&shots.length?shots.pop():document.createElement(tag);
+  leased.add(el);el.trigger=null;
+  if(el.className)el.className='';
+  el.style.cssText=img?'background-image:url('+A+img+'.webp);width:'+w+'px;height:'+(h||w)+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-(h||w)/2)+'px':'';
+  if(el.parentNode!==shotRoot)shotRoot.append(el);live++;return el;
+ }
+ const px=(x,y)=>[x*W/100,y*H/100];
+ const sp=()=>Math.max(1,typeof speed==='number'?speed:1);
+ // 시트 재생: 칸을 차례로 넘김(from~to). 위치 이동은 frames로 따로 줌
+ function sheetNode(name,size){
+  const el=node('i','sheet-'+name,size);if(!el)return null;
+  const strip=document.createElement('span');
+  strip.style.cssText='display:block;width:'+SHEET[name]*100+'%;height:100%;background-size:contain;background-repeat:no-repeat';
+  strip.style.backgroundImage=el.style.backgroundImage;
+  el.style.backgroundImage='none';el.style.overflow='hidden';el.append(strip);
+  return el;
+ }
+ // 자세 시트는 자체 예비 동작을 사용하고 나머지는 목표 방향으로만 이동한다.
+ const lunges=new WeakMap(),heights=new WeakMap();
+ const measureCells=new ResizeObserver(entries=>{
+  for(const e of entries)heights.set(e.target,e.borderBoxSize?.[0]?.blockSize||e.contentRect.height);
+ });
+ for(const cell of grids)measureCells.observe(cell);
+ function lunge(i,ux,uy,cfg,leadMs){
+  const el=grids[i]?.querySelector('.food');if(!el?.animate)return;
+  const r=cfg.reach*Math.min(1.25,Math.max(.8,(heights.get(grids[i])||60)/60));
+  const T=leadMs+190;
+  globalThis.unitIdle?.hold(grids[i],T);
+  lunges.get(el)?.cancel();
+  const an=el.animate([
+   {translate:'0 0',easing:'ease-in'},
+   {offset:leadMs/T,translate:(ux*r)+'px '+(uy*r)+'px',easing:'ease-out'},
+   {translate:'0 0'}],{duration:T});
+  an.id='bf';lunges.set(el,an);
+ }
+ // 2026-12-13 대표: 실제 동작 그림(Arena 포즈 시트: 0대기 1뒤로빼기 2찌르기 3회수 4·5걷기 6피격 7승리)으로 공격 동작을 보여 준다.
+ // 원래 그림은 공격하는 동안만 잠깐 숨기고 같은 자리에 포즈 그림을 겹쳐 그린다. 판정·위치는 그대로.
+ const POSE={roastCarrot:{src:'pose-roastCarrot-g2.webp',n:8,fw:1.5,fx:230/576}};
+
+ for(const p of Object.values(POSE)){p.img=new Image();p.img.src=p.src}
+ function poseFx(i,u,ux,leadMs){
+  const P=POSE[u.id];
+  if(!P)return false;
+  if(!P.img){P.img=new Image();P.img.src=P.src}
+  if(!P.img.naturalWidth)return false;
+  const food=grids[i]?.querySelector('.food'),pc=food?.querySelector('.piece');if(!pc)return false;
+  if(food.querySelector('.bfPose'))return true;
+  const w=pc.offsetWidth,h=pc.offsetHeight;if(!w)return false;
+  const cs=getComputedStyle(pc),ov=document.createElement('i');ov.className='bfPose';
+  Object.assign(ov.style,{position:'absolute',left:(pc.offsetLeft+w/2-P.fx*P.fw*w)+'px',top:pc.offsetTop+'px',width:(P.fw*w)+'px',height:h+'px',
+   backgroundImage:'url('+P.src+')',backgroundSize:(P.n*100)+'% 100%',backgroundRepeat:'no-repeat',pointerEvents:'none',zIndex:'2',
+   transformOrigin:(P.fx*100)+'% 100%',scale:cs.scale==='none'?'':cs.scale,transform:(ux<0?'scaleX(-1) ':'')+'scale('+(cs.getPropertyValue('--fit')||1)+')'});
+  const set=f=>ov.style.backgroundPosition=(f*100/(P.n-1))+'% 0';
+  set(1);food.append(ov);const vis=pc.style.visibility;pc.style.visibility='hidden';
+  const t1=leadMs*.55,t2=leadMs+150,t3=leadMs+330;
+  globalThis.unitIdle?.hold(grids[i],t3);
+  const ts=[setTimeout(()=>set(2),t1),setTimeout(()=>set(3),t2),setTimeout(()=>{ov.remove();pc.style.visibility=vis},t3)];
+  ov.dataset.t=ts.join(',');return true;
+ }
+ // All combat coordinates are local CSS pixels in #enemies. Keep the last
+ // painted position for a lethal hit that has already left the simulation.
+ const anchors=new Set(),flights=new Map();
+ // 12-15 저사양: 같은 화면 프레임 안에서는 사각형을 한 번만 잰다(발사마다 재면 강제 레이아웃이 반복됨). 위치 결과는 같다.
+ const rects=new Map();let rectAt=0;
+ function rectOf(el){
+  if(!perfOn)return el.getBoundingClientRect();
+  let r=rects.get(el);if(r)return r;
+  if(!rectAt){
+   rectAt=requestAnimationFrame(()=>{rects.clear();rectAt=0});
+   // 이번 프레임에서 실제 요청한 요소만 한 번씩 측정한다.
+  }
+  r=el.getBoundingClientRect();rects.set(el,r);return r;
+ }
+ globalThis.nyamFrameRect=rectOf;
+ // 12-16 끊김: 전투 중 적·요리몬 위치는 그리기 좌표로 계산(프레임마다 레이아웃 강제 읽기 없앰)
+ if(globalThis.nyamFxRectLimit==null)globalThis.nyamFxRectLimit=-1;
+ function point(e){
+  const n=mobNodes.get(e);
+  if(!packed()&&n?.sprite?.isConnected&&player.enemies.length<(globalThis.nyamFxRectLimit||80)){
+   const r=rectOf(n.sprite),lane=rectOf($('enemies'));
+   if(r.width&&lane.width)return [(r.left+r.width/2-lane.left)*W/lane.width,(r.top+r.height/2-lane.top)*H/lane.height,r.height*H/lane.height];
+  }
+  const p=globalThis.enemyPaintPoint?.(e);
+  return p||[...px(...pos(e.d)),Math.min(34,H*.082)];
+ }
+ function origin(i){
+  if(packed()||player.enemies.length>=(globalThis.nyamFxRectLimit||80))return [...px(...unitCenter(i)),20]; // 12-16: 물량 전투 최적화 켬이면 40부터 레이아웃 읽기 없이 칸 중심
+  const actor=grids[i]?.querySelector('.food .piece'),r=actor&&rectOf(actor);
+  if(!r?.width)return [...px(...unitCenter(i)),20];
+  const lane=rectOf($('enemies'));
+  return [(r.left+r.width/2-lane.left)*W/lane.width,(r.top+r.height/2-lane.top)*H/lane.height,Math.min(r.width,r.height)*.5];
+ }
+ function follow(el,e,xy,dy=0){
+  const [x,y]=xy;
+  el.dataset.target=e.uid;
+  el.style.translate=x+'px '+(y+dy)+'px';
+  const p=globalThis.enemyPaintPoint?.(e);
+  if(p)anchors.add(el.anchor={el,e,dx:x-p[0],dy:y+dy-p[1]});
+ }
+ function paint(now=performance.now()){
+  for(const a of anchors){
+   if(!a.el.isConnected){anchors.delete(a);continue}
+   const p=globalThis.enemyPaintPoint?.(a.e);
+   if(p)a.el.style.translate=(p[0]+a.dx)+'px '+(p[1]+a.dy)+'px';
+  }
+  for(const f of flights.values())moveShot(f,now);
+ }
+ function moveShot(f,now=performance.now()){
+  const {el,i,u,e,sx,sy,start,ms}=f;
+  if(player.board[i]!==u||!inUnitRange(i,u,e)||!el.isConnected){retire(f);return}
+  const [x,y]=globalThis.enemyPaintPoint?.(e)||f.end;
+  const t=Math.min(1,Math.max(0,(now-start)/ms));
+  const dx=x-sx,dy=y-sy,angle=Math.atan2(dy-4*f.arc*(1-2*t),dx);
+  const px=sx+dx*t,py=sy+dy*t-4*f.arc*t*(1-t);
+  el.style.opacity=Math.min(1,t*7);
+  el.style.transform='translate('+px+'px,'+py+'px) rotate('+angle+'rad)';
+  if(!f.trail.length){if(t===1)retire(f,true);return}
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  for(let j=0;j<f.trail.length;j++){
+   const tail=f.trail[j],q=(j+1)/(f.trail.length+1),at=t-q*(f.beam?.94:.52);
+   tail.style.opacity=at<=0?0:(1-q)*(f.beam?.95:.6)*Math.min(1,at*9);
+   if(at<=0)continue;
+   const a=sx+dx*at-px,b=sy+dy*at-4*f.arc*at*(1-at)-py;
+   const drift=f.beam?Math.sin(13*t-j)*f.width*.09:0;
+   tail.style.transform='translate('+(a*cos+b*sin)+'px,'+(b*cos-a*sin+drift)+'px) scale('+(1-q*.7)+')';
+  }
+  if(t===1)retire(f,true);
+ }
+ function retire(f,landed=false){
+  if(!f||flights.get(f.i)!==f)return;
+  flights.delete(f.i);clearTimeout(f.timer);
+  const {el}=f;
+  if(!landed||player.enemies.length>=80||!Number(el.style.opacity)){release(el);return}
+  // Let the wake close on the point of contact as the impact sheet takes over.
+  el.style.backgroundImage='none';
+  for(const tail of f.trail)tail.animate([{transform:tail.style.transform},{transform:'translate(0,0) scale(.25)'}],{duration:85,fill:'both'});
+  const fade=el.trigger=el.animate([{opacity:el.style.opacity},{opacity:0}],85);
+  fade.onfinish=fade.oncancel=()=>release(el,fade);
+ }
+ function shoot(i,u,target,leadMs,launch=true){
+  if(packed()&&live+streaks.size>=6)return;
+  if(!inUnitRange(i,u,target)||globalThis.motionBank?.visible===false)return;
+  const cfg=ROLE[dish(u.id).role]||ROLE.기본;
+  const [ax,ay,r]=origin(i),end=point(target),[bx,by,h]=end;
+  const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+
+  // Authored strips already include charge, reach and recoil. Retain the projectile.
+  if(globalThis.art53?.hasMotion(u.id,u.grade))stat.poses=(stat.poses||0)+1;
+  else if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1;
+  else if(!(sp()===3&&player.enemies.length>=80&&globalThis.motionBank?.get(u.id)?.body))lunge(i,ux,uy,cfg,leadMs);
+  stat.shots++;
+  if(launch)globalThis.combatAudio?.launch?.(u);
+  retire(flights.get(i));
+  if(!launch||impactPrefs.sprites===false)return;
+  const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
+  if(packed()&&globalThis.stdPower?.low&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
+  const charge=node('i','hit-flash',Math.max(24,h*1.18));
+  if(charge){
+   charge.style.translate=sx+'px '+sy+'px';
+   const gather=charge.trigger=charge.animate([
+    {opacity:0,transform:'rotate(-70deg) scale(1.3)'},
+    {offset:.6,opacity:.88,transform:'rotate(-15deg) scale(.55)'},
+    {opacity:0,transform:'rotate(22deg) scale(.18)'}
+   ],Math.max(55,leadMs*.66));
+   gather.oncancel=gather.onfinish=()=>release(charge,gather);
+  }
+  const {shot,family,kind}=describe(u);
+  if(!shot){
+   // Carry the authored weapon along the attack vector, never resize it to reach the target.
+   const thrust=kind==='spear',slam=family==='blunt';
+   const art=thrust?'wp-holylance':slam?'wp-hammer':kind==='claw'?'sl-claw-red':'sl-sweep-cyan';
+   const stroke=node('i',art,Math.max(36,h*(thrust?1.6:1.92)));
+   if(!stroke)return;
+   const dir=Math.atan2(dy,dx),v=accent(),duration=leadMs+92;
+   const frames=[0,.32,.68,1].map((t,k)=>{
+    const q=thrust?t*t:t,bend=thrust?0:Math.sin(t*Math.PI)*h*(slam?.85:.56);
+    const turn=thrust?0:(t-1)*(slam?1.68:2.3);
+    const a=sx+(bx-sx)*q+uy*bend,b=sy+(by-sy)*q-ux*bend;
+    return {offset:t*leadMs/duration,opacity:[0,.54,1,.92][k],
+     transform:'translate('+a+'px,'+b+'px) rotate('+(dir+turn+v.angle*.006)+'rad) scale('+v.scale+')'};
+   });
+   frames.push({opacity:0,transform:'translate('+(bx+ux*h*.52)+'px,'+(by+uy*h*.52)+'px) rotate('+(dir+(thrust?0:.62))+'rad) scale(.82)'});
+   const a=stroke.trigger=stroke.animate(frames,{duration,fill:'both'});
+   a.oncancel=a.onfinish=()=>release(stroke,a);
+   return;
+  }
+  const beam=kind==='breath',w=Math.max(26,Math.min(48,h*1.26));
+  const el=node('i',shot,w);if(!el)return;
+  el.dataset.projectile=family;
+  el.dataset.kind=kind;
+  el.dataset.art=shot;
+  const fx=unitFx.profile(u.id,u.grade);
+  const ing=dish(u.id).need;
+  if(kind==='food'&&ing?.length){
+   const food=ing[target.uid%ing.length];
+   el.style.cssText+=';'+(globalThis.pantryBackground?.('food/raw'+food)||ingredientAtlasStyle(food));
+   el.style.height=w+'px';el.style.marginTop=-w/2+'px';
+  }
+  el.style.filter='brightness(1.38) drop-shadow(0 0 4px '+fx.edge+')';
+  // Delay release for short flights so arrival stays on the confirmed hit frame.
+  const velocity=dish(u.id).profile?.velocity;
+  const travel=leadMs*.78;
+  const ms=velocity&&!beam?Math.min(travel,Math.max(80,1000*(len-reach)/velocity/sp())):travel;
+  const muzzle=node('i','hit-flash',w*1.32);
+  if(muzzle){
+   muzzle.dataset.muzzle=kind;muzzle.style.translate=sx+'px '+sy+'px';
+   muzzle.style.filter='drop-shadow(0 0 6px '+fx.edge+')';
+   const a=muzzle.trigger=muzzle.animate([{scale:'.4',opacity:0},{offset:.21,scale:'1.1',opacity:1},{scale:'1.65',opacity:0}],
+    {duration:118,delay:leadMs-ms,fill:'both'});
+   a.oncancel=a.onfinish=()=>release(muzzle,a);
+  }
+  // A train of independent, uniformly scaled samples follows the moving head.
+  const trail=[];
+  const samples=player.enemies.length>=80?2:beam?9:4;
+  for(let j=1;j<=samples;j++){
+   const tail=document.createElement('span');
+   tail.className='shotTrail';
+   const art=beam?'wp-arrowfire':j===1?shot:'hit-flash';
+   tail.style.cssText='position:absolute;inset:0;pointer-events:none;background:center/contain no-repeat url('+A+art+'.webp);z-index:-1';
+   el.append(tail);trail.push(tail);
+  }
+  const f={el,trail,arc:kind==='food'?Math.min(37,len*.18):0,e:target,i,u,sx,sy,beam,width:w,end,start:performance.now()+leadMs-ms,ms};
+  flights.set(i,f);f.timer=setTimeout(()=>retire(f),leadMs+50);moveShot(f);
+ }
+ // A single victim gets one contact. Nearby copies of a silhouette coalesce;
+ // an unrelated victim can still show a different skill. Scan <= MAX, not enemies.
+ // Optional Arena sheets. Decode once, retain the original strip on errors.
+ const atlas=new Map(),slots=['slash'];
+ const sheetSlot={'hit-fire':'fire','hit-ice':'ice','hit-earth':'earth','hit-lightning':'lightning',
+  'water-hit':'water','water-skill':'water','grape-hit':'magic','grape-skill':'magic','hit-holy':'holy','hit-space':'magic'};
+ for(const key of slots){
+  const img=new Image();img.src=A+'vfx-'+key+'.webp';
+  img.decode().then(()=>{
+   if(img.naturalWidth===2*img.naturalHeight&&img.naturalWidth%4===0)atlas.set(key,img);
+  }).catch(()=>{});
+ }
+ function slot(fx,skill,name){
+  if(skill==='chain')return 'lightning';
+  if(skill==='burn')return null;
+  if(['sword','claw','twin'].includes(fx.kind))return 'slash';
+  if(fx.kind==='breath')return fx.element;
+  return sheetSlot[name]||fx.element;
+ }
+ function strip(el,name,fx,skill,ms,delay){
+  const key=slot(fx,skill,name),img=atlas.get(key),child=el.firstChild;
+  const count=img?8:SHEET[name];
+  const clip=document.createElement('span');
+  clip.style.cssText='display:block;position:absolute;inset:0;overflow:hidden';
+  el.prepend(clip);clip.append(child);
+  if(img){
+   el.dataset.art='vfx-'+key;
+   // The delivered slash sheet has real alpha.
+   el.className='arenaImpact';
+   child.style.cssText='display:block;width:400%;height:200%;background:url('+img.src+') 0 0/contain no-repeat';
+  }else if(skill!=='chain'&&skill!=='pierce')unitFx.tint(child,fx,A+'sheet-'+name+'.webp');
+  const frames=Array.from({length:count+1},(_,i)=>{
+   const k=Math.min(count-1,i),x=img?k%4:k,y=img?k>>2:0;
+   return {transform:'translate('+(-100*x/(img?4:count))+'%,'+(-y*50)+'%)',easing:'steps(1,end)'};
+  });
+  child.animate(frames,{duration:ms,delay,fill:'both'});
+  return {clip,frames};
+
+ }
+ const reactions=new WeakMap(),sparks=new Map(),sparkLayer=document.createElement('canvas');
+ const pen=sparkLayer.getContext('2d'),flare=new Image(),earth=new Image(),shock=new Image();
+ flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
+ sparkLayer.className='strikeSparks';
+ sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;contain:strict;will-change:transform';
+ let sparkRelease=0,sparkFrame=0,lastPulse=-Infinity,lastCamera=-Infinity,camera,flash;
+ // Absolute transforms keep rotating fragments independent without a state stack.
+ let sparkRatio=1;
+ // The dense lane already has a transparent effects canvas. Draw the same weapons,
+ // charge and afterimages there instead of creating a DOM subtree per projectile.
+ const streaks=new Map(),textures=new Map();
+ function texture(key){
+  let img=textures.get(key);
+  if(!img){
+   img=new Image();img.decoding='async';img.src=A+key+'.webp';textures.set(key,img);
+  }
+  return img;
+ }
+ function streak(i,u,target,sx,sy,bx,by,h,lead,len,reach,profile){
+  const {shot,kind,family}=profile;
+  if(kind==='food')return false; // Ingredient-atlas shots retain their recipe art.
+  const thrust=kind==='spear',slam=family==='blunt',beam=kind==='breath';
+  const img=texture(shot||(thrust?'wp-holylance':slam?'wp-hammer':kind==='claw'?'sl-claw-red':'sl-sweep-cyan'));
+  if(!img.naturalWidth||!flare.naturalWidth)return false;
+  const velocity=dish(u.id).profile?.velocity;
+  const ms=shot?(velocity&&!beam?Math.min(lead*.78,Math.max(80,1000*(len-reach)/velocity/sp())):lead*.78):lead;
+  const size=shot?Math.max(26,Math.min(48,h*1.26)):Math.max(36,h*(thrust?1.6:1.92));
+  streaks.set(i,{i,u,target,img,sx,sy,bx,by,h,lead,ms,size,shot,thrust,slam,beam,
+   tail:beam?texture('wp-arrowfire'):img,start:performance.now(),shown:false});
+  stat.batched=(stat.batched||0)+1;
+  startSparks();
+  return true;
+ }
+ function blit(img,x,y,angle,size,alpha){
+  if(alpha<=0||!img.naturalWidth)return;
+  const c=Math.cos(angle)*sparkRatio,s=Math.sin(angle)*sparkRatio;
+  pen.setTransform(c,s,-s,c,x*sparkRatio,y*sparkRatio);
+  pen.globalAlpha=Math.min(1,alpha);
+  const k=size/Math.max(img.naturalWidth,img.naturalHeight);
+  const w=img.naturalWidth*k,h=img.naturalHeight*k;
+  pen.drawImage(img,-w/2,-h/2,w,h);
+ }
+ function drawStreaks(now){
+  for(const f of streaks.values()){
+   const {i,u,target,img,sx,sy,size,lead,ms,shot,thrust,slam,beam}=f;
+   const age=f.landed?lead:Math.max(0,now-f.start);
+   if(f.landed)streaks.delete(i);
+   if(player.board[i]!==u||(f.shown&&age>lead+(shot?0:92))){streaks.delete(i);continue}
+   const end=globalThis.enemyPaintPoint?.(target);
+   const dx=(end?.[0]??f.bx)-sx,dy=(end?.[1]??f.by)-sy;
+   const angle=Math.atan2(dy,dx),g=age/(lead*.66);
+   if(g<1)blit(flare,sx,sy,angle,Math.max(24,f.h*1.18)*(1.3-g),Math.sin(g*Math.PI));
+   const t=Math.max(0,Math.min(1,(age-lead+ms)/ms));
+   if(!t)continue;
+   f.shown=true;
+   if(shot){
+    const muzzle=t*ms/118;
+    if(muzzle<1)blit(flare,sx,sy,angle,size*(.55+muzzle*1.6),Math.sin(muzzle*Math.PI));
+    for(let j=2;j>=0;j--){
+     const q=j/3,a=t-q*(beam?.94:.52);
+     if(a<=0)continue;
+     const drift=beam&&j?Math.sin(13*t-j)*size*.09:0;
+     blit(!j?img:j===1||beam?f.tail:flare,sx+dx*a-Math.sin(angle)*drift,sy+dy*a+Math.cos(angle)*drift,
+      angle,size*(1-q*.7),Math.min(1,a*7)*(j?(1-q)*(beam?.95:.6):1));
+    }
+   }else{
+    const follow=Math.max(0,(age-lead)/92),q=thrust?t*t:t;
+    const bend=thrust?0:Math.sin(t*Math.PI)*f.h*(slam?.85:.56);
+    blit(img,sx+dx*q+Math.sin(angle)*bend,sy+dy*q-Math.cos(angle)*bend,
+     angle+(thrust?0:(t-1)*(slam?1.68:2.3)+Math.min(1,follow)*.62),size,Math.min(t*2,1)*Math.max(.25,1-follow));
+   }
+  }
+  pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
+ }
+ function startSparks(now){
+  if(sparkFrame)return;
+  clearTimeout(sparkRelease);
+  const ratio=Math.min(devicePixelRatio,packed()&&globalThis.stdPower?.low?1.25:2);
+  const sw=Math.round(W*ratio),sh=Math.round(H*ratio);
+  if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
+  sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);
+  if(!sparkLayer.isConnected)$('enemies').append(sparkLayer);
+  if(now!==undefined)drawSparks(now);else sparkFrame=requestAnimationFrame(drawSparks);
+ }
+ function drawSparks(now){
+  sparkFrame=0;pen.clearRect(0,0,W,H);
+  if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear()}
+  if(streaks.size)drawStreaks(now);
+  for(const [e,f] of sparks){
+   const t=Math.max(0,(now-f.start)/280);
+   if(t>=1){sparks.delete(e);continue}
+   const {x,y,r,color}=f,count=perfOn&&sparks.size>7?Math.min(f.count,3):f.count,p=1-(1-t)**3;
+   if(perfOn&&(x<-2*r||y<-2*r||x>W+2*r||y>H+2*r))continue;   // 화면 밖 불꽃은 그리지 않음
+   const ratio=sparkRatio,alpha=Math.min(1,(1-t)*2);
+   pen.setTransform(ratio,0,0,ratio,x*ratio,y*ratio);
+   if(f.heavy&&earth.naturalWidth){
+    pen.globalAlpha=alpha*(f.group?.24:.48);
+    const h=earth.naturalHeight;
+    pen.drawImage(earth,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);
+   }
+   if(f.wave&&shock.naturalWidth){
+    const d=f.wave*p;
+    pen.globalAlpha=alpha*.52;pen.drawImage(shock,-d,-d,2*d,2*d);
+   }
+   pen.globalCompositeOperation='lighter';
+   if(t<.295&&flare.naturalWidth){
+    const d=r*(f.group?1.24:f.heavy?2:1.48)*(1-t);
+    pen.globalAlpha=alpha*Math.max(0,1-t*3.4);
+    pen.drawImage(flare,-d/2,-d/2,d,d);
+   }
+   pen.globalAlpha=alpha;
+   pen.rotate((e.uid%13)*.38);
+   for(let i=0;i<count;i++){
+    pen.rotate(2*Math.PI/count);
+    const a=r*(i%2?.77:1.14)*p,b=a+r*(1-t)*.57;
+    pen.fillStyle=color;pen.beginPath();pen.moveTo(a,-2.1*(1-t));pen.lineTo(b,0);
+    pen.lineTo(a,2.1*(1-t));pen.lineTo(a*.55,0);pen.fill();
+    pen.fillStyle='#fff';pen.fillRect(a*.75,-.6,b*.85-a*.75,1.2);
+   }
+   pen.globalCompositeOperation='source-over';
+   if(f.heavy){
+    pen.globalAlpha=1;
+    for(let j=0;j<5;j++){
+     const dx=x+(j-2)*r*p*.65,dy=y+r*(t*t-1.8*t)*(1+j%2);
+     pen.setTransform(ratio,0,0,ratio,dx*ratio,dy*ratio);
+     pen.rotate(j+t*9);pen.fillStyle=j%2?color:'#672e26';pen.fillRect(-2,-2,4*(1-t),6*(1-t));
+    }
+   }
+  }
+  pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
+  if(sparks.size||streaks.size)sparkFrame=requestAnimationFrame(drawSparks);
+  else if(packed())sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
+  else sparkLayer.remove();
+  // Keep the transparent canvas mounted until clear() between battles.
+ }
+ function contacts(hits,now){
+  if(!ok(player)||!ready())return;
+  const dense=player.enemies.length>=80;
+  let power=0,white=false;
+  const waves=new Set();
+  for(const q of hits){
+   const skill=q.rangeKind||q.recipeCue||q.chefCue||q.authoredSkill||['area','chain','splash','pierce','burn','zone'].includes(q.cadence);
+   const major=q.rangeKind==='world',heavy=!!(skill||q.critical||q.cadence==='heavy');
+   const e=q.enemy,[x,y,h]=globalThis.enemyPaintPoint?.(e)||point(e);
+   const crown=q.grade>=6&&globalThis.sovereign?.has(+globalThis.art53?.resolve(q.dishId)?.slice(1));
+   const hold=impactPrefs.hold?(crown?(skill?88:42):heavy?(major?120:70):0):0;
+   power=Math.max(power,major?10:heavy?6:Math.min(3,1+(q.grade||1)*.24));
+   white||=!crown&&!!(skill||q.critical);
+   const color=({water:'#52dcff',ice:'#91ffff',earth:'#ff923d',magic:'#cc84ff',fire:'#ff5424',holy:'#ffe467',nature:'#87f849'})[q.rangeElement]||
+    (q.dishId?unitFx.profile(q.dishId,q.grade).edge:'#ffbe35');
+   const f=q.feel={x,y,start:now,until:now+hold,hold,heavy,kick:major?14:heavy?12:8,
+    group:hits.length>1,r:Math.max(16,h),count:dense?4:heavy?10:6,color};
+   if(crown&&Number.isInteger(q.i)&&q.i>=0&&q.i<player.board.length){
+    const [ox,oy]=unitCenter(q.i),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
+    f.dx=dx/d;f.dy=dy/d;
+    f.kick=Math.min(h*.48,skill?18:10)*(e.type==='boss'?.48:1);
+   }
+   reactions.set(e,f);
+   if(!q.rangeKind&&(q.recipeCue==='area'||q.authoredSkill==='area'||['area','splash'].includes(q.cadence))&&!waves.has(q.i)){
+    waves.add(q.i);f.wave=Math.max(W*.1,h*2);
+   }
+   if(impactPrefs.sprites&&(!dense||sparks.size<(globalThis.stdPower?.low?8:14)))sparks.set(e,f);
+  }
+  if(sparks.size)startSparks(now);
+  // Merge simultaneous full-screen accents to avoid strobing during volleys.
+  if(white&&impactPrefs.flash&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){
+   // Keep a transparent overlay mounted between hits. Reparenting it
+   // invalidates the entire HUD through body:has() rules in Chromium.
+   lastPulse=now;const cover=flash??=document.createElement('div');
+   if(!cover.isConnected){
+   cover.style.cssText='position:fixed;inset:0;pointer-events:none;background:white;z-index:99999';
+    cover.style.opacity='0';cover.setAttribute('aria-hidden','true');
+    document.body.append(cover);
+   }
+   cover.animate([{opacity:power===10?.55:.32},{opacity:0}],60);
+  }
+  if(impactPrefs.camera&&(now-lastCamera>220||power>(camera?.power||0))){
+   lastCamera=now;camera?.cancel();
+   camera=$('field').animate([0,-1,.77,-.53,.33,-.14,0].map(k=>({translate:k*power+'px '+k*power*-.42+'px'})),power===10?245:155);
+   camera.power=power;
+  }
+ }
+ // A private presentation sequence never consumes combat RNG.
+ let variation=0;
+ function accent(){
+  const seed=++variation;
+  const noise=n=>Math.sin(seed*n)*.5+.5;
+  return {angle:40*noise(2.31)-20,scale:.85+.30*noise(4.78),x:18*noise(1.63)-9,y:18*noise(3.41)-9};
+ }
+ const active=new Set();
+ function impact(i,u,e,skill='',delay=0,repeat=false){
+  if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false||impactPrefs.sprites===false)return;
+  if(packed()&&live+streaks.size>=6)return;
+  const xy=point(e),[x,y,h]=xy,[ax,ay]=origin(i);
+  const size=h*(skill==='chain'?2:skill?2.65:1.86);
+  if(size<6)return;
+  // Coalesce coincident claw contacts in this tick only. Preserve later hits and fades.
+  const fx=unitFx.profile(u.id,u.grade);
+  if(!skill&&fx.kind==='claw'&&!repeat){
+   for(const v of active)if(v.source===u&&!v.skill&&v.tick===player.time&&v.delay===delay&&
+     Math.hypot(v.xy[0]-x,v.xy[1]-y)<size*.12)return;
+  }
+  // Keep the preceding stroke through its fade on sparse boards.
+  for(const v of active){
+   if(!v.el.isConnected){v.dispose();continue}
+   if(player.enemies.length>=80&&v.e===e&&v.skill===skill)v.dispose();
+  }
+  const element=UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature';
+  const name=(skill==='chain'||skill==='pierce'?HIT_ART[skill]:SIGN[fx?.kind])||HIT_ART[skill]||EL_HIT[fx?.element]||EL_HIT[element]||'hit-nature';
+  const el=sheetNode(name,size);if(!el)return;
+  el.dataset.impact=skill||'basic';el.dataset.kind=fx.kind;el.dataset.art='sheet-'+name;
+  const ms=skill?295:255;
+  const extra=[];
+  if(skill!=='chain'&&skill!=='pierce'&&(fx.kind==='claw'||fx.kind==='breath'||u.grade>=6||skill)){
+   const detail=document.createElement('span');
+   const art=fx.kind==='breath'?'sl-claw-red':fx.art;
+   detail.style.cssText='position:absolute;inset:0';
+   unitFx.tint(detail,fx,A+art+'.webp');el.append(detail);
+   const aim=Math.atan2(y-ay,x-ax);
+   const thrust=fx.kind==='spear'||fx.kind==='dart';
+   const pass=thrust?['translateX(-54%)','translateX(5%)','translateX(42%)']:
+    ['rotate(-68deg) translateX(-15%)','rotate(-8deg)','rotate(64deg) translateX(18%)'];
+   extra.push(detail.animate(pass.map((pose,j)=>({transform:'rotate('+aim+'rad) '+pose,
+    offset:[0,.38,1][j],opacity:[0,.95,0][j]})),{duration:ms,delay,fill:'both'}));
+   if(fx.kind==='breath'&&u.grade>=6){
+    const cross=detail.cloneNode();cross.style.scale='-1 1';el.append(cross);
+    extra.push(cross.animate([{opacity:0,rotate:'60deg'},{opacity:.86,rotate:'0deg'},{opacity:0,rotate:'-50deg'}],
+     {duration:ms-46,delay:delay+46,fill:'both'}));
+   }
+  }
+  if(fx.family==='blunt'){
+   const ring=document.createElement('span');
+   ring.style.cssText='position:absolute;inset:65% 0 4%;border-radius:50%;border:2px solid #ffdb71;box-shadow:inset 0 0 3px white';
+   ring.style.borderColor=fx.edge;el.append(ring);
+   extra.push(ring.animate([{transform:'scale(.16)'},{offset:.7,transform:'scale(.96)'},{transform:'scale(1.24)',opacity:0}],{duration:ms,delay,fill:'both'}));
+  }
+  follow(el,e,xy);
+  el.style.overflow='visible';
+  const multi=repeat||fx.kind==='twin'||dish(u.id).profile?.hits>1;
+  const strokes=multi&&!delay&&player.enemies.length<80?3:1;
+  const span=ms-(strokes-1)*42;
+  const {clip,frames}=strip(el,name,fx,skill,span,delay);
+  const sweep=el.dataset.art==='vfx-slash',bearing=Math.atan2(y-ay,x-ax)*180/Math.PI;
+  for(let j=0;j<strokes;j++){
+   const tile=j?clip.cloneNode(true):clip,start=delay+42*j;
+   if(j){
+    el.append(tile);
+    tile.firstChild.animate(frames,{duration:span,delay:start,fill:'both'});
+   }
+   const v=accent(),sign=j%2?-1:1;
+   const keys=[0,.36,.7,1].map((t,k)=>{
+    const arc=sweep?sign*(t-.4):0;
+    const turn=v.angle+(sweep?bearing+arc*130:12*t);
+    const x=v.x+arc*38,y=v.y+(sweep?Math.sin(t*Math.PI)*12:-16*t);
+    return {offset:t,opacity:[0,1,.81,0][k],
+     transform:'translate('+x+'%,'+y+'%) rotate('+turn+'deg) scale('+v.scale*(.78+.35*t)+')'};
+   });
+   tile.animate(keys,{duration:span,delay:start,fill:'both'});
+  }
+  const a=el.animate([{opacity:0},{offset:.09,opacity:1},{offset:.75,opacity:1},{opacity:0}],{duration:ms,delay,fill:'both'});
+  const entry={el,e,xy,size,skill,source:u,tick:player.time,delay,dispose(){
+   if(!active.delete(entry))return;
+   for(const x of extra)x.cancel();
+   release(el,a);
+  }};
+  el.trigger=a;active.add(entry);
+  a.onfinish=a.oncancel=entry.dispose;
+ }
+ function pickTarget(s,i,u){
+  const reach=rangeBox(i,unitRange(u));
+  let best=null;const boss=dish(u.id).role==='보스',elite=boss&&turnBattle(s);
+  for(let j=0;j<s.enemies.length;j++){
+   const e=s.enemies[j];
+   if(!(e.hp>0))continue;
+   if(!withinPath(reach,e.d,j))continue;
+   if(!best){best=e;continue}
+   if(boss&&(best.type==='boss')!==(e.type==='boss')){if(e.type==='boss')best=e;continue}
+   if(elite&&(best.type==='armor')!==(e.type==='armor')){if(e.type==='armor')best=e;continue}
+   if(e.d>best.d)best=e;
+  }
+  return best;
+ }
+ // 공격이 나가기 직전(남은 대기 0.2초)부터 미리 움직여서, 발사체가 닿는 순간과 실제 명중이 맞도록 한다.
+ const baseStep=step;
+ step=function(s,dt,isAI){
+  const r=baseStep.apply(this,arguments);
+  try{
+   if(isAI||!ok(s)||s.status!=='live'||!s.enemies.length||!ready())return r;
+
+   for(let i=0;i<s.board.length;i++){
+    const u=s.board[i];if(!u)continue;
+    const profile=dish(u.id).profile;
+    const lead=Math.max(.14*sp(),profile?Math.min(profile.interval*.6,105/profile.velocity):LEAD);
+    if(u.cd>lead){armed.set(u,true);continue}
+    if(!(u.cd>0)||armed.get(u)===false)continue;
+    if(typeof strategyFrozen==='function'&&strategyFrozen(s,u))continue;
+    const t=pickTarget(s,i,u);if(!t)continue;
+    armed.set(u,false);last.set(u,performance.now());
+    shoot(i,u,t,Math.max(96,Math.ceil(u.cd*10)*100/sp()));
+   }
+  }catch(e){console.warn('battlefx',e)}
+  return r;
+ };
+ // 명중 순간: 대기 없이 바로 나간 공격은 여기서 짧게 보여 주고, 이번 공격에서 실제로 일어난 효과(연쇄·폭발·빙결·화상·약화)를 모은다.
+ let cur=null;
+ const has=(u,t)=>!!u.effects?.some(x=>x.tag===t);
+ function emit(c){
+  if(cur===c)cur=null;
+  if(!ok(c.s)||c.s.board[c.i]!==c.u)return;
+  const role=dish(c.u.id).role;
+  const skill=c.recipe||(c.extra.length?(c.chain?'chain':'area'):role==='감속'||has(c.u,'감속')?'zone':has(c.u,'화상')?'burn':role==='방깎'||has(c.u,'방깎')||has(c.u,'약화')?'mark':has(c.u,'강타')&&c.target.type==='boss'?'boss':'');
+  if(skill)skillFx({...c,skill});
+  else impact(c.i,c.u,c.target,'',0,c.again);
+ }
+ const basePose=queuePose;
+ queuePose=function(s,i,u,target){
+  const r=basePose.apply(this,arguments);
+  try{
+   if(ok(s)&&inUnitRange(i,u,target)&&ready()){
+    retire(flights.get(i),true);
+    const flight=streaks.get(i);
+    if(flight&&flight.u===u){flight.landed=true;flight.target=target}
+    if(packed()&&live+streaks.size>=6){cur=null;return r}
+    if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){
+     last.set(u,performance.now());shoot(i,u,target,75,true);
+    }
+    // Only the pose sheet hides the actor. Keep authored strikes on visible sprites.
+    const pending=pendingPoses.get(s)?.get(i);
+    if(pending&&grids[i]?.querySelector('.bfPose'))pending.released=true;
+    const c=cur={s,i,u,target,extra:[],chain:false,again:false,recipe:''};
+    queueMicrotask(()=>{try{emit(c)}catch(e){console.warn('battlefx',e)}});
+   }
+  }catch(e){console.warn('battlefx',e)}
+  return r;
+ };
+ const baseHit=queueHit;
+ queueHit=function(s,i,e,from,branch,loss,source){
+  const c=cur;
+  if(source!=='range'&&c&&s===c.s&&i===c.i&&s.board[i]===c.u&&loss>0){
+   if(e!==c.target){c.extra.push(e);if(branch==='chain')c.chain=true;if(branch==='pierce')c.recipe='pierce'}
+   else if(branch)c.again=true;
+  }
+  return baseHit.apply(this,arguments);
+ };
+ function skillFx(c){
+  const cfg=SKILL[c.skill];
+  if(!cfg||impactPrefs.sprites===false||!ok(c.s)||!ready()||!inUnitRange(c.i,c.u,c.target))return;
+  const now=performance.now(),gap=c.skill==='burn'||c.skill==='zone'||c.skill==='mark'?900:320;
+  if(player.enemies.length>=80&&now-(skillAt.get(c.u)??-Infinity)<gap/Math.sqrt(sp())){
+   impact(c.i,c.u,c.target);return;
+  }
+  skillAt.set(c.u,now);stat.skills[c.skill]=(stat.skills[c.skill]||0)+1;
+  const seq=window.stdBattleFx.skillSequence(c),delay=seq?.delay||0;
+  if(!seq?.impact)impact(c.i,c.u,c.target,c.skill,delay,c.again);
+  if(['chain','pierce','area'].includes(c.skill))window.stdBattleFx.connect(c,delay,seq?.impact);
+  // One detonation for the whole area. Chain and pierce progress in hit order.
+  if(c.skill==='chain'||c.skill==='pierce'){
+   const seen=new Set([c.target]),interval=Math.min(c.skill==='chain'?65:38,120/Math.max(1,c.extra.length));
+   for(const e of c.extra){
+    if(seen.has(e))continue;
+    impact(c.i,c.u,e,c.skill,delay+seen.size*interval);
+    seen.add(e);
+    if(player.enemies.length>=80&&seen.size===4)break;
+   }
+  }
+  if(now-(tagAt.get(c.u)||0)<1100||player.enemies.length>=80)return;
+  const xy=point(c.target),el=node('b');if(!el)return;
+  tagAt.set(c.u,now);
+  el.dataset.k=c.skill;el.textContent=cfg[0];
+  el.style.cssText='left:0;top:0;font-size:11px;translate:-50% -100%;-webkit-text-stroke:2px #522200';
+  follow(el,c.target,xy,-xy[2]*.47);
+  const a=el.animate([{scale:'.85'},{scale:'1'},{scale:'1'}],{duration:295});
+  el.trigger=a;a.onfinish=a.oncancel=()=>release(el,a);
+ }
+ // 레시피 고유 스킬(관통·강타 등)이 실제로 발동했으면 그 이름으로 보여 준다.
+ if(typeof extraSkill==='function'){
+  const baseSkill=extraSkill;
+  extraSkill=function(s,i,u){
+   const c=cur,mine=c&&s===c.s&&i===c.i&&c.u===u?c:null;
+   if(!mine)return baseSkill.apply(this,arguments);
+   const signature=dish(u.id).signature,priorHits=u.signatureHits||0;
+   const n=mine.extra.length,again=mine.again,before=pendingPoses.get(s)?.get(i)?.skill;
+   mine.again=false;
+   try{return baseSkill.apply(this,arguments)}
+   finally{
+    const sk=(typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(u.id)?.skill)||'';
+    if(sk&&SKILL[sk]&&(mine.extra.length>n||mine.again||(!before&&pendingPoses.get(s)?.get(i)?.skill===sk)))mine.recipe=sk;
+    if(signature&&u.signatureHits>priorHits&&u.signatureHits%signature.every===0){
+     // spread and pierce use a chain branch internally. Show the actual recipe.
+     const kind=SIGNATURE[signature.effect];
+     if(kind&&(mine.extra.length>n||mine.again||['mark','zone','burn'].includes(kind)))mine.recipe=kind;
+    }
+    mine.again=mine.again||again;
+   }
+  };
+ }
+ if(typeof showContacts==='function'){
+  const baseContacts=showContacts;
+  showContacts=function(field,hits,prefs={}){
+   if((navigator.webdriver&&!window.stdBattleFxInTest)||!ok(player)||!hits?.length)return baseContacts.apply(this,arguments);
+   if(prefs.numbers!==false)baseContacts.call(this,field,hits,{...prefs,sprites:false});
+   const keep=hits.filter(q=>q.chefCue);
+   if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
+  };
+ }
+ window.stdBattleFx={clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+})();
+
+// Area art has its own surface. Never lease or evict an impact strip.
+(()=>{
+ const fx=globalThis.stdBattleFx;
+ if(!fx)return;
+ const perfOn=(()=>{try{return localStorage.getItem('nyamnyam.play.perf1215')!=='off'}catch{return true}})(); // 12-16: 범위 이펙트 모듈에도 정의(없어서 스킬 범위 연출이 매번 오류로 멈췄음)
+ const art=new Map(),casts=new Set();
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ canvas.className='skillRangeArt';canvas.setAttribute('aria-hidden','true');
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;contain:strict;will-change:transform';
+ const lookup={
+  lightning:['sheet-hit-lightning','wp-laser','sl-arc-bolt','sk-chain'],
+  fire:['sk-area','sk-pierce','sl-rise-fire','wp-cannon'],
+  ice:['sheet-hit-ice','wp-iceshard','sl-crescent-ice','shot-ice'],
+  water:['sheet-water-skill','wp-iceshard','sl-sweep-cyan','sheet-water-hit'],
+  holy:['sl-holy-cross','wp-holylance','sl-cross-gold','shot-spear'],
+  nature:['sl-whirl-green','wp-leafspiral','sl-sweep-cyan','sheet-hit-nature'],
+  magic:['sheet-grape-skill','wp-arcane','sl-shadow-purple','sheet-grape-hit'],
+  earth:['sl-smash-gold','shot-spear','sk-burst','shot-spear']
+ };
+ const names=new Set([...Object.values(lookup).flat(),'hit-shock','hit-flash','sheet-hit-earth',
+  'sheet-manual-aoe','sk-boss','sk-chain','sheet-boss-warning-border','sheet-hit-lightning','wp-laser','sl-arc-bolt']);
+ for(const name of names){
+  const image=new Image();image.src='art/fx/'+name+'.webp';art.set(name,image);
+ }
+ const clamp=t=>Math.max(0,Math.min(1,t)),out=t=>1-(1-clamp(t))**3;
+ let owner,raf=0,hero,W,H;
+ function stamp(name,x,y,w,h,alpha=1,rot=0,t=0,glow=false){
+  const grid=name.startsWith('sheet-')&&fx.atlas.get(fx.sheetSlot[name.slice(6)]);
+  const image=grid||art.get(name);
+  if(!image?.naturalWidth||alpha<=0||w<=0||h<=0)return;
+  const sh=image.naturalHeight/(grid?2:1),sw=name.startsWith('sheet-')?sh:image.naturalWidth;
+  const columns=image.naturalWidth/sw,n=grid?8:columns;
+  const k=Math.min(n-1,Math.floor(clamp(t)*n));
+  // The given dimensions are a bounding box. Preserve each cell's aspect.
+  const scale=Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale;
+  if(!rot&&!glow&&!grid){
+   const previous=ctx.globalAlpha;
+   ctx.globalAlpha=clamp(alpha);
+   ctx.drawImage(image,k%columns*sw,Math.floor(k/columns)*sh,sw,sh,x-dw/2,y-dh/2,dw,dh);
+   ctx.globalAlpha=previous;
+   return;
+  }
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=clamp(alpha);
+  if(glow||grid)ctx.globalCompositeOperation='screen';
+  ctx.drawImage(image,k%columns*sw,Math.floor(k/columns)*sh,sw,sh,-dw/2,-dh/2,dw,dh);
+  ctx.restore();
+ }
+ // Optional Arena cells. Snapshot the available phases once per cast, so
+ // finishing a download during flight never changes the current sequence.
+ const root='art/fx/skill/',sheets=new Map();
+ // Use pre-scaled sheets. Re-decoding the 32 originals on the first
+ // low-power frame can stall the main thread for several seconds.
+ let lite=!!globalThis.stdPower?.low;
+ async function loadPhase(element,phase,config,small){
+  const {rows,cols,frames=rows*cols,blend}=config;
+  if(![rows,cols,frames].every(n=>Number.isSafeInteger(n)&&n>0)||frames>rows*cols)return;
+  if(phase==='impact'?(frames<12||frames>16):phase!=='projectile'&&frames!==8)return;
+  const image=new Image();
+  image.decoding='async';
+  const file=element+'_'+phase+'.webp';
+  image.src=root+(small?'lite/':'')+file;
+  try{await image.decode()}catch{
+   if(!small||!lite)return;
+   image.src=root+file;
+   await image.decode();
+  }
+  if(small!==lite)return;
+  if(image.naturalWidth%cols||image.naturalHeight%rows)return;
+  const sw=image.naturalWidth/cols,sh=image.naturalHeight/rows;
+  const sheet={image,cols,rows,frames,sw,sh,blend,contrast:element==='nature'&&phase!=='residue'};
+  sheets.set(element,{...sheets.get(element),[phase]:sheet});
+ }
+ const manifest=fetch(root+'index.json').then(r=>r.json());
+ function loadSheets(small){
+  return manifest.then(({defaults,elements,available})=>{
+   const requests=[];
+   for(const [element,overrides] of Object.entries(elements)){
+    if(!/^[a-z0-9-]+$/.test(element))continue;
+    for(const phase of ['cast','projectile','impact','residue']){
+     const config=overrides[phase]===undefined?defaults[phase]:overrides[phase];
+     if(config&&(!available||available.includes(element+'_'+phase)))requests.push(loadPhase(element,phase,config,small));
+    }
+   }
+   return Promise.allSettled(requests);
+  }).catch(()=>{}); // Offline, missing or invalid manifest keeps the original effects.
+ }
+ fx.skillSheetsReady=loadSheets(lite);
+ addEventListener('nyampower',()=>{
+  const small=!!globalThis.stdPower?.low;
+  if(small===lite)return;
+  lite=small;
+  // In-flight casts keep their original phase snapshots.
+  fx.skillSheetsReady=loadSheets(lite);
+ });
+ function cell(sheet,t,x,y,size,opacity,angle=0){
+  const {image,cols,frames,sw,sh,blend}=sheet;
+  const k=Math.min(frames-1,Math.floor(clamp(t)*frames)),scale=size/Math.max(sw,sh);
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=clamp(opacity);
+  if(sheet.contrast&&opacity>.6){ctx.shadowColor='#123524';ctx.shadowOffsetY=1;ctx.shadowBlur=2}
+  else if(blend==='screen')ctx.globalCompositeOperation='screen';
+  ctx.drawImage(image,k%cols*sw,Math.floor(k/cols)*sh,sw,sh,-sw*scale/2,-sh*scale/2,sw*scale,sh*scale);
+  ctx.restore();
+ }
+ const gatherMs=112,flightMs=128,contactMs=gatherMs+flightMs,burstMs=224,fadeMs=128;
+ function sequence(element,from,to,size,target){
+  const phases=sheets.get(element);
+  if(!phases||!surface())return;
+  const low=document.documentElement.classList.contains('lowPower');
+  const lite=low&&(player.enemies.length>=24||casts.size>=3);
+  if(target){
+   const h=globalThis.enemyPaintPoint?.(target)?.[2];
+   if(h>0)size=Math.max(h*1.85,Math.min(size,h*(lite?2.15:2.85)));
+  }
+  const area={kind:'sequence',element,phases,from,to,size,target,lite};
+  enqueue(area,[],contactMs+burstMs+fadeMs);
+  return {delay:contactMs,impact:!!phases.impact};
+ }
+ fx.skillSequence=c=>{
+  const element=c.skill==='chain'?'lightning':c.skill==='burn'?'fire':fx.element(c.u);
+  if(!sheets.has(element))return;
+  const target=fx.point(c.target);
+  return sequence(element,fx.origin(c.i),target,target[2]*2.65,c.target);
+ };
+ function drawSequence({area,elapsed,dense}){
+  // Follow live enemies without layout reads. Lock the last point for the debris.
+  if(area.target){
+   const p=globalThis.enemyPaintPoint?.(area.target);
+   if(p)area.to=p.slice(0,2);
+   if(elapsed>=contactMs)area.target=null;
+  }
+  const {phases,element,from:[sx,sy],to:[x,y],size}=area;
+  const [,bolt,,fragment]=lookup[element]||lookup.magic;
+  if(elapsed<gatherMs){
+   if(area.lite)return;
+   const t=elapsed/gatherMs;
+   if(phases.cast)cell(phases.cast,t,sx,sy,size*.88,1);
+   else stamp('hit-flash',sx,sy,size*(1-.8*t),size*(1-.8*t),Math.sin(Math.PI*t),t*2,0,true);
+  }else if(elapsed<contactMs){
+   const dx=x-sx,dy=y-sy,angle=Math.atan2(dy,dx);
+   for(let j=area.lite?0:dense?1:4;j>=0;j--){
+    const age=elapsed-gatherMs-j*10;
+    if(age<0)continue;
+    const t=age/flightMs,px=sx+t*dx,py=sy+t*dy;
+    const d=size*(.52-.065*j),alpha=j ? .5*(1-j/5) : 1,loop=age/64%1;
+    if(phases.projectile)cell(phases.projectile,loop,px,py,d,alpha,angle);
+    else stamp(bolt,px,py,d,d,alpha,angle,loop);
+   }
+  }else if(elapsed<contactMs+burstMs){
+   // Missing impacts are handled by the native contact strip or area renderer.
+   if(phases.impact)cell(phases.impact,(elapsed-contactMs)/burstMs,x,y,size,1);
+  }else{
+   const t=(elapsed-contactMs-burstMs)/fadeMs,alpha=(1-t)**2;
+   if(area.lite)return;
+   if(phases.residue)cell(phases.residue,t,x,Math.min(H-size*.06,y+size*.14),size,alpha);
+   else for(let i=0;i<(dense?2:5);i++){
+    const a=i*2.4,r=size*(.24+.29*t),d=size*(.2-.12*t);
+    stamp(fragment,x+Math.cos(a)*r,y+Math.sin(a)*r+size*.14*t*t,d,d,alpha*.75,a+t,t);
+   }
+  }
+ }
+ function ray(art,x,y,dx,dy,width,t,alpha){
+  // Each sample is a complete moving sprite. The tail drains past the endpoint.
+  const angle=Math.atan2(dy,dx),length=Math.hypot(dx,dy);
+  const n=Math.min(player.enemies.length>=80?6:18,Math.max(4,Math.ceil(length/width*1.3)));
+  for(let j=n;j>=0;j--){
+   const q=j/n,u=1.55*t-.55*q;
+   if(u<0||u>1)continue;
+   const head=j===0,d=width*(head?1.45:1.12-.58*q),a=alpha*(1-.85*q)*clamp((1-u)*12);
+   stamp(head?art:'wp-laser',x+dx*u,y+dy*u,d,d,a,angle,u,!head);
+   if(head)stamp('hit-flash',x+dx*u,y+dy*u,d*.7,d*.7,a*.8,angle+t*3,0,true);
+  }
+ }
+ function ripple(x,y,r,t,dense){
+  const n=dense?4:8;
+  for(let j=0;j<n;j++){
+   const a=j*2.4,dist=.42+.5*j/n,delay=.09+.38*j/n;
+   const u=(t-delay)/(1-delay);
+   if(u<=0||u>=1)continue;
+   const d=r*(.55+.36*out(u*3)),offset=dist*r*(.7+.3*out(u*2));
+   stamp('sheet-manual-aoe',x+offset*Math.cos(a),y+offset*Math.sin(a)-r*u*.12,d,d,
+    Math.min(1,u*7,(1-u)*3)*.91,a*.06,u);
+  }
+ }
+ function arcs(c,t){
+  const chain=c.area.kind==='chain',count=c.points.length-1;
+  for(let j=0;j<count;j++){
+   const u=(t-j*.53/count)/.47;
+   if(u<0||u>=1)continue;
+   const [x,y]=c.points[j],[bx,by]=c.points[j+1],dx=bx-x,dy=by-y;
+   const alpha=Math.min(1,u*10,(1-u)*2);
+   if(!chain){ray('wp-holylance',x,y,dx,dy,31,u,alpha);continue}
+   const d=Math.hypot(dx,dy)||1;
+   const bend=(k)=>Math.sin(k*4.3+j*7+u*3)*Math.min(12,d*.18)*Math.sin(k*Math.PI/8);
+   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+   const head=clamp(u*2.8)*8,tail=clamp((u-.42)/.58)*8;
+   const drawPoint=k=>ctx.lineTo(x+dx*k/8-dy/d*bend(k),y+dy*k/8+dx/d*bend(k));
+   drawPoint(tail);
+   for(let k=Math.ceil(tail);k<head;k++)drawPoint(k);
+   drawPoint(head);
+   for(const [width,color] of [[8,'#5141e680'],[4,'#4bdfff'],[1.8,'white']]){
+    ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+   }
+   ctx.restore();
+   stamp('hit-flash',x+dx*head/8,y+dy*head/8,36,36,alpha,u*3,0,true);
+  }
+ }
+ function storm(c,t,alpha){
+  const {element,points,dense}=c;
+  const tide=element==='water'||element==='ice',fire=element==='fire';
+  const progress=out(t*1.35);
+  if(t<.28&&impactPrefs.flash){
+   stamp('sheet-boss-warning-border',W/2,H/2,W,H,.95,0,t/.28);
+   stamp('hit-flash',W/2,H/2,W*1.55,H*1.6,.5*(1-t/.28),0,0,true);
+  }
+  const n=dense?4:7;
+  for(let j=0;j<n;j++){
+   const x=(j+.5)*W/n,y=H*(.12+.78*((j*3.7+1.1)%n)/n);
+   if(tide){
+    const wave=H*(1.06-progress+.09*Math.sin(j*1.32+t*4));
+    stamp('sl-sweep-cyan',x,wave,2.3*W/n,H*.44,alpha*.84,-.32);
+    stamp('sheet-water-skill',x,wave,W*1.8/n,H*.61,alpha*.76,0,(t+j*.038)%1);
+    stamp('sheet-water-hit',x,y,H*.45,H*.45,alpha,0,t);
+   }else if(fire){
+    const f=clamp(t*2.3-(j%3)*.105);
+    stamp('wp-cannon',x+H*.56*(1-f),y-H*(1-f),H*.47,H*.21,alpha,2.08);
+    stamp('sheet-manual-aoe',x,y,H*.55*f,H*.55*f,alpha*f,0,clamp((t-.22)*1.3));
+   }else{
+    const p=clamp(t*2.5-(j%3)*.12);
+    ray('sk-chain',x,0,0,y,H*.28,clamp(t*1.5-j%3*.07),alpha);
+    stamp('sl-arc-bolt',x,y,W*.8/n,H*.18,alpha*p,j+t*3,0,true);
+    stamp('sheet-hit-lightning',x,y,H*.35,H*.35,alpha,0,p,true);
+   }
+  }
+  // All actual victims flash together, including agents outside ordinary reach.
+  for(const [x,y] of points)stamp('hit-flash',x*W/100,y*H/100,42*(1-t),42*(1-t),alpha*.83,t*3,0,true);
+ }
+ function draw(c,t){
+  if(c.area.sovereign)return sovereign.cast(ctx,c.area,t,W,H,c.dense||globalThis.stdPower?.low)
+  if(c.area.kind==='sequence'){drawSequence(c);return}
+  if(c.area.kind==='chain'||c.area.kind==='pierce'){arcs(c,t);return}
+  const {area:a,dense}=c,[core,beam,slash,shard]=lookup[a.effect]||lookup[a.element]||lookup.magic;
+  const x=a.cx*W/100,y=a.cy*H/100,w=a.w*W/100,h=a.h*H/100;
+  const p=out(t*2.5),fade=clamp((1-t)*2.4),alpha=fade*clamp(t*14);
+  switch(a.kind){
+   case 'world':storm(c,t,alpha);return;
+   case 'strike':
+    stamp('sk-boss',x+(1-p)*w,y-(1-p)*h,w*1.48,h*1.55,alpha,.72*t);
+    stamp(slash,x,y,w*1.24*p,h*1.24*p,alpha,t*.6,t,true);
+    break;
+   case 'ring':
+    stamp('hit-shock',x,y,w*2.24*p,h*2.45*p,alpha);
+    ripple(x,y,Math.min(w,h),t,dense);
+    if(!a.customImpact)stamp(core,x,y,w*p,h*p,alpha,t*.8,t);break;
+   case 'blast':{
+    stamp('sheet-hit-earth',x,y,5*w,5*h,alpha,0,t*.83);
+    if(!a.customImpact)stamp('sheet-manual-aoe',x,y,3*w,3*h,alpha*.94,0,t);
+    ripple(x,y,Math.min(w,h)*2,t,dense);
+    if(!a.customImpact)stamp(core,x,y-h*.48*p,w*1.68*p,h*1.76*p,alpha*.88,0,t);
+    stamp('sl-smash-gold',x,y-h*.26,w*2.3*p,h*1.45*p,alpha*.62,t*.5,0,true);
+    const n=dense?5:11;
+    for(let j=0;j<n;j++){
+     const angle=j*2*Math.PI/n+.2,r=2*p*(j%2?.8:1);
+     stamp(shard,x+w*r*Math.cos(angle),y+h*r*Math.sin(angle),w*.6,h*.41,alpha,angle+t*2,t);
+    }
+    break;
+   }
+   case 'line':case 'cross':
+    ray(beam,0,y,W,0,h,t,alpha);
+    if(a.kind==='cross')ray(beam,x,0,0,H,w,t,alpha);
+    stamp(slash,x,y,w*1.36,h*1.36,alpha,t*1.6);break;
+   case 'fan':{
+    const n=dense?3:5,sx=a.x*W/100,sy=a.y*H/100;
+    for(let j=0;j<n;j++){
+     const angle=a.angle+(j/(n-1)-.5)*Math.PI/3;
+     const dx=w*a.reach*Math.cos(angle),dy=h*a.reach*Math.sin(angle);
+     const offset=.105;
+     ray(beam,sx+dx*offset,sy+dy*offset,dx*(1-offset),dy*(1-offset),
+      h*(dense?1.15:.8),t,alpha*(j===(n>>1)?.88:.66));
+     stamp(slash,sx+p*dx,sy+p*dy,w*1.18,h*1.18,alpha,angle+t*2,t);
+    }
+    break;
+   }
+   case 'zone':{
+    const n=dense?3:6;
+    for(let j=0;j<=n;j++){
+     const phase=c.elapsed/475+j*.13,pulse=phase%1;
+     const [aX,aY]=skillRange.roadPoint(a.d,4*j/n-2+.13*Math.sin(phase*6.28));
+     const tile=a.element==='nature'?'wp-leafspiral':a.element==='ice'?'shot-ice':a.element==='fire'?'sl-rise-fire':core;
+     const lift=Math.sin(pulse*Math.PI),d=w*(.63+.28*lift);
+     stamp(tile,aX*W/100,aY*H/100+h*.17,d,d,alpha*.81,a.element==='fire'?.25*Math.sin(phase*6.28):phase*2,pulse);
+     stamp(shard,aX*W/100,aY*H/100-pulse*h*.64,w*.4,h*.4,alpha*lift,phase*3,pulse,true);
+    }
+    break;
+   }
+  }
+ }
+ function clear(){
+  cancelAnimationFrame(raf);raf=0;casts.clear();canvas.remove();hero?.remove();hero=null;
+ }
+ function paint(now){
+  raf=0;
+  if(owner!==player||!playing||ended||document.hidden||!impactPrefs.sprites||
+    (globalThis.stdTurn?.on()&&stdTurn.phase==='prep')){clear();return}
+  if(paused||modal){raf=requestAnimationFrame(paint);return}
+  ctx.clearRect(0,0,W,H);
+  for(const c of casts){
+   if(now<c.start)continue;
+   c.elapsed=now-c.start;
+   const t=c.area.kind==='zone'?Math.min(1,Math.max((player.time-c.time)/2,Math.min(.12,c.elapsed/2000))):c.elapsed/c.ms;
+   if(t>=1||t<-.1){casts.delete(c);continue}
+   draw(c,clamp(t));
+  }
+  if(casts.size)raf=requestAnimationFrame(paint);
+  else if(player.enemies.length<80)canvas.remove();
+ }
+ function cutin(u){
+  hero?.remove();
+  const el=hero=document.createElement('div');
+  el.className='rangeCutin';el.setAttribute('aria-hidden','true');
+  el.style.cssText='position:absolute;left:4%;top:22%;height:56%;aspect-ratio:1;pointer-events:none;z-index:7';
+  el.innerHTML=resultArt(dish(u.id),u.grade);
+  const child=el.firstElementChild;
+  if(child){child.style.setProperty('width','100%','important');child.style.setProperty('height','100%','important')}
+  $('enemies').append(el);
+  const a=el.animate([{transform:'translateX(-125%)',opacity:0},{offset:.25,transform:'translateX(0)',opacity:1},
+   {offset:.75,transform:'translateX(9%)',opacity:1},{transform:'translateX(55%)',opacity:0}],400);
+  a.oncancel=a.onfinish=()=>el.remove();
+ }
+ function rangeCast(i,u,area,victims){
+  if(!playing||ended||paused||modal||document.hidden)return;
+  const world=area.kind==='world';
+  const cue={strike:'burst',ring:'area',blast:'area',line:'pierce',cross:'chain',fan:'pierce',
+   zone:area.element==='fire'?'burn':'zone'};
+  globalThis.combatAudio?.play(world?'legend':'hit',u.grade,{element:area.element},cue[area.kind]);
+  if(!impactPrefs.sprites||matchMedia('(prefers-reduced-motion: reduce)').matches||!enhancedFeedback())return;
+  if(!surface())return;
+  const dense=player.enemies.length>=80;
+  const no=Number(globalThis.art53?.resolve(u.id)?.slice(1))
+  if(u.grade>=6&&globalThis.sovereign?.has(no)){
+   globalThis.crownRig?.pulse(i,area)
+   globalThis.regalia?.accent(no)
+   enqueue({...area,sovereign:no,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(340,760/speed))
+   return
+  }
+  if(world)cutin(u);
+  const points=world?victims.slice(0,dense?16:80).map(e=>pos(e.d)):[];
+  const seq=sequence(area.element,[area.x*W/100,area.y*H/100],[area.cx*W/100,area.cy*H/100],
+   2.2*Math.min(area.w*W/100,area.h*H/100),
+   area.kind==='strike'?victims.find(e=>e.uid===area.uid):null);
+  if(seq?.impact&&area.kind==='strike')return;
+  enqueue(seq?.impact?{...area,customImpact:true}:area,points,world?400:390,seq?.delay);
+ }
+ // 12-15 저사양: 크기는 ResizeObserver 로만 다시 읽는다(이펙트마다 clientWidth 를 읽으면 강제 레이아웃). 끄기: localStorage nyamnyam.play.perf1215=off
+ let sized=null,dirty=true;
+ function surface(){
+  if(owner!==player){clear();owner=player}
+  const host=$('enemies');
+  if(perfOn&&sized!==host&&typeof ResizeObserver==='function'){sized=host;dirty=true;new ResizeObserver(()=>{dirty=true}).observe(host)}
+  if(perfOn&&!dirty&&W&&H&&canvas.width){if(canvas.parentNode!==host)host.append(canvas);return true}
+  if(!canvas.isConnected||W!==host.clientWidth||H!==host.clientHeight){
+   W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;
+   const ratio=Math.min(2,devicePixelRatio||1);
+   canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
+   ctx.setTransform(ratio,0,0,ratio,0,0);host.append(canvas);
+  }
+  dirty=false;
+  return true;
+ }
+ function enqueue(area,points,ms,delay=0){
+  casts.add({area,dense:player.enemies.length>=80,points,element:area.element,time:player.time,start:performance.now()+delay,ms});
+  if(!raf)raf=requestAnimationFrame(paint);
+ }
+ fx.connect=(c,delay=0,customImpact=false)=>{
+  if(!surface())return;
+  const [x,y]=fx.point(c.target);
+  if(c.skill==='area'){
+   enqueue({kind:'ring',customImpact,cx:x*100/W,cy:y*100/H,w:10,h:100/6,element:fx.element(c.u)},[],345,delay);
+   return;
+  }
+  const points=[[x,y]];
+  for(const e of new Set(c.extra)){
+   if(e!==c.target)points.push(fx.point(e).slice(0,2));
+   if(player.enemies.length>=80&&points.length===4)break;
+  }
+  if(points.length>1)enqueue({kind:c.skill},points,355,delay);
+ };
+ const previous=fx.clear;
+ fx.clear=()=>{clear();previous()};
+ fx.rangeCast=rangeCast;
+})();

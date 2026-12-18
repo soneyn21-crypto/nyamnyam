@@ -1,0 +1,132 @@
+#stageCue{font:normal clamp(12px,2.8dvh,16px)/1.2 Kitchen,sans-serif;text-align:center;color:#334630;padding:2px 0;flex:none}
+#stageCue:empty{display:none}
+#stageWaveLabel{white-space:nowrap}
+
+/* Soft crop of painted foliage/stone, below the units, outside lane centers.
+   No new image downloads, frame callbacks or interactive targets. */
+#field #stageScenery{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;clip-path:inset(16% 15% 16% 15%)}
+#stageScenery span{
+ position:absolute;aspect-ratio:1;max-width:7%;pointer-events:none;
+ background-image:var(--terrain,url(field-orchard.webp));
+ background-size:500% 500%;background-repeat:no-repeat;opacity:.55;
+ -webkit-mask-image:radial-gradient(ellipse,black 24%,transparent 70%);
+ mask-image:radial-gradient(ellipse,black 24%,transparent 70%);
+}
+body[data-field-skin=garden] #stageScenery{display:none}
+
+/* Equipped garden replaces the field consistently across worlds. Keep the
+   orchard path registration (8%/92%). Feather grass on its own paint layer,
+   never on the grid itself: units, selection and touch regions stay intact. */
+body[data-stage][data-field-skin=garden] #field{
+ background:url(field-orchard.webp) 50% 52% / 93.333% 133.333% no-repeat,
+            url(field-edge.webp) center / cover no-repeat #99bc58;
+}
+body[data-stage][data-field-skin=garden] #field::before{
+ content:"";position:absolute;pointer-events:none;inset:15% 13%;
+ border:0;border-image:none;
+ background:url(field-edge.webp) center / cover no-repeat;
+ -webkit-mask-image:radial-gradient(ellipse,black 43%,transparent 71%);
+ mask-image:radial-gradient(ellipse,black 43%,transparent 71%);
+}
+body[data-stage][data-field-skin=garden] #field .grid{background:transparent}
+
+/* Fallback uses the existing orchard artwork behind the nine-sliced world painting. */
+body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field::before {
+ background: #a8bc69 url(field-orchard.webp) 50% 52% / 93.333% 133.333% no-repeat;
+}
+
+/* Avoid scenery competing with units on compact landscape boards. */
+@media (orientation:landscape) and (max-height:440px) {
+ #field #stageScenery {opacity:.55}
+}
+@media (orientation:landscape) and (max-height:380px) {
+ #field #stageScenery {display:none}
+}
+
+/* Stage art layering and low-density decoration */
+/* Keep the terrain underneath the actual combat elements in all browsers. */
+#field::before {z-index:-1}
+#field #grid {z-index:1}
+#field #enemies {position:absolute;inset:0;pointer-events:none;z-index:3}
+#field .enemy.boss {z-index:4}
+/* Keep the original foliage crop subdued on the inner shoulders. */
+#field #stageScenery span {opacity:.45}
+
+/* T008 / 06 / gpt-asset2. R24 isolated candidate. Load after stages.css.
+   Existing world4 foliage only. No new artwork, DOM, coordinates or timing.
+   Protect a conservative 66px boss wrapper + 2px margin and the 16% grid.
+   Preserve existing compact landscape and garden display rules. */
+body[data-stage="4"]:not([data-field-skin="garden"]) #field #stageScenery {
+  /* A hard-stop mask cuts out both side strips. Collapse rather than invert
+     when there is not enough room. Keep or tighten the existing vertical clip. */
+  --r24-strip-end: max(0px, calc(16% - 3px));
+  --r24-strip-start: min(var(--r24-strip-end), calc(8% + 36px));
+  --r24-safe-mask: linear-gradient(to right,
+    transparent 0 var(--r24-strip-start),
+    black var(--r24-strip-start) var(--r24-strip-end),
+    transparent var(--r24-strip-end) calc(100% - var(--r24-strip-end)),
+    black calc(100% - var(--r24-strip-end)) calc(100% - var(--r24-strip-start)),
+    transparent calc(100% - var(--r24-strip-start)) 100%);
+  clip-path: inset(max(16%, calc(8% + 36px)) 0 max(16%, calc(8% + 36px)) 0);
+  -webkit-mask-image: var(--r24-safe-mask);
+  mask-image: var(--r24-safe-mask);
+}
+
+/* Register each painted corner at the actual lane centre. The two halves
+   overlap only on straight track and grass, so the map can fill the viewport
+   without rescaling either axis independently or moving any hit targets. */
+.stageTerrain {display:none}
+@supports (width:1cqw) and (mask-image:linear-gradient(black,transparent)){
+ .mapViewport .stageTerrain {
+  display:block;position:absolute;inset:0;pointer-events:none;z-index:-2;
+  background:var(--map-art) center/cover no-repeat #a8bc69;
+  --side:.05;--top:.19;--bottom:.18;
+  --paint-width:max(calc(calc(84 * var(--arena-w,1cqw)) / (1 - 2 * var(--side))),calc(calc(84 * var(--arena-h,1cqh)) * 768 / 728 / (1 - var(--top) - var(--bottom))));
+  --paint-height:calc(var(--paint-width) * 728 / 768);
+  --dx:calc(calc(8 * var(--arena-w,1cqw)) - var(--side) * var(--paint-width));
+ }
+ body:not([data-field-skin=garden])[data-stage="2"] #field .stageTerrain{--side:.055;--top:.195;--bottom:.19}
+ body:not([data-field-skin=garden])[data-stage="3"] #field .stageTerrain{--top:.175;--bottom:.17}
+ body:not([data-field-skin=garden])[data-stage="4"] #field .stageTerrain{--side:.04;--top:.11;--bottom:.13}
+ body:not([data-field-skin=garden])[data-stage="5"] #field .stageTerrain{--side:.04;--top:.13;--bottom:.13}
+ body:not([data-field-skin=garden])[data-stage="6"] #field .stageTerrain{--side:.055;--top:.13;--bottom:.14}
+ body:not([data-field-skin=garden]):is([data-stage="7"],[data-stage="8"]) #field .stageTerrain{--bottom:.19}
+ body:not([data-field-skin=garden])[data-stage="9"] #field .stageTerrain{--side:.045;--bottom:.20}
+ body:not([data-field-skin=garden])[data-stage="10"] #field .stageTerrain{--side:.055;--bottom:.19}
+ .stageTerrain>div{
+  position:absolute;inset:0 0 46%;
+  --dy:top calc(calc(8 * var(--arena-h,1cqh)) - var(--top) * var(--paint-height));
+ }
+ .stageTerrain>div+div{
+  inset:46% 0 0;
+  --dy:bottom calc(calc(8 * var(--arena-h,1cqh)) - var(--bottom) * var(--paint-height));
+  mask-image:linear-gradient(transparent,black 14%);
+ }
+ .stageTerrain>div::before,.stageTerrain>div::after{
+  content:"";position:absolute;inset:0 46% 0 0;
+  mask-image:linear-gradient(to right,transparent var(--dx),black calc(var(--dx) + calc(1.3 * var(--arena-w,1cqw))));
+  background:var(--map-art) left var(--dx) var(--dy) / var(--paint-width) auto no-repeat;
+ }
+ .stageTerrain>div::after{
+  inset:0 0 0 46%;background-position:right var(--dx) var(--dy);
+  mask-image:linear-gradient(to right,transparent,black 14%,black calc(100% - var(--dx) - calc(1.3 * var(--arena-w,1cqw))),transparent calc(100% - var(--dx)));
+ }
+}
+/* Extend narrow outer gutters with the same painting's foliage, not another
+   copy of its lane. Foreground branches never intercept input. */
+.stageTerrain::before,.stageTerrain::after{
+ content:"";position:absolute;inset:0 auto 0 0;width:6%;z-index:-1;
+ background:var(--map-art) left top / auto 450% no-repeat;
+}
+.stageTerrain::after{left:auto;right:0;background-position:right top}
+@media (prefers-reduced-motion:no-preference){
+ body:has(#strongFeedback:checked) [data-map-threat="boss"]>.stageTerrain{
+  animation:stageBossArrival 700ms ease-out;
+ }
+}
+@keyframes stageBossArrival{
+ 0%,100%{filter:none}
+ 40%{filter:brightness(1.08) saturate(1.14)}
+}
+
+html.lowPower #myArena .mapViewport.arenaMeasured{container-type:normal;contain:size layout style}

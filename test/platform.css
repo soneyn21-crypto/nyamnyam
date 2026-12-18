@@ -1,0 +1,217 @@
+#homeScreen:not([hidden])~.wrap{visibility:hidden}
+#homeScreen:has(#welcome:not([hidden])) #entryTools{grid-column:1/-1;display:flex;justify-content:center;gap:5px}
+#homeScreen #welcome #entryTools button{margin:0!important;min-height:36px}
+#homeScreen #welcome .accountNotice{grid-column:1/-1;color:white;font:14px Kitchen;text-shadow:0 1px 3px #21170d;background:#2c211ac9;border-radius:10px;padding:3px}
+#boot progress{display:block;width:100%;height:5px;accent-color:#ffcd51}
+#settingsSheet,#buySheet,#store{width:min(570px,92vw);max-height:92dvh;padding:13px;background:#fffbef;color:#412e1b;border:2px solid #bd9252;border-radius:17px;text-align:center;font:17px/1.3 Kitchen;overscroll-behavior:contain}
+#settingsSheet::backdrop,#buySheet::backdrop{background:#172119b8}
+#settingsSheet button,#store button,#buySheet button{min-height:40px;font:16px Kitchen}
+#settingsSheet [hidden],#store [hidden]{display:none!important}
+.sheetHead{display:grid;grid-template-columns:64px 1fr 64px;align-items:center}
+.sheetHead h2{grid-column:2;margin:0}
+.sheetHead button{width:100%}
+.settingsGrid,#shelf,.balances,.shopTabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#settingsSheet small,#store small,#buySheet small{display:block;word-break:keep-all;font:14px/1.35 Kitchen;color:#594531}
+#settingsSheet small,#store>small{margin:6px auto}
+#store .balances{padding:6px;color:#165441}
+#store article{display:grid;justify-items:center;align-content:space-between;margin:6px 0;padding:7px;gap:5px}
+#store article button,#confirmBuy{background:#155d48;color:white;width:100%}
+#store .productArt{height:clamp(42px,12dvh,98px);display:grid;place-items:center}
+#store .productArt img{height:clamp(42px,12dvh,98px);max-width:100%;object-fit:contain}
+#store .gardenSample{border-radius:9px}
+#shopStatus{min-height:1.5em;color:#693d0f;text-align:center;margin:5px 0}
+#buySheet{width:min(345px,90vw)}
+#buySheet button{margin:6px auto;width:100%}
+#store .honeySample,body[data-cards-skin=honey] #slots .slot{border-image:url(button-gold.webp) 36% 9% 40% 9% / 12px stretch;background-color:#fff1bb}
+#store .honeySample{padding:8px 22px;color:#975817;font-size:21px}
+body[data-cards-skin=honey] #slots .held{outline:3px solid #08745f;outline-offset:-4px}
+body[data-field-skin=garden] #field{background-image:url(field-orchard.webp),url(field-edge.webp)}
+body[data-field-skin=garden] #field .grid{background:url(field-edge.webp) center 95%/cover;border-radius:7px}
+body[data-tool-skin=pan] #cook::before,body[data-tool-skin=pot] #cook::before{content:'';display:inline-block;width:1.7em;height:1.7em;background:center/contain no-repeat;vertical-align:middle;margin-right:3px}
+body[data-tool-skin=pan] #cook::before{background-image:url(pan.webp)}
+body[data-tool-skin=pot] #cook::before{background-image:url(pot.webp)}
+@media(max-height:430px){
+ #store{width:min(720px,95vw);padding:6px 12px}
+ #store .balances,#store>small{margin:0;padding:1px}
+ #store article{grid-template-columns:25% 1fr;gap:2px;padding:4px}
+ #store .productArt{grid-row:1/4;align-self:center}
+ #store article button{grid-column:1/-1;min-height:35px}
+ #store #topUp{min-height:34px}
+ #store #shopStatus{font-size:14px;margin:1px 0}
+ #homeScreen:has(#welcome:not([hidden])) h1 img{height:32dvh}
+}
+#buySheet #confirmEquip{background:#155d48;color:white}
+#buySheet #confirmBuy{background:#fff7dd;color:#352709}
+#store #wearing{font-weight:bold;color:#155d48}
+#homeScreen #entryTools{order:3}
+#store article:has(button[aria-label$="장착 해제"]){border-color:#155d48;background:#e7f2e3}
+/* Keep rank and match counts inside the thin painted rim on short phones. */
+body[data-cards-skin=honey] #slots .slot{
+ border-image-width:3px;
+ border-radius:4px;
+ padding:3px 2px 4px;
+}
+body[data-cards-skin=honey] #slots .slot.held{
+ border-image:none;
+ border:1px solid #045944;
+ outline:3px solid #08745f;
+ outline-offset:-3px;
+ background-color:#e0f6ed;
+}
+body[data-cards-skin=honey] #slots .slot .matchcount{
+ top:4px;right:4px;
+ color:#173c31;background:#fff7dc;
+ font:700 10px/1.1 Kitchen,sans-serif;
+}
+body[data-cards-skin=honey] #slots .slot .rarity{
+ color:#463927;
+ font-size:10px!important;
+}
+@media(orientation:landscape) and (max-height:370px){
+ body[data-cards-skin=honey] #slots .slot .piece{width:22px;height:22px}
+ body[data-cards-skin=honey] #slots .slot .food{line-height:1;font-size:20px}
+}
+/* Keep Korean words intact when install and fullscreen share the title row. */
+#homeScreen #welcome #entryTools button:is(#installGame,#expandGame){
+ flex:1 1 0;min-width:0;padding:4px!important;white-space:normal;word-break:keep-all;
+ font-size:clamp(12px,3.3dvh,15px);line-height:1.2;min-height:44px;
+}
+/* The build ID belongs on the title and lobby, outside the battle HUD. */
+body:has(#homeScreen[hidden],#overlay:not([hidden]),dialog[open]) #liveBuildMarker{display:none}
+@media(orientation:landscape) and (max-height:390px){
+ body #heroPanel .heroPortrait .heroEquipGrid button{
+  display:grid;grid-template-columns:18px minmax(0,1fr);grid-template-rows:1fr 1fr;
+  font-size:10px;gap:0 1px;
+ }
+ body #heroPanel .heroPortrait .heroEquipGrid .wardrobeIcon{grid-row:1/3;width:16px;height:16px}
+ body #heroPanel .heroPortrait .heroEquipGrid button small{font-size:9px;min-width:0}
+}
+/* Use the full card width for Korean names. The top rows share an icon,
+   a matching-count badge and a suit/rank without changing tap coordinates. */
+body .wrap>.layout .kitchen #slots button.slot:has(.slotMark){
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:minmax(13px,1fr) minmax(13px,1fr) auto auto;place-items:center;gap:2px 0;padding-block:2px 4px;
+}
+body .wrap>.layout .kitchen #slots button.slot:has(.slotMark) .food{
+ grid-area:1/1/3/2;margin:0;padding:0;min-width:0;width:100%;
+}
+body .wrap>.layout .kitchen #slots button.slot:has(.slotMark) .piece{
+ width:min(100%,8.5dvh,46px);height:auto;aspect-ratio:1;
+}
+body .wrap>.layout .kitchen #slots button.slot:has(.slotMark) .matchcount{
+ grid-area:1/2;position:static;padding:1px;font-size:clamp(9px,22cqi,13px);
+}
+body .wrap>.layout .kitchen #slots button.slot .slotMark{
+ grid-area:2/2;white-space:nowrap;color:#142f53;
+ font:bold clamp(9px,22cqi,14px)/1.15 system-ui,sans-serif;letter-spacing:-.35px;
+}
+body .wrap>.layout .kitchen #slots button.slot .slotMark:is([data-suit="1"],[data-suit="2"]){color:#a0203e}
+#slots .slot:has(.rollWindow) .slotMark{visibility:hidden}
+body .wrap>.layout .kitchen #slots button.slot .ingredientName:has(>span){
+ grid-area:3/1/4/3;display:block;padding-inline:0;
+ font-size:clamp(8px,23cqi,14px)!important;letter-spacing:-.3px;
+}
+body .wrap>.layout .kitchen #slots button.slot .rarity{
+ grid-area:4/1/5/3;gap:2px;padding-inline:2px;max-width:100%;
+}
+@media(orientation:landscape) and (max-height:480px){
+ body #overlay #dialog.battleSettingsMenu>.options{
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+ }
+ body #overlay #dialog.battleSettingsMenu>.options button.settingOption{
+  min-height:44px;gap:1px;padding:2px 4px;
+ }
+ body #overlay #dialog.battleSettingsMenu>.options button{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:370px){
+ body #overlay #dialog.battleSettingsMenu>.options{grid-template-columns:repeat(5,minmax(0,1fr))}
+ body #overlay #dialog.battleSettingsMenu>.options button{padding:2px;font-size:13px}
+}
+/* Keep keyboard focus below sticky recipe filters. Short windows need the
+   whole results viewport when the on-screen keyboard is visible. */
+body #dialog>.dialogBody:has(.recipeFilters){scroll-padding-top:108px}
+@media(max-height:370px){
+ body #dialog>.dialogBody:has(.recipeFilters){scroll-padding-top:6px}
+ body #dialog .recipeFilters{position:static}
+}
+/* Fit the six hero options into two balanced rows. Keep all benefit text
+   readable when translated names or larger device fonts add another line. */
+@media(orientation:landscape){
+ body #heroPanel.heroPicking .heroPickerGrid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:minmax(min-content,1fr);
+ }
+ body #heroPanel.heroPicking .heroPickerCard{
+  min-height:max-content;word-break:keep-all;
+ }
+}
+@media(orientation:landscape) and (max-height:430px){
+ body #heroPanel.heroPicking .heroPickerCard{
+  display:grid;grid-template-columns:clamp(28px,10dvh,42px) 1fr;grid-template-rows:auto auto auto;
+  align-content:center;gap:1px 4px;
+ }
+ body #heroPanel.heroPicking .heroPickerCard .heroContractArt{grid-row:1/4}
+ body #heroPanel.heroPicking .heroPickerCard .heroBenefitQuick{grid-column:1/-1}
+}
+body #heroPanel .heroDetails label{min-height:36px;flex-shrink:0;cursor:pointer}
+body #settingsSheet>label{
+ display:inline-flex;align-items:center;gap:4px;min-height:40px;
+ padding-inline:6px;cursor:pointer;
+}
+body #settingsSheet>label input{width:18px;height:18px;margin:0}
+body #collectionLab .collectionBody summary{min-height:40px;padding:10px 2px;cursor:pointer}
+@media(orientation:landscape) and (max-height:350px){
+ body #store{padding-block:3px}
+ body #store small{font-size:13px;line-height:1.18}
+ body #store article{margin:2px 0;padding:2px;gap:0}
+ body #store .balances{line-height:1.1}
+}
+body #settingsSheet .settingsHelp summary{min-height:40px;padding:9px 2px;cursor:pointer}
+
+/* Share the 2px grid gap equally without moving the centers of adjacent cells. */
+@media (orientation:landscape) and (max-width:600px) and (max-height:350px){
+ body .wrap .layout #field #grid .cell{margin:-1px}
+ body .wrap .layout #tutorialGuide:not([hidden]){padding-block:0!important}
+ body #tutorialGuide .tutorialCopy{row-gap:0}
+ body .wrap #tutorialGuide #tutorialProgress{height:3px}
+}
+
+/* Keep the cooking row reachable even with a wild card and a coupon. */
+@media (orientation:landscape) and (max-height:440px){
+ body .wrap .layout .panel.kitchen:not(.practiceKitchen) .actions:has(#wild:not([hidden])){
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px;
+ }
+ body .wrap .layout .panel.kitchen:not(.practiceKitchen) .actions:has(#wild:not([hidden])) :is(#reroll,#exchange,#wild){
+  grid-column:auto!important;min-width:0;padding:2px;line-height:1.1;min-height:44px;
+ }
+ body .wrap .layout .panel.kitchen:not(.practiceKitchen) .actions .cookActionRow{grid-column:1/-1}
+}
+@media (orientation:landscape) and (max-height:440px){
+ body .wrap .layout .panel.kitchen:has(#wild:not([hidden])) :is(#reroll,#exchange,#wild){
+  padding-inline:1px!important;letter-spacing:-.25px;line-height:1.12;
+ }
+ body .wrap .layout .panel.kitchen:has(#wild:not([hidden])) #exchange .ticketPrefix{display:none}
+}
+
+/* Leave the single-target caveat visible even in a three-way comparison. */
+body #dialog:has(.mergePickChoice) .dialogBody{flex:none}
+body #dialog:has(.mergePickChoice) .dialogBody p{
+ margin:0;font-size:clamp(12px,3.2dvh,16px);line-height:1.25;text-wrap:balance;
+}
+@media(orientation:landscape) and (max-height:440px){
+ body #dialog:has(.mergePickChoice) h2{margin-bottom:3px}
+ body #dialog .options:has(.mergePickChoice:nth-child(3)) button.wide:last-child{
+  grid-column:auto!important;align-self:stretch;
+ }
+ body #dialog .options .mergePickChoice{gap:2px;padding:4px}
+}
+
+/* Unit details: keep both actions visible on one row above the home bar. */
+body #overlay #dialog .options:has(>.unitLock){
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+body #overlay #dialog .options>.unitLock,
+body #overlay #dialog .options>.unitLock+button.wide{
+ grid-column:auto;
+ min-height:44px;
+}

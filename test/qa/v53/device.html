@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../test-scope.js"></script><title>냠냠디펜스 전투 측정</title>
+<style>
+*{box-sizing:border-box}body{max-width:720px;margin:auto;padding:16px;font:16px/1.5 system-ui,sans-serif;background:#10202d;color:#ffefd0}h1{font-size:21px;color:#ffce6a;margin:0 0 12px}
+a{display:block;text-align:center;text-decoration:none;color:#382007;background:linear-gradient(#ffeb9b,#f3ae38);font-weight:bold;padding:12px;border-radius:12px;border-bottom:4px solid #9c6019}
+pre,output{display:block;white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}output{padding:12px;border:1px solid #c39751;border-radius:12px;background:#163b3e;color:white;margin-bottom:14px}
+small{color:#b8ceda}summary{cursor:pointer;padding:8px 0}
+</style>
+<h1>냠냠디펜스 · 전투 측정</h1>
+<output>이 탭에서 측정을 시작해 주세요.</output>
+<a href="../../?perf53=1">측정 시작 · 게임 열기</a>
+<p>게스트로 전투를 진행한 뒤 같은 탭에서 뒤로 가기를 눌러 구간별 기록을 확인하세요.</p>
+<small>기록은 이 탭에만 남습니다. 이메일과 비밀번호는 기록하지 않습니다.</small>
+<details><summary>구간별 프레임 기록</summary><pre></pre></details>
+<script>
+addEventListener('pageshow',()=>{
+ const out=document.querySelector('output')
+ let log,r
+ try{
+  log=JSON.parse(sessionStorage.getItem('play.qa53.frames')||'[]')
+  r=JSON.parse(sessionStorage.getItem('play.qa53.raid')||'null')
+ }catch{out.textContent='이 탭에서 기록을 읽을 수 없습니다.';return}
+ if(r){
+  const rows=log.filter(x=>x.mode==='레이드'),secs=rows.reduce((s,x)=>s+x.seconds,0)
+  const frames=rows.reduce((s,x)=>s+x.seconds*x.fps,0)
+  out.textContent=[
+   '월드 보스 · '+(r.finished?'종료':'종료 미확인')+' · '+r.team+'명 출전',
+   '서버 반영 '+r.hits+'회 · 피해 '+r.damage.toLocaleString('ko-KR')+(r.pending?' · 응답 대기':''),
+   '방어 '+r.guards+'회 · 연결 중단 '+r.reconnects+'회',
+   secs?secs.toFixed(1)+'초 · 평균 '+(frames/secs).toFixed(1)+' FPS · 50ms 초과 '+rows.reduce((s,x)=>s+x.over50ms,0)+'회':'프레임 기록 없음'
+  ].join('\n')
+ }else if(log.length)out.textContent='일반 전투 기록이 있습니다. 아래에서 구간별 기록을 확인하세요.'
+ document.querySelector('pre').textContent=log.map(r=>r.mode+' · '+r.screen+' @'+r.dpr+' · '+r.seconds+'초 · 최대 '+r.peak+'\n'+r.fps+' FPS · p99 '+r.p99ms+' ms · 50ms 초과 '+r.over50ms+'회').join('\n\n')||'아직 기록이 없습니다.'
+})
+document.querySelector('a').onclick=()=>{
+ try{for(const k of ['frames','raid'])sessionStorage.removeItem('play.qa53.'+k)}catch{}
+}
+</script></html>

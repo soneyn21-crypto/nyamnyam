@@ -1,0 +1,558 @@
+{
+  "version": 1,
+  "curves": "curves.json",
+  "clips": [
+    {
+      "characterId": "gJelly",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "gJelly-basic-body.webp",
+      "frames": 2,
+      "fps": 8,
+      "releaseFrame": 1,
+      "hitFrame": 1,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "guardian-actions.webp",
+      "sourceSha256": "879984677c26bf1546e7183c1a5e4fc5d7b5d166a2903dca402a0e6433b5c8a2",
+      "resolution": [
+        512,
+        1024
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "boxes": [
+        [
+          0,
+          0,
+          256,
+          256
+        ],
+        [
+          256,
+          0,
+          512,
+          256
+        ]
+      ],
+      "anchors": [
+        [
+          128,
+          231
+        ],
+        [
+          128,
+          200
+        ]
+      ],
+      "sha256": "26df9703089a1c25ad1be6263c92165395535f6a3205dc1c69e4fd94669c214b"
+    },
+    {
+      "characterId": "gTiger",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "gTiger-basic-body.webp",
+      "frames": 2,
+      "fps": 8,
+      "releaseFrame": 1,
+      "hitFrame": 1,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "guardian-actions.webp",
+      "sourceSha256": "879984677c26bf1546e7183c1a5e4fc5d7b5d166a2903dca402a0e6433b5c8a2",
+      "resolution": [
+        512,
+        1024
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "range": [
+        2,
+        3
+      ],
+      "boxes": [
+        [
+          0,
+          256,
+          256,
+          512
+        ],
+        [
+          256,
+          256,
+          512,
+          512
+        ]
+      ],
+      "anchors": [
+        [
+          135,
+          227
+        ],
+        [
+          120,
+          204
+        ]
+      ],
+      "sha256": "c05b287a0088b0e5fa812829c9a85d44c2b0ee6aec982d329f79e1119229c97f"
+    },
+    {
+      "characterId": "gDragon",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "gDragon-basic-body.webp",
+      "frames": 2,
+      "fps": 8,
+      "releaseFrame": 1,
+      "hitFrame": 1,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "guardian-actions.webp",
+      "sourceSha256": "879984677c26bf1546e7183c1a5e4fc5d7b5d166a2903dca402a0e6433b5c8a2",
+      "resolution": [
+        512,
+        1024
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "range": [
+        4,
+        5
+      ],
+      "boxes": [
+        [
+          0,
+          512,
+          256,
+          768
+        ],
+        [
+          256,
+          512,
+          512,
+          768
+        ]
+      ],
+      "anchors": [
+        [
+          135,
+          232
+        ],
+        [
+          121,
+          204
+        ]
+      ],
+      "sha256": "c636a2800e166d0323a6528493d360f8441e34173cd457d93eecc6bca5364d6a"
+    },
+    {
+      "characterId": "gCloud",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "gCloud-basic-body.webp",
+      "frames": 2,
+      "fps": 8,
+      "releaseFrame": 1,
+      "hitFrame": 1,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "guardian-actions.webp",
+      "sourceSha256": "879984677c26bf1546e7183c1a5e4fc5d7b5d166a2903dca402a0e6433b5c8a2",
+      "resolution": [
+        512,
+        1024
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "range": [
+        6,
+        7
+      ],
+      "boxes": [
+        [
+          0,
+          768,
+          256,
+          1024
+        ],
+        [
+          256,
+          768,
+          512,
+          1024
+        ]
+      ],
+      "anchors": [
+        [
+          136,
+          222
+        ],
+        [
+          107,
+          199
+        ]
+      ],
+      "sha256": "d37e936ef69318849318f05b7f620aee4bc634d5e38d23c096b0e208c5e69660"
+    },
+    {
+      "characterId": "raw3",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "raw3-basic-body.webp",
+      "frames": 4,
+      "fps": 10,
+      "releaseFrame": 2,
+      "hitFrame": 2,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "Gemini_Generated_Image_l3kmwwl3kmwwl3km.webp",
+      "sourceSha256": "c25489674812b54c9268b00db9ae2cd472a44b363d95536c81b1e6457b25a65a",
+      "resolution": [
+        2048,
+        2048
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "range": [
+        0,
+        3
+      ],
+      "boxes": [
+        [
+          0,
+          0,
+          512,
+          512
+        ],
+        [
+          512,
+          0,
+          1024,
+          512
+        ],
+        [
+          1024,
+          0,
+          1536,
+          512
+        ],
+        [
+          1536,
+          0,
+          2048,
+          512
+        ]
+      ],
+      "anchors": [
+        [
+          256,
+          474
+        ],
+        [
+          237,
+          474
+        ],
+        [
+          205,
+          474
+        ],
+        [
+          260,
+          474
+        ]
+      ],
+      "sha256": "1eb8bc43b8d71913c9f362cd7cba7567a64419bea1caa962092372547196b93c"
+    },
+    {
+      "characterId": "raw1",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "raw1-basic-body.webp",
+      "frames": 4,
+      "fps": 10,
+      "releaseFrame": 2,
+      "hitFrame": 2,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "Gemini_Generated_Image_l3kmwwl3kmwwl3km.webp",
+      "sourceSha256": "c25489674812b54c9268b00db9ae2cd472a44b363d95536c81b1e6457b25a65a",
+      "resolution": [
+        2048,
+        2048
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "range": [
+        4,
+        7
+      ],
+      "boxes": [
+        [
+          0,
+          512,
+          512,
+          1024
+        ],
+        [
+          512,
+          512,
+          1024,
+          1024
+        ],
+        [
+          1024,
+          512,
+          1536,
+          1024
+        ],
+        [
+          1536,
+          512,
+          2048,
+          1024
+        ]
+      ],
+      "anchors": [
+        [
+          256,
+          465
+        ],
+        [
+          276,
+          467
+        ],
+        [
+          224,
+          457
+        ],
+        [
+          283,
+          465
+        ]
+      ],
+      "sha256": "c0088f79e3dae5e30773b3576820385e0ff6c8049d8e48d9472678348a6225a5"
+    },
+    {
+      "characterId": "raw30",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "raw30-basic-body.webp",
+      "frames": 4,
+      "fps": 10,
+      "releaseFrame": 2,
+      "hitFrame": 2,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "Gemini_Generated_Image_l3kmwwl3kmwwl3km.webp",
+      "sourceSha256": "c25489674812b54c9268b00db9ae2cd472a44b363d95536c81b1e6457b25a65a",
+      "resolution": [
+        2048,
+        2048
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "range": [
+        8,
+        11
+      ],
+      "boxes": [
+        [
+          0,
+          1024,
+          512,
+          1536
+        ],
+        [
+          512,
+          1024,
+          1024,
+          1536
+        ],
+        [
+          1024,
+          1024,
+          1536,
+          1536
+        ],
+        [
+          1536,
+          1024,
+          2048,
+          1536
+        ]
+      ],
+      "anchors": [
+        [
+          260,
+          465
+        ],
+        [
+          284,
+          465
+        ],
+        [
+          220,
+          464
+        ],
+        [
+          260,
+          466
+        ]
+      ],
+      "sha256": "ec8d9cefd3d8c7b2527c932a42c1df9dee18f6a752f4598414aaeb94f50b25a1"
+    },
+    {
+      "characterId": "raw22",
+      "attackId": "basic",
+      "skillId": "",
+      "revision": 1,
+      "required": [
+        "body"
+      ],
+      "component": "body",
+      "src": "raw22-basic-body.webp",
+      "frames": 4,
+      "fps": 10,
+      "releaseFrame": 2,
+      "hitFrame": 2,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "frameSize": 128,
+      "source": "Gemini_Generated_Image_l3kmwwl3kmwwl3km.webp",
+      "sourceSha256": "c25489674812b54c9268b00db9ae2cd472a44b363d95536c81b1e6457b25a65a",
+      "resolution": [
+        2048,
+        2048
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "range": [
+        12,
+        15
+      ],
+      "boxes": [
+        [
+          0,
+          1536,
+          512,
+          2048
+        ],
+        [
+          512,
+          1536,
+          1024,
+          2048
+        ],
+        [
+          1024,
+          1536,
+          1536,
+          2048
+        ],
+        [
+          1536,
+          1536,
+          2048,
+          2048
+        ]
+      ],
+      "anchors": [
+        [
+          260,
+          466
+        ],
+        [
+          200,
+          465
+        ],
+        [
+          256,
+          460
+        ],
+        [
+          284,
+          466
+        ]
+      ],
+      "sha256": "8fd2e5eed281abf40988bff49f3330666d6087353b1794c24a4b3ba76d5a585c"
+    }
+  ]
+}

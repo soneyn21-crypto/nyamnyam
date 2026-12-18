@@ -1,0 +1,24 @@
+@layer playFix{
+ #welcome #chefAccount,#chefAuth button{display:block!important;background:linear-gradient(#4bac9b,#136354 52%,#0a3c38)!important;border:2px solid #ffda87!important;color:#fff8df!important;text-shadow:0 2px #142d2e!important;box-shadow:0 3px #582d16,0 5px 10px #18091150,inset 0 2px #fffe!important;border-radius:15px!important;font:clamp(14px,4dvh,21px) Kitchen,sans-serif!important;padding:6px 12px!important;margin:4px auto!important;min-height:36px!important;width:auto!important}
+ #chefAuth{padding:14px!important;border-radius:22px!important;border:3px solid #f5bd53!important;color:#fff0c7!important;background:radial-gradient(ellipse at top,#295069,#181529 80%)!important;width:min(430px,92vw)!important;max-height:95dvh!important;text-align:center;box-shadow:inset 0 0 0 3px #693823,0 7px 26px #0007}
+ #chefAuth::backdrop{background:#140f22bf}
+ #chefAuth :is(h2,p){margin:5px auto!important}
+ #chefAuth form{display:grid;gap:5px}
+ #chefAuth form div{display:flex;gap:6px}
+ #chefAuth input{font:16px Kitchen,sans-serif!important;background:#fff8e3!important;color:#291826!important;padding:10px!important;border:2px solid #bb8c54!important;border-radius:10px!important;width:100%!important}
+ #chefAuth button[value=join]{background:linear-gradient(#ffe6a0,#ffb923,#c37313)!important;color:#42220f!important;text-shadow:0 1px #fff8!important}
+ #playMenu .passLinks .passLink:last-child{background:linear-gradient(#b24b6c,#83223d 55%,#57132f)!important;box-shadow:inset 0 2px #fff6,0 2px 4px #17080f80!important}
+ :is(#playMenu,#homeScreen,#dialog,.kitchen,#chefAuth,.sysHub) button:not(:disabled){transition:filter .12s,translate .12s}
+ :is(#playMenu,#homeScreen,#dialog,.kitchen,#chefAuth,.sysHub) button:not(:disabled):active{translate:0 2px;filter:brightness(1.16)!important}
+ #playMenu :is(.lobNav,.lobSide) button img{filter:drop-shadow(0 2px 1px #24132380) saturate(1.14) contrast(1.07)!important}
+ #playMenu .lobNav button{color:#fff5ce!important;text-shadow:0 2px 1px #260d17!important}
+ #playMenu .lobNav button:hover{background:radial-gradient(ellipse,#ffaa3655,transparent 72%)!important}
+}
+@layer playFix{
+ #homeScreen #welcome #chefAccount{grid-column:1/-1!important;width:100%!important;white-space:nowrap!important;min-height:34px!important;line-height:1.2!important;position:relative!important}
+
+ .layout .hud #speed[data-league]{position:relative!important;color:transparent!important;text-shadow:none!important;background:linear-gradient(#b54c57,#6b163b)!important}
+ .layout .hud #speed[data-league]>*{visibility:hidden!important}
+ .layout .hud #speed[data-league]::before{display:none!important}
+ .layout .hud #speed[data-league]::after{content:attr(data-league)!important;white-space:pre!important;position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;background:none!important;transform:none!important;width:auto!important;height:auto!important;color:#fff6cb!important;font:clamp(11px,3.2dvh,19px)/1.1 Kitchen,sans-serif!important;text-shadow:0 1px #341224!important}
+}

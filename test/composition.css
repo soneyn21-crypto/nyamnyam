@@ -1,0 +1,152 @@
+@layer composition {
+ /* Place controls in the open sky beside the title art. */
+ #homeScreen #welcome #entryTools {position:fixed!important;inset:2dvh 3vw auto auto!important;gap:2vw!important}
+ html body #homeScreen #welcome #titleOrder {position:fixed!important;inset:16dvh 4vw auto auto!important;width:39vw!important;max-width:39vw!important;min-height:9dvh!important;white-space:normal!important;line-height:1.15!important;text-align:center!important;justify-content:center!important;font-size:clamp(11px,3.5dvh,24px)!important}
+ #welcome #guest,#playMenu #deploy{--pic:url(art/kitchen/battle.webp)}
+ #welcome :is(#guest,#chefAccount)::before,#playMenu .lobMain :is(#deploy,#resumeGame)::before{background-size:contain!important;inset:0 0 28%!important;height:70%!important}
+ #homeScreen #welcome :is(#guest,#chefAccount){font-size:clamp(12px,3.6dvh,28px)!important;min-height:17dvh!important}
+ #playMenu #leagueOpen{--pic:url(art/kitchen/league.webp);font-size:clamp(11px,3.3dvh,21px)!important}
+ #playMenu .lobNav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:center!important;justify-items:center!important;gap:0!important}
+ #playMenu .lobNav button:not([hidden]){min-width:0!important;width:100%!important;max-width:100%!important;overflow:visible!important}
+ #playMenu .lobNav button:not([hidden]) strong{width:100%!important;min-width:0!important;white-space:nowrap!important;text-align:center!important;font-size:clamp(11px,3.4dvh,22px)!important}
+ #playMenu .lobNav button:not([hidden])::before{inset:0 5% 28%!important;width:90%!important;height:70%!important}
+ #playMenu .lobMain{right:calc(var(--rail-size,52px) * .66 + 12px)!important;width:40vw!important}
+ #playMenu .lobMain .lobStage{width:100%!important;max-width:100%!important}
+ #playMenu .lobMain .lobStageText{flex:1!important;min-width:0!important}
+ #playMenu .lobMain .lobStageName{font-size:clamp(11px,3.6dvh,23px)!important;text-wrap:balance!important;line-height:1.17!important}
+ #playMenu .lobMain .lobStageNo{font-size:clamp(10px,3dvh,18px)!important}
+ #playMenu .lobMain .lobStars{flex:none!important}
+ #playMenu .lobTools button:not([hidden])::before{inset:2% 0 28%!important;height:68%!important}
+ #playMenu .lobSide button:not([hidden])::before{inset:0 0 28%!important;height:70%!important}
+ /* Match each wrapper and foil mask to the original transparent artwork. */
+ #store .packDetails .booster:has(>img){aspect-ratio:345/814!important;width:auto!important;transform:rotate(-5deg) scale(.95);mask-size:contain!important}
+ #store .packDetails .booster>img{object-fit:contain!important}
+ #store .packDetails .booster>i{top:76%!important;line-height:1.1!important;padding:0!important;font-size:10cqw!important}
+ #store .packDetails .nextGuest{right:0!important;font-size:clamp(9px,2.5dvh,15px)!important}
+ #store .packDetails .guestRibbon{right:0!important;font-size:clamp(9px,2.8dvh,16px)!important}
+ #store .packSlot .bannerDraws{align-items:stretch!important}
+ #store .packSlot .bannerDraws .bannerDraw{height:100%!important;flex-direction:column!important;justify-content:center!important;gap:2px!important}
+ #store .stdTabs button[data-section]{flex-direction:column!important;justify-content:center!important;gap:.6dvh!important}
+ #store .stdTabs button[data-section] img{height:clamp(22px,9dvh,76px)!important;width:auto!important;max-width:90%!important;object-fit:contain!important}
+}
+@layer composition {
+ /* The same illustrated frame family is used by the kitchen battle controls. */
+ #homeScreen #welcome{width:43vw!important;max-width:43vw!important;column-gap:1vw!important}
+ #homeScreen #welcome #entryTools {background:linear-gradient(90deg,transparent,#24102b99 12% 88%,transparent)!important;padding:0 1.5vw!important;border-radius:2em!important;gap:1vw!important;inset:2.8dvh 2vw auto auto!important}
+ #homeScreen #welcome #titleOrder{background:radial-gradient(ellipse,#3d1821c9 32%,transparent 73%)!important;padding:0!important;text-shadow:0 2px 3px #32192a!important}
+ #homeScreen #welcome #titleOrder::after{content:'›'!important;position:static!important;display:inline!important;color:#ffe299!important;font-size:1.35em!important;line-height:1!important;background:none!important}
+ #homeScreen #welcome :is(#guest,#chefAccount),#playMenu .lobMain :is(#deploy,#resumeGame):not([hidden]){
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:1.2dvh!important;
+  border:0!important;border-radius:0!important;background:transparent url(art/ui3/btn_teal.webp) center/100% 100% no-repeat!important;
+  padding:0 1.3vw!important;min-width:0!important;height:15dvh!important;min-height:0!important;max-height:none!important;
+  color:#fffbea!important;text-shadow:0 .25dvh .4dvh #401607!important;-webkit-text-stroke:.16em #391b10!important;paint-order:stroke fill!important;
+  font-size:clamp(12px,min(3.7dvh,2vw),29px)!important;line-height:1.15!important;white-space:nowrap!important;
+  filter:drop-shadow(0 .55dvh .4dvh #220e0f77)!important
+ }
+ #homeScreen #welcome :is(#guest,#chefAccount)::before,#playMenu .lobMain :is(#deploy,#resumeGame):not([hidden])::before{
+  content:''!important;display:block!important;position:static!important;flex:0 0 auto!important;width:min(7dvh,3.6vw)!important;height:min(7dvh,3.6vw)!important;
+  background:var(--pic) center/contain no-repeat!important;transform:none!important;translate:none!important;margin:0!important
+ }
+ #homeScreen #welcome #guest,#playMenu .lobMain #deploy:not([hidden]){background-image:url(art/ui3/btn_summon.webp)!important}
+ #homeScreen #welcome :is(#guest,#chefAccount)::after,#playMenu .lobMain :is(#deploy,#resumeGame)::after{display:none!important}
+ #homeScreen #welcome #guest,#playMenu .lobMain #deploy{--pic:url(art/kitchen/battle.webp)!important}
+ #homeScreen #playMenu .lobMain{position:absolute!important;inset:auto 10vw 23dvh auto!important;transform:none!important;translate:none!important;display:flex!important;align-items:center!important;flex-direction:column!important;justify-content:end!important;gap:1.7dvh!important;max-height:none!important;height:auto!important;width:36vw!important}
+ #homeScreen #playMenu .lobMain #deploy:not([hidden]),#homeScreen #playMenu .lobMain #resumeGame:not([hidden]){width:100%!important;max-width:none!important;height:17dvh!important;font-size:clamp(17px,5.5dvh,48px)!important;gap:2dvh!important;background-image:url(art/ui3/btn_battle.webp)!important}
+ #homeScreen #playMenu .lobMain :is(#deploy,#resumeGame):not([hidden])::before{width:10dvh!important;height:10dvh!important}
+ #homeScreen #playMenu .lobMain:has(#resumeGame:not([hidden])) :is(#deploy,#resumeGame):not([hidden]){height:12dvh!important;font-size:4dvh!important}
+ #homeScreen #playMenu .lobMain #resumeGame:not([hidden]){background-image:url(art/ui3/btn_green.webp)!important}
+ #homeScreen #playMenu .lobStage{position:relative!important;inset:auto!important;display:flex!important;gap:1.5dvh!important;height:16dvh!important;min-height:0!important;max-height:none!important;padding:1.2dvh 2dvh!important;background:linear-gradient(#452439eb,#261326f2)!important;border: max(1px,.32dvh) solid #e2b960!important;border-radius:2.7dvh!important;box-shadow:inset 0 0 0 .5dvh #301927,0 2px 4px #1b101655!important}
+ #homeScreen #playMenu .lobStage .lobStageGo{opacity:1!important;filter:brightness(2)!important}
+ #homeScreen #playMenu .lobStage .lobStageArt{height:10dvh!important;width:12dvh!important;flex:0 0 12dvh!important;border-radius:1.5dvh!important}
+ #homeScreen #playMenu .lobStage .lobStars{display:flex!important;gap:.4dvh!important}
+ #homeScreen #playMenu .lobStage .lobStars i{width:3.5dvh!important;height:3.5dvh!important}
+ #homeScreen #playMenu .lobStage .lobStageText{gap:.5dvh!important;line-height:1.12!important}
+ #homeScreen #playMenu .lobNav{width:82vw!important;max-width:82vw!important;height:18dvh!important;max-height:none!important;bottom:1.5dvh!important;background:linear-gradient(90deg,transparent,#221121b8 9% 91%,transparent)!important}
+ #homeScreen #playMenu .lobWallet .lobCoin i{width:clamp(23px,6.8dvh,48px)!important;height:clamp(23px,6.8dvh,48px)!important;flex:none!important}
+ #store .packSlot .bannerDraws .bannerDraw{border:1px solid #c9af89!important;border-radius:1.7dvh!important;box-shadow:inset 0 .35dvh #fff3,inset 0 -.6dvh #34122640,0 2px 3px #09071799!important;background:linear-gradient(#325260,#152a39)!important;color:#fffbea!important}
+ #store .packSlot .bannerDraws .ten{background:linear-gradient(#fff2b0,#ffc355 50%,#eda22a)!important;color:#402017!important;border-color:#ffe794!important}
+ #store .packSlot .bannerDraws .drawExtra{font-size:clamp(9px,2.45dvh,18px)!important;line-height:1.14!important}
+ #store .stdTabs button[data-section][aria-pressed=true]{color:#87310a!important;background:radial-gradient(ellipse,#ffdb77,transparent 72%)!important}
+ @media(max-width:700px){
+  #store .stdTabs button[data-section]{flex-direction:row!important}
+  #store .stdTabs button[data-section] img{height:6dvh!important}
+  #homeScreen #welcome :is(#guest,#chefAccount){font-size:clamp(10px,1.9vw,13px)!important}
+  #homeScreen #playMenu .lobMain{width:40vw!important}
+  #homeScreen #playMenu .lobStage{gap:.8dvh!important;padding:1dvh!important}
+  #homeScreen #playMenu .lobStage .lobStageArt{width:9dvh!important;flex-basis:9dvh!important}
+ }
+}
+@layer composition {
+ #homeScreen #playMenu .lobMain{position:fixed!important;inset:auto 10vw 31dvh auto!important;margin:0!important;grid-area:auto!important;align-self:auto!important}
+ #homeScreen #playMenu .lobMain :is(#deploy,#resumeGame)::before,#homeScreen #welcome :is(#guest,#chefAccount)::before{
+   mask:none!important;clip-path:none!important;border:none!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important;opacity:1!important
+ }
+ #homeScreen #playMenu .lobMain #deploy::before,#homeScreen #welcome #guest::before{background-image:url(art/kitchen/battle.webp)!important}
+ #homeScreen #playMenu .lobMain #deploy::before{width:9dvh!important;height:9dvh!important}
+ #homeScreen #playMenu .lobMain .sysPowPill{position:static!important;align-self:start!important;margin:0!important}
+ #homeScreen #playMenu .lobStageName{white-space:normal!important;word-break:keep-all!important}
+ #homeScreen #playMenu .lobMain:has(#resumeGame:not([hidden])){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto auto!important;gap:1.4dvh!important}
+ #homeScreen #playMenu .lobMain:has(#resumeGame:not([hidden])) .lobStage{grid-area:1/1/2/3!important}
+ #homeScreen #playMenu .lobMain:has(#resumeGame:not([hidden])) :is(#resumeGame,#deploy):not([hidden]){grid-row:2!important;grid-column:auto!important;font-size:clamp(12px,3.8dvh,29px)!important;gap:.6dvh!important;height:14dvh!important;width:100%!important;padding:0!important}
+ #homeScreen #playMenu .lobMain:has(#resumeGame:not([hidden])) :is(#resumeGame,#deploy):not([hidden])::before{height:5.5dvh!important;width:5.5dvh!important}
+ #homeScreen #playMenu .lobMain:has(#resumeGame:not([hidden])) .sysPowPill{position:absolute!important;top:-12dvh!important}
+ #homeScreen #playMenu .lobMain:has(#resumeGame:not([hidden])) #deploy:not([hidden]){background-image:url(art/ui3/btn_teal.webp)!important}
+ #homeScreen #playMenu .lobTop{background:linear-gradient(180deg,#1c102675,transparent)!important}
+ #homeScreen #playMenu .lobCoin{gap:1dvh!important}
+ #homeScreen #playMenu .lobCoin i{min-width:6.2dvh!important;min-height:6.2dvh!important}
+ #store .packSlot .bannerDraws button.bannerDraw{display:grid!important;grid-template-rows:1fr 1fr 1fr!important;grid-template-columns:minmax(0,1fr)!important;align-items:center!important;justify-items:center!important;row-gap:0!important;min-height:14dvh!important;padding:.6dvh 0!important}
+ #store .packSlot .bannerDraws .bannerDraw b{font-size:clamp(12px,3.65dvh,28px)!important;line-height:1!important}
+ #store .packSlot .bannerDraws .bannerDraw .tokenCost{font-size:clamp(10px,3dvh,24px)!important;line-height:1!important}
+ #store .packSlot .bannerDraws .bannerDraw:not(:has(.drawExtra)){grid-template-rows:1fr 1fr!important;padding:1.7dvh 0!important}
+ #store .packDetails .nextGuest{right:2%!important;max-width:25%!important}
+ #store .packDetails .guestRibbon{right:3%!important;top:2%!important;transform:rotate(5deg)!important}
+ @media(min-width:701px) {
+ #store.stdShop .stdTabs:has([data-section=draw][aria-pressed=true]){display:grid!important;grid-template-columns:1fr!important;grid-template-rows:repeat(7,minmax(0,1fr))!important;gap:.5dvh!important;padding:2.2dvh 1vw!important}
+ #store.stdShop .stdTabs:has([data-section=draw][aria-pressed=true]) button[data-section]{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;gap:1vw!important;padding:0 0 0 1.6vw!important;grid-column:1!important;grid-row:auto!important;height:100%!important;min-height:0!important;font-size:clamp(12px,3.7dvh,26px)!important}
+ #store.stdShop .stdTabs:has([data-section=draw][aria-pressed=true]) button[data-section] img{height:8dvh!important;width:8dvh!important}
+ }
+ @media(max-width:700px){
+ #homeScreen #playMenu .lobMain{bottom:25dvh!important}
+ #homeScreen #playMenu .lobMain .sysPowPill{align-self:center!important}
+ #store .packSlot .bannerDraws .drawExtra{font-size:8.5px!important;padding:1px 2px!important}
+ }
+}
+
+@font-face{font-family:NyamDisplay;src:url(game.woff2) format("woff2");font-display:swap}
+@font-face{font-family:NyamDigits;src:url(fonts/TitanOne-Regular.ttf) format("truetype");unicode-range:U+0030-0039;font-display:swap}
+@layer composition {
+ :is(dialog,.sheetHead,#store,#playMenu) :is(h2,h3), #store .packDetails strong,
+ #homeScreen :is(#guest,#chefAccount,#deploy,#resumeGame),#turnStart span {
+   font-family:NyamDisplay,Kitchen,sans-serif!important;font-weight:400!important;letter-spacing:.01em!important
+ }
+ :is(.stdGainRow,.bannerDraws,.sysPowPill) strong{font-family:NyamDigits,Kitchen,sans-serif!important;font-weight:400!important}
+ :is(.resultDetails,.sheetBody) p,#store .packDetails>span:last-child {
+   font-family:"Noto Sans KR","Malgun Gothic",system-ui,Kitchen,sans-serif!important;font-weight:650!important;line-height:1.3!important
+ }
+ #playMenu .lobSide button:not([hidden]){padding-inline:0!important}
+ body :is(#cook,#exchange,#reroll,#turnStart),#dialog:has(.stdGains) .options button,#dialog #adDouble {
+   background:transparent url(art/ui3/btn_teal.webp) center/100% 100% no-repeat!important;
+   color:#fffae9!important;text-shadow:0 1px 2px #291400,0 0 3px #291400!important;
+   border:0!important;border-radius:0!important;box-shadow:none!important
+ }
+ body #turnStart,#dialog:has(.stdGains) .options button:first-child{background-image:url(art/ui3/btn_battle.webp)!important}
+ body #cook,#dialog #adDouble{background-image:url(art/ui3/btn_green.webp)!important}
+ :is(#cook,#exchange,#reroll,#turnStart,#adDouble,#deploy,#guest,#chefAccount):enabled:active{filter:brightness(.85)!important;translate:0 1px}
+}
+@layer composition{
+ #homeScreen #playMenu .lobStageText{display:flex!important;flex-direction:column!important;align-items:flex-start!important;text-align:left!important;gap:.65dvh!important}
+ #homeScreen #playMenu .lobStageText>*{text-align:left!important;margin:0!important;padding:0!important}
+ #homeScreen #playMenu .lobStageNo{color:#ffdda5!important}
+ #homeScreen #playMenu .lobWallet .lobCoin{
+  background:linear-gradient(#211629e8,#412333dc)!important;border:1px solid #cd9e54!important;border-radius:6dvh!important;
+  box-shadow:inset 0 2px 3px #160e1a70,0 2px 4px #14081366!important;padding:.25dvh .6dvh!important
+ }
+ #homeScreen #playMenu .passAwards{top:19dvh!important;gap:3dvh!important}
+ #homeScreen #playMenu .lobMain #deploy:not([hidden])::before{translate:0 -.7dvh!important}
+}
+@layer composition{
+ #chefAuth input[hidden]{display:none!important}
+ #chefAuth p,#chefAuth #cloudNote{overflow-wrap:anywhere;word-break:keep-all;font-size:clamp(13px,3.5dvh,16px)!important;line-height:1.3}
+ #chefAuth button[value=resend]{padding-inline:6px!important}
+ #chefAuth button:disabled{opacity:.65!important}
+}

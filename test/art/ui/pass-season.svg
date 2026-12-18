@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+<defs>
+<linearGradient id="gold" x2=".25" y2="1"><stop stop-color="#fffde4"/><stop offset=".22" stop-color="#ffdc55"/><stop offset=".5" stop-color="#ff9414"/><stop offset=".77" stop-color="#bf500a"/><stop offset="1" stop-color="#ffce43"/></linearGradient>
+<linearGradient id="cup"><stop stop-color="#af3907"/><stop offset=".19" stop-color="#ffbd29"/><stop offset=".29" stop-color="#fff49a"/><stop offset=".58" stop-color="#ffbc16"/><stop offset=".86" stop-color="#f67b0b"/><stop offset="1" stop-color="#ffdf58"/></linearGradient>
+<linearGradient id="gem" x2=".2" y2="1"><stop stop-color="#ffceff"/><stop offset=".4" stop-color="#bc62ff"/><stop offset="1" stop-color="#3f087e"/></linearGradient>
+<g id="wing" stroke="#54200c" stroke-width="3" stroke-linejoin="round" fill="url(#gold)">
+<path d="M37 43Q17 45 5 29Q3 47 19 52L10 51Q14 64 30 64L20 67Q28 78 48 71Z"/>
+<path d="M38 27C4 6 8 53 40 55L38 46C19 43 16 23 35 35Z"/>
+<path stroke="#fffab7" stroke-width="2" fill="none" d="M17 34Q14 17 32 26M9 37Q18 46 27 47"/>
+</g>
+</defs>
+<use href="#wing"/><use href="#wing" transform="translate(120) scale(-1 1)"/>
+<g stroke="#54200c" stroke-width="3" stroke-linejoin="round">
+<path fill="url(#gold)" d="M52 55Q57 70 43 73L39 83H81L77 73Q63 70 68 55Z"/>
+<path fill="url(#cup)" d="M31 23Q32 66 60 66T89 23Z"/>
+<path fill="url(#gold)" d="M29 10L46 20L60 4L74 20L91 10L86 31Q60 37 34 31Z"/>
+<path fill="#ffed88" stroke="#ae4c06" stroke-width="2" d="M32 27Q60 31 88 27L87 33Q60 38 33 33Z"/>
+<path fill="url(#gem)" d="M60 11L68 21L60 30L52 21Z"/>
+<circle fill="url(#gem)" cx="60" cy="48" r="18" stroke="#8c3800"/>
+<circle fill="none" stroke="#ffe46a" stroke-width="2" cx="60" cy="48" r="16"/>
+<path fill="#fff5cf" stroke="#50204e" stroke-width="2.2" d="M53 51C43 48 49 38 55 41C57 34 65 35 66 41C75 38 77 50 67 51V57H53Z"/>
+<path fill="#ef4a82" d="M35 84L29 96L52 90L60 98L68 90L91 96L85 84Z"/>
+</g>
+<path fill="#fff8ae" d="M98 2L101 11L110 14L101 17L98 26L95 17L86 14L95 11ZM16 5L18 11L24 13L18 15L16 21L14 15L8 13L14 11Z"/>
+</svg>

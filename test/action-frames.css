@@ -1,0 +1,251 @@
+/* Icon positions are independent of the centred label. */
+@layer actionFrames {
+ :is(#soloStart,#turnStart,#adIdleTake,#adIdleDouble,#deploy,#resumeGame,#guest,#chefAccount,#reroll,#exchange){
+   position:relative!important;text-align:center!important;justify-content:center!important;padding-inline:0!important;white-space:nowrap!important
+ }
+ :is(#soloStart,#turnStart,#adIdleTake,#adIdleDouble,#deploy,#resumeGame,#guest,#chefAccount,#reroll,#exchange)::before{
+   position:absolute!important;inset:50% auto auto 9%!important;translate:0 -50%!important;transform:none!important;margin:0!important
+ }
+ #soloStart .menuArt{display:none!important}
+ #soloStart,#adIdleDouble,#adIdleTake{
+  --frame:url(art/ui3/btn_battle.webp);
+  background:transparent var(--frame) center/100% 100% no-repeat!important;
+  border:none!important;border-radius:0!important;box-shadow:none!important;
+  color:#fffaeb!important;text-shadow:0 2px 2px #31130e!important;-webkit-text-stroke:.13em #401c15;paint-order:stroke fill;
+  font:clamp(16px,4dvh,27px) Kitchen,sans-serif!important;filter:drop-shadow(0 2px 1px #58290f66)!important
+ }
+ #adIdleTake{--frame:url(art/ui3/btn_green.webp)}
+ #adIdleDouble{--frame:url(art/ui3/btn_summon.webp);color:#482207!important;text-shadow:0 1px #ffea97!important;-webkit-text-stroke:0}
+ dialog.adIdle[open]>div{grid-template-columns:1.24fr 1fr!important}
+ dialog.adIdle[open]>div button{height:clamp(46px,11dvh,78px)!important;font-size:clamp(14px,min(3.45dvh,2.6vw),21px)!important}
+ #adIdleTake:only-child{grid-column:1/-1;width:65%!important;justify-self:center}
+ dialog.adIdle[open] .adIdleTime{display:flex;justify-content:center;align-items:center;gap:.45em;margin:6px 0 9px!important}
+ .adIdleTime:before{content:'';width:1.25em;height:1.25em;background:url(art/ui/icon-hourglass.webp) center/contain no-repeat}
+ dialog.adIdle[open] li{justify-content:center;background:radial-gradient(ellipse at 50% 20%,#fff4bf,#fffbef 64%,#f4dfb6)!important;border:1px solid #c39350!important;box-shadow:inset 0 0 0 2px #fff8e5,0 2px #b68c52!important}
+ dialog.adIdle[open] li img{width:clamp(32px,9dvh,62px)!important;height:clamp(32px,9dvh,62px)!important;filter:drop-shadow(0 2px 1px #76350047)}
+ #startSheet .stdInfo{background:#185649!important;color:white!important;font: bold 18px Georgia!important;border:2px solid #f1cd7a!important;border-radius:50%!important}
+ #startSheet .stdInfo::before{content:none!important}
+ #startSheet .stdSeg button{position:relative!important;padding-inline:0!important;text-align:center!important;font-size:clamp(12px,3dvh,19px)!important;white-space:nowrap!important}
+ #startSheet .stdSeg button::before{position:absolute!important;left:5%!important;top:50%!important;translate:0 -50%!important;--sz:clamp(16px,4dvh,26px)}
+ #startSheet [data-v=kill]::before{--glyph:url(art/ui/icon-swords.webp)!important}
+ #startSheet [data-v=fixed]::before{--glyph:url(art/ui/icon-chest.webp)!important}
+ #startSheet #startSheetTitle{white-space:nowrap!important;overflow:visible!important}
+ #startSheet #stageOrder{font-size:clamp(11px,2.55dvh,17px)!important;white-space:nowrap!important}
+ #heroPanel[data-view=chara] .heroStage::before,#heroPanel[data-view=chara] .heroStage::after{display:none!important}
+ .gearOwner{display:grid;justify-items:center;gap:1.5dvh;font:clamp(11px,3.1dvh,19px) Kitchen,sans-serif;color:#fff1ce;white-space:nowrap}
+ .gearOwner .heroContractArt{display:block;width:min(13vw,22dvh,148px)!important;aspect-ratio:1;height:auto!important}
+ .gearOwner b{font-size:1.2em}
+ .gearOwner small{color:#ffcf8c;font-size:.95em}
+ .gearOwner[data-enabled=true] small{color:#95ffcc}
+ #heroPanel[data-view=chara] .heroEquipGrid button{
+  background:linear-gradient(#285658,#143335)!important;border:1px solid #d9b471!important;border-radius:9px!important;
+  color:#ffedbf!important;text-shadow:0 1px #23140c!important;box-shadow:inset 0 1px #fff4,0 2px 4px #130c0c66!important
+ }
+ #heroPanel[data-view=chara] .heroEquipGrid button[data-filled=false]{border-color:#adc4b4!important;background:#143836aa!important}
+ #heroPanel[data-view=chara] .heroEquipGrid button :is(strong,small){color:inherit!important;text-shadow:inherit!important}
+ #heroPanel[data-view=chara] .heroDetails>button>small:not(.gearComparison){color:#ac381b;display:block}
+}
+@layer actionFrames {
+ #startSheet .stdInfo{font-size:0!important;position:relative!important}
+ #startSheet .stdInfo:after{content:'?'!important;display:grid!important;position:absolute!important;inset:0!important;place-items:center;color:#fff!important;font:18px Kitchen!important;background:none!important}
+ #startSheet .stdSeg{width:clamp(235px,49dvh,360px)!important;max-width:55vw!important;display:grid!important;grid-template-columns:1fr 1fr}
+ #startSheet .stdSeg button{width:100%!important}
+ #startSheet .stdSeg button[aria-checked=true]{background:linear-gradient(#328570,#0b493d)!important;color:white!important;text-shadow:0 1px #18281d!important}
+ .passBook[open]{width:min(96vw,1200px)!important;box-sizing:border-box!important;padding:clamp(6px,2dvh,15px)!important;max-height:94dvh!important;display:flex!important;flex-direction:column;gap:1.2dvh;background:radial-gradient(ellipse at top,#32314d,#141529 72%)!important;border:2px solid #dcaf64!important;border-radius:15px!important;box-shadow:inset 0 0 0 3px #503443,0 8px 24px #10091699}
+ .passBook :is(header,.passNote){display:flex!important;gap:1vw!important;align-items:center!important;flex-wrap:nowrap!important;flex:none;margin:0!important;padding:0!important;font:clamp(11px,3.1dvh,18px) Kitchen!important;white-space:nowrap}
+ .passBook .passNote progress{width:14vw;min-width:24px;flex-shrink:1}
+ .passBook .passNote .passUnlock,.passBook header button:last-child{margin-left:auto!important}
+ .passBook button:not([data-glyph=exit]){
+   background:linear-gradient(#474467,#282643)!important;color:#fff6de!important;text-shadow:0 1px 2px #170d1f!important;
+   border:1px solid #83779a!important;border-radius:9px!important;box-shadow:inset 0 2px #ffffff24,0 2px #110f21!important;
+   font:clamp(12px,3.2dvh,20px) Kitchen!important;padding:0!important;position:relative!important;
+   height:clamp(36px,8dvh,56px)!important;min-height:0!important;white-space:nowrap;display:grid!important;place-items:center!important
+ }
+ .passBook header button[aria-pressed],.passBook .passAll,.passBook .passUnlock{width:clamp(122px,20vw,212px)!important;flex-shrink:0}
+ .passBook button[data-glyph]:not([data-glyph=exit])::before{position:absolute!important;left:5%!important;top:50%!important;translate:0 -50%!important;--sz:clamp(16px,4dvh,28px)}
+ .passBook button:is([aria-pressed=true],.paidClaim:enabled,.passUnlock:enabled){background:linear-gradient(#fff0b5,#f7bf55 50%,#d78c2b)!important;color:#452211!important;border-color:#ffda81!important;text-shadow:0 1px #fff4!important;filter:none!important}
+ .passBook :is(.claimPass,.passAll):enabled{background:linear-gradient(#54bba2,#167365 52%,#095143)!important;border-color:#8de3b9!important}
+ .passBook button:disabled{opacity:1!important;filter:none!important;color:#dedbed!important;background:#25253e!important;border-color:#585976!important}
+ .passBook button[data-done]{color:#97ead0!important}
+ .passBook .passLegend,.passBook .passStep{display:grid!important;grid-template-columns:10% 25% 20% 25% 20%!important;align-items:center;text-align:center;box-sizing:border-box;font:clamp(12px,3dvh,19px) Kitchen!important}
+ .passLegend b{padding:1.3dvh 0;border-radius:6px;color:#fff1d0}
+ .passLegend b:nth-child(2){grid-column:2/4;background:linear-gradient(90deg,#174040,#236864,#174040);color:#c2ffea}
+ .passLegend b:last-child{grid-column:4/6;background:linear-gradient(90deg,#54304b,#84415a,#54304b);color:#ffe2a0}
+ .passBook .rewardTracks{min-height:0;gap:1dvh!important;margin:0!important;overflow-x:hidden!important}
+ .passBook .passStep{padding:4px!important;height:auto!important;min-height:clamp(48px,11dvh,75px)!important;border:1px solid #504962!important;border-radius:10px!important;background:linear-gradient(90deg,#383452 10%,#213c46 10% 55%,#422c42 55%)!important}
+ .passBook .passStep[data-status=ready]{border-color:#ffce70!important;box-shadow:inset 0 0 10px #ffbd391c}
+ .passBook .passStep button{width:96%!important;min-width:0!important;font-size:clamp(11px,2.9dvh,18px)!important}
+ .passBook .passTile{font:inherit!important;border:none!important;box-shadow:none!important;background:none!important;color:#fff0ce!important}
+ .passBook .passTile img{width:clamp(23px,6dvh,44px)!important;height:clamp(23px,6dvh,44px)!important;object-fit:contain}
+ @media(max-width:700px){
+  .passBook .passNote progress{width:46px}
+  .passBook .passNote .passUnlock{width:114px!important;font-size:11px!important}
+  .passBook button.passAll:before{display:none!important}
+ }
+}
+@layer actionFrames {
+ .passBook .passUnlock:not([data-glyph=exit]){width:clamp(140px,27vw,238px)!important;font-size:clamp(11px,2.8dvh,18px)!important}
+ .passBook .passNote progress{max-width:11vw}
+ .passBook button.passAll:not([data-glyph=exit]){width:clamp(138px,24vw,230px)!important}
+ #heroPanel[data-view=chara] .heroEquipGrid button{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;padding:1px!important
+ }
+ #heroPanel[data-view=chara] .heroEquipGrid button .wardrobeIcon{
+  display:block!important;width:clamp(21px,7.5dvh,48px)!important;height:clamp(21px,7.5dvh,48px)!important;flex:none!important;background-size:contain!important
+ }
+ #heroPanel[data-view=chara] .heroEquipGrid button :is(strong,small){width:100%!important;white-space:nowrap!important;font-size:clamp(10px,2.75dvh,16px)!important;line-height:1.15!important}
+ #heroPanel[data-view=chara] .heroEquipGrid button small{font-size:clamp(9px,2.45dvh,15px)!important}
+ #heroPanel[data-view=chara] .heroDetails>button[data-glyph=formation]{position:relative!important}
+ #heroPanel[data-view=chara] .heroDetails>button[data-glyph=formation]::before{position:absolute!important;left:5%!important;top:5px!important}
+}
+@layer actionFrames {
+ #welcome{position:fixed!important;inset:auto 2vw 3dvh auto!important;transform:none!important;translate:none!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:0!important;margin:0!important;width:46vw!important;max-width:46vw!important}
+ #welcome :is(#guest,#chefAccount){font-size:min(3.5dvh,1.68vw)!important;width:100%!important}
+ #welcome :is(#guest,#chefAccount)::before{width:2.75vw!important;height:2.75vw!important;left:8%!important}
+ #startSheet{width:min(90vw,clamp(480px,114dvh,780px))!important;max-width:94vw!important}
+ dialog.adIdle[open]{width:min(86vw,760px)!important;max-width:90vw!important}
+ dialog.adIdle[open]>div button::before{--sz:clamp(20px,4.5dvh,32px)!important}
+ #heroPanel[data-view=chara] .heroDetails>button[data-glyph=formation]::before{--sz:clamp(14px,3.25dvh,22px);top:3px!important}
+ #heroPanel[data-view=chara] .gearOwner b{font-size:1.08em;white-space:nowrap!important}
+}
+@layer actionFrames {
+ #homeScreen:has(#welcome:not([hidden])) h1{position:fixed!important;inset:35dvh 2vw auto auto!important;margin:0!important;width:46vw!important;height:43dvh!important;transform:none!important}
+ #homeScreen:has(#welcome:not([hidden])) h1 img{width:100%!important;height:100%!important;object-fit:contain!important}
+ #welcome #chefAccount{font-size:min(3.4dvh,1.57vw)!important}
+ #adIdleDouble::before{left:8%!important}
+ #startSheet #stageOrder{max-width:48%!important}
+}
+@layer actionFrames {
+ /* The icon renderer already supplies one close mark. */
+ .stdDaily .stdX[data-glyph=exit]{background:none!important;border-image:none!important;box-shadow:none!important;border:none!important}
+ .msTabs button[aria-pressed=true]{color:#40210c!important;text-shadow:0 1px #ffeda1!important;filter:none!important}
+ :is(.msTabs button,.msAll,.attClaim,.batchOK)[data-glyph]{
+  position:relative!important;text-align:center!important;justify-content:center!important;padding-inline:0!important
+ }
+ :is(.msTabs button,.msAll,.attClaim,.batchOK)[data-glyph]::before{
+  position:absolute!important;inset:50% auto auto 7%!important;translate:0 -50%!important;transform:none!important;--sz:clamp(18px,5dvh,30px)
+ }
+ .batchConfirm footer button:first-child[data-glyph=exit]{font:clamp(14px,3.4dvh,20px) Kitchen!important;color:#fff!important;text-shadow:none!important}
+ .batchConfirm footer button:first-child[data-glyph=exit]::before{display:none!important}
+}
+@layer actionFrames {
+ #playMenu .lobTools :is(#homeSettings,#backWelcome,#lobbyInstall):not([hidden]){
+   display:flex!important;flex-flow:column nowrap!important;align-items:center!important;justify-content:center!important;gap:clamp(2px,.55dvh,4px)!important;
+   height:clamp(44px,14dvh,96px)!important;width:clamp(44px,12dvh,88px)!important;font:clamp(10px,3dvh,18px)/1.1 Kitchen!important
+ }
+ #playMenu .lobTools :is(#homeSettings,#backWelcome,#lobbyInstall)::before{
+   position:static!important;inset:auto!important;width:clamp(27px,8.6dvh,62px)!important;height:clamp(27px,8.6dvh,62px)!important;flex:none!important;margin:0!important
+ }
+ #playMenu .lobTools :is(#homeSettings,#backWelcome,#lobbyInstall)>:is(strong,.lobTileName){font:inherit!important;line-height:1.1!important;margin:0!important;height:auto!important}
+ #playMenu .lobSide button:not([hidden]) .lobTileName{min-width:0!important;width:100%!important}
+ #playMenu .lobMain{right:3vw!important;width:40vw!important;bottom:24dvh!important}
+ #playMenu .passAwards{flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;top:18dvh!important;right:3.6vw!important;width:auto!important;gap:3.4dvh!important}
+ #playMenu .passAwards button.passAward{width:clamp(50px,16dvh,108px)!important;height:clamp(45px,15dvh,102px)!important}
+ #playMenu .lobMain .sysPowPill{position:fixed!important;right:26vw!important;top:21dvh!important;left:auto!important;bottom:auto!important}
+ #store .stdTabs button[data-section][aria-pressed=false],.sysHub :is(.sysTab.on,.sysSeg button.on,.nyOpen){
+   color:#fff9e7!important;text-shadow:0 1px 2px #120d18!important;filter:none!important
+ }
+ #store .stdTabs button[data-section][aria-pressed=true],#settingsSheet .setNav button[aria-pressed=true]{
+   color:#412215!important;text-shadow:0 1px #ffefa1!important;filter:none!important
+ }
+ #store .stdCard button.stdPrice{
+   border:1px solid #a46a26!important;border-radius:10px!important;background:linear-gradient(#fff3bd,#f2b847)!important;
+   color:#3b2318!important;box-shadow:inset 0 1px white,0 2px #a26827!important;text-shadow:none!important
+ }
+ #store .stdCard button.stdPrice:disabled{background:#e2d9c8!important;box-shadow:none!important;border-color:#b6a580!important}
+ #dialog.battleSettingsMenu .options>button:not(.settingDone){
+   border:1px solid #cdab76!important;border-radius:8px!important;background:linear-gradient(#fffdf2,#f4e2bf)!important;box-shadow:inset 0 1px #fff,0 1px #ac8453!important
+ }
+ #dialog.battleSettingsMenu .options>button.settingDone{position:relative!important}
+ #dialog.battleSettingsMenu .options>button.settingDone::before{position:absolute!important;left:10%!important;top:50%!important;translate:0 -50%!important}
+}
+@layer actionFrames {
+ #watchTrailer{font:clamp(11px,3dvh,17px) Kitchen!important;background:linear-gradient(#ab4832,#7a241c)!important;color:ivory!important;border:2px solid #f3c56a!important;border-radius:24px!important;min-height:38px!important;padding:0 10px!important;white-space:nowrap}
+ #watchTrailer::before{content:''!important;background:url(art/ui3/gl_play.webp) center/contain no-repeat!important;width:1.3em!important;height:1.3em!important;display:inline-block!important}
+ #trailerStage{background:#100a11!important;padding:0!important;max-width:96vw!important;max-height:94dvh!important;border:2px solid #ce9f59!important;border-radius:14px}
+ #trailerStage::backdrop{background:#080412ee}
+ #trailerStage video{display:block;width:min(94vw,162dvh);aspect-ratio:16/9}
+ #trailerStage button{position:absolute;top:6px;right:6px;width:44px;height:44px}
+ #trailerStage a{position:absolute;inset:40% 30% auto;text-align:center;color:#fff}
+ #worldSheet[open] #realmJournal{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;align-self:stretch;margin:0 5px 5px}
+ #realmJournal #worldStory{margin:0!important;flex:1;line-height:1.35!important}
+ #realmJournal #worldStoryReplay{position:relative!important;min-height:44px!important;width:100%!important;background:linear-gradient(#348677,#11453f)!important;border:2px solid #c59951!important;border-radius:12px!important;box-shadow:inset 0 2px #fff4,0 2px #54321d!important;color:#fff7cd!important;text-shadow:0 1px #331d16!important}
+ #realmJournal #worldStoryReplay::before{position:absolute!important;left:6%!important;top:50%!important;translate:0 -50%!important}
+ #worldSheet label:has(#worldWear){margin:3px auto 7px!important;grid-column:1/-1!important}
+ #worldSheet #worldSaveNote:empty{display:none!important}
+ #worldSheet #realmDetail{margin-bottom:6px!important;align-self:stretch!important}
+ #worldSheet #worldModes button[aria-pressed=true]{color:#442316!important;text-shadow:none!important;filter:none!important}
+ @media(min-width:740px){#worldSheet[open] #realmJournal{grid-area:6/2!important}}
+ @media(min-width:1000px){
+  #store .stdTabs button[data-section]{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important;padding:1px!important;font-size:clamp(12px,2.3dvh,16px)!important;line-height:1!important;min-width:0!important}
+  #store .stdTabs button[data-section] img{width:clamp(24px,5dvh,40px)!important;height:clamp(24px,5dvh,40px)!important}
+ }
+ /* Grade just the background, never the road actors or damage labels. */
+ #realmMap .realmCard[data-locked=true] img{opacity:.75}
+}
+@layer actionFrames {
+ #realmJournal #worldStoryReplay{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;text-align:center!important;font:clamp(13px,3dvh,19px) Kitchen!important}
+ #realmJournal #worldStoryReplay::before{--sz:clamp(20px,4.4dvh,30px)}
+ @media(max-width:739px){
+  #worldSheet[open] #worldModes{grid-column:1/-1!important;display:grid!important;grid-template-columns:1fr 1fr!important;width:100%!important;gap:5px!important}
+  #worldSheet[open] #worldModes button{width:100%!important}
+  #worldSheet[open] :is(#realmDetail,#realmJournal){grid-column:1/-1!important}
+ }
+}
+@layer actionFrames {
+ .lobProfileSheet .lobProfileBtns{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #heroPanel[data-view] > header > h2{position:absolute!important;left:50%!important;transform:translateX(-50%)!important;padding:0!important;font:clamp(16px,4dvh,24px) Kitchen!important;pointer-events:none}
+ #heroPanel[data-view] > header > h2::after,#heroPanel[data-view] > header > h2::before{content:none!important}
+ #heroPanel[data-view] > header{justify-content:space-between!important}
+ #heroPanel #heroGrowthSwitch{display:flex!important;align-items:center!important;justify-content:center!important;width:clamp(98px,18vw,158px)!important;background:linear-gradient(#fff7cd,#e2ad53)!important;border:2px solid #805020!important;box-shadow:inset 0 2px #fff9,0 2px #5e361e!important;color:#47240d!important;text-shadow:0 1px #fff7!important;font:clamp(13px,3dvh,19px) Kitchen!important;padding:0!important}
+ #heroGrowthSwitch::before{content:none!important}
+}
+@layer actionFrames {
+ #sysHub .sysBody:has(.sysStageSheet){padding:clamp(5px,1.4dvh,12px)!important}
+ #sysHub .sysStageSheet{display:grid!important;grid-template-columns:minmax(0,36fr) minmax(0,64fr);grid-template-rows:repeat(5,auto) auto;align-items:center;align-content:center;column-gap:2%;row-gap:clamp(2px,.8dvh,8px);min-height:100%;max-width:900px;margin:auto!important}
+ #sysHub .sysStageSheet .sysMatchPlan{grid-area:1/1/6/2;align-self:stretch;display:flex;flex-direction:column;flex-wrap:nowrap;gap:clamp(2px,.8dvh,6px);padding:4px;margin:0}
+ #sysHub .sysMatchPlan .sysMapPreview{width:min(100%,38dvh);max-height:29dvh;object-fit:cover}
+ #sysHub .sysMatchPlan strong{font-size:clamp(14px,3.8dvh,22px)!important}
+ #sysHub .sysStageSheet>:is(h3,p,ol){margin:0!important;font:clamp(12px,3.15dvh,18px)/1.25 Kitchen!important;text-align:left!important;word-break:keep-all}
+ #sysHub .sysStageSheet>h3{font:clamp(16px,4.3dvh,26px) Kitchen!important;color:#125046!important}
+ #sysHub .sysStageSheet .sysBig b{font-size:1.24em!important}
+ #sysHub .sysStageSheet .sysGoals{list-style:none!important;padding:4px 7px!important;background:#fffaf0;border:1px solid #c49b60;border-radius:10px}
+ #sysHub .sysStageSheet .sysGoals li::before{content:"★";color:#ae6707;margin-right:6px}
+ #sysHub .sysStageSheet .sysRow{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1.28fr 1.6fr;gap:6px;margin:0!important}
+ #sysHub .sysStageSheet .sysBtn{--face:url(art/ui3/btn_teal.webp);display:flex!important;position:relative!important;align-items:center!important;justify-content:center!important;padding:0!important;min-width:0!important;width:100%!important;height:clamp(44px,11dvh,76px)!important;background:transparent var(--face) center/100% 100% no-repeat!important;font:clamp(15px,4dvh,24px) Kitchen!important;color:#fff7db!important;text-shadow:0 2px #46211b!important;border:none!important;box-shadow:none!important}
+ #sysHub .sysStageSheet .sysBtn::before{position:absolute!important;left:9%!important;top:50%!important;translate:0 -50%!important;--sz:clamp(18px,5dvh,36px)}
+ #sysHub .sysStageSheet [data-sys=recommend]{--face:url(art/ui3/btn_green.webp)}
+ #sysHub .sysStageSheet [data-sys=go]{--face:url(art/ui3/btn_battle.webp)}
+ @media(max-height:380px){#sysHub .sysMatchPlan .sysMapPreview{max-height:22dvh}}
+}
+@layer actionFrames {
+ @media(orientation:landscape) and (max-width:700px){
+  #heroPanel .heroPortrait>.heroPaging{padding:0!important}
+  #heroPanel .heroPortrait>.stdGrade>.stdGradeStars::before{content:none!important}
+ }
+}
+
+@layer actionFrames {
+ #playMenu .lobWallet .lobCoin i{
+  min-width:0!important;min-height:0!important;
+  &::after{display:none!important;content:none!important}
+  display:block!important;width:clamp(19px,5dvh,27px)!important;height:clamp(19px,5dvh,27px)!important;
+  font-size:0!important;line-height:0!important;color:transparent!important;flex:none!important;
+  background:url(art/kitchen/plus.webp) center/contain no-repeat!important
+ }
+ #playMenu .passAwards .passAward .passRibbon{
+  bottom:2px!important;box-sizing:border-box!important;align-content:center!important;line-height:1!important
+ }
+ #sysHub .sysHead :is(.p16Story,.sysTutAgain)[data-glyph]{
+  height:clamp(36px,10dvh,42px)!important;min-height:36px!important;position:relative!important;
+  --lead:clamp(16px,4.4dvh,24px);padding-inline:calc(var(--lead) + 5px)!important;white-space:nowrap!important
+ }
+ #sysHub .sysHead :is(.p16Story,.sysTutAgain)[data-glyph]::before{
+  position:absolute!important;left:3px!important;top:50%!important;translate:0 -50%!important;
+  width:var(--lead)!important;height:var(--lead)!important;margin:0!important
+ }
+ @media(max-width:700px){
+  #sysHub .sysHead{gap:4px!important}
+  #sysHub .sysHead :is(.p16Story,.sysTutAgain)[data-glyph]{font-size:12px!important}
+ }
+}

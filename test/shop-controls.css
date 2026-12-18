@@ -1,0 +1,47 @@
+/* Keep the controls clear of the themed store header. */
+#store #shopFilters{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) auto;
+ align-items:stretch;gap:6px;margin:7px 0;
+}
+#store #shopFilters :is(input,select,button),#store #shelf .shopItemTools button{
+ box-sizing:border-box;width:100%;min-width:0;min-height:40px;
+ border:1px solid var(--rest-brass,#bca57e);border-radius:9px;
+ background:#fffdf7;color:var(--rest-wood,#49372d);padding:4px 8px;
+ font:15px/1.2 Kitchen,sans-serif;cursor:pointer;
+}
+#store #shopSearch{cursor:text;font-size:16px}
+#store #shopWishes{min-width:62px}
+#store #shopFilters button[aria-pressed=true],#store #shelf .shopItemTools button[aria-pressed=true]{
+ color:white;background:var(--rest-wine,#793d46)
+}
+#store .shopItemTools{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+ grid-column:1/-1;width:100%;
+}
+#store #shelf .shopItemTools button{grid-column:auto}
+#store #shelf .shopGuide{grid-template-columns:1fr;padding:10px;gap:7px}
+#store .shopEmpty{grid-column:1/-1}
+#store #shelf article{min-width:0;overflow-wrap:anywhere}
+#store #shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+#shopDetail{
+ box-sizing:border-box;width:min(90vw,440px);max-height:90dvh;overscroll-behavior:contain;
+ padding:18px;border:2px solid var(--rest-brass,#bca57e);border-radius:16px;
+ color:var(--rest-wood,#49372d);background:var(--rest-cream,#f3e8d5);
+ font:16px/1.4 Kitchen,sans-serif;text-align:center;word-break:keep-all;
+}
+#shopDetail::backdrop{background:#251d17a8}
+#shopDetail h2{font:22px Kitchen,sans-serif;margin:0 0 8px}
+#shopDetail p{margin:8px 0}
+#shopDetail small{display:block;font-size:14px}
+#shopDetail button{
+ width:100%;min-height:44px;border-radius:10px;margin-top:8px;
+ color:#fff;background:var(--rest-green,#314b40);font:16px Kitchen,sans-serif;
+}
+#shopDetail button+button{color:var(--rest-wood,#49372d);background:#fffdf7}
+#store :is(button,input,select):focus-visible,#shopDetail button:focus-visible{
+ outline:3px solid var(--rest-wine,#793d46);outline-offset:1px
+}
+@media(max-width:460px){
+ #store #shopFilters{grid-template-columns:minmax(0,1fr) auto}
+ #store #shopSearch,#store #shelf article{grid-column:1/-1}
+}

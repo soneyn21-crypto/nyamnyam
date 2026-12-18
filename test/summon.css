@@ -1,0 +1,100 @@
+.summonScene {
+ --light:#ffbf57;--tone:#c03009;--dark:#270715;--wing:url(art/fx/sl-rise-fire.webp);
+ position:fixed;inset:0;z-index:2147483646;overflow:hidden;touch-action:none;
+ font-family:Kitchen,sans-serif;text-align:center;color:white;user-select:none;cursor:pointer;
+}
+.summonScene.gold {--light:#ffeb90;--tone:#c3810a;--dark:#331121;--wing:url(art/fx/sl-arc-bolt.webp)}
+.summonScene.star {--light:#9efbff;--tone:#325be7;--dark:#210c45;--wing:url(art/fx/sl-crescent-ice.webp)}
+.summonScene.void {--light:#ff9ff9;--tone:#9228cc;--dark:#1d0637;--wing:url(art/fx/sl-shadow-purple.webp)}
+.summonScene.jade {--light:#baffc0;--tone:#008b87;--dark:#03192c;--wing:url(art/fx/sl-whirl-green.webp)}
+.scWorld,.scBeam,.scSky,.scBolt {position:absolute;inset:0;width:100%;height:100%}
+.scWorld {
+ background:radial-gradient(ellipse at 50% 44%,var(--light),var(--tone) 16%,var(--dark) 50%,#04030c 86%);
+}
+.scWorld::before {
+ content:"";position:absolute;inset:0;background:var(--tone);
+ mask:url(art/fx/kn/smoke-08.webp) center/64% 120% repeat-x;opacity:.46;
+}
+.scHalo,.scFloor,.scWings,.scHero {
+ position:absolute;left:50%;top:42%;translate:-50% -50%;width:80dvh;aspect-ratio:1;
+}
+.scHalo canvas {width:100%;opacity:.88}
+.scSky {height:122%}
+.scWings {width:165dvh;height:96dvh;opacity:.48}
+.scWings::before,.scWings::after {
+ content:"";position:absolute;inset:0 48% 0 0;background:var(--wing) center/contain no-repeat;
+}
+.scWings::after {inset:0 0 0 48%;scale:-1 1}
+.scBeam {
+ background:linear-gradient(90deg,transparent 30%,var(--tone) 42%,var(--light) 47%,#fff 49% 51%,var(--light) 53%,var(--tone) 58%,transparent 70%);
+ opacity:.8;
+}
+.scFloor {top:61%;width:88dvh;background:url(art/fx/sl-smash-gold.webp) center/contain no-repeat;opacity:.65}
+.scHero {width:min(53dvh,65vw);display:grid;place-items:center;filter:drop-shadow(0 3px 3px #100518aa) drop-shadow(0 0 6px var(--light))}
+.scHero>.piece {display:block;width:100%!important;height:100%!important;position:absolute;inset:0;margin:0}
+.scHero>.piece,.stdCine .cineArt>.evoActor {z-index:1;transform-origin:50% 50%}
+.stdCine .cineArt>.evoActor {position:absolute;inset:0}
+.tipTrail {position:absolute;inset:0;z-index:0;pointer-events:none}
+.tipMask {position:absolute;inset:-50%;padding:25%;box-sizing:border-box;mask-origin:border-box,content-box;mask-clip:border-box,content-box;mask-size:100% 100%,100% 300%;mask-repeat:no-repeat;mask-composite:exclude}
+@supports (mask-composite:exclude){.tipTrail {z-index:2}}
+.tipTrail svg {position:absolute;inset:25%;display:block;width:50%;height:50%;overflow:visible;filter:drop-shadow(0 0 2px var(--light,#ffdc77))}
+.scTitle {
+ position:absolute;inset:65% 0 auto;line-height:1.1;padding:1.5dvh 0 4dvh;
+ background:linear-gradient(90deg,transparent,#080313c9 38% 62%,transparent);
+ text-shadow:0 .5dvh .5dvh #09031d;
+}
+.scTitle small {display:block;color:var(--light);font-size:3.7dvh;letter-spacing:.15em;white-space:pre}
+.scTitle small::before,.scTitle small::after {
+ content:"";display:inline-block;width:17dvh;height:2px;vertical-align:middle;margin:0 2dvh;
+ background:linear-gradient(90deg,transparent,var(--light));
+}
+.scTitle small::after {scale:-1 1}
+.scTitle strong {display:block;font-size:min(10dvh,10vw);font-weight:400;margin:.8dvh 0 1.4dvh;color:#fffbeb}
+.scTitle span {display:block;font-size:min(5dvh,5vw);white-space:nowrap;color:var(--light)}
+.scSkip {position:absolute;bottom:2.8dvh;right:2.5vw;color:#fff9;font-size:clamp(11px,2.8dvh,18px)}
+
+/* The third omelet form has a luminous rim in the original atlas.
+   Feather just the rim, keeping its face, wing tips and feet opaque. */
+.summonScene .scHero:has(>[data-evo-species="omelet"][data-evo-form="2"]){
+ filter:drop-shadow(0 5px 8px #2a0c06aa);
+}
+.summonScene .scHero:has(>[data-evo-species="omelet"][data-evo-form="2"])::before{
+ content:"";position:absolute;inset:-22%;border-radius:50%;
+ background:radial-gradient(ellipse,#fff6b7 22%,#ffc35599 40%,#ff981e33 55%,transparent 70%);
+}
+.summonScene .scHero>[data-evo-species="omelet"][data-evo-form="2"]{
+ mask-image:radial-gradient(ellipse 44% 48% at 50% 53%,black 58%,#0009 82%,transparent),
+  radial-gradient(ellipse 25% 38% at 21% 25%,black 66%,transparent),
+  radial-gradient(ellipse 25% 38% at 79% 25%,black 66%,transparent),
+  radial-gradient(ellipse 11% 20% at 37% 82%,black 60%,transparent),
+  radial-gradient(ellipse 10% 20% at 62% 78%,black 60%,transparent);
+}
+.scRegal .scArms{position:absolute;left:50%;top:40%;width:min(96vw,150dvh);translate:-50% -50%;opacity:.78}
+.scArms svg{display:block;width:100%;overflow:visible}
+.scRegal .scWings{display:none}
+.scRegal .scHero{width:min(59dvh,64vw);top:39%;filter:drop-shadow(0 1dvh .7dvh #130719ab)}
+.scRegal .scFloor{opacity:.35}
+html body .scRegal .scTitle{inset:67% 0 auto;padding:1.2dvh 0 2dvh;background:linear-gradient(90deg,transparent,#120f22ed 32% 68%,transparent);border-image:linear-gradient(90deg,transparent 8%,#dc9442,#fff6bc,#dc9442,transparent 92%) 1}
+html body .scRegal .scTitle strong{font-size:min(8.5dvh,8vw);line-height:1.15;text-shadow:0 .5dvh #682c15,0 1dvh 1dvh #140410}
+html body .scRegal .scTitle span{color:#ffe5ae;font-size:min(4dvh,4vw);letter-spacing:.09em}
+html body .scRegal .scSkip{top:4dvh;right:3vw;bottom:auto;padding:.4em .95em!important}
+.scRegal :is(.scFissure,.scCleave){position:absolute;left:50%;width:min(42vw,74dvh);transform-origin:left bottom;background:linear-gradient(120deg,var(--light),#fffde5 54%,var(--light))}
+.scRegal .scFissure{bottom:36%;height:26%;clip-path:polygon(0 100%,32% 79%,26% 44%,41% 78%,60% 0,52% 79%,90% 44%,69% 87%,100% 98%)}
+.scRegal .scCleave{bottom:35%;height:60%;border-radius:0 100% 0 100%;mask:radial-gradient(ellipse at 100% 0,transparent 66%,black 67%)}
+.scOcean .scWorld{background:#08111c url(art/v53/sea100.webp) center/cover no-repeat}
+.scOcean .scWorld::before,.scOcean .scWorld> :not(.scBrine){display:none}
+.scOcean .scBrine{position:absolute;left:67%;top:90%;width:1.2dvh;height:3.6dvh;border-radius:100% 0 80% 20%;background:linear-gradient(#fff8d6,#ff982c,#b00807)}
+.scRegal.scOcean .scHero{left:67.7%;top:51%;width:min(96dvh,57vw)}
+html body .scRegal.scOcean .scTitle{inset:25% auto auto 2%;width:39%;background:radial-gradient(ellipse,#081325cd,transparent 73%);border:0;padding:2dvh 0}
+html body .scRegal.scOcean .scTitle strong{font-size:min(8dvh,4.7vw);color:#fff4d4;margin:1.4dvh auto;white-space:nowrap}
+html body .scRegal.scOcean .scTitle span{letter-spacing:.35em;color:#ffc67b}
+.scBellow{position:absolute;right:-2%;bottom:-13%;width:max(120dvh,66vw);aspect-ratio:1;background:url(art/v53/100-cry.webp) no-repeat 0 0/400% 100%;pointer-events:none;}
+.scThroat{position:absolute;left:32%;top:52%;width:0;height:0}
+.scThroat i{position:absolute;translate:-50% -50%;pointer-events:none}
+.scFurnace{width:50dvh;height:33dvh;background:radial-gradient(ellipse,#fff 2%,#fff9b8 7%,#ffb314ab 19%,#ff2c0077 34%,transparent 68%)}
+.scPressure{width:37dvh;height:110dvh;border-radius:50%;border-left:2dvh solid #fffedc;box-shadow:-1.5dvh 0 1.5dvh #ff4000,inset 2dvh 0 2dvh #ffac1a;mask-image:linear-gradient(90deg,black,transparent 68%)}
+.scCinder{width:15dvh;height:.7dvh;background:linear-gradient(90deg,#fffcbe,#f85407,transparent);clip-path:polygon(0 50%,12% 0,100% 50%,12% 100%)}
+.scOcean .scSkip{z-index:4}
+.sovereign .royalName{position:absolute;left:2%;width:38%;top:48%;translate:0 -50%;text-align:center;line-height:1.2;opacity:0;color:#fffbdf;text-shadow:0 2px 1px #180805,0 2px 9px #090613;background:radial-gradient(ellipse,#100819bb,transparent 72%);padding:10dvh 0}
+.royalName small,.royalName span{display:block;color:#ffe29d;font-size:min(4dvh,2.5vw);letter-spacing:.14em}
+.royalName strong{display:block;font-size:min(9dvh,5.8vw);padding:1.9dvh 0;margin:1.8dvh auto;border-block:1px solid;border-image:linear-gradient(90deg,transparent,#fac065,#fff7df,#fac065,transparent) 1}

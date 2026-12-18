@@ -1,0 +1,9 @@
+@font-face{font-family:Kitchen;src:url(cookierun.woff2) format("woff2")}
+@font-face{font-family:Jua;src:url(cookierun.woff2) format("woff2")}
+body,button,.b,.mb,.panel,.top,.logo,.sm,h2{font-family:Kitchen,sans-serif!important}
+#sa,#h_inst,#h_who{display:none!important}
+#home .top{background:#24453f;color:#fff4d3;border:2px solid #e6bd74;border-radius:16px;padding:5px}
+#ov .pn,.mb,.row{background:#fff5df;color:#492d1b;border-radius:15px;border-color:#bb8653}
+.b{border:2px solid #85532e!important;border-radius:14px!important;box-shadow:0 3px #734630!important}
+.b.yel{background:linear-gradient(#fff5b1,#ffbd38)!important;color:#462913!important}
+.b.mint{background:linear-gradient(#44877b,#254b44)!important;color:#fff5df!important}

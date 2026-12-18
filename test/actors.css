@@ -1,0 +1,199 @@
+#dialog .summonPreview{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center}
+#dialog .summonPreview .piece{width:clamp(46px,17dvh,100px);height:clamp(46px,17dvh,100px)}
+#dialog .summonPreview small{display:block;margin-top:2px}
+#dialog .inspectActor{text-align:center}
+#dialog .inspectActor .piece{width:clamp(60px,26dvh,140px);height:clamp(60px,26dvh,140px)}
+#field .cell:has(.cookedActor.form3) .rank{background:#145489}
+body .layout .kitchen .recipe .summonGrade{font-weight:700;color:#194d3e}
+body .layout .kitchen .recipe .summonGrade.advanced{color:#154e89}
+@container unit (height < 29px){
+ #field .cell .name{
+  padding:0;
+  font-size:clamp(7px,17.8cqw,10px);
+  letter-spacing:-.015em;
+ }
+}
+
+#strategyTip{font:clamp(11px,2.2dvh,14px)/1.2 Kitchen,sans-serif;color:#62441c;background:#fff0c7;border-radius:5px;padding:3px 6px;white-space:normal;word-break:keep-all}#strategyTip[hidden]{display:none}
+
+body #field #grid{inset:18% 16%!important;gap:0!important;z-index:1}
+#unitRangeLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+#unitRangeLayer[hidden],#rareArrival[hidden]{display:none!important}
+
+#field #grid .cell .food{overflow:visible}
+#field #grid .cell .food .piece{scale:1.06}
+#field #grid .cell:is([data-arrival-tier="rare"],[data-arrival-tier="guardian"],[data-arrival-tier="gold"],[data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food .piece{scale:1.10}
+#field #grid .cell[data-arrival-tier="rare"] .food{filter:drop-shadow(0 0 2px #e2b04b)}
+#field #grid .cell:is([data-arrival-tier="guardian"],[data-arrival-tier="gold"]) .food{filter:drop-shadow(0 0 3px #ffd464) drop-shadow(0 0 1px #fff)}
+#field #grid .cell:is([data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food{filter:drop-shadow(-1px 0 2px #efb5ff) drop-shadow(1px 0 2px #66e4eb) drop-shadow(0 1px 2px #ffe0a4)}
+#rareArrival{position:absolute;z-index:8;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78%,260px);max-height:86%;display:grid;justify-items:center;gap:2px;padding:5px 8px;border:2px solid #f3d17e;background:linear-gradient(160deg,#163e32ed,#4f3324ed);border-radius:12px;color:#fff1ca;text-shadow:0 1px 2px #24120b;box-shadow:0 4px 12px #0006}
+#rareArrival strong{font:clamp(13px,4dvh,24px)/1.1 Kitchen,sans-serif;text-align:center}
+#rareArrival span{font:clamp(10px,2.8dvh,17px)/1.1 Kitchen,sans-serif;text-align:center}
+.rareArrivalArt .piece{width:clamp(25px,14dvh,85px);height:clamp(25px,14dvh,85px)}
+#rareArrival:is([data-kind="hidden"],[data-kind="prismatic"]){border-color:#e5beff;box-shadow:-4px 0 12px #d8a3ff88,4px 0 12px #8de5e488}
+@media(prefers-reduced-motion:no-preference){#rareArrival:not([hidden]){animation:rareDropR06 220ms ease-out both}@keyframes rareDropR06{from{opacity:0;scale:.9}to{opacity:1;scale:1}}}
+
+
+#collectionLab{width:min(700px,94vw);max-height:90dvh;overflow:auto;background:#fff5db;border:2px solid #caa263;border-radius:14px;color:#3c2818;padding:12px;font:16px Kitchen,sans-serif}#collectionLab .labNav,#collectionLab .labGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}#collectionLab button{min-height:44px;margin:3px}#collectionLab section,#collectionLab .labItem{border:1px solid #d4bb8b;border-radius:8px;padding:6px}#collectionLab .labItem{display:flex;justify-content:space-between;align-items:center;gap:6px}#collectionLab details{padding:8px;background:#f0e4ca}#collectionLab h2,#collectionLab h3{margin:4px 0}
+
+#chefBar{display:flex;gap:5px;align-items:center;justify-content:space-between;background:#f9e5b3;padding:3px 7px;border-radius:7px}#chefBar[hidden]{display:none}#chefCast{min-height:36px;background:#176651;color:#fff4dc}.chefImpact{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);color:#ffcb43;text-shadow:0 0 4px #fff;font-size:24px;animation:chefFade .24s forwards}.chefImpact.ice{color:#82e6ff}.chefImpact.storm{color:#f7ed54}@keyframes chefFade{to{opacity:0;transform:translate(-50%,-60%) scale(1.4)}}
+
+.recipeArtTrial{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:none}.recipeArtTrial small{font-size:8px;color:#513e2a;background:#fff6d6;padding:1px 3px;border-radius:3px}#guestSessionNote[data-recipe-lab=true]::after{content:' · 확장 요리 시험 · 전투 저장 없음';color:#ffe59b}
+
+/* The board, its path and the stat chips share one reach palette. */
+:is(.rangeToken,#unitRangeLayer)[data-reach="1"]{--tone:#d14d43;--ink:#fff}
+:is(.rangeToken,#unitRangeLayer)[data-reach="2"]{--tone:#f4c449;--ink:#402609}
+:is(.rangeToken,#unitRangeLayer)[data-reach="3"]{--tone:#367dd4;--ink:#fff}
+#rangeArea{fill:var(--tone);fill-opacity:.15;stroke:var(--tone);stroke-width:2.5;vector-effect:non-scaling-stroke}
+#rangeLines{fill:none;stroke:var(--tone);stroke-opacity:.27;stroke-width:1;vector-effect:non-scaling-stroke}
+svg.rangeToken{
+ display:inline-block;vertical-align:middle;width:1.2em;height:1.2em;
+ border-radius:50%;box-sizing:border-box;padding:1px;background:var(--tone);
+ color:var(--ink);pointer-events:none;box-shadow:0 0 0 1px #372617a8;
+}
+@layer nyamScreen {
+ html body #field #grid .cell>svg.rangeToken,
+ html body #collectionLab .cardTiles .recipeCard>svg.rangeToken{
+  position:absolute!important;z-index:6;inset:auto 0 0 auto!important;
+  width:clamp(12px,31cqh,21px)!important;height:clamp(12px,31cqh,21px)!important;
+ }
+ html body #collectionLab .cardTiles .recipeCard>svg.rangeToken{
+  inset:36% 4px auto auto!important;width:17px!important;height:17px!important;
+ }
+ html body .wrap .layout #field #grid .cell .unitbonus{
+  left:0!important;right:auto!important;top:auto!important;bottom:0!important;
+  font-size:clamp(8px,14cqw,11px)!important;padding-inline:1px!important;
+  transform-origin:bottom left;
+ }
+ @media(max-width:700px){
+  html body .wrap .layout #field #grid .cell .unitbonus{transform:scaleX(.61)!important}
+ }
+}
+
+/* A second blue ring marks the extra vertical reach in the middle row. */
+#grid svg.rangeToken[data-reach="3"][data-vertical="2"]{
+ outline:1px solid #c6ecff;outline-offset:-1px;
+}
+
+/* Idle motion is confined to the board. Badges, drag copies and FX keep their anchors. */
+.idleLife,.idleAim,.idleWeight,.idleBody{position:relative;display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;transform-origin:50% 100%;pointer-events:none}
+.idleShadow,.idleShine,.idleMote{display:none;position:absolute;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+ #grid .idleBody{animation:lifeBreath var(--breath) ease-in-out var(--phase) infinite}
+ #grid:not(.breathOnly) .idleWeight{animation:lifeWeight var(--shift) ease-in-out var(--phase) infinite}
+ #grid:not(.breathOnly) .idleShadow{
+  display:block;left:18%;width:64%;bottom:3%;height:14%;border-radius:50%;
+  background:radial-gradient(ellipse,#381d1480, #442b203c 51%,transparent 72%);
+  animation:lifeGround var(--breath) ease-in-out var(--phase) infinite;
+ }
+ #grid:not(.breathOnly) .idleAim{transform:rotate(var(--watch,0deg));transition:transform .24s ease-out}
+ #grid:not(.breathOnly) .idleAim.look{animation:lifeLook .54s ease-in-out}
+ #grid:not(.breathOnly) .idleAim.brace{animation:lifeBrace .62s ease-in-out}
+ #grid:not(.breathOnly) .idleShine.glint{
+  display:block;z-index:2;width:23%;aspect-ratio:1;translate:-50% -50%;
+  background:radial-gradient(closest-side,#fff 45%,#fff6b7 72%,#ffc144);
+  clip-path:polygon(50% 0,60% 39%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+  animation:lifeGlint .43s ease-out both;
+ }
+ #grid:not(.breathOnly) .idleMote{
+  display:block;bottom:9%;width:clamp(2px,5%,4px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(white 22%,var(--aura) 54%,transparent 74%);
+  animation:lifeRise 3.9s ease-out infinite both;
+ }
+ #grid.unitDragging .idleAim,#grid .idleLife.takingAction .idleAim{transition:none}
+ #grid.unitDragging .idleLife :is(.idleShadow,.idleBody,.idleAim,.idleWeight,.idleShine,.idleMote),
+ #grid .idleLife.takingAction :is(.idleShadow,.idleBody,.idleAim,.idleWeight,.idleShine,.idleMote){animation-play-state:paused}
+}
+@keyframes lifeBreath{0%,100%{transform:rotate(-.35deg)}48%{transform:rotate(.45deg)}}
+@keyframes lifeGround{0%,100%{transform:scale(1.045,1.04)}48%{transform:scale(.955,.94)}}
+@keyframes lifeWeight{0%,100%{transform:rotate(-.65deg)}52%{transform:rotate(.65deg)}}
+@keyframes lifeLook{0%,100%{transform:rotate(var(--watch,0deg))}28%,40%{transform:rotate(calc(var(--watch,0deg) + var(--turn)))}}
+@keyframes lifeBrace{0%,100%{transform:rotate(var(--watch,0deg))}40%{transform:rotate(var(--watch,0deg)) scale(1.009,.967)}}
+@keyframes lifeGlint{0%,100%{transform:rotate(-20deg) scale(0)}38%{transform:rotate(20deg) scale(1)}}
+@keyframes lifeRise{0%,100%{transform:translateY(0) scale(0)}22%{transform:translateY(-2px) scale(1)}75%{transform:translateY(-21px) scale(.64)}92%{transform:translateY(-26px) scale(0)}}
+/* The last ex27 cell includes the edge of its neighbour after the
+   transparent gutter at x=297..298 of 384. Keep the complete tail. */
+.piece[style*="evo-hq-r08-ex27.webp"][data-evo-form="2"]{clip-path:inset(0 22.4% 0 0)}
+
+#grid .idleBody.pauseBreath{animation-play-state:paused}
+
+/* Plant the feet. The neck moves a fraction of a beat behind the rib cage. */
+@media (prefers-reduced-motion:no-preference){
+ #grid .idleBody{animation-name:idleInhale}
+ #grid .idleWeight{transform-origin:50% 88%}
+ #grid .idleLife[data-gait=soar] .idleBody{animation-name:idleHover}
+ #grid .idleLife[data-gait=steel] .idleBody{animation-name:idleGuard}
+ #grid .idleLife[data-gait=heavy] .idleBody{animation-name:idleHeave}
+ #grid .idleLife.takingAction .idleBody,#grid .idleLife.takingAction .idleWeight,
+ #grid .idleLife.takingAction .idleAim,#grid.unitDragging .idleBody,
+ #grid .idleBody.pauseBreath{animation:none!important;transform:none!important}
+ #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging){
+  background-size:0 0!important;
+ }
+ #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.idlePart{
+  position:absolute;display:block;inset:0;background-image:inherit;background-repeat:no-repeat;
+  background-position:inherit;background-size:var(--idleSize);pointer-events:none;
+  clip-path:inset(47% 0 0);
+ }
+ #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.idlePart:first-child{
+  clip-path:inset(0 0 52%);transform-origin:50% 48%;
+  animation:idleNeck var(--breath) ease-in-out calc(var(--phase) + .15s) infinite
+ }
+}
+.idlePart{display:none}
+@keyframes idleInhale{0%,100%{transform:scale(1,.986)}43%{transform:scale(1.012,1.046)}68%{transform:scale(1,1.012)}}
+@keyframes idleHeave{0%,100%{transform:scale(1,.974)}48%,55%{transform:scale(1.025,1.044)}}
+@keyframes idleGuard{0%,100%{transform:translateY(1%)}44%,58%{transform:translateY(-2.6%)}}
+@keyframes idleHover{0%,100%{transform:translateY(1%)}47%{transform:translateY(-8%)}}
+@keyframes idleNeck{0%,100%{transform:skewX(-1deg) scaleY(.99)}49%{transform:skewX(1.8deg) scaleY(1.034)}}
+#grid .idleLife.striking :is(.idleBody,.idleAim,.idleWeight){animation:none!important;transition:none!important;transform:none!important}
+@media (prefers-reduced-motion:no-preference){
+ #grid .idleLife[data-gait=coil] .idleBody{animation-name:idleCoil}
+ #grid .idleLife[data-gait=stalk] .idleBody{animation-name:idleStalk}
+ #grid .idleLife[data-gait=duel] .idleBody{animation-name:idleDuel}
+}
+@keyframes idleCoil{0%,100%{transform:skewX(-2deg) scaleY(.98)}42%{transform:skewX(1deg) scaleY(1.047)}63%{transform:skewX(2.4deg) scaleY(1.034)}}
+@keyframes idleStalk{0%,100%{transform:skewX(0) scaleY(.994)}34%{transform:skewX(-1deg) scaleY(1.05)}72%{transform:skewX(1.8deg) scaleY(.969)}}
+@keyframes idleDuel{0%,100%{transform:skewX(-1deg) scaleY(.98)}26%{transform:skewX(-1.8deg) scaleY(1.027)}66%{transform:skewX(1.9deg) scaleY(1.018)}82%{transform:skewX(1deg) scaleY(.989)}}
+
+/* Anchor all badges to the perimeter of the four occupied squares. */
+@layer nyamScreen {
+ html body #field #grid .cell[data-large]>svg.rangeToken{
+  right:calc(-50% - var(--bigX))!important;bottom:calc(-50% - var(--bigY))!important;
+ }
+ html body .wrap .layout #field #grid .cell[data-large]>.unitbonus{
+  left:calc(var(--bigX) - 50%)!important;bottom:calc(-50% - var(--bigY))!important;
+ }
+ html body .wrap .layout #field #grid .cell[data-large]>.rank{
+  left:calc(var(--bigX) - 50%)!important;top:calc(var(--bigY) - 50%)!important;
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.coreLight{
+  display:block;position:absolute;pointer-events:none;left:var(--px);top:var(--py);
+  width:24%;aspect-ratio:1;translate:-50% -50%;
+  background:radial-gradient(closest-side,#fffbd7 0%,var(--flame) 26%,transparent 100%);
+  animation:forgePulse var(--breath) ease-in-out var(--phase) infinite;
+ }
+ .idleRig[data-y53="091"]{--px:19%;--py:52%;--flame:#ff5817}
+ .idleRig[data-y53="092"]{--px:32%;--py:48%;--flame:#ffac1e}
+ .idleRig[data-y53="100"]{--px:40%;--py:50%;--flame:#37ebff}
+ #grid .idleRig[data-y53="092"]>.coreLight::before,#grid .idleRig[data-y53="092"]>.coreLight::after{
+  content:"";position:absolute;left:40%;top:30%;height:62%;width:23%;
+  background:linear-gradient(#ff6328,#ffdf50,#fffbd7);border-radius:0 100% 75% 100%;
+  animation:censer .69s ease-out infinite;
+ }
+ #grid .idleRig[data-y53="092"]>.coreLight::after{left:60%;animation-delay:-.34s}
+ #grid .idleRig[data-y53="100"]>.coreLight::before{
+  content:"";position:absolute;inset:16%;border:1px solid #b3ffff;border-radius:50%;animation:jadePulse 1.85s ease-out infinite;
+ }
+}
+.coreLight{display:none}
+@keyframes jadePulse{0%{opacity:.9;transform:scale(.25)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes censer{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{transform:translate(-65%,-160%) rotate(42deg) scale(.1);opacity:0}}
+@keyframes forgePulse{0%,100%{opacity:.19;transform:scale(.41)}44%{opacity:.89;transform:scale(1.05)}65%{opacity:.56;transform:scale(.72)}}
+#grid .jointCanvas{display:block;position:absolute;width:134%;height:134%;top:-17%;left:-17%;max-width:none;max-height:none;pointer-events:none;z-index:1}
+#grid .jointCanvas[hidden],#grid.unitDragging .jointCanvas{display:none}
+#grid:not(.unitDragging) .piece.rigHidden{visibility:hidden!important}
+#grid .idleLife:has(.rigHidden) :is(.idleWeight,.idleBody,.idleAim){animation:none!important;transform:none!important}
+#grid .idleLife:has(.rigHidden) :is(.idleShadow,.idleMote,.idleShine){display:none!important}

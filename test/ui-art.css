@@ -1,0 +1,40 @@
+/* 족보 컷인(.stdCine) 팔레트 — codex/ui-art에서 온 VFX 소유 구간 (2026-12-13).
+   나머지 UI 키트 규칙은 ui-kit.css(청크 A)로 옮겨 정리했다. 이 파일은 VFX 담당이 관리한다. */
+/* Rank palettes and size are independent of combat timing and rarity rewards. */
+.stdCine {--light:#35edc5;--deep:#063c39;--band:40%;--size:34%;container-type:size}
+.stdCine[data-rank="1"] {--light:#75caff;--deep:#132b69;--band:45%;--size:36%}
+.stdCine[data-rank="2"] {--light:#d49bff;--deep:#461678;--band:50%;--size:38%}
+.stdCine[data-rank="3"] {--light:#ffdc6e;--deep:#83210b;--band:56%;--size:40%}
+.stdCine.guardian {--light:#dcbcff;--deep:#381865}
+.stdCine[data-rank] .cineBand {
+ top:calc(50% - var(--band) / 2);height:var(--band);
+ border:solid transparent;border-width:4px 0;
+ background:radial-gradient(ellipse at 68% 50%,var(--light),transparent 34%),
+  linear-gradient(115deg,#0a0916,var(--deep) 45%,#0e0815) padding-box,
+  linear-gradient(105deg,#ad5911,#fff5ad 24%,#dd8f23 37%,#fffde0 66%,#ed9522 80%,#fffaa1) border-box;
+ box-shadow:0 0 18px #ffbd4899,inset 0 0 20px #0009;
+}
+.stdCine.comeback .cineBand {box-shadow:0 0 28px #ff3838,inset 0 0 22px #750d22}
+.stdCine[data-rank] .cineBand::before {
+ inset:3px 0;border-block:1px solid #ffeaa6;
+ background:repeating-linear-gradient(123deg,transparent 0 21px,#fff3 22px,transparent 24px 40px,#fff1 42px 49px,transparent 52px 74px);
+ animation:cineSweep 1.6s linear infinite;
+}
+@keyframes cineSweep {to{background-position:265px 0}}
+.cineSpark {
+ position:absolute;width:7px;aspect-ratio:1;background:#fff9cc;
+ clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+ animation:cineGlint 1.35s ease-in-out infinite;
+}
+@keyframes cineGlint {from{opacity:0;transform:translate(-20px,32px) scale(.3)}50%{opacity:1;transform:scale(1.4)}to{opacity:0;transform:translate(30px,-48px) scale(.5)}}
+.stdCine[data-rank] .cineBand .cineArt {
+ width:min(var(--size),var(--native,110px),40cqw,58cqh);
+ height:auto;aspect-ratio:1;right:16%;z-index:1;
+ animation:cineReveal .35s ease-out .15s both;
+}
+@keyframes cineReveal {from{opacity:0;translate:16% -50%}}
+.stdCine[data-rank] .cineArt>* {transform:none!important;scale:1!important;animation:none!important}
+.stdCine[data-rank] .cineText {left:5%;max-width:56%;gap:6px}
+.stdCine[data-rank] .cineText b {font-size:min(12cqw,17cqh);-webkit-text-stroke:1px #542600;animation:cineLabel .32s ease-out .18s both}
+.stdCine[data-rank] .cineText em {font-size:min(5.3cqw,8cqh);word-break:keep-all;text-wrap:balance;animation-delay:.36s}
+@keyframes cineLabel {from{opacity:0;transform:translateX(-25%)}}

@@ -1,0 +1,5 @@
+# ui2 — Gemini 제작 UI 그림 (2026-12-15)
+- ic_*: 메뉴 아이콘 9종 (bag 가방, quest 임무 두루마리, search 돋보기, palette 꾸미기, book 도감, gift 선물, time 시간, star 별, chef 요리사 방패)
+- eq_*: 장비 아이콘 9종 (helmet 냄비 투구, armor 조리복 갑옷, boots 장화, necklace 마카롱 목걸이, ring 반지, knife 칼, hammer 망치, lock 잠금, flag 깃발)
+- btn_*: 버튼판 9종 (gold·cream·green 알약형, small_gold·small_cream 작은 판, round_* 원형 4종)
+- card_back: 카드 뒷면(로고에 '포커' 글자 있음 → 새 로고로 교체 예정), card_N/R/SR/SSR/UR: 카드 앞면 틀(그림 창·이름띠·별띠·설명칸 비어 있음)
