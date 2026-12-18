@@ -178,6 +178,7 @@ globalThis.motionBank=(()=>{
  }
  function retire53(o){
   o.anim.cancel()
+  if(o.anim.tile)return
   o.sprite.classList.remove('swinging')
   o.sprite.closest('.idleLife')?.classList.remove('striking')
  }
@@ -221,11 +222,13 @@ globalThis.motionBank=(()=>{
     const dx=(tx-x)*(laneWidth||1),dy=(ty-y)*(laneHeight||1)
     const d=Math.hypot(dx,dy),aim=d?[dx/d,dy/d]:[1,0]
     if(!o||o.at!=null||Math.sign(aim[0])!==Math.sign(o.aim[0])||aim[0]*o.aim[0]+aim[1]*o.aim[1]<.94){
-     const anim=(globalThis.stdPower?.low&&art53.sampledStrike?.(sprite,lead*1000,aim))||art53.attack(sprite,lead*1000,1,aim)
+     const anim=(art53.tileStrike?.(s,i,u,sprite,lead*1000,aim))||(globalThis.stdPower?.low&&art53.sampledStrike?.(sprite,lead*1000,aim))||art53.attack(sprite,lead*1000,1,aim)
      if(!anim)continue
      if(o)retire53(o)
-     sprite.classList.add("swinging")
-     sprite.closest(".idleLife")?.classList.add("striking")
+     if(!anim.tile){
+      sprite.classList.add("swinging")
+      sprite.closest(".idleLife")?.classList.add("striking")
+     }
      anim.pause?.()
      o={anim,u,sprite,aim,lead,owner:s,duration:anim.duration??anim.effect.getTiming().duration};sheets53.set(i,o)
     }
@@ -242,6 +245,7 @@ globalThis.motionBank=(()=>{
  function clear(){
   for(const o of sheets53.values())retire53(o)
   sheets53.clear()
+  globalThis.art53?.flushTiles?.(null)
   clearWindups();
   generation++;
   for(const o of owners.values())remove(o);

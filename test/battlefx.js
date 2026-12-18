@@ -141,7 +141,7 @@
  // Keep a small pool of dense-wave shots in their own layout boundary.
  const shots=[],leased=new Set();
  function clear(){
-  cur=null;streaks.clear();sweeps.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
+  cur=null;streaks.clear();decals.clear();sweeps.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
   for(const f of flights.values())retire(f);
   for(const entry of active)entry.dispose();
   for(const el of leased)release(el,el.trigger);
@@ -429,7 +429,7 @@
  }
  const reactions=new WeakMap(),sparks=new Map(),sparkLayer=document.createElement('canvas');
  const pen=sparkLayer.getContext('2d'),flare=new Image(),earth=new Image(),shock=new Image();
- flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
+ flare._fxKey='hit-flash';flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
  sparkLayer.className='strikeSparks';
  sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;contain:strict;will-change:transform';
  let sparkRelease=0,sparkFrame=0,lastPulse=-Infinity,lastCamera=-Infinity,camera,flash;
@@ -441,33 +441,59 @@
  function texture(key){
   let img=textures.get(key);
   if(!img){
-   img=new Image();img.decoding='async';img.src=A+key+'.webp';textures.set(key,img);
+   img=new Image();img.decoding='async';img.src=A+key+'.webp';img._fxKey=key;textures.set(key,img);
   }
   return img;
  }
+ // Reuse the ingredient atlas region selected by the recipe UI. If an
+ // optional pantry sheet isn't present the standard shot remains available.
+ const ingredientSources=new Map()
+ function foodRegion(u,target){
+  const need=dish(u.id).need
+  if(!need?.length)return null
+  const id=need[target.uid%need.length]
+  const pantry=globalThis.pantryBackground?.('food/raw'+id)
+  const style=pantry||ingredientAtlasStyle(id)
+  const url=style?.match(/url\(([^)]+)\)/)?.[1]
+  if(!url)return null
+  let image=ingredientSources.get(url)
+  if(!image){
+   image=new Image();image.decoding='async';image.src=url
+   ingredientSources.set(url,image)
+  }
+  if(!image.complete||!image.naturalWidth)return null
+  const pairs=[...style.matchAll(/([\d.]+)%\s+([\d.]+)%/g)]
+  if(pairs.length!==2)return null
+  const [,x,y]=pairs[pantry?0:1],[,w,h]=pairs[pantry?1:0]
+  const sw=100*image.naturalWidth/w,sh=100*image.naturalHeight/h
+  return [image,Math.round((image.naturalWidth-sw)*x/100),Math.round((image.naturalHeight-sh)*y/100),sw,sh]
+ }
  function streak(i,u,target,sx,sy,bx,by,h,lead,len,reach,profile){
   const {shot,kind,family}=profile;
-  if(kind==='food')return false; // Ingredient-atlas shots retain their recipe art.
+  const food=kind==='food'&&globalThis.stdPower?.low&&foodRegion(u,target);
+  if(kind==='food'&&!food)return false;
   const thrust=kind==='spear',slam=family==='blunt',beam=kind==='breath';
   const img=texture(shot||(thrust?'wp-holylance':slam?'wp-hammer':kind==='claw'?'sl-claw-red':'sl-sweep-cyan'));
   if(!img.naturalWidth||!flare.naturalWidth)return false;
   const velocity=dish(u.id).profile?.velocity;
   const ms=shot?(velocity&&!beam?Math.min(lead*.78,Math.max(80,1000*(len-reach)/velocity/sp())):lead*.78):lead;
   const size=shot?Math.max(26,Math.min(48,h*1.26)):Math.max(36,h*(thrust?1.6:1.92));
-  streaks.set(i,{i,u,target,img,sx,sy,bx,by,h,lead,ms,size,shot,thrust,slam,beam,
+  streaks.set(i,{i,u,food,arc:food?Math.min(37,len*.18):0,target,img,sx,sy,bx,by,h,lead,ms,size,shot,thrust,slam,beam,
    tail:beam?texture('wp-arrowfire'):img,start:performance.now(),shown:false});
   stat.batched=(stat.batched||0)+1;
   startSparks();
   return true;
  }
- function blit(img,x,y,angle,size,alpha){
+ function blit(img,x,y,angle,size,alpha,region){
   if(alpha<=0||!img.naturalWidth)return;
+  const small=globalThis.stdPower?.low&&stdBattleFx.compactArt?.get(img._fxKey)
   const c=Math.cos(angle)*sparkRatio,s=Math.sin(angle)*sparkRatio;
   pen.setTransform(c,s,-s,c,x*sparkRatio,y*sparkRatio);
   pen.globalAlpha=Math.min(1,alpha);
   const k=size/Math.max(img.naturalWidth,img.naturalHeight);
   const w=img.naturalWidth*k,h=img.naturalHeight*k;
-  pen.drawImage(img,-w/2,-h/2,w,h);
+  if(region){pen.drawImage(...region,-size/2,-size/2,size,size);return}
+  pen.drawImage(small||img,-w/2,-h/2,w,h);
  }
  function drawStreaks(now){
   for(const f of streaks.values()){
@@ -489,8 +515,8 @@
      const q=j/3,a=t-q*(beam?.94:.52);
      if(a<=0)continue;
      const drift=beam&&j?Math.sin(13*t-j)*size*.09:0;
-     blit(!j?img:j===1||beam?f.tail:flare,sx+dx*a-Math.sin(angle)*drift,sy+dy*a+Math.cos(angle)*drift,
-      angle,size*(1-q*.7),Math.min(1,a*7)*(j?(1-q)*(beam?.95:.6):1));
+     blit(!j?img:j===1||beam?f.tail:flare,sx+dx*a-Math.sin(angle)*drift,sy+dy*a+Math.cos(angle)*drift-4*f.arc*a*(1-a),
+      f.food?Math.atan2(dy-4*f.arc*(1-2*a),dx):angle,size*(1-q*.7),Math.min(1,a*7)*(j?(1-q)*(beam?.95:.6):1),!j&&f.food);
     }
    }else{
     const follow=Math.max(0,(age-lead)/92),q=thrust?t*t:t;
@@ -599,9 +625,10 @@
  }
  function drawSparks(now){
   sparkFrame=0;pen.clearRect(0,0,W,H);
-  if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear();sweeps.clear()}
+  if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear();decals.clear();sweeps.clear()}
   if(streaks.size)drawStreaks(now);
   if(sweeps.size)drawSweeps(now);
+  if(decals.size)drawDecals(now);
   let imprints=globalThis.stdPower?.low?2:5;
   // Limit only coincident additive texture passes. Preserve per-hit kick and fragments.
   let highlights=packed()?4:Infinity;
@@ -615,8 +642,9 @@
    if(f.imprint&&imprints-->0)breakGround(f,t,sparks.size>7||globalThis.stdPower?.low);
    if(!f.imprint&&f.heavy&&earth.naturalWidth&&(!f.group||highlights>0)){
     pen.globalAlpha=alpha*(f.group?.24:.48);
-    const h=earth.naturalHeight;
-    pen.drawImage(earth,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);
+    const ground=globalThis.stdPower?.low&&stdBattleFx.compactArt?.get('sheet-hit-earth')||earth;
+    const h=ground.naturalHeight||ground.height;
+    pen.drawImage(ground,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);
    }
    if(f.wave&&shock.naturalWidth){
     const d=f.wave*p;
@@ -626,7 +654,7 @@
    if(t<.295&&flare.naturalWidth&&highlights-->0){
     const d=r*(f.group?1.24:f.heavy?2:1.48)*(1-t);
     pen.globalAlpha=alpha*Math.max(0,1-t*3.4);
-    pen.drawImage(flare,-d/2,-d/2,d,d);
+    pen.drawImage(globalThis.stdPower?.low&&stdBattleFx.compactArt?.get("hit-flash")||flare,-d/2,-d/2,d,d);
    }
    pen.globalAlpha=alpha;
    pen.rotate((e.uid%13)*.38);
@@ -648,7 +676,7 @@
    }
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
-  if(sparks.size||streaks.size||sweeps.size)sparkFrame=requestAnimationFrame(drawSparks);
+  if(sparks.size||streaks.size||sweeps.size||decals.size)sparkFrame=requestAnimationFrame(drawSparks);
   else sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
   // Keep the transparent canvas mounted until clear() between battles.
  }
@@ -711,6 +739,70 @@
   const noise=n=>Math.sin(seed*n)*.5+.5;
   return {angle:40*noise(2.31)-20,scale:.85+.30*noise(4.78),x:18*noise(1.63)-9,y:18*noise(3.41)-9};
  }
+ // Keep the contact strip, weapon pass and shock ring in the same paint
+ // as the kick and debris. One bounded cache for pre-coloured atlas cells.
+ const decals=new Set(),inkCache=new Map()
+ function ink(img,cols,rows,fx){
+  const key=img.src+'|'+cols+'|'+(fx?fx.base+fx.edge:'')
+  if(inkCache.has(key))return inkCache.get(key)
+  const tile=document.createElement('canvas'),side=88
+  tile.width=side*cols;tile.height=side*rows
+  const c=tile.getContext('2d')
+  if(!c)return img
+  c.drawImage(stdBattleFx.compactArt?.get(img._fxKey)||img,0,0,tile.width,tile.height)
+  if(fx){
+   c.globalCompositeOperation='source-in'
+   const g=c.createLinearGradient(0,0,tile.width*.46,tile.height)
+   g.addColorStop(0,fx.edge);g.addColorStop(.58,fx.base);g.addColorStop(1,fx.edge)
+   c.fillStyle=g;c.fillRect(0,0,tile.width,tile.height)
+  }
+  if(inkCache.size>=24)inkCache.delete(inkCache.keys().next().value)
+  inkCache.set(key,tile)
+  return tile
+ }
+ function decal(e,xy,size,name,fx,skill,angle,delay){
+  const slash=atlas.get(slot(fx,skill,name)),img=slash||texture('sheet-'+name)
+  const n=slash?8:SHEET[name],cols=slash?4:n
+  if(!n||!img.complete||!img.naturalWidth)return false
+  const color=!slash&&skill!=='chain'&&skill!=='pierce'
+  const detail=skill!=='chain'&&skill!=='pierce'&&(skill||fx.kind==='claw'||fx.kind==='breath')
+  const mark=detail&&fx.art&&texture(fx.kind==='breath'?'sl-claw-red':fx.art)
+  if(mark&&!mark.naturalWidth)return false
+  for(const d of decals)if(d.e===e&&skill===d.skill)decals.delete(d)
+  if(decals.size>=6)decals.delete(decals.values().next().value)
+  decals.add({e,xy,size,skill,angle,n,cols,slash,fx,v:accent(),start:performance.now()+delay,
+   strip:ink(img,cols,slash?2:1,color&&fx),weapon:mark&&ink(mark,1,1,fx)})
+  startSparks()
+  return true
+ }
+ function drawDecals(now){
+  for(const d of decals){
+   const {e,xy,angle,skill,size,n,cols,slash,strip,weapon,fx,v}=d
+   const t=(now-d.start)/(skill?295:255)
+   if(t<0)continue
+   if(t>=1){decals.delete(d);continue}
+   const [x,y]=globalThis.enemyPaintPoint?.(e)||xy
+   const j=Math.min(n-1,Math.floor(t*n)),w=strip.width/cols,h=strip.height/(slash?2:1)
+   const arc=slash?t-.4:0,a=v.angle*Math.PI/180+(slash?angle+arc*2.27:t*.21)
+   const r=size*v.scale*(.78+.35*t)
+   pen.save();pen.translate(x,y)
+   pen.save();pen.translate((v.x+arc*38)*size*.01,(v.y+(slash?Math.sin(t*Math.PI)*12:-16*t))*size*.01)
+   pen.rotate(a);pen.globalAlpha=Math.min(1,t*5,(1-t)*3.2)
+   pen.drawImage(strip,j%cols*w,Math.floor(j/cols)*h,w,h,-r/2,-r/2,r,r)
+   pen.restore()
+   if(fx.family==='blunt'){
+    pen.strokeStyle=fx.edge;pen.lineWidth=2;pen.globalAlpha=1-t
+    pen.beginPath();pen.arc(0,0,size*(.07+.47*t),0,2*Math.PI);pen.stroke()
+   }
+   if(weapon){
+    const thrust=fx.kind==='spear'||fx.kind==='dart'
+    pen.rotate(angle+(thrust?0:t*2.3-1.18))
+    pen.globalAlpha=Math.min(t/.38,(1-t)/.62)*.95
+    pen.drawImage(weapon,size*((t-.5)*(thrust?.96:.33)-.5),-size/2,size,size)
+   }
+   pen.restore()
+  }
+ }
  const active=new Set();
  function impact(i,u,e,skill='',delay=0,repeat=false){
   if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false||impactPrefs.sprites===false)return;
@@ -731,6 +823,8 @@
   }
   const element=UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature';
   const name=(skill==='chain'||skill==='pierce'?HIT_ART[skill]:SIGN[fx?.kind])||HIT_ART[skill]||EL_HIT[fx?.element]||EL_HIT[element]||'hit-nature';
+  if(globalThis.stdPower?.low&&player.enemies.length>=80&&u.grade<6&&
+     decal(e,xy,size,name,fx,skill,Math.atan2(y-ay,x-ax),delay))return;
   const el=sheetNode(name,size);if(!el)return;
   el.dataset.impact=skill||'basic';el.dataset.kind=fx.kind;el.dataset.art='sheet-'+name;
   const ms=skill?295:255;
@@ -954,14 +1048,38 @@
  for(const name of names){
   const image=new Image();image.src='art/fx/'+name+'.webp';art.set(name,image);
  }
+ // Warm the common hit and projectile textures serially off the main thread.
+ // The original HTML images remain the fallback and full-resolution source.
+ const compactArt=new Map()
+ let worker=null
+ function prepareArt(){
+  if(worker||compactArt.size||!globalThis.stdPower?.low||!window.Worker||
+    !window.OffscreenCanvas||!window.createImageBitmap)return
+  try{
+   const w=worker=new Worker('skill-raster.js?v=lane9')
+   const timer=setTimeout(stop,30000)
+   function stop(){clearTimeout(timer);w.terminate();worker=null}
+   w.onerror=stop
+   w.onmessage=({data:{name,bitmap,done}})=>{
+    if(done){stop();return}
+    compactArt.set(name,bitmap)
+   }
+   w.postMessage([...new Set(['sheet-hit-fire','sheet-hit-space','sheet-hit-earth','hit-flash',
+    'sheet-hit-ice','sheet-hit-nature','sheet-hit-holy','sl-claw-red','wp-arrowfire',...names])])
+  }catch{worker?.terminate();worker=null}
+ }
+ fx.compactArt=compactArt
+ addEventListener('nyampower',prepareArt)
+ prepareArt()
  const clamp=t=>Math.max(0,Math.min(1,t)),out=t=>1-(1-clamp(t))**3;
  let owner,raf=0,hero,W,H;
  function stamp(name,x,y,w,h,alpha=1,rot=0,t=0,glow=false){
   const grid=name.startsWith('sheet-')&&fx.atlas.get(fx.sheetSlot[name.slice(6)]);
-  const image=grid||art.get(name);
-  if(!image?.naturalWidth||alpha<=0||w<=0||h<=0)return;
-  const sh=image.naturalHeight/(grid?2:1),sw=name.startsWith('sheet-')?sh:image.naturalWidth;
-  const columns=image.naturalWidth/sw,n=grid?8:columns;
+  const image=grid||(globalThis.stdPower?.low&&compactArt.get(name))||art.get(name);
+  const iw=image?.naturalWidth??image?.width,ih=image?.naturalHeight??image?.height;
+  if(!iw||alpha<=0||w<=0||h<=0)return;
+  const sh=ih/(grid?2:1),sw=name.startsWith('sheet-')?sh:iw;
+  const columns=iw/sw,n=grid?8:columns;
   const k=Math.min(n-1,Math.floor(clamp(t)*n));
   // The given dimensions are a bounding box. Preserve each cell's aspect.
   const scale=Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale;

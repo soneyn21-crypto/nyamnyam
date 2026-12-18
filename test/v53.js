@@ -41,6 +41,109 @@
   const img=cache.get(src)
   return {img,info,src:img.getAttribute('src')}
  }
+ // Retain the original artwork until both idle and attack sources decode.
+ // Cache by URL so deployed copies of the same recipe share the sheet.
+ const tiles=new Map(), sources=new Map()
+ function source(url){
+  if(!sources.has(url)){
+   const img=new Image(),entry={img,ready:false}
+   img.decoding='async'
+   if(sources.size>=36)sources.delete(sources.keys().next().value)
+   sources.set(url,entry)
+   img.src=url
+   img.decode().then(()=>entry.ready=true,()=>{if(sources.get(url)===entry)sources.delete(url)})
+  }
+  const e=sources.get(url)
+  return e.ready?e.img:null
+ }
+ function stripSource(sprite){
+  const stage=sprite.dataset.stage
+  if(sprite.dataset.yori){
+   const st=window.YORIMON_ART?.[sprite.dataset.unit53.slice(1)]?.stages[stage-1]
+   if(!st)return
+   const sheet=source(st.src),hit=st.attack.indexOf(st.hit)
+   if(sheet&&hit>0)return {sheet,idle:sheet,count:st.n,hit,st}
+   return
+  }
+  const key=sprite.dataset.y53
+  if(!key)return
+  const m=warm(sprite)
+  if(!m)return
+  const idle=source('art/v53/'+key+'-'+stage+'-160.webp')
+  if(!idle||!m.img.complete||!m.img.naturalWidth)return
+  return {sheet:m.img,idle,count:m.info[0],hit:m.info[1]}
+ }
+ // Reproduce the original weight shift on the same clock, with planted feet.
+ function breathe(t,now){
+  const q=.5-.5*Math.cos((now+t.phase)*2*Math.PI/t.period)
+  switch(t.life.dataset.gait){
+   case 'soar':return [0,1-9*q,0,1,1]
+   case 'steel':return [0,1-3.6*q,0,1,1]
+   case 'heavy':return [0,0,0,1+.025*q,.974+.07*q]
+   case 'coil':return [0,0,0,1,.98+.067*q,4.4*q-2]
+   case 'stalk':return [0,0,0,1,.969+.081*q,2.8*q-1]
+   case 'duel':return [0,0,0,1,.98+.047*q,3.7*q-1.8]
+   default:return [0,0,0,1+.012*q,.986+.06*q]
+  }
+ }
+ function detachTile(t){
+  t.life.classList.remove('stripActor')
+  t.canvas.remove()
+  tiles.delete(t.sprite)
+ }
+ function flushTiles(s,now=performance.now()){
+  for(const t of tiles.values()){
+   if(!s||s!==t.state||!t.sprite.isConnected||s.board[t.index]!==t.unit||
+      reduce.matches||(!t.pose&&(!globalThis.stdPower?.low||boardReady()||s.enemies.length<50))){
+    detachTile(t)
+    continue
+   }
+   if(!t.dirty&&(t.pose||now-t.last<49))continue
+   t.dirty=false;t.last=now
+   const {ctx,canvas,pose,frame,st}=t
+   const img=pose?t.sheet:t.idle,cols=pose||st?t.count:1
+   const w=img.naturalWidth/cols,h=img.naturalHeight
+   const [x,y,angle,sx,sy,skew]=pose||breathe(t,now)
+   const index=pose?frame:st?st.idle[Math.floor((now+t.phase)/450)%st.idle.length]:0
+   ctx.setTransform(1,0,0,1,0,0)
+   ctx.clearRect(0,0,canvas.width,canvas.height)
+   ctx.translate(80+x,115+y)
+   if(angle)ctx.rotate(angle*Math.PI/180)
+   if(skew)ctx.transform(1,0,Math.tan(skew*Math.PI/180),1,0,0)
+   ctx.scale(sx,sy)
+   ctx.drawImage(img,w*index,0,w,h,-50,-85,100,100)
+  }
+ }
+ function tileStrike(s,i,u,sprite,windup,aim){
+  if(reduce.matches||u.grade>=6||!s.enemies)return
+  let t=tiles.get(sprite)
+  if(t&&(t.unit!==u||t.state!==s)){detachTile(t);t=null}
+  if(!t){
+   if(!globalThis.stdPower?.low||s.enemies.length<64)return
+   const life=sprite.closest('.idleLife')
+   const src=stripSource(sprite)
+   if(!life||!src)return
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=160
+   const ctx=canvas.getContext('2d')
+   if(!ctx)return
+   canvas.style.cssText='position:absolute;left:-30%;top:-30%;width:160%;height:160%;max-width:none;pointer-events:none'
+   const period=parseFloat(life.style.getPropertyValue('--breath'))*1000||2100
+   t={sprite,life,canvas,ctx,state:s,index:i,unit:u,period,phase:i*617,...src}
+   tiles.set(sprite,t)
+   sprite.append(canvas)
+   life.classList.add('stripActor')
+   life.querySelector('.idleBody')?.classList.remove('pauseBreath')
+  }
+  const seq=t.st?.attack
+  const duration=windup*(seq?.length||t.count)/t.hit
+  const sample=seq?p=>[seq[Math.min(seq.length-1,Math.floor(p*seq.length))],[0,0,0,1,1]]:
+   strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,'',t.count,t.hit,aim,'tile')
+  return {tile:true,duration,seek(ms){
+   const [frame,pose]=sample(Math.min(1,Math.max(0,ms/duration)))
+   t.frame=frame;t.pose=pose;t.dirty=true
+  },cancel(){t.pose=null;t.dirty=true}}
+ }
  // The bank seeks each attack by the simulation clock. In low power mode
  // sample the original pose curve directly; no paused browser timeline, no
  // repeated atlas/style key construction. Summons still play independently.
@@ -328,5 +431,5 @@
   contact(surface,'r'+sprite.dataset.y53,p.grade,{x,y,compact,angle:Math.atan2(dy,dx)*180/Math.PI,speed})
   p.swept=true
  }
- window.art53={resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,sampledStrike,fromRecipe,contact}
+ window.art53={resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,tileStrike,flushTiles,sampledStrike,fromRecipe,contact}
 })()
