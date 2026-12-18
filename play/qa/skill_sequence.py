@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     install(p)
-    p.route('**/art/fx/skill/*',serve)
+    p.route('**/art/fx/skill/**',serve)
     setup(p,sys.argv[1])
     p.evaluate('async()=>{await stdBattleFx.skillSheetsReady}')
     result=p.evaluate("""()=>{

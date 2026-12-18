@@ -141,7 +141,7 @@
  // Keep a small pool of dense-wave shots in their own layout boundary.
  const shots=[],leased=new Set();
  function clear(){
-  cur=null;sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
+  cur=null;streaks.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
   for(const f of flights.values())retire(f);
   for(const entry of active)entry.dispose();
   for(const el of leased)release(el,el.trigger);
@@ -163,7 +163,7 @@
   shots.push(el);
  }
  function node(tag,img,w,h){
-  if(live>=(packed()?6:player?.enemies.length>=80?14:MAX))return null;
+  if(live>=(packed()?6-streaks.size:player?.enemies.length>=80?14:MAX))return null;
   const el=tag==='i'&&shots.length?shots.pop():document.createElement(tag);
   leased.add(el);el.trigger=null;
   if(el.className)el.className='';
@@ -304,7 +304,7 @@
   fade.onfinish=fade.oncancel=()=>release(el,fade);
  }
  function shoot(i,u,target,leadMs,launch=true){
-  if(packed()&&live>=6)return;
+  if(packed()&&live+streaks.size>=6)return;
   if(!inUnitRange(i,u,target)||globalThis.motionBank?.visible===false)return;
   const cfg=ROLE[dish(u.id).role]||ROLE.기본;
   const [ax,ay,r]=origin(i),end=point(target),[bx,by,h]=end;
@@ -319,6 +319,7 @@
   retire(flights.get(i));
   if(!launch||impactPrefs.sprites===false)return;
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
+  if(packed()&&globalThis.stdPower?.low&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
   const charge=node('i','hit-flash',Math.max(24,h*1.18));
   if(charge){
    charge.style.translate=sx+'px '+sy+'px';
@@ -434,9 +435,86 @@
  let sparkRelease=0,sparkFrame=0,lastPulse=-Infinity,lastCamera=-Infinity,camera,flash;
  // Absolute transforms keep rotating fragments independent without a state stack.
  let sparkRatio=1;
+ // The dense lane already has a transparent effects canvas. Draw the same weapons,
+ // charge and afterimages there instead of creating a DOM subtree per projectile.
+ const streaks=new Map(),textures=new Map();
+ function texture(key){
+  let img=textures.get(key);
+  if(!img){
+   img=new Image();img.decoding='async';img.src=A+key+'.webp';textures.set(key,img);
+  }
+  return img;
+ }
+ function streak(i,u,target,sx,sy,bx,by,h,lead,len,reach,profile){
+  const {shot,kind,family}=profile;
+  if(kind==='food')return false; // Ingredient-atlas shots retain their recipe art.
+  const thrust=kind==='spear',slam=family==='blunt',beam=kind==='breath';
+  const img=texture(shot||(thrust?'wp-holylance':slam?'wp-hammer':kind==='claw'?'sl-claw-red':'sl-sweep-cyan'));
+  if(!img.naturalWidth||!flare.naturalWidth)return false;
+  const velocity=dish(u.id).profile?.velocity;
+  const ms=shot?(velocity&&!beam?Math.min(lead*.78,Math.max(80,1000*(len-reach)/velocity/sp())):lead*.78):lead;
+  const size=shot?Math.max(26,Math.min(48,h*1.26)):Math.max(36,h*(thrust?1.6:1.92));
+  streaks.set(i,{i,u,target,img,sx,sy,bx,by,h,lead,ms,size,shot,thrust,slam,beam,
+   tail:beam?texture('wp-arrowfire'):img,start:performance.now(),shown:false});
+  stat.batched=(stat.batched||0)+1;
+  startSparks();
+  return true;
+ }
+ function blit(img,x,y,angle,size,alpha){
+  if(alpha<=0||!img.naturalWidth)return;
+  const c=Math.cos(angle)*sparkRatio,s=Math.sin(angle)*sparkRatio;
+  pen.setTransform(c,s,-s,c,x*sparkRatio,y*sparkRatio);
+  pen.globalAlpha=Math.min(1,alpha);
+  const k=size/Math.max(img.naturalWidth,img.naturalHeight);
+  const w=img.naturalWidth*k,h=img.naturalHeight*k;
+  pen.drawImage(img,-w/2,-h/2,w,h);
+ }
+ function drawStreaks(now){
+  for(const f of streaks.values()){
+   const {i,u,target,img,sx,sy,size,lead,ms,shot,thrust,slam,beam}=f;
+   const age=f.landed?lead:Math.max(0,now-f.start);
+   if(f.landed)streaks.delete(i);
+   if(player.board[i]!==u||(f.shown&&age>lead+(shot?0:92))){streaks.delete(i);continue}
+   const end=globalThis.enemyPaintPoint?.(target);
+   const dx=(end?.[0]??f.bx)-sx,dy=(end?.[1]??f.by)-sy;
+   const angle=Math.atan2(dy,dx),g=age/(lead*.66);
+   if(g<1)blit(flare,sx,sy,angle,Math.max(24,f.h*1.18)*(1.3-g),Math.sin(g*Math.PI));
+   const t=Math.max(0,Math.min(1,(age-lead+ms)/ms));
+   if(!t)continue;
+   f.shown=true;
+   if(shot){
+    const muzzle=t*ms/118;
+    if(muzzle<1)blit(flare,sx,sy,angle,size*(.55+muzzle*1.6),Math.sin(muzzle*Math.PI));
+    for(let j=2;j>=0;j--){
+     const q=j/3,a=t-q*(beam?.94:.52);
+     if(a<=0)continue;
+     const drift=beam&&j?Math.sin(13*t-j)*size*.09:0;
+     blit(!j?img:j===1||beam?f.tail:flare,sx+dx*a-Math.sin(angle)*drift,sy+dy*a+Math.cos(angle)*drift,
+      angle,size*(1-q*.7),Math.min(1,a*7)*(j?(1-q)*(beam?.95:.6):1));
+    }
+   }else{
+    const follow=Math.max(0,(age-lead)/92),q=thrust?t*t:t;
+    const bend=thrust?0:Math.sin(t*Math.PI)*f.h*(slam?.85:.56);
+    blit(img,sx+dx*q+Math.sin(angle)*bend,sy+dy*q-Math.cos(angle)*bend,
+     angle+(thrust?0:(t-1)*(slam?1.68:2.3)+Math.min(1,follow)*.62),size,Math.min(t*2,1)*Math.max(.25,1-follow));
+   }
+  }
+  pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
+ }
+ function startSparks(now){
+  if(sparkFrame)return;
+  clearTimeout(sparkRelease);
+  const ratio=Math.min(devicePixelRatio,packed()&&globalThis.stdPower?.low?1.25:2);
+  const sw=Math.round(W*ratio),sh=Math.round(H*ratio);
+  if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
+  sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);
+  if(!sparkLayer.isConnected)$('enemies').append(sparkLayer);
+  if(now!==undefined)drawSparks(now);else sparkFrame=requestAnimationFrame(drawSparks);
+ }
  function drawSparks(now){
   sparkFrame=0;pen.clearRect(0,0,W,H);
-  if(!ok(player)||!impactPrefs.sprites)sparks.clear();
+  if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear()}
+  if(streaks.size)drawStreaks(now);
   for(const [e,f] of sparks){
    const t=Math.max(0,(now-f.start)/280);
    if(t>=1){sparks.delete(e);continue}
@@ -479,7 +557,7 @@
    }
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
-  if(sparks.size)sparkFrame=requestAnimationFrame(drawSparks);
+  if(sparks.size||streaks.size)sparkFrame=requestAnimationFrame(drawSparks);
   else if(packed())sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
   else sparkLayer.remove();
   // Keep the transparent canvas mounted until clear() between battles.
@@ -506,12 +584,7 @@
    }
    if(impactPrefs.sprites&&(!dense||sparks.size<(globalThis.stdPower?.low?8:14)))sparks.set(e,f);
   }
-  if(sparks.size&&!sparkFrame){
-   clearTimeout(sparkRelease);
-   const ratio=Math.min(devicePixelRatio,2),sw=Math.round(W*ratio),sh=Math.round(H*ratio);
-   if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
-   sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);if(!sparkLayer.isConnected)$('enemies').append(sparkLayer);drawSparks(now);
-  }
+  if(sparks.size)startSparks(now);
   // Merge simultaneous full-screen accents to avoid strobing during volleys.
   if(white&&impactPrefs.flash&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){
    // Keep a transparent overlay mounted between hits. Reparenting it
@@ -540,7 +613,7 @@
  const active=new Set();
  function impact(i,u,e,skill='',delay=0,repeat=false){
   if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false||impactPrefs.sprites===false)return;
-  if(packed()&&live>=6)return;
+  if(packed()&&live+streaks.size>=6)return;
   const xy=point(e),[x,y,h]=xy,[ax,ay]=origin(i);
   const size=h*(skill==='chain'?2:skill?2.65:1.86);
   if(size<6)return;
@@ -619,9 +692,10 @@
  function pickTarget(s,i,u){
   const reach=rangeBox(i,unitRange(u));
   let best=null;const boss=dish(u.id).role==='보스',elite=boss&&turnBattle(s);
-  for(const e of s.enemies){
+  for(let j=0;j<s.enemies.length;j++){
+   const e=s.enemies[j];
    if(!(e.hp>0))continue;
-   if(!reach.onPath(e.d))continue;
+   if(!withinPath(reach,e.d,j))continue;
    if(!best){best=e;continue}
    if(boss&&(best.type==='boss')!==(e.type==='boss')){if(e.type==='boss')best=e;continue}
    if(elite&&(best.type==='armor')!==(e.type==='armor')){if(e.type==='armor')best=e;continue}
@@ -667,7 +741,9 @@
   try{
    if(ok(s)&&inUnitRange(i,u,target)&&ready()){
     retire(flights.get(i),true);
-    if(packed()&&live>=6){cur=null;return r}
+    const flight=streaks.get(i);
+    if(flight&&flight.u===u){flight.landed=true;flight.target=target}
+    if(packed()&&live+streaks.size>=6){cur=null;return r}
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){
      last.set(u,performance.now());shoot(i,u,target,75,true);
     }
@@ -803,28 +879,50 @@
  // Optional Arena cells. Snapshot the available phases once per cast, so
  // finishing a download during flight never changes the current sequence.
  const root='art/fx/skill/',sheets=new Map();
- async function loadPhase(element,phase,config){
+ // Use pre-scaled sheets. Re-decoding the 32 originals on the first
+ // low-power frame can stall the main thread for several seconds.
+ let lite=!!globalThis.stdPower?.low;
+ async function loadPhase(element,phase,config,small){
   const {rows,cols,frames=rows*cols,blend}=config;
   if(![rows,cols,frames].every(n=>Number.isSafeInteger(n)&&n>0)||frames>rows*cols)return;
   if(phase==='impact'?(frames<12||frames>16):phase!=='projectile'&&frames!==8)return;
   const image=new Image();
-  image.src=root+element+'_'+phase+'.webp';
-  await image.decode();
+  image.decoding='async';
+  const file=element+'_'+phase+'.webp';
+  image.src=root+(small?'lite/':'')+file;
+  try{await image.decode()}catch{
+   if(!small||!lite)return;
+   image.src=root+file;
+   await image.decode();
+  }
+  if(small!==lite)return;
   if(image.naturalWidth%cols||image.naturalHeight%rows)return;
   const sw=image.naturalWidth/cols,sh=image.naturalHeight/rows;
-  sheets.set(element,{...sheets.get(element),[phase]:{image,cols,frames,sw,sh,blend,contrast:element==='nature'&&phase!=='residue'}});
+  const sheet={image,cols,rows,frames,sw,sh,blend,contrast:element==='nature'&&phase!=='residue'};
+  sheets.set(element,{...sheets.get(element),[phase]:sheet});
  }
- fx.skillSheetsReady=fetch(root+'index.json').then(r=>r.json()).then(({defaults,elements,available})=>{
-  const requests=[];
-  for(const [element,overrides] of Object.entries(elements)){
-   if(!/^[a-z0-9-]+$/.test(element))continue;
-   for(const phase of ['cast','projectile','impact','residue']){
-    const config=overrides[phase]===undefined?defaults[phase]:overrides[phase];
-    if(config&&(!available||available.includes(element+'_'+phase)))requests.push(loadPhase(element,phase,config));
+ const manifest=fetch(root+'index.json').then(r=>r.json());
+ function loadSheets(small){
+  return manifest.then(({defaults,elements,available})=>{
+   const requests=[];
+   for(const [element,overrides] of Object.entries(elements)){
+    if(!/^[a-z0-9-]+$/.test(element))continue;
+    for(const phase of ['cast','projectile','impact','residue']){
+     const config=overrides[phase]===undefined?defaults[phase]:overrides[phase];
+     if(config&&(!available||available.includes(element+'_'+phase)))requests.push(loadPhase(element,phase,config,small));
+    }
    }
-  }
-  return Promise.allSettled(requests);
- }).catch(()=>{}); // Offline, missing or invalid manifest keeps the original effects.
+   return Promise.allSettled(requests);
+  }).catch(()=>{}); // Offline, missing or invalid manifest keeps the original effects.
+ }
+ fx.skillSheetsReady=loadSheets(lite);
+ addEventListener('nyampower',()=>{
+  const small=!!globalThis.stdPower?.low;
+  if(small===lite)return;
+  lite=small;
+  // In-flight casts keep their original phase snapshots.
+  fx.skillSheetsReady=loadSheets(lite);
+ });
  function cell(sheet,t,x,y,size,opacity,angle=0){
   const {image,cols,frames,sw,sh,blend}=sheet;
   const k=Math.min(frames-1,Math.floor(clamp(t)*frames)),scale=size/Math.max(sw,sh);
