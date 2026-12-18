@@ -38,76 +38,32 @@ with sync_playwright() as pw:
     page.set_viewport_size(dict(width=915,height=412))
     if page.locator('#guest').is_visible():page.tap('#guest')
     page.tap('#shopOpen')
-    item=page.locator('[data-aisle=gear] [data-id=i-formation] .stdPrice')
-    assert page.locator('[data-aisle=gear]').get_attribute('aria-label')=='장비/편의'
-    price=ev('stdWallet.formationPrice')
-    ev('stdWallet.gold=stdWallet.formationPrice-1')
-    item.tap()
-    assert not ev("$('buySheet').open||stdWallet.formation")
-    ev("stdWallet.gold=stdWallet.formationPrice+700")
-    page.tap('#store [aria-label="상점 닫기"]')
-    page.tap('#shopOpen')
-    page.locator('[data-aisle=gear] [data-id=i-formation] .stdArt').tap()
-    if ev("!!document.querySelector('dialog[open]:not(#store)')"):
-        ev("document.querySelector('dialog[open]:not(#store)').close()")
-    page.wait_for_timeout(350)
-    ev("document.querySelector('[data-aisle=gear]').previousElementSibling.scrollIntoView({block:'start'})")
-    page.wait_for_timeout(250)
-    snap('shop')
-    item.tap()
-    assert ev("$('buySheet').open&&$('confirmEquip').hidden&&$('buySheet').innerText.includes('영구')")
-    snap('confirm')
-    page.tap('#cancelBuy')
-    assert ev('stdWallet.gold')==price+700 and not ev('stdWallet.formation')
-    item.tap()
-    ev("""()=>{window.realSet=Storage.prototype.setItem;
-      Storage.prototype.setItem=function(k,v){
-        if(k==='nyamnyam.play.wallet.v1')throw Error('quota');
-        realSet.call(this,k,v)
-      }}""")
-    page.tap('#confirmBuy')
-    assert ev('stdWallet.gold')==price+700 and not ev('stdWallet.formation')
-    ev("()=>{Storage.prototype.setItem=realSet}")
-    item.tap()
-    ev("()=>{window.repeatPurchase=$('confirmBuy').onclick}")
-    page.tap('#confirmBuy')
-    ev('repeatPurchase()')
-    assert ev("stdWallet.gold===700&&stdWallet.formation&&JSON.parse(localStorage.getItem('nyamnyam.play.wallet.v1')).gold===700")
-    assert item.is_disabled()
-    page.reload()
-    page.wait_for_selector('#boot',state='detached')
-    assert ev("stdWallet.formation")
+    assert not page.locator('[data-id=i-formation]').count()
+    for tab in ('featured','utility','skin'):
+        page.tap('.stdTabs [data-section='+tab+']')
+        assert '자동 배치' not in page.inner_text('#store')
+    ev("""()=>{
+     const k=(window.NYAM_RELEASE===true?'nyamnyam.play.release.':'nyamnyam.play.')+'wallet.v1';
+     const w=JSON.parse(localStorage.getItem(k));
+     localStorage.setItem(k,JSON.stringify({...w,gold:1100000,cash:1200000,formation:true}));
+    }""")
+    for _ in range(2):
+        page.reload()
+        page.wait_for_selector('#boot',state='detached')
+        assert ev('[stdWallet.gold,stdWallet.cash]')==[1101500,1200000]
+        assert ev("typeof boardFormation==='undefined'&&!stdWallet.purchaseFormation")
     ev(play)
-    state="player.board.map(u=>u?.uid??0)"
-    before=ev(state)
-    button=page.locator('#autoArrange')
-    for w,h in sizes:
+    before=ev("player.board.map(u=>u?.id??null)")
+    for w,h in [(568,320),(915,412),(1280,720),(1560,720)]:
         page.set_viewport_size(dict(width=w,height=h))
-        page.wait_for_timeout(350)
-        snap(f'owned-{w}')
-        assert ev('''()=>{
-          const b=$('autoArrange'),r=b.getBoundingClientRect(),f=$('field').getBoundingClientRect();
-          return !b.closest('.kitchen')&&r.width>=44&&r.height>=44&&r.top>=f.bottom&&
-            Math.abs(r.left-f.left)<12&&r.bottom<=innerHeight&&
-            b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&
-            [...document.querySelectorAll('.layout button')].every(n=>{
-              const x=n.getBoundingClientRect();
-              return n===b||!x.width||!x.height||x.left>=r.right+6||x.right<=r.left-6||x.top>=r.bottom+6||x.bottom<=r.top-6
-            })
-        }'''),w
-        assert button.is_visible() and button.get_attribute('aria-label')=='자동 배치', (w,errors)
-        button.tap(timeout=2500)
-        after=ev(state)
-        assert before!=after and sorted(after)==sorted(before) and button.get_attribute('aria-label')=='되돌리기',(w,after,errors)
-        assert ev("player.board.findIndex(u=>u?.id==='kimbap')!==10")
-        button.tap()
-        assert ev(state)==before and button.get_attribute('aria-label')=='자동 배치'
-    button.tap()
-    ev("()=>{player.board[player.board.indexOf(null)]=makeUnit(dish('omelet'),2,0);render()}")
-    page.wait_for_timeout(400)
-    assert button.get_attribute('aria-label')=='자동 배치'
-    ev("()=>{stdTurn.start();render()}")
-    assert button.count()==0 and ev("!!document.querySelector('#field #contextGuide')")
+        ev("selected=10;render()")
+        page.wait_for_timeout(300)
+        assert not page.locator('#autoArrange,#formationDock').count()
+        assert page.is_visible('#inspect')
+        assert page.locator('.slot:visible').count()==5
+        assert ev("player.board.map(u=>u?.id??null)")==before
+        snap(f'refund-{w}')
+    ev("stdTurn.start();render()")
+    assert not page.locator('#autoArrange,#formationDock').count()
     assert not errors,errors
-    print('PASS formation, undo, invalidation, combat lock')
-    browser.close()
+    print('PASS retired formation, no shop listing, single refund, unchanged board, inspection')

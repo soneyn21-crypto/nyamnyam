@@ -514,15 +514,10 @@ html body dialog.adIdle[open] #adIdleDouble,html body dialog.adIdle[open] #adIdl
 /* 12-16 대표: 전장 최대 — 자동배치 줄·영웅 줄을 전장 위에 겹쳐 띄움(별도 줄 차지 금지) */
 @media (orientation:landscape){
 html body .wrap .layout .panel{position:relative!important}
-html body .wrap .layout .panel #formationDock{position:absolute!important;left:12px;right:12px;bottom:14px;z-index:40;flex:none!important;height:auto!important;padding:0!important;pointer-events:none}
-html body .wrap .layout .panel #formationDock>*{pointer-events:auto}
-html body .wrap .layout .panel #formationDock #autoArrange{width:42px!important;height:42px!important;box-shadow:0 2px 6px #0007}
-html body .wrap .layout .panel #formationDock #autoArrange img{width:30px;height:30px}
 html body .wrap .layout #chefBar:not([hidden]){position:absolute!important;left:12px;right:12px;bottom:14px;z-index:39;height:28px!important;padding:0 4px 0 6px!important;border-radius:14px!important;background:#fff3d4e8!important;box-shadow:0 2px 6px #0006!important;margin:0!important}
 html body .wrap .layout #chefBar #chefAvatarSprite{width:24px!important;height:24px!important}
 html body .wrap .layout #chefBar #chefName{font-size:12px!important}
 html body .wrap .layout #chefBar #chefCast{min-height:22px!important;height:22px!important;font-size:12px!important;padding:0 10px!important;border-radius:11px!important}
-html body .wrap .layout .panel:has(#chefBar:not([hidden])) #formationDock{bottom:48px}
 html body .wrap .layout .panel:has(#chefBar:not([hidden])) #field #contextGuide:not([hidden]){translate:0 -34px!important}
 }
 }

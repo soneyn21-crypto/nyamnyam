@@ -1,5 +1,6 @@
 """100 fixed seeds at ten milestones. Usage: python play/tests/range_campaign.py URL"""
 import json,sys,shutil
+from pathlib import Path
 from clear import RUN, open_game, sync_playwright
 
 def run(url,baseline=False):
@@ -10,6 +11,7 @@ def run(url,baseline=False):
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
         page=open_game(browser,url)
+        page.add_script_tag(path=str(Path(__file__).with_name('range_fixture.js')))
         if baseline:page.evaluate('globalThis.rangeBudgets=undefined')
         page.emulate_media(reduced_motion='reduce')
         page.evaluate('window.stdRankPaused=()=>false')

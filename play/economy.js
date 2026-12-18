@@ -10,17 +10,14 @@
  const w=Object.assign({gold:1500,cash:300},read(WK,{}));// 처음 시작 선물: 골드 1,500 · 다이아 300
  for(const k of ['gold','cash'])if(!Number.isSafeInteger(w[k])||w[k]<0)w[k]=0;
  if(window.BETA_UNLIMITED){w.gold=Math.max(w.gold,999999);w.cash=Math.max(w.cash,999999)}
+ // Retire the old device unlock in the same write as its one-time refund.
+ if(w.formation===true){
+  w.gold+=1500;
+  delete w.formation;
+ }
  write(WK,w);
  const listeners=new Set(),notify=()=>{for(const f of listeners)try{f()}catch{}};
  const changed=()=>{write(WK,w);notify()};
- // The debit and permanent benefit must succeed together, even if storage is full.
- const formationPrice=1500;
- function purchaseFormation(){
-  if(w.formation===true||w.gold<formationPrice)return false;
-  const next={...w,gold:w.gold-formationPrice,formation:true};
-  try{localStorage.setItem(WK,JSON.stringify(next))}catch{return false}
-  Object.assign(w,next);notify();return true;
- }
  const wallet={
   // Store discovery and its one-time bonus in the same wallet snapshot.
   discovered:id=>Array.isArray(w.variants)&&w.variants.includes(id),
@@ -30,7 +27,6 @@
    if(first||bounty)wallet.gold+=bounty+(first?10:0);
    return first;
   },
-  formationPrice,purchaseFormation,get formation(){return w.formation===true},
   get gold(){return w.gold},set gold(v){w.gold=Math.max(0,Math.floor(+v||0));changed()},
   get cash(){return w.cash},set cash(v){w.cash=Math.max(0,Math.floor(+v||0));changed()},
   on(f){listeners.add(f)}

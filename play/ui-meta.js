@@ -82,6 +82,15 @@
  }
  function receive(node){
   if(node===active)return;
+  // A tapped lock needs an immediate explanation, even during a reward toast.
+  if(node.dataset.immediate==='yes'&&active?.isConnected){
+   if(!active.dataset.immediate)queue.unshift({node:active.cloneNode(true),host:active.parentElement});
+   active.remove();
+   clearTimeout(timer);
+   active=node;
+   timer=setTimeout(()=>{node.remove();next()},2400);
+   return;
+  }
   if(!active?.isConnected&&!queue.length){
    active=node;
    clearTimeout(timer);

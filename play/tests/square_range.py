@@ -9,9 +9,10 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda exc:errors.append(str(exc)))
     page.add_init_script("""window.stdTurnInTest=true;
-    for(const [k,v] of Object.entries({'tutorial.v1':'done','story.v2':'["opening:1"]','autoMerge.v1':'off','helper.v1':'off'}))
+    for(const [k,v] of Object.entries({'tutorial.v1':'done','story.v2':'["opening:1"]','autoMerge.v1':'off','helper.v1':'off','sys.v1':'{"legacy":true}'}))
      localStorage.setItem('nyamnyam.play.'+k,v);""")
     page.goto(sys.argv[1])
+    page.add_script_tag(path=str(Path(__file__).with_name('range_fixture.js')))
     page.wait_for_selector('#boot',state='detached')
     ev=page.evaluate
     ev("""()=>{
@@ -85,6 +86,8 @@ with sync_playwright() as pw:
     assert page.locator('#rangeArea').is_visible()
     page.mouse.up()
     ev("()=>{showHome();enterLobby();$('collectionOpen').click()}")
+    page.locator(".sysCodexTop .p16Old").tap(timeout=7500)
+    page.wait_for_timeout(350)
     page.locator('.labNav button').nth(2).tap(timeout=4000)
     page.locator('.recipeCard .rangeToken').first.wait_for(timeout=3000)
     snap('album')

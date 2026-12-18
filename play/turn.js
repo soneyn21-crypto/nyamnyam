@@ -223,7 +223,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(document.body.dataset.turn!==turn)document.body.dataset.turn=turn;
   const prepHand=show&&phase==='prep'&&s.hand;
   document.getElementById('exchange')?.toggleAttribute('data-no-gold',!!(prepHand&&!s.exchanged&&s.coins<exchangeCost(s)));
-  if(!show){setLock(false);globalThis.boardFormation?.clear();if(bar&&!bar.hidden)bar.hidden=true;return}
+  if(!show){setLock(false);if(bar&&!bar.hidden)bar.hidden=true;return}
   if(!bar){bar=document.createElement('div');bar.className='turnBar';bar.innerHTML='<div><b></b><br><small></small></div><button id="turnStart" type="button"></button>';bar.querySelector('button').onclick=e=>{e.stopPropagation();start()}}
   const parent=document.querySelector('.kitchen');
   if(bar.parentNode!==parent)parent.append(bar);
@@ -245,7 +245,6 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(!btn.firstElementChild)btn.replaceChildren(document.createElement("span"));
   label(btn.firstElementChild,phase==='fight'?'전투 중…':'전투 시작');
 
-  globalThis.boardFormation?.update(s);
   if(bar.hidden)bar.hidden=false;
   yieldTo();
  }

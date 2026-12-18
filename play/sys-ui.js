@@ -12,7 +12,7 @@
  const STAR_TIER=s=>s<=3?'low':s<=5?'mid':s<=7?'high':'top';
  const RANGE_ICON={circle:'◎',line:'┃',fan:'◤',cross:'✚',global:'✺'};
  const topHost=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.body;
- const toast=t=>{const d=h('div','stdToast sysToast');d.setAttribute('role','status');d.textContent=t;topHost().append(d);setTimeout(()=>d.remove(),2400)};
+ const toast=(t,immediate=false)=>{const d=h('div','stdToast sysToast');if(immediate===true)d.dataset.immediate='yes';d.setAttribute('role','status');d.textContent=t;topHost().append(d);setTimeout(()=>d.remove(),2400)};
  const sfx=k=>{try{window.combatAudio?.play?.(k)}catch{}};
 
  const WNAME=["풍요의 왕국", "덩굴의 기록관", "태초의 뿌리", "황금 왕국의 변경", "폭풍의 항로", "신들의 대장간", "금단의 봉인지", "망자의 교역로", "영원한 겨울", "신들의 왕좌", "소금 사막 염전", "산호 해저 시장", "심연 소금고래의 둥지", "버섯 안개 숲", "초콜릿 폭포 협곡", "치즈 동굴 광산", "벚꽃 떡집 마을", "대나무 만두 계곡", "꿀벌 벌집 언덕", "사탕 구름 하늘섬", "열대 과일 정글 섬", "증기 기관 주방 공장", "달빛 야시장 골목", "차밭 안개 산맥", "젤리 수정 동굴", "해적선 갑판 부엌", "유령 제과점 저택", "온천 달걀 마을", "태엽 디저트 공방", "거대 수박 밭", "포도원 고성", "피자 화덕 광장", "라면 국물 계곡", "마카롱 무지개 정원", "거목 다락 부엌", "별사탕 운석 분화구", "향신료 신전 유적", "구름 위 하늘 정원", "심해 얼음 수정궁", "균열의 혼돈 주방"];window.nyamWorldNames=WNAME;
@@ -47,7 +47,7 @@
  let tab='camp',campView={d:null,w:null};
  for(const [id,label,feat] of TABS){
   const b=h('button','sysTab');b.type='button';b.dataset.tab=id;b.setAttribute('role','tab');b.innerHTML='<span>'+label+'</span>';
-  b.onclick=()=>{if(feat&&!S.unlocked(feat)){toast(S.lockText(feat));return}open(id)};
+  b.onclick=()=>{if(feat&&!S.unlocked(feat)){toast(S.lockText(feat),true);return}open(id)};
   nav.append(b);
  }
  hub.querySelector('.sysX').onclick=()=>hub.close();
@@ -136,7 +136,7 @@
   box.prepend(guide);
   if(undo)rec.textContent='추천 취소';
   rec.onclick=()=>{
-   if(!S.unlocked('form')){toast(S.lockText('form'));return}
+   if(!S.unlocked('form')){toast(S.lockText('form'),true);return}
    const form=S.state.form;
    if(undo){
     if(undo.after!==JSON.stringify(form)){stageSheet(info);return}
@@ -305,7 +305,7 @@
     const o=S.owned(u.id),b=h('button','sysCodexCell');b.type='button';
     if(o){const c=card(u.id,bestRar(u.id));if(c)b.append(c);const dots=h('span','sysDots');for(const r of D.rarities){const i=h('i','',r[0]);i.classList.toggle('on',!!o[r]);i.title=r;dots.append(i)}b.append(dots);b.onclick=()=>unitSheet(u.id)}
     else{b.classList.add('unknown');b.append(h('img','sysBack')),b.lastChild.src='art/ui/card-back.webp',b.lastChild.alt='',b.lastChild.loading='lazy';b.classList.add('recipeLock');b.setAttribute('aria-label','미수집 · 뽑기 안내');
-     b.onclick=()=>{if(!S.unlocked('gacha'))return toast(S.lockText('gacha'));open('gacha')}}
+     b.onclick=()=>{if(!S.unlocked('gacha'))return toast(S.lockText('gacha'),true);open('gacha')}}
     g.append(b);
    }
    body.append(g);
@@ -411,7 +411,7 @@
   const r=S.ranking();
   body.append(h('div','sysRankTop','<img src="art/ui/icon-trophy-laurel.webp" alt="" loading="lazy"><b>끝없는 심연 최고 '+r.best+'층</b><small>이 기기 기록</small>'));
   const go=h('button','sysBtn primary','심연 '+(r.best+1)+'층 도전');go.type='button';go.dataset.sys='abyss';
-  go.onclick=()=>{if(!S.unlocked('abyss')){toast(S.lockText('abyss'));return}hub.close();window.nyamSysBattle?.start(S.abyssInfo(r.best+1))};
+  go.onclick=()=>{if(!S.unlocked('abyss')){toast(S.lockText('abyss'),true);return}hub.close();window.nyamSysBattle?.start(S.abyssInfo(r.best+1))};
   body.append(go);
   const ol=h('ol','sysRankList');
   r.runs.forEach((x,i)=>{const li=h('li','','<b>'+(i+1)+'</b> '+x.f+'층 <small>'+new Date(x.at).toLocaleDateString('ko-KR')+'</small>');ol.append(li)});

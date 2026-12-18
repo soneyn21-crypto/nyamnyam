@@ -42,10 +42,7 @@
  }
  #dialog.jokerchoice .jokerUtilityR07:only-child{margin-left:auto!important}
  #dialog.jokerchoice .jokerIntro{margin:0!important;font-size:clamp(11px,3.3dvh,18px)!important;line-height:1.2!important;min-height:0!important}
- .panel #chefBar:not([hidden]),.panel #formationDock{position:static!important;flex:0 0 30px!important;height:30px!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-items:center!important}
- #formationDock #autoArrange{border-radius:10px!important;width:auto!important;height:30px!important;min-height:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:0 9px!important;flex:none!important;color:white!important;line-height:1!important}
- #autoArrange :is(img,span){position:static!important;width:21px!important;height:21px!important;font:700 21px/21px sans-serif!important;margin:0!important;transform:none!important}
- #autoArrange b{font-size:12px!important;color:white!important}
+ .panel #chefBar:not([hidden]){position:static!important;flex:0 0 30px!important;height:30px!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;align-items:center!important}
  body[data-turn=fight] .fightBanner>:is(img,strong,#fightWave){display:none!important}
  .f2Tool,.f2Tool :is(b,small){color:white!important;-webkit-text-fill-color:white!important;text-shadow:0 1px 2px #16101b!important;opacity:1!important}
  .f2Tool{background:linear-gradient(#385069,#1c293a)!important}

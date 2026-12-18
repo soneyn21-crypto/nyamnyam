@@ -1,5 +1,6 @@
 """python play/tests/range_dps.py URL [trials] [levels ...]"""
 import json
+from pathlib import Path
 from clear import RUN, open_game, shutil, sys, sync_playwright
 
 # Keep the real turn loop. Count effective direct and secondary damage, including idle time.
@@ -20,6 +21,7 @@ sim = RUN.replace(' const wins=[];',meter+' const wins=[];').replace(
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
     page=open_game(browser,sys.argv[1])
+    page.add_script_tag(path=str(Path(__file__).with_name('range_fixture.js')))
     for level in list(map(int,sys.argv[3:])) or [1,5,10,30,150,300]:
         result=page.evaluate(sim,[level,int(sys.argv[2]) if len(sys.argv)>2 else 40])
         assert min(result['seconds'])>0

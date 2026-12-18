@@ -206,7 +206,6 @@
  .kitchen :is(#reroll,#exchange,#adTrade){position:relative!important;padding:0 0 0 9%!important;text-align:center!important;line-height:1.08!important;white-space:nowrap!important}
  .kitchen :is(#reroll,#exchange,#adTrade)::before{position:absolute!important;inset:50% auto auto 7%!important;translate:0 -50%!important;transform:none!important;background:var(--glyph) center/contain no-repeat!important;width:16%!important;height:55%!important;margin:0!important}
  .kitchen #adTrade{font-size:clamp(11px,min(1.86vw,2.85dvh),16px)!important}
- #autoArrange img{width:1.48em!important;height:1.48em!important;object-fit:contain!important}
  small:has(>.cfxGain){position:relative!important;color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0!important;overflow:visible!important}
  small:has(>.cfxGain){visibility:hidden!important}
  small>.cfxGain{visibility:visible!important;position:absolute!important;inset:0 auto 0 50%!important;translate:-50% 0!important;width:max-content!important;display:grid!important;place-items:center!important;font:clamp(10px,min(1.85vw,3dvh),16px)/1 Kitchen,sans-serif!important;white-space:nowrap!important;color:#ffea7e!important;text-shadow:0 1px 2px #401700!important;pointer-events:none!important}
@@ -243,14 +242,9 @@
  .dishReadout article b{margin-left:auto;color:#125348!important}
  .dishReadout header{background:#704231;color:#fff6d6}
  .dishReadout footer{grid-column:1/-1;flex-wrap:wrap;background:#efddb0;font-size:.93em}
- #formationDock:has(#autoArrange:not([hidden])){height:46px!important;flex:0 0 46px!important}
- #formationDock #autoArrange{height:44px!important;min-height:44px!important}
- #formationDock #contextGuide{min-width:0!important;white-space:normal!important;line-height:1.17!important;text-align:center!important}
 }
 @layer studio {
  #unitInspectBar:not([hidden]){display:flex!important;position:static!important;flex:0 0 44px!important;min-width:0!important;height:44px!important;padding:0!important;margin:0!important}
- #formationDock #unitInspectBar:not([hidden]){flex:1 1 auto!important}
- #formationDock:has(#unitInspectBar:not([hidden])) #contextGuide{display:none!important}
  #unitInspectBar #inspect:not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;line-height:1.1!important;font-size:clamp(12px,2.65dvh,19px)!important;padding:0 6px!important;color:#fff4cd!important;background:linear-gradient(#4e3765,#281b39)!important;border:2px solid #dfb871!important;border-radius:12px!important;box-shadow:inset 0 2px 3px #fff3!important;text-shadow:0 1px 2px #190a10!important;white-space:normal!important}
 }
 @layer studio {

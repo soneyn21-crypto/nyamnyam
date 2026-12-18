@@ -64,7 +64,7 @@
    b.textContent=left>0?'재전송 '+left+'초':'다시 보내기'
   }
   tick();timer=setInterval(tick,500)
-  update(sent?'메일 찾기 · Supabase Auth 〈Confirm your email address〉':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
+  update(sent?'메일함에서 냠냠디펜스 또는 Supabase Auth를 검색하세요.':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
  }
  function resume(){
   if(!waiting||busy||!dialog.open||document.hidden||Date.now()-lastTry<1500)return
