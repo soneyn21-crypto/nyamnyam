@@ -36,15 +36,20 @@ window.series53=(()=>{
    else if(u&&ready(id))loose.push(u)
   }
   const recipes=collectionLab.list.filter(r=>!r.series&&!r.hidden&&!r.season&&!cards.has(r.id))
+  // Some collectible ingredients have no matching combat recipe. Prefer
+  // ingredient overlap, then the same combat role, then the closest strength.
   const choices=loose.map(u=>[u,recipes.map(r=>{
    const names=r.need.map(i=>M[i]?.[0])
    const common=u.need.filter(n=>names.includes(n)).length
-   return {r,score:common?common*10/(names.length+u.need.length)+Number(names.includes(u.need[0])):0}
-  }).filter(e=>e.score).sort((a,b)=>b.score-a.score)])
-  choices.sort((a,b)=>a[1].length-b[1].length)
-  for(const [u,options] of choices){
-   const hit=options.find(({r})=>!links.has(r.id))
-   if(hit)links.set(hit.r.id,u.id)
+   const fallback=(u.role===r.role?.trim()?.split(' · ')[0]?0.2:0.1)+.05/(1+Math.abs((r.highGrade||1)-u.star))
+   return {r,common,score:common?common*10/(names.length+u.need.length)+Number(names.includes(u.need[0])):fallback}
+  }).sort((a,b)=>b.score-a.score)])
+  choices.sort((a,b)=>a[1].filter(x=>x.common).length-b[1].filter(x=>x.common).length)
+  const assigned=new Set()
+  for(const exact of [true,false])for(const [u,options] of choices){
+   if(assigned.has(u.id))continue
+   const hit=options.find(({r,common})=>!!common===exact&&!links.has(r.id))
+   if(hit){links.set(hit.r.id,u.id);assigned.add(u.id)}
   }
   return links
  }

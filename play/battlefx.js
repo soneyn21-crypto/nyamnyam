@@ -134,20 +134,21 @@
   }
   if(observed!==host){
    bounds.disconnect();bounds.observe(host);observed=host;
-   W=host.clientWidth;H=host.clientHeight;
+   W=(typeof laneWidth==='number'&&laneWidth)||host.clientWidth;
+   H=(typeof laneHeight==='number'&&laneHeight)||host.clientHeight;
   }
   return W>40;
  }
  // Keep a small pool of dense-wave shots in their own layout boundary.
  const shots=[],leased=new Set();
  function clear(){
-  cur=null;streaks.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
+  cur=null;streaks.clear();decals.clear();sweeps.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
   for(const f of flights.values())retire(f);
   for(const entry of active)entry.dispose();
   for(const el of leased)release(el,el.trigger);
  }
  // 절전이어도 적 80마리 미만이면 정식 연출 유지(대표: 최적화로 확정 이펙트 끄지 말 것, 개수만 줄임)
- const packed=()=>player?.enemies.length>=80&&(globalThis.stdCombatPerf?.low||sp()===3);
+ const packed=()=>player?.enemies.length>=80&&(globalThis.stdCombatPerf?.low||globalThis.stdPower?.low||sp()>=2||player.enemies.length>=120);
  function release(el,animation){
   if(!leased.delete(el))return;
   el.remove();
@@ -311,7 +312,7 @@
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
 
   // Authored strips already include charge, reach and recoil. Retain the projectile.
-  if(globalThis.art53?.hasMotion(u.id))stat.poses=(stat.poses||0)+1;
+  if(globalThis.art53?.hasMotion(u.id,u.grade))stat.poses=(stat.poses||0)+1;
   else if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1;
   else if(!(sp()===3&&player.enemies.length>=80&&globalThis.motionBank?.get(u.id)?.body))lunge(i,ux,uy,cfg,leadMs);
   stat.shots++;
@@ -319,7 +320,7 @@
   retire(flights.get(i));
   if(!launch||impactPrefs.sprites===false)return;
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
-  if(packed()&&globalThis.stdPower?.low&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
+  if(packed()&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
   const charge=node('i','hit-flash',Math.max(24,h*1.18));
   if(charge){
    charge.style.translate=sx+'px '+sy+'px';
@@ -429,7 +430,7 @@
  }
  const reactions=new WeakMap(),sparks=new Map(),sparkLayer=document.createElement('canvas');
  const pen=sparkLayer.getContext('2d'),flare=new Image(),earth=new Image(),shock=new Image();
- flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
+ flare._fxKey='hit-flash';flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
  sparkLayer.className='strikeSparks';
  sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;contain:strict;will-change:transform';
  let sparkRelease=0,sparkFrame=0,lastPulse=-Infinity,lastCamera=-Infinity,camera,flash;
@@ -441,33 +442,59 @@
  function texture(key){
   let img=textures.get(key);
   if(!img){
-   img=new Image();img.decoding='async';img.src=A+key+'.webp';textures.set(key,img);
+   img=new Image();img.decoding='async';img.src=A+key+'.webp';img._fxKey=key;textures.set(key,img);
   }
   return img;
  }
+ // Reuse the ingredient atlas region selected by the recipe UI. If an
+ // optional pantry sheet isn't present the standard shot remains available.
+ const ingredientSources=new Map()
+ function foodRegion(u,target){
+  const need=dish(u.id).need
+  if(!need?.length)return null
+  const id=need[target.uid%need.length]
+  const pantry=globalThis.pantryBackground?.('food/raw'+id)
+  const style=pantry||ingredientAtlasStyle(id)
+  const url=style?.match(/url\(([^)]+)\)/)?.[1]
+  if(!url)return null
+  let image=ingredientSources.get(url)
+  if(!image){
+   image=new Image();image.decoding='async';image.src=url
+   ingredientSources.set(url,image)
+  }
+  if(!image.complete||!image.naturalWidth)return null
+  const pairs=[...style.matchAll(/([\d.]+)%\s+([\d.]+)%/g)]
+  if(pairs.length!==2)return null
+  const [,x,y]=pairs[pantry?0:1],[,w,h]=pairs[pantry?1:0]
+  const sw=100*image.naturalWidth/w,sh=100*image.naturalHeight/h
+  return [image,Math.round((image.naturalWidth-sw)*x/100),Math.round((image.naturalHeight-sh)*y/100),sw,sh]
+ }
  function streak(i,u,target,sx,sy,bx,by,h,lead,len,reach,profile){
   const {shot,kind,family}=profile;
-  if(kind==='food')return false; // Ingredient-atlas shots retain their recipe art.
+  const food=kind==='food'&&globalThis.stdPower?.low&&foodRegion(u,target);
+  if(kind==='food'&&!food)return false;
   const thrust=kind==='spear',slam=family==='blunt',beam=kind==='breath';
   const img=texture(shot||(thrust?'wp-holylance':slam?'wp-hammer':kind==='claw'?'sl-claw-red':'sl-sweep-cyan'));
   if(!img.naturalWidth||!flare.naturalWidth)return false;
   const velocity=dish(u.id).profile?.velocity;
   const ms=shot?(velocity&&!beam?Math.min(lead*.78,Math.max(80,1000*(len-reach)/velocity/sp())):lead*.78):lead;
   const size=shot?Math.max(26,Math.min(48,h*1.26)):Math.max(36,h*(thrust?1.6:1.92));
-  streaks.set(i,{i,u,target,img,sx,sy,bx,by,h,lead,ms,size,shot,thrust,slam,beam,
+  streaks.set(i,{i,u,food,arc:food?Math.min(37,len*.18):0,target,img,sx,sy,bx,by,h,lead,ms,size,shot,thrust,slam,beam,
    tail:beam?texture('wp-arrowfire'):img,start:performance.now(),shown:false});
   stat.batched=(stat.batched||0)+1;
   startSparks();
   return true;
  }
- function blit(img,x,y,angle,size,alpha){
+ function blit(img,x,y,angle,size,alpha,region){
   if(alpha<=0||!img.naturalWidth)return;
+  const small=globalThis.stdPower?.low&&stdBattleFx.compactArt?.get(img._fxKey)
   const c=Math.cos(angle)*sparkRatio,s=Math.sin(angle)*sparkRatio;
   pen.setTransform(c,s,-s,c,x*sparkRatio,y*sparkRatio);
   pen.globalAlpha=Math.min(1,alpha);
   const k=size/Math.max(img.naturalWidth,img.naturalHeight);
   const w=img.naturalWidth*k,h=img.naturalHeight*k;
-  pen.drawImage(img,-w/2,-h/2,w,h);
+  if(region){pen.drawImage(...region,-size/2,-size/2,size,size);return}
+  pen.drawImage(small||img,-w/2,-h/2,w,h);
  }
  function drawStreaks(now){
   for(const f of streaks.values()){
@@ -489,8 +516,8 @@
      const q=j/3,a=t-q*(beam?.94:.52);
      if(a<=0)continue;
      const drift=beam&&j?Math.sin(13*t-j)*size*.09:0;
-     blit(!j?img:j===1||beam?f.tail:flare,sx+dx*a-Math.sin(angle)*drift,sy+dy*a+Math.cos(angle)*drift,
-      angle,size*(1-q*.7),Math.min(1,a*7)*(j?(1-q)*(beam?.95:.6):1));
+     blit(!j?img:j===1||beam?f.tail:flare,sx+dx*a-Math.sin(angle)*drift,sy+dy*a+Math.cos(angle)*drift-4*f.arc*a*(1-a),
+      f.food?Math.atan2(dy-4*f.arc*(1-2*a),dx):angle,size*(1-q*.7),Math.min(1,a*7)*(j?(1-q)*(beam?.95:.6):1),!j&&f.food);
     }
    }else{
     const follow=Math.max(0,(age-lead)/92),q=thrust?t*t:t;
@@ -504,17 +531,108 @@
  function startSparks(now){
   if(sparkFrame)return;
   clearTimeout(sparkRelease);
-  const ratio=Math.min(devicePixelRatio,packed()&&globalThis.stdPower?.low?1.25:2);
+  const ratio=Math.min(devicePixelRatio,packed()?(globalThis.stdPower?.low?1:1.5):2);
   const sw=Math.round(W*ratio),sh=Math.round(H*ratio);
   if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
   sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);
   if(!sparkLayer.isConnected)$('enemies').append(sparkLayer);
   if(now!==undefined)drawSparks(now);else sparkFrame=requestAnimationFrame(drawSparks);
  }
+ // One contact imprint on the existing spark canvas. Ground and debris have
+ // independent clocks: crush, fault propagation, then a short ballistic arc.
+ function breakGround(f,t,lite){
+  const c=pen,r=f.r*(f.crown?1.56:f.heavy?1.23:.9),seed=f.seed;
+  const hot=f.color,glass=f.glass,fade=Math.min(1,(1-t)*2.7);
+  const q=1-(1-Math.min(1,t*2.45))**3;
+  const n=lite?4:f.crown?10:7;
+  c.save();c.translate(0,.32*f.r);c.scale(r,r);
+  if(f.heavy||f.crown){
+   c.save();c.scale(1,.42);c.lineJoin='bevel';
+   for(let i=0;i<n;i++){
+    const a=i*6.283/n+seed*.21,l=(.68+.36*Math.sin(7.33*i+seed))*(.16+q);
+    c.save();c.rotate(a);c.scale(l,l);
+    c.beginPath();c.moveTo(0,-.15);c.lineTo(.33,-.041);c.lineTo(.54,-.13);
+    c.lineTo(.49,-.055);c.lineTo(.74,-.09);c.lineTo(1,-.23);c.lineTo(.71,-.032);
+    c.lineTo(.4,.02);c.lineTo(.443,-.067);c.lineTo(.16,.10);c.closePath();
+    c.globalAlpha=.88*fade;c.fillStyle='#261526';c.fill();
+    c.globalAlpha=Math.max(0,1-t*1.6);c.strokeStyle=hot;c.lineWidth=.024;c.stroke();c.restore()
+   }
+   c.restore()
+  }
+  // A brief edge facing the attacker. No screen-wide white frame.
+  if(t<.43){
+   c.save();c.translate(0,-.32);c.rotate(Math.atan2(f.dy||0,f.dx||1));
+   c.scale(.63+q*.63,.63+q*.46);c.globalAlpha=(1-t/.43)*.94;
+   for(let i=0;i<5;i++){
+    c.rotate(1.2566);const reach=i%2?.87:.58;
+    c.beginPath();c.moveTo(-.1,-.14);c.lineTo(reach,.02);c.lineTo(-.12,.15);c.fillStyle=hot;c.fill();
+    c.beginPath();c.moveTo(-.09,-.09);c.lineTo(reach*.68,0);c.lineTo(-.09,.07);c.fillStyle='#fffbe0';c.fill()
+   }
+   c.restore()
+  }
+  for(let j=0;j<n;j++){
+   const v=j*2.39+seed,dx=Math.cos(v)*1.51+(f.dx||0)*.49,vy=1.82+1.22*Math.abs(Math.sin(v*2.33));
+   const x=dx*(.08+t),y=2.98*t*t-vy*t;
+   if(y>.15)continue
+   const a=(.054+.044*Math.cos(v*.72))*(1-.55*t)
+   c.save();c.globalAlpha=fade;c.translate(x,y);c.rotate(v+t*dx*5);c.scale(a,a);
+   c.fillStyle=glass?'#183460':'#392233';
+   c.beginPath();c.moveTo(-.72,-.93);c.lineTo(.91,-.54);c.lineTo(.64,.55);
+   c.lineTo(-.24,glass?2.15:1.24);c.lineTo(-1,.38);c.closePath();c.fill();
+   c.fillStyle=hot;c.beginPath();c.moveTo(-.72,-.93);c.lineTo(.91,-.54);c.lineTo(.28,.18);c.lineTo(-1,.38);c.fill();
+   c.fillStyle='#fff3cf';c.fillRect(-.76,-.91,1.03,.19);c.restore()
+  }
+  c.restore()
+ }
+ // Dense waves share one canvas for weapon follow-through. A new strike
+ // from the same slot supersedes its old tail, not the victim's reaction.
+ const sweeps=new Map();
+ function sweep(i,kind,color,angle,dir,duration){
+  if(!globalThis.stdPower?.low||player.enemies.length<80||!impactPrefs.sprites||!ready())return false;
+  const [x,y]=unitCenter(i);
+  sweeps.set(i,{kind,color,angle,dir,duration,x,y,start:performance.now()});
+  startSparks();
+  return true;
+ }
+ function drawSweeps(now){
+  const size=Math.min(W*.10,H*.17);
+  for(const [i,f] of sweeps){
+   const t=Math.max(0,(now-f.start)/f.duration);
+   if(t>=1){sweeps.delete(i);continue}
+   const {kind,color,angle,dir}=f;
+   pen.save();pen.translate(f.x*W/100,f.y*H/100);pen.rotate(angle);
+   pen.globalAlpha=Math.min(1,2*(1-t));pen.scale(size,size);
+   if(kind==='spear'){
+    pen.translate(.36+t*.48,0);
+    for(const [fill,r] of [[color,.082],['#fff',.033]]){
+     pen.fillStyle=fill;pen.beginPath();pen.moveTo(-.32,0);pen.lineTo(.24,-r);
+     pen.lineTo(.64,0);pen.lineTo(.24,r);pen.closePath();pen.fill();
+    }
+   }else{
+    const blunt=kind==='blunt',twin=kind==='twin';
+    for(let k=0;k<(twin?2:1);k++){
+     const sign=k?-dir:dir;
+     pen.save();pen.rotate(sign*((t-.46)*(blunt?.55:1.8)+(twin?.38:0)));
+     for(const [ink,width] of [[color,.105],['#fff',.038]]){
+      pen.lineWidth=width;pen.strokeStyle=ink;pen.beginPath();
+      pen.arc(.12,0,(blunt?.48+.45*t:.65+.16*t),-.72,.72);pen.stroke();
+      if(blunt){pen.beginPath();pen.arc(.12,0,.35+.45*t,-.55,.55);pen.stroke()}
+     }
+     pen.restore();
+    }
+   }
+   pen.restore();
+  }
+ }
  function drawSparks(now){
   sparkFrame=0;pen.clearRect(0,0,W,H);
-  if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear()}
+  if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear();decals.clear();sweeps.clear()}
   if(streaks.size)drawStreaks(now);
+  if(sweeps.size)drawSweeps(now);
+  if(decals.size)drawDecals(now);
+  let imprints=globalThis.stdPower?.low?2:5;
+  // Limit only coincident additive texture passes. Preserve per-hit kick and fragments.
+  let highlights=packed()?4:Infinity;
   for(const [e,f] of sparks){
    const t=Math.max(0,(now-f.start)/280);
    if(t>=1){sparks.delete(e);continue}
@@ -522,20 +640,22 @@
    if(perfOn&&(x<-2*r||y<-2*r||x>W+2*r||y>H+2*r))continue;   // 화면 밖 불꽃은 그리지 않음
    const ratio=sparkRatio,alpha=Math.min(1,(1-t)*2);
    pen.setTransform(ratio,0,0,ratio,x*ratio,y*ratio);
-   if(f.heavy&&earth.naturalWidth){
+   if(f.imprint&&imprints-->0)breakGround(f,t,sparks.size>7||globalThis.stdPower?.low);
+   if(!f.imprint&&f.heavy&&earth.naturalWidth&&(!f.group||highlights>0)){
     pen.globalAlpha=alpha*(f.group?.24:.48);
-    const h=earth.naturalHeight;
-    pen.drawImage(earth,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);
+    const ground=globalThis.stdPower?.low&&stdBattleFx.compactArt?.get('sheet-hit-earth')||earth;
+    const h=ground.naturalHeight||ground.height;
+    pen.drawImage(ground,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);
    }
    if(f.wave&&shock.naturalWidth){
     const d=f.wave*p;
     pen.globalAlpha=alpha*.52;pen.drawImage(shock,-d,-d,2*d,2*d);
    }
    pen.globalCompositeOperation='lighter';
-   if(t<.295&&flare.naturalWidth){
+   if(t<.295&&flare.naturalWidth&&highlights-->0){
     const d=r*(f.group?1.24:f.heavy?2:1.48)*(1-t);
     pen.globalAlpha=alpha*Math.max(0,1-t*3.4);
-    pen.drawImage(flare,-d/2,-d/2,d,d);
+    pen.drawImage(globalThis.stdPower?.low&&stdBattleFx.compactArt?.get("hit-flash")||flare,-d/2,-d/2,d,d);
    }
    pen.globalAlpha=alpha;
    pen.rotate((e.uid%13)*.38);
@@ -547,7 +667,7 @@
     pen.fillStyle='#fff';pen.fillRect(a*.75,-.6,b*.85-a*.75,1.2);
    }
    pen.globalCompositeOperation='source-over';
-   if(f.heavy){
+   if(f.heavy&&!f.imprint){
     pen.globalAlpha=1;
     for(let j=0;j<5;j++){
      const dx=x+(j-2)*r*p*.65,dy=y+r*(t*t-1.8*t)*(1+j%2);
@@ -557,9 +677,8 @@
    }
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
-  if(sparks.size||streaks.size)sparkFrame=requestAnimationFrame(drawSparks);
-  else if(packed())sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
-  else sparkLayer.remove();
+  if(sparks.size||streaks.size||sweeps.size||decals.size)sparkFrame=requestAnimationFrame(drawSparks);
+  else sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
   // Keep the transparent canvas mounted until clear() between battles.
  }
  function contacts(hits,now){
@@ -571,13 +690,24 @@
    const skill=q.rangeKind||q.recipeCue||q.chefCue||q.authoredSkill||['area','chain','splash','pierce','burn','zone'].includes(q.cadence);
    const major=q.rangeKind==='world',heavy=!!(skill||q.critical||q.cadence==='heavy');
    const e=q.enemy,[x,y,h]=globalThis.enemyPaintPoint?.(e)||point(e);
-   const hold=impactPrefs.hold&&heavy?(major?120:70):0;
+   const crown=q.grade>=6&&globalThis.sovereign?.has(+globalThis.art53?.resolve(q.dishId)?.slice(1));
+   const direct=!q.secondary&&q.dishId&&q.grade>=1;
+   const hold=impactPrefs.hold?Math.round((crown?(skill?86:52):heavy?(major?96:61):direct?30:0)/Math.sqrt(sp())):0;
    power=Math.max(power,major?10:heavy?6:Math.min(3,1+(q.grade||1)*.24));
-   white||=!!(skill||q.critical);
+   white||=!crown&&!!(skill||q.critical);
    const color=({water:'#52dcff',ice:'#91ffff',earth:'#ff923d',magic:'#cc84ff',fire:'#ff5424',holy:'#ffe467',nature:'#87f849'})[q.rangeElement]||
     (q.dishId?unitFx.profile(q.dishId,q.grade).edge:'#ffbe35');
    const f=q.feel={x,y,start:now,until:now+hold,hold,heavy,kick:major?14:heavy?12:8,
     group:hits.length>1,r:Math.max(16,h),count:dense?4:heavy?10:6,color};
+   f.imprint=!!(direct||q.rangeKind)&&q.loss>0;
+   f.glass=q.rangeElement==='water'||q.rangeElement==='ice'||globalThis.art53?.resolve(q.dishId)==='r027';
+   f.seed=(e.uid||0)%17;f.crown=!!crown;
+   if(crown)f.color=globalThis.regalia?.color(+art53.resolve(q.dishId).slice(1))||color;
+   if(f.imprint&&Number.isInteger(q.i)&&q.i>=0&&q.i<player.board.length){
+    const [ox,oy]=unitCenter(q.i),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
+    f.dx=dx/d;f.dy=dy/d;
+    f.kick=Math.min(h*.54,crown?(skill?18:12):heavy?13:8)*(e.type==='boss'?.42:1);
+   }
    reactions.set(e,f);
    if(!q.rangeKind&&(q.recipeCue==='area'||q.authoredSkill==='area'||['area','splash'].includes(q.cadence))&&!waves.has(q.i)){
     waves.add(q.i);f.wave=Math.max(W*.1,h*2);
@@ -586,7 +716,7 @@
   }
   if(sparks.size)startSparks(now);
   // Merge simultaneous full-screen accents to avoid strobing during volleys.
-  if(white&&impactPrefs.flash&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){
+  if(white&&impactPrefs.flash&&now-lastPulse>420&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){
    // Keep a transparent overlay mounted between hits. Reparenting it
    // invalidates the entire HUD through body:has() rules in Chromium.
    lastPulse=now;const cover=flash??=document.createElement('div');
@@ -610,6 +740,70 @@
   const noise=n=>Math.sin(seed*n)*.5+.5;
   return {angle:40*noise(2.31)-20,scale:.85+.30*noise(4.78),x:18*noise(1.63)-9,y:18*noise(3.41)-9};
  }
+ // Keep the contact strip, weapon pass and shock ring in the same paint
+ // as the kick and debris. One bounded cache for pre-coloured atlas cells.
+ const decals=new Set(),inkCache=new Map()
+ function ink(img,cols,rows,fx){
+  const key=img.src+'|'+cols+'|'+(fx?fx.base+fx.edge:'')
+  if(inkCache.has(key))return inkCache.get(key)
+  const tile=document.createElement('canvas'),side=88
+  tile.width=side*cols;tile.height=side*rows
+  const c=tile.getContext('2d')
+  if(!c)return img
+  c.drawImage(stdBattleFx.compactArt?.get(img._fxKey)||img,0,0,tile.width,tile.height)
+  if(fx){
+   c.globalCompositeOperation='source-in'
+   const g=c.createLinearGradient(0,0,tile.width*.46,tile.height)
+   g.addColorStop(0,fx.edge);g.addColorStop(.58,fx.base);g.addColorStop(1,fx.edge)
+   c.fillStyle=g;c.fillRect(0,0,tile.width,tile.height)
+  }
+  if(inkCache.size>=24)inkCache.delete(inkCache.keys().next().value)
+  inkCache.set(key,tile)
+  return tile
+ }
+ function decal(e,xy,size,name,fx,skill,angle,delay){
+  const slash=atlas.get(slot(fx,skill,name)),img=slash||texture('sheet-'+name)
+  const n=slash?8:SHEET[name],cols=slash?4:n
+  if(!n||!img.complete||!img.naturalWidth)return false
+  const color=!slash&&skill!=='chain'&&skill!=='pierce'
+  const detail=skill!=='chain'&&skill!=='pierce'&&(skill||fx.kind==='claw'||fx.kind==='breath')
+  const mark=detail&&fx.art&&texture(fx.kind==='breath'?'sl-claw-red':fx.art)
+  if(mark&&!mark.naturalWidth)return false
+  for(const d of decals)if(d.e===e&&skill===d.skill)decals.delete(d)
+  if(decals.size>=6)decals.delete(decals.values().next().value)
+  decals.add({e,xy,size,skill,angle,n,cols,slash,fx,v:accent(),start:performance.now()+delay,
+   strip:ink(img,cols,slash?2:1,color&&fx),weapon:mark&&ink(mark,1,1,fx)})
+  startSparks()
+  return true
+ }
+ function drawDecals(now){
+  for(const d of decals){
+   const {e,xy,angle,skill,size,n,cols,slash,strip,weapon,fx,v}=d
+   const t=(now-d.start)/(skill?295:255)
+   if(t<0)continue
+   if(t>=1){decals.delete(d);continue}
+   const [x,y]=globalThis.enemyPaintPoint?.(e)||xy
+   const j=Math.min(n-1,Math.floor(t*n)),w=strip.width/cols,h=strip.height/(slash?2:1)
+   const arc=slash?t-.4:0,a=v.angle*Math.PI/180+(slash?angle+arc*2.27:t*.21)
+   const r=size*v.scale*(.78+.35*t)
+   pen.save();pen.translate(x,y)
+   pen.save();pen.translate((v.x+arc*38)*size*.01,(v.y+(slash?Math.sin(t*Math.PI)*12:-16*t))*size*.01)
+   pen.rotate(a);pen.globalAlpha=Math.min(1,t*5,(1-t)*3.2)
+   pen.drawImage(strip,j%cols*w,Math.floor(j/cols)*h,w,h,-r/2,-r/2,r,r)
+   pen.restore()
+   if(fx.family==='blunt'){
+    pen.strokeStyle=fx.edge;pen.lineWidth=2;pen.globalAlpha=1-t
+    pen.beginPath();pen.arc(0,0,size*(.07+.47*t),0,2*Math.PI);pen.stroke()
+   }
+   if(weapon){
+    const thrust=fx.kind==='spear'||fx.kind==='dart'
+    pen.rotate(angle+(thrust?0:t*2.3-1.18))
+    pen.globalAlpha=Math.min(t/.38,(1-t)/.62)*.95
+    pen.drawImage(weapon,size*((t-.5)*(thrust?.96:.33)-.5),-size/2,size,size)
+   }
+   pen.restore()
+  }
+ }
  const active=new Set();
  function impact(i,u,e,skill='',delay=0,repeat=false){
   if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false||impactPrefs.sprites===false)return;
@@ -630,6 +824,8 @@
   }
   const element=UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature';
   const name=(skill==='chain'||skill==='pierce'?HIT_ART[skill]:SIGN[fx?.kind])||HIT_ART[skill]||EL_HIT[fx?.element]||EL_HIT[element]||'hit-nature';
+  if(globalThis.stdPower?.low&&player.enemies.length>=80&&u.grade<6&&
+     decal(e,xy,size,name,fx,skill,Math.atan2(y-ay,x-ax),delay))return;
   const el=sheetNode(name,size);if(!el)return;
   el.dataset.impact=skill||'basic';el.dataset.kind=fx.kind;el.dataset.art='sheet-'+name;
   const ms=skill?295:255;
@@ -826,7 +1022,7 @@
    if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
   };
  }
- window.stdBattleFx={clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+ window.stdBattleFx={sweep,clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();
 
 // Area art has its own surface. Never lease or evict an impact strip.
@@ -853,14 +1049,38 @@
  for(const name of names){
   const image=new Image();image.src='art/fx/'+name+'.webp';art.set(name,image);
  }
+ // Warm the common hit and projectile textures serially off the main thread.
+ // The original HTML images remain the fallback and full-resolution source.
+ const compactArt=new Map()
+ let worker=null
+ function prepareArt(){
+  if(worker||compactArt.size||!globalThis.stdPower?.low||!window.Worker||
+    !window.OffscreenCanvas||!window.createImageBitmap)return
+  try{
+   const w=worker=new Worker('skill-raster.js?v=lane9')
+   const timer=setTimeout(stop,30000)
+   function stop(){clearTimeout(timer);w.terminate();worker=null}
+   w.onerror=stop
+   w.onmessage=({data:{name,bitmap,done}})=>{
+    if(done){stop();return}
+    compactArt.set(name,bitmap)
+   }
+   w.postMessage([...new Set(['sheet-hit-fire','sheet-hit-space','sheet-hit-earth','hit-flash',
+    'sheet-hit-ice','sheet-hit-nature','sheet-hit-holy','sl-claw-red','wp-arrowfire',...names])])
+  }catch{worker?.terminate();worker=null}
+ }
+ fx.compactArt=compactArt
+ addEventListener('nyampower',prepareArt)
+ prepareArt()
  const clamp=t=>Math.max(0,Math.min(1,t)),out=t=>1-(1-clamp(t))**3;
  let owner,raf=0,hero,W,H;
  function stamp(name,x,y,w,h,alpha=1,rot=0,t=0,glow=false){
   const grid=name.startsWith('sheet-')&&fx.atlas.get(fx.sheetSlot[name.slice(6)]);
-  const image=grid||art.get(name);
-  if(!image?.naturalWidth||alpha<=0||w<=0||h<=0)return;
-  const sh=image.naturalHeight/(grid?2:1),sw=name.startsWith('sheet-')?sh:image.naturalWidth;
-  const columns=image.naturalWidth/sw,n=grid?8:columns;
+  const image=grid||(globalThis.stdPower?.low&&compactArt.get(name))||art.get(name);
+  const iw=image?.naturalWidth??image?.width,ih=image?.naturalHeight??image?.height;
+  if(!iw||alpha<=0||w<=0||h<=0)return;
+  const sh=ih/(grid?2:1),sw=name.startsWith('sheet-')?sh:iw;
+  const columns=iw/sw,n=grid?8:columns;
   const k=Math.min(n-1,Math.floor(clamp(t)*n));
   // The given dimensions are a bounding box. Preserve each cell's aspect.
   const scale=Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale;
@@ -902,17 +1122,35 @@
   sheets.set(element,{...sheets.get(element),[phase]:sheet});
  }
  const manifest=fetch(root+'index.json').then(r=>r.json());
+ let loadGeneration=0;
  function loadSheets(small){
+  const generation=++loadGeneration;
   return manifest.then(({defaults,elements,available})=>{
    const requests=[];
    for(const [element,overrides] of Object.entries(elements)){
     if(!/^[a-z0-9-]+$/.test(element))continue;
     for(const phase of ['cast','projectile','impact','residue']){
      const config=overrides[phase]===undefined?defaults[phase]:overrides[phase];
-     if(config&&(!available||available.includes(element+'_'+phase)))requests.push(loadPhase(element,phase,config,small));
+     if(config&&(!available||available.includes(element+'_'+phase)))requests.push({element,phase,config});
     }
    }
-   return Promise.allSettled(requests);
+   const load=job=>loadPhase(job.element,job.phase,job.config,small);
+   if(!small)return Promise.allSettled(requests.map(load));
+   // Limit decode bursts while preparation switches into an active wave.
+   // Choose the next element from the board, then finish optional residue.
+   const work=async()=>{
+    while(requests.length&&generation===loadGeneration){
+     const active=new Set();
+     if(typeof player!=='undefined'&&player?.board){
+      for(const u of player.board)if(u)active.add(fx.element(u));
+     }
+     let i=requests.findIndex(q=>active.has(q.element)&&q.phase!=='residue');
+     const job=requests.splice(Math.max(i,0),1)[0];
+     try{await load(job)}catch{}
+     if(requests.length)await new Promise(r=>setTimeout(r,active.size?36:5));
+    }
+   };
+   return Promise.allSettled([work(),work()]);
   }).catch(()=>{}); // Offline, missing or invalid manifest keeps the original effects.
  }
  fx.skillSheetsReady=loadSheets(lite);
@@ -1066,6 +1304,7 @@
   for(const [x,y] of points)stamp('hit-flash',x*W/100,y*H/100,42*(1-t),42*(1-t),alpha*.83,t*3,0,true);
  }
  function draw(c,t){
+  if(c.area.sovereign)return sovereign.cast(ctx,c.area,t,W,H,c.dense||globalThis.stdPower?.low)
   if(c.area.kind==='sequence'){drawSequence(c);return}
   if(c.area.kind==='chain'||c.area.kind==='pierce'){arcs(c,t);return}
   const {area:a,dense}=c,[core,beam,slash,shard]=lookup[a.effect]||lookup[a.element]||lookup.magic;
@@ -1165,6 +1404,13 @@
   if(!impactPrefs.sprites||matchMedia('(prefers-reduced-motion: reduce)').matches||!enhancedFeedback())return;
   if(!surface())return;
   const dense=player.enemies.length>=80;
+  const no=Number(globalThis.art53?.resolve(u.id)?.slice(1))
+  if(u.grade>=6&&globalThis.sovereign?.has(no)){
+   globalThis.crownRig?.pulse(i,area)
+   globalThis.regalia?.accent(no)
+   enqueue({...area,sovereign:no,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(340,760/speed))
+   return
+  }
   if(world)cutin(u);
   const points=world?victims.slice(0,dense?16:80).map(e=>pos(e.d)):[];
   const seq=sequence(area.element,[area.x*W/100,area.y*H/100],[area.cx*W/100,area.cy*H/100],
@@ -1180,8 +1426,12 @@
   const host=$('enemies');
   if(perfOn&&sized!==host&&typeof ResizeObserver==='function'){sized=host;dirty=true;new ResizeObserver(()=>{dirty=true}).observe(host)}
   if(perfOn&&!dirty&&W&&H&&canvas.width){if(canvas.parentNode!==host)host.append(canvas);return true}
-  if(!canvas.isConnected||W!==host.clientWidth||H!==host.clientHeight){
-   W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;
+  // Share the lane observer with the enemy renderer. A layout read here can
+  // synchronously flush the entire grid on the first cast after a resize.
+  const w=perfOn&&typeof laneWidth==='number'&&laneWidth?Math.round(laneWidth):host.clientWidth;
+  const h=perfOn&&typeof laneHeight==='number'&&laneHeight?Math.round(laneHeight):host.clientHeight;
+  if(!canvas.isConnected||W!==w||H!==h){
+   W=w;H=h;if(!W||!H)return;
    const ratio=Math.min(2,devicePixelRatio||1);
    canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
    ctx.setTransform(ratio,0,0,ratio,0,0);host.append(canvas);

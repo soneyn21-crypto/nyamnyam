@@ -1,58 +1,257 @@
-// Test-only art adapter. The existing recipe table and loot pool stay authoritative.
+// Shared roster art adapter. The existing recipe table and loot pool stay authoritative.
 (()=>{
  const catalog=window.yori53,sys=window.nyamSys
  const tag=id=>sys.artOk(id)?id.slice(1):''
  const available=id=>!!(catalog[tag(id)]?.static||window.YORIMON_ART?.[tag(id)])
  function pending(id){
-  const k=tag(id)
-  return '<span class="piece dishArt cookedActor pending53" style="display:grid;place-items:center;font:bold 12px sans-serif;color:#ffeaac;text-shadow:0 1px 3px black;background:#25192de6;border-radius:10px">'+(k?'#'+k:'보관')+'</span>'
+  // Compact portraits are exported for every recovered unit. Missing sheet
+  // metadata must never put a piece of interface text on a live square.
+  return tag(id)?draw(id,sys.byId[id].star):''
  }
  const phase=g=>g>=6?3:g>=3?2:1
  function draw(id,grade,large=false){
   const k=tag(id),s=phase(grade),meta=catalog[k]
   const original=window.YORIMON_ART?.[k]
-  if(original)return '<span class="piece dishArt cookedActor evoActor" style="display:inline-block;aspect-ratio:1;background:url('+original.pt+') center '+(s-1)*50+'%/100% 300% no-repeat"></span>'
-  if(!meta?.static)return k?pending(id):''
-  const size=large?meta.static[s-1]:160
-  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+k+'-'+s+'-'+size+'.webp) center/contain no-repeat"></span>'
+  if(original)return '<span class="piece dishArt cookedActor evoActor" data-unit53="'+id+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url('+original.pt+') center '+(s-1)*50+'%/100% 300% no-repeat"></span>'
+  if(!k)return ''
+  const size=large&&meta?.static?.[s-1]||160
+  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+k+'-'+s+'-'+size+'.webp'+(['091','092','100'].includes(k)&&s===3?'?tri1':'')+') center/contain no-repeat"></span>'
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const cache=new Map()
  function warm(sprite){
   const k=sprite.dataset.y53,s=sprite.dataset.stage,info=catalog[k]?.motion[s]
   if(!info)return
-  const src='art/v53/'+k+'-m'+s+'.webp'
-  if(!cache.has(src)){const img=new Image();img.src=src;cache.set(src,img)}
-  return {img:cache.get(src),info,src}
+  const src=k==='100'&&s==='3'&&sprite.closest('.scOcean')&&!globalThis.stdPower?.low?'art/v53/100-roar.webp':'art/v53/'+k+'-m'+s+'.webp'+(['091','092','100'].includes(k)&&s==='3'?'?tri1':'')
+  if(!cache.has(src)){
+   // Keep the portrait while loading. Retry a transient CDN miss twice per
+   // sheet, sharing the same image and retry URL with every active actor.
+   const img=new Image()
+   let retries=0
+   img.onerror=()=>{
+    if(retries===2){img.onerror=null;return}
+    retries++
+    const url=src+(src.includes('?')?'&':'?')+'retry='+retries
+    setTimeout(()=>{img.src=url},retries===1?450:1800)
+   }
+   img.onload=()=>{img.onerror=null}
+   cache.set(src,img)
+   img.src=src
+  }
+  const img=cache.get(src)
+  return {img,info,src:img.getAttribute('src')}
  }
- function attack(sprite,windup=300,speed=1,aim){
+ // Retain the original artwork until both idle and attack sources decode.
+ // Cache by URL so deployed copies of the same recipe share the sheet.
+ const tiles=new Map(), sources=new Map()
+ function source(url){
+  if(!sources.has(url)){
+   const img=new Image(),entry={img,ready:false}
+   img.decoding='async'
+   if(sources.size>=36)sources.delete(sources.keys().next().value)
+   sources.set(url,entry)
+   img.src=url
+   img.decode().then(()=>entry.ready=true,()=>{if(sources.get(url)===entry)sources.delete(url)})
+  }
+  const e=sources.get(url)
+  return e.ready?e.img:null
+ }
+ function stripSource(sprite){
+  const stage=sprite.dataset.stage
+  if(sprite.dataset.yori){
+   const st=window.YORIMON_ART?.[sprite.dataset.unit53.slice(1)]?.stages[stage-1]
+   if(!st)return
+   const sheet=source(st.src),hit=st.attack.indexOf(st.hit)
+   if(sheet&&hit>0)return {sheet,idle:sheet,count:st.n,hit,st}
+   return
+  }
+  const key=sprite.dataset.y53
+  if(!key)return
+  const m=warm(sprite)
+  if(!m)return
+  const idle=source('art/v53/'+key+'-'+stage+'-160.webp')
+  if(!idle||!m.img.complete||!m.img.naturalWidth)return
+  return {sheet:m.img,idle,count:m.info[0],hit:m.info[1]}
+ }
+ // Reproduce the original weight shift on the same clock, with planted feet.
+ function breathe(t,now){
+  const q=.5-.5*Math.cos((now+t.phase)*2*Math.PI/t.period)
+  switch(t.life.dataset.gait){
+   case 'soar':return [0,1-9*q,0,1,1]
+   case 'steel':return [0,1-3.6*q,0,1,1]
+   case 'heavy':return [0,0,0,1+.025*q,.974+.07*q]
+   case 'coil':return [0,0,0,1,.98+.067*q,4.4*q-2]
+   case 'stalk':return [0,0,0,1,.969+.081*q,2.8*q-1]
+   case 'duel':return [0,0,0,1,.98+.047*q,3.7*q-1.8]
+   default:return [0,0,0,1+.012*q,.986+.06*q]
+  }
+ }
+ function detachTile(t){
+  t.life.classList.remove('stripActor')
+  t.canvas.remove()
+  tiles.delete(t.sprite)
+ }
+ function flushTiles(s,now=performance.now()){
+  for(const t of tiles.values()){
+   if(!s||s!==t.state||!t.sprite.isConnected||s.board[t.index]!==t.unit||
+      reduce.matches||(!t.pose&&(!globalThis.stdPower?.low||boardReady()||s.enemies.length<50))){
+    detachTile(t)
+    continue
+   }
+   if(!t.dirty&&(t.pose||now-t.last<49))continue
+   t.dirty=false;t.last=now
+   const {ctx,canvas,pose,frame,st}=t
+   const img=pose?t.sheet:t.idle,cols=pose||st?t.count:1
+   const w=img.naturalWidth/cols,h=img.naturalHeight
+   const [x,y,angle,sx,sy,skew]=pose||breathe(t,now)
+   const index=pose?frame:st?st.idle[Math.floor((now+t.phase)/450)%st.idle.length]:0
+   ctx.setTransform(1,0,0,1,0,0)
+   ctx.clearRect(0,0,canvas.width,canvas.height)
+   ctx.translate(80+x,115+y)
+   if(angle)ctx.rotate(angle*Math.PI/180)
+   if(skew)ctx.transform(1,0,Math.tan(skew*Math.PI/180),1,0,0)
+   ctx.scale(sx,sy)
+   ctx.drawImage(img,w*index,0,w,h,-50,-85,100,100)
+  }
+ }
+ function tileStrike(s,i,u,sprite,windup,aim){
+  if(reduce.matches||u.grade>=6||!s.enemies)return
+  let t=tiles.get(sprite)
+  if(t&&(t.unit!==u||t.state!==s)){detachTile(t);t=null}
+  if(!t){
+   if(!globalThis.stdPower?.low||s.enemies.length<64)return
+   const life=sprite.closest('.idleLife')
+   const src=stripSource(sprite)
+   if(!life||!src)return
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=160
+   const ctx=canvas.getContext('2d')
+   if(!ctx)return
+   canvas.style.cssText='position:absolute;left:-30%;top:-30%;width:160%;height:160%;max-width:none;pointer-events:none'
+   const period=parseFloat(life.style.getPropertyValue('--breath'))*1000||2100
+   t={sprite,life,canvas,ctx,state:s,index:i,unit:u,period,phase:i*617,...src}
+   tiles.set(sprite,t)
+   sprite.append(canvas)
+   life.classList.add('stripActor')
+   life.querySelector('.idleBody')?.classList.remove('pauseBreath')
+  }
+  const seq=t.st?.attack
+  const duration=windup*(seq?.length||t.count)/t.hit
+  const sample=seq?p=>[seq[Math.min(seq.length-1,Math.floor(p*seq.length))],[0,0,0,1,1]]:
+   strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,'',t.count,t.hit,aim,'tile')
+  return {tile:true,duration,seek(ms){
+   const [frame,pose]=sample(Math.min(1,Math.max(0,ms/duration)))
+   t.frame=frame;t.pose=pose;t.dirty=true
+  },cancel(){t.pose=null;t.dirty=true}}
+ }
+ // The bank seeks each attack by the simulation clock. In low power mode
+ // sample the original pose curve directly; no paused browser timeline, no
+ // repeated atlas/style key construction. Summons still play independently.
+ function sampledStrike(sprite,windup,aim){
+  if(!sprite.dataset.y53||reduce.matches)return
+  const m=warm(sprite)
+  if(!m?.img.naturalWidth)return
+  const [count,hit]=m.info
+  const duration=windup*count/hit
+  const sample=strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,m.src,count,hit,aim,true)
+  if(typeof sample!=='function')return
+  const css=sprite.style
+  let before=null,prev=-1,pose
+  return {duration,seek(time){
+   if(!before){
+    before=[css.backgroundImage,css.backgroundSize,css.backgroundPosition,css.transform]
+    css.backgroundImage='url("'+m.src+'")';css.backgroundSize=count*100+'% 100%'
+   }
+   const [i,t]=sample(Math.min(1,Math.max(0,time/duration)))
+   if(i!==prev){css.backgroundPosition=100*i/(count-1)+'% 0%';prev=i}
+   if(t!==pose){css.transform=t;pose=t}
+  },cancel(){
+   if(!before)return
+   ;[css.backgroundImage,css.backgroundSize,css.backgroundPosition,css.transform]=before
+   before=null
+  }}
+ }
+ function attack(sprite,windup=300,speed=1,aim=[1,0]){
   if(!sprite||reduce.matches)return
+  if(sprite.dataset.yori){
+   const st=window.YORIMON_ART[sprite.dataset.unit53.slice(1)]?.stages[+sprite.dataset.stage-1]
+   if(!st)return
+   const hit=st.attack.indexOf(st.hit)
+   if(hit<=0)return
+   const frames=st.attack.map((key,j)=>({offset:j/st.attack.length,
+    backgroundPosition:(100*key/(st.n-1))+'% 0%',easing:'step-end'}))
+   frames.push({offset:1,backgroundPosition:'0% 0%'})
+   sprite._yoriAnim?.cancel()
+   const a=sprite.animate(frames,{duration:windup*st.attack.length/hit})
+   a.playbackRate=speed;sprite._yoriAnim=a;return a
+  }
   const m=warm(sprite)
   if(!m?.img.naturalWidth)return
   const [count,hit]=m.info
   const duration=windup*count/hit
   const frames=strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,m.src,count,hit,aim)
+  // Every pose uses the same sheet and size. Only register these two
+  // properties at the ends, retaining all stepped poses and transform keys.
+  for(let i=1;i<frames.length-1;i++){
+   delete frames[i].backgroundImage
+   delete frames[i].backgroundSize
+  }
   sprite._strike53?.cancel()
   const a=sprite.animate(frames,{duration})
   a.playbackRate=speed;sprite._strike53=a
   return a
  }
- const byRecipe=new Map(sys.units.filter(u=>u.art&&sys.artOk(u.id)&&!window.YORIMON_ART?.[tag(u.id)]).map(u=>[u.art,u.id]))
- const oldIds=new Map(sys.units.filter(u=>u.art&&!sys.artOk(u.id)&&u.kind!=='four').map(u=>[u.art,u]))
+ // Unlinked pre-series recipes can still be cooked. These visual aliases
+ // never enter deck links, unlocks, save records or combat tables.
+ const legacyLooks={
+  eggRice:33,curry:50,bulgogi:58,sushi:24,soup:1,pasta:45,cheese:32,pancake:46,
+  fish:66,ricecake:52,risotto:44,caviarToast:30,trufflePasta:40,
+  ex01:74,ex02:31,ex03:52,ex04:66,ex05:33,ex08:21,ex18:47,ex22:4,ex24:76,
+  ex27:53,ex29:40,ex30:42,ex31:44,ex33:55,ex36:39,ex40:84,ex44:87,ex45:77,
+  ex46:83,ex47:46,ex48:89,kimchiRamen:57,kimchiCheeseRamen:57,kimchiRice:87,
+  garlicChicken:59,chickenRice:14,chickenCurry:38,potatoCurry:48,chickenPotatoCurry:82,
+  fruitSmoothie:27,scallionPancake:88,soyRice:21,duckRice:59,octopusRice:80,
+  honeyRiceCake:39,grapePunch:27,burger:35,truffleBurger:79,strawberryCake:46,
+  thermidor:81,pekingDuck:82,blackRisotto:44,wagyu:83,blini:53,bouillabaisse:81,
+  bisqueRamen:57,imperialSoup:76,lambCrown:69,porcini:64,tunaRose:77,goldCrab:63,
+  abaloneMoon:76,foieOpera:78,azureDragon:81,scarletPearl:77,riceBowl:21,steak:58,
+  tomatoSoup:90,flatbread:22,pudding:46,cheeseToast:13,grilledFish:4,grilledTteok:39,
+  spicyNoodles:72,curryStew:50,rootRoast:1,salmonGrill:4,caviarCanape:60,truffleRoast:10,
+  pantry22:5,pantry27:10,hiddenTteok:52,
+  // Old recipes outside the card collection used ingredient previews in battle.
+  ex06:46,ex07:50,ex09:88,ex10:72,ex11:81,ex12:52,
+  ex13:70,ex14:66,ex15:49,ex16:13,ex17:44,ex19:39,
+  ex20:32,ex21:42,ex23:84,ex25:60,ex26:24,ex28:41,
+  ex32:33,ex34:47,ex35:56,ex37:77,ex38:30,ex39:83,
+  ex41:81,ex42:73,ex43:60,cheeseRamen:57,eggRamen:57,scallionRamen:57,
+  porkRamen:57,shrimpRamen:57,abaloneRamen:57,eggKimchiRice:33,porkKimchiRice:87,porkGukbap:87,
+  kimchiStew:50,garlicPork:58,potatoSoup:47,cheesePotato:37,mixedJuice:27,shrimpRice:76,
+  shrimpSushi:77,abalonePorridge:76,abaloneGarlic:43,mushroomSoup:28,mushroomRisotto:44,garlicShrimp:43,
+  kimchiPancake:88,seafoodPancake:88,garlicBread:22,mushroomPasta:45,shrimpPasta:45,seafoodRisotto:76,
+  strawberryMilk:46,strawberryCream:46,butterCookie:30,butterPotato:5,cornSoup:36,cornButter:7,
+  yamLatte:37,sweetFritter:6,braisedTofu:37,mapoTofu:50,cabbagePancake:88,porkDumpling:70,
+  cucumberRoll:31,chiliEgg:12,pepperRice:87,eggplantRice:90,spinachEgg:32,pumpkinSoup:47,
+  lambOnion:14,tunaSushi:24,squidFry:19,crabSoup:75,clamNoodles:57,lobsterButter:81,
+  bananaMilk:46,lemonFish:66,peachCream:46,mangoRice:21,pineRice:87,melonPunch:27,
+  berryMuffin:46,brownie:46,coffeeLatte:30,almondCookie:30,peanutRice:21,oliveBread:22,
+  hallabongMilk:27,herbMushroom:55,shrimpTempura:18,cheeseKimchiRice:87,lobsterSeaRamen:57,creamCake:46,
+  weddingCake:46,pantry18:23,pantry19:52,pantry20:29,pantry21:59,pantry23:27,
+  pantry25:43,pantry26:27,pantry28:10,pantry29:65
+ }
  const linked=id=>typeof player!=='undefined'&&player?.linkedCards?.[id]
+ function resolve(id,battle=true){
+  const link=battle&&linked(id)
+  if(link&&available(link))return link
+  const unit=series53.cards.get(id)?.u.id||id
+  if(series53.byUnit.has(unit))return unit
+  return Object.hasOwn(legacyLooks,id)?'r'+String(legacyLooks[id]).padStart(3,'0'):null
+ }
+ function preview(id,grade,large=false){
+  const unit=resolve(id)
+  return unit&&available(unit)?draw(unit,grade,large):''
+ }
  function fromRecipe(id,grade,large){
-  const card=linked(id)
-  if(card)return draw(card,grade,large)
-  if(series53.cards.has(id)&&!sys.byId[series53.cards.get(id).u.id].art)return draw(series53.cards.get(id).u.id,grade,large)
-  if(byRecipe.has(id))return draw(byRecipe.get(id),grade,large)
-  const old=oldIds.get(id)
-  if(!old)return ''
-  // A save may still call for a recipe without an equivalent in the new roster.
-  // Preserve its stats and show its actual recipe name, never an unrelated creature.
-  const label=document.createElement('span')
-  label.className='piece dishArt cookedActor evoActor legacyRecipe53'
-  label.textContent=old.name
-  return label.outerHTML
+  return preview(id,grade,large)
  }
  // Contact-only overlays, no target lookup or damage calls.
  function contact(field,id,grade,point){
@@ -105,6 +304,21 @@
    const puff=(a)=>{for(const i of [-1,0,1])flash(a,72+i*3,50+i*i*4,i*28,220+i*45,[{transform:'scale(.13)'},{transform:'translateY(-24%) scale(.45)',offset:.66},{transform:'translateY(-50%) scale(.62)',opacity:0}])}
    const cut='sl-cross-gold',push='sl-thrust-orange',ice='sl-crescent-ice',rose='sl-crescent-pink',fire='sl-rise-fire',paw='sl-claw-red',vine='sl-whirl-green',light='sl-holy-cross',ink='sl-shadow-purple',sweep='sl-sweep-cyan',smash='sl-smash-gold',bolt='sl-arc-bolt'
    switch(+k){
+    case 12:case 35:case 45:hammer(smash);break
+    case 13:case 38:case 50:cross(paw,fire);break
+    case 14:case 17:case 30:wave(fire,cut);break
+    case 15:case 21:case 28:hammer(vine);break
+    case 16:case 19:case 40:spin(rose,-320);break
+    case 18:case 26:case 43:fan(fire,stage,4,-12);break
+    case 20:case 34:case 41:cross(sweep,paw);break
+    case 22:case 36:fan(cut,stage,3);break
+    case 23:case 32:case 48:spin(smash,420);break
+    case 24:case 31:case 42:wave(ice,sweep);break
+    case 25:case 29:case 51:wave(push,fire);break
+    case 27:case 44:case 47:puff(rose);break
+    case 33:case 37:case 46:flash(paw,73,49,15,200,arc);break
+    case 39:case 49:flash(push,73,50,0,190,jab);break
+    case 52:spin(paw,350);break
     case 58:hammer(smash,70);hammer(paw,76);break
     case 59:cross(push,paw);break
     case 62:wave(sweep,push);break
@@ -147,16 +361,75 @@
    }
   }
  }
- const hasMotion=id=>!reduce.matches&&!!catalog[tag(byRecipe.get(id)||linked(id)||'')]?.motion[3]
+ const hasMotion=(id,grade=6)=>{
+  const k=tag(resolve(id)||''),s=phase(grade)
+  return !reduce.matches&&!!(catalog[k]?.motion[s]||(+k>0&&window.YORIMON_ART?.[k]?.stages[s-1]))
+ }
  // The enemy painter spreads a pack off the centre line. Keep combat coordinates intact.
  function paintPoint(target,x,y){
   const pt=target&&globalThis.enemyPaintPoint?.(target)
   return pt&&(pt[0]||pt[1])&&laneWidth>0&&laneHeight>0?[100*pt[0]/laneWidth,100*pt[1]/laneHeight]:[x,y]
  }
+ // Draw the pressure jet in battle space, ending at the painted target.
+ // Two simultaneous plumes maximum. No additional damage or target queries.
+ function tidal(surface,x,y,dx,dy,speed,compact){
+  const length=Math.hypot(dx,dy)/100
+  if(!length||surface.querySelectorAll('.seaJet').length>=2)return
+  const lite=compact||globalThis.stdPower?.low
+  const range=Math.min(length*.22,60),size=lite?34:48
+  const canvas=document.createElement('canvas'),span=range+size*2
+  canvas.className='seaJet v53Impact'
+  canvas.width=Math.ceil(span);canvas.height=size*2
+  canvas.style.cssText='position:absolute;pointer-events:none;left:'+x+'%;top:'+y+'%;width:'+span+'px;height:'+size*2+'px;translate:-'+(range+size)+'px -'+size+'px;transform-origin:'+(range+size)+'px 50%;rotate:'+Math.atan2(dy,dx)+'rad'
+  const c=canvas.getContext('2d')
+  if(!c)return
+  surface.append(canvas)
+  const start=performance.now(),duration=Math.max(165,390/speed)
+  const grad=c.createLinearGradient(-range,0,0,0)
+  grad.addColorStop(0,'#00aaff00');grad.addColorStop(.26,'#1065e8');grad.addColorStop(1,'#32caff')
+  c.translate(range+size,size)
+  function draw(now){
+   const t=(now-start)/duration
+   if(t>=1||!canvas.isConnected){canvas.remove();return}
+   c.clearRect(-span,-size,span+size,size*2)
+   c.globalAlpha=Math.min(1,(1-t)*2)
+   if(t<.64){
+    const tail=range*(1-(t/.64)**2)
+    for(const side of [1,-1]){
+     c.beginPath()
+     for(let j=0;j<=22;j++){
+      const v=j/22
+      c.lineTo((v-1)*tail,side*Math.sin(v*8-12*t)*Math.sin(v*Math.PI)*size*.26)
+     }
+     for(const [w,col] of [[11,grad],[5,'#5bdeff'],[2,'#f4ffff']]){
+      c.strokeStyle=col;c.lineWidth=w*(1-t);c.stroke()
+     }
+    }
+   }
+   const radius=size*(.13+.68*Math.sqrt(t))
+   for(let j=0;j<(lite?6:14);j++){
+    const a=j*2.4,r=radius*(.68+(j%4)*.12)
+    c.beginPath();c.moveTo(Math.cos(a)*r*t,Math.sin(a)*r*t)
+    c.lineTo(Math.cos(a)*r,Math.sin(a)*r+t*t*7)
+    c.strokeStyle=j%2?'#c3ffff':'#38ceff';c.lineWidth=3*(1-t);c.stroke()
+   }
+   c.beginPath();c.arc(0,0,radius*.8,0,Math.PI*2);c.strokeStyle='#a0ffff';c.lineWidth=4*(1-t);c.stroke()
+   requestAnimationFrame(draw)
+  }
+  draw(start)
+ }
  function boardHit(surface,sprite,p,dx,dy,speed,x=p.x,y=p.y,compact=false){
   if(!sprite||!p||p.swept)return
+  const inSkill=p.grade>=6&&!reduce.matches&&globalThis.crownRig?.trace(surface,sprite,x,y,speed)
+  if(globalThis.sovereign?.has(+sprite.dataset.y53)&&p.grade>=6&&!reduce.matches&&globalThis.sovereign){
+   if(!inSkill)sovereign.strike(surface,Number(sprite.dataset.y53),p,x,y,dx,dy,speed,compact)
+   p.swept=true;return
+  }
+  if(sprite.dataset.y53==='100'&&p.grade>=6&&!reduce.matches){
+   tidal(surface,x,y,dx,dy,speed,compact);p.swept=true;return
+  }
   contact(surface,'r'+sprite.dataset.y53,p.grade,{x,y,compact,angle:Math.atan2(dy,dx)*180/Math.PI,speed})
   p.swept=true
  }
- window.art53={paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,fromRecipe,contact}
+ window.art53={resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,tileStrike,flushTiles,sampledStrike,fromRecipe,contact}
 })()

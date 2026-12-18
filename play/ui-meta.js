@@ -5,11 +5,13 @@
  'use strict';
  const sheet=document.getElementById('settingsSheet');
  if(!sheet)return;
+ let accountNote='게스트 기록은 이 기기에 저장돼요.';
+ try{if(localStorage.getItem('fdp-user'))accountNote='동기화 상태는 타이틀의 내 계정에서 확인해 주세요.'}catch{accountNote='기기 저장 권한을 확인해 주세요.'}
  const GROUPS=[
   ['sound','소리','음악과 효과음 크기는 막대로 조절해요. 전체 소리를 끄면 음악도 멈춰요.'],
   ['game','게임','전투 연출·진동·자동 합성과 솔로 전투 보조'],
   ['help','도움말','처음 방법이 헷갈리면 여기서 다시 배워요.'],
-  ['account','계정','게스트로 플레이 중 · 기록은 이 기기에 저장돼요.']
+  ['account','계정',accountNote]
  ];
  function section(id){return sheet.querySelector('.setGroup[data-set="'+id+'"]')}
  function grid(sec){let g=sec.querySelector(':scope>.settingsGrid');if(!g){g=document.createElement('div');g.className='settingsGrid setGrid';sec.append(g)}return g}
@@ -40,8 +42,8 @@
   const sound=section('sound'),game=section('game'),help=section('help'),account=section('account');
   for(const r of sheet.querySelectorAll('.stdVolRow'))put(sound,r);
   put(sound,by('masterSwitch'),true);put(sound,by('musicSwitch'),true);
-  for(const id of ['arrivalHaptic','strongFeedback']){const l=by(id)?.closest('label');put(game,l)}
-  put(game,by('autoMergeSwitch'),true);put(game,by('autoStrategySettings'));
+  for(const id of ['shortSummon','arrivalHaptic','strongFeedback']){const l=by(id)?.closest('label');put(game,l)}
+  put(game,by('autoMergeSwitch'),true);put(game,sheet.querySelector('.auraSwitch'),true);put(game,by('powerMode'),true);put(game,by('autoStrategySettings'));
   put(help,by('tutorialStart'),true);put(help,sheet.querySelector('.coachAgain'),true);put(help,sheet.querySelector('.settingsHelp'));
   for(const id of ['screenSwitch','guideInstall','checkBuild'])put(account,by(id),true);
   put(account,by('settingsStatus'));

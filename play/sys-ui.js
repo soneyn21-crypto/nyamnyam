@@ -280,7 +280,7 @@
  function rangePreview(u){
   const box=h('div','sysRangeBox');
   let best=[1,1,0];for(let x=1;x<8;x++)for(let y=1;y<8;y++){const c=S.coverage(u.range,x,y,u.support?1.15:1);if(c>best[2])best=[x,y,c]}
-  const cells=S.coverCells(u.range,best[0],best[1]);
+  const cells=S.coverCells(u.range,best[0],best[1],u.support?1.15:1);
   const s=18,pts=S.PATH.map(([x,y])=>(x*s+s/2)+','+(y*s+s/2));
   let svg='<svg viewBox="0 0 '+(9*s)+' '+(9*s)+'" class="sysRangeSvg" role="img" aria-label="경로 덮는 비율 '+Math.round(best[2]*100)+'%"><rect x="'+s/2+'" y="'+s/2+'" width="'+8*s+'" height="'+8*s+'" class="road"/>';
   for(const [x,y] of cells)svg+='<circle cx="'+(x*s+s/2)+'" cy="'+(y*s+s/2)+'" r="3.2" class="lit"/>';
@@ -320,7 +320,7 @@
   const r=S.rates();const d=h('dialog','sysOdds rates53');d.setAttribute('aria-label','요리몬 뽑기 확률');
   d.innerHTML='<h3 tabindex="-1" autofocus>뽑기 확률</h3><div class="ratesBody53"><table><tr><th>별</th><th>확률</th></tr>'+Object.entries(r.star).map(([s,p])=>'<tr><td>★'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
    +'<table><tr><th>희귀도</th><th>확률</th></tr>'+Object.entries(r.rarity).map(([s,p])=>'<tr><td>'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
-   +'<p>★6 '+D.gacha.pity6+'회마다 보장 · ★7 '+D.gacha.pity7+'회 보장('+D.gacha.soft7+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p></div><button type="button" class="sysBtn" data-glyph="exit" aria-label="닫기">닫기</button>';
+   +'<p>다음 1회 기준 · ★6 이상 '+D.gacha.pity6+'회 이내 보장 · ★7 '+D.gacha.pity7+'회 보장('+(D.gacha.soft7+1)+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p></div><button type="button" class="sysBtn" data-glyph="exit" aria-label="닫기">닫기</button>';
   d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
  }
  // 전체 화면 격자 → 상위 카드 확대 연출(건너뛰기 가능)
@@ -334,7 +334,7 @@
   // 12-16 대표: 결과 화면에서 바로 다시 뽑기(1·10·100회)
   const again=h('div','sysAgain');again.hidden=true;
   const tk=h('small','sysAgainTk','');again.append(tk);
-  for(const n of [1,10,100]){const b=h('button','sysBtn'+(n===10?' primary':''),'한 번 더 '+n+'회');b.type='button';b.dataset.again=n;
+  for(const n of [1,10,100]){const b=h('button','sysBtn'+(n===10?' primary':''),n+'회 더 뽑기');b.type='button';b.dataset.again=n;
    b.onclick=()=>{const r2=S.pull(n);if(!r2){toast('뽑기권이 부족해요');return}ov.close();ov.remove();reveal(r2,done)};again.append(b)}
   const paintAgain=()=>{tk.textContent='뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
   bar.append(skip,ok);ov.append(grid,again,bar);document.body.append(ov);ov.showModal();
@@ -365,7 +365,9 @@
   for(const u of units){
    const ready=art53.available(u.id),button=h('button','sysCodexCell');
    button.type='button';
-   button.append(card(u.id,bestRar(u.id)),h('small','',art53.tag(u.id)+' · '+(ready?(S.owned(u.id)?'보유':'미보유'):'원화 대기')));
+   const label=art53.tag(u.id)+' · '+(ready?(S.owned(u.id)?'보유':'미보유'):'준비 중')
+   button.setAttribute('aria-label',u.name+' '+label)
+   button.append(card(u.id,bestRar(u.id)),h('b','bookName',esc(u.name)),h('small','',label));
    button.onclick=()=>unitSheet(u.id);gallery.append(button);
   }
   body.append(h('h4','sysStarHead','요리몬 · '+units.length+'종'),gallery,h('h4','sysStarHead','★8 · 이벤트 4총사'));
@@ -384,19 +386,19 @@
   const track=h('div','evoTrack');
   for(const [i,g] of [1,3,6].entries()){
    const view=h('div','evoStep');
-   const label=window.nyamUnits?.byId[art]?.names?.[i];
+   const label=id?S.byId[id]?.name:foodMonsterName(art,g);
    view.append(h('b','',(i+1)+'단계 · '+['★1~2','★3~5','★6~9'][i]),
-    h('div','evoView',art53.draw(id,g,true)||summonedArt({id:art},g)),h('span','',esc(label||'')));
+    h('div','evoView',(id&&art53.draw(id,g,true))||art53.preview(art,g,true)||summonedArt({id:art},g)),h('span','',esc(label||'')));
    track.append(view);
   }
   wrap.append(track,h('p','','소환 등급은 패와 레시피로 정해져요. 같은 별 두 기를 합성하면 ★가 하나 올라요.<br>★3에서 2단계, ★6에서 3단계로 진화해요. ★6부터 2×2칸을 차지해요.'),
    h('small','','일반 요리는 투페어 ★3 · 풀하우스 ★4 · 포카드 ★5 · 파이브 카드 ★6부터 시작해요.<br>합성하면 다른 요리가 될 수 있어요. 자동 합성은 잠금이 없고 초당 피해가 줄지 않을 때 발동해요.'));
   return wrap;
  }
- function showEvolution(art,name){
+ function showEvolution(art,name,id){
   const d=h('dialog','sysOdds unitGallery');
   const x=h('button','galleryClose');x.type='button';x.setAttribute('aria-label','닫기');x.onclick=()=>d.close();
-  d.append(x,h('h3','',esc(name)),evolution(art));
+  d.append(x,h('h3','',esc(name)),evolution(art,id));
   d.onclose=()=>d.remove();document.body.append(d);d.showModal();
  }
  function unitSheet(id){
@@ -416,7 +418,10 @@
    if(!S.owned(id))d.querySelectorAll('p')[1].textContent='미수집 · '+u.hero+' 주간 이벤트 픽업에서 획득';
   }
   d.querySelector('h3').after(row);
-  if(art53.available(id)) d.querySelector('h3').after(evolution(u.art,id));
+  if(art53.available(id)){
+   const forms=evolution(u.art,id)
+   d.querySelector('h3').after(forms)
+  }
   if(art53.available(id)&&!S.owned(id)){
    row.remove();
    d.querySelector('h3').append(' · 미보유');
@@ -569,15 +574,18 @@
    quick.onclick=()=>{if(!S.unlocked('form'))return toast(S.lockText('form'),true);open('form')};
    start.after(quick);
   }
-  if(!sysMain())return;
-  const b=document.querySelector('#playMenu .lobStage');if(!b)return;
+  if(!sysMain())return false;
+  const b=document.querySelector('#playMenu .lobStage');if(!b)return false;
   const sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d),no=b.querySelector('.lobStageNo'),nm=b.querySelector('.lobStageName');
   const cap='스테이지 '+['노말','하드','헬'][sel.d]+' '+info.name;
   if(no&&no.textContent!==cap)no.textContent=cap;
   const name=(WNAME[sel.w-1]||'')+' · 권장 '+S.formatPower(info.rec)+(info.boss?' · '+info.boss:'');
   if(nm&&nm.textContent!==name)nm.textContent=name;
   const st=S.state.camp.stars[info.key]||0;b.querySelectorAll('.lobStars i').forEach((n,i)=>n.classList.toggle('on',i<st));
-  b.setAttribute('aria-label',cap+' · 모험 지도');
+  b.hidden=false;
+  b.querySelector('.lobStageArt')?.style.setProperty('--lob-scene','url("'+info.map.mapFile+'")');
+  b.setAttribute('aria-label',cap+' · '+name+' · 별 '+st+'개 · 모험 지도');
+  return true;
  }
  function paintTile(){
   paintBanner();
@@ -590,5 +598,5 @@
  mo.observe(document.body,{attributes:true,attributeFilter:['data-lobby']});
  mountTile();
 
- window.nyamSysUI={open,showEvolution,close:()=>hub.close(),reveal,card,toast,paintTile,stageSheet,hub,rangePreview};
+ window.nyamSysUI={open,showEvolution,close:()=>hub.close(),reveal,card,toast,paintTile,paintBanner,stageSheet,hub,rangePreview};
 })();

@@ -299,17 +299,144 @@ window.summonCine=(()=>{
    bolt(x-side*80,110,x+side*55,245,14);
   }
  }
+ // Motifs are silhouettes behind the character. No extra simulation ticks.
+ const arrivals=[
+  ['노을을 삼킨 해일','tide',6,'#ffb14e'],['파도를 가르는 쌍검','sword',2,'#92efff'],
+  ['천 겹의 성벽','shield',4,'#f8cc64'],['대지를 깨우는 발걸음','quake',3,'#ffa43d'],
+  ['심연의 먹물 소용돌이','coil',5,'#df94ff'],['붉은 갑각 요새','claw',2,'#ff6c48'],
+  ['숯불을 두른 날개','plume',6,'#ff603a'],['불길을 몰고 오는 뿔','horn',3,'#ff8951'],
+  ['깊은 바다의 삼지창','sword',3,'#60e6e6'],['황금 수리검 폭풍','wheel',8,'#ffd883'],
+  ['불을 뿜는 쌍포','sword',2,'#9ae394'],['깨어나는 돌솥 화산','quake',7,'#ff6026'],
+  ['철판을 가르는 쌍도끼','axe',2,'#b6ccff'],['검은 비늘의 포위망','coil',3,'#90d686'],
+  ['가시 숲의 행진','horn',6,'#99eb73'],['왕의 도끼가 내린 자리','axe',3,'#ff9256'],
+  ['꺼지지 않는 윤회화염','flame',12,'#ff853c'],['수면을 찢는 심해의 턱','claw',5,'#54e6fb'],
+  ['천상의 백색 성채','spire',7,'#ffccdd'],['하늘을 뒤덮는 금빛 깃','plume',10,'#ffe188'],
+  ['아홉 용이 눈뜨는 밤','hydra',9,'#a6ffe5'],['네 속성의 절단륜','wheel',24,'#ffc460'],
+  ['마왕의 붉은 숨결','flame',9,'#ff4738'],['태양을 사냥하는 자','sun',20,'#ffde56'],
+  ['바다를 끓이는 황제','tide',9,'#ff6443']
+ ];
+ const contours={
+  tide:'M0 0 Q63 -112 161 -92 Q111 -79 126 -45 Q151 -8 204 -50 Q177 20 100 17 Q131 29 182 16 Q124 64 0 39Z',
+  quake:'M0 0 L68 -24 89 -18 165 -85 132 -31 209 -43 159 -9 226 0 147 16 84 11Z',
+  claw:'M0 0 Q106 -38 110 -84 L107 -42 Q164 -66 197 -28 Q124 -39 109 3 L189 25 Q157 53 91 29Z',
+  sword:'M0 0 L61 -5 65 -31 77 -8 178 -17 229 0 155 8 77 8 65 31 61 5Z',
+  shield:'M0 0 L93 -56 156 -64 195 -54 168 7 126 37 81 42Z',
+  axe:'M0 0 L146 -6 Q179 -47 127 -72 Q203 -83 225 -5 L248 0 225 8 Q207 78 127 71 Q179 43 146 6Z',
+  plume:'M0 0 Q60 -57 220 -69 Q175 -27 140 -24 L169 -24 Q131 2 96 1 L120 6 Q73 24 0 0Z',
+  horn:'M0 0 Q118 -10 189 -93 Q171 -32 135 -11 L173 -20 Q121 37 0 17Z',
+  coil:'M0 0 C104 -98 201 118 220 -66 C238 106 144 14 121 49 L117 31 Q57 -2 0 33Z',
+  spire:'M0 0 L101 -19 117 -42 126 -18 170 -13 176 -25 220 0 176 25 170 13 126 18 117 42 101 19Z',
+  wheel:'M96 -14 L157 -14 190 -42 159 10 98 13Z',
+  sun:'M90 0 L136 -15 150 -8 201 0 150 8 136 15Z',
+  flame:'M82 0 Q122 -62 151 -32 L128 -24 Q149 -19 183 -66 Q176 -12 133 -7 L152 8 Q131 23 82 0Z',
+  hydra:'M0 0 Q92 -8 78 -38 Q73 -92 143 -58 L179 -83 166 -60 201 -48 185 -35 152 -43 163 -18 127 -28 Q96 -51 118 -12 Q119 19 0 32Z'
+ };
+ function regalia(scene,no,short,reduced,duration){
+  const [name,kind,count,tint]=arrivals[no-76];
+  const royal=no>=91;
+  scene.classList.add('scRegal');scene.dataset.motif=kind;
+  scene.style.setProperty('--light',tint);
+  scene.style.setProperty('--tone','color-mix(in srgb,'+tint+' 50%,#190f25)');
+  const title=scene.querySelector('.scTitle');
+  title.querySelector('span').textContent=name;
+  const orbit=['wheel','sun','flame','hydra'].includes(kind);
+  // Engraving follows the outer edge of each weapon, outside the unit silhouette.
+  const inlay={
+   axe:'M158 -62Q201 -40 207 -9L221 0 207 9Q201 40 158 62Q184 28 175 13L189 0 175 -13Q184 -28 158 -62Z',
+   plume:'M100 -10Q134 -36 204 -61L154 -32 161 -41Z M121 -13L155 -22 135 -9Z',
+   hydra:'M121 -47L162 -52 185 -46 162 -43 147 -33Z M112 -50L138 -72 130 -53Z',
+   flame:'M128 -10Q158 -19 177 -49Q164 -12 128 -10Z',
+   spire:'M116 -10L117 -32 125 -10 164 -5 176 -15 208 0 174 -6Z',
+   claw:'M117 -28Q161 -56 187 -34L158 -37 128 -22 144 -33Z',
+   sun:'M142 0L156 -5 190 0 156 5Z',
+   wheel:'M123 -10L154 -9 181 -33 155 0Z',
+   tide:'M95 -63Q123 -28 158 -27L134 -20 153 -12Q103 -23 95 -63Z'
+  }[kind];
+  const parts=[];
+  const inks=['#ff5438','#60d9ff','#a3f157','#ffd051'];
+  for(let j=0;j<count;j++){
+   const a=orbit?360*j/count:-29+j*65/Math.max(1,count-1);
+   const light=no===97?inks[Math.floor(4*j/count)]:tint;
+   const enamel=royal&&inlay?'<path d="'+inlay+'" fill="'+light+'" stroke="#ffffdb" stroke-width="1"/>'+(kind==='hydra'?'<path d="M140 -46L162 -48 148 -40Z" fill="#bc193e" stroke="#fff"/><path d="M161 -38l6 10 3 -9 6 7 2 -6" fill="#fff"/>':''):'';
+   const body='<g transform="rotate('+a+')"><path d="'+contours[kind]+'" fill="url(#regaliaMetal)" stroke="#ffdfa0" stroke-width="1.4"/><path d="'+contours[kind]+'" transform="scale(.94 .73)" fill="'+light+'" fill-opacity=".46" stroke="'+light+'"/><path d="M87 0L137 -6 165 0 137 6Z" fill="#fff2ad"/><path d="M104 0L136 -4 151 0 136 4Z" fill="#692739"/>'+enamel+'</g>';
+   parts.push(body);
+  }
+  const mark=document.createElement('div');mark.className='scArms';
+  const group=parts.join('');
+  mark.innerHTML='<svg viewBox="-270 -155 540 310" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="regaliaMetal" x2="0" y2="1"><stop stop-color="#ffedbc"/><stop offset=".28" stop-color="#824313"/><stop offset=".5" stop-color="#241d36"/><stop offset=".9" stop-color="#533452"/><stop offset="1" stop-color="#ffd17b"/></linearGradient></defs>'+group+(orbit?'':'<g transform="scale(-1 1)">'+group+'</g>')+'</svg>';
+  scene.querySelector('.scWorld').append(mark);
+  if(reduced)return;
+  const hit=short?.24:.415;
+  const start=kind==='quake'?'translateY(-18%) scale(.62)':orbit?'rotate(-50deg) scale(.24)':'scale(.18,.6)';
+  mark.animate([{opacity:0,transform:start},{offset:hit*.7,opacity:.25,transform:start},
+   {offset:hit,opacity:1,transform:'scale(1.07)',easing:'cubic-bezier(.1,.65,.1,1)'},
+   {offset:.79,opacity:royal?.86:.68,transform:orbit?'rotate('+(kind==='wheel'?144:21)+'deg)':'scale(.97)'},
+   {opacity:0,transform:'scale(1.22)'}],{duration,fill:'both'});
+ }
+
  let current=null;
+ // Fixed mouth coordinates in each close-up. Sound and pressure front peak at 790 ms.
+ function breach(scene,short,animate,at){
+  const world=scene.querySelector('.scWorld');
+  const face=document.createElement('div');
+  face.className='scBellow';scene.append(face);
+  const span=short?380:1670,rate=span/1670;
+  const pose=(ms,n,dx,dy,light=1,opacity=1)=>({offset:ms/1670,
+   backgroundPosition:(n*100/3)+'% 0%',transform:'translate('+dx+'%,'+dy+'%)',
+   opacity,filter:'brightness('+light+')'});
+  animate(face,[
+   pose(0,0,6,6,.07,0),pose(200,0,4,2,.25),pose(505,0,1,1,.64),
+   pose(505,1,2,4,.85),pose(690,1,5,1,.94),pose(788,1,6,1,.72),
+   pose(788,2,6,1,impactPrefs.flash?1.85:1),pose(850,2,0,0,1.1),
+   pose(1140,2,-1,0),pose(1140,3,-1,0),pose(1440,3,0,1),
+   pose(1670,3,3,0,1,0)],span);
+  if(!short){
+   const sound=globalThis.combatAudio?.ui('audio/tide100.mp3',.94);
+   if(sound)scene.stopCry=()=>sound.pause();
+   globalThis.stdMusic?.duck?.(1850,.24);
+  }
+  if(impactPrefs.camera)animate(world,[{scale:'1.08'},{offset:.47,scale:'1.17'},
+   {offset:.55,scale:'1.04'},{scale:'1'}],span);
+  if(!impactPrefs.sprites)return;
+  const source=document.createElement('div');source.className='scThroat';face.append(source);
+  const spark=document.createElement('i');source.append(spark);
+  spark.className='scFurnace';
+  animate(spark,[{opacity:0,scale:'.1'},{offset:.08,opacity:1,scale:'1'},
+   {offset:.64,opacity:.85,scale:'.76'},{opacity:0,scale:'1.25'}],365*rate,788*rate);
+  for(let j=0;j<(short?1:3);j++){
+   const front=document.createElement('i');source.append(front);front.className='scPressure';
+   animate(front,[{opacity:.95,transform:'translateX(0) scale(.06)'},
+    {offset:.54,opacity:.85},{opacity:0,transform:'translateX(-67dvh) scale(1.5)'}],
+    518*rate,(790+j*91)*rate);
+  }
+  for(let i=0;i<(short||globalThis.stdPower?.low?8:27);i++){
+   const ray=document.createElement('i');source.append(ray);
+   ray.className='scCinder';ray.style.rotate=(-58+i*47%120)+'deg';
+   animate(ray,[{transform:'translateX(-3dvh) scaleX(.05)',opacity:0},
+    {offset:.18,opacity:1},{transform:'translateX(-'+(46+i*31%79)+'dvh) scaleX('+(i%4+1)*.5+')',opacity:0}],
+    (220+(i%7)*40)*rate,(790+(i*53)%246)*rate);
+  }
+ }
  function show(unit,cell,land,history=seen){
   const {id,grade}=unit;
   current?.finish(false);
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const owner=player||document;
   if(!history.has(owner))history.set(owner,new Set());
-  const short=reduced||impactPrefs.shortSummon||history.get(owner).has(id);
-  history.get(owner).add(id);
+  const roster=window.art53?.resolve(id),number=Number(roster?.slice(1));
+  const emperor=number===100&&grade>=6;
+  const signature=number>=76&&number<=100;
+  // Seeing the same recipe at grade five must not consume its first full reveal.
+  const showcase=grade>=6&&globalThis.sovereign?.has(number);
+  const identity=showcase?'sovereign-'+number:roster||id;
+  const short=reduced||impactPrefs.shortSummon||history.get(owner).has(identity);
+  history.get(owner).add(identity);
+  if(showcase){
+   current=sovereign.show(number,grade,cell,short,reduced,landing=>{current=null;if(landing)land?.()});
+   return;
+  }
   warm(id,grade);
-  const duration=short?800:3000,kind=theme(id,grade);
+  const duration=short?800:emperor?3550:3000,kind=theme(id,grade);
   const scene=document.createElement('div');
   scene.className='summonScene '+kind;
   paintHandPower(scene,summonHands.get(unit));
@@ -328,19 +455,31 @@ window.summonCine=(()=>{
     <canvas class="scBolt" width="960" height="440"></canvas>
     <div class="scFloor"></div>
    </div>
-   <div class="scHero">${resultArt(dish(id),grade)}</div>
+   <div class="scHero">${window.art53?.preview(id,grade,true)||resultArt(dish(id),grade)}</div>
    <div class="scTitle"><small></small><strong></strong><span></span></div>
    <div class="scSkip">화면을 눌러 건너뛰기</div>`;
   const get=q=>scene.querySelector(q),hero=get('.scHero'),world=get('.scWorld');
   get('small').textContent=kind==='jade'?'★'+grade:({void:'히든',star:'신화',fire:'영웅',gold:'전설'})[kind]+'   ·   ★'+grade;
   get('strong').textContent=foodMonsterName(id,grade);
   get('.scTitle span').textContent=kind==='jade'?'':'“'+(lines[id]||extras[id]?.[1]||foodMonsterName(id,grade)+'의 힘을 보여주지!')+'”';
+  if(signature){
+   get('small').textContent=(number>=91?'최상급':'상급')+'   ·   ★'+grade;
+   get('.scSkip').textContent='건너뛰기';
+   if(emperor){
+    scene.classList.add('scRegal','scOcean');
+    get('.scTitle span').textContent='적해의 용황';
+    scene.style.setProperty('--light','#ffce70');
+   }else regalia(scene,number,short,reduced,duration);
+  }
+  const actor=hero.firstElementChild;
+  if(!emperor&&actor?.dataset.y53&&!reduced)art53.warm(actor);
   const timers=[];
   let landingFade;
   function finish(landing=true){
    if(current?.scene!==scene)return;
    current=null;
    timers.forEach(clearTimeout);
+   scene.stopCry?.();
    landingFade?.cancel();
    document.removeEventListener('keydown',skip,true);
    scene.remove();
@@ -354,18 +493,19 @@ window.summonCine=(()=>{
   current={scene,finish};
   const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
   at(duration,()=>finish());
-  globalThis.combatAudio?.play('legend',grade);
+  if(!emperor)globalThis.combatAudio?.play('legend',grade);
   const color=getComputedStyle(scene).getPropertyValue('--light').trim();
-  draw(scene,color);
+  if(!emperor)draw(scene,color);
   const animate=(el,frames,ms=duration,delay=0)=>el.animate(frames,{duration:ms,delay,fill:'both'});
   animate(scene,[{opacity:0},{offset:.08,opacity:1},{offset:.94,opacity:1},{opacity:0}]);
   if(reduced){get('.scBolt').hidden=true;get('.scBeam').hidden=true;return}
+  if(emperor)breach(scene,short,animate,at);
   const target=cell?.querySelector('.food .piece');
   const rect=(target||cell)?.getBoundingClientRect();
   if(land&&target)landingFade=animate(target,[{opacity:1},{offset:.15,opacity:0},{offset:.94,opacity:0},{opacity:1}]);
   const dest=rect?.width?rect:null;
-  const x=dest?dest.left+dest.width/2-innerWidth/2:0;
-  const y=dest?dest.top+dest.height/2-innerHeight*.42:innerHeight*.29;
+  const x=dest?dest.left+dest.width/2-innerWidth*(emperor?.677:.5):0;
+  const y=dest?dest.top+dest.height/2-innerHeight*(emperor?.51:signature?.39:.42):innerHeight*.29;
   const size=dest?dest.width/hero.offsetWidth:.15;
   animate(world,[{opacity:1},{offset:.82,opacity:1},{opacity:0}]);
   // Spread the mirrored background ornaments during the strike.
@@ -377,18 +517,53 @@ window.summonCine=(()=>{
   animate(get('.scBeam'),[{opacity:0},{offset:.1,opacity:0,scale:'.1 1'},{offset:.2,opacity:1,scale:'1 1'},{offset:.36,opacity:.35},{opacity:0}]);
   animate(get('.scBolt'),[{opacity:0},{offset:.13,opacity:0},{offset:.16,opacity:1},{offset:.2,opacity:.12},
    {offset:.23,opacity:1},{offset:.31,opacity:0},{opacity:0}]);
-  animate(hero,[{opacity:0,transform:'translateY(45%)'},{offset:short ? .03:.16,opacity:0},
-   {offset:short ? .18:.33,opacity:1,transform:'translateY(-4%)'},
+  const heavy=['quake','axe','shield'].includes(scene.dataset.motif);
+  const entryPose=emperor?"translateY(95%) scale(.8)":{
+   wheel:'translateX(-130%) rotate(-132deg)',claw:'translateY(92%) rotate(-18deg)',
+   plume:'translateY(-74%) scale(.44)',sun:'scale(.06)',hydra:'scale(2.15)',
+   tide:'translateY(85%) rotate(14deg)',spire:'translateY(68%)',flame:'scale(.4) rotate(-12deg)'
+  }[scene.dataset.motif]||(heavy?'translateY(-104%) scale(1.22)':'translateY(45%)');
+  if(emperor)animate(hero,[{opacity:0},{offset:short?.37:.394,opacity:0,transform:'translateY(13%)'},
+   {offset:short?.51:.47,opacity:1,transform:'none'},{offset:.84,opacity:1,transform:'none'},
+   {opacity:0,transform:dest?'translate('+x+'px,'+y+'px) scale('+size+')':'none'}]);
+  else animate(hero,[{opacity:0,transform:entryPose},{offset:short ? .03:.16,opacity:0,transform:entryPose,easing:heavy?'cubic-bezier(.52,0,.94,.48)':'ease-out'},
+   {offset:short ? .18:.33,opacity:1,transform:emperor?"translateY(-2%)":heavy?'translateY(6%) scale(1.08,.92)':'translateY(-4%)'},
    {offset:.39,transform:'none'},{offset:.83,transform:'none',easing:'cubic-bezier(.45,0,.6,1)'},
    {offset:.975,transform:'translate('+x+'px,'+y+'px) scale('+size+')',opacity:1},
    {transform:'translate('+x+'px,'+y+'px) scale('+size+')',opacity:0}]);
-  animate(get('.scTitle'),[{opacity:0},{offset:short ? .13:.48,opacity:0,translate:'0 15%'},
-   {offset:short ? .24:.55,opacity:1,translate:'0 0'},{offset:.82,opacity:1},{offset:.89,opacity:0},{opacity:0}]);
-  at(short?110:1040,()=>{
-   reveal(hero.firstElementChild,id,grade,short?260:640);
+  animate(get('.scTitle'),[{opacity:0},{offset:short ? (emperor?.43:.13):.48,opacity:0,translate:'0 15%'},
+   {offset:short ? (emperor?.55:.24):.55,opacity:1,translate:'0 0'},{offset:.82,opacity:1},{offset:.89,opacity:0},{opacity:0}]);
+  if(!emperor)at(short?110:1040,()=>{
+   if(actor?.dataset.y53){
+    art53.attack(actor,short?84:emperor?310:205,1,[emperor?-1:1,0]);
+   }else reveal(actor,id,grade,short?260:640);
   });
-  at(short?194:1245,()=>{
-   globalThis.combatAudio?.play('hit',grade,combatAudio.profile({id,grade}),'',true);
+  at(emperor?(short?180:790):short?194:1245,()=>{
+   if(!emperor||short)globalThis.combatAudio?.play('hit',grade,combatAudio.profile({id,grade}),'',true);
+   if(signature&&impactPrefs.sprites&&heavy&&!short){
+    const axe=scene.dataset.motif==='axe';
+    for(const side of [-1,1]){
+     const arc=document.createElement('div');
+     arc.className=axe?'scCleave':'scFissure';
+     world.append(arc);
+     animate(arc,[{opacity:0,transform:'scaleX('+side+') scale(.24)'},{offset:.24,opacity:1},
+      {opacity:0,transform:'scaleX('+side+') scale(1.16)'}],axe?320:475);
+    }
+   }
+   if(emperor&&impactPrefs.sprites&&!short)at(680,()=>{
+    // Spray from the breach follows separate ballistic arcs under gravity.
+    const count=globalThis.stdPower?.low?10:34;
+    for(let i=0;i<count;i++){
+     const drop=document.createElement('i'),side=i%2?1:-1;
+     const speed=12+i*19%31,rise=10+i*17%50;
+     drop.className='scBrine';world.append(drop);
+     animate(drop,Array.from({length:11},(_,j)=>{
+      const t=j/10;
+      return {opacity:1-t*t,transform:'translate('+side*speed*t+'dvh,'+(-4*rise*t*(1-t))+'dvh) rotate('+side*(30+t*126)+'deg) scale('+(i%4+1)/3+')'};
+     }),600+i%6*66);
+    }
+   });
+   if(signature&&!emperor&&impactPrefs.sprites)art53.contact(world,roster,grade,{x:58,y:42,angle:0,speed:1,compact:!!globalThis.stdPower?.low});
    if(impactPrefs.camera)animate(world,[{translate:'0 0'},{translate:'-5px 2px'},{translate:'4px -2px'},{translate:'-2px 1px'},{translate:'0 0'}],145);
    if(impactPrefs.flash)animate(get('.scFloor'),[{opacity:1,scale:'1.45'},{opacity:.65,scale:'1'}],250);
    if(impactPrefs.arrivalHaptic&&navigator.userActivation?.hasBeenActive)navigator.vibrate?.(45);

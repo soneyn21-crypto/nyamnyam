@@ -18,135 +18,25 @@
     .flatMap(([kind, ids]) => ids.split(' ').map(id => [id, kind]))));
   const colors = {fire:'#ff5319',wave:'#00cdff',stars:'#ff70d8',blade:'#91faff',
     spark:'#9465ff',shade:'#ba59ff',seal:'#26fbb0'};
-  const pair = {fire:'seal',wave:'seal',stars:'seal',blade:'spark',spark:'seal',shade:'seal',seal:'stars'};
   const gold = '#ffbb19';
   const key = 'fdp.unitAura';
   let enabled = true;
   try { enabled = localStorage.getItem(key) !== 'off'; } catch {}
   let lite = !window.stdPower && (navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2);
-  const tau = 2 * Math.PI;
-  const textures = {};
-  for (const [name,file] of Object.entries({fire:'sl-rise-fire',wave:'sl-sweep-cyan',
-    spark:'sl-arc-bolt',shade:'kn/smoke-07',star:'kn/star-06',drop:'shot-water'})) {
-    const img = new Image();
-    img.src = 'art/fx/'+file+'.webp';
-    textures[name] = img;
-  }
-
-  // Small immutable stamps keep gradients, tinting and rune paths out of the frame loop.
-  const cache = new Map();
-  function stamp(name,color) {
-    const id = name+color;
-    if (cache.has(id)) return cache.get(id);
-    const img = textures[name];
-    if (img && !img.naturalWidth) return null;
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = name === 'seal' ? 192 : 96;
-    const c = tile.getContext('2d');
-    c.scale(tile.width/96,tile.height/96);
-    if (img) {
-      c.drawImage(img,0,0,96,96);
-      if (color) {
-        c.globalCompositeOperation = 'source-in';
-        c.fillStyle = color;
-        c.fillRect(0,0,96,96);
-        c.globalCompositeOperation = 'source-atop';
-        c.globalAlpha = name === 'shade' ? 0 : name === 'spark' ? .75 : .44;
-        c.drawImage(img,0,0,96,96);
-      }
-    } else if (name === 'seal') {
-      c.translate(48,48);
-      c.shadowBlur = 6;
-      c.shadowColor = c.strokeStyle = color;
-      for (const r of [32,43]) {
-        c.beginPath(); c.arc(0,0,r,0,tau); c.lineWidth = 2; c.stroke();
-      }
-      c.strokeStyle = '#fffddb';
-      c.lineWidth = 1.4;
-      for (let i=0;i<24;i++) {
-        c.rotate(tau/24);
-        c.beginPath(); c.moveTo(-3,35); c.lineTo(0,40); c.lineTo(3,35);
-        if (i%3) c.lineTo(-3,38);
-        c.stroke();
-      }
-    } else {
-      const g = c.createRadialGradient(48,48,0,48,48,48);
-      g.addColorStop(0,color); g.addColorStop(.52,color+'aa'); g.addColorStop(1,color+'00');
-      c.fillStyle = g; c.fillRect(0,0,96,96);
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  // A soft bounce of reflected ground light, no orbiting props or runes.
+  const cache=new Map();
+  function draw(c,kind,grade,t,x,y,size){
+    const color=grade>=9?gold:colors[kind];
+    let tile=cache.get(color);
+    if(!tile){
+      tile=document.createElement('canvas');tile.width=tile.height=96;
+      const g=tile.getContext('2d'),glow=g.createRadialGradient(48,48,0,48,48,48);
+      glow.addColorStop(0,'#fff1b4');glow.addColorStop(.45,color+'a0');glow.addColorStop(1,color+'00');
+      g.fillStyle=glow;g.fillRect(0,0,96,96);cache.set(color,tile);
     }
-    cache.set(id,tile);
-    return tile;
-  }
-
-  function draw(c,kind,grade,t,x,y,size) {
-    const level = grade-5, royal = grade>=9;
-    const color = royal ? gold : colors[kind];
-    const n = (lite ? 2 : 4)+level;
-    const s = size*(1+.042*level);
-    const power = .74+.065*level;
-    const phase = t*Math.PI; // Two-second loop for cached frames.
-    const pulse = Math.sin(phase);
-    function paint(name,tint,dx,dy,w,h,alpha,angle=0,flip=false) {
-      const tile = stamp(name,tint);
-      if (!tile) return;
-      c.save();
-      c.translate(dx,dy);
-      if (angle) c.rotate(angle);
-      if (flip) c.scale(-1,1);
-      c.globalAlpha = power*alpha;
-      c.drawImage(tile,-w/2,-h/2,w,h);
-      c.restore();
-    }
-    c.save();
-    c.translate(x,y); c.scale(s,s);
-    if (kind !== 'blade') paint('glow',kind==='shade'?'#200936':color,0,.13,1.45,1,.85);
-    if (royal) paint('glow',gold,0,.27,1.55,.64,.9);
-    for (const mode of grade>=7 ? [pair[kind],kind] : [kind]) {
-      if (mode === 'seal') {
-        c.save(); c.translate(0,.34); c.scale(1,.31);
-        paint('seal',color,0,0,1.38,1.38,1,phase/4);
-        c.restore();
-      } else if (mode === 'fire' || mode === 'wave') {
-        const fire = mode==='fire';
-        for (const side of [-1,1]) {
-          const cycle = (t+(side+1)*.25)%1;
-          paint(mode,royal?gold:'',side*.23,.02+.05*pulse,.91,fire?1.15:1,1,side*(fire?-.26:phase),side<0);
-          if (!lite && fire) paint(mode,royal?gold:'',side*.18,.21-cycle*.48,.98,1.06,Math.sin(cycle*Math.PI),side*.14,side<0);
-        }
-      } else if (mode === 'spark') {
-        const tick = Math.floor(t*7);
-        paint('spark',color,0,0,1.48,1.25,.86+.13*Math.sin(tick*13),tick*2.4);
-      } else if (mode === 'shade') {
-        for (let i=0;i<n;i++) {
-          const rise = (t*.5+i/n)%1;
-          const side = i%2?1:-1;
-          paint('shade',i%3?'#170928':color,side*(.39+.1*Math.sin(phase+i)),.36-rise*.85,
-            .58,.65,Math.sin(rise*Math.PI),phase+i);
-        }
-      }
-    }
-    if (kind === 'blade' && grade<7) { c.restore(); return; }
-    for (let i=0;i<n;i++) {
-      const a = phase+tau*i/n;
-      const rise = (i/n+t*.5)%1;
-      const up = kind==='fire'||kind==='shade';
-      const dx = up ? (i%2?1:-1)*(.43+.1*Math.sin(a)) : .55*Math.cos(a);
-      const dy = up ? .4-rise*.96 : .44*Math.sin(a);
-      const w = (.12+.015*level)*(.8+.3*Math.sin(a*4+phase));
-      paint('glow',color,dx,dy,w*1.87,w*1.87,.74);
-      paint(kind==='wave'?'drop':'star',royal?'#fff6ac':'',dx,dy,w,w*(up?1.55:1),1,a);
-    }
-    c.restore();
-  }
-
-  function blade(actor,id,grade) {
-    if (!actor) return;
-    const toast = id==='cheeseToast';
-    actor.classList.add('aura-tip');
-    actor.style.setProperty('--tip-x',toast?'88%':'80%');
-    actor.style.setProperty('--tip-y',toast?(grade<6?'24%':'17%'):'18%');
-    actor.style.setProperty('--tip-size',35+(grade-5)*6+'%');
-    actor.style.setProperty('--tip-color',grade>=9?gold:colors.blade);
+    c.save();c.globalAlpha=.35+(grade-5)*.035+(reduced.matches?0:.045*Math.cos(t*Math.PI));
+    c.drawImage(tile,x-size*.51,y+.16*size,size*1.02,size*.38);c.restore();
   }
 
   const canvas = document.createElement('canvas');
@@ -173,21 +63,30 @@
     const side = u.size*88/52;
     ctx.drawImage(tile,u.x-side/2,u.y-side/2,side,side);
   }
-  for (const img of Object.values(textures)) img.addEventListener('load',()=>frames.clear());
 
-  function resize() {
-    const w = grid.offsetWidth, h = grid.offsetHeight;
-    const dpr = lite ? 1 : Math.min(2,devicePixelRatio);
-    Object.assign(canvas.style,{left:grid.offsetLeft+'px',top:grid.offsetTop+'px',width:w+'px',height:h+'px'});
-    canvas.width = Math.round(w*dpr);
-    canvas.height = Math.round(h*dpr);
-    ctx.scale(dpr,dpr);
+  // Cache cell geometry on actual layout changes, not on every board mutation.
+  const cells = new WeakMap();
+  function place() {
     for (const u of units) {
-      const cell = u.cell;
-      u.x = cell.offsetLeft+cell.offsetWidth/2;
-      u.y = cell.offsetTop+cell.offsetHeight*.5;
-      u.size = Math.min(cell.offsetWidth*.94,cell.offsetHeight*1.06);
+      const b=cells.get(u.cell), a=cells.get(u.anchor);
+      if(!b)continue;
+      u.x=a?a.x+b.w:b.x+b.w/2;
+      u.y=a?a.y+b.h:b.y+b.h/2;
+      u.size=Math.min(b.w*.94,b.h*1.06)*(a?1.86:1);
     }
+  }
+  function resize() {
+    const w=grid.offsetWidth,h=grid.offsetHeight;
+    const left=grid.offsetLeft,top=grid.offsetTop;
+    const dpr=lite?1:Math.min(2,devicePixelRatio);
+    for(const cell of grid.children)cells.set(cell,{
+      x:cell.offsetLeft,y:cell.offsetTop,w:cell.offsetWidth,h:cell.offsetHeight
+    });
+    place();
+    Object.assign(canvas.style,{left:left+'px',top:top+'px',width:w+'px',height:h+'px'});
+    if(canvas.width!==Math.round(w*dpr))canvas.width=Math.round(w*dpr);
+    if(canvas.height!==Math.round(h*dpr))canvas.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   function loop(now) {
     frame = requestAnimationFrame(loop);
@@ -199,10 +98,11 @@
     last = now;
     if (preview) { preview.paint(now/1000); return; }
     const dense=window.stdPower?.low||player?.enemies.length>=60;
-    if (dense && now-lastPaint<240) return;
+    if (now-lastPaint<(dense?240:80)) return;
     lastPaint = now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     for (const u of dense?units.slice(0,6):units) {
+      if(!u.size)continue;
       if (dense) drawLite(u,now/1000);
       else draw(ctx,u.kind,u.grade,now/1000+u.phase,u.x,u.y,u.size);
     }
@@ -225,11 +125,10 @@
         const cell = grid.children[i];
         const fx=globalThis.unitFx?.profile(unit.id,unit.grade);
         const kind = fx?.kind==='breath'?'shade':({fire:'fire',earth:'spark',nature:'seal',water:'wave',ice:'wave',magic:'stars',holy:'stars'})[fx?.element]||byDish[unit.id]||'seal';
-        if (!lite && kind==='blade') blade(cell.querySelector('.evoActor'),unit.id,unit.grade);
-        units.push({cell,kind,grade:unit.grade,phase:i*.723});
+        units.push({cell,anchor:unit.largeAt==null?null:grid.children[unit.largeAt],kind,grade:unit.grade,phase:i*.723});
       });
     }
-    if (units.length) resize();
+    if (units.length) place();
     else frames.clear();
     sync();
   }
@@ -261,7 +160,7 @@
     document.querySelectorAll('.auraSwitch').forEach(b=>{
       b.setAttribute('aria-checked',String(enabled));
       b.dataset.on = String(enabled);
-      b.firstElementChild.textContent = enabled?'켜짐':'꺼짐';
+      b.querySelector('.prefsState').textContent = enabled?'켜짐':'꺼짐';
     });
   }
   addSwitch(document.querySelector('#settingsSheet .settingsGrid'));
@@ -289,7 +188,6 @@
         el.className = 'sample';
         el.innerHTML = summonedArt(dish(id),grade);
         samples.append(el);
-        if (byDish[id]==='blade') blade(el.firstElementChild,id,grade);
         entries.push({el,kind:byDish[id],grade});
       }
     }

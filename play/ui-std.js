@@ -452,18 +452,17 @@
       if (f.style.width === w + 'px' && f.style.height === h + 'px') continue;
       if (f.style.width !== w + 'px') f.style.setProperty('width', w + 'px', 'important');
       if (f.style.height !== h + 'px') f.style.setProperty('height', h + 'px', 'important');
-      const t = f.querySelector('.stageTerrain');
-      if (t) { t.style.display = 'none'; void t.offsetWidth; t.style.display = ''; }
+      // A size change invalidates the terrain without a synchronous hide/show.
     }
   };
   // Reuse the observed content box instead of querying the whole arena on every hit.
   const ro = new ResizeObserver(es => es.forEach(({target:v, contentRect:r}) => {
+    sync(v);
     if (v.parentElement?.id === 'myArena' && r.width && r.height) {
       v.style.setProperty('--arena-w', r.width / 100 + 'px');
       v.style.setProperty('--arena-h', r.height / 100 + 'px');
       v.classList.add('arenaMeasured');
     }
-    sync(v);
   }));
   const watch = () => document.querySelectorAll('.mapViewport').forEach((v) => { if (!seen.has(v)) { seen.add(v); ro.observe(v); } });
   watch(); setInterval(watch, 2000);
@@ -475,6 +474,6 @@
   addEventListener('resize', all);
   document.addEventListener('fullscreenchange', () => { requestAnimationFrame(all); setTimeout(all, 400); });
   document.addEventListener('close', () => setTimeout(all, 50), true);
-  new MutationObserver(all).observe(document.body, { attributes: true, attributeFilter: ['data-turn'] });
+  // ResizeObserver already tracks viewport changes between turns.
   document.addEventListener('visibilitychange', () => setTimeout(all, 200));
 })();

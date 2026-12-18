@@ -171,47 +171,81 @@ globalThis.motionBank=(()=>{
  }
  // Keep the frame clock on simulation time, including pauses and speed changes.
  const sheets53=new Map()
- function sync53(s,pending){
+ function seek53(o,t){
+  o.time=t
+  if(o.anim.seek)o.anim.seek(t)
+  else o.anim.currentTime=t
+ }
+ function retire53(o){
+  o.anim.cancel()
+  if(o.anim.tile)return
+  o.sprite.classList.remove('swinging')
+  o.sprite.closest('.idleLife')?.classList.remove('striking')
+ }
+ function sample53(s,delta){
+  for(const o of sheets53.values()){
+   if(o.owner!==s||!o.sprite.isConnected)continue
+   const stamp=o.at==null?Math.min(o.lead-.0001,o.lead-o.due+delta):o.lead+s.time-o.at+delta
+   const t=Math.min(o.duration-.1,Math.max(0,stamp*1000)+.01)
+   if(Math.abs(o.time-t)>2)seek53(o,t)
+  }
+ }
+ function sync53(s,pending,limited=false){
   for(const [i,o] of sheets53){
-   if(s.board[i]!==o.u||!o.sprite.isConnected){o.anim.cancel();sheets53.delete(i)}
+   if(s.board[i]!==o.u||!o.sprite.isConnected){retire53(o);sheets53.delete(i)}
   }
   for(let i=0;i<s.board.length;i++){
    const u=s.board[i]
-   if(!u||!window.art53?.hasMotion(u.id))continue
+   if(!u||!window.art53?.hasMotion(u.id,u.grade))continue
    const p=pending?.get(i)
    const hit=p&&p.uid===u.uid&&p.grade===u.grade
    const lead=Math.min(.26,(dish(u.id).profile?.interval??.7)*.38)
+   if(u.grade>=6&&globalThis.crownRig?.sync(grids[i],u,hit,p,lead))continue
    let o=sheets53.get(i)
-   if(!o&&!hit&&!(u.cd>0&&u.cd<lead))continue
-   const sprite=grids[i].querySelector('.food .y53')
+   if(!o&&!hit&&(limited||u.cd>=lead||u.cd<=0&&s.nextSpawn-s.time>lead))continue
+   const sprite=grids[i].querySelector('.food .y53,.food .yoriActor')
    if(!sprite)continue
-   const prep=!hit&&u.cd>0&&u.cd<lead&&!strategyFrozen(s,u)&&globalThis.stdBattleFx?.pickTarget?.(s,i,u)
-   if(o&&!hit&&!prep&&o.at==null){o.anim.cancel();sheets53.delete(i);continue}
+   let prep=null,due=u.cd
+   if(!hit&&!limited&&u.cd<lead&&!strategyFrozen(s,u)){
+    if(u.cd>0)prep=globalThis.stdBattleFx?.pickTarget?.(s,i,u)
+    const wait=s.nextSpawn-s.time
+    if(!prep&&wait>0&&wait<=lead&&u.cd<=wait&&!boardReady()&&s.nextSpawn<TOTAL-12){
+     const d=turnBattle(s)?.0435:0
+     if(rangeBox(i,unitRange(u)).onPath(d)){prep={d};due=wait}
+    }
+   }
+   if(o&&!hit&&!prep&&o.at==null){retire53(o);sheets53.delete(i);continue}
    // A target can die during anticipation. Face the actual victim on contact.
    if((!o&&prep)||hit){
     const [x,y]=unitCenter(i)
-    const [tx,ty]=hit?art53.paintPoint(p.paintTarget,p.x,p.y):art53.paintPoint(prep,...pos(prep.d))
+    const [tx,ty]=hit?art53.paintPoint(p.paintTarget,p.x,p.y):prep.uid==null?pos(prep.d):art53.paintPoint(prep,...pos(prep.d))
     const dx=(tx-x)*(laneWidth||1),dy=(ty-y)*(laneHeight||1)
     const d=Math.hypot(dx,dy),aim=d?[dx/d,dy/d]:[1,0]
     if(!o||o.at!=null||Math.sign(aim[0])!==Math.sign(o.aim[0])||aim[0]*o.aim[0]+aim[1]*o.aim[1]<.94){
-     const anim=art53.attack(sprite,lead*1000,1,aim)
+     const anim=(art53.tileStrike?.(s,i,u,sprite,lead*1000,aim))||(globalThis.stdPower?.low&&art53.sampledStrike?.(sprite,lead*1000,aim))||art53.attack(sprite,lead*1000,1,aim)
      if(!anim)continue
-     anim.pause()
-     o={anim,u,sprite,aim};sheets53.set(i,o)
+     if(o)retire53(o)
+     if(!anim.tile){
+      sprite.classList.add("swinging")
+      sprite.closest(".idleLife")?.classList.add("striking")
+     }
+     anim.pause?.()
+     o={anim,u,sprite,aim,lead,owner:s,duration:anim.duration??anim.effect.getTiming().duration};sheets53.set(i,o)
     }
    }
    if(!o)continue
    if(hit){o.at=s.time;p.released=true}
-   const elapsed=o.at==null?-u.cd:s.time-o.at
+   o.due=due;const elapsed=o.at==null?-due:s.time-o.at
    const t=Math.max(0,(lead+elapsed)*1000)
-   if(t>=o.anim.effect.getTiming().duration){o.anim.cancel();sheets53.delete(i)}
+   if(t>=o.duration){retire53(o);sheets53.delete(i)}
    // Sample inside the intended step even when lead*1000 rounds just below hit/count.
-   else o.anim.currentTime=t+0.01
+   else seek53(o,t+0.01)
   }
  }
  function clear(){
-  for(const o of sheets53.values())o.anim.cancel()
+  for(const o of sheets53.values())retire53(o)
   sheets53.clear()
+  globalThis.art53?.flushTiles?.(null)
   clearWindups();
   generation++;
   for(const o of owners.values())remove(o);
@@ -228,7 +262,8 @@ globalThis.motionBank=(()=>{
  addEventListener('resize',invalidate);
  function sync(s,pending,motion,betweenPaints=false){
   if(!motion||globalThis.stdPower?.low&&s.enemies.length>=80||speed===3&&s.enemies.length>=180){
-   if(sheets53.size||owners.size||effects.size||windups.size)clear();
+   if(!motion||owners.size||effects.size||windups.size)clear()
+   if(motion&&!betweenPaints&&(pending?.size||sheets53.size))sync53(s,pending,true)
    return;
   }
   if(!betweenPaints){sync53(s,pending);anticipate(s,pending)}
@@ -241,13 +276,13 @@ globalThis.motionBank=(()=>{
   for(const o of owners.values())if(s.board[o.i]!==o.u||!o.sprite.isConnected)remove(o);
   if(!betweenPaints)for(let i=0;i<s.board.length;i++){
    const unit=s.board[i];
-   if(!unit||(!groups.has(key(unit.id))&&!groups.has(key(unit.id,EXTRA_MAP.get(unit.id)?.skill))))continue;
+   if(!unit||window.art53?.hasMotion(unit.id,unit.grade)||(!groups.has(key(unit.id))&&!groups.has(key(unit.id,EXTRA_MAP.get(unit.id)?.skill))))continue;
    const sprite=grids[i].querySelector('.food .piece,.food .recipeIngredientPreview')||grids[i].querySelector('.food');
    if(sprite&&!sizes.has(sprite))sizes.set(sprite,[sprite.offsetHeight,grids[i].offsetHeight]);
   }
   for(let i=0;i<s.board.length;i++){
    const u=s.board[i];if(!u)continue;
-   if(window.art53?.hasMotion(u.id))continue;
+   if(window.art53?.hasMotion(u.id,u.grade))continue;
    const basic=get(u.id),skill=EXTRA_MAP.get(u.id)?.skill;
    if(skill)get(u.id,skill);
    const p=pending?.get(i),hit=p?.uid===u.uid&&!presented.has(p)?p:null;
@@ -401,7 +436,7 @@ globalThis.motionBank=(()=>{
   for(let i=0;i<s.board.length;i++){
    const u=s.board[i],old=windups.get(i);
    if(old&&pending?.get(i)?.uid===old.u.uid&&u===old.u&&!pending.get(i).released)continue;
-   const prep=u&&!window.art53?.hasMotion(u.id)&&u.id!=='roastCarrot'&&u.cd>0&&u.cd<=Math.min(.32,(dish(u.id).profile?.interval??.7)*.38)&&!pending?.has(i)&&!u.id.startsWith('raw')&&
+   const prep=u&&!window.art53?.hasMotion(u.id,u.grade)&&u.id!=='roastCarrot'&&u.cd>0&&u.cd<=Math.min(.32,(dish(u.id).profile?.interval??.7)*.38)&&!pending?.has(i)&&!u.id.startsWith('raw')&&
     !globalThis.summonCine?.hasPose(u.id,u.grade)&&!strategyFrozen(s,u)&&!get(u.id)?.body;
    const sprite=prep&&grids[i].querySelector('.food .evoActor');
    const target=sprite&&globalThis.stdBattleFx?.pickTarget?.(s,i,u);
@@ -463,7 +498,8 @@ globalThis.motionBank=(()=>{
   const choice=select(sprite,p.id,p.grade);
   if(!choice)return;
   choice.combo.index++;
-  weaponFx(sprite,choice,dx,dy,null,duration,true);
+  if(!globalThis.stdBattleFx?.sweep?.(p.i,fx.kind,fx.edge,Math.atan2(dy,dx),choice.i===1?-1:1,duration))
+   weaponFx(sprite,choice,dx,dy,null,duration,true);
   p.swept=true;
  }
  let fxGeo=new WeakMap();addEventListener('resize',()=>{fxGeo=new WeakMap()});
@@ -492,9 +528,13 @@ globalThis.motionBank=(()=>{
   const rect=globalThis.nyamFrameRect||(el=>el.getBoundingClientRect());   // 12-15 저사양: 프레임당 한 번 잰 값 재사용
   // 12-16 끊김: 요리몬 칸 위치는 거의 안 바뀌므로 2초 동안 잰 값을 다시 씀(공격마다 강제 레이아웃 방지)
   const gk=sprite.closest('.cell')||sprite.parentElement||sprite;let g=fxGeo.get(gk);const now=performance.now();
-  if(!g||now-g.t>15000){const box=rect(sprite),host=rect(sprite.parentElement);g={t:now,w:innerWidth,h:innerHeight,size:Math.max(box.width,box.height)||42,left:box.left+box.width/2-host.left,top:box.top+box.height/2-host.top};if(box.width)fxGeo.set(gk,g)}
+  if(lite&&laneWidth>0&&laneHeight>0&&player.enemies.length>=40){
+   // A centered sweep follows the containing block. No forced layout per attacker.
+   g={size:Math.min(laneWidth*.10,laneHeight*.17),left:0,top:0,center:true}
+  }else if(!g||now-g.t>15000){const box=rect(sprite),host=rect(sprite.parentElement);g={t:now,w:innerWidth,h:innerHeight,size:Math.max(box.width,box.height)||42,left:box.left+box.width/2-host.left,top:box.top+box.height/2-host.top};if(box.width)fxGeo.set(gk,g)}
   const {size,left,top}=g;
   layer.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+left+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;translate:-50% -50%;transform:rotate('+angle+'rad)';
+  if(g.center){layer.style.left='50%';layer.style.top='50%'}
   mountWeapon(sprite,layer);
   if(!lite){
   const ghost=sprite.cloneNode(false);
@@ -546,5 +586,5 @@ globalThis.motionBank=(()=>{
   anim.addEventListener('cancel',()=>layer.remove());
  }
  function posing(i){return sheets53.has(i)||windups.has(i)||owners.get(i)?.c.component==='body'}
- return {posing,ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
+ return {sample53,posing,ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
 })();

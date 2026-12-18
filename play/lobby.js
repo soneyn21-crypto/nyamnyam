@@ -115,6 +115,7 @@
   main.insertBefore(stageCard, deploy || null);
   menu.append(awards);
   const paintStage = () => {
+    if (window.nyamSysUI?.paintBanner?.()) return;
     let info; try { info = worldJourney.lobbyInfo(); } catch { stageCard.hidden = true; return; }
     stageCard.hidden = false;
     const stars = window.stdStars?.get?.(info.star) || 0;

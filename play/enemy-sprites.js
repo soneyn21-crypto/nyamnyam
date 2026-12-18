@@ -470,7 +470,7 @@ function drawLane(fraction,now,gpu){
    const dt=now-f.until,t=Math.min(1,Math.max(0,dt/46));
    const k=f.kick*t*Math.max(0,1-Math.max(0,dt-46)/(244-f.hold));
    const sx=side*(1+.28*(1-t)),sy=side*(1-.29*(1-t));
-   const x=(dt<0?f.x:px)+[-1,0,1,0][dir]*k,y=(dt<0?f.y:py-lift)+[0,-1,0,1][dir]*k;
+   const x=(dt<0?f.x:px)+(f.dx??[-1,0,1,0][dir])*k,y=(dt<0?f.y:py-lift)+(f.dy??[0,-1,0,1][dir])*k;
    if(gpu)gpu.sprite(frame,x-sx/2,y-sy/2,sx,sy,entry);
    else c.drawImage(frame,x-sx/2,y-sy/2,sx,sy);
   }else if(gpu)gpu.sprite(frame,px-(side>>1),py-(side>>1)-lift,side,side,entry);

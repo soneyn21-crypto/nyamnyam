@@ -5,7 +5,8 @@
  const TOAST='.stdToast,.ui-toast';
  const FIELD='#prepOrder,.orderBadge,.discoveryNotice,#rareArrival:not([hidden]),.killBurst,.eliteWin,.eliteIntro,#battleMoment:not([hidden]),.fsBanner';
  const GAP=6;
- const shown=el=>{if(!el.isConnected||el.hidden)return null;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return null;const s=getComputedStyle(el);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<.05)return null;return r};
+ const shown=el=>{if(!el.isConnected||el.hidden)return null;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return null;const s=getComputedStyle(el);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<.05)return null;const dy=parseFloat(el.style.marginTop)||0;
+  return {left:r.left,right:r.right,top:r.top-dy,bottom:r.bottom-dy,height:r.height}};
  const overlap=(a,b)=>a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2;
  function layout(){
   // 1) 토스트: 최신 3개만, 위에서부터 줄 세움
@@ -13,10 +14,10 @@
   while(toasts.length>3)toasts.shift().remove();
   // 2) 화면 고정 알림(전장 띠 등)이 차지한 자리
   const fixed=[];
-  // Reset offsets together, then read all bounds before writing new offsets.
+  // Subtract previous offsets, then read all bounds before writing new offsets.
   const fields=[...document.querySelectorAll(FIELD)].filter(el=>!el.closest('[hidden]'));
-  for(const el of [...fields,...toasts])el.style.removeProperty('margin-top');
-  if(!toasts.length&&fields.length<2)return;
+  const offsets=new Map([...fields,...toasts].map(el=>[el,0]));
+  if(!toasts.length&&fields.length<2){fields[0]?.style.removeProperty('margin-top');return}
   for(const el of fields){const r=shown(el);if(r)fixed.push({el,r})}
   if(toasts.length){
    const field=document.getElementById('homeScreen')?.hidden&&document.getElementById('field')?.getBoundingClientRect();
@@ -34,7 +35,7 @@
   for(let i=1;i<fixed.length;i++){const cur=fixed[i];let dy=0;
    for(let j=0;j<i;j++){const p=fixed[j];const moved={left:cur.r.left,right:cur.r.right,top:cur.r.top+dy,bottom:cur.r.bottom+dy};
     if(overlap(moved,p.r))dy=p.r.bottom+GAP-cur.r.top}
-   if(dy>0){cur.el.style.setProperty('margin-top',Math.round(dy)+'px','important');cur.r={left:cur.r.left,right:cur.r.right,top:cur.r.top+dy,bottom:cur.r.bottom+dy}}
+   if(dy>0){offsets.set(cur.el,Math.round(dy));cur.r={left:cur.r.left,right:cur.r.right,top:cur.r.top+dy,bottom:cur.r.bottom+dy}}
   }
   // 3) 토스트를 다른 알림과 서로 안 겹치게 아래로 쌓기
   let taken=fixed.map(f=>f.r);
@@ -45,10 +46,20 @@
      if(!taken.some(o=>overlap({left:r.left,right:r.right,top:y,bottom:y+r.height},o))){dy=y-r.top;break}
     }
    }
-   if(dy!==0)t.style.setProperty('margin-top',Math.round(dy)+'px','important');
+   if(dy!==0)offsets.set(t,Math.round(dy));
    taken.push({left:r.left,right:r.right,top:r.top+dy,bottom:r.bottom+dy})}
+  for(const [el,dy] of offsets){
+   if(!dy)el.style.removeProperty('margin-top');
+   else if(el.style.marginTop!==dy+'px')el.style.setProperty('margin-top',dy+'px','important');
+  }
  }
- let q=0;const kick=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;try{layout()}catch{}})};
+ let q=0;
+ function update(){q=0;try{layout()}catch{}}
+ // One measurement after layout. Disconnect before adjusting offsets.
+ const ready=new ResizeObserver(()=>{ready.disconnect();update()});
+ const kick=()=>{if(!q)q=requestAnimationFrame(()=>{
+  if(globalThis.stdPower?.low)ready.observe(document.documentElement);else update();
+ })};
  // Reflow only if a notice actually changes. Mobs and attack trails
  // come and go every tick and should never trigger a HUD measurement.
  const selector=TOAST+','+FIELD.replaceAll(':not([hidden])','');

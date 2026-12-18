@@ -279,6 +279,11 @@
    const air=(...a)=>layer('noise',...a),ring=(...a)=>layer('triangle',...a);
    if(battle){
     // Body frequencies are already tuned in Hz, independent of sample transposition.
+    if(p.crown){
+     layer('sine',121,47,.32,.49,.018,true);
+     air(1600,210,.19,.24,.058);
+     air(3350,770,.08,.095,.146);
+    }
     const combo=kind==='fall'&&p.combo>=5;
     layer('sine',boss?116:combo?142:176,boss?60:74,boss?.31:.18,boss?.62:combo?.54:.47,0,true);
    }else boom(grade<3?238:164,.82,.57,0);
@@ -369,6 +374,7 @@
    }
    for(const {q,skill,boss} of byUnit.values()){
     const p=profile({id:q.dishId,grade:q.grade});
+    if(q.rangeKind&&q.grade>=6&&globalThis.sovereign?.has(+globalThis.art53?.resolve(q.dishId)?.slice(1)))p.crown=true;
     play('hit',q.grade,{...p,boss},skill,q.cadence==='heavy');
    }
   }catch{}

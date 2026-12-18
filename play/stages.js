@@ -275,7 +275,7 @@ function renderStage(s){
  if(document.body.dataset.onboarding!==phase)document.body.dataset.onboarding=phase;
  const guide=phase==='cook'?'요리몬을 소환하세요':phase==='wait'&&globalThis.stdTurn?.phase==='fight'?'같은 요리몬은 자동 합성':'';
  const message=(s.time>=134&&expandedBoss(s)?stageCue(s):guide||stageCue(s));
- if(expandedBoss(s)&&s===player&&bossStage(s)){if(s.time>=134&&!s.bossSpawn&&!s.bossWarned){s.bossWarned=true;if(typeof battleMoment==='function')battleMoment(s.floor?'탑 보스 접근! ':s.levelNo===30?'지역 보스 접근! ':s.levelNo%10===0?'중간 보스 접근! ':'보스 접근! ',bossName(s)+' · 10초 후 등장',true)}if(s.bossSpawn&&!s.bossAnnounced){s.bossAnnounced=true;if(typeof battleMoment==='function')battleMoment(bossName(s)+' 등장!','보스 기술 · '+stageSkills[bossPlan(s)[0]],true)}if((s.stagePulses||0)>(s.bossShownPulse||0)){s.bossShownPulse=s.stagePulses;if(typeof battleMoment==='function')battleMoment('보스 기술 발동!',s.stageNotice||'',true) }}
+ if(expandedBoss(s)&&s===player&&bossStage(s)&&!ended&&!document.hidden&&!modal&&document.getElementById("homeScreen")?.hidden){if(s.time>=134&&!s.bossSpawn&&!s.bossWarned){s.bossWarned=true;if(typeof battleMoment==='function')battleMoment(s.floor?'탑 보스 접근! ':s.levelNo===30?'지역 보스 접근! ':s.levelNo%10===0?'중간 보스 접근! ':'보스 접근! ',bossName(s)+' · 10초 후 등장',true)}if(s.bossSpawn&&!s.bossAnnounced){s.bossAnnounced=true;if(typeof battleMoment==='function')battleMoment(bossName(s)+' 등장!','보스 기술 · '+stageSkills[bossPlan(s)[0]],true)}if((s.stagePulses||0)>(s.bossShownPulse||0)){s.bossShownPulse=s.stagePulses;if(typeof battleMoment==='function')battleMoment('보스 기술 발동!',s.stageNotice||'',true) }}
  if(label&&label.textContent!==title)label.textContent=title;
  if(cue&&cue.textContent!==message)cue.textContent=message;
 }

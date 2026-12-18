@@ -72,10 +72,19 @@ html body #grid .cell .food>.piece{transform:scale(var(--fit,1))}
   }).observe(grid,{childList:true,subtree:true});
  }
  start();
- window.stdSpriteFit={cache,scan,async center(el){
+ // Read the computed atlas only once layout has produced a box.
+ // Construction of a shop during a wave change can dirty the entire field.
+ const portraits=new ResizeObserver(entries=>{
+  for(const {target:el} of entries){
+   portraits.unobserve(el);
+   if(el.isConnected)center(el);
+  }
+ });
+ window.stdSpriteFit={cache,scan,center(el){portraits.observe(el)}};
+ async function center(el){
   const f=frameOf(getComputedStyle(el));if(!f)return;
   const box=await measure(f);if(!box||!el.isConnected)return;
   const k=.86/box.big;
   el.style.setProperty('--portrait-fit','translate('+box.x*k*100+'%,'+box.y*k*100+'%) scale('+k+')');
- }};
+ }
 })();

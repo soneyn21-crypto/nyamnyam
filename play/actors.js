@@ -16,7 +16,8 @@ for(const [sheet,ids] of Object.entries({
 const foodEvolutionFrames=nyamUnits.art('foodEvolutionFrames');
 const foodEvolutionSolo=nyamUnits.art('foodEvolutionSolo');
 function foodMonsterName(id,grade=1){
- const current=window.series53?.cards.get(window.art53?.linked(id)||id);if(current)return current.u.name;
+ const unit=window.art53?.resolve(id);
+ if(unit)return nyamSys.byId[unit].name;
  const names=nyamUnits.byId[id]?.names;
  return names?names[grade>=6?2:grade>=3?1:0]:dish(id).name;
 }
@@ -103,6 +104,8 @@ function summonedArt(r,grade){
  return '<span class="piece dishArt cookedActor form'+form+'" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(actor-'+f.sheet+form+'.webp);background-repeat:no-repeat;background-size:'+f.n*100+'% '+f.n*100+'%;background-position:'+f.x+'% '+f.y+'%"></span>';
 }
 function summonPreview(r,grade){
+ const preview=window.art53?.preview(r.id,grade);
+ if(preview)return '<div class="summonPreview"><span>'+preview+'<small>★'+grade+' '+foodMonsterName(r.id,grade)+'</small></span></div>';
  if(nyamUnits.byId[r.id]?.source==='arena-1214'||Object.hasOwn(reusedFoodArt,r.id))return '<div class="summonPreview"><span>'+summonedArt(r,grade)+'<small>★'+grade+' '+foodMonsterName(r.id,grade)+'</small></span></div>';
  if(!r.season&&dishArt(r).includes('recipeIngredientPreview'))return '<div class="summonPreview"><span>'+dishArt(r)+'<small>재료 미리보기</small></span></div>';
  if(!r.season&&!actorFrames.has(r.id)&&!Object.hasOwn(foodEvolutionR05,r.id)&&!Object.hasOwn(foodEvolutionHQ07,r.id)&&!Object.hasOwn(foodEvolutionSolo,r.id)&&!Object.hasOwn(foodEvolutionFrames,r.id)){
@@ -216,9 +219,24 @@ globalThis.unitIdle=(()=>{
    el.className=cls;el.setAttribute('aria-hidden','true');host.append(el);return el;
   };
   const root=layer(food,'idleLife');
-  root.style.setProperty('--breath',range(2.6,3.6).toFixed(3)+'s');
+
   root.style.setProperty('--shift',range(5.6,8.2).toFixed(3)+'s');
   root.style.setProperty('--phase',-range(0,8).toFixed(3)+'s');
+  const no=Number(piece.dataset.unit53?.slice(1));
+  const gait=[12,18,22,29,30,38,47,51,53,67,68,72,82,85,92,95].includes(no)?'soar':
+   [49,69,71,88,97].includes(no)?'steel':
+   [16,19,25,37,43,54,59,60,62,65,75,80,89,93,96,100].includes(no)?'coil':
+   [13,20,24,26,31,34,35,36,44,46,48,50,52,63,77,90,99].includes(no)?'stalk':
+   [14,15,17,21,23,32,39,40,42,45,56,58,73,74,83,84,86,91,98].includes(no)?'duel':
+   u.grade>=6||no>=76?'heavy':'guard';
+  root.dataset.gait=gait;
+  root.style.setProperty('--breath',(range(1.8,2.44)+(gait==='heavy'?.52:gait==='soar'?-.36:gait==='duel'?-.24:gait==='coil'?.68:0))+'s');
+  if(no&&piece.style.backgroundImage&&gait!=='steel'&&!globalThis.stdPower?.low&&!reduced.matches){
+   piece.style.setProperty('--idleSize',piece.style.backgroundSize||'contain');
+   piece.classList.add('idleRig');
+   layer(piece,'idlePart');layer(piece,'idlePart');
+   if(u.grade>=6&&no>=91&&no<=100)layer(piece,'coreLight');
+  }
   layer(root,'idleShadow');
   const aim=layer(root,'idleAim'),shift=layer(aim,'idleWeight'),body=layer(shift,'idleBody');
   while(food.firstChild!==root)body.append(food.firstChild);
@@ -237,14 +255,7 @@ globalThis.unitIdle=(()=>{
     shine.style.left=tip[0]+'%';shine.style.top=tip[1]+'%';
    }
   }
-  if(u.grade>=6){
-   root.style.setProperty('--aura',fx?.edge||'#ffe794');
-   for(let j=0;j<(u.grade>=8?3:2);j++){
-    const mote=layer(root,'idleMote');
-    mote.style.left=[10,84,26][j]+'%';
-    mote.style.animationDelay=-(j*1.23+range(.1,.7))+'s';
-   }
-  }
+  if(u.grade>=6&&no>=91&&no<=100)globalThis.crownRig?.mount(cell,piece,no,i)
   cells.set(cell,{root,aim,body,i,shine,next:next(performance.now()),until:0,angle:0,side:i%2?1:-1});
  }
  function hold(cell,ms){
@@ -252,6 +263,7 @@ globalThis.unitIdle=(()=>{
   if(!a)return;
   a.until=Math.max(a.until,performance.now()+ms);
   // In breathOnly the body is the sole animated layer. Pause just it.
+  if(a.lite&&a.root.classList.contains('stripActor'))return;
   if(a.lite){a.body.classList.toggle('pauseBreath',true);return}
   if(a.root.classList.contains('takingAction'))return;
   a.root.classList.add('takingAction');
@@ -265,7 +277,7 @@ globalThis.unitIdle=(()=>{
   last=now;
   const grid=$('grid');
   const fight=playing&&(!globalThis.stdTurn?.on()||!boardReady());
-  const lite=s.enemies.length>=80;
+  const lite=s.enemies.length>=80||!!globalThis.stdPower?.low;
   grid.classList.toggle('breathOnly',lite);
   if(grid.classList.contains('unitDragging'))return;
   // Project each living enemy once per sample. Never read layout or touch game RNG.
@@ -293,7 +305,8 @@ globalThis.unitIdle=(()=>{
     if(lite)a.root.classList.remove('takingAction');
     else a.body.classList.remove('pauseBreath');
    }
-   if(lite)a.body.classList.toggle('pauseBreath',!!busy||!!globalThis.stdPower?.low);
+   if(lite&&a.root.classList.contains('stripActor'))continue;
+   if(lite)a.body.classList.toggle('pauseBreath',!!busy);
    else a.root.classList.toggle('takingAction',!!busy);
    if(busy||lite)continue;
    let angle=0;
@@ -316,7 +329,7 @@ globalThis.unitIdle=(()=>{
    if(now<a.next)continue;
    a.next=next(now);
    const action=Math.floor(Math.random()*(a.shine?3:2));
-   a.aim.style.setProperty('--turn',a.side*2.3+'deg');
+   a.aim.style.setProperty('--turn',a.side*3.2+'deg');
    const el=action===2?a.shine:a.aim,cls=['look','brace','glint'][action];
    el.classList.add(cls);
   }

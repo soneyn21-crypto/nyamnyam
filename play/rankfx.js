@@ -37,6 +37,11 @@
  .rfx .rf-card strong{position:absolute;top:7%;left:12%;font:900 .042em/1 Kitchen,sans-serif;white-space:nowrap}
  .rfx .rf-art{position:absolute;top:28%;left:10%;width:80%;height:58%;display:grid;place-items:center}
  .rfx .rf-art>*{display:block;width:100%!important;height:100%!important}
+ .rfx .rf-stage.rf-paired{left:34%}
+ .rfx .rf-unit{position:absolute;left:78%;top:46%;translate:-50% -50%;width:.52em;display:grid;justify-items:center;text-align:center;isolation:isolate}
+ .rfx .rf-unit:before{content:'';position:absolute;inset:-8%;z-index:-1;background:radial-gradient(ellipse,var(--tint),transparent 68%);opacity:.72}
+ .rfx .rf-unit .piece{width:.46em!important;height:.46em!important;filter:drop-shadow(0 .018em .012em #10091999)}
+ .rfx .rf-unit strong{font:900 clamp(12px,.047em,30px)/1.3 Kitchen,sans-serif;color:#fff5d4;padding:.25em .65em;border:1px solid var(--tint);background:#1b132deb;border-radius:.55em;word-break:keep-all;max-width:100%}
  .rfx .rf-title{width:1em;height:.32em;top:88%;text-align:center;white-space:nowrap;z-index:12;background:linear-gradient(90deg,transparent,#140b32c9 25% 75%,transparent)}
  .rfx .rf-title b,.rfx .rf-title span{width:max-content;white-space:nowrap!important;position:absolute;left:50%;top:29%;translate:-50% -50%;line-height:1.2;paint-order:stroke fill;-webkit-text-stroke:.135em #230d2b;filter:drop-shadow(0 .055em 0 #130625) drop-shadow(0 0 .065em #16091daa);color:#230d2b}
  .rfx .rf-title b:after,.rfx .rf-title span:after{content:attr(data-text);position:absolute;inset:0;background:linear-gradient(white 18%,#fffbd6 38%,var(--tint) 82%);background-clip:text;color:transparent;-webkit-text-stroke:0}
@@ -56,6 +61,33 @@
  .rfx .rf-suit b{font:bold .106em/1 serif}
  .rfx .rf-trail{width:.17em;height:.23em;border:.005em solid #fff7cf;background:var(--tint);border-radius:.018em}
  `;
+style.textContent+=`/* A single stage for the scored ingredients and the actual summon. */
+.rfx[data-rank]{
+ background:radial-gradient(ellipse at 50% 28%,#1a4a50b8,transparent 70%),linear-gradient(158deg,#0e2330fa,#141023fb 75%);
+ --foil:#ffe293;
+}
+.rfx[data-rank]:after{content:"";position:absolute;inset:2.3vmin;pointer-events:none;border:1px solid #f7cb775e;border-image:none;box-shadow:0 0 0 .6vmin #08071575,inset 0 0 6vmin #09041873;border-radius:1.8vmin}
+.rfx .rf-stage{top:34%;font-size:.91em}
+.rfx .rf-stage.rf-paired{left:32%}
+.rfx .rf-card{background:radial-gradient(ellipse at 50% 62%,white 10%,#fff1c8 53%,#e2b87d 99%);border:.005em solid #ffefb1;box-shadow:0 0 0 .004em #9a632c,inset 0 0 0 .005em #be853e,0 .011em .005em #371619,0 .027em .046em #000a}
+.rfx .rf-card:before{inset:.01em;border:.002em solid #b77a36;border-radius:.012em}
+.rfx .rf-card strong{left:50%;translate:-50%;font-size:.04em;top:9%;font-weight:900}
+.rfx .rf-art{height:61%;width:82%;top:29%;filter:drop-shadow(0 .006em .003em #a6693d64)}
+.rfx .rf-stage .rf-title{top:91%;width:1.16em;height:.326em;background:none}
+.rfx .rf-title b{font-family:Kitchen,sans-serif;letter-spacing:-.026em;transform:none;line-height:1.3;-webkit-text-stroke:.105em #28182a;filter:drop-shadow(0 .055em #64291c) drop-shadow(0 .025em .05em #000b)}
+.rfx .rf-title b:after{background-image:linear-gradient(#fffff3 18%,#ffefae 48%,#ffbd64 51%,#ffdf95 76%,#fffac4);background-clip:text}
+.rfx .rf-title span{font-size:.079em;top:80%;--tint:#ffd25f}
+.rfx .rf-title:before,.rfx .rf-title:after{top:80%;width:.255em}
+.rfx .rf-unit{left:77%;top:47%;width:.64em}
+.rfx .rf-unit .piece{width:.546em!important;height:.546em!important;z-index:1;filter:drop-shadow(0 .012em .009em #070518cc)}
+.rfx .rf-unit:before{inset:-10% -20% 0;background:radial-gradient(ellipse, var(--tint),transparent 68%);opacity:.55}
+.rfx .rf-unit strong{font-size:clamp(13px,.053em,34px);letter-spacing:-.02em;padding:.28em 1.4em;border:0;border-radius:0;background:linear-gradient(90deg,transparent,#0b1521e0 12% 88%,transparent);text-shadow:0 .08em #301427;border-block:1px solid;border-image:linear-gradient(90deg,transparent,#e0a34f,#fff6c6,#e0a34f,transparent) 1}
+.rfx .rf-halo svg{display:block;width:100%}
+.rfx .rf-halo{position:absolute;top:.27em;left:50%;translate:-50% -50%;width:.615em;height:.615em;opacity:.84;z-index:-1}
+.rfx .rf-skip{font-size:clamp(10px,3dvh,18px);color:#ffedc9c9;bottom:4%;letter-spacing:.06em}
+.rfx .rf-rays{opacity:.25;mask-image:radial-gradient(#0006,transparent 43%)}
+.rfx .rf-unit .rf-number{font-size:.033em;position:absolute;top:-2.45em;color:#ffdf9e;letter-spacing:.17em;font-weight:900}
+`;
  document.head.append(style);
  function add(parent,cls,tag='div'){
   const el=document.createElement(tag);
@@ -253,7 +285,15 @@
   if(scene&&scene!=='high')window.combatAudio?.accent?.('rank-'+scene);
  }
  let cancel;
- function show(key,still,hand=player?.hand,bonus=RANK[key]?.[1]){
+ // A player can cook before the last reel stops. Keep only the exact hand's outcome.
+ const cooked=new WeakMap();
+ function recordCook(hand,u){if(hand&&u)cooked.set(hand,{id:u.id,grade:u.grade,roster:window.art53?.resolve(u.id)})}
+ function outcome(hand){
+  if(cooked.has(hand))return cooked.get(hand);
+  if(player?.hand!==hand||!activeRecipe)return;
+  return {id:activeRecipe,grade:cookGrade(dish(activeRecipe),hand)};
+ }
+ function show(key,still,hand=player?.hand,bonus=RANK[key]?.[1],unit){
   if(!Object.hasOwn(ranks,key)||hand?.length!==5||!player||document.hidden||ended||
     !document.getElementById('homeScreen')?.hidden||(navigator.webdriver&&!window.stdRankFxInTest)||
     document.querySelector('.stdCine'))return false;
@@ -288,12 +328,28 @@
   document.addEventListener('visibilitychange',finish,{once:true});
   release=window.stdHoldRank?.(owner);
   const stage=add(root,'rf-stage');
-  const name=logos[key];
+  const roster=unit&&(unit.roster||window.art53?.resolve(unit.id))
+  const portrait=roster&&art53.draw(roster,unit.grade,true);
+  if(portrait){
+   if(innerWidth<innerHeight*1.46)root.style.fontSize=innerWidth*.53+'px';
+   stage.classList.add('rf-paired');
+   const figure=add(root,'rf-unit');
+   figure.innerHTML=portrait;
+   const halo=add(figure,'rf-halo');
+   halo.innerHTML='<svg viewBox="-160 -160 320 320" fill="none" stroke="#e6b86e"><circle r="139" stroke-width="1.6"/><circle r="132" stroke-dasharray="1 4"/><circle r="125" stroke-opacity=".5"/>'+
+    Array.from({length:12},(_,i)=>'<g transform="rotate('+i*30+')"><path d="M-32 -135Q-10 -137 0 -156Q10 -137 32 -135L0 -127Z" fill="#172339"/><path d="M0 -149L5 -140L0 -131L-5 -140Z" fill="var(--tint)"/><path d="M-11 -134L0 -111L11 -134"/></g>').join('')+'</svg>';
+   add(figure,'rf-number','small').textContent='◆  NO. '+roster.slice(1)+'  ◆';
+   if(!lite)animate(halo,[{transform:'rotate(-33deg) scale(.63)'},{transform:'rotate(12deg) scale(1)'}],ms*.69,ms*.14);
+   add(figure,'','strong').textContent='★'+unit.grade+' '+nyamSys.byId[roster].name;
+   if(!lite)animate(figure,[{opacity:0,transform:'translateX(12%) scale(.8)'},
+    {opacity:1,transform:'scale(1.05)',offset:.65},{opacity:1,transform:'none'}],ms*.28,ms*.28);
+  }
+  const name=RANK[key]?.[0].split(' · ')[0]||logos[key];
   if(!lite){
    spectacle(stage,spec,['♣','♥','♦','♠'][INGREDIENT_SUIT[hand[0]]]);
    if(shake>=5){
     const cut=add(stage,'rf-cut');
-    add(cut,'','b').textContent=name;
+    add(cut,'','b').textContent=logos[key];
     animate(cut,[{transform:'translateX(-85%) rotate(-6deg)',opacity:0,easing:out},
      {offset:.31,transform:'rotate(-6deg)',opacity:1},{offset:.7,transform:'translateX(3%) rotate(-6deg)',opacity:1},
      {transform:'translateX(80%) rotate(-6deg)',opacity:0}],ms*.22);
@@ -303,7 +359,7 @@
   const title=add(stage,'rf-title');
   const label=add(title,'','b'),value=add(title,'','span');
   label.textContent=label.dataset.text=name;
-  label.style.fontSize=Math.min(.14,1.72/name.length)+'em';
+  label.style.fontSize=Math.min(.132,1.13/name.length)+'em';
   value.textContent=value.dataset.text='공격 +'+Math.round(bonus*100)+'%';
   if(!lite){
    add(root,'rf-skip').textContent='탭하여 건너뛰기';
@@ -333,7 +389,7 @@
   update();
   return true;
  }
- window.stdRankFx=Object.assign(show,{sound,keys:Object.keys(ranks),
+ window.stdRankFx=Object.assign(show,{sound,recordCook,outcome,keys:Object.keys(ranks),
   logo:hand=>logos[Object.keys(logos).find(key=>RANK[key][0].split(' · ')[0]===hand)],
   cancel:()=>cancel?.()});
 })();
