@@ -11,7 +11,7 @@
  let chapters,index=0,timer;
  const limit=()=>Math.min(40,Math.max(1,1+Math.floor((window.nyamSys?.state.camp.prog[0]||0)/10),
    1+Math.floor((typeof worldJourney==='undefined'?0:worldJourney.clearedCount())/30)));
- const score=i=>({2:'archive',5:'tide',6:'forge',11:'tide',12:'tide',13:'tide',17:'oath',22:'forge',24:'archive',26:'tide',29:'oath',33:'oath',36:'archive',38:'forge'})[i+1]||['hearth','wax','hearth','wax','embers','embers','hearth','wax','embers','wax',
+ const score=i=>({2:'archive',5:'tide',6:'forge',8:'archive',11:'tide',12:'tide',13:'tide',17:'oath',22:'forge',24:'archive',26:'tide',29:'oath',33:'oath',36:'archive',38:'forge'})[i+1]||['hearth','wax','hearth','wax','embers','embers','hearth','wax','embers','wax',
   'embers','wax','hearth','wax','hearth','wax','embers','embers','hearth','wax',
   'hearth','wax','wax','embers','embers','wax','hearth','hearth','embers','wax',
   'embers','wax','hearth','hearth','embers','embers','wax','wax','embers','hearth'][i];
@@ -45,7 +45,7 @@
  close.addEventListener('pointerdown',save);
  async function fetchChapters(){
   if(chapters)return;
-  const res=await fetch('novel.txt?v=102');
+  const res=await fetch('novel.txt?v=123');
   if(!res.ok)throw Error();
   const data=(await res.text()).split(/^# /m).slice(1).map(part=>part.trim().split(/\n+/));
   if(data.length!==40)throw Error();

@@ -53,17 +53,24 @@ with sync_playwright() as pw:
  for w,h in [(568,320),(915,412),(1280,720)]:
   p.set_viewport_size(dict(width=w,height=h));p.wait_for_timeout(250)
   print(w,ev(r"""async()=>{
-   const chapters=(await(await fetch('novel.txt?v=102')).text()).split(/^# /m).slice(1);
+   const chapters=(await(await fetch('novel.txt?v=123')).text()).split(/^# /m).slice(1);
    let pages=0;
    for(const [i,txt] of chapters.entries()){
     document.querySelectorAll('#cinemaList button')[i+1].click();
     const d=document.querySelector('.chapterFilm[open]'),line=d.querySelector('.filmLine');
-    let copy='';
+    let copy='',illustration=false;
+    const scenes=new Set(),scores=new Set();
+    const targets=storyCuts[i];
+    if(!targets[0]||Math.max(...Object.keys(targets))>=txt.trim().split('\n').length-1)throw Error('misplaced cue '+i);
     while(d.open){
      if(++pages>6000||line.scrollWidth>line.clientWidth+1)throw Error('line '+line.textContent);
+     const src=d.querySelector('.chapterScene').dataset.src;
+     if(src==='art/turning/'+(i+1)+'.webp')illustration=true;
+     scenes.add(src);scores.add(d.dataset.score);
      copy+=line.textContent;
      d.querySelector('footer button:last-child').click();
     }
+    if(!illustration||scenes.size<3||scores.size<2)throw Error('missing direction '+(i+1)+' '+[...scores]);
     if(txt.split('\n').slice(1).join('').replace(/\s/g,'')!==copy.replace(/\s/g,''))throw Error('missing '+i);
     await new Promise(r=>setTimeout(r,0));
    }

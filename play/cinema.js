@@ -127,6 +127,51 @@ function showTheaterFilm(title,index){
 function chapterArt(i){
  return 'art/folio/'+([1,3,4,5,6,7,8,9,10,44][i]||i+3)+'.webp';
 }
+// Original paragraph offsets, zero based. w location, k chapter illustration,
+// b local encounter, h featured chef, f landscape, p memory, t recalled scene.
+// An optional score persists until the next change, including on rewind.
+const storyCuts=[
+ {"0": "f1", "1": "41", "3": "p2", "4": "f7", "5": "49:wall", "7": "f2", "8": "k", "10": "p9:wax", "11": "b", "12": "f43", "13": "f1"},
+ {"0": "w", "1": "b", "3": "k", "6": "w", "9": "f43:wax", "11": "h", "12": "k"},
+ {"0": "w", "1": "b", "2": "f7", "4": "w", "5": "k:wall", "6": "50", "7": "42", "8": "50", "9": "42", "12": "p4:wax"},
+ {"0": "w", "1": "b", "3": "k", "5": "f5", "6": "k:embers", "8": "f6", "12": "f5"},
+ {"0": "b", "1": "w", "3": "k", "6": "w:wall", "8": "53"},
+ {"0": "w", "1": "b", "2": "f7", "4": "k:wall", "6": "52", "7": "w", "9": "k"},
+ {"0": "p10", "3": "b", "5": "w", "7": "f2", "10": "b", "15": "k:wall"},
+ {"0": "b", "2": "w", "3": "f43", "5": "p10", "9": "k:wax"},
+ {"0": "w", "1": "p9", "3": "b", "4": "k:wall", "7": "f2", "9": "w"},
+ {"0": "w", "1": "51", "5": "b:wax", "7": "51", "8": "51:wall", "12": "f2", "13": "43", "14": "k:embers"},
+ {"0": "t1", "3": "f1", "4": "w", "5": "b", "6": "k:wall"},
+ {"0": "w", "1": "b", "2": "w", "6": "b", "7": "k", "8": "k:wall"},
+ {"0": "w", "1": "b", "3": "w", "4": "k:embers", "7": "w"},
+ {"0": "w", "1": "b", "2": "w", "5": "p10", "7": "k:home"},
+ {"0": "w", "2": "b", "5": "f2", "7": "w", "8": "k:wall", "11": "f2"},
+ {"0": "w", "1": "k:embers", "3": "b", "5": "k", "8": "52", "10": "f3"},
+ {"0": "w", "1": "b", "4": "w", "5": "k:home", "8": "b", "9": "k"},
+ {"0": "w", "1": "b", "3": "w", "5": "f7", "7": "k:forge", "9": "f43"},
+ {"0": "w", "1": "b", "3": "w", "4": "k", "6": "p10:wax", "8": "w"},
+ {"0": "w", "2": "b", "4": "w", "6": "t14:home", "7": "w", "10": "w", "11": "k:wall"},
+ {"0": "w", "2": "b", "3": "k", "4": "w", "5": "p10", "7": "b:wall", "8": "w", "9": "f2"},
+ {"0": "w", "2": "b", "4": "p10", "5": "k:wax", "9": "w"},
+ {"0": "w", "1": "b", "2": "k", "4": "t22", "7": "w", "9": "t22:wall"},
+ {"0": "w", "1": "k", "2": "b", "4": "k", "5": "p10:wall", "8": "f3"},
+ {"0": "w", "2": "b", "3": "k:wall", "7": "f43", "9": "k"},
+ {"0": "w", "1": "k", "2": "b", "3": "k:wax", "5": "w", "10": "k"},
+ {"0": "w", "1": "b", "2": "k:wax", "4": "p5", "6": "w:home", "8": "t14", "9": "w"},
+ {"0": "w", "1": "b", "2": "k:wax", "4": "w", "6": "k", "8": "k:wall"},
+ {"0": "w", "2": "f11", "3": "h", "4": "k:home", "8": "f23:forge"},
+ {"0": "b", "1": "w", "3": "k:embers", "5": "k", "10": "w", "12": "t22", "13": "f7"},
+ {"0": "w", "2": "h", "4": "b", "5": "k:wax", "7": "h", "8": "k", "10": "w"},
+ {"0": "w", "1": "h", "2": "t4", "4": "k:forge", "6": "k", "10": "t4:wall"},
+ {"0": "w", "1": "h", "3": "k", "5": "k", "7": "b", "8": "k:home"},
+ {"0": "w", "1": "h", "2": "k:wax", "6": "h", "7": "k", "8": "w"},
+ {"0": "w", "1": "f35", "3": "t1", "5": "w:wall", "7": "t1", "8": "54", "10": "k", "11": "42"},
+ {"0": "w", "1": "b", "3": "f11", "4": "h", "5": "k:wall", "9": "h", "10": "k"},
+ {"0": "w", "1": "k", "2": "b", "3": "p10", "5": "k:wall", "8": "w"},
+ {"0": "w", "1": "t5", "2": "b", "3": "w:oath", "4": "k", "5": "53", "6": "t26"},
+ {"0": "w", "1": "p4:wax", "3": "t6", "5": "w", "6": "46", "8": "46", "11": "52", "13": "k"},
+ {"0": "f13:embers", "1": "w", "2": "b:wax", "3": "f7", "4": "h", "6": "f43", "7": "47:home", "9": "b", "11": "47", "12": "55:wax", "13": "f13:embers", "14": "48:wall", "17": "f2", "19": "k:home", "21": "42", "22": "k", "24": "56:wax", "26": "56"}
+];
 // Each paragraph keeps its place across reflow and replay. The novel is the sole script.
 function showChapterFilm(title,prose,chapter,score,cast){
  const d=document.createElement('dialog');
@@ -135,21 +180,24 @@ function showChapterFilm(title,prose,chapter,score,cast){
  const scene=d.firstChild,line=d.querySelector('.filmLine'),heading=d.querySelector('strong');
  const [exit,back,pause,next]=d.querySelectorAll('button');
  const world=chapterArt(chapter);
- const paintings=n=>'art/chapters/'+n+'.webp';
- // Establish location, then cut to people, objects and memories actually mentioned.
- const cues=[[/검은 밀랍|서명|인장|편지|도장|장부|계약서|명령서/,10],[/수송|마차|수레|바퀴/,9],[/어머니|엄마|식탁|부엌|의자/,2],[/여덟 셰프|수호 계약|왕궁|황실/,5],[/탐은|탐의|괴물|허기/,4],[/요리몬/,8],[/화덕|불씨|수프|냄비|솥/,6],[/원정|여행|성문|떠났/,12],[/뿌리|가지|나무/,1],[/칼|앞치마|요리사/,11]];
- const agent=window.chronicle?.at(chapter+1)?.[0];
- const scenes=prose.map((copy,i)=>{
-  if(agent&&copy.includes(agent))return window.chronicle.portrait(chapter+1);
-  if(chapter===0)return ['f1','f1','p11','f7','f2','p8','f2','p9','p9','f43','p5'].map(k=>
-   k[0]==='p'?paintings(+k.slice(1)):'art/folio/'+k.slice(1)+'.webp')[i]||world;
-  if(!i)return world;
-  if(cast&&copy.includes(cast[1]))return 'art/portraits/'+cast[0]+'.webp';
-  const memory=[[/검은 밀랍|서명|도장/,43],[/세 그릇|그릇 세|세 번째 그릇/,2],[/장부|서류|기록관/,3],[/시계|초침|분침/,11],[/빈 의자|의자 하나/,12],[/화덕|장작/,7],[/밧줄|빵집/,1],[/바다|폭풍/,6],[/왕좌|황제/,5]].find(([pattern])=>pattern.test(copy));
-  if(memory)return 'art/folio/'+memory[1]+'.webp';
-  const shot=cues.find(([pattern])=>pattern.test(copy));
-  return shot?paintings(shot[1]):world;
+ const cues=storyCuts[chapter];
+ const art=code=>{
+  if(code==='w')return world;
+  if(code==='b')return window.chronicle.portrait(chapter+1);
+  if(code==='h')return 'art/portraits/'+cast[0]+'.webp';
+  if(code[0]==='f')return 'art/folio/'+code.slice(1)+'.webp';
+  if(code[0]==='p')return 'art/chapters/'+code.slice(1)+'.webp';
+  return 'art/turning/'+(code==='k'?chapter+1:parseInt(code.replace('t',''),10))+'.webp';
+ };
+ let cue='w',theme=score,sound,previous=-1;
+ const scenes=prose.map((_,i)=>{
+  if(cues[i]){
+   const [frame,change]=cues[i].split(':');cue=frame;if(change)theme=change;
+  }
+  return {src:art(cue),theme};
  });
+ const warm=new Image();
+ const progress=document.createElement('i');progress.className='chapterProgress';d.append(progress);
  let pages=[],at=0,timer,paused=false;
  document.body.append(d);d.showModal();
  function paginate(){
@@ -158,44 +206,79 @@ function showChapterFilm(title,prose,chapter,score,cast){
   ctx.font=style.fontSize+' '+style.fontFamily;
   const width=(line.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))*.96;
   prose.forEach((text,para)=>{
-   let buf='',start=0;
-   for(const word of text.split(/\s+/)){
-    const test=buf?buf+' '+word:word;
-    if(buf&&(ctx.measureText(test).width>width||(/[.!?]”?$/.test(buf)&&buf.length>10))){
-     pages.push({para,start,copy:buf});start+=buf.length+1;buf=word;
-    }else buf=test;
+   // Break at a sentence, then balance longer clauses at natural pauses.
+   let start=0;
+   const emit=copy=>{pages.push({para,start,copy});start+=copy.length+1};
+   const measure=t=>ctx.measureText(t).width;
+   const fit=copy=>{
+    const span=measure(copy);
+    if(span<=width||!copy.includes(' ')){emit(copy);return}
+    const target=span/Math.ceil(span/width);
+    let best=Infinity,cut=copy.indexOf(' ');
+    for(let i=cut;i!==-1;i=copy.indexOf(' ',i+1)){
+     const left=copy.slice(0,i),length=measure(left);
+     if(length>width)break;
+     const penalty=/[,，]$|(?:는데|더니|니까|지만|하고|하며|면서|에는|에선|하자|다가|도록|하려고)$/.test(left)?0:width*.1;
+     const cost=Math.abs(target-length)+penalty;
+     if(cost<best){best=cost;cut=i}
+    }
+    emit(copy.slice(0,cut));fit(copy.slice(cut+1));
+   };
+   const sentences=text.split(/(?<=[.!?]”?)\s+/);
+   let group='';
+   for(const part of sentences){
+    if(group&&(group.length>9||group.endsWith('”')||part.startsWith('“')||measure(group+' '+part)>width)){
+     fit(group);group='';
+    }
+    group=group?group+' '+part:part;
    }
-   if(buf)pages.push({para,start,copy:buf});
+   if(group)fit(group);
   });
   at=old?Math.max(0,pages.findLastIndex(p=>p.para===old.para&&p.start<=old.start)):0;
   draw();
  }
  function draw(){
   clearTimeout(timer);
-  const {para,copy}=pages[at],src=scenes[para];
+  const {para,copy}=pages[at],{src,theme}=scenes[para];
+  if(d.dataset.score!==theme)d.dataset.score=theme;
+  progress.style.transform='scaleX('+((at+1)/pages.length)+')';
+  if(previous!==at){
+   sound?.pause();sound=null;
+   const fx=copy.includes('길게 둘')?'knock':copy.includes('황실의 종이')?'bell':null;
+   if(fx&&!document.hidden&&!paused)sound=window.combatAudio?.ui('s/story-'+fx+'.mp3',.65);
+   previous=at;
+  }
   heading.textContent=title+'　'+(at+1)+' / '+pages.length;
   line.textContent=copy;
   if(scene.dataset.src!==src){
    scene.dataset.src=src;
-   const img=new Image();img.alt='';img.src=src;
+   const img=new Image();img.alt='';img.decoding='async';
    const actor=/portraits|worldboss/.test(src);
    img.className=actor?'chapterActor':'chapterStill';
-   if(actor){
-    const locationShot=new Image();locationShot.alt='';locationShot.src=world;locationShot.style.filter='brightness(.5)';
-    scene.replaceChildren(locationShot,img);
-   }else scene.replaceChildren(img);
+   const backdrop=actor?world:src;
+   const reveal=()=>{
+    if(!d.open||scene.dataset.src!==src)return;
+    scene.style.setProperty('--vista','url("'+backdrop+'")');
+    scene.classList.toggle('actorShot',actor);
+    scene.replaceChildren(img);
+    const nextScene=scenes.slice(para+1).find(s=>s.src!==src);
+    if(nextScene)warm.src=nextScene.src;
+   };
+   img.onload=reveal;
+   img.onerror=()=>{img.onerror=null;img.className='chapterStill';img.src=world};
+   img.src=src;
   }
   back.disabled=!at;next.textContent=at===pages.length-1?'완료':'다음';
-  if(!paused&&!document.hidden)timer=setTimeout(forward,Math.max(2550,copy.length*137));
+  if(!paused&&!document.hidden)timer=setTimeout(forward,Math.max(2200,1050+copy.length*117)+(pages[at+1]?.para!==para?550:0)+(at===pages.length-1?1200:0));
  }
  function forward(){if(at+1<pages.length){at++;draw()}else d.close()}
  back.onclick=()=>{if(at){at--;draw()}};
- pause.onclick=()=>{paused=!paused;pause.textContent=paused?'계속 보기':'일시정지';draw()};
+ pause.onclick=()=>{paused=!paused;if(paused)sound?.pause();pause.textContent=paused?'계속 보기':'일시정지';draw()};
  next.onclick=forward;exit.onclick=()=>d.close();
  scene.onclick=line.onclick=forward;
  const ro=new ResizeObserver(paginate);
  const visibility=()=>{if(document.hidden)clearTimeout(timer);else if(d.open)draw()};
  document.addEventListener('visibilitychange',visibility);
- d.onclose=()=>{ro.disconnect();clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);d.remove()};
+ d.onclose=()=>{sound?.pause();ro.disconnect();clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);d.remove()};
  paginate();ro.observe(line);
 }

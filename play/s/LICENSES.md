@@ -75,3 +75,9 @@ story-hearth.mp3(세 번째 그릇), story-wax.mp3(검은 밀랍), story-embers.
 ### 신규 장면 음악
 
 story-oath.mp3 · story-tide.mp3 · story-forge.mp3 · story-archive.mp3 — 냠냠디펜스 전용 신규 작곡 및 합성 녹음. 외부 샘플과 음원 사용 없음.
+
+### 세 번째 그릇
+
+story-wall.mp3와 story-home.mp3는 형제의 신호를 주제로 새로 작곡한 두 변주입니다. story-knock.mp3는 같은 길이의 두 번과 짧은 한 번으로 합성한 나무 두드림입니다. 외부 녹음 및 샘플은 사용하지 않았습니다.
+
+story-bell.mp3는 1장 종소리로 새로 합성한 음원입니다.
