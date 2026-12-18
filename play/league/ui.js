@@ -107,7 +107,7 @@ main button[data-op=find] img{width:1.5em;height:1.5em}
 }
 
 .raidTeam{display:flex;flex:none;gap:5px;overflow-x:auto;justify-content:safe center;align-items:center}
-.raidTeam button{flex:0 0 clamp(86px,12vw,145px);display:grid;justify-items:center;gap:3px;padding:4px;font-size:clamp(11px,3.2dvh,16px);background:linear-gradient(#2a605e,#102431);color:#fff1c9;white-space:normal;overflow-wrap:anywhere}
+.raidTeam button{flex:0 0 clamp(108px,13vw,164px);display:grid;justify-items:center;gap:3px;padding:4px;font-size:clamp(11px,3.2dvh,16px);background:linear-gradient(#2a605e,#102431);color:#fff1c9;white-space:normal;overflow-wrap:anywhere}
 .raidTeam button.weak{background:linear-gradient(#fff4b2,#ffbd50);color:#48200f}
 .raidTeam button:disabled{opacity:.78}
 .fighter{overflow:hidden;display:grid;place-items:center;width:100%;height:clamp(34px,11dvh,90px)}
@@ -115,11 +115,6 @@ main button[data-op=find] img{width:1.5em;height:1.5em}
 .fighter img{position:static;width:100%;height:100%;object-fit:contain}
 main:has(.raid){display:flex;flex-direction:column;gap:1.5dvh}
 main:has(.raid) .row{margin:0}
-main button[data-op=hit]{position:relative}
-main button[data-op=hit]::before{content:"";position:absolute;left:7%;top:50%;height:82%;aspect-ratio:1;transform:translateY(-50%);background:var(--element) left top/400% 200% no-repeat}
-main button[data-op=hit][data-x="1"]{--element:url(art/fx/skill/fire_projectile.webp)}
-main button[data-op=hit][data-x="2"]{--element:url(art/fx/skill/water_projectile.webp)}
-main button[data-op=hit][data-x="3"]{--element:url(art/fx/skill/nature_projectile.webp)}
 .raid{flex:1;min-height:86px;display:grid;grid-template-columns:42% 1fr;gap:2%;margin:0 0 5px;border:1px solid #cc985e;overflow:hidden;border-radius:12px;background:#17182c}
 .raidArt{position:relative;min-height:0;background-size:cover;background-position:center}
 .raidArt img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 4px 4px #1d1223)}
@@ -137,7 +132,7 @@ main .raidTeam button[data-op=hit] b{font-weight:400}
 @media(max-height:380px){
  main:has(.raid){gap:3px;padding:3px}
  .raidInfo{gap:2px;font-size:11px}
- main .raidTeam button[data-op=hit]{padding:4px;gap:1px}
+ main .raidTeam button[data-op=hit]{padding:8px 6px;gap:2px}
  main .raidTeam .fighter{height:32px}
  main:has(.raid) .row{padding:0}
 }

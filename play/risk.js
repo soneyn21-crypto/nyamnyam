@@ -111,10 +111,13 @@
      b.innerHTML='<img alt="" src="art/kitchen/'+img+'.webp"><span class="growthName">'+title+'</span><small>'+note+'</small>';
      b.onclick=()=>{guide.close();selectMode();go()};steps.append(b);
     };
-    if(ready)add('cards','카드 강화',ready+'종 강화 가능 · 공격력 올리기',window.openForge);
+    if(ready&&S.unlocked('codex'))add('cards','카드 강화',ready+'종 강화 가능 · 공격력 올리기',window.openForge);
     if(S.unlocked('form'))add('formation','출전 편성',empty?'빈칸 '+empty+'개 · 보유 카드 확인':'속성과 사거리 조합 바꾸기',()=>window.nyamSysUI.open('form'));
-    if(!ready)add('cards','카드 뽑기','보유 뽑기권으로 새 동료 찾기',()=>window.openPackShop());
-    add('store','전투 준비물','비상 냄비와 시작 골드 상품 보기',()=>{
+    if(!ready&&S.unlocked('gacha'))add('cards','카드 뽑기','보유 뽑기권으로 새 동료 찾기',()=>window.openPackShop());
+    if(!S.unlocked('shop')){
+     add('formation','배치 연습','적이 꺾이는 모서리에 배치해 보세요',()=>window.nyamSysTut.replay());
+     add('flag','모험 수첩','1-3을 깨면 편성과 상점이 열려요',()=>window.nyamSysUI.open('camp'));
+    }else add('store','전투 준비물','비상 냄비와 시작 골드 상품 보기',()=>{
      document.getElementById('shopOpen').click();
      document.querySelector('#store [data-section=utility]')?.click();
     });

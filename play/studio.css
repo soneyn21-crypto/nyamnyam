@@ -540,3 +540,19 @@
  html body[data-rest-map]:not([data-rest-map=house]) #myArena #field .stageTerrain::before,
  html body[data-rest-map]:not([data-rest-map=house]) #myArena #field .stageTerrain::after{display:none!important}
 }
+@layer press {
+ html body #overlay #dialog .options>button:has(img[src$="/new.webp"]){
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:.38em!important;
+  text-indent:0!important;padding-inline:0!important;text-align:center!important
+ }
+ html body #overlay #dialog .options>button:has(img[src$="/new.webp"])::before,
+ html body #overlay #dialog .options>button:has(img[src$="/new.webp"])::after{display:none!important}
+ html body #overlay #dialog .options>button img[src$="/new.webp"]{
+  position:static!important;inset:auto!important;transform:none!important;translate:none!important;flex:none!important;
+  margin:0!important;width:1.32em!important;height:1.32em!important;object-fit:contain!important
+ }
+}
+@layer press{
+ html body #homeScreen #playMenu .lobMain #record{display:none!important}
+ body:has(#homeScreen:not([hidden])) .nySpeech{display:none!important}
+}
