@@ -63,10 +63,12 @@ def check(out):
         watch_ad(p)
         assert ev("collectionLab.state.tokens") == tok + 5
         assert ev("nyamAds.left('freeDraw')") == 2
+        p.click(".stdTabs [data-section=utility]")
         deals0 = ev("JSON.stringify(nyamAds.deals(false).n)")
         p.click('#adShopRefresh')
         watch_ad(p)
         assert ev("JSON.stringify(nyamAds.deals(false).n)") != deals0
+        p.click(".stdTabs [data-section=free]")
         # 광고 중간에 그만 보면 보상 없음
         tok = ev("collectionLab.state.tokens")
         p.click('#adFreeDraw')
@@ -75,8 +77,10 @@ def check(out):
         p.wait_for_selector('dialog.adFake', state='detached')
         assert ev("collectionLab.state.tokens") == tok
         # 광고 제거 가짜 구매 → 바로 받기
+        p.click(".stdTabs [data-section=money]")
         p.click('#adFreeBuy')
         p.wait_for_function("nyamAds.adFree()")
+        p.click(".stdTabs [data-section=free]")
         p.wait_for_selector('#adFreeDraw')
         assert p.inner_text('#adFreeDraw').startswith('바로 받기')
         tok = ev("collectionLab.state.tokens")
@@ -87,7 +91,7 @@ def check(out):
         ev("nyamAds.setAdFree(false)")
         ev("document.getElementById('adShelf')?.remove()")
         p.click(".stdTabs [data-section=featured]")
-        p.click(".stdTabs [data-section=free]")
+        p.click(".stdTabs [data-section=money]")
         p.wait_for_selector('#adRestore')
         p.click('#adRestore')
         p.wait_for_function("nyamAds.adFree()")

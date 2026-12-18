@@ -41,6 +41,9 @@ with sync_playwright() as pw:
                   rects.slice(i+1).every(q=>r.right<=q.left||q.right<=r.left||r.bottom<=q.top||q.bottom<=r.top));
             }"""), (status,w,h)
             print('PASS',status,w,h)
+        if status=='lost':
+            p.wait_for_selector('.growGuide[open]')
+            p.tap('.growthBack')
         p.tap('.resultInfo')
         assert '보스 주문' in p.inner_text('.resultDetails')
         p.tap('.resultDetails button')

@@ -170,17 +170,21 @@
  }
  function shelfUI(){
   const shelf=document.getElementById('shelf');
-  const on=document.querySelector('#store[open] .stdTabs [data-section=free][aria-pressed=true]');
+  const section=document.querySelector('#store[open] .stdTabs [aria-pressed=true]')?.dataset.section;
+  const on=['free','utility','money'].includes(section)&&document.getElementById('shopSearch')?.parentElement.hidden;
   const old=document.getElementById('adShelf');
   if(!shelf||!on){old?.remove();return}
   if(old&&old.parentElement===shelf&&shelf.lastElementChild===old)return;
   old?.remove();
   const box=document.createElement('div');box.id='adShelf';
   const h=t=>{const e=document.createElement('h3');e.className='adHead';e.textContent=t;box.append(e)};
+  if(section==='free'){
   if(available())h('광고 보상');
   const draw=button('adFreeDraw','무료 뽑기 '+Math.max(0,left('freeDraw'))+'/'+CFG.limits.freeDraw,async()=>{
    if(await rewarded('freeDraw',()=>addTokens(CFG.drawTokens))){toast('뽑기권 +'+CFG.drawTokens+'장 (뽑기 1회분)');redraw()}});
   draw.disabled=left('freeDraw')<=0;if(available())box.append(draw);
+  if(box.children.length)shelf.append(box);return}
+  if(section==='utility'){
   h('주방 특가');
   const ds=deals(false),row=document.createElement('div');row.className='adDeals';
   for(const id of ds.ids){const d=CFG.deals.find(x=>x[0]===id);if(!d)continue;
@@ -196,7 +200,8 @@
   const ref=button('adShopRefresh','특가 새로고침 '+Math.max(0,left('shopRefresh'))+'/'+CFG.limits.shopRefresh,async()=>{
    if(await rewarded('shopRefresh',()=>deals(true)))redraw()});
   ref.disabled=left('shopRefresh')<=0;if(available())box.append(ref);
-  if(release){shelf.append(box);return}
+  shelf.append(box);return}
+  if(release)return
   h('광고 제거');
   const buy=document.createElement('button');buy.type='button';buy.id='adFreeBuy';buy.className='adBtn';
   buy.textContent=adFree()?'광고 제거 · 보유 중':'광고 제거 · 테스트 구매';buy.disabled=adFree();

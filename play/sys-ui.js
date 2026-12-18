@@ -218,26 +218,54 @@
    const u=id&&S.byId[id];
    if(u){const c=card(id,bestRar(id));if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));b.append(h('small','sysRange',RANGE_ICON[u.range]+' '+Math.round(D.coverage[u.range].best*100)+'%'))}
    else b.append(h('span','sysEmpty sysAdd','+'));
-   b.onclick=()=>{pickSlot=i;open('form')};row.append(b);
+   b.setAttribute('aria-label',names[so.id]+' '+(u?.name||'빈칸')+' · 카드 선택');
+   b.onclick=()=>{
+    pickSlot=i;
+    grid.querySelector('.on')?.classList.remove('on');b.classList.add('on');
+    const sheet=h('dialog','sysHub deckPicker');
+    const head=h('header','', '<b>'+names[so.id]+' · '+(i+1)+'번 칸</b><button type="button" aria-label="닫기"></button>');
+    head.lastChild.onclick=()=>sheet.close();
+    sheet.append(head);sheet.setAttribute('aria-label','편성 카드 선택');
+    sheet.onclick=e=>{if(e.target===sheet)sheet.close()};
+    sheet.onclose=()=>sheet.remove();
+    document.body.append(sheet);pickCards(sheet);
+    sheet.showModal();
+   };row.append(b);
   });
   body.append(grid);
+ }
+ function pickCards(sheet){
+  const st=S.state;
+  const names={low:'하급 ★1~3',mid:'중급 ★4~5',high:'상급 ★6~7',top:'최상위 ★8'};
   // 고른 칸에 넣을 수 있는 카드
   const so=S.slotOf(pickSlot),cands=Object.keys(st.cards).filter(id=>S.slotFits(pickSlot,id)&&(S.artOk(id)||S.byId[id].kind==='four')).sort((a,b)=>S.unitPower(b)-S.unitPower(a));
-  body.append(h('p','sysHint',names[so.id]+' 칸 · 누르면 넣기, 다시 누르면 빼기'));
+  const hint=h('p','sysHint',cands.length?'카드를 눌러 편성 · 선택한 카드를 다시 누르면 해제':'이 등급의 카드를 뽑기에서 획득해 주세요');
+  sheet.append(hint);
   const list=h('div','sysPick');
   for(const id of cands){
    const u=S.byId[id],c=card(id,bestRar(id));
    const b=h('button','sysPickBtn');b.type='button';if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));
    b.append(h('small','',RANGE_ICON[u.range]+' '+D.rangeKo[u.range]+' · '+D.skillKo[u.skill]+' · '+S.formatPower(S.unitPower(id))));
    b.classList.toggle('on',st.form.slots[pickSlot]===id);
-   b.onclick=()=>{const r=S.setSlot(pickSlot,st.form.slots[pickSlot]===id?null:id);if(!r.ok)toast(r.why);open('form')};
+   const at=st.form.slots.indexOf(id);
+   b.prepend(h('b','',esc(u.name)));
+   b.append(h('small','',at<0?'편성하기':at===pickSlot?'편성 해제':(at+1)+'번 칸에서 이동'));
+   b.onclick=()=>{
+    const r=S.setSlot(pickSlot,at===pickSlot?null:id);
+    if(!r.ok){hint.textContent=r.why;return}
+    const y=body.scrollTop;sheet.close();open('form');body.scrollTop=y;
+    body.querySelector('[data-slot="'+pickSlot+'"]')?.focus({preventScroll:true});
+   };
    list.append(b);
   }
-  if(!cands.length)list.append(h('p','sysHint','이 칸에 넣을 카드가 아직 없어요'));
-  body.append(list);
+  if(!cands.length){
+   const draw=h('button','sysBtn',S.unlocked('gacha')?'뽑기로 이동':S.lockText('gacha'));
+   draw.disabled=!S.unlocked('gacha');draw.onclick=()=>{sheet.close();open('gacha')};list.append(draw);
+  }
+  sheet.append(list);
   // 사거리 커버 미리보기(고른 칸 유닛)
   const cur=st.form.slots[pickSlot]&&S.byId[st.form.slots[pickSlot]];
-  if(cur)body.append(rangePreview(cur));
+  if(cur)sheet.append(rangePreview(cur));
  }
  function bestRar(id){const o=S.owned(id)||{};for(const r of ['UR','SSR','SR','R','N'])if(o[r])return r;return 'N'}
  // 네모 길 위 커버 구간을 빛나게 + 커버율 %
@@ -338,6 +366,26 @@
    body.append(g);
   }
  }
+ function evolution(art){
+  const wrap=h('section','evolution');
+  const track=h('div','evoTrack');
+  for(const [i,g] of [1,3,6].entries()){
+   const view=h('div','evoStep');
+   const label=window.nyamUnits?.byId[art]?.names?.[i];
+   view.append(h('b','',(i+1)+'단계 · '+['★1~2','★3~5','★6~9'][i]),
+    h('div','evoView',summonedArt({id:art},g)),h('span','',esc(label||'')));
+   track.append(view);
+  }
+  wrap.append(track,h('p','','소환 등급은 패와 레시피로 정해져요. 같은 별 두 기를 합성하면 ★가 하나 올라요.<br>★3에서 2단계, ★6에서 3단계로 진화해요. ★6부터 2×2칸을 차지해요.'),
+   h('small','','일반 요리는 투페어 ★3 · 풀하우스 ★4 · 포카드 ★5 · 파이브 카드 ★6부터 시작해요.<br>합성하면 다른 요리가 될 수 있어요. 자동 합성은 잠금이 없고 초당 피해가 줄지 않을 때 발동해요.'));
+  return wrap;
+ }
+ function showEvolution(art,name){
+  const d=h('dialog','sysOdds unitGallery');
+  const x=h('button','galleryClose');x.type='button';x.setAttribute('aria-label','닫기');x.onclick=()=>d.close();
+  d.append(x,h('h3','',esc(name)),evolution(art));
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+ }
  function unitSheet(id){
   const u=S.byId[id],b=S.unitBonus(id),o=S.owned(id)||{};
   const d=h('dialog','sysOdds');
@@ -351,6 +399,7 @@
    if(c)row.append(c);
   }
   d.querySelector('h3').after(row);
+  if(u.art) d.querySelector('h3').after(evolution(u.art));
   const close=d.querySelector('button');
   close.className='galleryClose';close.textContent='';close.setAttribute('aria-label','닫기');
   d.prepend(close);
@@ -520,5 +569,5 @@
  mo.observe(document.body,{attributes:true,attributeFilter:['data-lobby']});
  mountTile();
 
- window.nyamSysUI={open,close:()=>hub.close(),reveal,card,toast,paintTile,stageSheet,hub,rangePreview};
+ window.nyamSysUI={open,showEvolution,close:()=>hub.close(),reveal,card,toast,paintTile,stageSheet,hub,rangePreview};
 })();

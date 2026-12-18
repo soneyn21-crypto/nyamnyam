@@ -33,10 +33,30 @@ export function rooms({root,btn,row,card,close,render}){
   const r=room={}
   const boss=op==='boss'
   if(boss){
+   const sys=window.nyamSys
+   const affinity={fire:1,bolt:1,light:1,ice:2,water:2,dark:2,nature:3,earth:3,sweet:3}
+   r.team=sys.state.form.slots.filter(id=>id&&sys.owned(id)&&sys.byId[id]).map(id=>sys.byId[id])
+   const team=r.team.map((u,i)=>{
+    const art=u.art?summonedArt({id:u.art},u.star):''
+    return btn('hit',i,'<span class="fighter">'+art+'</span><b>'+u.name+'</b><small></small>',true)
+   }).join('')
    $('main').innerHTML='<section class="raid"><div class="raidArt"><img alt=""><strong aria-live="polite"></strong></div><div class="raidInfo"><b></b><progress max="30000" value="0"></progress><span></span><em></em></div></section>'+
-    row(...['불','물','풀'].map((name,i)=>btn('hit',i+1,name+' 공격',true)))
+    '<div class="raidTeam">'+(team||'출전할 요리몬을 먼저 편성해 주세요.')+'</div>'+
+    row(btn('form','','덱 편성'),btn('volley','','전원 연속 공격',true))
    $('footer').textContent='토벌 기록을 불러와요'
-   r.strike=i=>refresh('hit',i)
+   r.element=i=>affinity[r.team[i]?.element]||3
+   r.volley=[]
+   r.strike=i=>{
+    if(r.busy||!r.team[i])return
+    r.attacker=Number(i)
+    return refresh('hit',r.element(i))
+   }
+   r.start=()=>{
+    if(r.volley.length){r.volley=[];$('[data-op=volley]').textContent='전원 연속 공격';return}
+    if(r.busy||!r.team.length)return
+    r.volley=r.team.map((_,i)=>i)
+    r.strike(r.volley[0])
+   }
   }
   $('header').innerHTML='<b>'+(boss?'월드 보스':'균등 랭킹전 · 시즌')+'</b>'+btn('cancel','','돌아가기')
   async function refresh(cmd,choice=x){
@@ -61,16 +81,31 @@ export function rooms({root,btn,row,card,close,render}){
      $('.raidInfo em').textContent='내 누적 피해 '+d.mine.toLocaleString('ko-KR')
      if(cmd==='hit'&&r.mine!=null){
       const gain=d.mine-r.mine
+      const fighter=root.querySelectorAll('[data-op=hit]')[r.attacker]
+      if(gain>0){
+       if(r.volley.length)r.volley.shift()
+       if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const src=fighter.querySelector('.fighter')
+        const fx=src.cloneNode(true)
+        fx.style.cssText='position:absolute;bottom:5%;left:5%;width:34%;height:50%;pointer-events:none'
+        stage.append(fx)
+        fx.animate([{opacity:0,transform:'translateY(30%)'},{opacity:1,offset:.2},{opacity:1,transform:'translate(65%,-30%)',offset:.75},{opacity:0,transform:'translate(75%,-30%)'}],{duration:650}).onfinish=()=>fx.remove()
+       }
+      }
       $('.raidArt strong').textContent=gain>0?(tier>r.tier?'격파! ':'')+'−'+gain:'재공격 대기'
       if(gain>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)art.animate([{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:370})
      }
      r.mine=d.mine;r.tier=tier
      for(const b of root.querySelectorAll('[data-op=hit]')){
-      const i=Number(b.dataset.x),weak=d.weak===i
-      b.textContent=names[i]+' 공격'+(weak?' ×3':'')
-      b.classList.toggle('weak',weak);b.disabled=d.wait>0
+      const i=Number(b.dataset.x),element=r.element(i),weak=d.weak===element
+      b.querySelector('small').textContent=names[element]+(weak?' ×3':'')
+      b.classList.toggle('weak',weak);b.disabled=!!d.wait||!!r.volley.length
      }
-     $('footer').textContent='약점 '+names[d.weak]+' · 6초마다 변경 · '+(d.wait?d.wait+'초 후 공격 가능':'공격 가능')
+     const go=$('[data-op=volley]')
+     go.disabled=!r.team.length||(!r.volley.length&&!!d.wait)
+     go.textContent=r.volley.length?'연속 공격 중지 · 남은 '+r.volley.length+'회':'전원 연속 공격'
+     $('footer').textContent='약점 '+names[d.weak]+' ×3 · '+(d.wait?d.wait+'초 후 공격 가능':'요리몬을 눌러 공격')+' · 연속 공격은 편성 순서대로 한 번씩'
+     if(!d.wait&&r.volley.length&&cmd==='boss'&&!document.hidden)queueMicrotask(()=>{if(room===r&&r.volley.length)r.strike(r.volley[0])})
     }else{
      const badge=d.previous>=100?'왕실 총주방장':d.previous>=30?'황금 셰프':d.previous>=5?'별빛 셰프':''
      const leaders=(d.leaders||[]).map((l,i)=>'<div>'+(i+1)+'위　셰프 #'+l.number+'　'+l.points+'점</div>').join('')
@@ -109,6 +144,7 @@ export function rooms({root,btn,row,card,close,render}){
   if(op==='close'||op==='leave')return exit()
   if(op==='form'){dispose();close();window.nyamSysUI.open('form');return}
   if(op==='account'){dispose();close();window.chefCloud.open();return}
+  if(op==='volley')return room?.start?.()
   if(op==='hit')return room?.strike?.(x)
   if(['clan','board','boss'].includes(op))return season(op,x)
   if(op==='find'||op==='rank'){dispose();room=findDuel({root,btn,card,render,menu,ranked:op==='rank'});return}

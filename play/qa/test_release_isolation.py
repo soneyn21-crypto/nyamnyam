@@ -18,6 +18,8 @@ with sync_playwright() as pw:
         p.tap('#guest')
         p.tap('#shopOpen')
         p.tap('.stdTabs [data-section=free]')
+        assert not p.locator('#adShelf .adDeal,#adFreeBuy,#adRestore,#adFreeDraw').count()
+        p.tap('.stdTabs [data-section=utility]')
         p.wait_for_selector('#adShelf .adDeal')
         assert p.evaluate(r"""async()=>{
             if(nyamAds.adFree()||nyamAds.provider()||stdWallet.fruitBonus||

@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=raid122'
+import {rooms} from './rooms.js?v=raid127'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -106,6 +106,13 @@ main button[data-op=find] img{width:1.5em;height:1.5em}
  main:has([data-op=find])>article:nth-of-type(2) button{min-height:32px;padding:2px}
 }
 
+.raidTeam{display:flex;flex:none;gap:5px;overflow-x:auto;justify-content:safe center;align-items:center}
+.raidTeam button{flex:0 0 clamp(86px,12vw,145px);display:grid;justify-items:center;gap:3px;padding:4px;font-size:clamp(11px,3.2dvh,16px);background:linear-gradient(#2a605e,#102431);color:#fff1c9;white-space:normal;overflow-wrap:anywhere}
+.raidTeam button.weak{background:linear-gradient(#fff4b2,#ffbd50);color:#48200f}
+.raidTeam button:disabled{opacity:.78}
+.fighter{overflow:hidden;display:grid;place-items:center;width:100%;height:clamp(34px,11dvh,90px)}
+.fighter>*{display:block;height:100%;max-height:100%;min-height:0;aspect-ratio:1;max-width:100%;background-repeat:no-repeat}
+.fighter img{position:static;width:100%;height:100%;object-fit:contain}
 main:has(.raid){display:flex;flex-direction:column;gap:1.5dvh}
 main:has(.raid) .row{margin:0}
 main button[data-op=hit]{position:relative}
@@ -113,7 +120,7 @@ main button[data-op=hit]::before{content:"";position:absolute;left:7%;top:50%;he
 main button[data-op=hit][data-x="1"]{--element:url(art/fx/skill/fire_projectile.webp)}
 main button[data-op=hit][data-x="2"]{--element:url(art/fx/skill/water_projectile.webp)}
 main button[data-op=hit][data-x="3"]{--element:url(art/fx/skill/nature_projectile.webp)}
-.raid{flex:1;min-height:110px;display:grid;grid-template-columns:42% 1fr;gap:2%;margin:0 0 5px;border:1px solid #cc985e;overflow:hidden;border-radius:12px;background:#17182c}
+.raid{flex:1;min-height:86px;display:grid;grid-template-columns:42% 1fr;gap:2%;margin:0 0 5px;border:1px solid #cc985e;overflow:hidden;border-radius:12px;background:#17182c}
 .raidArt{position:relative;min-height:0;background-size:cover;background-position:center}
 .raidArt img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 4px 4px #1d1223)}
 .raidArt strong{position:absolute;right:6%;top:8%;color:#ffde69;text-shadow:0 2px 4px #21080f;font-size:1.6em}
@@ -122,9 +129,18 @@ main button[data-op=hit][data-x="3"]{--element:url(art/fx/skill/nature_projectil
 .raidInfo em{font-style:normal;color:#90f6ce}
 .raidInfo progress{width:86%;height:4dvh;accent-color:#ef5753}
 main .row:has([data-op=hit]){padding:0;background:none;border:0}
-main button[data-op=hit]{height:clamp(38px,12dvh,80px);border-image:url(art/press/3.webp) 78 138 fill/42% 1.4em!important;color:#fff5d8!important;background:none!important}
+main .raidTeam button[data-op=hit]{height:auto;display:grid;grid-template-rows:auto auto auto;padding:11px 4px 13px;line-height:1.1;border-image:url(art/press/3.webp) 78 138 fill/42% 1.4em!important;color:#fff5d8!important;background:none!important}
 main button[data-op=hit].weak{border-image-source:url(art/press/2.webp)!important;color:#411b0d!important;text-shadow:none!important}
 main button[data-op=hit]:disabled{opacity:.73}
+main .raidTeam button[data-op=hit] small{font-size:.95em}
+main .raidTeam button[data-op=hit] b{font-weight:400}
+@media(max-height:380px){
+ main:has(.raid){gap:3px;padding:3px}
+ .raidInfo{gap:2px;font-size:11px}
+ main .raidTeam button[data-op=hit]{padding:4px;gap:1px}
+ main .raidTeam .fighter{height:32px}
+ main:has(.raid) .row{padding:0}
+}
 
 `
 const modes={rank:'랭킹 아레나',fair:'균등 아레나',coop:'협동 방어',war:'길드전',boss:'월드 보스',duel:'친선전'}

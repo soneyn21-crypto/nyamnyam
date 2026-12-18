@@ -79,8 +79,24 @@
     if(t.id==='house')continue;
     const art='<img class="arenaPrint" alt="" src="art/mapskin/'+t.id+'.webp">';
     items.push({id:'map-'+t.id,themeId:t.id,group:'restMap',category:'theme',kind:'map',currency:'cash',price:MAP_PRICE[t.id]||700,name:MAP_NAME[t.id]||t.name+' 전장',art,
-      detail:t.description+' · 전장 조명과 화면 색상을 함께 바꿔요. 적 이동 경로와 능력치는 그대로예요.'});
+      detail:t.description+' · 장착 중에는 모든 장에 이 전장이 나와요. 해제하면 지역 지도로 돌아가요. 적 이동 경로와 능력치는 그대로예요.'});
+    if(owned.has('map-'+t.id))RT.own(t.id);
     if(RT.owns(t.id)){owned.add('map-'+t.id);if(RT.current()===t.id)equipped.restMap='map-'+t.id}
+  }
+  // Shop and theme panel share the same purchased map, including after reload.
+  function syncArena(){
+   if(!RT)return;
+   const id=RT.current();
+   equipped.restMap=id==='house'?'':'map-'+id;
+   if(equipped.restMap)owned.add(equipped.restMap);
+   document.body.dataset.restMapSkin=equipped.restMap;
+   persist();
+  }
+  if(RT){
+   const saved=items.find(x=>x.themeId&&x.id===equipped.restMap&&owned.has(x.id));
+   if(RT.current()==='house'&&saved)RT.apply(saved.themeId);
+   syncArena();
+   window.addEventListener('nyam-theme-worn',()=>{syncArena();if(el('store').open)renderShop()});
   }
   const DMG=[['market','대박 세일 가격표',300,'노란 가격표에 찍히는 피해 숫자'],['stall','화르륵 불맛',400,'주황 불꽃이 피어오르는 숫자'],['gold','미슐랭 골드',600,'금박 테두리의 고급 숫자'],
     ['choco','사르르 초콜릿',400,'달콤한 초콜릿 글씨'],['frost','꽁꽁 얼음 결정',500,'얼음 결정처럼 반짝이는 숫자'],['ink','명필 붓글씨',500,'붓으로 찍은 먹물 숫자']];
@@ -91,6 +107,7 @@
   new MutationObserver(()=>{
     const v=document.body.dataset.restMapSkin||'',item=items.find(i=>i.id===v);
     if(!RT)return;
+    if((v||'map-house')==='map-'+RT.current()&&document.body.dataset.restMap===RT.current())return;
     if(!v){if(!equipped.restMap)RT.apply('house');else RT.restore();return}
     if(item&&equipped.restMap===v&&RT.owns(item.themeId))RT.apply(item.themeId);else if(item)RT.preview(item.themeId);
   }).observe(document.body,{attributes:true,attributeFilter:['data-rest-map-skin']});
@@ -102,7 +119,7 @@
   // A wish is only a preference. No currency, inventory, or receipt is restored from it.
   const wishKey='nyamnyam.play.shop.wishes.v1';
   const categoryNames={all:'전체 검색',featured:'추천',owned:'보유 외형',theme:'테마·맵·카드',tool:'조리 도구',
-    hero:'캐릭터·영웅',skill:'스킬·연출',accessory:'날개·탈것·펫',utility:'장비/편의',bundle:'패키지',
+    hero:'캐릭터·영웅',skill:'스킬·연출',accessory:'날개·탈것·펫',utility:'소모품·편의',bundle:'패키지',
     money:'재화',free:'무료 보상',gift:'선물'};
   const guideGroups={diamonds:'money',starter:'bundle',growth:'free',honey:'utility',pass:'utility',
     unitSkin:'hero',mapSkin:'theme',damageSkin:'skill',basketSkin:'theme',rankSkin:'skill',mythic:'hero',
@@ -326,7 +343,7 @@
 
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
-  const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['utility','소비'],['skin','장비'],['money','재화'],['free','무료']];
+  const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['utility','소비·편의'],['skin','장비·스킨'],['money','재화'],['free','무료']];
   const HOT=['i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','t-roaster','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
@@ -390,7 +407,8 @@
   function switchSection(key){
     if(pending)return;
     endPreview();
-    if(key==='draw'||section==='draw'){
+    if(key!==section||!filters.hidden){
+      skinKind='all';
       filters.hidden=true;search.value='';category.value='all';wishesOnly=false;
     }
     section=key;renderShop();el('shelf').scrollTop=0;
@@ -419,7 +437,7 @@
     if(item.currency)return 'skin';
     if(['guide-honey','guide-pass'].includes(item.id))return 'pass';
     const c=item.category;
-    if(c==='free'||c==='gift'||item.id==='guide-speed')return 'free';
+    if(c==='free'||c==='gift')return 'free';
     if(c==='money')return 'money';
     if(c==='bundle')return 'bundle';
     if(c==='utility')return 'utility';
@@ -579,8 +597,8 @@
     return item.action?'보기':'판매 안 함';
   }
   const aisles=[
-    ['bundle','추천 패키지','gift'],['cards','카드·뽑기','cards'],['gear','장비/편의','chefhat'],
-    ['use','소모품','chest'],['growth','영구 강화','medal-purple'],
+    ['bundle','추천 패키지','gift'],['cards','카드·뽑기','cards'],['gear','조리 도구','chefhat'],
+    ['use','소모품','chest'],['growth','영웅 성장','medal-purple'],
     ['decor','맵·꾸미기','diamond'],['wallet','재화','coin']
   ];
   function aisle(item){
@@ -679,7 +697,11 @@
     return priceLabel(item)!=='판매 안 함';
   }
   let keepView='';
-  const allNow=()=>[...charges,...items,...guideItems()].filter(listed);
+  const allNow=()=>[...charges,...items,...guideItems()].filter(listed).map(item=>{
+    const section=sectionOf(item);
+    if(['bundle','utility','money','free'].includes(section))item.category=section;
+    return item;
+  });
   renderShop=function(){
     persist();
     for(const w of wallet.children)w.innerHTML='<i class="stdCoinIco" aria-hidden="true"></i><span>'+credits[w.dataset.currency].toLocaleString('ko-KR')+'</span><b aria-hidden="true">+</b>';
@@ -702,10 +724,12 @@
       const kindOf=x=>x.kind||(x.group==='cards'?'cards':x.group==='tool'?'tool':x.group==='field'?'map':x.soon?'soon':'etc');
       const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','장비·스킨 종류');
       for(const [k,n] of [['all','전체'],['unit','요리몬'],['map','맵'],['dmg','데미지'],['cards','재료 카드'],['tool','조리 도구']]){
+        if(k!=='all'&&!list.some(x=>kindOf(x)===k))continue;
         const c=document.createElement('button');c.type='button';c.textContent=n;c.setAttribute('aria-pressed',String(skinKind===k));
         c.onclick=()=>{if(pending)return;endPreview();skinKind=k;renderShop();el('shelf').scrollTop=0};chips.append(c);
       }
       pendingChips=chips;
+      if(skinKind!=='all'&&!list.some(x=>kindOf(x)===skinKind))skinKind='all';
       if(skinKind!=='all')list=list.filter(x=>kindOf(x)===skinKind);
     }
     if(!filters.hidden&&browsing())list=all.filter(item=>{

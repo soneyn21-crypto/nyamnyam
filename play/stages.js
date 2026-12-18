@@ -312,7 +312,24 @@ function stageEdgePlan(world,level){
  }
  return out;
 }
+// Four scenery changes per campaign chapter. Notebook battles keep their own world IDs.
+function chapterMap(world,level){
+ const routes=[[1,14,18,17],[2,12,13,39],[3,32,33,35],[4,19,21,30],[5,26,11,25],
+  [6,23,37,40],[7,24,28,38],[8,22,15,16],[9,20,34,36],[10,29,27,31]];
+ return routes[world-1]?.[level<=6?0:level<=15?1:level<=24?2:3]||1;
+}
+function campaignPainting(w,l){
+ const skin=globalThis.restTheme?.current();
+ return skin&&skin!=='house'?'art/mapskin/'+skin+'.webp':'map2-'+chapterMap(w,l)+'.webp';
+}
 function paintStageEdges(world,level,mode){
+ const active=globalThis.nyamSysBattle?.active;
+ const stage=active?.w||((mode==='solo'&&typeof player!=='undefined'&&player?.sysKey)?Number(player.sysKey.split(':').pop().split('-')[0]):0);
+ const n=stage>0&&stage<=40?stage:chapterMap(world,level);
+ if(document.body?.dataset){
+  if(n>10)document.body.dataset.sysMap='map2-'+n;else delete document.body.dataset.sysMap;
+ }
+ globalThis.restTheme?.restore();
  const grid=document.getElementById?.('grid');
  if(!grid?.parentElement?.insertBefore)return;
  for(const field of [grid.parentElement,document.getElementById('rivalField')]){

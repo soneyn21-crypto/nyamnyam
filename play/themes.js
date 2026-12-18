@@ -55,7 +55,7 @@
  <div class="themeMenu"><b>오늘의 메뉴</b><span>자동 패 지급</span><span>조커</span></div>
  </div>
  <div class="themeChoices">
- <label>적용할 곳<select id="themeScope"><option value="both">전장 + 화면</option><option value="map">전장 조명만</option><option value="ui">화면 색상만</option></select></label>
+ <label>적용할 곳<select id="themeScope"><option value="both">전장 + 화면</option><option value="map">전장 배경만</option><option value="ui">화면 색상만</option></select></label>
  <div id="themeList"></div>
  <p>보유한 맵 스킨만 적용돼요 · 맵 경로와 능력치는 그대로예요.</p>
  </div></div>
@@ -107,11 +107,12 @@
  get('themeReset').onclick=()=>{draft={ui:find(base),map:find(base)};render()};
  get('themeWear').onclick=()=>{
   if(!panel.open||!store.open)return;
+  if(!owned.has(draft.ui.id)||!owned.has(draft.map.id))return;
   let persisted=true;
   try{localStorage.setItem(key,JSON.stringify({ui:draft.ui.id,map:draft.map.id}))}
   catch{persisted=false}
-  if(!owned.has(draft.ui.id)||!owned.has(draft.map.id))return;
   saved=equipped={...draft};paint(document.body,equipped);
+  window.dispatchEvent(new Event('nyam-theme-worn'));
   panel.close();
   document.getElementById('shopStatus').textContent='전장 '+equipped.map.name+' · 화면 '+equipped.ui.name+
    (persisted?' 적용 완료':' · 저장 제한으로 이번 실행에만 적용');

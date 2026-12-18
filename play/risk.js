@@ -95,6 +95,33 @@
     detail.onclose=()=>detail.remove();document.body.append(detail);detail.showModal();
    };
    actions.append(info);
+   if(!won){
+    const guide=document.createElement('dialog');
+    guide.className='sysOdds unitGallery growGuide';
+    guide.setAttribute('aria-label','강해지는 방법');
+    guide.innerHTML='<button type="button" class="galleryClose" aria-label="닫기"></button><h3>강해지는 방법</h3>';
+    guide.firstChild.onclick=()=>guide.close();
+    guide.onclose=()=>guide.remove();
+    const S=window.nyamSys;
+    const ready=Object.keys(collectionLab.state.cards).filter(id=>collectionLab.cardProgress(id)?.ready).length;
+    const empty=S.state.form.slots.filter(x=>!x).length;
+    const steps=document.createElement('div');steps.className='growSteps';guide.append(steps);
+    const add=(img,title,note,go)=>{
+     const b=document.createElement('button');b.type='button';
+     b.innerHTML='<img alt="" src="art/kitchen/'+img+'.webp"><span class="growthName">'+title+'</span><small>'+note+'</small>';
+     b.onclick=()=>{guide.close();selectMode();go()};steps.append(b);
+    };
+    if(ready)add('cards','카드 강화',ready+'종 강화 가능 · 공격력 올리기',window.openForge);
+    if(S.unlocked('form'))add('formation','출전 편성',empty?'빈칸 '+empty+'개 · 보유 카드 확인':'속성과 사거리 조합 바꾸기',()=>window.nyamSysUI.open('form'));
+    if(!ready)add('cards','카드 뽑기','보유 뽑기권으로 새 동료 찾기',()=>window.openPackShop());
+    add('store','전투 준비물','비상 냄비와 시작 골드 상품 보기',()=>{
+     document.getElementById('shopOpen').click();
+     document.querySelector('#store [data-section=utility]')?.click();
+    });
+    const stay=document.createElement('button');stay.type='button';stay.className='growthBack';
+    stay.textContent='결과 보기';stay.onclick=()=>guide.close();guide.append(stay);
+    document.body.append(guide);guide.showModal();
+   }
   };
   setTimeout(put,260);
  });

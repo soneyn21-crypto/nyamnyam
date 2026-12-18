@@ -479,3 +479,64 @@
   #collectionLab .collectionHead:has(.labNav) .collectionWallet .cwPill{font-size:13px!important;padding:0!important}
  }
 }
+@layer press {
+ html body #homeScreen #welcome :is(#watchTrailer,#expandGame,#installGame,#guest,#chefAccount){
+  font-family:Kitchen,sans-serif!important;font-weight:400!important;letter-spacing:0!important;line-height:1.2!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:.42em!important;
+  padding-inline:3%!important;text-indent:0!important;-webkit-text-stroke:0!important;
+ }
+ html body #homeScreen #welcome :is(#watchTrailer,#expandGame,#installGame,#guest,#chefAccount)[hidden]{display:none!important}
+ html body #homeScreen #welcome :is(#watchTrailer,#expandGame,#installGame,#guest,#chefAccount)::before{
+  position:static!important;transform:none!important;translate:none!important;margin:0!important;width:1.28em!important;height:1.28em!important;flex:none!important
+ }
+ html body #homeScreen #welcome :is(#watchTrailer,#expandGame,#installGame){font-size:clamp(11px,min(1.64vw,3.45dvh),24px)!important}
+ html body #homeScreen #welcome :is(#guest,#chefAccount){font-size:clamp(12px,min(1.88vw,4dvh),30px)!important}
+ html body #sysHub .sysSlot>.sysAdd{height:30px!important;width:30px!important}
+ dialog.deckPicker[open]{width:min(92vw,780px)!important;height:auto!important;max-height:90dvh!important;display:block!important;overflow:auto!important;text-align:center;padding:0 0 12px!important;background:#fff3d8!important;color:#492613!important}
+ .deckPicker header{position:sticky;top:0;z-index:4;background:linear-gradient(#32685e,#102c35);color:#ffe7a9;line-height:46px;font-size:18px}
+ .deckPicker header button{position:absolute;top:2px;right:6px;width:42px;height:42px;background:url(art/kitchen/exit.webp) center/68% no-repeat!important;border:none}
+ .deckPicker .sysPick{justify-content:center;padding:4px 10px;gap:10px}
+ .deckPicker .sysPickBtn{width:clamp(115px,16vw,145px);padding:6px;gap:5px;font:13px Kitchen;background:#fffbeb;border-color:#d9ab60}
+ .deckPicker .sysPickBtn small{font:12px Kitchen;word-break:keep-all}
+ .deckPicker .sysPickBtn small:last-child{color:#126253}
+ .deckPicker .sysPickBtn.on{background:#d3f4dd;border-color:#21866a}
+ .deckPicker .sysHint{color:#572f1f!important;font:14px Kitchen;margin:10px}
+ .evoTrack{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw}
+ .evoStep{display:grid;justify-items:center;align-content:center;gap:4px;background:radial-gradient(#376963,#142939);border:2px solid #dba552;border-radius:14px;padding:7px 0;color:#fff3ca;font:clamp(12px,3.3dvh,19px) Kitchen}
+ .evoStep b{color:#ffda75;font-weight:400}
+ .evoView{width:min(20vw,29dvh,186px);aspect-ratio:1;filter:drop-shadow(0 4px 4px #100b20a1)}
+ .evoView>*{width:100%!important;height:100%!important;display:block!important;scale:1!important}
+ .evoView img{width:100%;height:100%;object-fit:contain}
+ .evolution small{display:block;font:clamp(11px,3dvh,15px)/1.35 Kitchen;color:#754730;margin-bottom:10px}
+ #field #unitRangeLayer #rangeArea{fill:url(#auraRange)!important;fill-opacity:1!important;stroke:#a6ffed!important;stroke-width:1.6;filter:drop-shadow(0 0 2px #065954)}
+ #field #unitRangeLayer #rangeLines{stroke:#eefff7!important;stroke-opacity:.36!important;stroke-dasharray:2 5}
+ #reachRoad{filter:drop-shadow(0 1px 2px #b95004)}
+}
+@layer press {
+ html body #homeScreen #welcome :is(#guest,#chefAccount)::after{display:block!important;content:""!important;width:1.28em!important;height:1px!important;position:static!important;flex:none!important;background:none!important}
+ html body #field #grid .cell[data-covered]{background:#ffce5b19!important;border-color:#ffdc7755!important;box-shadow:none!important}
+ html body #field #grid .cell[data-large]{z-index:3!important;overflow:visible!important}
+ html body #field #grid .cell[data-large] .food{translate:var(--bigX) var(--bigY);scale:1.78;pointer-events:none}
+ html body #field #grid .cell[data-large]::after{content:"";position:absolute;inset:-48%;translate:calc(var(--bigX) * .51) calc(var(--bigY) * .51);border:2px solid #ffda72;border-radius:13px;background:radial-gradient(#ffd55e47,transparent);pointer-events:none;z-index:-1}
+}
+@layer press{
+ .growGuide .growSteps{display:flex;justify-content:center;gap:1vw;margin:1.5dvh 0 3dvh}
+ .growGuide .growSteps button{flex:1;max-width:34%;display:grid;justify-items:center;align-content:center;gap:1.2dvh;background:linear-gradient(#326353,#112c32)!important;border:2px solid #d9ad59!important;box-shadow:inset 0 0 10px #11182e;border-radius:12px;font:clamp(13px,4dvh,22px) Kitchen;color:#fff0bb;padding:2dvh 1vw}
+ .growGuide .growSteps img{width:min(16dvh,98px);aspect-ratio:1;object-fit:contain}
+ .growGuide .growSteps small{font:clamp(11px,3.1dvh,17px)/1.35 Kitchen;color:#fff;word-break:keep-all}
+ .growGuide .growthBack{background:transparent!important;border:0;border-image:url(art/press/2.webp) 78 138 fill/42% 1.5em!important;font:clamp(13px,4dvh,21px) Kitchen;color:#40200c!important;padding:0 4em;height:clamp(42px,12dvh,72px)}
+}
+@layer press{
+ .growGuide .growSteps .growthName{color:#ffe49e!important;display:block!important;font:clamp(14px,4dvh,21px) Kitchen!important;line-height:1.25!important}
+ .growGuide .growthBack::before,.growGuide .growthBack::after{display:none!important}
+}
+@layer press {
+ html body #homeScreen #playMenu .lobMain:has(#quickDeck) #record{position:absolute!important;width:1px!important;height:1px!important;clip-path:inset(50%)!important;overflow:hidden!important;pointer-events:none!important}
+ html body .growGuide .growthBack{min-width:min(260px,64vw)!important}
+ html body[data-rest-map]:not([data-rest-map=house]) #myArena #field .stageTerrain{
+  display:block!important;border-image:none!important;background:var(--skinPainting) center/cover no-repeat!important
+ }
+ html body[data-rest-map]:not([data-rest-map=house]) #myArena #field :is(.stageTerrain>div,#stageScenery),
+ html body[data-rest-map]:not([data-rest-map=house]) #myArena #field .stageTerrain::before,
+ html body[data-rest-map]:not([data-rest-map=house]) #myArena #field .stageTerrain::after{display:none!important}
+}

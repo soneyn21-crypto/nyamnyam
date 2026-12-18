@@ -356,7 +356,7 @@ const worldJourney=(()=>{
   if(award)storySlides(s,'complete',showResult);else showResult();
  }
  // 로비 스테이지 배너(lobby.js)용 읽기 전용 정보: 저장·진행에는 손대지 않는다.
- const lobbyInfo=()=>{const w=world(selection),l=level(selection);return {star:starKey(w,l,difficulty,floor),caption:floor?'무한 탑 '+floor+'층':modes[difficulty]+' '+w+'-'+l,n:selection,world:w,level:l,name:name(w),realm:realmMeta[w-1]?.[0]||name(w),scene:scenery[w-1],mission:missionScenes[w]?.[sceneIndex(l)]||'',cleared,total}};
+ const lobbyInfo=()=>{const w=world(selection),l=level(selection);return {star:starKey(w,l,difficulty,floor),caption:floor?'무한 탑 '+floor+'층':modes[difficulty]+' '+w+'-'+l,n:selection,world:w,level:l,name:name(w),realm:realmMeta[w-1]?.[0]||name(w),scene:campaignPainting(w,l),mission:missionScenes[w]?.[sceneIndex(l)]||'',cleared,total}};
  const titles=()=>tales.map((t,i)=>({id:i+1,name:t[1],owned:owned(i+1)}));
  return {titles,legacyTitle:()=>worn,run,starKey,lobbyInfo,marketCount:()=>frontier()-1,clearedCount:()=>cleared,needsRetry,retrySave,whenSaved,world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
 })();
