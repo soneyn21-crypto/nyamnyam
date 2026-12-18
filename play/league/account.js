@@ -51,7 +51,7 @@
   dialog.dataset.view='pending'
   waiting=true
   heading.textContent='메일 인증 대기 중'
-  hint.textContent=id.value+' · 메일에서 인증하고 이 앱으로 돌아오세요.'
+  hint.textContent=id.value+' · 메일 인증 후 앱으로 돌아오세요.'
   id.hidden=pw.hidden=true
   form.querySelector('div').innerHTML='<button value="login">인증 확인</button><button value="resend">다시 보내기</button><button type="button">수정</button>'
   form.querySelector('[type=button]').onclick=()=>{const email=id.value;clearInterval(timer);waiting=false;status='';open();id.value=email}
@@ -64,7 +64,7 @@
    b.textContent=left>0?'재전송 '+left+'초':'다시 보내기'
   }
   tick();timer=setInterval(tick,500)
-  update(sent?'메일이 안 보이면 스팸함도 확인하세요.':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
+  update(sent?'메일 찾기 · Supabase Auth 〈Confirm your email address〉':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
  }
  function resume(){
   if(!waiting||busy||!dialog.open||document.hidden||Date.now()-lastTry<1500)return
