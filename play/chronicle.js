@@ -76,6 +76,7 @@ window.chronicle=(()=>{
  function defeat(s){
   if(s!==player||mode!=='solo'||tutorialActive||s.floor)return
   const w=world(s),r=record(s);if(!r)return
+  if(s.levelNo!==30||window.nyamSysBattle?.active?.floor)return
   const writable=sync();found.add(w)
   if(writable)try{localStorage.setItem(key,JSON.stringify([...found]))}catch{}
   speech(s,r[0]+' · '+r[3],window.stdAssets?.boss?.[String(368+s.stageNo)])
@@ -99,5 +100,5 @@ window.chronicle=(()=>{
   })
   document.body.append(d);d.showModal()
  }
- return {enter,record,defeat,book,world}
+ return {enter,record,defeat,book,world,at:w=>rows[w-1]}
 })()

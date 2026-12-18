@@ -32,7 +32,9 @@ with sync_playwright() as pw:
   p.evaluate("""()=>{for(let w=1;w<=40;w++){
     if(!chronicle.record({stageNo:w}))throw Error('record '+w)
    }
-   chronicle.defeat(player)
+   player.levelNo=10;chronicle.defeat(player)
+   if(localStorage.getItem('nyamnyam.play.fragments.v2'))throw Error('midboss unlocked archive')
+   player.levelNo=30;chronicle.defeat(player)
   }""")
   p.screenshot(path=out/f'{w}-clue.png')
   p.evaluate("chronicle.book()")

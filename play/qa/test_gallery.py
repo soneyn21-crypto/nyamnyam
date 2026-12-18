@@ -37,13 +37,22 @@ with sync_playwright() as pw:
    print(w,k,p.locator('.stdCard .'+cls).count())
    p.wait_for_function("([c,n])=>{let a=[...document.querySelectorAll('.stdCard .'+c)];return a.length===n&&a.every(i=>i.naturalWidth>0)}",arg=[cls,n])
   dismiss();p.evaluate("document.getElementById('cinemaOpen').click()");snap('film')
+  p.wait_for_selector('#cinemaList button')
+  assert p.locator('#cinemaList button:disabled').count()==39
+  p.locator('#cinemaList button').nth(1).click()
+  p.wait_for_selector('.chapterFilm .filmLine')
+  p.click('.chapterFilm .filmSkip')
   for i in range(6):
-   p.locator('#cinemaList button').nth(i).click()
+   p.evaluate("i=>showTheaterFilm('프롤로그',i)",i)
    p.wait_for_function("document.querySelector('.filmScreen video')?.currentTime>0")
    if not i:snap('cinema')
    p.locator('.filmScreen .filmSkip').click()
   print(w,'films ok')
   assert p.locator("#cinemaTheater").is_visible()
+  p.click('#openLibrary')
+  assert p.locator('#supperBook option').count()==1
+  p.click('#supperBook nav button')
+  p.evaluate('nyamSys.state.camp.prog[0]=400')
   p.click('#openLibrary');snap('book')
   for j in range(40):
    p.select_option('#supperBook select',str(j))

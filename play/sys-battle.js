@@ -5,7 +5,7 @@
 (()=>{
  'use strict';
  const S=window.nyamSys;if(!S||window.nyamSysBattle)return;
- let active=null,mods={hp:1,speed:1,dmg:1},stat=null,starting=false,formArt=new Set();
+ let active=null,mods={hp:1,speed:1,dmg:1},stat=null,starting=false;
  const wrap=(name,make)=>{const base=window[name];if(typeof base!=='function'||base.sys)return false;const f=make(base);Object.assign(f,base);f.sys=true;window[name]=f;return true};
  const live=()=>!!active&&typeof mode!=='undefined'&&mode==='solo'&&!(typeof tutorialActive!=='undefined'&&tutorialActive);
  function hook(){
@@ -26,8 +26,10 @@
   // 편성 보너스(출전 편성에 넣은 요리몬 +5%) · 하드/헬 보스 페이즈(체력 2/3·1/3 지점에서 빨라지고 알림)
   wrap('unitStrikeDamage',base=>function(s,u,r,target){
    const d=base.apply(this,arguments);
-   if(!(live()&&s===player&&typeof d==='number'))return d;
-   const out=d*mods.dmg*(target?.type==='boss'?1+((mods.feast?8:0)+mods.counter)/100:1)*(u&&formArt.has(u.id)?1.05:1);
+   if(s!==player||tutorialActive||typeof d!=='number')return d;
+   const bonus=u&&s.deckArt?.includes(u.id)?1.05:1;
+   if(!live())return d*bonus;
+   const out=d*mods.dmg*(target?.type==='boss'?1+((mods.feast?8:0)+mods.counter)/100:1)*bonus;
    if(target&&target.type==='boss'&&active.phases>1&&target.hp>0){
     const left=(target.hp-out)/target.max,step=1/active.phases,next=(target.sysPhase||1);
     if(next<active.phases&&left<=1-step*next){target.sysPhase=next+1;target.pace=(target.pace||1)*1.15;try{battleMoment?.('보스 '+(next+1)+'페이즈!','더 빨라졌어요',true)}catch{}}
@@ -46,7 +48,7 @@
   hook();
   active=info;mods=S.battleMods(info);mods.feast=S.synergy().secret;mods.counter=S.counterPlan(info).bonus;stat={start:0};
   try{const mf=info.map&&info.map.mapFile||'';if(info.w>10&&mf&&!/^map2-([1-9]|10)\.webp$/.test(mf))document.body.dataset.sysMap=mf.replace('.webp','');else delete document.body.dataset.sysMap}catch{}
-  formArt=new Set(S.state.form.slots.filter(Boolean).map(id=>S.byId[id]?.art).filter(Boolean));
+
   tint(true);
   try{if(replay&&typeof close==='function')close()}catch{}
   try{

@@ -247,18 +247,23 @@
     const tile=node('div','passTile'),icon=new Image();icon.src='art/ui/icon-'+reward.icon+'.webp';icon.alt='';
     tile.append(icon,reward.label);itemMark(tile,reward.form?'permanent':'once');return tile;
    }
-   const available=Array.from({length:level},(_,i)=>i+1).filter(n=>!s.taken.includes(n));
-   async function take(numbers){
-    if(busy||!numbers.length||!dlg.open||key!==passKey())return;
+   const steps=Array.from({length:Math.min(30,level)},(_,i)=>i+1);
+   const available=steps.filter(n=>!s.taken.includes(n));
+   const premium=s.premium?steps.filter(n=>!s.paid?.includes(n)):[];
+   const extra=monthly?400:1000;
+   async function take(numbers,paid=[]){
+    if(busy||(!numbers.length&&!paid.length)||!dlg.open||key!==passKey())return;
     busy=true;
     try{
      const rewards=numbers.map(n=>{
+      if(monthly)return {n,gold:200};
       const reward=prize(n);
       const id=passCard(n,reward);
       if(!reward.gold&&!id)throw Error();
       return {n,id,foil:reward.form?'UR':reward.key?window.stdFoil.sample():null,grade:reward.form||1,gold:reward.gold||0};
      });
-     if(!await collectionLab.claimPassBatch(key,rewards))throw Error();
+     rewards.push(...paid.map(n=>({n,premium:true,gold:extra})));
+     if(!await collectionLab.claimPassBatch(track,rewards))throw Error();
      const gold=rewards.reduce((v,r)=>v+r.gold,0),cards=rewards.filter(r=>r.id);
      if(gold)stdWallet.gold+=gold;
      draw();
@@ -269,31 +274,23 @@
     }catch{note.textContent='저장 기록을 확인한 후 다시 열어 주세요.'}
     finally{busy=false}
    }
-   if(!monthly){
-    const all=node('button','passAll','무료 일괄 수령');all.disabled=!available.length;
-    all.onclick=async()=>{
-     if(busy||all.disabled)return;
-     all.disabled=true;
-     if(await window.batchConfirm('시즌 패스','무료 보상 '+available.length+'개',available.map(n=>n+'단계 · '+prize(n).label)))await take(available);
-     all.disabled=false;
-    };
-    head.insertBefore(all,head.lastChild);
-   }
+   const count=available.length+premium.length;
+   const all=node('button','passAll',count?'모두 받기 ('+count+')':'받을 보상 없음');
+   all.disabled=!count;
+   all.onclick=async()=>{
+    if(busy||all.disabled)return;
+    all.disabled=true;
+    const unit=monthly?'일':'단계';
+    const lines=[...available.map(n=>n+unit+' · 무료 · '+(monthly?'200G':prize(n).label)),...premium.map(n=>n+unit+' · 유료 · '+extra+'G')];
+    if(await window.batchConfirm(monthly?'월간 패스':'시즌 패스','무료 '+available.length+'개 · 유료 '+premium.length+'개',lines))await take(available,premium);
+    all.disabled=false;
+   };
    for(let n=1;n<=30;n++){
     const step=node('div','passStep'),reward=prize(n);
     step.append(node('b','',n+(monthly?'일':'단계')));
-    async function claim(line,amount){
-     if(busy||key!==passKey())return;
-     busy=true;
-     try{
-      if(await collectionLab.passEvent(track,line,n)){
-       stdWallet.gold+=amount;draw();window.rewardShow?.({parts:[amount+'G'],tier:1,count:1,target:'패스 +'});
-      }
-     }finally{busy=false}
-    }
     if(monthly){
      const b=node('button','claimPass',s.taken.includes(n)?'완료':level<n?'무료 · 잠김':'무료 받기');
-     b.disabled=level<n||s.taken.includes(n);b.onclick=()=>claim('free',200);
+     b.disabled=level<n||s.taken.includes(n);b.onclick=()=>take([n]);
      step.append(cell({icon:'coin',label:'200G'}),b);
     }
     else{
@@ -302,9 +299,9 @@
      b.onclick=()=>{if(b.isConnected&&!b.disabled)take([n])};
      step.append(cell(reward),b);
     }
-    const extra=monthly?400:1000,got=s.paid?.includes(n);
+    const got=s.paid?.includes(n);
     const paid=node('button','paidClaim',got?'완료':s.premium&&level>=n?'유료 받기':'유료 · 잠김');
-    paid.disabled=got||!s.premium||level<n;paid.onclick=()=>claim('paid',extra);
+    paid.disabled=got||!s.premium||level<n;paid.onclick=()=>take([],[n]);
     step.append(cell({icon:'coin',label:'+'+extra+'G'}),paid);
     step.dataset.status=level<n?'locked':step.querySelector('button:enabled')?'ready':'earned';
     for(const button of step.querySelectorAll('button')){
@@ -315,7 +312,7 @@
    }
    const legend=node('div','passLegend');
    legend.append(node('b','',monthly?'일차':'단계'),node('b','','무료 보상'),node('b','','프리미엄 보상'));
-   dlg.replaceChildren(head,note,legend,body);
+   dlg.replaceChildren(head,note,legend,body,all);
    const next=body.querySelector('.claimPass:enabled,.paidClaim:enabled')||body.querySelector('[data-status=locked] button');
    if(next)body.scrollTop=next.parentElement.offsetTop-body.firstChild.offsetTop;
   }

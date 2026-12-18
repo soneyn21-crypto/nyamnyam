@@ -9,20 +9,28 @@
  const cast={2:['loki','로키'],4:['midas','마이다스'],29:['chronos','크로노스'],31:['loki','로키'],32:['midas','마이다스'],33:['anansi','아난시'],34:['pandora','판도라'],36:['chronos','크로노스'],40:['loki','로키']};
  const volumes=['굶주린 식탁','빌려 온 내일','그 애가 고른 이름','저녁을 부르는 사람들'];
  let chapters,index=0,timer;
+ const limit=()=>Math.min(40,Math.max(1,1+Math.floor((window.nyamSys?.state.camp.prog[0]||0)/10),
+   1+Math.floor((typeof worldJourney==='undefined'?0:worldJourney.clearedCount())/30)));
+ const score=i=>['hearth','wax','hearth','wax','embers','embers','hearth','wax','embers','wax',
+  'embers','wax','hearth','wax','hearth','wax','embers','embers','hearth','wax',
+  'hearth','wax','wax','embers','embers','wax','hearth','hearth','embers','wax',
+  'embers','wax','hearth','hearth','embers','embers','wax','wax','embers','hearth'][i];
  function save(){
    const ratio=page.scrollTop/Math.max(1,page.scrollHeight-page.clientHeight);
    try{localStorage.setItem(key,JSON.stringify({index,ratio}))}catch{}
  }
  function read(i,ratio=0){
+   if(i<0||i>=limit())return;
+   book.dataset.score=score(i);
    clearTimeout(timer); index=i; menu.selectedIndex=i;
-   prev.disabled=!i;next.disabled=i===chapters.length-1;
+   prev.disabled=!i;next.disabled=i>=limit()-1;
    status.textContent=volumes[Math.floor(i/10)]+' · '+(i+1)+' / '+chapters.length;
    const [title,...lines]=chapters[i];
    page.replaceChildren();
    function add(tag,text){const node=document.createElement(tag);node.textContent=text;page.append(node);return node}
    const hero=cast[i+1];
    const cover=add('img','');cover.alt='';
-   cover.src=hero?'art/portraits/'+hero[0]+'.webp':'map2-'+(i+1)+'.webp';
+   cover.src=hero?'art/portraits/'+hero[0]+'.webp':chapterArt(i);
    cover.className=hero?'novelHero':'novelWorld';
    add('small',(window.nyamWorldNames?.[i]||'')+(hero?' · '+hero[1]:''));add('h2',title);
    lines.forEach(line=>add('p',line));
@@ -35,18 +43,46 @@
  book.onclose=()=>clearTimeout(timer);
  book.addEventListener('cancel',save);
  close.addEventListener('pointerdown',save);
+ async function fetchChapters(){
+  if(chapters)return;
+  const res=await fetch('novel.txt?v=102');
+  if(!res.ok)throw Error();
+  const data=(await res.text()).split(/^# /m).slice(1).map(part=>part.trim().split(/\n+/));
+  if(data.length!==40)throw Error();
+  chapters=data;
+ }
  launch.onclick=async()=>{
-   if(!chapters){
-     try{
-       const r=await fetch('novel.txt?v=102');if(!r.ok)throw Error();
-       const data=(await r.text()).split(/^# /m).slice(1).map(part=>part.trim().split(/\n+/));
-       if(data.length!==40)throw Error();
-       chapters=data;
-       chapters.forEach(([title],i)=>menu.add(new Option(title+' · '+(window.nyamWorldNames?.[i]||''),i)));
-     }catch{launch.textContent='다시 열기';return}
-   }
-   let pos;try{pos=JSON.parse(localStorage.getItem(key))}catch{}
-   if(!book.open)book.showModal();
-   read(chapters[pos?.index]?pos.index:0,Number(pos?.ratio)||0);
+  try{await fetchChapters()}catch{launch.textContent='다시 열기';return}
+  menu.replaceChildren();
+  chapters.slice(0,limit()).forEach(([title],i)=>menu.add(new Option(title+' · '+(window.nyamWorldNames?.[i]||''),i)));
+  let pos;try{pos=JSON.parse(localStorage.getItem(key))}catch{}
+  if(!book.open)book.showModal();
+  const valid=chapters[pos?.index]&&pos.index<limit();
+  read(valid?pos.index:0,valid?Number(pos.ratio)||0:0);
+ };
+ const list=document.getElementById('cinemaList'),detail=document.getElementById('cinemaDetail');
+ function film(i){
+  if(i>=limit())return;
+  const [title,...prose]=chapters[i];
+  showChapterFilm(title,prose,i,score(i),cast[i+1]);
+ }
+ window.openChapters=async()=>{
+  list.replaceChildren();
+  detail.textContent='이야기를 불러오는 중';
+  try{await fetchChapters()}catch{detail.textContent='이야기를 다시 열어 주세요';return}
+  const n=limit();
+  detail.textContent=n===40?'전 40장 해금':n+' / 40장 · 월드 '+n+' 완료 시 다음 장 해금';
+  const add=(title,src,badge,click)=>{
+   const el=document.createElement('button'),pic=new Image(),name=document.createElement('strong'),tag=document.createElement('small');
+   pic.alt='';pic.loading='lazy';pic.src=src;name.textContent=title;tag.textContent=badge;
+   el.append(pic,name,tag);el.onclick=click;list.append(el);return el;
+  };
+  add('프롤로그','art/chapters/1.webp','연속 재생',()=>showTheaterFilm('프롤로그',0));
+  chapters.forEach(([title],i)=>{
+   const unlocked=i<n;
+   const b=add(unlocked?title.slice(3):'월드 '+(i+1)+' 진입 시 해금',chapterArt(i),'제'+(i+1)+'장',()=>film(i));
+   b.disabled=!unlocked;
+  });
+  list.scrollTop=0;
  };
 })();

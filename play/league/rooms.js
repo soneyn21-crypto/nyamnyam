@@ -31,21 +31,46 @@ export function rooms({root,btn,row,card,close,render}){
   if(op==='clan'&&!confirm(clans[x]+' 길드에 시즌 종료까지 소속됩니다. 가입할까요?'))return
   dispose()
   const r=room={}
-  const boss=op==='boss'||op==='hit'
+  const boss=op==='boss'
+  if(boss){
+   $('main').innerHTML='<section class="raid"><div class="raidArt"><img alt=""><strong aria-live="polite"></strong></div><div class="raidInfo"><b></b><progress max="30000" value="0"></progress><span></span><em></em></div></section>'+
+    row(...['불','물','풀'].map((name,i)=>btn('hit',i+1,name+' 공격',true)))
+   $('footer').textContent='토벌 기록을 불러와요'
+   r.strike=i=>refresh('hit',i)
+  }
   $('header').innerHTML='<b>'+(boss?'월드 보스':'균등 랭킹전 · 시즌')+'</b>'+btn('cancel','','돌아가기')
-  async function refresh(cmd){
+  async function refresh(cmd,choice=x){
    if(room!==r||r.busy)return
    r.busy=true
+   if(cmd==='hit')for(const b of root.querySelectorAll('[data-op=hit]'))b.disabled=true
    try{
-    const d=await compete(cmd,null,Number(x)||null)
+    const d=await compete(cmd,null,Number(choice)||null)
     if(room!==r)return
     if(boss){
      const names=['','불','물','풀']
-     $('main').innerHTML=card('<b>월드 보스 '+(1+Math.floor(d.total/30000))+'단계 · 남은 체력 '+(30000-d.total%30000)+'</b>',
-      '<progress max="30000" value="'+(30000-d.total%30000)+'"></progress>',
-      '내 누적 피해 '+d.mine+' · 약점 '+names[d.weak],
-      row(...[1,2,3].map(i=>btn('hit',i,names[i]+' 공격'+(d.weak===i?' ×3':''),d.wait>0))))
-     $('footer').textContent='모두 함께 공격 · 약점은 6초마다 변경 · '+(d.wait?d.wait+'초 후 공격 가능':'공격 준비 완료')
+     const tier=1+Math.floor(d.total/30000),hp=30000-d.total%30000
+     const n=(tier-1)%10,agent=['수확 약탈자','덩굴 군주','석갑 파수꾼','진홍 질주자','해류 포식자','화산 철갑왕','늪지 솥지기','모래폭풍 지휘관','빙결 수문장','밀랍 대계약자'][n]
+     const art=$('.raidArt img'),stage=$('.raidArt')
+     if(stage.dataset.tier!==String(tier)){
+      stage.dataset.tier=tier;art.src='art/boss-'+(369+n)+'.webp';art.alt=agent
+      stage.style.backgroundImage='linear-gradient(#16112715,#16112777),url(art/folio/'+[12,3,4,5,6,7,8,9,10,44][n]+'.webp)'
+     }
+     $('.raidInfo b').textContent=tier+'단계 · '+agent
+     $('.raidInfo progress').value=hp
+     $('.raidInfo span').textContent='남은 체력 '+hp.toLocaleString('ko-KR')+' / 30,000'
+     $('.raidInfo em').textContent='내 누적 피해 '+d.mine.toLocaleString('ko-KR')
+     if(cmd==='hit'&&r.mine!=null){
+      const gain=d.mine-r.mine
+      $('.raidArt strong').textContent=gain>0?(tier>r.tier?'격파! ':'')+'−'+gain:'재공격 대기'
+      if(gain>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)art.animate([{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:370})
+     }
+     r.mine=d.mine;r.tier=tier
+     for(const b of root.querySelectorAll('[data-op=hit]')){
+      const i=Number(b.dataset.x),weak=d.weak===i
+      b.textContent=names[i]+' 공격'+(weak?' ×3':'')
+      b.classList.toggle('weak',weak);b.disabled=d.wait>0
+     }
+     $('footer').textContent='약점 '+names[d.weak]+' · 6초마다 변경 · '+(d.wait?d.wait+'초 후 공격 가능':'공격 가능')
     }else{
      const badge=d.previous>=100?'왕실 총주방장':d.previous>=30?'황금 셰프':d.previous>=5?'별빛 셰프':''
      const leaders=(d.leaders||[]).map((l,i)=>'<div>'+(i+1)+'위　셰프 #'+l.number+'　'+l.points+'점</div>').join('')
@@ -83,7 +108,8 @@ export function rooms({root,btn,row,card,close,render}){
   const {op,x}=b.dataset
   if(op==='close'||op==='leave')return exit()
   if(op==='account'){dispose();close();window.chefCloud.open();return}
-  if(['clan','board','boss','hit'].includes(op))return season(op,x)
+  if(op==='hit')return room?.strike?.(x)
+  if(['clan','board','boss'].includes(op))return season(op,x)
   if(op==='find'||op==='rank'){dispose();room=findDuel({root,btn,card,render,menu,ranked:op==='rank'});return}
   if(op==='cancel')return menu()
   if(op==='play')return room?.move(x)

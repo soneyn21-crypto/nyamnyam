@@ -105,7 +105,6 @@
 }
 @layer gallery{
  #terrace[data-rest-map]:not([data-rest-map=house]) .themeScene{background:var(--skinPainting) center/cover no-repeat!important}
- #heroPanel:not(.heroPicking) .heroStage:has(.chefPortrait){width:100%!important;border-radius:8px!important;background:linear-gradient(#0d152467,#101023bb),url(art/chapters/5.webp) center/cover!important}
  #heroPanel .heroRoleCard:has(.chefPortrait){display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important}
  #heroPanel .heroRoleCard .chefPortrait{width:min(94cqw,calc(100cqh - 25px))!important}
 }

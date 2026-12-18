@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=sync93'
+import {rooms} from './rooms.js?v=raid119'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -78,10 +78,10 @@ main .row:has(>button[data-op=queue]),main .row:has(>button[data-op=play]){backg
 :host{background:linear-gradient(#0c1421ac,#190d20ef),url(art/chapters/11.webp) center/cover}
 header{background:linear-gradient(#326e63,#102b32);color:#ffedc2}
 button[data-op]:not([data-op=close]){
- border:0 solid transparent!important;border-image:url(art/ui2/btn_green.webp) 105 112 fill/44% 1.4em!important;
+ border:0 solid transparent!important;border-image:url(art/press/3.webp) 78 138 fill/42% 1.3em!important;
  padding:5px 12px;min-height:clamp(36px,9dvh,58px);line-height:1.2;word-break:keep-all}
 button[data-op]:is([data-op=find],[data-op=rank],[data-op=join],[data-op=accept],[data-op=tab]:disabled){
- border-image-source:url(art/ui2/btn_gold.webp)!important;color:#371b1a!important;text-shadow:0 1px #fff1bd!important}
+ border-image-source:url(art/press/2.webp)!important;color:#371b1a!important;text-shadow:0 1px #fff1bd!important}
 button[data-op=close]{width:38px;min-height:38px;display:grid;place-items:center}
 button[data-op]:active{filter:brightness(1.14)}
 main:has([data-op=find]){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(min-content,1fr) auto auto;gap:clamp(4px,1.6dvh,14px);padding:2dvh 2%;background:none;align-content:center}
@@ -103,6 +103,19 @@ main button[data-op=find] img{width:1.5em;height:1.5em}
  main:has([data-op=find])>article{padding:3px}
  main:has([data-op=find])>article:nth-of-type(2) button{min-height:32px;padding:2px}
 }
+
+.raid{height:clamp(110px,41dvh,330px);display:grid;grid-template-columns:42% 1fr;gap:2%;margin:0 0 5px;border:1px solid #cc985e;overflow:hidden;border-radius:12px;background:#17182c}
+.raidArt{position:relative;min-height:0;background-size:cover;background-position:center}
+.raidArt img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 4px 4px #1d1223)}
+.raidArt strong{position:absolute;right:6%;top:8%;color:#ffde69;text-shadow:0 2px 4px #21080f;font-size:1.6em}
+.raidInfo{display:grid;align-content:center;justify-items:center;gap:1.5dvh}
+.raidInfo b{font-size:1.25em;color:#ffe5a8}
+.raidInfo em{font-style:normal;color:#90f6ce}
+.raidInfo progress{width:86%;height:4dvh;accent-color:#ef5753}
+main .row:has([data-op=hit]){padding:0;background:none;border:0}
+main button[data-op=hit]{height:clamp(38px,12dvh,80px);border-image:url(art/press/3.webp) 78 138 fill/42% 1.4em!important;color:#fff5d8!important;background:none!important}
+main button[data-op=hit].weak{border-image-source:url(art/press/2.webp)!important;color:#411b0d!important;text-shadow:none!important}
+main button[data-op=hit]:disabled{opacity:.73}
 
 `
 const modes={rank:'랭킹 아레나',fair:'균등 아레나',coop:'협동 방어',war:'길드전',boss:'월드 보스',duel:'친선전'}

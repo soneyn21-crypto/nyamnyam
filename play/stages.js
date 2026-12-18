@@ -121,6 +121,8 @@ function stageStrength(s){
 // The introductory orchard encounter still teaches the original boss sequence.
 function bossStage(s){
  if(s.floor)return s.floor%10===0;
+ const stage=typeof player!=='undefined'&&s===player?globalThis.nyamSysBattle?.active:null;
+ if(stage)return stage.floor?stage.floor%10===0:!!stage.boss;
  return !turnBattle(s)||s.levelNo%10===0||s.stageNo===1&&s.levelNo===1;
 }
 function finalPack(s){
@@ -144,7 +146,7 @@ function specialWave(s,round){
  scatterPack(s,start);
  s.stageNotice=rush?'돌격병 물량 공세':'정예 방패병 증원';s.stageNoticeUntil=s.time+3;
 }
-function bossName(s){return expandedBoss(s)?(globalThis.chronicle?.record(s)?.[0]||bossProfiles[s.stageNo].name):'보스'}
+function bossName(s){return expandedBoss(s)?((s.levelNo===30&&!s.floor&&!globalThis.nyamSysBattle?.active?.floor&&globalThis.chronicle?.record(s)?.[0])||bossProfiles[s.stageNo].name):'보스'}
 function bossCounter(kind){return ({rush:'속사·광역',swarm:'광역·연쇄',armor:'방어 무시',shell:'방어 무시',dash:'감속',mend:'방어 무시',purge:'빠른 재적용',jam:'화력 분산',guard:'방어 무시'})[kind]||''}
 function bossJamFactor(s,u){if(s.time<s.hushUntil)return 1.25;return expandedBoss(s)&&u&&s.time<(u.jamUntil||0)?1.25:1}
 const stageAdvice=['','속사로 돌격병 저지','분열 무리 · 광역 추천','방패 무리 · 방어 무시 추천','돌격 무리 · 감속 추천','분열과 속도 · 광역 추천','방패 증원 · 방어 무시 추천','회복 전 보스 집중','가속 대비 감속 추천','갑옷 대비 방어 무시 추천','증원과 갑옷 · 복합 편성'];
@@ -190,7 +192,7 @@ function stageTick(s){
  if(!stageActive(s)&&!expandedBoss(s))return;
  const boss=s.enemies.find(e=>e.type==='boss'&&e.hp>0);
  if(!boss)return;
- if(globalThis.chronicle&&expandedBoss(s)&&s===player&&!s.floor){
+ if(globalThis.chronicle&&expandedBoss(s)&&s===player&&!s.floor&&!globalThis.nyamSysBattle?.active?.floor&&s.levelNo===30){
   const r=globalThis.chronicle.record(s);
   if(boss.wardEnd&&s.time>=boss.wardEnd){delete boss.storyWard;delete boss.wardEnd}
   // One signature on entry, one response at the chapter's health threshold.

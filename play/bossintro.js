@@ -5,12 +5,16 @@
  function show(n){
   window.combatAudio?.play('boss',7);
   const art=window.stdAssets?.boss?.[String(368+n)];if(!art)return;
-  const title=n+'장 보스 출현 · '+NAMES[n-1];
+  const owner=player,chapter=mode==='solo'&&!owner.floor?window.chronicle:null;
+  const final=owner.levelNo===30&&!owner.floor&&!window.nyamSysBattle?.active?.floor;
+  const r=final?chapter?.record(owner):null;
+  const title=owner.floor?'탑 보스':(chapter?.world(owner)||n)+'월드 '+(final?'보스':'중간 보스');
+  const line=r?r[0]+' · '+r[2]:NAMES[n-1];
   if(modal)return;
   dialog(title,'<div class="bossAnchor"></div>',[]);
-  const owner=player,anchor=document.querySelector('#dialog .bossAnchor');
-  const r=mode==='solo'&&!owner.floor?window.chronicle?.record(owner):null
-  showCinema({frames:[[title,r?r[0]+' · '+r[2]:title]],anchor,delay:()=>2000,done:()=>{if(player===owner)close()},draw(root){
+  const anchor=document.querySelector('#dialog .bossAnchor');
+
+  showCinema({score:"boss",frames:[[title,line]],anchor,delay:()=>2000,done:()=>{if(player===owner)close()},draw(root){
    const img=document.createElement('img');img.alt='';img.src=art;root.append(img);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
     img.animate([{opacity:0,transform:'translateX(8%)'},{opacity:1,transform:'none'}],{duration:350});

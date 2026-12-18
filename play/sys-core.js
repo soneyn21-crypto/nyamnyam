@@ -24,7 +24,7 @@
    tut:{step:legacy?'done':'battle',packOpened:legacy?false:false,hints:{},stuckShown:{}},
    cards:{},shards:0,frags:{},tickets:legacy?30:10,eventTickets:0,
    gacha:{pulls:0,since7:0,since6:0,log:[]},
-   form:{slots:Array(10).fill(null),hero:null},
+   decks:[null,null,null],form:{slots:Array(10).fill(null),hero:null},
    camp:{prog:[0,0,0],stars:{},sel:null,lose:{},chest:{},first:{}},
    mis:{day:'',week:0,d:{},w:{},cd:[],cw:[]},
    pass:{season:1,xp:0,premium:false,free:[],paid:[]},
@@ -121,6 +121,18 @@
   next[i]=id||null;
   if(formCost(next)>D.costCap)return {ok:false,why:'코스트 초과'};
   S.form.slots=next;save();track('form',1);return {ok:true};
+ }
+ function useDeck(i,write=false){
+  if(!Number.isInteger(i)||i<0||i>=3)return false;
+  const src=write?S.form:S.decks[i];
+  if(!src||!Array.isArray(src.slots)||src.slots.length!==10||!src.slots.some(Boolean)||
+     src.slots.some((id,j)=>id&&(!owned(id)||!slotFits(j,id)||src.slots.indexOf(id)!==j))||
+     formCost(src.slots)>D.costCap||(src.hero&&!heroes().some(h=>h.id===src.hero)))return false;
+  const copy={hero:src.hero,slots:src.slots.slice()},before=write?S.decks[i]:S.form;
+  if(write)S.decks[i]=copy;else S.form=copy;
+  if(save())return true;
+  if(write)S.decks[i]=before;else S.form=before;
+  return false;
  }
  function setHero(id){if(!heroes().some(h=>h.id===id))return false;S.form.hero=id;save();return true}
  // 스테이지 기믹 → 대응 스킬(덱 추천)
@@ -396,7 +408,7 @@
  root.nyamSys={KEY,D,byId,get state(){return S},save,reload(){S=load();return S},reset(){S=fresh();seedStart(S);save();return S},
   setRandom(f){rnd=f},dayKey,weekNo,
   units:D.units,pool,livePool,artOk,owned,copies,unitBonus,codex,heroes,heroFactor,
-  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,recommend,gimmicks,counterPlan,strategyTip,COUNTER,
+  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,useDeck,recommend,gimmicks,counterPlan,strategyTip,COUNTER,
   coverage,coverCells,PATH,inRange,
   rates,gachaLevel,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,

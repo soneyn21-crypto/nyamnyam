@@ -11,6 +11,12 @@
  const $=id=>document.getElementById(id);
  function want(){
   try{
+   const scene=document.querySelector('.filmScreen[open]')||document.querySelector('#supperBook[open]');
+   if(scene?.dataset.score)return scene.dataset.score==='boss'?'boss':'story-'+scene.dataset.score;
+   if($('cinemaTheater')?.open||document.querySelector('.nyBook[open]'))return 'story-hearth';
+   if(document.querySelector('.passBook[open],#sysHub[open][data-section=missions]'))return 'daily';
+   if(document.querySelector('#sysHub[open][data-section=shop]'))return 'shop';
+   if(document.querySelector('#sysHub[open][data-section=gacha]'))return 'summon';
    if(document.querySelector('dialog.gfx[open]'))return 'summon';
    if($('feastSheet')?.open)return 'feast';
    if(document.querySelector('dialog.stdDaily[open]'))return 'daily';
@@ -21,7 +27,7 @@
    if(modal&&$('dialog')?.classList.contains('jokerchoice'))return player.stageNo%2===0?'spooky':'joker';
    const alive=(player.enemies||[]).filter(e=>e.hp>0);
    if(alive.some(e=>e.type==='boss'))return player.stageNo===10?'finale':'boss';
-   if(!player.bossSpawn&&player.time>=134)return 'omen';
+   if(!player.bossSpawn&&player.time>=134&&bossStage(player))return 'omen';
    if(alive.length>=defeatLimit()*.6)return 'danger';
    if(mode==='solo'&&!player.cooks&&!player.time)return 'map'+(player.stageNo||1);
    if(mode==='solo'&&player.time>=28)return 'march'+(player.stageNo||1);

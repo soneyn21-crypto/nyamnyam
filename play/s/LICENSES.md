@@ -68,3 +68,6 @@ kitchen_1 Happy Cooking · kitchen_2 Baking Time · kitchen_3 Wiggle, Wobble, Wo
 battle_1 Cartoon Battle · battle_2 Mischief Mayhem(AI) · battle_3 Cherry Bomb
 boss_1 Boss Battle Music · boss_2 Japanese Gaming Boss Battle Music(AI) · boss_3 Dark Fight Music Boss
 gacha_1 cave · gacha_2 Fantasy Adventure Trailer · win_1 Victory Short(AI) · lose_1 KL Peach Game Over II
+
+## 장면별 창작곡
+story-hearth.mp3(세 번째 그릇), story-wax.mp3(검은 밀랍), story-embers.mp3(식은 화덕)는 이 게임을 위해 음표를 작성하고 사인파와 잔향을 직접 합성한 곡이다. 외부 음원이나 녹음 샘플을 사용하지 않았다.

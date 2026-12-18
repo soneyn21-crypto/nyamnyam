@@ -122,6 +122,16 @@
    +'<p>기믹 · '+esc(info.gimmicks.join(' · '))+(info.d?' · 적 속도 +'+Math.round((info.speed-1)*100)+'%':'')+(info.phases>1?' · 보스 '+info.phases+'페이즈':'')+'</p>'
    +'<ol class="sysGoals">'+S.starGoals(info).map(g=>'<li>'+esc(g.text)+'</li>').join('')+'</ol>'
    +'<p class="sysReward">첫 클리어 · 골드 '+fmt(info.reward.gold)+(info.reward.tickets?' · 뽑기권 '+info.reward.tickets:'')+(info.reward.frags?' · 4총사 조각 '+info.reward.frags:'')+(info.reward.srUp?' · SR 확률 업':'')+'</p>';
+  if(info.l===10){
+   const r=window.chronicle?.at(info.w);
+   if(r){
+    const skills=['공속 감소','공격 감소','갑옷 강화','잠시 무적'];
+    const preview=h('div','worldBossPreview');
+    const portrait=new Image();portrait.src='art/boss-'+(368+info.map.world)+'.webp';portrait.alt='';
+    preview.append(portrait,h('b','',esc(r[0])),h('span','',skills[r[5]]+' → '+r[7]+'% '+skills[r[6]]));
+    box.querySelector('h3').after(preview);
+   }
+  }
   const row=h('div','sysRow');
   const back=h('button','sysBtn','뒤로');back.type='button';back.onclick=()=>open('camp');
   const rec=h('button','sysBtn','덱 추천');rec.type='button';rec.dataset.sys='recommend';
@@ -163,6 +173,23 @@
   const rec=h('button','sysBtn primary','덱 추천');rec.type='button';rec.dataset.sys='recommend';
   rec.onclick=()=>{const r=S.recommend();toast('기믹 대응 · '+r.gimmicks.join('·'));open('form')};
   top.append(rec);body.append(top);
+  const decks=h('div','deckLibrary');
+  const deckStatus=text=>{body.querySelector('.deckStatus').textContent=text};
+  for(let i=0;i<3;i++){
+   const snap=st.decks[i],group=h('div','deckSlot');
+   const load=h('button','deckLoad','덱 '+(i+1)+' · '+(snap?S.formatPower(S.power(snap.slots,snap.hero)):'비어 있음'));
+   load.disabled=!snap;load.type='button';
+   load.onclick=()=>{if(!S.useDeck(i))return toast('덱 구성을 확인해 주세요');open('form');deckStatus('덱 '+(i+1)+' 적용 · 편성한 요리몬 공격력 +5%')};
+   const save=h('button','deckSave','저장');save.type='button';
+   save.onclick=async()=>{
+    if(snap&&!await window.batchConfirm('덱 '+(i+1)+' 교체','현재 편성으로 덮어쓸까요?',['영웅과 요리몬 편성을 함께 저장해요'],'','저장'))return;
+    if(!S.useDeck(i,true))return toast('편성과 저장 공간을 확인해 주세요');
+    open('form');deckStatus('덱 '+(i+1)+' 저장 완료 · 번호를 눌러 불러오기');
+   };
+   group.append(load,save);decks.append(group);
+  }
+  body.append(decks,h('p','sysHint deckStatus','덱 번호로 불러오기 · 편성한 요리몬 공격력 +5%'));
+
   const current=S.power(),gain=current-previousPower;
   previousPower=current;
   if(gain>0){
@@ -379,6 +406,15 @@
   const st=S.state,lv=S.passLevel();
   const top=h('div','sysPassTop','<b>시즌 '+st.pass.season+' 패스 · '+lv+'/'+S.PASS_LV+'</b><i class="sysBar"><i style="width:'+Math.round((st.pass.xp%S.PASS_XP)/S.PASS_XP*100)+'%"></i></i>');
   if(!st.pass.premium&&window.NYAM_RELEASE!==true){const b=h('button','sysBtn primary','유료 줄 열기');b.type='button';b.onclick=()=>fakePay('시즌 패스','₩9,900',()=>{S.fakeBuy('pass');toast('유료 줄이 열렸어요');open('pass')});top.append(b)}
+  const pending=S.passRows().filter(r=>r.open).flatMap(r=>[...(!r.gotFree?[[r.lv,'free']]:[]),...(st.pass.premium&&!r.gotPaid?[[r.lv,'paid']]:[])]);
+  const all=h('button','sysBtn primary',pending.length?'모두 받기 ('+pending.length+')':'받을 보상 없음');
+  all.disabled=!pending.length;
+  all.onclick=()=>{
+   all.disabled=true;
+   const n=pending.filter(([lv,line])=>S.claimPass(lv,line)).length;
+   toast('보상 '+n+'개 수령');open('pass');
+  };
+  top.append(all);
   body.append(top);
   const g=h('div','sysPass');g.append(h('div','sysPassRow sysPassHead','<b>단계</b><span>무료</span><span>유료</span>'));
   for(const r of S.passRows()){
@@ -456,6 +492,13 @@
   const sel=S.selected();window.nyamSysBattle?.start(S.stageInfo(sel.w,sel.l,sel.d));
  },true);
  function paintBanner(){
+  const start=document.querySelector('#playMenu #deploy');
+  if(start&&!document.getElementById('quickDeck')){
+   const quick=h('button','quickDeck','<img src="art/kitchen/formation.webp" alt=""><b>덱 편성</b>');
+   quick.id='quickDeck';quick.type='button';
+   quick.onclick=()=>{if(!S.unlocked('form'))return toast(S.lockText('form'),true);open('form')};
+   start.after(quick);
+  }
   if(!sysMain())return;
   const b=document.querySelector('#playMenu .lobStage');if(!b)return;
   const sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d),no=b.querySelector('.lobStageNo'),nm=b.querySelector('.lobStageName');
