@@ -1,0 +1,106 @@
+/* Shared button language across the landscape and portrait shells. */
+@layer identity53 {
+ :root{--ink53:#412017;--cream53:#fff1c7;--gold53:#e1ad60;--jade53:#11483f}
+ :is(#deploy,#resumeGame,#soloStart,#guest,#chefAccount,#adIdleTake,#adIdleDouble,#turnStart,#stageOrder,#titleOrder,
+ #watchTrailer,#expandGame,#installGame,#startSheet .stdSeg button,#sysHub .sysHead :is(.p16Story,.sysTutAgain),
+ .passBook :is(.passAll,.passUnlock),.msAll,.attClaim,.batchOK,.heroDeploy,.heroChoose,
+ #heroPanel .heroDetails>button,#supperBook #openLibrary,#dialog .actions button[data-glyph]:not([data-with-art],[data-glyph=exit])):not([hidden]){
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  column-gap:clamp(4px,.43em,13px)!important;padding-inline:clamp(4px,.6em,15px)!important;
+  text-align:center!important;line-height:1.16!important;box-sizing:border-box!important;
+  &::before{
+   position:static!important;inset:auto!important;translate:none!important;transform:none!important;flex:none!important;
+   width:var(--symbol-size,1.36em)!important;height:var(--symbol-size,1.36em)!important;
+   margin:0!important;padding:0!important;background-position:center!important;background-repeat:no-repeat!important;background-size:contain!important
+  }
+ }
+ :is(#guest,#chefAccount)::after{content:none!important}
+ #deploy,#soloStart,#turnStart,#resumeGame{--symbol-size:1.55em}
+ :is(#guest,#deploy,#soloStart,#turnStart,#resumeGame)::before{
+  content:""!important;display:block!important;background-image:url(art/kitchen/battle.webp)!important
+ }
+ #turnStart:disabled::before{display:none!important}
+ #watchTrailer:before{background-image:url(art/kitchen/trailer.webp)!important}
+ #backWelcome:before{background-image:url(art/kitchen/home.webp)!important}
+ #homeRanks:before{background-image:url(art/kitchen/cards.webp)!important}
+ #sysHubOpen:before{background-image:url(art/kitchen/map.webp)!important}
+ #startSheet #worldOpen{gap:clamp(8px,2.5dvh,18px)!important;padding-right:9%!important;color:var(--ink53)!important}
+ #startSheet #worldOpen::after{color:#88501b!important}
+ #startSheet .stdSeg button{--symbol-size:1.56em;white-space:nowrap!important;gap:.42em!important}
+ #startSheet .stdSeg [data-v=kill]::before{background-image:url(art/kitchen/bounty.webp)!important}
+ #startSheet .stdSeg [data-v=fixed]::before{background-image:url(art/kitchen/chest.webp)!important}
+ #startSheet .stdSeg [aria-checked=true]{background:linear-gradient(#23826d,#114d46)!important;color:white!important;box-shadow:inset 0 0 0 1px #f3cb84,inset 0 -3px #08282166!important}
+ #startSheet .stdInfo{background:transparent!important;color:transparent!important;text-shadow:none!important;box-shadow:none!important}
+ #startSheet .stdInfo:before{content:none!important}
+ #startSheet .stdInfo:after{
+  display:grid!important;place-items:center!important;content:"?"!important;position:absolute!important;
+  inset:10%!important;width:80%!important;height:80%!important;color:#fff6cb!important;border-radius:50%!important;
+  background:linear-gradient(#2b8070,#153637)!important;box-sizing:border-box!important;border:1px solid #cd9139!important;
+  font:bold clamp(13px,3.4dvh,21px)/1 system-ui!important;box-shadow:0 1px 2px #46180080!important
+ }
+ #startSheet #f2Kit{column-gap:clamp(6px,1.6dvh,16px)!important}
+ #startSheet #f2Kit button{
+  display:grid!important;grid-template-columns:22% minmax(0,1fr)!important;align-items:center!important;
+  justify-content:start!important;gap:4%!important;padding:2px 5%!important;
+  background:linear-gradient(165deg,#41303a,#271928)!important;border:1px solid #bf8a4c!important;border-radius:9px!important;
+  box-shadow:inset 0 1px #fff1c734,0 2px 0 #431f16!important
+ }
+ #startSheet #f2Kit button span{display:flex!important;flex-direction:column!important;align-items:start!important;text-align:left!important;gap:.1em!important}
+ #startSheet #f2Kit button small{color:#f9cc85!important;font-size:clamp(10px,2.55dvh,17px)!important;line-height:1.13!important}
+ #startSheet #f2Kit button b{color:#fff5d9!important;font-size:clamp(12px,3.2dvh,20px)!important;line-height:1.1!important}
+ #f2ToolSlot img,#f2SecretBook:before{justify-self:center!important;margin:0!important;position:static!important;translate:none!important;transform:none!important;width:min(8dvh,100%)!important;height:min(8dvh,46px)!important;object-fit:contain!important}
+ #f2SecretBook:before{background:url(art/kitchen/book.webp) center/contain no-repeat!important}
+ #f2BossOrder{font-size:clamp(11px,2.8dvh,18px)!important;line-height:1.25!important}
+ #homeScreen #playMenu .lobNav{background:linear-gradient(#28192bd9,#1d1726fa)!important;border-top:1px solid #efbb7199!important}
+ #playMenu .lobNav button:not(:first-child){border-left:1px solid #ffd89226!important}
+ #playMenu .lobNav button:before,#playMenu .lobTile:before{height:59%!important;top:5%!important;background-position:center!important;filter:drop-shadow(0 2px 1px #241127a0)!important}
+ #playMenu .lobTileName,#playMenu .lobNav button{color:#fff4d4!important;text-shadow:0 1px 2px #18091c,0 1px 3px #18091c!important}
+ button:focus-visible{outline:2px solid #ffd163!important;outline-offset:-3px!important}
+ @media(max-width:720px){
+ #startSheet .stdSeg button{font-size:11px!important;padding-inline:2px!important;--symbol-size:1.35em}
+ #guest,#chefAccount{--symbol-size:1.12em;font-size:clamp(11px,1.87vw,13px)!important}
+ }
+}
+@layer identity53 {
+ .rates53[open]{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;box-sizing:border-box!important;width:min(94vw,560px)!important;max-width:94vw!important;max-height:94dvh!important;overflow:hidden!important;padding:10px 18px 16px!important}
+ .rates53>h3{margin:0!important;line-height:44px!important;color:var(--jade53)!important;text-align:center!important;outline:0}
+ .ratesBody53{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;align-items:start;overflow:auto;overscroll-behavior:contain}
+ .ratesBody53 table{margin:0!important;font-variant-numeric:tabular-nums}
+ .ratesBody53 th{background:var(--jade53);color:var(--cream53)}
+ .ratesBody53 tr:nth-child(odd) td{background:#dca44314}
+ .ratesBody53 :is(td,th):last-child{text-align:right}
+ .ratesBody53 p{grid-column:1/-1;margin:0!important;font-size:13px!important;line-height:1.4!important;text-align:center;background:#ddba7640;padding:6px;border-radius:8px}
+ #store #shopDetail[open],#shopDetail[open]:has(.goodsBody53){overflow:hidden!important}
+ #shopDetail .goodsBody53{flex:1 1 auto!important;width:100%!important;min-height:0;overflow:auto;overscroll-behavior:contain}
+ #shopDetail .goodsBody53>*{margin:4px auto!important}
+ #shopDetail .stdDetailActions{width:100%!important;gap:6px!important}
+ #shopDetail .stdDetailActions button{min-width:0!important;white-space:normal!important;line-height:1.15!important}
+ #startSheet .stdTip:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px!important;padding:5px!important;text-align:center!important;font-size:clamp(11px,3dvh,15px)!important;line-height:1.28!important;margin:0!important}
+ #startSheet .stdTip b{font-size:1.04em!important;margin:0!important}
+ #startSheet .stdTip span+span{border-left:1px solid #caae79}
+ @media(max-height:380px){
+  #shopDetail.stdNice .sdArt{height:48px!important}
+  #shopDetail .goodsBody53>*{margin:1px auto!important}
+  .ratesBody53 :is(td,th){padding-block:1px!important;line-height:1.13!important}
+ }
+}
+@layer identity53 {
+ #heroPanel[data-view=chara] .gearOwner{gap:3px!important}
+ #dialog:has(.unitProfile)[role=dialog]{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #dialog:has(.unitProfile) #battleDialogTitle{flex:none!important;position:static!important}
+ #dialog:has(.unitProfile)>.dialogBody{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;overscroll-behavior:contain}
+ #dialog .unitProfile{align-items:start!important}
+ #dialog .unitIngredients{flex-wrap:wrap}
+ #dialog .unitLock{top:10px!important;left:12px!important;translate:none!important;transform:none!important;font-size:0!important;background:#fff3da url(art/kitchen/lock.webp) center/65% no-repeat!important;filter:none!important}
+ #dialog .unitLock[aria-pressed=false]{background-color:#eee4d4!important;filter:grayscale(1)!important}
+ #dialog .unitLock[aria-pressed=false]::after{content:""!important;display:block!important;position:absolute!important;inset:46% 10% auto!important;height:3px;background:#6c3025;box-shadow:0 0 0 1px white;transform:rotate(-45deg)!important}
+ @media(orientation:landscape){
+  #dialog .unitVisual{position:sticky;top:0}
+  #dialog .inspectActor.cardFace{height:clamp(90px,40dvh,218px)!important}
+ }
+}
+@layer identity53 {
+ #shopDetail .goodsPart:has(>.itemEdge),#store .srDetail .goodsPart:has(>.itemEdge){display:inline-flex!important;align-items:center!important;gap:5px!important;flex-wrap:wrap;justify-content:center}
+ :is(#shopDetail,#store .srDetail) .goodsPart>.itemEdge{position:static!important;order:-1!important;border:0!important;flex:none;height:auto!important;width:auto!important}
+ :is(#shopDetail,#store .srDetail) .goodsPart>.itemEdge .useBadge{position:static!important}
+}

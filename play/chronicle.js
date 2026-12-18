@@ -49,7 +49,7 @@ window.chronicle=(()=>{
  }
  sync()
  const world=s=>window.nyamSysBattle?.active?.w||s.stageNo
- const portrait=w=>'art/worldboss/'+w+'.webp'
+ const portrait=w=>'art/v53/boss'+w+'.webp'
  const art=s=>s?.levelNo===30&&!s.floor&&!window.nyamSysBattle?.active?.floor&&rows[world(s)-1]?portrait(world(s)):null
  const record=s=>rows[world(s)-1]
  function speech(s,text,image){

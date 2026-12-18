@@ -22,9 +22,9 @@
  }
  function artHTML(id,rar){
   if(S.eventPortrait(id))return eventImage(id);
-  const u=S.byId[id];if(!u||!u.art||!S.artOk(id))return '';
-  const form=rar==='SSR'||rar==='UR'?3:rar==='SR'?2:1;
-  try{const r=window.cardPresentation?.recipeById?.(u.art)||{id:u.art};return typeof summonedArt==='function'?summonedArt(r,form):''}catch{return ''}
+  const u=S.byId[id];if(!u)return '';
+  return art53.draw(id,u.star)||art53.pending(id);
+
  }
  function card(id,rar='N',opt={}){
   const u=S.byId[id];const art=artHTML(id,rar);
@@ -213,6 +213,9 @@
    body.append(h('p','sysHint',(c.bonus?c.label+' · 전투력 +'+c.bonus+'%':'조합 보너스')+' · '+(c.secret?'보스 피해 +8%':'다음 조건 · '+c.hint)));
   }
   body.append(h('p','sysHint',heroOk?'영웅과 같은 속성 1명당 편성 전투력 +1%':'영웅은 '+S.lockText('hero').replace(' 시 열림','')+' 뒤 바꿀 수 있어요'),heroes);
+  const linked=series53.linkDeck(st.form.slots)
+  const relationships=[...linked].filter(([key,id])=>!S.byId[id]?.art).map(([key,id])=>S.byId[id].name+' ← '+dish(key).name)
+  if(relationships.length)body.append(h('p','sysHint linkedDeck','연계 요리를 만들면 편성한 요리몬이 출전해요<br>'+esc(relationships.join(' · '))))
   // 10칸
   const grid=h('div','sysSlots');const names={low:'하급 ★1~3',mid:'중급 ★4~5',high:'상급 ★6~7',top:'최상위 ★8'};
   let row=null,last='';
@@ -242,7 +245,7 @@
   const st=S.state;
   const names={low:'하급 ★1~3',mid:'중급 ★4~5',high:'상급 ★6~7',top:'최상위 ★8'};
   // 고른 칸에 넣을 수 있는 카드
-  const so=S.slotOf(pickSlot),cands=Object.keys(st.cards).filter(id=>S.slotFits(pickSlot,id)&&(S.artOk(id)||S.byId[id].kind==='four')).sort((a,b)=>S.unitPower(b)-S.unitPower(a));
+  const so=S.slotOf(pickSlot),cands=D.units.map(u=>u.id).filter(id=>S.owned(id)&&S.slotFits(pickSlot,id)&&(art53.available(id)||S.artOk(id)||S.byId[id].kind==='four')).sort((a,b)=>S.unitPower(b)-S.unitPower(a));
   const source=so.id==='top'?'event':'gacha';
   const hint=h('p','sysHint',cands.length?'카드를 눌러 편성 · 선택한 카드를 다시 누르면 해제':source==='event'?'★8 요리몬은 주간 이벤트 픽업에서 획득할 수 있어요':'이 등급의 카드를 뽑기에서 획득해 주세요');
   sheet.append(hint);
@@ -294,7 +297,7 @@
   const info=h('button','sysInfo','ⓘ');info.type='button';info.setAttribute('aria-label','확률 보기');info.dataset.sys='odds';
   info.onclick=()=>oddsSheet();top.append(info);body.append(top);
   // 12-16 뽑기 화면 채우기: 나올 수 있는 최고 등급 카드 진열 + 희귀도 확률 띠 + 천장 진행 막대
-  {const show=h('div','sysShow');const tops=D.units.filter(u=>S.artOk(u.id)).sort((a,b)=>b.star-a.star).slice(0,3);
+  {const show=h('div','sysShow');const tops=D.units.filter(u=>art53.available(u.id)).sort((a,b)=>b.star-a.star).slice(0,3);
    const fan=h('div','sysShowFan');[tops[1],tops[0],tops[2]].filter(Boolean).forEach((u,i)=>{const c=card(u.id,i===1?'UR':'SSR');if(c){c.style.setProperty('--i',i-1);fan.append(c)}});
    show.append(h('b','sysShowTitle','최고 ★'+(tops[0]?.star||7)+' 요리몬까지'),fan);
    const bar=h('div','sysRarBar');for(const [k,v] of Object.entries(r.rarity)){const x=h('span','');x.dataset.rar=k;x.innerHTML='<b>'+k+'</b><small>'+(+v).toFixed(1)+'%</small>';bar.append(x)}
@@ -314,10 +317,10 @@
   if(log.length){const l=h('div','sysLog');l.append(h('small','','최근 좋은 카드'));for(const x of log){const c=card(x.id,x.rar);if(c)l.append(c)}body.append(l)}
  }
  function oddsSheet(){
-  const r=S.rates();const d=h('dialog','sysOdds');
-  d.innerHTML='<h3>확률 공개</h3><table><tr><th>별</th><th>확률</th></tr>'+Object.entries(r.star).map(([s,p])=>'<tr><td>★'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
+  const r=S.rates();const d=h('dialog','sysOdds rates53');d.setAttribute('aria-label','요리몬 뽑기 확률');
+  d.innerHTML='<h3 tabindex="-1" autofocus>뽑기 확률</h3><div class="ratesBody53"><table><tr><th>별</th><th>확률</th></tr>'+Object.entries(r.star).map(([s,p])=>'<tr><td>★'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
    +'<table><tr><th>희귀도</th><th>확률</th></tr>'+Object.entries(r.rarity).map(([s,p])=>'<tr><td>'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
-   +'<p>★6 '+D.gacha.pity6+'회마다 보장 · ★7 '+D.gacha.pity7+'회 보장('+D.gacha.soft7+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p><button type="button" class="sysBtn">닫기</button>';
+   +'<p>★6 '+D.gacha.pity6+'회마다 보장 · ★7 '+D.gacha.pity7+'회 보장('+D.gacha.soft7+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p></div><button type="button" class="sysBtn" data-glyph="exit" aria-label="닫기">닫기</button>';
   d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
  }
  // 전체 화면 격자 → 상위 카드 확대 연출(건너뛰기 가능)
@@ -357,7 +360,15 @@
   const cx=S.codex();
   const book=h('button','nyOpen','보스 기록');book.type='button';book.onclick=()=>window.chronicle.book();body.append(book);
   body.append(h('div','sysCodexTop','<b>도감 보너스 +'+(cx.total*100).toFixed(1)+'%</b><small>카드 '+cx.distinct+'장 · 완성 '+cx.fulls+'종 · 장당 +0.1% (최대 10%) · 완성 1종당 +0.5%</small>'));
-  body.append(h('h4','sysStarHead','★8 · 이벤트 4총사'));
+  const gallery=h('div','sysCodex v53Book');
+  const units=D.units.filter(x=>S.artOk(x.id)).sort((a,b)=>a.no-b.no);
+  for(const u of units){
+   const ready=art53.available(u.id),button=h('button','sysCodexCell');
+   button.type='button';
+   button.append(card(u.id,bestRar(u.id)),h('small','',art53.tag(u.id)+' · '+(ready?(S.owned(u.id)?'보유':'미보유'):'원화 대기')));
+   button.onclick=()=>unitSheet(u.id);gallery.append(button);
+  }
+  body.append(h('h4','sysStarHead','요리몬 · '+units.length+'종'),gallery,h('h4','sysStarHead','★8 · 이벤트 4총사'));
   const four=h('div','sysCodex fourBook');
   for(const u of D.units.filter(x=>S.eventPortrait(x.id))){
    const cell=h('button','fourCell');cell.type='button';
@@ -367,28 +378,15 @@
    four.append(cell);
   }
   body.append(four);
-  for(let star=1;star<=7;star++){
-   const units=S.pool(star).filter(u=>S.artOk(u.id));if(!units.length)continue;
-   body.append(h('h4','sysStarHead','★'.repeat(star)));
-   const g=h('div','sysCodex');
-   for(const u of units){
-    const o=S.owned(u.id),b=h('button','sysCodexCell');b.type='button';
-    if(o){const c=card(u.id,bestRar(u.id));if(c)b.append(c);const dots=h('span','sysDots');for(const r of D.rarities){const i=h('i','',r[0]);i.classList.toggle('on',!!o[r]);i.title=r;dots.append(i)}b.append(dots);b.onclick=()=>unitSheet(u.id)}
-    else{b.classList.add('unknown');b.append(h('img','sysBack')),b.lastChild.src='art/ui/card-back.webp',b.lastChild.alt='',b.lastChild.loading='lazy';b.classList.add('recipeLock');b.setAttribute('aria-label','미수집 · 뽑기 안내');
-     b.onclick=()=>{if(!S.unlocked('gacha'))return toast(S.lockText('gacha'),true);open('gacha')}}
-    g.append(b);
-   }
-   body.append(g);
-  }
  }
- function evolution(art){
+ function evolution(art,id){
   const wrap=h('section','evolution');
   const track=h('div','evoTrack');
   for(const [i,g] of [1,3,6].entries()){
    const view=h('div','evoStep');
    const label=window.nyamUnits?.byId[art]?.names?.[i];
    view.append(h('b','',(i+1)+'단계 · '+['★1~2','★3~5','★6~9'][i]),
-    h('div','evoView',summonedArt({id:art},g)),h('span','',esc(label||'')));
+    h('div','evoView',art53.draw(id,g,true)||summonedArt({id:art},g)),h('span','',esc(label||'')));
    track.append(view);
   }
   wrap.append(track,h('p','','소환 등급은 패와 레시피로 정해져요. 같은 별 두 기를 합성하면 ★가 하나 올라요.<br>★3에서 2단계, ★6에서 3단계로 진화해요. ★6부터 2×2칸을 차지해요.'),
@@ -418,7 +416,11 @@
    if(!S.owned(id))d.querySelectorAll('p')[1].textContent='미수집 · '+u.hero+' 주간 이벤트 픽업에서 획득';
   }
   d.querySelector('h3').after(row);
-  if(u.art) d.querySelector('h3').after(evolution(u.art));
+  if(art53.available(id)) d.querySelector('h3').after(evolution(u.art,id));
+  if(art53.available(id)&&!S.owned(id)){
+   row.remove();
+   d.querySelector('h3').append(' · 미보유');
+  }
   const close=d.querySelector('button');
   close.className='galleryClose';close.textContent='';close.setAttribute('aria-label','닫기');
   d.prepend(close);

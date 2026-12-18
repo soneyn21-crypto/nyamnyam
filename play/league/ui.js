@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=raid130'
+import {rooms} from './rooms.js?v=raid131'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -247,7 +247,7 @@ export function openLeague(name){
  const close=()=>{if(dock.onclick===expand)dock.onclick=originalClick;clearTimeout(timer);host.close();host.remove();restoreSpeed();dock.removeEventListener('click',reopen,true)}
  host.oncancel=e=>{e.preventDefault();if(!state?.game&&!state?.queue)close()}
  // Online summons use the saved order. The server alone determines the combat values.
- const order=S.state.form.slots.filter(id=>id&&(S.byId[id]?.art||S.eventPortrait(id)));
+ const order=S.state.form.slots.filter(id=>id&&(S.artOk(id)||S.eventPortrait(id)));
  const captain=S.heroes().find(h=>h.id===window.chefDeck?.current);
  function cardAt(atk){
   return order.length?S.byId[order[Math.max(0,atk-4)%order.length]]:null
@@ -257,7 +257,7 @@ export function openLeague(name){
   if(unit){
    const grade=u.atk<8?1:u.atk<13?3:6;
    const event=S.eventPortrait(unit.id)
-   const art=event?'<img src="'+event+'" alt="">':foodEvolutionArt(unit.art,grade,'illustration')||summonedArt({id:unit.art},grade);
+   const art=window.art53.draw(unit.id,grade)|| (event?'<img src="'+event+'" alt="">':foodEvolutionArt(unit.art,grade,'illustration')||summonedArt({id:unit.art},grade));
    if(art)return '<i class="squad" role="img" aria-label="'+unit.name+'">'+art+'</i>'
   }
   return '<i role="img" aria-label="요리몬" style="background-position:center '+(u.atk<8?0:u.atk<13?50:100)+'%"></i>'
@@ -265,7 +265,7 @@ export function openLeague(name){
  function fight(g){
   const {me,players}=state,a=g.players[me.id],t=g.tick-g.start
   const panel=([id,u])=>card('<b>'+ (id===me.id?'나 · ':'')+players[id].name+'</b>　♥ '+Math.max(0,u.hp)+'　방어 '+u.shield,bar(u.hp,100),
-   '<div class="lane" title="'+(u.deck||[]).map(k=>S.byId[k]?.name).join(' · ')+'">'+squad(id,u)+Array.from({length:Math.min(7,Math.ceil(u.foes/4))},(_,j)=>'<img style="right:'+j*9+'%" src="art/boss-369.webp" alt="">').join('')+'</div>',
+   '<div class="lane" title="'+(u.deck||[]).map(k=>S.byId[k]?.name).join(' · ')+'">'+squad(id,u)+Array.from({length:Math.min(7,Math.ceil(u.foes/4))},(_,j)=>'<img style="right:'+j*9+'%" src="art/v53/boss40.webp" alt="">').join('')+'</div>',
    '적 '+u.foes+' · 초당 공격 '+u.atk+(g.mode==='boss'?' · 피해 '+u.damage:''))
   return row('<b>'+modes[g.mode]+' · '+Math.min(12,1+Math.floor(t/5))+' / 12</b>','<span>'+(60-t)+'초</span>', '<span><img alt="골드" style="height:1.2em;width:1.2em" src="art/kitchen/gold.webp"> '+a.gold+'</span>',btn('leave','','포기'))+
     '<div class="grid">'+Object.entries(g.players).map(panel).join('')+(g.mode==='boss'?card('월드 보스 · '+fmt(state.hp),bar(state.hp,100000),'누적 피해 '+fmt(me.damage)):'')+'</div>'+
@@ -292,7 +292,7 @@ export function openLeague(name){
   if(tab===1)return row(...Object.entries(labels).map(([k,v])=>btn('sort',k,v,k===sort)))+
    list.filter(u=>sort!=='best'||u.best).sort((a,b)=>sort==='best'?a.best-b.best:b[sort]-a[sort]).slice(0,20).map((u,n)=>row((n+1)+'위',portrait(u),fmt(u[sort])+(sort==='best'?'초':''))).join('')+
    '<small>리그 기록 기준 · 친선전 제외 · 승리 시간은 짧을수록 유리</small>'
-  if(tab===2)return card('<img class="boss" src="art/boss-369.webp" alt="보스">','<b>시즌 공동 토벌 · '+fmt(hp)+' / 100,000</b>',bar(hp,100000),'내 기여 피해 '+fmt(p.damage),row(btn('queue','boss','하루 1회 도전',!hp||p.days.boss===Math.floor((now+32400)/86400)),btn('sort','damage','기여 순위')))
+  if(tab===2)return card('<img class="boss" src="art/v53/boss40.webp" alt="보스">','<b>시즌 공동 토벌 · '+fmt(hp)+' / 100,000</b>',bar(hp,100000),'내 기여 피해 '+fmt(p.damage),row(btn('queue','boss','하루 1회 도전',!hp||p.days.boss===Math.floor((now+32400)/86400)),btn('sort','damage','기여 순위')))
   if(tab===3)return (guild?card(row('<b>'+p.guild+' · '+guild.wins+'승</b>', '성장 '+guild.points,btn('exit','','탈퇴')),'<small>100점마다 시작 공격 +1 · 최대 +2</small>',row(btn('check','','출석 +5'),btn('donate','','기부 10'),battle('war'))):field('create','길드 창설'))+
    Object.entries(G).sort((a,b)=>b[1].wins-a[1].wins).map(([k,g])=>row(k,g.wins+'승 · '+g.points+'점',guild?'':btn('join',k,'가입'))).join('')
   if(tab===4)return field('add','친구 번호')+

@@ -48,11 +48,18 @@
  }
 
  // ── 유닛·카드 ───────────────────────────────────────────
- const artOk=id=>{const u=byId[id];if(!u||!u.art)return false;const nu=root.nyamUnits;if(nu&&typeof nu.available==='function'&&!nu.available(u.art))return false;return true};
+ // v5.3: archived IDs remain readable for old saves and bonuses.
+ const artOk=id=>root.series53?root.series53.byUnit.has(id):
+   !!byId[id]?.art&&(!root.nyamUnits||root.nyamUnits.available(byId[id].art));
  const pools={};
- function pool(star){return pools[star]||(pools[star]=D.units.filter(u=>u.star===star&&u.art&&u.kind!=='four'))}
+ function pool(star){return pools[star]||(pools[star]=D.units.filter(u=>u.star===star&&u.kind!=='four'&&artOk(u.id)))}
  const livePool=star=>pool(star).filter(u=>artOk(u.id));
- function owned(id){return S.cards[id]||null}
+ function owned(id){
+  if(S.cards[id])return S.cards[id]
+  const key=root.series53?.byUnit.get(id)
+  if(key&&typeof collectionLab!=='undefined'&&collectionLab.state.cards[key]>0)return {N:1}
+  return null
+ }
  function copies(o){if(!o)return 0;let n=0;for(const r of R)n+=(o[r]||0)*(r==='UR'?5:1);return n}
  function unitBonus(id){
   const o=owned(id);if(!o)return {passive:0,dupe:0,full:false,total:0};
@@ -149,7 +156,7 @@
  function gimmicks(w,d=0){const a=GIMMICKS[(w*7+3)%GIMMICKS.length],b=GIMMICKS[(w*5+1)%GIMMICKS.length];return d>=2&&a!==b?[a,b]:[a]}
  function recommend(w=selected().w,d=selected().d){
   const want=new Set(gimmicks(w,d).flatMap(g=>COUNTER[g]||[]));
-  const mine=Object.keys(S.cards).filter(id=>byId[id]&&artOkOrFour(id));
+  const mine=D.units.filter(u=>artOkOrFour(u.id)&&owned(u.id)).map(u=>u.id);
   const score=id=>unitPower(id)*(want.has(byId[id].skill)?1.25:1)*(byId[id].range==='global'&&want.has('global')?1.2:1);
   const slots=Array(10).fill(null);const used=new Set();
   // 높은 칸부터 채우되 코스트 상한 안에서

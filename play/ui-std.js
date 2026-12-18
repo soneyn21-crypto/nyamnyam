@@ -84,8 +84,8 @@
     info.type = 'button'; info.className = 'stdInfo'; info.textContent = 'i'; info.setAttribute('aria-label', '보상 방식 설명'); info.setAttribute('aria-expanded', 'false');
     const tip = document.createElement('div');
     tip.className = 'stdTip'; tip.hidden = true;
-    tip.innerHTML = '<b>처치 보상</b> 적을 잡으면 골드를 받아요.' +
-      '<b>단계 보상</b> 새 웨이브마다 3,500 골드를 받아요.';
+    tip.innerHTML = '<span><b>처치 보상</b> 적을 잡을 때마다 골드 획득</span>' +
+      '<span><b>단계 보상</b> 웨이브마다 3,500 골드 획득</span>';
     tip.onclick = () => { tip.hidden = true; info.setAttribute('aria-expanded','false'); };
     info.onclick = e => { e.preventDefault(); tip.hidden = !tip.hidden; info.setAttribute('aria-expanded', String(!tip.hidden)); };
     on($('startSheet'), 'close', () => { tip.hidden = true; info.setAttribute('aria-expanded', 'false'); });

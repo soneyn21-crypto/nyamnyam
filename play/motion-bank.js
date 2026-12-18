@@ -169,7 +169,49 @@ globalThis.motionBank=(()=>{
   if(o.sprite)o.sprite.style.visibility=o.visibility;
   owners.delete(o.i);
  }
+ // Keep the frame clock on simulation time, including pauses and speed changes.
+ const sheets53=new Map()
+ function sync53(s,pending){
+  for(const [i,o] of sheets53){
+   if(s.board[i]!==o.u||!o.sprite.isConnected){o.anim.cancel();sheets53.delete(i)}
+  }
+  for(let i=0;i<s.board.length;i++){
+   const u=s.board[i]
+   if(!u||!window.art53?.hasMotion(u.id))continue
+   const p=pending?.get(i)
+   const hit=p&&p.uid===u.uid&&p.grade===u.grade
+   const lead=Math.min(.26,(dish(u.id).profile?.interval??.7)*.38)
+   let o=sheets53.get(i)
+   if(!o&&!hit&&!(u.cd>0&&u.cd<lead))continue
+   const sprite=grids[i].querySelector('.food .y53')
+   if(!sprite)continue
+   const prep=!hit&&u.cd>0&&u.cd<lead&&!strategyFrozen(s,u)&&globalThis.stdBattleFx?.pickTarget?.(s,i,u)
+   if(o&&!hit&&!prep&&o.at==null){o.anim.cancel();sheets53.delete(i);continue}
+   // A target can die during anticipation. Face the actual victim on contact.
+   if((!o&&prep)||hit){
+    const [x,y]=unitCenter(i)
+    const [tx,ty]=hit?art53.paintPoint(p.paintTarget,p.x,p.y):art53.paintPoint(prep,...pos(prep.d))
+    const dx=(tx-x)*(laneWidth||1),dy=(ty-y)*(laneHeight||1)
+    const d=Math.hypot(dx,dy),aim=d?[dx/d,dy/d]:[1,0]
+    if(!o||o.at!=null||Math.sign(aim[0])!==Math.sign(o.aim[0])||aim[0]*o.aim[0]+aim[1]*o.aim[1]<.94){
+     const anim=art53.attack(sprite,lead*1000,1,aim)
+     if(!anim)continue
+     anim.pause()
+     o={anim,u,sprite,aim};sheets53.set(i,o)
+    }
+   }
+   if(!o)continue
+   if(hit){o.at=s.time;p.released=true}
+   const elapsed=o.at==null?-u.cd:s.time-o.at
+   const t=Math.max(0,(lead+elapsed)*1000)
+   if(t>=o.anim.effect.getTiming().duration){o.anim.cancel();sheets53.delete(i)}
+   // Sample inside the intended step even when lead*1000 rounds just below hit/count.
+   else o.anim.currentTime=t+0.01
+  }
+ }
  function clear(){
+  for(const o of sheets53.values())o.anim.cancel()
+  sheets53.clear()
   clearWindups();
   generation++;
   for(const o of owners.values())remove(o);
@@ -186,10 +228,10 @@ globalThis.motionBank=(()=>{
  addEventListener('resize',invalidate);
  function sync(s,pending,motion,betweenPaints=false){
   if(!motion||globalThis.stdPower?.low&&s.enemies.length>=80||speed===3&&s.enemies.length>=180){
-   if(owners.size||effects.size||windups.size)clear();
+   if(sheets53.size||owners.size||effects.size||windups.size)clear();
    return;
   }
-  if(!betweenPaints)anticipate(s,pending);
+  if(!betweenPaints){sync53(s,pending);anticipate(s,pending)}
   if(!groups.size)return;
   for(const f of effects){
    const n=(s.time-f.time)*f.c.fps;
@@ -205,6 +247,7 @@ globalThis.motionBank=(()=>{
   }
   for(let i=0;i<s.board.length;i++){
    const u=s.board[i];if(!u)continue;
+   if(window.art53?.hasMotion(u.id))continue;
    const basic=get(u.id),skill=EXTRA_MAP.get(u.id)?.skill;
    if(skill)get(u.id,skill);
    const p=pending?.get(i),hit=p?.uid===u.uid&&!presented.has(p)?p:null;
@@ -358,7 +401,7 @@ globalThis.motionBank=(()=>{
   for(let i=0;i<s.board.length;i++){
    const u=s.board[i],old=windups.get(i);
    if(old&&pending?.get(i)?.uid===old.u.uid&&u===old.u&&!pending.get(i).released)continue;
-   const prep=u&&u.id!=='roastCarrot'&&u.cd>0&&u.cd<=Math.min(.32,(dish(u.id).profile?.interval??.7)*.38)&&!pending?.has(i)&&!u.id.startsWith('raw')&&
+   const prep=u&&!window.art53?.hasMotion(u.id)&&u.id!=='roastCarrot'&&u.cd>0&&u.cd<=Math.min(.32,(dish(u.id).profile?.interval??.7)*.38)&&!pending?.has(i)&&!u.id.startsWith('raw')&&
     !globalThis.summonCine?.hasPose(u.id,u.grade)&&!strategyFrozen(s,u)&&!get(u.id)?.body;
    const sprite=prep&&grids[i].querySelector('.food .evoActor');
    const target=sprite&&globalThis.stdBattleFx?.pickTarget?.(s,i,u);
@@ -502,6 +545,6 @@ globalThis.motionBank=(()=>{
   anim.addEventListener('finish',()=>layer.remove());
   anim.addEventListener('cancel',()=>layer.remove());
  }
- function posing(i){return windups.has(i)||owners.get(i)?.c.component==='body'}
+ function posing(i){return sheets53.has(i)||windups.has(i)||owners.get(i)?.c.component==='body'}
  return {posing,ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
 })();

@@ -1,6 +1,6 @@
-import {raid} from './raid.js?v=130'
-import {compete} from './cloud.js?v=sync93'
-import {findDuel} from './public.js?v=sync93'
+import {raid} from './raid.js?v=131'
+import {compete} from './cloud.js?v=sync94'
+import {findDuel} from './public.js?v=sync94'
 const encode=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 export function rooms({root,btn,row,card,close,render}){
@@ -19,7 +19,7 @@ export function rooms({root,btn,row,card,close,render}){
   dispose()
   $('header').innerHTML='<b>셰프 리그 · 온라인</b>'+btn('form','','덱 편성')+btn('close','','닫기')
   $('main').innerHTML=card(btn('find','','<img src="art/kitchen/battle.webp" alt=""> 공개 대전 찾기'),'60초 일반전 · 초대 없이 자동 매칭 · 랭킹 제외')+
-   row(btn('board','','<img src="art/kitchen/trophy.webp" alt=""> 시즌 · 길드전'),btn('boss','','<img src="art/boss-369.webp" alt=""> 월드 보스'),btn('account','','계정'))+
+   row(btn('board','','<img src="art/kitchen/trophy.webp" alt=""> 시즌 · 길드전'),btn('boss','','<img src="art/v53/boss40.webp" alt=""> 월드 보스'),btn('account','','계정'))+
    card('<b>친구와 플레이</b>',
    row(btn('host','duel','<img src="art/kitchen/battle.webp" alt=""> 친선전 만들기'),btn('host','coop','<img src="art/kitchen/friends.webp" alt=""> 협동전 만들기')))+
    row('<input placeholder="받은 방 코드" aria-label="방 코드" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="40">',btn('join','','입장'))+
@@ -42,6 +42,8 @@ export function rooms({root,btn,row,card,close,render}){
    }))
   }
   $('header').innerHTML='<b>'+(boss?'월드 보스':'균등 랭킹전 · 시즌')+'</b>'+btn('cancel','','돌아가기')
+  // On a lost hit response, reconcile with the next read. Never replay the write.
+  let failures=0,uncertain=false
   async function refresh(cmd,choice=x){
    if(room!==r||r.busy)return
    r.busy=true
@@ -49,7 +51,9 @@ export function rooms({root,btn,row,card,close,render}){
     const d=await compete(cmd,null,Number(choice)||null)
     if(room!==r)return
     if(boss){
-     r.sync(d,cmd==='hit')
+     if(!d||![d.mine,d.total,d.weak,d.wait].every(Number.isFinite)||d.mine<0||d.total<d.mine||![1,2,3].includes(d.weak))throw Error('토벌 기록을 확인할 수 없어요.')
+     r.sync(d,cmd==='hit'||uncertain,failures>0)
+     failures=0;uncertain=false
     }else{
      const badge=d.previous>=100?'왕실 총주방장':d.previous>=30?'황금 셰프':d.previous>=5?'별빛 셰프':''
      const leaders=(d.leaders||[]).map((l,i)=>'<div>'+(i+1)+'위　셰프 #'+l.number+'　'+l.points+'점</div>').join('')
@@ -60,7 +64,12 @@ export function rooms({root,btn,row,card,close,render}){
       card('<b>시즌 순위</b>',leaders||'첫 경기를 시작해 보세요.')+card('<b>다음 시즌 칭호</b>','명예 5 별빛 셰프 · 30 황금 셰프 · 100 왕실 총주방장')
      $('footer').textContent='28일 시즌 · 이전 시즌 명예 '+(d.previous||0)+' · 길드별 명예 합산'
     }
-   }catch(e){if(room===r)menu(e.message)}
+   }catch(e){
+    if(room!==r)return
+    if(!boss||/로그인|계정/.test(e.message)||++failures>=4){menu(e.message);return}
+    uncertain ||= cmd==='hit'
+    r.disconnect()
+   }
    finally{r.busy=false}
   }
   await refresh(op)

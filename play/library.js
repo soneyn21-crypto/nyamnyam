@@ -45,7 +45,7 @@
  close.addEventListener('pointerdown',save);
  async function fetchChapters(){
   if(chapters)return;
-  const res=await fetch('novel.txt?v=123');
+  const res=await fetch('novel.txt?v=53-story2');
   if(!res.ok)throw Error();
   const data=(await res.text()).split(/^# /m).slice(1).map(part=>part.trim().split(/\n+/));
   if(data.length!==40)throw Error();
@@ -61,7 +61,8 @@
   read(valid?pos.index:0,valid?Number(pos.ratio)||0:0);
  };
  const list=document.getElementById('cinemaList'),detail=document.getElementById('cinemaDetail');
- const reelKey='nyamnyam.play.reel.v1';
+ const legacyParas=[[0, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16], [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], [0, 1, 2, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]];
+ const reelKey='nyamnyam.play.reel.v53';
  let marks={};
  function mark(i,pos){
   if(pos)marks[i]=pos;else delete marks[i];
@@ -82,7 +83,9 @@
   const n=limit();
   marks={};
   try{
-   const saved=JSON.parse(localStorage.getItem(reelKey)||'{}');
+   const fresh=localStorage.getItem(reelKey)
+   const saved=JSON.parse(fresh||localStorage.getItem('nyamnyam.play.reel.v1')||'{}')
+   if(!fresh)for(const [i,m] of Object.entries(saved))if(m&&legacyParas[i]?.[m.para]!=null)m.para=legacyParas[i][m.para];
    for(let i=0;i<n;i++){
     const pos=saved[i];
     if(Number.isInteger(pos?.para)&&pos.para>=0&&pos.para<chapters[i].length-1&&Number.isInteger(pos.start)&&pos.start>=0)marks[i]=pos;

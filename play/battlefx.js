@@ -310,7 +310,9 @@
   const [ax,ay,r]=origin(i),end=point(target),[bx,by,h]=end;
   const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
 
-  if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1;
+  // Authored strips already include charge, reach and recoil. Retain the projectile.
+  if(globalThis.art53?.hasMotion(u.id))stat.poses=(stat.poses||0)+1;
+  else if(poseFx(i,u,ux,leadMs))stat.poses=(stat.poses||0)+1;
   else if(!(sp()===3&&player.enemies.length>=80&&globalThis.motionBank?.get(u.id)?.body))lunge(i,ux,uy,cfg,leadMs);
   stat.shots++;
   if(launch)globalThis.combatAudio?.launch?.(u);
@@ -478,7 +480,7 @@
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
   if(sparks.size)sparkFrame=requestAnimationFrame(drawSparks);
-  else if(packed())sparkRelease=setTimeout(()=>sparkLayer.remove(),240);
+  else if(packed())sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
   else sparkLayer.remove();
   // Keep the transparent canvas mounted until clear() between battles.
  }
@@ -1041,7 +1043,7 @@
    draw(c,clamp(t));
   }
   if(casts.size)raf=requestAnimationFrame(paint);
-  else canvas.remove();
+  else if(player.enemies.length<80)canvas.remove();
  }
  function cutin(u){
   hero?.remove();

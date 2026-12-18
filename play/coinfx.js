@@ -14,7 +14,8 @@
    label=document.createElement('b');label.className='cfxGain';label.dataset.noCoinunit='';
    label.setAttribute('aria-hidden','true');caption.append(label);
   }
-  label.textContent='+'+Math.round(delta*100).toLocaleString('ko-KR')+'G';
+  if(!label.firstChild)label.append(document.createTextNode(''));
+  label.firstChild.data='+'+Math.round(delta*100).toLocaleString('ko-KR')+'G';
   clearTimeout(timer);timer=setTimeout(clear,720);
   if(!reduced.matches)label.animate([{opacity:.6,transform:'translateY(2px)'},{opacity:1,transform:'translateY(0)'}],145);
  }

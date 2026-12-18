@@ -35,12 +35,13 @@
   }
   apply();
  }
- // Two sustained slow windows, measured only while the battle clock runs.
- function sample(now,active){
+ // Three sustained slow windows or sustained stalls in a dense wave, measured only while the battle clock runs.
+ function sample(now,active,dense=false){
   if(!active||mode!=='auto'||low()){last=total=samples=bad=0;return}
   const dt=now-last;
   if(last&&dt>0&&dt<1500){
    samples++;total+=dt;
+   if(dense&&samples>=4&&total>=600&&total/samples>100){slow=true;apply();return}
    if(total>=1200&&samples>=4){
     bad=total/samples>40?bad+1:0;
     total=samples=0;

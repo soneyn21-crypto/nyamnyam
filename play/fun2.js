@@ -187,7 +187,7 @@
  function sheetUI(){
   const host=document.getElementById('battleSetup');if(!host||document.getElementById('f2Kit'))return;
   const row=document.createElement('div');row.id='f2Kit';
-  row.innerHTML='<button type="button" id="f2ToolSlot" aria-haspopup="dialog"><img alt=""><span><small>조리 도구</small><b></b></span></button><button type="button" id="f2SecretBook"><small>비밀 레시피</small><b></b></button><p id="f2BossOrder"></p>';
+  row.innerHTML='<button type="button" id="f2ToolSlot" aria-haspopup="dialog"><img alt=""><span><small>조리 도구</small><b></b></span></button><button type="button" id="f2SecretBook"><span><small>비밀 레시피</small><b></b></span></button><p id="f2BossOrder"></p>';
   host.querySelector('.choices')?.before(row)??host.append(row);
   row.querySelector('#f2ToolSlot').onclick=openTools;
   row.querySelector('#f2SecretBook').onclick=openBook;
@@ -210,7 +210,7 @@
   d.onclose=()=>d.remove();fill(d.querySelector('.f2Body'),d);document.body.append(d);d.showModal();return d;
  }
  function toolImage(id){
-  return (id==='pan'||id==='pot'?'':'art/tools/')+id+'.webp';
+  if(id==='knife')return 'art/kitchen/knife.webp';return (id==='pan'||id==='pot'?'':'art/tools/')+id+'.webp';
  }
  function openTools(){
   sheet('조리 도구 칸',(body,d)=>{

@@ -624,6 +624,10 @@
   const baseDetails=openDetails;
   openDetails=function(item){
     baseDetails(item);itemMark(detail.querySelector('.sdArt'),usage(item));components(item,detail.querySelector('p'));
+    const scroll=document.createElement('div');
+    scroll.className='goodsBody53';
+    scroll.append(...Array.from(detail.children).slice(0,-1));
+    detail.prepend(scroll);
     const wishRow=toolsFor(item);wishRow.querySelector('.shopDetails')?.remove();detail.insertBefore(wishRow,detail.lastElementChild);
     if(!item.currency)return;
     if(item.stack||item.grant){const row=document.createElement('div');row.className='stdDetailActions';const buy=document.createElement('button');buy.type='button';buy.className='stdPrimary';buy.textContent=/^[\d,]+$/.test(priceLabel(item))?money(item.price,item.currency)+' 구매':priceLabel(item);buy.disabled=unavailable(item)||!!item.once&&owned.has(item.id);buy.onclick=()=>buyOrEquip(item);row.append(buy);detail.insertBefore(row,detail.lastElementChild);return}

@@ -1,0 +1,12 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냠냠디펜스 측정 기록</title>
+<style>body{font:16px/1.6 sans-serif;margin:5%;background:#142337;color:#fff3cf}a{color:#fed77d}pre{white-space:pre-wrap}</style>
+<h1>전투 프레임 기록</h1>
+<p><a href="../../?perf53=1">측정을 켜고 테스트판 시작</a> · 전투 후 같은 탭에서 이 페이지로 돌아오세요.</p>
+<p>10초 단위로 기록합니다. 마지막 구간은 1초 이상일 때 표시합니다. 전투의 최댓값은 적 수, 레이드는 출전 수입니다.</p>
+<pre></pre><script>
+addEventListener('pageshow',()=>{
+ const log=JSON.parse(sessionStorage.getItem('play.qa53.frames')||'[]')
+ document.querySelector('pre').textContent=log.map(r=>r.mode+' · '+r.screen+' @'+r.dpr+' · '+r.seconds+'초 · 최대 '+r.peak+'\n'+r.fps+' FPS · p99 '+r.p99ms+' ms · 50ms 초과 '+r.over50ms+'회').join('\n\n')||'아직 기록이 없습니다.'
+})
+</script></html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" preserveAspectRatio="none">
+ <defs><linearGradient id="ore" x2="0" y2="1"><stop offset="0.0" stop-color="#fffac4"/><stop offset="0.2" stop-color="#ffdb75"/><stop offset="0.4" stop-color="#946031"/><stop offset="0.6" stop-color="#6b3213"/><stop offset="0.8" stop-color="#fce284"/><stop offset="1.0" stop-color="#c57822"/></linearGradient><linearGradient id="enamel" x2="0" y2="1"><stop offset="0.0" stop-color="#fff5a1"/><stop offset="0.25" stop-color="#ffb92c"/><stop offset="0.5" stop-color="#f68b0e"/><stop offset="0.75" stop-color="#cb4706"/><stop offset="1.0" stop-color="#ff9a12"/></linearGradient>
+ <g id="cap"><path d="M2 31V12L15 2H51L36 8H21L10 19V23Z" fill="url(#ore)" stroke="#69290c" stroke-width="2"/>
+ <path d="M5 18L7 9L18 5L15 14Z" fill="#ff3925" stroke="#fff2b5" stroke-width="2"/><path d="M6 14L8 8L15 6Z" fill="white"/></g>
+ </defs>
+ <rect x="2" y="5" width="176" height="113" rx="22" fill="#582509" stroke="#20131e" stroke-width="3"/>
+ <rect x="3" y="2" width="174" height="110" rx="20" fill="url(#ore)" stroke="#70340d" stroke-width="2"/>
+ <rect x="10" y="9" width="160" height="96" rx="14" fill="url(#enamel)" stroke="#5b2b0e" stroke-width="3"/>
+ <path d="M13 56V26Q13 12 30 12H150Q167 12 167 26V45Q77 41 13 56" fill="#fff" opacity=".16"/>
+ <path d="M14 37V26Q14 13 29 13H151Q166 13 166 26V37" fill="none" stroke="#fffbd6" stroke-width="3" opacity=".75"/>
+ <use href="#cap"/><use href="#cap" transform="translate(180 0) scale(-1 1)"/><use href="#cap" transform="translate(0 114) scale(1 -1)"/><use href="#cap" transform="translate(180 114) scale(-1 -1)"/>
+ <path d="M124 11l11-2 3-9 3 9 13 2-13 2-3 10-3-10Z" fill="#fffde6"/></svg>

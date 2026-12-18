@@ -21,7 +21,7 @@ export function raid(root,btn,submit){
  const little=matchMedia('(prefers-reduced-motion: reduce)').matches
  const note=t=>{$('footer').textContent=t}
  let time=0,previous,frame,active=false,tier,mine,weak,damage=0,shield=0,required,waitUntil=0,pending=false
- let lastPop=[]
+ let disconnected=false,lastPop=[]
  let nextBlow,protectedNow,impacts=[],contributions,round=0
  function place(el,x,y){
   el.style.left=x+'%';el.style.top=y+'%'
@@ -50,19 +50,22 @@ export function raid(root,btn,submit){
  for(const f of team){
   const el=f.el=document.createElement('div')
   el.className='raider';el.title=f.u.name+' · '+elements[f.element]
-  const recipe=f.u.art&&(window.cardPresentation?.recipeById?.(f.u.art)||{id:f.u.art})
-  const art=recipe&&sys.artOk(f.u.id)&&summonedArt(recipe,f.u.star)
+  const original=window.YORIMON_ART?.[window.art53.tag(f.u.id)]&&f.u.art
+  const art=(original&&summonedArt(window.cardPresentation?.recipeById?.(original)||{id:original},f.u.star))||window.art53.draw(f.u.id,f.u.star)||(!sys.eventPortrait(f.u.id)&&window.art53.pending(f.u.id))
   const portrait=sys.eventPortrait(f.u.id)||'art/fx/shot-'+shots[f.element]+'.webp'
   const fallback='<img src="'+portrait+'" alt="'+f.u.name+'">'
   el.innerHTML='<div class="body">'+(art||fallback)+'</div><div class="unitLife"><i></i></div>'
   field.append(el);reset(f)
+  const sprite=el.querySelector('.y53')
+  if(sprite)window.art53.warm(sprite)
  }
  function meter(){
   $('.charge span').textContent=active?'방어 파괴 '+Math.floor(100*shield/required)+'%':team.length+'명 출전 · '+sys.formatPower(sys.power())
   $('.charge progress').value=active?shield/required:0
  }
  function finish(reason){
-  active=false;cancelAnimationFrame(frame);impacts=[];warn.hidden=true
+  window.perf53?.flush();active=false;cancelAnimationFrame(frame);impacts=[];warn.hidden=true
+  for(const sprite of field.querySelectorAll('.y53'))sprite._strike53?.cancel()
   field.querySelectorAll(".missile").forEach(el=>el.remove())
   field.classList.remove('danger','guarded')
   guard.hidden=true;go.hidden=false;go.disabled=pending||!team.length
@@ -77,15 +80,19 @@ export function raid(root,btn,submit){
   const guardian=body.querySelector('.guardianActor')
   if(guardian)animate(guardian,[{backgroundPositionX:'100%'},{backgroundPositionX:'100%'}],260)
   if(!little)window.yorimon?.playAttack(body.querySelector('.yoriActor'),f.u.art)
-  animate(body,[{transform:'translateX(0)'},{transform:'translateX(22%) rotate(9deg)',offset:.35},{transform:'translateX(0)'}],380)
+  if(!body.querySelector('.y53'))animate(body,[{transform:'translateX(0)'},{transform:'translateX(22%) rotate(9deg)',offset:.35},{transform:'translateX(0)'}],380)
   const shot=document.createElement('img')
   shot.className='missile';shot.alt='';shot.src='art/fx/shot-'+shots[f.element]+'.webp'
   place(shot,f.x,f.y);field.append(shot)
   const flight=.26+(55-f.x)*.005
-  impacts.push({f,shot,start:time,flight,amount:Math.round(f.power/speed),tier})
+  const actor=body.querySelector('.y53')
+  const anim=window.art53.attack(actor,flight*1000)
+  if(anim)anim.pause()
+  impacts.push({f,anim,shot,start:time,flight,amount:Math.round(f.power/speed),tier})
  }
  function land({f,amount}){
   const value=f.element===weak?Math.round(amount*1.5):amount
+  window.art53.contact(field,f.u.id,f.u.star)
   if(shield<required){
    contributions[f.element]+=Math.min(required-shield,value)
    shield=Math.min(required,shield+value);meter()
@@ -133,9 +140,10 @@ export function raid(root,btn,submit){
  function tick(now){
   if(!active)return
   frame=requestAnimationFrame(tick)
-  const dt=Math.min(.08,(now-previous)/1000)
+  const dt=Math.max(0,Math.min(.08,(now-previous)/1000))
   previous=now
-  if(document.hidden)return
+  if(document.hidden||disconnected)return
+  window.perf53?.sample('레이드',now,team.length)
   time+=dt
   if(time>=45)return finish('시간 종료')
   const label='철수 · '+Math.ceil(45-time)+'초'
@@ -167,7 +175,8 @@ export function raid(root,btn,submit){
   for(const f of team)if(f.hp&&time>=f.ready)attack(f)
   impacts=impacts.filter(p=>{
    const t=(time-p.start)/p.flight
-   if(t>=1){p.shot.remove();if(p.tier===tier)land(p);return false}
+   if(p.anim)p.anim.currentTime=Math.min(1,t)*p.flight*1000+0.01
+   if(t>=1){p.anim?.play();p.shot.remove();if(p.tier===tier)land(p);return false}
    place(p.shot,p.f.x+(76-p.f.x)*t,p.f.y+(50-p.f.y)*t-6*Math.sin(Math.PI*t))
    return true
   })
@@ -178,7 +187,7 @@ export function raid(root,btn,submit){
  }
  function start(){
   if(active)return finish('철수 완료')
-  if(!team.length||!tier||pending)return
+  if(disconnected||!team.length||!tier||pending)return
   field.querySelectorAll('.missile,.raidNumber').forEach(el=>el.remove())
   delete warn.dataset.launched
   lastPop=[]
@@ -197,7 +206,21 @@ export function raid(root,btn,submit){
   protectedNow=true;guard.disabled=true;guard.textContent='방어 중'
   field.classList.add('guarded');note('방어 태세 · 이번 공격을 막습니다.')
  }
- function sync(d,hit){
+ function disconnect(){
+  window.perf53?.flush()
+  disconnected=true
+  if(!active)go.disabled=true
+  guard.disabled=true
+  note('연결 확인 중 · 토벌 기록을 다시 불러옵니다.')
+ }
+ function sync(d,hit,recovered=false){
+  if(recovered){
+   disconnected=false
+   previous=performance.now()
+   guard.disabled=!active||warn.hidden||protectedNow
+   go.disabled=!team.length
+   note(active?(warn.hidden?'연결 복구 · 토벌을 계속합니다.':'보스 공격 예고 · 방어를 확인하세요.'):'연결이 복구됐습니다.')
+  }
   const level=1+Math.floor(d.total/30000),hp=30000-d.total%30000
   const gain=hit?Math.max(0,d.mine-mine):0
   mine=d.mine;weak=d.weak
@@ -211,7 +234,7 @@ export function raid(root,btn,submit){
    if(!active){go.disabled=false;note('이번 피해 '+fmt(damage)+' · 시즌 누적 '+fmt(mine))}
   }
   if(tier!==level){
-   if(active)finish('보스 격파')
+   if(active)finish(level<tier?'시즌 변경':'보스 격파')
    tier=level
    required=1200+Math.min(15,tier-1)*90
    const n=(tier-1)%40+1,skin=window.restTheme?.current()
@@ -226,5 +249,5 @@ export function raid(root,btn,submit){
   $('.raidHud strong').textContent=elements[weak]+' 약점 ×3'
  }
  guard.hidden=true;meter()
- return {start,block,sync,stop(){active=false;cancelAnimationFrame(frame)}}
+ return {start,block,sync,disconnect,stop(){window.perf53?.flush();active=false;cancelAnimationFrame(frame)}}
 }

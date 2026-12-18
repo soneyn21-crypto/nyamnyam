@@ -3,7 +3,9 @@ const apikey='sb_publishable_G-CzZXjComRdkWeV8s9DAw_6f8gdk0w'
 const key='fdp-cloud-session'
 async function post(path,body,token){
  const r=await fetch(base+path,{method:'POST',headers:{apikey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)})
- const d=r.status===204?{}:await r.json()
+ const d=r.status===204?{}:await r.json().catch(()=>null)
+ if(r.ok&&!d)throw Error('서버 응답을 확인할 수 없어요.')
+ if(!r.ok&&!d)throw Error(r.status===401?'다시 로그인해 주세요.':'연결 실패 · 잠시 후 다시 시도해 주세요.')
  if(!r.ok){
   if(d.message==='conflict')throw Error('다른 기기에서 저장했습니다. 다시 로그인해 주세요.')
   if(d.error_code==='over_email_send_rate_limit')throw Error('메일 발송 한도 초과 · 1시간 뒤 재시도')
@@ -35,34 +37,56 @@ export async function resetPassword(token,password){
   throw Error('변경하지 못했어요. 다시 시도하세요.')
  }
 }
+function validateAuth(d){
+ if(!d.user?.email||!d.access_token||!d.refresh_token||!Number.isFinite(d.expires_at)||d.expires_at*1000<=Date.now())
+  throw Error('다시 로그인해 주세요.')
+}
 function store(d){
  localStorage.setItem(key,JSON.stringify({access:d.access_token,refresh:d.refresh_token,expires:d.expires_at,name:d.user.email}))
 }
+function readSession(){
+ try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}
+}
+function sameUser(name){
+ if(!name||name!==localStorage.getItem('fdp-user')||name!==readSession()?.name)
+  throw Error('계정이 변경됐어요. 다시 로그인해 주세요.')
+}
 let renewing
 async function session(){
- const s=JSON.parse(localStorage.getItem(key)||'null')
- if(!s||s.name!==localStorage.getItem('fdp-user'))throw Error('다시 로그인해 주세요.')
+ const s=readSession()
+ if(!s?.access||!s.refresh||!Number.isFinite(s.expires))throw Error('다시 로그인해 주세요.')
+ sameUser(s.name)
  if(s.expires*1000>Date.now()+60000)return s
  if(!renewing){
   const refresh=async()=>{
    // Another tab may already have rotated this one-time refresh token.
-   if(JSON.parse(localStorage.getItem(key)||'null')?.refresh!==s.refresh)return
+   if(readSession()?.refresh!==s.refresh)return
    const d=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh})
-   if(JSON.parse(localStorage.getItem(key)||'null')?.refresh===s.refresh)store(d)
+   validateAuth(d)
+   if(d.user.email!==s.name)throw Error('다시 로그인해 주세요.')
+   sameUser(s.name)
+   if(readSession()?.refresh===s.refresh)store(d)
   }
   renewing=(navigator.locks?navigator.locks.request(key,refresh):refresh()).finally(()=>renewing=null)
  }
  await renewing
- const next=JSON.parse(localStorage.getItem(key)||'null')
- if(!next||next.name!==s.name)throw Error('다시 로그인해 주세요.')
+ const next=readSession()
+ sameUser(s.name)
+ if(!next?.access||!next.refresh||!Number.isFinite(next.expires)||next.name!==s.name||next.expires*1000<=Date.now())throw Error('다시 로그인해 주세요.')
  return next
 }
 export async function compete(cmd,mid=null,choice=null){
- return post('/rest/v1/rpc/nyam_compete',{cmd,mid,choice},(await session()).access)
+ const owner=window.chefCloud?.user
+ const s=await session()
+ if(owner!==undefined&&s.name!==owner)throw Error('계정이 변경됐어요. 다시 로그인해 주세요.')
+ const data=await post('/rest/v1/rpc/nyam_compete',{cmd,mid,choice},s.access)
+ sameUser(s.name)
+ return data
 }
 export async function account({op,name,password,snapshot,rev}){
  if(op==='logout'){
-  const old=JSON.parse(localStorage.getItem(key)||'null')
+  const old=readSession()
+  if(name&&localStorage.getItem('fdp-user')!==name)throw Error('계정이 변경됐어요. 다시 로그인해 주세요.')
   localStorage.removeItem(key)
   if(old)await post('/auth/v1/logout?scope=local',{},old.access).catch(()=>{})
   return {}
@@ -77,15 +101,23 @@ export async function account({op,name,password,snapshot,rev}){
   return {pending:true}
  }
  if(op==='join'||op==='login'){
+  const before=localStorage.getItem('fdp-user')
   const d=await post(op==='join'?'/auth/v1/signup'+redirect:'/auth/v1/token?grant_type=password',{email:name,password})
   if(op==='join'&&!d.access_token&&d.identities?.length===0)return {loginSuggested:true}
-  if(!d.access_token)return {pending:true}
+  if(!d.access_token||d.user?.email_confirmed_at===null)return {pending:true}
+  validateAuth(d)
+  if(d.user.email.toLowerCase()!==name.trim().toLowerCase())throw Error('계정을 다시 확인해 주세요.')
   const data=await post('/rest/v1/rpc/nyam_cloud',{cmd:'login',data:{snapshot}},d.access_token)
   if(!data?.snapshot||typeof data.snapshot!=='object'||Array.isArray(data.snapshot)||!Number.isInteger(data.rev))
    throw Error('저장 기록을 확인할 수 없어요. 다시 로그인해 주세요.')
+  if(localStorage.getItem('fdp-user')!==before)throw Error('계정이 변경됐어요. 다시 로그인해 주세요.')
   store(d)
   return {...data,name:d.user.email}
  }
  const s=await session()
- return {...await post('/rest/v1/rpc/nyam_cloud',{cmd:op,data:{snapshot,rev}},s.access),name:s.name}
+ if(name&&name!==s.name)throw Error('계정이 변경됐어요. 다시 로그인해 주세요.')
+ const data=await post('/rest/v1/rpc/nyam_cloud',{cmd:op,data:{snapshot,rev}},s.access)
+ sameUser(s.name)
+ if(!Number.isInteger(data.rev))throw Error('저장 기록을 확인할 수 없어요.')
+ return {...data,name:s.name}
 }

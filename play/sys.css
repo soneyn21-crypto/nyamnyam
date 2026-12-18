@@ -258,7 +258,77 @@ body[data-sys-tint=hell] #field::after{content:"";position:absolute;inset:0;poin
 .fourDetail{width:min(42dvh,245px);height:min(42dvh,245px);margin:auto}
 .fourBook .fourCell{display:grid;justify-items:center;gap:3px;padding:2px;background:none;border:0;color:inherit;font:inherit}
 .fourCell .sysCard{width:clamp(65px,20dvh,108px)}
+.sysCard .sysArt .y53{width:100%!important;height:100%!important;background-size:contain!important}
 @layer gallery{
 html body .sysCard[data-id^="t8"] .sysName{display:block!important;top:81%!important;color:#38201a!important;text-shadow:none!important;font-size:13cqw!important}
 html body #sysHub .sysCard[data-id^="t8"] .sysStars,html body .sysCard[data-id^="t8"] .sysStars{top:66%!important;color:#ffdd79!important;font-size:12cqw!important;letter-spacing:-.03em!important}
+}
+.sysCodex.v53Book{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px}
+.v53Book .sysCodexCell small{font-size:12px;color:inherit;white-space:nowrap}
+.v53Book .sysCodexCell{color:inherit}
+.sysCard .sysArt:has(.pending53){border-radius:6px}
+
+.legacyRecipe53{display:grid!important;place-content:center;font:700 clamp(9px,1.1vw,16px)/1.18 sans-serif;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;text-align:center;color:#fff5ce;text-shadow:0 1px 3px #291c12;background:#291811c9!important;border-radius:10px}
+html body :is(#store,#collectionLab,.packOpening,dialog) .booster.series53,
+html body #store .packSlot .packDetails .booster.series53:has(>img){
+ aspect-ratio:410/779!important;transform:none!important;rotate:none!important;mask-size:contain!important;background:none!important;box-shadow:none!important
+}
+html body .booster.series53>img{object-fit:contain!important}
+html body #store .packSlot .booster.series53>i,html body .booster.series53>i{top:81%!important;letter-spacing:.08em;font-size:8cqw!important;line-height:1.25!important;padding:0!important}
+
+@layer press {
+/* Pack shelf and quote dialog share the same draw controls. */
+:is(#store#store .packSlot .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:is(.bannerDraw,.drawPay){
+ --shell:url(art/v53/pull-jade.svg);
+ position:relative!important;display:grid!important;grid-template:1fr 1fr/minmax(0,1fr)!important;
+ place-items:center!important;gap:0!important;padding:1.55dvh 0 2.1dvh!important;overflow:visible!important;
+ background:var(--shell) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;
+ filter:drop-shadow(0 2px 1px #0b071e99);transition:translate .1s,filter .15s;
+ color:#fff!important;text-shadow:0 1px 2px #002834,0 1px 1px #002834!important;
+}
+#store#store .packSlot .bannerDraws button.bannerDraw.ten,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay)) button.drawPay:last-child{
+ --shell:url(art/v53/pull-gold.svg);color:#502106!important;text-shadow:0 1px 0 #fff7a8!important
+}
+#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay)) button.drawPay:nth-last-child(2){--shell:url(art/v53/pull-blue.svg)}
+#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay)) button.drawPay{min-height:max(56px,14dvh)!important}
+:is(#store#store .packSlot .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:is(.bannerDraw,.drawPay) .tokenCost{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;line-height:1.2!important;
+ padding:.25dvh .45em!important;border-radius:99px!important;background:#190e20b5!important;color:#ffefa5!important;text-shadow:0 1px #321005!important;
+}
+#store#store .packSlot .bannerDraws .drawExtra{
+ width:max-content!important;right:auto!important;max-width:none!important;box-sizing:border-box!important;
+ position:absolute!important;top:-.4dvh!important;left:50%!important;transform:translate(-50%,-50%)!important;
+ white-space:nowrap!important;font-size:clamp(8px,min(1.2vw,2.32dvh),18px)!important;
+ line-height:1.15!important;color:#fff5c7!important;text-shadow:0 1px #73061f!important;
+ background:linear-gradient(#f34245,#a90932)!important;border:1px solid #ffda7b!important;border-radius:4px!important;padding:.14em .45em!important;
+}
+:is(#store#store .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:enabled:hover{filter:brightness(1.13) drop-shadow(0 0 4px #ffdd6970)!important}
+:is(#store#store .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:enabled:active{translate:0 2px;filter:brightness(.91)!important}
+:is(#store#store .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:disabled{filter:grayscale(.76)!important;opacity:.78!important}
+
+#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay)) button.drawPay{
+ background:none!important;border-image:var(--shell) 24 fill / 2.65dvh / 0 stretch!important;
+}
+#collectionLab#collectionLab .collectionFooter .collectionActions:has(.drawPay) button.drawPay{
+ min-height:0!important;padding:1dvh 0 1.4dvh!important;
+}
+#collectionLab#collectionLab .collectionFooter .collectionActions:has(.drawPay) button:not(.drawPay){
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:linear-gradient(#415574,#23314f 55%,#1a253f)!important;
+ border:1px solid #dfa964!important;box-shadow:inset 0 2px #ffffff40,inset 0 -3px #080c24a6!important;
+ border-radius:2dvh!important;color:#fff2c7!important
+}
+}
+@layer press {
+ body[data-turn=fight] #drawPanel:has(>.killBurst){position:relative!important}
+ #drawPanel>.killBurst{display:none!important}
+ body[data-turn=fight] #drawPanel>.killBurst{
+  display:block!important;position:absolute!important;z-index:12;top:50%!important;left:50%!important;translate:-50% -50%;
+  max-width:94%;white-space:nowrap;pointer-events:none;text-align:center;line-height:1.25!important;
+  font:clamp(12px,min(5dvh,3vw),29px) Kitchen,sans-serif;color:#ffe69e;
+  padding:.19em .7em!important;border:1px solid #ffc060;border-radius:1.5em;
+  background:linear-gradient(#773321f7,#391323fa);box-shadow:0 2px 5px #17060cb0,inset 0 1px #ffffff55;
+  text-shadow:0 2px #2a0c00
+ }
+ body[data-turn=fight] #drawPanel>.killBurst[data-tier="3"]{background:linear-gradient(#c44119,#78101d);color:#fff2ac}
 }

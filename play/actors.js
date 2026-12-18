@@ -16,10 +16,12 @@ for(const [sheet,ids] of Object.entries({
 const foodEvolutionFrames=nyamUnits.art('foodEvolutionFrames');
 const foodEvolutionSolo=nyamUnits.art('foodEvolutionSolo');
 function foodMonsterName(id,grade=1){
+ const current=window.series53?.cards.get(window.art53?.linked(id)||id);if(current)return current.u.name;
  const names=nyamUnits.byId[id]?.names;
  return names?names[grade>=6?2:grade>=3?1:0]:dish(id).name;
 }
 function cardUnitName(id,form=1){
+ if(window.series53?.cards.has(id))return foodMonsterName(id,form);
  return foodMonsterName(id,Math.max(dish(id).highGrade||1,form||1));
 }
 const foodEvolutionR05=nyamUnits.art('foodEvolutionR05');
@@ -35,6 +37,8 @@ function reusedPortrait(id,grade){
 // Pixel atlases are opt-in per verified species; preserve original art for future cosmetic skins.
 const foodPixelAtlases=Object.freeze({});
 function foodEvolutionArt(id,grade,appearance='default'){
+ const revised=window.art53?.fromRecipe(id,grade,appearance==='illustration')
+ if(revised)return revised;
  if(Object.hasOwn(reusedFoodArt,id))return reusedPortrait(id,grade);
  const secret=!foodEvolutionHQ07[id]&&globalThis.highKitchen?.portrait(id);if(secret)return secret;
  const pixel=appearance==='illustration'?null:foodPixelAtlases[id];
@@ -289,7 +293,7 @@ globalThis.unitIdle=(()=>{
     if(lite)a.root.classList.remove('takingAction');
     else a.body.classList.remove('pauseBreath');
    }
-   if(lite)a.body.classList.toggle('pauseBreath',!!busy);
+   if(lite)a.body.classList.toggle('pauseBreath',!!busy||!!globalThis.stdPower?.low);
    else a.root.classList.toggle('takingAction',!!busy);
    if(busy||lite)continue;
    let angle=0;

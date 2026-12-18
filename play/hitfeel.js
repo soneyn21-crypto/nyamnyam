@@ -70,7 +70,8 @@
    lastSound=now;window.combatAudio?.play(boss?'death':'fall',boss?8:2,{combo},'',up);
   }
   if(!tier)return;
-  if(!badge.isConnected)$('field').append(badge);
+  const dock=(document.body.dataset.turn==='fight'&&$('drawPanel'))||$('field');
+  if(badge.parentNode!==dock)dock.append(badge);
   if(badge.dataset.tier!==String(tier))badge.dataset.tier=tier;const caption='멀티킬 ×'+combo;setLabel(badge,caption);
   if(up&&!reduced.matches){
    badge.pulse?.cancel();

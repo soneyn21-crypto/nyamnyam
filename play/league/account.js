@@ -9,7 +9,7 @@
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
-  if(cloud)return (await import('./cloud.js?v=account112')).account(body)
+  if(cloud)return (await import('./cloud.js?v=sync94')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()
@@ -33,6 +33,7 @@
   const data=snapshot(),str=JSON.stringify(data)
   if(str===last)return
   saving=request({op:'save',name:user,rev,snapshot:data}).then(d=>{
+   if(stopped||localStorage.getItem('fdp-user')!==user)return
    checked=true;rev=d.rev;last=str;localStorage.setItem('fdp-rev',rev);localStorage.setItem('fdp-synced',last);update('동기화 완료')
   }).catch(e=>{if(e.message.includes('로그인'))stopped=true;update(e.message)}).finally(()=>saving=null)
   return saving
@@ -50,6 +51,14 @@
  document.body.append(dialog)
  const form=dialog.querySelector('form'),[id,pw]=form.querySelectorAll('input')
  if(cloud){id.type='email';id.maxLength=254;id.placeholder='이메일 주소';id.setAttribute('aria-label','이메일 주소')}
+ form.addEventListener('invalid',e=>{
+  e.preventDefault()
+  const first=[id,pw].find(field=>!field.validity.valid)
+  if(e.target!==first)return
+  const label=cloud?'이메일 주소':'아이디'
+  update(first===id?(id.validity.valueMissing?label+'를 입력해 주세요.':'이메일 주소를 확인해 주세요.'):'비밀번호를 '+pw.minLength+'자 이상 입력해 주세요.')
+  first.focus()
+ },true)
  let checked=false,waiting=false,busy=false,lastTry=0,resendAt=0,timer,resumeTimer
  const heading=form.querySelector('h2'),hint=form.querySelector('p')
  function waitForMail(sent){
@@ -134,7 +143,14 @@
  }
  dialog.onclose=()=>{waiting=false;clearTimeout(resumeTimer);clearInterval(timer);pw.value='';if(!user)status=''}
  button.onclick=()=>open()
- window.chefCloud={user,open,save}
+ window.chefCloud={get user(){return stopped?'':user},open,save}
+ // A tab must never continue playing or writing with another profile’s local data.
+ addEventListener('storage',e=>{
+  if((e.key==='fdp-user'||e.key===null)&&(localStorage.getItem('fdp-user')||'')!==user){
+   stopped=true
+   location.reload()
+  }
+ })
  form.onsubmit=async e=>{
   e.preventDefault()
   const op=e.submitter?.value||'login'
@@ -152,8 +168,10 @@
   try{
    await save()
    if(op==='logout'&&last!==JSON.stringify(snapshot())&&!confirm('저장되지 않은 기록이 있어요. 로그아웃할까요?'))return
+   if((localStorage.getItem('fdp-user')||'')!==user){location.reload();return}
    const data=snapshot()
    const d=await request({op,name:id.value.trim(),password:pw.value,key:localStorage.getItem('fdp-league-key'),snapshot:cloud||op==='join'?data:{}})
+   if((localStorage.getItem('fdp-user')||'')!==user){location.reload();return}
    if(d.loginSuggested){if(dialog.open){open(true);heading.focus()}return}
    if(d.pending){if(dialog.open)waitForMail(op!=='login');return}
    waiting=false;clearTimeout(resumeTimer);clearInterval(timer)

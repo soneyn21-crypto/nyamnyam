@@ -85,61 +85,9 @@
   return r0;
  };
 
- // 3) 처치 쾌감: 연쇄 펑(코인 팝 그림, 연속 처치 숫자는 기존 hitfeel '멀티킬' 배지). 풀링 24개, 화면 밖·저사양·밀집 시 생략
- const POOL=24,sheet=new Image();sheet.decoding='async';sheet.src='art/fx/sheet-kill-coin-pop.webp';
- const parts=Array.from({length:POOL},()=>({on:false,x:0,y:0,t:0,s:1}));
- let cv=null,ctx=null,raf=0;
- let fw=0,fh=0,ro=null;
- function layer(){
-  const f=document.getElementById('field');if(!f)return null;
-  if(!cv){cv=document.createElement('canvas');cv.className='hordePop';cv.setAttribute('aria-hidden','true');ctx=cv.getContext('2d')}
-  if(!cv.isConnected)f.append(cv);
-  // 크기는 ResizeObserver 로만 읽는다(처치마다 레이아웃 강제 계산 금지)
-  if(!ro&&typeof ResizeObserver==='function'){ro=new ResizeObserver(([en])=>{fw=en.contentRect.width;fh=en.contentRect.height});ro.observe(f);fw=f.clientWidth;fh=f.clientHeight}
-  const w=fw,h=fh;if(!w||!h)return null;
-  const dpr=Math.min(2,devicePixelRatio||1);
-  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
-  return [w,h];
- }
- function paint(now){
-  raf=0;if(!ctx)return;
-  const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
-  let any=false;
-  if(sheet.complete&&sheet.naturalWidth)for(const p of parts){
-   if(!p.on)continue;const k=Math.max(0,(now-p.t)/360);if(k>=1){p.on=false;continue}
-   any=true;const f=Math.min(7,Math.floor(k*8)),sz=p.s*(26+k*10);
-   ctx.globalAlpha=1-k*.5;ctx.drawImage(sheet,f*128,0,128,128,p.x-sz/2,p.y-sz/2-k*14,sz,sz);
-  }
-  ctx.globalAlpha=1;
-  if(any)raf=requestAnimationFrame(paint);
- }
- const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
- function pops(s,dead){
-  if(!H.enabled||s!==player||!playing||document.hidden||!dead.length)return;
-  const now=performance.now();
-  if(reducedMotion.matches)return;
-  const low=globalThis.stdCombatPerf?.low||globalThis.stdPower?.low;
-  const dims=layer();if(!dims)return;
-  let budget=low?2:6;
-  for(const e of dead){
-   if(!e.horde&&e.type!=='normal'&&e.type!=='fast')continue;
-   if(budget--<=0)break;
-   const p=parts.find(q=>!q.on);if(!p)break;
-   const pt=globalThis.enemyPaintPoint?.(e);let x,y;
-   if(pt&&pt[0]){x=pt[0];y=pt[1]}else{const q=pos(e.d);x=q[0]*dims[0]/100;y=q[1]*dims[1]/100}
-   if(x<-20||y<-20||x>dims[0]+20||y>dims[1]+20){p.on=false;continue}   // 화면 밖 생략
-   Object.assign(p,{on:true,x,y,t:now,s:e.horde===2?.8:1});
-  }
-  if(!raf&&parts.some(p=>p.on))raf=requestAnimationFrame(paint);
- }
- const hook=()=>{
-  const hf=globalThis.stdHitFeel;if(!hf||hf._horde)return;
-  const k=hf.kills;hf.kills=function(s,dead){const r=k.apply(this,arguments);try{pops(s,dead)}catch{}return r};hf._horde=1;
- };
- hook();
+ // Confirmed rewards use the aggregated HUD amount only.
  const st=document.createElement('style');
  st.textContent=`
-#field canvas.hordePop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 #field::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;box-shadow:inset 0 0 0 3px #ff5a3c,inset 0 0 28px #ff3b1f99}
 #field[data-horde-warn]::after{animation:hordeWarn .45s ease-in-out 6 alternate}
 @keyframes hordeWarn{from{opacity:.15}to{opacity:1}}
