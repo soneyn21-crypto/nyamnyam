@@ -89,7 +89,8 @@ document.getElementById('entryTools').append(fullButton);
 function updateFull(){
   const active=inFull();
   fullButton.hidden=!expand&&!active;
-  fullButton.textContent=active?'전체화면 해제':'전체화면';
+  fullButton.textContent=active?'창 모드':'전체화면';
+  fullButton.setAttribute('aria-label',active?'전체화면 해제':'전체화면');
   const setting=document.getElementById('screenSwitch');
   if(setting){setting.hidden=!expand&&!active;setting.textContent=active?'전체화면 해제':'전체화면'}
   syncInstall();

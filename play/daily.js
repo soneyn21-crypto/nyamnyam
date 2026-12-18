@@ -358,7 +358,7 @@
   const d=document.createElement('dialog');d.className='stdGradeSheet stdDaily';
   const h=document.createElement('header');const t=document.createElement('h3');t.textContent=title;
   const x=document.createElement('button');x.type='button';x.className='stdX';x.setAttribute('aria-label','닫기');x.onclick=()=>d.close();h.append(t,x);d.append(h);
-  if(title==='일일 미션'||title==='주간 미션')h.insertBefore(node('span','saleLabel',title==='일일 미션'?'오늘만':'주간 한정'),x);
+  if(title==='일일 미션'||title==='주간 미션')h.insertBefore(node('span','missionReset',title==='일일 미션'?'매일 0시 초기화':'월요일 0시 초기화'),x);
   build(d);d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{d.remove();paintDots()});
   document.body.append(d);d.showModal();return d;
  }

@@ -281,3 +281,55 @@
  #chefAuth[data-view=duplicate] .editMail{order:0!important}
  #chefAuth[data-view=duplicate] input[readonly]{color:#54412b!important}
 }
+@layer studio {
+ @media(orientation:landscape){
+  #homeScreen{
+   --rail:min(54vw,max(46vw,286px));--edge:max(2vw,env(safe-area-inset-right));
+   --row-gap:clamp(6px,1.8dvh,16px);--tools-h:clamp(40px,10.5dvh,80px);
+  }
+  #homeScreen #welcome,#homeScreen #welcome :is(#entryTools,#titleOrder),#homeScreen:has(#welcome:not([hidden])) h1{
+   box-sizing:border-box!important;width:var(--rail)!important;max-width:var(--rail)!important;
+   left:auto!important;right:var(--edge)!important;padding-inline:0!important;margin-inline:0!important;
+  }
+  #homeScreen #welcome #entryTools{
+   top:max(2.8dvh,env(safe-area-inset-top))!important;height:var(--tools-h)!important;
+   display:flex!important;align-items:stretch!important;gap:1vw!important;background:none!important;padding:0!important
+  }
+  #homeScreen #welcome #entryTools button:not([hidden]){
+   flex:1 1 0!important;min-width:0!important;max-width:none!important;width:0!important;height:100%!important;min-height:0!important;
+   display:flex!important;align-items:center!important;justify-content:center!important;
+   padding:0!important;margin:0!important;gap:.5vw!important;box-sizing:border-box!important;
+   border:0!important;border-radius:0!important;background:none!important;
+   border-image:url(art/ui2/btn_cream.webp) 92 132 fill / calc(var(--tools-h)*.35) calc(var(--tools-h)*.49) stretch!important;
+   box-shadow:none!important;filter:drop-shadow(0 2px 2px #31102388)!important;
+   font-size:clamp(11px,min(1.55vw,3dvh),22px)!important;line-height:1!important;color:#472a21!important;text-shadow:0 1px #fff8!important;-webkit-text-stroke:0!important;
+  }
+  #homeScreen #welcome #entryTools button::before{width:1.3em!important;height:1.3em!important}
+  #homeScreen #welcome #entryTools button:active{filter:brightness(.9)!important;translate:0 1px}
+  #homeScreen #welcome #titleOrder{
+   top:calc(max(2.8dvh,env(safe-area-inset-top)) + var(--tools-h) + var(--row-gap))!important;
+   height:clamp(34px,8.5dvh,70px)!important;min-height:0!important;border-radius:12px!important;
+   background:linear-gradient(#382941ea,#211a32f0)!important;border:1.5px solid #ebc780!important;
+   display:flex!important;align-items:center!important;gap:.55vw!important;white-space:nowrap!important;
+   font-size:clamp(12px,min(1.7vw,3.2dvh),23px)!important;line-height:1!important;
+   box-shadow:inset 0 1px 2px #fff4,0 2px 4px #24162d60!important;
+  }
+  #homeScreen #welcome #titleOrder::after{position:absolute!important;right:4%!important;top:50%!important;transform:translateY(-50%)!important}
+  #homeScreen #welcome :is(#guest,#chefAccount){font-size:clamp(11px,min(1.85vw,3.6dvh),28px)!important}
+ }
+ .stdDaily header .missionReset{
+  position:absolute;left:clamp(12px,2vw,36px);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:.4em;
+  font-size:clamp(11px,min(1.5vw,3dvh),19px);color:#ffedc7;white-space:nowrap;text-shadow:0 1px 2px #18241c;
+ }
+ .stdDaily header .missionReset::before{content:'';width:1.4em;height:1.4em;background:url(art/kitchen/time.webp) center/contain no-repeat}
+}
+@layer studio {
+ .stdDaily .msList{margin-inline:0!important}
+ .stdDaily .msTabs button[data-glyph]::before{left:calc(50% - 2.7em)!important;top:50%!important;transform:none!important}
+ .stdDaily .msRow button{flex:0 0 clamp(94px,12vw,144px)!important}
+ @media(orientation:landscape){
+  #homeScreen #welcome #entryTools button:not([hidden]){position:relative!important}
+  #homeScreen #welcome #entryTools button:not([hidden])::before{position:absolute!important;inset:50% auto auto calc(50% - 3.5em)!important;transform:translateY(-50%)!important}
+  #homeScreen #welcome #titleOrder::before{position:absolute!important;inset:50% auto auto 4%!important;transform:translateY(-50%)!important;margin:0!important}
+ }
+}
