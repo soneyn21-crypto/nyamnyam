@@ -23,8 +23,23 @@
   const k=sprite.dataset.y53,s=sprite.dataset.stage,info=catalog[k]?.motion[s]
   if(!info)return
   const src=k==='100'&&s==='3'&&sprite.closest('.scOcean')&&!globalThis.stdPower?.low?'art/v53/100-roar.webp':'art/v53/'+k+'-m'+s+'.webp'+(['091','092','100'].includes(k)&&s==='3'?'?tri1':'')
-  if(!cache.has(src)){const img=new Image();img.src=src;cache.set(src,img)}
-  return {img:cache.get(src),info,src}
+  if(!cache.has(src)){
+   // Keep the portrait while loading. Retry a transient CDN miss twice per
+   // sheet, sharing the same image and retry URL with every active actor.
+   const img=new Image()
+   let retries=0
+   img.onerror=()=>{
+    if(retries===2){img.onerror=null;return}
+    retries++
+    const url=src+(src.includes('?')?'&':'?')+'retry='+retries
+    setTimeout(()=>{img.src=url},retries===1?450:1800)
+   }
+   img.onload=()=>{img.onerror=null}
+   cache.set(src,img)
+   img.src=src
+  }
+  const img=cache.get(src)
+  return {img,info,src:img.getAttribute('src')}
  }
  // Two recovered final forms only have portrait art. Keep their own
  // silhouette and use a timed lunge, with contact at the battle clock hit.
