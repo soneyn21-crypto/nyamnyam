@@ -21,6 +21,11 @@ with sync_playwright() as pw:
     p.tap('.sysPickBtn:not(.on)')
     assert ev('!!nyamSys.state.form.slots[0]')
     ev("nyamSysUI.open('codex')")
+    portraits=p.locator('.fourBook .fourPortrait')
+    assert portraits.count()==4
+    portraits.evaluate_all('images=>Promise.all(images.map(img=>img.decode()))')
+    assert len(set(portraits.evaluate_all('images=>images.map(img=>img.src)')))==4
+    assert p.locator('.fourBook .sysName').first.is_visible()
     p.tap('.sysCodexCell:not(.unknown)')
     assert p.locator('.evoStep').count()==3
     p.tap('.unitGallery .galleryClose')

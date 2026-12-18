@@ -1,4 +1,4 @@
-import {raid} from './raid.js?v=129'
+import {raid} from './raid.js?v=130'
 import {compete} from './cloud.js?v=sync93'
 import {findDuel} from './public.js?v=sync93'
 const encode=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')

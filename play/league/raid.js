@@ -1,6 +1,5 @@
 // Combat runs locally. Only a completed guard break can request a shared season hit.
 const affinity={fire:1,bolt:1,light:1,ice:2,water:2,dark:2,nature:3,earth:3,sweet:3}
-const eventArt={t8sweet:'mbee',t8bitter:'snake',t8spicy:'mfox',t8salty:'swhale'}
 const elements=['','불','물','풀']
 const shots=['','red','water','leaf']
 const fmt=n=>n.toLocaleString('ko-KR')
@@ -51,10 +50,10 @@ export function raid(root,btn,submit){
  for(const f of team){
   const el=f.el=document.createElement('div')
   el.className='raider';el.title=f.u.name+' · '+elements[f.element]
-  const recipe=window.cardPresentation?.recipeById?.(f.u.art)||{id:f.u.art}
-  const art=f.u.art&&sys.artOk(f.u.id)&&summonedArt(recipe,f.u.star)
-  const substitute=eventArt[f.u.id]?'mob/'+eventArt[f.u.id]:'fx/shot-'+shots[f.element]
-  const fallback='<img src="art/'+substitute+'.webp" alt="'+f.u.name+'">'
+  const recipe=f.u.art&&(window.cardPresentation?.recipeById?.(f.u.art)||{id:f.u.art})
+  const art=recipe&&sys.artOk(f.u.id)&&summonedArt(recipe,f.u.star)
+  const portrait=sys.eventPortrait(f.u.id)||'art/fx/shot-'+shots[f.element]+'.webp'
+  const fallback='<img src="'+portrait+'" alt="'+f.u.name+'">'
   el.innerHTML='<div class="body">'+(art||fallback)+'</div><div class="unitLife"><i></i></div>'
   field.append(el);reset(f)
  }

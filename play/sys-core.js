@@ -369,6 +369,7 @@
 
  // ── 이벤트: 4총사 주간 픽업 ───────────────────────────────
  const FOUR=D.units.filter(u=>u.kind==='four');
+ const eventPortrait=id=>byId[id]?.kind==='four'?'art/four/'+id+'.webp':'';
  function eventTaste(t=now()){return FOUR[weekNo(t)%FOUR.length]}
  const EV={direct:.05,fragPerPull:1,need:100,cost:1};
  function eventInfo(){const u=eventTaste();return {unit:u,frags:S.frags[u.id]||0,need:EV.need,direct:EV.direct,owned:!!owned(u.id),ends:(weekNo()+1)*7*864e5-3*864e5,tickets:S.eventTickets}}
@@ -423,7 +424,7 @@
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,
   unlocked,lockText,FEAT_KO,UNLOCK,
   missions,claimMission,track,passLevel,passRows,claimPass,PASS_LV,PASS_XP,fakeBuy,
-  eventInfo,eventPull,eventTaste,abyssInfo,abyssRecord,ranking,
+  eventInfo,eventPull,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
   mailClaim,mailPush,notices,readNotice,badges,metric,markHint,
   tutStep:()=>S.tut.step};
 })(typeof window!=='undefined'?window:globalThis);

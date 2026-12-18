@@ -17,7 +17,11 @@
 
  const WNAME=["풍요의 왕국", "덩굴의 기록관", "태초의 뿌리", "황금 왕국의 변경", "폭풍의 항로", "신들의 대장간", "금단의 봉인지", "망자의 교역로", "영원한 겨울", "신들의 왕좌", "소금 사막 염전", "산호 해저 시장", "심연 소금고래의 둥지", "버섯 안개 숲", "초콜릿 폭포 협곡", "치즈 동굴 광산", "벚꽃 떡집 마을", "대나무 만두 계곡", "꿀벌 벌집 언덕", "사탕 구름 하늘섬", "열대 과일 정글 섬", "증기 기관 주방 공장", "달빛 야시장 골목", "차밭 안개 산맥", "젤리 수정 동굴", "해적선 갑판 부엌", "유령 제과점 저택", "온천 달걀 마을", "태엽 디저트 공방", "거대 수박 밭", "포도원 고성", "피자 화덕 광장", "라면 국물 계곡", "마카롱 무지개 정원", "거목 다락 부엌", "별사탕 운석 분화구", "향신료 신전 유적", "구름 위 하늘 정원", "심해 얼음 수정궁", "균열의 혼돈 주방"];window.nyamWorldNames=WNAME;
  // ── 카드 한 장 ─────────────────────────────────────────
+ function eventImage(id){
+  return '<img class="fourPortrait" src="'+S.eventPortrait(id)+'" alt="'+esc(S.byId[id].name)+'">';
+ }
  function artHTML(id,rar){
+  if(S.eventPortrait(id))return eventImage(id);
   const u=S.byId[id];if(!u||!u.art||!S.artOk(id))return '';
   const form=rar==='SSR'||rar==='UR'?3:rar==='SR'?2:1;
   try{const r=window.cardPresentation?.recipeById?.(u.art)||{id:u.art};return typeof summonedArt==='function'?summonedArt(r,form):''}catch{return ''}
@@ -28,8 +32,8 @@
   const c=h('div','sysCard');c.dataset.rar=rar;c.dataset.tier=STAR_TIER(u.star);c.dataset.id=id;
   const f=h('img','sysFrame');f.alt='';f.loading='lazy';f.decoding='async';f.src='art/ui2/card_'+rar+'.webp';
   const a=h('div','sysArt',art);
-  const name=h('b','sysName');name.textContent=u.name;name.style.setProperty('--len',Math.max(4,[...u.name].length));
-  const stars=h('i','sysStars');stars.textContent='★'.repeat(u.star);stars.setAttribute('aria-label','별 '+u.star);
+  const name=h('b','sysName');name.textContent=S.eventPortrait(id)?u.name.split(' ').pop():u.name;name.style.setProperty('--len',Math.max(4,[...name.textContent].length));
+  const stars=h('i','sysStars');stars.textContent=S.eventPortrait(id)?'★8':'★'.repeat(u.star);stars.setAttribute('aria-label','별 '+u.star);
   const tag=h('small','sysRar');tag.textContent=rar;
   c.append(f,a,name,stars,tag);
   if(rar==='UR')c.append(h('span','sysHolo'));
@@ -239,7 +243,8 @@
   const names={low:'하급 ★1~3',mid:'중급 ★4~5',high:'상급 ★6~7',top:'최상위 ★8'};
   // 고른 칸에 넣을 수 있는 카드
   const so=S.slotOf(pickSlot),cands=Object.keys(st.cards).filter(id=>S.slotFits(pickSlot,id)&&(S.artOk(id)||S.byId[id].kind==='four')).sort((a,b)=>S.unitPower(b)-S.unitPower(a));
-  const hint=h('p','sysHint',cands.length?'카드를 눌러 편성 · 선택한 카드를 다시 누르면 해제':'이 등급의 카드를 뽑기에서 획득해 주세요');
+  const source=so.id==='top'?'event':'gacha';
+  const hint=h('p','sysHint',cands.length?'카드를 눌러 편성 · 선택한 카드를 다시 누르면 해제':source==='event'?'★8 요리몬은 주간 이벤트 픽업에서 획득할 수 있어요':'이 등급의 카드를 뽑기에서 획득해 주세요');
   sheet.append(hint);
   const list=h('div','sysPick');
   for(const id of cands){
@@ -259,8 +264,8 @@
    list.append(b);
   }
   if(!cands.length){
-   const draw=h('button','sysBtn',S.unlocked('gacha')?'뽑기로 이동':S.lockText('gacha'));
-   draw.disabled=!S.unlocked('gacha');draw.onclick=()=>{sheet.close();open('gacha')};list.append(draw);
+   const draw=h('button','sysBtn',S.unlocked(source)?(source==='event'?'이벤트로 이동':'뽑기로 이동'):S.lockText(source));
+   draw.disabled=!S.unlocked(source);draw.onclick=()=>{sheet.close();open(source)};list.append(draw);
   }
   sheet.append(list);
   // 사거리 커버 미리보기(고른 칸 유닛)
@@ -352,6 +357,16 @@
   const cx=S.codex();
   const book=h('button','nyOpen','보스 기록');book.type='button';book.onclick=()=>window.chronicle.book();body.append(book);
   body.append(h('div','sysCodexTop','<b>도감 보너스 +'+(cx.total*100).toFixed(1)+'%</b><small>카드 '+cx.distinct+'장 · 완성 '+cx.fulls+'종 · 장당 +0.1% (최대 10%) · 완성 1종당 +0.5%</small>'));
+  body.append(h('h4','sysStarHead','★8 · 이벤트 4총사'));
+  const four=h('div','sysCodex fourBook');
+  for(const u of D.units.filter(x=>S.eventPortrait(x.id))){
+   const cell=h('button','fourCell');cell.type='button';
+   const have=S.owned(u.id);
+   cell.append(card(u.id,have?bestRar(u.id):'SR'),h('small','',have?'보유':u.hero+' · 미수집'));
+   cell.onclick=()=>unitSheet(u.id);
+   four.append(cell);
+  }
+  body.append(four);
   for(let star=1;star<=7;star++){
    const units=S.pool(star).filter(u=>S.artOk(u.id));if(!units.length)continue;
    body.append(h('h4','sysStarHead','★'.repeat(star)));
@@ -397,6 +412,10 @@
    if(!o[rarity])continue;
    const c=card(id,rarity);
    if(c)row.append(c);
+  }
+  if(S.eventPortrait(id)){
+   row.replaceChildren(h('div','fourDetail',eventImage(id)));
+   if(!S.owned(id))d.querySelectorAll('p')[1].textContent='미수집 · '+u.hero+' 주간 이벤트 픽업에서 획득';
   }
   d.querySelector('h3').after(row);
   if(u.art) d.querySelector('h3').after(evolution(u.art));
@@ -483,7 +502,7 @@
  function viewEvent(){
   const e=S.eventInfo(),u=e.unit,days=Math.max(1,Math.ceil((e.ends-Date.now())/864e5));
   const top=h('div','sysEvent');
-  top.innerHTML='<img src="art/ui/icon-medal-gold.webp" alt="" loading="lazy"><div><b>이번 주 4총사 · '+esc(u.hero)+'</b><p>'+esc(u.name)+' ★8</p><small>'+days+'일 남음 · 직접 획득 '+e.direct+'% · 조각 '+e.need+'개면 확정</small></div>';
+  top.innerHTML=eventImage(u.id)+'<div><b>이번 주 4총사 · '+esc(u.hero)+'</b><p>'+esc(u.name)+' ★8</p><small>'+days+'일 남음 · 직접 획득 '+e.direct+'% · 조각 '+e.need+'개면 확정</small></div>';
   body.append(top);
   body.append(h('div','sysFrag','<span>'+esc(u.hero)+' 조각</span><i class="sysBar"><i style="width:'+Math.min(100,e.frags/e.need*100)+'%"></i></i><b>'+e.frags+'/'+e.need+'</b>'));
   const b=h('button','sysBtn primary','픽업 1회<small>픽업권 '+e.tickets+'</small>');b.type='button';b.disabled=e.tickets<1;

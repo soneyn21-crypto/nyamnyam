@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=raid129'
+import {rooms} from './rooms.js?v=raid130'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -247,7 +247,7 @@ export function openLeague(name){
  const close=()=>{if(dock.onclick===expand)dock.onclick=originalClick;clearTimeout(timer);host.close();host.remove();restoreSpeed();dock.removeEventListener('click',reopen,true)}
  host.oncancel=e=>{e.preventDefault();if(!state?.game&&!state?.queue)close()}
  // Online summons use the saved order. The server alone determines the combat values.
- const order=S.state.form.slots.filter(id=>id&&S.byId[id]?.art);
+ const order=S.state.form.slots.filter(id=>id&&(S.byId[id]?.art||S.eventPortrait(id)));
  const captain=S.heroes().find(h=>h.id===window.chefDeck?.current);
  function cardAt(atk){
   return order.length?S.byId[order[Math.max(0,atk-4)%order.length]]:null
@@ -256,7 +256,8 @@ export function openLeague(name){
   const unit=id===state.me.id&&cardAt(u.atk);
   if(unit){
    const grade=u.atk<8?1:u.atk<13?3:6;
-   const art=foodEvolutionArt(unit.art,grade,'illustration')||summonedArt({id:unit.art},grade);
+   const event=S.eventPortrait(unit.id)
+   const art=event?'<img src="'+event+'" alt="">':foodEvolutionArt(unit.art,grade,'illustration')||summonedArt({id:unit.art},grade);
    if(art)return '<i class="squad" role="img" aria-label="'+unit.name+'">'+art+'</i>'
   }
   return '<i role="img" aria-label="요리몬" style="background-position:center '+(u.atk<8?0:u.atk<13?50:100)+'%"></i>'

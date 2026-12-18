@@ -252,3 +252,13 @@ body[data-sys-tint=hell] #field::after{content:"";position:absolute;inset:0;poin
 .sysMatchPlan :is(strong,small,span){white-space:nowrap;color:inherit;font:clamp(12px,3.4dvh,18px) Kitchen,sans-serif}
 .sysMatchPlan strong{color:#ffdc81}
 @media(max-height:420px){.sysMatchPlan .sysMapPreview{width:56px}.sysMatchPlan{gap:3px 8px}}
+.sysCard .sysArt .fourPortrait,.fourDetail .fourPortrait{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain}
+.sysCard .sysArt:has(.fourPortrait){border-radius:0;grid-template:100% / 100%}
+.sysCodex.fourBook{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px;margin-inline:auto}
+.fourDetail{width:min(42dvh,245px);height:min(42dvh,245px);margin:auto}
+.fourBook .fourCell{display:grid;justify-items:center;gap:3px;padding:2px;background:none;border:0;color:inherit;font:inherit}
+.fourCell .sysCard{width:clamp(65px,20dvh,108px)}
+@layer gallery{
+html body .sysCard[data-id^="t8"] .sysName{display:block!important;top:81%!important;color:#38201a!important;text-shadow:none!important;font-size:13cqw!important}
+html body #sysHub .sysCard[data-id^="t8"] .sysStars,html body .sysCard[data-id^="t8"] .sysStars{top:66%!important;color:#ffdd79!important;font-size:12cqw!important;letter-spacing:-.03em!important}
+}
