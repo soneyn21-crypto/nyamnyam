@@ -32,7 +32,8 @@
  if(user)guest.textContent='이어하기'
  const dialog=document.createElement('dialog')
  dialog.id='chefAuth'
- dialog.innerHTML='<form><h2>셰프 계정</h2><p></p><input aria-label="아이디" placeholder="아이디 · 영문과 숫자 4~24자" autocomplete="username" required maxlength="24"><input type="password" aria-label="비밀번호" autocomplete="current-password" placeholder="비밀번호 · 10자 이상" required minlength="10" maxlength="128"><div></div><small id="cloudNote" role="status"></small></form>'
+ dialog.innerHTML='<form><h2 tabindex="-1" autofocus>셰프 계정</h2><p></p><input aria-label="아이디" placeholder="아이디 · 영문과 숫자 4~24자" autocomplete="username" required maxlength="24"><input type="password" aria-label="비밀번호" autocomplete="current-password" placeholder="비밀번호 · 10자 이상" required minlength="10" maxlength="128"><div></div><small id="cloudNote" role="status"></small></form><button type="button" class="authClose" aria-label="닫기">닫기</button>'
+ dialog.querySelector('.authClose').onclick=()=>dialog.close()
  document.body.append(dialog)
  const form=dialog.querySelector('form'),[id,pw]=form.querySelectorAll('input')
  if(cloud){id.type='email';id.maxLength=254;id.placeholder='이메일 주소';id.setAttribute('aria-label','이메일 주소')}
@@ -74,8 +75,8 @@
   id.hidden=pw.hidden=false
   if(cloud){id.autocapitalize='none';id.spellcheck=false;pw.minLength=8;pw.placeholder='비밀번호 · 8자 이상'}
 
-  form.querySelector('p').textContent=user?user+' · 모험 진행, 편성, 영웅 자동 저장':'가입하면 게스트 기록을 이어받고, 로그인하면 계정 기록을 불러옵니다.'
-  form.querySelector('div').innerHTML=(user?'<button value="logout">로그아웃</button><button value="login">다시 로그인</button>':'<button value="login">로그인</button><button value="join">회원가입</button>')+'<button type="button">닫기</button>'
+  form.querySelector('p').textContent=user?'모험 진행 · 편성 · 영웅 자동 저장':'가입하면 게스트 기록을 이어받고, 로그인하면 계정 기록을 불러옵니다.'
+  form.querySelector('div').innerHTML=(user?'<button value="logout">로그아웃</button><button value="login">다시 로그인</button>':'<button value="login">로그인</button><button value="join">회원가입</button>')
   if(cloud){
    const recover=document.createElement('button')
    recover.type='button';recover.className='recover';recover.textContent='비밀번호 재설정'
@@ -94,7 +95,6 @@
   }
   id.value=user;id.readOnly=!!user
   form.querySelector('[value=logout]')?.setAttribute('formnovalidate','')
-  form.querySelector('[type=button]').onclick=()=>dialog.close()
   update(status||'다른 서비스와 다른 비밀번호를 사용하세요.')
   dialog.showModal()
  }
@@ -114,7 +114,7 @@
   busy=true
   if(waiting)lastTry=Date.now()
   update(op==='resend'?'인증 메일을 보내고 있어요…':op==='join'?'가입 신청 중…':'계정 확인 중…')
-  for(const b of form.querySelectorAll('button'))b.disabled=true
+  for(const b of dialog.querySelectorAll('button'))b.disabled=true
   try{
    await save()
    if(op==='logout'&&last!==JSON.stringify(snapshot())&&!confirm('저장되지 않은 기록이 있어요. 로그아웃할까요?'))return
@@ -137,7 +137,7 @@
    }
    location.reload()
   }catch(e){update(e.name==='TimeoutError'||e instanceof TypeError?'연결이 지연됐어요. 다시 시도해 주세요.':e.message)}
-  finally{busy=false;for(const b of form.querySelectorAll('button'))b.disabled=b.value==='resend'&&Date.now()<resendAt}
+  finally{busy=false;for(const b of dialog.querySelectorAll('button'))b.disabled=b.value==='resend'&&Date.now()<resendAt}
  }
  if(user){
   setInterval(save,4000)

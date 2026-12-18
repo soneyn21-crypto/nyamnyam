@@ -100,3 +100,35 @@
   #heroPanel .heroPickerGrid:not(.solo) .heroBenefitQuick{display:flex!important;align-items:center!important;justify-content:center!important;font-size:clamp(12px,1.15vw,17px)!important;line-height:1.35!important;color:#ffedce!important;background:#0a0c1c!important;width:94%!important;min-height:3.4em!important;margin:0 0 .5em!important;white-space:normal!important;word-break:keep-all;text-align:center!important}
  }
 }
+
+@layer studio {
+ #welcome #entryTools{width:max-content!important;max-width:96vw!important;gap:clamp(6px,1vw,14px)!important}
+ #welcome #entryTools button:not([hidden]){
+  display:inline-flex!important;flex:none!important;width:auto!important;min-width:0!important;
+  align-items:center!important;justify-content:center!important;gap:clamp(5px,.6vw,10px)!important;
+  padding-inline:clamp(10px,1.35vw,22px)!important;white-space:nowrap!important;
+  font-size:clamp(12px,1.5vw,18px)!important;border-radius:99px!important;
+ }
+ #welcome #entryTools button::before{position:static!important;flex:none!important;width:1.42em!important;height:1.42em!important;margin:0!important;transform:none!important;background-size:contain!important}
+ #chefAuth{width:min(490px,93vw)!important;box-sizing:border-box!important;padding:clamp(10px,2.5dvh,20px) clamp(16px,2.4vw,26px)!important}
+ #chefAuth form{gap:clamp(6px,1.55dvh,12px)!important;grid-template-columns:minmax(0,1fr)}
+ #chefAuth h2{line-height:34px!important;margin:0 42px!important;outline:none}
+ #chefAuth :is(p,small){margin:0!important;line-height:1.25!important;text-wrap:balance}
+ #chefAuth input{box-sizing:border-box!important;min-width:0!important}
+ #chefAuth form div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(9px,2dvh,15px) 12px!important;background:none!important;margin-block:3px!important}
+ #chefAuth form div button{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;margin:0!important;width:100%!important;min-width:0!important;min-height:clamp(38px,8dvh,50px)!important;padding:5px 14px!important;font-size:clamp(14px,3.45dvh,17px)!important;white-space:nowrap!important}
+ #chefAuth form div button:before{position:static!important;margin:0!important;transform:none!important;flex:none!important}
+ #chefAuth form div button:nth-child(3){grid-column:1/-1!important;background:linear-gradient(#475677,#242941)!important;border-color:#bdab87!important}
+ #chefAuth .authClose{position:absolute!important;inset:5px 7px auto auto!important;margin:0!important;width:42px!important;min-width:42px!important;height:42px!important;font-size:0!important;color:transparent!important;box-shadow:none!important;text-shadow:none!important;border:none!important;background:url(art/kitchen/exit.webp) center/70% auto no-repeat!important}
+ #chefAuth .authClose::before,#chefAuth .authClose::after{content:none!important}
+ @media(max-height:370px){
+  #chefAuth{padding-block:5px 8px!important}
+  #chefAuth h2{line-height:31px!important}
+  #chefAuth :is(p,small){font-size:12px!important}
+  #chefAuth .authClose{top:0!important}
+ }
+}
+@layer studio {
+ #chefAuth form div button[data-glyph]::after{content:""!important;display:block!important;position:static!important;flex:0 0 var(--sz,21px)!important;background:none!important}
+ #sysHub :is(.sysCodexTop .p16Old,.sysPassTop .sysBtn){padding-inline:14px!important;white-space:nowrap!important;flex-shrink:0!important}
+}
