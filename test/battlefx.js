@@ -147,7 +147,7 @@
   for(const el of leased)release(el,el.trigger);
  }
  // 절전이어도 적 80마리 미만이면 정식 연출 유지(대표: 최적화로 확정 이펙트 끄지 말 것, 개수만 줄임)
- const packed=()=>player?.enemies.length>=80&&(globalThis.stdCombatPerf?.low||sp()===3);
+ const packed=()=>player?.enemies.length>=80&&(globalThis.stdCombatPerf?.low||globalThis.stdPower?.low||sp()>=2||player.enemies.length>=120);
  function release(el,animation){
   if(!leased.delete(el))return;
   el.remove();
@@ -319,7 +319,7 @@
   retire(flights.get(i));
   if(!launch||impactPrefs.sprites===false)return;
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
-  if(packed()&&globalThis.stdPower?.low&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
+  if(packed()&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
   const charge=node('i','hit-flash',Math.max(24,h*1.18));
   if(charge){
    charge.style.translate=sx+'px '+sy+'px';
@@ -504,7 +504,7 @@
  function startSparks(now){
   if(sparkFrame)return;
   clearTimeout(sparkRelease);
-  const ratio=Math.min(devicePixelRatio,packed()&&globalThis.stdPower?.low?1.25:2);
+  const ratio=Math.min(devicePixelRatio,packed()?(globalThis.stdPower?.low?1:1.5):2);
   const sw=Math.round(W*ratio),sh=Math.round(H*ratio);
   if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
   sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);
@@ -562,6 +562,8 @@
   if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear()}
   if(streaks.size)drawStreaks(now);
   let imprints=globalThis.stdPower?.low?2:5;
+  // Limit only coincident additive texture passes. Preserve per-hit kick and fragments.
+  let highlights=packed()?4:Infinity;
   for(const [e,f] of sparks){
    const t=Math.max(0,(now-f.start)/280);
    if(t>=1){sparks.delete(e);continue}
@@ -570,7 +572,7 @@
    const ratio=sparkRatio,alpha=Math.min(1,(1-t)*2);
    pen.setTransform(ratio,0,0,ratio,x*ratio,y*ratio);
    if(f.imprint&&imprints-->0)breakGround(f,t,sparks.size>7||globalThis.stdPower?.low);
-   if(!f.imprint&&f.heavy&&earth.naturalWidth){
+   if(!f.imprint&&f.heavy&&earth.naturalWidth&&(!f.group||highlights>0)){
     pen.globalAlpha=alpha*(f.group?.24:.48);
     const h=earth.naturalHeight;
     pen.drawImage(earth,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);
@@ -580,7 +582,7 @@
     pen.globalAlpha=alpha*.52;pen.drawImage(shock,-d,-d,2*d,2*d);
    }
    pen.globalCompositeOperation='lighter';
-   if(t<.295&&flare.naturalWidth){
+   if(t<.295&&flare.naturalWidth&&highlights-->0){
     const d=r*(f.group?1.24:f.heavy?2:1.48)*(1-t);
     pen.globalAlpha=alpha*Math.max(0,1-t*3.4);
     pen.drawImage(flare,-d/2,-d/2,d,d);
@@ -606,8 +608,7 @@
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
   if(sparks.size||streaks.size)sparkFrame=requestAnimationFrame(drawSparks);
-  else if(packed())sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
-  else sparkLayer.remove();
+  else sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
   // Keep the transparent canvas mounted until clear() between battles.
  }
  function contacts(hits,now){

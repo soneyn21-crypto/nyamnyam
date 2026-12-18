@@ -60,6 +60,12 @@
   const [count,hit]=m.info
   const duration=windup*count/hit
   const frames=strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,m.src,count,hit,aim)
+  // Every pose uses the same sheet and size. Only register these two
+  // properties at the ends, retaining all stepped poses and transform keys.
+  for(let i=1;i<frames.length-1;i++){
+   delete frames[i].backgroundImage
+   delete frames[i].backgroundSize
+  }
   sprite._strike53?.cancel()
   const a=sprite.animate(frames,{duration})
   a.playbackRate=speed;sprite._strike53=a

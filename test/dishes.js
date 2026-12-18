@@ -394,7 +394,8 @@ function flushDamageFits(){
 }
 function showDamage(field,hits){
  const all=player.enemies.length<80,group=all||hits.length>1;
- if(typeof crowdSize!=='undefined'&&crowdSize&&!all&&(speed===3||globalThis.stdPower?.low)&&!stillEnemies?.matches){
+ if(typeof crowdSize!=='undefined'&&crowdSize&&!all&&(speed===3||globalThis.stdPower?.low||
+   ((speed===2||hits.length>=4)&&!document.body.dataset.dmgSkin&&!damageSkins.current()&&!hits.some(h=>h.enemy.type==='boss')))&&!stillEnemies?.matches){
   crowdDamage(hits,group);return;
  }
  const priority=q=>q.critical?4:q.enemy.type==='boss'?3:q.cadence==='heavy'?2:q.origin?0:1;

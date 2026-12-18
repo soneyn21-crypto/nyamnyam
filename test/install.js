@@ -122,6 +122,8 @@ updateFull();
 let lastVersionCheck=0;
 const betaScriptSource=document.currentScript?.getAttribute('src')||'';
 function parseBetaRelease(label,scriptSource=''){
+ const build=/^TEST (\d{8})\.(\d{4})$/.exec(String(label||'').trim());
+ if(build)return {lab:Number(build[1]),rev:Number(build[2]),patch:0,label:build[0]};
  const m=String(label||'').match(/LAB\s+(\d+)(?:\s*[·-]\s*R(\d+))?/i);
  if(!m)return null;
  const asset=String(scriptSource).match(/[?&]v=(\d+)-r(\d+)-play-s(\d+)(?:-[\w.-]*)?(?:&|$)/i);

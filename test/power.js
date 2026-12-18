@@ -42,8 +42,8 @@
   if(last&&dt>0&&dt<1500){
    samples++;total+=dt;
    if(dense&&samples>=4&&total>=600&&total/samples>100){slow=true;apply();return}
-   if(total>=1200&&samples>=4){
-    bad=total/samples>40?bad+1:0;
+   if(total>=900&&samples>=4){
+    bad=total/samples>=40?bad+1:0;
     total=samples=0;
     if(bad>=3){slow=true;apply()}
    }

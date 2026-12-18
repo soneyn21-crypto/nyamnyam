@@ -427,7 +427,8 @@ globalThis.crownRig=(()=>{
  function emit(surface,a,x,y,rate,skill){
   if(!active(a)||!a.out||!impactPrefs.sprites||!surface||(!skill&&surface.childElementCount>48))return
   // The flight surface may use display:contents in a shadow root.
-  const lane=(surface.getRootNode().host||surface).getBoundingClientRect(),box=a.canvas.getBoundingClientRect()
+  const rect=globalThis.nyamFrameRect||(el=>el.getBoundingClientRect())
+  const lane=rect(surface.getRootNode().host||surface),box=rect(a.canvas)
   if(!lane.width||!box.width)return
   const solo=!skill&&a.n===96&&globalThis.stdPower?.low
   for(const key of solo?['tip']:attacks[a.n].from){

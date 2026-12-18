@@ -180,8 +180,8 @@ globalThis.motionBank=(()=>{
   for(const o of sheets53.values()){
    if(o.owner!==s||!o.sprite.isConnected)continue
    const stamp=o.at==null?Math.min(o.lead-.0001,o.lead-o.due+delta):o.lead+s.time-o.at+delta
-   const t=Math.min(o.anim.effect.getTiming().duration-.1,Math.max(0,stamp*1000)+.01)
-   if(Math.abs(o.anim.currentTime-t)>2)o.anim.currentTime=t
+   const t=Math.min(o.duration-.1,Math.max(0,stamp*1000)+.01)
+   if(Math.abs(o.time-t)>2)o.anim.currentTime=o.time=t
   }
  }
  function sync53(s,pending,limited=false){
@@ -222,16 +222,16 @@ globalThis.motionBank=(()=>{
      sprite.classList.add("swinging")
      sprite.closest(".idleLife")?.classList.add("striking")
      anim.pause()
-     o={anim,u,sprite,aim,lead,owner:s};sheets53.set(i,o)
+     o={anim,u,sprite,aim,lead,owner:s,duration:anim.effect.getTiming().duration};sheets53.set(i,o)
     }
    }
    if(!o)continue
    if(hit){o.at=s.time;p.released=true}
    o.due=due;const elapsed=o.at==null?-due:s.time-o.at
    const t=Math.max(0,(lead+elapsed)*1000)
-   if(t>=o.anim.effect.getTiming().duration){retire53(o);sheets53.delete(i)}
+   if(t>=o.duration){retire53(o);sheets53.delete(i)}
    // Sample inside the intended step even when lead*1000 rounds just below hit/count.
-   else o.anim.currentTime=t+0.01
+   else o.anim.currentTime=o.time=t+0.01
   }
  }
  function clear(){
@@ -267,7 +267,7 @@ globalThis.motionBank=(()=>{
   for(const o of owners.values())if(s.board[o.i]!==o.u||!o.sprite.isConnected)remove(o);
   if(!betweenPaints)for(let i=0;i<s.board.length;i++){
    const unit=s.board[i];
-   if(!unit||(!groups.has(key(unit.id))&&!groups.has(key(unit.id,EXTRA_MAP.get(unit.id)?.skill))))continue;
+   if(!unit||window.art53?.hasMotion(unit.id,unit.grade)||(!groups.has(key(unit.id))&&!groups.has(key(unit.id,EXTRA_MAP.get(unit.id)?.skill))))continue;
    const sprite=grids[i].querySelector('.food .piece,.food .recipeIngredientPreview')||grids[i].querySelector('.food');
    if(sprite&&!sizes.has(sprite))sizes.set(sprite,[sprite.offsetHeight,grids[i].offsetHeight]);
   }
@@ -518,9 +518,13 @@ globalThis.motionBank=(()=>{
   const rect=globalThis.nyamFrameRect||(el=>el.getBoundingClientRect());   // 12-15 저사양: 프레임당 한 번 잰 값 재사용
   // 12-16 끊김: 요리몬 칸 위치는 거의 안 바뀌므로 2초 동안 잰 값을 다시 씀(공격마다 강제 레이아웃 방지)
   const gk=sprite.closest('.cell')||sprite.parentElement||sprite;let g=fxGeo.get(gk);const now=performance.now();
-  if(!g||now-g.t>15000){const box=rect(sprite),host=rect(sprite.parentElement);g={t:now,w:innerWidth,h:innerHeight,size:Math.max(box.width,box.height)||42,left:box.left+box.width/2-host.left,top:box.top+box.height/2-host.top};if(box.width)fxGeo.set(gk,g)}
+  if(lite&&laneWidth>0&&laneHeight>0&&player.enemies.length>=40){
+   // A centered sweep follows the containing block. No forced layout per attacker.
+   g={size:Math.min(laneWidth*.10,laneHeight*.17),left:0,top:0,center:true}
+  }else if(!g||now-g.t>15000){const box=rect(sprite),host=rect(sprite.parentElement);g={t:now,w:innerWidth,h:innerHeight,size:Math.max(box.width,box.height)||42,left:box.left+box.width/2-host.left,top:box.top+box.height/2-host.top};if(box.width)fxGeo.set(gk,g)}
   const {size,left,top}=g;
   layer.style.cssText='position:absolute;pointer-events:none;z-index:3;left:'+left+'px;top:'+top+'px;width:'+size+'px;height:'+size+'px;translate:-50% -50%;transform:rotate('+angle+'rad)';
+  if(g.center){layer.style.left='50%';layer.style.top='50%'}
   mountWeapon(sprite,layer);
   if(!lite){
   const ghost=sprite.cloneNode(false);
