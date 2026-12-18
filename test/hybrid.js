@@ -131,7 +131,7 @@ globalThis.crownRig=(()=>{
  }
  function bird(b,f){
   const {put,glow}=b,{t,draw,load,shout,hit,echo,jaw,flare}=f
-  const phase=t*3.72+.17*sin(t*3),s=sin(phase),lift=cos(phase-.5)
+  const phase=t*3.12+.32*sin(t*3.12-.7),s=sin(phase),lift=cos(phase-.67)
   const stroke=mix(mix(.49+.455*s,.085,cl(load)),.97,Math.max(draw,shout))
   const root=pt(466+13*sin(t*2)+63*draw-88*hit,500+28*lift+58*load-41*draw-28*shout+42*hit,5*s+10*draw-18*hit)
   function wing(far){
@@ -141,8 +141,8 @@ globalThis.crownRig=(()=>{
     const side=far?-1:1,im=regalia.tex('wing')
     const idx=up>.74?0:up<.19?2:1
     const [sx,sy,sw,sh,ax,ay,base]=[[0,1,658,701,66,509,-42],[658,146,799,434,62,256,-16],[1462,111,710,610,51,145,29]][idx]
-    const span=(far?497:535)*(1+.055*shout-.15*load-.14*hit)
-    const angle=30-79*up+(far?-4:0)
+    const span=(far?515:558)*(1+.077*shout-.14*load-.115*hit)
+    const angle=31-80*up+(far?-4:0)+3.5*sin(phase-.8)+(far?3:-2)*echo
     const factor=span/[750,736,698][idx]
     const ctx=b.c;ctx.save();ctx.translate(at.x,at.y);ctx.scale(side,1);ctx.rotate((angle-base)*D)
     ctx.drawImage(im,sx,sy,sw,sh,-ax*factor,-ay*factor,sw*factor,sh*factor)
@@ -294,18 +294,20 @@ globalThis.crownRig=(()=>{
   const rate=idle?1:Math.max(1,speed)
   a.at+=Math.min(.07,Math.max(0,(now-(a.prev||now))*.001))*rate;a.prev=now
   const hit=a.at-a.impact,cast=a.at-a.cast,lite=!!globalThis.stdPower?.low
-  const duration=n===100?.212:.337
+  const duration=({91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236})[n]
   const skill=cast<.396?.5+.5*cast/.396:-1
   const left=a.wind-player.time-(typeof acc==='number'?acc:0)
   if(idle||left<-.23)a.wind=0
   // Ease a missed prediction back to guard rather than faking contact.
   const prep=a.wind ? windPhase(left,a.lead) : -1
-  const strike=hit<duration?.5+.5*hit/duration:prep
+  // Brace at contact, then recover. The simulation keeps running.
+  const brace=impactPrefs.hold?Math.min(.058,duration*.18):0
+  const strike=hit<duration?.5+.5*Math.max(0,hit-brace)/(duration-brace):prep
   const charge=(!idle&&u.rangeEnergy&&u.rangeWait>0&&u.rangeWait<.46)?1-u.rangeWait/.46:0
   const rateLimit=(strike>=0||skill>=0)?(lite?32:15):(lite?68:30)
   if(now-a.last<rateLimit)return
   a.last=now;canvas.hidden=false;piece.classList.add('rigHidden')
-  if(a.aim!==a.face&&(strike<.18&&skill<0))a.face=a.aim
+  if(a.aim!==a.face&&((strike<.18&&skill<0)||hit<.022||cast<.022))a.face=a.aim
   const time=a.at*.75+a.phase
   const f=pose(n,time,false,strike,charge,skill)
   if(prep>=0&&strike===prep&&skill<0){
@@ -418,7 +420,7 @@ globalThis.crownRig=(()=>{
  }
  function trace(surface,sprite,x,y,rate){
   const a=byCell.get(sprite?.closest('.cell'))
-  if(!a)return false
+  if(!active(a))return false
   if(a.at-a.cast<.065)return true
   emit(surface,a,x,y,rate,false)
  }

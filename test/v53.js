@@ -41,18 +41,19 @@
   const img=cache.get(src)
   return {img,info,src:img.getAttribute('src')}
  }
- // Two recovered final forms only have portrait art. Keep their own
- // silhouette and use a timed lunge, with contact at the battle clock hit.
- function soloPose(k,s){return +s===3&&(k==='025'||k==='027')&&!catalog[k]?.motion[3]}
  function attack(sprite,windup=300,speed=1,aim=[1,0]){
   if(!sprite||reduce.matches)return
-  if(soloPose(sprite.dataset.y53,sprite.dataset.stage)){
-   const [x,y]=aim, fan=sprite.dataset.y53==='025'
-   const pose=(offset,r,lift)=>({offset,transform:'translate('+(x*r)+'%, '+(y*r-lift)+'%)',easing:'ease-out'})
-   sprite._strike53?.cancel()
-   const a=sprite.animate([pose(0,0,0),pose(.35,-6,fan?8:1),pose(.5,fan?11:16,0),
-     pose(.56,fan?10:15,0),pose(.76,-1,fan?4:1),pose(1,0,0)],{duration:windup*2})
-   a.playbackRate=speed;sprite._strike53=a;return a
+  if(sprite.dataset.yori){
+   const st=window.YORIMON_ART[sprite.dataset.unit53.slice(1)]?.stages[+sprite.dataset.stage-1]
+   if(!st)return
+   const hit=st.attack.indexOf(st.hit)
+   if(hit<=0)return
+   const frames=st.attack.map((key,j)=>({offset:j/st.attack.length,
+    backgroundPosition:(100*key/(st.n-1))+'% 0%',easing:'step-end'}))
+   frames.push({offset:1,backgroundPosition:'0% 0%'})
+   sprite._yoriAnim?.cancel()
+   const a=sprite.animate(frames,{duration:windup*st.attack.length/hit})
+   a.playbackRate=speed;sprite._yoriAnim=a;return a
   }
   const m=warm(sprite)
   if(!m?.img.naturalWidth)return
@@ -226,7 +227,7 @@
  }
  const hasMotion=(id,grade=6)=>{
   const k=tag(resolve(id)||''),s=phase(grade)
-  return !reduce.matches&&(!!catalog[k]?.motion[s]||soloPose(k,s))
+  return !reduce.matches&&!!(catalog[k]?.motion[s]||(+k>0&&window.YORIMON_ART?.[k]?.stages[s-1]))
  }
  // The enemy painter spreads a pack off the centre line. Keep combat coordinates intact.
  function paintPoint(target,x,y){

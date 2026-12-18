@@ -334,7 +334,7 @@
   // 12-16 대표: 결과 화면에서 바로 다시 뽑기(1·10·100회)
   const again=h('div','sysAgain');again.hidden=true;
   const tk=h('small','sysAgainTk','');again.append(tk);
-  for(const n of [1,10,100]){const b=h('button','sysBtn'+(n===10?' primary':''),'한 번 더 '+n+'회');b.type='button';b.dataset.again=n;
+  for(const n of [1,10,100]){const b=h('button','sysBtn'+(n===10?' primary':''),n+'회 더 뽑기');b.type='button';b.dataset.again=n;
    b.onclick=()=>{const r2=S.pull(n);if(!r2){toast('뽑기권이 부족해요');return}ov.close();ov.remove();reveal(r2,done)};again.append(b)}
   const paintAgain=()=>{tk.textContent='뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
   bar.append(skip,ok);ov.append(grid,again,bar);document.body.append(ov);ov.showModal();

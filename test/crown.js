@@ -94,13 +94,20 @@ globalThis.regalia=(()=>{
   98:[[177,108],[177,108],[159,79],[186,115],[167,110]],
   99:[[261,132],[185,216],[139,114],[272,117],[220,163]]
  }
+ // rest frequency, rise, anticipation, recoil, travel, secondary lag
+ const beats={93:[2.15,4,6,9,7,.26],94:[1.82,2,5,4,3,.12],
+  95:[3.94,11,10,21,13,.17],96:[2.33,3,9,8,8,.4],
+  97:[2.72,1.3,3,5,9,.08],98:[2.01,3,7,7,6,.23],99:[3.15,3,14,15,18,.15]}
  function actor(c,n,f){
   const {t,draw,hit,load,shout,trail}=f,s=sin(2.7*t),air=n===95
   const hd=f.intro&&cache['stage'+n]?.naturalWidth,z=hd?cache['stage'+n]:tex(sheet(n)),im=tex(plate(n)),a=f.action
   const index=a<0?0:a<.115?0:a<.225?1:a<.35?2:a<.47?3:a<.60?4:a<.72?5:a<.85?6:a<.94?7:0
   const key=z.naturalWidth?index:0
-  const dy=air?10*cos(t*4)-16*shout+19*load-7*draw:2*s+9*load-5*shout
-  const stride=[0,6,0,12,3,5,1,17][n-92],dx=stride*(hit-.64*draw-.24*trail)
+  const [tempo,rise,crouch,liftUp,stride,lagStep]=beats[n]
+  const wave=sin(t*tempo),follow=f.echo*trail
+  const dy=rise*wave+load*crouch-liftUp*shout+draw*(air?-7:crouch*.65)
+    +hit*(n===99?-10:n===95?12:n===97?1:3)+follow*3
+  const dx=stride*(hit-.64*draw-.24*trail)+wave*(n===93?2.8:n===99?2:0)
   const size=1.03+(air?.025:0),lift=(n===99?-4:11)
   c.save();c.translate(500,500);c.scale(-size*10/3,size*10/3);c.translate(-150+dx,-150+dy+lift)
   const [jaw,rest,back,front,after]=sockets[n]
@@ -113,8 +120,8 @@ globalThis.regalia=(()=>{
    c.drawImage(base,0,0,300,300)
    for(let i=parts.length-1;i>=0;i--){
     const {x,y,angle,lag,tile}=parts[i]
-    const u=sin(t*(air?4:n===97?2:2.8)-lag)
-    const rotation=angle*(.55*u+.64*load-.8*shout+draw*.32)*PI/180
+    const u=sin(t*tempo-lag-i*lagStep)+.2*cos(2*t*tempo-lag)
+    const rotation=angle*(.66*u+.68*load-.92*shout+draw*.32+.17*follow)*PI/180
     c.save();c.translate(x,y);c.rotate(rotation);c.drawImage(tile,-x,-y,300,300);c.restore()
     if(i==={93:1,94:0,95:0,96:3,97:1,98:4,99:3}[n]){
      const vx=rest[0]-x,vy=rest[1]-y

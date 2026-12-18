@@ -8,7 +8,7 @@ window.strikeFrames53=function(key,stage,src,count,hit,aim=[1,0]){
   const edge=i=>i<=hit?pivot*(1-(1-i/hit)**1.35):pivot+(1-pivot)*((i-hit)/(count-hit))**.83
   for(let i=0;i<count;i++){
    const face={backgroundImage:'url('+src+')',backgroundSize:count*100+'% 100%',
-    backgroundPosition:(100*i/(count-1))+'% 0%',transform:aim[0]<0?'scaleX(-1)':'none'}
+    backgroundPosition:(100*i/(count-1))+'% 0%',transform:(id===25||id===27?aim[0]>0:aim[0]<0)?'scaleX(-1)':'none'}
    out.push({...face,offset:edge(i)},{...face,offset:edge(i+1)})
   }
   return out

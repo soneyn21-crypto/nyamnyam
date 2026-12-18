@@ -255,14 +255,6 @@ globalThis.unitIdle=(()=>{
     shine.style.left=tip[0]+'%';shine.style.top=tip[1]+'%';
    }
   }
-  if(u.grade>=6){
-   root.style.setProperty('--aura',fx?.edge||'#ffe794');
-   for(let j=0;j<(u.grade>=8?3:2);j++){
-    const mote=layer(root,'idleMote');
-    mote.style.left=[10,84,26][j]+'%';
-    mote.style.animationDelay=-(j*1.23+range(.1,.7))+'s';
-   }
-  }
   if(u.grade>=6&&no>=91&&no<=100)globalThis.crownRig?.mount(cell,piece,no,i)
   cells.set(cell,{root,aim,body,i,shine,next:next(performance.now()),until:0,angle:0,side:i%2?1:-1});
  }

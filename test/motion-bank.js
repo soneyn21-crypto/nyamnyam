@@ -176,7 +176,15 @@ globalThis.motionBank=(()=>{
   o.sprite.classList.remove('swinging')
   o.sprite.closest('.idleLife')?.classList.remove('striking')
  }
- function sync53(s,pending){
+ function sample53(s,delta){
+  for(const o of sheets53.values()){
+   if(o.owner!==s||!o.sprite.isConnected)continue
+   const stamp=o.at==null?Math.min(o.lead-.0001,o.lead-o.due+delta):o.lead+s.time-o.at+delta
+   const t=Math.min(o.anim.effect.getTiming().duration-.1,Math.max(0,stamp*1000)+.01)
+   if(Math.abs(o.anim.currentTime-t)>2)o.anim.currentTime=t
+  }
+ }
+ function sync53(s,pending,limited=false){
   for(const [i,o] of sheets53){
    if(s.board[i]!==o.u||!o.sprite.isConnected){retire53(o);sheets53.delete(i)}
   }
@@ -188,15 +196,23 @@ globalThis.motionBank=(()=>{
    const lead=Math.min(.26,(dish(u.id).profile?.interval??.7)*.38)
    if(u.grade>=6&&globalThis.crownRig?.sync(grids[i],u,hit,p,lead))continue
    let o=sheets53.get(i)
-   if(!o&&!hit&&!(u.cd>0&&u.cd<lead))continue
-   const sprite=grids[i].querySelector('.food .y53')
+   if(!o&&!hit&&(limited||u.cd>=lead||u.cd<=0&&s.nextSpawn-s.time>lead))continue
+   const sprite=grids[i].querySelector('.food .y53,.food .yoriActor')
    if(!sprite)continue
-   const prep=!hit&&u.cd>0&&u.cd<lead&&!strategyFrozen(s,u)&&globalThis.stdBattleFx?.pickTarget?.(s,i,u)
+   let prep=null,due=u.cd
+   if(!hit&&!limited&&u.cd<lead&&!strategyFrozen(s,u)){
+    if(u.cd>0)prep=globalThis.stdBattleFx?.pickTarget?.(s,i,u)
+    const wait=s.nextSpawn-s.time
+    if(!prep&&wait>0&&wait<=lead&&u.cd<=wait&&!boardReady()&&s.nextSpawn<TOTAL-12){
+     const d=turnBattle(s)?.0435:0
+     if(rangeBox(i,unitRange(u)).onPath(d)){prep={d};due=wait}
+    }
+   }
    if(o&&!hit&&!prep&&o.at==null){retire53(o);sheets53.delete(i);continue}
    // A target can die during anticipation. Face the actual victim on contact.
    if((!o&&prep)||hit){
     const [x,y]=unitCenter(i)
-    const [tx,ty]=hit?art53.paintPoint(p.paintTarget,p.x,p.y):art53.paintPoint(prep,...pos(prep.d))
+    const [tx,ty]=hit?art53.paintPoint(p.paintTarget,p.x,p.y):prep.uid==null?pos(prep.d):art53.paintPoint(prep,...pos(prep.d))
     const dx=(tx-x)*(laneWidth||1),dy=(ty-y)*(laneHeight||1)
     const d=Math.hypot(dx,dy),aim=d?[dx/d,dy/d]:[1,0]
     if(!o||o.at!=null||Math.sign(aim[0])!==Math.sign(o.aim[0])||aim[0]*o.aim[0]+aim[1]*o.aim[1]<.94){
@@ -206,12 +222,12 @@ globalThis.motionBank=(()=>{
      sprite.classList.add("swinging")
      sprite.closest(".idleLife")?.classList.add("striking")
      anim.pause()
-     o={anim,u,sprite,aim};sheets53.set(i,o)
+     o={anim,u,sprite,aim,lead,owner:s};sheets53.set(i,o)
     }
    }
    if(!o)continue
    if(hit){o.at=s.time;p.released=true}
-   const elapsed=o.at==null?-u.cd:s.time-o.at
+   o.due=due;const elapsed=o.at==null?-due:s.time-o.at
    const t=Math.max(0,(lead+elapsed)*1000)
    if(t>=o.anim.effect.getTiming().duration){retire53(o);sheets53.delete(i)}
    // Sample inside the intended step even when lead*1000 rounds just below hit/count.
@@ -237,8 +253,8 @@ globalThis.motionBank=(()=>{
  addEventListener('resize',invalidate);
  function sync(s,pending,motion,betweenPaints=false){
   if(!motion||globalThis.stdPower?.low&&s.enemies.length>=80||speed===3&&s.enemies.length>=180){
-   if(motion&&!betweenPaints&&pending?.size)globalThis.crownRig?.compactHits(pending)
-   if(sheets53.size||owners.size||effects.size||windups.size)clear();
+   if(!motion||owners.size||effects.size||windups.size)clear()
+   if(motion&&!betweenPaints&&(pending?.size||sheets53.size))sync53(s,pending,true)
    return;
   }
   if(!betweenPaints){sync53(s,pending);anticipate(s,pending)}
@@ -556,5 +572,5 @@ globalThis.motionBank=(()=>{
   anim.addEventListener('cancel',()=>layer.remove());
  }
  function posing(i){return sheets53.has(i)||windups.has(i)||owners.get(i)?.c.component==='body'}
- return {posing,ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
+ return {sample53,posing,ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
 })();

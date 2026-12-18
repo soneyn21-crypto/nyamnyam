@@ -105,7 +105,7 @@ window.sovereign=(()=>{
   const dest=cell?.querySelector('.food .piece')?.getBoundingClientRect()
   const cx=dest?.width?(dest.left+dest.width*.5)/innerHeight:W*.67
   const cy=dest?.width?(dest.top+dest.height*.5)/innerHeight:.51
-  const particles=impactPrefs.sprites,shake=impactPrefs.camera
+  const particles=impactPrefs.sprites&&!reduced,shake=impactPrefs.camera
   let raf,timer,closed=false,sound
   function finish(land=true){
    if(closed)return
@@ -122,7 +122,7 @@ window.sovereign=(()=>{
    scene.dataset.start=startAt
    if(!short){
     globalThis.stdMusic?.duck?.(3700,.22)
-    sound=globalThis.combatAudio?.ui('audio/'+(no>=92&&no<=99?'arrival':'sovereign')+no+'.mp3',.94)
+    sound=globalThis.combatAudio?.ui('audio/'+(no>=92&&no<=99?'arrival':'sovereign')+no+'.mp3?v=call2',.94)
    }
    let pulsed=false
    function frame(now){
@@ -132,10 +132,10 @@ window.sovereign=(()=>{
     const pan=short?1:smooth((ms-2150)/640),land=reduced?0:smooth((t-duration*.88)/(duration*.12))
     const alpha=reduced?1:clamp(t/(short?80:180))*clamp((duration-t)/(short?80:190))
     scene.style.opacity=alpha;caption.style.opacity=pan*(1-land)
-    const cam=shake&&!short?Math.sin(ms*.11)*(.012*Math.exp(-Math.abs(boom)/115)+.009*Math.exp(-Math.abs(slam)/92)):0
+    const cam=shake&&!short&&!reduced?Math.sin(ms*.11)*(.012*Math.exp(-Math.abs(boom)/115)+.009*Math.exp(-Math.abs(slam)/92)):0
     const x=(.50+.177*pan)*W*(1-land)+land*cx,y=(.509+cam)*(1-land)+land*cy
     let size=Math.min(no===91?.923:.987,.565*W)
-    if(no===92)size*=.90
+    if(no===92)size*=Math.min(.97,W*.555)
     if(no===95||no===99)size*=.947
     if(!short)size*=.91+.086*smooth(ms/785)-.042*smooth((ms-780)/330)+.059*smooth(boom/74)-.018*smooth((ms-1220)/610)
     if(dest?.width)size=size*(1-land)+land*dest.width/innerHeight

@@ -511,10 +511,57 @@
   if(!sparkLayer.isConnected)$('enemies').append(sparkLayer);
   if(now!==undefined)drawSparks(now);else sparkFrame=requestAnimationFrame(drawSparks);
  }
+ // One contact imprint on the existing spark canvas. Ground and debris have
+ // independent clocks: crush, fault propagation, then a short ballistic arc.
+ function breakGround(f,t,lite){
+  const c=pen,r=f.r*(f.crown?1.56:f.heavy?1.23:.9),seed=f.seed;
+  const hot=f.color,glass=f.glass,fade=Math.min(1,(1-t)*2.7);
+  const q=1-(1-Math.min(1,t*2.45))**3;
+  const n=lite?4:f.crown?10:7;
+  c.save();c.translate(0,.32*f.r);c.scale(r,r);
+  if(f.heavy||f.crown){
+   c.save();c.scale(1,.42);c.lineJoin='bevel';
+   for(let i=0;i<n;i++){
+    const a=i*6.283/n+seed*.21,l=(.68+.36*Math.sin(7.33*i+seed))*(.16+q);
+    c.save();c.rotate(a);c.scale(l,l);
+    c.beginPath();c.moveTo(0,-.15);c.lineTo(.33,-.041);c.lineTo(.54,-.13);
+    c.lineTo(.49,-.055);c.lineTo(.74,-.09);c.lineTo(1,-.23);c.lineTo(.71,-.032);
+    c.lineTo(.4,.02);c.lineTo(.443,-.067);c.lineTo(.16,.10);c.closePath();
+    c.globalAlpha=.88*fade;c.fillStyle='#261526';c.fill();
+    c.globalAlpha=Math.max(0,1-t*1.6);c.strokeStyle=hot;c.lineWidth=.024;c.stroke();c.restore()
+   }
+   c.restore()
+  }
+  // A brief edge facing the attacker. No screen-wide white frame.
+  if(t<.43){
+   c.save();c.translate(0,-.32);c.rotate(Math.atan2(f.dy||0,f.dx||1));
+   c.scale(.63+q*.63,.63+q*.46);c.globalAlpha=(1-t/.43)*.94;
+   for(let i=0;i<5;i++){
+    c.rotate(1.2566);const reach=i%2?.87:.58;
+    c.beginPath();c.moveTo(-.1,-.14);c.lineTo(reach,.02);c.lineTo(-.12,.15);c.fillStyle=hot;c.fill();
+    c.beginPath();c.moveTo(-.09,-.09);c.lineTo(reach*.68,0);c.lineTo(-.09,.07);c.fillStyle='#fffbe0';c.fill()
+   }
+   c.restore()
+  }
+  for(let j=0;j<n;j++){
+   const v=j*2.39+seed,dx=Math.cos(v)*1.51+(f.dx||0)*.49,vy=1.82+1.22*Math.abs(Math.sin(v*2.33));
+   const x=dx*(.08+t),y=2.98*t*t-vy*t;
+   if(y>.15)continue
+   const a=(.054+.044*Math.cos(v*.72))*(1-.55*t)
+   c.save();c.globalAlpha=fade;c.translate(x,y);c.rotate(v+t*dx*5);c.scale(a,a);
+   c.fillStyle=glass?'#183460':'#392233';
+   c.beginPath();c.moveTo(-.72,-.93);c.lineTo(.91,-.54);c.lineTo(.64,.55);
+   c.lineTo(-.24,glass?2.15:1.24);c.lineTo(-1,.38);c.closePath();c.fill();
+   c.fillStyle=hot;c.beginPath();c.moveTo(-.72,-.93);c.lineTo(.91,-.54);c.lineTo(.28,.18);c.lineTo(-1,.38);c.fill();
+   c.fillStyle='#fff3cf';c.fillRect(-.76,-.91,1.03,.19);c.restore()
+  }
+  c.restore()
+ }
  function drawSparks(now){
   sparkFrame=0;pen.clearRect(0,0,W,H);
   if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear()}
   if(streaks.size)drawStreaks(now);
+  let imprints=globalThis.stdPower?.low?2:5;
   for(const [e,f] of sparks){
    const t=Math.max(0,(now-f.start)/280);
    if(t>=1){sparks.delete(e);continue}
@@ -522,7 +569,8 @@
    if(perfOn&&(x<-2*r||y<-2*r||x>W+2*r||y>H+2*r))continue;   // 화면 밖 불꽃은 그리지 않음
    const ratio=sparkRatio,alpha=Math.min(1,(1-t)*2);
    pen.setTransform(ratio,0,0,ratio,x*ratio,y*ratio);
-   if(f.heavy&&earth.naturalWidth){
+   if(f.imprint&&imprints-->0)breakGround(f,t,sparks.size>7||globalThis.stdPower?.low);
+   if(!f.imprint&&f.heavy&&earth.naturalWidth){
     pen.globalAlpha=alpha*(f.group?.24:.48);
     const h=earth.naturalHeight;
     pen.drawImage(earth,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);
@@ -547,7 +595,7 @@
     pen.fillStyle='#fff';pen.fillRect(a*.75,-.6,b*.85-a*.75,1.2);
    }
    pen.globalCompositeOperation='source-over';
-   if(f.heavy){
+   if(f.heavy&&!f.imprint){
     pen.globalAlpha=1;
     for(let j=0;j<5;j++){
      const dx=x+(j-2)*r*p*.65,dy=y+r*(t*t-1.8*t)*(1+j%2);
@@ -572,17 +620,22 @@
    const major=q.rangeKind==='world',heavy=!!(skill||q.critical||q.cadence==='heavy');
    const e=q.enemy,[x,y,h]=globalThis.enemyPaintPoint?.(e)||point(e);
    const crown=q.grade>=6&&globalThis.sovereign?.has(+globalThis.art53?.resolve(q.dishId)?.slice(1));
-   const hold=impactPrefs.hold?(crown?(skill?88:42):heavy?(major?120:70):0):0;
+   const direct=!q.secondary&&q.dishId&&q.grade>=1;
+   const hold=impactPrefs.hold?Math.round((crown?(skill?86:52):heavy?(major?96:61):direct?30:0)/Math.sqrt(sp())):0;
    power=Math.max(power,major?10:heavy?6:Math.min(3,1+(q.grade||1)*.24));
    white||=!crown&&!!(skill||q.critical);
    const color=({water:'#52dcff',ice:'#91ffff',earth:'#ff923d',magic:'#cc84ff',fire:'#ff5424',holy:'#ffe467',nature:'#87f849'})[q.rangeElement]||
     (q.dishId?unitFx.profile(q.dishId,q.grade).edge:'#ffbe35');
    const f=q.feel={x,y,start:now,until:now+hold,hold,heavy,kick:major?14:heavy?12:8,
     group:hits.length>1,r:Math.max(16,h),count:dense?4:heavy?10:6,color};
-   if(crown&&Number.isInteger(q.i)&&q.i>=0&&q.i<player.board.length){
+   f.imprint=!!(direct||q.rangeKind)&&q.loss>0;
+   f.glass=q.rangeElement==='water'||q.rangeElement==='ice'||globalThis.art53?.resolve(q.dishId)==='r027';
+   f.seed=(e.uid||0)%17;f.crown=!!crown;
+   if(crown)f.color=globalThis.regalia?.color(+art53.resolve(q.dishId).slice(1))||color;
+   if(f.imprint&&Number.isInteger(q.i)&&q.i>=0&&q.i<player.board.length){
     const [ox,oy]=unitCenter(q.i),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
     f.dx=dx/d;f.dy=dy/d;
-    f.kick=Math.min(h*.48,skill?18:10)*(e.type==='boss'?.48:1);
+    f.kick=Math.min(h*.54,crown?(skill?18:12):heavy?13:8)*(e.type==='boss'?.42:1);
    }
    reactions.set(e,f);
    if(!q.rangeKind&&(q.recipeCue==='area'||q.authoredSkill==='area'||['area','splash'].includes(q.cadence))&&!waves.has(q.i)){
@@ -592,7 +645,7 @@
   }
   if(sparks.size)startSparks(now);
   // Merge simultaneous full-screen accents to avoid strobing during volleys.
-  if(white&&impactPrefs.flash&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){
+  if(white&&impactPrefs.flash&&now-lastPulse>420&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){
    // Keep a transparent overlay mounted between hits. Reparenting it
    // invalidates the entire HUD through body:has() rules in Chromium.
    lastPulse=now;const cover=flash??=document.createElement('div');
