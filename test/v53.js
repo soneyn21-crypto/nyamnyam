@@ -41,6 +41,33 @@
   const img=cache.get(src)
   return {img,info,src:img.getAttribute('src')}
  }
+ // The bank seeks each attack by the simulation clock. In low power mode
+ // sample the original pose curve directly; no paused browser timeline, no
+ // repeated atlas/style key construction. Summons still play independently.
+ function sampledStrike(sprite,windup,aim){
+  if(!sprite.dataset.y53||reduce.matches)return
+  const m=warm(sprite)
+  if(!m?.img.naturalWidth)return
+  const [count,hit]=m.info
+  const duration=windup*count/hit
+  const sample=strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,m.src,count,hit,aim,true)
+  if(typeof sample!=='function')return
+  const css=sprite.style
+  let before=null,prev=-1,pose
+  return {duration,seek(time){
+   if(!before){
+    before=[css.backgroundImage,css.backgroundSize,css.backgroundPosition,css.transform]
+    css.backgroundImage='url("'+m.src+'")';css.backgroundSize=count*100+'% 100%'
+   }
+   const [i,t]=sample(Math.min(1,Math.max(0,time/duration)))
+   if(i!==prev){css.backgroundPosition=100*i/(count-1)+'% 0%';prev=i}
+   if(t!==pose){css.transform=t;pose=t}
+  },cancel(){
+   if(!before)return
+   ;[css.backgroundImage,css.backgroundSize,css.backgroundPosition,css.transform]=before
+   before=null
+  }}
+ }
  function attack(sprite,windup=300,speed=1,aim=[1,0]){
   if(!sprite||reduce.matches)return
   if(sprite.dataset.yori){
@@ -301,5 +328,5 @@
   contact(surface,'r'+sprite.dataset.y53,p.grade,{x,y,compact,angle:Math.atan2(dy,dx)*180/Math.PI,speed})
   p.swept=true
  }
- window.art53={resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,fromRecipe,contact}
+ window.art53={resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,sampledStrike,fromRecipe,contact}
 })()

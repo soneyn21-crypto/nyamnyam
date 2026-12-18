@@ -1,11 +1,16 @@
 // Distances are % of the sprite box, independent of simulation speed and damage.
-window.strikeFrames53=function(key,stage,src,count,hit,aim=[1,0]){
+window.strikeFrames53=function(key,stage,src,count,hit,aim=[1,0],sampled=false){
  const id=Number(key)
  if(Number(stage)===3||id>=76){
   // Drawn poses supply the whole movement. Mirror once toward the target.
   // Preserve simulation contact at hit/count, with a long load and fast release.
   const out=[],pivot=hit/count
   const edge=i=>i<=hit?pivot*(1-(1-i/hit)**1.35):pivot+(1-pivot)*((i-hit)/(count-hit))**.83
+  if(sampled){
+   const flip=(id===25||id===27?aim[0]>0:aim[0]<0)?'scaleX(-1)':'none'
+   const ends=Array.from({length:count},(_,i)=>edge(i+1))
+   return t=>{let i=0;while(i<count-1&&t>=ends[i])i++;return [i,flip]}
+  }
   for(let i=0;i<count;i++){
    const face={backgroundImage:'url('+src+')',backgroundSize:count*100+'% 100%',
     backgroundPosition:(100*i/(count-1))+'% 0%',transform:(id===25||id===27?aim[0]>0:aim[0]<0)?'scaleX(-1)':'none'}
@@ -42,6 +47,7 @@ window.strikeFrames53=function(key,stage,src,count,hit,aim=[1,0]){
   return 'translate('+dx*push*gain+'%,'+y+'%) rotate('+dir*r+'deg) scale('+dir*sx+','+sy+')'
  }
  // Duplicate the boundary to step the atlas and interpolate the stance independently.
+ if(sampled)return t=>[Math.min(count-1,Math.floor(t*count)),pose(t*count)]
  const frames=[]
  for(let i=0;i<count;i++){
   const face={backgroundImage:'url('+src+')',backgroundSize:count*100+'% 100%',backgroundPosition:(100*i/(count-1))+'% 0%'}

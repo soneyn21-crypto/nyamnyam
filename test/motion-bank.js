@@ -171,6 +171,11 @@ globalThis.motionBank=(()=>{
  }
  // Keep the frame clock on simulation time, including pauses and speed changes.
  const sheets53=new Map()
+ function seek53(o,t){
+  o.time=t
+  if(o.anim.seek)o.anim.seek(t)
+  else o.anim.currentTime=t
+ }
  function retire53(o){
   o.anim.cancel()
   o.sprite.classList.remove('swinging')
@@ -181,7 +186,7 @@ globalThis.motionBank=(()=>{
    if(o.owner!==s||!o.sprite.isConnected)continue
    const stamp=o.at==null?Math.min(o.lead-.0001,o.lead-o.due+delta):o.lead+s.time-o.at+delta
    const t=Math.min(o.duration-.1,Math.max(0,stamp*1000)+.01)
-   if(Math.abs(o.time-t)>2)o.anim.currentTime=o.time=t
+   if(Math.abs(o.time-t)>2)seek53(o,t)
   }
  }
  function sync53(s,pending,limited=false){
@@ -216,13 +221,13 @@ globalThis.motionBank=(()=>{
     const dx=(tx-x)*(laneWidth||1),dy=(ty-y)*(laneHeight||1)
     const d=Math.hypot(dx,dy),aim=d?[dx/d,dy/d]:[1,0]
     if(!o||o.at!=null||Math.sign(aim[0])!==Math.sign(o.aim[0])||aim[0]*o.aim[0]+aim[1]*o.aim[1]<.94){
-     const anim=art53.attack(sprite,lead*1000,1,aim)
+     const anim=(globalThis.stdPower?.low&&art53.sampledStrike?.(sprite,lead*1000,aim))||art53.attack(sprite,lead*1000,1,aim)
      if(!anim)continue
      if(o)retire53(o)
      sprite.classList.add("swinging")
      sprite.closest(".idleLife")?.classList.add("striking")
-     anim.pause()
-     o={anim,u,sprite,aim,lead,owner:s,duration:anim.effect.getTiming().duration};sheets53.set(i,o)
+     anim.pause?.()
+     o={anim,u,sprite,aim,lead,owner:s,duration:anim.duration??anim.effect.getTiming().duration};sheets53.set(i,o)
     }
    }
    if(!o)continue
@@ -231,7 +236,7 @@ globalThis.motionBank=(()=>{
    const t=Math.max(0,(lead+elapsed)*1000)
    if(t>=o.duration){retire53(o);sheets53.delete(i)}
    // Sample inside the intended step even when lead*1000 rounds just below hit/count.
-   else o.anim.currentTime=o.time=t+0.01
+   else seek53(o,t+0.01)
   }
  }
  function clear(){
@@ -489,7 +494,8 @@ globalThis.motionBank=(()=>{
   const choice=select(sprite,p.id,p.grade);
   if(!choice)return;
   choice.combo.index++;
-  weaponFx(sprite,choice,dx,dy,null,duration,true);
+  if(!globalThis.stdBattleFx?.sweep?.(p.i,fx.kind,fx.edge,Math.atan2(dy,dx),choice.i===1?-1:1,duration))
+   weaponFx(sprite,choice,dx,dy,null,duration,true);
   p.swept=true;
  }
  let fxGeo=new WeakMap();addEventListener('resize',()=>{fxGeo=new WeakMap()});

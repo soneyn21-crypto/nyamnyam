@@ -122,6 +122,7 @@
   return Math.round(sum*(1+codex().total)*heroFactor(slots,hero)*(1+synergy(slots,hero).bonus/100));
  }
  function setSlot(i,id){
+  if(!Number.isInteger(i)||i<0||i>=10||id&&!byId[id])return {ok:false,why:'자리 안 맞음'};
   if(id&&(!owned(id)||!slotFits(i,id)))return {ok:false,why:'자리 안 맞음'};
   const next=S.form.slots.slice();
   if(id){const j=next.indexOf(id);if(j>=0)next[j]=null}
@@ -189,11 +190,20 @@
  // ── 뽑기 ───────────────────────────────────────────────
  const G=D.gacha;
  const gachaLevel=()=>Math.min(G.levelMax,Math.floor(S.gacha.pulls/G.levelEvery));
- function rate7(since=S.gacha.since7){if(since+1>=G.pity7)return 100;let b=G.star[7]+gachaLevel()*G.levelStar7;if(since+1>G.soft7)b+=(since+1-G.soft7)/(G.pity7-G.soft7)*30;return b}
+ function rate7(since=S.gacha.since7,level=gachaLevel()){if(since+1>=G.pity7)return 100;let b=G.star[7]+level*G.levelStar7;if(since+1>G.soft7)b+=(since+1-G.soft7)/(G.pity7-G.soft7)*30;return b}
  function rates(){
-  const lvl=gachaLevel(),star={...G.star};star[6]+=lvl*G.levelStar6;star[7]+=lvl*G.levelStar7;
+  // Mirror rollOne: the seven-star draw sees the incremented counter.
+  // Lower stars and foils are weighted pools, not fixed percentages.
+  const lvl=gachaLevel(),star={...G.star},g=S.gacha;
+  const p7=rate7(g.since7,Math.min(G.levelMax,Math.floor((g.pulls+1)/G.levelEvery)));
+  star[7]=p7;
+  star[6]=Math.min(100-p7,g.since6+1>=G.pity6?100:G.star[6]+lvl*G.levelStar6);
+  const weights=G.star[1]+G.star[2]+G.star[3]+G.star[4]+G.star[5];
+  for(let n=1;n<6;n++)star[n]=(100-p7-star[6])*G.star[n]/weights;
   const rar={...G.rarity};rar.UR+=lvl*G.levelUR;
-  return {star,rarity:rar,level:lvl,pity6:G.pity6-S.gacha.since6,pity7:G.pity7-S.gacha.since7,soft:S.gacha.since7+1>G.soft7,rate7:rate7()};
+  const total=R.reduce((v,r)=>v+rar[r],0);
+  for(const r of R)rar[r]=100*rar[r]/total;
+  return {star,rarity:rar,level:lvl,pity6:G.pity6-g.since6,pity7:G.pity7-g.since7,soft:g.since7+1>G.soft7,rate7:p7};
  }
  function rollOne(){
   const g=S.gacha,lvl=gachaLevel();

@@ -141,7 +141,7 @@
  // Keep a small pool of dense-wave shots in their own layout boundary.
  const shots=[],leased=new Set();
  function clear(){
-  cur=null;streaks.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
+  cur=null;streaks.clear();sweeps.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
   for(const f of flights.values())retire(f);
   for(const entry of active)entry.dispose();
   for(const el of leased)release(el,el.trigger);
@@ -557,10 +557,51 @@
   }
   c.restore()
  }
+ // Dense waves share one canvas for weapon follow-through. A new strike
+ // from the same slot supersedes its old tail, not the victim's reaction.
+ const sweeps=new Map();
+ function sweep(i,kind,color,angle,dir,duration){
+  if(!globalThis.stdPower?.low||player.enemies.length<80||!impactPrefs.sprites||!ready())return false;
+  const [x,y]=unitCenter(i);
+  sweeps.set(i,{kind,color,angle,dir,duration,x,y,start:performance.now()});
+  startSparks();
+  return true;
+ }
+ function drawSweeps(now){
+  const size=Math.min(W*.10,H*.17);
+  for(const [i,f] of sweeps){
+   const t=Math.max(0,(now-f.start)/f.duration);
+   if(t>=1){sweeps.delete(i);continue}
+   const {kind,color,angle,dir}=f;
+   pen.save();pen.translate(f.x*W/100,f.y*H/100);pen.rotate(angle);
+   pen.globalAlpha=Math.min(1,2*(1-t));pen.scale(size,size);
+   if(kind==='spear'){
+    pen.translate(.36+t*.48,0);
+    for(const [fill,r] of [[color,.082],['#fff',.033]]){
+     pen.fillStyle=fill;pen.beginPath();pen.moveTo(-.32,0);pen.lineTo(.24,-r);
+     pen.lineTo(.64,0);pen.lineTo(.24,r);pen.closePath();pen.fill();
+    }
+   }else{
+    const blunt=kind==='blunt',twin=kind==='twin';
+    for(let k=0;k<(twin?2:1);k++){
+     const sign=k?-dir:dir;
+     pen.save();pen.rotate(sign*((t-.46)*(blunt?.55:1.8)+(twin?.38:0)));
+     for(const [ink,width] of [[color,.105],['#fff',.038]]){
+      pen.lineWidth=width;pen.strokeStyle=ink;pen.beginPath();
+      pen.arc(.12,0,(blunt?.48+.45*t:.65+.16*t),-.72,.72);pen.stroke();
+      if(blunt){pen.beginPath();pen.arc(.12,0,.35+.45*t,-.55,.55);pen.stroke()}
+     }
+     pen.restore();
+    }
+   }
+   pen.restore();
+  }
+ }
  function drawSparks(now){
   sparkFrame=0;pen.clearRect(0,0,W,H);
-  if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear()}
+  if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear();sweeps.clear()}
   if(streaks.size)drawStreaks(now);
+  if(sweeps.size)drawSweeps(now);
   let imprints=globalThis.stdPower?.low?2:5;
   // Limit only coincident additive texture passes. Preserve per-hit kick and fragments.
   let highlights=packed()?4:Infinity;
@@ -607,7 +648,7 @@
    }
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
-  if(sparks.size||streaks.size)sparkFrame=requestAnimationFrame(drawSparks);
+  if(sparks.size||streaks.size||sweeps.size)sparkFrame=requestAnimationFrame(drawSparks);
   else sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
   // Keep the transparent canvas mounted until clear() between battles.
  }
@@ -886,7 +927,7 @@
    if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
   };
  }
- window.stdBattleFx={clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+ window.stdBattleFx={sweep,clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();
 
 // Area art has its own surface. Never lease or evict an impact strip.
@@ -962,17 +1003,35 @@
   sheets.set(element,{...sheets.get(element),[phase]:sheet});
  }
  const manifest=fetch(root+'index.json').then(r=>r.json());
+ let loadGeneration=0;
  function loadSheets(small){
+  const generation=++loadGeneration;
   return manifest.then(({defaults,elements,available})=>{
    const requests=[];
    for(const [element,overrides] of Object.entries(elements)){
     if(!/^[a-z0-9-]+$/.test(element))continue;
     for(const phase of ['cast','projectile','impact','residue']){
      const config=overrides[phase]===undefined?defaults[phase]:overrides[phase];
-     if(config&&(!available||available.includes(element+'_'+phase)))requests.push(loadPhase(element,phase,config,small));
+     if(config&&(!available||available.includes(element+'_'+phase)))requests.push({element,phase,config});
     }
    }
-   return Promise.allSettled(requests);
+   const load=job=>loadPhase(job.element,job.phase,job.config,small);
+   if(!small)return Promise.allSettled(requests.map(load));
+   // Limit decode bursts while preparation switches into an active wave.
+   // Choose the next element from the board, then finish optional residue.
+   const work=async()=>{
+    while(requests.length&&generation===loadGeneration){
+     const active=new Set();
+     if(typeof player!=='undefined'&&player?.board){
+      for(const u of player.board)if(u)active.add(fx.element(u));
+     }
+     let i=requests.findIndex(q=>active.has(q.element)&&q.phase!=='residue');
+     const job=requests.splice(Math.max(i,0),1)[0];
+     try{await load(job)}catch{}
+     if(requests.length)await new Promise(r=>setTimeout(r,active.size?36:5));
+    }
+   };
+   return Promise.allSettled([work(),work()]);
   }).catch(()=>{}); // Offline, missing or invalid manifest keeps the original effects.
  }
  fx.skillSheetsReady=loadSheets(lite);
@@ -1248,8 +1307,12 @@
   const host=$('enemies');
   if(perfOn&&sized!==host&&typeof ResizeObserver==='function'){sized=host;dirty=true;new ResizeObserver(()=>{dirty=true}).observe(host)}
   if(perfOn&&!dirty&&W&&H&&canvas.width){if(canvas.parentNode!==host)host.append(canvas);return true}
-  if(!canvas.isConnected||W!==host.clientWidth||H!==host.clientHeight){
-   W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;
+  // Share the lane observer with the enemy renderer. A layout read here can
+  // synchronously flush the entire grid on the first cast after a resize.
+  const w=perfOn&&typeof laneWidth==='number'&&laneWidth?Math.round(laneWidth):host.clientWidth;
+  const h=perfOn&&typeof laneHeight==='number'&&laneHeight?Math.round(laneHeight):host.clientHeight;
+  if(!canvas.isConnected||W!==w||H!==h){
+   W=w;H=h;if(!W||!H)return;
    const ratio=Math.min(2,devicePixelRatio||1);
    canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
    ctx.setTransform(ratio,0,0,ratio,0,0);host.append(canvas);

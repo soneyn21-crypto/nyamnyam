@@ -280,7 +280,7 @@
  function rangePreview(u){
   const box=h('div','sysRangeBox');
   let best=[1,1,0];for(let x=1;x<8;x++)for(let y=1;y<8;y++){const c=S.coverage(u.range,x,y,u.support?1.15:1);if(c>best[2])best=[x,y,c]}
-  const cells=S.coverCells(u.range,best[0],best[1]);
+  const cells=S.coverCells(u.range,best[0],best[1],u.support?1.15:1);
   const s=18,pts=S.PATH.map(([x,y])=>(x*s+s/2)+','+(y*s+s/2));
   let svg='<svg viewBox="0 0 '+(9*s)+' '+(9*s)+'" class="sysRangeSvg" role="img" aria-label="경로 덮는 비율 '+Math.round(best[2]*100)+'%"><rect x="'+s/2+'" y="'+s/2+'" width="'+8*s+'" height="'+8*s+'" class="road"/>';
   for(const [x,y] of cells)svg+='<circle cx="'+(x*s+s/2)+'" cy="'+(y*s+s/2)+'" r="3.2" class="lit"/>';
@@ -320,7 +320,7 @@
   const r=S.rates();const d=h('dialog','sysOdds rates53');d.setAttribute('aria-label','요리몬 뽑기 확률');
   d.innerHTML='<h3 tabindex="-1" autofocus>뽑기 확률</h3><div class="ratesBody53"><table><tr><th>별</th><th>확률</th></tr>'+Object.entries(r.star).map(([s,p])=>'<tr><td>★'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
    +'<table><tr><th>희귀도</th><th>확률</th></tr>'+Object.entries(r.rarity).map(([s,p])=>'<tr><td>'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
-   +'<p>★6 '+D.gacha.pity6+'회마다 보장 · ★7 '+D.gacha.pity7+'회 보장('+D.gacha.soft7+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p></div><button type="button" class="sysBtn" data-glyph="exit" aria-label="닫기">닫기</button>';
+   +'<p>다음 1회 기준 · ★6 이상 '+D.gacha.pity6+'회 이내 보장 · ★7 '+D.gacha.pity7+'회 보장('+(D.gacha.soft7+1)+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p></div><button type="button" class="sysBtn" data-glyph="exit" aria-label="닫기">닫기</button>';
   d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
  }
  // 전체 화면 격자 → 상위 카드 확대 연출(건너뛰기 가능)
