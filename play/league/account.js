@@ -1,6 +1,11 @@
 (()=>{
  const cloud=location.hostname.endsWith('.github.io')
  const keys=['nyam.recipe.solo.progress.v1',...['collection','heroes','tutorial','foil','stageUnlock','nick','sys','firstGuide'].map(x=>'nyamnyam.play.'+x+'.v1')]
+ // Progress that older clients kept only on the device. Never transfer device
+ // settings, login tokens or a guest's progress into an existing account.
+ const extra=['herograde','stars','library','reel','titles','recipeJournal','records','hands.seen','firstwin','guardianGoal','feast.best','restaurant','bestwave','shop.wishes','firstPurchase','speed3.owned'].map(x=>'nyamnyam.play.'+x+'.v1')
+ extra.push('nyamnyam.play.fragments.v2','nyamnyam.play.story.v2')
+ keys.push(...extra)
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
@@ -154,10 +159,15 @@
    }else{
     if(!user)localStorage.setItem('fdp-guest-backup',JSON.stringify(data))
     if(op==='join')localStorage.removeItem('fdp-league-key')
-    restore(d.snapshot)
+    // A refresh of the same profile can precede its first expanded upload.
+    const saved={...d.snapshot}
+    if(user&&d.name===user){
+     for(const k of extra)if(!(k in saved)&&typeof data[k]==='string')saved[k]=data[k]
+    }
+    restore(saved)
     localStorage.setItem('fdp-user',d.name)
     localStorage.setItem('fdp-rev',d.rev)
-    localStorage.setItem('fdp-synced',JSON.stringify(snapshot()))
+    localStorage.setItem('fdp-synced',JSON.stringify(Object.fromEntries(keys.filter(k=>typeof d.snapshot[k]==='string').map(k=>[k,d.snapshot[k]]))))
    }
    location.reload()
   }catch(e){update(e.name==='TimeoutError'||e instanceof TypeError?'연결이 지연됐어요. 다시 시도해 주세요.':e.message)}

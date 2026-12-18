@@ -61,16 +61,33 @@
   read(valid?pos.index:0,valid?Number(pos.ratio)||0:0);
  };
  const list=document.getElementById('cinemaList'),detail=document.getElementById('cinemaDetail');
+ const reelKey='nyamnyam.play.reel.v1';
+ let marks={};
+ function mark(i,pos){
+  if(pos)marks[i]=pos;else delete marks[i];
+  try{localStorage.setItem(reelKey,JSON.stringify(marks))}catch{}
+  const tag=list.children[i+1]?.querySelector('small');
+  if(tag)tag.textContent=badgeFor(i);
+ }
+ const badgeFor=i=>'제'+(i+1)+'장'+(marks[i]?' · 이어보기':'');
  function film(i){
   if(i>=limit())return;
   const [title,...prose]=chapters[i];
-  showChapterFilm(title,prose,i,score(i),cast[i+1]);
+  showChapterFilm(title,prose,i,score(i),cast[i+1],marks[i],pos=>mark(i,pos));
  }
  window.openChapters=async()=>{
   list.replaceChildren();
   detail.textContent='이야기를 불러오는 중';
   try{await fetchChapters()}catch{detail.textContent='이야기를 다시 열어 주세요';return}
   const n=limit();
+  marks={};
+  try{
+   const saved=JSON.parse(localStorage.getItem(reelKey)||'{}');
+   for(let i=0;i<n;i++){
+    const pos=saved[i];
+    if(Number.isInteger(pos?.para)&&pos.para>=0&&pos.para<chapters[i].length-1&&Number.isInteger(pos.start)&&pos.start>=0)marks[i]=pos;
+   }
+  }catch{}
   detail.textContent=n===40?'전 40장 해금':n+' / 40장 · 월드 '+n+' 완료 시 다음 장 해금';
   const add=(title,src,badge,click)=>{
    const el=document.createElement('button'),pic=new Image(),name=document.createElement('strong'),tag=document.createElement('small');
@@ -80,7 +97,7 @@
   add('프롤로그','art/chapters/1.webp','연속 재생',()=>showTheaterFilm('프롤로그',0));
   chapters.forEach(([title],i)=>{
    const unlocked=i<n;
-   const b=add(unlocked?title.slice(3):'월드 '+(i+1)+' 진입 시 해금',chapterArt(i),'제'+(i+1)+'장',()=>film(i));
+   const b=add(unlocked?title.slice(3):'월드 '+(i+1)+' 진입 시 해금',chapterArt(i),unlocked?badgeFor(i):'제'+(i+1)+'장',()=>film(i));
    b.disabled=!unlocked;
   });
   list.scrollTop=0;

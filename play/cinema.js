@@ -173,12 +173,16 @@ const storyCuts=[
  {"0": "f13:embers", "1": "w", "2": "b:wax", "3": "f7", "4": "h", "6": "f43", "7": "47:home", "9": "b", "11": "47", "12": "55:wax", "13": "f13:embers", "14": "48:wall", "17": "f2", "19": "k:home", "21": "42", "22": "k", "24": "56:wax", "26": "56"}
 ];
 // Each paragraph keeps its place across reflow and replay. The novel is the sole script.
-function showChapterFilm(title,prose,chapter,score,cast){
+function showChapterFilm(title,prose,chapter,score,cast,bookmark,onMark){
  const d=document.createElement('dialog');
  d.className='filmScreen chapterFilm';d.dataset.score=score;
  d.innerHTML='<div class="chapterScene"></div><header><strong></strong><button class="filmSkip">닫기</button></header><div class="filmLine" aria-live="polite"></div><footer><button>이전</button><button>일시정지</button><button>다음</button></footer>';
  const scene=d.firstChild,line=d.querySelector('.filmLine'),heading=d.querySelector('strong');
  const [exit,back,pause,next]=d.querySelectorAll('button');
+ const restart=document.createElement('button');
+ restart.className='filmRestart';restart.textContent='처음부터';
+ restart.onclick=()=>{at=0;draw(true)};
+ heading.before(restart);
  const world=chapterArt(chapter);
  const cues=storyCuts[chapter];
  const art=code=>{
@@ -198,10 +202,10 @@ function showChapterFilm(title,prose,chapter,score,cast){
  });
  const warm=new Image();
  const progress=document.createElement('i');progress.className='chapterProgress';d.append(progress);
- let pages=[],at=0,timer,paused=false;
+ let pages=[],at=0,timer,paused=false,pending,deadline;
  document.body.append(d);d.showModal();
  function paginate(){
-  const old=pages[at];pages=[];
+  const old=bookmark;pages=[];
   const ctx=document.createElement('canvas').getContext('2d'),style=getComputedStyle(line);
   ctx.font=style.fontSize+' '+style.fontFamily;
   const width=(line.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))*.96;
@@ -237,11 +241,16 @@ function showChapterFilm(title,prose,chapter,score,cast){
   at=old?Math.max(0,pages.findLastIndex(p=>p.para===old.para&&p.start<=old.start)):0;
   draw();
  }
- function draw(){
+ function draw(moved=false){
   clearTimeout(timer);
   const {para,copy}=pages[at],{src,theme}=scenes[para];
   if(d.dataset.score!==theme)d.dataset.score=theme;
   progress.style.transform='scaleX('+((at+1)/pages.length)+')';
+  restart.hidden=!at;
+  if(moved){
+   bookmark=at?{para,start:pages[at].start}:null;
+   onMark?.(bookmark);
+  }
   if(previous!==at){
    sound?.pause();sound=null;
    const fx=copy.includes('길게 둘')?'knock':copy.includes('황실의 종이')?'bell':null;
@@ -252,33 +261,54 @@ function showChapterFilm(title,prose,chapter,score,cast){
   line.textContent=copy;
   if(scene.dataset.src!==src){
    scene.dataset.src=src;
-   const img=new Image();img.alt='';img.decoding='async';
+   // A late response from a previous visit to the same scene must not
+   // replace the current image or restart the reading timer.
+   clearTimeout(deadline);
+   const img=pending=new Image();img.alt='';img.decoding='async';
    const actor=/portraits|worldboss/.test(src);
    img.className=actor?'chapterActor':'chapterStill';
-   const backdrop=actor?world:src;
+   scene.classList.add('awaitArt');
    const reveal=()=>{
-    if(!d.open||scene.dataset.src!==src)return;
-    scene.style.setProperty('--vista','url("'+backdrop+'")');
-    scene.classList.toggle('actorShot',actor);
+    if(!d.open||pending!==img)return;
+    clearTimeout(deadline);pending=null;
+    scene.classList.remove('awaitArt');
+    scene.style.setProperty('--vista','url("'+(actor?world:img.src)+'")');
+    scene.classList.toggle('actorShot',actor&&img.className==='chapterActor');
     scene.replaceChildren(img);
     const nextScene=scenes.slice(para+1).find(s=>s.src!==src);
     if(nextScene)warm.src=nextScene.src;
+    schedule();
    };
    img.onload=reveal;
-   img.onerror=()=>{img.onerror=null;img.className='chapterStill';img.src=world};
+   img.onerror=()=>{
+    if(!d.open||pending!==img)return;
+    img.onerror=null;img.className='chapterStill';img.src=world;
+   };
+   deadline=setTimeout(()=>{
+    if(!d.open||pending!==img)return;
+    pending=null;scene.classList.remove('awaitArt');
+    scene.replaceChildren();scene.style.setProperty('--vista','url("'+world+'")');
+    schedule();
+   },8000);
    img.src=src;
   }
   back.disabled=!at;next.textContent=at===pages.length-1?'완료':'다음';
-  if(!paused&&!document.hidden)timer=setTimeout(forward,Math.max(2200,1050+copy.length*117)+(pages[at+1]?.para!==para?550:0)+(at===pages.length-1?1200:0));
+  schedule();
  }
- function forward(){if(at+1<pages.length){at++;draw()}else d.close()}
- back.onclick=()=>{if(at){at--;draw()}};
+ function schedule(){
+  clearTimeout(timer);
+  if(pending||paused||document.hidden||!d.open)return;
+  const {copy,para}=pages[at];
+  timer=setTimeout(forward,Math.max(2200,1050+copy.length*117)+(pages[at+1]?.para!==para?550:0)+(at===pages.length-1?1200:0));
+ }
+ function forward(){if(at+1<pages.length){at++;draw(true)}else{onMark?.(null);d.close()}}
+ back.onclick=()=>{if(at){at--;draw(true)}};
  pause.onclick=()=>{paused=!paused;if(paused)sound?.pause();pause.textContent=paused?'계속 보기':'일시정지';draw()};
  next.onclick=forward;exit.onclick=()=>d.close();
  scene.onclick=line.onclick=forward;
  const ro=new ResizeObserver(paginate);
  const visibility=()=>{if(document.hidden)clearTimeout(timer);else if(d.open)draw()};
  document.addEventListener('visibilitychange',visibility);
- d.onclose=()=>{sound?.pause();ro.disconnect();clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);d.remove()};
+ d.onclose=()=>{sound?.pause();clearTimeout(deadline);ro.disconnect();clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);d.remove()};
  paginate();ro.observe(line);
 }
