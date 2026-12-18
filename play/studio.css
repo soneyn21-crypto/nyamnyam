@@ -269,3 +269,15 @@
  #shopDetail .stdDetailActions:has(>button:only-child){display:flex!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}
  #shopDetail .stdDetailActions>button.stdPrimary:only-child{flex:1 1 auto!important;max-width:none!important}
 }
+@layer studio {
+ #chefAuth form div button[data-glyph]::before,#chefAuth form div button[data-glyph]::after{display:none!important;content:none!important}
+ #chefAuth[data-view=profile] p{display:grid!important;justify-items:center;gap:5px;padding:clamp(8px,2dvh,16px);border-radius:14px;background:#101934a8;box-shadow:inset 0 0 0 1px #ffe8af45;color:#fff6df;font-size:clamp(16px,4dvh,21px)!important;overflow-wrap:anywhere;min-width:0}
+ #chefAuth .accountState{color:#99f5cd;display:flex;align-items:center;gap:6px;font-size:clamp(13px,3dvh,16px)}
+ #chefAuth .accountState::before{content:"";width:26px;height:26px;background:url(art/kitchen/hat.webp) center/contain no-repeat}
+ #chefAuth form div button[value=logout]{background:linear-gradient(#713e4a,#452031)!important;border-color:#f0be97!important;color:#fff1df!important;order:2!important}
+ #chefAuth[data-view=profile] form div:not(:has(.recover)) button{grid-column:1/-1!important}
+ #chefAuth[data-view=profile] #cloudNote{grid-row:3;color:#d4e2f6!important}
+ #chefAuth[data-view=duplicate] h2{font-size:clamp(16px,4dvh,22px)!important;color:#ffdc85!important}
+ #chefAuth[data-view=duplicate] .editMail{order:0!important}
+ #chefAuth[data-view=duplicate] input[readonly]{color:#54412b!important}
+}

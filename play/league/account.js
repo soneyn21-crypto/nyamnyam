@@ -4,7 +4,7 @@
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
-  if(cloud)return (await import('./cloud.js?v=recovery99')).account(body)
+  if(cloud)return (await import('./cloud.js?v=account112')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()
@@ -13,15 +13,23 @@
  }
  const user=localStorage.getItem('fdp-user')||''
  let rev=Number(localStorage.getItem('fdp-rev')),last=localStorage.getItem('fdp-synced'),saving,stopped=false,status=''
- function update(v){status=v;const el=document.getElementById('cloudNote');if(el)el.textContent=v}
+ function update(v){
+  if(user&&dialog.dataset.view==='profile'){
+   if(stopped&&dialog.open&&!busy){status=v;open();return}
+   const badge=dialog.querySelector('.accountState')
+   if(badge)badge.textContent=checked?'로그인 중':v.includes('오프라인')?'오프라인':'계정 확인 중'
+  }
+  status=v
+  document.getElementById('cloudNote').textContent=v
+ }
  async function save(){
   if(!user||stopped||user!==localStorage.getItem('fdp-user'))return
   if(saving)return saving
   const data=snapshot(),str=JSON.stringify(data)
   if(str===last)return
   saving=request({op:'save',name:user,rev,snapshot:data}).then(d=>{
-   rev=d.rev;last=str;localStorage.setItem('fdp-rev',rev);localStorage.setItem('fdp-synced',last);update('동기화 완료')
-  }).catch(e=>{update(e.message);if(e.message.includes('로그인'))stopped=true}).finally(()=>saving=null)
+   checked=true;rev=d.rev;last=str;localStorage.setItem('fdp-rev',rev);localStorage.setItem('fdp-synced',last);update('동기화 완료')
+  }).catch(e=>{if(e.message.includes('로그인'))stopped=true;update(e.message)}).finally(()=>saving=null)
   return saving
  }
  const button=document.createElement('button')
@@ -37,9 +45,10 @@
  document.body.append(dialog)
  const form=dialog.querySelector('form'),[id,pw]=form.querySelectorAll('input')
  if(cloud){id.type='email';id.maxLength=254;id.placeholder='이메일 주소';id.setAttribute('aria-label','이메일 주소')}
- let waiting=false,busy=false,lastTry=0,resendAt=0,timer
+ let checked=false,waiting=false,busy=false,lastTry=0,resendAt=0,timer
  const heading=form.querySelector('h2'),hint=form.querySelector('p')
  function waitForMail(sent){
+  dialog.dataset.view='pending'
   waiting=true
   heading.textContent='메일 인증 대기 중'
   hint.textContent=id.value+' · 메일에서 인증하고 이 앱으로 돌아오세요.'
@@ -55,7 +64,7 @@
    b.textContent=left>0?'재전송 '+left+'초':'다시 보내기'
   }
   tick();timer=setInterval(tick,500)
-  update(sent?'스팸함 확인 · 기존 회원은 인증 확인으로 로그인':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
+  update(sent?'메일이 안 보이면 스팸함도 확인하세요.':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
  }
  function resume(){
   if(!waiting||busy||!dialog.open||document.hidden||Date.now()-lastTry<1500)return
@@ -70,13 +79,21 @@
    channel.onmessage=()=>setTimeout(resume,1600)
   }
  }
- function open(){
-  heading.textContent='셰프 계정'
-  id.hidden=pw.hidden=false
+ function open(existing=false){
+  const connected=user&&!stopped
+  dialog.dataset.view=connected?'profile':existing?'duplicate':user?'expired':'guest'
+  heading.textContent=connected?'내 계정':existing?'이미 있는 계정입니다':user?'다시 로그인':'셰프 계정'
+  id.hidden=pw.hidden=!!connected
+  pw.required=!connected
+  if(!existing)pw.value=''
   if(cloud){id.autocapitalize='none';id.spellcheck=false;pw.minLength=8;pw.placeholder='비밀번호 · 8자 이상'}
 
-  form.querySelector('p').textContent=user?'모험 진행 · 편성 · 영웅 자동 저장':'가입하면 게스트 기록을 이어받고, 로그인하면 계정 기록을 불러옵니다.'
-  form.querySelector('div').innerHTML=(user?'<button value="logout">로그아웃</button><button value="login">다시 로그인</button>':'<button value="login">로그인</button><button value="join">회원가입</button>')
+  hint.textContent=connected?user:existing?'가입된 이메일이에요. 비밀번호로 로그인하세요.':user?'저장된 계정으로 다시 연결하세요.':'가입하면 현재 기록을, 로그인하면 계정 기록을 이어가요.'
+  const actions=form.querySelector('div')
+  actions.innerHTML=connected?'<button value="logout">로그아웃</button>':'<button value="login">로그인</button>'+(user?'<button value="logout">로그아웃</button>':existing?'<button type="button" class="editMail">주소 수정</button>':'<button value="join">회원가입</button>')
+  if(existing)actions.querySelector('.editMail').onclick=()=>{
+   const email=id.value;status='';open();id.value=email;id.focus();id.select()
+  }
   if(cloud){
    const recover=document.createElement('button')
    recover.type='button';recover.className='recover';recover.textContent='비밀번호 재설정'
@@ -93,18 +110,25 @@
    }
    form.querySelector('div').append(recover)
   }
-  id.value=user;id.readOnly=!!user
+  if(!existing)id.value=user
+  id.readOnly=!!user||existing
   form.querySelector('[value=logout]')?.setAttribute('formnovalidate','')
-  update(status||'다른 서비스와 다른 비밀번호를 사용하세요.')
-  dialog.showModal()
+  if(connected){
+   const badge=document.createElement('strong')
+   badge.className='accountState'
+   badge.textContent=checked?'로그인 중':'계정 확인 중'
+   hint.prepend(badge)
+  }
+  update(existing?'인증 메일을 기다릴 필요가 없어요.':status||(connected?'모험 진행 · 편성 · 영웅 자동 저장':'다른 서비스와 다른 비밀번호를 사용하세요.'))
+  if(!dialog.open)dialog.showModal()
  }
  dialog.onclose=()=>{waiting=false;clearInterval(timer);pw.value='';if(!user)status=''}
- button.onclick=open
+ button.onclick=()=>open()
  window.chefCloud={user,open,save}
  form.onsubmit=async e=>{
   e.preventDefault()
   const op=e.submitter?.value||'login'
-  if(!op||busy)return
+  if(!op||busy||dialog.dataset.view==='profile'&&op!=='logout')return
   if(cloud&&op==='join'&&(pw.value===id.value.trim()||/^(.)\1+$/.test(pw.value))){
    update('이메일과 다른 비밀번호를 사용하고 반복 문자를 피해 주세요.')
    pw.focus();return
@@ -120,7 +144,7 @@
    if(op==='logout'&&last!==JSON.stringify(snapshot())&&!confirm('저장되지 않은 기록이 있어요. 로그아웃할까요?'))return
    const data=snapshot()
    const d=await request({op,name:id.value.trim(),password:pw.value,key:localStorage.getItem('fdp-league-key'),snapshot:cloud||op==='join'?data:{}})
-   if(d.loginSuggested){update('메일이 오지 않으면 로그인해 주세요.');form.querySelector('[value=login]').disabled=false;form.querySelector('[value=login]').focus();return}
+   if(d.loginSuggested){if(dialog.open){open(true);heading.focus()}return}
    if(d.pending){if(dialog.open)waitForMail(op!=='login');return}
    waiting=false;clearInterval(timer)
    stopped=true
@@ -144,7 +168,10 @@
   addEventListener('pagehide',save)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})
   request({op:'status'}).then(d=>{
-   if(d.name!==user||d.rev!==rev){stopped=true;update('다시 로그인해 주세요');button.textContent='다시 로그인'}
-  }).catch(()=>update('오프라인 · 저장 대기'))
+   if(d.name===user&&d.rev===rev){checked=true;update('모험 진행 · 편성 · 영웅 자동 저장')}else{stopped=true;update('다시 로그인해 주세요');button.textContent='다시 로그인'}
+  }).catch(e=>{
+   if(e.message.includes('로그인')){stopped=true;update('로그인이 만료됐어요.');button.textContent='다시 로그인'}
+   else update('오프라인 · 저장 대기')
+  })
  }
 })()
