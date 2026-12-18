@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=raid127'
+import {rooms} from './rooms.js?v=raid129'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -106,35 +106,42 @@ main button[data-op=find] img{width:1.5em;height:1.5em}
  main:has([data-op=find])>article:nth-of-type(2) button{min-height:32px;padding:2px}
 }
 
-.raidTeam{display:flex;flex:none;gap:5px;overflow-x:auto;justify-content:safe center;align-items:center}
-.raidTeam button{flex:0 0 clamp(108px,13vw,164px);display:grid;justify-items:center;gap:3px;padding:4px;font-size:clamp(11px,3.2dvh,16px);background:linear-gradient(#2a605e,#102431);color:#fff1c9;white-space:normal;overflow-wrap:anywhere}
-.raidTeam button.weak{background:linear-gradient(#fff4b2,#ffbd50);color:#48200f}
-.raidTeam button:disabled{opacity:.78}
-.fighter{overflow:hidden;display:grid;place-items:center;width:100%;height:clamp(34px,11dvh,90px)}
-.fighter>*{display:block;height:100%;max-height:100%;min-height:0;aspect-ratio:1;max-width:100%;background-repeat:no-repeat}
-.fighter img{position:static;width:100%;height:100%;object-fit:contain}
-main:has(.raid){display:flex;flex-direction:column;gap:1.5dvh}
-main:has(.raid) .row{margin:0}
-.raid{flex:1;min-height:86px;display:grid;grid-template-columns:42% 1fr;gap:2%;margin:0 0 5px;border:1px solid #cc985e;overflow:hidden;border-radius:12px;background:#17182c}
-.raidArt{position:relative;min-height:0;background-size:cover;background-position:center}
-.raidArt img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 4px 4px #1d1223)}
-.raidArt strong{position:absolute;right:6%;top:8%;color:#ffde69;text-shadow:0 2px 4px #21080f;font-size:1.6em}
-.raidInfo{display:grid;align-content:center;justify-items:center;gap:1.5dvh}
-.raidInfo b{font-size:1.25em;color:#ffe5a8}
-.raidInfo em{font-style:normal;color:#90f6ce}
-.raidInfo progress{width:86%;height:4dvh;accent-color:#ef5753}
-main .row:has([data-op=hit]){padding:0;background:none;border:0}
-main .raidTeam button[data-op=hit]{height:auto;display:grid;grid-template-rows:auto auto auto;padding:11px 4px 13px;line-height:1.1;border-image:url(art/press/3.webp) 78 138 fill/42% 1.4em!important;color:#fff5d8!important;background:none!important}
-main button[data-op=hit].weak{border-image-source:url(art/press/2.webp)!important;color:#411b0d!important;text-shadow:none!important}
-main button[data-op=hit]:disabled{opacity:.73}
-main .raidTeam button[data-op=hit] small{font-size:.95em}
-main .raidTeam button[data-op=hit] b{font-weight:400}
-@media(max-height:380px){
- main:has(.raid){gap:3px;padding:3px}
- .raidInfo{gap:2px;font-size:11px}
- main .raidTeam button[data-op=hit]{padding:8px 6px;gap:2px}
- main .raidTeam .fighter{height:32px}
- main:has(.raid) .row{padding:0}
+main:has(.raid){padding:0}
+.raid{display:grid;height:100%;grid-template-rows:auto 1fr auto;background:#171327;font-size:clamp(12px,3.3dvh,18px)}
+.raidHud,.commands{display:flex;align-items:center;justify-content:space-between;gap:2%;padding:1dvh 2%}
+.raidHud b{color:#ffebb2}.raidHud strong{color:#ffcb70}
+.life,.unitLife{overflow:hidden;border-radius:20px;background:#37182c;position:relative;border:1px solid #ffc760}
+.life{flex:1;height:1.45em}
+.life i,.unitLife i{height:100%;display:block;background:linear-gradient(#ff9772,#eb372e 48%,#a60e31)}
+.life span{position:absolute;inset:0;display:grid;place-items:center;text-shadow:1px 1px 2px black}
+.arena{position:relative;background:center/cover;overflow:hidden;container-type:size;isolation:isolate}
+.giant,.raider,.missile,.raidNumber{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;pointer-events:none}
+.giant{width:min(32cqw,72cqh);top:49%;left:77%}
+.giant img,.body,.body>*,.body img{width:100%;height:100%;object-fit:contain}
+.giant img,.body{filter:drop-shadow(0 4px 3px #42201299)}
+.raider{width:min(11cqw,24cqh)}
+.body .guardianActor{display:block;background:url(guardian-actions.webp) 0% var(--actor-row)/200% 400% no-repeat}
+.body .yoriActor{background-image:var(--ys)!important;background-size:var(--yn) 100%!important;background-position:0 0}
+.burst{position:absolute;transform:translate(-50%,-50%);width:min(15cqw,32cqh);height:auto;z-index:2;pointer-events:none}
+.unitLife{height:clamp(4px,1.6cqh,7px);width:76%;margin:-3% auto 0;border-color:#312521}
+.unitLife i{background:#57fb78}
+.fallen{opacity:.46;filter:grayscale(1);rotate:-25deg}
+.missile{width:min(5cqw,11cqh);height:auto;object-fit:contain;z-index:2;filter:drop-shadow(1px 1px 2px #401526)}
+.raidNumber{white-space:nowrap;aspect-ratio:auto;font-size:1.25em;text-shadow:0 2px 2px #300e15,1px -1px 2px #300e15,-1px 0 #471327;z-index:3}
+.warning{position:absolute;inset-inline:0;height:27%;translate:0 -50%;border-block:2px solid #ff4028;background:linear-gradient(90deg,#ff131a8f,#ff151b51);z-index:-1}
+.warning.all{height:100%}
+.guarded .warning{background:#0adff866;border-color:cyan}
+.guarded .body{filter:drop-shadow(0 0 6px cyan) drop-shadow(0 0 3px white)}
+.charge{width:36%;display:grid;gap:2px;color:#ffe5a0}
+.charge progress{height:.75em;width:100%;accent-color:#ffd14f}
+.commands button[hidden]{display:none!important}
+.commands button:disabled{filter:saturate(.25);opacity:.8}
+main .commands button:is([data-op=deploy],[data-op=guard]:enabled){border-image-source:url(art/press/2.webp)!important;color:#451d11!important;text-shadow:0 1px #fff3c1!important}
+.raid:has(.danger) button[data-op=guard]:enabled{filter:drop-shadow(0 0 5px gold)}
+@media(prefers-reduced-motion:no-preference){
+ .giant img,.raider:not(.fallen) .body{animation:breath 1.6s ease-in-out infinite alternate}
+ .raider:nth-child(even) .body{animation-delay:-.85s}
+ @keyframes breath{to{translate:0 -5%}}
 }
 
 `

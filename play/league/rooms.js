@@ -1,3 +1,4 @@
+import {raid} from './raid.js?v=129'
 import {compete} from './cloud.js?v=sync93'
 import {findDuel} from './public.js?v=sync93'
 const encode=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
@@ -33,79 +34,22 @@ export function rooms({root,btn,row,card,close,render}){
   const r=room={}
   const boss=op==='boss'
   if(boss){
-   const sys=window.nyamSys
-   const affinity={fire:1,bolt:1,light:1,ice:2,water:2,dark:2,nature:3,earth:3,sweet:3}
-   r.team=sys.state.form.slots.filter(id=>id&&sys.owned(id)&&sys.byId[id]).map(id=>sys.byId[id])
-   const team=r.team.map((u,i)=>{
-    const art=u.art?summonedArt({id:u.art},u.star):''
-    return btn('hit',i,'<span class="fighter">'+art+'</span><b>'+u.name+'</b><small></small>',true)
-   }).join('')
-   $('main').innerHTML='<section class="raid"><div class="raidArt"><img alt=""><strong aria-live="polite"></strong></div><div class="raidInfo"><b></b><progress max="30000" value="0"></progress><span></span><em></em></div></section>'+
-    '<div class="raidTeam">'+(team||'출전할 요리몬을 먼저 편성해 주세요.')+'</div>'+
-    row(btn('form','','덱 편성'),btn('volley','','전원 연속 공격',true))
    $('footer').textContent='토벌 기록을 불러와요'
-   r.element=i=>affinity[r.team[i]?.element]||3
-   r.volley=[]
-   r.strike=i=>{
-    if(r.busy||!r.team[i])return
-    r.attacker=Number(i)
-    return refresh('hit',r.element(i))
-   }
-   r.start=()=>{
-    if(r.volley.length){r.volley=[];$('[data-op=volley]').textContent='전원 연속 공격';return}
-    if(r.busy||!r.team.length)return
-    r.volley=r.team.map((_,i)=>i)
-    r.strike(r.volley[0])
-   }
+   Object.assign(r,raid(root,btn,element=>{
+    if(room!==r||r.busy)return false
+    refresh('hit',element)
+    return true
+   }))
   }
   $('header').innerHTML='<b>'+(boss?'월드 보스':'균등 랭킹전 · 시즌')+'</b>'+btn('cancel','','돌아가기')
   async function refresh(cmd,choice=x){
    if(room!==r||r.busy)return
    r.busy=true
-   if(cmd==='hit')for(const b of root.querySelectorAll('[data-op=hit]'))b.disabled=true
    try{
     const d=await compete(cmd,null,Number(choice)||null)
     if(room!==r)return
     if(boss){
-     const names=['','불','물','풀']
-     const tier=1+Math.floor(d.total/30000),hp=30000-d.total%30000
-     const n=(tier-1)%40,agent=window.chronicle.at(n+1)[0]
-     const art=$('.raidArt img'),stage=$('.raidArt')
-     if(stage.dataset.tier!==String(tier)){
-      stage.dataset.tier=tier;art.src=window.chronicle.portrait(n+1);art.alt=agent
-      stage.style.backgroundImage='linear-gradient(#16112715,#16112777),url(art/folio/'+([1,3,4,5,6,7,8,9,10,44][n]||n+3)+'.webp)'
-     }
-     $('.raidInfo b').textContent=tier+'단계 · '+agent
-     $('.raidInfo progress').value=hp
-     $('.raidInfo span').textContent='남은 체력 '+hp.toLocaleString('ko-KR')+' / 30,000'
-     $('.raidInfo em').textContent='내 누적 피해 '+d.mine.toLocaleString('ko-KR')
-     if(cmd==='hit'&&r.mine!=null){
-      const gain=d.mine-r.mine
-      const fighter=root.querySelectorAll('[data-op=hit]')[r.attacker]
-      if(gain>0){
-       if(r.volley.length)r.volley.shift()
-       if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const src=fighter.querySelector('.fighter')
-        const fx=src.cloneNode(true)
-        fx.style.cssText='position:absolute;bottom:5%;left:5%;width:34%;height:50%;pointer-events:none'
-        stage.append(fx)
-        fx.animate([{opacity:0,transform:'translateY(30%)'},{opacity:1,offset:.2},{opacity:1,transform:'translate(65%,-30%)',offset:.75},{opacity:0,transform:'translate(75%,-30%)'}],{duration:650}).onfinish=()=>fx.remove()
-       }
-      }
-      $('.raidArt strong').textContent=gain>0?(tier>r.tier?'격파! ':'')+'−'+gain:'재공격 대기'
-      if(gain>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)art.animate([{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:370})
-     }
-     r.mine=d.mine;r.tier=tier
-     for(const b of root.querySelectorAll('[data-op=hit]')){
-      const i=Number(b.dataset.x),element=r.element(i),weak=d.weak===element
-      b.querySelector('small').textContent=names[element]+(weak?' ×3':'')
-      b.classList.toggle('weak',weak);b.disabled=!!d.wait||!!r.volley.length
-     }
-     const go=$('[data-op=volley]')
-     go.disabled=!r.team.length||(!r.volley.length&&!!d.wait)
-     go.textContent=r.volley.length?'연속 공격 중지 · 남은 '+r.volley.length+'회':'전원 연속 공격'
-     $('footer').textContent='약점 '+names[d.weak]+' ×3 · '+(d.wait?d.wait+'초 후 공격 가능':'요리몬을 눌러 공격')+' · 연속 공격은 편성 순서대로 한 번씩'
-     if(!d.wait&&r.volley.length&&cmd==='boss'&&!document.hidden)queueMicrotask(()=>{if(room===r&&r.volley.length)r.strike(r.volley[0])})
+     r.sync(d,cmd==='hit')
     }else{
      const badge=d.previous>=100?'왕실 총주방장':d.previous>=30?'황금 셰프':d.previous>=5?'별빛 셰프':''
      const leaders=(d.leaders||[]).map((l,i)=>'<div>'+(i+1)+'위　셰프 #'+l.number+'　'+l.points+'점</div>').join('')
@@ -144,8 +88,8 @@ export function rooms({root,btn,row,card,close,render}){
   if(op==='close'||op==='leave')return exit()
   if(op==='form'){dispose();close();window.nyamSysUI.open('form');return}
   if(op==='account'){dispose();close();window.chefCloud.open();return}
-  if(op==='volley')return room?.start?.()
-  if(op==='hit')return room?.strike?.(x)
+  if(op==='deploy')return room?.start?.()
+  if(op==='guard')return room?.block?.()
   if(['clan','board','boss'].includes(op))return season(op,x)
   if(op==='find'||op==='rank'){dispose();room=findDuel({root,btn,card,render,menu,ranked:op==='rank'});return}
   if(op==='cancel')return menu()
