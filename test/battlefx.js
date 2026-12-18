@@ -134,7 +134,8 @@
   }
   if(observed!==host){
    bounds.disconnect();bounds.observe(host);observed=host;
-   W=host.clientWidth;H=host.clientHeight;
+   W=(typeof laneWidth==='number'&&laneWidth)||host.clientWidth;
+   H=(typeof laneHeight==='number'&&laneHeight)||host.clientHeight;
   }
   return W>40;
  }

@@ -64,24 +64,29 @@
     ctx.drawImage(tile,u.x-side/2,u.y-side/2,side,side);
   }
 
-  function resize() {
-    const w = grid.offsetWidth, h = grid.offsetHeight;
-    const dpr = lite ? 1 : Math.min(2,devicePixelRatio);
-    Object.assign(canvas.style,{left:grid.offsetLeft+'px',top:grid.offsetTop+'px',width:w+'px',height:h+'px'});
-    canvas.width = Math.round(w*dpr);
-    canvas.height = Math.round(h*dpr);
-    ctx.scale(dpr,dpr);
+  // Cache cell geometry on actual layout changes, not on every board mutation.
+  const cells = new WeakMap();
+  function place() {
     for (const u of units) {
-      const cell = u.cell;
-      u.x = cell.offsetLeft+cell.offsetWidth/2;
-      u.y = cell.offsetTop+cell.offsetHeight*.5;
-      u.size = Math.min(cell.offsetWidth*.94,cell.offsetHeight*1.06);
-      if(u.anchor){
-        u.x=u.anchor.offsetLeft+cell.offsetWidth;
-        u.y=u.anchor.offsetTop+cell.offsetHeight;
-        u.size*=1.86;
-      }
+      const b=cells.get(u.cell), a=cells.get(u.anchor);
+      if(!b)continue;
+      u.x=a?a.x+b.w:b.x+b.w/2;
+      u.y=a?a.y+b.h:b.y+b.h/2;
+      u.size=Math.min(b.w*.94,b.h*1.06)*(a?1.86:1);
     }
+  }
+  function resize() {
+    const w=grid.offsetWidth,h=grid.offsetHeight;
+    const left=grid.offsetLeft,top=grid.offsetTop;
+    const dpr=lite?1:Math.min(2,devicePixelRatio);
+    for(const cell of grid.children)cells.set(cell,{
+      x:cell.offsetLeft,y:cell.offsetTop,w:cell.offsetWidth,h:cell.offsetHeight
+    });
+    place();
+    Object.assign(canvas.style,{left:left+'px',top:top+'px',width:w+'px',height:h+'px'});
+    if(canvas.width!==Math.round(w*dpr))canvas.width=Math.round(w*dpr);
+    if(canvas.height!==Math.round(h*dpr))canvas.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   function loop(now) {
     frame = requestAnimationFrame(loop);
@@ -97,6 +102,7 @@
     lastPaint = now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     for (const u of dense?units.slice(0,6):units) {
+      if(!u.size)continue;
       if (dense) drawLite(u,now/1000);
       else draw(ctx,u.kind,u.grade,now/1000+u.phase,u.x,u.y,u.size);
     }
@@ -122,7 +128,7 @@
         units.push({cell,anchor:unit.largeAt==null?null:grid.children[unit.largeAt],kind,grade:unit.grade,phase:i*.723});
       });
     }
-    if (units.length) resize();
+    if (units.length) place();
     else frames.clear();
     sync();
   }

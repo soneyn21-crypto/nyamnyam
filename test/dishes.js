@@ -388,7 +388,11 @@ const damageFits=[];let damageFitRaf=0;const dmgFont=[0,0];
 function flushDamageFits(){
  damageFitRaf=0;
  // 12-16 끊김: offsetWidth 대신 글자 수×글자 크기로 폭을 어림(매 프레임 강제 레이아웃 방지)
- const widths=damageFits.map(([el,,crit])=>{if(!el.isConnected)return 0;const k=crit?1:0;if(!dmgFont[k])dmgFont[k]=parseFloat(getComputedStyle(el).fontSize)||16;return (el.textContent.length||1)*dmgFont[k]*.6+6});
+ const widths=damageFits.map(([el,,crit])=>{if(!el.isConnected)return 0;if(globalThis.stdPower?.low){
+  // Match battlefield.css without flushing the whole arena for a font query.
+  const px=el.classList.contains('emph')?Math.min(26,Math.max(16,innerHeight*.048)):Math.min(21,Math.max(13,innerHeight*.038));
+  return (el.textContent.length||1)*px*.6+6;
+ }const k=crit?1:0;if(!dmgFont[k])dmgFont[k]=parseFloat(getComputedStyle(el).fontSize)||16;return (el.textContent.length||1)*dmgFont[k]*.6+6});
  damageFits.forEach(([el,edge,crit],i)=>{if(!widths[i])return;const fit=Math.min(1,Math.max(1,edge-3)*2/(widths[i]*(crit?1.22:1.05)));el.style.transform='translate(-50%,-100%) scaleX('+fit+')'});
  damageFits.length=0;
 }
