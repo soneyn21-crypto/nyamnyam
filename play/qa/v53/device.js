@@ -28,5 +28,24 @@
   if(total>=10000){flush();last=now}
  }
  for(const event of ['pagehide','resize','visibilitychange'])addEventListener(event,flush)
- window.perf53={sample,flush,reports}
+ // One aggregate per attempt. No account identifiers, tokens or server payloads.
+ let run
+ function raid(event,n=0){
+  if(event==='start'){
+   flush()
+   reports.length=0;try{sessionStorage.removeItem('play.qa53.frames')}catch{}
+   run={team:n,guards:0,reconnects:0,hits:0,damage:0,finished:false,pending:false}
+  }
+  if(!run)return
+  if(event==='guard')run.guards++
+  if(event==='disconnect')run.reconnects++
+  if(event==='pending')run.pending=true
+  if(event==='hit'){
+   run.pending=false
+   if(n>0){run.hits++;run.damage+=n}
+  }
+  if(event==='finish')run.finished=true
+  try{sessionStorage.setItem('play.qa53.raid',JSON.stringify(run))}catch{}
+ }
+ window.perf53={sample,flush,reports,raid}
 })()

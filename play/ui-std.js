@@ -456,7 +456,15 @@
       if (t) { t.style.display = 'none'; void t.offsetWidth; t.style.display = ''; }
     }
   };
-  const ro = new ResizeObserver((es) => es.forEach((e) => sync(e.target)));
+  // Reuse the observed content box instead of querying the whole arena on every hit.
+  const ro = new ResizeObserver(es => es.forEach(({target:v, contentRect:r}) => {
+    if (v.parentElement?.id === 'myArena' && r.width && r.height) {
+      v.style.setProperty('--arena-w', r.width / 100 + 'px');
+      v.style.setProperty('--arena-h', r.height / 100 + 'px');
+      v.classList.add('arenaMeasured');
+    }
+    sync(v);
+  }));
   const watch = () => document.querySelectorAll('.mapViewport').forEach((v) => { if (!seen.has(v)) { seen.add(v); ro.observe(v); } });
   watch(); setInterval(watch, 2000);
   let pending=0;

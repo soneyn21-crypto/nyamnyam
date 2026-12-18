@@ -206,9 +206,10 @@
  .kitchen :is(#reroll,#exchange,#adTrade){position:relative!important;padding:0 0 0 9%!important;text-align:center!important;line-height:1.08!important;white-space:nowrap!important}
  .kitchen :is(#reroll,#exchange,#adTrade)::before{position:absolute!important;inset:50% auto auto 7%!important;translate:0 -50%!important;transform:none!important;background:var(--glyph) center/contain no-repeat!important;width:16%!important;height:55%!important;margin:0!important}
  .kitchen #adTrade{font-size:clamp(11px,min(1.86vw,2.85dvh),16px)!important}
- small:has(>.cfxGain){position:relative!important;color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0!important;overflow:visible!important}
- small:has(>.cfxGain){visibility:hidden!important}
- small>.cfxGain{visibility:visible!important;position:absolute!important;inset:0 auto 0 50%!important;translate:-50% 0!important;width:max-content!important;display:grid!important;place-items:center!important;font:clamp(10px,min(1.85vw,3dvh),16px)/1 Kitchen,sans-serif!important;white-space:nowrap!important;color:#ffea7e!important;text-shadow:0 1px 2px #401700!important;pointer-events:none!important}
+ .showPayout>small{position:relative!important;color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0!important;overflow:visible!important}
+ .showPayout>small{visibility:hidden!important}
+ small>.cfxGain{display:none!important}
+ .showPayout>small>.cfxGain{visibility:visible!important;position:absolute!important;inset:0 auto 0 50%!important;translate:-50% 0!important;width:max-content!important;display:grid!important;place-items:center!important;font:clamp(10px,min(1.85vw,3dvh),16px)/1 Kitchen,sans-serif!important;white-space:nowrap!important;color:#ffea7e!important;text-shadow:0 1px 2px #401700!important;pointer-events:none!important}
 }
 @layer studio {
  #summary .rankline{flex-wrap:nowrap!important;gap:clamp(3px,.6vw,9px)!important;align-items:center!important}
@@ -223,8 +224,8 @@
 }
 @layer studio {
  @media (orientation:landscape) and (max-width:720px){
-  .hud>div:has(.cfxGain)::before{visibility:hidden!important}
-  .hud>div small:has(>.cfxGain){display:block!important;position:absolute!important;inset:4px 0 auto!important;height:16px!important;padding:0!important;width:100%!important}
+  .hud>div.showPayout::before{visibility:hidden!important}
+  .hud>div.showPayout small{display:block!important;position:absolute!important;inset:4px 0 auto!important;height:16px!important;padding:0!important;width:100%!important}
  }
 }
 @layer studio {

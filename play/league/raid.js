@@ -59,18 +59,32 @@ export function raid(root,btn,submit){
   const sprite=el.querySelector('.y53')
   if(sprite)window.art53.warm(sprite)
  }
+ // Only the opt-in phone test gets a report link. Reuse the idle meter's slot.
+ let report
+ function reportReady(){
+  if(!window.perf53||active||pending)return
+  if(!report){
+   report=document.createElement('button')
+   report.type='button'
+   report.textContent='측정 결과'
+   report.onclick=()=>location.assign(new URL('qa/v53/device.html',document.baseURI))
+   $('.charge').after(report)
+  }
+  $('.charge').style.display='none'
+  report.hidden=false
+ }
  function meter(){
   $('.charge span').textContent=active?'방어 파괴 '+Math.floor(100*shield/required)+'%':team.length+'명 출전 · '+sys.formatPower(sys.power())
   $('.charge progress').value=active?shield/required:0
  }
  function finish(reason){
-  window.perf53?.flush();active=false;cancelAnimationFrame(frame);impacts=[];warn.hidden=true
+  window.perf53?.flush();window.perf53?.raid('finish');active=false;cancelAnimationFrame(frame);impacts=[];warn.hidden=true
   for(const sprite of field.querySelectorAll('.y53'))sprite._strike53?.cancel()
   field.querySelectorAll(".missile").forEach(el=>el.remove())
   field.classList.remove('danger','guarded')
   guard.hidden=true;go.hidden=false;go.disabled=pending||!team.length
   $('[data-op=form]').hidden=false
-  go.textContent='재도전';meter()
+  go.textContent='재도전';meter();reportReady()
   note(reason+' · 이번 피해 '+fmt(damage)+' · 시즌 누적 '+fmt(mine))
  }
  function attack(f){
@@ -182,7 +196,7 @@ export function raid(root,btn,submit){
   })
   if(shield>=required&&!pending&&now>=waitUntil){
    const element=contributions.indexOf(Math.max(...contributions))
-   if(submit(element))pending=true
+   if(submit(element)){pending=true;window.perf53?.raid('pending')}
   }
  }
  function start(){
@@ -191,6 +205,8 @@ export function raid(root,btn,submit){
   field.querySelectorAll('.missile,.raidNumber').forEach(el=>el.remove())
   delete warn.dataset.launched
   lastPop=[]
+  if(report){report.hidden=true;$('.charge').style.display=''}
+  window.perf53?.raid('start',team.length)
   active=true;time=damage=shield=round=0;nextBlow=4.5;protectedNow=false
   contributions=[0,0,0,0]
   for(const f of team){
@@ -203,11 +219,13 @@ export function raid(root,btn,submit){
  }
  function block(){
   if(!active||warn.hidden||protectedNow)return
+  window.perf53?.raid('guard')
   protectedNow=true;guard.disabled=true;guard.textContent='방어 중'
   field.classList.add('guarded');note('방어 태세 · 이번 공격을 막습니다.')
  }
  function disconnect(){
   window.perf53?.flush()
+  if(active||pending)window.perf53?.raid('disconnect')
   disconnected=true
   if(!active)go.disabled=true
   guard.disabled=true
@@ -226,12 +244,13 @@ export function raid(root,btn,submit){
   mine=d.mine;weak=d.weak
   waitUntil=Math.max(waitUntil,performance.now()+Math.max(d.wait,gain?3:0)*1000)
   if(hit){
+   window.perf53?.raid('hit',gain)
    pending=false;damage+=gain
    if(gain){
     pop(58,15,'공동 피해 −'+gain,'#ffde64')
     shield=0;contributions=[0,0,0,0];meter()
    }
-   if(!active){go.disabled=false;note('이번 피해 '+fmt(damage)+' · 시즌 누적 '+fmt(mine))}
+   if(!active){reportReady();go.disabled=false;note('이번 피해 '+fmt(damage)+' · 시즌 누적 '+fmt(mine))}
   }
   if(tier!==level){
    if(active)finish(level<tier?'시즌 변경':'보스 격파')

@@ -81,9 +81,9 @@ body[data-stage="4"]:not([data-field-skin="garden"]) #field #stageScenery {
   display:block;position:absolute;inset:0;pointer-events:none;z-index:-2;
   background:var(--map-art) center/cover no-repeat #a8bc69;
   --side:.05;--top:.19;--bottom:.18;
-  --paint-width:max(calc(84cqw / (1 - 2 * var(--side))),calc(84cqh * 768 / 728 / (1 - var(--top) - var(--bottom))));
+  --paint-width:max(calc(calc(84 * var(--arena-w,1cqw)) / (1 - 2 * var(--side))),calc(calc(84 * var(--arena-h,1cqh)) * 768 / 728 / (1 - var(--top) - var(--bottom))));
   --paint-height:calc(var(--paint-width) * 728 / 768);
-  --dx:calc(8cqw - var(--side) * var(--paint-width));
+  --dx:calc(calc(8 * var(--arena-w,1cqw)) - var(--side) * var(--paint-width));
  }
  body:not([data-field-skin=garden])[data-stage="2"] #field .stageTerrain{--side:.055;--top:.195;--bottom:.19}
  body:not([data-field-skin=garden])[data-stage="3"] #field .stageTerrain{--top:.175;--bottom:.17}
@@ -95,21 +95,21 @@ body[data-stage="4"]:not([data-field-skin="garden"]) #field #stageScenery {
  body:not([data-field-skin=garden])[data-stage="10"] #field .stageTerrain{--side:.055;--bottom:.19}
  .stageTerrain>div{
   position:absolute;inset:0 0 46%;
-  --dy:top calc(8cqh - var(--top) * var(--paint-height));
+  --dy:top calc(calc(8 * var(--arena-h,1cqh)) - var(--top) * var(--paint-height));
  }
  .stageTerrain>div+div{
   inset:46% 0 0;
-  --dy:bottom calc(8cqh - var(--bottom) * var(--paint-height));
+  --dy:bottom calc(calc(8 * var(--arena-h,1cqh)) - var(--bottom) * var(--paint-height));
   mask-image:linear-gradient(transparent,black 14%);
  }
  .stageTerrain>div::before,.stageTerrain>div::after{
   content:"";position:absolute;inset:0 46% 0 0;
-  mask-image:linear-gradient(to right,transparent var(--dx),black calc(var(--dx) + 1.3cqw));
+  mask-image:linear-gradient(to right,transparent var(--dx),black calc(var(--dx) + calc(1.3 * var(--arena-w,1cqw))));
   background:var(--map-art) left var(--dx) var(--dy) / var(--paint-width) auto no-repeat;
  }
  .stageTerrain>div::after{
   inset:0 0 0 46%;background-position:right var(--dx) var(--dy);
-  mask-image:linear-gradient(to right,transparent,black 14%,black calc(100% - var(--dx) - 1.3cqw),transparent calc(100% - var(--dx)));
+  mask-image:linear-gradient(to right,transparent,black 14%,black calc(100% - var(--dx) - calc(1.3 * var(--arena-w,1cqw))),transparent calc(100% - var(--dx)));
  }
 }
 /* Extend narrow outer gutters with the same painting's foliage, not another
@@ -128,3 +128,5 @@ body[data-stage="4"]:not([data-field-skin="garden"]) #field #stageScenery {
  0%,100%{filter:none}
  40%{filter:brightness(1.08) saturate(1.14)}
 }
+
+html.lowPower #myArena .mapViewport.arenaMeasured{container-type:normal;contain:size layout style}
