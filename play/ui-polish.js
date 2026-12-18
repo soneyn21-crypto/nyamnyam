@@ -29,7 +29,7 @@
   const yes=d.querySelector('[data-act=yes]'),no=d.querySelector('[data-act=no]');
   yes.textContent=o.ok||(o.alert?'확인':'확인');no.textContent=o.cancel||'취소';no.hidden=!!o.alert;
   yes.classList.toggle('ui-btn--danger',!!o.danger);yes.classList.toggle('ui-btn--primary',!o.danger);
-  return new Promise(res=>{pending=res;try{d.showModal()}catch{d.setAttribute('open','')}yes.focus()});
+  return new Promise(res=>{pending=res;try{d.showModal()}catch{d.setAttribute('open','')}(o.alert?yes:no).focus()});
  }
  window.nyamConfirm=(text,o)=>ask(text,o);
  window.nyamAlert=(text,o)=>ask(text,Object.assign({alert:true},o)).then(()=>undefined);

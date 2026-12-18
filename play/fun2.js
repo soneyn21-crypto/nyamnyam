@@ -220,7 +220,7 @@
     b.disabled=!have.includes(id);b.setAttribute('aria-pressed',String(id===cur));
     b.innerHTML='<img alt="" src="'+toolImage(id)+'"><b></b><small></small>';
     b.querySelector('b').textContent=name;b.querySelector('small').textContent=have.includes(id)?fxText(fx):'상점에서 구매';
-    b.onclick=()=>{write('tool',id);refreshSheet();d.close()};body.append(b);
+    b.onclick=()=>{write('tool',id);window.dispatchEvent(new CustomEvent('nyam-tool-picked',{detail:id}));refreshSheet();d.close()};body.append(b);
    }
   });
  }

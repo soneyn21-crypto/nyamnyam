@@ -17,7 +17,7 @@ with sync_playwright() as pw:
      const s=player;
      s.board[0]=makeUnit(dish('eggRice'),2,0);
      s.board[1]=makeUnit(dish('raw19'),1,0);
-     check(preview(s,0,1)?.id==='eggKimchiRice'&&!bestAutoPair(s),'special');
+     check(preview(s,0,1)?.id===(nyamUnits.available('eggKimchiRice')?'eggKimchiRice':'kimchiRice')&&!bestAutoPair(s),'special');
      const weak=makeUnit(dish('omelet'),2,0);
      const strong=makeUnit(dish('eggRice'),2,0);
      const loss={...s,board:[weak,strong]};

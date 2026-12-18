@@ -30,7 +30,14 @@
   if(!key){
    if(b.matches('.stdGradeStars,.titleEntry'))key='badge'
    else if(b.matches('.stdX,.sysX,.ui-close,.dialogDismiss,.collectionClose,[aria-label="닫기"]'))key='exit'
-   else if(b.matches('.stdPrice,.srBuy'))key=/무료/.test(t)?'gift':b.classList.contains('cash')?'gem':'gold'
+   else if(b.matches('.stdPrice,.srBuy,#shopDetail .stdPrimary')){
+    key=/구매 완료|받음|보유 중/.test(t)?'check':/장착 해제/.test(t)?'back':/장착/.test(t)?'armor':
+      /무료/.test(t)?'gift':/보기/.test(t)?'glass':/판매 안 함/.test(t)?'lock':
+      /다이아/.test(t)||b.classList.contains('cash')?'gem':'gold'
+   }
+   else if(b.id==='confirmBuy')key='bag'
+   else if(b.id==='confirmEquip')key='armor'
+   else if(b.matches('#shopDemo > button:last-child'))key='exit'
    else if(t.length>55||(!t&&!b.getAttribute('aria-label')))return
    else key=match.find(([,re])=>re.test(t||b.getAttribute('aria-label')))?.[0]
   }

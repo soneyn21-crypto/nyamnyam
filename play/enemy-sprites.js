@@ -627,8 +627,6 @@ const eliteFeedback=(()=>{
  let burst,timeout;
  function kill(s,e,amount,shop,first){
   intro();
-  const battle=(shop?0:amount)+(e.stolen||0);
-  for(let i=shop?0:1;i<battle;i++)globalThis.stdCoinFx?.earned(s,e);
   const panel=document.querySelector('.fightBanner');
   if(!panel)return;
   if(burst?.owner!==s||burst.time!==s.time){
@@ -648,12 +646,12 @@ const eliteFeedback=(()=>{
    ],255);
   }
   const {label}=burst;
-  burst.count++;burst.gold+=battle*100;
+  burst.count++;
   burst.wallet+=(shop?amount:0)+(first?10:0);
   if(first)burst.registered++;
   label.style.setProperty('--tint',eliteMobs.types[e.elite].color);
   label.firstChild.firstChild.data='변종 격파!'+(burst.count>1?' ×'+burst.count:first?' 첫 등록':'');
-  label.lastChild.firstChild.data=[burst.gold?'전투 +'+burst.gold+'G':'',burst.wallet?'상점 +'+burst.wallet+'G':''].filter(Boolean).join(' · ');
+  label.lastChild.firstChild.data=burst.wallet?"상점 +"+burst.wallet+"G":"";
   clearTimeout(timeout);
   timeout=setTimeout(()=>{label.remove();burst=null},burst.registered?1400:850);
  }

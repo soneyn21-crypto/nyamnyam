@@ -90,6 +90,7 @@
   if(!dock)return;
   const guide=document.getElementById('contextGuide');
   if(dock.contains(guide))document.querySelector('#field .track').before(guide);
+  document.getElementById('versusFields').before(document.getElementById('unitInspectBar'));
   dock.remove();dock=button=null;
  }
  function update(s){
@@ -100,9 +101,9 @@
   if(!dock){
    dock=document.createElement('div');dock.id='formationDock';
    button=document.createElement('button');button.id='autoArrange';button.type='button';
-   button.innerHTML='<img src="art/ui/icon-chefhat-2.webp" alt=""><span aria-hidden="true">↶</span><b></b>';
+   button.innerHTML='<img src="art/kitchen/formation.webp" alt=""><span aria-hidden="true">↶</span><b></b>';
    button.onclick=e=>{e.stopPropagation();move(player);update(player)};
-   dock.append(button,document.getElementById('contextGuide'));
+   dock.append(button,document.getElementById('contextGuide'),document.getElementById('unitInspectBar'));
    document.getElementById('versusFields').after(dock);
   }
   const label=undo?'되돌리기':'자동 배치';

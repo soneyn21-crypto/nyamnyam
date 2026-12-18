@@ -64,33 +64,40 @@
  if(document.readyState!=='loading')build();else addEventListener('DOMContentLoaded',build);
 })();
 
-/* 2차 검수 (2026-12-14): 알림 토스트(.stdToast) 줄 세우기.
-   daily.js(업적 달성)·economy.js·risk.js 가 각자 같은 자리에 토스트를 붙여서 두 개가 동시에 뜨면 겹쳐 읽히지 않았다.
-   만드는 쪽 코드는 그대로 두고, 이미 하나가 떠 있으면 새 토스트를 떼어 두었다가 앞의 것이 사라진 뒤 차례로 보여 준다.
-   (만든 쪽의 remove 타이머는 떼어 둔 원본에만 걸리므로, 차례가 오면 복제본을 붙이고 여기서 직접 지운다.) */
+// Serialize transient rewards across the page and modal hosts. The creator
+// may remove its node on a timer, so keep a snapshot only for delayed items.
 (()=>{
- 'use strict';
- const SHOW_MS=2200,GAP_MS=160,MAX=4;
- const queue=[];let current=null,timer=0;
- const live=()=>current&&current.isConnected;
+ const queue=[];
+ let active,timer;
  function next(){
-  clearTimeout(timer);current=null;
-  const n=queue.shift();if(!n)return;
-  const t=n.cloneNode(true);t.dataset.toastQueued='1';current=t;
-  document.body.append(t);
-  timer=setTimeout(()=>{t.remove();setTimeout(next,GAP_MS)},SHOW_MS);
- }
- function seen(t){
-  if(t.dataset.toastQueued)return;
-  if(!live()){current=t;return}
-  if(t===current)return;
-  t.remove();
-  if(queue.length<MAX&&!queue.some(q=>q.textContent===t.textContent)&&current.textContent!==t.textContent)queue.push(t);
- }
- new MutationObserver(list=>{
-  for(const m of list){
-   for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains('stdToast'))seen(n);
-   for(const n of m.removedNodes)if(n===current&&!n.dataset.toastQueued&&queue.length){clearTimeout(timer);timer=setTimeout(next,GAP_MS)}
+  clearTimeout(timer);
+  active=null;
+  while(queue.length){
+   const {node,host}=queue.shift();
+   if(!host.isConnected||host.closest('dialog:not([open])'))continue;
+   active=node;host.append(node);
+   timer=setTimeout(()=>{node.remove();next()},2100);
+   return;
   }
- }).observe(document.body,{childList:true});
+ }
+ function receive(node){
+  if(node===active)return;
+  if(!active?.isConnected&&!queue.length){
+   active=node;
+   clearTimeout(timer);
+   timer=setTimeout(()=>{node.remove();next()},3000);
+   return;
+  }
+  const host=node.parentElement;
+  if(!host)return;
+  node.remove();
+  if(node.textContent===active?.textContent||queue.some(q=>q.node.textContent===node.textContent))return;
+  queue.push({node:node.cloneNode(true),host});
+ }
+ new MutationObserver(records=>{
+  for(const record of records)for(const n of record.addedNodes){
+   if(n.nodeType===1&&n.classList.contains('stdToast'))receive(n);
+  }
+  if(active&&!active.isConnected)next();
+ }).observe(document.body,{childList:true,subtree:true});
 })();

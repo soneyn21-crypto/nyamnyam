@@ -190,7 +190,7 @@
     w.gold-=d[2];if(id==='basket3')window.stdInv?.add('startcoin',3);else window.stdInv?.add(id,1);
     const cur=deals(false);cur.bought.push(id);write('deals',cur);toast(d[1]+' 구매 완료');redraw()};
    const icon=new Image();
-   icon.alt='';icon.src=({charm:'lucky.svg',revive:'pot.webp'})[id]||'basket.svg';
+   icon.alt='';icon.src=({charm:'art/kitchen/pendant.webp',revive:'pot.webp'})[id]||'art/kitchen/basket.webp';
    b.prepend(icon);row.append(b)}
   box.append(row);
   const ref=button('adShopRefresh','특가 새로고침 '+Math.max(0,left('shopRefresh'))+'/'+CFG.limits.shopRefresh,async()=>{

@@ -59,12 +59,13 @@ with sync_playwright() as pw:
             p.clock.run_for(16 if j==0 else 100)
             p.evaluate('stdCoinFx.tick()')
             if j==3 and label!='before':
-                assert 0<p.locator('.cfxCoin').count()<=12
+                assert not p.locator('.cfxCoin').count()
+                assert p.locator('.cfxGain').inner_text()==('+1,800G' if boss else '+1,000G')
                 print(p.locator('.killMeter').inner_text(),flush=True)
             if len(sys.argv)>3:
                 frames.append(Image.open(BytesIO(p.screenshot())).convert('RGB'))
         p.clock.run_for(800)
-        assert not p.locator('.killLayer,.killBurst,.cfxCoin').count()
+        assert not p.locator('.killLayer,.killBurst,.cfxCoin,.cfxGain').count()
         assert not errors,errors
         if frames:
             frames[0].save(Path(sys.argv[3])/('kill-'+label+'.gif'),save_all=True,append_images=frames[1:],duration=100,loop=0)
