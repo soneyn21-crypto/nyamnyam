@@ -575,9 +575,12 @@ function revealHand(original,rerolling=false,automatic=false){
   previousHand=h;
   previousValues=h.slice();
   const still=reduced.matches;
-  const at=(ms,fn)=>timers.push(setTimeout(()=>{
+  const at=(ms,fn,slot)=>timers.push(setTimeout(()=>{
     if(document.hidden){silenceReels();return}
-    // A quick cook removes the slots. Leave the captured result timer intact.
+    // A replaced hand still needs its old strip removed. Otherwise the
+    // rollWindow selector keeps the next hand's actions invisible.
+    // revealHand cancels all previous timers before starting new strips.
+    if(slot)settleStrip(slot);
     if(player.hand!==h)return;
     fn();
   },ms));
@@ -589,10 +592,9 @@ function revealHand(original,rerolling=false,automatic=false){
     const f=s.querySelector('.food');
     if(!still)spinStrip(s,f,i,h[slots.indexOf(s)],end);
     at(end,()=>{
-      settleStrip(s);
       if(!still)pulse(i===moving.length-1?22:8);
       if(!still&&f)animateReel(f,[{transform:'translateY(-5px)'},{transform:'translateY(3px) scaleY(.92)'},{transform:'none'}],180);
-    });
+    },s);
   });
   const hit=end+40+level*14;
   reelLockUntil=performance.now()+end+250;

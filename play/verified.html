@@ -1,55 +1,150 @@
 <!doctype html>
-<html lang="ko"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>냠냠디펜스 · 이메일 인증</title>
+<title>냠냠디펜스 · 셰프 계정</title>
 <script>
-const result=new URLSearchParams(location.hash.slice(1)), query=new URLSearchParams(location.search)
-const failed=result.has('error')||query.has('error')||result.has('error_code')||query.has('error_code')
-const returned=result.has('access_token')||query.has('code')
+(()=>{
+const result=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search)
+const failed=[result,query].some(x=>x.has('error')||x.has('error_code'))
+let token=result.get('access_token')
+const recovery=result.get('type')==='recovery'
+const returned=!!token||!!query.get('code')
 history.replaceState(null,'',location.pathname)
-</script>
-<style>
-body{margin:0;background:radial-gradient(ellipse at top,#324459,#101326);color:#fff7dc;min-height:100svh;display:grid;place-items:center;font:17px/1.6 system-ui;text-align:center}
-main{max-width:26em;padding:1.4em}h1{font-size:1.5em;color:#ffda81}p{word-break:keep-all}
-a{display:inline-block;background:linear-gradient(#ffedab,#efa832);color:#402210;padding:.7em 2em;border-radius:2em;font-weight:800;text-decoration:none;box-shadow:0 4px #955120}
-@font-face{font-family:Kitchen;src:url(cookierun.woff2)}
-body{font-family:Kitchen,sans-serif}
-main{padding:1em;text-align:center}h1,p{margin:4px}
-form{display:grid;gap:8px}input,button{padding:9px;font:inherit;border-radius:12px;border:2px solid #dbad60}
-button{background:linear-gradient(#fff3be,#efaf39);color:#422309}
-</style>
-<main><h1>냠냠디펜스</h1><p>이 창을 닫고 가입하던 앱으로 돌아가세요.</p></main>
-<script>
-if(failed){
- document.querySelector('h1').textContent='링크를 다시 사용할 수 없어요'
- document.querySelector('p').textContent='이미 인증됐다면 앱에서 바로 로그인하세요. 인증 전이라면 새 메일을 요청하세요.'
+result.forEach((_,k)=>result.set(k,''))
+query.forEach((_,k)=>query.set(k,''))
+document.addEventListener('DOMContentLoaded',()=>{
+const title=document.querySelector('h1'), note=document.querySelector('p')
+const form=document.querySelector('form'), seal=document.querySelector('#seal')
+function show(label,message,icon){
+ document.title=label+' · 냠냠디펜스'
+ title.textContent=label
+ note.textContent=message
+ note.className=''
+ if(icon){
+  token=null
+  form.reset()
+  form.remove()
+  seal.src='art/kitchen/'+icon+'.webp'
+  seal.hidden=false
+ }
 }
-else if(result.get('type')==='recovery'&&result.get('access_token')){
- const token=result.get('access_token'),note=document.querySelector('p')
- result.forEach((_,k)=>result.set(k,''))
- document.querySelector('h1').textContent='비밀번호 재설정'
- note.textContent='새 비밀번호를 두 번 입력하세요.'
- note.setAttribute('role','status')
- const form=document.createElement('form')
- form.innerHTML='<input type="password" autocomplete="new-password" placeholder="새 비밀번호 · 8자 이상" required minlength="8" maxlength="128"><input type="password" autocomplete="new-password" placeholder="새 비밀번호 확인" required maxlength="128"><button>비밀번호 변경</button>'
+function expired(){show('사용할 수 없는 링크','게임에서 새 메일을 요청해 주세요.','mail')}
+if(failed||recovery&&!token)expired()
+else if(recovery){
+ show('비밀번호 재설정','새 비밀번호를 8자 이상 입력하세요.')
+ form.hidden=false
+ const [a,b]=form.querySelectorAll('input')
+ const save=form.querySelector('button'),toggle=form.querySelector('.reveal')
+ toggle.onclick=()=>{
+  const visible=a.type==='password'
+  a.type=b.type=visible?'text':'password'
+  toggle.textContent=visible?'숨기기':'보기'
+  toggle.setAttribute('aria-pressed',String(visible))
+ }
+ function warn(message){note.className='warn';note.textContent=message}
  form.onsubmit=async e=>{
   e.preventDefault()
-  const [a,b,save]=form.elements
   if(save.disabled)return
-  if(a.value!==b.value){note.textContent='비밀번호가 서로 달라요.';return}
-  save.disabled=true
+  if(a.value.length<8){warn('8자 이상 입력하세요.');a.focus();return}
+  if(a.value!==b.value){warn('비밀번호가 서로 달라요.');b.focus();b.select();return}
+  save.disabled=a.readOnly=b.readOnly=true
+  save.textContent='변경 중…'
   try{
-   const {resetPassword}=await import('./league/cloud.js?v=recovery99')
+   const {resetPassword}=await import('./league/cloud.js?v=recovery126')
    await resetPassword(token,a.value)
-   form.reset();form.remove()
-   note.textContent='변경 완료! 앱에서 다시 로그인하세요.'
-  }catch(err){note.textContent=err.name==='Error'?err.message:'연결을 확인하고 다시 시도하세요.';save.disabled=false}
+   show('비밀번호 재설정','변경 완료! 앱에서 다시 로그인하세요.','check')
+  }catch(err){
+   if(err.name==='ExpiredLink'){expired();return}
+   warn(err.name==='Error'?err.message:'연결을 확인하고 다시 시도하세요.')
+   save.disabled=a.readOnly=b.readOnly=false
+   save.textContent='비밀번호 변경'
+  }
  }
- document.querySelector('main').append(form)
+}else if(returned){
+ show('이메일 인증 완료','가입하던 앱으로 돌아가 주세요.','check')
+ if(window.BroadcastChannel){
+  const c=new BroadcastChannel('nyam-mail-v1');c.postMessage('done');c.close()
+ }
+}else show('셰프 계정','메일에서 최신 링크를 열어 주세요.','mail')
+},{once:true})
+})()
+</script>
+<style>
+@font-face{font-family:Kitchen;src:url(cookierun.woff2);font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#153b45}
+body{margin:0;min-height:100svh;display:flex;align-items:center;justify-content:flex-end;padding: max(12px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));color:#48281e;font:clamp(16px,2.7svh,20px)/1.35 Kitchen,sans-serif;text-align:center;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 36%,#2118414a 90%),url(wide.webp) 25% center/cover}
+main{width:min(46vw,510px);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;filter:drop-shadow(0 8px 14px #24132577)}
+.logo{position:relative;width:80%;height:clamp(64px,23svh,180px);margin-bottom:-1.2em;object-fit:contain;z-index:1}
+section{width:100%;min-width:0;border:solid transparent;border-width:clamp(16px,3.6svh,28px);border-image:url(art/ui/kit-frame.webp) 60 fill;padding:1.05em 5% .65em;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:.68em}
+h1{margin:0;width:121%;aspect-ratio:6.365;background:url(art/ui3/title_ribbon.webp) center/contain no-repeat;display:grid;place-items:center;padding-bottom:3.7%;font-size:clamp(18px,2.65vw,30px);font-weight:normal;color:#fff5cc;text-shadow:0 2px 2px #122225;white-space:nowrap}
+p{margin:0;word-break:keep-all;text-wrap:balance;font-size:.94em}
+.warn{color:#a02c18}
+#seal{width:min(22%,10svh);filter:drop-shadow(0 3px 3px #75350044)}
+form{width:100%;display:grid;gap:.6em;position:relative;min-width:0}
+input,button{font:inherit;min-width:0}
+input{width:100%;height:2.9em;background:#fffdf4 url(art/kitchen/lock.webp) .65em center/1.2em auto no-repeat;border:2px solid #c39552;border-radius:12px;box-shadow:inset 0 3px 5px #6a370c22;color:#341f26;padding:0 .65em 0 2.3em;font-family:system-ui,sans-serif}
+input::placeholder{color:#755743;font: .92em Kitchen,sans-serif}
+input:first-child{padding-right:4.1em}
+button{cursor:pointer;color:#442305;border:0;background:none}
+.reveal{position:absolute;right:2px;top:2px;height:calc(2.9em - 4px);width:4em;color:#125848}
+.reveal:before{content:"";position:absolute;left:0;top:22%;height:56%;border-left:1px solid #c59553}
+button[type=submit]{border-image:url(art/ui3/btn_summon.webp) 186 210 fill / 44% 1.9em;font-size:1.18em;height:3.15em;text-shadow:0 1px #fff3a4;filter:drop-shadow(0 3px 2px #793e1638)}
+button:active{transform:translateY(2px)}
+button:disabled{filter:grayscale(.65);cursor:wait}
+:focus-visible{outline:3px solid #19797b;outline-offset:1px}
+@media(min-aspect-ratio:5/4) and (max-height:500px){
+ main{width:min(48vw,404px)}
+ .logo{height:19svh;margin-bottom:-.8em}
+ section{padding:.5em 4% .15em;gap:.3em;border-width:14px}
+ form{gap:.32em}
+ h1{width:119%;font-size:clamp(16px,5.1svh,23px)}
+ p{font-size:clamp(13px,3.9svh,16px)}
+ input{height:2.45em}
+ input::placeholder{font-size:13px}
+ .reveal{height:calc(2.45em - 4px);width:3.4em}
+ input:first-child{padding-right:3.45em}
+ button[type=submit]{height:2.8em;font-size:17px}
 }
-else if(returned){
- document.querySelector('h1').textContent='이메일 인증이 완료됐어요'
- if(window.BroadcastChannel){const c=new BroadcastChannel('nyam-mail-v1');c.postMessage('done');c.close()}
+@media(max-aspect-ratio:5/4){
+ body{justify-content:center;padding-inline:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ body:before{background:linear-gradient(#21184111,#21184163),url(title_v.webp) center 40%/cover}
+ main{width:min(100%,470px)}
+ .logo{height:min(19svh,150px)}
+ h1{font-size:clamp(17px,5vw,25px)}
 }
-</script></html>
+@media(max-width:375px){section{padding-inline:3%}input::placeholder{font-size:13px}}
+@media(max-width:520px) and (orientation:portrait){
+ body{align-items:flex-end;padding-bottom:max(5svh,env(safe-area-inset-bottom));font-size:clamp(16px,2.2svh,18px)}
+ body:before{background:linear-gradient(transparent 28%,#1c243e4a 48%,#192e42 53%),url(wide.webp) left top/auto 53svh no-repeat,#192e42}
+ .logo{position:absolute;left:30%;bottom:calc(100% - 15px);width:40%;height:16svh}
+ main{position:relative;margin-top:32svh}
+ section{gap:.48em;padding-block:.55em}
+ h1{width:119%}
+ #seal{width:21%}
+}
+@media(max-height:360px) and (orientation:landscape){
+ body{padding-block:6px}
+ section{padding-top:.35em}
+ h1{max-width:285px}
+}
+</style>
+<main>
+ <img class="logo" src="art/ui3/logo2.webp" alt="냠냠디펜스">
+ <section aria-labelledby="heading">
+  <h1 id="heading">셰프 계정</h1>
+  <img id="seal" hidden alt="">
+  <p role="status">메일 링크를 확인하고 있어요.</p>
+  <form hidden novalidate>
+   <input type="password" autocomplete="new-password" placeholder="새 비밀번호" aria-label="새 비밀번호" required minlength="8" maxlength="128">
+   <input type="password" autocomplete="new-password" placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" required maxlength="128">
+   <button type="submit">비밀번호 변경</button>
+   <button type="button" class="reveal" aria-label="비밀번호 표시" aria-pressed="false">보기</button>
+  </form>
+ </section>
+</main>
+</html>

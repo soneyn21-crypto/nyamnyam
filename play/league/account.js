@@ -50,7 +50,7 @@
  document.body.append(dialog)
  const form=dialog.querySelector('form'),[id,pw]=form.querySelectorAll('input')
  if(cloud){id.type='email';id.maxLength=254;id.placeholder='이메일 주소';id.setAttribute('aria-label','이메일 주소')}
- let checked=false,waiting=false,busy=false,lastTry=0,resendAt=0,timer
+ let checked=false,waiting=false,busy=false,lastTry=0,resendAt=0,timer,resumeTimer
  const heading=form.querySelector('h2'),hint=form.querySelector('p')
  function waitForMail(sent){
   dialog.dataset.view='pending'
@@ -59,7 +59,7 @@
   hint.textContent=id.value+' · 메일 인증 후 앱으로 돌아오세요.'
   id.hidden=pw.hidden=true
   form.querySelector('div').innerHTML='<button value="login">인증 확인</button><button value="resend">다시 보내기</button><button type="button">수정</button>'
-  form.querySelector('[type=button]').onclick=()=>{const email=id.value;clearInterval(timer);waiting=false;status='';open();id.value=email}
+  form.querySelector('[type=button]').onclick=()=>{const email=id.value;clearTimeout(resumeTimer);clearInterval(timer);waiting=false;status='';open();id.value=email}
   if(sent)resendAt=Date.now()+60000
   clearInterval(timer)
   const tick=()=>{
@@ -71,8 +71,13 @@
   tick();timer=setInterval(tick,500)
   update(sent?'메일함에서 냠냠디펜스 또는 Supabase Auth를 검색하세요.':'아직 인증 전이에요. 인증을 마쳤다면 인증 확인을 눌러 주세요.')
  }
+ // Coalesce pageshow, focus and visibility notifications. A quick return
+ // during the login cooldown must not silently discard the verification.
  function resume(){
-  if(!waiting||busy||!dialog.open||document.hidden||Date.now()-lastTry<1500)return
+  clearTimeout(resumeTimer)
+  if(!waiting||!dialog.open||document.hidden)return
+  const left=lastTry+1500-Date.now()
+  if(busy||left>0){resumeTimer=setTimeout(resume,Math.max(250,left));return}
   form.requestSubmit(form.querySelector('[value=login]'))
  }
  if(cloud){
@@ -81,7 +86,7 @@
   addEventListener('pageshow',resume)
   if(window.BroadcastChannel){
    const channel=new BroadcastChannel('nyam-mail-v1')
-   channel.onmessage=()=>setTimeout(resume,1600)
+   channel.onmessage=e=>{if(e.data==='done')resume()}
   }
  }
  function open(existing=false){
@@ -127,7 +132,7 @@
   update(existing?'인증 메일을 기다릴 필요가 없어요.':status||(connected?'모험 진행 · 편성 · 영웅 자동 저장':'다른 서비스와 다른 비밀번호를 사용하세요.'))
   if(!dialog.open)dialog.showModal()
  }
- dialog.onclose=()=>{waiting=false;clearInterval(timer);pw.value='';if(!user)status=''}
+ dialog.onclose=()=>{waiting=false;clearTimeout(resumeTimer);clearInterval(timer);pw.value='';if(!user)status=''}
  button.onclick=()=>open()
  window.chefCloud={user,open,save}
  form.onsubmit=async e=>{
@@ -151,7 +156,7 @@
    const d=await request({op,name:id.value.trim(),password:pw.value,key:localStorage.getItem('fdp-league-key'),snapshot:cloud||op==='join'?data:{}})
    if(d.loginSuggested){if(dialog.open){open(true);heading.focus()}return}
    if(d.pending){if(dialog.open)waitForMail(op!=='login');return}
-   waiting=false;clearInterval(timer)
+   waiting=false;clearTimeout(resumeTimer);clearInterval(timer)
    stopped=true
    if(op==='logout'){
     restore(JSON.parse(localStorage.getItem('fdp-guest-backup')||'{}'))

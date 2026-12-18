@@ -7,7 +7,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=shutil.which('chromium'))
  p=b.new_page()
  p.set_default_timeout(30000)
- p.route('**/index.html',lambda r:r.fulfill(content_type='text/html',body='<button id="guest">enter</button><script src="league/account.js"></script>'))
+ p.route('**/index.html',lambda r:r.fulfill(content_type='text/html',body='<meta charset="utf-8"><button id="guest">enter</button><script src="league/account.js"></script>'))
  p.route('**/league/cloud.js*',lambda r:r.fulfill(content_type='text/javascript',path=ROOT/'league/cloud.js'))
  src=(ROOT/'league/account.js').read_text().replace("location.hostname.endsWith('.github.io')","true")
  p.route('**/league/account.js*',lambda r:r.fulfill(content_type='text/javascript',body=src))
@@ -19,6 +19,9 @@ with sync_playwright() as pw:
   u=r.request.url
   if '/signup?' in u:
    seen.append('join');r.fulfill(json={'identities':[{}]})
+  elif '/token?' in u and 'join' in seen and 'unconfirmed' not in seen:
+   seen.append('unconfirmed')
+   r.fulfill(status=400,json={'error_code':'email_not_confirmed'})
   elif '/token?' in u:r.fulfill(json=dict(access_token='fake',refresh_token='fake',user=dict(email=r.request.post_data_json['email']),expires_at=8000000000))
   elif '/rpc/' in u:
    body=r.request.post_data_json
@@ -55,6 +58,10 @@ with sync_playwright() as pw:
  p.click('[value=join]')
  p.wait_for_selector('#chefAuth[data-view=pending]')
  assert 'join' in seen
+ # An early return and a second focus event inside the cooldown.
+ p.evaluate("window.dispatchEvent(new Event('focus'))")
+ p.wait_for_function("document.getElementById('cloudNote').textContent.includes('아직 인증 전')")
+ assert 'unconfirmed' in seen
  with p.expect_navigation():
   p.evaluate("new BroadcastChannel('nyam-mail-v1').postMessage('done')")
  assert values()==['guest']*len(keys) and profile[grade]=='guest'

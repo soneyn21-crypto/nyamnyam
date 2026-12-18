@@ -466,3 +466,16 @@
 @layer studio{
  .chapterFilm .chapterScene.awaitArt{opacity:0;transition:opacity .15s .12s}
 }
+@layer studio{
+ #collectionLab .collectionHead .labNav button[aria-pressed=true]{color:#482507!important;text-shadow:0 1px #fff2b9!important}
+ @media(max-width:960px) and (orientation:landscape){
+  #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history]) .collectionHead:has(.labNav) #collectionTitle{display:none!important}
+  #collectionLab:is([data-screen=cards],[data-screen=album],[data-screen=history]) .collectionHead .collectionWallet{margin-left:auto!important;gap:5px!important}
+  #collectionLab .collectionHead .collectionWallet .cwPill{flex-shrink:0!important}
+  #collectionLab .collectionHead .collectionWallet .cwPill:before{flex:0 0 1.4em!important}
+ }
+ @media(max-width:700px) and (orientation:landscape){
+  #collectionLab .collectionHead:has(.labNav) .batchAction{padding-inline:6px!important;font-size:13px!important}
+  #collectionLab .collectionHead:has(.labNav) .collectionWallet .cwPill{font-size:13px!important;padding:0!important}
+ }
+}

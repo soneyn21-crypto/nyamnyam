@@ -40,3 +40,41 @@ with sync_playwright() as pw:
     assert not page.evaluate("localStorage.getItem('fdp-cloud-session')")
     print('PASS mock recovery, mismatch, token cleanup, no account changes')
     b.close()
+
+# Exercise the mail tab with dummy credentials only, including on the live route.
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+    page=browser.new_page(has_touch=True,ignore_https_errors=True,service_workers="block")
+    codes=[429,503,422,401]
+    def reject(route):
+        assert route.request.method=='PUT'
+        route.fulfill(status=codes.pop(0),json={})
+    page.route('https://*.supabase.co/**',reject)
+    for w,h in [(568,320),(915,412),(1280,720),(320,568),(390,844),(1920,1080)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        for n,fragment in enumerate(['type=signup&access_token=qa','error=expired','type=recovery&access_token=qa']):
+            page.goto(root+'verified.html?check='+str(w)+'-'+str(n)+'#'+fragment)
+            page.evaluate("document.fonts.ready")
+            assert not page.evaluate('location.hash||location.search')
+            assert page.locator('form').count()==int(n==2)
+            assert page.evaluate("""()=>{
+              const r=document.documentElement,heading=document.querySelector('h1')
+              if(r.scrollHeight>innerHeight+1||r.scrollWidth>innerWidth+1||heading.scrollWidth>heading.clientWidth+1)return false
+              return [...document.querySelectorAll('input,button[type=submit],h1')].every(el=>{
+                const box=el.getBoundingClientRect()
+                return Math.abs(box.left+box.width/2-innerWidth*(innerWidth/innerHeight>1.25?0.95:0.5))<innerWidth/3 &&
+                 Math.abs(box.left+box.width/2-heading.getBoundingClientRect().left-heading.getBoundingClientRect().width/2)<2
+              })
+            }"""),(w,h,fragment)
+    page.fill('input:first-child','local-qa-password')
+    page.tap('.reveal')
+    assert page.locator('input[type=text]').count()==2
+    page.tap('.reveal')
+    assert page.locator('input[type=password]').count()==2
+    page.fill('input:nth-child(2)','local-qa-password')
+    for msg in ['잠시 후','변경하지 못했어요','더 안전한','새 메일을 요청']:
+        page.tap('button[type=submit]')
+        page.wait_for_function("msg=>document.querySelector('p').textContent.includes(msg)",arg=msg)
+    assert not codes and not page.locator('form').count()
+    print('PASS reset states, labels, keyboard controls, retry and expiration')
+    browser.close()

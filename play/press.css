@@ -11,7 +11,7 @@
  #sysHub .deckSlot button,#sysHub .sysStageSheet .sysBtn,#sysHub .sysPassTop .sysBtn,
  .heroDetails .heroDeploy,.heroDetails .heroChoose,.heroDetails>button:not([data-glyph=exit]),
  .passBook .passAll,.passBook header button[aria-pressed],.passBook .passUnlock,.passBook .passStep button:enabled,
- .batchConfirm footer button,#shopDetail .stdPrimary,#buySheet #confirmBuy,#buySheet #confirmEquip,
+ .batchConfirm footer .batchOK,#shopDetail .stdPrimary,#buySheet #confirmBuy,#buySheet #confirmEquip,
  .ui-confirm__row [data-act=yes],#store .stdShowMore,.msAll,.stdGradeSheet .stdGradeGo){
   --face-art:var(--press-teal);--lip:1.18em;
   border:0 solid transparent!important;border-radius:0!important;
@@ -25,7 +25,7 @@
   &:is(#guest,#adIdleDouble,#chefAuth button[value=login],#store .stdPrice.cost,.sysFormTop .sysBtn,#openLibrary,.heroChoose,.deckSave,.stdPrimary,#confirmBuy,#confirmEquip,.paidClaim,.passUnlock,[aria-pressed=true],[data-act=yes],.chapterFilm footer button:last-child,.sysPassTop .primary):enabled{
    --face-art:var(--press-honey);color:#472006!important;text-shadow:0 1px 1px #fff8!important
   }
-  &:is(.heroDetails>button:not(.heroDeploy),.batchConfirm footer button:first-child,.p16Story,#welcome #entryTools button,#chefAuth .recover):enabled{
+  &:is(.heroDetails>button:not(.heroDeploy),.p16Story,#welcome #entryTools button,#chefAuth .recover):enabled{
    --face-art:var(--press-cream);color:#422317!important;text-shadow:0 1px #fff8!important
   }
   &:disabled{--face-art:var(--press-slate);color:#e5e2db!important;opacity:1!important}

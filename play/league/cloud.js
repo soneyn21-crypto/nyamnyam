@@ -22,7 +22,18 @@ async function post(path,body,token){
 export async function resetPassword(token,password){
  if(!token||password.length<8)throw Error('인증 링크와 비밀번호를 확인해 주세요.')
  const r=await fetch(base+'/auth/v1/user',{method:'PUT',headers:{apikey,'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({password}),signal:AbortSignal.timeout(15000)})
- if(!r.ok)throw Error(r.status===422?'이전과 다른 안전한 비밀번호를 입력하세요.':'인증이 만료됐어요. 메일을 다시 요청하세요.')
+ if(!r.ok){
+  const code=(await r.json().catch(()=>({})))?.error_code
+  if(code==='same_password')throw Error('기존과 다른 비밀번호를 입력하세요.')
+  if(r.status===422)throw Error('더 안전한 비밀번호를 입력하세요.')
+  if(r.status===429)throw Error('잠시 후 다시 시도하세요.')
+  if([401,403].includes(r.status)||code==='session_not_found'){
+   const error=Error('새 메일을 요청해 주세요.')
+   error.name='ExpiredLink'
+   throw error
+  }
+  throw Error('변경하지 못했어요. 다시 시도하세요.')
+ }
 }
 function store(d){
  localStorage.setItem(key,JSON.stringify({access:d.access_token,refresh:d.refresh_token,expires:d.expires_at,name:d.user.email}))

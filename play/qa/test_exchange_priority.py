@@ -43,6 +43,11 @@ with sync_playwright() as pw:
       render();
       const p=bestExchangeRank(s);
       if(p?.rankId!=='pairStraight')throw Error(p?.rankId);
+      // Replace the array while the strip is rolling. A stale strip hides
+      // the exchange hint even though the new hand has a valid upgrade.
+      revealHand();
+      if(!document.querySelector('.rollWindow'))throw Error('missing reel');
+      s.hand=s.hand.slice();
       paintPokerChaseActions(s);
       return {hands:96,swaps,better};
     }"""))
