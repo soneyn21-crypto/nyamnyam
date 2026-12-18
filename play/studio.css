@@ -333,3 +333,4 @@
   #homeScreen #welcome #titleOrder::before{position:absolute!important;inset:50% auto auto 4%!important;transform:translateY(-50%)!important;margin:0!important}
  }
 }
+@layer studio {#homeScreen #welcome #entryTools button[hidden]{display:none!important}}
