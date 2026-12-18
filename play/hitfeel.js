@@ -53,7 +53,8 @@
   if(!s.kills&&!left){meter.remove();return}
   const host=globalThis.stdTurn?.on()&&stdTurn.phase==='fight'?document.querySelector('.fightReport'):$('field');
   if(host&&meter.parentElement!==host)host.append(meter);
-  const label='처치 '+s.kills+'   ·   남은 적 '+left;
+  // Queued spawns count toward wave progress but have not entered the arena.
+  const label='누적 처치 '+s.kills+'   ·   남은 적 '+s.enemies.length;
   if(meter.lastChild.textContent!==label){
    setLabel(meter.lastChild,label);
    meter.firstChild.style.transform='scaleX('+s.kills/Math.max(1,s.kills+left)+')';
