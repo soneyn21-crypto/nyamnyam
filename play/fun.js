@@ -92,12 +92,12 @@
   if(owner===s&&last===key)return;
   owner=s;last=key;hint.hidden=true;
   if(seen.get(h)===key)return;
-  const current=handPower[rankKey(h)];
+  const current=rankKey(h);
   let target=null;
   for(const {hand} of exchangeCandidates(s,exchangeChoices(s))){
    const k=rankKey(hand);
-   if(handPower[k]>=handPower.straight&&handPower[k]>current&&
-      (!target||handPower[k]>handPower[target]))target=k;
+   if(handPower[k]>=handPower.straight&&compareExchangeRank(k,current)>0&&
+      (!target||compareExchangeRank(k,target)>0))target=k;
   }
   if(!target)return;
   seen.set(h,key);

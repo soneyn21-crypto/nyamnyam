@@ -1423,7 +1423,7 @@ html body #homeScreen #welcome .accountLink[data-page][data-page][data-page]:not
 .identityMeters b{display:block;font-weight:400;font-size:11px}
 .identityMeters i{display:block;height:4px;margin:2px;border-radius:3px;background:linear-gradient(90deg,#20816a var(--fill),#c7bba4 var(--fill))}
 </style>
-<template id="gameScripts"><script src="data/units.js?v=dd105-y1216"></script><script src="data/registry.js?v=dd105"></script><script src="yorimon-data.js?v=1216a"></script><script src="fun.js"></script><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3-dd2-dd105"></script><script src="unit-identity.js?v=reach2-pwr2-sq1-rect1-grow-dd105"></script><script src="skill-range.js"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2-dd105"></script><script src="data/mobwalk.js?v=w8"></script><script src="mobvariety.js?v=mv2-g47-w4-cx16"></script><script src="crowd-gpu.js?v=batch98"></script><script src="enemy-sprites.js?v=elite100-batch98-b93-35-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2-fx2-ln1-w2-cx16-smooth17-107"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2-rn2-story2"></script><script src="dishes.js?v=fx102-c3-contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2-sq1-dd105-p1215-st3-j1-r7"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=gallery102-film1-i1214b-m6-c1-n3-s1-integration1-pwr2-m2-story3"></script><script src="actors.js?v=b93-e3-z1-s1-high3-hq1-hq-pwr2-a7-4-cr1-cr2-cr3-uc1-nm1-cl1-sync16-dd2-dd105-ln1-cx16"></script><script src="yorimon.js?v=1216a"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2-dd2"></script><script src="chef-avatar.js?v=16-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2-sync16-review2"></script><script>
+<template id="gameScripts"><script src="data/units.js?v=dd105-y1216"></script><script src="data/registry.js?v=dd105"></script><script src="yorimon-data.js?v=1216a"></script><script src="fun.js?v=rank116"></script><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3-dd2-dd105"></script><script src="unit-identity.js?v=reach2-pwr2-sq1-rect1-grow-dd105"></script><script src="skill-range.js"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2-dd105"></script><script src="data/mobwalk.js?v=w8"></script><script src="mobvariety.js?v=mv2-g47-w4-cx16"></script><script src="crowd-gpu.js?v=batch98"></script><script src="enemy-sprites.js?v=elite100-batch98-b93-35-r14-play-s4-i1214b-m6-c1-n1-pb14-d1-integration1-uid2-mv-pwr2-fx2-ln1-w2-cx16-smooth17-107"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=orchard-r59-i1214b-m6-c1-n1-s1-integration1-pwr2-rn2-story2"></script><script src="dishes.js?v=fx102-c3-contact-r23z-i1214b-m6-c1-n2-r3-d1-integration1-dense2-uid2-high3-pwr2-sq1-dd105-p1215-st3-j1-r7"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=gallery102-film1-i1214b-m6-c1-n3-s1-integration1-pwr2-m2-story3"></script><script src="actors.js?v=b93-e3-z1-s1-high3-hq1-hq-pwr2-a7-4-cr1-cr2-cr3-uc1-nm1-cl1-sync16-dd2-dd105-ln1-cx16"></script><script src="yorimon.js?v=1216a"></script><script src="summon.js?v=1-m6-c1-n1-r3-pb14-p2-high3-pwr2-dd2"></script><script src="chef-avatar.js?v=16-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2-sync16-review2"></script><script>
 'use strict';
 function piece(index){
   return '<span class="piece" aria-hidden="true"'+(index<18?' data-symbol="'+M[index][1]+'"':'')+' style="background-position:'+((index%5)*25)+'% '+(Math.floor(index/5)*25)+'%"></span>';
@@ -1855,6 +1855,11 @@ function* exchangeCandidates(s,allowed){
   }
  }
 }
+// Compare the visible hand tier first, then its grade and attack bonus.
+// A unit projection can break a tie but cannot outrank a stronger hand.
+function compareExchangeRank(a,b){
+ return handPower[a]-handPower[b]||rankStrength(a)-rankStrength(b);
+}
 function bestExchangeRank(s,onlyMethod=null){
  if(tutorialActive||!s||s.status!=='live'||s.hand?.length!==5||free(s)<0||turnBattle(s)&&!boardReady())return null;
  const allowed=exchangeChoices(s,onlyMethod);
@@ -1867,12 +1872,21 @@ function bestExchangeRank(s,onlyMethod=null){
   s.enemies.map(e=>[e.type,e.elite,e.hp,e.max,e.d,e.slow,e.markUntil,e.shredUntil,e.armorShred,e.shellUntil,e.guardUntil])]);
  const old=exchangeGuideCache.get(s);
  if(old?.key===key)return old.plan;
+ const original=rankKey(s.hand);
+ let top=original;
+ const finalists=[];
+ for(const candidate of exchangeCandidates(s,allowed)){
+  const id=rankKey(candidate.hand),diff=compareExchangeRank(id,top);
+  if(diff<0)continue;
+  if(diff>0){top=id;finalists.length=0}
+  finalists.push(candidate);
+ }
  const targets=exchangeTargets(s),memo=new Map();
- const current=strongestExchangeDish(s,s.hand,targets,memo);
+ const current=top===original?strongestExchangeDish(s,s.hand,targets,memo):null;
  let best=null;
- for(const {slot,material,method,hand} of exchangeCandidates(s,allowed)){
+ for(const {slot,material,method,hand} of finalists){
    const result=strongestExchangeDish(s,hand,targets,memo);
-   if(!result||result.utility<=(current?.utility??0))continue;
+   if(!result||current&&result.utility<=current.utility)continue;
    const {utility,r,grade}=result,cost=price(method);
    if(best&&(utility<best.utility||utility===best.utility&&cost>=best.cost))continue;
    const rankId=rankKey(hand),unitLabel=foodMonsterName(r.id,grade);
@@ -4207,7 +4221,7 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
   const before=goal?progress(hand):0;
   const guardian=battleGoal(s),currentSources=exchangeGoalSources(s,guardian,hand);
   const recipesBefore=exchangeRecipeMap(s,hand);
-  // 12/14 대표 '추천은 제일 강해지는 것': 추천과 같은 기준(소환·합성 후 전장 전력)으로 모든 후보를 재고 그 순서로 정렬
+  // 목표 레시피를 직접 누른 경우에만 해당 재료를 먼저 표시한다.
   const exTargets=exchangeTargets(s),exMemo=new Map(),powerOf=h=>strongestExchangeDish(s,h,exTargets,exMemo)?.utility||0,basePower=powerOf(hand);
   const choices=[],rankOrder=new Map();
   M.forEach((x,j)=>{
@@ -4219,7 +4233,7 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
     sources.length?' · '+guardian.name+' G2 재료':'';
    // 12/14 대표 '교환 창도 직관적이어야': 결과를 잘리지 않는 칩(족보·등급·공격)으로, 지금보다 좋아지면 ▲ 표시
    const power=powerOf(next);
-   const resultKey=rankKey(next),up=handPower[resultKey]>handPower[original],same=handPower[resultKey]===handPower[original];
+   const resultKey=rankKey(next),up=compareExchangeRank(resultKey,original)>0,same=compareExchangeRank(resultKey,original)===0;
    const delta='<small class="exRes'+(up?' up':same?' same':' down')+'"><b class="exRank">'+(up?'▲ ':'')+handLabel(next)+'</b>'+handMeter(resultKey)+'<span class="exChip">G'+RANK_GRADE[resultKey]+'</span><span class="exChip atk">공격 '+tradeBonus(s,next)+'</span>'+(power>basePower?'<span class="exChip atk">전력 +'+Math.max(1,Math.round((power/(basePower||1)-1)*100))+'%</span>':'')+(goal?'<span class="exChip">목표 '+progress(next)+'/'+required.length+'</span>':'')+(note?'<span class="exChip warn">'+note.replace(/^ · /,'')+'</span>':'')+'</small>';
    const recommended=slot===preferredSlot&&j===recommendedMaterial;
    const changes=exchangeRecipeDelta(recipesBefore,exchangeRecipeMap(s,next),hand,next);
@@ -4232,9 +4246,14 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
      if(pick)exchangePicks.set(hand,pick.r.id);
     }
     activeRecipe=null;close();revealHand(original);log('재료 교체 완료')
-   },'exchangeChoice'+(recommended?' exchangeGuideChoice':'')];choices.push(choice);rankOrder.set(choice,power*1e3+rankStrength(rankKey(next))+(preferGoal&&goal&&progress(next)===required.length?1e12:0)+(recommended?1e-3:0));
+   },'exchangeChoice'+(recommended?' exchangeGuideChoice':'')];choices.push(choice);rankOrder.set(choice,{
+    goal:Number(!!(preferGoal&&goal&&progress(next)===required.length)),rank:resultKey,power,recommended
+   });
   });
-  if(!tutorialActive)choices.sort((a,b)=>rankOrder.get(b)-rankOrder.get(a));
+  if(!tutorialActive)choices.sort((a,b)=>{
+   const x=rankOrder.get(a),y=rankOrder.get(b);
+   return y.goal-x.goal||compareExchangeRank(y.rank,x.rank)||y.power-x.power||Number(y.recommended)-Number(x.recommended);
+  });
   dialog((slot+1)+'번 '+M[old][0]+' 교환 · '+(selectedMethod||isWild?price():(exchangeCost(s,0)*100)+'G'),'<p class="exNow"><span>지금 '+handLabel(hand)+' · 공격 '+tradeBonus(s,hand)+handMeter(original)+'</span><b>바꿀 재료를 누르면 바로 교환</b></p>'+(goal?'<p>목표 '+goal.name+' · 재료 충족 수 (전장 배치와 별개)</p>':'')+'<nav class="exchangeNav"></nav>',choices);
   paintTradePower();
   const nav=$('dialog').querySelector('.exchangeNav');
@@ -4253,7 +4272,7 @@ function chooseMaterial(isWild,preferredSlot=null,preferGoal=false,recommendedMa
    const limit=t===3?'희귀 재료까지':t===2?'고급 재료까지':'일반·중급 재료';
    const plan=bestExchangeRank(s,t);
    const detail=plan?(plan.slot+1)+'번 → '+M[plan.material][0]+' · '+RANK[plan.rankId][0].split(' · ')[0]+(plan.goalLabel?' · '+plan.goalLabel:''):'';
-   return [exchangeMethodText(s,t)+'<small>'+limit+(detail?' · '+detail:'')+'</small>',methods().includes(t)?()=>{selectedMethod=t;openSelected()}:null,'exchangeMethodChoice'];
+   return [exchangeMethodText(s,t)+'<small>'+limit+(detail?' · '+detail:'')+'</small>',methods().includes(t)?()=>{selectedMethod=t;if(!preferGoal){preferredSlot=plan?.slot??null;recommendedMaterial=plan?.material??null}openSelected()}:null,'exchangeMethodChoice'];
   });
   dialog('교환 방식 선택','<p>패마다 1회 · 교환권은 선택할 때만 써요.</p>',[...choices,cancel]);
  }
