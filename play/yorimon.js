@@ -41,7 +41,9 @@ body[data-power-low] #grid .yoriActor,.battleSleeping #grid .yoriActor{animation
   warm(st.src);
   const row=stageOf(grade)*50;
   const vars=`--yrow:${row}%;--ys:url(${st.src});--yn:${st.n*100}%;--y1:${pos(1,st.n)};--yd:-${(Math.random()*1.5).toFixed(2)}s;`;
-  return html.replace(/background-position:[^;"]*;?/,'').replace('class="piece dishArt cookedActor evoActor','class="piece dishArt cookedActor evoActor yoriActor')
+  // Keep the portrait row outside battle. A centered shorthand would
+  // override the strip origin on the board and between raid attacks.
+  return html.replace(/background:url\(([^)]+)\) center [\d.]+%\/100% 300% no-repeat/,'background-image:url($1);background-size:100% 300%;background-repeat:no-repeat').replace(/background-position:[^;"]*;?/,'').replace('class="piece dishArt cookedActor evoActor','class="piece dishArt cookedActor evoActor yoriActor')
    .replace('style="',`data-yori="${id}" data-yidle="${st.idle.length}" data-yn="${st.n}" style="${vars}`);
  }
  globalThis.foodEvolutionArt=yoriArt;

@@ -1,6 +1,6 @@
-import {raid} from './raid.js?v=132'
-import {compete} from './cloud.js?v=sync94'
-import {findDuel} from './public.js?v=sync94'
+import {raid} from './raid.js?v=133'
+import {compete} from './cloud.js?v=sync95'
+import {findDuel} from './public.js?v=sync95'
 const encode=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 export function rooms({root,btn,row,card,close,render}){
@@ -23,6 +23,7 @@ export function rooms({root,btn,row,card,close,render}){
    card('<b>친구와 플레이</b>',
    row(btn('host','duel','<img src="art/kitchen/battle.webp" alt=""> 친선전 만들기'),btn('host','coop','<img src="art/kitchen/friends.webp" alt=""> 협동전 만들기')))+
    row('<input placeholder="받은 방 코드" aria-label="방 코드" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="40">',btn('join','','입장'))+
+   (window.perf53?btn('report','','측정 결과'):'')+
    '<small>덱 순서대로 소환 · 대전 능력치는 모두 동일해요.</small>'
   $('footer').textContent=msg||'친구에게 방 코드를 보내거나 받은 코드를 입력하세요.'
  }
@@ -97,6 +98,7 @@ export function rooms({root,btn,row,card,close,render}){
   if(op==='close'||op==='leave')return exit()
   if(op==='form'){dispose();close();window.nyamSysUI.open('form');return}
   if(op==='account'){dispose();close();window.chefCloud.open();return}
+  if(op==='report')return window.perf53?.show()
   if(op==='deploy')return room?.start?.()
   if(op==='guard')return room?.block?.()
   if(['clan','board','boss'].includes(op))return season(op,x)

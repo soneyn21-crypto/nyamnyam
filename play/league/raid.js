@@ -18,6 +18,7 @@ export function raid(root,btn,submit){
  <div class="commands"><div class="charge"><span></span><progress max="1" value="0"></progress></div>
  ${btn('form','','덱 편성')}${btn('deploy','','레이드 시작',true)}${btn('guard','','방어',true)}</div></section>`
  const field=$('.arena'),boss=$('.giant'),go=$('[data-op=deploy]'),guard=$('[data-op=guard]'),warn=$('.warning')
+ go.disabled=true
  const little=matchMedia('(prefers-reduced-motion: reduce)').matches
  const note=t=>{$('footer').textContent=t}
  let time=0,previous,frame,active=false,tier,mine,weak,damage=0,shield=0,required,waitUntil=0,pending=false
@@ -58,6 +59,8 @@ export function raid(root,btn,submit){
   field.append(el);reset(f)
   const sprite=el.querySelector('.y53')
   if(sprite)window.art53.warm(sprite)
+  f.actor=sprite||el.querySelector('.yoriActor')
+  if(f.actor?.dataset.yori)f.actor.style.backgroundPosition='0% 0%'
  }
  // Only the opt-in phone test gets a report link. Reuse the idle meter's slot.
  let report
@@ -67,7 +70,7 @@ export function raid(root,btn,submit){
    report=document.createElement('button')
    report.type='button'
    report.textContent='측정 결과'
-   report.onclick=()=>location.assign(new URL('qa/v53/device.html',document.baseURI))
+   report.onclick=()=>window.perf53.show()
    $('.charge').after(report)
   }
   $('.charge').style.display='none'
@@ -79,10 +82,10 @@ export function raid(root,btn,submit){
  }
  function finish(reason){
   window.perf53?.flush();window.perf53?.raid('finish');active=false;cancelAnimationFrame(frame);impacts=[];warn.hidden=true
-  for(const sprite of field.querySelectorAll('.y53'))sprite._strike53?.cancel()
+  for(const f of team){f.actor?._strike53?.cancel();f.actor?._yoriAnim?.cancel()}
   field.querySelectorAll(".missile").forEach(el=>el.remove())
   field.classList.remove('danger','guarded')
-  guard.hidden=true;go.hidden=false;go.disabled=pending||!team.length
+  guard.hidden=true;go.hidden=false;go.disabled=disconnected||pending||!team.length
   $('[data-op=form]').hidden=false
   go.textContent='재도전';meter();reportReady()
   note(reason+' · 이번 피해 '+fmt(damage)+' · 시즌 누적 '+fmt(mine))
@@ -93,13 +96,13 @@ export function raid(root,btn,submit){
   const body=f.el.querySelector('.body')
   const guardian=body.querySelector('.guardianActor')
   if(guardian)animate(guardian,[{backgroundPositionX:'100%'},{backgroundPositionX:'100%'}],260)
-  if(!little)window.yorimon?.playAttack(body.querySelector('.yoriActor'),f.u.art)
+  if(f.actor?.dataset.yori&&!f.actor.dataset.unit53&&!little)window.yorimon?.playAttack(f.actor,f.u.art)
   if(!body.querySelector('.y53'))animate(body,[{transform:'translateX(0)'},{transform:'translateX(22%) rotate(9deg)',offset:.35},{transform:'translateX(0)'}],380)
   const shot=document.createElement('img')
   shot.className='missile';shot.alt='';shot.src='art/fx/shot-'+shots[f.element]+'.webp'
-  place(shot,f.x,f.y);field.append(shot)
+  shot.style.left=shot.style.top='0';field.append(shot)
   const flight=.26+(55-f.x)*.005
-  const actor=body.querySelector('.y53')
+  const actor=f.actor?.dataset.unit53?f.actor:null
   const anim=window.art53.attack(actor,flight*1000)
   if(anim)anim.pause()
   impacts.push({f,anim,shot,start:time,flight,amount:Math.round(f.power/speed),tier})
@@ -191,7 +194,8 @@ export function raid(root,btn,submit){
    const t=(time-p.start)/p.flight
    if(p.anim)p.anim.currentTime=Math.min(1,t)*p.flight*1000+0.01
    if(t>=1){p.anim?.play();p.shot.remove();if(p.tier===tier)land(p);return false}
-   place(p.shot,p.f.x+(76-p.f.x)*t,p.f.y+(50-p.f.y)*t-6*Math.sin(Math.PI*t))
+   const x=p.f.x+(76-p.f.x)*t,y=p.f.y+(50-p.f.y)*t-6*Math.sin(Math.PI*t)
+   p.shot.style.transform='translate3d('+x+'cqw,'+y+'cqh,0) translate(-50%,-50%)'
    return true
   })
   if(shield>=required&&!pending&&now>=waitUntil){
@@ -218,14 +222,14 @@ export function raid(root,btn,submit){
   previous=performance.now();frame=requestAnimationFrame(tick)
  }
  function block(){
-  if(!active||warn.hidden||protectedNow)return
+  if(!active||disconnected||warn.hidden||protectedNow)return
   window.perf53?.raid('guard')
   protectedNow=true;guard.disabled=true;guard.textContent='방어 중'
   field.classList.add('guarded');note('방어 태세 · 이번 공격을 막습니다.')
  }
  function disconnect(){
   window.perf53?.flush()
-  if(active||pending)window.perf53?.raid('disconnect')
+  if(!disconnected&&(active||pending))window.perf53?.raid('disconnect')
   disconnected=true
   if(!active)go.disabled=true
   guard.disabled=true
@@ -268,5 +272,5 @@ export function raid(root,btn,submit){
   $('.raidHud strong').textContent=elements[weak]+' 약점 ×3'
  }
  guard.hidden=true;meter()
- return {start,block,sync,disconnect,stop(){window.perf53?.flush();active=false;cancelAnimationFrame(frame)}}
+ return {start,block,sync,disconnect,stop(){if(active)finish('철수 완료');cancelAnimationFrame(frame)}}
 }

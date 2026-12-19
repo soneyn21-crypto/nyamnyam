@@ -54,7 +54,7 @@
     link.append(emblem,make('span','passRibbon',{textContent:title}));
     link.onclick=()=>window.openPass(monthly);awards.append(link);
   }
-  const league=make('button','passLink');league.type='button';league.textContent=location.hostname.endsWith('.github.io')?'온라인 대전':'유저 리그';league.onclick=()=>import('./league/ui.js?v=raid132').then(m=>m.openLeague(nick()));league.id='leagueOpen';
+  const league=make('button','passLink');league.type='button';league.textContent=location.hostname.endsWith('.github.io')?'온라인 대전':'유저 리그';league.onclick=()=>import('./league/ui.js?v=raid133').then(m=>m.openLeague(nick()));league.id='leagueOpen';
 
   const main = make('div', 'lobMain');
   const nav = make('nav', 'lobNav', { ariaLabel: '로비 메뉴' });

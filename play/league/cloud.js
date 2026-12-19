@@ -116,6 +116,18 @@ export async function account({op,name,password,snapshot,rev}){
  }
  const s=await session()
  if(name&&name!==s.name)throw Error('계정이 변경됐어요. 다시 로그인해 주세요.')
+ // The existing login RPC is the only one returning the complete profile.
+ // Only read after status confirms that this account already has a profile.
+ if(op==='readback'){
+  const state=await post('/rest/v1/rpc/nyam_cloud',{cmd:'status',data:{}},s.access)
+  sameUser(s.name)
+  if(!Number.isInteger(state.rev))throw Error('저장 버전을 확인할 수 없어요.')
+  if(state.rev!==rev)return {...state,name:s.name}
+  const d=await post('/rest/v1/rpc/nyam_cloud',{cmd:'login',data:{snapshot:{}}},s.access)
+  sameUser(s.name)
+  if(!Number.isInteger(d.rev)||!d.snapshot||typeof d.snapshot!=='object'||Array.isArray(d.snapshot))throw Error('저장 기록을 확인할 수 없어요.')
+  return {...d,name:s.name}
+ }
  const data=await post('/rest/v1/rpc/nyam_cloud',{cmd:op,data:{snapshot,rev}},s.access)
  sameUser(s.name)
  if(!Number.isInteger(data.rev))throw Error('저장 기록을 확인할 수 없어요.')

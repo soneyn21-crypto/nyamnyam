@@ -9,7 +9,7 @@
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
-  if(cloud)return (await import('./cloud.js?v=sync94')).account(body)
+  if(cloud)return (await import('./cloud.js?v=sync95')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()
@@ -22,21 +22,68 @@
   if(user&&dialog.dataset.view==='profile'){
    if(stopped&&dialog.open&&!busy){status=v;open();return}
    const badge=dialog.querySelector('.accountState')
-   if(badge)badge.textContent=checked?'로그인 중':v.includes('오프라인')?'오프라인':'계정 확인 중'
+   if(badge)badge.textContent=v.includes('오프라인')?'오프라인':checked?'로그인 중':'계정 확인 중'
   }
   status=v
   document.getElementById('cloudNote').textContent=v
  }
- async function save(){
-  if(!user||stopped||user!==localStorage.getItem('fdp-user'))return
-  if(saving)return saving
-  const data=snapshot(),str=JSON.stringify(data)
-  if(str===last)return
-  saving=request({op:'save',name:user,rev,snapshot:data}).then(d=>{
-   if(stopped||localStorage.getItem('fdp-user')!==user)return
-   checked=true;rev=d.rev;last=str;localStorage.setItem('fdp-rev',rev);localStorage.setItem('fdp-synced',last);update('동기화 완료')
-  }).catch(e=>{if(e.message.includes('로그인'))stopped=true;update(e.message)}).finally(()=>saving=null)
+ const owner=()=>user&&!stopped&&localStorage.getItem('fdp-user')===user
+ const matches=(a,b)=>a&&Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>a[k]===b[k])
+ const conflict=()=>Error('다른 기기에서 저장했습니다. 다시 로그인해 주세요.')
+ let uncertain
+ function accept(d,data){
+  if(!owner())return
+  checked=true;rev=d.rev;last=JSON.stringify(data)
+  localStorage.setItem('fdp-rev',rev);localStorage.setItem('fdp-synced',last)
+  update('동기화 완료')
+ }
+ async function reconcile(){
+  // A lost response can follow a committed write. Never advance the local
+  // revision on a version number alone, or retry over another device's data.
+  const d=await request({op:'readback',name:user,rev:rev+1})
+  if(!owner())return
+  if(d.rev!==rev){
+   if(d.rev!==rev+1||!matches(d.snapshot,uncertain))throw conflict()
+   accept(d,uncertain)
+  }
+  uncertain=null
+ }
+ async function upload(){
+  if(uncertain)await reconcile()
+  if(!owner())return
+  const data=snapshot()
+  if(JSON.stringify(data)===last)return
+  try{
+   const d=await request({op:'save',name:user,rev,snapshot:data})
+   if(d.rev!==rev+1)throw Error('저장 버전을 확인할 수 없어요.')
+   accept(d,data)
+  }catch(e){
+   if(!cloud||!owner()||e.message.includes('로그인')&&!e.message.includes('다른 기기'))throw e
+   uncertain=data
+   await reconcile()
+   if(uncertain||last!==JSON.stringify(data))throw e
+  }
+ }
+ function save(){
+  if(!owner())return
+  if(!saving)saving=upload().catch(e=>{
+   if(!owner())return
+   if(e.message.includes('로그인')){stopped=true;button.textContent='다시 로그인'}
+   update(e instanceof TypeError||e.name==='TimeoutError'?'오프라인 · 저장 대기':e.message)
+  }).finally(()=>saving=null)
   return saving
+ }
+ async function verify(){
+  if(!user||!cloud)return '로그인 필요'
+  try{
+   await save()
+   if(!owner())return '다시 로그인 필요'
+   const data=snapshot(),version=rev
+   if(uncertain||JSON.stringify(data)!==last)return '저장 대기'
+   const d=await request({op:'readback',name:user,rev:version})
+   if(!owner()||version!==rev||JSON.stringify(snapshot())!==last)return '재확인 필요'
+   return d.rev===version&&matches(d.snapshot,data)?'서버 기록 일치':'서버 기록 불일치'
+  }catch{return '연결 확인 필요'}
  }
  const button=document.createElement('button')
  button.id='chefAccount'
@@ -143,7 +190,7 @@
  }
  dialog.onclose=()=>{waiting=false;clearTimeout(resumeTimer);clearInterval(timer);pw.value='';if(!user)status=''}
  button.onclick=()=>open()
- window.chefCloud={get user(){return stopped?'':user},open,save}
+ window.chefCloud={get user(){return stopped?'':user},open,save,verify}
  // A tab must never continue playing or writing with another profile’s local data.
  addEventListener('storage',e=>{
   if((e.key==='fdp-user'||e.key===null)&&(localStorage.getItem('fdp-user')||'')!==user){
@@ -200,9 +247,18 @@
   setInterval(save,4000)
   addEventListener('pagehide',save)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})
-  request({op:'status'}).then(d=>{
+  const initialRev=rev
+  request({op:'status'}).then(async d=>{
+   if(saving)await saving
+   if(!owner()||initialRev!==rev)return
+   if(cloud&&d.name===user&&d.rev===rev+1){
+    const current=snapshot(),remote=await request({op:'readback',name:user,rev:d.rev})
+    if(!owner()||initialRev!==rev)return
+    if(remote.rev===d.rev&&matches(remote.snapshot,current)){accept(remote,current);return}
+   }
    if(d.name===user&&d.rev===rev){checked=true;update('모험 진행 · 편성 · 영웅 자동 저장')}else{stopped=true;update('다시 로그인해 주세요');button.textContent='다시 로그인'}
   }).catch(e=>{
+   if(!owner()||initialRev!==rev)return
    if(e.message.includes('로그인')){stopped=true;update('로그인이 만료됐어요.');button.textContent='다시 로그인'}
    else update('오프라인 · 저장 대기')
   })
