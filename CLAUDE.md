@@ -1,22 +1,30 @@
-# nyamnyam 저장소 = 냠냠디펜스 (아내용 퍼즐 디펜스, PWA)
+# 냠냠디펜스 · Claude Code 작업 시작점
 
-주소: https://soneyn21-crypto.github.io/nyamnyam/
-- 솔이 게임(soneyn 저장소)과 앱 범위·설치·소리·캐시가 겹치지 않도록 따로 분리한 저장소.
-- 작업 원본: /home/claude/fruit → 이 저장소 루트로 복사 (sw.js 경로만 /nyamnyam/ 로 유지).
-- 서비스 워커 캐시 앞글자 nyamdef-, localStorage 앞글자 fd (같은 사이트라 예전 저장 기록 그대로 이어짐).
-- 그림 a/, 소리 s/ (보내준 사운드팩).
+## 현재 웹판
 
-## 올리는 법
-git fetch origin && git rebase origin/main → git push origin main && git push origin main:gh-pages (-f 금지)
+- 공개 주소는 https://soneyn21-crypto.github.io/nyamnyam/play/ 이다. 루트 index.html은 쿼리와 해시를 보존해 play/로 이동한다. 예전 지침에서 play/를 테스트판으로 부르는 부분은 2026-12-19 현재와 다르다.
+- 새 작업은 원격 main의 최신 play/ 트리에서 시작한다. 과거 작업 PC의 fruit, diag, mkplay.py 또는 루트 game.js로 play/ 전체를 다시 만들면 최근 작업이 사라질 수 있다. 원격에 없는 개인 작업 폴더는 실행에 필요 없다.
+- test/, beta/, play-old/, 설치 앱 app/와 루트의 이전 PWA 자원은 별도 범위다. 웹 수정 시 앱, 저장 키, 서비스 워커 범위와 결제 설정을 보존한다. 저장소 전체 초기화나 강제 푸시를 하지 않는다.
+- 비공개 운영 저장소에 접근할 수 있으면 nyam-ops/HANDOFF.md 맨 위와 최신 handoff 폴더의 README.md를 먼저 읽는다. 현재 UI 검수 도구는 handoff/20261219-buttons27/run_qa.py에 있다. 개인 자료, 토큰, 서명 파일은 이 공개 저장소에 올리지 않는다.
 
-## 테스트 게임 play/ (2026-12-07 사용자 지시: 최신 통합본을 직접 플레이, 이후 에셋·기능 누적 반영)
-주소: https://soneyn21-crypto.github.io/nyamnyam/play/
-- 빌드: python3 /home/claude/diag/tools/mkplay.py /home/claude/fruit /home/claude/nyamnyam "<빌드표시>" → play/ 만 커밋해 올림(루트 공개판·beta/는 별도 승인 없이 건드리지 않음)
-- 저장 앞글자 fdp(공개판 fd·실험판 fdb와 분리), 서비스 워커 등록 없음, 첫 진입 시 공개판 기록 읽기 전용 복사 제안(play.js)
-- 올리기 전 전체 회귀(/tmp/reg_all.sh 상당)와 diag/play_test.py 통과 확인
+## 로컬 실행과 변경 확인
 
-## 플레이스토어 앱판 app/ (2026-12-09 대표 승인: "1." = nyamnyam 저장소에 최신판 업로드)
-주소: https://soneyn21-crypto.github.io/nyamnyam/app/ (TWA 시작 주소, 패키지 kr.nyamnyam.defense, 인증은 soneyn21-crypto.github.io/.well-known)
-- 원본: Claude 아티팩트 빌드(/home/claude/cNS) 그대로 복사 + manifest.webmanifest·아이콘·sw.js 추가
-- 서비스 워커 범위 /nyamnyam/app/ 만, 캐시 앞글자 nyamapp-, 저장 앞글자 fbqa(공개판 fd·play fdp와 분리)
-- 루트 공개판·play/·beta/는 건드리지 않음
+저장소 루트에서 아래 명령을 실행하고 http://127.0.0.1:8827/play/ 를 연다. 새 브라우저 프로필과 게스트로 확인한다.
+
+```sh
+git status --short --branch
+git fetch origin
+git log -1 --oneline origin/main -- play/
+git diff --stat origin/main origin/gh-pages -- play/
+python3 -m http.server 8827 --bind 127.0.0.1
+```
+
+웹판은 HTML과 JS, CSS 및 에셋을 그대로 서빙한다. 2026-12-19 버튼 변경 기준은 fa0ae10이고 빌드 표시는 20261219.1435다. 이후 커밋이 있으면 그 위에서 작업한다. play/index.html 앞부분의 buttons27, layout26은 중요한 선언의 우선순위가 높은 레이어다. 기존 규칙과 함께 계산된 높이와 부모 그리드를 확인한다. 앱과 테스트판에 같은 파일을 복사하지 않는다.
+
+- 로비에서 영웅 정보, 레시피북, 패스, 상점과 100장 뽑기 결과를 확인한다. 영웅 선택과 출전, 힌트 전환, 카드 강화 및 페이지 이동을 살핀다.
+- 전투 진입 후 설정에서 계속하기, 교환 추천에서 직접 고르기, 유닛 선택과 전투 시작을 확인한다. 640×320, 915×412, 1280×591과 세로 진입을 비교한다. 짧은 화면에서 끝 버튼이 가려지거나 고정 하단과 겹치지 않는지 본다.
+- 큰 그림이 있는 카드와 목록은 배경 프레임, 스크롤 영역, 실제 터치 영역을 구별한다. 기존 그림체와 전투 모션, 타격감, 저사양 성능을 함께 보존한다.
+
+## 게시 및 인계
+
+승인된 대상만 커밋한다. main과 gh-pages가 갈라져 있으면 이력을 먼저 확인한다. 공개 배포는 main을 원격 main과 동기화한 뒤 같은 커밋을 main에서 gh-pages로 fast-forward한다. gh-pages에 따로 커밋하지 않는다. 공개 주소의 파일이 바뀌었는지, 게스트 동작이 정상인지 확인한다. 작업을 마칠 때 변경 SHA, 검수 방법, 실패하거나 확인하지 못한 항목, 남은 과제를 운영 저장소 HANDOFF.md 상단에 기록한다.
