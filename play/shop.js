@@ -4,7 +4,7 @@
   const items=[
     {id:'pan',group:'tool',currency:'gold',price:300,name:'불꽃 팬',art:'<img src="pan.webp" alt="">',get detail(){return '도구 칸에 끼우면 '+(window.nyamToolFx?.('pan')||'효과')+' · 영구 보유'},get tag(){return (window.nyamToolFx?.('pan')||'').split(' · ')[0]}},
     {id:'pot',group:'tool',currency:'gold',price:400,name:'청옥 냄비',art:'<img src="pot.webp" alt="">',get detail(){return '도구 칸에 끼우면 '+(window.nyamToolFx?.('pot')||'효과')+' · 영구 보유'},get tag(){return (window.nyamToolFx?.('pot')||'').split(' · ')[0]}},
-    {id:'honey',group:'cards',currency:'cash',price:200,name:'황금 재료 카드',art:'<span class="honeySample" aria-hidden="true" style="display:grid;place-items:center;box-sizing:border-box;height:100%;width:clamp(36px,10dvh,78px);padding:0"><span class="piece" style="background-position:0% 0%;width:clamp(20px,6dvh,42px);height:clamp(20px,6dvh,42px)"></span></span>',detail:'재료 다섯 칸에 황금 테두리를 입힙니다.'},
+    {id:'honey',group:'cards',currency:'cash',price:200,name:'황금 재료 카드',art:'<span class="honeySample" aria-hidden="true" style="display:grid;place-items:center;box-sizing:border-box;height:100%;width:clamp(36px,10dvh,78px);padding:0"><img class="rice23" src="art/raw/rice.webp" alt=""></span>',detail:'재료 다섯 칸에 황금 테두리를 입힙니다.'},
     {id:'garden',group:'field',currency:'cash',price:450,name:'정원 전장',art:'<img class="gardenSample" src="field-edge.webp" alt="">',detail:'과수원 정원의 풍경을 적용합니다. 적 이동 경로는 그대로입니다.'}
   ];
   // 조리 도구 18종(Gemini 주방 도구 아이콘) — 골드로 사서 조리 버튼에 표시(골드 소비처)
@@ -16,7 +16,7 @@
     art:'<span aria-hidden="true" style="display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%"><img src="art/px/ramen_0.png" style="width:34%;image-rendering:pixelated" alt=""><img src="art/px/pudding_0.png" style="width:34%;image-rendering:pixelated" alt=""><img src="art/px/steak_0.png" style="width:34%;image-rendering:pixelated" alt=""></span>',
     detail:'요리몬을 또렷한 48×48 픽셀 그림체로 바꿔요. 픽셀 그림이 준비된 요리몬부터 적용되고 계속 늘어나요. 능력치는 그대로예요.'});
   const frames=[['jade','청옥 재료 카드','#83e4cb',250],['ruby','루비 재료 카드','#ff8d9e',300],['moon','월광 재료 카드','#c3baff',350]];
-  for(const [id,name,color,price] of frames)items.push({id,name,group:'cards',currency:'cash',price,detail:'재료 카드의 테두리와 광택을 변경합니다.',art:'<span style="display:grid;place-items:center;width:65%;height:85%;border:3px solid '+color+';border-radius:9px;background:#263b40;box-shadow:inset 0 0 12px '+color+'"><span class="piece" style="background-position:0% 0%"></span></span>'});
+  for(const [id,name,color,price] of frames)items.push({id,name,group:'cards',currency:'cash',price,detail:'재료 카드의 테두리와 광택을 변경합니다.',art:'<span style="display:grid;place-items:center;width:65%;height:85%;border:3px solid '+color+';border-radius:9px;background:#263b40;box-shadow:inset 0 0 12px '+color+'"><img class="rice23" src="art/raw/rice.webp" alt=""></span>'});
   const cosmeticCSS=document.createElement('style');
   cosmeticCSS.textContent=frames.map(([id,name,color])=>'body[data-cards-skin="'+id+'"] #slots .slot{outline:2px solid '+color+';outline-offset:-3px;box-shadow:inset 0 0 8px '+color+'88!important}').join('\n');
   document.head.append(cosmeticCSS);
@@ -101,7 +101,7 @@
   const DMG=[['market','대박 세일 가격표',300,'노란 가격표에 찍히는 피해 숫자'],['stall','화르륵 불맛',400,'주황 불꽃이 피어오르는 숫자'],['gold','미슐랭 골드',600,'금박 테두리의 고급 숫자'],
     ['choco','사르르 초콜릿',400,'달콤한 초콜릿 글씨'],['frost','꽁꽁 얼음 결정',500,'얼음 결정처럼 반짝이는 숫자'],['ink','명필 붓글씨',500,'붓으로 찍은 먹물 숫자']];
   for(const [id,name,price,desc] of DMG)items.push({id:'dmg-'+id,group:'dmg',category:'skill',kind:'dmg',currency:'cash',price,name,
-    art:'<span class="stdDmgArt" data-skin="'+id+'" aria-hidden="true"><img class="impactPrint" src="art/impact/'+id+'.webp" alt=""><i>1,280</i><i class="emph">3,950</i></span>',
+    art:'<span class="stdDmgArt" data-skin="'+id+'" aria-hidden="true"><img class="impactPrint" src="gem23/'+id+'.webp" alt=""><i class="emph">3,950</i></span>',
     detail:desc+' · 내가 주는 피해 숫자의 모양만 바뀌고 피해량은 그대로예요.'});
   const afterOwn=item=>{if(item.themeId)RT?.own(item.themeId)};
   new MutationObserver(()=>{
@@ -462,7 +462,7 @@
    items.push({id:'b-scene-'+map,section:'bundle',name,currency:'cash',pair,missing,
     get price(){const left=missing();return left.length===2?(pair[0].price+pair[1].price)*.85:left[0]?.price||0},
     get detail(){return missing().length===2?'맵과 피해 효과를 함께 사면 15% 할인':missing().length?'미보유 1종만 낱개 가격으로 구매':'두 가지 모두 보유 중'},
-    art:'<span class="sceneKit">'+pair[0].art+'<img alt="" src="art/impact/'+impact+'.webp"></span>',
+    art:'<span class="sceneKit">'+pair[0].art+'<img alt="" src="gem23/'+impact+'.webp"></span>',
     grant(){const left=missing();if(!left.length)return false;for(const part of left){owned.add(part.id);afterOwn(part)}return true}
    });
   }
@@ -492,7 +492,7 @@
    if(item)item.art='<img class="bundleArt" src="art/bundles/'+i+'.webp" alt="">';
   });
   function parts(i){
-   if(i.pair)return i.pair.map(p=>[p.name+(owned.has(p.id)?' · 보유':''),p.kind==='map'?p.art:'<img src="art/impact/'+p.id.slice(4)+'.webp" alt="">']);
+   if(i.pair)return i.pair.map(p=>[p.name+(owned.has(p.id)?' · 보유':''),p.kind==='map'?p.art:'<img src="gem23/'+p.id.slice(4)+'.webp" alt="">']);
    if(bundles[i.id])return bundles[i.id].map(([id,n])=>id==='gold'?['골드 '+n,kitIcon('coin')]:
     [id==='x-tokens10'?'뽑기권 '+10*n+'장':find(id).name+(n>1?' ×'+n:''),pile(find(id).art,n)]);
    if(i.charge)return [['다이아 '+i.base+(i.bonus?'+'+i.bonus:''),i.art]];

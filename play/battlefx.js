@@ -453,6 +453,7 @@
  flare._fxKey='hit-flash';flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
  sparkLayer.className='strikeSparks';
  sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;contain:strict;will-change:transform';
+ let lastFocus=-Infinity;
  let sparkRelease=0,sparkFrame=0,lastPulse=-Infinity,lastCamera=-Infinity,camera,flash;
  // Absolute transforms keep rotating fragments independent without a state stack.
  let sparkRatio=1;
@@ -591,7 +592,12 @@
    c.restore()
   }
   // A brief edge facing the attacker. No screen-wide white frame.
-  if(t<.43){
+  if(f.anchor&&earth.naturalWidth){
+   const sheet=globalThis.stdPower?.low&&stdBattleFx.compactArt?.get('sheet-hit-earth')||earth;
+   const h=sheet.naturalHeight||sheet.height;
+   c.globalAlpha=fade*(glass?.32:.63);
+   c.drawImage(sheet,Math.floor(t*8)*h,0,h,h,-1.35,-1.44,2.7,2.7);
+  }else if(t<.43){
    c.save();c.translate(0,-.32);c.rotate(Math.atan2(f.dy||0,f.dx||1));
    c.scale(.63+q*.63,.63+q*.46);c.globalAlpha=(1-t/.43)*.94;
    for(let i=0;i<5;i++){
@@ -663,28 +669,33 @@
   if(decals.size)drawDecals(now);
   let imprints=globalThis.stdPower?.low?2:5;
   // Limit only coincident additive texture passes. Preserve per-hit kick and fragments.
-  let highlights=packed()?4:Infinity;
+  const crowded=packed();
+  let highlights=crowded?4:Infinity;
   for(const [e,f] of sparks){
-   const t=Math.max(0,(now-f.start)/280);
+   // Preserve the contact frame even if the renderer missed a beat.
+   if(now-f.start>600){sparks.delete(e);continue}
+   f.visualStart??=Math.max(f.start,now-14);
+   const t=Math.max(0,(now-f.visualStart)/(f.anchor?368:280));
+   pen.globalAlpha=1;
    if(t>=1){sparks.delete(e);continue}
-   const {x,y,r,color}=f,count=perfOn&&sparks.size>7?Math.min(f.count,3):f.count,p=1-(1-t)**3;
+   const {x,y,r,color}=f,count=crowded&&!f.anchor&&f.group?2:perfOn&&sparks.size>7?Math.min(f.count,3):f.count,p=1-(1-t)**3;
    if(perfOn&&(x<-2*r||y<-2*r||x>W+2*r||y>H+2*r))continue;   // 화면 밖 불꽃은 그리지 않음
    const ratio=sparkRatio,alpha=Math.min(1,(1-t)*2);
    pen.setTransform(ratio,0,0,ratio,x*ratio,y*ratio);
    if(f.imprint&&imprints-->0)breakGround(f,t,sparks.size>7||globalThis.stdPower?.low);
-   if(!f.imprint&&f.heavy&&earth.naturalWidth&&(!f.group||highlights>0)){
+   if(!(crowded&&f.group)&&!f.imprint&&f.heavy&&earth.naturalWidth&&(!f.group||highlights>0)){
     pen.globalAlpha=alpha*(f.group?.24:.48);
     const ground=globalThis.stdPower?.low&&stdBattleFx.compactArt?.get('sheet-hit-earth')||earth;
     const h=ground.naturalHeight||ground.height;
     pen.drawImage(ground,Math.floor(t*8)*h,0,h,h,-r*1.2,-r*.95,2.4*r,2.4*r);
    }
-   if(f.wave&&shock.naturalWidth){
+   if(f.wave&&shock.naturalWidth&&(!crowded||!f.group||f.anchor)){
     const d=f.wave*p;
     pen.globalAlpha=alpha*.52;pen.drawImage(shock,-d,-d,2*d,2*d);
    }
    pen.globalCompositeOperation='lighter';
    if(t<.295&&flare.naturalWidth&&highlights-->0){
-    const d=r*(f.group?1.24:f.heavy?2:1.48)*(1-t);
+    const d=r*(f.anchor?2.65:f.group?1.24:f.heavy?2:1.48)*(1-t);
     pen.globalAlpha=alpha*Math.max(0,1-t*3.4);
     pen.drawImage(globalThis.stdPower?.low&&stdBattleFx.compactArt?.get("hit-flash")||flare,-d/2,-d/2,d,d);
    }
@@ -698,7 +709,7 @@
     pen.fillStyle='#fff';pen.fillRect(a*.75,-.6,b*.85-a*.75,1.2);
    }
    pen.globalCompositeOperation='source-over';
-   if(f.heavy&&!f.imprint){
+   if(f.heavy&&!f.imprint&&!(crowded&&f.group)){
     pen.globalAlpha=1;
     for(let j=0;j<5;j++){
      const dx=x+(j-2)*r*p*.65,dy=y+r*(t*t-1.8*t)*(1+j%2);
@@ -726,7 +737,7 @@
  function contacts(hits,now){
   if(!ok(player)||!ready())return;
   const dense=player.enemies.length>=80;
-  let power=0,white=false;
+  let power=0,white=false,focus,chosen;
   const waves=new Set();
   for(const q of hits){
    const visual=q.rangeKind&&rangeHits.get(q.enemy);
@@ -739,7 +750,7 @@
    const no=rank===3&&source.grade>=6?Number(globalThis.art53?.resolve(source.dishId)?.slice(1)):0;
    const crown=no&&globalThis.sovereign?.has(no),slam=crown&&q.rangeKind;
    const direct=!q.secondary&&q.dishId&&q.grade>=1;
-   const hold=impactPrefs.hold?Math.round((slam?109:crown?(skill?86:52):heavy?(major?96:61):direct?30:0)/Math.sqrt(sp())):0;
+   const hold=impactPrefs.hold?Math.max(rank>=2&&heavy?(slam?94:crown||major?78:56):0,Math.round((slam?109:crown?(skill?86:52):heavy?(major?96:61):direct?30:0)/Math.sqrt(sp()))):0;
    // Let the victim sell ordinary hits. Reserve camera accents for strong casts.
    if(rank>=2&&q.rangeKind){
     power=Math.max(power,major?8:crown?7:4);
@@ -765,7 +776,7 @@
    if(f.imprint&&Number.isInteger(source.i)&&source.i>=0&&source.i<player.board.length){
     const [ox,oy]=unitCenter(source.i,player.board[source.i]),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
     f.dx=dx/d;f.dy=dy/d;
-    f.kick=Math.min(h*(slam?.78:.54),slam?24:crown?(skill?18:12):heavy?13:8)*(e.type==='boss'?.42:1);
+    f.kick=Math.min(h*(slam?.88:.64),slam?26:crown?(skill?21:12):heavy?16:8)*(e.type==='boss'?.42:1);
    }
    const prev=reactions.get(e);
    if(slam)f.slam=true;
@@ -773,9 +784,36 @@
    if(rank>=2&&!q.rangeKind&&(q.recipeCue==='area'||q.authoredSkill==='area'||['area','splash'].includes(q.cadence))&&!waves.has(q.i)){
     waves.add(q.i);f.wave=Math.max(W*.1,h*2);
    }
+   if(!impactPrefs.sprites||rank<2&&!direct)continue;
    const limit=globalThis.stdPower?.low?8:14;
-   if(impactPrefs.sprites&&(rank>=2||direct)&&
-      (sparks.has(e)||sparks.size<(rank===1?limit/2:limit)))sparks.set(e,f);
+   const prior=sparks.get(e);
+   if(prior?.anchor&&now-prior.start<145)continue;
+   f.priority=(slam?32:major?26:heavy?12:0)+rank*2+(direct?2:0)+(e.type==='boss'?3:0);
+   // One physical rupture per volley. Other targets retain their own recoil.
+   if(f.imprint&&heavy&&!(f.x<0||f.y<0||f.x>W||f.y>H)){
+    f.imprint=false;
+    if(!focus||focus.priority<f.priority){focus=f;chosen=e}
+   }
+   if(prior||sparks.size<(rank===1?limit/2:limit))sparks.set(e,f);
+  }
+  if(focus&&now-lastFocus>=(focus.slam?85:128)){
+   const limit=globalThis.stdPower?.low?8:14;
+   if(!sparks.has(chosen)&&sparks.size>=limit){
+    let lowest=Infinity,drop;
+    for(const [enemy,entry] of sparks){
+     const strength=entry.priority+(entry.anchor?22:0)-(now-entry.start)*.17;
+     if(strength<lowest){lowest=strength;drop=enemy}
+    }
+    if(drop)sparks.delete(drop);
+   }
+   lastFocus=now;
+   focus.imprint=focus.anchor=true;
+   focus.r=Math.min(H*.139,Math.max(focus.r*1.17,H*(focus.crown?.102:.075)));
+   focus.wave=Math.max(focus.wave||0,focus.r*(focus.crown?2.45:1.87));
+   sparks.set(chosen,focus);
+   // Sort on accented impacts only. Never sort the crowd or allocate per paint.
+   const ordered=Array.from(sparks).sort((a,b)=>(b[1]===focus)-(a[1]===focus)||+!!b[1].anchor-(+!!a[1].anchor)||b[1].priority-a[1].priority);
+   sparks.clear();for(const [enemy,entry] of ordered)sparks.set(enemy,entry);
   }
   if(sparks.size)startSparks(now);
   // Merge simultaneous full-screen accents to avoid strobing during volleys.
@@ -1620,7 +1658,7 @@
   ctx.clearRect(0,0,W,H);
   for(const c of casts){
    if(now<c.start)continue;
-   if(c.area.sovereign&&!c.presented){
+   if((c.area.sovereign||c.area.kind==='focus'||c.area.primary)&&!c.presented){
     c.presented=true;
     c.start=Math.max(c.start,now-18);
    }

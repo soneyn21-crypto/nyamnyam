@@ -402,7 +402,9 @@ function showDamage(field,hits){
    ((speed===2||hits.length>=4)&&!document.body.dataset.dmgSkin&&!damageSkins.current()&&!hits.some(h=>h.enemy.type==='boss')))&&!stillEnemies?.matches){
   crowdDamage(hits,group);return;
  }
- const priority=q=>q.critical?4:q.enemy.type==='boss'?3:q.cadence==='heavy'?2:q.origin?0:1;
+ const priority=q=>q.critical?4:q.enemy.type==='boss'?3:q.feel?.anchor||q.cadence==='heavy'?2:q.origin?0:1;
+ let stamps=0;
+ const themed=typeof burst23==='function'&&burst23();
  for(const q of hits.slice().sort((a,b)=>priority(b)-priority(a)||b.loss-a.loss)){
   if(!(q.loss>0))continue;
   const id=q.enemy.uid,old=damageLabels.get(id),boss=q.enemy.type==='boss';
@@ -420,7 +422,7 @@ function showDamage(field,hits){
    releaseDamage(k);
   }
   const el=damagePool.pop()||document.createElement('span');
-  const duration=295;
+  const duration=priority(q)>=2?357:295;
   let offset=(p?.[2]||32)*.5+10;
   const edge=p?Math.min(p[0],laneWidth-p[0]):Infinity;
   const pile=[...recent,...rows].slice(-4);
@@ -432,6 +434,11 @@ function showDamage(field,hits){
   if(p)el.style.translate=p[0]+'px '+(p[1]-offset)+'px';
   else{el.style.left=x+'%';el.style.top='calc('+y+'% - '+offset+'px)'}
   el.replaceChildren(...stack.map(row=>damageRow(row,boss)));
+  if(themed&&stamps++<(globalThis.stdPower?.low?1:3)){
+   const latest=el.lastElementChild;
+   latest?.classList.add('shock23');
+   el.classList.add('marked23');
+  }
   // The top lane has no headroom. Keep the center on the enemy column,
   // let the number travel up from its feet instead of clipping in the HUD.
   if(p&&p[1]<offset+stack.length*20+12){
@@ -455,11 +462,11 @@ function showDamage(field,hits){
    }
   }
   if(!stillEnemies?.matches)for(const line of el.children){
-   const crit=line.classList.contains('crit'),peak=compact?1.04:crit?(laneHeight<350?1.16:1.38):1.15;
+   const crit=line.classList.contains('crit'),accent=crit||q.feel?.anchor||q.cadence==='heavy',peak=accent?(compact?1.19:1.34):compact?1.05:1.13;
    if(crit)line.style.filter='drop-shadow(1px 1px 0 #ffda35) drop-shadow(-1px -1px 0 #ac0a13)';
-   const tilt=crit&&!compact?'rotate(-6deg) ':'';
-   line.animate([{transform:'scale(.8)'},{offset:.16,transform:tilt+'translateY(-6px) scale('+peak+')'},
-    {offset:.62,opacity:1,transform:tilt+'translateY(-14px) scale('+(crit&&!compact?1.08:1)+')'},{opacity:0,transform:'translateY(-22px)'}],{duration,fill:'forwards'});
+   const tilt=accent?'rotate(-7deg) ':'';
+   line.animate([{transform:accent?'scale(.77,1.22)':'scale(.8)'},{offset:.16,transform:tilt+'translateY(-6px) scale('+peak+')'},
+    {offset:.32,transform:tilt+'translateY(-9px) scale(1.02,.95)'},{offset:.62,opacity:1,transform:tilt+'translateY(-14px) scale('+(crit&&!compact?1.08:1)+')'},{opacity:0,transform:'translateY(-22px)'}],{duration,fill:'forwards'});
   }
  }
 }

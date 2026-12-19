@@ -67,71 +67,17 @@ function showCinema({frames,draw,done,delay,nextCut,anchor,score="hearth",onEnd}
  renderFrame();
 }
 
-// The second line follows the actual edit, including after buffering or resuming.
-const kitchenReels=[
- ['엄마는 늘 수프를 세 그릇 끓였다','우리 집엔 둘밖에 없었는데.'],
- ['탐은 제 몸까지 먹고도 굶주렸다','그날부터 녀석은 기억을 먹었다.'],
- ['여덟 셰프가 굶주린 도시를 살렸다','한 솥을 끓일 때마다 한 사람을 잊는 계약이었다.'],
- ['내 첫 요리몬이 나를 보고 울었다','“형, 엄마는 아직도 세 그릇 놔?”'],
- ['수송대를 막은 건 엄마였다','검은 밀랍에 내 이름이 찍혀 있었다.'],
- ['명령서엔 한 줄뿐이었다.','“아들아, 수도에 닿기 전에 나를 잊어라.”']
-];
-function showTheaterFilm(title,index){
- const lines=kitchenReels[index];
- const video=document.createElement('video');
- video.playsInline=true;
- video.muted=true;
- let second=false,flip;
- showCinema({frames:[[title,lines[0]]],score:['hearth','wax','wax','embers','embers','embers'][index],
- onEnd(){if(index+1<kitchenReels.length)showTheaterFilm(title,index+1)},nextCut(){
-   if(second)return false;
-   if(video.readyState&&!video.error)video.currentTime=3.7;
-   flip();return true;
- },draw(art,i,advance){
-  const still=new Image();still.alt='';still.src='art/chapters/'+(index*2+1)+'.webp';
-  const line=art.nextElementSibling;
-  art.append(still);
-  let stopped=false,timeout,stillMode=false;
-  flip=()=>{
-   second=true;line.textContent=lines[1];
-   if(stillMode){still.src='art/chapters/'+(index*2+2)+'.webp';clearTimeout(timeout);timeout=setTimeout(advance,3800)}
-  };
-  const fallback=()=>{
-   if(stopped||stillMode)return;
-   stillMode=true;video.pause();video.remove();still.hidden=false;
-   if(second)flip();else timeout=setTimeout(flip,3700);
-  };
-  const play=()=>{
-   if(stopped||stillMode)return;
-   if(document.hidden){video.pause();return}
-   video.play().catch(()=>{
-    if(stopped||document.hidden||stillMode)return;
-    video.muted=true;video.play().catch(fallback);
-   });
-  };
-  video.onplaying=()=>{still.hidden=true;if(second&&video.currentTime<3.5)video.currentTime=3.7};
-  video.ontimeupdate=()=>{if(!second&&video.currentTime>=3.65)flip()};
-  video.onended=()=>{flip();advance()};
-  video.onerror=fallback;
-  video.poster=still.src;video.src='art/chapters/ch'+(index+1)+'.mp4';
-  art.append(video);document.addEventListener('visibilitychange',play);play();
-  return ()=>{
-   stopped=true;clearTimeout(timeout);document.removeEventListener('visibilitychange',play);
-   video.onended=video.onerror=video.onplaying=video.ontimeupdate=null;
-   video.pause();video.removeAttribute('src');video.load();
-  };
- }});
-}
-
 // Scene numbers are ordered by narrative location, independently of the combat arenas.
 function chapterArt(i){
+ if(i===0)return "gem23/oven1.webp";
+ if(i>=40)return "gem23/story"+(i+1)+".webp";
  return 'art/folio/'+([1,3,4,5,6,7,8,9,10,44][i]||i+3)+'.webp';
 }
 // Original paragraph offsets, zero based. w location, k chapter illustration,
 // b local encounter, h featured chef, f landscape, p memory, t recalled scene.
 // An optional score persists until the next change, including on rewind.
 const storyCuts=[
- {"0": "f1", "1": "k", "2": "41", "4": "p2", "5": "f7", "6": "49:wall", "8": "f2", "9": "k", "10": "k", "13": "p9:wax", "14": "b", "15": "f43", "16": "f1", "17": "f43"},
+ {"0": "o1", "2": "o2", "5": "o3", "10": "41", "12": "o3", "14": "o2", "18": "f1:wax", "22": "41", "24": "o2", "26": "o3", "27": "f7:hearth", "28": "49", "32": "p2", "33": "k", "36": "41", "37": "o4:wall", "39": "f43:wax", "41": "o4", "44": "f43"},
  {"0": "t1", "3": "w", "4": "k", "5": "b", "7": "k", "10": "w", "13": "f43:wax", "15": "h", "16": "k", "17": "f43"},
  {"0": "w", "1": "k", "2": "b", "3": "f7", "5": "w", "6": "k:wall", "7": "50", "8": "42", "9": "50", "10": "42", "13": "p4:wax", "14": "w"},
  {"0": "w", "1": "k", "2": "b", "4": "k", "6": "f5", "7": "k:embers", "9": "f6", "13": "f5", "14": "w"},
@@ -173,7 +119,7 @@ const storyCuts=[
  {"0": "t39", "1": "f13:embers", "2": "w", "3": "b:wax", "4": "f7", "5": "h", "7": "f43", "8": "47:home", "10": "b", "12": "47", "13": "55:wax", "14": "f13:embers", "15": "48:wall", "18": "f2", "20": "k:home", "22": "42", "23": "k", "25": "56:wax", "27": "56"}
 ];
 // Each paragraph keeps its place across reflow and replay. The novel is the sole script.
-function showChapterFilm(title,prose,chapter,score,cast,bookmark,onMark){
+function showChapterFilm(title,prose,chapter,score,cast,bookmark,onMark,continueTo){
  const d=document.createElement('dialog');
  d.className='filmScreen chapterFilm';d.dataset.score=score;
  d.innerHTML='<div class="chapterScene"></div><header><strong></strong><button class="filmSkip">닫기</button></header><div class="filmLine" aria-live="polite"></div><footer><button>이전</button><button>일시정지</button><button>다음</button></footer>';
@@ -184,9 +130,16 @@ function showChapterFilm(title,prose,chapter,score,cast,bookmark,onMark){
  restart.onclick=()=>{at=0;draw(true)};
  heading.before(restart);
  const world=chapterArt(chapter);
- const cues=storyCuts[chapter];
+ const cues=storyCuts[chapter]||({
+  40:{0:'w',6:'f43:wax',8:'w',12:'s42:tide',15:'w'},
+  41:{0:'s43',3:'s41',5:'w:tide'},
+  42:{0:'s42',8:'w:forge',14:'s42',19:'w'},
+  43:{0:'s42',2:'w:hearth',9:'s42',12:'s41:wax'}
+ })[chapter]||{0:'w'};
  const art=code=>{
   if(code==='w')return world;
+  if(code[0]==='o')return 'gem23/oven'+code.slice(1)+'.webp';
+  if(code[0]==='s')return 'gem23/story'+code.slice(1)+'.webp';
   if(code==='b')return window.chronicle.portrait(chapter+1);
   if(code==='h')return 'art/portraits/'+cast[0]+'.webp';
   if(code[0]==='f')return 'art/folio/'+code.slice(1)+'.webp';
@@ -208,11 +161,16 @@ function showChapterFilm(title,prose,chapter,score,cast,bookmark,onMark){
   const old=bookmark;pages=[];
   const ctx=document.createElement('canvas').getContext('2d'),style=getComputedStyle(line);
   ctx.font=style.fontSize+' '+style.fontFamily;
-  const width=(line.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))*.96;
+  const width=Math.max(65,(line.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))*.92);
   prose.forEach((text,para)=>{
    // Break at a sentence, then balance longer clauses at natural pauses.
    let start=0;
-   const emit=copy=>{pages.push({para,start,copy});start+=copy.length+1};
+   const emit=copy=>{
+    const prior=pages.at(-1);
+    if(prior?.para===para&&!prior.copy.includes('\n')&&prior.copy.length+copy.length<=53)prior.copy+='\n'+copy;
+    else pages.push({para,start,copy});
+    start+=copy.length+1
+   };
    const measure=t=>ctx.measureText(t).width;
    const fit=copy=>{
     const span=measure(copy);
@@ -258,7 +216,7 @@ function showChapterFilm(title,prose,chapter,score,cast,bookmark,onMark){
    previous=at;
   }
   heading.textContent=title+'　'+(at+1)+' / '+pages.length;
-  line.textContent=copy;
+  line.textContent=copy;line.dataset.voice=copy.startsWith('“')?'spoken':'narrated';
   if(scene.dataset.src!==src){
    scene.dataset.src=src;
    // A late response from a previous visit to the same scene must not
@@ -292,16 +250,16 @@ function showChapterFilm(title,prose,chapter,score,cast,bookmark,onMark){
    },8000);
    img.src=src;
   }
-  back.disabled=!at;next.textContent=at===pages.length-1?'완료':'다음';
+  back.disabled=!at;next.textContent=at===pages.length-1?(continueTo?'다음 장':'완료'):'다음';
   schedule();
  }
  function schedule(){
   clearTimeout(timer);
-  if(pending||paused||document.hidden||!d.open)return;
+  if(pending||paused||document.hidden||!d.open||at===pages.length-1)return;
   const {copy,para}=pages[at];
-  timer=setTimeout(forward,Math.max(2200,1050+copy.length*117)+(pages[at+1]?.para!==para?550:0)+(at===pages.length-1?1200:0));
+  timer=setTimeout(forward,Math.max(2800,1150+copy.length*126)+(pages[at+1]?.para!==para?550:0)+(at===pages.length-1?1200:0));
  }
- function forward(){if(at+1<pages.length){at++;draw(true)}else{onMark?.(null);d.close()}}
+ function forward(){if(at+1<pages.length){at++;draw(true)}else{onMark?.(null);d.close();continueTo?.()}}
  back.onclick=()=>{if(at){at--;draw(true)}};
  pause.onclick=()=>{paused=!paused;if(paused)sound?.pause();pause.textContent=paused?'계속 보기':'일시정지';draw()};
  next.onclick=forward;exit.onclick=()=>d.close();

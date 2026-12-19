@@ -7,11 +7,12 @@
  document.body.append(book);
  const [close,prev,next]=book.querySelectorAll('button'),menu=book.querySelector('select'),page=book.querySelector('article'),status=book.querySelector('footer span');
  const cast={2:['loki','로키'],4:['midas','마이다스'],29:['chronos','크로노스'],31:['loki','로키'],32:['midas','마이다스'],33:['anansi','아난시'],34:['pandora','판도라'],36:['chronos','크로노스'],40:['loki','로키']};
- const volumes=['굶주린 식탁','빌려 온 내일','그 애가 고른 이름','저녁을 부르는 사람들'];
+ const volumes=['굶주린 식탁','빌려 온 내일','그 애가 고른 이름','저녁을 부르는 사람들','바다를 건너는 빵'];
  let chapters,index=0,timer;
- const limit=()=>Math.min(40,Math.max(1,1+Math.floor((window.nyamSys?.state.camp.prog[0]||0)/10),
+ const unlocked=()=>Math.min(40,Math.max(1,1+Math.floor((window.nyamSys?.state.camp.prog[0]||0)/10),
    1+Math.floor((typeof worldJourney==='undefined'?0:worldJourney.clearedCount())/30)));
- const score=i=>({2:'archive',5:'tide',6:'forge',8:'archive',11:'tide',12:'tide',13:'tide',17:'oath',22:'forge',24:'archive',26:'tide',29:'oath',33:'oath',36:'archive',38:'forge'})[i+1]||['hearth','wax','hearth','wax','embers','embers','hearth','wax','embers','wax',
+ const limit=()=>unlocked()>=40?chapters.length:unlocked();
+ const score=i=>i>=40?["wax","tide","forge","hearth"][i-40]||"hearth":({2:'archive',5:'tide',6:'forge',8:'archive',11:'tide',12:'tide',13:'tide',17:'oath',22:'forge',24:'archive',26:'tide',29:'oath',33:'oath',36:'archive',38:'forge'})[i+1]||['hearth','wax','hearth','wax','embers','embers','hearth','wax','embers','wax',
   'embers','wax','hearth','wax','hearth','wax','embers','embers','hearth','wax',
   'hearth','wax','wax','embers','embers','wax','hearth','hearth','embers','wax',
   'embers','wax','hearth','hearth','embers','embers','wax','wax','embers','hearth'][i];
@@ -45,10 +46,10 @@
  close.addEventListener('pointerdown',save);
  async function fetchChapters(){
   if(chapters)return;
-  const res=await fetch('novel.txt?v=53-story2');
+  const res=await fetch('novel.txt?v=gem23');
   if(!res.ok)throw Error();
   const data=(await res.text()).split(/^# /m).slice(1).map(part=>part.trim().split(/\n+/));
-  if(data.length!==40)throw Error();
+  if(data.length<40||data.some((c,i)=>!c[1]||parseInt(c[0],10)!==i+1))throw Error();
   chapters=data;
  }
  launch.onclick=async()=>{
@@ -66,7 +67,7 @@
  let marks={};
  function mark(i,pos){
   if(pos)marks[i]=pos;else delete marks[i];
-  try{localStorage.setItem(reelKey,JSON.stringify(marks))}catch{}
+  try{localStorage.setItem(reelKey,JSON.stringify({...marks,gem23:true}))}catch{}
   const tag=list.children[i+1]?.querySelector('small');
   if(tag)tag.textContent=badgeFor(i);
  }
@@ -74,7 +75,7 @@
  function film(i){
   if(i>=limit())return;
   const [title,...prose]=chapters[i];
-  showChapterFilm(title,prose,i,score(i),cast[i+1],marks[i],pos=>mark(i,pos));
+  showChapterFilm(title,prose,i,score(i),cast[i+1],marks[i],pos=>mark(i,pos),i+1<limit()?()=>film(i+1):null);
  }
  window.openChapters=async()=>{
   list.replaceChildren();
@@ -87,20 +88,20 @@
    const saved=JSON.parse(fresh||localStorage.getItem('nyamnyam.play.reel.v1')||'{}')
    if(!fresh)for(const [i,m] of Object.entries(saved))if(m&&legacyParas[i]?.[m.para]!=null)m.para=legacyParas[i][m.para];
    for(let i=0;i<n;i++){
-    const pos=saved[i];
+    const pos=i===0&&fresh&&!saved.gem23?null:saved[i];
     if(Number.isInteger(pos?.para)&&pos.para>=0&&pos.para<chapters[i].length-1&&Number.isInteger(pos.start)&&pos.start>=0)marks[i]=pos;
    }
   }catch{}
-  detail.textContent=n===40?'전 40장 해금':n+' / 40장 · 월드 '+n+' 완료 시 다음 장 해금';
+  detail.textContent=n===chapters.length?'전 '+n+'장 해금':n+' / '+chapters.length+'장 · 월드 '+n+' 완료 시 다음 장 해금';
   const add=(title,src,badge,click)=>{
    const el=document.createElement('button'),pic=new Image(),name=document.createElement('strong'),tag=document.createElement('small');
    pic.alt='';pic.loading='lazy';pic.src=src;name.textContent=title;tag.textContent=badge;
    el.append(pic,name,tag);el.onclick=click;list.append(el);return el;
   };
-  add('프롤로그','art/chapters/1.webp','연속 재생',()=>showTheaterFilm('프롤로그',0));
+  add('세 번째 그릇','gem23/oven2.webp','예고편 · 63초',()=>window.playTrailer23());
   chapters.forEach(([title],i)=>{
    const unlocked=i<n;
-   const b=add(unlocked?title.slice(3):'월드 '+(i+1)+' 진입 시 해금',chapterArt(i),unlocked?badgeFor(i):'제'+(i+1)+'장',()=>film(i));
+   const b=add(unlocked?title.slice(3):i>=40?'월드 40 진입 시 해금':'월드 '+(i+1)+' 진입 시 해금',chapterArt(i),unlocked?badgeFor(i):'제'+(i+1)+'장',()=>film(i));
    b.disabled=!unlocked;
   });
   list.scrollTop=0;

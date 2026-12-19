@@ -39,13 +39,13 @@ const worldJourney=(()=>{
  function missionHint(s){return mission(s.stageNo,s.levelNo);}
  // Story presentation only: no saves, rewards, timers, RNG, or combat state changes.
  const opening=[
-  ['만상의 세계수','세상엔 천 개의 부엌이 있었다',1],
-  ['식탁','엄마는 늘 수프를 세 그릇 끓였다',2],
-  ['대균열','그날 밤, 세계수가 갈라졌다',3],
-  ['끝없는 허기','탐은 제 몸마저 삼켰다',4],
-  ['아침','다음 날, 엄마는 그릇 하나를 치웠다',2],
-  ['첫 번째 원정','“우리 집엔 처음부터 둘이었잖니.”',12]
- ].map(([name,copy,n])=>[name,copy,'art/chapters/'+n+'.webp']), scenery=["map2-1.webp","map2-2.webp","map2-3.webp","map2-4.webp","map2-5.webp","map2-6.webp","map2-7.webp","map2-8.webp","map2-9.webp","map2-10.webp"], seenStory=new Set();
+  ['수확제 사흘 전','수도에 남은 빵은 사흘 치였다.','gem23/oven4.webp'],
+  ['수배지','그런데 어머니가 밀 수레를 막았다.','gem23/oven1.webp'],
+  ['빵집','“이안. 이 빵 좀 봐 주겠어?”','gem23/oven2.webp'],
+  ['이안','“제가 봄에 구운 건데요.”','art/turning/41.webp'],
+  ['경비대장','“장부엔 어제 들어온 밀로 구웠다던데.”','gem23/oven2.webp'],
+  ['첫 번째 원정','다음 밀 수레가 올 때까지 성문을 지켜라.','gem23/oven4.webp']
+ ], scenery=["map2-1.webp","map2-2.webp","map2-3.webp","map2-4.webp","map2-5.webp","map2-6.webp","map2-7.webp","map2-8.webp","map2-9.webp","map2-10.webp"], seenStory=new Set();
  function showStory(frames,openingMovie,done,anchor){
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   showCinema({frames,done,anchor,delay:()=>3900,draw(art,i){

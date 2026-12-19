@@ -207,8 +207,12 @@
    if(t-(last.get(tag)??-1)<gap)return;
    if(active.size>=8&&/^(coin-|card-flip)/.test(kind))return;
    if(active.size>=(window.stdPower?.low?(major?3:2):major?8:strong?6:4)){
-    if(!major)return;
-    active.values().next().value.stop();
+    if(!major){
+     if(!strong)return;
+     const quiet=Array.from(active).find(v=>v.strong===false);
+     if(!quiet)return;
+     quiet.stop();
+    }else active.values().next().value.stop();
    }
    last.set(tag,t);
    if(kind==='hit')accent(['area','zone','burst','splash','chain','world'].includes(skill)?'area':'pop');
@@ -226,7 +230,7 @@
    const uiOutput=output();
    group.connect(battle?battleBus:uiOutput);
    const sources=new Set();
-   const voice={stop(){for(const s of sources)s.stop();group.disconnect();active.delete(voice)}};
+   const voice={strong,stop(){for(const s of sources)s.stop();group.disconnect();active.delete(voice)}};
    active.add(voice);
    function release(src){
     sources.delete(src);
@@ -372,7 +376,8 @@
     if(!prior||q.recipeCue||(!prior.skill&&skill))byUnit.set(q.attacker,{q,skill,boss:prior?.boss});
     if(q.enemy.type==='boss')byUnit.get(q.attacker).boss=true;
    }
-   for(const {q,skill,boss} of byUnit.values()){
+   const priority=({q,skill,boss})=>(q.rangeKind?30:skill?18:q.cadence==='heavy'?10:0)+(boss?6:0)+(q.grade||0);
+   for(const {q,skill,boss} of Array.from(byUnit.values()).sort((a,b)=>priority(b)-priority(a))){
     const p=profile({id:q.dishId,grade:q.grade});
     if(q.rangeKind&&q.grade>=6&&globalThis.sovereign?.has(+globalThis.art53?.resolve(q.dishId)?.slice(1)))p.crown=true;
     play('hit',q.grade,{...p,boss},skill,q.cadence==='heavy');

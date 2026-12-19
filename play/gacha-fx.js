@@ -158,7 +158,7 @@
     key(turn,'perspective(750px) rotateY(90deg)',0);
     animate(back,frames,turn,0,'linear');
     const mask=add('moonMask',back),sheen=add('moonSheen',mask);
-    animate(sheen,[{opacity:0,transform:'translateX(-95%)'},{offset:.5,opacity:.78},{opacity:0,transform:'translateX(95%)'}],380,bow-133+42*i,'linear');
+    animate(sheen,[{opacity:0,transform:'translateX(-95%)'},{offset:.5,opacity:.32},{opacity:0,transform:'translateX(95%)'}],380,bow-133+42*i,'linear');
     const legend=levels[i]===3;
     if(legend){
      const flame=add('jokerFlame');
@@ -261,6 +261,7 @@
  // The draw and foil ledgers have already settled. Only sort a display copy.
  function openPack(receipts,grades){
   const {faceFor,recipeById,packFor,applyCover}=window.cardPresentation;
+  const featured=window.showcase23?.pack(receipts,grades);
   const queue=receipts.map((receipt,i)=>({receipt,f:grades[i]}));
   const rank=item=>ORDER.indexOf(item.f);
   const best=queue.reduce((a,b)=>rank(b)>=rank(a)?b:a);
@@ -283,6 +284,9 @@
   }
   function flip(){
    clearTimeout(timer);
+   if(featured?.length){
+    close(true);showcase23.highlight(featured,true);return
+   }
    if(index===queue.length){close();return}
    const {receipt,f}=queue[index++];
    const face=faceFor(recipeById(receipt.id),f,!receipt.duplicate,false,receipt.form);
@@ -315,7 +319,8 @@
   document.body.append(stage);stage.showModal();hint.focus();
  }
  window.stdGachaFx=(receipts,grades)=>{
-  if(!receipts?.length||reduced())return;
+  if(!receipts?.length)return;
+  if(reduced()){if(window.showcase23&&document.querySelector('#collectionLab[open]'))showcase23.highlight(showcase23.pack(receipts,grades));return}
   if(window.cardPresentation&&(receipts[0].attendance||document.querySelector('#collectionLab[open]'))){
    openPack(receipts,grades);return;
   }
@@ -355,7 +360,8 @@
 .dealStage .jokerBack > .jokerFire{position:absolute;inset:-28% -8% 64%;transform-origin:bottom;filter:drop-shadow(0 0 9px #ff461b);
  background:radial-gradient(ellipse 18% 68% at 28% 67%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse 21% 76% at 72% 60%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse at 50% 55%,#ff8534,#ff421880 44%,transparent 70%)}
 #dialog.jokerDealing .options,#dialog.jokerDealing .dialogBody{visibility:hidden}
-.dealBack.jokerBack{background:#170b29 url(art/dealer/moon.webp?v=21) center/100% 100% no-repeat;outline:none;border:1px solid #e9b561;border-radius:5%/3%;box-shadow:0 3px 7px #07020cc9,0 0 12px #a05afe55}
+.dealBack.jokerBack{background:#29213a;outline:none;border:1px solid #b4935c;border-radius:5%/3%;box-shadow:0 3px 7px #07020c90,inset 0 0 0 2px #382735}
+.dealBack.jokerBack::before{content:"";position:absolute;inset:1.1%;border-radius:inherit;background:url(art/dealer/moon.webp?v=21) center/100% 100% no-repeat;filter:saturate(.47) sepia(.32) brightness(.81);opacity:.89}
 .jokerBack .moonMask{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
 .jokerBack .moonSheen{position:absolute;inset:0;clip-path:inset(0);background:linear-gradient(113deg,transparent 31%,#eab9ff35 43%,#fff7d098 49%,#fff6ee44 52%,transparent 61%);pointer-events:none}
 .dealBack{position:absolute;box-sizing:border-box;border-radius:9px;border:2px solid #d6b677;outline:1px solid #e9d49f88;outline-offset:-6px;

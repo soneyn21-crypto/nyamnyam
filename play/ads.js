@@ -185,20 +185,28 @@
   draw.disabled=left('freeDraw')<=0;if(available())box.append(draw);
   if(box.children.length)shelf.append(box);return}
   if(section==='utility'){
-  h('주방 특가');
+  box.className='deals23';h('주방 특가');
   const ds=deals(false),row=document.createElement('div');row.className='adDeals';
   for(const id of ds.ids){const d=CFG.deals.find(x=>x[0]===id);if(!d)continue;
-   const b=document.createElement('button');b.type='button';b.className='adDeal';b.dataset.deal=id;
-   const sold=ds.bought.includes(id);b.disabled=sold;b.textContent=d[1]+' · '+(sold?'구매 완료':d[2]+' 골드');
-   b.onclick=()=>{const w=window.stdWallet;if(!w||w.gold<d[2]){toast('골드가 부족해요');return}
+   const card=document.createElement('article');card.className='stdCard special23';
+   const b=document.createElement('button');b.type='button';b.dataset.deal=id;
+   const sold=ds.bought.includes(id);b.disabled=sold;b.className='stdPrice '+(sold?'equip':'cost gold');
+   b.textContent=sold?'구매 완료':d[2]+'G';b.setAttribute('aria-label',d[1]+' '+b.textContent);
+   b.onclick=()=>{if(!b.isConnected||b.disabled)return;
+    const cur=deals(false);
+    if(cur.n!==ds.n||cur.day!==ds.day||cur.bought.includes(id)||!cur.ids.includes(id)){redraw();return}
+    const w=window.stdWallet;if(!w||w.gold<d[2]){toast('골드가 부족해요');return}
     w.gold-=d[2];if(id==='basket3')window.stdInv?.add('startcoin',3);else window.stdInv?.add(id,1);
-    const cur=deals(false);cur.bought.push(id);write('deals',cur);toast(d[1]+' 구매 완료');redraw()};
+    b.disabled=true;cur.bought.push(id);write('deals',cur);toast(d[1]+' 구매 완료');redraw()};
    const icon=new Image();
    icon.alt='';icon.src=({charm:'art/kitchen/pendant.webp',revive:'pot.webp'})[id]||'art/kitchen/basket.webp';
-   b.prepend(icon);row.append(b)}
+   const name=document.createElement('b');name.className='stdName';name.textContent=d[1];
+   const art=document.createElement('div');art.className='stdArt';art.append(icon);
+   card.append(art,name,b);row.append(card)}
   box.append(row);
   const ref=button('adShopRefresh','특가 새로고침 '+Math.max(0,left('shopRefresh'))+'/'+CFG.limits.shopRefresh,async()=>{
    if(await rewarded('shopRefresh',()=>deals(true)))redraw()});
+  ref.className='refresh23';ref.textContent=(adFree()?'새로고침 ':'광고 보고 새로고침 ')+Math.max(0,left('shopRefresh'))+'/'+CFG.limits.shopRefresh;
   ref.disabled=left('shopRefresh')<=0;if(available())box.append(ref);
   shelf.append(box);return}
   if(release)return

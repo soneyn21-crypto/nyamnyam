@@ -1,5 +1,5 @@
 /* 냠냠 시스템 화면 (2026-12-15): 로비 "모험" 타일 → 모험 수첩(월드 40·편성·뽑기·도감·상점·미션·패스·이벤트·랭킹·우편·공지).
-   카드 틀은 art/ui2/card_N~UR.webp(나무·은·청보석·금박·무지개 왕관) 그림을 쓰고 UR 은 홀로 빛 연출을 더한다.
+   카드 틀은 gem23/N~UR.webp 그림을 쓰고 UR 은 홀로 빛 연출을 더한다.
    그림 없는 유닛(4총사 등)은 카드로 그리지 않는다. 문구는 짧게 한 줄. */
 (()=>{
  'use strict';
@@ -30,7 +30,7 @@
   const u=S.byId[id];const art=artHTML(id,rar);
   if(!u||!art)return null;                      // 그림 없으면 그리지 않음
   const c=h('div','sysCard');c.dataset.rar=rar;c.dataset.tier=STAR_TIER(u.star);c.dataset.id=id;
-  const f=h('img','sysFrame');f.alt='';f.loading='lazy';f.decoding='async';f.src='art/ui2/card_'+rar+'.webp';
+  const f=h('img','sysFrame');f.alt='';f.loading='lazy';f.decoding='async';f.src='gem23/'+rar+'.webp';c.dataset.gem=rar;
   const a=h('div','sysArt',art);
   const name=h('b','sysName');name.textContent=S.eventPortrait(id)?u.name.split(' ').pop():u.name;name.style.setProperty('--len',Math.max(4,[...name.textContent].length));
   const stars=h('i','sysStars');stars.textContent=S.eventPortrait(id)?'★8':'★'.repeat(u.star);stars.setAttribute('aria-label','별 '+u.star);
@@ -327,11 +327,8 @@
  function reveal(res,done){
   const ov=h('dialog','sysReveal');ov.dataset.n=res.length;ov.setAttribute('aria-label','뽑기 결과');ov.addEventListener('cancel',e=>e.preventDefault());
   const grid=h('div','sysRevealGrid');
-  const pageSize=12;
-  const pager=window.cardPages21(res.length,pageSize,from=>{
-   grid.replaceChildren();grid.scrollTop=0;
-   res.slice(from,from+pageSize).forEach((x,i)=>{const c=card(x.id,x.rar,{fresh:x.fresh});if(!c)return;c.style.animationDelay=Math.min(1.2,i*(res.length>20?.012:.06))+'s';if(x.star>=6||x.rar==='SSR'||x.rar==='UR')c.classList.add('top');grid.append(c)});
-  });
+  const cards=showcase23.system(res);
+  const pager=showcase23.gallery(ov,grid,cards,12);
   const bar=h('div','sysRevealBar');
   const skip=h('button','sysBtn','건너뛰기');skip.type='button';
   const ok=h('button','sysBtn primary','확인');ok.type='button';ok.hidden=true;
@@ -343,19 +340,11 @@
   const paintAgain=()=>{tk.textContent=res.length+'장 획득 · 남은 뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
   pager.hidden=true;bar.append(skip,ok);ov.append(grid,pager,again,bar);document.body.append(ov);ov.showModal();
   sfx('card-flip');
-  const tops=res.filter(x=>x.star>=6||x.rar==='UR'||x.rar==='SSR').sort((a,b)=>b.star-a.star||'NRSU'.indexOf(b.rar[0])-'NRSU'.indexOf(a.rar[0])).slice(0,5);
-  let k=0,zoom=null,timer=0;
-  const finish=()=>{clearTimeout(timer);if(res.length>pageSize)pager.hidden=false;zoom?.remove();zoom=null;skip.hidden=true;ok.hidden=false;again.hidden=false;paintAgain();ov.classList.add('done')};
-  const next=()=>{
-   zoom?.remove();zoom=null;
-   if(k>=tops.length){finish();return}
-   const x=tops[k++],c=card(x.id,x.rar,{fresh:x.fresh});
-   zoom=h('div','sysZoom');if(c)zoom.append(c);zoom.append(h('p','',(x.star>=6?'★'+x.star+' ':'')+esc(S.byId[x.id].name)+' · '+x.rar));
-   zoom.onclick=e=>{e.stopPropagation();next()};ov.append(zoom);sfx(x.star>=7?'legend':'rare');
-  };
+  let timer;
+  const finish=()=>{clearTimeout(timer);pager.hidden=res.length<=Number(grid.dataset.page);skip.hidden=true;ok.hidden=false;again.hidden=false;paintAgain();ov.classList.add('done')};
   skip.onclick=finish;
   ok.onclick=()=>{ov.close();ov.remove();done?.()};
-  timer=setTimeout(()=>tops.length?next():finish(),res.length>20?900:500);
+  timer=setTimeout(()=>{if(!ov.open)return;finish();showcase23.highlight(cards)},450);
   return ov;
  }
 

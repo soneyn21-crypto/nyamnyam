@@ -541,7 +541,20 @@ function drawLane(fraction,now,gpu){
 // Rasterize only when a slot receives a new amount. Text on the live canvas can
 // force a style/layout flush on every interpolated frame.
 const crowdNumbers=Array.from({length:12},()=>({until:0}));
+// One surface per existing damage slot, including the GPU atlas path.
+const damagePaint23=new Map();
+function burst23(){
+ const key=document.body.dataset.dmgSkin?.replace(/^dmg-/,'');
+ if(!['market','stall','gold','choco','frost','ink'].includes(key))return;
+ if(!damagePaint23.has(key)){
+  const img=new Image();img.src='gem23/'+key+'.webp';img.decode().catch(()=>{});
+  damagePaint23.set(key,img);
+ }
+ return damagePaint23.get(key)
+}
 function crowdDamage(hits,group=false){
+ const badge=burst23();
+ let leading=0;
  if(globalThis.stdPower?.low&&hits.length){
   // Combine each paint into one number, anchored on the largest contact.
   let amount=0,anchor=hits[0],critical=false;
@@ -554,8 +567,10 @@ function crowdDamage(hits,group=false){
  }
  const now=performance.now();
  for(const q of hits){
-  const n=crowdNumbers.find((n,i)=>(group||i<3)&&n.until<=now);
-  if(!n)break;
+  const strong=q.critical||q.feel?.anchor||q.enemy?.type==='boss'||q.cadence==='heavy';
+  let n=crowdNumbers.find((n,i)=>(group||i<3)&&n.until<=now);
+  if(!n&&strong)n=crowdNumbers.find((n,i)=>(group||i<3)&&!n.strong&&n.until-now<210);
+  if(!n)continue;
   if(!(q.loss>0))continue;
   if(!n.tile){
    n.tile=document.createElement('canvas');
@@ -567,14 +582,25 @@ function crowdDamage(hits,group=false){
   n.revision=(n.revision||0)+1;
   n.until=now+295;n.crit=q.critical;n.x=q.x;n.y=q.y;n.point=enemyPoints.get(q.enemy);
   const rows=q.lines?.length?q.lines:[q];
-  n.count=Math.min(3,rows.length);
+  n.strong=!!strong;
+  n.badge=!!badge?.naturalWidth&&leading++<2;
+  n.count=n.badge?2:Math.min(3,rows.length);
   n.ctx.clearRect(0,0,96,72);
+  if(n.badge){
+   const ctx=n.ctx,text=(q.critical?'★':'')+fmtDmg(q.loss);
+   ctx.drawImage(badge,0,0,96,48);
+   ctx.font='900 '+(strong?21:18)+'px Kitchen,sans-serif';
+   ctx.strokeStyle='#240f1c';ctx.lineWidth=4;
+   ctx.strokeText(text,48,31,64);
+   ctx.fillStyle=strong?'#fff299':'#fff';ctx.fillText(text,48,31,64);ctx.lineWidth=3;
+   continue
+  }
   for(let j=0;j<n.count;j++){
    const row=rows[rows.length-n.count+j],y=17+j*21;
-   n.ctx.font='900 '+(row.critical?28:14)+'px Kitchen,sans-serif';
+   n.ctx.font='900 '+(row.critical?25:strong?18:14)+'px Kitchen,sans-serif';
    n.ctx.strokeStyle=row.critical?'#931b08':'#421729';
    const text=(row.critical?'★치명 ':'')+fmtDmg(row.loss);
-   n.ctx.fillStyle=row.critical?'#ffb342':q.jokerBonus?'#ffe553':'#fff';
+   n.ctx.fillStyle=row.critical?'#ffb342':strong?'#ffed87':q.jokerBonus?'#ffe553':'#fff';
    n.ctx.strokeText(text,48,y,90);n.ctx.fillText(text,48,y,90);
   }
  }
@@ -601,7 +627,8 @@ function paintCrowdNumbers(c,w,h,gpu,now=performance.now()){
   }
   n.rowX=x;n.rowY=free?y:null;
   if(!free)continue;
-  const scale=1+.4*Math.sin(Math.PI*Math.min(1,(295-n.until+now)/145));
+  const age=Math.max(0,295-n.until+now);
+  const scale=n.strong||n.badge?1+(n.strong?.32:.15)*Math.sin(Math.PI*Math.min(1,age/121))-.17*Math.max(0,(age-225)/70):1+.17*Math.sin(Math.PI*Math.min(1,age/145));
   if(gpu){gpu.number(n,x+48,y+12,scale);continue}
   c.save();c.translate(x+48,y+12);if(n.crit)c.rotate(-.12);c.scale(scale,scale);
   c.drawImage(n.tile,-48,-12);c.restore();
