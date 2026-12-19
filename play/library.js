@@ -46,7 +46,7 @@
  close.addEventListener('pointerdown',save);
  async function fetchChapters(){
   if(chapters)return;
-  const res=await fetch('novel.txt?v=gem23');
+  const res=await fetch('novel.txt?v=gem23b');
   if(!res.ok)throw Error();
   const data=(await res.text()).split(/^# /m).slice(1).map(part=>part.trim().split(/\n+/));
   if(data.length<40||data.some((c,i)=>!c[1]||parseInt(c[0],10)!==i+1))throw Error();
