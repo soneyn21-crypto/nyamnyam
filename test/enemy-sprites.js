@@ -305,18 +305,49 @@ function crowdTile(img,side){
 }
 let crowdSize=0,artOwner,artScale,artVersion=0;
 function releaseCrowdArt(){
+ warmOwner=null;warmEpoch++;
  crowdArt.clear();artVersion++;
  // In-flight slots keep the current image until the next batch.
 }
 addEventListener('nyampower',releaseCrowdArt);
 addEventListener('pagehide',()=>{if(!crowdSize)releaseCrowdArt()});
 const markedCrowd=[];const crowdWalk=new Map();
+// In preparation, decode this stage's three standard walkers in small batches.
+let warmOwner, warmScale, warmEpoch=0;
+function prepareWalkers(scale){
+ if(!scale||!player||!window.mobVariant||!globalThis.stdTurn?.on()||stdTurn.phase!=='prep')return;
+ const key=[player.stageNo,player.levelNo,scale,artVersion].join('/');
+ if(warmOwner===player&&warmScale===key)return;
+ warmOwner=player;warmScale=key;
+ const epoch=++warmEpoch,queue=[];
+ for(let uid=0;uid<3;uid++){
+  const path=mobVariant({uid,type:'normal'});if(!path)continue;
+  const url=globalThis.stdPower?.asset(path)??path;
+  let img=crowdArt.get(url);
+  if(!img){img=new Image();img.decoding='async';if(path!==url)img.onerror=()=>{img.onerror=null;img.src=path};img.src=url;crowdArt.set(url,img)}
+  queue.push(img);
+  const wn=window.mobWalkName?.(path);if(!wn)continue;
+  if(!crowdWalk.has(wn))crowdWalk.set(wn,[0,1,2,3].map(k=>{const im=new Image();im.decoding='async';im.src='art/mob/walk/'+wn+'-'+k+'.webp';return im}));
+  queue.push(...crowdWalk.get(wn));
+ }
+ const run=async()=>{
+  if(epoch!==warmEpoch||artOwner!==player||!queue.length||stdTurn.phase!=='prep')return;
+  const images=queue.splice(0,3);
+  await Promise.all(images.map(im=>im.decode().catch(()=>{})));
+  if(epoch!==warmEpoch||artOwner!==player||stdTurn.phase!=='prep')return;
+  const side=Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*.082);
+  if(side>0)for(const im of images)if(im.naturalWidth)crowdTile(im,side);
+  if(queue.length)setTimeout(run,12);
+ };
+ setTimeout(run,0);
+}
 function batchEnemies(list){
  markedCrowd.length=0;
  const scale=globalThis.stdPower?.low?(devicePixelRatio<=1.5?48:96):0;
  if(artOwner!==player||scale!==artScale){
   releaseCrowdArt();artOwner=player;artScale=scale;
  }
+ if(!list.length&&scale)prepareWalkers(scale);
  const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(crowdSize?16:24):(crowdSize?32:48));
  if(!dense){
   for(let i=0;i<crowdSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;

@@ -95,7 +95,6 @@ globalThis.crownRig=(()=>{
   grip(elbow,g2,1.07)
   const mouth=bone(head,-137,51)
   glow(mouth,102,'#ff6e25',.5*shout)
-  f.mantle=chest
   return {mouth,tip:blade}
  }
  function dragon(b,f){
@@ -128,7 +127,6 @@ globalThis.crownRig=(()=>{
   const headW=478+39*hit+24*shout
   const mouth=b.socket(jaw,head,bone(head,-174,56),headW,headW*cuts[100][jaw][3]/cuts[100][jaw][2])
   glow(mouth,134,'#6affff',.6*shout+.45*hit)
-  f.mantle=spine
   return {mouth,tip:mouth}
  }
  function bird(b,f){
@@ -178,7 +176,6 @@ globalThis.crownRig=(()=>{
   put(8,heart,181,218,.5,.42)
   const core=bone(heart,0,-16)
   glow(core,128,'#ff9f1d',.55+.22*s+.4*flare)
-  f.mantle=root;f.wing=(left.y+right.y-2*root.y)*.19
   return {mouth:bone(head,-128,-10),tip:core,left,right}
  }
  function windPhase(left,lead){return .475*cl(1-left/lead)}
@@ -197,65 +194,10 @@ globalThis.crownRig=(()=>{
   const fl=intro?Math.max(0,ms-2040)/1000:Math.max(0,action-.5)
   return {intro,action:intro?cl((ms-1570)/940):action,t,reach,trail,breath:sin(t*(n===91?3.18:2.67)),draw,load,shout,hit:release,jaw,echo:sin(fl*15)*Math.exp(-fl*4.7),flare:Math.max(shout,release,charge)}
  }
- // Backlit silk in actor space. Each fold travels from a joint to an open tip.
- // Gradients use local coordinates, so the same stops serve every frame and size.
- const pigments=new Map()
- function silk(c,n,f,root){
-  const {x,y}=root,t=f.silkTime,air=n===92||n===95,sea=n===100||n===93
-  let ink=pigments.get(n)
-  if(!ink){
-   const dye=n===100?'#03baff':n===91?'#ff890c':n===92?'#ff351a':regalia.color(n)
-   const pearl=sea?'#deffff':n===94?'#ffefff':n===96?'#efffde':'#fff9c7'
-   const wash=(col)=>{
-    const g=c.createLinearGradient(0,0,0,-1)
-    g.addColorStop(0,col+'00');g.addColorStop(.26,col);g.addColorStop(.53,col+'ce')
-    g.addColorStop(.8,col+'52');g.addColorStop(1,col+'00')
-    return g
-   }
-   ink=[wash(dye),wash(pearl)]
-   pigments.set(n,ink)
-  }
-  const breath=.88+.12*sin(t*2.34),lift=1+.15*f.draw+.08*f.shout
-  const pulse=breath*(1+.25*f.draw-.24*f.hit)
-  function strand(side,ox,oy,width,height,phase,alpha,front){
-   const a=t*(sea?2.28:air?3.18:2.65)+phase
-   const sway=sin(a-1.91),tip=sin(a-4.3)
-   const bend=.69+.29*sin(a),mid=1.01+.34*sway,end=.8+.71*tip
-   const h=Math.min(y+oy+143,height*lift*(1+.096*sway))
-   const opacity=pulse*alpha*(.73+.27*cos(a-1.2))
-   c.save();c.translate(x+side*ox,y+oy);c.scale(side*width,h)
-   // The highlight crosses the dyed sheet at the narrow, half-turned fold.
-   function veil(k,fill,opacity){
-    c.fillStyle=fill;c.globalAlpha=opacity
-    c.beginPath();c.moveTo(0,0)
-    c.bezierCurveTo(bend+k,-.18,mid+.17+k,-.25,mid,-.48)
-    c.bezierCurveTo(mid-.17-k,-.67,end-.43-k,-.73,end,-1)
-    c.bezierCurveTo(end-.34,-.76,mid-.29,-.67,mid-.10,-.48)
-    c.bezierCurveTo(mid+.05,-.29,bend-.24,-.18,0,0);c.fill()
-   }
-   if(!f.silkLite&&!front)veil(.63,ink[0],opacity*.16)
-   veil(.27,ink[0],opacity*.54)
-   veil(-.045,ink[1],opacity*.78)
-   c.restore()
-  }
-  c.save();c.globalCompositeOperation='destination-over'
-  const span=air?233:n===91?174:sea?185:215
-  const foot=air?204:n===91?359:245
-  const wing=air&&n===92?f.wing:0
-  strand(-1,span-28,foot+wing,201,air?658:744,1.87,.93,false)
-  strand(1,span-14,foot-52+wing,212,air?707:844,4.62,1,false)
-  if(!f.silkLite){
-   strand(1,66,79,178,air?519:551,.32,.81,false)
-   strand(-1,span-17,foot-73,148,air?523:636,5.72,.69,false)
-  }
-  c.restore()
-  // A sheer return over the lower silhouette keeps the light attached.
-  strand(1,span-129,foot+83,237,air?392:494,2.1,.70,true)
- }
  function paint(c,n,f,x,y,width,face=1,skin){
   c.save();c.translate(x,y);c.scale(face*width/1000,width/1000);c.translate(-500,-500)
+  if(n<91&&!rigs[n])imperial.crest(c,n,f)
   const result=rigs[n]?rigs[n](brush(c,n,skin),f):regalia.actor(c,n,f)
-  if(f.silkTime!==undefined)silk(c,n,f,f.mantle)
   c.restore()
   for(const p of Object.values(result)){
    if(p.done)continue
@@ -269,6 +211,7 @@ globalThis.crownRig=(()=>{
   byCell.delete(cell)
   const im=load(n)
   if(!im||!piece)return
+  if(globalThis.unitMistEnabled!==false)imperial.mistTexture()
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
   if(!c)return
   canvas.setAttribute('aria-hidden','true');canvas.className='jointCanvas'
@@ -352,10 +295,10 @@ globalThis.crownRig=(()=>{
   const idle=typeof boardReady==='function'&&boardReady()
   const rate=idle?1:Math.max(1,speed)
   const elapsed=Math.min(.07,Math.max(0,(now-(a.prev||now))*.001))
-  a.silkTime=(a.silkTime??a.phase+n*.83)+elapsed
+  a.mistClock=(a.mistClock??a.phase+n*.83)+elapsed
   a.at+=elapsed*rate;a.prev=now
   const hit=a.at-a.impact,cast=a.at-a.cast,lite=!!globalThis.stdPower?.low
-  const duration=({91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236})[n]
+  const duration=({91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236})[n]??(.279+.017*(n%6))
   const skill=cast<.396?.5+.5*cast/.396:-1
   const left=a.wind-player.time-(typeof acc==='number'?acc:0)
   if(idle||left<-.23)a.wind=0
@@ -382,11 +325,16 @@ globalThis.crownRig=(()=>{
   c.translate(w/2,w/2);c.scale(side/1000,side/1000)
   c.save();c.translate(0,411);c.scale(n===92?280:440,76);const g=c.createRadialGradient(0,0,.08,0,0,1);g.addColorStop(0,"#301528b0");g.addColorStop(1,"#35152900");c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
   c.restore()
-  if(impactPrefs.sprites){
-   f.silkTime=a.silkTime
-   f.silkLite=lite
+  f.lit=impactPrefs.sprites;f.lite=lite
+  const dense=lite||player.enemies.length>=80
+  const mist=front=>{
+   if(globalThis.unitMistEnabled===false)return
+   c.save();c.translate(w/2,w/2);c.scale(side/1000,side/1000)
+   imperial.fog(c,n,a.mistClock,dense,front,f.draw);c.restore()
   }
+  mist(false)
   const out=paint(c,n,f,w/2,w/2,side,a.face)
+  mist(true)
   a.out=out
   if(impactPrefs.sprites&&skill<0&&strike===prep&&prep>=0){
    gather(c,n,out,ramp(prep,.035,.255)*(1-ramp(-left,.02,.17)),time,side/1000)
@@ -416,7 +364,7 @@ globalThis.crownRig=(()=>{
  }
  // Contact points drive both the in-game cast and the offline editor.
  const attacks={
-  ...Object.fromEntries(Object.entries(globalThis.regalia?.units||{}).map(([n,r])=>[n,{from:n==='96'?['upper','tip','lower']:['tip'],color:r[3],name:r[5]}])),
+  ...Object.fromEntries(Object.entries(globalThis.regalia?.units||{}).map(([n,r])=>[n,{from:n==='96'?Array.from({length:9},(_,i)=>'head'+i):['tip'],color:r[3],name:r[5]}])),
   91:{from:['tip'],color:'#ffb045',name:'도끼날 · 내려찍기 → 지면 파열'},
   92:{from:['left','right'],color:'#ff6316',name:'양쪽 날개 끝 · 하강 → 화염 깃 쇄도'},
   100:{from:['mouth'],color:'#16daff',name:'입 · 들숨 → 수압 브레스'}
@@ -495,15 +443,15 @@ globalThis.crownRig=(()=>{
   const rect=globalThis.nyamFrameRect||(el=>el.getBoundingClientRect())
   const lane=rect(surface.getRootNode().host||surface),box=rect(a.canvas)
   if(!lane.width||!box.width)return
-  const solo=!skill&&a.n===96&&globalThis.stdPower?.low
-  for(const key of solo?['tip']:attacks[a.n].from){
+  const keys=a.n===96?(!skill?['head8']:globalThis.stdPower?.low?['head0','head3','head6','head8']:attacks[a.n].from):attacks[a.n].from
+  for(const key of keys){
    const point=a.out[key]
    const sx=box.left-lane.left+box.width*point.x/a.canvas.width
    const sy=box.top-lane.top+box.height*point.y/a.canvas.height
    const dx=x*.01*lane.width-sx,dy=y*.01*lane.height-sy,r=hypot(dx,dy)
    if(r<8)continue
    const dur=Math.max(110,(skill?358:a.n===100?242:a.n===92?266:187)/rate)
-   if(skill&&globalThis.stdBattleFx?.rigWake?.(a.n,key,sx,sy,r,atan2(dy,dx),dur))continue
+   if((skill||globalThis.stdPower?.low)&&globalThis.stdBattleFx?.rigWake?.(a.n,key,sx,sy,r,atan2(dy,dx),dur,skill))continue
    const el=document.createElement('canvas'),c=el.getContext('2d')
    const start=performance.now()
    el.width=Math.ceil(r+48);el.height=164;el.className='v53Impact'

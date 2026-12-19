@@ -1192,6 +1192,17 @@
   if(image.naturalWidth%cols||image.naturalHeight%rows)return;
   const sw=image.naturalWidth/cols,sh=image.naturalHeight/rows;
   const sheet={image,cols,rows,frames,sw,sh,blend,contrast:element==='nature'&&phase!=='residue'};
+  // Decode does not guarantee that a WebP has been rasterized. Commit the
+  // small impact cells during the staggered load, never during a damage tick.
+  if(small&&phase==='impact'&&image.naturalWidth<=512&&image.naturalHeight<=512){
+   try{
+    const c=document.createElement('canvas')
+    c.width=image.naturalWidth;c.height=image.naturalHeight
+    c.getContext('2d',{willReadFrequently:true}).drawImage(image,0,0)
+    sheet.image=window.createImageBitmap?await createImageBitmap(c):c
+   }catch{}
+  }
+  if(small!==lite){sheet.image.close?.();return}
   sheets.set(element,{...sheets.get(element),[phase]:sheet});
  }
  const manifest=fetch(root+'index.json').then(r=>r.json());
@@ -1513,10 +1524,14 @@
   for(const [x,y] of points)stamp('hit-flash',x*W/100,y*H/100,42*(1-t),42*(1-t),alpha*.83,t*3,0,true);
  }
  function draw(c,t){
+  if(c.area.kind==='rigContact'){
+   const {n,x,y,size}=c.area;ctx.save();ctx.translate(x*W*.01,y*H*.01);ctx.scale(size,size)
+   regalia.contact(ctx,n,t,true);ctx.restore();return;
+  }
   if(c.area.kind==='rigWake'){
    const {n,key,x,y,r,angle}=c.area;
    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-   regalia.trail(ctx,n,r,t,key,true);ctx.restore();return;
+   regalia.trail(ctx,n,r,t,key,c.area.skill);ctx.restore();return;
   }
   if(c.area.kind==='focus')return drawFocus(c.area,t);
   if(c.area.kind==='charged')return charged(c.area,t);
@@ -1524,7 +1539,7 @@
    // Hold the contact silhouette for two low-power paints. Accelerate
    // the rupture afterwards and let the ballistic fall run in real time.
    t=t<.12?t*.34:t<.34?.0408+(t-.12)*1.36:t;
-   if(!c.area.echo)wake(c.area,c.area.cx*W/100,c.area.cy*H/100,t*2.9);
+   if(!c.area.echo&&c.area.sovereign>=91&&c.area.sovereign!==96&&c.area.sovereign!==98)wake(c.area,c.area.cx*W/100,c.area.cy*H/100,t*2.9);
    return sovereign.cast(ctx,c.area,t,W,H,c.dense||globalThis.stdPower?.low);
   }
   if(c.area.kind==='sequence'){drawSequence(c);return}
@@ -1643,7 +1658,7 @@
     area={...area,cx,cy};
    }
   }
-  if(signature&&!hasRoom(true)){
+  if(signature&&!hasRoom(no>=91)){
    // A third overlapping ultimate still gets its own silhouette and contact,
    // without more camera, long wakes or repeated victim bursts.
    globalThis.crownRig?.pulse(i,area,true);
@@ -1651,7 +1666,7 @@
     hits:[],size:H*.28,echo:true},[],345);
    return;
   }
-  if(rank===1||(!signature&&!hasRoom(false))){
+  if(!signature&&(rank===1||!hasRoom(false))){
    const target=victims.find(e=>e.uid===area.uid);
    const hit=target&&globalThis.enemyPaintPoint?.(target);
    const size=Math.min(area.w*W,area.h*H)/100;
@@ -1714,10 +1729,14 @@
  };
  const previous=fx.clear;
  fx.clear=()=>{clear();previous()};
- fx.rigWake=(n,key,x,y,r,angle,ms)=>{
-  if(owner!==player||!canvas.isConnected||!W||!H)return false;
-  enqueue({kind:'rigWake',n,key,x,y,r,angle},[],ms);
+ fx.rigWake=(n,key,x,y,r,angle,ms,skill=true)=>{
+  if((owner!==player||!canvas.isConnected||!W||!H)&&!surface())return false;
+  enqueue({kind:'rigWake',n,key,x,y,r,angle,skill},[],ms);
   return true;
  };
+ fx.rigContact=(n,x,y,duration)=>{
+  if(!globalThis.stdPower?.low||!surface())return false
+  enqueue({kind:'rigContact',n,x,y,size:.08*W},[],duration);return true
+ }
  fx.rangeCast=rangeCast;
 })();

@@ -130,11 +130,12 @@ body[data-turn="fight"] .pairSpark{display:none}
  const OPEN=new Set([2,6]);
  const locked=(s,n)=>n!==7&&!OPEN.has(n)&&s===player&&on()&&unlocked<n;
  function controls(){
+  const active=on();
   for(const [n,ids] of [[2,['reroll','rerollRankRisk']],[4,['wild','jokerstatus','lotteryOpen']],[5,['heroOpen','heroJob','chefBar','chefCast']],[6,['exchange','pokerChaseActions']],[1,['guardianGoal']]]){
    for(const id of ids){
     const el=document.getElementById(id);
     if(!el)continue;
-    const hide=on()&&unlocked<n&&!OPEN.has(n);
+    const hide=active&&unlocked<n&&!OPEN.has(n);
     if(hide&&el.style.display!=='none')el.style.setProperty('display','none','important');
     if(!hide&&el.hasAttribute('data-stage-locked'))el.style.removeProperty('display');
     el.toggleAttribute('data-stage-locked',hide);
@@ -221,7 +222,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const s=typeof player!=='undefined'?player:null,f=document.getElementById('field');
   if(s&&owner!==s){owner=s;enterPrep(s)}
   const show=on()&&s&&s.status==='live'&&f;
-  const turn=on()&&s&&s.status==='live'?phase:'';
+  const turn=show?phase:'';
   if(document.body.dataset.turn!==turn)document.body.dataset.turn=turn;
   const prepHand=show&&phase==='prep'&&s.hand;
   document.getElementById('exchange')?.toggleAttribute('data-no-gold',!!(prepHand&&!s.exchanged&&s.coins<exchangeCost(s)));

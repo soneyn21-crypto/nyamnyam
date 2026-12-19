@@ -255,7 +255,7 @@ globalThis.unitIdle=(()=>{
     shine.style.left=tip[0]+'%';shine.style.top=tip[1]+'%';
    }
   }
-  if(u.grade>=6&&no>=91&&no<=100)globalThis.crownRig?.mount(cell,piece,no,i)
+  if(u.grade>=6&&no>=71&&no<=100)globalThis.crownRig?.mount(cell,piece,no,i)
   cells.set(cell,{root,aim,body,i,shine,next:next(performance.now()),until:0,angle:0,side:i%2?1:-1});
  }
  function hold(cell,ms){
