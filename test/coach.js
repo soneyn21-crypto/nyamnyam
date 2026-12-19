@@ -264,7 +264,7 @@
   ['collection',()=>document.querySelector('#store[open] #collectionLab[open] .packSlot'),[
    [q('#store .stdTabs [data-section=draw]'),'뽑기','상점에서 카드팩을 골라요.'],
    [q('#collectionLab .packSlot[data-key=visit]'),'황혼의 주문','매주 픽업 재료가 바뀌는 한정 팩이에요.'],
-   [q('#collectionLab .packSlot .bannerDraw.ten'),'뽑기','한 번에 1장이나 10장을 뽑아요.'],
+   [q('#collectionLab .packSlot .bannerDraw.ten'),'뽑기','30장을 뽑으면 3장, 100장을 뽑으면 15장을 더 받아요.'],
    [q('#collectionLab .packSlot .packDetails'),'확률 보기','카드별 뽑기 확률을 확인해요.']]],
   ['hero',()=>document.querySelector('#heroPanel[open]'),[
    [q('#heroPanel .heroPortrait>strong'),'영웅','영웅마다 전투 기술이 달라요.'],

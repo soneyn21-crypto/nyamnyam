@@ -108,7 +108,7 @@
     d.addEventListener('close',()=>{try{redraw()}catch{}},{once:true});
    };
    const hint=document.createElement('small');hint.textContent='뽑기권은 솔로 전투 승리 12장 · 패배 5장을 받아요.';
-   window.itemMark?.(big,'permanent');d.append(big,perk,need,go,hint);
+   const badge=document.createElement('strong');badge.className='gradePermanent';badge.innerHTML='<img alt="" src="art/kitchen/star.webp">영구';big.prepend(badge);d.append(big,perk,need,go,hint);
   });
  }
 })();

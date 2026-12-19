@@ -211,7 +211,7 @@ globalThis.motionBank=(()=>{
     const wait=s.nextSpawn-s.time
     if(!prep&&wait>0&&wait<=lead&&u.cd<=wait&&!boardReady()&&s.nextSpawn<TOTAL-12){
      const d=turnBattle(s)?.0435:0
-     if(rangeBox(i,unitRange(u)).onPath(d)){prep={d};due=wait}
+     if(rangeBox(i,unitRange(u),u.largeAt).onPath(d)){prep={d};due=wait}
     }
    }
    if(o&&!hit&&!prep&&o.at==null){retire53(o);sheets53.delete(i);continue}
@@ -311,7 +311,7 @@ globalThis.motionBank=(()=>{
     const prep=body&&u.cd>0&&u.cd<=body.hitFrame/body.fps&&!strategyFrozen(s,u);
     let target=null;
     if(prep){
-     const reach=rangeBox(i,unitRange(u)),boss=dish(u.id).role==='보스';
+     const reach=rangeBox(i,unitRange(u),u.largeAt),boss=dish(u.id).role==='보스';
      for(const e of s.enemies){
       if(e.hp<=0)continue;
       if(!reach.onPath(e.d))continue;

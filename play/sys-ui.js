@@ -308,8 +308,8 @@
   if(near.six||near.seven)body.append(h('p','sysWarn',near.seven?'★7 천장이 곧이에요!':'★6 천장이 곧이에요!'));
   if(r.soft)body.append(h('p','sysWarn','★7 확률 상승 중 · '+r.rate7.toFixed(1)+'%'));
   const row=h('div','sysPullRow');
-  for(const n of [1,10,100]){
-   const b=h('button','sysBtn'+(n===10?' primary':''),n+'회<small>뽑기권 '+n+'</small>');b.type='button';b.dataset.pull=n;
+  for(const n of Object.keys(S.bundles).map(Number)){
+   const b=h('button','sysBtn'+(n===100?' primary':''),n+'장'+(S.bundles[n]?' +'+S.bundles[n]+'장':'')+'<small>뽑기권 '+n+'장</small>');b.type='button';b.dataset.pull=n;
    b.disabled=!S.canPull(n);b.onclick=()=>{const res=S.pull(n);if(!res){toast('뽑기권이 부족해요');return}reveal(res,()=>open('gacha'))};row.append(b);
   }
   body.append(row);
@@ -327,21 +327,25 @@
  function reveal(res,done){
   const ov=h('dialog','sysReveal');ov.dataset.n=res.length;ov.setAttribute('aria-label','뽑기 결과');ov.addEventListener('cancel',e=>e.preventDefault());
   const grid=h('div','sysRevealGrid');
-  res.forEach((x,i)=>{const c=card(x.id,x.rar,{fresh:x.fresh});if(!c)return;c.style.animationDelay=Math.min(1.2,i*(res.length>20?.012:.06))+'s';if(x.star>=6||x.rar==='SSR'||x.rar==='UR')c.classList.add('top');grid.append(c)});
+  const pageSize=12;
+  const pager=window.cardPages21(res.length,pageSize,from=>{
+   grid.replaceChildren();grid.scrollTop=0;
+   res.slice(from,from+pageSize).forEach((x,i)=>{const c=card(x.id,x.rar,{fresh:x.fresh});if(!c)return;c.style.animationDelay=Math.min(1.2,i*(res.length>20?.012:.06))+'s';if(x.star>=6||x.rar==='SSR'||x.rar==='UR')c.classList.add('top');grid.append(c)});
+  });
   const bar=h('div','sysRevealBar');
   const skip=h('button','sysBtn','건너뛰기');skip.type='button';
   const ok=h('button','sysBtn primary','확인');ok.type='button';ok.hidden=true;
-  // 12-16 대표: 결과 화면에서 바로 다시 뽑기(1·10·100회)
+  // 12-16 대표: 결과 화면에서 바로 다시 뽑기(1·30·100장)
   const again=h('div','sysAgain');again.hidden=true;
   const tk=h('small','sysAgainTk','');again.append(tk);
-  for(const n of [1,10,100]){const b=h('button','sysBtn'+(n===10?' primary':''),n+'회 더 뽑기');b.type='button';b.dataset.again=n;
+  for(const n of Object.keys(S.bundles).map(Number)){const b=h('button','sysBtn'+(n===100?' primary':''),n+'장'+(S.bundles[n]?' +'+S.bundles[n]+'장':'')+' 재뽑기');b.type='button';b.dataset.again=n;
    b.onclick=()=>{const r2=S.pull(n);if(!r2){toast('뽑기권이 부족해요');return}ov.close();ov.remove();reveal(r2,done)};again.append(b)}
-  const paintAgain=()=>{tk.textContent='뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
-  bar.append(skip,ok);ov.append(grid,again,bar);document.body.append(ov);ov.showModal();
+  const paintAgain=()=>{tk.textContent=res.length+'장 획득 · 남은 뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
+  pager.hidden=true;bar.append(skip,ok);ov.append(grid,pager,again,bar);document.body.append(ov);ov.showModal();
   sfx('card-flip');
   const tops=res.filter(x=>x.star>=6||x.rar==='UR'||x.rar==='SSR').sort((a,b)=>b.star-a.star||'NRSU'.indexOf(b.rar[0])-'NRSU'.indexOf(a.rar[0])).slice(0,5);
   let k=0,zoom=null,timer=0;
-  const finish=()=>{clearTimeout(timer);zoom?.remove();zoom=null;skip.hidden=true;ok.hidden=false;again.hidden=false;paintAgain();ov.classList.add('done')};
+  const finish=()=>{clearTimeout(timer);if(res.length>pageSize)pager.hidden=false;zoom?.remove();zoom=null;skip.hidden=true;ok.hidden=false;again.hidden=false;paintAgain();ov.classList.add('done')};
   const next=()=>{
    zoom?.remove();zoom=null;
    if(k>=tops.length){finish();return}

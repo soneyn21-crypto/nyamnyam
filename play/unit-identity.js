@@ -136,13 +136,13 @@
   'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8M17 4h3v3'
  ];
  // Unplaced cards describe both possibilities. Board badges reflect the current slot.
- const height=(n,i)=>i>=0?rangeBox(i,n).vertical:n===3?0:1;
- const size=(n,i)=>'↔'+n+' ↕'+(height(n,i)||'1~2');
+ const height=(n,i,a)=>i>=0?rangeBox(i,n,a).vertical:n===3?0:1;
+ const size=(n,i,a)=>a!=null?((rangeBox(i,n,a).xs.length-1)+'×'+(rangeBox(i,n,a).ys.length-1)+'칸'):'↔'+n+' ↕'+(height(n,i)||'1~2');
  const badges=symbols.map((path,n)=>[0,1,2].map(v=>{
   const label=band(n)+'거리 가로 ±'+n+'칸, 세로 '+(v?'±'+v+'칸':'±1칸, 안쪽 두 줄 ±2칸');
   return '<svg class="rangeToken" data-reach="'+n+'" data-vertical="'+v+'" viewBox="0 0 24 24" role="img" aria-label="'+label+'"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
  }));
- const badge=(n,i)=>badges[n][height(n,i)];
+ const badge=(n,i,a)=>{const svg=badges[n][height(n,i,a)];return a==null?svg:svg.replace('aria-label="','aria-label="대형 2×2 외곽 기준 ')};
  function bars(r,u){
   if(!r.profile)return '';
   const p=r.profile,period=u?unitInterval(r,player,u):p.interval;

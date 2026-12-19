@@ -175,7 +175,7 @@ function dropFood(i){
 function clearFood(){for(const i of foodShotsLive.keys())dropFood(i)}
 function aimFood(s,i,u,ticks){
  const bossFirst=dish(u.id).role==='보스';
- const reach=rangeBox(i,unitRange(u));
+ const reach=rangeBox(i,unitRange(u),u.largeAt);
  let best=null;
  for(const e of s.enemies){
   if(e.hp<=0)continue;
@@ -242,7 +242,7 @@ function syncFoodFlights(s,partial){
    if(remaining*1000>ms)continue;
    const el=document.createElement('span');el.className='foodShot';el.setAttribute('aria-hidden','true');
    el.style.cssText=art;el.style.scale=String(size*(u.grade>=3?1.30:u.grade===2?1.15:1));
-   const [sx,sy]=unitCenter(i);
+   const [sx,sy]=unitCenter(i,player.board[i]);
 
    shot={el,target:aim.enemy,unit:u,grade:u.grade,arrival:s.time+ticks*.1,ms,arc,sx,sy,dx:aim.x-sx,dy:aim.y-sy};
    foodShotsLive.set(i,shot);flightSurface(field).append(el);

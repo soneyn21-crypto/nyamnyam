@@ -49,11 +49,13 @@
  // Geometry is in board tiles. The road is an 84% by 84% rectangle.
  const cell=()=>[rangeX[2]-rangeX[1],rangeY[2]-rangeY[1]];
  function locate(i,spec,enemies){
-  const [x,y]=unitCenter(i),[w,h]=cell();
+  const [x,y]=unitCenter(i,player.board[i]),[w,h]=cell();
   let target;
   for(const e of enemies){
    if(e.hp<=0||target&&e.d<=target.d)continue;
-   const [a,b]=pos(e.d);
+   const t=((e.d%1)+1)%1*4;
+   const a=t<1?8+84*t:t<2?92:t<3?92-84*(t-2):8;
+   const b=t<1?8:t<2?8+84*(t-1):t<3?92:92-84*(t-3);
    if(Math.hypot((a-x)/w,(b-y)/h)<=spec.reach)target=e;
   }
   if(!target)return;
@@ -73,7 +75,10 @@
   if(e.hp<=0)return false;
   if(c.kind==='world')return true;
   if(c.kind==='strike')return e.uid===c.uid;
-  const [x,y]=pos(e.d),dx=(x-c.cx)/c.w,dy=(y-c.cy)/c.h;
+  const t=((e.d%1)+1)%1*4;
+  const x=t<1?8+84*t:t<2?92:t<3?92-84*(t-2):8;
+  const y=t<1?8:t<2?8+84*(t-1):t<3?92:92-84*(t-3);
+  const dx=(x-c.cx)/c.w,dy=(y-c.cy)/c.h;
   switch(c.kind){
    case 'line':return Math.abs(dy)<=.5;
    case 'cross':return Math.abs(dx)<=.5||Math.abs(dy)<=.5;
@@ -128,7 +133,10 @@
    if(!area)continue;
    // Share the next authored strike when a normal target is still in reach.
    // A charged skill can also fire independently beyond normal reach.
-   if(u.rangeAttackAt!=null&&u.rangeAttackAt!==s.time&&s.enemies.some(e=>e.hp>0&&inUnitRange(i,u,e)))continue;
+   if(u.rangeAttackAt!=null&&u.rangeAttackAt!==s.time){
+    const box=rangeBox(i,unitRange(u),u.largeAt)
+    if(s.enemies.some(e=>e.hp>0&&box.onPath(e.d)))continue
+   }
    const share=u.rangeEnergy/(area.kind==='zone'?5:1);
    u.rangeEnergy=0;u.rangeWait=spec.cooldown;
    if(area.kind==='zone')u.rangePatch={area,share,wait:.4,pulses:4};

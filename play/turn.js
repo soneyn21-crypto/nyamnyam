@@ -130,11 +130,12 @@ body[data-turn="fight"] .pairSpark{display:none}
  const OPEN=new Set([2,6]);
  const locked=(s,n)=>n!==7&&!OPEN.has(n)&&s===player&&on()&&unlocked<n;
  function controls(){
+  const active=on();
   for(const [n,ids] of [[2,['reroll','rerollRankRisk']],[4,['wild','jokerstatus','lotteryOpen']],[5,['heroOpen','heroJob','chefBar','chefCast']],[6,['exchange','pokerChaseActions']],[1,['guardianGoal']]]){
    for(const id of ids){
     const el=document.getElementById(id);
     if(!el)continue;
-    const hide=on()&&unlocked<n&&!OPEN.has(n);
+    const hide=active&&unlocked<n&&!OPEN.has(n);
     if(hide&&el.style.display!=='none')el.style.setProperty('display','none','important');
     if(!hide&&el.hasAttribute('data-stage-locked'))el.style.removeProperty('display');
     el.toggleAttribute('data-stage-locked',hide);
@@ -221,7 +222,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const s=typeof player!=='undefined'?player:null,f=document.getElementById('field');
   if(s&&owner!==s){owner=s;enterPrep(s)}
   const show=on()&&s&&s.status==='live'&&f;
-  const turn=on()&&s&&s.status==='live'?phase:'';
+  const turn=show?phase:'';
   if(document.body.dataset.turn!==turn)document.body.dataset.turn=turn;
   const prepHand=show&&phase==='prep'&&s.hand;
   document.getElementById('exchange')?.toggleAttribute('data-no-gold',!!(prepHand&&!s.exchanged&&s.coins<exchangeCost(s)));
@@ -258,7 +259,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const now=performance.now();if(busy){if(!yieldSince)yieldSince=now;if(now-yieldSince>4000)busy=false;clearTimeout(yieldTimer);yieldTimer=setTimeout(yieldTo,4100)}else yieldSince=0;
   bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');document.body.dataset.turn='fight';if(playing)syncEnemies(s.enemies);try{prev=performance.now()}catch{}ui()}
+ function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();if(playing)syncEnemies(s.enemies);try{prev=globalThis.stdPower?.low&&s.enemies.length>=60?0:performance.now()}catch{}}
  const baseStep=window.step;
  window.step=function(s,dt,isAI){
   if(window.stdRankPaused?.())return;

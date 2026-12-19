@@ -239,7 +239,7 @@ function crowdBend(progress){
 let crowdLayer=document.createElement('canvas');
 const crowdArt=new Map(),crowdPool=[];
 crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;contain:strict;will-change:transform';
-const crowdContext=crowdLayer.getContext('2d',{desynchronized:true});
+const crowdContext=combatPen(crowdLayer,true);
 const cpuLane=crowdLayer;
 let gpuLane=null, pendingLane=null;
 function useCpuLane(){
@@ -352,7 +352,7 @@ function batchEnemies(list){
  if(!dense){
   for(let i=0;i<crowdSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
   if(crowdSize){
-   crowdContext.clearRect(0,0,cpuLane.width,cpuLane.height);
+   crowdContext.clearRect(0,0,crowdContext.canvas.width,crowdContext.canvas.height);
    for(const n of crowdNumbers)n.until=0;
   }
   crowdSize=0;if(!crowdLayer.hidden)crowdLayer.hidden=true;
@@ -447,7 +447,8 @@ function paintCrowd(fraction,now){
 }
 function drawLane(fraction,now,gpu){
  const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
- if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
+ const target=gpu?crowdLayer:c.canvas;
+ if(target.width!==w||target.height!==h){target.width=w;target.height=h}
  if(gpu)gpu.begin(w,h);else c.clearRect(0,0,w,h);
  const still=stillEnemies?.matches;
  const compact=globalThis.stdPower?.low&&crowdSize>=80;
@@ -505,6 +506,7 @@ function drawLane(fraction,now,gpu){
    if(gpu)gpu.sprite(frame,x-sx/2,y-sy/2,sx,sy,entry);
    else c.drawImage(frame,x-sx/2,y-sy/2,sx,sy);
   }else if(gpu)gpu.sprite(frame,px-(side>>1),py-(side>>1)-lift,side,side,entry);
+  else if(compact)c.drawImage(frame,Math.round(px)-(side>>1),Math.round(py)-(side>>1)-lift);
   else c.drawImage(frame,px-(side>>1),py-(side>>1)-lift);
   if(!gpu&&entry<1)c.globalAlpha=1;
   n.flash=false;
@@ -518,7 +520,7 @@ function drawLane(fraction,now,gpu){
    if(n.until>player.time&&n.enemy.elite!=='mist'){
     const width=back?16:Math.ceil(16*n.hp);
     if(gpu)gpu.bar(n.left,n.top,width,2,back?0x421729:0xff9069);
-    else c.fillRect(n.left,n.top,width,2);
+    else c.fillRect(Math.round(n.left),Math.round(n.top),width,2);
    }
   }
  }

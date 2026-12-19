@@ -240,8 +240,9 @@ globalThis.crownRig=(()=>{
    // A ready defender can strike on the very tick an enemy crosses the
    // boundary. Predict only the pose; leave selection and damage to combat.
    // A skill may also fire beyond ordinary reach at the end of cooldown.
+   const box=rangeBox(a.i,unitRange(u),u.largeAt)
    if(!boardReady()&&!a.wind&&u.rangeEnergy&&u.rangeWait>0&&u.rangeWait<=.45&&player.enemies.length&&
-      !player.enemies.some(e=>e.hp>0&&inUnitRange(a.i,u,e))){
+      !player.enemies.some(e=>e.hp>0&&box.onPath(e.d))){
     const area=skillRange.locate(a.i,skillRange.describe(dish(u.id),u.grade),player.enemies)
     if(area){
      a.lead=.1*Math.ceil((u.rangeWait-1e-8)*10);a.wind=player.time+a.lead;aim(a,area.cx)
@@ -250,13 +251,15 @@ globalThis.crownRig=(()=>{
    const horizon=a.n===100&&Number.isFinite(a.impact) ? .24 : Math.max(lead,.46)
    if(!boardReady()&&u.cd<=horizon&&a.at>=(a.probe||0)){
     a.probe=a.at+.052
-    const range=rangeBox(a.i,unitRange(u))
+    const range=box
     let best=horizon+.001,target,spawn=false
-    for(const mob of player.enemies){
+    const earliest=Math.max(0,u.cd)
+    for(let j=0;j<player.enemies.length&&best>earliest;j++){
+     const mob=player.enemies[j]
      if(mob.hp<=0)continue
      const d=mob.d,step=E[mob.type].speed*(mob.pace||1)*(player.time<player.dashUntil?1.7:1)*enemyMoveFactor(player,mob)
      if(!range.onPath(d+step*horizon)&&!range.onPath(d))continue
-     for(let delay=Math.max(0,u.cd);delay<best;delay+=.05){
+     for(let delay=earliest;delay<best;delay+=.05){
       if(!range.onPath(d+step*delay))continue
       best=delay;target=d+step*delay;break
      }
@@ -288,6 +291,7 @@ globalThis.crownRig=(()=>{
   aim(a,x);a.cast=a.at;a.last=-Infinity;a.prev=performance.now();renderActor(a,a.prev)
   if(!compact)emit($('enemies'),a,x,y,speed,true)
  }
+ const strikeLength={91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236}
  function renderActor(a,now){
   const {cell,piece,c,canvas,n,i}=a
   if(!active(a)){canvas.hidden=true;piece.classList.remove('rigHidden');return}
@@ -298,7 +302,7 @@ globalThis.crownRig=(()=>{
   a.mistClock=(a.mistClock??a.phase+n*.83)+elapsed
   a.at+=elapsed*rate;a.prev=now
   const hit=a.at-a.impact,cast=a.at-a.cast,lite=!!globalThis.stdPower?.low
-  const duration=({91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236})[n]??(.279+.017*(n%6))
+  const duration=strikeLength[n]??(.279+.017*(n%6))
   const skill=cast<.396?.5+.5*cast/.396:-1
   const left=a.wind-player.time-(typeof acc==='number'?acc:0)
   if(idle||left<-.23)a.wind=0
@@ -310,7 +314,7 @@ globalThis.crownRig=(()=>{
   const charge=(!idle&&u.rangeEnergy&&u.rangeWait>0&&u.rangeWait<.46)?1-u.rangeWait/.46:0
   const rateLimit=(strike>=0||skill>=0)?(lite?32:15):(lite?68:30)
   if(now-a.last<rateLimit)return
-  a.last=now;canvas.hidden=false;piece.classList.add('rigHidden')
+  a.last=now;if(canvas.hidden)canvas.hidden=false;if(!piece.classList.contains('rigHidden'))piece.classList.add('rigHidden')
   if(a.aim!==a.face&&((strike<.18&&skill<0)||hit<.022||cast<.022))a.face=a.aim
   const time=a.at*.75+a.phase
   const f=pose(n,time,false,strike,charge,skill)
@@ -323,7 +327,12 @@ globalThis.crownRig=(()=>{
   const w=canvas.width,side=w/(n===92?1.42:1.34)
   c.clearRect(0,0,w,w);c.save()
   c.translate(w/2,w/2);c.scale(side/1000,side/1000)
-  c.save();c.translate(0,411);c.scale(n===92?280:440,76);const g=c.createRadialGradient(0,0,.08,0,0,1);g.addColorStop(0,"#301528b0");g.addColorStop(1,"#35152900");c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+  c.save();c.translate(0,411);c.scale(n===92?280:440,76)
+  if(!a.ground){
+   const g=a.ground=c.createRadialGradient(0,0,.08,0,0,1)
+   g.addColorStop(0,"#301528b0");g.addColorStop(1,"#35152900")
+  }
+  c.fillStyle=a.ground;c.fillRect(-1,-1,2,2);c.restore()
   c.restore()
   f.lit=impactPrefs.sprites;f.lite=lite
   const dense=lite||player.enemies.length>=80
@@ -441,13 +450,25 @@ globalThis.crownRig=(()=>{
   if(!active(a)||!a.out||!impactPrefs.sprites||!surface||(!skill&&surface.childElementCount>48))return
   // The flight surface may use display:contents in a shadow root.
   const rect=globalThis.nyamFrameRect||(el=>el.getBoundingClientRect())
-  const lane=rect(surface.getRootNode().host||surface),box=rect(a.canvas)
-  if(!lane.width||!box.width)return
+  const host=surface.getRootNode().host||surface
+  // In locked waves the rig moves inside its canvas. A camera kick moves the
+  // whole arena, so store only relative placement, never screen coordinates.
+  const stable=globalThis.stdPower?.low&&globalThis.stdTurn?.phase==='fight'&&player.enemies.length>=60
+  let geo=a.geo
+  if(!stable||geo?.host!==host||geo.w!==laneWidth||geo.h!==laneHeight||geo.round!==player.wave||
+    geo.vw!==innerWidth||geo.vh!==innerHeight||geo.at!==player.board[a.i]?.largeAt){
+   const lane=rect(host),box=rect(a.canvas)
+   if(!lane.width||!box.width)return
+   geo={host,w:laneWidth,h:laneHeight,round:player.wave,vw:innerWidth,vh:innerHeight,at:player.board[a.i]?.largeAt,
+    x:box.left-lane.left,y:box.top-lane.top,width:box.width,height:box.height,lane}
+   a.geo=stable?geo:null
+  }
+  const lane=geo.lane
   const keys=a.n===96?(!skill?['head8']:globalThis.stdPower?.low?['head0','head3','head6','head8']:attacks[a.n].from):attacks[a.n].from
   for(const key of keys){
    const point=a.out[key]
-   const sx=box.left-lane.left+box.width*point.x/a.canvas.width
-   const sy=box.top-lane.top+box.height*point.y/a.canvas.height
+   const sx=geo.x+geo.width*point.x/a.canvas.width
+   const sy=geo.y+geo.height*point.y/a.canvas.height
    const dx=x*.01*lane.width-sx,dy=y*.01*lane.height-sy,r=hypot(dx,dy)
    if(r<8)continue
    const dur=Math.max(110,(skill?358:a.n===100?242:a.n===92?266:187)/rate)

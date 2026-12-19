@@ -9,7 +9,7 @@ window.sovereign=(()=>{
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
  const tau=2*Math.PI
  function load(path){
-  const img=new Image();img.src='art/v53/'+path+'.webp?v=20'
+  const img=new Image();img.src='art/v53/'+path+'.webp?v=21'
   return img
  }
  function light(c,x,y,r,color,power){
@@ -99,7 +99,12 @@ window.sovereign=(()=>{
   scene.style.cssText='background:#080914;--light:'+color
   scene.innerHTML='<canvas style="display:block;width:100%;height:100%"></canvas><div class="royalName"><small>'+(no<76?'중상급':no<91?'상급':'최상급')+'　·　★'+grade+'</small><strong>'+name+'</strong><span>'+dish+'</span></div><div class="scSkip">건너뛰기</div>'
   const caption=scene.querySelector('.royalName'),canvas=scene.firstChild,c=canvas.getContext('2d')
-  const low=!!globalThis.stdPower?.low,dpr=Math.min(low?1:2,devicePixelRatio,1600/innerWidth)
+  const theatre=!short&&(no===94||no===96||no===98)
+  const stage=theatre?load('stage'+no):null
+  const effect=theatre&&!reduced&&impactPrefs.sprites?new Image():null
+  if(effect)effect.src='art/imperial/'+(no===94?'briar':'eruption')+'.webp?v=21'
+  const low=!!globalThis.stdPower?.low
+  const dpr=theatre?Math.min(low?1.6:2,Math.max(devicePixelRatio,576/innerHeight),1920/innerWidth,1280/innerHeight):Math.min(low?1:2,devicePixelRatio,1600/innerWidth)
   canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr)
   const H=canvas.height,W=canvas.width/H,duration=short?850:4000
   const dest=cell?.querySelector('.food .piece')?.getBoundingClientRect()
@@ -132,14 +137,14 @@ window.sovereign=(()=>{
     const ms=short?3000:t,boom=ms-1120,slam=ms-2040
     const pan=short?1:smooth((ms-2150)/640),land=reduced?0:smooth((t-duration*.88)/(duration*.12))
     const alpha=reduced?1:clamp(t/(short?80:180))*clamp((duration-t)/(short?80:190))
-    scene.style.opacity=alpha;caption.style.opacity=pan*(1-land)
+    scene.style.opacity=alpha;caption.style.opacity=(theatre?smooth((ms-2660)/335):pan)*(1-land)
     const cam=shake&&!short&&!reduced?Math.sin(ms*.11)*(.012*Math.exp(-Math.abs(boom)/115)+.009*Math.exp(-Math.abs(slam)/92)):0
     const entry=short||no===91||no===92||no===100?null:imperial.arrivalOffset(no,ms)
     const x=(.50+.177*pan)*W*(1-land)+land*cx+(entry?.[0]||0)
     const y=(.509+cam)*(1-land)+land*cy+(entry?.[1]||0)
     let size=Math.min(no===91?.923:.987,.565*W)
     if(no===92)size*=Math.min(.97,W*.555)
-    if(no===95||no===99||no===98||no===96)size*=.937
+    if(no===94||no===95||no===99||no===98||no===96)size*=.937
     if(!short)size*=.91+.086*smooth(ms/785)-.042*smooth((ms-780)/330)+.059*smooth(boom/74)-.018*smooth((ms-1220)/610)
     if(dest?.width)size=size*(1-land)+land*dest.width/innerHeight
     c.setTransform(H,0,0,H,0,0);c.fillStyle='#060912';c.fillRect(0,0,W,1)
@@ -176,7 +181,7 @@ window.sovereign=(()=>{
     if(!short&&ms<1040)c.globalAlpha=.36+.64*smooth(ms/780)
     if(ready(atlas)){
      const motion=crownRig.pose(no,ms*.001,true)
-     motion.lite=low;motion.lit=particles
+     motion.lite=low;motion.lit=particles;motion.theatre=theatre;motion.stage=stage
      pose=crownRig.paint(c,no,motion,x,y,size)
     }else if(ready(still))c.drawImage(still,x-size/2,floor-size,size,size)
     c.restore()
@@ -195,7 +200,8 @@ window.sovereign=(()=>{
       breath(c,no,pose.mouth,boom,low)
       rush(c,no,{x:no===91?x-.32:x,y:.91},slam/1050,true,low)
      }
-     if(pose&&globalThis.regalia?.units[no])regalia.signature(c,no,pose,size,ms,low)
+     if(pose&&theatre)imperial.theatre(c,no,pose,size,ms,low,W,effect)
+     else if(pose&&globalThis.regalia?.units[no])regalia.signature(c,no,pose,size,ms,low)
      if(boom>=0&&boom<960){
       if(impactPrefs.flash)light(c,mouth,my,.27,color,Math.exp(-boom/180))
       if(no===91||no===92||no===100)for(let j=0;j<3;j++){
@@ -204,7 +210,7 @@ window.sovereign=(()=>{
       }
       spray(c,no,x,.91,boom/840,low?18:62,color)
      }
-     if(no===98&&slam>0&&slam<700){
+     if(!theatre&&no===98&&slam>0&&slam<700){
       const q=slam/700
       light(c,mouth-.21,my+.025,.34,'#ff4500',.84*Math.sin(q*Math.PI))
      }
@@ -213,7 +219,7 @@ window.sovereign=(()=>{
       c.lineWidth=.043;c.strokeStyle='#ffcd5ccd';c.stroke()
      }
      const hx=no===91?x-.31:x
-     if(slam>=0&&slam<870){
+     if(!theatre&&slam>=0&&slam<870){
       spray(c,no,hx,.92,slam/870,low?18:55,no===100?'#cdffff':'#ffc641')
       ring(c,hx,.92,.82*Math.sqrt(slam/870),.11,color,.92*(1-slam/870),.013)
       if(impactPrefs.flash)light(c,hx,.87,.46,color,Math.exp(-slam/123))
@@ -224,8 +230,10 @@ window.sovereign=(()=>{
    frame(startAt)
   }
   const images=[bg,still,atlas,...(short?[]:globalThis.regalia?.warm(no)||[])].filter(Boolean)
-  if(no>=93&&no<=99&&!short&&!low&&globalThis.regalia?.units[no])images.push(regalia.tex("stage"+no))
-  Promise.race([Promise.allSettled(images.map(im=>im.decode())),new Promise(resolve=>timer=setTimeout(resolve,850))]).then(start)
+  if(stage)images.push(stage)
+  if(effect)images.push(effect)
+  if(!theatre&&no>=93&&no<=99&&!short&&!low&&globalThis.regalia?.units[no])images.push(regalia.tex("stage"+no))
+  Promise.race([Promise.allSettled(images.map(im=>im.decode())),new Promise(resolve=>timer=setTimeout(resolve,theatre?1550:850))]).then(start)
   return {scene,finish}
  }
  // Cast coordinates come from skillRange.tick after the actual damage pulse.

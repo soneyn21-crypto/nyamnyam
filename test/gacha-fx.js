@@ -5,11 +5,12 @@
  // 뽑기 내부 등급 기준. SSR과 UR은 같은 전설 프레임을 쓴다.
  const grade={N:0,R:1,SR:2,SSR:3,UR:3};
  const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
- const poses=[];
+ const poses=[],moon=new Image();
  const inspectJoker=new URLSearchParams(location.search).get('fx')==='1';
  const skipJoker=()=>reduced()||!Element.prototype.animate||
   (!inspectJoker&&(navigator.webdriver||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=2));
  if(!skipJoker()){
+  moon.fetchPriority='low';moon.src='art/dealer/moon.webp?v=21';moon.decode().catch(()=>{});
   for(let i=1;i<=6;i++){
    const image=new Image();
    image.fetchPriority='low';
@@ -63,7 +64,7 @@
    const shuffle=800,fan=1410,offer=1870,first=2070,flight=350;
    const gap=Math.min(190,570/Math.max(1,cards.length-1));
    const last=first+gap*(cards.length-1)+flight;
-   const bow=last+(gold?450:80),flip=bow+300,end=flip+240;
+   const bow=last+(gold?450:126),flip=bow+425,end=flip+264+(cards.length-1)*42;
    at(end,()=>finish(null,true));
    function cue(file,gain,rate){
     const audio=window.combatAudio?.ui(file+'.mp3',gain,rate);
@@ -123,10 +124,10 @@
     const move=([x,y],angle=0,size=small)=>
      `translate(${x-cx}px,${y-cy}px) rotate(${angle}deg) scale(${size})`;
     const rank=i-(cards.length-1)/2,side=i%2?1:-1;
-    const launch=first+i*gap,land=launch+flight;
+    const launch=first+i*gap,land=launch+flight,turn=flip+42*i;
     const frames=[];
     function key(ms,transform,opacity=1,easing='ease-in-out'){
-     frames.push({offset:ms/flip,transform,opacity,easing});
+     frames.push({offset:ms/turn,transform,opacity,easing});
     }
     const stack=move(leftHand,rank*3);
     key(0,stack,0);
@@ -137,21 +138,27 @@
      key(t,move((i+k)%2?rightHand:leftHand,side*14));
      key(t+120,move([(leftHand[0]+rightHand[0])/2,h*(.47+i*.014)],rank*4));
     }
-    key(fan+175,move([spread[0]+rank*h*.103,spread[1]+rank*rank*h*.018],rank*19,small*1.21));
-    key(offer,frames[frames.length-1].transform);
-    if(i)key(first,move(tip,rank*3));
+    const fanPoint=[spread[0]+rank*h*.112,spread[1]+rank*rank*h*.016];
+    key(fan+164+i*19,move(fanPoint,rank*19,small*1.25));
+    key(offer,move([fanPoint[0],fanPoint[1]-h*.022],rank*17,small*1.25));
+    if(i)key(first,move([tip[0]+rank*h*.016,tip[1]-i*h*.008],rank*4));
     key(launch,move(tip,rank*3),1,'linear');
-    // 포물선을 따라 손끝에서 슬롯으로 이동한다.
-    for(let k=1;k<=12;k++){
-     const t=k/12,arc=4*t*(1-t);
-     const point=[tip[0]+(cx-tip[0])*t,tip[1]+(target[1]-tip[1])*t-h*.19*arc];
-     key(launch+flight*t,move(point,rank*3*(1-t)+Math.sign(rank)*12*arc,small+(slot-small)*t),1,'linear');
+    // A shared release speed, smooth deceleration and a small weighted landing.
+    for(let k=1;k<=18;k++){
+     const q=k/18,t=1-(1-q)**1.34,arc=4*t*(1-t);
+     const point=[tip[0]+(cx-tip[0])*t,tip[1]+(target[1]-tip[1])*t-h*.145*arc+h*.009*t];
+     key(launch+flight*q,move(point,rank*3*(1-t)+Math.sign(rank)*10*arc,small+(slot-small)*t),1,'linear');
     }
-    at(land,()=>cue('../s/hammer_hit',.58,.87));
-    key(bow,move(target,0,slot));
-    key(flip-95,'none');
-    key(flip,'perspective(750px) rotateY(90deg)',0);
-    animate(back,frames,flip,0,'linear');
+    at(land,()=>cue('../s/hammer_hit',.46,.91+i*.045));
+    key(land+105,move(target,0,slot));
+    key(bow,move(target,0,slot),1,'cubic-bezier(.22,.72,.28,1)');
+    key(turn-170,move([cx,cy-height*.009],0,1.014));
+    key(turn-116,move([cx,cy],0,1),1,'ease-in');
+    key(turn,'perspective(750px) rotateY(90deg)');
+    key(turn,'perspective(750px) rotateY(90deg)',0);
+    animate(back,frames,turn,0,'linear');
+    const mask=add('moonMask',back),sheen=add('moonSheen',mask);
+    animate(sheen,[{opacity:0,transform:'translateX(-95%)'},{offset:.5,opacity:.78},{opacity:0,transform:'translateX(95%)'}],380,bow-133+42*i,'linear');
     const legend=levels[i]===3;
     if(legend){
      const flame=add('jokerFlame');
@@ -164,8 +171,9 @@
      animate(back,[{boxShadow:'none'},{boxShadow:'0 -24px 35px #ff5226,0 -8px 16px 5px #ffdf69',filter:'brightness(1.6)'},
       {boxShadow:'0 0 24px #fd9',filter:'none'}],310,last+315);
     }
-    animate(card,[{opacity:0,transform:'perspective(750px) rotateY(-90deg)',filter:legend?'brightness(1.8)':'none'},
-     {opacity:1,transform:'none',filter:'none'}],240,flip,'ease-out');
+    animate(card,[{opacity:1,offset:0,transform:'perspective(750px) rotateY(-90deg)',filter:legend?'brightness(1.8)':'none'},
+     {opacity:1,offset:.62,transform:'perspective(750px) rotateY(4deg) scale(1.016)',filter:'none'},
+     {opacity:1,transform:'none',filter:'none'}],264,turn,'ease-out');
    });
   }
   // 레이아웃과 조커 도구 위치가 확정된 뒤 카드 중심을 측정한다.
@@ -245,8 +253,8 @@
   if(skipJoker())return unlock();
   // 12-16 대표: 연출이 깔리기 전 카드 앞면이 잠깐 보였다가 삐에로가 나오던 순서 꼬임 — 어두운 막이 다 덮을 때까지 앞면을 숨김
   const dlg=cards[0]?.closest('#dialog');dlg?.classList.add('jokerDealing');
-  setTimeout(()=>dlg?.classList.remove('jokerDealing'),520);
-  reveal(document.body,cards,cards.map(c=>Math.max(0,Number(c.dataset.jokerTier)-1)),unlock,true);
+  const revealTimer=setTimeout(()=>dlg?.classList.remove('jokerDealing'),520);
+  reveal(document.body,cards,cards.map(c=>Math.max(0,Number(c.dataset.jokerTier)-1)),()=>{clearTimeout(revealTimer);dlg?.classList.remove('jokerDealing');unlock()},true);
  };
  const art=(id,form)=>{try{const r=collectionLab.list.find(r=>r.id===id);return summonedArt(r,Math.max(r.highGrade||1,form||1))||''}catch{try{return foodEvolutionArt(id,1)||''}catch{return ''}}};
  const nm=receipt=>{try{return cardUnitName(receipt.id,receipt.form)}catch{return receipt.id}};
@@ -256,6 +264,7 @@
   const queue=receipts.map((receipt,i)=>({receipt,f:grades[i]}));
   const rank=item=>ORDER.indexOf(item.f);
   const best=queue.reduce((a,b)=>rank(b)>=rank(a)?b:a);
+  if(queue.length>5){queue.sort((a,b)=>rank(b)-rank(a));queue.length=5;if(!queue.includes(best))queue[4]=best}
   queue.push(...queue.splice(queue.indexOf(best),1));
   const key=receipts[0].key;
   const pack=document.querySelector('.packSlot[data-key="'+key+'"] .booster')?.cloneNode(true)
@@ -270,7 +279,7 @@
   let timer,index=0,startX,phase='sealed';
   function close(skip=false){
    clearTimeout(timer);stage.close();stage.remove();
-   if(!skip)window.rewardShow?.({parts:[nm(best.receipt)],count:queue.length,target:'도감 +',summary:queue.length+'장 · '+nm(best.receipt),tier:Math.min(3,1+rank(best)),card:faceFor(recipeById(best.receipt.id),best.f,false,false,best.receipt.form)});
+   if(!skip)window.rewardShow?.({parts:[nm(best.receipt)],count:receipts.length,target:'도감 +',summary:receipts.length+'장 · '+nm(best.receipt),tier:Math.min(3,1+rank(best)),card:faceFor(recipeById(best.receipt.id),best.f,false,false,best.receipt.form)});
   }
   function flip(){
    clearTimeout(timer);
@@ -283,7 +292,7 @@
    stage.dataset.phase=phase='flip';stage.dataset.grade=f;
    for(const animation of stage.getAnimations())animation.currentTime=0;
    stage.classList.toggle('finalCard',index===queue.length);
-   hint.textContent=index+' / '+queue.length+'   ·   '+(index===queue.length?'결과 보기':'다음 카드');
+   hint.textContent=(receipts.length>5?'주요 카드 ':'')+index+' / '+queue.length+'   ·   '+(index===queue.length?'결과 보기':'다음 카드');
    timer=setTimeout(flip,index===queue.length?1900:1050);
    if(ORDER.indexOf(f)>=3)navigator.vibrate?.([40,35,80]);
    globalThis.combatAudio?.play('level-up');
@@ -346,8 +355,9 @@
 .dealStage .jokerBack > .jokerFire{position:absolute;inset:-28% -8% 64%;transform-origin:bottom;filter:drop-shadow(0 0 9px #ff461b);
  background:radial-gradient(ellipse 18% 68% at 28% 67%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse 21% 76% at 72% 60%,#fff6ae,#ff9826 37%,transparent 70%),radial-gradient(ellipse at 50% 55%,#ff8534,#ff421880 44%,transparent 70%)}
 #dialog.jokerDealing .options,#dialog.jokerDealing .dialogBody{visibility:hidden}
-.dealBack.jokerBack{background:repeating-linear-gradient(45deg,#ffcc6612 0 2px,transparent 2px 12px),radial-gradient(ellipse,#672339,#180f1c 80%);box-shadow:0 3px 11px #000a,inset 0 0 0 9px #24131d,inset 0 0 0 12px #b68346}
-.jokerBack::before{content:'';position:absolute;inset:30% 28%;transform:rotate(45deg) skew(12deg,12deg);background:linear-gradient(135deg,#9f5e29,#ffe6a1,#ba7435);outline:3px double #e2b570;outline-offset:7px}
+.dealBack.jokerBack{background:#170b29 url(art/dealer/moon.webp?v=21) center/100% 100% no-repeat;outline:none;border:1px solid #e9b561;border-radius:5%/3%;box-shadow:0 3px 7px #07020cc9,0 0 12px #a05afe55}
+.jokerBack .moonMask{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.jokerBack .moonSheen{position:absolute;inset:0;clip-path:inset(0);background:linear-gradient(113deg,transparent 31%,#eab9ff35 43%,#fff7d098 49%,#fff6ee44 52%,transparent 61%);pointer-events:none}
 .dealBack{position:absolute;box-sizing:border-box;border-radius:9px;border:2px solid #d6b677;outline:1px solid #e9d49f88;outline-offset:-6px;
  background:url(logo.webp) center/72% auto no-repeat,repeating-linear-gradient(45deg,#ffffff08 0 1px,transparent 1px 7px),radial-gradient(ellipse,#35436d,#110e22)}
 .dealRays{position:absolute;translate:-50% -50%;width:145vmax;aspect-ratio:1;background:repeating-conic-gradient(#ffcf6088 0deg,transparent 5deg 12deg,#ffe5a1aa 13deg,transparent 15deg 29deg);mask-image:radial-gradient(#000,transparent 68%)}

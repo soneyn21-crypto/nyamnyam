@@ -258,9 +258,9 @@
   return p||[...px(...pos(e.d)),Math.min(34,H*.082)];
  }
  function origin(i){
-  if(packed()||player.enemies.length>=(globalThis.nyamFxRectLimit||80))return [...px(...unitCenter(i)),20]; // 12-16: 물량 전투 최적화 켬이면 40부터 레이아웃 읽기 없이 칸 중심
+  if(packed()||player.enemies.length>=(globalThis.nyamFxRectLimit||80))return [...px(...unitCenter(i,player.board[i])),20]; // 12-16: 물량 전투 최적화 켬이면 40부터 레이아웃 읽기 없이 칸 중심
   const actor=grids[i]?.querySelector('.food .piece'),r=actor&&rectOf(actor);
-  if(!r?.width)return [...px(...unitCenter(i)),20];
+  if(!r?.width)return [...px(...unitCenter(i,player.board[i])),20];
   const lane=rectOf($('enemies'));
   return [(r.left+r.width/2-lane.left)*W/lane.width,(r.top+r.height/2-lane.top)*H/lane.height,Math.min(r.width,r.height)*.5];
  }
@@ -449,7 +449,7 @@
 
  }
  const reactions=new WeakMap(),sparks=new Map(),sparkLayer=document.createElement('canvas');
- const pen=sparkLayer.getContext('2d'),flare=new Image(),earth=new Image(),shock=new Image();
+ const pen=combatPen(sparkLayer),flare=new Image(),earth=new Image(),shock=new Image();
  flare._fxKey='hit-flash';flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
  sparkLayer.className='strikeSparks';
  sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;contain:strict;will-change:transform';
@@ -564,7 +564,7 @@
   clearTimeout(sparkRelease);
   const ratio=Math.min(devicePixelRatio,packed()?(globalThis.stdPower?.low?1:1.5):2);
   const sw=Math.round(W*ratio),sh=Math.round(H*ratio);
-  if(!perfOn||sparkLayer.width!==sw||sparkLayer.height!==sh){sparkLayer.width=sw;sparkLayer.height=sh}
+  if(!perfOn||pen.canvas.width!==sw||pen.canvas.height!==sh){pen.canvas.width=sw;pen.canvas.height=sh}
   sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);
   if(!sparkLayer.isConnected)$('enemies').append(sparkLayer);
   if(now!==undefined)drawSparks(now);else sparkFrame=requestAnimationFrame(drawSparks);
@@ -620,7 +620,7 @@
  const sweeps=new Map();
  function sweep(i,kind,color,angle,dir,duration){
   if(!globalThis.stdPower?.low||player.enemies.length<80||!impactPrefs.sprites||!ready())return false;
-  const [x,y]=unitCenter(i);
+  const [x,y]=unitCenter(i,player.board[i]);
   sweeps.set(i,{kind,color,angle,dir,duration,x,y,start:performance.now()});
   startSparks();
   return true;
@@ -763,7 +763,7 @@
    f.seed=(e.uid||0)%17;f.crown=!!crown;
    if(crown)f.color=globalThis.regalia?.color(no)||color;
    if(f.imprint&&Number.isInteger(source.i)&&source.i>=0&&source.i<player.board.length){
-    const [ox,oy]=unitCenter(source.i),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
+    const [ox,oy]=unitCenter(source.i,player.board[source.i]),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
     f.dx=dx/d;f.dy=dy/d;
     f.kick=Math.min(h*(slam?.78:.54),slam?24:crown?(skill?18:12):heavy?13:8)*(e.type==='boss'?.42:1);
    }
@@ -950,7 +950,7 @@
   a.onfinish=a.oncancel=entry.dispose;
  }
  function pickTarget(s,i,u){
-  const reach=rangeBox(i,unitRange(u));
+  const reach=rangeBox(i,unitRange(u),u.largeAt);
   let best=null;const boss=dish(u.id).role==='보스',elite=boss&&turnBattle(s);
   for(let j=0;j<s.enemies.length;j++){
    const e=s.enemies[j];
@@ -1104,7 +1104,7 @@
  if(!fx)return;
  const perfOn=(()=>{try{return localStorage.getItem('nyamnyam.play.perf1215')!=='off'}catch{return true}})(); // 12-16: 범위 이펙트 모듈에도 정의(없어서 스킬 범위 연출이 매번 오류로 멈췄음)
  const art=new Map(),casts=new Set();
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const canvas=document.createElement('canvas'),ctx=combatPen(canvas);
  canvas.className='skillRangeArt';canvas.setAttribute('aria-hidden','true');
  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;contain:strict;will-change:transform';
  const lookup={
@@ -1328,7 +1328,7 @@
   if(!surface())return;
   let count=0;
   for(const v of casts)if(v.area.kind==='charged'&&++count>=(lite?3:6))return;
-  const [sx,sy]=unitCenter(c.i),[x,y,h]=globalThis.enemyPaintPoint?.(c.target)||fx.point(c.target);
+  const [sx,sy]=unitCenter(c.i,player.board[c.i]),[x,y,h]=globalThis.enemyPaintPoint?.(c.target)||fx.point(c.target);
   const {element}=skillRange.describe(dish(c.u.id),c.u.grade);
   const size=Math.min(H*.36,Math.max(h*2.36,H*.21)*(c.u.grade>=6?1.42:c.u.grade>=3?1.2:1));
   accentAt.set(c.u,now);
@@ -1695,7 +1695,7 @@
   if(owner!==player){clear();owner=player}
   const host=$('enemies');
   if(perfOn&&sized!==host&&typeof ResizeObserver==='function'){sized=host;dirty=true;new ResizeObserver(()=>{dirty=true}).observe(host)}
-  if(perfOn&&!dirty&&W&&H&&canvas.width){if(canvas.parentNode!==host)host.append(canvas);return true}
+  if(perfOn&&!dirty&&W&&H&&ctx.canvas.width){if(canvas.parentNode!==host)host.append(canvas);return true}
   // Share the lane observer with the enemy renderer. A layout read here can
   // synchronously flush the entire grid on the first cast after a resize.
   const w=perfOn&&typeof laneWidth==='number'&&laneWidth?Math.round(laneWidth):host.clientWidth;
@@ -1703,7 +1703,7 @@
   if(!canvas.isConnected||dirty||W!==w||H!==h){
    W=w;H=h;if(!W||!H)return;
    const ratio=Math.min(globalThis.stdPower?.low?1.25:2,devicePixelRatio||1);
-   canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
+   ctx.canvas.width=Math.round(W*ratio);ctx.canvas.height=Math.round(H*ratio);
    ctx.setTransform(ratio,0,0,ratio,0,0);host.append(canvas);
   }
   dirty=false;

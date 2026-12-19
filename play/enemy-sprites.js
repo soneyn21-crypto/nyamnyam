@@ -239,7 +239,7 @@ function crowdBend(progress){
 let crowdLayer=document.createElement('canvas');
 const crowdArt=new Map(),crowdPool=[];
 crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;contain:strict;will-change:transform';
-const crowdContext=crowdLayer.getContext('2d',{desynchronized:true});
+const crowdContext=combatPen(crowdLayer,true);
 const cpuLane=crowdLayer;
 let gpuLane=null, pendingLane=null;
 function useCpuLane(){
@@ -305,23 +305,54 @@ function crowdTile(img,side){
 }
 let crowdSize=0,artOwner,artScale,artVersion=0;
 function releaseCrowdArt(){
+ warmOwner=null;warmEpoch++;
  crowdArt.clear();artVersion++;
  // In-flight slots keep the current image until the next batch.
 }
 addEventListener('nyampower',releaseCrowdArt);
 addEventListener('pagehide',()=>{if(!crowdSize)releaseCrowdArt()});
 const markedCrowd=[];const crowdWalk=new Map();
+// In preparation, decode this stage's three standard walkers in small batches.
+let warmOwner, warmScale, warmEpoch=0;
+function prepareWalkers(scale){
+ if(!scale||!player||!window.mobVariant||!globalThis.stdTurn?.on()||stdTurn.phase!=='prep')return;
+ const key=[player.stageNo,player.levelNo,scale,artVersion].join('/');
+ if(warmOwner===player&&warmScale===key)return;
+ warmOwner=player;warmScale=key;
+ const epoch=++warmEpoch,queue=[];
+ for(let uid=0;uid<3;uid++){
+  const path=mobVariant({uid,type:'normal'});if(!path)continue;
+  const url=globalThis.stdPower?.asset(path)??path;
+  let img=crowdArt.get(url);
+  if(!img){img=new Image();img.decoding='async';if(path!==url)img.onerror=()=>{img.onerror=null;img.src=path};img.src=url;crowdArt.set(url,img)}
+  queue.push(img);
+  const wn=window.mobWalkName?.(path);if(!wn)continue;
+  if(!crowdWalk.has(wn))crowdWalk.set(wn,[0,1,2,3].map(k=>{const im=new Image();im.decoding='async';im.src='art/mob/walk/'+wn+'-'+k+'.webp';return im}));
+  queue.push(...crowdWalk.get(wn));
+ }
+ const run=async()=>{
+  if(epoch!==warmEpoch||artOwner!==player||!queue.length||stdTurn.phase!=='prep')return;
+  const images=queue.splice(0,3);
+  await Promise.all(images.map(im=>im.decode().catch(()=>{})));
+  if(epoch!==warmEpoch||artOwner!==player||stdTurn.phase!=='prep')return;
+  const side=Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*.082);
+  if(side>0)for(const im of images)if(im.naturalWidth)crowdTile(im,side);
+  if(queue.length)setTimeout(run,12);
+ };
+ setTimeout(run,0);
+}
 function batchEnemies(list){
  markedCrowd.length=0;
  const scale=globalThis.stdPower?.low?(devicePixelRatio<=1.5?48:96):0;
  if(artOwner!==player||scale!==artScale){
   releaseCrowdArt();artOwner=player;artScale=scale;
  }
+ if(!list.length&&scale)prepareWalkers(scale);
  const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(crowdSize?16:24):(crowdSize?32:48));
  if(!dense){
   for(let i=0;i<crowdSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
   if(crowdSize){
-   crowdContext.clearRect(0,0,cpuLane.width,cpuLane.height);
+   crowdContext.clearRect(0,0,crowdContext.canvas.width,crowdContext.canvas.height);
    for(const n of crowdNumbers)n.until=0;
   }
   crowdSize=0;if(!crowdLayer.hidden)crowdLayer.hidden=true;
@@ -416,7 +447,8 @@ function paintCrowd(fraction,now){
 }
 function drawLane(fraction,now,gpu){
  const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
- if(crowdLayer.width!==w||crowdLayer.height!==h){crowdLayer.width=w;crowdLayer.height=h}
+ const target=gpu?crowdLayer:c.canvas;
+ if(target.width!==w||target.height!==h){target.width=w;target.height=h}
  if(gpu)gpu.begin(w,h);else c.clearRect(0,0,w,h);
  const still=stillEnemies?.matches;
  const compact=globalThis.stdPower?.low&&crowdSize>=80;
@@ -474,6 +506,7 @@ function drawLane(fraction,now,gpu){
    if(gpu)gpu.sprite(frame,x-sx/2,y-sy/2,sx,sy,entry);
    else c.drawImage(frame,x-sx/2,y-sy/2,sx,sy);
   }else if(gpu)gpu.sprite(frame,px-(side>>1),py-(side>>1)-lift,side,side,entry);
+  else if(compact)c.drawImage(frame,Math.round(px)-(side>>1),Math.round(py)-(side>>1)-lift);
   else c.drawImage(frame,px-(side>>1),py-(side>>1)-lift);
   if(!gpu&&entry<1)c.globalAlpha=1;
   n.flash=false;
@@ -487,7 +520,7 @@ function drawLane(fraction,now,gpu){
    if(n.until>player.time&&n.enemy.elite!=='mist'){
     const width=back?16:Math.ceil(16*n.hp);
     if(gpu)gpu.bar(n.left,n.top,width,2,back?0x421729:0xff9069);
-    else c.fillRect(n.left,n.top,width,2);
+    else c.fillRect(Math.round(n.left),Math.round(n.top),width,2);
    }
   }
  }

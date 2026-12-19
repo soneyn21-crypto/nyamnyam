@@ -15,14 +15,14 @@
   if(original)return '<span class="piece dishArt cookedActor evoActor" data-unit53="'+id+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url('+original.pt+') center '+(s-1)*50+'%/100% 300% no-repeat"></span>'
   if(!k)return ''
   const size=large&&meta?.static?.[s-1]||160
-  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+k+'-'+s+'-'+size+'.webp'+(['091','092','100'].includes(k)&&s===3?'?tri1':'')+') center/contain no-repeat"></span>'
+  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+k+'-'+s+'-'+size+'.webp'+(Number(k)>=91&&s===3?'?v=21':'')+') center/contain no-repeat"></span>'
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const cache=new Map()
  function warm(sprite){
   const k=sprite.dataset.y53,s=sprite.dataset.stage,info=catalog[k]?.motion[s]
   if(!info)return
-  const src=k==='100'&&s==='3'&&sprite.closest('.scOcean')&&!globalThis.stdPower?.low?'art/v53/100-roar.webp':'art/v53/'+k+'-m'+s+'.webp'+(['091','092','100'].includes(k)&&s==='3'?'?tri1':'')
+  const src=k==='100'&&s==='3'&&sprite.closest('.scOcean')&&!globalThis.stdPower?.low?'art/v53/100-roar.webp':'art/v53/'+k+'-m'+s+'.webp'+(Number(k)>=91&&s==='3'?'?v=21':'')
   if(!cache.has(src)){
    // Keep the portrait while loading. Retry a transient CDN miss twice per
    // sheet, sharing the same image and retry URL with every active actor.
@@ -69,7 +69,7 @@
    for(const el of document.querySelectorAll('#grid .food [data-unit53]')){
     if(!['1','2'].includes(el.dataset.stage)||(!el.dataset.yori&&!el.dataset.y53))continue
     const id=el.dataset.unit53.slice(1),s=el.dataset.stage
-    const url=el.dataset.yori?window.YORIMON_ART?.[id]?.stages[s-1]?.src:'art/v53/'+id+'-m'+s+'.webp'
+    const url=el.dataset.yori?window.YORIMON_ART?.[id]?.stages[s-1]?.src:'art/v53/'+id+'-m'+s+'.webp'+(+id>=91&&+s===3?'?v=21':'')
     if(url){
      stripSource(el)
      wanted.add(url)
@@ -116,7 +116,7 @@
   if(!key)return
   const m=warm(sprite)
   if(!m)return
-  const idle=source('art/v53/'+key+'-'+stage+'-160.webp')
+  const idle=source('art/v53/'+key+'-'+stage+'-160.webp'+(+key>=91&&+stage===3?'?v=21':''))
   if(!idle||!m.img.complete||!m.img.naturalWidth)return
   return {sheet:m.img,idle,count:m.info[0],hit:m.info[1]}
  }
@@ -173,7 +173,7 @@
    if(!life||!src)return
    const canvas=document.createElement('canvas')
    canvas.width=canvas.height=160
-   const ctx=canvas.getContext('2d')
+   const ctx=combatPen(canvas)
    if(!ctx)return
    canvas.style.cssText='position:absolute;left:-30%;top:-30%;width:160%;height:160%;max-width:none;pointer-events:none'
    const period=parseFloat(life.style.getPropertyValue('--breath'))*1000||2100

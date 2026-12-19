@@ -188,7 +188,8 @@
  function coverCells(shape,ux,uy,grow=1){return PATH.filter(([x,y])=>inRange(shape,ux,uy,x,y,grow))}
 
  // ── 뽑기 ───────────────────────────────────────────────
- const G=D.gacha;
+ const bundles=root.nyamBundles||Object.freeze({1:0,30:3,100:15});
+ const G=D.gacha;G.cost=Object.fromEntries(Object.keys(bundles).map(n=>[n,+n]));
  const gachaLevel=()=>Math.min(G.levelMax,Math.floor(S.gacha.pulls/G.levelEvery));
  function rate7(since=S.gacha.since7,level=gachaLevel()){if(since+1>=G.pity7)return 100;let b=G.star[7]+level*G.levelStar7;if(since+1>G.soft7)b+=(since+1-G.soft7)/(G.pity7-G.soft7)*30;return b}
  function rates(){
@@ -220,13 +221,12 @@
   const out={id:u.id,star:u.star,rar};addCard(u.id,rar,out);
   return out;
  }
- function canPull(n){return S.tickets>=(G.cost[String(n)]||n)}
+ function canPull(n){return Number.isInteger(n)&&Object.hasOwn(bundles,n)&&S.tickets>=n}
  function pull(n){
-  n=[1,10,100].includes(n)?n:1;
-  const cost=G.cost[String(n)]||n;if(S.tickets<cost)return null;
-  S.tickets-=cost;const res=[];for(let i=0;i<n;i++)res.push(rollOne());
+  if(!canPull(n))return null;
+  S.tickets-=n;const res=[];for(let i=0;i<n+bundles[n];i++)res.push(rollOne());
   S.gacha.log=(S.gacha.log.concat(res.filter(r=>r.star>=6||r.rar==='UR'||r.rar==='SSR').map(r=>({...r,at:now()})))).slice(-50);
-  track('pull',n);save();return res;
+  track('pull',res.length);save();return res;
  }
  // 천장 직전 알림 기준
  const pityNear=()=>({six:G.pity6-S.gacha.since6<=5,seven:G.pity7-S.gacha.since7<=20});
@@ -437,7 +437,7 @@
   units:D.units,pool,livePool,artOk,owned,copies,unitBonus,codex,heroes,heroFactor,
   slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,useDeck,recommend,gimmicks,counterPlan,strategyTip,COUNTER,
   coverage,coverCells,PATH,inRange,
-  rates,gachaLevel,canPull,pull,pityNear,openIntroPack,
+  rates,gachaLevel,bundles,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,
   unlocked,lockText,FEAT_KO,UNLOCK,
   missions,claimMission,track,passLevel,passRows,claimPass,PASS_LV,PASS_XP,fakeBuy,

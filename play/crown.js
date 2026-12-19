@@ -6,7 +6,7 @@ globalThis.regalia=(()=>{
  const units={
   ...imperial.units,
   93:['심해의 연회왕','바다 연회 플래터','sea100','#30efeb',3,'촉수 쇄도'],
-  94:['장미 성채의 군주','웨딩 케이크','realm1','#ff82bc',4,'왕관 결계'],
+  94:['흑장미 폭룡','웨딩 케이크','realm1','#ff3762',4,'홍옥의 포효'],
   95:['황금깃 봉황','로스트 치킨 연회','realm1','#ffc730',5,'황금 깃비'],
   96:['구절룡','구절판','realm1','#79ed3c',6,'아홉 숨결'],
   97:['콰트로 전차왕','콰트로 대왕 피자','realm1','#ffa116',7,'사색 톱날'],
@@ -18,29 +18,29 @@ globalThis.regalia=(()=>{
  const cue={91:0,92:1,100:2},icon=n=>units[n]?.[4]??cue[n]
  const cache={}
  function tex(name){
-  if(!cache[name]){let a=new Image();a.src='art/v53/'+name+'.webp';cache[name]=a}
+  if(!cache[name]){let a=new Image();a.src='art/v53/'+name+'.webp?v=21';cache[name]=a}
   return cache[name]
  }
  const sheet=n=>'0'+n+'-m3',plate=n=>'0'+n+'-3-'+(n<91?imperial.sizes[n-71]:n===99?462:512)
  function warm(n){
   const files=['sigil']
   if(n===92)files.push('wing')
-  if(n===92||n===98)files.push('nova')
+  if(n===92)files.push('nova')
   if(units[n]){files.push(sheet(n),plate(n));imperial.warm(n)}
   return files.map(tex)
  }
  // Mouth and weapon tracks measured on drawing 0, anticipation, hit and recovery.
  const sockets={
-  93:[[247,131],[177,219],[157,218],[271,172],[221,198]],
-  94:[[174,105],[250,85],[227,119],[226,63],[239,78]],
-  95:[[202,96],[81,93],[111,130],[238,146],[140,110]],
-  96:[[190,115],[190,115],[171,139],[247,127],[202,120]],
-  97:[[148,133],[239,136],[222,93],[239,141],[220,130]],
-  98:[[177,108],[177,108],[159,79],[186,115],[167,110]],
-  99:[[261,132],[185,216],[139,114],[272,117],[220,163]]
+  93:[[204,132],[247,193],[235,207],[267,179],[252,190]],
+  94:[[261,76],[261,76],[249,59],[273,86],[266,80]],
+  95:[[199,87],[271,42],[260,36],[276,73],[266,58]],
+  96:[[213,86],[213,86],[199,77],[220,93],[216,90]],
+  97:[[243,124],[260,198],[247,188],[270,209],[259,201]],
+  98:[[244,120],[244,120],[235,100],[254,131],[249,124]],
+  99:[[220,115],[268,166],[248,142],[277,190],[274,171]]
  }
  // rest frequency, rise, anticipation, recoil, travel, secondary lag
- const beats={93:[2.15,4,6,9,7,.26],94:[1.82,2,5,4,3,.12],
+ const beats={93:[2.15,4,6,9,7,.26],94:[2.46,4,8,10,7,.19],
   95:[3.94,11,10,21,13,.17],96:[2.33,3,9,8,8,.4],
   97:[2.72,1.3,3,5,9,.08],98:[2.01,3,7,7,6,.23],99:[3.15,3,14,15,18,.15]}
  // Anticipation, silhouette change, impact hold and recovery vary per attack.
@@ -51,7 +51,7 @@ globalThis.regalia=(()=>{
  function actor(c,n,f){
   if(n<91)return imperial.leader(c,n,f,tex(plate(n)),tex(sheet(n)))
   const {t,draw,hit,load,shout,trail}=f,s=sin(2.7*t),air=n===95
-  const hd=f.intro&&cache['stage'+n]?.naturalWidth,z=hd?cache['stage'+n]:tex(sheet(n)),im=tex(plate(n)),a=f.action
+  const hd=f.intro&&(f.stage||cache['stage'+n])?.naturalWidth,z=hd?(f.stage||cache['stage'+n]):tex(sheet(n)),im=tex(plate(n)),a=f.action
   const marks=timings[n]
   const index=a<0?0:marks.reduce((k,v)=>k+(a>=v),0)%8
   const key=z.naturalWidth?index:0
@@ -64,7 +64,14 @@ globalThis.regalia=(()=>{
   c.save();c.translate(500,500);c.scale(-size*10/3,size*10/3);c.translate(-150+dx,-150+dy+lift)
   const [jaw,rest,back,front,after]=sockets[n]
   let p=key===4?front:key===5?after:key&&key<4?back:rest
-  if(key||!im.naturalWidth){
+  if(f.theatre){
+   // Keep a single resolution throughout a close-up. Never promote a board
+   // strip to full screen on a cache miss or on a slower connection.
+   if(hd&&z.naturalWidth===2880){
+    const cell=key?12+key:Math.floor((t*tempo/tau%1)*12)
+    c.drawImage(z,cell%5*576,Math.floor(cell/5)*576,576,576,0,0,300,300)
+   }else if(im.naturalWidth)c.drawImage(im,0,0,300,300)
+  }else if(key||!im.naturalWidth){
    if(hd)c.drawImage(z,key%4*384,(key>>2)*384,384,384,0,0,300,300)
    else if(z.naturalWidth)c.drawImage(z,key*192,0,192,192,0,0,300,300)
   }else{
@@ -75,12 +82,12 @@ globalThis.regalia=(()=>{
   if(n===96)return imperial.nine(c,f,pin,key)
   if(f.lit&&n===98){
    c.save();c.translate(500+500*size-dx*size*10/3,500-500*size+(dy+lift)*size*10/3);c.scale(-size,size)
-   imperial.furnace(c,f,{x:628,y:354});c.restore()
+   imperial.furnace(c,f,{x:p[0]*10/3,y:p[1]*10/3});c.restore()
   }
   if(f.lit&&n===97){
    const rim=pin([112,219]);imperial.shine(c,rim.x,rim.y,104,'#ffab1b',.12+.77*draw)
   }
-  return {mouth:pin(jaw),tip:pin(p),upper:pin(key?[241,88]:[192,68]),lower:pin(key?[237,164]:[255,198])}
+  return {mouth:pin(n===94||n===98?p:jaw),tip:pin(p),upper:pin(key?[241,88]:[192,68]),lower:pin(key?[237,164]:[255,198])}
  }
  function stamp(c,id,x,y,w,h=w,angle=0,alpha=1,name='sigil',reverse=false){
   const tile=globalThis.stdPower?.low&&globalThis.stdBattleFx?.compactArt?.get('crown-'+name)
@@ -158,7 +165,8 @@ globalThis.regalia=(()=>{
   if(n===91||n===99||n===97)fracture(c,t,col,lite,n)
   if(n===99)stamp(c,9,0,0,1.37,1.02,-.22,1-t)
   if(n===94||n===95)shard(c,-.78,0,1.58,0,.084*(1-t),'#fff4a3')
-  if(n===92||n===98)nova(c,0,0,1.34,.48+t*.52)
+  if(n===98)imperial.detonate(c,t,lite)
+  if(n===92)nova(c,0,0,1.34,.48+t*.52)
   burst(c,t,col,lite);c.restore()
  }
  // Primary damage has already landed. Retain only the moving wake and
@@ -207,14 +215,14 @@ globalThis.regalia=(()=>{
   }else if(n<91||n===96||n===98){
    const u=(t-.72)/1.08
    if(u>0&&u<1){c.save();if(n===98)c.translate(0,.38);c.scale(.64,.61);c.globalAlpha=.66;imperial.badge(c,n,u,lite);c.restore()}
-  }else if(units[n]){
+  }else if(units[n]&&n!==94){
    const k=smooth((t-.29)/.76)*(1-smooth((t-1.7)/.8))
    for(const side of [-1,1]){
     const drift=n===95?sin(t*4)*.16:0
     stamp(c,icon(n),side*(.18+.32*k),.31-.48*k+drift,.72*k,.86*k,side*.19,.79*k,'sigil',side<0)
    }
   }
-  if(t>=2.04&&t<=2.94){
+  if(n!==94&&n!==96&&n!==98&&t>=2.04&&t<=2.94){
    c.translate(0,.36);c.scale(.52,.46);fracture(c,(t-2.04)/.9,color(n),lite,n)
   }
   c.restore()
