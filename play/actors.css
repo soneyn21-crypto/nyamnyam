@@ -127,15 +127,15 @@ svg.rangeToken{
  #grid .idleLife.takingAction .idleBody,#grid .idleLife.takingAction .idleWeight,
  #grid .idleLife.takingAction .idleAim,#grid.unitDragging .idleBody,
  #grid .idleBody.pauseBreath{animation:none!important;transform:none!important}
- #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging){
+ :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging){
   background-size:0 0!important;
  }
- #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.idlePart{
+ :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.idlePart{
   position:absolute;display:block;inset:0;background-image:inherit;background-repeat:no-repeat;
-  background-position:inherit;background-size:var(--idleSize);pointer-events:none;
+  background-position:inherit;background-size:var(--boardStripSize,var(--idleSize));pointer-events:none;
   clip-path:inset(47% 0 0);
  }
- #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.idlePart:first-child{
+ :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.idlePart:first-child{
   clip-path:inset(0 0 52%);transform-origin:50% 48%;
   animation:idleNeck var(--breath) ease-in-out calc(var(--phase) + .15s) infinite
  }
@@ -169,7 +169,7 @@ svg.rangeToken{
  }
 }
 @media(prefers-reduced-motion:no-preference){
- #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.coreLight{
+ :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.coreLight{
   display:block;position:absolute;pointer-events:none;left:var(--px);top:var(--py);
   width:24%;aspect-ratio:1;translate:-50% -50%;
   background:radial-gradient(closest-side,#fffbd7 0%,var(--flame) 26%,transparent 100%);

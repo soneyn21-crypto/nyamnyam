@@ -929,7 +929,7 @@
   const role=dish(c.u.id).role;
   const skill=c.recipe||(c.extra.length?(c.chain?'chain':'area'):role==='감속'||has(c.u,'감속')?'zone':has(c.u,'화상')?'burn':role==='방깎'||has(c.u,'방깎')||has(c.u,'약화')?'mark':has(c.u,'강타')&&c.target.type==='boss'?'boss':'');
   if(skill)skillFx({...c,skill});
-  else impact(c.i,c.u,c.target,'',0,c.again);
+  else if(!window.stdBattleFx.chargedHit(c))impact(c.i,c.u,c.target,'',0,c.again);
  }
  const basePose=queuePose;
  queuePose=function(s,i,u,target){
@@ -939,7 +939,7 @@
     retire(flights.get(i),true);
     const flight=streaks.get(i);
     if(flight&&flight.u===u){flight.landed=true;flight.target=target}
-    if(packed()&&live+streaks.size>=6){cur=null;return r}
+    // A full projectile pool must not discard the recipe or its secondary hits.
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){
      last.set(u,performance.now());shoot(i,u,target,75,true);
     }
@@ -1170,8 +1170,76 @@
   ctx.drawImage(image,k%cols*sw,Math.floor(k/cols)*sh,sw,sh,-sw*scale/2,-sh*scale/2,sw*scale,sh*scale);
   ctx.restore();
  }
- const gatherMs=112,flightMs=128,contactMs=gatherMs+flightMs,burstMs=224,fadeMs=128;
- function sequence(element,from,to,size,target){
+ // A short elemental follow-through for real hits between range casts.
+ // Only visual time is budgeted. Never mutate cooldowns, targets or damage.
+ const pigments={
+  fire:['#801922','#ff4721','#ffda42'],earth:['#54251e','#fa7424','#ffce59'],
+  magic:['#481568','#b636ff','#ffaaff'],holy:['#854116','#ffbd27','#ffffac'],
+  ice:['#162b84','#1b96ff','#a4ffff'],water:['#123885','#00baff','#6dfff5'],
+  nature:['#15482d','#47d836','#dfff54'],lightning:['#392285','#587cff','#68ffff']
+ };
+ const accentAt=new WeakMap();
+ fx.chargedHit=c=>{
+  if(!impactPrefs.sprites||!(c.u.rangeEnergy>0))return;
+  const now=performance.now(),lite=globalThis.stdPower?.low||player.enemies.length>=80;
+  if(now-(accentAt.get(c.u)??-Infinity)<(lite?680:520))return;
+  if(!surface())return;
+  let count=0;
+  for(const v of casts)if(v.area.kind==='charged'&&++count>=(lite?3:6))return;
+  const [sx,sy]=unitCenter(c.i),[x,y,h]=globalThis.enemyPaintPoint?.(c.target)||fx.point(c.target);
+  const {element}=skillRange.describe(dish(c.u.id),c.u.grade);
+  const size=Math.min(H*.36,Math.max(h*2.36,H*.21)*(c.u.grade>=6?1.42:c.u.grade>=3?1.2:1));
+  accentAt.set(c.u,now);
+  enqueue({kind:'charged',element,from:[sx*W/100,sy*H/100],to:[x,y],size,lite},[],360);
+  return true;
+ };
+ // Pull a tapered streak back from the actual contact. The dark outside
+ // edge keeps hot colours legible on daylight stages as well as night ones.
+ function wake(a,x,y,t){
+  if(t>=1)return;
+  const [dark,hot,light]=pigments[a.element]||pigments.magic;
+  const dx=a.from[0]-x,dy=a.from[1]-y,d=Math.hypot(dx,dy);
+  if(d<3)return;
+  const length=d*(1-t*t),w=Math.min(d*.14,a.size*.085)*(1-t);
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));
+  const bend=w*(a.element==='earth'||a.element==='ice'?0:1.42);
+  function ribbon(k,color,opacity){
+   ctx.fillStyle=color;ctx.globalAlpha=opacity*(1-t*t);
+   ctx.beginPath();ctx.moveTo(-w*k,0);
+   ctx.quadraticCurveTo(.28*length,bend-w*k,length,0);
+   ctx.quadraticCurveTo(.32*length,bend+w*k,-w*k,0);ctx.fill();
+  }
+  ribbon(1.8,dark,.8);ribbon(1.34,hot,1);ribbon(.68,light,1);ribbon(.23,'#fff',1);
+  ctx.restore();
+ }
+ function shatter(a,x,y,t){
+  const [dark,hot,light]=pigments[a.element]||pigments.earth;
+  const r=a.size,p=out(t*1.6),fade=clamp((1-t)*1.65);
+  const count=a.lite?5:9;
+  ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+  for(let j=0;j<count;j++){
+   const side=j%2?1:-1,spread=(.08+.49*j/count)*side;
+   const height=.29+.24*((j*7)%5)/4;
+   const u=spread*p,v=(y<H*.23?1:-1)*(height*p-.57*t*t);
+   const b=(.019+.019*(j%3))*fade;
+   ctx.globalAlpha=fade;ctx.fillStyle=j%3?hot:dark;ctx.beginPath();
+   ctx.moveTo(u-b,v);ctx.lineTo(u+side*b*.8,v-b*1.94);
+   ctx.lineTo(u+b,v);ctx.lineTo(u-side*b*.8,v+b*.86);ctx.fill();
+   ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(u-b,v);ctx.lineTo(u+side*b*.8,v-b*1.94);
+   ctx.lineTo(u,v);ctx.fill();
+  }
+  ctx.restore();
+ }
+ function charged(a,t){
+  const [x,y]=a.to;
+  wake(a,x,y,t*1.86);
+  const phases=sheets.get(a.element);
+  if(phases?.impact)cell(phases.impact,.12+.86*t,x,y,a.size,clamp((1-t)*2));
+  else stamp((lookup[a.element]||lookup.magic)[0],x,y,a.size,a.size,1-t,0,t);
+  shatter(a,x,y,t);
+ }
+ const gatherMs=112,flightMs=128,contactMs=gatherMs+flightMs,burstMs=310,fadeMs=205;
+ function sequence(element,from,to,size,target,grade=0){
   const phases=sheets.get(element);
   if(!phases||!surface())return;
   const low=document.documentElement.classList.contains('lowPower');
@@ -1180,13 +1248,18 @@
    const h=globalThis.enemyPaintPoint?.(target)?.[2];
    if(h>0)size=Math.max(h*1.85,Math.min(size,h*(lite?2.15:2.85)));
   }
-  const area={kind:'sequence',element,phases,from,to,size,target,lite};
+  const primary=grade>0;
+  if(primary)size=Math.min(H*.66,Math.max(size,H*.34)*(grade>=6?1.5:grade>=3?1.28:1.1));
+  const area={kind:'sequence',element,phases,from,to,size,target,lite,primary};
   enqueue(area,[],contactMs+burstMs+fadeMs);
   return {delay:contactMs,impact:!!phases.impact};
  }
  fx.skillSequence=c=>{
   const element=c.skill==='chain'?'lightning':c.skill==='burn'?'fire':fx.element(c.u);
   if(!sheets.has(element))return;
+  // A simultaneous range skill already owns this unit's launch.
+  if(performance.now()-(accentAt.get(c.u)??-Infinity)<50)return;
+  accentAt.set(c.u,performance.now());
   const target=fx.point(c.target);
   return sequence(element,fx.origin(c.i),target,target[2]*2.65,c.target);
  };
@@ -1200,12 +1273,12 @@
   const {phases,element,from:[sx,sy],to:[x,y],size}=area;
   const [,bolt,,fragment]=lookup[element]||lookup.magic;
   if(elapsed<gatherMs){
-   if(area.lite)return;
    const t=elapsed/gatherMs;
-   if(phases.cast)cell(phases.cast,t,sx,sy,size*.88,1);
+   if(phases.cast)cell(phases.cast,t,sx,sy,size*(area.primary?.67:.86),1);
    else stamp('hit-flash',sx,sy,size*(1-.8*t),size*(1-.8*t),Math.sin(Math.PI*t),t*2,0,true);
   }else if(elapsed<contactMs){
    const dx=x-sx,dy=y-sy,angle=Math.atan2(dy,dx);
+   if(area.primary)wake(area,sx+dx*(elapsed-gatherMs)/flightMs,sy+dy*(elapsed-gatherMs)/flightMs,0);
    for(let j=area.lite?0:dense?1:4;j>=0;j--){
     const age=elapsed-gatherMs-j*10;
     if(age<0)continue;
@@ -1216,12 +1289,14 @@
    }
   }else if(elapsed<contactMs+burstMs){
    // Missing impacts are handled by the native contact strip or area renderer.
-   if(phases.impact)cell(phases.impact,(elapsed-contactMs)/burstMs,x,y,size,1);
+   const hit=(elapsed-contactMs)/burstMs;
+   if(area.primary)wake(area,x,y,hit*1.85);
+   if(phases.impact)cell(phases.impact,hit,x,y,size,1);
+   if(area.primary)shatter(area,x,y,hit);
   }else{
    const t=(elapsed-contactMs-burstMs)/fadeMs,alpha=(1-t)**2;
-   if(area.lite)return;
    if(phases.residue)cell(phases.residue,t,x,Math.min(H-size*.06,y+size*.14),size,alpha);
-   else for(let i=0;i<(dense?2:5);i++){
+   else if(!area.lite)for(let i=0;i<(dense?2:5);i++){
     const a=i*2.4,r=size*(.24+.29*t),d=size*(.2-.12*t);
     stamp(fragment,x+Math.cos(a)*r,y+Math.sin(a)*r+size*.14*t*t,d,d,alpha*.75,a+t,t);
    }
@@ -1304,7 +1379,11 @@
   for(const [x,y] of points)stamp('hit-flash',x*W/100,y*H/100,42*(1-t),42*(1-t),alpha*.83,t*3,0,true);
  }
  function draw(c,t){
-  if(c.area.sovereign)return sovereign.cast(ctx,c.area,t,W,H,c.dense||globalThis.stdPower?.low)
+  if(c.area.kind==='charged')return charged(c.area,t);
+  if(c.area.sovereign){
+   wake(c.area,c.area.cx*W/100,c.area.cy*H/100,t*2.35);
+   return sovereign.cast(ctx,c.area,t,W,H,c.dense||globalThis.stdPower?.low);
+  }
   if(c.area.kind==='sequence'){drawSequence(c);return}
   if(c.area.kind==='chain'||c.area.kind==='pierce'){arcs(c,t);return}
   const {area:a,dense}=c,[core,beam,slash,shard]=lookup[a.effect]||lookup[a.element]||lookup.magic;
@@ -1401,23 +1480,24 @@
   const cue={strike:'burst',ring:'area',blast:'area',line:'pierce',cross:'chain',fan:'pierce',
    zone:area.element==='fire'?'burn':'zone'};
   globalThis.combatAudio?.play(world?'legend':'hit',u.grade,{element:area.element},cue[area.kind]);
-  if(!impactPrefs.sprites||matchMedia('(prefers-reduced-motion: reduce)').matches||!enhancedFeedback())return;
+  if(!impactPrefs.sprites||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!surface())return;
   const dense=player.enemies.length>=80;
+  accentAt.set(u,performance.now());
   const no=Number(globalThis.art53?.resolve(u.id)?.slice(1))
   if(u.grade>=6&&globalThis.sovereign?.has(no)){
    globalThis.crownRig?.pulse(i,area)
    globalThis.regalia?.accent(no)
-   enqueue({...area,sovereign:no,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(340,760/speed))
+   enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(520,760/speed))
    return
   }
-  if(world)cutin(u);
+  if(world&&enhancedFeedback())cutin(u);
   const points=world?victims.slice(0,dense?16:80).map(e=>pos(e.d)):[];
   const seq=sequence(area.element,[area.x*W/100,area.y*H/100],[area.cx*W/100,area.cy*H/100],
    2.2*Math.min(area.w*W/100,area.h*H/100),
-   area.kind==='strike'?victims.find(e=>e.uid===area.uid):null);
+   area.kind==='strike'?victims.find(e=>e.uid===area.uid):null,u.grade);
   if(seq?.impact&&area.kind==='strike')return;
-  enqueue(seq?.impact?{...area,customImpact:true}:area,points,world?400:390,seq?.delay);
+  enqueue(seq?.impact?{...area,customImpact:true}:area,points,world?500:470,seq?.delay);
  }
  // 12-15 저사양: 크기는 ResizeObserver 로만 다시 읽는다(이펙트마다 clientWidth 를 읽으면 강제 레이아웃). 끄기: localStorage nyamnyam.play.perf1215=off
  let sized=null,dirty=true;

@@ -23,7 +23,8 @@
  const css=document.createElement('style');
  css.textContent=`
 .yoriActor{background-position:0% var(--yrow,0%)}
-#grid .yoriActor{background-image:var(--ys)!important;background-size:var(--yn) 100%!important;background-position:0% 0%;image-rendering:auto}
+/* The board and both breathing layers sample one frame of the same horizontal sheet. */
+#grid .yoriActor{--boardStripSize:var(--yn) 100%;background-image:var(--ys)!important;background-size:var(--boardStripSize)!important;background-position:0% 0%;image-rendering:auto}
 #grid .yoriActor[data-yidle="2"]{animation:yoriIdle2 .9s steps(1,end) infinite var(--yd,0s)}
 #grid .yoriActor[data-yidle="1"]{animation:yoriBreath 1.6s ease-in-out infinite var(--yd,0s)}
 @keyframes yoriIdle2{0%{background-position:0% 0%}50%{background-position:var(--y1) 0%}}
