@@ -131,6 +131,7 @@ globalThis.regalia=(()=>{
   }
   c.restore()
   const pin=([x,y])=>({x:500-(x-150+dx)*size*10/3,y:500+(y-150+dy+lift)*size*10/3})
+  if(f.silkTime!==undefined)f.mantle=pin([150,150])
   return {mouth:pin(jaw),tip:pin(p),upper:pin(key?[241,88]:[192,68]),lower:pin(key?[237,164]:[255,198])}
  }
  function stamp(c,id,x,y,w,h=w,angle=0,alpha=1,name='sigil',reverse=false){
