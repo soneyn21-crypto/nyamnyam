@@ -22,6 +22,7 @@
   const key = 'fdp.unitAura';
   let enabled = true;
   try { enabled = localStorage.getItem(key) !== 'off'; } catch {}
+  globalThis.unitMistEnabled=enabled;
   let lite = !window.stdPower && (navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2);
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   // A soft bounce of reflected ground light, no orbiting props or runes.
@@ -123,6 +124,7 @@
       player.board.forEach((unit,i)=>{
         if (!unit || unit.grade<5) return;
         const cell = grid.children[i];
+        if(unit.grade>=6&&cell?.querySelector(".jointCanvas"))return;
         const fx=globalThis.unitFx?.profile(unit.id,unit.grade);
         const kind = fx?.kind==='breath'?'shade':({fire:'fire',earth:'spark',nature:'seal',water:'wave',ice:'wave',magic:'stars',holy:'stars'})[fx?.element]||byDish[unit.id]||'seal';
         units.push({cell,anchor:unit.largeAt==null?null:grid.children[unit.largeAt],kind,grade:unit.grade,phase:i*.723});
@@ -148,7 +150,7 @@
     button.setAttribute('role','switch');
     button.innerHTML = '오라 효과<span class="prefsState"></span>';
     button.onclick = ()=>{
-      enabled = !enabled;
+      enabled = !enabled;globalThis.unitMistEnabled=enabled;
       try { localStorage.setItem(key,enabled?'on':'off'); } catch {}
       refresh();
       scan();

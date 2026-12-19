@@ -92,12 +92,12 @@ window.sovereign=(()=>{
  }
  function show(no,grade,cell,short,reduced,done){
   const [name,dish,back,color]=roles[no],tag=String(no).padStart(3,'0')
-  const bg=load(back),still=load(tag+'-3-'+(no===100?896:no===99?462:no>92?512:627)),atlas=short?null:globalThis.crownRig?.load(no)
+  const bg=load(back),still=load(tag+'-3-'+(no<91?imperial.sizes[no-71]:no===100?896:no===99?462:no>92?512:627)),atlas=short?null:globalThis.crownRig?.load(no)
   const scene=document.createElement('div')
   scene.className='summonScene scRegal sovereign'
   scene.dataset.unit=tag;scene.setAttribute('role','status')
   scene.style.cssText='background:#080914;--light:'+color
-  scene.innerHTML='<canvas style="display:block;width:100%;height:100%"></canvas><div class="royalName"><small>최상급　·　★'+grade+'</small><strong>'+name+'</strong><span>'+dish+'</span></div><div class="scSkip">건너뛰기</div>'
+  scene.innerHTML='<canvas style="display:block;width:100%;height:100%"></canvas><div class="royalName"><small>'+(no<76?'중상급':no<91?'상급':'최상급')+'　·　★'+grade+'</small><strong>'+name+'</strong><span>'+dish+'</span></div><div class="scSkip">건너뛰기</div>'
   const caption=scene.querySelector('.royalName'),canvas=scene.firstChild,c=canvas.getContext('2d')
   const low=!!globalThis.stdPower?.low,dpr=Math.min(low?1:2,devicePixelRatio,1600/innerWidth)
   canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr)
@@ -122,7 +122,8 @@ window.sovereign=(()=>{
    scene.dataset.start=startAt
    if(!short){
     globalThis.stdMusic?.duck?.(3700,.22)
-    sound=globalThis.combatAudio?.ui('audio/'+(no>=92&&no<=99?'arrival':'sovereign')+no+'.mp3?v=call2',.94)
+    if(no<91)globalThis.combatAudio?.accent?.(no===77||no===74?'slice':no===76||no===84?'wave':'area')
+    else sound=globalThis.combatAudio?.ui('audio/'+(no>=92&&no<=99?'arrival':'sovereign')+no+'.mp3?v=call2',.94)
    }
    let pulsed=false
    function frame(now){
@@ -133,10 +134,12 @@ window.sovereign=(()=>{
     const alpha=reduced?1:clamp(t/(short?80:180))*clamp((duration-t)/(short?80:190))
     scene.style.opacity=alpha;caption.style.opacity=pan*(1-land)
     const cam=shake&&!short&&!reduced?Math.sin(ms*.11)*(.012*Math.exp(-Math.abs(boom)/115)+.009*Math.exp(-Math.abs(slam)/92)):0
-    const x=(.50+.177*pan)*W*(1-land)+land*cx,y=(.509+cam)*(1-land)+land*cy
+    const entry=short||no===91||no===92||no===100?null:imperial.arrivalOffset(no,ms)
+    const x=(.50+.177*pan)*W*(1-land)+land*cx+(entry?.[0]||0)
+    const y=(.509+cam)*(1-land)+land*cy+(entry?.[1]||0)
     let size=Math.min(no===91?.923:.987,.565*W)
     if(no===92)size*=Math.min(.97,W*.555)
-    if(no===95||no===99)size*=.947
+    if(no===95||no===99||no===98||no===96)size*=.937
     if(!short)size*=.91+.086*smooth(ms/785)-.042*smooth((ms-780)/330)+.059*smooth(boom/74)-.018*smooth((ms-1220)/610)
     if(dest?.width)size=size*(1-land)+land*dest.width/innerHeight
     c.setTransform(H,0,0,H,0,0);c.fillStyle='#060912';c.fillRect(0,0,W,1)
@@ -156,6 +159,10 @@ window.sovereign=(()=>{
      c.globalAlpha=1
      globalThis.regalia?.entrance(c,no,x,y,size,ms,low)
     }
+    if(!reduced&&globalThis.unitMistEnabled!==false){
+     c.save();c.translate(x,y);c.scale(size/1000,size/1000)
+     imperial.fog(c,no,ms*.001+no,low,false,energy);c.restore()
+    }
     if(no!==92){
      c.fillStyle='#0b0509ad';c.beginPath();c.ellipse(x,y+size*.427,size*.405,.038,0,0,tau);c.fill()
     }
@@ -169,9 +176,14 @@ window.sovereign=(()=>{
     if(!short&&ms<1040)c.globalAlpha=.36+.64*smooth(ms/780)
     if(ready(atlas)){
      const motion=crownRig.pose(no,ms*.001,true)
+     motion.lite=low;motion.lit=particles
      pose=crownRig.paint(c,no,motion,x,y,size)
     }else if(ready(still))c.drawImage(still,x-size/2,floor-size,size,size)
     c.restore()
+    if(!reduced&&globalThis.unitMistEnabled!==false){
+     c.save();c.translate(x,y);c.scale(size/1000,size/1000)
+     imperial.fog(c,no,ms*.001+no,low,true,energy);c.restore()
+    }
     if(!short&&boom>=0&&!pulsed){
      pulsed=true
      if(impactPrefs.arrivalHaptic&&navigator.userActivation?.hasBeenActive)navigator.vibrate?.(55)
@@ -186,11 +198,15 @@ window.sovereign=(()=>{
      if(pose&&globalThis.regalia?.units[no])regalia.signature(c,no,pose,size,ms,low)
      if(boom>=0&&boom<960){
       if(impactPrefs.flash)light(c,mouth,my,.27,color,Math.exp(-boom/180))
-      for(let j=0;j<3;j++){
+      if(no===91||no===92||no===100)for(let j=0;j<3;j++){
        const p=(boom-j*127)/615
        if(p>=0&&p<1)ring(c,mouth,my,p*(1.19+.05*j),.77,color,.84*(1-p)**2,.004+.015*(1-p))
       }
       spray(c,no,x,.91,boom/840,low?18:62,color)
+     }
+     if(no===98&&slam>0&&slam<700){
+      const q=slam/700
+      light(c,mouth-.21,my+.025,.34,'#ff4500',.84*Math.sin(q*Math.PI))
      }
      if(no===91&&slam>-124&&slam<69){
       c.beginPath();c.arc(x,.48,.404,3.76-clamp((slam+128)/126)*1.42,4.22)
@@ -208,7 +224,7 @@ window.sovereign=(()=>{
    frame(startAt)
   }
   const images=[bg,still,atlas,...(short?[]:globalThis.regalia?.warm(no)||[])].filter(Boolean)
-  if(!short&&!low&&globalThis.regalia?.units[no])images.push(regalia.tex("stage"+no))
+  if(no>=93&&no<=99&&!short&&!low&&globalThis.regalia?.units[no])images.push(regalia.tex("stage"+no))
   Promise.race([Promise.allSettled(images.map(im=>im.decode())),new Promise(resolve=>timer=setTimeout(resolve,850))]).then(start)
   return {scene,finish}
  }

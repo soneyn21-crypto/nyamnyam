@@ -56,6 +56,53 @@
   const e=sources.get(url)
   return e.ready?e.img:null
  }
+ // Rasterize only the currently fielded strips, outside the game thread.
+ // Connected actors keep a reference to their original art for fallback.
+ const bitmaps=new Map(),submitted=new Set()
+ let worker,closeWorker=0,queued=0
+ function warmBoard(){
+  if(!globalThis.stdPower?.low||queued||!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)return
+  queued=requestAnimationFrame(()=>{
+   queued=0
+   if(!globalThis.stdPower?.low||!player)return
+   const wanted=new Set()
+   for(const el of document.querySelectorAll('#grid .food [data-unit53]')){
+    if(!['1','2'].includes(el.dataset.stage)||(!el.dataset.yori&&!el.dataset.y53))continue
+    const id=el.dataset.unit53.slice(1),s=el.dataset.stage
+    const url=el.dataset.yori?window.YORIMON_ART?.[id]?.stages[s-1]?.src:'art/v53/'+id+'-m'+s+'.webp'
+    if(url){
+     stripSource(el)
+     wanted.add(url)
+    }
+   }
+   for(const [url,img] of bitmaps)if(!wanted.has(url)){bitmaps.delete(url);img.close()}
+   for(const url of wanted){
+    if(bitmaps.has(url)||submitted.has(url))continue
+    try{
+     if(!worker){
+      worker=new Worker('strip-worker.js?v=impact17')
+      worker.onmessage=({data:{url,bitmap}})=>{
+       submitted.delete(url)
+       if(bitmap){
+        if(bitmaps.size<28)bitmaps.set(url,bitmap)
+        else bitmap.close()
+       }
+       if(!submitted.size){worker.terminate();worker=null;clearTimeout(closeWorker)}
+      }
+      worker.onerror=stop
+     }
+     submitted.add(url)
+     worker.postMessage(url)
+     clearTimeout(closeWorker);closeWorker=setTimeout(stop,15000)
+    }catch{stop();break}
+   }
+  })
+ }
+ function stop(){worker?.terminate();worker=null;submitted.clear();clearTimeout(closeWorker)}
+ addEventListener('nyampower',()=>{
+  if(globalThis.stdPower?.low)warmBoard()
+  else{stop();for(const img of bitmaps.values())img.close();bitmaps.clear()}
+ })
  function stripSource(sprite){
   const stage=sprite.dataset.stage
   if(sprite.dataset.yori){
@@ -102,7 +149,8 @@
    t.dirty=false;t.last=now
    const {ctx,canvas,pose,frame,st}=t
    const img=pose?t.sheet:t.idle,cols=pose||st?t.count:1
-   const w=img.naturalWidth/cols,h=img.naturalHeight
+   const raster=bitmaps.get(img.getAttribute('src'))||img
+   const w=(raster.naturalWidth||raster.width)/cols,h=raster.naturalHeight||raster.height
    const [x,y,angle,sx,sy,skew]=pose||breathe(t,now)
    const index=pose?frame:st?st.idle[Math.floor((now+t.phase)/450)%st.idle.length]:0
    ctx.setTransform(1,0,0,1,0,0)
@@ -111,7 +159,7 @@
    if(angle)ctx.rotate(angle*Math.PI/180)
    if(skew)ctx.transform(1,0,Math.tan(skew*Math.PI/180),1,0,0)
    ctx.scale(sx,sy)
-   ctx.drawImage(img,w*index,0,w,h,-50,-85,100,100)
+   ctx.drawImage(raster,w*index,0,w,h,-50,-85,100,100)
   }
  }
  function tileStrike(s,i,u,sprite,windup,aim){
@@ -431,5 +479,5 @@
   contact(surface,'r'+sprite.dataset.y53,p.grade,{x,y,compact,angle:Math.atan2(dy,dx)*180/Math.PI,speed})
   p.swept=true
  }
- window.art53={resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,tileStrike,flushTiles,sampledStrike,fromRecipe,contact}
+ window.art53={warmBoard,resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,tileStrike,flushTiles,sampledStrike,fromRecipe,contact}
 })()

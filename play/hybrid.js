@@ -196,6 +196,7 @@ globalThis.crownRig=(()=>{
  }
  function paint(c,n,f,x,y,width,face=1,skin){
   c.save();c.translate(x,y);c.scale(face*width/1000,width/1000);c.translate(-500,-500)
+  if(!rigs[n])imperial.crest(c,n,f)
   const result=rigs[n]?rigs[n](brush(c,n,skin),f):regalia.actor(c,n,f)
   c.restore()
   for(const p of Object.values(result)){
@@ -210,6 +211,7 @@ globalThis.crownRig=(()=>{
   byCell.delete(cell)
   const im=load(n)
   if(!im||!piece)return
+  if(globalThis.unitMistEnabled!==false)imperial.mistTexture()
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
   if(!c)return
   canvas.setAttribute('aria-hidden','true');canvas.className='jointCanvas'
@@ -280,11 +282,11 @@ globalThis.crownRig=(()=>{
   }
   return true
  }
- function pulse(i,area){
+ function pulse(i,area,compact=false){
   const a=byCell.get(grids[i]);if(!active(a))return
   const x=area.cx,y=area.cy
   aim(a,x);a.cast=a.at;a.last=-Infinity;a.prev=performance.now();renderActor(a,a.prev)
-  emit($('enemies'),a,x,y,speed,true)
+  if(!compact)emit($('enemies'),a,x,y,speed,true)
  }
  function renderActor(a,now){
   const {cell,piece,c,canvas,n,i}=a
@@ -292,9 +294,11 @@ globalThis.crownRig=(()=>{
   const u=player?.board[i];if(!u)return
   const idle=typeof boardReady==='function'&&boardReady()
   const rate=idle?1:Math.max(1,speed)
-  a.at+=Math.min(.07,Math.max(0,(now-(a.prev||now))*.001))*rate;a.prev=now
+  const elapsed=Math.min(.07,Math.max(0,(now-(a.prev||now))*.001))
+  a.mistClock=(a.mistClock??a.phase+n*.83)+elapsed
+  a.at+=elapsed*rate;a.prev=now
   const hit=a.at-a.impact,cast=a.at-a.cast,lite=!!globalThis.stdPower?.low
-  const duration=({91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236})[n]
+  const duration=({91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236})[n]??(.279+.017*(n%6))
   const skill=cast<.396?.5+.5*cast/.396:-1
   const left=a.wind-player.time-(typeof acc==='number'?acc:0)
   if(idle||left<-.23)a.wind=0
@@ -321,7 +325,16 @@ globalThis.crownRig=(()=>{
   c.translate(w/2,w/2);c.scale(side/1000,side/1000)
   c.save();c.translate(0,411);c.scale(n===92?280:440,76);const g=c.createRadialGradient(0,0,.08,0,0,1);g.addColorStop(0,"#301528b0");g.addColorStop(1,"#35152900");c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
   c.restore()
+  f.lit=impactPrefs.sprites;f.lite=lite
+  const dense=lite||player.enemies.length>=80
+  const mist=front=>{
+   if(globalThis.unitMistEnabled===false)return
+   c.save();c.translate(w/2,w/2);c.scale(side/1000,side/1000)
+   imperial.fog(c,n,a.mistClock,dense,front,f.draw);c.restore()
+  }
+  mist(false)
   const out=paint(c,n,f,w/2,w/2,side,a.face)
+  mist(true)
   a.out=out
   if(impactPrefs.sprites&&skill<0&&strike===prep&&prep>=0){
    gather(c,n,out,ramp(prep,.035,.255)*(1-ramp(-left,.02,.17)),time,side/1000)
@@ -351,7 +364,7 @@ globalThis.crownRig=(()=>{
  }
  // Contact points drive both the in-game cast and the offline editor.
  const attacks={
-  ...Object.fromEntries(Object.entries(globalThis.regalia?.units||{}).map(([n,r])=>[n,{from:n==='96'?['upper','tip','lower']:['tip'],color:r[3],name:r[5]}])),
+  ...Object.fromEntries(Object.entries(globalThis.regalia?.units||{}).map(([n,r])=>[n,{from:n==='96'?Array.from({length:9},(_,i)=>'head'+i):['tip'],color:r[3],name:r[5]}])),
   91:{from:['tip'],color:'#ffb045',name:'도끼날 · 내려찍기 → 지면 파열'},
   92:{from:['left','right'],color:'#ff6316',name:'양쪽 날개 끝 · 하강 → 화염 깃 쇄도'},
   100:{from:['mouth'],color:'#16daff',name:'입 · 들숨 → 수압 브레스'}
@@ -430,15 +443,17 @@ globalThis.crownRig=(()=>{
   const rect=globalThis.nyamFrameRect||(el=>el.getBoundingClientRect())
   const lane=rect(surface.getRootNode().host||surface),box=rect(a.canvas)
   if(!lane.width||!box.width)return
-  const solo=!skill&&a.n===96&&globalThis.stdPower?.low
-  for(const key of solo?['tip']:attacks[a.n].from){
+  const keys=a.n===96?(!skill?['head8']:globalThis.stdPower?.low?['head0','head3','head6','head8']:attacks[a.n].from):attacks[a.n].from
+  for(const key of keys){
    const point=a.out[key]
    const sx=box.left-lane.left+box.width*point.x/a.canvas.width
    const sy=box.top-lane.top+box.height*point.y/a.canvas.height
    const dx=x*.01*lane.width-sx,dy=y*.01*lane.height-sy,r=hypot(dx,dy)
    if(r<8)continue
+   const dur=Math.max(110,(skill?358:a.n===100?242:a.n===92?266:187)/rate)
+   if((skill||globalThis.stdPower?.low)&&globalThis.stdBattleFx?.rigWake?.(a.n,key,sx,sy,r,atan2(dy,dx),dur,skill))continue
    const el=document.createElement('canvas'),c=el.getContext('2d')
-   const start=performance.now(),dur=Math.max(110,(skill?358:a.n===100?242:a.n===92?266:187)/rate)
+   const start=performance.now()
    el.width=Math.ceil(r+48);el.height=164;el.className='v53Impact'
    el.style.cssText='position:absolute;pointer-events:none;left:'+(sx-24)+'px;top:'+(sy-82)+'px;width:'+el.width+'px;height:164px;transform-origin:24px 82px;rotate:'+atan2(dy,dx)+'rad'
    surface.append(el);c.translate(24,82)
