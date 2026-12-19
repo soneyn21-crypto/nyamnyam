@@ -49,6 +49,13 @@
   gust:'sheet-water-hit',frost:'shot-ice',spirit:'sheet-grape-hit',dart:'sl-thrust-orange'};
  const ELEMENT={fire:'sl-rise-fire',water:'sheet-water-hit',holy:'sl-holy-cross',magic:'sheet-grape-hit',
   earth:'hit-shock',nature:'sl-sweep-cyan',ice:'shot-ice'};
+ // Use the same card the board paints. Merges change anatomy, not rarity.
+ // Older recipes without a roster card use their battle grade.
+ function tier(id,grade){
+  const key=globalThis.art53?.resolve(id);
+  const star=globalThis.nyamSys?.byId?.[key]?.star??grade;
+  return star>=7?3:star>=6?2:star>=4?1:0;
+ }
  const profiles=new WeakMap();
  function describe(u){
   const fx=unitFx.profile(u.id,u.grade);
@@ -142,7 +149,7 @@
  // Keep a small pool of dense-wave shots in their own layout boundary.
  const shots=[],leased=new Set();
  function clear(){
-  cur=null;streaks.clear();decals.clear();sweeps.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
+  cur=null;rangeHits=new WeakMap();streaks.clear();decals.clear();sweeps.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
   for(const f of flights.values())retire(f);
   for(const entry of active)entry.dispose();
   for(const el of leased)release(el,el.trigger);
@@ -305,7 +312,8 @@
   fade.onfinish=fade.oncancel=()=>release(el,fade);
  }
  function shoot(i,u,target,leadMs,launch=true){
-  if(packed()&&live+streaks.size>=6)return;
+  const simple=tier(u.id,u.grade)===0;
+  if(!simple&&packed()&&live+streaks.size>=6)return;
   if(!inUnitRange(i,u,target)||globalThis.motionBank?.visible===false)return;
   const cfg=ROLE[dish(u.id).role]||ROLE.기본;
   const [ax,ay,r]=origin(i),end=point(target),[bx,by,h]=end;
@@ -320,6 +328,18 @@
   retire(flights.get(i));
   if(!launch||impactPrefs.sprites===false)return;
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
+  if(simple){
+   // One moving projectile per occupied square. No separate aura or hit sheet.
+   const spec=describe(u);
+   const art=spec.shot||({water:'shot-water',fire:'shot-red',ice:'shot-ice',nature:'shot-leaf',
+    holy:'shot-holy',magic:'shot-star',earth:'shot-rock'})[spec.element]||'shot-blade';
+   const img=texture(art);
+   streaks.set(i,{i,u,target,img,sx,sy,bx,by,lead:leadMs,size:Math.max(14,Math.min(32,h*.85)),
+    simple:true,start:performance.now(),shown:false});
+   stat.batched=(stat.batched||0)+1;
+   startSparks();
+   return;
+  }
   if(packed()&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
   const charge=node('i','hit-flash',Math.max(24,h*1.18));
   if(charge){
@@ -505,6 +525,17 @@
    const end=globalThis.enemyPaintPoint?.(target);
    const dx=(end?.[0]??f.bx)-sx,dy=(end?.[1]??f.by)-sy;
    const angle=Math.atan2(dy,dx),g=age/(lead*.66);
+   if(f.simple){
+    const p=Math.min(1,age/lead),x=sx+p*dx,y=sy+p*dy;
+    if(img.naturalWidth)blit(img,x,y,angle,size,1);
+    else{
+     pen.setTransform(sparkRatio,0,0,sparkRatio,x*sparkRatio,y*sparkRatio);
+     pen.globalAlpha=1;pen.fillStyle='#ffe9ac';pen.beginPath();pen.arc(0,0,size*.18,0,Math.PI*2);pen.fill();
+    }
+    f.shown=true;
+    if(p>=1)streaks.delete(i);
+    continue;
+   }
    if(g<1)blit(flare,sx,sy,angle,Math.max(24,f.h*1.18)*(1.3-g),Math.sin(g*Math.PI));
    const t=Math.max(0,Math.min(1,(age-lead+ms)/ms));
    if(!t)continue;
@@ -678,8 +709,19 @@
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
   if(sparks.size||streaks.size||sweeps.size||decals.size)sparkFrame=requestAnimationFrame(drawSparks);
-  else sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
+  else if(!globalThis.stdTurn?.on())sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
   // Keep the transparent canvas mounted until clear() between battles.
+ }
+ // A range cast and a later jab can share the same damage label. Keep
+ // the strongest source for just this presentation batch.
+ let rangeHits=new WeakMap();
+ function preferRange(i,u,rank,area,victims){
+  const marker={i,rank,dishId:u.id,grade:u.grade,time:player.time};
+  for(let j=0;j<Math.min(victims.length,player.enemies.length>=80?12:80);j++){
+   const e=victims[j];
+   const prev=rangeHits.get(e);
+   if(!prev||prev.rank<rank||prev.rank===rank&&prev.grade<u.grade)rangeHits.set(e,marker);
+  }
  }
  function contacts(hits,now){
   if(!ok(player)||!ready())return;
@@ -687,36 +729,57 @@
   let power=0,white=false;
   const waves=new Set();
   for(const q of hits){
+   const visual=q.rangeKind&&rangeHits.get(q.enemy);
+   rangeHits.delete(q.enemy);
+   const source=visual&&player.time-visual.time<.31?visual:q;
+   const rank=source!==q?source.rank:q.dishId?tier(q.dishId,q.grade):2;
    const skill=q.rangeKind||q.recipeCue||q.chefCue||q.authoredSkill||['area','chain','splash','pierce','burn','zone'].includes(q.cadence);
    const major=q.rangeKind==='world',heavy=!!(skill||q.critical||q.cadence==='heavy');
    const e=q.enemy,[x,y,h]=globalThis.enemyPaintPoint?.(e)||point(e);
-   const crown=q.grade>=6&&globalThis.sovereign?.has(+globalThis.art53?.resolve(q.dishId)?.slice(1));
+   const no=rank===3&&source.grade>=6?Number(globalThis.art53?.resolve(source.dishId)?.slice(1)):0;
+   const crown=no&&globalThis.sovereign?.has(no),slam=crown&&q.rangeKind;
    const direct=!q.secondary&&q.dishId&&q.grade>=1;
-   const hold=impactPrefs.hold?Math.round((crown?(skill?86:52):heavy?(major?96:61):direct?30:0)/Math.sqrt(sp())):0;
-   power=Math.max(power,major?10:heavy?6:Math.min(3,1+(q.grade||1)*.24));
-   white||=!crown&&!!(skill||q.critical);
+   const hold=impactPrefs.hold?Math.round((slam?109:crown?(skill?86:52):heavy?(major?96:61):direct?30:0)/Math.sqrt(sp())):0;
+   // Let the victim sell ordinary hits. Reserve camera accents for strong casts.
+   if(rank>=2&&q.rangeKind){
+    power=Math.max(power,major?8:crown?7:4);
+    white||=major;
+   }
+   if(!rank){
+    const snap=impactPrefs.hold&&direct?Math.round(22/Math.sqrt(sp())):0;
+    const f=q.feel={x,y,start:now,until:now+snap,hold:snap,heavy:false,kick:direct?4:2,
+     group:hits.length>1,r:Math.max(16,h),count:0,color:'#ffdb93'};
+    const prev=reactions.get(e);
+    if(!prev?.slam||now>=prev.until+44)reactions.set(e,f);
+    continue;
+   }
    const color=({water:'#52dcff',ice:'#91ffff',earth:'#ff923d',magic:'#cc84ff',fire:'#ff5424',holy:'#ffe467',nature:'#87f849'})[q.rangeElement]||
     (q.dishId?unitFx.profile(q.dishId,q.grade).edge:'#ffbe35');
    const f=q.feel={x,y,start:now,until:now+hold,hold,heavy,kick:major?14:heavy?12:8,
     group:hits.length>1,r:Math.max(16,h),count:dense?4:heavy?10:6,color};
-   f.imprint=!!(direct||q.rangeKind)&&q.loss>0;
+   f.imprint=rank>=2&&!!(direct||q.rangeKind)&&q.loss>0;
+   if(rank===1){f.count=3;f.r*=.68;f.heavy=false;f.kick=direct?7:3}
    f.glass=q.rangeElement==='water'||q.rangeElement==='ice'||globalThis.art53?.resolve(q.dishId)==='r027';
    f.seed=(e.uid||0)%17;f.crown=!!crown;
-   if(crown)f.color=globalThis.regalia?.color(+art53.resolve(q.dishId).slice(1))||color;
-   if(f.imprint&&Number.isInteger(q.i)&&q.i>=0&&q.i<player.board.length){
-    const [ox,oy]=unitCenter(q.i),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
+   if(crown)f.color=globalThis.regalia?.color(no)||color;
+   if(f.imprint&&Number.isInteger(source.i)&&source.i>=0&&source.i<player.board.length){
+    const [ox,oy]=unitCenter(source.i),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
     f.dx=dx/d;f.dy=dy/d;
-    f.kick=Math.min(h*.54,crown?(skill?18:12):heavy?13:8)*(e.type==='boss'?.42:1);
+    f.kick=Math.min(h*(slam?.78:.54),slam?24:crown?(skill?18:12):heavy?13:8)*(e.type==='boss'?.42:1);
    }
-   reactions.set(e,f);
-   if(!q.rangeKind&&(q.recipeCue==='area'||q.authoredSkill==='area'||['area','splash'].includes(q.cadence))&&!waves.has(q.i)){
+   const prev=reactions.get(e);
+   if(slam)f.slam=true;
+   if(!prev?.slam||slam||now>=prev.until+44)reactions.set(e,f);
+   if(rank>=2&&!q.rangeKind&&(q.recipeCue==='area'||q.authoredSkill==='area'||['area','splash'].includes(q.cadence))&&!waves.has(q.i)){
     waves.add(q.i);f.wave=Math.max(W*.1,h*2);
    }
-   if(impactPrefs.sprites&&(!dense||sparks.size<(globalThis.stdPower?.low?8:14)))sparks.set(e,f);
+   const limit=globalThis.stdPower?.low?8:14;
+   if(impactPrefs.sprites&&(rank>=2||direct)&&
+      (sparks.has(e)||sparks.size<(rank===1?limit/2:limit)))sparks.set(e,f);
   }
   if(sparks.size)startSparks(now);
   // Merge simultaneous full-screen accents to avoid strobing during volleys.
-  if(white&&impactPrefs.flash&&now-lastPulse>420&&(now-lastPulse>=350||power===10&&now-lastPulse>=100)){
+  if(white&&impactPrefs.flash&&now-lastPulse>500){
    // Keep a transparent overlay mounted between hits. Reparenting it
    // invalidates the entire HUD through body:has() rules in Chromium.
    lastPulse=now;const cover=flash??=document.createElement('div');
@@ -725,11 +788,12 @@
     cover.style.opacity='0';cover.setAttribute('aria-hidden','true');
     document.body.append(cover);
    }
-   cover.animate([{opacity:power===10?.55:.32},{opacity:0}],60);
+   cover.animate([{opacity:.13},{opacity:0}],60);
   }
-  if(impactPrefs.camera&&(now-lastCamera>220||power>(camera?.power||0))){
+  if(power&&impactPrefs.camera&&now-lastCamera>290){
    lastCamera=now;camera?.cancel();
-   camera=$('field').animate([0,-1,.77,-.53,.33,-.14,0].map(k=>({translate:k*power+'px '+k*power*-.42+'px'})),power===10?245:155);
+   const layer=dense||globalThis.stdPower?.low?$('enemies'):$('field');
+   camera=layer.animate([0,-1,.77,-.53,.33,-.14,0].map(k=>({translate:k*power+'px '+k*power*-.42+'px'})),power>=8?210:145);
    camera.power=power;
   }
  }
@@ -926,10 +990,16 @@
  function emit(c){
   if(cur===c)cur=null;
   if(!ok(c.s)||c.s.board[c.i]!==c.u)return;
+  const rank=tier(c.u.id,c.u.grade);
+  if(!rank)return;
   const role=dish(c.u.id).role;
   const skill=c.recipe||(c.extra.length?(c.chain?'chain':'area'):role==='감속'||has(c.u,'감속')?'zone':has(c.u,'화상')?'burn':role==='방깎'||has(c.u,'방깎')||has(c.u,'약화')?'mark':has(c.u,'강타')&&c.target.type==='boss'?'boss':'');
+  if(rank===1){
+   if(skill&&impactPrefs.sprites)window.stdBattleFx.localHit(c,skill);
+   return;
+  }
   if(skill)skillFx({...c,skill});
-  else impact(c.i,c.u,c.target,'',0,c.again);
+  else if(!window.stdBattleFx.chargedHit(c))impact(c.i,c.u,c.target,'',0,c.again);
  }
  const basePose=queuePose;
  queuePose=function(s,i,u,target){
@@ -939,13 +1009,14 @@
     retire(flights.get(i),true);
     const flight=streaks.get(i);
     if(flight&&flight.u===u){flight.landed=true;flight.target=target}
-    if(packed()&&live+streaks.size>=6){cur=null;return r}
+    // A full projectile pool must not discard the recipe or its secondary hits.
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){
      last.set(u,performance.now());shoot(i,u,target,75,true);
     }
     // Only the pose sheet hides the actor. Keep authored strikes on visible sprites.
     const pending=pendingPoses.get(s)?.get(i);
     if(pending&&grids[i]?.querySelector('.bfPose'))pending.released=true;
+    if(!tier(u.id,u.grade)){cur=null;return}
     const c=cur={s,i,u,target,extra:[],chain:false,again:false,recipe:''};
     queueMicrotask(()=>{try{emit(c)}catch(e){console.warn('battlefx',e)}});
    }
@@ -962,6 +1033,7 @@
   return baseHit.apply(this,arguments);
  };
  function skillFx(c){
+  if(!tier(c.u.id,c.u.grade))return;
   const cfg=SKILL[c.skill];
   if(!cfg||impactPrefs.sprites===false||!ok(c.s)||!ready()||!inUnitRange(c.i,c.u,c.target))return;
   const now=performance.now(),gap=c.skill==='burn'||c.skill==='zone'||c.skill==='mark'?900:320;
@@ -970,6 +1042,7 @@
   }
   skillAt.set(c.u,now);stat.skills[c.skill]=(stat.skills[c.skill]||0)+1;
   const seq=window.stdBattleFx.skillSequence(c),delay=seq?.delay||0;
+  if(seq?.local)return;
   if(!seq?.impact)impact(c.i,c.u,c.target,c.skill,delay,c.again);
   if(['chain','pierce','area'].includes(c.skill))window.stdBattleFx.connect(c,delay,seq?.impact);
   // One detonation for the whole area. Chain and pierce progress in hit order.
@@ -1022,7 +1095,7 @@
    if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
   };
  }
- window.stdBattleFx={sweep,clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+ window.stdBattleFx={tier,preferRange,sweep,clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();
 
 // Area art has its own surface. Never lease or evict an impact strip.
@@ -1057,7 +1130,7 @@
   if(worker||compactArt.size||!globalThis.stdPower?.low||!window.Worker||
     !window.OffscreenCanvas||!window.createImageBitmap)return
   try{
-   const w=worker=new Worker('skill-raster.js?v=lane9')
+   const w=worker=new Worker('skill-raster.js?v=impact17')
    const timer=setTimeout(stop,30000)
    function stop(){clearTimeout(timer);w.terminate();worker=null}
    w.onerror=stop
@@ -1065,7 +1138,7 @@
     if(done){stop();return}
     compactArt.set(name,bitmap)
    }
-   w.postMessage([...new Set(['sheet-hit-fire','sheet-hit-space','sheet-hit-earth','hit-flash',
+   w.postMessage([...new Set(['crown-sigil','crown-nova','sheet-hit-fire','sheet-hit-space','sheet-hit-earth','hit-flash',
     'sheet-hit-ice','sheet-hit-nature','sheet-hit-holy','sl-claw-red','wp-arrowfire',...names])])
   }catch{worker?.terminate();worker=null}
  }
@@ -1158,6 +1231,7 @@
   const small=!!globalThis.stdPower?.low;
   if(small===lite)return;
   lite=small;
+  dirty=true;
   // In-flight casts keep their original phase snapshots.
   fx.skillSheetsReady=loadSheets(lite);
  });
@@ -1170,8 +1244,133 @@
   ctx.drawImage(image,k%cols*sw,Math.floor(k/cols)*sh,sw,sh,-sw*scale/2,-sh*scale/2,sw*scale,sh*scale);
   ctx.restore();
  }
- const gatherMs=112,flightMs=128,contactMs=gatherMs+flightMs,burstMs=224,fadeMs=128;
- function sequence(element,from,to,size,target){
+ // A short elemental follow-through for real hits between range casts.
+ // Only visual time is budgeted. Never mutate cooldowns, targets or damage.
+ const pigments={
+  fire:['#801922','#ff4721','#ffda42'],earth:['#54251e','#fa7424','#ffce59'],
+  magic:['#481568','#b636ff','#ffaaff'],holy:['#854116','#ffbd27','#ffffac'],
+  ice:['#162b84','#1b96ff','#a4ffff'],water:['#123885','#00baff','#6dfff5'],
+  nature:['#15482d','#47d836','#dfff54'],lightning:['#392285','#587cff','#68ffff']
+ };
+ const accentAt=new WeakMap();
+ // Mid-rarity skills use one local animation. Extra victims keep recoil,
+ // without duplicating the whole explosion at every point on the lane.
+ function focus(element,shape,x,y,size,main){
+  const tight=globalThis.stdPower?.low||player.enemies.length>=80;
+  let count=0;
+  for(const c of casts){
+   if(c.area.kind!=='focus')continue;
+   if(!main&&Math.hypot(x-c.area.x,y-c.area.y)<size*.32)return;
+   count++;
+  }
+  if(count>=(tight?3:6)){
+   if(!main)return;
+   const old=Array.from(casts).find(c=>c.area.kind==='focus'&&!c.area.main);
+   if(old)casts.delete(old);
+   else if(count>=(tight?5:9))return;
+  }
+  enqueue({kind:'focus',element,shape,x,y,size,main},[],main?365:240);
+ }
+ fx.localHit=(c,skill)=>{
+  const now=performance.now();
+  if(now-(accentAt.get(c.u)??-Infinity)<(globalThis.stdPower?.low?540:390)||!surface())return;
+  accentAt.set(c.u,now);
+  const [x,y,h]=globalThis.enemyPaintPoint?.(c.target)||fx.point(c.target);
+  const el=skill==='chain'?'lightning':skill==='burn'?'fire':skillRange.describe(dish(c.u.id),c.u.grade).element;
+  focus(el,skill,x,y,Math.max(H*.15,Math.min(H*.23,h*2)),false);
+ };
+ function drawFocus(a,t){
+  const {x,y,size:r,element,main,shape}=a;
+  const hit=sheets.get(element)?.impact;
+  const fade=clamp((1-t)*2),p=out(t*1.45);
+  const side=r*(.68+.32*p);
+  if(hit)cell(hit,.1+.88*t,x,y,side,fade);
+  else stamp((lookup[element]||lookup.magic)[0],x,y,side,side,fade,0,t);
+  if(!main)return;
+  const [,edge,light]=pigments[element]||pigments.magic;
+  ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+  ctx.globalAlpha=fade*.9;
+  ctx.beginPath();
+  if(shape==='cross'||shape==='line'||shape==='fan'){
+   const d=p*.59;
+   ctx.moveTo(-d,0);ctx.lineTo(d,0);
+   if(shape==='cross'){ctx.moveTo(0,-d);ctx.lineTo(0,d)}
+   if(shape==='fan'){ctx.moveTo(-d*.72,d*.4);ctx.quadraticCurveTo(0,-d,d*.72,d*.4)}
+  }else{
+   ctx.ellipse(0,.11,p*.50,p*.15,0,.28,Math.PI*1.94);
+  }
+  ctx.lineWidth=.042*(1-t);ctx.strokeStyle=edge;ctx.stroke();
+  ctx.lineWidth=.014*(1-t);ctx.strokeStyle=light;ctx.stroke();
+  ctx.restore();
+ }
+ // Spend full-size passes on the big casts. Extra simultaneous casts get
+ // their own point of contact even when the expensive passes are occupied.
+ function hasRoom(signature){
+  let count=0;
+  for(const c of casts)if(c.area.primary||c.area.sovereign&&!c.area.echo)count++;
+  return count<((globalThis.stdPower?.low||player.enemies.length>=80)?1:2)+(signature?1:0);
+ }
+ fx.chargedHit=c=>{
+  if(!impactPrefs.sprites||!(c.u.rangeEnergy>0))return;
+  const now=performance.now(),lite=globalThis.stdPower?.low||player.enemies.length>=80;
+  if(!hasRoom(false)||now-(accentAt.get(c.u)??-Infinity)<(lite?680:520))return;
+  if(!surface())return;
+  let count=0;
+  for(const v of casts)if(v.area.kind==='charged'&&++count>=(lite?3:6))return;
+  const [sx,sy]=unitCenter(c.i),[x,y,h]=globalThis.enemyPaintPoint?.(c.target)||fx.point(c.target);
+  const {element}=skillRange.describe(dish(c.u.id),c.u.grade);
+  const size=Math.min(H*.36,Math.max(h*2.36,H*.21)*(c.u.grade>=6?1.42:c.u.grade>=3?1.2:1));
+  accentAt.set(c.u,now);
+  enqueue({kind:'charged',element,from:[sx*W/100,sy*H/100],to:[x,y],size,lite},[],360);
+  return true;
+ };
+ // Pull a tapered streak back from the actual contact. The dark outside
+ // edge keeps hot colours legible on daylight stages as well as night ones.
+ function wake(a,x,y,t){
+  if(t>=1)return;
+  const [dark,hot,light]=pigments[a.element]||pigments.magic;
+  const dx=a.from[0]-x,dy=a.from[1]-y,d=Math.hypot(dx,dy);
+  if(d<3)return;
+  const length=d*(1-t*t),w=Math.min(d*.14,a.size*.085)*(1-t);
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));
+  const bend=w*(a.element==='earth'||a.element==='ice'?0:1.42);
+  function ribbon(k,color,opacity){
+   ctx.fillStyle=color;ctx.globalAlpha=opacity*(1-t*t);
+   ctx.beginPath();ctx.moveTo(-w*k,0);
+   ctx.quadraticCurveTo(.28*length,bend-w*k,length,0);
+   ctx.quadraticCurveTo(.32*length,bend+w*k,-w*k,0);ctx.fill();
+  }
+  ribbon(1.8,dark,.8);ribbon(1.34,hot,1);ribbon(.68,light,1);ribbon(.23,'#fff',1);
+  ctx.restore();
+ }
+ function shatter(a,x,y,t){
+  const [dark,hot,light]=pigments[a.element]||pigments.earth;
+  const r=a.size,p=out(t*1.6),fade=clamp((1-t)*1.65);
+  const count=a.lite?5:9;
+  ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+  for(let j=0;j<count;j++){
+   const side=j%2?1:-1,spread=(.08+.49*j/count)*side;
+   const height=.29+.24*((j*7)%5)/4;
+   const u=spread*p,v=(y<H*.23?1:-1)*(height*p-.57*t*t);
+   const b=(.019+.019*(j%3))*fade;
+   ctx.globalAlpha=fade;ctx.fillStyle=j%3?hot:dark;ctx.beginPath();
+   ctx.moveTo(u-b,v);ctx.lineTo(u+side*b*.8,v-b*1.94);
+   ctx.lineTo(u+b,v);ctx.lineTo(u-side*b*.8,v+b*.86);ctx.fill();
+   ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(u-b,v);ctx.lineTo(u+side*b*.8,v-b*1.94);
+   ctx.lineTo(u,v);ctx.fill();
+  }
+  ctx.restore();
+ }
+ function charged(a,t){
+  const [x,y]=a.to;
+  wake(a,x,y,t*1.86);
+  const phases=sheets.get(a.element);
+  if(phases?.impact)cell(phases.impact,.12+.86*t,x,y,a.size,clamp((1-t)*2));
+  else stamp((lookup[a.element]||lookup.magic)[0],x,y,a.size,a.size,1-t,0,t);
+  shatter(a,x,y,t);
+ }
+ const gatherMs=112,flightMs=128,contactMs=gatherMs+flightMs,burstMs=310,fadeMs=205;
+ function sequence(element,from,to,size,target,grade=0){
   const phases=sheets.get(element);
   if(!phases||!surface())return;
   const low=document.documentElement.classList.contains('lowPower');
@@ -1180,13 +1379,21 @@
    const h=globalThis.enemyPaintPoint?.(target)?.[2];
    if(h>0)size=Math.max(h*1.85,Math.min(size,h*(lite?2.15:2.85)));
   }
-  const area={kind:'sequence',element,phases,from,to,size,target,lite};
+  const primary=grade>0;
+  if(primary)size=Math.min(H*.66,Math.max(size,H*.34)*(grade>=6?1.5:grade>=3?1.28:1.1));
+  const area={kind:'sequence',element,phases,from,to,size,target,lite,primary};
   enqueue(area,[],contactMs+burstMs+fadeMs);
   return {delay:contactMs,impact:!!phases.impact};
  }
  fx.skillSequence=c=>{
   const element=c.skill==='chain'?'lightning':c.skill==='burn'?'fire':fx.element(c.u);
   if(!sheets.has(element))return;
+  // A simultaneous range skill already owns this unit's launch.
+  if(performance.now()-(accentAt.get(c.u)??-Infinity)<50)return;
+  if(!hasRoom(false)||casts.size>=(globalThis.stdPower?.low?5:9)){
+   fx.localHit(c,c.skill);return {delay:0,impact:true,local:true};
+  }
+  accentAt.set(c.u,performance.now());
   const target=fx.point(c.target);
   return sequence(element,fx.origin(c.i),target,target[2]*2.65,c.target);
  };
@@ -1200,12 +1407,12 @@
   const {phases,element,from:[sx,sy],to:[x,y],size}=area;
   const [,bolt,,fragment]=lookup[element]||lookup.magic;
   if(elapsed<gatherMs){
-   if(area.lite)return;
    const t=elapsed/gatherMs;
-   if(phases.cast)cell(phases.cast,t,sx,sy,size*.88,1);
+   if(phases.cast)cell(phases.cast,t,sx,sy,size*(area.primary?.67:.86),1);
    else stamp('hit-flash',sx,sy,size*(1-.8*t),size*(1-.8*t),Math.sin(Math.PI*t),t*2,0,true);
   }else if(elapsed<contactMs){
    const dx=x-sx,dy=y-sy,angle=Math.atan2(dy,dx);
+   if(area.primary)wake(area,sx+dx*(elapsed-gatherMs)/flightMs,sy+dy*(elapsed-gatherMs)/flightMs,0);
    for(let j=area.lite?0:dense?1:4;j>=0;j--){
     const age=elapsed-gatherMs-j*10;
     if(age<0)continue;
@@ -1216,12 +1423,14 @@
    }
   }else if(elapsed<contactMs+burstMs){
    // Missing impacts are handled by the native contact strip or area renderer.
-   if(phases.impact)cell(phases.impact,(elapsed-contactMs)/burstMs,x,y,size,1);
+   const hit=(elapsed-contactMs)/burstMs;
+   if(area.primary)wake(area,x,y,hit*1.85);
+   if(phases.impact)cell(phases.impact,hit,x,y,size,1);
+   if(area.primary)shatter(area,x,y,hit);
   }else{
    const t=(elapsed-contactMs-burstMs)/fadeMs,alpha=(1-t)**2;
-   if(area.lite)return;
    if(phases.residue)cell(phases.residue,t,x,Math.min(H-size*.06,y+size*.14),size,alpha);
-   else for(let i=0;i<(dense?2:5);i++){
+   else if(!area.lite)for(let i=0;i<(dense?2:5);i++){
     const a=i*2.4,r=size*(.24+.29*t),d=size*(.2-.12*t);
     stamp(fragment,x+Math.cos(a)*r,y+Math.sin(a)*r+size*.14*t*t,d,d,alpha*.75,a+t,t);
    }
@@ -1304,7 +1513,20 @@
   for(const [x,y] of points)stamp('hit-flash',x*W/100,y*H/100,42*(1-t),42*(1-t),alpha*.83,t*3,0,true);
  }
  function draw(c,t){
-  if(c.area.sovereign)return sovereign.cast(ctx,c.area,t,W,H,c.dense||globalThis.stdPower?.low)
+  if(c.area.kind==='rigWake'){
+   const {n,key,x,y,r,angle}=c.area;
+   ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+   regalia.trail(ctx,n,r,t,key,true);ctx.restore();return;
+  }
+  if(c.area.kind==='focus')return drawFocus(c.area,t);
+  if(c.area.kind==='charged')return charged(c.area,t);
+  if(c.area.sovereign){
+   // Hold the contact silhouette for two low-power paints. Accelerate
+   // the rupture afterwards and let the ballistic fall run in real time.
+   t=t<.12?t*.34:t<.34?.0408+(t-.12)*1.36:t;
+   if(!c.area.echo)wake(c.area,c.area.cx*W/100,c.area.cy*H/100,t*2.9);
+   return sovereign.cast(ctx,c.area,t,W,H,c.dense||globalThis.stdPower?.low);
+  }
   if(c.area.kind==='sequence'){drawSequence(c);return}
   if(c.area.kind==='chain'||c.area.kind==='pierce'){arcs(c,t);return}
   const {area:a,dense}=c,[core,beam,slash,shard]=lookup[a.effect]||lookup[a.element]||lookup.magic;
@@ -1374,13 +1596,17 @@
   ctx.clearRect(0,0,W,H);
   for(const c of casts){
    if(now<c.start)continue;
+   if(c.area.sovereign&&!c.presented){
+    c.presented=true;
+    c.start=Math.max(c.start,now-18);
+   }
    c.elapsed=now-c.start;
-   const t=c.area.kind==='zone'?Math.min(1,Math.max((player.time-c.time)/2,Math.min(.12,c.elapsed/2000))):c.elapsed/c.ms;
+   const t=!c.area.sovereign&&c.area.kind==='zone'?Math.min(1,Math.max((player.time-c.time)/2,Math.min(.12,c.elapsed/2000))):c.elapsed/c.ms;
    if(t>=1||t<-.1){casts.delete(c);continue}
    draw(c,clamp(t));
   }
   if(casts.size)raf=requestAnimationFrame(paint);
-  else if(player.enemies.length<80)canvas.remove();
+  else if(!globalThis.stdTurn?.on())canvas.remove();
  }
  function cutin(u){
   hero?.remove();
@@ -1397,27 +1623,56 @@
  }
  function rangeCast(i,u,area,victims){
   if(!playing||ended||paused||modal||document.hidden)return;
+  const rank=fx.tier(u.id,u.grade);
+  fx.preferRange(i,u,rank,area,victims);
+  if(!rank)return;
   const world=area.kind==='world';
   const cue={strike:'burst',ring:'area',blast:'area',line:'pierce',cross:'chain',fan:'pierce',
    zone:area.element==='fire'?'burn':'zone'};
   globalThis.combatAudio?.play(world?'legend':'hit',u.grade,{element:area.element},cue[area.kind]);
-  if(!impactPrefs.sprites||matchMedia('(prefers-reduced-motion: reduce)').matches||!enhancedFeedback())return;
+  if(!impactPrefs.sprites||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!surface())return;
   const dense=player.enemies.length>=80;
-  const no=Number(globalThis.art53?.resolve(u.id)?.slice(1))
-  if(u.grade>=6&&globalThis.sovereign?.has(no)){
+  accentAt.set(u,performance.now());
+  const no=Number(globalThis.art53?.resolve(u.id)?.slice(1));
+  const signature=u.grade>=6&&globalThis.sovereign?.has(no);
+  if(signature){
+   const primary=victims.find(e=>e.uid===area.uid);
+   if(primary){
+    const [cx,cy]=art53.paintPoint(primary,area.cx,area.cy);
+    area={...area,cx,cy};
+   }
+  }
+  if(signature&&!hasRoom(true)){
+   // A third overlapping ultimate still gets its own silhouette and contact,
+   // without more camera, long wakes or repeated victim bursts.
+   globalThis.crownRig?.pulse(i,area,true);
+   enqueue({...area,kind:'echo',sovereign:no,from:[area.x*W/100,area.y*H/100],
+    hits:[],size:H*.28,echo:true},[],345);
+   return;
+  }
+  if(rank===1||(!signature&&!hasRoom(false))){
+   const target=victims.find(e=>e.uid===area.uid);
+   const hit=target&&globalThis.enemyPaintPoint?.(target);
+   const size=Math.min(area.w*W,area.h*H)/100;
+
+   focus(area.element,area.kind,hit?.[0]??area.cx*W/100,hit?.[1]??area.cy*H/100,
+    size*(rank===1?1.62:2.25),true);
+   return;
+  }
+  if(signature){
    globalThis.crownRig?.pulse(i,area)
    globalThis.regalia?.accent(no)
-   enqueue({...area,sovereign:no,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(340,760/speed))
+   enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(550,750/Math.sqrt(speed)))
    return
   }
-  if(world)cutin(u);
+  if(world&&enhancedFeedback())cutin(u);
   const points=world?victims.slice(0,dense?16:80).map(e=>pos(e.d)):[];
   const seq=sequence(area.element,[area.x*W/100,area.y*H/100],[area.cx*W/100,area.cy*H/100],
    2.2*Math.min(area.w*W/100,area.h*H/100),
-   area.kind==='strike'?victims.find(e=>e.uid===area.uid):null);
+   area.kind==='strike'?victims.find(e=>e.uid===area.uid):null,u.grade);
   if(seq?.impact&&area.kind==='strike')return;
-  enqueue(seq?.impact?{...area,customImpact:true}:area,points,world?400:390,seq?.delay);
+  enqueue(seq?.impact?{...area,customImpact:true}:area,points,world?500:470,seq?.delay);
  }
  // 12-15 저사양: 크기는 ResizeObserver 로만 다시 읽는다(이펙트마다 clientWidth 를 읽으면 강제 레이아웃). 끄기: localStorage nyamnyam.play.perf1215=off
  let sized=null,dirty=true;
@@ -1430,9 +1685,9 @@
   // synchronously flush the entire grid on the first cast after a resize.
   const w=perfOn&&typeof laneWidth==='number'&&laneWidth?Math.round(laneWidth):host.clientWidth;
   const h=perfOn&&typeof laneHeight==='number'&&laneHeight?Math.round(laneHeight):host.clientHeight;
-  if(!canvas.isConnected||W!==w||H!==h){
+  if(!canvas.isConnected||dirty||W!==w||H!==h){
    W=w;H=h;if(!W||!H)return;
-   const ratio=Math.min(2,devicePixelRatio||1);
+   const ratio=Math.min(globalThis.stdPower?.low?1.25:2,devicePixelRatio||1);
    canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
    ctx.setTransform(ratio,0,0,ratio,0,0);host.append(canvas);
   }
@@ -1459,5 +1714,10 @@
  };
  const previous=fx.clear;
  fx.clear=()=>{clear();previous()};
+ fx.rigWake=(n,key,x,y,r,angle,ms)=>{
+  if(owner!==player||!canvas.isConnected||!W||!H)return false;
+  enqueue({kind:'rigWake',n,key,x,y,r,angle},[],ms);
+  return true;
+ };
  fx.rangeCast=rangeCast;
 })();

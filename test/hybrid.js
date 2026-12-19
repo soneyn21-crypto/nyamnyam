@@ -280,11 +280,11 @@ globalThis.crownRig=(()=>{
   }
   return true
  }
- function pulse(i,area){
+ function pulse(i,area,compact=false){
   const a=byCell.get(grids[i]);if(!active(a))return
   const x=area.cx,y=area.cy
   aim(a,x);a.cast=a.at;a.last=-Infinity;a.prev=performance.now();renderActor(a,a.prev)
-  emit($('enemies'),a,x,y,speed,true)
+  if(!compact)emit($('enemies'),a,x,y,speed,true)
  }
  function renderActor(a,now){
   const {cell,piece,c,canvas,n,i}=a
@@ -437,8 +437,10 @@ globalThis.crownRig=(()=>{
    const sy=box.top-lane.top+box.height*point.y/a.canvas.height
    const dx=x*.01*lane.width-sx,dy=y*.01*lane.height-sy,r=hypot(dx,dy)
    if(r<8)continue
+   const dur=Math.max(110,(skill?358:a.n===100?242:a.n===92?266:187)/rate)
+   if(skill&&globalThis.stdBattleFx?.rigWake?.(a.n,key,sx,sy,r,atan2(dy,dx),dur))continue
    const el=document.createElement('canvas'),c=el.getContext('2d')
-   const start=performance.now(),dur=Math.max(110,(skill?358:a.n===100?242:a.n===92?266:187)/rate)
+   const start=performance.now()
    el.width=Math.ceil(r+48);el.height=164;el.className='v53Impact'
    el.style.cssText='position:absolute;pointer-events:none;left:'+(sx-24)+'px;top:'+(sy-82)+'px;width:'+el.width+'px;height:164px;transform-origin:24px 82px;rotate:'+atan2(dy,dx)+'rad'
    surface.append(el);c.translate(24,82)

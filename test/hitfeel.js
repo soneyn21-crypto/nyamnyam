@@ -49,6 +49,9 @@
    reset(s);
    for(const type of ['normal','armor','split','fast','boss'])image(src(type,s));
   }
+  // The field is watched by :has() selectors. Mount once on phase change,
+  // before a kill can invalidate the HUD in the middle of an attack.
+  if(!reduced.matches&&!canvas.isConnected&&globalThis.stdTurn?.phase==='fight')$('field').append(canvas);
   const left=s.enemies.length+(s.incoming?.length||0);
   if(!s.kills&&!left){meter.remove();return}
   const host=globalThis.stdTurn?.on()&&stdTurn.phase==='fight'?document.querySelector('.fightReport'):$('field');
@@ -200,7 +203,7 @@
   }
   ctx.resetTransform();
   if(live)raf=requestAnimationFrame(paint);
-  else releaseLayer=setTimeout(()=>canvas.remove(),550); // Reuse the clear layer for adjacent bursts.
+  else if(globalThis.stdTurn?.phase!=='fight')releaseLayer=setTimeout(()=>canvas.remove(),550); // Reuse the clear layer for adjacent bursts.
  }
  window.stdHitFeel={on:true,prepare,kills,counters,shake,pace:now=>now<slowUntil?.32:1};
 })();

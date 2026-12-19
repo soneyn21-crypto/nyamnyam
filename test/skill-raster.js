@@ -5,11 +5,13 @@ self.onmessage=async({data:names})=>{
   if(!/^[a-z0-9-]+$/.test(name))continue
   let image
   try{
-   const response=await fetch('./art/fx/'+name+'.webp',{cache:'force-cache'})
+   const crown=name==='crown-sigil'||name==='crown-nova'
+   const path=crown?'./art/v53/'+name.slice(6):'./art/fx/'+name
+   const response=await fetch(path+'.webp',{cache:'force-cache'})
    if(!response.ok)continue
    image=await createImageBitmap(await response.blob())
    const columns=name.startsWith('sheet-')?image.width/image.height:1
-   const scale=Math.min(1,128/Math.max(image.width/columns,image.height))
+   const scale=crown?0.5:Math.min(1,128/Math.max(image.width/columns,image.height))
    const height=Math.max(1,Math.round(image.height*scale))
    const width=Math.max(1,Math.round(columns>1?columns*height:image.width*scale))
    const surface=new OffscreenCanvas(width,height)

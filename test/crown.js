@@ -134,10 +134,12 @@ globalThis.regalia=(()=>{
   return {mouth:pin(jaw),tip:pin(p),upper:pin(key?[241,88]:[192,68]),lower:pin(key?[237,164]:[255,198])}
  }
  function stamp(c,id,x,y,w,h=w,angle=0,alpha=1,name='sigil',reverse=false){
-  const im=tex(name)
-  if(!im.naturalWidth||alpha<=0||w<.0001||h<.0001)return
+  const tile=globalThis.stdPower?.low&&globalThis.stdBattleFx?.compactArt?.get('crown-'+name)
+  const im=tile||tex(name)
+  if(!tile&&!im.naturalWidth||alpha<=0||w<.0001||h<.0001)return
   c.save();c.globalAlpha*=sat(alpha);c.translate(x,y);c.rotate(angle);if(reverse)c.scale(-1,1)
-  c.drawImage(im,id%4*256,Math.floor(id/4)*256,256,256,-w/2,-h/2,w,h)
+  const side=tile?tile.width/4:256
+  c.drawImage(im,id%4*side,Math.floor(id/4)*side,side,side,-w/2,-h/2,w,h)
   c.restore()
  }
  function halo(c,x,y,r,hue,alpha){
@@ -281,13 +283,80 @@ globalThis.regalia=(()=>{
   }
   c.restore()
  }
+ // A short, dark pressure front gives the hot edge contrast even on grass.
+ // Its far side runs up the lane, then the heavy chips overtake the rim.
+ const fault=new Path2D('M0 0 L.21 -.054 .34 .012 .57 -.065 .76 -.031 .98 .072 .73 .003 .56 .027 .35 .085 .23 .042Z')
+ const chipBody=new Path2D('M-.93 -.53 L-.22 -1.16 .83 -.53 1 .46 .13 .92 -.79 .49Z')
+ const chipFace=new Path2D('M-.93 -.53 L-.22 -1.16 .83 -.53 .11 .02Z')
+ function rupture(c,n,t,col,lite,angle){
+  if(t>=.94)return
+  const hot=n===92||n===98,ice=n===100||n===93,blade=n===97||n===99
+  const u=sat((t-.035)*2.35),r=.14+1.58*(1-(1-u)**4),weight=1-smooth((t-.22)*1.58)
+  const edge=ice?'#beffff':hot?'#ffe65c':'#fff3cf'
+  c.save()
+  if(t<.45){
+   c.save();c.scale(1,.43)
+   c.globalAlpha=.92*weight
+   const start=angle+(blade?.44:0)
+   for(let j=0;j<3;j++){
+    const a=start+j*2.094+t*.57,b=a+1.53+.16*j
+    c.beginPath();c.arc(0,0,r,a,b);c.arc(0,0,r*(.61+.24*u),b,a,true);c.closePath()
+    c.fillStyle=ice?'#071948':'#290e22';c.fill()
+    c.beginPath();c.arc(0,0,r*.96,a,b-.12)
+    c.lineWidth=.084*(1-u)+.012;c.strokeStyle=col;c.stroke()
+    c.beginPath();c.arc(0,0,r,a+.19,b-.27)
+    c.lineWidth=.037*(1-u)+.01;c.strokeStyle=edge;c.stroke()
+   }
+   c.restore()
+  }
+  if(t<.29){
+   const f=1-smooth(t/.29),col2=ice?'#122778':hot?'#740323':'#250c27'
+   c.save();c.rotate(angle)
+   c.globalAlpha=f
+   c.scale(.61+.71*(1-f),.39+.65*(1-f))
+   for(let j=0;j<8;j++){
+    c.rotate(PI*.25);c.save()
+    c.scale((j%3===1?1.45:.78)*(blade&&j%2?.62:1),1)
+    c.fillStyle=col2;c.fill(fault);c.scale(.9,.62);c.fillStyle=col;c.fill(fault)
+    c.restore()
+   }
+   if(impactPrefs.flash){
+    shard(c,-.66,0,2.38,0,.14*f,edge)
+    shard(c,0,-.73,0,1.46,.09*f,'#fff')
+   }
+   c.restore()
+  }
+  // Choose the material and fan direction by the attacker's element.
+  for(let j=0;j<(lite?6:10);j++){
+   const v=(t-.025*(j%4))*(1.24+.08*(j%3))
+   if(v<=0||v>=1)continue
+   const a=n+j*2.4,dx=cos(a)*1.54+.47*cos(angle)
+   const dy=.54*sin(a)+.33*sin(angle),h=.68+.26*(j%4)
+   const x=dx*v,y=dy*v-h*4*v*(1-v)
+   const s=(.056+.019*(j%4))*(1-v*v)
+   c.save();c.translate(x,y);c.rotate(ice||hot?Math.atan2(dy+4*h*(v*2-1),dx)+PI/2:a+v*8)
+   c.scale(s,s*(ice?2.25:hot?1.75:1))
+   c.globalAlpha=1-smooth((v-.66)*3)
+   c.fillStyle=ice?'#08399d':hot?'#670421':'#221321';c.fill(chipBody)
+   c.fillStyle=j%2?col:edge;c.fill(chipFace)
+   if(ice||hot)shard(c,0,-.72,0,1.75,.23,edge)
+   c.restore()
+  }
+  c.restore()
+ }
  function cast(c,a,t,W,H,lite){
   const n=a.sovereign,col=color(n),x=a.cx*W/100,y=a.cy*H/100,r=min(a.w*W,a.h*H)/100
   if(!(r>0))return
   const k=1-exp(-16*t),fade=1-smooth((t-.49)/.51)
   const dir=x<W*.5?1:-1
   c.save();c.translate(x,y);c.scale(r,r)
-  const targets=a.hits.map(([px,py])=>[(px*.01*W-x)/r,(py*.01*H-y)/r])
+  if(a.echo){
+   c.save();c.translate(x,y);c.scale(r,r)
+   stamp(c,icon(n),0,0,1.44,1.44,0,1-smooth(t))
+   burst(c,t,col,true);c.restore();return
+  }
+  const targets=a.contacts??=a.hits.map(([px,py])=>[(px*.01*W-x)/r,(py*.01*H-y)/r])
+   .filter(([u,v])=>u*u+v*v>.36).slice(0,lite?3:8)
   const ground=.17
   c.save();c.translate(0,ground)
   fracture(c,t,col,lite,n)
@@ -370,7 +439,8 @@ globalThis.regalia=(()=>{
    if(!lite&&i<4&&Math.hypot(a,b)>.84)fracture(c,t,col,true,n+i)
    c.restore()
   }
-  c.scale(.88,.88);burst(c,t,col,lite);c.restore()
+  rupture(c,n,t,col,lite,Math.atan2(y-a.y*H*.01,x-a.x*W*.01))
+  c.scale(1.09,1.09);burst(c,t,col,lite);c.restore()
  }
  let last=-Infinity
  function accent(n){

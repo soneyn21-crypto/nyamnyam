@@ -23,7 +23,8 @@
  const css=document.createElement('style');
  css.textContent=`
 .yoriActor{background-position:0% var(--yrow,0%)}
-#grid .yoriActor{background-image:var(--ys)!important;background-size:var(--yn) 100%!important;background-position:0% 0%;image-rendering:auto}
+/* The board and both breathing layers sample one frame of the same horizontal sheet. */
+#grid .yoriActor{--boardStripSize:var(--yn) 100%;background-image:var(--ys)!important;background-size:var(--boardStripSize)!important;background-position:0% 0%;image-rendering:auto}
 #grid .yoriActor[data-yidle="2"]{animation:yoriIdle2 .9s steps(1,end) infinite var(--yd,0s)}
 #grid .yoriActor[data-yidle="1"]{animation:yoriBreath 1.6s ease-in-out infinite var(--yd,0s)}
 @keyframes yoriIdle2{0%{background-position:0% 0%}50%{background-position:var(--y1) 0%}}
@@ -41,7 +42,9 @@ body[data-power-low] #grid .yoriActor,.battleSleeping #grid .yoriActor{animation
   warm(st.src);
   const row=stageOf(grade)*50;
   const vars=`--yrow:${row}%;--ys:url(${st.src});--yn:${st.n*100}%;--y1:${pos(1,st.n)};--yd:-${(Math.random()*1.5).toFixed(2)}s;`;
-  return html.replace(/background-position:[^;"]*;?/,'').replace('class="piece dishArt cookedActor evoActor','class="piece dishArt cookedActor evoActor yoriActor')
+  // Keep the portrait row outside battle. A centered shorthand would
+  // override the strip origin on the board and between raid attacks.
+  return html.replace(/background:url\(([^)]+)\) center [\d.]+%\/100% 300% no-repeat/,'background-image:url($1);background-size:100% 300%;background-repeat:no-repeat').replace(/background-position:[^;"]*;?/,'').replace('class="piece dishArt cookedActor evoActor','class="piece dishArt cookedActor evoActor yoriActor')
    .replace('style="',`data-yori="${id}" data-yidle="${st.idle.length}" data-yn="${st.n}" style="${vars}`);
  }
  globalThis.foodEvolutionArt=yoriArt;

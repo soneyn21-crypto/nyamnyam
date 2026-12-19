@@ -5,6 +5,7 @@
   if(document.getElementById('boot')){setTimeout(ready,120);return}
   const params=new URLSearchParams(location.search)
   const roster=nyamSys.units.filter(u=>u.kind==='recipe').sort((a,b)=>a.no-b.no)
+  const trio=params.get('unit')==='trio'
   const dual=params.get('unit')==='032-052'
   const style=document.createElement('style')
   style.textContent=`
@@ -57,7 +58,7 @@
   }
   function start(u){
     const n=u.no,id=u.id
-    const deck=dual?['r032','r052']:[id]
+    const deck=trio?['r091','r092','r100']:dual?['r032','r052']:[id]
     panel.close()
     $('guest').click()
     setAutoMerge(false)
@@ -72,7 +73,14 @@
     s.time=(s.wave-1)*36;s.nextSpawn=s.time+.8;s.lastOfferTime=s.time
     s.linkedCards=Object.fromEntries(series53.linkDeck(deck))
     const key=Object.keys(s.linkedCards).find(k=>s.linkedCards[k]===id)
-    if(dual){
+    if(trio){
+     s.cooks=3
+     for(const [slot,uid] of [[2,'r091'],[4,'r092'],[0,'r100']]){
+      const recipe=Object.keys(s.linkedCards).find(k=>s.linkedCards[k]===uid)
+      const unit=s.board[slot]=makeUnit(dish(recipe),6,0)
+      unit.largeAt=slot
+     }
+    }else if(dual){
      for(const [slot,uid] of [[1,'r032'],[5,'r052']]){
       const recipe=Object.keys(s.linkedCards).find(k=>s.linkedCards[k]===uid)
       s.board[slot]=makeUnit(dish(recipe),4,0)
@@ -81,11 +89,11 @@
     playing=true;paused=false;syncBattleSleep()
     render()
     impactPrefs.shortSummon=false
-    if(!dual)confirmBoardMerge(8,1,preview(s,8,1),false)
+    if(!trio&&!dual)confirmBoardMerge(8,1,preview(s,8,1),false)
   }
   pages.onchange=fill
   document.body.append(panel)
-  const selected=roster.find(u=>u.no===(dual?32:Number(params.get('unit'))))
+  const selected=roster.find(u=>u.no===(trio?91:dual?32:Number(params.get('unit'))))
   if(selected)start(selected)
   else{
    fill()
