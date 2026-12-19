@@ -1,4 +1,145 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><style id="layout26">@layer layout26 {
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style id="buttons27">@layer buttons27 {
+/* Heights include the frame. Let existing taller rows win. */
+:root{
+ --ny-tab:clamp(36px,10.2dvh,48px);
+ --ny-action:clamp(40px,11.65dvh,56px);
+ --ny-bar:clamp(40px,10.7dvh,46px)
+}
+#stageOrder,#heroGrowthSwitch,.inventory header button,.lobWallet .lobCoin,
+#shopFilters :is(input,select,button),.sysCodexTop .p16Old,.sysHead .p16Story,
+#worldPick,#supperBook nav :is(button,select),#supperBook footer button,
+#openLibrary,.filmSkip,.heroPickerFilters button,
+#dialog .recipeTabs button,#recipeSearch,#recipeRole,
+#heroPanel details>summary,.settingsHelp summary{
+ min-height:var(--ny-bar)!important
+}
+#stageOrder,#heroGrowthSwitch{font-size:clamp(12px,3.2dvh,15px)!important}
+#heroPanel .heroFilters{min-height:var(--ny-tab)!important;flex:none!important}
+#heroPanel .heroChoose,#heroPanel .heroDetails:has(.heroDeploy)>button{
+ min-height:var(--ny-tab)!important;flex-shrink:0!important;font-size:clamp(12px,3.35dvh,17px)!important
+}
+#heroPanel .heroDetails>button.heroDeploy{min-height:var(--ny-action)!important;font-size:clamp(15px,3.8dvh,19px)!important}
+#heroPanel .heroPortrait{--foot:clamp(40px,11.5dvh,60px)!important}
+#heroPanel .stdGrade button{min-height:clamp(34px,9.8dvh,50px)!important}
+#chefAuth form button,.rewardMail button,.drawQuote summary,
+
+#dialog .settingDone,#dialog .p16ExRec{
+ min-height:var(--ny-action)!important;flex-shrink:0!important
+}
+#dialog .settingDone{width:min(90%,460px)!important;align-self:center!important;margin-inline:auto!important}
+#dialog .exchangeNav button{min-height:var(--ny-tab)!important}
+#dialog .options .tradeOther21{min-height:var(--ny-bar)!important}
+#dialog .jokerUtilityR07{min-height:var(--ny-tab)!important}
+.passBook[open]{grid-template-rows:auto auto auto minmax(0,1fr) auto!important}
+.passBook header,.passBook .passNote,.passBook .passStep button,.passBook header button,.passBook .passUnlock{
+ min-height:var(--ny-tab)!important
+}
+.passBook .passStep{min-height:calc(var(--ny-tab) + 10px)!important}
+.passBook .passAll{min-height:var(--ny-action)!important}
+/* Reserve space below rare cards for the pager and the full purchase strip. */
+#collectionLab .labNav button,#collectionLab .collectionHead .batchAction{
+ min-height:clamp(40px,10.6dvh,46px)!important
+}
+#collectionLab .cardLibrary.forge aside button,#collectionLab .cardExchange summary,
+#collectionLab .cardLibrary.forge aside,.cardPages21 button,#collectionLab .recap23{
+ min-height:var(--ny-tab)!important
+}
+#collectionLab .forgeDetail :is(.forgeAction,.foilUp),#collectionLab .collectionActions button,
+.packOpening .skip,.packOpening .advance{
+ min-height:var(--ny-action)!important
+}
+.packOpening .advance{bottom:2dvh!important;font-size:clamp(14px,3.8dvh,18px)!important;padding-inline:12px!important}
+#collectionLab .collectionFooter:has(.collectionActions button){min-height:calc(var(--ny-action) + 1dvh)!important}
+#collectionLab .collectionActions:has(button){min-height:var(--ny-action)!important}
+@media (orientation:landscape) and (min-height:380px){
+ .wrap .layout .kitchen.fixedHand:not(.practiceKitchen){
+  grid-template-rows:clamp(88px,25dvh,150px) clamp(46px,12.5dvh,62px) var(--ny-tab) clamp(52px,14.5dvh,92px) var(--bar) var(--ny-action)!important
+ }
+ .kitchen.fixedHand :is(.exchangeGuideLine,#turnStart){height:100%!important;max-height:none!important}
+}
+#dialog :is(.recipeHintToggle,.retryCancel,.retryConfirm){
+ min-height:max(44px,var(--ny-action))!important
+}
+/* Keep the story and passive toggle together, even when deployment is first. */
+#heroPanel .heroDetails:has(>button.heroDeploy):has(>button:not(.heroDeploy)){
+ display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)!important;
+ grid-auto-rows:max-content!important;align-content:start!important;
+ align-items:center!important;column-gap:6px!important;row-gap:clamp(3px,.94dvh,8px)!important
+}
+#heroPanel .heroDetails:has(>button.heroDeploy)>*{grid-column:1/-1!important}
+#heroPanel .heroDetails:has(>button.heroDeploy):has(>button:not(.heroDeploy))>:is(button:not(.heroDeploy),label){
+ grid-column:auto!important;order:10!important;width:100%!important;
+ min-width:0!important;white-space:normal!important;margin:0!important;
+ padding-inline:2px!important;line-height:1.15!important;word-break:keep-all!important
+}
+#heroPanel .heroDetails:has(.heroDeploy)>label{height:auto!important;min-height:var(--ny-tab)!important}
+#collectionLab .recap23{height:var(--ny-tab)!important;box-sizing:border-box!important;padding-block:0!important}
+@media (orientation:landscape){
+ #dialog:has(.route23){padding-block:clamp(9px,3dvh,22px)!important}
+ #dialog:has(.route23) .dialogBody p{margin:1px auto!important}
+ #dialog .route23{font-size:min(.99vw,1.36dvh,8px)!important}
+}
+@media (orientation:landscape) and (max-height:350px){
+ #dialog .route23{font-size:min(.99vw,1.30dvh)!important}
+ #dialog .options .tradeOther21{min-height:36px!important}
+ #heroPanel .heroDetails:has(.heroDeploy){padding-block:3px!important}
+}
+#titleOrder{min-height:var(--ny-bar)!important}
+#heroPanel .heroPortrait[data-chef] > small:nth-child(3){top:auto!important;bottom:calc(var(--foot) + 3%)!important}
+@media (orientation:landscape) and (max-height:375px){
+ #heroPanel .heroDetails:has(>button.heroDeploy)>p{line-height:1.2!important;margin-block:0!important}
+ #heroPanel .heroDetails:has(>button.heroDeploy)>:is(.heroFilters,.heroDeploy){
+  order:-5!important;grid-column:auto!important;width:100%!important;min-width:0!important;
+  height:40px!important;min-height:40px!important;font-size:12px!important;padding-inline:2px!important
+ }
+ #heroPanel .heroFilters .heroChoose{min-height:40px!important;padding-inline:1px!important}
+ #heroPanel .heroDetails:has(>button.heroDeploy) button:before{flex:none!important;width:16px!important;height:16px!important}
+ #heroPanel .heroDetails:has(>button.heroDeploy) button{gap:1px!important;white-space:normal!important;word-break:keep-all!important}
+}
+@media (orientation:landscape) and (max-height:379px){
+ .wrap .layout .kitchen.fixedHand:not(.practiceKitchen){
+  grid-template-rows:minmax(0,1fr) clamp(39px,13.7dvh,48px) clamp(31px,10.8dvh,40px) clamp(44px,15.6dvh,54px) clamp(41px,14.4dvh,48px) clamp(35px,12.4dvh,44px)!important
+ }
+ .kitchen.fixedHand :is(.exchangeGuideLine,#turnStart,#reroll,#exchange,#wild,#slots,#summary,.cookActionRow,#cook,#pokerChaseActions){
+  min-height:0!important;height:100%!important;max-height:100%!important
+ }
+}
+@media (orientation:landscape) and (max-height:310px){
+ #heroPanel[data-hero-tab=job]:not(.heroPicking){height:98dvh!important;max-height:98dvh!important}
+ #heroPanel .heroDetails:has(>button.heroDeploy){row-gap:2px!important}
+ #heroPanel .heroDetails:has(>button.heroDeploy)>p{line-height:1.15!important}
+ #dialog.battleSettingsMenu:has(.settingDone){padding-block:10px!important;max-height:98dvh!important;height:auto!important}
+ #dialog.battleSettingsMenu:has(.settingDone) h2{height:44px!important;min-height:0!important;margin-block:0!important}
+ #dialog.battleSettingsMenu:has(.settingDone) .options{max-height:none!important}
+ #dialog .route23{font-size:min(.99vw,1.23dvh)!important}
+}
+/* On tall screens spend the spare height on the actions and their labels. */
+@media(min-height:500px) and (orientation:landscape){
+ #heroPanel .heroDetails:has(>button.heroDeploy):has(>button:not(.heroDeploy)){
+  align-content:space-evenly!important;row-gap:8px!important
+ }
+ #heroPanel .heroDetails:has(.heroDeploy) :is(.heroChoose,.heroFilters),
+ #heroPanel .heroDetails:has(.heroDeploy)>button{
+  min-height:clamp(50px,10dvh,68px)!important;font-size:clamp(17px,3.4dvh,22px)!important
+ }
+ #heroPanel .heroDetails>button.heroDeploy{min-height:clamp(54px,11dvh,74px)!important}
+ #heroPanel .heroDetails:has(.heroDeploy)>p{font-size:clamp(15px,2.9dvh,19px)!important;line-height:1.28!important}
+ #heroGrowthSwitch,#stageOrder{font-size:17px!important}
+ .attendance .attClaim,.settingsGrid>button:not([hidden]),.rewardMail button,#chefAuth form input,
+ #store .stdCard:not(.stdBanner,.stdPinFree) .stdPrice{
+  min-height:clamp(48px,8.8dvh,58px)!important
+ }
+}
+.stdGradeSheet .titleOpen{min-height:max(42px,var(--ny-action))!important}
+@media(min-height:500px) and (orientation:landscape){
+ #store .stdCard:not(.stdBanner,.stdPinFree) .stdPrice{align-self:end!important}
+}
+@media (orientation:landscape){
+ #dialog .route23{grid-template-rows:5.15em 11.35em 3.4em 4em 8.6em 6.5em!important}
+ #dialog .route23 .buy23{width:75%!important}
+}
+}
+</style><style id="layout26">@layer layout26 {
 /* The scroll viewport may shrink. Content tracks and footer actions may not. */
 .titleBook .titleGrid{
  grid-template-rows:none!important;grid-auto-rows:max-content!important;
@@ -1843,7 +1984,7 @@ window.cardPages21=(length,size,paint)=>{
 <p>진행 기록은 이 기기에 저장돼요. 같은 탭에서 새로고침하면 전투를 이어갈 수 있어요.</p>
 <section id="emailFields"><label>이메일<input disabled placeholder="이메일 주소"></label><label>비밀번호<input disabled type="password" placeholder="비밀번호"></label><label id="repeatPassword">비밀번호 확인<input disabled type="password" placeholder="비밀번호 다시 입력"></label><button disabled id="emailAction"></button><button data-page="quick">간편 계정 연결</button></section>
 <section id="providers" hidden><button disabled>Google로 계속하기 · 이용 불가</button><button disabled>Apple로 계속하기 · 이용 불가</button><button disabled>카카오로 계속하기 · 이용 불가</button><button data-page="signup">이메일로 가입</button></section>
-<button class="go" id="dialogGuest">게스트로 입장</button></dialog><div id="rotateNotice" role="note">가로 화면에서는 카드를 한 줄로 볼 수 있어요.</div><div class="wrap"><header class="top"><div><h1>냠냠디펜스 <span class="tag">20261219.1405</span></h1><div class="sub">레시피 디펜스</div></div><div class="row"><button id="homeButton">홈</button><button id="mode" hidden>솔로</button><button id="soundToggle" hidden>소리 켬</button><button id="pause">일시정지</button><button id="book" hidden>요리 조합표</button><button id="rankbook" hidden>요리 족보</button><button id="reset" hidden>다시 하기</button></div></header><main class="layout"><section class="panel"><div class="hud"><div><small id="stageWaveLabel">웨이브</small><strong id="wave">1 / 5</strong></div><div><small id="clockLabel">남은 시간</small><strong id="time">3:00</strong></div><div id="danger"><small>살아있는 적</small><strong id="count">0 / 100</strong></div><div><small><span class="piece" style="background-position:100% 100%"></span> 코인</small><strong id="coins">35</strong></div><button id="speed" type="button" aria-label="전투 배속 변경">1×</button><button id="matchMenu" type="button" aria-label="전투 설정과 도감">설정</button></div><div id="stageCue"></div><div id="tutorialGuide" role="status" aria-live="polite" hidden><div class="tutorialCopy"><b id="tutorialStep"></b><span id="tutorialText"></span><progress id="tutorialProgress" max="12" value="1" aria-label="튜토리얼 진행 단계"></progress></div><div class="tutorialNext"><span aria-hidden="true">→</span><strong id="tutorialAction"></strong><button id="tutorialExit">연습 종료</button></div></div><div class="combinebar" id="unitInspectBar" hidden><button id="inspect" hidden>선택 유닛 정보</button></div><div id="versusFields"><div id="myArena"><div id="myArenaCaption" class="versusCaption" hidden><b>내 전장</b><span id="myArenaStats"></span></div><div class="mapViewport"><div class="field" id="field"><div id="contextGuide" hidden role="status" aria-live="polite"></div><div class="track"></div><span class="routeMarker spawnGate"><img src="art/ui/spawn-gate.webp" alt="몬스터 출현"><b aria-hidden="true">➜</b></span><span class="routeMarker kitchenGoal"><img src="art/ui/icon-chefhat.webp" alt="주방 도착"><b aria-hidden="true">↑</b></span><svg id="unitRangeLayer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden><defs><radialGradient id="auraRange"><stop stop-color="#fff3a5" stop-opacity=".04"/><stop offset=".72" stop-color="#36e4c5" stop-opacity=".12"/><stop offset="1" stop-color="#098478" stop-opacity=".35"/></radialGradient></defs><rect id="rangeArea"/><path id="reachRoad" fill="none" stroke="#fff497" stroke-linecap="round" stroke-width="5" vector-effect="non-scaling-stroke"/><path id="rangeLines"/></svg><div class="grid" id="grid"></div><div id="enemies"></div><div id="rareArrival" role="status" aria-live="polite" hidden></div><div id="battleMoment" role="status" aria-live="polite" hidden><strong></strong><small></small></div><svg class="fx" id="fx" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div></div></div><section id="rivalArena" hidden aria-label="AI 상대 전장"><div class="versusCaption"><b>AI 상대</b><span id="rivalArenaStats"></span></div><div class="mapViewport"><div id="rivalField" class="field"><div class="grid" id="rivalGrid"></div><div id="rivalEnemies"></div><svg id="rivalFx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div></section></div><div class="bar"><i id="progress" style="width:100%;transform-origin:left;transform:scaleX(0)"></i></div><div id="chefBar" hidden><span id="chefAvatarSprite" role="img" aria-label="플레이어 외형" hidden></span><span id="chefName"></span><button id="chefCast" type="button" disabled>고유 기술</button></div><div id="strategyTip" role="status" aria-live="polite" hidden></div><div class="hint" id="hint">요리를 소환하세요.</div><div class="ai" id="ai" hidden><b>AI 상대</b> · <span id="aistat"></span><div class="mini" id="aigrid"></div></div><div class="log" id="log"></div></section><section class="panel kitchen">
+<button class="go" id="dialogGuest">게스트로 입장</button></dialog><div id="rotateNotice" role="note">가로 화면에서는 카드를 한 줄로 볼 수 있어요.</div><div class="wrap"><header class="top"><div><h1>냠냠디펜스 <span class="tag">20261219.1435</span></h1><div class="sub">레시피 디펜스</div></div><div class="row"><button id="homeButton">홈</button><button id="mode" hidden>솔로</button><button id="soundToggle" hidden>소리 켬</button><button id="pause">일시정지</button><button id="book" hidden>요리 조합표</button><button id="rankbook" hidden>요리 족보</button><button id="reset" hidden>다시 하기</button></div></header><main class="layout"><section class="panel"><div class="hud"><div><small id="stageWaveLabel">웨이브</small><strong id="wave">1 / 5</strong></div><div><small id="clockLabel">남은 시간</small><strong id="time">3:00</strong></div><div id="danger"><small>살아있는 적</small><strong id="count">0 / 100</strong></div><div><small><span class="piece" style="background-position:100% 100%"></span> 코인</small><strong id="coins">35</strong></div><button id="speed" type="button" aria-label="전투 배속 변경">1×</button><button id="matchMenu" type="button" aria-label="전투 설정과 도감">설정</button></div><div id="stageCue"></div><div id="tutorialGuide" role="status" aria-live="polite" hidden><div class="tutorialCopy"><b id="tutorialStep"></b><span id="tutorialText"></span><progress id="tutorialProgress" max="12" value="1" aria-label="튜토리얼 진행 단계"></progress></div><div class="tutorialNext"><span aria-hidden="true">→</span><strong id="tutorialAction"></strong><button id="tutorialExit">연습 종료</button></div></div><div class="combinebar" id="unitInspectBar" hidden><button id="inspect" hidden>선택 유닛 정보</button></div><div id="versusFields"><div id="myArena"><div id="myArenaCaption" class="versusCaption" hidden><b>내 전장</b><span id="myArenaStats"></span></div><div class="mapViewport"><div class="field" id="field"><div id="contextGuide" hidden role="status" aria-live="polite"></div><div class="track"></div><span class="routeMarker spawnGate"><img src="art/ui/spawn-gate.webp" alt="몬스터 출현"><b aria-hidden="true">➜</b></span><span class="routeMarker kitchenGoal"><img src="art/ui/icon-chefhat.webp" alt="주방 도착"><b aria-hidden="true">↑</b></span><svg id="unitRangeLayer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden><defs><radialGradient id="auraRange"><stop stop-color="#fff3a5" stop-opacity=".04"/><stop offset=".72" stop-color="#36e4c5" stop-opacity=".12"/><stop offset="1" stop-color="#098478" stop-opacity=".35"/></radialGradient></defs><rect id="rangeArea"/><path id="reachRoad" fill="none" stroke="#fff497" stroke-linecap="round" stroke-width="5" vector-effect="non-scaling-stroke"/><path id="rangeLines"/></svg><div class="grid" id="grid"></div><div id="enemies"></div><div id="rareArrival" role="status" aria-live="polite" hidden></div><div id="battleMoment" role="status" aria-live="polite" hidden><strong></strong><small></small></div><svg class="fx" id="fx" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div></div></div><section id="rivalArena" hidden aria-label="AI 상대 전장"><div class="versusCaption"><b>AI 상대</b><span id="rivalArenaStats"></span></div><div class="mapViewport"><div id="rivalField" class="field"><div class="grid" id="rivalGrid"></div><div id="rivalEnemies"></div><svg id="rivalFx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div></section></div><div class="bar"><i id="progress" style="width:100%;transform-origin:left;transform:scaleX(0)"></i></div><div id="chefBar" hidden><span id="chefAvatarSprite" role="img" aria-label="플레이어 외형" hidden></span><span id="chefName"></span><button id="chefCast" type="button" disabled>고유 기술</button></div><div id="strategyTip" role="status" aria-live="polite" hidden></div><div class="hint" id="hint">요리를 소환하세요.</div><div class="ai" id="ai" hidden><b>AI 상대</b> · <span id="aistat"></span><div class="mini" id="aigrid"></div></div><div class="log" id="log"></div></section><section class="panel kitchen">
 <div class="handLabel owned">지금 내 패</div>
 <div class="fightBanner">
   <img src="art/ui/icon-swords.webp" alt=""><strong>전투 중</strong><span id="fightWave"></span>
