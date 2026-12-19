@@ -229,8 +229,8 @@
     b.onclick=()=>{if(busy)return;if(i===2){dlg.close();return}monthly=!!i;draw()};head.append(b);
    }
    const note=node('div','passNote',monthly?'매일 첫 클리어 · 1단계': '스테이지별 하루 첫 승 +25 · 미션 +25~100');
-   const locked=node('button','passUnlock',s.premium?'유료 개방 완료':'유료 개방 · 체험');
-   locked.disabled=!!s.premium||!!window.NYAM_RELEASE;
+   const locked=node('button','passUnlock',s.premium?'유료 개방 완료':'판매 준비 중');
+   locked.disabled=true;
    locked.onclick=async()=>{
     if(busy||!await window.batchConfirm(monthly?'월간 패스':'시즌 패스','실제 결제 없이 이번 달 유료 보상을 열어요',['이미 달성한 보상도 받을 수 있어요'],'','개방'))return;
     if(await collectionLab.passEvent(track,'unlock'))draw();

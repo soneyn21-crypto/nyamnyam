@@ -4,12 +4,16 @@
  // Progress that older clients kept only on the device. Never transfer device
  // settings, login tokens or a guest's progress into an existing account.
  const extra=['herograde','stars','library','reel','titles','recipeJournal','records','hands.seen','firstwin','guardianGoal','feast.best','restaurant','bestwave','shop.wishes','firstPurchase','speed3.owned'].map(x=>'nyamnyam.play.'+x+'.v1')
+ // Rewards, purchases and their claim flags travel in a single revision.
+ // Keep volume, power mode, auto-use preferences and authentication device-local.
+ extra.push(...['wallet','inv','shopown','daily','losestreak'].map(x=>'nyamnyam.play.'+x+'.v1'))
+ extra.push('nyamnyam.play.ads.state','nyamnyam.play.ads.deals','nyamnyam.play.ads.idle','nyamnyam.play.ads.adfree')
  extra.push('nyamnyam.play.fragments.v2','nyamnyam.play.story.v2')
  keys.push(...extra)
  const snapshot=()=>Object.fromEntries(keys.filter(k=>localStorage.getItem(k)!=null).map(k=>[k,localStorage.getItem(k)]))
  function restore(values){for(const k of keys)typeof values[k]==='string'?localStorage.setItem(k,values[k]):localStorage.removeItem(k)}
  const request=async body=>{
-  if(cloud)return (await import('./cloud.js?v=sync95')).account(body)
+  if(cloud)return (await import('./cloud.js?v=wave22')).account(body)
   const r=await fetch('/account-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<15000})
   if(!r.ok)throw Error('서버에 연결하지 못했습니다')
   const d=await r.json()
@@ -64,9 +68,18 @@
    if(uncertain||last!==JSON.stringify(data))throw e
   }
  }
+ let queued=false
  function save(){
   if(!owner())return
-  if(!saving)saving=upload().catch(e=>{
+  // A visibility change or logout can race an earlier autosave. Drain the newest
+  // snapshot after confirmation, never issue two writes at the same revision.
+  if(saving){queued=true;return saving}
+  saving=(async()=>{
+   do{
+    queued=false
+    await upload()
+   }while(queued&&owner()&&JSON.stringify(snapshot())!==last)
+  })().catch(e=>{
    if(!owner())return
    if(e.message.includes('로그인')){stopped=true;button.textContent='다시 로그인'}
    update(e instanceof TypeError||e.name==='TimeoutError'?'오프라인 · 저장 대기':e.message)
@@ -185,7 +198,7 @@
    badge.textContent=checked?'로그인 중':'계정 확인 중'
    hint.prepend(badge)
   }
-  update(existing?'인증 메일을 기다릴 필요가 없어요.':status||(connected?'모험 진행 · 편성 · 영웅 자동 저장':'다른 서비스와 다른 비밀번호를 사용하세요.'))
+  update(existing?'인증 메일을 기다릴 필요가 없어요.':status||(connected?'모험 · 영웅 · 지갑 · 보유품 자동 저장':'다른 서비스와 다른 비밀번호를 사용하세요.'))
   if(!dialog.open)dialog.showModal()
  }
  dialog.onclose=()=>{waiting=false;clearTimeout(resumeTimer);clearInterval(timer);pw.value='';if(!user)status=''}
@@ -256,7 +269,7 @@
     if(!owner()||initialRev!==rev)return
     if(remote.rev===d.rev&&matches(remote.snapshot,current)){accept(remote,current);return}
    }
-   if(d.name===user&&d.rev===rev){checked=true;update('모험 진행 · 편성 · 영웅 자동 저장')}else{stopped=true;update('다시 로그인해 주세요');button.textContent='다시 로그인'}
+   if(d.name===user&&d.rev===rev){checked=true;update('모험 · 영웅 · 지갑 · 보유품 자동 저장')}else{stopped=true;update('다시 로그인해 주세요');button.textContent='다시 로그인'}
   }).catch(e=>{
    if(!owner()||initialRev!==rev)return
    if(e.message.includes('로그인')){stopped=true;update('로그인이 만료됐어요.');button.textContent='다시 로그인'}

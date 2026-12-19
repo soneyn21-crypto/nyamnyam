@@ -171,7 +171,11 @@ function stageHealth(s,type){
  // Standard solo orchard, kill economy. Keep bosses and the first two waves intact.
  const relief=expandedBoss(s)&&s.stageNo===1&&s.economy==='kill'&&wave>=3&&type!=='boss'&&
    typeof RECIPE_LAB!=='undefined'&&!RECIPE_LAB&&!s.ingredientDeck;
- const scale=relief?(orchardLateHP[s.levelNo]??1):1;
+ // Normal solo only. Ease the late escort backlog without reducing boss health.
+ const story=expandedBoss(s)&&!s.floor&&!s.difficulty&&s.economy==='kill'&&turnBattle(s)&&!RECIPE_LAB&&!s.ingredientDeck&&!globalThis.nyamSysBattle?.active;
+ const escorts=story&&type!=='boss'&&wave>=4;
+ const ease=escorts&&s.stageNo===5?1-.065*Math.min(1,(s.levelNo||1)/12):1;
+ const scale=(relief?(orchardLateHP[s.levelNo]??1):1)*ease;
  if(!stageActive(s))return opening*challenge*scale;
  const w=s.stageNo,l=s.levelNo||1;
  // Keep early pressure close to orchard; compensate for armor density later.

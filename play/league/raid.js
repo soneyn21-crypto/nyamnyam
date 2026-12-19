@@ -211,7 +211,7 @@ export function raid(root,btn,submit){
   lastPop=[]
   if(report){report.hidden=true;$('.charge').style.display=''}
   window.perf53?.raid('start',team.length)
-  active=true;time=damage=shield=round=0;nextBlow=4.5;protectedNow=false
+  active=true;time=damage=shield=round=0;nextBlow=4.5;protectedNow=false;warn.hidden=true;field.classList.remove('danger','guarded')
   contributions=[0,0,0,0]
   for(const f of team){
    reset(f)
@@ -240,13 +240,17 @@ export function raid(root,btn,submit){
    disconnected=false
    previous=performance.now()
    guard.disabled=!active||warn.hidden||protectedNow
-   go.disabled=!team.length
+   go.disabled=!active&&(pending||disconnected||!team.length)
    note(active?(warn.hidden?'연결 복구 · 토벌을 계속합니다.':'보스 공격 예고 · 방어를 확인하세요.'):'연결이 복구됐습니다.')
   }
   const level=1+Math.floor(d.total/30000),hp=30000-d.total%30000
   const gain=hit?Math.max(0,d.mine-mine):0
+  const changed=mine!==d.mine
   mine=d.mine;weak=d.weak
-  waitUntil=Math.max(waitUntil,performance.now()+Math.max(d.wait,gain?3:0)*1000)
+  // Server reports whole seconds rounded up. Do not restart the rounded
+  // timer on every poll or add another 3s after recovering a lost response.
+  const next=performance.now()+Math.max(0,Math.min(3,d.wait))*1000
+  waitUntil=changed||hit||!waitUntil?next:Math.min(waitUntil,next)
   if(hit){
    window.perf53?.raid('hit',gain)
    pending=false;damage+=gain
@@ -254,7 +258,7 @@ export function raid(root,btn,submit){
     pop(58,15,'공동 피해 −'+gain,'#ffde64')
     shield=0;contributions=[0,0,0,0];meter()
    }
-   if(!active){reportReady();go.disabled=false;note('이번 피해 '+fmt(damage)+' · 시즌 누적 '+fmt(mine))}
+   if(!active){reportReady();go.disabled=disconnected||!team.length;note('이번 피해 '+fmt(damage)+' · 시즌 누적 '+fmt(mine))}
   }
   if(tier!==level){
    if(active)finish(level<tier?'시즌 변경':'보스 격파')
@@ -265,7 +269,7 @@ export function raid(root,btn,submit){
    $('.raidHud b').textContent=tier+'단계 · '+window.chronicle.at(n)[0]
    field.style.backgroundImage='url('+(skin&&skin!=='house'?'art/mapskin/'+skin:'map2-'+n)+'.webp)'
    if(!team.length||go.textContent==='레이드 시작')note(team.length?'방어를 깨면 가장 큰 피해를 준 속성으로 공동 체력을 깎습니다.':'덱 편성에서 출전할 요리몬을 선택하세요.')
-   go.disabled=!team.length
+   go.disabled=!active&&(pending||disconnected||!team.length)
   }
   $('.life i').style.width=hp/300+'%'
   $('.life span').textContent=fmt(hp)+' / 30,000'

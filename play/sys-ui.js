@@ -456,13 +456,14 @@
     for(let i=0;i<4;i++){const layer=h('span','');layer.style.setProperty('--i',i);layer.append(icon.cloneNode());stack.append(layer)}
     icon.replaceWith(stack);
    }
-   if(window.NYAM_RELEASE===true){b.disabled=true;b.querySelector('small').textContent='판매 준비 중'}
+   if(window.NYAM_RELEASE===true||window.NYAM_LIVE_ECONOMY){b.disabled=true;b.querySelector('small').textContent='판매 준비 중'}
    b.onclick=()=>fakePay(name,price,()=>{S.fakeBuy(id);toast('구매 완료 · '+name);open('shop')});grid.append(b);
   }
   body.append(h('p','sysHint','무료 뽑기권은 미션·첫 클리어·패스로 넉넉히 받아요'));
  }
  // 가짜 결제창: 실제 결제·SDK 연결 없음. 누르면 바로 지급(체험).
  function fakePay(name,price,ok){
+  if(window.NYAM_LIVE_ECONOMY)return;
   const d=h('dialog','sysOdds');d.innerHTML='<h3>'+esc(name)+'</h3><p>'+esc(price)+' · 이 판은 무료 체험으로 지급돼요</p><div class="sysRow"><button type="button" class="sysBtn">취소</button><button type="button" class="sysBtn primary">받기</button></div>';
   const [no,yes]=d.querySelectorAll('button');no.onclick=()=>d.close();yes.onclick=()=>{d.close();ok()};
   d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
@@ -484,7 +485,7 @@
  function viewPass(){
   const st=S.state,lv=S.passLevel();
   const top=h('div','sysPassTop','<b>시즌 '+st.pass.season+' 패스 · '+lv+'/'+S.PASS_LV+'</b><i class="sysBar"><i style="width:'+Math.round((st.pass.xp%S.PASS_XP)/S.PASS_XP*100)+'%"></i></i>');
-  if(!st.pass.premium&&window.NYAM_RELEASE!==true){const b=h('button','sysBtn primary','유료 줄 열기');b.type='button';b.onclick=()=>fakePay('시즌 패스','₩9,900',()=>{S.fakeBuy('pass');toast('유료 줄이 열렸어요');open('pass')});top.append(b)}
+  if(!st.pass.premium&&window.NYAM_RELEASE!==true&&!window.NYAM_LIVE_ECONOMY){const b=h('button','sysBtn primary','유료 줄 열기');b.type='button';b.onclick=()=>fakePay('시즌 패스','₩9,900',()=>{S.fakeBuy('pass');toast('유료 줄이 열렸어요');open('pass')});top.append(b)}
   const pending=S.passRows().filter(r=>r.open).flatMap(r=>[...(!r.gotFree?[[r.lv,'free']]:[]),...(st.pass.premium&&!r.gotPaid?[[r.lv,'paid']]:[])]);
   const all=h('button','sysBtn primary',pending.length?'모두 받기 ('+pending.length+')':'받을 보상 없음');
   all.disabled=!pending.length;

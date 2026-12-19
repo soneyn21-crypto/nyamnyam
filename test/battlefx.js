@@ -1095,6 +1095,15 @@
    if(keep.length)baseContacts.call(this,field,keep,{...prefs,numbers:false});
   };
  }
+ // Prime the empty effects surface once per field size during preparation.
+ const field=document.getElementById('enemies');
+ if(field)new ResizeObserver(([{contentRect:r}])=>{
+  if(r.width<40||r.height<40||!globalThis.stdTurn?.on()||stdTurn.phase!=='prep')return;
+  ready();
+  if(!globalThis.stdPower?.low||sparkFrame)return;
+  const w=Math.round(r.width),h=Math.round(r.height);
+  if(pen.canvas.width!==w||pen.canvas.height!==h){pen.canvas.width=w;pen.canvas.height=h;pen.clearRect(0,0,w,h)}
+ }).observe(field);
  window.stdBattleFx={tier,preferRange,sweep,clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();
 

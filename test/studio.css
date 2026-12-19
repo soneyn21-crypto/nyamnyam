@@ -557,3 +557,13 @@
  html body #homeScreen #playMenu .lobMain #record{display:none!important}
  body:has(#homeScreen:not([hidden])) .nySpeech{display:none!important}
 }
+
+/* wave22 */
+@layer studio {
+ @media(max-width:520px){
+  #sysHub .deckLibrary{grid-template-columns:minmax(0,1fr)!important}
+  #sysHub .deckSlot{grid-template-columns:minmax(0,1fr) 30%!important}
+  #sysHub .deckLibrary .deckSlot button{font-size:14px!important;height:40px!important}
+  dialog.stdDaily .msRow button,.stdDaily .msList .msRow button{font-size:14px!important;padding-inline:3px!important}
+ }
+}

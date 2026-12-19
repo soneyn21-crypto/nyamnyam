@@ -1,8 +1,8 @@
 // 12/15 광고·방치 보상 — 실제 광고 SDK·결제는 연결하지 않는다(가짜 3초 광고 · 가짜 구매).
 // 출시 때는 window.nyamAdProvider 를 실제 SDK 어댑터로 바꾸면 된다(showRewarded/buyAdFree/restore).
 (()=>{
- const release=window.NYAM_RELEASE===true;
- const P=release?'nyamnyam.play.release.ads.':'nyamnyam.play.ads.';
+ const release=window.NYAM_RELEASE===true||window.NYAM_LIVE_ECONOMY;
+ const P=window.NYAM_RELEASE?'nyamnyam.play.release.ads.':'nyamnyam.play.ads.';
  const CFG=window.NYAM_ADS={
   adMs:3000,
   limits:{freeDraw:3,trade:5,shopRefresh:3,attend:1},   // 하루 횟수

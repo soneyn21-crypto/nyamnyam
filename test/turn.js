@@ -4,7 +4,14 @@
  if(typeof step!=='function'||window.stdTurn)return;
  const KEY='nyamnyam.play.turn.v1',GRADE=3,ROUNDS=8,EXTRA=3,K=[1.1,1.2,1.5,1.9,3,4.7,7.5,11.8],K_EASY=[1,1.1,1.35,1.8,2.8,4.4,7,9.8];
  // 12/13 대표 확정: 턴제를 기본으로 고정. (자동 테스트는 window.stdTurnInTest 를 켠 경우만, 비상용으로 저장 키 off 면 꺼짐)
- const enabled=()=>{try{if(navigator.webdriver&&!window.stdTurnInTest)return false;return localStorage.getItem(KEY)!=='off'}catch{return false}};
+ const readEnabled=()=>{try{if(navigator.webdriver&&!window.stdTurnInTest)return false;return localStorage.getItem(KEY)!=='off'}catch{return false}};
+ // Hundreds of hits in one fixed step share the turn setting. Re-read after the step.
+ let lockedMode
+ const enabled=()=>lockedMode??readEnabled()
+ function fightStep(s,dt,isAI){
+  const prior=lockedMode;lockedMode=true
+  try{return baseStep.call(this,s,dt,isAI)}finally{lockedMode=prior}
+ }
  const on=()=>{try{return enabled()&&mode==='solo'&&!tutorialActive}catch{return false}};
  let phase='prep',owner=null,bar=null;
  // 엔진의 3분(5웨이브) 시계는 그대로 두고, 4웨이브 구간 끝에서 시계를 한 구간 되감아 라운드를 늘린다(시각 기준 값들도 같이 옮김)
@@ -259,7 +266,14 @@ body[data-turn="fight"] .pairSpark{display:none}
   const now=performance.now();if(busy){if(!yieldSince)yieldSince=now;if(now-yieldSince>4000)busy=false;clearTimeout(yieldTimer);yieldTimer=setTimeout(yieldTo,4100)}else yieldSince=0;
   bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();if(playing)syncEnemies(s.enemies);try{prev=globalThis.stdPower?.low&&s.enemies.length>=60?0:performance.now()}catch{}}
+ function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();
+  // Let the fight HUD settle before mounting the crowd and its first contacts.
+  if(playing&&globalThis.stdPower?.low&&s.enemies.length>=60){
+   primeTurn(s);
+  }else{
+   if(playing)syncEnemies(s.enemies);
+   try{prev=performance.now()}catch{}
+  }}
  const baseStep=window.step;
  window.step=function(s,dt,isAI){
   if(window.stdRankPaused?.())return;
@@ -268,7 +282,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(phase==='prep')return;
   const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','500 골드당 100 골드 · 최대 300 골드',false)}catch{}}};
   if(preStep(s,dt)){enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();dealNext(s);if(playing)ui();return}
-  const before=s.wave,out=baseStep.apply(this,arguments);
+  const before=s.wave,out=fightStep.apply(this,arguments);
   if(s.status==='live'&&s.wave!==before){
    enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();dealNext(s);
    // 12/14 대표 '웨이브 준비 창이 한 템포 늦어 렉 같다': 0.3초 주기 대기 없이 즉시 표시

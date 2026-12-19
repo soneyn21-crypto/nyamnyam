@@ -1,6 +1,6 @@
-import {raid} from './raid.js?v=133'
-import {compete} from './cloud.js?v=sync95'
-import {findDuel} from './public.js?v=sync95'
+import {raid} from './raid.js?v=wave22'
+import {compete} from './cloud.js?v=wave22'
+import {findDuel} from './public.js?v=wave22'
 const encode=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 export function rooms({root,btn,row,card,close,render}){
@@ -52,7 +52,7 @@ export function rooms({root,btn,row,card,close,render}){
     const d=await compete(cmd,null,Number(choice)||null)
     if(room!==r)return
     if(boss){
-     if(!d||![d.mine,d.total,d.weak,d.wait].every(Number.isFinite)||d.mine<0||d.total<d.mine||![1,2,3].includes(d.weak))throw Error('토벌 기록을 확인할 수 없어요.')
+     if(!d||![d.mine,d.total,d.weak,d.wait].every(Number.isFinite)||d.wait<0||d.wait>3||d.mine<0||d.total<d.mine||![1,2,3].includes(d.weak))throw Error('토벌 기록을 확인할 수 없어요.')
      r.sync(d,cmd==='hit'||uncertain,failures>0)
      failures=0;uncertain=false
     }else{

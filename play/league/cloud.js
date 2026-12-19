@@ -2,7 +2,7 @@ const base='https://ndjxebbrkgwxagywnvmy.supabase.co'
 const apikey='sb_publishable_G-CzZXjComRdkWeV8s9DAw_6f8gdk0w'
 const key='fdp-cloud-session'
 async function post(path,body,token){
- const r=await fetch(base+path,{method:'POST',headers:{apikey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)})
+ const r=await fetch(base+path,{method:'POST',headers:{apikey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),keepalive:body?.cmd==='save'&&new Blob([JSON.stringify(body)]).size<48000,signal:AbortSignal.timeout(10000)})
  const d=r.status===204?{}:await r.json().catch(()=>null)
  if(r.ok&&!d)throw Error('서버 응답을 확인할 수 없어요.')
  if(!r.ok&&!d)throw Error(r.status===401?'다시 로그인해 주세요.':'연결 실패 · 잠시 후 다시 시도해 주세요.')
@@ -76,7 +76,7 @@ async function session(){
  return next
 }
 export async function compete(cmd,mid=null,choice=null){
- const owner=window.chefCloud?.user
+ const owner=globalThis.chefCloud?.user
  const s=await session()
  if(owner!==undefined&&s.name!==owner)throw Error('계정이 변경됐어요. 다시 로그인해 주세요.')
  const data=await post('/rest/v1/rpc/nyam_compete',{cmd,mid,choice},s.access)

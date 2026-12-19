@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=raid133'
+import {rooms} from './rooms.js?v=wave22'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}

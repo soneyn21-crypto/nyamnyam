@@ -130,7 +130,7 @@
       id:'guide-'+p.id,name:p.name,category:guideGroups[p.id]||'bundle',
       detail:p.id==='speed'?((typeof speedOwned==='function'&&speedOwned())?'3배속 영구 · 보유 중':'1·2배속 무료 · 3배속 영구 7,900원'):
         p.desc,
-      action:p.id==='speed'||(p.mock&&!collectionLab.state.owned[p.id])?'homePaid':null
+      action:p.id==='speed'?'homePaid':null
     }));
     return [
       {id:'freeTokens',art:pile(kitIcon('ticket'),2),name:'뽑기권 20장',detail:collectionLab.state.usedFree?'이미 받은 보상이에요.':'무료 1회 · 우편함에서 받아요.',
