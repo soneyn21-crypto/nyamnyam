@@ -53,7 +53,7 @@
  // Older recipes without a roster card use their battle grade.
  function tier(id,grade){
   const key=globalThis.art53?.resolve(id);
-  const star=globalThis.nyamSys?.byId?.[key]?.star??grade;
+  const star=Math.max(globalThis.nyamSys?.byId?.[key]?.star??0,grade>=6?grade:0)||grade;
   return star>=7?3:star>=6?2:star>=4?1:0;
  }
  const profiles=new WeakMap();
@@ -828,7 +828,7 @@
    const no=rank>=1?Number(globalThis.art53?.resolve(source.dishId)?.slice(1)):0;
    const crown=no&&globalThis.sovereign?.has(no),slam=crown&&q.rangeKind;
    const direct=!q.secondary&&q.dishId&&q.grade>=1;
-   if(direct&&rank>=1&&crown&&!q.rangeKind&&q.loss>0)globalThis.stdBattleFx.signatureHit(q,no,e);
+   if(direct&&rank>=1&&crown&&!q.rangeKind&&q.loss>0)globalThis.stdBattleFx.signatureHit(q,e);
    const hold=impactPrefs.hold?Math.max(rank>=2&&heavy?(slam?94:crown||major?78:56):0,Math.round((slam?109:crown?(skill?86:52):heavy?(major?96:61):direct?30:0)/Math.sqrt(sp()))):0;
    // Let the victim sell ordinary hits. Reserve camera accents for strong casts.
    if(rank>=2&&q.rangeKind){
@@ -1779,9 +1779,9 @@
  let nextContact=0;
  fx.signatureHit=(q,e)=>{
   const u=player.board[q.i],now=performance.now();
-  if(!u||u.id!==q.dishId||!impactPrefs.sprites||now<nextContact)return;
+  if(!u||u.id!==q.dishId||!Number.isFinite(e?.d)||!impactPrefs.sprites||now<nextContact)return;
   const lite=globalThis.stdPower?.low||player.enemies.length>=80;
-  if(now-(lastSignature.get(u)??-Infinity)<(lite?1850:1420)||!hasRoom(false))return;
+  if(now-(lastSignature.get(u)??-Infinity)<(lite?1460:1190)||!hasRoom(true))return;
   const [x,y]=unitCenter(q.i,u),[cx,cy]=pos(e.d),w=rangeX[2]-rangeX[1],h=rangeY[2]-rangeY[1];
   const spec=skillRange.describe(dish(u.id),u.grade);
   fx.rangeCast(q.i,u,{...spec,x,y,w,h,cx,cy,d:e.d,uid:e.uid,angle:Math.atan2((cy-y)/h,(cx-x)/w),contactOnly:true},[e]);
@@ -1790,7 +1790,7 @@
   if(!playing||ended||paused||modal||document.hidden)return;
   const rank=fx.tier(u.id,u.grade);
   if(!area.contactOnly)fx.preferRange(i,u,rank,area,victims);
-  if(!rank)return;
+  if(!rank||!Number.isFinite(area.cx+area.cy))return;
   const world=area.kind==='world';
   const cue={strike:'burst',ring:'area',blast:'area',line:'pierce',cross:'chain',fan:'pierce',
    zone:area.element==='fire'?'burn':'zone'};
@@ -1803,17 +1803,19 @@
   const signature=globalThis.sovereign?.has(no);
   if(signature){
    // Keep the mid-tier cue local even when its roster card has signature art.
-   if(rank===1)area={...area,w:area.w*.74,h:area.h*.74};
+   // Expand the painting only. The simulation already resolved all victims.
+   const amplitude=rank>=3?1.30:rank===2?1.19:.74;
+   area={...area,w:area.w*amplitude,h:area.h*amplitude};
    const stamp=performance.now();
    lastSignature.set(u,stamp);
-   nextContact=stamp+(globalThis.stdPower?.low||dense?510:350);
+   nextContact=stamp+(globalThis.stdPower?.low||dense?365:280);
    const primary=victims.find(e=>e.uid===area.uid);
    if(primary){
     const [cx,cy]=art53.paintPoint(primary,area.cx,area.cy);
     area={...area,cx,cy};
    }
   }
-  if(signature&&!hasRoom(no>=91)){
+  if(signature&&!hasRoom(rank>=2)){
    // A third overlapping ultimate still gets its own silhouette and contact,
    // without more camera, long wakes or repeated victim bursts.
    globalThis.crownRig?.pulse(i,area,true);
@@ -1833,7 +1835,7 @@
   if(signature){
    globalThis.crownRig?.pulse(i,area)
    if(!area.contactOnly||rank>=2)globalThis.regalia?.accent(no)
-   enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(no>=91?640:545,760/Math.sqrt(speed)))
+   enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(rank>=3?810:rank===2?710:545,760/Math.sqrt(speed)))
    return
   }
   if(world&&enhancedFeedback())cutin(u);

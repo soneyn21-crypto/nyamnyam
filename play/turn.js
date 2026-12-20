@@ -7,7 +7,13 @@
  const readEnabled=()=>{try{if(navigator.webdriver&&!window.stdTurnInTest)return false;return localStorage.getItem(KEY)!=='off'}catch{return false}};
  // Hundreds of hits in one fixed step share the turn setting. Re-read after the step.
  let lockedMode
- const enabled=()=>lockedMode??readEnabled()
+ let frameMode,modeFrame=-1
+ function enabled(){
+  if(lockedMode!=null)return lockedMode
+  if(!globalThis.battleScene?.open)return readEnabled()
+  if(modeFrame!==battleScene.stats.frames){modeFrame=battleScene.stats.frames;frameMode=readEnabled()}
+  return frameMode
+ }
  function fightStep(s,dt,isAI){
   const prior=lockedMode;lockedMode=true
   try{return baseStep.call(this,s,dt,isAI)}finally{lockedMode=prior}

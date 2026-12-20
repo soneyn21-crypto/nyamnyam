@@ -38,7 +38,9 @@ globalThis.crownRig=(()=>{
    if(adj){
     c.translate(w*adj.x,h*adj.y);c.rotate(adj.angle*D);c.scale(adj.size,adj.size)
    }
-   c.drawImage(im,...box,-w*ox,-h*oy,w,h);c.restore()
+   if(c.boardParts)c.drawImage(battleScene.part(im,...box),-w*ox,-h*oy,w,h)
+   else c.drawImage(im,...box,-w*ox,-h*oy,w,h)
+   c.restore()
   }
   function link(i,from,to,w,ox,oy,end,angle=0,flip=false){
    const x=to.x-from.x,y=to.y-from.y
@@ -47,6 +49,7 @@ globalThis.crownRig=(()=>{
   function glow(p,r,col,v){
    if(v<=.02)return
    c.save();c.globalAlpha=cl(v);c.globalCompositeOperation='lighter'
+   if(c.radial){c.radial(p.x,p.y,r,col);c.restore();return}
    const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r)
    g.addColorStop(0,col);g.addColorStop(1,col+'00');c.fillStyle=g
    c.fillRect(p.x-r,p.y-r,r*2,r*2);c.restore()
@@ -145,7 +148,8 @@ globalThis.crownRig=(()=>{
     const angle=31-80*up+(far?-4:0)+3.5*sin(phase-.8)+(far?3:-2)*echo
     const factor=span/[750,736,698][idx]
     const ctx=b.c;ctx.save();ctx.translate(at.x,at.y);ctx.scale(side,1);ctx.rotate((angle-base)*D)
-    ctx.drawImage(im,sx,sy,sw,sh,-ax*factor,-ay*factor,sw*factor,sh*factor)
+    if(ctx.boardParts)ctx.drawImage(battleScene.part(im,sx,sy,sw,sh),-ax*factor,-ay*factor,sw*factor,sh*factor)
+    else ctx.drawImage(im,sx,sy,sw,sh,-ax*factor,-ay*factor,sw*factor,sh*factor)
     ctx.restore()
     return pt(at.x+side*.93*span*cos(angle*D),at.y+.93*span*sin(angle*D))
    }
@@ -311,7 +315,7 @@ globalThis.crownRig=(()=>{
  }
  const strikeLength={91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236}
  function renderActor(a,now){
-  const {cell,piece,c,canvas,n,i}=a
+  const {cell,piece,canvas,n,i}=a
   if(!active(a)){canvas.hidden=true;piece.classList.remove('rigHidden');return}
   const u=player?.board[i];if(!u)return
   const idle=typeof boardReady==='function'&&boardReady()
@@ -343,14 +347,21 @@ globalThis.crownRig=(()=>{
    f.flare=charge;f.jaw=fade>.38&&prep>.09?1:0
   }
   const w=canvas.width,side=w/(n===92?1.42:1.34)
-  c.clearRect(0,0,w,w);c.save()
+  // The paths for the axe arc and charge are still vector-painted.
+  const gathering=impactPrefs.sprites&&skill<0&&strike===prep&&prep>=0
+  const axe=impactPrefs.sprites&&n===91&&f.hit>.13&&(skill>=0||strike!==prep)
+  const c=battleScene.pen(a,!gathering&&!axe&&(rigs[n]||[93,94,95,99].includes(n)))
+  if(!a.direct){c.boardParts=lite;c.clearRect(0,0,w,w)}
+  c.save()
   c.translate(w/2,w/2);c.scale(side/1000,side/1000)
   c.save();c.translate(0,411);c.scale(n===92?280:440,76)
+  if(a.direct)c.radial(0,0,1,'#301528b0')
+  else{
   if(!a.ground){
    const g=a.ground=c.createRadialGradient(0,0,.08,0,0,1)
    g.addColorStop(0,"#301528b0");g.addColorStop(1,"#35152900")
   }
-  c.fillStyle=a.ground;c.fillRect(-1,-1,2,2);c.restore()
+  c.fillStyle=a.ground;c.fillRect(-1,-1,2,2)}c.restore()
   c.restore()
   f.lit=impactPrefs.sprites;f.lite=lite
   const dense=lite||player.enemies.length>=80
@@ -363,10 +374,10 @@ globalThis.crownRig=(()=>{
   const out=paint(c,n,f,w/2,w/2,side,a.face)
   mist(true)
   a.revision=(a.revision||0)+1; a.out=out
-  if(impactPrefs.sprites&&skill<0&&strike===prep&&prep>=0){
+  if(gathering){
    gather(c,n,out,ramp(prep,.035,.255)*(1-ramp(-left,.02,.17)),time,side/1000)
   }
-  if(impactPrefs.sprites&&n===91&&f.hit>.13&&(skill>=0||strike!==prep)){
+  if(axe){
    const {tip}=out
    c.save();c.globalAlpha=cl(f.hit*.92)
    c.translate(tip.x,tip.y);c.scale(side/1000,side/1000)
@@ -473,8 +484,13 @@ globalThis.crownRig=(()=>{
   // whole arena, so store only relative placement, never screen coordinates.
   const stable=globalThis.stdPower?.low&&globalThis.stdTurn?.phase==='fight'
   let geo=a.geo
-  if(!stable||geo?.host!==host||geo.w!==laneWidth||geo.h!==laneHeight||geo.round!==player.wave||
-    geo.vw!==innerWidth||geo.vh!==innerHeight||geo.at!==player.board[a.i]?.largeAt){
+  // The first volley can run before ResizeObserver. Never force layout in a hit.
+  if(stable&&(!geo||geo.host!==host||geo.vw!==innerWidth||geo.vh!==innerHeight||
+     geo.at!==player.board[a.i]?.largeAt||Math.abs(geo.lane.width-laneWidth)>1||Math.abs(geo.lane.height-laneHeight)>1)){
+   if(!laneWidth||!laneHeight)return
+   const [cx,cy]=unitCenter(a.i,player.board[a.i]),side=Math.min(laneWidth*.24,laneHeight*.48)
+   geo={lane:{width:laneWidth,height:laneHeight},x:cx*laneWidth*.01-side/2,y:cy*laneHeight*.01-side/2,width:side,height:side}
+  }else if(!stable){
    geo=measureRig(a,host,rect)
    if(!geo)return
    a.geo=stable?geo:null

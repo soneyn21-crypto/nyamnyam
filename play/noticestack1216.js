@@ -20,7 +20,10 @@
   if(!toasts.length&&fields.length<2){fields[0]?.style.removeProperty('margin-top');return}
   for(const el of fields){const r=shown(el);if(r)fixed.push({el,r})}
   if(toasts.length){
-   const field=document.getElementById('homeScreen')?.hidden&&document.getElementById('field')?.getBoundingClientRect();
+   // During a locked solo wave, the covered hand is free of skill targets.
+   const dock=document.body.dataset.turn==='fight'&&document.getElementById('drawPanel')?.getBoundingClientRect()
+   const field=document.getElementById('homeScreen')?.hidden&&
+    (dock?.width>=175&&dock.height>=88?dock:document.getElementById('field')?.getBoundingClientRect());
    for(const t of toasts)if(t.matches('body>.stdToast')){
     if(field?.width>100){
      t.style.setProperty('--notice-x',field.left+field.width/2+'px');

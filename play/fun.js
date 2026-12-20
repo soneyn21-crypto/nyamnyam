@@ -40,7 +40,8 @@
   host.append(b);badges.push(b);
   return b;
  }
- badge(document.getElementById('welcome'),'titleOrder');
+ const tools=document.getElementById('entryTools');
+ tools.prepend(badge(tools,'titleOrder'));
  badge(document.querySelector('#startSheet .sheetHead'),'stageOrder');
  const fieldBadge=badge(document.getElementById('field'),'prepOrder');
  fieldBadge.hidden=true;

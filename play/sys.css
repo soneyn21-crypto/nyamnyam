@@ -320,7 +320,7 @@ html body #store .packSlot .booster.series53>i,html body .booster.series53>i{top
 }
 }
 @layer press {
- body[data-turn=fight] #drawPanel:has(>.killBurst){position:relative!important}
+ body[data-turn=fight] #drawPanel{position:relative!important}
  #drawPanel>.killBurst{display:none!important}
  body[data-turn=fight] #drawPanel>.killBurst{
   display:block!important;position:absolute!important;z-index:12;top:50%!important;left:50%!important;translate:-50% -50%;

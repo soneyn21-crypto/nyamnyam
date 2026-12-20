@@ -17,14 +17,14 @@ function createCrowdBatch(canvas,hardwareOnly=true){
  layout(location=0) in vec4 rect;
  layout(location=1) in vec4 source;
  layout(location=2) in vec4 tint;
- layout(location=3) in vec2 angle;
+ layout(location=3) in vec4 basis;
  uniform vec2 screen;
  out vec2 uv;
  flat out vec4 bounds;
  flat out vec4 color;
  void main(){
 
-  vec2 at=mat2(angle.x,angle.y,-angle.y,angle.x)*(corner*rect.zw)+rect.xy;
+  vec2 at=mat2(basis)*(corner*rect.zw)+rect.xy;
   gl_Position=vec4(at/screen*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
   uv=source.xy+corner*source.zw;
   bounds=vec4(source.xy+.5,source.xy+source.zw-.5);
@@ -45,7 +45,7 @@ function createCrowdBatch(canvas,hardwareOnly=true){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
  const screen=gl.getUniformLocation(program,'screen');
- const stride=14,capacity=1024,data=new Float32Array(capacity*stride);
+ const stride=16,capacity=1024,data=new Float32Array(capacity*stride);
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
  gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,2,gl.FLOAT,false,0,0);
@@ -53,7 +53,7 @@ function createCrowdBatch(canvas,hardwareOnly=true){
  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.STREAM_DRAW);
  for(let i=0;i<4;i++){
   gl.enableVertexAttribArray(i);
-  gl.vertexAttribPointer(i,i===3?2:4,gl.FLOAT,false,stride*4,i*16);
+  gl.vertexAttribPointer(i,4,gl.FLOAT,false,stride*4,i*16);
   gl.vertexAttribDivisor(i,1);
  }
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -91,13 +91,13 @@ function createCrowdBatch(canvas,hardwareOnly=true){
   gl.texSubImage2D(gl.TEXTURE_2D,0,slot.x,slot.y,gl.RGBA,gl.UNSIGNED_BYTE,img);
   return slot;
  }
- function quad(x,y,w,h,u,v,sw,sh,r,g,b,a,cos=1,sin=0){
+ function quad(x,y,w,h,u,v,sw,sh,r,g,b,a,cos=1,sin=0,crossX=-sin,crossY=cos){
   if(count===capacity)flush();
   let i=count++*stride;
   data[i++]=x;data[i++]=y;data[i++]=w;data[i++]=h;
   data[i++]=u;data[i++]=v;data[i++]=sw;data[i++]=sh;
   data[i++]=r;data[i++]=g;data[i++]=b;data[i++]=a;
-  data[i++]=cos;data[i]=sin;
+  data[i++]=cos;data[i++]=sin;data[i++]=crossX;data[i]=crossY;
  }
  return {
   begin(w,h){
@@ -108,6 +108,12 @@ function createCrowdBatch(canvas,hardwareOnly=true){
   sprite(img,x,y,w,h,alpha=1,sx=0,sy=0,sw=img.width,sh=img.height){
    const t=upload(img,0);
    quad(x,y,w,h,t.x+sx,t.y+sy,sw,sh,alpha,alpha,alpha,alpha);
+  },
+  bone(f,x,y,sx,sy){
+   const t=upload(f.img,0),k=f.alpha
+   // Premultiplied light adds RGB without occluding the layer below.
+   quad(x+sx*f.x,y+sy*f.y,1,1,t.x,t.y,f.img.width,f.img.height,k,k,k,f.add?0:k,
+    sx*f.a,sy*f.b,sx*f.c,sy*f.d)
   },
   refresh(img,revision){
    if(images.has(img))upload(img,revision);

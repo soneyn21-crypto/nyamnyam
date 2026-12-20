@@ -24,7 +24,7 @@
  exit.onclick=()=>d.close();
  d.onkeydown=e=>{if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft')prev.click()};
  d.onclose=()=>{v.pause();v.removeAttribute('src');v.load()};
- document.getElementById('watchTrailer').onclick=window.playTrailer23=()=>{
+ window.playTrailer23=()=>{
   link.hidden=true;d.showModal();v.src=link.href;play();update()
  }
 })();

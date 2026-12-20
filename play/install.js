@@ -83,14 +83,8 @@ const root=document.documentElement;
 const fullMode=matchMedia('(display-mode: fullscreen)');
 const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const expand=root.requestFullscreen||root.webkitRequestFullscreen;
-const fullButton=document.createElement('button');
-fullButton.id='expandGame';fullButton.type='button';
-document.getElementById('entryTools').append(fullButton);
 function updateFull(){
   const active=inFull();
-  fullButton.hidden=!expand&&!active;
-  fullButton.textContent=active?'창 모드':'전체화면';
-  fullButton.setAttribute('aria-label',active?'전체화면 해제':'전체화면');
   const setting=document.getElementById('screenSwitch');
   if(setting){setting.hidden=!expand&&!active;setting.textContent=active?'전체화면 해제':'전체화면'}
   syncInstall();
@@ -109,7 +103,6 @@ async function leaveFull(){
   updateFull();
 }
 function toggleGameFullscreen(){return inFull()?leaveFull():enterFull()}
-fullButton.onclick=toggleGameFullscreen;
 // Never enter fullscreen on boot, guest entry, battle start, resume, or app return.
 document.addEventListener('visibilitychange',updateFull);
 window.addEventListener('pageshow',updateFull);
