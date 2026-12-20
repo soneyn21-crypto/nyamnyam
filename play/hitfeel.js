@@ -166,7 +166,7 @@
    lastShake=now;
    // Shake the lane alone in dense mode. Moving the whole board forces
    // expensive compositing of every card, control and translucent overlay.
-   const layer=owner?.enemies.length>=180?$('enemies'):$('field');
+   const layer=globalThis.stdCombatPerf?.low||owner?.enemies.length>=180?$('enemies'):$('field');
    layer.animate([0,-2,1,0].map(x=>({transform:'translateX('+x+'px)'})),120);
   }
  }

@@ -225,7 +225,7 @@ function paintEnemyMotion(s,fraction){
  globalThis.stdBattleFx?.paint?.(now);
  if(typeof damageLabels!=='undefined')for(const entry of damageLabels.values()){
   const p=enemyPoints.get(entry.enemy);
-  if(p)entry.el.style.translate=p[0]+'px '+(p[1]-entry.offset)+'px';
+  if(p&&entry.el)entry.el.style.translate=p[0]+'px '+(p[1]-entry.offset)+'px';
  }
 }
 
@@ -347,8 +347,14 @@ function batchEnemies(list){
  if(artOwner!==player||scale!==artScale){
   releaseCrowdArt();artOwner=player;artScale=scale;
  }
- if(!list.length&&scale)prepareWalkers(scale);
- const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(crowdSize?16:24):(crowdSize?32:48));
+ if(!list.length&&scale){
+  prepareWalkers(scale);
+  if(globalThis.stdTurn?.phase==='prep')globalThis.primeDamageFont?.();
+ }
+ // Small packs at triple speed otherwise mount and remove dozens of DOM sprites
+ // within the first 100ms. Preserve the individual renderer for special states.
+ const sparse=scale&&speed===3&&list.length<24;
+ const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(speed===3?1:(crowdSize?16:24)):(crowdSize?32:48));
  if(!dense){
   for(let i=0;i<crowdSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
   if(crowdSize){
@@ -363,7 +369,8 @@ function batchEnemies(list){
  const remaining=[],previousSize=crowdSize;
  crowdSize=0;
  for(const e of list){
-  if(e.type==='boss'){remaining.push(e);continue}
+  if(e.type==='boss'||sparse&&(e.lane==null||e.elite||e.shieldFloor>0||e.iced>0||e.flames?.length||
+    lokiMarkFactor(player,e)>1||strategySlowFactor(player,e)<1)){remaining.push(e);continue}
   const id=e.type;
   // Stable slots keep their decoded tile. No per-tick filename construction
   // or map lookup until a death moves the slot, quality changes or art expires.
@@ -393,7 +400,7 @@ function batchEnemies(list){
     crowdArt.set(src,img);
    }
   }
-  if(!img.naturalWidth&&!globalThis.stdPower?.low){remaining.push(e);continue}
+  if(!img.naturalWidth&&(sparse||!globalThis.stdPower?.low)){remaining.push(e);continue}
   const slot=crowdPool[crowdSize++]??={};
   if(!reuse)slot.emblem=e.elite?eliteFeedback.tile(e.elite):null;
   if(slot.enemy!==e){
@@ -466,7 +473,18 @@ function drawLane(fraction,now,gpu){
   const entry=Math.min(1,d/.021);
   const offset=entry*n.lane*scale*crowdBend(q);
   // 세로 전장의 좁은 길에서도 그림 크기와 차선 간격에 같은 기준을 쓴다.
-  const px=x*w/100+(dir%2?offset:0),py=y*h/100+(dir%2?0:offset);
+  let px=x*w/100+(dir%2?offset:0),py=y*h/100+(dir%2?0:offset);
+  if(crowdSize<24&&globalThis.stdPower?.low&&speed===3){
+   const gap=scale*.075,vertical=dir%2,base=vertical?py:px;
+   for(let j=0;j<i;j++){
+    const other=crowdPool[j].point;
+    if(Math.abs(vertical?px-other[0]:py-other[1])>gap*.72)continue;
+    const dist=vertical?py-other[1]:px-other[0];
+    if(Math.abs(dist)>=gap)continue;
+    const next=Math.max(base-gap,Math.min(base+gap,other[vertical]+(dist<0?-gap:gap)));
+    if(vertical)py=next;else px=next;
+   }
+  }
   const side=n.child?child:adult;
   // Keep damaged enemies and the leading stretch animated. Distant
   // escorts reuse a single frame and never allocate flashes or gait strips.

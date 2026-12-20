@@ -150,12 +150,15 @@ function damageParent(field){
 function releaseDamage(id){
  const entry=damageLabels.get(id);
  if(!entry)return;
+ if(entry.tiles){damageLabels.delete(id);return}
  clearTimeout(entry.timer);
  entry.el.remove();
  damageLabels.delete(id);
  damagePool.push(entry.el);
 }
 function clearContacts(){
+ if(lossPaint)cancelAnimationFrame(lossPaint);
+ lossPaint=0;lossLane.remove();
  flightCanvas?.querySelectorAll('.v53Impact').forEach(node=>node.remove());
  if(typeof crowdNumbers!=='undefined')for(const n of crowdNumbers)n.until=0;
  clearFood();
@@ -341,6 +344,20 @@ globalThis.damageSkins={
 };
 // Rasterize Jua once at 2x. A skin can replace any of the glyphs.
 const damageAtlas=new Map();
+// Build the regular and critical glyph sets in separate idle slots during preparation.
+let warmGlyphs=false;
+function primeDamageFont(){
+ if(warmGlyphs||damageAtlas.size===2||!globalThis.stdPower?.low||!document.fonts?.check('32px Kitchen'))return;
+ warmGlyphs=true;
+ const warm=()=>{
+  if(globalThis.stdTurn?.phase==='prep'){
+   damageBitmap('0',damageAtlas.has('plain'));
+   if(damageAtlas.size===1&&document.fonts?.check('32px Kitchen')){setTimeout(warm,36);return}
+  }
+  warmGlyphs=false;
+ };
+ setTimeout(warm,32);
+}
 function damageBitmap(text,critical){
  if(!document.fonts?.check('32px Kitchen'))return null;
  const key=critical?'crit':'plain',chars='0123456789,.만억조<';
@@ -396,6 +413,70 @@ function flushDamageFits(){
  damageFits.forEach(([el,edge,crit],i)=>{if(!widths[i])return;const fit=Math.min(1,Math.max(1,edge-3)*2/(widths[i]*(crit?1.22:1.05)));el.style.transform='translate(-50%,-100%) scaleX('+fit+')'});
  damageFits.length=0;
 }
+// Standard damage font only. Skins, accessibility and joker layouts use their original path.
+// Keep the same row stack, collision solver, hit priority, lifetime and recoil keyframes.
+const lossLane=document.createElement('canvas'),lossRows=new Map();
+lossLane.className='damageLane33';lossLane.setAttribute('aria-hidden','true');
+lossLane.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12;contain:strict';
+let lossPaint=0,lossPen;
+function bakedLoss(row){
+ const text=fmtDmg(row.loss),key=(row.critical?'!':'')+text;
+ if(lossRows.has(key))return lossRows.get(key);
+ const img=damageBitmap(text,row.critical);
+ if(!img)return null;
+ if(lossRows.size>=96)lossRows.delete(lossRows.keys().next().value);
+ lossRows.set(key,img);
+ return img;
+}
+function paintLossLane(now){
+ lossPaint=0;
+ if(!lossLane.isConnected)return;
+ const c=lossPen,w=Math.round(laneWidth),h=Math.round(laneHeight);
+ if(w&&h&&(c.canvas.width!==w||c.canvas.height!==h)){c.canvas.width=w;c.canvas.height=h}
+ c.clearRect(0,0,w,h);
+ let active=false;
+ for(const [id,n] of damageLabels){
+  if(!n.tiles)continue;
+  const u=Math.max(0,(now-n.at)/n.duration);
+  if(u>=1||!playing||ended||document.hidden){damageLabels.delete(id);continue}
+  active=true;
+  const tracked=globalThis.enemyPaintPoint?.(n.enemy);
+  const point=tracked&&(tracked[0]||tracked[1])?tracked:null;
+  const px=point?point[0]:n.x*w*.01,py=point?point[1]:n.y*h*.01;
+  const a=Math.min(1,u/.16),b=Math.max(0,Math.min(1,(u-.16)/.16));
+  const d=Math.max(0,Math.min(1,(u-.32)/.30)),fade=Math.max(0,(u-.62)/.38);
+  const rise=6*a+3*b+5*d+8*fade;
+  let y=py-n.offset-rise;
+  for(let i=n.tiles.length-1;i>=0;i--){
+   const tile=n.tiles[i],crit=n.rows[i].critical,accent=crit||n.accent;
+   const peak=accent?(n.compact?1.19:1.34):n.compact?1.05:1.13;
+   const settle=(crit&&!n.compact ? .08 : 0)*d*(1-fade);
+   const sx=(accent ? .77 : .8)*(1-a)+peak*(a-b)+1.02*(b-d)+d+settle;
+   const sy=(accent?1.22:.8)*(1-a)+peak*(a-b)+.95*(b-d)+d+settle;
+   const size=(crit?Math.min(26,Math.max(18,innerHeight*.048)):Math.min(21,Math.max(14,innerHeight*.037)))*(n.boss?1.12:1);
+   const height=size*1.21,width=height*tile.width/tile.height,tag=crit?size*2:0;
+   const scale=Math.min(sx,(w-6)/(width+tag)),edge=scale*(width+tag)*.5+2;
+   y-=height/2;
+   c.save();c.translate(Math.min(w-edge,Math.max(edge,px)),Math.max(height*.67,y));
+   c.globalAlpha=1-fade;
+   if(accent)c.rotate(-.122*a*(1-fade));
+   c.scale(scale,sy);
+   if(crit){
+    c.font='900 '+size*.64+'px Kitchen,sans-serif';c.textBaseline='middle';c.lineJoin='round';
+    c.lineWidth=3;c.strokeStyle='#a21e0b';c.fillStyle='#fff397';
+    c.strokeText('★치명',-(width+tag)*.5,0,tag-2);c.fillText('★치명',-(width+tag)*.5,0,tag-2);
+   }
+   c.drawImage(tile,(tag-width)*.5,-height*.5,width,height);
+   c.restore();y-=height/2;
+  }
+ }
+ if(active)lossPaint=requestAnimationFrame(paintLossLane);
+}
+function queueLossPaint(){
+ if(!lossLane.isConnected)$('enemies').append(lossLane);
+ lossPen??=combatPen(lossLane);
+ if(!lossPaint)lossPaint=requestAnimationFrame(paintLossLane);
+}
 function showDamage(field,hits){
  const all=player.enemies.length<80,group=all||hits.length>1;
  if(typeof crowdSize!=='undefined'&&crowdSize&&!all&&(speed===3||globalThis.stdPower?.low||
@@ -404,11 +485,18 @@ function showDamage(field,hits){
  }
  const priority=q=>q.critical?4:q.enemy.type==='boss'?3:q.feel?.anchor||q.cadence==='heavy'?2:q.origin?0:1;
  let stamps=0;
+ const batch=globalThis.stdPower?.low&&!stillEnemies?.matches&&laneWidth>0&&laneHeight>0&&
+  !document.body.dataset.dmgSkin&&!document.body.dataset.damageStyle&&!field.classList.contains('jokerFire')&&
+  !damageSkins.current()&&document.fonts?.check('32px Kitchen')&&globalThis.stdTurn?.phase==='fight';
  const themed=typeof burst23==='function'&&burst23();
  for(const q of hits.slice().sort((a,b)=>priority(b)-priority(a)||b.loss-a.loss)){
   if(!(q.loss>0))continue;
   const id=q.enemy.uid,old=damageLabels.get(id),boss=q.enemy.type==='boss';
-  const p=globalThis.enemyPaintPoint?.(q.enemy);
+  // A spawn can die before its first paint at 3x. Reserve the actual
+  // contact position in the same collision grid as visible walkers.
+  const point=globalThis.enemyPaintPoint?.(q.enemy);
+  const p=batch&&(!point||(!point[0]&&!point[1]))&&Number.isFinite(q.x)&&Number.isFinite(q.y)
+   ?[q.x*laneWidth*.01,q.y*laneHeight*.01,Math.round(Math.min(laneHeight,laneWidth*.75)*.082)]:point;
   const x=p&&laneWidth?p[0]*100/laneWidth:q.x,y=p&&laneHeight?p[1]*100/laneHeight:q.y;
   const rows=(q.lines?.length?q.lines:[q]).slice(-4);
   const recent=old?.enemy===q.enemy&&performance.now()-old.at<220?old.rows:[];
@@ -421,13 +509,31 @@ function showDamage(field,hits){
    if(n.priority>=priority(q))continue;
    releaseDamage(k);
   }
-  const el=damagePool.pop()||document.createElement('span');
   const duration=priority(q)>=2?357:295;
   let offset=(p?.[2]||32)*.5+10;
   const edge=p?Math.min(p[0],laneWidth-p[0]):Infinity;
   const pile=[...recent,...rows].slice(-4);
   const compact=laneHeight<350&&(hits.length>=3||damageLabels.size>=2);
   const stack=compact&&pile.length>1?[{loss:pile.reduce((sum,row)=>sum+row.loss,0),critical:pile.some(row=>row.critical)}]:pile;
+  // The top lane has no headroom. Keep the center on the enemy column,
+  // let the number travel up from its feet instead of clipping in the HUD.
+  if(p&&p[1]<offset+stack.length*20+12){
+   offset=-(p[2]*.5+stack.length*21+15);
+  }
+  // 12-16: 몰려 있을 때 숫자끼리 겹치지 않게 비켜 쌓기(위 칸 공간 없으면 아래로)
+  if(p){const h=stack.reduce((a,r)=>a+(r.critical?30:21),0),down=offset<0;let crowded=false;for(let t=0;t<3;t++){const y=p[1]-offset;const hit=[...damageLabels.values()].find(n=>n.px!=null&&Math.abs(n.px-p[0])<(compact?74:50)&&y>n.py-n.h-1&&y-h<n.py+1);if(!hit){crowded=false;break}crowded=true;if(t===2)break;offset=down?p[1]-(hit.py+h+2):p[1]-(hit.py-hit.h-2)}
+   if((crowded||(compact&&(p[1]-offset>laneHeight-3||p[1]-offset-h<0)))&&priority(q)<3)continue;
+  }
+  if(batch&&!q.jokerBonus){
+   const tiles=stack.map(bakedLoss);
+   if(tiles.every(Boolean)){
+    damageLabels.set(id,{tiles,x,y,priority:priority(q),enemy:q.enemy,offset,rows:stack,at:performance.now(),duration,
+     boss,compact,accent:q.feel?.anchor||q.cadence==='heavy',px:p?.[0],py:p?p[1]-offset:null,h:stack.reduce((a,r)=>a+(r.critical?30:21),0)});
+    queueLossPaint();
+    continue;
+   }
+  }
+  const el=damagePool.pop()||document.createElement('span');
   el.className='hitLoss'+(q.jokerBonus?' jokerBonus':'')+(priority(q)>=2?' emph':'');
   el.setAttribute('aria-hidden','true');el.dataset.target=id;
   el.style.cssText='animation:none;left:0;top:0;z-index:12;transform:translate(-50%,-100%);white-space:nowrap';
@@ -439,16 +545,6 @@ function showDamage(field,hits){
    latest?.classList.add('shock23');
    el.classList.add('marked23');
   }
-  // The top lane has no headroom. Keep the center on the enemy column,
-  // let the number travel up from its feet instead of clipping in the HUD.
-  if(p&&p[1]<offset+stack.length*20+12){
-   offset=-(p[2]*.5+stack.length*21+15);
-   el.style.translate=p[0]+'px '+(p[1]-offset)+'px';
-  }
-  // 12-16: 몰려 있을 때 숫자끼리 겹치지 않게 비켜 쌓기(위 칸 공간 없으면 아래로)
-  if(p){const h=stack.reduce((a,r)=>a+(r.critical?30:21),0),down=offset<0;let crowded=false;for(let t=0;t<3;t++){const y=p[1]-offset;const hit=[...damageLabels.values()].find(n=>n.px!=null&&Math.abs(n.px-p[0])<(compact?74:50)&&y>n.py-n.h-1&&y-h<n.py+1);if(!hit){crowded=false;break}crowded=true;if(t===2)break;offset=down?p[1]-(hit.py+h+2):p[1]-(hit.py-hit.h-2)}
-   if((crowded||(compact&&(p[1]-offset>laneHeight-3||p[1]-offset-h<0)))&&priority(q)<3){el.replaceChildren();damagePool.push(el);continue}
-   el.style.translate=p[0]+'px '+(p[1]-offset)+'px'}
   const timer=setTimeout(()=>releaseDamage(id),duration);
   damageLabels.set(id,{el,x,y,priority:priority(q),timer,enemy:q.enemy,offset,rows:stack,at:performance.now(),px:p?p[0]:null,py:p?p[1]-offset:null,h:stack.reduce((a,r)=>a+(r.critical?30:21),0)});
   (q.jokerBonus?($('enemies')||field):damageParent(field)).append(el);

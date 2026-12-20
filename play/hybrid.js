@@ -207,7 +207,25 @@ globalThis.crownRig=(()=>{
  }
  // Live board. Control times come from the simulation, evaluated between ticks for smooth arcs.
  const byCell=new Map()
+ // Measure deployed rigs together after layout. Weapon joints themselves are
+ // animated in local canvas space, so only a resize or remount needs a new box.
+ function measureRig(a,host,rect){
+  const lane=rect(host),box=rect(a.canvas)
+  if(!lane.width||!box.width)return null
+  return {host,w:laneWidth,h:laneHeight,round:player.wave,vw:innerWidth,vh:innerHeight,at:player.board[a.i]?.largeAt,
+   x:box.left-lane.left,y:box.top-lane.top,width:box.width,height:box.height,lane}
+ }
+ const measureAfterLayout=typeof ResizeObserver!=='undefined'?new ResizeObserver(entries=>{
+  if(!globalThis.stdPower?.low||!player)return
+  const host=$('enemies')
+  for(const {target} of entries){
+   const a=byCell.get(target.closest('.cell'))
+   if(a?.canvas===target&&target.isConnected)a.geo=measureRig(a,host,el=>el.getBoundingClientRect())
+  }
+ }):null
  function mount(cell,piece,n,i){
+  const prev=byCell.get(cell)
+  if(prev)measureAfterLayout?.unobserve(prev.canvas)
   byCell.delete(cell)
   const im=load(n)
   if(!im||!piece)return
@@ -218,7 +236,7 @@ globalThis.crownRig=(()=>{
   canvas.width=canvas.height=globalThis.stdPower?.low?192:320
   const actor={n,i,cell,piece,canvas,c,last:0,at:0,face:1,aim:1,wind:0,impact:-Infinity,cast:-Infinity,phase:i*1.91}
   byCell.set(cell,actor)
-  piece.after(canvas)
+  piece.after(canvas);measureAfterLayout?.observe(canvas)
   im.decode().then(()=>{if(canvas.isConnected)renderActor(actor,performance.now())}).catch(()=>{})
  }
  function active(a){
@@ -366,7 +384,7 @@ globalThis.crownRig=(()=>{
  }
  function tick(now){
   for(const [cell,a] of byCell){
-   if(!a.canvas.isConnected){byCell.delete(cell);continue}
+   if(!a.canvas.isConnected){measureAfterLayout?.unobserve(a.canvas);byCell.delete(cell);continue}
    if(!battleClockActive()){a.prev=now;continue}
    renderActor(a,now)
   }
@@ -450,17 +468,15 @@ globalThis.crownRig=(()=>{
   if(!active(a)||!a.out||!impactPrefs.sprites||!surface||(!skill&&surface.childElementCount>48))return
   // The flight surface may use display:contents in a shadow root.
   const rect=globalThis.nyamFrameRect||(el=>el.getBoundingClientRect())
-  const host=surface.getRootNode().host||surface
+  const host=globalThis.stdPower?.low?$('enemies'):(surface.getRootNode().host||surface)
   // In locked waves the rig moves inside its canvas. A camera kick moves the
   // whole arena, so store only relative placement, never screen coordinates.
-  const stable=globalThis.stdPower?.low&&globalThis.stdTurn?.phase==='fight'&&player.enemies.length>=60
+  const stable=globalThis.stdPower?.low&&globalThis.stdTurn?.phase==='fight'
   let geo=a.geo
   if(!stable||geo?.host!==host||geo.w!==laneWidth||geo.h!==laneHeight||geo.round!==player.wave||
     geo.vw!==innerWidth||geo.vh!==innerHeight||geo.at!==player.board[a.i]?.largeAt){
-   const lane=rect(host),box=rect(a.canvas)
-   if(!lane.width||!box.width)return
-   geo={host,w:laneWidth,h:laneHeight,round:player.wave,vw:innerWidth,vh:innerHeight,at:player.board[a.i]?.largeAt,
-    x:box.left-lane.left,y:box.top-lane.top,width:box.width,height:box.height,lane}
+   geo=measureRig(a,host,rect)
+   if(!geo)return
    a.geo=stable?geo:null
   }
   const lane=geo.lane
