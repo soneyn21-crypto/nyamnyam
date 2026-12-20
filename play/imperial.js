@@ -204,6 +204,7 @@ globalThis.imperial=(()=>{
   c.restore()
  }
  function detonate(c,t,lite){
+  if(!fire.impact)warmFire()
   const w=(1.35+1.68*(1-exp(-8*t))),fade=1-smooth((t-.55)*2.3)
   c.save();c.globalAlpha*=fade
   shine(c,0,0,w*.58,'#ff2800',.69*fade,w*.25)
@@ -608,5 +609,5 @@ globalThis.imperial=(()=>{
    c.restore()
   }
  }
- return {theatre,detonate,arrivalOffset,crest,units,sizes,warm,rest,leader,nine,furnace,fog,shine,badge,trail,arrival,mistTexture}
+ return {warmFire,theatre,detonate,arrivalOffset,crest,units,sizes,warm,rest,leader,nine,furnace,fog,shine,badge,trail,arrival,mistTexture}
 })()

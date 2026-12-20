@@ -747,9 +747,10 @@
    const skill=q.rangeKind||q.recipeCue||q.chefCue||q.authoredSkill||['area','chain','splash','pierce','burn','zone'].includes(q.cadence);
    const major=q.rangeKind==='world',heavy=!!(skill||q.critical||q.cadence==='heavy');
    const e=q.enemy,[x,y,h]=globalThis.enemyPaintPoint?.(e)||point(e);
-   const no=rank===3&&source.grade>=6?Number(globalThis.art53?.resolve(source.dishId)?.slice(1)):0;
+   const no=rank>=1?Number(globalThis.art53?.resolve(source.dishId)?.slice(1)):0;
    const crown=no&&globalThis.sovereign?.has(no),slam=crown&&q.rangeKind;
    const direct=!q.secondary&&q.dishId&&q.grade>=1;
+   if(direct&&rank>=1&&crown&&!q.rangeKind&&q.loss>0)globalThis.stdBattleFx.signatureHit(q,no,e);
    const hold=impactPrefs.hold?Math.max(rank>=2&&heavy?(slam?94:crown||major?78:56):0,Math.round((slam?109:crown?(skill?86:52):heavy?(major?96:61):direct?30:0)/Math.sqrt(sp()))):0;
    // Let the victim sell ordinary hits. Reserve camera accents for strong casts.
    if(rank>=2&&q.rangeKind){
@@ -1648,7 +1649,7 @@
   }
  }
  function clear(){
-  cancelAnimationFrame(raf);raf=0;casts.clear();canvas.remove();hero?.remove();hero=null;
+  cancelAnimationFrame(raf);raf=0;nextContact=0;casts.clear();canvas.remove();hero?.remove();hero=null;
  }
  function paint(now){
   raf=0;
@@ -1661,6 +1662,11 @@
    if((c.area.sovereign||c.area.kind==='focus'||c.area.primary)&&!c.presented){
     c.presented=true;
     c.start=Math.max(c.start,now-18);
+   }
+   if(c.area.sovereign&&!c.area.echo&&c.elapsed!=null&&c.elapsed<c.ms*.52){
+    // Keep a readable impact and follow-through on slow frames, with bounded catch-up.
+    const miss=Math.min(180-(c.extra||0),now-c.start-c.elapsed-c.ms*.19);
+    if(miss>0){c.extra=(c.extra||0)+miss;c.start+=miss}
    }
    c.elapsed=now-c.start;
    const t=!c.area.sovereign&&c.area.kind==='zone'?Math.min(1,Math.max((player.time-c.time)/2,Math.min(.12,c.elapsed/2000))):c.elapsed/c.ms;
@@ -1683,22 +1689,40 @@
    {offset:.75,transform:'translateX(9%)',opacity:1},{transform:'translateX(55%)',opacity:0}],400);
   a.oncancel=a.onfinish=()=>el.remove();
  }
+ // The primary victim can already be dead when skillRange selects a target.
+ // Paint the confirmed contact only. Never rerun combat or mark another victim.
+ const lastSignature=new WeakMap();
+ let nextContact=0;
+ fx.signatureHit=(q,e)=>{
+  const u=player.board[q.i],now=performance.now();
+  if(!u||u.id!==q.dishId||!impactPrefs.sprites||now<nextContact)return;
+  const lite=globalThis.stdPower?.low||player.enemies.length>=80;
+  if(now-(lastSignature.get(u)??-Infinity)<(lite?1850:1420)||!hasRoom(false))return;
+  const [x,y]=unitCenter(q.i,u),[cx,cy]=pos(e.d),w=rangeX[2]-rangeX[1],h=rangeY[2]-rangeY[1];
+  const spec=skillRange.describe(dish(u.id),u.grade);
+  fx.rangeCast(q.i,u,{...spec,x,y,w,h,cx,cy,d:e.d,uid:e.uid,angle:Math.atan2((cy-y)/h,(cx-x)/w),contactOnly:true},[e]);
+ };
  function rangeCast(i,u,area,victims){
   if(!playing||ended||paused||modal||document.hidden)return;
   const rank=fx.tier(u.id,u.grade);
-  fx.preferRange(i,u,rank,area,victims);
+  if(!area.contactOnly)fx.preferRange(i,u,rank,area,victims);
   if(!rank)return;
   const world=area.kind==='world';
   const cue={strike:'burst',ring:'area',blast:'area',line:'pierce',cross:'chain',fan:'pierce',
    zone:area.element==='fire'?'burn':'zone'};
-  globalThis.combatAudio?.play(world?'legend':'hit',u.grade,{element:area.element},cue[area.kind]);
+  if(!area.contactOnly)globalThis.combatAudio?.play(world?'legend':'hit',u.grade,{element:area.element},cue[area.kind]);
   if(!impactPrefs.sprites||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!surface())return;
   const dense=player.enemies.length>=80;
   accentAt.set(u,performance.now());
   const no=Number(globalThis.art53?.resolve(u.id)?.slice(1));
-  const signature=u.grade>=6&&globalThis.sovereign?.has(no);
+  const signature=globalThis.sovereign?.has(no);
   if(signature){
+   // Keep the mid-tier cue local even when its roster card has signature art.
+   if(rank===1)area={...area,w:area.w*.74,h:area.h*.74};
+   const stamp=performance.now();
+   lastSignature.set(u,stamp);
+   nextContact=stamp+(globalThis.stdPower?.low||dense?510:350);
    const primary=victims.find(e=>e.uid===area.uid);
    if(primary){
     const [cx,cy]=art53.paintPoint(primary,area.cx,area.cy);
@@ -1724,8 +1748,8 @@
   }
   if(signature){
    globalThis.crownRig?.pulse(i,area)
-   globalThis.regalia?.accent(no)
-   enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(550,750/Math.sqrt(speed)))
+   if(!area.contactOnly||rank>=2)globalThis.regalia?.accent(no)
+   enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(no>=91?640:545,760/Math.sqrt(speed)))
    return
   }
   if(world&&enhancedFeedback())cutin(u);

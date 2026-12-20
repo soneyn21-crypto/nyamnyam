@@ -265,8 +265,9 @@ globalThis.regalia=(()=>{
    const start=angle+(blade?.44:0)
    for(let j=0;j<3;j++){
     const a=start+j*2.094+t*.57,b=a+1.53+.16*j
-    c.beginPath();c.arc(0,0,r,a,b);c.arc(0,0,r*(.61+.24*u),b,a,true);c.closePath()
-    c.fillStyle=ice?'#071948':'#290e22';c.fill()
+    c.beginPath();c.arc(0,0,r,a,b)
+    c.quadraticCurveTo(r*.68*cos((a+b)/2),r*.68*sin((a+b)/2),r*.95*cos(a),r*.95*sin(a));c.closePath()
+    c.fillStyle=ice?'rgba(7,25,72,.37)':'rgba(41,14,34,.35)';c.fill()
     c.beginPath();c.arc(0,0,r*.96,a,b-.12)
     c.lineWidth=.084*(1-u)+.012;c.strokeStyle=col;c.stroke()
     c.beginPath();c.arc(0,0,r,a+.19,b-.27)
@@ -322,11 +323,18 @@ globalThis.regalia=(()=>{
   }
   const targets=a.contacts??=a.hits.map(([px,py])=>[(px*.01*W-x)/r,(py*.01*H-y)/r])
    .filter(([u,v])=>u*u+v*v>.36).slice(0,lite?3:8)
+  // On the upper lane, throw the plume and fragments into the field.
+  // Keep the fracture, projectile endpoint and all secondary impacts on their victims.
+  const upper=y<r*1.17
   const ground=.17
   c.save();c.translate(0,ground)
   fracture(c,t,col,lite,n)
   c.restore()
   c.save();c.globalAlpha=fade
+  if(upper&&n!==97){
+   if(n<92||n===95||n===98)c.scale(1,-1)
+   else c.translate(0,min(.87,1.25-y/r)*smooth(t*6.4))
+  }
   if(n<91||n===96||n===98){
    c.save();if(n<91)c.scale(.92,.92)
    imperial.badge(c,n,t,lite);c.restore()
@@ -390,7 +398,7 @@ globalThis.regalia=(()=>{
   }
   c.restore()
   if(n>=93&&n<=99&&n!==96&&n!==98){
-   c.save();c.scale(1.08,1.08);c.globalAlpha=.72;imperial.badge(c,n,t,lite);c.restore()
+   c.save();if(upper)c.translate(0,.76*smooth(t*6.4));c.scale(1.08,1.08);c.globalAlpha=n===94?.36:.72;imperial.badge(c,n,t,lite);c.restore()
   }
   for(const [i,[a,b]] of targets.entries()){
    c.save();c.translate(a,b);c.scale(.62,.62)
@@ -398,7 +406,11 @@ globalThis.regalia=(()=>{
    if(!lite&&i<4&&Math.hypot(a,b)>.84)fracture(c,t,col,true,n+i)
    c.restore()
   }
-  if(n>=91)rupture(c,n,t,col,lite,Math.atan2(y-a.y*H*.01,x-a.x*W*.01))
+  if(n>=91){
+   c.save();if(upper)c.scale(1,-1)
+   rupture(c,n,t,col,lite,Math.atan2((upper?-1:1)*(y-a.y*H*.01),x-a.x*W*.01))
+   c.restore()
+  }
   c.scale(1.09,1.09);burst(c,t,col,lite);c.restore()
  }
  let last=-Infinity
