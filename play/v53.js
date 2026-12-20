@@ -479,5 +479,27 @@
   contact(surface,'r'+sprite.dataset.y53,p.grade,{x,y,compact,angle:Math.atan2(dy,dx)*180/Math.PI,speed})
   p.swept=true
  }
- window.art53={warmBoard,resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,tileStrike,flushTiles,sampledStrike,fromRecipe,contact}
+ // Source frame zero and the ground-aligned box used by build_yorimon.
+ // Large reveals only. Never fetch the source sheets for the battlefield.
+ const nativeBoxes=[[384,512,11,111,360],[384,512,28,142,328],[384,512,28,149,326],[384,512,3,101,377],[384,512,9,110,365],[384,512,8,108,369],[384,512,24,141,336],[384,512,31,155,321],[384,512,3,97,380],[384,512,11,115,361],[384,512,43,175,299],[384,512,33,157,317],[384,512,-1,90,386],[384,512,43,178,297],[384,512,28,150,325],[384,512,25,144,332],[384,512,28,149,326],[384,512,17,129,348],[384,512,36,164,311],[384,512,42,174,300],[384,512,38,167,308],[384,512,26,141,333],[512,512,39,46,433],[384,512,26,144,332],[768,512,131,-22,503],[512,512,32,29,449],[384,512,12,114,361],[768,512,146,5,475],[512,512,62,90,387],[384,512,33,157,317],[768,512,121,-12,513],[512,512,66,100,372],[384,512,-1,119,352],]
+ function focusArt(sprite){
+  const k=sprite?.dataset.unit53?.slice(1),stage=+sprite?.dataset.stage
+  const box=nativeBoxes[(+k-1)*3+stage-1]
+  if(!box||!window.YORIMON_ART?.[k])return
+  const [w,h,x,y,a]=box,img=new Image()
+  img.decoding='async'
+  img.onload=()=>{
+   if(!sprite.isConnected||sprite.dataset.unit53!=='r'+k||+sprite.dataset.stage!==stage)return
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=a
+   const c=canvas.getContext('2d')
+   if(!c)return
+   c.drawImage(img,0,0,w,h,-x,-y,w,h)
+   canvas.style.cssText='display:block;width:100%;height:100%;pointer-events:none'
+   sprite.style.backgroundImage='none'
+   sprite.replaceChildren(canvas)
+  }
+  img.src='art/yorimon/'+k+'_s'+stage+'.webp'
+ }
+ window.art53={focusArt,warmBoard,resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,tileStrike,flushTiles,sampledStrike,fromRecipe,contact}
 })()

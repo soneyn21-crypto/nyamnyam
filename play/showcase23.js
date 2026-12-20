@@ -95,7 +95,7 @@ window.showcase23=(()=>{
   const nav=el('div','nav23'),num=el('span','');
   const prev=btn('prev23','이전',()=>{if(index>0){index--;render()}});
   const next=btn('next23','다음',()=>{if(index===cards.length-1)close();else{index++;render()}});
-  nav.append(prev,num,next);stage.append(sky,body,nav,quit);
+  nav.append(prev,num,next);const side=el('div','stack28');stage.append(sky,body);if(cards.length>1)stage.append(quit);
   stage.oncancel=e=>{e.preventDefault();close()};
   stage.onkeydown=e=>{if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft')prev.click()};
   stage.addEventListener('close',()=>stage.remove(),{once:true});
@@ -108,7 +108,8 @@ window.showcase23=(()=>{
      '<span class="kind23">'+c.stars+'성 · '+c.type+(c.type==='이벤트'?' 카드':' 레시피')+' · '+quality(c)+'</span>'+
      '<span class="role23">'+escape(c.role)+' · 3단계 원화</span><span class="needs23">'+mats+'</span>');
    const art=el('div','big23',face(c,true));
-   body.replaceChildren(art,info);
+   if(side.parentNode){side.firstElementChild.replaceWith(info);body.firstElementChild.replaceWith(art)}else{side.append(info,cards.length===1?quit:nav);body.append(art,side)}
+   window.art53?.focusArt(art.querySelector('[data-unit53]'));
    num.textContent=(index+1)+' / '+cards.length;
    prev.disabled=!index;next.textContent=index===cards.length-1?'결과 보기':'다음';
    if(!reduced.matches){
@@ -121,7 +122,7 @@ window.showcase23=(()=>{
    }
    globalThis.combatAudio?.play(c.stars>=7||c.hidden?'legend':c.special?'rare':'level-up',c.stars)
   }
-  document.body.append(stage);render();stage.showModal();next.focus()
+  document.body.append(stage);render();stage.showModal();(cards.length===1?quit:next).focus()
  }
  return {trade,pack,system,gallery,highlight}
 })();

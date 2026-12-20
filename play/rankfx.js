@@ -335,6 +335,7 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
    stage.classList.add('rf-paired');
    const figure=add(root,'rf-unit');
    figure.innerHTML=portrait;
+   art53.focusArt(figure.firstElementChild);
    const halo=add(figure,'rf-halo');
    halo.innerHTML='<svg viewBox="-160 -160 320 320" fill="none" stroke="#e6b86e"><circle r="139" stroke-width="1.6"/><circle r="132" stroke-dasharray="1 4"/><circle r="125" stroke-opacity=".5"/>'+
     Array.from({length:12},(_,i)=>'<g transform="rotate('+i*30+')"><path d="M-32 -135Q-10 -137 0 -156Q10 -137 32 -135L0 -127Z" fill="#172339"/><path d="M0 -149L5 -140L0 -131L-5 -140Z" fill="var(--tint)"/><path d="M-11 -134L0 -111L11 -134"/></g>').join('')+'</svg>';

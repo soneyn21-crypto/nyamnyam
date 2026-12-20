@@ -73,7 +73,14 @@ globalThis.imperial=(()=>{
   c.save();c.translate(1000-5*x,5*y);c.scale(-5,5)
   const key=action<.1?0:action<.22?1:action<.34?2:action<.46?3:action<.59?4:action<.71?5:action<.84?6:action<.94?7:0
   let emitter=hand
-  if(key&&sheet.naturalWidth){
+  if(f.intro&&f.stage?.naturalWidth===1536){
+   const frame=key?8+key:Math.floor((beat/tau%1+1)%1*9)
+   c.drawImage(f.stage,frame%4*384,(frame>>2)*384,384,384,0,0,200,200)
+   const reach=key===4?.50:key===5?.33:0
+   emitter=[hand[0]+reach*(end[0]-hand[0]),hand[1]+reach*(end[1]-hand[1])]
+  }else if(f.intro&&im.naturalWidth){
+   c.drawImage(im,0,0,200,200)
+  }else if(key&&sheet.naturalWidth){
    const w=sheet.naturalHeight
    c.drawImage(sheet,w*key,0,w,w,0,0,200,200)
    const k=key===4?1:key===5?.78:key===3?.34:key===6?.36:0

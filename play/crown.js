@@ -71,11 +71,14 @@ globalThis.regalia=(()=>{
     const cell=key?12+key:Math.floor((t*tempo/tau%1)*12)
     c.drawImage(z,cell%5*576,Math.floor(cell/5)*576,576,576,0,0,300,300)
    }else if(im.naturalWidth)c.drawImage(im,0,0,300,300)
+  }else if(f.intro&&!hd&&im.naturalWidth){
+   c.drawImage(im,0,0,300,300)
   }else if(key||!im.naturalWidth){
    if(hd)c.drawImage(z,key%4*384,(key>>2)*384,384,384,0,0,300,300)
    else if(z.naturalWidth)c.drawImage(z,key*192,0,192,192,0,0,300,300)
   }else{
-   imperial.rest(c,n,im,t*tempo,300)
+   if(f.intro)c.drawImage(im,0,0,300,300)
+   else imperial.rest(c,n,im,t*tempo,300)
   }
   c.restore()
   const pin=([x,y])=>({x:500-(x-150+dx)*size*10/3,y:500+(y-150+dy+lift)*size*10/3})

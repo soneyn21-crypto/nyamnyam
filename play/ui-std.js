@@ -294,10 +294,11 @@
     const sizes = direct ? [100, 100] : piece.style.backgroundSize.split(' ').map(parseFloat);
     const probe = new Image();
     probe.onload = () => {
-      const side = Math.floor(Math.min(probe.naturalWidth * 100 / sizes[0], probe.naturalHeight * 100 / sizes[1]));
+      const side = !direct&&piece.style.backgroundSize==='contain'?Math.min(probe.naturalWidth,probe.naturalHeight):Math.floor(Math.min(probe.naturalWidth * 100 / sizes[0], probe.naturalHeight * 100 / sizes[1]));
       if (!box.isConnected) return;
       if (side > 160) box.style.setProperty('--native', side / Math.max(1, window.devicePixelRatio || 1) + 'px');
       box.replaceChildren(direct ? probe : piece);
+      if (!direct) window.art53?.focusArt(piece);
     };
     probe.onerror = () => {
       const alt = fallback?.();
@@ -310,7 +311,7 @@
     window.stdRankFx?.cancel?.();
     const host = document.getElementById('field')?.parentElement || document.body;
     const r = res.r, u = res.u;
-    let art = ''; try { const own = u && window.stdAssets?.cutin?.[u.id]; if (own) art = '<img src="' + own + '" alt="">'; else art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
+    let art = ''; try { const large = u && window.art53?.preview(u.id,u.grade,true); const own = u && window.stdAssets?.cutin?.[u.id]; if (large) art=large; else if (own) art = '<img src="' + own + '" alt="">'; else art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
     let who = ''; try { who = typeof foodMonsterName === 'function' && u ? foodMonsterName(u.id, u.grade) : (r?.name || ''); } catch {}
     const hand = opt.title || String(res.rn || '').split(' · ')[0];
     const rank = lv >= 6 ? 3 : /로열/.test(hand) ? 2 : /스트레이트 플러시/.test(hand) ? 1 : 0;

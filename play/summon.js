@@ -472,6 +472,7 @@ window.summonCine=(()=>{
    }else regalia(scene,number,short,reduced,duration);
   }
   const actor=hero.firstElementChild;
+  window.art53?.focusArt(actor);
   if(!emperor&&actor?.dataset.y53&&!reduced)art53.warm(actor);
   const timers=[];
   let landingFade;

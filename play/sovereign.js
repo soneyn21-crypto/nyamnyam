@@ -100,11 +100,13 @@ window.sovereign=(()=>{
   scene.innerHTML='<canvas style="display:block;width:100%;height:100%"></canvas><div class="royalName"><small>'+(no<76?'중상급':no<91?'상급':'최상급')+'　·　★'+grade+'</small><strong>'+name+'</strong><span>'+dish+'</span></div><div class="scSkip">건너뛰기</div>'
   const caption=scene.querySelector('.royalName'),canvas=scene.firstChild,c=canvas.getContext('2d')
   const theatre=!short&&(no===94||no===96||no===98)
-  const stage=theatre?load('stage'+no):null
+  // Keep contact and idle on the same close-up atlas, including power saver.
+  const stage=!short&&no>=71&&no<=90?new Image():!short&&no>=93&&no<=99?load('stage'+no):null
+  if(stage&&no<=90)stage.src='stage28/'+no+'.webp'
   const effect=theatre&&!reduced&&impactPrefs.sprites?new Image():null
   if(effect)effect.src='art/imperial/'+(no===94?'briar':'eruption')+'.webp?v=21'
   const low=!!globalThis.stdPower?.low
-  const dpr=theatre?Math.min(low?1.6:2,Math.max(devicePixelRatio,576/innerHeight),1920/innerWidth,1280/innerHeight):Math.min(low?1:2,devicePixelRatio,1600/innerWidth)
+  const dpr=stage?Math.min(low?(theatre?1.6:1.3):2,Math.max(devicePixelRatio,(theatre?576:432)/innerHeight),1920/innerWidth,1280/innerHeight):Math.min(low?1:2,devicePixelRatio,1600/innerWidth)
   canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr)
   const H=canvas.height,W=canvas.width/H,duration=short?850:4000
   const dest=cell?.querySelector('.food .piece')?.getBoundingClientRect()
@@ -232,7 +234,7 @@ window.sovereign=(()=>{
   const images=[bg,still,atlas,...(short?[]:globalThis.regalia?.warm(no)||[])].filter(Boolean)
   if(stage)images.push(stage)
   if(effect)images.push(effect)
-  if(!theatre&&no>=93&&no<=99&&!short&&!low&&globalThis.regalia?.units[no])images.push(regalia.tex("stage"+no))
+
   Promise.race([Promise.allSettled(images.map(im=>im.decode())),new Promise(resolve=>timer=setTimeout(resolve,theatre?1550:850))]).then(start)
   return {scene,finish}
  }
