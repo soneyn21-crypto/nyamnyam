@@ -224,8 +224,9 @@ function paintEnemyMotion(s,fraction){
  }
  globalThis.stdBattleFx?.paint?.(now);
  if(typeof damageLabels!=='undefined')for(const entry of damageLabels.values()){
+  if(!entry.el)continue;
   const p=enemyPoints.get(entry.enemy);
-  if(p&&entry.el)entry.el.style.translate=p[0]+'px '+(p[1]-entry.offset)+'px';
+  if(p)entry.el.style.translate=p[0]+'px '+(p[1]-entry.offset)+'px';
  }
 }
 
@@ -236,6 +237,12 @@ function crowdBend(progress){
  const t=Math.min(1,Math.min(progress,1-progress)*16);
  return t*t*(3-2*t);
 }
+// Contain canvas visibility changes. The outer menu uses :has([hidden])
+// and would otherwise restyle hundreds of controls for every empty pack.
+const laneMount=document.createElement('span');
+laneMount.style.display='contents';
+laneMount.setAttribute('aria-hidden','true');
+const laneRoot=laneMount.attachShadow?.({mode:'open'})||laneMount;
 let crowdLayer=document.createElement('canvas');
 const crowdArt=new Map(),crowdPool=[];
 crowdLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;contain:strict;will-change:transform';
@@ -243,6 +250,7 @@ const crowdContext=combatPen(crowdLayer,true);
 const cpuLane=crowdLayer;
 let gpuLane=null, pendingLane=null;
 function useCpuLane(){
+ globalThis.battleScene?.lose();
  if(crowdLayer!==cpuLane){
   cpuLane.hidden=crowdLayer.hidden;
   if(crowdLayer.isConnected)crowdLayer.replaceWith(cpuLane);
@@ -320,8 +328,8 @@ function prepareWalkers(scale){
  if(warmOwner===player&&warmScale===key)return;
  warmOwner=player;warmScale=key;
  const epoch=++warmEpoch,queue=[];
- for(let uid=0;uid<3;uid++){
-  const path=mobVariant({uid,type:'normal'});if(!path)continue;
+ for(const type of ['normal','armor','fast'])for(let uid=0;uid<3;uid++){
+  const path=mobVariant({uid,type});if(!path)continue;
   const url=globalThis.stdPower?.asset(path)??path;
   let img=crowdArt.get(url);
   if(!img){img=new Image();img.decoding='async';if(path!==url)img.onerror=()=>{img.onerror=null;img.src=path};img.src=url;crowdArt.set(url,img)}
@@ -356,6 +364,7 @@ function batchEnemies(list){
  const sparse=scale&&speed===3&&list.length<24;
  const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(speed===3?1:(crowdSize?16:24)):(crowdSize?32:48));
  if(!dense){
+  globalThis.battleScene?.lose();
   for(let i=0;i<crowdSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
   if(crowdSize){
    crowdContext.clearRect(0,0,crowdContext.canvas.width,crowdContext.canvas.height);
@@ -364,11 +373,12 @@ function batchEnemies(list){
   crowdSize=0;if(!crowdLayer.hidden)crowdLayer.hidden=true;
   return list;
  }
- if(!crowdLayer.isConnected)document.getElementById('enemies').prepend(crowdLayer);
+ if(!laneMount.isConnected)document.getElementById('enemies').prepend(laneMount);
+ if(crowdLayer.parentNode!==laneRoot)laneRoot.append(crowdLayer);
  const remaining=[],previousSize=crowdSize;
  crowdSize=0;
  for(const e of list){
-  if(e.type==='boss'||sparse&&(e.lane==null||e.elite||e.shieldFloor>0||e.iced>0||e.flames?.length||
+  if(e.type==='boss'||sparse&&(e.lane==null||e.elite||e.iced>0||e.flames?.length||
     lokiMarkFactor(player,e)>1||strategySlowFactor(player,e)<1)){remaining.push(e);continue}
   const id=e.type;
   // Stable slots keep their decoded tile. No per-tick filename construction
@@ -438,12 +448,13 @@ function batchEnemies(list){
  for(let i=crowdSize;i<previousSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
  // A freeze or a lone boss may move every sprite back to the DOM.
  // With no walkers paintCrowd skips the frame, so hide the previous image.
+ if(!crowdSize)globalThis.battleScene?.lose();
  if(crowdLayer.hidden!==(crowdSize===0))crowdLayer.hidden=crowdSize===0;
  return remaining;
 }
 const readyWalk=images=>images.ready||(images.ready=images.every(im=>im.naturalWidth));
 function paintCrowd(fraction,now){
- if(!crowdSize||!laneWidth||!laneHeight)return;
+ if(!crowdSize||!laneWidth||!laneHeight){globalThis.battleScene?.lose();return}
  if(pendingLane){
   const {batch,canvas}=pendingLane;pendingLane=null;
   crowdLayer.replaceWith(canvas);crowdLayer=canvas;gpuLane=batch;
@@ -458,7 +469,7 @@ function drawLane(fraction,now,gpu){
  const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
  const target=gpu?crowdLayer:c.canvas;
  if(target.width!==w||target.height!==h){target.width=w;target.height=h}
- if(gpu)gpu.begin(w,h);else c.clearRect(0,0,w,h);
+ if(gpu){gpu.begin(w,h);globalThis.battleScene?.units(gpu,w,h)}else c.clearRect(0,0,w,h);
  const still=stillEnemies?.matches;
  const compact=globalThis.stdPower?.low&&crowdSize>=80;
  const bank=!still&&globalThis.motionBank?.curves;
@@ -538,6 +549,10 @@ function drawLane(fraction,now,gpu){
   for(let i=0;i<crowdSize;i++){
    const n=crowdPool[i];
    if(n.until>player.time&&n.enemy.elite!=='mist'){
+    if(back&&n.enemy.shieldFloor>0){
+     if(gpu)gpu.bar(n.left-1,n.top-1,18,4,0xbbe6ff);
+     else{c.fillStyle='#bbe6ff';c.fillRect(Math.round(n.left)-1,Math.round(n.top)-1,18,4);c.fillStyle='#421729'}
+    }
     const width=back?16:Math.ceil(16*n.hp);
     if(gpu)gpu.bar(n.left,n.top,width,2,back?0x421729:0xff9069);
     else c.fillRect(Math.round(n.left),Math.round(n.top),width,2);
@@ -556,7 +571,7 @@ function drawLane(fraction,now,gpu){
   else c.drawImage(n.emblem,32,0,18,18,high?x+r-4:x-9,Math.max(0,high?y-10:y-r-16),18,18);
  }
  paintCrowdNumbers(c,w,h,gpu,now);
- if(gpu)gpu.flush();
+ if(gpu&&!globalThis.battleScene?.open)gpu.flush();
 }
 // Rasterize only when a slot receives a new amount. Text on the live canvas can
 // force a style/layout flush on every interpolated frame.

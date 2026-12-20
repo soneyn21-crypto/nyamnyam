@@ -267,6 +267,12 @@ body[data-turn="fight"] .pairSpark{display:none}
   bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
  function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();
+  // Mount the combat passes alongside the HUD. Do not invalidate the
+  // whole arena at the instant of the first skill and first defeat.
+  if(playing&&globalThis.stdPower?.low&&laneWidth>0&&laneHeight>0){
+   globalThis.stdBattleFx?.preparePasses?.();
+   globalThis.stdHitFeel?.counters(s);
+  }
   // Let the fight HUD settle before mounting the crowd and its first contacts.
   if(playing&&globalThis.stdPower?.low&&s.enemies.length>=60){
    primeTurn(s);

@@ -157,7 +157,7 @@ function releaseDamage(id){
  damagePool.push(entry.el);
 }
 function clearContacts(){
- if(lossPaint)cancelAnimationFrame(lossPaint);
+ if(lossPaint)battleScene.cancel(lossPaint);
  lossPaint=0;lossLane.remove();
  flightCanvas?.querySelectorAll('.v53Impact').forEach(node=>node.remove());
  if(typeof crowdNumbers!=='undefined')for(const n of crowdNumbers)n.until=0;
@@ -470,12 +470,12 @@ function paintLossLane(now){
    c.restore();y-=height/2;
   }
  }
- if(active)lossPaint=requestAnimationFrame(paintLossLane);
+ if(active)lossPaint=battleScene.request(paintLossLane);
 }
 function queueLossPaint(){
  if(!lossLane.isConnected)$('enemies').append(lossLane);
  lossPen??=combatPen(lossLane);
- if(!lossPaint)lossPaint=requestAnimationFrame(paintLossLane);
+ if(!lossPaint)lossPaint=battleScene.request(paintLossLane);
 }
 function showDamage(field,hits){
  const all=player.enemies.length<80,group=all||hits.length>1;

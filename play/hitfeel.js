@@ -15,7 +15,7 @@
   else if(el.firstChild.data!==text)el.firstChild.data=text;
  }
  meter.innerHTML='<i></i><span></span>';
- let releaseLayer;
+ let releaseLayer,meterAnim;
  let owner,raf=0,tier=0,lastSound=-Infinity,lastStop=-Infinity,lastShake=-Infinity,slowUntil=0,hide,combo=0;
  const random=(lo,hi)=>lo+Math.random()*(hi-lo);
  const src=(type,s)=>type==='boss'?(window.chronicle?.art(s)?.slice(4,-5)||'boss-'+(368+s.stageNo)):'enemy-'+(type==='child'?'split':type);
@@ -38,7 +38,7 @@
   owner=s;slowUntil=tier=combo=0;lastSound=lastStop=-Infinity;recent.length=0;
   for(const pool of [bodies,pieces])for(const v of pool)v.end=0;
   clearTimeout(hide);clearTimeout(releaseLayer);badge.remove();canvas.remove();meter.remove();
-  if(raf)cancelAnimationFrame(raf);raf=0;
+  if(raf)battleScene.cancel(raf);raf=0;
  }
  function prepare(){
   if(owner!==null)reset(null);
@@ -59,7 +59,14 @@
   const label='처치 '+s.kills+'   ·   남은 적 '+left;
   if(meter.lastChild.textContent!==label){
    setLabel(meter.lastChild,label);
-   meter.firstChild.style.transform='scaleX('+s.kills/Math.max(1,s.kills+left)+')';
+   const progress=s.kills/Math.max(1,s.kills+left);
+   if(meter.firstChild.animate){
+    if(!meterAnim){
+     meterAnim=meter.firstChild.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:1000,fill:'both'});
+     meterAnim.pause();
+    }
+    meterAnim.currentTime=1000*progress;
+   }else meter.firstChild.style.transform='scaleX('+progress+')';
   }
  }
  function count(now,n,boss){
@@ -159,7 +166,7 @@
    launch(s,e,now,0,dense);
    if(!--remaining)break;
   }
-  if(!raf)raf=requestAnimationFrame(paint);
+  if(!raf)raf=battleScene.request(paint);
  }
  function shake(now){
   if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80)&&impactPrefs.camera&&!reduced.matches&&now-lastShake>320){
@@ -171,7 +178,7 @@
   }
  }
  addEventListener('nyambattlesleep',()=>{
-  if(document.hidden||paused){cancelAnimationFrame(raf);raf=0;canvas.remove()}
+  if(document.hidden||paused){battleScene.cancel(raf);raf=0;canvas.remove()}
  });
  function paint(now){
   raf=0;
@@ -223,7 +230,7 @@
    ctx.fillStyle=p.color;ctx.fill(p.shield?shard:crumb);
   }
   ctx.resetTransform();
-  if(live)raf=requestAnimationFrame(paint);
+  if(live)raf=battleScene.request(paint);
   else if(globalThis.stdTurn?.phase!=='fight')releaseLayer=setTimeout(()=>canvas.remove(),550); // Reuse the clear layer for adjacent bursts.
  }
  window.stdHitFeel={on:true,prepare,kills,counters,shake,pace:now=>now<slowUntil?.32:1};

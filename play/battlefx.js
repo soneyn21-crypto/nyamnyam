@@ -149,7 +149,7 @@
  // Keep a small pool of dense-wave shots in their own layout boundary.
  const shots=[],leased=new Set();
  function clear(){
-  cur=null;rangeHits=new WeakMap();streaks.clear();decals.clear();sweeps.clear();sparks.clear();sparkLayer.remove();cancelAnimationFrame(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
+  resetChips();cur=null;rangeHits=new WeakMap();streaks.clear();decals.clear();sweeps.clear();sparks.clear();sparkLayer.remove();battleScene.cancel(sparkFrame);sparkFrame=0;camera?.cancel();flash?.remove();
   for(const f of flights.values())retire(f);
   for(const entry of active)entry.dispose();
   for(const el of leased)release(el,el.trigger);
@@ -340,7 +340,7 @@
    startSparks();
    return;
   }
-  if(packed()&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
+  if((packed()||globalThis.stdPower?.low&&speed===3)&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
   const charge=node('i','hit-flash',Math.max(24,h*1.18));
   if(charge){
    charge.style.translate=sx+'px '+sy+'px';
@@ -515,7 +515,8 @@
   const k=size/Math.max(img.naturalWidth,img.naturalHeight);
   const w=img.naturalWidth*k,h=img.naturalHeight*k;
   if(region){pen.drawImage(...region,-size/2,-size/2,size,size);return}
-  pen.drawImage(small||img,-w/2,-h/2,w,h);
+  if(!battleScene.composite(small||img,x,y,angle,w,h,alpha,'shots'))
+   pen.drawImage(small||img,-w/2,-h/2,w,h);
  }
  function drawStreaks(now){
   for(const f of streaks.values()){
@@ -568,7 +569,7 @@
   if(!perfOn||pen.canvas.width!==sw||pen.canvas.height!==sh){pen.canvas.width=sw;pen.canvas.height=sh}
   sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);
   if(!sparkLayer.isConnected)$('enemies').append(sparkLayer);
-  if(now!==undefined)drawSparks(now);else sparkFrame=requestAnimationFrame(drawSparks);
+  sparkFrame=battleScene.request(drawSparks);
  }
  // One contact imprint on the existing spark canvas. Ground and debris have
  // independent clocks: crush, fault propagation, then a short ballistic arc.
@@ -661,9 +662,85 @@
    pen.restore();
   }
  }
+ // Bounded, presentation-only emitters. No Math.random or game-state writes.
+ // A short luminous edge follows the front, chips fly in the hit direction,
+ // and secondary fragments fall under gravity. The clock is in real seconds.
+ const chips=Array.from({length:72},()=>({end:0}))
+ const fronts=Array.from({length:4},()=>({end:0}))
+ const skins=new Map()
+ let frontCursor=0,chipCursor=0,liveUntil=0
+ function skinFor(f){
+  const key=f.color+(f.glass?'g':'m')
+  if(skins.has(key))return skins.get(key)
+  const snapshot=typeof OffscreenCanvas!=='undefined'&&!!OffscreenCanvas.prototype.transferToImageBitmap
+  const make=n=>{if(snapshot)return new OffscreenCanvas(n,n)
+   const tile=document.createElement('canvas');tile.width=tile.height=n;return tile}
+  const wave=make(160),g=wave.getContext('2d'),ember=make(48),e=ember.getContext('2d')
+  g.translate(80,80)
+  const grad=g.createRadialGradient(0,0,38,0,0,78)
+  const hot=f.color
+  grad.addColorStop(0,'transparent');grad.addColorStop(.52,hot);grad.addColorStop(.76,'#fff9d2');grad.addColorStop(.85,hot);grad.addColorStop(1,'transparent')
+  g.fillStyle=grad;g.globalAlpha=.36;g.fillRect(-80,-80,160,160)
+  g.lineCap='round'
+  for(let i=0;i<23;i++){
+   const a=i*2.399,r=65+5*Math.sin(i*31),span=.08+.21*(1+Math.cos(9*i))
+   g.beginPath();g.arc(0,0,r,a,a+span)
+   g.lineWidth=i%3?2:5;g.globalAlpha=.86;g.strokeStyle=hot;g.stroke()
+   g.lineWidth=1.1;g.strokeStyle='#fff9de';g.stroke()
+  }
+  const flame=e.createRadialGradient(24,24,0,24,24,23)
+  flame.addColorStop(0,'white');flame.addColorStop(.18,'#fff9dc');flame.addColorStop(.42,hot);flame.addColorStop(1,'transparent')
+  e.fillStyle=flame;e.fillRect(0,0,48,48)
+  const skin=snapshot?{wave:wave.transferToImageBitmap(),ember:ember.transferToImageBitmap()}:{wave,ember}
+  if(skins.size>=16)skins.delete(skins.keys().next().value)
+  skins.set(key,skin);return skin
+ }
+ function rupture(f,now){
+  const low=globalThis.stdPower?.low,thin=battleScene.busy||player.enemies.length>=100
+  const count=thin?(low?4:7):low?8:14
+  const skin=skinFor(f),r=f.r*(f.crown?1.8:1.3)
+  const front=fronts[frontCursor++%fronts.length]
+  front.x=f.x/W;front.y=f.y/H;front.r=r/H;front.birth=now;front.end=now+264;front.tex=skin.wave
+  for(let i=0;i<count;i++){
+   const v=i*2.39996+f.seed*.79,dir=Math.cos(v),lift=Math.abs(Math.sin(v*1.37))
+   const o=chips[chipCursor++%chips.length]
+   o.birth=now;o.end=now+285+130*lift;o.x=front.x;o.y=front.y
+   o.dx=(3.6*dir+1.7*(f.dx||0))*r/H;o.dy=(-1.8-3.5*lift+(f.dy||0))*r/H
+   o.gravity=(f.glass?9:7)*r/H;o.size=(.12+.14*lift)*r/H;o.tex=skin.ember
+  }
+  liveUntil=now+420
+ }
+ function fragment(tile,x,y,w,h,a,alpha){
+  if(alpha<=0||x<-w||y<-w||x>W+w||y>H+w)return
+  if(battleScene.composite(tile,x,y,a,w,h,alpha,'particles'))return
+  const c=Math.cos(a)*sparkRatio,s=Math.sin(a)*sparkRatio
+  pen.setTransform(c,s,-s,c,x*sparkRatio,y*sparkRatio);pen.globalAlpha=alpha
+  pen.drawImage(tile,-w*.5,-h*.5,w,h)
+ }
+ function aftershock(now){
+  if(now>=liveUntil)return
+  for(const o of fronts){
+   if(now>=o.end)continue
+   const t=Math.max(0,(now-o.birth)/264),w=H*o.r*(.42+2.6*(1-(1-t)**3))
+   fragment(o.tex,o.x*W,o.y*H+o.r*H*.24,w,w*.41,0,.85*(1-t))
+  }
+  for(const o of chips){
+   if(now>=o.end)continue
+   const dt=Math.max(0,now-o.birth)*.001,t=dt*1000/(o.end-o.birth)
+   const x=o.x*W+o.dx*H*dt*(1-.68*dt),y=o.y*H+H*dt*(o.dy+dt*o.gravity)
+   const l=o.size*H*(1-.58*t)
+   fragment(o.tex,x,y,l*1.75,l*.43,Math.atan2(o.dy+2*o.gravity*dt,o.dx*(1-1.36*dt)),Math.min(1,2*(1-t)))
+  }
+  pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1
+ }
+ function resetChips(){
+  liveUntil=0;
+  for(const item of fronts)item.end=0;
+  for(const item of chips)item.end=0;
+ }
  function drawSparks(now){
   sparkFrame=0;pen.clearRect(0,0,W,H);
-  if(!ok(player)||!impactPrefs.sprites){sparks.clear();streaks.clear();decals.clear();sweeps.clear()}
+  if(!ok(player)||!impactPrefs.sprites){resetChips();sparks.clear();streaks.clear();decals.clear();sweeps.clear()}
   if(streaks.size)drawStreaks(now);
   if(sweeps.size)drawSweeps(now);
   if(decals.size)drawDecals(now);
@@ -719,7 +796,8 @@
    }
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
-  if(sparks.size||streaks.size||sweeps.size||decals.size)sparkFrame=requestAnimationFrame(drawSparks);
+  aftershock(now);
+  if(now<liveUntil||sparks.size||streaks.size||sweeps.size||decals.size)sparkFrame=battleScene.request(drawSparks);
   else if(!globalThis.stdTurn?.on())sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
   // Keep the transparent canvas mounted until clear() between battles.
  }
@@ -812,6 +890,7 @@
    focus.r=Math.min(H*.139,Math.max(focus.r*1.17,H*(focus.crown?.102:.075)));
    focus.wave=Math.max(focus.wave||0,focus.r*(focus.crown?2.45:1.87));
    sparks.set(chosen,focus);
+   if(focus.crown||focus.slam)rupture(focus,now);
    // Sort on accented impacts only. Never sort the crowd or allocate per paint.
    const ordered=Array.from(sparks).sort((a,b)=>(b[1]===focus)-(a[1]===focus)||+!!b[1].anchor-(+!!a[1].anchor)||b[1].priority-a[1].priority);
    sparks.clear();for(const [enemy,entry] of ordered)sparks.set(enemy,entry);
@@ -1143,7 +1222,12 @@
   const w=Math.round(r.width),h=Math.round(r.height);
   if(pen.canvas.width!==w||pen.canvas.height!==h){pen.canvas.width=w;pen.canvas.height=h;pen.clearRect(0,0,w,h)}
  }).observe(field);
- window.stdBattleFx={tier,preferRange,sweep,clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+ function preparePasses(){
+  if(!ready()||!impactPrefs.sprites||reduce())return
+  if(!sparkLayer.isConnected)field.append(sparkLayer)
+  globalThis.stdBattleFx.warmSurface?.()
+ }
+ window.stdBattleFx={preparePasses,tier,preferRange,sweep,clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();
 
 // Area art has its own surface. Never lease or evict an impact strip.
@@ -1649,13 +1733,13 @@
   }
  }
  function clear(){
-  cancelAnimationFrame(raf);raf=0;nextContact=0;casts.clear();canvas.remove();hero?.remove();hero=null;
+  battleScene.cancel(raf);raf=0;nextContact=0;casts.clear();canvas.remove();hero?.remove();hero=null;
  }
  function paint(now){
   raf=0;
   if(owner!==player||!playing||ended||document.hidden||!impactPrefs.sprites||
     (globalThis.stdTurn?.on()&&stdTurn.phase==='prep')){clear();return}
-  if(paused||modal){raf=requestAnimationFrame(paint);return}
+  if(paused||modal){raf=battleScene.request(paint);return}
   ctx.clearRect(0,0,W,H);
   for(const c of casts){
    if(now<c.start)continue;
@@ -1670,10 +1754,10 @@
    }
    c.elapsed=now-c.start;
    const t=!c.area.sovereign&&c.area.kind==='zone'?Math.min(1,Math.max((player.time-c.time)/2,Math.min(.12,c.elapsed/2000))):c.elapsed/c.ms;
-   if(t>=1||t<-.1){casts.delete(c);continue}
+   if(t>=1||t<-.1){retireCast(c);continue}
    draw(c,clamp(t));
   }
-  if(casts.size)raf=requestAnimationFrame(paint);
+  if(casts.size)raf=battleScene.request(paint);
   else if(!globalThis.stdTurn?.on())canvas.remove();
  }
  function cutin(u){
@@ -1780,9 +1864,18 @@
   dirty=false;
   return true;
  }
+ const freeCasts=[];
+ function retireCast(c){
+  casts.delete(c);
+  c.area=c.points=null;c.elapsed=undefined;c.extra=0;c.presented=false;
+  if(freeCasts.length<48)freeCasts.push(c);
+ }
  function enqueue(area,points,ms,delay=0){
-  casts.add({area,dense:player.enemies.length>=80,points,element:area.element,time:player.time,start:performance.now()+delay,ms});
-  if(!raf)raf=requestAnimationFrame(paint);
+  const cast=freeCasts.pop()||{};
+  cast.area=area;cast.points=points;cast.element=area.element;cast.ms=ms;cast.time=player.time;
+  cast.start=performance.now()+delay;cast.dense=player.enemies.length>=80;
+  casts.add(cast);
+  if(!raf)raf=battleScene.request(paint);
  }
  fx.connect=(c,delay=0,customImpact=false)=>{
   if(!surface())return;
@@ -1809,5 +1902,6 @@
   if(!globalThis.stdPower?.low||!surface())return false
   enqueue({kind:'rigContact',n,x,y,size:.08*W},[],duration);return true
  }
+ fx.warmSurface=surface;
  fx.rangeCast=rangeCast;
 })();

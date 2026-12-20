@@ -225,7 +225,7 @@ globalThis.crownRig=(()=>{
  }):null
  function mount(cell,piece,n,i){
   const prev=byCell.get(cell)
-  if(prev)measureAfterLayout?.unobserve(prev.canvas)
+  if(prev){measureAfterLayout?.unobserve(prev.canvas);battleScene.unregister(prev)}
   byCell.delete(cell)
   const im=load(n)
   if(!im||!piece)return
@@ -235,7 +235,7 @@ globalThis.crownRig=(()=>{
   canvas.setAttribute('aria-hidden','true');canvas.className='jointCanvas'
   canvas.width=canvas.height=globalThis.stdPower?.low?192:320
   const actor={n,i,cell,piece,canvas,c,last:0,at:0,face:1,aim:1,wind:0,impact:-Infinity,cast:-Infinity,phase:i*1.91}
-  byCell.set(cell,actor)
+  byCell.set(cell,actor);battleScene.register(actor)
   piece.after(canvas);measureAfterLayout?.observe(canvas)
   im.decode().then(()=>{if(canvas.isConnected)renderActor(actor,performance.now())}).catch(()=>{})
  }
@@ -362,7 +362,7 @@ globalThis.crownRig=(()=>{
   mist(false)
   const out=paint(c,n,f,w/2,w/2,side,a.face)
   mist(true)
-  a.out=out
+  a.revision=(a.revision||0)+1; a.out=out
   if(impactPrefs.sprites&&skill<0&&strike===prep&&prep>=0){
    gather(c,n,out,ramp(prep,.035,.255)*(1-ramp(-left,.02,.17)),time,side/1000)
   }
@@ -384,7 +384,7 @@ globalThis.crownRig=(()=>{
  }
  function tick(now){
   for(const [cell,a] of byCell){
-   if(!a.canvas.isConnected){measureAfterLayout?.unobserve(a.canvas);byCell.delete(cell);continue}
+   if(!a.canvas.isConnected){measureAfterLayout?.unobserve(a.canvas);battleScene.unregister(a);byCell.delete(cell);continue}
    if(!battleClockActive()){a.prev=now;continue}
    renderActor(a,now)
   }

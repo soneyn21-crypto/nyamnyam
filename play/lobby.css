@@ -287,7 +287,7 @@ body #dialog .resultSheet small{color:#435345}
 }
 
 /* Battle only. Keep the existing controls, hit areas and warning thresholds. */
-body .wrap:has(>.top){
+body .wrap.hasGameTop{
  background:#38261d;
  color:#382419;
 }
@@ -343,7 +343,7 @@ body .wrap .combinebar #inspect{flex:1.5 1 0;min-width:0;white-space:normal;word
 /* LAB33. Reuse the cover's unoccupied sky and valley behind the play surface.
    The board, warning thresholds and all existing painted controls stay intact. */
 @media screen and (forced-colors:none){
- body .wrap:has(>.top){
+ body .wrap.hasGameTop{
   background:#acd9ee url(wide.webp) right 13% / 255% auto no-repeat;
  }
  body .wrap>.top h1{filter:drop-shadow(0 1px 1px #fff5ce)}

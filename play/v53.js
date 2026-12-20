@@ -136,6 +136,7 @@
  }
  function detachTile(t){
   t.life.classList.remove('stripActor')
+  battleScene.unregister(t)
   t.canvas.remove()
   tiles.delete(t.sprite)
  }
@@ -161,6 +162,7 @@
    if(skew)ctx.transform(1,0,Math.tan(skew*Math.PI/180),1,0,0)
    ctx.scale(sx,sy)
    ctx.drawImage(raster,w*index,0,w,h,-50,-85,100,100)
+   t.revision=(t.revision||0)+1
   }
  }
  function tileStrike(s,i,u,sprite,windup,aim){
@@ -181,6 +183,7 @@
    t={sprite,life,canvas,ctx,state:s,index:i,unit:u,period,phase:i*617,...src}
    tiles.set(sprite,t)
    sprite.append(canvas)
+   battleScene.register(t)
    life.classList.add('stripActor')
    life.querySelector('.idleBody')?.classList.remove('pauseBreath')
   }

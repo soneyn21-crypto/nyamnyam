@@ -57,7 +57,7 @@ function createCrowdBatch(canvas,hardwareOnly=true){
   gl.vertexAttribDivisor(i,1);
  }
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- const size=1024;
+ const size=2048;
  const texture=gl.createTexture();
  gl.bindTexture(gl.TEXTURE_2D,texture);
  gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,size,size);
@@ -74,6 +74,7 @@ function createCrowdBatch(canvas,hardwareOnly=true){
  }
  function upload(img,revision){
   let slot=images.get(img);
+  if(slot&&(slot.w!==img.width||slot.h!==img.height))slot=null;
   if(slot&&slot.revision===revision)return slot;
   if(!slot){
    const w=img.width,h=img.height;
@@ -83,7 +84,7 @@ function createCrowdBatch(canvas,hardwareOnly=true){
     // Finish referencing old pixels before recycling the atlas.
     flush();images=new WeakMap();row=0;pen=1;tall=1;
    }
-   slot={x:pen,y:row};pen+=w;tall=Math.max(tall,h);
+   slot={x:pen,y:row,w,h};pen+=w;tall=Math.max(tall,h);
    images.set(img,slot);
   }
   slot.revision=revision;
@@ -100,12 +101,24 @@ function createCrowdBatch(canvas,hardwareOnly=true){
  }
  return {
   begin(w,h){
+   count=0;
    if(gl.isContextLost())throw Error('Lost lane context');
    gl.viewport(0,0,w,h);gl.uniform2f(screen,w,h);gl.clear(gl.COLOR_BUFFER_BIT);
   },
   sprite(img,x,y,w,h,alpha=1,sx=0,sy=0,sw=img.width,sh=img.height){
    const t=upload(img,0);
    quad(x,y,w,h,t.x+sx,t.y+sy,sw,sh,alpha,alpha,alpha,alpha);
+  },
+  refresh(img,revision){
+   if(images.has(img))upload(img,revision);
+  },
+  pose(img,revision,x,y,w,h){
+   const t=upload(img,revision);
+   quad(x,y,w,h,t.x,t.y,img.width,img.height,1,1,1,1);
+  },
+  spin(img,x,y,w,h,angle,a){
+   const t=upload(img,0),c=Math.cos(angle),s=Math.sin(angle);
+   quad(x-.5*(w*c-h*s),y-.5*(w*s+h*c),w,h,t.x,t.y,img.width,img.height,a,a,a,a,c,s);
   },
   bar(x,y,w,h,color){
    quad(x,y,w,h,0,0,1,1,(color>>16)/255,((color>>8)&255)/255,(color&255)/255,1);
