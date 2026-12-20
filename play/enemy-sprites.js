@@ -521,24 +521,23 @@ function drawLane(fraction,now,gpu){
   const f=reactions?.get(n.enemy);
   const age=f?now-f.start:Infinity;
   if(age<60&&impactPrefs.flash)n.flash=true;
-  if(n.flash&&!tile.flash){
-   // The same white silhouette is shared by every hit on this walk frame.
-   const lit=canSnapshot?new OffscreenCanvas(side,side):document.createElement('canvas');
-   if(!canSnapshot)lit.width=lit.height=side;
+  const litGPU=n.flash&&gpu?.flash;
+  if(n.flash&&!litGPU&&!tile.flash){
+   const lit=tile.flash=document.createElement('canvas');
+   lit.width=lit.height=side;
    const ctx=lit.getContext('2d');ctx.drawImage(tile,0,0);
    ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,side,side);
-   tile.flash=canSnapshot?lit.transferToImageBitmap():lit;
   }
-  const frame=n.flash?tile.flash:tile;
+  const frame=n.flash&&!litGPU?tile.flash:tile;
   if(!gpu&&entry<1)c.globalAlpha=entry;
   if(age<290){
    const dt=now-f.until,t=Math.min(1,Math.max(0,dt/46));
    const k=f.kick*t*Math.max(0,1-Math.max(0,dt-46)/(244-f.hold));
    const sx=side*(1+.28*(1-t)),sy=side*(1-.29*(1-t));
    const x=(dt<0?f.x:px)+(f.dx??[-1,0,1,0][dir])*k,y=(dt<0?f.y:py-lift)+(f.dy??[0,-1,0,1][dir])*k;
-   if(gpu)gpu.sprite(frame,x-sx/2,y-sy/2,sx,sy,entry);
+   if(gpu)(litGPU||gpu.sprite)(frame,x-sx/2,y-sy/2,sx,sy,entry);
    else c.drawImage(frame,x-sx/2,y-sy/2,sx,sy);
-  }else if(gpu)gpu.sprite(frame,px-(side>>1),py-(side>>1)-lift,side,side,entry);
+  }else if(gpu)(litGPU||gpu.sprite)(frame,px-(side>>1),py-(side>>1)-lift,side,side,entry);
   else if(compact)c.drawImage(frame,Math.round(px)-(side>>1),Math.round(py)-(side>>1)-lift);
   else c.drawImage(frame,px-(side>>1),py-(side>>1)-lift);
   if(!gpu&&entry<1)c.globalAlpha=1;

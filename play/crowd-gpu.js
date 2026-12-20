@@ -39,7 +39,10 @@ function createCrowdBatch(canvas,hardwareOnly=true){
  out vec4 pixel;
  void main(){
   vec2 coord=clamp(uv,bounds.xy,bounds.zw)/vec2(textureSize(atlas,0));
-  pixel=texture(atlas,coord)*color;
+  vec4 sampleColor=texture(atlas,coord);
+  // Negative red flags a silhouette. Reuse alpha from this walk frame,
+  // with the same premultiplication as source-in on the Canvas path.
+  pixel=color.r<0. ? vec4(sampleColor.a*color.a) : sampleColor*color;
  }`);
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -108,6 +111,10 @@ function createCrowdBatch(canvas,hardwareOnly=true){
   sprite(img,x,y,w,h,alpha=1,sx=0,sy=0,sw=img.width,sh=img.height){
    const t=upload(img,0);
    quad(x,y,w,h,t.x+sx,t.y+sy,sw,sh,alpha,alpha,alpha,alpha);
+  },
+  flash(img,x,y,w,h,alpha){
+   const t=upload(img,0);
+   quad(x,y,w,h,t.x,t.y,img.width,img.height,-1,0,0,alpha);
   },
   bone(f,x,y,sx,sy){
    const t=upload(f.img,0),k=f.alpha
