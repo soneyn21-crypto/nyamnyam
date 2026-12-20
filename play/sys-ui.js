@@ -173,12 +173,22 @@
  function viewForm(){
   const st=S.state,sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d);
   const top=h('div','sysFormTop');
-  top.innerHTML='<div class="sysBigPow">전투력 <b>'+S.formatPower(S.power())+'</b><small>권장 '+S.formatPower(info.rec)+' · '+info.name+'</small></div><div class="sysCost">코스트 <b>'+S.formCost()+'</b>/'+D.costCap+'</div>';
+  top.innerHTML='<div class="sysBigPow">전투력 <b>'+S.formatPower(S.power())+'</b><small>모험 '+info.name+' · 권장 '+S.formatPower(info.rec)+'</small></div><div class="sysCost">코스트 <b>'+S.formCost()+'</b>/'+D.costCap+'</div>';
   const rec=h('button','sysBtn primary','덱 추천');rec.type='button';rec.dataset.sys='recommend';
   rec.onclick=()=>{const r=S.recommend();open('form');deckStatus('기믹 대응 · '+r.gimmicks.join('·'))};
   top.append(rec);body.append(top);
+  // The main button on existing accounts launches a separate journey.
+  const route=st.legacy?document.querySelector('#playMenu .lobStageNo')?.textContent.match(/\d+-\d+/)?.[0]:null;
+  const note=h('div','deckNote30');
+  note.append(h('img'),h('b','',route?'기본 전투 '+route:'소환 방법'),
+    h('span','',route?'· 모험 기준 추천':'· 편성한 요리몬 공격력 +5%'));
+  note.firstChild.src='art/ui/icon-swords.webp';note.firstChild.alt='';
+  body.append(note);
   const decks=h('div','deckLibrary');
-  const deckStatus=text=>{body.querySelector('.deckStatus').textContent=text};
+  const deckStatus=text=>{
+   const status=body.querySelector('.deckStatus');
+   status.textContent=text;body.querySelector('.deckNote30').after(status);
+  };
   for(let i=0;i<3;i++){
    const snap=st.decks[i],group=h('div','deckSlot');
    const load=h('button','deckLoad','덱 '+(i+1)+' · '+(snap?(S.heroes().find(h=>h.id===snap.hero)?.name||'영웅 없음'):'비어 있음'));
@@ -192,7 +202,7 @@
    };
    group.append(load,save);decks.append(group);
   }
-  body.append(decks,h('p','sysHint deckStatus','덱 번호로 불러오기 · 편성한 요리몬 공격력 +5%'));
+  body.append(decks,h('p','sysHint deckStatus','저장한 덱을 누르면 영웅과 편성이 함께 바뀌어요'));
 
   const current=S.power(),gain=current-previousPower;
   previousPower=current;
@@ -214,8 +224,7 @@
   }
   body.append(h('p','sysHint',heroOk?'영웅과 같은 속성 1명당 편성 전투력 +1%':'영웅은 '+S.lockText('hero').replace(' 시 열림','')+' 뒤 바꿀 수 있어요'),heroes);
   const linked=series53.linkDeck(st.form.slots)
-  const relationships=[...linked].filter(([key,id])=>!S.byId[id]?.art).map(([key,id])=>S.byId[id].name+' ← '+dish(key).name)
-  if(relationships.length)body.append(h('p','sysHint linkedDeck','연계 요리를 만들면 편성한 요리몬이 출전해요<br>'+esc(relationships.join(' · '))))
+  const routes=new Map([...linked].map(([key,id])=>[id,dish(key).name]));
   // 10칸
   const grid=h('div','sysSlots');const names={low:'하급 ★1~3',mid:'중급 ★4~5',high:'상급 ★6~7',top:'최상위 ★8'};
   let row=null,last='';
@@ -225,7 +234,9 @@
    const u=id&&S.byId[id];
    if(u){const c=card(id,bestRar(id));if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));b.append(h('small','sysRange',RANGE_ICON[u.range]+' '+Math.round(D.coverage[u.range].best*100)+'%'))}
    else b.append(h('span','sysEmpty sysAdd','+'));
-   b.setAttribute('aria-label',names[so.id]+' '+(u?.name||'빈칸')+' · 카드 선택');
+   const food=routes.get(id);
+   if(food)b.append(h('small','route30',esc(food)));
+   b.setAttribute('aria-label',names[so.id]+' '+(u?.name||'빈칸')+(food?' · '+food+' 조리':'')+' · 카드 선택');
    b.onclick=()=>{
     pickSlot=i;
     grid.querySelector('.on')?.classList.remove('on');b.classList.add('on');
@@ -239,7 +250,12 @@
     sheet.showModal();
    };row.append(b);
   });
-  body.append(grid);
+  note.after(grid);
+  grid.before(h('p','sysHint routeHint30',route?'표시된 요리로 소환 시 공격력 +5%':'카드 아래 요리를 만들어 소환하세요'));
+  // Keep notices visible even when a saved team or a hero changes.
+  const status=body.querySelector('.deckStatus');
+  if(gain>0)status.setAttribute('role','status');
+
  }
  function pickCards(sheet){
   const st=S.state;
@@ -256,7 +272,8 @@
    b.append(h('small','',RANGE_ICON[u.range]+' '+D.rangeKo[u.range]+' · '+D.skillKo[u.skill]+' · '+S.formatPower(S.unitPower(id))));
    b.classList.toggle('on',st.form.slots[pickSlot]===id);
    const at=st.form.slots.indexOf(id);
-   b.prepend(h('b','',esc(u.name)));
+   b.prepend(h('b','',esc(u.foodName||u.name)));
+   b.title=u.name+(u.foodName?' · '+u.foodName:'');
    b.append(h('small','',at<0?'편성하기':at===pickSlot?'편성 해제':(at+1)+'번 칸에서 이동'));
    b.onclick=()=>{
     const r=S.setSlot(pickSlot,at===pickSlot?null:id);
@@ -363,7 +380,16 @@
    button.append(card(u.id,bestRar(u.id)),h('b','bookName',esc(u.name)),h('small','',label));
    button.onclick=()=>unitSheet(u.id);gallery.append(button);
   }
-  body.append(h('h4','sysStarHead','요리몬 · '+units.length+'종'),gallery,h('h4','sysStarHead','★8 · 이벤트 4총사'));
+  const search=h('input','find30'),total=h('h4','sysStarHead','요리몬 · '+units.length+'종');
+  search.type='search';search.placeholder='요리몬 이름 또는 음식명';search.setAttribute('aria-label',search.placeholder);
+  const normalize=s=>s.replace(/\s+/g,'').toLowerCase();
+  const terms=units.map(u=>normalize(u.name+' '+(u.foodName||'')));
+  search.oninput=()=>{
+   const q=normalize(search.value);let n=0;
+   terms.forEach((t,i)=>{const match=t.includes(q);gallery.children[i].hidden=!match;if(match)n++});
+   total.textContent=n?'요리몬 · '+n+'종':'일치하는 요리몬이 없어요';
+  };
+  body.append(search,total,gallery,h('h4','sysStarHead','★8 · 이벤트 4총사'));
   const four=h('div','sysCodex fourBook');
   for(const u of D.units.filter(x=>S.eventPortrait(x.id))){
    const cell=h('button','fourCell');cell.type='button';
@@ -397,7 +423,7 @@
  function unitSheet(id){
   const u=S.byId[id],b=S.unitBonus(id),o=S.owned(id)||{};
   const d=h('dialog','sysOdds');
-  d.innerHTML='<h3>'+esc(u.name)+' '+'★'.repeat(u.star)+'</h3><p>공격력 '+u.atk+' · 공속 '+u.aspd+' · '+D.rangeKo[u.range]+' · '+D.elementKo[u.element]+' · '+D.skillKo[u.skill]+'</p>'
+  d.innerHTML='<h3>'+esc(u.name)+' '+'★'.repeat(u.star)+'</h3>'+(u.foodName?'<p>'+esc(u.foodName)+' · '+esc(u.role)+'</p>':'')+'<p>공격력 '+u.atk+' · 공속 '+u.aspd+' · '+D.rangeKo[u.range]+' · '+D.elementKo[u.element]+' · '+D.skillKo[u.skill]+'</p>'
    +'<p>보유 '+D.rarities.filter(r=>o[r]).join(' ')+' · 패시브 +'+(b.passive*100).toFixed(0)+'% · 중복 +'+(b.dupe*100).toFixed(1)+'%'+(b.full?' · 완성 +10%':'')+'</p><button type="button" class="sysBtn">닫기</button>';
   d.classList.add('unitGallery');
   const row=h('div','unitGrades');
