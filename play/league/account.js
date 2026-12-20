@@ -108,6 +108,14 @@
  dialog.id='chefAuth'
  dialog.innerHTML='<form><h2 tabindex="-1" autofocus>셰프 계정</h2><p></p><input aria-label="아이디" placeholder="아이디 · 영문과 숫자 4~24자" autocomplete="username" required maxlength="24"><input type="password" aria-label="비밀번호" autocomplete="current-password" placeholder="비밀번호 · 10자 이상" required minlength="10" maxlength="128"><div></div><small id="cloudNote" role="status"></small></form><button type="button" class="authClose" aria-label="닫기">닫기</button>'
  dialog.querySelector('.authClose').onclick=()=>dialog.close()
+ const links=document.createElement('nav')
+ links.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:4px auto 0'
+ for(const [file,title] of [['privacy','개인정보 처리방침'],['delete','계정 삭제 요청']]){
+  const a=document.createElement('a');a.href=new URL(file+'.html',document.baseURI)
+  a.target='_blank';a.rel='noopener noreferrer';a.textContent=title
+  a.style.cssText='color:#ffedb3;text-decoration:underline;font:15px/40px Kitchen,sans-serif';links.append(a)
+ }
+ dialog.append(links)
  document.body.append(dialog)
  const form=dialog.querySelector('form'),[id,pw]=form.querySelectorAll('input')
  if(cloud){id.type='email';id.maxLength=254;id.placeholder='이메일 주소';id.setAttribute('aria-label','이메일 주소')}
@@ -235,7 +243,11 @@
    if(d.loginSuggested){if(dialog.open){open(true);heading.focus()}return}
    if(d.pending){if(dialog.open)waitForMail(op!=='login');return}
    waiting=false;clearTimeout(resumeTimer);clearInterval(timer)
+   // Snapshot only in memory. A failed write must not mix a guest and a cloud profile.
+   const touched=[...keys,'fdp-user','fdp-rev','fdp-synced','fdp-guest-backup','fdp-league-key'];
+   const prior=touched.map(k=>localStorage.getItem(k));
    stopped=true
+   try{
    if(op==='logout'){
     restore(JSON.parse(localStorage.getItem('fdp-guest-backup')||'{}'))
     for(const k of ['fdp-user','fdp-rev','fdp-synced','fdp-guest-backup'])localStorage.removeItem(k)
@@ -251,6 +263,12 @@
     localStorage.setItem('fdp-user',d.name)
     localStorage.setItem('fdp-rev',d.rev)
     localStorage.setItem('fdp-synced',JSON.stringify(Object.fromEntries(keys.filter(k=>typeof d.snapshot[k]==='string').map(k=>[k,d.snapshot[k]]))))
+   }
+   }catch(err){
+    const changed=touched.map((k,i)=>localStorage.getItem(k)!==prior[i]);
+    touched.forEach((k,i)=>{if(changed[i])localStorage.removeItem(k)});
+    touched.forEach((k,i)=>{if(changed[i]&&prior[i]!=null)localStorage.setItem(k,prior[i])});
+    throw Error('계정을 전환하지 못했어요. 저장 공간을 확보한 뒤 다시 로그인해 주세요.');
    }
    location.reload()
   }catch(e){update(e.name==='TimeoutError'||e instanceof TypeError?'연결이 지연됐어요. 다시 시도해 주세요.':e.message)}

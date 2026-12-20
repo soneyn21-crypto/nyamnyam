@@ -19,6 +19,17 @@
  const listeners=new Set(),notify=()=>{for(const f of listeners)try{f()}catch{}};
  const changed=()=>{write(WK,w);notify()};
  const wallet={
+  receiveAdventure(id,gold){
+   if(!id||!Number.isSafeInteger(gold)||gold<=0)return false;
+   try{
+    const disk=JSON.parse(localStorage.getItem(WK)||'null');
+    if(!disk||disk.gold!==w.gold||disk.cash!==w.cash)return false;
+    if(disk.adventureReceipt===id)return true;
+    const next={...disk,gold:disk.gold+gold,adventureReceipt:id};
+    localStorage.setItem(WK,JSON.stringify(next));
+    Object.assign(w,next);notify();return true;
+   }catch{return false}
+  },
   // Store discovery and its one-time bonus in the same wallet snapshot.
   discovered:id=>Array.isArray(w.variants)&&w.variants.includes(id),
   collectVariant(id,bounty){

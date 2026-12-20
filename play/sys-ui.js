@@ -9,6 +9,22 @@
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const fmt=n=>Number(n||0).toLocaleString('ko-KR');
  const D=S.D;
+ function guard(b){
+  const run=b.onclick;
+  b.onclick=async e=>{
+   if(b.disabled)return;
+   b.disabled=true;
+   try{await S.exclusive(()=>{if(b.isConnected)return run.call(b,e)})}
+   catch{toast('기록을 확인할 수 없어요. 다시 열어 주세요.',true)}
+   finally{if(b.isConnected)b.disabled=false}
+  };
+ }
+ document.addEventListener('nyamSaveIssue',e=>{
+  document.getElementById('saveWarning31')?.remove();
+  const a=h('div');a.id='saveWarning31';a.setAttribute('role','alert');a.textContent=e.detail;
+  a.style.cssText='position:fixed;z-index:2147483647;top:6%;left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;padding:12px 18px;background:#692121;color:white;border:2px solid #ffbd60;border-radius:12px;font:16px/1.4 Kitchen,sans-serif;pointer-events:none';
+  topHost().append(a);setTimeout(()=>a.remove(),5500);
+ });
  const STAR_TIER=s=>s<=3?'low':s<=5?'mid':s<=7?'high':'top';
  const RANGE_ICON={circle:'◎',line:'┃',fan:'◤',cross:'✚',global:'✺'};
  const topHost=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.body;
@@ -125,7 +141,7 @@
    +'<p class="sysBig">권장 전투력 <b>'+S.formatPower(info.rec)+'</b> · 내 전투력 <b class="'+(ok?'ok':'low')+'">'+S.formatPower(pow)+'</b></p>'
    +'<p>기믹 · '+esc(info.gimmicks.join(' · '))+(info.d?' · 적 속도 +'+Math.round((info.speed-1)*100)+'%':'')+(info.phases>1?' · 보스 '+info.phases+'페이즈':'')+'</p>'
    +'<ol class="sysGoals">'+S.starGoals(info).map(g=>'<li>'+esc(g.text)+'</li>').join('')+'</ol>'
-   +'<p class="sysReward">첫 클리어 · 골드 '+fmt(info.reward.gold)+(info.reward.tickets?' · 뽑기권 '+info.reward.tickets:'')+(info.reward.frags?' · 4총사 조각 '+info.reward.frags:'')+(info.reward.srUp?' · SR 확률 업':'')+'</p>';
+   +'<p class="sysReward">첫 클리어 · 골드 '+fmt(info.reward.gold)+(info.reward.tickets?' · 뽑기권 '+info.reward.tickets:'')+(info.reward.frags?' · 4총사 조각 '+info.reward.frags:'')+(info.reward.srUp?' · 다음 1장 SR 가중치 2배':'')+'</p>';
   if(info.l===10){
    const r=window.chronicle?.at(info.w);
    if(r){
@@ -154,10 +170,10 @@
    const form=S.state.form;
    if(undo){
     if(undo.after!==JSON.stringify(form)){stageSheet(info);return}
-    form.slots=undo.slots;form.hero=undo.hero;S.save();toast('기존 편성 복원');stageSheet(info);
+    form.slots=undo.slots;form.hero=undo.hero;form.focus=undo.focus;if(!S.save())return;toast('기존 편성 복원');stageSheet(info);
    }else{
-    const last={slots:form.slots.slice(),hero:form.hero};
-    S.recommend(info.w,info.d);last.after=JSON.stringify(form);
+    const last={slots:form.slots.slice(),hero:form.hero,focus:form.focus};
+    if(S.recommend(info.w,info.d).failed)return;last.after=JSON.stringify(form);
     toast('추천 편성 · 전투력 '+S.formatPower(S.power()));stageSheet(info,last);
    }
    hub.querySelector('.sysPow').innerHTML='전투력 <b>'+S.formatPower(S.power())+'</b>';
@@ -175,7 +191,7 @@
   const top=h('div','sysFormTop');
   top.innerHTML='<div class="sysBigPow">전투력 <b>'+S.formatPower(S.power())+'</b><small>모험 '+info.name+' · 권장 '+S.formatPower(info.rec)+'</small></div><div class="sysCost">코스트 <b>'+S.formCost()+'</b>/'+D.costCap+'</div>';
   const rec=h('button','sysBtn primary','덱 추천');rec.type='button';rec.dataset.sys='recommend';
-  rec.onclick=()=>{const r=S.recommend();open('form');deckStatus('기믹 대응 · '+r.gimmicks.join('·'))};
+  rec.onclick=()=>{const r=S.recommend();if(r.failed)return;open('form');const plan=S.counterPlan(S.stageInfo(info.w,5,info.d));deckStatus(r.gimmicks.join('·')+' · '+(plan.hits?'보스 피해 +'+plan.bonus+'%':S.strategyTip(info)+' 카드가 유리해요'))};
   top.append(rec);body.append(top);
   // The main button on existing accounts launches a separate journey.
   const route=st.legacy?document.querySelector('#playMenu .lobStageNo')?.textContent.match(/\d+-\d+/)?.[0]:null;
@@ -235,7 +251,7 @@
    if(u){const c=card(id,bestRar(id));if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));b.append(h('small','sysRange',RANGE_ICON[u.range]+' '+Math.round(D.coverage[u.range].best*100)+'%'))}
    else b.append(h('span','sysEmpty sysAdd','+'));
    const food=routes.get(id);
-   if(food)b.append(h('small','route30',esc(food)));
+   if(food)b.append(h('small','route30',(st.form.focus===id?'★ ':'')+esc(food)));
    b.setAttribute('aria-label',names[so.id]+' '+(u?.name||'빈칸')+(food?' · '+food+' 조리':'')+' · 카드 선택');
    b.onclick=()=>{
     pickSlot=i;
@@ -246,12 +262,23 @@
     sheet.append(head);sheet.setAttribute('aria-label','편성 카드 선택');
     sheet.onclick=e=>{if(e.target===sheet)sheet.close()};
     sheet.onclose=()=>sheet.remove();
+    if(food){
+     const focus=h('button','sysBtn primary',st.form.focus===id?'대표 요리 해제':'★ '+esc(food)+' 대표로 지정');
+     focus.type='button';focus.dataset.focus=id;
+     focus.style.cssText='display:inline-flex!important;align-items:center;justify-content:center;min-height:44px!important;max-width:93%;height:auto!important;min-width:min(260px,85%);margin:9px auto 0;padding:6px 22px!important;line-height:1.25!important;white-space:normal!important';
+     focus.onclick=()=>{
+      if(S.state.form.focus===id)delete S.state.form.focus;else S.state.form.focus=id;
+      if(!S.save())return;
+      sheet.close();open('form');
+     };
+     sheet.append(focus,h('p','sysHint','솔로 1-4부터 · 열린 기본 재료 1개를 족보가 약해지지 않을 때만 우선 배치해요'));
+    }
     document.body.append(sheet);pickCards(sheet);
     sheet.showModal();
    };row.append(b);
   });
   note.after(grid);
-  grid.before(h('p','sysHint routeHint30',route?'표시된 요리로 소환 시 공격력 +5%':'카드 아래 요리를 만들어 소환하세요'));
+  grid.before(h('p','sysHint routeHint30',st.form.focus&&routes.has(st.form.focus)?'★ '+esc(routes.get(st.form.focus))+' · 솔로 첫 패 재료 우선':'편성 카드 선택 → 대표 요리 지정 → 솔로 첫 패 재료 우선'));
   // Keep notices visible even when a saved team or a hero changes.
   const status=body.querySelector('.deckStatus');
   if(gain>0)status.setAttribute('role','status');
@@ -266,13 +293,14 @@
   const hint=h('p','sysHint',cands.length?'카드를 눌러 편성 · 선택한 카드를 다시 누르면 해제':source==='event'?'★8 요리몬은 주간 이벤트 픽업에서 획득할 수 있어요':'이 등급의 카드를 뽑기에서 획득해 주세요');
   sheet.append(hint);
   const list=h('div','sysPick');
+  const summonRoutes=new Map([...series53.linkDeck(st.form.slots)].map(([key,unit])=>[unit,dish(key).name]));
   for(const id of cands){
    const u=S.byId[id],c=card(id,bestRar(id));
    const b=h('button','sysPickBtn');b.type='button';if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));
    b.append(h('small','',RANGE_ICON[u.range]+' '+D.rangeKo[u.range]+' · '+D.skillKo[u.skill]+' · '+S.formatPower(S.unitPower(id))));
    b.classList.toggle('on',st.form.slots[pickSlot]===id);
    const at=st.form.slots.indexOf(id);
-   b.prepend(h('b','',esc(u.foodName||u.name)));
+   b.prepend(h('b','',esc(summonRoutes.get(id)||u.foodName||u.name)));
    b.title=u.name+(u.foodName?' · '+u.foodName:'');
    b.append(h('small','',at<0?'편성하기':at===pickSlot?'편성 해제':(at+1)+'번 칸에서 이동'));
    b.onclick=()=>{
@@ -322,12 +350,13 @@
    const pv=(left,tot,lab)=>{const w=h('div','sysPityBar');const done=Math.max(0,Math.min(1,1-left/tot));w.innerHTML='<small>'+lab+'</small><i><u style="width:'+(done*100).toFixed(1)+'%"></u></i><small>'+left+'회</small>';return w};
    show.append(pv(r.pity6,D.gacha.pity6,'★6 보장'),pv(r.pity7,D.gacha.pity7,'★7 보장'));
    body.append(show)}
+  if(S.state.srUp)body.append(h('p','sysWarn','하드 보상 · 다음 '+S.state.srUp+'장 SR 가중치 2배'));
   if(near.six||near.seven)body.append(h('p','sysWarn',near.seven?'★7 천장이 곧이에요!':'★6 천장이 곧이에요!'));
   if(r.soft)body.append(h('p','sysWarn','★7 확률 상승 중 · '+r.rate7.toFixed(1)+'%'));
   const row=h('div','sysPullRow');
   for(const n of Object.keys(S.bundles).map(Number)){
    const b=h('button','sysBtn'+(n===100?' primary':''),n+'장'+(S.bundles[n]?' +'+S.bundles[n]+'장':'')+'<small>뽑기권 '+n+'장</small>');b.type='button';b.dataset.pull=n;
-   b.disabled=!S.canPull(n);b.onclick=()=>{const res=S.pull(n);if(!res){toast('뽑기권이 부족해요');return}reveal(res,()=>open('gacha'))};row.append(b);
+   b.disabled=!S.canPull(n);b.onclick=()=>{const res=S.pull(n);if(!res){if(!S.issue)toast('뽑기권이 부족해요');return}reveal(res,()=>open('gacha'))};guard(b);row.append(b);
   }
   body.append(row);
   const log=S.state.gacha.log.slice(-8).reverse();
@@ -353,7 +382,7 @@
   const again=h('div','sysAgain');again.hidden=true;
   const tk=h('small','sysAgainTk','');again.append(tk);
   for(const n of Object.keys(S.bundles).map(Number)){const b=h('button','sysBtn'+(n===100?' primary':''),n+'장'+(S.bundles[n]?' +'+S.bundles[n]+'장':'')+' 재뽑기');b.type='button';b.dataset.again=n;
-   b.onclick=()=>{const r2=S.pull(n);if(!r2){toast('뽑기권이 부족해요');return}ov.close();ov.remove();reveal(r2,done)};again.append(b)}
+   b.onclick=()=>{const r2=S.pull(n);if(!r2){if(!S.issue)toast('뽑기권이 부족해요');return}ov.close();ov.remove();reveal(r2,done)};guard(b);again.append(b)}
   const paintAgain=()=>{tk.textContent=res.length+'장 획득 · 남은 뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
   pager.hidden=true;bar.append(skip,ok);ov.append(grid,pager,again,bar);document.body.append(ov);ov.showModal();
   sfx('card-flip');
@@ -457,7 +486,7 @@
   if(!st.tut.packOpened&&(st.tut.step==='pack'||st.pending==='introPack')){
    const b=h('button','sysPack');b.type='button';b.dataset.sys='introPack';
    b.innerHTML='<img src="art/ui/icon-chest.webp" alt="" loading="lazy"><b>입문 팩 · 무료</b><small>★6 1장 확정 + ★4~5 2장</small>';
-   b.onclick=()=>{const res=S.openIntroPack();st.pending=null;S.save();if(res)reveal(res,()=>{window.nyamSysTut?.afterPack?.();open('form')})};
+   b.onclick=()=>{const res=S.openIntroPack();if(res)reveal(res,()=>{window.nyamSysTut?.afterPack?.();open('form')})};guard(b);
    body.append(b);
   }
   const hero=h('div','sysShopHero');hero.innerHTML='<img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><b>요리몬 카드 뽑기권</b><small>뽑기권으로 새 요리몬 카드를 모아요</small>';body.append(hero);
@@ -493,7 +522,7 @@
     const row=h('div','sysMission');
     row.innerHTML='<span>'+esc(x.text)+'</span><i class="sysBar"><i style="width:'+Math.round(x.have/x.need*100)+'%"></i></i><small>'+x.have+'/'+x.need+' · 뽑기권 '+x.reward.tickets+'</small>';
     const b=h('button','sysBtn'+(x.done&&!x.claimed?' primary':''),x.claimed?'완료':'받기');b.type='button';b.disabled=!x.done||x.claimed;
-    b.onclick=()=>{if(S.claimMission(x.scope,x.id)){toast('뽑기권 +'+x.reward.tickets);open('missions')}};row.append(b);body.append(row);
+    b.onclick=()=>{if(S.claimMission(x.scope,x.id)){toast('뽑기권 +'+x.reward.tickets);open('missions')}};guard(b);row.append(b);body.append(row);
    }
   }
  }
@@ -509,14 +538,14 @@
    const n=pending.filter(([lv,line])=>S.claimPass(lv,line)).length;
    toast('보상 '+n+'개 수령');open('pass');
   };
-  top.append(all);
+  guard(all);top.append(all);
   body.append(top);
   const g=h('div','sysPass');g.append(h('div','sysPassRow sysPassHead','<b>단계</b><span>무료</span><span>유료</span>'));
   for(const r of S.passRows()){
    const row=h('div','sysPassRow');row.classList.toggle('open',r.open);
    const cell=(line,rew,got,can)=>{const b=h('button','sysPassCell '+line+(got?' got':''),rewardHtml(rew)+(got?'<em class="sysPassGot">받음</em>':''));b.type='button';b.disabled=!can||got;
     if(!got)b.append(h('span','sysClaimLabel',can?'받기':line==='paid'&&!st.pass.premium?'잠김':r.lv+'단계'));
-    b.onclick=()=>{if(S.claimPass(r.lv,line)){toast('받았어요');open('pass')}};return b};
+    b.onclick=()=>{if(S.claimPass(r.lv,line)){toast('받았어요');open('pass')}};guard(b);return b};
    row.append(h('b','',String(r.lv)),cell('free',r.free,r.gotFree,r.open),cell('paid',r.paid,r.gotPaid,r.open&&st.pass.premium));
    g.append(row);
   }
@@ -533,7 +562,7 @@
   body.append(top);
   body.append(h('div','sysFrag','<span>'+esc(u.hero)+' 조각</span><i class="sysBar"><i style="width:'+Math.min(100,e.frags/e.need*100)+'%"></i></i><b>'+e.frags+'/'+e.need+'</b>'));
   const b=h('button','sysBtn primary','픽업 1회<small>픽업권 '+e.tickets+'</small>');b.type='button';b.disabled=e.tickets<1;
-  b.onclick=()=>{const r=S.eventPull();if(!r)return;toast(r.got?'4총사 획득! '+u.name:'조각 +1');open('event')};
+  b.onclick=()=>{const r=S.eventPull();if(!r)return;toast(r.got?'4총사 획득! '+u.name:'조각 +1');open('event')};guard(b);
   body.append(b,h('p','sysHint','픽업권은 패스·헬 보상에서 받아요 · 조각은 같은 맛끼리만 쌓여요'));
  }
 
@@ -557,7 +586,7 @@
   for(const m of list){
    const row=h('div','sysMission');row.innerHTML='<span>'+esc(m.t)+'</span><small>'+(m.reward.introPack?'입문 팩':rewardText(m.reward))+'</small>';
    const b=h('button','sysBtn'+(m.claimed?'':' primary'),m.claimed?'받음':'받기');b.type='button';b.disabled=!!m.claimed;
-   b.onclick=()=>{if(S.mailClaim(m.id)){if(m.reward.introPack){open('shop');return}toast('받았어요');open('mail')}};
+   b.onclick=()=>{if(S.mailClaim(m.id)){if(m.reward.introPack){open('shop');return}toast('받았어요');open('mail')}};guard(b);
    row.append(b);body.append(row);
   }
  }

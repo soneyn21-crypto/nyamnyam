@@ -103,7 +103,15 @@
    p.color=(shield?['#ddefff','#6798c7','#ffc147']:slide?['#ffebbc','#f9c77c']:['#ff8633','#fff3ae','#ffd027','#ef4934'])[i%(shield?3:slide?2:4)];
   }
  }
- function launch(s,e,now,hold,dense){
+ // One anchored rupture per accented impact. Draw under the victim in the lane plane.
+ const cracks=new Path2D();
+ for(let j=0;j<7;j++){
+  const a=j*2.39996,x=Math.cos(a),y=Math.sin(a),k=.72+.13*(j%4);
+  cracks.moveTo(0,0);cracks.lineTo(x*.3,y*.3);cracks.lineTo(x*.43-y*.13,y*.43+x*.13);
+  cracks.lineTo(x*k,y*k);
+  if(j%2){cracks.moveTo(x*.43-y*.13,y*.43+x*.13);cracks.lineTo(x*.48-y*.38,y*.48+x*.38)}
+ }
+ function launch(s,e,now,hold,dense,accent=false){
   const boss=e.type==='boss',slide=e.type==='fast';
   while(bodyCursor<bodies.length&&bodies[bodyCursor].end>now)bodyCursor++;
   const b=bodies[bodyCursor++]||(boss?bodies[0]:null);if(!b)return;
@@ -112,10 +120,11 @@
   b.size=p?.[2]||canvas.height*(boss?.24:.1);
   // Keep the exact facing and walk frame that was on screen at impact.
   b.type=e.type;b.tile=!boss&&p?.surface;b.img=b.tile||image(src(e.type,s));
+  b.accent=accent&&impactPrefs.sprites!==false;
   b.start=now+hold;b.ms=boss?620:320;b.end=b.start+b.ms;b.flash=impactPrefs.flash;
   const dir=Math.floor(e.d%1*4);
   b.flip=mobNodes.get(e)?.facing??((dir<2)===(slide||boss));
-  if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80))scatter(b,dense);
+  if(b.accent||!globalThis.stdCombatPerf?.low||s.enemies.length<80)scatter(b,dense);
  }
  function kills(s,dead){
   bodyCursor=pieceCursor=0;
@@ -131,21 +140,23 @@
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   // Only the first eligible finisher gets a local hold. Never stall input,
   // damage resolution or the second player's clock.
-  let hold=0;
+  let hold=0,finisher=null;
   if(impactPrefs.hold&&now-lastStop>240){
-   for(const q of s.shots)if((q.rangeKind||q.critical||q.cadence==='heavy')&&q.enemy.hp<=0&&dead.includes(q.enemy)){
-    hold=q.rangeKind==='world'?120:70;lastStop=now;break;
+   const victims=dead.length>6&&s.shots.length>5?new Set(dead):null;
+   for(const q of s.shots)if((q.rangeKind||q.critical||q.cadence==='heavy')&&q.enemy.hp<=0&&(victims?victims.has(q.enemy):dead.includes(q.enemy))){
+    finisher=q.enemy;hold=q.rangeKind==='world'?120:70;lastStop=now;break;
    }
   }
   if(!boss&&dead.length>1)shake(now);
   if(boss){
    slowUntil=now+300;
-   launch(s,boss,now,hold,dense);
+   launch(s,boss,now,hold,dense,true);
    if(!(globalThis.stdCombatPerf?.low&&((typeof player!=='undefined'&&player?.enemies?.length)||0)>=80)&&impactPrefs.camera)$('field').animate([0,-5,4,-3,2,-1,0].map(x=>({transform:'translate('+x+'px,'+(-x*.55)+'px)'})),290);
   }
   let remaining=dense&&globalThis.stdCombatPerf?.low?8:bodies.length;
-  for(const e of dead)if(e!==boss){
-   launch(s,e,now,hold,dense);
+  if(!boss&&finisher){launch(s,finisher,now,hold,dense,true);remaining--}
+  for(const e of dead)if(e!==boss&&(boss||e!==finisher)){
+   launch(s,e,now,0,dense);
    if(!--remaining)break;
   }
   if(!raf)raf=requestAnimationFrame(paint);
@@ -179,6 +190,15 @@
     ctx.lineWidth=1+8*(1-t);ctx.strokeStyle='#ffba32';ctx.stroke();
     ctx.fillStyle='rgba(255,124,29,'+(.62*(1-t))+')';ctx.fill();
    }
+   if(b.accent){
+    const radius=size*(.28+Math.min(1,t*4)*.95);
+    ctx.save();ctx.translate(b.x,b.y+size*.25);ctx.scale(radius,radius*.51);
+    ctx.globalAlpha=.92*(1-t*t);ctx.strokeStyle='#481a11';ctx.lineWidth=3.5/radius;ctx.stroke(cracks);
+    ctx.strokeStyle=t<.3?'#fff4bf':'#ffae40';ctx.lineWidth=1.55/radius;ctx.stroke(cracks);ctx.restore();
+    ctx.save();
+    const kick=Math.sin(Math.min(1,t*1.85)*Math.PI);
+    ctx.translate((b.flip?1:-1)*size*kick*.24,-size*kick*.22);
+   }
    if(b.tile){
     const img=b.flash?(b.tile.flash||silhouette(b.tile)):b.tile;
     if(!b.flash)ctx.globalAlpha=(1-fade)*(Math.floor(fade*5)%2?.48:1);
@@ -191,6 +211,7 @@
     if(!b.flash)ctx.globalAlpha=Math.max(0,1-fade)*(Math.floor(fade*5)%2?.48:1);
     ctx.drawImage(img,-width/2,-height/2,width,height);ctx.restore();
    }
+   if(b.accent)ctx.restore();
    b.flash=false;
   }
   for(const p of pieces){

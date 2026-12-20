@@ -383,7 +383,7 @@
    el.style.cssText+=';'+(globalThis.pantryBackground?.('food/raw'+food)||ingredientAtlasStyle(food));
    el.style.height=w+'px';el.style.marginTop=-w/2+'px';
   }
-  el.style.filter='brightness(1.38) drop-shadow(0 0 4px '+fx.edge+')';
+  el.style.filter=globalThis.stdPower?.low?'brightness(1.38)':'brightness(1.38) drop-shadow(0 0 4px '+fx.edge+')';
   // Delay release for short flights so arrival stays on the confirmed hit frame.
   const velocity=dish(u.id).profile?.velocity;
   const travel=leadMs*.78;
@@ -391,14 +391,14 @@
   const muzzle=node('i','hit-flash',w*1.32);
   if(muzzle){
    muzzle.dataset.muzzle=kind;muzzle.style.translate=sx+'px '+sy+'px';
-   muzzle.style.filter='drop-shadow(0 0 6px '+fx.edge+')';
+   muzzle.style.filter=globalThis.stdPower?.low?'none':'drop-shadow(0 0 6px '+fx.edge+')';
    const a=muzzle.trigger=muzzle.animate([{scale:'.4',opacity:0},{offset:.21,scale:'1.1',opacity:1},{scale:'1.65',opacity:0}],
     {duration:118,delay:leadMs-ms,fill:'both'});
    a.oncancel=a.onfinish=()=>release(muzzle,a);
   }
   // A train of independent, uniformly scaled samples follows the moving head.
   const trail=[];
-  const samples=player.enemies.length>=80?2:beam?9:4;
+  const samples=player.enemies.length>=80?2:globalThis.stdPower?.low?(beam?4:2):beam?9:4;
   for(let j=1;j<=samples;j++){
    const tail=document.createElement('span');
    tail.className='shotTrail';
@@ -669,7 +669,7 @@
   if(decals.size)drawDecals(now);
   let imprints=globalThis.stdPower?.low?2:5;
   // Limit only coincident additive texture passes. Preserve per-hit kick and fragments.
-  const crowded=packed();
+  const crowded=packed()||globalThis.stdPower?.low&&sparks.size>6;
   let highlights=crowded?4:Infinity;
   for(const [e,f] of sparks){
    // Preserve the contact frame even if the renderer missed a beat.
@@ -691,7 +691,7 @@
    }
    if(f.wave&&shock.naturalWidth&&(!crowded||!f.group||f.anchor)){
     const d=f.wave*p;
-    pen.globalAlpha=alpha*.52;pen.drawImage(shock,-d,-d,2*d,2*d);
+    pen.globalAlpha=alpha*.52;pen.drawImage(globalThis.stdPower?.low&&stdBattleFx.compactArt?.get('hit-shock')||shock,-d,-d,2*d,2*d);
    }
    pen.globalCompositeOperation='lighter';
    if(t<.295&&flare.naturalWidth&&highlights-->0){

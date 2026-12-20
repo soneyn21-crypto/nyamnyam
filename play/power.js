@@ -41,7 +41,7 @@
   const dt=now-last;
   if(last&&dt>0&&dt<1500){
    samples++;total+=dt;
-   if(dense&&samples>=4&&total>=600&&total/samples>100){slow=true;apply();return}
+   if(samples>=5&&total>=650&&total/samples>(dense?78:88)){slow=true;apply();return}
    if(total>=900&&samples>=4){
     bad=total/samples>=40?bad+1:0;
     total=samples=0;
