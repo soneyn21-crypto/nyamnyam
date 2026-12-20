@@ -36,9 +36,14 @@
   let s=null;try{s=player}catch{}
   const k=active()&&s&&s.status==='live'&&s.hand?trueKey(s.hand):null;
   const host=document.querySelector('.kitchen');
-  if(!k||open(k)||!host){if(note)note.hidden=true;return}
+  if(!k||open(k)||!host){if(note&&!note.hidden)note.hidden=true;return}
   if(!note||note.parentNode!==host){note=document.createElement('div');note.className='hlNote';host.style.position||(host.style.position='relative');host.append(note)}
-  note.innerHTML='<b>'+RANK[k][0].split(' · ')[0]+'</b> · '+lockLabel(k);note.hidden=false;
+  // Turn polling must not recreate the same lock label every 300 ms.
+  const title=RANK[k][0].split(' · ')[0],detail=' · '+lockLabel(k);
+  if(note.textContent!==title+detail){
+   const bold=document.createElement('b');bold.textContent=title;note.replaceChildren(bold,detail);
+  }
+  if(note.hidden)note.hidden=false;
  }
  addEventListener('nyamturnui',ui);
  // 이겨서 새 족보가 열리면 결과 창에 알림

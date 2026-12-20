@@ -37,7 +37,7 @@
  function reset(s){
   owner=s;slowUntil=tier=combo=0;lastSound=lastStop=-Infinity;recent.length=0;
   for(const pool of [bodies,pieces])for(const v of pool)v.end=0;
-  clearTimeout(hide);clearTimeout(releaseLayer);badge.remove();canvas.remove();meter.remove();
+  clearTimeout(hide);clearTimeout(releaseLayer);badge.sleep?.cancel();badge.sleep=null;badge.remove();canvas.remove();meter.remove();
   if(raf)battleScene.cancel(raf);raf=0;
  }
  function prepare(){
@@ -81,13 +81,20 @@
   }
   if(!tier)return;
   const dock=(document.body.dataset.turn==='fight'&&$('drawPanel'))||$('field');
+  // Avoid inserting/removing a child of the hand on every combo.
+  // A class or hidden-attribute toggle also invalidates ancestor :has rules.
   if(badge.parentNode!==dock)dock.append(badge);
+  if(badge.sleep){badge.sleep.cancel();badge.sleep=null}
   if(badge.dataset.tier!==String(tier))badge.dataset.tier=tier;const caption='멀티킬 ×'+combo;setLabel(badge,caption);
   if(up&&!reduced.matches){
    badge.pulse?.cancel();
    badge.pulse=badge.animate([{transform:'scale(.65)'},{offset:.32,transform:'scale(1.18)'},{transform:'scale(1)'}],230);
   }
-  clearTimeout(hide);hide=setTimeout(()=>badge.remove(),560);
+  clearTimeout(hide);hide=setTimeout(()=>{
+   if(dock.id!=='drawPanel'||!badge.animate||!badge.isConnected){badge.remove();return}
+   badge.sleep=badge.animate([{visibility:'hidden'},{visibility:'hidden'}],{duration:1,fill:'both'});
+   badge.sleep.finish();
+  },560);
  }
  // Each burst gets one pass over the pools, including a full board wipe.
  let bodyCursor=0,pieceCursor=0;

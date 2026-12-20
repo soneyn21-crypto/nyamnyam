@@ -3,7 +3,7 @@
 let pending=Promise.resolve();
 self.onmessage=({data:url})=>{
  pending=pending.then(async()=>{
-  if(!/^art\/(?:v53\/\d{3}-m[12]|yorimon\/px\/\d{3}_s[12])\.webp(?:\?v=entry36)?$/.test(url)){self.postMessage({url});return}
+  if(!/^art\/(?:v53\/\d{3}-m[12]|yorimon\/px\/\d{3}_s[12])\.webp(?:\?v=polish39)?$/.test(url)){self.postMessage({url});return}
   let src;
   try{
    const res=await fetch(url,{cache:'force-cache'});

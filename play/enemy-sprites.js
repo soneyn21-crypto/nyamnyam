@@ -522,10 +522,12 @@ function drawLane(fraction,now,gpu){
   const age=f?now-f.start:Infinity;
   if(age<60&&impactPrefs.flash)n.flash=true;
   if(n.flash&&!tile.flash){
-   const lit=tile.flash=document.createElement('canvas');
-   lit.width=lit.height=side;
+   // The same white silhouette is shared by every hit on this walk frame.
+   const lit=canSnapshot?new OffscreenCanvas(side,side):document.createElement('canvas');
+   if(!canSnapshot)lit.width=lit.height=side;
    const ctx=lit.getContext('2d');ctx.drawImage(tile,0,0);
    ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,side,side);
+   tile.flash=canSnapshot?lit.transferToImageBitmap():lit;
   }
   const frame=n.flash?tile.flash:tile;
   if(!gpu&&entry<1)c.globalAlpha=entry;

@@ -16,7 +16,7 @@
    label.setAttribute('aria-hidden','true');
    label.append(document.createTextNode(''));caption.append(label);
   }
-  caption.parentElement.classList.add('showPayout');
+  if(!caption.parentElement.classList.contains('showPayout'))caption.parentElement.classList.add('showPayout');
   label.firstChild.data='+'+Math.round(delta*100).toLocaleString('ko-KR')+'G';
   clearTimeout(timer);timer=setTimeout(clear,720);
   if(!reduced.matches)label.animate([{opacity:.6,transform:'translateY(2px)'},{opacity:1,transform:'translateY(0)'}],145);
