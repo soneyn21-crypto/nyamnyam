@@ -365,7 +365,6 @@ function batchEnemies(list){
   return list;
  }
  if(!crowdLayer.isConnected)document.getElementById('enemies').prepend(crowdLayer);
- if(crowdLayer.hidden)crowdLayer.hidden=false;
  const remaining=[],previousSize=crowdSize;
  crowdSize=0;
  for(const e of list){
@@ -437,6 +436,9 @@ function batchEnemies(list){
   slot.walk=frames||null;
  }
  for(let i=crowdSize;i<previousSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
+ // A freeze or a lone boss may move every sprite back to the DOM.
+ // With no walkers paintCrowd skips the frame, so hide the previous image.
+ if(crowdLayer.hidden!==(crowdSize===0))crowdLayer.hidden=crowdSize===0;
  return remaining;
 }
 const readyWalk=images=>images.ready||(images.ready=images.every(im=>im.naturalWidth));
