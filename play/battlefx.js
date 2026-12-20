@@ -1775,7 +1775,21 @@
  }
  // The primary victim can already be dead when skillRange selects a target.
  // Paint the confirmed contact only. Never rerun combat or mark another victim.
- const lastSignature=new WeakMap();
+ const lastSignature=new WeakMap(),lastFullCast=new WeakMap();
+ // A synchronized attacker must not always draw the short echo. Once the
+ // preceding impact is receding, hand its slot to a waiting skill. At most
+ // one such tail may overlap, and ordinary contacts can never claim it.
+ function handoffTail(u,now){
+  if(now-(lastFullCast.get(u)??-Infinity)<1350)return false;
+  let fading=false,count=0;
+  for(const c of casts){
+   if(c.area.primary||c.area.sovereign&&!c.area.echo){
+    ++count;
+    if(c.presented&&c.elapsed>=c.ms*.57)fading=true;
+   }
+  }
+  return fading&&count<((globalThis.stdPower?.low||player.enemies.length>=80)?3:4);
+ }
  let nextContact=0;
  fx.signatureHit=(q,e)=>{
   const u=player.board[q.i],now=performance.now();
@@ -1815,7 +1829,7 @@
     area={...area,cx,cy};
    }
   }
-  if(signature&&!hasRoom(rank>=2)){
+  if(signature&&!hasRoom(rank>=2)&&(rank<2||area.contactOnly||!handoffTail(u,performance.now()))){
    // A third overlapping ultimate still gets its own silhouette and contact,
    // without more camera, long wakes or repeated victim bursts.
    globalThis.crownRig?.pulse(i,area,true);
@@ -1833,6 +1847,7 @@
    return;
   }
   if(signature){
+   if(!area.contactOnly)lastFullCast.set(u,performance.now());
    globalThis.crownRig?.pulse(i,area)
    if(!area.contactOnly||rank>=2)globalThis.regalia?.accent(no)
    enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(rank>=3?810:rank===2?710:545,760/Math.sqrt(speed)))

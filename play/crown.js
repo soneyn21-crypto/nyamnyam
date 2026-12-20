@@ -310,6 +310,86 @@ globalThis.regalia=(()=>{
   }
   c.restore()
  }
+ // Six-star impacts. The victim stays at (0,0); the far lane flips the plume.
+ // Use the same prewarmed tiles as the ultimates. No texture filters or new canvases.
+ const echoTiles=[2,11,4,0,3,9,10,0,11,3,10,0,4,6,6]
+ function elite(c,n,t,dir,lite){
+  if(!globalThis.stdBattleFx?.compactArt?.get('crown-sigil')&&!tex('sigil').naturalWidth){
+   imperial.badge(c,n,t,lite);return
+  }
+  const k=1-exp(-11*t),rise=1-(1-sat(t*2.2))**3,tail=1-smooth((t-.36)*1.8)
+  const spread=1.22+.91*k
+  switch(n){
+   case 76: // crest rolls through the target
+    stamp(c,2,dir*(1.55*t-.24),-.28*k,spread+.23,spread,-dir*.52*t,1,'sigil',dir<0)
+    break
+   case 77: // stagger the two crossing white-water cuts
+    for(let j=0;j<2;j++){
+     const u=sat((t-j*.095)*3.8)
+     if(u)stamp(c,11,(u-.63)*.57,(j?1:-1)*(u-.63)*.5,3.1*(.4+.6*u),.89-.3*t,j?.73:-.73,tail)
+    }
+    break
+   case 78:
+    stamp(c,4,0,.21-.44*rise,spread,2.31*k,.04*dir)
+    break
+   case 79: // two flanking impacts followed by a heavy centre strike
+    for(let j=0;j<3;j++){
+     const u=sat((t-j*.098)*4.4)
+     if(!u)continue
+     const x=j===2?0:j?.58:-.58
+     stamp(c,0,x,.17-.32*u,(j===2?2.26:1.39)*u,(j===2?2.47:1.68)*u,x*.55,1-.42*u*t)
+    }
+    break
+   case 80:
+    stamp(c,3,0,-.16,spread,spread,-2.5*t)
+    c.save();c.scale(.68,.68);imperial.badge(c,n,t,true);c.restore()
+    break
+   case 81:
+    for(const j of [-1,1])stamp(c,9,j*(1.04-.86*rise),-.12,1.37,1.91,j*(1.36-.64*k),tail,'sigil',j<0)
+    stamp(c,0,0,-.1,1.51*rise,1.72*rise)
+    break
+   case 82:
+    for(let j=-2;j<=2;j++){
+     const a=j*.64,d=.85*rise+t*.45
+     stamp(c,10,sin(a)*d,-cos(a)*d,1.21,.68,a-1.48,.96)
+    }
+    break
+   case 83:
+    for(const j of [-1,1])stamp(c,0,j*.52*rise,-.29*k,1.68,2.41*k,j*.53)
+    break
+   case 84:
+    for(let j=-1;j<=1;j++)stamp(c,11,j*.61*rise,-.37*k,j?1.82:2.53,1.03,-1.57+j*.5)
+    break
+   case 85:
+    stamp(c,3,0,0,spread,spread,t*4,.83)
+    imperial.badge(c,n,t,lite)
+    break
+   case 86:
+    stamp(c,10,dir*(2.65*t-.46),-.18*t,3.22,.97,-dir*.1,1,'sigil',dir<0)
+    stamp(c,5,dir*.2*rise,0,1.41,1.46,-.93*dir,tail,'sigil',dir<0)
+    break
+   case 87:
+    stamp(c,0,0,-.33*rise,spread+.15,2.35*k)
+    if(t>.11)stamp(c,9,0,-.59*k,1.11,1.67,-.74,tail)
+    break
+   case 88:
+    for(const j of [-1,1]){
+     const v=sat((t-(j>0?.11:0))*5.4)
+     if(v)stamp(c,11,j*.44,1.19*v-1.64,2.42,.85,1.57+j*.24,tail)
+    }
+    stamp(c,4,0,0,1.73*rise,1.42*rise,0,.8)
+    break
+   case 89:
+    stamp(c,6,dir*(1.36*t-.25),-.21,spread+.35,spread-.22,dir*.34,1,'sigil',dir<0)
+    break
+   case 90:
+    for(let j=-1;j<=1;j++){
+     const v=sat((t-Math.abs(j)*.08)*4)
+     stamp(c,6,j*.61*v,-.24*v,j?1.64*v:2.36*v,1.24,-1.57+.57*j)
+    }
+    break
+  }
+ }
  function cast(c,a,t,W,H,lite){
   const n=a.sovereign,col=color(n),x=a.cx*W/100,y=a.cy*H/100,r=min(a.w*W,a.h*H)/100
   if(!(r>0))return
@@ -317,7 +397,11 @@ globalThis.regalia=(()=>{
   const dir=x<W*.5?1:-1
   c.save();c.translate(x,y);c.scale(r,r)
   if(a.echo){
-   if(n>=91&&n!==96&&n!==98)stamp(c,icon(n),0,0,1.44,1.44,0,1-smooth(t))
+   if(n>=76&&n<=90){
+    const r=1.07+.65*k
+    stamp(c,echoTiles[n-76],0,(y<H*.12?1:-1)*.18*k,r,r,dir*(t-.4)*.6,1-smooth(t))
+   }
+   else if(n>=91&&n!==96&&n!==98)stamp(c,icon(n),0,0,1.44,1.44,0,1-smooth(t))
    else{c.scale(.74,.74);imperial.badge(c,n,t,true)}
    burst(c,t,col,true);c.restore();return
   }
@@ -335,7 +419,13 @@ globalThis.regalia=(()=>{
    if(n<92||n===95||n===98)c.scale(1,-1)
    else c.translate(0,min(.87,1.25-y/r)*smooth(t*6.4))
   }
-  if(n<91||n===96||n===98){
+  if(n>=76&&n<=90){
+   if(n!==86){
+    const edge=min(y,H-y)/r
+    if(edge<.95)c.translate(0,-min(.39,.95-edge)*smooth(t*8))
+   }
+   elite(c,n,t,dir,lite)
+  }else if(n<91||n===96||n===98){
    c.save();if(n<91)c.scale(.92,.92)
    imperial.badge(c,n,t,lite);c.restore()
   }else if(n===91){
