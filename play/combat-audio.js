@@ -114,8 +114,19 @@
  function warm(){
   if(!audioAllowed()||!volume)return;
   armReels();if(!audio)return;
-  for(const name of Object.keys(cues))loadClip(name);
-  for(const name of quick)prepare(name);
+  // Keep the first pointer task short. Live contacts still request their
+  // clips immediately through the same in-flight map.
+  const queue=[...quick,...Object.keys(cues)];
+  let next=0;
+  function batch(){
+   if(!volume||!audio||audio.state==='closed'||!audioAllowed())return;
+   for(let i=0;i<3&&next<queue.length;i++){
+    const name=queue[next++];
+    if(quick.has(name))prepare(name);else loadClip(name);
+   }
+   if(next<queue.length)setTimeout(batch,40);
+  }
+  setTimeout(batch,0);
   removeEventListener('pointerdown',warm,true);removeEventListener('keydown',warm,true);
  }
  addEventListener('pointerdown',warm,true);addEventListener('keydown',warm,true);

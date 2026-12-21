@@ -124,8 +124,21 @@ globalThis.battleScene=(()=>{
  function lose(){
   gpu=null;resetUnits()
  }
+ let quality=0,strain=0,relief=0;
+ function sampleFx(dt){
+  if(!globalThis.stdPower?.low||!globalThis.stdTurn?.on()||stdTurn.phase!=='fight'){
+   quality=strain=relief=0;return
+  }
+  if(!(dt>0&&dt<250))return;
+  // Require sustained pressure. Don't resize on a single hit-stop or on resume.
+  strain=dt>20?strain+1:Math.max(0,strain-2);
+  relief=dt<18?relief+1:0;
+  if(strain>=14&&quality<2){quality++;strain=relief=0}
+  else if(relief>=75&&quality){quality--;strain=relief=0}
+ }
  function begin(t){
   running=true
+  sampleFx(t-stamp);
   if(stamp&&t>stamp&&t-stamp<240){
    cost+=(t-stamp-cost)*.12
    if(cost>30)pressure=Math.min(30,pressure+3)
@@ -199,5 +212,5 @@ globalThis.battleScene=(()=>{
  }
  addEventListener('nyambattlesleep',()=>{if(document.hidden||paused){stamp=0;pressure=0}})
  return {pen,part,request,cancel:id=>jobs.delete(id),begin,end,register,unregister,units,lose,composite,stats,
-  get open(){return running},get busy(){return pressure>=12}}
+  get fxScale(){return quality===2?.72:quality===1?.86:1},get open(){return running},get busy(){return pressure>=12}}
 })()

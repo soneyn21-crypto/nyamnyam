@@ -448,7 +448,7 @@
  const pen=combatPen(sparkLayer),flare=new Image(),earth=new Image(),shock=new Image();
  flare._fxKey='hit-flash';flare.src=A+'hit-flash.webp';earth.src=A+'sheet-hit-earth.webp';shock.src=A+'hit-shock.webp';
  sparkLayer.className='strikeSparks';
- sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;contain:strict;will-change:transform';
+ sparkLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;contain:strict';
  let lastFocus=-Infinity;
  let sparkRelease=0,sparkFrame=0,lastPulse=-Infinity,lastCamera=-Infinity,camera,flash;
  // Absolute transforms keep rotating fragments independent without a state stack.
@@ -561,7 +561,7 @@
  function startSparks(now){
   if(sparkFrame)return;
   clearTimeout(sparkRelease);
-  const ratio=Math.min(devicePixelRatio,packed()?(globalThis.stdPower?.low?1:1.5):2);
+  const ratio=globalThis.stdPower?.low?Math.min(devicePixelRatio,1.2)*(battleScene.fxScale||1):Math.min(devicePixelRatio,packed()?1.5:2);
   const sw=Math.round(W*ratio),sh=Math.round(H*ratio);
   if(!perfOn||pen.canvas.width!==sw||pen.canvas.height!==sh){pen.canvas.width=sw;pen.canvas.height=sh}
   sparkRatio=ratio;pen.setTransform(ratio,0,0,ratio,0,0);
@@ -736,7 +736,17 @@
   for(const item of chips)item.end=0;
  }
  function drawSparks(now){
-  sparkFrame=0;pen.clearRect(0,0,W,H);
+  sparkFrame=0;
+  // Long, overlapping attacks can keep this canvas alive across many casts.
+  // Adapt at a clear boundary without stopping any sequence or its hit feedback.
+  if(globalThis.stdPower?.low&&W>0&&H>0){
+   const scale=Math.min(devicePixelRatio,1.2)*(battleScene.fxScale||1);
+   if(scale!==sparkRatio){
+    sparkRatio=scale;pen.canvas.width=Math.round(W*scale);pen.canvas.height=Math.round(H*scale);
+    pen.setTransform(scale,0,0,scale,0,0);
+   }
+  }
+  pen.clearRect(0,0,W,H);
   if(!ok(player)||!impactPrefs.sprites){resetChips();sparks.clear();streaks.clear();decals.clear();sweeps.clear()}
   if(streaks.size)drawStreaks(now);
   if(sweeps.size)drawSweeps(now);
@@ -1248,7 +1258,7 @@
  const art=new Map(),casts=new Set();
  const canvas=document.createElement('canvas'),ctx=combatPen(canvas);
  canvas.className='skillRangeArt';canvas.setAttribute('aria-hidden','true');
- canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;contain:strict;will-change:transform';
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;contain:strict';
  const lookup={
   lightning:['sheet-hit-lightning','wp-laser','sl-arc-bolt','sk-chain'],
   fire:['sk-area','sk-pierce','sl-rise-fire','wp-cannon'],
@@ -1881,10 +1891,13 @@
  }
  // 12-15 저사양: 크기는 ResizeObserver 로만 다시 읽는다(이펙트마다 clientWidth 를 읽으면 강제 레이아웃). 끄기: localStorage nyamnyam.play.perf1215=off
  let sized=null,dirty=true;
+ let rasterScale=1;
  function surface(){
   if(owner!==player){clear();owner=player}
   const host=$('enemies');
   if(perfOn&&sized!==host&&typeof ResizeObserver==='function'){sized=host;dirty=true;new ResizeObserver(()=>{dirty=true}).observe(host)}
+  const scale=globalThis.stdPower?.low?(battleScene.fxScale||1):1;
+  if(scale!==rasterScale&&!casts.size){dirty=true;rasterScale=scale}
   if(perfOn&&!dirty&&W&&H&&ctx.canvas.width){if(canvas.parentNode!==host)host.append(canvas);return true}
   // Share the lane observer with the enemy renderer. A layout read here can
   // synchronously flush the entire grid on the first cast after a resize.
@@ -1892,9 +1905,9 @@
   const h=perfOn&&typeof laneHeight==='number'&&laneHeight?Math.round(laneHeight):host.clientHeight;
   if(!canvas.isConnected||dirty||W!==w||H!==h){
    W=w;H=h;if(!W||!H)return;
-   const ratio=Math.min(globalThis.stdPower?.low?1.25:2,devicePixelRatio||1);
+   const ratio=Math.min(globalThis.stdPower?.low?1.25:2,devicePixelRatio||1)*rasterScale;
    ctx.canvas.width=Math.round(W*ratio);ctx.canvas.height=Math.round(H*ratio);
-   ctx.setTransform(ratio,0,0,ratio,0,0);host.append(canvas);
+   ctx.setTransform(ratio,0,0,ratio,0,0);if(canvas.parentNode!==host)host.append(canvas);
   }
   dirty=false;
   return true;

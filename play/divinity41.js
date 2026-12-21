@@ -13,7 +13,8 @@ window.divinity41=(()=>{
  // Use the actual contain rectangle. Re-layout only at resize, never at impact.
  function size(width,height){
   if(!fx||!width||!height)return;
-  const cap=globalThis.stdPower?.low?512:1280;
+  const cap=globalThis.stdPower?.low?Math.round(512*(battleScene.fxScale||1)):1280;
+  view.fieldW=width;view.fieldH=height;view.fxCap=cap;
   fx.width=Math.min(cap,Math.round(width*Math.min(devicePixelRatio||1,2)));
   fx.height=Math.max(1,Math.round(fx.width*height/width));
  }
@@ -287,7 +288,14 @@ window.divinity41=(()=>{
  }
  function gauge(g){
   const n=Math.floor(60*(1-g.ult/period));
-  if(n!==view.ratio){meter.style.transform='scaleX('+n/60+')';view.ratio=n}
+  if(n===view.ratio)return;
+  if(!view.fill&&meter.animate){
+   view.fill=meter.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:60,fill:'both'});
+   view.fill.pause()
+  }
+  if(view.fill)view.fill.currentTime=n;
+  else meter.style.transform='scaleX('+n/60+')';
+  view.ratio=n
  }
  function pose(now){
   const v=view,ms=Math.max(0,now-v.at),g=owner.guardian;
@@ -329,6 +337,9 @@ window.divinity41=(()=>{
   if(s!==owner||!view)return;
   const v=view,g=s.guardian;
   gauge(g);
+  if(v.low&&v.fieldW&&!v.arrive&&v.mode!==v.stage&&v.stage==='aim'&&v.fxCap!==Math.round(512*(battleScene.fxScale||1))){
+   size(v.fieldW,v.fieldH);v.drawn=false
+  }
   const W=fx.width,H=fx.height,id=g.id,D=.85*Math.min(W*.38,H*.79);
   if(v.arrive){
    const image=rig.actor.tex;

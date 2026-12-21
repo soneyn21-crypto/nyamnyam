@@ -15,7 +15,13 @@
   else if(el.firstChild.data!==text)el.firstChild.data=text;
  }
  meter.innerHTML='<i></i><span></span>';
- let releaseLayer,meterAnim;
+ let releaseLayer,meterAnim,meterLeft;
+ // Build the meter while detached. The first click must not measure a
+ // newly inserted subtree just to set a transform.
+ if(meter.firstChild.animate){
+  meterAnim=meter.firstChild.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:1000,fill:'both'});
+  meterAnim.pause();
+ }
  let owner,raf=0,tier=0,lastSound=-Infinity,lastStop=-Infinity,lastShake=-Infinity,slowUntil=0,hide,combo=0;
  const random=(lo,hi)=>lo+Math.random()*(hi-lo);
  const src=(type,s)=>type==='boss'?(window.chronicle?.art(s)?.slice(4,-5)||'boss-'+(368+s.stageNo)):'enemy-'+(type==='child'?'split':type);
@@ -56,15 +62,14 @@
   if(!s.kills&&!left){meter.remove();return}
   const host=globalThis.stdTurn?.on()&&stdTurn.phase==='fight'?document.querySelector('.fightReport'):$('field');
   if(host&&meter.parentElement!==host)host.append(meter);
-  const label='처치 '+s.kills+'   ·   남은 적 '+left;
-  if(meter.lastChild.textContent!==label){
-   setLabel(meter.lastChild,label);
+  const label=host===meter.parentElement&&host?.classList.contains('fightReport')
+   ? '누적 처치 '+s.kills
+   : '처치 '+s.kills+'   ·   남은 적 '+left;
+  if(meter.lastChild.textContent!==label||meterLeft!==left){
+   meterLeft=left;
+   if(meter.lastChild.textContent!==label)setLabel(meter.lastChild,label);
    const progress=s.kills/Math.max(1,s.kills+left);
-   if(meter.firstChild.animate){
-    if(!meterAnim){
-     meterAnim=meter.firstChild.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:1000,fill:'both'});
-     meterAnim.pause();
-    }
+   if(meterAnim){
     meterAnim.currentTime=1000*progress;
    }else meter.firstChild.style.transform='scaleX('+progress+')';
   }

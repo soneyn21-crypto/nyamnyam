@@ -311,6 +311,7 @@ function crowdTile(img,side){
  }
  return scaled;
 }
+const outsideCrowd=[];
 let crowdSize=0,artOwner,artScale,artVersion=0;
 function releaseCrowdArt(){
  warmOwner=null;warmEpoch++;
@@ -333,10 +334,10 @@ function prepareWalkers(scale){
   const url=globalThis.stdPower?.asset(path)??path;
   let img=crowdArt.get(url);
   if(!img){img=new Image();img.decoding='async';if(path!==url)img.onerror=()=>{img.onerror=null;img.src=path};img.src=url;crowdArt.set(url,img)}
-  queue.push(img);
+  if(!queue.includes(img))queue.push(img);
   const wn=window.mobWalkName?.(path);if(!wn)continue;
   if(!crowdWalk.has(wn))crowdWalk.set(wn,[0,1,2,3].map(k=>{const im=new Image();im.decoding='async';im.src='art/mob/walk/'+wn+'-'+k+'.webp';return im}));
-  queue.push(...crowdWalk.get(wn));
+  for(const im of crowdWalk.get(wn))if(!queue.includes(im))queue.push(im);
  }
  const run=async()=>{
   if(epoch!==warmEpoch||artOwner!==player||!queue.length||stdTurn.phase!=='prep')return;
@@ -361,9 +362,10 @@ function batchEnemies(list){
  }
  // Small packs at triple speed otherwise mount and remove dozens of DOM sprites
  // within the first 100ms. Preserve the individual renderer for special states.
- const sparse=scale&&speed===3&&list.length<24;
+ const sparse=scale&&speed===3&&list.length<24,acceptLoading=scale&&!sparse;
  const dense=globalThis.stdTurn?.on()&&list.length>=(globalThis.stdPower?.low?(speed===3?1:(crowdSize?16:24)):(crowdSize?32:48));
  if(!dense){
+  outsideCrowd.length=0;
   globalThis.battleScene?.lose();
   for(let i=0;i<crowdSize;i++)crowdPool[i].frameImage=crowdPool[i].pair=crowdPool[i].enemy=crowdPool[i].img=null;
   if(crowdSize){
@@ -375,7 +377,7 @@ function batchEnemies(list){
  }
  if(!laneMount.isConnected)document.getElementById('enemies').prepend(laneMount);
  if(crowdLayer.parentNode!==laneRoot)laneRoot.append(crowdLayer);
- const remaining=[],previousSize=crowdSize;
+ const remaining=outsideCrowd,previousSize=crowdSize;remaining.length=0;
  crowdSize=0;
  for(const e of list){
   if(e.type==='boss'||sparse&&(e.lane==null||e.elite||e.iced>0||e.flames?.length||
@@ -409,7 +411,7 @@ function batchEnemies(list){
     crowdArt.set(src,img);
    }
   }
-  if(!img.naturalWidth&&(sparse||!globalThis.stdPower?.low)){remaining.push(e);continue}
+  if(!acceptLoading&&!img.naturalWidth){remaining.push(e);continue}
   const slot=crowdPool[crowdSize++]??={};
   if(!reuse)slot.emblem=e.elite?eliteFeedback.tile(e.elite):null;
   if(slot.enemy!==e){
@@ -491,7 +493,7 @@ function drawLane(fraction,now,gpu){
   const offset=entry*n.lane*scale*crowdBend(q);
   // 세로 전장의 좁은 길에서도 그림 크기와 차선 간격에 같은 기준을 쓴다.
   let px=x*w/100+(dir%2?offset:0),py=y*h/100+(dir%2?0:offset);
-  if(crowdSize<24&&globalThis.stdPower?.low&&speed===3){
+  if(crowdSize<24&&speed===3&&globalThis.stdPower?.low){
    const gap=scale*.075,vertical=dir%2,base=vertical?py:px;
    for(let j=0;j<i;j++){
     const other=crowdPool[j].point;

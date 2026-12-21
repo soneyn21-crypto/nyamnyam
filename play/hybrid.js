@@ -397,7 +397,8 @@ globalThis.crownRig=(()=>{
   for(const [cell,a] of byCell){
    if(!a.canvas.isConnected){measureAfterLayout?.unobserve(a.canvas);battleScene.unregister(a);byCell.delete(cell);continue}
    if(!battleClockActive()){a.prev=now;continue}
-   renderActor(a,now)
+   // pulse/sync may have painted this strike with a newer timestamp.
+   if(now>a.last)renderActor(a,now)
   }
  }
  // Contact points drive both the in-game cast and the offline editor.

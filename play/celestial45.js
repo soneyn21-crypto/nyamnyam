@@ -18,10 +18,11 @@ function skeleton(id){
  // source gutter between body parts so downsampling cannot bleed.
  function prepare(){
   if(mip||!tex.naturalWidth)return;
-  const m=document.createElement('canvas');
+  const fast=globalThis.OffscreenCanvas&&OffscreenCanvas.prototype.transferToImageBitmap;
+  const m=fast?new OffscreenCanvas(1,1):document.createElement('canvas');
   m.width=tex.width/2;m.height=Math.ceil(tex.height/2);
   const g=m.getContext('2d');if(!g)return;
-  g.drawImage(tex,0,0,tex.width*.5,tex.height*.5);mip=m
+  g.drawImage(tex,0,0,tex.width*.5,tex.height*.5);mip=fast?m.transferToImageBitmap():m
  }
  for(const name in chart)bones[name]={};
  function bone(name,parent,x,y,angle,dx=0,dy=0,sx=1,sy=1){
