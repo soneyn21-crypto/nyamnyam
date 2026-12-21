@@ -101,7 +101,12 @@
   actions.push(['다시 하기',()=>start(info,true),next||pack?'':'primary'],['로비',()=>{active=null;tint(false);if(typeof selectMode==='function')selectMode();else{close();showHome()}window.nyamSysTut?.afterBattle?.(out,info)}]);
   const combo=S.synergy();
   const plan=S.counterPlan(next);
-  const hint=plan.hits<plan.total?S.strategyTip(next)+' 편성':next?.rec>S.power()?'전투력 +'+S.formatPower(next.rec-S.power()):S.unlocked('hero')&&!combo.secret?combo.hint:'별 3개 도전';
+  // Power scaling and the formation menu are inactive in the first three fights.
+  const guided=next&&!next.floor&&!next.d&&next.w===1&&next.l<=3;
+  const hint=guided?(next.l===2?'첫 조커를 골라 보세요':'같은 별 두 마리를 합쳐 보세요'):
+   starter&&next?.w===1&&next.l<=5&&!S.state.tut.packOpened?'무료 입문 팩을 열어 보세요':
+   starter&&next?.w===1&&next.l<=5&&S.power()<next.rec?'추천 편성으로 준비해요':
+   plan.hits<plan.total?S.strategyTip(next)+' 편성':next?.rec>S.power()?'전투력 +'+S.formatPower(next.rec-S.power()):S.unlocked('hero')&&!combo.secret?combo.hint:'별 3개 도전';
   const goal=won&&next?'<p class="sysHint">다음 목표 · '+next.name+' · '+hint+'</p>':'';
   dialog(won?'냠냠 방어 완료!':'다시 도전해요',
    '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+goal+(won?'':'<p class="sysHint">'+(out.stuck?'추천 편성으로 다시 준비해요':info.gimmicks[0]+' · '+S.strategyTip(info)+' 추천')+'</p>')+'</div>',actions);
