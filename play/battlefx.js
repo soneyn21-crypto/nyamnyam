@@ -1139,6 +1139,15 @@
   if(skill)skillFx({...c,skill});
   else if(!window.stdBattleFx.chargedHit(c))impact(c.i,c.u,c.target,'',0,c.again);
  }
+ // Secondary contacts are attached synchronously. Dispatch in attack
+ // order after the simulation, sharing one microtask across catch-up steps.
+ const contactsDue=[];
+ function releaseContacts(){
+  for(let j=0;j<contactsDue.length;j++){
+   try{emit(contactsDue[j])}catch(e){console.warn('battlefx',e)}
+  }
+  contactsDue.length=0;
+ }
  const basePose=queuePose;
  queuePose=function(s,i,u,target){
   const r=basePose.apply(this,arguments);
@@ -1156,7 +1165,7 @@
     if(pending&&grids[i]?.querySelector('.bfPose'))pending.released=true;
     if(!tier(u.id,u.grade)){cur=null;return}
     const c=cur={s,i,u,target,extra:[],chain:false,again:false,recipe:''};
-    queueMicrotask(()=>{try{emit(c)}catch(e){console.warn('battlefx',e)}});
+    if(contactsDue.push(c)===1)queueMicrotask(releaseContacts);
    }
   }catch(e){console.warn('battlefx',e)}
   return r;
@@ -1348,10 +1357,11 @@
   // small impact cells during the staggered load, never during a damage tick.
   if(small&&phase==='impact'&&image.naturalWidth<=512&&image.naturalHeight<=512){
    try{
-    const c=document.createElement('canvas')
-    c.width=image.naturalWidth;c.height=image.naturalHeight
+    const bitmap=typeof OffscreenCanvas!=='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap;
+    const c=bitmap?new OffscreenCanvas(image.naturalWidth,image.naturalHeight):document.createElement('canvas')
+    if(!bitmap){c.width=image.naturalWidth;c.height=image.naturalHeight}
     c.getContext('2d',{willReadFrequently:true}).drawImage(image,0,0)
-    sheet.image=window.createImageBitmap?await createImageBitmap(c):c
+    sheet.image=bitmap?c.transferToImageBitmap():window.createImageBitmap?await createImageBitmap(c):c
    }catch{}
   }
   if(small!==lite){sheet.image.close?.();return}
@@ -1380,7 +1390,18 @@
      if(typeof player!=='undefined'&&player?.board){
       for(const u of player.board)if(u)active.add(fx.element(u));
      }
+     for(const key of window.nyamWardrobe?.active?.phases||[])active.add(key);
+     for(const c of casts)if(c.element)active.add(c.element);
      let i=requests.findIndex(q=>active.has(q.element)&&q.phase!=='residue');
+     if(i<0)i=requests.findIndex(q=>active.has(q.element));
+     // Keep all four authored phases for the active board ahead of unrelated
+     // textures. Re-evaluate after a short yield if the board changes.
+     if(i<0&&globalThis.stdTurn?.phase==='fight'&&document.body.dataset.turn==='fight'){
+      // Do not block skillSheetsReady on fights that never return to prep.
+      // Leave time for the first hits before streaming background sheets.
+      await new Promise(r=>setTimeout(r,260));
+      if(generation!==loadGeneration||!requests.length)return;
+     }
      const job=requests.splice(Math.max(i,0),1)[0];
      try{await load(job)}catch{}
      if(requests.length)await new Promise(r=>setTimeout(r,active.size?36:5));

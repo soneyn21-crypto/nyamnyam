@@ -141,6 +141,10 @@
 
  // 3) 교환·다시 돌리기 추가(전투 중, 판당 1회)
  function tradeUI(){
+  if(document.body.dataset.turn==='fight'){
+   const b=document.getElementById('adTrade');if(b&&!b.hidden)b.hidden=true;
+   return;
+  }
   if(!available())return;
   const host=document.querySelector('.kitchen .actions');if(!host)return;
   let b=document.getElementById('adTrade');

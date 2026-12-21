@@ -174,9 +174,12 @@
   bub.style.width=bw+'px';
   placeBubble(r,box,bw,bub.offsetHeight);
  }
+ const sceneClock=globalThis.battleScene;
+ const nextFrame=sceneClock?sceneClock.request:fn=>requestAnimationFrame(fn);
+ const stopFrame=sceneClock?sceneClock.cancel:id=>cancelAnimationFrame(id);
  let tracking=0;
  function track(){
-  tracking=requestAnimationFrame(track);
+  tracking=nextFrame(track);
   if(typeof tutorialActive==='undefined')return;
   tick();
   if(tutorialActive&&$('homeScreen').hidden&&practiceMoved&&!ended&&!modal&&observed!==player&&!busy()){
@@ -185,8 +188,8 @@
   }
  }
  function resumeCoach(){
-  cancelAnimationFrame(tracking);
-  if(!document.hidden&&!document.documentElement.classList.contains('battleSleeping'))tracking=requestAnimationFrame(track);
+  stopFrame(tracking);
+  if(!document.hidden&&!document.documentElement.classList.contains('battleSleeping'))tracking=nextFrame(track);
   else if(!touring)setVis(false);
  }
  addEventListener('nyambattlesleep',resumeCoach);

@@ -103,6 +103,10 @@
    if(n)b.setAttribute('aria-label',n);
   }
  }
- setInterval(()=>names(),2000);
+ setInterval(()=>{
+  if(document.hidden)return;
+  if(document.body.dataset.turn==='fight'&&document.getElementById('overlay')?.hidden&&!document.querySelector('dialog[open]'))return;
+  names();
+ },2000);
  if(document.readyState!=='loading')names();else addEventListener('DOMContentLoaded',()=>names());
 })();

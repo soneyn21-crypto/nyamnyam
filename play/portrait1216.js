@@ -1,3 +1,25 @@
+// Suspend lobby and preparation-only polls during a live wave. Dialogs
+// and the return to preparation reactivate the original refresh intervals.
+(()=>{
+ const polls=[];
+ let suspended=false;
+ function sync(){
+  const busy=document.body.dataset.turn==='fight'&&document.getElementById('overlay')?.hidden!==false&&
+   document.getElementById('homeScreen')?.hidden;
+  if(suspended===!!busy)return;
+  suspended=!!busy;
+  for(const job of polls){
+   if(busy){clearInterval(job.id);if(job.start)job.fn()}
+   else job.id=setInterval(job.fn,job.ms);
+  }
+ }
+ const observer=new MutationObserver(sync);
+ observer.observe(document.body,{attributes:true,attributeFilter:['data-turn']});
+ for(const id of ['overlay','homeScreen']){
+  const el=document.getElementById(id);
+  if(el)observer.observe(el,{attributes:true,attributeFilter:['hidden']});
+ }
+ function panelPoll(fn,ms,start=false){polls.push({fn,ms,start,id:setInterval(fn,ms)})}
 // 12-16 세로 화면 보정 + 새 그림 연결(로고·설정 아이콘·대형 웨이브 띠). 동작은 그대로, 표시만 덧입힘.
 (function(){
  'use strict';
@@ -56,10 +78,10 @@
   const [c,z,T]=key.split('|');side.classList.toggle('p16Two',c==='2');side.classList.toggle('p16One',c==='1');side.style.setProperty('--p16T',(T/z)+'px');side.style.setProperty('--p16L',(10/z)+'px');
   if(+z<1)side.style.setProperty('zoom',z);else side.style.removeProperty('zoom');
  }
- setInterval(fitRail,400);addEventListener('resize',()=>{railKey='?';fitRail()});
+ panelPoll(fitRail,400);addEventListener('resize',()=>{railKey='?';fitRail()});
  // 모험 수첩 탭 줄: 고른 탭이 화면 밖이면 보이게 굴려 줌
  let lastTab=null;
- setInterval(()=>{if(p16Busy())return;const n=document.querySelector('.sysTabs');if(!n||!n.offsetParent)return;const on=n.querySelector('.sysTab.on');if(!on||on===lastTab)return;lastTab=on;
+ panelPoll(()=>{if(p16Busy())return;const n=document.querySelector('.sysTabs');if(!n||!n.offsetParent)return;const on=n.querySelector('.sysTab.on');if(!on||on===lastTab)return;lastTab=on;
   const l=on.offsetLeft-n.offsetLeft,r=l+on.offsetWidth;if(l<n.scrollLeft+8||r>n.scrollLeft+n.clientWidth-8)n.scrollTo({left:Math.max(0,l-(n.clientWidth-on.offsetWidth)/2),behavior:'smooth'})},300);
  // 12-16 결정: 카드 시스템 입구 하나로 — 아래 '요리몬'은 새 카드 도감(모험 수첩 도감)으로,
  // 예전 요리몬 보관함(강화·기록)은 도감 위 버튼으로 이어 줌(기존 카드·토큰 그대로 보존)
@@ -69,7 +91,7 @@
  const openOld=tab=>{try{window.nyamSysUI?.close?.()}catch{}passOld=true;document.getElementById('collectionOpen')?.click();passOld=false;
   setTimeout(()=>{const t=[...document.querySelectorAll('#collectionLab .labNav>button')].find(x=>x.textContent.trim()===tab);t?.click()},250)};
  window.p16OpenOld=openOld;
- setInterval(()=>{navHook();const top=document.querySelector('.sysCodexTop');if(!top||top.querySelector('.p16Old'))return;
+ panelPoll(()=>{navHook();const top=document.querySelector('.sysCodexTop');if(!top||top.querySelector('.p16Old'))return;
   const btn=document.createElement('button');btn.type='button';btn.className='p16Old';btn.textContent='보관함·강화';btn.onclick=()=>openOld('강화');top.append(btn)},400);
  // 12-16 대표 요청: 튜토리얼 건너뛰기 — 안내(연습판·손가락·말풍선·처음 안내)가 떠 있을 때만 위에 작은 버튼
  const KEYS=['nyamnyam.play.tutorial.v1','nyamnyam.play.intro.v1','nyamnyam.play.tour.v1'].concat(['shop','collection','hero','settings','missions','ranks','upgrade','paid','history','attendance','cinema','recipe'].map(k=>'nyamnyam.play.firstopen.'+k));
@@ -141,14 +163,14 @@
  const exchangeDialog=document.getElementById('dialog');
  if(exchangeDialog)new MutationObserver(exchangeLink).observe(exchangeDialog,{childList:true,subtree:true});
  // 리본 제목이 길면 글자를 조금씩 줄여 리본 안에 맞춤
- setInterval(()=>{if(document.getElementById('overlay')?.hidden!==false)return;const t=document.getElementById('battleDialogTitle');if(!t||!t.offsetParent)return;
+ panelPoll(()=>{if(document.getElementById('overlay')?.hidden!==false)return;const t=document.getElementById('battleDialogTitle');if(!t||!t.offsetParent)return;
   if(t.dataset.p16fit!==t.textContent){t.style.removeProperty('font-size');t.dataset.p16fit=t.textContent}
   let f=parseFloat(getComputedStyle(t).fontSize),n=0;
   while(t.scrollWidth>t.clientWidth+1&&f>13&&n++<12){f-=1;t.style.setProperty('font-size',f+'px','important')}
  },200);
  // 12-16 대표: '바로 전투'가 작은 띠로 숨어 있어 안 보임 → 전장 오른쪽 아래에 큼직한 버튼으로 띄움(준비 단계에만)
  const landscapeStart=matchMedia('(orientation:landscape)');
- setInterval(()=>{const b=document.getElementById('turnStart'),f=document.getElementById('field');if(!b||!f)return;
+ panelPoll(()=>{const b=document.getElementById('turnStart'),f=document.getElementById('field');if(!b||!f)return;
   if(document.body.dataset.turn==='fight'&&!document.body.classList.contains('p16HasStart')&&!b.classList.contains('p16Float')&&!b.classList.contains('p16Flow'))return;
   const vis=!b.hidden&&!b.disabled&&!b.closest('.handLocked')&&document.getElementById('overlay')?.hidden!==false&&b.closest('.turnBar')&&!b.closest('.turnBar').hidden&&document.body.dataset.turn==='prep';
   if(landscapeStart.matches){ // 12-16 대표: 가로는 상시 고정, 가능할 때만 활성(아니면 회색)
@@ -165,7 +187,7 @@
    b.style.setProperty('width',Math.round(c.width)+'px','important');b.style.setProperty('height',Math.round(h)+'px','important');b.style.setProperty('min-height',Math.round(h)+'px','important');return}
   b.classList.remove('p16Gap');b.style.removeProperty('width');b.style.removeProperty('height');b.style.removeProperty('min-height');
   const r=f.getBoundingClientRect();let bottom=r.bottom-10;
-  b.style.setProperty('top',Math.round(bottom-52)+'px','important');b.style.setProperty('left',Math.round(r.right-12-b.offsetWidth)+'px','important')},150);
+  b.style.setProperty('top',Math.round(bottom-52)+'px','important');b.style.setProperty('left',Math.round(r.right-12-b.offsetWidth)+'px','important')},150,true);
 
  // 12-16 대표: 교환 창 재료 아이콘이 늦게 뜸 → 아이콘 그림판을 미리 풀어 두고 화면 구석 1px에 계속 그려 두어 바로 뜨게 함
  (()=>{const urls=['pieces.webp?v=r7','ingredients-r02.webp?v=3','art/joker-frame-0.webp','art/joker-frame-1.webp','art/joker-frame-2.webp','art/joker-frame-3.webp','art/joker-frame-4.webp'];try{if(globalThis.PANTRY_ICONS)urls.push('pantry-icons.webp?v='+PANTRY_ICONS.sha256)}catch{}
@@ -175,7 +197,7 @@
   (document.body?Promise.resolve():new Promise(r=>addEventListener('DOMContentLoaded',r))).then(()=>document.body.append(keep))})();
 
  // 12-16 검수: 상점 무료 탭 광고·특가 버튼 — '이름 · 값'이 어중간하게 끊기지 않게 이름/값 두 줄로
- setInterval(()=>{for(const b of document.querySelectorAll('#store .adDeal,#store .adBtn')){const t=b.textContent.trim();if(b.dataset.p16s===t)continue;const i=t.lastIndexOf(' · ');if(i<0){b.dataset.p16s=t;continue}
+ panelPoll(()=>{for(const b of document.querySelectorAll('#store .adDeal,#store .adBtn')){const t=b.textContent.trim();if(b.dataset.p16s===t)continue;const i=t.lastIndexOf(' · ');if(i<0){b.dataset.p16s=t;continue}
   const image=b.querySelector('img');b.replaceChildren();if(image)b.append(image);const n=document.createElement('b'),v=document.createElement('small');n.textContent=t.slice(0,i);v.textContent=t.slice(i+3);b.append(n,v);b.dataset.p16s=b.textContent.trim()}},300);
 
  // 12-16 대표: 손패 원재료는 요리몬이 아니라 슬롯 아이콘 같은 실제 재료 그림으로(기본 18종은 pieces.webp 교체, 고구마·옥수수는 art/raw)
@@ -184,9 +206,12 @@
   try{render()}catch{}},250)})();
 })();
 // 12-16 대표: 전투 선택의 스테이지 아이콘(투명 재료) → 실제 스테이지 맵 썸네일(로비 카드와 같은 그림)
-setInterval(()=>{if(document.getElementById('homeScreen')?.hidden)return;const w=document.getElementById('worldOpen');if(!w||!w.offsetParent)return;const p=w.querySelector('.piece');if(!p)return;let s='';try{s=(typeof worldJourney!=='undefined'?worldJourney:window.worldJourney)?.lobbyInfo?.()?.scene||''}catch(e){}
+panelPoll(()=>{if(document.getElementById('homeScreen')?.hidden)return;const w=document.getElementById('worldOpen');if(!w||!w.offsetParent)return;const p=w.querySelector('.piece');if(!p)return;let s='';try{s=(typeof worldJourney!=='undefined'?worldJourney:window.worldJourney)?.lobbyInfo?.()?.scene||''}catch(e){}
  const v=s?'url("'+s+'")':'';if(p.dataset.p16Scene!==v){p.dataset.p16Scene=v;p.classList.toggle('p16Scene',!!s);if(s)p.style.setProperty('--p16-scene',v)}},300);
 // 12-16 대표: 전투력은 오른쪽 위 버튼에 가려지지 않게 프로필 카드 안(이름 아래)에 표시
-setInterval(()=>{if(document.getElementById('homeScreen')?.hidden)return;const pill=document.querySelector('#playMenu .sysPowPill'),who=document.querySelector('#playMenu .lobProfile .lobWho');if(!pill||!who)return;const wide=innerWidth>=700,main=document.querySelector('#playMenu .lobMain');if(wide&&pill.parentElement!==who){who.append(pill);who.classList.add('p16Pow')}else if(!wide&&main&&pill.parentElement!==main){main.prepend(pill);who.classList.remove('p16Pow')}},500);
+panelPoll(()=>{if(document.getElementById('homeScreen')?.hidden)return;const pill=document.querySelector('#playMenu .sysPowPill'),who=document.querySelector('#playMenu .lobProfile .lobWho');if(!pill||!who)return;const wide=innerWidth>=700,main=document.querySelector('#playMenu .lobMain');if(wide&&pill.parentElement!==who){who.append(pill);who.classList.add('p16Pow')}else if(!wide&&main&&pill.parentElement!==main){main.prepend(pill);who.classList.remove('p16Pow')}},500);
 // 12-16 대표: 로비 프로필 카드 왼쪽 끝을 왼쪽 메뉴 줄(출석~모험)과 같은 선에 맞춤(노치 여백 차이 보정)
-setInterval(()=>{if(document.getElementById('homeScreen')?.hidden)return;const p=document.querySelector('#playMenu .lobProfile'),s=document.querySelector('#playMenu .lobSide');if(!p||!s||!p.getClientRects().length||!s.getClientRects().length)return;const cur=parseFloat(p.style.marginLeft)||0,d=s.getBoundingClientRect().left-p.getBoundingClientRect().left;if(Math.abs(d)>1)p.style.setProperty('margin-left',(cur+d)+'px','important')},500);
+panelPoll(()=>{if(document.getElementById('homeScreen')?.hidden)return;const p=document.querySelector('#playMenu .lobProfile'),s=document.querySelector('#playMenu .lobSide');if(!p||!s||!p.getClientRects().length||!s.getClientRects().length)return;const cur=parseFloat(p.style.marginLeft)||0,d=s.getBoundingClientRect().left-p.getBoundingClientRect().left;if(Math.abs(d)>1)p.style.setProperty('margin-left',(cur+d)+'px','important')},500);
+
+ sync();
+})();

@@ -1,6 +1,10 @@
 // Lazy two-deck score. Keep user volume independent from temporary ducking.
 (()=>{
  'use strict';
+ const scene=globalThis.battleScene;
+ const nextFrame=scene?scene.request:fn=>requestAnimationFrame(fn);
+ const stopFrame=scene?scene.cancel:id=>cancelAnimationFrame(id);
+
  const VOL='nyamnyam.play.bgm.volume.v1';
  let BASE=.32;try{const v=localStorage.getItem(VOL);if(v!==null&&isFinite(+v))BASE=Math.max(0,Math.min(1,+v))*.5}catch{}
  const FADE=700;
@@ -11,6 +15,9 @@
  const $=id=>document.getElementById(id);
  function want(){
   try{
+   // The open attribute changes on the same task as showModal/close.
+   // Only inspect score selectors when a panel can own the music.
+   if(document.querySelector('[open]')){
    const scene=document.querySelector('.filmScreen[open]')||document.querySelector('#supperBook[open]');
    if(scene?.dataset.score)return scene.dataset.score==='boss'?'boss':'story-'+scene.dataset.score;
    const league=document.querySelector('dialog[data-arena][open]');
@@ -26,6 +33,7 @@
    if(document.querySelector('dialog.stdDaily[open]'))return 'daily';
    if($('store')?.open)return $('store').dataset.shopView==='draw'?'summon':'shop';
    if($('worldSheet')?.open)return 'map'+(Number($('worldPick')?.value)||1);
+   }
    if(!$('homeScreen')?.hidden||!player)return 'lobby';
    if(ended)return battleOutcome()==='win'?'win':'lose';
    if(modal&&$('dialog')?.classList.contains('jokerchoice'))return player.stageNo%2===0?'spooky':'joker';
@@ -91,12 +99,12 @@
  let last=performance.now(),checkAt=0;
  let tickId=0;
  function resumeMusic(){
-  cancelAnimationFrame(tickId);
+  stopFrame(tickId);
   if(document.hidden||document.documentElement.classList.contains('battleSleeping')){
    for(const deck of decks)deck.pause();
    return;
   }
-  tickId=requestAnimationFrame(tick);
+  tickId=nextFrame(tick);
  }
  addEventListener('nyambattlesleep',resumeMusic);
  function tick(now){
@@ -114,12 +122,12 @@
     const step=dt*1000/FADE*Math.max(BASE*gain,.05);
     const goal=i===front?(ready?target*gain:0):(ready||decks[front].error?0:deck.volume);
     const v=!on?0:deck.volume+Math.max(-step,Math.min(step,goal-deck.volume));
-    deck.volume=Math.max(0,Math.min(1,v));
+    if(deck.volume!==v)deck.volume=Math.max(0,Math.min(1,v));
     if(deck.volume===0&&!deck.paused&&(i!==front||!on))deck.pause();
     else if(deck.volume>0&&!deck.ended&&deck.paused&&!deck.error&&on&&i===front)deck.play().catch(()=>{});
    });
   }
-  tickId=requestAnimationFrame(tick);
+  tickId=nextFrame(tick);
  }
  const silence=()=>{if(!allowed())for(const a of decks){a.pause();a.volume=0}};
  document.addEventListener('visibilitychange',silence);

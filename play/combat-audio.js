@@ -120,6 +120,8 @@
   let next=0;
   function batch(){
    if(!volume||!audio||audio.state==='closed'||!audioAllowed())return;
+   // A cue actually used by a hit still takes the immediate path.
+   if(document.body.dataset.turn==='fight'){setTimeout(batch,500);return}
    for(let i=0;i<3&&next<queue.length;i++){
     const name=queue[next++];
     if(quick.has(name))prepare(name);else loadClip(name);

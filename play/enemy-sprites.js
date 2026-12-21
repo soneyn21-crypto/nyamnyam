@@ -323,9 +323,31 @@ addEventListener('pagehide',()=>{if(!crowdSize)releaseCrowdArt()});
 const markedCrowd=[];const crowdWalk=new Map();
 // In preparation, decode this stage's three standard walkers in small batches.
 let warmOwner, warmScale, warmEpoch=0;
+// A rotation or device resize invalidates the pixel size, not the game's
+// coordinate system. The regular image path remains available while loading.
+let laneReady52=null,laneWorker52=null,laneSide52=0;
+function primeLane52(side){
+ if(!(side>0&&side<=72)||side===laneSide52||!canSnapshot||!globalThis.Worker)return;
+ laneSide52=side;
+ laneWorker52?.terminate();laneWorker52=null;
+ try{
+  const worker=laneWorker52=new Worker('lane-worker52.js?v=pace52');
+  worker.onmessage=e=>{
+   if(laneWorker52!==worker)return;
+   laneWorker52=null;
+   if(!e.data)return;
+   const rows=new Map(e.data);
+   laneReady52={side,rows};
+  };
+  worker.onerror=()=>{if(laneWorker52===worker)laneWorker52=null;worker.terminate()};
+  worker.postMessage({side});
+ }catch{}
+}
 function prepareWalkers(scale){
  if(!scale||!player||!window.mobVariant||!globalThis.stdTurn?.on()||stdTurn.phase!=='prep')return;
- const key=[player.stageNo,player.levelNo,scale,artVersion].join('/');
+ const size=Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*.082);
+ primeLane52(size);
+ const key=[size,player.stageNo,player.levelNo,scale,artVersion].join('/');
  if(warmOwner===player&&warmScale===key)return;
  warmOwner=player;warmScale=key;
  const epoch=++warmEpoch,queue=[];
@@ -334,8 +356,10 @@ function prepareWalkers(scale){
   const url=globalThis.stdPower?.asset(path)??path;
   let img=crowdArt.get(url);
   if(!img){img=new Image();img.decoding='async';if(path!==url)img.onerror=()=>{img.onerror=null;img.src=path};img.src=url;crowdArt.set(url,img)}
+  const wn=window.mobWalkName?.(path);
+  if(wn&&laneReady52?.side===size&&laneReady52.rows.has(wn))continue;
   if(!queue.includes(img))queue.push(img);
-  const wn=window.mobWalkName?.(path);if(!wn)continue;
+  if(!wn)continue;
   if(!crowdWalk.has(wn))crowdWalk.set(wn,[0,1,2,3].map(k=>{const im=new Image();im.decoding='async';im.src='art/mob/walk/'+wn+'-'+k+'.webp';return im}));
   for(const im of crowdWalk.get(wn))if(!queue.includes(im))queue.push(im);
  }
@@ -440,6 +464,10 @@ function batchEnemies(list){
   slot.version=artVersion;slot.type=id;
   slot.img=img;slot.child=id==='child';slot.fast=id==='fast';
   const wn=variant&&window.mobWalkName?.(variant);
+  slot.walkName=wn;
+  if(wn&&scale&&!slot.child&&laneReady52?.side===Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*.082)&&laneReady52.rows.has(wn)){
+   slot.walk=null;continue;
+  }
   let frames=wn&&crowdWalk.get(wn);
   if(wn&&!frames){
    frames=[0,1,2,3].map(k=>{const im=new Image();im.src='art/mob/walk/'+wn+'-'+k+'.webp';return im});
@@ -480,6 +508,8 @@ function drawLane(fraction,now,gpu){
  const compact=globalThis.stdPower?.low&&crowdSize>=80;
  const bank=!still&&globalThis.motionBank?.curves;
  const scale=Math.min(h,w*.75),adult=Math.round(scale*.082),child=Math.round(scale*.057);
+ if(globalThis.stdPower?.low)primeLane52(adult);
+ const prepared=laneReady52?.side===adult?laneReady52.rows:null;
  const reactions=globalThis.stdBattleFx?.reactions;
 
  for(let i=0;i<crowdSize;i++){
@@ -508,16 +538,23 @@ function drawLane(fraction,now,gpu){
   // Keep damaged enemies and the leading stretch animated. Distant
   // escorts reuse a single frame and never allocate flashes or gait strips.
   const simple=compact&&d%1<.8&&!n.flash&&n.until<=player.time;
-  const wf=n.walk&&readyWalk(n.walk)?n.walk:null;
+  const packed=!n.child&&prepared?.get(n.walkName);
+  // If the player resized mid-wave, retain the walking animation until
+  // the new atlas is ready. Art and direction always follow this enemy.
+  if(!packed&&!n.walk&&n.walkName){
+   if(!crowdWalk.has(n.walkName))crowdWalk.set(n.walkName,[0,1,2,3].map(k=>{const im=new Image();im.src='art/mob/walk/'+n.walkName+'-'+k+'.webp';return im}));
+   n.walk=crowdWalk.get(n.walkName);
+  }
+  const wf=packed||(n.walk&&readyWalk(n.walk)?n.walk:null);
   const frames=!wf&&!simple&&n.fast&&enemySheets.get('fast');
   const img=wf?wf[still?0:(Math.floor(d*(simple?32:64))+(n.uid|0))%4]:frames?frames[still?1:walkCycle[Math.floor(d*80)%4]]:n.img;
-  if(n.frameImage!==img&&!img?.naturalWidth){
+  if(!packed&&n.frameImage!==img&&!img?.naturalWidth){
    if(gpu)gpu.bar(px-3,py-3,6,6,0xffbb99);else{c.fillStyle='#fb9';c.fillRect(px-3,py-3,6,6)}
    n.point[0]=px;n.point[1]=py;n.point[2]=side;
    n.left=px-8;n.top=py-(side>>1);continue;
   }
   if(n.frameImage!==img||n.frameSize!==side){
-   n.frameImage=img;n.frameSize=side;n.pair=crowdTile(img,side);
+   n.frameImage=img;n.frameSize=side;n.pair=packed?img:crowdTile(img,side);
   }
   const tile=n.pair[(dir<2)===!!(wf||n.fast)?1:0];
   n.point.surface=tile;

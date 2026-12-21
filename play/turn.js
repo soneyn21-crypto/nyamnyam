@@ -301,7 +301,12 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(playing&&globalThis.stdPower?.low&&s.enemies.length>=60){
    primeTurn(s);
   }else{
-   if(playing)syncEnemies(s.enemies);
+   if(playing){
+    syncEnemies(s.enemies);
+    // The prep controls have already rendered. Do not rebuild them in
+    // the first burst of attacks unless the board or round has changed.
+    if(globalThis.stdPower?.low&&!s.enemies.length&&typeof rememberTurn==='function')rememberTurn(s);
+   }
    try{prev=performance.now()}catch{}
   }}
  const baseStep=window.step;
