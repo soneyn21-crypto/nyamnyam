@@ -65,7 +65,7 @@
  function play(key,repeat=false,local=false){
   if(key===current&&!repeat)return;
   const theme=!local&&score[key];
-  const custom=theme?'s/score41/'+theme+'.mp3?v=one41':window.stdAssets?.music?.[key];
+  const custom=theme?'s/score41/'+theme+'.mp3?v=mix41':window.stdAssets?.music?.[key];
   const cue=!custom&&!local&&px[key];
   const url=cue?'s/px/bgm/'+cue[0]+'.mp3':(!local&&custom)||'s/'+(fallback[key]||key)+'.mp3';
   if((key==='joker'||key==='spooky')&&/^(battle|march[0-9]+|danger|boss|finale)$/.test(current)){
