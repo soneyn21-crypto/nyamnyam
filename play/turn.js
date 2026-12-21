@@ -43,7 +43,10 @@
  }
  // 4-30부터 최종 정리 시간은 15초. 이전 스테이지와 실시간은 30초 유지.
  const overtime=s=>on()&&s===player&&(s.stageNo>4||s.stageNo===4&&s.levelNo===30)?15:30;
- const clock=s=>{const w=s.wave>=5?5:s.wave,left=Math.max(0,Math.ceil(w*36-s.time));return s.wave>=5?(s.time>=180?'연장 '+Math.max(0,Math.ceil(180+overtime(s)-s.time))+'초':(bossStage(s)?'보스 ':'정예 ')+left+'초'):left+'초'};
+ const clock=s=>{if(s.intro46){
+  const left=s.wave*(s.intro46*4+6)-s.time;
+  return (left<0?'연장 ':'')+Math.max(0,Math.ceil(left<0?left+overtime(s):left))+'초'
+ }const w=s.wave>=5?5:s.wave,left=Math.max(0,Math.ceil(w*36-s.time));return s.wave>=5?(s.time>=180?'연장 '+Math.max(0,Math.ceil(180+overtime(s)-s.time))+'초':(bossStage(s)?'보스 ':'정예 ')+left+'초'):left+'초'};
  const st=document.createElement('style');st.textContent=`
 #field .enemy.entryShield .hp{outline:1px solid #bbe6ff}
 #field .enemy.iced .piece{filter:brightness(1.4) drop-shadow(0 0 5px #58edff)}
@@ -141,14 +144,14 @@ body[data-turn="fight"] .pairSpark{display:none}
  try{unlocked=Number(localStorage.getItem(controlKey))||1}catch{unlocked=7}
  // 12/14 대표: 다시 돌리기·재료 교환(추천 교환 포함)은 처음부터 열어 둠
  const OPEN=new Set([2,6]);
- const locked=(s,n)=>n!==7&&!OPEN.has(n)&&s===player&&on()&&unlocked<n;
+ const locked=(s,n)=>n!==7&&!OPEN.has(n)&&s===player&&on()&&(s.intro46?(s.intro46===1?1:4):unlocked)<n;
  function controls(){
   const active=on();
   for(const [n,ids] of [[2,['reroll','rerollRankRisk']],[4,['wild','jokerstatus','lotteryOpen']],[5,['heroOpen','heroJob','chefBar','chefCast']],[6,['exchange','pokerChaseActions']],[1,['guardianGoal']]]){
    for(const id of ids){
     const el=document.getElementById(id);
     if(!el)continue;
-    const hide=active&&unlocked<n&&!OPEN.has(n);
+    const hide=active&&locked(player,n);
     if(hide&&el.style.display!=='none')el.style.setProperty('display','none','important');
     if(!hide&&el.hasAttribute('data-stage-locked'))el.style.removeProperty('display');
     el.toggleAttribute('data-stage-locked',hide);
@@ -161,6 +164,7 @@ body[data-turn="fight"] .pairSpark{display:none}
  backArt.src='art/ui/card-back.webp';
  let waveStartKills=0;
  function syncCounters(s){
+  hudText('fightPrice',(globalThis.stdCoinUnit?.f(s.coins)??s.coins*100)+'G');
   hudText('fightAlive',String(s.enemies.length));
   hudText('fightKills',String(s.kills-waveStartKills));
  }
@@ -170,11 +174,10 @@ body[data-turn="fight"] .pairSpark{display:none}
    const order=s.f2?.order&&window.nyamFun2?'보스 피해 '+Math.round(window.nyamFun2.cfg.order.share*100)+'% · '+s.f2.order.replace(/(으로|로)$/,''):'';
    if(report.dataset.order!==order)report.dataset.order=order;
   }
-  hudText('fightWave','웨이브 '+w+' / '+ROUNDS);
-  const cost=rollCost(s);
-  hudText('fightPrice',cost?(globalThis.stdCoinUnit?.f(cost)??cost*100)+'G':'무료');
-  hudText('fightNextLabel',w===ROUNDS?'최종 목표':'다음 웨이브');
-  hudText('fightPreview',w===ROUNDS?'남은 적 모두 처치':w===ROUNDS-1&&!bossStage(s)?'정예 등장':NEXT[w]);
+  const rounds=s.intro46?s.intro46+1:ROUNDS;
+  hudText('fightWave','웨이브 '+w+' / '+rounds);
+  hudText('fightNextLabel',w===rounds?'최종 목표':'다음 웨이브');
+  hudText('fightPreview',w===rounds?'남은 적 모두 처치':w===rounds-1&&!bossStage(s)?'정예 등장':NEXT[w]);
  }
  function enterPrep(s){
   if(phase==='fight')cancelUnitDrag();
@@ -187,7 +190,7 @@ body[data-turn="fight"] .pairSpark{display:none}
  }
  function prepare(s){
   if(!on()){controls();return}
-  const level=s.stageNo>1?7:Math.min(7,Math.max(s.levelNo||1,worldJourney.clearedCount()+1));
+  const level=s.intro46?(s.intro46===1?1:4):s.stageNo>1?7:Math.min(7,Math.max(s.levelNo||1,worldJourney.clearedCount()+1));
   unlock(level);
   controls();
   owner=s;enterPrep(s);
@@ -203,7 +206,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(level>unlocked){
    unlocked=level;
    try{localStorage.setItem(controlKey,String(level))}catch{}
-   if(level===7)return;
+   if(level===7||level<=3)return;
    const note=document.createElement('div');
    note.className='newControl';note.role='status';
    if(OPEN.has(level))return;note.textContent=['','','다시 돌리기','재료 고정','조커','영웅','재료 교환'][level]+' 해금!';
@@ -257,10 +260,20 @@ body[data-turn="fight"] .pairSpark{display:none}
    for(const key of ['left','top','--floatHeight'])btn.style.removeProperty(key);
   }
   const disabled=phase==='fight'||(!s.cooks&&!s.guardian);
+  if(disabled!==btn.disabled||!btn.dataset.launch46){
+   btn.dataset.launch46='1';
+   btn.style.setProperty('touch-action','manipulation','important');
+   btn.style.setProperty('pointer-events',disabled?'none':'auto','important');
+   btn.setAttribute('aria-disabled',String(disabled))
+  }
+  if(phase==='prep'&&matchMedia('(orientation:landscape)').matches){
+   btn.classList.toggle('p16Flow',!disabled);
+   document.body.classList.toggle('p16HasStart',!disabled)
+  }
   if(btn.hidden!==disabled)btn.hidden=disabled;
   if(btn.disabled!==disabled)btn.disabled=disabled;
   if(!btn.firstElementChild)btn.replaceChildren(document.createElement("span"));
-  label(btn.firstElementChild,phase==='fight'?'전투 중…':'전투 시작');
+  label(btn.firstElementChild,phase==='fight'?'전투 중…':disabled?'먼저 소환하세요':'전투 시작');
 
   if(bar.hidden)bar.hidden=false;
   yieldTo();
@@ -273,7 +286,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const now=performance.now();if(busy){if(!yieldSince)yieldSince=now;if(now-yieldSince>4000)busy=false;clearTimeout(yieldTimer);yieldTimer=setTimeout(yieldTo,4100)}else yieldSince=0;
   bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||(!s.cooks&&!s.guardian))return;if(!playing&&s.guardian){window.start();syncBattleSleep()}combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();
+ function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||(!s.cooks&&!s.guardian)||modal||paused||ended)return;if(!playing){window.start();syncBattleSleep()}combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();
   // Mount the combat passes alongside the HUD. Do not invalidate the
   // whole arena at the instant of the first skill and first defeat.
   if(playing&&globalThis.stdPower?.low&&laneWidth>0&&laneHeight>0){

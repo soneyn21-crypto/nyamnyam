@@ -80,7 +80,7 @@
   if(!prep||touring||layer.hidden||!lastTarget||lastTarget.contains(e.target))return;
   if(!e.target.closest('button,[role=button],input,select,a'))dismissed=lastTarget;
  },true);
- window.stdFirstPrep=s=>{prep=s};
+ window.stdFirstPrep=()=>{prep=null};
  window.stdShowHand=s=>{
   if(!window.stdPreparing(s)||!s.hand||s.rankSeen)return false;
   const [name,bonus]=rank(s.hand);
@@ -244,7 +244,7 @@
 ;(globalThis.stdPower?.every||setInterval)(()=>{
   if(typeof player==='undefined'||touring||busy()||paused||prep===player)return;
   let need=false;try{need=localStorage.getItem(TOUR)!=='done'&&localStorage.getItem('nyamnyam.play.tutorial.v1')==='done'&&!tutorialActive&&(!navigator.webdriver||window.stdTourInTest)}catch{}
-  if(!need)return;
+  if(!need||window.stdTurn?.on())return;
   const home=document.getElementById('homeScreen');
   try{if((home&&!home.hidden)||document.querySelector('dialog[open]')||modal||player?.status!=='live'||!player?.cooks)return}catch{return}
   tour();

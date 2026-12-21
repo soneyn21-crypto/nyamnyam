@@ -478,7 +478,7 @@
    track.append(view);
   }
   wrap.append(track,h('p','','소환 등급은 패와 레시피로 정해져요. 같은 별 두 기를 합성하면 ★가 하나 올라요.<br>★3에서 2단계, ★6에서 3단계로 진화해요. ★6부터 2×2칸을 차지해요.'),
-   h('small','','일반 요리는 투페어 ★3 · 풀하우스 ★4 · 포카드 ★5 · 파이브 카드 ★6부터 시작해요.<br>합성하면 다른 요리가 될 수 있어요. 자동 합성은 잠금이 없고 초당 피해가 줄지 않을 때 발동해요.'));
+   h('small','','일반 요리는 더블 페어링 ★3 · 정찬 ★4 · 사대진미 ★5 · 한상차림 ★6부터 시작해요.<br>합성하면 다른 요리가 될 수 있어요. 자동 합성은 잠금이 없고 초당 피해가 줄지 않을 때 발동해요.'));
   return wrap;
  }
  function showEvolution(art,name,id){
@@ -657,7 +657,7 @@
  function paintBanner(){
   const start=document.querySelector('#playMenu #deploy');
   if(start&&!document.getElementById('quickDeck')){
-   const quick=h('button','quickDeck','<img src="art/kitchen/formation.webp" alt=""><b>덱 편성</b>');
+   const quick=h('button','quickDeck','<img src="art/kitchen/formation.webp" alt=""><b>출전 편성</b>');
    quick.id='quickDeck';quick.type='button';
    quick.onclick=()=>{if(!S.unlocked('form'))return toast(S.lockText('form'),true);open('form')};
    start.after(quick);

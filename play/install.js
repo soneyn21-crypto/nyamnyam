@@ -30,7 +30,7 @@ function firstVisit(kind){
  welcomeCard.innerHTML='<h2 id="firstVisitTitle">'+title+'</h2><p>'+detail+'</p><button class="visitGo">'+
   (install?'설치하기':ios?'확인':'첫 판 배우기')+'</button><button class="visitLater">'+(ios?'나중에':install?'나중에':'로비 둘러보기')+'</button>';
  const later=()=>{
-  if(kind==='learn'||tutorialDone)welcomeCard.close();
+  if(kind==='learn'||tutorialDone||window.nyamSys?.cleared(1,1,0))welcomeCard.close();
   else {lobbyInstall.classList.add('pending');firstVisit('learn')}
  };
  welcomeCard.oncancel=e=>{e.preventDefault();later()};
@@ -44,16 +44,16 @@ function firstVisit(kind){
  welcomeCard.querySelector('.visitGo').focus();
 }
 function offerFirstVisit(){
- if(offered||sessionStarted||tutorialDone||firstGuideCollection)return;
+ if(offered||!window.nyamSys?.cleared(1,1,0)||installedApp()||recentlyOffered())return;
  offered=true;
  // Give the lobby a paint and Chrome a chance to deliver beforeinstallprompt.
  setTimeout(()=>{
-  if(sessionStarted||tutorialDone||document.getElementById('playMenu').hidden||document.querySelector('dialog[open]')){offered=false;return}
+  if(document.getElementById('homeScreen').hidden||document.getElementById('playMenu').hidden||document.querySelector('dialog[open]')){offered=false;return}
   const recent=recentlyOffered();
   if(!installedApp()&&!recent&&(installRequest||iosGuide)){
    try{localStorage.setItem(installSeen,String(Date.now()))}catch{}
    firstVisit('install');
-  }else firstVisit('learn');
+  }else offered=false;
  },400);
 }
 function installComplete(){

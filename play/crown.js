@@ -162,11 +162,27 @@ globalThis.regalia=(()=>{
   }
   c.restore()
  }
+ function crest(c,n,t,lite){
+  if(!(n>=91&&n<=100&&t>=0&&t<1))return
+  const q=1-(1-t)**3,f=(1-t*t)**2,z=.48+q*1.12
+  switch(n){
+   case 91:stamp(c,0,0,-q*.16,z*1.25,z*.87,0,f);break
+   case 92:stamp(c,1,0,-q*.44,z,z,-.33+q*.42,f);break
+   case 93:stamp(c,3,0,-q*.12,z,z,q*1.24,f);break
+   case 94:stamp(c,4,0,-q*.23,z*.94,z,0,f);break
+   case 95:stamp(c,5,.35-q*.59,q*.6-.52,z,z,.52,f);break
+   case 96:stamp(c,6,0,-.12,z,z,-q*1.07,f);break
+   case 97:stamp(c,7,0,0,z,z,q*2.64,f);break
+   case 98:stamp(c,8,.55-q,-.2+.36*q,z*1.32,z*.84,-.38,f);break
+   case 99:stamp(c,9,q*.31-.15,.43*q-.22,z,z*.94,-.22,f);break
+   case 100:stamp(c,2,q*.4-.2,-.23*q,z*1.4,z,0,f);break
+  }
+ }
  function contact(c,n,t,lite){
   c.save();c.scale(.75,.75)
   const col=color(n)
   if(n===91||n===99||n===97)fracture(c,t,col,lite,n)
-  if(n===99)stamp(c,9,0,0,1.37,1.02,-.22,1-t)
+  crest(c,n,t,lite)
   if(n===94||n===95)shard(c,-.78,0,1.58,0,.084*(1-t),'#fff4a3')
   if(n===98)imperial.detonate(c,t,lite)
   if(n===92)nova(c,0,0,1.34,.48+t*.52)
@@ -212,6 +228,13 @@ globalThis.regalia=(()=>{
  function entrance(c,n,x,y,size,ms,lite){
   c.save();c.translate(x,y);c.scale(size,size)
   const t=ms/1000
+  if(n>=91&&n<=100){
+   if(t>.14&&t<1.08)crest(c,n,(t-.14)/.94,lite)
+   if(t>1.86&&t<2.65){
+    c.save();c.translate(0,.3);c.scale(1.15,.66)
+    crest(c,n,(t-1.86)/.79,lite);c.restore()
+   }
+  }
   if(n===92){
    nova(c,0,-.05,1.52,(t-.18)/1.92)
    nova(c,0,.11,1.25,(t-1.6)/.91)

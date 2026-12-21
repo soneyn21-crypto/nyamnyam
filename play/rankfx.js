@@ -20,10 +20,10 @@
   royal:cue('royal',2500,'#ffce3d',10,140,'holy-grand','victory-fanfare')
  };
  const logos={
-  '1,1,1,1,1':'HIGH CARD',fourStep:'FOUR STEP','2,1,1,1':'ONE PAIR','2,2,1':'TWO PAIR',
-  straight:'STRAIGHT',pairStraight:'PAIR STRAIGHT','3,1,1':'THREE OF A KIND',
-  flush:'FLUSH',pairFlush:'PAIR FLUSH','3,2':'FULL HOUSE',fullFlush:'FULL HOUSE FLUSH',
-  '4,1':'FOUR OF A KIND',straightFlush:'STRAIGHT FLUSH','5':'FIVE OF A KIND',royal:'ROYAL COURSE'
+  '1,1,1,1,1':'단품',fourStep:'미니 코스','2,1,1,1':'페어링','2,2,1':'더블 페어링',
+  straight:'코스',pairStraight:'페어링 코스','3,1,1':'삼합',
+  flush:'일미',pairFlush:'페어링 일미','3,2':'정찬',fullFlush:'정찬 일미',
+  '4,1':'사대진미',straightFlush:'풀코스','5':'한상차림',royal:'수라상'
  };
  const style=document.createElement('style');
  style.textContent=`

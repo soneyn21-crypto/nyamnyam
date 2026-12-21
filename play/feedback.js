@@ -449,11 +449,11 @@ function keepRankVisibleLifetime(stamp,duration){
 // Distinct, non-blocking celebration of the actual completed hand.
 const rankCelebrations={
  '2,1,1,1':['좋은 시작!','#a8e3a2','◆',2], '2,2,1':['완벽한 두 쌍!','#76e4d2','◆ ◆',3],
- '3,1,1':['멋진 트리플!','#8acbff','✦ ✦ ✦',4], '3,2':['완벽한 풀하우스!','#ffd180','✦ ◆ ✦',6],
- '4,1':['압도적인 포카드!','#ffb566','✧ ✧ ✧ ✧',7], '5':['경이로운 파이브 카드!','#ffe49b','✦ ★ ✦',10],
+ '3,1,1':['멋진 삼합!','#8acbff','✦ ✦ ✦',4], '3,2':['완벽한 정찬!','#ffd180','✦ ◆ ✦',6],
+ '4,1':['압도적인 사대진미!','#ffb566','✧ ✧ ✧ ✧',7], '5':['경이로운 한상차림!','#ffe49b','✦ ★ ✦',10],
  fourStep:['멋진 연결!','#b9d7ff','➜',3], straight:['완벽한 순서!','#73e6ff','➜ ➜ ➜',5],
  flush:['빛나는 조화!','#c1a5ff','◇ ◇ ◇',5], pairStraight:['절묘한 연결!','#85e7cc','◆ ➜',5],
- pairFlush:['환상적인 조화!','#d3a7ff','◆ ◇',6], fullFlush:['환상적인 풀하우스!','#ffbd85','✦ ◇ ✦',8],
+ pairFlush:['환상적인 조화!','#d3a7ff','◆ ◇',6], fullFlush:['환상적인 정찬!','#ffbd85','✦ ◇ ✦',8],
  straightFlush:['눈부신 완벽함!','#e5baff','✧ ★ ✧',10], royal:['왕실의 걸작!','#ffe49b','♛',10]
 };
 let rankCelebrationNode=null,rankCelebrationTimer=null;

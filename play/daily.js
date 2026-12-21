@@ -19,7 +19,7 @@
  const MISSIONS=[
   {id:'play',name:'전투 1판 하기',need:1,t:10},
   {id:'win',name:'전투 1판 승리하기',need:1,t:20},
-  {id:'hand',name:'풀하우스 이상 3번 만들기',need:3,t:15},
+  {id:'hand',name:'정찬 이상 3번 만들기',need:3,t:15},
   {id:'guardian',name:'★5 이상 요리몬 1마리 만들기',need:1,m:10},
   {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:10},
   {id:'feast',name:'간식 원정 1판 하기',need:1,m:10}
@@ -27,7 +27,7 @@
  const ALL_CLEAR={t:50,m:20,label:'모든 미션 완료 보너스'};
  const WEEKLY=[
   {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:80},
-  {id:'w_hand',name:'이번 주 풀하우스 이상 20번',need:20,t:60},
+  {id:'w_hand',name:'이번 주 정찬 이상 20번',need:20,t:60},
   {id:'w_guardian',name:'이번 주 ★6 이상 요리몬 3마리',need:3,m:40},
   {id:'w_daily',name:'일일 미션 보너스 5일 받기',need:5,t:100,m:40}
  ];
@@ -237,7 +237,7 @@
    const locked=node('button','passUnlock',s.premium?'유료 개방 완료':'판매 준비 중');
    locked.disabled=true;
    locked.onclick=async()=>{
-    if(busy||!await window.batchConfirm(monthly?'월간 패스':'시즌 패스','실제 결제 없이 이번 달 유료 보상을 열어요',['이미 달성한 보상도 받을 수 있어요'],'','개방'))return;
+    if(busy||!await window.batchConfirm(monthly?'월간 패스':'시즌 패스','이번 달 보상을 무료로 열어요',['이미 달성한 보상도 받을 수 있어요'],'','개방'))return;
     if(await collectionLab.passEvent(track,'unlock'))draw();
    };
    const level=Math.floor(s.xp/100);
@@ -632,10 +632,7 @@
  const tick=()=>{
   mount();hookDraw();
   const lobby=document.body.dataset.lobby==='1';
-  if(lobby&&!autoShown&&!navigator.webdriver&&attReady()&&!document.querySelector('dialog[open]')&&!(typeof tutorialActive!=='undefined'&&tutorialActive)){
-   let tutDone=true;try{tutDone=localStorage.getItem('nyamnyam.play.tutorial.v1')==='done'}catch{}
-   if(tutDone){autoShown=true;setTimeout(()=>{if(!document.querySelector('dialog[open]'))openAttendance()},500)}
-  }
+  // Rewards are signalled by the existing lobby badge. No timed overlay during a tap.
   if(lobby)paintDots();
  };
  setInterval(tick,1000);tick();

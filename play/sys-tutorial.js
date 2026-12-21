@@ -106,7 +106,7 @@
   if(new URLSearchParams(location.search).has('noSysTut'))return;
   S.metric('firstRun');
   S.select(1,1,0);
-  window.nyamSysBattle?.start(S.stageInfo(1,1,0));
+  // Let guests see the title and choose the large lobby button.
  }
  const ready=()=>!$('boot');
  if(ready())setTimeout(firstRun,300);else{const mo=new MutationObserver(()=>{if(ready()){mo.disconnect();setTimeout(firstRun,300)}});mo.observe(document.body,{childList:true})}

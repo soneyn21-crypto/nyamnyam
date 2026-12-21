@@ -6,14 +6,14 @@
  const KEY='nyamnyam.play.helper.v1',WINS='nyamnyam.play.helper.wins.v1';
  const on=()=>{try{if(navigator.webdriver&&!window.stdHelperInTest)return false;const v=localStorage.getItem(KEY);if(v==='off')return false;if(v==='on')return true;return (+localStorage.getItem(WINS)||0)<3}catch{return false}};
  const box=document.createElement('div');box.className='stdHelper';box.hidden=true;box.setAttribute('role','status');
- box.innerHTML='<i class="shFace" aria-hidden="true"></i><div><small>몽젤 도우미</small><p></p><em>화면 아무 곳이나 누르면 계속해요</em></div>';
+ box.innerHTML='<i class="shFace" aria-hidden="true"></i><div><small>몽젤 도우미</small><p></p><em>누르면 닫혀요</em></div>';
  // 12/13 대표: 팁이 뜨면 전투를 멈추고, 화면 아무 곳이나 누르면 닫히며 이어진다(X를 찾아 누를 필요 없음)
  let held=false;
  const hide=()=>{if(box.hidden)return;box.hidden=true;clearTimeout(timer);if(held){held=false;try{paused=false;prev=performance.now();globalThis.syncBattleSleep?.()}catch{}}};
- addEventListener('pointerdown',e=>{if(box.hidden)return;if(performance.now()-lastAt<350)return;if(e.target.closest&&e.target.closest('dialog[open],#overlay')){hide();return}e.stopPropagation();e.preventDefault();const stop=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>removeEventListener('click',stop,true),400);hide()},true);
+ addEventListener('pointerdown',e=>{if(box.hidden)return;if(e.target.closest?.('button,[role=button],input,select,dialog[open],#overlay,.cell')){hide();return}hide()},true);
  let seen=new Set(),owner=null,timer=0,lastAt=0;
  function say(id,html,source=owner){
-  if(source!==player||tutorialActive||ended||!$('homeScreen').hidden||window.stdPreparing?.(player)||!on())return;
+  if(source!==player||player?.intro46||tutorialActive||ended||!$('homeScreen').hidden||window.stdPreparing?.(player)||!on())return;
   if(id==='hello'&&window.stdTurn?.on()&&stdTurn.phase!=='prep')return;
   if(seen.has(id))return;
   if(window.stdTurn?.locked(player,3)&&['pair','twopair'].includes(id))return;
@@ -22,8 +22,8 @@
   seen.add(id);lastAt=now;
   const host=document.getElementById('field')?.parentElement;if(!host)return;if(box.parentNode!==host)host.append(box);
   box.querySelector('p').innerHTML=html;box.hidden=false;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
-  try{if(!paused){paused=true;held=true}}catch{}
-  clearTimeout(timer);timer=setTimeout(hide,9000);
+  box.style.pointerEvents='none'
+  clearTimeout(timer);timer=setTimeout(hide,3300);
  }
  const counts=h=>{const c={};for(const m of h||[])c[m]=(c[m]||0)+1;return Object.values(c).sort((a,b)=>b-a)};
  function tick(){
@@ -40,9 +40,9 @@
   if(!fight&&s.merges>0&&autoMergeEnabled&&!seen.has('merge'))say('merge','<b>자동 합성!</b> 남길 요리몬은 잠가요.');
   if(!fight&&s.hand){
    const c=counts(s.hand);let rn='';try{rn=String(rank(s.hand)[0]||'').split(' · ')[0]}catch{}
-   if(/스트레이트|플러시|풀하우스|포카드|파이브|로열/.test(rn))say('goodhand','<b>'+rn+'</b>! 지금 소환하기 좋아요.');
+   if(/코스|일미|정찬|사대진미|한상차림|수라상/.test(rn))say('goodhand','<b>'+rn+'</b>! 지금 소환하기 좋아요.');
    else if(c[0]>=3)say('triple','같은 재료 <b>'+c[0]+'장</b>으로 공격력이 올라요.');
-   else if(c[0]===2&&c[1]===2)say('twopair','두 쌍을 맞추면 <b>투페어</b>예요.');
+   else if(c[0]===2&&c[1]===2)say('twopair','두 쌍을 맞추면 <b>더블 페어링</b>예요.');
    else if(c[0]===2)say('pair','같은 재료를 고정하고 다시 돌려요.');
    else if(!$('exchange').disabled)say('nopair','<b>재료 교환</b>으로 짝을 맞춰요.');
   }

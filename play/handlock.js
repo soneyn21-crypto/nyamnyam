@@ -25,7 +25,7 @@
   return duplicateRankKey(hand);
  };
  const st=document.createElement('style');st.textContent=`
-.hlNote{position:absolute;left:50%;top:6px;translate:-50% 0;z-index:8;padding:4px 12px;border-radius:999px;background:rgba(24,30,26,.92);border:1.5px solid #ffd54a;color:#fff6dc;font:13px Kitchen,sans-serif;white-space:nowrap;pointer-events:none}
+.hlNote{position:absolute;left:50%;bottom:4px;translate:-50% 0;pointer-events:none;z-index:8;padding:4px 12px;border-radius:999px;background:rgba(24,30,26,.92);border:1.5px solid #ffd54a;color:#fff6dc;font:13px Kitchen,sans-serif;white-space:nowrap;pointer-events:none}
 .hlNote b{color:#ffe27a;font-weight:400}
 .ranktable tr.hlLocked td{opacity:.55}
 .ranktable .hlLock{display:block;font:11px Kitchen,sans-serif;color:#a3541d;opacity:1}
@@ -35,7 +35,7 @@
  function ui(){
   let s=null;try{s=player}catch{}
   const k=active()&&s&&s.status==='live'&&s.hand?trueKey(s.hand):null;
-  const host=document.querySelector('.kitchen');
+  const host=document.getElementById('field');
   if(!k||open(k)||!host){if(note&&!note.hidden)note.hidden=true;return}
   if(!note||note.parentNode!==host){note=document.createElement('div');note.className='hlNote';host.style.position||(host.style.position='relative');host.append(note)}
   // Turn polling must not recreate the same lock label every 300 ms.

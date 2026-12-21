@@ -74,9 +74,9 @@
  // ── 보스 주문서
  const ORDERS=[
   ['페어 요리몬으로',u=>['2,1,1,1','2,2,1','pairFlush','pairStraight'].includes(keyOf(u))],
-  ['트리플 이상으로',u=>['3,1,1','3,2','4,1','5','fullFlush'].includes(keyOf(u))],
-  ['스트레이트 계열로',u=>['straight','fourStep','pairStraight','straightFlush'].includes(keyOf(u))],
-  ['플러시 계열로',u=>['flush','pairFlush','fullFlush','straightFlush','royal'].includes(keyOf(u))],
+  ['삼합 이상으로',u=>['3,1,1','3,2','4,1','5','fullFlush'].includes(keyOf(u))],
+  ['코스 계열로',u=>['straight','fourStep','pairStraight','straightFlush'].includes(keyOf(u))],
+  ['일미 계열로',u=>['flush','pairFlush','fullFlush','straightFlush','royal'].includes(keyOf(u))],
   ...[[0,'쌀'],[1,'달걀'],[9,'생선'],[8,'치즈'],[12,'고추장'],[3,'당근']].map(([i,n])=>[n+' 요리몬으로',u=>{try{return dish(u.id).need?.includes(i)}catch{return false}}])
  ];
  const orderFor=(stage,level)=>ORDERS[((stage||1)*7+(level||1)*3)%ORDERS.length];

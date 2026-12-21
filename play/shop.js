@@ -70,7 +70,7 @@
     detail:'다이아 '+(n+bonus).toLocaleString('ko-KR')+'개'+(bonus?' ('+n+'+'+bonus+')':'')+' · ₩'+won.toLocaleString('ko-KR')}));
   // 실결제(원화) 상품은 결제가 연결되기 전까지 '판매 안 함'으로 막는다(출시 요건 R03). 연결되면 window.NYAM_BILLING_READY=true.
   const billingReady=()=>!window.NYAM_RELEASE&&window.NYAM_BILLING_READY===true;
-  const chargeBuy=item=>{if(!billingReady())return;credits.cash+=item.dia;renderShop();status('다이아 '+item.dia.toLocaleString('ko-KR')+'개 충전 완료! (베타 무료 지급 · 결제 없음)')};
+  const chargeBuy=item=>{if(!billingReady())return;credits.cash+=item.dia;renderShop();status('다이아 '+item.dia.toLocaleString('ko-KR')+'개 충전 완료!')};
   // ── 2026-12-13 대표 지시: 실제 판매 상품 — 맵 스킨 10종 · 데미지 스킨 6종 · 신화 세트(원화 제작 중)
   const RT=window.restTheme;
   const MAP_PRICE={champagne:600,paris:700,gastro:700,tuscany:600,ivory:800,monte:1200,market:600,stall:800,dessert:700,street:900};

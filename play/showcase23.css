@@ -77,7 +77,7 @@ button:nth-child(3) .flag23{background-image:url(art/ui3/btn_summon.webp);color:
 @media(orientation:landscape){
  #dialog:has(.route23){padding:2.9dvh 2.4vw!important}
  #dialog:has(.route23) h2{height:13dvh!important;min-height:0!important;max-height:74px!important;background-size:contain!important}
- .route23{font-size:min(.99vw,1.42dvh,8px)!important;grid-template-rows:5.1em 11em 3.3em 3em 8.6em 5.5em}
+ .route23{font-size:clamp(11px,2.5dvh,16px)!important;grid-template-rows:5.1em 11em 3.3em 3em 8.6em 5.5em}
  .route23 .swap23{font-size:2.24em}
  .route23 .mat23 .piece{width:2.18em!important;height:2.18em!important}
  .route23 .dish23,.route23 .flag23,.route23 .buy23{font-size:2.55em}

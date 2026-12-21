@@ -442,7 +442,7 @@
  }
 
  // ── 기능 해금(기획안 "기능 해금 기준") ────────────────────
- const UNLOCK={shop:[1,3],form:[1,3],hero:[1,5],gacha:[1,10],codex:[1,10],missions:[1,10],pass:[1,10],attend:[1,10],event:[1,10],hardPreview:[2,1],rank:[2,1],abyss:[3,1],weeklyBoss:[10,10]};
+ const UNLOCK={shop:[1,3],form:[1,3],hero:[1,3],gacha:[1,10],codex:[1,10],missions:[1,10],pass:[1,10],attend:[1,10],event:[1,10],hardPreview:[2,1],rank:[2,1],abyss:[3,1],weeklyBoss:[10,10]};
  const FEAT_KO={shop:'상점',form:'출전 편성',hero:'영웅',gacha:'뽑기',codex:'도감',missions:'미션',pass:'시즌 패스',attend:'출석',event:'이벤트',hardPreview:'하드 예고',rank:'랭킹',abyss:'끝없는 심연',weeklyBoss:'주간 보스'};
  function unlocked(f){if(S.legacy&&f!=='weeklyBoss'&&f!=='abyss'&&f!=='rank'&&f!=='hardPreview')return true;const u=UNLOCK[f];return !u||cleared(u[0],u[1],0)}
  function lockText(f){const u=UNLOCK[f];return u?u[0]+'-'+u[1]+' 클리어 시 열림':''}

@@ -204,10 +204,10 @@
   // ── 족보 임팩트 연출 (12/11 대표 지시: 높은 패가 나오면 확실히 체감) — 전투 판정과 무관한 화면 연출만
   const handLevel = rn => {
     const n = String(rn || '');
-    if (/파이브 카드/.test(n)) return 6;
-    if (/스트레이트 플러시|포카드|로열/.test(n)) return 5;
-    if (/풀하우스/.test(n)) return 4;
-    if (/트리플|쓰리카드|플러시|페어 스트레이트/.test(n)) return 3;
+    if (/한상차림/.test(n)) return 6;
+    if (/풀코스|사대진미|수라상/.test(n)) return 5;
+    if (/정찬/.test(n)) return 4;
+    if (/삼합|삼합|일미|페어링 코스/.test(n)) return 3;
     return 0;
   };
   const LV = { 3: ['', 'lv3'], 4: ['대박 패!', 'lv4'], 5: ['특급 족보!', 'lv5'], 6: ['전설의 한 상!', 'lv6'] };
@@ -314,7 +314,7 @@
     let art = ''; try { const large = u && window.art53?.preview(u.id,u.grade,true); const own = u && window.stdAssets?.cutin?.[u.id]; if (large) art=large; else if (own) art = '<img src="' + own + '" alt="">'; else art = typeof resultArt === 'function' && r && u ? resultArt(r, u.grade) : ''; } catch {}
     let who = ''; try { who = typeof foodMonsterName === 'function' && u ? foodMonsterName(u.id, u.grade) : (r?.name || ''); } catch {}
     const hand = opt.title || String(res.rn || '').split(' · ')[0];
-    const rank = lv >= 6 ? 3 : /로열/.test(hand) ? 2 : /스트레이트 플러시/.test(hand) ? 1 : 0;
+    const rank = lv >= 6 ? 3 : /수라상/.test(hand) ? 2 : /풀코스/.test(hand) ? 1 : 0;
     const el = document.createElement('div');
     el.className = 'stdCine' + (lv >= 6 ? ' lv6' : '') + (comeback ? ' comeback' : '') + (opt.cls ? ' ' + opt.cls : '');
     el.setAttribute('role', 'status');

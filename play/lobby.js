@@ -54,8 +54,6 @@
     link.append(emblem,make('span','passRibbon',{textContent:title}));
     link.onclick=()=>window.openPass(monthly);awards.append(link);
   }
-  const league=make('button','passLink');league.type='button';league.textContent=location.hostname.endsWith('.github.io')?'온라인 대전':'유저 리그';league.onclick=()=>import('./league/ui.js?v=one41').then(m=>m.openLeague(nick()));league.id='leagueOpen';
-
   const main = make('div', 'lobMain');
   const nav = make('nav', 'lobNav', { ariaLabel: '로비 메뉴' });
   nav.setAttribute('aria-label', '로비 메뉴');
@@ -63,9 +61,7 @@
   const move = (id, to) => { const n = $(id); if (n) to.append(n); return n; };
   // 하단 탭: 자주 쓰는 순서
   for (const id of ['shopOpen', 'collectionOpen', 'heroOpen', 'homeBook', 'homeRanks']) move(id, nav);
-  const leagueName=make('strong','',{textContent:league.textContent});
-  league.replaceChildren(leagueName);
-  nav.append(league);
+
   const portraitShop = $('portraitStore');
   if (portraitShop) { portraitShop.innerHTML = nav.querySelector('#shopOpen').innerHTML; portraitShop.setAttribute('aria-label', '상점'); nav.prepend(portraitShop); }
   // 왼쪽 빠른 메뉴
