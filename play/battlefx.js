@@ -522,7 +522,6 @@
    if(player.board[i]!==u||(f.shown&&age>lead+(shot?0:92))){streaks.delete(i);continue}
    const end=globalThis.enemyPaintPoint?.(target);
    const dx=(end?.[0]??f.bx)-sx,dy=(end?.[1]??f.by)-sy;
-   const angle=Math.atan2(dy,dx),g=age/(lead*.66);
    if(f.mark){
     const {tile,arc,spin}=f.mark
     const p=Math.min(1,age/lead),bend=arc*Math.min(106,Math.hypot(dx,dy)),swing=4*p*(1-p)*bend
@@ -535,6 +534,7 @@
     if(p>=1)streaks.delete(i)
     continue
    }
+   const angle=Math.atan2(dy,dx),g=age/(lead*.66);
    if(g<1)blit(flare,sx,sy,angle,Math.max(24,f.h*1.18)*(1.3-g),Math.sin(g*Math.PI));
    const t=Math.max(0,Math.min(1,(age-lead+ms)/ms));
    if(!t)continue;
@@ -785,7 +785,15 @@
    }
    pen.globalAlpha=alpha;
    pen.rotate((e.uid%13)*.38);
-   for(let i=0;i<count;i++){
+   // Opposing rays share a transform. Keep additive highlights on both tips.
+   if(count===2&&p>0){
+    const a=-r*1.14*p,b=r*.77*p,len=r*(1-t)*.57,h=2.1*(1-t);
+    pen.fillStyle=color;pen.beginPath();
+    pen.moveTo(a,h);pen.lineTo(a-len,0);pen.lineTo(a,-h);pen.lineTo(a*.55,0);pen.closePath();
+    pen.moveTo(b,-h);pen.lineTo(b+len,0);pen.lineTo(b,h);pen.lineTo(b*.55,0);pen.fill();
+    pen.fillStyle='#fff';pen.fillRect(a*.75,-.6,(a-len)*.85-a*.75,1.2);
+    pen.fillRect(b*.75,-.6,(b+len)*.85-b*.75,1.2);
+   }else for(let i=0;i<count;i++){
     pen.rotate(2*Math.PI/count);
     const a=r*(i%2?.77:1.14)*p,b=a+r*(1-t)*.57;
     pen.fillStyle=color;pen.beginPath();pen.moveTo(a,-2.1*(1-t));pen.lineTo(b,0);
@@ -1448,6 +1456,16 @@
  function cell(sheet,t,x,y,size,opacity,angle=0){
   const {image,cols,frames,sw,sh,blend}=sheet;
   const k=Math.min(frames-1,Math.floor(clamp(t)*frames)),scale=size/Math.max(sw,sh);
+  // Axis-aligned cells need no transform stack or extra drawing surface.
+  if(angle===0&&!(sheet.contrast&&opacity>.6)){
+   const alpha=ctx.globalAlpha,op=ctx.globalCompositeOperation,dw=sw*scale,dh=sh*scale;
+   ctx.globalAlpha=clamp(opacity);
+   if(blend==='screen')ctx.globalCompositeOperation='screen';
+   ctx.drawImage(image,k%cols*sw,Math.floor(k/cols)*sh,sw,sh,x-dw/2,y-dh/2,dw,dh);
+   if(blend==='screen')ctx.globalCompositeOperation=op;
+   ctx.globalAlpha=alpha;
+   return;
+  }
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=clamp(opacity);
   if(sheet.contrast&&opacity>.6){ctx.shadowColor='#123524';ctx.shadowOffsetY=1;ctx.shadowBlur=2}
   else if(blend==='screen')ctx.globalCompositeOperation='screen';

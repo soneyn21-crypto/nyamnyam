@@ -503,6 +503,7 @@ function paintCrowd(fraction,now){
  }
  drawLane(fraction,now,null);
 }
+const visibleBars=[];
 function drawLane(fraction,now,gpu){
  const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
  const target=gpu?crowdLayer:c.canvas;
@@ -520,7 +521,7 @@ function drawLane(fraction,now,gpu){
  const prepared=laneReady52?.side===adult?laneReady52.rows:null;
  const reactions=globalThis.stdBattleFx?.reactions;
  const separate=crowdSize<24&&speed===3&&globalThis.stdPower?.low;
- let bars=false;
+ let bars=0;
  for(let i=0;i<crowdSize;i++){
   const n=crowdPool[i];
   n.fraction=Math.max(n.fraction,fraction);
@@ -546,7 +547,7 @@ function drawLane(fraction,now,gpu){
   const side=n.child?child:adult;
   // Keep damaged enemies and the leading stretch animated. Distant
   // escorts reuse a single frame and never allocate flashes or gait strips.
-  if(n.until>player.time)bars=true;
+  if(n.until>player.time&&n.enemy.elite!=='mist')visibleBars[bars++]=n;
   const simple=compact&&d%1<.8&&!n.flash&&n.until<=player.time;
   const packed=!n.child&&prepared?.get(n.walkName);
   // If the player resized mid-wave, retain the walking animation until
@@ -598,21 +599,22 @@ function drawLane(fraction,now,gpu){
   n.point[0]=px;n.point[1]=py-lift;n.point[2]=side;
   n.left=px-8;n.top=py-(side>>1)-lift;
  }
- if(bars)for(const back of [true,false]){
+ for(let pass=0;bars&&pass<2;pass++){
+  const back=pass===0;
   c.fillStyle=back?'#421729':'#ff9069';
-  for(let i=0;i<crowdSize;i++){
-   const n=crowdPool[i];
-   if(n.until>player.time&&n.enemy.elite!=='mist'){
+  for(let i=0;i<bars;i++){
+   const n=visibleBars[i];
     if(back&&n.enemy.shieldFloor>0){
      if(gpu)gpu.bar(n.left-1,n.top-1,18,4,0xbbe6ff);
      else{c.fillStyle='#bbe6ff';c.fillRect(Math.round(n.left)-1,Math.round(n.top)-1,18,4);c.fillStyle='#421729'}
     }
-    const width=back?16:Math.ceil(16*n.hp);
-    if(gpu)gpu.bar(n.left,n.top,width,2,back?0x421729:0xff9069);
-    else c.fillRect(Math.round(n.left),Math.round(n.top),width,2);
-   }
+   const width=back?16:Math.ceil(16*n.hp);
+   if(gpu)gpu.bar(n.left,n.top,width,2,back?0x421729:0xff9069);
+   // At 1:1 only, an opaque, pixel-aligned fill covers the entire track.
+   else if(!back||px!==w||py!==h||!(n.hp>15/16))c.fillRect(Math.round(n.left),Math.round(n.top),width,2);
   }
  }
+ visibleBars.length=0;
  // Paint the cached marks after all bars. Keep the rim centered on the
  // sprite even when the upper road leaves no room above the head.
  for(const n of markedCrowd){
@@ -725,8 +727,12 @@ function paintCrowdNumbers(c,w,h,gpu,now=performance.now()){
   const age=Math.max(0,295-n.until+now);
   const scale=n.strong||n.badge?1+(n.strong?.32:.15)*Math.sin(Math.PI*Math.min(1,age/121))-.17*Math.max(0,(age-225)/70):1+.17*Math.sin(Math.PI*Math.min(1,age/145));
   if(gpu){gpu.number(n,x+48,y+12,scale);continue}
-  c.save();c.translate(x+48,y+12);if(n.crit)c.rotate(-.12);c.scale(scale,scale);
   const height=n.count===1?32:72;
+  if(!n.crit){
+   c.drawImage(n.tile,0,0,192,height*2,x+48-48*scale,y+12-12*scale,96*scale,height*scale);
+   continue;
+  }
+  c.save();c.translate(x+48,y+12);c.rotate(-.12);c.scale(scale,scale);
   c.drawImage(n.tile,0,0,192,height*2,-48,-12,96,height);c.restore();
  }
 }
