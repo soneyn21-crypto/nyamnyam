@@ -325,13 +325,20 @@ const markedCrowd=[];const crowdWalk=new Map();
 let warmOwner, warmScale, warmEpoch=0;
 // A rotation or device resize invalidates the pixel size, not the game's
 // coordinate system. The regular image path remains available while loading.
-let laneReady52=null,laneWorker52=null,laneSide52=0;
+let laneReady52=null,laneWorker52=null,laneSide52=0,laneOwner55=null;
 function primeLane52(side){
- if(!(side>0&&side<=72)||side===laneSide52||!canSnapshot||!globalThis.Worker)return;
- laneSide52=side;
+ if(!(side>0&&side<=72)||(side===laneSide52&&laneOwner55===player)||!canSnapshot||!globalThis.Worker)return;
+ laneSide52=side;laneOwner55=player;
+ // Only rasterize the current region. Elite and fallback sprites continue
+ // through crowdTile. The variant index is uid modulo three.
+ const needed=new Set();
+ for(const type of ['normal','fast','armor','split'])for(let uid=0;uid<3;uid++){
+  const name=globalThis.mobWalkName?.(globalThis.mobVariant?.({type,uid}));
+  if(name)needed.add(name);
+ }
  laneWorker52?.terminate();laneWorker52=null;
  try{
-  const worker=laneWorker52=new Worker('lane-worker52.js?v=pace52');
+  const worker=laneWorker52=new Worker('lane-worker52.js?v=lane55');
   worker.onmessage=e=>{
    if(laneWorker52!==worker)return;
    laneWorker52=null;
@@ -340,7 +347,7 @@ function primeLane52(side){
    laneReady52={side,rows};
   };
   worker.onerror=()=>{if(laneWorker52===worker)laneWorker52=null;worker.terminate()};
-  worker.postMessage({side});
+  worker.postMessage({side,needed:[...needed]});
  }catch{}
 }
 function prepareWalkers(scale){
@@ -447,14 +454,15 @@ function batchEnemies(list){
   }
   slot.point.poolIndex=crowdSize-1;
   if(slot.emblem)markedCrowd.push(slot);
-  if(e.hp/e.max<slot.hp){
+  const ratio=e.hp/e.max;
+  if(ratio<slot.hp){
    slot.until=player.time+1;
    slot.flash=impactPrefs.flash&&!stillEnemies?.matches;
   }
   if(slot.time!==player.time){
    slot.from=enemyPrevious.get(e)??slot.to;slot.to=e.d;slot.time=player.time;slot.fraction=0;
   }
-  slot.point.barUntil=slot.until;slot.hp=slot.point.lastHP=e.hp/e.max;
+  slot.point.barUntil=slot.until;slot.hp=slot.point.lastHP=ratio;
   // Movement and hit state change every tick. Sprite identity changes only
   // on slot reassignment, transformation, or an art invalidation.
   if(reuse)continue;
@@ -511,7 +519,8 @@ function drawLane(fraction,now,gpu){
  if(globalThis.stdPower?.low)primeLane52(adult);
  const prepared=laneReady52?.side===adult?laneReady52.rows:null;
  const reactions=globalThis.stdBattleFx?.reactions;
-
+ const separate=crowdSize<24&&speed===3&&globalThis.stdPower?.low;
+ let bars=false;
  for(let i=0;i<crowdSize;i++){
   const n=crowdPool[i];
   n.fraction=Math.max(n.fraction,fraction);
@@ -523,7 +532,7 @@ function drawLane(fraction,now,gpu){
   const offset=entry*n.lane*scale*crowdBend(q);
   // 세로 전장의 좁은 길에서도 그림 크기와 차선 간격에 같은 기준을 쓴다.
   let px=x*w/100+(dir%2?offset:0),py=y*h/100+(dir%2?0:offset);
-  if(crowdSize<24&&speed===3&&globalThis.stdPower?.low){
+  if(separate){
    const gap=scale*.075,vertical=dir%2,base=vertical?py:px;
    for(let j=0;j<i;j++){
     const other=crowdPool[j].point;
@@ -537,6 +546,7 @@ function drawLane(fraction,now,gpu){
   const side=n.child?child:adult;
   // Keep damaged enemies and the leading stretch animated. Distant
   // escorts reuse a single frame and never allocate flashes or gait strips.
+  if(n.until>player.time)bars=true;
   const simple=compact&&d%1<.8&&!n.flash&&n.until<=player.time;
   const packed=!n.child&&prepared?.get(n.walkName);
   // If the player resized mid-wave, retain the walking animation until
@@ -588,7 +598,7 @@ function drawLane(fraction,now,gpu){
   n.point[0]=px;n.point[1]=py-lift;n.point[2]=side;
   n.left=px-8;n.top=py-(side>>1)-lift;
  }
- for(const back of [true,false]){
+ if(bars)for(const back of [true,false]){
   c.fillStyle=back?'#421729':'#ff9069';
   for(let i=0;i<crowdSize;i++){
    const n=crowdPool[i];
@@ -658,12 +668,18 @@ function crowdDamage(hits,group=false){
    ctx.font='bold 14px sans-serif';ctx.textAlign='center';
    ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#421729';
   }
-  n.revision=(n.revision||0)+1;
   n.until=now+295;n.crit=q.critical;n.x=q.x;n.y=q.y;n.point=enemyPoints.get(q.enemy);
   const rows=q.lines?.length?q.lines:[q];
   n.strong=!!strong;
   n.badge=!!badge?.naturalWidth&&leading++<2;
   n.count=n.badge?3:Math.min(3,rows.length);
+  // Same damage, same outline and font. Reuse only the ink, never the
+  // contact anchor, motion, critical status or the timer.
+  const single=n.count===1&&!n.badge&&rows[0]===q;
+  const tint=q.critical?1:strong?2:q.jokerBonus?3:4;
+  if(single&&n.inkLoss===q.loss&&n.inkTint===tint&&n.inkStrong===n.strong)continue;
+  n.inkLoss=single?q.loss:null;n.inkTint=tint;n.inkStrong=n.strong;
+  n.revision=(n.revision||0)+1;
   n.ctx.clearRect(0,0,96,72);
   if(n.badge){
    const ctx=n.ctx,text=(q.critical?'★':'')+fmtDmg(q.loss);
@@ -710,7 +726,8 @@ function paintCrowdNumbers(c,w,h,gpu,now=performance.now()){
   const scale=n.strong||n.badge?1+(n.strong?.32:.15)*Math.sin(Math.PI*Math.min(1,age/121))-.17*Math.max(0,(age-225)/70):1+.17*Math.sin(Math.PI*Math.min(1,age/145));
   if(gpu){gpu.number(n,x+48,y+12,scale);continue}
   c.save();c.translate(x+48,y+12);if(n.crit)c.rotate(-.12);c.scale(scale,scale);
-  c.drawImage(n.tile,-48,-12,96,72);c.restore();
+  const height=n.count===1?32:72;
+  c.drawImage(n.tile,0,0,192,height*2,-48,-12,96,height);c.restore();
  }
 }
 

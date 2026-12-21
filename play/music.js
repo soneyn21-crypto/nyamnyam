@@ -13,11 +13,19 @@
  let front=0,current='',unlocked=false,duckUntil=0,duckLevel=1;
  const allowed=()=>{try{return typeof audioAllowed==='function'?audioAllowed():!document.hidden}catch{return true}};
  const $=id=>document.getElementById(id);
+ // In battle, score panels only change on open/close or DOM insertion.
+ // A live collection avoids a full document scan on every 100ms beat.
+ const dialogs=document.getElementsByTagName('dialog');
+ function hasPanel(){
+  if(!globalThis.stdPower?.low||!$('homeScreen')?.hidden)return document.querySelector('[open]');
+  for(let i=0;i<dialogs.length;i++)if(dialogs[i].open)return true;
+  return false
+ }
  function want(){
   try{
    // The open attribute changes on the same task as showModal/close.
    // Only inspect score selectors when a panel can own the music.
-   if(document.querySelector('[open]')){
+   if(hasPanel()){
    const scene=document.querySelector('.filmScreen[open]')||document.querySelector('#supperBook[open]');
    if(scene?.dataset.score)return scene.dataset.score==='boss'?'boss':'story-'+scene.dataset.score;
    const league=document.querySelector('dialog[data-arena][open]');

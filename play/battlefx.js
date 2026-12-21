@@ -824,6 +824,10 @@
   const dense=player.enemies.length>=80;
   let power=0,white=false,focus,chosen;
   const waves=new Set();
+  // Area hits share a caster in a single synchronous batch. Cache the
+  // lookup, never a target, damage value, direction, or reaction.
+  let lastDish,lastGrade,lastArt,lastNumber,lastCrown,lastIndex,centre;
+  const wardrobe=window.nyamWardrobe?.active;
   for(const q of hits){
    const visual=q.rangeKind&&rangeHits.get(q.enemy);
    rangeHits.delete(q.enemy);
@@ -832,8 +836,13 @@
    const skill=q.rangeKind||q.recipeCue||q.chefCue||q.authoredSkill||['area','chain','splash','pierce','burn','zone'].includes(q.cadence);
    const major=q.rangeKind==='world',heavy=!!(skill||q.critical||q.cadence==='heavy');
    const e=q.enemy,[x,y,h]=globalThis.enemyPaintPoint?.(e)||point(e);
-   const no=rank>=1?Number(globalThis.art53?.resolve(source.dishId)?.slice(1)):0;
-   const crown=no&&globalThis.sovereign?.has(no),slam=crown&&q.rangeKind;
+   if(source.dishId!==lastDish||rank!==lastGrade||lastNumber===undefined){
+    lastDish=source.dishId;lastGrade=rank;
+    lastArt=rank>=1?globalThis.art53?.resolve(lastDish):null;
+    lastNumber=rank>=1?Number(lastArt?.slice(1)):0;
+    lastCrown=lastNumber&&globalThis.sovereign?.has(lastNumber);
+   }
+   const no=lastNumber,crown=lastCrown,slam=crown&&q.rangeKind;
    const direct=!q.secondary&&q.dishId&&q.grade>=1;
    if(direct&&rank>=1&&crown&&!q.rangeKind&&q.loss>0)globalThis.stdBattleFx.signatureHit(q,e);
    const hold=impactPrefs.hold?Math.max(rank>=2&&heavy?(slam?94:crown||major?78:56):0,Math.round((slam?109:crown?(skill?86:52):heavy?(major?96:61):direct?30:0)/Math.sqrt(sp()))):0;
@@ -856,13 +865,14 @@
     group:hits.length>1,r:Math.max(16,h),count:dense?4:heavy?10:6,color};
    f.imprint=rank>=2&&!!(direct||q.rangeKind)&&q.loss>0;
    if(rank===1){f.count=3;f.r*=.68;f.heavy=false;f.kick=direct?7:3}
-   f.glass=q.rangeElement==='water'||q.rangeElement==='ice'||globalThis.art53?.resolve(q.dishId)==='r027';
+   f.glass=q.rangeElement==='water'||q.rangeElement==='ice'||(q.dishId===lastDish?lastArt:globalThis.art53?.resolve(q.dishId))==='r027';
    f.seed=(e.uid||0)%17;f.crown=!!crown;
    if(crown)f.color=globalThis.regalia?.color(no)||color;
-   const trim=window.nyamWardrobe?.active;
+   const trim=wardrobe;
    if(trim){f.color=trim.palette[1];if(trim.phases)f.glass=trim.mark===2}
    if(f.imprint&&Number.isInteger(source.i)&&source.i>=0&&source.i<player.board.length){
-    const [ox,oy]=unitCenter(source.i,player.board[source.i]),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
+    if(source.i!==lastIndex){lastIndex=source.i;centre=unitCenter(lastIndex,player.board[lastIndex])}
+    const ox=centre[0],oy=centre[1],dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
     f.dx=dx/d;f.dy=dy/d;
     f.kick=Math.min(h*(slam?.88:.64),slam?26:crown?(skill?21:12):heavy?16:8)*(e.type==='boss'?.42:1);
    }
@@ -1340,9 +1350,25 @@
   const {rows,cols,frames=rows*cols,blend}=config;
   if(![rows,cols,frames].every(n=>Number.isSafeInteger(n)&&n>0)||frames>rows*cols)return;
   if(phase==='impact'?(frames<12||frames>16):phase!=='projectile'&&frames!==8)return;
+  const file=element+'_'+phase+'.webp';
+  // Decode the impact bitmap directly. Avoid rasterizing each sheet through
+  // a synchronous main-thread OffscreenCanvas while a wave is running.
+  if(small&&phase==='impact'&&window.createImageBitmap){
+   try{
+    const response=await fetch(root+'lite/'+file);
+    if(response.ok){
+     const image=await createImageBitmap(await response.blob());
+     if(small!==lite){image.close();return}
+     if(!(image.width%cols||image.height%rows)){
+      const sheet={image,cols,rows,frames,sw:image.width/cols,sh:image.height/rows,blend,contrast:element==='nature'};
+      sheets.set(element,{...sheets.get(element),[phase]:sheet});return;
+     }
+     image.close();
+    }
+   }catch{}
+  }
   const image=new Image();
   image.decoding='async';
-  const file=element+'_'+phase+'.webp';
   image.src=root+(small?'lite/':'')+file;
   try{await image.decode()}catch{
    if(!small||!lite)return;
