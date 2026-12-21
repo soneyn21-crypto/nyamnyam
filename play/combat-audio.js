@@ -126,6 +126,10 @@
   cutin:'magic-grand',critical:'sword-slice-heavy',rank:'impact-cinematic'};
  let slash=0;
  function samples(kind,grade,p,skill,heavy){
+  if(window.nyamWardrobe?.active?.mark===5){
+   if(kind==='fall')return ['rock-smash'];
+   if(kind==='hit')return skill||heavy?['impact-cinematic','sword-slice-heavy']:['sword-slash-1'];
+  }
   if(kind==='critical'&&p.weapon&&!['sword','twin','spear'].includes(p.weapon))return ['impact-ground'];
   if(cues[kind])return [kind];
   if(kind==='boss')return ['boss-footsteps','boss-roar'];

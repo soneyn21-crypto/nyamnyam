@@ -379,7 +379,11 @@
  }
  function battleMods(info,p=power()){
   if(!info||(info.d===0&&info.w===1&&info.l<=3))return {hp:1,speed:1,dmg:1};
-  const ratio=Math.max(.35,p/D.pRef);
+  // Transition out of the tutorial before the first guaranteed starter pack.
+  // Existing progression resumes as soon as the deck clears this minimum.
+  const entry=info.w===1&&info.d===0&&!info.floor;
+  const base=entry&&info.l<=5?.72:.35;
+  const ratio=Math.max(base,p/D.pRef);
   return {hp:info.hp,speed:info.speed,dmg:Math.min(4000,Math.pow(ratio,D.k))};
  }
  function result(info,won,stat={}){

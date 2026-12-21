@@ -849,6 +849,8 @@
    f.glass=q.rangeElement==='water'||q.rangeElement==='ice'||globalThis.art53?.resolve(q.dishId)==='r027';
    f.seed=(e.uid||0)%17;f.crown=!!crown;
    if(crown)f.color=globalThis.regalia?.color(no)||color;
+   const trim=window.nyamWardrobe?.active;
+   if(trim){f.color=trim.palette[1];if(trim.phases)f.glass=trim.mark===2}
    if(f.imprint&&Number.isInteger(source.i)&&source.i>=0&&source.i<player.board.length){
     const [ox,oy]=unitCenter(source.i,player.board[source.i]),dx=x-ox*W*.01,dy=y-oy*H*.01,d=Math.hypot(dx,dy)||1;
     f.dx=dx/d;f.dy=dy/d;
@@ -1479,7 +1481,7 @@
  // edge keeps hot colours legible on daylight stages as well as night ones.
  function wake(a,x,y,t){
   if(t>=1)return;
-  const [dark,hot,light]=pigments[a.element]||pigments.magic;
+  const [dark,hot,light]=window.nyamWardrobe?.active?.palette||pigments[a.element]||pigments.magic;
   const dx=a.from[0]-x,dy=a.from[1]-y,d=Math.hypot(dx,dy);
   if(d<3)return;
   const length=d*(1-t*t),w=Math.min(d*.14,a.size*.085)*(1-t);
@@ -1495,7 +1497,7 @@
   ctx.restore();
  }
  function shatter(a,x,y,t){
-  const [dark,hot,light]=pigments[a.element]||pigments.earth;
+  const [dark,hot,light]=window.nyamWardrobe?.active?.palette||pigments[a.element]||pigments.earth;
   const r=a.size,p=out(t*1.6),fade=clamp((1-t)*1.65);
   const count=a.lite?5:9;
   ctx.save();ctx.translate(x,y);ctx.scale(r,r);
@@ -1522,7 +1524,15 @@
  }
  const gatherMs=112,flightMs=128,contactMs=gatherMs+flightMs,burstMs=310,fadeMs=205;
  function sequence(element,from,to,size,target,grade=0){
-  const phases=sheets.get(element);
+  let phases=sheets.get(element);
+  // Existing sheets only. Use the original if any phase is still warming.
+  const style=window.nyamWardrobe?.active;
+  if(style?.phases){
+   const [a,b,c,d]=style.phases;
+   const cast=sheets.get(a)?.cast,projectile=sheets.get(b)?.projectile,
+    impact=sheets.get(c)?.impact,residue=sheets.get(d)?.residue;
+   if(cast&&projectile&&impact&&residue)phases={cast,projectile,impact,residue};
+  }
   if(!phases||!surface())return;
   const low=document.documentElement.classList.contains('lowPower');
   const lite=low&&(player.enemies.length>=24||casts.size>=3);
@@ -1532,7 +1542,7 @@
   }
   const primary=grade>0;
   if(primary)size=Math.min(H*.66,Math.max(size,H*.34)*(grade>=6?1.5:grade>=3?1.28:1.1));
-  const area={kind:'sequence',element,phases,from,to,size,target,lite,primary};
+  const area={kind:'sequence',element,phases,from,to,size,target,lite,primary,arc:style?.mark===5&&!lite&&!low&&!matchMedia('(prefers-reduced-motion:reduce)').matches};
   enqueue(area,[],contactMs+burstMs+fadeMs);
   return {delay:contactMs,impact:!!phases.impact};
  }
@@ -1567,9 +1577,9 @@
    for(let j=area.lite?0:dense?1:4;j>=0;j--){
     const age=elapsed-gatherMs-j*10;
     if(age<0)continue;
-    const t=age/flightMs,px=sx+t*dx,py=sy+t*dy;
+    const t=age/flightMs,px=sx+t*dx,py=sy+t*dy-(area.arc?Math.min(size*.36,sy*.45,y*.45)*4*t*(1-t):0);
     const d=size*(.52-.065*j),alpha=j ? .5*(1-j/5) : 1,loop=age/64%1;
-    if(phases.projectile)cell(phases.projectile,loop,px,py,d,alpha,angle);
+    if(phases.projectile)cell(phases.projectile,loop,px,py,d,alpha,area.arc?Math.atan2(dy-Math.min(size*.36,sy*.45,y*.45)*4*(1-2*t),dx):angle);
     else stamp(bolt,px,py,d,d,alpha,angle,loop);
    }
   }else if(elapsed<contactMs+burstMs){

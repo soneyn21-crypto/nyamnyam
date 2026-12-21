@@ -165,6 +165,8 @@ globalThis.regalia=(()=>{
  function crest(c,n,t,lite){
   if(!(n>=91&&n<=100&&t>=0&&t<1))return
   const q=1-(1-t)**3,f=(1-t*t)**2,z=.48+q*1.12
+  const theme=window.nyamWardrobe?.active?.mark
+  if(theme){stamp(c,theme,0,-q*.18,z*1.15,z,theme===5?q*.84:0,f);return}
   switch(n){
    case 91:stamp(c,0,0,-q*.16,z*1.25,z*.87,0,f);break
    case 92:stamp(c,1,0,-q*.44,z,z,-.33+q*.42,f);break

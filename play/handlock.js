@@ -6,7 +6,7 @@
  const NEED={'3,2':1,straight:2,fourStep:2,pairStraight:2,flush:3,pairFlush:3,fullFlush:3,'4,1':4,'5':5,straightFlush:6,royal:7};
  const FALL={fullFlush:['3,2','3,1,1'],pairFlush:['2,1,1,1'],pairStraight:['2,1,1,1'],royal:['flush','straight','1,1,1,1,1'],straightFlush:['flush','straight','1,1,1,1,1'],flush:['1,1,1,1,1'],straight:['1,1,1,1,1'],fourStep:['1,1,1,1,1'],'5':['4,1','3,1,1'],'4,1':['3,1,1'],'3,2':['3,1,1']};
  const SEEN='nyamnyam.play.hands.seen.v1';
- const cleared=()=>{try{return worldJourney.clearedCount()|0}catch{return 99}};
+ const cleared=()=>{try{return Math.max(worldJourney.clearedCount()|0,window.nyamSys?.state?.camp?.prog?.[0]||0)}catch{return 99}};
  const active=()=>{try{if(navigator.webdriver&&!window.stdHandsInTest)return false;return mode==='solo'&&!tutorialActive}catch{return false}};
  const open=k=>!(k in NEED)||cleared()>=NEED[k];
  const lockLabel=k=>active()&&!open(k)?'1-'+NEED[k]+' 클리어 시 해금':'';

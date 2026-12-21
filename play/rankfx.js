@@ -304,6 +304,8 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
   const lite=reducedMotion||!impactPrefs.sprites||!enhancedFeedback();
   const ms=lite?600:spec.ms;
   const root=add(document.body,'rfx');
+  const feast=window.nyamWardrobe?.active?.mark===5&&(key==='royal'||key==='straightFlush');
+  if(feast)root.classList.add('feast47');
   root.dataset.rank=key;
   root.style.fontSize=Math.min(innerWidth*.76,innerHeight*.97,750)*(lite?.82:.84+shake*.016)+'px';
   paintHandPower(root,key);
@@ -328,6 +330,9 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
   document.addEventListener('visibilitychange',finish,{once:true});
   release=window.stdHoldRank?.(owner);
   const stage=add(root,'rf-stage');
+  if(feast&&!lite&&!window.stdPower?.low){
+   animate(stage,[{transform:'translateY(18%) scale(.75)',opacity:0},{offset:.44,transform:'translateY(-2%) scale(1.045)',opacity:1},{transform:'none'}],ms*.39);
+  }
   const roster=unit&&(unit.roster||window.art53?.resolve(unit.id))
   const portrait=roster&&art53.draw(roster,unit.grade,true);
   if(portrait){
@@ -350,7 +355,7 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
    spectacle(stage,spec,['♣','♥','♦','♠'][INGREDIENT_SUIT[hand[0]]]);
    if(shake>=5){
     const cut=add(stage,'rf-cut');
-    add(cut,'','b').textContent=logos[key];
+    add(cut,'','b').textContent=feast?'일식의 만찬':logos[key];
     animate(cut,[{transform:'translateX(-85%) rotate(-6deg)',opacity:0,easing:out},
      {offset:.31,transform:'rotate(-6deg)',opacity:1},{offset:.7,transform:'translateX(3%) rotate(-6deg)',opacity:1},
      {transform:'translateX(80%) rotate(-6deg)',opacity:0}],ms*.22);
