@@ -153,8 +153,8 @@
   if(t.matches('.startFirstBattle'))text='1-1 실전을 시작해요.';
   if(t.matches('[data-practice-modal]')&&step===8)text=t.matches('.exchangeChoice')?
    (t.querySelector('.exHead')?.textContent.includes('당근')?'당근으로 교환해요.':'새 재료를 눌러요.'):'바꿀 재료를 눌러요.';
-  if(t.id==='summary')text='지금 내 패를 눌러 족보를 봐요.';
-  if(t.matches('.exchangeGuideLine'))text='추천 교환을 눌러 봐요.';
+  if(t.id==='summary')text='카드 아래 족보를 눌러 공격 보너스를 확인해요.';
+  if(t.matches('.exchangeGuideLine'))text='교환 추천에서 더 센 패를 골라요.';
   if(prep&&t.id==='exchange')text='재료 교환을 눌러요.';
   if(prep&&t.closest('#dialog'))text=t.matches('.exchangeChoice')?'새 재료를 눌러요.':'바꿀 재료를 눌러요.';
   if(t.matches('.exchangeGuideChoice'))text='추천 교환 · '+t.querySelector('.exHead').textContent.trim()+' 선택';

@@ -102,16 +102,12 @@
   sk.classList.toggle('skipField',!!field);
   if(field){
    const box=field.getBoundingClientRect();
-   const kitchen=document.querySelector('.panel.kitchen');
-   const panel=kitchen?.getBoundingClientRect();
-   const bottom=panel?.bottom-8;
-   const free=panel&&panel.width>=170&&![...kitchen.querySelectorAll('button:not([hidden]),[role=button],.turnBar,.fightInfo')].some(el=>{
-    const r=el.getBoundingClientRect();
-    return r.height&&r.bottom>bottom-37&&r.top<bottom&&getComputedStyle(el).visibility!=='hidden'
-   });
-   // Keep the skip action outside the placement grid, even in left-handed mode.
-   const x=free?panel.left+panel.width/2:box.left+box.width*.32;
-   const y=free?bottom-18:box.top+23;
+   // The kitchen's last row can appear after layout and while a tip is open.
+   const x=box.left+box.width*.31;
+   const y=box.top+22;
+   sk.style.setProperty('white-space','nowrap','important');
+   sk.style.setProperty('width','max-content','important');
+   sk.style.setProperty('max-width','none','important');
    sk.style.setProperty('--skip-x',x+'px');
    sk.style.setProperty('--skip-y',y+'px');
   }

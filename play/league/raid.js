@@ -16,8 +16,43 @@ export function raid(root,btn,submit){
  <div class="raidHud"><b></b><div class="life"><i></i><span></span></div><strong></strong></div>
  <div class="arena"><div class="giant"><img alt=""></div><div class="warning" hidden></div></div>
  <div class="commands"><div class="charge"><span></span><progress max="1" value="0"></progress></div>
- ${btn('form','','덱 편성')}${btn('deploy','','레이드 시작',true)}${btn('guard','','방어',true)}</div></section>`
+ ${btn('form','','덱 편성')}${btn('deploy','','레이드 시작',true)}${btn('guard','','방어',true)}${btn('burst','','협공',true)}${btn('soup','','회복',true)}</div></section>`
  const field=$('.arena'),boss=$('.giant'),go=$('[data-op=deploy]'),guard=$('[data-op=guard]'),warn=$('.warning')
+ const burst=$('[data-op=burst]'),soup=$('[data-op=soup]')
+ let points=0,precise=false,combo=0,record=0,rush=0,parries=0
+ function command(){
+  burst.hidden=soup.hidden=!active
+  burst.disabled=disconnected||!active||points<2||rush>time||pending||shield>=required
+  soup.disabled=disconnected||!active||points<2||!team.some(f=>f.hp&&f.hp<f.max)
+  const text=rush>time?'협공 '+Math.ceil(rush-time)+'초':'협공 '+points+'/2'
+  if(burst.textContent!==text)burst.textContent=text
+ }
+ function powerMove(recover){
+  if(!active||disconnected||points<2||document.hidden)return
+  if(recover){
+   const hurt=team.filter(f=>f.hp&&f.hp<f.max)
+   if(!hurt.length)return
+   for(const f of hurt){
+    const heal=Math.min(f.max-f.hp,Math.ceil(.35*f.max))
+    f.hp+=heal;health(f);pop(f.x,f.y-8,'+'+heal,'#90ffb3')
+   }
+   note('보양 수프 · 생존 요리몬 체력 35% 회복')
+  }else{
+   if(rush>time||pending||shield>=required)return
+   rush=time+4
+   for(const f of team)if(f.hp)f.ready=Math.min(f.ready,time+.06*f.i)
+   flash('cross-gold');note('일제 협공 · 4초 동안 공격 속도와 방어 파괴력 상승!')
+  }
+  points=0;command()
+ }
+ function flash(name){
+  if(little)return
+  const el=document.createElement('img')
+  el.src='art/fx/sl-'+name+'.webp';el.className='burst';el.alt=''
+  el.style.width='min(33cqw,82cqh)';place(el,76,49);field.append(el)
+  el.animate([{scale:'.5',opacity:0},{scale:'1',opacity:1,offset:.24},{scale:'1.3',opacity:0}],480).onfinish=()=>el.remove()
+  animate(boss,[{translate:'0'},{translate:'11% -5%',offset:.21},{translate:'0'}],320)
+ }
  go.disabled=true
  const little=matchMedia('(prefers-reduced-motion: reduce)').matches
  const note=t=>{$('footer').textContent=t}
@@ -84,15 +119,15 @@ export function raid(root,btn,submit){
   window.perf53?.flush();window.perf53?.raid('finish');active=false;cancelAnimationFrame(frame);impacts=[];warn.hidden=true
   for(const f of team){f.actor?._strike53?.cancel();f.actor?._yoriAnim?.cancel()}
   field.querySelectorAll(".missile").forEach(el=>el.remove())
-  field.classList.remove('danger','guarded')
+  field.classList.remove('danger','guarded','counter41')
   guard.hidden=true;go.hidden=false;go.disabled=disconnected||pending||!team.length
   $('[data-op=form]').hidden=false
-  go.textContent='재도전';meter();reportReady()
-  note(reason+' · 이번 피해 '+fmt(damage)+' · 시즌 누적 '+fmt(mine))
+  command();go.textContent='재도전';meter();reportReady()
+  note(reason+' · 피해 '+fmt(damage)+' · 완벽 방어 '+parries+'회 · 최고 '+record+'연속')
  }
  function attack(f){
   const speed=Math.max(.35,Number(f.u.aspd)||1)
-  f.ready=time+1/speed
+  f.ready=time+(rush>time?.65:1)/speed
   const body=f.el.querySelector('.body')
   const guardian=body.querySelector('.guardianActor')
   if(guardian)animate(guardian,[{backgroundPositionX:'100%'},{backgroundPositionX:'100%'}],260)
@@ -105,7 +140,7 @@ export function raid(root,btn,submit){
   const actor=f.actor?.dataset.unit53?f.actor:null
   const anim=window.art53.attack(actor,flight*1000)
   if(anim)anim.pause()
-  impacts.push({f,anim,shot,start:time,flight,amount:Math.round(f.power/speed),tier})
+  impacts.push({f,anim,shot,start:time,flight,amount:Math.round(f.power*(rush>time?1.6:1)/speed),tier})
  }
  function land({f,amount}){
   const value=f.element===weak?Math.round(amount*1.5):amount
@@ -149,9 +184,19 @@ export function raid(root,btn,submit){
    animate(f.el.querySelector('.body'),[{transform:'translateX(-25%)',filter:'brightness(2)'},{}],290)
   }
   animate(boss,[{translate:'0'},{translate:'-28% 0',offset:.34},{translate:'0'}],450)
+  if(protectedNow){
+   combo++;record=Math.max(record,combo)
+   points=Math.min(2,points+(precise?2:1))
+   if(precise){
+    parries++;flash('arc-bolt')
+    for(const f of team)if(f.hp)f.ready=Math.min(f.ready,time+.04*f.i)
+   }
+   pop(50,14,(precise?'완벽 반격! ':'방어 성공 ')+combo+'연속','#ffe887')
+  }else combo=0
+  precise=false
   protectedNow=false;warn.hidden=true;guard.disabled=true;guard.textContent='방어'
-  field.classList.remove('danger','guarded')
-  nextBlow=time+4.6
+  field.classList.remove('danger','guarded','counter41')
+  nextBlow=time+(time<15?4.6:time<30?3.9:3.25)
  }
  let targetY
  function tick(now){
@@ -161,7 +206,7 @@ export function raid(root,btn,submit){
   previous=now
   if(document.hidden||disconnected)return
   window.perf53?.sample('레이드',now,team.length)
-  time+=dt
+  time+=dt;command()
   if(time>=45)return finish('시간 종료')
   const label='철수 · '+Math.ceil(45-time)+'초'
   if(go.textContent!==label)go.textContent=label
@@ -172,6 +217,9 @@ export function raid(root,btn,submit){
    warn.hidden=false;warn.style.top=(all?50:targetY)+'%';warn.classList.toggle('all',all)
    field.classList.add('danger');guard.disabled=false;guard.textContent='지금 방어!'
    note(all?'전장 전체 공격! 방어를 눌러 막으세요.':'붉은 줄에 보스 공격! 방어를 눌러 막으세요.')
+  }
+  if(!protectedNow&&nextBlow-time<=.55&&guard.textContent!=='반격!'){
+   guard.textContent='반격!';field.classList.add('counter41')
   }
   if(nextBlow-time<.42&&!warn.dataset.launched){
    warn.dataset.launched='1'
@@ -187,7 +235,7 @@ export function raid(root,btn,submit){
    delete warn.dataset.launched
    strike()
    if(!team.some(f=>f.hp))return finish('전원 쓰러짐')
-   note('요리몬이 자동 공격 중입니다. 붉은 예고에 맞춰 방어하세요.')
+   note(points===2?'기력 충전! 협공 4초 또는 생존자 회복 35%를 선택하세요.':time>=30?'광폭화! 공격 직전 금빛에 맞춰 반격하세요.':'붉은 예고에 방어 · 마지막 금빛에 누르면 반격과 기력 2칸!')
   }
   for(const f of team)if(f.hp&&time>=f.ready)attack(f)
   impacts=impacts.filter(p=>{
@@ -211,33 +259,34 @@ export function raid(root,btn,submit){
   lastPop=[]
   if(report){report.hidden=true;$('.charge').style.display=''}
   window.perf53?.raid('start',team.length)
-  active=true;time=damage=shield=round=0;nextBlow=4.5;protectedNow=false;warn.hidden=true;field.classList.remove('danger','guarded')
+  points=combo=record=rush=parries=0;precise=false;active=true;time=damage=shield=round=0;nextBlow=4.5;protectedNow=false;warn.hidden=true;field.classList.remove('danger','guarded','counter41')
   contributions=[0,0,0,0]
   for(const f of team){
    reset(f)
    animate(f.el,[{translate:'-160% 0'},{translate:'0'}],470)
   }
   $('[data-op=form]').hidden=true;guard.hidden=false;guard.disabled=true;guard.textContent='방어'
-  meter();note('요리몬이 자동 공격 중입니다. 붉은 예고에 맞춰 방어하세요.')
+  command();meter();note(points===2?'기력 충전! 협공 4초 또는 생존자 회복 35%를 선택하세요.':time>=30?'광폭화! 공격 직전 금빛에 맞춰 반격하세요.':'붉은 예고에 방어 · 마지막 금빛에 누르면 반격과 기력 2칸!')
   previous=performance.now();frame=requestAnimationFrame(tick)
  }
  function block(){
   if(!active||disconnected||warn.hidden||protectedNow)return
   window.perf53?.raid('guard')
+  precise=nextBlow-time<=.55;field.classList.remove('counter41')
   protectedNow=true;guard.disabled=true;guard.textContent='방어 중'
-  field.classList.add('guarded');note('방어 태세 · 이번 공격을 막습니다.')
+  field.classList.add('guarded');note(precise?'완벽 방어 · 즉시 반격 준비':'방어 태세 · 이번 공격을 막습니다.')
  }
  function disconnect(){
   window.perf53?.flush()
   if(!disconnected&&(active||pending))window.perf53?.raid('disconnect')
-  disconnected=true
+  disconnected=true;command()
   if(!active)go.disabled=true
   guard.disabled=true
   note('연결 확인 중 · 토벌 기록을 다시 불러옵니다.')
  }
  function sync(d,hit,recovered=false){
   if(recovered){
-   disconnected=false
+   disconnected=false;command()
    previous=performance.now()
    guard.disabled=!active||warn.hidden||protectedNow
    go.disabled=!active&&(pending||disconnected||!team.length)
@@ -255,7 +304,7 @@ export function raid(root,btn,submit){
    window.perf53?.raid('hit',gain)
    pending=false;damage+=gain
    if(gain){
-    pop(58,15,'공동 피해 −'+gain,'#ffde64')
+    flash('smash-gold');pop(58,15,'공동 피해 −'+gain,'#ffde64')
     shield=0;contributions=[0,0,0,0];meter()
    }
    if(!active){reportReady();go.disabled=disconnected||!team.length;note('이번 피해 '+fmt(damage)+' · 시즌 누적 '+fmt(mine))}
@@ -276,5 +325,6 @@ export function raid(root,btn,submit){
   $('.raidHud strong').textContent=elements[weak]+' 약점 ×3'
  }
  guard.hidden=true;meter()
- return {start,block,sync,disconnect,stop(){if(active)finish('철수 완료');cancelAnimationFrame(frame)}}
+ command()
+ return {powerMove,start,block,sync,disconnect,stop(){if(active)finish('철수 완료');cancelAnimationFrame(frame)}}
 }

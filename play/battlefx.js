@@ -171,7 +171,7 @@
   shots.push(el);
  }
  function node(tag,img,w,h){
-  if(live>=(packed()?6-streaks.size:player?.enemies.length>=80?14:MAX))return null;
+  if(live>=(packed()?6:player?.enemies.length>=80?14:MAX))return null;
   const el=tag==='i'&&shots.length?shots.pop():document.createElement(tag);
   leased.add(el);el.trigger=null;
   if(el.className)el.className='';
@@ -313,7 +313,7 @@
  }
  function shoot(i,u,target,leadMs,launch=true){
   const simple=tier(u.id,u.grade)===0;
-  if(!simple&&packed()&&live+streaks.size>=6)return;
+  if(!globalThis.nyamVolley&&!simple&&packed()&&live+streaks.size>=6)return;
   if(!inUnitRange(i,u,target)||globalThis.motionBank?.visible===false)return;
   const cfg=ROLE[dish(u.id).role]||ROLE.기본;
   const [ax,ay,r]=origin(i),end=point(target),[bx,by,h]=end;
@@ -328,17 +328,13 @@
   retire(flights.get(i));
   if(!launch||impactPrefs.sprites===false)return;
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
-  if(simple){
-   // One moving projectile per occupied square. No separate aura or hit sheet.
-   const spec=describe(u);
-   const art=spec.shot||({water:'shot-water',fire:'shot-red',ice:'shot-ice',nature:'shot-leaf',
-    holy:'shot-holy',magic:'shot-star',earth:'shot-rock'})[spec.element]||'shot-blade';
-   const img=texture(art);
-   streaks.set(i,{i,u,target,img,sx,sy,bx,by,lead:leadMs,size:Math.max(14,Math.min(32,h*.85)),
-    simple:true,start:performance.now(),shown:false});
-   stat.batched=(stat.batched||0)+1;
-   startSparks();
-   return;
+  const spec=describe(u),no=Number(globalThis.art53?.resolve(u.id)?.slice(1))
+  if(globalThis.nyamVolley){
+   const mark=nyamVolley.get(no,spec.kind,spec.edge)
+   streaks.set(i,{i,u,target,mark,sx,sy,bx,by,lead:leadMs,size:Math.max(19,Math.min(53,h*(simple?1.03:1.38))),
+    simple:true,start:performance.now(),shown:false})
+   stat.batched=(stat.batched||0)+1
+   startSparks();return
   }
   if((packed()||globalThis.stdPower?.low&&speed===3)&&streak(i,u,target,sx,sy,bx,by,h,leadMs,len,reach,describe(u)))return;
   const charge=node('i','hit-flash',Math.max(24,h*1.18));
@@ -527,16 +523,17 @@
    const end=globalThis.enemyPaintPoint?.(target);
    const dx=(end?.[0]??f.bx)-sx,dy=(end?.[1]??f.by)-sy;
    const angle=Math.atan2(dy,dx),g=age/(lead*.66);
-   if(f.simple){
-    const p=Math.min(1,age/lead),x=sx+p*dx,y=sy+p*dy;
-    if(img.naturalWidth)blit(img,x,y,angle,size,1);
-    else{
-     pen.setTransform(sparkRatio,0,0,sparkRatio,x*sparkRatio,y*sparkRatio);
-     pen.globalAlpha=1;pen.fillStyle='#ffe9ac';pen.beginPath();pen.arc(0,0,size*.18,0,Math.PI*2);pen.fill();
+   if(f.mark){
+    const {tile,arc,spin}=f.mark
+    const p=Math.min(1,age/lead),bend=arc*Math.min(106,Math.hypot(dx,dy)),swing=4*p*(1-p)*bend
+    const x=sx+p*dx,y=sy+p*dy-swing,a=Math.atan2(dy-4*bend*(1-2*p),dx)+spin*p
+    if(!battleScene.composite(tile,x,y,a,size,size,1,'shots')){
+     const c=Math.cos(a)*sparkRatio,s=Math.sin(a)*sparkRatio
+     pen.setTransform(c,s,-s,c,x*sparkRatio,y*sparkRatio);pen.globalAlpha=1
+     pen.drawImage(tile,-size/2,-size/2,size,size)
     }
-    f.shown=true;
-    if(p>=1)streaks.delete(i);
-    continue;
+    if(p>=1)streaks.delete(i)
+    continue
    }
    if(g<1)blit(flare,sx,sy,angle,Math.max(24,f.h*1.18)*(1.3-g),Math.sin(g*Math.PI));
    const t=Math.max(0,Math.min(1,(age-lead+ms)/ms));
@@ -943,17 +940,22 @@
   inkCache.set(key,tile)
   return tile
  }
- function decal(e,xy,size,name,fx,skill,angle,delay){
+ function decal(e,xy,size,name,fx,skill,angle,delay,hero){
   const slash=atlas.get(slot(fx,skill,name)),img=slash||texture('sheet-'+name)
   const n=slash?8:SHEET[name],cols=slash?4:n
   if(!n||!img.complete||!img.naturalWidth)return false
   const color=!slash&&skill!=='chain'&&skill!=='pierce'
-  const detail=skill!=='chain'&&skill!=='pierce'&&(skill||fx.kind==='claw'||fx.kind==='breath')
+  const detail=skill!=='chain'&&skill!=='pierce'&&(hero||skill||fx.kind==='claw'||fx.kind==='breath')
   const mark=detail&&fx.art&&texture(fx.kind==='breath'?'sl-claw-red':fx.art)
   if(mark&&!mark.naturalWidth)return false
   for(const d of decals)if(d.e===e&&skill===d.skill)decals.delete(d)
-  if(decals.size>=6)decals.delete(decals.values().next().value)
-  decals.add({e,xy,size,skill,angle,n,cols,slash,fx,v:accent(),start:performance.now()+delay,
+  // Keep the attack silhouette and full stroke lifetime of high-grade hits.
+  if(decals.size>=10){
+   let evict;for(const d of decals){if(!d.hero){evict=d;break}}
+   if(!hero&&!evict)return true
+   decals.delete(evict||decals.values().next().value)
+  }
+  decals.add({e,xy,size,hero,skill,angle,n,cols,slash,fx,v:accent(),start:performance.now()+delay,
    strip:ink(img,cols,slash?2:1,color&&fx),weapon:mark&&ink(mark,1,1,fx)})
   startSparks()
   return true
@@ -979,6 +981,11 @@
    }
    if(weapon){
     const thrust=fx.kind==='spear'||fx.kind==='dart'
+    if(d.hero&&fx.kind==='breath'&&t*295>46){
+     const s=(t*295-46)/249
+     pen.save();pen.rotate(1.047-1.92*s);pen.scale(-1,1)
+     pen.globalAlpha=.86*Math.sin(s*Math.PI);pen.drawImage(weapon,-size/2,-size/2,size,size);pen.restore()
+    }
     pen.rotate(angle+(thrust?0:t*2.3-1.18))
     pen.globalAlpha=Math.min(t/.38,(1-t)/.62)*.95
     pen.drawImage(weapon,size*((t-.5)*(thrust?.96:.33)-.5),-size/2,size,size)
@@ -989,8 +996,9 @@
  const active=new Set();
  function impact(i,u,e,skill='',delay=0,repeat=false){
   if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false||impactPrefs.sprites===false)return;
-  if(packed()&&live+streaks.size>=6)return;
+  if(packed()&&live>=6&&u.grade<6&&!skill)return;
   const xy=point(e),[x,y,h]=xy,[ax,ay]=origin(i);
+  if(!repeat&&globalThis.divinity41?.active)divinity41.contact(x/W,y/H,skill);
   const size=h*(skill==='chain'?2:skill?2.65:1.86);
   if(size<6)return;
   // Coalesce coincident claw contacts in this tick only. Preserve later hits and fades.
@@ -1006,8 +1014,8 @@
   }
   const element=UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature';
   const name=(skill==='chain'||skill==='pierce'?HIT_ART[skill]:SIGN[fx?.kind])||HIT_ART[skill]||EL_HIT[fx?.element]||EL_HIT[element]||'hit-nature';
-  if(globalThis.stdPower?.low&&player.enemies.length>=80&&u.grade<6&&
-     decal(e,xy,size,name,fx,skill,Math.atan2(y-ay,x-ax),delay))return;
+  if(globalThis.stdPower?.low&&player.enemies.length>=80&&
+     decal(e,xy,size,name,fx,skill,Math.atan2(y-ay,x-ax),delay,u.grade>=6))return;
   const el=sheetNode(name,size);if(!el)return;
   el.dataset.impact=skill||'basic';el.dataset.kind=fx.kind;el.dataset.art='sheet-'+name;
   const ms=skill?295:255;

@@ -106,7 +106,7 @@ function createCrowdBatch(canvas,hardwareOnly=true){
   begin(w,h){
    count=0;
    if(gl.isContextLost())throw Error('Lost lane context');
-   gl.viewport(0,0,w,h);gl.uniform2f(screen,w,h);gl.clear(gl.COLOR_BUFFER_BIT);
+   gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.uniform2f(screen,w,h);gl.clear(gl.COLOR_BUFFER_BIT);
   },
   sprite(img,x,y,w,h,alpha=1,sx=0,sy=0,sw=img.width,sh=img.height){
    const t=upload(img,0);
@@ -138,7 +138,7 @@ function createCrowdBatch(canvas,hardwareOnly=true){
   },
   number(n,x,y,s){
    const t=upload(n.tile,n.revision),a=n.crit?-.12:0,c=Math.cos(a),d=Math.sin(a);
-   quad(x+s*(-48*c+12*d),y+s*(-48*d-12*c),96*s,72*s,t.x,t.y,96,72,1,1,1,1,c,d);
+   quad(x+s*(-48*c+12*d),y+s*(-48*d-12*c),96*s,72*s,t.x,t.y,t.w,t.h,1,1,1,1,c,d);
   },
   flush
  };

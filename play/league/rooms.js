@@ -1,4 +1,4 @@
-import {raid} from './raid.js?v=wave22'
+import {raid} from './raid.js?v=one41'
 import {compete} from './cloud.js?v=wave22'
 import {findDuel} from './public.js?v=wave22'
 const encode=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
@@ -100,6 +100,7 @@ export function rooms({root,btn,row,card,close,render}){
   if(op==='account'){dispose();close();window.chefCloud.open();return}
   if(op==='report')return window.perf53?.show()
   if(op==='deploy')return room?.start?.()
+  if(op==='soup'||op==='burst')return room?.powerMove?.(op==='soup')
   if(op==='guard')return room?.block?.()
   if(['clan','board','boss'].includes(op))return season(op,x)
   if(op==='find'||op==='rank'){dispose();room=findDuel({root,btn,card,render,menu,ranked:op==='rank'});return}

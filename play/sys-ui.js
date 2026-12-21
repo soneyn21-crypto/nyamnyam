@@ -87,7 +87,7 @@
   tab=id;hub.dataset.section=id;paintHead();body.replaceChildren();body.scrollTop=0;
   ({camp:viewCamp,form:viewForm,gacha:viewGacha,codex:viewCodex,shop:viewShop,missions:viewMissions,pass:viewPass,event:viewEvent,rank:viewRank,mail:viewMail,notice:viewNotice}[id]||viewCamp)();
   if(!hub.open)hub.showModal();
-  window.nyamSysTut?.onTab?.(id);
+  window.nyamSysTut?.onTab?.(id);paintTile();
  }
 
  // ── 모험: 월드 40 × 10단계, 노말·하드·헬 ─────────────────
@@ -191,7 +191,36 @@
   const top=h('div','sysFormTop');
   top.innerHTML='<div class="sysBigPow">전투력 <b>'+S.formatPower(S.power())+'</b><small>모험 '+info.name+' · 권장 '+S.formatPower(info.rec)+'</small></div><div class="sysCost">코스트 <b>'+S.formCost()+'</b>/'+D.costCap+'</div>';
   const rec=h('button','sysBtn primary','덱 추천');rec.type='button';rec.dataset.sys='recommend';
-  rec.onclick=()=>{const r=S.recommend();if(r.failed)return;open('form');const plan=S.counterPlan(S.stageInfo(info.w,5,info.d));deckStatus(r.gimmicks.join('·')+' · '+(plan.hits?'보스 피해 +'+plan.bonus+'%':S.strategyTip(info)+' 카드가 유리해요'))};
+  rec.onclick=()=>{
+   const plans=S.deckPlans(sel.w,sel.d)
+   if(!plans.length)return toast('먼저 요리몬 카드를 획득하세요')
+   const sheet=h('dialog','sysHub deckPicker plans41')
+   const head=h('header','', '<b>추천 덱 선택</b><button type="button" aria-label="닫기"></button>')
+   head.lastChild.onclick=()=>sheet.close()
+   sheet.onclose=()=>sheet.remove()
+   sheet.setAttribute('aria-label','추천 덱 선택')
+   sheet.append(head,h('p','',esc(info.w+'월드 · '+plans[0].gimmicks.join(' · '))+' 대응'))
+   const list=h('div','choices41')
+   for(const plan of plans){
+    const ids=plan.slots.filter(Boolean).sort((a,b)=>S.unitPower(b)-S.unitPower(a))
+    const title={counter:'보스 공략',crowd:'광역·연쇄',pierce:'단발·관통'}[plan.style]
+    const diff=plan.power-S.power(),lead=ids.find(id=>S.artOk(id)&&plans.every(p=>p===plan||!p.slots.includes(id)))||ids.find(id=>!st.form.slots.includes(id)&&S.artOk(id))||ids.find(id=>S.artOk(id))
+    const change=diff?(diff>0?'+':'')+S.formatPower(diff):'동일'
+    const focus=st.form.focus&&!ids.includes(st.form.focus)?'대표 요리 해제':ids.length+'명 · 코스트 '+S.formCost(plan.slots)+'/'+D.costCap
+    const b=h('button','plan41')
+    b.type='button';b.dataset.plan=plan.style
+    b.append(h('b','',title),h('div','face41',lead?art53.draw(lead,6,true):'<img src="art/ui/icon-swords.webp" alt="">'),
+      h('strong','',S.formatPower(plan.power)+' ('+change+')'),h('span','',plan.style==='counter'?'보스 피해 +'+plan.bonus+'%':title+' '+plan.specialists+'명'),
+      h('small',focus==='대표 요리 해제'?'warn41':'',focus),h('span','apply41','이 덱 적용'))
+    b.onclick=()=>{
+     const r=S.recommend(sel.w,sel.d,plan.style,plan)
+     if(r.failed){sheet.close();return toast('편성을 다시 확인해 주세요')}
+     sheet.close();open('form');deckStatus(title+' 적용 · 보스 피해 +'+plan.bonus+'%')
+    }
+    list.append(b)
+   }
+   sheet.append(list);body.append(sheet);sheet.showModal()
+  };
   top.append(rec);body.append(top);
   // The main button on existing accounts launches a separate journey.
   const route=st.legacy?document.querySelector('#playMenu .lobStageNo')?.textContent.match(/\d+-\d+/)?.[0]:null;
@@ -387,9 +416,17 @@
   pager.hidden=true;bar.append(skip,ok);ov.append(grid,pager,again,bar);document.body.append(ov);ov.showModal();
   sfx('card-flip');
   let timer;
-  const finish=()=>{clearTimeout(timer);pager.hidden=res.length<=Number(grid.dataset.page);skip.hidden=true;ok.hidden=false;again.hidden=false;paintAgain();ov.classList.add('done')};
+  let doneAt=0;
+  const finish=()=>{if(doneAt)return;doneAt=performance.now();clearTimeout(timer);pager.hidden=res.length<=Number(grid.dataset.page);skip.hidden=true;ok.hidden=false;again.hidden=false;paintAgain();ov.classList.add('done')};
+  if(res[0]?.star===8){finish();return ov}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){finish();return ov}
+  let held=false;
+  skip.onpointerdown=()=>{held=true;clearTimeout(timer)};
+  skip.onpointercancel=()=>{held=false;finish()};
+  skip.onpointerup=()=>{if(held){held=false;setTimeout(finish,0)}};
   skip.onclick=finish;
-  ok.onclick=()=>{ov.close();ov.remove();done?.()};
+  ok.onclick=()=>{if(ov.classList.contains('done')&&performance.now()-doneAt>150){ov.close();ov.remove();done?.()}};
+  ov.addEventListener('cancel',()=>{if(!ov.classList.contains('done'))finish()});
   timer=setTimeout(()=>{if(!ov.open)return;finish();showcase23.highlight(cards)},450);
   return ov;
  }
@@ -532,7 +569,7 @@
   if(!st.pass.premium&&window.NYAM_RELEASE!==true&&!window.NYAM_LIVE_ECONOMY){const b=h('button','sysBtn primary','유료 줄 열기');b.type='button';b.onclick=()=>fakePay('시즌 패스','₩9,900',()=>{S.fakeBuy('pass');toast('유료 줄이 열렸어요');open('pass')});top.append(b)}
   const pending=S.passRows().filter(r=>r.open).flatMap(r=>[...(!r.gotFree?[[r.lv,'free']]:[]),...(st.pass.premium&&!r.gotPaid?[[r.lv,'paid']]:[])]);
   const all=h('button','sysBtn primary',pending.length?'모두 받기 ('+pending.length+')':'받을 보상 없음');
-  all.disabled=!pending.length;
+  all.disabled=!pending.length;all.classList.toggle('claim41',!!pending.length);
   all.onclick=()=>{
    all.disabled=true;
    const n=pending.filter(([lv,line])=>S.claimPass(lv,line)).length;
@@ -562,7 +599,7 @@
   body.append(top);
   body.append(h('div','sysFrag','<span>'+esc(u.hero)+' 조각</span><i class="sysBar"><i style="width:'+Math.min(100,e.frags/e.need*100)+'%"></i></i><b>'+e.frags+'/'+e.need+'</b>'));
   const b=h('button','sysBtn primary','픽업 1회<small>픽업권 '+e.tickets+'</small>');b.type='button';b.disabled=e.tickets<1;
-  b.onclick=()=>{const r=S.eventPull();if(!r)return;toast(r.got?'4총사 획득! '+u.name:'조각 +1');open('event')};guard(b);
+  b.onclick=()=>{const r=S.eventPull();if(!r)return;open('event');if(r.got){reveal([r.got]);window.divinity41?.welcome(u.id)}else toast('조각 +1')};guard(b);
   body.append(b,h('p','sysHint','픽업권은 패스·헬 보상에서 받아요 · 조각은 같은 맛끼리만 쌓여요'));
  }
 
@@ -639,7 +676,7 @@
  function paintTile(){
   paintBanner();
   if(!tile)return;
-  const bd=S.badges(),any=Object.values(bd).some(Boolean);
+  const bd=S.badges(),any=bd.missions||bd.mail||bd.pass||bd.shop;
   let dot=tile.querySelector('.stdDot');if(any&&!dot){dot=h('i','stdDot');tile.append(dot)}else if(!any&&dot)dot.remove();
   if(powPill)powPill.innerHTML='전투력 <b>'+S.formatPower(S.power())+'</b>';
  }

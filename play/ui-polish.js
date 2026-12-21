@@ -51,11 +51,20 @@
  function paintDots(){
   if(document.body.dataset.lobby!=='1')return;
   let free=false;try{free=typeof collectionLab!=='undefined'&&!collectionLab.state.usedFree}catch{}
-  dot($('collectionOpen'),free);
-  dot($('shopOpen'),free);
+  const ad=window.nyamAds,extra=!!ad?.available()&&ad.left('freeDraw')>0;
+  dot($('homePaid'),free);
+  dot($('shopOpen'),free||extra);
+  const mark=(b,on)=>b?.classList.toggle('claim41',!!on);
+  document.querySelectorAll('.passAward').forEach((b,i)=>mark(b,window.passReady41?.(!!i)));
+  if($('store')?.open){
+   mark(document.querySelector('#store [data-section=free]'),free||extra);
+   mark($('adFreeDraw'),extra);
+   for(const b of document.querySelectorAll('#shelf .stdPrice'))if(b.id!=='adFreeDraw')mark(b,!b.disabled&&b.textContent.trim()==='무료 받기');
+  }
   const hero=$('heroOpen');if(hero)dot(hero,hero.classList.contains('hasDot'));
  }
- setInterval(paintDots,1000);
+ setInterval(paintDots,950);
+ document.addEventListener('click',()=>{if(document.body.dataset.lobby==='1')setTimeout(paintDots,100)},true);
 
  /* ── 결과 보상 하나씩 ── */
  function countUp(el){

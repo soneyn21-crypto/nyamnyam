@@ -102,7 +102,7 @@
  // for each flying fragment on every frame.
  const shard=new Path2D(),crumb=new Path2D();
  shard.moveTo(-1,-1);shard.lineTo(1.6,0);shard.lineTo(-.6,1);shard.closePath();
- crumb.ellipse(0,0,1,.64,0,0,Math.PI*2);
+ crumb.moveTo(-1.5,0);crumb.lineTo(.3,-.28);crumb.lineTo(1,.07);crumb.lineTo(.25,.28);crumb.closePath();
  function scatter(b,dense){
   const boss=b.type==='boss',shield=b.type==='armor',slide=b.type==='fast';
   const total=boss?26:dense?2:shield?7:slide?3:5;
@@ -114,7 +114,7 @@
    p.start=b.start+i%4*11;p.ms=boss?630:random(250,420);p.end=p.start+p.ms;
    p.x=b.x;p.y=b.y;p.dx=Math.cos(angle)*distance;p.dy=Math.sin(angle)*distance;
    p.spin=random(-9,9);p.size=random(.075,.17)*b.size;p.shield=shield;
-   p.color=(shield?['#ddefff','#6798c7','#ffc147']:slide?['#ffebbc','#f9c77c']:['#ff8633','#fff3ae','#ffd027','#ef4934'])[i%(shield?3:slide?2:4)];
+   p.color=(shield?['#ddefff','#6798c7','#ffc147']:slide?['#ffebbc','#f9c77c']:['#ffd378','#fff2cf','#ffbc52','#704334'])[i%(shield?3:slide?2:4)];
   }
  }
  // One anchored rupture per accented impact. Draw under the victim in the lane plane.

@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=wave22'
+import {rooms} from './rooms.js?v=one41'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -129,6 +129,11 @@ main:has(.raid){padding:0}
 .missile{width:min(5cqw,11cqh);height:auto;object-fit:contain;z-index:2;filter:drop-shadow(1px 1px 2px #401526)}
 .raidNumber{white-space:nowrap;aspect-ratio:auto;font-size:1.25em;text-shadow:0 2px 2px #300e15,1px -1px 2px #300e15,-1px 0 #471327;z-index:3}
 .warning{position:absolute;inset-inline:0;height:27%;translate:0 -50%;border-block:2px solid #ff4028;background:linear-gradient(90deg,#ff131a8f,#ff151b51);z-index:-1}
+.arena.counter41 .warning{background:linear-gradient(90deg,#ffab0066,#ffe064aa);border-color:#fff587}
+.raid:has(.counter41) button[data-op=guard]{filter:drop-shadow(0 0 6px gold)!important;color:#841d00!important}
+.commands:has([data-op=burst]:not([hidden])){gap:1%;padding-inline:1%}
+.commands:has([data-op=burst]:not([hidden])) .charge{width:24%;font-size:.92em}
+main .raid .commands button{font-size:clamp(12px,3.5dvh,19px);white-space:nowrap;min-width:0;min-height:34px;padding-inline:1.5%}
 .warning.all{height:100%}
 .guarded .warning{background:#0adff866;border-color:cyan}
 .guarded .body{filter:drop-shadow(0 0 6px cyan) drop-shadow(0 0 3px white)}

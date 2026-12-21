@@ -473,7 +473,9 @@ window.summonCine=(()=>{
   }
   const actor=hero.firstElementChild;
   window.art53?.focusArt(actor);
-  if(!emperor&&actor?.dataset.y53&&!reduced)art53.warm(actor);
+  // Full-resolution portrait owns this layer. Never promote a small board strip.
+  const closeUp=actor?.dataset.y53&&window.yori53[actor.dataset.y53]?.motion?.[actor.dataset.stage];
+  if(!emperor&&closeUp&&!reduced&&closeUp[2]>=innerHeight*.53*devicePixelRatio)art53.warm(actor);
   const timers=[];
   let landingFade;
   function finish(landing=true){
@@ -536,7 +538,16 @@ window.summonCine=(()=>{
    {offset:short ? (emperor?.55:.24):.55,opacity:1,translate:'0 0'},{offset:.82,opacity:1},{offset:.89,opacity:0},{opacity:0}]);
   if(!emperor)at(short?110:1040,()=>{
    if(actor?.dataset.y53){
-    art53.attack(actor,short?84:emperor?310:205,1,[emperor?-1:1,0]);
+    if(!reduced&&closeUp&&closeUp[2]<innerHeight*.53*devicePixelRatio){
+     const blade=[27,44,55,58,71,74,78,79,87,91].includes(number);
+     const heavy=grade>=4,angle=blade?13:heavy?6:9;
+     actor.animate([{transform:'none'},{offset:.30,transform:'translate(5%,3%) rotate('+angle+'deg)'},{offset:.47,transform:'translate(-9%,-4%) rotate(-'+angle+'deg)'},{offset:.62,transform:'translate(-7%,-2%) rotate(-6deg)'},{transform:'none'}],{duration:short?179:436,easing:'linear'});
+     if(!short&&blade&&impactPrefs.sprites){
+      const slash=document.createElement('img');slash.alt='';slash.src='art/fx/sl-cross-gold.webp';
+      slash.style.cssText='position:absolute;left:-17%;top:20%;width:72%;z-index:3;pointer-events:none';hero.append(slash)
+      slash.animate([{opacity:0,transform:'translate(35%,-24%) scale(.38)'},{offset:.28,opacity:.97,transform:'scale(1.07)'},{opacity:0,transform:'translate(-21%,18%) scale(1.14)'}],{delay:156,duration:238,fill:'both'}).onfinish=()=>slash.remove()
+     }
+    }else art53.attack(actor,short?84:205,1,[1,0]);
    }else reveal(actor,id,grade,short?260:640);
   });
   at(emperor?(short?180:790):short?194:1245,()=>{

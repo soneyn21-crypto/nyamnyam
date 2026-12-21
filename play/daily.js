@@ -217,6 +217,11 @@
   await collectionLab.passEvent(passKey(),'win',stage);
   await collectionLab.passEvent(calendarKey(),'win',date);
  });
+ window.passReady41=monthly=>{
+  const s=collectionLab.state.passClaims[monthly?calendarKey():passKey()];
+  if(s)for(let n=1;n<=Math.min(30,s.xp/100);n++)if(!s.taken.includes(n)||s.premium&&!s.paid?.includes(n))return true;
+  return false;
+ };
  window.openPass=(monthly=false)=>{
   const dlg=node('dialog','passBook'),key=passKey();
   dlg.setAttribute('aria-label','패스');let busy=false;
@@ -225,7 +230,7 @@
    const s=collectionLab.state.passClaims[track]||{xp:0,taken:[]};
    for(const [i,label] of ['시즌 패스','월간 패스','닫기'].entries()){
     const b=node('button','',label);b.type='button';
-    if(i!==2)b.setAttribute('aria-pressed',String(i===Number(monthly)));
+    if(i!==2)b.classList.toggle('claim41',passReady41(!!i));if(i!==2)b.setAttribute('aria-pressed',String(i===Number(monthly)));
     b.onclick=()=>{if(busy)return;if(i===2){dlg.close();return}monthly=!!i;draw()};head.append(b);
    }
    const note=node('div','passNote',monthly?'매일 첫 클리어 · 1단계': '스테이지별 하루 첫 승 +25 · 미션 +25~100');
@@ -463,7 +468,8 @@
      const b=node('button','rewardChoice');
      b.type='button';b.setAttribute('aria-pressed','false');
      const duplicate=!!collectionLab.state.cards[r.id];
-     b.append(faceFor(r,'UR',false,false,6),node('span','',duplicate?'보유 중 · 강화 재료 3장':'신규 · 1마리'));
+     const face=faceFor(r,'UR',false,false,6);const badge=face.querySelector(':scope>b');if(badge)badge.textContent='★6 · '+face.dataset.gem;
+     b.append(face,node('span','',duplicate?'보유 중 · 강화 재료 3장':'신규 · 1마리'));
      b.onclick=()=>{
       if(busy)return;
       selected=r;

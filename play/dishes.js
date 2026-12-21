@@ -432,7 +432,8 @@ function paintLossLane(now){
  lossPaint=0;
  if(!lossLane.isConnected)return;
  const c=lossPen,w=Math.round(laneWidth),h=Math.round(laneHeight);
- if(w&&h&&(c.canvas.width!==w||c.canvas.height!==h)){c.canvas.width=w;c.canvas.height=h}
+ const px=Math.round(w*Math.min(2,devicePixelRatio)),py=Math.round(h*Math.min(2,devicePixelRatio))
+ if(w&&h&&(c.canvas.width!==px||c.canvas.height!==py)){c.canvas.width=px;c.canvas.height=py;c.setTransform(px/w,0,0,py/h,0,0)}
  c.clearRect(0,0,w,h);
  let active=false;
  for(const [id,n] of damageLabels){

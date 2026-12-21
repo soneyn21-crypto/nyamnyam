@@ -107,8 +107,9 @@ window.sovereign=(()=>{
   const effect=theatre&&!reduced&&impactPrefs.sprites?new Image():null
   if(effect)effect.src='art/imperial/'+(no===94?'briar':'eruption')+'.webp?v=21'
   const low=!!globalThis.stdPower?.low
-  const dpr=stage?Math.min(low?(theatre?1.6:1.3):2,Math.max(devicePixelRatio,(theatre?576:432)/innerHeight),1920/innerWidth,1280/innerHeight):Math.min(low?1:2,devicePixelRatio,1600/innerWidth)
+  const dpr=stage?Math.min(low?1.6:2,Math.max(devicePixelRatio,576/innerHeight),1920/innerWidth,1280/innerHeight):Math.min(low?1:2,devicePixelRatio,1600/innerWidth)
   canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr)
+  c.imageSmoothingQuality='high'
   const H=canvas.height,W=canvas.width/H,duration=short?850:4000
   const dest=cell?.querySelector('.food .piece')?.getBoundingClientRect()
   const cx=dest?.width?(dest.left+dest.width*.5)/innerHeight:W*.67

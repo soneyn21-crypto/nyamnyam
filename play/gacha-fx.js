@@ -259,6 +259,19 @@
  const art=(id,form)=>{try{const r=collectionLab.list.find(r=>r.id===id);return summonedArt(r,Math.max(r.highGrade||1,form||1))||''}catch{try{return foodEvolutionArt(id,1)||''}catch{return ''}}};
  const nm=receipt=>{try{return cardUnitName(receipt.id,receipt.form)}catch{return receipt.id}};
  // The draw and foil ledgers have already settled. Only sort a display copy.
+ // Receipts are immutable here. Neither skip nor replay performs a transaction.
+ function packSummary(cards,auto=false){
+  const host=document.createElement('dialog'),grid=document.createElement('div');
+  host.className='sysReveal done receipt41';host.dataset.n=cards.length;host.setAttribute('aria-label','획득 카드 결과');
+  grid.className='sysRevealGrid';
+  const pager=showcase23.gallery(host,grid,cards,12);
+  const bar=document.createElement('div'),ok=document.createElement('button');
+  bar.className='sysRevealBar';ok.className='sysBtn primary';ok.type='button';ok.textContent='확인';
+  bar.append(ok);host.append(grid,pager,bar);document.body.append(host);
+  host.addEventListener('close',()=>host.remove(),{once:true});
+  host.showModal();ok.focus();ok.onclick=()=>host.close();
+  if(auto)showcase23.highlight(cards,true);
+ }
  function openPack(receipts,grades){
   const {faceFor,recipeById,packFor,applyCover}=window.cardPresentation;
   const featured=window.showcase23?.pack(receipts,grades);
@@ -279,13 +292,15 @@
   seal.append(pack,topSeal);
   let timer,index=0,startX,phase='sealed';
   function close(skip=false){
+   if(!stage.open)return;
    clearTimeout(timer);stage.close();stage.remove();
+   if(featured?.length){packSummary(featured,!skip);return}
    if(!skip)window.rewardShow?.({parts:[nm(best.receipt)],count:receipts.length,target:'도감 +',summary:receipts.length+'장 · '+nm(best.receipt),tier:Math.min(3,1+rank(best)),card:faceFor(recipeById(best.receipt.id),best.f,false,false,best.receipt.form)});
   }
   function flip(){
    clearTimeout(timer);
    if(featured?.length){
-    close(true);showcase23.highlight(featured,true);return
+    close();return
    }
    if(index===queue.length){close();return}
    const {receipt,f}=queue[index++];
@@ -309,7 +324,7 @@
   stage.onclick=e=>e.target.closest('.skip')?close(true):advance();
   stage.onpointerdown=e=>{startX=e.clientX};
   stage.onpointerup=e=>{
-   if(phase!=='sealed'||Math.abs(e.clientX-startX)<28)return;
+   if(e.target.closest(".skip")||phase!=='sealed'||Math.abs(e.clientX-startX)<28)return;
    const suppress=e=>e.stopImmediatePropagation();
    stage.addEventListener('click',suppress,{once:true,capture:true});
    setTimeout(()=>stage.removeEventListener('click',suppress,true),0);
@@ -320,7 +335,7 @@
  }
  window.stdGachaFx=(receipts,grades)=>{
   if(!receipts?.length)return;
-  if(reduced()){if(window.showcase23&&document.querySelector('#collectionLab[open]'))showcase23.highlight(showcase23.pack(receipts,grades));return}
+  if(reduced()&&window.showcase23){packSummary(showcase23.pack(receipts,grades));return}
   if(window.cardPresentation&&(receipts[0].attendance||document.querySelector('#collectionLab[open]'))){
    openPack(receipts,grades);return;
   }

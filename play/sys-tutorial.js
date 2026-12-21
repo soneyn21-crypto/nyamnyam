@@ -44,7 +44,13 @@
  };
  function tick(){
   const a=window.nyamSysBattle?.active;
-  if(!a||a.d||a.floor||finger)return;
+  if(!a||a.d||a.floor)return;
+  if(window.stdPreparing?.(player)||document.querySelector('.coachLayer:not([hidden])')){
+   if(finger)hide();
+   if(window.stdPreparing?.(player)&&a.w===1&&a.l===1)S.state.tut.hints.h11a=S.state.tut.hints.h11b=1;
+   return;
+  }
+  if(finger)return;
   if(typeof ended!=='undefined'&&ended)return;
   if($('overlay')&&!$('overlay').hidden||document.querySelector('dialog[open]')||document.querySelector('.cinema,.storySlides,[data-cinema-open]'))return;
   const list=STAGE_HINTS[a.w+'-'+a.l];if(!list)return;

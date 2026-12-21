@@ -192,10 +192,17 @@
  const GIMMICKS=['적 가속','보스 방어 상승','분열','공격력 하락','사거리 축소','일정 시간 무적','소환 칸 봉쇄','재료 부패','공속 하락','족보 봉인','아군 성급 강등'];
  const COUNTER={'적 가속':['field'],'보스 방어 상승':['pierce','single'],'분열':['chain','bigAoe','allAoe','midAoe'],'공격력 하락':['single','pierce'],'사거리 축소':['global'],'일정 시간 무적':['chain','field'],'소환 칸 봉쇄':['bigAoe','midAoe'],'재료 부패':['smallAoe','fan'],'공속 하락':['field','chain'],'족보 봉인':['allAoe','bigAoe'],'아군 성급 강등':['single','pierce']};
  function gimmicks(w,d=0){const a=GIMMICKS[(w*7+3)%GIMMICKS.length],b=GIMMICKS[(w*5+1)%GIMMICKS.length];return d>=2&&a!==b?[a,b]:[a]}
- function recommend(w=selected().w,d=selected().d){
+ // Pure preview. Weights rank candidates only, they never change battle stats.
+ function suggest(w,d,style='counter'){
+  const groups={crowd:['chain','field','bigAoe','allAoe','midAoe'],pierce:['pierce','single','fan']}
+  const preferred=id=>groups[style]?.includes(byId[id].skill)
+  const hero=S.form.hero||root.chefDeck?.current||null
+  const affinity=heroes().find(h=>h.id===hero)?.element
+  const preference=id=>(preferred(id)?1.32:1)*(affinity&&byId[id].element===affinity?1.01:1)
+
   const want=new Set(gimmicks(w,d).flatMap(g=>COUNTER[g]||[]));
   const mine=D.units.filter(u=>artOkOrFour(u.id)&&owned(u.id)).map(u=>u.id);
-  const score=id=>unitPower(id)*(want.has(byId[id].skill)?1.25:1)*(byId[id].range==='global'&&want.has('global')?1.2:1);
+  const score=id=>unitPower(id)*preference(id)*(want.has(byId[id].skill)?1.25:1)*(byId[id].range==='global'&&want.has('global')?1.2:1);
   const slots=Array(10).fill(null);const used=new Set();
   // 높은 칸부터 채우되 코스트 상한 안에서
   const order=[9,6,7,8,3,4,5,0,1,2];
@@ -214,7 +221,7 @@
    for(const c of frontier)put(groups[0],c);
    for(const id of mine){
     if(!slotFits(start,id))continue;
-    const price=byId[id].cost,base=unitPower(id);
+    const price=byId[id].cost,base=unitPower(id)*preference(id);
     for(let n=tier.size;n>0;n--)for(const c of groups[n-1].values()){
      if(c.cost+price>D.costCap)continue;
      put(groups[n],{cost:c.cost+price,bits:c.bits|masks.get(id),ids:c.ids.concat(id),p:c.p+base});
@@ -224,7 +231,13 @@
    for(const group of groups)for(const c of group.values())put(merged,c);
    frontier=[...merged.values()];start+=tier.size;
   }
-  const value=a=>battleMods({hp:1,speed:1},power(a)).dmg*(1+(counterPlan(boss,a).bonus+(synergy(a).secret?8:0))/100);
+  const value=a=>{
+   const p=power(a,hero),mods=battleMods({hp:1,speed:1},p)
+   // Rank equal capped multipliers by their actual power, instead of dropping cards.
+   const counter=counterPlan(boss,a).bonus+(synergy(a,hero).secret?8:0)
+   const weight=style==='counter'?1:1+.07*a.filter(id=>id&&preferred(id)).length
+   return mods.dmg*(1+counter/100)*weight+p*1e-9
+  };
   let best=value(slots);
   for(const c of frontier){
    const arr=Array(10).fill(null);
@@ -232,11 +245,27 @@
    const v=value(arr);
    if(v>best){slots.splice(0,10,...arr);best=v}
   }
-  S.form.slots=slots;
-  if(!slots.includes(S.form.focus))delete S.form.focus;
-  if(!S.form.hero&&root.chefDeck)S.form.hero=root.chefDeck.current;
-  if(!S.form.hero){const hs=heroes();let best=hs[0]?.id||null,bp=0;for(const h of hs){const p=power(slots,h.id);if(p>bp){bp=p;best=h.id}}S.form.hero=best}
-  if(!save())return {slots:S.form.slots,failed:true,gimmicks:[]};return {slots,want:[...want],gimmicks:gimmicks(w,d)};
+  let chef=hero
+  if(!chef){let bp=-1;for(const h of heroes()){const p=power(slots,h.id);if(p>bp){bp=p;chef=h.id}}}
+  const plan=counterPlan(boss,slots),syn=synergy(slots,chef)
+  return {slots,hero:chef,want:[...want],gimmicks:goals,style,bonus:plan.bonus+(syn.secret?8:0),power:power(slots,chef),specialists:slots.filter(id=>id&&preferred(id)).length}
+ }
+ function deckPlans(w=selected().w,d=selected().d){
+  const plans=[],seen=new Set()
+  for(const style of ['counter','crowd','pierce']){
+   const plan=suggest(w,d,style),key=plan.slots.filter(Boolean).sort().join(',')
+   if(!key||seen.has(key))continue
+   if(style!=='counter'&&plan.specialists<=plans[0].slots.filter(id=>id&&(style==='crowd'?['chain','field','bigAoe','allAoe','midAoe']:['pierce','single','fan']).includes(byId[id].skill)).length)continue
+   seen.add(key);plans.push(plan)
+  }
+  return plans
+ }
+ function recommend(w=selected().w,d=selected().d,style='counter',expected){
+  const result=suggest(w,d,style),{slots,hero}=result
+  if(!slots.some(Boolean)||expected&&(expected.hero!==hero||expected.slots.join(',')!==slots.join(',')))return {failed:true,gimmicks:[]}
+  S.form.slots=slots;S.form.hero=hero
+  if(!slots.includes(S.form.focus))delete S.form.focus
+  return save()?result:{slots:S.form.slots,failed:true,gimmicks:[]}
  }
  const artOkOrFour=id=>byId[id]?.kind==='four'||artOk(id);
 
@@ -385,7 +414,7 @@
   const sec=150+info.l*6;
   const want=info.gimmicks.flatMap(g=>COUNTER[g]||[])[0]||'single';
   return [
-   {id:'clean',text:'적을 한 마리도 놓치지 않기',test:s=>s.leaked===0},
+   {id:'clean',text:'동시 적 수를 한도의 30% 미만으로 유지',test:s=>s.leaked===0},
    {id:'time',text:sec+'초 안에 끝내기',test:s=>s.time>0&&s.time<=sec},
    {id:'form',text:(D.skillKo[want]||D.rangeKo[want]||'대응')+' 요리몬 편성',test:()=>S.form.slots.some(id=>id&&(byId[id]?.skill===want||byId[id]?.range===want))}
   ];
@@ -461,7 +490,7 @@
 
  // ── 이벤트: 4총사 주간 픽업 ───────────────────────────────
  const FOUR=D.units.filter(u=>u.kind==='four');
- const eventPortrait=id=>byId[id]?.kind==='four'?'art/four/'+id+'.webp':'';
+ const eventPortrait=id=>byId[id]?.kind==='four'?'art/four/'+id+'.webp?v=heaven41':'';
  function eventTaste(t=now()){return FOUR[weekNo(t)%FOUR.length]}
  const EV={direct:.05,fragPerPull:1,need:100,cost:1};
  function eventInfo(){const u=eventTaste();return {unit:u,frags:S.frags[u.id]||0,need:EV.need,direct:EV.direct,owned:!!owned(u.id),ends:(weekNo()+1)*7*864e5-3*864e5,tickets:S.eventTickets}}
@@ -498,8 +527,8 @@
   return {
    missions:unlocked('missions')&&[...m.daily,...m.weekly].some(x=>x.done&&!x.claimed),
    pass:unlocked('pass')&&passRows().some(r=>r.open&&(!r.gotFree||S.pass.premium&&!r.gotPaid)),
-   mail:S.mail.some(x=>!x.claimed),notice:notices().some(n=>!n.read),
-   gacha:unlocked('gacha')&&S.tickets>=10,event:unlocked('event')&&S.eventTickets>0
+   shop:!S.tut.packOpened&&(S.tut.step==='pack'||S.pending==='introPack'),mail:S.mail.some(x=>!x.claimed),notice:notices().some(n=>!n.read),
+   gacha:false,event:false
   };
  }
  function metric(k){if(!S.metrics[k]){S.metrics[k]=now()}}
@@ -510,7 +539,7 @@
  root.nyamSys={KEY,D,byId,exclusive,get issue(){return issue},get state(){return S},save,reload(){S=load();if(!invalid){flushGold();stable=JSON.stringify(S)}return S},reset(){S=fresh();seedStart(S);save();return S},
   setRandom(f){rnd=f},dayKey,weekNo,
   units:D.units,pool,livePool,artOk,owned,copies,unitBonus,codex,heroes,heroFactor,
-  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,useDeck,recommend,gimmicks,counterPlan,strategyTip,COUNTER,
+  slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,useDeck,recommend,deckPlans,gimmicks,counterPlan,strategyTip,COUNTER,
   coverage,coverCells,PATH,inRange,
   rates,gachaLevel,bundles,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,

@@ -1,0 +1,36 @@
+@layer cardShop{
+html body dialog.inventory[open]{height:min(88dvh,610px)!important;width:min(91vw,980px)!important;background:#f7eedb!important;color:#482b1a!important;overflow:hidden!important;display:flex!important;flex-direction:column;padding:0!important;border:3px solid #b78139!important;box-shadow:0 0 0 3px #4c3020,0 8px 32px #160e15ab!important}
+html body dialog.inventory header{padding:9px;background:linear-gradient(#265e59,#112d34);align-items:center}
+html body dialog.inventory header button{margin:0;min-height:36px!important;height:clamp(36px,10dvh,52px)!important;min-width:0!important;flex:1;padding:0 2px!important;font:clamp(12px,1.9vw,19px) Kitchen!important;white-space:nowrap;border-radius:10px!important;background:linear-gradient(#fffdf3,#e6cea7)!important;color:#462d21!important;border:1px solid #cb9746!important;text-shadow:none!important}
+html body dialog.inventory header button[aria-pressed=true]{background:linear-gradient(#61b275,#1e673e)!important;color:white!important;box-shadow:inset 0 0 0 2px #ffe295}
+html body dialog.inventory header button:last-child{flex:none;width:40px!important;background:transparent!important}
+html body dialog.inventory section{padding:10px!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-content:start;gap:9px!important;min-height:0;overflow:auto!important}
+html body dialog.inventory section .bagCell{position:relative;min-width:0!important;display:grid!important;height:clamp(127px,32dvh,186px)!important;grid-template-rows:minmax(0,1fr) 2.15em 1.45em;grid-template-columns:minmax(0,1fr);justify-items:center;overflow:hidden!important;box-sizing:border-box;gap:2px;padding:7px!important;border-radius:13px!important;border:1px solid #c9ae84!important;background:linear-gradient(#fffef7,#fff8ea)!important;color:#38251b!important;box-shadow:0 2px 3px #5a301527;text-shadow:none!important;font:clamp(13px,1.8vw,18px)/1.05 Kitchen!important}
+html body dialog.inventory section .bagCell[data-active=true]{border:2px solid #248967!important;background:#effbf2!important}
+.inventory .bagPreview{height:100%;width:100%;display:grid;place-items:center;position:relative;overflow:hidden;container-type:size}
+.inventory .bagPreview>*{width:90%!important;height:95%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;position:relative!important;inset:auto!important;border-radius:8px}
+.inventory .bagPreview :is(.honeySample,.stdGuideArt,.mini>*){width: min(92cqh,94cqw)!important;height:min(92cqh,94cqw)!important}
+.inventory .bagPreview img{object-fit:contain!important;max-width:100%!important;max-height:100%!important}
+.inventory .bagPreview .rice23{width:75%!important;height:75%!important;position:absolute!important;inset:12.5%!important;transform:none!important}
+.inventory .bagCell strong{word-break:keep-all;overflow-wrap:anywhere;text-align:center;line-height:1.07!important}
+.inventory .bagCell small{background:#f2e3ca;color:#674019;padding:2px 10px;border-radius:9px;font:inherit;font-size:.84em}
+.inventory .bagCell[data-active=true] small{background:#126648;color:#fff}
+.inventory .bagCell>b{background:#4c3225;color:#ffedb3!important;border-radius:10px;padding:3px 7px;z-index:2}
+.inventory .bagEmpty{grid-column:1/-1;text-align:center}
+@media(max-width:720px){html body dialog.inventory section{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+}
+html body #store #shelf #adShelf.free41{display:contents!important}
+html body #store #adShelf.free41 article.stdCard{display:grid!important;grid-template-rows:minmax(0,1fr) auto auto auto!important;gap:2px!important;justify-items:center;min-width:0}
+#store #adShelf.free41 .stdArt img{width:100%;height:100%;object-fit:contain}
+#store #adShelf.free41 small{color:#78441d;font:clamp(10px,2.9dvh,15px) Kitchen}
+#store #adShelf.free41 button{width:100%}
+html body :is(.claim41,.sysPack,.sysPassCell:enabled,.sysMission button:enabled,.sysMail button:enabled,.attClaim:enabled,.passAll:enabled,.passStep button:enabled,.msAll:enabled,.msList button:enabled){position:relative}
+html body :is(.claim41,.sysPack,.sysPassCell:enabled,.sysMission button:enabled,.sysMail button:enabled,.attClaim:enabled,.passAll:enabled,.passStep button:enabled,.msAll:enabled,.msList button:enabled)::after{
+ content:""!important;display:block!important;position:absolute!important;inset:2px 3px auto auto!important;width:clamp(9px,2.5dvh,14px)!important;height:clamp(9px,2.5dvh,14px)!important;background:radial-gradient(circle at 33% 25%,#fff5ae 2%,#ff5040 27%,#eb1113 56%,#9f0704)!important;border:1.5px solid #ffe7ac!important;box-shadow:0 1px 3px #5b0b08!important;border-radius:50%!important;pointer-events:none;z-index:9;transform:none!important}
+@layer cardShop{
+html body #store.stdShop #shelf article#freeShelf41{position:relative;grid-template-rows:minmax(0,1fr) auto auto!important}
+html body #store.stdShop #shelf article#freeShelf41 small{position:absolute;right:5px;top:4px;font:clamp(10px,2.7dvh,15px) Kitchen;background:#166448;color:white;border-radius:8px;padding:2px 6px}
+html body #store #shelf #freeShelf41 img{height:80%!important;width:70%!important;object-fit:contain}
+html body dialog.inventory header button[data-filter][aria-pressed=true]{color:#442510!important;background:#ffe2a5!important;text-shadow:none!important}
+html body dialog.inventory .bagPreview img:not(.rice23){object-fit:contain!important;max-height:92cqh!important;max-width:85cqw!important;width:auto!important;height:auto!important}
+}

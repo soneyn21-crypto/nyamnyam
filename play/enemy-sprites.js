@@ -468,7 +468,11 @@ function paintCrowd(fraction,now){
 function drawLane(fraction,now,gpu){
  const c=crowdContext,w=Math.round(laneWidth),h=Math.round(laneHeight);
  const target=gpu?crowdLayer:c.canvas;
- if(target.width!==w||target.height!==h){target.width=w;target.height=h}
+ // Scale presentation only. Preserve combat and pointer coordinates in CSS pixels.
+ const ratio=Math.max(1,Math.min(devicePixelRatio,globalThis.stdPower?.low?1.4:2,Math.sqrt(920000/(w*h||1))))
+ const px=Math.round(w*ratio),py=Math.round(h*ratio)
+ if(target.width!==px||target.height!==py){target.width=px;target.height=py}
+ if(!gpu)c.setTransform(px/(w||1),0,0,py/(h||1),0,0)
  if(gpu){gpu.begin(w,h);globalThis.battleScene?.units(gpu,w,h)}else c.clearRect(0,0,w,h);
  const still=stillEnemies?.matches;
  const compact=globalThis.stdPower?.low&&crowdSize>=80;
@@ -610,8 +614,8 @@ function crowdDamage(hits,group=false){
   if(!(q.loss>0))continue;
   if(!n.tile){
    n.tile=document.createElement('canvas');
-   n.tile.width=96;n.tile.height=72;
-   const ctx=n.ctx=n.tile.getContext('2d');
+   n.tile.width=192;n.tile.height=144;
+   const ctx=n.ctx=n.tile.getContext('2d');ctx.scale(2,2);
    ctx.font='bold 14px sans-serif';ctx.textAlign='center';
    ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#421729';
   }
@@ -620,15 +624,15 @@ function crowdDamage(hits,group=false){
   const rows=q.lines?.length?q.lines:[q];
   n.strong=!!strong;
   n.badge=!!badge?.naturalWidth&&leading++<2;
-  n.count=n.badge?2:Math.min(3,rows.length);
+  n.count=n.badge?3:Math.min(3,rows.length);
   n.ctx.clearRect(0,0,96,72);
   if(n.badge){
    const ctx=n.ctx,text=(q.critical?'★':'')+fmtDmg(q.loss);
-   ctx.drawImage(badge,0,0,96,48);
+   ctx.drawImage(badge,0,0,96,63);
    ctx.font='900 '+(strong?21:18)+'px Kitchen,sans-serif';
    ctx.strokeStyle='#240f1c';ctx.lineWidth=4;
-   ctx.strokeText(text,48,31,64);
-   ctx.fillStyle=strong?'#fff299':'#fff';ctx.fillText(text,48,31,64);ctx.lineWidth=3;
+   ctx.strokeText(text,48,38,76);
+   ctx.fillStyle=strong?'#fff299':'#fff';ctx.fillText(text,48,38,76);ctx.lineWidth=3;
    continue
   }
   for(let j=0;j<n.count;j++){
@@ -667,7 +671,7 @@ function paintCrowdNumbers(c,w,h,gpu,now=performance.now()){
   const scale=n.strong||n.badge?1+(n.strong?.32:.15)*Math.sin(Math.PI*Math.min(1,age/121))-.17*Math.max(0,(age-225)/70):1+.17*Math.sin(Math.PI*Math.min(1,age/145));
   if(gpu){gpu.number(n,x+48,y+12,scale);continue}
   c.save();c.translate(x+48,y+12);if(n.crit)c.rotate(-.12);c.scale(scale,scale);
-  c.drawImage(n.tile,-48,-12);c.restore();
+  c.drawImage(n.tile,-48,-12,96,72);c.restore();
  }
 }
 

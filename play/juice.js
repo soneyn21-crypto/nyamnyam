@@ -1,7 +1,7 @@
 // 2026-12-13 대표: "스프라이트나 에셋이나 움직임 기법이나 모션 같은 것도 모아서 인게임 적용까지"
 // 표시만 담당하는 층(판정·피해·저장·소리는 건드리지 않음). 기존 확정 연출(hitfeel·battlefx·dishes 타격감) 위에 얹는다.
 // 1) 적 등장: 땅에서 쏙 튀어나오며 찌그러졌다 펴짐 + 흙먼지 고리
-// 2) 적 처치: 몽글몽글 연기 구름 + 반짝 별 (보스는 금빛 큰 타격 시트)
+// 2) 적 처치: 피격 잔상과 파편은 hitfeel에서 처리 (보스는 금빛 큰 타격 시트)
 // 3) 위험 경고: 살아있는 적이 한도의 70%를 넘으면 판 가장자리가 붉게 숨쉬듯 깜빡임(88% 이상은 더 진하고 빠르게)
 // 그림: art/fx/kn/ (Kenney Particle Pack CC0, CodeManu VFX via Brackeys VFX Bundle) — CREDITS-art.md 참고
 (function(){
@@ -57,24 +57,9 @@
   const a=d.animate(k,{duration:ms,easing:'steps('+(N-1)+',jump-end)',fill:'forwards'});
   const done=()=>{d.remove();live=Math.max(0,live-1)};a.onfinish=done;a.oncancel=done;
  }
- // ── 1) 처치: 연기 구름 + 반짝 별
+ // Ordinary deaths already have a directional recoil, edge shards and ground fractures.
  function puff(x,y,w,boss){
-  const s=Math.max(34,w*(boss?2.2:1.35)),n=boss?5:3,cols=['#fff8e8','#fff1d6','#ffe9f0'];
-  if(boss){sheet(x,y,s*1.6,520);particle('circle-05',x,y,s*1.8,'#fff3c4',[{s:.3,o:.9},{s:1.4,o:0}],420,'ease-out',60)}
-  for(let i=0;i<n;i++){
-   const a=Math.random()*Math.PI*2,r=s*(.18+Math.random()*.22);
-   if(i===0)particle('smoke-08',x,y+s*.12,s*.9,'#d9bf98',[{s:.4,o:.55},{t:.35,s:1,o:.45},{s:1.2,o:0,dy:6}],520,undefined,boss?60:36);
-   particle(i%2?'smoke-07':'smoke-08',x,y,s*(.7+Math.random()*.3),cols[i%3],
-    [{s:.35,o:.95,r:0},{t:.3,s:.95,o:.9,dx:Math.cos(a)*r*.6,dy:Math.sin(a)*r*.6},{s:1.25,o:0,dx:Math.cos(a)*r,dy:Math.sin(a)*r-8,r:(Math.random()-.5)*60}],
-    (boss?640:470)+Math.random()*120,undefined,boss?60:36);
-  }
-  const stars=boss?6:2;
-  for(let i=0;i<stars;i++){
-   const a=Math.random()*Math.PI*2,r=s*(.35+Math.random()*.35);
-   particle(i%2?'star-06':'star-07',x,y,s*.55,i%2?'#ffe27a':'#ffffff',
-    [{s:.2,o:0},{t:.25,s:1,o:1,dx:Math.cos(a)*r*.7,dy:Math.sin(a)*r*.7},{s:.1,o:0,dx:Math.cos(a)*r,dy:Math.sin(a)*r,r:90}],
-    380+Math.random()*160,'ease-out',boss?60:36);
-  }
+  if(boss)sheet(x,y,Math.max(50,w*2.4),310);
  }
  const base=dealDamage;
  window.dealDamage=function(target,amount,cap){
@@ -82,7 +67,7 @@
   try{
    // Batched enemies already have a canvas finisher. Avoid scanning the
    // entire wave for every kill when there is no DOM sprite to decorate.
-   if(loss>0&&target&&!(target.hp>0)&&!globalThis.stdPower?.low){
+   if(loss>0&&target?.type==='boss'&&!(target.hp>0)&&!globalThis.stdPower?.low){
     const n=mobNodes.get(target);
     if(n&&liveGame()&&sprites()&&player.enemies.includes(target)){
      const p=at(n.el,target);if(p)puff(p[0],p[1],p[2],target.type==='boss');

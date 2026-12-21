@@ -371,11 +371,18 @@
     for(const b of header.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===key));
     grid.replaceChildren();
     function entry(type,label,art,action,qty){
-     if(key&&type!==key)return;
+     if(key?type!==key:!action)return;
      const cell=document.createElement(action?'button':'div');cell.className='bagCell';
      if(action){cell.type='button';cell.onclick=action}
-     cell.innerHTML=art||'';
-     cell.append(label);itemMark(cell,type);
+     const [name,status]=label.split(' · ');
+     const preview=document.createElement('span');preview.className='bagPreview';preview.innerHTML=art||'';
+     const title=document.createElement('strong');title.textContent=name;
+     const note=document.createElement('small');note.textContent=status||(type==='equip'?'영웅 장비':'영구 보유');
+     cell.dataset.active=String(status==='장착 중'||status==='자동 켜짐');
+     cell.append(preview,title,note);
+     if(cell.dataset.active==='true')cell.style.order=-1;
+     if(action)cell.setAttribute('aria-label',label);
+     if(type==='card')preview.classList.add('mini');
      if(qty){const cnt=document.createElement('b');cnt.textContent='×'+qty;cell.append(cnt)}
      grid.append(cell);
     }
@@ -384,22 +391,23 @@
      if(i.group&&owned.has(i.id))entry('equip',i.name+(equipped[i.group]===i.id?' · 장착 중':' · 장착'),i.art,()=>{buyOrEquip(i);draw(key)});
     }
     if(typeof heroGrowth!=='undefined'&&el('heroJob')?.value!=='none'){
-     for(const i of heroGrowth.items.filter(x=>x.level<=heroGrowth.level()))entry('equip',i.name+(heroGrowth.st.equipped[i.slot]===i.id?' · 장착 중':''),kitIcon('chefhat'));
+     for(const i of heroGrowth.items.filter(x=>x.level<=heroGrowth.level()))entry('hero',i.name+(heroGrowth.st.equipped[i.slot]===i.id?' · 장착 중':''),kitIcon('chefhat'));
      for(const [k,v] of Object.entries(heroGrowth.st.invest))if(v)entry('permanent',({power:'공격',skill:'기술',cooldown:'재사용'})[k]+' +'+v,kitIcon('chefhat'));
     }
     const st=collectionLab.state;
     if(document.querySelector('.lobProfile[data-patron]'))entry('permanent','첫 단골 칭호',kitIcon('medal-purple'));
     if(st.owned.growth)entry('permanent','성장 기념 배지',kitIcon('medal-purple'));
     if(typeof speedOwned==='function'&&speedOwned())entry('permanent','전투 3배속',guideArt('guide-speed'));
-    for(const r of collectionLab.list)if(st.cards[r.id])entry('permanent',cardUnitName(r.id,st.attendance?.cards?.[r.id]?.grade)+' · Lv.'+(st.levels[r.id]||0),kitIcon('cards'),null,st.cards[r.id]);
-    if(!grid.children.length)grid.append('아직 보유한 아이템이 없어요.');
+    for(const r of collectionLab.list)if(st.cards[r.id])entry('card',cardUnitName(r.id,st.attendance?.cards?.[r.id]?.grade)+' · Lv.'+(st.levels[r.id]||0),key==='card'&&(window.art53?.preview(r.id,6)||kitIcon('cards')),null,st.cards[r.id]);
+    if(!grid.children.length)grid.innerHTML='<p class="bagEmpty">이 분류에 보유한 아이템이 없어요.</p>';
+    grid.scrollTop=0;
    }
-   for(const [key,label] of [['','전체'],['equip','장착'],['permanent','영구'],['once','1회'],['close','닫기']]){
+   for(const [key,label] of [['','사용'],['equip','장비'],['once','소모품'],['hero','영웅'],['card','카드'],['permanent','영구'],['close','닫기']]){
     const b=document.createElement('button');b.textContent=label;b.type='button';
-    if(key!=='close')b.dataset.filter=key;
+    if(key!=='close'){b.dataset.filter=key;b.style.setProperty('color','#462d21','important')}
     b.onclick=()=>key==='close'?d.close():draw(key);header.append(b);
    }
-   draw('');d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+   draw('');if(grid.querySelector('.bagEmpty'))draw('permanent');d.onclose=()=>d.remove();document.body.append(d);d.showModal();
   };
   for(const n of [store.querySelector(':scope>small'),store.querySelector('.balances'),store.querySelector('.shopTabs'),el('wearing'),filters,el('topUp')])if(n)n.hidden=true;
   const body=document.createElement('div');body.className='stdBody';

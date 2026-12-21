@@ -13,8 +13,9 @@
   try{
    const scene=document.querySelector('.filmScreen[open]')||document.querySelector('#supperBook[open]');
    if(scene?.dataset.score)return scene.dataset.score==='boss'?'boss':'story-'+scene.dataset.score;
-   if(document.querySelector('dialog[data-arena][open]'))return 'story-forge';
-   if(document.querySelector('#heroPanel[open],#sysHub[open][data-section=form]'))return 'story-oath';
+   const league=document.querySelector('dialog[data-arena][open]');
+   if(league)return league.querySelector('div')?.shadowRoot?.querySelector('.raid')?'raid':'story-forge';
+   if(document.querySelector('#heroPanel[open],#sysHub[open][data-section=form]'))return 'study';
    if(document.querySelector('#sysHub[open][data-section=camp],#cinemaTheater[open],.nyBook[open]'))return 'story-archive';
 
    if(document.querySelector('.passBook[open],#sysHub[open][data-section=missions]'))return 'daily';
@@ -28,12 +29,17 @@
    if(!$('homeScreen')?.hidden||!player)return 'lobby';
    if(ended)return battleOutcome()==='win'?'win':'lose';
    if(modal&&$('dialog')?.classList.contains('jokerchoice'))return player.stageNo%2===0?'spooky':'joker';
-   const alive=(player.enemies||[]).filter(e=>e.hp>0);
-   if(alive.some(e=>e.type==='boss'))return player.stageNo===10?'finale':'boss';
+   const alive=player.enemies||[];
+   if(alive.some(e=>e.type==='boss'&&e.hp>0))return player.stageNo===10?'finale':'boss';
    if(!player.bossSpawn&&player.time>=134&&bossStage(player))return 'omen';
    if(alive.length>=defeatLimit()*.6)return 'danger';
    if(mode==='solo'&&!player.cooks&&!player.time)return 'map'+(player.stageNo||1);
-   if(mode==='solo'&&player.time>=28)return 'march'+(player.stageNo||1);
+   if(mode==='solo'&&player.time>=28){
+    const zone=player.stageNo||1;
+    if(zone===1||zone===2||zone===4)return 'battle';
+    if(zone===6||zone===8||zone===10)return 'forge';
+    return 'march'+zone;
+   }
    return 'battle';
   }catch{return 'lobby'}
  }
@@ -51,13 +57,15 @@
   spooky:['joker-spooky',0,98.1,.42]
  };
  const oneShot=new Set(['win','lose','omen']);
- const fallback={finale:'boss',spooky:'joker'};
+ const score={lobby:'hearth',map1:'study',study:'study',shop:'plaza',battle:'rush',forge:'forge',raid:'raid',boss:'raid'};
+ const fallback={raid:'boss',forge:'battle',study:'story-oath',finale:'boss',spooky:'joker'};
  const config=new WeakMap();
  // Preserve the battle phrase across a Joker choice, but never across runs.
  let interrupted=null;
  function play(key,repeat=false,local=false){
   if(key===current&&!repeat)return;
-  const custom=window.stdAssets?.music?.[key];
+  const theme=!local&&score[key];
+  const custom=theme?'s/score41/'+theme+'.mp3?v=one41':window.stdAssets?.music?.[key];
   const cue=!custom&&!local&&px[key];
   const url=cue?'s/px/bgm/'+cue[0]+'.mp3':(!local&&custom)||'s/'+(fallback[key]||key)+'.mp3';
   if((key==='joker'||key==='spooky')&&/^(battle|march[0-9]+|danger|boss|finale)$/.test(current)){
@@ -70,11 +78,12 @@
   }
   const next=decks[1-front];
   next.pause();next.volume=0;
-  config.set(next,{local,end:cue?cue[2]:Infinity,gain:cue?cue[3]:1});
+  config.set(next,{local,end:cue?cue[2]:Infinity,gain:theme?(['rush','raid','forge'].includes(theme)?.57:.74):cue?cue[3]:1});
   next.onerror=()=>{
    if(next===decks[front]&&!local&&allowed()&&musicWanted&&BASE)play(key,true,true);
   };
   current=key;front=1-front;
+  next.loop=!!theme;
   next.src=url;
   next.currentTime=start;
   next.play().catch(()=>{});
@@ -96,7 +105,7 @@
    const on=allowed()&&musicWanted&&BASE>0;
    if(on&&now>=checkAt){play(want());checkAt=now+100}
    const a=decks[front],info=config.get(a);
-   if(on&&info&&!oneShot.has(current)&&!a.seeking&&
+   if(on&&info&&!a.loop&&!oneShot.has(current)&&!a.seeking&&
       (a.ended||Math.min(a.duration,info.end)-a.currentTime<=FADE/1000))play(current,true,info.local);
    const target=on?BASE*(now<duckUntil?duckLevel:1):0;
    const ready=decks[front].readyState>=2&&!decks[front].seeking;
@@ -118,7 +127,7 @@
  const unlock=()=>{if(unlocked)return;unlocked=true;if(allowed()&&musicWanted&&BASE)play(want())};
  addEventListener('pointerdown',unlock,{capture:true});
  addEventListener('keydown',unlock,{capture:true});
- addEventListener('stdassets',()=>{if(window.stdAssets?.music?.[current])current=''});
+ addEventListener('stdassets',()=>{if(!score[current]&&window.stdAssets?.music?.[current])current=''});
  resumeMusic();
  window.stdMusic={
   duck(ms,level=.15){const now=performance.now();if(now<duckUntil&&duckLevel<level)return;duckUntil=now+ms;duckLevel=level},

@@ -168,22 +168,30 @@
   const seed=(Date.now()/1000|0)+(s?.n||0);const pool=CFG.deals.map((d,i)=>[d,(seed*31+i*17)%97]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0][0]);
   const n={day:dayKey(),n:(s?.n||0)+1,ids:pool,bought:[]};write('deals',n);return n;
  }
+ function tile41(box,shelf){const tile=box.firstElementChild;tile.id='freeShelf41';tile.classList.add('free41');shelf.append(tile)}
  function shelfUI(){
   const shelf=document.getElementById('shelf');
   const section=document.querySelector('#store[open] .stdTabs [aria-pressed=true]')?.dataset.section;
   const on=['free','utility','money'].includes(section)&&document.getElementById('shopSearch')?.parentElement.hidden;
-  const old=document.getElementById('adShelf');
+  const old=document.querySelector('#adShelf,#freeShelf41');
   if(!shelf||!on){old?.remove();return}
   if(old&&old.parentElement===shelf&&shelf.lastElementChild===old)return;
   old?.remove();
   const box=document.createElement('div');box.id='adShelf';
   const h=t=>{const e=document.createElement('h3');e.className='adHead';e.textContent=t;box.append(e)};
   if(section==='free'){
-  if(available())h('광고 보상');
+
   const draw=button('adFreeDraw','무료 뽑기 '+Math.max(0,left('freeDraw'))+'/'+CFG.limits.freeDraw,async()=>{
    if(await rewarded('freeDraw',()=>addTokens(CFG.drawTokens))){toast('뽑기권 +'+CFG.drawTokens+'장 (뽑기 1회분)');redraw()}});
-  draw.disabled=left('freeDraw')<=0;if(available())box.append(draw);
-  if(box.children.length)shelf.append(box);return}
+  if(available()){
+   box.id='freeShelf41';box.className='free41';
+   const tile=document.createElement('article');tile.className='stdCard';
+   const count=Math.max(0,left('freeDraw'));
+   tile.innerHTML='<div class="stdArt" style="grid-row:1!important;height:100%!important;background:transparent url(art/ui/icon-ticket.webp) center / auto 72% no-repeat!important"></div><b class="stdName" style="grid-row:2!important">뽑기권 '+CFG.drawTokens+'장</b><span style="position:absolute;top:2px;right:3px;padding:1px 5px;background:#166248;color:white!important;border-radius:7px;font:clamp(10px,3dvh,15px) Kitchen">'+count+'회</span>';
+   draw.disabled=!count;draw.className='stdPrice';draw.dataset.glyph='gift';draw.textContent=!count?'오늘 완료':adFree()?'바로 받기':'광고 보고 받기';
+   draw.style.setProperty('grid-row','3','important');tile.append(draw);box.append(tile);
+  }
+  if(box.children.length){tile41(box,shelf)}return}
   if(section==='utility'){
   box.className='deals23';h('주방 특가');
   const ds=deals(false),row=document.createElement('div');row.className='adDeals';
@@ -221,7 +229,7 @@
   shelf.append(box);
  }
  const confirmBuy=()=>true;// 가짜 구매 흐름: 결제창 없이 영수증만 남긴다.
- function redraw(){document.getElementById('adShelf')?.remove();shelfUI()}
+ function redraw(){document.querySelector('#adShelf,#freeShelf41')?.remove();shelfUI()}
  new MutationObserver(shelfUI).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','open']});
 
  // 6) 방치 보상: 최대 8시간 · 기기 시간 되돌리기 방지
@@ -266,5 +274,5 @@
  setTimeout(checkIdle,1800);
  document.getElementById("guest")?.addEventListener("click",()=>setTimeout(checkIdle,650));
  new MutationObserver(()=>{if(!document.getElementById('homeScreen')?.hidden)setTimeout(checkIdle,400)}).observe(document.getElementById('homeScreen')||document.body,{attributes:true,attributeFilter:['hidden']});
- window.nyamAds={cfg:CFG,rewarded,left,adFree,setAdFree:v=>!release&&write('adfree',!!v),idleReward,checkIdle,idleState,deals,provider};
+ window.nyamAds={available,cfg:CFG,rewarded,left,adFree,setAdFree:v=>!release&&write('adfree',!!v),idleReward,checkIdle,idleState,deals,provider};
 })();
