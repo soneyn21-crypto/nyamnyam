@@ -61,7 +61,8 @@
  // ── 1-3 클리어 후: 선물(입문 팩) → 편성 ─────────────────
  function packFlow(){
   S.state.pending='introPack';S.save();
-  setTimeout(()=>{const t=$('sysHubOpen');if(!point(t,'선물이 도착했어요!',()=>{}))window.nyamSysUI?.open('shop')},350);
+  // The player already requested the gift on the results screen.
+  if(!S.state.tut.packOpened)window.nyamSysUI?.open('shop');
  }
  function onTab(id){
   const st=S.state;

@@ -382,7 +382,9 @@
   // Transition out of the tutorial before the first guaranteed starter pack.
   // Existing progression resumes as soon as the deck clears this minimum.
   const entry=info.w===1&&info.d===0&&!info.floor;
-  const base=entry&&info.l<=5?.72:.35;
+  // The level map jumps from 8 to 10 at the first boss. Keep the
+  // opening floor through world one if the free pack is still unequipped.
+  const base=!entry ? .35 : info.l===4 ? .84 : .88;
   const ratio=Math.max(base,p/D.pRef);
   return {hp:info.hp,speed:info.speed,dmg:Math.min(4000,Math.pow(ratio,D.k))};
  }
