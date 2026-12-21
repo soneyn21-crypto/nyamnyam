@@ -179,6 +179,7 @@ body[data-turn="fight"] .pairSpark{display:none}
  function enterPrep(s){
   if(phase==='fight')cancelUnitDrag();
   phase='prep';
+  if(s.guardian)window.divinity41?.restTurn(s);
   if(!on())return;
   document.body.dataset.turn='prep';
   // Clear both renderers, never the simulation's survivor list or pending arrivals.
@@ -193,7 +194,7 @@ body[data-turn="fight"] .pairSpark{display:none}
  }
  // Reattach a live turn without re-dealing, merging or starting a second fight.
  function restoreTurn(s,turn){
-  if(!on()||!turn||turn.phase!=='fight'||!s.cooks||
+  if(!on()||!turn||turn.phase!=='fight'||(!s.cooks&&!s.guardian)||
      !Number.isSafeInteger(turn.kills)||turn.kills<0||turn.kills>s.kills)return;
   owner=s;phase='fight';waveStartKills=turn.kills;
   document.body.dataset.turn=phase;
@@ -255,7 +256,7 @@ body[data-turn="fight"] .pairSpark{display:none}
    btn.classList.remove('p16Float');
    for(const key of ['left','top','--floatHeight'])btn.style.removeProperty(key);
   }
-  const disabled=phase==='fight'||!s.cooks;
+  const disabled=phase==='fight'||(!s.cooks&&!s.guardian);
   if(btn.hidden!==disabled)btn.hidden=disabled;
   if(btn.disabled!==disabled)btn.disabled=disabled;
   if(!btn.firstElementChild)btn.replaceChildren(document.createElement("span"));
@@ -272,7 +273,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const now=performance.now();if(busy){if(!yieldSince)yieldSince=now;if(now-yieldSince>4000)busy=false;clearTimeout(yieldTimer);yieldTimer=setTimeout(yieldTo,4100)}else yieldSince=0;
   bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||!s.cooks)return;combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();
+ function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||(!s.cooks&&!s.guardian))return;if(!playing&&s.guardian){window.start();syncBattleSleep()}combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();
   // Mount the combat passes alongside the HUD. Do not invalidate the
   // whole arena at the instant of the first skill and first defeat.
   if(playing&&globalThis.stdPower?.low&&laneWidth>0&&laneHeight>0){

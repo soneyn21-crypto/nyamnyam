@@ -319,14 +319,15 @@
   // 고른 칸에 넣을 수 있는 카드
   const so=S.slotOf(pickSlot),cands=D.units.map(u=>u.id).filter(id=>S.owned(id)&&S.slotFits(pickSlot,id)&&(art53.available(id)||S.artOk(id)||S.byId[id].kind==='four')).sort((a,b)=>S.unitPower(b)-S.unitPower(a));
   const source=so.id==='top'?'event':'gacha';
-  const hint=h('p','sysHint',cands.length?'카드를 눌러 편성 · 선택한 카드를 다시 누르면 해제':source==='event'?'★8 요리몬은 주간 이벤트 픽업에서 획득할 수 있어요':'이 등급의 카드를 뽑기에서 획득해 주세요');
+  const hint=h('p','sysHint',so.id==='top'&&cands.length?'솔로 시작 시 14칸에 자동 소환 · 한 번 더 눌러 해제':cands.length?'카드를 눌러 편성 · 선택한 카드를 다시 누르면 해제':source==='event'?'★8 요리몬은 주간 이벤트 픽업에서 획득할 수 있어요':'이 등급의 카드를 뽑기에서 획득해 주세요');
   sheet.append(hint);
   const list=h('div','sysPick');
   const summonRoutes=new Map([...series53.linkDeck(st.form.slots)].map(([key,unit])=>[unit,dish(key).name]));
   for(const id of cands){
    const u=S.byId[id],c=card(id,bestRar(id));
    const b=h('button','sysPickBtn');b.type='button';if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));
-   b.append(h('small','',RANGE_ICON[u.range]+' '+D.rangeKo[u.range]+' · '+D.skillKo[u.skill]+' · '+S.formatPower(S.unitPower(id))));
+   const beast=window.divinity41?.skill(id);
+   b.append(h('small','',beast?esc(beast[0])+'<br>전투력 '+S.formatPower(S.unitPower(id)):RANGE_ICON[u.range]+' '+D.rangeKo[u.range]+' · '+D.skillKo[u.skill]+' · '+S.formatPower(S.unitPower(id))));
    b.classList.toggle('on',st.form.slots[pickSlot]===id);
    const at=st.form.slots.indexOf(id);
    b.prepend(h('b','',esc(summonRoutes.get(id)||u.foodName||u.name)));
@@ -347,7 +348,7 @@
   sheet.append(list);
   // 사거리 커버 미리보기(고른 칸 유닛)
   const cur=st.form.slots[pickSlot]&&S.byId[st.form.slots[pickSlot]];
-  if(cur)sheet.append(rangePreview(cur));
+  if(cur&&so.id!=='top')sheet.append(rangePreview(cur));
  }
  function bestRar(id){const o=S.owned(id)||{};for(const r of ['UR','SSR','SR','R','N'])if(o[r])return r;return 'N'}
  // 네모 길 위 커버 구간을 빛나게 + 커버율 %
@@ -500,6 +501,7 @@
   }
   if(S.eventPortrait(id)){
    row.replaceChildren(h('div','fourDetail',eventImage(id)));
+   const skill=window.divinity41?.skill(id);if(skill)d.append(h('p','sysHint',skill[0]+' · '+skill[1]+' 솔로 전장 14칸을 차지해요.'));
    if(!S.owned(id))d.querySelectorAll('p')[1].textContent='미수집 · '+u.hero+' 주간 이벤트 픽업에서 획득';
   }
   d.querySelector('h3').after(row);

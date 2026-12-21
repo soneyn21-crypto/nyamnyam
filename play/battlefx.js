@@ -998,7 +998,7 @@
   if(!inUnitRange(i,u,e)||globalThis.motionBank?.visible===false||impactPrefs.sprites===false)return;
   if(packed()&&live>=6&&u.grade<6&&!skill)return;
   const xy=point(e),[x,y,h]=xy,[ax,ay]=origin(i);
-  if(!repeat&&globalThis.divinity41?.active)divinity41.contact(x/W,y/H,skill);
+  // Guardians have their own attack clock, independent of recipe impacts.
   const size=h*(skill==='chain'?2:skill?2.65:1.86);
   if(size<6)return;
   // Coalesce coincident claw contacts in this tick only. Preserve later hits and fades.
