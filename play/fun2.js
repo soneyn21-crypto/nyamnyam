@@ -45,6 +45,18 @@
  const owned=()=>{const sv=window.stdShopSave?.load?.()||{};const o=new Set(CFG.freeTools);for(const id of sv.owned||[]){if(String(id).startsWith('t-'))o.add(id.slice(2));else if(id==='pan'||id==='pot')o.add(id)}return Object.keys(CFG.tools).filter(id=>o.has(id))};
  const toolId=()=>{const id=read('tool',CFG.freeTools[0]);return owned().includes(id)?id:null};
  const tool=()=>CFG.tools[toolId()]?.[1]||{};
+ // Equipment cannot change during one synchronous combat step. Avoid parsing
+ // the shop save separately for each enemy of the same area strike.
+ let strikeOwner, strikeTick, strikeTool, strikeFrame
+ function equippedForHit(s){
+  const scene=globalThis.battleScene
+  if(!scene?.open||!playing)return tool()
+  const frame=scene.stats.frames
+  if(strikeOwner!==s||strikeTick!==s.time||strikeFrame!==frame){
+   strikeTool=tool();strikeOwner=s;strikeTick=s.time;strikeFrame=frame
+  }
+  return strikeTool
+ }
  const fxText=f=>Object.entries(f).map(([k,v])=>({all:'피해 +'+Math.round(v*100)+'%',mob:'일반 적 +'+Math.round(v*100)+'%',boss:'보스 +'+Math.round(v*100)+'%',aura:'이웃 지원 +'+Math.round(v*100)+'%',
   slow:'감속 +'+Math.round(v*100)+'%',coin:'시작 코인 +'+v,spoil:'상하는 시간 +'+v+'회',secret:'비밀 레시피 골드 ×'+v,order:'주문 보상 ×'+v,chain:'조커 연계 ×'+v})[k]).join(' · ');
  window.nyamToolFx=id=>CFG.tools[id]?fxText(CFG.tools[id][1]):'';window.nyamFreeTools=CFG.freeTools;
@@ -83,7 +95,7 @@
   wrap('unitStrikeDamage',base=>function(s,u,r,target,...rest){
    const d=base.call(this,s,u,r,target,...rest);
    if(typeof d!=='number'||!live(s)||!s.f2||!u||!target)return d;
-   const f=fxOf(u),t=tool(),boss=target.type==='boss';
+   const f=fxOf(u),t=equippedForHit(s),boss=target.type==='boss';
    let m=1+(f.all||0)+(t.all||0)+(boss?(f.boss||0)+(t.boss||0):(f.mob||0)+(t.mob||0))+(s.f2.dmg||0)+(u.f2Secret?CFG.secretPower:0);
    let aura=0,same=0;const su=suitOf(u);
    for(const n of neighbors(s,u)){aura=Math.max(aura,fxOf(n).aura||0);if(su>=0&&suitOf(n)===su)same++}

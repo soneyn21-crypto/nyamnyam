@@ -266,7 +266,10 @@ globalThis.unitIdle=(()=>{
   a.until=Math.max(a.until,performance.now()+ms);
   // In breathOnly the body is the sole animated layer. Pause just it.
   if(a.lite&&a.root.classList.contains('stripActor'))return;
-  if(a.lite){a.body.classList.toggle('pauseBreath',true);return}
+  if(a.lite){
+   if(!a.body.classList.contains('pauseBreath'))a.body.classList.add('pauseBreath');
+   return
+  }
   if(a.root.classList.contains('takingAction'))return;
   a.root.classList.add('takingAction');
   a.aim.classList.remove('look','brace');
@@ -308,8 +311,8 @@ globalThis.unitIdle=(()=>{
     else a.body.classList.remove('pauseBreath');
    }
    if(lite&&a.root.classList.contains('stripActor'))continue;
-   if(lite)a.body.classList.toggle('pauseBreath',!!busy);
-   else a.root.classList.toggle('takingAction',!!busy);
+   const target=lite?a.body:a.root,flag=lite?'pauseBreath':'takingAction';
+   if(target.classList.contains(flag)!==!!busy)target.classList.toggle(flag,!!busy);
    if(busy||lite)continue;
    let angle=0;
    if(count){

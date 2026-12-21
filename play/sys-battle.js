@@ -67,12 +67,18 @@
   stat={won:e.detail?.status==='won',time:Math.round(player.time||0),leaked:(player.peakCore??player.peakEnemies??0)<lim*.3?0:1};
  });
  // 결과: 시스템 단계 기록 + 짧은 결과 창(기존 단계 기록은 건드리지 않음)
+ // A replay starts with a fresh state. Re-opening a settled battle must
+ // never advance missions, pass progress or the abyss record a second time.
+ const settled=new WeakMap();
  function sysResult(s){
   const info=active,won=s.status==='won';
   const st=stat&&stat.won===won?stat:{won,time:Math.round(s.time||0),leaked:1};
-  let out;
-  if(info.floor){S.track('battle',1);if(won)S.track('win',1);const rec=S.abyssRecord(info.floor,won);if(rec!==null)out={won,first:rec,stars:0,unlocked:[]}}
-  else out=S.result(info,won,st);
+  let out=settled.get(s);
+  if(!out){
+   if(info.floor){S.track('battle',1);if(won)S.track('win',1);const rec=S.abyssRecord(info.floor,won);if(rec!==null)out={won,first:rec,stars:0,unlocked:[]}}
+   else out=S.result(info,won,st);
+   if(out)settled.set(s,out);
+  }
   if(!out){
    dialog('저장 확인',S.issue||'도전 가능한 단계를 확인해 주세요.',[['다시 저장',()=>{close();sysResult(s)},'primary'],['로비',()=>{active=null;tint(false);close();showHome()}]]);
    return;

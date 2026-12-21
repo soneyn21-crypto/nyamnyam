@@ -75,7 +75,11 @@
   clearTimeout(timer);
   active=null;
   while(queue.length){
-   const {node,host}=queue.shift();
+   // Don't remount queued page rewards during a locked wave. The body
+   // mutation forces a full arena style pass. Modal feedback stays immediate.
+   const index=document.body.dataset.turn==='fight'?queue.findIndex(q=>q.host!==document.body):0;
+   if(index<0)return;
+   const {node,host}=queue.splice(index,1)[0];
    if(!host.isConnected||host.closest('dialog:not([open])'))continue;
    active=node;host.append(node);
    timer=setTimeout(()=>{node.remove();next()},2100);
@@ -93,7 +97,7 @@
    timer=setTimeout(()=>{node.remove();next()},2400);
    return;
   }
-  if(!active?.isConnected&&!queue.length){
+  if(!active?.isConnected&&(!queue.length||node.dataset.immediate==='yes'||node.closest('dialog[open]'))){
    active=node;
    clearTimeout(timer);
    timer=setTimeout(()=>{node.remove();next()},3000);
@@ -105,6 +109,9 @@
   if(node.textContent===active?.textContent||queue.some(q=>q.node.textContent===node.textContent))return;
   queue.push({node:node.cloneNode(true),host});
  }
+ new MutationObserver(()=>{
+  if(queue.length&&!active?.isConnected&&document.body.dataset.turn!=='fight')next();
+ }).observe(document.body,{attributes:true,attributeFilter:['data-turn']});
  new MutationObserver(records=>{
   for(const record of records)for(const n of record.addedNodes){
    if(n.nodeType===1&&n.classList.contains('stdToast'))receive(n);

@@ -411,11 +411,13 @@
   return save()?out:null;
  }
  function starGoals(info){
-  const sec=150+info.l*6;
+  // The last scheduled wave must finish at 180s before victory can be recorded.
+  // Turn mode rewinds the extra waves, so the objective counts only overtime.
+  const sec=Math.max(186,150+info.l*6);
   const want=info.gimmicks.flatMap(g=>COUNTER[g]||[])[0]||'single';
   return [
    {id:'clean',text:'동시 적 수를 한도의 30% 미만으로 유지',test:s=>s.leaked===0},
-   {id:'time',text:sec+'초 안에 끝내기',test:s=>s.time>0&&s.time<=sec},
+   {id:'time',text:'연장 '+(sec-180)+'초 이내 승리',test:s=>s.time>0&&s.time<=sec},
    {id:'form',text:(D.skillKo[want]||D.rangeKo[want]||'대응')+' 요리몬 편성',test:()=>S.form.slots.some(id=>id&&(byId[id]?.skill===want||byId[id]?.range===want))}
   ];
  }
@@ -490,7 +492,7 @@
 
  // ── 이벤트: 4총사 주간 픽업 ───────────────────────────────
  const FOUR=D.units.filter(u=>u.kind==='four');
- const eventPortrait=id=>byId[id]?.kind==='four'?'art/four/'+id+'.webp?v=heaven41':'';
+ const eventPortrait=id=>byId[id]?.kind==='four'?'art/four/'+id+'.webp?v=heaven42':'';
  function eventTaste(t=now()){return FOUR[weekNo(t)%FOUR.length]}
  const EV={direct:.05,fragPerPull:1,need:100,cost:1};
  function eventInfo(){const u=eventTaste();return {unit:u,frags:S.frags[u.id]||0,need:EV.need,direct:EV.direct,owned:!!owned(u.id),ends:(weekNo()+1)*7*864e5-3*864e5,tickets:S.eventTickets}}
