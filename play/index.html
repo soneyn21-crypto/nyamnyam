@@ -258,13 +258,7 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
 }
 #heroPanel .heroDetails:has(.heroDeploy)>label{height:auto!important;min-height:var(--ny-tab)!important}
 #collectionLab .recap23{height:var(--ny-tab)!important;box-sizing:border-box!important;padding-block:0!important}
-@media (orientation:landscape){
- #dialog:has(.route23){padding-block:clamp(9px,3dvh,22px)!important}
- #dialog:has(.route23) .dialogBody p{margin:1px auto!important}
- #dialog .route23{font-size:clamp(11px,2.5dvh,16px)!important}
-}
 @media (orientation:landscape) and (max-height:350px){
- #dialog .route23{font-size:min(.99vw,1.30dvh)!important}
  #dialog .options .tradeOther21{min-height:36px!important}
  #heroPanel .heroDetails:has(.heroDeploy){padding-block:3px!important}
 }
@@ -295,7 +289,6 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
  #dialog.battleSettingsMenu:has(.settingDone){padding-block:10px!important;max-height:98dvh!important;height:auto!important}
  #dialog.battleSettingsMenu:has(.settingDone) h2{height:44px!important;min-height:0!important;margin-block:0!important}
  #dialog.battleSettingsMenu:has(.settingDone) .options{max-height:none!important}
- #dialog .route23{font-size:min(.99vw,1.23dvh)!important}
 }
 /* On tall screens spend the spare height on the actions and their labels. */
 @media(min-height:500px) and (orientation:landscape){
@@ -318,9 +311,22 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
 @media(min-height:500px) and (orientation:landscape){
  #store .stdCard:not(.stdBanner,.stdPinFree) .stdPrice{align-self:end!important}
 }
+/* The three exchange cards always fit one screen: every size inside follows this one unit. */
 @media (orientation:landscape){
- #dialog .route23{grid-template-rows:5.15em 11.35em 3.4em 4em 8.6em 6.5em!important}
- #dialog .route23 .buy23{width:75%!important}
+ #dialog:has(.route23){width:min(90vw,880px)!important;padding:2.6dvh 2vw!important}
+ #dialog:has(.route23) h2{height:12dvh!important;max-height:70px!important}
+ #dialog:has(.route23) .dialogBody p{margin:1px auto!important}
+ #dialog .options:has(.route23){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #dialog .route23{font-size:min(.9vw,calc(2.4dvh - 2.8px),11px)!important;grid-template-rows:4.5em 9.6em 3.1em 3.5em 6.4em 4.9em!important}
+ #dialog .route23 .hero23{width:9.4em!important;height:9.4em!important}
+ #dialog .route23 .flag23{font-size:2.3em!important}
+ #dialog .route23 .buy23{font-size:2.2em!important;width:75%!important}
+ #dialog .route23 .dish23{font-size:2.2em!important;max-width:97%!important}
+ #dialog .route23 .dish23,#dialog .route23 .dish23 *{white-space:nowrap!important}
+ #dialog .route23 .rank23{font-size:1.95em!important}
+ #dialog .route23 .swap23{font-size:1.95em!important}
+ #dialog .route23 .mat23 .piece{width:1.95em!important;height:1.95em!important}
+ #dialog .options .tradeOther21{height:clamp(34px,9dvh,46px)!important}
 }
 }
 </style><style id="layout26">@layer layout26 {
