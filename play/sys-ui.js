@@ -203,14 +203,14 @@
    const list=h('div','choices41')
    for(const plan of plans){
     const ids=plan.slots.filter(Boolean).sort((a,b)=>S.unitPower(b)-S.unitPower(a))
-    const title={counter:'보스 공략',crowd:'광역·연쇄',pierce:'단발·관통'}[plan.style]
+    const tone=variety60.color(plan.slots),title={counter:'보스 공략',crowd:'광역·연쇄',pierce:'단발·관통',fresh:'새 얼굴'}[plan.style]||tone.name+' 덱'
     const diff=plan.power-S.power(),lead=ids.find(id=>S.artOk(id)&&plans.every(p=>p===plan||!p.slots.includes(id)))||ids.find(id=>!st.form.slots.includes(id)&&S.artOk(id))||ids.find(id=>S.artOk(id))
     const change=diff?(diff>0?'+':'')+S.formatPower(diff):'동일'
     const focus=st.form.focus&&!ids.includes(st.form.focus)?'대표 요리 해제':ids.length+'명 · 코스트 '+S.formCost(plan.slots)+'/'+D.costCap
     const b=h('button','plan41')
     b.type='button';b.dataset.plan=plan.style
     b.append(h('b','',title),h('div','face41',lead?art53.draw(lead,6,true):'<img src="art/ui/icon-swords.webp" alt="">'),
-      h('strong','',S.formatPower(plan.power)+' ('+change+')'),h('span','',plan.style==='counter'?'보스 피해 +'+plan.bonus+'%':title+' '+plan.specialists+'명'),
+      h('strong','',S.formatPower(plan.power)+' ('+change+')'),h('span','',plan.style==='counter'?'보스 피해 +'+plan.bonus+'%':plan.style.startsWith('color')?tone.name+' 공격 +'+Math.round(tone.pct*100)+'%':plan.style==='fresh'?'안 쓴 요리몬 '+plan.specialists:title+' '+plan.specialists+'명'),
       h('small',focus==='대표 요리 해제'?'warn41':'',focus),h('span','apply41','이 덱 적용'))
     b.onclick=()=>{
      const r=S.recommend(sel.w,sel.d,plan.style,plan)
@@ -226,9 +226,17 @@
   const route=st.legacy?document.querySelector('#playMenu .lobStageNo')?.textContent.match(/\d+-\d+/)?.[0]:null;
   const note=h('div','deckNote30');
   note.append(h('img'),h('b','',route?'기본 전투 '+route:'소환 방법'),
-    h('span','',route?'· 모험 기준 추천':'· 편성한 요리몬 공격력 +5%'));
+    h('span','',route?'· 모험 기준 추천':'· 주력 공격 +10% · 나머지는 손님으로 등장'));
   note.firstChild.src='art/ui/icon-swords.webp';note.firstChild.alt='';
   body.append(note);
+  // 판의 색깔 + 오늘의 요리몬
+  const tint=variety60.color(),band=h('div','tintBand60');band.dataset.el=tint.pct?tint.el:'';
+  band.append(h('b','',tint.pct?tint.name+' 덱':'판의 색깔'),
+   h('span','',tint.pct?'모든 '+tint.name+' 요리몬 공격 +'+Math.round(tint.pct*100)+'%':'같은 속성 3마리부터 전원 강화'),
+   h('i','',tint.el?tint.name+' '+tint.count+(tint.next?' / '+tint.next:''):''));
+  const day=variety60.today();
+  if(day.length){const t=h('div','today60');t.append(h('b','','오늘 +20%'));for(const id of day){const c=h('span','todayFace60',art53.draw(id,6,true));c.title=S.byId[id].name;c.setAttribute('aria-label',S.byId[id].name);t.append(c)}band.append(t)}
+  body.append(band);
   const decks=h('div','deckLibrary');
   const deckStatus=text=>{
    const status=body.querySelector('.deckStatus');
@@ -238,7 +246,7 @@
    const snap=st.decks[i],group=h('div','deckSlot');
    const load=h('button','deckLoad','덱 '+(i+1)+' · '+(snap?(S.heroes().find(h=>h.id===snap.hero)?.name||'영웅 없음'):'비어 있음'));
    load.disabled=!snap;load.type='button';
-   load.onclick=()=>{if(!S.useDeck(i))return toast('덱 구성을 확인해 주세요');open('form');deckStatus('덱 '+(i+1)+' 적용 · 편성한 요리몬 공격력 +5%')};
+   load.onclick=()=>{if(!S.useDeck(i))return toast('덱 구성을 확인해 주세요');open('form');deckStatus('덱 '+(i+1)+' 적용')};
    const save=h('button','deckSave','저장');save.type='button';
    save.onclick=async()=>{
     if(snap&&!await window.batchConfirm('덱 '+(i+1)+' 교체','현재 편성으로 덮어쓸까요?',['영웅과 요리몬 편성을 함께 저장해요'],'','저장'))return;
@@ -268,7 +276,7 @@
    body.append(h('p','sysHint',(c.bonus?c.label+' · 전투력 +'+c.bonus+'%':'조합 보너스')+' · '+(c.secret?'보스 피해 +8%':'다음 조건 · '+c.hint)));
   }
   body.append(h('p','sysHint',heroOk?'영웅과 같은 속성 1명당 편성 전투력 +1%':'영웅은 '+S.lockText('hero').replace(' 시 열림','')+' 뒤 바꿀 수 있어요'),heroes);
-  const linked=series53.linkDeck(st.form.slots)
+  const linked=series53.linkDeck(st.form.slots,variety60.openAt(info))
   const routes=new Map([...linked].map(([key,id])=>[id,dish(key).name]));
   // 10칸
   const grid=h('div','sysSlots');const names={low:'하급 ★1~3',mid:'중급 ★4~5',high:'상급 ★6~7',top:'최상위 ★8'};
@@ -306,7 +314,7 @@
     sheet.showModal();
    };row.append(b);
   });
-  note.after(grid);
+  band.after(grid);
   grid.before(h('p','sysHint routeHint30',st.form.focus&&routes.has(st.form.focus)?'★ '+esc(routes.get(st.form.focus))+' · 솔로 첫 패 재료 우선':'편성 카드 선택 → 대표 요리 지정 → 솔로 첫 패 재료 우선'));
   // Keep notices visible even when a saved team or a hero changes.
   const status=body.querySelector('.deckStatus');
@@ -322,7 +330,7 @@
   const hint=h('p','sysHint',so.id==='top'&&cands.length?'솔로 시작 시 14칸에 자동 소환 · 한 번 더 눌러 해제':cands.length?'카드를 눌러 편성 · 선택한 카드를 다시 누르면 해제':source==='event'?'★8 요리몬은 주간 이벤트 픽업에서 획득할 수 있어요':'이 등급의 카드를 뽑기에서 획득해 주세요');
   sheet.append(hint);
   const list=h('div','sysPick');
-  const summonRoutes=new Map([...series53.linkDeck(st.form.slots)].map(([key,unit])=>[unit,dish(key).name]));
+  const summonRoutes=new Map([...series53.linkDeck(st.form.slots,variety60.openAt((q=>S.stageInfo(q.w,q.l,q.d))(S.selected())))].map(([key,unit])=>[unit,dish(key).name]));
   for(const id of cands){
    const u=S.byId[id],c=card(id,bestRar(id));
    const b=h('button','sysPickBtn');b.type='button';if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));

@@ -23,11 +23,11 @@
    if(live()&&s===player&&(mods.hp!==1||mods.speed!==1))for(let i=n;i<s.enemies.length;i++){const e=s.enemies[i];if(e.sysScaled)continue;e.sysScaled=1;e.hp*=mods.hp;e.max*=mods.hp;e.pace=(e.pace||1)*mods.speed}
    return out;
   });
-  // 편성 보너스(출전 편성에 넣은 요리몬 +5%) · 하드/헬 보스 페이즈(체력 2/3·1/3 지점에서 빨라지고 알림)
+  // 편성 보너스(주력·오늘의 요리몬·판의 색깔) · 하드/헬 보스 페이즈(체력 2/3·1/3 지점에서 빨라지고 알림)
   wrap('unitStrikeDamage',base=>function(s,u,r,target){
    const d=base.apply(this,arguments);
    if(s!==player||tutorialActive||typeof d!=='number')return d;
-   const bonus=u&&s.deckArt?.includes(u.id)?1.05:1;
+   const bonus=u&&s.boost60?(s.boost60[u.id]||1):u&&s.deckArt?.includes(u.id)?1.05:1;
    if(!live())return d*bonus;
    const out=d*mods.dmg*(target?.type==='boss'?1+((mods.feast?8:0)+mods.counter)/100:1)*bonus;
    if(target&&target.type==='boss'&&active.phases>1&&target.hp>0){

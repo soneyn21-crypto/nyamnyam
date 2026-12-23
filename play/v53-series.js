@@ -136,15 +136,17 @@ window.series53=(()=>{
  const ready=id=>{const k=cards.get(id)?.u.id.slice(1);return !!(YORIMON_ART[k]||yori53[k]?.static)}
  // Each selected card can occupy at most one existing recipe. Exact keys win.
  // Snapshot on battle start so edits to a saved deck never mutate a running battle.
- function linkDeck(slots){
+ // allowed: 이번 스테이지에서 만들 수 있는 레시피. 못 만드는 레시피에 묶이면 판에 안 나온다.
+ function linkDeck(slots,allowed){
   const links=new Map(), loose=[]
   for(const id of slots){
    if(!id)continue
    const u=NYAM_SYS_DATA.units.find(u=>u.id===id)
-   if(u?.art)links.set(u.art,id)
+   if(u?.art&&(!allowed||allowed.has(u.art)||!ready(id)))links.set(u.art,id)
    else if(u&&ready(id))loose.push(u)
   }
   const recipes=collectionLab.list.filter(r=>!r.series&&!r.hidden&&!r.season&&!cards.has(r.id))
+   .filter(r=>!allowed||allowed.has(r.id))
   // Some collectible ingredients have no matching combat recipe. Prefer
   // ingredient overlap, then the same combat role, then the closest strength.
   const choices=loose.map(u=>[u,recipes.map(r=>{

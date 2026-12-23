@@ -195,10 +195,12 @@
  // Pure preview. Weights rank candidates only, they never change battle stats.
  function suggest(w,d,style='counter'){
   const groups={crowd:['chain','field','bigAoe','allAoe','midAoe'],pierce:['pierce','single','fan']}
-  const preferred=id=>groups[style]?.includes(byId[id].skill)
+  const [kind,tint]=style.split(':'),V=root.variety60,daily=V?.today()||[],seen=V?.recent()||new Set(),now=new Set(S.form.slots)
+  // color: 한 속성으로 모으기, fresh: 지금 덱과 최근 판에 없던 요리몬부터
+  const preferred=id=>kind==='color'?byId[id].element===tint:kind==='fresh'?!now.has(id)&&!seen.has(id):groups[kind]?.includes(byId[id].skill)
   const hero=S.form.hero||root.chefDeck?.current||null
   const affinity=heroes().find(h=>h.id===hero)?.element
-  const preference=id=>(preferred(id)?1.32:1)*(affinity&&byId[id].element===affinity?1.01:1)
+  const preference=id=>(preferred(id)?kind==='color'?3:kind==='fresh'?2.4:1.32:1)*(daily.includes(id)?1.2:1)*(affinity&&byId[id].element===affinity?1.01:1)
 
   const want=new Set(gimmicks(w,d).flatMap(g=>COUNTER[g]||[]));
   const mine=D.units.filter(u=>artOkOrFour(u.id)&&owned(u.id)).map(u=>u.id);
@@ -235,7 +237,7 @@
    const p=power(a,hero),mods=battleMods({hp:1,speed:1},p)
    // Rank equal capped multipliers by their actual power, instead of dropping cards.
    const counter=counterPlan(boss,a).bonus+(synergy(a,hero).secret?8:0)
-   const weight=style==='counter'?1:1+.07*a.filter(id=>id&&preferred(id)).length
+   const weight=(style==='counter'?1:1+(kind==='color'||kind==='fresh'?.3:.07)*a.filter(id=>id&&preferred(id)).length)*(1+(V?.color(a).pct||0)*.5)
    return mods.dmg*(1+counter/100)*weight+p*1e-9
   };
   let best=value(slots);
@@ -252,10 +254,15 @@
  }
  function deckPlans(w=selected().w,d=selected().d){
   const plans=[],seen=new Set()
-  for(const style of ['counter','crowd','pierce']){
+  const have={};for(const u of D.units)if(u.kind==='recipe'&&artOk(u.id)&&owned(u.id))have[u.element]=(have[u.element]||0)+1
+  const tints=Object.entries(have).filter(e=>e[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>'color:'+e[0])
+  for(const style of ['counter',...tints,'fresh','crowd','pierce']){
+   if(plans.length===4)break
    const plan=suggest(w,d,style),key=plan.slots.filter(Boolean).sort().join(',')
    if(!key||seen.has(key))continue
-   if(style!=='counter'&&plan.specialists<=plans[0].slots.filter(id=>id&&(style==='crowd'?['chain','field','bigAoe','allAoe','midAoe']:['pierce','single','fan']).includes(byId[id].skill)).length)continue
+   if((style==='crowd'||style==='pierce')&&plan.specialists<=plans[0].slots.filter(id=>id&&(style==='crowd'?['chain','field','bigAoe','allAoe','midAoe']:['pierce','single','fan']).includes(byId[id].skill)).length)continue
+   if(style==='fresh'&&plan.specialists<2)continue
+   if(tints.includes(style)&&!root.variety60?.color(plan.slots).pct)continue
    seen.add(key);plans.push(plan)
   }
   return plans

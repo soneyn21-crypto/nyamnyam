@@ -129,4 +129,17 @@ html body .trail60 button.trailAll:disabled{background:#37335f!important;box-sha
  html body .trail60 .trailNote{order:3!important;flex:1 0 100%!important;height:34px!important}
  html body .trail60 .trailStep{width:104px!important}html body .trail60 .trailStep[data-big]{width:120px!important}
 }
+
+/* ── 편성: 판의 색깔, 오늘의 요리몬 ── */
+html body #sysHub .tintBand60{display:flex!important;align-items:center!important;gap:.7em!important;box-sizing:border-box!important;min-height:clamp(44px,12.5dvh,68px)!important;margin:8px 0!important;padding:.3em .8em!important;border-radius:14px!important;border:2px solid color-mix(in srgb,var(--c),#fff 35%)!important;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c),#2a1a18 45%))!important;color:#fff!important;font:clamp(13px,3.5dvh,19px)/1.15 Kitchen,sans-serif!important;text-shadow:0 1px 2px #0008!important;white-space:nowrap!important;overflow:hidden!important}
+html body #sysHub .tintBand60 :is(b,span,i){font:inherit!important;color:inherit!important;margin:0!important;padding:0!important;text-shadow:inherit!important}
+html body #sysHub .tintBand60>b{font-size:1.2em!important}
+html body #sysHub .tintBand60>i{padding:.2em .7em!important;border-radius:99px!important;background:#0005!important}
+html body #sysHub .tintBand60>i:empty{display:none!important}
+.tintBand60{--c:#8a6b46}.tintBand60[data-el=fire]{--c:#d2452c}.tintBand60[data-el=ice]{--c:#3f9fd0}.tintBand60[data-el=bolt]{--c:#c98a12}.tintBand60[data-el=nature]{--c:#4d9a3a}.tintBand60[data-el=water]{--c:#2f6fcb}.tintBand60[data-el=light]{--c:#c79a35}.tintBand60[data-el=dark]{--c:#6b46a8}.tintBand60[data-el=earth]{--c:#94683a}.tintBand60[data-el=sweet]{--c:#d65a94}
+html body #sysHub .today60{margin-left:auto!important;display:flex!important;align-items:center!important;gap:.35em!important;height:clamp(36px,10.5dvh,58px)!important}
+html body #sysHub .todayFace60{display:block!important;flex:none!important;height:100%!important;aspect-ratio:1!important;border-radius:10px!important;background:#fff3!important;overflow:hidden!important}
+html body #sysHub .todayFace60>*{display:block!important;position:static!important;width:100%!important;height:100%!important;object-fit:contain!important;margin:0!important}
+@media(max-width:760px){html body #sysHub .tintBand60{font-size:12.5px!important;gap:.5em!important}}
+@media(orientation:portrait){html body #sysHub .tintBand60{flex-wrap:wrap!important}}
 }
