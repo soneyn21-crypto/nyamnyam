@@ -278,7 +278,7 @@ html body #store .packSlot .booster.series53>i,html body .booster.series53>i{top
 
 @layer press {
 /* Pack shelf and quote dialog share the same draw controls. */
-:is(#store#store .packSlot .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:is(.bannerDraw,.drawPay){
+:is(#store#store .packSlot .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions[data-q5])) button:is(.bannerDraw,.drawPay){
  --shell:url(art/v53/pull-jade.svg);
  position:relative!important;display:grid!important;grid-template:1fr 1fr/minmax(0,1fr)!important;
  place-items:center!important;gap:0!important;padding:1.55dvh 0 2.1dvh!important;overflow:visible!important;
@@ -286,12 +286,12 @@ html body #store .packSlot .booster.series53>i,html body .booster.series53>i{top
  filter:drop-shadow(0 2px 1px #0b071e99);transition:translate .1s,filter .15s;
  color:#fff!important;text-shadow:0 1px 2px #002834,0 1px 1px #002834!important;
 }
-#store#store .packSlot .bannerDraws button.bannerDraw.ten,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay)) button.drawPay:last-child{
+#store#store .packSlot .bannerDraws button.bannerDraw.ten,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions[data-q5]) button.drawPay:last-child{
  --shell:url(art/v53/pull-gold.svg);color:#502106!important;text-shadow:0 1px 0 #fff7a8!important
 }
-#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay)) button.drawPay:nth-last-child(2){--shell:url(art/v53/pull-blue.svg)}
-#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay)) button.drawPay{min-height:max(56px,14dvh)!important}
-:is(#store#store .packSlot .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:is(.bannerDraw,.drawPay) .tokenCost{
+#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions[data-q5]) button.drawPay:nth-last-child(2){--shell:url(art/v53/pull-blue.svg)}
+#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions[data-q5]) button.drawPay{min-height:max(56px,14dvh)!important}
+:is(#store#store .packSlot .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions[data-q5])) button:is(.bannerDraw,.drawPay) .tokenCost{
  display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;line-height:1.2!important;
  padding:.25dvh .45em!important;border-radius:99px!important;background:#190e20b5!important;color:#ffefa5!important;text-shadow:0 1px #321005!important;
 }
@@ -302,17 +302,17 @@ html body #store .packSlot .booster.series53>i,html body .booster.series53>i{top
  line-height:1.15!important;color:#fff5c7!important;text-shadow:0 1px #73061f!important;
  background:linear-gradient(#f34245,#a90932)!important;border:1px solid #ffda7b!important;border-radius:4px!important;padding:.14em .45em!important;
 }
-:is(#store#store .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:enabled:hover{filter:brightness(1.13) drop-shadow(0 0 4px #ffdd6970)!important}
-:is(#store#store .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:enabled:active{translate:0 2px;filter:brightness(.91)!important}
-:is(#store#store .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay))) button:disabled{filter:grayscale(.76)!important;opacity:.78!important}
+:is(#store#store .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:where([data-q5]):not(.zz))) button:enabled:hover{filter:brightness(1.13) drop-shadow(0 0 4px #ffdd6970)!important}
+:is(#store#store .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:where([data-q5]):not(.zz))) button:enabled:active{translate:0 2px;filter:brightness(.91)!important}
+:is(#store#store .bannerDraws,#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:where([data-q5]):not(.zz))) button:disabled{filter:grayscale(.76)!important;opacity:.78!important}
 
-#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions:has(.drawPay)) button.drawPay{
+#collectionLab#collectionLab :is(.quickDrawRow,.collectionFooter .collectionActions[data-q5]) button.drawPay{
  background:none!important;border-image:var(--shell) 24 fill / 2.65dvh / 0 stretch!important;
 }
-#collectionLab#collectionLab .collectionFooter .collectionActions:has(.drawPay) button.drawPay{
+#collectionLab#collectionLab .collectionFooter .collectionActions[data-q5] button.drawPay{
  min-height:0!important;padding:1dvh 0 1.4dvh!important;
 }
-#collectionLab#collectionLab .collectionFooter .collectionActions:has(.drawPay) button:not(.drawPay){
+#collectionLab#collectionLab .collectionFooter .collectionActions:where([data-q5]):not(.zz) button:not(.drawPay){
  display:flex!important;align-items:center!important;justify-content:center!important;
  background:linear-gradient(#415574,#23314f 55%,#1a253f)!important;
  border:1px solid #dfa964!important;box-shadow:inset 0 2px #ffffff40,inset 0 -3px #080c24a6!important;

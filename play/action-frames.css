@@ -109,8 +109,8 @@
  #heroPanel[data-view=chara] .gearOwner b{font-size:1.08em;white-space:nowrap!important}
 }
 @layer actionFrames {
- #homeScreen:has(#welcome:not([hidden])) h1{position:fixed!important;inset:35dvh 2vw auto auto!important;margin:0!important;width:46vw!important;height:43dvh!important;transform:none!important}
- #homeScreen:has(#welcome:not([hidden])) h1 img{width:100%!important;height:100%!important;object-fit:contain!important}
+ #homeScreen:where([data-q7]):not(#zz):not(.zz) h1{position:fixed!important;inset:35dvh 2vw auto auto!important;margin:0!important;width:46vw!important;height:43dvh!important;transform:none!important}
+ #homeScreen:where([data-q7]):not(#zz):not(.zz) h1 img{width:100%!important;height:100%!important;object-fit:contain!important}
  #welcome #chefAccount{font-size:min(3.4dvh,1.57vw)!important}
  #adIdleDouble::before{left:8%!important}
  #startSheet #stageOrder{max-width:48%!important}
@@ -171,7 +171,7 @@
  #realmJournal #worldStory{margin:0!important;flex:1;line-height:1.35!important}
  #realmJournal #worldStoryReplay{position:relative!important;min-height:44px!important;width:100%!important;background:linear-gradient(#348677,#11453f)!important;border:2px solid #c59951!important;border-radius:12px!important;box-shadow:inset 0 2px #fff4,0 2px #54321d!important;color:#fff7cd!important;text-shadow:0 1px #331d16!important}
  #realmJournal #worldStoryReplay::before{position:absolute!important;left:6%!important;top:50%!important;translate:0 -50%!important}
- #worldSheet label:has(#worldWear){margin:3px auto 7px!important;grid-column:1/-1!important}
+ #worldSheet label:where([data-q12]):not(#zz){margin:3px auto 7px!important;grid-column:1/-1!important}
  #worldSheet #worldSaveNote:empty{display:none!important}
  #worldSheet #realmDetail{margin-bottom:6px!important;align-self:stretch!important}
  #worldSheet #worldModes button[aria-pressed=true]{color:#442316!important;text-shadow:none!important;filter:none!important}

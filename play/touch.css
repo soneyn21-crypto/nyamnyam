@@ -33,8 +33,8 @@ body :is(button,[role="button"]):focus-visible:active:not(:disabled){
 }
 
 /* Clip only the ingredient drawing, never move the slot or its label. */
-.slot .food:has(>.rollWindow){position:relative}
-.slot .food:has(>.rollWindow)>.piece{visibility:hidden}
+.slot .food[data-h-roll]{position:relative}
+.slot .food[data-h-roll]>.piece{visibility:hidden}
 .rollWindow,.rollBelt{
   position:absolute;inset:0;display:block;pointer-events:none;
 }
@@ -94,7 +94,7 @@ body .layout .kitchen .summary .rankline{gap:2px 8px}
 }
 @media(prefers-reduced-motion:no-preference){
  body:not([data-cards-skin=honey]) #slots .slot[data-tier]:not([data-tier=""]):has(.rollWindow){background-color:#f7f2e5}
- #slots .slot:has(.rollWindow) :is(.ingredientName,.rarity,.matchcount){visibility:hidden}
+ #slots .slot[data-h-spin] :is(.ingredientName,.rarity,.matchcount){visibility:hidden}
  #slots .slot:not(:has(.rollWindow)) .rarity{animation:ingredientValueIn 185ms ease-out}
  @keyframes ingredientValueIn{from{opacity:.58;scale:.91}to{opacity:1;scale:1}}
 }
@@ -227,6 +227,6 @@ body #dialog.jokerchoice{box-sizing:border-box;width:min(96vw,760px)!important;m
 body #dialog.jokerchoice .options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row;gap:clamp(3px,1vw,8px)}
 body #dialog.jokerchoice:has(.options>button:nth-child(4)) .options{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 body #dialog.jokerchoice .options>button{min-width:0!important;width:100%;height:100%;overflow-wrap:anywhere;box-sizing:border-box}
-body #dialog.jokerchoice:has(.options>button:nth-child(4)) .options>button{padding-inline:clamp(3px,1vw,8px);min-height:clamp(130px,52dvh,240px)}
+body #dialog.jokerchoice:where([data-q20]):not(.zz):not(.zz):not(zz) .options>button{padding-inline:clamp(3px,1vw,8px);min-height:clamp(130px,52dvh,240px)}
 body #dialog.jokerchoice:has(.options>button:nth-child(4)) .options>button .jokerTier{padding-inline:3px;font-size:clamp(9px,2.5dvh,12px)}
 body #dialog.jokerchoice:has(.options>button:nth-child(4)) .options>button .small{font-size:clamp(10px,2.8dvh,15px)}

@@ -44,7 +44,7 @@
  document.body.append(layer);
  // 안내 층은 '맨 위 층(popover)'에 올려서 상점·영웅 같은 창 위에도 보이게 한다
  const canPop=typeof layer.showPopover==='function';if(canPop)layer.setAttribute('popover','manual');
- const setVis=on=>{if(layer.hidden===on)layer.hidden=!on;if(!canPop)return;try{const open=layer.matches(':popover-open');if(on){const top=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.classList.contains('coachIntro')).pop();const host=top||document.body;if(!open||layer.parentNode!==host){if(open)layer.hidePopover();host.append(layer);layer.showPopover()}}else if(open)layer.hidePopover()}catch{}};
+ const setVis=on=>{if(layer.hidden===on){layer.hidden=!on;document.documentElement.toggleAttribute('data-coaching',on)}if(!canPop)return;try{const open=layer.matches(':popover-open');if(on){const top=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.classList.contains('coachIntro')).pop();const host=top||document.body;if(!open||layer.parentNode!==host){if(open)layer.hidePopover();host.append(layer);layer.showPopover()}}else if(open)layer.hidePopover()}catch{}};
  const hole=layer.querySelector('.coachHole'),ring=layer.querySelector('.coachRing'),bub=layer.querySelector('.coachBubble');
  function placeBubble(r,box,bw,bh){
   // 위·아래가 좁으면 옆자리 폭에 맞춰 말풍선을 좁혀서 옆에 둔다(작은 화면)

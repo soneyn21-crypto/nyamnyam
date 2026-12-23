@@ -66,31 +66,31 @@ html body #homeScreen #welcome #expandGame { --lob-ico: var(--ui-i-menu) !import
 
 /* 가로: 오른쪽에 로고, 그 아래 버튼 묶음. 도구 버튼은 왼쪽 위 */
 @media (orientation: landscape) {
- html body #homeScreen:has(#welcome:not([hidden])) > div {
+ html body #homeScreen:where([data-q7]):not(#zz):not(.zz) > div {
   position: absolute !important; left: auto !important; right: max(3vw, env(safe-area-inset-right)) !important; top: auto !important; bottom: max(4dvh, env(safe-area-inset-bottom)) !important;
   transform: none !important; width: min(42vw, 440px) !important; padding: 0 !important;
   background: none !important; border: 0 !important; box-shadow: none !important; max-height: 96dvh !important; overflow: visible !important;
  }
- html body #homeScreen:has(#welcome:not([hidden])) h1 { margin: 0 auto 2dvh !important; width: 100% !important; text-align: center !important }
- html body #homeScreen:has(#welcome:not([hidden])) h1 img { width: auto !important; max-width: 100% !important; height: 46dvh !important; object-fit: contain !important; filter: drop-shadow(0 6px 10px rgb(30 14 4/.45)) !important }
+ html body #homeScreen:where([data-q7]):not(#zz):not(.zz) h1 { margin: 0 auto 2dvh !important; width: 100% !important; text-align: center !important }
+ html body #homeScreen:where([data-q7]):not(#zz):not(.zz) h1 img { width: auto !important; max-width: 100% !important; height: 46dvh !important; object-fit: contain !important; filter: drop-shadow(0 6px 10px rgb(30 14 4/.45)) !important }
  html body #homeScreen #welcome #entryTools { right: auto !important; left: max(8px, env(safe-area-inset-left)) !important }
  @media (max-height: 340px) {
   html body #homeScreen #welcome #guest:enabled { min-height: 48px !important; font-size: 19px !important }
   html body #homeScreen #welcome { gap: 6px !important }
-  html body #homeScreen:has(#welcome:not([hidden])) h1 img { height: 40dvh !important }
+  html body #homeScreen:where([data-q7]):not(#zz):not(.zz) h1 img { height: 40dvh !important }
  }
 }
 /* 세로: 로고를 위쪽 1/3, 버튼을 아래쪽에 */
 @media (orientation: portrait) {
  html body #homeScreen:not([hidden]):has(#welcome:not([hidden])) { background-position: 28% center !important; display: block !important }
- html body #homeScreen:has(#welcome:not([hidden])) > div {
+ html body #homeScreen:where([data-q7]):not(#zz):not(.zz) > div {
   position: absolute !important; inset: 0 !important; transform: none !important; width: auto !important; max-width: none !important; margin: 0 !important;
   display: flex !important; flex-direction: column !important; justify-content: space-between !important; align-items: stretch !important;
   padding: max(64px, calc(env(safe-area-inset-top) + 56px)) 18px max(26px, calc(env(safe-area-inset-bottom) + 18px)) !important;
   background: none !important; border: 0 !important; box-shadow: none !important; height: auto !important; max-height: none !important; overflow: visible !important;
  }
- html body #homeScreen:has(#welcome:not([hidden])) h1 { margin: 0 auto !important; width: min(88vw, 420px) !important }
- html body #homeScreen:has(#welcome:not([hidden])) h1 img { width: 100% !important; height: auto !important; filter: drop-shadow(0 6px 10px rgb(30 14 4/.45)) !important}
+ html body #homeScreen:where([data-q7]):not(#zz):not(.zz) h1 { margin: 0 auto !important; width: min(88vw, 420px) !important }
+ html body #homeScreen:where([data-q7]):not(#zz):not(.zz) h1 img { width: 100% !important; height: auto !important; filter: drop-shadow(0 6px 10px rgb(30 14 4/.45)) !important}
  html body #homeScreen #welcome:not([hidden]) { width: min(100%, 420px) !important; margin: 0 auto !important; gap: 10px !important }
  html body #homeScreen #welcome #guest:enabled { min-height: 62px !important; font-size: 24px !important }
 }
@@ -344,7 +344,7 @@ html body[data-lobby] #homeScreen #playMenu .lobNav #heroOpen.hasDot::after {
 /* 2-8 세로 배치 (390×844, 360×780) — 세로 우선 */
 @media (orientation: portrait) {
  html body[data-lobby] #homeScreen:has(#playMenu:not([hidden])) { background-position: 31% center !important; display: block !important }
- html body[data-lobby] #homeScreen:has(#playMenu:not([hidden])) > div { position: fixed !important; inset: 0 !important }
+ html body[data-lobby] #homeScreen:where([data-q13]):not(#zz):not(.zz) > div { position: fixed !important; inset: 0 !important }
  html body[data-lobby] #homeScreen #playMenu:not([hidden]) {
   position: fixed !important; inset: 0 !important; display: grid !important;
   grid-template-columns: auto minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) auto auto !important;
@@ -473,7 +473,7 @@ html body #worldSheet > .sheetHead h2::before, html body #worldSheet > .sheetHea
  content: "" !important; display: inline-block !important; width: 24px !important; height: 12px !important; margin-inline: 8px !important; vertical-align: .12em !important; background: var(--ui-svg-diamond) center/contain no-repeat !important;
 }
 html body #worldSheet > .sheetHead form { position: absolute !important; right: 8px !important; top: 50% !important; translate: 0 -50% !important; margin: 0 !important }
-html body #worldSheet > br, html body #worldSheet > label:has(#worldPick) { display: none !important }
+html body #worldSheet > br, html body #worldSheet > label:where([data-q22]):not(#zz) { display: none !important }
 html body #worldSheet #worldCount { display: flex !important; justify-content: center !important; gap: 8px !important; flex-wrap: wrap !important; order: 1 }
 html body #worldSheet .worldChip {
  position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 12px 0 34px; border-radius: var(--ui-r-pill);
@@ -585,7 +585,7 @@ html body #worldSheet #worldStoryReplay {
  background: var(--ui-face-jade) !important; color: var(--ui-on-dark) !important; box-shadow: var(--ui-bevel), var(--ui-shadow-btn) !important; font: 15px/1 var(--ui-font) !important;
 }
 html body #worldSheet #worldStoryReplay::before { content: ""; width: 18px; height: 18px; background: var(--ui-gold-hi); -webkit-mask: var(--ui-i-play) center/contain no-repeat; mask: var(--ui-i-play) center/contain no-repeat }
-html body #worldSheet > label:has(#worldWear) {
+html body #worldSheet > label:where([data-q12]):not(#zz) {
  order: 8; display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; margin-block: 0 !important; font: 15px/1 var(--ui-font) !important; color: var(--ui-ink) !important;
 }
 html body #worldSheet #worldWear { min-height: 40px !important; min-width: 150px !important; margin: 0 !important }
@@ -606,7 +606,7 @@ html body #worldSheet #worldSaveNote:empty { display: none !important }
  html body #worldSheet #worldLevels { grid-column: 2 !important; grid-row: 4 / span 2 !important; margin-left: 6px !important; align-self: start }
  html body #worldSheet #worldPrize { grid-column: 2 !important; grid-row: 6 !important }
  html body #worldSheet #worldStoryReplay { grid-column: 2 !important; grid-row: 7 !important }
- html body #worldSheet > label:has(#worldWear) { grid-column: 2 !important; grid-row: 8 !important }
+ html body #worldSheet > label:where([data-q12]):not(#zz) { grid-column: 2 !important; grid-row: 8 !important }
  html body #worldSheet #worldSaveNote { grid-column: 1 / -1 !important }
 }
 
@@ -615,7 +615,7 @@ html body #worldSheet #worldSaveNote:empty { display: none !important }
 html body #settingsSheet[open] { width: min(520px, 95vw) !important; font-family: var(--ui-font) !important }
 html body #settingsSheet .featureGuideHint { display: none !important }
 html body #settingsSheet > small:not([id]):not(.featureGuideHint) { display: block !important; order: 20; margin: 4px 14px !important; font-size: 12px !important; color: var(--ui-ink-soft) !important; text-align: center !important }
-html body #settingsSheet > label:has(#arrivalHaptic, #strongFeedback) {
+html body #settingsSheet > label:where([data-q23]):not(#zz) {
  display: flex !important; align-items: center !important; justify-content: space-between !important; flex-direction: row-reverse !important; gap: 10px !important;
  margin: 6px 12px !important; padding: 8px 12px !important; min-height: 48px !important; box-sizing: border-box !important;
  border-radius: var(--ui-r-m) !important; background: color-mix(in srgb, var(--ui-paper) 80%, #fff) !important; border: 1.5px solid var(--ui-line) !important;
@@ -855,7 +855,7 @@ html body #worldSheet #worldLevels .stageNode[data-boss] small {visibility:visib
  html body dialog#worldSheet[open] {width:min(960px,97vw)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
  html body dialog#worldSheet[open] > * {grid-area:auto!important}
  html body dialog#worldSheet[open] > .sheetHead {grid-area:1/1/2/-1!important;min-height:44px!important}
- html body dialog#worldSheet[open] > label:has(#worldPick) {display:block!important;grid-area:2/1!important;white-space:nowrap}
+ html body dialog#worldSheet[open] > label:where([data-q22]):not(#zz) {display:block!important;grid-area:2/1!important;white-space:nowrap}
  html body dialog#worldSheet[open] #worldModes {grid-area:2/2!important;flex-wrap:nowrap;align-items:center;gap:4px;margin-left:0!important}
  html body dialog#worldSheet[open] #worldModes button {font-size:14px;padding:3px 9px}
  html body dialog#worldSheet[open] #worldLevels {grid-area:3/1/4/-1!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;grid-auto-rows:74px!important;padding:8px!important;gap:5px!important;margin-inline:14px!important}

@@ -14,7 +14,7 @@
  :is(button,select,dialog,#dialog,.wrap){font-family:var(--face)!important;word-break:keep-all!important;text-wrap:balance!important}
  :is(.labNav,.collectionActions,.collectionFooter,.quickDrawRow,.bannerDraws,.stdTabs,.stdChips,.stdSeg,.heroFilters,.heroPickerFilters,.settingsGrid,.turnBar,.lobSide,.heroLayout nav,.stdDetailActions,.actions,.cookActionRow,.battleTools,.shopTabs) button,
  :is(#deploy,#guest,#soloStart,#aiStart,#aiSpeedStart,#worldOpen,#nativeSettingsReturn,.stdPrice,.srBuy,.drawOdds,.foilUp,.collectionUpgrade>button,.labItem>button,.gfxOk,.jokerUtilityR07,.settingDone,#quickDraw),
- #dialog:not(.jokerchoice)>.options>button:not(:has(.piece,.recipeIngredientPreview)){
+ #dialog:not(.jokerchoice)>.options>button:not(:where([data-q29]):not(.zz)){
   background:var(--kit-btn,var(--kit-gold)) center/100% 100% no-repeat!important;
   color:var(--kit-btn-text,var(--ink))!important;text-shadow:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
  }
@@ -209,7 +209,7 @@
  @media(orientation:portrait){
   #homeScreen:not([hidden]){position:fixed!important;width:100vw!important;height:100dvh!important;background:url(wide.webp) 25% center/cover no-repeat!important}
   body[data-lobby] #homeScreen:not([hidden]){background:url(hall.webp) 30% center/cover no-repeat!important}
-  #homeScreen:has(#welcome:not([hidden]))>div{position:static!important;align-self:end!important;width:92vw!important;max-width:none!important;margin:0 auto 6dvh!important;height:auto!important;transform:none!important}
+  #homeScreen:where([data-q7]):not(#zz):not(.zz)>div{position:static!important;align-self:end!important;width:92vw!important;max-width:none!important;margin:0 auto 6dvh!important;height:auto!important;transform:none!important}
   #homeScreen #welcome:not([hidden]){width:100%!important;position:static!important;inset:auto!important;transform:none!important}
   #homeScreen #welcome button{font-size:15px!important}
   #homeScreen #guest{font-size:22px!important}
@@ -506,7 +506,7 @@
  #collectionLab .drawRateSummary .foilOdds{grid-column:1/-1!important;color:#fff1cf!important;font-size:1em!important}
  #collectionLab .drawQuote{background:#1a2133!important;color:#fff1cf!important;border-color:#656e89!important}
  #collectionLab .drawQuote>div{color:inherit!important;background:none!important}
- #collectionLab .cardTiles article:has(>button:last-child:first-of-type)::after{content:'';min-height:clamp(24px,4.6dvh,38px)}
+ #collectionLab .cardTiles article:where([data-q30]):not(.zz):not(.zz):not(zz)::after{content:'';min-height:clamp(24px,4.6dvh,38px)}
  #collectionLab .cardTiles .recipeCard{min-height:0;max-width:90%}
  #collectionLab .recipeCard strong{font-size:min(var(--label-size,16px),10cqw,15cqh)!important}
  #collectionLab .firstCollectionGuide,#collectionLab .stdEmpty{color:#322139!important}
@@ -1009,7 +1009,7 @@
 @layer nyamScreen {
  #collectionLab .collectionBody .drawQuote summary{color:#fff1cf!important}
  @media(orientation:landscape) and (max-height:530px){
-  #collectionLab .collectionBody:has(.weeklyGuest) .drawRateSummary>div{
+  #collectionLab .collectionBody:where([data-q31]):not(.zz) .drawRateSummary>div{
    display:flex!important;align-items:center;justify-content:center;gap:8px;padding:3px!important
   }
   #collectionLab .collectionBody:has(.weeklyGuest) .drawQuote{padding:0 6px!important}
@@ -1055,7 +1055,7 @@
 @layer cardShop { #settingsSheet .settingsGrid #powerMode{padding:0 10px!important} }
 @layer cardShop {
  #store #collectionLab .guestRibbon{right:4px}
- #collectionLab .collectionBody:has(.drawQuote)>*+*{margin-top:2px!important}
+ #collectionLab .collectionBody[data-h-quote]>*+*{margin-top:2px!important}
  #collectionLab .resultTiles .recipeCard>b{right:4px!important;padding-inline:3px}
 }
 @layer cardShop {
@@ -1152,10 +1152,10 @@ body #collectionLab .eliteAlbum .eliteTotal p{grid-column:1}
  #heroPanel .gearComparison{display:flex!important;justify-content:center;gap:5px;flex-wrap:wrap;font:clamp(11px,1.35vw,15px) Kitchen!important;background:#fff7df;color:#352915;border-radius:6px;padding:2px;text-shadow:none!important}
  #heroPanel .gearComparison [data-change=up]{color:#04613f!important}
  #heroPanel .gearComparison [data-change=down]{color:#aa2026!important}
- html body #heroPanel .heroDetails button:has(.gearComparison){height:auto!important;flex:none!important;white-space:normal!important;box-sizing:border-box!important}
- html body #heroPanel .heroDetails details button:has(.gearComparison){min-height:82px!important;border-width:2px!important}
+ html body #heroPanel .heroDetails button:where([data-q32]):not(.zz){height:auto!important;flex:none!important;white-space:normal!important;box-sizing:border-box!important}
+ html body #heroPanel .heroDetails details button:where([data-q32]):not(.zz){min-height:82px!important;border-width:2px!important}
  @media(max-width:760px){
-  html body #heroPanel .heroDetails details button:has(.gearComparison){min-height:96px!important}
+  html body #heroPanel .heroDetails details button:where([data-q32]):not(.zz){min-height:96px!important}
   #heroPanel details .gearComparison{font-size:10px!important;letter-spacing:-.4px;gap:3px}
  }
  #collectionLab .forgeDetail .foilUp .statDelta{margin-left:4px}
@@ -1185,10 +1185,10 @@ body #collectionLab .eliteAlbum .eliteTotal p{grid-column:1}
   #collectionLab .weeklyGuest>b{grid-area:1/2;align-self:end}
   #collectionLab .weeklyGuest>b+span{grid-area:2/2;align-self:start}
   #collectionLab .weeklyGuest .recipeCard+span{max-width:23vw;word-break:keep-all}
-  #collectionLab .collectionBody:has(.weeklyGuest) :is(.drawRateSummary,.drawQuote,p){font-size:11px!important}
+  #collectionLab .collectionBody:where([data-q31]):not(.zz) :is(.drawRateSummary,.drawQuote,p){font-size:11px!important}
   #collectionLab .collectionBody:has(.weeklyGuest) .drawRateSummary{gap:2px!important}
-  #collectionLab .collectionBody:has(.weeklyGuest) .drawRateSummary strong{font-size:15px!important}
-  #collectionLab .collectionBody:has(.weeklyGuest) .drawQuote summary{min-height:26px!important;padding:2px!important}
+  #collectionLab .collectionBody:where([data-q31]):not(.zz) .drawRateSummary strong{font-size:15px!important}
+  #collectionLab .collectionBody:where([data-q31]):not(.zz) .drawQuote summary{min-height:26px!important;padding:2px!important}
   #collectionLab .collectionBody:has(.weeklyGuest) .drawQuote{padding-block:0!important}
  }
 }

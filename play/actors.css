@@ -195,5 +195,5 @@ svg.rangeToken{
 #grid .jointCanvas{display:block;position:absolute;width:134%;height:134%;top:-17%;left:-17%;max-width:none;max-height:none;pointer-events:none;z-index:1}
 #grid .jointCanvas[hidden],#grid.unitDragging .jointCanvas{display:none}
 #grid:not(.unitDragging) .piece.rigHidden{visibility:hidden!important}
-#grid .idleLife:has(.rigHidden) :is(.idleWeight,.idleBody,.idleAim){animation:none!important;transform:none!important}
-#grid .idleLife:has(.rigHidden) :is(.idleShadow,.idleMote,.idleShine){display:none!important}
+#grid .idleLife.rigLife :is(.idleWeight,.idleBody,.idleAim){animation:none!important;transform:none!important}
+#grid .idleLife.rigLife :is(.idleShadow,.idleMote,.idleShine){display:none!important}

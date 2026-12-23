@@ -6,8 +6,8 @@
 #homeScreen .accountLink{padding:8px 4px;margin:8px 0;font-size:clamp(12px,1.4vw,20px)}
 #homeScreen:has(#welcome:not([hidden])) .homeTools{display:none}
 #homeScreen:has(#playMenu:not([hidden])){background:#beda99 url(field-edge.webp) center/cover;padding-right:5vw}
-#homeScreen:has(#playMenu:not([hidden]))>div{width:min(42vw,490px)}
-#homeScreen:has(#playMenu:not([hidden])) h1{display:none}
+#homeScreen:where([data-q13]):not(#zz):not(.zz)>div{width:min(42vw,490px)}
+#homeScreen:where([data-q13]):not(#zz):not(.zz) h1{display:none}
 #homeScreen:has(#playMenu:not([hidden])):before{content:'';position:absolute;left:7vw;bottom:10vh;width:43vw;height:69vh;background:none;pointer-events:none}
 #homeScreen .homeTools{flex-wrap:wrap;gap:5px}
 #homeScreen .homeTools button{flex:1;min-height:42px;padding:4px}
@@ -48,7 +48,7 @@
 @media(prefers-reduced-motion:no-preference){.enemy{transition:left 100ms linear,top 100ms linear}}
 #homeScreen:has(#playMenu:not([hidden])){background:#392416 url(hall.webp) left 42%/cover no-repeat}
 #homeScreen:has(#playMenu:not([hidden])):before{display:none}
-#homeScreen:has(#playMenu:not([hidden]))>div{width:min(39vw,460px);background:#291b16ca;border-color:#d8ac69;color:#fff3cf}
+#homeScreen:where([data-q13]):not(#zz):not(.zz)>div{width:min(39vw,460px);background:#291b16ca;border-color:#d8ac69;color:#fff3cf}
 #homeScreen .homeTools button{background:none;border:none;box-shadow:none;display:grid;place-items:center;padding:0;min-width:0}
 #homeScreen .homeTools .menuArt{background-image:url(tools.webp);width:min(8vw,17dvh,84px);height:auto;aspect-ratio:1;margin:0}
 #homeScreen #backWelcome{font-size:14px;padding:6px;background:transparent;border:0;box-shadow:none;color:white}
@@ -87,7 +87,7 @@ body .top button{min-height:32px;padding:3px 6px}
 }
 #homeScreen:has(#welcome:not([hidden])){background:#aaceed url(wide.webp) center center/cover no-repeat;padding:0}
 #homeScreen:has(#welcome:not([hidden]))::before{display:none}
-#homeScreen:has(#welcome:not([hidden]))>div{position:absolute;left:75%;top:50%;transform:translate(-50%,-50%);width:min(31vw,460px);padding:7px;background:none;border:none;box-shadow:none}
+#homeScreen:where([data-q7]):not(#zz):not(.zz)>div{position:absolute;left:75%;top:50%;transform:translate(-50%,-50%);width:min(31vw,460px);padding:7px;background:none;border:none;box-shadow:none}
 #homeScreen h1{margin:0 0 1.5dvh;line-height:0}
 #homeScreen h1 img{width:100%;height:39dvh;object-fit:contain;filter:drop-shadow(0 4px 4px #45261655)}
 #welcome{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -96,7 +96,7 @@ body .top button{min-height:32px;padding:3px 6px}
 #homeScreen #installGame{grid-column:1/-1;order:3;justify-self:center;min-height:28px;padding:4px 15px!important;margin:4px 0!important}
 .dishInfo{flex:none;min-width:36px;padding:2px;font-size:21px;color:#16583f}
 #cook .piece,#cookreceipt .piece{width:1.25em;height:1.25em;vertical-align:middle}
-@media(max-aspect-ratio:16/9){#homeScreen:has(#welcome:not([hidden])){background-position:35% center}#homeScreen:has(#welcome:not([hidden]))>div{left:82%;width:33vw}}
+@media(max-aspect-ratio:16/9){#homeScreen:has(#welcome:not([hidden])){background-position:35% center}#homeScreen:where([data-q7]):not(#zz):not(.zz)>div{left:82%;width:33vw}}
 #homeScreen:has(#playMenu:not([hidden])){
  background:#251a14;padding-right:6vw;isolation:isolate
 }
@@ -106,7 +106,7 @@ body .top button{min-height:32px;padding:3px 6px}
  mask-image:linear-gradient(to right,black 49%,transparent min(87%,177dvh));
  -webkit-mask-image:linear-gradient(to right,black 49%,transparent min(87%,177dvh))
 }
-#homeScreen:has(#playMenu:not([hidden]))>div{
+#homeScreen:where([data-q13]):not(#zz):not(.zz)>div{
  width:min(42vw,540px);background:transparent;border:none;box-shadow:none;padding:1vh 1vw;display:flex;flex-direction:column
 }
 #playMenu h2{color:#ffe6aa;font-size:clamp(24px,7vh,54px);text-shadow:0 3px 4px #160b03}
@@ -124,7 +124,7 @@ body .top button{min-height:32px;padding:3px 6px}
 #homeScreen #backWelcome{position:fixed;bottom:2vh;left:2vw;background:#211709cc;padding:8px 14px;border-radius:18px}
 @media(max-aspect-ratio:17/10){
  #homeScreen:has(#playMenu:not([hidden])):before{background-size:cover;background-position:12% top}
- #homeScreen:has(#playMenu:not([hidden]))>div{background:#24160ecf}
+ #homeScreen:where([data-q13]):not(#zz):not(.zz)>div{background:#24160ecf}
 }
 #homeScreen #welcome #expandGame{grid-column:1/-1;justify-self:center;background:#302318db;color:#fff9df;font-size:14px;padding:6px 16px;border:0;border-radius:16px;box-shadow:none;min-height:30px}
 @media(orientation:landscape){
@@ -234,7 +234,7 @@ body .layout .kitchen .recipes,#suggestPairs{overscroll-behavior:contain}
 @media(max-height:430px){#playMenu #record{margin-bottom:1dvh}#playMenu #resumeGame{margin:0 0 1dvh}#guestSessionNote{font-size:12px;margin-bottom:1dvh}}
 /* Compact landscape keeps the guest notice, resume action and menu labels visible together. */
 @media(orientation:landscape) and (max-height:430px){
- #homeScreen:has(#playMenu:not([hidden]))>div{padding-block:2px}
+ #homeScreen:where([data-q13]):not(#zz):not(.zz)>div{padding-block:2px}
  #homeScreen #playMenu h2{display:inline-block;font-size:19px;margin:0 7px 4px 0}
  #homeScreen #record{display:inline-block;font-size:13px;vertical-align:middle;margin:0 0 4px}
  #homeScreen #playMenu #resumeGame:not([hidden]){display:block;padding:4px;min-height:36px;margin:0 auto 5px}
@@ -283,7 +283,7 @@ body #dialog .resultSheet small{color:#435345}
  body #dialog .dialogBody p{margin:4px 0}
  body #dialog .resultSheet:has(section+section){display:grid;grid-template-columns:1fr 1fr;gap:5px}
  body #dialog .resultSheet strong{grid-column:1/-1}
- body #dialog:not(.jokerchoice):has(.exchangeNav) .options button{padding:4px}
+ body #dialog:not(.jokerchoice):where([data-q14]):not(.zz) .options button{padding:4px}
 }
 
 /* Battle only. Keep the existing controls, hit areas and warning thresholds. */
@@ -410,9 +410,9 @@ body #dialog:not(.jokerchoice):has(.ranktable,.recipesall){width:min(690px,95vw)
 body #dialog .dialogBody:has(>.ranktable,>.recipesall){
  display:flex;flex-direction:column;
 }
-body #dialog .dialogBody:has(>.ranktable,>.recipesall)>*{flex:none}
-body #dialog .dialogBody:has(>.ranktable,>.recipesall)>p{order:1;font-size:13px;line-height:1.4;text-align:center}
-body #dialog .dialogBody:has(>.recipesall) summary{
+body #dialog .dialogBody[data-h-rank]>*{flex:none}
+body #dialog .dialogBody:where([data-q15]):not(.zz)>p{order:1;font-size:13px;line-height:1.4;text-align:center}
+body #dialog .dialogBody:where([data-q16]):not(.zz) summary{
  text-align:center;padding:7px 2px;color:#125246;cursor:pointer;font:15px/1.25 Kitchen
 }
 body #dialog .recipesall{grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr))}

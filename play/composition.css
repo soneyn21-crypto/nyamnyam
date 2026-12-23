@@ -103,7 +103,7 @@
  @media(min-width:701px) {
  #store.stdShop .stdTabs:has([data-section=draw][aria-pressed=true]){display:grid!important;grid-template-columns:1fr!important;grid-template-rows:repeat(7,minmax(0,1fr))!important;gap:.5dvh!important;padding:2.2dvh 1vw!important}
  #store.stdShop .stdTabs:has([data-section=draw][aria-pressed=true]) button[data-section]{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;gap:1vw!important;padding:0 0 0 1.6vw!important;grid-column:1!important;grid-row:auto!important;height:100%!important;min-height:0!important;font-size:clamp(12px,3.7dvh,26px)!important}
- #store.stdShop .stdTabs:has([data-section=draw][aria-pressed=true]) button[data-section] img{height:8dvh!important;width:8dvh!important}
+ #store.stdShop .stdTabs:where([data-q4]):not(.zz):not(.zz) button[data-section] img{height:8dvh!important;width:8dvh!important}
  }
  @media(max-width:700px){
  #homeScreen #playMenu .lobMain{bottom:25dvh!important}
@@ -124,12 +124,12 @@
    font-family:"Noto Sans KR","Malgun Gothic",system-ui,Kitchen,sans-serif!important;font-weight:650!important;line-height:1.3!important
  }
  #playMenu .lobSide button:not([hidden]){padding-inline:0!important}
- body :is(#cook,#exchange,#reroll,#turnStart),#dialog:has(.stdGains) .options button,#dialog #adDouble {
+ body :is(#cook,#exchange,#reroll,#turnStart),#dialog:where([data-q0]):not(.zz) .options button,#dialog #adDouble {
    background:transparent url(art/ui3/btn_teal.webp) center/100% 100% no-repeat!important;
    color:#fffae9!important;text-shadow:0 1px 2px #291400,0 0 3px #291400!important;
    border:0!important;border-radius:0!important;box-shadow:none!important
  }
- body #turnStart,#dialog:has(.stdGains) .options button:first-child{background-image:url(art/ui3/btn_battle.webp)!important}
+ body #turnStart,#dialog:where([data-q0]):not(.zz) .options button:first-child{background-image:url(art/ui3/btn_battle.webp)!important}
  body #cook,#dialog #adDouble{background-image:url(art/ui3/btn_green.webp)!important}
  :is(#cook,#exchange,#reroll,#turnStart,#adDouble,#deploy,#guest,#chefAccount):enabled:active{filter:brightness(.85)!important;translate:0 1px}
 }

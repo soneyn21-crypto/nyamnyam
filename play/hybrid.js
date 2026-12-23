@@ -316,7 +316,7 @@ globalThis.crownRig=(()=>{
  const strikeLength={91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236}
  function renderActor(a,now){
   const {cell,piece,canvas,n,i}=a
-  if(!active(a)){canvas.hidden=true;piece.classList.remove('rigHidden');return}
+  if(!active(a)){canvas.hidden=true;piece.classList.remove('rigHidden');piece.closest('.idleLife')?.classList.remove('rigLife');return}
   const u=player?.board[i];if(!u)return
   const idle=typeof boardReady==='function'&&boardReady()
   const rate=idle?1:Math.max(1,speed)
@@ -336,7 +336,7 @@ globalThis.crownRig=(()=>{
   const charge=(!idle&&u.rangeEnergy&&u.rangeWait>0&&u.rangeWait<.46)?1-u.rangeWait/.46:0
   const rateLimit=(strike>=0||skill>=0)?(lite?32:15):(lite?68:30)
   if(now-a.last<rateLimit)return
-  a.last=now;if(canvas.hidden)canvas.hidden=false;if(!piece.classList.contains('rigHidden'))piece.classList.add('rigHidden')
+  a.last=now;if(canvas.hidden)canvas.hidden=false;if(!piece.classList.contains('rigHidden')){piece.classList.add('rigHidden');piece.closest('.idleLife')?.classList.add('rigLife')}
   if(a.aim!==a.face&&((strike<.18&&skill<0)||hit<.022||cast<.022))a.face=a.aim
   const time=a.at*.75+a.phase
   const f=pose(n,time,false,strike,charge,skill)

@@ -65,7 +65,7 @@ html body dialog.sysHub.deckPicker.plans41[open]{display:flex!important;flex-dir
 @layer entry36 {
  @media(orientation:landscape) and (max-height:387px){
   #sysHub .sysBody:has(>.sysGachaTop){display:flex!important;flex-direction:column!important}
-  #sysHub .sysBody:has(>.sysGachaTop)>*{flex:none!important}
+  #sysHub .sysBody[data-h-gacha]>*{flex:none!important}
   #sysHub .sysBody .sysShow{order:1}
   #sysHub .sysBody .sysPullRow{position:relative!important;bottom:auto!important;gap:5px!important}
  }
@@ -87,7 +87,7 @@ html body dialog.sysHub.deckPicker.plans41[open]{display:flex!important;flex-dir
 }
 @layer entry36 {
  @media(orientation:landscape) and (max-height:525px) {
-  #overlay #dialog.battleSettingsMenu .options>button.settingOption:is(:has(img),[data-glyph]){
+  #overlay #dialog.battleSettingsMenu .options>button.settingOption:is(:where([data-q35]):not(zz),[data-glyph]){
    position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
    padding-inline:clamp(19px,3vw,36px) 6px!important;gap:0!important;line-height:1.1!important;
   }
@@ -199,7 +199,7 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
 }
 #stageOrder,#heroGrowthSwitch{font-size:clamp(12px,3.2dvh,15px)!important}
 #heroPanel .heroFilters{min-height:var(--ny-tab)!important;flex:none!important}
-#heroPanel .heroChoose,#heroPanel .heroDetails:has(.heroDeploy)>button{
+#heroPanel .heroChoose,#heroPanel .heroDetails:where([data-q36]):not(.zz)>button{
  min-height:var(--ny-tab)!important;flex-shrink:0!important;font-size:clamp(12px,3.35dvh,17px)!important
 }
 #heroPanel .heroDetails>button.heroDeploy{min-height:var(--ny-action)!important;font-size:clamp(15px,3.8dvh,19px)!important}
@@ -250,13 +250,13 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
  grid-auto-rows:max-content!important;align-content:start!important;
  align-items:center!important;column-gap:6px!important;row-gap:clamp(3px,.94dvh,8px)!important
 }
-#heroPanel .heroDetails:has(>button.heroDeploy)>*{grid-column:1/-1!important}
-#heroPanel .heroDetails:has(>button.heroDeploy):has(>button:not(.heroDeploy))>:is(button:not(.heroDeploy),label){
+#heroPanel .heroDetails[data-h-deploy]:not(zz)>*{grid-column:1/-1!important}
+#heroPanel .heroDetails:where([data-q37]):not(.zz):not(zz):where([data-q38]):not(.zz):not(zz)>:is(button:not(.heroDeploy),label){
  grid-column:auto!important;order:10!important;width:100%!important;
  min-width:0!important;white-space:normal!important;margin:0!important;
  padding-inline:2px!important;line-height:1.15!important;word-break:keep-all!important
 }
-#heroPanel .heroDetails:has(.heroDeploy)>label{height:auto!important;min-height:var(--ny-tab)!important}
+#heroPanel .heroDetails:where([data-q36]):not(.zz)>label{height:auto!important;min-height:var(--ny-tab)!important}
 #collectionLab .recap23{height:var(--ny-tab)!important;box-sizing:border-box!important;padding-block:0!important}
 @media (orientation:landscape) and (max-height:350px){
  #dialog .options .tradeOther21{min-height:36px!important}
@@ -265,14 +265,14 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
 #titleOrder{min-height:var(--ny-bar)!important}
 #heroPanel .heroPortrait[data-chef] > small:nth-child(3){top:auto!important;bottom:calc(var(--foot) + 3%)!important}
 @media (orientation:landscape) and (max-height:375px){
- #heroPanel .heroDetails:has(>button.heroDeploy)>p{line-height:1.2!important;margin-block:0!important}
+ #heroPanel .heroDetails:where([data-q37]):not(.zz):not(zz)>p{line-height:1.2!important;margin-block:0!important}
  #heroPanel .heroDetails:has(>button.heroDeploy)>:is(.heroFilters,.heroDeploy){
   order:-5!important;grid-column:auto!important;width:100%!important;min-width:0!important;
   height:40px!important;min-height:40px!important;font-size:12px!important;padding-inline:2px!important
  }
  #heroPanel .heroFilters .heroChoose{min-height:40px!important;padding-inline:1px!important}
- #heroPanel .heroDetails:has(>button.heroDeploy) button:before{flex:none!important;width:16px!important;height:16px!important}
- #heroPanel .heroDetails:has(>button.heroDeploy) button{gap:1px!important;white-space:normal!important;word-break:keep-all!important}
+ #heroPanel .heroDetails:where([data-q37]):not(.zz):not(zz) button:before{flex:none!important;width:16px!important;height:16px!important}
+ #heroPanel .heroDetails:where([data-q37]):not(.zz):not(zz) button{gap:1px!important;white-space:normal!important;word-break:keep-all!important}
 }
 @media (orientation:landscape) and (max-height:379px){
  body:not([data-turn=fight]) .wrap .layout .kitchen.fixedHand:not(.practiceKitchen){
@@ -285,9 +285,9 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
 @media (orientation:landscape) and (max-height:310px){
  #heroPanel[data-hero-tab=job]:not(.heroPicking){height:98dvh!important;max-height:98dvh!important}
  #heroPanel .heroDetails:has(>button.heroDeploy){row-gap:2px!important}
- #heroPanel .heroDetails:has(>button.heroDeploy)>p{line-height:1.15!important}
+ #heroPanel .heroDetails:where([data-q37]):not(.zz):not(zz)>p{line-height:1.15!important}
  #dialog.battleSettingsMenu:has(.settingDone){padding-block:10px!important;max-height:98dvh!important;height:auto!important}
- #dialog.battleSettingsMenu:has(.settingDone) h2{height:44px!important;min-height:0!important;margin-block:0!important}
+ #dialog.battleSettingsMenu:where([data-q39]):not(.zz) h2{height:44px!important;min-height:0!important;margin-block:0!important}
  #dialog.battleSettingsMenu:has(.settingDone) .options{max-height:none!important}
 }
 /* On tall screens spend the spare height on the actions and their labels. */
@@ -296,11 +296,11 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
   align-content:space-evenly!important;row-gap:8px!important
  }
  #heroPanel .heroDetails:has(.heroDeploy) :is(.heroChoose,.heroFilters),
- #heroPanel .heroDetails:has(.heroDeploy)>button{
+ #heroPanel .heroDetails:where([data-q36]):not(.zz)>button{
   min-height:clamp(50px,10dvh,68px)!important;font-size:clamp(17px,3.4dvh,22px)!important
  }
  #heroPanel .heroDetails>button.heroDeploy{min-height:clamp(54px,11dvh,74px)!important}
- #heroPanel .heroDetails:has(.heroDeploy)>p{font-size:clamp(15px,2.9dvh,19px)!important;line-height:1.28!important}
+ #heroPanel .heroDetails:where([data-q36]):not(.zz)>p{font-size:clamp(15px,2.9dvh,19px)!important;line-height:1.28!important}
  #heroGrowthSwitch,#stageOrder{font-size:17px!important}
  .attendance .attClaim,.settingsGrid>button:not([hidden]),.rewardMail button,#chefAuth form input,
  #store .stdCard:not(.stdBanner,.stdPinFree) .stdPrice{
@@ -314,8 +314,8 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
 /* The three exchange cards always fit one screen: every size inside follows this one unit. */
 @media (orientation:landscape){
  #dialog:has(.route23){width:min(90vw,880px)!important;padding:2.6dvh 2vw!important}
- #dialog:has(.route23) h2{height:12dvh!important;max-height:70px!important}
- #dialog:has(.route23) .dialogBody p{margin:1px auto!important}
+ #dialog:where([data-q27]):not(.zz) h2{height:12dvh!important;max-height:70px!important}
+ #dialog:where([data-q27]):not(.zz) .dialogBody p{margin:1px auto!important}
  #dialog .options:has(.route23){grid-template-columns:repeat(3,minmax(0,1fr))!important}
  #dialog .route23{font-size:min(.9vw,calc(2.4dvh - 2.8px),11px)!important;grid-template-rows:4.5em 9.6em 3.1em 3.5em 6.4em 4.9em!important}
  #dialog .route23 .hero23{width:9.4em!important;height:9.4em!important}
@@ -353,7 +353,7 @@ body[data-turn=prep] .kitchen.fixedHand #jokerstatus:not(:empty){
 #dialog .options>.guardianPick{height:auto!important;min-height:46px!important;padding:8px 9px!important}
 #dialog .p16ExRec{position:static!important;flex:none!important;margin-block:4px 0!important}
 #dialog:has(.exchangeChoice)>.options{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;align-content:start!important;grid-auto-rows:max-content!important}
-#heroPanel .heroDetails>button:has(.gearComparison){
+#heroPanel .heroDetails>button:where([data-q32]):not(.zz){
  flex:none!important;height:auto!important;max-height:none!important;
  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;
  padding:8px 10px!important;white-space:normal!important;line-height:1.15!important
@@ -377,14 +377,14 @@ body:has(#unitInspectBar:not([hidden])) :is(.nySpeech, .stdToast:not(.adToast)){
  #field #grid .cell .rank{top:0!important}
  #field #grid .cell .unitbonus{bottom:0!important}
 }
-#heroPanel .heroDetails>button:has(.gearComparison)::before{position:static!important;justify-self:center!important;margin:auto!important;transform:none!important;translate:none!important}
+#heroPanel .heroDetails>button:where([data-q32]):not(.zz)::before{position:static!important;justify-self:center!important;margin:auto!important;transform:none!important;translate:none!important}
 #heroPanel .heroDetails>button:has(.gearComparison) .gearComparison{grid-column:1/-1!important}
 /* Budget the heading separately from the list, including while scrolling. */
 #dialog:has(.guardianPick,.strategyTargetChoice,.strategyFutureChoice,.exchangeMethodChoice)>.dialogBody{
  flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
  padding:2px 0 4px!important;margin:0!important;text-align:center!important
 }
-#dialog:has(.guardianPick,.strategyTargetChoice,.strategyFutureChoice,.exchangeMethodChoice)>.dialogBody p{
+#dialog:where([data-q40]):not(.zz)>.dialogBody p{
  margin:0!important;line-height:1.24!important;font-size:clamp(12px,3.55dvh,17px)!important;word-break:keep-all!important
 }
 #dialog:has(.strategyTargetChoice,.strategyFutureChoice,.exchangeMethodChoice)>.options{
@@ -466,8 +466,8 @@ dialog.rewardShow[open]>button{font-size:clamp(13px,3.9dvh,18px)!important;min-h
   height:38px!important;min-height:38px!important;font-size:16px!important
  }
  #dialog .options>button.strategyTargetChoice{padding-block:7px!important}
- #dialog:has(.strategyTargetChoice)>.dialogBody p{display:inline!important}
- #dialog:has(.strategyTargetChoice)>.dialogBody p+p::before{content:' · '!important}
+ #dialog:where([data-q41]):not(.zz)>.dialogBody p{display:inline!important}
+ #dialog:where([data-q41]):not(.zz)>.dialogBody p+p::before{content:' · '!important}
 }
 #dialog .options>button.strategyFutureChoice{padding-block:14px!important}
 #dialog .options>button.strategyFutureChoice>small{margin:0!important}
@@ -510,7 +510,7 @@ dialog.rewardShow[open]>button{font-size:clamp(13px,3.9dvh,18px)!important;min-h
  }
  #overlay #dialog .recipeHintToggle {display:flex!important;align-items:center!important;justify-content:center!important;gap:.4em!important}
  #overlay #dialog .recipeHintToggle img {width:1.32em!important;height:1.32em!important;object-fit:contain!important;flex:none!important}
-}</style><link rel="stylesheet" href="showcase23.css?v=polish46"><script defer src="showcase23.js?v=60a"></script><style>@layer bundleUI{.stdGradeSheet .stdGradeBig{display:flex!important;gap:.5em!important;align-items:center!important;justify-content:center!important;line-height:1.45!important;min-height:2.35em!important;background:#fff1ce;border:1px solid #daa84b;border-radius:8px;margin:10px 12px 4px!important;padding:4px!important;white-space:nowrap;font-size:clamp(14px,4vw,18px)!important;box-sizing:border-box}
+}</style><link rel="stylesheet" href="showcase23.css?v=polish46-h1"><script defer src="hasmark.js?v=1"></script><script defer src="showcase23.js?v=60a"></script><style>@layer bundleUI{.stdGradeSheet .stdGradeBig{display:flex!important;gap:.5em!important;align-items:center!important;justify-content:center!important;line-height:1.45!important;min-height:2.35em!important;background:#fff1ce;border:1px solid #daa84b;border-radius:8px;margin:10px 12px 4px!important;padding:4px!important;white-space:nowrap;font-size:clamp(14px,4vw,18px)!important;box-sizing:border-box}
 .gradePermanent{display:inline-flex;align-items:center;gap:2px;padding:3px 5px;font-size:.72em;line-height:1.3;color:#512f0d;background:#ffd064;border-radius:5px}
 .gradePermanent img{width:1.1em;height:1.1em}
 .cardPages21[hidden]{display:none!important}
@@ -558,7 +558,7 @@ dialog.rewardShow[open]>button{font-size:clamp(13px,3.9dvh,18px)!important;min-h
 #collectionLab .collectionActions [data-bundle="100"]{background:linear-gradient(#ffd95f,#eb9936)!important;color:#3a1900!important;text-shadow:none!important}
 @media(orientation:portrait){
  #collectionLab .collectionActions:has([data-bundle]){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important}
- #collectionLab .collectionActions:has([data-bundle])>button{grid-column:span 3!important;min-width:0!important;max-width:none!important;width:100%!important}
+ #collectionLab .collectionActions:where([data-q42]):not(.zz)>button{grid-column:span 3!important;min-width:0!important;max-width:none!important;width:100%!important}
  #collectionLab .collectionActions:has([data-bundle])>[data-bundle]{grid-column:span 2!important;height:52px!important;flex-direction:column!important}
  #collectionLab .collectionActions [data-bundle] :is(b,.tokenCost){font-size:13px!important}
  #collectionLab:has(.drawResult) #collectionTitle{display:none!important}
@@ -567,7 +567,7 @@ dialog.rewardShow[open]>button{font-size:clamp(13px,3.9dvh,18px)!important;min-h
 }
 .unitDragGhost.cannotDrop{border-color:#f43!important;background:#aa2727bd!important}
 #dialog:has(.tradePlan21){width:min(94vw,700px)!important;max-width:96vw!important;max-height:96dvh!important;overflow:auto!important}
-#dialog:has(.tradePlan21) .dialogBody p{margin:3px!important;line-height:1.35!important;font-size:clamp(12px,3.5dvh,16px)!important}
+#dialog:where([data-q43]):not(.zz) .dialogBody p{margin:3px!important;line-height:1.35!important;font-size:clamp(12px,3.5dvh,16px)!important}
 #dialog .options:has(.tradePlan21){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(26%,1fr))!important;gap:6px!important;overflow:visible!important;max-height:none!important}
 #dialog .options .tradePlan21{height:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:7px 3px!important;border:2px solid #a66932!important;border-radius:12px!important;font:clamp(12px,min(3vw,4dvh),18px) Kitchen,sans-serif!important;line-height:1.25!important;color:#3d2619!important;text-shadow:none!important;white-space:normal!important;word-break:keep-all!important;background:linear-gradient(#fff8d9,#ffdfa6)!important}
 #dialog .options .tradePlan21::before,#dialog .options .tradePlan21::after{display:none!important}
@@ -728,7 +728,7 @@ html body .deckPicker .sysPickBtn:hover,html body .deckPicker .sysPickBtn:focus-
  html body .v53Book .bookName{display:block!important;line-height:1.12!important;font:normal 12px Kitchen,sans-serif!important;color:#4a2b1a!important;word-break:keep-all}
  html body .v53Book .sysCodexCell>small{font-size:11px!important;color:#674a31!important}
 
-}</style><style>@layer identity53, press, studio, gallery;</style><link rel="stylesheet" href="identity53.css?v=recovery41"><link rel="stylesheet" href="press.css?v=119-122-126"><link rel="stylesheet" href="studio.css?v=wave22"><link rel="stylesheet" href="gallery.css?v=102-show119"><script defer src="trailer-player.js?v=entry36"></script><link rel="stylesheet" href="action-frames.css?v=buttons99"><link rel="stylesheet" href="chronicle.css?v=fan100-122"><script src="chronicle.js?v=60a"></script><link rel="stylesheet" href="composition.css?v=flow3"><script defer src="emblems.js?v=audit81-3-story-107"></script><style>@layer emblems;</style><link rel="stylesheet" href="emblems.css?v=frames2"><script defer src="league/account.js?v=launch31"></script><link rel="stylesheet" href="league/design.css"><style>@layer playFix;</style><link rel="stylesheet" href="play-fix.css?v=pass4-retire118"><meta name="color-scheme" content="only light"><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>@layer ui16, cardShop, nyamScreen, nyamBase;</style><script id="hapticBoost">/* 12/14 대표 '진동 약한 건 조금 더 올려줘': 짧은 울림을 최소 45ms·1.4배(최대 180ms)로 */(()=>{const n=navigator,v=n.vibrate&&n.vibrate.bind(n);if(!v)return;n.vibRaw=p=>n.userActivation?.hasBeenActive===false?false:v(p);const up=x=>Math.min(180,Math.max(45,Math.round(x*1.4)));n.vibrate=p=>{if(n.userActivation?.hasBeenActive===false)return false;try{if(typeof p==='number')return v(p?up(p):0);if(Array.isArray(p))return v(p.map((x,i)=>i%2?x:(x?up(x):0)));}catch{}return v(p)};/* 12/14 대표 '어떤 걸 터치하든 진동 기본': 누를 수 있는 것을 누르면 짧은 진동 */addEventListener('pointerdown',e=>{try{if(document.getElementById('arrivalHaptic')?.checked===false)return;const t=e.target.closest?.('button,a,[role=button],summary,label,select,input,.cell,[data-slot],[onclick]');if(t&&!t.disabled)v(22)}catch{}},{capture:true,passive:true})})()</script><meta charset="utf-8"><script>
+}</style><style>@layer identity53, press, studio, gallery;</style><link rel="stylesheet" href="identity53.css?v=recovery41"><link rel="stylesheet" href="press.css?v=119-122-126"><link rel="stylesheet" href="studio.css?v=wave22-h1"><link rel="stylesheet" href="gallery.css?v=102-show119"><script defer src="trailer-player.js?v=entry36"></script><link rel="stylesheet" href="action-frames.css?v=buttons99-h1"><link rel="stylesheet" href="chronicle.css?v=fan100-122"><script src="chronicle.js?v=60a"></script><link rel="stylesheet" href="composition.css?v=flow3-h1"><script defer src="emblems.js?v=audit81-3-story-107"></script><style>@layer emblems;</style><link rel="stylesheet" href="emblems.css?v=frames2-h1"><script defer src="league/account.js?v=launch31"></script><link rel="stylesheet" href="league/design.css"><style>@layer playFix;</style><link rel="stylesheet" href="play-fix.css?v=pass4-retire118-h1b"><meta name="color-scheme" content="only light"><meta name="supported-color-schemes" content="light"><meta name="darkreader-lock"><style>@layer ui16, cardShop, nyamScreen, nyamBase;</style><script id="hapticBoost">/* 12/14 대표 '진동 약한 건 조금 더 올려줘': 짧은 울림을 최소 45ms·1.4배(최대 180ms)로 */(()=>{const n=navigator,v=n.vibrate&&n.vibrate.bind(n);if(!v)return;n.vibRaw=p=>n.userActivation?.hasBeenActive===false?false:v(p);const up=x=>Math.min(180,Math.max(45,Math.round(x*1.4)));n.vibrate=p=>{if(n.userActivation?.hasBeenActive===false)return false;try{if(typeof p==='number')return v(p?up(p):0);if(Array.isArray(p))return v(p.map((x,i)=>i%2?x:(x?up(x):0)));}catch{}return v(p)};/* 12/14 대표 '어떤 걸 터치하든 진동 기본': 누를 수 있는 것을 누르면 짧은 진동 */addEventListener('pointerdown',e=>{try{if(document.getElementById('arrivalHaptic')?.checked===false)return;const t=e.target.closest?.('button,a,[role=button],summary,label,select,input,.cell,[data-slot],[onclick]');if(t&&!t.disabled)v(22)}catch{}},{capture:true,passive:true})})()</script><meta charset="utf-8"><script>
 // Snapshot pre-existing progress before first-run initialization writes defaults.
 try {
  const key='nyamnyam.play.stageUnlock.v1';
@@ -748,7 +748,7 @@ try {
 #dialog .options .recipeDelta .tradeRole{white-space:nowrap}
 #dialog .options button .recipeDelta.added{color:#18553e}
 #dialog .options button .recipeDelta.removed{color:#8a293c}
-#dialog .options button:has(.recipeDelta){height:auto;align-self:stretch}
+#dialog .options button:where([data-q44]):not(.zz){height:auto;align-self:stretch}
 .recipe .pantry{color:#946523}.costnote{color:#7a5328;font-weight:700}@media(max-width:480px){.jokerchoice .options{grid-template-columns:1fr}.jokerchoice .options button{min-height:55px}.recipe{min-width:105px}}
 
 /* Keep primary controls visible on the three review viewports. */
@@ -846,7 +846,7 @@ body .kitchen .cookreceipt:empty{display:none}
 @media(max-width:380px){#collectionLab .collectionUpgrade{grid-template-columns:auto minmax(0,1fr)}#collectionLab .collectionUpgrade button{grid-column:1/-1}}
 @media(prefers-reduced-motion:no-preference){#collectionLab .collectionResults[data-reveal="true"] .collectionCard{animation:collectionRevealR27 360ms ease-out both;animation-delay:var(--reveal-delay)}@keyframes collectionRevealR27{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}}
 
-</style><link rel="manifest" href="manifest.webmanifest?v=9"><link rel="icon" href="icon-192.png?v=3" type="image/png"><link rel="apple-touch-icon" href="icon-180.png?v=3"><meta name="theme-color" content="#fff3d6"><meta name="apple-mobile-web-app-capable" content="yes"><style>body .kitchen .slot.held{outline:3px solid #e99308;outline-offset:-3px;border-color:#804803}</style><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="lobby.css?v=scene35"><link rel="stylesheet" href="lobby-std.css?v=std5c-i1214b-m6-c1-n1"><link rel="stylesheet" href="popup-std.css?v=std4-i1214b-m6-c1-n1"><link rel="stylesheet" href="ui-std.css?v=h1-z1-s1-power3-r7"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="battlefield.css?v=guardian-r16-2-map2"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="button-art.css?v=34-nav-r02-i1214b-m6-c1-n1"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="touch.css?v=34-kitchen-r02-i1214b-m6-c1-n1"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="platform.css?v=lock-r22-1-i1214b-m6-c1-n1"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="stages.css?v=terrain-r14-i1214b-m6-c1-n1-measure"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="enemy-sprites.css?v=34-r14-play-s4-i1214b-m6-c1-n1-122"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="world.css?v=film1-i1214b-m6-c1-n1"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="actors.css?v=pub1219-2"><link rel="stylesheet" href="summon.css?v=pub1218-20"><style id="contextGuideStyle">
+</style><link rel="manifest" href="manifest.webmanifest?v=9"><link rel="icon" href="icon-192.png?v=3" type="image/png"><link rel="apple-touch-icon" href="icon-180.png?v=3"><meta name="theme-color" content="#fff3d6"><meta name="apple-mobile-web-app-capable" content="yes"><style>body .kitchen .slot.held{outline:3px solid #e99308;outline-offset:-3px;border-color:#804803}</style><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="lobby.css?v=scene35-h1"><link rel="stylesheet" href="lobby-std.css?v=std5c-i1214b-m6-c1-n1-h1"><link rel="stylesheet" href="popup-std.css?v=std4-i1214b-m6-c1-n1"><link rel="stylesheet" href="ui-std.css?v=h1-z1-s1-power3-r7-h1-h2"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="battlefield.css?v=guardian-r16-2-map2-h1"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="button-art.css?v=34-nav-r02-i1214b-m6-c1-n1"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="touch.css?v=34-kitchen-r02-i1214b-m6-c1-n1-h1-h2"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="platform.css?v=lock-r22-1-i1214b-m6-c1-n1-h1-h2"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="stages.css?v=terrain-r14-i1214b-m6-c1-n1-measure"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="enemy-sprites.css?v=34-r14-play-s4-i1214b-m6-c1-n1-122"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="world.css?v=film1-i1214b-m6-c1-n1"><link rel="stylesheet" onerror="this.onerror=null;this.href+='&amp;retry=1'" href="actors.css?v=pub1219-2-h2"><link rel="stylesheet" href="summon.css?v=pub1218-20"><style id="contextGuideStyle">
 body .wrap .layout .panel #field #contextGuide[data-lesson]{z-index:8;bottom:5px;left:5%;right:5%;padding:4px 6px;border-radius:10px;border:1px solid #f8c66b;background:#183c32f5;color:#fff4d3;font-size:clamp(12px,3.2dvh,16px);line-height:1.3;word-break:keep-all;max-height:none;box-shadow:0 2px 6px #24150155}
 body .wrap .layout button[data-guide]:not(:disabled){outline:3px solid #ffcf54!important;outline-offset:-3px!important}
 @media(prefers-reduced-motion:no-preference){body .wrap .layout button[data-guide]:not(:disabled){animation:nyamLessonGlow 1.25s ease-in-out infinite!important}}
@@ -875,7 +875,7 @@ body .wrap .layout button[data-guide]:not(:disabled){outline:3px solid #ffcf54!i
 #heroPanel>small{background:#fff0d8e8;padding:3px}
 @media(orientation:portrait){#heroPanel .heroLayout{grid-template-columns:1fr}#heroPanel .heroDetails{max-height:none}#heroPanel .heroStage img{max-height:32dvh}}
 #dialog.jokerchoice:has(.options button:nth-child(4)) .options{grid-template-columns:repeat(2,minmax(0,1fr))}
-</style><style id="storyHeroUiR02">#heroPanel{width:min(1440px,98vw);max-height:96dvh;background:#eee2c9;border:3px solid #b89966;box-shadow:inset 0 0 0 3px #fff5db;overflow:auto}#heroPanel::backdrop{background:#241b15d9}#heroPanel header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}#heroPanel header h2{grid-column:2;text-align:center;margin:3px}#heroPanel header button{grid-column:3;justify-self:end}#heroPanel .heroLayout{grid-template-columns:minmax(74px,14%) minmax(200px,49%) minmax(0,1fr);gap:8px}#heroPanel .heroPortrait{background:#f8edda;grid-template-rows:auto auto auto auto minmax(140px,1fr) auto;min-height:0;align-items:center}#heroPanel .heroPortrait>progress{height:12px;min-height:12px}#heroPanel .heroStage{grid-row:5;align-content:center;gap:4px;min-height:140px}#heroPanel .heroSigil{display:block;width:min(100%,190px);aspect-ratio:1;background-image:url(actions.webp);background-size:400% 400%;background-repeat:no-repeat}#heroPanel .heroStage small{font-size:12px;line-height:1.2}#heroPanel .heroDetails{background:#fff7e7;max-height:74dvh;overflow:auto}#heroPanel .heroDetails button,#heroPanel .heroEquipGrid button,#heroPanel nav button{min-height:44px}#heroPanel .heroPaging{grid-row:6}#firstPlayHint{display:block;font-size:clamp(11px,2.6dvh,15px);line-height:1.3;color:#fff0ca;margin:4px 0}#homeScreen #tutorialStart{background:#e7b04b;color:#392613;font-weight:700;min-height:44px}#dialog:has(.storySlide){width:min(790px,94vw);max-height:92dvh;overflow:auto}#dialog .storySlide img{height:clamp(110px,43dvh,360px);object-fit:cover;background:#2d261e}#dialog .storySlide p{text-align:left;line-height:1.45;font-size:clamp(14px,3.6dvh,20px)}#dialog:has(.storySlide) .options{display:flex;flex-wrap:wrap;justify-content:center}#dialog:has(.storySlide) .options button{min-width:100px;flex:1}@media(orientation:landscape){body .wrap>.layout{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}body .wrap>.top .row{justify-content:flex-end}body .wrap>.top button{min-height:36px}}@media(orientation:portrait){#heroPanel .heroLayout{grid-template-columns:1fr}#heroPanel .heroDetails{max-height:none}#heroPanel header h2{font-size:18px}}</style><style id="heroRosterUiR03">#heroLobbyEntry{flex-wrap:wrap}#heroLobbyEntry button{min-height:44px}#heroPanel .heroFilters{display:grid;grid-template-columns:1fr 1fr;gap:5px}#heroPanel .heroRosterGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#heroPanel .heroRosterGrid button{font-size:clamp(12px,3dvh,17px);padding:5px}#heroPanel .heroDeploy{background:#176b60;color:#fff5da;border:2px solid #c6a878;font-size:clamp(15px,3.6dvh,22px);min-height:48px}#heroPanel .heroDeploy:disabled{opacity:.72}#heroPanel .heroPortrait{grid-template-rows:auto auto auto auto minmax(170px,1fr) auto}#heroPanel .heroEquipGrid button{min-height:46px}#heroPanel .heroDetails p{word-break:keep-all;line-height:1.35}#heroPanel .heroLayout{min-height:min(68dvh,460px)}@media(orientation:landscape){#heroPanel .heroLayout{grid-template-columns:minmax(74px,14%) minmax(0,49%) minmax(0,1fr)}}#playMenu[hidden],#welcome[hidden]{display:none!important}</style><style id="heroRosterUiR04">
+</style><style id="storyHeroUiR02">#heroPanel{width:min(1440px,98vw);max-height:96dvh;background:#eee2c9;border:3px solid #b89966;box-shadow:inset 0 0 0 3px #fff5db;overflow:auto}#heroPanel::backdrop{background:#241b15d9}#heroPanel header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}#heroPanel header h2{grid-column:2;text-align:center;margin:3px}#heroPanel header button{grid-column:3;justify-self:end}#heroPanel .heroLayout{grid-template-columns:minmax(74px,14%) minmax(200px,49%) minmax(0,1fr);gap:8px}#heroPanel .heroPortrait{background:#f8edda;grid-template-rows:auto auto auto auto minmax(140px,1fr) auto;min-height:0;align-items:center}#heroPanel .heroPortrait>progress{height:12px;min-height:12px}#heroPanel .heroStage{grid-row:5;align-content:center;gap:4px;min-height:140px}#heroPanel .heroSigil{display:block;width:min(100%,190px);aspect-ratio:1;background-image:url(actions.webp);background-size:400% 400%;background-repeat:no-repeat}#heroPanel .heroStage small{font-size:12px;line-height:1.2}#heroPanel .heroDetails{background:#fff7e7;max-height:74dvh;overflow:auto}#heroPanel .heroDetails button,#heroPanel .heroEquipGrid button,#heroPanel nav button{min-height:44px}#heroPanel .heroPaging{grid-row:6}#firstPlayHint{display:block;font-size:clamp(11px,2.6dvh,15px);line-height:1.3;color:#fff0ca;margin:4px 0}#homeScreen #tutorialStart{background:#e7b04b;color:#392613;font-weight:700;min-height:44px}#dialog:has(.storySlide){width:min(790px,94vw);max-height:92dvh;overflow:auto}#dialog .storySlide img{height:clamp(110px,43dvh,360px);object-fit:cover;background:#2d261e}#dialog .storySlide p{text-align:left;line-height:1.45;font-size:clamp(14px,3.6dvh,20px)}#dialog:has(.storySlide) .options{display:flex;flex-wrap:wrap;justify-content:center}#dialog:where([data-q45]):not(.zz) .options button{min-width:100px;flex:1}@media(orientation:landscape){body .wrap>.layout{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}body .wrap>.top .row{justify-content:flex-end}body .wrap>.top button{min-height:36px}}@media(orientation:portrait){#heroPanel .heroLayout{grid-template-columns:1fr}#heroPanel .heroDetails{max-height:none}#heroPanel header h2{font-size:18px}}</style><style id="heroRosterUiR03">#heroLobbyEntry{flex-wrap:wrap}#heroLobbyEntry button{min-height:44px}#heroPanel .heroFilters{display:grid;grid-template-columns:1fr 1fr;gap:5px}#heroPanel .heroRosterGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#heroPanel .heroRosterGrid button{font-size:clamp(12px,3dvh,17px);padding:5px}#heroPanel .heroDeploy{background:#176b60;color:#fff5da;border:2px solid #c6a878;font-size:clamp(15px,3.6dvh,22px);min-height:48px}#heroPanel .heroDeploy:disabled{opacity:.72}#heroPanel .heroPortrait{grid-template-rows:auto auto auto auto minmax(170px,1fr) auto}#heroPanel .heroEquipGrid button{min-height:46px}#heroPanel .heroDetails p{word-break:keep-all;line-height:1.35}#heroPanel .heroLayout{min-height:min(68dvh,460px)}@media(orientation:landscape){#heroPanel .heroLayout{grid-template-columns:minmax(74px,14%) minmax(0,49%) minmax(0,1fr)}}#playMenu[hidden],#welcome[hidden]{display:none!important}</style><style id="heroRosterUiR04">
 #heroPanel .heroLayout{align-items:start}
 #heroPanel .heroDetails{overscroll-behavior:contain;scrollbar-gutter:stable}
 #heroPanel .heroPortrait>strong,#heroPanel .heroPortrait>small{text-align:center;overflow-wrap:anywhere}
@@ -1028,7 +1028,7 @@ body #homeScreen:has(#welcome:not([hidden])){background:#283e35 url(wide.webp) c
 body #homeScreen:has(#welcome:not([hidden]))::before{display:none!important}
 body #homeScreen:has(#playMenu:not([hidden])){background:#31281e url(hall.webp) left center/contain no-repeat}
 body #homeScreen:has(#playMenu:not([hidden]))::before{display:none!important}
-body #homeScreen:has(#playMenu:not([hidden]))>div{background:#30271fe8;border:1px solid #bfa36d;border-radius:14px;padding:6px 10px;box-shadow:0 4px 14px #20150b55}
+body #homeScreen:where([data-q13]):not(#zz):not(.zz)>div{background:#30271fe8;border:1px solid #bfa36d;border-radius:14px;padding:6px 10px;box-shadow:0 4px 14px #20150b55}
 body #homeScreen #playMenu button{line-height:1.2;word-break:keep-all}
 body #homeScreen #heroLobbyEntry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 body #homeScreen #heroLobbyEntry #collectionOpen{grid-column:1/-1}
@@ -1049,8 +1049,8 @@ body #dialog .summonPreview .guardianPreview,body #dialog .inspectActor .guardia
 body #collectionLab .labNav button,body #collectionLab .labGrid button{white-space:normal;line-height:1.2;word-break:keep-all;text-align:center}
 body #collectionLab .labItem>span{min-width:0;overflow-wrap:anywhere}
 body #collectionLab .labItem>button{flex:none}
-@media(orientation:portrait){body #homeScreen:has(#welcome:not([hidden])){background-size:100% auto;background-position:center top}body #homeScreen:has(#playMenu:not([hidden])){background-size:100% auto;background-position:center top}body #homeScreen:has(#playMenu:not([hidden]))>div{margin-top:10px}}
-@media(orientation:landscape) and (max-height:430px){body #heroPanel .heroRoleCard{padding:5px 2px;gap:3px}body #homeScreen:has(#playMenu:not([hidden]))>div{padding:4px 7px}body #homeScreen #heroLobbyEntry button{min-height:40px}}
+@media(orientation:portrait){body #homeScreen:has(#welcome:not([hidden])){background-size:100% auto;background-position:center top}body #homeScreen:has(#playMenu:not([hidden])){background-size:100% auto;background-position:center top}body #homeScreen:where([data-q13]):not(#zz):not(.zz)>div{margin-top:10px}}
+@media(orientation:landscape) and (max-height:430px){body #heroPanel .heroRoleCard{padding:5px 2px;gap:3px}body #homeScreen:where([data-q13]):not(#zz):not(.zz)>div{padding:4px 7px}body #homeScreen #heroLobbyEntry button{min-height:40px}}
 </style><style id="visualConsistencyR02">
 body #field .enemy[data-enemy-type="fast"] .hp i{background:#d9ad39}
 body #field .enemy[data-enemy-type="armor"] .hp i{background:#4184b8}
@@ -1281,11 +1281,11 @@ body #homeScreen #playMenu #resumeGame:not([hidden])+#deploy{background:#fff3d8;
 body #homeScreen #heroLobbyEntry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
 body #homeScreen #heroLobbyEntry button{min-width:0;min-height:clamp(44px,10dvh,68px);padding:5px;font:clamp(17px,4dvh,26px)/1.1 Kitchen,sans-serif}
 body #homeScreen #heroJob[hidden]{display:none!important}
-body #homeScreen:has(#playMenu:not([hidden]))>div{width:min(42vw,540px);max-height:calc(100dvh - 12px);overflow:auto;padding:clamp(6px,2dvh,14px) clamp(6px,1.3vw,18px);background:#291b16bd;border:1px solid #d7ac69;border-radius:16px}
+body #homeScreen:where([data-q13]):not(#zz):not(.zz)>div{width:min(42vw,540px);max-height:calc(100dvh - 12px);overflow:auto;padding:clamp(6px,2dvh,14px) clamp(6px,1.3vw,18px);background:#291b16bd;border:1px solid #d7ac69;border-radius:16px}
 body #homeScreen:has(#playMenu:not([hidden])) .homeTools{margin-top:clamp(6px,1.8dvh,16px);gap:4px}
-body #homeScreen:has(#playMenu:not([hidden])) .homeTools button{min-height:44px}
+body #homeScreen:where([data-q13]):not(#zz):not(.zz) .homeTools button{min-height:44px}
 body #homeScreen:has(#playMenu:not([hidden])) .homeTools .menuArt{width:min(11dvh,54px)}
-body #homeScreen:has(#playMenu:not([hidden])) .homeTools strong{font-size:clamp(12px,3.1dvh,18px)}
+body #homeScreen:where([data-q13]):not(#zz):not(.zz) .homeTools strong{font-size:clamp(12px,3.1dvh,18px)}
 body #startSheet{width:min(520px,92vw);max-height:calc(100dvh - 16px);overflow:auto;background:#fff8e7;color:#39291c;border:2px solid #bd9252;border-radius:14px;padding:10px;text-align:center;box-sizing:border-box}
 #startSheet::backdrop{background:#172119b8}
 #startSheet .sheetHead{grid-template-columns:1fr auto;margin-bottom:8px;position:sticky;top:0;background:#fff8e7;z-index:2}
@@ -1301,7 +1301,7 @@ body #startSheet{width:min(520px,92vw);max-height:calc(100dvh - 16px);overflow:a
 #startSheet .startBack{width:100%;min-height:44px;margin-top:6px}
 #settingsSheet .settingsHelp{margin-top:8px;text-align:left}
 #settingsSheet .settingsHelp #guestSessionNote{color:#594531;text-shadow:none;margin:5px 0}
-@media(max-width:620px){body #homeScreen:has(#playMenu:not([hidden]))>div{width:min(49vw,460px)}}
+@media(max-width:620px){body #homeScreen:where([data-q13]):not(#zz):not(.zz)>div{width:min(49vw,460px)}}
 </style><style id="settingsFixedReturnR03">
 body #dialog.battleSettingsMenu{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));padding:8px 12px}
 body #dialog.battleSettingsMenu>h2{flex:none;position:relative;top:auto;margin:0}
@@ -1325,10 +1325,10 @@ body #dialog.battleSettingsMenu .options .settingDanger{border-color:#b57969;bac
 body #dialog.battleSettingsMenu>.settingDone{min-height:48px}
 body #dialog .options .retryConfirm{background:#873c30;color:#fff7e8;border:1px solid #a65b48;border-image:none}
 body #dialog:has(.retryConfirm) .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-body #dialog:has(.retryConfirm) .options button{min-height:44px}
+body #dialog:where([data-q46]):not(.zz) .options button{min-height:44px}
 body #homeScreen #playMenu #backWelcome{min-height:40px}
 body #startSheet .choices button,body #startSheet .startBack{min-height:48px}
-</style><style id="jokerTierR01">#dialog.jokerchoice .options>button{border-radius:14px;box-shadow:inset 0 0 0 2px #e9d6a8,0 2px 4px #36282030;background:linear-gradient(#fff7e4,#efdfbc);color:#443322}#dialog.jokerchoice .jokerTier{display:block;width:max-content;max-width:100%;margin:0 auto 4px;padding:3px 8px;border-radius:4px;font:700 12px/1.2 system-ui;border:1px solid currentColor}#dialog .jokerTier0{background:#e7dfce;color:#504536}#dialog .jokerTier1{background:#dce8d7;color:#275943}#dialog .jokerTier2{background:#d9e4ef;color:#2a4a75}#dialog .jokerTier3{background:#e7dced;color:#654680}#dialog .jokerTier4{background:#eee0b8;color:#684619}#dialog.jokerchoice .options>button:has(.jokerTier4){border:2px solid #ac8545}#dialog.jokerchoice .options>button:has(.jokerTier3){border:2px solid #9478a5}#dialog.jokerchoice .options>button:has(.jokerTier2){border:2px solid #738fa9}</style>
+</style><style id="jokerTierR01">#dialog.jokerchoice .options>button{border-radius:14px;box-shadow:inset 0 0 0 2px #e9d6a8,0 2px 4px #36282030;background:linear-gradient(#fff7e4,#efdfbc);color:#443322}#dialog.jokerchoice .jokerTier{display:block;width:max-content;max-width:100%;margin:0 auto 4px;padding:3px 8px;border-radius:4px;font:700 12px/1.2 system-ui;border:1px solid currentColor}#dialog .jokerTier0{background:#e7dfce;color:#504536}#dialog .jokerTier1{background:#dce8d7;color:#275943}#dialog .jokerTier2{background:#d9e4ef;color:#2a4a75}#dialog .jokerTier3{background:#e7dced;color:#654680}#dialog .jokerTier4{background:#eee0b8;color:#684619}#dialog.jokerchoice .options>button:where([data-q47]):not(.zz){border:2px solid #ac8545}#dialog.jokerchoice .options>button:where([data-q48]):not(.zz){border:2px solid #9478a5}#dialog.jokerchoice .options>button:where([data-q49]):not(.zz){border:2px solid #738fa9}</style>
 <style id="ownerFeedbackR01">
 #rerollRankRisk{display:none!important}
 body #homeScreen #heroLobbyEntry{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch}
@@ -1378,10 +1378,10 @@ body #dialog.jokerchoice .options>button{min-width:0!important;max-width:100%;wi
 </style><style id="jokerReadableR01">
 /* Preserve existing painted action sprites and UI behavior; original tarot art remains a separate asset-recovery gate. */
 body #overlay #dialog.jokerchoice .options>button{--tier-ink:#493e31;--tier-bg:#eee5d6;--tier-edge:#8e7d63;--tier-mark:"I";display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1dvh,6px);padding:clamp(6px,1.8dvh,12px);border:3px double var(--tier-edge);background:linear-gradient(150deg,#fff9ed,var(--tier-bg));box-shadow:inset 0 0 0 2px var(--tier-edge);color:#30271f;min-height:0;overflow-wrap:anywhere}
-body #overlay #dialog.jokerchoice .options>button:has(.jokerTier1){--tier-ink:#164d38;--tier-bg:#d1ebda;--tier-edge:#387d58}
-body #overlay #dialog.jokerchoice .options>button:has(.jokerTier2){--tier-ink:#173c72;--tier-bg:#d7e7ff;--tier-edge:#3979bd}
-body #overlay #dialog.jokerchoice .options>button:has(.jokerTier3){--tier-ink:#54216e;--tier-bg:#ead8fb;--tier-edge:#8b4db1}
-body #overlay #dialog.jokerchoice .options>button:has(.jokerTier4){--tier-ink:#573400;--tier-bg:#ffe7a0;--tier-edge:#b67a16}
+body #overlay #dialog.jokerchoice .options>button:where([data-q50]):not(.zz){--tier-ink:#164d38;--tier-bg:#d1ebda;--tier-edge:#387d58}
+body #overlay #dialog.jokerchoice .options>button:where([data-q49]):not(.zz){--tier-ink:#173c72;--tier-bg:#d7e7ff;--tier-edge:#3979bd}
+body #overlay #dialog.jokerchoice .options>button:where([data-q48]):not(.zz){--tier-ink:#54216e;--tier-bg:#ead8fb;--tier-edge:#8b4db1}
+body #overlay #dialog.jokerchoice .options>button:where([data-q47]):not(.zz){--tier-ink:#573400;--tier-bg:#ffe7a0;--tier-edge:#b67a16}
 body #overlay #dialog.jokerchoice .options>button .jokerTier{width:100%;box-sizing:border-box;border-radius:5px;padding:4px 2px;margin:0;background:var(--tier-ink);color:#fffdf6;border:1px solid var(--tier-edge);font:700 clamp(15px,4dvh,23px)/1.15 Kitchen,sans-serif;letter-spacing:.02em}
 body #overlay #dialog.jokerchoice .options>button .actionArt{width:clamp(30px,11dvh,72px);height:clamp(30px,11dvh,72px);flex:none}
 body #overlay #dialog.jokerchoice .options>button b{font:700 clamp(16px,4.4dvh,25px)/1.15 Kitchen,sans-serif;margin:0;color:#30271f}
@@ -1440,7 +1440,7 @@ body #rivalFx line{stroke:#e8bf6c;stroke-width:.8;stroke-linecap:round;opacity:.
  body #homeScreen #playMenu:not([hidden]):has(#resumeGame:not([hidden])){
   grid-template-columns:repeat(2,minmax(0,1fr));gap:5px
  }
- body #homeScreen #playMenu:has(#resumeGame:not([hidden]))>:not(#resumeGame,#deploy){grid-column:1/-1}
+ body #homeScreen #playMenu[data-h-resume]:not(#zz)>:not(#resumeGame,#deploy){grid-column:1/-1}
  body #homeScreen #playMenu #resumeGame:not([hidden])+#deploy{min-height:48px}
  body #homeScreen #playMenu:has(#resumeGame:not([hidden])) #cinemaOpen{margin:0!important}
 }
@@ -1640,15 +1640,15 @@ body .wrap .layout #chefBar #chefName{font-size:clamp(10px,2.6dvh,15px)!importan
 body .wrap .layout #chefBar #chefCast{min-height:32px!important;height:100%;padding:2px 9px!important;font-size:clamp(11px,2.8dvh,16px)!important;white-space:nowrap}
 body .wrap .layout #chefBar #chefCast:not(:disabled){box-shadow:0 0 8px #f5c45b;outline:1px solid #d9a641}
 @layer emblems{
- #chefAuth form div:has(.recover){display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important}
- #chefAuth form div:has(.recover) button{min-width:0!important;min-height:35px!important;padding:3px!important;font-size:15px!important;white-space:nowrap}
+ #chefAuth form div:where([data-q25]):not(.zz){display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important}
+ #chefAuth form div:where([data-q25]):not(.zz) button{min-width:0!important;min-height:35px!important;padding:3px!important;font-size:15px!important;white-space:nowrap}
  #chefAuth form .recover{order:1}
  #chefAuth form button[type=button]:not(.recover){order:2}
  @media(max-height:360px){
   #chefAuth:has(.recover){padding:6px 12px!important}
-  #chefAuth:has(.recover) :is(h2,p){margin:0!important;line-height:1.1!important}
-  #chefAuth:has(.recover) :is(p,small){font-size:12px!important}
-  #chefAuth:has(.recover) input{padding:5px!important}
+  #chefAuth:where([data-q25]):not(.zz) :is(h2,p){margin:0!important;line-height:1.1!important}
+  #chefAuth:where([data-q25]):not(.zz) :is(p,small){font-size:12px!important}
+  #chefAuth:where([data-q25]):not(.zz) input{padding:5px!important}
  }
 }
 /* Battle controls */
@@ -1756,7 +1756,7 @@ html body #overlay #dialog.jokerchoice .options{width:max-content!important;max-
 html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]{width:min(40dvh,calc((100vw - 60px)/4))!important;height:clamp(150px,65dvh,330px)!important;min-height:0!important;aspect-ratio:auto!important;padding:5px!important;gap:3px!important}
 html body #overlay #dialog.jokerchoice:not(:has(.options>button:nth-child(4))) .options>button[data-joker-tier]{width:min(43dvh,calc((100vw - 48px)/3))!important}
 html body #overlay #dialog.jokerchoice h2{padding-inline:0!important;margin:0!important}
-html body #overlay #dialog.jokerchoice:has(.jokerUtilitiesR07>button) h2{padding-right:0!important}
+html body #overlay #dialog.jokerchoice:where([data-q17]):not(.zz):not(zz) h2{padding-right:0!important}
 html body #overlay #dialog.jokerchoice .jokerUtilitiesR07{position:static!important;align-self:flex-end!important;order:-1;min-height:0!important}
 html body #overlay #dialog.jokerchoice .jokerUtilitiesR07:empty{display:none!important}
 html body #overlay #dialog.jokerchoice .dialogBody,html body #overlay #dialog.jokerchoice .jokerIntro{margin:0!important;padding:0!important}
@@ -1822,12 +1822,12 @@ html body #overlay #dialog .aiRecap strong{display:block;margin:2px 0 6px;color:
 .aiRecap thead{background:var(--rest-wood,#49372d);color:#fff8e9}
 .aiRecap tbody tr:first-child{background:#e1eedb;color:#214837}
 .aiRecap tbody tr:last-child{background:#f5dfd9;color:#6d3036}
-html body #overlay #dialog:has(.aiRecap)>.options button{box-sizing:border-box!important;min-height:44px!important;height:44px!important;border-width:2px!important;margin:0!important;align-self:center}
+html body #overlay #dialog:where([data-q51]):not(.zz)>.options button{box-sizing:border-box!important;min-height:44px!important;height:44px!important;border-width:2px!important;margin:0!important;align-self:center}
 html body #overlay #dialog .resultSheet:has(.aiDetails){display:block}
-</style><style id="heroBenefitQuickR01">.heroPickerCard .heroBenefitQuick{white-space:normal!important;overflow-wrap:anywhere;line-height:1.35!important;font-size:12px!important;color:inherit!important;opacity:1!important}</style><style id="battlePanelWidthR13">@media(orientation:landscape){body:not([data-versus="true"]) .wrap>.layout{grid-template-columns:minmax(0,1.95fr) minmax(235px,1fr)!important}body .wrap>.layout .kitchen #slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}body .wrap>.layout .kitchen #slots .slot{min-width:0;padding-inline:1px;container-type:inline-size}body .wrap>.layout .kitchen #slots .slot .ingredientName{display:block;width:100%;white-space:nowrap!important;word-break:normal!important;font-size:clamp(8px,12cqi,13px)!important;line-height:1.25!important;text-align:center;letter-spacing:-.25px}}@media(orientation:landscape) and (max-width:620px){body:not([data-versus="true"]) .wrap>.layout{grid-template-columns:minmax(0,1.15fr) minmax(210px,1fr)!important}}</style><style id="alignedControlsR14">body .layout .kitchen .actions{align-items:stretch!important;grid-auto-rows:auto}body .layout .kitchen .actions>:is(#reroll,#exchange){box-sizing:border-box!important;width:100%!important;height:clamp(44px,12dvh,78px)!important;min-height:44px!important;margin:0!important;padding:4px!important;align-self:stretch!important;border-width:2px!important;border-radius:9px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2!important}body .layout .kitchen .actions>:is(#reroll,#exchange)[hidden]{display:none!important}body .layout .kitchen .cookActionRow{align-items:stretch!important}body .layout .kitchen .cookActionRow>button{margin:0!important;align-self:stretch!important;box-sizing:border-box!important}body .layout .kitchen #slots .slot{justify-content:space-between!important}body .layout .kitchen #slots .slot .ingredientName{white-space:nowrap!important;line-height:1.2!important;min-height:1.2em!important}</style><link rel="stylesheet" href="restaurant.css?v=r23-i1214b-m6-c1-n1"><link rel="stylesheet" href="shop-controls.css?v=r23-i1214b-m6-c1-n1"><link rel="stylesheet" href="themes.css?v=r23-i1214b-m6-c1-n1"><link rel="stylesheet" href="ui-kit.css?v=audit81-a1-n1-r3">
-<link rel="stylesheet" href="ui-lobby.css?v=b1-n1-r7-s1-122">
-<link rel="stylesheet" href="ui-battle.css?v=c1-n1-r3-integration1-place3-fa1-retire118">
-<link rel="stylesheet" href="ui-meta.css?v=d1-n1-r3-bs">
+</style><style id="heroBenefitQuickR01">.heroPickerCard .heroBenefitQuick{white-space:normal!important;overflow-wrap:anywhere;line-height:1.35!important;font-size:12px!important;color:inherit!important;opacity:1!important}</style><style id="battlePanelWidthR13">@media(orientation:landscape){body:not([data-versus="true"]) .wrap>.layout{grid-template-columns:minmax(0,1.95fr) minmax(235px,1fr)!important}body .wrap>.layout .kitchen #slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}body .wrap>.layout .kitchen #slots .slot{min-width:0;padding-inline:1px;container-type:inline-size}body .wrap>.layout .kitchen #slots .slot .ingredientName{display:block;width:100%;white-space:nowrap!important;word-break:normal!important;font-size:clamp(8px,12cqi,13px)!important;line-height:1.25!important;text-align:center;letter-spacing:-.25px}}@media(orientation:landscape) and (max-width:620px){body:not([data-versus="true"]) .wrap>.layout{grid-template-columns:minmax(0,1.15fr) minmax(210px,1fr)!important}}</style><style id="alignedControlsR14">body .layout .kitchen .actions{align-items:stretch!important;grid-auto-rows:auto}body .layout .kitchen .actions>:is(#reroll,#exchange){box-sizing:border-box!important;width:100%!important;height:clamp(44px,12dvh,78px)!important;min-height:44px!important;margin:0!important;padding:4px!important;align-self:stretch!important;border-width:2px!important;border-radius:9px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2!important}body .layout .kitchen .actions>:is(#reroll,#exchange)[hidden]{display:none!important}body .layout .kitchen .cookActionRow{align-items:stretch!important}body .layout .kitchen .cookActionRow>button{margin:0!important;align-self:stretch!important;box-sizing:border-box!important}body .layout .kitchen #slots .slot{justify-content:space-between!important}body .layout .kitchen #slots .slot .ingredientName{white-space:nowrap!important;line-height:1.2!important;min-height:1.2em!important}</style><link rel="stylesheet" href="restaurant.css?v=r23-i1214b-m6-c1-n1-h1"><link rel="stylesheet" href="shop-controls.css?v=r23-i1214b-m6-c1-n1"><link rel="stylesheet" href="themes.css?v=r23-i1214b-m6-c1-n1"><link rel="stylesheet" href="ui-kit.css?v=audit81-a1-n1-r3">
+<link rel="stylesheet" href="ui-lobby.css?v=b1-n1-r7-s1-122-h1">
+<link rel="stylesheet" href="ui-battle.css?v=c1-n1-r3-integration1-place3-fa1-retire118-h1-h2">
+<link rel="stylesheet" href="ui-meta.css?v=d1-n1-r3-bs-h1">
 <script defer src="ui-meta.js?v=stable42"></script>
 <script defer src="ui-polish.js?v=pace52"></script>
 <script defer src="ui-icons.js?v=audit81-a1-n1"></script><link rel="stylesheet" href="ui-art.css?v=1-i1214b-m6-c1-n1"><script defer src="themes.js?v=gallery102-r24-shop-i1214b-m6-c1-n1-sync16-127"></script><style id="ingredientWidthR15">
@@ -1839,7 +1839,7 @@ body .wrap>.layout .kitchen #slots button.slot .ingredientName[data-length]:not(
 </style><style id="retryLeadStyle">
 #retryLead{background:#fff3da;border:1px solid #d09a51;border-radius:10px;color:#7c3340;padding:7px 4px;text-align:center;line-height:1.35;font-size:clamp(14px,2.5vw,18px);word-break:keep-all}
 #retryLead strong{color:#125748}
-html body #overlay #dialog:has(#retryLead)>.options button{min-height:44px!important}
+html body #overlay #dialog:where([data-q52]):not(#zz)>.options button{min-height:44px!important}
 </style><style>
 #dialog .recipeTabs{display:flex;gap:4px;overflow-x:auto;padding:3px 1px 5px;max-width:100%}
 #dialog .recipeTabs button{flex:none;min-height:36px;padding:4px 10px;font-size:14px}
@@ -1854,8 +1854,8 @@ html body #overlay #dialog:has(#retryLead)>.options button{min-height:44px!impor
 #field.jokerFire .cell[data-evo-grade]:not([data-evo-grade=""]),#field .cell.jokerCheer{outline:2px solid #ffd160!important;outline-offset:-3px;box-shadow:inset 0 0 14px #ff9125,0 0 7px #ffbb43!important}
 #field.jokerFire .hitLoss,#field .hitLoss.jokerBonus{color:#ffdf52!important;text-shadow:0 1px 4px #a32600!important}
 #field.jokerIce .enemy{filter:drop-shadow(0 0 5px cyan);background:#8beaff66;border-radius:35%;outline:1px solid #c7fcff}
-</style><link rel="stylesheet" href="kitchen.css?v=3-i1214b-m6-c1-n1-high2-pk1-fa1-sync16"><script defer src="kitchen.js?v=3-i1214b-m6-c1-n1"></script><link rel="stylesheet" href="aura.css?v=1-m7-c1-n1"><script defer src="aura.js?v=imperial19"></script>
-<link rel="stylesheet" href="power.css?v=3"><link rel="stylesheet" href="fun2.css?v=1215a"><link rel="stylesheet" href="sys.css?v=entry36"><script src="power.js?v=launch31"></script>
+</style><link rel="stylesheet" href="kitchen.css?v=3-i1214b-m6-c1-n1-high2-pk1-fa1-sync16-h1"><script defer src="kitchen.js?v=3-i1214b-m6-c1-n1"></script><link rel="stylesheet" href="aura.css?v=1-m7-c1-n1"><script defer src="aura.js?v=imperial19"></script>
+<link rel="stylesheet" href="power.css?v=3"><link rel="stylesheet" href="fun2.css?v=1215a"><link rel="stylesheet" href="sys.css?v=entry36-h1"><script src="power.js?v=launch31"></script>
 <style id="buySheetFix">@layer nyamScreen{html body dialog#buySheet > #confirmEquip:not([hidden]),html body dialog#buySheet > #confirmEquip[hidden] + #confirmBuy,html body dialog#buySheet > #confirmEquip[hidden] ~ #cancelBuy,html body dialog#buySheet > #confirmBuy:not([hidden]){margin:0!important}html body #buySheet > :is(#confirmEquip,#confirmBuy,#cancelBuy){position:static!important;left:auto!important;right:auto!important;translate:none!important;transform:none!important;justify-self:stretch!important} html body dialog#buySheet[open] { display: grid !important; grid-template-columns: 1fr 1fr !important; column-gap: 12px !important; row-gap: 10px !important; padding-left: 18px !important; padding-right: 18px !important; box-sizing: border-box !important; } html body #buySheet > :is(h2, p, small) { grid-column: 1 / -1 !important; } html body #buySheet > :is(#confirmEquip, #confirmBuy, #cancelBuy) { margin: 0 !important; width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; } html body #buySheet > #confirmEquip:not([hidden]) { grid-column: 1 / -1 !important; grid-row: auto !important; } html body #buySheet > #confirmEquip:not([hidden]) ~ #confirmBuy { grid-column: 1 !important; grid-row: auto !important; } html body #buySheet > #confirmEquip:not([hidden]) ~ #cancelBuy { grid-column: 2 !important; grid-row: auto !important; } }</style>
 <style id="bigUnits">@layer nyamScreen{html body #field #grid .cell .food{overflow:visible!important}html body #field #grid .cell .food .piece{scale:1.4!important;transform-origin:50% 85%!important}html body #field #grid .cell:is([data-arrival-tier="rare"],[data-arrival-tier="guardian"],[data-arrival-tier="gold"],[data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food .piece{scale:1.4!important}html body #field #grid .cell{overflow:visible!important}html body #field #grid .cell .rank{z-index:3!important}}</style>
 <style id="boardLayout">@layer nyamScreen {
@@ -1941,14 +1941,14 @@ html body #dialog:has(.exchangeChoice) .options{grid-template-columns:repeat(3,m
  html body #overlay #dialog:not(.jokerchoice):has(.exchangeChoice) #battleDialogTitle{padding-inline:15px!important;font-size:clamp(14px,4vw,18px)!important}
  html body #overlay #dialog:has(.exchangeChoice) #battleDialogTitle::before,html body #overlay #dialog:has(.exchangeChoice) #battleDialogTitle::after{margin-inline:2px!important;width:14px!important}
 }
-html body #dialog:has(.exchangeChoice) > h2{padding-right:44px!important;padding-left:44px!important;font-size:15px!important}
+html body #dialog:where([data-q6]):not(.zz) > h2{padding-right:44px!important;padding-left:44px!important;font-size:15px!important}
 html body #dialog:has(.exchangeChoice) .exNow{font-size:13px!important;padding:4px 10px!important;margin:2px 0 4px!important}
-html body #dialog:has(.exchangeChoice) .exNow b{display:none!important}
+html body #dialog:where([data-q6]):not(.zz) .exNow b{display:none!important}
 html body #dialog:has(.exchangeChoice) .exchangeNav{margin:0 0 4px!important;gap:6px!important}
-html body #dialog:has(.exchangeChoice) .exchangeNav button{min-height:30px!important;min-width:0!important;padding:0 12px!important;font-size:13px!important}
+html body #dialog:where([data-q6]):not(.zz) .exchangeNav button{min-height:30px!important;min-width:0!important;padding:0 12px!important;font-size:13px!important}
 html body #dialog:has(.exchangeChoice) .exchangeNav{position:static!important}
-html body #dialog:has(.exchangeChoice) .exchangeNav button:last-child{position:absolute!important;top:6px!important;right:6px!important;z-index:5!important;width:42px!important;height:42px!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;background:#fff8ec!important;border:2px solid #c9a96a!important;box-shadow:0 2px 0 #8a6a3a!important}
-html body #dialog:has(.exchangeChoice) .exchangeNav button:last-child::after{content:"✕";font:bold 20px/1 Kitchen,sans-serif;color:#5a3d22}
+html body #dialog:where([data-q6]):not(.zz) .exchangeNav button:last-child{position:absolute!important;top:6px!important;right:6px!important;z-index:5!important;width:42px!important;height:42px!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;background:#fff8ec!important;border:2px solid #c9a96a!important;box-shadow:0 2px 0 #8a6a3a!important}
+html body #dialog:where([data-q6]):not(.zz) .exchangeNav button:last-child::after{content:"✕";font:bold 20px/1 Kitchen,sans-serif;color:#5a3d22}
 html body #dialog:has(.exchangeChoice) .exchangeNav:has(button:only-child){display:contents!important}
 }</style><style id="gateHold">/* 12/14 13:39 대표: 임시 게이트 넣지 말고 정식 그림 만들면 넣기 */@layer nyamScreen{html body #field .kitchenGoal{display:none!important}html body #field .spawnGate{width:min(13%,calc(24 * var(--arena-h,1cqh)))!important;left:.5%!important;top:.5%!important;opacity:1!important}html body #field .spawnGate::before,html body #field .spawnGate::after,html body #field .spawnGate b{display:none!important}html body #field .spawnGate img{width:100%!important;height:auto!important;filter:drop-shadow(0 3px 4px #0006)}html body[data-turn=fight] #field .spawnGate img{content:url(art/ui/spawn-gate-open.webp)}
 html body #field .spawnGate img{transform:rotate(-32deg)!important;transform-origin:50% 60%}}</style><script id="themeTint">/* 12/14 대표: 전체화면이 잠깐 풀릴 때 위쪽 상태표시줄이 상아색 띠로 보임 → 전투 중엔 게임 테두리 색으로 맞춤 */
@@ -2256,14 +2256,14 @@ html body #collectionLab .cardLibrary aside button.bulkLevel32:disabled{opacity:
 .identityMeters b{display:block;font-weight:400;font-size:11px}
 .identityMeters i{display:block;height:4px;margin:2px;border-radius:3px;background:linear-gradient(90deg,#20816a var(--fill),#c7bba4 var(--fill))}
 </style>
-<template id="gameScripts"><script src="data/units.js?v=dd105-y1216"></script><script src="data/registry.js?v=dd105"></script><script data-roster="yorimon-data.js">
+<template id="gameScripts"><script src="data/units.js?v=dd105-y1216-h1"></script><script src="data/registry.js?v=dd105"></script><script data-roster="yorimon-data.js">
 // Generated by play/tools/build_yorimon.py (art/yorimon/index.json)
 globalThis.YORIMON_ART={"001":{"name":"당근구이","pt":"art/yorimon/px/001_pt.webp","design":"art/yorimon/001_design.webp","stages":[{"src":"art/yorimon/px/001_s1.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/001_s2.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/001_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"002":{"name":"양파링","pt":"art/yorimon/px/002_pt.webp","design":"art/yorimon/002_design.webp","stages":[{"src":"art/yorimon/px/002_s1.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/002_s2.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/002_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"003":{"name":"김부각","pt":"art/yorimon/px/003_pt.webp","design":"art/yorimon/003_design.webp","stages":[{"src":"art/yorimon/px/003_s1.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/003_s2.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/003_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"004":{"name":"연어 스테이크","pt":"art/yorimon/px/004_pt.webp","design":"art/yorimon/004_design.webp","stages":[{"src":"art/yorimon/px/004_s1.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/004_s2.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/004_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"005":{"name":"회오리감자","pt":"art/yorimon/px/005_pt.webp","design":"art/yorimon/005_design.webp","stages":[{"src":"art/yorimon/px/005_s1.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/005_s2.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/005_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"006":{"name":"감자튀김","pt":"art/yorimon/px/006_pt.webp","design":"art/yorimon/006_design.webp","stages":[{"src":"art/yorimon/px/006_s1.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/006_s2.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/006_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"007":{"name":"버터 옥수수구이","pt":"art/yorimon/px/007_pt.webp","design":"art/yorimon/007_design.webp","stages":[{"src":"art/yorimon/px/007_s1.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/007_s2.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/007_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"008":{"name":"팝콘","pt":"art/yorimon/px/008_pt.webp","design":"art/yorimon/008_design.webp","stages":[{"src":"art/yorimon/px/008_s1.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5},{"src":"art/yorimon/px/008_s2.webp","n":6,"idle":[0],"attack":[1,2,3,4,5],"hit":3},{"src":"art/yorimon/px/008_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"009":{"name":"고추튀김","pt":"art/yorimon/px/009_pt.webp","design":"art/yorimon/009_design.webp","stages":[{"src":"art/yorimon/px/009_s1.webp","n":4,"idle":[0],"attack":[1,2,3],"hit":2},{"src":"art/yorimon/px/009_s2.webp","n":6,"idle":[0],"attack":[1,2,3,4,5],"hit":3},{"src":"art/yorimon/px/009_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"010":{"name":"버섯꼬치","pt":"art/yorimon/px/010_pt.webp","design":"art/yorimon/010_design.webp","stages":[{"src":"art/yorimon/px/010_s1.webp","n":4,"idle":[0],"attack":[1,2,3],"hit":2},{"src":"art/yorimon/px/010_s2.webp","n":6,"idle":[0],"attack":[1,2,3,4,5],"hit":3},{"src":"art/yorimon/px/010_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]},"011":{"name":"토마토 카프레제","pt":"art/yorimon/px/011_pt.webp","design":"art/yorimon/011_design.webp","stages":[{"src":"art/yorimon/px/011_s1.webp","n":4,"idle":[0],"attack":[1,2,3],"hit":2},{"src":"art/yorimon/px/011_s2.webp","n":6,"idle":[0],"attack":[1,2,3,4,5],"hit":3},{"src":"art/yorimon/px/011_s3.webp","n":8,"idle":[0,1],"attack":[2,3,4,5,6,7],"hit":5}]}};
 
-</script><script src="data/sys-balance.js?v=cards28"></script><script data-roster="v53-data.js">
+</script><script src="data/sys-balance.js?v=cards28-h1"></script><script data-roster="v53-data.js">
 window.yori53={"012":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[318,459,512]},"013":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[314,490,512]},"014":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[345,505,512]},"015":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[434,512,512]},"016":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[388,512,512]},"017":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[401,512,512]},"018":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[324,473,512]},"019":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[512,512,512]},"020":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[473,512,512]},"021":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[512,512,512]},"022":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[402,512,512]},"023":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[473,427,408]},"024":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[398,493,512]},"025":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[308,500,512]},"026":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[309,442,512]},"027":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[303,512,512]},"028":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[376,509,512]},"029":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[404,512,512]},"030":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[345,512,512]},"031":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[268,485,512]},"032":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[289,479,512]},"033":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[300,512,512]},"034":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[468,512,512]},"035":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[480,512,512]},"036":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[329,506,512]},"037":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[320,502,512]},"038":{"motion":{"1":[8,4,192],"2":[8,4,192],"3":[8,4,256]},"static":[277,512,512]},"039":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[512,512,512]},"040":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[392,512,512]},"041":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[379,512,512]},"042":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[429,421,373]},"043":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[304,479,512]},"044":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[261,464,512]},"045":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[276,512,512]},"046":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[382,512,512]},"047":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[322,478,512]},"048":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[314,478,512]},"049":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,5,256]},"static":[285,512,512]},"050":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[305,512,512]},"051":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[457,512,512]},"052":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[350,512,512]},"053":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,5,256]},"static":[397,512,512]},"054":{"motion":{"1":[4,2,192],"2":[6,4,192],"3":[8,5,256]},"static":[463,512,512]},"055":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[465,512,512]},"056":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[446,512,512]},"057":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[298,495,512]},"058":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[295,493,512]},"059":{"motion":{"1":[4,2,192],"2":[6,3,192],"3":[8,4,256]},"static":[401,512,512]},"060":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[360,512,512]},"061":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[391,512,512]},"062":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[247,336,455]},"063":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[281,400,472]},"064":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[262,378,499]},"065":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[257,339,505]},"066":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[269,386,512]},"067":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[244,417,512]},"068":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[293,414,454]},"069":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[304,396,483]},"070":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[262,379,478]},"071":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[265,361,457]},"072":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[267,354,484]},"073":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[290,386,509]},"074":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[320,428,512]},"075":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[301,446,512]},"076":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[452,512,512]},"077":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[296,354,469]},"078":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[277,392,468]},"079":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[277,388,512]},"080":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[255,342,512]},"081":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[304,386,494]},"082":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[270,362,512]},"083":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[251,357,495]},"084":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[284,401,512]},"085":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[327,393,512]},"086":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[282,382,496]},"087":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[270,403,512]},"088":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[308,376,512]},"089":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[283,395,512]},"090":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[302,414,512]},"091":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[468,512,627]},"092":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[246,364,627]},"093":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[271,377,512]},"094":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[286,395,512]},"095":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[280,367,512]},"096":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[262,374,512]},"097":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[290,385,512]},"098":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[503,512,512]},"099":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[283,389,462]},"100":{"motion":{"1":[4,2,128],"2":[6,3,192],"3":[8,4,192]},"static":[293,375,896]}};
 
-</script><script src="v53-series.js?v=61"></script><script src="fun.js?v=entry36"></script><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3-dd2-dd105"></script><script src="unit-identity.js?v=imperial21"></script><script src="skill-range.js?v=imperial21"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2-dd105"></script><script src="data/mobwalk.js?v=w8"></script><script src="mobvariety.js?v=mv2-g47-w4-cx16"></script><script src="scene35.js?v=smooth49"></script><script src="crowd-gpu.js?v=one41"></script><script src="enemy-sprites.js?v=lane57"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=wave22"></script><script src="dishes.js?v=one41"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=60a"></script><script src="actors.js?v=stable42"></script><script src="yorimon.js?v=1219b"></script><script src="imperial.js?v=evo32"></script><script src="crown.js?v=finish47"></script><script src="hybrid.js?v=smooth49"></script><script src="sovereign.js?v=one41"></script><script src="summon.js?v=one41"></script><script src="chef-avatar.js?v=16-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2-sync16-review2-hud"></script><script>
+</script><script src="v53-series.js?v=61"></script><script src="fun.js?v=entry36"></script><script src="high-recipes.js?v=1-hq1-hq-pwr2-a7-cr1-cr3-dd2-dd105"></script><script src="unit-identity.js?v=imperial21"></script><script src="skill-range.js?v=imperial21"></script><script src="season-art.js?v=1-c1-n1-pwr2"></script><script src="season-recipes.js?v=1-c1-n1-pwr2-dd105"></script><script src="data/mobwalk.js?v=w8"></script><script src="mobvariety.js?v=mv2-g47-w4-cx16"></script><script src="scene35.js?v=smooth49"></script><script src="crowd-gpu.js?v=one41"></script><script src="enemy-sprites.js?v=lane57"></script><script src="pantry-icons.js?v=r68-i1214b-m6-c1-n1-rc1-rc2-rc3"></script><script src="pantry-stamp.js?v=1-i1214b-m6-c1-n1-pwr2"></script><script src="stages.js?v=wave22"></script><script src="dishes.js?v=one41"></script><script src="save-recovery.js?v=background-r20-i1214b-m6-c1-n1-pwr2"></script><script src="world.js?v=60a-h1"></script><script src="actors.js?v=stable42"></script><script src="yorimon.js?v=1219b"></script><script src="imperial.js?v=evo32"></script><script src="crown.js?v=finish47"></script><script src="hybrid.js?v=smooth49-h2"></script><script src="sovereign.js?v=one41"></script><script src="summon.js?v=one41"></script><script src="chef-avatar.js?v=16-avatar-contact-i1214b-m6-c1-n1-integration1-pwr2"></script><script src="suggest.js?v=34-lock-r22-i1214b-m6-c1-n1-r3-high3-pwr2-sync16-review2-hud"></script><script>
 'use strict';
 function piece(index){
   return '<span class="piece" aria-hidden="true"'+(index<18?' data-symbol="'+M[index][1]+'"':'')+' style="background-position:'+((index%5)*25)+'% '+(Math.floor(index/5)*25)+'%"></span>';
@@ -2274,7 +2274,7 @@ function menuIcon(r,grade=r.highGrade||1){
  if(r.highGrade)return highKitchen.portrait(r.id)||foodEvolutionArt(r.id,r.highGrade);if(r.season)return foodEvolutionArt(r.id,1);return globalThis.pantryStamp?.('food/'+r.id)||dishArt(r)}
 function ingredientArt(i){const stamp=globalThis.pantryStamp?.('food/raw'+i);if(stamp)return stamp;if(i>=30)return globalThis.pantryIcon?.('food/raw'+i,M[i][1])||M[i][1];return i<18?piece(i):newIngredientArt(i)}
 const enemyArt={normal:18,fast:19,armor:20,split:21,child:22,boss:23};
-const M=[['쌀','🍚'],['달걀','🥚'],['소고기','🥩'],['당근','🥕'],['양파','🧅'],['토마토','🍅'],['밀가루','🌾'],['우유','🥛'],['치즈','🧀'],['생선','🐟'],['김','🌿'],['떡','🍡'],['고추장','🌶️'],['카레가루','🍛'],['판타지 뿌리','🌱'],['연어','🐟'],['캐비어','⚫'],['트러플','🍄']];
+const M=[['쌀','🍚'],['달걀','🥚'],['소고기','🥩'],['당근','🥕'],['양파','🧅'],['토마토','🍅'],['밀가루','🌾'],['우유','🥛'],['치즈','🧀'],['생선','🐟'],['김','🌿'],['떡','🍡'],['고추장','🌶️'],['카레가루','🍛'],['인삼','🌱'],['연어','🐟'],['캐비어','⚫'],['트러플','🍄']];
 const VALUE=[1,2,4,1,1,1,1,2,2,2,1,1,2,2,1,4,7,7], TIER={1:'일반',2:'중급',4:'고급',7:'희귀'}, TAG=['수급','속사','강타','방깎','약화','속사','지원','감속','지원','연쇄','지원','광역','화상','화상','감속','연쇄','강타','방깎'];
 const WEIGHT={1:60,2:27,4:10,7:3};
 function drawMat(s){
@@ -2334,7 +2334,7 @@ const EXTRA_MAP=new Map([...EXTRA_RECIPES,...CULINARY_RECIPES,...HIGH_RECIPES].m
 const RANK={'5':['한상차림',1.5,'같은 재료 5개'],'4,1':['사대진미',.9,'같은 재료 4개'],'3,2':['정찬',.65,'3개 + 2개'],'3,1,1':['삼합',.35,'같은 재료 3개'],'2,2,1':['더블 페어링',.25,'같은 재료 두 쌍'],'2,1,1,1':['페어링',.12,'같은 재료 한 쌍'],'1,1,1,1,1':['단품',0,'모두 다른 재료']};
 const RANK_GRADE={'5':6,'4,1':5,'3,2':4,'3,1,1':3,'2,2,1':3,'2,1,1,1':2,'1,1,1,1,1':2};
 // Repeated main ingredients unlock a real cooked dish with standard pantry ingredients.
-const PANTRY=[['riceBowl','솥밥','🍚','지원',26],['friedEgg','달걀프라이','🍳','속사',26],['steak','소고기 스테이크','🥩','화력',35],['roastCarrot','당근구이','🥕','감속',26],['onionRoast','구운 양파','🧅','방깎',27],['tomatoSoup','토마토 수프','🥣','광역',27],['flatbread','플랫브레드','🫓','속사',25],['pudding','우유 푸딩','🍮','경제',25],['cheeseToast','치즈 토스트','🥪','지원',28],['grilledFish','생선구이','🐟','보스',32],['seaweedRoll','김주먹밥','🍙','지원',26],['grilledTteok','떡구이','🍡','광역',26],['spicyNoodles','고추장 비빔국수','🍜','방깎',29],['curryStew','카레 스튜','🍛','화력',31],['rootRoast','판타지 뿌리구이','🌱','감속',24],['salmonGrill','구운 연어','🐟','보스',40],['caviarCanape','캐비어 카나페','🥪','지원',49],['truffleRoast','트러플구이','🍄','방깎',49]].map(([id,name,icon,role,power],i)=>({id,name,icon,need:[i],role,power,pantry:true,simple:[0,1,2,3,4,9,11,14,15,17].includes(i)}));
+const PANTRY=[['riceBowl','솥밥','🍚','지원',26],['friedEgg','달걀프라이','🍳','속사',26],['steak','소고기 스테이크','🥩','화력',35],['roastCarrot','당근구이','🥕','감속',26],['onionRoast','구운 양파','🧅','방깎',27],['tomatoSoup','토마토 수프','🥣','광역',27],['flatbread','플랫브레드','🫓','속사',25],['pudding','우유 푸딩','🍮','경제',25],['cheeseToast','치즈 토스트','🥪','지원',28],['grilledFish','생선구이','🐟','보스',32],['seaweedRoll','김주먹밥','🍙','지원',26],['grilledTteok','떡구이','🍡','광역',26],['spicyNoodles','고추장 비빔국수','🍜','방깎',29],['curryStew','카레 스튜','🍛','화력',31],['rootRoast','인삼구이','🌱','감속',24],['salmonGrill','구운 연어','🐟','보스',40],['caviarCanape','캐비어 카나페','🥪','지원',49],['truffleRoast','트러플구이','🍄','방깎',49]].map(([id,name,icon,role,power],i)=>({id,name,icon,need:[i],role,power,pantry:true,simple:[0,1,2,3,4,9,11,14,15,17].includes(i)}));
 
 const INGREDIENT_SUIT=[0,2,2,1,1,1,0,2,2,3,3,0,1,1,1,3,3,1],INGREDIENT_STEP=[0,2,2,1,1,2,0,4,4,2,3,0,3,3,0,2,4,4];
 if(RECIPE_LAB||catalogData)CULINARY_INGREDIENTS.forEach((r,i)=>{INGREDIENT_SUIT.push(r[4]);INGREDIENT_STEP.push(r[5]);PANTRY.push({id:'pantry'+(i+18),name:r[6],icon:r[1],role:r[7],power:r[8],need:[i+18],pantry:true,simple:true})});
@@ -2736,7 +2736,7 @@ function bestExchangeRank(s,onlyMethod=null){
    const count=s.board.filter(u=>u?.id===r.id&&u.grade===2&&!u.mergeLocked).length;
    const progress=count>=2?'합성 가능':'조리 시 '+(count+1)+'/2';
    best={slot,material,old:s.hand[slot],rankId,score:rankStrength(rankId),method,hand,
-    utility,recipe:r.name,recipeId:r.id,unitLabel,cost,goalId:goal?.id,
+    utility,recipe:unitLabel,recipeId:r.id,unitLabel,cost,goalId:goal?.id,
     goalLabel:grade===2&&goal?.sources.includes(r.id)?goal.name+' · '+unitLabel+' G2 '+progress:''};
  }
  exchangeGuideCache.set(s,{key,plan:best});
@@ -4728,7 +4728,7 @@ function playMergeArrival(p,i){
  const scale=Math.min(food.clientWidth/spec.w,food.clientHeight/spec.h)*(enhancedFeedback()&&!reduced?[1,1.3,1.65][p.level-1]:1);
  if(!(scale>0))return;
  const node=document.createElement('span');
- node.className='mergeArrivalR01';node.setAttribute('aria-hidden','true');
+ food.dataset.arrive='';node.className='mergeArrivalR01';node.setAttribute('aria-hidden','true');
  Object.assign(node.style,{width:spec.w*scale+'px',height:spec.h*scale+'px',backgroundImage:'url("'+spec.src+'")',backgroundSize:spec.cols*100+'% '+spec.rows*100+'%'});
  const frame=k=>({backgroundPosition:(k%spec.cols)*100/(spec.cols-1)+'% '+(spec.rows===1?0:Math.floor(k/spec.cols)*100/(spec.rows-1))+'%'});
  Object.assign(node.style,frame(reduced?Math.floor(spec.n/2):0));
@@ -5219,7 +5219,7 @@ function tradePlans21(s,only=null){
   if(delta<0&&!fresh.length)continue;
   const pick=strongestExchangeDish(s,c.hand,targets,memo);
   if(!pick||delta<=0&&!fresh.length&&pick.utility<=(baseline?.utility||0))continue;
-  rows.push({...c,rankId,delta,utility:pick.utility,id:pick.r.id,recipe:pick.r.name,focus,fresh,
+  rows.push({...c,rankId,delta,utility:pick.utility,id:pick.r.id,recipe:foodMonsterName(pick.r.id,cookGrade(pick.r,c.hand)),focus,fresh,
    cost:c.method===-1?0:exchangeCost(s,c.method)});
  }
  const picked=[];
@@ -5491,7 +5491,7 @@ globalThis.stdTurn?.prepare(player);player.recipeDeck=[];const job=tutorialActiv
    player.hand.splice(0,5,...(stage46.l===1?[0,0,0,1,5]:[2,2,2,1,5]));
   }
  }
- if(prepareFocus31(player))battleMoment('대표 요리 · '+dish(player.focusRecipe).name,M[player.focusMaterial][0]+' 재료 준비');
+ if(prepareFocus31(player))battleMoment('대표 요리 · '+foodMonsterName(player.focusRecipe),M[player.focusMaterial][0]+' 재료 준비');
  render()}
 function prepareFocus31(s){
  if(!s.focusRecipe||mode!=='solo'||tutorialActive||RECIPE_LAB||s.ingredientDeck||marketStage(s)<4||s.hand?.length!==5||s.hold?.length||s.cooks>0)return false;
@@ -7403,7 +7403,7 @@ scheduleBattleFrame();
 </script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=polish46"></script><script src="install.js?v=polish46"></script><script src="hero-grade.js?v=imperial21"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=launch31"></script><script src="wardrobe.js?v=47"></script><script src="shop.js?v=finish47"></script><script src="lobby.js?v=polish46"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=60a"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=lane55"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=60a"></script><script src="gacha-fx.js?v=60a"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=60e"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hitfeel.js?v=smooth49"></script><script src="volleys41.js?v=one41"></script><script src="battlefx.js?v=lane57"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2"></script><script>
 for(const joker of JOKERS)joker.desc=window.stdCoinUnit?.conv(joker.desc)??joker.desc;
 </script><script src="rankfx.js?v=finish47"></script><script src="coinfx.js?v=polish39"></script><script src="juice.js?v=one41"></script><script src="turn.js?v=pace52">
-</script><script src="handlock.js?v=finish47"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1-high3-pwr2-h16"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1-high3-pwr2-128"></script><script src="coach.js?v=pace52"></script><script src="helper.js?v=polish46"></script><script>
+</script><script src="handlock.js?v=finish47"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1-high3-pwr2-h16"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1-high3-pwr2-128"></script><script src="coach.js?v=pace52-h2"></script><script src="helper.js?v=polish46"></script><script>
 {
 const by=id=>document.getElementById(id);
 by('deploy').onclick=()=>{

@@ -71,8 +71,8 @@
   dialog.attendance .rewardWeek .itemEdge{display:none!important}
   dialog.attendance .rewardWeek .rewardCell[data-state=now] .rewardDay{color:#ffe48c!important}
   #dialog .dialogBody:has(#recipeResults){display:flex!important;flex-direction:column!important}
-  #dialog .dialogBody:has(#recipeResults)>*{flex:none!important}
-  #dialog .dialogBody:has(#recipeResults)>details{order:3}
+  #dialog .dialogBody[data-h-recipes]:not(#zz)>*{flex:none!important}
+  #dialog .dialogBody:where([data-q24]):not(#zz)>details{order:3}
   #dialog .recipeTabs{scroll-snap-type:x proximity;scrollbar-width:thin}
   #dialog .recipeTabs button{scroll-snap-align:start;min-width:clamp(65px,11.8vw,122px)!important}
  }
@@ -270,7 +270,7 @@
  #chefAuth .accountState{color:#99f5cd;display:flex;align-items:center;gap:6px;font-size:clamp(13px,3dvh,16px)}
  #chefAuth .accountState::before{content:"";width:26px;height:26px;background:url(art/kitchen/hat.webp) center/contain no-repeat}
  #chefAuth form div button[value=logout]{background:linear-gradient(#713e4a,#452031)!important;border-color:#f0be97!important;color:#fff1df!important;order:2!important}
- #chefAuth[data-view=profile] form div:not(:has(.recover)) button{grid-column:1/-1!important}
+ #chefAuth[data-view=profile] form div:not(:where([data-q25]):not(.zz)) button{grid-column:1/-1!important}
  #chefAuth[data-view=profile] #cloudNote{grid-row:3;color:#d4e2f6!important}
  #chefAuth[data-view=duplicate] h2{font-size:clamp(16px,4dvh,22px)!important;color:#ffdc85!important}
  #chefAuth[data-view=duplicate] .editMail{order:0!important}
@@ -282,7 +282,7 @@
    --rail:min(54vw,max(46vw,286px));--edge:max(2vw,env(safe-area-inset-right));
    --row-gap:clamp(6px,1.8dvh,16px);--tools-h:clamp(40px,10.5dvh,80px);
   }
-  #homeScreen #welcome,#homeScreen #welcome :is(#entryTools,#titleOrder),#homeScreen:has(#welcome:not([hidden])) h1{
+  #homeScreen #welcome,#homeScreen #welcome :is(#entryTools,#titleOrder),#homeScreen:where([data-q7]):not(#zz):not(.zz) h1{
    box-sizing:border-box!important;width:var(--rail)!important;max-width:var(--rail)!important;
    left:auto!important;right:var(--edge)!important;padding-inline:0!important;margin-inline:0!important;
   }
@@ -542,12 +542,12 @@
  html body[data-rest-map]:not([data-rest-map=house]) #myArena #field .stageTerrain::after{display:none!important}
 }
 @layer press {
- html body #overlay #dialog .options>button:has(img[src$="/new.webp"]){
+ html body #overlay #dialog .options>button:where([data-q26]):not(.zz):not(zz){
   display:flex!important;align-items:center!important;justify-content:center!important;gap:.38em!important;
   text-indent:0!important;padding-inline:0!important;text-align:center!important
  }
- html body #overlay #dialog .options>button:has(img[src$="/new.webp"])::before,
- html body #overlay #dialog .options>button:has(img[src$="/new.webp"])::after{display:none!important}
+ html body #overlay #dialog .options>button:where([data-q26]):not(.zz):not(zz)::before,
+ html body #overlay #dialog .options>button:where([data-q26]):not(.zz):not(zz)::after{display:none!important}
  html body #overlay #dialog .options>button img[src$="/new.webp"]{
   position:static!important;inset:auto!important;transform:none!important;translate:none!important;flex:none!important;
   margin:0!important;width:1.32em!important;height:1.32em!important;object-fit:contain!important

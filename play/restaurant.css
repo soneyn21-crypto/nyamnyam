@@ -38,7 +38,7 @@
     text-shadow: none;
   }
   html body #boot progress {accent-color:var(--rest-brass)}
-  html body #homeScreen:has(#playMenu:not([hidden])) > div {
+  html body #homeScreen:where([data-q13]):not(#zz):not(.zz) > div {
     background: linear-gradient(153deg,var(--rest-oak),var(--rest-wood) 74%) !important;
     border-color:var(--rest-brass) !important;
     box-shadow:var(--rest-rim),var(--rest-shadow) !important;

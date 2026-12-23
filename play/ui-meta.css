@@ -433,7 +433,7 @@
  html body #settingsSheet .setGroup .settingsGrid button { min-height: 46px !important; border-radius: var(--ui-r-m) !important; font: normal 15px/1.15 var(--ui-font) !important; word-break: keep-all !important; padding: 2px 8px !important }
  html body #settingsSheet .setGroup fieldset { margin: 0 !important; padding: 8px !important; border-radius: var(--ui-r-m) !important; border: 1.5px dashed color-mix(in srgb, var(--ui-line) 80%, transparent) !important; display: flex !important; flex-direction: column !important; gap: 6px !important }
  html body #settingsSheet .setGroup fieldset legend { font: normal 15px var(--ui-font) !important; color: var(--ui-walnut-deep) !important; padding: 0 4px !important }
- html body #settingsSheet .setGroup fieldset label:has(input[type=checkbox]) { flex-direction: row-reverse !important }
+ html body #settingsSheet .setGroup fieldset label:where([data-q10]):not(.zz):not(zz) { flex-direction: row-reverse !important }
  html body #settingsSheet .setGroup fieldset label { text-align: left !important; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 8px !important; min-height: 44px !important; font: normal 14px var(--ui-font) !important }
  html body #settingsSheet .setGroup fieldset small { text-align: left !important; font: normal 12.5px/1.35 var(--ui-font) !important; color: var(--ui-ink-soft) !important; margin: 0 !important }
  html body #settingsSheet .setGroup .settingsHelp { border-radius: var(--ui-r-m) !important; background: var(--ui-face-cream) !important; border: 1.5px solid var(--ui-line) !important; padding: 0 10px !important }
@@ -476,7 +476,7 @@
   border: 2px solid var(--ui-walnut-deep) !important; box-shadow: var(--ui-bevel), 0 3px 0 var(--ui-walnut-deep) !important; white-space: nowrap !important;
  }
  html body #collectionLab[data-screen=paid] .labItem > button:disabled { background: linear-gradient(180deg, #e3ddd2, #c9c0b2) !important; color: #6e6457 !important; border-color: #8d8274 !important; box-shadow: 0 2px 0 #8d8274 !important }
- html body #collectionLab .stdEmpty, html body #collectionLab .collectionBody > section:has(> .stdEmptyGo) { border-radius: var(--ui-r-m) !important }
+ html body #collectionLab .stdEmpty, html body #collectionLab .collectionBody > section:where([data-q11]):not(.zz) { border-radius: var(--ui-r-m) !important }
  @media (orientation: portrait) {
   html body #collectionLab[open] { width: calc(100vw - 12px) !important; max-height: calc(100dvh - 12px) !important }
  }

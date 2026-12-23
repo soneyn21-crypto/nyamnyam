@@ -111,7 +111,7 @@ html body #overlay #dialog.r16Result .dialogBody>p.small,
 html body #overlay #dialog.r16Result .resultSheet section small,
 html body #overlay #dialog.r16Result .resultSheet>strong,
 html body #overlay #dialog.r16Result .resultSheet section:first-of-type,
-html body #overlay #dialog.r16Result .resultSheet section:has(.small)>small,
+html body #overlay #dialog.r16Result .resultSheet section:where([data-q9]):not(.zz)>small,
 html body #overlay #dialog.r16Result .journeyResult .piece{display:none!important}
 html body #overlay #dialog.r16Result .journeyClearArt img{max-height:16dvh!important;object-fit:cover!important}
 html body #overlay #dialog.r16Result .resultSheet,html body #overlay #dialog.r16Result .resultSheet section{text-align:center!important}

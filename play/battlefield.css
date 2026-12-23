@@ -435,7 +435,7 @@ body[data-onboarding="draw"] #quickDraw:not(:disabled),body[data-onboarding="coo
 #chefBar.chefBoostActive{background:#e3f4ce;color:#194b30}
 
 #field .cell .food>.mergeArrivalR01{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;background-repeat:no-repeat;opacity:.88}
-#field .cell .food:has(>.mergeArrivalR01)>.piece{position:relative;z-index:1}
+#field .cell .food[data-arrive]>.piece{position:relative;z-index:1}
 
 /* R01 isolated: neutral confirmed damage, no motion or status colour. */
 @media(prefers-reduced-motion:reduce){
@@ -486,7 +486,7 @@ body[data-stage]:not([data-stage="1"]):not([data-field-skin="garden"]) #field::b
 body .wrap .layout .panel #suggestPairs:not([hidden]):not([data-instant]):has(>button:only-child){
  grid-template-columns:minmax(0,1fr);
 }
-body .wrap .layout .panel #suggestPairs:not([hidden])>button:only-child:not(:has(.quickMergeParents)){
+body .wrap .layout .panel #suggestPairs:not([hidden])>button:only-child:not(:where([data-q21]):not(.zz)){
  display:flex;justify-content:center;align-items:center;gap:5px;min-height:40px;width:100%;
 }
 body .wrap .layout .panel #suggestPairs>button:only-child .actionArt{flex:none;width:24px;height:24px}

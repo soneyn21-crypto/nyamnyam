@@ -305,7 +305,7 @@
 }
 
 @layer playFix {
- #dialog.r16Result:has(.stdGains){
+ #dialog.r16Result[data-h-gains]{
   display:grid!important;width:min(96vw,940px)!important;height:min(96dvh,515px)!important;max-height:96dvh!important;
   padding:clamp(6px,2dvh,14px) clamp(8px,1.6vw,20px)!important;box-sizing:border-box!important;
   grid-template-columns:37% minmax(0,1fr)!important;
@@ -344,9 +344,9 @@
  .resultDetails button{position:absolute!important;right:12px;top:12px;width:42px;height:42px;border:none!important;background:url(art/ui/kit-close.webp) center/contain no-repeat!important;box-shadow:none!important}
  .stdGainRow [data-reward="뽑기권"]{--gain-icon:url(art/ui/icon-ticket.webp)!important}
  .stdGainRow [data-reward="영웅 EXP"]{--gain-icon:url(art/ui2/ic_star.webp)!important}
- #dialog.r16Result:has(.stdGains) .stdGainRow:has(>span:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))!important}
- #dialog.r16Result:has(.stdGains) .stdGainRow:has(>span:nth-child(7))>span{padding:1px!important}
- #dialog.r16Result .stdGainRow:has(>span:nth-child(7))>span::before{display:none!important}
+ #dialog.r16Result[data-h-gains] .stdGainRow:has(>span:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #dialog.r16Result:where([data-q0]):not(.zz) .stdGainRow:where([data-q1]):not(.zz):not(zz)>span{padding:1px!important}
+ #dialog.r16Result .stdGainRow:where([data-q1]):not(.zz):not(zz)>span::before{display:none!important}
 }
 @layer playFix {
  .stdGainRow [data-reward="미션"]{--gain-icon:url(art/ui/icon-scroll.webp)!important}
@@ -366,20 +366,20 @@
  #dialog .strategyFutureChoice .futureMaterial small{font-size:10px!important}
 }
 @layer playFix {
- #dialog.r16Result:has(.stdGains) .options>button.r16Btn{
+ #dialog.r16Result[data-h-gains] .options>button.r16Btn{
   border-width:0 12px!important;padding:0 2px!important;gap:3px!important;
   white-space:nowrap!important;font-size:clamp(12px,2.1vw,16px)!important
  }
- #dialog.r16Result:has(.stdGains) .stdGainRow:not(:has(>span:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #dialog.r16Result:has(.stdGains) .stdGainRow:has(>span:nth-child(5):last-child)>span:last-child{grid-column:span 2}
+ #dialog.r16Result[data-h-gains] .stdGainRow:not(:has(>span:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dialog.r16Result:where([data-q0]):not(.zz) .stdGainRow:where([data-q2]):not(.zz):not(.zz):not(zz)>span:last-child{grid-column:span 2}
  #dialog.r16Result .stdGainRow>span::before{max-width:32px}
 }
 @layer playFix {
  #dialog.r16Result .options .resultInfo img{width:17px!important;height:17px!important}
- #dialog.r16Result:has(.stdGains) .options>button.resultInfo{border-width:0 8px!important;flex:0 0 clamp(72px,11vw,94px)!important;padding:0!important}
+ #dialog.r16Result[data-h-gains] .options>button.resultInfo{border-width:0 8px!important;flex:0 0 clamp(72px,11vw,94px)!important;padding:0!important}
 }
 @layer playFix {
- #dialog:has(.tutDone) .options button{flex-direction:column!important;gap:2px!important;padding-block:7px!important;white-space:normal!important}
+ #dialog:where([data-q3]):not(.zz) .options button{flex-direction:column!important;gap:2px!important;padding-block:7px!important;white-space:normal!important}
  #dialog:has(.tutDone) .options .settingHint{line-height:1.2!important;font-size:12px!important}
  #dialog .tutDone:not(:has(.tdGuard)){grid-template-columns:1fr!important}
  #dialog .tutDone .tdList{grid-template-columns:1fr!important;text-align:left!important}

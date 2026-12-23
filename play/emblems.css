@@ -272,12 +272,12 @@
  #dialog.battleSettingsMenu .options>button.settingLink::after{content:none!important}
  @media(orientation:landscape) and (max-height:460px){
  #dialog.r16Result:not(:has(.stdGains)) .r16Gains{margin:1px auto!important;gap:4px!important}
- #dialog.r16Result:not(:has(.stdGains)) .r16Gains span{flex-direction:row!important;gap:3px!important;min-height:0!important;height:26px!important;padding:0 5px!important;background:none!important;box-shadow:none!important;border:none!important}
- #dialog.r16Result:not(:has(.stdGains)) .r16Gains img{width:19px!important;height:19px!important}
- #dialog.r16Result:not(:has(.stdGains)) .r16Gains :is(b,small){font-size:13px!important}
+ #dialog.r16Result:not(:where([data-q0]):not(.zz)) .r16Gains span{flex-direction:row!important;gap:3px!important;min-height:0!important;height:26px!important;padding:0 5px!important;background:none!important;box-shadow:none!important;border:none!important}
+ #dialog.r16Result:not(:where([data-q0]):not(.zz)) .r16Gains img{width:19px!important;height:19px!important}
+ #dialog.r16Result:not(:where([data-q0]):not(.zz)) .r16Gains :is(b,small){font-size:13px!important}
  #dialog.r16Result:not(:has(.stdGains)) .resultSheet{display:flex!important;justify-content:center!important}
- #dialog.r16Result:not(:has(.stdGains)) .resultSheet section{flex:1!important;padding:3px!important}
- #dialog.r16Result:not(:has(.stdGains)) .resultSheet :is(p,b,small){font-size:12px!important;margin:0!important;line-height:1.2!important}
+ #dialog.r16Result:not(:where([data-q0]):not(.zz)) .resultSheet section{flex:1!important;padding:3px!important}
+ #dialog.r16Result:not(:where([data-q0]):not(.zz)) .resultSheet :is(p,b,small){font-size:12px!important;margin:0!important;line-height:1.2!important}
  #dialog.r16Result:not(:has(.stdGains))>.options{margin:1px 0!important}
  }
  #summary[role=button]{background-image:url(art/kitchen/cards.webp)!important;background-repeat:no-repeat!important;background-position:3% center!important;background-size:clamp(14px,4dvh,24px) auto!important;padding-inline:clamp(20px,5dvh,30px)!important}

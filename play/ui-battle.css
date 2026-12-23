@@ -238,7 +238,7 @@ html body .wrap .layout .kitchen #slots .slot:not(:has(.ingredientName)) {
   border-color: var(--ui-gold) !important; color: transparent !important;
   box-shadow: inset 0 0 0 2px var(--ui-jade-lo), inset 0 0 0 3.5px rgb(255 226 140/.55), 0 2px 0 var(--ui-walnut-deep) !important;
 }
-html body .wrap .layout .kitchen #slots .slot:not(:has(.ingredientName)) > * { visibility: hidden !important; }
+html body .wrap .layout .kitchen #slots .slot:not([data-h-name]) > * { visibility: hidden !important; }
 /* 고정한 카드: 금 테 + 자물쇠 */
 html body .wrap .layout .kitchen #slots .slot[aria-pressed="true"] {
   --card-edge: var(--ui-jade-hi);
@@ -382,7 +382,7 @@ html body #overlay #dialog:has(.resultSheet):has(.stdStars.lost, #retryLead) #ba
 html body #overlay #dialog:has(.resultSheet):has(.stdStars.lost, #retryLead) #battleDialogTitle::before { content: "패배" !important; color: #f1e4d6 !important; text-shadow: 0 3px 0 var(--ui-walnut-deep) !important; }
 /* 별·보상이 늘어도 버튼이 화면 밖으로 밀리지 않게: 창 전체를 스크롤하고 버튼 줄은 아래에 붙인다 */
 html body #overlay #dialog:has(.resultSheet) { overflow-y: auto !important; overscroll-behavior: contain; }
-html body #overlay #dialog:has(.resultSheet) > :not(.options) { flex: none !important; }
+html body #overlay #dialog[data-h-sheet] > :not(.options) { flex: none !important; }
 html body #overlay #dialog:has(.resultSheet) > .dialogBody { overflow: visible !important; max-height: none !important; min-height: 0 !important; }
 html body #overlay #dialog:has(.resultSheet) > .options {
   position: sticky !important; bottom: 0 !important; z-index: 3 !important; flex: none !important;
@@ -447,14 +447,14 @@ html body #overlay #dialog #retryLead {
 html body #overlay #dialog #retryLead strong { color: var(--ui-gold-hi) !important; }
 html body #overlay #dialog .journeyClearArt { border: 2px solid var(--ui-gold) !important; border-radius: var(--ui-r-m) !important; box-shadow: 0 2px 0 var(--ui-walnut-deep) !important; }
 /* 결과 버튼: 아이콘 + 글자 */
-html body #overlay #dialog:has(.resultSheet) .options > button { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; }
-html body #overlay #dialog:has(.resultSheet) .options > button::before {
+html body #overlay #dialog:where([data-q33]):not(.zz) .options > button { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; }
+html body #overlay #dialog:where([data-q33]):not(.zz) .options > button::before {
   content: "" !important; flex: none; width: 18px; height: 18px; background: currentColor;
   -webkit-mask: var(--res-glyph, var(--ui-i-home)) center/contain no-repeat; mask: var(--res-glyph, var(--ui-i-home)) center/contain no-repeat;
 }
 html body #overlay #dialog:has(.resultSheet) .options > button.primary { --res-glyph: var(--ui-i-play); }
 html body #overlay #dialog:has(.resultSheet):has(#retryLead) .options > button.primary,
-html body #overlay #dialog:has(.resultSheet) .options > button:nth-child(2):not(:last-child) { --res-glyph: var(--ui-i-refresh); }
+html body #overlay #dialog:where([data-q33]):not(.zz) .options > button:nth-child(2):not(:last-child) { --res-glyph: var(--ui-i-refresh); }
 
 /* ── 10. 조커 선택 창: 월넛 틀 + 금 리본 제목 (카드 그림은 그대로) ── */
 html body #overlay #dialog.jokerchoice {
@@ -637,7 +637,7 @@ html body .summonScene .scSkip {
  html body #overlay #dialog .options > button.lotteryBuy { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important }
  html body #overlay #dialog .options > button.lotteryBuy svg { width: 20px !important; height: 20px !important }
  html body #overlay #dialog:has(.lotteryBuy) .options { display: grid !important; grid-template-columns: 1fr 1.4fr !important; gap: 8px !important }
- html body #overlay #dialog:has(.lotteryTable) .options > button { min-height: 46px !important; margin: 0 !important; width: 100% !important }
+ html body #overlay #dialog:where([data-q34]):not(.zz) .options > button { min-height: 46px !important; margin: 0 !important; width: 100% !important }
 }
 /* 3차 (backlog #9): 이모지 대신 그림·키트 아이콘 — 조커 상태 칩, 요리몬 상세 계열 줄 */
 @layer nyamScreen {
@@ -895,7 +895,7 @@ html body .wrap .layout .hud > div[data-power] #wave {color:var(--hand-color)!im
 @media(orientation:landscape) and (max-height:440px) {
   html body #overlay #dialog:not(.jokerchoice):has(.exchangeChoice) {width:min(96vw,860px)!important;max-width:96vw!important}
   html body #dialog:has(.exchangeChoice) .exNow {margin:1px 0 3px!important;padding:3px 8px!important}
-  html body #dialog:has(.exchangeChoice) .exchangeNav button {min-height:34px!important}
+  html body #dialog:where([data-q6]):not(.zz) .exchangeNav button {min-height:34px!important}
   html body #dialog:has(.exchangeChoice) .exRecBadge {font-size:10px!important}
 }
 @media(orientation:landscape) and (min-width:720px) {
@@ -970,10 +970,10 @@ html body .wrap .layout .kitchen.fixedHand {
  & #drawPanel #slots .slot .rarity {padding-inline:2px!important}
  & #drawPanel #slots .slot .rarity b {font-size:11px!important}
  & #drawPanel #slots .slot .matchcount {padding-inline:2px!important;font-size:10px!important}
- & #drawPanel #slots .slot .food:has(.rollWindow) {position:relative!important;grid-row:1/-1!important}
- & #drawPanel #slots .slot:has(.rollWindow) :is(.matchcount,.rarity,.ingredientName,.slotMark) {visibility:hidden!important}
+ & #drawPanel #slots .slot .food[data-h-roll] {position:relative!important;grid-row:1/-1!important}
+ & #drawPanel #slots .slot[data-h-spin] :is(.matchcount,.rarity,.ingredientName,.slotMark) {visibility:hidden!important}
  & #drawPanel #slots .rollBelt .piece {width:min(95%,7dvh)!important;aspect-ratio:1;height:auto!important}
- & #drawPanel #slots .slot .food:has(.rollWindow)>:not(.rollWindow) {visibility:hidden!important}
+ & #drawPanel #slots .slot .food[data-h-roll]>:not(.rollWindow) {visibility:hidden!important}
 }
 html body .wrap .layout .kitchen.practiceKitchen #drawPanel {
  height:clamp(68px,22dvh,126px)!important;flex:0 0 auto!important;

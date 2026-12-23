@@ -28,7 +28,7 @@
 
 html body:has(#overlay:not([hidden])) .f2Toast{visibility:hidden!important}
 html body .f2Toast{width:max-content!important;max-width:85vw!important;word-break:keep-all!important;text-align:center!important;pointer-events:none!important}
-html body #dialog:has(.exchangeChoice) .exchangeNav button:not(:last-child){min-width:110px!important;white-space:nowrap!important}
+html body #dialog:where([data-q6]):not(.zz) .exchangeNav button:not(:last-child){min-width:110px!important;white-space:nowrap!important}
 html body #dialog:has(.exchangeChoice) .options{scroll-padding-bottom:72px}
 html body #dialog:has(.exchangeChoice) .p16ExRec{font-size:16px!important;padding:0 6px!important}
 html body[data-turn="fight"] .kitchen .hlNote,
@@ -94,8 +94,8 @@ body #dialog.battleSettingsMenu .options>button.p16Has>:not(.p16Ico){grid-column
 }
 
 @media (orientation:portrait){
- html body #homeScreen:has(#welcome:not([hidden])) > div{justify-content:flex-start!important}
- html body #homeScreen:has(#welcome:not([hidden])) h1{position:fixed!important;top:max(84px,9.5dvh)!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important;width:min(60vw,290px)!important;z-index:3!important}
+ html body #homeScreen:where([data-q7]):not(#zz):not(.zz) > div{justify-content:flex-start!important}
+ html body #homeScreen:where([data-q7]):not(#zz):not(.zz) h1{position:fixed!important;top:max(84px,9.5dvh)!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important;width:min(60vw,290px)!important;z-index:3!important}
  html body #homeScreen #welcome:not([hidden]){margin-top:auto!important}
 }
 /* 성능: 4조각 마스크 지형 → 정렬된 한 장(새 맵 4:3 기준). 같은 그림·같은 위치, 칠하기 부담만 줄임 */
@@ -298,7 +298,7 @@ html body .heroEquipGrid>button>.itemEdge{display:none!important}
 html body .sysCodex .sysCodexCell{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important}
 html body .sysCodex .sysCodexCell:not(:has(.sysDots))::after{content:"";display:block;height:31px;flex:none}
 /* 타이틀: 주문 띠와 로고 사이 간격 */
-@media (orientation:portrait){html body #homeScreen:has(#welcome:not([hidden])) h1{top:max(100px,11.5dvh)!important}}
+@media (orientation:portrait){html body #homeScreen:where([data-q7]):not(#zz):not(.zz) h1{top:max(100px,11.5dvh)!important}}
 /* 전투 맵 9조각: 길 모서리·소품은 원래 비율 그대로, 곧은 길만 판 길이에 맞춤(가로·세로 공통) */
 html body:not([data-field-skin=garden]) .mapViewport .stageTerrain{background:#a8bc69!important;border:0 solid transparent!important;
  border-image-source:var(--map-art)!important;border-image-slice:23.6% 16.7% 18.2% 16.7% fill!important;
@@ -586,7 +586,7 @@ html body #startSheet #f2Kit>button{width:100%!important;min-width:0!important}
 html body #startSheet #f2Kit #f2BossOrder{grid-column:1/-1!important;text-align:center!important;color:#8a3a12!important;font-weight:400!important}
 }
 @layer ui16{
-html body #startSheet section:has(#f2Kit){grid-template-columns:minmax(0,1fr) auto!important}
+html body #startSheet section:where([data-q8]):not(#zz){grid-template-columns:minmax(0,1fr) auto!important}
 html body #startSheet section:has(#f2Kit) #f2Kit{grid-column:1/-1!important}
 }
 @layer ui16{
