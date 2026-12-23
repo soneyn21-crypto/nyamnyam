@@ -1,0 +1,132 @@
+@layer v60{
+/* ── 로비 아래 줄: 보이는 버튼 수만큼만 칸을 나눔 ── */
+@media(orientation:landscape){html body #homeScreen #playMenu .lobNav{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}}
+
+/* ── 카드팩 뜯기 ── */
+html body dialog.packOpening .seal{height:min(72dvh,120vw)!important;aspect-ratio:410/779!important;width:auto!important;z-index:2}
+html body dialog.packOpening .half{position:absolute!important;inset:0!important}
+html body dialog.packOpening .half .booster{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;clip-path:none!important;opacity:1!important;filter:none!important}
+.packOpening .half.lower{clip-path:polygon(0 13%,12% 14.4%,27% 12.6%,43% 14.2%,58% 12.4%,74% 14.3%,88% 12.8%,100% 14%,100% 100%,0 100%)}
+.packOpening .half.upper{clip-path:polygon(0 0,100% 0,100% 14%,88% 12.8%,74% 14.3%,58% 12.4%,43% 14.2%,27% 12.6%,12% 14.4%,0 13%)}
+.packOpening[data-phase=torn] .half.upper{transform-origin:0 13%;animation:tear60 .55s cubic-bezier(.5,.05,.8,.5) both}
+.packOpening[data-phase=torn] .half.lower{animation:drop60 .5s .42s cubic-bezier(.6,0,.9,.6) both}
+.packOpening .seal::after{content:'';position:absolute;left:-8%;right:-8%;top:12.2%;height:2.6%;opacity:0;border-radius:50%;background:radial-gradient(ellipse,#fff,#ffe9a0 40%,transparent 72%)}
+.packOpening[data-phase=torn] .seal::after{animation:slit60 .5s ease-out both}
+html body dialog.packOpening .deckBack{height:min(52dvh,84vw)!important;aspect-ratio:2/3!important;width:auto!important;z-index:1}
+.packOpening[data-phase=torn] .deckBack{animation:rise60 .5s .5s cubic-bezier(.2,.8,.3,1.2) both}
+.packOpening .deckBack i:first-child,.packOpening .deckBack i:nth-child(2){rotate:0deg}
+.packOpening[data-phase=torn] .deckBack i:first-child{animation:fanL60 .3s .78s ease-out both}
+.packOpening[data-phase=torn] .deckBack i:nth-child(2){animation:fanR60 .3s .78s ease-out both}
+@keyframes tear60{0%{transform:none}28%{transform:translate(2%,-1.5%) rotate(-7deg)}100%{transform:translate(95%,-85%) rotate(48deg)}}
+@keyframes drop60{to{transform:translateY(150%) rotate(-5deg)}}
+@keyframes slit60{0%{opacity:0;transform:scaleX(0)}35%{opacity:1;transform:scaleX(1)}100%{opacity:0}}
+@keyframes rise60{from{transform:scale(.96)}to{transform:scale(1.1)}}
+@keyframes fanL60{to{rotate:-10deg}}
+@keyframes fanR60{to{rotate:9deg}}
+
+html body dialog.packOpening :is(.seal,.deckBack){margin:0 0 10dvh!important}
+
+/* ── 연출 건너뛰기 스위치 ── */
+html body button.quick60{all:unset!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;gap:.5em!important;height:clamp(32px,8.6dvh,46px)!important;padding:0 .9em 0 .6em!important;border-radius:99px!important;background:#120c22b8!important;border:1px solid #e4b96a80!important;color:#fff0cf!important;font:clamp(12px,3.3dvh,17px)/1 Kitchen,sans-serif!important;white-space:nowrap!important;cursor:pointer!important}
+html body button.quick60::before,html body button.quick60::after{display:none!important}
+html body button.quick60 i{display:block!important;width:2.3em!important;height:1.28em!important;border-radius:99px!important;background:#4a4560!important;position:relative!important;transition:background .15s}
+html body button.quick60 i::after{content:''!important;position:absolute!important;top:.14em;left:.14em;width:1em;height:1em;border-radius:50%;background:#fff;transition:transform .15s}
+html body button.quick60[aria-pressed=true] i{background:#35b06f!important}
+html body button.quick60[aria-pressed=true] i::after{transform:translateX(1.02em)}
+html body button.quick60 span{all:unset!important;font:inherit!important;color:inherit!important}
+
+/* ── 그림 이야기 ── */
+html body dialog.story60[open]{background:#2a1c14!important}
+html body dialog.story60 .filmLine{display:none!important}
+.story60 .filmArt{display:grid;place-items:center}
+.page60{position:relative;aspect-ratio:16/9;width:min(100vw,177.78dvh);background:#f8f0dc;overflow:hidden}
+html body .page60 .cut60{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;max-width:none!important}
+.cut60[data-cut="0"]{clip-path:inset(0 66.9% 0 0);transform-origin:17% 50%}
+.cut60[data-cut="1"]{clip-path:inset(0 33.6% 0 33.1%)}
+.cut60[data-cut="2"]{clip-path:inset(0 0 0 66.4%);transform-origin:83% 50%}
+.wait60{position:absolute;top:3.2%;height:93.6%;width:31%;border:.35vmin dashed #c9ae7f;border-radius:4px;background:#f1e4c6 url(art/kitchen/hat.webp) center/34% auto no-repeat;background-blend-mode:luminosity;opacity:.55}
+.wait60:nth-child(1){left:1.9%}.wait60:nth-child(2){left:34.5%}.wait60:nth-child(3){left:67%}
+@media(orientation:portrait){.page60{width:100vw}}
+html body #cinemaTheater button.pageCard60:disabled{opacity:1!important;filter:none!important}
+html body #cinemaTheater[open]{width:min(96vw,1200px)!important;max-width:none!important;height:92dvh!important;max-height:92dvh!important;display:flex!important;flex-direction:column!important;gap:1.6dvh!important;box-sizing:border-box!important;padding:2dvh 1.6vw!important;overflow:hidden!important;background:linear-gradient(#fbf3df,#f0dfb9)!important;border:3px solid #c98d45!important;border-radius:20px!important;color:#4a2b18!important}
+html body #cinemaTheater header{flex:none!important}
+html body #cinemaTheater h2{margin:0!important;color:#fff0c9!important;font:clamp(18px,5.4dvh,32px)/1.1 Kitchen,sans-serif!important;text-shadow:none!important}
+html body #cinemaTheater :is(#cinemaDetail,#cinemaStatus,#openLibrary){display:none!important}
+html body #cinemaTheater #cinemaList{height:auto!important;max-height:none!important;flex:1!important;min-height:0!important;overflow-y:auto!important;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(46%,250px),1fr))!important;gap:2dvh 1.4vw!important;align-content:start!important;grid-auto-rows:max-content!important;padding:4px!important;background:none!important;border:0!important}
+html body #cinemaTheater button.pageCard60{all:unset!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:.9dvh!important;cursor:pointer!important;transition:transform .1s}
+html body #cinemaTheater button.pageCard60:active{transform:scale(.97)}
+html body #cinemaTheater button.pageCard60::before,html body #cinemaTheater button.pageCard60::after{display:none!important}
+html body #cinemaTheater .pageCard60 b{font:clamp(13px,3.6dvh,19px)/1.1 Kitchen,sans-serif!important;color:#5a2f17!important;white-space:nowrap!important}
+.thumb60{position:relative;flex:none;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:3px solid #c98d45;box-shadow:0 3px 0 #a06a2e,0 6px 12px #7a4a1c40;background:#e6d3a8;display:grid;place-items:center;box-sizing:border-box}
+html body #cinemaTheater .thumb60 img{z-index:0!important;filter:none!important;display:block!important;position:absolute!important;inset:0!important;margin:auto!important;opacity:1!important;visibility:visible!important;max-width:none!important;max-height:none!important;min-height:0!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+.thumb60[data-cuts="2"]::after{z-index:1;content:'';position:absolute;inset:3.4% 1.9% 3.4% 66.6%;background:#f1e4c6 url(art/kitchen/hat.webp) center/34% auto no-repeat;border:2px dashed #c9ae7f;box-sizing:border-box}
+html body #cinemaTheater .thumb60 img.lock60{width:17%!important;height:auto!important;object-fit:contain!important;opacity:.85}
+
+/* ── 빈 화면: 큰 그림이 화면을 채움 ── */
+html body #collectionLab .rewardMail.empty60,html body .stdEmpty.scene60{position:relative!important;box-sizing:border-box!important;width:auto!important;max-width:none!important;height:auto!important;flex:1 1 auto!important;align-self:stretch!important;min-height:81dvh!important;margin:0!important;padding:0 0 4dvh!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:1.4dvh!important;border:0!important;border-radius:14px!important;overflow:hidden!important;background:#f3e4c2 url(art/story/empty-mail.webp?v=1) center 42%/cover no-repeat!important}
+html body .stdEmpty.scene60{background-image:url(art/story/empty-shelf.webp?v=1)!important}
+html body #collectionLab .rewardMail.empty60>:is(h3,p),html body .stdEmpty.scene60>:is(strong,p){margin:0!important;padding:.32em 1.1em!important;border-radius:99px!important;background:#fff8e6e8!important;color:#5a2f17!important;font:clamp(17px,5dvh,30px)/1.2 Kitchen,sans-serif!important;text-shadow:none!important;box-shadow:0 2px 0 #c98d4555!important}
+html body #collectionLab .rewardMail.empty60>p,html body .stdEmpty.scene60>p{font-size:clamp(13px,3.6dvh,20px)!important}
+html body #collectionLab .rewardMail.empty60>button,html body .stdEmpty.scene60>button{margin:0!important;min-width:clamp(150px,22vw,260px)!important}
+
+/* ── 패스: 옆으로 넘기는 보상 길 ── */
+html body dialog.trail60[open]{position:fixed!important;inset:0!important;margin:auto!important;width:min(97vw,1500px)!important;max-width:none!important;height:min(94dvh,760px)!important;max-height:none!important;box-sizing:border-box!important;padding:2dvh 1.4vw 1.8dvh!important;display:flex!important;flex-direction:column!important;gap:1.6dvh!important;overflow:hidden!important;border:3px solid #dca856!important;border-radius:20px!important;background:radial-gradient(ellipse at 50% -10%,#4b4691,#262350 55%,#191637)!important;box-shadow:inset 0 0 0 3px #1a1435,0 10px 30px #0009!important;color:#fff3d6!important;font:clamp(13px,3.6dvh,20px)/1.15 Kitchen,sans-serif!important}
+html body dialog.trail60 button{all:unset;box-sizing:border-box!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent}
+html body dialog.trail60 button::before,html body dialog.trail60 button::after{content:none!important;display:none!important}
+html body dialog.trail60 button:focus-visible{outline:2px solid #fff4ae!important}
+html body .trail60 .trailHead{display:flex!important;align-items:center!important;gap:1.6vw!important;flex:none!important;margin:0!important;padding:0!important;background:none!important;border:0!important;height:clamp(40px,11.5dvh,64px)!important}
+html body .trail60 .trailTabs{display:flex!important;flex:none!important;height:100%!important;padding:3px!important;gap:3px!important;border-radius:14px!important;background:#110e29!important;border:0!important;margin:0!important}
+html body .trail60 button.trailTab{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:.4em!important;height:100%!important;padding:0 1.1em!important;border-radius:11px!important;background:none!important;border:0!important;box-shadow:none!important;color:#cfc8f3!important;font:inherit!important;white-space:nowrap!important}
+html body .trail60 button.trailTab img{height:1.6em!important;width:1.6em!important;object-fit:contain!important;opacity:.75}
+html body .trail60 button.trailTab[aria-pressed=true]{background:linear-gradient(#ffe49a,#f3ae3d)!important;color:#5a2a0b!important;box-shadow:inset 0 2px #fff6cf,inset 0 -3px #c9791f!important}
+html body .trail60 button.trailTab[aria-pressed=true] img{opacity:1}
+html body .trail60 .trailDot{position:absolute!important;top:2px!important;right:3px!important;width:11px!important;height:11px!important;border-radius:50%!important;background:#ff3b3b!important;border:2px solid #fff!important;box-sizing:border-box!important}
+html body .trail60 .trailNote{flex:1!important;min-width:0!important;display:flex!important;align-items:center!important;gap:.7em!important;color:#fff3d6!important}
+html body .trail60 .trailLevel{flex:none!important;padding:.42em .8em!important;border-radius:10px!important;background:linear-gradient(#ff8b5c,#d9462d)!important;box-shadow:inset 0 2px #ffc29f,inset 0 -3px #9c2a1b!important;color:#fff!important;font:inherit!important;white-space:nowrap!important}
+html body .trail60 .trailGauge{position:relative!important;flex:1!important;min-width:0!important;max-width:420px!important;height:clamp(20px,5.8dvh,30px)!important;border-radius:99px!important;background:#110e29!important;box-shadow:inset 0 0 0 2px #6b63b0!important;overflow:hidden!important;display:grid!important;place-items:center!important}
+html body .trail60 .trailGauge i{position:absolute!important;left:0!important;top:0!important;bottom:0!important;background:linear-gradient(#8ff0a0,#2fae63)!important;border-radius:99px!important}
+html body .trail60 .trailGauge span{position:relative!important;font-size:.86em!important;color:#fff!important;text-shadow:0 1px 2px #000a!important;white-space:nowrap!important}
+html body .trail60 button.trailClose{border:0!important;box-shadow:none!important;flex:none!important;height:clamp(40px,10.5dvh,56px)!important;aspect-ratio:1!important;margin-left:auto!important;background:url(art/kitchen/exit.webp) center/78% no-repeat!important;border-radius:12px!important}
+html body .trail60 .trailMain{flex:1!important;min-height:0!important;display:flex!important;gap:.8vw!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
+html body .trail60 .trailSide{flex:none!important;width:clamp(68px,9.5vw,130px)!important;display:grid!important;grid-template-rows:minmax(0,1fr) clamp(26px,8dvh,42px) minmax(0,1fr)!important;gap:1dvh!important}
+html body .trail60 .trailSide>div{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:.25em!important;border-radius:14px!important;text-align:center!important;white-space:nowrap!important}
+html body .trail60 .trailFree{grid-row:1!important;background:linear-gradient(#2fa889,#17695d)!important;box-shadow:inset 0 2px #8ff0d1!important}
+html body .trail60 .trailPrem{grid-row:3!important;background:linear-gradient(#ffcf6b,#c9742a)!important;color:#4a2008!important;box-shadow:inset 0 2px #fff0b8!important}
+html body .trail60 .trailSide img{height:clamp(26px,9dvh,52px)!important;width:auto!important;object-fit:contain!important}
+html body .trail60 .trailSide :is(b,small){font:inherit!important;color:inherit!important;margin:0!important}
+html body .trail60 .trailSide small{font-size:.8em!important;opacity:.85}
+html body .trail60 .trailRoad{flex:1!important;min-width:0!important;position:relative!important;display:flex!important;gap:clamp(6px,.8vw,12px)!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x!important;scrollbar-width:none;padding:0 .4vw!important;-webkit-overflow-scrolling:touch}
+.trail60 .trailRoad::-webkit-scrollbar{display:none}
+html body .trail60 .trailStep{flex:none!important;position:relative!important;width:clamp(86px,12vw,160px)!important;display:grid!important;grid-template-rows:minmax(0,1fr) clamp(26px,8dvh,42px) minmax(0,1fr)!important;gap:1dvh!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
+html body .trail60 .trailStep[data-big]{width:clamp(100px,14.5vw,190px)!important}
+/* 가운데 줄: 지나온 단계까지 초록으로 이어짐 */
+.trail60 .trailStep::before{content:'';position:absolute;left:-1vw;right:-1vw;top:50%;height:8px;translate:0 -50%;background:#110e29;box-shadow:inset 0 0 0 1px #6b63b0}
+.trail60 .trailStep[data-on="1"]::before{background:linear-gradient(#8ff0a0,#2fae63);box-shadow:none}
+html body .trail60 .trailNode{position:relative!important;justify-self:center!important;align-self:center!important;display:grid!important;place-items:center!important;height:100%!important;aspect-ratio:1!important;border-radius:50%!important;background:#3a3570!important;border:2px solid #7f77c6!important;box-sizing:border-box!important;color:#cfc8f3!important;font:inherit!important}
+html body .trail60 .trailStep[data-on="1"] .trailNode{background:linear-gradient(#7fe493,#24995a)!important;border-color:#d8ffdf!important;color:#fff!important;text-shadow:0 1px 2px #0a4a29!important}
+html body .trail60 .trailStep[data-now] .trailNode{background:linear-gradient(#ffe49a,#f3ae3d)!important;border-color:#fff!important;color:#5a2a0b!important;text-shadow:none!important;scale:1.15}
+html body .trail60 button.trailGift{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:.5dvh!important;min-height:0!important;border-radius:14px!important;padding:.4dvh 4px!important;background:linear-gradient(#3d3a78,#2a2756)!important;box-shadow:inset 0 0 0 2px #5f58a5!important;color:#e9e4ff!important;font:inherit!important;text-align:center!important}
+html body .trail60 button.trailGift img{flex:0 1 auto!important;min-height:0!important;height:62%!important;width:auto!important;max-width:78%!important;object-fit:contain!important;filter:drop-shadow(0 3px 3px #0007)!important}
+html body .trail60 button.trailGift span{white-space:nowrap!important;font-size:.95em!important}
+html body .trail60 .trailStep[data-big] button.trailGift{box-shadow:inset 0 0 0 2px #dba7ff!important;background:linear-gradient(#6a49ad,#3b2a72)!important}
+html body .trail60 .trailStep button.trailGift[data-state=ready]{background:linear-gradient(#fff2bd,#ffc85a)!important;color:#5a2a0b!important;box-shadow:inset 0 0 0 3px #fff,0 0 14px #ffd76a!important;animation:ready60 1.1s ease-in-out infinite alternate}
+html body .trail60 button.trailGift[data-state=ready]::after{content:''!important;display:block!important;position:absolute!important;top:5px!important;right:5px!important;width:13px!important;height:13px!important;border-radius:50%!important;background:#ff3b3b!important;border:2px solid #fff!important;box-sizing:border-box!important}
+html body .trail60 button.trailGift[data-state=ready]:active{scale:.95}
+html body .trail60 button.trailGift[data-state=got]{cursor:default!important}
+html body .trail60 button.trailGift[data-state=got]>*{opacity:.38!important}
+html body .trail60 button.trailGift[data-state=got]::after{content:''!important;display:block!important;position:absolute!important;inset:0!important;background:url(art/kitchen/check.webp) center/auto 46% no-repeat!important}
+html body .trail60 button.trailGift[data-state=locked]{cursor:default!important}
+html body .trail60 button.trailGift[data-state=locked]::after{content:''!important;display:block!important;position:absolute!important;top:5px!important;right:5px!important;width:clamp(15px,4.6dvh,24px)!important;aspect-ratio:1!important;background:url(art/kitchen/lock.webp) center/contain no-repeat!important}
+@keyframes ready60{from{filter:brightness(1)}to{filter:brightness(1.09)}}
+html body .trail60 button.trailAll{flex:none!important;align-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:.5em!important;height:clamp(42px,12.5dvh,66px)!important;min-width:clamp(200px,30vw,380px)!important;padding:0 1.4em .1em!important;border-radius:16px!important;background:linear-gradient(#7be08c,#2ba45c 55%,#1c8349)!important;box-shadow:inset 0 2px #d8ffdc,inset 0 -4px #0f5a30,0 3px 8px #0006!important;color:#fff!important;font:clamp(16px,4.8dvh,26px)/1 Kitchen,sans-serif!important;text-shadow:0 2px 2px #0a4a29!important}
+html body .trail60 button.trailAll em{font-style:normal!important;min-width:1.5em!important;height:1.5em!important;display:grid!important;place-items:center!important;border-radius:99px!important;background:#ff3b3b!important;font-size:.72em!important;padding:0 .35em!important;box-sizing:border-box!important;text-shadow:none!important}
+html body .trail60 button.trailAll:active{translate:0 2px}
+html body .trail60 button.trailAll:disabled{background:#37335f!important;box-shadow:inset 0 0 0 2px #5a5493!important;color:#a7a0d0!important;text-shadow:none!important;cursor:default!important}
+@media(orientation:portrait){
+ html body dialog.trail60[open]{height:min(80dvh,760px)!important;font-size:15px!important}
+ html body .trail60 .trailHead{flex-wrap:wrap!important;height:auto!important;gap:10px!important}
+ html body .trail60 .trailTabs{height:46px!important}
+ html body .trail60 .trailNote{order:3!important;flex:1 0 100%!important;height:34px!important}
+ html body .trail60 .trailStep{width:104px!important}html body .trail60 .trailStep[data-big]{width:120px!important}
+}
+}

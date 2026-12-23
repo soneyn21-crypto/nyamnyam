@@ -74,25 +74,16 @@ const worldJourney=(()=>{
    if(raw!==undefined&&localStorage.getItem(storyKey)===raw)localStorage.setItem(storyKey,JSON.stringify([...seenStory]));
   }catch{}
  }
+ // 글 없는 그림 이야기(story60.js). 저장·전투 진행은 그대로 둔다.
  function storySlides(s,kind,done){
-  const w=s.stageNo,chapter=chapters[w-1];if(!chapter){done?.();return false;}
-  const key=kind+':'+w;if(seenStory.has(key)){done?.();return false;}
-  const frames=kind==='opening'?opening:kind==='complete'?[[chapter[0]+' · 해결',chapter[2],scenery[w-1]],[w===10?'새로운 모험':'다음 여정',w===10?'왕국의 수송로는 복원됐다. 그러나 세계수의 다른 가지에서 새로운 경계의 문이 열리고 있었다. 아직 이름조차 알지 못하는 영웅들의 기록이 도착하기 시작했다.':'다음 수송로로 이어지는 단서를 확보했다.',scenery[Math.min(9,w)]]]:[[name(w),chapter[1],scenery[w-1]],['이번 임무',mission(w,1),scenery[w-1]]];
-  const finish=()=>{if(player!==s)return;rememberStory(key);done?.()};
-  // Keep battle pause, save and result handling owned by the game dialog.
-  dialog(frames[0][0],'<div class="storyAnchor"></div>',[['건너뛰기',finish,'filmSkip']]);
-  const anchor=document.querySelector('#dialog .storyAnchor');
-  if(kind==='complete'){const r=window.chronicle?.record(s);if(r)frames.splice(0,frames.length,[chapter[0],r[3],scenery[w-1]],[chapter[0],w===10?'멀리서 국자가 세 번 울렸다':'기록을 찾았다 · '+r[4],scenery[w-1]])}
-  if(anchor)showStory(frames,kind==='opening',finish,anchor);
-  return true;
+  const w=kind==='opening'?0:window.chronicle?.world(s)||s.stageNo;
+  if(window.pageStory?.battle(s,w,kind==='complete'?'end':'start',done))return true;
+  done?.();return false;
  }
  function introSlides(s){if(s.floor||tutorialActive)return;
-  const enter=()=>window.chronicle?.enter(s);
-  if(s.levelNo===1&&window.chronicle?.world(s)===1&&!seenStory.has('opening:1')){
-   storySlides(s,'opening',()=>{close();enter()})
-  }else enter();
+  const enter=()=>window.pageStory?.battle(s,window.chronicle?.world(s)||s.stageNo,'start',close);
+  if(!window.pageStory?.battle(s,0,'start',()=>{if(!enter())close()}))enter();
  }
-
 
  const el=id=>document.getElementById(id);
  let cleared=0,worn=0,sessionOnly=false,selection=1,difficulty=0,floor=0,best=0,legacy=0;
@@ -255,7 +246,7 @@ const worldJourney=(()=>{
   const done=tracks[d][w-1];
   const [food,title,intro,ending]=tales[w-1];
   el('worldPick').value=String(w);renderRealmMap(w);
-  el('worldStory').textContent=owned(w)?chapters[w-1][2]:mission(w,1);
+  el('worldStory').textContent='';
   el('worldPrize').textContent=d?modes[d]+' '+done+' / 30 · '+hint(d):(owned(w)?'보상 획득 완료 · ':'지역 클리어 보상 · ')+M[food][0]+' · 칭호 〈'+title+'〉';
   const grid=el('worldLevels');grid.replaceChildren();
   for(let l=1;l<=span;l++){
@@ -291,7 +282,7 @@ const worldJourney=(()=>{
   browse(world(selection),difficulty);el('worldSheet').showModal();el('worldSheet').scrollTop=0;const selected=el('realmMap').querySelector('[aria-pressed=true]');if(selected)el('realmMap').scrollLeft=selected.offsetLeft-(el('realmMap').clientWidth-selected.offsetWidth)/2;
  }
  function replayOpening(){
-  showStory(opening,true);
+  window.pageStory?.play(0,[0,1,2]);
  }
  function bind(){
   el('worldOpen').onclick=open;
@@ -340,7 +331,7 @@ const worldJourney=(()=>{
   const next=won&&(!d||l<span)&&canPlay(n+1,d)?n+1:0;
   const opened=first&&next&&(l<span||w>legacy);
   stage(next||n,d);
-  let story=won?(l===span?chapters[w-1][2]:l+' / 30 방어 성공 · 남은 단계 '+(span-l)):'수송로를 확보하지 못했다. '+M[food][0]+' 회수 작전을 다시 준비하라.';
+  let story=won?(l===span?M[food][0]+' 되찾기 성공!':l+' / 30 방어 성공'):'다시 도전해 봐요';
   if(award)story+='<br>칭호 〈'+title+'〉 획득 · '+((globalThis.stdTitles?stdTitles.current()?.id===String(w):worn===w)?'장착 완료':'로비에서 단계를 선택해 장착');
   if(first&&!d&&l===span)story+='<br>어려움 · 지옥 해금'+(cleared===total?' · 무한 탑 해금':'');
   if(opened)story+='<br>'+label(next)+' 해금';
@@ -350,13 +341,13 @@ const worldJourney=(()=>{
   actions.push(['다시 하기',()=>replay(s),next?'':'primary'],['로비',selectMode]);
   const showResult=()=>{
    const nextWorld=next?world(next):w;
-   const art=won?'<div class="journeyClearArt"><img src="'+scenery[w-1]+'" alt=""><strong>'+name(w)+' '+l+'단계 방어 성공</strong><small>'+(next?'다음 · '+name(nextWorld)+' '+level(next)+'단계 · '+missionScenes[nextWorld][sceneIndex(level(next))]:'지역 방어 완료')+'</small></div>':'';
+   const art=won?'<div class="journeyClearArt"><img src="'+scenery[w-1]+'" alt=""><strong>'+name(w)+' '+l+'단계 방어 성공</strong><small>'+(next?'다음 · '+name(nextWorld)+' '+level(next)+'단계':'지역 방어 완료')+'</small></div>':'';
    dialog(resultTitle()+' · '+modes[d]+' '+label(n),retryLead+art+'<p class="journeyResult">'+piece(food)+' '+story+'<small id=journeySync style="display:block">'+(sessionOnly||pending||!locks?.request?notice():'')+'</small></p>'+body,actions);
   };
   if(award)storySlides(s,'complete',showResult);else showResult();
  }
  // 로비 스테이지 배너(lobby.js)용 읽기 전용 정보: 저장·진행에는 손대지 않는다.
- const lobbyInfo=()=>{const w=world(selection),l=level(selection);return {star:starKey(w,l,difficulty,floor),caption:floor?'무한 탑 '+floor+'층':modes[difficulty]+' '+w+'-'+l,n:selection,world:w,level:l,name:name(w),realm:realmMeta[w-1]?.[0]||name(w),scene:campaignPainting(w,l),mission:missionScenes[w]?.[sceneIndex(l)]||'',cleared,total}};
+ const lobbyInfo=()=>{const w=world(selection),l=level(selection);return {star:starKey(w,l,difficulty,floor),caption:floor?'무한 탑 '+floor+'층':modes[difficulty]+' '+w+'-'+l,n:selection,world:w,level:l,name:name(w),realm:realmMeta[w-1]?.[0]||name(w),scene:campaignPainting(w,l),mission:'',cleared,total}};
  const titles=()=>tales.map((t,i)=>({id:i+1,name:t[1],owned:owned(i+1)}));
  return {titles,legacyTitle:()=>worn,run,starKey,lobbyInfo,marketCount:()=>frontier()-1,clearedCount:()=>cleared,needsRetry,retrySave,whenSaved,world:()=>world(selection),level:()=>level(selection),bind,paint,result,replay,missionHint,introSlides};
 })();

@@ -284,12 +284,13 @@
   const pack=document.querySelector('.packSlot[data-key="'+key+'"] .booster')?.cloneNode(true)
    ||packFor(key);
   const stage=document.createElement('dialog');stage.className='packOpening';
-  stage.setAttribute('aria-label',collectionLab.slots[key].name+' 개봉');
+  stage.setAttribute('aria-label',((collectionLab.slots[key]||collectionLab.allSlots[key])?.name||'카드팩')+' 개봉');
   stage.innerHTML='<div class="seal"></div><div class="deckBack"><i></i><i></i><i></i></div><button class="advance">탭하거나 옆으로 밀어 뜯기</button><button class="skip">건너뛰기</button>';
   const seal=stage.querySelector('.seal'),hint=stage.querySelector('.advance');
   const topSeal=pack.cloneNode(true);
   applyCover(pack);applyCover(topSeal);
-  seal.append(pack,topSeal);
+  // 조각은 겉칸(half)이 움직인다: 카드팩 그림의 크기·위치 규칙과 겹치지 않게
+  for(const [part,name] of [[pack,'lower'],[topSeal,'upper']]){const half=document.createElement('div');half.className='half '+name;half.append(part);seal.append(half)}
   let timer,index=0,startX,phase='sealed';
   function close(skip=false){
    if(!stage.open)return;
@@ -319,7 +320,7 @@
   function advance(){
    if(phase!=='sealed'){flip();return}
    stage.dataset.phase=phase='torn';hint.textContent='탭해서 넘기기';
-   timer=setTimeout(flip,850);
+   timer=setTimeout(flip,1050);
   }
   stage.onclick=e=>e.target.closest('.skip')?close(true):advance();
   stage.onpointerdown=e=>{startX=e.clientX};
@@ -335,6 +336,7 @@
  }
  window.stdGachaFx=(receipts,grades)=>{
   if(!receipts?.length)return;
+  if(window.showcase23?.quick()){packSummary(showcase23.pack(receipts,grades));return}
   if(reduced()&&window.showcase23){packSummary(showcase23.pack(receipts,grades));return}
   if(window.cardPresentation&&(receipts[0].attendance||document.querySelector('#collectionLab[open]'))){
    openPack(receipts,grades);return;

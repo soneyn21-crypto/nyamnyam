@@ -9,7 +9,7 @@
   const final=owner.levelNo===30&&!owner.floor&&!window.nyamSysBattle?.active?.floor;
   const r=final?chapter?.record(owner):null;
   const title=owner.floor?'탑 보스':(chapter?.world(owner)||n)+'월드 '+(final?'보스':'중간 보스');
-  const line=r?r[0]+' · '+r[2]:NAMES[n-1];
+  const line=r?r[0]:NAMES[n-1];
   if(modal)return;
   dialog(title,'<div class="bossAnchor"></div>',[]);
   const anchor=document.querySelector('#dialog .bossAnchor');

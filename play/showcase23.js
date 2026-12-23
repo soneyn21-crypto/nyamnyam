@@ -60,15 +60,23 @@ window.showcase23=(()=>{
    '<span class="band23" style="--chars:'+Math.max(5,[...c.name].length)+'">'+escape(c.name)+'</span>'+
    '<span class="base23">'+star(c.stars)+'<span>'+c.type+'</span></span></span>'
  }
+ // 연출 건너뛰기: 켜 두면 다음 뽑기부터 바로 결과만 보여 준다
+ const quickKey='nyamnyam.play.quickdraw';
+ const quick=()=>{try{return localStorage.getItem(quickKey)==='1'}catch{return false}};
+ function quickSwitch(){
+  const b=el('button','quick60');b.type='button';
+  const paint=()=>{b.setAttribute('aria-pressed',String(quick()));b.innerHTML='<i></i><span>연출 건너뛰기</span>'};
+  b.onclick=e=>{e.stopPropagation();try{localStorage.setItem(quickKey,quick()?'0':'1')}catch{}paint()};paint();return b;
+ }
  const btn=(cls,text,action)=>{const b=el('button',cls,text);b.type='button';b.onclick=action;return b};
  function gallery(host,grid,cards,n){
   const ranked=sorted(cards),top=best(cards);
   const heading=host.querySelector('h3')||el('h3','',cards.length+'장 획득');
   const toolbar=el('div','toolbar23');
   const title=el('div','title23');
-  title.append(heading,el('span','note23','3단계 원화 · 별은 레시피 성급'));
+  title.append(heading,el('span','note23','카드를 누르면 크게 봐요'));
   toolbar.append(title,btn('recap23',img('ui/icon-trophy')+(top.length?'하이라이트':'최고 카드'),()=>show(top.length?top:[ranked[0]],true)));
-  host.prepend(toolbar);grid.classList.add('grid23');
+  toolbar.insertBefore(quickSwitch(),toolbar.lastChild);host.prepend(toolbar);grid.classList.add('grid23');
   grid.dataset.count=cards.length;
   // Six wide or three by two on phones, two full rows on a large landscape screen.
   if(innerHeight<520||innerWidth<860||innerHeight>innerWidth)n=6;
@@ -84,14 +92,14 @@ window.showcase23=(()=>{
  }
  function highlight(cards,always=false){
   const top=best(cards);
-  if(top.length||always)show(top.length?top:[sorted(cards)[0]],true)
+  if(!quick()&&(top.length||always))show(top.length?top:[sorted(cards)[0]],true)
  }
  function show(cards,auto,index=0){
   const stage=el('dialog','spot23');
   stage.setAttribute('aria-label',auto?'카드 하이라이트':'획득 카드 상세');
   const close=()=>{stage.close();stage.remove()};
   const sky=el('div','sky23'),body=el('div','spotBody23');
-  const quit=btn('quit23',auto?'결과 보기':'닫기',close);
+  const quit=btn('quit23',auto?'건너뛰기':'닫기',close);
   const nav=el('div','nav23'),num=el('span','');
   const prev=btn('prev23','이전',()=>{if(index>0){index--;render()}});
   const next=btn('next23','다음',()=>{if(index===cards.length-1)close();else{index++;render()}});
@@ -102,11 +110,11 @@ window.showcase23=(()=>{
   function render(){
    const c=cards[index];stage.dataset.tone=c.hidden?'violet':c.stars>=7?'sun':c.special?'violet':'aqua';
    const title=c.hidden?'히든 레시피':c.stars>=7?'최상급 요리몬':c.stars===6?'상급 요리몬':c.special?'희귀 카드':c.fresh?'신규 획득':'카드 획득';
-   const mats=c.need.map(name=>{const i=name==='면'?18:M.findIndex(x=>x[0]===name);return i<0?'<span>'+escape(name)+'</span>':mat(i,name)}).join('');
+   const mats=c.need.map(name=>{const own={'빵':'bread','소시지':'sausage'}[name];if(own)return '<span class="mat23">'+img('story/'+own)+'<span>'+name+'</span></span>';const i=name==='면'?18:M.findIndex(x=>x[0]===name);return i<0?'<span>'+escape(name)+'</span>':mat(i,name)}).join('');
    const info=el('div','details23','<span class="laurel23">'+img('ui/icon-trophy-laurel')+title+'</span>'+
      '<span class="bigName23">'+escape(c.name)+'</span><span class="stars23">'+gold(c)+'</span>'+
      '<span class="kind23">'+c.stars+'성 · '+c.type+(c.type==='이벤트'?' 카드':' 레시피')+' · '+quality(c)+'</span>'+
-     '<span class="role23">'+escape(c.role)+' · 3단계 원화</span><span class="needs23">'+mats+'</span>');
+     '<span class="role23">'+escape(c.role)+'</span><span class="needs23">'+mats+'</span>');
    const art=el('div','big23',face(c,true));
    if(side.parentNode){side.firstElementChild.replaceWith(info);body.firstElementChild.replaceWith(art)}else{side.append(info,cards.length===1?quit:nav);body.append(art,side)}
    window.art53?.focusArt(art.querySelector('[data-unit53]'));
@@ -124,5 +132,5 @@ window.showcase23=(()=>{
   }
   document.body.append(stage);render();stage.showModal();(cards.length===1?quit:next).focus()
  }
- return {trade,pack,system,gallery,highlight}
+ return {trade,pack,system,gallery,highlight,quick,quickSwitch}
 })();

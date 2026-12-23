@@ -72,6 +72,8 @@
  const settled=new WeakMap();
  function sysResult(s){
   const info=active,won=s.status==='won';
+  // 월드 마지막 단계를 이기면 세 번째 칸이 채워진 뒤 결과를 보여 준다
+  if(won&&!info.floor&&info.l===10&&!s.page60){s.page60=true;if(window.pageStory?.battle(s,info.w,'end',()=>sysResult(s)))return}
   const st=stat&&stat.won===won?stat:{won,time:Math.round(s.time||0),leaked:1};
   let out=settled.get(s);
   if(!out){

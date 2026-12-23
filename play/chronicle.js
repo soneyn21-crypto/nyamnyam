@@ -52,55 +52,26 @@ window.chronicle=(()=>{
  const portrait=w=>'art/v53/boss'+w+'.webp'
  const art=s=>s?.levelNo===30&&!s.floor&&!window.nyamSysBattle?.active?.floor&&rows[world(s)-1]?portrait(world(s)):null
  const record=s=>rows[world(s)-1]
- function speech(s,text,image){
-  if(!s||s!==player||mode!=='solo'||tutorialActive||!text)return
-  document.querySelector('.nySpeech')?.remove()
-  const d=document.createElement('div'),line=document.createElement('span')
-  d.className='nySpeech';line.textContent=text
-  if(image){const pic=new Image();pic.src=image;pic.alt='';pic.onerror=()=>pic.remove();d.append(pic)}
-  d.append(line);document.body.append(d)
-  // Wait until the turn panel has been mounted. Keep story text off combat units.
-  requestAnimationFrame(()=>{
-   const panel=document.querySelector('body[data-turn="fight"] .fixedHand #drawPanel')
-   if(panel&&d.isConnected)panel.append(d)
-  })
-  const clear=()=>{d.remove();document.removeEventListener('pointerdown',clear,true)}
-  document.addEventListener('pointerdown',clear,true)
-  d.setAttribute('role','status');setTimeout(clear,2350)
- }
- function enter(s){
-  const r=record(s);if(!r||s.floor)return
-  const w=world(s)
-  if(s._chapter===w)return
-  s._chapter=w
-  speech(s,r[1],'map2-'+(window.nyamSysBattle?.active?.map?.mapFile?.match(/\d+(?=\.webp)/)?.[0]||s.stageNo)+'.webp')
- }
  function defeat(s){
   if(s!==player||mode!=='solo'||tutorialActive||s.floor)return
   const w=world(s),r=record(s);if(!r)return
   if(s.levelNo!==30||window.nyamSysBattle?.active?.floor)return
   const writable=sync();found.add(w)
   if(writable)try{localStorage.setItem(key,JSON.stringify([...found]))}catch{}
-  speech(s,r[0]+' · '+r[3],art(s)||window.stdAssets?.boss?.[String(368+s.stageNo)])
  }
  function book(){
   sync()
   const d=document.createElement('dialog');d.className='nyBook'
-  d.innerHTML='<header><b>보스 기록 · '+found.size+'/40</b><button>닫기</button></header><section class="nyFour"></section><section class="nyList"></section>'
+  d.innerHTML='<header><b>보스 기록 · '+found.size+'/40</b><button>닫기</button></header><section class="nyList"></section>'
   d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove()
   const list=d.querySelector('.nyList')
-  ;['검은 밀랍','수호 계약','빈 그릇','첫 원정'].forEach((name,i)=>{
-   const item=document.createElement('figure')
-   item.innerHTML='<img alt="" src="art/chapters/'+[10,5,2,12][i]+'.webp"><figcaption>'+name+'</figcaption>'
-   d.querySelector('.nyFour').append(item)
-  })
-  rows.forEach(([name,entry,_,last,clue],i)=>{
+  rows.forEach(([name],i)=>{
    const item=document.createElement('article')
-   item.innerHTML='<b>'+(i+1)+' · '+name+'</b><span>'+(found.has(i+1)?clue:'보스 처치로 해금')+'</span>'
-   if(found.has(i+1)){const pic=new Image();pic.src=portrait(i+1);pic.alt='';pic.loading='lazy';item.prepend(pic);const t=document.createElement('small');t.textContent=last;item.append(t)}
+   item.innerHTML='<b>'+(i+1)+' · '+name+'</b><span>'+(found.has(i+1)?'처치 완료':'보스 처치로 해금')+'</span>'
+   if(found.has(i+1)){const pic=new Image();pic.src=portrait(i+1);pic.alt='';pic.loading='lazy';item.prepend(pic)}
    list.append(item)
   })
   document.body.append(d);d.showModal()
  }
- return {portrait,art,enter,record,defeat,book,world,at:w=>rows[w-1]}
+ return {portrait,art,record,defeat,book,world,at:w=>rows[w-1]}
 })()

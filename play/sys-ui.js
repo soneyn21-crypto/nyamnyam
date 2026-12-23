@@ -419,7 +419,7 @@
   let timer;
   let doneAt=0;
   const finish=()=>{if(doneAt)return;doneAt=performance.now();clearTimeout(timer);pager.hidden=res.length<=Number(grid.dataset.page);skip.hidden=true;ok.hidden=false;again.hidden=false;paintAgain();ov.classList.add('done')};
-  if(res[0]?.star===8){finish();return ov}
+  if(res[0]?.star===8||showcase23.quick()){finish();return ov}
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){finish();return ov}
   let held=false;
   skip.onpointerdown=()=>{held=true;clearTimeout(timer)};

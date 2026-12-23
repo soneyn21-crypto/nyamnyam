@@ -223,35 +223,27 @@
   return false;
  };
  window.openPass=(monthly=false)=>{
-  const dlg=node('dialog','passBook'),key=passKey();
+  const dlg=node('dialog','trail60'),key=passKey();
   dlg.setAttribute('aria-label','패스');let busy=false;
+  let kept=null;
   function draw(){
-   const head=node('header',''),body=node('section','passBody'),track=monthly?calendarKey():key;
+   const track=monthly?calendarKey():key;
    const s=collectionLab.state.passClaims[track]||{xp:0,taken:[]};
-   for(const [i,label] of ['시즌 패스','월간 패스','닫기'].entries()){
-    const b=node('button','',label);b.type='button';
-    if(i!==2)b.classList.toggle('claim41',passReady41(!!i));if(i!==2)b.setAttribute('aria-pressed',String(i===Number(monthly)));
-    b.onclick=()=>{if(busy)return;if(i===2){dlg.close();return}monthly=!!i;draw()};head.append(b);
+   const level=Math.floor(s.xp/100),unit=monthly?'일':'단계';
+   const head=node('header','trailHead'),tabs=node('nav','trailTabs'),note=node('div','trailNote');
+   for(const [i,label] of ['시즌 패스','월간 패스'].entries()){
+    const b=node('button','trailTab'),pic=new Image();b.type='button';pic.src='art/ui/pass-'+(i?'month':'season')+'.svg';pic.alt='';
+    b.append(pic,label);b.setAttribute('aria-pressed',String(i===Number(monthly)));
+    if(passReady41(!!i))b.append(node('i','trailDot'));
+    b.onclick=()=>{if(busy||monthly===!!i)return;monthly=!!i;kept=null;draw()};tabs.append(b);
    }
-   const note=node('div','passNote',monthly?'매일 첫 클리어 · 1단계': '스테이지별 하루 첫 승 +25 · 미션 +25~100');
-   const locked=node('button','passUnlock',s.premium?'유료 개방 완료':'판매 준비 중');
-   locked.disabled=true;
-   locked.onclick=async()=>{
-    if(busy||!await window.batchConfirm(monthly?'월간 패스':'시즌 패스','이번 달 보상을 무료로 열어요',['이미 달성한 보상도 받을 수 있어요'],'','개방'))return;
-    if(await collectionLab.passEvent(track,'unlock'))draw();
-   };
-   const level=Math.floor(s.xp/100);
-   if(!monthly){
-    const meter=node('progress','');meter.max=3000;meter.value=s.xp;meter.setAttribute('aria-label','시즌 경험치');
-    note.append(meter,level+'단계 · '+s.xp+'/3000');
-   }
-   if(monthly)note.append(node('span','saleLabel',level+'단계'));
-   note.append(locked);
-   body.classList.add('rewardTracks');
-   function cell(reward){
-    const tile=node('div','passTile'),icon=new Image();icon.src='art/ui/icon-'+reward.icon+'.webp';icon.alt='';
-    tile.append(icon,reward.label);itemMark(tile,reward.form?'permanent':'once');return tile;
-   }
+   // 단계 + 다음 단계까지 막대: 지금 어디쯤인지 한눈에
+   const gauge=node('div','trailGauge'),fill=node('i','');
+   fill.style.width=(level>=30?100:s.xp%100)+'%';
+   gauge.append(fill,node('span','',level>=30?'최고 단계':monthly?'하루 한 번 이기면 +1일':s.xp%100+' / 100'));
+   note.append(node('b','trailLevel',level+unit),gauge);
+   const close=node('button','trailClose');close.type='button';close.setAttribute('aria-label','닫기');close.onclick=()=>{if(!busy)dlg.close()};
+   head.append(tabs,note,close);
    const steps=Array.from({length:Math.min(30,level)},(_,i)=>i+1);
    const available=steps.filter(n=>!s.taken.includes(n));
    const premium=s.premium?steps.filter(n=>!s.paid?.includes(n)):[];
@@ -280,46 +272,42 @@
     finally{busy=false}
    }
    const count=available.length+premium.length;
-   const all=node('button','passAll',count?'모두 받기 ('+count+')':'받을 보상 없음');
+   const all=node('button','trailAll',count?'모두 받기':'받을 보상 없음');all.type='button';
+   if(count)all.append(node('em','',String(count)));
    all.disabled=!count;
    all.onclick=async()=>{
     if(busy||all.disabled)return;
     all.disabled=true;
-    const unit=monthly?'일':'단계';
-    const lines=[...available.map(n=>n+unit+' · 무료 · '+(monthly?'200G':prize(n).label)),...premium.map(n=>n+unit+' · 유료 · '+extra+'G')];
-    if(await window.batchConfirm(monthly?'월간 패스':'시즌 패스','무료 '+available.length+'개 · 유료 '+premium.length+'개',lines))await take(available,premium);
+    const lines=[...available.map(n=>n+unit+' · 무료 · '+(monthly?'200G':prize(n).label)),...premium.map(n=>n+unit+' · 프리미엄 · '+extra+'G')];
+    if(await window.batchConfirm(monthly?'월간 패스':'시즌 패스','보상 '+count+'개',lines))await take(available,premium);
     all.disabled=false;
    };
-   for(let n=1;n<=30;n++){
-    const step=node('div','passStep'),reward=prize(n);
-    step.append(node('b','',n+(monthly?'일':'단계')));
-    if(monthly){
-     const b=node('button','claimPass',s.taken.includes(n)?'완료':level<n?'무료 · 잠김':'무료 받기');
-     b.disabled=level<n||s.taken.includes(n);b.onclick=()=>take([n]);
-     step.append(cell({icon:'coin',label:'200G'}),b);
-    }
-    else{
-     const taken=s.taken.includes(n),b=node('button','claimPass',taken?'완료':level<n?'무료 · 잠김':'무료 받기');
-     b.disabled=taken||level<n;
-     b.onclick=()=>{if(b.isConnected&&!b.disabled)take([n])};
-     step.append(cell(reward),b);
-    }
-    const got=s.paid?.includes(n);
-    const paid=node('button','paidClaim',got?'완료':s.premium&&level>=n?'유료 받기':'유료 · 잠김');
-    paid.disabled=got||!s.premium||level<n;paid.onclick=()=>take([],[n]);
-    step.append(cell({icon:'coin',label:'+'+extra+'G'}),paid);
-    step.dataset.status=level<n?'locked':step.querySelector('button:enabled')?'ready':'earned';
-    for(const button of step.querySelectorAll('button')){
-     if(button.textContent==='완료')button.dataset.done='true';
-     button.setAttribute('aria-label',step.firstChild.textContent+' '+(button===paid?'유료':'무료')+' '+button.previousElementSibling.textContent+' '+button.textContent.split(' ').at(-1));
-    }
-    body.append(step);
+   // 보상 칸 자체가 버튼: 위 무료, 가운데 단계 줄, 아래 프리미엄
+   function gift(n,reward,paid){
+    const got=paid?s.paid?.includes(n):s.taken.includes(n),open=level>=n&&(!paid||s.premium);
+    const b=node('button','trailGift'),pic=new Image();b.type='button';
+    pic.src='art/ui/icon-'+reward.icon+'.webp';pic.alt='';
+    b.dataset.state=got?'got':open?'ready':'locked';b.disabled=b.dataset.state!=='ready';
+    b.append(pic,node('span','',reward.label));
+    b.setAttribute('aria-label',n+unit+' '+(paid?'프리미엄 ':'무료 ')+reward.label+' '+(got?'받음':open?'받기':'잠김'));
+    b.onclick=()=>{if(!b.isConnected||b.disabled)return;kept=road.scrollLeft;paid?take([],[n]):take([n])};
+    return b;
    }
-   const legend=node('div','passLegend');
-   legend.append(node('b','',monthly?'일차':'단계'),node('b','','무료 보상'),node('b','','프리미엄 보상'));
-   dlg.replaceChildren(head,note,legend,body,all);
-   const next=body.querySelector('.claimPass:enabled,.paidClaim:enabled')||body.querySelector('[data-status=locked] button');
-   if(next)body.scrollTop=next.parentElement.offsetTop-body.firstChild.offsetTop;
+   const main=node('section','trailMain'),side=node('div','trailSide'),road=node('div','trailRoad');
+   const free=node('div','trailFree'),prem=node('div','trailPrem'),crown=new Image(),box=new Image();
+   box.src='art/ui/icon-gift.webp';crown.src='art/ui/icon-trophy-laurel.webp';box.alt=crown.alt='';
+   free.append(box,node('b','','무료'));prem.append(crown,node('b','','프리미엄'),node('small','',s.premium?'열림':'준비 중'));
+   side.append(free,prem);
+   for(let n=1;n<=30;n++){
+    const step=node('div','trailStep');
+    step.dataset.on=level>=n?'1':'0';if(n===level)step.dataset.now='1';if(!monthly&&n%5===0)step.dataset.big='1';
+    step.append(gift(n,monthly?{icon:'coin',label:'200G'}:prize(n),false),node('b','trailNode',String(n)),gift(n,{icon:'coin',label:extra+'G'},true));
+    road.append(step);
+   }
+   main.append(side,road);
+   dlg.replaceChildren(head,main,all);
+   const next=road.querySelector('[data-state=ready]')||road.querySelector('[data-state=locked]');
+   road.scrollLeft=kept??(next?next.parentElement.offsetLeft-road.offsetLeft-road.clientWidth*.3:0);
   }
   document.body.append(dlg);dlg.showModal();draw();dlg.onclose=()=>dlg.remove();
  };
