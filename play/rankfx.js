@@ -215,40 +215,31 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
     {transform:'scale(.36)',opacity:0,easing:out},{offset:.32,transform:'scale(1.04)',opacity:1},{transform:'scale(1)',opacity:.55}
    ],ms*.62,ms*.29);
   }
-  function beam(angle,time,y=0,gold=false){
-   const node=add(stage,'rf-beam');
-   if(gold){node.style.setProperty('--tint','#ffb51a');node.style.zIndex=9}
-   const line=`translateY(${y}em) rotate(${angle}deg)`;
-   animate(node,[{transform:line+' scale(.01,.05)',opacity:0,easing:out},
-    {offset:.38,transform:line+' scale(1,'+(gold?2:1)+')',opacity:1},
-    {transform:line+' scale(1,.06)',opacity:0}],ms*.32,ms*time);
+  // Drawn effects: start, hit, scatter. Six pictures per sheet, never a stretched bar.
+  function drawn(name,{x=0,y=0,w=1.6,angle=0,flip=1,turn=1,at=.3,span=.44,z=10,hue=0,alpha=1}={}){
+   const node=add(stage,'rf-drawn'),ratio=name==='run'?.572:.8435;
+   node.style.cssText=`width:${w}em;height:${w*ratio}em;background:url(art/fx/rank/${name}.webp?v=2) 0 0/600% 100% no-repeat;z-index:${z};${hue?`filter:hue-rotate(${hue}deg);`:''}`;
+   const place=`translate(${x}em,${y}em) rotate(${angle}deg) scale(${turn},${flip})`,cuts=[0,.13,.25,.46,.64,.82];
+   animate(node,[{opacity:0,transform:place,backgroundPosition:'0% 0',easing:'steps(1,end)'},
+    ...cuts.map((o,i)=>({offset:Math.max(.001,o),opacity:i===5?alpha*.7:alpha,transform:place,backgroundPosition:i*20+'% 0',easing:'steps(1,end)'})),
+    {opacity:0,transform:place,backgroundPosition:'100% 0'}],ms*span,ms*at);
   }
-  if(scene==='rails'){beam(0,.28,.16);beam(0,.37,-.17)}
-  if(scene==='run')beam(0,.33);
+  if(scene==='rails'){drawn('run',{y:.15,w:1.45,at:.24,z:0});drawn('run',{y:-.17,w:1.25,at:.31,z:0,flip:-1})}
+  if(scene==='run')drawn('run',{w:1.7,at:.26,z:0});
   if(scene==='slash'){
-   beam(-15,.24);
-   beam(-28,.395,0,true);
-   beam(-29,.44,-.065,true);
-   const blade=emblem(stage,'M-645 303Q-103 -74 645 -306Q-105 -15 -645 303Z');
-   blade.style.cssText+=';z-index:10;--tint:#ffbc31;width:150vw;height:75vw';
-   animate(blade,[{transform:'translate(-70%,38%)',opacity:0},{offset:.32,transform:'none',opacity:1},{transform:'translate(53%,-31%)',opacity:0}],ms*.27,ms*.375);
+   drawn('slash',{w:1.55,angle:17,at:.31,span:.52,z:11});
+   drawn('slash',{w:1.25,angle:-20,turn:-1,at:.45,span:.38,z:0,alpha:.85});
+   drawn('run',{y:.1,w:1.6,angle:-10,at:.16,span:.3,z:0,hue:95});
   }
-  if(scene==='nova')[-6,0,6].forEach((a,i)=>beam(90+a,.33+i*.05,0,i===1));
-  if(scene==='quad')for(let i=0;i<2;i++){
-   const ring=emblem(stage,'M250 0a250 176 0 1 1 0 -1Z');
-   animate(ring,[{transform:'scale(.38)',opacity:1,easing:out},{transform:'scale(2.6)',opacity:0}],ms*.36,ms*(.44+i*.075));
-  }
+  if(scene==='nova'){drawn('burst',{y:-.09,w:1.28,at:.3,span:.56,z:0});drawn('run',{y:.2,w:1.5,at:.42,span:.4,z:0})}
+  if(scene==='quad')drawn('burst',{y:-.04,w:1.12,at:.34,span:.5,z:0,hue:-18});
   if(scene==='royal'){
    crown(stage,ms);
-   const flower=emblem(stage,Array.from({length:24},(_,i)=>{
-    const p=(r,a)=>[r*Math.cos(a*Math.PI/12),r*Math.sin(a*Math.PI/12)].join(' ');
-    return `M0 0Q${p(182,i-1.2)} ${p(i%2?245:315,i)}Q${p(182,i+1.2)} 0 0`;
-   }).join(''));
-   flower.querySelector('svg').setAttribute('fill','#ffbb2538');
-   animate(flower,[{transform:'scale(.05)',opacity:0,easing:out},{offset:.4,transform:'scale(1.78) rotate(12deg)',opacity:1},{transform:'scale(4.35) rotate(35deg)',opacity:.25}],ms*.61,ms*.35);
+   drawn('burst',{y:-.1,w:1.55,at:.28,span:.62,z:0});
+   drawn('slash',{w:1.9,at:.38,span:.42,z:1,alpha:.8});
   }
-  if(['slash','vortex','wings','seal'].includes(scene)){
-   const orbit=['slash','vortex'].includes(scene);
+  if(['vortex','wings','seal'].includes(scene)){
+   const orbit=scene==='vortex';
    for(let i=0;i<(orbit?10:6);i++){
     const node=add(stage,'rf-suit');
     add(node,'','b').textContent=suit;
@@ -291,7 +282,8 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
  function outcome(hand){
   if(cooked.has(hand))return cooked.get(hand);
   if(player?.hand!==hand||!activeRecipe)return;
-  return {id:activeRecipe,grade:cookGrade(dish(activeRecipe),hand)};
+  // The very unit that will stand on the board, joins included.
+  const {id,grade}=cookOutcome(player,activeRecipe);return {id,grade};
  }
  function show(key,still,hand=player?.hand,bonus=RANK[key]?.[1],unit){
   if(!Object.hasOwn(ranks,key)||hand?.length!==5||!player||document.hidden||ended||
@@ -353,13 +345,6 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
   const name=RANK[key]?.[0].split(' · ')[0]||logos[key];
   if(!lite){
    spectacle(stage,spec,['♣','♥','♦','♠'][INGREDIENT_SUIT[hand[0]]]);
-   if(shake>=5){
-    const cut=add(stage,'rf-cut');
-    add(cut,'','b').textContent=feast?'일식의 만찬':logos[key];
-    animate(cut,[{transform:'translateX(-85%) rotate(-6deg)',opacity:0,easing:out},
-     {offset:.31,transform:'rotate(-6deg)',opacity:1},{offset:.7,transform:'translateX(3%) rotate(-6deg)',opacity:1},
-     {transform:'translateX(80%) rotate(-6deg)',opacity:0}],ms*.22);
-   }
   }
   cards(stage,{scene,ms,hold:impactPrefs.hold&&!lite?spec.hold:0},hand,lite);
   const title=add(stage,'rf-title');
@@ -395,6 +380,8 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
   update();
   return true;
  }
+ // Ready before the first hand, so no effect starts on a blank frame.
+ setTimeout(()=>{for(const n of ['slash','run','burst']){const im=new Image();im.src='art/fx/rank/'+n+'.webp?v=2';im.decode?.().catch(()=>{})}},4000);
  window.stdRankFx=Object.assign(show,{sound,recordCook,outcome,keys:Object.keys(ranks),
   logo:hand=>logos[Object.keys(logos).find(key=>RANK[key][0].split(' · ')[0]===hand)],
   cancel:()=>cancel?.()});

@@ -290,7 +290,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   // Disabling a focused button after switching panels forces synchronous
   // style and layout for the entire battlefield. Release focus first.
   if(document.activeElement?.id==='turnStart')document.activeElement.blur();
-  if(!playing){window.start();syncBattleSleep()}combineReady(s,playing&&document.getElementById('homeScreen').hidden);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();
+  if(!playing){window.start();syncBattleSleep()}combineReady(s,playing&&document.getElementById('homeScreen').hidden,true,true);owner=s;waveStartKills=s.kills;phase='fight';syncCounters(s);globalThis.combatAudio?.accent?.('wave');ui();
   // Mount the combat passes alongside the HUD. Do not invalidate the
   // whole arena at the instant of the first skill and first defeat.
   if(playing&&globalThis.stdPower?.low&&laneWidth>0&&laneHeight>0){
