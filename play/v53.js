@@ -3,6 +3,8 @@
  const catalog=window.yori53,sys=window.nyamSys
  const evo32=new Set([91,92,93,94,95,96,97,98,99,100,44,50,53,56,58,61,65,67,68,70,73,25,27,30,31,35,38]);
  const tag=id=>sys.artOk(id)?id.slice(1):''
+ const turned=new Set(['0503','0571','0582','0913','0923','1003','0491','0492','0493','0302','0442'])
+ const sv53=(k,s)=>turned.has(String(k)+s)?'?v=face60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
  const available=id=>!!(catalog[tag(id)]?.static||window.YORIMON_ART?.[tag(id)])
  function pending(id){
   // Compact portraits are exported for every recovered unit. Missing sheet
@@ -16,14 +18,16 @@
   if(original)return '<span class="piece dishArt cookedActor evoActor" data-unit53="'+id+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url('+original.pt+') center '+(s-1)*50+'%/100% 300% no-repeat"></span>'
   if(!k)return ''
   const size=large&&meta?.static?.[s-1]||160
-  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+k+'-'+s+'-'+size+'.webp'+(Number(k)>=91&&s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':'')+') center/contain no-repeat"></span>'
+  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+k+'-'+s+'-'+size+'.webp'+sv53(k,s)+') center/contain no-repeat"></span>'
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const cache=new Map()
+ const clean=new Set(['0502','0503','0323','0492','0433','0392'])
+ const mv53=(k,s)=>clean.has(String(k)+s)?'?v=clean60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
  function warm(sprite){
   const k=sprite.dataset.y53,s=sprite.dataset.stage,info=catalog[k]?.motion[s]
   if(!info)return
-  const src=k==='100'&&s==='3'&&sprite.closest('.scOcean')&&!globalThis.stdPower?.low?'art/v53/100-roar.webp':'art/v53/'+k+'-m'+s+'.webp'+(Number(k)>=91&&s==='3'?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':'')
+  const src=k==='100'&&s==='3'&&sprite.closest('.scOcean')&&!globalThis.stdPower?.low?'art/v53/100-roar.webp':'art/v53/'+k+'-m'+s+'.webp'+mv53(k,s)
   if(!cache.has(src)){
    // Keep the portrait while loading. Retry a transient CDN miss twice per
    // sheet, sharing the same image and retry URL with every active actor.
@@ -70,7 +74,7 @@
    for(const el of document.querySelectorAll('#grid .food [data-unit53]')){
     if(!['1','2'].includes(el.dataset.stage)||(!el.dataset.yori&&!el.dataset.y53))continue
     const id=el.dataset.unit53.slice(1),s=el.dataset.stage
-    const url=el.dataset.yori?window.YORIMON_ART?.[id]?.stages[s-1]?.src:'art/v53/'+id+'-m'+s+'.webp'+(+id>=91&&+s===3?'?v=21':+s<3&&evo32.has(+id)?'?v=polish39':'')
+    const url=el.dataset.yori?window.YORIMON_ART?.[id]?.stages[s-1]?.src:'art/v53/'+id+'-m'+s+'.webp'+mv53(id,s)
     if(url){
      stripSource(el)
      wanted.add(url)
@@ -117,8 +121,9 @@
   if(!key)return
   const m=warm(sprite)
   if(!m)return
-  const idle=source('art/v53/'+key+'-'+stage+'-160.webp'+(+key>=91&&+stage===3?'?v=21':+stage<3&&evo32.has(+key)?'?v=polish39':''))
+  const idle=source('art/v53/'+key+'-'+stage+'-160.webp'+sv53(key,stage))
   if(!idle||!m.img.complete||!m.img.naturalWidth)return
+  if(solo53.has(key+stage))return {sheet:idle,idle,count:m.info[0],hit:m.info[1],solo:true}
   return {sheet:m.img,idle,count:m.info[0],hit:m.info[1]}
  }
  // Reproduce the original weight shift on the same clock, with planted feet.
@@ -150,17 +155,18 @@
    if(!t.dirty&&(t.pose||now-t.last<49))continue
    t.dirty=false;t.last=now
    const {canvas,pose,frame,st}=t,ctx=battleScene.pen(t,true)
-   const img=pose?t.sheet:t.idle,cols=pose||st?t.count:1
+   const img=pose?t.sheet:t.idle,cols=t.solo?1:pose||st?t.count:1
    const raster=bitmaps.get(img.getAttribute('src'))||img
    const w=(raster.naturalWidth||raster.width)/cols,h=raster.naturalHeight||raster.height
    const [x,y,angle,sx,sy,skew]=pose||breathe(t,now)
-   const index=pose?frame:st?st.idle[Math.floor((now+t.phase)/450)%st.idle.length]:0
+   const index=t.solo?0:pose?frame:st?st.idle[Math.floor((now+t.phase)/450)%st.idle.length]:0
    ctx.setTransform(1,0,0,1,0,0)
    if(!t.direct)ctx.clearRect(0,0,canvas.width,canvas.height)
    ctx.translate(80+x,115+y)
    if(angle)ctx.rotate(angle*Math.PI/180)
    if(skew)ctx.transform(1,0,Math.tan(skew*Math.PI/180),1,0,0)
    ctx.scale(sx,sy)
+   if(pose&&!st&&!t.solo){const fit=fitShift53(t.sprite.dataset.y53,t.sprite.dataset.stage,50,85);if(fit){ctx.translate(fit[1],fit[2]);ctx.scale(fit[0],fit[0])}}
    ctx.drawImage(raster,w*index,0,w,h,-50,-85,100,100)
    t.revision=(t.revision||0)+1
   }
@@ -199,23 +205,24 @@
  // The bank seeks each attack by the simulation clock. In low power mode
  // sample the original pose curve directly; no paused browser timeline, no
  // repeated atlas/style key construction. Summons still play independently.
+ const originOf=e=>{const o=getComputedStyle(e).transformOrigin.split(' ').map(parseFloat),w=e.offsetWidth,h=e.offsetHeight;return w&&h?[100*o[0]/w,100*o[1]/h]:[50,50]}
  function sampledStrike(sprite,windup,aim){
   if(!sprite.dataset.y53||reduce.matches)return
   const m=warm(sprite)
   if(!m?.img.naturalWidth)return
   const [count,hit]=m.info
   const duration=windup*count/hit
-  const sample=strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,m.src,count,hit,aim,true)
+  const sample=strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,m.src,count,hit,aim,true,originOf(sprite))
   if(typeof sample!=='function')return
-  const css=sprite.style
+  const css=sprite.style,own=solo53.has(sprite.dataset.y53+sprite.dataset.stage)
   let before=null,prev=-1,pose
   return {duration,seek(time){
    if(!before){
     before=[css.backgroundImage,css.backgroundSize,css.backgroundPosition,css.transform]
-    css.backgroundImage='url("'+m.src+'")';css.backgroundSize=count*100+'% 100%'
+    if(!own){css.backgroundImage='url("'+m.src+'")';css.backgroundSize=count*100+'% 100%'}
    }
    const [i,t]=sample(Math.min(1,Math.max(0,time/duration)))
-   if(i!==prev){css.backgroundPosition=100*i/(count-1)+'% 0%';prev=i}
+   if(i!==prev&&!own){css.backgroundPosition=100*i/(count-1)+'% 0%';prev=i}
    if(t!==pose){css.transform=t;pose=t}
   },cancel(){
    if(!before)return
@@ -241,7 +248,7 @@
   if(!m?.img.naturalWidth)return
   const [count,hit]=m.info
   const duration=windup*count/hit
-  const frames=strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,m.src,count,hit,aim)
+  const frames=strikeFrames53(sprite.dataset.y53,sprite.dataset.stage,m.src,count,hit,aim,false,originOf(sprite))
   // Every pose uses the same sheet and size. Only register these two
   // properties at the ends, retaining all stepped poses and transform keys.
   for(let i=1;i<frames.length-1;i++){
