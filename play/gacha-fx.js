@@ -260,14 +260,26 @@
  const nm=receipt=>{try{return cardUnitName(receipt.id,receipt.form)}catch{return receipt.id}};
  // The draw and foil ledgers have already settled. Only sort a display copy.
  // Receipts are immutable here. Neither skip nor replay performs a transaction.
- function packSummary(cards,auto=false){
+ function packSummary(cards,auto=false,receipts=[]){
   const host=document.createElement('dialog'),grid=document.createElement('div');
   host.className='sysReveal done receipt41';host.dataset.n=cards.length;host.setAttribute('aria-label','획득 카드 결과');
   grid.className='sysRevealGrid';
   const pager=showcase23.gallery(host,grid,cards,12);
   const bar=document.createElement('div'),ok=document.createElement('button');
   bar.className='sysRevealBar';ok.className='sysBtn primary';ok.type='button';ok.textContent='확인';
-  bar.append(ok);host.append(grid,pager,bar);document.body.append(host);
+  bar.append(ok);
+  // 한 번 더 뽑기: 방금 산 팩을 같은 장수로
+  const paid=receipts.filter(x=>x.cost).length,more=paid&&!receipts[0].attendance?window.packRepeat?.(receipts[0].key,paid):null;
+  if(more){
+   const again=document.createElement('button');again.className='sysBtn again62';again.type='button';again.disabled=!more.can;
+   again.innerHTML='<span class="two62"><b>한 번 더 뽑기</b><small>'+(more.can?'뽑기권 '+more.cost+'장':'뽑기권 부족')+'</small></span>';
+   again.onclick=()=>{if(again.disabled)return;again.disabled=true;host.close();more.draw()};
+   bar.classList.add('pair62');bar.prepend(again);
+   const set=(e,css)=>{for(const [k,v] of Object.entries(css))e.style.setProperty(k,v,'important')};
+   set(bar,{'grid-column':'1/-1','justify-self':'center',display:'flex',width:'auto','justify-content':'center',gap:'14px'});
+   for(const b of [again,ok])set(b,{width:'min(210px,43vw)','max-width':'none','min-width':'0',height:'52px',margin:'0',display:'flex','flex-direction':'row',gap:'6px','align-items':'center','justify-content':'center','white-space':'nowrap'});
+  }
+  host.append(grid,pager,bar);document.body.append(host);
   host.addEventListener('close',()=>host.remove(),{once:true});
   host.showModal();ok.focus();ok.onclick=()=>host.close();
   if(auto)showcase23.highlight(cards,true);
@@ -295,7 +307,7 @@
   function close(skip=false){
    if(!stage.open)return;
    clearTimeout(timer);stage.close();stage.remove();
-   if(featured?.length){packSummary(featured,!skip);return}
+   if(featured?.length){packSummary(featured,!skip,receipts);return}
    if(!skip)window.rewardShow?.({parts:[nm(best.receipt)],count:receipts.length,target:'도감 +',summary:receipts.length+'장 · '+nm(best.receipt),tier:Math.min(3,1+rank(best)),card:faceFor(recipeById(best.receipt.id),best.f,false,false,best.receipt.form)});
   }
   function flip(){
@@ -336,8 +348,8 @@
  }
  window.stdGachaFx=(receipts,grades)=>{
   if(!receipts?.length)return;
-  if(window.showcase23?.quick()){packSummary(showcase23.pack(receipts,grades));return}
-  if(reduced()&&window.showcase23){packSummary(showcase23.pack(receipts,grades));return}
+  if(window.showcase23?.quick()){packSummary(showcase23.pack(receipts,grades),false,receipts);return}
+  if(reduced()&&window.showcase23){packSummary(showcase23.pack(receipts,grades),false,receipts);return}
   if(window.cardPresentation&&(receipts[0].attendance||document.querySelector('#collectionLab[open]'))){
    openPack(receipts,grades);return;
   }

@@ -332,3 +332,13 @@ html body #store .packSlot .booster.series53>i,html body .booster.series53>i{top
  }
  body[data-turn=fight] #drawPanel>.killBurst[data-tier="3"]{background:linear-gradient(#c44119,#78101d);color:#fff2ac}
 }
+
+/* 결과 화면의 한 번 더 뽑기 */
+.sysReveal .sysAgain .sysBtn.again62{order:-1}.sysReveal .sysAgainTk{order:-2}
+.sysReveal .sysRevealBar.pair62{grid-column:1/-1!important;justify-self:center!important;display:flex!important;justify-content:center;align-items:center;gap:14px;width:auto!important}
+.sysReveal .sysRevealBar.pair62 .sysBtn{width:min(210px,43vw)!important;height:54px!important;min-height:0!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;white-space:nowrap}
+.sysReveal .sysRevealBar .sysBtn.again62{flex-direction:column;gap:1px;line-height:1.1!important}
+.sysReveal .sysRevealBar .sysBtn.again62::before{display:none!important}
+.sysReveal .sysRevealBar .sysBtn.again62 :is(img,svg,i){display:none!important}
+.sysRevealBar .again62 b{font:inherit}.sysRevealBar .again62 small{font-size:.78em;opacity:.95}
+.two62{display:flex!important;flex-direction:column;align-items:center;white-space:nowrap;line-height:1.12}.two62 :is(b,small){white-space:nowrap!important}

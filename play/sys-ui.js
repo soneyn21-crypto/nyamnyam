@@ -419,13 +419,15 @@
   // 12-16 대표: 결과 화면에서 바로 다시 뽑기(1·30·100장)
   const again=h('div','sysAgain');again.hidden=true;
   const tk=h('small','sysAgainTk','');again.append(tk);
-  for(const n of Object.keys(S.bundles).map(Number)){const b=h('button','sysBtn'+(n===100?' primary':''),n+'장'+(S.bundles[n]?' +'+S.bundles[n]+'장':'')+' 재뽑기');b.type='button';b.dataset.again=n;
+  const same=n=>n+S.bundles[n]===res.length;
+  for(const n of Object.keys(S.bundles).map(Number)){const b=h('button','sysBtn'+(same(n)?' again62':''),same(n)?'한 번 더 뽑기 · '+n+'장':n+'장'+(S.bundles[n]?' +'+S.bundles[n]:''));b.type='button';b.dataset.again=n;
    b.onclick=()=>{const r2=S.pull(n);if(!r2){if(!S.issue)toast('뽑기권이 부족해요');return}ov.close();ov.remove();reveal(r2,done)};guard(b);again.append(b)}
-  const paintAgain=()=>{tk.textContent=res.length+'장 획득 · 남은 뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
+  const paintAgain=()=>{tk.textContent='남은 뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
   pager.hidden=true;bar.append(skip,ok);ov.append(grid,pager,again,bar);document.body.append(ov);ov.showModal();
   sfx('card-flip');
   let timer;
   let doneAt=0;
+  ok.onclick=()=>{if(ov.classList.contains('done')&&performance.now()-doneAt>150){ov.close();ov.remove();done?.()}};
   const finish=()=>{if(doneAt)return;doneAt=performance.now();clearTimeout(timer);pager.hidden=res.length<=Number(grid.dataset.page);skip.hidden=true;ok.hidden=false;again.hidden=false;paintAgain();ov.classList.add('done')};
   if(res[0]?.star===8||showcase23.quick()){finish();return ov}
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){finish();return ov}
@@ -434,7 +436,6 @@
   skip.onpointercancel=()=>{held=false;finish()};
   skip.onpointerup=()=>{if(held){held=false;setTimeout(finish,0)}};
   skip.onclick=finish;
-  ok.onclick=()=>{if(ov.classList.contains('done')&&performance.now()-doneAt>150){ov.close();ov.remove();done?.()}};
   ov.addEventListener('cancel',()=>{if(!ov.classList.contains('done'))finish()});
   timer=setTimeout(()=>{if(!ov.open)return;finish();showcase23.highlight(cards)},450);
   return ov;
