@@ -22,7 +22,7 @@ globalThis.regalia=(()=>{
   return cache[name]
  }
  const sheet=n=>'0'+n+'-m3',plate=n=>'0'+n+'-3-'+(n<91?imperial.sizes[n-71]:n===99?462:512)
- function warm(n){
+ function warm(n){globalThis.finale?.warm(n);
   const files=['sigil']
   if(n===92)files.push('wing')
   if(n===92)files.push('nova')

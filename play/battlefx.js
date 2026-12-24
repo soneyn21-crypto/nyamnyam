@@ -1758,6 +1758,7 @@
    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
    regalia.trail(ctx,n,r,t,key,c.area.skill);ctx.restore();return;
   }
+  if(c.area.kind==='finale')return finale.draw(ctx,c.area,t,W,H,c.dense&&globalThis.stdPower?.low);
   if(c.area.kind==='focus')return drawFocus(c.area,t);
   if(c.area.kind==='charged')return charged(c.area,t);
   if(c.area.sovereign){
@@ -1911,7 +1912,7 @@
   if(signature){
    // Keep the mid-tier cue local even when its roster card has signature art.
    // Expand the painting only. The simulation already resolved all victims.
-   const amplitude=rank>=3?1.30:rank===2?1.19:.74;
+   const amplitude=rank>=3?1.72:rank===2?1.55:.74;
    area={...area,w:area.w*amplitude,h:area.h*amplitude};
    const stamp=performance.now();
    lastSignature.set(u,stamp);
@@ -1921,6 +1922,8 @@
     const [cx,cy]=art53.paintPoint(primary,area.cx,area.cy);
     area={...area,cx,cy};
    }
+   // Kept wholly on the field: half of a great blow used to be lost past the edge.
+   if(rank>=2&&!area.contactOnly)area={...area,cx:Math.max(15,Math.min(85,area.cx)),cy:Math.max(27,Math.min(73,area.cy))};
   }
   if(signature&&!hasRoom(rank>=2)&&(rank<2||area.contactOnly||!handoffTail(u,performance.now()))){
    // A third overlapping ultimate still gets its own silhouette and contact,
@@ -1941,9 +1944,16 @@
   }
   if(signature){
    if(!area.contactOnly)lastFullCast.set(u,performance.now());
+   // Its own drawn blow, on the charged skill only. While one is still standing the next takes the smaller form below.
+   if(!area.contactOnly&&rank>=2&&globalThis.finale?.has(no)&&finale.ready(no)&&![...casts].some(c=>c.area.finale&&c.elapsed<c.ms*.6)){
+    globalThis.crownRig?.pulse(i,area);globalThis.regalia?.accent(no);
+    const great=rank>=3;
+    enqueue({...area,kind:'finale',finale:no,great,size:Math.min(W*.62,H*(great?1.02:.74))},[],(great?1500:1150)/Math.sqrt(Math.max(1,speed)));
+    return
+   }
    globalThis.crownRig?.pulse(i,area)
    if(!area.contactOnly||rank>=2)globalThis.regalia?.accent(no)
-   enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(rank>=3?810:rank===2?710:545,760/Math.sqrt(speed)))
+   enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(rank>=3?1080:rank===2?940:545,760/Math.sqrt(speed)))
    return
   }
   if(world&&enhancedFeedback())cutin(u);
