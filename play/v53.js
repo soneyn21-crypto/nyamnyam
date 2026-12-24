@@ -206,7 +206,16 @@
  // The bank seeks each attack by the simulation clock. In low power mode
  // sample the original pose curve directly; no paused browser timeline, no
  // repeated atlas/style key construction. Summons still play independently.
- const originOf=e=>{const o=getComputedStyle(e).transformOrigin.split(' ').map(parseFloat),w=e.offsetWidth,h=e.offsetHeight;return w&&h?[100*o[0]/w,100*o[1]/h]:[50,50]}
+ // 회전 중심은 같은 요리몬·단계·자리에서는 늘 같다. 매번 화면에 물으면 전투 중 화면 전체를 다시 계산하므로 한 번만 잰다.
+ const origins=new Map(),clearOrigins=()=>origins.clear()
+ addEventListener('resize',clearOrigins)
+ const originOf=e=>{
+  const key=e.dataset.y53+'|'+e.dataset.stage+'|'+(e.className+'|'+(e.parentElement?.className||'')).replace(/ ?\b(?:swinging|pauseBreath|striking)\b/g,'')
+  let v=origins.get(key);if(v)return v
+  const o=getComputedStyle(e).transformOrigin.split(' ').map(parseFloat),w=e.offsetWidth,h=e.offsetHeight
+  if(!w||!h)return [50,50]
+  v=[100*o[0]/w,100*o[1]/h];if(origins.size>400)origins.clear();origins.set(key,v);return v
+ }
  function sampledStrike(sprite,windup,aim){
   if(!sprite.dataset.y53||reduce.matches)return
   const m=warm(sprite)

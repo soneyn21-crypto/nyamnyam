@@ -81,7 +81,7 @@
  panelPoll(fitRail,400);addEventListener('resize',()=>{railKey='?';fitRail()});
  // 모험 수첩 탭 줄: 고른 탭이 화면 밖이면 보이게 굴려 줌
  let lastTab=null;
- panelPoll(()=>{if(p16Busy())return;const n=document.querySelector('.sysTabs');if(!n||!n.offsetParent)return;const on=n.querySelector('.sysTab.on');if(!on||on===lastTab)return;lastTab=on;
+ panelPoll(()=>{if(p16Busy())return;const n=document.querySelector('.sysTabs');if(!n||n.closest('dialog')?.open===false||!n.offsetParent)return;const on=n.querySelector('.sysTab.on');if(!on||on===lastTab)return;lastTab=on;
   const l=on.offsetLeft-n.offsetLeft,r=l+on.offsetWidth;if(l<n.scrollLeft+8||r>n.scrollLeft+n.clientWidth-8)n.scrollTo({left:Math.max(0,l-(n.clientWidth-on.offsetWidth)/2),behavior:'smooth'})},300);
  // 12-16 결정: 카드 시스템 입구 하나로 — 아래 '요리몬'은 새 카드 도감(모험 수첩 도감)으로,
  // 예전 요리몬 보관함(강화·기록)은 도감 위 버튼으로 이어 줌(기존 카드·토큰 그대로 보존)
