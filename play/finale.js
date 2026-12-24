@@ -2,6 +2,19 @@
 // A sheet (art/fx/finale/<number>.webp) is six 384 px pictures: gather, rise, show itself, burst, scatter, fade.
 window.finale=(()=>{
  const rows={
+  76:['해일룡 강습','#7fd4ff'],
+  78:['천겹 성벽','#ffd470'],
+  80:['먹물 심연','#d59bff'],
+  81:['용암 집게','#ff8a5c'],
+  82:['홍익 난무','#ff7d72'],
+  83:['산맥 돌파','#ff9a62'],
+  84:['삼지창 격류','#7ff0ea'],
+  85:['그믐 표창','#cfa6ff'],
+  86:['황야의 대포','#ffc05c'],
+  87:['화산 분화','#ff9150'],
+  88:['쌍철 낙뢰','#cbb0ff'],
+  89:['비취 송곳니','#9cf58a'],
+  90:['가시 숲','#c4f07a'],
   77:['백파 십자섬','#9fe4ff'],
   79:['거신의 철권','#ffb066'],
   91:['황금뿔 대지진','#ffc14a'],
