@@ -59,7 +59,6 @@
  .rfx .rf-star{width:.055em;height:.055em;background:radial-gradient(white 12%,#fff7ab 30%,var(--tint));clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);z-index:10}
  .rfx .rf-suit{width:.12em;height:.12em;display:grid;place-items:center;color:#fff5ca;filter:drop-shadow(0 0 .01em var(--tint))}
  .rfx .rf-suit b{font:bold .106em/1 serif}
- .rfx .rf-trail{width:.17em;height:.23em;border:.005em solid #fff7cf;background:var(--tint);border-radius:.018em}
  `;
 style.textContent+=`/* A single stage for the scored ingredients and the actual summon. */
 .rfx[data-rank]{
@@ -183,10 +182,7 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
     {transform:pose(x*1.15,y-.14,a,.8*s),opacity:0}
    ];
    animate(card,frames,ms);
-   if(!lite&&active)animate(add(stage,'rf-trail'),[
-    {transform:from,opacity:0,easing:out},{transform:dest,opacity:.54,offset:.72},{transform:impact,opacity:0}
-   ],ms*.24,ms*(start+.03));
-  });
+   });
  }
  // Vector crests share the same gilt edge but have distinct silhouettes.
  const crests={
@@ -216,9 +212,10 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
    ],ms*.62,ms*.29);
   }
   // Drawn effects: start, hit, scatter. Six pictures per sheet, never a stretched bar.
-  function drawn(name,{x=0,y=0,w=1.6,angle=0,flip=1,turn=1,at=.3,span=.44,z=10,hue=0,alpha=1}={}){
-   const node=add(stage,'rf-drawn'),ratio=name==='run'?.572:.8435;
-   node.style.cssText=`width:${w}em;height:${w*ratio}em;background:url(art/fx/rank/${name}.webp?v=2) 0 0/600% 100% no-repeat;z-index:${z};${hue?`filter:hue-rotate(${hue}deg);`:''}`;
+  function drawn(name,{x=0,y=0,w=1.6,angle=0,flip=1,turn=1,at=.3,span=.44,z=10,hue=0,alpha=1,wide=false}={}){
+   // wide: laid over the whole screen instead of the card half, so nothing is cut at the middle.
+   const node=add(wide?stage.parentNode:stage,'rf-drawn'),ratio=name==='run'?.572:.8435;
+   node.style.cssText=`width:${w}em;height:${w*ratio}em;background:url(art/fx/rank/${name}.webp?v=2) 0 0/600% 100% no-repeat;z-index:${z};${wide?'position:absolute;left:50%;top:46%;translate:-50% -50%;':''}${hue?`filter:hue-rotate(${hue}deg);`:''}`;
    const place=`translate(${x}em,${y}em) rotate(${angle}deg) scale(${turn},${flip})`,cuts=[0,.13,.25,.46,.64,.82];
    animate(node,[{opacity:0,transform:place,backgroundPosition:'0% 0',easing:'steps(1,end)'},
     ...cuts.map((o,i)=>({offset:Math.max(.001,o),opacity:i===5?alpha*.7:alpha,transform:place,backgroundPosition:i*20+'% 0',easing:'steps(1,end)'})),
@@ -227,9 +224,11 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
   if(scene==='rails'){drawn('run',{y:.15,w:1.45,at:.24,z:0});drawn('run',{y:-.17,w:1.25,at:.31,z:0,flip:-1})}
   if(scene==='run')drawn('run',{w:1.7,at:.26,z:0});
   if(scene==='slash'){
-   drawn('slash',{w:1.55,angle:17,at:.31,span:.52,z:11});
-   drawn('slash',{w:1.25,angle:-20,turn:-1,at:.45,span:.38,z:0,alpha:.85});
-   drawn('run',{y:.1,w:1.6,angle:-10,at:.16,span:.3,z:0,hue:95});
+   // The cards ride in on the stream, one cut splits the whole screen, a second answers it, embers settle.
+   drawn('run',{y:.1,w:1.75,angle:-10,at:.08,span:.34,z:0,hue:95});
+   drawn('slash',{w:3,angle:14,at:.27,span:.42,z:6,wide:true});
+   drawn('slash',{w:2.5,angle:-12,turn:-1,at:.38,span:.4,z:5,wide:true,hue:-35,alpha:.9});
+   drawn('burst',{x:stage.classList.contains('rf-paired')?.47:0,y:-.03,w:1.25,at:.42,span:.46,z:0,wide:true,hue:235});
   }
   if(scene==='nova'){drawn('burst',{y:-.09,w:1.28,at:.3,span:.56,z:0});drawn('run',{y:.2,w:1.5,at:.42,span:.4,z:0})}
   if(scene==='quad')drawn('burst',{y:-.04,w:1.12,at:.34,span:.5,z:0,hue:-18});
@@ -257,9 +256,9 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
    animate(crest,[{transform:'scale(.25)',opacity:0,easing:out},{offset:.28,transform:'scale(2.1)',opacity:1},{transform:'scale(4.6)',opacity:0}],ms*.29,ms*.39);
   }
   if(top&&impactPrefs.flash){
-   const flare=add(stage,'rf-flare');
-   flare.style.cssText='width:110vw;height:110vh;background:#fff3b9;z-index:11';
-   animate(flare,[{opacity:0},{offset:.19,opacity:.67},{opacity:0}],175,ms*.45);
+   const flare=add(stage.parentNode,'rf-flare');
+   flare.style.cssText='position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#fffbe6 8%,#fff3b9b0 34%,#fff3b900 78%);z-index:7';
+   animate(flare,[{opacity:0},{offset:.19,opacity:.8},{opacity:0}],260,ms*(scene==='slash'?.355:.45));
   }
   for(let i=0;i<8+shake*3;i++){
    const a=i*2.4,r=(top?1.35:.69)*(.47+i%7*.103);
@@ -340,7 +339,7 @@ style.textContent+=`/* A single stage for the scored ingredients and the actual 
    if(!lite)animate(halo,[{transform:'rotate(-33deg) scale(.63)'},{transform:'rotate(12deg) scale(1)'}],ms*.69,ms*.14);
    add(figure,'','strong').textContent='★'+unit.grade+' '+nyamSys.byId[roster].name;
    if(!lite)animate(figure,[{opacity:0,transform:'translateX(12%) scale(.8)'},
-    {opacity:1,transform:'scale(1.05)',offset:.65},{opacity:1,transform:'none'}],ms*.28,ms*.28);
+    {opacity:1,transform:'scale(1.05)',offset:.65},{opacity:1,transform:'none'}],ms*(scene==='slash'?.2:.28),ms*(scene==='slash'?.4:.28));
   }
   const name=RANK[key]?.[0].split(' · ')[0]||logos[key];
   if(!lite){

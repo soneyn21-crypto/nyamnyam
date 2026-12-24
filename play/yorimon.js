@@ -36,8 +36,10 @@ body[data-power-low] #grid .yoriActor,.battleSleeping #grid .yoriActor{animation
  const origArt=globalThis.foodEvolutionArt;
  function yoriArt(id,grade,appearance){
   const html=origArt(id,grade,appearance);
-  const y=bySpecies[id];
-  if(!y||typeof html!=='string')return html;
+  if(typeof html!=='string')return html;
+  // 판마다 레시피의 모습이 바뀐다. 레시피가 아니라 실제로 그려진 요리몬의 시트를 써야 한다.
+  const drawn=/data-unit53="r(\d+)"/.exec(html)?.[1],y=drawn?ART[drawn]:bySpecies[id];
+  if(!y)return html;
   const st=y.stages[stageOf(grade)]||y.stages[0];
   warm(st.src);
   const row=stageOf(grade)*50;
@@ -51,7 +53,7 @@ body[data-power-low] #grid .yoriActor,.battleSleeping #grid .yoriActor{animation
 
  // 공격: 프레임 재생(준비 → 최대공격 → 반동/복귀). 이미 판정이 끝난 뒤 호출되므로 준비 구간은 짧게.
  function playAttack(sprite,id){
-  const y=bySpecies[id];if(!y||!sprite?.animate||!sprite.classList.contains('yoriActor'))return null;
+  const y=ART[sprite?.dataset?.unit53?.slice(1)]||bySpecies[id];if(!y||!sprite?.animate||!sprite.classList.contains('yoriActor'))return null;
   if(document.documentElement.classList.contains('battleSleeping'))return null;
   const n=+sprite.dataset.yn||y.stages[0].n;
   const st=y.stages.find(s=>s.n===n&&sprite.style.getPropertyValue('--ys').includes(s.src))||y.stages[0];
@@ -72,7 +74,7 @@ body[data-power-low] #grid .yoriActor,.battleSleeping #grid .yoriActor{animation
  if(typeof origStrike==='function'){
   globalThis.strikeEvolutionActor=function(cell,dx,dy,id,grade){
    const r=origStrike.apply(this,arguments);
-   if(bySpecies[id])playAttack(cell?.querySelector?.('.food .yoriActor'),id);
+   const actor=cell?.querySelector?.('.food .yoriActor');if(actor)playAttack(actor,id);
    return r;
   };
  }
