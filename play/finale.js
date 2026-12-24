@@ -2,14 +2,23 @@
 // A sheet (art/fx/finale/<number>.webp) is six 384 px pictures: gather, rise, show itself, burst, scatter, fade.
 window.finale=(()=>{
  const rows={
+  77:['백파 십자섬','#9fe4ff'],
+  79:['거신의 철권','#ffb066'],
+  91:['황금뿔 대지진','#ffc14a'],
   92:['불사조의 심판','#ff7a3d'],
   93:['심연의 촉수','#6fd6ff'],
-  99:['태양신의 포효','#ffd24a']
+  94:['홍련 장미 폭풍','#ff6f86'],
+  95:['성창 강림','#ffe9a0'],
+  96:['구절룡 승천','#ffd75a'],
+  97:['불수레 돌격','#ffae42'],
+  98:['귀왕의 화염','#ff6a48'],
+  99:['태양신의 포효','#ffd24a'],
+  100:['해룡 뇌격','#7fe8ff']
  };
  const sheets=new Map(),cuts=[0,.1,.23,.43,.63,.82,1];
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+n+'.webp?v=1';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+n+'.webp?v=2';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
  function draw(c,a,t,W,H,low){
