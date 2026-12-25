@@ -532,7 +532,9 @@ dialog.rewardShow[open]>button{font-size:clamp(13px,3.9dvh,18px)!important;min-h
 #collectionLab .collectionActions [data-bundle]{flex-direction:row!important;gap:5px!important;height:100%!important}
 #collectionLab .collectionActions [data-bundle] b,#collectionLab .collectionActions [data-bundle] .tokenCost{font-size:min(10cqw,3dvh,18px)!important;line-height:1.2!important}
 #collectionLab .bannerDraws [data-bundle] b{font-size:min(24cqw,3.45dvh,19px)!important;line-height:1.12!important}
-#collectionLab .bannerDraws [data-bundle] b span{display:block;color:#7e1511}
+#collectionLab .bannerDraws [data-bundle] b span{display:inline;color:#ffe27a;font-size:.82em}
+#collectionLab .bannerDraws [data-bundle] b{white-space:nowrap}
+@media (max-height:480px){#collectionLab .bannerDraws [data-bundle].ten b{letter-spacing:-.06em;font-size:min(20cqw,3.1dvh,17px)!important}#collectionLab .bannerDraws [data-bundle="100"] b{font-size:min(17cqw,2.6dvh,15px)!important}}
 #collectionLab .bannerDraws [data-bundle] .tokenCost{font-size:min(17cqw,2.75dvh,16px)!important;max-width:100%!important}
 .sysReveal[open]{grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-columns:minmax(0,1fr) auto!important}
 .sysReveal .cardPages21{color:#fff1c7!important;grid-column:1/-1!important}
@@ -3032,19 +3034,20 @@ function cardAvailable(r){
 }
 function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availableCard=()=>true){
  const list=recipes.filter(r=>r&&typeof r.id==="string"&&(r.series||hasUnitArt(r))&&Array.isArray(r.need)),pool=new Map(list.map(r=>[r.id,r]));
- const state={tokens:120,cards:{},levels:{},pity:0,mileage:0,history:[],owned:{},receipts:[],equipped:{},usedFree:false,trialGrowth:false,passClaims:{},rev:0,deck:[],deckStyle:'balanced'};
+ // One ticket draws one card (대표 2026-12-25). Every amount that hands tickets out was divided by ten together with the price.
+ const state={tokens:12,cards:{},levels:{},pity:0,mileage:0,history:[],owned:{},receipts:[],equipped:{},usedFree:false,trialGrowth:false,passClaims:{ticket1:1},rev:0,deck:[],deckStyle:'balanced'};
  const week=()=>Math.floor(clock()/604800000);let quoteSeq=0;const pending=new Map(),matches=new WeakSet();
  // Keep curry powder in launch week 2971. Reuse the existing quote expiry boundary.
  const rotation=[7,13,8,9,12];
  const weeklyIngredient=w=>rotation[w%rotation.length];
  const slots={
-  me:{name:"당근 기사단",cost:5,high:false,likes:[],scene:"기사단이 출정합니다!"},
-  mom:{name:"홍염의 용왕",cost:12,high:true,likes:[3,4,5],scene:"홍염의 용왕이 깨어납니다!"},
-  dad:{name:"철판의 투사",cost:12,high:true,likes:[0,1,2,6],scene:"불꽃 속에서 투사가 등장합니다!"},
-  visit:{name:"황혼의 주문",cost:12,high:true,get likes(){return [weeklyIngredient(week())]},scene:"황혼의 주문이 펼쳐집니다!"}
+  me:{name:"당근 기사단",cost:1,high:false,likes:[],scene:"기사단이 출정합니다!"},
+  mom:{name:"홍염의 용왕",cost:1,high:true,likes:[3,4,5],scene:"홍염의 용왕이 깨어납니다!"},
+  dad:{name:"철판의 투사",cost:1,high:true,likes:[0,1,2,6],scene:"불꽃 속에서 투사가 등장합니다!"},
+  visit:{name:"황혼의 주문",cost:1,high:true,get likes(){return [weeklyIngredient(week())]},scene:"황혼의 주문이 펼쳐집니다!"}
  };
  const eventSlots=Object.values(nyamUnits.packs);
- for(const p of eventSlots)slots[p.packId]={name:p.name,cost:p.cost,high:p.cost===12,likes:[],scene:p.notice,event:p};
+ for(const p of eventSlots)slots[p.packId]={name:p.name,cost:1,high:p.cost===12,likes:[],scene:p.notice,event:p};
  const visibleSlots=()=>Object.fromEntries(Object.entries(slots).filter(([,s])=>!s.event||nyamUnits.live(s.event,clock())));
  // A backgrounded tab may skip both ends of a promotion.
  const eventWindow=()=>eventSlots.map(p=>clock()<Date.parse(p.start)?0:clock()<Date.parse(p.end)?1:2).join('');
@@ -3118,11 +3121,11 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
   state.cards[from]-=spareCost;grant(to);state.rev++;return true;
  }
 
- function matchReward(owner,outcome){if(!owner||typeof owner!=="object"||matches.has(owner)||!["live","won","lost"].includes(owner.status)||owner.time<30||owner.cooks<1)return false;const result=outcome==="win"||outcome==="loss"?outcome:outcome==="draw"||outcome===undefined?({won:"win",lost:"loss"})[owner.status]:null;if(!result)return false;matches.add(owner);state.tokens+=result==="win"?Math.round(12*(typeof stageReward==="function"?stageReward(owner):1)):5;state.rev++;return true}
- function free(){if(state.usedFree)return false;state.usedFree=true;state.tokens+=20;state.rev++;return true}
+ function matchReward(owner,outcome){if(!owner||typeof owner!=="object"||matches.has(owner)||!["live","won","lost"].includes(owner.status)||owner.time<30||owner.cooks<1)return false;const result=outcome==="win"||outcome==="loss"?outcome:outcome==="draw"||outcome===undefined?({won:"win",lost:"loss"})[owner.status]:null;if(!result)return false;matches.add(owner);state.tokens+=result==="win"?Math.max(1,Math.round(1.2*(typeof stageReward==="function"?stageReward(owner):1))):1;state.rev++;return true}
+ function free(){if(state.usedFree)return false;state.usedFree=true;state.tokens+=2;state.rev++;return true}
  const catalog=[
  ["diamonds","다이아 충전","다이아로 스킨과 아이템을 살 수 있어요.",false],
- ["starter","시작 패키지","골드 5,000과 뽑기권 20장, 비상 냄비 2개가 들어 있어요.",true],
+ ["starter","시작 패키지","골드 5,000과 뽑기권 2장, 비상 냄비 2개가 들어 있어요.",true],
  ["growth","성장 응원 상자","가방에 성장 기념 배지 1개를 간직해요. 능력치는 그대로예요.",true],
  ["honey","꿀단지 30일","첫날 보상과 30일간의 출석 선물을 확인하세요.",false],
  ["pass","시즌 패스","미션을 완료하고 단계별로 카드팩과 골드를 받아요.",false],
@@ -3148,7 +3151,7 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
  // A temporary art hold must never invalidate saved cards, history or attendance.
  const archived=[...ALL_RECIPES,...PANTRY].filter(r=>!hasUnitArt(r));
  const st=core.state,ids=new Set([...core.list.map(r=>r.id),...archived.map(r=>r.id),...(globalThis.soloCatalog&&globalThis.seasonKitchen?.recipes||[]).map(r=>r.id)]),products=new Set(core.catalog.filter(p=>p.mock).map(p=>p.id));
- let raw=null,status='ready',blocked=false,pendingWrites=0,queuedSnapshot=null,queue=Promise.resolve(),uncertainNext=null;
+ let convertedTickets=false,raw=null,status='ready',blocked=false,pendingWrites=0,queuedSnapshot=null,queue=Promise.resolve(),uncertainNext=null;
  const int=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
  function restore(text,validateOnly=false){
   const d=JSON.parse(text);if(!d||d.version!==1||!d.state||typeof d.state!=='object')throw Error('save version');
@@ -3192,7 +3195,7 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
  const label=()=>status==='conflict'?'다른 창에서 기록이 변경됨 · 이 창의 추가 변경은 저장되지 않습니다. 한 창만 사용하세요.':pendingWrites>0?'카드 수집 기록 저장 중':status==='local'?'이 기기에 저장 · 실제 결제·계정 연동 없음':status==='ready'?'새 카드 수집 기록 저장 준비':storage.pending?'카드 수집 기록 임시 보관 · 저장 재시도 필요':'기기 저장 불가 · 현재 세션만 유지';
  function refresh(){if(typeof document!=='undefined')for(const n of document.querySelectorAll?.('[data-collection-save-status]')||[])n.textContent=label()}
  if(locks?.request&&typeof recoverableLedger==='function')storage=recoverableLedger(storage,key,text=>restore(text,true));
- try{raw=storage.getItem(key);if(raw!==null)restore(raw);status=!locks?.request?'session':raw!==null?'local':'ready'}catch{blocked=true;status='session'}
+ try{raw=storage.getItem(key);if(raw!==null){restore(raw);if(!st.passClaims.ticket1){st.tokens=Math.ceil(st.tokens/10);st.passClaims={...st.passClaims,ticket1:1};st.rev++;convertedTickets=true}}status=!locks?.request?'session':raw!==null?'local':'ready'}catch{blocked=true;status='session'}
  // Cooperating tabs must use the actual storage key as the exclusive lock name.
  // With no exclusive lock, keep progress in this session and never replace the old record.
  function save(){
@@ -3227,6 +3230,7 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
   };
   queue=queue.then(write,write);return queue;
  }
+ if(convertedTickets&&!blocked)save();
  for(const name of ['draw','drawMany','upgrade','exchange','tradeSpare','matchReward','free','mockBuy']){const original=core[name];core[name]=(...args)=>{const result=original(...args);if(result)save();return result}}
  core.setTrialGrowth=value=>{st.trialGrowth=!!value;st.rev++;save()};
  // Persist the claim counter, card and currencies together. A tab that lost
@@ -7430,7 +7434,7 @@ if(globalThis.PANTRY_DATA){
 $('summary').onclick=()=>window.stdShowHand?.(player)?undefined:player.hand?$('detailsButton').click():$('rankbook').click();
 $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('summary').click()}};
 scheduleBattleFrame();
-</script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=polish46"></script><script src="install.js?v=polish46"></script><script src="hero-grade.js?v=imperial21"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=launch31"></script><script src="wardrobe.js?v=47"></script><script src="shop.js?v=finish47"></script><script src="lobby.js?v=polish46"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=60a"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=lane55"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=60a"></script><script src="gacha-fx.js?v=62"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=60i"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hitfeel.js?v=smooth49"></script><script src="volleys41.js?v=one41"></script><script src="finale.js?v=4"></script><script src="battlefx.js?v=fin58"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2"></script><script>
+</script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=t65"></script><script src="install.js?v=polish46"></script><script src="hero-grade.js?v=t65"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=t65"></script><script src="wardrobe.js?v=47"></script><script src="shop.js?v=t65"></script><script src="lobby.js?v=polish46"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=t65"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=lane55"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=t65"></script><script src="gacha-fx.js?v=62"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=60i"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hitfeel.js?v=smooth49"></script><script src="volleys41.js?v=one41"></script><script src="finale.js?v=4"></script><script src="battlefx.js?v=fin58"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2"></script><script>
 for(const joker of JOKERS)joker.desc=window.stdCoinUnit?.conv(joker.desc)??joker.desc;
 </script><script src="rankfx.js?v=64"></script><script src="coinfx.js?v=polish39"></script><script src="juice.js?v=one41"></script><script src="turn.js?v=63">
 </script><script src="handlock.js?v=finish47"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1-high3-pwr2-h16"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1-high3-pwr2-128"></script><script src="coach.js?v=pace52-h2"></script><script src="helper.js?v=polish46"></script><script>
@@ -7681,7 +7685,7 @@ const guideSteps={
 };
 function guideDetail(){
  const {state,list}=collectionLab;
- if(screen==='shop')return state.usedFree||quote||lastDraw.length?'뽑기는 선택 · 비용과 확률을 확인하세요.':'뽑기는 선택 · 무료 뽑기권 20장을 받을 수 있어요.';
+ if(screen==='shop')return state.usedFree||quote||lastDraw.length?'뽑기는 선택 · 비용과 확률을 확인하세요.':'뽑기는 선택 · 무료 뽑기권 2장을 받을 수 있어요.';
  const owned=list.filter(r=>state.cards[r.id]>0);
  if(screen==='cards'){
   const ready=owned.filter(r=>collectionLab.cardProgress(r.id).ready).length;
@@ -7939,10 +7943,10 @@ function mailbox(){
  function offer(label,action,claim){
   offers.push({label,claim});
   const row=el('div'),lb=el('span'),[lt,...ld]=label.split(' · ');lb.append(el('b',lt));if(ld.length)lb.append(el('small',ld.join(' · ')));row.append(lb,btn(action,()=>{if(!row.isConnected)return;notice=claim();redraw();
-   if(/지급|완료|시작/.test(notice))window.rewardShow?.({parts:[label.split(' · ')[0]],type:action==='체험 받기'?'permanent':'once',purchase:action==='체험 받기',target:label.includes('뽑기권')?'뽑기권 +':'보상 +',count:label.includes('뽑기권')?20:1})
+   if(/지급|완료|시작/.test(notice))window.rewardShow?.({parts:[label.split(' · ')[0]],type:action==='체험 받기'?'permanent':'once',purchase:action==='체험 받기',target:label.includes('뽑기권')?'뽑기권 +':'보상 +',count:label.includes('뽑기권')?2:1})
   }));window.itemMark?.(row,action==='체험 받기'?'permanent':'once');panel.append(row);
  }
- if(!c.state.usedFree)offer('뽑기권 20장','받기',()=>c.free()?'뽑기권 20장 지급':'이미 받았어요');
+ if(!c.state.usedFree)offer('뽑기권 2장','받기',()=>c.free()?'뽑기권 2장 지급':'이미 받았어요');
  if(trial.available&&!speedOwned())offer('전투 3배속 체험',trial.label,()=>startSpeedTrial()?'3배속 체험 시작':'체험 기간을 확인하세요');
  for(const p of c.catalog)if(!window.NYAM_LIVE_ECONOMY&&p.mock&&p.id!=='starter'&&!c.state.owned[p.id])
   offer(p.name+' · '+p.desc,'체험 받기',()=>c.mockBuy(p.id)?p.name+' 받기 완료':'이미 받았어요');
@@ -8027,7 +8031,7 @@ if(screen==='shop'&&!lastDraw.length){
   redraw();
  },Math.min(3600000-Date.now()%3600000,...Object.values(nyamUnits.packs)
   .flatMap(p=>[Date.parse(p.start),Date.parse(p.end)]).map(t=>t-Date.now()).filter(t=>t>0))+20);
- if(firstGuideCollection&&!collectionLab.state.usedFree&&!quote)d.append(btn('무료 체험 뽑기권 받기',()=>{notice=collectionLab.free()?'20개 지급':'이미 받았습니다.';quote=null;redraw()}));
+ if(firstGuideCollection&&!collectionLab.state.usedFree&&!quote)d.append(btn('무료 체험 뽑기권 받기',()=>{notice=collectionLab.free()?'2장 지급':'이미 받았습니다.';quote=null;redraw()}));
  if(quote&&selected==='visit'){
   const guest=visitor(),slot=collectionLab.slots.visit,[star,next]=packStars('visit',slot,guest.week);
   const feature=el('section');feature.className='weeklyGuest';
@@ -8220,7 +8224,7 @@ $('homePaid').onclick=()=>openCollectionFromLobby('paid');
 })();
 function resumeFirstCollection(){if(sessionStarted||document.getElementById('boot'))return false;if(firstGuideCollection){enterLobby();$('collectionOpen').click();return true}return true}
 if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection){const observer=new MutationObserver(()=>{if(!$('boot')){observer.disconnect();resumeFirstCollection()}});observer.observe(document.body,{childList:true});}}
-</script><script src="fun2.js?v=polish46"></script><script src="ads.js?v=pace52"></script><script src="sys-core.js?v=61"></script><script src="v53-motion.js?v=62"></script><script src="v53.js?v=63"></script><script src="celestial45.js?v=smooth49"></script><script src="divinity41.js?v=smooth49"></script><script src="variety60.js?v=61"></script><script src="sys-ui.js?v=62"></script><script src="sys-battle.js?v=61"></script><script src="sys-tutorial.js?v=stable48"></script><script src="horde1216.js?v=local100-release53"></script><script src="ui1216.js?v=hud98"></script><script src="portrait1216.js?v=pace53"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=entry36"></script><script src="freshness1216.js?v=f3"></script></template>
+</script><script src="fun2.js?v=t65"></script><script src="ads.js?v=t65"></script><script src="sys-core.js?v=61"></script><script src="v53-motion.js?v=62"></script><script src="v53.js?v=63"></script><script src="celestial45.js?v=smooth49"></script><script src="divinity41.js?v=smooth49"></script><script src="variety60.js?v=61"></script><script src="sys-ui.js?v=62"></script><script src="sys-battle.js?v=61"></script><script src="sys-tutorial.js?v=stable48"></script><script src="horde1216.js?v=local100-release53"></script><script src="ui1216.js?v=hud98"></script><script src="portrait1216.js?v=pace53"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=entry36"></script><script src="freshness1216.js?v=f3"></script></template>
 <script>
 (async function startKitchen(){
  const template=document.getElementById('gameScripts');

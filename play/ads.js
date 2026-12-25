@@ -6,9 +6,9 @@
  const CFG=window.NYAM_ADS={
   adMs:3000,
   limits:{freeDraw:3,trade:5,shopRefresh:3,attend:1},   // 하루 횟수
-  drawTokens:5,                                          // 무료 뽑기 1회 = 뽑기권 5장
-  attendBonus:{tokens:5,gold:300},
-  idle:{maxH:8,minMin:10,perH:{gold:120,basket:.25,tokens:2,pieces:1},rollbackMs:120000},
+  drawTokens:1,                                          // 무료 뽑기 1회 = 뽑기권 1장
+  attendBonus:{tokens:1,gold:300},
+  idle:{maxH:8,minMin:10,perH:{gold:120,basket:.25,tokens:.25,pieces:1},rollbackMs:120000},
   deals:[['startcoin','든든한 장바구니',105],['revive','비상 냄비',350],['charm','행운 부적',175],['basket3','든든한 장바구니 3개',300]]
  };
  const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(P+k));return v??d}catch{return d}};

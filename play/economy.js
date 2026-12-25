@@ -80,7 +80,7 @@
      const used=[];
      player.stdEco={goldx2:false,charm:false};
      if(window.stdInv.auto('startcoin')&&window.stdInv.use('startcoin')){player.coins+=10;used.push('든든한 장바구니 · 시작 코인 +10')}
-     if(window.stdInv.auto('charm')&&window.stdInv.use('charm')){player.stdEco.charm=true;used.push('행운 부적 · 끝나면 뽑기권 +5장')}
+     if(window.stdInv.auto('charm')&&window.stdInv.use('charm')){player.stdEco.charm=true;used.push('행운 부적 · 끝나면 뽑기권 +1장')}
      if(window.stdInv.auto('goldx2')&&window.stdInv.use('goldx2')){player.stdEco.goldx2=true;used.push('골드 2배')}
      if(used.length)setTimeout(()=>toast('아이템 사용: '+used.join(' / ')),700);
     }
@@ -130,7 +130,7 @@
   if(mode==='solo'&&player.titleGold)g+=Math.round(g*player.titleGold/100);
   wallet.gold=w.gold+g;
   try{player.stdGoldEarned=g}catch{}// 12/15 ads.js '보상 2배'가 같은 금액을 한 번 더 준다
-  try{if(player?.stdEco?.charm){tok=5;collectionLab.state.tokens+=5;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth)}}catch{}
+  try{if(player?.stdEco?.charm){tok=1;collectionLab.state.tokens+=1;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth)}}catch{}
   let tries=0;
   const put=()=>{
    const box=document.querySelector('#dialog .stdGains .stdGainRow');

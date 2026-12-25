@@ -4,7 +4,7 @@
  'use strict';
  const KEY='nyamnyam.play.herograde.v1';
  const NAMES=['견습','숙련','일류','명장','대가','전설'];
- const COST=[0,30,60,100,150,220];
+ const COST=[0,3,6,10,15,22];
  const NEED=[0,2,4,6,8,10];
  const PERKS=['기본 상태','시작 골드 400 추가','영웅 공격 피해 +10%','첫 기술 준비 20% 빠르게','시작 골드 400 추가 · 총 800','영웅 공격·기술 피해 +20%'];
  let data={version:1,grades:{}};
@@ -107,7 +107,7 @@
     d.append(fx,t,okb);window.rewardShow?.({parts:[NAMES[g]],target:'영웅 ★',count:g+1,tier:3});try{navigator.vibrate?.(40)}catch{}
     d.addEventListener('close',()=>{try{redraw()}catch{}},{once:true});
    };
-   const hint=document.createElement('small');hint.textContent='뽑기권은 솔로 전투 승리 12장 · 패배 5장을 받아요.';
+   const hint=document.createElement('small');hint.textContent='뽑기권은 솔로 전투 승리·패배 모두 1장 이상을 받아요.';
    const badge=document.createElement('strong');badge.className='gradePermanent';badge.innerHTML='<img alt="" src="art/kitchen/star.webp">영구';big.prepend(badge);d.append(big,perk,need,go,hint);
   });
  }

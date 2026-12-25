@@ -8,36 +8,36 @@
  const EVOLUTIONS=nyamUnits.units.filter(u=>nyamUnits.available(u.id)&&u.packId==='base'&&Number.isInteger(u.attendanceOrder))
   .sort((a,b)=>a.attendanceOrder-b.attendanceOrder).map(u=>u.id);
  const ATT=[
-  {key:'me',t:20,label:collectionLab.slots.me.name},
+  {key:'me',t:2,label:collectionLab.slots.me.name},
   {key:'mom',m:10,label:collectionLab.slots.mom.name},
-  {key:'me',form:4,foil:'SR',t:30,label:'★4 확정팩'},
-  {key:'dad',t:50,label:collectionLab.slots.dad.name},
-  {key:'visit',t:40,label:collectionLab.slots.visit.name},
+  {key:'me',form:4,foil:'SR',t:3,label:'★4 확정팩'},
+  {key:'dad',t:5,label:collectionLab.slots.dad.name},
+  {key:'visit',t:4,label:collectionLab.slots.visit.name},
   {key:'mom',foil:'SR',m:20,label:'SSR 확정팩'},
-  {key:'visit',form:6,foil:'UR',t:100,m:40,label:'★6 요리몬 선택권',choose:true}
+  {key:'visit',form:6,foil:'UR',t:10,m:40,label:'★6 요리몬 선택권',choose:true}
  ];
  const MISSIONS=[
-  {id:'play',name:'전투 1판 하기',need:1,t:10},
-  {id:'win',name:'전투 1판 승리하기',need:1,t:20},
-  {id:'hand',name:'정찬 이상 3번 만들기',need:3,t:15},
+  {id:'play',name:'전투 1판 하기',need:1,t:1},
+  {id:'win',name:'전투 1판 승리하기',need:1,t:2},
+  {id:'hand',name:'정찬 이상 3번 만들기',need:3,t:2},
   {id:'guardian',name:'★5 이상 요리몬 1마리 만들기',need:1,m:10},
-  {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:10},
+  {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:1},
   {id:'feast',name:'간식 원정 1판 하기',need:1,m:10}
  ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 간식 원정 보관 → 미션에서 제외
- const ALL_CLEAR={t:50,m:20,label:'모든 미션 완료 보너스'};
+ const ALL_CLEAR={t:5,m:20,label:'모든 미션 완료 보너스'};
  const WEEKLY=[
-  {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:80},
-  {id:'w_hand',name:'이번 주 정찬 이상 20번',need:20,t:60},
+  {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:8},
+  {id:'w_hand',name:'이번 주 정찬 이상 20번',need:20,t:6},
   {id:'w_guardian',name:'이번 주 ★6 이상 요리몬 3마리',need:3,m:40},
-  {id:'w_daily',name:'일일 미션 보너스 5일 받기',need:5,t:100,m:40}
+  {id:'w_daily',name:'일일 미션 보너스 5일 받기',need:5,t:10,m:40}
  ];
  const ACH=[
-  {id:'a_recipe',name:'레시피 탐험가',stat:'recipes',tiers:[5,25,80,150],r:[{t:10},{t:20},{t:40},{t:80}]},
-  {id:'a_win',name:'승리의 맛',stat:'win',tiers:[1,10,50,200],r:[{t:20},{t:60},{t:150},{t:400}]},
+  {id:'a_recipe',name:'레시피 탐험가',stat:'recipes',tiers:[5,25,80,150],r:[{t:1},{t:2},{t:4},{t:8}]},
+  {id:'a_win',name:'승리의 맛',stat:'win',tiers:[1,10,50,200],r:[{t:2},{t:6},{t:15},{t:40}]},
   {id:'a_guardian',name:'상위 요리몬 조련사',stat:'guardian',tiers:[1,10,50],r:[{m:20},{m:60},{m:150}]},
-  {id:'a_star',name:'완벽한 방어',stat:'star3',tiers:[1,5,10],r:[{t:30},{t:80},{t:200}]},
+  {id:'a_star',name:'완벽한 방어',stat:'star3',tiers:[1,5,10],r:[{t:3},{t:8},{t:20}]},
   {id:'a_draw',name:'요리몬 수집가',stat:'draw',tiers:[10,100,500],r:[{m:20},{m:80},{m:200}]},
-  {id:'a_feast',name:'폭식 대장',stat:'feast',tiers:[1,10,30],r:[{t:20},{t:60},{t:150}]}
+  {id:'a_feast',name:'폭식 대장',stat:'feast',tiers:[1,10,30],r:[{t:2},{t:6},{t:15}]}
  ].filter(x=>x.id!=='a_feast'||/archivedModes=1/.test(location.search));
  const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
  let S,readOnly=false;
@@ -569,7 +569,7 @@
    const allDone=MISSIONS.every(m=>S.got.includes(m.id));
    const bonus=document.createElement('div');bonus.className='msRow msBonus';bonus.dataset.state=S.allGot?'got':allDone?'ready':'doing';
    const claimed=MISSIONS.filter(m=>S.got.includes(m.id)).length;
-   bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>뽑기권 50장 + 마일리지 20</small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(claimed/MISSIONS.length*100)+'%"></i></span><em class="msCount">'+claimed+'/'+MISSIONS.length+'</em></span></div><button type="button"></button>';
+   bonus.innerHTML='<div class="msInfo"><b>모든 미션 완료 보너스</b><small>뽑기권 5장 + 마일리지 20</small><span class="msBarWrap"><span class="msBar"><i style="width:'+Math.round(claimed/MISSIONS.length*100)+'%"></i></span><em class="msCount">'+claimed+'/'+MISSIONS.length+'</em></span></div><button type="button"></button>';
    bonus.prepend(rewardIcons(ALL_CLEAR));const bb=bonus.querySelector('button');bb.textContent=S.allGot?'완료':allDone?'받기':'진행 중';bb.disabled=S.allGot||!allDone;
    bb.onclick=()=>{if(S.allGot||!MISSIONS.every(m=>S.got.includes(m.id)))return;grant(ALL_CLEAR);S.allGot=true;save();wbump('w_daily');toast('보너스 받았어요!');d.close()};
    missionAll('daily',d,list);

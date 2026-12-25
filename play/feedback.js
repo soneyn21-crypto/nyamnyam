@@ -554,10 +554,17 @@ function revealHand(original,rerolling=false,automatic=false){
   silenceReels();
   const h=player.hand;if(!h)return;
   const key=rankKey(h);const level=({straight:2,flush:3,royal:5,straightFlush:5,fourStep:1,pairStraight:2,pairFlush:3,fullFlush:4})[key]??['1,1,1,1,1','2,1,1,1','2,2,1','3,1,1','3,2','4,1','5'].indexOf(key);
+  // A top hand made by an exchange, a reroll or auto play gets its drawn scene too.
+  // It used to be silent here, and the old slanted ribbon answered at the cook instead (대표 2026-12-25).
+  function feast(){
+    if(level<5)return false;
+    try{return !!window.stdRankFx?.(key,reduced.matches,h.slice(),rank(h)[1]*(player.joker==='gold'?2:1),window.stdRankFx?.outcome?.(h))}catch{return false}
+  }
   // 교환·다시 돌리기에서는 결과를 즉시 읽게 하고, 상승일 때만 한 번 강조한다.
   function upgrade(){
     const before=handPower[original],after=handPower[key];
     if(after<=before)return;
+    if(feast())return;
     window.stdRankFx?.sound?.(key);
     const fill=document.querySelector('#summary .handMeter i');
     if(!reduced.matches&&fill?.animate){
@@ -599,7 +606,7 @@ function revealHand(original,rerolling=false,automatic=false){
   const hit=end+40+level*14;
   reelLockUntil=performance.now()+end+250;
   if(automatic){
-    at(end,()=>window.stdRankFx?.sound?.(key));
+    at(end,()=>{if(!feast())window.stdRankFx?.sound?.(key)});
     if(!still)try{scoreReels(stops,0,hit)}catch{}
     return;
   }

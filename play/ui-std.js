@@ -367,6 +367,8 @@
   }
   function maybeCutIn(res) {
     if (!res || window.summonCine?.eligible(res.u) || matchMedia('(prefers-reduced-motion: reduce)').matches || cutCur) return false;
+    // The old slanted ribbon used to jump in here and cancel the drawn scene of the hand (대표 2026-12-25).
+    if (typeof window.stdRankFx === 'function') return false;
     const lv = handLevel(res.rn);
     const comeback = lv >= 4 && dangerOf(player);
     if (!(lv >= 5 || comeback)) return false;
