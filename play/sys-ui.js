@@ -141,7 +141,7 @@
    +'<p class="sysBig">권장 전투력 <b>'+S.formatPower(info.rec)+'</b> · 내 전투력 <b class="'+(ok?'ok':'low')+'">'+S.formatPower(pow)+'</b></p>'
    +'<p>기믹 · '+esc(info.gimmicks.join(' · '))+(info.d?' · 적 속도 +'+Math.round((info.speed-1)*100)+'%':'')+(info.phases>1?' · 보스 '+info.phases+'페이즈':'')+'</p>'
    +'<ol class="sysGoals">'+S.starGoals(info).map(g=>'<li>'+esc(g.text)+'</li>').join('')+'</ol>'
-   +'<p class="sysReward">첫 클리어 · 골드 '+fmt(info.reward.gold)+(info.reward.tickets?' · 뽑기권 '+info.reward.tickets:'')+(info.reward.frags?' · 4총사 조각 '+info.reward.frags:'')+(info.reward.srUp?' · 다음 1장 SR 가중치 2배':'')+'</p>';
+   +'<p class="sysReward">첫 클리어 · 골드 '+fmt(info.reward.gold)+(info.reward.tickets?' · 뽑기권 '+info.reward.tickets:'')+(info.reward.frags?' · 신수 조각 '+info.reward.frags:'')+(info.reward.srUp?' · 다음 1장 SR 가중치 2배':'')+'</p>';
   if(info.l===10){
    const r=window.chronicle?.at(info.w);
    if(r){
@@ -378,7 +378,9 @@
   const top=h('div','sysGachaTop');
   top.innerHTML='<b>요리몬 카드 뽑기</b><span>뽑기 레벨 '+r.level+'</span><span class="sysPity">★6까지 '+r.pity6+'회 · ★7까지 '+r.pity7+'회</span>';
   const info=h('button','sysInfo','ⓘ');info.type='button';info.setAttribute('aria-label','확률 보기');info.dataset.sys='odds';
-  info.onclick=()=>oddsSheet();top.append(info);body.append(top);
+  info.onclick=()=>oddsSheet();
+  {const e=S.eventInfo(),go=h('button','sysTo8',eventImage(e.unit.id)+'<span><b>★8 신수 소환</b><small>조각 '+e.frags+'/'+e.need+'</small></span>');go.type='button';go.onclick=()=>{if(S.unlocked('event'))open('event');else toast(S.lockText('event'),true)};top.append(go)}
+  top.append(info);body.append(top);
   // 12-16 뽑기 화면 채우기: 나올 수 있는 최고 등급 카드 진열 + 희귀도 확률 띠 + 천장 진행 막대
   {const show=h('div','sysShow');const tops=D.units.filter(u=>art53.available(u.id)).sort((a,b)=>b.star-a.star).slice(0,3);
    const fan=h('div','sysShowFan');[tops[1],tops[0],tops[2]].filter(Boolean).forEach((u,i)=>{const c=card(u.id,i===1?'UR':'SSR');if(c){c.style.setProperty('--i',i-1);fan.append(c)}});
@@ -465,7 +467,7 @@
    terms.forEach((t,i)=>{const match=t.includes(q);gallery.children[i].hidden=!match;if(match)n++});
    total.textContent=n?'요리몬 · '+n+'종':'일치하는 요리몬이 없어요';
   };
-  body.append(search,total,gallery,h('h4','sysStarHead','★8 · 이벤트 4총사'));
+  body.append(search,total,gallery,h('h4','sysStarHead','★8 · 신수'));
   const four=h('div','sysCodex fourBook');
   for(const u of D.units.filter(x=>S.eventPortrait(x.id))){
    const cell=h('button','fourCell');cell.type='button';
@@ -511,7 +513,7 @@
   if(S.eventPortrait(id)){
    row.replaceChildren(h('div','fourDetail',eventImage(id)));
    const skill=window.divinity41?.skill(id);if(skill)d.append(h('p','sysHint',skill[0]+' · '+skill[1]+' 솔로 전장 14칸을 차지해요.'));
-   if(!S.owned(id))d.querySelectorAll('p')[1].textContent='미수집 · '+u.hero+' 주간 이벤트 픽업에서 획득';
+   if(!S.owned(id))d.querySelectorAll('p')[1].textContent='미수집 · 이벤트에서 소환';
   }
   d.querySelector('h3').after(row);
   if(art53.available(id)){
@@ -551,6 +553,12 @@
    if(window.NYAM_RELEASE===true||window.NYAM_LIVE_ECONOMY){b.disabled=true;b.querySelector('small').textContent='판매 준비 중'}
    b.onclick=()=>fakePay(name,price,()=>{S.fakeBuy(id);toast('구매 완료 · '+name);open('shop')});grid.append(b);
   }
+  for(const p of S.eventPacks()){
+   const price='₩'+fmt(p.won),b=h('button','sysShopItem sysShopTile','<em>주 '+p.max+'회</em><img src="art/ui/icon-ur-ticket.webp" alt="" loading="lazy"><b>신수 소환권 '+p.n+'장</b><small>'+(p.left?price:'다음 주에 다시')+'</small>');b.type='button';b.disabled=!p.left;
+   if(p.n>=40){const icon=b.querySelector('img'),stack=h('span','packPile');stack.style.setProperty('--total',4);for(let i=0;i<4;i++){const layer=h('span','');layer.style.setProperty('--i',i);layer.append(icon.cloneNode());stack.append(layer)}icon.replaceWith(stack)}
+   if(window.NYAM_RELEASE===true||window.NYAM_LIVE_ECONOMY){b.disabled=true;b.querySelector('small').textContent='판매 준비 중'}
+   b.onclick=()=>fakePay('신수 소환권 '+p.n+'장',price,()=>{if(S.fakeBuy(p.id)){toast('소환권 +'+p.n);open('shop')}});grid.append(b);
+  }
   body.append(h('p','sysHint','무료 뽑기권은 미션·첫 클리어·패스로 넉넉히 받아요'));
  }
  // 가짜 결제창: 실제 결제·SDK 연결 없음. 누르면 바로 지급(체험).
@@ -568,9 +576,9 @@
    body.append(h('h4','sysStarHead',label+' 미션'));
    for(const x of list){
     const row=h('div','sysMission');
-    row.innerHTML='<span>'+esc(x.text)+'</span><i class="sysBar"><i style="width:'+Math.round(x.have/x.need*100)+'%"></i></i><small>'+x.have+'/'+x.need+' · 뽑기권 '+x.reward.tickets+'</small>';
+    row.innerHTML='<span>'+esc(x.text)+'</span><i class="sysBar"><i style="width:'+Math.round(x.have/x.need*100)+'%"></i></i><small>'+x.have+'/'+x.need+' · '+rewardText(x.reward)+'</small>';
     const b=h('button','sysBtn'+(x.done&&!x.claimed?' primary':''),x.claimed?'완료':'받기');b.type='button';b.disabled=!x.done||x.claimed;
-    b.onclick=()=>{if(S.claimMission(x.scope,x.id)){toast('뽑기권 +'+x.reward.tickets);open('missions')}};guard(b);row.append(b);body.append(row);
+    b.onclick=()=>{if(S.claimMission(x.scope,x.id)){toast(rewardText(x.reward)+' 받았어요');open('missions')}};guard(b);row.append(b);body.append(row);
    }
   }
  }
@@ -599,19 +607,29 @@
   }
   body.append(g);
  }
- const rewardHtml=r=>[r.tickets&&['art/ui/icon-ticket.webp','뽑기권 '+r.tickets],r.gold&&['art/ui/icon-coin.webp','골드 '+fmt(r.gold)],r.eventTickets&&['art/ui/icon-medal-gold.webp','픽업권 '+r.eventTickets]].filter(Boolean).map(([i,t])=>'<span class="sysPassRw"><img src="'+i+'" alt="">'+t+'</span>').join('');
- const rewardText=r=>[r.tickets&&'뽑기권 '+r.tickets,r.gold&&'골드 '+fmt(r.gold),r.eventTickets&&'픽업권 '+r.eventTickets].filter(Boolean).join(' · ');
+ const rewardHtml=r=>[r.tickets&&['art/ui/icon-ticket.webp','뽑기권 '+r.tickets],r.gold&&['art/ui/icon-coin.webp','골드 '+fmt(r.gold)],r.eventTickets&&['art/ui/icon-ur-ticket.webp','소환권 '+r.eventTickets]].filter(Boolean).map(([i,t])=>'<span class="sysPassRw"><img src="'+i+'" alt="">'+t+'</span>').join('');
+ const rewardText=r=>[r.tickets&&'뽑기권 '+r.tickets,r.gold&&'골드 '+fmt(r.gold),r.eventTickets&&'소환권 '+r.eventTickets].filter(Boolean).join(' · ');
 
- // ── 이벤트: 4총사 주간 픽업 ───────────────────────────────
+ // ── 이벤트: 8성 신수 주간 소환 ─────────────────────────────
+ const nameShort=u=>u.name.split(' ').pop();
  function viewEvent(){
   const e=S.eventInfo(),u=e.unit,days=Math.max(1,Math.ceil((e.ends-Date.now())/864e5));
   const top=h('div','sysEvent');
-  top.innerHTML=eventImage(u.id)+'<div><b>이번 주 4총사 · '+esc(u.hero)+'</b><p>'+esc(u.name)+' ★8</p><small>'+days+'일 남음 · 직접 획득 '+e.direct+'% · 조각 '+e.need+'개면 확정</small></div>';
+  top.innerHTML=eventImage(u.id)+'<div><b>이번 주 신수 · '+esc(nameShort(u))+'</b><p>'+esc(u.name)+' ★8</p><small>'+days+'일 남음 · 소환 1회 '+e.direct+'%</small></div><span class="sysHave"><img src="art/ui/icon-ur-ticket.webp" alt=""><b>'+e.tickets+'장</b><small>미션에서 주 최대 50장</small></span>';
   body.append(top);
-  body.append(h('div','sysFrag','<span>'+esc(u.hero)+' 조각</span><i class="sysBar"><i style="width:'+Math.min(100,e.frags/e.need*100)+'%"></i></i><b>'+e.frags+'/'+e.need+'</b>'));
-  const b=h('button','sysBtn primary','픽업 1회<small>픽업권 '+e.tickets+'</small>');b.type='button';b.disabled=e.tickets<1;
-  b.onclick=()=>{const r=S.eventPull();if(!r)return;open('event');if(r.got){reveal([r.got]);window.divinity41?.welcome(u.id)}else toast('조각 +1')};guard(b);
-  body.append(b,h('p','sysHint','픽업권은 패스·헬 보상에서 받아요 · 조각은 같은 맛끼리만 쌓여요'));
+  body.append(h('div','sysFrag','<span>신수 조각</span><i class="sysBar"><i style="width:'+Math.min(100,e.frags/e.need*100)+'%"></i></i><b>'+e.frags+'/'+e.need+'</b>'));
+  const show=got=>{reveal(got);window.divinity41?.welcome(u.id)};
+  const row=h('div','sysPullRow sysSummonRow');
+  for(const n of [1,10]){
+   const b=h('button','sysBtn',n+'회 소환<small>소환권 '+n+'장</small>');b.type='button';b.disabled=e.tickets<n;
+   b.onclick=()=>{const r=S.eventPull(n);if(!r)return;open('event');if(r.got.length)show(r.got);else toast('조각 +'+n)};guard(b);row.append(b);
+  }
+  const c=h('button','sysBtn primary','확정 받기<small>'+(e.owned?'이미 보유':'조각 '+e.need+'개')+'</small>');c.type='button';c.dataset.sys='claim8';c.disabled=!e.ready;
+  c.onclick=()=>{const g=S.eventClaim();if(!g)return;open('event');show([g])};guard(c);row.append(c);
+  body.append(row);
+  const turn=h('div','sysTurns');
+  for(const t of e.turns)turn.append(h('div','sysTurn'+(t.weeks?'':' now'),eventImage(t.unit.id)+'<span><b>'+esc(nameShort(t.unit))+'</b><small>'+(t.owned?'보유':t.weeks===0?'이번 주':t.weeks===1?'다음 주':t.weeks+'주 뒤')+'</small></span>'));
+  body.append(turn);
  }
 
  // ── 랭킹: 끝없는 심연(로컬 기록) ─────────────────────────

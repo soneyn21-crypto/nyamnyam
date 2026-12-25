@@ -87,7 +87,7 @@
   }
   const goals=info.floor?[]:S.starGoals(info);
   const stars=info.floor?'':'<div class="sysResStars">'+goals.map((g,i)=>'<span class="'+((out.goals?.[i]??i<out.stars)?'on':'')+'">★<small>'+g.text+'</small></span>').join('')+'</div>';
-  const rw=out.first&&out.reward?'<p class="sysReward">첫 클리어 · 골드 '+out.reward.gold+(out.reward.tickets?' · 뽑기권 '+out.reward.tickets:'')+(out.reward.frags?' · 4총사 조각 '+out.reward.frags:'')+(out.reward.srUp?' · 다음 1장 SR 가중치 2배':'')+'</p>':'';
+  const rw=out.first&&out.reward?'<p class="sysReward">첫 클리어 · 골드 '+out.reward.gold+(out.reward.tickets?' · 뽑기권 '+out.reward.tickets:'')+(out.reward.frags?' · 신수 조각 '+out.reward.frags:'')+(out.reward.srUp?' · 다음 1장 SR 가중치 2배':'')+'</p>':'';
   const chest=out.chests?.length?'<p class="sysReward">별 상자 '+out.chests.join('·')+'개 달성!</p>':'';
   const unl=out.unlocked?.length?'<p class="sysUnlock">새로 열림 · '+out.unlocked.map(f=>S.FEAT_KO[f]).join(' · ')+'</p>':'';
   const name=info.floor?info.name:['노말','하드','헬'][info.d]+' '+info.name;

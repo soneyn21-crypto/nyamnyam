@@ -440,7 +440,7 @@
    });
    const remaining=7-day;
    note.textContent=complete?'7일 출석 완료! 내일부터 새 후보가 찾아와요.':
-    day===6&&ready?'★6 직접 선택 · 전설 ★8 카드 1장 추가':'★6 선택권까지 출석 '+remaining+'회 남음'+(ready?' · 오늘 포함':'');
+    day===6&&ready?'★6 직접 선택 · 전설 카드 1장 추가':'★6 선택권까지 출석 '+remaining+'회 남음'+(ready?' · 오늘 포함':'');
    go.textContent=!ready?'오늘 출석 완료':day===6?'★6 선택권 열기':'오늘 보상 모두 받기';
    go.disabled=!ready||!navigator.locks?.request;
    if(readOnly||!navigator.locks?.request){
@@ -477,7 +477,7 @@
     busy=true;go.disabled=true;
     if(selected){
      const ok=await window.batchConfirm('★6 선택 확정',cardUnitName(selected.id,6),
-      [collectionLab.state.cards[selected.id]?'강화 재료 3장':'신규 요리몬 1마리','전설 ★8 카드 1장',rewardText({t:ATT[day].t,m:ATT[day].m})],
+      [collectionLab.state.cards[selected.id]?'강화 재료 3장':'신규 요리몬 1마리','전설 카드 1장',rewardText({t:ATT[day].t,m:ATT[day].m})],
       '받은 뒤에는 다른 요리몬으로 바꿀 수 없어요.');
      if(!ok||!d.open){busy=false;go.disabled=false;return}
     }
@@ -495,7 +495,7 @@
     title.textContent=(day+1)+'일차 보상 수령 완료';
     body.replaceChildren(result);window.fitKitchenCards?.(body);
     note.textContent=(receipt.duplicate?'강화 재료 '+receipt.copies+'장':'신규 요리몬 1마리')+' · '+rewardText({t:ATT[day].t,m:ATT[day].m});
-    if(receipt.bonus)note.textContent+=' · 전설 ★8 카드 1장';
+    if(receipt.bonus)note.textContent+=' · 전설 카드 1장';
     go.disabled=false;go.textContent='확인';go.onclick=()=>d.close();
     if(d.open)window.stdGachaFx?.([receipt],[receipt.grade]);
    };

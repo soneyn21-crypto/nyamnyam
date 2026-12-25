@@ -463,8 +463,8 @@
 
  // ── 미션 · 패스 ─────────────────────────────────────────
  const MISSIONS={
-  d:[['battle','전투 3판 하기',3,1],['win','전투 2번 이기기',2,1],['pull','카드 10장 뽑기',10,1],['boss','보스 1번 잡기',1,1],['form','편성 바꾸기',1,1]],
-  w:[['battle','전투 25판 하기',25,6],['win','전투 15번 이기기',15,5],['pull','카드 60장 뽑기',60,4],['boss','보스 8번 잡기',8,5]]
+  d:[['battle','전투 3판 하기',3,1,1],['win','전투 2번 이기기',2,1,1],['pull','카드 10장 뽑기',10,1],['boss','보스 1번 잡기',1,1,1],['form','편성 바꾸기',1,1]],
+  w:[['battle','전투 25판 하기',25,6,7],['win','전투 15번 이기기',15,5,7],['pull','카드 60장 뽑기',60,4,7],['boss','보스 8번 잡기',8,5,8]]
  };
  function rollMissions(){
   const d=dayKey(),w=weekNo();
@@ -474,7 +474,7 @@
  function track(kind,n=1){rollMissions();S.mis.d[kind]=(S.mis.d[kind]||0)+n;S.mis.w[kind]=(S.mis.w[kind]||0)+n}
  function missions(){
   rollMissions();
-  const map=(list,prog,done,scope)=>list.map(([id,text,need,t])=>({id,scope,text,need,have:Math.min(need,prog[id]||0),reward:{tickets:t,pass:scope==='d'?20:60},done:(prog[id]||0)>=need,claimed:done.includes(id)}));
+  const map=(list,prog,done,scope)=>list.map(([id,text,need,t,e])=>({id,scope,text,need,have:Math.min(need,prog[id]||0),reward:{tickets:t,...(e?{eventTickets:e}:{}),pass:scope==='d'?20:60},done:(prog[id]||0)>=need,claimed:done.includes(id)}));
   return {daily:map(MISSIONS.d,S.mis.d,S.mis.cd,'d'),weekly:map(MISSIONS.w,S.mis.w,S.mis.cw,'w')};
  }
  function claimMission(scope,id){
@@ -499,23 +499,42 @@
   if(product==='pass')S.pass.premium=true;
   else if(product==='tickets10')S.tickets+=10;
   else if(product==='tickets100')S.tickets+=110;   // 할인 묶음(10% 덤)
+  else if(EV_PACKS[product]){const g=packWeek(),p=EV_PACKS[product];if((g[product]||0)>=p.max)return null;g[product]=(g[product]||0)+1;S.eventTickets+=p.n}
   else return null;
   (S.receipts||(S.receipts=[])).push(receipt);save();return receipt;
  }
 
- // ── 이벤트: 4총사 주간 픽업 ───────────────────────────────
+ // ── 이벤트: 8성 신수 주간 소환 ─────────────────────────────
+ // 조각은 네 신수가 함께 쓴다. 미션을 다 하면 2주, 반쯤 하면 한 달, 꾸러미를 사면 일주일에 100개가 모인다.
  const FOUR=D.units.filter(u=>u.kind==='four');
  const eventPortrait=id=>byId[id]?.kind==='four'?'art/four/'+id+'.webp?v=heaven42':'';
  function eventTaste(t=now()){return FOUR[weekNo(t)%FOUR.length]}
  const EV={direct:.05,fragPerPull:1,need:100,cost:1};
- function eventInfo(){const u=eventTaste();return {unit:u,frags:S.frags[u.id]||0,need:EV.need,direct:EV.direct,owned:!!owned(u.id),ends:(weekNo()+1)*7*864e5-3*864e5,tickets:S.eventTickets}}
- function eventPull(){
-  if(S.eventTickets<EV.cost)return null;S.eventTickets-=EV.cost;
-  const u=eventTaste();let got=null;
-  S.frags[u.id]=(S.frags[u.id]||0)+EV.fragPerPull;
-  if(rnd()*100<EV.direct||S.frags[u.id]>=EV.need){if(S.frags[u.id]>=EV.need)S.frags[u.id]-=EV.need;got={id:u.id,star:8,rar:'SR'};addCard(u.id,'SR',got)}
-  track('pull',1);return save()?{unit:u,got,frags:S.frags[u.id]}:null;
+ const fragSum=()=>FOUR.reduce((n,u)=>n+(S.frags[u.id]||0),0);
+ function eventInfo(){
+  const u=eventTaste(),w=weekNo(),frags=fragSum(),mine=!!owned(u.id);
+  return {unit:u,frags,need:EV.need,direct:EV.direct,owned:mine,ready:frags>=EV.need&&!mine,ends:(w+1)*7*864e5-3*864e5,tickets:S.eventTickets,
+   turns:FOUR.map((_,i)=>{const x=FOUR[(w+i)%FOUR.length];return {unit:x,weeks:i,owned:!!owned(x.id)}})};
  }
+ function eventPull(n=1){
+  if(![1,10].includes(n)||S.eventTickets<EV.cost*n)return null;S.eventTickets-=EV.cost*n;
+  const u=eventTaste(),got=[];
+  for(let i=0;i<n;i++){
+   S.frags[u.id]=(S.frags[u.id]||0)+EV.fragPerPull;
+   if(rnd()*100<EV.direct){const c={id:u.id,star:8,rar:'SR'};addCard(u.id,'SR',c);got.push(c)}
+  }
+  track('pull',n);return save()?{unit:u,got,n,frags:fragSum()}:null;
+ }
+ // 조각 100개로 이번 주 신수를 확정으로 받는다. 이미 있으면 아껴 두었다가 다음 신수에 쓴다.
+ function eventClaim(){
+  const e=eventInfo();if(!e.ready)return null;
+  let left=EV.need;for(const u of FOUR){const k=Math.min(left,S.frags[u.id]||0);S.frags[u.id]=(S.frags[u.id]||0)-k;left-=k}
+  const c={id:e.unit.id,star:8,rar:'SR'};addCard(c.id,'SR',c);return save()?c:null;
+ }
+ // 주간 꾸러미: 한 주에 살 수 있는 수가 정해져 있다.
+ const EV_PACKS={event10:{n:10,won:3900,max:2},event40:{n:40,won:14900,max:2}};
+ const packWeek=()=>{const w=weekNo();if(S.ev.week!==w)S.ev={week:w,got:{}};return S.ev.got};
+ function eventPacks(){const g=S.ev.week===weekNo()?S.ev.got:{};return Object.entries(EV_PACKS).map(([id,p])=>({id,...p,left:p.max-(g[id]||0)}))}
 
  // ── 랭킹: 끝없는 심연(로컬 기록) ─────────────────────────
  function abyssInfo(f){const w=Math.min(WN,10+Math.ceil(f/2)),l=(f-1)%LV+1;const base=stageInfo(w,l,0);return {...base,key:'abyss:'+f,floor:f,name:'심연 '+f+'층',rec:Math.round(D.pRef*Math.pow(base.hp*(1+f*.04),1/D.k)),hp:base.hp*(1+f*.04)}}
@@ -532,7 +551,7 @@
  function mailClaim(id){const m=S.mail.find(x=>x.id===id);if(!m||m.claimed)return null;m.claimed=true;grant(m.reward);return save()?m.reward:null}
  const NOTICES=[
   {id:'n1215',t:'새 카드 뽑기 오픈',b:'1·30·100회 뽑기와 천장이 생겼어요.'},
-  {id:'n1215b',t:'4총사 주간 픽업',b:'매주 한 맛씩 조각을 모아요.'},
+  {id:'n1215b',t:'★8 신수 소환',b:'매주 다른 신수가 와요. 조각 100개면 확정이에요.'},
   {id:'n1215c',t:'하드·헬 모드',b:'노말 40월드를 깨면 하드가 열려요.'}
  ];
  const notices=()=>NOTICES.map(n=>({...n,read:S.noticeRead.includes(n.id)}));
@@ -543,7 +562,7 @@
    missions:unlocked('missions')&&[...m.daily,...m.weekly].some(x=>x.done&&!x.claimed),
    pass:unlocked('pass')&&passRows().some(r=>r.open&&(!r.gotFree||S.pass.premium&&!r.gotPaid)),
    shop:!S.tut.packOpened&&(S.tut.step==='pack'||S.pending==='introPack'),mail:S.mail.some(x=>!x.claimed),notice:notices().some(n=>!n.read),
-   gacha:false,event:false
+   gacha:false,event:unlocked('event')&&(S.eventTickets>0||eventInfo().ready)
   };
  }
  function metric(k){if(!S.metrics[k]){S.metrics[k]=now()}}
@@ -566,7 +585,7 @@
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,
   unlocked,lockText,FEAT_KO,UNLOCK,
   missions,claimMission,track,passLevel,passRows,claimPass,PASS_LV,PASS_XP,fakeBuy,
-  eventInfo,eventPull,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
+  eventInfo,eventPull,eventClaim,eventPacks,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
   mailClaim,mailPush,notices,readNotice,badges,metric,markHint,
   tutStep:()=>S.tut.step};
 })(typeof window!=='undefined'?window:globalThis);

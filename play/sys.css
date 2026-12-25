@@ -342,3 +342,23 @@ html body #store .packSlot .booster.series53>i,html body .booster.series53>i{top
 .sysReveal .sysRevealBar .sysBtn.again62 :is(img,svg,i){display:none!important}
 .sysRevealBar .again62 b{font:inherit}.sysRevealBar .again62 small{font-size:.78em;opacity:.95}
 .two62{display:flex!important;flex-direction:column;align-items:center;white-space:nowrap;line-height:1.12}.two62 :is(b,small){white-space:nowrap!important}
+
+/* 8성 신수 소환 */
+#sysHub .sysSummonRow{position:static!important;margin:4px 0 8px!important;padding:0!important;background:none!important}
+#sysHub[data-section=event] .sysFrag{margin:7px 0!important}
+#sysHub .sysEvent .sysHave{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:end;gap:0 6px;margin-left:auto;text-align:center;white-space:nowrap}
+#sysHub .sysEvent .sysHave img{width:34px!important;height:34px!important;justify-self:end}
+#sysHub .sysEvent .sysHave b{font-size:18px;justify-self:start}
+#sysHub .sysEvent .sysHave small{grid-column:1/-1}
+.sysTurns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sysTurn{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:5px 6px;border-radius:12px;background:#fff8ea;border:1.5px solid #e0c99f;color:#49372d;white-space:nowrap}
+.sysTurn.now{border-color:#c18e4e;background:#fff0c9;box-shadow:inset 0 0 0 1px #c18e4e}
+.sysTurn img{width:clamp(38px,11dvh,84px);height:clamp(38px,11dvh,84px);object-fit:contain}
+.sysTurn span{display:grid;line-height:1.3}
+.sysTurn b{font-size:14px;font-weight:400}.sysTurn small{font-size:12px}
+.sysTo8{display:flex;align-items:center;gap:6px;min-height:44px;margin-left:auto;padding:2px 12px 2px 6px;border:2px solid #c18e4e;border-radius:12px;background:linear-gradient(95deg,#24132b,#4a2648);font:inherit;text-align:left;white-space:nowrap}
+.sysTo8 img{width:38px;height:38px;object-fit:contain}
+.sysTo8 span{display:grid;line-height:1.25}
+#sysHub .sysTo8 b{font-size:14px!important;font-weight:400;color:#ffe08a!important;text-shadow:none!important}
+#sysHub .sysTo8 small{font-size:12px;color:#fff3cf!important;opacity:1;text-shadow:none!important}
+.sysGachaTop .sysTo8~.sysInfo{margin-left:0!important}
