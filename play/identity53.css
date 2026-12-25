@@ -104,3 +104,8 @@
  :is(#shopDetail,#store .srDetail) .goodsPart>.itemEdge{position:static!important;order:-1!important;border:0!important;flex:none;height:auto!important;width:auto!important}
  :is(#shopDetail,#store .srDetail) .goodsPart>.itemEdge .useBadge{position:static!important}
 }
+
+/* The two buttons beside the title of the notebook: the word stands clear of the picture and of the gold frame. */
+@layer identity53{
+ #sysHub#sysHub#sysHub .sysHead :is(.p16Story,.sysTutAgain)[data-glyph]:not([hidden]){padding-inline:14px!important;width:auto!important;min-width:max-content!important}
+}

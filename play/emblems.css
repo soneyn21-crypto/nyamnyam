@@ -236,7 +236,9 @@
 @layer emblems{
  #sysHub .sysTabs{display:grid!important;grid-template-columns:repeat(11,minmax(0,1fr))!important;gap:0!important;padding:2px!important;mask:none!important;overflow:visible!important}
  #sysHub .sysTabs .sysTab[data-tab]{width:100%!important;min-width:0!important;min-height:42px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;padding:1px 0!important;gap:1px!important;line-height:1.1!important;font-size:clamp(12px,2.15vw,16px)!important}
- #sysHub .sysTabs .sysTab .r16TabIco{margin:0!important;width:clamp(21px,6dvh,29px)!important;height:clamp(21px,6dvh,29px)!important}
+ #sysHub .sysTabs .sysTab .r16TabIco{margin:0!important;width:clamp(16px,5dvh,22px)!important;height:clamp(16px,5dvh,22px)!important}
+ #sysHub .sysTabs .sysTab[data-tab][data-tab]{min-height:clamp(46px,13dvh,60px)!important;gap:1px!important;padding:3px 0 5px!important}
+ #sysHub .sysTabs .sysTab[data-tab] span{line-height:1.05!important;font-size:clamp(12.5px,3.5dvh,15px)!important}
  #sysHub .sysTab.locked::after{content:''!important;right:4%!important;top:0!important;background:url(art/kitchen/lock.webp) center/contain no-repeat!important;width:14px;height:14px}
  @media(max-width:520px){#sysHub .sysTabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
  #store .stdChips button[data-glyph]{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;line-height:1.1!important;white-space:nowrap!important;padding:0!important;gap:1px!important;--sz:21px}
