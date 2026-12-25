@@ -35,13 +35,13 @@ window.nyamVolley=(()=>{
  claw:ed2c0e feather:ff3028 fang:ef3113 lance:29cafa star:ffb30e lance:ff9e18 flame:ff5516 hammer:ffb533 ring:6571ff leaf:38ee93
  hammer:ffb915 feather:ff3600 tide:814bff rose:f41246 lance:ffce33 bolt:58edbb gold:ff461f flame:ff1d04 claw:10d7b2 bolt:18cbff`.trim().split(/\s+/).map(s=>s.split(':'))
  // Every yorimon has its own painted blow: art/fx/shots.webp, 128 px each, 12 to a row, head to the right.
- const T=128,sheet=new Image();sheet.decoding='async';sheet.src='art/fx/shots.webp?v=1'
+ const T=128,sheet=new Image();sheet.decoding='async';sheet.src='art/fx/shots.webp?v=3'
  let ready=false;sheet.decode().then(()=>{ready=true;cache.clear()}).catch(()=>{})
  // Which picture a guest without a row of its own throws.
  const kin={sword:22,twin:77,claw:44,spear:1,bow:14,cannon:69,dart:47,spirit:80,magic:80,breath:26,fist:21,charge:58,blunt:15,gust:43,frost:101,food:6}
  // The colour of its skill follows the figure on the board, not the recipe it was cooked from.
  const kinds={f:'fire',w:'water',i:'ice',n:'nature',e:'earth',h:'holy',m:'magic',l:'lightning'}
- const tones='fmnwefhhff fhhfewffmw ehlwmfmefh nhfwenhffm wwweffmelf mfhmeflefw fmemnwhmfh elhffwweem fffwhfflmn ffwfhnffhl inmlmi'.replace(/ /g,'')
+ const tones='fmnwefhhff fhhfewffmw ehlwmfmefh nhfwenhffm wwweffmelf mfhmeflefw fmemnwhmfh elhffwweem fffwhfflmn ffwfhnffhl inmlie'.replace(/ /g,'')
  const element=id=>kinds[tones[id-1]]
  const cache=new Map()
  const canvas=()=>{const k=document.createElement('canvas');k.width=k.height=T;return k}

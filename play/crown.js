@@ -13,9 +13,9 @@ globalThis.regalia=(()=>{
   98:['홍련 마왕','마라 대연회','realm0','#ff3624',8,'마라 겁화'],
   99:['태양 재규어','피에스타 플래터','realm0','#ffb023',9,'태양의 발톱']
  }
- const hues={91:'#ff6b16',92:'#ff4413',100:'#28dfff',101:'#8fe6ff',103:'#b866ff',104:'#ffd52e'}
+ const hues={91:'#ff6b16',92:'#ff4413',100:'#28dfff',101:'#8fe6ff',103:'#ffb02e',104:'#ffd52e',105:'#9fdcff',106:'#ff9a3c'}
  const color=n=>units[n]?.[3]||hues[n]
- const cue={91:0,92:1,100:2,101:3,103:1,104:2},icon=n=>units[n]?.[4]??cue[n]
+ const cue={91:0,92:1,100:2,101:3,103:1,104:2,105:3,106:0},icon=n=>units[n]?.[4]??cue[n]
  const cache={}
  function tex(name){
   if(!cache[name]){let a=new Image();a.src='art/v53/'+name+'.webp?v=21';cache[name]=a}
@@ -123,12 +123,12 @@ globalThis.regalia=(()=>{
   const drive=1-exp(-17*t),fade=1-smooth((t-.38)/.62)
   c.save();c.globalAlpha*=fade
   c.save();c.scale(1,.44)
-  halo(c,0,0,.99*drive,'#1b0918',.92)
+  halo(c,0,0,.99*drive,'#4a240e',.55)
   for(let j=0;j<(lite?5:10);j++){
    const a=j*2.4+seed,reach=drive*(.62+.67*(j%5)/4)
    c.save();c.rotate(a)
    c.beginPath();c.moveTo(0,0);c.lineTo(reach*.36,.05);c.lineTo(reach*.54,-.057);c.lineTo(reach*.77,.03);c.lineTo(reach,0)
-   c.strokeStyle='#23101a';c.lineWidth=.057*(1-.81*t);c.stroke()
+   c.strokeStyle='#4a240e';c.lineWidth=.057*(1-.81*t);c.stroke()
    c.strokeStyle=col;c.lineWidth=.022*(1-t);c.stroke()
    c.restore()
   }
@@ -141,7 +141,7 @@ globalThis.regalia=(()=>{
    const r=(.033+.015*(j%5))*(1-u*u)
    c.save();c.translate(x,y);c.rotate(a+u*(j%2?7:-5))
    c.beginPath();c.moveTo(-r,-r);c.lineTo(.56*r,-1.31*r);c.lineTo(1.2*r,.23*r);c.lineTo(.15*r,1.3*r);c.lineTo(-r,.46*r);c.closePath()
-   c.fillStyle='#241328';c.fill()
+   c.fillStyle='#5b3017';c.fill()
    shard(c,-r,-r,r*2,r*.7,r*.48,j%3?col:'#ffefbf')
    c.restore()
   }
@@ -276,11 +276,11 @@ globalThis.regalia=(()=>{
  // A short, dark pressure front gives the hot edge contrast even on grass.
  // Its far side runs up the lane, then the heavy chips overtake the rim.
  const fault=new Path2D('M0 0 L.21 -.054 .34 .012 .57 -.065 .76 -.031 .98 .072 .73 .003 .56 .027 .35 .085 .23 .042Z')
- const chipBody=new Path2D('M-.93 -.53 L-.22 -1.16 .83 -.53 1 .46 .13 .92 -.79 .49Z')
- const chipFace=new Path2D('M-.93 -.53 L-.22 -1.16 .83 -.53 .11 .02Z')
+ const chipBody=new Path2D('M-1 -.1 Q-.9 -.95 -.1 -1.05 Q.85 -.95 1 .05 Q.8 .9 .1 .82 Q-.75 .8 -1 -.1Z')
+ const chipFace=new Path2D('M-.74 -.16 Q-.66 -.76 -.08 -.82 Q.62 -.74 .74 0 Q.3 .3 -.2 .22 Q-.6 .16 -.74 -.16Z')
  function rupture(c,n,t,col,lite,angle){
   if(t>=.94)return
-  const hot=n===92||n===98,ice=n===100||n===93,blade=n===97||n===99
+  const hot=n===92||n===98||n===103||n===104||n===106,ice=n===100||n===93||n===101||n===105,blade=n===97||n===99
   const u=sat((t-.035)*2.35),r=.14+1.58*(1-(1-u)**4),weight=1-smooth((t-.22)*1.58)
   const edge=ice?'#beffff':hot?'#ffe65c':'#fff3cf'
   c.save()
@@ -292,7 +292,7 @@ globalThis.regalia=(()=>{
     const a=start+j*2.094+t*.57,b=a+1.53+.16*j
     c.beginPath();c.arc(0,0,r,a,b)
     c.quadraticCurveTo(r*.68*cos((a+b)/2),r*.68*sin((a+b)/2),r*.95*cos(a),r*.95*sin(a));c.closePath()
-    c.fillStyle=ice?'rgba(7,25,72,.37)':'rgba(41,14,34,.35)';c.fill()
+    c.fillStyle=ice?'rgba(7,25,72,.37)':'rgba(110,60,22,.2)';c.fill()
     c.beginPath();c.arc(0,0,r*.96,a,b-.12)
     c.lineWidth=.084*(1-u)+.012;c.strokeStyle=col;c.stroke()
     c.beginPath();c.arc(0,0,r,a+.19,b-.27)
@@ -301,7 +301,7 @@ globalThis.regalia=(()=>{
    c.restore()
   }
   if(t<.29){
-   const f=1-smooth(t/.29),col2=ice?'#122778':hot?'#740323':'#250c27'
+   const f=1-smooth(t/.29),col2=ice?'#122778':hot?'#8a2a10':'#6a3a1a'
    c.save();c.rotate(angle)
    c.globalAlpha=f
    c.scale(.61+.71*(1-f),.39+.65*(1-f))
@@ -328,7 +328,7 @@ globalThis.regalia=(()=>{
    c.save();c.translate(x,y);c.rotate(ice||hot?Math.atan2(dy+4*h*(v*2-1),dx)+PI/2:a+v*8)
    c.scale(s,s*(ice?2.25:hot?1.75:1))
    c.globalAlpha=1-smooth((v-.66)*3)
-   c.fillStyle=ice?'#08399d':hot?'#670421':'#221321';c.fill(chipBody)
+   c.fillStyle=ice?'#08399d':hot?'#7a2410':'#5b3017';c.fill(chipBody)
    c.fillStyle=j%2?col:edge;c.fill(chipFace)
    if(ice||hot)shard(c,0,-.72,0,1.75,.23,edge)
    c.restore()

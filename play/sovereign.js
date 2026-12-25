@@ -7,13 +7,15 @@ window.sovereign=(()=>{
   100:['해룡 황제','황제 해물 짬뽕','sea100','#66edff'],
   // Drawn plates without a jointed rig: the entrance paints the full figure.
   101:['빙수산맥 빙하룡','팥빙수','sea100','#8fe6ff'],
-  103:['오골 흑봉황','오골계 삼계탕','realm0','#b866ff'],
-  104:['숯불 뇌룡왕','장어 숯불구이','realm1','#ffd52e']
+  103:['오골 흑봉황','오골계 삼계탕','realm0','#ffb02e'],
+  104:['숯불 뇌룡왕','장어 숯불구이','realm1','#ffd52e'],
+  105:['고대빙하 매머드','물냉면','sea100','#9fdcff'],
+  106:['갈비성채 현무','갈비찜','realm0','#ff9a3c']
  }
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
  const tau=2*Math.PI
  function load(path){
-  const img=new Image();img.src='art/v53/'+path+'.webp?v=21'
+  const img=new Image();img.src='art/v53/'+path+'.webp?v=22'
   return img
  }
  function light(c,x,y,r,color,power){
@@ -136,7 +138,7 @@ window.sovereign=(()=>{
    if(!short){
     globalThis.stdMusic?.duck?.(3700,.22)
     if(no<91)globalThis.combatAudio?.accent?.(no===77||no===74?'slice':no===76||no===84?'wave':'area')
-    else sound=globalThis.combatAudio?.ui('audio/'+({101:'sovereign100',103:'arrival92',104:'arrival98'}[no]||(no>=92&&no<=99?'arrival':'sovereign')+no)+'.mp3?v=call2',.94)
+    else sound=globalThis.combatAudio?.ui('audio/'+({101:'sovereign100',103:'arrival92',104:'arrival98',105:'sovereign100',106:'arrival97'}[no]||(no>=92&&no<=99?'arrival':'sovereign')+no)+'.mp3?v=call2',.94)
    }
    let pulsed=false
    function frame(now){

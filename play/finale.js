@@ -29,8 +29,10 @@ window.finale=(()=>{
   100:['해룡 뇌격','#7fe8ff'],
   101:['빙하 대붕괴','#a9ecff'],
   102:['천년 숲의 돌진','#b8f07a'],
-  103:['흑염 봉황참','#d79bff'],
-  104:['천뢰의 북소리','#ffe25a'],
+  103:['흑염 봉황참','#ffc24d'],
+  104:['숯불 천뢰','#ffe25a'],
+  105:['빙하 대돌진','#bfe9ff'],
+  106:['갈비뼈 대지진','#ffb45c'],
   57:['뇌전 면룡파','#8fd8ff'],
   58:['황금뿔 지진','#ffc14a'],
   59:['홍염 이빨','#ff7a4a'],
@@ -39,7 +41,7 @@ window.finale=(()=>{
  const sheets=new Map(),cuts=[0,.1,.23,.43,.63,.82,1];
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+n+'.webp?v=2';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+n+'.webp?v=3';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
  function draw(c,a,t,W,H,low){
