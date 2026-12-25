@@ -550,6 +550,12 @@
  function markHint(k){if(S.tut.hints[k])return false;S.tut.hints[k]=1;save();return true}
 
  S=load();if(!invalid){flushGold();stable=JSON.stringify(S)}
+ // A figure whose star changed moves to a seat of its new class, or trades places; nothing is lost from the collection.
+ for(const form of [S.form,...(S.decks||[])]){const seats=form?.slots;if(!Array.isArray(seats))continue;
+  for(let i=0;i<seats.length;i++){const id=seats[i];if(!id||slotFits(i,id))continue;
+   let j=seats.findIndex((x,k)=>!x&&slotFits(k,id));if(j<0)j=seats.findIndex((x,k)=>x&&slotFits(k,id)&&slotFits(i,x));
+   if(j<0){seats[i]=null;continue}[seats[i],seats[j]]=[seats[j],id]}
+  while(formCost(seats)>D.costCap){const k=seats.findIndex(Boolean);if(k<0)break;seats[k]=null}}
  if(!S.form.slots.some(Boolean))try{recommend(1,0)}catch{}
  root.nyamSys={KEY,D,byId,exclusive,get issue(){return issue},get state(){return S},save,reload(){S=load();if(!invalid){flushGold();stable=JSON.stringify(S)}return S},reset(){S=fresh();seedStart(S);save();return S},
   setRandom(f){rnd=f},dayKey,weekNo,

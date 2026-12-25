@@ -1,4 +1,4 @@
-// One pre-painted, transparent tile per unit. No per-frame paths or particle emitters.
+// One painted, transparent tile per unit. No per-frame paths or particle emitters.
 window.nyamVolley=(()=>{
  const styles={
   twin:['M4 44 Q45 9 92 35 Q59 21 4 44 M14 63 Q53 30 96 48 Q58 43 14 63',.15],
@@ -34,21 +34,39 @@ window.nyamVolley=(()=>{
  fang:ffa032 bolt:ffe13d spark:ffb841 blade:ff7318 gold:ff2815 tide:00c5f1 twin:ff6d65 fan:f47724 hammer:f39410 ring:9035ff
  claw:ed2c0e feather:ff3028 fang:ef3113 lance:29cafa star:ffb30e lance:ff9e18 flame:ff5516 hammer:ffb533 ring:6571ff leaf:38ee93
  hammer:ffb915 feather:ff3600 tide:814bff rose:f41246 lance:ffce33 bolt:58edbb gold:ff461f flame:ff1d04 claw:10d7b2 bolt:18cbff`.trim().split(/\s+/).map(s=>s.split(':'))
+ // Every yorimon has its own painted blow: art/fx/shots.webp, 128 px each, 12 to a row, head to the right.
+ const T=128,sheet=new Image();sheet.decoding='async';sheet.src='art/fx/shots.webp?v=1'
+ let ready=false;sheet.decode().then(()=>{ready=true;cache.clear()}).catch(()=>{})
+ // Which picture a guest without a row of its own throws.
+ const kin={sword:22,twin:77,claw:44,spear:1,bow:14,cannon:69,dart:47,spirit:80,magic:80,breath:26,fist:21,charge:58,blunt:15,gust:43,frost:101,food:6}
+ // The colour of its skill follows the figure on the board, not the recipe it was cooked from.
+ const kinds={f:'fire',w:'water',i:'ice',n:'nature',e:'earth',h:'holy',m:'magic',l:'lightning'}
+ const tones='fmnwefhhff fhhfewffmw ehlwmfmefh nhfwenhffm wwweffmelf mfhmeflefw fmemnwhmfh elhffwweem fffwhfflmn ffwfhnffhl inmlmi'.replace(/ /g,'')
+ const element=id=>kinds[tones[id-1]]
  const cache=new Map()
+ const canvas=()=>{const k=document.createElement('canvas');k.width=k.height=T;return k}
+ function painted(n){
+  const x=(n-1)%12*T,y=Math.floor((n-1)/12)*T,tile=canvas(),back=canvas()
+  if(y>=sheet.naturalHeight)return
+  tile.getContext('2d').drawImage(sheet,x,y,T,T,0,0,T,T)
+  const c=back.getContext('2d');c.translate(0,T);c.scale(1,-1);c.drawImage(tile,0,0)
+  return {tile,back}
+ }
  function get(id,kind,edge){
-  const row=rows[id-1]||[({sword:'blade',spear:'lance',charge:'fang',bow:'lance',cannon:'gold',spirit:'ring',food:'leaf',frost:'thorn',breath:'flame',fist:'fang',magic:'spark',gust:'tide',blunt:'hammer',dart:'thorn'})[kind]||kind||'spark',(edge||'#ffb831').slice(1)]
-  const key=rows[id-1]?id:row.join('')
+  const key=tones[id-1]?id:kind||'spark'
   if(cache.has(key))return cache.get(key)
-  const [shape,tone]=row,[path,arc,spin=0]=styles[shape]||styles.spark
+  const row=rows[id-1]||[({sword:'blade',spear:'lance',charge:'fang',bow:'lance',cannon:'gold',spirit:'ring',food:'leaf',frost:'thorn',breath:'flame',fist:'fang',magic:'spark',gust:'tide',blunt:'hammer',dart:'thorn'})[kind]||'spark',(edge||'#ffb831').slice(1)]
+  const [shape,tone]=row,[path,arc]=styles[shape]||styles.spark
+  const art=ready&&painted(tones[id-1]?id:kin[kind]||8)
+  if(art){
+   // Only a star or a blade wheel without a tail may turn on itself.
+   const v={shape,tone,...art,arc:arc*.55,spin:id===3?7:id===51?6:0,scale:1.62}
+   cache.set(key,v);return v
+  }
   const tile=document.createElement('canvas');tile.width=tile.height=96
   const c=tile.getContext('2d'),outline=new Path2D(path)
-  c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#351526bd';c.stroke(outline)
-  c.lineWidth=2.4;c.strokeStyle='#'+tone;c.stroke(outline)
-  const g=c.createLinearGradient(22,12,39,78)
-  g.addColorStop(0,'#'+tone);g.addColorStop(.48,'#fffced');g.addColorStop(.64,'#'+tone);g.addColorStop(1,'#'+tone+'70')
-  c.fillStyle=g;c.fill(outline,'evenodd')
-  const v={shape,tone,tile,arc,spin}
-  cache.set(key,v);return v
+  c.lineJoin='round';c.lineWidth=2.4;c.strokeStyle='#'+tone;c.stroke(outline);c.fillStyle='#'+tone;c.fill(outline,'evenodd')
+  return {shape,tone,tile,back:tile,arc,spin:0,scale:1}
  }
- return {get,rows}
+ return {get,rows,element}
 })()

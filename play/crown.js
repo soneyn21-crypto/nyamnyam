@@ -13,9 +13,9 @@ globalThis.regalia=(()=>{
   98:['홍련 마왕','마라 대연회','realm0','#ff3624',8,'마라 겁화'],
   99:['태양 재규어','피에스타 플래터','realm0','#ffb023',9,'태양의 발톱']
  }
- const hues={91:'#ff6b16',92:'#ff4413',100:'#28dfff'}
+ const hues={91:'#ff6b16',92:'#ff4413',100:'#28dfff',101:'#8fe6ff',103:'#b866ff',104:'#ffd52e'}
  const color=n=>units[n]?.[3]||hues[n]
- const cue={91:0,92:1,100:2},icon=n=>units[n]?.[4]??cue[n]
+ const cue={91:0,92:1,100:2,101:3,103:1,104:2},icon=n=>units[n]?.[4]??cue[n]
  const cache={}
  function tex(name){
   if(!cache[name]){let a=new Image();a.src='art/v53/'+name+'.webp?v=21';cache[name]=a}

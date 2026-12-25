@@ -330,8 +330,8 @@
   const reach=Math.min(r*.86,len*.7),sx=ax+ux*reach,sy=ay+uy*reach;
   const spec=describe(u),no=Number(globalThis.art53?.resolve(u.id)?.slice(1))
   if(globalThis.nyamVolley){
-   const mark=nyamVolley.get(no,spec.kind,spec.edge)
-   streaks.set(i,{i,u,target,mark,sx,sy,bx,by,lead:leadMs,size:Math.max(19,Math.min(53,h*(simple?1.03:1.38))),
+   const mark=nyamVolley.get(no,spec.kind,unitFx.profile(u.id,u.grade).edge)
+   streaks.set(i,{i,u,target,mark,sx,sy,bx,by,lead:leadMs,size:mark.scale*Math.max(20,Math.min(46,h*(simple?1.03:1.3))),
     simple:true,start:performance.now(),shown:false})
    stat.batched=(stat.batched||0)+1
    startSparks();return
@@ -523,7 +523,7 @@
    const end=globalThis.enemyPaintPoint?.(target);
    const dx=(end?.[0]??f.bx)-sx,dy=(end?.[1]??f.by)-sy;
    if(f.mark){
-    const {tile,arc,spin}=f.mark
+    const {arc,spin}=f.mark,tile=dx<0?f.mark.back:f.mark.tile
     const p=Math.min(1,age/lead),bend=arc*Math.min(106,Math.hypot(dx,dy)),swing=4*p*(1-p)*bend
     const x=sx+p*dx,y=sy+p*dy-swing,a=Math.atan2(dy-4*bend*(1-2*p),dx)+spin*p
     if(!battleScene.composite(tile,x,y,a,size,size,1,'shots')){
@@ -867,7 +867,7 @@
     if(!prev?.slam||now>=prev.until+44)reactions.set(e,f);
     continue;
    }
-   const color=({water:'#52dcff',ice:'#91ffff',earth:'#ff923d',magic:'#cc84ff',fire:'#ff5424',holy:'#ffe467',nature:'#87f849'})[q.rangeElement]||
+   const color=({water:'#52dcff',ice:'#91ffff',earth:'#ff923d',magic:'#cc84ff',fire:'#ff5424',holy:'#ffe467',nature:'#87f849',lightning:'#ffe14a'})[q.rangeKind&&globalThis.nyamVolley?.element?.(Number(globalThis.art53?.resolve(q.dishId)?.slice(1)))||q.rangeElement]||
     (q.dishId?unitFx.profile(q.dishId,q.grade).edge:'#ffbe35');
    const f=q.feel={x,y,start:now,until:now+hold,hold,heavy,kick:major?14:heavy?12:8,
     group:hits.length>1,r:Math.max(16,h),count:dense?4:heavy?10:6,color};
@@ -1274,7 +1274,8 @@
   if(!sparkLayer.isConnected)field.append(sparkLayer)
   globalThis.stdBattleFx.warmSurface?.()
  }
- window.stdBattleFx={preparePasses,tier,preferRange,sweep,clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
+ const looks=u=>globalThis.nyamVolley?.element?.(Number(globalThis.art53?.resolve(u.id)?.slice(1)));
+ window.stdBattleFx={preparePasses,tier,preferRange,sweep,clear,atlas,sheetSlot,slots,slot,reactions,contacts,ownsFlight:u=>!!u&&ok(player),describe,SHAPE,SIGNATURE,pickTarget,paint,point,origin,shoot,impact,skillFx,ready,element:u=>looks(u)||globalThis.unitFx?.profile(u.id,u.grade).element||UNIT[u.id]||ROLE_EL[dish(u.id).role]||'nature',weapon:weaponOf,ROLE,SKILL,stat,live:()=>live,count:()=>layer?layer.childElementCount:0};
 })();
 
 // Area art has its own surface. Never lease or evict an impact strip.
@@ -1504,7 +1505,7 @@
   if(now-(accentAt.get(c.u)??-Infinity)<(globalThis.stdPower?.low?540:390)||!surface())return;
   accentAt.set(c.u,now);
   const [x,y,h]=globalThis.enemyPaintPoint?.(c.target)||fx.point(c.target);
-  const el=skill==='chain'?'lightning':skill==='burn'?'fire':skillRange.describe(dish(c.u.id),c.u.grade).element;
+  const el=skill==='chain'?'lightning':skill==='burn'?'fire':fx.element(c.u);
   focus(el,skill,x,y,Math.max(H*.15,Math.min(H*.23,h*2)),false);
  };
  function drawFocus(a,t){
@@ -1895,6 +1896,8 @@
   fx.rangeCast(q.i,u,{...spec,x,y,w,h,cx,cy,d:e.d,uid:e.uid,angle:Math.atan2((cy-y)/h,(cx-x)/w),contactOnly:true},[e]);
  };
  function rangeCast(i,u,area,victims){
+  // Painted in the colour of the figure that casts it. Reach, damage and victims stay as resolved.
+  area={...area,element:fx.element(u)};
   if(!playing||ended||paused||modal||document.hidden)return;
   const rank=fx.tier(u.id,u.grade);
   if(!area.contactOnly)fx.preferRange(i,u,rank,area,victims);
@@ -1932,6 +1935,12 @@
    enqueue({...area,kind:'echo',sovereign:no,from:[area.x*W/100,area.y*H/100],
     hits:[],size:H*.28,echo:true},[],345);
    return;
+  }
+  // A six star without a crown rig still has its own drawn skill.
+  if(!signature&&!area.contactOnly&&rank>=2&&globalThis.finale?.has(no)&&finale.ready(no)&&![...casts].some(c=>c.area.finale&&c.elapsed<c.ms*.6)){
+   globalThis.regalia?.accent(no);
+   enqueue({...area,kind:'finale',finale:no,great:rank>=3,size:Math.min(W*.62,H*.74)},[],1150/Math.sqrt(Math.max(1,speed)));
+   return
   }
   if(!signature&&(rank===1||!hasRoom(false))){
    const target=victims.find(e=>e.uid===area.uid);

@@ -4,7 +4,11 @@ window.sovereign=(()=>{
   ...globalThis.regalia?.units,
   91:['황소 괴수왕','비프 웰링턴','realm0','#ffa94f'],
   92:['불멸의 불사조','궁중 신선로','realm1','#ffbd52'],
-  100:['해룡 황제','황제 해물 짬뽕','sea100','#66edff']
+  100:['해룡 황제','황제 해물 짬뽕','sea100','#66edff'],
+  // Drawn plates without a jointed rig: the entrance paints the full figure.
+  101:['빙수산맥 빙하룡','팥빙수','sea100','#8fe6ff'],
+  103:['오골 흑봉황','오골계 삼계탕','realm0','#b866ff'],
+  104:['숯불 뇌룡왕','장어 숯불구이','realm1','#ffd52e']
  }
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
  const tau=2*Math.PI
@@ -93,7 +97,7 @@ window.sovereign=(()=>{
  function show(no,grade,cell,short,reduced,done){
   const [title,dish,back,color]=roles[no],tag=String(no).padStart(3,'0')
   const name=window.nyamSys?.byId['r'+tag]?.name||title
-  const bg=load(back),still=load(tag+'-3-'+(no<91?imperial.sizes[no-71]:no===100?896:no===99?462:no>92?512:627)),atlas=short?null:globalThis.crownRig?.load(no)
+  const bg=load(back),still=load(tag+'-3-'+(no<91?imperial.sizes[no-71]:no===100?896:no===99?462:no>92?512:627)),atlas=short||no>100?null:globalThis.crownRig?.load(no)
   const scene=document.createElement('div')
   scene.className='summonScene scRegal sovereign'
   scene.dataset.unit=tag;scene.setAttribute('role','status')
@@ -132,7 +136,7 @@ window.sovereign=(()=>{
    if(!short){
     globalThis.stdMusic?.duck?.(3700,.22)
     if(no<91)globalThis.combatAudio?.accent?.(no===77||no===74?'slice':no===76||no===84?'wave':'area')
-    else sound=globalThis.combatAudio?.ui('audio/'+(no>=92&&no<=99?'arrival':'sovereign')+no+'.mp3?v=call2',.94)
+    else sound=globalThis.combatAudio?.ui('audio/'+({101:'sovereign100',103:'arrival92',104:'arrival98'}[no]||(no>=92&&no<=99?'arrival':'sovereign')+no)+'.mp3?v=call2',.94)
    }
    let pulsed=false
    function frame(now){
