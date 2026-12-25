@@ -24,6 +24,8 @@ globalThis.crownRig=(()=>{
  const bank={},reduce=matchMedia('(prefers-reduced-motion: reduce)')
  function load(n){
   globalThis.regalia?.warm(n)
+  if(globalThis.puppet?.full(n))return bank[n]=puppet.tex(n)
+  if(globalThis.puppet?.has(n))puppet.tex(n)
   if(globalThis.regalia?.units[n])return bank[n]=regalia.tex(regalia.plate(n))
   if(!cuts[n])return
   if(!bank[n]){const im=new Image();im.src='art/v53/rig'+n+'.webp';bank[n]=im}
@@ -200,8 +202,9 @@ globalThis.crownRig=(()=>{
  }
  function paint(c,n,f,x,y,width,face=1,skin){
   c.save();c.translate(x,y);c.scale(face*width/1000,width/1000);c.translate(-500,-500)
-  if(n<91&&!rigs[n])imperial.crest(c,n,f)
-  const result=rigs[n]?rigs[n](brush(c,n,skin),f):regalia.actor(c,n,f)
+  if(n>70&&n<91&&!rigs[n])imperial.crest(c,n,f)
+  // 7성 등장 장면(93~99번)은 그 장면용 큰 그림을 그대로 쓴다
+  const result=globalThis.puppet?.full(n)&&!(f.intro&&n<100)?puppet.paint(c,n,f):rigs[n]?rigs[n](brush(c,n,skin),f):regalia.actor(c,n,f)
   c.restore()
   for(const p of Object.values(result)){
    if(p.done)continue
@@ -244,7 +247,7 @@ globalThis.crownRig=(()=>{
   im.decode().then(()=>{if(canvas.isConnected)renderActor(actor,performance.now())}).catch(()=>{})
  }
  function active(a){
-  return !!a?.canvas.isConnected&&!!bank[a.n].naturalWidth&&!reduce.matches
+  return !!a?.canvas.isConnected&&bank[a.n].complete&&!!bank[a.n].naturalWidth&&!reduce.matches
  }
  function aim(a,x){
   const u=player.board[a.i],at=u?.largeAt
@@ -311,7 +314,7 @@ globalThis.crownRig=(()=>{
   const a=byCell.get(grids[i]);if(!active(a))return
   const x=area.cx,y=area.cy
   aim(a,x);a.cast=a.at;a.last=-Infinity;a.prev=performance.now();renderActor(a,a.prev)
-  if(!compact)emit($('enemies'),a,x,y,speed,true)
+  if(!compact&&a.n<=100&&a.n>70)emit($('enemies'),a,x,y,speed,true)
  }
  const strikeLength={91:.39,92:.353,93:.34,94:.29,95:.36,96:.39,97:.305,98:.375,99:.245,100:.236}
  function renderActor(a,now){
@@ -334,7 +337,7 @@ globalThis.crownRig=(()=>{
   const brace=impactPrefs.hold?Math.min(.058,duration*.18):0
   const strike=hit<duration?.5+.5*Math.max(0,hit-brace)/(duration-brace):prep
   const charge=(!idle&&u.rangeEnergy&&u.rangeWait>0&&u.rangeWait<.46)?1-u.rangeWait/.46:0
-  const rateLimit=(strike>=0||skill>=0)?(lite?32:15):(lite?68:30)
+  const rateLimit=(strike>=0||skill>=0)?(lite?32:15):(lite?68:byCell.size>5?41:30)
   if(now-a.last<rateLimit)return
   a.last=now;if(canvas.hidden)canvas.hidden=false;if(!piece.classList.contains('rigHidden')){piece.classList.add('rigHidden');piece.closest('.idleLife')?.classList.add('rigLife')}
   if(a.aim!==a.face&&((strike<.18&&skill<0)||hit<.022||cast<.022))a.face=a.aim
@@ -350,7 +353,7 @@ globalThis.crownRig=(()=>{
   // The paths for the axe arc and charge are still vector-painted.
   const gathering=impactPrefs.sprites&&skill<0&&strike===prep&&prep>=0
   const axe=impactPrefs.sprites&&n===91&&f.hit>.13&&(skill>=0||strike!==prep)
-  const c=battleScene.pen(a,!gathering&&!axe&&(rigs[n]||[93,94,95,99].includes(n)))
+  const c=battleScene.pen(a,!gathering&&!axe&&(rigs[n]||globalThis.puppet?.full(n)||[93,94,95,99].includes(n)))
   if(!a.direct){c.boardParts=lite;c.clearRect(0,0,w,w)}
   c.save()
   c.translate(w/2,w/2);c.scale(side/1000,side/1000)
@@ -404,6 +407,7 @@ globalThis.crownRig=(()=>{
  // Contact points drive both the in-game cast and the offline editor.
  const attacks={
   ...Object.fromEntries(Object.entries(globalThis.regalia?.units||{}).map(([n,r])=>[n,{from:n==='96'?Array.from({length:9},(_,i)=>'head'+i):['tip'],color:r[3],name:r[5]}])),
+  ...Object.fromEntries(Object.keys(globalThis.puppetData||{}).filter(n=>n>100||n<71).map(n=>[n,{from:['mouth'],color:globalThis.regalia?.color(+n)||'#ffd36a',name:'관절 공격'}])),
   91:{from:['tip'],color:'#ffb045',name:'도끼날 · 내려찍기 → 지면 파열'},
   92:{from:['left','right'],color:'#ff6316',name:'양쪽 날개 끝 · 하강 → 화염 깃 쇄도'},
   100:{from:['mouth'],color:'#16daff',name:'입 · 들숨 → 수압 브레스'}
@@ -472,7 +476,8 @@ globalThis.crownRig=(()=>{
  }
  function trace(surface,sprite,x,y,rate){
   const a=byCell.get(sprite?.closest('.cell'))
-  if(!active(a))return false
+  // 관절 요리몬은 저마다 따로 그린 투사체를 쏜다
+  if(!active(a)||a.n>100||a.n<71)return false
   if(a.at-a.cast<.065)return true
   emit(surface,a,x,y,rate,false)
  }

@@ -107,7 +107,7 @@ window.sovereign=(()=>{
  function show(no,grade,cell,short,reduced,done){
   const [title,dish,back,color]=roles[no],tag=String(no).padStart(3,'0')
   const name=window.nyamSys?.byId['r'+tag]?.name||title
-  const bg=load(back),still=load(tag+'-3-'+(no<91?imperial.sizes[no-71]:no===100?896:no===99?462:no>92?512:627)),atlas=short||no>100?null:globalThis.crownRig?.load(no)
+  const bg=load(back),still=load(tag+'-3-'+(no<91?imperial.sizes[no-71]:no===100?896:no===99?462:no>92?512:627)),atlas=short||no>100&&!globalThis.puppet?.has(no)?null:globalThis.crownRig?.load(no)
   const scene=document.createElement('div')
   scene.className='summonScene scRegal sovereign'
   scene.dataset.unit=tag;scene.setAttribute('role','status')

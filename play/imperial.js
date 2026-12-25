@@ -45,6 +45,7 @@ globalThis.imperial=(()=>{
   return im
  }
  function rest(c,n,source,phase,size){
+  if(globalThis.puppet?.has(n)&&!puppet.full(n)&&puppet.idle(c,n,phase/2.3,size))return
   const art=loops.get(n)
   if(!art?.naturalWidth){
    if(source.naturalWidth)c.drawImage(source,0,0,size,size)
@@ -67,7 +68,7 @@ globalThis.imperial=(()=>{
  function leader(c,n,f,im,sheet){
   const d=data[n], [,,,,,,tempo,lift,travel,jaw,hand,end]=d
   const {t,hit,draw,load,shout,trail,action}=f,beat=t*tempo,air=n===72||n===82||n===80
-  const y=6+(air?lift:.36*lift)*sin(beat)+load*6-shout*6+(air?-7*draw+6*hit:3*hit)
+  const y=6+(globalThis.puppet?.has(n)&&!air?0:air?lift:.36*lift)*sin(beat)+load*6-shout*6+(air?-7*draw+6*hit:3*hit)
   const x=travel*(hit-.6*draw-.36*trail)
   const pin=([a,b])=>({x:1000-5*(a+x),y:5*(b+y)})
   c.save();c.translate(1000-5*x,5*y);c.scale(-5,5)

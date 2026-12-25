@@ -21,7 +21,8 @@ globalThis.battleScene=(()=>{
   if(table.has(key))return table.get(key)
   const z=Math.min(1,164/Math.max(w,h)),tw=Math.ceil(w*z),th=Math.ceil(h*z)
   const bitmap=surface(tw,th,c=>{c.imageSmoothingQuality='medium';c.drawImage(im,x,y,w,h,0,0,tw,th)})
-  table.set(key,bitmap)
+  // 아직 다 내려오지 않은 그림의 빈 조각은 간직하지 않는다
+  if(im.complete!==false)table.set(key,bitmap)
   return bitmap
  }
  function light(key,fn){

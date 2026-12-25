@@ -1938,7 +1938,7 @@
   }
   // A six star without a crown rig still has its own drawn skill.
   if(!signature&&!area.contactOnly&&rank>=2&&globalThis.finale?.has(no)&&finale.ready(no)&&![...casts].some(c=>c.area.finale&&c.elapsed<c.ms*.6)){
-   globalThis.regalia?.accent(no);
+   globalThis.crownRig?.pulse(i,area);globalThis.regalia?.accent(no);
    enqueue({...area,kind:'finale',finale:no,great:rank>=3,size:Math.min(W*.62,H*.74)},[],1150/Math.sqrt(Math.max(1,speed)));
    return
   }

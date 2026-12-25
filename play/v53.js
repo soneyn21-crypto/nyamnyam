@@ -4,7 +4,7 @@
  const evo32=new Set([91,92,93,94,95,96,97,98,99,100,44,50,53,56,58,61,65,67,68,70,73,25,27,30,31,35,38]);
  const tag=id=>sys.artOk(id)?id.slice(1):''
  const turned=new Set(['0503','0571','0582','0913','0923','1003','0491','0492','0493','0302','0442'])
- const sv53=(k,s)=>String(k)+s==='0382'?'?v=62':+k>100?'?v=codex1':turned.has(String(k)+s)?'?v=face60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
+ const sv53=(k,s)=>(String(k)+s==='0573'||String(k)+s==='0583')?'?v=rig1':String(k)+s==='0382'?'?v=62':+k>100?'?v=codex1':turned.has(String(k)+s)?'?v=face60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
  const available=id=>!!(catalog[tag(id)]?.static||window.YORIMON_ART?.[tag(id)])
  function pending(id){
   // Compact portraits are exported for every recovered unit. Missing sheet
