@@ -13,9 +13,9 @@ globalThis.regalia=(()=>{
   98:['홍련 마왕','마라 대연회','realm0','#ff3624',8,'마라 겁화'],
   99:['태양 재규어','피에스타 플래터','realm0','#ffb023',9,'태양의 발톱']
  }
- const hues={91:'#ff6b16',92:'#ff4413',100:'#28dfff',101:'#8fe6ff',103:'#ffb02e',104:'#ffd52e',105:'#9fdcff',106:'#ff9a3c'}
+ const hues={91:'#ff6b16',92:'#ff4413',100:'#28dfff',101:'#8fe6ff',103:'#ffb02e',104:'#ffd52e',105:'#9fdcff',106:'#ff9a3c',107:'#c9f56a',108:'#ffc93c',109:'#58d8e6',110:'#c68bff',111:'#ffd84a',112:'#ff7a3a',113:'#ffc860',114:'#8fd8ff'}
  const color=n=>units[n]?.[3]||hues[n]
- const cue={91:0,92:1,100:2,101:3,103:1,104:2,105:3,106:0},icon=n=>units[n]?.[4]??cue[n]
+ const cue={91:0,92:1,100:2,101:3,103:1,104:2,105:3,106:0,107:3,108:0,109:3,110:0,111:2,112:1,113:0,114:3},icon=n=>units[n]?.[4]??cue[n]
  const cache={}
  function tex(name){
   if(!cache[name]){let a=new Image();a.src='art/v53/'+name+'.webp?v=21';cache[name]=a}
@@ -280,7 +280,7 @@ globalThis.regalia=(()=>{
  const chipFace=new Path2D('M-.74 -.16 Q-.66 -.76 -.08 -.82 Q.62 -.74 .74 0 Q.3 .3 -.2 .22 Q-.6 .16 -.74 -.16Z')
  function rupture(c,n,t,col,lite,angle){
   if(t>=.94)return
-  const hot=n===92||n===98||n===103||n===104||n===106,ice=n===100||n===93||n===101||n===105,blade=n===97||n===99
+  const hot=n===92||n===98||n===103||n===104||n===106||n===112,ice=n===100||n===93||n===101||n===105||n===109||n===114,blade=n===97||n===99
   const u=sat((t-.035)*2.35),r=.14+1.58*(1-(1-u)**4),weight=1-smooth((t-.22)*1.58)
   const edge=ice?'#beffff':hot?'#ffe65c':'#fff3cf'
   c.save()
@@ -292,7 +292,7 @@ globalThis.regalia=(()=>{
     const a=start+j*2.094+t*.57,b=a+1.53+.16*j
     c.beginPath();c.arc(0,0,r,a,b)
     c.quadraticCurveTo(r*.68*cos((a+b)/2),r*.68*sin((a+b)/2),r*.95*cos(a),r*.95*sin(a));c.closePath()
-    c.fillStyle=ice?'rgba(7,25,72,.37)':'rgba(110,60,22,.2)';c.fill()
+    c.fillStyle=ice?'rgba(60,160,235,.2)':'rgba(110,60,22,.2)';c.fill()
     c.beginPath();c.arc(0,0,r*.96,a,b-.12)
     c.lineWidth=.084*(1-u)+.012;c.strokeStyle=col;c.stroke()
     c.beginPath();c.arc(0,0,r,a+.19,b-.27)
@@ -301,7 +301,7 @@ globalThis.regalia=(()=>{
    c.restore()
   }
   if(t<.29){
-   const f=1-smooth(t/.29),col2=ice?'#122778':hot?'#8a2a10':'#6a3a1a'
+   const f=1-smooth(t/.29),col2=ice?'#2b74c4':hot?'#8a2a10':'#6a3a1a'
    c.save();c.rotate(angle)
    c.globalAlpha=f
    c.scale(.61+.71*(1-f),.39+.65*(1-f))
@@ -328,7 +328,7 @@ globalThis.regalia=(()=>{
    c.save();c.translate(x,y);c.rotate(ice||hot?Math.atan2(dy+4*h*(v*2-1),dx)+PI/2:a+v*8)
    c.scale(s,s*(ice?2.25:hot?1.75:1))
    c.globalAlpha=1-smooth((v-.66)*3)
-   c.fillStyle=ice?'#08399d':hot?'#7a2410':'#5b3017';c.fill(chipBody)
+   c.fillStyle=ice?'#1f6fc0':hot?'#7a2410':'#5b3017';c.fill(chipBody)
    c.fillStyle=j%2?col:edge;c.fill(chipFace)
    if(ice||hot)shard(c,0,-.72,0,1.75,.23,edge)
    c.restore()

@@ -10,7 +10,15 @@ window.sovereign=(()=>{
   103:['오골 흑봉황','오골계 삼계탕','realm0','#ffb02e'],
   104:['숯불 뇌룡왕','장어 숯불구이','realm1','#ffd52e'],
   105:['고대빙하 매머드','물냉면','sea100','#9fdcff'],
-  106:['갈비성채 현무','갈비찜','realm0','#ff9a3c']
+  106:['갈비성채 현무','갈비찜','realm0','#ff9a3c'],
+  107:['깻잎낫 사마귀 황제','쌈밥','realm0','#c9f56a'],
+  108:['벌꿀성채 불곰왕','허니브레드','realm1','#ffc93c'],
+  109:['심해등불 아귀왕','아귀찜','sea100','#58d8e6'],
+  110:['춘장철권 고릴라왕','짜장면','realm0','#c68bff'],
+  111:['삼두 카레 코브라','카레라이스','realm1','#ffd84a'],
+  112:['철판화염 멧돼지왕','제육볶음','realm0','#ff7a3a'],
+  113:['황금뿔 산양 군주','양갈비 구이','realm1','#ffc860'],
+  114:['진주갈기 해룡마','전복 버터구이','sea100','#8fd8ff']
  }
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
  const tau=2*Math.PI
@@ -138,7 +146,7 @@ window.sovereign=(()=>{
    if(!short){
     globalThis.stdMusic?.duck?.(3700,.22)
     if(no<91)globalThis.combatAudio?.accent?.(no===77||no===74?'slice':no===76||no===84?'wave':'area')
-    else sound=globalThis.combatAudio?.ui('audio/'+({101:'sovereign100',103:'arrival92',104:'arrival98',105:'sovereign100',106:'arrival97'}[no]||(no>=92&&no<=99?'arrival':'sovereign')+no)+'.mp3?v=call2',.94)
+    else sound=globalThis.combatAudio?.ui('audio/'+({101:'sovereign100',103:'arrival92',104:'arrival98',105:'sovereign100',106:'arrival97',107:'arrival99',108:'arrival95',109:'arrival93',110:'arrival98',111:'arrival96',112:'arrival97',113:'sovereign91',114:'sovereign100'}[no]||(no>=92&&no<=99?'arrival':'sovereign')+no)+'.mp3?v=call2',.94)
    }
    let pulsed=false
    function frame(now){
