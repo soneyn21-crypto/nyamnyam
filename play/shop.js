@@ -352,7 +352,7 @@
 
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
-  const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['utility','소비·편의'],['skin','장비·스킨'],['money','재화'],['free','무료']];
+  const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['utility','소비·편의'],['skin','스킨'],['money','재화'],['free','무료']];
   const HOT=['ys-t8sweet','ys-t8spicy','ys-t8bitter','ys-t8salty','ys-104','ys-103','ys-106','i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','t-roaster','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
@@ -386,7 +386,7 @@
      const [name,status]=label.split(' · ');
      const preview=document.createElement('span');preview.className='bagPreview';preview.innerHTML=art||'';
      const title=document.createElement('strong');title.textContent=name;
-     const note=document.createElement('small');note.textContent=status||(type==='equip'?'영웅 장비':'영구 보유');
+     const note=document.createElement('small');note.textContent=status||(type==='equip'?'스킨':'영구 보유');
      cell.dataset.active=String(status==='장착 중'||status==='자동 켜짐');
      cell.append(preview,title,note);
      if(cell.dataset.active==='true')cell.style.order=-1;
@@ -400,7 +400,6 @@
      if(i.group&&owned.has(i.id))entry('equip',i.name+(equipped[i.group]===i.id?' · 장착 중':' · 장착'),i.art,()=>{buyOrEquip(i);draw(key)});
     }
     if(typeof heroGrowth!=='undefined'&&el('heroJob')?.value!=='none'){
-     for(const i of heroGrowth.items.filter(x=>x.level<=heroGrowth.level()))entry('hero',i.name+(heroGrowth.st.equipped[i.slot]===i.id?' · 장착 중':''),kitIcon('chefhat'));
      for(const [k,v] of Object.entries(heroGrowth.st.invest))if(v)entry('permanent',({power:'공격',skill:'기술',cooldown:'재사용'})[k]+' +'+v,kitIcon('chefhat'));
     }
     const st=collectionLab.state;
@@ -411,7 +410,7 @@
     if(!grid.children.length)grid.innerHTML='<p class="bagEmpty">이 분류에 보유한 아이템이 없어요.</p>';
     grid.scrollTop=0;
    }
-   for(const [key,label] of [['','사용'],['equip','장비'],['once','소모품'],['hero','영웅'],['card','카드'],['permanent','영구'],['close','닫기']]){
+   for(const [key,label] of [['','사용'],['equip','스킨'],['once','소모품'],['hero','영웅'],['card','카드'],['permanent','영구'],['close','닫기']]){
     const b=document.createElement('button');b.textContent=label;b.type='button';
     if(key!=='close'){b.dataset.filter=key;b.style.setProperty('color','#462d21','important')}
     b.onclick=()=>key==='close'?d.close():draw(key);header.append(b);
@@ -763,7 +762,7 @@
     let list=section==='featured'?HOT.map(id=>all.find(x=>x.id===id)).filter(Boolean):all.filter(x=>sectionOf(x)===section);
     if(section==='skin'){
       const kindOf=x=>x.kind||(x.group==='cards'?'cards':x.group==='tool'?'tool':x.group==='field'?'map':x.soon?'soon':'etc');
-      const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','장비·스킨 종류');
+      const chips=document.createElement('div');chips.className='stdChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','스킨 종류');
       for(const [k,n] of [['all','전체'],['finish','전투'],['unit','요리몬'],['map','맵'],['dmg','데미지'],['cards','재료 카드'],['tool','조리 도구']]){
         if(k!=='all'&&!list.some(x=>kindOf(x)===k))continue;
         const c=document.createElement('button');c.type='button';c.textContent=n;c.setAttribute('aria-pressed',String(skinKind===k));

@@ -19,8 +19,16 @@
 #heroPanel[data-view="hero"] .heroLayout>nav,#heroPanel[data-view="hero"] .heroEquipGrid{display:none!important}
 #heroPanel[data-view="hero"] .heroLayout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}
 #heroPanel[data-view="chara"] .heroLayout>nav>button:first-child,#heroPanel[data-view="chara"] .heroPaging,#heroPanel[data-view="chara"] .stdGrade,#heroPanel[data-view="chara"] .heroRoleCard,#heroPanel[data-view="chara"] .heroPortrait>strong,#heroPanel[data-view="chara"] .heroPortrait>small,#heroPanel[data-view="chara"] .heroPortrait>progress,#heroPanel[data-view="chara"] .featureGuideHint{display:none!important}
-#heroPanel[data-view="chara"] .heroStage::before{content:"영웅 성장 장비";display:block;text-align:center;font:normal clamp(16px,4dvh,22px) Kitchen,sans-serif;color:#fff3d6;padding:6px 0}
-#heroPanel[data-view="chara"] .heroStage::after{content:"장비 칸을 눌러요.";display:block;text-align:center;font:13px Kitchen,sans-serif;color:#e8dcc4;opacity:.9;padding:0 8px}
+/* 2026-12-26 장비를 없앤 뒤: 탭이 하나뿐이라 숨기고, 영웅 그림을 칸 가득 키운다. */
+html body #heroPanel[data-view="chara"] .heroLayout>nav{display:none!important}
+html body #heroPanel[data-view="chara"] .heroLayout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important}
+html body #heroPanel[data-view="chara"] .heroPortrait{grid-template-columns:minmax(0,1fr)!important;place-items:center!important}
+html body #heroPanel[data-view="chara"] .heroStage{grid-column:1!important;width:100%!important;height:100%!important;min-height:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;justify-items:center!important;align-content:center!important;gap:clamp(4px,1.6dvh,10px)!important}
+html body #heroPanel[data-view="chara"] .heroStage::before,html body #heroPanel[data-view="chara"] .heroStage::after{content:none!important}
+html body #heroPanel[data-view="chara"] .gearOwner{display:flex!important;align-items:baseline!important;justify-content:center!important;gap:10px!important;white-space:nowrap!important;width:auto!important}
+html body #heroPanel[data-view="chara"] .gearOwner b{font-size:clamp(18px,5.4dvh,26px)!important}html body #heroPanel[data-view="chara"] .gearOwner :is(span,small){font-size:clamp(13px,3.8dvh,17px)!important}
+html body #heroPanel[data-view="chara"] .heroRoleCard{min-height:0!important;height:100%!important;width:auto!important;max-width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
+html body #heroPanel[data-view="chara"] .heroRoleCard img.chefPortrait{height:auto!important;width:auto!important;max-height:calc(100% - 26px)!important;max-width:100%!important;min-height:0!important;aspect-ratio:1!important;flex:0 1 auto!important}
 `;
  document.head.append(css);
 })();

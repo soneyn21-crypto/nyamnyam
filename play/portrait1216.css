@@ -839,3 +839,8 @@ html body .wrap .layout .kitchen.fixedHand #wild#wild:not([hidden]){display:flex
 html body .wrap .layout .kitchen.fixedHand #wild#wild:not([hidden])::before{--sz:clamp(12px,3.6dvh,20px)!important;flex:none!important}
 html body .wrap .layout .kitchen.fixedHand #wild#wild .actionArt{display:none!important}
 }}
+@layer ui16{
+/* 12-26 대표 "뒤로버튼이랑 x가 겹쳐있네": 창 머리의 마지막 단추는 X 판을 깔고, 글이 "돌아가기"면 뒤로 화살표도 얹혀 두 그림이 겹쳤다. 뒤로 단추는 X 없이 화살표만. */
+html body :is(dialog,section,div)>header>button[data-glyph=back]{background:radial-gradient(circle at 38% 30%,var(--ui-walnut-hi),var(--ui-walnut) 58%,var(--ui-walnut-deep))!important}
+html body :is(dialog,section,div)>header>button[data-glyph=back]::before{margin:0!important}
+}

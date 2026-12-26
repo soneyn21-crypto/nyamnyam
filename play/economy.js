@@ -181,7 +181,7 @@
   const dest=dlg.firstChild,line=dlg.children[1],skip=dlg.lastChild;
   dlg.children[2].textContent='보상 획득!';dlg.children[2].title=summary||parts.join(' · ');
   dlg.children[3].textContent=(first?'★ 첫 단골 칭호 획득 · ':'')+thanks[Math.floor(Math.random()*thanks.length)];
-  const labels={equip:'장비칸 +',permanent:'성장 ▲ ',once:'가방 +'};
+  const labels={equip:'스킨 +',permanent:'성장 ▲ ',once:'가방 +'};
   const counter=n=>dest.textContent=(target||labels[type])+n.toLocaleString('ko-KR');
   counter(0);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;

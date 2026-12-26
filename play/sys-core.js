@@ -169,12 +169,12 @@
   const team=[...new Set(slots.filter(id=>id&&owned(id)))].map(id=>byId[id]);
   const matches=team.filter(u=>u.element===h?.element).length;
   const types=new Set(team.map(u=>u.element)).size;
-  const gear=h&&typeof root.growthFor==='function'?root.growthFor(hero).st.equipped:{};
-  const focus=matches>=2&&!!gear.weapon;
-  const blend=types>=3&&!!gear.head&&!!h;
+  // 장비 조건은 없앴다(2026-12-26). 영웅을 세우고 속성을 맞추면 된다.
+  const focus=matches>=2&&!!h;
+  const blend=types>=3&&!!h;
   const secret=focus&&blend;
   const bonus=(focus?4:0)+(blend?3:0)+(secret?3:0);
-  const hint=!h?'영웅 선택':!gear.weapon?'무기 장착':matches<2?'동일 속성 '+matches+'/2':!gear.head?'투구 장착':types<3?'서로 다른 속성 '+types+'/3':'비밀 능력 발동';
+  const hint=!h?'영웅 선택':matches<2?'동일 속성 '+matches+'/2':types<3?'서로 다른 속성 '+types+'/3':'비밀 능력 발동';
   return {bonus,secret,hint,label:[focus?'화력 집중':'',blend?'오색 조리':'',secret?'비밀 만찬':''].filter(Boolean).join(' · ')};
  }
  function power(slots=S.form.slots,hero=S.form.hero){
