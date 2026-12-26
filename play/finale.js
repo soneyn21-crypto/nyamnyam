@@ -63,6 +63,10 @@ window.finale=(()=>{
   6:['감튀 일제사격','#ffae42'],
   7:['버터 뿔 돌진','#ffe07a'],
   8:['팝콘 포효','#fff0a0'],
+  9:['불고추 발도','#ff6a48'],
+  10:['버섯꼬치 화염진','#ff9150'],
+  11:['토마토 방패 강타','#ff7d72'],
+  12:['노른자 팬 강타','#ffe25a'],
   57:['뇌전 면룡파','#8fd8ff'],
   58:['황금뿔 지진','#ffc14a'],
   59:['홍염 이빨','#ff7a4a'],
@@ -71,7 +75,7 @@ window.finale=(()=>{
  const sheets=new Map(),cuts=[0,.1,.23,.43,.63,.82,1];
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=3';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=4';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
  function draw(c,a,t,W,H,low){
