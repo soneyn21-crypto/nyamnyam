@@ -409,6 +409,7 @@
   const r=S.rates();const d=h('dialog','sysOdds rates53');d.setAttribute('aria-label','요리몬 뽑기 확률');
   d.innerHTML='<h3 tabindex="-1" autofocus>뽑기 확률</h3><div class="ratesBody53"><table><tr><th>별</th><th>확률</th><th>한 종류당</th></tr>'+Object.entries(r.star).map(([s,p])=>'<tr><td>★'+s+'</td><td>'+(+p).toFixed(2)+'%</td><td>'+(p/Math.max(1,S.livePool(+s).length)).toFixed(3)+'%</td></tr>').join('')+'</table>'
    +'<table><tr><th>희귀도</th><th>확률</th></tr>'+Object.entries(r.rarity).map(([s,p])=>'<tr><td>'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
+   +'<table><tr><th>신수 소환</th><th>확률</th></tr><tr><td>★8 이번 주 신수</td><td>'+S.eventInfo().direct.toFixed(2)+'%</td></tr><tr><td>신수 조각 1개</td><td>100%</td></tr></table>'
    +'<p>다음 1회 기준 · ★6 이상 '+D.gacha.pity6+'회 이내 보장 · ★7 '+D.gacha.pity7+'회 보장('+(D.gacha.soft7+1)+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p></div><button type="button" class="sysBtn" data-glyph="exit" aria-label="닫기">닫기</button>';
   d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
  }
@@ -542,37 +543,21 @@
    b.onclick=()=>{const res=S.openIntroPack();if(res)reveal(res,()=>{window.nyamSysTut?.afterPack?.();open('form')})};guard(b);
    body.append(b);
   }
-  const hero=h('div','sysShopHero');hero.innerHTML='<img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><b>요리몬 카드 뽑기권</b><small>뽑기권으로 새 요리몬 카드를 모아요</small>';body.append(hero);
-  const items=[['tickets10','뽑기권 10장','₩1,200','art/ui/icon-ticket.webp',''],['tickets100','뽑기권 100+10장','₩11,000','art/ui/icon-ticket.webp','할인']];
-  const grid=h('div','sysShopGrid');body.append(grid);
-  for(const [id,name,price,ico,tag] of items){
-   const b=h('button','sysShopItem sysShopTile');b.type='button';b.innerHTML=(tag?'<em>'+tag+'</em>':'')+'<img src="'+ico+'" alt="" loading="lazy"><b>'+name+'</b><small>'+price+'</small>';
-   if(id==='tickets100'){
-    const icon=b.querySelector('img'),stack=h('span','packPile');
-    stack.style.setProperty('--total',4);
-    for(let i=0;i<4;i++){const layer=h('span','');layer.style.setProperty('--i',i);layer.append(icon.cloneNode());stack.append(layer)}
-    icon.replaceWith(stack);
-   }
-   if(window.NYAM_RELEASE===true||window.NYAM_LIVE_ECONOMY){b.disabled=true;b.querySelector('small').textContent='판매 준비 중'}
-   b.onclick=()=>fakePay(name,price,()=>{S.fakeBuy(id);toast('구매 완료 · '+name);open('shop')});grid.append(b);
-  }
-  for(const p of S.eventPacks()){
-   const price='₩'+fmt(p.won),b=h('button','sysShopItem sysShopTile','<em>주 '+p.max+'회</em><img src="art/ui/icon-ur-ticket.webp" alt="" loading="lazy"><b>신수 소환권 '+p.n+'장</b><small>'+(p.left?price:'다음 주에 다시')+'</small>');b.type='button';b.disabled=!p.left;
-   if(p.n>=40){const icon=b.querySelector('img'),stack=h('span','packPile');stack.style.setProperty('--total',4);for(let i=0;i<4;i++){const layer=h('span','');layer.style.setProperty('--i',i);layer.append(icon.cloneNode());stack.append(layer)}icon.replaceWith(stack)}
-   if(window.NYAM_RELEASE===true||window.NYAM_LIVE_ECONOMY){b.disabled=true;b.querySelector('small').textContent='판매 준비 중'}
-   b.onclick=()=>fakePay('신수 소환권 '+p.n+'장',price,()=>{if(S.fakeBuy(p.id)){toast('소환권 +'+p.n);open('shop')}});grid.append(b);
+  const hero=h('div','sysShopHero');hero.innerHTML='<img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><b>요리몬 카드 뽑기권</b><small>뽑기권으로 새 요리몬 카드를 모아요</small>';if(innerHeight>=430)body.append(hero);
+  // 상품과 가격은 offers.js 한 곳에서 가져온다
+  const O=window.nyamOffers,grid=h('div','sysShopGrid');body.append(grid);
+  for(const id of ['first','sub','event10','event40','tickets10','tickets100']){
+   const it=O?.ITEMS[id];if(!it||id==='first'&&O.sold(id))continue;
+   const tag=it.tag||(id==='tickets100'?'10장 더':'');
+   const b=h('button','sysShopItem sysShopTile',(tag?'<em>'+tag+'</em>':'')+'<img src="'+it.art+'" alt="" loading="lazy"><b>'+it.name+'</b><small>'+O.label(id)+'</small>');b.type='button';b.dataset.offer=id;
+   if(id==='tickets100'||id==='event40'){const icon=b.querySelector('img'),stack=h('span','packPile');stack.style.setProperty('--total',4);for(let i=0;i<4;i++){const layer=h('span','');layer.style.setProperty('--i',i);layer.append(icon.cloneNode());stack.append(layer)}icon.replaceWith(stack)}
+   b.disabled=!O.buyable(id);b.onclick=()=>O.sheet(id);grid.append(b);
   }
   body.append(h('p','sysHint','무료 뽑기권은 미션·첫 클리어·패스로 넉넉히 받아요'));
  }
- // 가짜 결제창: 실제 결제·SDK 연결 없음. 누르면 바로 지급(체험).
- function fakePay(name,price,ok){
-  if(window.NYAM_LIVE_ECONOMY)return;
-  const d=h('dialog','sysOdds');d.innerHTML='<h3>'+esc(name)+'</h3><p>'+esc(price)+' · 이 판은 무료 체험으로 지급돼요</p><div class="sysRow"><button type="button" class="sysBtn">취소</button><button type="button" class="sysBtn primary">받기</button></div>';
-  const [no,yes]=d.querySelectorAll('button');no.onclick=()=>d.close();yes.onclick=()=>{d.close();ok()};
-  d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
- }
+ addEventListener('nyam-bought',()=>{if(hub.open&&(tab==='shop'||tab==='event'))open(tab)});
 
- const rewardHtml=r=>[r.tickets&&['art/ui/icon-ticket.webp','뽑기권 '+r.tickets],r.gold&&['art/ui/icon-coin.webp','골드 '+fmt(r.gold)],r.eventTickets&&['art/ui/icon-ur-ticket.webp','소환권 '+r.eventTickets]].filter(Boolean).map(([i,t])=>'<span class="sysPassRw"><img src="'+i+'" alt="">'+t+'</span>').join('');
+ const rewardHtml=r=>[r.tickets&&['art/ui/icon-ticket.webp','뽑기권 '+r.tickets],r.gold&&['art/ui/icon-coin.webp','골드 '+fmt(r.gold)],r.eventTickets&&['art/ui/icon-summon.webp','소환권 '+r.eventTickets]].filter(Boolean).map(([i,t])=>'<span class="sysPassRw"><img src="'+i+'" alt="">'+t+'</span>').join('');
  const rewardText=r=>[r.tickets&&'뽑기권 '+r.tickets,r.gold&&'골드 '+fmt(r.gold),r.eventTickets&&'소환권 '+r.eventTickets].filter(Boolean).join(' · ');
 
  // ── 이벤트: 8성 신수 주간 소환 ─────────────────────────────
@@ -580,9 +565,10 @@
  function viewEvent(){
   const e=S.eventInfo(),u=e.unit,days=Math.max(1,Math.ceil((e.ends-S.now())/864e5));
   const top=h('div','sysEvent');
-  top.innerHTML=eventImage(u.id)+'<div><b>이번 주 신수 · '+esc(nameShort(u))+'</b><p>'+esc(u.name)+' ★8</p><small>'+days+'일 남음 · 소환 1회 '+e.direct+'%</small></div><span class="sysHave"><img src="art/ui/icon-ur-ticket.webp" alt=""><b>'+e.tickets+'장</b><small>미션에서 주 최대 50장</small></span>';
+  top.innerHTML=eventImage(u.id)+'<div><b>이번 주 신수 · '+esc(nameShort(u))+'</b><p>'+esc(u.name)+' ★8</p><small>'+days+'일 남음 · 소환 1회 '+e.direct+'%</small></div><span class="sysHave"><img src="art/ui/icon-summon.webp" alt=""><b>'+e.tickets+'장</b><small>미션에서 주 최대 50장</small></span>';
   body.append(top);
   body.append(h('div','sysFrag','<span>신수 조각</span><i class="sysBar"><i style="width:'+Math.min(100,e.frags/e.need*100)+'%"></i></i><b>'+e.frags+'/'+e.need+'</b>'));
+  const near=window.nyamOffers?.near();if(near)body.append(near);
   const show=got=>{reveal(got);window.divinity41?.welcome(u.id)};
   const row=h('div','sysPullRow sysSummonRow');
   for(const n of [1,10]){
@@ -678,5 +664,5 @@
  mo.observe(document.body,{attributes:true,attributeFilter:['data-lobby']});
  mountTile();
 
- window.nyamSysUI={open,showEvolution,close:()=>hub.close(),reveal,card,toast,paintTile,paintBanner,stageSheet,hub,rangePreview};
+ window.nyamSysUI={open,odds:oddsSheet,showEvolution,close:()=>hub.close(),reveal,card,toast,paintTile,paintBanner,stageSheet,hub,rangePreview};
 })();

@@ -362,3 +362,9 @@ html body #store .packSlot .booster.series53>i,html body .booster.series53>i{top
 #sysHub .sysTo8 b{font-size:14px!important;font-weight:400;color:#ffe08a!important;text-shadow:none!important}
 #sysHub .sysTo8 small{font-size:12px;color:#fff3cf!important;opacity:1;text-shadow:none!important}
 .sysGachaTop .sysTo8~.sysInfo{margin-left:0!important}
+
+/* 신수 확정까지 조금 남았을 때 */
+#sysHub .nyNear{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 7px;padding:4px 14px;min-height:34px;border-radius:12px;background:linear-gradient(90deg,#3d2a7a,#6a3f9e);box-shadow:inset 0 0 0 1.5px #c9a5ff;color:#fff;white-space:nowrap}
+#sysHub .nyNear[role=button]{cursor:pointer}
+#sysHub .nyNearGo{padding:3px 12px;border-radius:99px;background:linear-gradient(#ffe49a,#f3ae3d);color:#5a2a0b}
+#sysHub .nyNear b{color:#ffe39b;font-weight:400}

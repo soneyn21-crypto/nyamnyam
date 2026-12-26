@@ -143,3 +143,15 @@ html body #sysHub .todayFace60>*{display:block!important;position:static!importa
 @media(max-width:760px){html body #sysHub .tintBand60{font-size:12.5px!important;gap:.5em!important}}
 @media(orientation:portrait){html body #sysHub .tintBand60{flex-wrap:wrap!important}}
 }
+
+/* 월간 패스: 무료 줄과 매일 도시락 */
+html body dialog.trail60[data-sub="1"] .trailStep::before{top:auto;bottom:clamp(9px,3dvh,17px);translate:none}
+html body .trail60 .trailPrem[data-buy]{cursor:pointer!important}
+html body .trail60 .trailPrem[data-buy] small{padding:.2em .6em!important;border-radius:99px!important}
+html body .trail60 .lunchBar{flex:none!important;display:flex!important;align-items:center!important;gap:14px!important;margin:0!important;padding:.8dvh 14px!important;border-radius:14px!important;border:0!important;background:linear-gradient(90deg,#ffe7ae,#ffcf7a)!important;box-shadow:inset 0 0 0 2px #fff4cf,0 3px 8px #0005!important;color:#4a2008!important}
+html body .trail60 .lunchBar img{flex:none!important;height:clamp(38px,12dvh,64px)!important;width:auto!important;object-fit:contain!important}
+html body .trail60 .lunchBar>div{flex:1!important;min-width:0!important;display:grid!important;gap:.2em!important;white-space:nowrap!important}
+html body .trail60 .lunchBar b{font:1.15em Kitchen,sans-serif!important;color:inherit!important}
+html body .trail60 .lunchBar span{font-size:.92em!important;color:#6b3b14!important}
+html body .trail60 button.lunchGo{flex:none!important;display:grid!important;place-items:center!important;min-width:clamp(110px,17vw,190px)!important;height:clamp(40px,11.5dvh,58px)!important;padding:0 1em!important;border:solid transparent!important;border-width:11px!important;border-image:url(art/ui3/btn_summon.webp) 50 fill/11px stretch!important;color:#fff!important;font:1.05em Kitchen,sans-serif!important;text-shadow:0 2px 2px #0009!important;white-space:nowrap!important}
+html body .trail60 button.lunchGo:disabled{filter:grayscale(.8) brightness(.8)!important;cursor:default!important}

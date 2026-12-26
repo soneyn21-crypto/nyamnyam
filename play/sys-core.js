@@ -28,7 +28,7 @@
    camp:{prog:[0,0,0],stars:{},sel:null,lose:{},chest:{},first:{}},
    mis:{day:'',week:0,d:{},w:{},cd:[],cw:[]},
    pass:{season:1,xp:0,premium:false,free:[],paid:[]},
-   ev:{week:0,got:{}},abyss:{best:0,runs:[]},
+   ev:{week:0,got:{}},offer:{first:0,sub:0,got:0,day:'',seen:{}},abyss:{best:0,runs:[]},
    mail:[],noticeRead:[],metrics:{},pending:null};
  }
  let S,baseline=null,invalid=false,issue='',stable;
@@ -493,9 +493,19 @@
   if(product==='tickets10')S.tickets+=10;
   else if(product==='tickets100')S.tickets+=110;   // 할인 묶음(10% 덤)
   else if(EV_PACKS[product]){const g=packWeek(),p=EV_PACKS[product];if((g[product]||0)>=p.max)return null;g[product]=(g[product]||0)+1;S.eventTickets+=p.n}
-  else return null;
-  (S.receipts||(S.receipts=[])).push(receipt);save();return receipt;
+  else if(product==='first'){if(S.offer.first||!unlocked('gacha'))return null;S.offer.first=now();grant({tickets:20,eventTickets:10,gold:5000})}
+  else if(product==='sub'){if(subInfo().on)return null;S.offer.sub=dayNo();S.offer.got=0;S.tickets+=10;S.eventTickets+=5}
+  else if(product!=='season')return null;
+  (S.receipts||(S.receipts=[])).push(receipt);return save()?receipt:null;
  }
+ // 매일 도시락: 산 날부터 30일. 못 받은 날도 쌓여서 30일치를 모두 받는다.
+ const SUB_DAYS=30,dayNo=()=>Math.floor((now()+324e5)/864e5);
+ function subInfo(){
+  const o=S.offer;if(!o.sub||o.got>=SUB_DAYS)return {on:false,ready:0,left:0};
+  const open=Math.min(SUB_DAYS,Math.max(0,dayNo()-o.sub+1));
+  return {on:true,ready:Math.max(0,open-o.got),left:SUB_DAYS-open};
+ }
+ function subClaim(){const n=subInfo().ready;if(!n)return 0;S.offer.got+=n;S.tickets+=n;S.eventTickets+=n;return save()?n:0}
 
  // ── 이벤트: 8성 신수 주간 소환 ─────────────────────────────
  // 조각은 네 신수가 함께 쓴다. 미션을 다 하면 2주, 반쯤 하면 한 달, 꾸러미를 사면 일주일에 100개가 모인다.
@@ -578,7 +588,7 @@
   rates,gachaLevel,bundles,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,
   unlocked,lockText,FEAT_KO,UNLOCK,
-  track,fakeBuy,addSummon(n){S.eventTickets+=n;return save()},settleTickets,
+  track,fakeBuy,subInfo,subClaim,addSummon(n){S.eventTickets+=n;return save()},settleTickets,
   eventInfo,eventPull,eventClaim,eventPacks,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
   mailClaim,mailPush,notices,readNotice,badges,metric,markHint,
   tutStep:()=>S.tut.step};

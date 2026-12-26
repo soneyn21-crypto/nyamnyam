@@ -217,6 +217,14 @@
   document.body.append(d);d.showModal();
  });
  const calendarKey=()=> 'calendar-'+month();
+ // 프리미엄 칸 보상: 5단계마다 소환권이 함께 나온다
+ const plusOf=n=>n%5===0?{icon:'summon',t:8,e:2,label:'소환 2 뽑기 8'}:{icon:'ticket',t:2,label:'뽑기권 2'};
+ const plusSum=list=>list.reduce((v,n)=>{const p=plusOf(n);v.t+=p.t;v.e+=p.e||0;v.steps++;return v},{t:0,e:0,steps:0});
+ window.nyamPass={
+  info(){const s=collectionLab.state.passClaims[passKey()]||{xp:0},level=Math.min(30,Math.floor(s.xp/100)),[y,m,d]=today().split('-').map(Number);
+   return {key:passKey(),level,premium:!!s.premium,left:new Date(Date.UTC(y,m,0)).getUTCDate()-d+1,wait:plusSum(Array.from({length:level},(_,i)=>i+1)),all:plusSum(Array.from({length:30},(_,i)=>i+1))}},
+  unlock:()=>collectionLab.passEvent(passKey(),'unlock')
+ };
  addEventListener('stdmatchend',async event=>{
   if(event.detail?.status!=='won'||mode!=='solo'||tutorialActive)return;
   const date=today(),stage=date+'-'+player.stageNo+'-'+player.levelNo;
@@ -224,6 +232,7 @@
   await collectionLab.passEvent(calendarKey(),'win',date);
  });
  window.passReady41=monthly=>{
+  if(monthly&&window.nyamSys?.subInfo().ready)return true;
   const s=collectionLab.state.passClaims[monthly?calendarKey():passKey()];
   if(s)for(let n=1;n<=Math.min(30,s.xp/100);n++)if(!s.taken.includes(n)||s.premium&&!s.paid?.includes(n))return true;
   return false;
@@ -253,7 +262,7 @@
    const steps=Array.from({length:Math.min(30,level)},(_,i)=>i+1);
    const available=steps.filter(n=>!s.taken.includes(n));
    const premium=s.premium?steps.filter(n=>!s.paid?.includes(n)):[];
-   const extra=400,plus=n=>monthly?{icon:'coin',label:extra+'G'}:n%5===0?{icon:'ur-ticket',t:8,e:2,label:'소환 2 뽑기 8'}:{icon:'ticket',t:2,label:'뽑기권 2'};
+   const extra=400,plus=n=>monthly?{icon:'coin',label:extra+'G'}:plusOf(n);
    async function take(numbers,paid=[]){
     if(busy||(!numbers.length&&!paid.length)||!dlg.open||key!==passKey())return;
     busy=true;
@@ -304,16 +313,35 @@
    const main=node('section','trailMain'),side=node('div','trailSide'),road=node('div','trailRoad');
    const free=node('div','trailFree'),prem=node('div','trailPrem'),crown=new Image(),box=new Image();
    box.src='art/ui/icon-gift.webp';crown.src='art/ui/icon-trophy-laurel.webp';box.alt=crown.alt='';
-   free.append(box,node('b','','무료'));prem.append(crown,node('b','','프리미엄'),node('small','',s.premium?'열림':'준비 중'));
-   side.append(free,prem);
+   free.append(box,node('b','','무료'));prem.append(crown,node('b','','프리미엄'),node('small','',s.premium?'열림':window.nyamOffers?.canSell()?window.nyamOffers.label('season'):'준비 중'));
+   if(!s.premium&&window.nyamOffers?.canSell()){prem.setAttribute('role','button');prem.tabIndex=0;prem.dataset.buy='1';prem.onclick=()=>{if(window.nyamOffers.sheet('season'))addEventListener('nyam-bought',e=>{if(e.detail==='season')dlg.close()},{once:true})}}
+   // 월간 패스는 무료 줄 하나. 예전에 프리미엄을 연 기록이 있으면 그 줄도 보여 준다.
+   const single=monthly&&!s.premium,force=(e,o)=>{for(const k in o)e.style.setProperty(k,o[k],'important')};
+   const rows={'grid-template-rows':'minmax(0,1fr) clamp(26px,8dvh,42px)'};
+   side.append(free);if(single)force(side,rows);else side.append(prem);
+   if(prem.dataset.buy)force(prem.querySelector('small'),{color:'#ffe9b0',background:'#5a2a0b','text-shadow':'none',opacity:'1',filter:'none'});
    for(let n=1;n<=30;n++){
     const step=node('div','trailStep');
     step.dataset.on=level>=n?'1':'0';if(n===level)step.dataset.now='1';if(!monthly&&n%5===0)step.dataset.big='1';
-    step.append(gift(n,monthly?{icon:'coin',label:'200G'}:prize(n),false),node('b','trailNode',String(n)),gift(n,plus(n),true));
+    step.append(gift(n,monthly?{icon:'coin',label:'200G'}:prize(n),false),node('b','trailNode',String(n)));
+    if(single)force(step,rows);else step.append(gift(n,plus(n),true));
     road.append(step);
    }
    main.append(side,road);
-   dlg.replaceChildren(head,main,all);
+   dlg.dataset.sub=single?'1':'0';
+   let lunch=null;
+   if(single&&window.nyamOffers){
+    const O=window.nyamOffers,i=nyamSys.subInfo(),pic=new Image(),go=node('button','lunchGo',i.on?i.ready?'받기':'내일 또 받아요':O.label('sub'));
+    lunch=node('section','lunchBar');pic.alt='';pic.src='art/kitchen/calendar.webp';go.type='button';
+    const text=node('div','');text.append(node('b','','매일 도시락'),node('span','',i.on?i.ready?'뽑기권 '+i.ready+' · 소환권 '+i.ready:i.left+'일 남음':'30일 동안 매일 뽑기권 1 · 소환권 1'));
+    force(go,{background:'none','box-shadow':'none','border-radius':'0'});
+    go.disabled=i.on?!i.ready:!O.buyable('sub');
+    go.onclick=()=>{
+     if(!nyamSys.subInfo().on){if(O.sheet('sub'))addEventListener('nyam-bought',()=>{if(dlg.open)draw()},{once:true});return}
+     const n=nyamSys.subClaim();if(!n)return;draw();window.rewardShow?.({parts:['뽑기권 '+n+'장','소환권 '+n+'장'],tier:1,type:'once',count:2,target:'보상 +'})};
+    lunch.append(pic,text,go);
+   }
+   dlg.replaceChildren(...[head,main,lunch,all].filter(Boolean));
    const next=road.querySelector('[data-state=ready]')||road.querySelector('[data-state=locked]');
    road.scrollLeft=kept??(next?next.parentElement.offsetLeft-road.offsetLeft-road.clientWidth*.3:0);
   }
@@ -364,7 +392,7 @@
  function rewardIcons(reward){
   const group=document.createElement('span');
   group.className='rewardIcons';
-  const icons=reward?[reward.t&&'ticket',reward.m&&'medal-purple',reward.e&&'ur-ticket']:['trophy-laurel'];
+  const icons=reward?[reward.t&&'ticket',reward.m&&'medal-purple',reward.e&&'summon']:['trophy-laurel'];
   for(const icon of icons.filter(Boolean)){
    const img=new Image();img.alt='';img.src='art/ui/icon-'+icon+'.webp';group.append(img);
   }
