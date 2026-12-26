@@ -43,6 +43,12 @@
   on(f){listeners.add(f)}
  };
  window.stdWallet=wallet;
+ // 창을 두 개 열어 같은 돈을 두 번 쓰지 못하게, 다른 창이 저장하면 바로 맞춘다.
+ addEventListener('storage',e=>{
+  const next=[WK,IK].includes(e.key)&&e.newValue?read(e.key,null):null;if(!next)return;
+  if(e.key===IK)Object.assign(inv,next);else{for(const k of Object.keys(w))delete w[k];Object.assign(w,next)}
+  notify();
+ });
  // Direction means beneficial or detrimental. Shorter intervals are better.
  window.statDelta=(label,before,after,unit='%',lower=false)=>{
   const n=document.createElement('span');

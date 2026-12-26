@@ -10,10 +10,10 @@
  const R=D.rarities,LV=D.levels,WN=D.worlds,TOTAL=WN*LV;
  const byId=Object.create(null);for(const u of D.units)byId[u.id]=u;
  const store=root.__nyamSysStore||{get:k=>{try{return root.localStorage?.getItem(k)}catch{return null}},set:(k,v)=>{try{root.localStorage?.setItem(k,v);return true}catch{return false}}};
- const now=()=>Date.now();
+ const clock=root.nyamClock,now=()=>clock?clock.now():Date.now();
  const pad=n=>String(n).padStart(2,'0');
- const dayKey=(t=now())=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
- const weekNo=(t=now())=>Math.floor((t/864e5+3)/7);   // 월요일 시작 주 번호
+ const dayKey=(t=now())=>{if(clock)return clock.day(t);const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+ const weekNo=(t=now())=>Math.floor(((t+324e5)/864e5+3)/7);   // 월요일 시작 주 번호
  let rnd=Math.random;
 
  // ── 저장 ─────────────────────────────────────────────
@@ -22,7 +22,7 @@
   try{legacy=store.get('nyamnyam.play.tutorial.v1')==='done'||!!store.get('nyam.recipe.solo.progress.v1')}catch{}
   return {v:1,created:now(),legacy,
    tut:{step:legacy?'done':'battle',packOpened:legacy?false:false,hints:{},stuckShown:{}},
-   cards:{},shards:0,frags:{},tickets:legacy?30:10,eventTickets:0,
+   cards:{},shards:0,frags:{},tkTotal:legacy?30:10,eventTickets:0,
    gacha:{pulls:0,since7:0,since6:0,log:[]},
    decks:[null,null,null],form:{slots:Array(10).fill(null),hero:null},
    camp:{prog:[0,0,0],stars:{},sel:null,lose:{},chest:{},first:{}},
@@ -59,12 +59,36 @@
   const f=fresh();
   if(s&&s.v===1&&(!Array.isArray(s.form?.slots)||s.form.slots.length!==10||!Array.isArray(s.camp?.prog)||!s.cards||!s.gacha)){invalid=true;s=null}
   if(!s||s.v!==1){s=f;seedStart(s);}
+  // 예전에는 모험 뽑기권이 따로 있었다. 가진 만큼을 그대로 합친다.
+  if(s.tkTotal===undefined)s.tkTotal=Number.isSafeInteger(s.tickets)&&s.tickets>=0?s.tickets:0;
   for(const k of Object.keys(f))if(s[k]===undefined)s[k]=f[k];
-  stable=JSON.stringify(s);return s;
+  movePass(s);wallet(s);stable=JSON.stringify(s);return s;
+ }
+ // ── 뽑기권 지갑 ─────────────────────────────────────────
+ // 뽑기권은 게임 전체에 하나다(카드 수집 기록의 tokens). 모험 쪽에서 얻고 쓴 합계(tkTotal)를 영수증처럼 남기고,
+ // 수집 기록이 어디까지 반영했는지(passClaims.adventure)를 함께 저장해 도중에 꺼져도 장수가 맞는다.
+ const lab=()=>typeof collectionLab==='undefined'?null:collectionLab;
+ const balance=s=>{const c=lab()?.state;return Math.max(0,(c?.tokens||0)+s.tkTotal-(c?.passClaims?.adventure?.n||0))};
+ function wallet(s){delete s.tickets;Object.defineProperty(s,'tickets',{configurable:true,enumerable:false,get:()=>balance(s),set(v){s.tkTotal+=Math.max(0,Math.floor(v))-balance(s)}});return s}
+ function settleTickets(){
+  const c=lab();if(!c?.syncAdventure||!S||invalid||(c.state.passClaims?.adventure?.n||0)===S.tkTotal)return;
+  if((store.get(KEY)??null)!==baseline)return;   // 다른 창이 더 새 기록을 갖고 있으면 건드리지 않는다
+  c.syncAdventure(S.tkTotal);
+ }
+ // 모험 수첩에 따로 있던 시즌 패스는 로비 패스와 합쳤다. 못 받은 보상은 우편으로 보낸다.
+ function movePass(s){
+  if(!s.pass||s.pass.moved)return;
+  const lv=Math.floor((s.pass.xp||0)/100),r={tickets:0,gold:0,eventTickets:0};
+  for(let n=1;n<=Math.min(30,lv);n++){
+   if(!s.pass.free.includes(n)){if(n%5===0){r.tickets+=3;r.gold+=200}else r.gold+=100+n*10}
+   if(s.pass.premium&&!s.pass.paid.includes(n)){r.tickets+=n%5===0?8:2;if(n%5===0)r.eventTickets+=2}
+  }
+  s.pass.moved=true;
+  if(r.tickets||r.gold)s.mail.push({id:'passMove',t:'모험 패스 남은 보상',reward:r,at:now()});
  }
  function save(){
   issue='';
-  const fail=msg=>{S=JSON.parse(stable);return warn(msg)};
+  const fail=msg=>{S=wallet(JSON.parse(stable));return warn(msg)};
   if(invalid)return fail('저장 기록을 읽을 수 없어 원본을 보존했어요. 고객 지원에 문의해 주세요.');
   try{
    if((store.get('fdp-user')||'')!==identity||(store.get(KEY)??null)!==baseline)
@@ -73,7 +97,7 @@
    if(store.set(KEY,data)===false||store.get(KEY)!==data)throw Error('storage');
    baseline=stable=data;
   }catch{return fail('저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.')}
-  flushGold();stable=JSON.stringify(S);
+  flushGold();stable=JSON.stringify(S);settleTickets();
   return true;
  }
  // 시작 덱: 하급 3장(N). 기존 플레이어는 입문 팩을 우편으로.
@@ -328,7 +352,7 @@
   if(!canPull(n))return null;
   S.tickets-=n;const res=[];for(let i=0;i<n+bundles[n];i++)res.push(rollOne());
   S.gacha.log=(S.gacha.log.concat(res.filter(r=>r.star>=6||r.rar==='UR'||r.rar==='SSR').map(r=>({...r,at:now()})))).slice(-50);
-  track('pull',res.length);return save()?res:null;
+  track('pull',res.length);if(!save())return null;root.stdDaily?.drawn?.(res.length);return res;
  }
  // 천장 직전 알림 기준
  const pityNear=()=>({six:G.pity6-S.gacha.since6<=5,seven:G.pity7-S.gacha.since7<=20});
@@ -362,7 +386,7 @@
  function stageReward(w,l,d){
   const inc=D.income,mul=[1,inc.clearHardMul,inc.clearHellMul][d];
   const t=(l===10?inc.clearBoss10:l===5?inc.clearBoss5:inc.clearNormal)*mul;
-  const r={gold:(60+w*6+l*4)*(d+1),tickets:t,pass:10+l};
+  const r={gold:(60+w*6+l*4)*(d+1),tickets:t};
   if(d===1&&l%5===0)r.srUp=1;
   if(d===2&&l%5===0)r.frags=l===10?5:2;
   if(d===2&&l===10)r.deco='헬 '+w+' 장식';
@@ -448,7 +472,6 @@
   if(r.frags){const t=eventTaste();S.frags[t.id]=(S.frags[t.id]||0)+r.frags}
   if(r.srUp)S.srUp=(S.srUp||0)+r.srUp;
   if(r.deco)S.decorations=[...new Set([...(S.decorations||[]),r.deco])];
-  if(r.pass)passXp(r.pass);
   if(r.introPack&&!S.tut.packOpened)S.pending='introPack';
   if(r.eventTickets)S.eventTickets+=r.eventTickets;
   if(out)out.granted=(out.granted||[]).concat([r]);
@@ -461,43 +484,13 @@
  function lockText(f){const u=UNLOCK[f];return u?u[0]+'-'+u[1]+' 클리어 시 열림':''}
  function unlockSnapshot(){const o={};for(const f of Object.keys(UNLOCK))o[f]=unlocked(f);return o}
 
- // ── 미션 · 패스 ─────────────────────────────────────────
- const MISSIONS={
-  d:[['battle','전투 3판 하기',3,1,1],['win','전투 2번 이기기',2,1,1],['pull','카드 10장 뽑기',10,1],['boss','보스 1번 잡기',1,1,1],['form','편성 바꾸기',1,1]],
-  w:[['battle','전투 25판 하기',25,6,7],['win','전투 15번 이기기',15,5,7],['pull','카드 60장 뽑기',60,4,7],['boss','보스 8번 잡기',8,5,8]]
- };
- function rollMissions(){
-  const d=dayKey(),w=weekNo();
-  if(S.mis.day!==d){S.mis.day=d;S.mis.d={};S.mis.cd=[]}
-  if(S.mis.week!==w){S.mis.week=w;S.mis.w={};S.mis.cw=[]}
- }
- function track(kind,n=1){rollMissions();S.mis.d[kind]=(S.mis.d[kind]||0)+n;S.mis.w[kind]=(S.mis.w[kind]||0)+n}
- function missions(){
-  rollMissions();
-  const map=(list,prog,done,scope)=>list.map(([id,text,need,t,e])=>({id,scope,text,need,have:Math.min(need,prog[id]||0),reward:{tickets:t,...(e?{eventTickets:e}:{}),pass:scope==='d'?20:60},done:(prog[id]||0)>=need,claimed:done.includes(id)}));
-  return {daily:map(MISSIONS.d,S.mis.d,S.mis.cd,'d'),weekly:map(MISSIONS.w,S.mis.w,S.mis.cw,'w')};
- }
- function claimMission(scope,id){
-  const m=missions()[scope==='d'?'daily':'weekly'].find(x=>x.id===id);
-  if(!m||!m.done||m.claimed)return null;
-  (scope==='d'?S.mis.cd:S.mis.cw).push(id);grant(m.reward);return save()?m.reward:null;
- }
- const PASS_LV=30,PASS_XP=100;
- function passXp(n){S.pass.xp=Math.min(PASS_LV*PASS_XP,S.pass.xp+n)}
- function passLevel(){return Math.floor(S.pass.xp/PASS_XP)}
- function passRow(lv){return {lv,free:lv%5===0?{tickets:3,gold:200}:{gold:100+lv*10},paid:lv%5===0?{tickets:8,eventTickets:2}:{tickets:2}}}
- function passRows(){const out=[];for(let i=1;i<=PASS_LV;i++)out.push({...passRow(i),open:passLevel()>=i,gotFree:S.pass.free.includes(i),gotPaid:S.pass.paid.includes(i)});return out}
- function claimPass(lv,line){
-  if(!Number.isInteger(lv)||lv<1||lv>PASS_LV||!['paid','free'].includes(line)||passLevel()<lv)return null;const row=passRow(lv);
-  if(line==='paid'){if(!S.pass.premium||S.pass.paid.includes(lv))return null;S.pass.paid.push(lv);grant(row.paid);return save()?row.paid:null}
-  if(S.pass.free.includes(lv))return null;S.pass.free.push(lv);grant(row.free);return save()?row.free:null;
- }
+ // 미션과 시즌 패스는 로비의 것(daily.js) 하나만 쓴다. 여기서는 튜토리얼과 통계용 횟수만 센다.
+ function track(kind,n=1){const w=weekNo(),d=dayKey();if(S.mis.day!==d){S.mis.day=d;S.mis.d={}}if(S.mis.week!==w){S.mis.week=w;S.mis.w={}}S.mis.d[kind]=(S.mis.d[kind]||0)+n;S.mis.w[kind]=(S.mis.w[kind]||0)+n}
  // 가짜 결제: 실제 결제·영수증 서버 없음. 체험용 표시만.
  function fakeBuy(product){
   if(root.NYAM_RELEASE===true||root.NYAM_LIVE_ECONOMY)return null;
   const receipt={id:'fake-'+now().toString(36),product,at:now(),test:true};
-  if(product==='pass')S.pass.premium=true;
-  else if(product==='tickets10')S.tickets+=10;
+  if(product==='tickets10')S.tickets+=10;
   else if(product==='tickets100')S.tickets+=110;   // 할인 묶음(10% 덤)
   else if(EV_PACKS[product]){const g=packWeek(),p=EV_PACKS[product];if((g[product]||0)>=p.max)return null;g[product]=(g[product]||0)+1;S.eventTickets+=p.n}
   else return null;
@@ -512,8 +505,8 @@
  const EV={direct:.05,fragPerPull:1,need:100,cost:1};
  const fragSum=()=>FOUR.reduce((n,u)=>n+(S.frags[u.id]||0),0);
  function eventInfo(){
-  const u=eventTaste(),w=weekNo(),frags=fragSum(),mine=!!owned(u.id);
-  return {unit:u,frags,need:EV.need,direct:EV.direct,owned:mine,ready:frags>=EV.need&&!mine,ends:(w+1)*7*864e5-3*864e5,tickets:S.eventTickets,
+  const u=eventTaste(),w=weekNo(),frags=fragSum(),mine=!!owned(u.id),all=FOUR.every(x=>owned(x.id));
+  return {unit:u,frags,need:EV.need,direct:EV.direct,owned:mine,all,ready:frags>=EV.need&&(!mine||all),ends:((w+1)*7-3)*864e5-324e5,tickets:S.eventTickets,
    turns:FOUR.map((_,i)=>{const x=FOUR[(w+i)%FOUR.length];return {unit:x,weeks:i,owned:!!owned(x.id)}})};
  }
  function eventPull(n=1){
@@ -523,18 +516,20 @@
    S.frags[u.id]=(S.frags[u.id]||0)+EV.fragPerPull;
    if(rnd()*100<EV.direct){const c={id:u.id,star:8,rar:'SR'};addCard(u.id,'SR',c);got.push(c)}
   }
-  track('pull',n);return save()?{unit:u,got,n,frags:fragSum()}:null;
+  if(!save())return null;root.stdDaily?.drawn?.(n);return {unit:u,got,n,frags:fragSum()};
  }
  // 조각 100개로 이번 주 신수를 확정으로 받는다. 이미 있으면 아껴 두었다가 다음 신수에 쓴다.
  function eventClaim(){
   const e=eventInfo();if(!e.ready)return null;
   let left=EV.need;for(const u of FOUR){const k=Math.min(left,S.frags[u.id]||0);S.frags[u.id]=(S.frags[u.id]||0)-k;left-=k}
-  const c={id:e.unit.id,star:8,rar:'SR'};addCard(c.id,'SR',c);return save()?c:null;
+  // 네 신수를 다 모은 뒤에는 아직 없는 희귀도의 카드로 받아 계속 강해진다
+  const o=S.cards[e.unit.id]||{},rar=e.owned?['SR','SSR','UR'].find(r=>!o[r])||'UR':'SR';
+  const c={id:e.unit.id,star:8,rar};addCard(c.id,rar,c);return save()?c:null;
  }
  // 주간 꾸러미: 한 주에 살 수 있는 수가 정해져 있다.
  const EV_PACKS={event10:{n:10,won:3900,max:2},event40:{n:40,won:14900,max:2}};
- const packWeek=()=>{const w=weekNo();if(S.ev.week!==w)S.ev={week:w,got:{}};return S.ev.got};
- function eventPacks(){const g=S.ev.week===weekNo()?S.ev.got:{};return Object.entries(EV_PACKS).map(([id,p])=>({id,...p,left:p.max-(g[id]||0)}))}
+ const packWeek=()=>{const w=weekNo();if(w>S.ev.week||!S.ev.week)S.ev={week:w,got:{}};return S.ev.got};
+ function eventPacks(){const g=S.ev.week>=weekNo()?S.ev.got:{};return Object.entries(EV_PACKS).map(([id,p])=>({id,...p,left:p.max-(g[id]||0)}))}
 
  // ── 랭킹: 끝없는 심연(로컬 기록) ─────────────────────────
  function abyssInfo(f){const w=Math.min(WN,10+Math.ceil(f/2)),l=(f-1)%LV+1;const base=stageInfo(w,l,0);return {...base,key:'abyss:'+f,floor:f,name:'심연 '+f+'층',rec:Math.round(D.pRef*Math.pow(base.hp*(1+f*.04),1/D.k)),hp:base.hp*(1+f*.04)}}
@@ -557,10 +552,9 @@
  const notices=()=>NOTICES.map(n=>({...n,read:S.noticeRead.includes(n.id)}));
  function readNotice(id){if(!S.noticeRead.includes(id)){S.noticeRead.push(id);save()}}
  function badges(){
-  const m=missions();
   return {
-   missions:unlocked('missions')&&[...m.daily,...m.weekly].some(x=>x.done&&!x.claimed),
-   pass:unlocked('pass')&&passRows().some(r=>r.open&&(!r.gotFree||S.pass.premium&&!r.gotPaid)),
+   missions:unlocked('missions')&&!!root.stdDaily?.ready?.(),
+   pass:unlocked('pass')&&!!(root.passReady41?.(false)||root.passReady41?.(true)),
    shop:!S.tut.packOpened&&(S.tut.step==='pack'||S.pending==='introPack'),mail:S.mail.some(x=>!x.claimed),notice:notices().some(n=>!n.read),
    gacha:false,event:unlocked('event')&&(S.eventTickets>0||eventInfo().ready)
   };
@@ -576,16 +570,17 @@
    if(j<0){seats[i]=null;continue}[seats[i],seats[j]]=[seats[j],id]}
   while(formCost(seats)>D.costCap){const k=seats.findIndex(Boolean);if(k<0)break;seats[k]=null}}
  if(!S.form.slots.some(Boolean))try{recommend(1,0)}catch{}
- root.nyamSys={KEY,D,byId,exclusive,get issue(){return issue},get state(){return S},save,reload(){S=load();if(!invalid){flushGold();stable=JSON.stringify(S)}return S},reset(){S=fresh();seedStart(S);save();return S},
-  setRandom(f){rnd=f},dayKey,weekNo,
+ root.nyamSys={KEY,D,byId,exclusive,get issue(){return issue},get state(){return S},save,reload(){S=load();if(!invalid){flushGold();stable=JSON.stringify(S)}return S},reset(){S=fresh();seedStart(S);S.pass.moved=true;wallet(S);save();return S},
+  setRandom(f){rnd=f},now,dayKey,weekNo,
   units:D.units,pool,livePool,artOk,owned,copies,unitBonus,codex,heroes,heroFactor,
   slotOf:i=>SLOT_OF[i],slotFits,formCost,unitPower,synergy,power,formatPower,setSlot,setHero,useDeck,recommend,deckPlans,gimmicks,counterPlan,strategyTip,COUNTER,
   coverage,coverCells,PATH,inRange,
   rates,gachaLevel,bundles,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,
   unlocked,lockText,FEAT_KO,UNLOCK,
-  missions,claimMission,track,passLevel,passRows,claimPass,PASS_LV,PASS_XP,fakeBuy,
+  track,fakeBuy,addSummon(n){S.eventTickets+=n;return save()},settleTickets,
   eventInfo,eventPull,eventClaim,eventPacks,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
   mailClaim,mailPush,notices,readNotice,badges,metric,markHint,
   tutStep:()=>S.tut.step};
+ if(root.setInterval&&root.document)root.setInterval(settleTickets,1000);
 })(typeof window!=='undefined'?window:globalThis);

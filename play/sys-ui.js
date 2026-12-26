@@ -83,9 +83,12 @@
    b.classList.toggle('locked',!!feat&&!S.unlocked(feat));b.title=feat&&!S.unlocked(feat)?S.lockText(feat):'';
    b.classList.toggle('dot',!!bd[id])}
  }
+ // 미션과 패스는 로비와 같은 창을 연다
+ const shared={missions:()=>window.stdDaily?.openMissions(),pass:()=>window.openPass?.()};
  function open(id=tab){
+  if(shared[id]){if(hub.open)hub.close();shared[id]();return}
   tab=id;hub.dataset.section=id;paintHead();body.replaceChildren();body.scrollTop=0;
-  ({camp:viewCamp,form:viewForm,gacha:viewGacha,codex:viewCodex,shop:viewShop,missions:viewMissions,pass:viewPass,event:viewEvent,rank:viewRank,mail:viewMail,notice:viewNotice}[id]||viewCamp)();
+  ({camp:viewCamp,form:viewForm,gacha:viewGacha,codex:viewCodex,shop:viewShop,event:viewEvent,rank:viewRank,mail:viewMail,notice:viewNotice}[id]||viewCamp)();
   if(!hub.open)hub.showModal();
   window.nyamSysTut?.onTab?.(id);paintTile();
  }
@@ -404,7 +407,7 @@
  }
  function oddsSheet(){
   const r=S.rates();const d=h('dialog','sysOdds rates53');d.setAttribute('aria-label','요리몬 뽑기 확률');
-  d.innerHTML='<h3 tabindex="-1" autofocus>뽑기 확률</h3><div class="ratesBody53"><table><tr><th>별</th><th>확률</th></tr>'+Object.entries(r.star).map(([s,p])=>'<tr><td>★'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
+  d.innerHTML='<h3 tabindex="-1" autofocus>뽑기 확률</h3><div class="ratesBody53"><table><tr><th>별</th><th>확률</th><th>한 종류당</th></tr>'+Object.entries(r.star).map(([s,p])=>'<tr><td>★'+s+'</td><td>'+(+p).toFixed(2)+'%</td><td>'+(p/Math.max(1,S.livePool(+s).length)).toFixed(3)+'%</td></tr>').join('')+'</table>'
    +'<table><tr><th>희귀도</th><th>확률</th></tr>'+Object.entries(r.rarity).map(([s,p])=>'<tr><td>'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
    +'<p>다음 1회 기준 · ★6 이상 '+D.gacha.pity6+'회 이내 보장 · ★7 '+D.gacha.pity7+'회 보장('+(D.gacha.soft7+1)+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p></div><button type="button" class="sysBtn" data-glyph="exit" aria-label="닫기">닫기</button>';
   d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
@@ -569,51 +572,13 @@
   d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
  }
 
- // ── 미션 · 패스 ─────────────────────────────────────────
- function viewMissions(){
-  const m=S.missions();
-  for(const [label,list] of [['일일',m.daily],['주간',m.weekly]]){
-   body.append(h('h4','sysStarHead',label+' 미션'));
-   for(const x of list){
-    const row=h('div','sysMission');
-    row.innerHTML='<span>'+esc(x.text)+'</span><i class="sysBar"><i style="width:'+Math.round(x.have/x.need*100)+'%"></i></i><small>'+x.have+'/'+x.need+' · '+rewardText(x.reward)+'</small>';
-    const b=h('button','sysBtn'+(x.done&&!x.claimed?' primary':''),x.claimed?'완료':'받기');b.type='button';b.disabled=!x.done||x.claimed;
-    b.onclick=()=>{if(S.claimMission(x.scope,x.id)){toast(rewardText(x.reward)+' 받았어요');open('missions')}};guard(b);row.append(b);body.append(row);
-   }
-  }
- }
- function viewPass(){
-  const st=S.state,lv=S.passLevel();
-  const top=h('div','sysPassTop','<b>시즌 '+st.pass.season+' 패스 · '+lv+'/'+S.PASS_LV+'</b><i class="sysBar"><i style="width:'+Math.round((st.pass.xp%S.PASS_XP)/S.PASS_XP*100)+'%"></i></i>');
-  if(!st.pass.premium&&window.NYAM_RELEASE!==true&&!window.NYAM_LIVE_ECONOMY){const b=h('button','sysBtn primary','유료 줄 열기');b.type='button';b.onclick=()=>fakePay('시즌 패스','₩9,900',()=>{S.fakeBuy('pass');toast('유료 줄이 열렸어요');open('pass')});top.append(b)}
-  const pending=S.passRows().filter(r=>r.open).flatMap(r=>[...(!r.gotFree?[[r.lv,'free']]:[]),...(st.pass.premium&&!r.gotPaid?[[r.lv,'paid']]:[])]);
-  const all=h('button','sysBtn primary',pending.length?'모두 받기 ('+pending.length+')':'받을 보상 없음');
-  all.disabled=!pending.length;all.classList.toggle('claim41',!!pending.length);
-  all.onclick=()=>{
-   all.disabled=true;
-   const n=pending.filter(([lv,line])=>S.claimPass(lv,line)).length;
-   toast('보상 '+n+'개 수령');open('pass');
-  };
-  guard(all);top.append(all);
-  body.append(top);
-  const g=h('div','sysPass');g.append(h('div','sysPassRow sysPassHead','<b>단계</b><span>무료</span><span>유료</span>'));
-  for(const r of S.passRows()){
-   const row=h('div','sysPassRow');row.classList.toggle('open',r.open);
-   const cell=(line,rew,got,can)=>{const b=h('button','sysPassCell '+line+(got?' got':''),rewardHtml(rew)+(got?'<em class="sysPassGot">받음</em>':''));b.type='button';b.disabled=!can||got;
-    if(!got)b.append(h('span','sysClaimLabel',can?'받기':line==='paid'&&!st.pass.premium?'잠김':r.lv+'단계'));
-    b.onclick=()=>{if(S.claimPass(r.lv,line)){toast('받았어요');open('pass')}};guard(b);return b};
-   row.append(h('b','',String(r.lv)),cell('free',r.free,r.gotFree,r.open),cell('paid',r.paid,r.gotPaid,r.open&&st.pass.premium));
-   g.append(row);
-  }
-  body.append(g);
- }
  const rewardHtml=r=>[r.tickets&&['art/ui/icon-ticket.webp','뽑기권 '+r.tickets],r.gold&&['art/ui/icon-coin.webp','골드 '+fmt(r.gold)],r.eventTickets&&['art/ui/icon-ur-ticket.webp','소환권 '+r.eventTickets]].filter(Boolean).map(([i,t])=>'<span class="sysPassRw"><img src="'+i+'" alt="">'+t+'</span>').join('');
  const rewardText=r=>[r.tickets&&'뽑기권 '+r.tickets,r.gold&&'골드 '+fmt(r.gold),r.eventTickets&&'소환권 '+r.eventTickets].filter(Boolean).join(' · ');
 
  // ── 이벤트: 8성 신수 주간 소환 ─────────────────────────────
  const nameShort=u=>u.name.split(' ').pop();
  function viewEvent(){
-  const e=S.eventInfo(),u=e.unit,days=Math.max(1,Math.ceil((e.ends-Date.now())/864e5));
+  const e=S.eventInfo(),u=e.unit,days=Math.max(1,Math.ceil((e.ends-S.now())/864e5));
   const top=h('div','sysEvent');
   top.innerHTML=eventImage(u.id)+'<div><b>이번 주 신수 · '+esc(nameShort(u))+'</b><p>'+esc(u.name)+' ★8</p><small>'+days+'일 남음 · 소환 1회 '+e.direct+'%</small></div><span class="sysHave"><img src="art/ui/icon-ur-ticket.webp" alt=""><b>'+e.tickets+'장</b><small>미션에서 주 최대 50장</small></span>';
   body.append(top);
@@ -624,7 +589,7 @@
    const b=h('button','sysBtn',n+'회 소환<small>소환권 '+n+'장</small>');b.type='button';b.disabled=e.tickets<n;
    b.onclick=()=>{const r=S.eventPull(n);if(!r)return;open('event');if(r.got.length)show(r.got);else toast('조각 +'+n)};guard(b);row.append(b);
   }
-  const c=h('button','sysBtn primary','확정 받기<small>'+(e.owned?'이미 보유':'조각 '+e.need+'개')+'</small>');c.type='button';c.dataset.sys='claim8';c.disabled=!e.ready;
+  const c=h('button','sysBtn primary','확정 받기<small>'+(e.owned&&!e.all?'이미 보유':'조각 '+e.need+'개')+'</small>');c.type='button';c.dataset.sys='claim8';c.disabled=!e.ready;
   c.onclick=()=>{const g=S.eventClaim();if(!g)return;open('event');show([g])};guard(c);row.append(c);
   body.append(row);
   const turn=h('div','sysTurns');

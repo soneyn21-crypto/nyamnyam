@@ -13,7 +13,7 @@
  };
  const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(P+k));return v??d}catch{return d}};
  const write=(k,v)=>{try{localStorage.setItem(P+k,JSON.stringify(v))}catch{}};
- const dayKey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+ const dayKey=()=>nyamClock.dayNumber();
  const toast=t=>{const d=document.createElement('div');d.className='stdToast adToast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)};
  if(!read('first',0))write('first',Date.now());
 
@@ -44,7 +44,7 @@
  if(!release&&!window.nyamAdProvider)window.nyamAdProvider=fake;
  const provider=()=>window.nyamAdProvider||(release?null:fake);
 
- const st=()=>{const s=read('state',{});if(s.day!==dayKey())Object.assign(s,{day:dayKey(),used:{}});s.used=s.used||{};return s};
+ const st=()=>{const s=read('state',{});const d=dayKey();if(s.day!==d&&(nyamClock.settled||!s.day))Object.assign(s,{day:d,...(!s.day||d>s.day?{used:{}}:{})});s.used=s.used||{};return s};
  const left=place=>{const lim=CFG.limits[place];return lim==null?Infinity:lim-(st().used[place]||0)};
  const spend=place=>{const s=st();s.used[place]=(s.used[place]||0)+1;write('state',s)};
  const adFree=()=>read('adfree',false)===true;
@@ -168,7 +168,7 @@
  // 5) 상점 '무료 보상' 칸: 무료 뽑기 · 주방 특가(새로고침) · 광고 제거 · 구매 복원
  function deals(force){
   const s=read('deals',null);
-  if(!force&&s&&s.day===dayKey())return s;
+  if(!force&&s&&(s.day>=dayKey()||!nyamClock.settled))return s;
   const seed=(Date.now()/1000|0)+(s?.n||0);const pool=CFG.deals.map((d,i)=>[d,(seed*31+i*17)%97]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0][0]);
   const n={day:dayKey(),n:(s?.n||0)+1,ids:pool,bought:[]};write('deals',n);return n;
  }
@@ -237,7 +237,7 @@
  new MutationObserver(shelfUI).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','open']});
 
  // 6) 방치 보상: 최대 8시간 · 기기 시간 되돌리기 방지
- function idleState(){const now=Date.now(),s=read('idle',null)||{last:now,max:now};
+ function idleState(){const now=nyamClock.now(),s=read('idle',null)||{last:now,max:now};
   if(now<s.max-CFG.idle.rollbackMs){s.last=now;s.max=now;s.rollback=true}else s.max=Math.max(s.max,now);
   write('idle',s);return s}
  function idleReward(ms){const h=Math.min(CFG.idle.maxH,ms/36e5),r=CFG.idle.perH;
@@ -246,13 +246,13 @@
  // A fresh session has no offline time, even if the wall clock jumps forward.
  let idleOpen=false,returned=!!read('idle',null);
  function checkIdle(){
-  if(idleOpen||document.hidden)return;
+  if(idleOpen||document.hidden||!nyamClock.settled)return;
   const s=idleState();
   if(s.rollback){delete s.rollback;write('idle',s);toast('기기 시간이 바뀌어 방치 보상을 새로 세요');return}
   if(!returned)return;
   const home=document.getElementById('homeScreen');
   if(!home||home.hidden||document.getElementById('guest')?.offsetParent||!tutorialDone()||document.querySelector('dialog[open]'))return;
-  const ms=Date.now()-s.last;if(ms<CFG.idle.minMin*6e4)return;
+  const ms=nyamClock.now()-s.last;if(ms<CFG.idle.minMin*6e4)return;
   const r=idleReward(ms);if(!r.gold)return;
   idleOpen=true;
   const d=document.createElement('dialog');d.className='adIdle';
@@ -261,7 +261,7 @@
   d.querySelector('.adIdleTime').textContent=(hh?hh+'시간 ':'')+mm+'분 적립 · 최대 '+CFG.idle.maxH+'시간';
   const ul=d.querySelector('ul');
   for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.dataset.k=n;const ic={'골드':'art/ui/icon-coin.webp','재료 바구니':'art/kitchen/basket.webp','뽑기권':'art/ui/icon-ticket.webp','카드 조각':'art/ui/icon-cards.webp'}[n];li.innerHTML=(ic?'<img src="'+ic+'" alt="">':'')+'<span></span><b></b>';li.querySelector('span').textContent=n;li.querySelector('b').textContent='+'+v.toLocaleString('ko-KR')+(n==='뽑기권'?'장':'');ul.append(li)}
-  const claim=k=>{const cur=idleState();cur.last=Date.now();write('idle',cur);grantIdle(r,k);d.close()};
+  const claim=k=>{const cur=idleState();cur.last=nyamClock.now();write('idle',cur);grantIdle(r,k);d.close()};
   const take=document.createElement('button');take.type='button';take.id='adIdleTake';take.textContent='바로 받기';take.onclick=()=>claim(1);
   const dbl=button('adIdleDouble','2배 받기',async()=>{take.disabled=dbl.disabled=true;
    const ok=await rewarded('idleDouble',()=>{});claim(ok?2:1);if(ok)toast('방치 보상 2배!')});

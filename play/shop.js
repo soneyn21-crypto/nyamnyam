@@ -25,6 +25,7 @@
   // 지갑은 economy.js의 저장 지갑(stdWallet)을 쓴다 — 산 물건·장착도 이 기기에 저장
   const credits=window.stdWallet||(window.BETA_UNLIMITED?{gold:999999,cash:999999}:{gold:500,cash:300}),currencyName={gold:'골드',cash:'다이아'},owned=new Set(),equipped={};
   {const sv=window.stdShopSave?.load();if(sv){for(const id of sv.owned||[])owned.add(id);Object.assign(equipped,sv.equipped||{});for(const [g,id] of Object.entries(equipped))if(id)document.body.dataset[g+'Skin']=id}}
+  addEventListener('storage',e=>{if(!/\.shopown\.v1$/.test(e.key||''))return;const sv=window.stdShopSave?.load();for(const id of sv?.owned||[])owned.add(id);if(el('store').open)renderShop()});
   function syncTool(shopId){
    const tool=shopId?shopId.replace(/^t-/,''):'';
    equipped.tool=shopId;document.body.dataset.toolSkin=shopId;
@@ -43,6 +44,8 @@
   const kitIcon=name=>'<img class="shopIcon" alt="" src="art/ui/icon-'+name+'.webp">';
   const inv=window.stdInv;
   const addTokens=n=>{try{collectionLab.state.tokens+=n;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);return true}catch{return false}};
+  // 골드로 사는 뽑기권은 하루 10장까지
+  const goldTickets=n=>{if(collectionLab.dailyTickets('gold',n,true)<n){status('골드 뽑기권은 하루 10장까지예요. 내일 다시 살 수 있어요.');return false}collectionLab.dailyTickets('gold',n);return addTokens(n)};
   const addMileage=n=>{try{collectionLab.state.mileage+=n;collectionLab.state.rev++;collectionLab.setTrialGrowth(collectionLab.state.trialGrowth);return true}catch{return false}};
   // Stack the same artwork on the shelf, in the preview and in details.
   const pile=(art,count)=>'<span class="packPile" style="--total:'+count+'">'+
@@ -56,7 +59,7 @@
    {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:doubleGold,detail:'다음 솔로 전투에서 받는 골드가 2배가 돼요.'},
    {id:'i-goldx2-3',section:'item',stack:'goldx2',qty:3,currency:'cash',price:75,name:'골드 2배권 3장',art:pile(doubleGold,3),detail:'골드 2배권 3장 묶음 · 다음 솔로 전투부터 한 판에 한 장씩 써요.'},
    {id:'i-heroxp',section:'item',grant:()=>{try{const job=document.getElementById('heroJob')?.value||'none';if(job==='none'){status('먼저 영웅 창에서 출전할 영웅을 골라 주세요.');return false}const g=heroGrowth;if(g.level()>=10){status('이미 최고 레벨이에요.');return false}g.st.xp=Math.min(540,g.st.xp+60);saveHeroProgress();status('영웅 경험치 +60! 지금 Lv.'+g.level());return true}catch{return false}},currency:'gold',price:500,name:'영웅 수련서',art:kitIcon('scroll'),detail:'지금 출전 중인 영웅의 경험치 +60(1레벨만큼). 레벨이 오르면 기술 포인트를 받아요.'},
-   {id:'x-tokens10',section:'money',grant:()=>addTokens(1),currency:'gold',price:600,name:'뽑기권 1장',art:kitIcon('ticket'),detail:'골드로 요리몬 뽑기권을 사요. 1장으로 한 마리를 뽑아요.'},
+   {id:'x-tokens10',section:'money',grant:()=>goldTickets(1),currency:'gold',price:600,name:'뽑기권 1장',art:kitIcon('ticket'),detail:'골드로 요리몬 뽑기권을 사요. 1장으로 한 마리를 뽑아요 · 하루 10장까지.'},
    {id:'x-mileage30',section:'money',grant:()=>addMileage(30),currency:'gold',price:900,name:'마일리지 30',art:pile(kitIcon('medal-purple'),3),detail:'원하는 요리몬과 바꿀 수 있는 마일리지를 골드로 사요.'},
    {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:kitIcon('coin'),detail:'골드 3,000을 바로 받아요.'},
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:kitIcon('chest'),detail:'골드 20,000을 바로 받아요.',hot:true},
@@ -492,7 +495,7 @@
     grant(){
      for(const [part,n] of parts){
       if(part.stack)inv.add(part.stack,n);
-      else if(!(part.id==='x-tokens10'?addTokens(n):addMileage(30*n)))return false;
+      else if(!(part.id==='x-tokens10'?goldTickets(n):addMileage(30*n)))return false;
      }
      return true;
     }};

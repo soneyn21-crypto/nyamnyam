@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=61"><style>@layer entry36 {
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clock.js?v=1"></script><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=61"><style>@layer entry36 {
  #homeScreen #welcome #entryTools{
   position:fixed!important;inset:max(2.8dvh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) auto auto!important;
   display:flex!important;align-items:stretch!important;gap:1vw!important;padding:0!important;
@@ -1856,7 +1856,7 @@ html body #overlay #dialog:where([data-q52]):not(#zz)>.options button{min-height
 #field.jokerFire .cell[data-evo-grade]:not([data-evo-grade=""]),#field .cell.jokerCheer{outline:2px solid #ffd160!important;outline-offset:-3px;box-shadow:inset 0 0 14px #ff9125,0 0 7px #ffbb43!important}
 #field.jokerFire .hitLoss,#field .hitLoss.jokerBonus{color:#ffdf52!important;text-shadow:0 1px 4px #a32600!important}
 #field.jokerIce .enemy{filter:drop-shadow(0 0 5px cyan);background:#8beaff66;border-radius:35%;outline:1px solid #c7fcff}
-</style><link rel="stylesheet" href="kitchen.css?v=3-i1214b-m6-c1-n1-high2-pk1-fa1-sync16-h1"><script defer src="kitchen.js?v=3-i1214b-m6-c1-n1"></script><link rel="stylesheet" href="aura.css?v=1-m7-c1-n1"><script defer src="aura.js?v=imperial19"></script>
+</style><link rel="stylesheet" href="kitchen.css?v=3-i1214b-m6-c1-n1-high2-pk1-fa1-sync16-h2"><script defer src="kitchen.js?v=3-i1214b-m6-c1-n1"></script><link rel="stylesheet" href="aura.css?v=1-m7-c1-n1"><script defer src="aura.js?v=imperial19"></script>
 <link rel="stylesheet" href="power.css?v=3"><link rel="stylesheet" href="fun2.css?v=1215a"><link rel="stylesheet" href="sys.css?v=god2"><script src="power.js?v=launch31"></script>
 <style id="buySheetFix">@layer nyamScreen{html body dialog#buySheet > #confirmEquip:not([hidden]),html body dialog#buySheet > #confirmEquip[hidden] + #confirmBuy,html body dialog#buySheet > #confirmEquip[hidden] ~ #cancelBuy,html body dialog#buySheet > #confirmBuy:not([hidden]){margin:0!important}html body #buySheet > :is(#confirmEquip,#confirmBuy,#cancelBuy){position:static!important;left:auto!important;right:auto!important;translate:none!important;transform:none!important;justify-self:stretch!important} html body dialog#buySheet[open] { display: grid !important; grid-template-columns: 1fr 1fr !important; column-gap: 12px !important; row-gap: 10px !important; padding-left: 18px !important; padding-right: 18px !important; box-sizing: border-box !important; } html body #buySheet > :is(h2, p, small) { grid-column: 1 / -1 !important; } html body #buySheet > :is(#confirmEquip, #confirmBuy, #cancelBuy) { margin: 0 !important; width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; } html body #buySheet > #confirmEquip:not([hidden]) { grid-column: 1 / -1 !important; grid-row: auto !important; } html body #buySheet > #confirmEquip:not([hidden]) ~ #confirmBuy { grid-column: 1 !important; grid-row: auto !important; } html body #buySheet > #confirmEquip:not([hidden]) ~ #cancelBuy { grid-column: 2 !important; grid-row: auto !important; } }</style>
 <style id="bigUnits">@layer nyamScreen{html body #field #grid .cell .food{overflow:visible!important}html body #field #grid .cell .food .piece{scale:1.4!important;transform-origin:50% 85%!important}html body #field #grid .cell:is([data-arrival-tier="rare"],[data-arrival-tier="guardian"],[data-arrival-tier="gold"],[data-arrival-tier="prismatic"],[data-arrival-tier="hidden"]) .food .piece{scale:1.4!important}html body #field #grid .cell{overflow:visible!important}html body #field #grid .cell .rank{z-index:3!important}}</style>
@@ -3121,7 +3121,15 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
   state.cards[from]-=spareCost;grant(to);state.rev++;return true;
  }
 
- function matchReward(owner,outcome){if(!owner||typeof owner!=="object"||matches.has(owner)||!["live","won","lost"].includes(owner.status)||owner.time<30||owner.cooks<1)return false;const result=outcome==="win"||outcome==="loss"?outcome:outcome==="draw"||outcome===undefined?({won:"win",lost:"loss"})[owner.status]:null;if(!result)return false;matches.add(owner);state.tokens+=result==="win"?Math.max(1,Math.round(1.2*(typeof stageReward==="function"?stageReward(owner):1))):1;state.rev++;return true}
+ function matchReward(owner,outcome){if(!owner||typeof owner!=="object"||matches.has(owner)||!["live","won","lost"].includes(owner.status)||owner.time<30||owner.cooks<1)return false;const result=outcome==="win"||outcome==="loss"?outcome:outcome==="draw"||outcome===undefined?({won:"win",lost:"loss"})[owner.status]:null;if(!result)return false;matches.add(owner);const prize=result==="win"?Math.max(1,Math.round(1.2*(typeof stageReward==="function"?stageReward(owner):1))):1;state.tokens+=dailyTickets("battle",prize);state.rev++;return true}
+ // 전투와 골드 교환 뽑기권의 하루 한도. 일부러 지거나 골드를 돌려 끝없이 쌓는 것을 막는다.
+ const TICKET_CAP=Object.freeze({battle:10,gold:10});
+ function dailyTickets(kind,n,peek=false){
+  const day=globalThis.nyamClock?.day(clock())||"",old=state.passClaims.dailyTickets,same=old&&old.day>=day,now={day:same?old.day:day,battle:same?old.battle||0:0,gold:same?old.gold||0:0};
+  const give=Math.max(0,Math.min(n,TICKET_CAP[kind]-now[kind]));
+  if(!peek&&give){now[kind]+=give;state.passClaims={...state.passClaims,dailyTickets:now}}
+  return give;
+ }
  function free(){if(state.usedFree)return false;state.usedFree=true;state.tokens+=2;state.rev++;return true}
  const catalog=[
  ["diamonds","다이아 충전","다이아로 스킨과 아이템을 살 수 있어요.",false],
@@ -3143,7 +3151,7 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
  ["event","한정 이벤트","행사 기간에만 만나는 특별 선물이에요.",false]
  ].map(([id,name,desc,mock])=>({id,name,desc,mock}));
  function mockBuy(id){if(globalThis.NYAM_RELEASE===true||window.NYAM_LIVE_ECONOMY)return false;const p=catalog.find(x=>x.id===id);if(!p?.mock||state.owned[id])return false;state.owned[id]=true;state.receipts.unshift({id,type:"무결제 체험",time:clock()});state.rev++;return true}
- return {state,packLeft,get slots(){return visibleSlots()},allSlots:slots,eventWindow,list,weeklyIngredient,odds,quote,draw,drawMany,cardProgress,upgrade,exchange,spareCost,acceptsCopy,tradeSpare,free,matchReward,catalog,mockBuy,levelBoost:id=>1+.02*(state.levels[id]||0)}
+ return {state,packLeft,get slots(){return visibleSlots()},allSlots:slots,eventWindow,list,weeklyIngredient,odds,quote,draw,drawMany,cardProgress,upgrade,exchange,spareCost,acceptsCopy,tradeSpare,free,matchReward,dailyTickets,catalog,mockBuy,levelBoost:id=>1+.02*(state.levels[id]||0)}
 }
 
 const COLLECTION_SAVE_KEY=globalThis.NYAM_RELEASE===true?'nyamnyam.play.release.collection.v1':'nyamnyam.play.collection.v1';
@@ -3235,6 +3243,15 @@ function collectionPersistence(core,storage,key=COLLECTION_SAVE_KEY,locks=typeof
  core.setTrialGrowth=value=>{st.trialGrowth=!!value;st.rev++;save()};
  // Persist the claim counter, card and currencies together. A tab that lost
  // the lock race must never publish a speculative reward to the live state.
+ // 모험 쪽 뽑기권 합계를 한 번씩만 반영한다(같은 합계를 다시 받으면 아무 일도 없다)
+ let syncingAdventure=false;
+ core.syncAdventure=async total=>{
+  if(syncingAdventure||!Number.isSafeInteger(total))return false;syncingAdventure=true;
+  try{return await publishReward(()=>{
+   const done=st.passClaims.adventure?.n||0;if(done===total)return null;
+   return {...st,rev:st.rev+1,tokens:Math.max(0,st.tokens+total-done),passClaims:{...st.passClaims,adventure:{n:total}}};
+  })}catch{return false}finally{syncingAdventure=false}
+ };
  core.claimAttendance=(attendance,id,copies,tokens,mileage,bonus)=>publishReward(()=>{
    if(!core.list.some(r=>r.id===id)||!nyamUnits.permanent(nyamUnits.byId[id]))return false;
    if(st.attendance&&(attendance.n<=st.attendance.n||attendance.last<=st.attendance.last))return false;
@@ -3355,7 +3372,7 @@ const pantryResults=PANTRY.map(source=>{
  const result=rosterResult(source);
  return !result||source===result?result:{...result,name:source.name,routeId:source.id,need:source.need,pantry:true};
 });
-const collectionLab=collectionPersistence(collectionCore(series53.list([...RECIPE_POOL,...visiblePantry],M),Math.random,undefined,cardAvailable),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},COLLECTION_SAVE_KEY+(globalThis.PANTRY_DATA?'.pantry':RECIPE_LAB?'.recipeLab':''));let collectionSnapshot={};function collectionFactor(id){return 1+.02*(collectionSnapshot[id]||0)}
+const collectionLab=collectionPersistence(collectionCore(series53.list([...RECIPE_POOL,...visiblePantry],M),Math.random,()=>nyamClock.now(),cardAvailable),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},COLLECTION_SAVE_KEY+(globalThis.PANTRY_DATA?'.pantry':RECIPE_LAB?'.recipeLab':''));let collectionSnapshot={};function collectionFactor(id){return 1+.02*(collectionSnapshot[id]||0)}
 function heroGrowthCore(){
  const slots=[["weapon","무기"],["head","투구"],["body","갑옷"],["feet","신발"],["neck","목걸이"],["ring","반지"]];
  const items=[
@@ -5415,7 +5432,7 @@ function speedTrial(withLabel=true){
  try{
   const value=localStorage.getItem(SPEED_TRIAL_KEY);
   if(value===null)return {available:true,label:'최초 24시간 무료 체험'};
-  const start=Number(value),now=Date.now(),end=start+SPEED_DAY;
+  const start=Number(value),now=nyamClock.now(),end=start+SPEED_DAY;
   if(Number.isSafeInteger(start)&&start>0&&start<=now&&now<end)
    return {active:true,label:withLabel?'체험 중 · '+new Date(end).toLocaleString('ko-KR')+'까지':''};
   return {label:'무료 체험 종료'};
@@ -5434,7 +5451,7 @@ function buySpeed3(){
 function speedTrialActive(){return speedOwned()||!!speedTrial(false).active}
 function startSpeedTrial(){
  if(speedTrial().available){
-  try{localStorage.setItem(SPEED_TRIAL_KEY,String(Date.now()))}catch{return false}
+  try{localStorage.setItem(SPEED_TRIAL_KEY,String(nyamClock.now()))}catch{return false}
  }
  return speedTrialActive()
 }
@@ -5683,7 +5700,7 @@ function finish(){
   if(outcome==='win')globalThis.combatAudio?.play('victory-fanfare');
   if(outcome!=='draw')globalThis.combatAudio?.accent?.(outcome==='win'?'win':'lose');
  }
- const tokensBefore=collectionLab.state.tokens;let heroXP=0;if(!tutorialActive&&!RECIPE_LAB){collectionLab.matchReward(player,battleOutcome());heroXP=growthFor(player.chef?.id||'none').award(player,battleOutcome());if(heroXP>0)saveHeroProgress()}const tokensEarned=collectionLab.state.tokens-tokensBefore;const tokenReceipt=RECIPE_LAB||tutorialActive?'':(orchardCheckpoint(player)==='정산'?'<p class="small">'+(player.bossKills>0?'보스 처치':'보스 미처치')+' · 정산 후 로비에서 수집 안내를 확인하세요.</p>':'')+'<p class="small">'+(tokensEarned>0?'이번 판 뽑기권 +'+tokensEarned+'장':'이번 판 뽑기권 지급 없음')+' · <span data-collection-save-status>'+collectionLab.saveLabel()+'</span></p><button type="button" data-retry-result hidden disabled>저장 실패 항목 다시 시도</button>';
+ const tokensBefore=collectionLab.state.tokens;let heroXP=0;if(!tutorialActive&&!RECIPE_LAB){collectionLab.matchReward(player,battleOutcome());heroXP=growthFor(player.chef?.id||'none').award(player,battleOutcome());if(heroXP>0)saveHeroProgress()}const tokensEarned=collectionLab.state.tokens-tokensBefore;const tokenReceipt=RECIPE_LAB||tutorialActive?'':(orchardCheckpoint(player)==='정산'?'<p class="small">'+(player.bossKills>0?'보스 처치':'보스 미처치')+' · 정산 후 로비에서 수집 안내를 확인하세요.</p>':'')+'<p class="small">'+(tokensEarned>0?'이번 판 뽑기권 +'+tokensEarned+'장':(collectionLab.dailyTickets('battle',1,true)?'이번 판 뽑기권 지급 없음':'오늘 전투 뽑기권 10장을 모두 받았어요'))+' · <span data-collection-save-status>'+collectionLab.saveLabel()+'</span></p><button type="button" data-retry-result hidden disabled>저장 실패 항목 다시 시도</button>';
  const sec=Math.floor(player.time+1e-8);
  const elapsed=Math.floor(sec/60)+'분 '+sec%60+'초';
  const stats=player.board.filter(Boolean),roleSet=new Set(stats.map(u=>dish(u.id).role)),topGrade=Math.max(0,...stats.map(u=>u.grade));const summary=(heroXP?'<p class="small">'+(CHEF_JOBS[player.chef.id]?.name||'영웅')+' 경험치 +'+heroXP+' · Lv.'+growthFor(player.chef.id).level()+' · <span data-hero-save-status>'+heroSaveMessage()+'</span></p>':'')+'<p class="small">이번 판: 남은 요리몬 '+stats.length+'마리 · 역할 '+roleSet.size+'종 · 최고 '+(topGrade?'★'+topGrade:'없음')+' · 실제 합성 '+player.merges+'회</p>';const body=summary+tokenReceipt+'<div class="resultSheet"><strong>'+(globalThis.stdTurn?.on()?stdTurn.roundOf(player):player.wave)+'웨이브 · '+elapsed+' · '+(player.economy==='kill'?'처치 보상':'단계 보상')+'</strong>'+(mode==='ai'?'<p class=aiDetails>내 전장 · '+resultCause(player)+'<br>AI 전장 · '+resultCause(ai)+'</p>':resultRow(player,'내 전장'))+matchHighlights(player)+battleAdvice(player)+'</div>';
@@ -7434,7 +7451,7 @@ if(globalThis.PANTRY_DATA){
 $('summary').onclick=()=>window.stdShowHand?.(player)?undefined:player.hand?$('detailsButton').click():$('rankbook').click();
 $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('summary').click()}};
 scheduleBattleFrame();
-</script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=t65"></script><script src="install.js?v=polish46"></script><script src="hero-grade.js?v=t65"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=t65"></script><script src="wardrobe.js?v=47"></script><script src="shop.js?v=t65"></script><script src="lobby.js?v=polish46"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=t65"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=lane55"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=god1"></script><script src="gacha-fx.js?v=62"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=60i"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hitfeel.js?v=smooth49"></script><script src="volleys41.js?v=yori70"></script><script src="finale.js?v=yori70"></script><script src="battlefx.js?v=rig1"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2"></script><script>
+</script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=t65"></script><script src="install.js?v=polish46"></script><script src="hero-grade.js?v=one1"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=one1"></script><script src="wardrobe.js?v=47"></script><script src="shop.js?v=one2"></script><script src="lobby.js?v=polish46"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=t65"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=lane55"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=one1"></script><script src="gacha-fx.js?v=62"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=60i"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hitfeel.js?v=smooth49"></script><script src="volleys41.js?v=yori70"></script><script src="finale.js?v=yori70"></script><script src="battlefx.js?v=rig1"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2"></script><script>
 for(const joker of JOKERS)joker.desc=window.stdCoinUnit?.conv(joker.desc)??joker.desc;
 </script><script src="rankfx.js?v=64"></script><script src="coinfx.js?v=polish39"></script><script src="juice.js?v=one41"></script><script src="turn.js?v=63">
 </script><script src="handlock.js?v=finish47"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1-high3-pwr2-h16"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1-high3-pwr2-128"></script><script src="coach.js?v=pace52-h2"></script><script src="helper.js?v=polish46"></script><script>
@@ -7697,7 +7714,7 @@ function guideDetail(){
 const weekMs=604800000;
 let visitTimer,cardObserver;
 d.addEventListener('close',()=>{clearTimeout(visitTimer);cardObserver?.disconnect()});
-function visitor(now=Date.now()){
+function visitor(now=nyamClock.now()){
  const week=Math.floor(now/weekMs), hours=Math.ceil(((week+1)*weekMs-now)/3600000);
  return {week,left:(hours>=24?Math.floor(hours/24)+'일 ':'')+hours%24+'시간'};
 }
@@ -8224,7 +8241,7 @@ $('homePaid').onclick=()=>openCollectionFromLobby('paid');
 })();
 function resumeFirstCollection(){if(sessionStarted||document.getElementById('boot'))return false;if(firstGuideCollection){enterLobby();$('collectionOpen').click();return true}return true}
 if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection){const observer=new MutationObserver(()=>{if(!$('boot')){observer.disconnect();resumeFirstCollection()}});observer.observe(document.body,{childList:true});}}
-</script><script src="fun2.js?v=t65"></script><script src="ads.js?v=t65"></script><script src="sys-core.js?v=god1"></script><script src="v53-motion.js?v=62"></script><script src="v53.js?v=rig1"></script><script src="celestial45.js?v=smooth49"></script><script src="divinity41.js?v=smooth49"></script><script src="variety60.js?v=61"></script><script src="sys-ui.js?v=god2"></script><script src="sys-battle.js?v=god1"></script><script src="sys-tutorial.js?v=stable48"></script><script src="horde1216.js?v=local100-release53"></script><script src="ui1216.js?v=hud98"></script><script src="portrait1216.js?v=pace53"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=entry36"></script><script src="freshness1216.js?v=f3"></script></template>
+</script><script src="fun2.js?v=t65"></script><script src="ads.js?v=one1"></script><script src="sys-core.js?v=one2"></script><script src="v53-motion.js?v=62"></script><script src="v53.js?v=rig1"></script><script src="celestial45.js?v=smooth49"></script><script src="divinity41.js?v=smooth49"></script><script src="variety60.js?v=one1"></script><script src="sys-ui.js?v=one1"></script><script src="sys-battle.js?v=god1"></script><script src="sys-tutorial.js?v=stable48"></script><script src="horde1216.js?v=local100-release53"></script><script src="ui1216.js?v=hud98"></script><script src="portrait1216.js?v=pace53"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=entry36"></script><script src="freshness1216.js?v=f3"></script></template>
 <script>
 (async function startKitchen(){
  const template=document.getElementById('gameScripts');

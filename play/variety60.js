@@ -16,7 +16,7 @@ window.variety60=(()=>{
  }
  // 오늘의 요리몬: 가진 것 중 날짜로 정한 3마리(자정에 바뀜)
  function today(){
-  const d=new Date(),day=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  const day=nyamClock.dayNumber();
   const mix=n=>{let x=Math.imul(n^day,0x9E3779B1)>>>0;x=Math.imul(x^x>>>15,0x85EBCA6B)>>>0;return (x^x>>>13)>>>0};
   return usable().sort((a,b)=>mix(a.no)-mix(b.no)).slice(0,3).map(u=>u.id);
  }

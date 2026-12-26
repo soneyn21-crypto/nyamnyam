@@ -4,7 +4,7 @@
 (()=>{
  'use strict';
  const KEY='nyamnyam.play.daily.v1';
- const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const today=()=>nyamClock.day();
  const EVOLUTIONS=nyamUnits.units.filter(u=>nyamUnits.available(u.id)&&u.packId==='base'&&Number.isInteger(u.attendanceOrder))
   .sort((a,b)=>a.attendanceOrder-b.attendanceOrder).map(u=>u.id);
  const ATT=[
@@ -17,19 +17,19 @@
   {key:'visit',form:6,foil:'UR',t:10,m:40,label:'★6 요리몬 선택권',choose:true}
  ];
  const MISSIONS=[
-  {id:'play',name:'전투 1판 하기',need:1,t:1},
-  {id:'win',name:'전투 1판 승리하기',need:1,t:2},
-  {id:'hand',name:'정찬 이상 3번 만들기',need:3,t:2},
+  {id:'play',name:'전투 1판 하기',need:1,t:1,e:1},
+  {id:'win',name:'전투 1판 승리하기',need:1,t:2,e:1},
+  {id:'hand',name:'정찬 이상 3번 만들기',need:3,t:2,e:1},
   {id:'guardian',name:'★5 이상 요리몬 1마리 만들기',need:1,m:10},
   {id:'draw',name:'요리몬 뽑기 1번 하기',need:1,t:1},
   {id:'feast',name:'간식 원정 1판 하기',need:1,m:10}
  ].filter(x=>x.id!=='feast'||/archivedModes=1/.test(location.search)); // 12/14 대표: 간식 원정 보관 → 미션에서 제외
  const ALL_CLEAR={t:5,m:20,label:'모든 미션 완료 보너스'};
  const WEEKLY=[
-  {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:8},
-  {id:'w_hand',name:'이번 주 정찬 이상 20번',need:20,t:6},
-  {id:'w_guardian',name:'이번 주 ★6 이상 요리몬 3마리',need:3,m:40},
-  {id:'w_daily',name:'일일 미션 보너스 5일 받기',need:5,t:10,m:40}
+  {id:'w_win',name:'이번 주 전투 10판 승리',need:10,t:8,e:8},
+  {id:'w_hand',name:'이번 주 정찬 이상 20번',need:20,t:6,e:7},
+  {id:'w_guardian',name:'이번 주 ★6 이상 요리몬 3마리',need:3,m:40,e:7},
+  {id:'w_daily',name:'일일 미션 보너스 5일 받기',need:5,t:10,m:40,e:7}
  ];
  const ACH=[
   {id:'a_recipe',name:'레시피 탐험가',stat:'recipes',tiers:[5,25,80,150],r:[{t:1},{t:2},{t:4},{t:8}]},
@@ -39,7 +39,8 @@
   {id:'a_draw',name:'요리몬 수집가',stat:'draw',tiers:[10,100,500],r:[{m:20},{m:80},{m:200}]},
   {id:'a_feast',name:'폭식 대장',stat:'feast',tiers:[1,10,30],r:[{t:2},{t:6},{t:15}]}
  ].filter(x=>x.id!=='a_feast'||/archivedModes=1/.test(location.search));
- const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+ const weekKey=()=>nyamClock.monday();
+ const weekValue=k=>k.split('-').reduce((n,x)=>n*100+ +x,0);
  let S,readOnly=false;
  function load(){
   let data;
@@ -66,7 +67,12 @@
   }catch{}
   paintDots();
  }
- function roll(){const d=today();if(S.day!==d){S.day=d;S.prog={};S.got=[];S.allGot=false}const w=weekKey();if(S.week!==w){S.week=w;S.wprog={};S.wgot=[]}}
+ function roll(){
+  // 서버 시각을 확인하기 전이거나 날짜가 뒤로 간 때는 초기화하지 않는다
+  const d=today(),w=weekKey();
+  if(S.day!==d&&(nyamClock.settled||!S.day)){if(!S.day||d>S.day){S.prog={};S.got=[];S.allGot=false}S.day=d}
+  if(S.week!==w&&(nyamClock.settled||!S.week)){if(!S.week||weekValue(w)>weekValue(S.week)){S.wprog={};S.wgot=[]}S.week=w}
+ }
  const attReady=()=>{roll();syncAttendance();return !readOnly&&S.att.last<today()};
  const done=m=>(S.prog[m.id]||0)>=m.need;
  const wdone=m=>(S.wprog[m.id]||0)>=m.need;
@@ -247,7 +253,7 @@
    const steps=Array.from({length:Math.min(30,level)},(_,i)=>i+1);
    const available=steps.filter(n=>!s.taken.includes(n));
    const premium=s.premium?steps.filter(n=>!s.paid?.includes(n)):[];
-   const extra=monthly?400:1000;
+   const extra=400,plus=n=>monthly?{icon:'coin',label:extra+'G'}:n%5===0?{icon:'ur-ticket',t:8,e:2,label:'소환 2 뽑기 8'}:{icon:'ticket',t:2,label:'뽑기권 2'};
    async function take(numbers,paid=[]){
     if(busy||(!numbers.length&&!paid.length)||!dlg.open||key!==passKey())return;
     busy=true;
@@ -259,13 +265,15 @@
       if(!reward.gold&&!id)throw Error();
       return {n,id,foil:reward.form?'UR':reward.key?window.stdFoil.sample():null,grade:reward.form||1,gold:reward.gold||0};
      });
-     rewards.push(...paid.map(n=>({n,premium:true,gold:extra})));
+     rewards.push(...paid.map(n=>({n,premium:true,gold:monthly?extra:0})));
      if(!await collectionLab.claimPassBatch(track,rewards))throw Error();
      const gold=rewards.reduce((v,r)=>v+r.gold,0),cards=rewards.filter(r=>r.id);
      if(gold)stdWallet.gold+=gold;
+     const sum=k=>monthly?0:paid.reduce((v,n)=>v+(plus(n)[k]||0),0),pt=sum('t'),pe=sum('e');
+     if(pt||pe)grant({t:pt,e:pe},true);
      draw();
      const first=cards[0],r=first&&cardPresentation.recipeById(first.id);
-     const parts=[gold&&gold.toLocaleString('ko-KR')+'G',cards.length&&(cards.length===1?cardUnitName(first.id,first.grade):'카드 '+cards.length+'장')].filter(Boolean);
+     const parts=[gold&&gold.toLocaleString('ko-KR')+'G',pt&&'뽑기권 '+pt+'장',pe&&'소환권 '+pe+'장',cards.length&&(cards.length===1?cardUnitName(first.id,first.grade):'카드 '+cards.length+'장')].filter(Boolean);
      window.rewardShow?.({parts,tier:cards.some(c=>c.grade===6)?3:cards.length?2:1,
       count:rewards.length,target:'패스 +',card:r&&cardPresentation.faceFor(r,first.foil,false,false,first.grade)});
     }catch{note.textContent='저장 기록을 확인한 후 다시 열어 주세요.'}
@@ -278,7 +286,7 @@
    all.onclick=async()=>{
     if(busy||all.disabled)return;
     all.disabled=true;
-    const lines=[...available.map(n=>n+unit+' · 무료 · '+(monthly?'200G':prize(n).label)),...premium.map(n=>n+unit+' · 프리미엄 · '+extra+'G')];
+    const lines=[...available.map(n=>n+unit+' · 무료 · '+(monthly?'200G':prize(n).label)),...premium.map(n=>n+unit+' · 프리미엄 · '+plus(n).label)];
     if(await window.batchConfirm(monthly?'월간 패스':'시즌 패스','보상 '+count+'개',lines))await take(available,premium);
     all.disabled=false;
    };
@@ -301,7 +309,7 @@
    for(let n=1;n<=30;n++){
     const step=node('div','trailStep');
     step.dataset.on=level>=n?'1':'0';if(n===level)step.dataset.now='1';if(!monthly&&n%5===0)step.dataset.big='1';
-    step.append(gift(n,monthly?{icon:'coin',label:'200G'}:prize(n),false),node('b','trailNode',String(n)),gift(n,{icon:'coin',label:extra+'G'},true));
+    step.append(gift(n,monthly?{icon:'coin',label:'200G'}:prize(n),false),node('b','trailNode',String(n)),gift(n,plus(n),true));
     road.append(step);
    }
    main.append(side,road);
@@ -328,12 +336,13 @@
    if(r.t||r.m){st.rev++;collectionLab.setTrialGrowth?.(st.trialGrowth)}
   }catch{}
   if(MISSIONS.includes(r)||WEEKLY.includes(r)||r===ALL_CLEAR||r.t||r.m){
-   const parts=[r.t&&'뽑기권 '+r.t+'장',r.m&&'마일리지 '+r.m,r.xp&&'경험치 '+r.xp].filter(Boolean);
+   const parts=[r.t&&'뽑기권 '+r.t+'장',r.e&&'소환권 '+r.e+'장',r.m&&'마일리지 '+r.m,r.xp&&'경험치 '+r.xp].filter(Boolean);
    if(!quiet&&parts.length)queueMission(parts);
   }
+  if(r.e)window.nyamSys?.addSummon(r.e);
   if(r.xp)try{const g=heroGrowth;g.st.xp=Math.min(540,g.st.xp+r.xp);if(typeof saveHeroProgress==='function')saveHeroProgress()}catch{}
  }
- const rewardText=r=>r.label||[r.t&&'뽑기권 '+r.t+'장',r.m&&'마일리지 '+r.m,r.xp&&'영웅 경험치 '+r.xp].filter(Boolean).join(' + ');
+ const rewardText=r=>r.label||[r.t&&'뽑기권 '+r.t+'장',r.m&&'마일리지 '+r.m,r.e&&'소환권 '+r.e+'장',r.xp&&'영웅 경험치 '+r.xp].filter(Boolean).join(' + ');
  function bump(id,n=1){roll();const m=MISSIONS.find(x=>x.id===id);if(!m)return;const before=done(m);S.prog[id]=Math.min(m.need,(S.prog[id]||0)+n);save();if(!before&&done(m))toast('미션 완료! '+m.name)}
  function toast(text){const t=document.createElement('div');t.className='stdToast';t.setAttribute('role','status');t.textContent=text;
   // Settlement already has a reward panel. Keep mission notifications in its flow.
@@ -355,7 +364,7 @@
  function rewardIcons(reward){
   const group=document.createElement('span');
   group.className='rewardIcons';
-  const icons=reward?[reward.t&&'ticket',reward.m&&'medal-purple']:['trophy-laurel'];
+  const icons=reward?[reward.t&&'ticket',reward.m&&'medal-purple',reward.e&&'ur-ticket']:['trophy-laurel'];
   for(const icon of icons.filter(Boolean)){
    const img=new Image();img.alt='';img.src='art/ui/icon-'+icon+'.webp';group.append(img);
   }
@@ -529,8 +538,8 @@
    if(b.disabled||!b.isConnected)return;
    b.disabled=true;
    const labels=list=>list.map(([name,r])=>name+' · '+rewardText(r));
-   const totals=['t','m'].map(k=>jobs.reduce((v,j)=>v+(j[1][k]||0),0));
-   const parts=[totals[0]&&'뽑기권 '+totals[0]+'장',totals[1]&&'마일리지 '+totals[1]].filter(Boolean);
+   const totals=['t','m','e'].map(k=>jobs.reduce((v,j)=>v+(j[1][k]||0),0));
+   const parts=[totals[0]&&'뽑기권 '+totals[0]+'장',totals[2]&&'소환권 '+totals[2]+'장',totals[1]&&'마일리지 '+totals[1]].filter(Boolean);
    const stamp=S.day+' '+S.week;
    try{
     if(!await window.batchConfirm(group==='album'?'도감 보상':'보상 '+jobs.length+'개',parts.join(' · '),labels(jobs)))return;
@@ -581,7 +590,7 @@
   if(!Number.isInteger(count)||count<=(S.stat.recipes||0))return;
   stat('recipes',count-(S.stat.recipes||0));
  }
- window.stdDaily={openAttendance,openMissions,bump,recipes,albumButton};
+ window.stdDaily={openAttendance,openMissions,bump,recipes,albumButton,ready:missionReady,drawn(n){bump('draw');stat('draw',n)}};
 
  // 로비 왼쪽 빠른 메뉴에 출석·미션 버튼 + 빨간 점
  function mount(){

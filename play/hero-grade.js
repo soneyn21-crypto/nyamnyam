@@ -107,7 +107,7 @@
     d.append(fx,t,okb);window.rewardShow?.({parts:[NAMES[g]],target:'영웅 ★',count:g+1,tier:3});try{navigator.vibrate?.(40)}catch{}
     d.addEventListener('close',()=>{try{redraw()}catch{}},{once:true});
    };
-   const hint=document.createElement('small');hint.textContent='뽑기권은 솔로 전투 승리·패배 모두 1장 이상을 받아요.';
+   const hint=document.createElement('small');hint.textContent='뽑기권은 전투와 미션에서 받아요.';
    const badge=document.createElement('strong');badge.className='gradePermanent';badge.innerHTML='<img alt="" src="art/kitchen/star.webp">영구';big.prepend(badge);d.append(big,perk,need,go,hint);
   });
  }
