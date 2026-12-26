@@ -109,12 +109,28 @@ function updateBossGauge(e){
  if(!e){if(bossGauge)bossGauge.hidden=true;return}
  if(!bossGauge){
   bossGauge=document.createElement('div');bossGauge.id='battleBossHP';
-  bossGauge.innerHTML='<i></i><strong></strong>';
-  $('field').append(bossGauge);
+  bossGauge.innerHTML='<b></b><i></i><strong></strong>';
+  $('field').append(bossGauge);bossGauge.shown=1;
  }
  bossGauge.hidden=false;
  const f=Math.max(0,Math.min(1,e.hp/e.max));
- bossGauge.firstChild.style.transform='scaleX('+f+')';
+ // 막대만 꾸민다(글자의 %는 실제 값): 깎인 만큼 밝은 잔상이 남았다 따라 줄고, 맞으면 흔들리고, 살아 있으면 한 줄은 남는다.
+ const bar=f>0?Math.max(f,.035):0;
+ if(bar!==bossGauge.shown){
+  const was=bossGauge.shown,[ghost,fill]=bossGauge.children,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  bossGauge.shown=bar;
+  fill.style.transform=ghost.style.transform='scaleX('+bar+')';
+  // 전장 안은 CSS 전환을 꺼 두었으므로(렉 방지) 이 막대 하나만 직접 움직인다.
+  if(bar<was-.004&&!still){
+   bossGauge.ghostMove?.cancel();
+   bossGauge.ghostMove=ghost.animate([{transform:'scaleX('+was+')'},{transform:'scaleX('+was+')',offset:.34},{transform:'scaleX('+bar+')'}],{duration:760,easing:'ease-out'});
+   bossGauge.animate([{translate:'0 0'},{translate:'-2px 1px'},{translate:'2px -1px'},{translate:'-1px 0'},{translate:'0 0'}],{duration:180});
+   fill.animate([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],{duration:90});
+  }
+  const low=f>0&&f<=.25;
+  if(low&&!bossGauge.lowPulse&&!still)bossGauge.lowPulse=fill.animate([{opacity:.62},{opacity:1}],{duration:550,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});
+  if(!low&&bossGauge.lowPulse){bossGauge.lowPulse.cancel();bossGauge.lowPulse=null}
+ }
  const title=bossName(player)+'　'+Math.ceil(f*100)+'%';
  if(bossGauge.lastChild.textContent!==title)bossGauge.lastChild.textContent=title;
 }

@@ -19,3 +19,4 @@ html body #field.massWave :is(.cell,.food,.piece)::after{
  animation:none!important;filter:none!important;backdrop-filter:none!important
 }
 #field.massWave #enemies{isolation:isolate}
+#battleBossHP b{position:absolute;inset:0;background:#ffe9b5;transform-origin:left}
