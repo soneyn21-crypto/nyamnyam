@@ -163,17 +163,20 @@ window.series53=(()=>{
   }
   const recipes=[...collectionLab.list.filter(r=>!r.series&&!r.hidden&&!r.season&&!cards.has(r.id)),...[...rosterById.values()].filter(r=>/^r\d{3}$/.test(r.id))]
    .filter(r=>!allowed||allowed.has(r.id))
+   // 다른 요리몬의 집(자기 음식 레시피)은 빼앗지 않는다. 집이 아직 안 열린 덱 요리몬은 계열 얼굴을 빌려 쓰는 레시피에만 선다.
+   .filter(r=>{const face=window.art53?.resolve(r.id,false);return !face||window.art53.home(face)!==r.id})
   // Some collectible ingredients have no matching combat recipe. Prefer
   // ingredient overlap, then the same combat role, then the closest strength.
   const choices=loose.map(u=>[u,recipes.map(r=>{
    const names=r.need.map(i=>M[i]?.[0])
-   const common=u.need.filter(n=>names.includes(n)).length
+   const common=u.need.filter(n=>names.includes(({빵:'밀가루',면:'라면 면',소시지:'돼지고기',고추:'고추장'})[n]||n)).length
    const fallback=(u.role===r.role?.trim()?.split(' · ')[0]?0.2:0.1)+.05/(1+Math.abs((r.highGrade||1)-u.star))
    return {r,common,score:common?common*10/(names.length+u.need.length)+Number(names.includes(u.need[0])):fallback}
   }).sort((a,b)=>b.score-a.score)])
   choices.sort((a,b)=>a[1].filter(x=>x.common).length-b[1].filter(x=>x.common).length)
   const assigned=new Set()
-  for(const exact of [true,false])for(const [u,options] of choices){
+  // 재료가 통하는 레시피가 있을 때만 빌려 선다. 없으면 이번 스테이지에서는 쉰다(아무 데나 앉히지 않는다).
+  for(const exact of [true])for(const [u,options] of choices){
    if(assigned.has(u.id))continue
    const hit=options.find(({r,common})=>!!common===exact&&!links.has(r.id))
    if(hit){links.set(hit.r.id,u.id);assigned.add(u.id)}

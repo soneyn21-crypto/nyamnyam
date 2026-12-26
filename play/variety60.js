@@ -51,21 +51,12 @@ window.variety60=(()=>{
   }
   for(const r of order)if(!links[r.id]){const u=pick(r);if(u)seat(r,u)}
   // 남은 자리: 원래 모습이 이미 나온 요리몬이면 아직 안 나온 요리몬으로 바꿔 한 판에 같은 얼굴이 겹치지 않게
-  const rest=order.filter(r=>!links[r.id]),again=[];
+  // 자기 집인 레시피가 먼저 자기 얼굴을 갖는다
+  const rest=order.filter(r=>!links[r.id]).sort((a,b)=>Number(art53.home(art53.resolve(b.id,false))===b.id)-Number(art53.home(art53.resolve(a.id,false))===a.id)),again=[];
   for(const r of rest){const id=art53.resolve(r.id,false);if(id&&!taken.has(id)){links[r.id]=id;taken.add(id)}else again.push(r)}
   const spare=NYAM_SYS_DATA.units.filter(u=>u.kind==='recipe'&&art53.available(u.id)&&!taken.has(u.id)).sort(()=>Math.random()-.5);
-  // 얼굴이 겹치는 레시피: 이번 스테이지에 자기 집이 없고 재료가 통하는 요리몬만 대신 선다. 없으면 같은 계열 얼굴 그대로.
-  const alias={빵:'밀가루',면:'라면 면',소시지:'돼지고기',고추:'고추장'};
-  for(const r of again){
-   const names=r.need.map(i=>M[i]?.[0]);let best=null,top=0;
-   for(const u of spare){
-    if(taken.has(u.id)||open.has(art53.home(u.id)))continue;
-    const common=u.need.filter(n=>names.includes(alias[n]||n)).length;if(!common)continue;
-    const w=common*10/(names.length+u.need.length)-Math.abs(u.star-star(r))*.05;
-    if(w>top){top=w;best=u}
-   }
-   if(best){links[r.id]=best.id;taken.add(best.id)}
-  }
+  // 얼굴이 겹치는 레시피(같은 음식 계열)는 계열 얼굴 그대로 둔다. 재료가 조금 겹친다고 다른 요리몬을 앉히면 억지가 된다.
+  void again;void spare;
   s.deckArt=[...deck.keys()];
   const focus=S().state.form.focus;if(focus)s.focusRecipe=[...deck].find(([,id])=>id===focus)?.[0];
   s.linkedCards=Object.fromEntries(Object.entries(links).filter(([rid,id])=>S().byId[id]?.art!==rid));
