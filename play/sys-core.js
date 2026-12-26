@@ -510,7 +510,7 @@
  // ── 이벤트: 8성 신수 주간 소환 ─────────────────────────────
  // 조각은 네 신수가 함께 쓴다. 미션을 다 하면 2주, 반쯤 하면 한 달, 꾸러미를 사면 일주일에 100개가 모인다.
  const FOUR=D.units.filter(u=>u.kind==='four');
- const eventPortrait=id=>byId[id]?.kind==='four'?'art/four/'+id+'.webp?v=heaven42':'';
+ const eventPortrait=id=>byId[id]?.kind==='four'?'art/four/'+(root.yoriSkin?.four?root.yoriSkin.four(id):id)+'.webp?v=heaven42':'';
  function eventTaste(t=now()){return FOUR[weekNo(t)%FOUR.length]}
  const EV={direct:.05,fragPerPull:1,need:100,cost:1};
  const fragSum=()=>FOUR.reduce((n,u)=>n+(S.frags[u.id]||0),0);

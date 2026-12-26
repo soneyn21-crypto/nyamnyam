@@ -6,6 +6,14 @@ window.divinity41=(()=>{
   t8spicy:['대지 분쇄','#ff5012',.535,.846,-1],
   t8sweet:['일식 심판','#ffbb26',.50,.43,1]
  };
+ // 스킨을 입으면 이름, 필살기 이름, 색, 효과 그림이 함께 바뀐다
+ const base={defs:{},actions:{},colors:{}};
+ function dress(id,s){
+  if(!base.defs[id])Object.assign(base.defs,{[id]:defs[id]}),base.actions[id]=actions[id],base.colors[id]=colors[id];
+  const d=base.defs[id];defs[id]=s?[s.blow,s.color,...d.slice(2)]:d;
+  actions[id]=s?[s.blow,base.actions[id][1]]:base.actions[id];colors[id]=s?s.light:base.colors[id];
+ }
+ const nameOf=id=>window.yoriSkin?.fourOn(id)?.name||nyamSys.byId[id].name;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
  let active=null,unit,layer,fx,observer,atlas,mist;
  const schools={t8bitter:'magic',t8salty:'lightning',t8spicy:'fire',t8sweet:'holy'};
@@ -82,10 +90,10 @@ window.divinity41=(()=>{
   const [name,tone]=defs[id],u=nyamSys.byId[id];
   const d=el('dialog','width:100vw;height:100dvh;max-width:none;max-height:none;background:radial-gradient(ellipse at 34% 44%,'+tone+'50,transparent 62%),#070f21;overflow:hidden;padding:0;border:none;color:#fff9df;text-align:center');
   d.className='divine41';d.style.setProperty("background",d.style.background,"important");d.style.setProperty("color","#fff9df","important");d.setAttribute('aria-label','8성 신수 획득');
-  const img=el('img','width:56%;height:94%;object-fit:contain;position:absolute;left:1%;top:3%');img.src=icon(id);img.alt=u.name;
+  const img=el('img','width:56%;height:94%;object-fit:contain;position:absolute;left:1%;top:3%');img.src=icon(id);img.alt=nameOf(id);
   const s=el('div','position:absolute;inset:0 3% 0 57%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4dvh;font:clamp(15px,4.7dvh,34px) Kitchen');
   s.style.setProperty('color','#fff6da','important');
-  s.innerHTML='<span style="color:#ffe089">★★★★★★★★</span><b>'+u.name+'</b><span style="color:'+tone+'">'+u.hero+'의 신수 · '+name+'</span><small>최상위 칸에 편성 · 전장 14칸 점유</small><button type="button" class="sysBtn primary" style="width:80%!important;max-width:52dvh!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:1.4dvh!important;border-radius:99px!important;min-height:46px!important;height:14dvh!important;background:transparent url(art/ui2/btn_gold.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;text-shadow:0 1px #ffec99!important;color:#432108!important;font:4.6dvh Kitchen!important;padding:0!important">획득 카드 보기</button>';
+  s.innerHTML='<span style="color:#ffe089">★★★★★★★★</span><b>'+nameOf(id)+'</b><span style="color:'+tone+'">'+u.hero+'의 신수 · '+name+'</span><small>최상위 칸에 편성 · 전장 14칸 점유</small><button type="button" class="sysBtn primary" style="width:80%!important;max-width:52dvh!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:1.4dvh!important;border-radius:99px!important;min-height:46px!important;height:14dvh!important;background:transparent url(art/ui2/btn_gold.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;text-shadow:0 1px #ffec99!important;color:#432108!important;font:4.6dvh Kitchen!important;padding:0!important">획득 카드 보기</button>';
   const stage=el('div','position:absolute;inset:0;background:radial-gradient(ellipse at 31% 45%,'+tone+'68,transparent 53%),linear-gradient(125deg,#0b202a,#17102d 60%,#091524)');veil(stage,id,29,true);stage.append(img,s);d.append(stage);document.body.append(d);d.showModal();
   d.addEventListener('close',()=>d.remove(),{once:true});s.lastChild.onclick=()=>d.close();
   if(!reduce.matches){
@@ -138,7 +146,7 @@ window.divinity41=(()=>{
   const g=s.guardian;
   if(!g)return;
   const [name,desc]=actions[g.id];
-  dialog('★8 '+nyamSys.byId[g.id].name,'<b>'+name+'</b><p>'+desc+'</p><p>전장 전체 · 14칸 점유 · 자동 공격</p><p>누적 피해 '+(g.loss?fmtDmg(g.loss):'0')+' · 처치 '+g.kills+' · 궁극기 '+g.casts+'회</p>',[['확인',close,'primary']])
+  dialog('★8 '+nameOf(g.id),'<b>'+name+'</b><p>'+desc+'</p><p>전장 전체 · 14칸 점유 · 자동 공격</p><p>누적 피해 '+(g.loss?fmtDmg(g.loss):'0')+' · 처치 '+g.kills+' · 궁극기 '+g.casts+'회</p>',[['확인',close,'primary']])
  }
  function mount(id,s=player,resume=false){
   observer?.disconnect();layer?.remove();fx?.remove();
@@ -189,7 +197,7 @@ window.divinity41=(()=>{
   observer=new ResizeObserver(entries=>{for(const e of entries)if(e.target===layer)size(e.contentRect.width,e.contentRect.height)});
   observer.observe(layer);
   if(reduce.matches)return;
-  const url='art/fx/skill/'+(low?'lite/':'')+schools[id]+'_';
+  const url='art/fx/skill/'+(low?'lite/':'')+(window.yoriSkin?.fourOn(id)?id:schools[id])+'_';
   atlas=load(url+'impact.webp');chargeSheet=load(url+'cast.webp');residue=load(url+'residue.webp');
  }
  function find(s,preferred){
@@ -489,5 +497,5 @@ window.divinity41=(()=>{
   }
   c.restore()
  }
- return {welcome,mount,restTurn,tick,paint,inspect,footprint,skill:id=>actions[id],get active(){return active}}
+ return {dress,welcome,mount,restTurn,tick,paint,inspect,footprint,skill:id=>actions[id],get active(){return active}}
 })();

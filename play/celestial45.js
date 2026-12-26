@@ -4,6 +4,11 @@ t8bitter:{coil:[2,2,676,607,70,253],tip:[683,2,208,269,609,583],spine:[896,2,364
 t8salty:{hull:[2,2,693,529,115,139],far:[700,2,221,368,10,376],tail:[926,2,288,271,522,142],fluke:[2,536,333,288,517,9],head:[340,536,342,321,27,14],jaw:[687,536,283,253,27,180],fin:[975,536,393,487,348,296],blade:[2,1028,349,395,457,462],},
 t8spicy:{body:[2,2,346,367,181,234],tails:[353,2,293,426,6,23],hind:[651,2,239,325,23,369],far:[895,2,226,233,615,399],mane:[2,433,591,545,201,17],head:[598,433,284,293,544,98],jaw:[887,433,120,146,646,245],arm:[1012,433,279,385,253,317],paw:[2,983,348,274,290,582],},
 t8sweet:{sun:[2,2,222,255,317,88],tail:[229,2,505,343,166,513],leftHigh:[739,2,369,333,34,6],rightHigh:[1113,2,365,333,460,6],leftLow:[2,350,353,426,31,372],rightLow:[360,350,340,430,483,369],left:[705,350,349,288,4,274],right:[1059,350,365,292,493,274],feetL:[2,785,167,176,238,442],feetR:[174,785,165,203,460,447],chest:[344,785,270,313,294,270],crown:[619,785,193,217,320,119],},
+// 신수 스킨 부품판 (nyam-ops/tools/nyam-skins/four.py)
+t8sweets:{sun:[356,781,228,262,317,81],tail:[706,2,511,345,161,513],leftHigh:[2,444,377,334,34,5],rightHigh:[382,444,377,334,451,5],leftLow:[349,2,354,435,30,372],rightLow:[2,2,344,439,483,369],left:[2,781,351,296,2,272],right:[1035,444,368,304,493,271],feetL:[937,781,169,178,236,442],feetR:[786,781,148,208,460,447],chest:[762,444,270,313,294,270],crown:[587,781,196,217,321,119]},
+t8bitters:{coil:[2,2,678,605,69,253],tip:[412,610,208,270,610,580],spine:[1073,2,362,332,155,94],hood:[683,2,387,352,76,3],snout:[2,610,407,276,301,8],jaw:[788,610,99,106,522,188],tongue:[623,610,162,110,599,231]},
+t8spicys:{body:[1192,2,244,367,181,234],tails:[610,2,294,435,5,16],hind:[2,557,243,329,19,369],far:[893,557,229,235,615,399],mane:[2,2,605,552,187,15],head:[248,557,286,293,544,98],jaw:[1125,557,125,147,646,245],arm:[907,2,282,385,250,317],paw:[537,557,353,277,287,582]},
+t8saltys:{hull:[2,2,693,531,115,136],far:[2,536,221,366,10,376],tail:[912,536,288,275,524,142],fluke:[574,536,335,290,516,7],head:[226,536,345,326,28,9],jaw:[1203,536,282,253,28,180],fin:[698,2,399,490,348,296],blade:[1100,2,349,399,457,462]},
 };
 
 // Local coordinates are in a 576 square. Parent rotations move every socket:
@@ -12,7 +17,7 @@ const rad=Math.PI/180,lim=t=>Math.max(0,Math.min(1,t)),ease=t=>{t=lim(t);return 
 const gate=(t,l,h)=>ease((t-l)/(h-l)),tau=Math.PI*2;
 const skin=id=>{const a=new Image();a.decoding='async';a.src='art/four/'+id+'-parts45.webp';return a};
 function skeleton(id){
- const chart=plates[id],tex=skin(id),bones={},out={x:288,y:288,eyeX:288,eyeY:288};
+ const look=window.yoriSkin?yoriSkin.four(id):id,chart=plates[look],tex=skin(look),bones={},out={x:288,y:288,eyeX:288,eyeY:288};
  let factor,ox,oy,mip;
  // Prepare one minified sheet outside the frame loop. Use a two-pixel
  // source gutter between body parts so downsampling cannot bleed.
@@ -60,11 +65,11 @@ function skeleton(id){
   }else if(id==='t8salty'){
    bone('hull',null,296,272,2*r+7*load-8*force+4*back,23*load-28*force+6*d,10*d-15*load+8*back);
    bone('far','hull',113,294,-7*p+11*pull);
-   bone('tail','hull',479,263,5*d-11*pull+5*back);
-   bone('fluke','tail',491,169,7*p+13*lag-4*force);
+   bone('tail','hull',479,263,4*d-5*pull+4*back);
+   bone('fluke','tail',491,169,6*p+7*lag-3*force);
    const face=bone('head','hull',176,193,1.7*r+4*load-4*force);
    bone('jaw','head',165,172,1.7*d-5*load+2*force);
-   bone('fin','hull',269,230,-7*d+14*load-13*force);
+   bone('fin','hull',269,230,-7*d+10*load-8*force);
    bone('blade','fin',356,335,-5*p+9*lag);
    place(face,47,136);place(face,166,135,true);
   }else if(id==='t8spicy'){
@@ -114,8 +119,9 @@ function skeleton(id){
 function create(id,low,tone,light,arrival){
  const rig=skeleton(id),fire=id==='t8spicy',ice=id==='t8salty',sun=id==='t8sweet',viper=id==='t8bitter';
  const load=src=>{const im=new Image();im.decoding='async';im.src='art/'+src+'.webp';return im};
- const marks=load('v53/sigil'),stone=load('fx/wp-slingrock');
- let sky=arrival?load('v53/'+(fire?'realm0':ice?'sea100':'realm1')):null;
+ const worn=!!window.yoriSkin?.fourOn(id);
+ const marks=load('v53/sigil'+(worn?'-'+id:'')),stone=load('fx/wp-slingrock');
+ let sky=arrival?load('v53/'+(worn&&(fire||sun)?'sea100':fire?'realm0':ice?'sea100':'realm1')):null;
  // Reuse the same glint at all scales, even on the low preset.
  const spark=document.createElement('canvas');spark.width=spark.height=128;
  const pen=spark.getContext('2d'),wash=pen.createRadialGradient(64,64,0,64,64,64);
@@ -157,8 +163,8 @@ function create(id,low,tone,light,arrival){
      const front=i*h*.024*q;
      c.beginPath();c.moveTo(tail,i*.023*h);
      c.quadraticCurveTo((end+tail)*.5,bend,end,front);
-     c.strokeStyle='#b81c046b';c.lineWidth=h*.034*f;c.stroke();
-     c.strokeStyle=i?'#ff721c':'#ffae26';c.lineWidth=h*.016*f;c.stroke();
+     c.strokeStyle=worn?tone+'6b':'#b81c046b';c.lineWidth=h*.034*f;c.stroke();
+     c.strokeStyle=worn?(i?tone:light):i?'#ff721c':'#ffae26';c.lineWidth=h*.016*f;c.stroke();
      c.strokeStyle='#fffaaf';c.lineWidth=h*.006*f;c.stroke()
     }
     art(c,10,end-h*.073,0,h*.28,h*.175,0,-1)
@@ -224,7 +230,7 @@ function create(id,low,tone,light,arrival){
    const w=Math.max(W,H*sky.width/sky.height)*(1.23-.22*rise),h=w*sky.height/sky.width;
    c.drawImage(sky,(W-w)*.5,(H-h)*.54+quake,w,h)
   }
-  c.fillStyle=fire?'#29031960':ice?'#001c47a1':sun?'#260c3188':'#18002cb5';c.fillRect(0,0,W,H);
+  c.fillStyle=worn&&fire?'#02261f90':worn&&ice?'#3a062ca0':worn&&viper?'#3a120480':fire?'#29031960':ice?'#001c47a1':sun?'#260c3188':'#18002cb5';c.fillRect(0,0,W,H);
   const cy=H*(sun?.39:viper?.62:.61);
   c.save();c.translate(X,cy);
   c.globalCompositeOperation='lighter';
@@ -241,7 +247,7 @@ function create(id,low,tone,light,arrival){
    c.save();c.translate(X,cy);if(viper)c.scale(1.24,.46+.21*(1-rise));
    c.rotate(.9*t);const radius=H*(.11+.31*glow+.13*slam);
    const disc=c.createRadialGradient(0,0,radius*.33,0,0,radius*.9);
-   disc.addColorStop(0,'#0b021c');disc.addColorStop(.72,sun?'#642227':'#281456');disc.addColorStop(1,tone);
+   disc.addColorStop(0,'#0b021c');disc.addColorStop(.72,worn?(sun?'#2a2068':'#6b1d18'):sun?'#642227':'#281456');disc.addColorStop(1,tone);
    c.fillStyle=disc;c.beginPath();c.arc(0,0,radius*.87,0,tau);c.fill();
    c.lineWidth=H*.005;c.strokeStyle='#fff5bd';c.stroke();
    for(let j=0;j<3;j++){

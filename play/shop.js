@@ -170,13 +170,13 @@
   document.body.append(detail);
   // 왜 사면 좋은지 한 줄(카드·쇼룸·상세 공통)
   const WHY={'i-startcoin':'시작 골드 +1,000 → 첫 요리가 빨라져요','i-revive':'지기 직전 한 번 더 살아나요','i-charm':'이기든 지든 뽑기권 +1장','i-goldx2':'이번 판 골드 2배','i-goldx2-3':'3판 동안 골드 2배','i-heroxp':'영웅 경험치 +60','x-tokens10':'요리몬 1마리 뽑기','x-mileage30':'원하는 요리몬으로 교환','c-gold3k':'골드 3,000 즉시 지급','c-gold20k':'골드 20,000','c-tokens30':'요리몬 3마리 뽑기','c-ssr':'UR 카드 1장 확정','b-items':'아이템 11개','b-starter':'1회 한정 · 골드 5,000 + 뽑기권 2장 + 부활 2','skin-pixel':'요리몬이 픽셀 그림체로 변신','freeTokens':'우편함에서 1회 수령'};
-  function whyOf(item){if(item.group==="finish")return item.tag+" · 전투 연출 전용";if(item.unit)return '1·2·3단계와 필살기까지 바뀌어요';if(WHY[item.id])return WHY[item.id];if(item.charge)return '다이아 '+item.dia.toLocaleString('ko-KR')+'개';if(item.kind==='map'||item.group==='field')return '전장 분위기가 통째로 바뀌어요';if(item.kind==='dmg')return '타격 숫자가 화려해져요';if(item.group==='tool')return '조리 버튼에 내 도구가 떠요';if(item.group==='cards')return '재료 카드가 빛나요';return ''}
+  function whyOf(item){if(item.group==="finish")return item.tag+" · 전투 연출 전용";if(item.unit)return yoriSkin.missing(item.unit)?'아직 없는 요리몬이에요 · 얻으면 바로 입혀져요':(yoriSkin.gods[item.unit]||yoriSkin.list[item.unit]).story;if(WHY[item.id])return WHY[item.id];if(item.charge)return '다이아 '+item.dia.toLocaleString('ko-KR')+'개';if(item.kind==='map'||item.group==='field')return '전장 분위기가 통째로 바뀌어요';if(item.kind==='dmg')return '타격 숫자가 화려해져요';if(item.group==='tool')return '조리 버튼에 내 도구가 떠요';if(item.group==='cards')return '재료 카드가 빛나요';return ''}
   function openDetails(item){
     detail.replaceChildren();
     const title=document.createElement('h2'),description=document.createElement('p'),policy=document.createElement('p');
     title.id='shopDetailName';title.textContent=item.name;
     description.textContent=item.detail;
-    policy.textContent=item.group?'같은 종류는 하나만 장착해요.':'';
+    policy.textContent=item.group&&!item.unit?'같은 종류는 하나만 장착해요.':'';
     const payment=document.createElement('small');
     payment.textContent=unavailable(item)?priceLabel(item):item.currency?'게임 재화만 써요. 결제·환불은 없어요.':'';
     detail.classList.add('stdNice');
@@ -353,7 +353,7 @@
   // ── 2026-12-13 대표 지시: 메이저 게임 교과서형 상점 (좌측 탭 + 상품 카드 + 가격 버튼 + 상세 팝업)
   // 기존 데이터·체험 구매 흐름은 그대로 쓰고 화면 구성만 바꾼다. 검색창·드롭다운·찜은 상세 팝업 안으로.
   const SECTIONS=[['featured','추천'],['draw','뽑기'],['bundle','패키지'],['utility','소비·편의'],['skin','장비·스킨'],['money','재화'],['free','무료']];
-  const HOT=['ys-104','ys-103','ys-106','i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','t-roaster','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
+  const HOT=['ys-t8sweet','ys-t8spicy','ys-t8bitter','ys-t8salty','ys-104','ys-103','ys-106','i-startcoin','i-revive','i-charm','x-tokens10','i-heroxp','t-roaster','t-spice','freeTokens','b-starter','skin-pixel','d-1500','c-gold20k','c-ssr','map-monte','dmg-gold','b-items','c-tokens30','map-stall','mythic-curry'];
   let section='featured',skinKind='all',pendingChips=null,side='gold';// side: 골드 상점(무료 재화) / 다이아 상점(유료 재화)
   const sideOf=item=>item.currency?item.currency:(['free','gift'].includes(item.category)?'gold':'cash');
   const store=el('store');store.classList.add('stdShop');
@@ -549,6 +549,7 @@
    const current=find(equipped[i.group])?.name||'기본 외형';
    info.textContent=i.group?'장착 슬롯에 끼워 계속 사용 · '+current+' → '+i.name+' (능력치 동일)':
     usage(i)==='permanent'?'구매 즉시 영구 적용':i.stack?!inv.auto(i.stack)?'가방에 보관 · 자동 사용 꺼짐':i.stack==='revive'?'패배 직전 1회 사용':i.qty?'다음 판부터 매판 1장 사용':'다음 판 1회 사용':i.id==='b-items'?'가방에 11개 보관 · 한 판에 종류별 1회':bundles[i.id]?'재화 즉시 지급 · 소모품은 가방에 보관':'구매 즉시 잔액에 추가';
+   if(i.unit&&yoriSkin.missing(i.unit))info.textContent='아직 없는 요리몬이에요 · 요리몬을 얻으면 바로 입혀져요';
    if(i.group==='tool')info.textContent=i.detail;
    else if(i.pair)info.textContent=i.detail;
    else if(i.id==='b-picnic'||i.id==='b-rescue')info.textContent='가방에 보관 · 다음 전투부터 사용';
