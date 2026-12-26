@@ -844,3 +844,6 @@ html body .wrap .layout .kitchen.fixedHand #wild#wild .actionArt{display:none!im
 html body :is(dialog,section,div)>header>button[data-glyph=back]{background:radial-gradient(circle at 38% 30%,var(--ui-walnut-hi),var(--ui-walnut) 58%,var(--ui-walnut-deep))!important}
 html body :is(dialog,section,div)>header>button[data-glyph=back]::before{margin:0!important}
 }
+/* 공지 화면 아래의 약관 링크 (2026-12-26) */
+html body #sysHub .sysLegal{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px 10px!important;margin:10px 0 4px!important}
+html body #sysHub .sysLegal a{display:inline-grid!important;place-items:center!important;min-height:40px!important;padding:0 14px!important;border-radius:20px!important;background:#fffaf0!important;border:1.5px solid #d9c49a!important;color:#5a3a16!important;font:inherit!important;font-size:.9em!important;text-decoration:none!important;white-space:nowrap!important}

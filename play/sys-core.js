@@ -641,6 +641,7 @@
  function mailPush(id,t,reward){if(S.mail.some(m=>m.id===id))return;S.mail.push({id,t,reward,at:now()});}
  function mailClaim(id){const m=S.mail.find(x=>x.id===id);if(!m||m.claimed)return null;m.claimed=true;grant(m.reward);return save()?m.reward:null}
  const NOTICES=[
+  {id:'n1226',t:'성장과 친구 초대',b:'로비 오른쪽 위에 성장과 친구 초대가 생겼어요. 주방은 골드로 올리고, 손맛은 출전해서 이기면, 족보 숙련은 족보를 만들면 올라요. 전용 필살기는 이제 모든 요리몬이 ★6부터 써요.'},
   {id:'n1215',t:'새 카드 뽑기 오픈',b:'1·30·100회 뽑기와 천장이 생겼어요.'},
   {id:'n1215b',t:'★8 신수 소환',b:'매주 다른 신수가 와요. 조각 100개면 확정이에요.'},
   {id:'n1215c',t:'하드·헬 모드',b:'노말 40월드를 깨면 하드가 열려요.'}

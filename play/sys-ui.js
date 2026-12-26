@@ -607,7 +607,9 @@
    row.append(b);body.append(row);
   }
  }
- function viewNotice(){for(const n of S.notices()){const row=h('details','sysNotice');row.innerHTML='<summary>'+(n.read?'':'<i class="sysNewDot"></i>')+esc(n.t)+'</summary><p>'+esc(n.b)+'</p>';row.addEventListener('toggle',()=>{S.readNotice(n.id);paintHead()});body.append(row)}}
+ function viewNotice(){for(const n of S.notices()){const row=h('details','sysNotice');row.innerHTML='<summary>'+(n.read?'':'<i class="sysNewDot"></i>')+esc(n.t)+'</summary><p>'+esc(n.b)+'</p>';row.addEventListener('toggle',()=>{S.readNotice(n.id);paintHead()});body.append(row)}
+  // 약관과 사업자 정보는 새 창으로 연다. 게임 화면을 떠나지 않는다.
+  const legal=h('p','sysLegal');for(const [t,href] of [['이용약관','terms.html'],['개인정보 처리방침','privacy.html'],['사업자 정보','terms.html#biz'],['계정 삭제','delete.html']]){const l=h('a','',t);l.href=href;l.target='_blank';l.rel='noopener';legal.append(l)}body.append(legal)}
 
  // ── 로비 타일 + 전투력 ───────────────────────────────────
  let tile=null,powPill=null;
