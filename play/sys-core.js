@@ -28,7 +28,7 @@
    camp:{prog:[0,0,0],stars:{},sel:null,lose:{},chest:{},first:{}},
    mis:{day:'',week:0,d:{},w:{},cd:[],cw:[]},
    pass:{season:1,xp:0,premium:false,free:[],paid:[]},
-   ev:{week:0,got:{}},offer:{first:0,sub:0,got:0,day:'',seen:{}},abyss:{best:0,runs:[]},
+   ev:{week:0,got:{}},offer:{first:0,sub:0,got:0,day:'',seen:{}},invite:{me:'',by:'',friends:[],bonus:[]},abyss:{best:0,runs:[]},
    mail:[],noticeRead:[],metrics:{},pending:null};
  }
  let S,baseline=null,invalid=false,issue='',stable;
@@ -551,6 +551,37 @@
   return {best:S.abyss.best,runs,me};
  }
 
+ // ── 친구 초대 (2026-12-26 대표 "친구초대하면 보상주는 기능") ──────────────
+ // 서버 없이 돈다. 초대받은 친구가 1-10을 깨면 고마워 코드가 나오고, 초대한 사람이 그 코드를 넣어야 보상을 받는다.
+ // 새로 깔기를 되풀이해 쌓지 못하게: 친구마다 한 번, 모두 열 명까지, 자기 번호는 안 된다.
+ const INVITE={max:10,goal:[1,10],welcome:{tickets:10,gold:2000},friend:{tickets:5,eventTickets:1},bonus:{3:{eventTickets:3},10:{tickets:20,eventTickets:5}}};
+ const INV_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+ const invId=()=>{let v='';const r=root.crypto?.getRandomValues?.(new Uint8Array(6));for(let i=0;i<6;i++)v+=INV_ABC[(r?r[i]:Math.floor(Math.random()*256))%INV_ABC.length];return v};
+ const invSum=(by,me)=>{let h=2166136261;for(const c of by+'>'+me+'#nyam-invite-1'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}let v='';for(let i=0;i<5;i++){v+=INV_ABC[h%INV_ABC.length];h=Math.floor(h/INV_ABC.length)}return v};
+ const invOk=id=>typeof id==='string'&&/^[A-HJ-KM-NP-Z2-9]{6}$/.test(id);
+ function inviteMe(){if(!invOk(S.invite.me)){S.invite.me=invId();save()}return S.invite.me}
+ const inviteReached=()=>cleared(INVITE.goal[0],INVITE.goal[1],0);
+ // 초대 링크로 처음 들어온 사람. 이미 1-10을 깬 사람과 이미 초대받은 사람은 받지 못한다.
+ function inviteAccept(id){
+  id=String(id||'').toUpperCase();
+  if(!invOk(id))return 'bad';if(id===inviteMe())return 'self';if(S.invite.by)return 'already';if(inviteReached())return 'old';
+  S.invite.by=id;mailPush('inviteWelcome','친구가 보낸 환영 선물',INVITE.welcome);return save()?'ok':'bad';
+ }
+ const inviteThanks=()=>S.invite.by&&inviteReached()?S.invite.by+'-'+inviteMe()+'-'+invSum(S.invite.by,inviteMe()):'';
+ function inviteRedeem(text){
+  const m=/([A-Z2-9]{6})-?([A-Z2-9]{6})-?([A-Z2-9]{5})/.exec(String(text||'').toUpperCase().replace(/\s+/g,''));
+  if(!m)return {why:'코드를 끝까지 붙여 넣어 주세요'};
+  const [,by,who,sum]=m;
+  if(invSum(by,who)!==sum)return {why:'코드가 맞지 않아요'};
+  if(by!==inviteMe())return {why:who===inviteMe()?'내가 받은 코드예요. 초대해 준 친구에게 보내 주세요':'다른 친구에게 갈 코드예요'};
+  if(S.invite.friends.includes(who))return {why:'이미 받은 친구예요'};
+  if(S.invite.friends.length>=INVITE.max)return {why:'열 명을 모두 채웠어요'};
+  S.invite.friends.push(who);const n=S.invite.friends.length,got=[INVITE.friend];grant(INVITE.friend);
+  if(INVITE.bonus[n]&&!S.invite.bonus.includes(n)){S.invite.bonus.push(n);grant(INVITE.bonus[n]);got.push(INVITE.bonus[n])}
+  return save()?{got,n}:{why:'저장하지 못했어요. 다시 눌러 주세요'};
+ }
+ const inviteInfo=()=>({me:inviteMe(),by:S.invite.by,reached:inviteReached(),thanks:inviteThanks(),friends:S.invite.friends.length,rules:INVITE,goalText:INVITE.goal.join('-')});
+
  // ── 우편 · 공지 ─────────────────────────────────────────
  function mailPush(id,t,reward){if(S.mail.some(m=>m.id===id))return;S.mail.push({id,t,reward,at:now()});}
  function mailClaim(id){const m=S.mail.find(x=>x.id===id);if(!m||m.claimed)return null;m.claimed=true;grant(m.reward);return save()?m.reward:null}
@@ -590,6 +621,7 @@
   unlocked,lockText,FEAT_KO,UNLOCK,
   track,fakeBuy,subInfo,subClaim,addSummon(n){S.eventTickets+=n;return save()},settleTickets,
   eventInfo,eventPull,eventClaim,eventPacks,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
+  inviteInfo,inviteAccept,inviteRedeem,
   mailClaim,mailPush,notices,readNotice,badges,metric,markHint,
   tutStep:()=>S.tut.step};
  if(root.setInterval&&root.document)root.setInterval(settleTickets,1000);
