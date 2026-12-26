@@ -5,6 +5,8 @@
  const tag=id=>sys.artOk(id)?id.slice(1):''
  const turned=new Set(['0503','0571','0582','0913','0923','1003','0491','0492','0493','0302','0442'])
  const sv53=(k,s)=>(String(k)+s==='0573'||String(k)+s==='0583')?'?v=rig1':String(k)+s==='0382'?'?v=62':+k>100?'?v=codex1':turned.has(String(k)+s)?'?v=face60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
+ // 장착한 스킨이 있으면 그 그림 이름을 쓴다
+ const look=k=>window.yoriSkin?yoriSkin.key(k):k
  const available=id=>!!(catalog[tag(id)]?.static||window.YORIMON_ART?.[tag(id)])
  function pending(id){
   // Compact portraits are exported for every recovered unit. Missing sheet
@@ -18,7 +20,7 @@
   if(original)return '<span class="piece dishArt cookedActor evoActor" data-unit53="'+id+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url('+original.pt+') center '+(s-1)*50+'%/100% 300% no-repeat"></span>'
   if(!k)return ''
   const size=large&&meta?.static?.[s-1]||160
-  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+k+'-'+s+'-'+size+'.webp'+sv53(k,s)+') center/contain no-repeat"></span>'
+  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+look(k)+'-'+s+'-'+size+'.webp'+sv53(k,s)+') center/contain no-repeat"></span>'
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const cache=new Map()
@@ -28,7 +30,7 @@
  function warm(sprite){
   const k=sprite.dataset.y53,s=sprite.dataset.stage,info=catalog[k]?.motion[s]
   if(!info)return
-  const src=k==='100'&&s==='3'&&sprite.closest('.scOcean')&&!globalThis.stdPower?.low?'art/v53/100-roar.webp':'art/v53/'+k+'-m'+s+'.webp'+mv53(k,s)
+  const src=k==='100'&&s==='3'&&sprite.closest('.scOcean')&&!globalThis.stdPower?.low?'art/v53/100-roar.webp':'art/v53/'+look(k)+'-m'+s+'.webp'+mv53(k,s)
   if(!cache.has(src)){
    // Keep the portrait while loading. Retry a transient CDN miss twice per
    // sheet, sharing the same image and retry URL with every active actor.
@@ -75,7 +77,7 @@
    for(const el of document.querySelectorAll('#grid .food [data-unit53]')){
     if(!['1','2'].includes(el.dataset.stage)||(!el.dataset.yori&&!el.dataset.y53))continue
     const id=el.dataset.unit53.slice(1),s=el.dataset.stage
-    const url=el.dataset.yori?window.YORIMON_ART?.[id]?.stages[s-1]?.src:'art/v53/'+id+'-m'+s+'.webp'+mv53(id,s)
+    const url=el.dataset.yori?window.YORIMON_ART?.[id]?.stages[s-1]?.src:'art/v53/'+look(id)+'-m'+s+'.webp'+mv53(id,s)
     if(url){
      stripSource(el)
      wanted.add(url)
@@ -122,7 +124,7 @@
   if(!key)return
   const m=warm(sprite)
   if(!m)return
-  const idle=source('art/v53/'+key+'-'+stage+'-160.webp'+sv53(key,stage))
+  const idle=source('art/v53/'+look(key)+'-'+stage+'-160.webp'+sv53(key,stage))
   if(!idle||!m.img.complete||!m.img.naturalWidth)return
   if(solo53.has(key+stage))return {sheet:idle,idle,count:m.info[0],hit:m.info[1],solo:true}
   return {sheet:m.img,idle,count:m.info[0],hit:m.info[1]}

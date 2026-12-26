@@ -432,5 +432,5 @@ window.sovereign=(()=>{
   }
   draw(start)
  }
- return {show,cast,strike,has:n=>!!roles[n]}
+ return {roles,show,cast,strike,has:n=>!!roles[n]}
 })()

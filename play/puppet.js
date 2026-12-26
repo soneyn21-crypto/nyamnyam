@@ -22,6 +22,13 @@ globalThis.puppet=(()=>{
  // 공격 그림이 따로 그려져 있는 종은 공격할 때 그 그림을 쓴다. 숫자는 쉬는 자세와 크기를 맞추는 값.
  const strip={57: [1.126, -62.1, -47.4], 58: [1.099, -51.9, -40.5], 59: [1.119, -58.2, -70.9], 60: [0.941, 28.7, 5.2]}
  const has=n=>!!data[n],full=n=>has(n)&&(n>=93||n<=60)
+ // 스킨: 같은 부위와 축에 그림만 갈아 끼운다
+ const own={}
+ function dress(n,on){
+  own[n]=own[n]||data[n];data[n]=on&&data[n+'s']||own[n]
+  delete bank[n];delete frames[n];small.delete(n)
+  if(on){const im=new Image();im.decoding='async';im.src='art/v53/rig'+n+'s.webp?v=1';bank[n]=im}
+ }
  function tex(n){if(!bank[n]){const im=new Image();im.decoding='async';im.src='art/v53/rig'+n+'.webp?v=1';bank[n]=im}return bank[n]}
  // 전투 중에는 새 메모리를 잡지 않는다. 종마다 관절 행렬을 한 번 만들어 두고 계속 고쳐 쓴다.
  const frames={},R=[0,0,0,1,1]
@@ -134,5 +141,5 @@ globalThis.puppet=(()=>{
    out.head8={...mouth};out.upper={...out.head3};out.lower={...out.head6}}
   return out
  }
- return {has,full,tex,paint,idle,joints,data}
+ return {has,full,tex,dress,paint,idle,joints,data}
 })()

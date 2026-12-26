@@ -42,7 +42,7 @@ window.nyamVolley=(()=>{
  // The colour of its skill follows the figure on the board, not the recipe it was cooked from.
  const kinds={f:'fire',w:'water',i:'ice',n:'nature',e:'earth',h:'holy',m:'magic',l:'lightning'}
  const tones='fmnwefhhff fhhfewffmw ehlwmfmefh nhfwenhffm wwweffmelf mfhmeflefw fmemnwhmfh elhffwweem fffwhfflmn ffwfhnffhl inmlie nhwmlfew'.replace(/ /g,'')
- const element=id=>kinds[tones[id-1]]
+ const element=id=>kinds[tones[(window.yoriSkin?yoriSkin.shot(id):id)-1]]
  const cache=new Map()
  const canvas=()=>{const k=document.createElement('canvas');k.width=k.height=T;return k}
  function painted(n){
@@ -53,6 +53,7 @@ window.nyamVolley=(()=>{
   return {tile,back}
  }
  function get(id,kind,edge){
+  if(window.yoriSkin)id=yoriSkin.shot(id)
   const key=tones[id-1]?id:kind||'spark'
   if(cache.has(key))return cache.get(key)
   const row=rows[id-1]||[({sword:'blade',spear:'lance',charge:'fang',bow:'lance',cannon:'gold',spirit:'ring',food:'leaf',frost:'thorn',breath:'flame',fist:'fang',magic:'spark',gust:'tide',blunt:'hammer',dart:'thorn'})[kind]||'spark',(edge||'#ffb831').slice(1)]

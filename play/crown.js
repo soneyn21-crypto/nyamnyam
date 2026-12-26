@@ -536,5 +536,5 @@ globalThis.regalia=(()=>{
   // Voice-stealing and volume are handled by the combat mix.
   globalThis.combatAudio?.accent?.(n===99?'slice':n===94?'magic':n===100?'wave':n===97?'jab':'area')
  }
- return {units,actor,plate,tex,warm,trail,signature,entrance,cast,contact,accent,color}
+ return {hues,units,actor,plate,tex,warm,trail,signature,entrance,cast,contact,accent,color}
 })()

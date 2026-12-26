@@ -49,7 +49,7 @@ window.finale=(()=>{
  const sheets=new Map(),cuts=[0,.1,.23,.43,.63,.82,1];
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+n+'.webp?v=3';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=3';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
  function draw(c,a,t,W,H,low){
@@ -71,5 +71,5 @@ window.finale=(()=>{
    c.lineWidth=f*.26;c.strokeStyle='#1c1030';c.strokeText(name,nx,ny);c.fillStyle=color;c.fillText(name,nx,ny);c.restore();
   }
  }
- return {rows,warm,ready,draw,has:n=>!!rows[n]};
+ return {rows,forget:n=>sheets.delete(n),warm,ready,draw,has:n=>!!rows[n]};
 })();
