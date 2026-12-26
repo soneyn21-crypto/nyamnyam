@@ -4,7 +4,8 @@
  const evo32=new Set([91,92,93,94,95,96,97,98,99,100,44,50,53,56,58,61,65,67,68,70,73,25,27,30,31,35,38]);
  const tag=id=>sys.artOk(id)?id.slice(1):''
  const turned=new Set(['0503','0571','0582','0913','0923','1003','0491','0492','0493','0302','0442'])
- const sv53=(k,s)=>(String(k)+s==='0573'||String(k)+s==='0583')?'?v=rig1':String(k)+s==='0382'?'?v=62':+k>100?'?v=codex1':turned.has(String(k)+s)?'?v=face60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
+ const cut66=new Set(['0912','0922','0972','0992','0413']),cutM66=new Set(['0912','0922','0972','0992','0882','0883','0612','0613','0672','0573','0663','0683'])
+ const sv53=(k,s)=>cut66.has(String(k)+s)?'?v=cut66':(String(k)+s==='0573'||String(k)+s==='0583')?'?v=rig1':String(k)+s==='0382'?'?v=62':+k>100?'?v=codex1':turned.has(String(k)+s)?'?v=face60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
  // 장착한 스킨이 있으면 그 그림 이름을 쓴다
  const look=k=>window.yoriSkin?yoriSkin.key(k):k
  const available=id=>!!(catalog[tag(id)]?.static||window.YORIMON_ART?.[tag(id)])
@@ -26,7 +27,7 @@
  const cache=new Map()
  const clean=new Set(['0502','0503','0323','0492','0433','0392'])
  const drawn62=new Set(['0292','0302','0333','0381','0382','0383','0442','0491','0492','0493','0532','0533'])
- const mv53=(k,s)=>drawn62.has(String(k)+s)?'?v=62':+k>100?'?v=codex1':clean.has(String(k)+s)?'?v=clean60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
+ const mv53=(k,s)=>cutM66.has(String(k)+s)?'?v=cut66':drawn62.has(String(k)+s)?'?v=62':+k>100?'?v=codex1':clean.has(String(k)+s)?'?v=clean60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
  function warm(sprite){
   const k=sprite.dataset.y53,s=sprite.dataset.stage,info=catalog[k]?.motion[s]
   if(!info)return
