@@ -276,19 +276,19 @@
  // Unlinked pre-series recipes can still be cooked. These visual aliases
  // never enter deck links, unlocks, save records or combat tables.
  const legacyLooks={
-  eggRice:33,curry:50,bulgogi:58,sushi:24,soup:1,pasta:45,cheese:32,pancake:46,
+  eggRice:33,curry:111,bulgogi:58,sushi:24,soup:1,pasta:45,cheese:32,pancake:30,
   fish:66,ricecake:52,risotto:44,caviarToast:30,trufflePasta:40,
   ex01:74,ex02:31,ex03:52,ex04:66,ex05:33,ex08:21,ex18:47,ex22:4,ex24:76,
   ex27:53,ex29:40,ex30:42,ex31:44,ex33:55,ex36:39,ex40:84,ex44:87,ex45:77,
   ex46:83,ex47:46,ex48:89,kimchiRamen:57,kimchiCheeseRamen:57,kimchiRice:87,
   garlicChicken:59,chickenRice:14,chickenCurry:38,potatoCurry:48,chickenPotatoCurry:82,
   fruitSmoothie:27,scallionPancake:88,soyRice:21,duckRice:59,octopusRice:80,
-  honeyRiceCake:39,grapePunch:27,burger:35,truffleBurger:79,strawberryCake:46,
+  honeyRiceCake:39,grapePunch:27,burger:35,truffleBurger:79,strawberryCake:94,
   thermidor:81,pekingDuck:82,blackRisotto:44,wagyu:83,blini:53,bouillabaisse:81,
-  bisqueRamen:57,imperialSoup:76,lambCrown:69,porcini:64,tunaRose:77,goldCrab:63,
-  abaloneMoon:76,foieOpera:78,azureDragon:81,scarletPearl:77,riceBowl:21,steak:58,
+  bisqueRamen:57,imperialSoup:76,lambCrown:113,porcini:64,tunaRose:77,goldCrab:20,
+  abaloneMoon:114,foieOpera:78,azureDragon:81,scarletPearl:77,riceBowl:21,steak:29,
   tomatoSoup:90,flatbread:22,pudding:46,cheeseToast:13,grilledFish:4,grilledTteok:39,
-  spicyNoodles:72,curryStew:50,rootRoast:1,salmonGrill:4,caviarCanape:60,truffleRoast:10,
+  spicyNoodles:9,curryStew:50,rootRoast:1,salmonGrill:4,caviarCanape:60,truffleRoast:10,
   pantry22:5,pantry27:10,hiddenTteok:52,
   // Old recipes outside the card collection used ingredient previews in battle.
   ex06:46,ex07:50,ex09:88,ex10:72,ex11:81,ex12:52,
@@ -307,10 +307,20 @@
   bananaMilk:46,lemonFish:66,peachCream:46,mangoRice:21,pineRice:87,melonPunch:27,
   berryMuffin:46,brownie:46,coffeeLatte:30,almondCookie:30,peanutRice:21,oliveBread:22,
   hallabongMilk:27,herbMushroom:55,shrimpTempura:18,cheeseKimchiRice:87,lobsterSeaRamen:57,creamCake:46,
-  weddingCake:46,pantry18:23,pantry19:52,pantry20:29,pantry21:59,pantry23:27,
-  pantry25:43,pantry26:27,pantry28:10,pantry29:65
+  weddingCake:46,pantry18:23,pantry19:52,pantry20:16,pantry21:59,pantry23:27,
+  pantry25:43,pantry26:27,pantry28:10,pantry29:27
  }
  const linked=id=>typeof player!=='undefined'&&player?.linkedCards?.[id]
+ // 요리몬 → 자기 음식 레시피. 덱·손님은 여기에 먼저 선다(2026-12-26).
+ let homes=null
+ function home(unit){
+  if(!homes){
+   homes=new Map()
+   const rank=r=>series53.cards.get(r.id)?3:/^요리몬 음식/.test(nyamUnits.byId[r.id]?.review||'')?2:1,best=new Map()
+   for(const r of rosterById.values()){const u=resolve(r.id,false);if(u&&rank(r)>(best.get(u)||0)){best.set(u,rank(r));homes.set(u,r.id)}}
+  }
+  return homes.get(unit)||null
+ }
  function resolve(id,battle=true){
   const link=battle&&linked(id)
   if(link&&available(link))return link
@@ -525,5 +535,5 @@
   }
   img.src='art/yorimon/'+k+'_s'+stage+'.webp'
  }
- window.art53={focusArt,warmBoard,resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,tileStrike,flushTiles,sampledStrike,fromRecipe,contact}
+ window.art53={home,focusArt,warmBoard,resolve,preview,paintPoint,boardHit,linked,hasMotion,available,tag,pending,draw,warm,attack,tileStrike,flushTiles,sampledStrike,fromRecipe,contact}
 })()

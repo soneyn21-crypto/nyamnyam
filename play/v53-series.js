@@ -156,10 +156,12 @@ window.series53=(()=>{
   for(const id of slots){
    if(!id)continue
    const u=NYAM_SYS_DATA.units.find(u=>u.id===id)
+   const own=u&&!u.art&&window.art53?.home(id)
    if(u?.art&&(!allowed||allowed.has(u.art)||!ready(id)))links.set(u.art,id)
+   else if(own&&ready(id)&&(!allowed||allowed.has(own))&&!links.has(own))links.set(own,id)
    else if(u&&ready(id))loose.push(u)
   }
-  const recipes=collectionLab.list.filter(r=>!r.series&&!r.hidden&&!r.season&&!cards.has(r.id))
+  const recipes=[...collectionLab.list.filter(r=>!r.series&&!r.hidden&&!r.season&&!cards.has(r.id)),...[...rosterById.values()].filter(r=>/^r\d{3}$/.test(r.id))]
    .filter(r=>!allowed||allowed.has(r.id))
   // Some collectible ingredients have no matching combat recipe. Prefer
   // ingredient overlap, then the same combat role, then the closest strength.

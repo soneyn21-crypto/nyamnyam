@@ -36,6 +36,8 @@ window.variety60=(()=>{
    let best=null,top=-1;
    for(const u of free){
     if(taken.has(u.id)||must&&!daily.includes(u.id))continue;
+    // 손님은 자기 음식 레시피에만 선다. 집이 이번 스테이지에 없으면 쉬어 간다.
+    if(art53.home(u.id)!==r.id)continue;
     const gap=Math.abs(u.star-star(r));if(gap>(must?7:2))continue;
     const w=(recent.has(u.id)?.35:1)*(u.element===c.el&&c.pct?1.5:1)*(gap?.6:1)*Math.random()/(must?1+gap*4:1);
     if(w>top){top=w;best=u}
@@ -44,7 +46,7 @@ window.variety60=(()=>{
   };
   const seat=(r,u)=>{links[r.id]=u.id;taken.add(u.id);out.push(u.id)};
   for(const id of daily)if(!taken.has(id)){
-   const r=order.filter(r=>!links[r.id]).sort((a,b)=>Math.abs(star(a)-S().byId[id].star)-Math.abs(star(b)-S().byId[id].star))[0];
+   const r=order.find(r=>!links[r.id]&&art53.home(id)===r.id);
    if(r)seat(r,S().byId[id]);
   }
   for(const r of order)if(!links[r.id]){const u=pick(r);if(u)seat(r,u)}
@@ -52,9 +54,17 @@ window.variety60=(()=>{
   const rest=order.filter(r=>!links[r.id]),again=[];
   for(const r of rest){const id=art53.resolve(r.id,false);if(id&&!taken.has(id)){links[r.id]=id;taken.add(id)}else again.push(r)}
   const spare=NYAM_SYS_DATA.units.filter(u=>u.kind==='recipe'&&art53.available(u.id)&&!taken.has(u.id)).sort(()=>Math.random()-.5);
+  // 얼굴이 겹치는 레시피: 이번 스테이지에 자기 집이 없고 재료가 통하는 요리몬만 대신 선다. 없으면 같은 계열 얼굴 그대로.
+  const alias={빵:'밀가루',면:'라면 면',소시지:'돼지고기',고추:'고추장'};
   for(const r of again){
-   spare.sort((a,b)=>Math.abs(a.star-star(r))-Math.abs(b.star-star(r)));
-   const u=spare.shift();if(u){links[r.id]=u.id;taken.add(u.id)}
+   const names=r.need.map(i=>M[i]?.[0]);let best=null,top=0;
+   for(const u of spare){
+    if(taken.has(u.id)||open.has(art53.home(u.id)))continue;
+    const common=u.need.filter(n=>names.includes(alias[n]||n)).length;if(!common)continue;
+    const w=common*10/(names.length+u.need.length)-Math.abs(u.star-star(r))*.05;
+    if(w>top){top=w;best=u}
+   }
+   if(best){links[r.id]=best.id;taken.add(best.id)}
   }
   s.deckArt=[...deck.keys()];
   const focus=S().state.form.focus;if(focus)s.focusRecipe=[...deck].find(([,id])=>id===focus)?.[0];

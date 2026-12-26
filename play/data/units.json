@@ -777,7 +777,7 @@
   },
   {
    "id": "octopusRice",
-   "name": "문어솥밥",
+   "name": "오징어 타코야키",
    "names": [
     "문어볼",
     "문어삼지창",
@@ -789,8 +789,9 @@
    "source": "arena-1214",
    "active": true,
    "need": [
-    51,
-    0
+    50,
+    6,
+    1
    ],
    "role": "광역",
    "motion": "magic/spirit V",
@@ -817,7 +818,8 @@
    "winner": "A",
    "artStory": "문어가 솥뚜껑 왕관을 쓰고 여덟 팔을 펼친다",
    "artTier": "영웅",
-   "pool": "dad"
+   "pool": "dad",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "bananaMilk",
@@ -1996,7 +1998,7 @@
   },
   {
    "id": "bulgogi",
-   "name": "불고기",
+   "name": "함박스테이크",
    "names": [
     "불고링",
     "불고망치",
@@ -2040,7 +2042,8 @@
     "effect": "burn",
     "every": 2,
     "strength": 12
-   }
+   },
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "tteok",
@@ -3277,13 +3280,15 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": false,
+   "active": true,
    "need": [
     18
    ],
    "role": "속사",
    "motion": "sword/fist W",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/v53/023-1-160.webp"
+   },
    "casts": [
     {
      "kind": "line",
@@ -3302,7 +3307,7 @@
    "ballot": 199,
    "votes": "BAA",
    "winner": "A",
-   "result": "ramen"
+   "review": "요리몬 음식으로 깨움 1226"
   },
   {
    "id": "pantry19",
@@ -3355,13 +3360,15 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": false,
+   "active": true,
    "need": [
     20
    ],
    "role": "화력",
    "motion": "blunt/fist B",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/v53/016-1-160.webp"
+   },
    "casts": [
     {
      "kind": "ring",
@@ -3380,7 +3387,7 @@
    "ballot": 201,
    "votes": "AAA",
    "winner": "A",
-   "result": "bulgogi"
+   "review": "요리몬 음식으로 깨움 1226"
   },
   {
    "id": "pantry21",
@@ -3663,7 +3670,7 @@
    "id": "pantry29",
    "name": "통마늘 오븐구이",
    "names": [
-    "마늘몽",
+    "마늘몽이",
     "마늘해머",
     "은빛 마늘왕"
    ],
@@ -3671,13 +3678,15 @@
    "packId": "base",
    "legacy": true,
    "source": "dedup-1214",
-   "active": false,
+   "active": true,
    "need": [
     29
    ],
    "role": "방깎",
    "motion": "twin/claw Y",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/v53/027-1-160.webp"
+   },
    "casts": [
     {
      "kind": "cross",
@@ -3696,12 +3705,11 @@
    "ballot": 210,
    "votes": "BAA",
    "winner": "A",
-   "result": "onionRoast",
-   "review": "마늘 닭구이와 구별"
+   "review": "요리몬 음식으로 깨움 1226"
   },
   {
    "id": "ex01",
-   "name": "소고기 덮밥",
+   "name": "규카츠",
    "names": [
     "비프밍",
     "비프나이트",
@@ -3713,9 +3721,9 @@
    "source": "vote",
    "active": true,
    "need": [
-    0,
     2,
-    4
+    6,
+    0
    ],
    "role": "화력",
    "motion": "sword B",
@@ -3741,7 +3749,8 @@
    "votes": "AAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "ex02",
@@ -3833,7 +3842,7 @@
   },
   {
    "id": "ex04",
-   "name": "매운 생선구이",
+   "name": "피시 앤 칩스",
    "names": [
     "불꼬미",
     "불침어",
@@ -3846,8 +3855,7 @@
    "active": true,
    "need": [
     9,
-    12,
-    4
+    22
    ],
    "role": "방깎",
    "motion": "dart I",
@@ -3873,7 +3881,8 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "ex05",
@@ -4003,7 +4012,7 @@
   },
   {
    "id": "ex08",
-   "name": "치즈 주먹밥",
+   "name": "김주먹밥",
    "names": [
     "치주미",
     "치즈랜서",
@@ -4016,7 +4025,6 @@
    "active": true,
    "need": [
     0,
-    8,
     10
    ],
    "role": "지원",
@@ -4044,7 +4052,8 @@
    "winner": "A",
    "artTier": "희귀",
    "artStory": "치즈를 두른 삼각 주먹밥이 구운 누룽지 방패를 든다",
-   "pool": "me"
+   "pool": "me",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "ex09",
@@ -4595,7 +4604,7 @@
   },
   {
    "id": "ex27",
-   "name": "캐비어 달걀 카나페",
+   "name": "에그 베네딕트",
    "names": [
     "캐달이",
     "캐달백호",
@@ -4635,11 +4644,12 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "dad"
+   "pool": "dad",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "ex29",
-   "name": "캐비어 크림 파스타",
+   "name": "오징어 먹물 파스타",
    "names": [
     "진주크림",
     "유성진주술사",
@@ -4651,9 +4661,9 @@
    "source": "vote",
    "active": true,
    "need": [
-    16,
     6,
-    7
+    50,
+    4
    ],
    "role": "속사",
    "motion": "magic V",
@@ -4679,7 +4689,8 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "ex30",
@@ -4812,7 +4823,7 @@
   },
   {
    "id": "ex33",
-   "name": "트러플 스테이크",
+   "name": "버섯 스테이크",
    "names": [
     "숯불호야",
     "송로백호",
@@ -4824,7 +4835,7 @@
    "source": "dedup-1214",
    "active": true,
    "need": [
-    17,
+    27,
     2,
     4
    ],
@@ -4853,7 +4864,8 @@
    "winner": "A",
    "artStory": "송로 무늬 털에 직화 구이의 향이 밴다",
    "artTier": "영웅",
-   "pool": "me"
+   "pool": "me",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "ex34",
@@ -5424,7 +5436,7 @@
   },
   {
    "id": "chickenRice",
-   "name": "닭고기 달걀 덮밥",
+   "name": "닭꼬치 구이",
    "names": [
     "닭밥콩",
     "꼬치볼",
@@ -5437,8 +5449,7 @@
    "active": true,
    "need": [
     21,
-    0,
-    1
+    28
    ],
    "role": "보스",
    "motion": "magic/spirit Y",
@@ -5460,7 +5471,7 @@
    "skill": "boss",
    "power": 30,
    "icon": "🍚",
-   "review": "닭고기 덮밥 → 닭고기 달걀 덮밥",
+   "review": "요리몬 음식으로 맞춤 1226",
    "ballot": 68,
    "votes": "AAA",
    "winner": "A",
@@ -5470,7 +5481,7 @@
   },
   {
    "id": "potatoCurry",
-   "name": "감자 카레",
+   "name": "감자 고로케",
    "names": [
     "포슬웅",
     "감자망치",
@@ -5482,9 +5493,9 @@
    "source": "arena-1214",
    "active": true,
    "need": [
-    0,
-    13,
-    22
+    22,
+    6,
+    2
    ],
    "role": "감속",
    "motion": "blunt Y",
@@ -5511,7 +5522,8 @@
    "winner": "A",
    "artTier": "영웅",
    "artStory": "감자 갑옷을 입은 곰의 등에서 황금 카레가 흐른다",
-   "pool": "visit"
+   "pool": "visit",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "shrimpRice",
@@ -5597,7 +5609,7 @@
   },
   {
    "id": "scallionPancake",
-   "name": "파전",
+   "name": "오코노미야키",
    "names": [
     "파라온",
     "파잎창수",
@@ -5609,8 +5621,9 @@
    "source": "art-match-1214",
    "active": true,
    "need": [
-    28,
     6,
+    40,
+    50,
     1
    ],
    "role": "광역",
@@ -5637,7 +5650,8 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "kimchiPancake",
@@ -5973,7 +5987,7 @@
   },
   {
    "id": "truffleBurger",
-   "name": "트러플 치즈버거",
+   "name": "트리플 버거 타워",
    "names": [
     "트러번",
     "트러대검병",
@@ -6014,7 +6028,8 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "전설",
-   "pool": "me"
+   "pool": "me",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "creamCake",
@@ -6059,7 +6074,7 @@
   },
   {
    "id": "strawberryCake",
-   "name": "딸기 케이크",
+   "name": "웨딩 케이크",
    "names": [
     "딸기설탕",
     "베리뿔마",
@@ -6100,7 +6115,8 @@
    "votes": "BAA",
    "winner": "A",
    "artTier": "영웅",
-   "pool": "dad"
+   "pool": "dad",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "bouillabaisse",
@@ -6606,7 +6622,7 @@
   },
   {
    "id": "pancake",
-   "name": "팬케이크",
+   "name": "에그 토스트",
    "names": [
     "팬케콩",
     "팬케상인",
@@ -6651,7 +6667,8 @@
     "effect": "mint",
     "every": 3,
     "strength": 8
-   }
+   },
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "gratin",
@@ -6894,7 +6911,7 @@
   },
   {
    "id": "garlicChicken",
-   "name": "마늘 닭구이",
+   "name": "닭다리 바비큐",
    "names": [
     "코코아",
     "갈릭불새",
@@ -6907,7 +6924,8 @@
    "active": true,
    "need": [
     21,
-    29
+    12,
+    4
    ],
    "role": "화력",
    "motion": "fist B",
@@ -6934,11 +6952,12 @@
    "winner": "B",
    "artStory": "구운 마늘을 닮은 황금 깃에 불씨가 맺힌다",
    "artTier": "영웅",
-   "pool": "mom"
+   "pool": "mom",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "cheesePotato",
-   "name": "치즈 감자구이",
+   "name": "감자 치즈볼",
    "names": [
     "치포니",
     "치포사제",
@@ -6948,24 +6967,26 @@
    "packId": "base",
    "legacy": true,
    "source": "vote",
-   "active": false,
+   "active": true,
    "need": [
     22,
     8
    ],
    "role": "지원",
-   "motion": "magic Y",
-   "art": {},
+   "motion": "food Y",
+   "art": {
+    "reusedFoodArt": "art/v53/037-1-160.webp"
+   },
    "casts": [
     {
-     "kind": "strike",
-     "element": "earth",
-     "effect": "nature"
+     "kind": "ring",
+     "element": "holy",
+     "effect": "holy"
     },
     {
-     "kind": "strike",
-     "element": "earth",
-     "effect": "magic"
+     "kind": "ring",
+     "element": "holy",
+     "effect": "holy"
     }
    ],
    "skill": "support",
@@ -6974,7 +6995,7 @@
    "ballot": 73,
    "votes": "AAA",
    "winner": "A",
-   "result": "cheese"
+   "review": "요리몬 음식으로 깨움 1226"
   },
   {
    "id": "shrimpSushi",
@@ -7058,7 +7079,7 @@
   },
   {
    "id": "garlicShrimp",
-   "name": "마늘 새우구이",
+   "name": "감바스",
    "names": [
     "갈릭핀",
     "갈릭선풍",
@@ -7068,14 +7089,16 @@
    "packId": "base",
    "legacy": true,
    "source": "vote",
-   "active": false,
+   "active": true,
    "need": [
     24,
     29
    ],
    "role": "속사",
    "motion": "gust/breath S",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/v53/043-1-160.webp"
+   },
    "casts": [
     {
      "kind": "line",
@@ -7094,7 +7117,7 @@
    "ballot": 82,
    "votes": "BAA",
    "winner": "A",
-   "result": "pantry24"
+   "review": "요리몬 음식으로 깨움 1226"
   },
   {
    "id": "garlicBread",
@@ -7582,7 +7605,7 @@
   },
   {
    "id": "squidFry",
-   "name": "오징어튀김",
+   "name": "오징어링",
    "names": [
     "먹물링",
     "먹물소용돌이",
@@ -7592,14 +7615,16 @@
    "packId": "base",
    "legacy": true,
    "source": "vote",
-   "active": false,
+   "active": true,
    "need": [
     50,
     6
    ],
    "role": "감속",
    "motion": "gust/breath V",
-   "art": {},
+   "art": {
+    "reusedFoodArt": "art/v53/019-1-160.webp"
+   },
    "casts": [
     {
      "kind": "zone",
@@ -7618,7 +7643,7 @@
    "ballot": 112,
    "votes": "BAA",
    "winner": "A",
-   "result": "onionRoast"
+   "review": "요리몬 음식으로 깨움 1226"
   },
   {
    "id": "clamNoodles",
@@ -8029,7 +8054,7 @@
   },
   {
    "id": "ex24",
-   "name": "연어 카레",
+   "name": "해물 빠에야",
    "names": [
     "연어롱",
     "연어창룡",
@@ -8041,9 +8066,10 @@
    "source": "arena-1214",
    "active": true,
    "need": [
-    15,
-    13,
-    0
+    0,
+    24,
+    50,
+    5
    ],
    "role": "방깎",
    "motion": "spear/breath S",
@@ -8070,7 +8096,8 @@
    "winner": "A",
    "artTier": "전설",
    "artStory": "연어 지느러미와 주황빛 비늘을 가진 용이 카레 불꽃을 휘감는다",
-   "pool": "mom"
+   "pool": "mom",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "ex28",
@@ -8116,7 +8143,7 @@
   },
   {
    "id": "ex36",
-   "name": "송로 향 떡구이",
+   "name": "소떡소떡",
    "names": [
     "송떡몽",
     "송로해태",
@@ -8128,9 +8155,8 @@
    "source": "dedup-1214",
    "active": true,
    "need": [
-    17,
-    11,
-    8
+    20,
+    11
    ],
    "role": "화력",
    "motion": "twin/spirit D",
@@ -8158,7 +8184,7 @@
    "artStory": "구운 떡에서 솟는 송로 향을 자줏빛 구름으로 뿜는다",
    "artTier": "영웅",
    "pool": "me",
-   "review": "트러플 떡구이 → 송로 향 떡구이"
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "ex37",
@@ -8246,7 +8272,7 @@
   },
   {
    "id": "ex40",
-   "name": "왕실 연어 파이",
+   "name": "연어 웰링턴",
    "names": [
     "파이깃털",
     "파이불새",
@@ -8288,7 +8314,8 @@
    "winner": "A",
    "artStory": "파이의 바삭한 겹을 닮은 연어빛 불꽃 날개",
    "artTier": "영웅",
-   "pool": "dad"
+   "pool": "dad",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "ex41",
@@ -8709,7 +8736,7 @@
   },
   {
    "id": "chickenCurry",
-   "name": "치킨 카레",
+   "name": "닭강정",
    "names": [
     "카레삐약",
     "치킨철퇴",
@@ -8721,9 +8748,8 @@
    "source": "arena-1214",
    "active": true,
    "need": [
-    0,
-    13,
-    21
+    21,
+    12
    ],
    "role": "방깎",
    "motion": "blunt Y",
@@ -8750,11 +8776,12 @@
    "winner": "A",
    "artTier": "영웅",
    "artStory": "카레빛 깃털과 닭다리 철퇴를 지닌 병아리가 봉황으로 자란다",
-   "pool": "mom"
+   "pool": "mom",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "chickenPotatoCurry",
-   "name": "치킨 감자 카레",
+   "name": "치킨 바비큐 플래터",
    "names": [
     "포테멍",
     "감자철퇴",
@@ -8766,9 +8793,8 @@
    "source": "arena-1214",
    "active": true,
    "need": [
-    0,
-    13,
     21,
+    36,
     22
    ],
    "role": "광역",
@@ -8796,7 +8822,8 @@
    "winner": "A",
    "artTier": "전설",
    "artStory": "감자 갑옷을 두른 강아지가 날개를 펼친 황금 용으로 자란다",
-   "pool": "mom"
+   "pool": "mom",
+   "review": "요리몬 음식으로 맞춤 1226"
   },
   {
    "id": "fruitSmoothie",
@@ -9674,6 +9701,2268 @@
    "artTier": "하급",
    "pool": "me",
    "yorimon": "011"
+  },
+  {
+   "id": "r013",
+   "name": "치즈스틱",
+   "names": [
+    "치즈송곳니 레오",
+    "치즈송곳니 레오",
+    "치즈송곳니 레오"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    8,
+    6
+   ],
+   "role": "속사",
+   "skill": "pierce",
+   "motion": "spear W",
+   "casts": [
+    {
+     "kind": "line",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "line",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "하급",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/013-1-160.webp"
+   }
+  },
+  {
+   "id": "r015",
+   "name": "닭다리 튀김",
+   "names": [
+    "망치왕 닭다리",
+    "망치왕 닭다리",
+    "망치왕 닭다리"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    21,
+    6
+   ],
+   "role": "속사",
+   "skill": "pierce",
+   "motion": "spear O",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "strike",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "하급",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/015-1-160.webp"
+   }
+  },
+  {
+   "id": "r017",
+   "name": "핫도그",
+   "names": [
+    "포크대왕 핫도그",
+    "포크대왕 핫도그",
+    "포크대왕 핫도그"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    20,
+    6
+   ],
+   "role": "보스",
+   "skill": "burst",
+   "motion": "sword O",
+   "casts": [
+    {
+     "kind": "line",
+     "element": "earth",
+     "effect": "earth"
+    },
+    {
+     "kind": "line",
+     "element": "earth",
+     "effect": "earth"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "하급",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/017-1-160.webp"
+   }
+  },
+  {
+   "id": "r025",
+   "name": "김말이 튀김",
+   "names": [
+    "흑김 이무기",
+    "흑김 이무기",
+    "흑김 이무기"
+   ],
+   "grade": 3,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    10,
+    18
+   ],
+   "role": "화력",
+   "skill": "burn",
+   "motion": "breath S",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "ice",
+     "effect": "ice"
+    },
+    {
+     "kind": "blast",
+     "element": "ice",
+     "effect": "ice"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/025-1-160.webp"
+   }
+  },
+  {
+   "id": "r026",
+   "name": "할라피뇨 파퍼",
+   "names": [
+    "불뿜이 고추룡",
+    "불뿜이 고추룡",
+    "불뿜이 고추룡"
+   ],
+   "grade": 3,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    42,
+    8
+   ],
+   "role": "보스",
+   "skill": "burst",
+   "motion": "sword R",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "strike",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/026-1-160.webp"
+   }
+  },
+  {
+   "id": "r028",
+   "name": "버섯 치즈구이",
+   "names": [
+    "치즈갓 버섯거인",
+    "치즈갓 버섯거인",
+    "치즈갓 버섯거인"
+   ],
+   "grade": 3,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    27,
+    8
+   ],
+   "role": "화력",
+   "skill": "burn",
+   "motion": "breath V",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "fan",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/028-1-160.webp"
+   }
+  },
+  {
+   "id": "r032",
+   "name": "달걀말이",
+   "names": [
+    "금빛말이 해태",
+    "금빛말이 해태",
+    "금빛말이 해태"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    1,
+    3
+   ],
+   "role": "방깎",
+   "skill": "burn",
+   "motion": "claw Y",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "fan",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/032-1-160.webp"
+   }
+  },
+  {
+   "id": "r034",
+   "name": "새우버거",
+   "names": [
+    "새우꼬리 버거게",
+    "새우꼬리 버거게",
+    "새우꼬리 버거게"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    6,
+    24,
+    40
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost B",
+   "casts": [
+    {
+     "kind": "zone",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "zone",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/034-1-160.webp"
+   }
+  },
+  {
+   "id": "r036",
+   "name": "콘치즈",
+   "names": [
+    "옥수수 잎새룡",
+    "옥수수 잎새룡",
+    "옥수수 잎새룡"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    36,
+    8,
+    7
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist Y",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "strike",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/036-1-160.webp"
+   }
+  },
+  {
+   "id": "r041",
+   "name": "크랩 케이크",
+   "names": [
+    "꼬마게 기사",
+    "꼬마게 기사",
+    "꼬마게 기사"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    52,
+    6
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost S",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "ring",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/041-1-160.webp"
+   }
+  },
+  {
+   "id": "r045",
+   "name": "미트볼 스파게티",
+   "names": [
+    "미트볼 권왕",
+    "미트볼 권왕",
+    "미트볼 권왕"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    6,
+    2,
+    5
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist O",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "blast",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/045-1-160.webp"
+   }
+  },
+  {
+   "id": "r046",
+   "name": "당근 케이크 조각",
+   "names": [
+    "당근뿔 왕토끼",
+    "당근뿔 왕토끼",
+    "당근뿔 왕토끼"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    3,
+    6
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost Y",
+   "casts": [
+    {
+     "kind": "zone",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "zone",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/046-1-160.webp"
+   }
+  },
+  {
+   "id": "r049",
+   "name": "콘도그 튀김",
+   "names": [
+    "콘도그 전차",
+    "콘도그 전차",
+    "콘도그 전차"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    36,
+    20
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost O",
+   "casts": [
+    {
+     "kind": "zone",
+     "element": "earth",
+     "effect": "earth"
+    },
+    {
+     "kind": "zone",
+     "element": "earth",
+     "effect": "earth"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/049-1-160.webp"
+   }
+  },
+  {
+   "id": "r050",
+   "name": "칠리 콘 카르네",
+   "names": [
+    "고추꼬리 마수",
+    "고추꼬리 마수",
+    "고추꼬리 마수"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    12,
+    2,
+    5
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost R",
+   "casts": [
+    {
+     "kind": "zone",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "zone",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/050-1-160.webp"
+   }
+  },
+  {
+   "id": "r051",
+   "name": "야키소바",
+   "names": [
+    "보라날개 야키",
+    "보라날개 야키",
+    "보라날개 야키"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    18,
+    4,
+    20
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist P",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "strike",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/051-1-160.webp"
+   }
+  },
+  {
+   "id": "r054",
+   "name": "충무김밥",
+   "names": [
+    "분홍먹물 충무",
+    "분홍먹물 충무",
+    "분홍먹물 충무"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    10,
+    0,
+    50
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist I",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "ice",
+     "effect": "ice"
+    },
+    {
+     "kind": "strike",
+     "element": "ice",
+     "effect": "ice"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/054-1-160.webp"
+   }
+  },
+  {
+   "id": "r060",
+   "name": "연어 베이글",
+   "names": [
+    "연어꼬리 여우",
+    "연어꼬리 여우",
+    "연어꼬리 여우"
+   ],
+   "grade": 6,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    6,
+    15,
+    8
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist B",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "strike",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/060-1-160.webp"
+   }
+  },
+  {
+   "id": "r061",
+   "name": "텐동",
+   "names": [
+    "연발포 텐동",
+    "연발포 텐동",
+    "연발포 텐동"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    0,
+    24,
+    6
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost S",
+   "casts": [
+    {
+     "kind": "cross",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "cross",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/061-1-160.webp"
+   }
+  },
+  {
+   "id": "r062",
+   "name": "오징어 순대",
+   "names": [
+    "왕대포 오징어",
+    "왕대포 오징어",
+    "왕대포 오징어"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    50,
+    0,
+    3
+   ],
+   "role": "방깎",
+   "skill": "burn",
+   "motion": "claw V",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "strike",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/062-1-160.webp"
+   }
+  },
+  {
+   "id": "r063",
+   "name": "간장게장",
+   "names": [
+    "간장게장군",
+    "간장게장군",
+    "간장게장군"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    52,
+    0
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist S",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "blast",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/063-1-160.webp"
+   }
+  },
+  {
+   "id": "r064",
+   "name": "스터프드 머쉬룸",
+   "names": [
+    "포자포수 머쉬",
+    "포자포수 머쉬",
+    "포자포수 머쉬"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    27,
+    8,
+    20
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost V",
+   "casts": [
+    {
+     "kind": "zone",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "zone",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/064-1-160.webp"
+   }
+  },
+  {
+   "id": "r065",
+   "name": "마늘 파르시",
+   "names": [
+    "덩굴칼 토마토",
+    "덩굴칼 토마토",
+    "덩굴칼 토마토"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    5,
+    29,
+    2
+   ],
+   "role": "방깎",
+   "skill": "burn",
+   "motion": "claw G",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "nature",
+     "effect": "nature"
+    },
+    {
+     "kind": "fan",
+     "element": "nature",
+     "effect": "nature"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/065-1-160.webp"
+   }
+  },
+  {
+   "id": "r067",
+   "name": "타코",
+   "names": [
+    "황금날개 타코",
+    "황금날개 타코",
+    "황금날개 타코"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    36,
+    2,
+    5
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost W",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "ring",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/067-1-160.webp"
+   }
+  },
+  {
+   "id": "r068",
+   "name": "블루밍 어니언",
+   "names": [
+    "달꽃칼날 루나",
+    "달꽃칼날 루나",
+    "달꽃칼날 루나"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    4,
+    6
+   ],
+   "role": "방깎",
+   "skill": "burn",
+   "motion": "claw G",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "nature",
+     "effect": "nature"
+    },
+    {
+     "kind": "strike",
+     "element": "nature",
+     "effect": "nature"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/068-1-160.webp"
+   }
+  },
+  {
+   "id": "r069",
+   "name": "소시지 플래터",
+   "names": [
+    "장갑차 소시지",
+    "장갑차 소시지",
+    "장갑차 소시지"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    20,
+    22,
+    4
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist O",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "earth",
+     "effect": "earth"
+    },
+    {
+     "kind": "blast",
+     "element": "earth",
+     "effect": "earth"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/069-1-160.webp"
+   }
+  },
+  {
+   "id": "r070",
+   "name": "스카치 에그",
+   "names": [
+    "노른자 철갑이",
+    "노른자 철갑이",
+    "노른자 철갑이"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    1,
+    20
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost Y",
+   "casts": [
+    {
+     "kind": "cross",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "cross",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/070-1-160.webp"
+   }
+  },
+  {
+   "id": "r071",
+   "name": "무스비",
+   "names": [
+    "철권 무스비",
+    "철권 무스비",
+    "철권 무스비"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    0,
+    10,
+    20
+   ],
+   "role": "방깎",
+   "skill": "burn",
+   "motion": "claw O",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "earth",
+     "effect": "earth"
+    },
+    {
+     "kind": "strike",
+     "element": "earth",
+     "effect": "earth"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/071-1-160.webp"
+   }
+  },
+  {
+   "id": "r072",
+   "name": "미고랭",
+   "names": [
+    "면발날개 말벌",
+    "면발날개 말벌",
+    "면발날개 말벌"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    18,
+    24,
+    1
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist V",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "blast",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/072-1-160.webp"
+   }
+  },
+  {
+   "id": "r073",
+   "name": "치즈 퐁듀",
+   "names": [
+    "퐁듀 마도사",
+    "퐁듀 마도사",
+    "퐁듀 마도사"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    8,
+    7,
+    6
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost W",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "strike",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/073-1-160.webp"
+   }
+  },
+  {
+   "id": "r075",
+   "name": "칠리 크랩",
+   "names": [
+    "쌍포장군 칠리",
+    "쌍포장군 칠리",
+    "쌍포장군 칠리"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    52,
+    12
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist S",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "fan",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/075-1-160.webp"
+   }
+  },
+  {
+   "id": "r077",
+   "name": "초밥 모둠",
+   "names": [
+    "초밥 쌍검무사",
+    "초밥 쌍검무사",
+    "초밥 쌍검무사"
+   ],
+   "grade": 6,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    0,
+    15,
+    24,
+    10
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon S",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "blast",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/077-1-160.webp"
+   }
+  },
+  {
+   "id": "r078",
+   "name": "라자냐",
+   "names": [
+    "겹방패 라자냐",
+    "겹방패 라자냐",
+    "겹방패 라자냐"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    6,
+    2,
+    8,
+    5
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "magic G",
+   "casts": [
+    {
+     "kind": "line",
+     "element": "nature",
+     "effect": "nature"
+    },
+    {
+     "kind": "line",
+     "element": "nature",
+     "effect": "nature"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/078-1-160.webp"
+   }
+  },
+  {
+   "id": "r081",
+   "name": "시푸드 보일",
+   "names": [
+    "불가마 대왕게",
+    "불가마 대왕게",
+    "불가마 대왕게"
+   ],
+   "grade": 6,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    52,
+    24,
+    36,
+    22
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "magic S",
+   "casts": [
+    {
+     "kind": "line",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "line",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/081-1-160.webp"
+   }
+  },
+  {
+   "id": "r085",
+   "name": "튀김 모둠",
+   "names": [
+    "별표창 텐푸라",
+    "별표창 텐푸라",
+    "별표창 텐푸라"
+   ],
+   "grade": 6,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    24,
+    3,
+    4,
+    6
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost S",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "strike",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/085-1-160.webp"
+   }
+  },
+  {
+   "id": "r086",
+   "name": "부리또",
+   "names": [
+    "황야포수 부리토",
+    "황야포수 부리토",
+    "황야포수 부리토"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    0,
+    2,
+    36,
+    8
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon Y",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "ring",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/086-1-160.webp"
+   }
+  },
+  {
+   "id": "r089",
+   "name": "대왕 김밥",
+   "names": [
+    "김밥말이 구렁이",
+    "김밥말이 구렁이",
+    "김밥말이 구렁이"
+   ],
+   "grade": 6,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    10,
+    0,
+    1,
+    3,
+    20
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon S",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "ice",
+     "effect": "ice"
+    },
+    {
+     "kind": "blast",
+     "element": "ice",
+     "effect": "ice"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/089-1-160.webp"
+   }
+  },
+  {
+   "id": "r090",
+   "name": "라따뚜이",
+   "names": [
+    "숲의 장로 라투",
+    "숲의 장로 라투",
+    "숲의 장로 라투"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    5,
+    44,
+    46
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "magic G",
+   "casts": [
+    {
+     "kind": "cross",
+     "element": "nature",
+     "effect": "nature"
+    },
+    {
+     "kind": "cross",
+     "element": "nature",
+     "effect": "nature"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/090-1-160.webp"
+   }
+  },
+  {
+   "id": "r091",
+   "name": "비프 웰링턴",
+   "names": [
+    "황금뿔 타우론",
+    "황금뿔 타우론",
+    "황금뿔 타우론"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    2,
+    6,
+    27,
+    17
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist O",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "fan",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/091-1-160.webp"
+   }
+  },
+  {
+   "id": "r092",
+   "name": "궁중 신선로",
+   "names": [
+    "불멸조 단휘",
+    "불멸조 단휘",
+    "불멸조 단휘"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    2,
+    9,
+    1,
+    27,
+    14
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon V",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "blast",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/092-1-160.webp"
+   }
+  },
+  {
+   "id": "r093",
+   "name": "바다 연회 플래터",
+   "names": [
+    "심해군주 크라켄",
+    "심해군주 크라켄",
+    "심해군주 크라켄"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    15,
+    24,
+    50,
+    52,
+    16
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "magic S",
+   "casts": [
+    {
+     "kind": "cross",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "cross",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/093-1-160.webp"
+   }
+  },
+  {
+   "id": "r095",
+   "name": "로스트 치킨 연회",
+   "names": [
+    "성창의 그리폰",
+    "성창의 그리폰",
+    "성창의 그리폰"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    21,
+    22,
+    3,
+    4,
+    73
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon O",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "ring",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/095-1-160.webp"
+   }
+  },
+  {
+   "id": "r096",
+   "name": "구절판",
+   "names": [
+    "구절천룡",
+    "구절천룡",
+    "구절천룡"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    6,
+    2,
+    1,
+    3,
+    24
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "magic Y",
+   "casts": [
+    {
+     "kind": "line",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "line",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/096-1-160.webp"
+   }
+  },
+  {
+   "id": "r097",
+   "name": "콰트로 대왕 피자",
+   "names": [
+    "홍련전차 쿼트로",
+    "홍련전차 쿼트로",
+    "홍련전차 쿼트로"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    6,
+    8,
+    5,
+    20,
+    27
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist W",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "blast",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/097-1-160.webp"
+   }
+  },
+  {
+   "id": "r098",
+   "name": "마라 대연회",
+   "names": [
+    "마라귀왕 염호",
+    "마라귀왕 염호",
+    "마라귀왕 염호"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    42,
+    2,
+    24,
+    27,
+    18
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon R",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "strike",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/098-1-160.webp"
+   }
+  },
+  {
+   "id": "r099",
+   "name": "피에스타 플래터",
+   "names": [
+    "태양신 재규어",
+    "태양신 재규어",
+    "태양신 재규어"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    36,
+    2,
+    42,
+    8,
+    5
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "magic W",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "fan",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/099-1-160.webp"
+   }
+  },
+  {
+   "id": "r101",
+   "name": "팥빙수",
+   "names": [
+    "빙수산맥 빙하룡",
+    "빙수산맥 빙하룡",
+    "빙수산맥 빙하룡"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    7,
+    35,
+    30,
+    11
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon S",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "ice",
+     "effect": "ice"
+    },
+    {
+     "kind": "ring",
+     "element": "ice",
+     "effect": "ice"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/101-1-160.webp"
+   }
+  },
+  {
+   "id": "r102",
+   "name": "산채 비빔밥",
+   "names": [
+    "산나물 신록",
+    "산나물 신록",
+    "산나물 신록"
+   ],
+   "grade": 6,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    0,
+    45,
+    27,
+    3,
+    1
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost G",
+   "casts": [
+    {
+     "kind": "zone",
+     "element": "nature",
+     "effect": "nature"
+    },
+    {
+     "kind": "zone",
+     "element": "nature",
+     "effect": "nature"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/102-1-160.webp"
+   }
+  },
+  {
+   "id": "r103",
+   "name": "오골계 삼계탕",
+   "names": [
+    "오골 흑봉황",
+    "오골 흑봉황",
+    "오골 흑봉황"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    21,
+    14,
+    28,
+    0
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "magic P",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "fan",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/103-1-160.webp"
+   }
+  },
+  {
+   "id": "r104",
+   "name": "장어 숯불구이",
+   "names": [
+    "숯불 뇌룡왕",
+    "숯불 뇌룡왕",
+    "숯불 뇌룡왕"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    9,
+    0,
+    35,
+    29
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist V",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "fan",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/104-1-160.webp"
+   }
+  },
+  {
+   "id": "r105",
+   "name": "물냉면",
+   "names": [
+    "고대빙하 매머드",
+    "고대빙하 매머드",
+    "고대빙하 매머드"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    18,
+    1,
+    41,
+    2
+   ],
+   "role": "감속",
+   "skill": "zone",
+   "motion": "frost S",
+   "casts": [
+    {
+     "kind": "zone",
+     "element": "ice",
+     "effect": "ice"
+    },
+    {
+     "kind": "zone",
+     "element": "ice",
+     "effect": "ice"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/105-1-160.webp"
+   }
+  },
+  {
+   "id": "r106",
+   "name": "갈비찜",
+   "names": [
+    "갈비성채 현무",
+    "갈비성채 현무",
+    "갈비성채 현무"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    2,
+    3,
+    27,
+    28,
+    35
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon D",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "earth",
+     "effect": "earth"
+    },
+    {
+     "kind": "ring",
+     "element": "earth",
+     "effect": "earth"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/106-1-160.webp"
+   }
+  },
+  {
+   "id": "r107",
+   "name": "쌈밥 한상",
+   "names": [
+    "깻잎낫 사마귀 황제",
+    "깻잎낫 사마귀 황제",
+    "깻잎낫 사마귀 황제"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    0,
+    39,
+    40,
+    20
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "magic G",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "nature",
+     "effect": "nature"
+    },
+    {
+     "kind": "fan",
+     "element": "nature",
+     "effect": "nature"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/107-1-160.webp"
+   }
+  },
+  {
+   "id": "r108",
+   "name": "허니브레드",
+   "names": [
+    "벌꿀성채 불곰왕",
+    "벌꿀성채 불곰왕",
+    "벌꿀성채 불곰왕"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    6,
+    63,
+    31,
+    68
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon Y",
+   "casts": [
+    {
+     "kind": "world",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "world",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/108-1-160.webp"
+   }
+  },
+  {
+   "id": "r109",
+   "name": "아귀찜",
+   "names": [
+    "심해등불 아귀왕",
+    "심해등불 아귀왕",
+    "심해등불 아귀왕"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    9,
+    35,
+    42,
+    28
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist S",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "ring",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/109-1-160.webp"
+   }
+  },
+  {
+   "id": "r110",
+   "name": "짜장면",
+   "names": [
+    "춘장철권 고릴라왕",
+    "춘장철권 고릴라왕",
+    "춘장철권 고릴라왕"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    18,
+    20,
+    4,
+    41,
+    22
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "cannon V",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "ring",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 38,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/110-1-160.webp"
+   }
+  },
+  {
+   "id": "r112",
+   "name": "제육볶음",
+   "names": [
+    "철판화염 멧돼지왕",
+    "철판화염 멧돼지왕",
+    "철판화염 멧돼지왕"
+   ],
+   "grade": 7,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    20,
+    12,
+    28,
+    4
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "fist R",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "ring",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "전설",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/112-1-160.webp"
+   }
   }
  ]
 }
