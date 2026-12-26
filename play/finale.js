@@ -74,6 +74,15 @@ window.finale=(()=>{
   18:['새우 비룡승천','#ffae42'],
   65:['덩굴 칼춤','#9cf58a'],
   68:['달꽃 칼날','#cfa6ff'],
+  19:['오징어링 결계','#cfa6ff'],
+  20:['파도 집게','#7fd4ff'],
+  21:['주먹밥 철권','#ffb066'],
+  22:['갈릭 성검','#ffe9a0'],
+  23:['꼬불면 낙뢰','#ffe25a'],
+  24:['백호 연어 할퀴기','#9fe4ff'],
+  25:['흑김 이무기','#b48cff'],
+  26:['고추룡 화염숨','#ff6a48'],
+  56:['톱니 피자 원반','#ff8a5c'],
   57:['뇌전 면룡파','#8fd8ff'],
   58:['황금뿔 지진','#ffc14a'],
   59:['홍염 이빨','#ff7a4a'],
@@ -82,7 +91,7 @@ window.finale=(()=>{
  const sheets=new Map(),cuts=[0,.1,.23,.43,.63,.82,1];
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=4';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=5';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
  function draw(c,a,t,W,H,low){
