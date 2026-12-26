@@ -3840,6 +3840,8 @@ function options(s){
   if(near.length)return near;
  }
  if(strong&&pantry.length&&(!RECIPE_LAB||tutorialActive))return [...regular,...pantry];
+ // 2026-12-26 대표 "풀코스였는데 1성짜리 생선 나옴": 높은 족보(★3 이상)에서는 원재료 ★1을 후보에 넣지 않는다. 고정해 둔 재료나 잘못 누름으로 족보가 버려지지 않게.
+ if(!tutorialActive&&RANK_GRADE[rankKey(s.hand)]>=3&&(regular.length||pantry.length))return [...regular,...pantry];
  return [...regular,...pantry,...Array.from(new Set(s.hand)).map(base)]
 }
 // Dishes that share the most with this hand, the ingredient held most first. Used only when no dish fits the hand exactly.
