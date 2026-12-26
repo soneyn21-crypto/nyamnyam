@@ -21,6 +21,7 @@
  .tool img{height:clamp(44px,17dvh,84px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 5px #0008)}
  .tool h3{font:inherit;font-size:1.1em;color:#ffe39b;white-space:nowrap}.tool h3 i{font-style:normal;color:#fff6df;font-size:.82em;margin-left:6px}
  .tool p{font-size:.86em;color:#cfc8f2;white-space:nowrap}.tool p b{font-weight:400;color:#a6f0bf}
+ .buy.wait{font-size:.78em;white-space:nowrap;letter-spacing:-.02em}
  .cost{display:flex;align-items:center;justify-content:center;gap:5px}.cost img{width:1.15em;height:1.15em;filter:none}
  .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
  .unit{display:grid;justify-items:center;gap:3px;padding:6px 4px;border-radius:12px;background:#0f1130b8;box-shadow:inset 0 0 0 1.5px #7d73c9;min-width:0;text-align:center}
@@ -54,16 +55,16 @@
   const name=id=>{const u=S.byId[id];try{return window.series53?.cards.get(window.series53.byUnit.get(id))?.u?.name||window.foodMonsterName?.(u.art||id,3)||u.name}catch{return u?.name||''}};
   const views={
    kitchen(v){
-    const note=make('p','note');note.append('골드로 올려요 · 가진 골드 ',make('b','',num(v.gold)));
+    const note=make('p','note');note.append('스테이지를 깰수록 더 높이 열려요 · 가진 골드 ',make('b','',num(v.gold)));
     const row=make('div','tools');
     for(const k of v.kitchen){
      const c=make('div','tool'),pic=new Image();pic.alt='';pic.src=PIC[k.id];
-     const h=make('h3','',k.name);h.append(make('i','','Lv.'+k.lv+(k.lv>=k.max?' 최대':'')));
+     const h=make('h3','',k.name);h.append(make('i','','Lv.'+k.lv+(k.lv>=k.max?' 최대':' / '+k.max)));
      const p=make('p');p.append(k.text+' +'+pct(k.now)+k.unit);if(k.next!=null)p.append(' → ',make('b','','+'+pct(k.next)+k.unit));
      const b=make('button','buy');b.type='button';
      if(k.cost){const c2=make('span','cost'),g=new Image();g.alt='골드';g.src='art/ui/icon-coin.webp';c2.append(g,num(k.cost));b.append(c2);b.disabled=v.gold<k.cost;b.setAttribute('aria-label',k.name+' 강화, 골드 '+num(k.cost));
       b.onclick=()=>{const out=S.kitchenUp(k.id);if(out.ok){window.combatAudio?.ui?.('../s/level_up.mp3',.6);paint();c.animate?.([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],420)}else{note.textContent=out.why}}}
-     else{b.textContent='최대';b.disabled=true}
+     else{b.textContent=k.wait?k.wait+'단계 더 깨면 열려요':'최대';b.disabled=true;if(k.wait)b.classList.add('wait')}
      c.append(pic,h,p,b);row.append(c)}
     pane.append(note,row);
    },

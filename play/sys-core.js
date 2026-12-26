@@ -28,7 +28,7 @@
    camp:{prog:[0,0,0],stars:{},sel:null,lose:{},chest:{},first:{}},
    mis:{day:'',week:0,d:{},w:{},cd:[],cw:[]},
    pass:{season:1,xp:0,premium:false,free:[],paid:[]},
-   ev:{week:0,got:{}},offer:{first:0,sub:0,got:0,day:'',seen:{}},invite:{me:'',by:'',friends:[],bonus:[]},grow:{m:{},r:{},k:{oven:0,knife:0,pantry:0},seed:-1},abyss:{best:0,runs:[]},
+   ev:{week:0,got:{}},offer:{first:0,sub:0,got:0,day:'',seen:{}},invite:{me:'',by:'',friends:[],bonus:[]},grow:{v:2,m:{},r:{},k:{oven:0,knife:0,pantry:0},seed:-1},abyss:{best:0,runs:[]},
    mail:[],noticeRead:[],metrics:{},pending:null};
  }
  let S,baseline=null,invalid=false,issue='',stable;
@@ -63,7 +63,7 @@
   if(s.tkTotal===undefined)s.tkTotal=Number.isSafeInteger(s.tickets)&&s.tickets>=0?s.tickets:0;
   const fill=s.grow===undefined;
   for(const k of Object.keys(f))if(s[k]===undefined)s[k]=f[k];
-  if(fill)growSeed(s);
+  if(fill)growSeed(s);else if(s.grow.v!==2)growMove(s);
   for(const k of ['oven','knife','pantry'])if(!Number.isInteger(s.grow.k?.[k])||s.grow.k[k]<0){s.grow.k={oven:0,knife:0,pantry:0,...s.grow.k};s.grow.k[k]=0}
   if(!s.grow.m||typeof s.grow.m!=='object')s.grow.m={};if(!s.grow.r||typeof s.grow.r!=='object')s.grow.r={};
   movePass(s);wallet(s);stable=JSON.stringify(s);return s;
@@ -147,54 +147,72 @@
   o[rar]=was+1;if(out){out.fresh=!was;}
  }
 
- // ── 성장: 손맛 · 족보 숙련 · 주방 (2026-12-26) ─────────────────
- // 숫자는 nyam-ops/tools/nyam-balance/growth_fit.py 의 GROW 와 같아야 한다. 적 체력 곡선(data/sys-balance.js)은 그 도구가
- // "보통으로 키운 사람의 성장"만큼 올려 둔 것이다. 여기 숫자를 바꾸면 그 도구를 다시 돌린다.
- const GROW={mastery:[3,8,15,25,40,60,85,115,150,200],masteryPer:.01,
-  rank:{2:[30,100,250,500,1000],3:[5,15,35,70,120],4:[1,3,6,10,15],5:[1,2,3,5,8],6:[1,2,3,5,8]},rankPer:.002,
+ // ── 성장: 손맛 · 족보 숙련 · 주방 (2026-12-26, 2판) ─────────────
+ // 숫자는 nyam-ops/tools/nyam-balance/growth_fit.py 가 만든다(fit.json). 헬 끝까지 한 바퀴를 무과금으로 도는 사람을 돌려서
+ //  - 주방은 깬 단계 수만큼만 열린다: 화덕·칼 100단계(12단계마다 한 칸), 바구니 20단계(60단계마다). 골드를 쌓아 둬도 한 번에 끝까지 못 올린다.
+ //  - 단계 값 = 그 칸이 열려 있는 동안 버는 골드의 절반을 세 도구에 나눈 것. 나머지 절반은 뽑기권·소모품·테두리 몫이다.
+ //  - 적 체력 곡선(data/sys-balance.js)은 이렇게 키운 사람의 성장만큼 올려 둔 것이다. 여기 숫자를 바꾸면 그 도구를 다시 돌린다.
+ const GROW={v:2,mastery:[3,8,15,25,40,60,85,115,150,200,250,310,380,460,550,650,760,880,1000,1130],masteryPer:.01,rankPer:.001,
+  rankNeed:{"5":[1,2,3,4,5,6,7,8,9,10],"1,1,1,1,1":[126,502,1130,2008,3138,4518,6150,8032,10166,12551],"2,2,1":[11,45,101,179,279,402,547,715,905,1117],"2,1,1,1":[102,407,916,1628,2544,3664,4987,6514,8244,10178],"fourStep":[31,122,275,489,765,1101,1499,1958,2478,3059],"pairStraight":[11,43,97,173,270,390,530,692,876,1082],"straight":[8,33,75,134,209,301,410,536,678,837],"4,1":[1,2,3,5,8,12,17,22,28,34],"pairFlush":[1,6,13,24,37,54,73,95,121,149],"3,2":[1,2,4,7,11,15,21,28,35,43],"3,1,1":[9,35,79,140,219,316,430,561,710,877],"flush":[1,2,5,9,13,19,26,35,44,54],"fullFlush":[1,2,3,4,5,6,7,8,11,13],"straightFlush":[1,2,3,4,5,6,7,8,9,10],"royal":[1,2,3,4,5,6,7,8,9,10]},
   rankGrade:{'1,1,1,1,1':2,'2,1,1,1':2,fourStep:2,'2,2,1':3,'3,1,1':3,straight:3,pairStraight:3,flush:3,pairFlush:3,'3,2':4,fullFlush:4,'4,1':5,straightFlush:5,royal:5,'5':6},
   rankFreq:{'1,1,1,1,1':.418,'2,1,1,1':.339,fourStep:.102,'2,2,1':.037,'3,1,1':.029,straight:.028,pairStraight:.036,flush:.002,pairFlush:.005,'3,2':.0014,fullFlush:.0004,'4,1':.0011,straightFlush:.0002,royal:0,'5':0},
-  kitchen:{oven:{name:'화덕',text:'모든 요리몬 공격',max:20,f:1,per:1,unit:'%'},knife:{name:'칼',text:'보스에게 주는 피해',max:20,f:.8,per:1.5,unit:'%'},pantry:{name:'바구니',text:'전투 시작 골드',max:10,f:.5,per:10,unit:''}},
-  seedKitchen:[[[2,3,3],[3,3,5],[4,4,5],[4,5,6],[5,5,7],[5,6,8],[6,7,8],[6,7,9]],[[7,7,9],[7,7,10],[7,8,10],[8,8,10],[8,10,10],[9,10,10],[9,11,10],[10,11,10]],[[10,11,10],[10,12,10],[11,12,10],[11,13,10],[12,13,10],[12,13,10],[12,14,10],[13,14,10]]]};
- const growCost=(kind,n)=>Math.round((200+150*n*n)*GROW.kitchen[kind].f/10)*10;
+  kitchen:{oven:{name:'화덕',text:'모든 요리몬 공격',max:100,step:12,per:.3,unit:'%'},knife:{name:'칼',text:'보스에게 주는 피해',max:100,step:12,per:.4,unit:'%'},pantry:{name:'바구니',text:'전투 시작 코인',max:20,step:60,per:1,unit:''}},
+  cost:{"oven":[1700,1700,1800,1800,1800,1800,1800,1900,1900,1900,1900,2000,2000,2000,2000,2100,2100,2100,2100,2100,2100,2100,2100,2200,2200,2200,2200,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2400,2400,2400,2500,2600,2600,2600,2700,2800,2800,2800,2800,2900,2900,3000,3000,3100,3200,3400,3700,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4200,5000,6400,8300,11000,16000,22000,32000,35000,40000,45000],"knife":[1200,1200,1200,1300,1300,1300,1300,1300,1300,1300,1300,1400,1400,1400,1400,1400,1400,1400,1400,1500,1500,1500,1500,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1700,1700,1700,1700,1800,1800,1800,1900,1900,1900,2000,2000,2100,2100,2100,2100,2200,2200,2400,2600,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,3000,3500,4500,5800,8000,11000,15000,22000,25000,28000,32000],"pantry":[2800,2900,3000,3100,3100,3200,3400,3500,3700,4000,4200,4300,4400,4600,4700,5700,13000,15000,17000,20000]},
+  seedKitchen:[[[5,5,0],[8,9,1],[12,13,2],[17,17,2],[21,21,3],[25,25,4],[29,30,5],[33,34,6]],[[38,38,6],[42,42,7],[46,46,8],[50,50,9],[54,55,9],[58,59,10],[62,63,11],[67,67,13]],[[69,71,13],[71,75,13],[74,80,13],[77,84,13],[82,88,13],[88,91,13],[94,95,16],[100,100,20]]],
+  // 1판(같은 날 낮)의 값. 그때 쓴 골드를 돌려줄 때만 쓴다.
+  old:{f:{oven:1,knife:.8,pantry:.5},seed:[[[2,3,3],[3,3,5],[4,4,5],[4,5,6],[5,5,7],[5,6,8],[6,7,8],[6,7,9]],[[7,7,9],[7,7,10],[7,8,10],[8,8,10],[8,10,10],[9,10,10],[9,11,10],[10,11,10]],[[10,11,10],[10,12,10],[11,12,10],[11,13,10],[12,13,10],[12,13,10],[12,14,10],[13,14,10]]]}};
+ const growCost=(kind,n)=>GROW.cost[kind][n-1];
  const lvOf=(v,need)=>{let n=0;for(const t of need)if(v>=t)n++;return n};
  const masteryLv=id=>lvOf(S?.grow.m[id]||0,GROW.mastery);
- const rankNeed=key=>GROW.rank[GROW.rankGrade[key]]||GROW.rank[2];
+ const rankNeed=key=>GROW.rankNeed[key]||GROW.rankNeed['5'];
  const rankLv=key=>lvOf(S.grow.r[key]||0,rankNeed(key));
  function rankTotal(){let n=0;for(const k in GROW.rankGrade)n+=rankLv(k);return n}
  const growMul=()=>(1+S.grow.k.oven*GROW.kitchen.oven.per/100)*(1+rankTotal()*GROW.rankPer);
+ const clearedAll=(s=S)=>s.camp.prog[0]+s.camp.prog[1]+s.camp.prog[2];
+ // 지금 열려 있는 칸 수
+ const growCap=(kind,s=S)=>Math.min(GROW.kitchen[kind].max,Math.ceil(clearedAll(s)/GROW.kitchen[kind].step));
+ const seedRow=(table,n)=>{if(n<=0)return [0,0,0];const d=Math.min(2,Math.floor((n-1)/400)),p=n-400*d,i=Math.floor(p/50)-1;return i>=0?table[d][Math.min(7,i)]:d?table[d-1][7]:p>=20?table[0][0].map(v=>Math.floor(v/2)):[0,0,0]};
  // 예전부터 하던 사람: 지금까지 깬 단계만큼, 보통으로 키웠을 때의 성장을 채워 준다(난이도가 함께 올랐기 때문).
  function growSeed(s){
-  const p=s.camp.prog,n=p[0]+p[1]+p[2];s.grow.seed=n;if(!n)return;
-  for(const id of s.form.slots)if(id)s.grow.m[id]=Math.min(200,n);
+  const n=clearedAll(s);s.grow.seed=n;s.grow.v=GROW.v;if(!n)return;
+  for(const id of s.form.slots)if(id)s.grow.m[id]=Math.min(GROW.mastery[GROW.mastery.length-1],n);
   for(const k in GROW.rankFreq)if(GROW.rankFreq[k])s.grow.r[k]=Math.round(n*11*GROW.rankFreq[k]);
-  const d=p[2]?2:p[1]?1:0,i=Math.floor(p[d]/50)-1,row=i>=0?GROW.seedKitchen[d][Math.min(7,i)]:d?GROW.seedKitchen[d-1][7]:p[0]>=20?[1,1,1]:[0,0,0];
+  const row=seedRow(GROW.seedKitchen,n);
   s.grow.k={oven:row[0],knife:row[1],pantry:row[2]};
   if(n>=10)s.mail.push({id:'growOpen',t:'성장이 열렸어요 · 지금까지 한 만큼 채웠어요',reward:{gold:500},at:now()});
+ }
+ // 1판에서 올려 둔 주방: 그때 직접 쓴 골드는 우편으로 돌려주고, 새 단계표의 제자리(깬 단계 기준)로 옮긴다. 손맛과 족보 횟수는 그대로다.
+ function growMove(s){
+  const was=s.grow.k||{},base=seedRow(GROW.old.seed,s.grow.seed>0?s.grow.seed:0);let back=0;
+  ['oven','knife','pantry'].forEach((kind,i)=>{for(let l=base[i]+1;l<=(was[kind]|0);l++)back+=Math.round((200+150*l*l)*GROW.old.f[kind]/10)*10});
+  const row=seedRow(GROW.seedKitchen,clearedAll(s));
+  s.grow.k={oven:row[0],knife:row[1],pantry:row[2]};s.grow.v=GROW.v;
+  s.mail.push({id:'grow2',t:'성장이 훨씬 깊어졌어요'+(back?' · 쓴 골드를 돌려드려요':''),reward:{gold:back+300},at:now()});
  }
  let cooked={};
  function growCook(key){if(GROW.rankGrade[key])cooked[key]=(cooked[key]||0)+1}
  // 전투가 끝날 때 한 번에 적는다. 오른 것들을 돌려준다(결과 창에서 알림).
  function growSettle(won){
-  const ups=[];
+  const ups=[],top=GROW.mastery[GROW.mastery.length-1];
   for(const k in cooked){const was=rankLv(k);S.grow.r[k]=(S.grow.r[k]||0)+cooked[k];if(rankLv(k)>was)ups.push({kind:'rank',key:k,lv:rankLv(k)})}
   cooked={};
-  if(won)for(const id of new Set(S.form.slots)){if(!id||!owned(id))continue;const was=masteryLv(id);S.grow.m[id]=Math.min(200,(S.grow.m[id]||0)+1);if(masteryLv(id)>was)ups.push({kind:'mastery',id,lv:masteryLv(id)})}
+  if(won)for(const id of new Set(S.form.slots)){if(!id||!owned(id))continue;const was=masteryLv(id);S.grow.m[id]=Math.min(top,(S.grow.m[id]||0)+1);if(masteryLv(id)>was)ups.push({kind:'mastery',id,lv:masteryLv(id)})}
   return ups;
  }
  function kitchenUp(kind){
   const k=GROW.kitchen[kind];if(!k)return {why:'없는 도구예요'};
   const lv=S.grow.k[kind];if(lv>=k.max)return {why:'끝까지 올렸어요'};
+  if(lv>=growCap(kind))return {why:'스테이지를 더 깨면 열려요'};
   const c=growCost(kind,lv+1),w=root.stdWallet;if(!w||w.gold<c)return {why:'골드가 모자라요'};
   S.grow.k[kind]=lv+1;if(!save()){S.grow.k[kind]=lv;return {why:issue||'저장하지 못했어요'}}
   w.gold-=c;return {ok:true,lv:lv+1};
  }
  function growInfo(){
-  const names=typeof RANK!=='undefined'?RANK:{};
-  const kitchen=Object.entries(GROW.kitchen).map(([id,k])=>{const lv=S.grow.k[id];return {id,name:k.name,text:k.text,lv,max:k.max,now:lv*k.per,next:lv<k.max?(lv+1)*k.per:null,unit:k.unit,cost:lv<k.max?growCost(id,lv+1):0}});
-  const ranks=Object.keys(GROW.rankGrade).map(key=>{const need=rankNeed(key),lv=rankLv(key),n=S.grow.r[key]||0;return {key,name:(names[key]?.[0]||key).split(' · ')[0],grade:GROW.rankGrade[key],lv,max:need.length,n,next:need[lv]??null,prev:lv?need[lv-1]:0}});
-  const units=[...new Set(S.form.slots.filter(Boolean))].map(id=>{const lv=masteryLv(id),n=S.grow.m[id]||0;return {id,name:byId[id]?.name||id,lv,max:GROW.mastery.length,n,next:GROW.mastery[lv]??null,prev:lv?GROW.mastery[lv-1]:0}});
-  return {kitchen,ranks,units,rankTotal:rankTotal(),rankBonus:rankTotal()*GROW.rankPer*100,masteryPer:GROW.masteryPer*100,gold:root.stdWallet?.gold||0,canBuy:kitchen.some(k=>k.cost&&k.cost<=(root.stdWallet?.gold||0))};
+  const names=typeof RANK!=='undefined'?RANK:{},n=clearedAll(),gold=root.stdWallet?.gold||0;
+  const kitchen=Object.entries(GROW.kitchen).map(([id,k])=>{const lv=S.grow.k[id],cap=growCap(id),open=lv<cap;return {id,name:k.name,text:k.text,lv,max:k.max,cap,now:lv*k.per,next:lv<k.max?(lv+1)*k.per:null,unit:k.unit,cost:open?growCost(id,lv+1):0,wait:lv<k.max&&!open?lv*k.step+1-n:0}});
+  const ranks=Object.keys(GROW.rankGrade).map(key=>{const need=rankNeed(key),lv=rankLv(key),c=S.grow.r[key]||0;return {key,name:(names[key]?.[0]||key).split(' · ')[0],grade:GROW.rankGrade[key],lv,max:need.length,n:c,next:need[lv]??null,prev:lv?need[lv-1]:0}});
+  const units=[...new Set(S.form.slots.filter(Boolean))].map(id=>{const lv=masteryLv(id),c=S.grow.m[id]||0;return {id,name:byId[id]?.name||id,lv,max:GROW.mastery.length,n:c,next:GROW.mastery[lv]??null,prev:lv?GROW.mastery[lv-1]:0}});
+  return {kitchen,ranks,units,cleared:n,rankTotal:rankTotal(),rankBonus:rankTotal()*GROW.rankPer*100,masteryPer:GROW.masteryPer*100,gold,canBuy:kitchen.some(k=>k.cost&&k.cost<=gold)};
  }
 
  // ── 영웅 ───────────────────────────────────────────────
