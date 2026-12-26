@@ -18,6 +18,8 @@
    const res=worldJourney.result;worldJourney.result=function(s,body,lead){if(active&&s===player)return sysResult(s);return res.apply(this,arguments)};worldJourney.result.sys=true;
    const replay=worldJourney.replay;worldJourney.replay=function(s){if(active)return start(active,true);return replay.apply(this,arguments)};worldJourney.replay.sys=true;
   }
+  // 족보 숙련: 모험 전투에서 만든 족보를 센다
+  wrap('cook',base=>function(s){const r=base.apply(this,arguments);try{if(r&&live()&&s===player)S.growCook(r.cookedKey)}catch{}return r});
   wrap('spawn',base=>function(s,type){
    const n=s?.enemies?.length||0;const out=base.apply(this,arguments);
    if(live()&&s===player&&(mods.hp!==1||mods.speed!==1))for(let i=n;i<s.enemies.length;i++){const e=s.enemies[i];if(e.sysScaled)continue;e.sysScaled=1;e.hp*=mods.hp;e.max*=mods.hp;e.pace=(e.pace||1)*mods.speed}
@@ -29,7 +31,7 @@
    if(s!==player||tutorialActive||typeof d!=='number')return d;
    const bonus=u&&s.boost60?(s.boost60[u.id]||1):u&&s.deckArt?.includes(u.id)?1.05:1;
    if(!live())return d*bonus;
-   const out=d*mods.dmg*(target?.type==='boss'?1+((mods.feast?8:0)+mods.counter)/100:1)*bonus;
+   const out=d*mods.dmg*(target?.type==='boss'?1+((mods.feast?8:0)+mods.counter+(mods.knife||0))/100:1)*bonus;
    if(target&&target.type==='boss'&&active.phases>1&&target.hp>0){
     const left=(target.hp-out)/target.max,step=1/active.phases,next=(target.sysPhase||1);
     if(next<active.phases&&left<=1-step*next){target.sysPhase=next+1;target.pace=(target.pace||1)*1.15;try{battleMoment?.('보스 '+(next+1)+'페이즈!','더 빨라졌어요',true)}catch{}}
@@ -55,7 +57,7 @@
    if($e('welcome')&&!$e('welcome').hidden&&typeof enterLobby==='function')enterLobby();
    starting=true;beginGame('solo',false,false,1);
   }catch(e){active=null;tint(false);console.warn('sys start',e);return false}finally{starting=false}
-  try{player.sysKey=info.key}catch{}
+  try{player.sysKey=info.key;if(mods.coins)player.coins+=mods.coins}catch{}
   document.dispatchEvent(new CustomEvent('nyamsysstart',{detail:info}));
   return true;
  }
@@ -89,6 +91,8 @@
   const stars=info.floor?'':'<div class="sysResStars">'+goals.map((g,i)=>'<span class="'+((out.goals?.[i]??i<out.stars)?'on':'')+'">★<small>'+g.text+'</small></span>').join('')+'</div>';
   const rw=out.first&&out.reward?'<p class="sysReward">첫 클리어 · 골드 '+out.reward.gold+(out.reward.tickets?' · 뽑기권 '+out.reward.tickets:'')+(out.reward.frags?' · 신수 조각 '+out.reward.frags:'')+(out.reward.srUp?' · 다음 1장 SR 가중치 2배':'')+'</p>':'';
   const chest=out.chests?.length?'<p class="sysReward">별 상자 '+out.chests.join('·')+'개 달성!</p>':'';
+  // 이번 판에 오른 손맛과 족보 숙련
+  const ups=out.grow||[],names=typeof RANK!=='undefined'?RANK:{},upText=ups.slice(0,3).map(u=>u.kind==='rank'?(names[u.key]?.[0]||'족보').split(' · ')[0]+' 숙련 '+u.lv:(window.foodMonsterName?.(S.byId[u.id]?.art||u.id)||S.byId[u.id]?.name||'요리몬')+' 손맛 '+u.lv).join(' · ')+(ups.length>3?' 외 '+(ups.length-3):''),grew=ups.length?'<p class="sysUnlock">성장 · '+upText+'</p>':'';
   const unl=out.unlocked?.length?'<p class="sysUnlock">새로 열림 · '+out.unlocked.map(f=>S.FEAT_KO[f]).join(' · ')+'</p>':'';
   const name=info.floor?info.name:['노말','하드','헬'][info.d]+' '+info.name;
   const actions=[];
@@ -111,7 +115,7 @@
    plan.hits<plan.total?S.strategyTip(next)+' 편성':next?.rec>S.power()?'전투력 +'+S.formatPower(next.rec-S.power()):S.unlocked('hero')&&!combo.secret?combo.hint:'별 3개 도전';
   const goal=won&&next?'<p class="sysHint">다음 목표 · '+next.name+' · '+hint+'</p>':'';
   dialog(won?'냠냠 방어 완료!':'다시 도전해요',
-   '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+goal+(won?'':'<p class="sysHint">'+(out.stuck?'추천 편성으로 다시 준비해요':info.gimmicks[0]+' · '+S.strategyTip(info)+' 추천')+'</p>')+'</div>',actions);
+   '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+grew+goal+(won?'':'<p class="sysHint">'+(out.stuck?'추천 편성으로 다시 준비해요':info.gimmicks[0]+' · '+S.strategyTip(info)+' 추천')+'</p>')+'</div>',actions);
   try{if(typeof resultReaction==='function')resultReaction()}catch{}
   window.nyamSysTut?.onResult?.(out,info);
   window.nyamSysUI?.paintTile?.();

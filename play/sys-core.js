@@ -28,7 +28,7 @@
    camp:{prog:[0,0,0],stars:{},sel:null,lose:{},chest:{},first:{}},
    mis:{day:'',week:0,d:{},w:{},cd:[],cw:[]},
    pass:{season:1,xp:0,premium:false,free:[],paid:[]},
-   ev:{week:0,got:{}},offer:{first:0,sub:0,got:0,day:'',seen:{}},invite:{me:'',by:'',friends:[],bonus:[]},abyss:{best:0,runs:[]},
+   ev:{week:0,got:{}},offer:{first:0,sub:0,got:0,day:'',seen:{}},invite:{me:'',by:'',friends:[],bonus:[]},grow:{m:{},r:{},k:{oven:0,knife:0,pantry:0},seed:-1},abyss:{best:0,runs:[]},
    mail:[],noticeRead:[],metrics:{},pending:null};
  }
  let S,baseline=null,invalid=false,issue='',stable;
@@ -61,7 +61,11 @@
   if(!s||s.v!==1){s=f;seedStart(s);}
   // 예전에는 모험 뽑기권이 따로 있었다. 가진 만큼을 그대로 합친다.
   if(s.tkTotal===undefined)s.tkTotal=Number.isSafeInteger(s.tickets)&&s.tickets>=0?s.tickets:0;
+  const fill=s.grow===undefined;
   for(const k of Object.keys(f))if(s[k]===undefined)s[k]=f[k];
+  if(fill)growSeed(s);
+  for(const k of ['oven','knife','pantry'])if(!Number.isInteger(s.grow.k?.[k])||s.grow.k[k]<0){s.grow.k={oven:0,knife:0,pantry:0,...s.grow.k};s.grow.k[k]=0}
+  if(!s.grow.m||typeof s.grow.m!=='object')s.grow.m={};if(!s.grow.r||typeof s.grow.r!=='object')s.grow.r={};
   movePass(s);wallet(s);stable=JSON.stringify(s);return s;
  }
  // ── 뽑기권 지갑 ─────────────────────────────────────────
@@ -126,7 +130,8 @@
   let passive=0;for(const r of R)if(o[r])passive+=D.passive[r];
   const full=R.every(r=>o[r]);
   const dupe=D.dupeMax*(1-Math.pow(D.dupeBase,Math.max(0,copies(o)-1)));
-  return {passive,dupe,full,total:passive+dupe+(full?D.setUnit:0)};
+  const mastery=masteryLv(id)*GROW.masteryPer;
+  return {passive,dupe,full,mastery,total:passive+dupe+(full?D.setUnit:0)+mastery};
  }
  function codex(){
   let distinct=0,fulls=0;
@@ -140,6 +145,56 @@
   const was=o[rar]||0;
   if(copies(o)>=DUPE_CAP&&was){S.shards+=rar==='UR'?25:rar==='SSR'?10:rar==='SR'?5:rar==='R'?2:1;if(out)out.shard=true;return}
   o[rar]=was+1;if(out){out.fresh=!was;}
+ }
+
+ // ── 성장: 손맛 · 족보 숙련 · 주방 (2026-12-26) ─────────────────
+ // 숫자는 nyam-ops/tools/nyam-balance/growth_fit.py 의 GROW 와 같아야 한다. 적 체력 곡선(data/sys-balance.js)은 그 도구가
+ // "보통으로 키운 사람의 성장"만큼 올려 둔 것이다. 여기 숫자를 바꾸면 그 도구를 다시 돌린다.
+ const GROW={mastery:[3,8,15,25,40,60,85,115,150,200],masteryPer:.01,
+  rank:{2:[30,100,250,500,1000],3:[5,15,35,70,120],4:[1,3,6,10,15],5:[1,2,3,5,8],6:[1,2,3,5,8]},rankPer:.002,
+  rankGrade:{'1,1,1,1,1':2,'2,1,1,1':2,fourStep:2,'2,2,1':3,'3,1,1':3,straight:3,pairStraight:3,flush:3,pairFlush:3,'3,2':4,fullFlush:4,'4,1':5,straightFlush:5,royal:5,'5':6},
+  rankFreq:{'1,1,1,1,1':.418,'2,1,1,1':.339,fourStep:.102,'2,2,1':.037,'3,1,1':.029,straight:.028,pairStraight:.036,flush:.002,pairFlush:.005,'3,2':.0014,fullFlush:.0004,'4,1':.0011,straightFlush:.0002,royal:0,'5':0},
+  kitchen:{oven:{name:'화덕',text:'모든 요리몬 공격',max:20,f:1,per:1,unit:'%'},knife:{name:'칼',text:'보스에게 주는 피해',max:20,f:.8,per:1.5,unit:'%'},pantry:{name:'바구니',text:'전투 시작 골드',max:10,f:.5,per:10,unit:''}},
+  seedKitchen:[[[2,3,3],[3,3,5],[4,4,5],[4,5,6],[5,5,7],[5,6,8],[6,7,8],[6,7,9]],[[7,7,9],[7,7,10],[7,8,10],[8,8,10],[8,10,10],[9,10,10],[9,11,10],[10,11,10]],[[10,11,10],[10,12,10],[11,12,10],[11,13,10],[12,13,10],[12,13,10],[12,14,10],[13,14,10]]]};
+ const growCost=(kind,n)=>Math.round((200+150*n*n)*GROW.kitchen[kind].f/10)*10;
+ const lvOf=(v,need)=>{let n=0;for(const t of need)if(v>=t)n++;return n};
+ const masteryLv=id=>lvOf(S?.grow.m[id]||0,GROW.mastery);
+ const rankNeed=key=>GROW.rank[GROW.rankGrade[key]]||GROW.rank[2];
+ const rankLv=key=>lvOf(S.grow.r[key]||0,rankNeed(key));
+ function rankTotal(){let n=0;for(const k in GROW.rankGrade)n+=rankLv(k);return n}
+ const growMul=()=>(1+S.grow.k.oven*GROW.kitchen.oven.per/100)*(1+rankTotal()*GROW.rankPer);
+ // 예전부터 하던 사람: 지금까지 깬 단계만큼, 보통으로 키웠을 때의 성장을 채워 준다(난이도가 함께 올랐기 때문).
+ function growSeed(s){
+  const p=s.camp.prog,n=p[0]+p[1]+p[2];s.grow.seed=n;if(!n)return;
+  for(const id of s.form.slots)if(id)s.grow.m[id]=Math.min(200,n);
+  for(const k in GROW.rankFreq)if(GROW.rankFreq[k])s.grow.r[k]=Math.round(n*11*GROW.rankFreq[k]);
+  const d=p[2]?2:p[1]?1:0,i=Math.floor(p[d]/50)-1,row=i>=0?GROW.seedKitchen[d][Math.min(7,i)]:d?GROW.seedKitchen[d-1][7]:p[0]>=20?[1,1,1]:[0,0,0];
+  s.grow.k={oven:row[0],knife:row[1],pantry:row[2]};
+  if(n>=10)s.mail.push({id:'growOpen',t:'성장이 열렸어요 · 지금까지 한 만큼 채웠어요',reward:{gold:500},at:now()});
+ }
+ let cooked={};
+ function growCook(key){if(GROW.rankGrade[key])cooked[key]=(cooked[key]||0)+1}
+ // 전투가 끝날 때 한 번에 적는다. 오른 것들을 돌려준다(결과 창에서 알림).
+ function growSettle(won){
+  const ups=[];
+  for(const k in cooked){const was=rankLv(k);S.grow.r[k]=(S.grow.r[k]||0)+cooked[k];if(rankLv(k)>was)ups.push({kind:'rank',key:k,lv:rankLv(k)})}
+  cooked={};
+  if(won)for(const id of new Set(S.form.slots)){if(!id||!owned(id))continue;const was=masteryLv(id);S.grow.m[id]=Math.min(200,(S.grow.m[id]||0)+1);if(masteryLv(id)>was)ups.push({kind:'mastery',id,lv:masteryLv(id)})}
+  return ups;
+ }
+ function kitchenUp(kind){
+  const k=GROW.kitchen[kind];if(!k)return {why:'없는 도구예요'};
+  const lv=S.grow.k[kind];if(lv>=k.max)return {why:'끝까지 올렸어요'};
+  const c=growCost(kind,lv+1),w=root.stdWallet;if(!w||w.gold<c)return {why:'골드가 모자라요'};
+  S.grow.k[kind]=lv+1;if(!save()){S.grow.k[kind]=lv;return {why:issue||'저장하지 못했어요'}}
+  w.gold-=c;return {ok:true,lv:lv+1};
+ }
+ function growInfo(){
+  const names=typeof RANK!=='undefined'?RANK:{};
+  const kitchen=Object.entries(GROW.kitchen).map(([id,k])=>{const lv=S.grow.k[id];return {id,name:k.name,text:k.text,lv,max:k.max,now:lv*k.per,next:lv<k.max?(lv+1)*k.per:null,unit:k.unit,cost:lv<k.max?growCost(id,lv+1):0}});
+  const ranks=Object.keys(GROW.rankGrade).map(key=>{const need=rankNeed(key),lv=rankLv(key),n=S.grow.r[key]||0;return {key,name:(names[key]?.[0]||key).split(' · ')[0],grade:GROW.rankGrade[key],lv,max:need.length,n,next:need[lv]??null,prev:lv?need[lv-1]:0}});
+  const units=[...new Set(S.form.slots.filter(Boolean))].map(id=>{const lv=masteryLv(id),n=S.grow.m[id]||0;return {id,name:byId[id]?.name||id,lv,max:GROW.mastery.length,n,next:GROW.mastery[lv]??null,prev:lv?GROW.mastery[lv-1]:0}});
+  return {kitchen,ranks,units,rankTotal:rankTotal(),rankBonus:rankTotal()*GROW.rankPer*100,masteryPer:GROW.masteryPer*100,gold:root.stdWallet?.gold||0,canBuy:kitchen.some(k=>k.cost&&k.cost<=(root.stdWallet?.gold||0))};
  }
 
  // ── 영웅 ───────────────────────────────────────────────
@@ -179,7 +234,7 @@
  }
  function power(slots=S.form.slots,hero=S.form.hero){
   let sum=0;for(const id of slots)if(id&&owned(id))sum+=unitPower(id);
-  return Math.round(sum*(1+codex().total)*heroFactor(slots,hero)*(1+synergy(slots,hero).bonus/100));
+  return Math.round(sum*(1+codex().total)*heroFactor(slots,hero)*(1+synergy(slots,hero).bonus/100)*growMul());
  }
  function setSlot(i,id){
   if(!Number.isInteger(i)||i<0||i>=10||id&&!byId[id])return {ok:false,why:'자리 안 맞음'};
@@ -417,13 +472,13 @@
   // opening floor through world one if the free pack is still unequipped.
   const base=!entry ? .35 : info.l===4 ? .84 : .88;
   const ratio=Math.max(base,p/D.pRef);
-  return {hp:info.hp,speed:info.speed,dmg:Math.min(4000,Math.pow(ratio,D.k))};
+  return {hp:info.hp,speed:info.speed,dmg:Math.min(4000,Math.pow(ratio,D.k)),knife:S.grow.k.knife*GROW.kitchen.knife.per,coins:S.grow.k.pantry*GROW.kitchen.pantry.per};
  }
  function result(info,won,stat={}){
   if(!info||!canPlay(info.w,info.l,info.d))return null;
   const out={won,first:false,reward:null,stars:0,newStars:0,unlocked:[]};
   const key=info.key;
-  track('battle',1);
+  track('battle',1);out.grow=growSettle(won);
   if(!won){S.camp.lose[key]=(S.camp.lose[key]||0)+1;out.stuck=S.camp.lose[key]>=2&&!S.tut.stuckShown[key];return save()?out:null}
   S.camp.lose[key]=0;track('win',1);if(info.l%5===0)track('boss',1);
   const n=idx(info.w,info.l);
@@ -622,6 +677,7 @@
   track,fakeBuy,subInfo,subClaim,addSummon(n){S.eventTickets+=n;return save()},settleTickets,
   eventInfo,eventPull,eventClaim,eventPacks,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
   inviteInfo,inviteAccept,inviteRedeem,
+  growInfo,growCook,kitchenUp,masteryLv,GROW,
   mailClaim,mailPush,notices,readNotice,badges,metric,markHint,
   tutStep:()=>S.tut.step};
  if(root.setInterval&&root.document)root.setInterval(settleTickets,1000);
