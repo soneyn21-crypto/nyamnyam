@@ -4023,7 +4023,9 @@ function previewRecipe(s,a,b){if(s.status!=='live'||a===b||!s.board[a]||!s.board
  // In real-time play the 1.72 grade multiplier alone makes even identical guardians
  // lose damage. Preserve their combined basic DPS on summoning and upgrading.
  if(!tutorialActive&&globalThis.stdTurn&&(r.sources&&!turnBattle(s)||
-   s===player&&turnBattle(s)&&!s.merges&&x.grade<9&&x.id===y.id)){
+   // 같은 요리몬 둘, 또는 두 요리몬의 재료가 맞아 새 요리몬이 나오는 조합은 손해 없이 합쳐진다(2026-12-26).
+   // 예전에는 한 판의 첫 합성만 지켜 줘서, 그 뒤로는 같은 요리몬끼리도 14% 손해로 계산돼 판에 쌓였다.
+   s===player&&turnBattle(s)&&x.grade<9&&(x.id===y.id||r.id!==x.id&&r.id!==y.id))){
   const dps=u=>attackPower(u)/unitInterval(dish(u.id),s,u);
   const ratio=(dps(x)+dps(y))/dps(result);
   if(ratio>1)result.cheer=(result.cheer||1)*ratio;
@@ -7037,6 +7039,14 @@ function bestAutoPair(s){
   if(!safeFusion(s,q.a,q.b,q.p))continue;
   const gain=dps(q.p)-dps(s.board[q.a])-dps(s.board[q.b]);
   if(gain>score){score=gain;best=q}
+ }
+ // 판이 꽉 차면 다음 소환이 막힌다. 손해가 가장 적은 같은 별 한 쌍을 합쳐 한 칸을 낸다.
+ if(!best&&s.board.length===N&&free(s)<0){
+  for(const q of pairOptions(s)){
+   if(q.p.hidden||s.board[q.a].grade!==s.board[q.b].grade)continue;
+   const gain=dps(q.p)-dps(s.board[q.a])-dps(s.board[q.b]);
+   if(gain>score){score=gain;best=q}
+  }
  }
  return best;
 }
