@@ -21,7 +21,7 @@ globalThis.puppet=(()=>{
   120:{tempo:1.9,breath:6,lunge:34,step:40,head:8,tilt:3},121:{tempo:2.4,breath:8,lunge:26,step:20,head:10,tilt:4,tail:.3}
  }
  // 공격 그림이 따로 그려져 있는 종은 공격할 때 그 그림을 쓴다. 숫자는 쉬는 자세와 크기를 맞추는 값.
- const strip={57: [1.3, -150.0, -265.0], 58: [1.099, -51.9, -40.5], 59: [1.149, -75.0, -292.0], 60: [0.989, 6.0, -149.0]}
+ const strip={57: [1.3, -150.0, -265.0], 58: [1.134, -68.0, -108.0], 59: [1.149, -75.0, -292.0], 60: [0.989, 6.0, -149.0]}
  const has=n=>!!data[n],full=n=>has(n)&&(n>=93||n<=60)
  // 스킨: 같은 부위와 축에 그림만 갈아 끼운다
  const own={}
@@ -30,7 +30,7 @@ globalThis.puppet=(()=>{
   delete bank[n];delete frames[n];small.delete(n)
   if(on){const im=new Image();im.decoding='async';im.src='art/v53/rig'+n+'s.webp?v=1';bank[n]=im}
  }
- function tex(n){if(!bank[n]){const im=new Image();im.decoding='async';im.src='art/v53/rig'+n+'.webp?v=2';bank[n]=im}return bank[n]}
+ function tex(n){if(!bank[n]){const im=new Image();im.decoding='async';im.src='art/v53/rig'+n+'.webp?v=3';bank[n]=im}return bank[n]}
  // 전투 중에는 새 메모리를 잡지 않는다. 종마다 관절 행렬을 한 번 만들어 두고 계속 고쳐 쓴다.
  const frames={},R=[0,0,0,1,1]
  // (x,y)를 축으로 돌리고 늘린 뒤 옮긴다. 부모 P가 있으면 그 자세를 물려받는다.
