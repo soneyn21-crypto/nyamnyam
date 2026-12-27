@@ -861,7 +861,7 @@
    }
    if(!rank){
     const snap=impactPrefs.hold&&direct?Math.round(22/Math.sqrt(sp())):0;
-    const f=q.feel={x,y,start:now,until:now+snap,hold:snap,heavy:false,kick:direct?4:2,
+    const f=q.feel={x,y,start:now,until:now+snap,hold:snap,heavy:false,kick:direct?6:3,
      group:hits.length>1,r:Math.max(16,h),count:0,color:'#ffdb93'};
     const prev=reactions.get(e);
     if(!prev?.slam||now>=prev.until+44)reactions.set(e,f);

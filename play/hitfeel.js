@@ -105,7 +105,7 @@
  let bodyCursor=0,pieceCursor=0;
  // Unit paths preserve smooth scaled edges without rebuilding geometry
  // for each flying fragment on every frame.
- const shard=new Path2D(),crumb=new Path2D();
+ const shard=new Path2D(),crumb=new Path2D(),coinArt=new Image();coinArt.src='art/ui/icon-coin.webp';
  shard.moveTo(-1,-1);shard.lineTo(1.6,0);shard.lineTo(-.6,1);shard.closePath();
  crumb.moveTo(-1.5,0);crumb.lineTo(.3,-.28);crumb.lineTo(1,.07);crumb.lineTo(.25,.28);crumb.closePath();
  function scatter(b,dense){
@@ -120,6 +120,17 @@
    p.x=b.x;p.y=b.y;p.dx=Math.cos(angle)*distance;p.dy=Math.sin(angle)*distance;
    p.spin=random(-9,9);p.size=random(.075,.17)*b.size;p.shield=shield;
    p.color=(shield?['#ddefff','#6798c7','#ffc147']:slide?['#ffebbc','#f9c77c']:['#ffd378','#fff2cf','#ffbc52','#704334'])[i%(shield?3:slide?2:4)];
+   p.coin=false;p.g=12*p.size;
+  }
+  // 코인이 통통 튀어 오른다(보상 계산과는 무관한 그림). 물량이 몰리면 한 닢만.
+  const coins=boss?8:dense?(b.accent?1:0):2;
+  for(let i=0;i<coins;i++){
+   while(pieceCursor<pieces.length&&pieces[pieceCursor].end>b.start)pieceCursor++;
+   if(pieceCursor===pieces.length)break;
+   const p=pieces[pieceCursor++];
+   p.start=b.start+40+i*26;p.ms=boss?random(520,700):random(400,520);p.end=p.start+p.ms;
+   p.x=b.x;p.y=b.y;p.dx=random(-.75,.75)*b.size*(boss?1.5:1);p.dy=-random(1.5,2.3)*b.size*(boss?.9:1);
+   p.g=b.size*(boss?2.6:3);p.size=b.size*(boss?.2:.34);p.spin=random(-5,5);p.coin=true;
   }
  }
  // One anchored rupture per accented impact. Draw under the victim in the lane plane.
@@ -140,7 +151,7 @@
   // Keep the exact facing and walk frame that was on screen at impact.
   b.type=e.type;b.tile=!boss&&p?.surface;b.img=b.tile||image(src(e.type,s));
   b.accent=accent&&impactPrefs.sprites!==false;
-  b.start=now+hold;b.ms=boss?620:320;b.end=b.start+b.ms;b.flash=impactPrefs.flash;
+  b.start=now+hold;b.ms=boss?620:400;b.end=b.start+b.ms;b.flash=impactPrefs.flash;b.white=impactPrefs.flash!==false;b.turn=random(1.9,3.1);b.far=random(.45,.75);
   const dir=Math.floor(e.d%1*4);
   b.flip=mobNodes.get(e)?.facing??((dir<2)===(slide||boss));
   if(b.accent||!globalThis.stdCombatPerf?.low||s.enemies.length<80)scatter(b,dense);
@@ -218,7 +229,26 @@
     const kick=Math.sin(Math.min(1,t*1.85)*Math.PI);
     ctx.translate((b.flip?1:-1)*size*kick*.24,-size*kick*.22);
    }
-   if(b.tile){
+   if(!boss){
+    // 맛있게 맞고 간다: 눌렸다가(0~16%) 하얗게 번쩍, 맞은 반대쪽으로 빙글 돌며 튀어 올라 작아지고, 제자리엔 펑 하는 빛.
+    const side=b.flip?1:-1,hit=Math.min(1,t/.16),fly=Math.max(0,(t-.16)/.84),punch=Math.sin(hit*Math.PI);
+    const shrink=1-.6*fly*fly,sx=(1+.3*punch)*shrink,sy=(1-.32*punch)*shrink;
+    const ox=side*size*b.far*fly,oy=-size*(1.5*fly-1.25*fly*fly)+size*.16*punch;
+    if(t<.45){
+     const u=t/.45,r=size*(.2+.62*Math.sqrt(u));
+     ctx.globalAlpha=.7*(1-u);ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(b.x,b.y,r*.8,0,Math.PI*2);ctx.fill();
+     ctx.globalAlpha=1-u;ctx.strokeStyle='#ffe9a0';ctx.lineWidth=Math.max(1.5,size*.17*(1-u));ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.stroke();
+     ctx.globalAlpha=1;
+    }
+    const src=b.tile||(b.img.naturalWidth?b.img:null);
+    if(src){
+     const lit=b.white&&t<.14,img=lit?(b.tile?(b.tile.flash||silhouette(b.tile)):silhouette(b.img)):src;
+     const ratio=b.tile?1:(b.img.naturalWidth/b.img.naturalHeight||1),width=size*Math.min(1,ratio),height=size*Math.min(1,1/ratio);
+     ctx.save();ctx.translate(b.x+ox,b.y+oy);ctx.rotate(side*b.turn*fly);ctx.scale((!b.tile&&b.flip?-1:1)*sx,sy);
+     ctx.globalAlpha=fly<.72?1:Math.max(0,1-(fly-.72)/.28);
+     ctx.drawImage(img,-width/2,-height/2,width,height);ctx.restore();ctx.globalAlpha=1;
+    }
+   }else if(b.tile){
     const img=b.flash?(b.tile.flash||silhouette(b.tile)):b.tile;
     if(!b.flash)ctx.globalAlpha=(1-fade)*(Math.floor(fade*5)%2?.48:1);
     ctx.drawImage(img,b.x-(size>>1),b.y-(size>>1),size,size);
@@ -236,9 +266,16 @@
   for(const p of pieces){
    if(p.end<=now)continue;
    live=true;if(now<p.start)continue;
-   const t=(now-p.start)/p.ms,r=p.size*(1-t);
+   const t=(now-p.start)/p.ms;
+   if(p.coin){
+    const im=coinArt,k=p.size*(t<.8?1:1-(t-.8)/.2);
+    if(!im.naturalWidth)continue;
+    ctx.setTransform(Math.cos(t*p.spin*.5)*1,0,0,1,p.x+p.dx*t,p.y+p.dy*t+p.g*t*t);
+    ctx.drawImage(im,-k/2,-k/2,k,k);continue;
+   }
+   const r=p.size*(1-t);
    const cos=r*Math.cos(t*p.spin),sin=r*Math.sin(t*p.spin);
-   ctx.setTransform(cos,sin,-sin,cos,p.x+p.dx*t,p.y+p.dy*t+12*p.size*t*t);
+   ctx.setTransform(cos,sin,-sin,cos,p.x+p.dx*t,p.y+p.dy*t+(p.g??12*p.size)*t*t);
    ctx.fillStyle=p.color;ctx.fill(p.shield?shard:crumb);
   }
   ctx.resetTransform();
