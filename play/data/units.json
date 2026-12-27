@@ -11963,6 +11963,288 @@
    "art": {
     "foodEvolutionHQ07": "art/v53/112-1-160.webp"
    }
+  },
+  {
+   "id": "r115",
+   "name": "커스터드 푸딩",
+   "names": [
+    "캐러멜 물범",
+    "캐러멜 물범",
+    "캐러멜 물범"
+   ],
+   "grade": 2,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    7,
+    1,
+    63
+   ],
+   "role": "속사",
+   "skill": "pierce",
+   "motion": "food W",
+   "casts": [
+    {
+     "kind": "blast",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "blast",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "하급",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/115-1-160.webp"
+   }
+  },
+  {
+   "id": "r116",
+   "name": "인삼 꿀절임",
+   "names": [
+    "천년삼 도사",
+    "천년삼 도사",
+    "천년삼 도사"
+   ],
+   "grade": 3,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    14,
+    63
+   ],
+   "role": "화력",
+   "skill": "burn",
+   "motion": "spirit S",
+   "casts": [
+    {
+     "kind": "line",
+     "element": "nature",
+     "effect": "nature"
+    },
+    {
+     "kind": "line",
+     "element": "nature",
+     "effect": "nature"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/116-1-160.webp"
+   }
+  },
+  {
+   "id": "r117",
+   "name": "캐비아 카나페",
+   "names": [
+    "캐비아 창기사",
+    "캐비아 창기사",
+    "캐비아 창기사"
+   ],
+   "grade": 5,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    16,
+    6,
+    31
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "spear G",
+   "casts": [
+    {
+     "kind": "strike",
+     "element": "water",
+     "effect": "water"
+    },
+    {
+     "kind": "strike",
+     "element": "water",
+     "effect": "water"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/117-1-160.webp"
+   }
+  },
+  {
+   "id": "r118",
+   "name": "과일 화채",
+   "names": [
+    "화채 해파리",
+    "화채 해파리",
+    "화채 해파리"
+   ],
+   "grade": 3,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    30,
+    23,
+    72
+   ],
+   "role": "화력",
+   "skill": "burn",
+   "motion": "spirit S",
+   "casts": [
+    {
+     "kind": "zone",
+     "element": "ice",
+     "effect": "ice"
+    },
+    {
+     "kind": "zone",
+     "element": "ice",
+     "effect": "ice"
+    }
+   ],
+   "power": 27,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/118-1-160.webp"
+   }
+  },
+  {
+   "id": "r119",
+   "name": "대파 오리구이",
+   "names": [
+    "대파검 오리 무사",
+    "대파검 오리 무사",
+    "대파검 오리 무사"
+   ],
+   "grade": 4,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    47,
+    28,
+    63,
+    29
+   ],
+   "role": "화력",
+   "skill": "burst",
+   "motion": "sword Y",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "fire",
+     "effect": "fire"
+    },
+    {
+     "kind": "fan",
+     "element": "fire",
+     "effect": "fire"
+    }
+   ],
+   "power": 30,
+   "icon": "🍽️",
+   "artTier": "희귀",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/119-1-160.webp"
+   }
+  },
+  {
+   "id": "r120",
+   "name": "약선 버섯탕",
+   "names": [
+    "약탕 거북 승려",
+    "약탕 거북 승려",
+    "약탕 거북 승려"
+   ],
+   "grade": 6,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    27,
+    14,
+    73,
+    63
+   ],
+   "role": "광역",
+   "skill": "area",
+   "motion": "magic S",
+   "casts": [
+    {
+     "kind": "ring",
+     "element": "holy",
+     "effect": "holy"
+    },
+    {
+     "kind": "ring",
+     "element": "holy",
+     "effect": "holy"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/120-1-160.webp"
+   }
+  },
+  {
+   "id": "r121",
+   "name": "초코 생크림 케이크",
+   "names": [
+    "가면의 디바",
+    "가면의 디바",
+    "가면의 디바"
+   ],
+   "grade": 6,
+   "packId": "base",
+   "source": "yorimon-1226",
+   "active": true,
+   "need": [
+    64,
+    68,
+    1,
+    6
+   ],
+   "role": "속사",
+   "skill": "chain",
+   "motion": "spirit S",
+   "casts": [
+    {
+     "kind": "fan",
+     "element": "magic",
+     "effect": "magic"
+    },
+    {
+     "kind": "fan",
+     "element": "magic",
+     "effect": "magic"
+    }
+   ],
+   "power": 34,
+   "icon": "🍽️",
+   "artTier": "영웅",
+   "pool": "me",
+   "art": {
+    "foodEvolutionHQ07": "art/v53/121-1-160.webp"
+   }
   }
  ]
 }

@@ -17,7 +17,8 @@ globalThis.puppet=(()=>{
   93:{tempo:2.2,breath:7,lunge:40,arm:24,step:40,head:9},94:{tempo:2.1,breath:8,lunge:40,step:84,head:11,wing:19},95:{tempo:2.9,breath:9,lunge:54,step:60,arm:22,wing:20,hop:18},
   96:{tempo:2.1,breath:7,lunge:30,step:56,head:9,nod:4},97:{tempo:2.7,breath:4,back:40,lunge:78,arm:11,head:9,tilt:3},98:{tempo:2,breath:8,lunge:44,step:80,head:12},
   99:{tempo:2.9,breath:8,back:34,lunge:64,step:52,arm:38,head:12,tilt:6},
-  113:{tempo:2.2,breath:7,back:36,lunge:60,step:64,head:15,tilt:5},114:{tempo:2.7,breath:9,lunge:50,step:60,wing:15,head:11,tilt:5,tail:.38}
+  113:{tempo:2.2,breath:7,back:36,lunge:60,step:64,head:15,tilt:5},114:{tempo:2.7,breath:9,lunge:50,step:60,wing:15,head:11,tilt:5,tail:.38},
+  120:{tempo:1.9,breath:6,lunge:34,step:40,head:8,tilt:3},121:{tempo:2.4,breath:8,lunge:26,step:20,head:10,tilt:4,tail:.3}
  }
  // 공격 그림이 따로 그려져 있는 종은 공격할 때 그 그림을 쓴다. 숫자는 쉬는 자세와 크기를 맞추는 값.
  const strip={57: [1.126, -62.1, -47.4], 58: [1.099, -51.9, -40.5], 59: [1.119, -58.2, -70.9], 60: [0.941, 28.7, 5.2]}
