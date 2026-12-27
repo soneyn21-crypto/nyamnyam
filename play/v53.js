@@ -5,7 +5,9 @@
  const tag=id=>sys.artOk(id)?id.slice(1):''
  const turned=new Set(['0503','0571','0582','0913','0923','1003','0491','0492','0493','0302','0442'])
  const cut66=new Set(['0912','0922','0972','0992','0413']),cutM66=new Set(['0912','0922','0972','0992','0882','0883','0612','0613','0672','0573','0663','0683'])
- const sv53=(k,s)=>cut66.has(String(k)+s)?'?v=cut66':(String(k)+s==='0573'||String(k)+s==='0583')?'?v=rig1':String(k)+s==='0382'?'?v=62':+k>100?'?v=codex1':turned.has(String(k)+s)?'?v=face60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
+ // 2026-12-28 새로 그리거나 다시 딴 그림
+ const cooked=new Set(["0131", "0132", "0133", "0141", "0142", "0143", "0151", "0152", "0153", "0571", "0572", "0573", "0591", "0592", "0593", "0601", "0602", "0603", "0791", "0792", "0793", "0831", "0832", "0833", "0911", "0912", "0913", "0921", "0922", "0923", "0931", "0932", "0933", "0941", "0942", "0943", "0951", "0952", "0953", "0961", "0962", "0963", "0971", "0972", "0973", "0981", "0982", "0983", "0991", "0992", "0993", "1001", "1002", "1003", "1021", "1022", "1023", "1031", "1032", "1033", "1041", "1042", "1043", "1061", "1062", "1063", "1071", "1072", "1073", "1081", "1082", "1083", "1091", "1092", "1093", "1101", "1102", "1103", "1111", "1112", "1113", "1121", "1122", "1123", "1131", "1132", "1133", "1141", "1142", "1143", "1171", "1172", "1173", "1191", "1192", "1193", "1211", "1212", "1213"])
+ const sv53=(k,s)=>cooked.has(String(k)+s)?'?v=cook1':cut66.has(String(k)+s)?'?v=cut66':(String(k)+s==='0573'||String(k)+s==='0583')?'?v=rig1':String(k)+s==='0382'?'?v=62':+k>100?'?v=codex1':turned.has(String(k)+s)?'?v=face60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
  // 장착한 스킨이 있으면 그 그림 이름을 쓴다
  const look=k=>window.yoriSkin?yoriSkin.key(k):k
  const available=id=>!!(catalog[tag(id)]?.static||window.YORIMON_ART?.[tag(id)])
@@ -27,7 +29,7 @@
  const cache=new Map()
  const clean=new Set(['0502','0503','0323','0492','0433','0392'])
  const drawn62=new Set(['0292','0302','0333','0381','0382','0383','0442','0491','0492','0493','0532','0533'])
- const mv53=(k,s)=>cutM66.has(String(k)+s)?'?v=cut66':drawn62.has(String(k)+s)?'?v=62':+k>100?'?v=codex1':clean.has(String(k)+s)?'?v=clean60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
+ const mv53=(k,s)=>cooked.has(String(k)+s)?'?v=cook1':cutM66.has(String(k)+s)?'?v=cut66':drawn62.has(String(k)+s)?'?v=62':+k>100?'?v=codex1':clean.has(String(k)+s)?'?v=clean60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
  function warm(sprite){
   const k=sprite.dataset.y53,s=sprite.dataset.stage,info=catalog[k]?.motion[s]
   if(!info)return

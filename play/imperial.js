@@ -37,7 +37,7 @@ globalThis.imperial=(()=>{
   if(n===98||n===87)warmFire()
   let im=loops.get(n)
   if(!im){
-   im=new Image();im.decoding='async';im.src='art/imperial/'+n+'.webp?v=21'
+   im=new Image();im.decoding='async';im.src='art/imperial/'+n+'.webp?v=22'
    im.decode().catch(()=>{})
   }
   loops.delete(n);loops.set(n,im)
