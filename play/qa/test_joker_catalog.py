@@ -59,12 +59,14 @@ with sync_playwright() as pw:
         print(w,h,issues,flush=True)
         if len(sys.argv)>2:p.screenshot(path=Path(sys.argv[2])/f'tarot-{w}.png')
         assert not issues
+    # 조커가 늘어도 마지막 묶음에 기대지 않게, 왕의 만찬이 든 묶음을 직접 띄운다.
+    run("if(modal)close();player.chef=makeChef('loki');nextOffer=s=>s.offer;player.offer={event:{id:'wave4',label:'4웨이브 도달'},choices:['deepFrost','forgeOverture','royalFeast','goldenTable'].map(i=>JOKERS.find(j=>j.id===i))};maybeJoker()")
     assert '+200G' in p.inner_text('[data-joker-id=royalFeast] .jokerKeyword')
     p.tap('[data-joker-id=royalFeast]')
     assert run("!modal&&player.coins===999&&player.frostEnd===5&&player.powerEnd===5&&player.boostFactor===1.3&&!player.freeRoll&&!player.joker")
     assert not run("eligible(player).some(j=>j.id==='riskCoin')")
     assert not errors,errors
-    print('PASS 36 IDs x 3/4, skip stored, one selection, wallet and risk cap')
+    print('PASS all IDs x 3/4, skip stored, one selection, wallet and risk cap')
     run("""()=>{
       const check=(ok,label)=>{if(!ok)throw Error(label)};
       function pick(id,time=108,kind='kill'){
@@ -107,7 +109,7 @@ with sync_playwright() as pw:
         const tmp=document.createElement('div');tmp.innerHTML=jokerChoiceArt(j.id);
         return tmp.querySelector('.actionArt').style.cssText;
       }));
-      check(icons.size===36,'distinct illustrations');
+      check(icons.size===JOKERS.length,'distinct illustrations');
     }""")
     assert not errors,errors
     print('PASS late pick, damage, expiry, economy, rewind, icons')

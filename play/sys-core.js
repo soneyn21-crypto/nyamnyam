@@ -168,7 +168,11 @@
  const rankLv=key=>lvOf(S.grow.r[key]||0,rankNeed(key));
  function rankTotal(){let n=0;for(const k in GROW.rankGrade)n+=rankLv(k);return n}
  const growMul=()=>(1+S.grow.k.oven*GROW.kitchen.oven.per/100)*(1+rankTotal()*GROW.rankPer);
- const clearedAll=(s=S)=>s.camp.prog[0]+s.camp.prog[1]+s.camp.prog[2];
+ // 예전부터 하던 계정은 로비의 큰 전투 단추가 옛 여정을 연다. 그 여정에서 깬 단계도 성장에 쳐 준다(여정 3단계 = 모험 1단계).
+ const journeyN=()=>{try{return typeof worldJourney==='undefined'?0:worldJourney.clearedCount()|0}catch{return 0}};
+ const clearedAll=(s=S)=>{const n=s.camp.prog[0]+s.camp.prog[1]+s.camp.prog[2];return s===S&&s.legacy?Math.max(n,Math.floor(journeyN()/3)):n};
+ // 옛 여정 한 판이 끝났을 때: 그 판에서 만든 족보와 이긴 출전 요리몬의 손맛을 적는다.
+ function growJourney(won){if(!S.legacy)return [];const ups=growSettle(won);save();return ups}
  // 지금 열려 있는 칸 수
  const growCap=(kind,s=S)=>Math.min(GROW.kitchen[kind].max,Math.ceil(clearedAll(s)/GROW.kitchen[kind].step));
  const seedRow=(table,n)=>{if(n<=0)return [0,0,0];const d=Math.min(2,Math.floor((n-1)/400)),p=n-400*d,i=Math.floor(p/50)-1;return i>=0?table[d][Math.min(7,i)]:d?table[d-1][7]:p>=20?table[0][0].map(v=>Math.floor(v/2)):[0,0,0]};
@@ -696,7 +700,7 @@
   track,fakeBuy,subInfo,subClaim,addSummon(n){S.eventTickets+=n;return save()},settleTickets,
   eventInfo,eventPull,eventClaim,eventPacks,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
   inviteInfo,inviteAccept,inviteRedeem,
-  growInfo,growCook,kitchenUp,masteryLv,GROW,
+  growInfo,growCook,growJourney,growMul:()=>growMul(),growKnife:()=>S.grow.k.knife*GROW.kitchen.knife.per,kitchenUp,masteryLv,GROW,
   mailClaim,mailPush,notices,readNotice,badges,metric,markHint,
   tutStep:()=>S.tut.step};
  if(root.setInterval&&root.document)root.setInterval(settleTickets,1000);

@@ -75,7 +75,61 @@
  const toast=(t,cls='')=>{const d=document.createElement('div');d.className='stdToast '+cls;d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)};
  const solo=()=>{try{return mode==='solo'&&!tutorialActive&&!!player}catch{return false}};
 
- // 전투 시작: 자동 사용 소모품
+ // 뽑기권이 모자랄 때: 모자란 만큼만 다이아로 바로 사서 이어서 뽑는다(1장 = 다이아 50, 상점 10장 값과 같다).
+ const TICKET_DIA=50;
+ window.ticketTopUp=(need,go)=>{
+  let c;try{c=collectionLab}catch{return false}
+  const have=Math.max(0,window.nyamSys?.state?.tickets??c.state.tokens),short=need-have;
+  if(short<=0){go();return true}
+  const cost=short*TICKET_DIA,w=window.stdWallet,n=v=>v.toLocaleString('ko-KR');
+  if(!w||!window.nyamConfirm){toast('뽑기권이 부족해요');return false}
+  if(w.cash<cost){window.nyamAlert('뽑기권이 '+n(short)+'장 모자라요. 바로 사려면 다이아 '+n(cost)+'개가 필요해요 · 지금 '+n(w.cash)+'개',{title:'뽑기권 부족'});return false}
+  window.nyamConfirm('뽑기권이 '+n(short)+'장 모자라요. 다이아 '+n(cost)+'개로 바로 사서 뽑을까요? · 남는 다이아 '+n(w.cash-cost)+'개',{title:'뽑기권 즉시 구매',ok:'사서 뽑기',cancel:'취소'}).then(yes=>{
+   if(!yes||w.cash<cost)return;
+   try{w.cash-=cost;c.state.tokens+=short;c.state.rev++;c.setTrialGrowth(c.state.trialGrowth)}catch{return}
+   go();
+  });
+  return true;
+ };
+ // 전투 시작: 가진 소모품을 보여 주고 이번 판에 쓸 것을 고르게 한다. 고른 것은 다음 판의 기본값이 된다.
+ const ITEM={startcoin:['든든한 장바구니','시작 골드 +1,000','art/kitchen/basket.webp'],revive:['비상 냄비','지기 직전 한 번 더','pot.webp'],
+  charm:['행운 부적','끝나면 뽑기권 +1장','art/kitchen/pendant.webp'],goldx2:['골드 2배권','받는 골드 2배','art/ui/icon-coin.webp']};
+ function useBanner(list){
+  if(!list.length)return;
+  const el=document.createElement('div');el.className='stdUse';el.setAttribute('role','status');
+  el.innerHTML='<small>이번 판 아이템</small>'+list.map(k=>'<span><img alt="" src="'+ITEM[k][2]+'"><b>'+ITEM[k][0]+'</b><em>'+ITEM[k][1]+'</em></span>').join('');
+  document.body.append(el);setTimeout(()=>el.remove(),3200);
+ }
+ function applyItems(on){
+  const used=[];if(!player.stdEco)player.stdEco={goldx2:false,charm:false};
+  for(const k of Object.keys(ITEM))window.stdInv.setAuto(k,!!on[k]);
+  if(on.startcoin&&window.stdInv.use('startcoin')){player.coins+=10;used.push('startcoin')}
+  if(on.revive&&window.stdInv.get('revive')>0)used.push('revive');
+  if(on.charm&&window.stdInv.use('charm')){player.stdEco.charm=true;used.push('charm')}
+  if(on.goldx2&&window.stdInv.use('goldx2')){player.stdEco.goldx2=true;used.push('goldx2')}
+  useBanner(used);
+ }
+ function askItems(){
+  const have=Object.keys(ITEM).filter(k=>window.stdInv.get(k)>0);
+  if(!have.length)return;
+  const on={};for(const k of have)on[k]=window.stdInv.auto(k);
+  const d=document.createElement('dialog');d.className='stdItemAsk';d.setAttribute('aria-label','이번 판에 쓸 아이템');
+  const head=document.createElement('h2');head.textContent='이번 판에 쓸 아이템';
+  const row=document.createElement('div');row.className='stdItemRow';
+  for(const k of have){
+   const b=document.createElement('button');b.type='button';b.className='stdItemPick';
+   const paint=()=>{b.setAttribute('aria-pressed',String(!!on[k]));b.innerHTML='<img alt="" src="'+ITEM[k][2]+'"><b>'+ITEM[k][0]+'</b><em>'+ITEM[k][1]+'</em><small>'+(on[k]?'사용':'아껴 두기')+' · 보유 '+window.stdInv.get(k)+'</small>'};
+   b.onclick=()=>{on[k]=!on[k];paint()};paint();row.append(b);
+  }
+  const go=document.createElement('button');go.type='button';go.className='stdItemGo';go.textContent='전투 시작';
+  const who=player;let held=true;
+  const hold=setInterval(()=>{try{if(held&&player===who)paused=true}catch{}},120);
+  const finish=()=>{if(!held)return;held=false;clearInterval(hold);try{paused=false}catch{}if(d.open)d.close();d.remove();try{if(player===who){applyItems(on);if(typeof render==="function")render()}}catch{}};
+  go.onclick=finish;d.addEventListener('cancel',e=>{e.preventDefault();finish()});
+  d.append(head,row,go);document.body.append(d);
+  try{paused=true;d.showModal();go.focus()}catch{finish()}
+ }
+ // 전투 시작: 소모품
  const wrapBegin=()=>{
   if(typeof window.beginGame!=='function'||window.beginGame.stdEco)return;
   const base=window.beginGame;
@@ -83,12 +137,8 @@
    const out=base.apply(this,a);
    try{
     if(solo()){
-     const used=[];
      player.stdEco={goldx2:false,charm:false};
-     if(window.stdInv.auto('startcoin')&&window.stdInv.use('startcoin')){player.coins+=10;used.push('든든한 장바구니 · 시작 코인 +10')}
-     if(window.stdInv.auto('charm')&&window.stdInv.use('charm')){player.stdEco.charm=true;used.push('행운 부적 · 끝나면 뽑기권 +1장')}
-     if(window.stdInv.auto('goldx2')&&window.stdInv.use('goldx2')){player.stdEco.goldx2=true;used.push('골드 2배')}
-     if(used.length)setTimeout(()=>toast('아이템 사용: '+used.join(' / ')),700);
+     setTimeout(()=>{try{if(solo()&&player.status==='live'&&!player.stdAsked){player.stdAsked=1;askItems()}}catch{}},900);
     }
    }catch{}
    return out;

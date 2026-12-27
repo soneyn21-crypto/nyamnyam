@@ -25,11 +25,11 @@
   // 5) 상한 재료: 고정한 채 rolls번 넘게 돌리면 상함 → 요리몬 피해 -per(최대 max). on:false로 끔
   spoil:{on:true,rolls:3,per:.04,max:.12},
   // 6) 조커 순서 연계(앞 조커 계열 → 다음 조커 계열)
-  jokerKind:{coins:'coin',riskCoin:'coin',bounty:'coin',prepKit:'coin',marketNote:'coin',basketAid:'coin',quickOrder:'coin',hunterNote:'coin',coldMarket:'coin',
-   freeze:'frost',coldMist:'frost',slowFront:'frost',deepFrost:'frost',panic:'frost',
-   double:'power',cheer:'power',burst:'power',steadyFire:'power',forgeOverture:'power',royalFeast:'power',goldenTable:'power',knifeReady:'power',
+  jokerKind:{coins:'coin',riskCoin:'coin',bounty:'coin',prepKit:'coin',marketNote:'coin',basketAid:'coin',quickOrder:'coin',hunterNote:'coin',coldMarket:'coin',spiceRack:'coin',
+   freeze:'frost',coldMist:'frost',slowFront:'frost',deepFrost:'frost',panic:'frost',ambush:'frost',coldSnap:'frost',iceSpice:'frost',
+   double:'power',cheer:'power',burst:'power',steadyFire:'power',forgeOverture:'power',royalFeast:'power',goldenTable:'power',knifeReady:'power',warmUp:'power',emberFan:'power',chorus:'power',whetstone:'power',feastBell:'power',chefsTable:'power',
    reroll:'trade',exchange:'trade',exchangeHigh:'trade',exchangePremium:'trade',roll:'trade',extraDraw:'trade',extraReroll:'trade',doublePermit:'trade',reserve:'trade',
-   wild:'wild',gold:'wild',merge:'wild',cookingRelay:'wild',send:'wild'},
+   wild:'wild',gold:'wild',merge:'wild',cookingRelay:'wild',luckyLadle:'wild',pantryKey:'trade',send:'wild'},
   chains:[['frost','power','얼리고 굽기',{dmg:.08}],['coin','trade','장보고 손질',{coins:6}],['trade','wild','손질 후 비법',{freeRoll:true}],['power','power','연속 불맛',{dmg:.05}]],
   // 7) 인접 맛 시너지: 상하좌우 이웃 중 같은 맛 계열(문양) 하나당 +per, 최대 max
   synergy:{per:.03,max:.06,cols:7},

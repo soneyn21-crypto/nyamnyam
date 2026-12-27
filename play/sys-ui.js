@@ -399,7 +399,7 @@
   const row=h('div','sysPullRow');
   for(const n of Object.keys(S.bundles).map(Number)){
    const b=h('button','sysBtn'+(n===100?' primary':''),n+'장'+(S.bundles[n]?' +'+S.bundles[n]+'장':'')+'<small>뽑기권 '+n+'장</small>');b.type='button';b.dataset.pull=n;
-   b.disabled=!S.canPull(n);b.onclick=()=>{const res=S.pull(n);if(!res){if(!S.issue)toast('뽑기권이 부족해요');return}reveal(res,()=>open('gacha'))};guard(b);row.append(b);
+   b.classList.toggle('short',!S.canPull(n));b.onclick=()=>{const go=()=>{const res=S.pull(n);if(!res){if(!S.issue)toast('뽑기권이 부족해요');return}reveal(res,()=>open('gacha'))};if(!S.canPull(n)&&window.ticketTopUp){window.ticketTopUp(n,go);return}go()};guard(b);row.append(b);
   }
   body.append(row);
   const log=S.state.gacha.log.slice(-8).reverse();
@@ -427,8 +427,8 @@
   const tk=h('small','sysAgainTk','');again.append(tk);
   const same=n=>n+S.bundles[n]===res.length;
   for(const n of Object.keys(S.bundles).map(Number)){const b=h('button','sysBtn'+(same(n)?' again62':''),same(n)?'한 번 더 뽑기 · '+n+'장':n+'장'+(S.bundles[n]?' +'+S.bundles[n]:''));b.type='button';b.dataset.again=n;
-   b.onclick=()=>{const r2=S.pull(n);if(!r2){if(!S.issue)toast('뽑기권이 부족해요');return}ov.close();ov.remove();reveal(r2,done)};guard(b);again.append(b)}
-  const paintAgain=()=>{tk.textContent='남은 뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.disabled=!S.canPull(+b.dataset.again))};
+   b.onclick=()=>{const go=()=>{const r2=S.pull(n);if(!r2){if(!S.issue)toast('뽑기권이 부족해요');return}ov.close();ov.remove();reveal(r2,done)};if(!S.canPull(n)&&window.ticketTopUp){window.ticketTopUp(n,go);return}go()};guard(b);again.append(b)}
+  const paintAgain=()=>{tk.textContent='남은 뽑기권 '+(S.state.tickets??0).toLocaleString('ko-KR')+'장';again.querySelectorAll('button').forEach(b=>b.classList.toggle('short',!S.canPull(+b.dataset.again)))};
   pager.hidden=true;bar.append(skip,ok);ov.append(grid,pager,again,bar);document.body.append(ov);ov.showModal();
   sfx('card-flip');
   let timer;

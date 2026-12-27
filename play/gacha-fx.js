@@ -271,9 +271,9 @@
   // 한 번 더 뽑기: 방금 산 팩을 같은 장수로
   const paid=receipts.filter(x=>x.cost).length,more=paid&&!receipts[0].attendance?window.packRepeat?.(receipts[0].key,paid):null;
   if(more){
-   const again=document.createElement('button');again.className='sysBtn again62';again.type='button';again.disabled=!more.can;
-   again.innerHTML='<span class="two62"><b>한 번 더 뽑기</b><small>'+(more.can?'뽑기권 '+more.cost+'장':'뽑기권 부족')+'</small></span>';
-   again.onclick=()=>{if(again.disabled)return;again.disabled=true;host.close();more.draw()};
+   const again=document.createElement('button');again.className='sysBtn again62'+(more.can?'':' short');again.type='button';
+   again.innerHTML='<span class="two62"><b>한 번 더 뽑기</b><small>'+(more.can?'뽑기권 '+more.cost+'장':'다이아로 바로 사기')+'</small></span>';
+   again.onclick=()=>{if(again.disabled)return;const go=()=>{again.disabled=true;host.close();more.draw()};if(!more.can&&window.ticketTopUp){window.ticketTopUp(more.cost,go);return}go()};
    bar.classList.add('pair62');bar.prepend(again);
    const set=(e,css)=>{for(const [k,v] of Object.entries(css))e.style.setProperty(k,v,'important')};
    set(bar,{'grid-column':'1/-1','justify-self':'center',display:'flex',width:'auto','justify-content':'center',gap:'14px'});

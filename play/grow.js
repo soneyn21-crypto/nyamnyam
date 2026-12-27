@@ -77,7 +77,7 @@
     pane.append(g);
    },
    rank(v){
-    const note=make('p','note');note.append('모험에서 족보를 만들면 올라요 · 지금 모든 공격 ',make('b','','+'+pct(v.rankBonus)+'%'));pane.append(note);
+    const note=make('p','note');note.append('전투에서 족보를 만들면 올라요 · 지금 모든 공격 ',make('b','','+'+pct(v.rankBonus)+'%'));pane.append(note);
     const g=make('div','ranks');
     for(const k of [...v.ranks].sort((a,b)=>a.grade-b.grade)){const c=make('div','rank'+(k.lv>=k.max?' full':''));c.append(make('b','',k.name),make('i','','숙련 '+k.lv+(k.next!=null?' · '+k.n+'/'+k.next:' · 최대')),bar(k.n,k.prev,k.next));g.append(c)}
     pane.append(g);

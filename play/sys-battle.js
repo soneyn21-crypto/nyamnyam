@@ -15,11 +15,13 @@
   wrap('chosenLevel',base=>function(){return active?active.map.level:base.apply(this,arguments)});
   if(typeof worldJourney!=='undefined'&&!worldJourney.run.sys){
    const run=worldJourney.run;worldJourney.run=function(){return active?{difficulty:0,floor:0}:run.apply(this,arguments)};worldJourney.run.sys=true;
-   const res=worldJourney.result;worldJourney.result=function(s,body,lead){if(active&&s===player)return sysResult(s);return res.apply(this,arguments)};worldJourney.result.sys=true;
+   const res=worldJourney.result;worldJourney.result=function(s,body,lead){if(active&&s===player)return sysResult(s);if(s===player&&S.state.legacy&&typeof mode!=='undefined'&&mode==='solo'&&!s.growDone&&(s.status==='won'||s.status==='lost')){s.growDone=1;try{S.growJourney(s.status==='won')}catch{}}return res.apply(this,arguments)};worldJourney.result.sys=true;
    const replay=worldJourney.replay;worldJourney.replay=function(s){if(active)return start(active,true);return replay.apply(this,arguments)};worldJourney.replay.sys=true;
   }
   // 족보 숙련: 모험 전투에서 만든 족보를 센다
-  wrap('cook',base=>function(s){const r=base.apply(this,arguments);try{if(r&&live()&&s===player)S.growCook(r.cookedKey)}catch{}return r});
+  // 예전 계정의 옛 여정 판(모험이 아닌 혼자 하기)에서도 성장이 쌓이고 먹히게 한다.
+  const old=()=>!active&&typeof mode!=='undefined'&&mode==='solo'&&!(typeof tutorialActive!=='undefined'&&tutorialActive)&&!!S.state.legacy;
+  wrap('cook',base=>function(s){const r=base.apply(this,arguments);try{if(r&&(live()||old())&&s===player)S.growCook(r.cookedKey)}catch{}return r});
   wrap('spawn',base=>function(s,type){
    const n=s?.enemies?.length||0;const out=base.apply(this,arguments);
    if(live()&&s===player&&(mods.hp!==1||mods.speed!==1))for(let i=n;i<s.enemies.length;i++){const e=s.enemies[i];if(e.sysScaled)continue;e.sysScaled=1;e.hp*=mods.hp;e.max*=mods.hp;e.pace=(e.pace||1)*mods.speed}
@@ -30,7 +32,7 @@
    const d=base.apply(this,arguments);
    if(s!==player||tutorialActive||typeof d!=='number')return d;
    const bonus=u&&s.boost60?(s.boost60[u.id]||1):u&&s.deckArt?.includes(u.id)?1.05:1;
-   if(!live())return d*bonus;
+   if(!live())return old()?d*bonus*S.growMul()*(target?.type==='boss'?1+S.growKnife()/100:1):d*bonus;
    const out=d*mods.dmg*(target?.type==='boss'?1+((mods.feast?8:0)+mods.counter+(mods.knife||0))/100:1)*bonus;
    if(target&&target.type==='boss'&&active.phases>1&&target.hp>0){
     const left=(target.hp-out)/target.max,step=1/active.phases,next=(target.sysPhase||1);
