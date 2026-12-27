@@ -105,7 +105,7 @@
  let bodyCursor=0,pieceCursor=0;
  // Unit paths preserve smooth scaled edges without rebuilding geometry
  // for each flying fragment on every frame.
- const shard=new Path2D(),crumb=new Path2D(),coinArt=new Image();coinArt.src='art/ui/icon-coin.webp';
+ const shard=new Path2D(),crumb=new Path2D(),coinArt=new Image();coinArt.src='art/ui/icon-coin.webp';const popArt=new Image();popArt.src='art/fx/pop.webp';
  shard.moveTo(-1,-1);shard.lineTo(1.6,0);shard.lineTo(-.6,1);shard.closePath();
  crumb.moveTo(-1.5,0);crumb.lineTo(.3,-.28);crumb.lineTo(1,.07);crumb.lineTo(.25,.28);crumb.closePath();
  function scatter(b,dense){
@@ -234,11 +234,10 @@
     const side=b.flip?1:-1,hit=Math.min(1,t/.16),fly=Math.max(0,(t-.16)/.84),punch=Math.sin(hit*Math.PI);
     const shrink=1-.6*fly*fly,sx=(1+.3*punch)*shrink,sy=(1-.32*punch)*shrink;
     const ox=side*size*b.far*fly,oy=-size*(1.5*fly-1.25*fly*fly)+size*.16*punch;
-    if(t<.45){
-     const u=t/.45,r=size*(.2+.62*Math.sqrt(u));
-     ctx.globalAlpha=.7*(1-u);ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(b.x,b.y,r*.8,0,Math.PI*2);ctx.fill();
-     ctx.globalAlpha=1-u;ctx.strokeStyle='#ffe9a0';ctx.lineWidth=Math.max(1.5,size*.17*(1-u));ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.stroke();
-     ctx.globalAlpha=1;
+    // 펑: 그린 연속 그림 6칸(별빛 → 폭발 → 부스러기 → 연기 → 옅어짐). 그림이 아직 안 왔으면 건너뛴다.
+    if(popArt.naturalWidth&&t<.96){
+     const f=Math.min(5,Math.floor(t/.96*6)),k=size*2.3;
+     ctx.drawImage(popArt,f*128,0,128,128,b.x-k/2,b.y-k/2,k,k);
     }
     const src=b.tile||(b.img.naturalWidth?b.img:null);
     if(src){
