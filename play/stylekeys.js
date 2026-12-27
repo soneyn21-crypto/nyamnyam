@@ -38,6 +38,10 @@
  const done=new WeakSet
  const run=()=>{for(const s of document.styleSheets){if(done.has(s))continue;let r;try{r=s.cssRules}catch{continue}done.add(s);walk(r,null)}return made}
  globalThis.styleKeys={run,count:()=>made}
- const later=()=>(globalThis.requestIdleCallback||setTimeout)(run,{timeout:1500})
+ // 한 번에 다 하면 로비가 뜬 직후 0.4초쯤 멈춘다. 한가할 때마다 조금씩(한 번에 0.05초쯤) 나눠 한다.
+ // 그 사이 전투가 시작돼 run()이 불리면 남은 시트를 그 자리에서 마저 한다.
+ const idle=f=>(globalThis.requestIdleCallback||setTimeout)(f,{timeout:1500})
+ const piece=()=>{const t=performance.now();for(const s of document.styleSheets){if(done.has(s))continue;let r;try{r=s.cssRules}catch{done.add(s);continue}done.add(s);walk(r,null);if(performance.now()-t>45){idle(piece);return}}}
+ const later=()=>idle(piece)
  if(document.readyState==='complete')later();else addEventListener('load',later,{once:true})
 })();
