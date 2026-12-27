@@ -102,15 +102,14 @@
  }
  function applyItems(on){
   const used=[];if(!player.stdEco)player.stdEco={goldx2:false,charm:false};
-  for(const k of Object.keys(ITEM))window.stdInv.setAuto(k,!!on[k]);
+  for(const k of Object.keys(on))window.stdInv.setAuto(k,!!on[k]);
   if(on.startcoin&&window.stdInv.use('startcoin')){player.coins+=10;used.push('startcoin')}
-  if(on.revive&&window.stdInv.get('revive')>0)used.push('revive');
   if(on.charm&&window.stdInv.use('charm')){player.stdEco.charm=true;used.push('charm')}
   if(on.goldx2&&window.stdInv.use('goldx2')){player.stdEco.goldx2=true;used.push('goldx2')}
   useBanner(used);
  }
  function askItems(){
-  const have=Object.keys(ITEM).filter(k=>window.stdInv.get(k)>0);
+  const have=Object.keys(ITEM).filter(k=>k!=='revive'&&window.stdInv.get(k)>0);   // 비상 냄비는 지기 직전에 묻는다
   if(!have.length)return;
   const on={};for(const k of have)on[k]=window.stdInv.auto(k);
   const d=document.createElement('dialog');d.className='stdItemAsk';d.setAttribute('aria-label','이번 판에 쓸 아이템');
@@ -153,15 +152,31 @@
    if(base(s))return true;
    try{
     if(!solo()||s!==player||!(typeof overflow==='function'&&overflow(s.enemies.length)))return false;
-    if((s.stdPotUsed|0)>=1||!window.stdInv.auto('revive')||!window.stdInv.use('revive'))return false;
+    if((s.stdPotUsed|0)>=1||window.stdInv.get('revive')<1)return false;
+    // 지기 직전에 멈추고 묻는다. 쓰면 살아나고, 아끼면 그대로 진다(광고 부활이 있으면 그쪽으로 넘어간다).
     s.stdPotUsed=1;s.status='live';
-    const live=s.enemies.filter(e=>e.hp>0&&e.type!=='boss').sort((a,b)=>(b.d||0)-(a.d||0));
-    const cut=Math.ceil(live.length*.5);for(const e of live.slice(0,cut))e.hp=0;
-    s.enemies=s.enemies.filter(e=>e.hp>0);s.freezeTime=Math.max(s.freezeTime||0,4);
-    const host=document.getElementById('field')?.parentElement||document.body;
-    const el=document.createElement('div');el.className='stdRevive';el.setAttribute('role','status');
-    el.innerHTML='<small>비상 냄비 사용</small><b>한 번 더!</b><em>앞선 적 '+cut+'마리를 치우고 4초 동안 얼렸어요</em>';
-    host.append(el);setTimeout(()=>el.remove(),2200);
+    const d=document.createElement('dialog');d.className='adRevive stdPotAsk';
+    d.innerHTML='<img alt="" src="pot.webp"><b>적이 넘쳤어요!</b><p>비상 냄비를 쓸까요? · 보유 '+window.stdInv.get('revive')+'개</p><div></div>';
+    const row=d.querySelector('div'),yes=document.createElement('button'),no=document.createElement('button');
+    yes.type=no.type='button';yes.className='stdItemGo';yes.textContent='비상 냄비 쓰기';no.className='adNo';no.textContent='아껴 두기';
+    let held=true;const hold=setInterval(()=>{try{if(held&&player===s)paused=true}catch{}},120);
+    const end=()=>{held=false;clearInterval(hold);try{paused=false}catch{}if(d.open)d.close();d.remove()};
+    yes.onclick=()=>{
+     if(!held)return;end();
+     if(player!==s||!window.stdInv.use('revive'))return;
+     const live=s.enemies.filter(e=>e.hp>0&&e.type!=='boss').sort((a,b)=>(b.d||0)-(a.d||0));
+     const cut=Math.ceil(live.length*.5);for(const e of live.slice(0,cut))e.hp=0;
+     s.enemies=s.enemies.filter(e=>e.hp>0);s.freezeTime=Math.max(s.freezeTime||0,4);
+     const host=document.getElementById('field')?.parentElement||document.body;
+     const el=document.createElement('div');el.className='stdRevive';el.setAttribute('role','status');
+     el.innerHTML='<small>비상 냄비 사용</small><b>한 번 더!</b><em>앞선 적 '+cut+'마리를 치우고 4초 동안 얼렸어요</em>';
+     host.append(el);setTimeout(()=>el.remove(),2200);
+     try{navigator.vibrate?.([40,40,80])}catch{}
+    };
+    no.onclick=()=>{if(held)end()};
+    d.addEventListener('cancel',e=>e.preventDefault());
+    row.append(yes,no);document.body.append(d);
+    try{paused=true;d.showModal()}catch{end()}
     return true;
    }catch{return false}
   };

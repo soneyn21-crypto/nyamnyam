@@ -63,7 +63,7 @@
      const p=make('p');p.append(k.text+' +'+pct(k.now)+k.unit);if(k.next!=null)p.append(' → ',make('b','','+'+pct(k.next)+k.unit));
      const b=make('button','buy');b.type='button';
      if(k.cost){const c2=make('span','cost'),g=new Image();g.alt='골드';g.src='art/ui/icon-coin.webp';c2.append(g,num(k.cost));b.append(c2);b.disabled=v.gold<k.cost;b.setAttribute('aria-label',k.name+' 강화, 골드 '+num(k.cost));
-      b.onclick=()=>{const out=S.kitchenUp(k.id);if(out.ok){window.combatAudio?.ui?.('../s/level_up.mp3',.6);paint();c.animate?.([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],420)}else{note.textContent=out.why}}}
+      b.onclick=()=>{const out=S.kitchenUp(k.id);if(out.ok){window.combatAudio?.ui?.('../s/level_up.mp3',.6);try{if(document.getElementById('arrivalHaptic')?.checked!==false)setTimeout(()=>navigator.vibrate?.([35,40,70]),0)}catch{}paint();c.animate?.([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],420)}else{note.textContent=out.why}}}
      else{b.textContent=k.wait?k.wait+'단계 더 깨면 열려요':'최대';b.disabled=true;if(k.wait)b.classList.add('wait')}
      c.append(pic,h,p,b);row.append(c)}
     pane.append(note,row);

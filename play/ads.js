@@ -105,7 +105,7 @@
    if(base(s))return true;
    try{
     if(!available()||!solo()||s!==player||s.adRevived||!(typeof overflow==='function'&&overflow(s.enemies.length)))return false;
-    if(window.stdInv?.get('revive')>0&&window.stdInv.auto('revive')&&!s.stdPotUsed)return false;
+    if(window.stdInv?.get('revive')>0&&!s.stdPotUsed)return false;
     s.adRevived=true;s.status='live';s.adHold=true;askRevive(s);return true;
    }catch{return false}
   };

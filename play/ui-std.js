@@ -480,19 +480,3 @@
   // ResizeObserver already tracks viewport changes between turns.
   document.addEventListener('visibilitychange', () => setTimeout(all, 200));
 })();
-
-// 2026-12-27 누르는 곳마다 짧은 진동: 단추·탭·카드처럼 눌리는 것은 모두 한 번 톡 울린다. 큰 연출의 진동은 뒤에 울려서 이것을 덮는다.
-(()=>{
-  const SEL='button,[role=button],[role=tab],[role=switch],[role=option],a[href],summary,select,label,input[type=checkbox],input[type=radio],input[type=range],[data-sys],[onclick]';
-  let last=0;
-  document.addEventListener('click',e=>{
-    try{
-      if(!e.isTrusted||!navigator.vibrate||document.getElementById('arrivalHaptic')?.checked===false)return;
-      const t=e.target instanceof Element?e.target:null;if(!t)return;
-      const hit=t.closest(SEL);
-      if(hit?hit.disabled||hit.getAttribute('aria-disabled')==='true':getComputedStyle(t).cursor!=='pointer')return;
-      const now=performance.now();if(now-last<40)return;last=now;
-      navigator.vibrate(12);
-    }catch{}
-  },true);
-})();
