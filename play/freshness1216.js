@@ -13,6 +13,8 @@
    }
   }catch{}finally{busy=false}
  }
- setTimeout(check,1500);
+ // 1.2MB짜리 첫 페이지를 다시 받는 일이라, 로비가 다 뜬 뒤에 한다(예전에는 켜고 1.5초 뒤라 로딩과 겹쳤다).
+ const soon=()=>setTimeout(check,2500);
+ if(document.readyState==='complete')soon();else addEventListener('load',soon,{once:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 })();

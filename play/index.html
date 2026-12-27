@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="clock.js?v=1"></script><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=of1"><style>@layer entry36 {
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="bootlane.js?v=1"></script><script src="clock.js?v=1"></script><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=of1"><style>@layer entry36 {
  #homeScreen #welcome #entryTools{
   position:fixed!important;inset:max(2.8dvh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) auto auto!important;
   display:flex!important;align-items:stretch!important;gap:1vw!important;padding:0!important;
@@ -7499,7 +7499,7 @@ const progress=by('loadProgress');progress.max=assets.length;progress.value=0;
 const atlasRetry={pieces:'pieceAtlas',dishes:'retryDishes','guardian-actions':'retryGuardian','evo-food-r02':'retryEvolution','enemy-sprites':'retryEnemy'};
 async function warmAsset(n){
  const image=new Image(),root=document.documentElement;
- image.src=n+'.webp'+(n==='pieces'?'?v=r6':'');
+ image.src=n+'.webp'+(n==='pieces'?'?v=r7':'');
  try{await image.decode();return}catch{}
  if(!atlasRetry[n]&&n!=='logo')return;
  image.src=n+'.webp?retry=1';
@@ -8258,7 +8258,7 @@ $('homePaid').onclick=()=>openCollectionFromLobby('paid');
 })();
 function resumeFirstCollection(){if(sessionStarted||document.getElementById('boot'))return false;if(firstGuideCollection){enterLobby();$('collectionOpen').click();return true}return true}
 if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection){const observer=new MutationObserver(()=>{if(!$('boot')){observer.disconnect();resumeFirstCollection()}});observer.observe(document.body,{childList:true});}}
-</script><script src="fun2.js?v=t65"></script><script src="ads.js?v=one1"></script><script src="sys-core.js?v=grow3"></script><script src="v53-motion.js?v=63"></script><script src="v53.js?v=home1"></script><script src="celestial45.js?v=skin2"></script><script src="divinity41.js?v=skin1"></script><script src="variety60.js?v=home3"></script><script src="sys-ui.js?v=legal1"></script><script src="offers.js?v=of1"></script><script src="invite.js?v=1"></script><script src="grow.js?v=1"></script><script src="sys-battle.js?v=grow1"></script><script src="sys-tutorial.js?v=stable48"></script><script src="horde1216.js?v=local100-release53"></script><script src="ui1216.js?v=hud98"></script><script src="portrait1216.js?v=pace56"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=entry36"></script><script src="freshness1216.js?v=f3"></script></template>
+</script><script src="fun2.js?v=t65"></script><script src="ads.js?v=one1"></script><script src="sys-core.js?v=grow3"></script><script src="v53-motion.js?v=63"></script><script src="v53.js?v=home1"></script><script src="celestial45.js?v=skin2"></script><script src="divinity41.js?v=skin1"></script><script src="variety60.js?v=home3"></script><script src="sys-ui.js?v=legal1"></script><script src="offers.js?v=of1"></script><script src="invite.js?v=1"></script><script src="grow.js?v=1"></script><script src="sys-battle.js?v=grow1"></script><script src="sys-tutorial.js?v=stable48"></script><script src="horde1216.js?v=local100-release53"></script><script src="ui1216.js?v=hud98"></script><script src="portrait1216.js?v=pace56"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=entry36"></script><script src="freshness1216.js?v=f4"></script></template>
 <script>
 (async function startKitchen(){
  const template=document.getElementById('gameScripts');
