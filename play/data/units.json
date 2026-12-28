@@ -2495,7 +2495,7 @@
    "role": "화력",
    "motion": "spear I",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/004_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/004_pt.webp?v=g1",
     "legacyHQ07": "evo-hq-r08-salmonSteak.webp",
     "yorimon": "004"
    },
@@ -2664,7 +2664,7 @@
    "role": "감속",
    "motion": "spear O",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/001_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/001_pt.webp?v=g1",
     "legacyHQ07": "evo-hq-r08-roastCarrot.webp",
     "yorimon": "001"
    },
@@ -2706,7 +2706,7 @@
    "role": "방깎",
    "motion": "twin/claw V",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/002_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/002_pt.webp?v=g1",
     "legacyHQ07": "evo-hq-r07-onionRoast.webp",
     "yorimon": "002"
    },
@@ -2953,7 +2953,7 @@
    "role": "지원",
    "motion": "sword G",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/003_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/003_pt.webp?v=g1",
     "legacyHQ07": "evo-hq-r08-seaweedRoll.webp",
     "yorimon": "003"
    },
@@ -9435,7 +9435,7 @@
    "skill": "area",
    "motion": "gust O",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/005_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/005_pt.webp?v=g1",
     "yorimon": "005"
    },
    "casts": [
@@ -9476,7 +9476,7 @@
    "skill": "pierce",
    "motion": "dart R",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/006_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/006_pt.webp?v=g1",
     "yorimon": "006"
    },
    "casts": [
@@ -9517,7 +9517,7 @@
    "skill": "support",
    "motion": "cannon Y",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/007_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/007_pt.webp?v=g1",
     "yorimon": "007"
    },
    "casts": [
@@ -9558,7 +9558,7 @@
    "skill": "burst",
    "motion": "cannon P",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/008_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/008_pt.webp?v=g1",
     "yorimon": "008"
    },
    "casts": [
@@ -9599,7 +9599,7 @@
    "skill": "burn",
    "motion": "fist R",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/009_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/009_pt.webp?v=g1",
     "yorimon": "009"
    },
    "casts": [
@@ -9640,7 +9640,7 @@
    "skill": "chain",
    "motion": "spear G",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/010_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/010_pt.webp?v=g1",
     "yorimon": "010"
    },
    "casts": [
@@ -9681,7 +9681,7 @@
    "skill": "slow",
    "motion": "spear W",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/011_pt.webp",
+    "foodEvolutionHQ07": "art/yorimon/px/011_pt.webp?v=g1",
     "yorimon": "011"
    },
    "casts": [
