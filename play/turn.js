@@ -286,7 +286,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   const now=performance.now();if(busy){if(!yieldSince)yieldSince=now;if(now-yieldSince>4000)busy=false;clearTimeout(yieldTimer);yieldTimer=setTimeout(yieldTo,4100)}else yieldSince=0;
   bar.classList.toggle('yield',busy)}
  {const watch=()=>{for(const id of ['rareArrival','battleMoment']){const e=document.getElementById(id);if(e&&!e.dataset.turnWatch){e.dataset.turnWatch='1';new MutationObserver(yieldTo).observe(e,{attributes:true,attributeFilter:['hidden']})}}};watch();setTimeout(watch,1500)}
- function start(){const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||(!s.cooks&&!s.guardian)||modal||paused||ended)return;
+ function start(){try{unstick()}catch{}const s=player;if(!on()||!s||s.status!=='live'||phase!=='prep'||(!s.cooks&&!s.guardian)||modal||paused||ended)return;
   // Disabling a focused button after switching panels forces synchronous
   // style and layout for the entire battlefield. Release focus first.
   if(document.activeElement?.id==='turnStart')document.activeElement.blur();
