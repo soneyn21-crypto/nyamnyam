@@ -450,7 +450,8 @@
  function selected(){const s=S.camp.sel;if(s&&canPlay(s.w,s.l,s.d))return s;const d=diffOpen(2)?2:diffOpen(1)?1:0;const f=frontier(d);return {w:f.w,l:f.l,d}}
  function select(w,l,d){if(!canPlay(w,l,d))return false;S.camp.sel={w,l,d};return save()}
  const cleared=(w,l,d=0)=>S.camp.prog[d]>=idx(w,l);
- const recPower=(w,l,d)=>D.recPower[d][w-1][l-1];
+ // 1-1~1-3 은 전투 배율이 없는 연습 판이라 처음 받은 편성으로 충분하다. 입문 팩을 받은 뒤인 1-4 부터 표의 값을 쓴다.
+ const recPower=(w,l,d)=>d===0&&w===1&&l<=3?300+l*20:D.recPower[d][w-1][l-1];
  const hpMult=(w,l,d)=>D.hpMult[d][w-1][l-1];
  // 기존 전투 단계로 연결: 월드 1~10 그림·적 구성 재사용(11~40 은 임시 순환), 단계 1~10 → 기존 1~30 중 같은 성격
  const LEVEL_MAP=[1,3,5,8,10,13,16,19,24,30];
@@ -555,7 +556,7 @@
  }
 
  // ── 기능 해금(기획안 "기능 해금 기준") ────────────────────
- const UNLOCK={shop:[1,3],form:[1,3],hero:[1,3],gacha:[1,10],codex:[1,10],missions:[1,10],pass:[1,10],attend:[1,10],event:[1,10],hardPreview:[2,1],rank:[2,1],abyss:[3,1],weeklyBoss:[10,10]};
+ const UNLOCK={shop:[1,3],form:[1,3],hero:[1,3],gacha:[1,10],codex:[1,3],missions:[1,3],pass:[1,10],attend:[1,1],event:[1,10],hardPreview:[2,1],rank:[2,1],abyss:[3,1],weeklyBoss:[10,10]};
  const FEAT_KO={shop:'상점',form:'출전 편성',hero:'영웅',gacha:'뽑기',codex:'도감',missions:'미션',pass:'시즌 패스',attend:'출석',event:'이벤트',hardPreview:'하드 예고',rank:'랭킹',abyss:'끝없는 심연',weeklyBoss:'주간 보스'};
  function unlocked(f){if(S.legacy&&f!=='weeklyBoss'&&f!=='abyss'&&f!=='rank'&&f!=='hardPreview')return true;const u=UNLOCK[f];return !u||cleared(u[0],u[1],0)}
  function lockText(f){const u=UNLOCK[f];return u?u[0]+'-'+u[1]+' 클리어 시 열림':''}

@@ -44,7 +44,8 @@ html body .page60 .cut60{position:absolute!important;inset:0!important;width:100
 .cut60[data-cut="0"]{clip-path:inset(0 66.9% 0 0);transform-origin:17% 50%}
 .cut60[data-cut="1"]{clip-path:inset(0 33.6% 0 33.1%)}
 .cut60[data-cut="2"]{clip-path:inset(0 0 0 66.4%);transform-origin:83% 50%}
-.wait60{position:absolute;top:3.2%;height:93.6%;width:31%;border:.35vmin dashed #c9ae7f;border-radius:4px;background:#f1e4c6 url(art/kitchen/hat.webp) center/34% auto no-repeat;background-blend-mode:luminosity;opacity:.55}
+.wait60{position:absolute;top:3.2%;height:93.6%;width:31%;border:.35vmin dashed #c9ae7f;border-radius:4px;background:#f1e4c6;opacity:.55}
+html body .page60 .next60{opacity:.26;filter:grayscale(1) sepia(.5) blur(3px)}
 .wait60:nth-child(1){left:1.9%}.wait60:nth-child(2){left:34.5%}.wait60:nth-child(3){left:67%}
 @media(orientation:portrait){.page60{width:100vw}}
 html body #cinemaTheater button.pageCard60:disabled{opacity:1!important;filter:none!important}

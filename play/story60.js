@@ -6,17 +6,21 @@ window.pageStory=(()=>{
  const seen=()=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch{return []}};
  const mark=k=>{try{const a=seen();if(!a.includes(k)){a.push(k);localStorage.setItem(key,JSON.stringify(a))}}catch{}};
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // 첫 이야기 그림은 로비에 머무는 동안 미리 받아 둔다
+ if(!seen().includes('s0'))setTimeout(()=>{const pic=new Image();pic.src=src(0);pic.decode?.().catch(()=>{})},2500);
  // 앞 칸들은 그대로 두고 새 칸만 튀어나오게 겹쳐 그린다
  function paint(root,w,upto){
   root.innerHTML='<div class="page60"><span class="wait60"></span><span class="wait60"></span><span class="wait60"></span></div>';
   const page=root.firstChild;
+  // 아직 안 나온 칸은 빈 칸이 아니라 흐릿한 다음 장면으로 보인다(빈 칸은 로딩이 덜 된 것처럼 보였다)
+  for(let i=upto+1;i<3;i++){const next=new Image();next.alt='';next.src=src(w);next.className='cut60 next60';next.dataset.cut=i;page.append(next)}
   for(let i=0;i<=upto;i++){
    const pic=new Image();pic.alt='';pic.src=src(w);pic.className='cut60';pic.dataset.cut=i;page.append(pic);
    if(i===upto&&!reduced())pic.animate([{opacity:0,transform:'scale(1.12)'},{opacity:1,transform:'scale(.985)',offset:.7},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
   }
  }
  function play(w,cuts,done,anchor){
-  showCinema({frames:cuts.map(()=>['이야기','']),anchor,done,delay:()=>w===0?2600:2300,draw(art,i){art.closest('dialog').classList.add('story60');paint(art,w,cuts[i])}});
+  showCinema({frames:cuts.map(()=>['이야기','']),anchor,done,delay:()=>w===0?2000:2100,draw(art,i){art.closest('dialog').classList.add('story60');paint(art,w,cuts[i])}});
  }
  // 전투 앞뒤: 게임 공통 창을 잡아 두어 그동안 전투가 멈춘다
  function battle(s,w,part,done){
