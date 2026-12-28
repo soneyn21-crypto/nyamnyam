@@ -28,9 +28,9 @@ globalThis.puppet=(()=>{
  function dress(n,on){
   own[n]=own[n]||data[n];data[n]=on&&data[n+'s']||own[n]
   delete bank[n];delete frames[n];small.delete(n)
-  if(on){const im=new Image();im.decoding='async';im.src='art/v53/rig'+n+'s.webp?v=1';bank[n]=im}
+  if(on){const im=new Image();im.decoding='async';im.src='art/v53/rig'+n+'s.webp?v=g1';bank[n]=im}
  }
- function tex(n){if(!bank[n]){const im=new Image();im.decoding='async';im.src='art/v53/rig'+n+'.webp?v=3';bank[n]=im}return bank[n]}
+ function tex(n){if(!bank[n]){const im=new Image();im.decoding='async';im.src='art/v53/rig'+n+'.webp?v=g1';bank[n]=im}return bank[n]}
  // 전투 중에는 새 메모리를 잡지 않는다. 종마다 관절 행렬을 한 번 만들어 두고 계속 고쳐 쓴다.
  const frames={},R=[0,0,0,1,1]
  // (x,y)를 축으로 돌리고 늘린 뒤 옮긴다. 부모 P가 있으면 그 자세를 물려받는다.
