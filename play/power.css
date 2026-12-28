@@ -11,3 +11,6 @@
  html.battleSleeping body :is(#field,#rivalField,#grid,#enemies,.kitchen) *{animation-play-state:paused!important}
  html body #settingsSheet #powerMode{grid-column:1/-1;min-height:42px;white-space:nowrap}
 }
+
+/* 로비가 덮고 있는 전장의 쉬는 동작은 보이지 않으므로 멈춘다 */
+html body:has(#homeScreen:not([hidden])) :is(#field,#rivalField,#grid,#enemies,.kitchen) *{animation-play-state:paused!important}

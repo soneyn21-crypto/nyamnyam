@@ -46,7 +46,7 @@
   canvas.setAttribute('aria-hidden','true');
   grid.before(canvas);
   const ctx = canvas.getContext('2d');
-  let units = [], visible = false, frame = 0, last = 0, lastPaint = 0, slow = 0, preview;
+  let units = [], visible = false, frame = 0, nap = 0, last = 0, lastPaint = 0, slow = 0, preview;
   // Low-end devices share a bounded set of precomposed frames by family and grade.
   // Bake only the frames actually used, once the source images have loaded.
   const frames = new Map();
@@ -90,7 +90,11 @@
     ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   function loop(now) {
-    frame = requestAnimationFrame(loop);
+    const home=document.getElementById('homeScreen');
+    // 80ms 마다 그리므로 그 사이에는 화면을 깨우지 않는다
+    if (preview) frame = requestAnimationFrame(loop);
+    else nap = setTimeout(()=>{frame=requestAnimationFrame(loop)}, home&&!home.hidden?300:now-lastPaint<80?0:64);
+    if (!preview&&home&&!home.hidden) return;
     if (!window.stdPower && !lite && !preview && last && player?.enemies.length<60) {
       slow = Math.max(0,slow+(now-last>23 ? 3 : -1));
       if (slow>24) { lite=true; sync(); return; }
@@ -109,7 +113,7 @@
     }
   }
   function sync() {
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(frame);clearTimeout(nap);
     last = 0;
     grid.classList.toggle('aura-paused',lite || document.hidden || !visible || !!preview);
     canvas.hidden = lite || document.hidden || !!preview || !visible || !units.length || !enabled;

@@ -105,9 +105,11 @@
   next.play().catch(()=>{});
  }
  let last=performance.now(),checkAt=0;
- let tickId=0;
+ let tickId=0,nap=0,moved=true;
+ // 음량이 바뀌는 동안만 매 프레임, 그대로일 때는 0.1초에 한 번만 살핀다
+ const wakeMusic=()=>{if(!nap)return;clearTimeout(nap);nap=0;const now=performance.now();last=now-16;tick(now)};
  function resumeMusic(){
-  stopFrame(tickId);
+  stopFrame(tickId);clearTimeout(nap);nap=0;
   if(document.hidden||document.documentElement.classList.contains('battleSleeping')){
    for(const deck of decks)deck.pause();
    return;
@@ -116,7 +118,7 @@
  }
  addEventListener('nyambattlesleep',resumeMusic);
  function tick(now){
-  const dt=Math.min(.1,(now-last)/1000);last=now;
+  const dt=Math.min(.1,(now-last)/1000);last=now;moved=false;
   if(unlocked){
    const on=allowed()&&musicWanted&&BASE>0;
    if(on&&now>=checkAt){play(want());checkAt=now+100}
@@ -130,12 +132,13 @@
     const step=dt*1000/FADE*Math.max(BASE*gain,.05);
     const goal=i===front?(ready?target*gain:0):(ready||decks[front].error?0:deck.volume);
     const v=!on?0:deck.volume+Math.max(-step,Math.min(step,goal-deck.volume));
-    if(deck.volume!==v)deck.volume=Math.max(0,Math.min(1,v));
+    if(Math.abs(deck.volume-v)>.0005){moved=true;deck.volume=Math.max(0,Math.min(1,v))}
     if(deck.volume===0&&!deck.paused&&(i!==front||!on))deck.pause();
     else if(deck.volume>0&&!deck.ended&&deck.paused&&!deck.error&&on&&i===front)deck.play().catch(()=>{});
    });
   }
-  tickId=nextFrame(tick);
+  if(moved)tickId=nextFrame(tick);
+  else nap=setTimeout(wakeMusic,100);
  }
  const silence=()=>{if(!allowed())for(const a of decks){a.pause();a.volume=0}};
  document.addEventListener('visibilitychange',silence);
@@ -146,9 +149,9 @@
  addEventListener('stdassets',()=>{if(!score[current]&&window.stdAssets?.music?.[current])current=''});
  resumeMusic();
  window.stdMusic={
-  duck(ms,level=.15){const now=performance.now();if(now<duckUntil&&duckLevel<level)return;duckUntil=now+ms;duckLevel=level},
+  duck(ms,level=.15){const now=performance.now();if(now<duckUntil&&duckLevel<level)return;duckUntil=now+ms;duckLevel=level;wakeMusic()},
   get volume(){return BASE/.5},
-  setVolume(v){BASE=Math.max(0,Math.min(1,v))*.5;try{localStorage.setItem(VOL,String(BASE/.5))}catch{}},
+  setVolume(v){BASE=Math.max(0,Math.min(1,v))*.5;wakeMusic();try{localStorage.setItem(VOL,String(BASE/.5))}catch{}},
   get state(){return current}
  };
 

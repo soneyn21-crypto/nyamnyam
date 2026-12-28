@@ -177,10 +177,11 @@
  const sceneClock=globalThis.battleScene;
  const nextFrame=sceneClock?sceneClock.request:fn=>requestAnimationFrame(fn);
  const stopFrame=sceneClock?sceneClock.cancel:id=>cancelAnimationFrame(id);
- let tracking=0;
+ let tracking=0,nap=0;
  function track(){
-  tracking=nextFrame(track);
-  if(typeof tutorialActive==='undefined')return;
+  // 안내할 것이 없으면 매 프레임 대신 가끔만 살핀다
+  if(typeof tutorialActive==='undefined'||!tutorialActive&&!prep){tracking=0;clearTimeout(nap);nap=setTimeout(()=>{if(!tracking)resumeCoach()},200);if(typeof tutorialActive==='undefined'||layer.hidden)return}
+  else tracking=nextFrame(track);
   tick();
   if(tutorialActive&&$('homeScreen').hidden&&practiceMoved&&!ended&&!modal&&observed!==player&&!busy()){
    observed=player;
@@ -188,7 +189,7 @@
   }
  }
  function resumeCoach(){
-  stopFrame(tracking);
+  stopFrame(tracking);clearTimeout(nap);tracking=0;
   if(!document.hidden&&!document.documentElement.classList.contains('battleSleeping'))tracking=nextFrame(track);
   else if(!touring)setVis(false);
  }
