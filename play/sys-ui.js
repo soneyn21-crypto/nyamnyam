@@ -42,7 +42,9 @@
   return art53.draw(id,u.star)||art53.pending(id);
 
  }
+ // rar 이 null 이면 아직 없는 카드: 등급은 뽑을 때 정해지므로 배지를 달지 않는다(미보유가 전부 N 으로 보이던 것)
  function card(id,rar='N',opt={}){
+  const unknown=rar===null;if(unknown)rar='N';
   const u=S.byId[id];const art=artHTML(id,rar);
   if(!u||!art)return null;                      // 그림 없으면 그리지 않음
   const c=h('div','sysCard');c.dataset.rar=rar;c.dataset.tier=STAR_TIER(u.star);c.dataset.id=id;
@@ -50,8 +52,8 @@
   const a=h('div','sysArt',art);
   const name=h('b','sysName');name.textContent=S.eventPortrait(id)?u.name.split(' ').pop():u.name;name.style.setProperty('--len',Math.max(4,[...name.textContent].length));
   const stars=h('i','sysStars');stars.textContent=S.eventPortrait(id)?'★8':'★'.repeat(u.star);stars.setAttribute('aria-label','별 '+u.star);
-  const tag=h('small','sysRar');tag.textContent=rar;
-  c.append(f,a,name,stars,tag);
+  const tag=h('small','sysRar');tag.textContent=rar;if(unknown)c.dataset.unknown='1';
+  c.append(f,a,name,stars);if(!unknown)c.append(tag);
   if(rar==='UR')c.append(h('span','sysHolo'));
   if(opt.fresh)c.append(h('u','sysNew','NEW'));
   if(opt.dim)c.classList.add('dim');
@@ -191,8 +193,10 @@
  let previousPower;
  function viewForm(){
   const st=S.state,sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d);
+  // 기존 계정의 큰 단추는 월드 맵 전투를 연다. 그때는 모험 수첩의 단계가 아니라 지금 고른 전투를 적는다.
+  const route=st.legacy?document.querySelector('#playMenu .lobStageNo')?.textContent.replace(/^.*›\s*/,'').trim():null;
   const top=h('div','sysFormTop');
-  top.innerHTML='<div class="sysBigPow">전투력 <b>'+S.formatPower(S.power())+'</b><small>모험 '+info.name+' · 권장 '+S.formatPower(info.rec)+'</small></div><div class="sysCost">코스트 <b>'+S.formCost()+'</b>/'+D.costCap+'</div>';
+  top.innerHTML='<div class="sysBigPow">전투력 <b>'+S.formatPower(S.power())+'</b><small>'+(route?'기본 전투 '+route:'모험 '+info.name+' · 권장 '+S.formatPower(info.rec))+'</small></div><div class="sysCost">코스트 <b>'+S.formCost()+'</b>/'+D.costCap+'</div>';
   const rec=h('button','sysBtn primary','덱 추천');rec.type='button';rec.dataset.sys='recommend';
   rec.onclick=()=>{
    const plans=S.deckPlans(sel.w,sel.d)
@@ -226,10 +230,9 @@
   };
   top.append(rec);body.append(top);
   // The main button on existing accounts launches a separate journey.
-  const route=st.legacy?document.querySelector('#playMenu .lobStageNo')?.textContent.match(/\d+-\d+/)?.[0]:null;
   const note=h('div','deckNote30');
-  note.append(h('img'),h('b','',route?'기본 전투 '+route:'소환 방법'),
-    h('span','',route?'· 모험 기준 추천':'· 주력 공격 +10% · 나머지는 손님으로 등장'));
+  note.append(h('img'),h('b','',route?'덱 추천':'소환 방법'),
+    h('span','',route?'· 모험 수첩 '+info.name+' 기준':'· 주력 공격 +10% · 나머지는 손님으로 등장'));
   note.firstChild.src='art/ui/icon-swords.webp';note.firstChild.alt='';
   body.append(note);
   // 판의 색깔 + 오늘의 요리몬
@@ -459,7 +462,7 @@
    button.type='button';
    const label=art53.tag(u.id)+' · '+(ready?(S.owned(u.id)?'보유':'미보유'):'준비 중')
    button.setAttribute('aria-label',u.name+' '+label)
-   button.append(card(u.id,bestRar(u.id)),h('b','bookName',esc(u.name)),h('small','',label));
+   button.append(card(u.id,S.owned(u.id)?bestRar(u.id):null),h('b','bookName',esc(u.name)),h('small','',label));
    button.onclick=()=>unitSheet(u.id);gallery.append(button);
   }
   const search=h('input','find30'),total=h('h4','sysStarHead','요리몬 · '+units.length+'종');
@@ -476,7 +479,7 @@
   for(const u of D.units.filter(x=>S.eventPortrait(x.id))){
    const cell=h('button','fourCell');cell.type='button';
    const have=S.owned(u.id);
-   cell.append(card(u.id,have?bestRar(u.id):'SR'),h('small','',have?'보유':u.hero+' · 미수집'));
+   cell.append(card(u.id,have?bestRar(u.id):null),h('small','',have?'보유':u.hero+' · 미수집'));
    cell.onclick=()=>unitSheet(u.id);
    four.append(cell);
   }

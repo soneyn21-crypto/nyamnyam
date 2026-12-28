@@ -237,6 +237,11 @@
   if(s)for(let n=1;n<=Math.min(30,s.xp/100);n++)if(!s.taken.includes(n)||s.premium&&!s.paid?.includes(n))return true;
   return false;
  };
+ window.passWaiting=monthly=>{
+  const s=collectionLab.state.passClaims[monthly?calendarKey():passKey()];let k=0;
+  if(s)for(let n=1;n<=Math.min(30,s.xp/100);n++){if(!s.taken.includes(n))k++;if(s.premium&&!s.paid?.includes(n))k++}
+  return k;
+ };
  window.openPass=(monthly=false)=>{
   const dlg=node('dialog','trail60'),key=passKey();
   dlg.setAttribute('aria-label','패스');let busy=false;

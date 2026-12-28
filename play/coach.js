@@ -301,17 +301,26 @@
    [q('#recipeRole'),'역할로 보기','공격 방식별로 요리를 살펴봐요.'],
    [q('#recipeResults button'),'목표 지정','목표 재료를 고정하고 다시 돌려요.']]]
  ];
+// 창을 열 때마다 안내가 앞을 막지 않는다(2026-12-28 실제로 해 본 사람 의견). 오른쪽 위 물음표를 누른 사람에게만 보여 준다.
 ;(globalThis.stdPower?.every||setInterval)(()=>{
   if(touring)return;
   try{if(typeof tutorialActive!=='undefined'&&(tutorialActive||prep))return}catch{}
-  if((navigator.webdriver&&!window.stdTourInTest)||document.querySelector('dialog.coachIntro[open]'))return;
   for(const [key,open,stops] of GUIDES){
-   let seen=false;try{seen=localStorage.getItem(FIRST+key)==='done'}catch{}
-   if(seen||!open())continue;
-   setTimeout(()=>{if(!touring&&!prep&&!tutorialActive&&open()&&!busy())tour(stops,'처음 오셨네요!',FIRST+key,false)},450);
-   break;
+   const at=open(),box=at?.closest?.('dialog,#dialog,#overlay')||at;
+   const old=box?.querySelector?.('.coachAsk');
+   if(!at||!box?.append){document.querySelectorAll('.coachAsk[data-key="'+key+'"]').forEach(n=>n.remove());continue}
+   if(old){if(old.dataset.key===key){placeAsk(box,old);return}old.remove()}
+   const b=document.createElement('button');b.type='button';b.className='coachAsk';b.dataset.key=key;b.textContent='?';b.setAttribute('aria-label','이 창 안내 보기');
+   b.onclick=e=>{e.stopPropagation();if(!touring&&open())tour(stops,'안내',FIRST+key,false)};
+   box.append(b);placeAsk(box,b);return;
   }
  },600);
+ function placeAsk(box,b){
+  const shut=[...box.querySelectorAll('button')].filter(x=>x!==b&&x.offsetParent&&(/^(×|✕|닫기)$/.test(x.textContent.trim())||/닫기/.test(x.getAttribute('aria-label')||'')||/close/i.test(x.className+x.id))).map(x=>x.getBoundingClientRect()).filter(r=>r.width<80).sort((p,q)=>p.top-q.top)[0];
+  const r=box.getBoundingClientRect(),size=30,left=shut&&shut.left-r.left<r.width/2;
+  b.hidden=!shut;if(!shut)return;
+  b.style.left=(left?shut.right-r.left+8:shut.left-r.left-size-8)+box.scrollLeft-box.clientLeft+'px';b.style.top=shut.top-r.top+box.scrollTop-box.clientTop+(shut.height-size)/2+'px';
+ }
  // 설정에 '게임 방법 다시 보기'
  const ts=document.getElementById('tutorialStart');
  if(ts&&!document.querySelector('#settingsSheet .coachAgain')){const b=document.createElement('button');b.type='button';b.className='coachAgain';b.textContent='게임 방법 다시 보기';b.onclick=()=>intro();ts.after(b)}

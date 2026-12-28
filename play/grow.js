@@ -59,7 +59,7 @@
     const row=make('div','tools');
     for(const k of v.kitchen){
      const c=make('div','tool'),pic=new Image();pic.alt='';pic.src=PIC[k.id];
-     const h=make('h3','',k.name);h.append(make('i','','Lv.'+k.lv+(k.lv>=k.max?' 최대':' / '+k.max)));
+     const h=make('h3','',k.name);h.append(' ',make('i','','Lv.'+k.lv+(k.lv>=k.max?' 최대':' / '+k.max)));
      const p=make('p');p.append(k.text+' +'+pct(k.now)+k.unit);if(k.next!=null)p.append(' → ',make('b','','+'+pct(k.next)+k.unit));
      const b=make('button','buy');b.type='button';
      if(k.cost){const c2=make('span','cost'),g=new Image();g.alt='골드';g.src='art/ui/icon-coin.webp';c2.append(g,num(k.cost));b.append(c2);b.disabled=v.gold<k.cost;b.setAttribute('aria-label',k.name+' 강화, 골드 '+num(k.cost));

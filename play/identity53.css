@@ -115,3 +115,30 @@ body[data-turn="fight"] #field #contextGuide:not(#_):not(#_a):not([data-lesson])
 body[data-turn="fight"] #turnStart:disabled:not(#_):not(#_a){filter:grayscale(.85) brightness(.72)!important}
 html body .coachLayer .coachBubble button.coachNext:not(#_):not(#_a):not(#_b){display:block!important;width:auto!important;margin:8px 0 0 auto!important;padding:0 18px!important;min-height:44px!important;background:var(--ui-face-gold)!important;color:var(--ui-walnut-deep)!important;border:2px solid var(--ui-walnut-deep)!important;border-radius:var(--ui-r-pill)!important;box-shadow:var(--ui-bevel),var(--ui-shadow-btn)!important;font:800 15px Kitchen,sans-serif!important}
 }
+
+/* 재료 카드: 숫자는 족보 숫자 하나만. 희귀도는 테두리 색으로, 효과는 한 단어로 적는다. */
+@layer identity53{
+ html body #slots .slot>.tagWord{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:3px!important;transform:none!important;width:max-content!important;height:16px!important;margin:0 auto!important;justify-self:center!important;padding:0 5px!important;border-radius:8px;border:1px solid #fffb;background:#5d6b74;display:flex!important;align-items:center;justify-content:center;z-index:3;pointer-events:none}
+ html body #slots .slot>.tagWord[data-v="2"]{background:#2f8f5b}html body #slots .slot>.tagWord[data-v="4"]{background:#2c78b8}html body #slots .slot>.tagWord[data-v="7"]{background:#8a45ad}
+ html body #slots .slot>.tagWord b{font:800 11px/1 Kitchen,sans-serif!important;color:#fff!important;letter-spacing:-.03em;white-space:nowrap;background:none!important;padding:0!important}
+ html body #slots .slot>.tagWord b[data-n]:before{content:attr(data-n);margin-right:2px;color:#ffe9a8}
+ html body #slots .slot:has(>.tagWord)>.matchcount{display:none!important}
+ html body #slots .slot:has(>.matchcount)>.tagWord{padding:0 3px!important}
+ html body #slots .slot[data-h-spin]>.tagWord{visibility:hidden}
+ @media(max-height:360px){html body #slots .slot>.tagWord{height:14px!important;bottom:2px!important;padding:0 3px!important}html body #slots .slot>.tagWord b{font-size:9.5px!important}html body #slots .slot>.tagWord b[data-n]:before{content:none!important}}
+ .coachAsk{position:absolute!important;z-index:9;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;border:2px solid #fff3d0!important;background:#2f7d6b!important;color:#fff!important;font:0/0 a!important;display:grid;place-items:center;box-shadow:0 2px 4px #0006!important}
+ .coachAsk[hidden]{display:none!important}
+ .sysCard[data-unknown]{filter:saturate(.72)}
+}
+@layer identity53{
+ html body #playMenu .passAward{position:relative}
+ html body #playMenu .passAward>.passWait[hidden]{display:none!important}
+ html body #playMenu .passAward>.passWait{display:block!important;position:absolute!important;z-index:4;inset:-2px 4px auto auto!important;font-style:normal!important;width:auto!important;min-width:17px!important;height:17px!important;padding:0 3px!important;box-sizing:border-box;border-radius:9px!important;background:#d8342b!important;border:1.5px solid #fff3d0!important;color:#fff!important;font:800 11px/14px Kitchen,sans-serif!important;text-align:center!important}
+}
+/* 레시피북 카드: 이름, 역할, 사거리 순으로 진하고 보조 수치는 한 단계 흐리게 */
+@layer identity53{
+ html body #dialog #recipeResults>div>b{font-size:16px!important;line-height:1.25!important}
+ html body #dialog #recipeResults>div>b small{font-size:12px!important;opacity:.72}
+ html body #dialog #recipeResults>div .identityMeters span{opacity:.72}
+ html body #dialog #recipeResults>div .identityMeters span:last-child{opacity:1;font-weight:800}
+}

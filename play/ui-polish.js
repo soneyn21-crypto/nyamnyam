@@ -55,7 +55,8 @@
   dot($('homePaid'),free);
   dot($('shopOpen'),free||extra);
   const mark=(b,on)=>b?.classList.toggle('claim41',!!on);
-  document.querySelectorAll('.passAward').forEach((b,i)=>mark(b,window.passReady41?.(!!i)));
+  // 자리 순서가 아니라 이름으로 찾는다(앞에 성장, 친구 초대가 끼면서 점이 엉뚱한 단추에 붙었다)
+  document.querySelectorAll('.passAward[data-pass]').forEach(b=>{const n=window.passWaiting?.(b.dataset.pass==='month')||0,on=n>0||!!window.passReady41?.(b.dataset.pass==='month');mark(b,on);let w=b.querySelector('.passWait');if(on&&!w){w=document.createElement('i');w.className='passWait';w.setAttribute('aria-hidden','true');b.append(w)}if(w){w.hidden=!on;const t=n>9?'9+':n?String(n):'';if(w.textContent!==t)w.textContent=t}});
   if($('store')?.open){
    mark(document.querySelector('#store [data-section=free]'),free||extra);
    mark($('adFreeDraw'),extra);

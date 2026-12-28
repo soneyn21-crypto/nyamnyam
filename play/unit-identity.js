@@ -146,11 +146,12 @@
  function bars(r,u){
   if(!r.profile)return '';
   const p=r.profile,period=u?unitInterval(r,player,u):p.interval;
-  const reach=u?unitRange(u):r.highGrade>=6?p.finalRange:p.range;
+  // 전투와 같은 계산 하나만 쓴다. 레시피북은 이름을 보여 주는 등급(★1, 높은 요리는 그 등급)의 사거리를 적는다.
+  const reach=unitRange(u||{id:r.id,grade:r.highGrade||1});
   const slot=u?player.board.indexOf(u):-1;
-  const values=[['◷','공속',round(1/period),4],['✦','1타',round((u?attackPower(u):p.power)/p.hits),90*(u?unitGradeFactor(u.grade):1)],['↝','연쇄',p.chain,6],['◎','광역',Math.round(p.radius*100),20],[badge(reach,slot),band(reach)+'거리',reach,3,size(reach,slot)]];
+  const values=[['◷','공속',round(1/period),4],['✦','1타',(v=>v<10?round(v):Math.round(v).toLocaleString('ko-KR'))((u?attackPower(u):p.power)/p.hits),90*(u?unitGradeFactor(u.grade):1)],['↝','연쇄',p.chain,6],['◎','광역',Math.round(p.radius*100),20],[badge(reach,slot),band(reach)+'거리',reach,3,size(reach,slot)]];
   return '<div class="identityMeters">'+values.map(([icon,label,x,max,text=x])=>
-   '<span title="'+label+' '+text+'"><b>'+icon+' '+label+'</b><i style="--fill:'+Math.min(100,x/max*100)+'%"></i>'+text+'</span>').join('')+'</div>';
+   '<span title="'+label+' '+text+'"><b>'+icon+' '+label+'</b><i style="--fill:'+Math.min(100,Number(String(x).replace(/,/g,''))/max*100)+'%"></i>'+text+'</span>').join('')+'</div>';
  }
  globalThis.unitIdentity={attach,spread,bars,badge,size,form,rows:Object.freeze(rows),lengths:Object.freeze(lengths),band,factor};
 })();

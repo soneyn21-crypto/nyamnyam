@@ -262,11 +262,11 @@
   const ul=d.querySelector('ul');
   for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.dataset.k=n;const ic={'골드':'art/ui/icon-coin.webp','재료 바구니':'art/kitchen/basket.webp','뽑기권':'art/ui/icon-ticket.webp','카드 조각':'art/ui/icon-cards.webp'}[n];li.innerHTML=(ic?'<img src="'+ic+'" alt="">':'')+'<span></span><b></b>';li.querySelector('span').textContent=n;li.querySelector('b').textContent='+'+v.toLocaleString('ko-KR')+(n==='뽑기권'?'장':'');ul.append(li)}
   const claim=k=>{const cur=idleState();cur.last=nyamClock.now();write('idle',cur);grantIdle(r,k);d.close()};
-  const take=document.createElement('button');take.type='button';take.id='adIdleTake';take.textContent='바로 받기';take.onclick=()=>claim(1);
+  const take=document.createElement('button');take.type='button';take.id='adIdleTake';take.textContent='그냥 받기';take.onclick=()=>claim(1);
   const dbl=button('adIdleDouble','2배 받기',async()=>{take.disabled=dbl.disabled=true;
    const ok=await rewarded('idleDouble',()=>{});claim(ok?2:1);if(ok)toast('방치 보상 2배!')});
   if(available())d.querySelector('div').append(dbl);
-  d.querySelector('div').append(take);
+  if(!(adFree()&&available()))d.querySelector('div').append(take);
   d.onclose=()=>{idleOpen=false;d.remove()};
   document.body.append(d);d.showModal();
  }

@@ -49,7 +49,7 @@
   const side = make('div', 'lobSide');
   const awards=make('div','passAwards');
   for(const [monthly,title] of [[false,'시즌 패스'],[true,'월간 패스']]){
-    const link=make('button','passAward');link.type='button';
+    const link=make('button','passAward');link.type='button';link.dataset.pass=monthly?'month':'season';
     const emblem=make('img','passEmblem',{alt:'',src:monthly?'art/kitchen/month.webp':'art/kitchen/season.webp'});
     link.append(emblem,make('span','passRibbon',{textContent:title}));
     link.onclick=()=>window.openPass(monthly);awards.append(link);
