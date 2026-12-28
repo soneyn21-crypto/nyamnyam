@@ -208,7 +208,7 @@
  .lobNickRow input{min-width:0!important}
  @media(orientation:portrait){
   #homeScreen:not([hidden]){position:fixed!important;width:100vw!important;height:100dvh!important;background:url(wide.webp) 25% center/cover no-repeat!important}
-  body[data-lobby] #homeScreen:not([hidden]){background:url(hall.webp) 30% center/cover no-repeat!important}
+  body[data-lobby] #homeScreen:not([hidden]){background:url(hall2.webp) 30% center/cover no-repeat!important}
   #homeScreen:where([data-q7]):not(#zz):not(.zz)>div{position:static!important;align-self:end!important;width:92vw!important;max-width:none!important;margin:0 auto 6dvh!important;height:auto!important;transform:none!important}
   #homeScreen #welcome:not([hidden]){width:100%!important;position:static!important;inset:auto!important;transform:none!important}
   #homeScreen #welcome button{font-size:15px!important}

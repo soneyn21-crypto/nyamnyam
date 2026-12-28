@@ -28,7 +28,7 @@ globalThis.crownRig=(()=>{
   if(globalThis.puppet?.has(n))puppet.tex(n)
   if(globalThis.regalia?.units[n])return bank[n]=regalia.tex(regalia.plate(n))
   if(!cuts[n])return
-  if(!bank[n]){const im=new Image();im.src='art/v53/rig'+n+'.webp?v=g1';bank[n]=im}
+  if(!bank[n]){const im=new Image();im.src='art/v53/rig'+n+'.webp?v=g2';bank[n]=im}
   return bank[n]
  }
  function brush(c,n,skin){

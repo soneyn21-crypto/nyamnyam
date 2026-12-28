@@ -101,7 +101,7 @@ html body #homeScreen:has(#playMenu:not([hidden])) {
   linear-gradient(180deg, rgb(18 10 5/.55), rgb(18 10 5/0) 16%),
   linear-gradient(0deg, color-mix(in srgb, var(--ui-walnut-deep) 92%, transparent), color-mix(in srgb, var(--ui-walnut-deep) 0%, transparent) 34%),
   radial-gradient(120% 80% at 30% 40%, transparent 55%, rgb(12 6 2/.45)),
-  url(hall.webp) 30% 30%/cover no-repeat, var(--ui-walnut-deep) !important;
+  url(hall2.webp) 30% 12%/cover no-repeat, var(--ui-walnut-deep) !important;
 }
 html body[data-lobby] #homeScreen #playMenu:not([hidden]) {
  font-family: var(--ui-font) !important; color: var(--ui-on-dark) !important;

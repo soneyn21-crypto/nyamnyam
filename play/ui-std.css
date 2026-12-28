@@ -64,7 +64,7 @@ html body #overlay #dialog.jokerchoice .options>button[data-joker-tier]:is(:focu
 html body #boot{background-size:cover!important;background-position:center 40%!important;background-color:#273e35}
 html body #homeScreen:has(#welcome:not([hidden])){background:#283e35 url(wide.webp) 30% center/cover no-repeat!important}
 html body #homeScreen:has(#welcome:not([hidden]))::before,html body #homeScreen:has(#playMenu:not([hidden]))::before{display:none!important}
-html body #homeScreen:has(#playMenu:not([hidden])){background:#3a2a20 url(hall.webp) left top/cover no-repeat!important}
+html body #homeScreen:has(#playMenu:not([hidden])){background:#3a2a20 url(hall2.webp) left top/cover no-repeat!important}
 html body #store.stdShop .sheetHead form button{min-width:44px!important;min-height:44px!important}
 /* 보상 방식 설명 아이콘 */
 html body #startSheet .stdInfo{display:inline-grid;place-items:center;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:0 0 0 6px!important;padding:0!important;border-radius:50%!important;background:#314B40!important;background-image:none!important;color:#F3E8D5!important;border:0!important;box-shadow:none!important;font:italic normal 17px/1 Georgia,serif!important;vertical-align:middle}

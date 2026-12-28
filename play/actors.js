@@ -231,6 +231,8 @@ globalThis.unitIdle=(()=>{
    u.grade>=6||no>=76?'heavy':'guard';
   root.dataset.gait=gait;
   root.style.setProperty('--breath',(range(1.8,2.44)+(gait==='heavy'?.52:gait==='soar'?-.36:gait==='duel'?-.24:gait==='coil'?.68:0))+'s');
+  // 두 칸을 차지하는 큰 요리몬은 160 그림을 늘리면 흐리다. 원본 크기를 쓴다
+  if(u.grade>=7&&piece.dataset.y53){const n=window.art53?.bigger?.(piece.dataset.y53,piece.dataset.stage);if(n>160)piece.style.backgroundImage=piece.style.backgroundImage.replace('-160.webp','-'+n+'.webp')}
   if(no&&piece.style.backgroundImage&&gait!=='steel'&&!globalThis.stdPower?.low&&!reduced.matches){
    piece.style.setProperty('--idleSize',piece.style.backgroundSize||'contain');
    piece.classList.add('idleRig');
