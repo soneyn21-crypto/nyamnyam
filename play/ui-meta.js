@@ -43,7 +43,7 @@
   for(const r of sheet.querySelectorAll('.stdVolRow'))put(sound,r);
   put(sound,by('masterSwitch'),true);put(sound,by('musicSwitch'),true);
   for(const id of ['shortSummon','arrivalHaptic','strongFeedback']){const l=by(id)?.closest('label');put(game,l)}
-  put(game,by('autoMergeSwitch'),true);put(game,sheet.querySelector('.auraSwitch'),true);put(game,by('powerMode'),true);put(game,by('autoStrategySettings'));
+  put(game,by('autoMergeSwitch'),true);put(game,sheet.querySelector('.auraSwitch'),true);put(game,by('powerMode'),true);put(game,by('fpsMode'),true);put(game,by('autoStrategySettings'));
   put(help,by('tutorialStart'),true);put(help,sheet.querySelector('.coachAgain'),true);put(help,sheet.querySelector('.settingsHelp'));
   for(const id of ['screenSwitch','guideInstall','checkBuild'])put(account,by(id),true);
   put(account,by('settingsStatus'));

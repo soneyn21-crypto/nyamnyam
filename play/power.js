@@ -63,7 +63,12 @@
   addEventListener('nyambattlesleep',sync);
   sync();
  }
- window.stdPower={asset,every,get low(){return low()},get mode(){return mode},cycle,label,sample};
+ // 2026-12-28 대표: 기본은 폰이 되는 만큼(120), 배터리를 아끼고 싶으면 60으로 내린다
+ const fpsKey='nyamnyam.play.fps.v1';let cap=0;
+ try{if(localStorage.getItem(fpsKey)==='60')cap=60}catch{}
+ const fpsLabel=()=>cap?'화면 60 · 배터리 절약':'화면 120 · 부드럽게';
+ function cycleFps(e){cap=cap?0:60;try{localStorage.setItem(fpsKey,cap?'60':'120')}catch{}e.currentTarget.textContent=fpsLabel()}
+ window.stdPower={get cap(){return cap},asset,every,get low(){return low()},get mode(){return mode},cycle,label,sample};
  apply();
  function mount(){
   const menu=document.querySelector('#settingsSheet .settingsGrid');
@@ -71,7 +76,9 @@
   const button=document.createElement('button');
   button.id='powerMode';button.type='button';button.onclick=cycle;
   button.textContent='저사양 모드 · '+label();
-  menu.append(button);
+  const fps=document.createElement('button');
+  fps.id='fpsMode';fps.type='button';fps.onclick=cycleFps;fps.textContent=fpsLabel();
+  menu.append(button,fps);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
  else mount();
