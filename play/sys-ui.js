@@ -98,13 +98,13 @@
  // ── 모험: 월드 40 × 10단계, 노말·하드·헬 ─────────────────
  function viewCamp(){
   const sel=S.selected();
-  const d=campView.d??sel.d,dName=['노말','하드','헬'];
+  const d=campView.d??sel.d,dName=['보통','어려움','지옥'];
   const top=h('div','sysSeg');
   for(let i=0;i<3;i++){const b=h('button','',dName[i]);b.type='button';b.classList.toggle('on',i===d);
-   if(!S.diffOpen(i)){b.classList.add('locked');b.title=i===1?'노말 40월드 클리어 시 열림':'하드 40월드 클리어 시 열림'}
+   if(!S.diffOpen(i)){b.classList.add('locked');b.title=i===1?'보통 40월드 클리어 시 열림':'어려움 40월드 클리어 시 열림'}
    b.onclick=()=>{if(!S.diffOpen(i)){toast(b.title);return}campView={d:i,w:null};open('camp')};top.append(b)}
   body.append(top);
-  if(d===0&&S.unlocked('hardPreview')&&!S.diffOpen(1))body.append(h('p','sysHint','하드 모드 예고 · 체력 ×4 · 더 좋은 보상'));
+  if(d===0&&S.unlocked('hardPreview')&&!S.diffOpen(1))body.append(h('p','sysHint','어려움 예고 · 체력 ×4 · 더 좋은 보상'));
   const f=S.frontier(d),w=campView.w??(sel.d===d?sel.w:f.w);
   const worlds=h('div','sysWorlds');
   for(let i=1;i<=D.worlds;i++){
@@ -142,7 +142,7 @@
   body.replaceChildren();
   const pow=S.power(),ok=pow>=info.rec;
   const box=h('div','sysStageSheet');
-  box.innerHTML='<h3>'+['노말','하드','헬'][info.d]+' '+info.name+(info.boss?' · '+info.boss:'')+'</h3>'
+  box.innerHTML='<h3>'+['보통','어려움','지옥'][info.d]+' '+info.name+(info.boss?' · '+info.boss:'')+'</h3>'
    +'<p class="sysBig">권장 전투력 <b>'+S.formatPower(info.rec)+'</b> · 내 전투력 <b class="'+(ok?'ok':'low')+'">'+S.formatPower(pow)+'</b></p>'
    +'<p>기믹 · '+esc(info.gimmicks.join(' · '))+(info.d?' · 적 속도 +'+Math.round((info.speed-1)*100)+'%':'')+(info.phases>1?' · 보스 '+info.phases+'페이즈':'')+'</p>'
    +'<ol class="sysGoals">'+S.starGoals(info).map(g=>'<li>'+esc(g.text)+'</li>').join('')+'</ol>'
@@ -396,7 +396,7 @@
    const pv=(left,tot,lab)=>{const w=h('div','sysPityBar');const done=Math.max(0,Math.min(1,1-left/tot));w.innerHTML='<small>'+lab+'</small><i><u style="width:'+(done*100).toFixed(1)+'%"></u></i><small>'+left+'회</small>';return w};
    show.append(pv(r.pity6,D.gacha.pity6,'★6 보장'),pv(r.pity7,D.gacha.pity7,'★7 보장'));
    body.append(show)}
-  if(S.state.srUp)body.append(h('p','sysWarn','하드 보상 · 다음 '+S.state.srUp+'장 SR 가중치 2배'));
+  if(S.state.srUp)body.append(h('p','sysWarn','어려움 보상 · 다음 '+S.state.srUp+'장 SR 가중치 2배'));
   if(near.six||near.seven)body.append(h('p','sysWarn',near.seven?'★7 천장이 곧이에요!':'★6 천장이 곧이에요!'));
   if(r.soft)body.append(h('p','sysWarn','★7 확률 상승 중 · '+r.rate7.toFixed(1)+'%'));
   const row=h('div','sysPullRow');
@@ -648,7 +648,7 @@
   if(!sysMain())return false;
   const b=document.querySelector('#playMenu .lobStage');if(!b)return false;
   const sel=S.selected(),info=S.stageInfo(sel.w,sel.l,sel.d),no=b.querySelector('.lobStageNo'),nm=b.querySelector('.lobStageName');
-  const cap='스테이지 '+['노말','하드','헬'][sel.d]+' '+info.name;
+  const cap='스테이지 '+['보통','어려움','지옥'][sel.d]+' '+info.name;
   if(no&&no.textContent!==cap)no.textContent=cap;
   const name=(WNAME[sel.w-1]||'')+' · 권장 '+S.formatPower(info.rec)+(info.boss?' · '+info.boss:'');
   if(nm&&nm.textContent!==name)nm.textContent=name;

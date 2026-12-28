@@ -521,8 +521,8 @@
   const ws=worldStars(info.w,info.d);
   for(const need of [10,20,30]){const ck=info.d+':'+info.w+':'+need;if(ws>=need&&!S.camp.chest[ck]){S.camp.chest[ck]=1;const r={tickets:D.income.starChestPerWorld*(need/10),gold:300};grant(r,out);(out.chests||(out.chests=[])).push(need)}}
   const after=unlockSnapshot();out.unlocked=Object.keys(after).filter(k=>after[k]&&!before[k]);
-  if(info.d===0&&info.w===40&&info.l===10&&out.first)mailPush('hardOpen','하드 1월드가 열렸어요',{tickets:20});
-  if(info.d===1&&info.w===40&&info.l===10&&out.first)mailPush('hellOpen','헬 1월드가 열렸어요',{tickets:30});
+  if(info.d===0&&info.w===40&&info.l===10&&out.first)mailPush('hardOpen','어려움 1월드가 열렸어요',{tickets:20});
+  if(info.d===1&&info.w===40&&info.l===10&&out.first)mailPush('hellOpen','지옥 1월드가 열렸어요',{tickets:30});
   return save()?out:null;
  }
  function starGoals(info){
@@ -557,7 +557,7 @@
 
  // ── 기능 해금(기획안 "기능 해금 기준") ────────────────────
  const UNLOCK={shop:[1,3],form:[1,3],hero:[1,3],gacha:[1,10],codex:[1,3],missions:[1,3],pass:[1,10],attend:[1,1],event:[1,10],hardPreview:[2,1],rank:[2,1],abyss:[3,1],weeklyBoss:[10,10]};
- const FEAT_KO={shop:'상점',form:'출전 편성',hero:'영웅',gacha:'뽑기',codex:'도감',missions:'미션',pass:'시즌 패스',attend:'출석',event:'이벤트',hardPreview:'하드 예고',rank:'랭킹',abyss:'끝없는 심연',weeklyBoss:'주간 보스'};
+ const FEAT_KO={shop:'상점',form:'출전 편성',hero:'영웅',gacha:'뽑기',codex:'도감',missions:'미션',pass:'시즌 패스',attend:'출석',event:'이벤트',hardPreview:'어려움 예고',rank:'랭킹',abyss:'끝없는 심연',weeklyBoss:'주간 보스'};
  function unlocked(f){if(S.legacy&&f!=='weeklyBoss'&&f!=='abyss'&&f!=='rank'&&f!=='hardPreview')return true;const u=UNLOCK[f];return !u||cleared(u[0],u[1],0)}
  function lockText(f){const u=UNLOCK[f];return u?u[0]+'-'+u[1]+' 클리어 시 열림':''}
  function unlockSnapshot(){const o={};for(const f of Object.keys(UNLOCK))o[f]=unlocked(f);return o}
@@ -667,7 +667,7 @@
   {id:'n1226',t:'성장과 친구 초대',b:'로비 오른쪽 위에 성장과 친구 초대가 생겼어요. 주방은 골드로 올리고, 손맛은 출전해서 이기면, 족보 숙련은 족보를 만들면 올라요. 전용 필살기는 이제 모든 요리몬이 ★6부터 써요.'},
   {id:'n1215',t:'새 카드 뽑기 오픈',b:'1·30·100회 뽑기와 천장이 생겼어요.'},
   {id:'n1215b',t:'★8 신수 소환',b:'매주 다른 신수가 와요. 조각 100개면 확정이에요.'},
-  {id:'n1215c',t:'하드·헬 모드',b:'노말 40월드를 깨면 하드가 열려요.'}
+  {id:'n1215c',t:'어려움·지옥 난이도',b:'보통 40월드를 깨면 어려움이 열려요.'}
  ];
  const notices=()=>NOTICES.map(n=>({...n,read:S.noticeRead.includes(n.id)}));
  function readNotice(id){if(!S.noticeRead.includes(id)){S.noticeRead.push(id);save()}}

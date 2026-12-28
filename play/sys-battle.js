@@ -96,7 +96,7 @@
   // 이번 판에 오른 손맛과 족보 숙련
   const ups=out.grow||[],names=typeof RANK!=='undefined'?RANK:{},upText=ups.slice(0,3).map(u=>u.kind==='rank'?(names[u.key]?.[0]||'족보').split(' · ')[0]+' 숙련 '+u.lv:(window.foodMonsterName?.(S.byId[u.id]?.art||u.id)||S.byId[u.id]?.name||'요리몬')+' 손맛 '+u.lv).join(' · ')+(ups.length>3?' 외 '+(ups.length-3):''),grew=ups.length?'<p class="sysUnlock">성장 · '+upText+'</p>':'';
   const unl=out.unlocked?.length?'<p class="sysUnlock">새로 열림 · '+out.unlocked.map(f=>S.FEAT_KO[f]).join(' · ')+'</p>':'';
-  const name=info.floor?info.name:['노말','하드','헬'][info.d]+' '+info.name;
+  const name=info.floor?info.name:['보통','어려움','지옥'][info.d]+' '+info.name;
   const actions=[];
   let next=null;
   if(won&&!info.floor&&info.l<10&&S.canPlay(info.w,info.l+1,info.d))next=S.stageInfo(info.w,info.l+1,info.d);
