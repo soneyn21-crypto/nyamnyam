@@ -109,3 +109,9 @@
 @layer identity53{
  #sysHub#sysHub#sysHub .sysHead :is(.p16Story,.sysTutAgain)[data-glyph]:not([hidden]){padding-inline:14px!important;width:auto!important;min-width:max-content!important}
 }
+/* 2026-12-28 통일 점검: 전투 중 준비 안내, 전투 중 단추, 첫 안내 단추 */
+@layer identity53{
+body[data-turn="fight"] #field #contextGuide:not(#_):not(#_a):not([data-lesson]){display:none!important}
+body[data-turn="fight"] #turnStart:disabled:not(#_):not(#_a){filter:grayscale(.85) brightness(.72)!important}
+html body .coachLayer .coachBubble button.coachNext:not(#_):not(#_a):not(#_b){display:block!important;width:auto!important;margin:8px 0 0 auto!important;padding:0 18px!important;min-height:44px!important;background:var(--ui-face-gold)!important;color:var(--ui-walnut-deep)!important;border:2px solid var(--ui-walnut-deep)!important;border-radius:var(--ui-r-pill)!important;box-shadow:var(--ui-bevel),var(--ui-shadow-btn)!important;font:800 15px Kitchen,sans-serif!important}
+}

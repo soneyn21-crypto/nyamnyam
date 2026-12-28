@@ -457,3 +457,6 @@
   }
  }
 }
+
+/* 2026-12-28 통일 점검: 전투 중에 남던 준비 안내, 눌릴 것처럼 보이던 전투 중 단추, 겹별, 창마다 다르던 첫 안내 단추 */
+body #field #grid .cell.singleLeader .rank.rank::before{content:none!important}

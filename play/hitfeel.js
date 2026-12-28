@@ -63,7 +63,7 @@
   const host=globalThis.stdTurn?.on()&&stdTurn.phase==='fight'?document.querySelector('.fightReport'):$('field');
   if(host&&meter.parentElement!==host)host.append(meter);
   const label=host===meter.parentElement&&host?.classList.contains('fightReport')
-   ? '누적 처치 '+s.kills
+   ? ($('fightKills')?.textContent===String(s.kills)?'':'이번 판 처치 '+s.kills)
    : '처치 '+s.kills+'   ·   남은 적 '+left;
   if(meter.lastChild.textContent!==label||meterLeft!==left){
    meterLeft=left;
