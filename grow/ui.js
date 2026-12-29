@@ -345,23 +345,17 @@ function unitP(id){const b=BY[id],u=S.units[id],k=KIND[b.kind],c=u?N.starCost(u.
  on(p){const cv=$('uc'),g=cv.getContext('2d'),t0=performance.now();let i=G.im('h/'+id),f=u?u.f:1;G.im('u/'+id);p.querySelectorAll('[data-uf]').forEach(b=>b.onclick=e=>{e.stopPropagation();f=+b.dataset.uf;sfx('tap');vib(12);p.querySelectorAll('[data-uf]').forEach(q=>q.classList.toggle('on',q===b))});(function loop(){if(!cv.isConnected)return;requestAnimationFrame(loop);g.clearRect(0,0,720,660);if(!G.ok(i)){i=G.im('h/'+id);if(!G.ok(i)&&performance.now()-t0>2500)i=G.hiSpare(id)||i;if(!G.ok(i))return}const t=(performance.now()-t0)/1000,b2=Math.sin(t*3)*.014,at=t%3.2,j=at>2.5?Math.sin((at-2.5)/.7*Math.PI)*46:0;g.save();g.translate(360,646-j);g.scale(1-b2,1+b2);if(!u&&f===1)g.filter='brightness(0) opacity(.35)';g.drawImage(i,...G.U.hi(f),-315,-630,630,630);g.restore()})();
  p.querySelector('.box').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;sfx('tap');vib(12);if(d.x)return nextPop();if(d.put){put(d.put);nextPop();draw()}else if(d.su){if(starUp(d.su)){sfx('merge');vib([16,30,40]);save();draw();unitP(id)}else toast('조각이 더 필요해요')}else if(d.ev)evolve(id)}}});nextPop()}
 // 진화: 기운이 몸으로 모이고 → 하얗게 빛나며 옛 윤곽과 새 윤곽이 점점 빠르게 번갈아 → 빛으로 뭉쳤다가 → 새 모습이 내려앉는다
-function evolve(id){const u=S.units[id];if(N.formOf(u.s)<=u.f)return;const f0=u.f;u.f++;const f1=u.f;save();G.relineup();const b=BY[id],el=b.el,my=f1>=3,w0=performance.now();let im=G.im('h/'+id);G.im('u/'+id);stgWarm(el);
- popQ.unshift({c:'evo',raw:`<div class="rvh ev"><canvas></canvas><div class="etx"><i class="plate big">${f0}단계 → ${f1}단계</i><h2>${b.name}</h2><p>${f1===2?PWT[b.kind]:'풀코스 강화'}</p></div></div>`,lock:1,on(p){const e=p.querySelector('.rvh'),cv=e.firstChild,g=cv.getContext('2d'),A=stage(g,el),B=1.55,C=3.05,TI=3.4,S0=f0===1?280:318,S1=my?368:334;let t0=0,n=0,F=null,last=0;actx();
-  const at=[[.12,()=>{try{noise(1.3,'lowpass',80,420,.3)}catch{}vib([14,90,14,90,18])}],[B,()=>{try{ESND[el][0]()}catch{}vib(30)}],[C,()=>{sfx('boss',.45,0);vib(50)}],[TI,()=>{sfx('full',.7,0);try{ESND[el][1]()}catch{}vib(my?[160,60,220]:[110,50,120])}],[TI+.34,()=>{sfx('win',.5,0);e.classList.add('done')}]];
-  (function loop(){if(!e.isConnected)return;requestAnimationFrame(loop);if(!A.size(cv))return;G.work(0);if(!t0){im=G.im('h/'+id);if(!G.ok(im)&&performance.now()-w0>2500)im=G.hiSpare(id)||im}if(!G.ok(im)||!A.ok()){A.base();A.bg(.2);if(performance.now()-w0>4000){nextPop();draw()}return}if(!t0){F=[stgUnit(im,f0,el),stgUnit(im,f1,el)];t0=performance.now()}
-   const{H,GY}=A,t=(performance.now()-t0)/1000,s=t-TI;while(at[n]&&t>=at[n][0])at[n++][1]();const sh=s>=0&&s<.45?(1-s/.45)*(my?11:8):t>B&&t<TI?(t-B)/(TI-B)*3.6:0;A.base(Math.sin(t*91)*sh,Math.cos(t*77)*sh);
-   g.save();A.cam(s<0?1.03+.12*ea3(t/TI):1.1-.08*ea3(s/1.5)+Math.sin(t*.5)*.006);A.bg(s<0?.12+.4*cl1(t/B):.1);const lift=s<0?0:0,cy=GY-lift-S0*.42;
-   A.glow(GY-150,170+170*cl1(t/TI),s<0?.15+.4*cl1(t/TI):.36+Math.sin(t*2)*.05);A.aura(t,my?2:1,s<0?240+80*cl1(t/B):my?350:310,cl1(t*1.5));
-   if(s<0)A.pre((t*1.4)%1*(.3+.7*cl1(t/B)),320,cl1(t*1.5)*cl1((TI-t)*6));if(s>=0)A.shock(s/.5,460);
-   if(s<0){let Z=S0,i=0,sq=1;const wh=cl1((t-.75)/(B-.75));if(t>=B){const v=(t-B)/(C-B),ph=v*2.4+v*v*v*7.6;i=t<C?Math.floor(ph)&1:1;sq=1+Math.sin(ph%1*Math.PI)*.05;Z=i?S1*(.84+.1*cl1(v)):S0*(1+.08*cl1(v));if(i!==last){last=i;vib(8);sfx('tap',.18+.2*cl1(v),0)}}
-    if(t>=C){const v=cl1((t-C)/(TI-C));sq=1+.04*Math.sin(v*22)}const f=F[i],y=t>=C?cy+Z*.5-f.ft*Z*.5:GY-lift,br=Math.sin(t*(3+t*3))*.012*(1+t),X=(1-br)*sq,Y=(1+br)*sq;A.shade(f,Z,lift);if(wh<1){A.rim(f,Z,y,.6,X,Y);A.put(f.n,f,Z,y,1,X,Y)}
-    if(wh>0){g.save();g.globalCompositeOperation='lighter';for(const[m,a]of[[1.12,.1],[1.07,.16],[1.035,.26]])A.put(f.r,f,Z*m,y+Z*(m-1)*.42,a*wh,X,Y);g.restore();A.put(f.w,f,Z,y,wh,X,Y)}
-}
-   else{const f=F[1],br=Math.sin(t*2.4)*.011,dp=0,sq=s<.34?-Math.sin(s/.34*Math.PI)*.08:0,hp=dp+(s>1.15&&s<1.55?Math.sin((s-1.15)/.4*Math.PI)*26:0),X=1+sq-br,Y=1-sq+br;A.shade(f,S1,hp);A.rim(f,S1,GY-hp,.75+Math.sin(t*2)*.15,X,Y);A.put(f.n,f,S1,GY-hp,1,X,Y);if(s<.4)A.put(f.w,f,S1,GY-hp,1-s/.4,X,Y);
-}
-   {const w1=cl1((t-TI+.5)/.5);if(s<0&&w1>0)A.hit(w1*5.99,.82+.18*ea3(w1/.6),cl1(w1*6));if(s>=0&&s<.52)A.hit(6+s/.52*3.99,1+.12*ea3(s/.4),1-cl1((s-.36)/.16))}
-   g.restore();if(s>=0)A.foot();A.word(s-.3,'진화!',my?280:250)})();
-  e.onclick=ev=>{ev.stopPropagation();if(!t0){if(performance.now()-w0>700){nextPop();draw()}return}const t=(performance.now()-t0)/1000;if(t<TI-.05){t0=performance.now()-(TI-.05)*1000;while(at[n]&&at[n][0]<TI)n++;return}if(t>TI+.7){sfx('tap');nextPop();draw()}}}});nextPop()}
+function evolve(id){const u=S.units[id];if(N.formOf(u.s)<=u.f)return;const f0=u.f;u.f++;const f1=u.f;save();G.relineup();const b=BY[id],my=f1>=3,w0=performance.now();let im=G.im('h/'+id);G.im('u/'+id);stgWarm();
+ popQ.unshift({c:'evo',raw:`<div class="rvh ev"><canvas></canvas><div class="etx"><i class="plate big">${f0}단계 → ${f1}단계</i><h2>${b.name}</h2><p>${f1===2?PWT[b.kind]:'풀코스 강화'}</p></div></div>`,lock:1,on(p){const e=p.querySelector('.rvh'),cv=e.firstChild,g=cv.getContext('2d'),A=cardStage(g,b.g,b.el),T0=.7,TI=2.1,END=TI+1.7;let t0=0,n=0,F=null,fin=0;actx();const out=()=>{nextPop();draw()};
+  const at=[[.05,()=>{try{noise(1.3,'lowpass',80,420,.3)}catch{}vib([14,90,14,90,18])}],[T0,()=>{vib(30);sfx('get',.4,0)}],[TI,()=>{sfx('full',.7,0);sfx('coins',.5,0);vib(my?[120,50,160]:[80,40,90])}],[TI+.4,()=>{sfx('win',.5,0);e.classList.add('done')}]];
+  (function loop(){if(!e.isConnected)return;requestAnimationFrame(loop);const sz=A.size(cv);if(!sz)return;const age=(performance.now()-w0)/1000;
+   if(!t0){im=G.im('h/'+id);if(!G.ok(im)&&age>1.6)im=G.hiSpare(id)||im;if(!F&&G.ok(im))try{F=[stgUnit(im,f0),stgUnit(im,f1)]}catch{}if((!F&&age<4)||!A.ready()){A.bg(0,0,.45);return}t0=performance.now()}
+   const t=(performance.now()-t0)/1000,s=t-TI;while(at[n]&&t>=at[n][0])at[n++][1]();if(fin&&sz<2)return;fin=t>END;const sh=s>=0&&s<.22?(1-s/.22)*6:0;A.bg(Math.sin(t*70)*sh,Math.cos(t*61)*sh,.5);
+   // 지금 모습이 카드에 들어 있다가, 점점 빠르게 돌고, 멈추는 순간 다음 모습으로 튀어나온다
+   if(s<0){const v=cl1((t-T0)/(TI-T0)),a=v*v*Math.PI*10,f=Math.cos(a);A.card(200,A.CY-Math.sin(v*Math.PI)*24,.92+.1*v,Math.sign(f||1)*Math.max(.05,Math.abs(f)),0,F&&v<.55?F[0]:null)}
+   else{const k=s<.16?1.32-.32*ea3(s/.16):1,sq=s>.14&&s<.4?Math.sin((s-.14)/.26*Math.PI)*.07:0,cz=s<.2?1+Math.sin(s/.2*Math.PI)*.05:1;A.pop(s/.42,my?660:600);A.rain(s);A.card(200,A.CY,cz,1,0,F&&F[1],k,1-sq);if(s>.12)A.label(GRADE[b.g].n,b.food)}
+   A.title(s-.4,'진화 성공!')})();
+  e.onclick=ev=>{ev.stopPropagation();if(!t0){if(performance.now()-w0>700)out();return}const t=(performance.now()-t0)/1000;if(t<TI-.05){t0=performance.now()-(TI-.05)*1000;while(at[n]&&at[n][0]<TI)n++;return}if(t>TI+.6){sfx('tap');out()}}}});nextPop()}
 /* 뽑기 */
 // 진열하는 신화 셋은 날마다 바뀐다. 같은 그림 묶음에서 골라 하나만 받으면 되고, 한가할 때 미리 받아 둔다
 const gTrio=()=>{const m={};for(const u of UNITS)if(u.g===4){const k=Math.floor((u.id-12)/3);(m[k]=m[k]||[]).push(u)}const l=Object.values(m).filter(a=>a.length===3);return l[Math.floor((now()+9*36e5)/864e5)%l.length]};
@@ -372,70 +366,51 @@ function pullN(n){const need=Math.max(0,n-S.tk),c=need*50;const go=()=>{S.tk-=n-
 // 세 단계 모습을 한 줄로. 뽑은 자리에서 다 자란 모습까지 보여 준다
 const stg3=(id,f)=>`<div class="st3" data-st3="${id}">${[1,2,3].map(n=>`${n>1?`<i class="arw">${ico('arrow_up')}</i>`:''}<div class="${n===f?'on':''}"><canvas width="220" height="220" data-n="${n}"></canvas><b>${n===f?'지금':n<f?n+'단계':'별 '+[0,2,5][n-1]}</b></div>`).join('')}</div>`;
 function stg3on(e){const d=e.querySelector('.st3');if(!d)return;const id=d.dataset.st3;(function w(){if(!d.isConnected)return;let m=G.im('h/'+id);if(!G.ok(m)){if(!d.w0)d.w0=performance.now();if(performance.now()-d.w0>2500)m=G.hiSpare(id)||m;if(!G.ok(m))return setTimeout(w,120)}for(const c of d.querySelectorAll('canvas')){const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(m,...G.U.hi(+c.dataset.n),6,4,208,208)}})()}
-function reveal(l){const top=Math.max(...l.map(x=>x.g));let i=0,done=false;const star=l.filter(x=>x.g>=3);{const s=new Set(l.filter(x=>x.g>=3).map(x=>BY[x.id].el));for(const x of star)stgWarm(BY[x.id].el);for(const x of star)G.im('h/'+x.id)}
+function reveal(l){const top=Math.max(...l.map(x=>x.g));let i=0,done=false;const star=l.filter(x=>x.g>=3);{const s=new Set(l.filter(x=>x.g>=3).map(x=>BY[x.id].el));for(const x of star)stgWarm();for(const x of star)G.im('h/'+x.id)}
  const best=star.slice().sort((a,b)=>b.g-a.g)[0];popQ.unshift({c:'full rv t'+top,raw:`<div class="rvb"></div><div class="gc"><div class="rg n${l.length}">${l.map((x,j)=>cardB(BY[x.id],1,{c:'hide'+(l.length>10?' mn':''),at:`data-j="${j}"`,rb:GRADE[x.g].n,x:x.nw?'<b class="tag nw">새로</b>':`<b class="tag sh">+${GRADE[x.g].sh}</b>`})).join('')}</div><div class="btns" hidden><button class="btn sub" data-x="1"><span>확인</span></button><button class="btn go" data-again="${l.length}"><span>${l.length}번 더</span></button></div></div>`,on(p){const cs=[...p.querySelectorAll('.card')],end=()=>{done=true;cs.forEach(c=>c.classList.remove('hide'));p.querySelector('.btns').hidden=false};
   const nx=()=>{if(done||!cs[0].isConnected)return;if(i>=cs.length)return end();const c=cs[i],x=l[i++];if(x.g>=3)return stageR(p,x,()=>{c.classList.remove('hide');c.classList.add('in');setTimeout(nx,90)});c.classList.remove('hide');c.classList.add('in');sfx('tap',.4,0);vib(x.g>=2?[14,20,24]:8);setTimeout(nx,l.length>10?34:100)};setTimeout(nx,160);
   p.querySelector('.gc').onclick=e=>{const b=e.target.closest('.btns button');if(b){sfx('tap');vib(12);if(b.dataset.x){setTimeout(gacha);nextPop()}else pullN(+b.dataset.again);return}if(!done&&!p.querySelector('.rvh')){const r=l.slice(i).findIndex(x=>x.g>=3);if(r<0){i=cs.length;end()}else{for(let k=0;k<r;k++)cs[i+k].classList.remove('hide');i+=r}}}}});nextPop()}
 /* 무대: 뽑기와 진화가 함께 쓴다. 배경, 유닛, 이펙트를 단의 가운데에 묶어 한 세계로 그린다 */
-// 맛마다 비추는 빛깔
-const STG={fire:'255,150,50',water:'120,225,255',earth:'255,190,90',ice:'150,215,255',nature:'200,245,110',lightning:'255,220,100',magic:'225,150,255',holy:'255,235,170'};
 const ea3=q=>1-Math.pow(1-Math.max(0,Math.min(1,q)),3),cl1=x=>Math.max(0,Math.min(1,x));
-// 무대는 주방 화면의 화덕 단이고, 솥도 이펙트도 게임에서 늘 보던 그 그림이다. 그래서 새로 받을 것이 거의 없다
-const stgWarm=el=>{G.im('ui/home_bg');G.im('pot/'+potLook());for(const k of['_pre','_hit','_body'])G.im('fx/'+el+k);for(const k of['aura','shock','levelup','spark','coins'])G.im('fx/'+k)};
-function stgUnit(im,f,el){const cv=col=>{const c=document.createElement('canvas');c.width=c.height=576;const q=c.getContext('2d');q.drawImage(im,...G.U.hi(f),0,0,576,576);if(col){q.globalCompositeOperation='source-in';q.fillStyle=col;q.fillRect(0,0,576,576)}return c},n=cv(),s=document.createElement('canvas');s.width=s.height=288;const sx=s.getContext('2d',{willReadFrequently:true});sx.drawImage(im,...G.U.hi(f),0,0,288,288);const D=sx.getImageData(0,0,288,288).data;let v=287;for(;v>150;v--){let k=0;for(let x=0;x<288&&k<4;x+=2)if(D[(v*288+x)*4+3]>120)k++;if(k>3)break}let a=288,b=0;for(let yy=Math.max(0,v-17);yy<=v;yy+=2)for(let x=0;x<288;x+=2)if(D[(yy*288+x)*4+3]>120){a=Math.min(a,x);b=Math.max(b,x)}const y=v*2+1;a*=2;b*=2
- const q=n.getContext('2d'),c=STG[el];q.globalCompositeOperation='source-atop';let l=q.createLinearGradient(0,y,0,y-330);l.addColorStop(0,'rgba('+c+',.34)');l.addColorStop(.45,'rgba('+c+',.1)');l.addColorStop(1,'rgba('+c+',0)');q.fillStyle=l;q.fillRect(0,0,576,576);
- return{n,w:cv('#fffdf2'),d:cv('#12040c'),r:cv('rgb('+c+')'),ft:(575-y)/576,fx:((a+b)/2-288)/576,fw:Math.max(120,b-a)/576}}
-// 단의 가운데는 그림(1236x1320)의 (.495,.79). 세로로 긴 화면은 아래 돌바닥을 뒤집어 이어 붙인다
-const HITZ={fire:1.5,water:1.5,earth:1.45,ice:1.4,nature:1.6,lightning:1.6,magic:1.6,holy:1.6};
-function stage(g,el){const col=STG[el],w0=performance.now(),I=n=>G.im(n),pk='pot/'+potLook();let bg,pot,hit,pre,au,sho,lv;const get=()=>{bg=I('ui/home_bg');pot=I(pk);hit=I('fx/'+el+'_hit');pre=I('fx/'+el+'_pre');au=I('fx/aura');sho=I('fx/shock');lv=I('fx/levelup')};get();let K=1,H=800,BWd=660,BH=705,GY=500;const TW={};
- const Z={ok:()=>G.ok(bg)&&G.ok(pot)||performance.now()-w0>2500,add(f,a){if(a<=0)return;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,a);f();g.restore()},
- size(cv){const d=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(!w)return false;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}K=w/400;H=h/K;GY=H*.655;BWd=Math.max(640,GY/.79*.937*.97);BH=BWd*1320/1236;Z.H=H;Z.GY=GY;return true},
- base(x=0,y=0){get();g.setTransform(K,0,0,K,x*K,y*K);g.fillStyle='#2a0f05';g.fillRect(-20,-20,440,H+40)},
- cam(z){g.translate(200,GY);g.scale(z,z);g.translate(-200,-GY)},
- bg(dark){if(G.ok(bg)){const x=200-BWd*.495,y=GY-BH*.79;g.drawImage(bg,x,y,BWd,BH);const s=.1,sh=BH*s;for(let Y=y+BH-1,f=1;Y<H+30;Y+=sh-1,f^=1){g.save();if(f){g.translate(0,2*Y+sh);g.scale(1,-1)}g.drawImage(bg,0,1320*(1-s),1236,1320*s,x,Y,BWd,sh);g.restore()}}if(dark>0){g.fillStyle='rgba(20,6,2,'+dark+')';g.fillRect(-60,-60,520,H+120)}},
- // 화덕 안쪽을 맛의 빛깔로 은은하게 물들인다
- glow(y,rad,a){if(a<=0||rad<=0)return;Z.add(()=>{const l=g.createRadialGradient(200,y,0,200,y,rad);l.addColorStop(0,'rgba('+col+',.85)');l.addColorStop(.5,'rgba('+col+',.32)');l.addColorStop(1,'rgba('+col+',0)');g.fillStyle=l;g.fillRect(-60,-60,520,H+120)},a)},
- pot(k,w,sx=1,sy=1,a=1,dx=0,rot=0){if(!G.ok(pot)||a<=0)return;g.save();g.globalAlpha=a;g.translate(200+dx,GY+16);g.rotate(rot);g.scale(sx,sy);g.drawImage(pot,...G.cell(pot,8,k),-w/2,-w*.93,w,w);g.restore()},
- pre(v,w,a=1){if(v<0||v>=1||!G.ok(pre))return;g.save();g.globalAlpha=a;G.fr9(g,pre,8,512,384,Math.floor(v*8),200,GY+12,w,w*.75,1);g.restore()},
- // 전투에서 그 맛의 기술이 터질 때 나오는 그림 그대로
- // k 는 칸(0~9). 칸 속 땅 높이(위에서 91%)를 단 바닥에 맞추고, 마법만 가운데를 몸통에 맞춘다
- hit(k,z=1,a=1){if(k<0||k>=10||a<=0||!G.ok(hit))return;const w=300*HITZ[el]*z,h=w*640/384;g.save();g.globalAlpha=a;G.fr9(g,hit,10,384,640,Math.floor(k),200,el==='magic'?GY-255+h*.44:GY+22+h*.088,w,h,1);g.restore()},
- shock(v,w){if(v>=0&&v<1&&G.ok(sho))G.fr9(g,sho,8,768,256,Math.floor(v*8),200,GY+26,w,w/3,1)},
- up(v,w){if(v>=0&&v<1&&G.ok(lv))G.fr9(g,lv,8,384,384,Math.floor(v*8),200,GY-w*.4,w,w)},
- aura(t,row,w,a){if(a>0&&G.ok(au)){g.save();g.globalAlpha=Math.min(1,a);G.fr9(g,au,18,384,192,row*6+Math.floor(t*14)%6,200,GY+2,w,w*.46);g.restore()}},
- shade(U,S,up=0){const o=1-up/110;if(o<=0)return;const x=200+U.fx*S,y=GY-2;g.save();g.globalCompositeOperation='multiply';for(const[w,h,a]of[[.66,.056,.3],[.56,.042,.34],[.46,.03,.4]]){g.fillStyle='rgba(74,30,22,'+a*o+')';g.beginPath();g.ellipse(x,y,Math.max(.2,U.fw)*S*w*o,S*h*o,0,0,7);g.fill()}g.restore()},
- put(c,U,S,y,a=1,sx=1,sy=1){g.save();g.globalAlpha=a;g.translate(200,y+U.ft*S*sy);g.scale(sx,sy);g.drawImage(c,-S/2,-S,S,S);g.restore()},
- rim(U,S,y,a,sx,sy){g.save();g.globalCompositeOperation='lighter';for(const[m,b]of[[1.045,.16],[1.02,.3]])Z.put(U.r,U,S*m,y+S*(m-1)*.4,b*a,sx,sy);g.restore()},
- foot(){const l=g.createLinearGradient(0,H*.7,0,H*.82);l.addColorStop(0,'rgba(26,8,2,0)');l.addColorStop(1,'rgba(26,8,2,.8)');g.fillStyle=l;g.fillRect(-60,H*.7,520,H*.4)},
- // 글씨는 전투의 '한 상 차림'과 같은 글씨체, 같은 금빛 테두리
- word(s,t,big){if(s<=0)return;let c=TW[t];if(!c){c=TW[t]=document.createElement('canvas');const z=150,f=z+'px Kit,sans-serif',x=c.getContext('2d');x.font=f;c.width=x.measureText(t).width+110;c.height=z*1.6;x.font=f;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';const X=c.width/2,Y=c.height/2;x.shadowColor='#1a0500';x.shadowBlur=26;x.lineWidth=46;x.strokeStyle='#3c1005';x.strokeText(t,X,Y+7);x.shadowBlur=0;x.lineWidth=16;x.strokeStyle='#fff3c8';x.strokeText(t,X,Y);const l=x.createLinearGradient(0,Y-z/2,0,Y+z/2);l.addColorStop(0,'#fff6b0');l.addColorStop(.5,'#ffc832');l.addColorStop(1,'#f0851a');x.fillStyle=l;x.fillText(t,X,Y)}
-  const q=Math.min(1,s/.22),k=q<1?1.7-.8*ea3(q):1+.1*Math.max(0,1-(s-.22)/.16)-.1,w=big*k*(s>=.38?1/.9*.9:1),h=w*c.height/c.width;g.save();g.globalAlpha=q;g.drawImage(c,200-w/2,H*.13-h/2,w,h);g.restore()}};return Z}
-// 전설과 신화: 늘 돌리던 솥이 화덕 위에서 끓고, 뚜껑이 튀어 오르며 요리몬이 나와 단에 내려앉는다
-function stageR(p,x,cb){const b=BY[x.id],el=b.el,my=x.g>=4,T0=my?2:1.35,TI=T0+.95,e=document.createElement('div');e.className='rvh g'+x.g;e.innerHTML=`<canvas></canvas><div class="etx"><h2>${b.name}</h2><p>${te(el)}${b.food}</p>${x.nw?'<i class="plate">처음 만났어요</i>':''}${stg3(b.id,S.units[b.id]?.f||1)}</div>`;p.append(e);stg3on(e);
- const cv=e.firstChild,g=cv.getContext('2d'),A=stage(g,el),w0=performance.now();let U=null,n=0,t0=0,im=G.im('h/'+x.id);G.im('u/'+x.id);
+// 연출에 쓰는 것은 늘 보던 솥, 카드 틀, 금화, 팡 터지는 그림뿐이다. 모두 테두리가 또렷한 같은 그림체라 요리몬과 한 장면에 놓인다
+const stgWarm=()=>{for(const k of['ui/home_bg','ui/c0','ui/c1','ui/c2','ui/c3','ui/c4','ui/title','ui/taste','pot/'+potLook(),'fx/pop','fx/coins'])G.im(k)};
+function stgUnit(im,f){const cv=col=>{const c=document.createElement('canvas');c.width=c.height=576;const q=c.getContext('2d');q.drawImage(im,...G.U.hi(f),0,0,576,576);if(col){q.globalCompositeOperation='source-in';q.fillStyle=col;q.fillRect(0,0,576,576)}return c},n=cv(),s=document.createElement('canvas');s.width=s.height=288;const sx=s.getContext('2d',{willReadFrequently:true});sx.drawImage(im,...G.U.hi(f),0,0,288,288);const D=sx.getImageData(0,0,288,288).data;let v=287;for(;v>150;v--){let k=0;for(let x=0;x<288&&k<4;x+=2)if(D[(v*288+x)*4+3]>120)k++;if(k>3)break}let a=288,b=0;for(let yy=Math.max(0,v-17);yy<=v;yy+=2)for(let x=0;x<288;x+=2)if(D[(yy*288+x)*4+3]>120){a=Math.min(a,x);b=Math.max(b,x)}const y=v*2+1;a*=2;b*=2
+ return{n,ft:(575-y)/576}}
+/* 카드 무대. 뽑기는 솥에서 카드가 튀어나오고, 진화는 카드가 팽이처럼 돈다. 멈추는 순간 요리몬이 카드 밖으로 튀어나오고, 그 뒤로는 아무것도 움직이지 않는다 */
+function cardStage(g,gr,el){const w0=performance.now(),I=n=>G.im(n),cr={};let K=1,H=800,GY=560,CY=360,CW=276;
+ const coins=Array.from({length:18},(_,i)=>({a:-Math.PI/2+(i/17-.5)*2.5+(R()-.5)*.2,v:620+R()*300,z:26+R()*12,p:R()*8}));
+ const Z={ready:()=>['ui/c'+gr,'ui/home_bg','pot/'+potLook()].every(n=>G.ok(I(n)))||performance.now()-w0>2500,get CY(){return CY},
+ size(cv){const d=Math.min(2.5,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(!w)return 0;let n=1;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;n=2}K=w/400;H=h/K;GY=H*.66;CW=Math.min(286,H*.325);CY=H*.415;return n},
+ bg(x,y,dark){g.setTransform(K,0,0,K,x*K,y*K);g.fillStyle='#2a0f05';g.fillRect(-20,-20,440,H+40);const b=I('ui/home_bg');if(G.ok(b)){const w=Math.max(640,GY/.79*.937*.97),h=w*1320/1236,X=200-w*.495,Y=GY-h*.79,s=.1,sh=h*s;g.drawImage(b,X,Y,w,h);for(let q=Y+h-1,f=1;q<H+30;q+=sh-1,f^=1){g.save();if(f){g.translate(0,2*q+sh);g.scale(1,-1)}g.drawImage(b,0,1320*(1-s),1236,1320*s,X,q,w,sh);g.restore()}}g.fillStyle='rgba(22,7,2,'+dark+')';g.fillRect(-20,-20,440,H+40)},
+ pot(k,w,sx,sy,a,rot){const i=I('pot/'+potLook());if(!G.ok(i)||a<=0)return;g.save();g.globalAlpha=a;g.translate(200,GY+16);g.rotate(rot);g.scale(sx,sy);g.drawImage(i,...G.cell(i,8,k),-w/2,-w*.93,w,w);g.restore()},
+ // 카드 한 장. fx 는 뒤집히는 폭(-1~1), U 가 있으면 요리몬이 카드 창에서 바깥으로 튀어나와 선다
+ card(x,y,z,fx,rot,U,uz=1,uy=1){const c=I('ui/c'+gr),w=CW,h=w*840/540;g.save();g.translate(x,y);g.rotate(rot);g.scale(z*fx,z);g.fillStyle='rgba(10,2,0,.35)';g.beginPath();g.ellipse(0,h*.5+10,w*.46,9,0,0,7);g.fill();if(G.ok(c))g.drawImage(c,-w/2,-h/2,w,h);
+  if(U){const t=I('ui/taste'),S=w*1.12;g.save();g.translate(0,h*.165);g.scale(uz,uz*uy);g.drawImage(U.n,-S/2,-S+U.ft*S,S,S);g.restore();if(G.ok(t)){const k=Object.keys(EL).indexOf(el),q=t.naturalWidth/8;g.drawImage(t,k*q,0,q,t.naturalHeight,-w*.53,-h*.47,w*.24,w*.24)}}g.restore();return h},
+ label(a,b){const w=CW,h=w*840/540;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.strokeStyle='#4a1d08';g.lineJoin='round';g.font='22px Kit,sans-serif';g.lineWidth=5;g.strokeText(a,200,CY+h*.198);g.fillText(a,200,CY+h*.198);g.fillStyle='#3e2012';let z=26;g.font=z+'px Kit,sans-serif';while(g.measureText(b).width>w*.74&&z>14)g.font=--z+'px Kit,sans-serif';g.fillText(b,200,CY+h*.345)},
+ // 별 모양으로 팡. 처음 두 칸만 또렷하게 쓰고 사라진다
+ pop(v,w){const i=I('fx/pop');if(v>=0&&v<1&&G.ok(i)){g.save();g.globalAlpha=v<.6?1:(1-v)/.4;const k=v<.16?0:1,z=k?w*(.9+.16*ea3((v-.16)/.5)):w*.8;G.fr9(g,i,6,128,128,k,200,CY-10,z,z);g.restore()}},
+ rain(s){const i=I('fx/coins');if(s<0||s>1.5||!G.ok(i))return;for(const c of coins){const x=200+Math.cos(c.a)*c.v*s*.72,y=CY-30+Math.sin(c.a)*c.v*s+620*s*s;if(y<H+40)G.fr9(g,i,8,128,128,Math.floor(s*16+c.p)%8,x,y,c.z,c.z)}},
+ // 제목 띠는 화면 위 이름표와 같은 그림
+ title(s,t){if(s<=0)return;const i=I('ui/title'),q=ea3(s/.22),w=292*(1.35-.35*q),h=w*.2,y=CY-CW*.778-Math.max(28,H*.04);g.save();g.globalAlpha=q;if(G.ok(i))g.drawImage(i,200-w/2,y-h/2,w,h);g.font=Math.round(31*(1.35-.35*q))+'px Kit,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#5a1206';g.strokeText(t,200,y-1);g.fillStyle='#ffe27a';g.fillText(t,200,y-1);g.restore()}};return Z}
+// 전설과 신화: 솥이 끓다가 뚜껑이 열리고, 카드가 솟아 빙글빙글 돌며 커진다
+function stageR(p,x,cb){const b=BY[x.id],my=x.g>=4,T0=my?1.5:1,TI=T0+(my?1.05:.85),END=TI+1.7,e=document.createElement('div');e.className='rvh g'+x.g;e.innerHTML=`<canvas></canvas><div class="etx"><h2>${b.name}</h2>${x.nw?'<i class="plate">처음 만났어요</i>':''}${stg3(b.id,S.units[b.id]?.f||1)}</div>`;p.append(e);stg3on(e);
+ const cv=e.firstChild,g=cv.getContext('2d'),A=cardStage(g,x.g,b.el),w0=performance.now();let U=null,n=0,t0=0,fin=0,im=G.im('h/'+x.id);G.im('u/'+x.id);stgWarm();
  const out=()=>{sfx('tap');e.remove();cb()};
- actx();try{noise(1.1,'lowpass',60,240,.35)}catch{}vib([20,60,20,60,20]);const at=[[T0,()=>{vib(40);sfx('get',.4,0)}],[T0+.32,()=>{vib(60);sfx('boss',.5,0);try{ESND[el][0]()}catch{}}],[TI,()=>{vib(my?[160,60,220]:[110,50,120]);sfx('full',.7,0);try{ESND[el][1]()}catch{}}],[TI+.62,()=>{vib(50);sfx('win',.5,0);e.classList.add('done')}]];
- (function loop(){if(!e.isConnected)return;requestAnimationFrame(loop);if(!A.size(cv))return;const{H,GY}=A,age=(performance.now()-w0)/1000,PW=my?250:226;
-  // 기다리는 동안에도 솥은 끓는다. 큰 그림이 늦으면 전투 그림으로, 그것도 없으면 이름만 보여 주고 넘어간다. 어떤 경우에도 멈춰 서지 않는다
-  if(!t0){im=G.im('h/'+x.id);if(!G.ok(im)&&age>1.6)im=G.hiSpare(x.id)||im;if(!U&&G.ok(im))try{U=stgUnit(im,1,el)}catch{}if((!U&&age<4)||!A.ok()){A.base();g.save();A.cam(1.1);A.bg(.25);A.pot([0,1,0,2][Math.floor(age/.2)%4],PW,1+Math.sin(age*9)*.015,1-Math.sin(age*9)*.015);g.restore();return}t0=performance.now()}
-  const t=(performance.now()-t0)/1000,s=t-TI,q=cl1(t/T0),v=cl1((t-T0)/(TI-T0));while(at[n]&&t>=at[n][0])at[n++][1]();
-  // 뚜껑이 튀어 오르고(T0) → 맛의 힘이 앞에서 솥을 통째로 삼키며 자라고(T0+.32) → 터지면서(TI) 그 안에 서 있던 요리몬이 드러난다
-  const w1=cl1((t-T0-.32)/.5),sh=s>=0&&s<.45?(1-s/.45)*(my?11:8):w1>0?2+w1*3:q*q*2.2,S=my?340:312;
-  A.base(Math.sin(t*61)*sh,Math.cos(t*53)*sh);g.save();A.cam(s<0?1.06+.1*q*q+.08*w1:1.02+.17*Math.pow(1-cl1(s/.55),3));A.bg(s<0?.25+.3*q:.5*Math.pow(1-cl1(s/.5),2)+.1);
-  A.glow(GY-150,150+190*(s<0?q:1)+120*w1*(s<0),(s<0?.12+.36*q*q+.3*w1:.36+Math.sin(t*2)*.05+.4*(1-cl1(s/.4))));
-  if(s<0){const f=5+q*15,w=Math.sin(t*f),am=.02+q*.055,o=t-T0,k=o<0?[0,1,0,2][Math.floor(t*(4+q*9))%4]:o<.12?5:6,pop=o>=0&&o<.2?Math.sin(o/.2*Math.PI)*.16:0;
-   A.aura(t,my?2:1,250+60*q,q);if(w1<=0)A.pre((t*1.5)%1*(.35+.65*q),300,.35+.65*q);
-   A.pot(k,PW*(1+.08*q),(1+w*am-pop)*(1-.25*w1),(1-w*am+pop)*(1-.25*w1),1-cl1((w1-.6)/.25),Math.sin(t*f*1.7)*q*3,Math.sin(t*f*.9)*q*.05);
-   if(w1>0)A.hit(w1*5.99,.82+.18*ea3(w1/.6),cl1(w1*6))}
-  else{A.aura(t,my?2:1,my?350:310,.95);A.shock(s/.5,460);
-   if(U){// 처음부터 단을 딛고 서 있다. 움츠렸다 어깨를 펴고, 잠시 뒤 한 번 뛴다
-    const g1=cl1(s/.34),sp=g1<1?Math.sin(g1*Math.PI)*.1:0,gr=.8+.2*ea3(g1),br=Math.sin(t*2.4)*.011*cl1(s-1),hp=s>1.25&&s<1.65?Math.sin((s-1.25)/.4*Math.PI)*24:0,la=s>1.65&&s<1.9?Math.sin((s-1.65)/.25*Math.PI)*.07:0,X=gr*(1-sp*.5+la-br),Y=gr*(1+sp-la+br);
-    A.shade(U,S,hp*1.6);A.rim(U,S,GY-hp,.6+Math.sin(t*2)*.15,X,Y);A.put(U.n,U,S,GY-hp,1,X,Y);if(s<.3)A.put(U.w,U,S,GY-hp,Math.pow(1-s/.3,1.5)*.95,X,Y)}
-   // 앞에서 부서져 흩어진다
-   if(s<.52)A.hit(6+s/.52*3.99,1+.12*ea3(s/.4),1-cl1((s-.36)/.16));A.shock((s-1.65)/.4,300)}
-  g.restore();if(s>=0){A.foot();A.word(s-.5,my?'신화!':'전설!',my?280:250)}})();
- // 누르면 기다리는 중이든 끓는 중이든 바로 넘어간다
- e.onclick=ev=>{ev.stopPropagation();if(!t0){if(performance.now()-w0>700)out();return}const t=(performance.now()-t0)/1000;if(t<TI-.05){t0=performance.now()-(TI-.05)*1000;while(at[n]&&at[n][0]<TI)n++;return}if(t>TI+.7)out()}}
+ actx();try{noise(1,'lowpass',60,240,.35)}catch{}vib([20,60,20,60,20]);const at=[[T0,()=>{vib(40);sfx('kill',.5,0)}],[TI,()=>{vib(my?[120,50,160]:[80,40,90]);sfx('full',.7,0);sfx('coins',.5,0)}],[TI+.4,()=>{sfx('win',.5,0);e.classList.add('done')}]];
+ (function loop(){if(!e.isConnected)return;requestAnimationFrame(loop);const sz=A.size(cv);if(!sz)return;const age=(performance.now()-w0)/1000,PW=my?236:216;
+  // 기다리는 동안에도 솥은 끓는다. 큰 그림이 늦으면 전투 그림으로, 그것도 없으면 카드만 보여 준다. 어떤 경우에도 멈춰 서지 않는다
+  if(!t0){im=G.im('h/'+x.id);if(!G.ok(im)&&age>1.6)im=G.hiSpare(x.id)||im;if(!U&&G.ok(im))try{U=stgUnit(im,1)}catch{}if((!U&&age<4)||!A.ready()){A.bg(0,0,.3);A.pot([0,1,0,2][Math.floor(age/.2)%4],PW,1,1,1,0);return}t0=performance.now()}
+  const t=(performance.now()-t0)/1000,s=t-TI;while(at[n]&&t>=at[n][0])at[n++][1]();
+  // 다 끝나면 그 장면 그대로 멈춘다. 다시 그리지도 않는다
+  if(fin&&sz<2)return;fin=t>END;const tt=Math.min(t,END),q=cl1(tt/T0),v=cl1((tt-T0)/(TI-T0)),sh=s>=0&&s<.22?(1-s/.22)*(my?7:5):0;
+  A.bg(Math.sin(t*70)*sh,Math.cos(t*61)*sh,.3+.32*Math.max(q*.4,v));
+  if(tt<T0){const w=Math.sin(tt*(6+q*14)),am=.015+q*.05;A.pot([0,1,0,2][Math.floor(tt*(4+q*9))%4],PW*(1+.06*q),1+w*am,1-w*am,1,w*q*.05)}
+  else if(v<1){A.pot(v<.14?5:6,PW*1.06,v<.12?.92:1,v<.12?1.1:1,1-cl1((v-.62)/.3),0);// 솥 입구에서 솟아 가운데로. 도는 속도는 점점 느려진다
+   const u1=ea3(v),y=A.CY+(1-u1)*230-Math.sin(v*Math.PI)*46,f=Math.cos((1-Math.pow(1-v,1.8))*Math.PI*(my?8:6));A.card(200,y,.16+.84*u1,Math.sign(f||1)*Math.max(.05,Math.abs(f)),(1-u1)*-.25,null)}
+  else{const k=s<.16?1.32-.32*ea3(s/.16):1,sq=s>.14&&s<.4?Math.sin((s-.14)/.26*Math.PI)*.07:0,cz=s<.2?1+Math.sin(s/.2*Math.PI)*.05:1;A.pop(s/.42,my?660:600);A.rain(s);A.card(200,A.CY,cz,1,0,U,k,1-sq);if(s>.12)A.label(GRADE[x.g].n,b.food)}
+  A.title(s-.4,my?'신화 요리몬!':'전설 요리몬!')})();
+ // 누르면 기다리는 중이든 도는 중이든 바로 넘어간다
+ e.onclick=ev=>{ev.stopPropagation();if(!t0){if(performance.now()-w0>700)out();return}const t=(performance.now()-t0)/1000;if(t<TI-.05){t0=performance.now()-(TI-.05)*1000;while(at[n]&&at[n][0]<TI)n++;return}if(t>TI+.6)out()}}
 /* 도감 */
 const dexN=()=>UNITS.filter(u=>N.dexCan(S,u.id)).length;
 let dxT='all';function dex(){const D=N.dexB(S),n=dexN(),L=UNITS.filter(u=>dxT==='all'||u.el===dxT).sort((a,b)=>b.g-a.g||a.id-b.id);popQ.unshift({c:'full',raw:`<div class="gc shop dx"><header><b>요리몬 도감</b><button class="x" data-x="1" aria-label="닫기">${ico('kit-close')}</button></header>
@@ -527,7 +502,7 @@ let cvT=0,nxT=0;function frame(t){requestAnimationFrame(frame);
  if(G.dim||document.hidden){lastF=0;return}const dt=lastF?Math.min(.1,(t-lastF)/1000):0;lastF=t;fpsW(dt);const pk=!pop.hidden&&pop.className==='pick',n=pk?0:S.opt.spd*Math.max(1,Math.ceil(dt/.034));for(let i=0;i<n;i++)G.step(dt*S.opt.spd/n);G.work(0);const cvd=!pop.hidden&&/^(full|rv|evo)\b/.test(pop.className);G.cover(cvd);if(!cvd){G.paint(dt);skDraw();potDraw(dt);heroH(dt)}rlDraw();if(!pk){autoP(dt);S.play+=dt}if((boxT+=dt)>300){boxT=0;S.pc+=1}
  if((uiT+=dt)>.2){uiT=0;dayCheck();spdCheck();live();dots();if(dirty)draw();else pend()}if((svT+=dt)>5){svT=0;save()}}
 // 뽑기에 쓰는 큰 그림은 전투가 자리 잡은 뒤 한가할 때 한 장씩 받아 둔다. 데이터 절약을 켠 폰은 건너뛴다
-const warmG=()=>{if(navigator.connection?.saveData)return;const l=['d/shopbg','f/1','ui/taste','ui/cb','ui/c0','ui/c1','ui/c2','ui/c3','ui/c4','ui/home_bg','fx/aura','fx/levelup','fx/shock','fx/holy_hit','fx/fire_hit','fx/magic_hit'],idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,400);let t=gTrio()[0].id;const go=()=>{if(document.hidden)return setTimeout(go,3000);if(t){const q=t;t=0;return G.hi(q).finally(()=>setTimeout(()=>idle(go),300))}const p=l.shift();if(!p)return;fetch(p+'.webp').then(r=>r.ok&&r.blob()).catch(()=>{}).finally(()=>setTimeout(()=>idle(go),250))};idle(go)};setTimeout(warmG,9000);
+const warmG=()=>{if(navigator.connection?.saveData)return;const l=['d/shopbg','f/1','ui/taste','ui/cb','ui/c0','ui/c1','ui/c2','ui/c3','ui/c4','ui/home_bg','ui/title','fx/pop','fx/coins'],idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,400);let t=gTrio()[0].id;const go=()=>{if(document.hidden)return setTimeout(go,3000);if(t){const q=t;t=0;return G.hi(q).finally(()=>setTimeout(()=>idle(go),300))}const p=l.shift();if(!p)return;fetch(p+'.webp').then(r=>r.ok&&r.blob()).catch(()=>{}).finally(()=>setTimeout(()=>idle(go),250))};idle(go)};setTimeout(warmG,9000);
 document.addEventListener('visibilitychange',()=>{music();if(document.hidden)save();else if(!G.dim){lastF=0;away();dirty=true}});addEventListener('pagehide',save);
 if(/github\.io$|^(127\.0\.0\.1|localhost)$/.test(location.hostname)){let bk=0;const arm=()=>history.pushState({nk:1},'');arm();addEventListener('popstate',()=>{if(!pop.hidden){if(!pop.o?.lock){const x=pop.querySelector('[data-x],[data-bx]');x?x.click():(nextPop(),draw())}return arm()}const t=performance.now();if(t-bk<2200)return history.back();bk=t;toast('한 번 더 누르면 나가요');arm()})}
 addEventListener('pointerdown',()=>music(),{once:true});addEventListener('contextmenu',e=>e.preventDefault());

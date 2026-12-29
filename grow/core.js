@@ -101,7 +101,7 @@ const goldMul=(S,st)=>st.inc+S.deck[0].reduce((a,id)=>a+(id&&BY[id].kind==='gold
 const killRate=(S,s)=>1/(.62+Math.pow(10,Math.min(6,mobHp(s)-dps(S,0))));
 // 19레벨부터는 필요한 횟수가 천천히 는다. 기다리는 시간은 길어도 8시간(8시간 타이머 한 개)
 /* 솥: 좋은 등급은 드물고, 여는 횟수가 많다. 레벨이 한 번에 여는 개수와 등급을 푼다 */
-const potNeed=l=>Math.ceil(25*Math.pow(1.47,Math.min(l,19)-1)*Math.pow(1.12,Math.max(0,Math.min(l,28)-19))*Math.pow(1.25,Math.max(0,l-28))),potMax=l=>{let q=1;while(q<QT&&UL[q+1]<=l)q++;return q},potTime=l=>l<4?0:Math.round(Math.min(480,10*Math.pow(1.5,l-4)))*6e4;
+const potNeed=l=>{const r=25*Math.pow(1.47,Math.min(l,5)-1)*Math.pow(1.7,Math.max(0,Math.min(l,13)-5))*Math.pow(1.25,Math.max(0,Math.min(l,19)-13))*Math.pow(1.12,Math.max(0,Math.min(l,28)-19))*Math.pow(1.25,Math.max(0,l-28));if(l<6)return Math.ceil(r);const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(r))-1));return Math.round(r/p)*p},potMax=l=>{let q=1;while(q<QT&&UL[q+1]<=l)q++;return q},potTime=l=>l<4?0:Math.round(Math.min(720,10*Math.pow(1.6,l-4)))*6e4;
 // 솥 타이머: 5분, 1시간, 8시간
 const TMK=['tm5','tm60','tm480'],TMM=[5,60,480],tmUse=(S,i,now)=>{if(!S.pot.up||!(S[TMK[i]]>0))return false;S[TMK[i]]--;S.pot.up=Math.max(now,S.pot.up-TMM[i]*6e4);return true};
 // 남기지 않게 알아서 쓴다: 큰 것부터, 마지막 한 토막은 작은 것으로
