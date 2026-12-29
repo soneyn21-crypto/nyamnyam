@@ -124,7 +124,8 @@ const fr2=q=>`<i class="fs" style="background-position:${q%6*20}% ${q>5?100:0}%"
 const card=(x,d)=>{const u=S.units[x.id],c=N.starCost(u.s),ev=N.formOf(u.s)>u.f,can=u.n+S.pc>=c;return cardB(x,0,{at:`data-unit="${x.id}"`,rb:stars(u.s),x:(ev?'<b class="tag ev">진화</b>':d.includes(x.id)?'<b class="tag">출전</b>':'')+(!ev&&u.n>=c?'<i class="dot" style="right:auto;left:26%;top:5%"></i>':'')})};
 const optH=o=>o.map(([k,v])=>`<li class="${k.slice(0,2)==='t_'?'e-'+k.slice(2):''}"><span>${OPT[k][0]}</span><b>+${v}%</b></li>`).join('');
 const gearH=(g,lv)=>`<div class="gd q${g.q}"><div class="gs q${g.q}">${fr2(g.q)}${gimg(g)}</div><div><h3 class="qn">${qN(g)} ${GEAR[g.i].n}</h3><p><span>${GEAR[g.i].t}</span><b>${gpc(N.gMain(g,lv||0,g.i))}</b></p><ul>${optH(g.o)}</ul></div></div>`;
-const potLook=()=>S.pot.lv>=20?4:S.pot.lv>=12?3:S.pot.lv>=6?2:1;
+// 파일 이름을 바꿔 두면 기기에 저장된 옛 솥 그림이 남지 않는다
+const potLook=()=>'n'+(S.pot.lv>=20?4:S.pot.lv>=12?3:S.pot.lv>=6?2:1);
 function draw(){dirty=false;const p=$('panel'),h=tab==='home',y=p.scrollTop;$('home').hidden=!h;p.hidden=h;$('act').hidden=!(tab==='ab'||tab==='un');if(tab==='ab'||tab==='un')put1($('bAll').firstChild,tab==='ab'?'한 번에 강화<small>싼 것부터 골드를 모두 써요</small>':'자리 레벨 모두 올리기<small>낮은 자리부터 향신료를 써요</small>');if(h)homeD();else{p.innerHTML=V[tab]();p.scrollTop=y}$('main').className='t-'+tab;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const m=S.deck[0].find(Boolean);meDraw();head();dots();live();pend();cpCheck()}
 /* 주방 */
 const put1=(e,h)=>{if(e.h0!==h){e.h0=h;e.innerHTML=h}};
@@ -379,7 +380,7 @@ function stgUnit(im,f){const cv=col=>{const c=document.createElement('canvas');c
 /* 카드 무대. 뽑기는 솥에서 카드가 튀어나오고, 진화는 카드가 팽이처럼 돈다. 멈추는 순간 요리몬이 카드 밖으로 튀어나오고, 그 뒤로는 아무것도 움직이지 않는다 */
 function cardStage(g,gr,el){const w0=performance.now(),I=n=>G.im(n),cr={};let K=1,H=800,GY=560,CY=360,CW=276;
  const coins=Array.from({length:18},(_,i)=>({a:-Math.PI/2+(i/17-.5)*2.5+(R()-.5)*.2,v:620+R()*300,z:26+R()*12,p:R()*8}));
- const Z={ready:()=>['ui/c'+gr,'ui/home_bg','pot/'+potLook()].every(n=>G.ok(I(n)))||performance.now()-w0>2500,get CY(){return CY},
+ const Z={ready:()=>['ui/c'+gr,'ui/home_bg','pot/'+potLook()].every(n=>G.ok(I(n)))||performance.now()-w0>2500,get CY(){return CY},get GY(){return GY},
  size(cv){const d=Math.min(2.5,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(!w)return 0;let n=1;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;n=2}K=w/400;H=h/K;GY=H*.66;CW=Math.min(286,H*.325);CY=H*.415;return n},
  bg(x,y,dark){g.setTransform(K,0,0,K,x*K,y*K);g.fillStyle='#2a0f05';g.fillRect(-20,-20,440,H+40);const b=I('ui/home_bg');if(G.ok(b)){const w=Math.max(640,GY/.79*.937*.97),h=w*1320/1236,X=200-w*.495,Y=GY-h*.79,s=.1,sh=h*s;g.drawImage(b,X,Y,w,h);for(let q=Y+h-1,f=1;q<H+30;q+=sh-1,f^=1){g.save();if(f){g.translate(0,2*q+sh);g.scale(1,-1)}g.drawImage(b,0,1320*(1-s),1236,1320*s,X,q,w,sh);g.restore()}}g.fillStyle='rgba(22,7,2,'+dark+')';g.fillRect(-20,-20,440,H+40)},
  pot(k,w,sx,sy,a,rot){const i=I('pot/'+potLook());if(!G.ok(i)||a<=0)return;g.save();g.globalAlpha=a;g.translate(200,GY+16);g.rotate(rot);g.scale(sx,sy);g.drawImage(i,...G.cell(i,8,k),-w/2,-w*.93,w,w);g.restore()},
@@ -406,7 +407,7 @@ function stageR(p,x,cb){const b=BY[x.id],my=x.g>=4,T0=my?1.5:1,TI=T0+(my?1.05:.8
   A.bg(Math.sin(t*70)*sh,Math.cos(t*61)*sh,.3+.32*Math.max(q*.4,v));
   if(tt<T0){const w=Math.sin(tt*(6+q*14)),am=.015+q*.05;A.pot([0,1,0,2][Math.floor(tt*(4+q*9))%4],PW*(1+.06*q),1+w*am,1-w*am,1,w*q*.05)}
   else if(v<1){A.pot(v<.14?5:6,PW*1.06,v<.12?.92:1,v<.12?1.1:1,1-cl1((v-.62)/.3),0);// 솥 입구에서 솟아 가운데로. 도는 속도는 점점 느려진다
-   const u1=ea3(v),y=A.CY+(1-u1)*230-Math.sin(v*Math.PI)*46,f=Math.cos((1-Math.pow(1-v,1.8))*Math.PI*(my?8:6));A.card(200,y,.16+.84*u1,Math.sign(f||1)*Math.max(.05,Math.abs(f)),(1-u1)*-.25,null)}
+   const u1=ea3(v),z1=.1+.9*Math.pow(cl1(v*1.15),1.15),my1=A.GY+16-PW*1.06*.44,y=A.CY+(1-u1)*(my1-A.CY)-Math.sin(v*Math.PI)*30,f=Math.cos((1-Math.pow(1-v,1.8))*Math.PI*(my?8:6));g.save();if(v<.3){g.beginPath();g.rect(-40,-40,480,my1+44);g.clip()}A.card(200,y,z1,Math.sign(f||1)*Math.max(.05,Math.abs(f)),(1-u1)*-.25,null);g.restore()}
   else{const k=s<.16?1.32-.32*ea3(s/.16):1,sq=s>.14&&s<.4?Math.sin((s-.14)/.26*Math.PI)*.07:0,cz=s<.2?1+Math.sin(s/.2*Math.PI)*.05:1;A.pop(s/.42,my?660:600);A.rain(s);A.card(200,A.CY,cz,1,0,U,k,1-sq);if(s>.12)A.label(GRADE[x.g].n,b.food)}
   A.title(s-.4,my?'신화 요리몬!':'전설 요리몬!')})();
  // 누르면 기다리는 중이든 도는 중이든 바로 넘어간다
