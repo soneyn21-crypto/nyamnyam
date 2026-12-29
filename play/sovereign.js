@@ -124,7 +124,7 @@ window.sovereign=(()=>{
   const theatre=!short&&(no===94||no===96||no===98)
   // Keep contact and idle on the same close-up atlas, including power saver.
   const stage=!short&&no>=71&&no<=90?new Image():!short&&no>=93&&no<=99?load('stage'+no):null
-  if(stage&&no<=90)stage.src='stage28/'+no+'.webp'
+  if(stage&&no<=90)stage.src='stage28/'+no+'.webp'+(no===77?'?v=g3':'')
   const effect=theatre&&!reduced&&impactPrefs.sprites?new Image():null
   if(effect)effect.src='art/imperial/'+(no===94?'briar':'eruption')+'.webp?v=21'
   const low=!!globalThis.stdPower?.low
@@ -204,7 +204,8 @@ window.sovereign=(()=>{
     }
     c.save()
     if(!short&&ms<1040)c.globalAlpha=.36+.64*smooth(ms/780)
-    if(ready(atlas)){
+    // 077 의 관절 조각은 옛 갑옷이라, 새 장면 그림이 늦으면 조각 대신 서 있는 그림을 쓴다
+    if(ready(atlas)&&(no!==77||ready(stage))){
      const motion=crownRig.pose(no,ms*.001,true)
      motion.lite=low;motion.lit=particles;motion.theatre=theatre;motion.stage=stage
      pose=crownRig.paint(c,no,motion,x,y,size)
