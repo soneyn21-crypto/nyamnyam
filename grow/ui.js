@@ -9,7 +9,7 @@ let S;
 /* 숫자 */
 // 100만 아래는 쉼표 정수로 그대로(전투력, 다이아와 같은 기준), 100만부터 A, B … Z, AA … 로 천 배씩 오른다
 const big=G.big=L=>{if(L===NO||L<-.5)return'0';if(L<6-1e-9)return Math.floor(Math.pow(10,L)+1e-6).toLocaleString('en-US');let k=Math.floor(L/3+1e-9),m=Math.pow(10,L-k*3),u='';for(let n=k-2;n>=0;n=Math.floor(n/26)-1)u=String.fromCharCode(65+n%26)+u;return(m<10?(Math.floor(m*100+1e-6)/100).toFixed(2):m<100?(Math.floor(m*10+1e-6)/10).toFixed(1):Math.floor(m+1e-6))+u};
-const num=n=>n<1e6?Math.floor(n).toLocaleString('en-US'):big(lg(n)),mulT=L=>{const v=Math.pow(10,L);return L>=2?'×'+big(L):'×'+(v<10?Math.floor(v*100+1e-6)/100:Math.floor(v*10+1e-6)/10)},gpc=L=>L<2?'+'+((Math.pow(10,L)-1)*100).toFixed(1)+'%':'×'+big(L),pct=L=>{const v=(Math.pow(10,L)-1)*100;return(v>=0?'+':'')+(Math.abs(v)<10?v.toFixed(1):v>999?big(lg(v)):Math.round(v))+'%'};
+const num=n=>n<1e6?Math.floor(n).toLocaleString('en-US'):big(lg(n)),mulT=L=>L>=2?'×'+big(L):'+'+Math.round((Math.pow(10,L)-1)*100).toLocaleString('en-US')+'%',gpc=L=>L<2?'+'+((Math.pow(10,L)-1)*100).toFixed(1)+'%':'×'+big(L),pct=L=>{const v=(Math.pow(10,L)-1)*100;return(v>=0?'+':'')+(Math.abs(v)<10?v.toFixed(1):v>999?big(lg(v)):Math.round(v))+'%'};
 const dur=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'시간'+(m?' '+m+'분':''):m?m+'분':s+'초'};
 /* 저장 */
 let saveN=0,cloud=null,cloudAt=0,dead=false;
