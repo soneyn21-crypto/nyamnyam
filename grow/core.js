@@ -130,21 +130,17 @@ const POOL=GRADE.map((_,g)=>UNITS.filter(u=>u.g===g).map(u=>u.id));
 function pull(S,R){R=R||Math.random;const G=S.ga;G.n++;G.l++;G.m++;let g;if(G.m>=300)g=4;else if(G.l>=60)g=3;else{let x=R()*100;g=0;while(g<4&&(x-=GRADE[g].p)>=0)g++;if(G.n%10===0&&g<1)g=1}
  if(g>=3)G.l=0;if(g>=4)G.m=0;const id=POOL[g][Math.floor(R()*POOL[g].length)],nw=!S.units[id];if(nw)S.units[id]={s:1,n:0,f:1};else{S.units[id].n+=GRADE[g].sh;S.dup[id]=(S.dup[id]||0)+1}return{id,g,nw}}
 /* 던전 넷: 보스마다 규칙이 하나 있어 덱을 달리 짜게 한다 */
-const DUN={gold:{n:'금화 시장',r:0,rn:'보호막',rt:'눌러서 깨요',map:'tall_gold',b:4},food:{n:'식재료 창고',r:1,rn:'회복',rt:'눌러서 막아요',map:'tall_food',b:12},forge:{n:'화산 대장간',r:2,rn:'부하',rt:'눌러서 쫓아요',map:'tall_forge',b:26},star:{n:'별의 샘',r:4,rn:'면역',rt:'오늘의 맛은 거의 안 통해요',map:'tall_star',b:33}};
+const DUN={gold:{n:'금화 시장',r:0,rn:'도둑 떼',rt:'시간 안에 다 잡아요',map:'tall_gold',b:4},food:{n:'식재료 창고',r:1,rn:'지키기',rt:'재료를 지켜요',map:'tall_food',b:12},forge:{n:'화산 대장간',r:2,rn:'망치질',rt:'박자에 맞춰 눌러요',map:'tall_forge',b:26},star:{n:'별의 샘',r:4,rn:'면역',rt:'오늘의 맛은 거의 안 통해요',map:'tall_star',b:33}};
 const DK=Object.keys(DUN),DOPEN=30,DTIME=45,DFREE=2,dunS=l=>20+l*10,dunHp=l=>bossHp(dunS(l))-(isBoss(dunS(l))&&dunS(l)%100===0?lg(1.6):0);
-// 시간은 전투 초. 다시는 저장된 최고 완료 층에서만 적용한다.
-const DBASE=Object.freeze({hp:1,shield:45,tap:3,block:1.2,call:2.2});
-const DAGAIN=Object.freeze({hp:.70,shield:24,tap:8,block:6,call:2.2});
-// 대장간은 부하 처치마다 철을 받는다. 체력과 소환 주기를 유지하고 조작만 돕는다.
-const DFORGE=Object.freeze({...DBASE,chaseInterval:.30});
-const dunRules=(S,k,l)=>{
- if(!DK.includes(k)||!(l>0)||S.dl[k]!==l)return DBASE;
- return k==='forge'?DFORGE:DAGAIN;
-};
+// 네 던전은 싸우는 법이 다르다: 떼 쓸어 담기, 창고 지키기, 박자 맞춰 내려치기, 별 모아 변신하기.
+// 모두 손을 놓아도 굴러가고, 손을 대면 더 잘된다. 이미 이긴 층을 다시 돌 때는 체력을 줄인다
+const dunRules=(S,k,l)=>({hp:DK.includes(k)&&l>0&&S.dl[k]===l?.7:1});
+// 싸우는 법마다 쉬운 정도가 달라 체력으로 맞춘다. 값은 자동으로만 돌려 예전과 같은 힘에서 이기게 잰 것
+const DTUNE={gold:0,food:0,forge:.45,star:.2};
 const immune=d=>ELS[d%8];
 const dunGet=(S,k,l)=>{const st=stats(S);return k==='gold'?{gold:mobGold(dunS(l))+lg(2500)+goldMul(S,st)}:k==='food'?{ing:80+l*8}:k==='forge'?{iron:Math.round(60*(1+dunS(l)/60))}:{pc:4+Math.floor(l/3)}};
 // 싸우지 않고도 이길 게 뻔한지. 규칙 때문에 여유를 넉넉히 둔다
-const dunSure=(S,k,l,d)=>{const dk=S.deck[1].some(Boolean)?S.deck[1]:S.deck[0],im=immune(d),x=k==='star'?dk.map(i=>i&&BY[i].el===im?null:i):dk;return x.some(Boolean)&&dps(S,dunS(l),x)+lg(DTIME)-(k==='food'?.35:.25)>=dunHp(l)};
+const dunSure=(S,k,l,d)=>{const dk=k!=='gold'&&k!=='food'&&S.deck[1].some(Boolean)?S.deck[1]:S.deck[0],im=immune(d),x=k==='star'?dk.map(i=>i&&BY[i].el===im?null:i):dk;return x.some(Boolean)&&dps(S,dunS(l),x)+lg(DTIME)-.5>=dunHp(l)+DTUNE[k]};
 /* 천층 주방: 층마다 정해진 맛이 두 배로 통한다. 한 층 오를 때마다 영구 능력 */
 const TWO=40,TWT=30,twS=f=>18+f*5,twEl=f=>ELS[(f*3+(f>>3))%8],twHp=f=>bossHp(twS(f))-(f%10===0?0:lg(1.5)),twB=S=>1+Math.min(50,S.tw||0)*.02+Math.max(0,(S.tw||0)-50)*.01,twGet=f=>f%10===0?{dia:100,tk:10}:{dia:10,pc:2+Math.floor(f/20)};
 const elDeck=(S,e,s)=>{const L=Object.keys(S.units).map(i=>[dps(S,s,[i,null,null,null,null])+(BY[i].el===e?L2:0),i]).sort((a,b)=>b[0]-a[0]).slice(0,5).map(a=>a[1]);while(L.length<5)L.push(null);return L};
@@ -158,6 +154,6 @@ const Q6=[0,2,3,5,7,9],to12=g=>{if(!g)return g;const t=g.t||0;g.q=Q6[g.q];if(t){
 function mig12(S){if(S.v12)return S;S.v12=1;S.gear=S.gear.map(to12);if(S.pend)to12(S.pend);S.opt.aq=S.opt.aq<9?Q6[S.opt.aq]:99;S.hero=S.hero||{g:0,s:[-1,-1]};S.skin=S.skin||{};S.dust=S.dust||0;S.gs=S.gs||Array(8).fill(0);S.wd=Array(8).fill(0);S.gear.forEach(g=>g&&wear(S,g));return S}
 // 옷장: 한 번 얻은 모습은 남는다. 새 모습이면 참
 function wear(S,g){const b=1<<g.q;if(S.wd[g.i]&b)return false;S.wd[g.i]|=b;return true}
-const X={TMK,TMM,tmUse,tmAuto,QT,QS,UL,DUST,dustOf,starC,starB,wear,wardN,wardB,mig12,HERO,dryMax,lucky,TWO,TWT,twS,twEl,twHp,twB,twGet,elDeck,KGO,KGN,KGT,kgH,kgW,KGS,kgStar,TPO,TPH,TPK,tpEl,tpPick,HG,FC,HOSTS,hostOf,serveStar,RT,regLv,regOf,regB,REGB,booked,tasteDeck,DUN,DK,DOPEN,DTIME,DFREE,dunRules,dunS,dunHp,immune,dunGet,dunSure,L2,NO,ladd,lsub,UNITS,BY,FREE,GRADE,KIND,EL,ELS,TR,tv,trT,is,iv,cdOf,avg,SETS,AB,GEAR,Q,OPT,C,dbl,abCost,abSum,lvCost,ironCost,starCost,formOf,areaTrait,isBoss,mobHp,mobGold,mobCount,bossHp,ingPer,ironPer,taste,fresh,synergy,gMain,stats,hit,kn,dps,goldMul,killRate,potNeed,potMax,potOdds,trMax,cookCost,cook,BATCH,AUTO_AT,batchMax,potTime,potReady,potUp,potTick,matAt,nextBoss,power,gearDiff,pull,POOL,DEXP,DEXD,DEXMAX,dexNeed,MILE,dexCan,dexB,dexUp};
+const X={TMK,TMM,tmUse,tmAuto,QT,QS,UL,DUST,dustOf,starC,starB,wear,wardN,wardB,mig12,HERO,dryMax,lucky,TWO,TWT,twS,twEl,twHp,twB,twGet,elDeck,KGO,KGN,KGT,kgH,kgW,KGS,kgStar,TPO,TPH,TPK,tpEl,tpPick,HG,FC,HOSTS,hostOf,serveStar,RT,regLv,regOf,regB,REGB,booked,tasteDeck,DUN,DK,DOPEN,DTIME,DFREE,dunRules,DTUNE,dunS,dunHp,immune,dunGet,dunSure,L2,NO,ladd,lsub,UNITS,BY,FREE,GRADE,KIND,EL,ELS,TR,tv,trT,is,iv,cdOf,avg,SETS,AB,GEAR,Q,OPT,C,dbl,abCost,abSum,lvCost,ironCost,starCost,formOf,areaTrait,isBoss,mobHp,mobGold,mobCount,bossHp,ingPer,ironPer,taste,fresh,synergy,gMain,stats,hit,kn,dps,goldMul,killRate,potNeed,potMax,potOdds,trMax,cookCost,cook,BATCH,AUTO_AT,batchMax,potTime,potReady,potUp,potTick,matAt,nextBoss,power,gearDiff,pull,POOL,DEXP,DEXD,DEXMAX,dexNeed,MILE,dexCan,dexB,dexUp};
 if(typeof module!=='undefined')module.exports=X;else root.NK=X;
 })(typeof window!=='undefined'?window:globalThis);

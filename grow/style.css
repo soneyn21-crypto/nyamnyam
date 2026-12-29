@@ -341,3 +341,13 @@ header{grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 4
 .od .hd{font-size:12px;color:var(--sub)}.od .hd em{color:var(--sub)}.btn.soon{line-height:1.15}.btn.soon small{display:block;font-size:12px;opacity:.8}
 #ldS{position:absolute;bottom:14%;display:grid;gap:10px;justify-items:center;color:#fff3d6;font-size:15px}#ldS button{min-height:46px;padding:0 20px;border-radius:14px;background:#ffb52e;color:#4a1f08;font:inherit}
 .od .two2{grid-template-columns:1fr 1fr}
+
+.mobp{display:block;background:url(mob/all.webp) 0 0/600% 400% no-repeat;aspect-ratio:1;filter:drop-shadow(0 6px 4px #0008)}.mobs{position:absolute;inset:0;z-index:1}.mobs .mobp{position:absolute;width:33%}.mobs .m0{left:6%;bottom:40%;width:25%}.mobs .m1{right:7%;bottom:42%;width:25%}.mobs .m2{left:2%;bottom:20%}.mobs .m3{right:2%;bottom:21%}.mobs .m4{left:28%;bottom:15%;width:44%}.bs .mobs{position:relative;inset:auto;width:220px;height:130px}
+#dgR>img{width:40px;height:40px;object-fit:contain}.dgi .rr>img{width:38px;height:38px;object-fit:contain}.dgi .rr u{display:block;text-decoration:none;font-size:12px;opacity:.8}
+/* 솥 강화: 준비되면 막대 대신 진짜 단추 */
+#potL .upg{grid-column:2/-1;--h:40px;height:40px;font-size:17px;width:100%;animation:upg .7s infinite alternate cubic-bezier(.3,0,.7,1);pointer-events:none}#potL.rdy{animation:none}#potL.rdy em{display:none}@keyframes upg{to{transform:scale(1.03);filter:brightness(1.12)}}
+#bBoss:not([hidden])~#tip{bottom:61px}
+.rvb{background-image:url(ui/home_bg.webp)}
+#load h1 small{display:block;font-size:.5em;margin-top:6px;letter-spacing:.06em;color:#ffd98a}
+@media(max-height:700px){#bBoss:not([hidden])~#tip{display:none}}
+#load h1{position:relative}#load h1 small{text-align:center;width:100%;position:absolute;left:0;right:0;top:calc(100% + 2px);margin:0;font-size:17px}#load h1+.bar{margin-top:34px}
