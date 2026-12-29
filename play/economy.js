@@ -75,8 +75,8 @@
  const toast=(t,cls='')=>{const d=document.createElement('div');d.className='stdToast '+cls;d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)};
  const solo=()=>{try{return mode==='solo'&&!tutorialActive&&!!player}catch{return false}};
 
- // 뽑기권이 모자랄 때: 모자란 만큼만 다이아로 바로 사서 이어서 뽑는다(1장 = 다이아 50, 상점 10장 값과 같다).
- const TICKET_DIA=50;
+ // 뽑기권이 모자랄 때: 모자란 만큼만 다이아로 바로 사서 이어서 뽑는다(1장 = 다이아 10, 상점 10장 값과 같다).
+ const TICKET_DIA=10;
  window.ticketTopUp=(need,go)=>{
   let c;try{c=collectionLab}catch{return false}
   const have=Math.max(0,window.nyamSys?.state?.tickets??c.state.tokens),short=need-have;

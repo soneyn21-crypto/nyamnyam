@@ -64,12 +64,12 @@
    {id:'x-mileage30',section:'money',grant:()=>addMileage(30),currency:'gold',price:900,name:'마일리지 30',art:pile(kitIcon('medal-purple'),3),detail:'원하는 요리몬과 바꿀 수 있는 마일리지를 골드로 사요.'},
    {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:kitIcon('coin'),detail:'골드 3,000을 바로 받아요.'},
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:kitIcon('chest'),detail:'골드 20,000을 바로 받아요.',hot:true},
-   {id:'c-tokens10',section:'money',grant:()=>addTokens(10),currency:'cash',price:500,name:'뽑기권 10장',art:kitIcon('ticket'),detail:'요리몬 뽑기권 10장.'},
-   {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:1400,name:'뽑기권 30장',art:pile(kitIcon('ticket'),2),detail:'요리몬 뽑기권 30장 · 낱장보다 100다이아 싸요. 30장 뽑기는 3장을 더 줘요.'},
-   {id:'c-tokens100',section:'money',grant:()=>addTokens(100),currency:'cash',price:4500,name:'뽑기권 100장',art:pile(kitIcon('ticket'),3),detail:'요리몬 뽑기권 100장 · 낱장보다 500다이아 싸요. 100장 뽑기는 15장을 더 줘요.',hot:true},
+   {id:'c-tokens10',section:'money',grant:()=>addTokens(10),currency:'cash',price:100,name:'뽑기권 10장',art:kitIcon('ticket'),detail:'요리몬 뽑기권 10장.'},
+   {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:290,name:'뽑기권 30장',art:pile(kitIcon('ticket'),2),detail:'요리몬 뽑기권 30장 · 10장씩 살 때보다 10다이아 싸요. 30장 뽑기는 3장을 더 줘요.'},
+   {id:'c-tokens100',section:'money',grant:()=>addTokens(100),currency:'cash',price:900,name:'뽑기권 100장',art:pile(kitIcon('ticket'),3),detail:'요리몬 뽑기권 100장 · 10장씩 살 때보다 100다이아 싸요. 100장 뽑기는 15장을 더 줘요.',hot:true},
    {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('SSR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(cardUnitName(r.id)+' 카드가 SSR 등급이 됐어요!');return true},currency:'cash',price:300,name:'SSR 카드 확정권',art:kitIcon('ur-ticket'),detail:'가진 요리몬 중 1장을 SSR 등급(공격 +35%)으로 올려 줘요.'},
    {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:60,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3.',hot:true},
-   {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(2);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 뽑기권 2장 + 비상 냄비 2개'}
+   {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(2);inv.add('revive',2);return true},currency:'cash',price:99,name:'시작 꾸러미',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 뽑기권 2장 + 비상 냄비 2개'}
   ];
   if(inv)items.push(...STACK);
   // 다이아 판매소(충전): 출시 때 실제 결제에 연결할 자리. 베타에서는 결제 없이 바로 지급(대표 승인 전 실결제 금지)
@@ -77,11 +77,11 @@
   const charges=CHARGE.map(([n,bonus,won],i)=>({id:'d-'+n,section:'charge',charge:true,bonus,base:n,dia:n+bonus,won,name:'다이아 '+n.toLocaleString('ko-KR')+(bonus?' +'+bonus:''),art:pile(kitIcon('diamond'),i+1),category:'money',hot:i===3,
     detail:'다이아 '+(n+bonus).toLocaleString('ko-KR')+'개'+(bonus?' ('+n+'+'+bonus+')':'')+' · ₩'+won.toLocaleString('ko-KR')}));
   // 실결제(원화) 상품은 결제가 연결되기 전까지 '판매 안 함'으로 막는다(출시 요건 R03). 연결되면 window.NYAM_BILLING_READY=true.
-  const billingReady=()=>!window.NYAM_RELEASE&&window.NYAM_BILLING_READY===true;
+  const billingReady=()=>window.NYAM_BILLING_READY===true;
   const chargeBuy=item=>{if(!billingReady())return;credits.cash+=item.dia;renderShop();status('다이아 '+item.dia.toLocaleString('ko-KR')+'개 충전 완료!')};
   // ── 2026-12-13 대표 지시: 실제 판매 상품 — 맵 스킨 10종 · 데미지 스킨 6종 · 신화 세트(원화 제작 중)
   const RT=window.restTheme;
-  const MAP_PRICE={champagne:600,paris:700,gastro:700,tuscany:600,ivory:800,monte:1200,market:600,stall:800,dessert:700,street:900};
+  const MAP_PRICE={champagne:400,paris:450,gastro:450,tuscany:400,ivory:550,monte:800,market:400,stall:550,dessert:450,street:600};
   const MAP_NAME={champagne:'샴페인 파티 홀',paris:'파리의 밤 비스트로',gastro:'미슐랭 스타 키친',tuscany:'토스카나 노을 정원',ivory:'아이보리 로열 살롱',monte:'몬테카를로 골드 살롱',market:'새벽 활어 시장',stall:'불야성 포장마차 거리',dessert:'달콤 마카롱 궁전',street:'네온 야시장'};
   if(RT)for(const t of RT.list()){
     if(t.id==='house')continue;

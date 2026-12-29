@@ -4,10 +4,10 @@ window.nyamWardrobe=(()=>{
  const styles={
   plum:{name:'매화 꿀청',tag:'일반',price:250,palette:['#692348','#ff528a','#fff0be'],icon:'sl-crescent-pink',
    detail:'피격 불꽃과 스킬 잔광을 매화빛으로 물들여요.'},
-  frost:{name:'빙하 소르베',tag:'고급',price:600,palette:['#133069','#44daff','#eaffff'],icon:'sl-crescent-ice',
+  frost:{name:'빙하 소르베',tag:'고급',price:450,palette:['#133069','#44daff','#eaffff'],icon:'sl-crescent-ice',
    phases:['water','ice','ice','water'],mark:2,
    detail:'물결을 모아 얼음 창을 쏘고, 깨진 빙정이 물보라로 흩어져요.'},
-  eclipse:{name:'일식의 만찬',tag:'최상급',price:1100,palette:['#581c84','#ffaf29','#fff9ba'],icon:'sl-holy-cross',
+  eclipse:{name:'일식의 만찬',tag:'최상급',price:800,palette:['#581c84','#ffaf29','#fff9ba'],icon:'sl-holy-cross',
    phases:['magic','holy','holy','magic'],mark:5,
    detail:'자줏빛 소용돌이에서 황금 창이 솟아요. 묵직한 타격음과 풀코스·수라상 전용 연출도 함께 적용돼요.'}
  };

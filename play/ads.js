@@ -278,5 +278,5 @@
  setTimeout(checkIdle,1800);
  document.getElementById("guest")?.addEventListener("click",()=>setTimeout(checkIdle,650));
  new MutationObserver(()=>{if(!document.getElementById('homeScreen')?.hidden)setTimeout(checkIdle,400)}).observe(document.getElementById('homeScreen')||document.body,{attributes:true,attributeFilter:['hidden']});
- window.nyamAds={available,cfg:CFG,rewarded,left,adFree,setAdFree:v=>!release&&write('adfree',!!v),idleReward,checkIdle,idleState,deals,provider};
+ window.nyamAds={available,cfg:CFG,rewarded,left,adFree,setAdFree:v=>!release&&write('adfree',!!v),grantAdFree:()=>window.NYAM_BILLING_READY===true&&write('adfree',true),idleReward,checkIdle,idleState,deals,provider};
 })();

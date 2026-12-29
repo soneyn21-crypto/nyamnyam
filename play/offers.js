@@ -1,9 +1,9 @@
 // 상품 안내 한 곳: 상품 목록, 구매 창, 권하는 때를 모두 여기서 정한다.
-// 실제 결제는 연결하지 않았다. 공개판(NYAM_LIVE_ECONOMY)에서는 살 수 없고, 권하는 창도 뜨지 않는다.
+// 실제 결제는 연결하지 않았다. 결제를 붙인 판만 NYAM_BILLING_READY=true 를 켠다. 켜지 않으면 살 수 없고, 권하는 창도 뜨지 않는다.
 // 권하는 규칙: 이긴 뒤 로비에서만, 하루 한 번, 살 수 있을 때만. 진 뒤에는 띄우지 않는다.
 (()=>{
  const S=window.nyamSys;if(!S)return;
- const canSell=()=>!(window.NYAM_RELEASE===true||window.NYAM_LIVE_ECONOMY);
+ const canSell=()=>window.NYAM_BILLING_READY===true;
  const won=n=>'₩'+n.toLocaleString('ko-KR');
  const I={t:'art/ui/icon-ticket.webp',e:'art/ui/icon-summon.webp',g:'art/ui/icon-coin.webp'};
  const state=()=>S.state.offer;
@@ -25,6 +25,12 @@
     [[I.t,'뽑기권 모두',s?.all.t+'장'],[I.e,'소환권 모두',s?.all.e+'장']]},
    note:()=>{const s=season();return (s?.wait.steps?'지난 '+s.wait.steps+'단계 보상도 바로 받아요 · ':'')+daysLeft(s?.left||0)+' · 자동 결제 없음'},
    sold:()=>season()?.premium?'이용 중':'',open:()=>S.unlocked('pass')&&!!season()},
+  speed:{name:'전투 3배속 영구',art:'art/kitchen/speed.webp',won:7900,goods:()=>[['art/kitchen/speed.webp','3배속','계속 쓰기']],
+   note:()=>'1·2배속은 누구나 무료 · 계정당 한 번',
+   sold:()=>speedOwned()?'보유 중':''},
+  adfree:{name:'광고 제거',art:'art/kitchen/gift.webp',won:7900,goods:()=>[['art/kitchen/gift.webp','광고 보상','바로 받기']],
+   note:()=>'광고 없이 바로 보상 · 계정당 한 번',
+   sold:()=>window.nyamAds?.adFree()?'보유 중':''},
   tickets10:{name:'뽑기권 10장',art:I.t,won:1200,goods:()=>[[I.t,'뽑기권','10장']],odds:true},
   tickets100:{name:'뽑기권 100+10장',art:I.t,won:11000,goods:()=>[[I.t,'뽑기권','110장']],odds:true}
  };
@@ -42,7 +48,9 @@
   busy=true;
   try{
    if(id==='season'&&!await window.nyamPass.unlock())return false;
-   if(!S.fakeBuy(id))return false;
+   if(id==='speed')buySpeed3();
+   else if(id==='adfree'){if(!await window.nyamAds?.provider().buyAdFree())return false;window.nyamAds.grantAdFree()}
+   else if(!S.fakeBuy(id))return false;
    const parts=id==='season'?['시즌 패스 프리미엄']:id==='sub'?['뽑기권 10장','소환권 5장']:ITEMS[id].goods().map(g=>g[1]+' '+g[2]);
    dispatchEvent(new CustomEvent('nyam-bought',{detail:id}));
    if(id==='season')window.openPass?.();

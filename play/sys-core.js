@@ -567,7 +567,7 @@
  function track(kind,n=1){const w=weekNo(),d=dayKey();if(S.mis.day!==d){S.mis.day=d;S.mis.d={}}if(S.mis.week!==w){S.mis.week=w;S.mis.w={}}S.mis.d[kind]=(S.mis.d[kind]||0)+n;S.mis.w[kind]=(S.mis.w[kind]||0)+n}
  // 가짜 결제: 실제 결제·영수증 서버 없음. 체험용 표시만.
  function fakeBuy(product){
-  if(root.NYAM_RELEASE===true||root.NYAM_LIVE_ECONOMY)return null;
+  if(root.NYAM_BILLING_READY!==true)return null;
   const receipt={id:'fake-'+now().toString(36),product,at:now(),test:true};
   if(product==='tickets10')S.tickets+=10;
   else if(product==='tickets100')S.tickets+=110;   // 할인 묶음(10% 덤)

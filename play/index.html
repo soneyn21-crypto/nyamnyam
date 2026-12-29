@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>@layer fit;</style><meta name="description" content="족보로 요리몬을 불러 길을 지키는 카드 조합 디펜스. 설치 없이 바로 해 보세요."><meta property="og:type" content="website"><meta property="og:title" content="냠냠디펜스"><meta property="og:description" content="족보로 요리몬을 불러 길을 지키는 카드 조합 디펜스. 설치 없이 바로 해 보세요."><meta property="og:url" content="https://soneyn21-crypto.github.io/nyamnyam/play/"><meta property="og:image" content="https://soneyn21-crypto.github.io/nyamnyam/play/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="preload" as="script" href="pack.js?v=f81a41dc46"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>window.nyamHad=(()=>{try{return localStorage.length>0}catch{return false}})()</script><script src="bootlane.js?v=1"></script><script src="clock.js?v=1"></script><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=first1"><style>@layer entry36 {
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>@layer fit;</style><meta name="description" content="족보로 요리몬을 불러 길을 지키는 카드 조합 디펜스. 설치 없이 바로 해 보세요."><meta property="og:type" content="website"><meta property="og:title" content="냠냠디펜스"><meta property="og:description" content="족보로 요리몬을 불러 길을 지키는 카드 조합 디펜스. 설치 없이 바로 해 보세요."><meta property="og:url" content="https://soneyn21-crypto.github.io/nyamnyam/play/"><meta property="og:image" content="https://soneyn21-crypto.github.io/nyamnyam/play/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="preload" as="script" href="pack.js?v=b804b04ef7"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>window.nyamHad=(()=>{try{return localStorage.length>0}catch{return false}})()</script><script src="bootlane.js?v=1"></script><script src="clock.js?v=1"></script><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=first1"><style>@layer entry36 {
  #homeScreen #welcome #entryTools{
   position:fixed!important;inset:max(2.8dvh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) auto auto!important;
   display:flex!important;align-items:stretch!important;gap:1vw!important;padding:0!important;
@@ -3181,7 +3181,7 @@ function collectionCore(recipes,random=Math.random,clock=()=>Date.now(),availabl
  ["basketSkin","바구니·주방 스킨","재료 바구니와 주방을 꾸며요.",false],
  ["rankSkin","족보·합성 연출","족보 완성 및 합성 효과를 바꿔요.",false],
  ["mythic","세계 요리 컬렉션","나라별 요리몬을 테마로 한 외형 세트예요.",false],
- ["adfree","광고 제거","지금은 광고 없이 플레이할 수 있어요.",false],
+ ["adfree","광고 제거","광고 없이 바로 보상을 받아요.",false],
  ["speed","전투 3배속","솔로 전투를 세 배 빠르게 진행해요.",false],
  ["preset","프리셋","자주 쓰는 설정을 저장하고 불러와요.",false],
  ["vip","냠냠 단골","프로필에 단골 표시를 달아요.",false],
@@ -5542,12 +5542,14 @@ const SPEED_OWNED_KEY=globalThis.NYAM_RELEASE===true?'nyamnyam.play.release.spee
 // 3배속 영구 이용권 보유 여부. 별도 샌드박스에서는 처음부터 풀려 있음.
 function speedOwned(){try{return window.BETA_UNLIMITED===true||localStorage.getItem(SPEED_OWNED_KEY)==='1'}catch{return window.BETA_UNLIMITED===true}}
 function buySpeed3(){
- if(globalThis.NYAM_RELEASE===true||window.NYAM_LIVE_ECONOMY)return false;
- // 출시 전: 실제 결제 없이 즉시 지급(테스트 규칙). 출시 때 결제 연결 지점.
+ if(window.NYAM_BILLING_READY!==true)return false;
+ // 결제 연결 지점. 영수증을 남기고, 복원하면 보유로 되돌린다.
+ try{const k='nyamnyam.play.receipts.v1',l=JSON.parse(localStorage.getItem(k)||'[]');l.push({sku:'speed',won:7900,at:Date.now()});localStorage.setItem(k,JSON.stringify(l))}catch{}
  try{localStorage.setItem(SPEED_OWNED_KEY,'1')}catch{}
  speed=preferredSpeed=3;close();
  try{if(player&&playing){battleMoment('3배속 해금!','영구 이용권 · 지금 바로 3배속',true);render()}}catch{}
 }
+function restoreSpeed3(){try{if(JSON.parse(localStorage.getItem('nyamnyam.play.receipts.v1')||'[]').some(r=>r.sku==='speed')){localStorage.setItem(SPEED_OWNED_KEY,'1');return true}}catch{}return false}
 function speedTrialActive(){return speedOwned()||!!speedTrial(false).active}
 function startSpeedTrial(){
  if(speedTrial().available){
@@ -5565,7 +5567,7 @@ function openSpeedTrial(){
  if(speedOwned()){speed=preferredSpeed=3;render();return}
  const trial=speedTrial();
  const buttons=[['1배속으로',()=>{speed=preferredSpeed=1;close()}],['2배속 유지',close]];
- if(!window.NYAM_RELEASE&&window.NYAM_BILLING_READY===true)buttons.unshift(['3배속 영구 구매 · 7,900원',buySpeed3,'primary wide']);
+ if(window.NYAM_BILLING_READY===true)buttons.unshift(['3배속 영구 구매 · 7,900원',buySpeed3,'primary wide']);
  if(trial.available)buttons.unshift(['24시간 무료 체험',()=>{
   if(startSpeedTrial()){speed=preferredSpeed=3;close()}
   else dialog('3배속 체험','<p>저장 설정과 체험 기간을 확인해요.</p>',[['닫기',close]])
@@ -7596,7 +7598,7 @@ if(globalThis.PANTRY_DATA){
 $('summary').onclick=()=>window.stdShowHand?.(player)?undefined:player.hand?$('detailsButton').click():$('rankbook').click();
 $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('summary').click()}};
 scheduleBattleFrame();
-</script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=lesson1"></script><script src="install.js?v=polish46_1229c"></script><script src="hero-grade.js?v=one1"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=hold1"></script><script src="wardrobe.js?v=47"></script><script src="yoriskin.js?v=6"></script><script src="shop.js?v=qty1_1229c"></script><script src="lobby.js?v=ask7"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=t69_1229c"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=own1"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=pass1_1229c"></script><script src="gacha-fx.js?v=63"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2_1229c"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=first1"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr4"></script><script src="hitfeel.js?v=tidy1"></script><script src="volleys41.js?v=y121"></script><script src="finale.js?v=y121"></script><script src="battlefx.js?v=rig2"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2_1229c"></script><script>
+</script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=lesson1"></script><script src="install.js?v=polish46_1229c"></script><script src="hero-grade.js?v=one1"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=hold1_1229c"></script><script src="wardrobe.js?v=47_1229c"></script><script src="yoriskin.js?v=6_1229c"></script><script src="shop.js?v=qty1_1229c"></script><script src="lobby.js?v=ask7"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=t69_1229c"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=own1"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=pass1_1229c"></script><script src="gacha-fx.js?v=63"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2_1229c"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=first1"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr4"></script><script src="hitfeel.js?v=tidy1"></script><script src="volleys41.js?v=y121"></script><script src="finale.js?v=y121"></script><script src="battlefx.js?v=rig2"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2_1229c"></script><script>
 for(const joker of JOKERS)joker.desc=window.stdCoinUnit?.conv(joker.desc)??joker.desc;
 </script><script src="rankfx.js?v=64"></script><script src="coinfx.js?v=polish39"></script><script src="juice.js?v=one41"></script><script src="turn.js?v=66_1229c">
 </script><script src="handlock.js?v=finish47"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1-high3-pwr2-h16"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1-high3-pwr2-128_1229c"></script><script src="coach.js?v=lesson1_1229c"></script><script src="helper.js?v=polish46"></script><script>
@@ -8371,7 +8373,7 @@ $('homePaid').onclick=()=>openCollectionFromLobby('paid');
 })();
 function resumeFirstCollection(){if(sessionStarted||document.getElementById('boot'))return false;if(firstGuideCollection){enterLobby();$('collectionOpen').click();return true}return true}
 if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection){const observer=new MutationObserver(()=>{if(!$('boot')){observer.disconnect();resumeFirstCollection()}});observer.observe(document.body,{childList:true});}}
-</script><script src="fun2.js?v=t66_1229c"></script><script src="ads.js?v=idle2_1229c"></script><script src="sys-core.js?v=names1_1229c"></script><script src="v53-motion.js?v=cook3"></script><script src="v53.js?v=g3_1229c"></script><script src="celestial45.js?v=skin2"></script><script src="divinity41.js?v=skin1"></script><script src="variety60.js?v=home3"></script><script src="sys-ui.js?v=names1_1229c"></script><script src="offers.js?v=of1"></script><script src="tally.js?v=1"></script><script src="invite.js?v=1"></script><script src="grow.js?v=ask7_1229c"></script><script src="sys-battle.js?v=names1"></script><script src="sys-tutorial.js?v=lesson1"></script><script src="horde1216.js?v=local100-release53"></script><script src="ui1216.js?v=hud98"></script><script src="portrait1216.js?v=lesson1_1229c"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=entry36"></script><script src="freshness1216.js?v=f4"></script></template>
+</script><script src="fun2.js?v=t66_1229c"></script><script src="ads.js?v=idle2_1229c"></script><script src="sys-core.js?v=names1_1229c"></script><script src="v53-motion.js?v=cook3"></script><script src="v53.js?v=g3_1229c"></script><script src="celestial45.js?v=skin2"></script><script src="divinity41.js?v=skin1"></script><script src="variety60.js?v=home3"></script><script src="sys-ui.js?v=names1_1229c"></script><script src="offers.js?v=of1_1229c"></script><script src="tally.js?v=1"></script><script src="invite.js?v=1"></script><script src="grow.js?v=ask7_1229c"></script><script src="sys-battle.js?v=names1"></script><script src="sys-tutorial.js?v=lesson1"></script><script src="horde1216.js?v=local100-release53"></script><script src="ui1216.js?v=hud98"></script><script src="portrait1216.js?v=lesson1_1229c"></script><script src="orient1216.js?v=o4"></script><script src="taprescue1216.js?v=t1"></script><script src="noticestack1216.js?v=entry36"></script><script src="freshness1216.js?v=f4"></script></template>
 <script>
 (async function startKitchen(){
  const template=document.getElementById('gameScripts');
@@ -8437,7 +8439,7 @@ if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection)
  globalThis.nyamFirst=['logo','hall2','tools','pieces','menu','actions','dishes','guardian-actions','evo-food-r02','field-orchard','field-edge','button-jade','button-gold'];
  for(const n of nyamFirst){const link=document.createElement('link');link.rel='preload';link.as='image';link.href=n+'.webp'+(n==='pieces'?'?v=r7':'');document.head.append(link)}
  // 묶음이 12초 넘게 안 오면 새 주소로 한 번 더 부탁한다. 둘 중 먼저 온 것을 쓴다(글만 담겨 있어 두 번 와도 괜찮다)
- const packUrl=new URL('pack.js?v=f81a41dc46',document.baseURI).href,wait=ms=>new Promise(done=>setTimeout(done,ms));
+ const packUrl=new URL('pack.js?v=b804b04ef7',document.baseURI).href,wait=ms=>new Promise(done=>setTimeout(done,ms));
  await Promise.race([load(packUrl),wait(12000).then(()=>globalThis.nyamPack||load(packUrl+'&again=1')).then(ok=>ok||wait(20000)),wait(32000)]);
  fetchAhead();
  let breath=performance.now();
