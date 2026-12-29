@@ -106,7 +106,7 @@ un(){const d=S.deck[di],y=N.synergy(S,d),id=d[sel],u=id&&S.units[id],nb=N.nextBo
  ${near.map(s=>`<div class="hint">${face(s.miss[0],1,have(s.miss[0])?'':'dark')}<span>${BY[s.miss[0]].food}만 더하면 <b>${SETS[s.i][0]}</b></span></div>`).join('')}
  <div class="row"><b class="lvb">${sel+1}</b><div><h3>${sel+1}번 자리 <small>Lv ${S.slot[sel]}</small></h3><p>레벨은 자리에 남아요</p></div>${btn('go',`data-lv="${sel}" data-w="s" data-c="${N.lvCost(S.slot[sel])}"`,'레벨업','spice',num(N.lvCost(S.slot[sel])))}</div>
  <button class="line" data-info="${nb}">${nb}단계 보스 약점은 <b class="e-${N.taste(nb)}">${EL[N.taste(nb)].n}</b></button>
- <button class="dexb" data-dex="1">${ico('icon-recipebook')}<div><h3>요리몬 도감 <small>${own.length} / ${UNITS.length}</small></h3><p>${dexN()?`새로 등록할 요리몬 ${dexN()}`:`모든 피해 +${(N.dexB(S).all*100).toFixed(1)}%`}</p></div><b>열기</b>${dexN()?`<i class="dot" style="right:8px;top:6px"></i>`:''}</button>
+ <button class="dexb" data-dex="1">${ico('icon-recipebook')}<div><h3>요리몬 도감 <small>보유 ${own.length} / ${UNITS.length}</small></h3><p>${dexN()?`새로 등록할 요리몬 ${dexN()}`:`모든 피해 +${(N.dexB(S).all*100).toFixed(1)}%`}</p></div><b>열기</b>${dexN()?`<i class="dot" style="right:8px;top:6px"></i>`:''}</button>
  <div class="cat">${Object.keys(CATS).map(k=>`<button data-cat="${k}" class="${k===ct?'on':''}">${CATS[k].n}</button>`).join('')}<button class="srt" data-sort="1">${{g:'등급순',s:'별순',p:'전투력순'}[sr]}</button></div>
  ${C2.o?`<div class="cv">${C2.o.map(o=>{const a=UNITS.filter(x=>String(C2.f(x))===String(o[0]));return`<button data-cv="${o[0]}" class="chip ${String(cv)===String(o[0])?'on':''} ${o[2]||''}">${o[1]} ${a.filter(x=>have(x.id)).length}/${a.length}</button>`}).join('')}</div>`:''}
  ${ct!=='all'&&(cv===undefined||cv===null)?C2.o.map(o=>{const a=mine.filter(x=>String(C2.f(x))===String(o[0]));return a.length?`<h4>${o[1]} ${a.length}</h4><div class="grid">${a.map(x=>card(x,d)).join('')}</div>`:''}).join(''):`<div class="grid">${mine.map(x=>card(x,d)).join('')}</div>`}
@@ -438,7 +438,7 @@ function stageR(p,x,cb){const b=BY[x.id],el=b.el,my=x.g>=4,T0=my?2.3:1.5,TI=T0+.
 /* 도감 */
 const dexN=()=>UNITS.filter(u=>N.dexCan(S,u.id)).length;
 let dxT='all';function dex(){const D=N.dexB(S),n=dexN(),L=UNITS.filter(u=>dxT==='all'||u.el===dxT).sort((a,b)=>b.g-a.g||a.id-b.id);popQ.unshift({c:'full',raw:`<div class="gc shop dx"><header><b>요리몬 도감</b><button class="x" data-x="1" aria-label="닫기">${ico('kit-close')}</button></header>
- <div class="dxh"><div><span>도감 등록</span><b>${D.n} / ${UNITS.length}</b></div><div><span>모든 피해</span><b>+${(D.all*100).toFixed(1)}%</b></div></div>
+ <div class="dxh"><div><span>등록</span><b>${D.n} / ${UNITS.length}</b><small>보유 ${UNITS.filter(u=>have(u.id)).length}종${n?` · 누르면 등록`:``}</small></div><div><span>모든 피해</span><b>+${(D.all*100).toFixed(1)}%</b></div></div>
  <div class="ml">${N.MILE.map(m=>`<div class="${D.n>=m[0]?'on':''}"><b>${m[0]}종</b><span>${m[3]}</span></div>`).join('')}</div>
  <div class="cv"><button class="chip ${dxT==='all'?'on':''}" data-dt="all">전체</button>${N.ELS.map(e=>`<button class="chip e-${e} ${dxT===e?'on':''}" data-dt="${e}">${EL[e].n} ${D.c[e]||0}/${UNITS.filter(u=>u.el===e).length}</button>`).join('')}</div>
  ${dxT!=='all'?`<p class="rate">${EL[dxT].n}을 다 모으면 ${EL[dxT].n} 피해 +30%</p>`:''}
