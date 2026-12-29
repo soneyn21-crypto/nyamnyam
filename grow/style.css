@@ -144,7 +144,7 @@ textarea{width:100%;height:86px;border:2px solid #c98d4e;border-radius:12px;back
 .bts button{height:58px;gap:0;padding-top:2px}.bts .lk b{font-size:15px}
 .gs::before{content:"";position:absolute;inset:9%;border-radius:16%;background:radial-gradient(#fffaf0,var(--g2,#d9c29c) 85%);z-index:0}.gs:not(.q-){background:none}.gs.q-::before{display:none}.gimg{width:98%}.fs{inset:-21%}.gl .gs{height:min(calc(25% - 8px),64px)}.gs.big{width:120px;margin:34px auto 30px}.gd .gs{width:44px;margin:9px 4px 0}
 .gst{flex:1;min-height:0;align-content:end}.gc:not(.shop):not(:has(.rg)){justify-content:space-between}.gsh{grid-template-columns:1fr 1.55fr 1fr;margin:0 -8px;width:calc(100% + 16px)}.gsh .hif:nth-child(2){margin:0 -12% ;z-index:1}
-.sl h4{position:sticky;top:-3px;z-index:7;height:34px;display:grid;place-items:center;margin:10px 40px 7px;border:solid transparent;border-width:0 30px;border-image:url(ui/chip.webp) 0 30 fill/0 10px;color:#ffe9b8;font-size:16px;text-shadow:0 1px 2px #3a1608}
+.sl h4{position:relative;height:34px;display:grid;place-items:center;margin:10px 40px 7px;border:solid transparent;border-width:0 30px;border-image:url(ui/chip.webp) 0 30 fill/0 10px;color:#ffe9b8;font-size:16px;text-shadow:0 1px 2px #3a1608}
 @media(max-height:700px){.row{min-height:72px;padding:6px 2px}#cook #bCook{--h:52px}#cook .btn>span{padding-top:3px}.gl .gs{height:min(calc(25% - 7px),50px)}.gsh{grid-template-columns:1fr 1.3fr 1fr}}
 .row>div{padding-top:4px}.good{grid-template-columns:54px minmax(0,1fr) 106px}.good .btn{font-size:14px}.good:has(.sg){min-height:94px}
 #main{z-index:3}#sk{z-index:2}#pend{inset:auto 0 0;min-height:100%}
@@ -345,9 +345,22 @@ header{grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 4
 .mobp{display:block;background:url(mob/all.webp) 0 0/600% 400% no-repeat;aspect-ratio:1;filter:drop-shadow(0 6px 4px #0008)}.mobs{position:absolute;inset:0;z-index:1}.mobs .mobp{position:absolute;width:33%}.mobs .m0{left:6%;bottom:40%;width:25%}.mobs .m1{right:7%;bottom:42%;width:25%}.mobs .m2{left:2%;bottom:20%}.mobs .m3{right:2%;bottom:21%}.mobs .m4{left:28%;bottom:15%;width:44%}.bs .mobs{position:relative;inset:auto;width:220px;height:130px}
 #dgR>img{width:40px;height:40px;object-fit:contain}.dgi .rr>img{width:38px;height:38px;object-fit:contain}.dgi .rr u{display:block;text-decoration:none;font-size:12px;opacity:.8}
 /* 솥 강화: 준비되면 막대 대신 진짜 단추 */
-#potL .upg{grid-column:2/-1;--h:40px;height:40px;font-size:17px;width:100%;animation:upg .7s infinite alternate cubic-bezier(.3,0,.7,1);pointer-events:none}#potL.rdy{animation:none}#potL.rdy em{display:none}@keyframes upg{to{transform:scale(1.03);filter:brightness(1.12)}}
+#potL .upg{grid-column:2/-1;--h:40px;height:40px;font-size:17px;width:100%;animation:upg .7s infinite alternate cubic-bezier(.3,0,.7,1)}#potL.rdy{animation:none}#potL.rdy em{display:none}@keyframes upg{to{transform:scale(1.03);filter:brightness(1.12)}}
 #bBoss:not([hidden])~#tip{bottom:61px}
 .rvb{background-image:url(ui/home_bg.webp)}
 #load h1 small{display:block;font-size:.5em;margin-top:6px;letter-spacing:.06em;color:#ffd98a}
 @media(max-height:700px){#bBoss:not([hidden])~#tip{display:none}}
 #load h1{position:relative}#load h1 small{text-align:center;width:100%;position:absolute;left:0;right:0;top:calc(100% + 2px);margin:0;font-size:17px}#load h1+.bar{margin-top:34px}
+
+.dgc>img{position:absolute;left:9px;top:8px;width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
+/* 요리몬이 등급 띠의 글씨를 밟지 않게 */
+.card .face,.slot .face{left:10%;width:80%;top:14.5%}.card .rb,.slot .rb{text-shadow:0 1px 0 #2a0f05,0 0 3px #2a0f05,0 0 3px #2a0f05}
+.t-ab .row{padding:4px 3px;min-height:66px}
+/* 뽑기: 신화 요리몬 셋이 주방 단 위에 선다 */
+#pop:has(.gst){overflow-x:clip}.gst{--b:min(155vw,744px)}.gst::before{content:"";position:absolute;z-index:-1;left:50%;width:var(--b);aspect-ratio:1236/1320;transform:translateX(-50%);bottom:calc(58px - var(--b)*.224);background:url(ui/home_bg.webp) 0 0/100% 100%;-webkit-mask:linear-gradient(#000 82%,#0000 99%);mask:linear-gradient(#000 82%,#0000 99%)}#pop:has(.gst)::before{display:none}
+#pop:has(.gst){background:linear-gradient(#4a1a0a,#2a120a 30%)}
+.card .rb .dl.new{display:block;padding:1px 8px 2px;border-radius:9px;background:#3f8f22;color:#fff;font-weight:400;font-size:11.5px;line-height:1.15;box-shadow:0 0 0 1.5px #d8ffb8;text-shadow:0 1px 0 #1c4a0a}
+@media(max-width:359px){.card .rb .dl.new{font-size:9.5px;padding:0 5px 1px;border-radius:7px}.dx .card .pn{font-size:10.5px;line-height:1.02}.rate{font-size:11.5px!important;white-space:nowrap}.pill b{font-size:13px}#cook .btn small,#bBt span,#bAuto span{font-size:11px}.tg,.ops label,.opt{font-size:12.5px}}
+/* 솥 게이지 글씨가 막대 안에 들어가게, 큰 버튼 두 줄은 금테 안쪽에 */
+#potL .pg{height:28px;border-width:6px 12px}#potL .pg span{inset:-6px -12px;font-size:14px;line-height:1;text-shadow:0 1px 2px #3a1505,0 0 3px #3a1505,0 0 3px #3a1505}
+#cook #bCook>span{padding:9px 0 3px}#act .btn>span{padding:9px 0 2px}#act .btn{font-size:19px}

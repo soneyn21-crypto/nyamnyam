@@ -51,7 +51,7 @@ const SP={},spr=G.spr=(id,f)=>{const key=id+'_'+f;let c=SP[key];if(!c){const i=i
 /* 주인공: 맨몸 위에 낀 장비를 부위별로 겹쳐 한 판으로 만든다. 유료 스킨을 켜면 장비와 상관없이 통그림 */
 const HK=NKH[0],HS=NKH[1],HC={},ELB=[408,436]; // ELB: 칼 든 팔꿈치
 G.heroKey=(S,o={})=>{const g=o.g??S.hero.g,sk=o.s??S.hero.s[g];return sk>=0?g+'s'+sk:g+'|'+(o.bare?Array(8).fill('-'):S.gear.map(x=>x?x.q:'-')).join(',')};
-G.heroPic=k=>{let c=HC[k];if(c){c.at=G.T;return c}const g=+k[0];if(k[1]==='s'){const i=im('hr/s'+g+k[2]);if(!ok(i))return null;const[w,h,f]=HS[g*6+ +k[2]];const b=pc(w,h);b.getContext('2d').drawImage(i,0,0);wet(b);return HC[k]={b,ax:f,ay:h-3,h,at:G.T}}
+G.heroPic=k=>{let c=HC[k];if(c){c.at=G.T;return c}const g=+k[0];if(k[1]==='s'){const i=im('hr/s'+g+k[2]+(k==='0s1'||k==='1s0'?'b':''));if(!ok(i))return null;const[w,h,f]=HS[g*6+ +k[2]];const b=pc(w,h);b.getContext('2d').drawImage(i,0,0);wet(b);return HC[k]={b,ax:f,ay:h-3,h,at:G.T}}
  const q=k.slice(2).split(',').map(x=>x==='-'?-1:+x),at=[im('hr/'+g+'b')],use=[...new Set(q.filter(x=>x>=0))];for(const x of use)at.push(im('hr/'+g+x));if(!at.every(ok))return null;
  const b=pc(624,750),a=pc(624,750),f=pc(624,750),dr=(c,i,m,p)=>{const r=HK[g][m][p];if(r)c.drawImage(i,r[0],r[1],r[2],r[3],r[4],r[5],r[2],r[3])},x=b.getContext('2d'),y=a.getContext('2d'),B=at[0],I=n=>at[1+use.indexOf(n)],pt=(c,s,p)=>q[s]>=0&&dr(c,I(q[s]),q[s]+1,p??s);
  pt(x,5,8);dr(x,B,0,'b');dr(x,B,0,q[1]>=0?'h':'n');pt(x,4);pt(x,7);pt(x,5);pt(x,6);pt(x,3);pt(x,2);pt(x,1);
@@ -170,7 +170,7 @@ G.cover=v=>{if(v===!!G.cov)return;G.cov=v;if(v){G.keep=Object.keys(IM).filter(p=
 /* 피해 */
 function hurt(f,L,crit,o={}){if(f.hp<=0)return;if(f.weak>0)L+=lg(1.2);
  if(f.rule==='star'&&o.el&&o.el===G.dun?.im&&!(G.dun.chg>0)){L-=1;if(see()&&R()<.25)say(f,'안 통함')}{const a=Math.min(f.hp,Math.pow(10,Math.min(4,L-f.L)))*(f.run?Math.pow(10,f.L-G.dun.L):1);if(G.dun&&(f.main||f.run)&&who)(G.dun.by||(G.dun.by={}))[who]=(G.dun.by[who]||0)+a;f.hp-=Math.pow(10,Math.min(4,L-f.L))}f.hit=.16;
- if(see()){if(txt.length<30||crit){const tx=f.x+(R()-.5)*30;let ty=f.y-f.z-f.h*.75-R()*6,n=0;while(n<5&&txt.some(t=>t.t<.42&&Math.abs(t.x-tx)<46&&Math.abs(t.y-t.t*26-ty)<15)){ty-=16;n++}if(n<5||crit)txt.push({x:tx,y:ty,s:G.big(L),c:crit,b:o.big,t:0})}if(o.el&&fx.length<50)add('old',{el:o.el,x:f.x,y:f.y-f.z-f.h*.45,d:.3,z:f.boss?100:76});if(o.spark)add('sheet',{p:'fx/spark',n:6,cw:256,ch:256,x:f.x-6,y:f.y-f.z-f.h*.5,w:f.boss?90:64,d:.22,rot:R()*6});emit('sfx','hit')}
+ if(see()){if(txt.length<(tall()?18:14)||crit&&txt.length<24){const tx=Math.max(34,Math.min(W-(tall()?36:74),f.x+(R()-.5)*30));let ty=f.y-f.z-f.h*.75-R()*6,n=0;while(n<5&&txt.some(t=>t.t<.42&&Math.abs(t.x-tx)<46&&Math.abs(t.y-t.t*26-ty)<15)){ty-=16;n++}if(n<5||crit)txt.push({x:tx,y:ty,s:G.big(L),c:crit,b:o.big,t:0})}if(o.el&&fx.length<50)add('old',{el:o.el,x:f.x,y:f.y-f.z-f.h*.45,d:.3,z:f.boss?100:76});if(o.spark)add('sheet',{p:'fx/spark',n:6,cw:256,ch:256,x:f.x-6,y:f.y-f.z-f.h*.5,w:f.boss?90:64,d:.22,rot:R()*6});emit('sfx','hit')}
  if(f.hp<=0)die(f)}
 function die(f){if(f.run){const d=G.dun;if(d){d.got++;if(f.bag&&see())say(f,'되찾았다!')}}const s=G.farmS,s0=S(),n=f.boss?10:1;s0.gold=ladd(s0.gold,N.mobGold(s)+lg(n)+N.goldMul(s0,st));const mt=Math.pow(10,Math.min(4,st.mat))*(f.boss?5:1);s0.ing+=N.ingPer(s)*st.ingm*(f.boss?5:1);s0.iron+=N.ironPer(s)*mt;s0.kills++;emit('task',0,1);s0.gauge=Math.min(1,s0.gauge+.003);
  if(see()){f.dead=0;f.vx+=60+R()*50;f.vz=Math.max(f.vz,f.boss?120:190+R()*90);f.vr=(R()*4+4)*(f.boss?.3:1);dec2.push(f);coins(f,f.boss?12:1+(R()<.3));emit('sfx','kill');if(f.boss){shake=.45;stop=.09}}}
