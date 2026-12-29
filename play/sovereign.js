@@ -153,7 +153,7 @@ window.sovereign=(()=>{
    if(!short){
     globalThis.stdMusic?.duck?.(3700,.22)
     if(no<91)globalThis.combatAudio?.accent?.(no===77||no===74?'slice':no===76||no===84?'wave':'area')
-    else sound=globalThis.combatAudio?.ui('audio/'+({101:'sovereign100',103:'arrival92',104:'arrival98',105:'sovereign100',106:'arrival97',107:'arrival99',108:'arrival95',109:'arrival93',110:'arrival98',111:'arrival96',112:'arrival97',113:'sovereign91',114:'sovereign100',115:'sovereign100',116:'arrival96',117:'arrival93',118:'sovereign100',119:'arrival97',120:'sovereign91',121:'arrival98'}[no]||(no>=92&&no<=99?'arrival':'sovereign')+no)+'.mp3?v=call2',.94)
+    else sound=globalThis.combatAudio?.ui('audio/'+({101:'sovereign100',103:'arrival92',104:'arrival98',105:'sovereign100',106:'arrival97',107:'arrival99',108:'arrival95',109:'arrival93',110:'arrival98',111:'arrival96',112:'arrival97',113:'sovereign91',114:'sovereign100',115:'sovereign100',116:'arrival96',117:'arrival93',118:'sovereign100',119:'arrival97',120:'sovereign91',121:'arrival98'}[no]||(no>=92&&no<=99?'arrival':'sovereign')+no)+'.mp3?v=own1',.94)
    }
    let pulsed=false
    function frame(now){

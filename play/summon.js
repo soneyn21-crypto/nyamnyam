@@ -391,7 +391,7 @@ window.summonCine=(()=>{
    pose(1140,2,-1,0),pose(1140,3,-1,0),pose(1440,3,0,1),
    pose(1670,3,3,0,1,0)],span);
   if(!short){
-   const sound=globalThis.combatAudio?.ui('audio/tide100.mp3',.94);
+   const sound=globalThis.combatAudio?.ui('audio/tide100.mp3?v=own1',.94);
    if(sound)scene.stopCry=()=>sound.pause();
    globalThis.stdMusic?.duck?.(1850,.24);
   }
