@@ -336,3 +336,8 @@ header{grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 4
 .box>.x.bx{right:4px;top:4px}
 .box:has(>.bx)>h2{padding-inline:40px}
 .dx .cv{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;margin-inline:-6px;padding:2px 6px;justify-content:flex-start}.dx .cv .chip{flex:none;height:44px!important;border-radius:22px;padding:0 14px}
+
+.lgl{display:flex;justify-content:center;gap:4px;margin:6px 0 0}.lgl a{display:flex;align-items:center;min-height:44px;padding:0 8px;font-size:13px;color:#7a4b22;text-decoration:underline;white-space:nowrap}
+.od .hd{font-size:12px;color:var(--sub)}.od .hd em{color:var(--sub)}.btn.soon{line-height:1.15}.btn.soon small{display:block;font-size:12px;opacity:.8}
+#ldS{position:absolute;bottom:14%;display:grid;gap:10px;justify-items:center;color:#fff3d6;font-size:15px}#ldS button{min-height:46px;padding:0 20px;border-radius:14px;background:#ffb52e;color:#4a1f08;font:inherit}
+.od .two2{grid-template-columns:1fr 1fr}

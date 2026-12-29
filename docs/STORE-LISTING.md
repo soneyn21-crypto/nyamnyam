@@ -15,7 +15,7 @@
 | 카테고리 | 전략 (대안: 카드) |
 | 무료/유료 | 무료 (한 번 무료로 올리면 유료로 바꿀 수 없음. 인앱 상품은 나중에 추가 가능) |
 | 연락처 이메일 | 👤 대표가 Play Console에서 입력(공개됨 — 개인 메일 대신 게임 전용 메일 권장) |
-| 개인정보처리방침 | https://soneyn21-crypto.github.io/privacy.html |
+| 개인정보처리방침 | https://soneyn21-crypto.github.io/nyamnyam/play/privacy.html |
 
 ## 2. 짧은 설명 (80자)
 
