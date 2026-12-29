@@ -108,6 +108,14 @@
   if(on.goldx2&&window.stdInv.use('goldx2')){player.stdEco.goldx2=true;used.push('goldx2')}
   useBanner(used);
  }
+ // 창이 떠 있는 동안만 전투를 멈춘다. 단추, 뒤로가기, 다른 코드 등 어떤 길로 닫혀도 멈춤이 남지 않는다(대표 2026-12-29 '전투시작하면 아예 멈춰')
+ function holdWhile(d,who,closed){
+  let held=true;
+  const timer=setInterval(()=>{if(held&&player===who&&d.open&&d.isConnected){paused=true;return}free();closed?.()},120);
+  const free=()=>{if(!held)return false;held=false;clearInterval(timer);if(player===who){paused=false;globalThis.syncBattleSleep?.()}return true};
+  d.addEventListener('close',()=>{if(held){free();closed?.()}});
+  paused=true;return free;
+ }
  function askItems(){
   const have=Object.keys(ITEM).filter(k=>k!=='revive'&&window.stdInv.get(k)>0);   // 비상 냄비는 지기 직전에 묻는다
   if(!have.length)return;
@@ -121,12 +129,11 @@
    b.onclick=()=>{on[k]=!on[k];paint()};paint();row.append(b);
   }
   const go=document.createElement('button');go.type='button';go.className='stdItemGo';go.textContent='전투 시작';
-  const who=player;let held=true;
-  const hold=setInterval(()=>{try{if(held&&player===who)paused=true}catch{}},120);
-  const finish=()=>{if(!held)return;held=false;clearInterval(hold);try{paused=false}catch{}if(d.open)d.close();d.remove();try{if(player===who){applyItems(on);if(typeof render==="function")render()}}catch{}};
+  const who=player;let done=false,free;
+  const finish=()=>{if(done)return;done=true;free?.();if(d.open)d.close();d.remove();try{if(player===who){applyItems(on);if(typeof render==="function")render()}}catch{}};
   go.onclick=finish;d.addEventListener('cancel',e=>{e.preventDefault();finish()});
   d.append(head,row,go);document.body.append(d);
-  try{paused=true;d.showModal();go.focus()}catch{finish()}
+  try{d.showModal();free=holdWhile(d,who,finish);go.focus()}catch{finish()}
  }
  // 전투 시작: 소모품
  const wrapBegin=()=>{
@@ -137,7 +144,12 @@
    try{
     if(solo()){
      player.stdEco={goldx2:false,charm:false};
-     setTimeout(()=>{try{if(solo()&&player.status==='live'&&!player.stdAsked){player.stdAsked=1;askItems()}}catch{}},900);
+     const who=player,ask=()=>{try{
+      if(player!==who||!solo()||who.status!=='live'||who.stdAsked||who.time>0||window.stdTurn?.phase==='fight')return;
+      if(modal||document.querySelector('dialog[open]')||document.hidden||!document.getElementById('homeScreen')?.hidden){setTimeout(ask,350);return}
+      who.stdAsked=1;askItems();
+     }catch{}};
+     setTimeout(ask,900);
     }
    }catch{}
    return out;
@@ -159,8 +171,8 @@
     d.innerHTML='<img alt="" src="pot.webp"><b>적이 넘쳤어요!</b><p>비상 냄비를 쓸까요? · 보유 '+window.stdInv.get('revive')+'개</p><div></div>';
     const row=d.querySelector('div'),yes=document.createElement('button'),no=document.createElement('button');
     yes.type=no.type='button';yes.className='stdItemGo';yes.textContent='비상 냄비 쓰기';no.className='adNo';no.textContent='아껴 두기';
-    let held=true;const hold=setInterval(()=>{try{if(held&&player===s)paused=true}catch{}},120);
-    const end=()=>{held=false;clearInterval(hold);try{paused=false}catch{}if(d.open)d.close();d.remove()};
+    let held=true,free;
+    const end=()=>{if(!held)return;held=false;free?.();if(d.open)d.close();d.remove()};
     yes.onclick=()=>{
      if(!held)return;end();
      if(player!==s||!window.stdInv.use('revive'))return;
@@ -176,7 +188,7 @@
     no.onclick=()=>{if(held)end()};
     d.addEventListener('cancel',e=>e.preventDefault());
     row.append(yes,no);document.body.append(d);
-    try{paused=true;d.showModal()}catch{end()}
+    try{d.showModal();free=holdWhile(d,s,end)}catch{end()}
     return true;
    }catch{return false}
   };

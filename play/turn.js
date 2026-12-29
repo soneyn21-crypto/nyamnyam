@@ -356,5 +356,25 @@ body[data-turn="fight"] .pairSpark{display:none}
   dispatchEvent(new Event('nyamturnui'));
  },300);
  controls();
+ // 전투 지킴이: 싸우는 중인데 화면에 아무 창도 연출도 없이 시간이 1.6초 넘게 서 있으면 붙들고 있는 것을 모두 놓고 다시 흐르게 한다.
+ // 쉬는 화면에서는 stdPower.every 가 함께 멈추므로 보통 setInterval 을 쓴다.
+ let lastClock=-1,still=0;
+ const HOLDERS='dialog[open],.summonScene,.rfx,.stdCine,.stdHelper:not([hidden]),.nyGuide:not([hidden]),.tour:not([hidden])';
+ function watch(){
+  const s=typeof player!=='undefined'?player:null;
+  if(!s||phase!=='fight'||!on()||owner!==s||!playing||ended||s.status!=='live'||s.adHold||s.restByUser&&paused||tutorialActive||document.hidden||
+     !document.getElementById('homeScreen')?.hidden||!document.getElementById('overlay')?.hidden||s.time!==lastClock||
+     [...document.querySelectorAll(HOLDERS)].some(e=>e.getClientRects().length)){lastClock=s?s.time:-1;still=0;return}
+  if(++still<4)return;
+  still=0;
+  noteStall('멈춤 '+JSON.stringify({w:s.stageNo+'-'+s.levelNo,t:s.time,paused,modal,rank:!!window.stdRankPaused?.(),cine:!!window.summonCine?.active,frame:!!gameFrame,rest:!!restFrame,sleep:document.documentElement.classList.contains('battleSleeping')}));
+  try{window.stdRankFx?.cancel?.()}catch{}
+  try{window.stdHoldRank?.(null)?.()}catch{}
+  try{window.summonCine?.cancel()}catch{}
+  paused=modal=false;
+  cancelAnimationFrame(gameFrame);clearTimeout(restFrame);gameFrame=restFrame=0;
+  syncBattleSleep();
+ }
+ setInterval(watch,400);
  window.stdTurn={syncCounters,restoreTurn,snapshot:()=>on()?{phase,kills:waveStartKills}:null,family,handLocked,syncPanel:ui,overtime,prepare,combine,locked,tick,season,factor,description,enabled,on,K,K_EASY,GRADE,ROUNDS,roundOf,preStep,kOf,clock,get phase(){return phase},start};
 })();

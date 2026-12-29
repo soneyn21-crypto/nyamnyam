@@ -250,6 +250,7 @@
   if (typeof window.step === 'function' && !window.step.stdCine) {
     const baseStep = window.step;
     window.step = function (...a) {
+      if (cutCur && !cutCur.isConnected) cutCur = null;
       if (cutCur || window.stdRankPaused()) return;
       const s = a[0], was = s && s.status;
       const out = baseStep.apply(this, a);
