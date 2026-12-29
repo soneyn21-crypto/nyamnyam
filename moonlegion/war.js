@@ -13,8 +13,30 @@ const gear=[
 const sites=['솔바람 관문','동쪽 보루','남부 초소','서녘 망루','황혼 전진기지','북녘 봉화대']
 const orders=['돌격','호위','산개']
 let legacy={ranks:[1,0,0,0,0,0,0,0,0],equip:[0,-1,-1],ore:0,conquests:0}
-try{legacy=JSON.parse(localStorage.getItem('ml-legion-forge'))||legacy}catch{}
-function persist(){try{localStorage.setItem('ml-legion-forge',JSON.stringify(legacy))}catch{}}
+const forgeKey='ml-legion-forge'
+let forgeRaw=null,forgeDamaged=false
+try{
+ forgeRaw=localStorage.getItem(forgeKey)??null
+ if(forgeRaw!==null){
+  const old=JSON.parse(forgeRaw)
+  if(!old||typeof old!=='object'||Array.isArray(old))throw Error('Invalid forge')
+  for(const key of ['ranks','equip','ore','conquests']){
+   const v=old[key]
+   if(Array.isArray(legacy[key])?Array.isArray(v)&&v.length===legacy[key].length&&v.every(Number.isInteger):Number.isFinite(v))legacy[key]=v
+   else forgeDamaged=true
+   delete old[key]
+  }
+  Object.assign(legacy,old)
+ }
+}catch{forgeDamaged=true}
+function persist(){
+ try{
+  if(recovery||(localStorage.getItem(forgeKey)??null)!==forgeRaw)return
+  if(forgeDamaged)archiveDamaged(forgeRaw)
+  const raw=JSON.stringify(legacy)
+  localStorage.setItem(forgeKey,raw);forgeRaw=raw;forgeDamaged=false
+ }catch{msg('장비 기록 저장 실패  ·  저장 공간을 확인하세요','#ff9d9d',6)}
+}
 function worn(k){return legacy.equip[floor(k/3)]===k}
 const spoils=[3,1,6,2,4,7,5,8,0,1,2,6,4,3,5,8]
 const forgeCost=r=>15*r

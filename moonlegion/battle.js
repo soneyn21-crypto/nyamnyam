@@ -56,22 +56,103 @@ function decodeExpedition(data){
  }
  return g
 }
-let saveFailed=false
-function save(){
+const backupKey=saveKey+'-backup'
+let saveFailed=false,lastRaw=null,recovery=null
+function checkExpedition(g){
+ const pos=u=>u&&Number.isFinite(u.x)&&Number.isFinite(u.y)
+ const actor=u=>pos(u)&&Number.isFinite(u.hp)&&u.max>0&&Number.isFinite(u.max)
+ const unit=u=>actor(u)&&Number.isInteger(u.k)&&!!techniques[u.k]&&Number.isInteger(u.id)
+ const list=(a,n)=>Array.isArray(a)&&(n==null||a.length===n)
+ const objects=a=>list(a)&&a.every(o=>o&&typeof o==='object'&&!Array.isArray(o))
+ const numbers=(a,n)=>list(a,n)&&a.every(Number.isFinite)
+ if(!actor(g?.H)||g.H.hp<=0||!Number.isInteger(g.region)||g.region<0||g.region>3||
+    ![g.level,g.xp,g.time,g.id,g.kills,g.lost].every(Number.isFinite)||
+    !objects(g.camps)||g.camps.length!==4||!g.camps.every(o=>typeof o.won==='boolean')||!list(g.units)||!g.units.every(unit)||
+    !list(g.pending)||!g.pending.every(p=>unit(p?.u)&&Number.isFinite(p.t))||
+    !Number.isInteger(g.cycle)||g.cycle<1||!g.history||typeof g.history!=='object'||
+    (g.choices!=null&&(!list(g.choices)||!g.choices.length||!g.choices.every(i=>Number.isInteger(i)&&perks[i])))||
+    !objects(g.shots)||!objects(g.blasts)||!numbers(g.perks,8)||!numbers(g.cd,4)||!numbers(g.cool,4)||
+    (g.front===g.region&&(!objects(g.posts)||!objects(g.bands)||!objects(g.siege)))||
+    (g.hunt?.zone===g.region&&(!objects(g.fields)||!objects(g.mines)))||
+    (g.trophies!=null&&!objects(g.trophies))||(g.travel&&(!g.travel.seen||typeof g.travel.seen!=='object')))
+  throw Error('Invalid expedition data')
+ return g
+}
+function protectSave(reason,raw,backup){
+ recovery={reason,raw,backup}
+ mode='recovery';armed=false;clearInput()
+}
+function archiveDamaged(raw){
+ if(raw==null)return
+ let key=saveKey+'-damaged',n=0
+ while(true){
+  const old=localStorage.getItem(key)
+  if(old===raw)return
+  if(old==null){localStorage.setItem(key,raw);return}
+  key=saveKey+'-damaged-'+(++n)
+ }
+}
+function newAfterArchive(){
+ if(recovery?.reason!=='damaged')return
  try{
-  // A liberated army can still enter free travel. Keep it until the player
-  // explicitly starts the next expedition. Defeat remains permanent.
-  if(!G||H.hp<=0||mode==='defeat')localStorage.removeItem(saveKey)
-  else localStorage.setItem(saveKey,encodeExpedition(G))
+  const {raw,backup}=recovery
+  if(localStorage.getItem(saveKey)!==raw||localStorage.getItem(backupKey)!==backup)return protectSave('changed')
+  archiveDamaged(raw);archiveDamaged(backup)
+  init();save()
+ }catch{if(recovery)recovery.full=true;else protectSave('unavailable')}
+}
+function save(){
+ if(recovery||!G)return
+ try{
+  // A suspended tab must not overwrite a newer checkpoint or undo a defeat.
+  if((localStorage.getItem(saveKey)??null)!==lastRaw)return protectSave('changed')
+  if(H.hp<=0||mode==='defeat'){
+   localStorage.removeItem(saveKey);lastRaw=null
+   localStorage.removeItem(backupKey)
+  }else{
+   const raw=encodeExpedition(G)
+   if(raw===lastRaw)return
+   // Mirror the SAME checkpoint. Rolling back one save could resurrect a fallen ally.
+   // Evict the mirror first on quota pressure, never the primary.
+   try{localStorage.setItem(saveKey,raw)}
+   catch(e){
+    if(e.name!=='QuotaExceededError'||localStorage.getItem(backupKey)!==lastRaw)throw e
+    localStorage.removeItem(backupKey)
+    localStorage.setItem(saveKey,raw)
+   }
+   lastRaw=raw
+   try{localStorage.setItem(backupKey,raw)}
+   catch{localStorage.removeItem(backupKey);throw Error('Backup unavailable')}
+  }
   saveFailed=false
  }catch{
-  if(!saveFailed)msg('저장 실패  ·  브라우저 저장 공간을 확인하세요','#ff9d9d',6)
+  if(!saveFailed)msg('저장 공간 부족 또는 접근 실패  ·  저장을 확인하세요','#ff9d9d',6)
   saveFailed=true
  }
 }
 function init(restore=false,cycle=1){
- G=null
- if(restore)try{G=decodeExpedition(localStorage.getItem(saveKey))}catch{}
+ recovery=null
+ let backup
+ try{lastRaw=localStorage.getItem(saveKey)??null}
+ catch{return protectSave('unavailable')}
+ // Absence is intentional on defeat, including in older clients.
+ if(!restore||lastRaw===null)return startExpedition(null,cycle)
+ try{return startExpedition(checkExpedition(decodeExpedition(lastRaw)),cycle)}
+ catch{
+  try{backup=localStorage.getItem(backupKey)}
+  catch{return protectSave('unavailable')}
+  try{startExpedition(checkExpedition(decodeExpedition(backup)),cycle)}
+  catch{return protectSave('damaged',lastRaw,backup)}
+  try{
+   if(localStorage.getItem(saveKey)!==lastRaw)return protectSave('changed')
+   archiveDamaged(lastRaw)
+   localStorage.setItem(saveKey,backup);lastRaw=backup
+  }catch{return protectSave('unavailable')}
+  msg('백업에서 원정을 복구했습니다','#96ffdc',6)
+ }
+}
+function startExpedition(snapshot,cycle){
+ G=snapshot
  arrivals=[];effects=[];shake=hitstop=0;toast=null;combat=0;lossFlash=0;clearInput();armed=false
  if(!G){
   H={id:0,x:0,y:0,hp:155,max:155,good:true,face:1,walk:0,dash:0,inv:0,combo:0,chain:0,atk:0,flash:0,t:0}

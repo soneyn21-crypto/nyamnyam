@@ -45,7 +45,10 @@ const colorSets=[
  ['#9886ce','#49418593','#e8a0fa6e','#5284dc','#3959a7']
 ]
 let bonds=Array(lineages.length).fill(0),album={},chapter=0
-try{album=JSON.parse(localStorage.getItem('ml-moon-album')||'{}')}catch{}
+try{
+ const old=JSON.parse(localStorage.getItem('ml-moon-album')||'{}')
+ if(old&&typeof old==='object'&&!Array.isArray(old))album=old
+}catch{}
 function record(k){
  if(album[k])return
  album[k]=true

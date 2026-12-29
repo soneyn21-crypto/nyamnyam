@@ -205,6 +205,18 @@ function utility(x,y,s,type){
  add(x-s*25,y-s*25,s*50,s*50,()=>type?toggleSound():pause())
 }
 let paintedMode,paintedRoster
+function drawRecovery(){
+ paintedMode=mode='recovery';paintedRoster=rosterAfter;targets=[]
+ const x=W/2,y=B/2,bad=recovery.reason==='damaged',other=recovery.reason==='changed'
+ c.fillStyle=grad(0,B,'#17182e','#363158');c.fillRect(0,0,W,B)
+ frame(x-275,y-185,550,370,25)
+ ghost(x,y-127,1.36)
+ txt(other?'다른 탭에서 원정이 바뀌었어요':'원정 기록을 보호하고 있어요',x,y-68,30,trim)
+ txt(other?'이 탭의 저장을 멈췄어요.':bad?'원본과 백업을 불러올 수 없어요.':'저장 공간에 접근할 수 없어요.',x,y-17,22,cream)
+ txt(recovery.full?'보관할 공간이 부족해요. 원본은 그대로예요.':bad?'새로 시작해도 손상된 기록은 따로 보관해요.':other?'다른 탭을 닫고 최신 기록을 불러오세요.':'브라우저 저장 권한과 남은 공간을 확인하세요.',x,y+17,20,cyan)
+ button(x,y+76,348,'다시 불러오기',()=>location.reload())
+ if(bad)button(x,y+140,348,'원본 보관 후 새 원정',newAfterArchive,true)
+}
 function drawHud(){
  paintedMode=mode;paintedRoster=rosterAfter
  targets=[]

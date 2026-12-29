@@ -161,7 +161,7 @@ const recipes=[
 const reachText={근접:'자신 주변 4명',무리:'대상 주변 4명',전열:'가까운 2명',부채:'전방 부채꼴 4명',관통:'직선상의 4명',연쇄:'근처로 튕겨 3명',돌입:'돌진 후 2명',강자:'체력이 가장 높은 적',약자:'체력 비율이 가장 낮은 적',후열:'가장 먼 적',낙하:'가장 밀집한 곳의 3명'}
 const traits={
  중독:'3초간 독 피해',침식:'3초간 방어 약화',폭파:'주변 추가 폭발',전염:'기본 효과 2명 전파',
- 치유:'부상자 2명 치료',정화:'동료 3명 해로운 효과 제거',재생:'동료 3명 지속 회복',속박:'1.5초 이동 봉쇄',밀침:'멀리 밀어내기',파쇄:'보호막 파괴 후 일격',감전:'공격 준비 지연',수막:'동료 2명 보호막',회수:'위기의 동료를 후방으로',연타:'두 번 더 베기',관통:'뒤쪽 두 명 추가 타격',표적:'3초간 집중 공격 유도',급양:'동료 3명 기술 충전 단축',방벽:'동료 3명 피해 감소',가속:'동료 3명 공격·이동 가속',축복:'동료 3명 회복 효율 증가',가시:'근접 타격자에게 보복',수면:'피격 전까지 행동 불가',흡수:'자신의 체력 흡수 회복',침묵:'3초간 기술 차단',공포:'시전자로부터 도주',봉인:'회복과 보호막 차단',포획:'시전자 쪽으로 당김',둔화:'3초간 이동 둔화',도발:'시전자를 강제로 공격',약점:'다음 피격 피해 증가',점화:'짧고 강한 화상',추격:'대상 뒤로 이동 후 타격',현혹:'잠시 동료를 공격',냉각:'공격 속도 감소',연쇄:'세 대상에게 추가 전격',고무:'동료 3명 공격력 증가',출혈:'이동 시 두 배 출혈',처형:'체력이 낮을수록 강타',기절:'0.8초간 행동 차단',반사:'원거리 피해 반사'
+ 치유:'부상자 2명 치료',정화:'동료 3명 해로운 효과 제거',재생:'동료 3명 지속 회복',속박:'1.5초 이동 봉쇄',밀침:'멀리 밀어내기',파쇄:'보호막 파괴 후 일격',감전:'공격 준비 지연',수막:'동료 2명 보호막',회수:'위기의 동료를 후방으로',연타:'두 번 더 베기',관통:'뒤쪽 두 명 추가 타격',표적:'3초간 집중 공격 유도',급양:'다른 종족·기사 최대 3팀 충전 단축',방벽:'동료 3명 피해 감소',가속:'동료 3명 공격·이동 가속',축복:'동료 3명 회복 효율 증가',가시:'근접 타격자에게 보복',수면:'피격 전까지 행동 불가',흡수:'자신의 체력 흡수 회복',침묵:'3초간 기술 차단',공포:'시전자로부터 도주',봉인:'회복과 보호막 차단',포획:'시전자 쪽으로 당김',둔화:'3초간 이동 둔화',도발:'시전자를 강제로 공격',약점:'다음 피격 피해 증가',점화:'짧고 강한 화상',추격:'대상 뒤로 이동 후 타격',현혹:'잠시 동료를 공격',냉각:'공격 속도 감소',연쇄:'세 대상에게 추가 전격',고무:'동료 3명 공격력 증가',출혈:'이동 시 두 배 출혈',처형:'체력이 낮을수록 강타',기절:'0.8초간 행동 차단',반사:'원거리 피해 반사'
 }
 wildSkills()
 const counters=(a,b)=>(elements.indexOf(a)-elements.indexOf(b)+4)%4
@@ -350,10 +350,28 @@ function affect(key,u,v,foes,team,power,primary,spread=false){
    a.dots={};a.mark=null;a.slow=0;a.wounded=0
   });break
   case '수막':assist(2,a=>{if(!active(a,'봉인')){status(a,key,4);a.shield=round(power*1.9)}});break
-  case '급양':assist(3,a=>{
-   if(a===H)G.cd[2]=max(0,G.cd[2]-.6)
-   else{let id=(a.good?'a':'e')+a.k;G.spellTime[id]=max(G.time,(G.spellTime[id]||0)-1.6);a.special-=1}
-  });break
+  case '급양':{
+   if(!primary)break
+   // Cooldowns belong to species, not to individual bodies. Supply each once.
+   const helped=new Set([u.k])
+   for(const a of team.filter(a=>a.hp>0&&dist(a,u)<216).sort((a,b)=>a.hp/a.max-b.hp/b.max)){
+    const k=a===H?-1:a.k
+    if(helped.has(k))continue
+    helped.add(k)
+    if(a===H)G.cd[2]=max(0,G.cd[2]-.6)
+    else{
+     const id=(a.good?'a':'e')+k,ready=G.spellTime[id]
+     if(ready>G.time){
+      const cast=G.castAt?.[id]??ready-(a.good?4.2:6)
+      G.spellTime[id]=min(ready,max(G.time,cast+2,ready-1.6))
+     }
+     if(Number.isFinite(a.special))a.special=max(0,a.special-1)
+    }
+    fx('beam',u.x,u.y-20,'#9fffcc',.2,3,{to:a})
+    if(helped.size===4)break
+   }
+   break
+  }
   case '가속':case '방벽':case '재생':case '축복':case '고무':assist(3,a=>status(a,key,3.3));break
  }
 }
@@ -395,6 +413,7 @@ function spell(u,v,foes,team){
  const [b,end]=routeOf(u.k)
  let victims=castTargets(u,v,foes,t.shape)
  let d=(u.good?(8+G.level*.81)*(1+.05*bonds[31]):4+chapter*2.1)*(u.boss?1.32:1)
+ G.castAt??={};G.castAt[id]=G.time
  G.spellTime[id]=G.time+(u.good?4.2:6)
  G.casts[id]=(G.casts[id]||0)+1
  if(u.good)G.uses++

@@ -40,8 +40,13 @@ addEventListener('resize',resize)
 addEventListener('blur',()=>{if(mode==='play'&&armed)pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='play'&&armed)pause();else save();song.pause()}})
 addEventListener('pagehide',save)
+addEventListener('storage',e=>{
+ if(e.storageArea===localStorage&&(e.key===saveKey||e.key===null)&&localStorage.getItem(saveKey)!==lastRaw){
+  protectSave('changed');invalidate()
+ }
+})
 addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(recovery||e.ctrlKey||e.metaKey||e.altKey)return
  let k=e.code
  if(k==='Space'||k.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
@@ -132,6 +137,7 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
 }
 canvas.oncontextmenu=e=>e.preventDefault()
 function step(dt){
+ if(recovery){mode='recovery';return}
  // A pre-hunting save may be installed before the next animation frame.
  if(!G.hunt)startHunt()
  uiTime+=dt
@@ -191,11 +197,11 @@ function step(dt){
    }
    cam.x+=(x-cam.x)*k;cam.y+=(y-cam.y)*k
    cam.zoom+=(zoom-cam.zoom)*dt*2.75
-   if(timer>3){save();timer=0}
+   if(timer>3&&armed){save();timer=0}
   }
  }
 }
-function draw(){world();feedback();drawHud()}
+function draw(){if(recovery){drawRecovery();return}world();feedback();drawHud()}
 // A stopped battle should not redraw hundreds of actors behind a static menu.
 let dirty=true,displayedMode=''
 function invalidate(){dirty=true}
