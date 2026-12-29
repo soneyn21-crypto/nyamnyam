@@ -1,0 +1,447 @@
+// Persistent armory. One copy of each relic, with individually forged ranks.
+const gear=[
+ ['여명의 검','세 번째 검격이 전방에 관통파를 날립니다.'],
+ ['서리 송곳니','돌진으로 맞힌 일반 적의 발을 얼립니다.'],
+ ['혈월 대검','검을 휘두르는 동안 적중 시 체력 회복 · 간격 0.22초'],
+ ['파수꾼 갑옷','체력 35% 미만에서 피격 시 4초 보호막 · 재사용 16초'],
+ ['비늘 망토','돌진을 시작할 때 주변 동료에게 2초 보호막을 줍니다.'],
+ ['불새 흉갑','근접 피격 시 불꽃으로 반격합니다.'],
+ ['영혼 나침반','적 처치 시 천검을 더 빠르게 충전합니다.'],
+ ['달의 성배','집결 시 아군 전체를 정화하고 피해를 32% 줄입니다.'],
+ ['성운의 눈','원소 연계 시 영혼 폭풍 대기 시간이 줄어듭니다.']
+]
+const sites=['솔바람 관문','동쪽 보루','남부 초소','서녘 망루','황혼 전진기지','북녘 봉화대']
+const orders=['돌격','호위','산개']
+let legacy={ranks:[1,0,0,0,0,0,0,0,0],equip:[0,-1,-1],ore:0,conquests:0}
+try{legacy=JSON.parse(localStorage.getItem('ml-legion-forge'))||legacy}catch{}
+function persist(){try{localStorage.setItem('ml-legion-forge',JSON.stringify(legacy))}catch{}}
+function worn(k){return legacy.equip[floor(k/3)]===k}
+const spoils=[3,1,6,2,4,7,5,8,0,1,2,6,4,3,5,8]
+const forgeCost=r=>15*r
+const waveRange=(r=legacy.ranks[0])=>281+16*r
+// Base amounts, before bonds, resistance, overheal and caps. Shared with the fitting room.
+function gearPower(k,r=legacy.ranks[k]){
+ switch(k){
+  case 0:return 12+G.level+4*r
+  case 1:return .65+.24*r
+  case 2:return 2+r
+  case 3:return 38+12*r
+  case 4:return 8+4*r
+  case 5:return 18+6*r
+  case 6:return 4.4+.38*r
+  case 7:return 2+.5*r
+  case 8:return .22+.1*r
+ }
+}
+function forge(k){
+ if(!legacy.ranks[k])return
+ let slot=floor(k/3),cost=forgeCost(legacy.ranks[k])
+ if(!worn(k))legacy.equip[slot]=k
+ else if(legacy.ore>=cost&&legacy.ranks[k]<5){legacy.ore-=cost;legacy.ranks[k]++}
+ else return
+ sound('up');persist();return true
+}
+function loot(id){
+ let k=spoils[chapter*4+id]
+ let first=!legacy.ranks[k]
+ if(first){legacy.ranks[k]=1;if(legacy.equip[floor(k/3)]<0)legacy.equip[floor(k/3)]=k}
+ legacy.ore+=first?8:14;legacy.conquests++;persist()
+ G.loot={at:G.time,item:first?k:null,text:(first?'획득  '+gear[k][0]+'   ·   ':'')+'제련석 +'+(first?8:14)}
+}
+function initWar(){
+ startHunt();G.charge??=0;G.order??=0;G.auto??=true;G.peak??=0
+ G.fragments??=0
+ if(G.front===chapter&&G.posts)return
+ G.siege=[];G.drop=null;G.front=chapter;G.march=null;G.bands=[];G.nextWave=7;G.wave=0
+ G.posts=[[710,-483],[1582,320],[210,1530],[-1120,565],[-2225,-310],[-541,-1450]].map(([x,y],i)=>{
+   let a={x:x*(chapter%2?-1:1),y:y*(chapter>1?-1:1),i,home:[0,1,1,2,2,0][i],meter:0,ours:false,cool:1}
+   for(let j=0;j<8+chapter*2;j++){
+    let u=spawn(camps[a.home].army[(j+i)%8],a.x+cos(j*2.4)*(80+5*j),a.y+sin(j*2.4)*87)
+    u.post=i;u.max=u.hp=round(u.max*(1.16+chapter*.24))
+   }
+   return a
+ })
+}
+function heldPosts(){return G.posts.filter(p=>p.ours).length}
+// Two nearby batteries protect each tribe. The citadel draws on the whole region.
+function fortArmor(id){
+ if(id===3)return max(0,3-heldPosts())*.18
+ return G.posts.reduce((d,p)=>d+(p.home===id&&!p.ours?.18:0),0)
+}
+function deploy(){
+ let bases=G.camps.map((s,i)=>i).filter(i=>!G.camps[i].won)
+ if(!bases.length)return
+ let from=bases[G.wave++%bases.length],a=camps[from],posts=G.posts.filter(p=>p.ours&&!G.bands.some(b=>b.goal===p.i)).sort((p,q)=>dist(a,p)-dist(a,q))
+ let p=posts[0],b={id:G.wave,x:a.x,y:a.y,from,goal:p?.i??-1,n:14+chapter*4+G.wave%3*3,stride:86+chapter*7,dir:ang(a,p||H)}
+ if(p)msg(sites[p.i]+'에 반격대가 접근합니다!',gold)
+ G.bands.push(b)
+}
+function musterRaid(b){
+ b.live=true
+ for(let i=0;i<b.n;i++){
+  let k=camps[b.from].army[(i+b.id)%8],u=spawn(k,b.x,b.y)
+  u.band=b.id;u.side=(i%5-2)*48;u.rank=floor(i/5)*47
+  if(i===2){u.captain=true;u.hp=u.max*=3;u.dmg*=1.36}
+  u.x+=-sin(b.dir)*u.side-cos(b.dir)*u.rank
+  u.y+=cos(b.dir)*u.side-sin(b.dir)*u.rank
+ }
+}
+// An incoming salvo has exactly one command window, led by the first shell.
+// Untagged shells from previous saves keep their original trajectories and damage.
+const parryTime=.65
+function batteriesDown(fort){return fort.broken||0}
+function batteryPoint(id,gun){
+ const a=camps[id]
+ return {x:a.x+(gun?304:-304),y:a.y+(chapter>1?16:-16)-92}
+}
+function siegeLead(){
+ return G.siege.find(b=>b.lead&&!b.side&&!b.response&&b.t>0&&!G.camps[b.fort].won)
+}
+function launchBattery(id,allies){
+ const fort=G.camps[id],down=batteriesDown(fort)
+ if(down>=2)return
+ const count=max(1,1+id+(fortArmor(id)>.3?1:0)-down)
+ fort.fire=5.3-.36*id-2.7*fortArmor(id)+down*1.4
+ fort.volley=(fort.volley||0)+1
+ for(let i=0;i<count;i++){
+  const gun=down?1:i%2,t=1.56+i*.18,src=batteryPoint(id,gun)
+  const target=i&&allies.length?allies[floor(roll()*allies.length)]:H
+  G.siege.push({fort:id,volley:fort.volley,gun,lead:i===0,x:target.x,y:target.y,
+   t,s:t,r:96+chapter*6,side:false,ox:src.x,oy:src.y})
+ }
+ sound('warn')
+}
+// Find an exit from the entire cluster, rather than dodging one circle into another.
+// This search runs once per command, only on threatened front-line troops.
+function retreatPoint(u,zones){
+ let x=u.x,y=u.y
+ if(zones.every(b=>dist(u,b)>b.r+22))return {x,y}
+ const start=ang(H,u)+u.id*.59
+ let best=-Infinity,goal={x,y}
+ for(let j=0;j<12;j++){
+  const a=start+j*PI/6,dx=cos(a),dy=sin(a)
+  let run=0
+  for(const b of zones){
+   const vx=b.x-x,vy=b.y-y,r=b.r+42
+   let cross=vx*dy-vy*dx
+   if(abs(cross)>=r)continue
+   const along=vx*dx+vy*dy,h=sqrt(r*r-cross*cross)
+   if(along-h<run+22)run=max(run,along+h)
+  }
+  const at={x:x+dx*min(run,330),y:y+dy*min(run,330)}
+  bound(at)
+  let gap=40
+  for(const b of zones)gap=min(gap,dist(at,b)-b.r)
+  const score=gap*5-run*.36-max(0,dist(H,at)-420)
+  if(score>best){goal=at;best=score}
+ }
+ return goal
+}
+// A veteran can lead two nearby troops out of a marked blast. This is real
+// movement, not immunity. The existing rescue order and manual scatter win.
+function incoming(){
+ return G.blasts.concat(G.siege.filter(b=>!b.side))
+}
+function evacuationMap(zones=incoming()){
+ return zones.concat(G.mines.filter(m=>!m.good).flatMap(riteObstacles))
+}
+function inBlast(u,b,margin=0){
+ const r=b.r+margin,dx=b.x-u.x,dy=b.y-u.y
+ return dx*dx+dy*dy<r*r
+}
+function threatened(u,b,margin){
+ return inBlast(u,b,margin)&&!(G.bastion&&!b.cap&&underStone(u,b.t))
+}
+function dangerCount(){
+ if(!G.blasts.length&&!G.siege.length)return 0
+ const zones=incoming()
+ if(!zones.length)return 0
+ let n=0
+ for(const u of G.units)if(u.good&&!u.rear&&u.hp>0&&zones.some(b=>threatened(u,b,0)))n++
+ return n
+}
+function veteranCrisis(){
+ let worst
+ for(const u of G.units){
+  if(!u.good||u.rear||u.hp<=0||u.hp>u.max*.45||!(u.wounded>0)||!G.comrades[u.id])continue
+  if(!worst||u.hp/u.max<worst.hp/worst.max)worst=u
+ }
+ return worst
+}
+function guideTroops(allies){
+ const zones=incoming()
+ const rally=G.recall>0
+ let map
+ function send(u,leader){
+  map??=evacuationMap(zones)
+  const at=retreatPoint(u,map)
+  at.until=G.time+.08+max(...zones.filter(b=>inBlast(u,b,20)).map(b=>b.t))
+  at.guide=leader.id
+  u.exitRun=at
+ }
+ let exposed=[]
+ for(const u of allies){
+  if(u.hp<=0||u.retreatUntil>G.time){delete u.exitRun;continue}
+  if(u.exitRun){
+   if(u.exitRun.until<=G.time||G.bastion&&!zones.some(b=>threatened(u,b,8)))delete u.exitRun
+   else if(!zones.some(b=>inBlast(u.exitRun,b,8)))continue
+   else delete u.exitRun
+  }
+  if(!zones.some(b=>b.t<=(rally?2.4:.95)&&threatened(u,b,8)))continue
+  if(rally)send(u,H)
+  else if(G.comrades[u.id]||u.arrived!=null&&G.time-u.arrived<1.6)send(u,u)
+  else exposed.push(u)
+ }
+ if(rally||!exposed.length)return
+ for(const leader of allies){
+  const r=G.comrades[leader.id]
+  if(!r||r.fallen||leader.hp<=0||leader.retreatUntil>G.time||leader.guideReady>G.time||
+    active(leader,'기절')||active(leader,'수면')||active(leader,'봉인'))continue
+  // Prioritize wounded soldiers. A given soldier follows a single signal.
+  const close=exposed.filter(u=>!u.exitRun&&dist(u,leader)<115)
+    .sort((a,b)=>a.hp/a.max-b.hp/b.max)
+  if(!close.length)continue
+  for(const u of close.slice(0,2)){
+   send(u,leader)
+   r.guided=(r.guided||0)+1
+   if(effects.length<145)fx('beam',leader.x,leader.y-27,'#9ffff4',.27,3,{to:u})
+  }
+  leader.guideReady=G.time+3.6
+ }
+}
+function answerSalvo(scatter,lead=siegeLead()){
+ if(mode!=='play'||!lead||lead!==siegeLead()||H.hp<=0)return
+ armed=true
+ const id=lead.fort,fort=G.camps[id]
+ const group=G.siege.filter(b=>b.fort===id&&b.volley===lead.volley&&!b.side)
+ const response=scatter?'spread':lead.t<=parryTime?'counter':'guard'
+ const duration=max(...group.map(b=>b.t))
+ for(const b of group)b.response=response
+ const troops=G.units.filter(u=>u.good&&!u.rear&&u.hp>0)
+ if(scatter){
+  const danger=evacuationMap()
+  for(const u of troops)u.evade=retreatPoint(u,danger)
+  fx('ring',H.x,H.y,cyan,.45,255);sound('dash')
+ }else if(response==='guard'){
+  for(const u of [H,...troops.slice(0,18)])fx('ring',u.x,u.y,'#85bbff',.43,34)
+  sound('guard')
+ }else{
+  // A reflected volley becomes a single friendly shot. Reuse the siege queue so
+  // save, restore and province changes cannot replay a counter or grant extra kills.
+  const dest=batteryPoint(id,lead.gun)
+  fort.fire+=1.4
+  const p=1-lead.t/lead.s
+  const ox=lead.ox+(lead.x-lead.ox)*p,oy=lead.oy+(lead.y-lead.oy)*p-290*sin(PI*p)
+  G.siege=G.siege.filter(b=>!group.includes(b))
+  G.siege.push({...dest,ox,oy,side:true,fort:id,gun:lead.gun,returning:true,t:.54,s:.54,
+    r:248,d:90+6*G.level+min(88,troops.length)*2})
+  let orb={x:ox,y:oy}
+  for(let i=0;i<min(8,troops.length);i++){
+   let u=troops[floor(troops.length*i/min(8,troops.length))]
+   fx('beam',u.x,u.y-25,cyan,.24,4,{to:orb})
+  }
+  fx('beam',H.x,H.y-35,gold,.28,8,{to:orb})
+  fx('nova',ox,oy,gold,.34,127,{other:cyan})
+  punch(1.12,H,orb,gold);sound('magic')
+ }
+ G.salvoNotice={response,id,zone:chapter,n:group.length,until:G.time+(response==='counter'?1.62:duration)}
+ G.hunt.checkpoint=true
+}
+function siegeResult(){
+ const note=G.salvoNotice
+ return note&&note.zone===chapter&&note.until>G.time&&!touring()?note:null
+}
+function returnHit(b){
+ const a=camps[b.fort],fort=G.camps[b.fort]
+ fort.broken=b.gun+1
+ G.hunt.checkpoint=true
+ fx('shatter',b.x,b.y,gold,.76,162)
+ fx('nova',b.x,b.y,cyan,.41,146,{other:gold})
+ burst(b.x,b.y,'#ff8e44',20,2);sound('hit')
+ // Only strike this fort's defenders. Nearby wildlife and rare seals are unrelated.
+ for(const u of G.units){
+  if(u.good||u.hp<=0||u.home!==b.fort||dist(a,u)>420)continue
+  hurt(u,b.d,b,215)
+  if(u.hp>0&&!u.boss)status(u,'기절',1.25)
+ }
+}
+
+function stormFront(dt,allies){
+ G.peak=max(G.peak,allies.length);G.nextWave-=dt
+ if(G.nextWave<=0&&G.bands.length<4&&G.wave<10+chapter*2){
+  deploy();G.nextWave=15+chapter
+ }
+ for(let b of G.bands){
+  let target=b.goal===-1?H:G.posts[b.goal]
+  if(!target||target!==H&&!target.ours){b.goal=-1;target=H}
+  let d=dist(b,target),close=dist(H,b)<840
+  if(!b.live&&(close||d<220))musterRaid(b)
+  if(b.live){
+   let members=G.units.filter(u=>!u.good&&u.hp>0&&u.band===b.id)
+   b.n=members.length
+   if(!b.n){G.fragments++;continue}
+   if(close&&b.n>3&&!b.seen){b.seen=true;msg(lineages[chapter*4+b.from][0]+' 선봉대  ·  '+b.n+'명','#ffdf9a',1.5);sound('war')}
+   let leader=members.find(u=>u.captain)||members[0]
+   b.leader=leader.id
+   for(let u of members){
+    u.ox=b.x-sin(b.dir)*u.side-cos(b.dir)*u.rank
+    u.oy=b.y+cos(b.dir)*u.side-sin(b.dir)*u.rank
+    if(!close){u.x=u.ox;u.y=u.oy}
+   }
+   if(close&&target===H&&d<155)continue
+  }
+  b.dir=ang(b,target)
+  if(d>18){b.x+=cos(b.dir)*dt*b.stride;b.y+=sin(b.dir)*dt*b.stride}
+ }
+ G.bands=G.bands.filter(b=>b.n)
+ for(let a of G.posts){
+  let near=dist(H,a)<179
+  let besieged=G.bands.some(b=>dist(a,b)<177&&b.goal===a.i)
+  let guards=G.units.some(u=>u.hp>0&&!u.good&&u.post===a.i&&dist(u,a)<380)
+  if(near&&!guards&&!besieged)a.meter=min(1,a.meter+dt*.66)
+  if(besieged&&!near)a.meter=max(0,a.meter-dt*.057)
+  if(a.meter>=1&&!a.ours){
+   a.ours=true;sound('win');fx('ring',a.x,a.y,cyan,.67,203)
+   msg(sites[a.i]+' 점령!   아군 포격 개시',cyan)
+   if(!a.claimed){a.claimed=true;legacy.ore+=4;persist();G.hunt.checkpoint=true;G.charge=min(100,G.charge+18)}
+   heal(H,H.max*.15,true)
+  }
+  if(!a.meter&&a.ours){a.ours=false;msg(sites[a.i]+' 함락!','#ff9797')}
+  if(a.ours&&(a.cool-=dt)<=0){
+   a.cool=2.9
+   let v=nearest(a,G.units.filter(u=>!u.good&&u.hp>0&&(!u.boss||!ward(u))&&(u.home!==3||targetCamp()===3)&&dist(u,H)<500),1480)
+   if(v){G.siege.push({x:v.x,y:v.y,t:.7,s:.7,r:108,side:true,ox:a.x,oy:a.y})}
+  }
+ }
+ for(let [id,a] of camps.entries()){
+  let fort=G.camps[id]
+  if(!fort.awake||fort.won||dist(a,H)>500)continue
+  if(batteriesDown(fort)>=2||G.siege.some(b=>b.returning&&b.fort===id))continue
+  fort.fire=(fort.fire??1.9)-dt
+  if(fort.fire<=0)launchBattery(id,allies)
+ }
+ for(let a of G.siege){
+  a.t-=dt
+  if(a.t>0)continue
+  if(a.returning){returnHit(a);continue}
+  fx('nova',a.x,a.y,a.side?cyan:'#ff613c',.39,a.r,{other:light});sound('hit')
+  let group=a.side?G.units:[H,...allies]
+  for(let u of group)if(a.side!==u.good&&dist(a,u)<a.r&&!(G.bastion&&!a.side&&blockShell(u)))hurt(u,a.side?70+G.level*5:(37+chapter*19)*(a.response==='guard'?.4:1),a,180)
+ }
+ const ending=G.siege.some(b=>b.response==='spread'&&b.t<=0)
+ G.siege=G.siege.filter(a=>a.t>0)
+ if(ending&&!G.siege.some(b=>b.response==='spread')){
+  for(const u of G.units)if(u.evade)delete u.evade
+ }
+}
+function marchTo(a){
+ ignoreScout();delete G.hunt.returnTo
+ G.hunt.tracking=false
+ G.march={x:a.x,y:a.y};mode='play';clearInput();armed=true
+}
+function weaponWave(dir){
+ let len=waveRange()
+ fx('wave',H.x,H.y-22,cyan,.36,len,{dir,rank:legacy.ranks[0]})
+ for(let o of G.units)if(!o.good&&o.hp>0&&dist(H,o)<len&&cos(ang(H,o)-dir)>.92)hurt(o,gearPower(0),H,105)
+}
+function ultimate(){
+ if(mode!=='play'||G.charge<99.99)return
+ G.charge=0;armed=true;H.inv=1.07
+ fx('judgement',H.x,H.y,gold,1.12,427,{weapon:legacy.equip[0],rank:legacy.ranks[legacy.equip[0]]})
+ G.drop={x:H.x,y:H.y,t:.38}
+ sound('magic')
+}
+function fallSword(){
+ let a=G.drop;G.drop=null
+ const strikeStart=effects.length
+ // Living chiefs join the cast. Their gift disappears with them.
+ let chiefs=friends().filter(u=>u.boss)
+ for(let [j,u] of chiefs.entries()){
+  let angle=TAU*j/chiefs.length
+  fx('oath',a.x+cos(angle)*225,a.y+sin(angle)*181,cyan,.77,97,{k:u.k})
+  u.cd=0;G.spellTime['a'+u.k]=0
+ }
+ for(let u of G.units)if(u.hp>0&&!u.good&&dist(a,u)<427){
+  hurt(u,(103+G.level*13)*(u.boss?2.25:1)*(1+chiefs.length*.05+.10*bonds[19]),H,455)
+  if(u.hp>0&&!u.boss)status(u,'기절',1.15)
+ }
+ G.shots=G.shots.filter(b=>b.good||dist(a,b)>427)
+ if(G.nightId)nightRide(a)
+ groupStrike(strikeStart)
+ punch(1.4,H,a,gold);sound('hit')
+}
+function amendHit(u,from,d){
+ if(u===H){
+  if(worn(3)&&u.hp<u.max*.35&&!(H.rescue>G.time)){
+   H.rescue=G.time+16;H.shield=gearPower(3);status(H,'수막',4)
+  }
+  if(worn(5)&&from.hp>0&&dist(u,from)<110)
+   hurt(from,gearPower(5),{x:H.x,y:H.y,echo:true})
+ }
+ if(from===H&&worn(2)&&H.atk>0&&!(H.leech>G.time)){
+  heal(H,gearPower(2));H.leech=G.time+.22
+ }
+ return d
+}
+
+// The marching column fights by rank. Ranged volleys cycle through the rear ranks.
+const FRONT=88
+// A formation can be reused only while the roster (including its order),
+// priorities and rotation window match. It is never serialized into a save.
+const rankCache=new WeakMap()
+function rankKey(u){return u.k+(u.alpha?256:0)+(u.boss?512:0)}
+function sameLine(c,list,batch){
+ if(!c||c.batch!==batch||c.units.length!==list.length)return false
+ for(let i=0;i<list.length;i++){
+  const u=list[i]
+  if(c.units[i]!==u||c.priority[i]!==rankKey(u))return false
+ }
+ return true
+}
+function ranks(list){
+ const batch=floor(G.time/8)
+ let front=[],rear=[]
+ if(G.tide){
+  // Keep the same line until the wave has actually passed.
+  for(const u of list)(G.tide.slots[u.id]==null?rear:front).push(u)
+ }else if(list.length<=FRONT){
+  front=list
+ }else{
+  const cached=rankCache.get(G)
+  if(sameLine(cached,list,batch)){
+   front=cached.front;rear=cached.rear
+  }else{
+   const seen=new Uint8Array(atlas.length),picks=[],champions=[],second=[]
+   for(const u of list){
+    if(u.alpha)champions.push(u)
+    else if(!seen[u.k]||u.boss)picks.push(u)
+    else second.push(u)
+    seen[u.k]=1
+   }
+   for(const group of [champions,picks,second]){
+    const offset=batch*(group===picks?8:17)
+    for(let i=0;i<group.length;i++)(front.length<FRONT?front:rear).push(group[(i+offset)%group.length])
+   }
+   rankCache.set(G,{units:list.slice(),priority:list.map(rankKey),batch,front,rear})
+  }
+ }
+ for(const u of front)u.rear=false
+ for(let j=0;j<rear.length;j++){
+  const u=rear[j]
+  u.rear=true
+  if(u.exitRun)delete u.exitRun
+  u.x=H.x+(j%18-8.5)*33;u.y=H.y+282+30*(floor(j/18)%5)
+ }
+ return [front,rear]
+}
+function volley(list,foes){
+ if(!list.length||!foes.length||G.barrage>G.time)return
+ G.barrage=G.time+2.65
+ let n=min(15,Math.ceil(sqrt(list.length)))
+ let amount=min(3,list.length/n)
+ for(let i=0;i<n;i++){
+  let u=list[((G.round||0)+i)%list.length],v=foes[(i*7)%foes.length]
+  shoot(u,v,u.dmg*amount);G.shots.at(-1).rear=true
+ }
+ G.round=(G.round||0)+n
+}
