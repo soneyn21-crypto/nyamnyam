@@ -306,3 +306,25 @@
  #overlay #dialog.battleSettingsMenu .options>button[data-glyph]{border:0!important}
  #p16SkipTut[data-glyph] b{display:none!important}
 }
+
+/* 2026-12-30 밤샘 점검: 글씨가 금테를 밟던 단추. 좁은 단추는 그림과 글씨를 한 줄로, 두 줄 단추는 테 안쪽으로 모은다 */
+@layer entry36{
+ #sysHub .sysMission .sysBtn.sysBtn[data-glyph]:not([data-reward]),#sysHub .sysBtn.sysToShop[data-glyph],#sysHub .sysRankTop .sysBtn.sysBtn[data-glyph]{flex-direction:row!important;gap:6px!important;padding:0 16px!important;min-width:108px!important;white-space:nowrap!important}
+ #sysHub .sysRankTop .sysBtn.sysBtn{margin-left:auto!important;height:52px!important;min-width:180px!important;border:0 solid #0000!important;background:none!important;box-shadow:none!important;border-image:url(art/press/1.webp) 78 138 fill / 42% min(1.02em,20%) stretch!important;color:#fff!important;font-size:17px!important}
+ #sysHub .sysBody .sysPullRow.sysPullRow{padding:3px 4px 4px!important;margin-top:4px!important;margin-bottom:0!important;bottom:0!important}
+ #sysHub .sysPullRow .sysBtn.sysBtn{padding-block:9px 3px!important;line-height:1.02!important;gap:0!important;font-size:16.5px!important}
+ #sysHub .sysPullRow .sysBtn.sysBtn small{font-size:12.5px!important;line-height:1.1!important}
+ body #heroPanel .stdGrade .stdGradeUp.stdGradeUp{padding-block:0!important;line-height:1.02!important;gap:1px!important;font-size:13px!important}
+ body #heroPanel .stdGrade .stdGradeUp.stdGradeUp small{font-size:11px!important;line-height:1.05!important}
+ html body #heroPanel>header>#heroGrowthSwitch#heroGrowthSwitch{outline:0!important}
+ #sysHub .sysRankList li{padding:12px 4px!important}
+ /* 전투 설정: 모든 단추의 그림을 왼쪽 한 줄에 */
+ #overlay #dialog.dialog .options>button:is(.settingLink,.settingDanger,.settingOption){position:relative!important}
+ #overlay #dialog.dialog .options>button:is(.settingLink,.settingDanger):not([data-with-art])::before,#overlay #dialog.dialog .options>button:is(.settingLink,.settingDanger,.settingOption)>img.p16Ico{position:absolute!important;inset:50% auto auto 7%!important;translate:0 -50%!important;width:20px!important;height:20px!important;margin:0!important}
+ #overlay #dialog.dialog .options>button.settingDanger:nth-child(9),#overlay #dialog.dialog .options>button.settingDanger:nth-child(9)+.settingLink{grid-column:span 2}
+ html body #overlay #dialog.dialog .options>button.settingDanger{filter:none!important}
+ #sysHub .sysBody .sysPullRow.sysSummonRow{position:static!important;margin:2px 0 10px!important}
+ #overlay #dialog.r16Panel .dialogBody:has(>.ranktable){margin-bottom:14px!important}
+ #sysHub .sysPullRow .sysBtn.sysBtn{height:54px!important;min-height:0!important}
+ .sysReveal .sysAgain>button{flex:1 1 0!important}
+}

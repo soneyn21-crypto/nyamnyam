@@ -5,6 +5,8 @@
  'use strict';
  const S=window.nyamSys;if(!S||window.nyamSysUI)return;
  const $=id=>document.getElementById(id);
+ // 맵마다 정해진 추천 공격 방식. 이 방식의 요리몬이 덱에 있으면 보스 피해가 오른다(sys-core counterPlan). 실제로 없는 방해 규칙은 적지 않는다
+ const gim=a=>S.counterNames(a).join(' · ');
  const h=(tag,cls,html)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(html!=null)n.innerHTML=html;return n};
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const fmt=n=>Number(n||0).toLocaleString('ko-KR');
@@ -127,7 +129,7 @@
   });
   const info1=S.stageInfo(w,1,d);
   const head=h('div','sysWorldHead');
-  head.innerHTML='<b>'+dName[d]+' '+w+'월드 · '+esc(WNAME[w-1]||'')+'</b><small>기믹 · '+esc(info1.gimmicks.join(' · '))+'</small><small>별 '+S.worldStars(w,d)+'/30</small>';
+  head.innerHTML='<b>'+dName[d]+' '+w+'월드 · '+esc(WNAME[w-1]||'')+'</b><small>보스에게 강한 공격 · '+esc(gim(info1.gimmicks))+'</small><small>별 '+S.worldStars(w,d)+'/30</small>';
   const preview=h('img','sysMapPreview');preview.src=info1.map.mapFile;preview.alt=WNAME[w-1];
   head.prepend(preview);
   body.append(head);
@@ -149,13 +151,13 @@
   const box=h('div','sysStageSheet');
   box.innerHTML='<h3>'+['보통','어려움','지옥'][info.d]+' '+info.name+(info.boss?' · '+info.boss:'')+'</h3>'
    +'<p class="sysBig">권장 전투력 <b>'+S.formatPower(info.rec)+'</b> · 내 전투력 <b class="'+(ok?'ok':'low')+'">'+S.formatPower(pow)+'</b></p>'
-   +'<p>기믹 · '+esc(info.gimmicks.join(' · '))+(info.d?' · 적 속도 +'+Math.round((info.speed-1)*100)+'%':'')+(info.phases>1?' · 보스 '+info.phases+'페이즈':'')+'</p>'
+   +'<p>보스에게 강한 공격 · '+esc(gim(info.gimmicks))+(info.d?' · 적 속도 +'+Math.round((info.speed-1)*100)+'%':'')+(info.phases>1?' · 보스 '+info.phases+'단계':'')+'</p>'
    +'<ol class="sysGoals">'+S.starGoals(info).map(g=>'<li>'+esc(g.text)+'</li>').join('')+'</ol>'
-   +'<p class="sysReward">첫 클리어 · 골드 '+fmt(info.reward.gold)+(info.reward.tickets?' · 뽑기권 '+info.reward.tickets:'')+(info.reward.frags?' · 신수 조각 '+info.reward.frags:'')+(info.reward.srUp?' · 다음 1장 SR 가중치 2배':'')+'</p>';
+   +'<p class="sysReward">첫 클리어 · 골드 '+fmt(info.reward.gold)+(info.reward.tickets?' · 뽑기권 '+info.reward.tickets:'')+(info.reward.frags?' · 신수 조각 '+info.reward.frags:'')+(info.reward.srUp?' · 다음 1장 SR 확률 2배':'')+'</p>';
   if(info.l===10){
    const r=window.chronicle?.at(info.w);
    if(r){
-    const skills=['공속 감소','공격 감소','갑옷 강화','잠시 무적'];
+    const skills=['공격 속도 감소','공격 감소','갑옷 강화','잠시 무적'];
     const preview=h('div','worldBossPreview');
     const portrait=new Image();portrait.src=window.chronicle.portrait(info.w);portrait.alt='';
     preview.append(portrait,h('b','',esc(r[0])),h('span','',skills[r[5]]+' → '+r[7]+'% '+skills[r[6]]));
@@ -211,7 +213,7 @@
    head.lastChild.onclick=()=>sheet.close()
    sheet.onclose=()=>sheet.remove()
    sheet.setAttribute('aria-label','추천 덱 선택')
-   sheet.append(head,h('p','',esc(info.w+'월드 · '+plans[0].gimmicks.join(' · '))+' 대응'))
+   sheet.append(head,h('p','',esc(info.w+'월드 · '+gim(plans[0].gimmicks)+' 추천')))
    const list=h('div','choices41')
    for(const plan of plans){
     const ids=plan.slots.filter(Boolean).sort((a,b)=>S.unitPower(b)-S.unitPower(a))
@@ -404,7 +406,7 @@
    const pv=(left,tot,lab)=>{const w=h('div','sysPityBar');const done=Math.max(0,Math.min(1,1-left/tot));w.innerHTML='<small>'+lab+'</small><i><u style="width:'+(done*100).toFixed(1)+'%"></u></i><small>'+left+'회</small>';return w};
    show.append(pv(r.pity6,D.gacha.pity6,'★6 보장'),pv(r.pity7,D.gacha.pity7,'★7 보장'));
    body.append(show)}
-  if(S.state.srUp)body.append(h('p','sysWarn','어려움 보상 · 다음 '+S.state.srUp+'장 SR 가중치 2배'));
+  if(S.state.srUp)body.append(h('p','sysWarn','어려움 보상 · 다음 '+S.state.srUp+'장 SR 확률 2배'));
   if(near.six||near.seven)body.append(h('p','sysWarn',near.seven?'★7 천장이 곧이에요!':'★6 천장이 곧이에요!'));
   if(r.soft)body.append(h('p','sysWarn','★7 확률 상승 중 · '+r.rate7.toFixed(1)+'%'));
   const row=h('div','sysPullRow');
@@ -520,7 +522,7 @@
  function unitSheet(id){
   const u=S.byId[id],b=S.unitBonus(id),o=S.owned(id)||{};
   const d=h('dialog','sysOdds');
-  d.innerHTML='<h3>'+esc(u.name)+' '+'★'.repeat(u.star)+'</h3>'+(u.foodName?'<p>'+esc(u.foodName)+' · '+esc(u.role)+'</p>':'')+'<p>공격력 '+u.atk+' · 공속 '+u.aspd+' · '+D.rangeKo[u.range]+' · '+D.elementKo[u.element]+' · '+D.skillKo[u.skill]+'</p>'
+  d.innerHTML='<h3>'+esc(u.name)+' '+'★'.repeat(u.star)+'</h3>'+(u.foodName?'<p>'+esc(u.foodName)+' · '+esc(u.role)+'</p>':'')+'<p>공격력 '+u.atk+' · 공격 속도 '+u.aspd+' · '+D.rangeKo[u.range]+' · '+D.elementKo[u.element]+' · '+D.skillKo[u.skill]+'</p>'
    +'<p>'+(S.owned(id)?'보유 '+D.rarities.filter(r=>o[r]).join(' '):'미보유')+' · 패시브 +'+(b.passive*100).toFixed(0)+'%'+(S.owned(id)?' · 중복 +'+pct1(b.dupe*100)+'%':'')+(b.full?' · 완성 +10%':'')+'</p><button type="button" class="sysBtn">닫기</button>';
   d.classList.add('unitGallery');
   const row=h('div','unitGrades');
@@ -604,7 +606,7 @@
   body.append(h('div','sysRankTop','<img src="art/ui/icon-trophy-laurel.webp" alt="" loading="lazy"><b>끝없는 심연 최고 '+r.best+'층</b><small>이 기기 기록</small>'));
   const go=h('button','sysBtn primary','심연 '+(r.best+1)+'층 도전');go.type='button';go.dataset.sys='abyss';
   go.onclick=()=>{if(!S.unlocked('abyss')){toast(S.lockText('abyss'),true);return}hub.close();window.nyamSysBattle?.start(S.abyssInfo(r.best+1))};
-  body.append(go);
+  body.querySelector('.sysRankTop').append(go);
   const ol=h('ol','sysRankList');
   r.runs.forEach((x,i)=>{const li=h('li','','<b>'+(i+1)+'</b> '+x.f+'층 <small>'+new Date(x.at).toLocaleDateString('ko-KR')+'</small>');ol.append(li)});
   if(!r.runs.length)ol.append(h('li','','첫 기록을 남겨 봐요'));

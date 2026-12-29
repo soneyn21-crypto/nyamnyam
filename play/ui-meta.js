@@ -71,9 +71,12 @@
 (()=>{
  const queue=[];
  let active,timer;
+ // 족보 연출 위에는 아무 알림도 얹지 않는다. 끝나면 줄 선 차례대로 나온다
+ const cine=()=>document.querySelector('.rfx,.stdCine');
  function next(){
   clearTimeout(timer);
   active=null;
+  if(queue.length&&cine()){timer=setTimeout(next,300);return}
   while(queue.length){
    // Don't remount queued page rewards during a locked wave. The body
    // mutation forces a full arena style pass. Modal feedback stays immediate.
@@ -97,7 +100,7 @@
    timer=setTimeout(()=>{node.remove();next()},2400);
    return;
   }
-  if(!active?.isConnected&&(!queue.length||node.dataset.immediate==='yes'||node.closest('dialog[open]'))){
+  if(!active?.isConnected&&!cine()&&(!queue.length||node.dataset.immediate==='yes'||node.closest('dialog[open]'))){
    active=node;
    clearTimeout(timer);
    timer=setTimeout(()=>{node.remove();next()},3000);
@@ -108,6 +111,7 @@
   node.remove();
   if(node.textContent===active?.textContent||queue.some(q=>q.node.textContent===node.textContent))return;
   queue.push({node:node.cloneNode(true),host});
+  if(!active?.isConnected&&cine()){clearTimeout(timer);timer=setTimeout(next,300)}
  }
  new MutationObserver(()=>{
   if(queue.length&&!active?.isConnected&&document.body.dataset.turn!=='fight')next();

@@ -91,7 +91,7 @@
   }
   const goals=info.floor?[]:S.starGoals(info);
   const stars=info.floor?'':'<div class="sysResStars">'+goals.map((g,i)=>'<span class="'+((out.goals?.[i]??i<out.stars)?'on':'')+'">★<small>'+g.text+'</small></span>').join('')+'</div>';
-  const rw=out.first&&out.reward?'<p class="sysReward">첫 클리어 · 골드 '+out.reward.gold+(out.reward.tickets?' · 뽑기권 '+out.reward.tickets:'')+(out.reward.frags?' · 신수 조각 '+out.reward.frags:'')+(out.reward.srUp?' · 다음 1장 SR 가중치 2배':'')+'</p>':'';
+  const rw=out.first&&out.reward?'<p class="sysReward">첫 클리어 · 골드 '+out.reward.gold+(out.reward.tickets?' · 뽑기권 '+out.reward.tickets:'')+(out.reward.frags?' · 신수 조각 '+out.reward.frags:'')+(out.reward.srUp?' · 다음 1장 SR 확률 2배':'')+'</p>':'';
   const chest=out.chests?.length?'<p class="sysReward">별 상자 '+out.chests.join('·')+'개 달성!</p>':'';
   // 이번 판에 오른 손맛과 족보 숙련
   const ups=out.grow||[],names=typeof RANK!=='undefined'?RANK:{},upText=ups.slice(0,3).map(u=>u.kind==='rank'?(names[u.key]?.[0]||'족보').split(' · ')[0]+' 숙련 '+u.lv:(window.foodMonsterName?.(S.byId[u.id]?.art||u.id)||S.byId[u.id]?.name||'요리몬')+' 손맛 '+u.lv).join(' · ')+(ups.length>3?' 외 '+(ups.length-3):''),grew=ups.length?'<p class="sysUnlock">성장 · '+upText+'</p>':'';
@@ -117,7 +117,7 @@
    plan.hits<plan.total?S.strategyTip(next)+' 편성':next?.rec>S.power()?'전투력 +'+S.formatPower(next.rec-S.power()):S.unlocked('hero')&&!combo.secret?combo.hint:'별 3개 도전';
   const goal=won&&next?'<p class="sysHint">다음 목표 · '+next.name+' · '+hint+'</p>':'';
   dialog(won?'냠냠 방어 완료!':'다시 도전해요',
-   '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+grew+goal+(won?'':'<p class="sysHint">'+(out.stuck?'추천 편성으로 다시 준비해요':info.gimmicks[0]+' · '+S.strategyTip(info)+' 추천')+'</p>')+'</div>',actions);
+   '<div class="sysResult"><b>'+name+'</b>'+stars+rw+chest+unl+grew+goal+(won?'':'<p class="sysHint">'+(out.stuck?'추천 편성으로 다시 준비해요':S.strategyTip(info)+' 요리몬을 넣어 봐요')+'</p>')+'</div>',actions);
   try{if(typeof resultReaction==='function')resultReaction()}catch{}
   window.nyamSysTut?.onResult?.(out,info);
   window.nyamSysUI?.paintTile?.();

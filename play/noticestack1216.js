@@ -3,9 +3,9 @@
 (()=>{
  'use strict';
  const TOAST='.stdToast,.ui-toast';
- const FIELD='#prepOrder,.orderBadge,.discoveryNotice,#rareArrival:not([hidden]),.killBurst,.eliteWin,.eliteIntro,#battleMoment:not([hidden]),.fsBanner';
+ const FIELD='#prepOrder,.orderBadge,.discoveryNotice,#rareArrival:not([hidden]),.killBurst,.eliteWin,.eliteIntro,#battleMoment:not([hidden]),.fsBanner,.fusionPop,.newControl';
  const GAP=6;
- const shown=el=>{if(!el.isConnected||el.hidden)return null;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return null;const s=getComputedStyle(el);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<.05)return null;const dy=parseFloat(el.style.marginTop)||0;
+ const shown=el=>{if(!el.isConnected||el.hidden)return null;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return null;const s=getComputedStyle(el);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<.05&&!el.matches('.fusionPop'))return null;const dy=parseFloat(el.style.marginTop)||0;
   return {left:r.left,right:r.right,top:r.top-dy,bottom:r.bottom-dy,height:r.height}};
  const overlap=(a,b)=>a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2;
  function layout(){

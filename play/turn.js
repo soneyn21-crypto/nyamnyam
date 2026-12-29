@@ -210,8 +210,8 @@ body[data-turn="fight"] .pairSpark{display:none}
    const note=document.createElement('div');
    note.className='newControl';note.role='status';
    if(OPEN.has(level))return;note.textContent=['','','다시 돌리기','재료 고정','조커','영웅','재료 교환'][level]+' 해금!';
-   document.querySelector('.newControl')?.remove();
-   document.body.append(note);setTimeout(()=>note.remove(),3000);
+   const put=n=>{if(n>0&&document.querySelector('.rfx,.stdCine')){setTimeout(put,300,n-1);return}
+    document.querySelector('.newControl')?.remove();document.body.append(note);setTimeout(()=>note.remove(),3000)};put(20);
   }
  }
  function combine(s){

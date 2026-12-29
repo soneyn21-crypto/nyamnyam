@@ -199,8 +199,8 @@
  }
  function prize(n){
   if(n%10===0)return {label:'★6 요리몬',form:6,icon:'cards'};
-  if(n%5===0)return {label:collectionLab.slots.visit.name,key:'visit',icon:'ticket'};
-  if(n%3===0)return {label:collectionLab.slots.mom.name,key:'mom',icon:'ticket'};
+  if(n%5===0)return {label:collectionLab.slots.visit.name+' 팩',key:'visit',icon:'ticket'};
+  if(n%3===0)return {label:collectionLab.slots.mom.name+' 팩',key:'mom',icon:'ticket'};
   // 깬 만큼 커진다: 처음 500, 한 판마다 +40, 최대 10,000 (늘 500이라 중반부터 아무 뜻이 없었다)
   let done=0;try{done=Math.max(window.nyamSys?.state.camp.prog[0]||0,typeof worldJourney==='undefined'?0:worldJourney.clearedCount())}catch{}
   const gold=Math.min(10000,500+done*40);

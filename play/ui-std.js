@@ -191,7 +191,7 @@
   window.stdMockAd = done => {
     const wrap = document.createElement('div');
     wrap.className = 'stdAd'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', '광고');
-    wrap.innerHTML = '<div class="stdAdBox"><small>광고 · 테스트 화면</small><b>광고를 끝까지 보면<br>조커 카드를 새로 받아요</b><div class="stdAdBar"><i></i></div><span class="stdAdLeft">3</span><div class="stdAdBtns"><button type="button" class="stdAdSkip">그만 보기</button><button type="button" class="stdAdGet" disabled>보상 받기</button></div></div>';
+    wrap.innerHTML = '<div class="stdAdBox"><small>광고</small><b>광고를 끝까지 보면<br>조커 카드를 새로 받아요</b><div class="stdAdBar"><i></i></div><span class="stdAdLeft">3</span><div class="stdAdBtns"><button type="button" class="stdAdSkip">그만 보기</button><button type="button" class="stdAdGet" disabled>보상 받기</button></div></div>';
     document.body.append(wrap);
     let left = 3, finished = false;
     const end = ok => { if (finished) return; finished = true; clearInterval(t); wrap.remove(); done(ok); };

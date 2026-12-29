@@ -480,6 +480,7 @@
   const hits=goals.filter(g=>team.some(u=>COUNTER[g]?.some(k=>u.skill===k||u.range===k))).length;
   return {hits,total:goals.length,bonus:hits*4};
  }
+ const counterNames=list=>[...new Set(list.flatMap(g=>COUNTER[g]||[]).map(k=>D.skillKo[k]||D.rangeKo[k]))].filter(Boolean);
  function strategyTip(info){
   const counters=[...new Set(info.gimmicks.flatMap(g=>COUNTER[g]||[]))];
   const ready=k=>S.form.slots.some(id=>id&&owned(id)&&(byId[id]?.skill===k||byId[id]?.range===k));
@@ -703,7 +704,7 @@
   eventInfo,eventPull,eventClaim,eventPacks,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
   inviteInfo,inviteAccept,inviteRedeem,
   growInfo,growCook,growJourney,growMul:()=>growMul(),growKnife:()=>S.grow.k.knife*GROW.kitchen.knife.per,kitchenUp,masteryLv,GROW,
-  mailClaim,mailPush,notices,readNotice,badges,metric,markHint,
+  mailClaim,mailPush,notices,readNotice,badges,metric,markHint,counterNames,
   tutStep:()=>S.tut.step};
  if(root.setInterval&&root.document)root.setInterval(settleTickets,1000);
 })(typeof window!=='undefined'?window:globalThis);

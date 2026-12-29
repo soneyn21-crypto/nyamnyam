@@ -77,18 +77,23 @@
   '1-3':[['h13a','#grid','같은 요리몬은 저절로 합성돼요']],
   '1-5':[['h15a','#field','보스전! 스킬은 알아서 나가요']]
  };
+ let hinted='';
  function tick(){
   const a=window.nyamSysBattle?.active;
   if(!a||a.d||a.floor)return;
   if(window.stdPreparing?.(player)||document.querySelector('.coachLayer:not([hidden])')){
    return;
   }
-  if(lit||lesson)return;
+  // 안내가 떠 있는데 족보 연출이나 등장 카드가 덮으면 거두고, 끝난 뒤 다시 알려 준다
+  if(hinted&&lit&&covered()){S.state.tut.hints[hinted]=0;S.save();hinted='';hide();return}
+  // 준비 시간이 끝나 싸움이 시작되면 안내가 전장을 가리지 않게 거둔다
+  if(hinted&&lit&&typeof stdTurn!=='undefined'&&stdTurn.phase==='fight'&&!(a.w===1&&a.l===5)){hinted='';hide();return}
+  if(lit||lesson||covered())return;hinted='';
   if(typeof stdTurn!=='undefined'&&stdTurn.phase==='fight'&&!(a.w===1&&a.l===5))return;   // 싸우는 동안에는 단추 이야기를 하지 않는다
   if(typeof ended!=='undefined'&&ended)return;
   if($('overlay')&&!$('overlay').hidden||document.querySelector('dialog[open]')||document.querySelector('.cinema,.storySlides,[data-cinema-open]'))return;
   const list=STAGE_HINTS[a.w+'-'+a.l];if(!list)return;
-  for(const [k,sel,text] of list){if(S.state.tut.hints[k])continue;const el=document.querySelector(sel);if(el&&!el.disabled&&once(k,el,text))return}
+  for(const [k,sel,text] of list){if(S.state.tut.hints[k])continue;const el=document.querySelector(sel);if(!el||el.disabled||/부족/.test(el.innerText))continue;if(once(k,el,text)){hinted=k;return}}
  }
  document.addEventListener('nyamsysstart',e=>{const n=e.detail;if(n&&!n.d&&!n.floor&&n.w===1&&n.l===1&&!(S.state.tut.hints.h11a&&S.state.tut.hints.h11b))startLesson();clearInterval(watch);if(S.tutStep()!=='done'||!S.cleared(1,5,0))watch=setInterval(tick,450)});
 
