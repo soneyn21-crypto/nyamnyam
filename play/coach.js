@@ -1,6 +1,7 @@
 // 실습은 한 곳만 비추고, 설명 카드는 어디를 눌러도 넘긴다.
 (()=>{
  'use strict';
+ let touring=false;
  const INTRO='nyamnyam.play.intro.v1';
  const introCards=[
   ['요리몬을 소환해요','소환하면 골드로 다음 패를 사요.','food'],
@@ -244,7 +245,7 @@
   layer.onclick=e=>{e.stopPropagation();if(++i<stops.length)show();else end(true)};
   show();return true;
  }
- let touring=false;window.stdTour=tour;
+ window.stdTour=tour;
 ;(globalThis.stdPower?.every||setInterval)(()=>{
   if(typeof player==='undefined'||touring||busy()||paused||prep===player)return;
   let need=false;try{need=localStorage.getItem(TOUR)!=='done'&&localStorage.getItem('nyamnyam.play.tutorial.v1')==='done'&&!tutorialActive&&(!navigator.webdriver||window.stdTourInTest)}catch{}

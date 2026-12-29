@@ -7573,10 +7573,10 @@ if(globalThis.PANTRY_DATA){
 $('summary').onclick=()=>window.stdShowHand?.(player)?undefined:player.hand?$('detailsButton').click():$('rankbook').click();
 $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('summary').click()}};
 scheduleBattleFrame();
-</script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=t65"></script><script src="install.js?v=polish46"></script><script src="hero-grade.js?v=one1"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=use2"></script><script src="wardrobe.js?v=47"></script><script src="yoriskin.js?v=6"></script><script src="shop.js?v=qty1"></script><script src="lobby.js?v=ask7"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=t68"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=rest1"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=pass1"></script><script src="gacha-fx.js?v=63"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=first1"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr4"></script><script src="hitfeel.js?v=tidy1"></script><script src="volleys41.js?v=y121"></script><script src="finale.js?v=y121"></script><script src="battlefx.js?v=rig2"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2"></script><script>
+</script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=t65"></script><script src="install.js?v=polish46"></script><script src="hero-grade.js?v=one1"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=use2"></script><script src="wardrobe.js?v=47"></script><script src="yoriskin.js?v=6"></script><script src="shop.js?v=qty1"></script><script src="lobby.js?v=ask7"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=t68"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=own1"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=pass1"></script><script src="gacha-fx.js?v=63"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=first1"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr4"></script><script src="hitfeel.js?v=tidy1"></script><script src="volleys41.js?v=y121"></script><script src="finale.js?v=y121"></script><script src="battlefx.js?v=rig2"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2"></script><script>
 for(const joker of JOKERS)joker.desc=window.stdCoinUnit?.conv(joker.desc)??joker.desc;
 </script><script src="rankfx.js?v=64"></script><script src="coinfx.js?v=polish39"></script><script src="juice.js?v=one41"></script><script src="turn.js?v=65">
-</script><script src="handlock.js?v=finish47"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1-high3-pwr2-h16"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1-high3-pwr2-128"></script><script src="coach.js?v=ask1"></script><script src="helper.js?v=polish46"></script><script>
+</script><script src="handlock.js?v=finish47"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1-high3-pwr2-h16"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1-high3-pwr2-128"></script><script src="coach.js?v=ask2"></script><script src="helper.js?v=polish46"></script><script>
 {
 const by=id=>document.getElementById(id);
 by('deploy').onclick=()=>{
@@ -8365,11 +8365,28 @@ if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection)
  }
  const boot=document.getElementById('boot');
  const message=boot.querySelector('span');
- const initial=Array.from(message.childNodes);
- const deadline=setTimeout(()=>unavailable(true),15000);
+ // 느린 기기에서도 어디까지 왔는지 보이고, 첫 화면이 뜰 때까지 다시 불러오기가 사라지지 않는다
+ let loaded=0,total=scripts.length;
+ const slowNote=()=>{if(!boot.isConnected){clearInterval(ticker);return}if(boot.dataset.failed)return;unavailable(true)};
+ let ticker=0;const deadline=setTimeout(()=>{slowNote();ticker=setInterval(slowNote,1000)},15000);
  function unavailable(slow=false){
+  if(slow){
+   let note=message.querySelector('.bootSlow');
+   if(!note){
+    note=document.createElement('div');note.className='bootSlow';
+    const word=document.createElement('strong'),again=document.createElement('button');
+    word.style.cssText='display:block;margin-top:6px;font-size:clamp(14px,4.2dvh,17px);word-break:keep-all';
+    again.type='button';again.textContent='다시 불러오기';
+    again.style.cssText='display:block;margin:8px auto 4px;min-height:44px;min-width:146px;background:#ffe092!important;color:#302111!important;border:2px solid #865413;font-size:17px;text-shadow:none';
+    again.onclick=()=>location.reload();note.append(word,again);message.append(note);
+   }
+   const text='기기나 인터넷이 느려요 · '+Math.min(99,Math.round(loaded/total*100))+'%';
+   if(note.firstChild.textContent!==text)note.firstChild.textContent=text;
+   return;
+  }
+  boot.dataset.failed='1';
   const text=document.createElement('strong'),retry=document.createElement('button');
-  text.textContent=slow?'게임 파일을 기다리고 있어요. 계속 기다리거나 다시 시도해 주세요.':'게임 파일을 받지 못했어요. 인터넷 연결을 확인해 주세요.';
+  text.textContent='게임 파일을 받지 못했어요. 인터넷 연결을 확인해 주세요.';
   retry.type='button';retry.textContent='다시 불러오기';
   text.style.cssText='display:block;font-size:clamp(15px,4.5dvh,19px);word-break:keep-all;text-wrap:balance';
   retry.style.cssText='display:block;margin:10px auto 4px;min-height:44px;min-width:146px;background:#ffe092!important;color:#302111!important;border:2px solid #865413;font-size:17px;text-shadow:none';
@@ -8393,10 +8410,8 @@ if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection)
   });
  }
  for(const source of scripts){
+  loaded++;
   if(!source.src){
-   if(boot.getAttribute('role')==='alert'){
-    message.replaceChildren(...initial);boot.setAttribute('role','status');
-   }
    const inline=document.createElement('script');
    inline.textContent=source.textContent;document.body.append(inline);inline.remove();
    continue;
@@ -8411,7 +8426,7 @@ if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection)
    clearTimeout(deadline);unavailable();return;
   }
  }
- clearTimeout(deadline);template.remove();
+ template.remove();
 })();
 </script><style>#cinemaTheater{width:min(960px,96vw);max-height:94dvh;overflow:auto;background:#142521;color:#fff3d9;border:1px solid #ad925d;border-radius:14px;padding:14px}#cinemaTheater::backdrop{background:#0009}#cinemaTheater button{background:#263d37!important;color:#fff3d9!important;border:1px solid #b69a63!important;opacity:1!important;min-height:44px;white-space:normal}#cinemaTheater button[aria-pressed=true]{background:#e9cb86!important;color:#182521!important}#cinemaTheater #cinemaList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#cinemaTheater #cinemaList button{text-align:left;padding:10px}#cinemaTheater small{display:block;color:inherit;font-size:12px;margin-top:4px}#cinemaDetail{padding:12px;border:1px solid #60766b;border-radius:9px;margin-top:10px;line-height:1.5}#cinemaTheater [hidden]{display:none!important}@media(max-width:480px){#cinemaTheater #cinemaList{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><dialog id="cinemaTheater" aria-labelledby="cinemaTitle">
 <header style="display:flex;justify-content:space-between;align-items:center"><h2 id="cinemaTitle">스토리</h2><button id="cinemaClose" type="button">닫기</button></header>
