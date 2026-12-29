@@ -12,7 +12,7 @@
  {const st=document.createElement('style');st.textContent='.stdPixel,.stdPixel img{image-rendering:pixelated;image-rendering:crisp-edges}';document.head.append(st)}
  /* 출처 미확인 소리 → CC0·CC-BY 소리 바꿔 틀기 (2026-12-14, OpenGameArt·Kenney 무료 에셋)
     저장소 루트 ../s/<이름>.mp3 를 부르면 assets.json audio.<이름> 의 파일로 바꿔 튼다(play/s/ 자체 곡은 그대로).
-    기기별 선택: sound-pick.html → localStorage fdp.soundPick.v1 {이름: 후보id | 'orig'}. 출처: CREDITS-audio.md */
+   기기별 선택(옛 고르기 화면): localStorage fdp.soundPick.v1 {이름: 후보id | 'orig'}. 출처: CREDITS-audio.md */
  const AU=A.audio={};const PICK='fdp.soundPick.v1';
  const picks=()=>{try{return JSON.parse(localStorage.getItem(PICK)||'{}')||{}}catch{return {}}};
  const remap=u=>{

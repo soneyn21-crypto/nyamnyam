@@ -187,7 +187,9 @@ function cpCheck(quiet){const v=cpW();$('cpV').textContent=big(v);if(cp0===null|
 /* 막히면 갈 곳을 알려 준다 */
 function advise(){const nb=N.nextBoss(S),d=S.opt.sw&&S.deck[1].some(Boolean)?S.deck[1]:S.deck[0],t=N.taste(nb);if(N.booked(S,S.day).some(q=>!S.day.bk?.[q.h]))return['예약 손님이 기다려요','home','b'];if(Object.keys(S.units).some(i=>N.formOf(S.units[i].s)>S.units[i].f))return['진화할 수 있어요','un'];if(dexN()>=5)return['도감을 채울 수 있어요','un','d'];if(S.tk>=10)return['뽑기권이 쌓였어요','home','g'];if(N.potReady(S))return['솥을 강화할 수 있어요','home'];if(N.starC(Math.min(...S.gs))<=S.dust)return['각인을 새길 수 있어요','home','e'];if(S.ing>=20)return['솥에 재료가 쌓였어요','home'];if(S.best>=N.DOPEN&&N.DK.some(k=>!(S.day.dn?.[k]>=N.DFREE)))return['던전이 남았어요','dun'];if(Object.keys(S.units).length>=8&&!S.deck[1].some(Boolean))return['보스 덱을 짜 보세요','un',1];if(!d.some(i=>i&&BY[i].el===t)&&Object.keys(S.units).some(i=>BY[i].el===t))return[EL[t].n+' 요리몬을 넣어요','un',1];if(S.day.t.some((v,i)=>v<TASK[i][1]))return['오늘 할 일이 남았어요','day'];return null}
 let tipA=null;$('tip').onclick=()=>{if(!tipA)return;sfx('tap');vib(12);tab=tipA[1];if(tipA[2]===1)di=1;pn.scrollTop=0;draw();if(tipA[2]==='g')gacha();if(tipA[2]==='e')gearP(S.gs.indexOf(Math.min(...S.gs)));if(tipA[2]==='b')guestB();if(tipA[2]==='d')dex()};
-const tipD=()=>{tipA=S.farm?advise():null;const e=$('tip');e.hidden=!tipA;if(tipA)e.textContent=tipA[0]+' ›'};
+/* 첫 장비를 다 갖추기 전에는 할 일 하나만 알려 준다 */
+const firstTip=()=>{const n=S.gear.filter(Boolean).length;return n>=S.gear.length||S.best>=10?null:n?['장비 여덟 칸을 채워요','home']:['장비 뽑기로 첫 장비를 얻어요','home']};
+const tipD=()=>{tipA=S.farm?advise():firstTip();const e=$('tip');e.hidden=!tipA;if(tipA)e.textContent=tipA[0]+' ›'};
 /* 사기 */
 function buyAb(k,m){const c=N.abSum(k,S.ab[k],m);if(!(m>0)||c>S.gold+1e-9)return false;S.gold=lsub(S.gold,c);S.ab[k]+=m;return true}
 const lvUp=i=>{const c=N.lvCost(S.slot[i]);if(c>S.spice)return false;S.spice-=c;S.slot[i]++;return true},toolUp=i=>{const c=N.ironCost(S.glv[i]);if(c>S.iron)return false;S.iron-=c;S.glv[i]++;return true};

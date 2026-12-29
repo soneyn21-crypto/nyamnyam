@@ -4,7 +4,8 @@
 
 - 공개 주소는 https://soneyn21-crypto.github.io/nyamnyam/play/ 이다. 루트 index.html은 쿼리와 해시를 보존해 play/로 이동한다. 예전 지침에서 play/를 테스트판으로 부르는 부분은 2026-12-19 현재와 다르다.
 - 새 작업은 원격 main의 최신 play/ 트리에서 시작한다. 과거 작업 PC의 fruit, diag, mkplay.py 또는 루트 game.js로 play/ 전체를 다시 만들면 최근 작업이 사라질 수 있다. 원격에 없는 개인 작업 폴더는 실행에 필요 없다.
-- test/, beta/, play-old/, 설치 앱 app/와 루트의 이전 PWA 자원은 별도 범위다. 웹 수정 시 앱, 저장 키, 서비스 워커 범위와 결제 설정을 보존한다. 저장소 전체 초기화나 강제 푸시를 하지 않는다.
+- 이 저장소는 GitHub Pages 로 그대로 공개된다. 실행에 필요한 파일만 둔다. 문서, 검사 도구, 서버 코드, 주문서는 비공개 운영 저장소에 둔다(2026-12-30 대표 지시). 옛 판 app/, beta/, play-old/, test/ 와 docs/, tools/, play/qa, play/docs, play/tests, play/tools 는 그날 지웠다. 필요하면 커밋 79273e73 에서 꺼낸다.
+- 루트의 옛 PWA 자원(a/, b/, s/, *.js, sw.js)은 play/ 가 소리와 그림 일부를 쓰므로 지우지 않는다. 저장 키, 서비스 워커 범위와 결제 설정을 보존한다. 강제 푸시를 하지 않는다. moonlegion/ 은 다른 작업의 폴더다.
 - 비공개 운영 저장소에 접근할 수 있으면 nyam-ops/HANDOFF.md 맨 위와 최신 handoff 폴더의 README.md를 먼저 읽는다. 현재 UI 검수 도구는 handoff/20261219-buttons27/run_qa.py에 있다. 개인 자료, 토큰, 서명 파일은 이 공개 저장소에 올리지 않는다.
 
 ## 냠냠 키우기 (grow/)

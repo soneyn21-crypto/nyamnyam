@@ -399,7 +399,7 @@
   top.append(info);body.append(top);
   // 12-16 뽑기 화면 채우기: 나올 수 있는 최고 등급 카드 진열 + 희귀도 확률 띠 + 천장 진행 막대
   {const show=h('div','sysShow');const tops=D.units.filter(u=>art53.available(u.id)).sort((a,b)=>b.star-a.star).slice(0,3);
-   const fan=h('div','sysShowFan');[tops[1],tops[0],tops[2]].filter(Boolean).forEach((u,i)=>{const c=card(u.id,S.owned(u.id)?bestRar(u.id):null,{frame:i===1?'UR':'SSR'});if(c){if(!S.owned(u.id))c.append(h('span','sysNone','미보유'));c.style.setProperty('--i',i-1);fan.append(c)}});
+   const fan=h('div','sysShowFan');[tops[1],tops[0],tops[2]].filter(Boolean).forEach((u,i)=>{const c=card(u.id,S.owned(u.id)?bestRar(u.id):null);/* 미보유는 도감처럼 회색 틀 */if(c){if(!S.owned(u.id))c.append(h('span','sysNone','미보유'));c.style.setProperty('--i',i-1);fan.append(c)}});
    show.append(h('b','sysShowTitle','최고 ★'+(tops[0]?.star||7)+' 요리몬까지'),fan,h('small','sysShowNote','같은 요리몬도 N~UR 다섯 등급으로 모아요'));
    const bar=h('div','sysRarBar');for(const [k,v] of Object.entries(r.rarity)){const x=h('span','');x.dataset.rar=k;x.innerHTML='<b>'+k+'</b><small>'+(+v).toFixed(1)+'%</small>';bar.append(x)}
    show.append(bar);

@@ -501,9 +501,9 @@ body #heroPanel .heroEquipGrid button:nth-child(6) .wardrobeIcon{
  width:clamp(22px,7dvh,55px);height:clamp(22px,7dvh,55px);
  background-size:contain;background-position:center;background-repeat:no-repeat;
 }
-body #heroPanel .heroEquipGrid button:nth-child(1) .wardrobeIcon{background-image:url(../app/gfx/ic_equip_helm.webp)}
-body #heroPanel .heroEquipGrid button:nth-child(3) .wardrobeIcon{background-image:url(../app/gfx/ic_equip_boots.webp)}
-body #heroPanel .heroEquipGrid button:nth-child(6) .wardrobeIcon{background-image:url(../app/gfx/ic_equip_blade.webp)}
+body #heroPanel .heroEquipGrid button:nth-child(1) .wardrobeIcon{background-image:url(art/gear/ic_equip_helm.webp)}
+body #heroPanel .heroEquipGrid button:nth-child(3) .wardrobeIcon{background-image:url(art/gear/ic_equip_boots.webp)}
+body #heroPanel .heroEquipGrid button:nth-child(6) .wardrobeIcon{background-image:url(art/gear/ic_equip_blade.webp)}
 body #heroPanel .heroEquipGrid button:is(:nth-child(1),:nth-child(3),:nth-child(6)) .wardrobeIcon svg{visibility:hidden}
 @media(orientation:landscape) and (max-height:430px){
  body #heroPanel .heroRoleCard .heroContractArt{width:min(100%,17dvh,100px)}
