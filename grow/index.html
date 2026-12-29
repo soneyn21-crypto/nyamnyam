@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>냠냠 키우기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<link rel="stylesheet" href="style.css?v=cd64344a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="냠냠 키우기"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#3a1f14"></head>
+<body>
+<div id="app">
+ <section id="field"><canvas id="cv"></canvas>
+  <header><button id="me" aria-label="내 정보"><i id="meF"></i></button><div id="cp"><small>전투력</small><b id="cpV">0</b></div><div class="pill"><img src="ui/icon-coin.webp" alt="골드"><b id="gold">0</b></div><button class="pill" id="bDia"><img src="ui/icon-diamond.webp" alt="다이아"><b id="dia">0</b></button><button id="bMenu" aria-label="설정"><img src="ui/gear.webp" alt=""></button></header>
+  <div id="stage"><b id="stName"></b><div id="dots"></div></div>
+  <div id="boss" hidden><div class="bn"><b id="bName"></b><span id="bTaste"></span></div><div class="bar"><i id="bHp"></i></div><div class="bar t"><i id="bTime"></i></div><div id="bOrd"></div></div>
+  <div id="dg" hidden><div class="dgt"><button id="dgX" class="btn sub"><span>나가기</span></button><h2 id="dgN"></h2><button id="dgS" class="btn sub"><span></span></button></div><div class="dgb"><b id="dgB"></b><em id="dgP"></em><div class="bar"><i id="dgH"></i></div></div><div id="dgC"><b></b></div><div id="dgR"><i class="rl"></i><div><b></b><div class="mt"><i></i></div></div></div></div>
+  <div class="side l"><button data-s="gst"><img src="ui/icon-recipebook.webp" alt=""><b>단골</b><i class="dot" hidden></i></button><button data-s="day"><img src="ui/calendar.webp" alt=""><b>할 일</b><i class="dot" hidden></i></button></div>
+  <div class="side r"><button id="bSpeed"><img src="ui/ic_speed.webp" alt=""><b>2배</b></button><button id="bSave"><img src="ui/ic_lowpower.webp" alt=""><b>절전</b></button><button data-s="gacha"><img src="ui/icon-ticket.webp" alt=""><b>뽑기</b><i class="dot" hidden></i></button></div>
+  <button id="bBoss" class="btn red" hidden><span>보스 도전</span></button><button id="tip" hidden></button><div id="rev"></div><div id="fcn"></div><div id="toast"></div><div id="cpPop"></div></section>
+ <canvas id="sk" aria-label="기술 단추"></canvas>
+ <main id="main">
+  <div id="home"><div class="gl" id="gL"></div><div id="mid"><canvas id="hvH"></canvas><button id="clo" aria-label="옷장"><img src="ui/closet.webp" alt=""><b>옷장</b><i class="dot" hidden></i></button><div id="got"></div></div><div class="gl" id="gR"></div><div id="potR"><button id="potB" aria-label="장비 뽑기"><canvas id="potC"></canvas></button><button id="potL"></button></div>
+   <canvas id="rlC"></canvas><div id="cook"><button id="bBt" class="btn sub"><span></span></button><button id="bCook" class="btn go"><span><b>장비 뽑기</b><small><img src="ui/ing.webp" alt="식재료"><i id="potN">0</i></small></span></button><button id="bAuto" class="btn sub"><span></span></button></div></div>
+  <div id="panel" hidden></div>
+  <div id="act" hidden><button id="bAll" class="btn go"><span>한 번에 강화</span></button></div>
+  <div id="pend" hidden></div>
+ </main>
+ <nav id="nav"></nav>
+</div>
+<div id="pop" hidden></div>
+<div id="load"><h1>냠냠 키우기</h1><div class="bar"><i id="ldB"></i></div></div>
+<div id="dim" hidden><b id="dimClock"></b><p id="dimT"></p><p id="dimG"></p><div id="slide"><i></i><span>밀어서 켜기</span></div></div>
+<script src="meta.js?v=cd64344a"></script><script src="roster.js?v=cd64344a"></script><script src="guests.js?v=cd64344a"></script><script src="core.js?v=cd64344a"></script><script src="trim.js?v=cd64344a"></script><script src="hero.js?v=cd64344a"></script><script src="pose.js?v=cd64344a"></script><script src="engine.js?v=cd64344a"></script><script src="ui.js?v=cd64344a"></script>
+<script src="install.js?v=51d0ad2b"></script></body></html>
