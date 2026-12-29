@@ -1,0 +1,80 @@
+/* 손맛과 가독성: 누름 자리 44px, 단추 사이 8px, 글씨 바닥 크기. index.html 맨 앞에서 fit 층을 먼저 선언해 다른 !important 를 이긴다(대표 12-29). */
+@layer fit{
+ /* 수첩: 7탭 */
+ #sysHub .sysTabs{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:8px!important;padding:4px 8px!important}
+ @media(max-width:520px){#sysHub .sysTabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+ #sysHub .sysX{min-width:44px!important;min-height:44px!important}
+ #sysHub .sysTutAgain,#sysHub .p16Story{min-height:44px!important}
+ #sysHub .sysHead{gap:8px!important}
+ #sysHub .sysSeg{gap:8px!important}
+ #sysHub .sysSeg button{min-height:44px!important}
+ #sysHub .sysInfo{width:44px!important;min-width:44px!important;height:44px!important}
+ #sysHub .sysToShop{min-height:44px!important;padding:0 16px!important}
+ #sysHub .sysNewsHead{margin:10px 0 6px;font:16px Kitchen,sans-serif;color:#8a4a12}
+ #sysHub .sysLegal{display:flex!important;flex-wrap:wrap;gap:8px!important}
+ #sysHub .sysLegal a{min-height:44px!important;display:inline-flex!important;align-items:center!important}
+ .find30{min-height:44px!important}
+ /* 카드 */
+ #sysHub .sysCodex.v53Book{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:8px!important}
+ #sysHub .v53Book .sysCodexCell{padding:0!important}
+ #sysHub .v53Book .sysCodexCell .sysCard{width:min(100%,124px)!important}
+ #sysHub .sysCodex .sysDots{height:24px!important;gap:3px!important}
+ #sysHub .sysCodex .sysDots i{font-size:10px!important;height:17px!important;min-width:17px!important;line-height:17px!important;padding:0 2px!important}
+ .sysCard .sysStars{font-size:max(10px,10cqw)!important}
+ .sysCard .sysRar{font-size:max(10px,7.5cqw)!important}
+ @container(min-width:96.1px) and (max-width:130px){.sysCard .sysName{font-size:max(10.4px,min(10.5cqw,calc(66cqw / var(--len,5))))!important;left:50%!important;right:auto!important;width:max-content!important;translate:-50% -50%!important;transform:scaleX(min(1,calc(8.4 / var(--len,5))))!important}}
+ #sysHub .sysShowFan .sysNone{font-size:10px!important}
+ #sysHub .sysHave small,#sysHub .sysPullRow small,#sysHub .sysPityBar small{font-size:11px!important}
+ #sysHub .sysShow{padding:4px 14px!important;row-gap:0!important}
+ #sysHub .sysRarBar{margin:2px 0!important}#sysHub .sysPityBar{margin:0!important}
+ #sysHub .sysWorlds,#sysHub .sysHeroes{gap:8px!important}
+ #sysHub .sysSlots,#sysHub .sysSlots>*{gap:8px!important}
+ #sysHub .sysSlot .sysCard{width:min(97px,98%)!important}
+ @media(orientation:landscape){
+  #sysHub .sysShowFan{width:268px!important;height:150px!important}
+  #sysHub .sysShowFan .sysCard{width:84px!important;height:calc(84px*790/490)!important;margin:0 1px!important}
+  #sysHub .sysShowFan .sysCard:nth-child(2){width:93px!important;height:calc(93px*790/490)!important}
+  #sysHub .sysShowFan .sysCard .sysName{display:block!important;font-size:10.2px!important;top:76%!important;left:50%!important;right:auto!important;width:max-content!important;translate:-50% -50%!important;transform:scaleX(min(1,calc(7.4 / var(--len,5))))!important}
+  #sysHub .sysShowFan .sysCard .sysStars{top:85.5%!important}
+ }
+ .trail60 .trailTabs{gap:8px!important}
+ /* 전투 설정: 네 칸씩, 8px 간격 */
+ #overlay #dialog.battleSettingsMenu .options{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+ @media(orientation:portrait){#overlay #dialog.battleSettingsMenu .options{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+ #overlay #dialog.battleSettingsMenu .options>button{margin:0!important}
+ #overlay #dialog.battleSettingsMenu .options>.settingDone{grid-column:span 2!important;width:100%!important;min-height:52px!important;justify-self:stretch!important}
+ #dialog .options>.noShake{opacity:.6}
+ #store .stdRoom .srDetail,#store .srDetail{white-space:pre-line!important;word-break:keep-all!important;line-height:1.45!important}
+ /* 방치 보상 닫기. 닫아도 보상은 사라지지 않고 그냥 받기와 같다 */
+ dialog.adIdle .adIdleX{all:unset;box-sizing:border-box;position:absolute!important;right:8px;top:8px;width:44px!important;height:44px!important;display:grid;place-items:center;cursor:pointer;z-index:3}
+ dialog.adIdle .adIdleX img{width:32px;height:32px}
+ .noShake{opacity:.62}
+ /* 고르는 칸과 막대 */
+ :is(#settingsSheet,#dialog,#store,#heroPanel,#sysHub) select{min-height:44px!important}
+ :is(#settingsSheet,#dialog) input[type=range]{min-height:44px!important;background-clip:content-box!important}
+ /* 전투 오른쪽 판 */
+ @media(min-height:360px){.exchangeGuideLine{min-height:44px!important}}
+ @media(orientation:landscape) and (min-height:360px){.panel.kitchen.fixedHand{row-gap:min(8px,1.9dvh)!important}}
+ #matchMenu{margin-left:5px!important}
+ #chefBar #chefCast{position:relative!important;overflow:visible!important}
+ #chefBar #chefCast::after{content:''!important;position:absolute!important;inset:-12px -8px!important;background:none!important}
+ #settingsSheet .settingsGrid,#settingsSheet .stdTabs{gap:8px!important}
+ .stdDaily .msTabs{gap:8px!important}
+ #sysHub .sysCodexTop{display:flex!important;align-items:center;gap:8px 12px!important;flex-wrap:wrap}
+ #sysHub .sysCodexTop small{margin-right:auto!important}
+ /* 도움말, 닫기 */
+ .coachAsk{width:44px!important;height:44px!important;--sz:28px}
+ .coachAsk.flow{position:static!important;flex:none!important;margin-left:8px!important}
+ #store:has(.coachAsk) .sheetHead form{margin-left:42px!important}
+ #collectionLab .collectionClose{width:44px!important;height:44px!important;min-width:44px!important}
+ #playMenu :is(.lobTools,.lobMain){gap:8px!important}
+ .recipeFilters,.recipeTabs,#settingsSheet .setNav{gap:8px!important}
+ #settingsSheet .setNav button{margin:0!important}
+ /* 영웅 */
+ #heroPanel :is(.stdGradeStars,.stdGradeUp,.heroChoose){min-height:44px!important}
+ .useBadge{font-size:11px!important}
+ #heroPanel .heroPager button,#heroPanel button:is([aria-label*=이전],[aria-label*=다음]){min-width:44px!important;min-height:44px!important}
+ #heroPanel label:has(input[type=checkbox]){min-height:44px!important;display:inline-flex!important;align-items:center;gap:8px;font-size:12px!important}
+ #heroPanel small{font-size:max(11px,1em)!important}
+ .passRibbon{font-size:11.5px!important}
+}

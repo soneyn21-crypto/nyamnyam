@@ -61,13 +61,16 @@
  }
 
  // ── 수첩(허브) ──────────────────────────────────────────
- const TABS=[['camp','모험',null],['form','편성','form'],['gacha','뽑기','gacha'],['codex','도감','codex'],['shop','상점','shop'],['missions','미션','missions'],['pass','패스','pass'],['event','이벤트','event'],['rank','랭킹','rank'],['mail','우편',null],['notice','공지',null]];
+ const TABS=[['camp','모험',null],['form','편성','form'],['gacha','뽑기','gacha'],['codex','도감','codex'],['shop','상점','shop'],['missions','미션','missions'],['pass','패스','pass'],['event','이벤트','event'],['rank','랭킹','rank'],['mail','우편',null],['notice','소식',null]];
  const hub=h('dialog','sysHub');hub.id='sysHub';hub.setAttribute('aria-label','모험 수첩');
  hub.innerHTML='<header class="sysHead"><button type="button" class="sysX" aria-label="닫기">✕</button><b class="sysTitle">모험 수첩</b><span class="sysChip sysPow"></span><span class="sysChip sysTix"></span><button type="button" class="sysTutAgain">튜토리얼 다시 보기</button></header><nav class="sysTabs" role="tablist"></nav><section class="sysBody"></section>';
  document.body.append(hub);
  const nav=hub.querySelector('.sysTabs'),body=hub.querySelector('.sysBody');
  let tab='camp',campView={d:null,w:null};
+ // 로비 아래와 왼쪽 단추가 같은 곳을 이미 연다. 수첩에는 수첩에만 있는 것만 둔다(대표 12-29 "로비 5탭과 중복 덜어내기")
+ const HOME={shop:'gacha',mail:'notice',missions:null,pass:null};
  for(const [id,label,feat] of TABS){
+  if(id in HOME)continue;
   const b=h('button','sysTab');b.type='button';b.dataset.tab=id;b.setAttribute('role','tab');b.innerHTML='<span>'+label+'</span>';
   b.onclick=()=>{if(feat&&!S.unlocked(feat)){toast(S.lockText(feat),true);return}open(id)};
   nav.append(b);
@@ -81,9 +84,9 @@
   hub.querySelector('.sysTix').innerHTML='<img src="art/ui/icon-ticket.webp" alt="" loading="lazy"> <b>'+fmt(S.state.tickets)+'장</b>';
   hub.querySelector('.sysTutAgain').hidden=S.cleared(1,10,0)||S.state.legacy&&false;
   const bd=S.badges();
-  for(const b of nav.children){const id=b.dataset.tab,feat=TABS.find(t=>t[0]===id)[2];b.classList.toggle('on',id===tab);b.setAttribute('aria-selected',String(id===tab));
+  for(const b of nav.children){const id=b.dataset.tab,feat=TABS.find(t=>t[0]===id)[2];const here=(HOME[tab]||tab)===id;b.classList.toggle('on',here);b.setAttribute('aria-selected',String(here));
    b.classList.toggle('locked',!!feat&&!S.unlocked(feat));b.title=feat&&!S.unlocked(feat)?S.lockText(feat):'';
-   b.classList.toggle('dot',!!bd[id])}
+   b.classList.toggle('dot',!!bd[id]||Object.keys(HOME).some(k=>HOME[k]===id&&bd[k]))}
  }
  // 미션과 패스는 로비와 같은 창을 연다
  const shared={missions:()=>window.stdDaily?.openMissions(),pass:()=>window.openPass?.()};
@@ -390,10 +393,11 @@
   const info=h('button','sysInfo','ⓘ');info.type='button';info.setAttribute('aria-label','확률 보기');info.dataset.sys='odds';
   info.onclick=()=>oddsSheet();
   {const e=S.eventInfo(),go=h('button','sysTo8',eventImage(e.unit.id)+'<span><b>★8 신수 소환</b><small>조각 '+e.frags+'/'+e.need+'</small></span>');go.type='button';go.onclick=()=>{if(S.unlocked('event'))open('event');else toast(S.lockText('event'),true)};top.append(go)}
+  {const go=h('button','sysBtn sysToShop','상점');go.type='button';go.onclick=()=>{if(S.unlocked('shop'))open('shop');else toast(S.lockText('shop'),true)};top.append(go)}
   top.append(info);body.append(top);
   // 12-16 뽑기 화면 채우기: 나올 수 있는 최고 등급 카드 진열 + 희귀도 확률 띠 + 천장 진행 막대
   {const show=h('div','sysShow');const tops=D.units.filter(u=>art53.available(u.id)).sort((a,b)=>b.star-a.star).slice(0,3);
-   const fan=h('div','sysShowFan');[tops[1],tops[0],tops[2]].filter(Boolean).forEach((u,i)=>{const c=card(u.id,S.owned(u.id)?bestRar(u.id):null,{frame:i===1?'UR':'SSR'});if(c){c.style.setProperty('--i',i-1);fan.append(c)}});
+   const fan=h('div','sysShowFan');[tops[1],tops[0],tops[2]].filter(Boolean).forEach((u,i)=>{const c=card(u.id,S.owned(u.id)?bestRar(u.id):null,{frame:i===1?'UR':'SSR'});if(c){if(!S.owned(u.id))c.append(h('span','sysNone','미보유'));c.style.setProperty('--i',i-1);fan.append(c)}});
    show.append(h('b','sysShowTitle','최고 ★'+(tops[0]?.star||7)+' 요리몬까지'),fan,h('small','sysShowNote','같은 요리몬도 N~UR 다섯 등급으로 모아요'));
    const bar=h('div','sysRarBar');for(const [k,v] of Object.entries(r.rarity)){const x=h('span','');x.dataset.rar=k;x.innerHTML='<b>'+k+'</b><small>'+(+v).toFixed(1)+'%</small>';bar.append(x)}
    show.append(bar);
@@ -457,8 +461,8 @@
  // ── 도감 ───────────────────────────────────────────────
  function viewCodex(){
   const cx=S.codex();
-  const book=h('button','nyOpen','보스 기록');book.type='button';book.onclick=()=>window.chronicle.book();body.append(book);
-  body.append(h('div','sysCodexTop','<b>도감 보너스 +'+(cx.total*100).toFixed(1)+'%</b><small>카드 '+cx.distinct+'장 · 완성 '+cx.fulls+'종 · 장당 +0.1% (최대 10%) · 완성 1종당 +0.5%</small>'));
+  const book=h('button','nyOpen','보스 기록');book.type='button';book.onclick=()=>window.chronicle.book();
+  body.append(h('div','sysCodexTop','<b>도감 보너스 +'+(cx.total*100).toFixed(1)+'%</b><small>카드 '+cx.distinct+'장 · 완성 '+cx.fulls+'종 · 장당 +0.1% (최대 10%) · 완성 1종당 +0.5%</small>'));body.lastChild.append(book);
   const gallery=h('div','sysCodex v53Book');
   const units=D.units.filter(x=>S.artOk(x.id)).sort((a,b)=>a.no-b.no);
   for(const u of units){
@@ -611,11 +615,13 @@
   for(const m of list){
    const row=h('div','sysMission');row.innerHTML='<span>'+esc(m.t)+'</span><small>'+(m.reward.introPack?'입문 팩':rewardText(m.reward))+'</small>';
    const b=h('button','sysBtn'+(m.claimed?'':' primary'),m.claimed?'받음':'받기');b.type='button';b.disabled=!!m.claimed;
-   b.onclick=()=>{if(S.mailClaim(m.id)){if(m.reward.introPack){open('shop');return}toast('받았어요');open('mail')}};guard(b);
+   b.onclick=()=>{if(S.mailClaim(m.id)){if(m.reward.introPack){open('shop');return}toast('받았어요');open(tab)}};guard(b);
    row.append(b);body.append(row);
   }
  }
- function viewNotice(){for(const n of S.notices()){const row=h('details','sysNotice');row.innerHTML='<summary>'+(n.read?'':'<i class="sysNewDot"></i>')+esc(n.t)+'</summary><p>'+esc(n.b)+'</p>';row.addEventListener('toggle',()=>{S.readNotice(n.id);paintHead()});body.append(row)}
+ function viewNotice(){
+  if(S.state.mail.some(m=>!m.claimed)){body.append(h('h3','sysNewsHead','우편'));viewMail();body.append(h('h3','sysNewsHead','공지'))}
+  for(const n of S.notices()){const row=h('details','sysNotice');row.innerHTML='<summary>'+(n.read?'':'<i class="sysNewDot"></i>')+esc(n.t)+'</summary><p>'+esc(n.b)+'</p>';row.addEventListener('toggle',()=>{S.readNotice(n.id);paintHead()});body.append(row)}
   // 약관과 사업자 정보는 새 창으로 연다. 게임 화면을 떠나지 않는다.
   const legal=h('p','sysLegal');for(const [t,href] of [['이용약관','terms.html'],['개인정보 처리방침','privacy.html'],['사업자 정보','terms.html#biz'],['계정 삭제','delete.html']]){const l=h('a','',t);l.href=href;l.target='_blank';l.rel='noopener';legal.append(l)}body.append(legal)}
 

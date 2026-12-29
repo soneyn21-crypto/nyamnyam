@@ -2,15 +2,15 @@
 (() => {
   const el=id=>document.getElementById(id);
   const items=[
-    {id:'pan',group:'tool',currency:'gold',price:300,name:'불꽃 팬',art:'<img src="pan.webp" alt="">',get detail(){return '도구 칸에 끼우면 '+(window.nyamToolFx?.('pan')||'효과')+' · 영구 보유'},get tag(){return (window.nyamToolFx?.('pan')||'').split(' · ')[0]}},
-    {id:'pot',group:'tool',currency:'gold',price:400,name:'청옥 냄비',art:'<img src="pot.webp" alt="">',get detail(){return '도구 칸에 끼우면 '+(window.nyamToolFx?.('pot')||'효과')+' · 영구 보유'},get tag(){return (window.nyamToolFx?.('pot')||'').split(' · ')[0]}},
+    {id:'pan',group:'tool',currency:'gold',price:300,name:'불꽃 팬',art:'<img src="pan.webp" alt="">',get detail(){return (window.nyamToolWhy?.('pan')||'')+'\n도구 칸에 끼워요 · 영구 보유'},get tag(){return (window.nyamToolFx?.('pan')||'').split(' · ')[0]}},
+    {id:'pot',group:'tool',currency:'gold',price:400,name:'청옥 냄비',art:'<img src="pot.webp" alt="">',get detail(){return (window.nyamToolWhy?.('pot')||'')+'\n도구 칸에 끼워요 · 영구 보유'},get tag(){return (window.nyamToolFx?.('pot')||'').split(' · ')[0]}},
     {id:'honey',group:'cards',currency:'cash',price:200,name:'황금 재료 카드',art:'<span class="honeySample" aria-hidden="true" style="display:grid;place-items:center;box-sizing:border-box;height:100%;width:clamp(36px,10dvh,78px);padding:0"><img class="rice23" src="art/raw/rice.webp" alt=""></span>',detail:'재료 다섯 칸에 황금 테두리를 입힙니다.'},
     {id:'garden',group:'field',currency:'cash',price:450,name:'정원 전장',art:'<img class="gardenSample" src="field-edge.webp" alt="">',detail:'과수원 정원의 풍경을 적용합니다. 적 이동 경로는 그대로입니다.'}
   ];
   // 조리 도구 18종(Gemini 주방 도구 아이콘) — 골드로 사서 조리 버튼에 표시(골드 소비처)
   const TOOLS=[['wok','무쇠 웍',300],['knife','셰프 칼과 도마',350],['whisk','거품기 볼',250],['burner','휴대용 버너',400],['mortar','돌절구',350],['grill','그릴 프레스',450],['roller','밀대와 반죽',300],['skillet','무쇠 프라이팬',400],['steamer','대나무 찜기',500],['cleaver','중식도',450],['piping','생크림 짤주머니',500],['kettle','법랑 주전자',550],['copper','구리 소스팬',700],['grinder','원두 그라인더',650],['timer','주방 타이머',400],['waffle','와플 기계',800],['roaster','구리 로스팅 팬',900],['spice','향신료 선반',1000]];
-  for(const [id,name,price] of TOOLS)if(!['knife','whisk','wok'].includes(id))items.push({id:'t-'+id,group:'tool',kind:'tool',currency:'gold',price,name,art:'<img src="art/tools/'+id+'.webp" alt="">',get detail(){const fx=window.nyamToolFx?.(id)||'';return '도구 칸에 끼우면 '+(fx||'효과')+' · 영구 보유'},get tag(){return (window.nyamToolFx?.(id)||'').split(' · ')[0]}});
-  {const st=document.createElement('style');st.textContent=TOOLS.map(([id])=>'body[data-tool-skin="t-'+id+'"] #cook::before{content:"";display:inline-block;width:1.7em;height:1.7em;vertical-align:middle;margin-right:3px;background:url(art/tools/'+id+'.webp) center/contain no-repeat}').join('\n');document.head.append(st)}
+  for(const [id,name,price] of TOOLS)if(!['knife','whisk','wok'].includes(id))items.push({id:'t-'+id,group:'tool',kind:'tool',currency:'gold',price,name,art:'<img src="art/tools/'+id+'.webp?v=2" alt="">',get detail(){return (window.nyamToolWhy?.(id)||'')+'\n도구 칸에 끼워요 · 영구 보유'},get tag(){return (window.nyamToolFx?.(id)||'').split(' · ')[0]}});
+  {const st=document.createElement('style');st.textContent=TOOLS.map(([id])=>'body[data-tool-skin="t-'+id+'"] #cook::before{content:"";display:inline-block;width:1.7em;height:1.7em;vertical-align:middle;margin-right:3px;background:url(art/tools/'+id+'.webp?v=2) center/contain no-repeat}').join('\n');document.head.append(st)}
   // 요리몬 그림체 스킨(후보): 픽셀 스킨 — pixelskin.js가 실제 그림을 바꾼다
   if(window.stdPixelSkinOn)items.push({id:'skin-pixel',group:'unit',kind:'unit',category:'hero',currency:'cash',price:500,name:'픽셀 요리몬 스킨',
     art:'<span aria-hidden="true" style="display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%"><img src="art/px/ramen_0.png" style="width:34%;image-rendering:pixelated" alt=""><img src="art/px/pudding_0.png" style="width:34%;image-rendering:pixelated" alt=""><img src="art/px/steak_0.png" style="width:34%;image-rendering:pixelated" alt=""></span>',
@@ -865,7 +865,7 @@
 .srDmg,.srDmgPlain{position:absolute;right:4%;top:6%;display:grid;justify-items:end;animation:srFloat 1.6s ease-out infinite;background:none!important;width:auto!important;height:auto!important}
 .srDmgPlain i{font:900 15px Kitchen,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #000,0 0 4px #000}.srDmgPlain i+i{font-size:20px;color:#ffe08a}
 .srHand{position:absolute;left:4%;bottom:5%;display:flex;gap:3px}
-.srPiece{width:clamp(18px,5.6dvh,26px);aspect-ratio:1;border-radius:5px;background:#fff8e6 url(pieces.webp?v=r7) no-repeat;background-size:500% 500%;outline:2px solid var(--fr,#c9b48a);box-shadow:0 0 6px var(--fr,transparent)}
+.srPiece{width:clamp(18px,5.6dvh,26px);aspect-ratio:1;border-radius:5px;background:#fff8e6 url(pieces.webp?v=r8) no-repeat;background-size:500% 500%;outline:2px solid var(--fr,#c9b48a);box-shadow:0 0 6px var(--fr,transparent)}
 .srCook{position:absolute;right:4%;bottom:5%;display:flex;align-items:center;gap:3px;padding:2px 9px;border-radius:9px;background:linear-gradient(#4f7a5f,#314B40);border:1.5px solid #BCA57E;color:#fff;font:14px Kitchen,sans-serif}
 .srCook img{width:clamp(22px,7dvh,32px);aspect-ratio:1;object-fit:contain}
 .srBig{position:absolute;inset:8% 20% 26%;display:grid;place-items:center;animation:srBob 1.4s ease-in-out infinite}.srBig>*{width:100%!important;height:100%!important;object-fit:contain}

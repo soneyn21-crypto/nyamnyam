@@ -318,3 +318,21 @@ textarea{width:100%;height:86px;border:2px solid #c98d4e;border-radius:12px;back
 #cook #bCook>span{padding:6px 0 5px}#act .btn>span{padding:5px 0 4px}
 .good h3{white-space:nowrap}.good h3 .x2{display:inline-block;margin-left:3px;background:#d8342b;color:#fff;border-radius:9px;padding:0 7px;font-size:12px;line-height:18px;vertical-align:2px}
 .dxh small{font-size:11px;color:#e8cfa6;white-space:nowrap}
+
+/* 손맛과 가독성(대표 12-29): 누름 자리 44px, 단추 사이 8px, 글씨 바닥 11px */
+header{grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:4px}
+#bMenu{width:44px;height:44px}#bMenu img{width:32px;height:32px}
+#bDia{overflow:visible}#bDia::after{content:"";position:absolute;inset:-8px -8px -8px -30px}
+#cp small{font-size:11px;line-height:1}#cp b{font-size:14px}#cp{gap:0}
+.side{gap:8px}
+@media(max-height:700px){.side button{width:44px;height:44px;padding-top:5px}.side{gap:6px}.side img{width:27px;height:27px}}
+.seg{gap:8px}.seg button{height:44px}
+.cat{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.cat button{height:44px;min-width:0}.cat .srt{grid-column:4/-1}
+.cv{gap:8px}.cv .chip,button.chip{height:44px;border-radius:22px;padding:0 13px}
+.line{min-height:44px}
+#potL{min-height:44px}
+.card .pn,.slot .pn{font-size:12.5px}.pn .l2,.pn .l1{font-size:12px}
+.sets .set{width:100%;color:inherit;background:none;min-height:46px}.sets .set.no{opacity:.62}
+.box>.x.bx{right:4px;top:4px}
+.box:has(>.bx)>h2{padding-inline:40px}
+.dx .cv{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;margin-inline:-6px;padding:2px 6px;justify-content:flex-start}.dx .cv .chip{flex:none;height:44px!important;border-radius:22px;padding:0 14px}

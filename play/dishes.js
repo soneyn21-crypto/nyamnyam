@@ -15,7 +15,7 @@ const dishFrames = new Map([
 // Dedicated illustrated ingredient sprites 18–29, in the CULINARY_INGREDIENTS order.
 function ingredientAtlasStyle(id){
  if(!Number.isInteger(id)||id<0||id>=30)return '';
- if(id<18)return 'background-image:url(pieces.webp?v=r7);background-size:500% 500%;background-position:'+(id%5*25)+'% '+(Math.floor(id/5)*25)+'%;';
+ if(id<18)return 'background-image:url(pieces.webp?v=r8);background-size:500% 500%;background-position:'+(id%5*25)+'% '+(Math.floor(id/5)*25)+'%;';
  const n=id-18;
  return 'background-image:url(ingredients-r02.webp?v=3);background-size:400% 300%;background-position:'+(n%4*100/3)+'% '+(Math.floor(n/4)*50)+'%;';
 }
@@ -50,7 +50,7 @@ function dishArt(recipe) {
   if (frame === undefined) {const r=typeof recipe==='object'?recipe:(typeof EXTRA_MAP!=='undefined'&&EXTRA_MAP.get(id))||(typeof PANTRY!=='undefined'&&PANTRY.find(x=>x.id===id));return recipeIngredientPreview(r);}
   const x = frame % 7 * 100 / 6;
   const y = Math.floor(frame / 7) * 100 / 6;
-  return '<span class="piece dishArt" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(dishes.webp);background-repeat:no-repeat;background-size:700% 700%;background-position:' + x + '% ' + y + '%"></span>';
+  return '<span class="piece dishArt" aria-hidden="true" style="display:inline-block;pointer-events:none;vertical-align:middle;background-image:url(dishes.webp?v=2);background-repeat:no-repeat;background-size:700% 700%;background-position:' + x + '% ' + y + '%"></span>';
 }
 
 // Beta-only summon routes. Both sides use the same merge preview.

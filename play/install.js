@@ -170,7 +170,10 @@ window.addEventListener('pageshow',checkBetaVersion);
  // UI 청크 B: 설정 화면 표준 용어 (기능·저장 키는 그대로)
  {
   const text=(input,t)=>{const lab=by(input)?.closest('label');const n=lab&&[...lab.childNodes].find(c=>c.nodeType===3&&c.textContent.trim());if(n)n.textContent=' '+t};
-  text('arrivalHaptic','진동');text('strongFeedback','타격·족보 연출');
+  // 진동: 못 하는 기기에서는 켜지지 않는 까닭을 적고, 끈 사람에게는 어떤 연출도 울리지 않는다(대표 12-29)
+  if(typeof navigator.vibrate==='function'){text('arrivalHaptic','진동');const raw=navigator.vibrate.bind(navigator);try{navigator.vibrate=p=>by('arrivalHaptic')?.checked===false?false:raw(p)}catch{}}
+  else{const i=by('arrivalHaptic');text('arrivalHaptic','진동 · 이 기기는 웹에서 안 돼요');if(i){i.disabled=true;i.closest('label')?.classList.add('noShake')}}
+  text('strongFeedback','타격·족보 연출');
   const legend=document.querySelector('#autoStrategySettings>legend');if(legend)legend.textContent='전투 보조 (솔로)';
   const done=by('nativeSettingsReturn');if(done)done.textContent='확인';
   const help=document.querySelector('#settingsSheet .settingsHelp>summary');if(help)help.textContent='게임 정보';

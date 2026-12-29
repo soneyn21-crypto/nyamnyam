@@ -190,7 +190,7 @@
   b.style.setProperty('top',Math.round(bottom-52)+'px','important');b.style.setProperty('left',Math.round(r.right-12-b.offsetWidth)+'px','important')},150,true);
 
  // 12-16 대표: 교환 창 재료 아이콘이 늦게 뜸 → 아이콘 그림판을 미리 풀어 두고 화면 구석 1px에 계속 그려 두어 바로 뜨게 함
- (()=>{const urls=['pieces.webp?v=r7','ingredients-r02.webp?v=3','art/joker-frame-0.webp','art/joker-frame-1.webp','art/joker-frame-2.webp','art/joker-frame-3.webp','art/joker-frame-4.webp'];try{if(globalThis.PANTRY_ICONS)urls.push('pantry-icons.webp?v='+PANTRY_ICONS.sha256)}catch{}
+ (()=>{const urls=['pieces.webp?v=r8','ingredients-r02.webp?v=3','art/joker-frame-0.webp','art/joker-frame-1.webp','art/joker-frame-2.webp','art/joker-frame-3.webp','art/joker-frame-4.webp'];try{if(globalThis.PANTRY_ICONS)urls.push('pantry-icons.webp?v='+PANTRY_ICONS.sha256)}catch{}
   const keep=document.createElement('div');keep.id='p16Warm';keep.setAttribute('aria-hidden','true');
   keep.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.011;pointer-events:none;z-index:-1;contain:strict';
   for(const u of new Set(urls)){const i=new Image();i.decoding='sync';i.src=u;i.decode?.().catch(()=>{});const d=document.createElement('i');d.style.cssText='position:absolute;inset:0;background:url('+u+') 0 0/100% 100% no-repeat';keep.append(d)}
@@ -202,14 +202,14 @@
 
  // 12-16 대표: 손패 원재료는 요리몬이 아니라 슬롯 아이콘 같은 실제 재료 그림으로(기본 18종은 pieces.webp 교체, 고구마·옥수수는 art/raw)
  (()=>{const RAW={'고구마':'sweetpotato','옥수수':'corn'};let tries=0;const t=setInterval(()=>{if(typeof ingredientArt!=='function'||typeof M==='undefined'){if(++tries>40)clearInterval(t);return}clearInterval(t);
-  const orig=ingredientArt;window.ingredientArt=ingredientArt=function(i){const n=M?.[i]?.[0];const f=n&&RAW[n];if(f)return '<span class="piece rawArt" aria-hidden="true" style="display:inline-block;background:url(art/raw/'+f+'.webp) center/contain no-repeat!important"></span>';return orig(i)};
+  const orig=ingredientArt;window.ingredientArt=ingredientArt=function(i){const n=M?.[i]?.[0];const f=n&&RAW[n];if(f)return '<span class="piece rawArt" aria-hidden="true" style="display:inline-block;background:url(art/raw/'+f+'.webp?v=2) center/contain no-repeat!important"></span>';return orig(i)};
   try{render()}catch{}},250)})();
 })();
 // 12-16 대표: 전투 선택의 스테이지 아이콘(투명 재료) → 실제 스테이지 맵 썸네일(로비 카드와 같은 그림)
 panelPoll(()=>{if(document.getElementById('homeScreen')?.hidden)return;const w=document.getElementById('worldOpen');if(!w||!w.offsetParent)return;const p=w.querySelector('.piece');if(!p)return;let s='';try{s=(typeof worldJourney!=='undefined'?worldJourney:window.worldJourney)?.lobbyInfo?.()?.scene||''}catch(e){}
  const v=s?'url("'+s+'")':'';if(p.dataset.p16Scene!==v){p.dataset.p16Scene=v;p.classList.toggle('p16Scene',!!s);if(s)p.style.setProperty('--p16-scene',v)}},300);
 // 12-16 대표: 전투력은 오른쪽 위 버튼에 가려지지 않게 프로필 카드 안(이름 아래)에 표시
-panelPoll(()=>{if(document.getElementById('homeScreen')?.hidden)return;const pill=document.querySelector('#playMenu .sysPowPill'),who=document.querySelector('#playMenu .lobProfile .lobWho');if(!pill||!who)return;const wide=innerWidth>=700,main=document.querySelector('#playMenu .lobMain');if(wide&&pill.parentElement!==who){who.append(pill);who.classList.add('p16Pow')}else if(!wide&&main&&pill.parentElement!==main){main.prepend(pill);who.classList.remove('p16Pow')}},500);
+panelPoll(()=>{if(document.getElementById('homeScreen')?.hidden)return;const pill=document.querySelector('#playMenu .sysPowPill'),who=document.querySelector('#playMenu .lobProfile .lobWho');if(!pill||!who)return;const wide=innerWidth>=700||innerWidth>innerHeight,main=document.querySelector('#playMenu .lobMain');if(wide&&pill.parentElement!==who){who.append(pill);who.classList.add('p16Pow')}else if(!wide&&main&&pill.parentElement!==main){main.prepend(pill);who.classList.remove('p16Pow')}},500);
 // 12-16 대표: 로비 프로필 카드 왼쪽 끝을 왼쪽 메뉴 줄(출석~모험)과 같은 선에 맞춤(노치 여백 차이 보정)
 panelPoll(()=>{if(document.getElementById('homeScreen')?.hidden)return;const p=document.querySelector('#playMenu .lobProfile'),s=document.querySelector('#playMenu .lobSide');if(!p||!s||!p.getClientRects().length||!s.getClientRects().length)return;const cur=parseFloat(p.style.marginLeft)||0,d=s.getBoundingClientRect().left-p.getBoundingClientRect().left;if(Math.abs(d)>1)p.style.setProperty('margin-left',(cur+d)+'px','important')},500);
 

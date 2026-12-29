@@ -58,8 +58,11 @@
   return strikeTool
  }
  const fxText=f=>Object.entries(f).map(([k,v])=>({all:'피해 +'+Math.round(v*100)+'%',mob:'일반 적 +'+Math.round(v*100)+'%',boss:'보스 +'+Math.round(v*100)+'%',aura:'이웃 지원 +'+Math.round(v*100)+'%',
-  slow:'감속 +'+Math.round(v*100)+'%',coin:'시작 코인 +'+v,spoil:'상하는 시간 +'+v+'회',secret:'비밀 레시피 골드 ×'+v,order:'주문 보상 ×'+v,chain:'조커 연계 ×'+v})[k]).join(' · ');
- window.nyamToolFx=id=>CFG.tools[id]?fxText(CFG.tools[id][1]):'';window.nyamFreeTools=CFG.freeTools;
+  slow:'감속 +'+Math.round(v*100)+'%',coin:'시작 코인 +'+v,spoil:'상하는 시간 +'+v+'회',secret:'비밀 레시피 골드 ×'+v,order:'주문 보상 ×'+v,chain:'조커 이어쓰기 ×'+v})[k]).join(' · ');
+ // 상점 설명: 전투 용어를 모르는 사람도 알게 풀어 쓴다(대표 12-29 "조커연계가 무슨뜻이야")
+ const whyText=f=>Object.entries(f).map(([k,v])=>{const p=Math.round(v*100)+'%';return ({all:'모든 적에게 주는 피해 +'+p,mob:'보스가 아닌 적에게 주는 피해 +'+p,boss:'보스에게 주는 피해 +'+p,aura:'지원 요리몬이 옆 칸을 돕는 힘 +'+p,
+  slow:'느려지게 하는 요리몬의 감속 +'+p,coin:'전투를 시작할 때 코인 +'+v,spoil:'묶어 둔 재료가 상하기까지 +'+v+'회',secret:'비밀 레시피를 찾은 골드 ×'+v,order:'보스 주문 성공 보상 ×'+v,chain:'조커를 순서대로 이어 쓴 보너스 ×'+v+'\n얼림 → 공격 조커면 피해 +'+8*v+'%'})[k]}).join('\n');
+ window.nyamToolWhy=id=>CFG.tools[id]?whyText(CFG.tools[id][1]):'';window.nyamToolFx=id=>CFG.tools[id]?fxText(CFG.tools[id][1]):'';window.nyamFreeTools=CFG.freeTools;
 
  // ── 족보·역할
  let byName=null;
@@ -133,7 +136,7 @@
     const c=CFG.chains.find(([a,b])=>a===prev&&b===kind);
     if(c){const k=tool().chain||1,e=c[3];
      if(e.dmg)s.f2.dmg+=e.dmg*k;if(e.coins)s.coins=Math.min(999,s.coins+Math.round(e.coins*k));if(e.freeRoll)s.freeRoll=true;
-     s.f2.lastChain=c[2];toast('조커 연계! '+c[2]+(e.dmg?' · 피해 +'+Math.round(e.dmg*k*100)+'%':e.coins?' · 코인 +'+Math.round(e.coins*k):' · 다음 패 무료'))}
+     s.f2.lastChain=c[2];toast('조커 이어쓰기! '+c[2]+(e.dmg?' · 피해 +'+Math.round(e.dmg*k*100)+'%':e.coins?' · 코인 +'+Math.round(e.coins*k):' · 다음 패 무료'))}
    }}catch{}
    return ok;
   });

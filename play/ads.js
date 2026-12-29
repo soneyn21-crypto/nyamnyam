@@ -257,7 +257,7 @@
   idleOpen=true;
   const d=document.createElement('dialog');d.className='adIdle';
   const hh=Math.floor(r.h),mm=Math.floor((r.h-hh)*60);
-  d.innerHTML='<b>방치 보상</b><p class="adIdleTime"></p><ul></ul><div></div>';
+  d.innerHTML='<b>방치 보상</b><button type="button" class="adIdleX" aria-label="닫기"><img src="art/kitchen/exit.webp" alt=""></button><p class="adIdleTime"></p><ul></ul><div></div>';d.querySelector('.adIdleX').onclick=()=>claim(1);
   d.querySelector('.adIdleTime').textContent=(hh?hh+'시간 ':'')+mm+'분 적립 · 최대 '+CFG.idle.maxH+'시간';
   const ul=d.querySelector('ul');
   for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.dataset.k=n;const ic={'골드':'art/ui/icon-coin.webp','재료 바구니':'art/kitchen/basket.webp','뽑기권':'art/ui/icon-ticket.webp','카드 조각':'art/ui/icon-cards.webp'}[n];li.innerHTML=(ic?'<img src="'+ic+'" alt="">':'')+'<span></span><b></b>';li.querySelector('span').textContent=n;li.querySelector('b').textContent='+'+v.toLocaleString('ko-KR')+(n==='뽑기권'?'장':'');ul.append(li)}
@@ -266,9 +266,9 @@
   const dbl=button('adIdleDouble','2배 받기',async()=>{take.disabled=dbl.disabled=true;
    const ok=await rewarded('idleDouble',()=>{});claim(ok?2:1);if(ok)toast('방치 보상 2배!')});
   if(available())d.querySelector('div').append(dbl);
-  if(!(adFree()&&available()))d.querySelector('div').append(take);
+  /* 광고를 없앤 사람에게도 안 산 사람에게도 '그냥 받기'는 늘 함께 둔다(대표 12-29) */d.querySelector('div').append(take);
   d.onclose=()=>{idleOpen=false;d.remove()};
-  document.body.append(d);d.showModal();
+  d.tabIndex=-1;d.style.outline='none';document.body.append(d);d.showModal();d.focus();
  }
  setInterval(()=>{if(!document.hidden)idleState()},60000);
  addEventListener('pagehide',()=>idleState());
