@@ -22,9 +22,12 @@
  let phase='prep',owner=null,bar=null;
  // 엔진의 3분(5웨이브) 시계는 그대로 두고, 4웨이브 구간 끝에서 시계를 한 구간 되감아 라운드를 늘린다(시각 기준 값들도 같이 옮김)
  function shift(o,d,depth){if(!o||typeof o!=='object'||depth>3)return;for(const k in o){const v=o[k];if(typeof v==='number'){if(Number.isFinite(v)&&v>0&&(/Until$/.test(k)||k==='nextSpawn'||k==='lastOfferTime'||k==='ready'||(k==='end'&&depth>0)))o[k]=v-d}else if(v&&typeof v==='object'&&!['shots','hand','hold','claimed','ingredientDeck','jokerQueue'].includes(k))shift(v,d,depth+1)}}
- const roundOf=s=>Math.max(1,Math.min(ROUNDS,(s.wave<=4?s.wave:5)+(s.turnExtra||0)));
+ // 1-4는 5웨이브, 1-5는 6웨이브(2026-12-30 대표 "줄여"). 1-1~1-3(2~4웨이브)과 1-6(8웨이브) 사이를 잇는다. 값은 판을 만들 때 player.rounds47 로 정한다
+ const SHORT={4:5,5:6},SHORT_BOSS={4:4.6,5:5.2};
+ const roundsOf=s=>s?.rounds47||ROUNDS;
+ const roundOf=s=>Math.max(1,Math.min(roundsOf(s),(s.wave<=4?s.wave:5)+(s.turnExtra||0)));
  function preStep(s,dt){
-  if(s.wave===4&&(s.turnExtra||0)<EXTRA&&s.time+dt>=144-1e-6){settleJokers(s,roundOf(s),false);const d=s.time-108.001;s.time=108.001;shift(s,d,0);s.turnExtra=(s.turnExtra||0)+1;s.draws=0;s.extraDraw=0;try{if(s.economy!=='fixed'&&s.coins<rollCost(s))s.coins=rollCost(s)}catch{}return true}
+  if(s.wave===4&&(s.turnExtra||0)<Math.min(EXTRA,roundsOf(s)-5)&&s.time+dt>=144-1e-6){settleJokers(s,roundOf(s),false);const d=s.time-108.001;s.time=108.001;shift(s,d,0);s.turnExtra=(s.turnExtra||0)+1;s.draws=0;s.extraDraw=0;try{if(s.economy!=='fixed'&&s.coins<rollCost(s))s.coins=rollCost(s)}catch{}return true}
   return false;
  }
  // Increase pressure gradually across chapters without changing the tutorial or duels.
@@ -174,10 +177,10 @@ body[data-turn="fight"] .pairSpark{display:none}
    const order=s.f2?.order&&window.nyamFun2?'보스 피해 '+Math.round(window.nyamFun2.cfg.order.share*100)+'% · '+s.f2.order.replace(/(으로|로)$/,''):'';
    if(report.dataset.order!==order)report.dataset.order=order;
   }
-  const rounds=s.intro46?s.intro46+1:ROUNDS;
+  const rounds=s.intro46?s.intro46+1:roundsOf(s);
   hudText('fightWave','웨이브 '+w+' / '+rounds);
   hudText('fightNextLabel',w===rounds?'최종 목표':'다음 웨이브');
-  hudText('fightPreview',w===rounds?'남은 적 모두 처치':w===rounds-1&&!bossStage(s)?'정예 등장':NEXT[w]);
+  hudText('fightPreview',w===rounds?'남은 적 모두 처치':w===rounds-1?(bossStage(s)?'보스 등장':'정예 등장'):NEXT[w]);
  }
  function enterPrep(s){
   if(phase==='fight')cancelUnitDrag();
@@ -251,7 +254,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(phase==='fight')fightReport(s,w);
   const label=(el,value)=>{if(el.textContent!==value)el.textContent=value};
   label(bar.querySelector('b'),'웨이브 '+w+' 준비');
-  label(bar.querySelector('small'),handLocked()?'골드 부족':free(s)<0?'만석 · 바로 전투 가능':w===8?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1]);
+  label(bar.querySelector('small'),handLocked()?'골드 부족':free(s)<0?'만석 · 바로 전투 가능':w===roundsOf(s)?(bossStage(s)?'보스':'정예')+' · 연장 '+overtime(s)+'초':'다음 적 · '+NEXT[w-1]);
   const btn=bar.querySelector('button');
   const locked=handLocked();
   setLock(locked);
@@ -328,7 +331,7 @@ body[data-turn="fight"] .pairSpark{display:none}
  const baseGrade=window.unitGradeFactor;
  window.unitGradeFactor=function(g){return on()?Math.pow(GRADE,Math.max(0,Math.min(8,Number(g)-1))):baseGrade.apply(this,arguments)};
  const baseSpawn=window.spawn;
- window.spawn=function(s,type){const r=baseSpawn.apply(this,arguments);try{if(on()&&s===player){const e=s.enemies.at(-1),m=type==="boss"?(s.stageNo===1&&s.levelNo<=3?4:6.2):kOf(s);if(e){const scale=m*pressure(s,type==='boss');e.hp*=scale;e.max*=scale;e.shieldFloor=e.max*.14}}}catch{}return r};
+ window.spawn=function(s,type){const r=baseSpawn.apply(this,arguments);try{if(on()&&s===player){const e=s.enemies.at(-1),m=type==="boss"?(s.rounds47?SHORT_BOSS[s.levelNo]||6.2:s.stageNo===1&&s.levelNo<=3?4:6.2):kOf(s);if(e){const scale=m*pressure(s,type==='boss');e.hp*=scale;e.max*=scale;e.shieldFloor=e.max*.14}}}catch{}return r};
  const baseRoll=window.roll;
  window.roll=function(s){if(on()&&s===player&&phase==='fight'){try{battleMoment('전투 중','다음 준비 때 받을 수 있어요',false)}catch{}return false}return baseRoll.apply(this,arguments)};
  // 2026-12-13 대표 버그: 재료 패를 들고 전투 시작을 누르면 전투 중에도 요리(소환)·합성·재공급이 계속됨 → 준비 시간에만 허용
@@ -376,5 +379,5 @@ body[data-turn="fight"] .pairSpark{display:none}
   syncBattleSleep();
  }
  setInterval(watch,400);
- window.stdTurn={syncCounters,restoreTurn,snapshot:()=>on()?{phase,kills:waveStartKills}:null,family,handLocked,syncPanel:ui,overtime,prepare,combine,locked,tick,season,factor,description,enabled,on,K,K_EASY,GRADE,ROUNDS,roundOf,preStep,kOf,clock,get phase(){return phase},start};
+ window.stdTurn={syncCounters,restoreTurn,snapshot:()=>on()?{phase,kills:waveStartKills}:null,family,handLocked,syncPanel:ui,overtime,prepare,combine,locked,tick,season,factor,description,enabled,on,K,K_EASY,GRADE,ROUNDS,SHORT,roundsOf,roundOf,preStep,kOf,clock,get phase(){return phase},start};
 })();

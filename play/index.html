@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>@layer fit;</style><meta name="description" content="족보로 요리몬을 불러 길을 지키는 카드 조합 디펜스. 설치 없이 바로 해 보세요."><meta property="og:type" content="website"><meta property="og:title" content="냠냠디펜스"><meta property="og:description" content="족보로 요리몬을 불러 길을 지키는 카드 조합 디펜스. 설치 없이 바로 해 보세요."><meta property="og:url" content="https://soneyn21-crypto.github.io/nyamnyam/play/"><meta property="og:image" content="https://soneyn21-crypto.github.io/nyamnyam/play/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="preload" as="script" href="pack.js?v=4fa18cfbbb"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>window.nyamHad=(()=>{try{return localStorage.length>0}catch{return false}})()</script><script src="bootlane.js?v=1"></script><script src="clock.js?v=1"></script><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=first1"><style>@layer entry36 {
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>@layer fit;</style><meta name="description" content="족보로 요리몬을 불러 길을 지키는 카드 조합 디펜스. 설치 없이 바로 해 보세요."><meta property="og:type" content="website"><meta property="og:title" content="냠냠디펜스"><meta property="og:description" content="족보로 요리몬을 불러 길을 지키는 카드 조합 디펜스. 설치 없이 바로 해 보세요."><meta property="og:url" content="https://soneyn21-crypto.github.io/nyamnyam/play/"><meta property="og:image" content="https://soneyn21-crypto.github.io/nyamnyam/play/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="preload" as="script" href="pack.js?v=26cf1ce85b"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>window.nyamHad=(()=>{try{return localStorage.length>0}catch{return false}})()</script><script src="bootlane.js?v=1"></script><script src="clock.js?v=1"></script><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=first1"><style>@layer entry36 {
  #homeScreen #welcome #entryTools{
   position:fixed!important;inset:max(2.8dvh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) auto auto!important;
   display:flex!important;align-items:stretch!important;gap:1vw!important;padding:0!important;
@@ -2984,7 +2984,7 @@ function turnBattle(s){return (s===player||s?.[projectedTurn])&&globalThis.stdTu
 function jokerRound(s){return s.wave+(s.turnExtra||0)}
 function jokerEnd(s,j){
  // Timed solo contracts last through the boss. Consumables still resolve once.
- if(turnBattle(s))return 8;
+ if(turnBattle(s))return globalThis.stdTurn.roundsOf(s);
  const round=jokerRound(s),last=turnBattle(s)?8:5;
  const shopping=j.id==='reroll'&&turnBattle(s)&&stdTurn.phase==='fight';
  return Math.min(last,round+Number(jokerTier(j)>=3||j.id==="hunterNote")+Number(shopping||s.wave*36-s.time<12));
@@ -5597,6 +5597,7 @@ if(!tutorialActive&&mode==='solo'){
  if(stage46&&stage46.w===1&&stage46.d===0&&!stage46.floor&&stage46.l<=3&&turnBattle(player)&&!nyamSys.cleared(1,stage46.l,0)&&!player.ingredientDeck){
   player.intro46=stage46.l;
  }
+ if(stage46&&stage46.w===1&&stage46.d===0&&!stage46.floor&&turnBattle(player)&&!player.ingredientDeck&&globalThis.stdTurn?.SHORT[stage46.l])player.rounds47=stdTurn.SHORT[stage46.l];
 globalThis.stdTurn?.prepare(player);player.recipeDeck=[];const job=tutorialActive||globalThis.stdTurn?.locked(player,5)?'none':heroRoster.active($('heroJob')?.value||'none');player.chef=makeChef(job,!tutorialActive&&!RECIPE_LAB&&mode==='solo'&&heroGrowth.st.enabled?heroGrowth.stats():null);ai.chef=makeChef(job);if(typeof heroGradeApply==='function'&&!tutorialActive&&!RECIPE_LAB&&mode==='solo')heroGradeApply(player,job);if(globalThis.PANTRY_DATA&&!tutorialActive&&mode==="solo")player.ingredientDeck=currentPantryDeck(player.stageNo);if(globalThis.stdTurn?.on()){
  if(guideFirst===true&&player.stageNo===1&&player.levelNo===1&&!player.ingredientDeck)window.stdFirstPrep(player);
 
@@ -6329,7 +6330,7 @@ function paintCombatCounters(s){
  if(globalThis.stdTurn?.phase==="fight"&&stdTurn.on())stdTurn.syncCounters(s);
  globalThis.stdHitFeel?.counters(s);
  {const threat=state=>state.enemies.some(e=>e.type==='boss'&&e.hp>0)?'boss':state.enemies.length>=Math.ceil(defeatLimit()*.7)?'danger':'';const map=$('field'),flag=threat(s);if(map.dataset.mapThreat!==flag)map.dataset.mapThreat=flag;if(mode==='ai'&&ai){const rival=$('rivalField'),v=threat(ai);if(rival.dataset.mapThreat!==v)rival.dataset.mapThreat=v}}
- hudText('wave',globalThis.stdTurn?.on?.()?stdTurn.roundOf(s)+' / '+(s.intro46?s.intro46+1:stdTurn.ROUNDS):s.wave+' / 5');
+ hudText('wave',globalThis.stdTurn?.on?.()?stdTurn.roundOf(s)+' / '+(s.intro46?s.intro46+1:stdTurn.roundsOf(s)):s.wave+' / 5');
  const overtime=s.time>=TOTAL&&s.status!=='won';hudText('clockLabel',overtime?'연장전':'남은 시간');let remain=Math.max(0,Math.ceil(TOTAL+(overtime?30:0)-s.time-1e-8));
  hudText('time',globalThis.stdTurn?.on?.()?stdTurn.clock(s):Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0'));
  hudText('count',s.enemies.length+' / '+defeatLimit());$('danger').classList.toggle('danger',s.enemies.length>=Math.ceil(defeatLimit()*.7));
@@ -7479,7 +7480,7 @@ function enterLobby(){paintTutorialLobby();window.offerFirstVisit?.();if(RECIPE_
  if(resume){
   const label=tutorialActive?'연습 중':mode==='ai'?'AI 대전':'솔로 '+player.stageNo+'-'+player.levelNo;
   const phase=orchardCheckpoint(player);
-  const progress=player.time>=TOTAL?'연장전':phase==='보스'?'보스전':phase==='잔적'?'보스 처치 · 남은 적 '+player.enemies.length+'마리':globalThis.stdTurn?.on()?stdTurn.roundOf(player)+'/8 웨이브':player.wave+'/5 웨이브';
+  const progress=player.time>=TOTAL?'연장전':phase==='보스'?'보스전':phase==='잔적'?'보스 처치 · 남은 적 '+player.enemies.length+'마리':globalThis.stdTurn?.on()?stdTurn.roundOf(player)+'/'+(player.intro46?player.intro46+1:stdTurn.roundsOf(player))+' 웨이브':player.wave+'/5 웨이브';
   $('record').textContent=label+' · '+progress+(paused?' · 일시정지':'');
   $('resumeGame').setAttribute('aria-describedby','record');
  }
@@ -7602,7 +7603,7 @@ $('summary').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$
 scheduleBattleFrame();
 </script><script src="motion-bank.js?v=imperial21"></script><script src="feedback.js?v=lesson1"></script><script src="install.js?v=polish46_1229c"></script><script src="hero-grade.js?v=one1"></script><script src="beta.js?v=wave22"></script><script src="economy.js?v=hold1_1229c"></script><script src="wardrobe.js?v=47_1229c"></script><script src="yoriskin.js?v=6_1229c"></script><script src="shop.js?v=qty1_1229c"></script><script src="lobby.js?v=ask7"></script><script src="assets.js?v=a6-i1214b-m6-c1-n1-high3-pwr2"></script><script src="ui-std.js?v=t69_1230a"></script><script src="bgm2.js?v=pub1218-20"></script><script src="music.js?v=own1"></script><script src="combat-audio.js?v=pace52"></script><script src="feast.js?v=f6-i1214b-m6-c1-n1-pb14-high3-pwr2"></script><script src="daily.js?v=pass1_1230a"></script><script src="gacha-fx.js?v=63"></script><script src="foil.js?v=fo8-i1214b-m6-c1-n1-high3-pwr2_1229c"></script><script src="cinema.js?v=gem23"></script><script src="story60.js?v=first1"></script><script src="bossintro.js?v=60a"></script><script src="pixelskin.js?v=px3-i1214b-m6-c1-n1-high3-pwr2"></script><script src="hero-split.js?v=g4-hs2-i1214b-m6-c1-n1-high3-pwr4"></script><script src="hitfeel.js?v=tidy1"></script><script src="volleys41.js?v=y121"></script><script src="finale.js?v=y121"></script><script src="battlefx.js?v=rig2"></script><script src="spritefit.js?v=pub1218-20"></script><script src="coinunit.js?v=cu4-i1214b-m6-c1-n1-gd-high3-pwr2_1229c"></script><script>
 for(const joker of JOKERS)joker.desc=window.stdCoinUnit?.conv(joker.desc)??joker.desc;
-</script><script src="rankfx.js?v=64"></script><script src="coinfx.js?v=polish39"></script><script src="juice.js?v=one41"></script><script src="turn.js?v=66_1230a">
+</script><script src="rankfx.js?v=64"></script><script src="coinfx.js?v=polish39"></script><script src="juice.js?v=one41"></script><script src="turn.js?v=66_1230c">
 </script><script src="handlock.js?v=finish47"></script><script src="stars.js?v=st4-sm1-i1214b-m6-c1-n1-s1-high3-pwr2-h16"></script><script src="risk.js?v=r3-sm1-i1214b-m6-c1-n1-high3-pwr2-128_1229c"></script><script src="coach.js?v=lesson1_1229c"></script><script src="helper.js?v=polish46"></script><script>
 {
 const by=id=>document.getElementById(id);
@@ -8441,7 +8442,7 @@ if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection)
  globalThis.nyamFirst=['logo','hall2','tools','pieces','menu','actions','dishes','guardian-actions','evo-food-r02','field-orchard','field-edge','button-jade','button-gold'];
  for(const n of nyamFirst){const link=document.createElement('link');link.rel='preload';link.as='image';link.href=n+'.webp'+(n==='pieces'?'?v=r7':'');document.head.append(link)}
  // 묶음이 12초 넘게 안 오면 새 주소로 한 번 더 부탁한다. 둘 중 먼저 온 것을 쓴다(글만 담겨 있어 두 번 와도 괜찮다)
- const packUrl=new URL('pack.js?v=4fa18cfbbb',document.baseURI).href,wait=ms=>new Promise(done=>setTimeout(done,ms));
+ const packUrl=new URL('pack.js?v=26cf1ce85b',document.baseURI).href,wait=ms=>new Promise(done=>setTimeout(done,ms));
  await Promise.race([load(packUrl),wait(12000).then(()=>globalThis.nyamPack||load(packUrl+'&again=1')).then(ok=>ok||wait(20000)),wait(32000)]);
  fetchAhead();
  let breath=performance.now();
