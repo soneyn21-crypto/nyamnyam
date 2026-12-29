@@ -372,3 +372,8 @@ header{grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 4
 #load h1{background:none;aspect-ratio:auto;width:min(80vw,38dvh,380px);padding:0;display:block}#load h1 img{display:block;width:100%}#load{padding-top:20dvh}
 #load h1 small{top:calc(100% + 4px);text-shadow:0 1px 2px #3a1505,0 0 4px #3a1505}
 @media(min-aspect-ratio:1/1){#load{padding-top:8dvh}#load h1{width:min(60vw,70dvh)}#load .bar{bottom:9dvh}}
+/* 연출이 끝나면 넘어가는 법을 알려 준다. 움직이지 않는다 */
+.rvh.done::after{content:"아무 곳이나 누르세요";position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 26px);text-align:center;color:#ffe9b8;font-size:15px;text-shadow:0 1px 2px #2a0f05,0 0 4px #2a0f05;opacity:0;animation:rvn .3s .9s forwards;pointer-events:none}@keyframes rvn{to{opacity:1}}
+@media(max-height:640px){.rvh.done::after{top:6px;font-size:13px}}
+/* 던전: 풀코스 이름과 알림이 같은 자리에 겹치지 않게 알림은 이름 아래로 */
+#app.dgn #toast,body:has(#app.dgn) #toast{top:40%}
