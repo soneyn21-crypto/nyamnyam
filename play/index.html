@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>window.nyamHad=(()=>{try{return localStorage.length>0}catch{return false}})()</script><script src="bootlane.js?v=1"></script><script src="clock.js?v=1"></script><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=first1"><style>@layer entry36 {
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="preload" as="script" href="pack.js?v=88febf56c0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>window.nyamHad=(()=>{try{return localStorage.length>0}catch{return false}})()</script><script src="bootlane.js?v=1"></script><script src="clock.js?v=1"></script><script src="landscape.js"></script><style>@layer v60;</style><link rel="stylesheet" href="v60.css?v=first1"><style>@layer entry36 {
  #homeScreen #welcome #entryTools{
   position:fixed!important;inset:max(2.8dvh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) auto auto!important;
   display:flex!important;align-items:stretch!important;gap:1vw!important;padding:0!important;
@@ -7582,7 +7582,7 @@ const by=id=>document.getElementById(id);
 by('deploy').onclick=()=>{
  if(!sessionStarted&&worldJourney.clearedCount()<3){beginGame('solo',false);return}
  if(!by('startSheet').open)by('startSheet').showModal()};
-const assets=['logo','hall','tools','pieces','menu','actions','dishes','guardian-actions','evo-food-r02','field-orchard','field-edge','button-jade','button-gold'];
+const assets=globalThis.nyamFirst;
 const progress=by('loadProgress');progress.max=assets.length;progress.value=0;
 const atlasRetry={pieces:'pieceAtlas',dishes:'retryDishes','guardian-actions':'retryGuardian','evo-food-r02':'retryEvolution','enemy-sprites':'retryEnemy'};
 async function warmAsset(n){
@@ -8395,12 +8395,13 @@ if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection)
   boot.setAttribute('role','alert');
   retry.focus();
  }
- // Preload in parallel, execute in dependency order. Never re-run a loaded module.
- for(const source of scripts){
-  if(!source.src)continue;
+ // 묶음(pack.js)에 있으면 그 글을 실행하고, 없으면 파일을 따로 받는다. 묶는 법: nyam-ops/tools/precheck/pack.mjs
+ // Execute in dependency order. Never re-run a loaded module.
+ const fetchAhead=()=>{for(const source of scripts){
+  if(!source.src||globalThis.nyamPack?.[source.getAttribute('src')]!==undefined)continue;
   const link=document.createElement('link');
   link.rel='preload';link.as='script';link.href=new URL(source.getAttribute('src'),document.baseURI).href;document.head.append(link);
- }
+ }};
  function load(url){
   return new Promise(resolve=>{
    const script=document.createElement('script');
@@ -8409,15 +8410,27 @@ if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection)
    script.src=url;document.head.append(script);
   });
  }
+ // 첫 화면이 기다리는 그림도 묶음과 나란히 받기 시작한다. 전에는 js 를 다 실행한 뒤에야 받기 시작했다
+ globalThis.nyamFirst=['logo','hall2','tools','pieces','menu','actions','dishes','guardian-actions','evo-food-r02','field-orchard','field-edge','button-jade','button-gold'];
+ for(const n of nyamFirst){const link=document.createElement('link');link.rel='preload';link.as='image';link.href=n+'.webp'+(n==='pieces'?'?v=r7':'');document.head.append(link)}
+ await Promise.race([load(new URL('pack.js?v=88febf56c0',document.baseURI).href),new Promise(done=>setTimeout(done,20000))]);
+ fetchAhead();
+ let breath=performance.now();
  for(const source of scripts){
   loaded++;
-  if(!source.src){
+  // 느린 기기에서도 화면이 굳지 않게 가끔 숨을 돌린다. 숨 돌릴 때마다 화면 전체를 다시 그리므로 자주 하지 않는다
+  if(performance.now()-breath>1200){await new Promise(done=>setTimeout(done));breath=performance.now()}
+  const packed=source.src?globalThis.nyamPack?.[source.getAttribute('src')]:'';
+  if(packed){
+   const inline=document.createElement('script');
+   inline.textContent=packed+'\n//# sourceURL='+new URL(source.getAttribute('src'),document.baseURI).href;document.head.append(inline);inline.remove();
+  }else if(!source.src){
    const inline=document.createElement('script');
    inline.textContent=source.textContent;document.body.append(inline);inline.remove();
    continue;
   }
   const url=new URL(source.getAttribute('src'),document.baseURI);
-  if(!await load(url.href)){
+  if(!packed&&!await load(url.href)){
    url.searchParams.set('retry','1');
    if(!await load(url.href)){clearTimeout(deadline);unavailable();return}
   }
@@ -8426,7 +8439,7 @@ if(!resumeFirstCollection()){const boot=$('boot');if(boot&&firstGuideCollection)
    clearTimeout(deadline);unavailable();return;
   }
  }
- template.remove();
+ template.remove();globalThis.nyamPack=undefined;
 })();
 </script><style>#cinemaTheater{width:min(960px,96vw);max-height:94dvh;overflow:auto;background:#142521;color:#fff3d9;border:1px solid #ad925d;border-radius:14px;padding:14px}#cinemaTheater::backdrop{background:#0009}#cinemaTheater button{background:#263d37!important;color:#fff3d9!important;border:1px solid #b69a63!important;opacity:1!important;min-height:44px;white-space:normal}#cinemaTheater button[aria-pressed=true]{background:#e9cb86!important;color:#182521!important}#cinemaTheater #cinemaList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#cinemaTheater #cinemaList button{text-align:left;padding:10px}#cinemaTheater small{display:block;color:inherit;font-size:12px;margin-top:4px}#cinemaDetail{padding:12px;border:1px solid #60766b;border-radius:9px;margin-top:10px;line-height:1.5}#cinemaTheater [hidden]{display:none!important}@media(max-width:480px){#cinemaTheater #cinemaList{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><dialog id="cinemaTheater" aria-labelledby="cinemaTitle">
 <header style="display:flex;justify-content:space-between;align-items:center"><h2 id="cinemaTitle">스토리</h2><button id="cinemaClose" type="button">닫기</button></header>
