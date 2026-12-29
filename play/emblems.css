@@ -320,7 +320,7 @@
  #sysHub .sysRankList li{padding:12px 4px!important}
  /* 전투 설정: 모든 단추의 그림을 왼쪽 한 줄에 */
  #overlay #dialog.dialog .options>button:is(.settingLink,.settingDanger,.settingOption){position:relative!important}
- #overlay #dialog.dialog .options>button:is(.settingLink,.settingDanger):not([data-with-art])::before,#overlay #dialog.dialog .options>button:is(.settingLink,.settingDanger,.settingOption)>img.p16Ico{position:absolute!important;inset:50% auto auto 7%!important;translate:0 -50%!important;width:20px!important;height:20px!important;margin:0!important}
+ #overlay #dialog.dialog .options>button:is(.settingLink,.settingDanger):not([data-with-art])::before,#overlay #dialog.dialog .options>button:is(.settingLink,.settingDanger,.settingOption)>img.p16Ico{position:absolute!important;inset:50% auto auto 7%!important;translate:0 -50%!important;transform:none!important;width:20px!important;height:20px!important;margin:0!important}
  #overlay #dialog.dialog .options>button.settingDanger:nth-child(9),#overlay #dialog.dialog .options>button.settingDanger:nth-child(9)+.settingLink{grid-column:span 2}
  html body #overlay #dialog.dialog .options>button.settingDanger{filter:none!important}
  #sysHub .sysBody .sysPullRow.sysSummonRow{position:static!important;margin:2px 0 10px!important}
