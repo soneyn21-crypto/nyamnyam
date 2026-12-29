@@ -8,11 +8,11 @@ const FREE=[['012',1],['035',3],['115',6],['047',10],['039',15]];
 const GRADE=[{n:'일반',c:'#9a7b55',w:1,p:58,sh:4},{n:'희귀',c:'#3f8fd8',w:1.25,p:30,sh:6},{n:'영웅',c:'#a04fd6',w:1.6,p:9.5,sh:12},{n:'전설',c:'#ef9a1a',w:2.1,p:2.2,sh:30},{n:'신화',c:'#e8453c',w:2.8,p:.3,sh:80}];
 // 성격: h 한 방, t 간격, n 맞는 수, b 보스 배수 / 기술: sk 배수, cd 재사용
 const KIND={
- one :{n:'한 방',h:1.5,t:1.5,k:1,b:1,sk:6,cd:9,s:'묵직한 한 방'},
+ one :{n:'한 방',h:1.5,t:1.5,k:1,b:1,sk:5.2,cd:9,s:'묵직한 한 방'},
  fast:{n:'연타',h:.62,t:.62,k:1,b:1,sk:4.2,cd:6,s:'빠른 연속 공격'},
- wide:{n:'광역',h:.72,t:1.5,k:4,b:1,sk:3.6,cd:10,s:'모두에게 피해'},
+ wide:{n:'광역',h:.82,t:1.5,k:4,b:1,sk:4.2,cd:10,s:'모두에게 피해'},
  boss:{n:'보스',h:1.05,t:1.4,k:1,b:1.7,sk:5,cd:12,s:'보스 방어 낮추기'},
- gold:{n:'벌이',h:.8,t:1.1,k:1,b:1,sk:2,cd:15,s:'골드 쏟아지기'},
+ gold:{n:'벌이',h:.9,t:1.1,k:1,b:1,sk:2,cd:15,s:'골드 쏟아지기'},
  aid :{n:'응원',h:.6,t:1.3,k:2,b:1,sk:2,cd:14,s:'5초 동안 공격 +40%'}};
 const EL={
  fire:{n:'불맛',k:'atk',t:'공격력',v:[.15,.4]},water:{n:'시원한 맛',k:'spd',t:'공격 속도',v:[.1,.25]},earth:{n:'구수한 맛',k:'boss',t:'보스 피해',v:[.25,.6]},
@@ -40,7 +40,7 @@ const GEAR=[
 // 장비 12등급. QS 는 한 등급의 힘(6등급 때의 0.62배라 전체 폭은 그대로), UL 은 등급이 열리는 솥 레벨
 const Q=[['일반','#8d7a63'],['고급','#4f9d3a'],['희귀','#2f7fd0'],['정예','#5d7387'],['영웅','#9445cf'],['전설','#e08a0c'],['신화','#e0405e'],['불멸','#0f9288'],['천상','#3f97df'],['태초','#668a1c'],['창세','#4b41b4'],['초월','#d23db4']].map(([n,c])=>({n,c})),QT=11,QS=.62,UL=[1,1,3,8,13,17,20,22,24,26,27,28];
 const OPT={atk:['공격력',1],critd:['치명타 피해',1.4],boss:['보스 피해',1.4],skill:['기술 피해',1.4],wide:['광역 피해',1.4],inc:['골드와 재료',1]};ELS.forEach(e=>OPT['t_'+e]=[EL[e].n+' 피해',1.7]);const OK=Object.keys(OPT);
-const C={hpG:lg(1.08),mobs:8,bossHp:25,bossTime:30,offCap:12*3600,offRate:.75,starMul:1.35,full:8,gauge:35,slotDbl:40,gDbl:60,lvBase:4,lvPow:2.2,ironBase:5,ironPow:2.2,q:lg(1.35),stage:120,ingS:100};
+const C={hpG:lg(1.08),mobs:8,bossHp:25,bossTime:30,offCap:12*3600,offRate:.75,starMul:1.35,full:8,gauge:35,slotDbl:40,gDbl:60,lvBase:4,lvPow:2,ironBase:5,ironPow:2.2,q:lg(1.35),stage:120,ingS:100};
 const dbl=n=>Math.floor(n/25)*L2+lg(1+(n%25)/25);
 const abCost=(k,n)=>lg(AB[k].base)+n*lg(AB[k].g),abSum=(k,n,m)=>{const g=AB[k].g;return abCost(k,n)+lg((Math.pow(g,m)-1)/(g-1))};
 const lvCost=l=>Math.ceil(C.lvBase*Math.pow(l,C.lvPow)),ironCost=l=>Math.ceil(C.ironBase*Math.pow(l+1,C.ironPow)),starCost=s=>Math.ceil(10*Math.pow(1.45,s-1));
@@ -52,7 +52,7 @@ const mobHp=s=>early(s)+(s-1)*C.hpG+(areaTrait(s)==='hard'?lg(1.5):areaTrait(s)=
 const mobGold=s=>lg(2.2)+(s-1)*C.hpG+(areaTrait(s)==='rich'?L2:areaTrait(s)==='hard'?lg(1.5):areaTrait(s)==='swarm'?lg(.6):0);
 const mobCount=s=>areaTrait(s)==='swarm'?14:C.mobs;
 const bossHp=s=>early(s)+(s-1)*C.hpG+lg(C.bossHp*(s<=10?.55:s%100===0?1.6:1));
-const ingPer=()=>.06,matAt=s=>1+s/C.ingS,ironPer=s=>.12*(1+s/60);
+const ingPer=s=>.06*(1+Math.max(0,(s||1)-200)/200),matAt=s=>1+s/C.ingS,ironPer=s=>.12*(1+s/60);
 /* 손님과 단골 */
 const HG=root.NKG,FC=root.NKF,HOSTS=Object.keys(HG).map(Number),hostOf=s=>{const k=(Math.floor((s-1)/10)%40)+1;return{18:13,23:10,38:22}[k]||k};
 const taste=s=>HG[hostOf(s)][1];
@@ -93,14 +93,15 @@ const iv=(id,st)=>KIND[BY[id].kind].t/BY[id].sp/st.spd,cdOf=id=>KIND[BY[id].kind
 // 조건이 붙는 특성의 평균 몫(전투력과 추천 덱 계산용)
 const avg=(id,s)=>1+is(id,'open')*(s?.03:.35)+is(id,'exec')*.3+(s?is(id,'rage')*.5:0)+is(id,'combo')*(s?.85:.35)+is(id,'burn')*.8+(s?0:is(id,'splash')*.8)+is(id,'weak')*.5+is(id,'stun')*.3+is(id,'slow')*.12+is(id,'push')*.2;
 // 초당 피해. s가 있으면 보스 한 명, 없으면 잡졸 무리
-function dps(S,s,deck,gear){deck=deck||S.deck[0];const st=stats(S,deck,gear);let t=NO;deck.forEach((id,i)=>{if(!id)return;const k=KIND[BY[id].kind],x=kn(S,id),h=hit(S,id,i,st),mu=s?x.b*Math.pow(10,st.boss)*(BY[id].el===taste(s)?1.5:1):1,av=avg(id,s),pc=Math.min(.95,st.p+x.pc),ex=ladd(lg(1-pc),lg(pc)+st.cd+x.cd);
-  const n=s?1:Math.min(x.n,2.8);const base=h+ex+lg(mu*n*av*(1+x.dbl)/iv(id,st)),sk=h+ex+st.skill+lg(k.sk/cdOf(id)*mu*(s?1:BY[id].kind==='wide'?2.8:1.4)),fu=h+ex+st.skill+lg(C.full*(S.units[id].f>=3?1.6:1)/C.gauge*st.gauge*mu*(s?1:2));t=ladd(t,ladd(base,ladd(sk,fu)))});return t+lg(1+HERO)}
+function dps(S,s,deck,gear){deck=deck||S.deck[0];const st=stats(S,deck,gear);let t=NO,up=1;/* 응원 기술(5초 동안 공격 +40%)이 켜져 있는 평균 몫 */for(const id of deck)if(id&&BY[id].kind==='aid')up*=1-Math.min(1,5/cdOf(id));deck.forEach((id,i)=>{if(!id)return;const k=KIND[BY[id].kind],x=kn(S,id),h=hit(S,id,i,st),mu=s?x.b*Math.pow(10,st.boss)*(BY[id].el===taste(s)?1.5:1):1,av=avg(id,s),pc=Math.min(.95,st.p+x.pc),ex=ladd(lg(1-pc),lg(pc)+st.cd+x.cd);
+  const n=s?1:Math.min(x.n,2.8);const base=h+ex+lg(mu*n*av*(1+x.dbl)/iv(id,st)),sk=h+ex+st.skill+lg(k.sk/cdOf(id)*mu*(s?1:BY[id].kind==='wide'?2.8:1.4)),fu=h+ex+st.skill+lg(C.full*(S.units[id].f>=3?1.6:1)/C.gauge*st.gauge*mu*(s?1:2));t=ladd(t,ladd(base,ladd(sk,fu)))});return t+lg(1+.4*(1-up))+lg(1+HERO)}
 // 주인공은 팀이 내는 피해의 15%를 더 보탠다. 장비가 팀을 키우는 만큼 같이 세진다
 const HERO=.15,wardN=S=>(S.wd||[]).reduce((a,m)=>{for(;m;m&=m-1)a++;return a},0),wardB=S=>wardN(S)*.005;
 const goldMul=(S,st)=>st.inc+S.deck[0].reduce((a,id)=>a+(id&&BY[id].kind==='gold'?lg(S.units[id].f>=2?1.4:1.25):0),0);
 const killRate=(S,s)=>1/(.62+Math.pow(10,Math.min(6,mobHp(s)-dps(S,0))));
+// 19레벨부터는 필요한 횟수가 천천히 는다. 기다리는 시간은 길어도 8시간(8시간 타이머 한 개)
 /* 솥: 좋은 등급은 드물고, 여는 횟수가 많다. 레벨이 한 번에 여는 개수와 등급을 푼다 */
-const potNeed=l=>Math.ceil(25*Math.pow(1.47,l-1)),potMax=l=>{let q=1;while(q<QT&&UL[q+1]<=l)q++;return q},potTime=l=>l<4?0:Math.round(Math.min(4320,10*Math.pow(1.5,l-4)))*6e4;
+const potNeed=l=>Math.ceil(25*Math.pow(1.47,Math.min(l,19)-1)*Math.pow(1.12,Math.max(0,Math.min(l,28)-19))*Math.pow(1.25,Math.max(0,l-28))),potMax=l=>{let q=1;while(q<QT&&UL[q+1]<=l)q++;return q},potTime=l=>l<4?0:Math.round(Math.min(480,10*Math.pow(1.5,l-4)))*6e4;
 // 솥 타이머: 5분, 1시간, 8시간
 const TMK=['tm5','tm60','tm480'],TMM=[5,60,480],tmUse=(S,i,now)=>{if(!S.pot.up||!(S[TMK[i]]>0))return false;S[TMK[i]]--;S.pot.up=Math.max(now,S.pot.up-TMM[i]*6e4);return true};
 // 남기지 않게 알아서 쓴다: 큰 것부터, 마지막 한 토막은 작은 것으로
