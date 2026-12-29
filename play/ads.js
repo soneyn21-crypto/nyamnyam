@@ -49,7 +49,7 @@
  const spend=place=>{const s=st();s.used[place]=(s.used[place]||0)+1;write('state',s)};
  const adFree=()=>read('adfree',false)===true;
  const available=()=>adFree()||typeof provider()?.showRewarded==='function';
- const label=text=>(adFree()?'바로 받기 · ':'광고 보고 · ')+text;
+ const label=text=>(adFree()?'':'광고 보고 · ')+text;
  let busy=false;
  // 보상형 광고: 광고 제거면 광고 없이 바로 준다.
  async function rewarded(place,grant){

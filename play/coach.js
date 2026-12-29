@@ -322,7 +322,4 @@
   b.hidden=!shut;if(!shut)return;
   b.style.left=(left?shut.right-r.left+8:shut.left-r.left-size-8)+box.scrollLeft-box.clientLeft+'px';b.style.top=shut.top-r.top+box.scrollTop-box.clientTop+(shut.height-size)/2+'px';
  }
- // 설정에 '게임 방법 다시 보기'
- const ts=document.getElementById('tutorialStart');
- if(ts&&!document.querySelector('#settingsSheet .coachAgain')){const b=document.createElement('button');b.type='button';b.className='coachAgain';b.textContent='게임 방법 다시 보기';b.onclick=()=>intro();ts.after(b)}
 })();

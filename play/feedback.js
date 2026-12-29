@@ -557,8 +557,13 @@ function revealHand(original,rerolling=false,automatic=false){
   // A top hand made by an exchange, a reroll or auto play gets its drawn scene too.
   // It used to be silent here, and the old slanted ribbon answered at the cook instead (대표 2026-12-25).
   function feast(){
-    if(level<5)return false;
-    try{return !!window.stdRankFx?.(key,reduced.matches,h.slice(),rank(h)[1]*(player.joker==='gold'?2:1),window.stdRankFx?.outcome?.(h))}catch{return false}
+    if(level<3)return false;   // 삼합부터. 전에는 첫 패가 아니면 맨 위 세 족보에서만 나와 연출이 안 뜨는 것처럼 보였다(대표 2026-12-29)
+    try{
+      const on=!!window.stdRankFx?.(key,reduced.matches,h.slice(),rank(h)[1]*(player.joker==='gold'?2:1),window.stdRankFx?.outcome?.(h));
+      // 자주 나오는 족보의 연출은 단추를 막지 않는다. 누르면 그 단추가 바로 눌리고 연출은 물러난다
+      if(on&&level<5){const r=document.querySelector('.rfx');if(r){r.style.pointerEvents='none';document.addEventListener('pointerdown',()=>{if(r.isConnected)window.stdRankFx?.cancel?.()},{once:true,capture:true})}}
+      return on;
+    }catch{return false}
   }
   // 교환·다시 돌리기에서는 결과를 즉시 읽게 하고, 상승일 때만 한 번 강조한다.
   function upgrade(){

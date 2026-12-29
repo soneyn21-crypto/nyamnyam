@@ -114,7 +114,7 @@
  document.body.append(sk);
  setInterval(()=>{let on=false;
   try{on=(typeof tutorialActive!=='undefined'&&tutorialActive)}catch{}
-  if(!on)on=!!document.querySelector('.sysFinger')?.getClientRects().length;
+  
   if(!on){const L=document.querySelector('.coachLayer');on=!!(L&&!L.hidden&&getComputedStyle(L).display!=='none'&&!L.classList.contains('p16NoDim'))}
   if(!on)on=!!document.querySelector('dialog.coachIntro[open]');
   if(on&&document.querySelector('dialog.ui-confirm[open],#overlay:not([hidden]) .tutDone'))on=false;
