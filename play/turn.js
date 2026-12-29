@@ -315,7 +315,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   if(isAI||!on()||s!==player)return baseStep.apply(this,arguments);
   if(owner!==s){owner=s;enterPrep(s);return}
   if(phase==='prep')return;
-  const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','500 골드당 100 골드 · 최대 300 골드',false)}catch{}}};
+  const interest=()=>{const gain=Math.min(3,Math.floor((s.coins||0)/5));if(gain>0){s.coins=Math.min(999,s.coins+gain);try{battleMoment('이자 +'+gain+'코인','500골드당 100골드 · 최대 300골드',false)}catch{}}};
   if(preStep(s,dt)){enterPrep(s);combineReady(s,playing&&document.getElementById('homeScreen').hidden);interest();dealNext(s);if(playing)ui();return}
   const before=s.wave,out=fightStep.apply(this,arguments);
   if(s.status==='live'&&s.wave!==before){

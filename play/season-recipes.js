@@ -104,7 +104,7 @@ globalThis.seasonKitchen=(()=>{
    chill:'주변 2명 감속 '+k/10+'초',frost:'주변 3명 감속 '+k/10+'초',
    burn:'2초간 매초 '+k+'% 화상',peel:'2초간 방어 피해 감소량의 '+k+'% 무시',
    mark:'2초간 받는 피해 +12%',rally:'다른 아군 피해 +'+k+'% (2초)',
-   haste:'다른 아군 대기 시간 '+k/100+'초 단축',mint:'처치 모드 '+k+'% 확률로 1코인'
+   haste:'다른 아군 대기 시간 '+Math.round(k/10)/10+'초 단축',mint:'처치 모드 '+k+'% 확률로 1코인'
   };
   return title+' · '+every+'타마다 '+text[effect];
  }

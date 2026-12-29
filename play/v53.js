@@ -291,7 +291,7 @@
   thermidor:81,pekingDuck:82,blackRisotto:44,wagyu:83,blini:53,bouillabaisse:81,
   bisqueRamen:57,imperialSoup:76,lambCrown:113,porcini:64,tunaRose:77,goldCrab:20,
   abaloneMoon:114,foieOpera:78,azureDragon:81,scarletPearl:77,riceBowl:21,steak:29,
-  tomatoSoup:90,flatbread:22,pudding:46,cheeseToast:13,grilledFish:4,grilledTteok:39,
+  tomatoSoup:90,flatbread:22,pudding:46,cheeseToast:13,grilledFish:66,grilledTteok:39,
   spicyNoodles:9,curryStew:50,rootRoast:1,salmonGrill:4,caviarCanape:60,truffleRoast:10,
   pantry22:5,pantry27:10,hiddenTteok:52,
   // Old recipes outside the card collection used ingredient previews in battle.

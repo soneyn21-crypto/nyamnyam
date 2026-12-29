@@ -58,6 +58,8 @@ const stars=n=>n>5?`<span class="stars">${ico('ic_star')}<b>${n}</b></span>`:`<s
 const btn=(c,at,l,ic,t)=>`<button class="btn buy ${c}" ${at}><span>${l}${t===''||t===undefined?'':`<small>${ic?ico(ic):''}${t}</small>`}</span></button>`;
 const newB=id=>{const e=document.createElement('div');e.className='newb';e.innerHTML=`${face(id,1)}<div><b>새 요리몬!</b><span>${BY[id].name}</span></div>`;document.querySelectorAll('.newb').forEach(x=>x.remove());$('app').append(e);sfx('win',.3);vib([20,30,40]);setTimeout(()=>e.remove(),2600)};
 const toastEl=$('toast');function toast(s){toastEl.textContent=s;toastEl.classList.remove('on');void toastEl.offsetWidth;toastEl.classList.add('on')}
+// 사라진 알림은 글도 비운다. 투명한 채 남으면 다음 화면에 앞 글이 겹쳐 있다
+for(const e of[toastEl,$('fcn')])e.addEventListener('animationend',v=>{if(v.target===e){e.className='';e.textContent=''}});
 const have=id=>S.units[id],x3on=()=>S.buy.set||S.x3>now();
 /* 하루 */
 const ND='https://soneyn21-crypto.github.io/nyamnyam/play/?from=idle';

@@ -47,12 +47,12 @@
   const unknown=rar===null;if(unknown)rar='N';
   const u=S.byId[id];const art=artHTML(id,rar);
   if(!u||!art)return null;                      // 그림 없으면 그리지 않음
-  const c=h('div','sysCard');c.dataset.rar=rar;c.dataset.tier=STAR_TIER(u.star);c.dataset.id=id;
-  const f=h('img','sysFrame');f.alt='';f.loading='lazy';f.decoding='async';f.src='gem23/'+rar+'.webp';c.dataset.gem=rar;
+  const c=h('div','sysCard');c.dataset.rar=unknown?'none':rar;c.dataset.tier=STAR_TIER(u.star);c.dataset.id=id;
+  const f=h('img','sysFrame');f.alt='';f.loading='lazy';f.decoding='async';f.src='gem23/'+(unknown&&opt.frame||rar)+'.webp';c.dataset.gem=unknown&&opt.frame||rar;
   const a=h('div','sysArt',art);
   const name=h('b','sysName');name.textContent=S.eventPortrait(id)?u.name.split(' ').pop():u.name;name.style.setProperty('--len',Math.max(4,[...name.textContent].length));
   const stars=h('i','sysStars');stars.textContent=S.eventPortrait(id)?'★8':'★'.repeat(u.star);stars.setAttribute('aria-label','별 '+u.star);
-  const tag=h('small','sysRar');tag.textContent=rar;if(unknown)c.dataset.unknown='1';
+  const tag=h('small','sysRar');tag.textContent=rar;if(unknown&&!opt.frame)c.dataset.unknown='1';
   c.append(f,a,name,stars);if(!unknown)c.append(tag);
   if(rar==='UR')c.append(h('span','sysHolo'));
   if(opt.fresh)c.append(h('u','sysNew','NEW'));
@@ -88,6 +88,8 @@
  // 미션과 패스는 로비와 같은 창을 연다
  const shared={missions:()=>window.stdDaily?.openMissions(),pass:()=>window.openPass?.()};
  function open(id=tab){
+  // 미션과 패스 창 위에 다른 창을 겹치지 않는다. 앞 화면이 뒤에 비쳐 남는다
+  if(!hub.open||id!==tab)for(const d of document.querySelectorAll('dialog.stdDaily[open],dialog.trail60[open]'))d.close();
   if(shared[id]){if(hub.open)hub.close();shared[id]();return}
   tab=id;hub.dataset.section=id;paintHead();body.replaceChildren();body.scrollTop=0;
   ({camp:viewCamp,form:viewForm,gacha:viewGacha,codex:viewCodex,shop:viewShop,event:viewEvent,rank:viewRank,mail:viewMail,notice:viewNotice}[id]||viewCamp)();
@@ -232,7 +234,7 @@
   // The main button on existing accounts launches a separate journey.
   const note=h('div','deckNote30');
   note.append(h('img'),h('b','',route?'덱 추천':'소환 방법'),
-    h('span','',route?'· 모험 수첩 '+info.name+' 기준':'· 주력 공격 +10% · 나머지는 손님으로 등장'));
+    h('span','',route?'모험 수첩 '+info.name+' 기준':'주력 공격 +10% · 나머지는 손님으로 등장'));
   note.firstChild.src='art/ui/icon-swords.webp';note.firstChild.alt='';
   body.append(note);
   // 판의 색깔 + 오늘의 요리몬
@@ -364,6 +366,8 @@
   const cur=st.form.slots[pickSlot]&&S.byId[st.form.slots[pickSlot]];
   if(cur&&so.id!=='top')sheet.append(rangePreview(cur));
  }
+ // 등급별로 모은 카드: 모은 등급에만 불이 들어온다
+ function rarDots(id){const o=S.owned(id)||{},d=h('span','sysDots');d.setAttribute('aria-hidden','true');for(const r of D.rarities){const i=h('i',o[r]?'on':'',r);i.dataset.r=r;d.append(i)}return d}
  function bestRar(id){const o=S.owned(id)||{};for(const r of ['UR','SSR','SR','R','N'])if(o[r])return r;return 'N'}
  // 네모 길 위 커버 구간을 빛나게 + 커버율 %
  function rangePreview(u){
@@ -389,8 +393,8 @@
   top.append(info);body.append(top);
   // 12-16 뽑기 화면 채우기: 나올 수 있는 최고 등급 카드 진열 + 희귀도 확률 띠 + 천장 진행 막대
   {const show=h('div','sysShow');const tops=D.units.filter(u=>art53.available(u.id)).sort((a,b)=>b.star-a.star).slice(0,3);
-   const fan=h('div','sysShowFan');[tops[1],tops[0],tops[2]].filter(Boolean).forEach((u,i)=>{const c=card(u.id,i===1?'UR':'SSR');if(c){c.style.setProperty('--i',i-1);fan.append(c)}});
-   show.append(h('b','sysShowTitle','최고 ★'+(tops[0]?.star||7)+' 요리몬까지'),fan);
+   const fan=h('div','sysShowFan');[tops[1],tops[0],tops[2]].filter(Boolean).forEach((u,i)=>{const c=card(u.id,S.owned(u.id)?bestRar(u.id):null,{frame:i===1?'UR':'SSR'});if(c){c.style.setProperty('--i',i-1);fan.append(c)}});
+   show.append(h('b','sysShowTitle','최고 ★'+(tops[0]?.star||7)+' 요리몬까지'),fan,h('small','sysShowNote','같은 요리몬도 N~UR 다섯 등급으로 모아요'));
    const bar=h('div','sysRarBar');for(const [k,v] of Object.entries(r.rarity)){const x=h('span','');x.dataset.rar=k;x.innerHTML='<b>'+k+'</b><small>'+(+v).toFixed(1)+'%</small>';bar.append(x)}
    show.append(bar);
    const pv=(left,tot,lab)=>{const w=h('div','sysPityBar');const done=Math.max(0,Math.min(1,1-left/tot));w.innerHTML='<small>'+lab+'</small><i><u style="width:'+(done*100).toFixed(1)+'%"></u></i><small>'+left+'회</small>';return w};
@@ -462,7 +466,7 @@
    button.type='button';
    const label=art53.tag(u.id)+' · '+(ready?(S.owned(u.id)?'보유':'미보유'):'준비 중')
    button.setAttribute('aria-label',u.name+' '+label)
-   button.append(card(u.id,S.owned(u.id)?bestRar(u.id):null),h('b','bookName',esc(u.name)),h('small','',label));
+   button.append(card(u.id,S.owned(u.id)?bestRar(u.id):null),h('b','bookName',esc(u.name)),h('small','',label),rarDots(u.id));
    button.onclick=()=>unitSheet(u.id);gallery.append(button);
   }
   const search=h('input','find30'),total=h('h4','sysStarHead','요리몬 · '+units.length+'종');
@@ -505,11 +509,12 @@
   d.append(x,h('h3','',esc(name)),evolution(art,id));
   d.onclose=()=>d.remove();document.body.append(d);d.showModal();
  }
+ const pct1=v=>String(Math.round(v*10)/10);
  function unitSheet(id){
   const u=S.byId[id],b=S.unitBonus(id),o=S.owned(id)||{};
   const d=h('dialog','sysOdds');
   d.innerHTML='<h3>'+esc(u.name)+' '+'★'.repeat(u.star)+'</h3>'+(u.foodName?'<p>'+esc(u.foodName)+' · '+esc(u.role)+'</p>':'')+'<p>공격력 '+u.atk+' · 공속 '+u.aspd+' · '+D.rangeKo[u.range]+' · '+D.elementKo[u.element]+' · '+D.skillKo[u.skill]+'</p>'
-   +'<p>보유 '+D.rarities.filter(r=>o[r]).join(' ')+' · 패시브 +'+(b.passive*100).toFixed(0)+'% · 중복 +'+(b.dupe*100).toFixed(1)+'%'+(b.full?' · 완성 +10%':'')+'</p><button type="button" class="sysBtn">닫기</button>';
+   +'<p>'+(S.owned(id)?'보유 '+D.rarities.filter(r=>o[r]).join(' '):'미보유')+' · 패시브 +'+(b.passive*100).toFixed(0)+'%'+(S.owned(id)?' · 중복 +'+pct1(b.dupe*100)+'%':'')+(b.full?' · 완성 +10%':'')+'</p><button type="button" class="sysBtn">닫기</button>';
   d.classList.add('unitGallery');
   const row=h('div','unitGrades');
   for(const rarity of D.rarities){

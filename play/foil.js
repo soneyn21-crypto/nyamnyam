@@ -1,9 +1,9 @@
 // 2026-12-13 대표 지시: 같은 요리몬 카드라도 유희왕처럼 레어 테두리(R·SR·SSR)를 수집 — 조잡하지 않고 자연스럽게
-// 저장 등급 N~UR을 화면 R~LR로 표시한다. 솔로에서만 등급별 공격 보너스를 적용한다.
+// 등급 이름은 도감, 뽑기, 보관함, 상점이 모두 N~UR 하나로 쓴다(전에는 여기만 R~LR 이라 같은 카드가 화면마다 달랐다. 2026-12-29). 솔로에서만 등급별 공격 보너스를 적용한다.
 //  - 승급: 중복 카드 + 골드로 한 단계씩 올릴 수 있다(골드 소비처)
 //  - 저장 키 nyamnyam.play.foil.v1 (요리몬 저장 데이터는 건드리지 않음)
 (() => {
- const KEY='nyamnyam.play.foil.v1',ORDER=['N','R','SR','SSR','UR'],NAME={N:'레어',R:'슈퍼 레어',SR:'더블 슈퍼 레어',SSR:'울트라 레어',UR:'레전더리 레어'},BONUS={N:0,R:8,SR:20,SSR:35,UR:55},SHOW={N:'R',R:'SR',SR:'SSR',SSR:'UR',UR:'LR'};
+ const KEY='nyamnyam.play.foil.v1',ORDER=['N','R','SR','SSR','UR'],NAME={N:'노멀',R:'레어',SR:'슈퍼 레어',SSR:'더블 슈퍼 레어',UR:'울트라 레어'},BONUS={N:0,R:8,SR:20,SSR:35,UR:55},SHOW={N:'N',R:'R',SR:'SR',SSR:'SSR',UR:'UR'};
  const RATE=[['UR',.005],['SSR',.03],['SR',.095],['R',.27]],PITY=60;
  const UP={N:{cards:2,gold:500},R:{cards:3,gold:2000},SR:{cards:5,gold:8000},SSR:{cards:8,gold:30000}};
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object'&&v.ids)return v}catch{}return {ids:{},pity:0,pulls:0}};
@@ -52,7 +52,7 @@
  };
  hook();addEventListener('load',hook);setTimeout(hook,1200);
 
- window.stdFoil.oddsText='카드 등급 확률 · R 60% · SR 27% · SSR 9.5% · UR 3% · LR 0.5% (UR 이상은 '+PITY+'장 안에 1장 보장)';
+ window.stdFoil.oddsText='카드 등급 확률 · N 60% · R 27% · SR 9.5% · SSR 3% · UR 0.5% (SSR 이상은 '+PITY+'장 안에 1장 보장)';
  function upgradeBtn(row,id){
   const cur=best(id),next=ORDER[ORDER.indexOf(cur)+1];
   let b=row.querySelector(':scope>.foilUp');

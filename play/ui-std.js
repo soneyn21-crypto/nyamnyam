@@ -85,7 +85,7 @@
     const tip = document.createElement('div');
     tip.className = 'stdTip'; tip.hidden = true;
     tip.innerHTML = '<span><b>처치 보상</b> 적을 잡을 때마다 골드 획득</span>' +
-      '<span><b>단계 보상</b> 웨이브마다 3,500 골드 획득</span>';
+      '<span><b>단계 보상</b> 웨이브마다 3,500골드 획득</span>';
     tip.onclick = () => { tip.hidden = true; info.setAttribute('aria-expanded','false'); };
     info.onclick = e => { e.preventDefault(); tip.hidden = !tip.hidden; info.setAttribute('aria-expanded', String(!tip.hidden)); };
     on($('startSheet'), 'close', () => { tip.hidden = true; info.setAttribute('aria-expanded', 'false'); });
@@ -167,7 +167,7 @@
         const gs = (typeof guardians !== 'undefined' ? guardians : []).filter(g => (g.sources || []).includes(u.id) && !secretRecipe(g));
         if (gs.length && !window.stdTurn?.locked(player,7)) path.push('합성 대상 · ' + gs.map(g => '<b>' + g.name + '</b>').join(', '));
       } catch {}
-      const values = [attackPower(u).toFixed(1), unitIdentity.size(unitRange(u),player.board.indexOf(u),u.largeAt), unitInterval(r,player,u).toFixed(2)+'초'];
+      const values = [attackPower(u).toFixed(1), unitIdentity.size(unitRange(u),player.board.indexOf(u),u.largeAt), unitInterval(r,player,u).toFixed(1)+'초'];
       const names = ['공격력','사거리','공격 간격'];
       return '<div class="unitStats">'+chips.map((chip,i)=>
         '<div><span>'+chip+'</span><small>'+names[i]+'</small><b>'+values[i]+'</b></div>').join('')+'</div>'+

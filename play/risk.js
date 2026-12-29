@@ -39,7 +39,7 @@
    try{
     if(mode==='solo'&&!tutorialActive&&player){
      const n=read(LOSS)[stage()]||0;
-     if(n>=2){player.coins+=8;setTimeout(()=>{const t=document.createElement('div');t.className='stdToast';t.textContent='연패 보너스 · 800 골드 추가';document.body.append(t);setTimeout(()=>t.remove(),2600)},900)}
+     if(n>=2){player.coins+=8;setTimeout(()=>{const t=document.createElement('div');t.className='stdToast';t.textContent='연패 보너스 · 800골드 추가';document.body.append(t);setTimeout(()=>t.remove(),2600)},900)}
     }
    }catch{}
    return out;

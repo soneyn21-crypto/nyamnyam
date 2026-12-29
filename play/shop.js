@@ -67,7 +67,7 @@
    {id:'c-tokens10',section:'money',grant:()=>addTokens(10),currency:'cash',price:500,name:'뽑기권 10장',art:kitIcon('ticket'),detail:'요리몬 뽑기권 10장.'},
    {id:'c-tokens30',section:'money',grant:()=>addTokens(30),currency:'cash',price:1400,name:'뽑기권 30장',art:pile(kitIcon('ticket'),2),detail:'요리몬 뽑기권 30장 · 낱장보다 100다이아 싸요. 30장 뽑기는 3장을 더 줘요.'},
    {id:'c-tokens100',section:'money',grant:()=>addTokens(100),currency:'cash',price:4500,name:'뽑기권 100장',art:pile(kitIcon('ticket'),3),detail:'요리몬 뽑기권 100장 · 낱장보다 500다이아 싸요. 100장 뽑기는 15장을 더 줘요.',hot:true},
-   {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('UR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(cardUnitName(r.id)+' 카드가 UR 등급이 됐어요!');return true},currency:'cash',price:300,name:'UR 카드 확정권',art:kitIcon('ur-ticket'),detail:'가진 요리몬 중 1장을 UR 등급(공격 +35%)으로 올려 줘요.'},
+   {id:'c-ssr',section:'money',grant:()=>{const r=window.stdFoil?.grantSSR();if(!r){status('SSR로 바꿀 요리몬이 없어요. 요리몬을 먼저 모아 주세요.');return false}status(cardUnitName(r.id)+' 카드가 SSR 등급이 됐어요!');return true},currency:'cash',price:300,name:'SSR 카드 확정권',art:kitIcon('ur-ticket'),detail:'가진 요리몬 중 1장을 SSR 등급(공격 +35%)으로 올려 줘요.'},
    {id:'b-items',section:'bundle',grant:()=>{inv.add('startcoin',5);inv.add('revive',3);inv.add('charm',3);return true},currency:'cash',price:60,name:'전투 아이템 꾸러미',art:kitIcon('chest-open'),detail:'든든한 장바구니 5 + 비상 냄비 3 + 행운 부적 3.',hot:true},
    {id:'b-starter',section:'bundle',once:true,grant:()=>{credits.gold+=5000;addTokens(2);inv.add('revive',2);return true},currency:'cash',price:99,name:'첫 구매 패키지',art:kitIcon('gift'),detail:'계정당 1회 · 골드 5,000 + 뽑기권 2장 + 비상 냄비 2개'}
   ];
@@ -569,7 +569,7 @@
      if(item.once&&owned.has(item.id)){status('이미 받은 1회 한정 상품이에요.');return}
      if(credits[currency]<item.price){status(money(item.price-credits[currency],currency)+' 부족해요.'+(currency==='gold'?' 전투와 미션으로 골드를 모아요.':''));return}
      pending={item};const request=pending;
-     // 여러 개 사기: 한 번만 살 수 있는 것과 조건이 붙는 것(영웅 수련서·UR 확정권)은 1개씩.
+     // 여러 개 사기: 한 번만 살 수 있는 것과 조건이 붙는 것(영웅 수련서·SSR 확정권)은 1개씩.
      const multi=!item.once&&!['i-heroxp','c-ssr'].includes(item.id);
      let cap=multi?Math.min(99,Math.floor(credits[currency]/item.price)):1;
      if(item.id==='x-tokens10')try{cap=Math.min(cap,collectionLab.dailyTickets('gold',10,true))}catch{}
