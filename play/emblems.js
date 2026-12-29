@@ -3,7 +3,7 @@
  const art={p16SkipTut:'speed',
   themeOpen:'palette',speed:'speed',matchMenu:'pause',turnStart:'battle',reroll:'roll',exchange:'swap',cook:'hat',wild:'ticket',
   screenSwitch:'screen',expandGame:'screen',installGame:'install',heroDeploy:'flag',heroChoose:'hero',adDouble:'playad',
-  masterSwitch:'sound',musicSwitch:'music',autoMergeSwitch:'merge',guideInstall:'install',powerMode:'battery',fpsMode:'resume',
+  masterSwitch:'sound',musicSwitch:'music',autoMergeSwitch:'merge',guideInstall:'install',powerMode:'battery',fpsMode:'resume',tallyMode:'rank',
   tutorialStart:'story',coachAgain:'help',checkBuild:'roll',nativeSettingsReturn:'check',pantryLaunch:'bag'
  }
  const match=[

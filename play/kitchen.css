@@ -1052,7 +1052,7 @@
   #store #collectionLab:not(:modal) .guestRibbon{font-size:10px!important}
  }
 }
-@layer cardShop { #settingsSheet .settingsGrid :is(#powerMode,#fpsMode){padding:0 10px!important} }
+@layer cardShop { #settingsSheet .settingsGrid :is(#powerMode,#fpsMode,#tallyMode){padding:0 10px!important} }
 @layer cardShop {
  #store #collectionLab .guestRibbon{right:4px}
  #collectionLab .collectionBody[data-h-quote]>*+*{margin-top:2px!important}
