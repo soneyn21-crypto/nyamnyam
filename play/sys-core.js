@@ -137,7 +137,8 @@
   let distinct=0,fulls=0;
   for(const [id,o] of Object.entries(S.cards)){for(const r of R)if(o[r])distinct++;if(R.every(r=>o[r]))fulls++}
   const book=Math.min(D.codexMax,distinct*D.codexPer);
-  return {distinct,fulls,book,account:fulls*D.setAccount,total:book+fulls*D.setAccount,max:D.units.filter(u=>artOk(u.id)||u.kind==='four').length*R.length};
+  const account=Math.min(D.codexMax,fulls*D.setAccount);
+  return {distinct,fulls,book,account,total:book+account,max:D.units.filter(u=>artOk(u.id)||u.kind==='four').length*R.length};
  }
  const DUPE_CAP=20;   // 중복 강화 상한(10%의 96%) 넘는 장은 조각으로
  function addCard(id,rar,out){
@@ -153,10 +154,10 @@
  //  - 단계 값 = 그 칸이 열려 있는 동안 버는 골드의 절반을 세 도구에 나눈 것. 나머지 절반은 뽑기권·소모품·테두리 몫이다.
  //  - 적 체력 곡선(data/sys-balance.js)은 이렇게 키운 사람의 성장만큼 올려 둔 것이다. 여기 숫자를 바꾸면 그 도구를 다시 돌린다.
  const GROW={v:2,mastery:[3,8,15,25,40,60,85,115,150,200,250,310,380,460,550,650,760,880,1000,1130],masteryPer:.01,rankPer:.001,
-  rankNeed:{"5":[1,2,3,4,5,6,7,8,9,10],"1,1,1,1,1":[126,502,1130,2008,3138,4518,6150,8032,10166,12551],"2,2,1":[11,45,101,179,279,402,547,715,905,1117],"2,1,1,1":[102,407,916,1628,2544,3664,4987,6514,8244,10178],"fourStep":[31,122,275,489,765,1101,1499,1958,2478,3059],"pairStraight":[11,43,97,173,270,390,530,692,876,1082],"straight":[8,33,75,134,209,301,410,536,678,837],"4,1":[1,2,3,5,8,12,17,22,28,34],"pairFlush":[1,6,13,24,37,54,73,95,121,149],"3,2":[1,2,4,7,11,15,21,28,35,43],"3,1,1":[9,35,79,140,219,316,430,561,710,877],"flush":[1,2,5,9,13,19,26,35,44,54],"fullFlush":[1,2,3,4,5,6,7,8,11,13],"straightFlush":[1,2,3,4,5,6,7,8,9,10],"royal":[1,2,3,4,5,6,7,8,9,10]},
+  rankNeed:{"5":[1,2,3,4,5,6,7,8,9,10],"1,1,1,1,1":[126,326,734,1305,2040,4518,6150,8032,10166,12551],"2,2,1":[11,29,66,116,181,402,547,715,905,1117],"2,1,1,1":[102,265,595,1058,1654,3664,4987,6514,8244,10178],"fourStep":[31,79,179,318,497,1101,1499,1958,2478,3059],"pairStraight":[11,28,63,112,176,390,530,692,876,1082],"straight":[8,21,49,87,136,301,410,536,678,837],"4,1":[1,2,3,4,5,12,17,22,28,34],"pairFlush":[1,4,8,16,24,54,73,95,121,149],"3,2":[1,2,3,5,7,15,21,28,35,43],"3,1,1":[9,23,51,91,142,316,430,561,710,877],"flush":[1,2,3,6,8,19,26,35,44,54],"fullFlush":[1,2,3,4,5,6,7,8,11,13],"straightFlush":[1,2,3,4,5,6,7,8,9,10],"royal":[1,2,3,4,5,6,7,8,9,10]},
   rankGrade:{'1,1,1,1,1':2,'2,1,1,1':2,fourStep:2,'2,2,1':3,'3,1,1':3,straight:3,pairStraight:3,flush:3,pairFlush:3,'3,2':4,fullFlush:4,'4,1':5,straightFlush:5,royal:5,'5':6},
   rankFreq:{'1,1,1,1,1':.418,'2,1,1,1':.339,fourStep:.102,'2,2,1':.037,'3,1,1':.029,straight:.028,pairStraight:.036,flush:.002,pairFlush:.005,'3,2':.0014,fullFlush:.0004,'4,1':.0011,straightFlush:.0002,royal:0,'5':0},
-  kitchen:{oven:{name:'화덕',text:'모든 요리몬 공격',max:100,step:12,per:.3,unit:'%'},knife:{name:'칼',text:'보스에게 주는 피해',max:100,step:12,per:.4,unit:'%'},pantry:{name:'바구니',text:'전투 시작 코인',max:20,step:60,per:1,unit:''}},
+  kitchen:{oven:{name:'화덕',text:'모든 요리몬 공격',max:100,step:12,per:.35,unit:'%'},knife:{name:'칼',text:'보스에게 주는 피해',max:100,step:12,per:.5,unit:'%'},pantry:{name:'바구니',text:'전투 시작 코인',max:20,step:60,per:1,unit:''}},
   cost:{"oven":[1700,1700,1800,1800,1800,1800,1800,1900,1900,1900,1900,2000,2000,2000,2000,2100,2100,2100,2100,2100,2100,2100,2100,2200,2200,2200,2200,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2300,2400,2400,2400,2500,2600,2600,2600,2700,2800,2800,2800,2800,2900,2900,3000,3000,3100,3200,3400,3700,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4000,4200,5000,6400,8300,11000,16000,22000,32000,35000,40000,45000],"knife":[1200,1200,1200,1300,1300,1300,1300,1300,1300,1300,1300,1400,1400,1400,1400,1400,1400,1400,1400,1500,1500,1500,1500,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1700,1700,1700,1700,1800,1800,1800,1900,1900,1900,2000,2000,2100,2100,2100,2100,2200,2200,2400,2600,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,2800,3000,3500,4500,5800,8000,11000,15000,22000,25000,28000,32000],"pantry":[2800,2900,3000,3100,3100,3200,3400,3500,3700,4000,4200,4300,4400,4600,4700,5700,13000,15000,17000,20000]},
   seedKitchen:[[[5,5,0],[8,9,1],[12,13,2],[17,17,2],[21,21,3],[25,25,4],[29,30,5],[33,34,6]],[[38,38,6],[42,42,7],[46,46,8],[50,50,9],[54,55,9],[58,59,10],[62,63,11],[67,67,13]],[[69,71,13],[71,75,13],[74,80,13],[77,84,13],[82,88,13],[88,91,13],[94,95,16],[100,100,20]]],
   // 1판(같은 날 낮)의 값. 그때 쓴 골드를 돌려줄 때만 쓴다.
@@ -213,7 +214,7 @@
  }
  function growInfo(){
   const names=typeof RANK!=='undefined'?RANK:{},n=clearedAll(),gold=root.stdWallet?.gold||0;
-  const kitchen=Object.entries(GROW.kitchen).map(([id,k])=>{const lv=S.grow.k[id],cap=growCap(id),open=lv<cap;return {id,name:k.name,text:k.text,lv,max:k.max,cap,now:lv*k.per,next:lv<k.max?(lv+1)*k.per:null,unit:k.unit,cost:open?growCost(id,lv+1):0,wait:lv<k.max&&!open?lv*k.step+1-n:0}});
+  const kitchen=Object.entries(GROW.kitchen).map(([id,k])=>{const lv=S.grow.k[id],cap=growCap(id),open=lv<cap;return {id,name:k.name,text:k.text,lv,max:k.max,cap,now:Math.round(lv*k.per*100)/100,next:lv<k.max?Math.round((lv+1)*k.per*100)/100:null,unit:k.unit,cost:open?growCost(id,lv+1):0,wait:lv<k.max&&!open?lv*k.step+1-n:0}});
   const ranks=Object.keys(GROW.rankGrade).map(key=>{const need=rankNeed(key),lv=rankLv(key),c=S.grow.r[key]||0;return {key,name:(names[key]?.[0]||key).split(' · ')[0],grade:GROW.rankGrade[key],lv,max:need.length,n:c,next:need[lv]??null,prev:lv?need[lv-1]:0}});
   const units=[...new Set(S.form.slots.filter(Boolean))].map(id=>{const lv=masteryLv(id),c=S.grow.m[id]||0;return {id,name:byId[id]?.name||id,lv,max:GROW.mastery.length,n:c,next:GROW.mastery[lv]??null,prev:lv?GROW.mastery[lv-1]:0}});
   return {kitchen,ranks,units,cleared:n,rankTotal:rankTotal(),rankBonus:rankTotal()*GROW.rankPer*100,masteryPer:GROW.masteryPer*100,gold,canBuy:kitchen.some(k=>k.cost&&k.cost<=gold)};
@@ -495,7 +496,7 @@
   // opening floor through world one if the free pack is still unequipped.
   const base=!entry ? .35 : info.l===4 ? .84 : .88;
   const ratio=Math.max(base,p/D.pRef);
-  return {hp:info.hp,speed:info.speed,dmg:Math.min(4000,Math.pow(ratio,D.k)),knife:S.grow.k.knife*GROW.kitchen.knife.per,coins:S.grow.k.pantry*GROW.kitchen.pantry.per};
+  return {hp:info.hp,speed:info.speed,dmg:Math.pow(ratio,D.k)/* 상한을 두지 않는다. 헬 후반은 적 체력 배수가 4,000을 넘어(40-10은 47,229) 상한이 있으면 깰 수 없다 */,knife:S.grow.k.knife*GROW.kitchen.knife.per,coins:S.grow.k.pantry*GROW.kitchen.pantry.per};
  }
  function result(info,won,stat={}){
   if(!info||!canPlay(info.w,info.l,info.d))return null;

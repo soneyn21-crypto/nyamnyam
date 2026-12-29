@@ -3,7 +3,7 @@
 (()=>{
  const S=window.nyamSys;if(!S?.growInfo)return;
  const PIC={oven:'art/tools/burner.webp',knife:'art/kitchen/knife.webp',pantry:'art/kitchen/basket.webp'};
- const num=n=>n.toLocaleString('ko-KR'),pct=n=>(Math.round(n*10)/10)+'';
+ const num=n=>n.toLocaleString('ko-KR'),pct=n=>(Math.round(n*100)/100)+'';
  const CSS=`
  :host{display:block;height:100%}*{box-sizing:border-box;margin:0}
  .box{position:relative;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:clamp(5px,1.8dvh,10px);height:100%;padding:clamp(10px,3dvh,18px) clamp(14px,2.4vw,24px);border-radius:18px;

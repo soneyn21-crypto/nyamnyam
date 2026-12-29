@@ -110,7 +110,7 @@ globalThis.battleScene=(()=>{
    const id=ready[j],fn=jobs.get(id)
    if(!fn)continue
    jobs.delete(id)
-   try{stats.passes++;fn(now)}catch(err){console.error('Battle pass',err)}
+   try{stats.passes++;fn(now)}catch(err){if(/[?&]debug=1/.test(location.search))console.error('Battle pass',err)}
   }
   ready.length=0;draining=false
   ensure()

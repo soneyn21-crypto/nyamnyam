@@ -142,7 +142,7 @@
    if(area.kind==='zone')u.rangePatch={area,share,wait:.4,pulses:4};
    const victims=pulse(s,i,area,share,isAI);
    if(!isAI&&s===player){
-    try{globalThis.stdBattleFx?.rangeCast?.(i,u,area,victims)}
+    try{globalThis.skillTiles?.show(area);globalThis.stdBattleFx?.rangeCast?.(i,u,area,victims)}
     catch(error){console.warn('range effect',error)}
    }
   }

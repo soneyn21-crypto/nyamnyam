@@ -416,10 +416,13 @@
   const log=S.state.gacha.log.slice(-8).reverse();
   if(log.length){const l=h('div','sysLog');l.append(h('small','','최근 좋은 카드'));for(const x of log){const c=card(x.id,x.rar);if(c)l.append(c)}body.append(l)}
  }
+ // 보이는 숫자의 합이 꼭 100.00 이 되게, 버린 나머지가 큰 순서로 0.01 씩 돌려준다
+ function pctList(list){const f=list.map(v=>Math.floor(v*100+1e-7));let left=Math.round(list.reduce((a,b)=>a+b,0)*100)-f.reduce((a,b)=>a+b,0);
+  list.map((v,i)=>[v*100-f[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0&&list[i]>0){f[i]++;left--}});return f.map(v=>(v/100).toFixed(2)+'%')}
  function oddsSheet(){
-  const r=S.rates();const d=h('dialog','sysOdds rates53');d.setAttribute('aria-label','요리몬 뽑기 확률');
-  d.innerHTML='<h3 tabindex="-1" autofocus>뽑기 확률</h3><div class="ratesBody53"><table><tr><th>별</th><th>확률</th><th>한 종류당</th></tr>'+Object.entries(r.star).map(([s,p])=>'<tr><td>★'+s+'</td><td>'+(+p).toFixed(2)+'%</td><td>'+(p/Math.max(1,S.livePool(+s).length)).toFixed(3)+'%</td></tr>').join('')+'</table>'
-   +'<table><tr><th>희귀도</th><th>확률</th></tr>'+Object.entries(r.rarity).map(([s,p])=>'<tr><td>'+s+'</td><td>'+(+p).toFixed(2)+'%</td></tr>').join('')+'</table>'
+  const r=S.rates(),sp=pctList(Object.values(r.star).map(Number)),rp=pctList(Object.values(r.rarity).map(Number));const d=h('dialog','sysOdds rates53');d.setAttribute('aria-label','요리몬 뽑기 확률');
+  d.innerHTML='<h3 tabindex="-1" autofocus>뽑기 확률</h3><div class="ratesBody53"><table><tr><th>별</th><th>확률</th><th>한 종류당</th></tr>'+Object.entries(r.star).map(([s,p],i)=>'<tr><td>★'+s+'</td><td>'+sp[i]+'</td><td>'+(p/Math.max(1,S.livePool(+s).length)).toFixed(3)+'%</td></tr>').join('')+'</table>'
+   +'<table><tr><th>희귀도</th><th>확률</th></tr>'+Object.entries(r.rarity).map(([s,p],i)=>'<tr><td>'+s+'</td><td>'+rp[i]+'</td></tr>').join('')+'</table>'
    +'<table><tr><th>신수 소환</th><th>확률</th></tr><tr><td>★8 이번 주 신수</td><td>'+S.eventInfo().direct.toFixed(2)+'%</td></tr><tr><td>신수 조각 1개</td><td>100%</td></tr></table>'
    +'<p>다음 1회 기준 · ★6 이상 '+D.gacha.pity6+'회 이내 보장 · ★7 '+D.gacha.pity7+'회 보장('+(D.gacha.soft7+1)+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p></div><button type="button" class="sysBtn" data-glyph="exit" aria-label="닫기">닫기</button>';
   d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
@@ -620,6 +623,7 @@
   }
  }
  function viewNotice(){
+  {const a=h('a','sysNotice sysIdleGo','<img src="../grow/icon-192.png" alt=""><span><b>냠냠 키우기 놀러 가기</b><small>처음 가면 뽑기권 20장</small></span>');a.href='../grow/?from=nd';a.target='_blank';a.rel='noopener';body.append(a)}
   if(S.state.mail.some(m=>!m.claimed)){body.append(h('h3','sysNewsHead','우편'));viewMail();body.append(h('h3','sysNewsHead','공지'))}
   for(const n of S.notices()){const row=h('details','sysNotice');row.innerHTML='<summary>'+(n.read?'':'<i class="sysNewDot"></i>')+esc(n.t)+'</summary><p>'+esc(n.b)+'</p>';row.addEventListener('toggle',()=>{S.readNotice(n.id);paintHead()});body.append(row)}
   // 약관과 사업자 정보는 새 창으로 연다. 게임 화면을 떠나지 않는다.

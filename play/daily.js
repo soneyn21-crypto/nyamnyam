@@ -221,7 +221,7 @@
  });
  const calendarKey=()=> 'calendar-'+month();
  // 프리미엄 칸 보상: 5단계마다 소환권이 함께 나온다
- const plusOf=n=>n%5===0?{icon:'summon',t:8,e:2,label:'소환 2 뽑기 8'}:{icon:'ticket',t:2,label:'뽑기권 2'};
+ const plusOf=n=>n%5===0?{icon:'summon',t:20,e:3,label:'소환 3 뽑기 20'}:{icon:'ticket',t:3,label:'뽑기권 3'};
  const plusSum=list=>list.reduce((v,n)=>{const p=plusOf(n);v.t+=p.t;v.e+=p.e||0;v.steps++;return v},{t:0,e:0,steps:0});
  window.nyamPass={
   info(){const s=collectionLab.state.passClaims[passKey()]||{xp:0},level=Math.min(30,Math.floor(s.xp/100)),[y,m,d]=today().split('-').map(Number);
