@@ -8,7 +8,13 @@ function world(patient=veteranCrisis()){
   for(let i=0;i<40;i++){let b=clock*.07+i*TAU/40;star(a.x+cos(b)*426,a.y+sin(b)*426,13)}
  }
  const visible=o=>o.x>X-167&&o.x<X+w+167&&o.y>Y-32&&o.y<Y+h+270
- if(G.realm)realmObjects(visible)
+ if(G.realm){
+  realmObjects(visible)
+  for(const m of G.mines){
+   if(m.rite!=null)riteGround(m)
+   else dot(m.x,m.y,m.r,m.good?'#91ffff4e':'#ff4b6366',m.good?cyan:'#ff3e50',3)
+  }
+ }
  else{
   travelArt(X,Y,w,h);denArt();warArt(visible);mythGround()
   if(visible(Realm.home)&&!touring())gateArt(Realm.home,Realm.worlds[0],true)
@@ -180,7 +186,7 @@ function world(patient=veteranCrisis()){
     if(G.reef?.id===u.id)reefThrone(G.reef)
     if(G.tide?.id===u.id)floodThrone(G.tide)
     let s=u.boss?(u.good?1.31:1.78):1.05+u.t*.035
-    if(!u.good&&u.habitatId!=null)s=u.regent?2.25:u.elite?1.38:.82+min(.32,u.lv*.01)
+    if(!u.good&&u.habitatId!=null)s=u.regent?u.officer?1.72:2.25:u.elite?1.38:.82+min(.32,u.lv*.01)
     if(u.elder){
      s=2.32
      glow(0,-82,131,'#de526d94');el(0,-4,76,26,null,gold,4)

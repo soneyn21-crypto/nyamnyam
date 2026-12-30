@@ -328,13 +328,14 @@ function wildPower(u,v,foes,team){
   }
  }
 }
-function detonate(dt,enemies,party){
+function detonate(dt,enemies,party,rear=[]){
  for(let m of G.mines){
   m.t-=dt
   if(m.t>0)continue
   let u=(m.good?party:enemies).find(u=>u.id===m.source&&u.hp>0)
   if(!u)continue
-  if(m.rite!=null){releaseRite(m,u,m.good?enemies:party);continue}
+  if(m.drill!=null){FieldTactics.resolve(m,u,party,rear);continue}
+  if(m.rite!=null){releaseRite(m,u,m.good?enemies:u.regent?party.concat(rear):party);continue}
   fx('nova',m.x,m.y,m.col,.34,m.r,{other:light})
   for(let v of (m.good?enemies:party))if(dist(v,m)<m.r)hurt(v,m.d,u,167)
  }

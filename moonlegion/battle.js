@@ -76,10 +76,14 @@ function checkExpedition(g){
     (g.hunt?.zone===g.region&&(!objects(g.fields)||!objects(g.mines)))||
     (g.trophies!=null&&!objects(g.trophies))||(g.travel&&(!g.travel.seen||typeof g.travel.seen!=='object')))
   throw Error('Invalid expedition data')
+ if(g.talents!=null&&(!numbers(g.talents,4)||g.talents.some(n=>!Number.isInteger(n)||n<0||n>20)||g.talents.reduce((a,b)=>a+b,0)>g.level-1))throw Error('Invalid invested points')
  if(g.gates){
   const a=g.gates
+  if(a.route===2&&((a.field!=null&&(!Number.isInteger(a.field)||a.field<0||a.field>136))||
+     (a.frontier!=null&&(!Number.isInteger(a.frontier)||a.frontier<0||a.frontier>8))||
+     (a.last!=null&&(!Number.isInteger(a.last)||a.last<0||a.last>=32))))throw Error('Invalid formation')
   if(!a.log||!a.slots||!Number.isInteger(a.total)||a.total!==Object.values(a.log).filter(r=>r.wins>0).length||
-     !Object.entries(a.log).every(([n,r])=>Number.isInteger(+n)&&n>=0&&n<32&&Number.isInteger(r.kills)&&r.kills>=0&&Number.isInteger(r.wins)&&r.wins>=0&&Number.isFinite(r.until))||
+     !Object.entries(a.log).every(([n,r])=>Number.isInteger(+n)&&n>=0&&n<32&&Number.isInteger(r.kills)&&r.kills>=0&&Number.isInteger(r.wins)&&r.wins>=0&&Number.isFinite(r.until)&&(r.seen==null||Number.isInteger(r.seen)&&r.seen>=0&&r.seen<65536)&&(r.stage==null||[0,1,2].includes(r.stage))&&(!r.cool||numbers(r.cool,2)))||
      !Object.values(a.slots).every(Number.isFinite))throw Error('Invalid portal progress')
  }
  if(g.realm){
@@ -204,7 +208,7 @@ function startExpedition(snapshot,cycle){
    G.shots=[];G.blasts=[]
   }
  }
- loadMagic();initWar();initTravel();initComrades();reassemble()
+ loadMagic();initWar();initTravel();initComrades();if(G.gates)Realm.init();reassemble()
  cam.x=H.x;cam.y=H.y;cam.zoom=1
  if(G.fallen){mode='defeat';return}
  if(G.trialReport){mode='report';return}
@@ -337,10 +341,39 @@ function ward(u){
  for(const v of list)if(v.guard&&v.home===u.home&&v.hp>0)n++
  return n
 }
+// Each level after the first grants an independent point. Compute the
+// balance from the level, so a transfer or a restore cannot award it twice.
+function sparePoints(){return max(0,G.level-1-(G.talents||[]).reduce((a,b)=>a+b,0))}
+function invest(i){
+ if(!Number.isInteger(i)||i<0||i>3||!sparePoints())return false
+ G.talents??=[0,0,0,0]
+ if(G.talents[i]>=20)return false
+ G.talents[i]++;sound('level');save();return true
+}
 function hurt(u,d,from,force=0,dash=false){
  if(u.hp<=0||u===H&&H.inv>0)return
  if(!u.good&&u.home===3&&targetCamp()!==3)return
- if(G.realm&&from.good&&!u.good)d*=1+.01*Realm.found()
+ if(G.talents){
+  const [blade,guard,command,armor]=G.talents
+  if(!u.good&&from.good){
+   const hero=from===H||from.owner===0
+   d*=hero?1+.035*blade:1+.03*command
+   if(hero&&blade>=8&&H.combo===2&&H.atk>0)d*=1.14
+   if(!hero&&command>=8&&from.sortie)d*=1.25
+  }else if(u.good&&!from.good){
+   if(u===H)d*=(1-.019*guard)*(guard>=8&&H.hp<H.max*.4?.81:1)
+   else d*=(1-.018*armor)*(armor>=8&&dist(u,H)<185?.86:1)
+  }
+ }
+ if(G.realm){
+  const boon=G.realm.boon?.i
+  if(from.good&&!u.good){
+   d*=1+.01*Realm.found()
+   if(from===H||from.owner===0){if(boon===0)d*=1.18}
+   else if(boon===1)d*=1.15
+  }else if(boon===2&&u.good&&u!==H&&!from.good)d*=.84
+  if(!from.good&&u.good&&u!==H)d*=(1.84+.042*G.realm.w)*(.56+.44*min(1,Realm.line()/min(40,commandLimit())))
+ }
  if(u.regent&&!u.good){
   force=0
   if(from===H&&dash)disruptRite(u)
@@ -430,6 +463,7 @@ function hurt(u,d,from,force=0,dash=false){
  if(u.hp>0){if(u.good&&G.escortId===u.id)coverComrade(u);return}
  if(u===H){finish(false);return}
  if(u.good){
+  if(G.realm)Realm.fallen(u)
   if(u.id===G.leadId)delete G.leadId
   if(u.regent||G.realm||u.myth!=null||u.id===G.hunt.pursuit?.guide)G.hunt.checkpoint=true
   if(G.retinue?.includes(u.id))G.retinue=G.retinue.filter(id=>id!==u.id)
@@ -487,7 +521,7 @@ function levelCheck(){
  if(G.flank||G.raid||G.blasts.length||G.siege.some(b=>!b.side)||G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage)return
  G.xp-=need();G.level++;H.max+=14;heal(H,H.max*.135)
  if(G.perks.reduce((a,b)=>a+b,0)>=16){
-  msg('Lv. '+G.level+'   체력 +14  ·  공격력 상승  ·  동행 +2명',gold);return
+  msg('Lv. '+G.level+'   스탯 +1  ·  초상화에서 분배',gold);return
  }
  // Permanent training. Never reroll or take back an earned legacy upgrade.
  G.choices=[0,4,5,6,7,3,2,1].filter(k=>G.perks[k]<4)
@@ -538,7 +572,7 @@ function use(i,intercept=null){
   H.strike={dir,w,rank,r,heavy,delay:duration*(heavy?.39:.31),combo:H.combo}
   sound('swing')
  }else if(i===1){
-  const prey=rareEnemy(),cap=growingCap()
+  const prey=G.realm?Realm.danger():rareEnemy(),cap=growingCap()
   const auto=!pad.x&&!pad.y&&!keys.KeyW&&!keys.KeyA&&!keys.KeyS&&!keys.KeyD&&!keys.ArrowUp&&!keys.ArrowLeft&&!keys.ArrowRight&&!keys.ArrowDown
   if(intercept)dir=ang(H,intercept)
   else if(auto&&G.hunt.pursuit?.stage==='spring')dir=ang(H,mythGoal(G.hunt.pursuit))
@@ -1318,10 +1352,11 @@ function advanceBattle(dt){
     collectGifts()
     persist()
    }
+   if(G.realm)Realm.enlist(a.u)
    receiveFighter(a.u)
    if(a.u.myth!=null)mythArrives(a.u)
    record(a.u.k);G.history[a.u.k]=(G.history[a.u.k]||0)+1;fx('ring',a.u.x,a.u.y,cyan,.39,40)
-   if(a.u.alpha||a.u.boss){
+   if(a.u.alpha||a.u.boss||a.u.regent){
     const g=summonGrade(a.u)
     pop(a.u,summonTitles[g]+' 합류',summonColors[g],24);sound('rise')
    }else{pop(a.u,'+1',cyan);sound('up')}
@@ -1415,7 +1450,7 @@ function advanceBattle(dt){
  if(G.sky){skyTick(dt,party);if(mode!=='play')return}
  let unlocked=targetCamp()===3
  let enemies=G.units.filter(u=>!u.good&&u.hp>0&&(u.home!==3||unlocked)&&dist(u,H)<1070)
- detonate(dt,enemies,party);if(mode!=='play')return
+ detonate(dt,enemies,party,rear);if(mode!=='play')return
  let attackable=enemies.filter(v=>!(v.elder&&G.raid?.lock)&&dist(v,H)<[425,260,375][G.order]&&(!v.boss||!ward(v)))
  let t=tier(),spreading=G.siege.some(b=>b.response==='spread')
  const alert=G.blasts.length||G.siege.some(b=>!b.side)
@@ -1434,6 +1469,10 @@ function advanceBattle(dt){
   magicTick(u,dt);if(u.hp<=0)continue
   u.cd-=dt;u.special-=dt;u.flash=max(0,u.flash-dt);u.atk=max(0,u.atk-dt)
   if(u.wounded>0)u.wounded-=dt
+  if(!u.good&&u.habitatId!=null&&!u.regent){
+   FieldTactics.cast(u,party,rear)
+   if(u.preparing>G.time){u.moving=false;u.walk=0;continue}
+  }
   if(G.footpath&&u.good)stepOnLeaf(u)
   if(G.sky?.id===u.id){u.x=G.sky.x;u.y=G.sky.y;u.vx=u.vy=0;continue}
   if(G.reef?.id===u.id){u.x=G.reef.x;u.y=G.reef.y;u.vx=u.vy=0;continue}
@@ -1483,12 +1522,14 @@ function advanceBattle(dt){
   }else{
    dest={x:u.ox+sin(G.time*.7+u.id)*22,y:u.oy+cos(G.time+u.id)*18}
    let awake=u.band||u.home>=0&&G.camps[u.home].awake
-   if(dist(u,dest)<(u.boss?345:510))enemy=targeting(u,party,awake?610:252)
+   if(dist(u,dest)<(u.boss?345:510))enemy=targeting(u,party,awake?610:G.realm?414:252)
    if(u.alpha){
     enemy=dist(H,u)<485&&u.escape>=6?H:null
     if(!enemy)dest={x:u.x,y:u.y}
    }
-   if(u.regent&&dist(u,H)<535)enemy=H
+   if(u.regent&&dist(u,H)<535){
+    enemy=nearest(u,allies,285)||H
+   }
    if(u.pursuer&&dist(u,H)<526)enemy=H
    if(u.trial)enemy=u.elder?H:targeting(u,party,900)||H
    if(u.keeper){
@@ -1546,6 +1587,12 @@ function advanceBattle(dt){
    dest=u.evade;enemy=null;if(!regroup)speed*=1.6;stop=2
   }else if(u.good&&u.exitRun&&!spreading&&!(u.retreatUntil>G.time)){
    dest=u.exitRun;enemy=null;stop=2
+  }else if(u.good&&G.realm&&G.order===2&&!regroup&&G.mines.some(m=>!m.good&&m.zones?.some(z=>riteContains(z,u)))){
+   // A scattered formation spreads perpendicular to a line or away from a disk.
+   const m=G.mines.find(m=>!m.good&&m.zones?.some(z=>riteContains(z,u)))
+   const z=m.zones.find(z=>riteContains(z,u))
+   const a=z.len?z.dir+(sin(ang(z,u)-z.dir)>0?1:-1)*PI/2:ang(z,u)
+   dest={x:u.x+cos(a)*96,y:u.y+sin(a)*96};speed*=1.08;enemy=null;regroup=true
   }else if(u.good&&alert&&!regroup){
    // Veterans, rescue, and explicit volley commands above have priority.
    // Infantry step out under their own movement rules, never by immunity.

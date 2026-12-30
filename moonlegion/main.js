@@ -176,7 +176,7 @@ function step(dt){
     const age=G.time-G.hunt.seen
     const duel=G.march?.duel!=null?G.march:null
     const q=G.hunt.pursuit
-    const focus=G.realm?Realm.boss(Realm.current().n):q&&(q.stage==='battle'?rareEnemy():q.stage==='trail'||q.stage==='spring'?mythGoal(q):q.stage==='sign'?mythGuide(q):null)
+    const focus=G.realm?Realm.danger():q&&(q.stage==='battle'?rareEnemy():q.stage==='trail'||q.stage==='spring'?mythGoal(q):q.stage==='sign'?mythGuide(q):null)
     const foe=!focus&&!duel&&G.hunt.id&&age<1.55?rareEnemy():null
     if(focus){
      // Pull the den into frame before the short dash window starts.

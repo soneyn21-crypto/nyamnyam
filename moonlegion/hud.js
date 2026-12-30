@@ -123,7 +123,13 @@ function hudLeft(x,y,s){
  })
  if(careerReady())dot(x+79*s,y+9*s,8,'#ff643e',light,2)
  add(x,y+100*s,187*s,63*s,openSquad,'roster')
- add(x,y,287*s,98*s,()=>command(11),'camp')
+ const points=sparePoints()
+ if(points){
+  box(x+51*s,y-2*s,48*s,27*s,11*s,trim,ink,2)
+  txt('+'+points,x+75*s,y+12*s,18*s,ink,null)
+ }
+ add(x,y,93*s,98*s,()=>command(15),'stats')
+ add(x+93*s,y,194*s,98*s,()=>command(11),'camp')
 }
 function flagIcon(x,y,co,s=1){
  withAt(x,y,s,0,()=>{p('M-7 12 V-13',null,ink,5);p('M-7 12 V-13',null,light,2);p('M-6 -12 L12 -8 -6 2Z',co,ink,2.4);dot(-7,-14,2.8,gold,ink,1.6)})

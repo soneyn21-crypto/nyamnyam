@@ -101,7 +101,7 @@ function fieldMenu(){
  ]
  if(G.realm){
   routes[3]=['map','월드 지도',Realm.worlds[G.realm.w].name,openChart]
-  routes[4]=['hunt','보스 추적',types[Realm.current().k],()=>{command(-1);if(G.march?.huntZone==null)Realm.follow()}]
+  routes[4]=['hunt','보스 추적',types[Realm.chief(Realm.zone()).k],()=>{command(-1);if(G.march?.huntZone==null)Realm.follow()}]
   routes[5]=['voyage','원정 복귀','포탈로 이동',()=>command(14)]
  }
  uiBlock(wide?-322:0,wide?172:0,()=>{

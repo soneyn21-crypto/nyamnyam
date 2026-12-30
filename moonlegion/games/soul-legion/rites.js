@@ -1,7 +1,7 @@
 // A cast is one saved mine with several footprints. All pieces resolve together,
 // so standing on the intersection never multiplies damage. Geometry is frozen at cast time.
 const riteNames=['쇄도하는 뿔','폭풍 쐐기','폭약 삼각진','홍련 부채','해구의 눈','함대 일제사격','사냥꾼의 발톱','여왕의 그물','서리꽃','유리 회오리','황금 덫','쌍열 증기포','핏빛 장미','십자 균열','대지 파쇄','삼중 성궤']
-function riteFamily(u){return u.regent?Realm.sites[u.regent-1].rite:(u.k-128)>>3}
+function riteFamily(u){return u.regent?Realm.chief(u.regent-1,Realm.index(u)).rite:(u.k-128)>>3}
 function channel(u){
  return u&&!u.good&&(u.alpha||u.regent)&&G.mines.find(m=>m.rite!=null&&!m.good&&m.source===u.id&&m.t>0)
 }

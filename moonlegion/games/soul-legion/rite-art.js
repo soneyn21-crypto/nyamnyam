@@ -50,6 +50,12 @@ function riteOverlay(m){
  c.setLineDash([9,11]);c.lineDashOffset=-clock*16
  for(const z of m.zones)paint(ritePath(z),null,warning?'#fff3b4':'#ffe2ed',warning?3.6:2.2)
  c.restore()
+ if(m.drill!=null){
+  const warn=warning?'#ffcd84':'#fff2e9'
+  const y=m.y-(abs(m.x-H.x)<139&&abs(m.y-H.y)<110?128:83)
+  box(m.x-85,y-18,170,34,11,'#46152cee',warn,2)
+  txt(FieldTactics.names[m.drill]+'  '+(Math.ceil(m.t*10)/10).toFixed(1),m.x,y,18,warn,null)
+ }
  if(m.zones.some(z=>riteContains(z,H))){
   el(H.x,H.y+4,38,17,null,'#581936',8)
   el(H.x,H.y+4,38,17,null,'#ff486c',5)

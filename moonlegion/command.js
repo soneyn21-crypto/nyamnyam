@@ -17,6 +17,7 @@ function command(n,k){
  if(!['play','pause','command','book'].includes(mode))return
  if(G.realm&&[0,4,6,7,9,10,13].includes(n))n=14
  if(n===14)portalReset()
+ if(n===15)resetAsk=false
  if(G.raid&&(n===0||n===4||n===7)){n=11;k=2}
  if(n===-1){mode='play';save();return}
  if(n===6)openJourney()
@@ -62,6 +63,7 @@ function commandScreen(){
   frame(-307,-459,614,918,28,grad(-460,460,'#453557','#1b1b33'))
   if(tab===8||rosterAfter){rosterScreen();return}
   if(tab===11){campScreen();return}
+  if(tab===15){statBoard();return}
   if(tab===9){riteGuide(s);return}
   if(tab===10){riteAlbum();return}
   txt(['전황 지도','종족 진화','원소 연계','대장간','사냥 일지','기사 전직','여행 지도','희귀 재추적'][tab],-267,-405,36,trim,null,0,'left')

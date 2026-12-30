@@ -78,7 +78,7 @@ function talentScreen(){
  withAt(W/2,B/2,s,0,()=>{
   frame(-296,-392,592,784,28,grad(-380,380,'#52406b','#201b36'))
   txt('Lv. '+G.level+'    기사 훈련',0,-328,38,trim,null)
-  txt('동행 정원 +2명   ·   최대 '+commandLimit()+'명',0,-271,23,cyan,null)
+  txt('동행 +2명   ·   스탯 +1   ·   초상화를 눌러 분배',0,-271,21,cyan,null)
   perkTiles(true)
   txt('남은 훈련  '+max(1,16-G.perks.reduce((a,b)=>a+b,0))+'회  ·  기술마다 최대 4단계',0,346,22,cyan,null)
  })
@@ -263,4 +263,46 @@ function astralMantle(rank,allied,phase=0){
    jewel(0,-3,.69,core)
   })
  })
+}
+
+// Spend level points separately from permanent training. Bonuses apply at hit
+// time, so changing builds never refills health or replaces lost soldiers.
+let resetAsk=false
+function statBoard(){
+ const spare=sparePoints(),points=G.talents||[0,0,0,0]
+ const safe=combat<=0&&!G.mines.length&&!G.shots.length&&!G.raid&&!G.flank&&!G.blasts.length
+ txt('스탯 분배',-262,-399,36,trim,null,0,'left')
+ txt('Lv. '+G.level,-87,-397,24,cream,null,0,'left')
+ hallClose(245,-400,()=>command(-1))
+ box(-266,-341,532,68,17,'#171a34','#827796',2)
+ txt('남은 포인트   '+spare,-242,-305,26,trim,null,0,'left')
+ txt('레벨마다 1점  ·  각 최대 20',239,-305,19,pearl,null,0,'right')
+ const boosts=[
+  ['검술','기사 피해',3.5,'3연격 막타 피해 +14%'],
+  ['인내','기사 받는 피해',-1.9,'체력 40% 미만 시 피해 19% 추가 감소'],
+  ['통솔','소환수 피해',3,'출격 공격 피해 +25%'],
+  ['결속','소환수 받는 피해',-1.8,'기사 곁에서 피해 14% 추가 감소']
+ ]
+ boosts.forEach(([name,effect,amount,bonus],i)=>{
+  const y=-195+i*134,n=points[i],color=i<2?trim:aqua
+  const fmt=v=>(amount>0?'+':'')+round(v*amount*10)/10+'%'
+  box(-272,y-59,544,119,17,i<2?'#2e253e':'#142a40',n>=8?color:'#63587f',2)
+  if(i>=2)ghost(-231,y-24,.9,color)
+  else if(i===0)withAt(-231,y-23,1.23,.6,()=>{
+   p('M0 -21L6 -12 4 9 -4 9 -6 -12Z',cream,ink,2)
+   p('M-10 8H10 M0 9V18',null,gold,4)
+  })
+  else withAt(-231,y-23,1.2,0,()=>{p('M-15 -12 L0 -17 15 -12 13 6 0 19 -13 6Z',trim,ink,3);jewel(0,0,1,aqua)})
+  txt(name+'  '+n,-198,y-24,24,color,null,0,'left')
+  txt(effect+' '+fmt(n),-83,y-24,20,cream,null,0,'left')
+  for(let j=0;j<20;j++)box(-246+j*19.6,y-1,16,6,2,j<n?color:j===7?'#aa8e63':'#525673')
+  txt((n>=8?'◆ ':'8점  ')+bonus,-244,y+32,18,n>=8?color:mist,null,0,'left')
+  hallButton('stat'+i,203,y,105,83,n===20?'최대':(amount>0?'+':'')+amount+'%',()=>{resetAsk=false;invest(i)},spare&&n<20?(i<2?'gold':'aqua'):'off',21)
+ })
+ txt(resetAsk?'모든 포인트를 돌려받을까요?':safe?'전투 밖에서는 무료로 다시 분배할 수 있어요':'전투 중에는 포인트를 회수할 수 없어요',0,303,20,pearl,null)
+ hallButton('respec',-136,380,253,74,resetAsk?'회수 확정':'전체 회수',()=>{
+  if(!resetAsk){resetAsk=true;return}
+  G.talents=[0,0,0,0];resetAsk=false;save()
+ },safe&&points.some(Boolean)?'plain':'off',24)
+ hallButton('statsDone',136,380,253,74,resetAsk?'취소':'완료',()=>{if(resetAsk)resetAsk=false;else command(-1)},'gold',24)
 }

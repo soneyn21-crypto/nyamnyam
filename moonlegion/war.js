@@ -501,7 +501,7 @@ function assignRanks(list,limit,batch){
  return [front,rear]
 }
 function ranks(list){
- const limit=commandLimit(),batch=floor(G.time/12)
+ const limit=G.realm?Realm.line():commandLimit(),batch=floor(G.time/12)
  const key=[limit,batch,G.tide?.id,G.flank?.id,G.standardId,G.escortId,G.echoId,G.leadId,debutId(),G.hunt.pursuit?.guide,(G.retinue||[]).join(','),(G.joiners||[]).join(',')].join('/')
  let cached=rankCache.get(G)
  if(!sameLine(cached,list,key)){
