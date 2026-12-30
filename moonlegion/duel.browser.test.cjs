@@ -37,6 +37,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    G.level=9;G.perks[0]=4;G.perks[7]=2;H.max=H.hp=390
    manifestRare(G.fields[0],146,0,{x:140,y:0});draw()`)
   const first=await ev('rareEnemy().id')
+  await tap('auto');assert.equal(await ev('G.auto'),true)
   await tap('quarry')
   await advance('channel(rareEnemy())')
   await tap(1)

@@ -56,27 +56,23 @@ function keycap(x,y,label,size=15){
  txt(label,x,y-1,size,'#332639',null)
 }
 // Attached to the existing control so the alarm never takes a touch target.
-function rallySignal(y){
- const active=G.recall>0
- if(!active&&G.cd[3]>.001)return
- const n=active?0:dangerCount(),patient=!active&&veteranCrisis()
+function rallySignal(y,patient){
+ const active=G.recall>0,waiting=G.cd[3]>.001&&!active
+ if(active)patient=null
+ if(waiting&&!patient)return
+ const n=active?0:dangerCount()
  if(!n&&!active&&!patient)return
  const co=active?'#96fff2':'#ffe086'
+ const title=active?'엄호 중':patient?'전우 위기'+(n?' · 위험 '+n:''):'위험 '+n
+ const w=patient&&n?162:108
  withAt(0,y,mobile?1:.87,0,()=>{
-  if(!quiet)glow(0,0,39,(active?'#68fff6':'#ff4937')+'8f')
-  box(-50,-16,100,32,13,active?'#133856':'#a52844',ink,4)
-  box(-49,-15,98,30,12,null,co,2)
-  if(!active){
-   if(patient)p('M-44 -3 H-37 V-10 H-31 V-3 H-24 V3 H-31 V10 H-37 V3 H-44Z',co)
-   else{
-    p('M-34 -10 L-24 8 -44 8Z',co)
-    p('M-34 -4 L-34 1 M-34 4 L-34 5',null,ink,2.4)
-   }
-  }
-  txt(active?'엄호 중':n?'위험 '+n:'전우 위기',active?0:10,1,patient&&!n?17:19,light,ink,2)
+  if(!quiet&&!waiting)glow(0,0,39,(active?'#68fff6':'#ff4937')+'8f')
+  box(-w/2,-16,w,32,13,active?'#133856':'#a52844',ink,4)
+  box(-w/2+1,-15,w-2,30,12,null,co,2)
+  txt(title,0,1,patient?17:19,light,ink,2)
  })
 }
-function skill(i,x,y,s=1){
+function skill(i,x,y,s=1,patient){
  let [name,key]=ability[i],left=G.cd[i],co=['#74caff','#5cf4ff','#da8aff','#65ffc1'][i]
  withAt(x,y,s,0,()=>{
   sprite('ability'+i,0,0,100,96,46,()=>{
@@ -90,7 +86,7 @@ function skill(i,x,y,s=1){
    let path=new Path2D();path.roundRect(-33,-33,66,66,13);c.save();c.clip(path);c.beginPath();c.moveTo(0,0);c.arc(0,0,60,-PI/2,-PI/2+TAU*left/G.cool[i]);c.closePath();c.fillStyle='#15142fce';c.fill();c.restore()
    if(i)txt(left<1?left.toFixed(1):Math.ceil(left),0,1,29)
   }
-  if(i===3)rallySignal(-49)
+  if(i===3)rallySignal(-49,patient)
   if(!mobile)keycap(0,35,key,i===1?13:16)
   txt(name,0,mobile?55:63,18,light,ink,4.5)
  })
@@ -115,12 +111,12 @@ function hudLeft(x,y,s){
   meter(118,69,153,10,G.xp/need(),'#4c8ffe','#51efef')
   txt('XP',110,75,13,cyan,ink,3)
   box(3,113,191,44,17,'#211e38ed',ink,3);box(5,115,187,40,14,null,'#b69064',1.6)
-  ghost(26,136,.76);let population=friends().length;txt('군단',44,136,16,cream,null,1,'left');txt(population,90,136,population>999?15:population>99?18:21,lossFlash>0?'#ff898b':cyan,null)
+  if(G.standardId){const u=livingMember(G.standardId);if(u)flagIcon(23,137,summonColors[summonGrade(u)],.93)}else ghost(26,136,.76);let population=friends().length;txt('군단',44,136,16,cream,null,1,'left');txt(population,90,136,population>999?15:population>99?18:21,lossFlash>0?'#ff898b':cyan,null)
   box(114,124,2,22,1,'#70617a')
   skull(137,136,.73,'#ffdbad');txt(G.kills,169,136,G.kills>999?16:G.kills>99?19:22,cream,null)
  })
  if(careerReady())dot(x+88*s,y+12*s,8,'#ff643e',light,2)
- add(x,y+108*s,196*s,55*s,()=>openComrades())
+ add(x,y+108*s,196*s,55*s,()=>openComrades(),'roster')
  add(x,y,206*s,106*s,()=>command(5))
 }
 function flagIcon(x,y,co,s=1){
@@ -200,9 +196,10 @@ function utility(x,y,s,type){
   else{
    p('M-13 -4 L-8 -4 -1 -11 -1 11 -8 4 -13 4Z',cream)
    p(muted?'M4 -5 L12 5 M4 5 L12 -5':'M4 -5 Q9 0 4 5 M9 -9 Q17 0 9 9',null,cream,2.6)
+   if(!muted&&(soundError||audioCtx&&audioCtx.state!=='running'))txt('!',15,-14,18,gold)
   }
  })
- add(x-s*25,y-s*25,s*50,s*50,()=>type?toggleSound():pause())
+ add(x-s*25,y-s*25,s*50,s*50,()=>type?toggleSound():pause(),type?'speaker':'pause')
 }
 let paintedMode,paintedRoster
 function drawRecovery(){
@@ -217,7 +214,7 @@ function drawRecovery(){
  button(x,y+76,348,'다시 불러오기',()=>location.reload())
  if(bad)button(x,y+140,348,'원본 보관 후 새 원정',newAfterArchive,true)
 }
-function drawHud(){
+function drawHud(patient=veteranCrisis()){
  paintedMode=mode;paintedRoster=rosterAfter
  targets=[]
  if(mode==='pass'||mode==='victory'||mode==='defeat'||mode==='nextCycle'){overlay();return}
@@ -237,7 +234,7 @@ function drawHud(){
  miniMap(W-109*z,107*z,z)
  if(portrait){utility(W-117,184,1.12,0);utility(W-46,184,1.12,1)}else{utility(W-225*z,47*z,z,0);utility(W-224*z,105*z,z,1)}
  if(!mobile){
-  for(let i=0;i<4;i++)skill(i,W/2+(i-1.5)*97,B-97)
+  for(let i=0;i<4;i++)skill(i,W/2+(i-1.5)*97,B-97,1,patient)
   if(G.guide){
    withAt(32,B-51,1,0,()=>{
     box(-8,-24,306,47,14,'#231f36ca')
@@ -248,8 +245,9 @@ function drawHud(){
    })
   }
  }else{
-  touchHud()
+  touchHud(patient)
  }
+ if(mode==='play')formationControl()
  const special=G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage||(!featured&&(skyNotice()||reefNotice()||tideNotice()||chainNotice()||oreNotice()||moonResult()))
  if(!featured&&!special&&!armed&&mode==='play'&&G.time>0&&!G.guide){
   txt(mobile?'이동하거나 검격을 눌러 전투 재개':'이동하거나 J 키로 전투 재개',W/2,portrait?293:158,23,cream,ink,6)
@@ -262,11 +260,14 @@ function drawHud(){
   c.globalAlpha=min(1,toast.t*4)
   txt(toast.s,W/2,y,24,toast.col,ink,6);c.globalAlpha=1
  }
- if(portrait&&G.guide&&!armed&&mode==='play'){
-  let y=B*.62,x=B<1130?W/2-53:W/2
-  box(x-212,y-25,424,52,25,'#251e3dd9',cream,1.7)
-  txt('왼쪽을 끌어 이동   ·   적을 처치하면 동료로 합류',x,y+1,20,light,null)
+ if(mode==='play'&&!G.orderSeen&&!featured&&!special&&!siegeLead()&&!dispatchNow()&&G.time<14&&!(toast?.t>0)){
+  if(mobile&&armed&&G.time>2){
+   const y=B-323
+   box(17,y-21,267,44,16,'#231f36ee',trim,2)
+   txt('진형을 눌러 전술 변경',151,y+1,18,cream,null)
+  }else if(!mobile)txt('Q  진형 전환  ·  돌격 / 호위 / 산개',29,B-164,18,cream,ink,4,'left')
  }
+ if(mobile&&G.guide&&!armed&&mode==='play'&&!featured&&!special)firstControls()
  if(!mobile&&!G.guide&&G.time<32&&mode==='play'){
   let prompt=G.time<10?'적 처치 시 영입  ·  동료 전사 시 영구 소멸':G.time<19?'L  집결로 동료를 부르고 체력을 회복하세요':'B  도감에서 보호할 계통을 선택하세요'
   txt(prompt,28,B-48,18,cream,ink,4,'left')

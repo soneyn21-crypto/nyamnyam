@@ -1,5 +1,5 @@
-function world(){
- const zoom=cam.zoom*(1+pulse*.034), w=W/zoom,h=B/zoom,X=cam.x-w/2,Y=cam.y-h/2
+function world(patient=veteranCrisis()){
+ const zoom=cam.zoom*(1+pulse*.043), w=W/zoom,h=B/zoom,X=cam.x-w/2,Y=cam.y-h/2
  c.save();c.scale(zoom,zoom);c.translate(-X+(fxRoll()-.5)*shake-cos(recoil)*rumble*pulse*8,-Y+(fxRoll()-.5)*shake-sin(recoil)*rumble*pulse*8)
  ground(X,Y,w,h)
  if(G.eclipse)nightSky(X,Y,w,h)
@@ -82,12 +82,30 @@ function world(){
   }else{
    let player=u===H
    c.translate(u.x,u.y)
+   if(u.good&&u.id===G.standardId){
+    const color=summonColors[summonGrade(u)]
+    el(0,-3,35,13,null,color,3)
+    flagIcon(-27,-64,color,1.14)
+    jewel(-27,-46,.66,color)
+   }
    if(u.rear){c.globalAlpha=.78;withAt(0,sin(clock*6+u.id)*2,.49,0,()=>sprite('rear'+u.k+'-'+tierOf(u.k)+'-'+(G.paths[u.k]||0),0,0,118,112,103,()=>minion(u.k,true,false,1,0,0),.85));c.restore();continue}
    if(u.alpha)alphaAura(u)
    if(u.shield>0&&active(u,'수막'))el(0,-27,37,39,'#64ffff48',cyan,2)
-   if(u.flash>.058&&!player){c.scale(1.14,.83);c.translate(0,-6)}
+   if(u.flash>.058&&!player&&!quiet){
+    const f=accent
+    if(f?.game===G&&G.time-f.at<.10&&hypot(u.x-f.x,u.y-30-f.y)<65){
+     const kick=f.power*u.flash/.12
+     c.translate(cos(f.dir)*kick*12,sin(f.dir)*kick*11)
+     c.rotate(kick*.13*Math.sign(cos(f.dir)))
+    }
+    c.scale(1.14,.83);c.translate(0,-6)
+   }
    if(u.flash>.05){glow(0,-24,55,'#ffdc9dca');c.globalAlpha=.76}
    if(player){
+    if(!quiet&&accent?.game===G&&G.time-accent.at<.13&&H.atk>0){
+     const reach=accent.power*11*(1-(G.time-accent.at)/.13)
+     c.translate(cos(accent.dir)*reach,sin(accent.dir)*reach)
+    }
     if(H.inv>0&&H.inv<.39)c.globalAlpha=.78+.18*sin(clock*47)
     if(dense){
      glow(0,-39,90,'#513adffa')
@@ -179,7 +197,6 @@ function world(){
   glow(b.x,b.y-23,24,co+'ae')
   withAt(b.x,b.y-23,1,b.a,()=>{p('M-31 0 L0 -6 6 0 0 6Z',co,ink,2);dot(0,0,4,light)})
  }
- const patient=G.cd[3]<=.001&&veteranCrisis()
  for(let u of actors){
   if(u.rear||u.alpha&&!u.good)continue
   let x=u.x,y=u.y-(u===H?122:(u.k===8||u.k===16||u.k===24||u.k===32||u.k===40||u.k===48)&&u.boss?110:u.k===0&&u.boss?105:u.k===1?60:u.k===10?75:83)*(u.boss?(u.good?1.35:1.74):1)
@@ -219,6 +236,7 @@ function world(){
   effect(f)
   c.globalAlpha=1
  }
+ paintContact()
  // Keep spirits above the knight's wide finisher, below hostile targeting marks.
  if(chasing)for(const b of G.shots)if(b.sideArc)foxArrow(b)
  if(G.bastion)stoneCircle(G.bastion,true)

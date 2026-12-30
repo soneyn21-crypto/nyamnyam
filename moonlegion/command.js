@@ -1,4 +1,18 @@
 let tab=0,inspect=1,pick=0
+const orderEffects=[
+ '군단 공격 +15%  ·  착탄 0.85초 전 회피',
+ '기사 주변 아군 피해 −24%  ·  호위받는 기사 −15%',
+ '군단 공격 −15%  ·  경고 즉시 회피'
+]
+function selectOrder(i){
+ if(i===G.order)return
+ G.order=i;G.orderSeen=true
+ if(mode==='play')msg(orders[i]+'  ·  '+orderEffects[i],cream,2.2)
+ sound('guard')
+}
+function cycleOrder(){
+ if(mode==='play')selectOrder((G.order+1)%orders.length)
+}
 function command(n,k){
  if(!['play','pause','command','book'].includes(mode))return
  if(n===-1){mode='play';save();return}
@@ -295,8 +309,8 @@ function mapScreen(){
  jewel(m*H.x,-77+m*H.y,1.8,cyan)
  txt('깃발 · 전초기지(◆) · 사냥터(별)를 누르면 진군합니다.',0,161,21,trim,null)
  txt('군단 '+friends().length+'명   ·   전초기지 '+heldPosts()+'/6   ·   적 진군 '+G.bands.length+'개 부대',0,203,20,light,null)
- for(let i=0;i<3;i++)smallBox((i-1)*178,276,164,60,orders[i],()=>G.order=i,G.order===i,23)
- txt(['전방의 적에게 먼저 달려듭니다.','기사 곁에서 싸우며 받는 피해가 24% 감소합니다.','넓게 퍼져 붉은 포격 범위를 피합니다.'][G.order],0,341,20,cyan,null)
+ for(let i=0;i<3;i++)smallBox((i-1)*178,276,164,60,orders[i],()=>selectOrder(i),G.order===i,23)
+ txt(orderEffects[G.order],0,341,20,cyan,null)
  txt('포격 때 산개 또는 방어  ·  마지막 0.65초에 반격하면 포대 파괴',0,381,17,cream,null)
  txt('기지 1곳마다 인근 족장과 최종 성채의 방어력이 18%p 감소합니다.',0,413,17,cream,null)
 }

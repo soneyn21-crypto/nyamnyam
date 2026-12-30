@@ -156,7 +156,7 @@ function startExpedition(snapshot,cycle){
  arrivals=[];effects=[];shake=hitstop=0;toast=null;combat=0;lossFlash=0;clearInput();armed=false
  if(!G){
   H={id:0,x:0,y:0,hp:155,max:155,good:true,face:1,walk:0,dash:0,inv:0,combo:0,chain:0,atk:0,flash:0,t:0}
-  G={H,cycle,id:0,units:[],shots:[],pending:[],blasts:[],camps:camps.map(()=>({won:false,awake:false,phase:0})),level:1,xp:0,kills:0,lost:0,time:0,perks:Array(8).fill(0),cd:[0,0,0,0],cool:[1,1,1,1],recall:0,choices:null,guide:true}
+  G={H,cycle,auto:false,id:0,units:[],shots:[],pending:[],blasts:[],camps:camps.map(()=>({won:false,awake:false,phase:0})),level:1,xp:0,kills:0,lost:0,time:0,perks:Array(8).fill(0),cd:[0,0,0,0],cool:[1,1,1,1],recall:0,choices:null,guide:true}
   G.region=0;G.history={};configure(0)
   spawn(1,-88,41,-1,true);spawn(10,-132,-27,-1,true)
   settle()
@@ -198,6 +198,7 @@ function spawn(k,x,y,home=-1,good=false,boss=false){
  G.units.push(u);return u
 }
 function convert(u){
+ if(u.guard||u.captain)u.vanguard=true
  cleanMagic(u);delete u.plume;delete u.fletcher;delete u.prep;u.band=u.post=null;u.hits=0;u.age=0;u.shell=false;u.slow=0;u.good=true;u.home=-1;u.max=round((u.boss?188+chapter*42:stats[u.k][0]*(1.08+chapter*.2))*(1+.25*G.perks[4]))
  u.hp=u.max;u.dmg=(u.boss?18:stats[u.k][1]*.69)*(1+chapter*.17);u.cd=.65;u.special=2;u.flash=u.atk=0;u.volley=0;u.guard=false;u.t=0;u.life=0;u.vx=u.vy=0
  if(u.k>=128)wildAlly(u)
@@ -240,7 +241,7 @@ function burst(x,y,col,n=9,s=1){
  for(let i=0;i<n;i++){let a=TAU*i/n+fxRoll()*.33;fx('dust',x,y,col,.28+fxRoll()*.36,4+fxRoll()*5,{vx:cos(a)*(35+fxRoll()*70)*s,vy:sin(a)*70*s})}
 }
 function heal(u,v,show=false){
- if(u.hp<=0||active(u,'봉인'))return
+ if(u.hp<=0||u.boss&&!u.good||active(u,'봉인'))return
  if(u.good&&u.role===4)v*=1+.2*bonds[27]
  if(active(u,'축복'))v*=1.67
  let h=min(u.max-u.hp,v*(u.wounded>0?.41:1)*(u!==H&&u.k>>3===9?1.5:1)*(u.good?1+bonds[9]*.12:1));u.hp+=h
@@ -282,6 +283,8 @@ function hurt(u,d,from,force=0,dash=false){
   force=0
  }
  if(from.good&&from!==H){
+  // Only legion attacks. The knight's direct damage and seal breaks stay unchanged.
+  if(!u.good&&from.k!=null)d*=G.order===0?1.15:G.order===2?.85:1
   if(from.projectile)d*=1+.06*bonds[21]
   else d*=1+.05*bonds[24]
   if(from.role===1)d*=1+.12*bonds[22]
@@ -310,6 +313,7 @@ function hurt(u,d,from,force=0,dash=false){
  if(!u.good&&u.boss)d*=1+.1*bonds[11]
  if(u===H){H.inv=.38;shake=max(shake,5);sound('pain');if(G.guide)G.guide=false}
  if(u.good&&G.recall>0)d*=.28
+ if(u===H&&G.order===1&&G.units.some(a=>a.good&&!a.rear&&a.hp>0&&dist(a,H)<225))d*=.85
  if(u.good&&u!==H)d*=(G.order===1&&dist(u,H)<225?.76:1)*(G.banner===(u.k>>3)?.75:1)*(.86-.06*u.t)*(1-bonds[2]*.05)
  if(!u.good&&u.boss){
   if(from!==H)d*=.36
@@ -323,6 +327,7 @@ function hurt(u,d,from,force=0,dash=false){
  const loss=from===H&&!u.good&&!u.boss&&!u.alpha?min(d,u.hp):0
  u.hp-=d;u.flash=.12
  if(!u.good)recordBlow(from,u,d)
+ if(from.good&&from!==H&&!u.good&&from.k!=null&&typeof mixer!=='undefined'&&mixer&&dist(H,u)<315)sound('unit')
  if(G.skyId&&!u.good)hawkTag(u,from)
  if(from===H&&typeof impactStrike==='function')impactStrike(u,d)
  if(from.k!==undefined&&from.k>>3===3&&!from.projectile&&from.hp>0)heal(from,d*.25)
@@ -372,6 +377,8 @@ function hurt(u,d,from,force=0,dash=false){
 }
 function levelCheck(){
  if(G.level>=33||G.xp<need())return
+ // XP stays banked. Never interrupt a live siege or an enemy ground warning.
+ if(G.blasts.length||G.siege.some(b=>!b.side)||G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage)return
  G.xp-=need();G.level++;H.max+=14;heal(H,H.max*.135)
  let pool=perks.map((_,i)=>i).filter(i=>G.perks[i]<4)
  G.choices=[]
@@ -381,6 +388,8 @@ function levelCheck(){
 }
 function choose(i){
  if(mode!=='level'||uiTime<.24||G.choices[i]===undefined)return
+ // Older saves may already be paused on a choice just before an impact.
+ for(const b of [...G.blasts,...G.siege])if(!b.side&&b.t<.85){b.t=.85;b.s=max(.85,b.s||0)}
  let n=G.choices[i];G.perks[n]++
  if(n===4)for(let u of friends()){u.max=round(u.max*(1+.25*G.perks[n])/(.75+.25*G.perks[n]));heal(u,u.max*.45,true)}
  G.choices=null;mode='play';H.inv=.45;fx('ring',H.x,H.y,gold,.7,170);burst(H.x,H.y-27,gold,24,2)
@@ -415,13 +424,14 @@ function use(i){
   const heavy=H.combo===2,r=125+7*bonds[18]+12*P[0]+t*9+(heavy?29:0)
   cool(0,(heavy?.47:.3)/(1+.18*P[7])*(active(H,'냉각')?1.4:1)*(active(H,'가속')?.72:1));H.atk=.21;H.angle=dir
   fx('slash',H.x,H.y-26,t===3?gold:cyan,.21,r,{dir,heavy,flip:H.combo===1,tier:t,weapon:legacy.equip[0],rank:legacy.ranks[legacy.equip[0]]});sound('swing')
-  let hit=null,blocked=null
+  let hit=null,blocked=null,contacts=0
   for(let u of en){
    let a=ang(H,u)
    if(dist(H,u)<r+(u.boss?30:7)&&(heavy||cos(a-dir)>-.05)){
     const hpBefore=u.hp
     hurt(u,power*(1+.35*P[0]+bonds[8]*.08+bonds[25]*.05)*(heavy?1.67:1),H,heavy?376:111)
     if(u.hp<hpBefore){
+     contacts++
      burst(u.x,u.y-33,heavy?gold:light,6)
      if(!hit||dist(H,u)<dist(H,hit))hit=u
     }else if(!blocked){
@@ -434,8 +444,9 @@ function use(i){
   if(heavy)echoSkill(en)
   if(heavy&&hit&&G.moonId)moonHunt(en)
   if(hit){
-   hitstop=max(hitstop,heavy?.064:.03);sound('hit')
-   if(typeof punch==='function'&&hitstop<.078)punch(heavy?1:.52,H,hit,heavy?gold:cyan)
+   if(typeof bladeContact==='function')bladeContact(hit,heavy?'finisher':'cut',contacts)
+   else hitstop=max(hitstop,heavy?.064:.03)
+   if(heavy&&G.standardId)standardAttack(hit,en)
   }else if(blocked)sound('guard')
  }else if(i===1){
   const prey=rareEnemy(),cap=growingCap()
@@ -451,7 +462,13 @@ function use(i){
   if(G.stoneId)raiseBastion()
   const r=238+bonds[20]*12+t*18+30*P[2]
   cool(2,6*(1-.07*bonds[12])-(hasSpirit(3)?1:0));H.inv=.48;fx('storm',H.x,H.y-10,'#bf90ff',.64,r);burst(H.x,H.y,cyan,25,2);sound('magic');shake=9
-  for(let u of en)if(dist(u,H)<r)hurt(u,power*2.55*(1+.4*P[2]+bonds[15]*.1),H,320)
+  let contact=null,n=0
+  for(let u of en)if(dist(u,H)<r){
+   const before=u.hp
+   hurt(u,power*2.55*(1+.4*P[2]+bonds[15]*.1),H,320)
+   if(before>u.hp){contact??=u;n++}
+  }
+  if(contact&&typeof bladeContact==='function')bladeContact(contact,'storm',n)
  }else{
   const risk=dangerCount()
   let scatterMap
@@ -1163,7 +1180,10 @@ function advanceBattle(dt){
     persist()
    }
    record(a.u.k);G.history[a.u.k]=(G.history[a.u.k]||0)+1;fx('ring',a.u.x,a.u.y,cyan,.39,40)
-   pop(a.u,'+1',cyan);sound('up')
+   if(a.u.alpha||a.u.boss){
+    const g=summonGrade(a.u)
+    pop(a.u,summonTitles[g]+' 합류',summonColors[g],24);sound('rise')
+   }else{pop(a.u,'+1',cyan);sound('up')}
    if(!touring()&&G.camps[3].won&&G.pending.length===0){
     // The last arrivals end the chapter before the regular formation count.
     G.peak=max(G.peak,friends().length)
@@ -1188,7 +1208,9 @@ function advanceBattle(dt){
   if(!quietMotion()&&floor((H.dash+dt)/.03)!==floor(max(0,H.dash)/.03))
    fx('after',H.x,H.y,'#9989ff',.25,0,{face:H.face,frost:worn(1)?legacy.ranks[1]:0})
   for(let u of G.units)if(u.hp>0&&!u.good&&!H.dashHits.includes(u.id)&&dist(u,H)<63){
+    const before=u.hp
     hurt(u,(36+G.level*4)*(1+.3*P[1]+.12*bonds[16])*(hasSpirit(2)?1.25:1),H,95,true);if(worn(1)&&!u.boss)status(u,'속박',gearPower(1));H.dashHits.push(u.id)
+    if(H.dashHits.length===1&&u.hp<before&&typeof bladeContact==='function')bladeContact(u,'dash')
   }
  }else{
   H.slow=max(0,(H.slow||0)-dt);let speed=(246+P[7]*14)*(1+.05*bonds[6])*(H.slow?.75:1)*(active(H,'가속')?1.23:1)*(!hasSpirit(1)&&(lakeAt(H.x,H.y)||canal(H.x,H.y))?.76:1)
@@ -1345,7 +1367,7 @@ function advanceBattle(dt){
   if(u.role===3&&(!u.boss||u.good)&&u.special<=0){
    u.special=.36+roll()*.17
    let v=(u.good?party:enemies).filter(v=>v.hp>0&&v.hp<v.max*.8&&dist(u,v)<192).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]
-   if(v){heal(v,v.boss?18:12,true);u.special=5.8*(u.good?1-bonds[13]*.1:1);fx('beam',u.x,u.y-20,'#b4ffab',.26,2,{to:v})}
+   if(v){const prior=v.hp;heal(v,v.boss?18:12,true);if(u.good&&v.hp>prior)service(u);u.special=5.8*(u.good?1-bonds[13]*.1:1);fx('beam',u.x,u.y-20,'#b4ffab',.26,2,{to:v})}
   }
   if(u.role===1&&enemy&&!u.boss&&u.cd<.3&&!active(u,'도발')){
     enemy=nearest(u,(u.good?attackable:party).filter(a=>a.hp<a.max*.5),215)||enemy
@@ -1356,9 +1378,15 @@ function advanceBattle(dt){
    dest=u.evade;enemy=null;if(!regroup)speed*=1.6;stop=2
   }else if(u.good&&u.exitRun&&!spreading&&!(u.retreatUntil>G.time)){
    dest=u.exitRun;enemy=null;stop=2
-  }else if(u.good&&G.order===2&&!regroup){
-   let danger=G.blasts.find(b=>dist(u,b)<b.r+8)||G.siege.find(b=>!b.side&&dist(u,b)<b.r+8)
-   if(danger){let r=danger.r+22,a=ang(danger,u);dest={x:danger.x+cos(a)*r,y:danger.y+sin(a)*r};speed*=1.24;enemy=null}
+  }else if(u.good&&alert&&!regroup){
+   // Veterans, rescue, and explicit volley commands above have priority.
+   // Infantry step out under their own movement rules, never by immunity.
+   const danger=formationDanger(u)
+   if(danger){
+    const r=danger.r+26,a=ang(danger,u)
+    dest={x:danger.x+cos(a)*r,y:danger.y+sin(a)*r}
+    stop=3;speed*=1.24;enemy=null;regroup=true
+   }
   }
   if(u.k>=128&&enemy&&!regroup&&u.instinct<=0)wildPower(u,enemy,u.good?attackable:party,u.good?party:enemies)
   if(u.hp<=0)continue
@@ -1380,7 +1408,8 @@ function advanceBattle(dt){
     }
    if(dd<u.range+(enemy.boss?16:0)+6&&u.cd<=0){
     if(u.prep!=null)delete u.prep
-    u.hits++;u.cd=u.rate*(active(u,'냉각')?1.68:1)*(active(u,'가속')?.69:1)*(.87+.24*roll())*(u.good?1-.06*bonds[7]:1)*(kin===7&&u.hits%3===0?.5:1);u.atk=.29
+    if(u.good)service(u,true);else u.hits++
+    u.cd=u.rate*(active(u,'냉각')?1.68:1)*(active(u,'가속')?.69:1)*(.87+.24*roll())*(u.good?1-.06*bonds[7]:1)*(kin===7&&u.hits%3===0?.5:1);u.atk=.29
     let d=u.dmg*(u.good?1+P[5]*.3+u.t*.17+bonds[14]*.06:1)
     if(u.role===0&&u.hits%3===0)d*=2
     if(kin===1&&(u.good?allies:enemies).some(a=>a!==u&&a.k>>3===1&&dist(u,a)<150))d*=1.18

@@ -1,4 +1,19 @@
-function thumb(i,x,y,r){
+// One non-interactive badge. The heart, its label and original hit area remain.
+function woundedBadge(u){
+ withAt(-42,-5,1,0,()=>{
+  dot(0,0,23,'#321f3e',ink,3)
+  c.save();c.beginPath();c.arc(0,0,20,0,TAU);c.clip()
+  withAt(0,u.k===10?18:12,.52,0,()=>minion(u.k,true,false,0,0,0))
+  c.restore()
+  const hp=new Path2D()
+  hp.arc(0,0,21,-PI/2,-PI/2+TAU*u.hp/u.max)
+  paint(hp,null,'#ff787a',4)
+  if(abs(u.x-cam.x)*cam.zoom>W/2||abs(u.y-cam.y)*cam.zoom>B/2)
+   withAt(0,0,1,ang(H,u),()=>p('M20 -8 L33 0 20 8Z',gold,ink,2))
+ })
+}
+function thumb(i,x,y,r,wounded){
+ const patient=i===3&&G.recall<=0&&wounded
  let hot=i===4,ready=G.charge>=99.99
  let color=['#62dcff','#39e3ff','#df98ff','#88ffb4',gold][i]
  let label=['검격','돌진','폭풍','집결','천검'][i],down=!i&&(held||H.atk>.1)
@@ -24,8 +39,8 @@ function thumb(i,x,y,r){
    let arc=new Path2D()
    arc.moveTo(0,0);arc.arc(0,0,r-7,-PI/2,-PI/2+ratio*TAU)
    paint(arc,null,null)
-   c.fillStyle='#120f2dad';c.fill(arc)
-   if(i!==0)txt(hot?floor(G.charge)+'%':G.cd[i].toFixed(1),0,-4,hot?25:28,light)
+   c.fillStyle=patient?'#120f2d55':'#120f2dad';c.fill(arc)
+   if(i!==0&&!patient)txt(hot?floor(G.charge)+'%':G.cd[i].toFixed(1),0,-4,hot?25:28,light)
   }
   if(prey&&sealRisk(prey)){
    dot(0,0,r+4,null,'#ff7584',5)
@@ -44,14 +59,40 @@ function thumb(i,x,y,r){
     Orefolk.shard(0,11,.78,0,cyan)
    })
   }
-  if(i===3)rallySignal(-r+1)
-  txt(label,0,r-9,21,cream,ink,5)
+  if(patient)woundedBadge(patient)
+  if(i===3)rallySignal(-r+1,patient)
+  if(patient&&G.cd[3]>.001){
+   box(-82,28,164,32,12,'#251937',trim,2)
+   txt('집결 · 회복 대기 '+Math.ceil(G.cd[3])+'초',0,45,17,cream,null)
+  }else txt(label,0,r-9,21,cream,ink,5)
  })
  // The entire warning above the heart activates rally, including its top edge.
- const extra=i===3?12:0
- add(x-r-5,y-r-5-extra,2*r+10,2*r+10+extra,hot?ultimate:()=>use(i),i)
+ if(i===3)add(x-74,y-71,156,132,()=>use(3),i)
+ else add(x-r-5,y-r-5,2*r+10,2*r+10,hot?ultimate:()=>use(i),i)
 }
-function touchHud(){
+function chooseAttack(auto){
+ G.auto=auto;G.attackChosen=true
+ sound('guard');msg(auto?'자동 검격 켜짐  ·  아래에서 변경 가능':'검격을 길게 눌러 연속 공격',cyan,2.4)
+}
+function firstControls(){
+ const compact=portrait&&B<1140
+ const x=portrait?(compact?W/2-50:W/2):W/2
+ const y=portrait?(compact?B-396:B*.625):B-206
+ if(!G.attackChosen&&G.time===0){
+  frame(x-209,y-57,418,116,21,'#24203cef',trim)
+  txt('왼쪽을 끌어 이동  ·  처치한 적은 내 편으로',x,y-31,20,cream,null)
+  for(let i=0;i<2;i++){
+   const cx=x+(i?99:-99)
+   box(cx-92,y-9,184,54,15,i?'#423b61':grad(y-9,y+45,'#fff6ad','#ffba52'),i?'#998db8':cream,2)
+   txt(i?'자동 검격':'직접 검격',cx,y+20,22,i?light:ink,null)
+   add(cx-96,y-13,192,64,()=>chooseAttack(!!i),i?'optAuto':'optManual')
+  }
+ }else{
+  box(x-199,y-23,398,46,19,'#251e3dd9',cream,1.7)
+  txt(G.auto?'왼쪽을 끌어 이동  ·  적에게 다가가면 자동 공격':'왼쪽을 끌어 이동  ·  검격을 길게 눌러 공격',x,y+1,19,light,null)
+ }
+}
+function touchHud(patient){
  let x=stick?.x||127,y=stick?.y||B-181
  withAt(x,y,1,0,()=>{
   dot(0,0,92,'#221b3f68','#251e397d',5)
@@ -63,10 +104,29 @@ function touchHud(){
   dot(a,b,30,null,'#fffbdbbf',3)
  })
  thumb(0,W-105,B-120,78);thumb(1,W-253,B-93,55)
- thumb(2,W-225,B-236,57);thumb(3,W-88,B-278,54);thumb(4,W-91,B-408,51)
- box(49,B-62,154,48,22,'#242136dd',G.auto?cyan:light,2.4)
- txt('자동 검격  '+(G.auto?'ON':'OFF'),126,B-36,21,G.auto?cyan:light,null)
- add(37,B-73,178,72,()=>{G.auto=!G.auto;msg(G.auto?'자동 검격 켜짐':'검격 버튼을 누르고 공격하세요')})
+ thumb(2,W-225,B-236,57);thumb(3,W-88,B-278,54,patient);thumb(4,W-91,B-408,51)
+ box(12,B-65,141,54,19,'#242136ed',G.auto?cyan:light,2.4)
+ txt('자동 검격 '+(G.auto?'ON':'OFF'),82,B-37,20,G.auto?cyan:light,null)
+ add(5,B-75,151,75,()=>chooseAttack(!G.auto),'auto')
+}
+function formationControl(){
+ const i=G.order,x=mobile?242:123,y=B-(mobile?38:113)
+ const color=[gold,'#89f7da','#a4deff'][i]
+ withAt(x,y,1,0,()=>{
+  frame(-76,-28,152,56,18,grad(-28,28,'#454165','#242038'),color)
+  // The three squad positions form a spearhead, shield or fan.
+  withAt(-49,0,1,0,()=>{
+   if(i===0)p('M-14 8L0 -12 14 8',null,color,3)
+   if(i===1)p('M-13 -8 L0 -13 13 -8 Q14 8 0 15 Q-14 8 -13 -8Z',null,color,2.8)
+   if(i===2)p('M-15 -4H15 M-10 -10L-16 -4 -10 2 M10 -10L16 -4 10 2',null,color,3)
+   for(const j of [-1,0,1])dot(j*[12,7,13][i],i===0?(j?9:-9):i===1?(j?-3:4):10,3.8,light,ink,1.6)
+  })
+  txt('진형',-10,1,18,cream,null)
+  txt(orders[i],34,1,23,color,null)
+  p('M58 -4 L63 1 58 6',null,color,2.5)
+  if(!mobile)keycap(-103,0,'Q')
+ })
+ add(x-80,y-36,160,72,cycleOrder,'formation')
 }
 function entryPoints(z){
  let x=portrait?291:341,y=portrait?47:50
@@ -171,7 +231,7 @@ function fieldPause(){
   ;['처치한 적은 동료가 됩니다. 전사한 동료는 영구 소멸합니다.','왼쪽을 끌어 이동하고 돌진으로 붉은 원을 피하세요.','집결로 군단을 회복하세요. 생존 족장마다 천검 위력 +5%','전황 지도에서 목적지를 누르면 자동으로 진군합니다.'].forEach((l,i)=>txt(l,0,79+i*41,20,light,null))
   if(saveFailed)txt('저장 실패  ·  브라우저 저장 공간을 확인하세요.',0,38,19,'#ffaaa3',null)
   if(confirm)txt('원정을 지울까요? 장비와 도감은 남습니다.',0,290,23,'#ff9d9d',null)
-  else smallBox(0,277,530,72,'전우록   ·   긴급 구조 대상 지정',()=>openComrades(),false,24)
+  else smallBox(0,277,530,72,'전우록   ·   소환수 등급과 긴급 구조',()=>openComrades(),false,24)
   smallBox(-138,380,252,84,confirm?'취소':G.travel.complete?'다음 난이도':'새 원정',()=>mode=confirm?'pause':'confirm',false,25)
   smallBox(138,380,252,84,confirm?G.travel.complete?'다음 원정':'다시 시작':'계속하기',()=>confirm?restartExpedition():pause(),true,25)
  })

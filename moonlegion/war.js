@@ -174,6 +174,14 @@ function inBlast(u,b,margin=0){
 function threatened(u,b,margin){
  return inBlast(u,b,margin)&&!(G.bastion&&!b.cap&&underStone(u,b.t))
 }
+function formationDanger(u){
+ const limit=G.order===2?Infinity:.85
+ let first
+ for(const zones of [G.blasts,G.siege])for(const b of zones){
+  if(!b.side&&b.t<=limit&&(!first||b.t<first.t)&&threatened(u,b,8))first=b
+ }
+ return first
+}
 function dangerCount(){
  if(!G.blasts.length&&!G.siege.length)return 0
  const zones=incoming()
@@ -463,7 +471,7 @@ function volley(list,foes){
  let amount=min(3,list.length/n)
  for(let i=0;i<n;i++){
   let u=list[((G.round||0)+i)%list.length],v=foes[(i*7)%foes.length]
-  shoot(u,v,u.dmg*amount);G.shots.at(-1).rear=true
+  service(u);shoot(u,v,u.dmg*amount);G.shots.at(-1).rear=true
  }
  G.round=(G.round||0)+n
 }

@@ -4,35 +4,53 @@ function punch(strength,u,v,color){
  if(!quiet){
   shake=max(shake,6.7*strength);pulse=max(pulse,strength);pulseColor=color
   recoil=ang(u,v);rumble=1
-  if(mobile&&navigator.vibrate&&G.time-lastVibe>.23&&strength>.43){
-    try{navigator.vibrate(strength>=1?23:10)}catch{}
+  if(mobile&&navigator.vibrate&&(G.time<lastVibe||G.time-lastVibe>.23)&&strength>.43){
+    try{navigator.vibrate(strength>=1.1?[19,32,14]:strength>=1?25:11)}catch{}
     lastVibe=G.time
   }
  }
- if(strength>=1.1){hitstop=.078;slowMo=.21}
+ if(strength>=1.1&&!quiet){hitstop=max(hitstop,.078);slowMo=.21}
  if(strength>.4)thump(strength)
 }
-let noise
-function thump(s){
- if(muted||!audioCtx)return
- const ac=audioCtx,t=ac.currentTime
- if(!noise){
-  noise=ac.createBuffer(1,floor(ac.sampleRate*.24),ac.sampleRate)
-  let a=noise.getChannelData(0)
-  for(let i=0;i<a.length;i++)a[i]=fxRoll()*2-1
- }
- function hit(src,freq,dur,vol,end,delay=0){
-  let g=ac.createGain(),filter=ac.createBiquadFilter(),at=t+delay
-  if(src.frequency){src.frequency.setValueAtTime(freq,at);src.frequency.exponentialRampToValueAtTime(end,at+dur)}
-  else {filter.type='bandpass';filter.frequency.setValueAtTime(freq,at);filter.frequency.exponentialRampToValueAtTime(end,at+dur)}
-  g.gain.setValueAtTime(.001,at);g.gain.exponentialRampToValueAtTime(vol,at+.003);g.gain.exponentialRampToValueAtTime(.0001,at+dur)
-  if(src.frequency)src.connect(g);else src.connect(filter).connect(g)
-  g.connect(ac.destination);src.start(at);src.stop(at+dur)
- }
- let n=ac.createBufferSource();n.buffer=noise;hit(n,5500,.14,.43*s,440)
- hit(ac.createOscillator(),183,.18*s+.09,.29*s,40)
- hit(ac.createOscillator(),1290,.095,.063*s,610,.012)
- if(s>.85)hit(ac.createOscillator(),97,.34,.18,31,.045)
+// The accent lives outside the particle budget. One event per input strike,
+// even if that swing hits forty enemies. No actor references enter the save.
+let accent=null
+function bladeContact(target,kind,hits=1){
+ if(!target||!hits)return
+ const finish=kind==='finisher',shock=kind==='storm',dash=kind==='dash'
+ const power=finish?1.03:shock?.91:dash?.8:H.combo===1?.69:.57
+ const color=finish?gold:shock?'#deb2ff':dash?'#6cf8ff':H.combo===1?'#c3aeff':cyan
+ const a=ang(H,target)
+ accent={game:G,kind,dir:a,co:color,at:G.time,x:target.x,y:target.y-30,power,hits}
+ if(hitstop<.078)punch(power,H,target,color)
+ if(!quiet)hitstop=max(hitstop,finish?.067:shock?.042:dash?.026:.03)
+}
+function paintContact(){
+ const f=accent
+ if(!f||f.game!==G)return
+ const dt=G.time-f.at,t=clamp(dt/(f.power>.8?.28:.19),0,1)
+ if(t>=1||dt<0){accent=null;return}
+ const left=1-t,d=1-left**3,co=f.co
+ withAt(f.x,f.y,f.power*(quiet?.62:1),f.dir,()=>{
+  c.globalAlpha=left
+  const k=1+.16*min(4,f.hits-1)
+  if(!quiet){
+   el(0,0,(19+53*d)*k,25+22*d,null,co,4*left)
+   for(let i=0;i<11;i++){
+    const b=(i-5)*.36+(i%2?.1:-.1)
+    const x=(12+((i*23)%47+63)*d)*k
+    withAt(cos(b)*x,sin(b)*x+dt*dt*210,1,b,()=>{
+     const len=(17+i%4*10)*left+4
+     p('M-'+len+' 0 L0 -3 L9 0 0 3Z',i%2?co:light,ink,1.6)
+    })
+   }
+  }
+  c.globalAlpha=left**2
+  glow(0,0,68,co+'d8')
+  withAt(0,0,1,f.kind==='finisher'?-.62:.46,()=>{
+   p('M-98 0L-16 -9 0 -49 9 -10 104 0 11 9 0 48 -12 7Z','#fffdf0',co,5)
+  })
+ })
 }
 function impactStrike(v,d){
  let heavy=H.combo===2&&H.atk>0

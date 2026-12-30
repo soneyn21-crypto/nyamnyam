@@ -7,9 +7,10 @@ function scoutCard(x,y,s){
   glow(-215,0,56,co+'a0')
   withAt(-213,30,.94,0,()=>{
    withAt(0,-17,.50,0,()=>regaliaSprite(f,2))
-   minion(lead.k,false,false,0,quiet?0:clock*6,0)
+   minion(lead.k,true,false,0,quiet?0:clock*6,0)
   })
   for(let i=0;i<=lead.grade;i++)star(-256+11*i,22,7,co)
+  previewLabel(-214,28)
   txt(rareTitle(lead),-157,-23,22,co,null,0,'left')
   txt('영입 기술  ·  '+gifts[f],-157,4,18,cream,null,0,'left')
   txt('봉인 '+(lead.grade+1)+'개   ·   '+Math.ceil(left)+'초',-157,27,17,trim,null,0,'left')
@@ -25,21 +26,33 @@ function scoutCard(x,y,s){
  add(x+60*s,y-41*s,100*s,82*s,()=>{ignoreScout();if(mode==='command')command(-1)})
  add(x+161*s,y-41*s,102*s,82*s,takeScout)
 }
+function previewLabel(x,y){
+ box(x-43,y-11,86,22,9,'#123953',cyan,1.7)
+ txt('영입 모습',x,y+1,16,light,null)
+}
+function soulPreview(u){
+ return !!(u&&!u.good&&u.hp>0&&!u.seals&&u.hp<=u.max*.2&&!channel(u))
+}
 function huntHud(){
  let u=rareEnemy(),prize=G.prize,banner=prize&&G.time-prize.at<3.1
  let y=portrait?min(344,B*.322):(G.mirage||G.ore||G.eclipse||G.tide||G.reef||G.sky)?244:G.camps[targetCamp()].awake?163:137,x=W/2
  if((G.reef||G.sky)&&!portrait&&W>=1540){x+=242;y=100}
+ // Keep the central crown clear, without chasing a moving target with a button.
+ else if(!portrait&&y===244&&B<880)x+=264
+ else if(!portrait&&W>=1640&&u&&!G.hunt.lead&&y<190)x-=264
  if(G.hunt.lead){scoutCard(x,y,portrait?.98:.95);return}
  if(!u&&!banner){let t=trailPrompt();if(t)retryHud(t,x,y,portrait?.97:.92);return}
+ const preview=soulPreview(u)
  let a=u||prize,co=gradeColors[a.grade],s=portrait?.97:.92
  withAt(x,y,s,0,()=>{
   frame(-246,-44,492,92,21,grad(-45,45,'#462f57','#201c37'),co)
   glow(-198,2,54,co+'78')
   withAt(-195,30,.89,0,()=>{
    withAt(0,-17,.43,0,()=>regaliaSprite(riteFamily(a),a.grade))
-   minion(a.k,!u,false,0,0,0)
+   minion(a.k,!u||preview,false,0,0,0)
   })
   if(u){
+   if(preview)previewLabel(-195,30)
    txt((u.retry?'재전  ':'')+rareTitle(u),-138,-20,u.retry?21:23,co,null,0,'left')
    if(u.retry)txt(u.plan===0?'덫 +4초':active(H,'방벽')?'방벽 '+Math.ceil(H.status.방벽-G.time)+'초':'방벽 종료',146,-20,17,trim,null,0,'right')
    txt(Math.ceil(u.escape)+'초',222,-18,25,u.escape<7?'#ff878d':cream,null,0,'right')

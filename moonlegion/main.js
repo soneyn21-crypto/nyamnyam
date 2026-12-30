@@ -1,27 +1,6 @@
 const canvas=document.querySelector('canvas')
 c=canvas.getContext('2d',{alpha:false})
-let W,B,ratio,muted=false,audioCtx,song=new Audio('forest.mp3'),lastSound={},last=performance.now(),timer=0
-song.loop=true;song.volume=.22
-try{muted=localStorage.getItem('ml-mute')==='on'}catch{}
-function audioStart(){
- if(muted)return
- try{
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)()
-  if(audioCtx.state==='suspended')audioCtx.resume()
-  if(song.paused)song.play().catch(()=>{})
- }catch{}
-}
-function toggleSound(){muted=!muted;try{localStorage.setItem('ml-mute',muted?'on':'off')}catch{};if(muted)song.pause();else audioStart()}
-function sound(id){
- if(!audioCtx||muted)return
- let a=audioCtx,t=a.currentTime
- if(lastSound[id]&&t-lastSound[id]<.095)return
- lastSound[id]=t
- let [f,to,d,v,w]=({guard:[1820,890,.12,.035,'triangle'],swing:[490,51,.12,.045,'sawtooth'],hit:[154,32,.115,.12,'triangle'],up:[660,1320,.22,.041],pain:[170,40,.25,.07,'square'],loss:[392,97,.38,.042],level:[420,1260,.4,.07],win:[247,990,.67,.063,'triangle'],war:[180,68,.57,.08,'triangle'],dash:[400,96,.18,.052,'triangle'],heal:[488,980,.5,.064],magic:[156,808,.5,.07,'triangle'],warn:[155,271,.36,.054]})[id]
- let o=a.createOscillator(),g=a.createGain();o.type=w||'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d)
- g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.011);g.gain.exponentialRampToValueAtTime(.0001,t+d)
- o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.01)
-}
+let W,B,ratio,last=performance.now(),timer=0
 function resize(){
  let w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight
  mobile=matchMedia('(pointer:coarse)').matches||w<740;portrait=w/h<.94
@@ -38,7 +17,7 @@ function pause(){
 }
 addEventListener('resize',resize)
 addEventListener('blur',()=>{if(mode==='play'&&armed)pause()})
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='play'&&armed)pause();else save();song.pause()}})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='play'&&armed)pause();else save();silence()}})
 addEventListener('pagehide',save)
 addEventListener('storage',e=>{
  if(e.storageArea===localStorage&&(e.key===saveKey||e.key===null)&&localStorage.getItem(saveKey)!==lastRaw){
@@ -64,6 +43,7 @@ addEventListener('keydown',e=>{
  if(mode==='play'&&G.eclipse&&/^Digit[12]$/.test(k)){goLamp(Number(k[5])-1);return}
  if(mode==='play'&&G.reef&&k==='KeyG'){parryReef();return}
  if(mode==='play'&&G.ore&&k==='KeyG'){crackOre();return}
+ if(k==='KeyQ'){cycleOrder();return}
  if(k==='KeyF'){ultimate();return}
  if(k==='KeyZ'||k==='KeyX'){answerSalvo(k==='KeyZ');return}
  if(k==='KeyB'||mode==='book'&&k==='Escape'){book();return}
@@ -201,13 +181,18 @@ function step(dt){
   }
  }
 }
-function draw(){if(recovery){drawRecovery();return}world();feedback();drawHud()}
+function draw(){
+ if(recovery){drawRecovery();return}
+ const patient=veteranCrisis()||null
+ world(patient);feedback();drawHud(patient)
+}
 // A stopped battle should not redraw hundreds of actors behind a static menu.
 let dirty=true,displayedMode=''
 function invalidate(){dirty=true}
 for(let event of ['pointerdown','keydown','resize','focus','blur','pageshow'])addEventListener(event,invalidate,true)
 document.fonts?.ready.then(invalidate)
 function loop(ms){
+ balanceMusic()
  let dt=clamp((ms-last)/1000,0,.075);last=ms
  while(dt>.0001){let slice=min(1/60,dt);step(slice);dt-=slice}
  if(mode==='play'||dirty||mode!==displayedMode){draw();displayedMode=mode;dirty=false}
