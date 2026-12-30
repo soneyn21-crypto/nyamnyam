@@ -212,6 +212,7 @@ function wildTick(dt){
  let u=rareEnemy()
  if(!u){
   h.id=null
+  if(G.flank)return
   if(h.lead){
    if(G.time<h.lead.until)return
    ignoreScout()

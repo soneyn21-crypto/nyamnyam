@@ -102,7 +102,7 @@ function treeScreen(){
    add(x-128,y-42,256,84,()=>setPath(k,j*2+l))
   })
  }
- txt('동행 중 3킬에 1차, 10킬에 최종 특성이 열립니다.',0,382,21,trim,null)
+ txt('종족 기술·출격 3회에 1차, 10회에 최종 진화',0,382,21,trim,null)
  txt('원하는 경로를 눌러 변경하세요.  ‹  › 로 생존 종족 탐색',0,417,18,light,null)
 }
 function setPath(k,v){G.paths[k]=v;sound('up');save()}

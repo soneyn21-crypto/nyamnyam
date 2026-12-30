@@ -230,7 +230,8 @@ function drawHud(patient=veteranCrisis()){
   c.globalAlpha=min(1,t*3);let y=mobile?441+29*i:(470+33*i)*z
   txt(types[k]+(plus?' 합류':' 전사')+'  ·  '+atlas[k].kin,37*z,y,19*z,plus?cyan:'#ffbab6',ink,4,'left');c.globalAlpha=1
  })
- let featured=G.hunt.lead||rareEnemy()||trailPrompt()||G.prize&&G.time-G.prize.at<3.1
+ const news=mode==='play'&&sortieNews()
+ let featured=G.hunt.lead||rareEnemy()||!news&&trailPrompt()||G.prize&&G.time-G.prize.at<3.1
  if(!(G.sky||G.reef||G.mirage&&featured||(G.ore||G.eclipse||G.tide)&&(featured||!portrait||B<1180)))objective(W/2,portrait?169:22*z,portrait?.89:z)
  miniMap(W-109*z,107*z,z)
  if(portrait){utility(W-117,184,1.12,0);utility(W-46,184,1.12,1)}else{utility(W-225*z,47*z,z,0);utility(W-224*z,105*z,z,1)}
@@ -250,13 +251,13 @@ function drawHud(patient=veteranCrisis()){
  }
  if(mode==='play')formationControl()
  const special=G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage||(!featured&&(skyNotice()||reefNotice()||tideNotice()||chainNotice()||oreNotice()||moonResult()))
- if(!featured&&!special&&!armed&&mode==='play'&&G.time>0&&!G.guide){
+ if(!featured&&!news&&!special&&!armed&&mode==='play'&&G.time>0&&!G.guide){
   txt(mobile?'이동하거나 검격을 눌러 전투 재개':'이동하거나 J 키로 전투 재개',W/2,portrait?293:158,23,cream,ink,6)
- }else if(!featured&&!special&&G.bloomNotice>G.time){
+ }else if(!featured&&!news&&!special&&G.bloomNotice>G.time){
   const y=portrait?min(B*.324,339):199
   box(W/2-187,y-23,374,46,14,'#21203bee',cyan,2)
   txt('포자 차단!   족장 영입 시 포자 우산 획득',W/2,y+1,20,cyan,null)
- }else if(!featured&&!special&&toast&&toast.t>0&&!growingCap()&&!((G.pact?.k===8||G.pact?.k===16||G.pact?.k===32||G.pact?.k===40||G.pact?.k===48)&&G.time-G.pact.at<2.6)){
+ }else if(!featured&&!news&&!special&&toast&&toast.t>0&&!growingCap()&&!((G.pact?.k===8||G.pact?.k===16||G.pact?.k===32||G.pact?.k===40||G.pact?.k===48)&&G.time-G.pact.at<2.6)){
   let y=portrait?299:155
   c.globalAlpha=min(1,toast.t*4)
   txt(toast.s,W/2,y,24,toast.col,ink,6);c.globalAlpha=1
@@ -274,7 +275,11 @@ function drawHud(patient=veteranCrisis()){
   txt(prompt,28,B-48,18,cream,ink,4,'left')
  }
  if(featured)huntHud()
- if(mode==='play'&&!special&&!featured&&!G.raid)giftChip()
+ if(mode==='play'){
+  sortieButton()
+  if(news&&!featured&&(!special||G.flank))sortieCard(news)
+ }
+ if(mode==='play'&&!special&&!featured&&!news&&!G.raid)giftChip()
  if(mode==='play'){comradeHud();siegeHud();if(G.bastion)stoneHud();if(G.footpath)pathHud();if(G.mirage)mirageHud(featured);else if(G.ore)oreHud(featured);else if(G.eclipse)lampHud(featured);else if(G.tide)tideHud(featured);else if(G.reef)reefHud(featured);else if(G.sky)skyHud(featured)}
  if(mode!=='play')overlay()
 }
@@ -358,4 +363,85 @@ function overlay(){
   }
  })
  for(let a of prior){a.x=x+z*a.x;a.y=y+z*a.y;a.w*=z;a.h*=z}
+}
+
+// A single touch slot travels with the currently deployed companion. Keep the
+// centre of the field free and never replace a seal timer or boss instruction.
+function sortieButton(){
+ const u=sortieLeader()
+ if(!u)return
+ const x=mobile?(portrait?279:W-361):W/2+(W<828?248:356)
+ const y=B-(mobile?177:W<828?238:97)
+ const wait=max(0,(G.sortieReady||0)-G.time),fresh=G.welcome?.id===u.id&&G.time-G.welcome.at<9
+ const color=wait?'#b9a9cf':fresh?gold:cyan,glint=quiet?1:1+.05*sin(clock*6)
+ withAt(x,y,mobile?1:.91,0,()=>{
+  if(!wait)glow(0,0,65*glint,color+'d6')
+  dot(0,0,46,'#241e42',ink,5)
+  dot(0,0,43,grad(-44,44,'#201846','#246685','#66e2f9'),color,3)
+  c.save();c.beginPath();c.arc(0,0,39,0,TAU);c.clip()
+  glow(0,7,36,'#a6feffde')
+  withAt(0,u.boss?26:24,.76,0,()=>minion(u.k,true,false,u.t,0,0))
+  if(wait)dot(0,0,42,'#18122bc7')
+  c.restore()
+  if(wait)txt(wait>1?Math.ceil(wait):wait.toFixed(1),0,-3,29,light)
+  else{
+   star(-32,-28,10*glint,light);star(31,-24,6,light)
+   p('M-16 -44L-17 -55 -6 -50 0 -61 6 -50 17 -55 16 -44Z',color,ink,2.5)
+  }
+  box(-36,24,72,28,11,'#241b40',color,2)
+  txt('출격',0,39,21,color,null)
+  if(!mobile)keycap(34,26,'Y')
+  const squad=newBlood(u)
+  if(squad.length){
+   squad.forEach((a,i)=>{
+    const xx=(i-(squad.length-1)/2)*26,yy=-77+abs(xx)*.18
+    dot(xx,yy,15,'#183455',ink,4);dot(xx,yy,14,null,cyan,2)
+    withAt(xx,yy+10,.305,0,()=>minion(a.k,true,false,0,0,0))
+   })
+  }
+ })
+ add(x-47,y-51,94,106,launchSortie,'sortie')
+}
+function sortieNews(){
+ if(G.flank)return 'threat'
+ if(G.strikeBanner&&G.time-G.strikeBanner.at<1.3)return 'strike'
+ if(G.welcome&&G.time-G.welcome.at<3.45&&livingMember(G.welcome.id))return 'join'
+ if(G.flankResult&&G.time-G.flankResult.at<2.35)return 'result'
+}
+function sortieCard(kind){
+ const x=W/2,y=portrait?(G.raid?333:308):G.raid?174:156
+ const danger=kind==='threat',join=kind==='join',action=kind==='strike'
+ const data=danger?G.flank:join?G.welcome:action?G.strikeBanner:G.flankResult
+ const u=join?livingMember(data.id):null
+ const elapsed=danger?data.s-data.t:G.time-data.at
+ const color=danger||data.lost?'#ff916e':action?gold:cyan
+ const w=danger?243:207
+ const name=types[data.k]
+ const main=danger?'후열 '+data.ids.length+'명 위험   '+data.t.toFixed(1)+'초':
+  join?name+'  ·  내 편이 됐다!':action?name+'  ·  '+data.name:
+  data.evaded?'기습을 따돌렸다!':data.saved?'기습 차단!':data.lost?'후열 '+data.lost+'명 전사':'후열 방어 성공!'
+ const sub=danger?'처치 시  '+riteNames[riteFamily(data)]+'  획득':
+  join?sortieName(u)+'  ·  '+(G.sortieReady>G.time?'출격 대기':'눌러서 출격 ›'):
+  action?(data.helpers?'신입 '+data.helpers+'명과 협공!':'출격!'):data.saved?'대장을 처치하면 내 편이 됩니다':data.evaded?'후열 피해 없음':data.lost?'다음엔 돌진으로 막거나 집결하세요':'군단이 살아남았습니다'
+ withAt(x,y,quiet?1:1-.05*max(0,1-elapsed*7),0,()=>{
+  frame(-w,-43,w*2,86,20,grad(-43,43,danger?'#73263d':'#303861','#1b1937'),color)
+  const px=-w+48,tx=px+51
+  glow(px,0,48,color+'89')
+  withAt(px,26,.77,0,()=>minion(data.k,join||action,false,0,0,0))
+  if(join||action){star(px-28,-20,8,light);star(px+31,9,6,cyan)}
+  txt(main,tx,-14,main.length>16?20:23,color,null,0,'left')
+  txt(sub,tx,16,19,light,null,0,'left')
+  if(danger){
+   const ready=G.cd[1]<=.001
+   box(125,-27,103,53,14,ready?grad(-27,26,'#fff9bb','#ffb244'):'#403652',trim,2)
+   txt(ready?'돌진 차단':G.cd[1].toFixed(1)+'초',176,1,20,ready?ink:light,null)
+   box(-214,36,428*data.t/data.s,5,3,color)
+  }
+ })
+ if(danger)add(x-w,y-43,2*w,86,()=>{
+  const target=ambusher()
+  if(!target||G.flank!==data)return
+  use(1,target)
+ },'flank')
+ if(join)add(x-w,y-43,2*w,86,launchSortie,'joined')
 }

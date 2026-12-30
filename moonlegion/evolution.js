@@ -184,20 +184,16 @@ function loadMagic(){
  G.casts??={};G.spellTime??={};G.newEvo??=[];G.uses??=0
  lastChain=null;scrolls=[]
 }
-function gainMastery(){
- let seen=new Set()
- for(let v of G.units)if(v.good&&v.hp>0&&!seen.has(v.k)){
-  let k=v.k;seen.add(k)
-  if(G.mastery[k]>=10)continue
-  let n=G.mastery[k]=min(10,(G.mastery[k]||0)+1)
-  if(n===3||n===10){
-   if(!G.newEvo.includes(k))G.newEvo.push(k)
-   let [b,end]=routeOf(k)
-   if(!scrolls.length||G.time-scrolls[0].at>.9)scrolls.unshift({s:types[k]+'  →  '+(n===3?b.name:end),at:G.time})
-   scrolls.length=min(2,scrolls.length)
-   fx('ring',v.x,v.y,gold,.58,62);burst(v.x,v.y-23,gold,5)
-  }
- }
+function gainMastery(v){
+ const k=v.k
+ if(!v.good||G.mastery[k]>=10)return
+ const n=G.mastery[k]=(G.mastery[k]||0)+1
+ if(n!==3&&n!==10)return
+ if(!G.newEvo.includes(k))G.newEvo.push(k)
+ const [b,end]=routeOf(k)
+ if(!scrolls.length||G.time-scrolls[0].at>.9)scrolls.unshift({s:types[k]+'  →  '+(n===3?b.name:end),at:G.time})
+ scrolls.length=min(2,scrolls.length)
+ fx('ring',v.x,v.y,gold,.58,62);burst(v.x,v.y-23,gold,5)
 }
 function cleanMagic(u){
  u.status={};u.dots={};u.shield=0;u.mark=null;u.markLock=0;u.slow=0;u.taunt=null;u.wounded=0
@@ -417,9 +413,11 @@ function spell(u,v,foes,team){
  G.spellTime[id]=G.time+(u.good?4.2:6)
  G.casts[id]=(G.casts[id]||0)+1
  if(u.good)G.uses++
+ let progress=false
  for(let j=0;j<victims.length;j++){
   let a=victims[j]
   if(a.hp<=0||a===H&&H.inv>0||a.boss&&!a.good&&ward(a))continue
+  if(u.good&&!progress){gainMastery(u);progress=true}
   strikeArt(t.shape==='연쇄'&&j?victims[j-1]:u,a,tint[t.element])
   for(let key of [t.base,b.effect,end].slice(0,1+lv))affect(key,u,a,foes,team,d,j===0)
   weave(u,a,foes,team,d)

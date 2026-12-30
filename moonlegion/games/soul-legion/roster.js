@@ -337,6 +337,6 @@ function gradeScreen(){
  txt((archivePage+1)+' / '+pages,0,276,21,cream,null)
  box(-270,322,540,108,16,'#211c34','#64537b',2)
  txt(captain?'기수  ·  '+types[captain.k]+'  #'+captain.id+'  ·  '+summonTitles[summonGrade(captain)]:'기수를 한 명 임명하세요',0,350,22,trim,null)
- txt('검격 3타가 맞으면 기수가 등급에 따라 협공합니다.',0,381,19,light,null)
+ txt('기수가 출격을 맡고 검격 3타에 협공합니다.',0,381,19,light,null)
  txt('전사 시 그 개체의 공훈과 등급은 영구 소멸합니다.',0,408,17,'#ffb8bc',null)
 }

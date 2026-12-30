@@ -80,7 +80,7 @@ function disruptRite(u){
 }
 function releaseRite(m,u,targets){
  fx('rite',m.x,m.y,m.col,.42,1,{zones:m.zones,rite:m.rite,good:m.good})
- const f=m.rite,attacker={good:m.good,owner:u.id,x:u.x,y:u.y,k:u.k,echo:true}
+ const f=m.rite,attacker={good:m.good,owner:u.id,sortie:m.sortie,x:u.x,y:u.y,k:u.k,echo:true}
  let drained=0
  for(const v of targets){
   if(v.hp<=0||!m.zones.some(z=>riteContains(z,v)))continue

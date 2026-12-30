@@ -54,6 +54,7 @@ function discover(){
  return false
 }
 function travelBlock(){
+ if(G.flank)return "기습을 먼저 막으세요"
  if(G.raid)return "토벌 중에는 이동할 수 없어요"
  if(G.pending.length)return '영혼이 합류하는 중입니다'
  if(G.sky||G.swoop||G.reef||G.tide||G.eclipse||G.riders||G.ore||G.mirage||H.dash>0||G.drop||combat>0||G.mines.some(m=>m.rite!=null)||G.shots.length||G.blasts.length||G.siege.some(a=>dist(H,a)<a.r+125)||G.units.some(u=>!u.good&&u.hp>0&&dist(u,H)<395))return '전투에서 벗어나면 이동할 수 있어요'
@@ -247,7 +248,8 @@ function placeSeal(q){
  q.progress=0;q.shot=1.35
 }
 function clearTrial(){
- G.units=G.units.filter(u=>!u.trial&&u.hp>0)
+ clearFlank()
+ G.units=G.units.filter(u=>!u.trial&&u.hp>0&&(!u.raider||u.good))
  G.shots=[];G.mines=[];G.blasts=[];G.march=null
  G.drop=null;delete G.riders;delete G.swoop;delete H.strike;H.atk=H.dash=0
  delete G.raid

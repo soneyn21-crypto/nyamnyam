@@ -44,6 +44,7 @@ addEventListener('keydown',e=>{
  if(mode==='play'&&G.eclipse&&/^Digit[12]$/.test(k)){goLamp(Number(k[5])-1);return}
  if(mode==='play'&&G.reef&&k==='KeyG'){parryReef();return}
  if(mode==='play'&&G.ore&&k==='KeyG'){crackOre();return}
+ if(k==='KeyY'){launchSortie();return}
  if(k==='KeyQ'){cycleOrder();return}
  if(k==='KeyF'){ultimate();return}
  if(k==='KeyZ'||k==='KeyX'){answerSalvo(k==='KeyZ');return}

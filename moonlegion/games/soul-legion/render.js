@@ -22,9 +22,26 @@ function world(patient=veteranCrisis()){
  if(G.footpath)lotusBridge(G.footpath)
  if(G.bastion)stoneCircle(G.bastion,false)
  if(G.raid)trialGround()
+ if(G.flank){
+  const u=ambusher()
+  if(u){
+   const q=G.flank
+   // This moving projection telegraphs the rear attack only, not a hero hitbox.
+   const zones=riteShape(riteFamily(u),u,{x:H.x,y:H.y+309},2)
+   c.save()
+   for(const z of zones){
+    c.setLineDash([13,7]);c.lineDashOffset=-clock*28
+    paint(ritePath(z),'#ff28442b','#ff395abc',3)
+   }
+   c.restore()
+   el(u.x,u.y,75,37,'#64142682',ink,7)
+   el(u.x,u.y,75,37,null,'#ff5960',5)
+   el(u.x,u.y,72*(1-q.t/q.s),34*(1-q.t/q.s),'#ff5037a8')
+  }
+ }
  let rear=0,actors=G.units.filter(u=>visible(u)&&u.hp>0&&(!u.rear||rear++<48));actors.push(H)
  let dense=actors.length>36
- const leaders=actors.filter(a=>!a.good&&(a.boss||a.alpha||a.elder))
+ const leaders=actors.filter(a=>!a.good&&(a.boss||a.alpha||a.elder||a.raider))
  const focus=u=>dist(H,u)<123||leaders.some(a=>dist(a,u)<106)
  for(let u of actors){
    if(u.rear)continue
@@ -65,7 +82,7 @@ function world(patient=veteranCrisis()){
  // In a dense battle, paint incidental weapon trails behind the chief and knight.
  const behind=f=>['swipe','beam','dust','plus','nova','storm','wave','glance'].includes(f.kind)
  const top=leaders[0]||H
- for(let u of [...front,...actors.filter(a=>a!==H&&(!(a.boss||a.alpha||a.elder)||a.good))].sort((a,b)=>a.y-b.y).concat(leaders,H)){
+ for(let u of [...front,...actors.filter(a=>a!==H&&(!(a.boss||a.alpha||a.elder||a.raider)||a.good))].sort((a,b)=>a.y-b.y).concat(leaders,H)){
   if(dense&&u===top){
    let strokes=0
    for(const f of effects){
@@ -160,6 +177,13 @@ function world(patient=veteranCrisis()){
     if(G.sky?.id===u.id)s=2.25
     if(G.reef?.id===u.id)s=2.02
     if(G.tide?.id===u.id)s=2.07
+    if(u.raider){
+     s=u.good?1.25:1.69
+     if(!u.good){
+      glow(0,-52,96,'#ff4154bb')
+      withAt(0,-30,.85,0,()=>regaliaSprite(riteFamily(u),2))
+     }
+    }
     if(u.alpha)s=u.good?1.27:1.78+u.grade*.16
     if(u.good&&actors.length>17)s*=max(.72,1-(actors.length-17)*.009)
     if(dense&&u.boss&&!u.good){glow(0,-57,112,'#a82734f9');el(0,-2,67,23,null,'#ff4838',6)}
@@ -232,6 +256,18 @@ function world(patient=veteranCrisis()){
    if(dense&&u.hp>u.max*.62&&!u.boss)continue
    if(u.hp<u.max*.98)meter(x-17,y-1,34,6,u.hp/u.max,'#48e5ed','#75fcd5')
    else withAt(x,y-1,1,0,()=>p('M0 -5 L6 0 0 6 -6 0Z',cyan,'#145771',2))
+  }else if(u.raider){
+   const winding=u.id===G.flank?.id
+   txt(winding?'기습대장':'격파 기회!',x,u.y-153,21,winding?'#ffc680':cyan,ink,5)
+   meter(x-50,u.y-137,100,10,u.hp/u.max,winding?'#ee3255':'#2989dd',winding?'#ffb256':cyan)
+   if(winding){
+    box(x-49,u.y-136,34,8,3,'#ffbb49')
+    box(x-17,u.y-138,3,12,1,ink)
+   }
+   if(winding)withAt(x,u.y-106+sin(clock*7)*4,1,0,()=>{
+    p('M-19 -13L0 -5 19 -13 0 7Z','#ff5137',ink,3)
+    p('M-14 -11L0 -5 14 -11',null,light,2)
+   })
   }else if(dist(H,u)<550||u.hp<u.max||u.boss){
    if(dense&&!u.boss&&!u.guard&&!u.captain&&focus(u))continue
    let w=u.boss?86:39
@@ -334,6 +370,17 @@ function effect(f){
  withAt(follow?H.x:f.x,follow?H.y-(G.riding!=null?68:26):f.y,1,0,()=>{
   c.globalAlpha*=min(1,a*2)
   switch(f.kind){
+   case 'joinAttack':{
+    const ease=1-(1-min(t*1.37,1))**2,side=sin(ease*PI)*f.lane
+    const dir=atan2(f.dy,f.dx)
+    const x=f.dx*ease-side*sin(dir),y=f.dy*ease+side*cos(dir)-27
+    if(!quiet){
+     withAt(x,y,.95,dir,()=>p('M-81 0 Q-37 -1 -7 -14 L12 0 -7 14 Q-32 2 -81 0Z','#59f6ffb8',light,1.6))
+     withAt(x,y+18,f.dx<0?-.8:.8,.18*sin(ease*TAU),()=>minion(f.k,true,false,1,1,.88),.8)
+    }
+    if(quiet||t>.43)star(f.dx,f.dy-30,29*max(0,sin((t-.43)*PI/.57)),light)
+    break
+   }
    case 'wingOrder':wingOrder(f,t);break
    case 'skyBurst':case 'skyRush':skyExplosion(f,t);break
    case 'lift':updraft(t,r,snowSky);break

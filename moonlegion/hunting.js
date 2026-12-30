@@ -12,7 +12,7 @@ function scoutCard(x,y,s){
   for(let i=0;i<=lead.grade;i++)star(-256+11*i,22,7,co)
   previewLabel(-214,28)
   txt(rareTitle(lead),-157,-23,22,co,null,0,'left')
-  txt('영입 기술  ·  '+gifts[f],-157,4,18,cream,null,0,'left')
+  txt('출격  ·  '+riteNames[f],-157,4,18,cream,null,0,'left')
   txt('봉인 '+(lead.grade+1)+'개   ·   '+Math.ceil(left)+'초',-157,27,17,trim,null,0,'left')
   for(let i=0;i<2;i++){
    const a=i?211:110
@@ -67,7 +67,7 @@ function huntHud(){
    txt(line,-137,29,18,risk?'#ffb6a7':u.open>G.time?cyan:cream,null,0,'left')
   }else{
    txt(rareTitle(a)+' 합류!',-138,-12,26,co,null,0,'left')
-   txt((prize.secret?'비전  '+riteNames[riteFamily(a)]:gifts[(a.k-128)>>3])+'   ·   제련석 +'+prize.ore+(prize.learned?duelBlock(riteFamily(prize))?'   ·   수집록 ›':'   ·   전설 지명 ›':'   ·   각인 보기 ›'),-138,21,19,cream,null,0,'left')
+   txt(('출격 '+riteNames[riteFamily(a)])+'   ·   제련석 +'+prize.ore+(prize.learned?duelBlock(riteFamily(prize))?'   ·   수집록 ›':'   ·   전설 지명 ›':'   ·   각인 보기 ›'),-138,21,19,cream,null,0,'left')
   }
  })
  add(x-s*245,y-s*44,490*s,92*s,()=>{

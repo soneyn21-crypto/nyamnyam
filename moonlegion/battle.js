@@ -76,6 +76,9 @@ function checkExpedition(g){
     (g.hunt?.zone===g.region&&(!objects(g.fields)||!objects(g.mines)))||
     (g.trophies!=null&&!objects(g.trophies))||(g.travel&&(!g.travel.seen||typeof g.travel.seen!=='object')))
   throw Error('Invalid expedition data')
+ if(g.flank&&(!Number.isInteger(g.flank.id)||!numbers(g.flank.ids)||!Number.isFinite(g.flank.t)||!(g.flank.s>0)||
+   ![-1,1].includes(g.flank.side)||!g.units.some(u=>!u.good&&u.raider&&u.k===g.flank.k&&u.id===g.flank.id)))throw Error('Invalid flank')
+ if(g.joiners!=null&&(!numbers(g.joiners)||g.joiners.length>4))throw Error('Invalid recruits')
  if(g.raid||g.trialReport){
   const q=g.raid||g.trialReport
   if(!Number.isInteger(q.k)||q.k<0||q.k>24||![1,2,3].includes(q.rank)||!g.travel?.peace||
@@ -223,6 +226,7 @@ function resetParty(point){
 function returnToCamp(){
  if(!G.fallen)return
  delete G.fallen
+ clearFlank()
  if(G.raid)clearTrial()
  for(const k of ['sky','reef','ore','mirage','eclipse','tide','drop','swoop','riders','waveGuard','bastion','footpath'])delete G[k]
  G.units=G.units.filter(u=>u.hp>0)
@@ -316,6 +320,12 @@ function ward(u){
 function hurt(u,d,from,force=0,dash=false){
  if(u.hp<=0||u===H&&H.inv>0)return
  if(!u.good&&u.home===3&&targetCamp()!==3)return
+ if(u.raider&&!u.good&&G.flank?.id===u.id){
+  if(dash&&from===H||from.sortie&&livingMember(from.owner)?.alpha)repelFlank(u)
+  else if(from!==H&&!from.sortie&&u.hp<=Math.ceil(u.max*.35))return
+  else d*=from.sortie?1:from===H?.54:.055
+  force=0
+ }
  if(dash&&from===H&&u.boss&&!u.good&&u.k===0)breakBloom(u)
  if(u.boss&&!u.good&&(G.mirage?.id===u.id||G.ore?.id===u.id||G.eclipse?.id===u.id||G.tide?.id===u.id||G.reef?.id===u.id||G.sky?.id===u.id||ward(u)||u.hp<=ceilHp(u)))return
  if(u.alpha&&!u.good){
@@ -378,6 +388,9 @@ function hurt(u,d,from,force=0,dash=false){
   if(d<=0)return
  }else d=max(1,round(d))
  if(u.alpha&&!u.good)d=min(d,max(0,u.hp-barrier(u)))
+ // The raider shields its last segment from incidental troop attacks.
+ // A knight hit, manual sortie, or a dash can still break through.
+ if(u.raider&&G.flank?.id===u.id&&from!==H&&!from.sortie)d=min(d,max(0,u.hp-Math.ceil(u.max*.35)))
  const loss=from===H&&!u.good&&!u.boss&&!u.alpha?min(d,u.hp):0
  if(u.elder&&G.raid)d=min(d,max(0,u.hp-u.max*(2-G.raid.stage)/3))
  u.hp-=d;u.flash=.12
@@ -391,6 +404,7 @@ function hurt(u,d,from,force=0,dash=false){
  if(u.hp>0){if(u.good&&G.escortId===u.id)coverComrade(u);return}
  if(u===H){finish(false);return}
  if(u.good){
+  if(u.id===G.leadId)delete G.leadId
   if(G.waveGuard)delete G.waveGuard.targets[u.id]
   loseComrade(u,from)
   if(u.id===G.echoId)G.echoId=null
@@ -401,11 +415,15 @@ function hurt(u,d,from,force=0,dash=false){
   if(u.id===G.nightId){delete G.nightId;delete G.riders}
   if(u.id===G.stoneId){delete G.stoneId;delete G.bastion}
   G.lost++;lossFlash=.63;
-  if(!G.units.some(v=>v!==u&&v.good&&v.hp>0&&v.k===u.k)){report(u.k,false);G.newEvo=G.newEvo.filter(k=>k!==u.k)}burst(u.x,u.y-26,'#e3bffa',12);fx('lost',u.x,u.y-26,'#f4c8ff',1.08,21)
-  sound('loss');return
+  if(from.flank&&from.fxCount++>=5)return
+  if(!from.flank&&!G.units.some(v=>v!==u&&v.good&&v.hp>0&&v.k===u.k)){report(u.k,false);G.newEvo=G.newEvo.filter(k=>k!==u.k)}
+  burst(u.x,u.y-26,'#e3bffa',12);fx('lost',u.x,u.y-26,'#f4c8ff',1.08,21)
+  if(!from.flank||from.fxCount===1)sound('loss')
+  return
  }
+ if(u.raider)repelFlank(u)
  if(u.alpha)endHunt(u,true)
- gainMastery();G.charge=min(100,G.charge+(worn(6)?gearPower(6):3.85)*(1+.06*bonds[26]));G.kills++;G.xp+=u.boss?3:1;G.guide=false
+ G.charge=min(100,G.charge+(worn(6)?gearPower(6):3.85)*(1+.06*bonds[26]));G.kills++;G.xp+=u.boss?3:1;G.guide=false
  if(u.trial)trialKill(u)
  if(G.kills===6||G.kills===12)collectGifts()
  heal(H,G.perks[6]*3+bonds[3])
@@ -435,7 +453,7 @@ function hurt(u,d,from,force=0,dash=false){
 function levelCheck(){
  if(G.level>=33||G.xp<need())return
  // XP stays banked. Never interrupt a live siege or an enemy ground warning.
- if(G.raid||G.blasts.length||G.siege.some(b=>!b.side)||G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage)return
+ if(G.flank||G.raid||G.blasts.length||G.siege.some(b=>!b.side)||G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage)return
  G.xp-=need();G.level++;H.max+=14;heal(H,H.max*.135)
  if(G.perks.reduce((a,b)=>a+b,0)>=16){
   msg('Lv. '+G.level+'   체력 +14  ·  공격력 상승',gold);return
@@ -465,7 +483,7 @@ function inputVec(){
  let n=hypot(x,y)||1
  return {x:x/n,y:y/n}
 }
-function use(i){
+function use(i,intercept=null){
  if(mode!=='play'||H.hp<=0)return
  // On reload the simulation is idle, including the cooldown clock. Let the
  // sword wake it like keyboard J, without granting an extra swing.
@@ -491,8 +509,10 @@ function use(i){
  }else if(i===1){
   const prey=rareEnemy(),cap=growingCap()
   const auto=!pad.x&&!pad.y&&!keys.KeyW&&!keys.KeyA&&!keys.KeyS&&!keys.KeyD&&!keys.ArrowUp&&!keys.ArrowLeft&&!keys.ArrowRight&&!keys.ArrowDown
-  if(auto&&prey&&dist(prey,H)<263)dir=ang(H,prey)
+  if(intercept)dir=ang(H,intercept)
+  else if(auto&&prey&&dist(prey,H)<263)dir=ang(H,prey)
   else if(auto&&cap&&dist(H,cap)<263)dir=ang(H,cap)
+  else if(auto&&ambusher()&&dist(H,ambusher())<265)dir=ang(H,ambusher())
   else if(x||y)dir=atan2(y,x)
   if(worn(4))for(let u of friends())if(dist(H,u)<195){status(u,'수막',2);u.shield=gearPower(4)}
   if(G.lotusId)lotusPath(dir)
@@ -1265,12 +1285,14 @@ function advanceBattle(dt){
     collectGifts()
     persist()
    }
+   receiveFighter(a.u)
    record(a.u.k);G.history[a.u.k]=(G.history[a.u.k]||0)+1;fx('ring',a.u.x,a.u.y,cyan,.39,40)
    if(a.u.alpha||a.u.boss){
     const g=summonGrade(a.u)
     pop(a.u,summonTitles[g]+' 합류',summonColors[g],24);sound('rise')
    }else{pop(a.u,'+1',cyan);sound('up')}
    if(!touring()&&G.camps[3].won&&G.pending.length===0){
+    clearFlank()
     // The last arrivals end the chapter before the regular formation count.
     G.peak=max(G.peak,friends().length)
     if(chapter===3)finish(true)
@@ -1314,6 +1336,7 @@ function advanceBattle(dt){
  H.walk=moving?H.walk+dt*(G.riding!=null?10:13):0
  if(moving&&fxRoll()<dt*9)fx('puff',H.x-14*x,H.y,'#fff7c3',.4,8)
  let all=friends(),[allies,rear]=ranks(all),party=[H,...allies]
+ if(flankTick(dt,all,rear)){rear=rear.filter(u=>u.hp>0);all=all.filter(u=>u.hp>0)}
  G.peak=max(G.peak,all.length)
  if(!touring())stormFront(dt,allies);if(mode!=='play')return
  for(let i=0;i<4;i++){
@@ -1366,6 +1389,7 @@ function advanceBattle(dt){
  }
  if(combat<0)heal(H,dt*4)
  for(let u of [...allies,...enemies]){
+  if(u.raider&&G.flank?.id===u.id)continue
   magicTick(u,dt);if(u.hp<=0)continue
   u.cd-=dt;u.special-=dt;u.flash=max(0,u.flash-dt);u.atk=max(0,u.atk-dt)
   if(u.wounded>0)u.wounded-=dt

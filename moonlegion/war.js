@@ -521,3 +521,190 @@ function rideMount(id){
  G.riding=G.riding===id?null:id
  sound('guard');save()
 }
+
+// A captured fighter leads the next sortie. This is an order to a living
+// individual, not a permanent item. Switching leaders never resets the timer.
+function sortieLeader(){
+ const recruit=G.welcome&&G.time-G.welcome.at<9&&livingMember(G.welcome.id)
+ return recruit||livingMember(G.standardId)||livingMember(G.echoId)||livingMember(G.leadId)||G.units.find(u=>u.good&&u.hp>0&&u.id>2)
+}
+function sortieRite(u){return u.k>=128&&(u.alpha||u.raider)}
+function sortieName(u){return sortieRite(u)?riteNames[riteFamily(u)]:techniques[u.k].name}
+function receiveFighter(u){
+ // The four newest recruits get one opening attack. Only IDs cross a save.
+ G.joiners??=[]
+ G.joiners.push(u.id)
+ if(G.joiners.length>4)G.joiners.shift()
+ if(G.sortieReady>G.time)G.sortieReady=max(G.time,G.sortieReady-1)
+ const prior=livingMember(G.leadId)
+ if(!prior||u.raider||u.oathRank>=4||u.boss&&!prior.raider&&!prior.boss)G.leadId=u.id
+ if(u.alpha||u.raider){
+  G.sortieReady=G.time
+  G.hunt.checkpoint=true
+ }
+ if(u.alpha||u.raider||u.id===G.leadId&&sortieLeader()===u){
+  G.welcome={at:G.time,id:u.id,k:u.k}
+  fx('oath',u.x,u.y-16,cyan,.77,90,{k:u.k})
+ }
+}
+function ambusher(){
+ return G.flank&&G.units.find(u=>u.id===G.flank.id&&u.hp>0&&!u.good)
+}
+function canDeploy(u){
+ return u&&u.hp>0&&!active(u,'기절')&&!active(u,'수면')&&!active(u,'현혹')&&!active(u,'봉인')&&!active(u,'침묵')&&!(u.retreatUntil>G.time)
+}
+function newBlood(leader){
+ return (G.joiners||[]).map(livingMember).filter(a=>a!==leader&&canDeploy(a))
+}
+function joinAttack(leader,foes){
+ const squad=newBlood(leader),used=new Set([leader.id])
+ let i=0
+ for(const a of squad){
+  const v=nearest(H,foes.filter(o=>o.hp>0&&(!o.alpha||o.hp>barrier(o))&&(!o.boss||o.hp>ceilHp(o))&&(!o.elder||!G.raid?.lock)),490)
+  if(!v)break
+  const lane=(i%2?1:-1)*(i<2?60:109)
+  fx('joinAttack',H.x,H.y,cyan,.55,1,{k:a.k,dx:v.x-H.x,dy:v.y-H.y,lane})
+  hurt(v,(28+3*G.level+a.dmg*2)*(1+.2*summonGrade(a)),{good:true,owner:a.id,x:H.x,y:H.y,k:a.k,echo:true},55)
+  service(a);used.add(a.id);i++
+ }
+ G.joiners=(G.joiners||[]).filter(id=>!used.has(id))
+ G.strikeBanner.helpers=i
+}
+function launchSortie(){
+ const u=sortieLeader()
+ if(!u||mode!=='play'||H.hp<=0||G.sortieReady>G.time)return
+ if(!canDeploy(u)){
+  msg(types[u.k]+' 행동 불가',gold);return
+ }
+ const foes=G.units.filter(v=>!v.good&&v.hp>0&&dist(H,v)<490&&(v.home!==3||targetCamp()===3)&&
+  !(v.elder&&G.raid?.lock)&&(!v.boss||!ward(v)&&v.hp>ceilHp(v)&&![G.sky,G.tide,G.reef,G.eclipse,G.mirage,G.ore].some(q=>q?.id===v.id))&&(!v.alpha||v.hp>barrier(v)))
+ const raid=ambusher(),target=raid&&foes.includes(raid)?raid:nearest(H,foes,490)
+ if(!target){msg('공격할 적에게 가까이 가세요',cyan,1.6);return}
+ armed=true
+ const rite=sortieRite(u),family=rite?riteFamily(u):-1
+ const source={x:H.x,y:H.y,k:u.k,good:true,owner:u.id,echo:true,sortie:true}
+ const power=(49+G.level*5.8)*(1+.18*summonGrade(u)+.12*tierOf(u.k))*(u.alpha?1.72:u.raider?1.29:u.boss?1.16:1)
+ G.sortieReady=G.time+(u.alpha?8:u.raider?12:15)
+ G.strikeBanner={k:u.k,at:G.time,id:u.id,name:sortieName(u)}
+ delete G.welcome
+ G.hunt.checkpoint=true
+ service(u);gainMastery(u)
+ fx('beam',H.x,H.y-32,cyan,.37,5,{to:target})
+ fx('oath',target.x,target.y-38,cyan,.85,118,{k:u.k})
+ if(rite){
+  // Aim even the hollow patterns so that the clicked enemy cannot stand
+  // in the safe pocket. The primary impact is always part of the order.
+  const zones=riteShape(family,H,target,2)
+  if(!zones.some(z=>riteContains(z,target)))zones.push({x:target.x,y:target.y,r:54})
+  releaseRite({rite:family,zones,x:target.x,y:target.y,col:cyan,good:true,d:power*1.67,sortie:true},u,foes)
+ }else{
+  const team=[H,...friends().filter(a=>!a.rear)]
+  const skill=techniques[u.k]
+  const group=[target,...foes.filter(a=>a!==target&&dist(a,target)<145).slice(0,6)]
+  fx('nova',target.x,target.y,tint[skill.element],.48,145,{other:light})
+  for(const a of group)hurt(a,power*(a===target?1.6:1),source,110)
+  const survivor=group.find(a=>a.hp>0)
+  if(survivor&&u.hp>0){
+   affect(skill.base,u,survivor,foes,team,power*.38,true)
+  }
+  if(u.role===3||u.role===4)for(const a of team)if(dist(H,a)<216)heal(a,a.max*.16)
+ }
+ joinAttack(u,foes)
+ if(typeof punch==='function')punch(1.1,H,target,cyan)
+ sound('magic')
+}
+
+// A flanking enemy rides alongside the column until intercepted, killed or
+// gone. Its target list is locked by ID, so a rotation never substitutes a
+// new recruit, a named companion or an appointed standard bearer.
+function protectedRank(u){
+ return u.boss||u.alpha||u.raider||G.comrades[u.id]||u.id===G.standardId||u.id===G.leadId||u.id===G.escortId||u.id===G.echoId||u.oathRank>=3||u.arrived>G.time-3
+}
+function flankTargets(all,rear){
+ const counts=new Uint16Array(256),ids=[]
+ for(const u of all)counts[u.k]++
+ const n=min(44,Math.ceil(rear.length*.145))
+ const start=(G.incursions||0)*47
+ for(let j=0;j<rear.length&&ids.length<n;j++){
+  const u=rear[(j+start)%rear.length]
+  if(counts[u.k]<=1||protectedRank(u))continue
+  counts[u.k]--;ids.push(u.id)
+ }
+ return ids
+}
+function clearFlank(){
+ const u=ambusher()
+ if(u)G.units=G.units.filter(v=>v!==u)
+ delete G.flank
+}
+function repelFlank(u){
+ if(G.flank?.id!==u.id)return
+ G.flankResult={at:G.time,k:u.k,saved:G.flank.ids.length}
+ delete G.flank
+ u.hp=min(u.hp,u.max*.24)
+ u.cd=1.85;u.special=2;u.vx=u.vy=0
+ status(u,'기절',1.65)
+ fx('breakRite',u.x,u.y-25,cyan,.54,114)
+ G.hunt.checkpoint=true
+}
+function strikeRear(u,all){
+ const q=G.flank,targets=new Set(q.ids),counts=new Uint16Array(256)
+ for(const a of all)if(a.hp>0)counts[a.k]++
+ const prior=G.lost
+ // A travelling volley lands in the rear. Screens, recall, shields and the
+ // escort formation all reduce the actual hit; there is no casualty quota.
+ const hit={id:u.id,x:u.x,y:u.y,echo:true,flank:true,fxCount:0,r:176,s:q.s}
+ let j=0
+ for(const a of all){
+  if(!targets.has(a.id)||a.hp<=0||!a.rear||counts[a.k]<=1||protectedRank(a))continue
+  const strength=1.3+((j++*17+u.id)%29)/20
+  hurt(a,min(a.max*1.4,a.max*.52+56+chapter*12)*strength*(G.order===1?.46:1),hit)
+  if(a.hp<=0)counts[a.k]--
+ }
+ const lost=G.lost-prior
+ G.flankLost=(G.flankLost||0)+lost
+ G.flankResult={at:G.time,k:u.k,lost}
+ fx('rite',H.x,H.y+309,'#ff7a54',.56,1,{zones:riteShape(riteFamily(u),u,{x:H.x,y:H.y+309},2),rite:riteFamily(u),good:false})
+ sound('hit')
+ clearFlank()
+ G.hunt.checkpoint=true
+}
+function flankTick(dt,all,rear){
+ if(G.flank){
+  const q=G.flank,u=ambusher()
+  if(!u){delete G.flank;return}
+  if(G.camps[3].won&&!G.raid||G.raid?.state==='claim'){clearFlank();return}
+  if(G.sky||G.tide||G.eclipse||G.reef||G.mirage||G.ore||rareEnemy()||G.hunt.lead){
+   clearFlank();G.nextFlank=G.time+10;return
+  }
+  if(dist(u,H)>564){
+   G.flankResult={at:G.time,k:u.k,evaded:true}
+   clearFlank();return
+  }
+  q.t-=dt
+  u.flash=max(0,u.flash-dt)
+  // Pursue normally, but never track a dash. Contact breaks the volley.
+  if(H.dash<=0){
+   const v={x:H.x+q.side*195,y:H.y+125},d=dist(u,v)
+   if(d>1){const f=min(1,dt*355/d);u.x+=(v.x-u.x)*f;u.y+=(v.y-u.y)*f;bound(u)}
+  }
+  if(q.t<=0){strikeRear(u,all);return true}
+  return
+ }
+ if(rear.length<24||G.nextFlank>G.time||G.raid?.state==='claim'||touring()&&!G.raid||
+  G.sky||G.tide||G.eclipse||G.reef||G.mirage||G.ore||rareEnemy()||G.hunt.lead||G.hunt.tracking||G.prize&&G.time-G.prize.at<3.1||G.camps[3].won&&!G.raid)return
+ if(!G.units.some(v=>!v.good&&v.hp>0&&!v.raider&&dist(v,H)<369))return
+ const ids=flankTargets(all,rear)
+ if(ids.length<3)return
+ const n=G.incursions||0,side=H.x>boundX-245?-1:H.x<245-boundX?1:n%2?1:-1
+ const f=rangeOrder[chapter*4+n%4]
+ const u=spawn(128+f*8+1+n%7,H.x+side*195,H.y+125)
+ bound(u);u.raider=true;u.vanguard=true;u.oathRank=2
+ u.hp=u.max=395+G.level*45;u.t=2;u.face=-side
+ G.incursions=n+1
+ const s=n?3.6:5
+ G.flank={id:u.id,k:u.k,side,s,t:s,ids}
+ G.nextFlank=G.time+(G.raid?14:15)
+ G.hunt.checkpoint=true
+ sound('warn')
+}
