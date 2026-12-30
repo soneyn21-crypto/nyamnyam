@@ -129,6 +129,7 @@ function flagIcon(x,y,co,s=1){
  withAt(x,y,s,0,()=>{p('M-7 12 V-13',null,ink,5);p('M-7 12 V-13',null,light,2);p('M-6 -12 L12 -8 -6 2Z',co,ink,2.4);dot(-7,-14,2.8,gold,ink,1.6)})
 }
 function objective(x,y,s){
+ if(G.realm)return portalTrack(x,y,s)
  if(G.raid)return trialObjective(x,y,s)
  const nearby=!touring()&&G.camps.some((v,i)=>v.awake&&!v.won&&dist(H,camps[i])<620)
  if(!nearby&&!G.flank&&(G.hunt.pursuit||!G.march&&!G.hunt.id&&mythCount()<4))return mythObjective(x,y,s)
@@ -174,6 +175,7 @@ function mapArt(){
  },.103)
 }
 function miniMap(x,y,s){
+ if(G.realm)return portalMap(x,y,s)
  withAt(x,y,s,0,()=>{
   dot(0,4,79,'#201b37b0',ink,3);dot(0,0,79,'#d49451',ink,4);dot(0,0,75,'#2c2340',trim,3)
   c.save();c.beginPath();c.arc(0,0,69,0,TAU);c.clip()
@@ -233,7 +235,8 @@ function drawHud(patient=veteranCrisis()){
  if(mode!=='play'){overlay();return}
  let z=portrait?1:mobile?.89:1
  hudLeft(16*z,12*z,z)
- entryPoints(z);travelNotice()
+ entryPoints(z);if(!G.realm)travelNotice()
+ portalButton(z)
  if(!portrait&&combat<=0&&!dispatchNow())arrivals.forEach(({k,plus,t},i)=>{
   const note=dispatchNow()
   if(t<=0||!plus&&note?.kind==='fallen'&&G.comrades[note.id]?.k===k)return
@@ -241,8 +244,8 @@ function drawHud(patient=veteranCrisis()){
   txt(types[k]+(plus?' 합류':' 전사')+'  ·  '+atlas[k].kin,37*z,y,19*z,plus?cyan:'#ffbab6',ink,4,'left');c.globalAlpha=1
  })
  const news=mode==='play'&&sortieNews()
- const signal=mythSignal()
- let featured=signal||G.hunt.lead||rareEnemy()||!news&&trailPrompt()||G.prize&&G.time-G.prize.at<3.1
+ const signal=G.realm?null:mythSignal()
+ let featured=G.realm?portalSignal():signal||G.hunt.lead||rareEnemy()||!news&&trailPrompt()||G.prize&&G.time-G.prize.at<3.1
  if(!(G.sky||G.reef||G.mirage&&featured||(G.ore||G.eclipse||G.tide)&&(featured||!portrait||B<1180)))objective(portrait?W/2+24:W/2,portrait?115:22*z,portrait?.88:z)
  miniMap(W-(portrait?78:102*z),portrait?78:100*z,portrait?.81:z)
  if(portrait){utility(W-117,184,1.24,0);utility(W-46,184,1.24,1)}else{utility(W-225*z,47*z,z,0);utility(W-224*z,105*z,z,1)}
@@ -285,13 +288,20 @@ function drawHud(patient=veteranCrisis()){
   let prompt=G.time<10?'적 처치 시 영입  ·  동료 전사 시 영구 소멸':G.time<19?'L  집결로 동료를 부르고 체력을 회복하세요':'B  도감에서 보호할 계통을 선택하세요'
   txt(prompt,28,B-48,18,cream,ink,4,'left')
  }
- if(signal)mythHud(signal)
+ if(G.realm&&featured)portalBanner(featured)
+ else if(signal)mythHud(signal)
  else if(featured)huntHud()
  if(mode==='play'){
   sortieButton()
   if(news&&!featured&&(!special||G.flank))sortieCard(news)
  }
  if(mode==='play'&&!special&&!featured&&!news&&!G.raid)giftChip()
+ if(mode==='play'&&!special&&(G.realm||!touring())&&combat<=0){
+  const a=G.realm?Realm.current().gate:Realm.home,z=cam.zoom
+  const x=W/2+(a.x-cam.x-(G.realm?151:0))*z,y=B/2+(a.y-cam.y-(G.realm?118:58))*z
+  if(x>57*z&&x<W-57*z&&y>80*z&&y<B-80*z&&dist(H,a)<450)
+   add(x-57*z,y-70*z,114*z,140*z,()=>command(14),'gateArt')
+ }
  if(mode==='play'){comradeHud();siegeHud();if(G.bastion)stoneHud();if(G.footpath)pathHud();if(G.mirage)mirageHud(featured);else if(G.ore)oreHud(featured);else if(G.eclipse)lampHud(featured);else if(G.tide)tideHud(featured);else if(G.reef)reefHud(featured);else if(G.sky)skyHud(featured)}
 
 }

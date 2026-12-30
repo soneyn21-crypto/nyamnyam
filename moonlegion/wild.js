@@ -617,6 +617,7 @@ function followMyth(q){
  save()
 }
 function chooseMyth(n){
+ if(G.realm)return false
  const m=myths[n],h=G.hunt
  if(mythLock(m))return false
  if(h.pursuit?.n!==n){

@@ -206,7 +206,6 @@ function riteAlbum(){
     c.globalAlpha=.55
    }
    el(0,18,42,8,'#19132ba8',co,1.5)
-   if(rank)withAt(0,-6,.42,0,()=>regaliaSprite(f,rank-1))
    withAt(0,17,.83,0,()=>minion(k,false,false,0,0,0))
    c.globalAlpha=1
    txt(types[k],0,37,types[k].length>6?15:18,rank?light:'#ccbdda',null)
@@ -240,7 +239,6 @@ function riteGuide(scale){
  withAt(-126,-210,1.17,0,()=>{
   glow(0,-42,89,co+'ad')
   el(0,0,46,11,'#2e174486',co,2)
-  withAt(0,-24,.48,0,()=>regaliaSprite(f,guideGrade))
   minion(k,false,false,0,0,0)
  })
  c.restore()

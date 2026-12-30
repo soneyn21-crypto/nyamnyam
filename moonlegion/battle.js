@@ -76,6 +76,17 @@ function checkExpedition(g){
     (g.hunt?.zone===g.region&&(!objects(g.fields)||!objects(g.mines)))||
     (g.trophies!=null&&!objects(g.trophies))||(g.travel&&(!g.travel.seen||typeof g.travel.seen!=='object')))
   throw Error('Invalid expedition data')
+ if(g.gates){
+  const a=g.gates
+  if(!a.log||!a.slots||!Number.isInteger(a.total)||a.total!==Object.values(a.log).filter(r=>r.wins>0).length||
+     !Object.entries(a.log).every(([n,r])=>Number.isInteger(+n)&&n>=0&&n<32&&Number.isInteger(r.kills)&&r.kills>=0&&Number.isInteger(r.wins)&&r.wins>=0&&Number.isFinite(r.until))||
+     !Object.values(a.slots).every(Number.isFinite))throw Error('Invalid portal progress')
+ }
+ if(g.realm){
+  const r=g.realm
+  if(!g.gates||!Number.isInteger(r.w)||r.w<0||r.w>7||!pos(r.home)||!list(r.home.foes)||!r.home.foes.every(v=>unit(v)&&!v.good)||
+   !Number.isInteger(r.site)||floor(r.site/4)!==r.w||g.units.some(v=>!v.good&&(!Number.isInteger(v.habitatId)||floor(v.habitatId/4)!==r.w||!v.slot)))throw Error('Invalid world')
+ }
  const q=g.hunt?.pursuit
  if(q&&(!Number.isInteger(q.n)||q.n<0||q.n>=16||floor(q.n/4)!==g.region||
     !['scout','sign','trail','spring','battle','escaped'].includes(q.stage)||
@@ -210,6 +221,7 @@ function restartExpedition(){
  if(mode!=='nextCycle'&&!G.travel.complete)return
  // The next campaign changes the battlefield. Individual survivors, IDs,
  // veteran records, skills and weapons stay in the same save.
+ delete G.realm
  G.cycle++;G.units=friends();G.region=0
  G.travel={seen:{...G.travel.seen},far:0}
  G.camps=camps.map(()=>({won:false,awake:false,phase:0}))
@@ -239,7 +251,7 @@ function returnToCamp(){
  G.units=G.units.filter(u=>u.hp>0)
  G.shots=[];G.blasts=[];G.siege=[];G.mines=[];G.cd.fill(0)
  const safe=camps.filter((a,i)=>G.camps[i].won)
- const camp=nearestCamp(safe)
+ const camp=G.realm?Realm.current().gate:nearestCamp(safe)
  resetParty(camp)
  if(!touring()&&G.camps[3].won&&!G.pending.length)mode=chapter===3?'victory':'pass'
  msg((camp.name||'첫 야영지')+' 복귀  ·  생존자 회복',cyan,4);save()
@@ -260,6 +272,7 @@ function convert(u){
  cleanMagic(u);delete u.plume;delete u.fletcher;delete u.prep;u.band=u.post=null;u.hits=0;u.age=0;u.shell=false;u.slow=0;u.good=true;u.home=-1;u.max=round((u.boss?188+chapter*42:stats[u.k][0]*(1.08+chapter*.2))*(1+.25*G.perks[4]))
  u.hp=u.max;u.dmg=(u.boss?18:stats[u.k][1]*.69)*(1+chapter*.17);u.cd=.65;u.special=2;u.flash=u.atk=0;u.volley=0;u.guard=false;u.t=0;u.life=0;u.vx=u.vy=0
  if(u.k>=128)wildAlly(u)
+ if(u.habitatId!=null)Realm.recruit(u)
 }
 function friends(){return G.units.filter(u=>u.good&&u.hp>0)}
 function tier(){return G.level>=7?3:G.level>=5?2:G.level>=3?1:0}
@@ -299,7 +312,7 @@ function burst(x,y,col,n=9,s=1){
  for(let i=0;i<n;i++){let a=TAU*i/n+fxRoll()*.33;fx('dust',x,y,col,.28+fxRoll()*.36,4+fxRoll()*5,{vx:cos(a)*(35+fxRoll()*70)*s,vy:sin(a)*70*s})}
 }
 function heal(u,v,show=false){
- if(u.hp<=0||(u.boss||u.elder)&&!u.good||active(u,'봉인'))return
+ if(u.hp<=0||(u.boss||u.elder||u.regent)&&!u.good||active(u,'봉인'))return
  if(u.good&&u.role===4)v*=1+.2*bonds[27]
  if(active(u,'축복'))v*=1.67
  let h=min(u.max-u.hp,v*(u.wounded>0?.41:1)*(u!==H&&u.k>>3===9?1.5:1)*(u.good?1+bonds[9]*.12:1));u.hp+=h
@@ -327,6 +340,12 @@ function ward(u){
 function hurt(u,d,from,force=0,dash=false){
  if(u.hp<=0||u===H&&H.inv>0)return
  if(!u.good&&u.home===3&&targetCamp()!==3)return
+ if(G.realm&&from.good&&!u.good)d*=1+.01*Realm.found()
+ if(u.regent&&!u.good){
+  force=0
+  if(from===H&&dash)disruptRite(u)
+  if(from!==H)d*=.58
+ }
  if(u.raider&&!u.good&&G.flank?.id===u.id){
   if(dash&&from===H||from.sortie&&livingMember(from.owner)?.alpha)repelFlank(u)
   else if(from!==H&&!from.sortie&&u.hp<=Math.ceil(u.max*.35))return
@@ -412,7 +431,7 @@ function hurt(u,d,from,force=0,dash=false){
  if(u===H){finish(false);return}
  if(u.good){
   if(u.id===G.leadId)delete G.leadId
-  if(u.myth!=null||u.id===G.hunt.pursuit?.guide)G.hunt.checkpoint=true
+  if(u.regent||G.realm||u.myth!=null||u.id===G.hunt.pursuit?.guide)G.hunt.checkpoint=true
   if(G.retinue?.includes(u.id))G.retinue=G.retinue.filter(id=>id!==u.id)
   if(G.waveGuard)delete G.waveGuard.targets[u.id]
   loseComrade(u,from)
@@ -430,6 +449,7 @@ function hurt(u,d,from,force=0,dash=false){
   if(!from.flank||from.fxCount===1)sound('loss')
   return
  }
+ if(u.habitatId!=null)Realm.kill(u)
  if(u.raider)repelFlank(u)
  if(u.alpha)endHunt(u,true)
  G.charge=min(100,G.charge+(worn(6)?gearPower(6):3.85)*(1+.06*bonds[26]));G.kills++;G.xp+=u.boss?3:1;G.guide=false
@@ -460,6 +480,7 @@ function hurt(u,d,from,force=0,dash=false){
  fx('soul',u.x,u.y-16,cyan,.63,25)
 }
 function levelCheck(){
+ if(G.realm&&(G.mines.some(m=>!m.good)||G.time-G.realm.reward?.at<3))return
  if(G.hunt.pursuit&&['spring','battle'].includes(G.hunt.pursuit.stage)||G.prize?.myth!=null&&G.time-G.prize.at<3.7)return
  if(G.level>=33||G.xp<need())return
  // XP stays banked. Never interrupt a live siege or an enemy ground warning.
@@ -489,7 +510,7 @@ function inputVec(){
  let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+pad.x
  let y=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+pad.y
  if(x||y){G.march=null;if(G.eclipse)delete G.eclipse.resume;if(G.tide)delete G.tide.resume}
- else if(G.march){if(dist(H,G.march)<15)G.march=null;else{x=G.march.x-H.x;y=G.march.y-H.y;if(G.march.trip||G.march.scent||G.march.duel!=null||G.march.myth!=null||G.march.fort!=null)({x,y}=aroundWard(x,y))}}
+ else if(G.march){if(dist(H,G.march)<15){if(G.march.huntZone==null)G.march=null}else{x=G.march.x-H.x;y=G.march.y-H.y;if(G.march.trip||G.march.scent||G.march.duel!=null||G.march.myth!=null||G.march.fort!=null)({x,y}=aroundWard(x,y))}}
  let n=hypot(x,y)||1
  return {x:x/n,y:y/n}
 }
@@ -1241,7 +1262,8 @@ function shoot(u,target,damage){
  G.shots.push({x:u.x,y:u.y,a,vx:cos(a)*speed,vy:sin(a)*speed,projectile:true,owner:u.id,role:u.role,good:u.good,d:damage,t:1.46,k:u.k})
 }
 function bound(u){
- u.x=clamp(u.x,-boundX,boundX);u.y=clamp(u.y,-boundY,boundY)
+ const w=G.realm?Realm.width:boundX,h=G.realm?Realm.height:boundY
+ u.x=clamp(u.x,-w,w);u.y=clamp(u.y,-h,h)
 }
 function report(k,plus){arrivals.unshift({k,plus,t:2.35});arrivals.length=min(2,arrivals.length)}
 function update(dt){
@@ -1317,7 +1339,7 @@ function advanceBattle(dt){
  }
  if(G.raid){trialTick(dt);if(mode!=='play')return}
  if(G.ore||G.bastion)oreTick(dt)
- mirageTick(dt);wildTick(dt);magicTick(H,dt);if(mode!=='play')return
+ mirageTick(dt);if(G.realm)Realm.tick(dt);else wildTick(dt);magicTick(H,dt);if(mode!=='play')return
  if(G.drop&&(G.drop.t-=dt)<=0)fallSword()
  if(G.riders)rideTick(dt)
  if(G.swoop)diveTick(dt)
@@ -1337,9 +1359,10 @@ function advanceBattle(dt){
     if(H.dashHits.length===1&&u.hp<before&&typeof bladeContact==='function')bladeContact(u,'dash')
   }
  }else{
-  H.slow=max(0,(H.slow||0)-dt);let speed=(246+P[7]*14)*(1+.05*bonds[6])*(H.slow?.75:1)*(active(H,'가속')?1.23:1)*(!hasSpirit(1)&&(lakeAt(H.x,H.y)||canal(H.x,H.y))?.76:1)
+  H.slow=max(0,(H.slow||0)-dt);let speed=(246+P[7]*14)*(1+.05*bonds[6])*(H.slow?.75:1)*(active(H,'가속')?1.23:1)*(!G.realm&&!hasSpirit(1)&&(lakeAt(H.x,H.y)||canal(H.x,H.y))?.76:1)
   if(G.riding!=null){const ride=mounts[G.riding];speed*=1+ride.speed*(combat>0?.32:1);if(G.riding===1&&!hasSpirit(1)&&(canal(H.x,H.y)||lakeAt(H.x,H.y)))speed/=.76}
   if(G.march?.trip&&combat<=0&&!G.units.some(u=>!u.good&&u.hp>0&&dist(H,u)<400))speed*=stampCount()>=3?1.62:1.32
+  if(G.realm&&combat<=0)speed*=G.riding!=null?1.95:1.45
   H.x+=x*speed*dt;H.y+=y*speed*dt
   if(x&&H.atk<=0)H.face=Math.sign(x)
  }
@@ -1354,10 +1377,10 @@ function advanceBattle(dt){
   G.campHint=true
   msg('정원 초과 동료는 야영지로  ·  군단에서 3명 고정',cyan,3.8)
  }
- if(flankTick(dt,all,rear)){rear=rear.filter(u=>u.hp>0);all=all.filter(u=>u.hp>0)}
+ if(!G.realm&&flankTick(dt,all,rear)){rear=rear.filter(u=>u.hp>0);all=all.filter(u=>u.hp>0)}
  G.peak=max(G.peak,all.length)
- if(!touring())stormFront(dt,allies);if(mode!=='play')return
- for(let i=0;i<4;i++){
+ if(!G.realm&&!touring())stormFront(dt,allies);if(mode!=='play')return
+ if(!G.realm)for(let i=0;i<4;i++){
   let a=camps[i],v=G.camps[i]
   if(v.won)continue
   if(i===3&&targetCamp()!==3){
@@ -1434,7 +1457,7 @@ function advanceBattle(dt){
    const b=growingCap();u.x=b.x;u.y=b.y;u.vx=u.vy=0
    continue
   }
-  if(u.alpha&&!u.good&&channel(u)){u.face=H.x>u.x?1:-1;u.moving=false;u.walk=0;continue}
+  if((u.alpha||u.regent)&&!u.good&&channel(u)){u.face=H.x>u.x?1:-1;u.moving=false;u.walk=0;continue}
   if(!u.alpha&&(active(u,'수면')||active(u,'기절')))continue
   if(u.k>=128)u.instinct=(u.instinct??1.15)-dt
   u.age+=dt;u.slow=max(0,(u.slow||0)-dt)
@@ -1465,6 +1488,7 @@ function advanceBattle(dt){
     enemy=dist(H,u)<485&&u.escape>=6?H:null
     if(!enemy)dest={x:u.x,y:u.y}
    }
+   if(u.regent&&dist(u,H)<535)enemy=H
    if(u.pursuer&&dist(u,H)<526)enemy=H
    if(u.trial)enemy=u.elder?H:targeting(u,party,900)||H
    if(u.keeper){
@@ -1567,7 +1591,7 @@ function advanceBattle(dt){
     else{
      fx('swipe',u.x,u.y-18,u.good?cyan:'#ff9258',.18,stop,{dir:ang(u,enemy)})
      impact(u,enemy,d,u.good?enemies:party,53)
-     if(u.boss||u.role===4)for(let a of u.good?enemies:party)if(a!==enemy&&dist(a,enemy)<71)hurt(a,d*.43,u)
+     if(u.boss||u.regent&&!u.good||u.role===4)for(let a of u.good?enemies:party)if(a!==enemy&&dist(a,enemy)<(u.regent&&!u.good?116:71))hurt(a,d*(u.regent&&!u.good?.84:.43),u)
     }
     if(!charmed&&u.hp>0)spell(u,enemy,u.good?attackable:party,u.good?party:enemies)
     if(!u.good)combat=4
@@ -1627,9 +1651,9 @@ function advanceBattle(dt){
  }
  G.blasts=G.blasts.filter(b=>b.t>0)
  G.units=G.units.filter(u=>u.hp>0)
- if(mode==='play'&&(discover()||G.hunt.checkpoint)){
+ if(mode==='play'&&(!G.realm&&discover()||G.hunt.checkpoint)){
   delete G.hunt.checkpoint
   save()
  }
- if(mode==='play'&&!G.camps[3].won&&!G.pending.length)levelCheck()
+ if(mode==='play'&&(G.realm||!G.camps[3].won)&&!G.pending.length)levelCheck()
 }

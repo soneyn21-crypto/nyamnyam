@@ -1,115 +1,24 @@
-// Battle, roster and inspection all use the same six silhouettes. These parts
-// are shared across species and never change collision radii or attack range.
-const honorScale=[.94,1.06,1.19,1.34,1.52,1.73]
-const honorParts=['영혼의 매듭','비취 깃장식','은빛 대검과 방패','황혼 망토와 쌍정석','태양의 날개와 금륜','여섯 날개와 별의 왕관']
+// Ranks change size and insignia. Keep wings, horns, and shells species-specific.
+const honorScale=[.91,1,1.09,1.2,1.32,1.46]
+const honorParts=['영혼의 매듭','비취 매듭','은빛 휘장','자줏빛 띠','황금 견장','붉은 군기']
 function fieldScale(u,g,crowd){
- const chief=u.boss||u.alpha||u.oathRank>=4
+ const chief=u.boss||u.alpha||u.regent||u.oathRank>=4
  const champion=u.id===G.standardId||G.retinue?.includes(u.id)
- return honorScale[g]*(chief?1.085:1)*(champion?1.08:1)*(1-crowd*(champion?.11:chief?.16:.25))
-}
-// Keep the same gold / crowned ivory hierarchy across the four elements.
-// Facets, leaf veins, lightning forks and feathers still read at low scale.
-const wingNames={불:'화염',땅:'잎새',번개:'뇌광',물:'빙정'}
-function wing(el,myth){
- const top=myth?'#fff9df':'#ffe07a',edge=myth?'#ec4378':'#e88a37'
- if(el==='물'){
-  p('M0 0 L9 -25 31 -38 30 -30 46 -57 50 -27 41 -12 34 -17 30 -6Z',myth?'#359ecc':'#397cbe',ink,2.6)
-  p('M6 -5 L13 -23 27 -33 28 -21 44 -49 36 -20 25 -10Z',top)
-  p('M46 -46 L47 -28 40 -16 38 -21Z','#acffff')
-  p('M16 -14 L25 -26 M33 -13 L46 -48',null,'#f3ffff',1.7)
- }else if(el==='땅'){
-  p('M0 0 Q-6 -26 21 -34 Q38 -39 45 -52 Q60 -21 38 -12 L42 -9 Q27 5 0 0Z',myth?'#40ad85':'#559849',ink,2.6)
-  p('M7 -5 Q2 -26 25 -32 Q38 -34 44 -44 Q48 -22 30 -16 L35 -15 Q28 -6 7 -5Z',top)
-  p('M5 -3 Q33 -17 44 -43 M19 -11 L20 -23 M28 -20 L39 -24',null,'#338065',2)
-  p('M11 -18 Q15 -28 30 -31',null,light,2)
- }else if(el==='번개'){
-  p('M-1 -1 L14 -29 28 -29 28 -38 55 -55 44 -32 54 -35 35 -12 43 -12 22 1Z',myth?'#956aff':'#af6029',ink,2.6)
-  p('M6 -4 L17 -25 32 -25 32 -36 49 -48 37 -26 46 -29 27 -9 27 -18Z',top)
-  p('M12 -8 L29 -21 25 -12 41 -26',null,'#fffdf8',2)
- }else{
-  p('M0 0 Q8 -21 25 -25 Q40 -30 52 -51 Q53 -30 43 -22 L50 -26 Q48 -11 32 -8 L38 -6 Q23 4 0 0Z',edge,ink,2.6)
-  p('M5 -4 Q12 -20 25 -22 Q41 -29 49 -43 Q42 -22 32 -19 L44 -22 Q32 -11 21 -10 L28 -8Z',top)
-  p('M7 -5 Q30 -7 47 -36',null,'#fffde8',1.9)
-  p('M8 -4 L22 -12 17 -5Z',myth?'#ff8188':'#fff9d9')
- }
+ return honorScale[g]*(chief?1.15:1)*(champion?1.06:1)*(1-crowd*(champion?.11:chief?.16:.25))
 }
 function honorsBack(g,small=false,u){
- if(!g)return
- const elType=g>=4?elementOf(u):''
- sprite('honor-back-'+g+elType+(small?'s':''),0,0,188,132,112,()=>{
-  const co=summonColors[g],myth=g===5
-  if(g===1){
-   for(let d of [-1,1])withAt(0,0,d,0,()=>{
-    p('M12 -12 L25 -27 40 -32 Q39 -21 34 -20 L38 -21 Q31 -9 17 -9Z','#318a85',ink,2.6)
-    p('M19 -13 L37 -29 29 -17 34 -18 26 -14Z',co)
-    p('M21 -15 L34 -25',null,light,1.3)
-   },1)
-   return
-  }
-  if(g===2){
-   p('M-25 -9 L-23 -20 -37 -53 -34 -67 -24 -58 -16 -24 -9 -21 -11 -15Z','#75bdea',ink,3)
-   p('M-34 -64 L-28 -54 -19 -23 -24 -22Z','#f4ffff')
-   p('M-37 -22 L-30 -17 -14 -22 -11 -29 -9 -18 -34 -11Z',gold,ink,2.3)
-   p('M12 -19 L39 -42 43 -39 37 -11 17 -4Z','#427cc9',ink,2.6)
-   return
-  }
-  // Split tails remain visible underneath round-bodied creatures.
-  const fabric=['','','','#6e41c7','#b34939','#c82365'][g]
-  for(let d of [-1,1])withAt(0,0,d,0,()=>{
-   p('M5 -31 Q27 -32 35 -16 L48 1 33 -4 31 3 8 -5Z',fabric,ink,2.7)
-   p('M12 -24 Q30 -25 41 -3 L32 -8 24 -14 32 -3 15 -8Z',co)
-   p('M12 -6 L29 -1 31 -8 43 -2',null,'#ffe6a0',1.6)
-  },1)
-  if(g===3){
-   for(let d of [-1,1])withAt(0,0,d,0,()=>{
-    p('M27 -14 L26 -38 44 -59 46 -35Z','#7041b7',ink,2.6)
-    p('M43 -54 L37 -35 29 -24 30 -37Z','#e1baff')
-    p('M33 -34 L42 -51',null,light,1.6)
-    p('M31 -13 L43 -29 53 -32 46 -18Z','#e9a2fc',ink,2.5)
-   },1)
-   return
-  }
-  if(!small){
-   const metal=myth?'#ffb17c':'#ffe696'
-   el(0,-49,38,40,null,ink,6)
-   el(0,-49,38,40,null,metal,3.4)
-   el(0,-49,34,36,null,light,1)
-   for(let i=0;i<5;i++){
-    let a=i*PI/4
-    jewel(cos(a)*38,-49-sin(a)*40,.56,co)
-   }
-  }
-  for(let d of [-1,1])withAt(0,0,d,0,()=>{
-   for(let j=myth?2:1;j>=0;j--)withAt(16,-19,small?.65:1,(myth?-.19:.01)+j*.46,()=>wing(elType,myth))
-   jewel(35,-23,.75,tint[elType])
-  },1)
-  if(myth&&!small){
-   p('M-17 -86 L-21 -101 -9 -94 0 -109 9 -94 21 -101 17 -86 0 -81Z','#ffb544',ink,2.5)
-   p('M-16 -97L-8 -91 0 -105 8 -91 16 -97',null,light,2)
-   jewel(0,-91,.93,'#ff4978')
-  }
- },1.6)
+ if(g<3||small)return
+ if(g===5&&(u.id===G.standardId||u.regent||u.alpha||u.boss)){
+  p('M-19 -7 L-27 -56',null,ink,4)
+  p('M-27 -56 L-46 -54 -39 -47 -44 -40 -24 -41Z','#d84256',ink,2)
+  p('M-28 -53 L-40 -52',null,gold,2)
+ }
+ p('M-7 -16 Q-24 -18 -34 -4 L-25 -5 -24 -1 -8 -9Z',g===5?'#d84256':g===4?'#cf7920':'#8250bc',ink,2)
 }
 function honorsFront(g,small=false){
- if(!g)return
- sprite('honor-face-'+g,0,0,104,56,47,()=>{
-  const co=summonColors[g]
-  if(g===2){
-   p('M18 -26 L31 -33 44 -26 42 -12 31 -3 20 -12Z','#effdff',ink,2.5)
-   p('M22 -24 L31 -29 40 -24 38 -14 31 -8 24 -14Z','#316ebe',ink,1.7)
-   star(31,-19,8,light)
-  }else for(let d of [-1,1])withAt(0,0,d,0,()=>{
-   p('M18 -14 L26 -23 36 -19 34 -10 24 -7Z',g===1?'#4fd7a3':g===3?'#9757d1':'#e98e36',ink,2.3)
-   p('M21 -14 L27 -20 34 -18',null,light,2)
-   jewel(27,-13,.57,co)
-  },1)
- },1.6)
- if(g>=3&&!small){
-  const a=quiet?0:clock*2
-  star(41+sin(a)*4,-46,4+sin(a),light)
-  star(-35,-55+cos(a)*4,4,summonColors[g])
-  if(g===5)star(10*sin(a),-97,6,light)
- }
+ if(!g||small&&g<3)return
+ if(g>=2)p('M-18 -14 L-8 -12 -9 -6 -14 -3 -19 -7Z',g===4?gold:'#343558',ink,1.8)
+ dot(-14,-9,g<2?2.8:3,g===4?light:summonColors[g],ink,1.2)
 }
 function decoratedPortrait(u,g,x,y,s){
  withAt(x,y,s,0,()=>{
@@ -164,13 +73,13 @@ function honorDetail(u){
   const a=t*.38+i*TAU/8
   star(cos(a)*133,-82+sin(a)*20,5,light)
  }
- decoratedPortrait(u,g,0,-82+sin(t*3)*2,1.28*honorScale[g])
+ decoratedPortrait(u,g,0,-82+sin(t*3)*2,1.85*honorScale[g])
  c.restore()
  box(-246,-336,126,35,13,'#15162ee8',co,1.5)
  txt(preview?'외형 미리보기':'현재 등급',-183,-317,18,co,null)
  txt('#'+u.id,229,-317,18,light,null,0,'right')
- const part=g>=4?wingNames[elementOf(u)]+(g===5?'의 여섯 날개와 별의 왕관':'의 날개와 금륜'):honorParts[g]
- txt(u.myth!=null&&!preview?'출격  ·  '+myths[u.myth].skill+'  '+(u.mythUses||0)+'회':summonTitles[g]+'  ·  '+part,0,-44,21,co,ink,4)
+ const part=honorParts[g]
+ txt(u.regent&&!preview?'출격  ·  '+sortieName(u):u.myth!=null&&!preview?'출격  ·  '+myths[u.myth].skill+'  '+(u.mythUses||0)+'회':summonTitles[g]+'  ·  '+part,0,-44,21,co,ink,4)
  for(let i=0;i<6;i++){
   const x=(i-2.5)*89,color=summonColors[i]
   box(x-41,4,82,75,13,i===g?'#524571':'#201c39',i===g?color:'#665781',i===g?3:1.5)

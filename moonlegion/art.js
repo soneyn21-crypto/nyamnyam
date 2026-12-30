@@ -139,6 +139,7 @@ function slime(g){
  p('M-2 -11 q3 4 5 0 q3 4 5 0',null,ink,1.6)
 }
 function minion(k,g,boss,t,walk,atk){
+ if(!boss&&typeof Fieldfolk!=="undefined"&&Fieldfolk.draw(k,g,t,walk,atk))return
  if(k>=128){wildBody(k,g,t,walk,atk);return}
  let bob=abs(sin(walk))*3+sin(clock*4+k)*1.6
  if(k===10){bob+=13;for(let i of [-1,1])withAt(13*i,-16-bob,i,.45*i*sin(clock*12),()=>p('M0 0 Q8 -21 26 -20 Q20 -13 27 -5 Q17 -6 16 3 Q8 0 4 7Z',g?'#7173d8':'#9044be',ink,3),1)}
@@ -155,7 +156,7 @@ function minion(k,g,boss,t,walk,atk){
     let y=k>=16&&k<56?-5:floats(k)?-6:-13
     withAt(0,y,1,0,()=>{p('M-15 -3 Q0 2 15 -3 L12 3 -1 5 -15 1Z',g?cyan:'#df4345',ink,1.8);if(t||boss)jewel(0,1,.6,t>1?'#ed70ee':gold)})
    }
-   if(!((k===8||k===16||k===24||k===32||k===40||k===48)&&boss)&&k!==52&&k!==42&&(boss||!g&&t>=3))withAt(0,k===0&&boss?-79:({0:-59,1:-38,10:-40,8:-54,16:-69,17:-77,18:-74,19:-67,20:-64,21:-68,22:-55,23:-59,9:-49,24:-70,25:-66,26:-67,27:-55,28:-65,29:-56,30:-60,31:-61,32:-69,33:-55,34:-56,35:-51,36:-60,37:-64,38:-54,39:-61,40:-55,41:-51,42:-71,43:-62,44:-60,45:-44,46:-56,47:-53,48:-58,49:-56,50:-46,51:-55,52:-72,53:-69,54:-59,55:-67})[k]||-55,boss?1.1:.65,.1,()=>{
+   if(!((k===8||k===16||k===24||k===32||k===40||k===48)&&boss)&&k!==52&&k!==42&&boss)withAt(0,k===0&&boss?-79:({0:-59,1:-38,10:-40,8:-54,16:-69,17:-77,18:-74,19:-67,20:-64,21:-68,22:-55,23:-59,9:-49,24:-70,25:-66,26:-67,27:-55,28:-65,29:-56,30:-60,31:-61,32:-69,33:-55,34:-56,35:-51,36:-60,37:-64,38:-54,39:-61,40:-55,41:-51,42:-71,43:-62,44:-60,45:-44,46:-56,47:-53,48:-58,49:-56,50:-46,51:-55,52:-72,53:-69,54:-59,55:-67})[k]||-55,boss?1.1:.65,.1,()=>{
      p('M-12 5 L-16 -12 -5 -5 0 -17 7 -5 16 -12 12 5Z',gold,ink,2.6);jewel(0,-2,.65,g?cyan:'#ff525b')
    })
   })
@@ -184,7 +185,7 @@ function minion(k,g,boss,t,walk,atk){
   if(k>=48&&k<56){Skyfolk.moving(k,g,boss,walk,atk);return}
   if(k>=40&&k<48){ReefFolk.moving(k,g,boss,walk,atk);return}
   if(k>=32&&k<40){Lotusfolk.moving(k,g,boss,walk,atk);return}
-  if(floats(k)&&!boss)return
+  if(!boss&&(floats(k)||k<16||k>=56&&k<64||k>=80&&k<104||k>=112))return
   let role=atlas[k].role
   withAt(22,-11,1,.2+atk*1.15,()=>{
    if(role===2){p('M1 -26 Q24 -10 1 6',null,ink,6);p('M1 -26 Q24 -10 1 6',null,gold,3);p('M1 -26 L1 6 M-6 -10 H20',null,light,1.7)}

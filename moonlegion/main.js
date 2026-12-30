@@ -67,6 +67,7 @@ addEventListener('keydown',e=>{
  if(rosterAfter){if(k==='Escape'||k==='KeyV')closeComrades();return}
  if(mode==='command'&&tab===8&&showGrades&&!inspectAlly&&(k==='ArrowLeft'||k==='ArrowRight')){turnSquad(k==='ArrowLeft'?-1:1);return}
  if(k==='Tab'){e.preventDefault();command(mode==='command'&&tab===12?-1:12);return}
+ if(k==='KeyP'){command(mode==='command'&&tab===14?-1:14);return}
  if(k==='KeyU'){command(mode==='command'&&tab===11?-1:11);return}
  if(k==='KeyV'){if(mode==='command'&&tab===8)closeComrades();else openComrades();return}
  if(k==='Escape'&&mode==='command'){command(-1);return}
@@ -175,7 +176,7 @@ function step(dt){
     const age=G.time-G.hunt.seen
     const duel=G.march?.duel!=null?G.march:null
     const q=G.hunt.pursuit
-    const focus=q&&(q.stage==='battle'?rareEnemy():q.stage==='trail'||q.stage==='spring'?mythGoal(q):q.stage==='sign'?mythGuide(q):null)
+    const focus=G.realm?Realm.boss(Realm.current().n):q&&(q.stage==='battle'?rareEnemy():q.stage==='trail'||q.stage==='spring'?mythGoal(q):q.stage==='sign'?mythGuide(q):null)
     const foe=!focus&&!duel&&G.hunt.id&&age<1.55?rareEnemy():null
     if(focus){
      // Pull the den into frame before the short dash window starts.

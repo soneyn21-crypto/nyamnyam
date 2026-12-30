@@ -15,6 +15,8 @@ function cycleOrder(){
 }
 function command(n,k){
  if(!['play','pause','command','book'].includes(mode))return
+ if(G.realm&&[0,4,6,7,9,10,13].includes(n))n=14
+ if(n===14)portalReset()
  if(G.raid&&(n===0||n===4||n===7)){n=11;k=2}
  if(n===-1){mode='play';save();return}
  if(n===6)openJourney()
@@ -46,7 +48,8 @@ function commandScreen(){
  withAt(W/2,B/2,s,0,()=>{
   if(hallOpen()){
    splitPanel()?hallSkin(1184,616):hallSkin(614,918)
-   if(tab===13&&!rosterAfter)mythPanel()
+   if(tab===14&&!rosterAfter)portalPanel()
+   else if(tab===13&&!rosterAfter)mythPanel()
    else if(tab===12&&!rosterAfter)fieldMenu()
    else gradeScreen()
    return

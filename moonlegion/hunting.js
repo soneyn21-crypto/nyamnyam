@@ -6,7 +6,6 @@ function scoutCard(x,y,s){
   frame(-269,-50,538,100,20,grad(-50,50,'#443259','#191935'),co)
   glow(-215,0,56,co+'a0')
   withAt(-213,30,.94,0,()=>{
-   withAt(0,-17,.50,0,()=>regaliaSprite(f,2))
    minion(lead.k,true,false,0,quiet?0:clock*6,0)
   })
   for(let i=0;i<=lead.grade;i++)star(-256+11*i,22,7,co)
@@ -48,7 +47,6 @@ function huntHud(){
   frame(-246,-44,492,92,21,grad(-45,45,'#462f57','#201c37'),co)
   glow(-198,2,54,co+'78')
   withAt(-195,30,.89,0,()=>{
-   withAt(0,-17,.43,0,()=>regaliaSprite(riteFamily(a),a.grade))
    minion(a.k,!u||preview,false,0,0,0)
   })
   if(u){
@@ -154,65 +152,17 @@ function denArt(){
 }
 // A legend arrives under a falling crown. The rays and shards stay behind
 // the creature and use its saved encounter clock, never the combat RNG.
-function legendGate(u){
- const t=(G.time-G.hunt.seen)/1.35
- if(t<0||t>=1||quiet)return
- const fade=min(1,(1-t)*2.4),tone=ranges[riteFamily(u)][6]
- c.save()
- c.globalAlpha*=fade
- const lens=grad(-330,0,'#fff8dc00','#ffbb4e63','#fff7b495')
- for(let j=-2;j<=2;j++){
-  withAt(j*27,0,1,j*(.13+.18*t),()=>p('M-4 5 L-22 -330 22 -330 4 5Z',lens))
- }
- const y=-90-80*t
- withAt(0,y,1,t*.85,()=>{
-  const r=112+38*t
-  dot(0,0,r,null,'#422140',7)
-  dot(0,0,r,null,gold,4)
-  dot(0,0,r-8,null,cream,2)
-  for(let j=0;j<12;j++)withAt(0,0,1,TAU*j/12,()=>{
-   jewel(0,-r,1.3,tone)
-   star(0,-r-24-t*43,8+4*sin(t*13+j),light)
-  })
- })
- for(let i=0;i<3;i++){
-  const a=(t+i/3)%1
-  c.globalAlpha=fade*(1-a)
-  el(0,0,120+a*133,46+a*52,null,gold,6)
- }
- c.restore()
-}
 function alphaAura(u){
- const co=gradeColors[u.grade],r=u.good?53:93+u.grade*9
- if(!u.good&&(u.grade===2||u.myth!=null))legendGate(u)
- glow(0,-r*.58,r*1.26,co+'a2')
- el(0,0,r,r*.36,'#41235e85',ink,6);el(0,0,r,r*.36,null,co,3)
- for(let j=0;j<6;j++){
-  let a=clock*1.3+TAU*j/6,x=cos(a)*r,y=sin(a)*r*.36
-  jewel(x,y,1,co)
-  if(!u.good)flame(x,y-10,1.22+.28*sin(clock*5+j),co)
- }
- if(!u.good)for(let side of [-1,1])withAt(0,-40,side*(1+.12*u.grade),0,()=>{
-  regalia(riteFamily(u),u.grade,co)
- },1)
- else{
-  // One small cached regalia sprite per family and rank, even in large formations.
-  const f=riteFamily(u),s=G.echoId===u.id?.61:.47
-  withAt(0,-23,s,0,()=>regaliaSprite(f,u.grade))
- }
-}
-function regaliaSprite(f,grade){
- sprite('regalia'+f+'-'+grade,0,0,318,224,158,()=>{
-  for(let sign of [-1,1])withAt(0,0,sign,0,()=>regalia(f,grade,gradeColors[grade]),1)
- },1)
+ if(u.good)return
+ const co=gradeColors[u.grade],r=73+u.grade*9
+ el(0,0,r,r*.32,'#41235e55',ink,5)
+ el(0,0,r,r*.32,null,co,3)
 }
 function alphaCrown(u){
- let color=gradeColors[u.grade],y=u.good?-95:-162-12*u.grade
- if(u.good&&u.secret)withAt(0,y-6,1,0,()=>{el(0,0,32,9,null,ink,5);el(0,0,32,9,null,cyan,3);star(28,4,8)})
- if(u.good&&G.echoId!==u.id){jewel(0,y,1.42,color);return}
- withAt(0,y+sin(clock*4)*5,u.good?.66:1.2,0,()=>{
-  p('M-20 0 L-28 -22 -11 -14 0 -31 12 -14 27 -22 20 0Z',gold,ink,3)
-  jewel(0,-10,1.33,color);star(-20,-19,6)
+ const color=gradeColors[u.grade],y=-161-13*u.grade
+ if(u.good)return
+ withAt(0,y+sin(clock*4)*3,1,0,()=>{
+  p('M-13 -11 L0 -6 13 -11 0 3Z',color,ink,3)
  })
  if(!u.good){
   if(u.seals&&!(u.open>G.time)){
@@ -241,105 +191,6 @@ function breath(f,t,a){
   let r=f.r*(1-a**3)
   p('M0 0 L'+r+' -28 L'+(r-21)+' 0 L'+r+' 28Z','#ff663597')
   withAt(r,0,1.2+a,-PI/2,()=>flame(0,0,1.55,'#ff6a28','#ffee65'))
- })
-}
-
-// Read a champion's origin from its silhouette, even when the battle gets dense.
-function regalia(r,t,co){
- const stage=1+t*.09,edge='#423056'
- const outer=(d,fill)=>p(d,fill,ink,3)
- const streak=(d,w,col)=>p(d,null,col,w)
- const shaft=(d,w,col)=>{streak(d,w+5,ink);streak(d,w,col)}
- const medallion=(x,y)=>{dot(x,y,11,gold,ink,2);jewel(x,y,1.15,co)}
- if(r===2||r===5){
-  // Blasting pennants or corsair sails.
-  shaft('M19 26 L66 -102',7,'#844a33')
-  outer(r===2?'M64 -96 Q79 -104 98 -89 L108 -93 102 -70 114 -51 82 -58 53 -60Z':'M64 -96 Q91 -89 106 -52 L75 -58 58 -64Z',r===2?'#d73852':edge)
-  streak('M63 -90 L87 -87 98 -80',3,gold)
-  if(r===2)withAt(78,-75,.43,.32,()=>{p('M-24 15 L6 -14',null,cream,9);p('M-14 -26 Q10 -24 19 4',null,cream,9)})
-  else skull(78,-74,.74,cream)
-  medallion(66,-103)
- }else if(r===9){
-  for(let j=0;j<3;j++)withAt(53+j*19,-15+j*7,1,j*.19,()=>{
-   outer('M-16 2 L-11 -47 0 -91 15 -39 12 -5Z',grad(-88,2,'#fff3cc','#ecb151','#8d443c'))
-   streak('M-7 -20 L8 -33 M-7 -32 L8 -45',3,edge)
-   star(0,-61,7,co)
-  })
- }else if(r===7){
-  for(let j=0;j<3;j++)withAt(29,-7,stage,-.48+.5*j+.065*sin(clock*4+j),()=>{
-   outer('M0 -7 L56 -44 74 -46 94 -3 63 -26 21 7Z',grad(-42,8,co,'#633399','#271c45'))
-   streak('M16 -7 L60 -37',3,light)
-   jewel(66,-36,.91,co)
-  })
- }else if(r===4){
-  for(let j=0;j<2;j++)withAt(1,j*26,1,.31*j,()=>{
-   let d='M21 0 Q97 22 96 -58 Q90 '+(-109+12*sin(clock*3))+' 67 -62'
-   shaft(d,14,co)
-   for(let n=0;n<4;n++)dot(88-n*2,-49+10*n,4,cream,ink,2)
-  })
- }else if(r===10){
-  for(let j=0;j<4;j++)withAt(68+24*sin(j*1.4+clock),-13-19*j,1,.6*sin(clock+j),()=>{
-   el(0,0,9,14,gold,ink,3);el(0,0,5,10,'#ffe49d','#b76421',2)
-   star(1,-7,6)
-  })
- }else if(r===11){
-  withAt(66,-35+sin(clock*5)*6,1,clock*.29,()=>{
-   for(let n=0;n<8;n++)withAt(0,0,1,n*PI/4,()=>box(-9,-42,18,23,3,gold,ink,3))
-   dot(0,0,32,edge,ink,4);dot(0,0,24,null,co,5);medallion(0,0)
-  })
- }else if(r===14){
-  shaft('M20 28 L102 -67 M11 -62 L88 26',10,cream)
-  for(let [x,y] of [[102,-67],[88,26]]){
-   dot(x-5,y-6,10,cream,ink,3);dot(x+5,y+6,10,cream,ink,3)
-  }
-  medallion(60,-14)
- }else if(r===13){
-  for(let j=0;j<3;j++)withAt(52+j*18,-10-25*(j%2),1.75,.22*j,()=>flame(0,sin(clock*4+j)*7,1.8,'#ff512d',co))
-  shaft('M24 7 L82 -82',5,gold)
-  outer('M61 -66 L54 -105 95 -73 77 -30Z',grad(-106,-40,'#ff6933','#6f2247'))
-  medallion(77,-70)
- }else if(r===0){
-  outer('M23 18 Q124 4 114 -89 L94 -62 91 -76 69 -38 59 -42 36 -6Z',grad(-86,4,'#fff5bb','#faad64','#7c4055'))
-  streak('M40 1 Q96 -23 108 -71',4,cream)
-  shaft('M71 -7 L56 -34 M91 -28 L76 -48',6,'#5c4265')
-  medallion(63,-18)
- }else if(r===8){
-  for(let j=0;j<3;j++)withAt(12+j*15,-18,1,.28+j*.45,()=>{
-   outer('M-15 0 L-15 -42 0 -98 16 -40 14 0Z',grad(-80,2,light,co,'#493478'))
-   outer('M0 -98 L16 -40 14 0 0 -12Z',r===8?'#6db2eb':'#b16b54')
-   streak('M-9 -31 L10 -37',3,gold)
-  })
- }else if(r===15){
-  // Spectral heads on opposite sides of a star map.
-  withAt(0,-20,1,.44+sin(clock)*.09,()=>el(0,0,133,29,null,co,4))
-  const bob=sin(clock*3)*6
-  shaft('M29 18 Q105 32 85 -44 T105 -83',24,'#6552ad')
-  streak('M38 16 Q100 22 83 -32',5,'#9de9ff')
-  withAt(94,-77+bob,1,.24,()=>{
-   outer('M-24 5 Q-30 -3 -38 -35 L-18 -19 -7 -42 2 -23 19 -30 15 -14 Q41 -12 33 7 L18 12 13 23 8 16 -14 16Z',grad(-42,20,'#f3c5ff','#8875ea','#413491'))
-   p('M-7 -11 L11 -3 2 3Z',light,ink,2)
-   jewel(-17,-19,.89,co);star(24,-3,6)
-  })
-  for(let j=0;j<3;j++)star(81+cos(clock+j*1.9)*42,-23+sin(clock+j*1.9)*33,10)
- }else if(r===6){
-  for(let j=0;j<4;j++)withAt(18,-12,1,.45+j*.41,()=>{
-   outer('M0 11 Q-32 -37 1 -85 Q26 -45 0 11Z',grad(-83,10,co,'#62bd80',edge))
-   streak('M1 0 L-1 -62',3,cream)
-  })
- }else if(r===1){
-  for(let j=0;j<3;j++)withAt(22,-2,1,.42*j+sin(clock*6)*.09,()=>{
-   outer('M0 4 Q17 -42 33 -51 L96 -99 87 -53 58 -46 72 -40 45 -26 49 -20Z',grad(-90,2,light,'#65e2ff','#5549ad'))
-   streak('M9 -7 L42 -42 49 -36 86 -81',3,cream)
-  })
-  medallion(55,-19)
- }else if(r===12){
-  outer('M17 16 L37 -61 102 -106 85 -62 127 -75 104 -37 122 -35 92 -8 Q78 -33 65 1 Q54 -14 36 28Z',grad(-99,19,'#fa557c','#873762','#341638'))
-  streak('M35 8 L59 -60 98 -100 M59 -60 L92 -9 M59 -60 L66 -3',3,'#ffb5bc')
-  for(let i=0;i<5;i++)withAt(61,-52,1,i*TAU/5,()=>el(0,-11,8,12,'#e63569',ink,2))
-  medallion(61,-52)
- }else for(let j=0;j<=t;j++)withAt(39,1,1,.39*j+.07*sin(clock*4),()=>{
-   outer('M0 0 Q32 -26 39 -92 L46 -41 62 -52 Q52 -7 0 16Z',grad(-87,12,co,r===3?'#c14532':r===12?'#ae396e':'#69489d','#321b53'))
-   p('M7 0 Q37 -32 38 -65 L38 -30 49 -36Z',co)
  })
 }
 

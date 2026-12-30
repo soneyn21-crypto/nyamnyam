@@ -7,7 +7,7 @@ function uiBlock(x,y,drawBlock){
  for(let i=first;i<targets.length;i++){targets[i].x+=x;targets[i].y+=y}
 }
 function splitPanel(){return W/B>1.36}
-function hallOpen(){return !rosterAfter&&(tab===12||tab===13)||(tab===8||rosterAfter)&&showGrades}
+function hallOpen(){return !rosterAfter&&(tab===12||tab===13||tab===14)||(tab===8||rosterAfter)&&showGrades}
 function hallSkin(w,h){
  box(-w/2,-h/2+7,w,h,31,'#101327b8',ink,6)
  box(-w/2,-h/2,w,h,30,grad(-h/2,h/2,'#39466a','#1c2440','#11182e'),'#11152c',6)
@@ -99,6 +99,11 @@ function fieldMenu(){
   ['saddle','탈것',G.riding==null?'마구간':mounts[G.riding].name,()=>command(11,1)],
   ['career','기사 전직',legacy.job==null?'직업 선택':careers[legacy.job][0],()=>command(5),careerReady()]
  ]
+ if(G.realm){
+  routes[3]=['map','월드 지도',Realm.worlds[G.realm.w].name,openChart]
+  routes[4]=['hunt','보스 추적',types[Realm.current().k],()=>{command(-1);if(G.march?.huntZone==null)Realm.follow()}]
+  routes[5]=['voyage','원정 복귀','포탈로 이동',()=>command(14)]
+ }
  uiBlock(wide?-322:0,wide?172:0,()=>{
   const width=wide?450:548
   txt('기사단 메뉴',-width/2,-405,35,trim,null,0,'left')
@@ -110,7 +115,7 @@ function fieldMenu(){
   box(-width/2,y-h/2,width,h,0,grad(y-h/2,y+h/2,'#13163336','#13163393','#131633fa'))
   const yy=y+h/2
   withAt(-width/2+73,yy-17,wide?1.18:.99,0,()=>hero(tier(),0,0,1))
-  txt(zone+'장    '+regions[chapter],-width/2+146,yy-106,24,trim,ink,4,'left')
+  txt(G.realm?Realm.worlds[G.realm.w].name+'   '+Realm.current().name:zone+'장    '+regions[chapter],-width/2+146,yy-106,24,trim,ink,4,'left')
   txt('Lv. '+G.level+'   '+(legacy.job==null?'영혼 기사':careers[legacy.job][0]),-width/2+146,yy-65,31,pearl,ink,4,'left')
   txt('생존 '+units.length+'명    ·    처치 '+G.kills,-width/2+146,yy-26,21,aqua,ink,3,'left')
   c.restore();paint(clip,null,'#aebab7',2)

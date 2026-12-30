@@ -431,7 +431,7 @@ function commandLimit(){
  const trip=G.travel
  const sites=trip?.frontier?.camps||G.camps
  const forts=trip?.complete||G.cycle>1?16:min(16,4*(trip?.far??chapter)+sites.filter(f=>f.won).length)
- const base=8+2*min(32,G.level-1)+3*forts+min(16,G.stars||0)
+ const base=8+min(16,G.gates?.total||0)+2*min(32,G.level-1)+3*forts+min(16,G.stars||0)
  // Finish the already committed wave of a pre-limit save with its original party.
  return min(FRONT+REAR,max(base,G.tide?.count||0))
 }
@@ -579,7 +579,7 @@ function sortieLeader(){
  const recruit=livingMember(debutId())
  return recruit||livingMember(G.standardId)||livingMember(G.echoId)||livingMember(G.leadId)||G.units.find(u=>u.good&&!u.reserve&&u.hp>0&&u.id>2)
 }
-function sortieRite(u){return u.k>=128&&(u.alpha||u.raider)}
+function sortieRite(u){return !!u.regent||u.k>=128&&(u.alpha||u.raider)}
 function sortieName(u){return u.myth!=null?myths[u.myth].skill:sortieRite(u)?riteNames[riteFamily(u)]:techniques[u.k].name}
 function receiveFighter(u){
  // The four newest recruits get one opening attack. Only IDs cross a save.
@@ -588,12 +588,12 @@ function receiveFighter(u){
  if(G.joiners.length>4)G.joiners.shift()
  if(G.sortieReady>G.time)G.sortieReady=max(G.time,G.sortieReady-1)
  const prior=livingMember(G.leadId)
- if(!prior||u.raider||u.oathRank>=4||u.boss&&!prior.raider&&!prior.boss)G.leadId=u.id
- if(u.alpha||u.raider){
+ if(!prior||u.regent||u.raider||u.oathRank>=4||u.boss&&!prior.raider&&!prior.boss)G.leadId=u.id
+ if(u.regent||u.alpha||u.raider){
   G.sortieReady=G.time
   G.hunt.checkpoint=true
  }
- if(u.alpha||u.raider||u.id===G.leadId&&sortieLeader()===u){
+ if(u.regent||u.alpha||u.raider||u.id===G.leadId&&sortieLeader()===u){
   G.welcome={at:G.time,id:u.id,k:u.k}
   fx('oath',u.x,u.y-16,cyan,.77,90,{k:u.k})
  }

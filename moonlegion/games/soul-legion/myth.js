@@ -8,24 +8,10 @@ function openMyths(n){
 }
 function mythBadge(m,x,y,s,good=false){
  withAt(x,y,s,0,()=>{
-  const co=m.color
-  glow(0,-44,104,co+'b0')
-  el(0,-1,58,13,'#15132bb8',co,2.3)
-  el(0,-3,50,9,null,cream,1.1)
-  if(!good)withAt(0,-26,.61,0,()=>regaliaSprite(m.r,2))
-  const v={k:m.k,alpha:true,grade:m.grade}
-  if(good)honorsBack(m.rank,false,v)
-  minion(m.k,good,false,0,0,0)
+  el(0,0,41,10,'#101324a8',good?aqua:m.color,2)
+  if(good)honorsBack(m.rank,false,{k:m.k,alpha:true})
+  withAt(0,0,1.12,0,()=>minion(m.k,good,false,0,0,0))
   if(good)honorsFront(m.rank)
-  else{
-   withAt(0,-84,.79,0,()=>{
-    p('M-21 6 L-26 -15 -11 -6 0 -21 11 -6 26 -15 21 6Z',gold,ink,3)
-    jewel(0,-4,1.4,co)
-   })
-  }
-  for(const sign of [-1,1]){
-   star(sign*48,-68,6,cream);star(sign*65,-20,8,co)
-  }
  })
 }
 function mythPanel(){

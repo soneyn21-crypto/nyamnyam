@@ -1,15 +1,18 @@
 function world(patient=veteranCrisis()){
  const zoom=cam.zoom*(1+pulse*.043), w=W/zoom,h=B/zoom,X=cam.x-w/2,Y=cam.y-h/2
  c.save();c.scale(zoom,zoom);c.translate(-X+(fxRoll()-.5)*shake-cos(recoil)*rumble*pulse*8,-Y+(fxRoll()-.5)*shake-sin(recoil)*rumble*pulse*8)
- ground(X,Y,w,h)
+ if(G.realm)realmFloor(X,Y,w,h);else ground(X,Y,w,h)
  if(G.eclipse)nightSky(X,Y,w,h)
- if(targetCamp()!==3&&dist(H,camps[3])<1500){
+ if(!G.realm&&targetCamp()!==3&&dist(H,camps[3])<1500){
   let a=camps[3];dot(a.x,a.y,426,'#65286d4d','#f6b7ff',6)
   for(let i=0;i<40;i++){let b=clock*.07+i*TAU/40;star(a.x+cos(b)*426,a.y+sin(b)*426,13)}
  }
  const visible=o=>o.x>X-167&&o.x<X+w+167&&o.y>Y-32&&o.y<Y+h+270
- travelArt(X,Y,w,h)
- denArt();warArt(visible);mythGround()
+ if(G.realm)realmObjects(visible)
+ else{
+  travelArt(X,Y,w,h);denArt();warArt(visible);mythGround()
+  if(visible(Realm.home)&&!touring())gateArt(Realm.home,Realm.worlds[0],true)
+ }
  if(G.sky){
   box(X-45,Y-45,w+90,h+90,0,'#1a144966')
   skyFloor(G.sky)
@@ -44,14 +47,14 @@ function world(patient=veteranCrisis()){
  const crowd=clamp((actors.length-16)/43,0,1)
  const featured=u=>u.good&&(u.id===G.standardId||G.retinue?.includes(u.id))
  const depth=u=>u.y+(featured(u)?116:u.good&&!u.rear?summonGrade(u)*6:0)
- const leaders=actors.filter(a=>!a.good&&(a.boss||a.alpha||a.elder||a.raider))
+ const leaders=actors.filter(a=>!a.good&&(a.boss||a.alpha||a.elder||a.regent||a.raider))
  const focus=u=>dist(H,u)<123||leaders.some(a=>dist(a,u)<106)
  for(let u of actors){
    if(u.rear)continue
    let r=u===H?33:u.good?24*fieldScale(u,summonGrade(u),crowd):u.boss?48:23
    el(u.x,u.y+2,r*1.13,r*.41,'#23423050')
    if(!dense)el(u.x,u.y+1,r*.71,r*.29,'#19334546')
-   if(lakeAt(u.x,u.y))el(u.x,u.y,r*1.24+sin(clock*4)*3,10,null,'#b2ffffba',2)
+   if(!G.realm&&lakeAt(u.x,u.y))el(u.x,u.y,r*1.24+sin(clock*4)*3,10,null,'#b2ffffba',2)
  }
  if(tier()||G.recall){
   let col=G.recall?'#85ffbd':tier()===3?gold:cyan
@@ -74,7 +77,7 @@ function world(patient=veteranCrisis()){
  }
  for(let f of effects)if(['puff','after','ring','rite'].includes(f.kind))effect(f)
  let front=[],back=[]
- for(let u of objects.filter(o=>!permanent.has(o.k)&&visible(o)&&!nearLandmark(o))){
+ if(!G.realm)for(let u of objects.filter(o=>!permanent.has(o.k)&&visible(o)&&!nearLandmark(o))){
   const size=u.k==='tree'||u.k==='tower'?190:u.k==='tent'||u.k==='flag'?122:65
   if(actors.some(a=>abs(a.x-u.x)<88*u.s&&a.y<u.y&&a.y>u.y-size*u.s-13))back.push(u)
   else front.push(u)
@@ -85,7 +88,7 @@ function world(patient=veteranCrisis()){
  // In a dense battle, paint incidental weapon trails behind the chief and knight.
  const behind=f=>['swipe','beam','dust','plus','nova','storm','wave','glance'].includes(f.kind)
  const top=leaders[0]||H
- for(let u of [...front,...actors.filter(a=>a!==H&&(!(a.boss||a.alpha||a.elder||a.raider)||a.good))].sort((a,b)=>depth(a)-depth(b)).concat(leaders,H)){
+ for(let u of [...front,...actors.filter(a=>a!==H&&(!(a.boss||a.alpha||a.elder||a.regent||a.raider)||a.good))].sort((a,b)=>depth(a)-depth(b)).concat(leaders,H)){
   if(dense&&u===top){
    let strokes=0
    for(const f of effects){
@@ -177,6 +180,7 @@ function world(patient=veteranCrisis()){
     if(G.reef?.id===u.id)reefThrone(G.reef)
     if(G.tide?.id===u.id)floodThrone(G.tide)
     let s=u.boss?(u.good?1.31:1.78):1.05+u.t*.035
+    if(!u.good&&u.habitatId!=null)s=u.regent?2.25:u.elite?1.38:.82+min(.32,u.lv*.01)
     if(u.elder){
      s=2.32
      glow(0,-82,131,'#de526d94');el(0,-4,76,26,null,gold,4)
@@ -192,16 +196,14 @@ function world(patient=veteranCrisis()){
      s=u.good?1.25:1.69
      if(!u.good){
       glow(0,-52,96,'#ff4154bb')
-      withAt(0,-30,.85,0,()=>regaliaSprite(riteFamily(u),2))
      }
     }
     if(u.alpha)s=u.good?1.27:(u.myth!=null?2.07:1.78)+u.grade*.16
     if(u.good){
      s=fieldScale(u,rank,crowd)
-     if(rank>=3&&!compact){
+     if(rank>=3&&!compact&&featured(u)){
       el(0,-1,37*s,12*s,'#3b20586e',ink,5)
       el(0,-1,37*s,12*s,null,summonColors[rank],2.6)
-      if(!quiet)star(cos(clock*3)*37*s,sin(clock*3)*12*s,7,light)
      }
      if(rank)withAt(0,0,s,0,()=>honorsBack(rank,compact,u))
     }
@@ -211,17 +213,19 @@ function world(patient=veteranCrisis()){
     if(u.guard)el(0,0,32,12,'#e3442166',gold,3)
     let phase=u.walk?round(sin(u.walk)*2):0
     let swing=round(sin(u.atk/.29*PI)*2)
-    withAt(0,sin(clock*4+u.id)*1.5,s*u.face,0,()=>{
+    const casting=u.regent&&channel(u)
+    const brace=casting?1-casting.t/casting.s:0
+    withAt(-brace*7*u.face,sin(clock*4+u.id)*1.5,s*u.face,-.13*brace*u.face,()=>{
      const charge=u.k===0&&u.boss&&!u.good&&growingCap()
      if(u.k<8&&(charge||u.prep!=null||swing)){
        const wind=charge?1-charge.t/charge.s:u.prep==null?0:clamp(1-u.cd/.28,0,1)
        Grove.pose(u.k,wind,swing*.5,()=>minion(u.k,u.good,u.boss,u.t,phase*.7,swing*.5-wind*.68))
      }else if(u.k>=8&&u.k<16&&(swing||!dense||u.boss)){
        Moonfolk.pose(u.k,phase,swing*.5,()=>minion(u.k,u.good,u.boss,u.t,phase*.7,swing*.5))
-     }else if(dense&&!u.boss&&!u.alpha&&!swing){
+     }else if(dense&&!u.boss&&!u.alpha&&!u.regent&&!swing){
        sprite('mob'+u.k+'-'+u.t+u.good+(u.k>=128&&u.good?'-'+tierOf(u.k)+'-'+(G.paths[u.k]||0):''),0,-abs(phase)*1.8,118,112,103,()=>minion(u.k,u.good,false,u.t,0,0),1.1)
      }else minion(u.k,u.good,u.boss,u.t,phase*.7,swing*.5)
-    },s)
+    },s*(1-.12*brace))
     if(u.k>>3===5&&!u.shell||G.waveGuard?.until>G.time&&G.waveGuard.targets[u.id])waveArmor(s)
     if(u.k>>3===6&&!dense&&u.k!==54)el(0,0,29,8,null,'#ddfffdad',2)
     if(u.plume>G.time&&G.skyId&&(!dense||u.boss||u.alpha||dist(u,H)<180))windFeather(12,u.boss?-158:-65,.85,.59,cyan)
@@ -287,6 +291,8 @@ function world(patient=veteranCrisis()){
    if(dense&&u.hp>u.max*.62&&!u.boss)continue
    if(u.hp<u.max*.98)meter(x-17,y-1,34,6,u.hp/u.max,'#48e5ed','#75fcd5')
    else withAt(x,y-1,1,0,()=>p('M0 -5 L6 0 0 6 -6 0Z',cyan,'#145771',2))
+  }else if(u.habitatId!=null){
+   realmLabel(u,dense)
   }else if(u.raider){
    const winding=u.id===G.flank?.id
    txt(winding?'기습대장':'격파 기회!',x,u.y-153,21,winding?'#ffc680':cyan,ink,5)

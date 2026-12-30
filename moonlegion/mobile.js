@@ -149,7 +149,7 @@ function entryPoints(z){
  }
  const quietField=combat<=0&&!siegeLead()&&!G.flank&&!G.raid
  if(quietField&&!dispatchNow()&&scrolls[0]&&G.time-scrolls[0].at<2.25&&(!G.loot||G.time-G.loot.at>3.4))txt(scrolls[0].s,W/2,B*.625,21,trim,ink,5)
- if(G.march&&G.march.myth==null&&!G.hunt.lead&&!G.camps.some((v,i)=>v.awake&&!v.won&&dist(H,camps[i])<600)&&!G.march.scent&&!G.march.trip&&!rareEnemy())txt((G.march.duel!=null?'전설 지명  ·  '+getFieldName(G.march.duel):G.march.fort==null?'목표로':gear[spoils[chapter*4+G.march.fort]][0]+' 획득 작전 ·')+' 진군 중  ·  이동하면 취소',W/2,portrait?217:166,19,cream)
+ if(!G.realm&&G.march&&G.march.myth==null&&!G.hunt.lead&&!G.camps.some((v,i)=>v.awake&&!v.won&&dist(H,camps[i])<600)&&!G.march.scent&&!G.march.trip&&!rareEnemy())txt((G.march.duel!=null?'전설 지명  ·  '+getFieldName(G.march.duel):G.march.fort==null?'목표로':gear[spoils[chapter*4+G.march.fort]][0]+' 획득 작전 ·')+' 진군 중  ·  이동하면 취소',W/2,portrait?217:166,19,cream)
 }
 function phonePanel(title,content){
  const s=min(1.12,(W-18)/618,(B-22)/934)

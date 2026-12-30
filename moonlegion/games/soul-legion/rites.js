@@ -1,9 +1,9 @@
 // A cast is one saved mine with several footprints. All pieces resolve together,
 // so standing on the intersection never multiplies damage. Geometry is frozen at cast time.
 const riteNames=['쇄도하는 뿔','폭풍 쐐기','폭약 삼각진','홍련 부채','해구의 눈','함대 일제사격','사냥꾼의 발톱','여왕의 그물','서리꽃','유리 회오리','황금 덫','쌍열 증기포','핏빛 장미','십자 균열','대지 파쇄','삼중 성궤']
-function riteFamily(u){return (u.k-128)>>3}
+function riteFamily(u){return u.regent?Realm.sites[u.regent-1].rite:(u.k-128)>>3}
 function channel(u){
- return u&&!u.good&&u.alpha&&G.mines.find(m=>m.rite!=null&&!m.good&&m.source===u.id&&m.t>0)
+ return u&&!u.good&&(u.alpha||u.regent)&&G.mines.find(m=>m.rite!=null&&!m.good&&m.source===u.id&&m.t>0)
 }
 function riteShape(f,origin,v,g){
  const zones=[],a=ang(origin,v),d=dist(origin,v),dx=cos(a),dy=sin(a),w=g*4
@@ -85,7 +85,7 @@ function releaseRite(m,u,targets){
  for(const v of targets){
   if(v.hp<=0||!m.zones.some(z=>riteContains(z,v)))continue
   const hp=v.hp
-  hurt(v,m.d,attacker,f===0||f===14?440:80)
+  hurt(v,m.d*(u.regent&&!u.good&&v!==H?1.45:1),attacker,f===0||f===14?440:80)
   if(v.hp>=hp)continue
   if(f===12)drained+=min(hp,hp-v.hp)*.22
   if(v.hp<=0)continue

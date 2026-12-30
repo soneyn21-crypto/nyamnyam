@@ -54,6 +54,7 @@ function discover(){
  return false
 }
 function travelBlock(){
+ if(G.realm)return '포탈에서 원정으로 복귀하세요'
  if(G.hunt?.pursuit)return '환수 사냥을 마치거나 중단하세요'
  if(G.flank)return "기습을 먼저 막으세요"
  if(G.raid)return "토벌 중에는 이동할 수 없어요"
