@@ -83,7 +83,7 @@
   if(short<=0){go();return true}
   const cost=short*TICKET_DIA,w=window.stdWallet,n=v=>v.toLocaleString('ko-KR');
   if(!w||!window.nyamConfirm){toast('뽑기권이 부족해요');return false}
-  if(w.cash<cost){window.nyamAlert('뽑기권이 '+n(short)+'장 모자라요. 바로 사려면 다이아 '+n(cost)+'개가 필요해요 · 지금 '+n(w.cash)+'개',{title:'뽑기권 부족'});return false}
+  if(w.cash<cost){window.nyamTopUp('cash',cost-w.cash,'뽑기권 '+n(short)+'장을 사려면 ');return false}
   window.nyamConfirm('뽑기권이 '+n(short)+'장 모자라요. 다이아 '+n(cost)+'개로 바로 사서 뽑을까요? · 남는 다이아 '+n(w.cash-cost)+'개',{title:'뽑기권 즉시 구매',ok:'사서 뽑기',cancel:'취소'}).then(yes=>{
    if(!yes||w.cash<cost)return;
    try{w.cash-=cost;c.state.tokens+=short;c.state.rev++;c.setTrialGrowth(c.state.trialGrowth)}catch{return}

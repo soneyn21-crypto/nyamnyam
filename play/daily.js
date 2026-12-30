@@ -322,7 +322,7 @@
    const free=node('div','trailFree'),prem=node('div','trailPrem'),crown=new Image(),box=new Image();
    box.src='art/ui/icon-gift.webp';crown.src='art/ui/icon-trophy-laurel.webp';box.alt=crown.alt='';
    free.append(box,node('b','','무료'));prem.append(crown,node('b','','프리미엄'),node('small','',s.premium?'열림':window.nyamOffers?.canSell()?window.nyamOffers.label('season'):'준비 중'));
-   if(!s.premium&&window.nyamOffers?.canSell()){prem.setAttribute('role','button');prem.tabIndex=0;prem.dataset.buy='1';prem.onclick=()=>{if(window.nyamOffers.sheet('season'))addEventListener('nyam-bought',e=>{if(e.detail==='season')dlg.close()},{once:true})}}
+   if(!s.premium&&window.nyamOffers){prem.setAttribute('role','button');prem.tabIndex=0;prem.dataset.buy='1';prem.onclick=()=>{if(window.nyamOffers.sheet('season'))addEventListener('nyam-bought',e=>{if(e.detail==='season')dlg.close()},{once:true})}}
    // 월간 패스는 무료 줄 하나. 예전에 프리미엄을 연 기록이 있으면 그 줄도 보여 준다.
    const single=monthly&&!s.premium,force=(e,o)=>{for(const k in o)e.style.setProperty(k,o[k],'important')};
    const rows={'grid-template-rows':'minmax(0,1fr) clamp(26px,8dvh,42px)'};

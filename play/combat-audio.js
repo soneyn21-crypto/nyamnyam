@@ -200,17 +200,26 @@
   for(const a of media)a.pause();
   media.clear();last.clear();
  }
- // 12/14 13:34 대표: 전투 타격마다 스킬 강도별 진동(소리 꺼도 동작, 진동 설정 존중)
+ // 진동은 게임 전체가 이 문 하나를 지난다: 세기는 절반 아래, 한 번에 두 번 떨림까지, 0.2초 안에 다시 울리지 않는다 (2026-12-30 대표 "진동이 과하고")
+ if(typeof navigator.vibrate==='function'){
+  const raw=navigator.vibrate.bind(navigator);let at=-1e4;
+  try{navigator.vibrate=p=>{
+   const a=[].concat(p||0);if(!a.some((v,i)=>!(i%2)&&v>0))return raw(0);
+   const now=performance.now();if(now-at<200)return false;at=now;
+   return raw(a.slice(0,3).map((v,i)=>i%2?Math.min(v,60):Math.max(8,Math.min(35,Math.round(v*.45)))));
+  }}catch{}
+ }
+ // 전투: 평타와 보통 기술은 울리지 않는다. 보스, 치명타, 전설처럼 큰 순간만
  let buzzAt=0;
  function buzz(kind,grade,skill,heavy){
   try{
    if(document.hidden||document.getElementById('arrivalHaptic')?.checked===false)return;
-   const v=navigator.vibRaw||navigator.vibrate?.bind(navigator);if(!v)return;
+   if(!navigator.vibrate)return;
    const now=performance.now(),major=/^(boss|death|legend|jackpot|critical|cutin)/.test(kind);
-   const ms=major?90:heavy?55:skill?Math.min(25+grade*5,60):kind==='hit'?18:0;
+   const ms=major?70:heavy&&grade>=5?40:0;
    if(!ms)return;
-   const gap=major?150:skill||heavy?110:140;
-   if(now-buzzAt<gap)return;buzzAt=now;v.call?v.call(navigator,ms):v(ms);
+   const gap=major?600:900;
+   if(now-buzzAt<gap)return;buzzAt=now;navigator.vibrate(ms);
   }catch{}
  }
  function play(kind,grade=1,p={},skill='',heavy=false){

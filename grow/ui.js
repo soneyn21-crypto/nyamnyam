@@ -42,7 +42,8 @@ function tone(d,f0,f1,v,type='sine',dl=0){const c=ac,t=c.currentTime+dl,o=c.crea
 const ESND={lightning:[()=>{noise(.6,'lowpass',90,160,.35)},()=>{noise(.12,'highpass',2500,900,.4);noise(1.1,'lowpass',420,50,.55);noise(.35,'bandpass',4200,2600,.09,6,.1)}],fire:[()=>noise(.45,'bandpass',300,900,.13),()=>{noise(.7,'lowpass',900,90,.42);tone(.3,95,38,.3)}],water:[()=>noise(.4,'bandpass',500,1100,.09),()=>noise(.8,'bandpass',1500,320,.34,.7)],ice:[()=>noise(.4,'highpass',3800,6500,.05),()=>{[2100,2800,3500].forEach((f,i)=>tone(.3,f,f*.8,.05,'triangle',i*.05));noise(.28,'highpass',4200,2200,.16)}],
  earth:[()=>noise(.4,'lowpass',70,120,.4),()=>{tone(.35,80,28,.5);noise(.6,'lowpass',520,70,.42)}],nature:[()=>noise(.35,'bandpass',1800,2600,.05),()=>{noise(.4,'bandpass',900,2400,.17,2);tone(.2,190,120,.12,'triangle')}],magic:[()=>tone(.5,140,420,.1,'sawtooth'),()=>{tone(.5,620,70,.17,'sawtooth');noise(.5,'bandpass',900,200,.17,2)}],holy:[()=>tone(.5,523,784,.05),()=>[523,659,784,1046].forEach((f,i)=>tone(.8,f,f,.055,'sine',i*.04))]};
 function elS(e,p){if(!S.opt.sfx||G.dim||p===2||!actx())return;const k='e'+e+p,t=performance.now();if(t-(sAt[k]||0)<130)return;sAt[k]=t;try{ESND[e][p]()}catch{}}
-const vib=v=>{if(S.opt.vib)try{navigator.vibrate?.(v)}catch{}};
+// 진동은 약하고 드물게: 절반 세기, 0.15초 안에 다시 울리지 않는다 (2026-12-30 대표 "진동이 과하고")
+let vibA=-1e4;const vib=v=>{if(!S.opt.vib)return;const n=performance.now();if(n-vibA<150)return;vibA=n;try{navigator.vibrate?.([].concat(v).slice(0,3).map((x,i)=>i%2?Math.min(x,60):Math.max(6,Math.min(30,Math.round(x*.5)))))}catch{}};
 function music(){if(!bgm){bgm=new Audio('s/bgm.mp3');bgm.loop=true;bgm.volume=.26}S.opt.bgm&&!G.dim&&!document.hidden?bgm.play().catch(()=>{}):bgm.pause()}
 /* 공용 조각 */
 const IDX={};UNITS.forEach((u,i)=>IDX[u.id]=A.k.indexOf(u.id));
@@ -475,7 +476,7 @@ pn.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('tap',.4);vib(12);const t=b.dataset.t;if(b.classList.contains('lkd')){toast(OPENS[t]+'단계에서 열려요');return}if(t==='gacha')return gacha();if(t==='shop')return shop();tab=t;pn.scrollTop=0;draw()};$('me').onclick=()=>{sfx('tap');vib(12);heroP()};$('bDia').onclick=()=>{sfx('tap');vib(12);shT=2;shop()};
 $('bAll').onclick=()=>{const a=N.power(S),n=all(tab==='un');if(n){sfx('merge');vib([18,30,40]);void a;save()}else{vib(8);toast('재료를 모으는 중')}draw()};
 $('dgX').onclick=()=>{sfx('tap');vib(12);if(G.dun)G.dunQuit();else if(G.hold)dgOut()};$('dgS').onclick=()=>$('bSpeed').onclick();$('bBoss').onclick=()=>{sfx('tap');vib(20);G.challenge()};$('bMenu').onclick=()=>{sfx('tap');vib(12);menu()};
-$('bSpeed').onclick=()=>{sfx('tap');vib(12);const m=x3on()?3:2;S.opt.spd=S.opt.spd>=m?1:S.opt.spd+1;if(S.opt.spd===1&&m===2)popQ.length||(S.sp3||0)>0||(S.sp3=1,show({h:'3배속',p:[SELL?'상점에서 사면 계속 쓸 수 있어요':'쾌적 세트는 출시 준비 중이에요',ADS?'광고를 보면 20분 동안 써요':'하루 '+ADMAX.x3+'번, 20분씩 써 볼 수 있어요'],b:[['닫기',null,'sub'],['20분 쓰기',()=>{setTimeout(()=>ad('x3',()=>{S.x3=Math.max(now(),S.x3)+12e5;S.opt.spd=3;save()}))}]]}));live()};
+$('bSpeed').onclick=()=>{sfx('tap');vib(12);const m=x3on()?3:2;S.opt.spd=S.opt.spd>=m?1:S.opt.spd+1;if(S.opt.spd===1&&m===2)popQ.length||(S.sp3||0)>0||(S.sp3=1,show({h:'3배속',x:1,p:[SELL?'상점에서 사면 계속 쓸 수 있어요':'쾌적 세트는 출시 준비 중이에요',ADS?'광고를 보면 20분 동안 써요':'하루 '+ADMAX.x3+'번, 20분씩 써 볼 수 있어요'],b:[['계속 쓰기',()=>{setTimeout(shop)},'sub'],['20분 쓰기',()=>{setTimeout(()=>ad('x3',()=>{S.x3=Math.max(now(),S.x3)+12e5;S.opt.spd=3;save()}))}]]}));live()};
 /* 기술 단추 */
 const sc=$('sk'),sg=sc.getContext('2d');let skx=[];
 let skN=0,skB=null,ptB=null,ptK='';const reB=()=>{skB=ptB=null};addEventListener('resize',reB);try{const o=new ResizeObserver(reB);o.observe(sc);o.observe(potC)}catch{}

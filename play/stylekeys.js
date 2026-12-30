@@ -38,10 +38,9 @@
  const done=new WeakSet
  const run=()=>{for(const s of document.styleSheets){if(done.has(s))continue;let r;try{r=s.cssRules}catch{continue}done.add(s);walk(r,null)}return made}
  globalThis.styleKeys={run,count:()=>made}
- // 한 번에 다 하면 로비가 뜬 직후 0.4초쯤 멈춘다. 한가할 때마다 조금씩(한 번에 0.05초쯤) 나눠 한다.
+ // 로비가 뜬 뒤에 하면 첫 몇 초가 끊긴다(2026-12-30 대표 "부팅렉이 조금 있고"). 불러오는 화면이 떠 있는 동안 끝낸다.
  // 그 사이 전투가 시작돼 run()이 불리면 남은 시트를 그 자리에서 마저 한다.
- const idle=f=>(globalThis.requestIdleCallback||setTimeout)(f,{timeout:1500})
- const piece=()=>{const t=performance.now();for(const s of document.styleSheets){if(done.has(s))continue;let r;try{r=s.cssRules}catch{done.add(s);continue}done.add(s);walk(r,null);if(performance.now()-t>45){idle(piece);return}}}
- const later=()=>idle(piece)
- if(document.readyState==='complete')later();else addEventListener('load',later,{once:true})
+ // 시트가 바뀔 때마다 화면 전체를 다시 계산하므로, 나누면 켜지는 시간이 도로 늘어난다. 한 번에 하고 계산도 한 번만.
+ if(document.readyState!=='loading')run();else addEventListener('DOMContentLoaded',run,{once:true})
+ addEventListener('load',()=>setTimeout(run,0),{once:true}) // 늦게 붙은 시트
 })();

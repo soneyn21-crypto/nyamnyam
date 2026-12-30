@@ -94,7 +94,7 @@
   q('.art img').src=it.art;
   for(const [src,name,n] of it.goods()){const g=document.createElement('div');g.className='good';const p=new Image();p.alt='';p.src=src;const a=document.createElement('span'),b=document.createElement('b');a.textContent=name;b.textContent=n;g.append(p,a,b);q('.goods').append(g)}
   q('.note').textContent=it.note?.()||'';
-  const odds=document.createElement('button');odds.type='button';odds.textContent='확률 보기';odds.onclick=()=>window.nyamSysUI?.odds?.();q('.note').append(odds);
+  const odds=document.createElement('button');odds.type='button';odds.textContent='확률 보기';odds.onclick=()=>window.nyamSysUI?.odds?.();if(!['speed','adfree'].includes(id))q('.note').append(odds);
   const yes=q('.yes');yes.textContent=label(id);yes.disabled=!buyable(id);
   yes.onclick=async()=>{yes.disabled=true;d.close();await buy(id)};
   q('.no').onclick=q('.x').onclick=()=>d.close();

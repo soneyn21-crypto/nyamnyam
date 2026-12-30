@@ -13,4 +13,7 @@
 }
 
 /* 로비가 덮고 있는 전장의 쉬는 동작은 보이지 않으므로 멈춘다 */
-html body:has(#homeScreen:not([hidden])) :is(#field,#rivalField,#grid,#enemies,.kitchen) *{animation-play-state:paused!important}
+html body[data-lobby] :is(#field,#rivalField,#grid,#enemies,.kitchen) *{animation-play-state:paused!important}
+/* 2026-12-30 대표 "버튼눌렀을때 응답이느려": 로비에서 안 보이는 전장은 모양과 배치 계산까지 쉰다. body:has(...) 뒤에 * 를 붙이지 말 것. 창 하나 열 때마다 화면 전체를 다시 계산한다 */
+html body[data-lobby] .wrap{content-visibility:hidden!important}
+#sysHub .sysCodex .sysCodexCell{content-visibility:auto;contain-intrinsic-size:auto 190px}

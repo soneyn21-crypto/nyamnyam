@@ -13,8 +13,8 @@
   // 3) 조리 도구 칸(판당 1칸). 기본 지급 3종 + 상점에서 산 조리 도구
   freeTools:['knife','whisk','wok'],
   tools:{wok:['무쇠 웍',{all:.03}],knife:['셰프 칼과 도마',{mob:.06}],whisk:['거품기 볼',{aura:.02}],burner:['휴대용 버너',{boss:.15}],
-   mortar:['돌절구',{spoil:3}],grill:['그릴 프레스',{boss:.12}],roller:['밀대와 반죽',{coin:15}],skillet:['무쇠 프라이팬',{all:.08}],
-   steamer:['대나무 찜기',{slow:.25}],cleaver:['중식도',{mob:.18}],piping:['생크림 짤주머니',{secret:2.5}],kettle:['법랑 주전자',{coin:25}],
+   mortar:['돌절구',{spoil:3}],grill:['그릴 프레스',{boss:.12}],roller:['밀대와 반죽',{coin:5}],skillet:['무쇠 프라이팬',{all:.08}],
+   steamer:['대나무 찜기',{slow:.25}],cleaver:['중식도',{mob:.18}],piping:['생크림 짤주머니',{secret:2.5}],kettle:['법랑 주전자',{coin:10}],
    copper:['구리 소스팬',{order:2}],grinder:['원두 그라인더',{chain:2}],timer:['주방 타이머',{spoil:5}],waffle:['와플 기계',{aura:.07}],
    roaster:['구리 로스팅 팬',{boss:.20}],spice:['향신료 선반',{all:.10}],pan:['불꽃 팬',{all:.06}],pot:['청옥 냄비',{slow:.2,boss:.05}]},
   // 4) 비밀 레시피: 손패 재료 개수 조건(재료 번호: 개수)

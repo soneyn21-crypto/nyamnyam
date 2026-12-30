@@ -2,13 +2,14 @@
 (() => {
   const el=id=>document.getElementById(id);
   const items=[
-    {id:'pan',group:'tool',currency:'gold',price:300,name:'불꽃 팬',art:'<img src="pan.webp" alt="">',get detail(){return (window.nyamToolWhy?.('pan')||'')+'\n도구 칸에 끼워요 · 영구 보유'},get tag(){return (window.nyamToolFx?.('pan')||'').split(' · ')[0]}},
-    {id:'pot',group:'tool',currency:'gold',price:400,name:'청옥 냄비',art:'<img src="pot.webp" alt="">',get detail(){return (window.nyamToolWhy?.('pot')||'')+'\n도구 칸에 끼워요 · 영구 보유'},get tag(){return (window.nyamToolFx?.('pot')||'').split(' · ')[0]}},
+    {id:'pan',group:'tool',currency:'gold',price:15000,name:'불꽃 팬',art:'<img src="pan.webp" alt="">',get detail(){return (window.nyamToolWhy?.('pan')||'')+'\n도구 칸에 끼워요 · 영구 보유'},get tag(){return (window.nyamToolFx?.('pan')||'').split(' · ')[0]}},
+    {id:'pot',group:'tool',currency:'gold',price:12000,name:'청옥 냄비',art:'<img src="pot.webp" alt="">',get detail(){return (window.nyamToolWhy?.('pot')||'')+'\n도구 칸에 끼워요 · 영구 보유'},get tag(){return (window.nyamToolFx?.('pot')||'').split(' · ')[0]}},
     {id:'honey',group:'cards',currency:'cash',price:200,name:'황금 재료 카드',art:'<span class="honeySample" aria-hidden="true" style="display:grid;place-items:center;box-sizing:border-box;height:100%;width:clamp(36px,10dvh,78px);padding:0"><img class="rice23" src="art/raw/rice.webp" alt=""></span>',detail:'재료 다섯 칸에 황금 테두리를 입힙니다.'},
     {id:'garden',group:'field',currency:'cash',price:450,name:'정원 전장',art:'<img class="gardenSample" src="field-edge.webp" alt="">',detail:'과수원 정원의 풍경을 적용합니다. 적 이동 경로는 그대로입니다.'}
   ];
   // 조리 도구 18종(Gemini 주방 도구 아이콘) — 골드로 사서 조리 버튼에 표시(골드 소비처)
-  const TOOLS=[['wok','무쇠 웍',300],['knife','셰프 칼과 도마',350],['whisk','거품기 볼',250],['burner','휴대용 버너',400],['mortar','돌절구',350],['grill','그릴 프레스',450],['roller','밀대와 반죽',300],['skillet','무쇠 프라이팬',400],['steamer','대나무 찜기',500],['cleaver','중식도',450],['piping','생크림 짤주머니',500],['kettle','법랑 주전자',550],['copper','구리 소스팬',700],['grinder','원두 그라인더',650],['timer','주방 타이머',400],['waffle','와플 기계',800],['roaster','구리 로스팅 팬',900],['spice','향신료 선반',1000]];
+  // 값의 기준: 같은 효과를 성장(화덕, 칼, 바구니)으로 얻는 데 드는 골드의 절반 안팎. 도구는 한 칸이라 겹치지 않는다. 하루 수입은 5,000골드쯤 (2026-12-30 대표 "이런 개사기템들이 저 가격에 영구야?")
+  const TOOLS=[['wok','무쇠 웍',300],['knife','셰프 칼과 도마',350],['whisk','거품기 볼',250],['burner','휴대용 버너',16000],['mortar','돌절구',3000],['grill','그릴 프레스',12000],['roller','밀대와 반죽',8000],['skillet','무쇠 프라이팬',22000],['steamer','대나무 찜기',14000],['cleaver','중식도',20000],['piping','생크림 짤주머니',10000],['kettle','법랑 주전자',18000],['copper','구리 소스팬',20000],['grinder','원두 그라인더',8000],['timer','주방 타이머',5000],['waffle','와플 기계',18000],['roaster','구리 로스팅 팬',26000],['spice','향신료 선반',30000]];
   for(const [id,name,price] of TOOLS)if(!['knife','whisk','wok'].includes(id))items.push({id:'t-'+id,group:'tool',kind:'tool',currency:'gold',price,name,art:'<img src="art/tools/'+id+'.webp?v=2" alt="">',get detail(){return (window.nyamToolWhy?.(id)||'')+'\n도구 칸에 끼워요 · 영구 보유'},get tag(){return (window.nyamToolFx?.(id)||'').split(' · ')[0]}});
   {const st=document.createElement('style');st.textContent=TOOLS.map(([id])=>'body[data-tool-skin="t-'+id+'"] #cook::before{content:"";display:inline-block;width:1.7em;height:1.7em;vertical-align:middle;margin-right:3px;background:url(art/tools/'+id+'.webp?v=2) center/contain no-repeat}').join('\n');document.head.append(st)}
   // 요리몬 그림체 스킨(후보): 픽셀 스킨 — pixelskin.js가 실제 그림을 바꾼다
@@ -562,13 +563,28 @@
    const [target,count]=balance[i.id]||[i.group&&!wear?'보유 외형 +':undefined,i.qty||({'b-items':11,'b-starter':2}[i.id])||1];
    window.rewardShow?.({parts:parts(i).map(x=>x[0]),icons:parts(i).map(x=>x[1]),type:usage(i),tier:i.hot||i.once||i.id==='c-ssr'?3:i.currency==='cash'?2:1,purchase:true,count:count*times,target});
   }
+  // 모자라면 알리고 끝내지 않는다. 채울 수 있는 곳(상점의 재화 칸)까지 데려간다 (2026-12-30 대표 "바로 구매로 이어지게")
+  window.nyamTopUp=(currency,short,why='')=>{
+    if(currency==='cash'&&!billingReady()){window.nyamAlert(why+'다이아 '+short.toLocaleString('ko-KR')+'개가 더 필요해요 · 다이아 충전은 준비 중이에요',{title:'다이아 부족'});return}
+    window.nyamConfirm(why+currencyName[currency]+' '+short.toLocaleString('ko-KR')+(currency==='cash'?'개':'')+'가 더 필요해요',{title:currencyName[currency]+' 부족',ok:currencyName[currency]+' 채우기',cancel:'닫기'}).then(yes=>{
+      if(!yes)return;
+      if(detail.open)detail.close();
+      if(!store.open)el('shopOpen').click();
+      setTimeout(()=>{if(!store.open)return;pending=null;section='money';renderShop();
+        // 모자란 만큼을 한 번에 채우는 가장 작은 상품을 골라 보여 준다
+        const pool=currency==='cash'?charges.filter(listed).map(i=>[i.id,i.dia]):[['c-gold3k',3000],['c-gold20k',20000]];
+        const pick=(pool.find(i=>i[1]>=short)||pool.at(-1))?.[0],card=pick&&[...el('shelf').querySelectorAll('.stdCard')].find(c=>c.dataset.id===pick);
+        if(card){card.scrollIntoView({block:'center'});card.querySelector('.stdArt')?.click()}else el('shelf').scrollTop=0;
+      },0);
+    });
+  };
   function buyOrEquip(item){
     if(!store.open||pending||!items.includes(item))return;
     if(item.pair&&!item.missing().length)return;
     const currency=item.currency;endPreview();
     if(item.stack||item.grant){
      if(item.once&&owned.has(item.id)){status('이미 받은 1회 한정 상품이에요.');return}
-     if(credits[currency]<item.price){status(money(item.price-credits[currency],currency)+' 부족해요.'+(currency==='gold'?' 전투와 미션으로 골드를 모아요.':''));return}
+     if(credits[currency]<item.price){nyamTopUp(currency,item.price-credits[currency]);return}
      pending={item};const request=pending;
      // 여러 개 사기: 한 번만 살 수 있는 것과 조건이 붙는 것(영웅 수련서·SSR 확정권)은 1개씩.
      const multi=!item.once&&!['i-heroxp','c-ssr'].includes(item.id);
@@ -617,7 +633,7 @@
       equipped[item.group]=remove?'':item.id;if(item.group==='tool')syncTool(equipped.tool);document.body.dataset[item.group+'Skin']=equipped[item.group];
       status(item.name+(remove?' 장착을 해제했어요.':' 장착 완료. 전투에 바로 반영돼요.'));renderShop();return;
     }
-    if(credits[currency]<item.price){status(money(item.price-credits[currency],currency)+' 부족해요.');return}
+    if(credits[currency]<item.price){nyamTopUp(currency,item.price-credits[currency]);return}
     pending={item};const request=pending;
     el('confirmName').textContent=item.name;
     el('confirmCost').textContent=money(item.price,currency)+' 사용 · 구매 후 '+money(credits[currency]-item.price,currency);
@@ -844,7 +860,6 @@
       price.textContent=priceLabel(item);if(item.currency==='gold'&&/^[0-9,]+$/.test(price.textContent))price.append('G');price.setAttribute('aria-label',item.name+' '+(item.currency&&/^[\d,]+$/.test(price.textContent)?money(item.price,item.currency):price.textContent));
       price.onclick=()=>{if(!card.isConnected||pending||!store.open)return;selectProduct(item);if(item.charge)chargeBuy(item);else if(item.currency)buyOrEquip(item);else if(item.action){const go=item.action;if(el('homeScreen').hidden||el('playMenu').hidden){status('로비에서 이용할 수 있어요.');return}endPreview();store.close();el(go).click()}else openDetails(item)};
       if(item.bonus)name.textContent='다이아 '+item.base.toLocaleString('ko-KR');
-      if(item.charge)name.append(' · ₩'+item.won.toLocaleString('ko-KR'));
       if(item.stack&&inv.get(item.stack))name.append(' ×'+inv.get(item.stack));
       if(deal(item)){
         const old=document.createElement('del');old.textContent=deal(item).old;
