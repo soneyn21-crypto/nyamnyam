@@ -43,7 +43,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   for(let i=0;i<3;i++){
    await ev('G.cd[0]=0;hitstop=0')
    await tap(0)
-   await ev('balanceMusic(true)')
+   await ev('balanceMusic(true);for(let j=0;j<14&&H.strike;j++)step(1/60);draw()')
    assert.equal(await ev('H.combo'),i)
    assert.equal(await ev('accent.kind'),i===2?'finisher':'cut')
    if(i===2){await shot('finisher');assert((await ev('hitstop'))>.05)}

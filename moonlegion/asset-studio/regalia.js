@@ -5,7 +5,39 @@ const Regalia=(()=>{
   ['#73afff','#cbf7ff','#423dab'],['#48efb9','#d0ffbc','#186b91'],['#ff6a2f','#ffeb77','#b6215d'],
   ['#65f9fc','#ffe389','#2e85dd'],['#ff92bb','#fff3a9','#be4e92'],['#d7a3ff','#79ffff','#7744e5']
  ]
+ tones.push(['#56f2c3','#fffad1','#147279'],['#ffa447','#fff198','#b34655'],['#e7a4ff','#fff5ff','#7729bf'])
+ function relicWeapon(t,id,r){
+  const [co,hi,lo]=tones[id]
+  const pole=id!==11
+  withAt(0,0,1+.04*(r-1)+t*.039,0,()=>{
+   glow(0,-48,31+r*3,co+(r>2?'a2':'54'))
+   box(-4,pole?-63:-10,8,pole?88:24,3,'#834857',ink,2.7)
+   for(let i=0;i<(pole?6:2);i++)box(-5,-13-i*8,10,3,1,i%2?co:gold,ink,1.2)
+   if(id===9){
+    p('M0 -109 L14 -72 6 -64 0 -53 -6 -64 -14 -72Z',hi,ink,3)
+    p('M0 -103 L9 -73 0 -60Z',co);p('M0 -91 L-6 -71 0 -66Z',lo)
+    p('M-4 -59 Q-32 -57 -39 -36 L-24 -42 -19 -36 -5 -50Z',co,ink,2)
+    p('M-16 -70 L0 -62 16 -70 9 -57 0 -52 -10 -58Z',gold,ink,2)
+   }else if(id===10){
+    box(-30,-83,60,37,7,'#50405e',ink,4)
+    for(let i of [-1,1])withAt(0,0,i,0,()=>{
+     p('M15 -83 L24 -91 36 -84 36 -46 22 -39 15 -48Z',gold,ink,3)
+     p('M22 -84 L31 -80 31 -52 22 -47Z',lo)
+     p('M20 -73 L34 -71 34 -60 20 -59Z',hi)
+    },1)
+    p('M0 -85 L16 -64 0 -44 -16 -64Z',co,ink,3);star(0,-64,13,hi)
+   }else{
+    p('M-5 -6 Q-19 -32 19 -61 Q7 -36 16 -17 L5 -5Z',hi,ink,3)
+    p('M-5 -14 Q-9 -34 12 -50 L3 -22Z',co)
+    p('M-17 -13 L-4 -9 17 -20 11 -7 0 -3 -12 -4Z',gold,ink,2.5)
+   }
+   jewel(0,id===9?-62:id===10?-64:-9,1.08,co)
+   if(r>=3)for(let i of [-1,1])withAt(0,pole?-50:-17,i,0,()=>p('M0 0 L21 -13 15 1 5 6Z',co,ink,2),1)
+   if(r===5)for(let i of [-1,1])star(19*i,id===9?-82:-44,9,hi)
+  })
+ }
  function weapon(t,id,r){
+  if(id>=9)return relicWeapon(t,id,r)
   const [main,hi,lo]=tones[id],l=(id?51+6*t+r:47+t*7)
   const length=1+.057*(r-1)
   withAt(0,0,1,0,()=>{

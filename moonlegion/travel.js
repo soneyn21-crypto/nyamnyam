@@ -46,6 +46,7 @@ function discover(){
   legacy.stamps??={}
   if(legacy.stamps[a.key])ore=0
   else{legacy.stamps[a.key]=true;legacy.ore+=ore;persist()}
+  collectGifts()
   t.notice={at:G.time,key:a.key,ore,n}
   fx('ring',a.x,a.y,cyan,.72,156);sound('level')
   return true
@@ -53,6 +54,7 @@ function discover(){
  return false
 }
 function travelBlock(){
+ if(G.raid)return "토벌 중에는 이동할 수 없어요"
  if(G.pending.length)return '영혼이 합류하는 중입니다'
  if(G.sky||G.swoop||G.reef||G.tide||G.eclipse||G.riders||G.ore||G.mirage||H.dash>0||G.drop||combat>0||G.mines.some(m=>m.rite!=null)||G.shots.length||G.blasts.length||G.siege.some(a=>dist(H,a)<a.r+125)||G.units.some(u=>!u.good&&u.hp>0&&dist(u,H)<395))return '전투에서 벗어나면 이동할 수 있어요'
  return ''
@@ -61,6 +63,7 @@ function regroupAt(a){
  ignoreScout();delete G.hunt.returnTo
  G.march=null;G.hunt.tracking=false;G.travel.notice=null
  delete G.bastion
+ delete H.strike
  H.x=a.x;H.y=a.y;H.atk=H.dash=0;bound(H)
  friends().forEach((u,i)=>{
   let q=i*2.4,r=min(284,65+18*sqrt(i))
@@ -127,4 +130,187 @@ function aroundWard(x,y){
  }
  let side=cross<0?-1:1
  return {x:-uy*side,y:ux*side}
+}
+
+// The second campaign takes place at landmarks of liberated provinces.
+// Only living recruits leave a trial. No snapshot of the army is rolled back.
+const trials=[
+ ['꽃가루 파수꾼','녹슨 닻','우레의 둥지','여우불 행렬','바위 이빨','이끼 왕좌'],
+ ['바다의 창','유리 등대','고래의 메아리','거품 폭풍','침몰한 금고','해구의 군왕'],
+ ['호박불 추격','재의 파수병','비늘 장군','적월의 짐승','화산의 심장','불사조의 관'],
+ ['조각난 유성','거울 유령','꿈의 사냥꾼','극광의 나선','시간의 틈','밤하늘의 끝']
+].flat().concat('별을 삼킨 군주')
+const trialSpecies=[7,142,175,15,23,135,39,47,151,55,63,159,71,79,87,199,95,215,103,111,119,223,239,127,255]
+const trialRules=['불꽃 추격','십자 포격','쌍둥이 결계','안전 지대','돌진 돌파','왕관 쟁탈']
+const trialHints=['발밑 연속 폭발을 피하세요','십자 모양 포격 사이로 이동','두 수정 사이를 오가세요','포위망 안쪽으로 피하세요','돌진으로 금색 봉인 파괴','왕관 아래에서 버티세요']
+const cleared=k=>G.atlasWins?.[k]||0
+function keysWon(){return [5,11,17,23].filter(k=>cleared(k)).length}
+function sealsWon(n){return trials.slice(n*6,n*6+5).filter((_,i)=>cleared(n*6+i)).length}
+// Each family shares an engraving. Clearing the same site twice never buys
+// a second rank. A better result on any matching site improves the item.
+const sigils=[
+ ['불씨','강공격 적중 시 충격파 피해',40,'%'],
+ ['파도','집결 시 폭풍 대기 시간 감소',1.5,'초'],
+ ['쌍성','동료가 수호자와 족장에게 주는 피해',18,'%'],
+ ['성채','군단이 포격에 받는 피해 감소',20,'%'],
+ ['혜성','돌진 시 천검 충전',4,'%'],
+ ['왕관','집결 시 기사와 군단에 보호막',20,''],
+ ['여명','천검 사용 후 집결 대기 시간 감소',3,'초']
+]
+const sigilOf=k=>k===24?6:k%6
+function sigilRank(i){
+ if(i===6)return cleared(24)
+ return max(cleared(i),cleared(i+6),cleared(i+12),cleared(i+18))
+}
+function sigilBonus(i){return G.sigil===i?sigilRank(i)*sigils[i][2]:0}
+function equipSigil(i){
+ if(!Number.isInteger(i)||i<0||i>6||!sigilRank(i)||G.raid)return
+ G.sigil=i;save();sound('guard')
+}
+function trialLock(k){
+ if(G.raid)return '현재 토벌 진행 중'
+ if(!touring())return '해방한 지역으로 여행하세요'
+ if(k===24)return keysWon()<4?'수호자 4명 필요':''
+ if(floor(k/6)!==chapter)return '해당 지역으로 여행하세요'
+ if(!G.travel.seen[k])return '명소를 먼저 발견하세요'
+ if(k%6===5&&sealsWon(chapter)<3)return '이 지역 일반 토벌 3곳 필요'
+ return ''
+}
+function startTrial(k,rank){
+ if(!Number.isInteger(k)||k<0||k>24||trialLock(k)||travelBlock())return false
+ if(!Number.isInteger(rank)||rank<1||rank>min(3,cleared(k)+1))return false
+ const p=k===24?{x:0,y:0}:waypoints[chapter][k%6]
+ const x=clamp(p.x,-2830,2830),y=clamp(p.y,-1910,1910)
+ regroupAt({x,y,name:trials[k]})
+ G.raid={k,rank,x,y,wave:0,remaining:0,
+  rule:k===24?5:k%6,entered:G.time,fall:G.lost,stage:0}
+ startWave();save();return true
+}
+function startWave(){
+ const q=G.raid
+ q.wave++;q.state='battle';q.clock=0;q.shot=1.8
+ const final=q.k===24,major=q.k%6===5||final
+ q.total=final?6:major?5:4
+ const last=q.wave===q.total
+ const kin=trialSpecies[q.k],count=last?1:6+q.wave*2+q.rank*2
+ const power=1+(q.rank-1)*.78+(major?.28:0)+(final?.6:0)
+ for(let i=0;i<count;i++){
+  const turn=q.wave*1.25+(i%2?-1:1)*(.18+i*.22)
+  const k=last?kin:i%3===0?(q.k*13+i+q.wave)%256:(kin&~7)+(q.wave+i)%8
+  const d=last?215:310+55*(i%3)
+  const u=spawn(k,q.x+cos(turn)*d,q.y+sin(turn)*d*.82)
+  u.trial=true;u.elder=last;u.vanguard=last
+  u.hp=u.max=round((last?12500:200+44*q.wave)*power)
+  u.dmg=(last?40:12)*power;u.speed=last?108:145;u.cd=1.15
+  if(last){q.boss=u.id;q.maximum=u.max;u.t=3;u.oathRank=final?5:major?4:3}
+  bound(u)
+ }
+ q.remaining=count
+ if(last){fx('ring',q.x,q.y,gold,.7,320);sound('war')}
+ else sound('warn')
+ G.hunt.checkpoint=true
+}
+// Guard pairs bind the elder until both flanks have fallen. Their living
+// identities follow the ordinary recruitment / permanent loss rules.
+function bindElder(q){
+ q.guards=0
+ const major=q.k%6===5||q.k===24
+ if(!major&&q.rank===1){placeSeal(q);return}
+ const count=(major?2:1)+(q.k===24?1:0)+q.rank-1
+ for(let i=0;i<count;i++){
+  const angle=q.stage*1.47+TAU*i/count
+  const k=trialSpecies[(chapter*6+(i+2*q.stage)%5)]
+  const u=spawn(k,q.x+405*cos(angle),q.y+385*sin(angle))
+  bound(u)
+  u.trial=true;u.keeper=true;u.vanguard=true;u.t=2
+  u.hp=u.max=(1450+chapter*360)*q.rank
+  u.dmg=33+12*q.rank;u.cd=1;u.oathRank=2
+  q.guards++;q.remaining++
+  fx('ring',u.x,u.y,gold,.5,130)
+ }
+ sound('warn')
+}
+function trialKill(u){
+ const q=G.raid
+ if(!q)return
+ q.remaining--
+ if(u.keeper&&--q.guards===0){placeSeal(q);G.hunt.checkpoint=true}
+ if(q.remaining>0)return
+ q.state=u.elder?'claim':'seal';q.clock=0
+ if(!u.elder)placeSeal(q)
+ G.hunt.checkpoint=true
+}
+function placeSeal(q){
+ let a=q.wave*2.38+q.k*.75+q.stage*2.1
+ const d=q.rule===4?205:168
+ q.beacon={x:q.x+d*cos(a),y:q.y+d*sin(a)}
+ q.progress=0;q.shot=1.35
+}
+function clearTrial(){
+ G.units=G.units.filter(u=>!u.trial&&u.hp>0)
+ G.shots=[];G.mines=[];G.blasts=[];G.march=null
+ G.drop=null;delete G.riders;delete G.swoop;delete H.strike;H.atk=H.dash=0
+ delete G.raid
+}
+function retreatTrial(){
+ if(!G.raid)return
+ const {x,y}=G.raid
+ clearTrial();regroupAt({x,y,name:'토벌 철수'})
+}
+function claimTrial(q){
+ const first=cleared(q.k)<q.rank
+ G.atlasWins??={}
+ G.atlasWins[q.k]=max(cleared(q.k),q.rank)
+ if(G.sigil==null)G.sigil=sigilOf(q.k)
+ G.stars=Object.values(G.atlasWins).reduce((a,b)=>a+b,0)
+ const ore=first?10+5*q.rank:3
+ legacy.ore+=ore
+ G.trialReport={k:q.k,rank:q.rank,ore,lost:G.lost-q.fall,duration:floor(G.time-q.entered),first}
+ if(q.k===24)G.legendEnd=true
+ clearTrial();collectGifts();persist();sound('win')
+ clearInput();mode='report';armed=false;uiTime=0;save()
+}
+function trialTick(dt){
+ const q=G.raid
+ if(q.state==='claim'){
+  if(!G.pending.length)claimTrial(q)
+  return
+ }
+ q.clock+=dt;q.shot-=dt
+ const boss=q.boss&&G.units.find(v=>v.id===q.boss&&v.hp>0)
+ if(boss&&!q.lock&&q.stage<2&&boss.hp<=boss.max*(2-q.stage)/3+.01){
+  q.stage++;q.lock=true
+  if(q.k===24)q.rule=q.stage===1?4:2
+  bindElder(q);G.hunt.checkpoint=true
+ }
+ if(q.beacon){
+  const close=dist(H,q.beacon)<(q.rule===4?86:78)
+  if(close&&(q.rule!==4||H.dash>0)){
+   q.progress+=q.rule===4?1:dt/(q.rule===5?2.5:.7)
+  }else if(!close)q.progress=max(0,q.progress-dt*.26)
+  if(q.progress>=1){
+   fx('ring',H.x,H.y,cyan,.54,210);sound('heal')
+   heal(H,H.max*.15,true)
+   if(q.rule===2&&!q.second){q.second=true;q.progress=0;q.beacon={x:2*q.x-q.beacon.x,y:2*q.y-q.beacon.y}}
+   else{
+    delete q.beacon;delete q.second
+    if(q.lock){q.lock=false;G.hunt.checkpoint=true}
+    else startWave()
+   }
+  }
+ }
+ if(q.shot<=0){
+  const a=ang(q,H),count=[3,5,2,6,3,4][q.rule]
+  q.shot=max(1.35,3.3-q.rank*.34-q.stage*.24)
+  for(let i=0;i<count;i++){
+   const b=i*TAU/(q.rule===1?4:count),r=q.rule===1?(i===4?0:138):q.rule===3?186:q.rule===0||q.rule===4?i*91:121
+   const angle=q.rule===0||q.rule===4?a:b
+   const target=q.rule===5&&q.beacon?q.beacon:H
+   warn({id:q.boss||-1},target.x+r*cos(angle),target.y+r*sin(angle),q.rule===5?86:106,26+q.rank*10,.99+i*.105)
+   G.blasts.at(-1).trial=true
+  }
+ }
+ if(dist(H,q)>735){
+  let a=ang(q,H);H.x=q.x+cos(a)*725;H.y=q.y+sin(a)*725
+ }
 }

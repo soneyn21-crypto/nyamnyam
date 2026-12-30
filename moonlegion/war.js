@@ -8,11 +8,14 @@ const gear=[
  ['불새 흉갑','근접 피격 시 불꽃으로 반격합니다.'],
  ['영혼 나침반','적 처치 시 천검을 더 빠르게 충전합니다.'],
  ['달의 성배','집결 시 아군 전체를 정화하고 피해를 32% 줄입니다.'],
- ['성운의 눈','원소 연계 시 영혼 폭풍 대기 시간이 줄어듭니다.']
+ ['성운의 눈','원소 연계 시 영혼 폭풍 대기 시간이 줄어듭니다.'],
+ ['새벽바람 창','먼 적까지 꿰뚫습니다. 3타는 넓은 부채꼴 찌르기'],
+ ['별모루 망치','느리고 강한 양손 무기 · 3타는 지면 강타와 기절'],
+ ['쌍월도','좌우 연속 베기 · 3타는 교차 베기와 천검 충전']
 ]
 const sites=['솔바람 관문','동쪽 보루','남부 초소','서녘 망루','황혼 전진기지','북녘 봉화대']
 const orders=['돌격','호위','산개']
-let legacy={ranks:[1,0,0,0,0,0,0,0,0],equip:[0,-1,-1],ore:0,conquests:0}
+let legacy={ranks:[1,0,0,0,0,0,0,0,0,0,0,0],equip:[0,-1,-1],ore:0,conquests:0}
 const forgeKey='ml-legion-forge'
 let forgeRaw=null,forgeDamaged=false
 try{
@@ -20,6 +23,7 @@ try{
  if(forgeRaw!==null){
   const old=JSON.parse(forgeRaw)
   if(!old||typeof old!=='object'||Array.isArray(old))throw Error('Invalid forge')
+  if(Array.isArray(old.ranks)&&old.ranks.length===9)old.ranks.push(0,0,0)
   for(const key of ['ranks','equip','ore','conquests']){
    const v=old[key]
    if(Array.isArray(legacy[key])?Array.isArray(v)&&v.length===legacy[key].length&&v.every(Number.isInteger):Number.isFinite(v))legacy[key]=v
@@ -37,7 +41,8 @@ function persist(){
   localStorage.setItem(forgeKey,raw);forgeRaw=raw;forgeDamaged=false
  }catch{msg('장비 기록 저장 실패  ·  저장 공간을 확인하세요','#ff9d9d',6)}
 }
-function worn(k){return legacy.equip[floor(k/3)]===k}
+function gearSlot(k){return k>=9?0:floor(k/3)}
+function worn(k){return legacy.equip[gearSlot(k)]===k}
 const spoils=[3,1,6,2,4,7,5,8,0,1,2,6,4,3,5,8]
 const forgeCost=r=>15*r
 const waveRange=(r=legacy.ranks[0])=>281+16*r
@@ -53,11 +58,14 @@ function gearPower(k,r=legacy.ranks[k]){
   case 6:return 4.4+.38*r
   case 7:return 2+.5*r
   case 8:return .22+.1*r
+  case 9:return 72+r*12
+  case 10:return .48+.14*r
+  case 11:return 2+r*1.5
  }
 }
 function forge(k){
  if(!legacy.ranks[k])return
- let slot=floor(k/3),cost=forgeCost(legacy.ranks[k])
+ let slot=gearSlot(k),cost=forgeCost(legacy.ranks[k])
  if(!worn(k))legacy.equip[slot]=k
  else if(legacy.ore>=cost&&legacy.ranks[k]<5){legacy.ore-=cost;legacy.ranks[k]++}
  else return
@@ -66,7 +74,7 @@ function forge(k){
 function loot(id){
  let k=spoils[chapter*4+id]
  let first=!legacy.ranks[k]
- if(first){legacy.ranks[k]=1;if(legacy.equip[floor(k/3)]<0)legacy.equip[floor(k/3)]=k}
+ if(first){legacy.ranks[k]=1;if(legacy.equip[gearSlot(k)]<0)legacy.equip[gearSlot(k)]=k}
  legacy.ore+=first?8:14;legacy.conquests++;persist()
  G.loot={at:G.time,item:first?k:null,text:(first?'획득  '+gear[k][0]+'   ·   ':'')+'제련석 +'+(first?8:14)}
 }
@@ -378,6 +386,7 @@ function ultimate(){
  if(mode!=='play'||G.charge<99.99)return
  G.charge=0;armed=true;H.inv=1.07
  fx('judgement',H.x,H.y,gold,1.12,427,{weapon:legacy.equip[0],rank:legacy.ranks[legacy.equip[0]]})
+ if(G.sigil===6)G.cd[3]=max(0,G.cd[3]-sigilBonus(6))
  G.drop={x:H.x,y:H.y,t:.38}
  sound('magic')
 }
@@ -474,4 +483,41 @@ function volley(list,foes){
   service(u);shoot(u,v,u.dmg*amount);G.shots.at(-1).rear=true
  }
  G.round=(G.round||0)+n
+}
+
+// Permanent, deterministic rewards. No rolls or timers on the device clock.
+const mounts=[
+ {name:'꽃갈기 포니',speed:.28,color:'#ffca80',perk:'들판 이동 +28%'},
+ {name:'물비늘 수달',speed:.34,color:'#71f5e8',perk:'이동 +34% · 물길 감속 무시'},
+ {name:'잿불 늑대',speed:.42,color:'#ff8f74',perk:'이동 +42% · 받는 피해 −10%'},
+ {name:'별구름 비룡',speed:.58,color:'#d2a0ff',perk:'이동 +58% · 돌진 대기 −20%'}
+]
+function milestones(){
+ const visited=Object.keys(legacy.stamps||{}).length
+ return [
+  ['첫 행군','처치',G.kills,6,0],['창병의 맹세','처치',G.kills,12,9],
+  ['물길 탐험','명소',visited,2,1],['성벽 파괴자','거점 점령',legacy.conquests,2,10],
+  ['달빛 사냥','희귀 영입',legacy.hunts||0,1,11],['불꽃의 안장','거점 점령',legacy.conquests,7,2],
+  ['천공의 주인','지역 수호자',keysWon(),4,3]
+ ]
+}
+function earned(id){return id<4?!!legacy.saddles?.[id]:!!legacy.ranks[id]}
+function collectGifts(){
+ const prizes=[]
+ for(const [, ,have,need,id] of milestones()){
+  if(earned(id)||have<need)continue
+  if(id<4){
+   legacy.saddles??={};legacy.saddles[id]=true
+   if(id===0&&G.riding==null)G.riding=0
+  }else{legacy.ranks[id]=1;legacy.ore+=15}
+  prizes.push(id<4?mounts[id].name:gear[id][0])
+ }
+ if(!prizes.length)return
+ G.delivery={at:G.time,name:prizes.join(' · ')}
+ G.hunt.checkpoint=true;sound('level');persist()
+}
+function rideMount(id){
+ if(!mounts[id]||!earned(id))return
+ G.riding=G.riding===id?null:id
+ sound('guard');save()
 }

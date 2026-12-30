@@ -30,8 +30,9 @@ addEventListener('keydown',e=>{
  if(k==='Space'||k.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
  audioStart()
- if(mode==='nextCycle'){if(k==='Escape')mode='victory';return}
+ if(mode==='nextCycle'){if(k==='Escape')mode='pause';return}
  if(rosterAfter){if(k==='Escape'||k==='KeyV')closeComrades();return}
+ if(k==='KeyU'){command(mode==='command'&&tab===11?-1:11);return}
  if(k==='KeyV'){if(mode==='command'&&tab===8)closeComrades();else openComrades();return}
  if(k==='Escape'&&mode==='command'){command(-1);return}
  if(mode==='command'&&tab===9&&(k==='ArrowLeft'||k==='ArrowRight')){pageRite(k==='ArrowLeft'?-1:1);return}

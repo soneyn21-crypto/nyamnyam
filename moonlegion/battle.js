@@ -65,7 +65,7 @@ function checkExpedition(g){
  const list=(a,n)=>Array.isArray(a)&&(n==null||a.length===n)
  const objects=a=>list(a)&&a.every(o=>o&&typeof o==='object'&&!Array.isArray(o))
  const numbers=(a,n)=>list(a,n)&&a.every(Number.isFinite)
- if(!actor(g?.H)||g.H.hp<=0||!Number.isInteger(g.region)||g.region<0||g.region>3||
+ if(!actor(g?.H)||(g.H.hp<=0&&g.fallen!==true)||!Number.isInteger(g.region)||g.region<0||g.region>3||
     ![g.level,g.xp,g.time,g.id,g.kills,g.lost].every(Number.isFinite)||
     !objects(g.camps)||g.camps.length!==4||!g.camps.every(o=>typeof o.won==='boolean')||!list(g.units)||!g.units.every(unit)||
     !list(g.pending)||!g.pending.every(p=>unit(p?.u)&&Number.isFinite(p.t))||
@@ -76,6 +76,16 @@ function checkExpedition(g){
     (g.hunt?.zone===g.region&&(!objects(g.fields)||!objects(g.mines)))||
     (g.trophies!=null&&!objects(g.trophies))||(g.travel&&(!g.travel.seen||typeof g.travel.seen!=='object')))
   throw Error('Invalid expedition data')
+ if(g.raid||g.trialReport){
+  const q=g.raid||g.trialReport
+  if(!Number.isInteger(q.k)||q.k<0||q.k>24||![1,2,3].includes(q.rank)||!g.travel?.peace||
+    g.raid&&(!pos(q)||!['battle','seal','claim'].includes(q.state)||!Number.isFinite(q.shot)||
+    q.remaining!==g.units.filter(v=>v.trial&&v.hp>0).length||
+    (q.guards||0)!==g.units.filter(v=>v.keeper&&v.hp>0).length||
+    q.beacon&&(!pos(q.beacon)||!Number.isFinite(q.progress))||
+    !q.beacon&&(q.state==='seal'||q.lock&&!q.guards)))
+   throw Error('Invalid trial')
+ }
  return g
 }
 function protectSave(reason,raw,backup){
@@ -106,10 +116,8 @@ function save(){
  try{
   // A suspended tab must not overwrite a newer checkpoint or undo a defeat.
   if((localStorage.getItem(saveKey)??null)!==lastRaw)return protectSave('changed')
-  if(H.hp<=0||mode==='defeat'){
-   localStorage.removeItem(saveKey);lastRaw=null
-   localStorage.removeItem(backupKey)
-  }else{
+  if(H.hp<=0&&!G.fallen)return
+  {
    const raw=encodeExpedition(G)
    if(raw===lastRaw)return
    // Mirror the SAME checkpoint. Rolling back one save could resurrect a fallen ally.
@@ -135,7 +143,7 @@ function init(restore=false,cycle=1){
  let backup
  try{lastRaw=localStorage.getItem(saveKey)??null}
  catch{return protectSave('unavailable')}
- // Absence is intentional on defeat, including in older clients.
+ // Only a missing primary starts a fresh journey.
  if(!restore||lastRaw===null)return startExpedition(null,cycle)
  try{return startExpedition(checkExpedition(decodeExpedition(lastRaw)),cycle)}
  catch{
@@ -177,6 +185,9 @@ function startExpedition(snapshot,cycle){
  }
  loadMagic();initWar();initTravel();initComrades();refreshBonds(friends())
  cam.x=H.x;cam.y=H.y;cam.zoom=1
+ if(G.fallen){mode='defeat';return}
+ if(G.trialReport){mode='report';return}
+ if(G.riding!=null&&(!mounts[G.riding]||!earned(G.riding)))delete G.riding
  mode=G.choices?'level':'play'
  if(!touring()&&G.camps[3].won&&!G.pending.length){
   G.peak=max(G.peak,friends().length)
@@ -185,9 +196,45 @@ function startExpedition(snapshot,cycle){
 }
 function restartExpedition(){
  if(!['confirm','nextCycle','defeat'].includes(mode))return
- const cycle=mode==='nextCycle'||G.travel.complete?G.cycle+1:mode==='defeat'?G.cycle:1
- init(false,cycle)
- save()
+ if(mode==='defeat'){returnToCamp();return}
+ if(mode!=='nextCycle'&&!G.travel.complete)return
+ // The next campaign changes the battlefield. Individual survivors, IDs,
+ // veteran records, skills and weapons stay in the same save.
+ G.cycle++;G.units=friends();G.region=0
+ G.travel={seen:{...G.travel.seen},far:0}
+ G.camps=camps.map(()=>({won:false,awake:false,phase:0}))
+ for(const key of ['front','hunt','raid','pact','loot','prize','legendEnd','swoop','riders','footpath','bastion','waveGuard'])delete G[key]
+ G.shots=[];G.blasts=[];G.mines=[];G.cd.fill(0)
+ settle();initWar();resetParty({x:0,y:0});save()
+}
+function resetParty(point){
+ clearInput();armed=false;effects=[];shake=hitstop=combat=0
+ G.march=null;G.hunt.tracking=false;G.recall=1
+ Object.assign(H,{x:point.x,y:point.y,hp:H.max,inv:3,atk:0,dash:0,chain:0,combo:0})
+ delete H.strike;cleanMagic(H)
+ const group=friends()
+ group.forEach((u,i)=>{
+  const d=min(212,56+sqrt(i)*15),a=i*2.4
+  Object.assign(u,{x:H.x+d*cos(a),y:H.y+d*sin(a)*.72,vx:0,vy:0,atk:0,cd:.35,hp:u.max})
+  delete u.exitRun;delete u.evade;cleanMagic(u)
+ })
+ refreshBonds(group);cam.x=H.x;cam.y=H.y;mode='play'
+}
+function returnToCamp(){
+ if(!G.fallen)return
+ delete G.fallen
+ if(G.raid)clearTrial()
+ for(const k of ['sky','reef','ore','mirage','eclipse','tide','drop','swoop','riders','waveGuard','bastion','footpath'])delete G[k]
+ G.units=G.units.filter(u=>u.hp>0)
+ G.shots=[];G.blasts=[];G.siege=[];G.mines=[];G.cd.fill(0)
+ const safe=camps.filter((a,i)=>G.camps[i].won)
+ const camp=nearestCamp(safe)
+ resetParty(camp)
+ if(!touring()&&G.camps[3].won&&!G.pending.length)mode=chapter===3?'victory':'pass'
+ msg((camp.name||'첫 야영지')+' 복귀  ·  생존자 회복',cyan,4);save()
+}
+function nearestCamp(safe){
+ return safe.sort((a,b)=>dist(a,H)-dist(b,H))[0]||{x:0,y:0}
 }
 function spawn(k,x,y,home=-1,good=false,boss=false){
  let [hp,dmg,range,speed,rate]=stats[k],difficulty=1+max(0,home)*.42+(G.cycle-1)*.28+chapter*.47
@@ -241,7 +288,7 @@ function burst(x,y,col,n=9,s=1){
  for(let i=0;i<n;i++){let a=TAU*i/n+fxRoll()*.33;fx('dust',x,y,col,.28+fxRoll()*.36,4+fxRoll()*5,{vx:cos(a)*(35+fxRoll()*70)*s,vy:sin(a)*70*s})}
 }
 function heal(u,v,show=false){
- if(u.hp<=0||u.boss&&!u.good||active(u,'봉인'))return
+ if(u.hp<=0||(u.boss||u.elder)&&!u.good||active(u,'봉인'))return
  if(u.good&&u.role===4)v*=1+.2*bonds[27]
  if(active(u,'축복'))v*=1.67
  let h=min(u.max-u.hp,v*(u.wounded>0?.41:1)*(u!==H&&u.k>>3===9?1.5:1)*(u.good?1+bonds[9]*.12:1));u.hp+=h
@@ -282,6 +329,10 @@ function hurt(u,d,from,force=0,dash=false){
   else if(!(u.open>G.time))d*=.72
   force=0
  }
+ if(from.good&&u.elder&&G.raid){
+  if(G.raid.lock)return
+  d*=from===H?1:.36;force=0
+ }
  if(from.good&&from!==H){
   // Only legion attacks. The knight's direct damage and seal breaks stay unchanged.
   if(!u.good&&from.k!=null)d*=G.order===0?1.15:G.order===2?.85:1
@@ -290,6 +341,9 @@ function hurt(u,d,from,force=0,dash=false){
   if(from.role===1)d*=1+.12*bonds[22]
   if(from.role===5)d*=1+.1*bonds[29]
  }
+ if(from.good&&from!==H&&(u.elder||u.boss)&&G.sigil===2)d*=1+sigilBonus(2)/100
+ if(u.good&&u!==H&&G.sigil===3&&from.r&&from.s)d*=1-sigilBonus(3)/100
+ if(from.good&&G.stars)d*=1+.008*G.stars
  if(from.good)force*=1+.1*bonds[30]
  d=shieldHit(u,amendHit(u,from,d),from);if(d<=0)return
  if(u.good){combat=4;if(u!==H)u.wounded=3}
@@ -311,7 +365,7 @@ function hurt(u,d,from,force=0,dash=false){
   if(f===15)force=0
  }
  if(!u.good&&u.boss)d*=1+.1*bonds[11]
- if(u===H){H.inv=.38;shake=max(shake,5);sound('pain');if(G.guide)G.guide=false}
+ if(u===H){if(G.riding===2)d*=.9;H.inv=.38;shake=max(shake,5);sound('pain');if(G.guide)G.guide=false}
  if(u.good&&G.recall>0)d*=.28
  if(u===H&&G.order===1&&G.units.some(a=>a.good&&!a.rear&&a.hp>0&&dist(a,H)<225))d*=.85
  if(u.good&&u!==H)d*=(G.order===1&&dist(u,H)<225?.76:1)*(G.banner===(u.k>>3)?.75:1)*(.86-.06*u.t)*(1-bonds[2]*.05)
@@ -325,6 +379,7 @@ function hurt(u,d,from,force=0,dash=false){
  }else d=max(1,round(d))
  if(u.alpha&&!u.good)d=min(d,max(0,u.hp-barrier(u)))
  const loss=from===H&&!u.good&&!u.boss&&!u.alpha?min(d,u.hp):0
+ if(u.elder&&G.raid)d=min(d,max(0,u.hp-u.max*(2-G.raid.stage)/3))
  u.hp-=d;u.flash=.12
  if(!u.good)recordBlow(from,u,d)
  if(from.good&&from!==H&&!u.good&&from.k!=null&&typeof mixer!=='undefined'&&mixer&&dist(H,u)<315)sound('unit')
@@ -351,6 +406,8 @@ function hurt(u,d,from,force=0,dash=false){
  }
  if(u.alpha)endHunt(u,true)
  gainMastery();G.charge=min(100,G.charge+(worn(6)?gearPower(6):3.85)*(1+.06*bonds[26]));G.kills++;G.xp+=u.boss?3:1;G.guide=false
+ if(u.trial)trialKill(u)
+ if(G.kills===6||G.kills===12)collectGifts()
  heal(H,G.perks[6]*3+bonds[3])
  if(u.boss){
   if(G.march?.fort===u.home)G.march=null
@@ -360,7 +417,7 @@ function hurt(u,d,from,force=0,dash=false){
    G.blasts=G.blasts.filter(b=>!b.cap||b.id!==u.id)
    G.hunt.cool=max(G.hunt.cool,G.time+4)
   }
-  recordFort();G.camps[u.home].won=true;loot(u.home);G.hunt.checkpoint=true
+  recordFort();G.camps[u.home].won=true;loot(u.home);collectGifts();G.hunt.checkpoint=true
   if(u.k===24)delete G.duskResult
   if(u.k===32){delete G.tideResult;G.hunt.cool=max(G.hunt.cool,G.time+4)}
   if(u.k===40){delete G.reefResult;G.hunt.cool=max(G.hunt.cool,G.time+4)}
@@ -372,18 +429,19 @@ function hurt(u,d,from,force=0,dash=false){
   for(let ally of friends())heal(ally,ally.max*.38,true)
  }
  burst(u.x,u.y-22,cyan,13)
- let v={...u};convert(v);G.pending.push({u:v,t:.62})
+ let v={...u};delete v.trial;delete v.elder;delete v.keeper;convert(v);G.pending.push({u:v,t:.62})
  fx('soul',u.x,u.y-16,cyan,.63,25)
 }
 function levelCheck(){
  if(G.level>=33||G.xp<need())return
  // XP stays banked. Never interrupt a live siege or an enemy ground warning.
- if(G.blasts.length||G.siege.some(b=>!b.side)||G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage)return
+ if(G.raid||G.blasts.length||G.siege.some(b=>!b.side)||G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage)return
  G.xp-=need();G.level++;H.max+=14;heal(H,H.max*.135)
- let pool=perks.map((_,i)=>i).filter(i=>G.perks[i]<4)
- G.choices=[]
- while(G.choices.length<3&&pool.length)G.choices.push(pool.splice(floor(roll('blessing')*pool.length),1)[0])
- if(!G.choices.length){G.choices=null;return}
+ if(G.perks.reduce((a,b)=>a+b,0)>=16){
+  msg('Lv. '+G.level+'   체력 +14  ·  공격력 상승',gold);return
+ }
+ // Permanent training. Never reroll or take back an earned legacy upgrade.
+ G.choices=[0,4,5,6,7,3,2,1].filter(k=>G.perks[k]<4)
  mode='level';uiTime=0;sound('level');clearInput();save()
 }
 function choose(i){
@@ -395,7 +453,8 @@ function choose(i){
  G.choices=null;mode='play';H.inv=.45;fx('ring',H.x,H.y,gold,.7,170);burst(H.x,H.y-27,gold,24,2)
  msg(perks[n][0]+' 강화'+([3,5,7].includes(G.level)?'  ·  군단 진화!':''),gold);sound('up');save()
 }
-function finish(win){mode=win?'victory':'defeat';uiTime=0;clearInput();save();sound(win?'win':'loss')}
+function finish(win){if(!win&&!G.fallen){G.fallen=true;G.falls=(G.falls||0)+1;H.hp=0;delete H.strike}
+ mode=win?'victory':'defeat';uiTime=0;clearInput();save();sound(win?'win':'loss')}
 function cool(i,s){G.cd[i]=G.cool[i]=s}
 function nearest(u,list,range){let v=null;for(let a of list)if(a.hp>0){let d=dist(a,u);if(d<range){range=d;v=a}}return v}
 function inputVec(){
@@ -413,7 +472,7 @@ function use(i){
  const cooling=G.cd[i]>.001
  if(i===0||!cooling)armed=true
  if(cooling)return
- let {x,y}=inputVec(),P=G.perks,t=tier(),en=G.units.filter(u=>!u.good&&u.hp>0),target=nearest(H,en.filter(u=>!u.boss||!ward(u)),395)||nearest(H,en,325)
+ let {x,y}=inputVec(),P=G.perks,t=tier(),en=G.units.filter(u=>!u.good&&u.hp>0),target=nearest(H,en.filter(u=>!(u.elder&&G.raid?.lock)&&(!u.boss||!ward(u))),395)||nearest(H,en,325)
  if(G.hunt.tracking&&rareEnemy()&&dist(H,rareEnemy())<233)target=rareEnemy()
  let dir=target?ang(H,target):x||y?atan2(y,x):H.face>0?0:PI
  if(aim&&held){let v=screenWorld(aim);dir=atan2(v.y-H.y+29,v.x-H.x)}
@@ -421,33 +480,14 @@ function use(i){
  let power=26+G.level*2.65
  if(i===0){
   H.face=cos(dir)>=0?1:-1;H.combo=H.chain>0?(H.combo+1)%3:0;H.chain=.79
-  const heavy=H.combo===2,r=125+7*bonds[18]+12*P[0]+t*9+(heavy?29:0)
-  cool(0,(heavy?.47:.3)/(1+.18*P[7])*(active(H,'냉각')?1.4:1)*(active(H,'가속')?.72:1));H.atk=.21;H.angle=dir
-  fx('slash',H.x,H.y-26,t===3?gold:cyan,.21,r,{dir,heavy,flip:H.combo===1,tier:t,weapon:legacy.equip[0],rank:legacy.ranks[legacy.equip[0]]});sound('swing')
-  let hit=null,blocked=null,contacts=0
-  for(let u of en){
-   let a=ang(H,u)
-   if(dist(H,u)<r+(u.boss?30:7)&&(heavy||cos(a-dir)>-.05)){
-    const hpBefore=u.hp
-    hurt(u,power*(1+.35*P[0]+bonds[8]*.08+bonds[25]*.05)*(heavy?1.67:1),H,heavy?376:111)
-    if(u.hp<hpBefore){
-     contacts++
-     burst(u.x,u.y-33,heavy?gold:light,6)
-     if(!hit||dist(H,u)<dist(H,hit))hit=u
-    }else if(!blocked){
-     blocked=u;fx('glance',u.x,u.y-26,cyan,.22,36,{dir:a})
-    }
-   }
-  }
-  if(heavy&&worn(0))weaponWave(dir)
-  if(heavy&&legacy.job===0)careerAttack(dir,en)
-  if(heavy)echoSkill(en)
-  if(heavy&&hit&&G.moonId)moonHunt(en)
-  if(hit){
-   if(typeof bladeContact==='function')bladeContact(hit,heavy?'finisher':'cut',contacts)
-   else hitstop=max(hitstop,heavy?.064:.03)
-   if(heavy&&G.standardId)standardAttack(hit,en)
-  }else if(blocked)sound('guard')
+  const heavy=H.combo===2,w=legacy.equip[0],rank=legacy.ranks[w]
+  const pace=(heavy?.47:.3)*weaponTempo(w)/(1+.18*P[7])*(active(H,'냉각')?1.4:1)*(active(H,'가속')?.72:1)
+  const duration=pace*.96
+  cool(0,pace);H.atk=duration;H.angle=dir;H.duration=duration
+  const reach=125+7*bonds[18]+12*P[0]+t*9+(heavy?29:0)
+  const r=reach+(w===9?gearPower(9,rank):w===11?-16:w===2?15:0)
+  H.strike={dir,w,rank,r,heavy,delay:duration*(heavy?.39:.31),combo:H.combo}
+  sound('swing')
  }else if(i===1){
   const prey=rareEnemy(),cap=growingCap()
   const auto=!pad.x&&!pad.y&&!keys.KeyW&&!keys.KeyA&&!keys.KeyS&&!keys.KeyD&&!keys.ArrowUp&&!keys.ArrowLeft&&!keys.ArrowRight&&!keys.ArrowDown
@@ -456,8 +496,9 @@ function use(i){
   else if(x||y)dir=atan2(y,x)
   if(worn(4))for(let u of friends())if(dist(H,u)<195){status(u,'수막',2);u.shield=gearPower(4)}
   if(G.lotusId)lotusPath(dir)
+  if(G.sigil===4)G.charge=min(100,G.charge+sigilBonus(4))
   H.da=dir;H.dash=.19;H.inv=.37;H.dashHits=[];H.face=cos(dir)>=0?1:-1
-  cool(1,1.7*.8**P[1]*(1-.08*bonds[10]));sound('dash')
+  cool(1,1.7*(G.riding===3?.8:1)*.8**P[1]*(1-.08*bonds[10]));sound('dash')
  }else if(i===2){
   if(G.stoneId)raiseBastion()
   const r=238+bonds[20]*12+t*18+30*P[2]
@@ -471,11 +512,13 @@ function use(i){
   if(contact&&typeof bladeContact==='function')bladeContact(contact,'storm',n)
  }else{
   const risk=dangerCount()
+  if(G.sigil===1)G.cd[2]=max(0,G.cd[2]-sigilBonus(1))
   let scatterMap
   cool(3,11-P[3]-.6*bonds[5]);G.recall=2.2;fx('ring',H.x,H.y,'#79ffd5',.74,300);sound('heal')
   for(let u of [H,...friends()]){
    if(worn(7)){cleanMagic(u);status(u,'방벽',gearPower(7))}
    if(legacy.job===2&&!u.rear)spiritGuard(u)
+   if(G.sigil===5&&!u.rear){status(u,'수막',3);u.shield=max(u.shield||0,sigilBonus(5))}
    u.wounded=0;heal(u,u.max*((u===H?.23:.42)+(hasSpirit(0)?.08:0)+.12*P[3]+.06*bonds[4]+.04*bonds[28]),true)
    if(dist(u,H)>245){
     let a=ang(H,u);u.x=H.x+cos(a)*115;u.y=H.y+sin(a)*115;burst(u.x,u.y,cyan,5)
@@ -491,7 +534,49 @@ function use(i){
   }
   msg((risk?'긴급 집결!  위험 지역 이탈':'집결!  회복')+(umbrella?' · 포자 우산 3초':' · 피해 감소'),'#96ffcd',1.5)
  }
- if(i===0||i===2)groupStrike(strikeStart)
+ if(i===2)groupStrike(strikeStart)
+}
+function weaponTempo(w){return w===10?1.32:w===11?.73:w===2?1.12:w===1?.91:1}
+function landStrike(){
+ const {dir,r,w,rank,heavy,combo}=H.strike
+ delete H.strike
+ const strikeStart=effects.length,en=G.units.filter(u=>!u.good&&u.hp>0)
+ const t=tier(),P=G.perks
+ const power=(26+G.level*2.65)*(1+.075*(rank-1))*(w===10?1.48:w===11?.79:w===2?1.21:w===1?.95:1)
+ fx('slash',H.x,H.y-26,t===3?gold:cyan,H.atk||.1,r,{dir,heavy,flip:combo===1,tier:t,weapon:w,rank})
+  let hit=null,blocked=null,contacts=0
+  for(let u of en){
+   let a=ang(H,u)
+   const facing=cos(a-dir),range=dist(H,u)
+   const aligned=w===9?(facing>0&&abs(sin(a-dir))*range<(heavy?108:56)+(u.boss?26:0)):heavy||facing>-.05
+   if(range<r+(u.boss?30:7)&&aligned){
+    const hpBefore=u.hp
+    hurt(u,power*(1+.35*P[0]+bonds[8]*.08+bonds[25]*.05)*(heavy?1.67:1),H,heavy?376:111)
+    if(u.hp<hpBefore){
+     contacts++
+     if(w===10&&heavy&&u.hp>0&&!u.boss&&!u.alpha&&!u.elder)status(u,'기절',gearPower(10,rank))
+     burst(u.x,u.y-33,heavy?gold:light,6)
+     if(!hit||dist(H,u)<dist(H,hit))hit=u
+    }else if(!blocked){
+     blocked=u;fx('glance',u.x,u.y-26,cyan,.22,36,{dir:a})
+    }
+   }
+  }
+  if(heavy&&hit&&G.sigil===0){
+   fx('ring',hit.x,hit.y,'#ff954f',.34,162)
+   for(const v of en)if(dist(hit,v)<162)hurt(v,power*sigilBonus(0)/100,H,80)
+  }
+  if(heavy&&w===0)weaponWave(dir)
+  if(heavy&&legacy.job===0)careerAttack(dir,en)
+  if(heavy)echoSkill(en)
+  if(heavy&&hit&&G.moonId)moonHunt(en)
+  if(hit){
+   if(typeof bladeContact==='function')bladeContact(hit,heavy?'finisher':'cut',contacts)
+   else hitstop=max(hitstop,heavy?.064:.03)
+   if(heavy&&w===11)G.charge=min(100,G.charge+gearPower(11,rank))
+   if(heavy&&G.standardId)standardAttack(hit,en)
+  }else if(blocked)sound('guard')
+ groupStrike(strikeStart)
 }
 // The first chief teaches dash interruption. The earned canopy belongs to that
 // individual, not the species, codex, career or next expedition.
@@ -1129,9 +1214,9 @@ function bound(u){
 }
 function report(k,plus){arrivals.unshift({k,plus,t:2.35});arrivals.length=min(2,arrivals.length)}
 function update(dt){
- if(!armed)return
+ if(!armed||G.fallen)return
  wardFrame={}
- try{advanceBattle(dt)}finally{wardFrame=null}
+ try{advanceBattle(dt)}finally{wardFrame=null;if(G.fallen)save()}
 }
 function advanceBattle(dt){
  let P=G.perks
@@ -1177,6 +1262,7 @@ function advanceBattle(dt){
    if(a.u.alpha){
     legacy.hunts=(legacy.hunts||0)+1
     if(noteRite(a.u)&&G.prize?.id===a.u.id)G.prize.learned=true
+    collectGifts()
     persist()
    }
    record(a.u.k);G.history[a.u.k]=(G.history[a.u.k]||0)+1;fx('ring',a.u.x,a.u.y,cyan,.39,40)
@@ -1193,13 +1279,15 @@ function advanceBattle(dt){
    }
   }
  }
+ if(G.raid){trialTick(dt);if(mode!=='play')return}
  if(G.ore||G.bastion)oreTick(dt)
  mirageTick(dt);wildTick(dt);magicTick(H,dt);if(mode!=='play')return
  if(G.drop&&(G.drop.t-=dt)<=0)fallSword()
  if(G.riders)rideTick(dt)
  if(G.swoop)diveTick(dt)
  if(G.footpath&&(G.footpath.until<=G.time||!livingMember(G.footpath.id)))delete G.footpath
- if(held||keys.KeyJ||((typeof mobile!=='undefined'&&mobile&&G.auto)||G.march)&&G.cd[0]<=0&&G.units.some(u=>!u.good&&u.hp>0&&dist(H,u)<128+G.perks[0]*12+tier()*9))use(0)
+ if(H.strike&&(H.strike.delay-=dt)<=0)landStrike()
+ if(held||keys.KeyJ||((typeof mobile!=='undefined'&&mobile&&G.auto)||G.march)&&G.cd[0]<=0&&G.units.some(u=>!u.good&&u.hp>0&&dist(H,u)<(worn(9)?195:worn(11)?108:128)+G.perks[0]*12+tier()*9))use(0)
  let {x,y}=inputVec()
  if(H.dash>0){
   let len=1120*min(dt,H.dash);H.dash-=dt
@@ -1214,6 +1302,7 @@ function advanceBattle(dt){
   }
  }else{
   H.slow=max(0,(H.slow||0)-dt);let speed=(246+P[7]*14)*(1+.05*bonds[6])*(H.slow?.75:1)*(active(H,'가속')?1.23:1)*(!hasSpirit(1)&&(lakeAt(H.x,H.y)||canal(H.x,H.y))?.76:1)
+  if(G.riding!=null){const ride=mounts[G.riding];speed*=1+ride.speed*(combat>0?.32:1);if(G.riding===1&&!hasSpirit(1)&&(canal(H.x,H.y)||lakeAt(H.x,H.y)))speed/=.76}
   if(G.march?.trip&&combat<=0&&!G.units.some(u=>!u.good&&u.hp>0&&dist(H,u)<400))speed*=stampCount()>=3?1.62:1.32
   H.x+=x*speed*dt;H.y+=y*speed*dt
   if(x&&H.atk<=0)H.face=Math.sign(x)
@@ -1222,7 +1311,7 @@ function advanceBattle(dt){
  bound(H)
  if(G.eclipse)eclipseTick(dt)
  if(G.footpath)stepOnLeaf(H)
- H.walk=moving?H.walk+dt*13:0
+ H.walk=moving?H.walk+dt*(G.riding!=null?10:13):0
  if(moving&&fxRoll()<dt*9)fx('puff',H.x-14*x,H.y,'#fff7c3',.4,8)
  let all=friends(),[allies,rear]=ranks(all),party=[H,...allies]
  G.peak=max(G.peak,all.length)
@@ -1263,7 +1352,7 @@ function advanceBattle(dt){
  let unlocked=targetCamp()===3
  let enemies=G.units.filter(u=>!u.good&&u.hp>0&&(u.home!==3||unlocked)&&dist(u,H)<1070)
  detonate(dt,enemies,party);if(mode!=='play')return
- let attackable=enemies.filter(v=>dist(v,H)<[425,260,375][G.order]&&(!v.boss||!ward(v)))
+ let attackable=enemies.filter(v=>!(v.elder&&G.raid?.lock)&&dist(v,H)<[425,260,375][G.order]&&(!v.boss||!ward(v)))
  let t=tier(),spreading=G.siege.some(b=>b.response==='spread')
  const alert=G.blasts.length||G.siege.some(b=>!b.side)
  if(!spreading&&alert)guideTroops(allies)
@@ -1317,6 +1406,7 @@ function advanceBattle(dt){
    dest={x:H.x+cos(a)*rad-H.face*32,y:H.y+sin(a)*rad*.78}
    if(u.retreatUntil>G.time)dest={x:H.x-H.face*62,y:H.y+18}
    let far=dist(u,H)
+   if(G.riding!=null&&moving)speed*=1.28
    if(far>665){u.x=dest.x;u.y=dest.y;burst(u.x,u.y,cyan,4)}
    else if(far>465||regroup)speed*=1.62
    else enemy=targeting(u,attackable,G.order===0?450:345)
@@ -1328,6 +1418,13 @@ function advanceBattle(dt){
    if(u.alpha){
     enemy=dist(H,u)<485&&u.escape>=6?H:null
     if(!enemy)dest={x:u.x,y:u.y}
+   }
+   if(u.trial)enemy=u.elder?H:targeting(u,party,900)||H
+   if(u.keeper){
+    speed=0;u.vx=u.vy=0
+    if(u.age>1.5&&!(u.siege>G.time)){
+     u.siege=G.time+3;warn(u,u.x,u.y,142,48,1.23)
+    }
    }
    if(u.boss&&awake&&dist(H,dest)<345)enemy=H
    if(u.guard&&dist(H,dest)<520&&dist(u,H)>250)enemy=H
@@ -1472,7 +1569,7 @@ function advanceBattle(dt){
  G.shots=G.shots.filter(b=>b.t>0)
  for(let b of G.blasts){
   b.t-=dt
-  if(b.t<=0&&enemies.some(v=>v.id===b.id&&v.hp>0)){
+  if(b.t<=0&&(b.trial?G.raid&&G.raid.state!=='claim':enemies.some(v=>v.id===b.id&&v.hp>0))){
    if(b.night)fx('duskSeal',b.x,b.y,'#ff798d',.45,b.r)
    if(b.ridge)fx('ridge',b.x,b.y,'#ff9260',.59,b.r)
    if(b.cap)fx('bloom',b.x,b.y,'#ff6a50',.49,b.r)

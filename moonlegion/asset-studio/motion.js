@@ -1,75 +1,106 @@
 // Render-only motion library. Input is normalized clip time. No save or simulation writes.
 const SwordMotion=(()=>{
  const smooth=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
- function pose(combo,time){
+ // Local axes follow the target. The hand goes through guard, load,
+ // contact, follow-through and recovery. Feet and torso counter-rotate.
+ function pose(combo,time,weapon=0){
   const heavy=combo===2,sign=combo===1?-1:1
-  const swept=1-(1-min(time/.68,1))**3,settle=smooth((time-.54)/.46)
-  // The gameplay hit is immediate. Start on contact and spend the rest of the clip following through.
-  const angle=(heavy?4.72:1.63)*swept
-  return {angle,sign,heavy,settle,turn:(angle-.22*settle)*sign,
-   drive:(heavy?19:13)*(1-settle)*(.78+.22*sin(min(1,time*3)*PI)),
-   lean:sign*(heavy?.27:.14)*sin(PI*time),reach:(heavy?1.4:1.23)-.14*settle}
+  const hit=heavy?.39:.31
+  const pull=smooth(time/(hit*.58)),snap=smooth((time-hit*.58)/(hit*.42))
+  const through=smooth((time-hit)/.26),settle=smooth((time-hit-.26)/(.74-hit))
+  const load=pull-snap,drive=snap-.38*through-.62*settle
+  const spear=weapon===9,hammer=weapon===10,dual=weapon===11
+  const arc=spear?.21:hammer?1.63:dual?1.24:heavy?2.02:1.47
+  const turn=sign*(-.68*(1-pull)-arc*load+(spear?.15:hammer?.74:arc)*through*(1-settle)-.68*settle)
+  return {heavy,sign,load,drive,turn,settle,
+   thrust:(spear?37:hammer?12:heavy?23:17)*drive-9*load,
+   lean:sign*(.21*drive-.26*load+.15*through*(1-settle)),bend:load*6+drive*3,
+   reach:(spear?1.07:1.1)+.16*drive,extension:26+drive*(spear?19:10)-load*5}
  }
  function knight(tier,walk,facing,combo,dir,time,kit=legacy){
-  const b=pose(combo,time)
-  let a=dir+b.turn,dx=b.drive*cos(dir),dy=b.drive*sin(dir)
-  withAt(dx,dy,1,b.lean,()=>hero(tier,walk,1,facing,kit))
-  const x=dx+32*cos(a),y=dy-26+32*sin(a)
-  let arm=new Path2D();arm.moveTo(dx,dy-25);arm.lineTo(x,y)
-  paint(arm,null,ink,13);paint(arm,null,tier>1?gold:'#7850b9',7)
-  withAt(x,y,b.reach,a+PI/2,()=>{
-   knightBlade(tier,kit.equip[0],kit.ranks[kit.equip[0]])
-   dot(0,0,6,'#523663',ink,2.4);dot(-2,-2,2,light)
-  })
+  const w=kit.equip[0],b=pose(combo,time,w),a=dir+b.turn*facing
+  const dx=b.thrust*cos(dir),dy=b.thrust*sin(dir),y=dy-23+b.bend
+  const two=w===10||w===9||w===2
+  const gripX=dx+b.extension*cos(a),gripY=y+b.extension*sin(a)
+  function arm(x0,y0,x1,y1,side){
+   const arm=new Path2D();arm.moveTo(x0,y0)
+   arm.lineTo((x0+x1)/2-5*side,(y0+y1)/2+8)
+   arm.lineTo(x1,y1);c.lineCap='round';paint(arm,null,ink,15);paint(arm,null,tier>1?gold:'#8552c9',8)
+   dot(x1,y1,6.5,'#55367a',ink,2.7);dot(x1-2,y1-3,2.2,light)
+  }
+  const back=()=>{
+   const angle=dir-b.turn*facing+facing*.36,off=w===11?33:-21
+   const x=dx+cos(angle)*off,yy=y+sin(angle)*off
+   if(w===11)withAt(x,yy,b.reach,angle+PI/2,()=>knightBlade(tier,w,kit.ranks[w]))
+   arm(dx-12*facing,y,x,yy,-facing)
+  }
+  if(!two)back()
+  const front=()=>{
+   arm(dx+10*facing,y,gripX,gripY,facing)
+   withAt(gripX,gripY,b.reach,a+PI/2,()=>{
+    knightBlade(tier,w,kit.ranks[w])
+    dot(0,0,6,'#523663',ink,2.4);dot(-2,-2,2,light)
+   })
+   if(two)arm(dx-11*facing,y+3,gripX-14*cos(a),gripY-14*sin(a),-facing)
+  }
+  if(sin(a)<-.4)front()
+  withAt(dx*.68,dy*.62+b.bend,1,b.lean*facing,()=>hero(tier,walk,1,facing,kit,b))
+  if(sin(a)>=-.4)front()
  }
  function cut(f,t){
-  const b=pose(f.heavy?2:f.flip?1:0,t)
-  const end=b.angle-.22*b.settle,span=(b.heavy?1.61:1.36)+b.angle
-  const start=end-span*(1-smooth((t-.17)/.83)),r=f.r
-  const rank=f.rank||1,forge=rank>1||f.weapon>0
-  const [co,hi,shade]=forge?Regalia.tones[f.weapon]:[b.heavy?'#ffcc4e':f.co,'#fff6ad',b.heavy?'#fe612a':'#7441ff']
-  c.rotate(f.dir);if(b.sign<0)c.scale(1,-1)
-  c.translate(b.drive,0)
-  function strip(radius,w,color,offset=0){
-   let arc=new Path2D(),n=b.heavy?44:24
-   arc.arc(0,0,radius,start+offset,end+offset)
-   for(let i=n;i>=0;i--){
-    let k=i/n,a=start+offset+(end-start)*k,d=radius-w*sin(PI*k)*(.18+k)
-    arc.lineTo(d*cos(a),d*sin(a))
-   }
-   arc.closePath();paint(arc,color)
-  }
-  strip(r,b.heavy?95:76,shade+'ac')
-  strip(r,52,co);strip(r-1,25,'#ffffff')
-  strip(r*.74,9,light,-.22);strip(r*1.065,5,co+'d8',-.08)
-  if(f.tier>=2)strip(r*.63,6,shade,-.31)
-  if(rank>=3){
-   strip(r*.84,8,hi,-.09)
-   for(let j=0;j<rank+(b.heavy?3:0);j++){
-    let u=(j+.5)/(rank+(b.heavy?3:0))
-    withAt(0,0,1,start+(end-start)*u,()=>{
-     withAt(r*(.92+.16*t),0,(rank===5?1.2:.86)*(1-t),0,()=>{
-      if(f.weapon===1)p('M-9 -7 L17 -19 8 -3 19 -5 2 6Z',hi,shade,1.7)
-      else if(f.weapon===2)p('M-4 -16 Q22 0 -8 13 Q4 -1 -4 -16',hi,shade,1.7)
-      else star(0,0,15,hi)
-     })
+  const {weapon:w,rank=1,heavy,dir,r}=f
+  const sign=(f.flip?-1:1)*(cos(dir)<0?-1:1)
+  const [co,hi,shade]=Regalia.tones[w||0]
+  c.rotate(dir);c.scale(1,sign)
+  c.globalAlpha*=1-smooth((t-.32)/.65)
+  if(w===9){
+   const d=r*(.92+.13*t)
+   for(let i of [-1,0,1]){
+    const a=i*(heavy?.31:.09)
+    withAt(20,0,1,a,()=>{
+     const x=d-24-abs(i)*18
+     p('M0 0 Q'+x*.66+' -14 '+x+' 0 Q'+x*.66+' 14 0 0',co+'ad',shade,1)
+     p('M0 0 L'+(x-30)+' -4 '+(x+12)+' 0 '+(x-30)+' 4Z',light)
     })
    }
-   if(rank===5)strip(r*1.09,8,hi,-.16)
+   return
   }
-  if(b.heavy){
-   strip(r*.89,9,hi,-.04)
-   for(let j=0;j<8;j++)withAt(0,0,1,PI*.25*j+.5*t,()=>{
-    let x=r*(.78+t*.48)
-    p('M'+x+' -4 l23 4 -23 4 -8 -4Z',co)
+  if(w===10){
+   const x=heavy?48:79
+   withAt(x,0,1,0,()=>{
+    const rad=(heavy?r:r*.56)*(.32+.74*(1-(1-t)**3))
+    el(0,0,rad,.73*rad,shade+'44',co,8*(1-t))
+    for(let j=0;j<10;j++)withAt(0,0,1,j*.628,()=>p('M12 0 L'+(.7*rad)+' -7 '+rad+' 0 '+(.55*rad)+' 3Z',hi))
+    star(0,0,48*(1-t),light)
    })
+   return
   }
-  for(let i=0;i<10;i++){
-   let a=start+(end-start)*i/10,d=r*(.94+.13*sin(i*35+t*5))
-   star(cos(a)*d,sin(a)*d,(6+4*sin(i*41))*(1-t),'white')
+  function ribbon(radius,width,start,end,color){
+   const line=new Path2D()
+   for(let j=0;j<=22;j++){
+    const k=j/22,a=start+(end-start)*k,d=radius*(.72+.28*k)
+    line.lineTo(d*cos(a),d*sin(a))
+   }
+   for(let j=22;j>=0;j--){
+    const k=j/22,a=start+(end-start)*k,d=radius*(.72+.28*k)-width*sin(k*PI)
+    line.lineTo(d*cos(a),d*sin(a))
+   }
+   line.closePath();paint(line,color)
   }
-  const x=r*cos(end),y=r*sin(end)
-  glow(x,y,38,co+'aa');star(x,y,21*(1-t))
+  const end=(heavy?1.97:1.46)*smooth(t*2.65)
+  const start=end-(heavy?2.45:1.84)*(1-t)
+  const slash=()=>{
+   ribbon(r,33,start,end,shade+'ac')
+   ribbon(r,19,start,end,co)
+   ribbon(r-2,8,start,end,light)
+   if(rank>=3)ribbon(r*.82,5,start,end,hi)
+   for(let i=0;i<rank+3;i++){
+    const a=start+(end-start)*i/(rank+3)
+    star(cos(a)*r,sin(a)*r,(6+rank)*(1-t),hi)
+   }
+  }
+  slash()
+  if(w===11||heavy)withAt(0,0,1,w===11?.32:PI,slash,w===11?-1:1)
  }
  // Primary direction stays visible during the impact hold.
  function contact(dir,t,heavy,blocked=false,color=null){

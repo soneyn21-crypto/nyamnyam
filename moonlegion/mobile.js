@@ -157,22 +157,6 @@ function entryPoints(z){
  if(G.hunt.scents?.length&&!rareEnemy())spoorIcon(portrait?479:138,portrait?84:315,.66,gold)
  if(G.march&&!G.hunt.lead&&!G.camps.some((v,i)=>v.awake&&!v.won&&dist(H,camps[i])<600)&&!G.march.scent&&!G.march.trip&&!rareEnemy())txt((G.march.duel!=null?'전설 지명  ·  '+getFieldName(G.march.duel):G.march.fort==null?'목표로':gear[spoils[chapter*4+G.march.fort]][0]+' 획득 작전 ·')+' 진군 중  ·  이동하면 취소',W/2,portrait?265:166,18,cyan)
 }
-function mobileLevel(){
- let z=min(1,(B-56)/904)
- withAt(W/2,B/2,z,0,()=>{
-  txt('레벨 업!',0,-361,56,gold,ink,8);txt('Lv. '+G.level+'   ·   축복을 선택하세요',0,-302,26)
-  for(let [i,id] of G.choices.entries()){
-   let [name,detail]=perks[id],y=-166+i*196
-   frame(-258,y-86,516,172,24,grad(y-85,y+85,'#5b4289','#2b2349'))
-   glow(-170,y,80,'#ad87ff95');icon(id,-170,y,2)
-   txt(name,-78,y-34,32,trim,null,0,'left')
-   detail.split(' · ').forEach((s,j)=>txt(s,-78,y+9+32*j,23,light,null,0,'left'))
-   add(W/2-258*z,B/2+(y-86)*z,516*z,172*z,()=>choose(i))
-  }
-  if([3,5,7].includes(G.level))txt('영혼 기사의 장비가 진화했습니다!',0,373,25,cyan)
- })
-}
-
 function phonePanel(title,content){
  const s=min(1.12,(W-18)/618,(B-22)/934)
  withAt(W/2,B/2,s,0,()=>{
@@ -232,7 +216,7 @@ function fieldPause(){
   if(saveFailed)txt('저장 실패  ·  브라우저 저장 공간을 확인하세요.',0,38,19,'#ffaaa3',null)
   if(confirm)txt('원정을 지울까요? 장비와 도감은 남습니다.',0,290,23,'#ff9d9d',null)
   else smallBox(0,277,530,72,'전우록   ·   소환수 등급과 긴급 구조',()=>openComrades(),false,24)
-  smallBox(-138,380,252,84,confirm?'취소':G.travel.complete?'다음 난이도':'새 원정',()=>mode=confirm?'pause':'confirm',false,25)
+  smallBox(-138,380,252,84,confirm?'취소':G.legendEnd?'다음 난이도':'야영지',()=>confirm?pause():G.legendEnd?mode='nextCycle':command(11),false,25)
   smallBox(138,380,252,84,confirm?G.travel.complete?'다음 원정':'다시 시작':'계속하기',()=>confirm?restartExpedition():pause(),true,25)
  })
 }

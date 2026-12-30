@@ -102,9 +102,9 @@ function hudLeft(x,y,s){
   c.restore()
   box(15,75,65,27,10,'#332446',ink,4);box(15,74,65,26,9,'#382849',trim,2)
   txt('Lv. '+G.level,47,88,19,trim,null)
-  txt(legacy.job==null?'영혼 기사':careers[legacy.job][0],108,25,legacy.job===1?18:22,cream,null,0,'left')
+  txt(legacy.job==null?'야영지 ›':careers[legacy.job][0],108,25,legacy.job===1?18:22,cream,null,0,'left')
   let n=['','각성','영웅','전설'][tier()]
-  txt(n,269,25,16,trim,null,0,'right')
+  txt(legacy.job==null?n:'야영지 ›',271,25,16,trim,null,0,'right')
   if(G.reefId)waveBadge()
   meter(117,41,155,21,H.hp/H.max,'#e73359','#ff7372');heart(110,51,.91)
   txt(Math.ceil(H.hp)+' / '+H.max,192,52,15,'white','#7f2448',2.6)
@@ -117,12 +117,13 @@ function hudLeft(x,y,s){
  })
  if(careerReady())dot(x+88*s,y+12*s,8,'#ff643e',light,2)
  add(x,y+108*s,196*s,55*s,()=>openComrades(),'roster')
- add(x,y,206*s,106*s,()=>command(5))
+ add(x,y,206*s,106*s,()=>command(11),'camp')
 }
 function flagIcon(x,y,co,s=1){
  withAt(x,y,s,0,()=>{p('M-7 12 V-13',null,ink,5);p('M-7 12 V-13',null,light,2);p('M-6 -12 L12 -8 -6 2Z',co,ink,2.4);dot(-7,-14,2.8,gold,ink,1.6)})
 }
 function objective(x,y,s){
+ if(G.raid)return trialObjective(x,y,s)
  if(touring()||G.march?.trip)return journeyObjective(x,y,s)
  let id=G.march?.fort??targetCamp(),active=G.camps[id].awake&&dist(H,camps[id])<600,a=camps[id],n=G.camps.filter(o=>o.won).length
  let guards=G.units.filter(v=>v.guard&&v.home===id&&v.hp>0).length
@@ -273,6 +274,7 @@ function drawHud(patient=veteranCrisis()){
   txt(prompt,28,B-48,18,cream,ink,4,'left')
  }
  if(featured)huntHud()
+ if(mode==='play'&&!special&&!featured&&!G.raid)giftChip()
  if(mode==='play'){comradeHud();siegeHud();if(G.bastion)stoneHud();if(G.footpath)pathHud();if(G.mirage)mirageHud(featured);else if(G.ore)oreHud(featured);else if(G.eclipse)lampHud(featured);else if(G.tide)tideHud(featured);else if(G.reef)reefHud(featured);else if(G.sky)skyHud(featured)}
  if(mode!=='play')overlay()
 }
@@ -286,23 +288,12 @@ function overlay(){
  if(mode==='book'){portrait?fieldGuide():codexScreen();return}
  if(portrait&&(mode==='pause'||mode==='confirm')){fieldPause();return}
  if(mode==='command'||rosterAfter){commandScreen();return}
- if(mode==='level'&&portrait){mobileLevel();return}
+ if(mode==='level'){talentScreen();return}
+ if(mode==='report'){reportScreen();return}
  let z=min(1,W/(mode==='pass'?678:mode==='victory'||mode==='nextCycle'||mode==='defeat'?622:820),(B-40)/558),x=W/2,y=B/2
  let prior=targets
  withAt(x,y,z,0,()=>{
-  if(mode==='level'){
-   txt('레벨 업!',0,-204,56,gold,ink,8)
-   txt('Lv. '+G.level+'   ·   축복을 하나 선택하세요',0,-146,26)
-   for(let i=0;i<G.choices.length;i++){
-    let [name,detail,n]=perks[G.choices[i]],u=(i-1)*265
-    frame(u-123,-99,246,286,22,grad(-99,187,'#554379','#25213e'))
-    glow(u,-20,74,'#b490ff92');icon(n,u,-25,1.84)
-    txt(name,u,40,28,trim,null)
-    detail.split(' · ').forEach((d,j)=>txt(d,u,78+27*j,20,cream,null))
-    keycap(u,151,String(i+1),17);add(u-123,-99,246,286,()=>choose(i))
-   }
-   if([3,5,7].includes(G.level))txt('기사와 군단의 장비가 진화했습니다!',0,237,24,cyan)
-  }else if(mode==='pause'||mode==='confirm'){
+  if(mode==='pause'||mode==='confirm'){
    frame(-368,-263,736,526,26,grad(-263,263,'#433761','#211f35'))
    txt('영혼 기사단  ·  '+(chapter+1)+'장 '+regions[chapter],0,-211,37,trim)
    txt('쓰러뜨린 적은 동료가 되고, 전사한 동료는 영원히 사라집니다.',0,-165,20)
@@ -315,9 +306,9 @@ function overlay(){
    txt('동료 '+friends().length+'   ·   처치 '+G.kills+'   ·   전사 '+G.lost+'   ·   '+G.cycle+'회차',0,24,23,trim)
    txt(mobile?'왼쪽을 끌어 이동하고 검격을 길게 눌러 연속 공격하세요.':'WASD / 방향키 이동    ·    J 자동 조준 검격    ·    마우스 누르기 방향 검격',0,72,19)
    txt(mobile?'돌진으로 회피하고 집결로 동료를 불러들여 회복하세요.':'Space 돌진     K 영혼 폭풍     L 집결 및 회복     Esc 일시정지',0,104,19)
-   txt(mode==='confirm'?'지금까지의 원정을 지우고 다시 시작할까요?':mobile?'세 번째 검격은 회전 공격  ·  도감에서 수호 깃발 지정':'F 천검   M 전황   E 진화   R 연계   I 장비   B 도감   N 소리',0,150,20,mode==='confirm'?'#ff9999':cyan)
+   txt(mode==='confirm'?'지금까지의 전장을 새로 열까요?':mobile?'세 번째 검격은 회전 공격  ·  도감에서 수호 깃발 지정':'F 천검   M 전황   E 진화   R 연계   I 장비   B 도감   N 소리',0,150,20,mode==='confirm'?'#ff9999':cyan)
    if(saveFailed)txt('저장 실패  ·  브라우저 저장 공간을 확인하세요.',0,249,17,'#ffaaa3',null)
-   button(-118,204,202,mode==='confirm'?'취소':G.travel.complete?'다음 난이도':'새 원정',()=>mode=mode==='confirm'?'pause':'confirm',true)
+   button(-118,204,202,mode==='confirm'?'취소':G.legendEnd?'다음 난이도':'야영지',()=>mode==='confirm'?pause():G.legendEnd?mode='nextCycle':command(11),true)
    button(118,204,202,mode==='confirm'?G.travel.complete?'다음 원정':'다시 시작':'계속하기',()=>mode==='confirm'?restartExpedition():pause())
   }else if(mode==='pass'){
    frame(-325,-274,650,548,25,grad(-274,274,'#453866','#221e39'))
@@ -342,25 +333,25 @@ function overlay(){
   }else if(mode==='nextCycle'){
    frame(-290,-186,580,372,28,grad(-186,186,'#503664','#241b3b'))
    txt((G.cycle+1)+'회차 원정을 시작할까요?',0,-125,34,trim)
-   txt('현재 군단 '+friends().length+'명과 전우록이 초기화됩니다.',0,-51,23,light,null)
-   txt('장비와 도감, 비전 수집록은 유지됩니다.',0,-7,21,cyan,null)
+   txt('현재 군단 '+friends().length+'명과 전우록을 이어갑니다.',0,-51,23,light,null)
+   txt('기사 성장도 유지되고 16개 거점에 더 강한 적이 옵니다.',0,-7,21,cyan,null)
    txt('이 군단과 더 여행하려면 돌아가기를 누르세요.',0,36,20,cream,null)
    button(-131,111,228,'다음 원정 시작',restartExpedition,true)
-   button(131,111,228,'돌아가기',()=>mode='victory')
+   button(131,111,228,'돌아가기',()=>mode='pause')
   }else{
    let won=mode==='victory'
    frame(-295,-220,590,485,28,grad(-220,220,'#503664','#24203a'))
    vistaPanel(chapter,290,214,-33)
    withAt(0,-111,1.13,0,()=>hero(tier(),0,0,1))
-   txt(won?'왕국 해방!':'원정 종료',0,-61,45,trim)
-   txt(won?'일식 군주까지 당신의 편이 되었습니다.':'영혼 기사가 쓰러졌습니다.',0,-10,24)
+   txt(won?'1부  ·  대륙 해방':'기사 전투 불능',0,-61,45,trim)
+   txt(won?'해방한 명소에서 수호자 넷을 찾아내세요.':'레벨과 점령지는 유지되고 전사자는 돌아오지 않습니다.',0,-10,24)
    txt('점령 '+(4*chapter+G.camps.filter(o=>o.won).length)+' / 16    처치 '+G.kills+'    생존 '+friends().length+'    전사 '+G.lost,0,45,22,cyan)
    txt(G.cycle+'회차   ·   Lv. '+G.level+'   ·   '+floor(G.time/60)+'분 '+floor(G.time%60)+'초',0,84,20)
    txt('최대 병력 '+G.peak+'명   ·   격퇴한 부대 '+G.fragments+'   ·   제련석 '+legacy.ore,0,126,21,trim)
    smallBox(-204,-159,126,52,'전우록',()=>openComrades(),false,21)
    if(won)button(-138,193,225,'자유 여행',()=>{if(uiTime>.44)changeProvince(3,true)},true)
-   button(won?125:0,193,263,won?'다음 원정  ·  난이도 ↑':'재도전',()=>{
-    if(uiTime>.44&&mode==='victory')mode='nextCycle'
+   button(won?125:0,193,263,won?'2부  ·  별의 원정':'부대와 거점 복귀',()=>{
+    if(uiTime>.44&&mode==='victory'){if(changeProvince(3,true))command(11,2)}
     else if(uiTime>.44&&mode==='defeat')restartExpedition()
    })
    if(won)txt(saveFailed?'저장 실패  ·  저장 공간을 확인하세요':'다시 접속해도 이 군단과 자유 여행을 할 수 있어요.',0,239,17,saveFailed?'#ffaaa3':cream,null)

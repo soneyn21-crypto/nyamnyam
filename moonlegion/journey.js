@@ -10,6 +10,12 @@ function tripTo(a){
  save()
 }
 function journeyScreen(){
+ if(G.raid){
+  txt('토벌을 마치고 여행할 수 있어요',0,-33,28,cream,null)
+  smallBox(0,88,352,80,'토벌로 돌아가기',()=>command(-1),true,24)
+  smallBox(0,195,352,80,'철수 안내',()=>command(11,2),false,24)
+  return
+ }
  const t=G.travel,n=province,here=chapter===n,list=waypoints[n],count=stampCount(n),sites=list.slice(0,count>=3?6:5)
  const m=.068,top=-94
  regions.forEach((s,i)=>{
@@ -85,9 +91,9 @@ function journeyObjective(x,y,s){
  withAt(x,y,s,0,()=>{
   frame(-157,0,314,57,20,grad(0,57,'#28626a','#1c2c48'))
   star(-126,29,19,trim)
-  txt(a?.trip?a.name+'  ·  '+round(dist(H,a)/10)+' m':regions[chapter]+'  ·  자유 여행',13,30,22,cream,null)
+  txt(a?.trip?a.name+'  ·  '+round(dist(H,a)/10)+' m':regions[chapter]+'  ·  토벌 의뢰 ›',13,30,22,cream,null)
  })
- add(x-157*s,y,314*s,57*s,()=>command(6))
+ add(x-157*s,y,314*s,57*s,()=>touring()&&!a?.trip?command(11,2):command(6))
 }
 function travelNotice(){
  let d=G.travel.notice

@@ -1,10 +1,10 @@
 // The roll only contains history and identifiers. Units still live exclusively in the army.
 function listVeteran(u,old=false){
- if(!u.good||u.hp<=0||!(u.alpha||u.boss||u.id===1&&u.k===1||u.id===2&&u.k===10))return
+ if(!u.good||u.hp<=0||!(u.alpha||u.boss||u.oathRank>=3||u.id===1&&u.k===1||u.id===2&&u.k===10))return
  const roll=G.comrades
  if(roll[u.id])return
  const prior=old&&G.trophies.find(t=>t.id===u.id)
- roll[u.id]={id:u.id,k:u.k,kind:u.alpha?'rare':u.boss?'chief':'first',
+ roll[u.id]={id:u.id,k:u.k,kind:u.alpha?'rare':u.boss?'chief':u.oathRank>=3?'elder':'first',oathRank:u.oathRank,
    grade:u.grade,secret:u.secret,canopy:u.canopy,moonGift:u.moonGift,stoneGift:u.stoneGift,nightGift:u.nightGift,lotusGift:u.lotusGift,reefGift:u.reefGift,skyGift:u.skyGift,joined:old?null:G.time,zone:old?(prior?.zone??(u.boss?u.k>>5:0)):chapter,
    kills:0,damage:0,forts:0,escorts:0}
 }
@@ -114,7 +114,7 @@ function closeComrades(){
  else command(-1)
 }
 function comradeColor(r){return r.fallen?'#ffb1c6':r.kind==='rare'?gradeColors[r.grade]:r.kind==='chief'?gold:cyan}
-function badgeName(r){return r.kind==='rare'?gradeNames[r.grade]:r.kind==='chief'?'족장':'첫 동료'}
+function badgeName(r){return r.kind==='rare'?gradeNames[r.grade]:r.kind==='chief'?'족장':r.kind==='elder'?r.oathRank===5?'별의 군주':'수호자':'첫 동료'}
 function spentTime(seconds){return floor(seconds/60)+'분 '+floor(seconds%60)+'초'}
 function veteranPortrait(r,x,y,s){
  const u=livingMember(r.id)
@@ -122,6 +122,7 @@ function veteranPortrait(r,x,y,s){
   el(0,2,31,8,'#211d4055')
   c.globalAlpha*=r.fallen?.62:1
   if(r.kind==='rare')withAt(0,-16,.39,0,()=>regaliaSprite(riteFamily(r),r.grade))
+  if(r.oathRank>=4)astralMantle(r.oathRank,true)
   minion(r.k,true,r.kind==='chief',u?.t??r.tier??0,0,0)
   if(r.fallen){
    c.globalAlpha=1
@@ -253,7 +254,7 @@ const summonColors=['#d1deef','#88ffa8','#73dcff','#d1a0ff','#ffcf67','#ff8c9f']
 const honorSteps=[0,6,18,42,82,145],standardPower=[100,130,170,220,290,400]
 function honors(u){
  const base=u.boss?(u.k%32===24?4:3):u.alpha?2+(u.grade||0):u.vanguard?1:0
- return honorSteps[min(4,base)]+(u.hits||0)+(u.service||0)
+ return honorSteps[u.oathRank??min(4,base)]+(u.hits||0)+(u.service||0)
 }
 function summonGrade(u){
  const n=honors(u)

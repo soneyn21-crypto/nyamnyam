@@ -58,9 +58,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   assert.deepEqual(await old.evaluate('[mode,JSON.parse(localStorage.getItem(saveKey)).kills]'),['recovery',888])
   await old.close()
   await ev('finish(false)')
-  assert.deepEqual(await ev('[localStorage.getItem(saveKey),localStorage.getItem(backupKey)]'),[null,null])
+  assert.equal(await ev('localStorage.getItem(saveKey)===localStorage.getItem(backupKey)&&decodeExpedition(localStorage.getItem(saveKey)).fallen'),true)
   await p.reload()
-  assert.deepEqual(await ev('[mode,G.kills]'),['play',0])
+  assert.deepEqual(await ev('[mode,G.kills]'),['defeat',888])
+  await ev('restartExpedition()')
   // Simulate a browser refusing backup writes, then denying all writes.
   assert.deepEqual(await ev(`(()=>{
    G.kills=1;save()

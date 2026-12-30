@@ -93,23 +93,24 @@ function cloak(t,armor,rank){
  p('M-45 -14 Q-39 -4 -21 -9',null,t?gold:'#a365f7',3)
  if(t){p('M-11 -34 Q-42 -21 -55 -34 Q-47 -15 -30 -19 L-37 -13 Q-17 -14 -4 -24',t>1?'#42ddf0':'#bb8aff',ink,2.6)}
 }
-function hero(t,walk,attack,facing,kit=legacy){
+function hero(t,walk,attack,facing,kit=legacy,pose=null){
  const [weapon,armor,relic]=kit.equip
  Regalia.aura(relic,kit.ranks[relic])
  let bob=abs(sin(walk))*4+sin(clock*3)
  if(t>=2){for(let i=0;i<3;i++)flame(47*cos(clock*2+i*2.094),-28+16*sin(clock*2+i*2.094),.46,t===3?gold:cyan)}
  withAt(0,-bob,facing,0,()=>{
-  withAt(-2,-3,1,.1*sin(clock*5),()=>cloak(t,armor,kit.ranks[armor]))
-  for(let i of [-1,1])box(-7+i*11,-12+i*sin(walk)*4,14,13,5,'#50365e',ink,3)
+  withAt(-2,-3,1,.1*sin(clock*5)+(pose?.lean||0)*1.7,()=>cloak(t,armor,kit.ranks[armor]))
+  for(let i of [-1,1])box(-7+i*(11+6*(pose?.drive||0)),-12+i*sin(walk)*4-(pose?.bend||0),14,13,5,'#50365e',ink,3)
   p('M-16 -35 L13 -33 21 -8 Q-3 -3 -21 -9Z','#513085',ink,3)
   p('M-18 -15 Q0 -10 18 -16',null,t?gold:'#ab78fa',3)
   if(armor>=3)Regalia.plate(armor,kit.ranks[armor])
   else if(t>0)for(let i of [-1,1])el(i*19,-25,10,8,gold,ink,3)
   let tail=sin(clock*5)*3
   withAt(-8,-75,1.18+t*.23,tail/12,()=>flame(0,0,1,t>2?gold:cyan))
-  sprite('hood'+t,0,-44,116,112,66,()=>hood(t),2)
+  withAt(0,-44,1,-.63*(pose?.lean||0),()=>sprite('hood'+t,0,0,116,112,66,()=>hood(t),2))
   p('M-20 -29 Q0 -18 20 -29 L16 -19 Q0 -11 -21 -22Z',t===3?'#ee5197':'#9850ff',ink,2.7);jewel(4,-20,.83)
-  dot(-17,-16,6,'#594682',ink,2.6)
+  if(!attack)dot(-17,-16,6,'#594682',ink,2.6)
+  if(attack<=0&&weapon===11)withAt(-22,-13,.91,-.84,()=>knightBlade(t,weapon,kit.ranks[weapon]))
   if(attack<=0)withAt(28,-13,1.13,.62+sin(clock*3)*.06,()=>{knightBlade(t,weapon,kit.ranks[weapon]);dot(0,1,6,'#533c76',ink,2.5)})
  },1)
 }

@@ -15,8 +15,10 @@ function cycleOrder(){
 }
 function command(n,k){
  if(!['play','pause','command','book'].includes(mode))return
+ if(G.raid&&(n===0||n===4||n===7)){n=11;k=2}
  if(n===-1){mode='play';save();return}
  if(n===6)openJourney()
+ if(n===11){collectGifts();campPage=k??0;trialPick=chapter*6;trialRank=1}
  if(n===3)fitGear(legacy.equip[0])
  clearInput();tab=n;mode='command'
  if(n===1){
@@ -49,6 +51,7 @@ function commandScreen(){
    txt('장비 비교',290,-248,29,trim,null)
    txt('화살표로 +1부터 +5까지 시착할 수 있어요.',290,236,20,cream,null)
   }else frame(-307,-459,614,918,28,grad(-460,460,'#453557','#1b1b33'))
+  if(tab===11){campScreen();return}
   if(tab===8||rosterAfter){rosterScreen();return}
   if(tab===9){riteGuide(s);return}
   if(tab===10){riteAlbum();return}
@@ -119,10 +122,10 @@ function comboScreen(){
  txt('4초 안에 두 속성이 적중하면 발동합니다. 행을 눌러 한 조합에 집중하세요.',0,411,16,cream,null)
 }
 function gearBadge(k,x,y){
- let color=[gold,cyan,'#ff6792','#82b7ff','#68ebb5','#ff8545',gold,'#ffdb78','#c990ff'][k]
+ let color=[gold,cyan,'#ff6792','#82b7ff','#68ebb5','#ff8545',gold,'#ffdb78','#c990ff','#56f2c3','#ffa447','#e7a4ff'][k]
  withAt(x,y,1,0,()=>{
   glow(0,0,36,color+'60')
-  if(k<3)withAt(-10,10,.68,.76,()=>knightBlade(0,k,1))
+  if(gearSlot(k)===0)withAt(-10,10,k>=9?.44:.68,.76,()=>knightBlade(0,k,1))
   else if(k===4){
    p('M0 -18 Q-18 -15 -18 19 L0 10 18 19 Q16 -11 0 -18Z',color,ink,2.8)
    jewel(0,-7,.8)
@@ -145,7 +148,7 @@ function gearBadge(k,x,y){
 let fitting=null
 function fitGear(k,preview=0){
  pick=k
- const slot=floor(k/3),rank=legacy.ranks[k],maxed=worn(k)&&rank===5
+ const slot=gearSlot(k),rank=legacy.ranks[k],maxed=worn(k)&&rank===5
  const copy=()=>({equip:legacy.equip.slice(),ranks:legacy.ranks.slice()})
  const a=copy(),b=copy()
  b.equip[slot]=k
@@ -159,6 +162,7 @@ function fitAction(){
  const f=fitting
  if(f.done||f.preview){fitGear(f.k);return}
  if(!legacy.ranks[f.k]){
+  if(f.k>=9){command(11,0);return}
   const route=forgeRoute(f.k)
   if(route.open){
    marchTo(camps[route.id])
@@ -184,6 +188,7 @@ function forgeRoute(k){
 }
 function statLine(k,r){
  if(k<0)return '효과 없음'
+ if(k>=9)return ['사거리 +','기절 ','천검 +'][k-9]+(+gearPower(k,r).toFixed(2))+['','초','%'][k-9]
  let n=+gearPower(k,r).toFixed(2)
  return ['검파 '+n+'  ·  사거리 '+waveRange(r),'속박 '+n+'초','회복 +'+n,'보호막 '+n,'동료 보호막 '+n,'반격 '+n,'처치당 +'+n+'%','방벽 '+n+'초','폭풍 대기 −'+n+'초'][k]
 }
@@ -244,16 +249,17 @@ function animateForge(ms){
 }
 function gearScreen(){
  if(!fitting||fitting.k!==pick)fitGear(pick)
- const f=fitting,slot=f.slot
+ const f=fitting,slot=f.slot,extra=pick>=9
  forgeBlock(-290,153,()=>{
   for(let i=0;i<3;i++){
-   const x=(i-1)*184,k=slot*3+i,rank=legacy.ranks[k]
-   smallBox(x,-261,174,61,['무기','갑옷','유물'][i],()=>fitGear(legacy.equip[i]>=0?legacy.equip[i]:3*i),slot===i,23)
+   const x=(i-1)*184,k=(extra?9:slot*3)+i,rank=legacy.ranks[k]
+   smallBox(x,-261,174,61,[extra?'무기 2/2  ›':'무기 1/2  ›','갑옷','유물'][i],()=>fitGear(i===0&&slot===0?extra?0:9:legacy.equip[i]>=0?legacy.equip[i]:3*i),slot===i,22)
+   targets.at(-1).id='slot'+i
    box(x-87,-219,174,112,15,pick===k?'#694990':'#29243e',pick===k?trim:'#5c5376',2)
    gearBadge(k,x,-189)
    txt(gear[k][0],x,-151,21,light,null)
    txt(rank?(worn(k)?'장착  ':'')+'+'+rank:'미획득',x,-125,18,worn(k)?cyan:'#c7bcd6',null)
-   add(x-87,-219,174,112,()=>fitGear(k))
+   add(x-87,-219,174,112,()=>fitGear(k),'gear'+k)
   }
  })
  forgeBlock(290,-102,()=>gearStage(performance.now()))
@@ -268,7 +274,7 @@ function gearScreen(){
  let label,enabled=true
  if(f.done||f.preview)label=f.done?'완료  ·  '+gear[pick][0]+' +'+rank+'   확인':'시착 끝내기'
  else if(!rank){
-  const route=forgeRoute(pick)
+  const route=pick>=9?{open:true,label:'획득 조건 보기  ·  야영지'}:forgeRoute(pick)
   label=route.label;enabled=route.open
  }else if(!worn(pick))label='장착하기  ·  무료'
  else if(rank===5){label='최고 등급 달성';enabled=false}
@@ -276,7 +282,8 @@ function gearScreen(){
  else label='+'+(rank+1)+' 강화  ·  제련석 '+cost+'개'
  forgeBlock(-290,-195,()=>{
   smallBox(0,379,540,74,label,enabled?fitAction:()=>{},enabled,25)
-  txt(!rank&&!f.preview&&enabled?'족장을 쓰러뜨리면 획득  ·  이동 조작으로 진군 취소':'장비와 제련석은 다음 원정에도 유지됩니다.',0,435,17,'#cec3e9',null)
+  targets.at(-1).id='forge'
+  txt(pick>=9&&!rank?'야영지의 의뢰를 완료하면 자동 지급됩니다.':!rank&&!f.preview&&enabled?'족장을 쓰러뜨리면 획득  ·  이동 조작으로 진군 취소':slot===0?'무기 탭으로 목록 전환  ·  강화마다 기본 피해 +7.5%':'장비와 제련석은 다음 원정에도 유지됩니다.',0,435,17,'#cec3e9',null)
  })
 }
 function mapScreen(){

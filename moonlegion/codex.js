@@ -118,6 +118,7 @@ function settle(){
 }
 function voyage(){
  if(mode!=='pass'||uiTime<.38)return
+ delete H.strike
  arrivals=[];G.region++;initTravel();cleanMagic(H);for(let a of friends())cleanMagic(a);H.x=H.y=H.dash=H.atk=0;H.hp=H.max;H.inv=1
  delete G.skyResult;delete G.swoop
  delete G.waveGuard;delete G.reefResult

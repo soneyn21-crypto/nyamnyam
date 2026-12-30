@@ -4,7 +4,7 @@ const files=['art','world','fauna','wild','games/soul-legion/rites','codex','peo
 const disk=new Map()
 const memory={setItem:(k,v)=>disk.set(k,v),getItem:k=>disk.get(k),removeItem:k=>disk.delete(k)}
 const strategic=process.argv.includes('--strategy')
-new Function('localStorage','assert','strategic',files.map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n')+'\n('+suite.toString()+')()')(memory,assert,strategic)
+new Function('localStorage','assert','strategic',fs.readFileSync(__dirname+'/atlas-driver.cjs','utf8')+'\n'+files.map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n')+'\n('+suite.toString()+')()')(memory,assert,strategic)
 function suite(){
  globalThis.punch=()=>{};function sound(){} function clearInput(){keys={};held=false;pad.x=pad.y=0}
  globalThis.sound=sound;globalThis.clearInput=clearInput
@@ -72,7 +72,7 @@ function suite(){
  friends().filter(u=>[5,6,7].includes(u.k)).forEach(u=>hurt(u,10000,H))
  refreshBonds(friends());assert.equal(bonds[0],1)
  H.inv=0;hurt(H,100000,v);assert.equal(mode,'defeat')
- init(true);assert.equal(G.kills,0);assert.equal(G.lost,0)
+ init(true);assert.equal(mode,'defeat');restartExpedition();assert.equal(G.kills,1);assert.equal(G.lost,4);assert.ok(!livingMember(n))
  for(let i=0;i<4;i++){
   G.region=i;G.units=[];settle()
   let species=new Set(G.units.map(u=>u.k))
@@ -123,7 +123,8 @@ function suite(){
  init(true);assert.ok(touring()&&G.travel.complete)
  assert.deepEqual(friends().map(u=>u.id),survivors)
  assert.equal(G.lost,deaths);assert.equal(JSON.stringify(G.comrades),finalRoster)
+ if(process.argv.includes('--atlas')){atlasJourney();return}
  mode='confirm';restartExpedition();init(true)
- assert.equal(G.cycle,previous+1);assert.equal(G.kills,0);assert.equal(G.lost,0)
- assert.equal(friends().length,2);assert.equal(JSON.stringify(legacy),finalLegacy)
+ assert.equal(G.cycle,previous+1);assert.equal(G.kills,survivors.length+deaths-2);assert.equal(G.lost,deaths)
+ assert.deepEqual(friends().map(u=>u.id),survivors);assert.equal(JSON.stringify(legacy),finalLegacy)
 }

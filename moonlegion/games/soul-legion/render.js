@@ -21,9 +21,10 @@ function world(patient=veteranCrisis()){
  if(G.tide)floodBed(G.tide)
  if(G.footpath)lotusBridge(G.footpath)
  if(G.bastion)stoneCircle(G.bastion,false)
+ if(G.raid)trialGround()
  let rear=0,actors=G.units.filter(u=>visible(u)&&u.hp>0&&(!u.rear||rear++<48));actors.push(H)
  let dense=actors.length>36
- const leaders=actors.filter(a=>!a.good&&(a.boss||a.alpha))
+ const leaders=actors.filter(a=>!a.good&&(a.boss||a.alpha||a.elder))
  const focus=u=>dist(H,u)<123||leaders.some(a=>dist(a,u)<106)
  for(let u of actors){
    if(u.rear)continue
@@ -64,7 +65,7 @@ function world(patient=veteranCrisis()){
  // In a dense battle, paint incidental weapon trails behind the chief and knight.
  const behind=f=>['swipe','beam','dust','plus','nova','storm','wave','glance'].includes(f.kind)
  const top=leaders[0]||H
- for(let u of [...front,...actors.filter(a=>a!==H&&(!(a.boss||a.alpha)||a.good))].sort((a,b)=>a.y-b.y).concat(leaders,H)){
+ for(let u of [...front,...actors.filter(a=>a!==H&&(!(a.boss||a.alpha||a.elder)||a.good))].sort((a,b)=>a.y-b.y).concat(leaders,H)){
   if(dense&&u===top){
    let strokes=0
    for(const f of effects){
@@ -130,8 +131,13 @@ function world(patient=veteranCrisis()){
       if(legacy.job===2)icon(4,6,-2,.65)
      },1)
     }
-    if(H.atk>0)SwordMotion.knight(tier(),H.walk,H.face,H.combo,H.angle,1-H.atk/.21)
-    else hero(tier(),H.walk,0,H.face)
+    const body=()=>{
+     const walk=G.riding!=null?0:H.walk
+     if(H.atk>0)SwordMotion.knight(tier(),walk,H.face,H.combo,H.angle,1-H.atk/(H.duration||.21))
+     else hero(tier(),walk,0,H.face)
+    }
+    if(G.riding!=null)Steed.draw(G.riding,H.walk,H.face,body)
+    else body()
     fairyTrail()
     if(chapter>=2){
       el(0,-101,26,6,null,ink,6);el(0,-101,26,6,null,chapter===2?gold:cyan,3)
@@ -142,6 +148,15 @@ function world(patient=veteranCrisis()){
     if(G.reef?.id===u.id)reefThrone(G.reef)
     if(G.tide?.id===u.id)floodThrone(G.tide)
     let s=u.boss?(u.good?1.31:1.78):1.05+u.t*.035
+    if(u.elder){
+     s=2.32
+     glow(0,-82,131,'#de526d94');el(0,-4,76,26,null,gold,4)
+     for(let i=0;i<9;i++)star(76*cos(clock+i*TAU/9),-67+76*sin(clock+i*TAU/9),10,trim)
+    }
+    if(u.oathRank>=4){
+     if(u.good)s=1.42
+     withAt(0,0,s*(u.good&&dense?.76:1),0,()=>astralMantle(u.oathRank,u.good,G.raid?.stage))
+    }
     if(G.sky?.id===u.id)s=2.25
     if(G.reef?.id===u.id)s=2.02
     if(G.tide?.id===u.id)s=2.07
@@ -237,6 +252,7 @@ function world(patient=veteranCrisis()){
   c.globalAlpha=1
  }
  paintContact()
+ if(G.raid)sealPointer()
  // Keep spirits above the knight's wide finisher, below hostile targeting marks.
  if(chasing)for(const b of G.shots)if(b.sideArc)foxArrow(b)
  if(G.bastion)stoneCircle(G.bastion,true)
@@ -315,7 +331,7 @@ function rallyBeacon(t){
 function effect(f){
  let a=f.t/f.s,t=1-a,r=f.r,col=f.co
  let follow=f.kind==='slash'&&H.atk>0
- withAt(follow?H.x:f.x,follow?H.y-26:f.y,1,0,()=>{
+ withAt(follow?H.x:f.x,follow?H.y-(G.riding!=null?68:26):f.y,1,0,()=>{
   c.globalAlpha*=min(1,a*2)
   switch(f.kind){
    case 'wingOrder':wingOrder(f,t);break
