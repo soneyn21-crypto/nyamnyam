@@ -1,6 +1,6 @@
 // Portal-specific round trips with injected combat and an isolated save.
 const fs=require('fs'),assert=require('node:assert/strict')
-const source=['art','world','fauna','wild','games/soul-legion/rites','codex','people','evolution','war','paths','travel','games/soul-legion/roster','battle','games/soul-legion/guild','games/soul-legion/realms'].map(n=>fs.readFileSync(process.cwd()+'/'+n+'.js','utf8')).join('\n')
+const source=['art','world','fauna','wild','games/soul-legion/rites','codex','people','evolution','war','paths','travel','games/soul-legion/roster','battle','games/soul-legion/guild','games/soul-legion/trails','games/soul-legion/saga','games/soul-legion/realms'].map(n=>fs.readFileSync(process.cwd()+'/'+n+'.js','utf8')).join('\n')
 const disk=new Map()
 new Function('localStorage','assert',source+'\n('+checks.toString()+')()')({
  getItem:k=>disk.get(k),setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)

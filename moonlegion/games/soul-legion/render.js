@@ -213,6 +213,7 @@ function world(patient=veteranCrisis()){
     if(G.riding!=null)Steed.draw(G.riding,H.walk,H.face,body)
     else body()
     fairyTrail()
+    if(G.gates?.saga?.stars>=3)skyCoronet(G.gates.saga.stars)
     if(chapter>=2){
       el(0,-101,26,6,null,ink,6);el(0,-101,26,6,null,chapter===2?gold:cyan,3)
       star(cos(clock*3)*26,-101+sin(clock*3)*6,9)
@@ -249,6 +250,7 @@ function world(patient=veteranCrisis()){
      }
      if(rank&&!u.crown)withAt(0,0,s,0,()=>honorsBack(rank,compact,u))
     }
+    if(u.sentinel&&(!u.good||!compact))sentinelMantle(u,s)
     if(u.crown)s=u.good?max(s,1.5):2.35
     if(dense&&u.boss&&!u.good){glow(0,-57,112,'#a82734f9');el(0,-2,67,23,null,'#ff4838',6)}
     if(u.boss&&!u.good&&ward(u))el(0,-47,75,73,'#ffffbe59',gold,5)

@@ -1,11 +1,11 @@
 // The roll only contains history and identifiers. Units still live exclusively in the army.
-function comradeName(u){return u.outlaw?'수배대장 '+types[u.k]:u.crown?Lodge.lords[u.crown-1].name:u.myth!=null?myths[u.myth].name:types[u.k]}
+function comradeName(u){return u.sentinel?Saga.books[u.sentinel-1].art+'의 '+types[u.k]:u.outlaw?'수배대장 '+types[u.k]:u.crown?Lodge.lords[u.crown-1].name:u.myth!=null?myths[u.myth].name:types[u.k]}
 function listVeteran(u,old=false){
  if(!u.good||u.hp<=0||!(u.alpha||u.boss||u.oathRank>=3||u.id===1&&u.k===1||u.id===2&&u.k===10))return
  const roll=G.comrades
  if(roll[u.id])return
  const prior=old&&G.trophies.find(t=>t.id===u.id)
- roll[u.id]={id:u.id,k:u.k,outlaw:u.outlaw,crown:u.crown,regent:u.regent,officer:u.officer,denKind:u.denKind,myth:u.myth,kind:u.alpha?'rare':u.boss?'chief':u.oathRank>=3?'elder':'first',oathRank:u.oathRank,
+ roll[u.id]={id:u.id,k:u.k,sentinel:u.sentinel,outlaw:u.outlaw,crown:u.crown,regent:u.regent,officer:u.officer,denKind:u.denKind,myth:u.myth,kind:u.alpha?'rare':u.boss?'chief':u.oathRank>=3?'elder':'first',oathRank:u.oathRank,
    grade:u.grade,secret:u.secret,canopy:u.canopy,moonGift:u.moonGift,stoneGift:u.stoneGift,nightGift:u.nightGift,lotusGift:u.lotusGift,reefGift:u.reefGift,skyGift:u.skyGift,joined:old?null:G.time,zone:old?(prior?.zone??(u.boss?u.k>>5:0)):chapter,
    kills:0,damage:0,forts:0,escorts:0}
 }

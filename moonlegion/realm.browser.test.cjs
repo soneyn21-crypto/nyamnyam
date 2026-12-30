@@ -26,6 +26,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
     for(let t=0;t<${limit};t++){
      if(mode==='level'){uiTime=1;choose(max(0,G.choices.indexOf(0)))}
      if(${condition}){draw();return true}
+     if(mode==='defeat'&&G.realm?.trip!=null){returnToCamp();armed=true;Saga.walk(0,G.realm.trip)}
+     if(G.realm?.duelist){use(0);use(2);if(G.charge>99)ultimate();if(H.hp<.88*H.max)use(3)}
      if(mode==='defeat'&&G.realm&&G.gates.guild.areas[0]?.active){returnToCamp();armed=true;Guild.go(0,3)}
      if(mode!=='play')break
      if(G.march?.warrant&&G.units.some(u=>!u.good&&dist(H,u)<180)){use(2);if(H.hp<.8*H.max)use(3);if(G.charge>99)ultimate()}
@@ -161,7 +163,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await advance('Realm.found()===2',3600)
   assert.ok(await ev('!Realm.open(1)&&Guild.bossDone(0)'))
   await advance('!Realm.block()&&!G.pending.length')
-  await tap('portal');await tap('route')
+  await tap('portal');await tap('journal')
   assert.ok(await ev('!!journal'))
   for(const i of [1,3,0]){
    for(let guard=0;guard<8&&!await ev('Guild.report(0).done['+i+']');guard++){
@@ -179,6 +181,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    if(!await ev('Guild.record(0).ranks['+i+']'))await tap('smith')
   }
   await tap('panelClose')
+  assert.ok(!await ev('Realm.open(1)'))
+  for(const j of [0,1,3,4,5,6]){
+   await tap('fieldJournal');await tap('guildTab3');await tap('case'+j);await tap('sagaGo')
+   for(let room=0;room<await ev('Saga.stages['+j+']');room++){
+    await advance('Saga.ready(0,'+j+')',1700)
+    await tap('realmAction')
+    const last=await ev('(()=>{const {b,s}=Saga.board(0,'+j+'),path=Trails.solve(b,s),last=path.pop();for(const i of path)Saga.press(0,'+j+',i);draw();return last})()')
+    await tap('tile'+last)
+   }
+   await advance('(Saga.record(0).mask&(1<<'+j+'))&&!G.pending.length&&!Realm.block()',3200)
+  }
   assert.ok(await ev('Realm.open(1)'))
   assert.equal(await ev('Realm.found()'),2)
   await advance('!Realm.block()&&!G.pending.length')
@@ -200,6 +213,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   assert.ok(await ev('!G.realm&&!G.pending.length'))
   for(const uid of joins)assert.equal(await ev('friends().filter(u=>u.id==='+uid+').length'),1)
   assert.deepEqual(errors,[])
-  console.log('PASS. 3 layouts, locked portal, real party, first hunt, windup, boss conversion, reload, species tracking, stats, return, combat order / cancellation, partner, coast via two bosses, three signs and regional quests.')
+  console.log('PASS. 3 layouts, locked portal, real party, first hunt, windup, boss conversion, reload, species tracking, stats, return, combat order / cancellation, partner, coast via two bosses, three signs, regional quests and six adventures.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

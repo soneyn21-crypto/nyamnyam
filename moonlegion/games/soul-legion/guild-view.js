@@ -33,7 +33,7 @@ function guildPanel(){
  const wide=splitPanel(),s=Guild.warrant(w,l.pick),id=w*16+l.pick
  const back=()=>{journal=null;selectSite(w*4+(G.realm?.w===w?G.realm.site%4:0))}
  const hint=G.gates?.guild?.wear||[-1,-1,-1]
- const buttons=['의뢰','사냥터','장비']
+ const buttons=['의뢰','사냥터','장비','여정']
  const move=(job,pick)=>{if(Guild.go(w,job,pick))journal=null}
  const ready=q.done.filter((v,i)=>v&&!(a.paid&1<<i)).length
  const lock=Realm.commitment()
@@ -46,8 +46,8 @@ function guildPanel(){
    txt('+'+l.spark.n,142,-378-(quietMotion()?0:8*f),19,trim,ink,3)
   }
   hallClose(248,-405,()=>command(-1))
-  for(let i=0;i<3;i++){
-   hallButton('guildTab'+i,(i-1)*183,-330,173,61,buttons[i]+(!i&&ready?'  • '+ready:''),()=>{l.page=i},l.page===i?'gold':'plain',24)
+  for(let i=0;i<4;i++){
+   hallButton('guildTab'+i,(i-1.5)*137,-330,129,61,buttons[i]+(!i&&ready?'  • '+ready:''),()=>{if(i===3)openSaga(Realm.open(w)?w:Realm.route(w).from);else l.page=i},l.page===i?'gold':'plain',24)
   }
   // Landscape vignette at the top of an order, not an overlay on combat.
   c.save();c.beginPath();c.roundRect(-270,-284,540,152,19);c.clip()
@@ -67,7 +67,7 @@ function guildPanel(){
    txt(r.story,-61,-209,17,pearl,null,0,'left')
    if(total&&w<7){
     hallButton('nextWorld',92,-167,307,47,next+' 포탈 보기  ›',()=>{journal=null;selectSite((w+1)*4)},'aqua',21)
-   }else txt(total?'별빛 왕관 획득':next+'까지 의뢰 '+q.count+'/6',-61,-166,21,aqua,null,0,'left')
+   }else txt(total?'별빛 왕관 획득':'선택 의뢰 '+q.count+'/6  ·  다음은 여정',-61,-166,21,aqua,null,0,'left')
   }else if(l.page===1){
    txt(Guild.grounds[id>>2][s.style]+'   ·   '+Guild.styles[s.style],-61,-210,22,pearl,null,0,'left')
    txt(Guild.tactics[s.style],-61,-168,17,aqua,null,0,'left')
@@ -76,7 +76,7 @@ function guildPanel(){
    txt(r.effect,-61,-171,18,aqua,null,0,'left')
   }
   if(wide){
-   txt(total?'다음 지역 개방 완료':'소탕과 토벌은 필수  ·  왕수로 나머지 하나 대체',0,-84,21,trim,null)
+   txt(total?'다음 지역 개방 완료':'지역 장비와 인장은 자유롭게 수집하세요',0,-84,21,trim,null)
    txt('첫 수배는 장비 확정  ·  이후 최대 4회',0,-42,20,pearl,null)
    txt('수배지마다 고유 인장  ·  5번 승리하면 최대 강화',0,0,19,mist,null)
   }
@@ -91,7 +91,7 @@ function guildPanel(){
      else move(0)
     },can?'gold':'aqua',22)
    }else{
-    txt(q.royal?'왕수 영입 완료  ·  선택 의뢰 1건 대체':'소탕과 보스는 필수  ·  왕수로 다른 1건 대체 가능',0,-80,20,pearl,null)
+    txt(q.royal?'왕수 영입 완료  ·  여정에서 새 수호자 찾기':'다음 월드는 보스 토벌과 여정 7장으로 열려요',0,-80,20,pearl,null)
    }
    const rows=['현지 몬스터','유적 발견','서식지별 영입','서로 다른 수배지','세 부위 단계 합계',w===7?'보스 4종':'가호 3종이면 +1']
    for(let i=0;i<6;i++){

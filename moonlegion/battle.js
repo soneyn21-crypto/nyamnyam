@@ -157,6 +157,7 @@ function checkExpedition(g){
  if(g.talents!=null&&(!numbers(g.talents,4)||g.talents.some(n=>!Number.isInteger(n)||n<0||n>20)||g.talents.reduce((a,b)=>a+b,0)>g.level-1))throw Error('Invalid invested points')
  if(g.gates){
   const a=g.gates
+  if(a.saga!=null&&!Saga.valid(a.saga))throw Error('Invalid sky records')
   if(a.guild!=null&&!Guild.valid(a.guild))throw Error('Invalid guild journal')
   if(a.route===2&&((a.field!=null&&(!Number.isInteger(a.field)||a.field<0||a.field>136))||
      (a.frontier!=null&&(!Number.isInteger(a.frontier)||a.frontier<0||a.frontier>8))||
@@ -167,6 +168,8 @@ function checkExpedition(g){
  }
  if(g.realm){
   const r=g.realm
+  if(r.trip!=null&&(!Number.isInteger(r.trip)||r.trip<0||r.trip>7||!g.gates?.saga?.zones[r.w]||
+    r.duelist!=null&&!g.units.some(u=>u.id===r.duelist&&!u.good&&u.hp>0&&u.sentinel===r.w+1&&u.folio===r.trip)))throw Error('Invalid story hunt')
   if(!g.gates||!Number.isInteger(r.w)||r.w<0||r.w>7||!pos(r.home)||!list(r.home.foes)||!r.home.foes.every(v=>unit(v)&&!v.good)||
    !Number.isInteger(r.site)||floor(r.site/4)!==r.w||g.units.some(v=>!v.good&&(!Number.isInteger(v.habitatId)||floor(v.habitatId/4)!==r.w||!v.slot)))throw Error('Invalid world')
  }
@@ -468,7 +471,10 @@ function hurt(u,d,from,force=0,dash=false){
   }
  }
  if(G.gates?.guild){
+  const sky=G.gates.saga
+  if(sky?.crest!=null&&!!u.good!==!!from.good&&Saga.crestHit(sky.crest,u,from,dash))d*=u.good?1-sky.rate:1+sky.rate
   if(from.good&&!u.good){
+   if(u.skyLaw!=null)d*=Saga.ward(u,from===H||from.owner===0,dash)
    const hero=from===H||from.owner===0
    d*=(1+.01*Guild.boost(hero?0:2))*(u.starlit>G.time?1.18:1)*(1+Guild.sealBoost(hero?0:1))
    if(u.campStyle===2){
@@ -630,7 +636,15 @@ function hurt(u,d,from,force=0,dash=false){
 function levelCheck(){
  if(G.realm&&(G.mines.some(m=>!m.good)||G.time-G.realm.reward?.at<3))return
  if(G.hunt.pursuit&&['spring','battle'].includes(G.hunt.pursuit.stage)||G.prize?.myth!=null&&G.time-G.prize.at<3.7)return
- if(G.level>=33||G.xp<need())return
+ if(G.level>=33){
+  if(G.gates?.saga&&G.xp>=200){
+   const n=floor(G.xp/200)
+   G.xp-=200*n;G.gates.saga.gems+=n;G.gates.saga.earned+=n
+   pop(H,'별가루 +'+n,gold);G.hunt.checkpoint=true
+  }
+  return
+ }
+ if(G.xp<need())return
  // XP stays banked. Never interrupt a live siege or an enemy ground warning.
  if(G.flank||G.raid||G.blasts.length||G.siege.some(b=>!b.side)||G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage)return
  G.xp-=need();G.level++;H.max+=14;heal(H,H.max*.135)
@@ -737,7 +751,7 @@ function use(i,intercept=null){
   }
   msg((risk?'긴급 집결!  위험 지역 이탈':'집결!  회복')+(umbrella?' · 포자 우산 3초':' · 피해 감소'),'#96ffcd',1.5)
  }
- if(i&&G.gates?.guild)Guild.invoke(i-1)
+ if(i&&G.gates?.guild){Guild.invoke(i-1);if(G.gates.saga)Saga.trigger(i,en)}
  if(i===2)groupStrike(strikeStart)
 }
 function weaponTempo(w){return w===10?1.32:w===11?.73:w===2?1.12:w===1?.91:1}

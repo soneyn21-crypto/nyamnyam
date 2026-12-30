@@ -466,8 +466,9 @@ function assignRanks(list,limit,batch){
   for(const u of list)if(G.tide.slots[u.id]!=null)take(u,front)
   n=min(n,front.length+REAR) // Fallen lane slots wait for the wave to pass.
  }else{
-  const stand=[G.realm?.nest?.sky,G.realm?.nest?.land,G.realm?.boon?.id,G.hunt.pursuit?.guide,G.standardId,G.echoId,G.escortId,...(G.retinue||[]),G.leadId,debutId()]
+  const stand=[G.realm?.scout,G.realm?.nest?.sky,G.realm?.nest?.land,G.realm?.boon?.id,G.hunt.pursuit?.guide,G.standardId,G.echoId,G.escortId,...(G.retinue||[]),G.leadId,debutId()]
   for(const id of stand)take(byId.get(id),front)
+  for(const w of G.gates?.saga?.wear||[])take(list.find(v=>v.sentinel===w+1),front)
   for(const id of G.flank?.ids||[])if(rear.length<REAR)take(byId.get(id),rear)
  }
  const vanguard=G.tide?front.length:min(FRONT,n-rear.length,max(front.length,n-min(REAR,Math.ceil(max(0,n-12)*.38))))
@@ -505,7 +506,7 @@ function assignRanks(list,limit,batch){
 }
 function ranks(list,dt=0){
  const limit=G.realm?Realm.line():commandLimit(),batch=floor(G.time/12)
- const key=[limit,batch,G.realm?.nest?.id,G.realm?.boon?.id,G.tide?.id,G.flank?.id,G.standardId,G.escortId,G.echoId,G.leadId,debutId(),G.hunt.pursuit?.guide,(G.retinue||[]).join(','),(G.joiners||[]).join(',')].join('/')
+ const key=[limit,batch,G.realm?.scout,G.gates?.saga?.wear.join(","),G.realm?.nest?.id,G.realm?.boon?.id,G.tide?.id,G.flank?.id,G.standardId,G.escortId,G.echoId,G.leadId,debutId(),G.hunt.pursuit?.guide,(G.retinue||[]).join(','),(G.joiners||[]).join(',')].join('/')
  let cached=rankCache.get(G)
  if(!sameLine(cached,list,key)){
   const [front,rear]=assignRanks(list,limit,batch)
@@ -652,7 +653,7 @@ function launchSortie(){
  delete G.welcome
  G.hunt.checkpoint=true
  service(u);gainMastery(u,3)
- if(G.gates?.guild)Guild.invoke(3)
+ if(G.gates?.guild){Guild.invoke(3);if(G.gates.saga)Saga.trigger(4,[])}
  fx('beam',H.x,H.y-32,cyan,.37,5,{to:target})
  fx('oath',target.x,target.y-38,cyan,.85,118,{k:u.k,crown:u.crown})
  if(rite){

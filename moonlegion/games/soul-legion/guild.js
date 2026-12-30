@@ -273,7 +273,7 @@ const Guild={
   if(pick!=null&&(!Number.isInteger(pick)||pick<0||pick>=16))return false
   const q=this.next(w,i,pick)
   if(!q)return false
-  if(G.realm?.site===q.n&&(i!==3||q.pick===this.pick(w))){this.begin(q.n,i,pick);return true}
+  if(G.realm?.trip==null&&G.realm?.site===q.n&&(i!==3||q.pick===this.pick(w))){this.begin(q.n,i,pick);return true}
   return Realm.request(q.n,{job:i,pick})
  },
  begin(n,i,pick){

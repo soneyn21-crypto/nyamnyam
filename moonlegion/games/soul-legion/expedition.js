@@ -311,7 +311,7 @@ function statBoard(){
  const next=[3,9,16][tier()]
  const step=next?'군단 성장  Lv.'+next:'레벨당 스탯 +1'
  const banked=G.xp-need()
- const progress=cap?'최고 레벨  ·  종족 숙련은 전투와 출격으로 성장':
+ const progress=cap?(G.gates?.saga?'별가루 +1까지   경험치 '+G.xp+' / 200':'월드 포탈에 입장하면 경험치로 별가루 획득'):
   banked>=0?'레벨업 대기  ·  '+(banked?'남은 경험치 '+num(banked)+' 보관':'경험치 충족'):
   '경험치   '+num(G.xp)+' / '+num(need())+'     ·     '+step
  txt(progress,0,283,20,aqua,null)

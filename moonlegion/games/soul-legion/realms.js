@@ -35,7 +35,7 @@ const Realm={
  },
  credit(w){return w<7&&this.signs(w)===7?1:0},
  open(w){
-  return Number.isInteger(w)&&w>=0&&w<=8&&(w<=(G.gates?.frontier||0)||Guild.bossDone(w-1)&&Guild.report(w-1).pass)
+  return Number.isInteger(w)&&w>=0&&w<=8&&(w<=(G.gates?.frontier||0)||Saga.pass(w-1))
  },
  // Suggest the nearest unfinished step even when a faraway world was tapped.
  route(w){
@@ -72,6 +72,7 @@ const Realm={
  init(){
   const g=G.gates
   if(!g)return
+  Saga.init(g)
   Guild.migrate(g)
   if(g.route===2)return
   for(const [w,q] of [1,2,2,2,3,3,3,4].entries())if(this.cleared(w)>=q)g.frontier=w+1
@@ -173,7 +174,13 @@ const Realm={
  },
  depart(n,k){
   if(!this.gate(n))return false
-  if(k?.job!=null)Guild.begin(n,k.job,k.pick)
+  if(k?.trip!=null)Saga.start(k.trip)
+  else if(k?.resupply!=null){
+   G.realm.resupply=k.resupply
+   if(this.gap())this.follow(true)
+   msg('처치로 충원  ·  수호자에게 입힌 피해 유지',cyan,3);save()
+  }
+  else if(k?.job!=null)Guild.begin(n,k.job,k.pick)
   else if(k!=null)this.track(n,k)
   return true
  },
@@ -194,6 +201,7 @@ const Realm={
   const s=this.sites[n]
   // The menu freezes the simulation, so settle valid transfers here.
   if(settleArrivals(Infinity))return false
+  if(G.realm?.duelist)Saga.withdraw()
   const home=G.realm?.home||{x:H.x,y:H.y,foes:G.units.filter(u=>!u.good&&u.hp>0)}
   const party=friends()
   G.units=party;G.guide=false
@@ -217,7 +225,7 @@ const Realm={
  // Local packs have deterministic positions and type. Only dead slots are
  // persistent. Regeneration creates a new unit ID, never a fallen companion.
  refresh(pos=H){
-  if(G.realm?.nest)return
+  if(G.realm?.nest||G.realm?.trip!=null)return
   const g=G.gates,r=G.realm
   for(const key in g.slots)if(g.slots[key]<=G.time)delete g.slots[key]
   const busy=new Set()
@@ -287,7 +295,7 @@ const Realm={
   Guild.refresh(pos,busy)
   r.next=G.time+.55
  },
- boss(n,i=2){return G.units.find(u=>!u.good&&!u.outlaw&&u.hp>0&&u.regent===n+1&&this.index(u)===i)},
+ boss(n,i=2){return G.units.find(u=>!u.good&&!u.outlaw&&!u.sentinel&&u.hp>0&&u.regent===n+1&&this.index(u)===i)},
  danger(){
   return nearest(H,G.units.filter(u=>!u.good&&u.regent),586)
  },
@@ -368,9 +376,10 @@ const Realm={
   if(G.realm.nest)return Lodge.tick(dt)
   const r=G.realm,n=this.zone()
   if(r.site!==n){r.site=n;msg(this.sites[n].name+'   ·   Lv.'+this.sites[n].lv,cyan);r.next=0}
-  if(!(r.next>G.time))this.refresh()
+  if(r.trip!=null)Saga.tick()
+  else if(!(r.next>G.time))this.refresh()
   const s=this.sites[n]
-  for(const a of s.relics){
+  if(r.trip==null)for(const a of s.relics){
    if(dist(H,a)<134&&!G.gates.relics?.[a.id]){
     G.gates.relics??={};G.gates.relics[a.id]=true
     Guild.ensure(s.w).stock+=8
@@ -410,11 +419,13 @@ const Realm={
     const v=back[floor(back.length/2)]
     zones.push({x:v.x,y:v.y,r:126+4*s.w,hole:0})
    }
+   if(u.skyLaw!=null)Saga.hazard(u,zones,back)
    G.mines.push({rite:f,zones,x:aim.x,y:aim.y,source:u.id,k:u.k,t:delay,s:delay,good:false,col:ranges[f][6],d:u.dmg*(u.enraged?2.28:1.9)})
    u.pulse=u.enraged?3.15:4.35;sound('warn')
   }
  },
  kill(u){
+  if(u.sentinel)return Saga.win(u)
   if(u.crown)return Lodge.kill(u)
   const g=G.gates,n=u.habitatId,s=this.sites[n],r=G.realm
   const a=g.log[n]??={kills:0,wins:0,until:0}
@@ -489,6 +500,7 @@ const Realm={
    if(u.elite)u.vanguard=true
    if(u.denKind){u.oathRank=3;u.dmg*=1.16;u.max=round(u.max*1.24)}
   }
+  if(u.sentinel)Saga.bind(u)
   if(u.outlaw){u.oathRank=3;u.dmg*=.9}
   if(u.contract&&!u.outlaw){u.range=stats[u.k][2];u.speed=stats[u.k][3];u.role=atlas[u.k].role}
   delete u.campStyle;delete u.contract;delete u.starlit
