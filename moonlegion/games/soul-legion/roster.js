@@ -1,10 +1,11 @@
 // The roll only contains history and identifiers. Units still live exclusively in the army.
+function comradeName(u){return u.myth!=null?myths[u.myth].name:types[u.k]}
 function listVeteran(u,old=false){
  if(!u.good||u.hp<=0||!(u.alpha||u.boss||u.oathRank>=3||u.id===1&&u.k===1||u.id===2&&u.k===10))return
  const roll=G.comrades
  if(roll[u.id])return
  const prior=old&&G.trophies.find(t=>t.id===u.id)
- roll[u.id]={id:u.id,k:u.k,kind:u.alpha?'rare':u.boss?'chief':u.oathRank>=3?'elder':'first',oathRank:u.oathRank,
+ roll[u.id]={id:u.id,k:u.k,myth:u.myth,kind:u.alpha?'rare':u.boss?'chief':u.oathRank>=3?'elder':'first',oathRank:u.oathRank,
    grade:u.grade,secret:u.secret,canopy:u.canopy,moonGift:u.moonGift,stoneGift:u.stoneGift,nightGift:u.nightGift,lotusGift:u.lotusGift,reefGift:u.reefGift,skyGift:u.skyGift,joined:old?null:G.time,zone:old?(prior?.zone??(u.boss?u.k>>5:0)):chapter,
    kills:0,damage:0,forts:0,escorts:0}
 }
@@ -46,7 +47,7 @@ function fieldNotice(r,kind){
 function loseComrade(u,from){
  if(u.id===G.standardId){
   G.standardId=null;G.hunt.checkpoint=true
-  msg('기수 '+types[u.k]+' 전사  ·  영구 소멸','#ffb1c6',4)
+  msg('기수 '+comradeName(u)+' 전사  ·  영구 소멸','#ffb1c6',4)
  }
  const r=G.comrades[u.id]
  if(!r||r.fallen)return
@@ -173,7 +174,7 @@ function rosterScreen(){
  if(chosen)icon(4,-131,-141,.83)
  const g=u?summonGrade(u):r.finalGrade
  txt((g==null?'':summonTitles[g]+'  ·  ')+badgeName(r)+'  ·  '+(r.zone+1)+'장  ·  #'+r.id,-78,-249,18,co,ink,3,'left')
- txt(types[r.k],-78,-207,31,light,ink,4,'left')
+ txt(comradeName(r),-78,-207,31,light,ink,4,'left')
  if(u&&r.skyGift){
   txt('원거리 명중 후 근접 타격',240,-218,16,light,ink,3,'right')
   txt('2.4초 내  ·  재사용 3.8초',240,-197,16,cyan,ink,3,'right')
@@ -221,7 +222,7 @@ function rosterScreen(){
   box(x-86,182,172,166,17,focus?'#493765':'#251f3d',focus?trim:'#675878',focus?3:2)
   veteranPortrait(item,x,278,.94)
   if(item.id===G.escortId)icon(4,x+56,210,.65)
-  txt(types[item.k],x,304,types[item.k].length>7?16:19,light,null)
+  txt(comradeName(item),x,304,types[item.k].length>7?16:19,light,null)
   txt(badgeName(item)+'  #'+item.id,x,330,16,col,null)
   add(x-86,182,172,166,()=>rosterId=item.id)
  }
@@ -240,7 +241,7 @@ function comradeHud(){
  const underFire=siegeLead()||siegeResult()
  const x=portrait?200:W/2,y=portrait?min(B*.67,B-(underFire?470:320)):mobile?B-(underFire?236:132):B-(underFire?342:236)
  const s=portrait?.94:1
- const title=types[r.k]+(a.count>1?' 외 '+(a.count-1)+'명':'')+(fallen?' 전사':danger?' 위기':' 구조')
+ const title=comradeName(r)+(a.count>1?' 외 '+(a.count-1)+'명':'')+(fallen?' 전사':danger?' 위기':' 구조')
  const info=fallen?(r.by||'전투 중')+(r.bound?' · 각인 해제':' · 영구 소멸'):danger?(G.cd[3]>.001?'집결 대기 '+Math.ceil(G.cd[3])+'초':'집결로 동료를 회복하세요'):'천검 −20%  ·  보호막 3초'
  withAt(x,y,s,0,()=>{
   frame(-188,-43,376,86,19,grad(-42,42,fallen?'#633249':'#35375e','#201c36'),co)

@@ -463,7 +463,7 @@ function assignRanks(list,limit,batch){
   for(const u of list)if(G.tide.slots[u.id]!=null)take(u,front)
   n=min(n,front.length+REAR) // Fallen lane slots wait for the wave to pass.
  }else{
-  const stand=[G.standardId,G.echoId,G.escortId,...(G.retinue||[]),G.leadId,debutId()]
+  const stand=[G.hunt.pursuit?.guide,G.standardId,G.echoId,G.escortId,...(G.retinue||[]),G.leadId,debutId()]
   for(const id of stand)take(byId.get(id),front)
   for(const id of G.flank?.ids||[])if(rear.length<REAR)take(byId.get(id),rear)
  }
@@ -502,7 +502,7 @@ function assignRanks(list,limit,batch){
 }
 function ranks(list){
  const limit=commandLimit(),batch=floor(G.time/12)
- const key=[limit,batch,G.tide?.id,G.flank?.id,G.standardId,G.escortId,G.echoId,G.leadId,debutId(),(G.retinue||[]).join(','),(G.joiners||[]).join(',')].join('/')
+ const key=[limit,batch,G.tide?.id,G.flank?.id,G.standardId,G.escortId,G.echoId,G.leadId,debutId(),G.hunt.pursuit?.guide,(G.retinue||[]).join(','),(G.joiners||[]).join(',')].join('/')
  let cached=rankCache.get(G)
  if(!sameLine(cached,list,key)){
   const [front,rear]=assignRanks(list,limit,batch)
@@ -580,7 +580,7 @@ function sortieLeader(){
  return recruit||livingMember(G.standardId)||livingMember(G.echoId)||livingMember(G.leadId)||G.units.find(u=>u.good&&!u.reserve&&u.hp>0&&u.id>2)
 }
 function sortieRite(u){return u.k>=128&&(u.alpha||u.raider)}
-function sortieName(u){return sortieRite(u)?riteNames[riteFamily(u)]:techniques[u.k].name}
+function sortieName(u){return u.myth!=null?myths[u.myth].skill:sortieRite(u)?riteNames[riteFamily(u)]:techniques[u.k].name}
 function receiveFighter(u){
  // The four newest recruits get one opening attack. Only IDs cross a save.
  G.joiners??=[]
@@ -629,7 +629,9 @@ function launchSortie(){
  }
  const foes=G.units.filter(v=>!v.good&&v.hp>0&&dist(H,v)<490&&(v.home!==3||targetCamp()===3)&&
   !(v.elder&&G.raid?.lock)&&(!v.boss||!ward(v)&&v.hp>ceilHp(v)&&![G.sky,G.tide,G.reef,G.eclipse,G.mirage,G.ore].some(q=>q?.id===v.id))&&(!v.alpha||v.hp>barrier(v)))
- const raid=ambusher(),target=raid&&foes.includes(raid)?raid:nearest(H,foes,490)
+ const raid=ambusher()
+ const pursuer=u.myth!=null&&!u.mythUses&&nearest(H,foes.filter(v=>v.pursuer===u.id),490)
+ const target=raid&&foes.includes(raid)?raid:pursuer||nearest(H,foes,490)
  if(!target){msg('공격할 적에게 가까이 가세요',cyan,1.6);return}
  armed=true
  const rite=sortieRite(u),family=rite?riteFamily(u):-1
@@ -647,6 +649,7 @@ function launchSortie(){
   // in the safe pocket. The primary impact is always part of the order.
   const zones=riteShape(family,H,target,2)
   if(!zones.some(z=>riteContains(z,target)))zones.push({x:target.x,y:target.y,r:54})
+  if(u.myth!=null)mythGift(u,target,foes,power)
   releaseRite({rite:family,zones,x:target.x,y:target.y,col:cyan,good:true,d:power*1.67,sortie:true},u,foes)
  }else{
   const team=[H,...friends().filter(a=>!a.rear)]
@@ -742,7 +745,7 @@ function flankTick(dt,all,rear){
   if(q.t<=0){strikeRear(u,all);return true}
   return
  }
- if(rear.length<8||G.nextFlank>G.time||G.raid?.state==='claim'||touring()&&!G.raid||
+ if(G.march?.myth!=null||G.hunt.pursuit?.stage==='spring'||rear.length<8||G.nextFlank>G.time||G.raid?.state==='claim'||touring()&&!G.raid||
   G.sky||G.tide||G.eclipse||G.reef||G.mirage||G.ore||rareEnemy()||G.hunt.lead||G.hunt.tracking||G.prize&&G.time-G.prize.at<3.1||G.camps[3].won&&!G.raid)return
  if(!G.units.some(v=>!v.good&&v.hp>0&&!v.raider&&dist(v,H)<369))return
  const ids=flankTargets(all,rear)

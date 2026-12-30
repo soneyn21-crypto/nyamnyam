@@ -7,7 +7,7 @@ function uiBlock(x,y,drawBlock){
  for(let i=first;i<targets.length;i++){targets[i].x+=x;targets[i].y+=y}
 }
 function splitPanel(){return W/B>1.36}
-function hallOpen(){return !rosterAfter&&tab===12||(tab===8||rosterAfter)&&showGrades}
+function hallOpen(){return !rosterAfter&&(tab===12||tab===13)||(tab===8||rosterAfter)&&showGrades}
 function hallSkin(w,h){
  box(-w/2,-h/2+7,w,h,31,'#101327b8',ink,6)
  box(-w/2,-h/2,w,h,30,grad(-h/2,h/2,'#39466a','#1c2440','#11182e'),'#11152c',6)
@@ -90,7 +90,7 @@ function fieldMenu(){
   ['bag','장비 강화','제련석 '+legacy.ore,()=>command(3),ready],
   ['camp','야영지','의뢰 '+badges+' / '+milestones().length,()=>command(11)],
   ['map','전황 지도','거점 '+G.camps.filter(o=>o.won).length+' / 4',()=>command(0)],
-  ['hunt','사냥 일지',rareEnemy()?'희귀종 출현':'희귀종 추적',()=>command(4),G.hunt.scents?.length],
+  ['hunt','사냥 일지',rareEnemy()?'희귀종 출현':'환수 '+mythCount()+' / 4',()=>command(4),G.hunt.scents?.length],
   ['voyage','여행 지도','발견 '+stampCount()+' / 6',()=>command(6)],
   ['evo','종족 진화',G.newEvo.length?'진화 가능 '+G.newEvo.length+'종':'기술과 특성',()=>command(1),G.newEvo.length],
   ['bond','원소 연계','전술 설정',()=>command(2)],

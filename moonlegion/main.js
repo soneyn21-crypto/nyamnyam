@@ -174,8 +174,16 @@ function step(dt){
    if(!G.sky&&!G.tide&&!G.eclipse&&!G.reef&&!G.ore&&!G.mirage){
     const age=G.time-G.hunt.seen
     const duel=G.march?.duel!=null?G.march:null
-    const foe=!duel&&G.hunt.id&&age<1.55?rareEnemy():null
-    if(duel||foe?.grade===2){
+    const q=G.hunt.pursuit
+    const focus=q&&(q.stage==='battle'?rareEnemy():q.stage==='trail'||q.stage==='spring'?mythGoal(q):q.stage==='sign'?mythGuide(q):null)
+    const foe=!focus&&!duel&&G.hunt.id&&age<1.55?rareEnemy():null
+    if(focus){
+     // Pull the den into frame before the short dash window starts.
+     const s=clamp((590-dist(H,focus))/285,0,1)
+     zoom=min(zoom,(portrait?1.05:1)-.24*s)
+     x+=clamp((focus.x-H.x)*.48,-145,145)*s
+     y+=clamp((focus.y-H.y-58)*.44,-145,120)*s
+    }else if(duel||foe?.grade===2){
      const a=duel||foe
      const s=duel?clamp((540-dist(a,H))/270,0,1):clamp((1.55-age)/.68,0,1)
      zoom=min(zoom,(portrait?1.05:1)-.28*s)

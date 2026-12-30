@@ -49,7 +49,7 @@ function seedHunt(field){
  }
 }
 function rareEnemy(){return G.hunt.id?G.units.find(u=>u.id===G.hunt.id&&u.hp>0&&!u.good):null}
-function rareTitle(u){return gradeNames[u.grade]+'  '+types[u.k]}
+function rareTitle(u){return u.myth!=null?'환수  '+myths[u.myth].name:gradeNames[u.grade]+'  '+types[u.k]}
 // A report reserves a particular roll, never a living unit. Only accepting the
 // hunt creates that enemy. Ignored reports leave the current march untouched.
 function travellingArmy(){
@@ -107,7 +107,7 @@ function resumeMarch(){
 }
 function rollRare(field){
  let h=G.hunt
- if(h.id||h.tier<0||h.lead)return
+ if(h.id||h.tier<0||h.lead||h.pursuit)return
  let den=G.fields.slice(0,h.tier+1),unseen=den.filter(a=>!h.last.includes(a.r))
  if(!field)field=unseen.length?unseen[floor(roll('hunt')*unseen.length)]:den[floor(roll('hunt')*den.length)]
  // Champions may also be extraordinary individuals of a lesser local species.
@@ -156,17 +156,23 @@ function endHunt(u,win){
  if(h.tracking)resumeMarch()
  h.id=null;h.tracking=false;h.checkpoint=true
  h.next=G.kills+(win?28:9)+floor(roll('hunt')*(win?34:10));h.cool=G.time+(win?12:7)
+ if(u.myth!=null){
+  const q=h.pursuit
+  if(win)delete h.pursuit
+  else if(q){q.stage='escaped';q.fled=!q.fled;delete q.at}
+ }
  if(win){
   G.mines=G.mines.filter(m=>m.source!==u.id)
-  h.hits++;G.trophies.push({id:u.id,k:u.k,grade:u.grade,zone:chapter,secret:u.secret})
+  h.hits++;G.trophies.push({id:u.id,k:u.k,grade:u.grade,zone:chapter,secret:u.secret,myth:u.myth})
   let ore=5+u.grade*4
   legacy.ore+=ore;persist()
-  G.prize={id:u.id,k:u.k,grade:u.grade,at:G.time,ore,secret:u.secret}
+  G.prize={id:u.id,k:u.k,grade:u.grade,at:G.time,ore,secret:u.secret,myth:u.myth}
   fx('pact',u.x,u.y,cyan,1.16,142);sound('win')
   if(typeof punch==='function')punch(1.23,H,u,gradeColors[u.grade])
  }else{
   h.escapes++;h.last=h.last.filter(n=>n!==((u.k-128)>>3))
-  if(!u.retry)rememberQuarry(u)
+  if(u.myth!=null)msg(myths[u.myth].name+' 도주  ·  새 은신처 발견',gold,3)
+  else if(!u.retry)rememberQuarry(u)
   else msg(types[u.k]+' 도주  ·  흔적이 끊겼습니다',gold,3)
   G.mines=G.mines.filter(m=>m.source!==u.id)
   fx('ring',u.x,u.y,'#c1a4ff',.6,160);u.hp=0
@@ -179,7 +185,7 @@ function duelBlock(f){
  if(touring()||G.camps[3].won||!a)return (1+(rangeOrder.indexOf(f)>>2))+'장 원정 중에 지명할 수 있어요'
  if(h.duels?.includes(f))return '이번 원정에서 이미 지명했어요'
  if(h.tier<a.i||!h.visits.includes(a.i))return getFieldName(f)+' 소탕 후 첫 우두머리를 만나세요'
- if(h.id||h.lead||G.pending.some(p=>p.u.alpha))return '지금 진행 중인 사냥을 먼저 마치세요'
+ if(h.id||h.lead||h.pursuit||G.pending.some(p=>p.u.alpha))return '지금 진행 중인 사냥을 먼저 마치세요'
  return ''
 }
 function challengeDen(f){
@@ -207,12 +213,13 @@ function marchToDuel(f){
 }
 function wildTick(dt){
  let h=G.hunt
- if(G.camps[3].won){delete h.lead;delete h.returnTo;return}
+ if(G.camps[3].won&&!(touring()&&h.pursuit)){delete h.lead;delete h.returnTo;return}
  while(h.tier<huntRank())seedHunt(G.fields[++h.tier])
  let u=rareEnemy()
  if(!u){
   h.id=null
   if(G.flank)return
+  if(h.pursuit){mythTick(h.pursuit);return}
   if(h.lead){
    if(G.time<h.lead.until)return
    ignoreScout()
@@ -366,11 +373,17 @@ function changeEcho(by){
  reassemble();sound('up');save()
 }
 function huntScreen(){
- if(touring()){txt("해방된 지역은 평화롭습니다",0,0,26);smallBox(0,100,320,64,"여행 지도",()=>command(6),true);return}
+ if(touring()){
+  txt('해방된 지역의 환수',0,-166,34,cream)
+  txt(regions[chapter]+'   ·   영입 '+mythCount()+' / 4',0,-95,24,cyan)
+  hallButton('mythBook',0,13,404,80,'환수 사냥',()=>openMyths(),'gold',26)
+  smallBox(0,124,320,68,"여행 지도",()=>command(6),false)
+  return
+ }
  let h=G.hunt,target=rareEnemy(),soul=boundSoul(),num=friends().filter(u=>u.alpha).length
  txt('사냥터',-266,-260,27,trim,null,0,'left')
  smallBox(-84,-262,149,52,'비전 도감  ›',openRites,false,21)
- txt('이번 장  '+(G.kills-h.start)+'처치   ·   '+G.camps.filter(a=>a.won).length+'점령',261,-260,19,light,null,0,'right')
+ hallButton('mythBook',141,-262,249,53,'환수 사냥    '+mythCount()+' / 4   ›',()=>openMyths(),'gold',21)
  for(let a of G.fields){
   let y=-180+a.i*100,open=a.i<=h.tier,n=G.units.filter(u=>!u.good&&u.hp>0&&u.den===a.i).length
   box(-270,y-47,540,92,15,open?'#3c3359':'#242039',open?ranges[a.r][6]:'#5a506b',2)
@@ -395,6 +408,8 @@ function huntScreen(){
   txt(rareTitle(target)+'   ·   '+Math.ceil(target.escape)+'초   ·   '+(h.tracking?(h.returnTo?'진군 복귀':'추적 취소'):'추적하기'),0,207,22,ink,null)
   txt(riteNames[riteFamily(target)]+'   ·   '+(target.secret?'간파 완료  ·  영입 시 획득':'시전 중 돌진으로 비전 간파'),0,240,18,ink,null)
   add(-268,182,536,83,followRare)
+ }else if(h.pursuit){
+  hallButton('resumeMyth',0,222,536,75,myths[h.pursuit.n].name+' 추적 중   ·   사냥 관리  ›',()=>openMyths(),'gold',23)
  }
  else if(h.scents?.length){
   const tr=activeTrail()
@@ -492,6 +507,7 @@ function cluePoint(t,step=t.step){
 }
 function beginTrail(t){
  if(!t||!G.hunt.scents?.includes(t)||rareEnemy()||touring()||G.camps[3].won)return
+ if(G.hunt.pursuit)dismissMyth()
  G.hunt.focus=t.id;t.read=true
  marchTo(cluePoint(t));G.march.scent=t.id
  save()
@@ -527,4 +543,208 @@ function advanceTrail(){
  manifestRare(G.fields[t.i],t.k,t.grade,pos,t)
  h.tracking=true
  return true
+}
+
+// A named quarry is an individual from the existing ecology. Its troop ID,
+// not its species or the account-wide album, determines ownership and loss.
+const myths=[
+ // Name, epithet, species offset, guide offset, sortie gift, short description, signature colour.
+ ['도치','불꽃 광산의 왕',0,7,'폭약 연쇄','폭약 3개를 연달아 터뜨려요','#ffc65f'],
+ ['비단','달을 엮는 거미',0,1,'달빛 그물','주변 적의 발을 2.5초 묶어요','#ff96df'],
+ ['칼리아','붉은 갈기의 주인',0,1,'피의 추격','약해진 적 3명을 추가 공격해요','#ff8663'],
+ ['뇌운','벼락을 삼킨 용',6,2,'뇌전 도약','번개가 최대 6명에게 튕겨요','#99e2ff'],
+ ['모르간','안개 함대의 선장',0,3,'유령 함대','두 번째 포격이 전장을 덮어요','#93ffd6'],
+ ['마레','심해의 포식자',5,3,'심해 소용돌이','흩어진 적을 한곳에 끌어당겨요','#68dfff'],
+ ['눈송이','긴 겨울의 마녀',7,1,'한겨울','적을 얼리고 아군을 가속해요','#abf6ff'],
+ ['제피르','폭풍의 날개',0,2,'순풍','돌진을 충전하고 천검을 20% 채워요','#94c0ff'],
+ ['사하','유리 사막의 눈',1,2,'모래 감옥','적을 침묵시키고 느리게 해요','#f9c576'],
+ ['루핀','보석을 먹는 금고',0,4,'황금 방벽','기사와 전열에 3초간 방벽을 씌워요','#ffe783'],
+ ['볼트','자력로의 수호신',5,1,'과충전','폭풍을 충전하고 적을 밀쳐내요','#67f4ff'],
+ ['라바','화석 골짜기의 폭군',0,3,'대륙 파열','앞을 가르고 일반 적을 기절시켜요','#ff976c'],
+ ['로제','가시 정원의 공주',4,3,'붉은 만찬','기사와 전열이 체력 16%를 회복해요','#ff8dad'],
+ ['아슈','경계를 찢는 검귀',5,3,'망각의 칼날','적의 방어를 깎고 십자로 베어요','#d7a2ff'],
+ ['녹스','밤하늘을 태우는 용',7,4,'흑염 폭풍','화염으로 전방을 두 번 덮어요','#ff9475'],
+ ['루나','성운을 품은 고래',1,5,'은하의 물결','집결을 충전하고 전열에 보호막을 줘요','#aca1ff']
+].map(([name,title,offset,guide,skill,detail,color],n)=>{
+ const i=n%4,r=rangeOrder[n],k=128+8*r
+ return {n,i,r,name,title,k:k+offset,guide:k+guide,skill,detail,color,grade:[0,1,1,2][i],rank:[3,3,4,5][i]}
+})
+function mythRecord(n){return G.trophies.find(t=>t.myth===n)}
+function mythCount(zone=chapter){return G.trophies.filter(t=>t.myth!=null&&t.zone===zone).length}
+function mythLock(m){
+ if(!m||floor(m.n/4)!==chapter)return '다른 지역의 환수예요'
+ if(mythRecord(m.n))return '이미 영입한 환수예요'
+ if(G.raid||G.flank||G.ore||G.tide||G.sky||G.mirage||G.reef||G.eclipse)return '현재 전투를 먼저 마치세요'
+ if(rareEnemy()||G.pending.some(p=>p.u.alpha))return '지금의 희귀 사냥을 마치세요'
+ if(touring())return ''
+ if(G.camps[3].won)return '자유 여행에서 다시 찾아오세요'
+ const need=m.i-1
+ if(need>0&&mythCount()<need&&G.camps.filter(v=>v.won).length<need)return '환수 '+need+'마리 영입 또는 거점 '+need+'곳 점령'
+ return ''
+}
+// Reflections follow configure(). Trails wind out of the central meadow,
+// away from garrisons. A fugitive hides at a second, more remote point.
+const mythPaths=[
+ [[538,-128],[1274,297],[2030,692]],
+ [[-510,360],[-1390,724],[-2030,183]],
+ [[-235,-937],[-1110,-1590],[-1310,-2345]],
+ [[137,1270],[313,2180],[-553,2448]]
+]
+function mythPlace(q,part){
+ const [x,y]=mythPaths[q.n%4][part]
+ return {x:chapter%2?-x:x,y:chapter>=2?-y:y}
+}
+function mythGuide(q){
+ return q.guide&&G.units.find(u=>u.id===q.guide&&u.hp>0)
+}
+function mythGoal(q){
+ if(q.stage==='scout')return {x:450,y:0}
+ if(q.stage==='sign')return mythGuide(q)||mythPlace(q,0)
+ return mythPlace(q,q.fled?2:1)
+}
+function dismissMyth(){
+ const h=G.hunt,q=h.pursuit
+ if(!q||q.stage==='battle')return
+ if(G.march?.myth!=null)G.march=null
+ delete h.pursuit
+ h.cool=max(h.cool,G.time+4);h.checkpoint=true
+ reassemble();save()
+}
+function followMyth(q){
+ if(!q||q!==G.hunt.pursuit||q.stage==='battle')return
+ if(q.stage==='escaped')q.stage='trail'
+ marchTo(mythGoal(q));G.march.myth=q.n
+ save()
+}
+function chooseMyth(n){
+ const m=myths[n],h=G.hunt
+ if(mythLock(m))return false
+ if(h.pursuit?.n!==n){
+  dismissMyth()
+  // An existing guide is never spawned a second time by toggling a poster.
+  const id=h.guides?.[n],guide=id&&G.units.find(v=>v.id===id&&v.hp>0)
+  h.pursuit={n,stage:G.kills<3&&!touring()?'scout':guide?.good?'trail':'sign',guide:id||0}
+ }
+ followMyth(h.pursuit)
+ reassemble()
+ return true
+}
+function startMythFight(q,ambush){
+ const m=myths[q.n],a=mythGoal(q),h=G.hunt
+ if(mythRecord(q.n)||q.foe&&(G.units.some(u=>u.hp>0&&u.id===q.foe)||G.pending.some(p=>p.u.id===q.foe))){
+  dismissMyth();return
+ }
+ const angle=ang(H,a)
+ G.march=null
+ const pos=dist(a,H)<120?{x:H.x+cos(angle)*171,y:H.y+sin(angle)*171}:a
+ manifestRare(G.fields[m.i],m.k,m.grade,pos)
+ const u=rareEnemy()
+ if(q.foe)u.id=h.id=q.foe
+ q.stage='battle';q.foe=u.id;q.ambush=ambush
+ u.myth=m.n;u.oathRank=m.rank
+ u.hp=u.max=round((1020+m.i*370+chapter*2360+G.level*117)*(1+.21*m.grade)*(1+.18*(G.cycle-1)))
+ u.escape+=ambush?5:0
+ u.pulseAt=G.time+1.25
+ if(ambush){
+  G.cd[1]=0;pop(u,'기습 성공!  +5초',gold,28)
+  fx('nova',u.x,u.y,m.color,.52,214,{other:light});sound('guard')
+ }
+ h.tracking=true;h.checkpoint=true
+}
+function mythTick(q){
+ const h=G.hunt,m=myths[q.n]
+ if(q.stage==='battle')return
+ if(G.march&&G.march.myth!==q.n){dismissMyth();return}
+ if(q.stage==='escaped')return
+ if(q.stage==='scout'){
+  if(G.kills<3)return
+  q.stage='sign';h.checkpoint=true
+  if(G.march?.myth===q.n)G.march={...mythGoal(q),myth:q.n}
+  msg(m.name+'의 흔적을 찾았어요!',m.color)
+ }
+ const guide=mythGuide(q)
+ if(!guide&&q.guide&&G.pending.some(a=>a.u.id===q.guide))return
+ if(!guide&&q.stage!=='sign'){
+  q.stage='sign';q.guide=0;h.checkpoint=true
+  if(G.march?.myth!=null)G.march={...mythPlace(q,0),myth:q.n}
+  msg('길잡이가 전사했어요  ·  새 길잡이를 찾아요',gold)
+ }
+ const goal=mythGoal(q),d=dist(goal,H)
+ if(q.stage==='sign'){
+  if(!guide&&d<428){
+   const u=spawn(m.guide,goal.x,goal.y)
+   u.hp=u.max=round((155+chapter*215+G.level*16)*(1+.25*m.i))
+   u.vanguard=true;u.tracker=q.n
+   q.guide=u.id;h.guides??={};h.guides[q.n]=u.id
+   fx('ring',u.x,u.y,m.color,.8,90);sound('warn')
+   h.checkpoint=true
+  }else if(guide?.good){
+   q.stage='trail';q.joined=G.time
+   G.march=null;h.checkpoint=true;reassemble()
+   pop(guide,'길잡이 합류!',cyan,24)
+   fx('oath',guide.x,guide.y-20,m.color,.62,80,{k:guide.k})
+  }else if(guide&&G.march?.myth!=null){G.march.x=guide.x;G.march.y=guide.y}
+ }else if(q.stage==='trail'&&d<246){
+  q.stage='spring';q.at=G.time
+  if(G.march?.myth!=null)G.march=null
+  h.checkpoint=true;sound('warn')
+ }else if(q.stage==='spring'){
+  if(d>380){q.stage='trail';return}
+  if(H.dash>0&&d<92)startMythFight(q,true)
+  else if(G.time-q.at>=3.2)startMythFight(q,false)
+ }
+}
+function mythArrives(u){
+ const m=myths[u.myth]
+ if(!m)return
+ const p=G.prize
+ if(p?.id===u.id){p.at=G.time;p.joined=true}
+ const a=ang(H,u)
+ // These are living pursuers, not scripted damage. They can be fought,
+ // captured, or left behind. Only the conversion tick creates them.
+ for(let j=0;j<6;j++){
+  const t=a+(j-2.5)*.165,r=349+(j%2)*48
+  const enemy=spawn(128+8*m.r+1+j,H.x+r*cos(t),H.y+r*sin(t))
+  bound(enemy);enemy.ox=enemy.x;enemy.oy=enemy.y
+  enemy.hp=enemy.max=105+G.level*19;enemy.pursuer=u.id;enemy.cd=1.5
+  enemy.instinct=2.7;enemy.speed=104
+ }
+ fx('nova',u.x,u.y,m.color,.62,154,{other:cyan})
+ sound('war')
+}
+function mythGift(u,target,foes,power){
+ const m=myths[u.myth]
+ if(!m||u.hp<=0||!u.good)return
+ const src={owner:u.id,good:true,x:u.x,y:u.y,k:u.k,echo:true,sortie:true}
+ const group=foes.filter(v=>v.hp>0&&dist(target,v)<=235).sort((a,b)=>dist(a,target)-dist(b,target)).slice(0,12)
+ const team=[H,...marching().filter(v=>!v.rear)]
+ const hit=(v,d)=>{if(v.hp>0)hurt(v,power*d,src,0)}
+ const buff=(v,key,d)=>{if(!active(v,key)||v.status[key]<G.time+d)status(v,key,d)}
+ const blast=(x,y,r,delay,d)=>G.mines.push({x,y,r,t:delay,s:delay,good:true,source:u.id,k:u.k,col:m.color,d:power*d})
+ const a=ang(H,target)
+ switch(u.myth){
+  case 0:for(let j=-1;j<=1;j++)blast(target.x+j*95,target.y,103,.27+(j+1)*.19,.47);break
+  case 1:for(const v of group)buff(v,'속박',2.5);break
+  case 2:for(const v of group.sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,3))hit(v,v.hp<v.max*.5?1.4:.65);break
+  case 3:{
+   let last=u
+   for(const v of group.slice(0,6)){fx('beam',last.x,last.y-35,m.color,.56,7,{to:v});hit(v,.79);last=v}
+   break
+  }
+  case 4:for(const v of group.slice(0,5))blast(v.x,v.y,91,.8,.41);break
+  case 5:for(const v of group){nudge(v,target.x,target.y,-870);hit(v,.33)}break
+  case 6:for(const v of group)buff(v,'냉각',3);for(const v of team)buff(v,'가속',2);break
+  case 7:G.cd[1]=0;G.charge=min(100,G.charge+20);break
+  case 8:for(const v of group){buff(v,'침묵',2);v.slow=max(v.slow||0,2)}break
+  case 9:for(const v of team)buff(v,'방벽',3);break
+  case 10:G.cd[2]=0;for(const v of group)nudge(v,H.x,H.y,604);break
+  case 11:for(const v of foes)if(cos(ang(H,v)-a)>.65){hit(v,.63);if(v.hp>0&&!v.boss&&!v.alpha&&!v.elder)buff(v,'기절',1.6)}break
+  case 12:for(const v of team)heal(v,v.max*.16,v===H);break
+  case 13:for(const v of group){buff(v,'침식',3);if(min(abs(v.x-target.x),abs(v.y-target.y))<58)hit(v,.9)}break
+  case 14:for(const j of [1,2]){fx('breath',H.x,H.y-35,m.color,.68,344,{dir:a+(j-1.5)*.28});blast(target.x,target.y,158,.29*j,.69)}break
+  case 15:G.cd[3]=0;for(const v of team){buff(v,'수막',3);v.shield=max(v.shield||0,v.max*.17)}break
+ }
+ u.mythUses=(u.mythUses||0)+1
+ fx('ring',target.x,target.y,m.color,.6,232)
+ pop(u,m.skill,m.color,25)
 }

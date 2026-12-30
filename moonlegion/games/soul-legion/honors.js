@@ -138,7 +138,8 @@ function honorDetail(u){
  const pins=G.retinue||[],pinned=pins.includes(u.id),locked=G.flank||G.tide
  const wide=splitPanel()
  uiBlock(wide?-291:0,wide?160:0,()=>{
- txt(types[u.k],-265,-405,types[u.k].length>8?26:32,light,null,0,'left')
+ const label=u.myth!=null?myths[u.myth].name+' · '+types[u.k]:types[u.k]
+ txt(label,-265,-405,min(32,304/label.length),light,null,0,'left')
  hallButton('honorBack',128,-405,137,60,'‹  목록',()=>{inspectAlly=null},'plain',22)
  hallClose(244,-405,closeComrades)
  const t=quiet?0:clock
@@ -169,7 +170,7 @@ function honorDetail(u){
  txt(preview?'외형 미리보기':'현재 등급',-183,-317,18,co,null)
  txt('#'+u.id,229,-317,18,light,null,0,'right')
  const part=g>=4?wingNames[elementOf(u)]+(g===5?'의 여섯 날개와 별의 왕관':'의 날개와 금륜'):honorParts[g]
- txt(summonTitles[g]+'  ·  '+part,0,-44,21,co,ink,4)
+ txt(u.myth!=null&&!preview?'출격  ·  '+myths[u.myth].skill+'  '+(u.mythUses||0)+'회':summonTitles[g]+'  ·  '+part,0,-44,21,co,ink,4)
  for(let i=0;i<6;i++){
   const x=(i-2.5)*89,color=summonColors[i]
   box(x-41,4,82,75,13,i===g?'#524571':'#201c39',i===g?color:'#665781',i===g?3:1.5)
@@ -224,7 +225,7 @@ function squadCard(u,x,y){
    if(captain)flagIcon(46,-53,gold,.75)
    else star(47,-53,11,aqua)
   }
-  const name=types[u.k]
+  const name=u.myth!=null?'★ '+myths[u.myth].name:types[u.k]
   txt(name,0,33,min(20,115/name.length),pearl,null)
   txt(unitStation(u),-55,57,16,u.reserve?mist:aqua,null,0,'left')
   meter(0,52,54,9,u.hp/u.max,u.hp/u.max<.35?'#fa3f67':'#3acbae',light)

@@ -76,6 +76,11 @@ function checkExpedition(g){
     (g.hunt?.zone===g.region&&(!objects(g.fields)||!objects(g.mines)))||
     (g.trophies!=null&&!objects(g.trophies))||(g.travel&&(!g.travel.seen||typeof g.travel.seen!=='object')))
   throw Error('Invalid expedition data')
+ const q=g.hunt?.pursuit
+ if(q&&(!Number.isInteger(q.n)||q.n<0||q.n>=16||floor(q.n/4)!==g.region||
+    !['scout','sign','trail','spring','battle','escaped'].includes(q.stage)||
+    q.stage==='spring'&&!Number.isFinite(q.at)||
+    q.stage==='battle'&&!g.units.some(u=>u.id===q.foe&&u.id===g.hunt.id&&u.myth===q.n&&!u.good&&u.hp>0)))throw Error('Invalid pursuit')
  if(g.flank&&(!Number.isInteger(g.flank.id)||!numbers(g.flank.ids)||!Number.isFinite(g.flank.t)||!(g.flank.s>0)||
    ![-1,1].includes(g.flank.side)||!g.units.some(u=>!u.good&&u.raider&&u.k===g.flank.k&&u.id===g.flank.id)))throw Error('Invalid flank')
  if(g.retinue!=null&&(!numbers(g.retinue)||g.retinue.length>3))throw Error('Invalid retinue')
@@ -407,6 +412,7 @@ function hurt(u,d,from,force=0,dash=false){
  if(u===H){finish(false);return}
  if(u.good){
   if(u.id===G.leadId)delete G.leadId
+  if(u.myth!=null||u.id===G.hunt.pursuit?.guide)G.hunt.checkpoint=true
   if(G.retinue?.includes(u.id))G.retinue=G.retinue.filter(id=>id!==u.id)
   if(G.waveGuard)delete G.waveGuard.targets[u.id]
   loseComrade(u,from)
@@ -454,6 +460,7 @@ function hurt(u,d,from,force=0,dash=false){
  fx('soul',u.x,u.y-16,cyan,.63,25)
 }
 function levelCheck(){
+ if(G.hunt.pursuit&&['spring','battle'].includes(G.hunt.pursuit.stage)||G.prize?.myth!=null&&G.time-G.prize.at<3.7)return
  if(G.level>=33||G.xp<need())return
  // XP stays banked. Never interrupt a live siege or an enemy ground warning.
  if(G.flank||G.raid||G.blasts.length||G.siege.some(b=>!b.side)||G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage)return
@@ -482,7 +489,7 @@ function inputVec(){
  let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+pad.x
  let y=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+pad.y
  if(x||y){G.march=null;if(G.eclipse)delete G.eclipse.resume;if(G.tide)delete G.tide.resume}
- else if(G.march){if(dist(H,G.march)<15)G.march=null;else{x=G.march.x-H.x;y=G.march.y-H.y;if(G.march.trip||G.march.scent||G.march.duel!=null||G.march.fort!=null)({x,y}=aroundWard(x,y))}}
+ else if(G.march){if(dist(H,G.march)<15)G.march=null;else{x=G.march.x-H.x;y=G.march.y-H.y;if(G.march.trip||G.march.scent||G.march.duel!=null||G.march.myth!=null||G.march.fort!=null)({x,y}=aroundWard(x,y))}}
  let n=hypot(x,y)||1
  return {x:x/n,y:y/n}
 }
@@ -513,6 +520,7 @@ function use(i,intercept=null){
   const prey=rareEnemy(),cap=growingCap()
   const auto=!pad.x&&!pad.y&&!keys.KeyW&&!keys.KeyA&&!keys.KeyS&&!keys.KeyD&&!keys.ArrowUp&&!keys.ArrowLeft&&!keys.ArrowRight&&!keys.ArrowDown
   if(intercept)dir=ang(H,intercept)
+  else if(auto&&G.hunt.pursuit?.stage==='spring')dir=ang(H,mythGoal(G.hunt.pursuit))
   else if(auto&&prey&&dist(prey,H)<263)dir=ang(H,prey)
   else if(auto&&cap&&dist(H,cap)<263)dir=ang(H,cap)
   else if(auto&&ambusher()&&dist(H,ambusher())<265)dir=ang(H,ambusher())
@@ -1289,6 +1297,7 @@ function advanceBattle(dt){
     persist()
    }
    receiveFighter(a.u)
+   if(a.u.myth!=null)mythArrives(a.u)
    record(a.u.k);G.history[a.u.k]=(G.history[a.u.k]||0)+1;fx('ring',a.u.x,a.u.y,cyan,.39,40)
    if(a.u.alpha||a.u.boss){
     const g=summonGrade(a.u)
@@ -1443,6 +1452,10 @@ function advanceBattle(dt){
    if(far>665){u.x=dest.x;u.y=dest.y;burst(u.x,u.y,cyan,4)}
    else if(far>465||regroup)speed*=1.62
    else enemy=targeting(u,attackable,G.order===0?450:345)
+   if(G.hunt.pursuit?.guide===u.id&&G.hunt.pursuit.stage==='trail'&&!regroup&&!enemy){
+    const goal=mythGoal(G.hunt.pursuit),a=ang(H,goal),d=min(124,dist(H,goal))
+    dest={x:H.x+d*cos(a),y:H.y+d*sin(a)};speed*=1.6
+   }
    if(combat<0)heal(u,dt*.83)
   }else{
    dest={x:u.ox+sin(G.time*.7+u.id)*22,y:u.oy+cos(G.time+u.id)*18}
@@ -1452,6 +1465,7 @@ function advanceBattle(dt){
     enemy=dist(H,u)<485&&u.escape>=6?H:null
     if(!enemy)dest={x:u.x,y:u.y}
    }
+   if(u.pursuer&&dist(u,H)<526)enemy=H
    if(u.trial)enemy=u.elder?H:targeting(u,party,900)||H
    if(u.keeper){
     speed=0;u.vx=u.vy=0

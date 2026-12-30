@@ -46,7 +46,8 @@ function commandScreen(){
  withAt(W/2,B/2,s,0,()=>{
   if(hallOpen()){
    splitPanel()?hallSkin(1184,616):hallSkin(614,918)
-   if(tab===12&&!rosterAfter)fieldMenu()
+   if(tab===13&&!rosterAfter)mythPanel()
+   else if(tab===12&&!rosterAfter)fieldMenu()
    else gradeScreen()
    return
   }

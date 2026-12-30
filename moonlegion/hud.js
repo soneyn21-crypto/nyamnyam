@@ -130,6 +130,8 @@ function flagIcon(x,y,co,s=1){
 }
 function objective(x,y,s){
  if(G.raid)return trialObjective(x,y,s)
+ const nearby=!touring()&&G.camps.some((v,i)=>v.awake&&!v.won&&dist(H,camps[i])<620)
+ if(!nearby&&!G.flank&&(G.hunt.pursuit||!G.march&&!G.hunt.id&&mythCount()<4))return mythObjective(x,y,s)
  if(touring()||G.march?.trip)return journeyObjective(x,y,s)
  let id=G.march?.fort??targetCamp(),active=G.camps[id].awake&&dist(H,camps[id])<600,a=camps[id],n=G.camps.filter(o=>o.won).length
  let guards=G.units.filter(v=>v.guard&&v.home===id&&v.hp>0).length
@@ -191,6 +193,10 @@ function miniMap(x,y,s){
    if(G.camps[i].won)txt('✓',dx,dy,18,cyan)
    else if(i===(G.march?.fort??targetCamp())||dist(H,a)*scale<63)flagIcon(dx,dy,a.flag,.79)
   }
+  if(G.hunt.pursuit){
+   const q=G.hunt.pursuit,a=rareEnemy()||mythGoal(q),r=min(scale,55/max(1,dist(H,a)))
+   spoorIcon((a.x-H.x)*r,(a.y-H.y)*r,.8,myths[q.n].color)
+  }
   withAt(0,0,1,H.face*.6,()=>p('M0 -12 L9 9 0 5 -9 9Z','white',ink,3))
   txt('N',0,-73,18,light,ink,4)
  })
@@ -235,7 +241,8 @@ function drawHud(patient=veteranCrisis()){
   txt(types[k]+(plus?' 합류':' 전사')+'  ·  '+atlas[k].kin,37*z,y,19*z,plus?cyan:'#ffbab6',ink,4,'left');c.globalAlpha=1
  })
  const news=mode==='play'&&sortieNews()
- let featured=G.hunt.lead||rareEnemy()||!news&&trailPrompt()||G.prize&&G.time-G.prize.at<3.1
+ const signal=mythSignal()
+ let featured=signal||G.hunt.lead||rareEnemy()||!news&&trailPrompt()||G.prize&&G.time-G.prize.at<3.1
  if(!(G.sky||G.reef||G.mirage&&featured||(G.ore||G.eclipse||G.tide)&&(featured||!portrait||B<1180)))objective(portrait?W/2+24:W/2,portrait?115:22*z,portrait?.88:z)
  miniMap(W-(portrait?78:102*z),portrait?78:100*z,portrait?.81:z)
  if(portrait){utility(W-117,184,1.24,0);utility(W-46,184,1.24,1)}else{utility(W-225*z,47*z,z,0);utility(W-224*z,105*z,z,1)}
@@ -278,7 +285,8 @@ function drawHud(patient=veteranCrisis()){
   let prompt=G.time<10?'적 처치 시 영입  ·  동료 전사 시 영구 소멸':G.time<19?'L  집결로 동료를 부르고 체력을 회복하세요':'B  도감에서 보호할 계통을 선택하세요'
   txt(prompt,28,B-48,18,cream,ink,4,'left')
  }
- if(featured)huntHud()
+ if(signal)mythHud(signal)
+ else if(featured)huntHud()
  if(mode==='play'){
   sortieButton()
   if(news&&!featured&&(!special||G.flank))sortieCard(news)

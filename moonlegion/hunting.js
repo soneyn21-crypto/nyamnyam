@@ -52,6 +52,7 @@ function huntHud(){
    minion(a.k,!u||preview,false,0,0,0)
   })
   if(u){
+   if(u.myth!=null)txt(myths[u.myth].title,24,-20,17,trim,null,0,'left')
    if(preview)previewLabel(-195,30)
    txt((u.retry?'재전  ':'')+rareTitle(u),-138,-20,u.retry?21:23,co,null,0,'left')
    if(u.retry)txt(u.plan===0?'덫 +4초':active(H,'방벽')?'방벽 '+Math.ceil(H.status.방벽-G.time)+'초':'방벽 종료',146,-20,17,trim,null,0,'right')
@@ -183,7 +184,7 @@ function legendGate(u){
 }
 function alphaAura(u){
  const co=gradeColors[u.grade],r=u.good?53:93+u.grade*9
- if(!u.good&&u.grade===2)legendGate(u)
+ if(!u.good&&(u.grade===2||u.myth!=null))legendGate(u)
  glow(0,-r*.58,r*1.26,co+'a2')
  el(0,0,r,r*.36,'#41235e85',ink,6);el(0,0,r,r*.36,null,co,3)
  for(let j=0;j<6;j++){
@@ -410,7 +411,7 @@ function trailBoard(){
  txt('이번 장에서 최근 놓친 세 마리의 흔적만 남습니다.',0,421,18,'#c7c0d8',null)
 }
 function trailPrompt(){
- if(touring()||rareEnemy()||G.prize&&G.time-G.prize.at<3.1)return null
+ if(touring()||G.hunt.pursuit||rareEnemy()||G.prize&&G.time-G.prize.at<3.1)return null
  const h=G.hunt,now=walkingTrail(),latest=h.scents?.[0]
  if(now)return now
  return latest&&G.time-latest.at<4.8&&!latest.read?latest:null

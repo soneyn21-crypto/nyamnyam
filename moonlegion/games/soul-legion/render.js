@@ -9,7 +9,7 @@ function world(patient=veteranCrisis()){
  }
  const visible=o=>o.x>X-167&&o.x<X+w+167&&o.y>Y-32&&o.y<Y+h+270
  travelArt(X,Y,w,h)
- denArt();warArt(visible)
+ denArt();warArt(visible);mythGround()
  if(G.sky){
   box(X-45,Y-45,w+90,h+90,0,'#1a144966')
   skyFloor(G.sky)
@@ -195,7 +195,7 @@ function world(patient=veteranCrisis()){
       withAt(0,-30,.85,0,()=>regaliaSprite(riteFamily(u),2))
      }
     }
-    if(u.alpha)s=u.good?1.27:1.78+u.grade*.16
+    if(u.alpha)s=u.good?1.27:(u.myth!=null?2.07:1.78)+u.grade*.16
     if(u.good){
      s=fieldScale(u,rank,crowd)
      if(rank>=3&&!compact){
@@ -234,12 +234,13 @@ function world(patient=veteranCrisis()){
     }
     if(rank)withAt(0,0,s,0,()=>honorsFront(rank,compact))
     if(u.alpha&&(!u.good||rank<4))alphaCrown(u)
+    if(u.tracker!=null)mythMarker(u,s)
     if(featured(u)){
      const high=u.id===G.standardId
      withAt(0,-(rank===5?116:rank===4?99:83)*s,.9,0,()=>{
       const co=summonColors[rank]
       box(-36,-13,72,25,9,'#241d42ef',co,1.9)
-      txt(summonTitles[rank],8,1,17,co,null)
+      txt(u.myth!=null?myths[u.myth].name:summonTitles[rank],8,1,17,co,null)
       if(high)flagIcon(-18,0,co,.68)
       else star(-18,0,8,gold)
      })
