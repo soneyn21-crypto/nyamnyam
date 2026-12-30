@@ -4,7 +4,7 @@ function selectSite(n){
  boonPick=null;portalPick=n;portalTier=Realm.stage(n);routeView=!Realm.open(floor(n/4))
 }
 function portalReset(){
- lodgeUI=null
+ journal=lodgeUI=null
  if(G.realm?.nest)openLodge()
  chartPick=guideSite=null
  selectSite(G.realm?.site??G.gates?.last??0)
@@ -42,7 +42,7 @@ function gateRoutes(w,block){
  txt(boss.name,-151,-81,19,pearl,null,0,'left')
  txt(types[boss.k],-151,-50,25,trim,null,0,'left')
  txt((left?'현지 '+left+'마리 → ':'')+types[t.k]+(left?'':' 출현'),-151,-20,17,aqua,null,0,'left')
- hallButton('routeBoss',178,-55,157,76,'보스 추적',()=>pursueSite(boss.n,boss.k),can(boss)?'gold':'off',23)
+ hallButton('routeBoss',178,-55,157,76,Guild.bossDone(from)?'의뢰 보기':'보스 추적',()=>Guild.bossDone(from)?openGuild(from):pursueSite(boss.n,boss.k),can(boss)?'gold':'off',23)
  txt(have===3?'가호 3종 완성  ·  보스 1종 인정':'가호 3종을 모으면 보스 1종 인정',0,31,22,have===3?aqua:cream,null)
  for(const [i,{site,k,got}] of rare.entries()){
   const x=(i-1)*184,active=can(site)
@@ -55,8 +55,8 @@ function gateRoutes(w,block){
   txt(['검','무리','수호'][i]+'  ·  '+(got?'✓ 수집':active?'추적 ›':'전투 중'),x,224,20,got?aqua:active?ink:mist,null)
   add(x-86,58,172,196,()=>{if(active&&!got)pursueSite(site.n,k)},'routeRare'+i)
  }
- const missing=need-done-(have===3?1:0)
- const status=have===3?'보스 '+missing+'종 더 사냥하면 개방':missing===1?'보스 1종 또는 남은 가호 '+(3-have)+'종':'보스 '+missing+'종 또는 보스 '+(missing-1)+'종과 남은 가호 '+(3-have)+'종'
+ const missing=max(0,need-done-(have===3?1:0))
+ const status=!missing?'보스 목표 완료   ·   위의 의뢰를 눌러 다음 목적지 확인':have===3?'보스 '+missing+'종 더 사냥하면 토벌 완료':missing===1?'보스 1종 또는 남은 가호 '+(3-have)+'종':'보스 '+missing+'종 또는 보스 '+(missing-1)+'종과 남은 가호 '+(3-have)+'종'
  txt(block||status,0,289,21,block?trim:pearl,null)
  hallButton('routeBack',-144,362,253,74,title+' 목록',()=>selectSite(boss.n),'aqua',22)
  hallButton('warp',136,362,269,74,block?'전장으로 돌아가기':Realm.worlds[w].name+' 미리보기',()=>{if(block)command(-1);else routeView=false},'plain',21)
@@ -96,6 +96,7 @@ function partnerList(selected,block){
  hallButton('boonBack',0,368,532,70,'포탈 목록으로',showBoons,'aqua',23)
 }
 function portalPanel(){
+ if(journal)return guildPanel()
  if(guideSite!=null)return habitatGuide()
  if(lodgeUI)return lodgePanel()
  if(G.realm&&chartPick!=null)return worldChart()
@@ -104,7 +105,7 @@ function portalPanel(){
  const block=Realm.block(),hard=Realm.commitment(),queued=block&&!hard,color=a.tone
  // Two halves form one column on a phone and sit side by side on rotation.
  uiBlock(wide?-286:0,wide?151:0,()=>{
-  txt('포탈',-265,-405,33,trim,null,0,'left')
+  hallButton('journal',-237,-406,85,57,'의뢰',()=>openGuild(w),'aqua',21)
   hallButton('lodge',-132,-406,115,57,'탐사대',()=>openLodge(w),'gold',21)
   hallButton('boons',-13,-406,104,56,boonPick?'목록':G.gates?.partner?'가호 ★':'가호 동행',showBoons,boonPick?'aqua':'plain',18)
   hallButton('guide',121,-406,152,56,'서식종 '+Realm.count(s.n)+'/16',()=>viewGuide(s.n),'aqua',19)
@@ -119,18 +120,19 @@ function portalPanel(){
   }
   const goal=Realm.quotas[w]
   const next=w===7?'별빛 왕관':Realm.worlds[w+1].name
+  const book=Guild.report(w)
   if(boonPick){
    txt('포탈을 지나도 고정한 동료의 가호는 유지돼요',0,-145,21,trim,null)
   }else if(routeView){
    const r=Realm.route(w)
-   txt(Realm.worlds[r.from].name+'  →  '+Realm.worlds[r.from+1].name+'    ·    보스 '+r.done+'/'+r.need,0,-148,23,trim,null)
+   hallButton('routeGuild',0,-146,526,54,Realm.worlds[r.from].name+'  →  '+Realm.worlds[r.from+1].name+'    ·    의뢰 '+Guild.report(r.from).count+'/6  ›',()=>openGuild(r.from),'aqua',21)
   }else{
    const done=Realm.open(w+1)
    const hint=!open?'잠긴 월드  ·  개방 경로 보기  ›':done?next+' 개방 완료  ·  보스 '+cleared+'/4':
-    next+'까지 보스 '+(goal-cleared-Realm.credit(w))+'종    ·    '+(w===7?'왕관 도전':'개방 경로  ›')
-   if((!done&&w!==7)||!open){
+    next+'까지 의뢰 '+book.count+'/6    ·    '+(Guild.bossDone(w)||w===7?'남은 의뢰 보기  ›':'개방 경로  ›')
+   if(!done||!open){
     box(-265,-168,530,48,15,'#263750','#498c99',1.8)
-    add(-265,-169,530,50,()=>{selectSite((open?w+1:w)*4)},'route')
+    add(-265,-169,530,50,()=>{if(open&&(w===7||Guild.bossDone(w)))openGuild(w);else selectSite((open?w+1:w)*4)},'route')
    }
    txt(hint,0,-144,21,open?aqua:trim,null)
   }
@@ -211,15 +213,19 @@ function portalButton(z){
   add(226,y-26,228,52,()=>{command(14);openLodge()},'lodgeShortcut')
  }
  if(G.realm){
-  const a=Realm.relic(),dest=G.march?.relic!=null,xx=portrait?342:517*z
+  const a=Realm.relic(),dest=G.march?.relic!=null,xx=portrait?283:503*z
+  const guildX=portrait?432:661*z,region=G.realm.w
+  const report=Guild.report(region),awards=report.done.some((v,i)=>v&&!(Guild.record(region).paid&1<<i))
+  const first=!region&&Guild.beginner(),notify=first||awards
+  box(guildX-62*s,y-25*s,124*s,50*s,14,notify?'#ffe389':'#171e39',notify?cream:trim,2)
+  txt(first?'첫 장비 !':notify?'의뢰 보상':!region&&!G.gates.guild.first?'첫 장비 '+min(8,report.got[0])+'/8':'의뢰 '+report.count+'/6',guildX,y+1,20*s,notify?ink:trim,null)
+  add(guildX-62*s,y-25*s,124*s,50*s,()=>{command(14);openGuild(region)},'fieldJournal')
   const need=Realm.gap(),fill=need&&!dest&&(G.realm.joined||G.gates.total||G.realm.casualties),forage=G.march?.forage
   const caption=fill?(forage?'충원 중 ':'충원 사냥 ')+'· '+need+'명':dest?'유적 '+round(dist(a||H,H)/10)+'m':a?'유적 탐색 '+(3-Realm.current().relics.filter(t=>!G.gates.relics?.[t.id]).length)+'/3':'유적 완료'
   const color=fill?'#ffae91':dest?aqua:trim
-  box(xx-114*s,y-25*s,228*s,50*s,15,'#141d36ec',color,2)
-  if(fill)ghost(xx-88*s,y,.63*s,color)
-  else star(xx-88*s,y,11*s,trim)
-  txt(caption,xx+9*s,y+1,20*s,fill?color:cream,null)
-  add(xx-114*s,y-25*s,228*s,50*s,fill?()=>Realm.follow(true):()=>Realm.travel(),fill?'refill':'findRelic')
+  box(xx-78*s,y-25*s,156*s,50*s,15,'#141d36ec',color,2)
+  txt(caption.replace(' 사냥 ',' ').replace(' 탐색 ', ' '),xx,y+1,19*s,fill?color:cream,null)
+  add(xx-78*s,y-25*s,156*s,50*s,fill?()=>Realm.follow(true):()=>Realm.travel(),fill?'refill':'findRelic')
  }
 }
 function portalTrack(x,y,s){
@@ -229,6 +235,18 @@ function portalTrack(x,y,s){
    box(-139,2,278,53,17,'#171c36ee',trim,2)
    txt(Lodge.lords[G.realm.w].place+'   ·   균열 '+q.breaks,0,29,20,cream,null)
   })
+  return
+ }
+ const m=G.march
+ if(m?.warrant||m?.patrol||m?.relic!=null){
+  const v=Guild.warrant(G.realm.w),wave=v.start/4+1
+  const label=m.warrant?'수배대  '+wave+'/3':m.patrol?'소탕  '+max(0,m.patrol-Realm.progress(m.huntZone).kills)+' 남음':'유적 발굴'
+  withAt(x,y,s,0,()=>{
+   box(-139,2,278,53,17,'#171c36ee',aqua,2)
+   txt('Ⅱ   '+label,-120,29,20,aqua,null,0,'left')
+   txt(round(dist(H,m)/10)+'m',120,29,20,cream,null,0,'right')
+  })
+  add(x-140*s,y,280*s,57*s,()=>{G.march=null;save()},'huntZone')
   return
  }
  const n=Realm.zone(),b=Realm.progress(n),t=Realm.chief(n),wait=Realm.wait(n,t.i),active=G.march?.huntZone!=null&&!G.march.forage
@@ -250,6 +268,7 @@ function portalSignal(){
  const r=G.realm,s=Realm.current(),b=Realm.danger()
  if(!armed&&G.time>0&&!G.march)return 'resume'
  if(b)return 'lord'
+ if(r.spoil&&G.time-r.spoil.at<5&&!G.march)return 'warrant'
  if(r.reward&&G.time-r.reward.at<5.2&&!(r.reward.officer&&G.march))return 'loot'
  if(r.trophy&&r.boon&&G.time-r.trophy.at<4.8)return 'trophy'
  if(r.found&&G.time-r.found.at<3)return 'treasure'
@@ -259,9 +278,19 @@ function portalSignal(){
 function portalBanner(kind){
  if(kind==='royal')return royalHUD()
  const r=G.realm,s=Realm.current(),u=Realm.danger(),data=r.reward,t=Realm.chief(s.n)
- const sc=portrait?.97:.82,x=portrait?W/2:W/2+76,y=portrait?304:104
+ const sc=portrait?.97:.82,x=portrait?W/2:W/2+76,y=portrait?304:211
  let heading,desc,btn,action,co=trim
- if(kind==='resume'){
+ if(kind==='warrant'){
+  const id=r.spoil.id
+  heading=r.spoil.item||Guild.sealName(id)+' +'+Guild.sealRank(id)
+  desc='수배 완료   ·   '+Guild.regions[id>>4].mat+' +'+(r.spoil.amount||14)+'   ·   인장 '+Guild.sealRank(id)+'/5'
+  const piece=r.spoil.part>=0
+  co=trim;btn=piece?'장비 보기':'인장 보기'
+  action=()=>{
+   command(14);openGuild(id>>4,piece?2:1,id%16)
+   if(piece)journal.part=r.spoil.part
+  }
+ }else if(kind==='resume'){
   heading=s.name+'   ·   휴식 중';desc='검격을 누르거나 움직이면 전투 재개';btn='재개';action=()=>{armed=true}
  }else if(kind==='loot'){
   const v=livingMember(data.id),a=Realm.sites[data.n],waiting=G.pending.some(p=>p.u.id===data.id)
@@ -278,9 +307,9 @@ function portalBanner(kind){
   desc=r.trophy.unlock?Realm.worlds[r.w+1].name+' 개방  ·  가호 3종 완성':pinned?Realm.boonNames[r.boon.i]+' 고정 유지':Realm.boonEffect[r.boon.i]+'   ·   전사 시 소멸'
   btn='동행';co=aqua;action=()=>{command(14);showBoons()}
  }else if(kind==='treasure'){
-  heading=r.found.name+' 발견';desc='제련석 +4   ·   회복   ·   천검 충전';btn='포탈';action=()=>command(14)
+  heading=r.found.name+' 발견';desc=Guild.regions[r.w].mat+' +8  ·  제련석 +4  ·  천검 충전';btn='의뢰';action=()=>{command(14);openGuild(r.w)}
  }else if(kind==='lord'){
-  heading=(u.officer?'수문장 '+u.officer:'Lv.'+u.lv)+'   '+types[u.k]+(u.enraged?'  ·  분노':'')
+  heading=(u.outlaw?'수배대장  ':u.officer?'수문장 '+u.officer:'Lv.'+u.lv)+'   '+types[u.k]+(u.enraged?'  ·  분노':'')
   desc=channel(u)?riteNames[riteFamily(u)]+'   ·   돌진으로 차단!':'체력 '+Math.ceil(u.hp)+' / '+u.max
   co=channel(u)?'#ff9a82':trim;btn=channel(u)?'돌진':'검격'
   action=()=>channel(u)?use(1,u):use(0)
@@ -292,8 +321,17 @@ function portalBanner(kind){
  }
  withAt(x,y,sc,0,()=>{
   frame(-254,-47,508,94,20,grad(-47,47,'#35415e','#15192e'),co)
-  const k=kind==='trophy'?r.trophy.k:kind==='loot'?Realm.chief(data.n,Realm.index(data)).k:u?.k??t.k
-  withAt(-207,29,.88,0,()=>beastPortrait(k,kind==='loot',0,0))
+  const k=kind==='warrant'?r.spoil.k:kind==='trophy'?r.trophy.k:kind==='loot'?Realm.chief(data.n,Realm.index(data)).k:u?.k??t.k
+  if(kind==='warrant'){
+   const f=quietMotion()?0:max(0,1-(G.time-r.spoil.at)/.54)
+   const pop=sin(f*PI)
+   dot(-206,0,35+4*pop,'#17243e',trim,2)
+   guildIcon(r.spoil.part>=0?r.spoil.part:3,-206,0,1.05+.28*pop,r.w)
+   for(let i=0;i<6;i++){
+    const a=TAU*i/6+.5*f
+    star(-206+(40+3*pop)*cos(a),32*sin(a),3+3*pop,i%2?aqua:cream)
+   }
+  }else withAt(-207,29,.88,0,()=>beastPortrait(k,kind==='loot',0,0))
   txt(heading,-154,-17,23,co,null,0,'left')
   if(kind==='lord')meter(-152,-2,269,9,u.hp/u.max,'#e94967','#ff936a')
   txt(desc,-154,21,18,pearl,null,0,'left')
@@ -460,6 +498,8 @@ function gateArt(pos,a,home=false,small=false){
  })
 }
 function realmObjects(visible){
+ const warrant=Guild.warrant(G.realm.w)
+ if(visible(warrant))warrantCamp(warrant)
  const s=Realm.current(),w=Realm.worlds[s.w]
  for(const t of s.chiefs)if(t.i<2&&visible(t)){
   const co=Realm.ready(s.n,t.i)?'#ff7656':w.tone
@@ -492,7 +532,7 @@ function realmLabel(u,dense,altitude=0){
  if(u.regent){
   const co=u.enraged?'#ff8563':u.officer?'#fff6d3':trim,h=(u.officer?126:163)+altitude
   el(u.x,u.y,83,23,null,co,3)
-  if(!dense)txt(types[u.k],u.x,u.y-h-16,22,co,ink,5)
+  if(!dense)txt((u.outlaw?'수배대장  ':'')+types[u.k],u.x,u.y-h-16,22,co,ink,5)
   meter(u.x-59,u.y-h,118,10,u.hp/u.max,'#e94068',co)
   return
  }
@@ -545,6 +585,8 @@ function worldChart(){
     c.beginPath();c.moveTo(x,y)
     for(const v of s.route)c.lineTo(mx(v),my(v))
     c.lineWidth=4;c.strokeStyle=w.road;c.stroke()
+    const q=Guild.warrant(a.w)
+    if(q.n===s.n)flagIcon(mx(q),my(q), '#ff6c6c',.65)
     for(const t of s.hides)dot(mx(t),my(t),4.8,'#d79bff',ink,2)
     for(const t of s.relics)if(!G.gates.relics?.[t.id]){
      dot(mx(t),my(t),9,ink);star(mx(t),my(t),10,trim)

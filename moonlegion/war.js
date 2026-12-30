@@ -652,6 +652,7 @@ function launchSortie(){
  delete G.welcome
  G.hunt.checkpoint=true
  service(u);gainMastery(u,3)
+ if(G.gates?.guild)Guild.invoke(3)
  fx('beam',H.x,H.y-32,cyan,.37,5,{to:target})
  fx('oath',target.x,target.y-38,cyan,.85,118,{k:u.k,crown:u.crown})
  if(rite){

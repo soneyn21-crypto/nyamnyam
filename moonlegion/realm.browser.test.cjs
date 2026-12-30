@@ -26,7 +26,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
     for(let t=0;t<${limit};t++){
      if(mode==='level'){uiTime=1;choose(max(0,G.choices.indexOf(0)))}
      if(${condition}){draw();return true}
+     if(mode==='defeat'&&G.realm&&G.gates.guild.areas[0]?.active){returnToCamp();armed=true;Guild.go(0,3)}
      if(mode!=='play')break
+     if(G.march?.warrant&&G.units.some(u=>!u.good&&dist(H,u)<180)){use(2);if(H.hp<.8*H.max)use(3);if(G.charge>99)ultimate()}
      step(1/30)
     }
     draw();return false
@@ -156,7 +158,28 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   assert.ok(await ev('!Realm.open(1)&&Realm.credit(0)===1&&Realm.found()===1'))
   await tap('portal');await tap('route');await shot('key')
   await tap('routeBoss')
-  await advance('Realm.open(1)',3600)
+  await advance('Realm.found()===2',3600)
+  assert.ok(await ev('!Realm.open(1)&&Guild.bossDone(0)'))
+  await advance('!Realm.block()&&!G.pending.length')
+  await tap('portal');await tap('route')
+  assert.ok(await ev('!!journal'))
+  for(const i of [1,3,0]){
+   for(let guard=0;guard<8&&!await ev('Guild.report(0).done['+i+']');guard++){
+    const got=await ev('Guild.report(0).got['+i+']')
+    await tap('job'+i)
+    if(i===3)await tap('goBounty')
+    await advance('Guild.report(0).got['+i+']>'+got+'&&!Realm.block()&&!G.pending.length&&!G.march',5100)
+    await tap('fieldJournal')
+   }
+   assert.ok(await ev('Guild.report(0).done['+i+']'))
+  }
+  await tap('guildTab2')
+  for(let i=0;i<3;i++){
+   await tap('part'+i)
+   if(!await ev('Guild.record(0).ranks['+i+']'))await tap('smith')
+  }
+  await tap('panelClose')
+  assert.ok(await ev('Realm.open(1)'))
   assert.equal(await ev('Realm.found()'),2)
   await advance('!Realm.block()&&!G.pending.length')
   await tap('portal');await tap('world1');await shot('coast');await tap('warp')
@@ -177,6 +200,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   assert.ok(await ev('!G.realm&&!G.pending.length'))
   for(const uid of joins)assert.equal(await ev('friends().filter(u=>u.id==='+uid+').length'),1)
   assert.deepEqual(errors,[])
-  console.log('PASS. 3 layouts, locked portal, real party, first hunt, windup, boss conversion, reload, species tracking, stats, return, combat order / cancellation, partner, coast via two bosses and three signs.')
+  console.log('PASS. 3 layouts, locked portal, real party, first hunt, windup, boss conversion, reload, species tracking, stats, return, combat order / cancellation, partner, coast via two bosses, three signs and regional quests.')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

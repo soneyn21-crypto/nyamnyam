@@ -1,7 +1,7 @@
 // Continuous 32-district playthrough. The driver only moves through portals,
-// chooses training, follows targets and presses combat or recovery controls.
+// chooses training, completes the guild board, uses drops and crafts equipment.
 const fs=require('fs'),assert=require('node:assert/strict')
-const source=['art','world','fauna','wild','games/soul-legion/rites','codex','people','evolution','war','paths','travel','games/soul-legion/roster','battle','games/soul-legion/realms'].map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n')
+const source=['art','world','fauna','wild','games/soul-legion/rites','codex','people','evolution','war','paths','travel','games/soul-legion/roster','battle','games/soul-legion/guild','games/soul-legion/realms'].map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n')
 const disk=new Map()
 new Function('localStorage','assert',source+'\n('+checks.toString()+')()')({
  getItem:k=>disk.get(k),setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)
@@ -15,34 +15,69 @@ function checks(){
  const commit=save
  if(fast)save=()=>{}
  let first757
- for(let w=0;w<8;w++)for(let j=0;j<4;j++){
+ function play(){
+   if(mode==='level'){uiTime=1;choose(max(0,G.choices.indexOf([0,5,6,4][G.level%4])))}
+   if(mode==='defeat'){returnToCamp();armed=true}
+   if(mode!=='play')throw Error(mode)
+   if(sparePoints()&&build!=='none')invest((build==='hero'?0:build==='army'?2:G.level%4>1?2:0)+G.level%2)
+   const b=Realm.danger()
+   if(G.units.some(u=>!u.good&&u.hp>0&&dist(u,H)<190)){
+    keys.KeyJ=true
+    if(b&&dist(H,b)<200&&channel(b))use(1)
+    if(!b||dist(b,H)<240)use(2)
+    if(H.hp<.7*H.max)use(3)
+    if(G.charge>99)ultimate()
+    if(G.sortieReady<=G.time)launchSortie()
+   }else keys.KeyJ=false
+   update(1/hz)
+   if(first757==null&&G.kills>=757){first757=G.lost;console.log('milestone',G.kills,'losses',first757)}
+ }
+ function work(w,i){
+   const from=G.time,old=Guild.report(w).got[i]
+   const started=Guild.go(w,i)
+   assert(started,'Cannot start '+i+' '+Realm.block())
+   while(G.time-from<180){
+    if(mode==='defeat'){returnToCamp();armed=true;Guild.go(w,i)}
+    play()
+    if(mode==='play'&&!G.march&&!Realm.order&&!Realm.block()&&!G.pending.length&&Guild.report(w).got[i]>old)return
+   }
+   throw Error(JSON.stringify([w,i,old,G.time,H.x,H.y,G.march,Realm.order,Realm.block(),Guild.warrant(w),Guild.record(w),G.units.filter(u=>u.contract).map(u=>[u.id,u.hp,u.x,u.y]),G.realm.site]))
+ }
+ for(let w=0;w<8;w++){
+ const start=G.time
+ for(let j=0;j<4;j++){
   let n=w*4+j
   assert(Realm.gate(n),Realm.sites[n].name+' '+Realm.block())
   let from=G.time,first=G.lost,deaths=0
   for(let t=0;t<hz*300;t++){
-   if(mode==='level'){uiTime=1;choose(max(0,G.choices.indexOf([0,5,6,4][G.level%4])))}
-   if(mode==='defeat'&&++deaths<3){returnToCamp();armed=true}
-   if(mode!=='play'){console.log(mode);break}
-   if(sparePoints()&&build!=='none')invest((build==='hero'?0:build==='army'?2:G.level%4>1?2:0)+G.level%2)
-   let b=Realm.danger()
-   if(Realm.progress(n).wins){
+   if(mode==='defeat')deaths++
+   if(mode==='play'&&Realm.progress(n).wins){
     if(!Realm.block()&&G.time-G.realm.reward.at>2)break
-   }else if(!G.march)Realm.follow()
-   if(G.units.some(u=>!u.good&&u.hp>0&&dist(u,H)<190)){
-     keys.KeyJ=true
-     if(b&&dist(H,b)<200&&channel(b))use(1)
-     if(!b||dist(b,H)<240)use(2)
-     if(H.hp<.7*H.max)use(3)
-     if(G.charge>99)ultimate()
-     if(G.sortieReady<=G.time)launchSortie()
-   }else keys.KeyJ=false
-   update(1/hz)
-   if(first757==null&&G.kills>=757){first757=G.lost;console.log('milestone',G.kills,'losses',first757)}
+   }else if(mode==='play'&&!G.march)Realm.follow()
+   play()
   }
   console.log(n,G.kills,G.lost,Realm.line(),Realm.sites[n].name,types[Realm.sites[n].k],Math.round(G.time-from),'s, lost',G.lost-first,'falls',deaths)
   assert.equal(Realm.progress(n).wins,1,Realm.sites[n].name)
  assert(!G.camps.some(c=>c.won))
  assert(G.history[Realm.sites[n].k]>0)
+ }
+ assert(!Realm.open(w+1),'Boss-only route unexpectedly open')
+ for(const i of [5,1,2,3,0,4]){
+  while(!Guild.report(w).done[i]){
+   if(i===4){
+    const a=Guild.record(w),piece=a.ranks.indexOf(min(...a.ranks))
+    if(!Guild.craft(w,piece))work(w,3)
+   }else work(w,i)
+  }
+  assert(Guild.claim(w,i))
+  console.log('quest',w,i,round(G.time-start),Guild.tally(w).join('/'))
+ }
+ for(let i=0;i<3;i++){
+  if(!Guild.record(w).ranks[i])assert(Guild.craft(w,i))
+  if(G.gates.guild.wear[i]!==w)assert(Guild.equip(w,i))
+ }
+ assert(Realm.open(w+1))
+ console.log('WORLD',w,round(G.time-start),round(G.time),'s',G.kills,'kills',G.lost,'lost',friends().length,'party',encodeExpedition(G).length,'chars',G.level,'level')
  }
  assert.equal(Realm.found(),32)
  save=commit

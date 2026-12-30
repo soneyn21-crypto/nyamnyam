@@ -17,8 +17,54 @@ const SwordMotion=(()=>{
    lean:sign*(.21*drive-.26*load+.15*through*(1-settle)),bend:load*6+drive*3,
    reach:(spear?1.07:1.1)+.16*drive,extension:26+drive*(spear?19:10)-load*5}
  }
+ // In-between drawing on the contact beat. Reconstruct the two poses in
+ // local space so a skipped frame, a pause or a flipped hero costs no history.
+ function smear(combo,time){
+  if(typeof quiet!=='undefined'&&quiet||typeof reduced!=='undefined'&&reduced)return 0
+  const d=time-(combo===2?.39:.31)
+  return smooth((d+.114)/.074)*(1-smooth((d-.006)/.081))
+ }
+ function sweep(tier,w,rank,b,a,x,y,face,force,off=false){
+  if(!force)return
+  const [co,hi,lo]=Regalia.tones[w],sense=b.sign*face*(off?-1:1)
+  const hammer=w===10,dual=w===11,thrust=w===9
+  const tip=(thrust?109:hammer?85:dual?59:49+tier*7)*b.reach*(1+.045*(rank-1))
+  const spread=(b.heavy?1.56:hammer?1.24:dual?.92:1.01)*force
+  withAt(x,y,1,a,()=>{
+   c.scale(1,sense)
+   c.globalAlpha*=.94*force
+   // A thrust stretches the metal point; a hammer smears the mass at the head.
+   if(thrust){
+    c.scale(tip/110,1)
+    p('M-59 -2 L61 -16 140 0 51 16 19 8 74 3Z',lo,ink,2)
+    p('M-55 -1 L78 -8 134 0 34 7 80 0Z',hi)
+    p('M-15 -21 L88 -13 2 -15Z M-54 13 L103 11 26 16Z',co)
+    return
+   }
+   function strip(inner,outer,delay,travel,fill,line){
+    const path=new Path2D()
+    for(let j=0;j<=10;j++){
+     const f=j/10,rad=tip*(outer-.28*f),s=delay+travel*f
+     path.lineTo(rad*cos(s)-6*f,-rad*sin(s)-17*f)
+    }
+    for(let j=10;j>=0;j--){
+     const f=j/10,rad=tip*(inner+(outer-inner-.28)*f),s=delay+travel*f
+     path.lineTo(rad*cos(s)-6*f,-rad*sin(s)-17*f)
+    }
+    path.closePath();paint(path,fill,line,2.15)
+   }
+   strip(hammer?.53:.12,1.08,0,spread,lo,ink)
+   strip(hammer?.64:.25,1.02,0,spread*.85,co)
+   strip(.76,1.05,.01,spread*.94,hi)
+   strip(1.09,1.16,.08,spread*.78,light)
+   strip(.43,.51,.06,spread*1.12,hi)
+   if(b.heavy||hammer)strip(.93,1.25,.27,spread*1.02,co)
+   p('M-42 -34 Q-20 -19 6 -9 L8 6 -17 -6 -8 -9Z',tier>1?gold:'#b69efa',ink,2)
+  })
+ }
  function knight(tier,walk,facing,combo,dir,time,kit=legacy){
   const w=kit.equip[0],b=pose(combo,time,w),a=dir+b.turn*facing
+  const force=smear(combo,time)
   const dx=b.thrust*cos(dir),dy=b.thrust*sin(dir),y=dy-23+b.bend
   const two=w===10||w===9||w===2
   const gripX=dx+b.extension*cos(a),gripY=y+b.extension*sin(a)
@@ -31,16 +77,18 @@ const SwordMotion=(()=>{
   const back=()=>{
    const angle=dir-b.turn*facing+facing*.36,off=w===11?33:-21
    const x=dx+cos(angle)*off,yy=y+sin(angle)*off
+   if(w===11)sweep(tier,w,kit.ranks[w],b,angle,x,yy,facing,force,true)
    if(w===11)withAt(x,yy,b.reach,angle+PI/2,()=>knightBlade(tier,w,kit.ranks[w]))
    arm(dx-12*facing,y,x,yy,-facing)
   }
   if(!two)back()
   const front=()=>{
+   sweep(tier,w,kit.ranks[w],b,a,gripX,gripY,facing,force)
    arm(dx+10*facing,y,gripX,gripY,facing)
-   withAt(gripX,gripY,b.reach,a+PI/2,()=>{
+   withAt(gripX,gripY,b.reach*(1-.12*force),a+PI/2,()=>{
     knightBlade(tier,w,kit.ranks[w])
     dot(0,0,6,'#523663',ink,2.4);dot(-2,-2,2,light)
-   })
+   },b.reach*(1+force*(w===9?.23:b.heavy?.18:.09)))
    if(two)arm(dx-11*facing,y+3,gripX-14*cos(a),gripY-14*sin(a),-facing)
   }
   if(sin(a)<-.4)front()
@@ -155,5 +203,5 @@ const SwordMotion=(()=>{
   ghost(0,y,.72+.25*sin(PI*t),co)
   for(let i=0;i<3;i++)star(cos(t*6+i*2.1)*r,y+sin(t*6+i*2.1)*12,6+4*a,light)
  }
- return {pose,knight,cut,contact,soul}
+ return {pose,smear,knight,cut,contact,soul}
 })()

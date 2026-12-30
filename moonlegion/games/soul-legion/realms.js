@@ -35,7 +35,7 @@ const Realm={
  },
  credit(w){return w<7&&this.signs(w)===7?1:0},
  open(w){
-  return Number.isInteger(w)&&w>=0&&w<=8&&(w<=(G.gates?.frontier||0)||this.cleared(w-1)+this.credit(w-1)>=this.quotas[w-1])
+  return Number.isInteger(w)&&w>=0&&w<=8&&(w<=(G.gates?.frontier||0)||Guild.bossDone(w-1)&&Guild.report(w-1).pass)
  },
  // Suggest the nearest unfinished step even when a faraway world was tapped.
  route(w){
@@ -43,7 +43,7 @@ const Realm={
   while(from<w-1&&this.open(from+1))from++
   const sites=this.sites.slice(from*4,from*4+4)
   const score=s=>this.stage(s.n)*100+min(s.need,this.progress(s.n).kills)
-  const boss=sites.filter(s=>!this.progress(s.n).wins).sort((a,b)=>score(b)-score(a))[0]
+  const boss=sites.filter(s=>!this.progress(s.n).wins).sort((a,b)=>score(b)-score(a))[0]||sites[0]
   const signs=this.signs(from)
   const rare=Array.from({length:3},(_,i)=>{
    const has=s=>this.progress(s.n).seen&(1<<(10+i))
@@ -71,7 +71,9 @@ const Realm={
  chief(n,i=this.stage(n)){return this.sites[n].chiefs[i]},
  init(){
   const g=G.gates
-  if(!g||g.route===2)return
+  if(!g)return
+  Guild.migrate(g)
+  if(g.route===2)return
   for(const [w,q] of [1,2,2,2,3,3,3,4].entries())if(this.cleared(w)>=q)g.frontier=w+1
   for(const [n,a] of Object.entries(g.log)){
    const s=this.sites[n]
@@ -171,7 +173,8 @@ const Realm={
  },
  depart(n,k){
   if(!this.gate(n))return false
-  if(k!=null)this.track(n,k)
+  if(k?.job!=null)Guild.begin(n,k.job,k.pick)
+  else if(k!=null)this.track(n,k)
   return true
  },
  checkOrder(){
@@ -281,9 +284,10 @@ const Realm={
     const k=floor(rnd()*10),count=4+floor(rnd()*3)
     for(let i=0;i<count;i++)add(s,cx+cos(i*2.4)*90,cy+sin(i*2.4)*78,s.pool[(i+k)%10],r.w+'c'+x+'_'+y+'_'+i,i===0&&rnd()<.45)
    }
+  Guild.refresh(pos,busy)
   r.next=G.time+.55
  },
- boss(n,i=2){return G.units.find(u=>!u.good&&u.hp>0&&u.regent===n+1&&this.index(u)===i)},
+ boss(n,i=2){return G.units.find(u=>!u.good&&!u.outlaw&&u.hp>0&&u.regent===n+1&&this.index(u)===i)},
  danger(){
   return nearest(H,G.units.filter(u=>!u.good&&u.regent),586)
  },
@@ -367,8 +371,9 @@ const Realm={
   if(!(r.next>G.time))this.refresh()
   const s=this.sites[n]
   for(const a of s.relics){
-   if(dist(H,a)<112&&!G.gates.relics?.[a.id]){
+   if(dist(H,a)<134&&!G.gates.relics?.[a.id]){
     G.gates.relics??={};G.gates.relics[a.id]=true
+    Guild.ensure(s.w).stock+=8
     legacy.ore+=4;persist()
     G.charge=100;heal(H,H.max*.38,true)
     G.hunt.checkpoint=true
@@ -377,9 +382,12 @@ const Realm={
     fx('nova',a.x,a.y,gold,.64,156);sound('win')
    }
   }
+  if(G.march?.patrol&&this.progress(G.march.huntZone).kills>=G.march.patrol){
+   G.march=null;msg('소탕 의뢰 완료   ·   수첩에서 다음 의뢰 선택',gold,2.5);G.hunt.checkpoint=true
+  }
   if(G.march?.huntZone!=null){
    const m=G.march,tracing=m.targetKind!=null
-   const v=tracing?this.trail(m.huntZone,m.targetKind):this.goal(n,!!m.forage)
+   const v=m.warrant?Guild.aim():tracing?this.trail(m.huntZone,m.targetKind):this.goal(m.huntZone,!!(m.forage||m.patrol))
    if(dist(H,v)<(v.hp?82:tracing?16:82)){
     G.march.x=H.x;G.march.y=H.y
    }
@@ -410,6 +418,8 @@ const Realm={
   if(u.crown)return Lodge.kill(u)
   const g=G.gates,n=u.habitatId,s=this.sites[n],r=G.realm
   const a=g.log[n]??={kills:0,wins:0,until:0}
+  Guild.addKill(u,s,a)
+  if(u.contract)return
   const prior=a.seen,locked=!!(u.denKind||u.regent)&&!this.open(s.w+1)
   const idx=u.regent?13+this.index(u):s.pool.indexOf(u.k)
   if(idx>=0&&!(a.seen&(1<<idx))){
@@ -479,6 +489,9 @@ const Realm={
    if(u.elite)u.vanguard=true
    if(u.denKind){u.oathRank=3;u.dmg*=1.16;u.max=round(u.max*1.24)}
   }
+  if(u.outlaw){u.oathRank=3;u.dmg*=.9}
+  if(u.contract&&!u.outlaw){u.range=stats[u.k][2];u.speed=stats[u.k][3];u.role=atlas[u.k].role}
+  delete u.campStyle;delete u.contract;delete u.starlit
   delete u.preparing;delete u.flock;delete u.slot;delete u.habitatId
   u.hp=u.max
  }
@@ -518,10 +531,11 @@ for(const {w,areas,lv} of Realm.worlds)for(const [j,[k,name,rite]] of areas.entr
  const flocks=[at(692,2.3),at(1450,2.42),at(2270,2.8),at(2920,3.5),at(2060,3.81),at(1150,4.06)]
  // Keep these three species off the main road and out of replenishment packs.
  const hides=[at(3910,-1.29),at(4180,1.79),at(4250,3.17)]
- const relics=['나그네의 샘','달빛 석실','잊힌 보물'].map((name,i)=>({
+ const outposts=[at(2850,-1.56),at(3270,2.27),at(3360,-2.51),at(2550,1.58)]
+ const relics=Guild.regions[w].places.map((name,i)=>({
   id:n*3+i,hp:1,name,...at([3030,3760,4300][i],i*2.09+1.37)
  }))
- Realm.sites.push({n,w,j,k,name,rite,gate,den,nests,pack,pool,route,chiefs,flocks,hides,relics,lv:lv+j,need})
+ Realm.sites.push({n,w,j,k,name,rite,gate,den,nests,pack,pool,route,chiefs,flocks,hides,relics,outposts,lv:lv+j,need})
 }
 // Field attacks use the same footprint for preview, movement and collision.
 // The role chooses a tactic, species and tier alter reach and recovery.

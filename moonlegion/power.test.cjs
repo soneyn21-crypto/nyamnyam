@@ -1,6 +1,6 @@
 // Full-health ratings and collision geometry across campaign mirrors and portal worlds.
 const fs=require('fs'),assert=require('node:assert/strict')
-const source=['art','world','fauna','wild','games/soul-legion/rites','codex','people','evolution','war','paths','travel','games/soul-legion/roster','battle','games/soul-legion/realms','games/soul-legion/power'].map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n')
+const source=['art','world','fauna','wild','games/soul-legion/rites','codex','people','evolution','war','paths','travel','games/soul-legion/roster','battle','games/soul-legion/guild','games/soul-legion/realms','games/soul-legion/power'].map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n')
 const disk=new Map()
 new Function('localStorage','assert',source+'\n;('+checks.toString()+')()')({
  getItem:k=>disk.get(k),setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)

@@ -26,9 +26,11 @@ const BattleRating={
   if(coat===3)life+=power(3)*.65
   if(coat===5)attack+=power(5)*.5
   if(relic>=0)attack*=1+.025*kit.ranks[relic]
-  const hero=round(4*sqrt(attack*life))
-  const offense=common*(1+.03*command)*(boon===1?1.15:1)*(G.order===0?1.15:G.order===2?.85:1)
-  const defense=(1-.018*armor)*(armor>=8?.93:1)*(boon===2?.84:1)*(G.order===1?.88:1)*(1-.05*bonds[2])
+  const gear=i=>G.gates?.guild?Guild.boost(i)*.01:0
+  const mark=i=>G.gates?.guild?Guild.sealBoost(i):0
+  const hero=round(4*sqrt(attack*(1+gear(0))*(1+mark(0))*life/(1-gear(1))/(1-mark(3))))
+  const offense=common*(1+gear(2))*(1+mark(1))*(1+.03*command)*(boon===1?1.15:1)*(G.order===0?1.15:G.order===2?.85:1)
+  const defense=(1-gear(1))*(1-mark(2))*(1-.018*armor)*(armor>=8?.93:1)*(boon===2?.84:1)*(G.order===1?.88:1)*(1-.05*bonds[2])
   const shield=(coat===4?power(4)*.6:0)+(legacy.job===2?(14+6*career)*.4:0)
   return {hero,offense,defense,shield,command,period}
  },

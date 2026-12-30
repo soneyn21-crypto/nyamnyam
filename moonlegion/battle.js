@@ -29,27 +29,102 @@ function roll(lane='combat'){
 }
 // Large armies repeat dozens of field names per unit. Store each field layout once,
 // without rounding positions, dropping status effects, or mutating the live army.
+// Long expeditions keep thousands of living reserves. Keep key order
+// across unit layouts. Pack numeric JSON runs in groups of 3 or 4 (one UTF-16 code
+// unit in localStorage), leaving all object string values untouched.
+const digits='0123456789.,-'
+const triples=Array.from({length:2197},(_,n)=>digits[floor(n/169)]+digits[floor(n/13)%13]+digits[n%13])
+const literals=['true','false','null']
+const digitCode=new Int8Array(128).fill(-1)
+for(let i=0;i<digits.length;i++)digitCode[digits.charCodeAt(i)]=i
+function packLegion(rows){
+ const raw=JSON.stringify(rows)
+ let out='',at=0
+ for(let i=0;i<raw.length;){
+  const c=raw.charCodeAt(i)
+  if(c===34){
+   i++
+   while(i<raw.length){const k=raw.charCodeAt(i++);if(k===34)break;if(k===92)i++}
+   continue
+  }
+  const literal=c===116?0:c===102?1:c===110?2:-1
+  if(literal>=0){
+   out+=raw.slice(at,i)+String.fromCharCode(0x3c95+literal)
+   i+=literals[literal].length;at=i;continue
+  }
+  const a=digitCode[c]
+  if(!(a>=0)){i++;continue}
+  const b=digitCode[raw.charCodeAt(i+1)],d=digitCode[raw.charCodeAt(i+2)]
+  if(!(b>=0&&d>=0)){i++;continue}
+  const e=digitCode[raw.charCodeAt(i+3)],t=169*a+13*b+d
+  out+=raw.slice(at,i)+String.fromCharCode(e>=0?0x4000+13*t+e:0x3400+t)
+  i+=e>=0?4:3;at=i
+ }
+ return out+raw.slice(at)
+}
+function unpackLegion(raw){
+ return JSON.parse(raw.replace(/"(?:[^"\\]|\\.)*"|[\u3400-\u3c97\u4000-\uaf90]/g,m=>{
+  if(m.length!==1)return m
+  const n=m.charCodeAt(0)
+  if(n<0x3c95)return triples[n-0x3400]
+  if(n<0x4000)return literals[n-0x3c95]
+  return triples[floor((n-0x4000)/13)]+digits[(n-0x4000)%13]
+ }))
+}
+// A reserve can change rank or status even while off the field. Compare
+// exact JSON (including nested effects) before reusing its packed row.
+// The layout index is resolved anew, so reordering or death is safe.
+const packedReserves=new WeakMap()
 function encodeExpedition(game){
- if(game.units.length<700)return JSON.stringify(game)
- const unitLayouts=[],indices=new Map()
+ if(game.units.length<420)return JSON.stringify(game)
+ const compress=game.units.length>=1600,unitLayouts=[],indices=new Map()
  const units=game.units.map(u=>{
-  const row=Object.values(u)
-  if(row.includes(undefined))return u // Preserve JSON object omission semantics.
-  const keys=Object.keys(u)
-  if(keys.some(k=>k.includes(',')))return u
-  const name=keys.join(',')
+  let saved,raw
+  if(compress&&u.reserve){
+   raw=JSON.stringify(u)
+   saved=packedReserves.get(u)
+   if(saved?.raw!==raw)saved=null
+  }
+  if(!saved){
+   const keys=Object.keys(u).filter(k=>u[k]!==undefined)
+   if(keys.some(k=>k.includes(',')))return compress?packLegion(u):u
+   const row=keys.map(k=>u[k])
+   saved={raw,keys,name:keys.join(','),row:compress?packLegion(row).slice(0,-1):row}
+   if(raw)packedReserves.set(u,saved)
+  }
+  const {keys,name,row}=saved
   if(!indices.has(name)){indices.set(name,unitLayouts.length);unitLayouts.push(keys)}
-  row.push(indices.get(name))
+  const index=indices.get(name)
+  if(compress)return row+(keys.length?',':'')+index+']'
+  row.push(index)
   return row
  })
- return JSON.stringify({...game,units,unitLayouts})
+ // Preserve the original property order without repeating every long field
+ // name when e.g. an effect was added before or after promotion.
+ const fields=new Map()
+ const layouts=unitLayouts.map(keys=>keys.map(key=>{
+  if(!fields.has(key))fields.set(key,fields.size)
+  return String.fromCharCode(0x100+fields.get(key))
+ }).join(''))
+ if(fields.size>0x3300)throw Error('Too many unit fields')
+ return JSON.stringify({...game,units:compress?'['+units.join(',')+']':units,unitLayouts:layouts,unitFields:[...fields.keys()]})
 }
 function decodeExpedition(data){
  const g=JSON.parse(data)
  if(g?.unitLayouts){
+  if(g.unitFields){
+   g.unitLayouts=g.unitLayouts.map(row=>Array.from(row,s=>{
+    const key=g.unitFields[s.charCodeAt(0)-0x100]
+    if(typeof key!=='string')throw Error('Unknown unit property')
+    return key
+   }))
+   delete g.unitFields
+  }
+  if(typeof g.units==='string')g.units=unpackLegion(g.units)
   g.units=g.units.map(row=>{
    if(!Array.isArray(row))return row
    const keys=g.unitLayouts[row.pop()]
+   if(!Array.isArray(keys)||keys.length!==row.length)throw Error('Incomplete unit')
    return Object.fromEntries(keys.map((key,i)=>[key,row[i]]))
   })
   delete g.unitLayouts
@@ -82,6 +157,7 @@ function checkExpedition(g){
  if(g.talents!=null&&(!numbers(g.talents,4)||g.talents.some(n=>!Number.isInteger(n)||n<0||n>20)||g.talents.reduce((a,b)=>a+b,0)>g.level-1))throw Error('Invalid invested points')
  if(g.gates){
   const a=g.gates
+  if(a.guild!=null&&!Guild.valid(a.guild))throw Error('Invalid guild journal')
   if(a.route===2&&((a.field!=null&&(!Number.isInteger(a.field)||a.field<0||a.field>136))||
      (a.frontier!=null&&(!Number.isInteger(a.frontier)||a.frontier<0||a.frontier>8))||
      (a.last!=null&&(!Number.isInteger(a.last)||a.last<0||a.last>=32))))throw Error('Invalid formation')
@@ -302,6 +378,8 @@ function huntXP(u){
  if(u.crown)return 24
  if(u.alpha||u.boss||u.elder)return min(12,2*G.level)
  if(u.officer||u.denKind)return 5
+ // Fodder in earlier habitats pays crafting materials even after outlevelling it.
+ if(u.habitatId!=null&&G.level>Realm.sites[u.habitatId].lv+3)return u.elite?1:((G.kills%4===0)?1:0)
  if(u.elite||u.raider)return 2
  return 1
 }
@@ -389,6 +467,16 @@ function hurt(u,d,from,force=0,dash=false){
    else d*=(1-.018*armor)*(armor>=8&&dist(u,H)<185?.86:1)
   }
  }
+ if(G.gates?.guild){
+  if(from.good&&!u.good){
+   const hero=from===H||from.owner===0
+   d*=(1+.01*Guild.boost(hero?0:2))*(u.starlit>G.time?1.18:1)*(1+Guild.sealBoost(hero?0:1))
+   if(u.campStyle===2){
+    if(dash&&from===H){u.breached=G.time+4;pop(u,'갑주 파쇄',gold,22)}
+    d*=u.breached>G.time?1.4:.56
+   }
+  }else if(u.good&&!from.good)d*=(1-.01*Guild.boost(1))*(1-Guild.sealBoost(u===H?3:2))
+ }
  if(G.realm){
   const boon=G.realm.boon?.i
   if(from.good&&!u.good){
@@ -396,7 +484,7 @@ function hurt(u,d,from,force=0,dash=false){
    if(from===H||from.owner===0){if(boon===0)d*=1.18}
    else if(boon===1)d*=1.15
   }else if(boon===2&&u.good&&u!==H&&!from.good)d*=.84
-  if(!from.good&&u.good&&u!==H)d*=(1.84+.042*G.realm.w)*(.56+.44*min(1,Realm.line()/min(40,commandLimit())))
+  if(!from.good&&u.good&&u!==H)d*=(1.84+.042*G.realm.w)*(1+min(.37,G.realm.w*.12))*(.56+.44*min(1,Realm.line()/min(40,commandLimit())))
  }
  if(u.regent&&!u.good){
   force=0
@@ -623,6 +711,7 @@ function use(i,intercept=null){
    hurt(u,power*2.55*(1+.4*P[2]+bonds[15]*.1),H,320)
    if(before>u.hp){contact??=u;n++}
   }
+  if(G.gates?.guild)Guild.storm(en,power*2.55*(1+.4*P[2]+bonds[15]*.1))
   if(contact&&typeof bladeContact==='function')bladeContact(contact,'storm',n)
  }else{
   const risk=dangerCount()
@@ -648,6 +737,7 @@ function use(i,intercept=null){
   }
   msg((risk?'긴급 집결!  위험 지역 이탈':'집결!  회복')+(umbrella?' · 포자 우산 3초':' · 피해 감소'),'#96ffcd',1.5)
  }
+ if(i&&G.gates?.guild)Guild.invoke(i-1)
  if(i===2)groupStrike(strikeStart)
 }
 function weaponTempo(w){return w===10?1.32:w===11?.73:w===2?1.12:w===1?.91:1}

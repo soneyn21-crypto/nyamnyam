@@ -88,6 +88,9 @@ function firstControls(){
    add(cx-96,y-13,192,64,()=>chooseAttack(!!i),i?'optAuto':'optManual')
   }
  }else{
+  if(!G.realm&&!G.gates&&G.time===0){
+   hallButton('beginHunt',x,y+62,331,63,'첫 장비  ·  8마리 사냥하러 가기  ›',()=>Guild.go(0,0),'gold',21)
+  }
   box(x-199,y-23,398,46,19,'#251e3dd9',cream,1.7)
   txt(G.auto?'왼쪽을 끌어 이동  ·  적에게 다가가면 자동 공격':'왼쪽을 끌어 이동  ·  검격을 길게 눌러 공격',x,y+1,19,light,null)
  }
