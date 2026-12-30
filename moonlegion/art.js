@@ -70,9 +70,11 @@ function blade(t){
  jewel(0,-7,.9,t>=2?'#9f51ff':cyan)
  if(t>1){star(0,-34,5,'white');star(0,-44,3,'white')}
 }
-function hood(t){
- p('M-30 7 Q-37 -15 -22 -28 Q-11 -39 4 -38 Q29 -35 31 -8 Q38 18 14 23 Q-17 29 -30 7',grad(-38,14,'#c89bff','#8442ec','#462795'),ink,4)
- p('M-29 -5 Q-30 -21 -10 -31 Q-21 -23 -22 -8Z','#c892ff')
+function currentAttire(){return typeof boutique==='undefined'?0:boutique.look()}
+function hood(t,i=currentAttire()){
+ const colors=i?attire[i].slice(1,4):['#c89bff','#8442ec','#462795']
+ p('M-30 7 Q-37 -15 -22 -28 Q-11 -39 4 -38 Q29 -35 31 -8 Q38 18 14 23 Q-17 29 -30 7',grad(-38,14,...colors),ink,4)
+ p('M-29 -5 Q-30 -21 -10 -31 Q-21 -23 -22 -8Z',colors[0])
  p('M-18 8 Q-21 -11 6 -23 Q32 -14 29 5 Q28 19 8 19 Q-14 20 -18 8',t?'#ffcd59':'#b390ff',ink,3)
  p('M-14 7 Q-14 -8 6 -17 Q28 -8 25 6 Q23 17 6 16 Q-12 16 -14 7','#211c44',ink,2.2)
  for(let i of [-1,1]){
@@ -86,8 +88,10 @@ function hood(t){
  if(t>0){p('M-12 -24 L-18 -41 -5 -34 2 -48 10 -34 22 -42 16 -24 Q4 -30 -12 -24',gold,ink,3);jewel(2,-32,.9)}
  else jewel(4,-25,1)
  if(t>=2){for(let i of [-1,1]){withAt(i*29,-24,i,0,()=>{p('M-3 -3 L11 -26 12 -9 20 -15 13 1 3 5Z',light,ink,2.5);p('M3 -4 L9 -14 9 -4',gold)},1)}}
+ if(i)attireTrim(i)
 }
 function cloak(t,armor,rank){
+ const i=currentAttire();if(i){attireCape(i);return}
  if(armor>=3){Regalia.mantle(armor,rank);return}
  p('M-4 -38 Q-26 -38 -40 -14 L-52 -22 Q-46 -4 -29 -4 L-34 -1 Q-11 5 4 -17Z',grad(-38,0,'#a769ff','#5823c1','#412284'),ink,3)
  p('M-45 -14 Q-39 -4 -21 -9',null,t?gold:'#a365f7',3)
@@ -107,7 +111,7 @@ function hero(t,walk,attack,facing,kit=legacy,pose=null){
   else if(t>0)for(let i of [-1,1])el(i*19,-25,10,8,gold,ink,3)
   let tail=sin(clock*5)*3
   withAt(-8,-75,1.18+t*.23,tail/12,()=>flame(0,0,1,t>2?gold:cyan))
-  withAt(0,-44,1,-.63*(pose?.lean||0),()=>sprite('hood'+t,0,0,116,112,66,()=>hood(t),2))
+  withAt(0,-44,1,-.63*(pose?.lean||0),()=>sprite('hood'+t+'-'+currentAttire(),0,0,116,112,66,()=>hood(t),2))
   p('M-20 -29 Q0 -18 20 -29 L16 -19 Q0 -11 -21 -22Z',t===3?'#ee5197':'#9850ff',ink,2.7);jewel(4,-20,.83)
   if(!attack)dot(-17,-16,6,'#594682',ink,2.6)
   if(attack<=0&&weapon===11)withAt(-22,-13,.91,-.84,()=>knightBlade(t,weapon,kit.ranks[weapon]))

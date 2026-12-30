@@ -6,10 +6,12 @@ function lodgeButton(id,x,y,w,h,label,fn,on=false,size=22){
  targets.at(-1).id=id
 }
 function campScreen(){
- txt('기사단 야영지',-270,-407,34,trim,null,0,'left')
- txt('Lv. '+G.level+'  ·  '+friends().length+'명',107,-406,22,cyan,null)
+
  dot(247,-404,29,ink,trim,2);txt('×',247,-401,37)
  add(206,-445,82,82,()=>command(-1),'campClose')
+ if(campPage===5){boutique.panel();return}
+ txt('기사단 야영지',-270,-407,34,trim,null,0,'left')
+ lodgeButton('wardrobe',97,-405,193,58,'의상실  ›',boutique.open,false,23)
  ;['의뢰','탈것','별의 원정','성장','각인'].forEach((name,i)=>{
   lodgeButton('camp'+i,-220+110*i,-332,106,59,name,()=>campPage=i,campPage===i,20)
  })
