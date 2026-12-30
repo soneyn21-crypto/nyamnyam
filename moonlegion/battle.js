@@ -623,12 +623,13 @@ function use(i,intercept=null){
  if(i===2)groupStrike(strikeStart)
 }
 function weaponTempo(w){return w===10?1.32:w===11?.73:w===2?1.12:w===1?.91:1}
+function weaponDamage(w,rank){return (26+G.level*2.65)*(1+.075*(rank-1))*(w===10?1.48:w===11?.79:w===2?1.21:w===1?.95:1)}
 function landStrike(){
  const {dir,r,w,rank,heavy,combo}=H.strike
  delete H.strike
  const strikeStart=effects.length,en=G.units.filter(u=>!u.good&&u.hp>0)
  const t=tier(),P=G.perks
- const power=(26+G.level*2.65)*(1+.075*(rank-1))*(w===10?1.48:w===11?.79:w===2?1.21:w===1?.95:1)
+ const power=weaponDamage(w,rank)
  fx('slash',H.x,H.y-26,t===3?gold:cyan,H.atk||.1,r,{dir,heavy,flip:combo===1,tier:t,weapon:w,rank})
   let hit=null,blocked=null,contacts=0
   for(let u of en){
@@ -1306,6 +1307,7 @@ function update(dt){
  try{advanceBattle(dt)}finally{wardFrame=null;if(G.fallen)save()}
 }
 function advanceBattle(dt){
+ Terrain.ensure()
  let P=G.perks
  G.time+=dt;combat-=dt;G.recall=max(0,G.recall-dt);lossFlash-=dt
  if(G.waveGuard&&G.waveGuard.until<=G.time)delete G.waveGuard
@@ -1384,7 +1386,7 @@ function advanceBattle(dt){
  let {x,y}=inputVec()
  if(H.dash>0){
   let len=1120*min(dt,H.dash);H.dash-=dt
-  H.x+=cos(H.da)*len;H.y+=sin(H.da)*len
+  Terrain.move(H,cos(H.da)*len,sin(H.da)*len)
   // Limit the trail by distance, independent of the screen refresh rate.
   if(!quietMotion()&&floor((H.dash+dt)/.03)!==floor(max(0,H.dash)/.03))
    fx('after',H.x,H.y,'#9989ff',.25,0,{face:H.face,frost:worn(1)?legacy.ranks[1]:0})
@@ -1398,7 +1400,7 @@ function advanceBattle(dt){
   if(G.riding!=null){const ride=mounts[G.riding];speed*=1+ride.speed*(combat>0?.32:1);if(G.riding===1&&!hasSpirit(1)&&(canal(H.x,H.y)||lakeAt(H.x,H.y)))speed/=.76}
   if(G.march?.trip&&combat<=0&&!G.units.some(u=>!u.good&&u.hp>0&&dist(H,u)<400))speed*=stampCount()>=3?1.62:1.32
   if(G.realm&&combat<=0)speed*=G.riding!=null?1.95:1.45
-  H.x+=x*speed*dt;H.y+=y*speed*dt
+  Terrain.move(H,x*speed*dt,y*speed*dt)
   if(x&&H.atk<=0)H.face=Math.sign(x)
  }
  moving=!!(x||y)
@@ -1651,9 +1653,10 @@ function advanceBattle(dt){
   u.moving=d>stop+2
   if(u.moving){
     let l=min(speed*dt*(u.slow?.62:1),d-stop)/d
-    u.x+=(dest.x-u.x)*l;u.y+=(dest.y-u.y)*l;u.walk+=dt*12
+    Terrain.move(u,(dest.x-u.x)*l,(dest.y-u.y)*l);u.walk+=dt*12
   }else u.walk=0
-  u.x+=u.vx*dt;u.y+=u.vy*dt;u.vx*=Math.exp(-8*dt);u.vy*=Math.exp(-8*dt)
+  if(abs(u.vx)+abs(u.vy)>.01)Terrain.move(u,u.vx*dt,u.vy*dt)
+  u.vx*=Math.exp(-8*dt);u.vy*=Math.exp(-8*dt)
   bound(u)
  }
  // Resolve only neighboring collision pairs. Dense armies pack more tightly.
@@ -1678,6 +1681,8 @@ function advanceBattle(dt){
   if(!bins.has(key))bins.set(key,[])
   bins.get(key).push(b)
  }
+ // Separation and blink skills can put a unit back inside a prop.
+ for(const group of [allies,rear,enemies])for(const u of group)Terrain.resolve(u)
  for(let b of G.shots){
   if(b.sideArc)steerFox(b,enemies)
   b.t-=dt;b.x+=dt*b.vx;b.y+=dt*b.vy

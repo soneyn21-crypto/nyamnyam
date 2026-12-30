@@ -241,7 +241,6 @@ function realmFloor(x,y,w,h){
   }
  const s=Realm.current()
  const road=new Path2D()
- const [start]=s.nests
  road.moveTo(s.gate.x,s.gate.y)
  for(const v of s.route)road.lineTo(v.x,v.y)
  const trail=new Path2D()
@@ -250,18 +249,6 @@ function realmFloor(x,y,w,h){
  c.save();c.setLineDash([17,29]);paint(trail,null,a.road,14);c.restore()
  for(const [rad,col] of [[134,a.deep+'80'],[121,a.road+'ce'],[100,a.road]])paint(road,null,col,rad)
  c.save();c.setLineDash([5,41]);paint(road,null,a.deep+'51',6);c.restore()
- // Scenery uses a larger, independent lattice. Keep the trail and the
- // area in front of each gate readable at all zooms.
- for(let j=floor(y/300);j<=floor((y+h+155)/300);j++)
-  for(let i=floor((x-125)/300);i<=floor((x+w+125)/300);i++){
-   const r=rng(i*133149+j*3573+a.w*9791)
-   const px=i*300+45+r()*210,py=j*300+40+r()*225
-   if(dist({x:px,y:py},s.gate)<250||dist({x:px,y:py},s.den)<280)continue
-   const size=.68+.54*r()
-   const big=r()<.48
-   if(big&&abs((px-start.x)*sin(s.n*.79)-(py-start.y)*cos(s.n*.79))<65)continue
-   withAt(px,py,size,0,()=>sprite('terrain_'+a.w+'_'+big,0,0,222,215,178,()=>habitatProp(a,big),1.16))
-  }
  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
   if(dx)box(dx*Realm.width-(dx<0?2200:0),y-50,2200,h+100,0,'#192840a1')
   else box(x-50,dy*Realm.height-(dy<0?2200:0),w+100,2200,0,'#192840a1')
@@ -353,7 +340,6 @@ function gateArt(pos,a,home=false,small=false){
 }
 function realmObjects(visible){
  const s=Realm.current(),w=Realm.worlds[s.w]
- if(visible(s.gate))gateArt(s.gate,w)
  for(const t of s.chiefs)if(t.i<2&&visible(t)){
   const co=Realm.ready(s.n,t.i)?'#ff7656':w.tone
   el(t.x,t.y,150,88,w.deep+'4d',co,4)
@@ -371,18 +357,6 @@ function realmObjects(visible){
   el(d.x,d.y,216,135,'#48313d32',w.deep,6);el(d.x,d.y,202,122,null,w.tone,2)
   for(let j=0;j<12;j++)withAt(d.x+cos(j*PI/6)*209,d.y+sin(j*PI/6)*130,.8,0,()=>jewel(0,0,1.4,Realm.ready(s.n)?'#ff7162':w.tone))
   if(!Realm.ready(s.n))txt(Realm.wait(s.n)?'보스 재등장 '+Realm.wait(s.n)+'초':'잠든 보스',d.x,d.y,24,cream)
- }
- for(const a of s.relics)if(visible(a)){
-  const used=G.gates.relics?.[a.id]
-  withAt(a.x,a.y,1,0,()=>{
-   el(0,0,104,34,'#28234460',ink,4);el(0,-8,98,32,'#6f6380',cream,3)
-   if(!used)glow(0,-58,132,'#fff698c2')
-   box(-41,-61,82,54,7,'#9c5835',ink,4)
-   box(-44,used?-100:-77,88,32,9,'#db8541',ink,4)
-   for(let d of [-1,1])box(25*d-6,used?-55:-74,12,62,2,trim,ink,3)
-   if(!used)jewel(0,-43,2.3,aqua)
-   txt(used?'발견 완료':a.name,0,-124,23,cream)
-  })
  }
  const to=G.march||Realm.ready(s.n,Realm.stage(s.n))&&Realm.chief(s.n)
  if(to&&dist(H,to)>133){
@@ -537,3 +511,16 @@ function habitatGuide(){
   },can?'gold':'off',23)
  })
 }
+
+function fieldRelic(a){
+  const used=G.gates.relics?.[a.id]
+  withAt(a.x,a.y,1,0,()=>{
+   el(0,0,104,34,'#28234460',ink,4);el(0,-8,98,32,'#6f6380',cream,3)
+   if(!used)glow(0,-58,132,'#fff698c2')
+   box(-41,-61,82,54,7,'#9c5835',ink,4)
+   box(-44,used?-100:-77,88,32,9,'#db8541',ink,4)
+   for(let d of [-1,1])box(25*d-6,used?-55:-74,12,62,2,trim,ink,3)
+   if(!used)jewel(0,-43,2.3,aqua)
+   txt(used?'발견 완료':a.name,0,-124,23,cream)
+  })
+ }

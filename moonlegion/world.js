@@ -47,14 +47,15 @@ function terrainSetup(){
  prop(-369,97,'sign',1);prop(-521,161,'fence',1);prop(-622,184,'fence',.96)
  for(let [id,a] of camps.entries()){
   const add=(x,y,k,s=1)=>prop(x+a.x,y+a.y,k,s,id)
-  for(let i=-2;i<=2;i++)add(110*i,-199+abs(i)*11,'wall')
+  // A clear gate into the courtyard. Merge neighboring panels for collision.
+  for(const d of [-1,1])for(const t of [154,258])add(t*d,-190,'wall')
   for(let i of [-1,1]){
    add(i*200,-96,'tent',1.03);add(i*304,-16,'tower',1)
-   add(i*247,93,'tent',.9);add(i*271,154,'wall',.94)
-   add(i*164,194,'wall',.94);add(i*110,192,'torch')
+   add(i*247,93,'tent',.9);add(i*268,194,'wall',.94)
+   add(i*164,194,'wall',.94);add(i*126,194,'torch')
   }
-  add(0,-101,'tent',1.44);add(-91,-91,'flag',1.16);add(128,164,'flag',1)
-  add(-90,58,'fire',1)
+  add(0,-101,'tent',1.44);add(-120,-17,'flag',1.16);add(109,120,'flag',1)
+  add(-92,79,'fire',1)
  }
  prop(410,-117,'flag',1.13,0);prop(509,-94,'wall',.9,0)
  objects.sort((a,b)=>a.y-b.y)
@@ -120,7 +121,6 @@ function drawTile(tx,ty){
  }
  trailGround(tx,ty)
  if(chapter===1){drawCanal(X,Y);pearlCourt(X,Y);skyNest(X,Y)}
- for(let o of objects)if(permanent.has(o.k)&&abs(o.x-X-256)<400&&o.y>Y-32&&o.y<Y+803&&!nearLandmark(o))scenery(o)
  c=old;return tile
 }
 function ground(x,y,w,h){
@@ -263,4 +263,161 @@ function shellHouse(col){
   el(0,-36,24,50,j%2?col:'#fff3be',ink,3);el(0,-56,6,21,'#fff8ce98')
  })
  box(-20,-42,40,44,12,'#6b4651',ink,3);dot(0,-50,11,'#f4d8ff',ink,3);star(-3,-54,7)
+}
+
+// Scenery has a single foot point for both rendering and navigation. Only
+// the small footprint is solid. The crown can project far over a walking lane.
+const Terrain={
+ key:null,size:240,cover:new Map(),solids:new Map(),
+ // half-length of horizontal segment, radius, top height, half width
+ shapes:{tree:[0,21,186,95],rock:[9,18,42,35],shrub:[0,0,66,64],mush:[0,0,30,25],
+  reeds:[0,0,42,30],sign:[0,9,76,45],fence:[44,7,60,54],tent:[26,30,128,78],
+  wall:[43,11,78,58],tower:[34,21,190,75],fire:[11,12,55,35],flag:[0,6,122,60],torch:[0,6,84,20]},
+ cell(x,y){return floor(x/240)+256*floor(y/240)},
+ add(map,key,o){
+  let a=map.get(key)
+  if(a)a.push(o);else map.set(key,[o])
+ },
+ place(o,shape,space=false){
+  const [half,radius,h,w]=shape
+  const s=o.s,x=o.x,y=o.y
+  o.h=h*s;o.w=w*s;o.half=half*s;o.r=radius*s
+  // Avoid piles of trunks or inaccessible cracks between boulders.
+  if(space&&radius){
+   const near=this.solids.get(this.cell(x,y))
+   if(near&&near.some(p=>abs(x-p.x)<o.r+p.r+o.half+p.half+47&&abs(y-p.y)<.7*(o.r+p.r+47)))return
+  }
+  this.add(this.cover,this.cell(x,y),o)
+  if(!radius)return
+  const dx=o.r+o.half+94,dy=.7*(o.r+94)
+  for(let j=floor((y-dy)/240);j<=floor((y+dy)/240);j++)
+   for(let i=floor((x-dx)/240);i<=floor((x+dx)/240);i++)this.add(this.solids,i+256*j,o)
+ },
+ ensure(){
+  const key=G.realm?G.realm.w+4:chapter
+  // Victory can switch to peaceful travel in the very same province.
+  // The watch posts disappear, along with their footprints.
+  const posts=G.realm?null:G.posts
+  if(this.key===key&&this.posts===posts)return
+  this.key=key;this.posts=posts;this.cover.clear();this.solids.clear()
+  if(G.realm){this.field(key-4);return}
+  const wallY=chapter>=2?190:-190
+  for(const a of G.posts||[])this.place({k:'watch',x:a.x,y:a.y-65,s:1,id:a.i},[32,20,227,98])
+  if(typeof Realm!=='undefined')this.place({k:'portal',...Realm.home,home:true,s:1},[0,0,195,113])
+  for(const o of objects){
+   if(nearLandmark(o))continue
+   const campWall=(o.k==='wall'||o.k==='torch')&&abs(o.y-camps[o.id].y)>=190&&abs(o.y-camps[o.id].y)<=194
+   this.place({...o},campWall?[0,0,84,58]:this.shapes[o.k],o.k==='tree'||o.k==='rock')
+  }
+  for(const a of camps)for(const dir of [-1,1]){
+   const o={k:'barricade',x:a.x+206*dir,y:a.y+wallY,s:1}
+   this.place(o,[95,11,72,110])
+   this.place({...o,x:a.x+216*dir,y:a.y+(chapter>=2?-194:194)},[92,11,72,110])
+  }
+  for(const a of waypoints[chapter]){
+   const r=[23,18,22,25,17,21][a.kind]
+   this.place({k:'landmark',site:a,x:a.x,y:a.y-30,s:1},[a.kind===3?51:32,r,272,207])
+  }
+ },
+ field(w){
+  const regions=Realm.sites.slice(w*4,w*4+4)
+  for(const site of regions){
+   this.place({k:'portal',x:site.gate.x-151,y:site.gate.y-51,s:1},[0,0,214,113])
+   for(const a of site.relics)this.place({k:'relic',x:a.x,y:a.y,s:1,relic:a},[23,17,145,115])
+  }
+  const shape=[[0,21],[0,15],[6,23],[0,18],[23,33],[14,31],[0,17],[14,31]][w]
+  for(let j=-33;j<=32;j++)for(let i=-43;i<=42;i++){
+   const r=rng(i*133149+j*3573+w*9791)
+   const x=i*300+45+r()*210,y=j*300+40+r()*225,s=.68+.54*r(),big=r()<.48
+   const site=regions[(x>=0?1:0)+(y>=0?2:0)]
+   if(abs(x-site.gate.x)<4820&&abs(y-site.gate.y)<4820){
+    if(hypot(x-site.gate.x,y-site.gate.y)<255||site.chiefs.some(a=>hypot(x-a.x,y-a.y)<266))continue
+    if(big&&(site.relics.some(a=>hypot(x-a.x,y-a.y)<168)||site.hides.some(a=>hypot(x-a.x,y-a.y)<171)||site.flocks.some(a=>hypot(x-a.x,y-a.y)<127)||this.onRoad(site,x,y)))continue
+   }
+   const stone=w===2||w===4||w===5||w===7
+   this.place({k:'field',x,y,s,big,world:w},big?[...shape,180,108]:stone?[4,12,47,44]:[0,0,53,42],true)
+  }
+ },
+ onRoad(site,x,y){
+  const path=site.route
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i],dx=b.x-a.x,dy=b.y-a.y
+   const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy),0,1)
+   const px=x-a.x-dx*t,py=y-a.y-dy*t
+   if(px*px+py*py<113*113)return true
+  }
+  return false
+ },
+ present(o){if(o.home&&touring())return false;return o.k!=='landmark'||o.site.i!==5||stampCount()>=3},
+ collect(x,y,w,h){
+  this.ensure()
+  const visible=[]
+  for(let j=floor((y-94)/240);j<=floor((y+h+330)/240);j++)
+   for(let i=floor((x-221)/240);i<=floor((x+w+221)/240);i++){
+    const list=this.cover.get(i+256*j)
+    if(list)for(const o of list){
+     if(o.k==='barricade'||o.x+o.w<x-25||o.x-o.w>x+w+25||o.y<y-(o.site?108:55)||o.y-o.h>y+h+23||!this.present(o))continue
+     visible.push(o)
+    }
+   }
+  return visible
+ },
+ // Probe infantry escape lanes only on threat. Use a small extra margin
+ // for the crowd pushing past either end of the palisade.
+ blocked(from,to){
+  const n=max(1,Math.ceil(max(abs(to.x-from.x),abs(to.y-from.y)*1.43)/15))
+  for(let i=1;i<=n;i++){
+   const x=from.x+(to.x-from.x)*i/n,y=from.y+(to.y-from.y)*i/n
+   const list=this.solids.get(this.cell(x,y))
+   if(!list)continue
+   for(const o of list){
+    const r=o.r+14,dy=(y-o.y)/.7,dx=max(0,abs(x-o.x)-o.half)
+    if(dx*dx+dy*dy<r*r&&this.present(o))return true
+   }
+  }
+  return false
+ },
+ // Resolve in the same foreshortened ground plane as the foot shadows.
+ // Resolve along the tangent when marching directly into a trunk.
+ resolve(u,dx=0,dy=0){
+  const list=this.solids.get(this.cell(u.x,u.y))
+  if(!list)return
+  const foot=u===H?17:u.boss||u.regent?17:10
+  const step=abs(dx)+abs(dy)
+  for(let pass=0;pass<3;pass++){
+   let hit=false
+   for(const o of list){
+    const radius=o.r+foot
+    if(abs(u.x-o.x)>radius+o.half||abs(u.y-o.y)>radius*.7||!this.present(o))continue
+    const xx=clamp(u.x-o.x,-o.half,o.half)
+    let nx=u.x-o.x-xx,ny=(u.y-o.y)/.7
+    const d2=nx*nx+ny*ny
+    if(d2>=radius*radius)continue
+    const d=sqrt(d2)
+    if(d>.0001){nx/=d;ny/=d}else{nx=0;ny=dy>0?-1:1}
+    const push=radius-d+.02
+    u.x+=nx*push;u.y+=ny*push*.7
+    if(!pass&&step>0){
+     const inward=-(nx*dx+ny*dy/.7),cross=ny*dx-nx*dy/.7
+     if(inward>0){
+      const followEdge=o.half&&abs(nx)<.94&&abs(dx)<abs(dy)*.65
+      const direction=followEdge?(xx<0?-1:1)*Math.sign(ny):abs(cross)>.01?Math.sign(cross):1
+      const along=direction*min(inward,12)*(followEdge?1.25:.84)
+      u.x+=ny*along;u.y-=nx*along*.7
+     }
+    }
+    hit=true
+   }
+   if(!hit)return
+  }
+ },
+ move(u,x,y){
+  // Bound the travel per step so a low frame rate or a dash cannot skip a post.
+  const count=max(1,Math.ceil(max(abs(x),abs(y)*1.43)/12))
+  x/=count;y/=count
+  for(let i=0;i<count;i++){u.x+=x;u.y+=y;this.resolve(u,x,y)}
+ }
+}
+function nearLandmark(o){
+ return waypoints[chapter].some(a=>abs(a.x-o.x)<154&&a.y-o.y<169&&o.y-a.y<242)
 }

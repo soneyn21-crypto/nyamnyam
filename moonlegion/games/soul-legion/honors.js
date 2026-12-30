@@ -77,7 +77,10 @@ function honorDetail(u){
  c.restore()
  box(-246,-336,126,35,13,'#15162ee8',co,1.5)
  txt(preview?'외형 미리보기':'현재 등급',-183,-317,18,co,null)
- txt('#'+u.id,229,-317,18,light,null,0,'right')
+ const rating=BattleRating.companion(u,BattleRating.context())
+ txt('#'+u.id,0,-317,17,pearl,ink,3)
+ box(62,-336,180,35,12,'#10152eea',trim,1.5)
+ txt('전투력  '+BattleRating.number(rating),152,-317,20,trim,null)
  const part=honorParts[g]
  txt(u.regent&&!preview?'출격  ·  '+sortieName(u):u.myth!=null&&!preview?'출격  ·  '+myths[u.myth].skill+'  '+(u.mythUses||0)+'회':summonTitles[g]+'  ·  '+part,0,-44,21,co,ink,4)
  for(let i=0;i<6;i++){
@@ -119,14 +122,15 @@ function honorDetail(u){
   }
  })
 }
-function squadCard(u,x,y){
+function squadCard(u,x,y,power){
  const g=summonGrade(u),co=summonColors[g],captain=G.standardId===u.id,pinned=G.retinue?.includes(u.id)
  const edge=captain?trim:pinned?aqua:co+'ad'
  withAt(x,y,1,0,()=>{
   box(-65,-72,130,145,15,grad(-72,73,co+'4f','#1a2442','#10172e'),edge,captain||pinned?3.5:1.9)
   glow(0,-10,64,co+'50')
+  txt(BattleRating.number(power),captain||pinned?10:23,-54,power>=10000?14:17,trim,ink,2)
   el(0,15,43,9,'#0e1531aa',co+'80',1.5)
-  decoratedPortrait(u,g,0,13,.48+.038*g)
+  decoratedPortrait(u,g,0,17,.46+.033*g)
   box(-61,-68,44,25,8,'#10152ece')
   txt(summonTitles[g],-39,-54,17,co,null)
   if(captain||pinned){
@@ -151,13 +155,22 @@ function gradeScreen(){
  const groups=Array.from({length:6},()=>[])
  for(const u of pool)groups[summonGrade(u)].push(u)
  const squad=archiveGrade<0?pool:groups[archiveGrade]
+ const ctx=BattleRating.context(),scores=new Map()
+ let field=0
+ for(const u of all){
+  const power=BattleRating.companion(u,ctx)
+  scores.set(u,power)
+  if(!u.reserve)field+=power
+ }
  // IDs track spawn order, so prefer actual arrival time for a late boss.
  squad.sort(squadSort===0?(a,b)=>honors(b)-honors(a)||a.id-b.id:
-  squadSort===1?(a,b)=>(b.arrived||0)-(a.arrived||0)||b.id-a.id:(a,b)=>a.hp/a.max-b.hp/b.max||a.id-b.id)
+  squadSort===1?(a,b)=>(b.arrived||0)-(a.arrived||0)||b.id-a.id:squadSort===3?(a,b)=>scores.get(b)-scores.get(a)||a.id-b.id:(a,b)=>a.hp/a.max-b.hp/b.max||a.id-b.id)
  squadPages=max(1,Math.ceil(squad.length/12))
  turnSquad(0)
  uiBlock(wide?-290:0,wide?160:0,()=>{
-  txt('군단 편성',-271,-406,35,trim,null,0,'left')
+  txt('군단 편성',-271,-405,29,trim,null,0,'left')
+  txt('출전 전투력',-69,-423,16,mist,null)
+  txt(BattleRating.number(field),-69,-392,23,aqua,null)
   hallButton('gradesLog',101,-406,173,58,'전우록  ›',()=>{showGrades=false},'plain',21)
   hallClose(245,-405,closeComrades)
   const filters=['전체 '+all.length,'동행 '+on,'야영지 '+(all.length-on),'고정 '+pins.length+'/3']
@@ -173,7 +186,7 @@ function gradeScreen(){
    add(x-45,y-35,90,70,()=>{archiveGrade=active?-1:j;archivePage=0},'grade'+j)
   }
   txt((archiveGrade<0?'모든 등급':summonTitles[archiveGrade])+'   '+squad.length+'명',-270,-171,21,pearl,null,0,'left')
-  hallButton('sort',173,-173,196,51,['공훈 높은 순','최근 영입순','체력 낮은 순'][squadSort]+'  ›',()=>{squadSort=(squadSort+1)%3;archivePage=0},'plain',19)
+  hallButton('sort',173,-173,196,51,['공훈 높은 순','최근 영입순','체력 낮은 순','전투력 높은 순'][squadSort]+'  ›',()=>{squadSort=(squadSort+1)%4;archivePage=0},'plain',19)
   if(wide){
    box(-271,-110,542,135,17,'#111b33',edgeBlue,2)
    txt('동행  '+on+' / '+commandLimit(),-244,-74,26,aqua,null,0,'left')
@@ -196,7 +209,7 @@ function gradeScreen(){
   }
   for(let j=0;j<12;j++){
    const u=squad[archivePage*12+j]
-   if(u)squadCard(u,(j%4-1.5)*139,-60+154*floor(j/4))
+   if(u)squadCard(u,(j%4-1.5)*139,-60+154*floor(j/4),scores.get(u))
   }
  })
  uiBlock(wide?-290:0,wide?-144:0,()=>{

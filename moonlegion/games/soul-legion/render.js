@@ -17,7 +17,6 @@ function world(patient=veteranCrisis()){
  }
  else{
   travelArt(X,Y,w,h);denArt();warArt(visible);mythGround()
-  if(visible(Realm.home)&&!touring())gateArt(Realm.home,Realm.worlds[0],true)
  }
  if(G.sky){
   box(X-45,Y-45,w+90,h+90,0,'#1a144966')
@@ -52,7 +51,6 @@ function world(patient=veteranCrisis()){
  let dense=actors.length>36
  const crowd=clamp((actors.length-16)/43,0,1)
  const featured=u=>u.good&&(u.id===G.standardId||G.retinue?.includes(u.id))
- const depth=u=>u.y+(featured(u)?116:u.good&&!u.rear?summonGrade(u)*6:0)
  const leaders=actors.filter(a=>!a.good&&(a.boss||a.alpha||a.elder||a.regent||a.raider))
  const focus=u=>dist(H,u)<123||leaders.some(a=>dist(a,u)<106)
  for(let u of actors){
@@ -82,20 +80,14 @@ function world(patient=veteranCrisis()){
   escapeArrow(u)
  }
  for(let f of effects)if(['puff','after','ring','rite'].includes(f.kind))effect(f)
- let front=[],back=[]
- if(!G.realm)for(let u of objects.filter(o=>!permanent.has(o.k)&&visible(o)&&!nearLandmark(o))){
-  const size=u.k==='tree'||u.k==='tower'?190:u.k==='tent'||u.k==='flag'?122:65
-  if(actors.some(a=>abs(a.x-u.x)<88*u.s&&a.y<u.y&&a.y>u.y-size*u.s-13))back.push(u)
-  else front.push(u)
- }
- // When a canopy would hide a fighter, draw the subdued scenery behind them.
- for(let o of back){c.globalAlpha=o.k==='tree'?.51:.68;scenery(o)}
- c.globalAlpha=1
  // In a dense battle, paint incidental weapon trails behind the chief and knight.
  const behind=f=>['swipe','beam','dust','plus','nova','storm','wave','glance'].includes(f.kind)
- const top=leaders[0]||H
- for(let u of [...front,...actors.filter(a=>a!==H&&(!(a.boss||a.alpha||a.elder||a.regent||a.raider)||a.good))].sort((a,b)=>depth(a)-depth(b)).concat(leaders,H)){
-  if(dense&&u===top){
+ // Sort every object at its contact with the ground, including the knight.
+ const layers=Terrain.collect(X,Y,w,h).concat(actors).sort((a,b)=>a.y-b.y)
+ let trails=dense
+ for(let u of layers){
+  if(trails&&(u===H||leaders.includes(u))){
+   trails=false
    let strokes=0
    for(const f of effects){
     if(!visible(f)||!behind(f))continue
@@ -107,10 +99,12 @@ function world(patient=veteranCrisis()){
    c.globalAlpha=1
   }
   c.save()
+  let waterline=0
   if(u.s){
-   scenery(u)
+   paintTerrain(u)
   }else{
    let player=u===H
+   if(!player&&u.good&&u.y>H.y&&u.y-H.y<70&&abs(u.x-H.x)<39)c.globalAlpha*=.68
    c.translate(u.x,u.y)
    const rank=u.good&&!player?summonGrade(u):0
    const compact=dense&&!featured(u)&&!u.alpha&&!u.boss
@@ -127,6 +121,16 @@ function world(patient=veteranCrisis()){
      sprite('rear'+u.k+'-'+tierOf(u.k)+'-'+(G.paths[u.k]||0),0,0,118,112,103,()=>minion(u.k,true,false,1,0,0),.85)
     })
     c.restore();continue
+   }
+   const wet=!G.realm&&!G.footpath&&(!dense||player||u.boss||featured(u))&&
+    (lakeAt(u.x,u.y,-10)||canal(u.x,u.y))
+   if(wet){
+    const walk=player?moving:u.moving,t=quiet?0:clock*(walk?2.7:.7)+u.id
+    const size=player&&G.riding!=null||u.boss?45:player?34:24
+    waterline=size
+    const swell=t%1
+    el(0,-3,size+15*swell,7+6*swell,null,'rgba(217,255,255,'+(.8-.8*swell)+')',2.4)
+    c.beginPath();c.rect(-420,-520,840,511);c.clip()
    }
    if(u.alpha)alphaAura(u)
    if(u.shield>0&&active(u,'수막'))el(0,-27,37,39,'#64ffff48',cyan,2)
@@ -268,6 +272,12 @@ function world(patient=veteranCrisis()){
    }
   }
   c.restore()
+  if(waterline){
+   const size=waterline
+   el(u.x,u.y-8,size,4,'#63d3e4b5')
+   el(u.x-size*.35,u.y-8,size*.47,1.5,'#f3ffff')
+   el(u.x+size*.68,u.y-9,size*.23,1.6,'#f3ffff')
+  }
  }
  let chasing=false
  for(let b of G.shots){
@@ -511,4 +521,42 @@ function effect(f){
     if(big)for(let j=0;j<6;j++){let b=f.dir+j*2;star(r*cos(b)*.74,r*sin(b)*.74,8*a)}
   }
  })
+}
+
+// Keep the whole foreground opaque except for a feathered window around the
+// knight. Reuse a single cropped canvas, never copy any screen pixels.
+let canopyLayer
+function terrainArt(o){
+ switch(o.k){
+  case 'field':return withAt(o.x,o.y,o.s,0,()=>sprite('terrain_'+o.world+'_'+o.big,0,0,224,224,182,()=>habitatProp(Realm.worlds[o.world],o.big),1.16))
+  case 'portal':return gateArt(o.home?Realm.home:Realm.sites[Realm.zone(o)].gate,Realm.worlds[G.realm?.w??0],!!o.home)
+  case 'relic':return fieldRelic(o.relic)
+  case 'watch':return paintWatch(G.posts[o.id])
+  case 'landmark':return withAt(o.site.x,o.site.y,1,0,()=>landmark(o.site))
+  default:return scenery(o)
+ }
+}
+function paintTerrain(o){
+ const ahead=o.y-H.y
+ if(ahead<0||ahead>o.h+10||abs(o.x-H.x)>o.w+39)return terrainArt(o)
+ const dst=c,scale=1.18
+ if(!canopyLayer){
+  const b=document.createElement('canvas');b.width=576;b.height=548
+  canopyLayer=b.getContext('2d');canopyLayer.lineJoin=canopyLayer.lineCap='round'
+ }
+ const x=floor(o.x-o.w-23),y=floor(o.y-o.h-26)
+ const w=min(576,Math.ceil((o.w*2+46)*scale)),h=min(548,Math.ceil((o.h+153)*scale))
+ c=canopyLayer
+ c.save()
+ try{
+  c.clearRect(0,0,w,h)
+  c.scale(scale,scale);c.translate(-x,-y)
+  terrainArt(o)
+  const hx=H.x,hy=H.y-(G.riding!=null?62:45)
+  const mask=c.createRadialGradient(hx,hy,15,hx,hy,G.riding!=null?86:65)
+  mask.addColorStop(0,'#000c');mask.addColorStop(.42,'#0006');mask.addColorStop(1,'#0000')
+  c.globalCompositeOperation='destination-out';c.fillStyle=mask
+  c.fillRect(hx-105,hy-105,210,210)
+ }finally{canopyLayer.restore();c=dst}
+ dst.drawImage(canopyLayer.canvas,0,0,w,h,x,y,w/scale,h/scale)
 }

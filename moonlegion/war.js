@@ -147,6 +147,7 @@ function launchBattery(id,allies){
 function retreatPoint(u,zones){
  let x=u.x,y=u.y
  if(zones.every(b=>dist(u,b)>b.r+22))return {x,y}
+ Terrain.ensure()
  const start=ang(H,u)+u.id*.59
  let best=-Infinity,goal={x,y}
  for(let j=0;j<12;j++){
@@ -163,7 +164,7 @@ function retreatPoint(u,zones){
   bound(at)
   let gap=40
   for(const b of zones)gap=min(gap,dist(at,b)-b.r)
-  const score=gap*5-run*.36-max(0,dist(H,at)-420)
+  const score=gap*5-run*.36-max(0,dist(H,at)-420)-(Terrain.blocked(u,at)?440:0)
   if(score>best){goal=at;best=score}
  }
  return goal

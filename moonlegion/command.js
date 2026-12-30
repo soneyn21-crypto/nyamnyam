@@ -161,7 +161,8 @@ function fitGear(k,preview=0){
  if(maxed&&!preview)a.ranks[k]=1
  const left=maxed&&!preview?'기본':'현재'
  const right=preview?'시착':maxed?'현재':!rank?'획득 시':worn(k)?'강화 후':'장착 시'
- fitting={slot,k,preview,a,b,left,right,start:-Infinity}
+ const scores=[BattleRating.read(a).total,BattleRating.read(b).total]
+ fitting={slot,k,preview,a,b,left,right,scores,start:-Infinity}
 }
 function fitAction(){
  const f=fitting
@@ -237,13 +238,19 @@ function gearStage(ms){
    }
   }
   const label=i?f.right:f.left
-  box(x-59,-86,118,31,12,'#11172ed9',co,1.5)
-  txt(label,x,-69,18,co,null)
+  box(x-116,-87,232,35,12,'#11172ef5',co,1.5)
+  txt(label+' 전투력  '+BattleRating.number(f.scores[i]),x,-68,19,co,null)
   txt(k<0?'빈 슬롯':gear[k][0]+' +'+r,x,146,21,co)
   txt(statLine(k,r),x,179,22,light)
  }
  dot(0,22,22,'#27243fd9',trim,2)
  p('M-7 11 L8 22 -7 33',null,trim,5)
+ const delta=f.scores[1]-f.scores[0]
+ if(delta){
+  const gain=delta>0
+  box(-48,54,96,32,13,'#11172ef7',gain?aqua:'#ff9886',1.5)
+  txt((gain?'+':'−')+BattleRating.number(abs(delta)),0,71,19,gain?aqua:'#ff9886',null)
+ }
  c.restore()
  paint(stage,null,'#9280b8',2)
  return active

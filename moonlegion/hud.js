@@ -94,6 +94,7 @@ function skill(i,x,y,s=1,patient){
  else add(x-41*s,y-41*s,82*s,99*s,()=>use(i),i)
 }
 function hudLeft(x,y,s){
+ const score=BattleRating.read()
  withAt(x,y,s,0,()=>{
   box(8,4,278,82,24,'#10152bee','#16142a',4)
   box(11,7,272,76,21,null,'#b29770',1.8)
@@ -105,13 +106,16 @@ function hudLeft(x,y,s){
   c.restore()
   box(8,69,70,26,10,'#292340',trim,1.8)
   txt('Lv. '+G.level,43,83,19,trim,null)
-  txt(legacy.job==null?'영혼 기사':careers[legacy.job][0],98,23,21,pearl,null,0,'left')
-  txt('야영지 ›',267,24,17,trim,null,0,'right')
+  txt('전투력',98,23,19,trim,null,0,'left')
+  const value=BattleRating.number(score.total)
+  txt(value,158,23,value.length>6?19:23,'#fff5c6',null,0,'left')
+  hallGlyph('camp',258,22,.53)
+  txt('›',276,23,18,trim,null)
   meter(100,38,166,22,H.hp/H.max,'#db385e','#ff7a81')
   txt(Math.ceil(H.hp)+' / '+H.max,183,50,17,'white','#781c44',2.3)
   meter(100,65,166,10,G.level>=33?1:G.xp/need(),'#3589e7','#6df8ff')
   if(G.reefId)waveBadge()
-  const line=marching().length,cap=commandLimit(),commander=livingMember(G.standardId)
+  const line=score.count,cap=commandLimit(),commander=livingMember(G.standardId)
   const tint=lossFlash>0?'#ff9e98':aqua
   box(0,104,187,52,20,'#141c35f3',ink,3)
   box(2,106,183,48,18,null,'#77b6ca',1.8)
@@ -129,7 +133,9 @@ function hudLeft(x,y,s){
   txt('+'+points,x+75*s,y+12*s,18*s,ink,null)
  }
  add(x,y,93*s,98*s,()=>command(15),'stats')
- add(x+93*s,y,194*s,98*s,()=>command(11),'camp')
+ add(x+93*s,y,147*s,36*s,()=>command(15),'power')
+ add(x+240*s,y,47*s,36*s,()=>command(11),'campIcon')
+ add(x+93*s,y+36*s,194*s,62*s,()=>command(11),'camp')
 }
 function flagIcon(x,y,co,s=1){
  withAt(x,y,s,0,()=>{p('M-7 12 V-13',null,ink,5);p('M-7 12 V-13',null,light,2);p('M-6 -12 L12 -8 -6 2Z',co,ink,2.4);dot(-7,-14,2.8,gold,ink,1.6)})

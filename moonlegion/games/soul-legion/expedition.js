@@ -272,11 +272,19 @@ function statBoard(){
  const spare=sparePoints(),points=G.talents||[0,0,0,0]
  const safe=combat<=0&&!G.mines.length&&!G.shots.length&&!G.raid&&!G.flank&&!G.blasts.length
  txt('스탯 분배',-262,-399,36,trim,null,0,'left')
- txt('Lv. '+G.level,-87,-397,24,cream,null,0,'left')
+ txt('Lv. '+G.level+'  '+(legacy.job==null?'영혼 기사':careers[legacy.job][0]),-88,-397,19,pearl,null,0,'left')
  hallClose(245,-400,()=>command(-1))
- box(-266,-341,532,68,17,'#171a34','#827796',2)
- txt('남은 포인트   '+spare,-242,-305,26,trim,null,0,'left')
- txt('레벨마다 1점  ·  각 최대 20',239,-305,19,pearl,null,0,'right')
+ const rating=BattleRating.read(),num=BattleRating.number
+ box(-271,-360,542,96,17,'#141b34','#a0917a',2)
+ const entries=[['총 전투력',rating.total,trim],['기사',rating.hero,pearl],['출전 '+rating.count+'명',rating.army,aqua]]
+ entries.forEach(([name,value,color],i)=>{
+  const x=(i-1)*179
+  if(i)box(x-90,-340,2,55,1,'#455378')
+  txt(name,x,-333,20,color,null)
+  txt(num(value),x,-292,i?28:33,color,null)
+ })
+ box(66,-426,131,54,15,'#30263c',trim,2)
+ txt('남은 점수 '+spare,131,-398,20,trim,null)
  const boosts=[
   ['검술','기사 피해',3.5,'3연격 막타 피해 +14%'],
   ['인내','기사 받는 피해',-1.9,'체력 40% 미만 시 피해 19% 추가 감소'],
@@ -299,7 +307,8 @@ function statBoard(){
   txt((n>=8?'◆ ':'8점  ')+bonus,-244,y+32,18,n>=8?color:mist,null,0,'left')
   hallButton('stat'+i,203,y,105,83,n===20?'최대':(amount>0?'+':'')+amount+'%',()=>{resetAsk=false;invest(i)},spare&&n<20?(i<2?'gold':'aqua'):'off',21)
  })
- txt(resetAsk?'모든 포인트를 돌려받을까요?':safe?'전투 밖에서는 무료로 다시 분배할 수 있어요':'전투 중에는 포인트를 회수할 수 없어요',0,303,20,pearl,null)
+ txt('최대 체력 기준 추정치  ·  야영지 대기 병력 제외',0,283,18,mist,null)
+ txt(resetAsk?'모든 포인트를 돌려받을까요?':safe?'레벨당 1점  ·  각 최대 20  ·  전투 밖 무료 회수':'전투 중에는 포인트를 회수할 수 없어요',0,316,18,pearl,null)
  hallButton('respec',-136,380,253,74,resetAsk?'회수 확정':'전체 회수',()=>{
   if(!resetAsk){resetAsk=true;return}
   G.talents=[0,0,0,0];resetAsk=false;save()

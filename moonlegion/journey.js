@@ -114,9 +114,6 @@ const travelColors=[
  ['#ed9840','#952f45','#ffe570','#de613a','#ffe1ac'],
  ['#ae88ff','#514495','#86fff7','#8056d0','#fdd2ff']
 ]
-function nearLandmark(o){
- return waypoints[chapter].some(a=>abs(a.x-o.x)<154&&a.y-o.y<169&&o.y-a.y<242)
-}
 function landmarkBase(a){
  let r=rng(a.key+933),[red,dark,accent,leaf,petal]=travelColors[chapter]
  let wood='#965037',rim='#4b2c3b',wall='#ffebbb'
@@ -247,7 +244,6 @@ function travelArt(X,Y,w,h){
     let d=i*2.4,r=186+70*sin(i*58)+i*5
     el(cos(d)*r,sin(d)*r*.61,17,6,petal+'51')
    }
-   landmark(a)
    for(let i=0;i<29;i++){
     let t=clock*.23+i*17.3,y=102-((clock*25+i*59)%322)
     let x=sin(t)*247+24*cos(i*11.2)

@@ -109,11 +109,6 @@ function warArt(visible){
   let col=a.ours?cyan:'#ff7351'
   el(a.x,a.y,176,128,col+'24',col,4)
   if(a.meter>0){let ring=new Path2D();ring.ellipse(a.x,a.y,170,122,0,-PI/2,-PI/2+a.meter*TAU);paint(ring,null,light,6)}
-  withAt(a.x,a.y-65,1,0,()=>{
-   sprite('outpost'+a.ours,0,0,186,218,206,()=>sceneArt('tower',0,col,0))
-   flagIcon(0,-163,col,1.76)
-   txt(sites[a.i],0,-203,20,light)
-  })
  }
  for(let b of G.siege){
   if(b.returning)continue
@@ -161,4 +156,13 @@ function feedback(){
   c.globalAlpha=min(1,(1.2+lastChain.t-G.time)*3)
   txt(rec[0]+' + '+rec[1]+'   '+rec[2],W/2,y,24,trim,ink,6);c.globalAlpha=1
  }
+}
+
+function paintWatch(a){
+ const col=a.ours?cyan:'#ff7351'
+  withAt(a.x,a.y-65,1,0,()=>{
+   sprite('outpost'+a.ours,0,0,186,218,206,()=>sceneArt('tower',0,col,0))
+   flagIcon(0,-163,col,1.76)
+   txt(sites[a.i],0,-203,20,light)
+  })
 }
