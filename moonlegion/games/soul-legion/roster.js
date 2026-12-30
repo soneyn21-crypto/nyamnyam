@@ -1,11 +1,11 @@
 // The roll only contains history and identifiers. Units still live exclusively in the army.
-function comradeName(u){return u.myth!=null?myths[u.myth].name:types[u.k]}
+function comradeName(u){return u.crown?Lodge.lords[u.crown-1].name:u.myth!=null?myths[u.myth].name:types[u.k]}
 function listVeteran(u,old=false){
  if(!u.good||u.hp<=0||!(u.alpha||u.boss||u.oathRank>=3||u.id===1&&u.k===1||u.id===2&&u.k===10))return
  const roll=G.comrades
  if(roll[u.id])return
  const prior=old&&G.trophies.find(t=>t.id===u.id)
- roll[u.id]={id:u.id,k:u.k,regent:u.regent,officer:u.officer,denKind:u.denKind,myth:u.myth,kind:u.alpha?'rare':u.boss?'chief':u.oathRank>=3?'elder':'first',oathRank:u.oathRank,
+ roll[u.id]={id:u.id,k:u.k,crown:u.crown,regent:u.regent,officer:u.officer,denKind:u.denKind,myth:u.myth,kind:u.alpha?'rare':u.boss?'chief':u.oathRank>=3?'elder':'first',oathRank:u.oathRank,
    grade:u.grade,secret:u.secret,canopy:u.canopy,moonGift:u.moonGift,stoneGift:u.stoneGift,nightGift:u.nightGift,lotusGift:u.lotusGift,reefGift:u.reefGift,skyGift:u.skyGift,joined:old?null:G.time,zone:old?(prior?.zone??(u.boss?u.k>>5:0)):chapter,
    kills:0,damage:0,forts:0,escorts:0}
 }
@@ -117,7 +117,7 @@ function closeComrades(){
  else command(-1)
 }
 function comradeColor(r){return r.fallen?'#ffb1c6':r.kind==='rare'?gradeColors[r.grade]:r.kind==='chief'?gold:cyan}
-function badgeName(r){return r.denKind?'은둔종':r.officer?'수문장':r.regent?'월드 보스':r.kind==='rare'?gradeNames[r.grade]:r.kind==='chief'?'족장':r.kind==='elder'?r.oathRank===5?'별의 군주':'수호자':'첫 동료'}
+function badgeName(r){return r.crown?'왕수':r.denKind?'은둔종':r.officer?'수문장':r.regent?'월드 보스':r.kind==='rare'?gradeNames[r.grade]:r.kind==='chief'?'족장':r.kind==='elder'?r.oathRank===5?'별의 군주':'수호자':'첫 동료'}
 function spentTime(seconds){return floor(seconds/60)+'분 '+floor(seconds%60)+'초'}
 function veteranPortrait(r,x,y,s){
  const u=livingMember(r.id)
@@ -126,7 +126,8 @@ function veteranPortrait(r,x,y,s){
   c.globalAlpha*=r.fallen?.62:1
   const g=u?summonGrade(u):r.finalGrade||0
   honorsBack(g,true,r)
-  minion(r.k,true,r.kind==='chief',u?.t??r.tier??0,0,0)
+  if(r.crown)royalBody(r.crown-1,true)
+  else minion(r.k,true,r.kind==='chief',u?.t??r.tier??0,0,0)
   honorsFront(g,true)
   if(r.fallen){
    c.globalAlpha=1
@@ -277,7 +278,7 @@ function service(u,normal=false){
   if(u.id===G.standardId||!(G.honorAt>G.time)){
    G.honorAt=G.time+4
    if(!u.rear)pop(u,summonTitles[grade]+' 승급!',summonColors[grade],22)
-   msg(types[u.k]+'  ·  '+summonTitles[grade]+' 승급!'+(!G.standardId&&!G.gradeHint?'   군단 → 소환수 등급':''),summonColors[grade])
+   msg(comradeName(u)+'  ·  '+summonTitles[grade]+' 승급!'+(!G.standardId&&!G.gradeHint?'   군단 → 소환수 등급':''),summonColors[grade])
    G.gradeHint=true
    sound('rise')
   }
@@ -294,7 +295,7 @@ function standardAttack(hit,en){
  if(v.hp>=before)return
  service(u)
  fx('beam',u.x,u.y-28,color,.23,7,{to:v})
- fx('oath',v.x,v.y-14,color,.52,75,{k:u.k})
+ fx('oath',v.x,v.y-14,color,.52,75,{k:u.k,crown:u.crown})
  pop(v,'협공',color,20)
 }
 let archiveGrade=-1,archivePage=0,showGrades=false

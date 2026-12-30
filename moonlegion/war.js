@@ -326,7 +326,9 @@ function stormFront(dt,allies){
    for(let u of members){
     u.ox=b.x-sin(b.dir)*u.side-cos(b.dir)*u.rank
     u.oy=b.y+cos(b.dir)*u.side-sin(b.dir)*u.rank
-    if(!close){u.x=u.ox;u.y=u.oy}
+    // Distant companies travel on the campaign map. Once an individual
+    // enters the simulation, let its own ground or air movement take over.
+    if(!close&&dist(H,u)>=1070){u.x=u.ox;u.y=u.oy;Terrain.resolve(u)}
    }
    if(close&&target===H&&d<155)continue
   }
@@ -399,7 +401,7 @@ function fallSword(){
  let chiefs=marching().filter(u=>u.boss)
  for(let [j,u] of chiefs.entries()){
   let angle=TAU*j/chiefs.length
-  fx('oath',a.x+cos(angle)*225,a.y+sin(angle)*181,cyan,.77,97,{k:u.k})
+  fx('oath',a.x+cos(angle)*225,a.y+sin(angle)*181,cyan,.77,97,{k:u.k,crown:u.crown})
   u.cd=0;G.spellTime['a'+u.k]=0
  }
  for(let u of G.units)if(u.hp>0&&!u.good&&dist(a,u)<427){
@@ -464,7 +466,7 @@ function assignRanks(list,limit,batch){
   for(const u of list)if(G.tide.slots[u.id]!=null)take(u,front)
   n=min(n,front.length+REAR) // Fallen lane slots wait for the wave to pass.
  }else{
-  const stand=[G.hunt.pursuit?.guide,G.standardId,G.echoId,G.escortId,...(G.retinue||[]),G.leadId,debutId()]
+  const stand=[G.realm?.nest?.sky,G.realm?.nest?.land,G.realm?.boon?.id,G.hunt.pursuit?.guide,G.standardId,G.echoId,G.escortId,...(G.retinue||[]),G.leadId,debutId()]
   for(const id of stand)take(byId.get(id),front)
   for(const id of G.flank?.ids||[])if(rear.length<REAR)take(byId.get(id),rear)
  }
@@ -501,9 +503,9 @@ function assignRanks(list,limit,batch){
  }
  return [front,rear]
 }
-function ranks(list){
+function ranks(list,dt=0){
  const limit=G.realm?Realm.line():commandLimit(),batch=floor(G.time/12)
- const key=[limit,batch,G.tide?.id,G.flank?.id,G.standardId,G.escortId,G.echoId,G.leadId,debutId(),G.hunt.pursuit?.guide,(G.retinue||[]).join(','),(G.joiners||[]).join(',')].join('/')
+ const key=[limit,batch,G.realm?.nest?.id,G.realm?.boon?.id,G.tide?.id,G.flank?.id,G.standardId,G.escortId,G.echoId,G.leadId,debutId(),G.hunt.pursuit?.guide,(G.retinue||[]).join(','),(G.joiners||[]).join(',')].join('/')
  let cached=rankCache.get(G)
  if(!sameLine(cached,list,key)){
   const [front,rear]=assignRanks(list,limit,batch)
@@ -517,7 +519,13 @@ function ranks(list){
   const u=rear[j],row=floor(j/columns),width=min(columns,rear.length-row*columns)
   u.rear=true
   if(u.exitRun)delete u.exitRun
-  u.x=H.x+(j%columns-(width-1)/2)*37;u.y=H.y+282+36*row
+  if(dt){
+   const slot={x:H.x+(j%columns-(width-1)/2)*37,y:H.y+282+36*row}
+   bound(slot)
+   const gap=dist(u,slot)
+   if(gap>980){u.x=slot.x;u.y=slot.y;Terrain.resolve(u)}
+   else if(gap>2)Navigation.walk(u,slot,dt*(gap>165?615:442),1)
+  }
  }
  return [front,rear]
 }
@@ -542,7 +550,7 @@ const mounts=[
  {name:'꽃갈기 포니',speed:.28,color:'#ffca80',perk:'들판 이동 +28%'},
  {name:'물비늘 수달',speed:.34,color:'#71f5e8',perk:'이동 +34% · 물길 감속 무시'},
  {name:'잿불 늑대',speed:.42,color:'#ff8f74',perk:'이동 +42% · 받는 피해 −10%'},
- {name:'별구름 비룡',speed:.58,color:'#d2a0ff',perk:'이동 +58% · 돌진 대기 −20%'}
+ {name:'별구름 비룡',speed:.58,color:'#d2a0ff',perk:'비행 +58% · 돌진 대기 −20%'}
 ]
 function milestones(){
  const visited=Object.keys(legacy.stamps||{}).length
@@ -571,6 +579,7 @@ function collectGifts(){
 function rideMount(id){
  if(!mounts[id]||!earned(id))return
  G.riding=G.riding===id?null:id
+ Terrain.ensure();Terrain.resolve(H)
  sound('guard');save()
 }
 
@@ -581,7 +590,7 @@ function sortieLeader(){
  return recruit||livingMember(G.standardId)||livingMember(G.echoId)||livingMember(G.leadId)||G.units.find(u=>u.good&&!u.reserve&&u.hp>0&&u.id>2)
 }
 function sortieRite(u){return !!u.regent||u.k>=128&&(u.alpha||u.raider)}
-function sortieName(u){return u.myth!=null?myths[u.myth].skill:sortieRite(u)?riteNames[riteFamily(u)]:techniques[u.k].name}
+function sortieName(u){return u.crown?Lodge.lords[u.crown-1].skill:u.myth!=null?myths[u.myth].skill:sortieRite(u)?riteNames[riteFamily(u)]:techniques[u.k].name}
 function receiveFighter(u){
  // The four newest recruits get one opening attack. Only IDs cross a save.
  G.joiners??=[]
@@ -595,8 +604,8 @@ function receiveFighter(u){
   G.hunt.checkpoint=true
  }
  if(u.regent||u.alpha||u.raider||u.id===G.leadId&&sortieLeader()===u){
-  G.welcome={at:G.time,id:u.id,k:u.k}
-  fx('oath',u.x,u.y-16,cyan,.77,90,{k:u.k})
+  G.welcome={at:G.time,id:u.id,k:u.k,crown:u.crown}
+  fx('oath',u.x,u.y-16,cyan,.77,90,{k:u.k,crown:u.crown})
  }
 }
 function ambusher(){
@@ -638,13 +647,13 @@ function launchSortie(){
  const rite=sortieRite(u),family=rite?riteFamily(u):-1
  const source={x:H.x,y:H.y,k:u.k,good:true,owner:u.id,echo:true,sortie:true}
  const power=(49+G.level*5.8)*(1+.18*summonGrade(u)+.12*tierOf(u.k))*(u.alpha?1.72:u.raider?1.29:u.boss?1.16:1)
- G.sortieReady=G.time+(u.alpha?8:u.raider?12:15)
- G.strikeBanner={k:u.k,at:G.time,id:u.id,name:sortieName(u)}
+ G.sortieReady=G.time+(u.crown?11:u.alpha?8:u.raider?12:15)
+ G.strikeBanner={k:u.k,crown:u.crown,at:G.time,id:u.id,name:sortieName(u)}
  delete G.welcome
  G.hunt.checkpoint=true
  service(u);gainMastery(u)
  fx('beam',H.x,H.y-32,cyan,.37,5,{to:target})
- fx('oath',target.x,target.y-38,cyan,.85,118,{k:u.k})
+ fx('oath',target.x,target.y-38,cyan,.85,118,{k:u.k,crown:u.crown})
  if(rite){
   // Aim even the hollow patterns so that the clicked enemy cannot stand
   // in the safe pocket. The primary impact is always part of the order.
@@ -741,7 +750,7 @@ function flankTick(dt,all,rear){
   // Pursue normally, but never track a dash. Contact breaks the volley.
   if(H.dash<=0){
    const v={x:H.x+q.side*195,y:H.y+125},d=dist(u,v)
-   if(d>1){const f=min(1,dt*355/d);u.x+=(v.x-u.x)*f;u.y+=(v.y-u.y)*f;bound(u)}
+   if(d>1){Navigation.walk(u,v,dt*355);bound(u)}
   }
   if(q.t<=0){strikeRear(u,all);return true}
   return

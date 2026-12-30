@@ -26,7 +26,32 @@ const Realm={
  current(){return this.sites[this.zone()]},
  progress(n){return G.gates?.log[n]||{kills:0,wins:0,until:0}},
  found(){return G.gates?.total||0},
- open(w){return !w||w<=(G.gates?.frontier||0)||this.cleared(w-1)>=this.quotas[w-1]},
+ // A regional collection counts once. Use the habitat records so old
+ // parties keep their discoveries and a companion's death never shuts a gate.
+ signs(w){
+  let bits=0
+  for(let n=w*4;n<w*4+4;n++)bits|=this.progress(n).seen||0
+  return (bits>>10)&7
+ },
+ credit(w){return w<7&&this.signs(w)===7?1:0},
+ open(w){
+  return Number.isInteger(w)&&w>=0&&w<=8&&(w<=(G.gates?.frontier||0)||this.cleared(w-1)+this.credit(w-1)>=this.quotas[w-1])
+ },
+ // Suggest the nearest unfinished step even when a faraway world was tapped.
+ route(w){
+  let from=0
+  while(from<w-1&&this.open(from+1))from++
+  const sites=this.sites.slice(from*4,from*4+4)
+  const score=s=>this.stage(s.n)*100+min(s.need,this.progress(s.n).kills)
+  const boss=sites.filter(s=>!this.progress(s.n).wins).sort((a,b)=>score(b)-score(a))[0]
+  const signs=this.signs(from)
+  const rare=Array.from({length:3},(_,i)=>{
+   const has=s=>this.progress(s.n).seen&(1<<(10+i))
+   const site=sites.find(has)||sites[i]
+   return {site,k:site.pool[10+i],got:!!(signs&1<<i)}
+  })
+  return {from,boss,rare,done:this.cleared(from),need:this.quotas[from]}
+ },
  cleared(w){return this.worlds[w].areas.filter((_,j)=>this.progress(w*4+j).wins>0).length},
  wait(n,i=2){
   const a=this.progress(n)
@@ -65,11 +90,29 @@ const Realm={
  gap(){return max(0,commandLimit()-this.line())},
  boonNames:['검의 가호','무리의 가호','수호의 가호'],
  boonEffect:['기사 피해 +18%','소환수 피해 +15%','소환수 받는 피해 −16%'],
+ // A pinned boon belongs to one individual, never to its species.
+ partner(){
+  const u=G.gates?.partner&&livingMember(G.gates.partner)
+  return u?.denKind?u:null
+ },
+ pinBoon(u){
+  if(!G.gates||!u?.denKind||livingMember(u.id)!==u||this.block()||!this.line())return false
+  if(u.id===G.gates.partner)delete G.gates.partner
+  else G.gates.partner=u.id
+  if(G.realm){
+   if(G.gates.partner)G.realm.boon={id:u.id,i:u.denKind-1}
+   else delete G.realm.boon
+   delete G.realm.trophy
+   reassemble()
+  }
+  save();sound('guard');return true
+ },
  enlist(u){
   if(!G.realm)return
   if(u.denKind){
-   G.realm.boon={id:u.id,i:u.denKind-1}
-   G.realm.trophy={at:G.time,k:u.k}
+   const partner=this.partner()
+   if(!partner)G.realm.boon={id:u.id,i:u.denKind-1}
+   G.realm.trophy={at:G.time,k:u.k,id:u.id,unlock:G.realm.openedBy===u.id}
    sound('rise')
   }
   G.gates.field=min(commandLimit(),this.line()+1)
@@ -93,29 +136,73 @@ const Realm={
    pactDmg:round((11+v*.36+a*1.1)*(mid?.82:1))
   }
  },
- block(){
-  if(G.pending.length)return '영혼이 합류한 뒤 이동하세요'
-  if(G.raid||G.flank||G.sky||G.ore||G.eclipse||G.tide||G.reef||G.mirage||G.drop||G.hunt.id||G.hunt.pursuit)
-   return '진행 중인 사냥이나 전투를 마치세요'
-  if(G.fallen||H.hp<=0||H.dash>0||G.blasts.length||G.siege.length||G.mines.length||G.shots.length)
-   return '공격이 끝나면 이동할 수 있어요'
-  if(combat>0&&G.units.some(u=>!u.good&&u.hp>0&&dist(H,u)<380))return '적과 거리를 벌려 주세요'
+ commitment(){
+  if(G.realm?.nest)return '왕수 둥지에서 먼저 귀환하세요'
+  if(G.fallen||H.hp<=0)return '원정에서 재정비하세요'
+  if(G.raid)return '토벌을 마치거나 토벌 메뉴에서 철수하세요'
+  if(G.flank)return '기습대를 먼저 격퇴하세요'
+  if(G.sky||G.ore||G.eclipse||G.tide||G.reef||G.mirage)return '거점 전투를 마친 후 이동하세요'
+  if(G.hunt.id)return '희귀종을 처치하거나 도주할 때까지 싸우세요'
+  if(G.hunt.pursuit)return '사냥 메뉴에서 환수 추적을 중단할 수 있어요'
   return ''
  },
+ block(){
+  const hard=this.commitment()
+  if(hard)return hard
+  if(H.dash>0||G.drop)return '기술이 끝나면 출발해요'
+  if((combat>0||G.shots.length||G.blasts.length||G.mines.length)&&
+     G.units.some(u=>!u.good&&u.hp>0&&dist(H,u)<380))return '이동 예약  ·  적을 처치하거나 거리를 벌리세요'
+  if(G.siege.some(a=>dist(H,a)<a.r+125))return '포격 범위에서 벗어나세요'
+  return ''
+ },
+ valid(n){
+  return Number.isInteger(n)&&(n===-1?!!G.realm:!!this.sites[n]&&this.open(this.sites[n].w))
+ },
+ // An order belongs to the current live game only. Closing a tab, dying,
+ // or issuing a different march never starts an unexpected transfer.
+ order:null,
+ request(n,k){
+  if(!this.valid(n)||this.commitment()||!['command','play'].includes(mode))return false
+  if(!this.block())return this.depart(n,k)
+  this.order={n,k,until:G.time+20}
+  G.march=null;clearInput();mode='play';armed=true
+  msg((n<0?'원정 복귀':this.sites[n].name)+' 예약  ·  적과 거리를 벌리세요',cyan,2.6)
+  return true
+ },
+ depart(n,k){
+  if(!this.gate(n))return false
+  if(k!=null)this.track(n,k)
+  return true
+ },
+ checkOrder(){
+  const q=this.order
+  if(!q)return false
+  if(G.march||this.commitment()||q.until<=G.time){
+   this.order=null;msg('이동 예약 취소',gold)
+   return false
+  }
+  if(this.block())return false
+  this.order=null
+  return this.depart(q.n,q.k)
+ },
  gate(n){
-  if(mode!=='command'&&mode!=='play'||this.block())return false
+  if(mode!=='command'&&mode!=='play'||!this.valid(n)||this.block())return false
+  this.order=null
   const s=this.sites[n]
-  if(n===-1?!G.realm:!s||!this.open(s.w))return false
+  // The menu freezes the simulation, so settle valid transfers here.
+  if(settleArrivals(Infinity))return false
   const home=G.realm?.home||{x:H.x,y:H.y,foes:G.units.filter(u=>!u.good&&u.hp>0)}
   const party=friends()
   G.units=party;G.guide=false
   G.gates??={log:{},total:0,slots:{}}
   this.init()
   G.gates.field??=min(commandLimit(),party.length)
-  G.march=null;G.shots=[];G.blasts=[];G.mines=[]
+  G.march=null;G.shots=[];G.blasts=[];G.mines=[];G.siege=[]
   delete G.riders;delete G.swoop;delete G.footpath
   if(s){
    G.gates.last=n;G.realm={home,w:s.w,site:n,entered:G.time}
+   const partner=this.partner()
+   if(partner&&this.line())G.realm.boon={id:partner.id,i:partner.denKind-1}
    this.refresh(s.gate)
    regroupAt({...s.gate,name:this.worlds[s.w].name+'   ·   '+s.name})
   }else{
@@ -127,6 +214,7 @@ const Realm={
  // Local packs have deterministic positions and type. Only dead slots are
  // persistent. Regeneration creates a new unit ID, never a fallen companion.
  refresh(pos=H){
+  if(G.realm?.nest)return
   const g=G.gates,r=G.realm
   for(const key in g.slots)if(g.slots[key]<=G.time)delete g.slots[key]
   const busy=new Set()
@@ -273,6 +361,7 @@ const Realm={
   marchTo(v);G.march.huntZone=s.n;G.march.forage=forage;save()
  },
  tick(dt){
+  if(G.realm.nest)return Lodge.tick(dt)
   const r=G.realm,n=this.zone()
   if(r.site!==n){r.site=n;msg(this.sites[n].name+'   ·   Lv.'+this.sites[n].lv,cyan);r.next=0}
   if(!(r.next>G.time))this.refresh()
@@ -318,9 +407,10 @@ const Realm={
   }
  },
  kill(u){
+  if(u.crown)return Lodge.kill(u)
   const g=G.gates,n=u.habitatId,s=this.sites[n],r=G.realm
   const a=g.log[n]??={kills:0,wins:0,until:0}
-  const prior=a.seen
+  const prior=a.seen,locked=!!(u.denKind||u.regent)&&!this.open(s.w+1)
   const idx=u.regent?13+this.index(u):s.pool.indexOf(u.k)
   if(idx>=0&&!(a.seen&(1<<idx))){
    a.seen=(a.seen||0)|(1<<idx)
@@ -337,6 +427,7 @@ const Realm={
   if(!u.regent){
    g.slots[u.slot]=G.time+(u.denKind?90:this.commonDelay)
    a.kills++
+   if(u.denKind&&locked&&this.open(s.w+1))r.openedBy=u.id
    if(u.elite){legacy.ore++;persist();pop(u,'제련석 +1',gold)}
    if(a.kills===this.chief(n).need){msg(types[this.chief(n).k]+' 등장!',gold);sound('war');r.next=0}
   }else if(u.officer){
@@ -352,7 +443,6 @@ const Realm={
    if(!G.march?.forage&&G.march?.targetKind==null)G.march=null
    pop(u,'수문장 격파',gold,25);fx('pact',u.x,u.y,cyan,.72,87);sound('rise')
   }else{
-   const locked=!this.open(s.w+1)
    if(G.march?.huntZone!=null&&G.march.targetKind==null)G.march=null
    a.until=G.time+this.bossDelay
    const first=!a.wins++
@@ -376,6 +466,7 @@ const Realm={
   }
  },
  recruit(u){
+  if(u.crown)return Lodge.bind(u)
   const s=this.sites[u.habitatId]
   if(u.regent){
    const v=this.stats(s.n,this.index(u))

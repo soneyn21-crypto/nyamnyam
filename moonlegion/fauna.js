@@ -1,3 +1,17 @@
+// Movement belongs to the species, independent of faction, rank or idle animation.
+// A water seed, a penguin and the wingless drakes all keep their footing.
+const airKinds=new Uint8Array(256)
+for(const k of [
+ 3,10,19,21,23,25,26,30,                    // sprites, bat and wraiths
+ 48,49,50,51,52,53,55,57,62,63,             // birds and flying insects
+ 73,78,88,89,90,95,96,97,98,99,100,101,    // fairy, phoenix, dragons, elements
+ 104,105,106,107,108,109,111,113,115,117,120,121,122,123,124,125,127,
+ 136,137,138,139,140,141,142,143,            // wyverns
+ 152,153,154,155,156,157,158,159,            // winged dragons
+ 168,171,176,179,182,185,186,189,197,198,205,210,211,212,213,214,
+ 217,222,224,227,232,233,235,239,244,249,250,251
+])airKinds[k]=1
+
 // Each range has a dominant species (first), seven neighbours and a shared instinct.
 // Name, home, instinct, bond, role permutation, ground, accent.
 const ranges=[

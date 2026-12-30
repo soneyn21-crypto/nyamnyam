@@ -1,7 +1,15 @@
+// Keep the ground projection for telegraphs, reach and hit tests. Only lift
+// the sprite, insignia and health bar. Flying fighters dip when they strike.
+function flightHeight(u){
+ if(!airborne(u))return 0
+ const height=u===H?30:u.rear?14:u.boss||u.regent||u.alpha?33:24
+ if(quiet)return height
+ return height+sin(clock*4.5+u.id*1.73)*4-min(1,(u.atk||0)*4)*height*.47
+}
 function world(patient=veteranCrisis()){
  const zoom=cam.zoom*(1+pulse*.043), w=W/zoom,h=B/zoom,X=cam.x-w/2,Y=cam.y-h/2
  c.save();c.scale(zoom,zoom);c.translate(-X+(fxRoll()-.5)*shake-cos(recoil)*rumble*pulse*8,-Y+(fxRoll()-.5)*shake-sin(recoil)*rumble*pulse*8)
- if(G.realm)realmFloor(X,Y,w,h);else ground(X,Y,w,h)
+ if(G.realm?.nest)denFloor(X,Y,w,h);else if(G.realm)realmFloor(X,Y,w,h);else ground(X,Y,w,h)
  if(G.eclipse)nightSky(X,Y,w,h)
  if(!G.realm&&targetCamp()!==3&&dist(H,camps[3])<1500){
   let a=camps[3];dot(a.x,a.y,426,'#65286d4d','#f6b7ff',6)
@@ -9,11 +17,12 @@ function world(patient=veteranCrisis()){
  }
  const visible=o=>o.x>X-167&&o.x<X+w+167&&o.y>Y-32&&o.y<Y+h+270
  if(G.realm){
-  realmObjects(visible)
+  if(!G.realm.nest)realmObjects(visible)
   for(const m of G.mines){
    if(m.rite!=null)riteGround(m)
    else dot(m.x,m.y,m.r,m.good?'#91ffff4e':'#ff4b6366',m.good?cyan:'#ff3e50',3)
   }
+  if(G.realm.nest)royalSignal()
  }
  else{
   travelArt(X,Y,w,h);denArt();warArt(visible);mythGround()
@@ -53,9 +62,17 @@ function world(patient=veteranCrisis()){
  const featured=u=>u.good&&(u.id===G.standardId||G.retinue?.includes(u.id))
  const leaders=actors.filter(a=>!a.good&&(a.boss||a.alpha||a.elder||a.regent||a.raider))
  const focus=u=>dist(H,u)<123||leaders.some(a=>dist(a,u)<106)
+ const sky=[],layers=Terrain.collect(X,Y,w,h)
  for(let u of actors){
+   const flying=airborne(u)
+   if(flying)sky.push(u);else layers.push(u)
    if(u.rear)continue
    let r=u===H?33:u.good?24*fieldScale(u,summonGrade(u),crowd):u.boss?48:23
+   if(flying){
+    el(u.x,u.y+2,r*.98,r*.34,'#19374a45')
+    if(!dense)el(u.x,u.y+2,r*.58,r*.21,'#18304c33')
+    continue
+   }
    el(u.x,u.y+2,r*1.13,r*.41,'#23423050')
    if(!dense)el(u.x,u.y+1,r*.71,r*.29,'#19334546')
    if(!G.realm&&lakeAt(u.x,u.y))el(u.x,u.y,r*1.24+sin(clock*4)*3,10,null,'#b2ffffba',2)
@@ -82,8 +99,11 @@ function world(patient=veteranCrisis()){
  for(let f of effects)if(['puff','after','ring','rite'].includes(f.kind))effect(f)
  // In a dense battle, paint incidental weapon trails behind the chief and knight.
  const behind=f=>['swipe','beam','dust','plus','nova','storm','wave','glance'].includes(f.kind)
- // Sort every object at its contact with the ground, including the knight.
- const layers=Terrain.collect(X,Y,w,h).concat(actors).sort((a,b)=>a.y-b.y)
+ // A flying sprite always clears roofs, trees and ground troops. Depth is
+ // still sorted within the air layer, with the mounted rider drawn last.
+ layers.sort((a,b)=>a.y-b.y)
+ sky.sort((a,b)=>a===H?1:b===H?-1:a.y-b.y)
+ for(const u of sky)layers.push(u)
  let trails=dense
  for(let u of layers){
   if(trails&&(u===H||leaders.includes(u))){
@@ -105,7 +125,18 @@ function world(patient=veteranCrisis()){
   }else{
    let player=u===H
    if(!player&&u.good&&u.y>H.y&&u.y-H.y<70&&abs(u.x-H.x)<39)c.globalAlpha*=.68
-   c.translate(u.x,u.y)
+   const lift=flightHeight(u)
+   if(!player&&lift&&abs(u.x-H.x)<42&&abs(u.y-lift-H.y)<62)c.globalAlpha*=u.good?.53:.8
+   c.translate(u.x,u.y-lift)
+   if(lift&&!dense&&!quiet&&!u.rear&&(u.moving||player&&moving)){
+    // Paired short slipstreams show which side of an obstacle a flyer is on.
+    const sway=sin(clock*8+u.id)*3
+    withAt(0,0,u.face,0,()=>{
+     for(let i of [-1,1])withAt(-15,-12+sway+i*10,1,0,()=>{
+      p('M-29 3 Q-17 -2 1 0 Q-16 1 -29 3',u.good?'#dbfffdde':'#fff6cbbd')
+     })
+    },1)
+   }
    const rank=u.good&&!player?summonGrade(u):0
    const compact=dense&&!featured(u)&&!u.alpha&&!u.boss
    if(u.good&&u.id===G.standardId){
@@ -115,14 +146,15 @@ function world(patient=veteranCrisis()){
     jewel(-27,-46,.66,color)
    }
    if(u.rear){
-    c.globalAlpha=.78
+    c.globalAlpha*=.78
     withAt(0,sin(clock*6+u.id)*2,.43+rank*.035,0,()=>{
+     if(u.crown)return royalBody(u.crown-1,true)
      if(rank)honorsBack(rank,true,u)
      sprite('rear'+u.k+'-'+tierOf(u.k)+'-'+(G.paths[u.k]||0),0,0,118,112,103,()=>minion(u.k,true,false,1,0,0),.85)
     })
     c.restore();continue
    }
-   const wet=!G.realm&&!G.footpath&&(!dense||player||u.boss||featured(u))&&
+   const wet=!lift&&!G.realm&&!G.footpath&&(!dense||player||u.boss||featured(u))&&
     (lakeAt(u.x,u.y,-10)||canal(u.x,u.y))
    if(wet){
     const walk=player?moving:u.moving,t=quiet?0:clock*(walk?2.7:.7)+u.id
@@ -215,8 +247,9 @@ function world(patient=veteranCrisis()){
       el(0,-1,37*s,12*s,'#3b20586e',ink,5)
       el(0,-1,37*s,12*s,null,summonColors[rank],2.6)
      }
-     if(rank)withAt(0,0,s,0,()=>honorsBack(rank,compact,u))
+     if(rank&&!u.crown)withAt(0,0,s,0,()=>honorsBack(rank,compact,u))
     }
+    if(u.crown)s=u.good?max(s,1.5):2.35
     if(dense&&u.boss&&!u.good){glow(0,-57,112,'#a82734f9');el(0,-2,67,23,null,'#ff4838',6)}
     if(u.boss&&!u.good&&ward(u))el(0,-47,75,73,'#ffffbe59',gold,5)
     if(G.mirage?.id===u.id)moonSeal(u)
@@ -226,6 +259,7 @@ function world(patient=veteranCrisis()){
     const casting=u.regent&&channel(u)
     const brace=casting?1-casting.t/casting.s:0
     withAt(-brace*7*u.face,sin(clock*4+u.id)*1.5,s*u.face,-.13*brace*u.face,()=>{
+     if(u.crown){royalBody(u.crown-1,u.good,phase*.55,swing*.5,brace,u.enraged);return}
      const charge=u.k===0&&u.boss&&!u.good&&growingCap()
      if(u.k<8&&(charge||u.prep!=null||swing)){
        const wind=charge?1-charge.t/charge.s:u.prep==null?0:clamp(1-u.cd/.28,0,1)
@@ -289,7 +323,8 @@ function world(patient=veteranCrisis()){
  }
  for(let u of actors){
   if(u.rear||u.alpha&&!u.good)continue
-  let x=u.x,y=u.y-(u===H?122:(u.k===8||u.k===16||u.k===24||u.k===32||u.k===40||u.k===48)&&u.boss?110:u.k===0&&u.boss?105:u.k===1?60:u.k===10?75:83)*(u.boss?(u.good?1.35:1.74):1)
+  const altitude=flightHeight(u)
+  let x=u.x,y=u.y-altitude-(u===H?122:(u.k===8||u.k===16||u.k===24||u.k===32||u.k===40||u.k===48)&&u.boss?110:u.k===0&&u.boss?105:u.k===1?60:u.k===10?75:83)*(u.boss?(u.good?1.35:1.74):1)
   if(u===H){
    if(dense)continue
    withAt(x,y+sin(clock*4)*3,1,0,()=>{p('M-12 -8 L0 -5 12 -8 0 5Z',gold,'#61363a',2.7);p('M-9 -7 L0 -5 9 -7',null,light,2)})
@@ -308,8 +343,9 @@ function world(patient=veteranCrisis()){
    if(u.hp<u.max*.98)meter(x-17,y-1,34,6,u.hp/u.max,'#48e5ed','#75fcd5')
    else withAt(x,y-1,1,0,()=>p('M0 -5 L6 0 0 6 -6 0Z',cyan,'#145771',2))
   }else if(u.habitatId!=null){
-   realmLabel(u,dense)
+   realmLabel(u,dense,altitude)
   }else if(u.raider){
+   c.save();c.translate(0,-altitude)
    const winding=u.id===G.flank?.id
    txt(winding?'기습대장':'격파 기회!',x,u.y-153,21,winding?'#ffc680':cyan,ink,5)
    meter(x-50,u.y-137,100,10,u.hp/u.max,winding?'#ee3255':'#2989dd',winding?'#ffb256':cyan)
@@ -321,6 +357,7 @@ function world(patient=veteranCrisis()){
     p('M-19 -13L0 -5 19 -13 0 7Z','#ff5137',ink,3)
     p('M-14 -11L0 -5 14 -11',null,light,2)
    })
+   c.restore()
   }else if(dist(H,u)<550||u.hp<u.max||u.boss){
    if(dense&&!u.boss&&!u.guard&&!u.captain&&focus(u))continue
    let w=u.boss?86:39
@@ -459,7 +496,7 @@ function effect(f){
       let b=(clock*1.6+j*PI/4),x=cos(b)*rad,y=sin(b)*rad*.48
       jewel(x,y,scale);flame(x,y-18,scale*(1+sin(clock*5+j)*.26),cyan)
      }
-     if(small)withAt(0,-88*t,1.23,0,()=>minion(f.k,true,true,3,0,0))
+     if(small)withAt(0,-88*t,1.23,0,()=>f.crown?royalBody(f.crown-1,true):minion(f.k,true,true,3,0,0))
      else{
       let h=235*sin(t*PI)
       for(let i of [-1,1])withAt(0,0,i,0,()=>p('M0 0 L69 '+(-h)+' L40 0Z','#a9ffff65'),1)
@@ -538,7 +575,7 @@ function terrainArt(o){
 }
 function paintTerrain(o){
  const ahead=o.y-H.y
- if(ahead<0||ahead>o.h+10||abs(o.x-H.x)>o.w+39)return terrainArt(o)
+ if(airborne(H)||ahead<0||ahead>o.h+10||abs(o.x-H.x)>o.w+39)return terrainArt(o)
  const dst=c,scale=1.18
  if(!canopyLayer){
   const b=document.createElement('canvas');b.width=576;b.height=548

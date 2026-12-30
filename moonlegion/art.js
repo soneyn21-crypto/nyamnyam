@@ -133,12 +133,27 @@ function mushroom(g){
  el(-14,-41,6,7,light);withAt(8,-51,1,.3,()=>el(0,0,8,5,light));el(23,-38,4,5,light)
  p('M1 -11 q3 3 6 0',null,ink,1.6)
 }
-function slime(g){
- p('M-25 -13 Q-24 -28 -10 -35 Q-3 -37 -3 -45 Q1 -43 7 -36 Q24 -31 26 -14 Q28 0 0 -2 Q-26 -1 -25 -13',grad(-39,-2,...(g?['#acfff3','#44dff4','#4d91df']:['#e7ff86','#87db47','#38a781'])),ink,3)
- el(-10,-29,6,3,'#ffffffcd');dot(-18,-24,2,'white');eyes(-16,9,g)
- p('M-2 -11 q3 4 5 0 q3 4 5 0',null,ink,1.6)
+// A seedling walks in two halves of a split chestnut shell.
+function waterSeed(g,t=0,walk=0,atk=0){
+ const step=sin(walk),sway=(typeof quiet!=='undefined'&&quiet)?0:sin(clock*3.8)
+ for(let i of [-1,1])withAt(i*10,-4+step*i*3,i,step*.22,()=>{
+  el(0,0,7,4,'#a4543e',ink,2.4)
+ },1)
+ withAt(atk*5,-abs(step)*4,1,step*.08+.14*atk,()=>{
+  for(let i of [-1,1])withAt(i*6,-34,i,.15*i*(sway+step+atk),()=>{
+   p('M0 0 Q5 -24 32 -21 L27 -14 33 -13 Q19 5 0 0Z',i>0?'#3ac3af':'#219795',ink,3)
+   p('M4 -3 Q11 -12 24 -16',null,'#b2f5bb',2.6)
+  },i>0?1:.8)
+  p('M-18 -14 Q-28 -38 -2 -45 Q16 -46 21 -28 Q24 -14 13 -8Z',grad(-42,-9,'#fff1a7','#ffc268','#f58f57'),ink,3)
+  p('M-14 -21 Q-19 -34 -4 -34 Q14 -39 17 -27 Q20 -16 2 -15 Q-9 -13 -14 -21Z','#393152',ink,2)
+  for(const i of [-1,1])el(1+i*7,-25,2.6,4.5,g?cyan:'#fff8cb')
+  p('M-22 -23 L-10 -13 0 -17 8 -11 23 -22 Q24 -4 7 -4 Q-20 0 -22 -23Z',g?'#377caf':'#c5663c',ink,3)
+  p('M-16 -14 L-9 -9 M11 -8 L16 -12',null,g?cyan:'#ffb15e',2.2)
+  if(g)jewel(0,-11,t?.72:.5,t>1?gold:cyan)
+ })
 }
 function minion(k,g,boss,t,walk,atk){
+ if(k===1)return waterSeed(g,t,walk,atk)
  if(!boss&&typeof Fieldfolk!=="undefined"&&Fieldfolk.draw(k,g,t,walk,atk))return
  if(k>=128){wildBody(k,g,t,walk,atk);return}
  let bob=abs(sin(walk))*3+sin(clock*4+k)*1.6

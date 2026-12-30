@@ -24,7 +24,8 @@ function decoratedPortrait(u,g,x,y,s){
  withAt(x,y,s,0,()=>{
   el(0,1,29,7,'#15153582')
   honorsBack(g,false,u)
-  minion(u.k,true,!!u.boss,u.t||0,0,0)
+  if(u.crown)royalBody(u.crown-1,true)
+  else minion(u.k,true,!!u.boss,u.t||0,0,0)
   honorsFront(g)
  })
 }
@@ -47,7 +48,7 @@ function honorDetail(u){
  const pins=G.retinue||[],pinned=pins.includes(u.id),locked=G.flank||G.tide
  const wide=splitPanel()
  uiBlock(wide?-291:0,wide?160:0,()=>{
- const label=u.myth!=null?myths[u.myth].name+' · '+types[u.k]:types[u.k]
+ const label=u.crown?Lodge.lords[u.crown-1].name:u.myth!=null?myths[u.myth].name+' · '+types[u.k]:types[u.k]
  txt(label,-265,-405,min(32,304/label.length),light,null,0,'left')
  hallButton('honorBack',128,-405,137,60,'‹  목록',()=>{inspectAlly=null},'plain',22)
  hallClose(244,-405,closeComrades)
@@ -103,7 +104,7 @@ function honorDetail(u){
   txt('공훈  '+score+(next?' / '+next:'   최대 등급'),259,122,22,cream,null,0,'right')
   meter(-261,145,522,12,next?(score-honorSteps[current])/(next-honorSteps[current]):1,gradeColor,pearl)
   box(-266,177,532,110,18,'#10172dde',edgeBlue,2)
-  const values=[['체력',Math.ceil(u.hp)+'/'+u.max,aqua],[roles[atlas[u.k].role][0],techniques[u.k].name,tint[elementOf(u)]],['기수 협공',standardPower[current]+'%',trim]]
+  const values=[['체력',Math.ceil(u.hp)+'/'+u.max,aqua],[travelMode(u.k)+' · '+roles[atlas[u.k].role][0],u.crown?sortieName(u):techniques[u.k].name,tint[elementOf(u)]],['기수 협공',standardPower[current]+'%',trim]]
   for(let j=0;j<3;j++){
    const x=(j-1)*177,[key,val,color]=values[j]
    if(j)box(x-89,196,2,72,1,'#52658999')
@@ -138,7 +139,7 @@ function squadCard(u,x,y,power){
    if(captain)flagIcon(46,-53,gold,.75)
    else star(47,-53,11,aqua)
   }
-  const name=u.myth!=null?'★ '+myths[u.myth].name:types[u.k]
+  const name=u.crown?Lodge.lords[u.crown-1].name:u.myth!=null?'★ '+myths[u.myth].name:types[u.k]
   txt(name,0,33,min(20,115/name.length),pearl,null)
   txt(unitStation(u),-55,57,16,u.reserve?mist:aqua,null,0,'left')
   meter(0,52,54,9,u.hp/u.max,u.hp/u.max<.35?'#fa3f67':'#3acbae',light)
@@ -196,7 +197,7 @@ function gradeScreen(){
     if(!u){dot(x,-20,27,null,edgeBlue,2);star(x,-20,12,edgeBlue);continue}
     const g=summonGrade(u)
     decoratedPortrait(u,g,x,-8,.5)
-    txt(types[u.k],x,8,18,summonColors[g],null)
+    txt(u.crown?Lodge.lords[u.crown-1].name:types[u.k],x,8,18,summonColors[g],null)
     add(x-73,-64,146,86,()=>{inspectAlly=u.id;inspectGrade=g},'pin'+i)
    }
   }

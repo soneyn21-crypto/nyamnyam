@@ -67,7 +67,8 @@ function checks(){
    assert(o,kind+j)
    for(const u of [H,...friends()]){
     u.x=o.x;u.y=o.y;Terrain.resolve(u)
-    clear(o,u,u===H?17:10)
+    if(airborne(u))assert(u.x===o.x&&u.y===o.y)
+    else clear(o,u,u===H?17:10)
    }
   }
   assert.ok(objects.some(o=>o.k==='shrub'&&!o.r))

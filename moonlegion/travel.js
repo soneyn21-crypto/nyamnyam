@@ -246,7 +246,17 @@ function trialKill(u){
 function placeSeal(q){
  let a=q.wave*2.38+q.k*.75+q.stage*2.1
  const d=q.rule===4?205:168
- q.beacon={x:q.x+d*cos(a),y:q.y+d*sin(a)}
+ // Keep a reachable approach even when a landmark stands behind the altar.
+ Terrain.ensure()
+ for(let i=0;i<32;i++){
+  const theta=a+(i%2?1:-1)*Math.ceil(i/2)*TAU/32
+  const dx=d*cos(theta),dy=d*sin(theta),x=q.x+dx,y=q.y+dy
+  if(Terrain.crosses(x,y,0,0,21))continue
+  if(q.rule===2&&Terrain.crosses(x,y,-2*dx,-2*dy,18))continue
+  q.beacon={x,y}
+  if(!Terrain.crosses(H.x,H.y,x-H.x,y-H.y,17))break
+ }
+ q.beacon??={x:q.x+d*cos(a),y:q.y+d*sin(a)}
  q.progress=0;q.shot=1.35
 }
 function clearTrial(){

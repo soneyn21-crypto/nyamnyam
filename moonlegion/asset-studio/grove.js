@@ -102,13 +102,9 @@ const Grove=(()=>{
   el(0,-21,18,12,'#ffdfeb',ink,2.5);eyes(-22,7,g)
   jewel(0,-34,.67,g?cyan:'#fb7baa')
  }
- const bodies=[mushroom,slime,acorn,blossom,root,oak,cactus,lotus]
+ const bodies=[mushroom,waterSeed,acorn,blossom,root,oak,cactus,lotus]
  function body(k,g,boss){
   if(k===0&&boss){king(g);return}
-  if(k===1){
-   dot(-19,-38,5,g?cyan:'#bcf957',ink,1.8)
-   dot(-11,-46,2.7,light,ink,1.5)
-  }
   if(k===0)leaf(-15,-54,.67,-.68,g?cyan:lime)
   bodies[k](g)
  }

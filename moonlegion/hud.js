@@ -414,7 +414,7 @@ function sortieButton(){
   dot(0,0,43,grad(-44,44,'#201846','#246685','#66e2f9'),color,3)
   c.save();c.beginPath();c.arc(0,0,39,0,TAU);c.clip()
   glow(0,7,36,'#a6feffde')
-  withAt(0,u.boss?26:24,.76,0,()=>minion(u.k,true,false,u.t,0,0))
+  withAt(0,u.boss?26:24,.76,0,()=>u.crown?royalBody(u.crown-1,true):minion(u.k,true,false,u.t,0,0))
   if(wait)dot(0,0,42,'#18122bc7')
   c.restore()
   if(wait)txt(wait>1?Math.ceil(wait):wait.toFixed(1),0,-3,29,light)
@@ -430,7 +430,7 @@ function sortieButton(){
    squad.forEach((a,i)=>{
     const xx=(i-(squad.length-1)/2)*26,yy=-77+abs(xx)*.18
     dot(xx,yy,15,'#183455',ink,4);dot(xx,yy,14,null,cyan,2)
-    withAt(xx,yy+10,.305,0,()=>minion(a.k,true,false,0,0,0))
+    withAt(xx,yy+10,.305,0,()=>a.crown?royalBody(a.crown-1,true):minion(a.k,true,false,0,0,0))
    })
   }
  })
@@ -450,7 +450,7 @@ function sortieCard(kind){
  const elapsed=danger?data.s-data.t:G.time-data.at
  const color=danger||data.lost?'#ff916e':action?gold:cyan
  const w=danger?243:207
- const name=types[data.k]
+ const name=data.crown?Lodge.lords[data.crown-1].name:types[data.k]
  const main=danger?'후열 '+data.ids.length+'명 위험   '+data.t.toFixed(1)+'초':
   join?name+'  ·  내 편이 됐다!':action?name+'  ·  '+data.name:
   data.evaded?'기습을 따돌렸다!':data.saved?'기습 차단!':data.lost?'후열 '+data.lost+'명 전사':'후열 방어 성공!'
@@ -461,7 +461,7 @@ function sortieCard(kind){
   frame(-w,-43,w*2,86,20,grad(-43,43,danger?'#73263d':'#303861','#1b1937'),color)
   const px=-w+48,tx=px+51
   glow(px,0,48,color+'89')
-  withAt(px,26,.77,0,()=>minion(data.k,join||action,false,0,0,0))
+  withAt(px,26,.77,0,()=>data.crown?royalBody(data.crown-1,true):minion(data.k,join||action,false,0,0,0))
   if(join||action){star(px-28,-20,8,light);star(px+31,9,6,cyan)}
   txt(main,tx,-14,main.length>16?20:23,color,null,0,'left')
   txt(sub,tx,16,19,light,null,0,'left')

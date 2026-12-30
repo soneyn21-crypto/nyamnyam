@@ -265,6 +265,9 @@ function shellHouse(col){
  box(-20,-42,40,44,12,'#6b4651',ink,3);dot(0,-50,11,'#f4d8ff',ink,3);star(-3,-54,7)
 }
 
+function airborne(u){return u===H?G.riding===3:airKinds[u.k]===1}
+function travelMode(k){return airKinds[k]?'비행':'지상'}
+
 // Scenery has a single foot point for both rendering and navigation. Only
 // the small footprint is solid. The crown can project far over a walking lane.
 const Terrain={
@@ -294,12 +297,14 @@ const Terrain={
    for(let i=floor((x-dx)/240);i<=floor((x+dx)/240);i++)this.add(this.solids,i+256*j,o)
  },
  ensure(){
-  const key=G.realm?G.realm.w+4:chapter
+  const key=G.realm?.nest?G.realm.w+12:G.realm?G.realm.w+4:chapter
   // Victory can switch to peaceful travel in the very same province.
   // The watch posts disappear, along with their footprints.
   const posts=G.realm?null:G.posts
   if(this.key===key&&this.posts===posts)return
+  Navigation.reset()
   this.key=key;this.posts=posts;this.cover.clear();this.solids.clear()
+  if(G.realm?.nest)return
   if(G.realm){this.field(key-4);return}
   const wallY=chapter>=2?190:-190
   for(const a of G.posts||[])this.place({k:'watch',x:a.x,y:a.y-65,s:1,id:a.i},[32,20,227,98])
@@ -362,9 +367,39 @@ const Terrain={
    }
   return visible
  },
+ foot(u){return u===H||u.boss||u.regent?17:10},
+ // Continuous segment versus a stadium-shaped footprint. Both diagonals
+ // and narrow posts must survive shortcuts taken by the path smoother.
+ crosses(x,y,dx,dy,foot){
+  dy/=.7
+  const len=dx*dx+dy*dy,n=max(1,Math.ceil(max(abs(dx),abs(dy))/140))
+  let prior
+  for(let i=0;i<n;i++){
+   const t=(i+.5)/n,key=this.cell(x+dx*t,y+dy*.7*t)
+   if(key===prior)continue
+   prior=key
+   const list=this.solids.get(key)
+   if(!list)continue
+   for(const o of list){
+    const h=o.half,r=o.r+foot,a=x-o.x,b=(y-o.y)/.7
+    if(min(a,a+dx)>=h+r||max(a,a+dx)<=-h-r||min(b,b+dy)>=r||max(b,b+dy)<=-r||!this.present(o))continue
+    // A straight segment's closest approach is at an end, a crossing
+    // of the flat part, or the projection of one of the two round caps.
+    if(h&&abs(a+dx)<=h&&abs(b+dy)<r)return true
+    if(h&&dy&&b*(b+dy)<=0&&abs(a-dx*b/dy)<=h)return true
+    for(let m=-h;m<=h;m+=h*2||1){
+     const s=len?clamp(((m-a)*dx-b*dy)/len,0,1):0
+     const rx=a+s*dx-m,ry=b+s*dy
+     if(rx*rx+ry*ry<r*r)return true
+    }
+   }
+  }
+  return false
+ },
  // Probe infantry escape lanes only on threat. Use a small extra margin
  // for the crowd pushing past either end of the palisade.
  blocked(from,to){
+  if(airborne(from))return false
   const n=max(1,Math.ceil(max(abs(to.x-from.x),abs(to.y-from.y)*1.43)/15))
   for(let i=1;i<=n;i++){
    const x=from.x+(to.x-from.x)*i/n,y=from.y+(to.y-from.y)*i/n
@@ -380,9 +415,10 @@ const Terrain={
  // Resolve in the same foreshortened ground plane as the foot shadows.
  // Resolve along the tangent when marching directly into a trunk.
  resolve(u,dx=0,dy=0){
+  if(airborne(u))return
   const list=this.solids.get(this.cell(u.x,u.y))
   if(!list)return
-  const foot=u===H?17:u.boss||u.regent?17:10
+  const foot=this.foot(u)
   const step=abs(dx)+abs(dy)
   for(let pass=0;pass<3;pass++){
    let hit=false
@@ -412,6 +448,7 @@ const Terrain={
   }
  },
  move(u,x,y){
+  if(airborne(u)){u.x+=x;u.y+=y;return}
   // Bound the travel per step so a low frame rate or a dash cannot skip a post.
   const count=max(1,Math.ceil(max(abs(x),abs(y)*1.43)/12))
   x/=count;y/=count
@@ -421,3 +458,117 @@ const Terrain={
 function nearLandmark(o){
  return waypoints[chapter].some(a=>abs(a.x-o.x)<154&&a.y-o.y<169&&o.y-a.y<242)
 }
+
+// Local A* on a foreshortened ground plane. Only a blocked approach needs a
+// search. Scratch arrays are shared, while routes belong to live objects only.
+const Navigation=(()=>{
+ const side=35,mid=side>>1,center=mid*side+mid,N=side*side
+ const prev=new Int16Array(N),cost=new Float32Array(N),state=new Int8Array(N)
+ const heap=[],offsets=[-1,1,-side,side,-side-1,-side+1,side-1,side+1]
+ let routes=new WeakMap(),budget=0
+ function push(id,f,g){
+  let i=heap.length
+  while(i){
+   const parent=(i-1)>>1
+   if(heap[parent].f<=f)break
+   heap[i]=heap[parent];i=parent
+  }
+  heap[i]={id,f,g}
+ }
+ function pop(){
+  const top=heap[0],end=heap.pop()
+  if(heap.length){
+   let i=0
+   while(i*2+1<heap.length){
+    let j=i*2+1
+    if(j+1<heap.length&&heap[j+1].f<heap[j].f)j++
+    if(heap[j].f>=end.f)break
+    heap[i]=heap[j];i=j
+   }
+   heap[i]=end
+  }
+  return top
+ }
+ function plan(u,x,y,r){
+  // Finer steps let a fighter get around the last few pixels of a
+  // rounded corner, without subdividing the entire map.
+  const step=hypot(x-u.x,(y-u.y)/.7)<54?6:20
+  const baseX=u.x-step*mid,baseY=u.y-step*.7*mid
+  const maxX=G.realm?Realm.width:boundX,maxY=G.realm?Realm.height:boundY
+  const X=id=>baseX+(id%side)*step,Y=id=>baseY+floor(id/side)*step*.7
+  const h=id=>hypot(x-X(id),(y-Y(id))/.7)
+  heap.length=0;state.fill(0)
+  cost[center]=0;prev[center]=-1;state[center]=1
+  let best=center,gap=h(center)
+  push(center,gap,0)
+  for(let count=0;heap.length&&count<240;){
+   const {id,g}=pop()
+   if(state[id]===2||cost[id]<g-.01)continue
+   state[id]=2;count++
+   const px=X(id),py=Y(id),d=h(id)
+   if(d<gap){best=id;gap=d}
+   if(d<step*.65)break
+   if(!(id%side)||id%side===side-1||id<side||id>=N-side)continue
+   for(let j=0;j<8;j++){
+    const next=id+offsets[j],ng=g+step*(j<4?1:Math.SQRT2)
+    if(state[next]===2||state[next]&&cost[next]<=ng+.001)continue
+    const nx=X(next),ny=Y(next)
+    if(abs(nx)>maxX||abs(ny)>maxY||Terrain.crosses(px,py,nx-px,ny-py,r))continue
+    prev[next]=id;state[next]=1;cost[next]=ng
+    push(next,ng+h(next)*1.08,ng)
+   }
+  }
+  // Store in reverse order so the follower can skip to the farthest visible node.
+  const line=[]
+  for(let i=best;i!==center;i=prev[i])line.push({x:X(i),y:Y(i)})
+  return line
+ }
+ function walk(u,dest,speed,stop=0){
+  let dx=dest.x-u.x,dy=dest.y-u.y,d=hypot(dx,dy)
+  if(d<=stop||speed<=0)return
+  if(!airborne(u)){
+   const r=Terrain.foot(u)
+   let route=routes.get(u)
+   if(route&&(abs(route.x-dest.x)>76||abs(route.y-dest.y)>62||route.until<G.time)){
+    routes.delete(u);route=null
+   }
+   if(!route){
+    const probe=min(83/d,(d-stop)/d)
+    if((budget>0||u===H)&&Terrain.crosses(u.x,u.y,dx*probe,dy*probe,r)){
+     budget--
+     const ahead=min((d-stop)/d,228/hypot(dx,dy/.7))
+     const nodes=plan(u,u.x+dx*ahead,u.y+dy*ahead,r)
+     route={nodes,x:dest.x,y:dest.y,until:G.time+(nodes.length?2.4:.23)}
+     routes.set(u,route)
+    }
+   }
+   if(route){
+    const line=route.nodes
+    if(!line.length){
+     // A formation slot can be inside a trunk. Hold its accessible edge.
+     if(Terrain.crosses(u.x,u.y,dx,dy,r))return
+     routes.delete(u)
+    }else{
+     // Prefer resuming direct pursuit as soon as the obstacle is behind us.
+     const check=min(220/d,(d-stop)/d)
+     if(!Terrain.crosses(u.x,u.y,dx*check,dy*check,r))routes.delete(u)
+     else{
+      let i=0
+      while(i<line.length&&Terrain.crosses(u.x,u.y,line[i].x-u.x,line[i].y-u.y,r))i++
+      if(i===line.length)routes.delete(u)
+      else{
+       line.length=i+1
+       dx=line[i].x-u.x;dy=line[i].y-u.y;d=hypot(dx,dy);stop=0
+       if(d<speed+2){line.pop();if(!line.length)routes.delete(u)}
+      }
+     }
+    }
+   }
+  }
+  if(d>.001){
+   const f=min(speed,d-stop)/d
+   Terrain.move(u,dx*f,dy*f)
+  }
+ }
+ return {walk,reset(){routes=new WeakMap();budget=10},tick(){budget=10}}
+})()

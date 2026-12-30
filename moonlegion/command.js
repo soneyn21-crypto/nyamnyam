@@ -16,7 +16,7 @@ function cycleOrder(){
 function command(n,k){
  if(!['play','pause','command','book'].includes(mode))return
  if(G.realm&&[0,4,6,7,9,10,13].includes(n))n=14
- if(n===14)portalReset()
+ if(n===14){Realm.order=null;portalReset()}
  if(n===15)resetAsk=false
  if(G.raid&&(n===0||n===4||n===7)){n=11;k=2}
  if(n===-1){mode='play';save();return}
@@ -83,7 +83,7 @@ function treeScreen(){
  smallBox(246,-224,62,84,'›',()=>turn(1),false,39)
  withAt(-152,-171,1.37,0,()=>minion(k,true,false,lvl,0,0))
  txt(types[k],44,-249,31,cream,null)
- txt(s.element+'  ·  '+roles[atlas[k].role][0]+'  ·  생존 '+n,44,-210,21,tint[s.element],null)
+ txt(s.element+' · '+travelMode(k)+' · '+roles[atlas[k].role][0]+' · 생존 '+n,44,-210,20,tint[s.element],null)
  txt('숙련 '+(G.mastery[k]||0)+' / 10   ·   발동 '+(G.casts['a'+k]||0)+'회',44,-177,19,cyan,null)
  box(-264,-144,528,105,17,'#1b1b32',tint[s.element],2)
  txt(s.name+'   ·   '+reachText[s.shape],0,-111,23,tint[s.element],null)

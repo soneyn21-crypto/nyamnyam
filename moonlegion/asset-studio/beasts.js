@@ -18,7 +18,7 @@ const hideColors=[
  'a986fa 7cbde8 7374d6 e691ed ffc159 c8a3ee 88a1df a6daee'
 ].flatMap(s=>s.split(' ').map(h=>'#'+h))
 function wildBody(k,good,t,walk,atk){
- const i=k-128,f=i>>3,j=i%8,fly=f===1||f===3||[45,48+6,57,58,69,70,84,89,99,109,116,121,122,123].includes(i)
+ const i=k-128,f=i>>3,j=i%8,fly=airKinds[k]
  let bob=fly?6+3*sin(clock*5+i):abs(sin(walk))*3+sin(clock*3+i)*1.2
  withAt(atk*5,-bob,1,.07*atk,()=>{
   if(f===1||f===3)for(let sign of [-1,1]){
