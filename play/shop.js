@@ -60,7 +60,7 @@
    {id:'i-goldx2',section:'item',stack:'goldx2',currency:'cash',price:30,name:'골드 2배권',art:doubleGold,detail:'다음 솔로 전투에서 받는 골드가 2배가 돼요.'},
    {id:'i-goldx2-3',section:'item',stack:'goldx2',qty:3,currency:'cash',price:75,name:'골드 2배권 3장',art:pile(doubleGold,3),detail:'골드 2배권 3장 묶음 · 다음 솔로 전투부터 한 판에 한 장씩 써요.'},
    {id:'i-heroxp',section:'item',grant:()=>{try{const job=document.getElementById('heroJob')?.value||'none';if(job==='none'){status('먼저 영웅 창에서 출전할 영웅을 골라 주세요.');return false}const g=heroGrowth;if(g.level()>=10){status('이미 최고 레벨이에요.');return false}g.st.xp=Math.min(540,g.st.xp+60);saveHeroProgress();status('영웅 경험치 +60! 지금 Lv.'+g.level());return true}catch{return false}},currency:'gold',price:500,name:'영웅 수련서',art:kitIcon('scroll'),detail:'지금 출전 중인 영웅의 경험치 +60(1레벨만큼). 레벨이 오르면 기술 포인트를 받아요.'},
-   {id:'x-tokens10',section:'money',grant:()=>goldTickets(1),currency:'gold',price:600,name:'골드 뽑기권',art:pile(kitIcon('ticket'),2),detail:'골드로 요리몬 뽑기권을 사요. 1장에 600골드 · 수량을 골라 한 번에 사요 · 하루 10장까지.'},
+   {id:'x-tokens10',section:'money',grant:()=>goldTickets(1),currency:'gold',price:600,name:'골드 뽑기권',art:pile(kitIcon('ticket'),2),detail:'1장에 600골드 · 하루 10장까지. 수량을 골라 한 번에 사요.'},
    {id:'x-mileage30',section:'money',grant:()=>addMileage(30),currency:'gold',price:900,name:'마일리지 30',art:pile(kitIcon('medal-purple'),3),detail:'원하는 요리몬과 바꿀 수 있는 마일리지를 골드로 사요.'},
    {id:'c-gold3k',section:'money',grant:()=>{credits.gold+=3000;return true},currency:'cash',price:60,name:'골드 꾸러미 3,000',art:kitIcon('coin'),detail:'골드 3,000을 바로 받아요.'},
    {id:'c-gold20k',section:'money',grant:()=>{credits.gold+=20000;return true},currency:'cash',price:300,name:'골드 상자 20,000',art:kitIcon('chest'),detail:'골드 20,000을 바로 받아요.',hot:true},
@@ -173,6 +173,7 @@
   // 왜 사면 좋은지 한 줄(카드·쇼룸·상세 공통)
   const WHY={'i-startcoin':'시작 골드 +1,000 → 첫 요리가 빨라져요','i-revive':'지기 직전 한 번 더 살아나요','i-charm':'이기든 지든 뽑기권 +1장','i-goldx2':'이번 판 골드 2배','i-goldx2-3':'3판 동안 골드 2배','i-heroxp':'영웅 경험치 +60','x-tokens10':'하루 10장까지 · 1장 600골드','c-tokens10':'요리몬 10마리 뽑기','c-tokens100':'요리몬 100마리 뽑기 · 가장 저렴','x-mileage30':'원하는 요리몬으로 교환','c-gold3k':'골드 3,000 즉시 지급','c-gold20k':'골드 20,000','c-tokens30':'요리몬 30마리 뽑기','c-ssr':'UR 카드 1장 확정','b-items':'아이템 11개','b-starter':'1회 한정 · 골드 5,000 + 뽑기권 2장 + 부활 2','skin-pixel':'요리몬이 픽셀 그림체로 변신','freeTokens':'우편함에서 1회 수령'};
   function whyOf(item){if(item.group==="finish")return item.tag+" · 전투 연출 전용";if(item.unit)return yoriSkin.missing(item.unit)?'아직 없는 요리몬이에요 · 얻으면 바로 입혀져요':(yoriSkin.gods[item.unit]||yoriSkin.list[item.unit]).story;if(WHY[item.id])return WHY[item.id];if(item.charge)return '다이아 '+item.dia.toLocaleString('ko-KR')+'개';if(item.kind==='map'||item.group==='field')return '전장 분위기가 통째로 바뀌어요';if(item.kind==='dmg')return '타격 숫자가 화려해져요';if(item.group==='tool')return '조리 버튼에 내 도구가 떠요';if(item.group==='cards')return '재료 카드가 빛나요';return ''}
+  const poolButton=()=>{const b=document.createElement('button'),left=nyamSysUI.poolLeft();b.type='button';b.className='sysPoolGo srPool';b.innerHTML='<img src="art/kitchen/cards.webp" alt=""><span><b>나오는 요리몬</b><small>'+(left?'못 가진 '+left+'종':'모두 모음')+'</small></span>';b.onclick=()=>nyamSysUI.pool();return b};
   function openDetails(item){
     detail.replaceChildren();
     const title=document.createElement('h2'),description=document.createElement('p'),policy=document.createElement('p');
@@ -184,7 +185,7 @@
     detail.classList.add('stdNice');
     const big=document.createElement('div');big.className='sdArt';big.innerHTML=item.art||(typeof guideArt==='function'?guideArt(item.id):'');if(item.unit)yoriSkin.stages(big,item.unit);
     const why=document.createElement('div');why.className='sdWhy';why.textContent=whyOf(item);
-    detail.append(big,title);if(why.textContent)detail.append(why);detail.append(description);if(policy.textContent)detail.append(policy);detail.append(payment);
+    detail.append(big,title);if(why.textContent)detail.append(why);detail.append(description);if(/tokens/i.test(item.id)&&window.nyamSysUI?.pool)detail.append(poolButton());if(policy.textContent)detail.append(policy);detail.append(payment);
     if(item.id==='guide-damageSkin'){
       const panel=document.createElement('div');
       panel.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 0';
@@ -753,6 +754,8 @@
     room.querySelector('.srName').textContent=item.name;room.querySelector('.srDetail').textContent=item.detail||'';itemMark(room.querySelector('.srStage'),usage(item));components(item,room.querySelector('.srDetail'));
     const info=room.querySelector('.srDetail');
     if(!bundles[item.id]&&!deal(item)&&parts(item).length===1&&parts(item)[0][0]===item.name)info.querySelector('.goodsList')?.remove();
+    // 뽑기권 상품: 무엇이 나오는지 바로 볼 수 있게 (2026-12-30 대표)
+    if(/tokens/i.test(item.id)&&window.nyamSysUI?.pool)room.querySelector('.srActions').after(poolButton());
     const buy=room.querySelector('.srBuy');buy.textContent=(item.currency&&/^[\d,]+$/.test(priceLabel(item))?money(item.price,item.currency).replace(' 골드','G'):priceLabel(item));buy.className='srBuy'+(item.currency?' '+item.currency:'');buy.disabled=unavailable(item)||!!item.once&&owned.has(item.id);
     buy.onclick=()=>{if(!buy.isConnected||picked!==item.id)return;[...el('shelf').querySelectorAll('.stdCard')].find(c=>c.dataset.id===item.id)?.querySelector('.stdPrice')?.click()};
     room.querySelector('.stdShowMore').textContent=item.group==='finish'?'영상·체험':'상세 보기';room.querySelector('.stdShowMore').onclick=()=>{if(!pending&&store.open)openDetails(item)};

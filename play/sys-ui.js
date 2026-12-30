@@ -396,6 +396,7 @@
   info.onclick=()=>oddsSheet();
   {const e=S.eventInfo(),go=h('button','sysTo8',eventImage(e.unit.id)+'<span><b>★8 신수 소환</b><small>조각 '+e.frags+'/'+e.need+'</small></span>');go.type='button';go.onclick=()=>{if(S.unlocked('event'))open('event');else toast(S.lockText('event'),true)};top.append(go)}
   {const go=h('button','sysBtn sysToShop','상점');go.type='button';go.onclick=()=>{if(S.unlocked('shop'))open('shop');else toast(S.lockText('shop'),true)};top.append(go)}
+  {const all=poolUnits(),left=all.filter(u=>!S.owned(u.id)).length,go=h('button','sysPoolGo','<img src="art/kitchen/cards.webp" alt=""><span><b>나오는 요리몬</b><small>'+(left?'못 가진 '+left+'종':'모두 모음')+'</small></span>');go.type='button';go.dataset.sys='pool';go.onclick=()=>poolSheet();top.insertBefore(go,top.querySelector('.sysTo8'))}
   top.append(info);body.append(top);
   // 12-16 뽑기 화면 채우기: 나올 수 있는 최고 등급 카드 진열 + 희귀도 확률 띠 + 천장 진행 막대
   {const show=h('div','sysShow');const tops=D.units.filter(u=>art53.available(u.id)).sort((a,b)=>b.star-a.star).slice(0,3);
@@ -428,6 +429,28 @@
    +'<table><tr><th>신수 소환</th><th>확률</th></tr><tr><td>★8 이번 주 신수</td><td>'+S.eventInfo().direct.toFixed(2)+'%</td></tr><tr><td>신수 조각 1개</td><td>100%</td></tr></table>'
    +'<p>다음 1회 기준 · ★6 이상 '+D.gacha.pity6+'회 이내 보장 · ★7 '+D.gacha.pity7+'회 보장('+(D.gacha.soft7+1)+'회부터 상승)<br>뽑기 '+D.gacha.levelEvery+'회마다 레벨 +1 · 상위 확률 조금씩 ↑</p></div><button type="button" class="sysBtn" data-glyph="exit" aria-label="닫기">닫기</button>';
   d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+ }
+ // 뽑기에서 나오는 요리몬 전부. 못 가진 것은 도감처럼 회색, 못 가진 것만 골라 볼 수 있다 (2026-12-30 대표 "뽑기팩에서 뭐가나오는지 알수있게", "못가진게 뭐있는지도 표시")
+ // 목록과 확률은 실제 뽑기가 쓰는 livePool, rates 그대로 읽는다
+ function poolUnits(){return Object.keys(S.rates().star).flatMap(s=>S.livePool(+s))}
+ function poolSheet(only=false){
+  const r=S.rates(),stars=Object.keys(r.star).map(Number).filter(s=>r.star[s]>0&&S.livePool(s).length),per=pctList(stars.map(s=>+r.star[s])),all=stars.flatMap(s=>S.livePool(s)),mine=all.filter(u=>S.owned(u.id)).length;
+  const d=h('dialog','sysOdds rates53 poolSheet');d.setAttribute('aria-label','뽑기에서 나오는 요리몬');
+  const bar=h('div','poolBar','<h3>나오는 요리몬</h3><b>'+mine+' / '+all.length+'종 모음</b>'),seg=h('div','sysSeg poolSeg'),list=h('div','ratesBody53 poolList');
+  const tabs=[['전체',false],['못 가진 것 '+(all.length-mine),true]].map(([t,v])=>{const b=h('button','',t);b.type='button';b.onclick=()=>paint(v);b.dataset.v=v;seg.append(b);return b});
+  for(const s of [...stars].reverse()){
+   const units=[...S.livePool(s)].sort((a,b)=>!!S.owned(a.id)-!!S.owned(b.id)||a.no-b.no),got=units.filter(u=>S.owned(u.id)).length,sec=h('section','poolStar');sec.dataset.full=got===units.length;
+   sec.append(h('h4','','<b>★'+s+'</b><span>'+per[stars.indexOf(s)]+'</span><small>'+got+' / '+units.length+'종</small>'));
+   const g=h('div','poolGrid');
+   for(const u of units){const own=!!S.owned(u.id),c=card(u.id,own?bestRar(u.id):null);if(!c)continue;const b=h('button','poolCell');b.type='button';b.dataset.own=own;b.setAttribute('aria-label',u.name+' '+(own?'보유':'미보유'));b.append(c);if(!own)b.append(h('span','sysNone','미보유'));b.onclick=()=>unitSheet(u.id);g.append(b)}
+   sec.append(g);list.append(sec);
+  }
+  const none=h('p','poolNone','모두 모았어요');list.append(none);
+  function paint(v){d.dataset.only=v;tabs.forEach(b=>{const on=b.dataset.v===String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});none.hidden=!(v&&mine===all.length);list.scrollTop=0}
+  bar.append(seg);
+  const x=h('button','galleryClose');x.type='button';x.setAttribute('aria-label','닫기');x.onclick=()=>d.close();
+  d.append(x,bar,list,h('p','poolFoot','★은 다음 1회 확률 · ★8 신수는 이벤트에서 소환해요'));
+  paint(only);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
  }
  // 전체 화면 격자 → 상위 카드 확대 연출(건너뛰기 가능)
  function reveal(res,done){
@@ -686,5 +709,5 @@
  mo.observe(document.body,{attributes:true,attributeFilter:['data-lobby']});
  mountTile();
 
- window.nyamSysUI={open,odds:oddsSheet,showEvolution,close:()=>hub.close(),reveal,card,toast,paintTile,paintBanner,stageSheet,hub,rangePreview};
+ window.nyamSysUI={open,odds:oddsSheet,pool:poolSheet,poolLeft:()=>poolUnits().filter(u=>!S.owned(u.id)).length,showEvolution,close:()=>hub.close(),reveal,card,toast,paintTile,paintBanner,stageSheet,hub,rangePreview};
 })();

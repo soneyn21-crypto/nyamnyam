@@ -65,7 +65,7 @@
  /* 도움말, 닫기 */
  .coachAsk{width:44px!important;height:44px!important;--sz:28px}
  .coachAsk.flow{position:static!important;flex:none!important;margin-left:8px!important}
- #store:has(.coachAsk) .sheetHead form{margin-left:42px!important}
+ #store:has(.coachAsk) .sheetHead form{margin-left:52px!important}
  #collectionLab .collectionClose{width:44px!important;height:44px!important;min-width:44px!important}
  #playMenu :is(.lobTools,.lobMain){gap:8px!important}
  .recipeFilters,.recipeTabs,#settingsSheet .setNav{gap:8px!important}

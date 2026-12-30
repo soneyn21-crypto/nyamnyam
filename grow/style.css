@@ -1,4 +1,4 @@
-@font-face{font-family:Kit;src:url(font.woff2) format("woff2");font-display:block;ascent-override:80%;descent-override:20%;line-gap-override:0%}
+@font-face{font-family:Kit;src:url(font.woff2) format("woff2");font-display:block;ascent-override:88%;descent-override:12%;line-gap-override:0%}
 :root{color-scheme:only light;--ink:#4a2413;--sub:#80563a;--gold:#ffd76a;--green:#2f8f35;--dk:#2a140b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 [hidden]{display:none!important}
@@ -377,3 +377,8 @@ header{grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) 4
 @media(max-height:640px){.rvh.done::after{top:6px;font-size:13px}}
 /* 던전: 풀코스 이름과 알림이 같은 자리에 겹치지 않게 알림은 이름 아래로 */
 #app.dgn #toast,body:has(#app.dgn) #toast{top:40%}
+
+/* 뽑기에서 나오는 요리몬 */
+.poB{position:absolute;top:6px;left:0;right:0;margin-inline:auto;width:max-content;z-index:3;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 10px;border:0;border-radius:15px;background:linear-gradient(#fff6e0,#f0d6a4);color:#4a220c;box-shadow:inset 0 0 0 2px #c08a3e,0 3px 8px #0007;white-space:nowrap}.poB .ic,.poB i,.poB img{width:28px;height:28px;flex:none}.poB span{display:grid;gap:2px;text-align:left}.poB b{font-size:15px;line-height:1.1}.poB small{font-size:12.5px;line-height:1.1;color:#a3391a}
+.poH{display:flex!important;align-items:center;gap:10px;margin:12px 0 8px!important;padding:8px 14px!important;border-radius:12px;background:#140703d9!important;box-shadow:inset 0 0 0 1.5px #b9803a;color:#ffe2a8;font-size:15px}.poH::before,.poH::after{content:none!important}.poH small{margin-left:auto;font-size:13px;color:#e8cfa6}
+@media(max-width:359px){.poN{display:none}}
