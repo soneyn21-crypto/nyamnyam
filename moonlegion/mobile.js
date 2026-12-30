@@ -204,7 +204,7 @@ function fieldPause(){
  phonePanel(confirm?'원정 초기화':'잠시 휴식',()=>{
   txt((chapter+1)+'장   '+regions[chapter],92,-404,24,cyan,null)
   withAt(0,-229,1.3,0,()=>hero(tier(),0,0,1))
-  txt('군단 '+friends().length+'명   ·   처치 '+G.kills+'   ·   전사 '+G.lost,0,-183,24,trim,null)
+  txt('동행 '+marching().length+' / '+commandLimit()+'    ·    야영지 '+(friends().length-marching().length)+'명    ·    전사 '+G.lost,0,-183,22,trim,null)
   for(let i=0;i<4;i++){
    let a=camps[i],x=(i%2-.5)*278,y=-104+88*floor(i/2)
    box(x-132,y-38,264,76,14,panel,'#76638c',2)

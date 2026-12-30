@@ -37,7 +37,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   assert(await ev('!!G.strikeBanner&&G.sortieReady>G.time&&foe.hp<'+hp))
   assert.equal(await ev('G.strikeBanner.helpers'),4)
   await ev('tick(20)');await shot('power')
-  await ev(`G.units=friends();G.xp=0;G.time=12;G.sortieReady=0;effects=[]
+  await ev(`G.units=friends();G.xp=0;G.time=12;G.level=20;G.sortieReady=0;effects=[]
    for(let i=0;i<174;i++)spawn(1+i%6,-145+(i%13)*22,105+Math.floor(i/13)*18,-1,true)
    window.fort=spawn(10,256,35);fort.hp=fort.max=50000
    tick(18);save()`)

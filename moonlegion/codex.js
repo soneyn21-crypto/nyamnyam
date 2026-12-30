@@ -56,7 +56,7 @@ function record(k){
 }
 function muster(list){
  let bands=Array.from({length:lineages.length},()=>new Set())
- for(let u of list)if(u.hp>0)bands[u.k>>3].add(u.k)
+ for(let u of list)if(u.hp>0&&!u.reserve)bands[u.k>>3].add(u.k)
  return bands
 }
 // Every lineage has exactly eight species. Reserve the Set-based muster for
@@ -71,7 +71,7 @@ function refreshBonds(list){
  familyMask.fill(0)
  for(let j=0;j<list.length;j++){
   const u=list[j]
-  if(u.hp>0)familyMask[u.k>>3]|=1<<(u.k&7)
+  if(u.hp>0&&!u.reserve)familyMask[u.k>>3]|=1<<(u.k&7)
  }
  let first=-1
  for(let j=0;j<familyMask.length;j++){
@@ -127,7 +127,7 @@ function voyage(){
  G.units=friends();G.shots=[];G.blasts=[];effects=[];G.cd.fill(0)
  G.camps=camps.map(()=>({won:false,awake:false,phase:0}))
  G.units.forEach((u,i)=>{let r=86+27*sqrt(i);u.x=-30+r*cos(i*2.4);u.y=r*sin(i*2.4)*.75;u.hp=u.max})
- settle();initWar();refreshBonds(friends());cam.x=cam.y=0;mode='play';armed=false
+ settle();initWar();reassemble();cam.x=cam.y=0;mode='play';armed=false
  msg((chapter+1)+'장  ·  '+regions[chapter],gold);save()
 }
 function impact(u,v,d,side,force=0){

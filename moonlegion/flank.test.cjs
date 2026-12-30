@@ -14,7 +14,7 @@ function check(){
   effects=[]
  }
  function setup(){
-  fresh()
+  fresh();G.level=33;G.cycle=2;G.stars=16
   const hero=spawn(9,-50,22,-1,true)
   G.standardId=hero.id
   const scarce=spawn(11,68,110,-1,true)

@@ -107,7 +107,7 @@ function treeScreen(){
 }
 function setPath(k,v){G.paths[k]=v;sound('up');save()}
 function comboScreen(){
- let n={불:0,땅:0,번개:0,물:0};for(let a of friends())n[elementOf(a)]++
+ let n={불:0,땅:0,번개:0,물:0};for(let a of marching())n[elementOf(a)]++
  txt('불  →  땅  →  번개  →  물  →  불',0,-250,29,gold,null)
  txt('유리한 공격 +32%   ·   역상성 -19%   ·   약점 우선 조준',0,-211,19,light,null)
  for(let [i,[a,b,name,explain]] of recipes.entries()){

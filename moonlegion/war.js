@@ -394,7 +394,7 @@ function fallSword(){
  let a=G.drop;G.drop=null
  const strikeStart=effects.length
  // Living chiefs join the cast. Their gift disappears with them.
- let chiefs=friends().filter(u=>u.boss)
+ let chiefs=marching().filter(u=>u.boss)
  for(let [j,u] of chiefs.entries()){
   let angle=TAU*j/chiefs.length
   fx('oath',a.x+cos(angle)*225,a.y+sin(angle)*181,cyan,.77,97,{k:u.k})
@@ -423,55 +423,105 @@ function amendHit(u,from,d){
  return d
 }
 
-// The marching column fights by rank. Ranged volleys cycle through the rear ranks.
-const FRONT=88
-// A formation can be reused only while the roster (including its order),
-// priorities and rotation window match. It is never serialized into a save.
-const rankCache=new WeakMap()
-function rankKey(u){return u.k+(u.alpha?256:0)+(u.boss?512:0)}
-function sameLine(c,list,batch){
- if(!c||c.batch!==batch||c.units.length!==list.length)return false
+// Survivors retain one identity in G.units. A transfer between camp and the
+// field does not convert, heal, duplicate or retire the unit.
+const FRONT=88,REAR=48,rankCache=new WeakMap()
+function commandLimit(){
+ const trip=G.travel
+ const sites=trip?.frontier?.camps||G.camps
+ const forts=trip?.complete||G.cycle>1?16:min(16,4*(trip?.far??chapter)+sites.filter(f=>f.won).length)
+ const base=8+2*min(32,G.level-1)+3*forts+min(16,G.stars||0)
+ // Finish the already committed wave of a pre-limit save with its original party.
+ return min(FRONT+REAR,max(base,G.tide?.count||0))
+}
+function marching(){return G.units.filter(u=>u.good&&!u.reserve&&u.hp>0)}
+function debutId(){return G.welcome&&G.time-G.welcome.at<9?G.welcome.id:null}
+function rankKey(u){return u.k+(u.alpha?256:0)+(u.boss?512:0)+1024*summonGrade(u)}
+function sameLine(c,list,key){
+ if(!c||c.key!==key||c.units.length!==list.length)return false
  for(let i=0;i<list.length;i++){
-  const u=list[i]
-  if(c.units[i]!==u||c.priority[i]!==rankKey(u))return false
+  if(c.units[i]!==list[i]||c.priority[i]!==rankKey(list[i]))return false
  }
  return true
 }
-function ranks(list){
- const batch=floor(G.time/8)
- let front=[],rear=[]
+function assignRanks(list,limit,batch){
+ let n=min(limit,list.length)
+ const front=[],rear=[],chosen=new Set(),byId=new Map()
+ const leaders=Array.from({length:6},()=>[])
+ const seen=new Uint8Array(256)
+ for(const u of list){
+  byId.set(u.id,u)
+  leaders[summonGrade(u)].push(u)
+ }
+ const take=(u,rank)=>{
+  if(!u||chosen.has(u.id)||chosen.size>=n)return
+  rank.push(u);chosen.add(u.id);seen[u.k]=1
+ }
+ // Keep tidal lanes and any targets already under an ambush telegraph stable.
  if(G.tide){
-  // Keep the same line until the wave has actually passed.
-  for(const u of list)(G.tide.slots[u.id]==null?rear:front).push(u)
- }else if(list.length<=FRONT){
-  front=list
+  for(const u of list)if(G.tide.slots[u.id]!=null)take(u,front)
+  n=min(n,front.length+REAR) // Fallen lane slots wait for the wave to pass.
  }else{
-  const cached=rankCache.get(G)
-  if(sameLine(cached,list,batch)){
-   front=cached.front;rear=cached.rear
-  }else{
-   const seen=new Uint8Array(atlas.length),picks=[],champions=[],second=[]
-   for(const u of list){
-    if(u.alpha)champions.push(u)
-    else if(!seen[u.k]||u.boss)picks.push(u)
-    else second.push(u)
-    seen[u.k]=1
-   }
-   for(const group of [champions,picks,second]){
-    const offset=batch*(group===picks?8:17)
-    for(let i=0;i<group.length;i++)(front.length<FRONT?front:rear).push(group[(i+offset)%group.length])
-   }
-   rankCache.set(G,{units:list.slice(),priority:list.map(rankKey),batch,front,rear})
+  const stand=[G.standardId,G.echoId,G.escortId,...(G.retinue||[]),G.leadId,debutId()]
+  for(const id of stand)take(byId.get(id),front)
+  for(const id of G.flank?.ids||[])if(rear.length<REAR)take(byId.get(id),rear)
+ }
+ const vanguard=G.tide?front.length:min(FRONT,n-rear.length,max(front.length,n-min(REAR,Math.ceil(max(0,n-12)*.38))))
+ // Reserve places for fresh recruits' first sortie without constantly
+ // shuffling the vanguard as the player cuts through a crowd.
+ for(let j=(G.joiners?.length||0)-1;j>=0;j--){
+  take(byId.get(G.joiners[j]),rear.length<n-vanguard?rear:front)
+ }
+ if(!G.tide){
+  const core=Math.ceil(vanguard*.68)
+  for(let g=5;g>=0&&front.length<core;g--)for(const u of leaders[g]){
+   if(front.length>=core)break
+   take(u,front)
   }
  }
- for(const u of front)u.rear=false
- for(let j=0;j<rear.length;j++){
-  const u=rear[j]
-  u.rear=true
-  if(u.exitRun)delete u.exitRun
-  u.x=H.x+(j%18-8.5)*33;u.y=H.y+282+30*(floor(j/18)%5)
+ // The last files rotate by species, giving untrained troops a way to
+ // build honours. The rear is filled only from living, unselected soldiers.
+ const start=batch*37%max(1,list.length)
+ for(let pass=0;pass<2&&chosen.size<n;pass++){
+  for(let j=0;j<list.length&&chosen.size<n;j++){
+   const u=list[(start+j)%list.length]
+   if(!pass&&seen[u.k])continue
+   take(u,front.length<vanguard?front:rear)
+  }
+ }
+ for(const u of list){
+  if(!chosen.has(u.id)){
+   u.reserve=true;u.rear=true;delete u.exitRun
+  }else if(u.reserve){
+   delete u.reserve
+   u.x=H.x+(u.id%9-4)*24;u.y=H.y+154;u.vx=u.vy=0;bound(u)
+  }
  }
  return [front,rear]
+}
+function ranks(list){
+ const limit=commandLimit(),batch=floor(G.time/12)
+ const key=[limit,batch,G.tide?.id,G.flank?.id,G.standardId,G.escortId,G.echoId,G.leadId,debutId(),(G.retinue||[]).join(','),(G.joiners||[]).join(',')].join('/')
+ let cached=rankCache.get(G)
+ if(!sameLine(cached,list,key)){
+  const [front,rear]=assignRanks(list,limit,batch)
+  cached={units:list.slice(),priority:list.map(rankKey),key,front,rear}
+  rankCache.set(G,cached)
+ }
+ const {front,rear}=cached
+ for(const u of front)u.rear=false
+ const columns=min(16,rear.length)
+ for(let j=0;j<rear.length;j++){
+  const u=rear[j],row=floor(j/columns),width=min(columns,rear.length-row*columns)
+  u.rear=true
+  if(u.exitRun)delete u.exitRun
+  u.x=H.x+(j%columns-(width-1)/2)*37;u.y=H.y+282+36*row
+ }
+ return [front,rear]
+}
+function reassemble(){
+ const list=friends()
+ ranks(list);refreshBonds(list)
 }
 function volley(list,foes){
  if(!list.length||!foes.length||G.barrage>G.time)return
@@ -525,8 +575,8 @@ function rideMount(id){
 // A captured fighter leads the next sortie. This is an order to a living
 // individual, not a permanent item. Switching leaders never resets the timer.
 function sortieLeader(){
- const recruit=G.welcome&&G.time-G.welcome.at<9&&livingMember(G.welcome.id)
- return recruit||livingMember(G.standardId)||livingMember(G.echoId)||livingMember(G.leadId)||G.units.find(u=>u.good&&u.hp>0&&u.id>2)
+ const recruit=livingMember(debutId())
+ return recruit||livingMember(G.standardId)||livingMember(G.echoId)||livingMember(G.leadId)||G.units.find(u=>u.good&&!u.reserve&&u.hp>0&&u.id>2)
 }
 function sortieRite(u){return u.k>=128&&(u.alpha||u.raider)}
 function sortieName(u){return sortieRite(u)?riteNames[riteFamily(u)]:techniques[u.k].name}
@@ -551,7 +601,7 @@ function ambusher(){
  return G.flank&&G.units.find(u=>u.id===G.flank.id&&u.hp>0&&!u.good)
 }
 function canDeploy(u){
- return u&&u.hp>0&&!active(u,'기절')&&!active(u,'수면')&&!active(u,'현혹')&&!active(u,'봉인')&&!active(u,'침묵')&&!(u.retreatUntil>G.time)
+ return u&&!u.reserve&&u.hp>0&&!active(u,'기절')&&!active(u,'수면')&&!active(u,'현혹')&&!active(u,'봉인')&&!active(u,'침묵')&&!(u.retreatUntil>G.time)
 }
 function newBlood(leader){
  return (G.joiners||[]).map(livingMember).filter(a=>a!==leader&&canDeploy(a))
@@ -623,7 +673,7 @@ function protectedRank(u){
 function flankTargets(all,rear){
  const counts=new Uint16Array(256),ids=[]
  for(const u of all)counts[u.k]++
- const n=min(44,Math.ceil(rear.length*.145))
+ const n=min(24,Math.ceil(rear.length*.5))
  const start=(G.incursions||0)*47
  for(let j=0;j<rear.length&&ids.length<n;j++){
   const u=rear[(j+start)%rear.length]
@@ -656,7 +706,7 @@ function strikeRear(u,all){
  const hit={id:u.id,x:u.x,y:u.y,echo:true,flank:true,fxCount:0,r:176,s:q.s}
  let j=0
  for(const a of all){
-  if(!targets.has(a.id)||a.hp<=0||!a.rear||counts[a.k]<=1||protectedRank(a))continue
+  if(!targets.has(a.id)||a.hp<=0||a.reserve||!a.rear||counts[a.k]<=1||protectedRank(a))continue
   const strength=1.3+((j++*17+u.id)%29)/20
   hurt(a,min(a.max*1.4,a.max*.52+56+chapter*12)*strength*(G.order===1?.46:1),hit)
   if(a.hp<=0)counts[a.k]--
@@ -691,7 +741,7 @@ function flankTick(dt,all,rear){
   if(q.t<=0){strikeRear(u,all);return true}
   return
  }
- if(rear.length<24||G.nextFlank>G.time||G.raid?.state==='claim'||touring()&&!G.raid||
+ if(rear.length<8||G.nextFlank>G.time||G.raid?.state==='claim'||touring()&&!G.raid||
   G.sky||G.tide||G.eclipse||G.reef||G.mirage||G.ore||rareEnemy()||G.hunt.lead||G.hunt.tracking||G.prize&&G.time-G.prize.at<3.1||G.camps[3].won&&!G.raid)return
  if(!G.units.some(v=>!v.good&&v.hp>0&&!v.raider&&dist(v,H)<369))return
  const ids=flankTargets(all,rear)

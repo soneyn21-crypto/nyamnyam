@@ -73,7 +73,7 @@ function regroupAt(a){
  clearInput();effects=[];arrivals=[];shake=hitstop=0;mode='play';armed=true
  cam.x=H.x;cam.y=H.y
  fx('ring',H.x,H.y,cyan,.62,154);sound('magic')
- refreshBonds(friends());msg(a.name||regions[chapter],cyan);save()
+ reassemble();msg(a.name||regions[chapter],cyan);save()
 }
 function waygate(a){
  if(!waypoints[chapter].includes(a)||!G.travel.seen[a.key]||travelBlock())return false

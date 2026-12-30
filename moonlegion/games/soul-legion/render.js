@@ -39,13 +39,16 @@ function world(patient=veteranCrisis()){
    el(u.x,u.y,72*(1-q.t/q.s),34*(1-q.t/q.s),'#ff5037a8')
   }
  }
- let rear=0,actors=G.units.filter(u=>visible(u)&&u.hp>0&&(!u.rear||rear++<48));actors.push(H)
+ let rear=0,actors=G.units.filter(u=>!u.reserve&&visible(u)&&u.hp>0&&(!u.rear||rear++<48));actors.push(H)
  let dense=actors.length>36
+ const crowd=clamp((actors.length-16)/43,0,1)
+ const featured=u=>u.good&&(u.id===G.standardId||G.retinue?.includes(u.id))
+ const depth=u=>u.y+(featured(u)?116:u.good&&!u.rear?summonGrade(u)*6:0)
  const leaders=actors.filter(a=>!a.good&&(a.boss||a.alpha||a.elder||a.raider))
  const focus=u=>dist(H,u)<123||leaders.some(a=>dist(a,u)<106)
  for(let u of actors){
    if(u.rear)continue
-   let r=u===H?33:u.boss?48:23
+   let r=u===H?33:u.good?24*fieldScale(u,summonGrade(u),crowd):u.boss?48:23
    el(u.x,u.y+2,r*1.13,r*.41,'#23423050')
    if(!dense)el(u.x,u.y+1,r*.71,r*.29,'#19334546')
    if(lakeAt(u.x,u.y))el(u.x,u.y,r*1.24+sin(clock*4)*3,10,null,'#b2ffffba',2)
@@ -82,7 +85,7 @@ function world(patient=veteranCrisis()){
  // In a dense battle, paint incidental weapon trails behind the chief and knight.
  const behind=f=>['swipe','beam','dust','plus','nova','storm','wave','glance'].includes(f.kind)
  const top=leaders[0]||H
- for(let u of [...front,...actors.filter(a=>a!==H&&(!(a.boss||a.alpha||a.elder||a.raider)||a.good))].sort((a,b)=>a.y-b.y).concat(leaders,H)){
+ for(let u of [...front,...actors.filter(a=>a!==H&&(!(a.boss||a.alpha||a.elder||a.raider)||a.good))].sort((a,b)=>depth(a)-depth(b)).concat(leaders,H)){
   if(dense&&u===top){
    let strokes=0
    for(const f of effects){
@@ -100,13 +103,22 @@ function world(patient=veteranCrisis()){
   }else{
    let player=u===H
    c.translate(u.x,u.y)
+   const rank=u.good&&!player?summonGrade(u):0
+   const compact=dense&&!featured(u)&&!u.alpha&&!u.boss
    if(u.good&&u.id===G.standardId){
     const color=summonColors[summonGrade(u)]
     el(0,-3,35,13,null,color,3)
     flagIcon(-27,-64,color,1.14)
     jewel(-27,-46,.66,color)
    }
-   if(u.rear){c.globalAlpha=.78;withAt(0,sin(clock*6+u.id)*2,.49,0,()=>sprite('rear'+u.k+'-'+tierOf(u.k)+'-'+(G.paths[u.k]||0),0,0,118,112,103,()=>minion(u.k,true,false,1,0,0),.85));c.restore();continue}
+   if(u.rear){
+    c.globalAlpha=.78
+    withAt(0,sin(clock*6+u.id)*2,.43+rank*.035,0,()=>{
+     if(rank)honorsBack(rank,true,u)
+     sprite('rear'+u.k+'-'+tierOf(u.k)+'-'+(G.paths[u.k]||0),0,0,118,112,103,()=>minion(u.k,true,false,1,0,0),.85)
+    })
+    c.restore();continue
+   }
    if(u.alpha)alphaAura(u)
    if(u.shield>0&&active(u,'수막'))el(0,-27,37,39,'#64ffff48',cyan,2)
    if(u.flash>.058&&!player&&!quiet){
@@ -170,8 +182,7 @@ function world(patient=veteranCrisis()){
      glow(0,-82,131,'#de526d94');el(0,-4,76,26,null,gold,4)
      for(let i=0;i<9;i++)star(76*cos(clock+i*TAU/9),-67+76*sin(clock+i*TAU/9),10,trim)
     }
-    if(u.oathRank>=4){
-     if(u.good)s=1.42
+    if(u.oathRank>=4&&!u.good){
      withAt(0,0,s*(u.good&&dense?.76:1),0,()=>astralMantle(u.oathRank,u.good,G.raid?.stage))
     }
     if(G.sky?.id===u.id)s=2.25
@@ -185,7 +196,15 @@ function world(patient=veteranCrisis()){
      }
     }
     if(u.alpha)s=u.good?1.27:1.78+u.grade*.16
-    if(u.good&&actors.length>17)s*=max(.72,1-(actors.length-17)*.009)
+    if(u.good){
+     s=fieldScale(u,rank,crowd)
+     if(rank>=3&&!compact){
+      el(0,-1,37*s,12*s,'#3b20586e',ink,5)
+      el(0,-1,37*s,12*s,null,summonColors[rank],2.6)
+      if(!quiet)star(cos(clock*3)*37*s,sin(clock*3)*12*s,7,light)
+     }
+     if(rank)withAt(0,0,s,0,()=>honorsBack(rank,compact,u))
+    }
     if(dense&&u.boss&&!u.good){glow(0,-57,112,'#a82734f9');el(0,-2,67,23,null,'#ff4838',6)}
     if(u.boss&&!u.good&&ward(u))el(0,-47,75,73,'#ffffbe59',gold,5)
     if(G.mirage?.id===u.id)moonSeal(u)
@@ -213,12 +232,23 @@ function world(patient=veteranCrisis()){
       p(cracks,null,'#ffe869',1.7)
      },s)
     }
-    if(u.alpha)alphaCrown(u)
+    if(rank)withAt(0,0,s,0,()=>honorsFront(rank,compact))
+    if(u.alpha&&(!u.good||rank<4))alphaCrown(u)
+    if(featured(u)){
+     const high=u.id===G.standardId
+     withAt(0,-(rank===5?116:rank===4?99:83)*s,.9,0,()=>{
+      const co=summonColors[rank]
+      box(-36,-13,72,25,9,'#241d42ef',co,1.9)
+      txt(summonTitles[rank],8,1,17,co,null)
+      if(high)flagIcon(-18,0,co,.68)
+      else star(-18,0,8,gold)
+     })
+    }
     if(u.id===G.escortId){
      el(0,1,35,13,null,'#ffed94',2.6)
      icon(4,-29,-53+2*sin(clock*3),.54)
     }
-    if(u.good&&tierOf(u.k)&&(!dense||u.boss)){
+    if(u.good&&rank<3&&tierOf(u.k)&&(!dense||u.boss)){
       let col=G.paths[u.k]>=2?'#ffbafc':gold
       if(tierOf(u.k)===2)el(0,-70,14,4,null,col,3)
       star(18,-47,7,col)
@@ -308,7 +338,7 @@ function world(patient=veteranCrisis()){
  if(dense){
   let xx=H.x,yy=H.y-139
   p('M'+xx+' '+yy+' l-17 -18 17 5 17 -5Z',gold,ink,3.5)
-  if(rear){let n=G.units.reduce((n,v)=>n+(v.good&&v.rear&&v.hp>0?1:0),0);txt('후열  '+n,xx,H.y+254,19,cyan,ink,5)}
+  if(rear){let n=G.units.reduce((n,v)=>n+(v.good&&v.rear&&!v.reserve&&v.hp>0?1:0),0);txt('후열  '+n,xx,H.y+254,19,cyan,ink,5)}
  }
  for(let b of G.blasts){
   if(b.cap){bloomAim(b);continue}

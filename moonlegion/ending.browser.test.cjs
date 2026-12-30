@@ -45,6 +45,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
      if(friends().length+G.pending.length!==G.kills+2-G.lost)throw Error('Roster mismatch at '+G.time)
      if(!['level','play'].includes(mode)||start!==count())break
     }
+    if(marching().length>commandLimit())throw Error('Over deployment cap at '+G.time)
     draw()
     return {chapter:chapter+1,mode,time:+G.time.toFixed(2),forts:count(),level:G.level,kills:G.kills,lost:G.lost,alive:friends().length,pending:G.pending.length,hp:Math.ceil(H.hp)}
    })

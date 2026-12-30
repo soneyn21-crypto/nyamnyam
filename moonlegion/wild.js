@@ -346,7 +346,7 @@ function echoSkill(list){
  let spirit={...soul,echo:true,x:H.x,y:H.y,instinct:0,status:{},dmg:(17+G.level*2)*(1+soul.grade*.23)}
  G.echoTime=G.time+4.6-soul.grade*.55
  fx('oath',H.x,H.y-31,gradeColors[soul.grade],.61,95,{k:soul.k})
- wildPower(spirit,v,list,friends())
+ wildPower(spirit,v,list,marching())
  if(soul.secret&&!(soul.echoes%2))castRite(soul,v,true)
  if(((soul.k-128)>>3)===10){status(H,'반사',2);status(H,'가시',2)}
  if(((soul.k-128)>>3)===12)heal(H,spirit.dmg*.38,true)
@@ -363,7 +363,7 @@ function changeEcho(by){
  let eligible=friends().filter(u=>u.alpha)
  if(!eligible.length)return
  G.echoId=eligible[(eligible.findIndex(v=>v.id===G.echoId)+by+eligible.length)%eligible.length].id
- sound('up');save()
+ reassemble();sound('up');save()
 }
 function huntScreen(){
  if(touring()){txt("해방된 지역은 평화롭습니다",0,0,26);smallBox(0,100,320,64,"여행 지도",()=>command(6),true);return}

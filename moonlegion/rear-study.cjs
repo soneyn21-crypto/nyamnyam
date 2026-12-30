@@ -8,7 +8,7 @@ new Function('localStorage','assert',source+'\n('+checks.toString()+')()')({
 function checks(){
  globalThis.mobile=true;globalThis.punch=globalThis.sound=()=>{};globalThis.clearInput=()=>{keys={};pad.x=pad.y=0}
  Math.random=rng(203)
- init()
+ init();G.level=33;G.stars=16;G.cycle=2
  const data=[]
  for(const n of [20,88,108,188,284,285,500,1000,1640]){
   G.units=[];G.shots=[];G.barrage=0;G.round=0
@@ -16,7 +16,7 @@ function checks(){
   const [front,rear]=ranks(line)
   volley(rear,[spawn(2,200,0)])
   const total=G.shots.reduce((sum,s)=>sum+s.d,0)
-  data.push({army:n,front:front.length,rear:rear.length,shots:G.shots.length,attackMultiples:Math.round(total/line[0].dmg*100)/100})
+  data.push({army:n,camp:n-front.length-rear.length,front:front.length,rear:rear.length,shots:G.shots.length,attackMultiples:Math.round(total/line[0].dmg*100)/100})
  }
  console.table(data)
 }

@@ -78,7 +78,7 @@ function talentScreen(){
  withAt(W/2,B/2,s,0,()=>{
   frame(-296,-392,592,784,28,grad(-380,380,'#52406b','#201b36'))
   txt('Lv. '+G.level+'    기사 훈련',0,-328,38,trim,null)
-  txt('원하는 기술 하나를 영구 강화하세요',0,-264,24,cream,null)
+  txt('동행 정원 +2명   ·   최대 '+commandLimit()+'명',0,-271,23,cyan,null)
   perkTiles(true)
   txt('남은 훈련  '+max(1,16-G.perks.reduce((a,b)=>a+b,0))+'회  ·  기술마다 최대 4단계',0,346,22,cyan,null)
  })

@@ -133,7 +133,7 @@ function step(dt){
    effects=effects.filter(f=>f.t>0)
    update(dt)
    let k=1-Math.exp(-dt*9),x=H.x,y=H.y
-   let zoom=(portrait?1.05:1)-min(portrait?.34:.28,friends().length*.0041)*(armed?1:0)
+   let zoom=(portrait?1.05:1)-min(portrait?.34:.28,marching().length*.0041)*(armed?1:0)
    if(!G.sky&&!G.tide&&!G.eclipse&&!G.reef&&!G.ore&&!G.mirage){
     const age=G.time-G.hunt.seen
     const duel=G.march?.duel!=null?G.march:null

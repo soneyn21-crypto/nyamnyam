@@ -78,6 +78,7 @@ function checkExpedition(g){
   throw Error('Invalid expedition data')
  if(g.flank&&(!Number.isInteger(g.flank.id)||!numbers(g.flank.ids)||!Number.isFinite(g.flank.t)||!(g.flank.s>0)||
    ![-1,1].includes(g.flank.side)||!g.units.some(u=>!u.good&&u.raider&&u.k===g.flank.k&&u.id===g.flank.id)))throw Error('Invalid flank')
+ if(g.retinue!=null&&(!numbers(g.retinue)||g.retinue.length>3))throw Error('Invalid retinue')
  if(g.joiners!=null&&(!numbers(g.joiners)||g.joiners.length>4))throw Error('Invalid recruits')
  if(g.raid||g.trialReport){
   const q=g.raid||g.trialReport
@@ -186,7 +187,7 @@ function startExpedition(snapshot,cycle){
    G.shots=[];G.blasts=[]
   }
  }
- loadMagic();initWar();initTravel();initComrades();refreshBonds(friends())
+ loadMagic();initWar();initTravel();initComrades();reassemble()
  cam.x=H.x;cam.y=H.y;cam.zoom=1
  if(G.fallen){mode='defeat';return}
  if(G.trialReport){mode='report';return}
@@ -221,7 +222,7 @@ function resetParty(point){
   Object.assign(u,{x:H.x+d*cos(a),y:H.y+d*sin(a)*.72,vx:0,vy:0,atk:0,cd:.35,hp:u.max})
   delete u.exitRun;delete u.evade;cleanMagic(u)
  })
- refreshBonds(group);cam.x=H.x;cam.y=H.y;mode='play'
+ reassemble();cam.x=H.x;cam.y=H.y;mode='play'
 }
 function returnToCamp(){
  if(!G.fallen)return
@@ -405,6 +406,7 @@ function hurt(u,d,from,force=0,dash=false){
  if(u===H){finish(false);return}
  if(u.good){
   if(u.id===G.leadId)delete G.leadId
+  if(G.retinue?.includes(u.id))G.retinue=G.retinue.filter(id=>id!==u.id)
   if(G.waveGuard)delete G.waveGuard.targets[u.id]
   loseComrade(u,from)
   if(u.id===G.echoId)G.echoId=null
@@ -442,7 +444,7 @@ function hurt(u,d,from,force=0,dash=false){
   if(u.k===48){delete G.skyResult;G.hunt.cool=max(G.hunt.cool,G.time+4)}
   if(!u.skyGift&&!u.reefGift&&!u.moonGift&&!u.stoneGift&&!u.nightGift&&!u.lotusGift)G.pact={id:u.id,k:u.k,at:G.time,canopy:u.canopy}
   fx('pact',u.x,u.y,cyan,1.38,178)
-  msg(camps[u.home].name+' 점령!   족장과 영혼 서약',gold,3.2);sound('win')
+  msg(camps[u.home].name+' 점령!   '+(G.cycle>1?'족장과 영혼 서약':'족장 영입  ·  동행 +3명'),gold,3.2);sound('win')
   shake=10;heal(H,H.max*.29,true)
   for(let ally of friends())heal(ally,ally.max*.38,true)
  }
@@ -456,7 +458,7 @@ function levelCheck(){
  if(G.flank||G.raid||G.blasts.length||G.siege.some(b=>!b.side)||G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage)return
  G.xp-=need();G.level++;H.max+=14;heal(H,H.max*.135)
  if(G.perks.reduce((a,b)=>a+b,0)>=16){
-  msg('Lv. '+G.level+'   체력 +14  ·  공격력 상승',gold);return
+  msg('Lv. '+G.level+'   체력 +14  ·  공격력 상승  ·  동행 +2명',gold);return
  }
  // Permanent training. Never reroll or take back an earned legacy upgrade.
  G.choices=[0,4,5,6,7,3,2,1].filter(k=>G.perks[k]<4)
@@ -514,7 +516,7 @@ function use(i,intercept=null){
   else if(auto&&cap&&dist(H,cap)<263)dir=ang(H,cap)
   else if(auto&&ambusher()&&dist(H,ambusher())<265)dir=ang(H,ambusher())
   else if(x||y)dir=atan2(y,x)
-  if(worn(4))for(let u of friends())if(dist(H,u)<195){status(u,'수막',2);u.shield=gearPower(4)}
+  if(worn(4))for(let u of marching())if(dist(H,u)<195){status(u,'수막',2);u.shield=gearPower(4)}
   if(G.lotusId)lotusPath(dir)
   if(G.sigil===4)G.charge=min(100,G.charge+sigilBonus(4))
   H.da=dir;H.dash=.19;H.inv=.37;H.dashHits=[];H.face=cos(dir)>=0?1:-1
@@ -535,7 +537,7 @@ function use(i,intercept=null){
   if(G.sigil===1)G.cd[2]=max(0,G.cd[2]-sigilBonus(1))
   let scatterMap
   cool(3,11-P[3]-.6*bonds[5]);G.recall=2.2;fx('ring',H.x,H.y,'#79ffd5',.74,300);sound('heal')
-  for(let u of [H,...friends()]){
+  for(let u of [H,...marching()]){
    if(worn(7)){cleanMagic(u);status(u,'방벽',gearPower(7))}
    if(legacy.job===2&&!u.rear)spiritGuard(u)
    if(G.sigil===5&&!u.rear){status(u,'수막',3);u.shield=max(u.shield||0,sigilBonus(5))}
@@ -1294,7 +1296,9 @@ function advanceBattle(dt){
    if(!touring()&&G.camps[3].won&&G.pending.length===0){
     clearFlank()
     // The last arrivals end the chapter before the regular formation count.
-    G.peak=max(G.peak,friends().length)
+    const survivors=friends()
+    ranks(survivors)
+    G.peak=max(G.peak,survivors.length)
     if(chapter===3)finish(true)
     else{mode='pass';uiTime=0;clearInput();save()}
     return
@@ -1336,6 +1340,10 @@ function advanceBattle(dt){
  H.walk=moving?H.walk+dt*(G.riding!=null?10:13):0
  if(moving&&fxRoll()<dt*9)fx('puff',H.x-14*x,H.y,'#fff7c3',.4,8)
  let all=friends(),[allies,rear]=ranks(all),party=[H,...allies]
+ if(!G.campHint&&all.length>allies.length+rear.length&&!G.flank&&!G.raid&&!G.tide&&!G.siege.length&&!G.blasts.length&&(!toast||toast.t<=0)){
+  G.campHint=true
+  msg('정원 초과 동료는 야영지로  ·  군단에서 3명 고정',cyan,3.8)
+ }
  if(flankTick(dt,all,rear)){rear=rear.filter(u=>u.hp>0);all=all.filter(u=>u.hp>0)}
  G.peak=max(G.peak,all.length)
  if(!touring())stormFront(dt,allies);if(mode!=='play')return
@@ -1380,7 +1388,7 @@ function advanceBattle(dt){
  const alert=G.blasts.length||G.siege.some(b=>!b.side)
  if(!spreading&&alert)guideTroops(allies)
  else for(const u of allies)if(u.exitRun)delete u.exitRun
- refreshBonds(all)
+ refreshBonds(allies.concat(rear))
  volley(rear,attackable)
  if(bonds[0])heal(H,bonds[0]*dt)
  for(let group of [party,enemies]){
