@@ -34,6 +34,7 @@ try{
  }
 }catch{forgeDamaged=true}
 function persist(){
+ if(pendingWrites){pendingWrites.add(persist);return}
  try{
   if(recovery||(localStorage.getItem(forgeKey)??null)!==forgeRaw)return
   if(forgeDamaged)archiveDamaged(forgeRaw)

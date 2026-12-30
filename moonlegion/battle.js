@@ -57,7 +57,7 @@ function decodeExpedition(data){
  return g
 }
 const backupKey=saveKey+'-backup'
-let saveFailed=false,lastRaw=null,recovery=null
+let saveFailed=false,lastRaw=null,recovery=null,pendingWrites=null
 function checkExpedition(g){
  const pos=u=>u&&Number.isFinite(u.x)&&Number.isFinite(u.y)
  const actor=u=>pos(u)&&Number.isFinite(u.hp)&&u.max>0&&Number.isFinite(u.max)
@@ -117,6 +117,7 @@ function newAfterArchive(){
 }
 function save(){
  if(recovery||!G)return
+ if(pendingWrites){pendingWrites.add(save);return}
  try{
   // A suspended tab must not overwrite a newer checkpoint or undo a defeat.
   if((localStorage.getItem(saveKey)??null)!==lastRaw)return protectSave('changed')

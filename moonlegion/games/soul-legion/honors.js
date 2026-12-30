@@ -136,9 +136,11 @@ function pinFollower(u){
 function honorDetail(u){
  const current=summonGrade(u),g=inspectGrade,co=summonColors[g],preview=g!==current
  const pins=G.retinue||[],pinned=pins.includes(u.id),locked=G.flank||G.tide
- txt(types[u.k],-265,-405,32,light,null,0,'left')
- smallBox(169,-404,194,57,'‹  부대 목록',()=>{inspectAlly=null},false,21)
- targets.at(-1).id='honorBack'
+ const wide=splitPanel()
+ uiBlock(wide?-291:0,wide?160:0,()=>{
+ txt(types[u.k],-265,-405,types[u.k].length>8?26:32,light,null,0,'left')
+ hallButton('honorBack',128,-405,137,60,'‹  목록',()=>{inspectAlly=null},'plain',22)
+ hallClose(244,-405,closeComrades)
  const t=quiet?0:clock
  frame(-266,-355,532,339,22,grad(-355,-16,'#171937','#433771','#24203f'),co)
  c.save()
@@ -176,18 +178,126 @@ function honorDetail(u){
   if(i===current)star(x+26,17,7,light)
   add(x-43,1,86,82,()=>{inspectGrade=i},'previewGrade'+i)
  }
- const next=honorSteps[current+1]
- txt(unitStation(u)+'  ·  '+summonTitles[current]+'   공훈 '+honors(u)+(next?' / '+next:'  ·  최고 등급'),0,120,23,trim,null)
- txt('공격 · 치료 · 후열 사격으로 승급   /   기수 협공 '+standardPower[current]+'%',0,153,18,cream,null)
- const count=marching().length
- box(-268,182,536,122,16,'#211c38','#695889',2)
- txt('동행 '+count+' / '+commandLimit()+'     야영지 '+(friends().length-count)+'명     고정 '+pins.length+' / 3',0,212,21,cyan,null)
- txt('레벨마다 +2명  ·  거점마다 +3명  ·  별로 최대 +16명',0,247,18,cream,null)
- txt('빈자리는 자동 충원됩니다. 전사한 동료는 돌아오지 않아요.',0,278,17,'#ffc7c1',null)
- if(rosterAfter)return
- smallBox(-135,367,253,74,locked?'교전 후 편성':pinned?'동행 고정 해제':pins.length>=3?'고정 3명 가득 참':'동행 고정',()=>pinFollower(u),pinned,20)
- targets.at(-1).id='pinFollower'
- const appointed=G.standardId===u.id
- smallBox(135,367,253,74,appointed?'기수 임명 해제':'기수 임명',()=>setStandard(u),!appointed,21)
- targets.at(-1).id='chooseCaptain'
+ })
+ uiBlock(wide?290:0,wide?-247:0,()=>{
+  const next=honorSteps[current+1],gradeColor=summonColors[current],score=honors(u)
+  const appointed=G.standardId===u.id
+  if(wide){
+   txt('동료 정보',-264,31,32,trim,null,0,'left')
+   txt('동행 '+marching().length+' / '+commandLimit()+'   ·   고정 '+pins.length+' / 3',264,31,23,aqua,null,0,'right')
+  }
+  txt(unitStation(u)+'   ·   '+summonTitles[current]+(pinned?'   ★':''),-260,122,23,gradeColor,null,0,'left')
+  txt('공훈  '+score+(next?' / '+next:'   최대 등급'),259,122,22,cream,null,0,'right')
+  meter(-261,145,522,12,next?(score-honorSteps[current])/(next-honorSteps[current]):1,gradeColor,pearl)
+  box(-266,177,532,110,18,'#10172dde',edgeBlue,2)
+  const values=[['체력',Math.ceil(u.hp)+'/'+u.max,aqua],[roles[atlas[u.k].role][0],techniques[u.k].name,tint[elementOf(u)]],['기수 협공',standardPower[current]+'%',trim]]
+  for(let j=0;j<3;j++){
+   const x=(j-1)*177,[key,val,color]=values[j]
+   if(j)box(x-89,196,2,72,1,'#52658999')
+   txt(key,x,210,20,mist,null)
+   txt(val,x,253,Math.min(24,147/val.length),color,null)
+  }
+  txt(appointed?'기사의 검격 3타에 함께 공격해요.':locked?'해일과 기습이 끝나면 동행을 바꿀 수 있어요.':'동행 고정  '+pins.length+' / 3    ·    전사한 동료는 영구 소멸해요.',0,320,19,pearl,null)
+  if(!rosterAfter){
+   const full=!pinned&&pins.length>=3
+   hallButton('pinFollower',-136,386,256,75,locked?'교전 후 편성':pinned?'고정 해제':full?'고정 3명 가득 참':'동행 고정',()=>pinFollower(u),locked||full?'off':pinned?'plain':'aqua',23)
+   hallButton('chooseCaptain',136,386,256,75,appointed?'기수 임명 해제':'기수 임명',()=>setStandard(u),appointed?'plain':'gold',23)
+  }
+  if(wide){
+   txt('공격, 치료, 후열 사격으로 공훈을 쌓으면 승급해요.',0,468,21,mist,null)
+   txt('왼쪽에서 여섯 등급의 모습을 미리 볼 수 있어요.',0,501,20,trim,null)
+  }
+ })
+}
+function squadCard(u,x,y){
+ const g=summonGrade(u),co=summonColors[g],captain=G.standardId===u.id,pinned=G.retinue?.includes(u.id)
+ const edge=captain?trim:pinned?aqua:co+'ad'
+ withAt(x,y,1,0,()=>{
+  box(-65,-72,130,145,15,grad(-72,73,co+'4f','#1a2442','#10172e'),edge,captain||pinned?3.5:1.9)
+  glow(0,-10,64,co+'50')
+  el(0,15,43,9,'#0e1531aa',co+'80',1.5)
+  decoratedPortrait(u,g,0,13,.48+.038*g)
+  box(-61,-68,44,25,8,'#10152ece')
+  txt(summonTitles[g],-39,-54,17,co,null)
+  if(captain||pinned){
+   dot(47,-53,15,'#1a1c38',captain?trim:aqua,1.6)
+   if(captain)flagIcon(46,-53,gold,.75)
+   else star(47,-53,11,aqua)
+  }
+  const name=types[u.k]
+  txt(name,0,33,min(20,115/name.length),pearl,null)
+  txt(unitStation(u),-55,57,16,u.reserve?mist:aqua,null,0,'left')
+  meter(0,52,54,9,u.hp/u.max,u.hp/u.max<.35?'#fa3f67':'#3acbae',light)
+ })
+ add(x-66,y-73,132,147,()=>{inspectAlly=u.id;inspectGrade=g},'ally'+u.id)
+}
+let squadPages=1
+function turnSquad(n){archivePage=clamp(archivePage+n,0,squadPages-1)}
+function gradeScreen(){
+ const inspected=livingMember(inspectAlly)
+ if(inspected)return honorDetail(inspected)
+ const wide=splitPanel(),pins=G.retinue||[],all=friends(),on=marching().length
+ const pool=all.filter(u=>[true,!u.reserve,!!u.reserve,pins.includes(u.id)][squadFilter])
+ const groups=Array.from({length:6},()=>[])
+ for(const u of pool)groups[summonGrade(u)].push(u)
+ const squad=archiveGrade<0?pool:groups[archiveGrade]
+ // IDs track spawn order, so prefer actual arrival time for a late boss.
+ squad.sort(squadSort===0?(a,b)=>honors(b)-honors(a)||a.id-b.id:
+  squadSort===1?(a,b)=>(b.arrived||0)-(a.arrived||0)||b.id-a.id:(a,b)=>a.hp/a.max-b.hp/b.max||a.id-b.id)
+ squadPages=max(1,Math.ceil(squad.length/12))
+ turnSquad(0)
+ uiBlock(wide?-290:0,wide?160:0,()=>{
+  txt('군단 편성',-271,-406,35,trim,null,0,'left')
+  hallButton('gradesLog',101,-406,173,58,'전우록  ›',()=>{showGrades=false},'plain',21)
+  hallClose(245,-405,closeComrades)
+  const filters=['전체 '+all.length,'동행 '+on,'야영지 '+(all.length-on),'고정 '+pins.length+'/3']
+  for(let i=0;i<4;i++){
+   const label=filters[i]
+   hallButton('filter'+i,(i-1.5)*138,-323,130,60,label,()=>{squadFilter=i;archiveGrade=-1;archivePage=0},squadFilter===i?'aqua':'plain',label.length>7?17:20)
+  }
+  for(let i=0;i<6;i++){
+   const j=5-i,x=(i-2.5)*92,y=-247,co=summonColors[j],active=archiveGrade===j
+   box(x-43,y-34,86,68,13,active?co:'#101932',co,active?3:1.6)
+   txt(summonTitles[j],x,y-11,19,active?ink:co,null)
+   txt(groups[j].length,x,y+15,19,active?ink:pearl,null)
+   add(x-45,y-35,90,70,()=>{archiveGrade=active?-1:j;archivePage=0},'grade'+j)
+  }
+  txt((archiveGrade<0?'모든 등급':summonTitles[archiveGrade])+'   '+squad.length+'명',-270,-171,21,pearl,null,0,'left')
+  hallButton('sort',173,-173,196,51,['공훈 높은 순','최근 영입순','체력 낮은 순'][squadSort]+'  ›',()=>{squadSort=(squadSort+1)%3;archivePage=0},'plain',19)
+  if(wide){
+   box(-271,-110,542,135,17,'#111b33',edgeBlue,2)
+   txt('동행  '+on+' / '+commandLimit(),-244,-74,26,aqua,null,0,'left')
+   txt('동행 고정   '+pins.length+' / 3',235,-74,21,cream,null,0,'right')
+   for(let i=0;i<3;i++){
+    const x=(i-1)*164,u=livingMember(pins[i])
+    if(!u){dot(x,-20,27,null,edgeBlue,2);star(x,-20,12,edgeBlue);continue}
+    const g=summonGrade(u)
+    decoratedPortrait(u,g,x,-8,.5)
+    txt(types[u.k],x,8,18,summonColors[g],null)
+    add(x-73,-64,146,86,()=>{inspectAlly=u.id;inspectGrade=g},'pin'+i)
+   }
+  }
+ })
+ uiBlock(wide?290:0,wide?-90:0,()=>{
+  if(!squad.length){
+   ghost(0,29,2.2,mist)
+   txt(squadFilter===3?'동료를 선택해 동행을 고정하세요.':'조건에 맞는 동료가 없어요.',0,106,23,cream,null)
+   hallButton('allSquad',0,189,265,64,'전체 보기',enterSquad,'aqua')
+  }
+  for(let j=0;j<12;j++){
+   const u=squad[archivePage*12+j]
+   if(u)squadCard(u,(j%4-1.5)*139,-60+154*floor(j/4))
+  }
+ })
+ uiBlock(wide?-290:0,wide?-144:0,()=>{
+  if(squadPages>1){
+   for(let d of [-1,1]){
+    const change=archivePage+d>=0&&archivePage+d<squadPages
+    hallButton(d===1?'nextPage':'prevPage',d*130,385,94,66,d===1?'다음':'이전',()=>turnSquad(d),change?'plain':'off')
+    if(squadPages>10)hallButton(d===1?'skipAhead':'skipBack',d*231,385,83,66,d===1?'+10':'−10',()=>turnSquad(d*10),change?'plain':'off')
+   }
+   txt((archivePage+1)+' / '+squadPages,0,386,22,cream,null)
+  }else txt('동료를 누르면 승급 외형과 기수 임명을 볼 수 있어요.',0,383,19,mist,null)
+
+ })
 }

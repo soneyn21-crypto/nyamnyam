@@ -147,7 +147,7 @@ function rosterScreen(){
  dot(247,-404,29,ink,trim,2);txt('×',247,-401,37)
  add(206,-445,82,82,closeComrades)
 
- smallBox(65,-405,234,54,'소환수 등급  ›',()=>{archivePage=0;archiveGrade=-1;inspectAlly=null;showGrades=true},true,21)
+ smallBox(65,-405,234,54,'소환수 등급  ›',enterSquad,true,21)
  targets.at(-1).id='grades'
  for(let i=0;i<=1;i++){
   let n=all.filter(v=>!!v.fallen===!!i).length
@@ -302,51 +302,4 @@ function setStandard(u){
  if(!livingMember(u.id)||rosterAfter)return
  G.standardId=G.standardId===u.id?null:u.id
  reassemble();sound('rise');save()
-}
-function gradeScreen(){
- const inspected=livingMember(inspectAlly)
- if(inspected)return honorDetail(inspected)
- const units=friends(),groups=Array.from({length:6},()=>[])
- for(const u of units)groups[summonGrade(u)].push(u)
- const squad=archiveGrade===-1?groups.slice().reverse().flat():groups[archiveGrade].slice()
- squad.sort((a,b)=>honors(b)-honors(a)||a.id-b.id)
- const pages=max(1,Math.ceil(squad.length/5))
- archivePage=min(archivePage,pages-1)
- const captain=livingMember(G.standardId)
- txt('소환수 등급',-268,-405,32,trim,null,0,'left')
- smallBox(166,-405,202,58,'전우록으로',()=>{showGrades=false},false,21)
- for(let i=0;i<6;i++){
-  const j=5-i,x=(i%3-1)*181,y=-331+floor(i/3)*61,on=j===archiveGrade
-  box(x-86,y-26,172,52,15,on?'#59486c':'#201e38',summonColors[j],on?4:1.6)
-  txt(summonTitles[j]+'  '+groups[j].length,x,y+1,21,summonColors[j],null)
-  add(x-86,y-27,172,54,()=>{archiveGrade=on?-1:j;archivePage=0},'grade'+j)
- }
- txt((archiveGrade===-1?'전체':summonTitles[archiveGrade])+'  '+squad.length+'명',-261,-208,21,cream,null,0,'left')
- txt('동행 '+marching().length+' / '+commandLimit()+'   ·   야영지 '+(units.length-marching().length)+'명',264,-208,19,cyan,null,0,'right')
- if(!squad.length)txt('이 등급에 생존한 소환수가 없습니다',0,28,22,cream,null)
- for(let j=0;j<5;j++){
-  const u=squad[archivePage*5+j]
-  if(!u)break
-  const g=summonGrade(u),color=summonColors[g],y=-141+j*82,chosen=u.id===G.standardId
-  box(-270,y-38,540,76,15,chosen?'#493768':'#201e38',chosen?gold:'#54496e',2)
-  decoratedPortrait(u,g,-226,y+23,.46+.023*g)
-  if(G.retinue?.includes(u.id))star(-253,y-19,9,gold)
-  add(-268,y-37,389,74,()=>{inspectAlly=u.id;inspectGrade=g},'ally'+u.id)
-  txt(summonTitles[g],-181,y-13,19,color,null,0,'left')
-  txt(types[u.k],-126,y-13,19,light,null,0,'left')
-  txt(unitStation(u)+' ›',109,y-12,17,u.reserve?'#c4b6de':cyan,null,0,'right')
-  const n=honors(u),next=honorSteps[g+1]
-  txt((next?n+' / '+next:'최고 등급')+'  ·  협공 '+standardPower[g]+'%',-181,y+15,17,color,null,0,'left')
-  if(!rosterAfter){
-   smallBox(194,y,128,54,chosen?'임명 해제':'기수 임명',()=>setStandard(u),chosen,18)
-   targets.at(-1).id='standard'+u.id
-  }
- }
- smallBox(-196,275,140,52,'‹  이전',()=>archivePage=(archivePage+pages-1)%pages,false,19)
- smallBox(196,275,140,52,'다음  ›',()=>archivePage=(archivePage+1)%pages,false,19)
- txt((archivePage+1)+' / '+pages,0,276,21,cream,null)
- box(-270,322,540,108,16,'#211c34','#64537b',2)
- txt(captain?'기수  ·  '+types[captain.k]+'  #'+captain.id+'  ·  '+summonTitles[summonGrade(captain)]:'기수를 한 명 임명하세요',0,350,22,trim,null)
- txt('초상화를 눌러 승급 외형을 보고 동행 3명을 고정하세요.',0,381,18,light,null)
- txt('기수는 검격 3타에 협공합니다. 전사하면 영구 소멸해요.',0,408,17,'#ffb8bc',null)
 }

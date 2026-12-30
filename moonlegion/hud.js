@@ -95,32 +95,35 @@ function skill(i,x,y,s=1,patient){
 }
 function hudLeft(x,y,s){
  withAt(x,y,s,0,()=>{
-  frame(31,5,258,84,21,grad(5,89,'#393253','#212035'))
-  dot(47,50,50,ink,ink);dot(47,47,48,'#ed9d4c',ink,4);dot(47,47,44,grad(6,90,'#a67bff','#7544bb','#3c246d'),trim,3)
-  c.save();c.beginPath();c.arc(47,47,42,0,TAU);c.clip()
-  withAt(46,58,1.1,-.09,()=>{flame(-4,-28,1.2);hood(tier());p('M-25 14 Q0 25 24 12 L19 29 -17 33Z','#8040ce',ink,2);jewel(4,23,.79)})
+  box(8,4,278,82,24,'#10152bee','#16142a',4)
+  box(11,7,272,76,21,null,'#b29770',1.8)
+  dot(43,44,47,'#241b39',ink,3)
+  dot(43,43,44,grad(0,90,'#faf4bf','#e29a45'),ink,2)
+  dot(43,43,39,grad(2,86,'#a67bff','#5540a5','#222349'),ink,3)
+  c.save();c.beginPath();c.arc(43,43,38,0,TAU);c.clip()
+  withAt(42,54,1.06,-.09,()=>{flame(-4,-28,1.2);hood(tier());jewel(4,23,.79)})
   c.restore()
-  box(15,75,65,27,10,'#332446',ink,4);box(15,74,65,26,9,'#382849',trim,2)
-  txt('Lv. '+G.level,47,88,19,trim,null)
-  txt(legacy.job==null?'야영지 ›':careers[legacy.job][0],108,25,legacy.job===1?18:22,cream,null,0,'left')
-  let n=['','각성','영웅','전설'][tier()]
-  txt(legacy.job==null?n:'야영지 ›',271,25,16,trim,null,0,'right')
+  box(8,69,70,26,10,'#292340',trim,1.8)
+  txt('Lv. '+G.level,43,83,19,trim,null)
+  txt(legacy.job==null?'영혼 기사':careers[legacy.job][0],98,23,21,pearl,null,0,'left')
+  txt('야영지 ›',267,24,17,trim,null,0,'right')
+  meter(100,38,166,22,H.hp/H.max,'#db385e','#ff7a81')
+  txt(Math.ceil(H.hp)+' / '+H.max,183,50,17,'white','#781c44',2.3)
+  meter(100,65,166,10,G.level>=33?1:G.xp/need(),'#3589e7','#6df8ff')
   if(G.reefId)waveBadge()
-  meter(117,41,155,21,H.hp/H.max,'#e73359','#ff7372');heart(110,51,.91)
-  txt(Math.ceil(H.hp)+' / '+H.max,192,52,15,'white','#7f2448',2.6)
-  meter(118,69,153,10,G.xp/need(),'#4c8ffe','#51efef')
-  txt('XP',110,75,13,cyan,ink,3)
-  box(3,113,191,44,17,'#211e38ed',ink,3);box(5,115,187,40,14,null,'#b69064',1.6)
-  const captain=livingMember(G.standardId),activeCount=marching().length,cap=commandLimit()
-  if(captain)flagIcon(21,136,summonColors[summonGrade(captain)],.8)
-  else ghost(22,136,.67)
-  txt(activeCount+' / '+cap,73,137,cap>=100?16:19,lossFlash>0?'#ff898b':activeCount===cap?gold:cyan,null)
-  box(114,124,2,22,1,'#70617a')
-  skull(137,136,.73,'#ffdbad');txt(G.kills,169,136,G.kills>999?16:G.kills>99?19:22,cream,null)
+  const line=marching().length,cap=commandLimit(),commander=livingMember(G.standardId)
+  const tint=lossFlash>0?'#ff9e98':aqua
+  box(0,104,187,52,20,'#141c35f3',ink,3)
+  box(2,106,183,48,18,null,'#77b6ca',1.8)
+  if(commander)flagIcon(23,131,summonColors[summonGrade(commander)],1)
+  else ghost(23,130,.79,tint)
+  txt('군단',61,131,19,pearl,null)
+  txt(line+'/'+cap,123,131,cap>=100?19:22,tint,null)
+  txt('›',170,131,27,trim,null)
  })
- if(careerReady())dot(x+88*s,y+12*s,8,'#ff643e',light,2)
- add(x,y+108*s,196*s,55*s,()=>openComrades(),'roster')
- add(x,y,206*s,106*s,()=>command(11),'camp')
+ if(careerReady())dot(x+79*s,y+9*s,8,'#ff643e',light,2)
+ add(x,y+100*s,187*s,63*s,openSquad,'roster')
+ add(x,y,287*s,98*s,()=>command(11),'camp')
 }
 function flagIcon(x,y,co,s=1){
  withAt(x,y,s,0,()=>{p('M-7 12 V-13',null,ink,5);p('M-7 12 V-13',null,light,2);p('M-6 -12 L12 -8 -6 2Z',co,ink,2.4);dot(-7,-14,2.8,gold,ink,1.6)})
@@ -131,11 +134,11 @@ function objective(x,y,s){
  let id=G.march?.fort??targetCamp(),active=G.camps[id].awake&&dist(H,camps[id])<600,a=camps[id],n=G.camps.filter(o=>o.won).length
  let guards=G.units.filter(v=>v.guard&&v.home===id&&v.hp>0).length
  withAt(x,y,s,0,()=>{
-  for(let i of [-1,1])withAt(0,0,i,0,()=>{
+  if(!portrait)for(let i of [-1,1])withAt(0,0,i,0,()=>{
    p('M100 16 L168 10 154 32 168 52 105 53Z','#543877',ink,3)
    p('M129 19 L159 15 M132 46 L158 47',null,trim,2)
   },1)
-  frame(-136,0,272,57,16,grad(0,57,'#43355c','#2a223e'))
+  box(-136,0,272,57,19,'#191c36ee',ink,4);box(-134,2,268,53,17,null,'#d6ae75',2)
   flagIcon(-108,29,a.flag,1.02)
   const cap=id===0&&active&&growingCap()
   txt(cap?'포자  '+(Math.ceil(cap.t*10)/10).toFixed(1)+'초':active?(guards?'호위병 처치 '+guards:'족장 처치'):a.name+' 점령',-86,30,22,'#ffefc9',null,0,'left')
@@ -147,12 +150,12 @@ function objective(x,y,s){
    if(b){meter(-126,64,252,16,b.hp/b.max,'#fe4063','#fb8b58');txt('방어 '+round(fortArmor(id)*100)+'%  ·  포대 '+(2-batteriesDown(G.camps[id]))+'/2',0,94,18)}
   }
  })
- add(x-134*s,y,268*s,57*s,()=>command(0))
+ add(x-134*s,y,268*s,57*s,()=>command(0),'objective')
  if(mode!=='play'||rareEnemy())return
  let dx=(a.x-cam.x)*cam.zoom,dy=(a.y-cam.y)*cam.zoom
  if(abs(dx)>W/2+34||abs(dy)>B/2+34||dx>W/2-191&&dy<190-B/2&&armed){
   let t=min((W/2-55)/abs(dx),(B/2-72)/abs(dy)),px=W/2+dx*t,py=B/2+dy*t
-  py=clamp(py,px>W-235?mobile?170:222:119,B-(mobile?210:130))
+  py=clamp(py,portrait?225:px>W-235||px<440?222:146,B-(mobile?210:130))
   withAt(px,py,.95,0,()=>{
    dot(0,0,22,'#30243eee',ink,3);dot(0,0,19,null,trim,2)
    flagIcon(-2,2,a.flag)
@@ -191,7 +194,7 @@ function miniMap(x,y,s){
   withAt(0,0,1,H.face*.6,()=>p('M0 -12 L9 9 0 5 -9 9Z','white',ink,3))
   txt('N',0,-73,18,light,ink,4)
  })
- add(x-77*s,y-77*s,154*s,154*s,()=>command(0))
+ add(x-77*s,y-77*s,154*s,154*s,()=>command(0),'map')
 }
 function utility(x,y,s,type){
  withAt(x,y,s,0,()=>{
@@ -208,11 +211,11 @@ function utility(x,y,s,type){
 let paintedMode,paintedRoster
 function drawRecovery(){
  paintedMode=mode='recovery';paintedRoster=rosterAfter;targets=[]
- const x=W/2,y=B/2,bad=recovery.reason==='damaged',other=recovery.reason==='changed'
+ const x=W/2,y=B/2,bad=recovery.reason==='damaged',busy=recovery.reason==='busy',other=busy||recovery.reason==='changed'
  c.fillStyle=grad(0,B,'#17182e','#363158');c.fillRect(0,0,W,B)
  frame(x-275,y-185,550,370,25)
  ghost(x,y-127,1.36)
- txt(other?'다른 탭에서 원정이 바뀌었어요':'원정 기록을 보호하고 있어요',x,y-68,30,trim)
+ txt(busy?'다른 탭에서 원정 중이에요':other?'다른 탭에서 원정이 바뀌었어요':'원정 기록을 보호하고 있어요',x,y-68,30,trim)
  txt(other?'이 탭의 저장을 멈췄어요.':bad?'원본과 백업을 불러올 수 없어요.':'저장 공간에 접근할 수 없어요.',x,y-17,22,cream)
  txt(recovery.full?'보관할 공간이 부족해요. 원본은 그대로예요.':bad?'새로 시작해도 손상된 기록은 따로 보관해요.':other?'다른 탭을 닫고 최신 기록을 불러오세요.':'브라우저 저장 권한과 남은 공간을 확인하세요.',x,y+17,20,cyan)
  button(x,y+76,348,'다시 불러오기',()=>location.reload())
@@ -221,23 +224,21 @@ function drawRecovery(){
 function drawHud(patient=veteranCrisis()){
  paintedMode=mode;paintedRoster=rosterAfter
  targets=[]
- if(mode==='pass'||mode==='victory'||mode==='defeat'||mode==='nextCycle'){overlay();return}
- let z=portrait?.79:mobile?.88:1
- hudLeft(25*z,22*z,z)
- emblem(253*z,157*z,z)
- if(!mobile)keycap(278,174,'B')
+ if(mode!=='play'){overlay();return}
+ let z=portrait?1:mobile?.89:1
+ hudLeft(16*z,12*z,z)
  entryPoints(z);travelNotice()
- if(!portrait)arrivals.forEach(({k,plus,t},i)=>{
+ if(!portrait&&combat<=0&&!dispatchNow())arrivals.forEach(({k,plus,t},i)=>{
   const note=dispatchNow()
   if(t<=0||!plus&&note?.kind==='fallen'&&G.comrades[note.id]?.k===k)return
-  c.globalAlpha=min(1,t*3);let y=mobile?441+29*i:(470+33*i)*z
+  c.globalAlpha=min(1,t*3);let y=mobile?194+29*i:(247+33*i)*z
   txt(types[k]+(plus?' 합류':' 전사')+'  ·  '+atlas[k].kin,37*z,y,19*z,plus?cyan:'#ffbab6',ink,4,'left');c.globalAlpha=1
  })
  const news=mode==='play'&&sortieNews()
  let featured=G.hunt.lead||rareEnemy()||!news&&trailPrompt()||G.prize&&G.time-G.prize.at<3.1
- if(!(G.sky||G.reef||G.mirage&&featured||(G.ore||G.eclipse||G.tide)&&(featured||!portrait||B<1180)))objective(W/2,portrait?169:22*z,portrait?.89:z)
- miniMap(W-109*z,107*z,z)
- if(portrait){utility(W-117,184,1.12,0);utility(W-46,184,1.12,1)}else{utility(W-225*z,47*z,z,0);utility(W-224*z,105*z,z,1)}
+ if(!(G.sky||G.reef||G.mirage&&featured||(G.ore||G.eclipse||G.tide)&&(featured||!portrait||B<1180)))objective(portrait?W/2+24:W/2,portrait?115:22*z,portrait?.88:z)
+ miniMap(W-(portrait?78:102*z),portrait?78:100*z,portrait?.81:z)
+ if(portrait){utility(W-117,184,1.24,0);utility(W-46,184,1.24,1)}else{utility(W-225*z,47*z,z,0);utility(W-224*z,105*z,z,1)}
  if(!mobile){
   for(let i=0;i<4;i++)skill(i,W/2+(i-1.5)*97,B-97,1,patient)
   if(G.guide){
@@ -284,7 +285,7 @@ function drawHud(patient=veteranCrisis()){
  }
  if(mode==='play'&&!special&&!featured&&!news&&!G.raid)giftChip()
  if(mode==='play'){comradeHud();siegeHud();if(G.bastion)stoneHud();if(G.footpath)pathHud();if(G.mirage)mirageHud(featured);else if(G.ore)oreHud(featured);else if(G.eclipse)lampHud(featured);else if(G.tide)tideHud(featured);else if(G.reef)reefHud(featured);else if(G.sky)skyHud(featured)}
- if(mode!=='play')overlay()
+
 }
 function button(x,y,w,title,act,alt=false){
  frame(x-w/2,y-24,w,48,13,alt?'#474063':grad(y-24,y+24,'#ffe99d','#f5a73a'),alt?'#9087a1':'#fff0b8')

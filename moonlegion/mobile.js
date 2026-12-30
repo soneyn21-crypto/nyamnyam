@@ -129,33 +129,27 @@ function formationControl(){
  add(x-80,y-36,160,72,cycleOrder,'formation')
 }
 function entryPoints(z){
- let x=portrait?291:341,y=portrait?47:50
- function chip(x,y,label,action,w,col=cream){
-  box(x-w/2,y-22,w,48,15,'#28223fec',ink,4)
-  box(x-w/2+2,y-20,w-4,44,13,null,trim,2)
-  txt(label,x,y+3,19,col,null)
-  add(x-w/2,y-24,w,52,action)
+ const x=portrait?360:352*z
+ for(let i=0;i<2;i++){
+  const xx=x+i*(portrait?85:84*z),y=portrait?58:60*z,r=portrait?1:z
+  withAt(xx,y,r,0,()=>{
+   box(-37,-41,74,83,23,'#151a32eb',ink,3)
+   box(-35,-39,70,79,21,null,i?'#88d9ea':'#d9b883',1.8)
+   hallGlyph(i?'menu':'bag',0,-11,.87)
+   txt(i?'메뉴':'장비',0,24,19,cream,null)
+   if(i?G.newEvo.length||G.hunt.scents?.length:legacy.equip.some(k=>k>=0&&legacy.ranks[k]<5&&legacy.ore>=forgeCost(legacy.ranks[k])))
+    dot(30,-35,7,'#ff655e',cream,2)
+  })
+  add(xx-40*r,y-44*r,80*r,90*r,()=>command(i?12:3),i?'menu':'armory')
  }
- if(portrait){
-  chip(78,190,'여행',()=>command(6),100,'#aff7a7')
-  chip(x,y,'전황',()=>command(0),72,cyan);chip(x,y+60,'진화',()=>command(1),72)
-  chip(x+80,y,'장비',()=>command(3),72);chip(x+80,y+60,'연계',()=>command(2),72)
-  chip(x+160,y,'사냥',()=>command(4),72,gold);chip(x+160,y+60,'도감',()=>book(128+rangeOrder[chapter*4]*8),72)
- }else{
-  chip(222,393,'전우록  V',()=>openComrades(),117,'#ffc5e6')
-  chip(88,393,'여행  T',()=>command(6),117,'#aff7a7')
-  chip(88,216,'전황  M',()=>command(0),117,cyan);chip(222,216,'진화  E',()=>command(1),117)
-  chip(88,334,'사냥  H',()=>command(4),117,gold);chip(222,334,'야생 도감',()=>book(128+rangeOrder[chapter*4]*8),117)
-  chip(88,275,'연계  R',()=>command(2),117);chip(222,275,'장비  I',()=>command(3),117)
- }
- if(G.newEvo.length)dot(portrait?322:275,portrait?84:195,8,'#ff6859',light,2)
  if(!mobile){
-  let x=W/2+248
+  const x=W/2+248
   thumb(4,x,B-98,45);keycap(x,B-36,'F')
+  txt('Tab  메뉴     M  지도     V  전우록',28,209,18,cream,ink,4,'left')
  }
- if(!dispatchNow()&&scrolls[0]&&G.time-scrolls[0].at<2.25&&(!G.loot||G.time-G.loot.at>3.4))txt(scrolls[0].s,W/2,B*.625,21,trim,ink,5)
- if(G.hunt.scents?.length&&!rareEnemy())spoorIcon(portrait?479:138,portrait?84:315,.66,gold)
- if(G.march&&!G.hunt.lead&&!G.camps.some((v,i)=>v.awake&&!v.won&&dist(H,camps[i])<600)&&!G.march.scent&&!G.march.trip&&!rareEnemy())txt((G.march.duel!=null?'전설 지명  ·  '+getFieldName(G.march.duel):G.march.fort==null?'목표로':gear[spoils[chapter*4+G.march.fort]][0]+' 획득 작전 ·')+' 진군 중  ·  이동하면 취소',W/2,portrait?265:166,18,cyan)
+ const quietField=combat<=0&&!siegeLead()&&!G.flank&&!G.raid
+ if(quietField&&!dispatchNow()&&scrolls[0]&&G.time-scrolls[0].at<2.25&&(!G.loot||G.time-G.loot.at>3.4))txt(scrolls[0].s,W/2,B*.625,21,trim,ink,5)
+ if(G.march&&!G.hunt.lead&&!G.camps.some((v,i)=>v.awake&&!v.won&&dist(H,camps[i])<600)&&!G.march.scent&&!G.march.trip&&!rareEnemy())txt((G.march.duel!=null?'전설 지명  ·  '+getFieldName(G.march.duel):G.march.fort==null?'목표로':gear[spoils[chapter*4+G.march.fort]][0]+' 획득 작전 ·')+' 진군 중  ·  이동하면 취소',W/2,portrait?217:166,19,cream)
 }
 function phonePanel(title,content){
  const s=min(1.12,(W-18)/618,(B-22)/934)

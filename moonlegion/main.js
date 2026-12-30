@@ -18,20 +18,55 @@ function pause(){
 addEventListener('resize',resize)
 addEventListener('blur',()=>{if(mode==='play'&&armed)pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='play'&&armed)pause();else save();silence()}})
-addEventListener('pagehide',save)
+// Storage events can arrive after another renderer has already written.
+// Reserve one active writer per origin and expedition. No lock data in the save.
+let releaseWriter
+function reserveWriter(){
+ let manager
+ try{manager=navigator.locks}catch{return}
+ if(!manager?.request)return
+ const queue=pendingWrites=new Set()
+ const ready=allowed=>{
+  if(pendingWrites!==queue)return
+  pendingWrites=null
+  if(!allowed)protectSave('busy')
+  else for(const write of queue)write()
+  invalidate()
+ }
+ try{
+  const name=saveKey+(location.protocol==='file:'?location.pathname:'')
+  manager.request(name,{ifAvailable:true},lock=>{
+   if(!lock)return ready(false)
+   if(pendingWrites!==queue)return
+   const held=new Promise(resolve=>{releaseWriter=resolve})
+   ready(true)
+   return held
+  }).catch(()=>ready(true)) // Storage-change checks also work without Web Locks.
+ }catch{ready(true)}
+}
+addEventListener('pagehide',e=>{
+ save()
+ if(e.isTrusted){
+  releaseWriter?.();releaseWriter=null
+  pendingWrites=new Set()
+ }
+})
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 addEventListener('storage',e=>{
  if(e.storageArea===localStorage&&(e.key===saveKey||e.key===null)&&localStorage.getItem(saveKey)!==lastRaw){
   protectSave('changed');invalidate()
  }
 })
 addEventListener('keydown',e=>{
- if(recovery||e.ctrlKey||e.metaKey||e.altKey)return
+ if(recovery||pendingWrites||e.ctrlKey||e.metaKey||e.altKey)return
  let k=e.code
  if(k==='Space'||k.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
  audioStart()
  if(mode==='nextCycle'){if(k==='Escape')mode='pause';return}
  if(rosterAfter){if(k==='Escape'||k==='KeyV')closeComrades();return}
+ if(mode==='command'&&tab===8&&showGrades&&!inspectAlly&&(k==='ArrowLeft'||k==='ArrowRight')){turnSquad(k==='ArrowLeft'?-1:1);return}
+ if(k==='Tab'){e.preventDefault();command(mode==='command'&&tab===12?-1:12);return}
  if(k==='KeyU'){command(mode==='command'&&tab===11?-1:11);return}
  if(k==='KeyV'){if(mode==='command'&&tab===8)closeComrades();else openComrades();return}
  if(k==='Escape'&&mode==='command'){command(-1);return}
@@ -72,11 +107,13 @@ let attackId,wingDrag
 canvas.onpointerdown=e=>{
  e.preventDefault();audioStart()
  // A second finger can land between a menu change and the next paint.
- if(mode!==paintedMode||paintedRoster!==rosterAfter)return
+ if(pendingWrites||mode!==paintedMode||paintedRoster!==rosterAfter)return
  const {x,y}=pointer(e)
  canvas.setPointerCapture(e.pointerId)
  const a=targets.find(a=>x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h)
  if(a){
+  // The next finger must use the freshly drawn inventory or selection.
+  if(mode==='command'||rosterAfter)paintedMode=null
   if(a.wing&&G.sky&&!G.sky.step&&a.wing===G.sky.high){
    wingDrag={id:e.pointerId,q:G.sky,i:G.sky.i,x,y,startX:x,startY:y}
   }
@@ -192,7 +229,7 @@ function draw(){
 let dirty=true,displayedMode=''
 function invalidate(){dirty=true}
 for(let event of ['pointerdown','keydown','resize','focus','blur','pageshow'])addEventListener(event,invalidate,true)
-document.fonts?.ready.then(invalidate)
+document.fonts?.load('20px Jua').then(invalidate,invalidate)
 function loop(ms){
  balanceMusic()
  let dt=clamp((ms-last)/1000,0,.075);last=ms
@@ -201,4 +238,4 @@ function loop(ms){
  else animateForge(ms)
  requestAnimationFrame(loop)
 }
-resize();init(true);requestAnimationFrame(loop)
+resize();init(true);reserveWriter();requestAnimationFrame(loop)
