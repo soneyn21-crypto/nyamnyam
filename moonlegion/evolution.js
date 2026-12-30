@@ -173,7 +173,11 @@ function status(u,key,time){
  if(!u.status)u.status={}
  u.status[key]=G.time+time
 }
-function tierOf(k){let n=G.mastery[k]||0;return n>=10?2:n>=3?1:0}
+const firstEvolution=12,finalEvolution=60
+function tierOf(k){
+ const n=G.mastery[k]||0
+ return n>=finalEvolution?2:n>=firstEvolution?1:0
+}
 function routeOf(k){
  let s=techniques[k],choice=G.paths[k]||0,b=s.branches[choice>>1]
  return [b,b.ends[choice%2]]
@@ -182,16 +186,35 @@ let scrolls=[],lastChain=null
 function loadMagic(){
  G.mastery??={};G.paths??={};G.chain??=-1;G.chains??=Array(6).fill(0)
  G.casts??={};G.spellTime??={};G.newEvo??=[];G.uses??=0
+ // Preserve each branch and the fraction to the next evolution on old saves.
+ if(!G.trainingCurve){
+  for(const [k,v] of Object.entries(G.mastery)){
+   G.mastery[k]=v<3?Math.ceil(v*firstEvolution/3):
+    firstEvolution+Math.ceil((min(10,v)-3)*(finalEvolution-firstEvolution)/7)
+  }
+  // Port banked levels as well as the visible part of the XP bar.
+  if(G.level<33&&G.xp>0){
+   let xp=G.xp,bank=0,i=G.level
+   for(;i<33;i++){
+    const old=4+floor(2.55*i)
+    if(xp<old){bank+=floor(need(i)*xp/old);xp=0;break}
+    xp-=old;bank+=need(i)
+   }
+   G.xp=bank+xp
+  }
+  if(G.level>=3)G.legacyTier=G.level>=7?3:G.level>=5?2:1
+  G.trainingCurve=1
+ }
  lastChain=null;scrolls=[]
 }
-function gainMastery(v){
- const k=v.k
- if(!v.good||G.mastery[k]>=10)return
- const n=G.mastery[k]=(G.mastery[k]||0)+1
- if(n!==3&&n!==10)return
+function gainMastery(v,points=1){
+ const k=v.k,before=tierOf(k)
+ if(!v.good||before===2)return
+ G.mastery[k]=min(finalEvolution,(G.mastery[k]||0)+points)
+ if(tierOf(k)===before)return
  if(!G.newEvo.includes(k))G.newEvo.push(k)
  const [b,end]=routeOf(k)
- if(!scrolls.length||G.time-scrolls[0].at>.9)scrolls.unshift({s:types[k]+'  →  '+(n===3?b.name:end),at:G.time})
+ if(!scrolls.length||G.time-scrolls[0].at>.9)scrolls.unshift({s:types[k]+'  →  '+(before===0?b.name:end),at:G.time})
  scrolls.length=min(2,scrolls.length)
  fx('ring',v.x,v.y,gold,.58,62);burst(v.x,v.y-23,gold,5)
 }

@@ -27,7 +27,7 @@ function checks(){
  a.hp=a.max;a.hits=150
  const promoted=read()
  assert.ok(promoted.army>score.army)
- G.mastery[a.k]=10
+ G.mastery[a.k]=finalEvolution
  assert.ok(read().army>promoted.army)
  G.level=12
  for(let i=0;i<4;i++){

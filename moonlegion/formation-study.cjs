@@ -46,5 +46,5 @@ function campaign(){
   if(i%hz===0)assert.equal(friends().length+G.pending.length,G.kills+2-G.lost)
  }
  console.log(JSON.stringify({seed,order,skills,hz,mode,chapters,time:+G.time.toFixed(2),kills:G.kills,lost:G.lost,
-  alive:friends().length,damage:round(damage),lowest:+lowest.toFixed(3),choices,evolved:Object.values(G.mastery).filter(n=>n>=10).length}))
+  alive:friends().length,damage:round(damage),lowest:+lowest.toFixed(3),choices,evolved:Object.values(G.mastery).filter(n=>n>=finalEvolution).length}))
 }

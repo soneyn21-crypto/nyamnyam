@@ -26,7 +26,7 @@ function suite(){
    const u=spawn(t.k,0,0,-1,true),foes=Array.from({length:6},(_,i)=>spawn(i,72+24*i,0))
    u.hp*=.61
    for(let v of foes)v.hp=v.max=10000
-   G.mastery[t.k]=10;G.paths[t.k]=j
+   G.mastery[t.k]=finalEvolution;G.paths[t.k]=j
    let [branch,end]=routeOf(t.k)
    assert.equal(branch,t.branches[j>>1]);assert.equal(end,branch.ends[j%2])
    spell(u,foes[0],foes,[H,u])
@@ -83,7 +83,8 @@ function suite(){
  init();armed=true
  let passed=0,countersUsed=0
  const counter=process.argv.includes('--counter')
- for(let i=0;i<30*560;i++){
+ // Allow the slower leveling curve a 15-minute window. Still require the full ending.
+ for(let i=0;i<30*900;i++){
   if(mode==='level'){uiTime=1;let j=G.choices.indexOf(0);choose(j>=0?j:0);assert.equal(mode,'play')}
   if(mode==='pass'){
    let ids=friends().map(u=>u.id).join()
@@ -111,7 +112,7 @@ function suite(){
   if(i%300===0)console.log(i/30,chapter+1,id,G.level,G.kills,G.lost,friends().length)
  }
  if(counter){assert.ok(countersUsed>0);console.log('Counter volleys:',countersUsed)}
- console.log(mode,passed,chapter+1,G.kills,G.lost,friends().length)
+ console.log(mode,passed,chapter+1,G.kills,G.lost,friends().length,'level',G.level,'time',round(G.time),'evolutions',Object.keys(G.mastery).filter(k=>tierOf(k)>0).length,'final',Object.keys(G.mastery).filter(k=>tierOf(k)===2).length)
  assert.equal(mode,'victory');assert.equal(passed,3)
  // Simulate an OS killing the tab without a final pagehide event.
  const survivors=friends().map(u=>u.id),deaths=G.lost,finalRoster=JSON.stringify(G.comrades)

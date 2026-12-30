@@ -92,6 +92,10 @@ async function check(){
   await tap(195,653)
   assert.deepEqual(await ev('[legacy.ranks[1],legacy.ore]'),[2,30])
   await tap(195,653)
+  // The former +3 cost no longer buys the upgrade or consumes any ore.
+  assert.deepEqual(await ev('[legacy.ranks[1],legacy.ore]'),[2,30])
+  await ev('legacy.ore+=5;persist();draw()')
+  await tap(195,653)
   assert.deepEqual(await ev('[legacy.ranks[1],legacy.ore]'),[3,0])
   await tap(345,173)
   await p.reload()
@@ -141,7 +145,7 @@ async function check(){
   await ev('G.charge=100;ultimate();effects.find(f=>f.kind==="judgement").t=.77;draw()')
   await shot('ultimate')
   assert.ok(await ev(`[0,1,2,3,4,5,6,7,8].every(k=>{
-   legacy.ranks[k]=1;legacy.equip[floor(k/3)]=k;legacy.ore=150
+   legacy.ranks[k]=1;legacy.equip[floor(k/3)]=k;legacy.ore=290
    for(let i=1;i<5;i++)if(!forge(k))return false
    return legacy.ore===0&&legacy.ranks[k]===5&&!forge(k)
   })`))

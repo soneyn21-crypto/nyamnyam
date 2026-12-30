@@ -10,13 +10,13 @@ const Grove=(()=>{
  }
  function cap(x,y,size,g,angle=0){
   withAt(x,y,size,angle,()=>{
-   const base=g?'#2679bb':'#bd2f51',top=g?'#63f6ee':'#ff904f'
-   el(0,0,33,9,g?'#9fe9f6':'#ffd593',ink,3)
-   for(let i=-2;i<=2;i++)withAt(i*11,0,1,-i*.18,()=>el(0,2,2,5,g?'#54afed':'#e79463'))
-   p('M-35 0 C-39 -12 -20 -35 -5 -33 Q17 -37 32 -13 Q42 5 30 3 Q1 -3 -27 4 Q-34 6 -35 0',grad(-32,1,top,g?'#21ccd5':'#fd5144',base),ink,3)
-   p('M-27 -12 Q-17 -29 -2 -29',null,g?'#befffe':'#ffc681',3)
-   el(-15,-11,6,7,light);withAt(7,-23,1,.25,()=>el(0,0,8,5,light));dot(24,-10,4,light)
-   p('M-30 1 Q-4 -5 31 0',null,g?'#63fffc':'#ff855e',2)
+   const base=g?'#276184':'#92344f',top=g?'#65d9ce':'#ee6442',rib=g?'#bdffec':'#ffcd75'
+   p('M-32 -2 Q-12 15 30 1 L14 -11Z',base,ink,3)
+   p('M-18 2 L-8 -2 M-5 5 L0 -2 M8 5 L9 -2 M19 3 L16 -3',null,rib,2.1)
+   p('M-35 -2 Q-34 -11 -20 -18 Q-18 -32 -2 -31 Q17 -31 24 -24 L16 -18 Q32 -16 35 1 Q5 -5 -10 0 Q-27 6 -35 -2Z',grad(-28,1,top,base),ink,3)
+   p('M-31 -4 Q-19 -3 -10 -8 Q5 -14 30 -4 M-17 -18 Q2 -16 19 -24',null,rib,3)
+   p('M-10 -24 L-2 -27 4 -26',null,light,2.5)
+   p('M-19 -17 Q-30 -13 -32 -27 Q-21 -30 -19 -17',leafGreen,ink,2.2)
   })
  }
  function king(g){
@@ -105,7 +105,6 @@ const Grove=(()=>{
  const bodies=[mushroom,waterSeed,acorn,blossom,root,oak,cactus,lotus]
  function body(k,g,boss){
   if(k===0&&boss){king(g);return}
-  if(k===0)leaf(-15,-54,.67,-.68,g?cyan:lime)
   bodies[k](g)
  }
  // The pose is applied outside the cached body, keeping the cache independent of time.

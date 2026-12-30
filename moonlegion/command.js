@@ -84,7 +84,7 @@ function treeScreen(){
  withAt(-152,-171,1.37,0,()=>minion(k,true,false,lvl,0,0))
  txt(types[k],44,-249,31,cream,null)
  txt(s.element+' · '+travelMode(k)+' · '+roles[atlas[k].role][0]+' · 생존 '+n,44,-210,20,tint[s.element],null)
- txt('숙련 '+(G.mastery[k]||0)+' / 10   ·   발동 '+(G.casts['a'+k]||0)+'회',44,-177,19,cyan,null)
+ txt('숙련 '+(G.mastery[k]||0)+' / '+(lvl===0?firstEvolution:finalEvolution)+'   ·   발동 '+(G.casts['a'+k]||0)+'회',44,-177,19,cyan,null)
  box(-264,-144,528,105,17,'#1b1b32',tint[s.element],2)
  txt(s.name+'   ·   '+reachText[s.shape],0,-111,23,tint[s.element],null)
  txt(s.base+'   /   '+traits[s.base],0,-72,21,light,null)
@@ -107,7 +107,9 @@ function treeScreen(){
    add(x-128,y-42,256,84,()=>setPath(k,j*2+l))
   })
  }
- txt('종족 기술·출격 3회에 1차, 10회에 최종 진화',0,382,21,trim,null)
+ const target=lvl===0?firstEvolution:finalEvolution
+ meter(-245,355,490,9,min(1,(G.mastery[k]||0)/target),'#238d92',cyan)
+ txt((lvl===2?'최종 진화 완료':(lvl?'최종 진화':'첫 진화')+'까지 '+(target-(G.mastery[k]||0)))+'   ·   기술 적중 +1   출격 +3',0,386,21,trim,null)
  txt('원하는 경로를 눌러 변경하세요.  ‹  › 로 생존 종족 탐색',0,417,18,light,null)
 }
 function setPath(k,v){G.paths[k]=v;sound('up');save()}

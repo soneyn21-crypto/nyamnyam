@@ -45,7 +45,7 @@ function persist(){
 function gearSlot(k){return k>=9?0:floor(k/3)}
 function worn(k){return legacy.equip[gearSlot(k)]===k}
 const spoils=[3,1,6,2,4,7,5,8,0,1,2,6,4,3,5,8]
-const forgeCost=r=>15*r
+const forgeCost=r=>[0,15,35,80,160][r]||0
 const waveRange=(r=legacy.ranks[0])=>281+16*r
 // Base amounts, before bonds, resistance, overheal and caps. Shared with the fitting room.
 function gearPower(k,r=legacy.ranks[k]){
@@ -651,7 +651,7 @@ function launchSortie(){
  G.strikeBanner={k:u.k,crown:u.crown,at:G.time,id:u.id,name:sortieName(u)}
  delete G.welcome
  G.hunt.checkpoint=true
- service(u);gainMastery(u)
+ service(u);gainMastery(u,3)
  fx('beam',H.x,H.y-32,cyan,.37,5,{to:target})
  fx('oath',target.x,target.y-38,cyan,.85,118,{k:u.k,crown:u.crown})
  if(rite){

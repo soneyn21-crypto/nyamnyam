@@ -48,7 +48,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await tap('trophy')
   assert.ok(await ev('tab===9&&guideIndex===0&&guideGrade===2'))
   for(const [width,height] of [[320,568],[844,390],[390,844]]){
-   await p.setViewportSize({width,height});await ev('resize();command(4);draw()')
+   // The test disables animation frames. Draw only after the resize handler
+   // resets the backing canvas so the first capture is never blank.
+   await ev("window.resized=false;addEventListener('resize',()=>window.resized=true,{once:true})")
+   await p.setViewportSize({width,height})
+   await p.waitForFunction(()=>window.resized,null,{polling:20})
+   await ev('resize();command(4);draw()')
    await shot('hunt'+width)
    await tap('invite2')
    await shot('guide'+width)

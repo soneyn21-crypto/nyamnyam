@@ -307,8 +307,15 @@ function statBoard(){
   txt((n>=8?'◆ ':'8점  ')+bonus,-244,y+32,18,n>=8?color:mist,null,0,'left')
   hallButton('stat'+i,203,y,105,83,n===20?'최대':(amount>0?'+':'')+amount+'%',()=>{resetAsk=false;invest(i)},spare&&n<20?(i<2?'gold':'aqua'):'off',21)
  })
- txt('최대 체력 기준 추정치  ·  야영지 대기 병력 제외',0,283,18,mist,null)
- txt(resetAsk?'모든 포인트를 돌려받을까요?':safe?'레벨당 1점  ·  각 최대 20  ·  전투 밖 무료 회수':'전투 중에는 포인트를 회수할 수 없어요',0,316,18,pearl,null)
+ const cap=G.level>=33
+ const next=[3,9,16][tier()]
+ const step=next?'군단 성장  Lv.'+next:'레벨당 스탯 +1'
+ const banked=G.xp-need()
+ const progress=cap?'최고 레벨  ·  종족 숙련은 전투와 출격으로 성장':
+  banked>=0?'레벨업 대기  ·  '+(banked?'남은 경험치 '+num(banked)+' 보관':'경험치 충족'):
+  '경험치   '+num(G.xp)+' / '+num(need())+'     ·     '+step
+ txt(progress,0,283,20,aqua,null)
+ txt(resetAsk?'모든 포인트를 돌려받을까요?':safe?'각 능력치 최대 20  ·  전투 밖 무료 회수':'전투 중에는 포인트를 회수할 수 없어요',0,316,18,pearl,null)
  hallButton('respec',-136,380,253,74,resetAsk?'회수 확정':'전체 회수',()=>{
   if(!resetAsk){resetAsk=true;return}
   G.talents=[0,0,0,0];resetAsk=false;save()

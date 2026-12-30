@@ -12,7 +12,7 @@ function checks(){
  let routes=0,total=0
  for(const t of techniques)for(let j=0;j<4;j++){
   const k=t.k
-  G.paths[k]=j;G.mastery[k]=10
+  G.paths[k]=j;G.mastery[k]=finalEvolution
   const [b,end]=routeOf(k)
   total++
   if([t.base,b.effect,end].includes('급양'))routes++

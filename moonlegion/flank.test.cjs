@@ -86,7 +86,7 @@ function check(){
  const leader=sortieLeader()
  const enemy=spawn(7,100,0);enemy.hp=enemy.max=50000
  launchSortie()
- assert.equal(G.mastery[lead.k],1)
+ assert.equal(G.mastery[lead.k],3)
  const ready=G.sortieReady
  const group=[11,12,13,14].map(k=>spawn(k,70,0,-1,true))
  for(const a of group)receiveFighter(a)
@@ -101,9 +101,9 @@ function check(){
  assert.equal(G.strikeBanner.helpers,2)
  assert.equal(effects.filter(a=>a.kind==='joinAttack').length,2)
  assert.equal(group[0].service,undefined)
- assert.equal(G.mastery[lead.k],2)
+ assert.equal(G.mastery[lead.k],6)
  assert.equal(G.mastery[1]||0,0)
- for(let j=0;j<8;j++){
+ for(let j=0;j<finalEvolution-6;j++){
   G.time+=6
   spell(leader,enemy,[enemy],[H,leader])
  }

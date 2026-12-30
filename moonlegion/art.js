@@ -126,12 +126,11 @@ function eyes(y,spread,good,angry=false){
  }
 }
 function mushroom(g){
- el(0,-21,19,17,g?'#cffcfa':'#fff1bc',ink,3)
- eyes(-19,8,g,!g)
- p('M-30 -28 C-35 -36 -25 -60 -4 -61 Q20 -65 30 -39 Q36 -27 22 -26 Q-3 -30 -16 -25 Q-27 -22 -30 -28Z',grad(-60,-23,...(g?['#86fff3','#24c7de','#3976c4']:['#ffab60','#ff5548','#b62642'])),ink,3.4)
- p('M-26 -40 Q-18 -60 2 -57',null,g?'#c1ffff':'#ffba82',3)
- el(-14,-41,6,7,light);withAt(8,-51,1,.3,()=>el(0,0,8,5,light));el(23,-38,4,5,light)
- p('M1 -11 q3 3 6 0',null,ink,1.6)
+ // A lacquered bracket fungus. The gills shelter a pair of coal eyes.
+ p('M-17 -8 L-21 -29 9 -36 Q25 -21 16 -6 L5 -10 -5 -3Z','#9c5a46',ink,3)
+ p('M-16 -27 Q0 -36 17 -28 Q21 -14 3 -12 Q-17 -12 -16 -27Z',ink)
+ for(const x of [-6,7])el(x,-21,2.7,4.1,g?cyan:'#ffe989')
+ Grove.cap(-1,-30,.94,g,-.12)
 }
 // A seedling walks in two halves of a split chestnut shell.
 function waterSeed(g,t=0,walk=0,atk=0){
@@ -153,6 +152,7 @@ function waterSeed(g,t=0,walk=0,atk=0){
  })
 }
 function minion(k,g,boss,t,walk,atk){
+ if(typeof Bestiary!=="undefined"&&Bestiary.draw(k,g,boss,t,walk,atk))return
  if(k===1)return waterSeed(g,t,walk,atk)
  if(!boss&&typeof Fieldfolk!=="undefined"&&Fieldfolk.draw(k,g,t,walk,atk))return
  if(k>=128){wildBody(k,g,t,walk,atk);return}

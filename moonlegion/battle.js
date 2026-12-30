@@ -76,6 +76,9 @@ function checkExpedition(g){
     (g.hunt?.zone===g.region&&(!objects(g.fields)||!objects(g.mines)))||
     (g.trophies!=null&&!objects(g.trophies))||(g.travel&&(!g.travel.seen||typeof g.travel.seen!=='object')))
   throw Error('Invalid expedition data')
+ if(g.trainingCurve!=null&&g.trainingCurve!==1||g.trainingCurve===1&&!g.mastery||
+    g.mastery&&Object.entries(g.mastery).some(([k,n])=>!techniques[k]||!Number.isInteger(n)||n<0||n>(g.trainingCurve?finalEvolution:10)))
+  throw Error('Invalid species training')
  if(g.talents!=null&&(!numbers(g.talents,4)||g.talents.some(n=>!Number.isInteger(n)||n<0||n>20)||g.talents.reduce((a,b)=>a+b,0)>g.level-1))throw Error('Invalid invested points')
  if(g.gates){
   const a=g.gates
@@ -291,8 +294,17 @@ function convert(u){
  if(u.habitatId!=null)Realm.recruit(u)
 }
 function friends(){return G.units.filter(u=>u.good&&u.hp>0)}
-function tier(){return G.level>=7?3:G.level>=5?2:G.level>=3?1:0}
-function need(){return 4+floor(2.55*G.level)}
+function tier(){return max(G.legacyTier||0,G.level>=16?3:G.level>=9?2:G.level>=3?1:0)}
+function need(lv=G.level){return 4+floor(2.55*lv+.78*(lv-1)**2)}
+function huntXP(u){
+ // Regular recruits are still valuable, but challenging a rare or a chief
+ // should beat rushing through another pack of low-level targets.
+ if(u.crown)return 24
+ if(u.alpha||u.boss||u.elder)return min(12,2*G.level)
+ if(u.officer||u.denKind)return 5
+ if(u.elite||u.raider)return 2
+ return 1
+}
 function targetCamp(){
  let id=-1,d=1e9
  for(let i=0;i<3;i++)if(!G.camps[i].won&&dist(H,camps[i])<d){id=i;d=dist(H,camps[i])}
@@ -500,7 +512,7 @@ function hurt(u,d,from,force=0,dash=false){
  if(u.habitatId!=null)Realm.kill(u)
  if(u.raider)repelFlank(u)
  if(u.alpha)endHunt(u,true)
- G.charge=min(100,G.charge+(worn(6)?gearPower(6):3.85)*(1+.06*bonds[26]));G.kills++;G.xp+=u.boss?3:1;G.guide=false
+ G.charge=min(100,G.charge+(worn(6)?gearPower(6):3.85)*(1+.06*bonds[26]));G.kills++;G.xp+=huntXP(u);G.guide=false
  if(u.trial)trialKill(u)
  if(G.kills===6||G.kills===12)collectGifts()
  heal(H,G.perks[6]*3+bonds[3])
@@ -548,7 +560,7 @@ function choose(i){
  let n=G.choices[i];G.perks[n]++
  if(n===4)for(let u of friends()){u.max=round(u.max*(1+.25*G.perks[n])/(.75+.25*G.perks[n]));heal(u,u.max*.45,true)}
  G.choices=null;mode='play';H.inv=.45;fx('ring',H.x,H.y,gold,.7,170);burst(H.x,H.y-27,gold,24,2)
- msg(perks[n][0]+' 강화'+([3,5,7].includes(G.level)?'  ·  군단 진화!':''),gold);sound('up');save()
+ msg(perks[n][0]+' 강화'+([3,9,16].includes(G.level)&&tier()>(G.legacyTier||0)?'  ·  군단 진화!':''),gold);sound('up');save()
 }
 function finish(win){
  if(typeof Realm!=='undefined')Realm.order=null
