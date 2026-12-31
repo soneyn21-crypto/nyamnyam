@@ -137,56 +137,78 @@ window.finale=(()=>{
  const sheets=new Map();
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=1';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=2';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
  // 맞은 자리의 빛은 그 요리몬의 색을 따른다
  const tones={};
  const tone=n=>tones[n]||(tones[n]=(()=>{const v=parseInt((rows[n]?.[1]||'#ffb84a').slice(1),16),r=v>>16,g=v>>8&255,b=v&255,hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo||1,h=(hi===r?(g-b)/d+6:hi===g?(b-r)/d+2:(r-g)/d+4)*60%360;return h<28||h>335?'fire':h<42?'earth':h<62?'holy':h<165?'nature':h<205?'water':h<235?'ice':'magic'})());
  const ease=u=>1-(1-u)**3,clip=u=>u<0?0:u>1?1:u;
- const length=a=>a.chart.end+(a.kind0==='zone'?1.6:0)+.3;
+ const length=a=>a.chart.end+(a.kind0==='zone'?1.6:0)+.64;
+ // 그림은 8칸(가로 4, 세로 2)이다. 솟는 것: 0~2 솟음, 3 때림, 4~5 다시 준비, 6~7 부서짐. 가는 것: 0~3 되풀이, 4 덮침, 5 터짐, 6~7 잔해.
+ // 한 장짜리 옛 그림(가로세로가 같다)도 같은 시간표로 움직인다. 떴다 사라지기를 되풀이하지 않는다(대표 2026-12-31 "그냥 깜빡대기만하고").
  // t: 스킬이 나간 뒤 흐른 게임 시간(초). spark(x,y,각도,0~1): 맞은 자리
+ const PULSE=.4,BREAK=.36;
  function draw(c,a,t,W,H,low,spark){
   const im=sheets.get(a.finale);if(!im?.naturalWidth)return;
-  const [mode,tip]=how[a.finale]||['b',0],S=H*(a.great?.46:a.jab?.24:a.small?.29:.37),{runs,hits,lead}=a.chart,sx=a.x*W/100,sy=a.y*H/100;
+  const reel=im.naturalWidth>im.naturalHeight*1.5,cw=reel?im.naturalWidth/4:im.naturalWidth,ch=reel?im.naturalHeight/2:im.naturalHeight;
+  let [mode,tip]=how[a.finale]||['b',0];if(reel)tip=0;
+  const S=H*(a.great?.5:a.jab?.24:a.small?.3:.4),{runs,hits,lead}=a.chart,sx=a.x*W/100,sy=a.y*H/100;
   const at=l=>{const [x,y]=skillRange.roadPoint(a.d,l);return [x*W/100,y*H/100]};
   const pad=mode==='d'?.2:.36,keep=(x,y,s)=>[Math.max(s*pad,Math.min(W-s*pad,x)),Math.max(s*pad,Math.min(H-s*pad,y))];
-  const put=(x,y,s,rot,flip,alpha,tall=1)=>{if(alpha<=.01)return;c.save();c.globalAlpha=alpha;c.translate(x,y);if(rot)c.rotate(rot);c.scale(flip?-1:1,tall);c.drawImage(im,-s/2,-s/2,s,s);c.restore()};
+  // f: 몇 번째 칸, show: 아래에서부터 얼마나 솟았나(한 장짜리만)
+  const put=(x,y,s,rot,flip,alpha,f=0,wide=1,tall=1,show=1)=>{
+   if(alpha<=.01||show<=.01)return;c.save();c.globalAlpha=Math.min(1,alpha);c.translate(x,y);if(rot)c.rotate(rot);c.scale(flip?-wide:wide,tall);
+   if(!reel)f=0;c.drawImage(im,f%4*cw,(f>>2)*ch,cw,ch*show,-s/2,-s/2+s*(1-show),s,s*show);c.restore()};
+  const loop=reel&&mode!=='s'?Math.floor(t*13)%4:0;
   // 가는 쪽으로 맞춰 놓는다
-  const face=(x,y,dx,dy,s,alpha,spin)=>{
+  const face=(x,y,dx,dy,s,alpha,f=loop)=>{
    const left=dx<-.01||Math.abs(dx)<=.01&&x>W/2;
    [x,y]=keep(x,y,s);
-   if(mode==='s')put(x,y,s,(left?-1:1)*spin*13,false,alpha);
-   else if(mode==='d'){const h=Math.atan2(dy,dx);left?put(x,y,s,h-Math.PI+tip,true,alpha):put(x,y,s,h-tip,false,alpha)}
-   else put(x,y,s,(left?-1:1)*Math.max(-.3,Math.min(.3,Math.atan2(dy,Math.abs(dx)||1)*.3)),left,alpha);
+   if(mode==='s')put(x,y,s,f<4?(left?-1:1)*t*13:0,false,alpha,f);
+   else if(mode==='d'){const h=Math.atan2(dy,dx);left?put(x,y,s,h-Math.PI+tip,true,alpha,f):put(x,y,s,h-tip,false,alpha,f)}
+   else put(x,y,s,(left?-1:1)*Math.max(-.3,Math.min(.3,Math.atan2(dy,Math.abs(dx)||1)*.3)),left,alpha,f);
+  };
+  // 닿은 뒤: 덮치고, 터지고, 부서진다. q 0~1
+  const smash=(x,y,dx,dy,s,q)=>{
+   if(q>=1)return;
+   if(reel)return face(x,y,dx,dy,s*1.12,q<.75?1:1-(q-.75)/.25,4+Math.min(3,Math.floor(q*4)));
+   const k=ease(Math.min(1,q*2.2));face(x+Math.sign(dx)*s*.07*k,y,dx,dy,s*(1.16-.08*k),q<.35?1:1-(q-.35)/.65,0);
   };
   c.save();c.imageSmoothingQuality='high';
   for(const r of runs){
-   const passes=a.kind0==='zone'?5:1,step=.4,u0=t-r.at+lead;if(u0<0)continue;
+   const zone=a.kind0==='zone',stay=zone?PULSE*4:0;
    const [bx,by]=at(r.from);
    if(mode==='f'){
-    // 맞는 구간을 따라 쿵, 쿵, 쿵
-    const n=Math.max(1,Math.min(a.kind0==='world'?9:5,Math.round((r.from-r.to)/2.4)));
-    for(let p=0;p<passes;p++)for(let k=0;k<n;k++){
-     const land=r.at+(n>1?r.dur*(k+.5)/n:r.dur*.5)+p*step,v=t-land;if(v<-.17||v>.34)continue;
-     let [x,y]=at(n>1?r.from+(r.to-r.from)*(k+.5)/n:(r.from+r.to)/2);const s=S*(n>2?.86:1);[x,y]=keep(x,y,s);
-     if(v<0){const q=1+v/.17;put(x,y-H*.42*(1-q*q),s*(1.1-.1*q),0,false,Math.min(1,q*3))}
-     else{const q=v/.34,b=Math.exp(-q*7)*Math.cos(q*16);put(x,y+s*.07*b,s*(1+.1*b),0,false,q<.6?1:1-(q-.6)/.4,1-.2*b)}
+    // 평타마다 나무가 돋았다 사라지면 깜빡임이 된다. 평타는 맞은 자리의 빛만 낸다
+    if(a.jab)continue;
+    // 길을 따라 차례로 솟아 끝까지 서서 때리고, 다 같이 부서진다
+    const n=Math.max(1,Math.min(a.kind0==='world'?9:5,Math.round((r.from-r.to)/2.4))),land=k=>r.at+(zone?0:n>1?r.dur*(k+.5)/n:r.dur*.5),end=land(n-1)+stay+.24;
+    for(let k=0;k<n;k++){
+     const hit=land(k),grow=Math.min(.34,hit),v=t-hit,s=S*(n>2?.9:1.08);if(v<-grow||t>end+BREAK)continue;
+     let [x,y]=at(n>1?r.from+(r.to-r.from)*(k+.5)/n:(r.from+r.to)/2);[x,y]=keep(x,y-s*.2,s);
+     const flip=k%2===1;
+     if(v<0){const q=1+v/grow;reel?put(x,y,s,0,flip,1,Math.min(2,Math.floor(q*3))):put(x+Math.sin(t*70)*s*.012,y,s,0,flip,1,0,1,1,.12+.88*ease(q));continue}
+     if(t>end){const q=(t-end)/BREAK;reel?put(x,y,s,0,flip,q<.6?1:1-(q-.6)/.4,q<.5?6:7):put(x+Math.sin(t*80)*s*.02,y,s,0,flip,1,0,1,1,1-q*q);continue}
+     // 때리는 박자: 장판은 0.4초마다, 나머지는 한 번 크게 치고 버틴다
+     const beat=zone?v%PULSE:v,q=beat/PULSE;
+     if(reel)put(x+(beat<.1?Math.sin(t*95)*s*.014:0),y,s,0,flip,1,beat<.17?3:zone?q<.72?4:5:Math.floor((beat-.17)/.2)%2?5:4);
+     else{const w=Math.exp(-beat*9)*Math.cos(beat*34);put(x,y+s*.09*w,s,0,flip,1,0,1+.13*w,1-.18*w)}
     }
     continue;
    }
+   const u0=t-r.at+lead;if(u0<0)continue;
    // 자리에서 뛰어나와 길로
-   if(u0<lead){const q=ease(u0/lead),x=sx+(bx-sx)*q,y=sy+(by-sy)*q-H*.1*Math.sin(q*Math.PI);face(x,y,bx-sx,by-sy,S*(.4+.6*q),Math.min(1,u0/lead*4),t);continue}
+   if(u0<lead){const q=ease(u0/lead),x=sx+(bx-sx)*q,y=sy+(by-sy)*q-H*.1*Math.sin(q*Math.PI);face(x,y,bx-sx,by-sy,S*(.4+.6*q),Math.min(1,u0/lead*4));continue}
    const run=t-r.at;
-   if(r.from===r.to){
-    // 하나만 노린 한 방: 꽂힌 채 부르르 떨고 사라진다
-    const q=run/.34;if(q>1)continue;const k=(1-q)*S*.05;face(bx+k*Math.sin(run*90),by,bx-sx,by-sy,S*(1.14-.14*Math.min(1,q*4)),q<.55?1:1-(q-.55)/.45,t);continue
-   }
-   const span=passes>1?step:r.dur,lap=Math.min(passes-1,Math.floor(run/span)),u=(run-lap*span)/span;
-   const place=v=>{const back=lap%2,w=back?1-v:v,l=r.from+(r.to-r.from)*w,[x,y]=at(l),[x2,y2]=at(l+(back?.25:-.25));return [x,y,x2-x,y2-y]};
-   const over=u>1?(u-1)*span/.24:0;if(over>=1)continue;
-   if(!low)for(let g=3;g;g--){const v=u-g*.055*.5/span;if(v>0){const [x,y,dx,dy]=place(v);face(x,y,dx,dy,S*(1-.05*g),(1-over)*[0,.34,.2,.1][g],t-g*.03)}}
-   const [x,y,dx,dy]=place(u);face(x,y,dx,dy,S,1-over*over,t);
+   if(r.from===r.to){smash(bx,by,bx-sx,by-sy,S*1.05,run/BREAK);continue}
+   // 장판은 그 자리를 세 번 훑는다. 돌아설 때 느려졌다가 다시 달린다
+   const span=zone?PULSE*4+r.dur:r.dur,laps=zone?3:1,w=v=>zone?.5-.5*Math.cos(Math.PI*laps*v):v;
+   const place=v=>{const q=w(v),q2=w(Math.min(1,v+.012)),d=q2>=q?-.25:.25,l=r.from+(r.to-r.from)*q,[x,y]=at(l),[x2,y2]=at(l+d);return [x,y,x2-x,y2-y]};
+   const u=run/span,[x,y,dx,dy]=place(Math.min(.985,u));
+   if(u>=1){smash(x,y,dx,dy,S,(u-1)*span/BREAK);continue}
+   if(!low&&!reel)for(let g=2;g;g--){const v=u-g*.03/span;if(v>0){const [px,py,pdx,pdy]=place(v);face(px,py,pdx,pdy,S*(1-.05*g),[0,.3,.15][g])}}
+   face(x,y,dx,dy,S,1);
   }
   c.restore();
   for(const h of hits){const v=(t-h.at)/.3;if(v>=0&&v<1)spark(h,v)}
