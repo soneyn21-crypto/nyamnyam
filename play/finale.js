@@ -137,7 +137,7 @@ window.finale=(()=>{
  const sheets=new Map();
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=2';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=3';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
  // 맞은 자리의 빛은 그 요리몬의 색을 따른다
@@ -148,7 +148,7 @@ window.finale=(()=>{
  // 그림은 8칸(가로 4, 세로 2)이다. 솟는 것: 0~2 솟음, 3 때림, 4~5 다시 준비, 6~7 부서짐. 가는 것: 0~3 되풀이, 4 덮침, 5 터짐, 6~7 잔해.
  // 한 장짜리 옛 그림(가로세로가 같다)도 같은 시간표로 움직인다. 떴다 사라지기를 되풀이하지 않는다(대표 2026-12-31 "그냥 깜빡대기만하고").
  // t: 스킬이 나간 뒤 흐른 게임 시간(초). spark(x,y,각도,0~1): 맞은 자리
- const PULSE=.4,BREAK=.36;
+ const PULSE=.4,BREAK=.36,GAIT=new Set([25,52,59,60,83]);
  function draw(c,a,t,W,H,low,spark){
   const im=sheets.get(a.finale);if(!im?.naturalWidth)return;
   const reel=im.naturalWidth>im.naturalHeight*1.5,cw=reel?im.naturalWidth/4:im.naturalWidth,ch=reel?im.naturalHeight/2:im.naturalHeight;
@@ -160,7 +160,8 @@ window.finale=(()=>{
   const put=(x,y,s,rot,flip,alpha,f=0,wide=1,tall=1,show=1)=>{
    if(alpha<=.01||show<=.01)return;c.save();c.globalAlpha=Math.min(1,alpha);c.translate(x,y);if(rot)c.rotate(rot);c.scale(flip?-wide:wide,tall);
    if(!reel)f=0;c.drawImage(im,f%4*cw,(f>>2)*ch,cw,ch*show,-s/2,-s/2+s*(1-show),s,s*show);c.restore()};
-  const loop=reel&&mode!=='s'?Math.floor(t*13)%4:0;
+  // 네 발로 달리는 짐승은 0~3을 그대로 돌린다. 물결과 이빨처럼 자라는 그림은 튀어나올 때 자라고 그 뒤로는 넘실거린다
+  const beat4=Math.floor(t*13),loop=!reel||mode==='s'?0:mode==='b'&&!GAIT.has(a.finale)?(t<lead?Math.min(1,Math.floor(t/lead*2)):[1,2,3,2][beat4%4]):beat4%4;
   // 가는 쪽으로 맞춰 놓는다
   const face=(x,y,dx,dy,s,alpha,f=loop)=>{
    const left=dx<-.01||Math.abs(dx)<=.01&&x>W/2;
