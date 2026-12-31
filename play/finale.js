@@ -129,15 +129,15 @@ window.finale=(()=>{
  //  s: 구르는 것과 도는 날     b: 짐승과 물결. 가는 쪽을 보고 달린다     f: 위에서 내리찍거나 길에서 솟는다
  const how={};
  for(const [k,ids] of Object.entries({
-  d:'1:-22 2 4:-30 6:-8 7:-14 8 9:-48 10:-38 11 14:-28 17:-24 18:-35 19 21:-4 22:-22 23:42 24:42 26:-14 27:-14 31 33 35 36 38 39:-26 41:46 42:-20 45:42 46 49:-20 54 5 61:-34 62:22 64:-22 69 70:36 71 72:-20 74 75:-16 86:-24 102 108:24 116 117 119:-34 120 121',
-  s:'3 40 47 48 56 65 77 80 85 88 97 99 107 67',
+  d:'1:-22 2 47 48 4:-30 6:-8 7:-14 8 9:-48 10:-38 11 14:-28 17:-24 18:-35 19 21:-4 22:-22 23:42 24:42 26:-14 27:-14 31 33 35 36 38 39:-26 41:46 42:-20 45:42 46 49:-20 54 5 61:-34 62:22 64:-22 69 70:36 71 72:-20 74 75:-16 86:-24 102 108:24 116 117 119:-34 120 121',
+  s:'3 40 56 65 77 80 85 88 97 99 107 67',
   b:'13 16 20 25 29 30 34 37 43 50 51 52 53 57 58 59 60 63 66 73 76 81 82 83 89 92 93 94 95 96 98 100 103 104 105 109 111 112 113 114 115 118',
   f:'12 15 28 32 44 55 68 78 79 84 87 90 91 101 106 110'
  }))for(const v of ids.split(' ')){const [n,a]=v.split(':');how[n]=[k,(+a||0)*Math.PI/180]}
  const sheets=new Map();
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=4';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=5';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
  // 맞은 자리의 빛은 그 요리몬의 색을 따른다
@@ -161,7 +161,7 @@ window.finale=(()=>{
    if(alpha<=.01||show<=.01)return;c.save();c.globalAlpha=Math.min(1,alpha);c.translate(x,y);if(rot)c.rotate(rot);c.scale(flip?-wide:wide,tall);
    if(!reel)f=0;c.drawImage(im,f%4*cw,(f>>2)*ch,cw,ch*show,-s/2,-s/2+s*(1-show),s,s*show);c.restore()};
   // 네 발로 달리는 짐승은 0~3을 그대로 돌린다. 물결과 이빨처럼 자라는 그림은 튀어나올 때 자라고 그 뒤로는 넘실거린다
-  const beat4=Math.floor(t*13),loop=!reel||mode==='s'?0:mode==='b'&&!GAIT.has(a.finale)?(t<lead?Math.min(1,Math.floor(t/lead*2)):[1,2,3,2][beat4%4]):beat4%4;
+  const beat4=Math.floor(t*13),loop=!reel||mode==='s'?0:!GAIT.has(a.finale)?(t<lead?Math.min(1,Math.floor(t/lead*2)):[1,2,3,2][beat4%4]):beat4%4;
   // 가는 쪽으로 맞춰 놓는다
   const face=(x,y,dx,dy,s,alpha,f=loop)=>{
    const left=dx<-.01||Math.abs(dx)<=.01&&x>W/2;
