@@ -137,7 +137,7 @@ window.finale=(()=>{
  const sheets=new Map();
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=3';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=4';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
  // 맞은 자리의 빛은 그 요리몬의 색을 따른다
@@ -148,7 +148,7 @@ window.finale=(()=>{
  // 그림은 8칸(가로 4, 세로 2)이다. 솟는 것: 0~2 솟음, 3 때림, 4~5 다시 준비, 6~7 부서짐. 가는 것: 0~3 되풀이, 4 덮침, 5 터짐, 6~7 잔해.
  // 한 장짜리 옛 그림(가로세로가 같다)도 같은 시간표로 움직인다. 떴다 사라지기를 되풀이하지 않는다(대표 2026-12-31 "그냥 깜빡대기만하고").
  // t: 스킬이 나간 뒤 흐른 게임 시간(초). spark(x,y,각도,0~1): 맞은 자리
- const PULSE=.4,BREAK=.36,GAIT=new Set([25,52,59,60,83]);
+ const PULSE=.4,BREAK=.36,GAIT=new Set([25,52,59,60,83,89,92,96,105,111,112]);
  function draw(c,a,t,W,H,low,spark){
   const im=sheets.get(a.finale);if(!im?.naturalWidth)return;
   const reel=im.naturalWidth>im.naturalHeight*1.5,cw=reel?im.naturalWidth/4:im.naturalWidth,ch=reel?im.naturalHeight/2:im.naturalHeight;
