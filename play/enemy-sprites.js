@@ -134,13 +134,14 @@ function updateBossGauge(e){
  const title=bossName(player)+'　'+Math.ceil(f*100)+'%';
  if(bossGauge.lastChild.textContent!==title)bossGauge.lastChild.textContent=title;
 }
+const packScale=e=>e.lane==null||e.type==='boss'?1:e.elite?.92:e.type==='armor'?.84:.66;
 function initEnemyMotion(n,e,s){
  n.sprite=n.el.firstElementChild;
  window.applyMobArt?.(n.sprite,e);
  enemyOwner.set(n.sprite,n);enemyBounds.observe(n.sprite);
  n.point=[0,0,32];enemyPoints.set(e,n.point);
  if(e.lane!=null&&e.type!=='boss'){
-  n.el.style.scale=e.type==='armor'?'.84':'.66';
+  n.el.style.scale=String(packScale(e));
   n.el.classList.add('packMember');
  }
  n.id=e.type==='boss'?(mode==='solo'&&window.chronicle?.art(s)?'boss':'boss:'+s.stageNo):e.type;
@@ -187,7 +188,7 @@ function paintEnemyMotion(s,fraction){
   if(entry<1||n.entering){
    n.entering=entry<1;
    n.el.style.opacity=String(entry);
-   n.el.style.scale=String((e.lane==null||e.type==='boss'?1:e.type==='armor'?.84:.66)*(.55+.45*entry));
+   n.el.style.scale=String(packScale(e)*(.55+.45*entry));
   }
   const lateral=entry*(e.lane||0)*Math.min(laneHeight,laneWidth*.75)*crowdBend(d*4-Math.floor(d*4)); // 12-16 세로 화면: 짧은 변 기준(길 밖으로 퍼지지 않게)
   n.screenX=x*laneWidth/100+(dir%2?lateral:0);
@@ -196,7 +197,7 @@ function paintEnemyMotion(s,fraction){
   // Bounded to sparse DOM packs. Attack range and path progress stay untouched.
   if(e.lane!=null&&e.type!=='boss'){
    const vertical=dir%2,axis=vertical?'screenY':'screenX',cross=vertical?'screenX':'screenY';
-   const gap=Math.min(laneHeight,laneWidth*.75)*.075,base=n[axis];
+   const gap=Math.min(laneHeight,laneWidth*.75)*MOB_GAP,base=n[axis];
    for(const other of placed){
     if(Math.abs(n[cross]-other[cross])>gap*.72)continue;
     const d=n[axis]-other[axis];
@@ -204,7 +205,8 @@ function paintEnemyMotion(s,fraction){
    }
    placed.push(n);
   }
-  n.point[0]=n.screenX;n.point[1]=n.screenY;n.point[2]=(n.height||32)*(e.lane==null||e.type==='boss'?1:e.type==='armor'?.84:.66);
+  if(e.type==='boss'){const r=(n.height||60)*.5;n.screenX=Math.max(r*.8,Math.min(laneWidth-r*.8,n.screenX));n.screenY=Math.max(r*.98,Math.min(laneHeight-r*1.04,n.screenY))}
+  n.point[0]=n.screenX;n.point[1]=n.screenY;n.point[2]=(n.height||32)*packScale(e);
   n.el.style.translate=n.screenX+'px '+n.screenY+'px';
   const art=n.sprite;
   if(n.atlasBoss){enemySprite(n,e,s.time,s.stageNo);continue}
@@ -292,38 +294,43 @@ function warmLane(){
   pendingLane={batch,canvas};
  }catch{useCpuLane()}
 }
+// 길 위의 적은 길 폭을 채운다(대표 2026-12-31 "적이 크기가 너무작지않아? 위협적이지가않아"). 전장 짧은 변에 대한 비율
+const MOB_ADULT=.128,MOB_CHILD=.088,MOB_GAP=.1;
+// 화면 점 하나까지 또렷하게: 그림은 실제 화소 크기로 줄여 둔다
+const mobDots=side=>Math.min(160,Math.round(side*Math.max(1,Math.min(2,devicePixelRatio||1))));
 const thumbnails=new WeakMap();
 const canSnapshot=typeof OffscreenCanvas!=='undefined'&&!!OffscreenCanvas.prototype.transferToImageBitmap;
 // Cache the final raster size for each source. Rebuild lazily after resizing.
 function crowdTile(img,side){
  if(!thumbnails.has(img)){
   const tile=document.createElement('canvas');
-  tile.width=tile.height=48;
-  const scale=48/Math.max(img.naturalWidth,img.naturalHeight);
+  tile.width=tile.height=160;
+  const scale=160/Math.max(img.naturalWidth,img.naturalHeight);
   const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
-  const ctx=tile.getContext('2d');
+  const ctx=tile.getContext('2d');ctx.imageSmoothingQuality='high';
   ctx.fillStyle='rgba(50,24,36,.32)';
-  ctx.beginPath();ctx.ellipse(24,44,17,4,0,0,Math.PI*2);ctx.fill();
-  ctx.drawImage(img,(48-w)/2,48-h,w,h);
+  ctx.beginPath();ctx.ellipse(80,147,57,13,0,0,Math.PI*2);ctx.fill();
+  ctx.drawImage(img,(160-w)/2,160-h,w,h);
   const mirror=document.createElement('canvas');
-  mirror.width=mirror.height=48;
+  mirror.width=mirror.height=160;
   const flipped=mirror.getContext('2d');
-  flipped.setTransform(-1,0,0,1,48,0);
+  flipped.setTransform(-1,0,0,1,160,0);
   flipped.drawImage(tile,0,0);
   thumbnails.set(img,[tile,mirror]);
  }
  const pair=thumbnails.get(img);
- let scaled=pair[side===Math.round(Math.min(laneHeight,laneWidth*.75)*.057)?2:3];
- if(!scaled||scaled[0].width!==side){
+ let scaled=pair[side===Math.round(Math.min(laneHeight,laneWidth*.75)*MOB_CHILD)?2:3];
+ const dots=mobDots(side);
+ if(!scaled||scaled[0].width!==dots){
   scaled=pair.slice(0,2).map(src=>{
    // Frequently redrawn source canvases incur dependency tracking in Chromium.
    // Immutable snapshots let the compositor reuse a texture across all actors.
-   const tile=canSnapshot?new OffscreenCanvas(side,side):document.createElement('canvas');
-   if(!canSnapshot)tile.width=tile.height=side;
-   tile.getContext('2d').drawImage(src,0,0,side,side);
+   const tile=canSnapshot?new OffscreenCanvas(dots,dots):document.createElement('canvas');
+   if(!canSnapshot)tile.width=tile.height=dots;
+   const g=tile.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,dots,dots);
    return canSnapshot?tile.transferToImageBitmap():tile;
   });
-  pair[side===Math.round(Math.min(laneHeight,laneWidth*.75)*.057)?2:3]=scaled;
+  pair[side===Math.round(Math.min(laneHeight,laneWidth*.75)*MOB_CHILD)?2:3]=scaled;
  }
  return scaled;
 }
@@ -343,7 +350,7 @@ let warmOwner, warmScale, warmEpoch=0;
 // coordinate system. The regular image path remains available while loading.
 let laneReady52=null,laneWorker52=null,laneSide52=0,laneOwner55=null;
 function primeLane52(side){
- if(!(side>0&&side<=72)||(side===laneSide52&&laneOwner55===player)||!canSnapshot||!globalThis.Worker)return;
+ if(!(side>0&&side<=200)||(side===laneSide52&&laneOwner55===player)||!canSnapshot||!globalThis.Worker)return;
  laneSide52=side;laneOwner55=player;
  // Only rasterize the current region. Elite and fallback sprites continue
  // through crowdTile. The variant index is uid modulo three.
@@ -354,7 +361,7 @@ function primeLane52(side){
  }
  laneWorker52?.terminate();laneWorker52=null;
  try{
-  const worker=laneWorker52=new Worker('lane-worker52.js?v=lane55');
+  const worker=laneWorker52=new Worker('lane-worker52.js?v=lane112');
   worker.onmessage=e=>{
    if(laneWorker52!==worker)return;
    laneWorker52=null;
@@ -363,12 +370,12 @@ function primeLane52(side){
    laneReady52={side,rows};
   };
   worker.onerror=()=>{if(laneWorker52===worker)laneWorker52=null;worker.terminate()};
-  worker.postMessage({side,needed:[...needed]});
+  worker.postMessage({side:mobDots(side),needed:[...needed]});
  }catch{}
 }
 function prepareWalkers(scale){
  if(!scale||!player||!window.mobVariant||!globalThis.stdTurn?.on()||stdTurn.phase!=='prep')return;
- const size=Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*.082);
+ const size=Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*MOB_ADULT);
  primeLane52(size);
  const key=[size,player.stageNo,player.levelNo,scale,artVersion].join('/');
  if(warmOwner===player&&warmScale===key)return;
@@ -391,7 +398,7 @@ function prepareWalkers(scale){
   const images=queue.splice(0,3);
   await Promise.all(images.map(im=>im.decode().catch(()=>{})));
   if(epoch!==warmEpoch||artOwner!==player||stdTurn.phase!=='prep')return;
-  const side=Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*.082);
+  const side=Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*MOB_ADULT);
   if(side>0)for(const im of images)if(im.naturalWidth)crowdTile(im,side);
   if(queue.length)setTimeout(run,12);
  };
@@ -489,7 +496,7 @@ function batchEnemies(list){
   slot.img=img;slot.child=id==='child';slot.fast=id==='fast';
   const wn=variant&&window.mobWalkName?.(variant);
   slot.walkName=wn;
-  if(wn&&scale&&!slot.child&&laneReady52?.side===Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*.082)&&laneReady52.rows.has(wn)){
+  if(wn&&scale&&!slot.child&&laneReady52?.side===Math.round(Math.min(Math.round(laneHeight),Math.round(laneWidth)*.75)*MOB_ADULT)&&laneReady52.rows.has(wn)){
    slot.walk=null;continue;
   }
   let frames=wn&&crowdWalk.get(wn);
@@ -532,7 +539,7 @@ function drawLane(fraction,now,gpu){
  const still=stillEnemies?.matches;
  const compact=globalThis.stdPower?.low&&crowdSize>=80;
  const bank=!still&&globalThis.motionBank?.curves;
- const scale=Math.min(h,w*.75),adult=Math.round(scale*.082),child=Math.round(scale*.057);
+ const scale=Math.min(h,w*.75),adult=Math.round(scale*MOB_ADULT),child=Math.round(scale*MOB_CHILD);
  if(globalThis.stdPower?.low)primeLane52(adult);
  const prepared=laneReady52?.side===adult?laneReady52.rows:null;
  const reactions=globalThis.stdBattleFx?.reactions;
@@ -550,7 +557,7 @@ function drawLane(fraction,now,gpu){
   // 세로 전장의 좁은 길에서도 그림 크기와 차선 간격에 같은 기준을 쓴다.
   let px=x*w/100+(dir%2?offset:0),py=y*h/100+(dir%2?0:offset);
   if(separate){
-   const gap=scale*.075,vertical=dir%2,base=vertical?py:px;
+   const gap=scale*MOB_GAP,vertical=dir%2,base=vertical?py:px;
    for(let j=0;j<i;j++){
     const other=crowdPool[j].point;
     if(Math.abs(vertical?px-other[0]:py-other[1])>gap*.72)continue;
@@ -560,7 +567,8 @@ function drawLane(fraction,now,gpu){
     if(vertical)py=next;else px=next;
    }
   }
-  const side=n.child?child:adult;
+  // 정예는 졸개보다 머리 하나 크다. 그림 조각은 같은 것을 쓴다
+  const cut=n.child?child:adult,side=n.elite?Math.round(cut*1.32):cut;
   // Keep damaged enemies and the leading stretch animated. Distant
   // escorts reuse a single frame and never allocate flashes or gait strips.
   if(n.until>player.time&&n.enemy.elite!=='mist')visibleBars[bars++]=n;
@@ -578,10 +586,10 @@ function drawLane(fraction,now,gpu){
   if(!packed&&n.frameImage!==img&&!img?.naturalWidth){
    if(gpu)gpu.bar(px-3,py-3,6,6,0xffbb99);else{c.fillStyle='#fb9';c.fillRect(px-3,py-3,6,6)}
    n.point[0]=px;n.point[1]=py;n.point[2]=side;
-   n.left=px-8;n.top=py-(side>>1);continue;
+   n.left=px-13;n.top=py-(side>>1);continue;
   }
-  if(n.frameImage!==img||n.frameSize!==side){
-   n.frameImage=img;n.frameSize=side;n.pair=packed?img:crowdTile(img,side);
+  if(n.frameImage!==img||n.frameSize!==cut){
+   n.frameImage=img;n.frameSize=cut;n.pair=packed?img:crowdTile(img,cut);
   }
   const tile=n.pair[(dir<2)===!!(wf||n.fast)?1:0];
   n.point.surface=tile;
@@ -594,9 +602,9 @@ function drawLane(fraction,now,gpu){
   const litGPU=n.flash&&gpu?.flash;
   if(n.flash&&!litGPU&&!tile.flash){
    const lit=tile.flash=document.createElement('canvas');
-   lit.width=lit.height=side;
+   lit.width=lit.height=tile.width;
    const ctx=lit.getContext('2d');ctx.drawImage(tile,0,0);
-   ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,side,side);
+   ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(0,0,tile.width,tile.width);
   }
   const frame=n.flash&&!litGPU?tile.flash:tile;
   if(!gpu&&entry<1)c.globalAlpha=entry;
@@ -608,12 +616,12 @@ function drawLane(fraction,now,gpu){
    if(gpu)(litGPU||gpu.sprite)(frame,x-sx/2,y-sy/2,sx,sy,entry);
    else c.drawImage(frame,x-sx/2,y-sy/2,sx,sy);
   }else if(gpu)(litGPU||gpu.sprite)(frame,px-(side>>1),py-(side>>1)-lift,side,side,entry);
-  else if(compact)c.drawImage(frame,Math.round(px)-(side>>1),Math.round(py)-(side>>1)-lift);
-  else c.drawImage(frame,px-(side>>1),py-(side>>1)-lift);
+  else if(compact)c.drawImage(frame,Math.round(px)-(side>>1),Math.round(py)-(side>>1)-lift,side,side);
+  else c.drawImage(frame,px-(side>>1),py-(side>>1)-lift,side,side);
   if(!gpu&&entry<1)c.globalAlpha=1;
   n.flash=false;
   n.point[0]=px;n.point[1]=py-lift;n.point[2]=side;
-  n.left=px-8;n.top=py-(side>>1)-lift;
+  n.left=px-13;n.top=py-(side>>1)-lift-2;
  }
  for(let pass=0;bars&&pass<2;pass++){
   const back=pass===0;
@@ -621,13 +629,13 @@ function drawLane(fraction,now,gpu){
   for(let i=0;i<bars;i++){
    const n=visibleBars[i];
     if(back&&n.enemy.shieldFloor>0){
-     if(gpu)gpu.bar(n.left-1,n.top-1,18,4,0xbbe6ff);
-     else{c.fillStyle='#bbe6ff';c.fillRect(Math.round(n.left)-1,Math.round(n.top)-1,18,4);c.fillStyle='#421729'}
+     if(gpu)gpu.bar(n.left-1,n.top-1,28,5,0xbbe6ff);
+     else{c.fillStyle='#bbe6ff';c.fillRect(Math.round(n.left)-1,Math.round(n.top)-1,28,5);c.fillStyle='#421729'}
     }
-   const width=back?16:Math.ceil(16*n.hp);
-   if(gpu)gpu.bar(n.left,n.top,width,2,back?0x421729:0xff9069);
+   const width=back?26:Math.ceil(26*n.hp);
+   if(gpu)gpu.bar(n.left,n.top,width,3,back?0x421729:0xff9069);
    // At 1:1 only, an opaque, pixel-aligned fill covers the entire track.
-   else if(!back||px!==w||py!==h||!(n.hp>15/16))c.fillRect(Math.round(n.left),Math.round(n.top),width,2);
+   else if(!back||px!==w||py!==h||!(n.hp>25/26))c.fillRect(Math.round(n.left),Math.round(n.top),width,3);
   }
  }
  visibleBars.length=0;

@@ -497,7 +497,7 @@ function showDamage(field,hits){
   // contact position in the same collision grid as visible walkers.
   const point=globalThis.enemyPaintPoint?.(q.enemy);
   const p=batch&&(!point||(!point[0]&&!point[1]))&&Number.isFinite(q.x)&&Number.isFinite(q.y)
-   ?[q.x*laneWidth*.01,q.y*laneHeight*.01,Math.round(Math.min(laneHeight,laneWidth*.75)*.082)]:point;
+   ?[q.x*laneWidth*.01,q.y*laneHeight*.01,Math.round(Math.min(laneHeight,laneWidth*.75)*.128)]:point;
   const x=p&&laneWidth?p[0]*100/laneWidth:q.x,y=p&&laneHeight?p[1]*100/laneHeight:q.y;
   const rows=(q.lines?.length?q.lines:[q]).slice(-4);
   const recent=old?.enemy===q.enemy&&performance.now()-old.at<220?old.rows:[];

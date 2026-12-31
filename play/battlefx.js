@@ -255,7 +255,7 @@
    if(r.width&&lane.width)return [(r.left+r.width/2-lane.left)*W/lane.width,(r.top+r.height/2-lane.top)*H/lane.height,r.height*H/lane.height];
   }
   const p=globalThis.enemyPaintPoint?.(e);
-  return p||[...px(...pos(e.d)),Math.min(34,H*.082)];
+  return p||[...px(...pos(e.d)),Math.min(80,Math.min(H,W*.75)*.128)];
  }
  function origin(i){
   if(packed()||player.enemies.length>=(globalThis.nyamFxRectLimit||80))return [...px(...unitCenter(i,player.board[i])),20]; // 12-16: 물량 전투 최적화 켬이면 40부터 레이아웃 읽기 없이 칸 중심

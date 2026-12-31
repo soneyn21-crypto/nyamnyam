@@ -117,13 +117,13 @@
    z-index:3;
  }
  #field .enemy {
-   --extent:min(38px,13cqmin - 1px);
-   --bar:clamp(2px,1cqh,3px);
+   --extent:min(150px,20cqmin);
+   --bar:clamp(3px,1.2cqh,6px);
    --sprite:calc(var(--extent) - var(--bar) - 1px);
    width:var(--extent);
    height:var(--extent);
  }
- #field .enemy.boss {--extent:min(66px,15.8cqmin - 1px)}
+ #field .enemy.boss {--extent:min(300px,37cqmin)}
  #field .enemy .piece {
    display:block;
    width:var(--sprite);
