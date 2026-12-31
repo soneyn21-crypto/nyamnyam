@@ -1,5 +1,5 @@
 // The great skill of a six or seven star yorimon. One row is one of them: name and drawn sheet.
-// A sheet (art/fx/finale/<number>.webp) is six 384 px pictures: gather, rise, show itself, burst, scatter, fade.
+// The picture is the thing that makes it that yorimon: its lance, its pan, its bull. It leaves the caster, runs the road and strikes whom it passes.
 window.finale=(()=>{
  const rows={
   76:['해일룡 강습','#7fd4ff'],
@@ -124,30 +124,79 @@ window.finale=(()=>{
   59:['홍염 이빨','#ff7a4a'],
   60:['구미호 불꽃','#ffb27a']
  };
- const sheets=new Map(),cuts=[0,.1,.23,.43,.63,.82,1];
+ // 길 위에서 움직이는 법. 그림(art/fx/road/<번호>.webp)은 그 요리몬의 물건이나 분신 하나이고 오른쪽을 본다.
+ //  d 각도: 창, 화살, 불덩이. 날 끝(그림에서 가리키는 각도)을 가는 쪽으로 돌려 꿰고 지나간다
+ //  s: 구르는 것과 도는 날     b: 짐승과 물결. 가는 쪽을 보고 달린다     f: 위에서 내리찍거나 길에서 솟는다
+ const how={};
+ for(const [k,ids] of Object.entries({
+  d:'1:-22 2 4:-30 6:-8 7:-14 8 9:-48 10:-38 11 14:-28 17:-24 18:-35 19 21:-4 22:-22 23:42 24:42 26:-14 27:-14 31 33 35 36 38 39:-26 41:46 42:-20 45:42 46 49:-20 54 5 61:-34 62:22 64:-22 69 70:36 71 72:-20 74 75:-16 86:-24 102 108:24 116 117 119:-34 120 121',
+  s:'3 40 47 48 56 65 77 80 85 88 97 99 107 67',
+  b:'13 16 20 25 29 30 34 37 43 50 51 52 53 57 58 59 60 63 66 73 76 81 82 83 89 92 93 94 95 96 98 100 103 104 105 109 111 112 113 114 115 118',
+  f:'12 15 28 32 44 55 68 78 79 84 87 90 91 101 106 110'
+ }))for(const v of ids.split(' ')){const [n,a]=v.split(':');how[n]=[k,(+a||0)*Math.PI/180]}
+ const sheets=new Map();
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/finale/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=5';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=1';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  const ready=n=>{warm(n);return !!sheets.get(n)?.naturalWidth};
- function draw(c,a,t,W,H,low){
+ // 맞은 자리의 빛은 그 요리몬의 색을 따른다
+ const tones={};
+ const tone=n=>tones[n]||(tones[n]=(()=>{const v=parseInt((rows[n]?.[1]||'#ffb84a').slice(1),16),r=v>>16,g=v>>8&255,b=v&255,hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo||1,h=(hi===r?(g-b)/d+6:hi===g?(b-r)/d+2:(r-g)/d+4)*60%360;return h<28||h>335?'fire':h<42?'earth':h<62?'holy':h<165?'nature':h<205?'water':h<235?'ice':'magic'})());
+ const ease=u=>1-(1-u)**3,clip=u=>u<0?0:u>1?1:u;
+ const length=a=>a.chart.end+(a.kind0==='zone'?1.6:0)+.3;
+ // t: 스킬이 나간 뒤 흐른 게임 시간(초). spark(x,y,각도,0~1): 맞은 자리
+ function draw(c,a,t,W,H,low,spark){
   const im=sheets.get(a.finale);if(!im?.naturalWidth)return;
-  let i=0;while(i<5&&t>=cuts[i+1])i++;
-  const u=(t-cuts[i])/(cuts[i+1]-cuts[i]),size=a.size;
-  // It stands wholly on the field, over the place it strikes.
-  const half=size*.46,x=Math.max(half,Math.min(W-half,a.cx*W/100)),y=Math.max(half*.86,Math.min(H-half*.86,a.cy*H/100));
-  if(a.great&&!low){c.save();c.globalAlpha=.34*Math.min(1,t*9)*Math.min(1,(1-t)*3.4);c.fillStyle='#0b0820';c.fillRect(0,0,W,H);c.restore()}
-  const pop=i===3?1.1-.1*Math.min(1,u*3):i>3?1+.05*u:1.06-.06*Math.min(1,u*3),s=size*pop,q=im.naturalHeight;
-  c.save();c.globalAlpha=i===5?1-u*u:1;c.imageSmoothingQuality='high';
-  if(i===3&&!low&&impactPrefs.camera){const k=(1-u)*size*.012;c.translate(k*Math.sin(u*46),k*Math.cos(u*39))}
-  c.drawImage(im,i*q,0,q,q,x-s/2,y-s/2,s,s);c.restore();
-  // The name of the blow, once, for the seven star.
-  if(a.great&&t<.72){
-   const [name,color]=rows[a.finale],f=Math.max(15,H*.062),ny=Math.max(H*.17,y-size*.47);
-   c.save();c.globalAlpha=Math.min(1,t*10)*Math.min(1,(.72-t)*7);c.font='900 '+f+'px Kitchen,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-   const nx=Math.max(c.measureText(name).width/2+8,Math.min(W-c.measureText(name).width/2-8,x));
-   c.lineWidth=f*.26;c.strokeStyle='#1c1030';c.strokeText(name,nx,ny);c.fillStyle=color;c.fillText(name,nx,ny);c.restore();
+  const [mode,tip]=how[a.finale]||['b',0],S=H*(a.great?.46:a.jab?.24:a.small?.29:.37),{runs,hits,lead}=a.chart,sx=a.x*W/100,sy=a.y*H/100;
+  const at=l=>{const [x,y]=skillRange.roadPoint(a.d,l);return [x*W/100,y*H/100]};
+  const pad=mode==='d'?.2:.36,keep=(x,y,s)=>[Math.max(s*pad,Math.min(W-s*pad,x)),Math.max(s*pad,Math.min(H-s*pad,y))];
+  const put=(x,y,s,rot,flip,alpha,tall=1)=>{if(alpha<=.01)return;c.save();c.globalAlpha=alpha;c.translate(x,y);if(rot)c.rotate(rot);c.scale(flip?-1:1,tall);c.drawImage(im,-s/2,-s/2,s,s);c.restore()};
+  // 가는 쪽으로 맞춰 놓는다
+  const face=(x,y,dx,dy,s,alpha,spin)=>{
+   const left=dx<-.01||Math.abs(dx)<=.01&&x>W/2;
+   [x,y]=keep(x,y,s);
+   if(mode==='s')put(x,y,s,(left?-1:1)*spin*13,false,alpha);
+   else if(mode==='d'){const h=Math.atan2(dy,dx);left?put(x,y,s,h-Math.PI+tip,true,alpha):put(x,y,s,h-tip,false,alpha)}
+   else put(x,y,s,(left?-1:1)*Math.max(-.3,Math.min(.3,Math.atan2(dy,Math.abs(dx)||1)*.3)),left,alpha);
+  };
+  c.save();c.imageSmoothingQuality='high';
+  for(const r of runs){
+   const passes=a.kind0==='zone'?5:1,step=.4,u0=t-r.at+lead;if(u0<0)continue;
+   const [bx,by]=at(r.from);
+   if(mode==='f'){
+    // 맞는 구간을 따라 쿵, 쿵, 쿵
+    const n=Math.max(1,Math.min(a.kind0==='world'?9:5,Math.round((r.from-r.to)/2.4)));
+    for(let p=0;p<passes;p++)for(let k=0;k<n;k++){
+     const land=r.at+(n>1?r.dur*(k+.5)/n:r.dur*.5)+p*step,v=t-land;if(v<-.17||v>.34)continue;
+     let [x,y]=at(n>1?r.from+(r.to-r.from)*(k+.5)/n:(r.from+r.to)/2);const s=S*(n>2?.86:1);[x,y]=keep(x,y,s);
+     if(v<0){const q=1+v/.17;put(x,y-H*.42*(1-q*q),s*(1.1-.1*q),0,false,Math.min(1,q*3))}
+     else{const q=v/.34,b=Math.exp(-q*7)*Math.cos(q*16);put(x,y+s*.07*b,s*(1+.1*b),0,false,q<.6?1:1-(q-.6)/.4,1-.2*b)}
+    }
+    continue;
+   }
+   // 자리에서 뛰어나와 길로
+   if(u0<lead){const q=ease(u0/lead),x=sx+(bx-sx)*q,y=sy+(by-sy)*q-H*.1*Math.sin(q*Math.PI);face(x,y,bx-sx,by-sy,S*(.4+.6*q),Math.min(1,u0/lead*4),t);continue}
+   const run=t-r.at;
+   if(r.from===r.to){
+    // 하나만 노린 한 방: 꽂힌 채 부르르 떨고 사라진다
+    const q=run/.34;if(q>1)continue;const k=(1-q)*S*.05;face(bx+k*Math.sin(run*90),by,bx-sx,by-sy,S*(1.14-.14*Math.min(1,q*4)),q<.55?1:1-(q-.55)/.45,t);continue
+   }
+   const span=passes>1?step:r.dur,lap=Math.min(passes-1,Math.floor(run/span)),u=(run-lap*span)/span;
+   const place=v=>{const back=lap%2,w=back?1-v:v,l=r.from+(r.to-r.from)*w,[x,y]=at(l),[x2,y2]=at(l+(back?.25:-.25));return [x,y,x2-x,y2-y]};
+   const over=u>1?(u-1)*span/.24:0;if(over>=1)continue;
+   if(!low)for(let g=3;g;g--){const v=u-g*.055*.5/span;if(v>0){const [x,y,dx,dy]=place(v);face(x,y,dx,dy,S*(1-.05*g),(1-over)*[0,.34,.2,.1][g],t-g*.03)}}
+   const [x,y,dx,dy]=place(u);face(x,y,dx,dy,S,1-over*over,t);
+  }
+  c.restore();
+  for(const h of hits){const v=(t-h.at)/.3;if(v>=0&&v<1)spark(h,v)}
+  // 누가 무엇을 썼는지는 쓴 요리몬 머리 위에
+  if(t<1&&!a.small){
+   const [name,color]=rows[a.finale],f=Math.max(11,H*(a.great?.05:.04)),y=Math.max(f*.8,sy-H*.115);
+   c.save();c.globalAlpha=Math.min(1,t*9)*Math.min(1,(1-t)*5);c.font='900 '+f+'px Kitchen,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+   const w=c.measureText(name).width/2+6,x=Math.max(w,Math.min(W-w,sx));
+   c.lineWidth=f*.28;c.strokeStyle='#1c1030';c.strokeText(name,x,y);c.fillStyle=color;c.fillText(name,x,y);c.restore();
   }
  }
- return {rows,forget:n=>sheets.delete(n),warm,ready,draw,has:n=>!!rows[n]};
+ return {rows,how,tone,forget:n=>sheets.delete(n),warm,ready,draw,length,has:n=>!!rows[n]};
 })();

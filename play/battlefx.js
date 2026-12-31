@@ -1749,6 +1749,7 @@
   // All actual victims flash together, including agents outside ordinary reach.
   for(const [x,y] of points)stamp('hit-flash',x*W/100,y*H/100,42*(1-t),42*(1-t),alpha*.83,t*3,0,true);
  }
+ const IMPACT={fire:'sheet-hit-fire',ice:'sheet-hit-ice',water:'sheet-hit-water',nature:'sheet-hit-nature',magic:'sheet-hit-space',holy:'sheet-hit-holy',earth:'sheet-hit-earth',lightning:'sheet-hit-lightning'};
  function draw(c,t){
   if(c.area.kind==='rigContact'){
    const {n,x,y,size}=c.area;ctx.save();ctx.translate(x*W*.01,y*H*.01);ctx.scale(size,size)
@@ -1759,7 +1760,11 @@
    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
    regalia.trail(ctx,n,r,t,key,c.area.skill);ctx.restore();return;
   }
-  if(c.area.kind==='finale')return finale.draw(ctx,c.area,t,W,H,c.dense&&globalThis.stdPower?.low);
+  if(c.area.kind==='finale')return finale.draw(ctx,c.area,c.clock,W,H,c.dense||globalThis.stdPower?.low,(h,v)=>{
+   const p=h.e&&globalThis.enemyPaintPoint?.(h.e);if(p&&(p[0]||p[1]))h.spot=[p[0],p[1]];else if(!h.spot)h.spot=pos(h.e.d).map((q,k)=>q*(k?H:W)/100);
+   const [x,y]=h.spot,d=H*(c.area.great?.2:c.area.small?.14:.17);
+   stamp(IMPACT[finale.tone(c.area.finale)],x,y,d,d,Math.min(1,(1-v)*2.6),0,v,true);
+  });
   if(c.area.kind==='focus')return drawFocus(c.area,t);
   if(c.area.kind==='charged')return charged(c.area,t);
   if(c.area.sovereign){
@@ -1848,6 +1853,13 @@
     if(miss>0){c.extra=(c.extra||0)+miss;c.start+=miss}
    }
    c.elapsed=now-c.start;
+   if(c.area.kind==='finale'){
+    // 그림의 시계는 게임 시간을 따른다. 판정은 0.1초마다라 사이를 메운다
+    const sim=player.time-c.time,step=Math.min(.1,Math.max(0,now-(c.seen??now))/1000)*speed;c.seen=now;
+    c.clock=c.clock==null?sim:Math.min(sim+.1,Math.max(sim-.04,c.clock+step));
+    if(c.clock>=finale.length(c.area)||sim<-.05){retireCast(c);continue}
+    draw(c,0);continue;
+   }
    const t=!c.area.sovereign&&c.area.kind==='zone'?Math.min(1,Math.max((player.time-c.time)/2,Math.min(.12,c.elapsed/2000))):c.elapsed/c.ms;
    if(t>=1||t<-.1){retireCast(c);continue}
    draw(c,clamp(t));
@@ -1912,6 +1924,21 @@
   accentAt.set(u,performance.now());
   const no=Number(globalThis.art53?.resolve(u.id)?.slice(1));
   const signature=globalThis.sovereign?.has(no);
+  // 여섯별과 일곱별의 필살기. 길을 달리며 때린다. 한꺼번에 많이 나오면 나머지는 맞은 자리만 친다
+  if(!area.contactOnly&&area.chart&&globalThis.finale?.has(no)&&finale.ready(no)){
+   let live=0;for(const c of casts)if(c.area.kind==='finale')live++;
+   globalThis.crownRig?.pulse(i,area);
+   if(live<(globalThis.stdPower?.low||dense?3:5)){globalThis.regalia?.accent(no);enqueue({...area,kind:'finale',kind0:area.kind,finale:no,great:rank>=3,small:rank<2},[],1e6)}
+   else focus(area.element,area.kind,area.cx*W/100,area.cy*H/100,Math.min(area.w*W,area.h*H)/100*1.62,true);
+   return;
+  }
+  // 평타는 자기 무기로 맞은 적만 짧게 찌른다. 화면을 덮는 도형을 쓰지 않는다(대표 2026-12-31)
+  if(area.contactOnly&&victims[0]&&globalThis.finale?.has(no)&&finale.ready(no)){
+   let live=0;for(const c of casts)if(c.area.jab)live++;
+   nextContact=performance.now()+(globalThis.stdPower?.low||dense?365:280);lastSignature.set(u,performance.now());
+   if(live<3)enqueue({...area,kind:'finale',kind0:'strike',finale:no,small:true,jab:true,chart:{lead:0,runs:[{from:0,to:0,at:0,dur:0}],hits:[{e:victims[0],at:0}],end:0}},[],1e6);
+   return;
+  }
   if(signature){
    // Keep the mid-tier cue local even when its roster card has signature art.
    // Expand the painting only. The simulation already resolved all victims.
@@ -1936,12 +1963,6 @@
     hits:[],size:H*.28,echo:true},[],345);
    return;
   }
-  // A six star without a crown rig still has its own drawn skill.
-  if(!signature&&!area.contactOnly&&rank>=2&&globalThis.finale?.has(no)&&finale.ready(no)&&![...casts].some(c=>c.area.finale&&c.elapsed<c.ms*.6)){
-   globalThis.crownRig?.pulse(i,area);globalThis.regalia?.accent(no);
-   enqueue({...area,kind:'finale',finale:no,great:rank>=3,size:Math.min(W*.62,H*.74)},[],1150/Math.sqrt(Math.max(1,speed)));
-   return
-  }
   if(!signature&&(rank===1||!hasRoom(false))){
    const target=victims.find(e=>e.uid===area.uid);
    const hit=target&&globalThis.enemyPaintPoint?.(target);
@@ -1953,13 +1974,6 @@
   }
   if(signature){
    if(!area.contactOnly)lastFullCast.set(u,performance.now());
-   // Its own drawn blow, on the charged skill only. While one is still standing the next takes the smaller form below.
-   if(!area.contactOnly&&rank>=2&&globalThis.finale?.has(no)&&finale.ready(no)&&![...casts].some(c=>c.area.finale&&c.elapsed<c.ms*.6)){
-    globalThis.crownRig?.pulse(i,area);globalThis.regalia?.accent(no);
-    const great=rank>=3;
-    enqueue({...area,kind:'finale',finale:no,great,size:Math.min(W*.62,H*(great?1.02:.74))},[],(great?1500:1150)/Math.sqrt(Math.max(1,speed)));
-    return
-   }
    globalThis.crownRig?.pulse(i,area)
    if(!area.contactOnly||rank>=2)globalThis.regalia?.accent(no)
    enqueue({...area,sovereign:no,from:[area.x*W/100,area.y*H/100],size:H*.48,hits:victims.slice(0,dense?4:12).map(e=>art53.paintPoint(e,...pos(e.d)))},[],Math.max(rank>=3?1080:rank===2?940:545,760/Math.sqrt(speed)))
@@ -1999,7 +2013,7 @@
  const freeCasts=[];
  function retireCast(c){
   casts.delete(c);
-  c.area=c.points=null;c.elapsed=undefined;c.extra=0;c.presented=false;
+  c.area=c.points=null;c.elapsed=c.clock=c.seen=undefined;c.extra=0;c.presented=false;
   if(freeCasts.length<48)freeCasts.push(c);
  }
  function enqueue(area,points,ms,delay=0){
