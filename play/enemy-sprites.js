@@ -361,7 +361,7 @@ function primeLane52(side){
  }
  laneWorker52?.terminate();laneWorker52=null;
  try{
-  const worker=laneWorker52=new Worker('lane-worker52.js?v=lane112');
+  const worker=laneWorker52=new Worker('lane-worker52.js?v=lane113');
   worker.onmessage=e=>{
    if(laneWorker52!==worker)return;
    laneWorker52=null;

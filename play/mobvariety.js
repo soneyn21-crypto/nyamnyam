@@ -3,7 +3,7 @@
 (()=>{
  'use strict';
  // 정예는 험상궂은 악당으로. 웃는 구름과 두더지는 쓰지 않는다(대표 2026-12-31 "적은 너무 하찮게만 생겼어")
- const eliteArt={iron:'n_potknight',mirror:'n_coconut',thief:'n_onion',sprint:'n_chili',split:'n_moldbun',mist:'n_sourmilk',bless:'n_shroom'};
+ const eliteArt={iron:'v_icelord',mirror:'v_clamknight',thief:'v_blackgarlic',sprint:'v_chilihound',split:'v_moldorc',mist:'v_plaguechef',bless:'v_warlord'};
  const POOL={
   child:['bean','grape','axolotl'],
   normal:['raccoon','mouse','cat','pcat','mfox','pfox','monkey','tmonkey','rabbit','hedge','wmole','sheep','csheep','llama','lduck','kiwibird','toucan','rbird','imp','corn','broc','cheese','choco','cupcake','icecream','tmush','ginkgo'],
@@ -16,12 +16,13 @@
  POOL.normal.push('g_ex05','g_friedEgg','g_goldCrab','g_grilledFish','g_kimbap','g_pasta','g_pekingDuck','g_porcini','g_pudding','g_r06curryhq','g_salmonSushi','g_soup','g_strawberryCake','g_trufflePasta','g_tunaRose');
  POOL.armor.push('g_abaloneMoon','g_azureDragon','g_bisqueRamen','g_blackRisotto','g_blini','g_cheeseToast','g_ex27','g_foieOpera','g_lambCrown','g_ricecake','g_thermidor','g_wagyu');
  POOL.split.push('g_u23','g_u41','g_u42','g_u43','g_u44','g_u45','g_u51','g_u53','g_u55','g_u56','g_u57','g_u58','g_u59','g_u60','g_u61','g_u62','g_u63','g_u65');
- // 12-16 대표 '기존 몬스터 퀄리티 쓰레기 — 새로 만들어': 아레나로 새로 그린 음식 악당(걷기 4칸 포함)이 있으면 그 종류는 새 몬스터만 씀
- {const NEW={child:['crumb','pea','seed','sugar'],normal:['moldbun','sourmilk','rotapple','burntoast','onion','radish','shroom'],
-   fast:['fly','rat','chili','ant','wasp','noodle','shrimp','beetle'],armor:['potknight','coconut','pineapple','crab','baguette','panturtle'],
-   split:['moldbun','shroom','rotapple']};
+ // 12-31 대표 "적은 너무 하찮게만 생겼어": 보스 부하처럼 생긴 악당 20종으로 갈았다. 갈라져 나온 새끼는 어미와 같은 모습이다.
+ // 원본과 만드는 도구는 운영 저장소 handoff/20261231-mobs 에 있다.
+ {const pulp=['moldorc','kimchighoul','rotpump'];
+  const NEW={child:pulp,split:pulp,normal:['burnguard','moldorc','rotpump','kimchighoul','blackgarlic','boneham','oliveguard'],
+   fast:['chilihound','squidrider','frostbat','wasabiraptor','pepperwasp'],armor:['ironpot','crabtank','durian','walnut','clamknight']};
   const have=new Set(window.NYAM_MOB_WALK||[]);
-  for(const t in NEW){const l=NEW[t].map(n=>'n_'+n).filter(n=>have.has(n));if(l.length)POOL[t]=l}}
+  for(const t in NEW){const l=NEW[t].map(n=>'v_'+n).filter(n=>have.has(n));if(l.length)POOL[t]=l}}
  const stageKey=()=>{try{return (player?.stageNo||1)*31+(player?.levelNo||1)*7}catch{return 7}};
  // 한 판에 종류별 3가지 외형을 골라 섞어 씀(판마다 바뀜)
  function pick(type,uid,elite){

@@ -98,7 +98,9 @@ let who='';const after=(d,f)=>{const w=who;later.push({t:G.T+d,f(){who=w;f()}})}
 const at=u=>({x:W*POS[u.i][0],y:H*PY(POS[u.i][1])});
 const S=()=>G.S,cur=G.cur=()=>S().farm?S().stage-1:S().stage;
 const hostOf=G.hostOf=N.hostOf,mapOf=G.mapOf=s=>(Math.floor((s-1)/10)%20)+1;
-const mobsOf=s=>{const k=Math.floor((s-1)/10),n=A.mobs.length;return[0,1,2,3].map(i=>(k*5+i*7)%n)};
+// 단계에는 새 악당만 나온다. 자루 멘 양파와 생쥐는 도둑 던전에만 남겼다(대표 2026-12-31 "적은 너무 하찮게만 생겼어")
+const FOE=A.mobs.map((m,i)=>m[0].startsWith('v_')?i:-1).filter(i=>i>=0);
+const mobsOf=s=>{const k=Math.floor((s-1)/10),n=FOE.length;return[0,1,2,3].map(i=>FOE[(k*3+i*7)%n])};
 const deckNow=G.deckNow=()=>{const s=S();return G.phase==='boss'&&s.opt.sw&&s.deck[1].some(Boolean)?1:0};
 let warmAll=0;function warm(){const s=S();G.heroPic(G.heroKey(s));if(!warmAll){warmAll=1;setTimeout(()=>{warmAll=2;warm()},5000)}for(const d of warmAll<2?[s.deck[deckNow()]]:G.sd?[...s.deck,G.sd]:s.deck)for(const id of d)if(id){spr(id,s.units[id]?.f||1);const e=BY[id].el;for(const k of ['_pre','_hit','_body','_mark'])im('fx/'+e+k);im('fx/'+e)}
  for(const k of ['dust','shock','crack','slash','claw','spark','coins','pop'])im('fx/'+k);im('mob/all');im('map/'+mapOf(s.stage));im('map/'+mapOf(s.stage+3));im('b/'+hostOf(s.stage));for(const k in N.DUN)if(s.best>=N.DOPEN)im('b/'+N.DUN[k].b)}
@@ -161,7 +163,7 @@ const dunEnd=w=>{const d=G.dun;G.dun=null;G.hold=d.k?d:null;foes=[];later=[];sho
 G.dunQuit=()=>G.dun&&dunEnd(false);
 function begin(first){const s=cur(),b=N.isBoss(s)&&!S().farm;if(oldBg&&mapOf(s)!==oldBg)fade=1;oldBg=mapOf(s);G.farmS=s;foes=[];queue=b?1:N.mobCount(s);spawnT=first?.2:.45;const was=deckNow();G.phase=b?'boss':'mob';G.sd=null;if(b&&S().opt.ts){const d=N.tasteDeck(S(),hostOf(s),null,s);if(N.dps(S(),s,d)+lg(C.bossTime*.85)>=N.bossHp(s))G.sd=d}G.bossT=C.bossTime;line();st=N.stats(S(),G.deck());warm();emit('head');if(b){emit('sfx','boss');if(!G.sd&&deckNow()!==was)emit('toast','보스 덱!')}}
 function mk(boss){if(boss&&G.dun){const o=G.dun,k=o.h||o.b||DM[o.k].b,d=A.boss[k],q=q0()*(o.k==='king'?1.22:1);return{vx:0,z:0,vz:0,rot:0,vr:0,stun:0,b:R()*9,hit:0,atk:2,hp:1,el:{},boss,img:'b/'+k,sx:0,sy:0,sw:0,w:Math.min(1.25,d[0]/d[1])*182*q,h:Math.min(1.25,d[0]/d[1])/(d[0]/d[1])*182*q,x:W+110,y:H*PY(.8),to:W*.71,L:o.L??(o.h?N.bossHp(o.s):N.dunHp(o.l)),main:1,v:170,m:5,rule:DM[o.k]?o.k:0}}const s=G.farmS,t=N.areaTrait(s),q=q0(),base={vx:0,z:0,vz:0,rot:0,vr:0,stun:0,b:R()*9,hit:0,atk:1+R(),hp:1,el:{}};if(boss){const k=hostOf(s),d=A.boss[k];return{...base,boss,img:'b/'+k,sx:0,sy:0,sw:0,w:d[0]/d[1]*150*q,h:150*q,x:W+70,y:H*.82,to:W*.75,L:N.bossHp(s),v:150,m:5,atk:2}}
- const i=mobsOf(s)[Math.floor(R()*4)],m=A.mobs[i],h=62*q*(t==='hard'?1.15:t==='swarm'?.85:1),k=h/Math.max(m[1],m[2]),r=R();return{...base,img:'mob/all',sx:i%6*200,sy:Math.floor(i/6)*200,sw:m[1],sh:m[2],w:m[1]*k,h:m[2]*k,x:W+30+R()*20,y:H*PY(.56+r*.38),to:W*(.64+R()*(r>.45?.14:.27)),L:N.mobHp(s),v:t==='rush'?330:t==='calm'?170:225,m:1}}
+ const i=mobsOf(s)[Math.floor(R()*4)],m=A.mobs[i],h=71*q*(t==='hard'?1.15:t==='swarm'?.85:1),k=h/Math.max(m[1],m[2]),r=R();return{...base,img:'mob/all',sx:i%6*200,sy:Math.floor(i/6)*200,sw:m[1],sh:m[2],w:m[1]*k,h:m[2]*k,x:W+30+R()*20,y:H*PY(.56+r*.38),to:W*(.64+R()*(r>.45?.14:.27)),L:N.mobHp(s),v:t==='rush'?330:t==='calm'?170:225,m:1}}
 const alive=()=>foes.filter(f=>f.hp>0&&f.x<W-6&&f.x>4);
 const near=n=>alive().sort((a,b)=>a.x-b.x).slice(0,n);
 // 화면이 꺼졌거나 다른 창이 전투를 다 덮고 있으면 이펙트를 만들지 않는다. 피해와 보상 계산은 그대로 돈다
