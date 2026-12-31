@@ -1286,7 +1286,7 @@
  const art=new Map(),casts=new Set();
  const canvas=document.createElement('canvas'),ctx=combatPen(canvas);
  canvas.className='skillRangeArt';canvas.setAttribute('aria-hidden','true');
- canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;contain:strict';
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10;contain:strict';
  const lookup={
   lightning:['sheet-hit-lightning','wp-laser','sl-arc-bolt','sk-chain'],
   fire:['sk-area','sk-pierce','sl-rise-fire','wp-cannon'],
@@ -1541,6 +1541,8 @@
  }
  fx.chargedHit=c=>{
   if(!impactPrefs.sprites||!(c.u.rangeEnergy>0))return;
+  // 제 그림이 있는 요리몬은 평타에 긴 광선과 사슬을 쏘지 않는다. 스킬보다 커 보였다(대표 2027-01-01)
+  if(globalThis.finale?.has(Number(globalThis.art53?.resolve(c.u.id)?.slice(1))))return;
   const now=performance.now(),lite=globalThis.stdPower?.low||player.enemies.length>=80;
   if(!hasRoom(false)||now-(accentAt.get(c.u)??-Infinity)<(lite?680:520))return;
   if(!surface())return;
@@ -1762,7 +1764,7 @@
   }
   if(c.area.kind==='finale')return finale.draw(ctx,c.area,c.clock,W,H,c.dense||globalThis.stdPower?.low,(h,v)=>{
    const p=h.e&&globalThis.enemyPaintPoint?.(h.e);if(p&&(p[0]||p[1]))h.spot=[p[0],p[1]];else if(!h.spot)h.spot=pos(h.e.d).map((q,k)=>q*(k?H:W)/100);
-   const [x,y]=h.spot,d=H*(c.area.great?.2:c.area.small?.14:.17);
+   const [x,y]=h.spot,d=H*(c.area.jab?.1:.15);
    stamp(IMPACT[finale.tone(c.area.finale)],x,y,d,d,Math.min(1,(1-v)*2.6),0,v,true);
   });
   if(c.area.kind==='focus')return drawFocus(c.area,t);
@@ -1841,7 +1843,9 @@
     (globalThis.stdTurn?.on()&&stdTurn.phase==='prep')){clear();return}
   if(paused||modal){raf=battleScene.request(paint);return}
   ctx.clearRect(0,0,W,H);
-  for(const c of casts){
+  // 스킬 그림은 늘 맨 위에 그린다
+  const big=c=>c.area.kind==='finale'&&!c.area.jab;
+  for(const c of [...casts].sort((a,b)=>big(a)-big(b))){
    if(now<c.start)continue;
    if((c.area.sovereign||c.area.kind==='focus'||c.area.primary)&&!c.presented){
     c.presented=true;
@@ -1913,7 +1917,8 @@
   if(!playing||ended||paused||modal||document.hidden)return;
   const rank=fx.tier(u.id,u.grade);
   if(!area.contactOnly)fx.preferRange(i,u,rank,area,victims);
-  if(!rank||!Number.isFinite(area.cx+area.cy))return;
+  // 낮은 등급도 제 스킬 그림은 나온다
+  if(!rank&&(area.contactOnly||!globalThis.finale?.has(Number(globalThis.art53?.resolve(u.id)?.slice(1))))||!Number.isFinite(area.cx+area.cy))return;
   const world=area.kind==='world';
   const cue={strike:'burst',ring:'area',blast:'area',line:'pierce',cross:'chain',fan:'pierce',
    zone:area.element==='fire'?'burn':'zone'};
@@ -1925,15 +1930,17 @@
   const no=Number(globalThis.art53?.resolve(u.id)?.slice(1));
   const signature=globalThis.sovereign?.has(no);
   // 여섯별과 일곱별의 필살기. 길을 달리며 때린다. 한꺼번에 많이 나오면 나머지는 맞은 자리만 친다
-  if(!area.contactOnly&&area.chart&&globalThis.finale?.has(no)&&finale.ready(no)){
-   let live=0;for(const c of casts)if(c.area.kind==='finale')live++;
+  if(!area.contactOnly&&area.chart&&globalThis.finale?.has(no)){
+   finale.warm(no);
+   let live=0;for(const c of casts)if(c.area.kind==='finale'&&!c.area.jab)live++;
    globalThis.crownRig?.pulse(i,area);
-   if(live<(globalThis.stdPower?.low||dense?3:5)){globalThis.regalia?.accent(no);enqueue({...area,kind:'finale',kind0:area.kind,finale:no,great:rank>=3,small:rank<2},[],1e6)}
+   if(live<(globalThis.stdPower?.low||dense?4:6)){globalThis.regalia?.accent(no);enqueue({...area,kind:'finale',kind0:area.kind,finale:no,great:rank>=3,small:rank<2},[],1e6)}
    else focus(area.element,area.kind,area.cx*W/100,area.cy*H/100,Math.min(area.w*W,area.h*H)/100*1.62,true);
    return;
   }
   // 평타는 자기 무기로 맞은 적만 짧게 찌른다. 화면을 덮는 도형을 쓰지 않는다(대표 2026-12-31)
-  if(area.contactOnly&&victims[0]&&globalThis.finale?.has(no)&&finale.ready(no)){
+  if(area.contactOnly&&victims[0]&&globalThis.finale?.has(no)){
+   finale.warm(no);
    let live=0;for(const c of casts)if(c.area.jab)live++;
    nextContact=performance.now()+(globalThis.stdPower?.low||dense?365:280);lastSignature.set(u,performance.now());
    if(live<3)enqueue({...area,kind:'finale',kind0:'strike',finale:no,small:true,jab:true,chart:{lead:0,runs:[{from:0,to:0,at:0,dur:0}],hits:[{e:victims[0],at:0}],end:0}},[],1e6);

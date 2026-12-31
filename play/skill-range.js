@@ -122,13 +122,13 @@
   const rel=e=>((roadDistance(e.d)-aim)%whole+whole*1.5)%whole-whole/2;
   const list=victims.map(e=>({e,l:rel(e)})).sort((a,b)=>b.l-a.l),runs=[],hits=[];
   const add=(from,to,at,dur,who)=>{runs.push({from,to,at,dur});for(const h of who)hits.push({e:h.e,uid:h.e.uid,at:at+dur*(from===to?0:Math.max(0,Math.min(1,(from-h.l)/(from-to))))})};
-  if(area.kind==='world')add(whole/2,-whole/2,LEAD,1.1,list);
-  else if(area.kind in REACH){const r=REACH[area.kind];add(r,-r,LEAD,r?.16+.09*r:0,list)}
+  if(area.kind==='world')add(whole/2,-whole/2,LEAD,1.4,list);
+  else if(area.kind in REACH){const r=REACH[area.kind];add(r,-r,LEAD,r?.3+.12*r:0,list)}
   else{
    // 길이 꺾여 떨어진 무리는 따로 달린다. 많아야 셋
    const packs=[];for(const h of list){const last=packs.at(-1);if(last&&(last.at(-1).l-h.l<=2||packs.length===3))last.push(h);else packs.push([h])}
    packs.sort((a,b)=>b.some(h=>h.uid===area.uid)-a.some(h=>h.uid===area.uid));
-   packs.forEach((q,k)=>{const from=q[0].l+1,to=q.at(-1).l-1;add(from,to,LEAD+k*.1,Math.min(.75,.16+.06*(from-to)),q)});
+   packs.forEach((q,k)=>{const from=q[0].l+1,to=q.at(-1).l-1;add(from,to,LEAD+k*.1,Math.min(1.05,.34+.075*(from-to)),q)});
   }
   hits.sort((a,b)=>a.at-b.at);
   return {lead:LEAD,runs,hits,end:Math.max(...runs.map(r=>r.at+r.dur))};

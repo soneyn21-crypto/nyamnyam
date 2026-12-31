@@ -2,9 +2,9 @@
 // 새 스킨을 넣는 법은 nyam-ops/tools/nyam-skins/README.md. 원래 요리몬 번호 뒤에 s 를 붙인 그림을 쓴다.
 window.yoriSkin=(()=>{
  const list={
-  103:{name:'설화 백봉황',base:'오골 흑봉황',dish:'오골계 삼계탕',blow:'설화 봉황참',color:'#9fe3ff',back:'sea100',shot:105,price:690,story:'눈 내린 매화 가지에 내려앉은 하얀 봉황'},
-  104:{name:'백자 청화룡',base:'숯불 뇌룡왕',dish:'장어 숯불구이',blow:'청화 천뢰',color:'#6fc4ff',back:'sea100',shot:100,price:690,story:'금으로 이어 붙인 백자에 모란을 두른 용'},
-  106:{name:'단청 현무',base:'갈비성채 현무',dish:'갈비찜',blow:'봉화 대지진',color:'#ffb04a',back:'realm0',shot:26,price:690,story:'등에 궁궐을 지고 봉화를 밝힌 현무'}
+  103:{name:'설화 백봉황',base:'오골 흑봉황',dish:'오골계 삼계탕',blow:'설화 봉황참',color:'#9fe3ff',back:'sea100',shot:122,price:690,story:'눈 내린 매화 가지에 내려앉은 하얀 봉황'},
+  104:{name:'백자 청화룡',base:'숯불 뇌룡왕',dish:'장어 숯불구이',blow:'청화 천뢰',color:'#6fc4ff',back:'sea100',shot:123,price:690,story:'금으로 이어 붙인 백자에 모란을 두른 용'},
+  106:{name:'단청 현무',base:'갈비성채 현무',dish:'갈비찜',blow:'봉화 대지진',color:'#ffb04a',back:'realm0',shot:124,price:690,story:'등에 궁궐을 지고 봉화를 밝힌 현무'}
  };
  const slot=n=>'y'+n,worn=n=>!!list[n]&&document.body.dataset[slot(n)+'Skin']==='ys-'+n;
  // 그림 파일 이름: 장착했으면 104 대신 104s

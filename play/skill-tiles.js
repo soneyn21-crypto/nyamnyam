@@ -31,8 +31,8 @@
   const g=pool[next=(next+1)%MAX],tile=Math.min(area.w*svg.clientWidth,area.h*svg.clientHeight)/100||36,c=COLOR[area.element]||'#ffe27a',low=!!globalThis.stdPower?.low;
   const [wide,core]=g.children;
   // 가장자리는 옅고 가운데가 밝은 띠. 폭을 달리한 두 겹이면 번진 빛처럼 보인다
-  wide.setAttribute('d',d);wide.setAttribute('stroke',c);wide.setAttribute('stroke-width',tile*.94);wide.setAttribute('stroke-opacity','.3');
-  core.setAttribute('d',d);core.setAttribute('stroke',c);core.setAttribute('stroke-width',tile*.66);core.setAttribute('stroke-opacity','.42');
+  wide.setAttribute('d',d);wide.setAttribute('stroke',c);wide.setAttribute('stroke-width',tile*.94);wide.setAttribute('stroke-opacity','.16');
+  core.setAttribute('d',d);core.setAttribute('stroke',c);core.setAttribute('stroke-width',tile*.66);core.setAttribute('stroke-opacity','.24');
   g.getAnimations?.().forEach(a=>a.cancel());
   g.animate(low?[{opacity:1},{opacity:1,offset:.7},{opacity:0}]:[{opacity:0},{opacity:1,offset:.16},{opacity:.9,offset:.62},{opacity:0}],{duration:LIFE,easing:'ease-out'});
  }
