@@ -131,4 +131,7 @@
  #collectionLab .recipeCard>.itemEdge,.inventory .recipeCard>.itemEdge{display:none!important}
  html body #collectionLab article[aria-pressed=true]>small{color:#ffeec2!important}
  #collectionLab aside>b+b{margin-left:6px!important}
+ /* 진 뒤 '강해지는 방법' 단추: 설명 글이 아래 금테에 걸쳤다 */
+ html body .growGuide .growSteps button{padding:max(15px,4.4dvh) 12px max(19px,5.4dvh)!important;gap:max(3px,.8dvh)!important}
+ html body .growGuide .growSteps small{white-space:nowrap!important;font-size:clamp(9.5px,1.28vw,16px)!important;letter-spacing:-.3px}
 }
