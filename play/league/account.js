@@ -1,5 +1,5 @@
 (()=>{
- const cloud=location.hostname.endsWith('.github.io')
+ const cloud=!/^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname)
  const keys=['nyam.recipe.solo.progress.v1',...['collection','heroes','tutorial','foil','stageUnlock','nick','sys','firstGuide'].map(x=>'nyamnyam.play.'+x+'.v1')]
  // Progress that older clients kept only on the device. Never transfer device
  // settings, login tokens or a guest's progress into an existing account.

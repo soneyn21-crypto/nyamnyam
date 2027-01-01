@@ -693,6 +693,7 @@
  function mailPush(id,t,reward){if(S.mail.some(m=>m.id===id))return;S.mail.push({id,t,reward,at:now()});}
  function mailClaim(id){const m=S.mail.find(x=>x.id===id);if(!m||m.claimed)return null;m.claimed=true;grant(m.reward);return save()?m.reward:null}
  const NOTICES=[
+  {id:'n0102',t:'소탕과 온라인',b:'별 3개로 깬 스테이지는 소탕으로 바로 보상을 받아요. 매일 3번은 무료예요. 로비 아래에 온라인이 생겼어요. 공개 대전과 친구 방, 협동전을 해 보세요. 하루 첫 온라인 경기에는 뽑기권 2장을 드려요.'},
   {id:'n1226',t:'성장과 친구 초대',b:'로비 오른쪽 위에 성장과 친구 초대가 생겼어요. 주방은 골드로 올리고, 손맛은 출전해서 이기면, 족보 숙련은 족보를 만들면 올라요. 전용 필살기는 이제 모든 요리몬이 ★6부터 써요.'},
   {id:'n1215',t:'새 카드 뽑기 오픈',b:'1·30·100회 뽑기와 천장이 생겼어요.'},
   {id:'n1215b',t:'★8 신수 소환',b:'매주 다른 신수가 와요. 조각 100개면 확정이에요.'},

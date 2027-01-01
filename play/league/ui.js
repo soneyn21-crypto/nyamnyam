@@ -1,5 +1,5 @@
 import {rooms} from './rooms.js?v=one43'
-const staticHost=location.hostname.endsWith('.github.io')
+const staticHost=!/^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname)
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:5px}
