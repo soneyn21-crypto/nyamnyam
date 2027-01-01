@@ -600,8 +600,11 @@ function revealHand(original,rerolling=false,automatic=false){
   },ms));
   let end=0;const stops=[];
   moving.forEach((s,i)=>{
-    const tension=i===moving.length-1&&handPower[key]>=5;
-    end=still?0:automatic?115+i*48:260+i*105+(tension?240:0);
+    // 2027-01-02: 너무 빨리 지나가 긴장감이 없다는 말. 한 장씩 또박또박 멎고, 마지막 장은 뜸을 들인다.
+    // 좋은 패일수록 마지막 장이 더 늦게 멎는다. 도는 동안 눌러도 바로 받으므로 기다림이 강제되지는 않는다.
+    const last=i===moving.length-1&&moving.length>1,good=handPower[key]||0;
+    const tension=last?(good>=5?420:good>=3?260:150):0;
+    end=still?0:automatic?230+i*115+tension*.7:320+i*140+tension;
     stops.push(end);
     const f=s.querySelector('.food');
     if(!still)spinStrip(s,f,i,h[slots.indexOf(s)],end);

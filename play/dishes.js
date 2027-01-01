@@ -495,6 +495,8 @@ function queueLossPaint(){
  lossPen??=combatPen(lossLane);
  if(!lossPaint)lossPaint=battleScene.request(paintLossLane);
 }
+// 첫 타격에 그림판을 만드느라 멎지 않게, 준비 단계의 한가한 틈에 미리 만들어 둔다
+globalThis.warmLossLane=()=>{if(!lossLane.isConnected)$('enemies').append(lossLane);lossPen??=combatPen(lossLane)};
 function showDamage(field,hits){
  const all=player.enemies.length<80,group=all||hits.length>1;
  if(typeof crowdSize!=='undefined'&&crowdSize&&!all&&(speed===3||globalThis.stdPower?.low||

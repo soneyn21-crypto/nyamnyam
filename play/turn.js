@@ -183,6 +183,7 @@ body[data-turn="fight"] .pairSpark{display:none}
   hudText('fightPreview',w===rounds?'남은 적 모두 처치':w===rounds-1?(bossStage(s)?'보스 등장':'정예 등장'):NEXT[w]);
  }
  function enterPrep(s){
+  (globalThis.requestIdleCallback||setTimeout)(()=>{try{globalThis.warmLossLane?.()}catch{}});
   if(phase==='fight')cancelUnitDrag();
   phase='prep';
   if(s.guardian)window.divinity41?.restTurn(s);
