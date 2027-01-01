@@ -77,9 +77,9 @@
     pane.append(g);
    },
    rank(v){
-    const note=make('p','note');note.append('전투에서 족보를 만들면 올라요 · 지금 모든 공격 ',make('b','','+'+pct(v.rankBonus)+'%'));pane.append(note);
+    const made=v.ranks.filter(k=>k.n>0).length,sum=v.ranks.reduce((n,k)=>n+k.lv,0),top=v.ranks.reduce((n,k)=>n+k.max,0);const note=make('p','note');note.append('전투에서 족보를 만들면 올라요 · 만들어 본 족보 ',make('b','',made+'/'+v.ranks.length),' · 숙련 ',make('b','',sum+'/'+top),' · 모든 공격 ',make('b','','+'+pct(v.rankBonus)+'%'));pane.append(note);
     const g=make('div','ranks');
-    for(const k of [...v.ranks].sort((a,b)=>a.grade-b.grade)){const c=make('div','rank'+(k.lv>=k.max?' full':''));c.append(make('b','',k.name),make('i','','숙련 '+k.lv+(k.next!=null?' · '+k.n+'/'+k.next:' · 최대')),bar(k.n,k.prev,k.next));g.append(c)}
+    for(const k of [...v.ranks].sort((a,b)=>a.grade-b.grade)){const c=make('div','rank'+(k.lv>=k.max?' full':''));c.append(make('b','',k.name),make('i','',k.n>0?'숙련 '+k.lv+(k.next!=null?' · '+k.n+'/'+k.next:' · 최대'):'아직 못 만든 족보'),bar(k.n,k.prev,k.next));g.append(c)}
     pane.append(g);
    }};
   const labels=[['kitchen','주방'],['mastery','손맛'],['rank','족보 숙련']];
