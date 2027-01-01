@@ -79,7 +79,9 @@
     detail:'다이아 '+(n+bonus).toLocaleString('ko-KR')+'개'+(bonus?' ('+n+'+'+bonus+')':'')+' · ₩'+won.toLocaleString('ko-KR')}));
   // 실결제(원화) 상품은 결제가 연결되기 전까지 '판매 안 함'으로 막는다(출시 요건 R03). 연결되면 window.NYAM_BILLING_READY=true.
   const billingReady=()=>window.NYAM_BILLING_READY===true;
-  const chargeBuy=item=>{if(!billingReady())return;credits.cash+=item.dia;renderShop();status('다이아 '+item.dia.toLocaleString('ko-KR')+'개 충전 완료!')};
+  const charge=item=>{credits.cash+=item.dia;renderShop();status('다이아 '+item.dia.toLocaleString('ko-KR')+'개 충전 완료!')};
+  const chargeBuy=async item=>{if(!billingReady()||!window.nyamTill)return;const bill=await nyamTill.pay(item.id,'다이아 '+item.dia.toLocaleString('ko-KR')+'개',item.won);if(!bill)return;charge(item);nyamTill.finish(bill.token)};
+  window.nyamCharge=id=>{const item=charges.find(c=>c.id===id);if(!item)return true;charge(item);return true};
   // ── 2026-12-13 대표 지시: 실제 판매 상품 — 맵 스킨 10종 · 데미지 스킨 6종 · 신화 세트(원화 제작 중)
   const RT=window.restTheme;
   const MAP_PRICE={champagne:400,paris:450,gastro:450,tuscany:400,ivory:550,monte:800,market:400,stall:550,dessert:450,street:600};
@@ -213,7 +215,7 @@
       go.onclick=()=>{
         if(!go.isConnected||!detail.open||!el('store').open)return;
         if(item.id==='guide-speed'&&!billingReady())return;
-        if(item.id==='guide-speed'&&typeof buySpeed3==='function'){buySpeed3();go.textContent='보유 중';go.disabled=true;description.textContent='3배속 영구 해금 완료';return}
+        if(item.id==='guide-speed'&&typeof buySpeed3==='function'){detail.close();endPreview();nyamOffers.sheet('speed');return}
         if(el('homeScreen').hidden||el('playMenu').hidden){description.textContent='로비 입장 후 이용해 주세요.';return}
         detail.close();endPreview();el('store').close();el(item.action).click();
       };

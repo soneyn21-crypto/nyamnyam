@@ -4,7 +4,7 @@
   themeOpen:'palette',speed:'speed',matchMenu:'pause',turnStart:'battle',reroll:'roll',exchange:'swap',cook:'hat',wild:'ticket',
   screenSwitch:'screen',expandGame:'screen',installGame:'install',heroDeploy:'flag',heroChoose:'hero',adDouble:'playad',
   masterSwitch:'sound',musicSwitch:'music',autoMergeSwitch:'merge',guideInstall:'install',powerMode:'battery',fpsMode:'resume',tallyMode:'rank',
-  tutorialStart:'story',coachAgain:'help',checkBuild:'roll',nativeSettingsReturn:'check',pantryLaunch:'bag'
+  tutorialStart:'story',coachAgain:'help',checkBuild:'roll',restoreBuy:'bag',nativeSettingsReturn:'check',pantryLaunch:'bag'
  }
  const match=[
  ['battle',/^평타 피해/],['target',/^표식 지속/],['time',/^첫 특수기 준비/],['next',/^›$/],['ticket',/^한 번 더/],['friends',/친구|친선|초대/],['guild',/길드/],['boss',/월드 보스/],['vibrate',/진동/],['battery',/저사양/],['merge',/자동 합성/],['palette',/테마/],['next',/^다음/],['new',/새로고침/],['season',/시즌패스/],['month',/월간패스/],['wok',/조리도구/],['joker',/조커/],['quill',/작성|편집/],

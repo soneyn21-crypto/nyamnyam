@@ -45,7 +45,7 @@
   for(const id of ['shortSummon','arrivalHaptic','strongFeedback']){const l=by(id)?.closest('label');put(game,l)}
   put(game,by('autoMergeSwitch'),true);put(game,sheet.querySelector('.auraSwitch'),true);put(game,by('powerMode'),true);put(game,by('fpsMode'),true);put(game,by('autoStrategySettings'));
   put(help,by('tutorialStart'),true);put(help,sheet.querySelector('.coachAgain'),true);put(help,sheet.querySelector('.settingsHelp'));
-  for(const id of ['screenSwitch','guideInstall','checkBuild','tallyMode'])put(account,by(id),true);
+  for(const id of ['screenSwitch','guideInstall','checkBuild','restoreBuy','tallyMode'])put(account,by(id),true);
   put(account,by('settingsStatus'));
   const old=sheet.querySelector(':scope>.settingsGrid:not(.setGrid)');if(old&&!old.querySelector('button:not([hidden])'))old.classList.add('setEmpty');
   mark('sound');

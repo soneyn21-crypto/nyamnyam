@@ -446,9 +446,9 @@
  const idx=(w,l)=>(w-1)*LV+l;                          // 1..400
  const wl=n=>({w:Math.floor((n-1)/LV)+1,l:(n-1)%LV+1});
  function diffOpen(d){return d===0||S.camp.prog[d-1]>=TOTAL}
- function canPlay(w,l,d){return diffOpen(d)&&w>=1&&w<=WN&&l>=1&&l<=LV&&idx(w,l)<=S.camp.prog[d]+1}
+ function canPlay(w,l,d){return !(root.NYAM_DEMO&&(w>1||d))&&diffOpen(d)&&w>=1&&w<=WN&&l>=1&&l<=LV&&idx(w,l)<=S.camp.prog[d]+1}
  function frontier(d){return wl(Math.min(TOTAL,S.camp.prog[d]+1))}
- function selected(){const s=S.camp.sel;if(s&&canPlay(s.w,s.l,s.d))return s;const d=diffOpen(2)?2:diffOpen(1)?1:0;const f=frontier(d);return {w:f.w,l:f.l,d}}
+ function selected(){const s=S.camp.sel;if(s&&canPlay(s.w,s.l,s.d))return s;const d=diffOpen(2)?2:diffOpen(1)?1:0;const f=frontier(d);return root.NYAM_DEMO&&f.w>1?{w:1,l:10,d:0}:{w:f.w,l:f.l,d}}
  function select(w,l,d){if(!canPlay(w,l,d))return false;S.camp.sel={w,l,d};return save()}
  const cleared=(w,l,d=0)=>S.camp.prog[d]>=idx(w,l);
  // 1-1~1-3 은 전투 배율이 없는 연습 판이라 처음 받은 편성으로 충분하다. 입문 팩을 받은 뒤인 1-4 부터 표의 값을 쓴다.

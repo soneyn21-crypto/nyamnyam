@@ -1,5 +1,5 @@
 // 상품 안내 한 곳: 상품 목록, 구매 창, 권하는 때를 모두 여기서 정한다.
-// 실제 결제는 연결하지 않았다. 결제를 붙인 판만 NYAM_BILLING_READY=true 를 켠다. 켜지 않으면 살 수 없고, 권하는 창도 뜨지 않는다.
+// 돈을 받는 자리는 till.js 하나다. 그쪽이 NYAM_BILLING_READY 를 켜지 않으면 살 수 없고, 권하는 창도 뜨지 않는다.
 // 권하는 규칙: 이긴 뒤 로비에서만, 하루 한 번, 살 수 있을 때만. 진 뒤에는 띄우지 않는다.
 (()=>{
  const S=window.nyamSys;if(!S)return;
@@ -39,25 +39,46 @@
   note:()=>{const e=S.eventInfo();return '소환 1회에 조각 1개 · 조각 '+e.need+'개면 확정'},
   sold:()=>S.eventPacks().find(x=>x.id===p.id).left?'':'다음 주에 다시'};
  const sold=id=>ITEMS[id].sold?.()||'';
- const label=id=>sold(id)||(canSell()?won(ITEMS[id].won):'판매 준비 중');
+ const label=id=>sold(id)||(canSell()?won(ITEMS[id].won):window.NYAM_DEMO?'출시 때 열려요':'판매 준비 중');
  const buyable=id=>canSell()&&!sold(id)&&(ITEMS[id].open?.()??true);
 
  let busy=false;
+ // 상품을 손에 쥐여 주는 일만 한다. 돈을 받은 뒤, 또는 끊겼던 구매를 이어 줄 때 부른다.
+ async function give(id){
+  if(id==='season'&&!await window.nyamPass.unlock())return false;
+  if(id==='speed')buySpeed3();
+  else if(id==='adfree')window.nyamAds.grantAdFree();
+  else if(!S.fakeBuy(id))return false;
+  const parts=id==='season'?['시즌 패스 프리미엄']:id==='sub'?['뽑기권 10장','소환권 5장']:ITEMS[id].goods().map(g=>g[1]+' '+g[2]);
+  dispatchEvent(new CustomEvent('nyam-bought',{detail:id}));
+  if(id==='season')window.openPass?.();
+  window.rewardShow?.({parts,tier:2,count:parts.length,target:'보상 +',type:'once',purchase:true});
+  return true;
+ }
  async function buy(id){
-  if(busy||!buyable(id))return false;
+  if(busy||!buyable(id)||!window.nyamTill)return false;
   busy=true;
   try{
-   if(id==='season'&&!await window.nyamPass.unlock())return false;
-   if(id==='speed')buySpeed3();
-   else if(id==='adfree'){if(!await window.nyamAds?.provider().buyAdFree())return false;window.nyamAds.grantAdFree()}
-   else if(!S.fakeBuy(id))return false;
-   const parts=id==='season'?['시즌 패스 프리미엄']:id==='sub'?['뽑기권 10장','소환권 5장']:ITEMS[id].goods().map(g=>g[1]+' '+g[2]);
-   dispatchEvent(new CustomEvent('nyam-bought',{detail:id}));
-   if(id==='season')window.openPass?.();
-   window.rewardShow?.({parts,tier:2,count:parts.length,target:'보상 +',type:'once',purchase:true});
-   return true;
+   const bill=await nyamTill.pay(id,ITEMS[id].name,ITEMS[id].won);
+   if(!bill||!await give(id))return false;
+   nyamTill.finish(bill.token);return true;
   }finally{busy=false}
  }
+ // 결제는 됐는데 받기 전에 꺼진 구매: 로비에 서면 이어서 준다.
+ async function settle(){
+  if(busy||!window.nyamTill||document.querySelector('dialog[open]'))return;
+  const wait=nyamTill.pending();if(!wait.length)return;
+  // 하나가 막혀도 뒤의 것은 준다. 이미 가진 상품이면 영수증만 닫는다.
+  busy=true;try{for(const b of wait)if(b.id.startsWith('d-')?window.nyamCharge?.(b.id):ITEMS[b.id]&&!sold(b.id)?await give(b.id):true)nyamTill.finish(b.token)}finally{busy=false}
+ }
+ // 설정의 구매 복원: 한 번 사면 계속 쓰는 것만 돌려준다.
+ async function restore(){
+  let n=0;
+  for(const id of window.nyamTill?.owned()||[]){if(sold(id))continue;if(id==='speed'){try{localStorage.setItem(SPEED_OWNED_KEY,'1');n++}catch{}}else if(id==='adfree'){nyamAds.grantAdFree();n++}}
+  const text=n?'구매 '+n+'건을 되찾았어요':(window.nyamTill?.owned().length?'이미 모두 가지고 있어요':'되찾을 구매가 없어요');
+  document.getElementById('settingsStatus').textContent=text;return n;
+ }
+ document.getElementById('restoreBuy')?.addEventListener('click',restore);
 
  const CSS=`
  :host{display:block;height:100%}*{box-sizing:border-box;margin:0}
@@ -140,5 +161,6 @@ if(id){const go=document.createElement('span');go.className='nyNearGo';go.textCo
   }
   return box;
  }
- window.nyamOffers={ITEMS,canSell,buyable,label,sold,sheet,buy,due,mark,near};
+ setInterval(()=>{if(document.body.dataset.lobby&&!document.hidden)settle()},3000);
+ window.nyamOffers={settle,restore,ITEMS,canSell,buyable,label,sold,sheet,buy,due,mark,near};
 })();

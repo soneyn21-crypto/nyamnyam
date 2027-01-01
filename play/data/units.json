@@ -2495,7 +2495,7 @@
    "role": "화력",
    "motion": "spear I",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/004_pt.webp?v=g1",
+    "foodEvolutionHQ07": "art/yorimon/px/004_pt.webp?v=s3",
     "legacyHQ07": "evo-hq-r08-salmonSteak.webp",
     "yorimon": "004"
    },
@@ -9517,7 +9517,7 @@
    "skill": "support",
    "motion": "cannon Y",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/007_pt.webp?v=g1",
+    "foodEvolutionHQ07": "art/yorimon/px/007_pt.webp?v=s3",
     "yorimon": "007"
    },
    "casts": [
@@ -9558,7 +9558,7 @@
    "skill": "burst",
    "motion": "cannon P",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/008_pt.webp?v=g1",
+    "foodEvolutionHQ07": "art/yorimon/px/008_pt.webp?v=s3",
     "yorimon": "008"
    },
    "casts": [
@@ -9599,7 +9599,7 @@
    "skill": "burn",
    "motion": "fist R",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/009_pt.webp?v=g1",
+    "foodEvolutionHQ07": "art/yorimon/px/009_pt.webp?v=s3",
     "yorimon": "009"
    },
    "casts": [
@@ -9681,7 +9681,7 @@
    "skill": "slow",
    "motion": "spear W",
    "art": {
-    "foodEvolutionHQ07": "art/yorimon/px/011_pt.webp?v=g1",
+    "foodEvolutionHQ07": "art/yorimon/px/011_pt.webp?v=s3",
     "yorimon": "011"
    },
    "casts": [
