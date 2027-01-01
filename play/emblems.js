@@ -15,7 +15,7 @@
  ['profile',/프로필|계정|외형|닉네임|친구|초대/],['mail',/우편|공지|알림/],['bag',/가방|보관|인벤/],['formation',/편성|합성|조합|추천/],['story',/이야기|스토리|도감|튜토리얼|다시 보|방법/],['book',/레시피|족보|요리법/],
  ['glass',/찾기|검색|상세|확률|더 보기|정보/],['help',/도움|안내|ⓘ|^\?/],['rank',/랭킹|순위/],['trophy',/승급|강화|업적|업그레이드/],
  ['ticket',/뽑기|뽑기권|티켓|쿠폰|회 뽑|팩 개봉/],['store',/상점|구매|결제|특가|판매/],['gem',/다이아|보석/],['gold',/골드|재화|[0-9]G/],['chest',/상자|개방|열기|해금|패키지/],
- ['home',/홈|로비|타이틀/],['league',/대전|리그|길드/],['speed',/배속|건너뛰기|빠르게|다음|›/],['battle',/공격|전투|타격|모험|원정|보스|게임/],['hero',/영웅|장비|능력치/],['potion',/소비|물약|아이템/],['hat',/요리|소환|셰프/],['plus',/^\+|추가/],['minus',/^-|제거/],['start',/시작|진행|참여|입장/]
+ ['home',/홈|로비|타이틀/],['league',/대전|리그|길드/],['speed',/배속|건너뛰기|빠르게|소탕|다음|›/],['battle',/공격|전투|타격|모험|원정|보스|게임/],['hero',/영웅|장비|능력치/],['potion',/소비|물약|아이템/],['hat',/요리|소환|셰프/],['plus',/^\+|추가/],['minus',/^-|제거/],['start',/시작|진행|참여|입장/]
  ]
  const excluded='#playMenu, .slot,.cell,.sysSlot,.sysCodexCell,.sysPickBtn,.sysStage,.sysWorld,.sysHeroChip,.sysPassCell,.sysShopItem,.realmCard,.stageNode,.stdArt,.stdCoin,.jokerCard,[data-joker-id],.exchangeGuideLine,.lobStage,.sysCard,.passAward,.sysGrade,.recipeLock,.sysPack,.card,.unit,.sysBadge,.sysReward,.sysRarity,.sysGradeBtn,.sysFilter,.sysArt'
  function paint(b){

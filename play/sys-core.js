@@ -504,7 +504,7 @@
   const out={won,first:false,reward:null,stars:0,newStars:0,unlocked:[]};
   const key=info.key;
   track('battle',1);out.grow=growSettle(won);
-  if(!won){S.camp.lose[key]=(S.camp.lose[key]||0)+1;out.stuck=S.camp.lose[key]>=2&&!S.tut.stuckShown[key];return save()?out:null}
+  if(!won){S.camp.lose[key]=(S.camp.lose[key]||0)+1;S.offer.lostKey=key;S.offer.lostW=info.w;out.stuck=S.camp.lose[key]>=2&&!S.tut.stuckShown[key];return save()?out:null}
   S.camp.lose[key]=0;track('win',1);if(info.l%5===0)track('boss',1);
   const n=idx(info.w,info.l);
   const before=unlockSnapshot();
@@ -574,10 +574,37 @@
   else if(product==='tickets100')S.tickets+=110;   // 할인 묶음(10% 덤)
   else if(EV_PACKS[product]){const g=packWeek(),p=EV_PACKS[product];if((g[product]||0)>=p.max)return null;g[product]=(g[product]||0)+1;S.eventTickets+=p.n}
   else if(product==='first'){if(S.offer.first||!unlocked('gacha'))return null;S.offer.first=now();grant({tickets:20,eventTickets:10,gold:5000})}
+  else if(product==='sweep10')sw().n+=10;
+  else if(product==='world'){const p=worldPack();if(!p.open)return null;S.offer.world[p.w]=now();sw().n+=p.sweep;grant({gold:p.gold,tickets:p.tickets})}
+  else if(product==='rescue'){const p=rescuePack();if(!p.open)return null;(S.offer.rescue||(S.offer.rescue={}))[p.key]=now();sw().n+=p.sweep;grant({gold:p.gold,tickets:p.tickets})}
+  else if(product==='pieces20'){const p=piecesPack();if(p.left<1)return null;S.offer.pcs={week:weekNo(),n:PACK.pieces.max-p.left+1}}
   else if(product==='sub'){if(subInfo().on)return null;S.offer.sub=dayNo();S.offer.got=0;S.tickets+=10;S.eventTickets+=5}
   else if(product!=='season')return null;
-  (S.receipts||(S.receipts=[])).push(receipt);return save()?receipt:null;
+  (S.receipts||(S.receipts=[])).push(receipt);if(!save())return null;flushGold();return receipt;
  }
+ // ── 소탕 · 월드 꾸러미 · 구조 꾸러미 · 카드 조각 (2027-01-02 대표 "이거 다 진행시켜") ──────────
+ // 성장의 스테이지 잠금은 그대로 두고, 그 안에서 재료가 빨리 모이게 하는 길만 연다. 값과 수량은 SWEEP·PACK 한 곳.
+ const SWEEP={free:3,sub:3},PACK={world:{gold:w=>3000+500*w,tickets:10,sweep:5},rescue:{gold:w=>2000+300*w,tickets:5,sweep:3},pieces:{n:20,max:3}};
+ const sw=()=>{const o=S.sweep||(S.sweep={n:0,day:'',used:0});if(o.day!==dayKey()){o.day=dayKey();o.used=0}return o};
+ function sweepInfo(){const o=sw(),daily=SWEEP.free+(subInfo().on?SWEEP.sub:0);return {free:Math.max(0,daily-o.used),daily,n:o.n,left:Math.max(0,daily-o.used)+o.n}}
+ const sweepKey=info=>info.key;
+ const canSweep=info=>!!info&&canPlay(info.w,info.l,info.d)&&(S.camp.stars[sweepKey(info)]||0)>=3;
+ // 별 셋으로 깬 단계를 싸우지 않고 보상만 받는다. 무료분을 먼저 쓴다. 손맛은 이긴 것으로 쳐 준다.
+ function sweep(info){
+  if(!canSweep(info))return {why:'별 3개로 깬 스테이지만 소탕할 수 있어요'};
+  const o=sw(),i=sweepInfo();if(!i.left)return {why:'소탕권이 없어요',empty:true};
+  const keep=JSON.stringify(o);if(i.free)o.used++;else o.n--;
+  // 골드는 한 판 이겼을 때(economy.js goldFor: 100+웨이브*12+처치/2, 어려움 1.5배·지옥 2.2배)와 비슷하게. 뽑기권은 주지 않는다(뽑기권 상품과 겹치지 않게).
+  const r={gold:Math.round(250*[1,1.5,2.2][info.d])},out={reward:r};grant(r,out);
+  const ups=[],top=GROW.mastery[GROW.mastery.length-1];for(const id of new Set(S.form.slots)){if(!id||!owned(id))continue;const was=masteryLv(id);S.grow.m[id]=Math.min(top,(S.grow.m[id]||0)+1);if(masteryLv(id)>was)ups.push({kind:'mastery',id,lv:masteryLv(id)})}
+  out.grow=ups;track('sweep',1);
+  if(!save()){S.sweep=JSON.parse(keep);return {why:issue||'저장하지 못했어요'}}
+  flushGold();return out;
+ }
+ const clearedWorld=()=>Math.floor(S.camp.prog[0]/LV);
+ const worldPack=()=>{const w=clearedWorld(),o=S.offer.world||(S.offer.world={});return {w,open:w>=1&&!o[w],gold:PACK.world.gold(w),tickets:PACK.world.tickets,sweep:PACK.world.sweep}};
+ const rescuePack=()=>{const o=S.offer,k=o.lostKey||'',w=o.lostW||1;return {key:k,w,open:!!k&&!(o.rescue||{})[k],gold:PACK.rescue.gold(w),tickets:PACK.rescue.tickets,sweep:PACK.rescue.sweep}};
+ const piecesPack=()=>{const o=S.offer.pcs&&S.offer.pcs.week===weekNo()?S.offer.pcs:{week:weekNo(),n:0};return {n:PACK.pieces.n,max:PACK.pieces.max,left:PACK.pieces.max-o.n}};
  // 매일 도시락: 산 날부터 30일. 못 받은 날도 쌓여서 30일치를 모두 받는다.
  const SUB_DAYS=30,dayNo=()=>Math.floor((now()+324e5)/864e5);
  function subInfo(){
@@ -700,7 +727,7 @@
   rates,gachaLevel,bundles,canPull,pull,pityNear,openIntroPack,
   idx,wl,diffOpen,canPlay,frontier,selected,select,cleared,stageInfo,recPower,battleStage,battleMods,result,starGoals,worldStars,grant,
   unlocked,lockText,FEAT_KO,UNLOCK,
-  track,fakeBuy,subInfo,subClaim,addSummon(n){S.eventTickets+=n;return save()},settleTickets,
+  track,fakeBuy,subInfo,subClaim,sweepInfo,canSweep,sweep,worldPack,rescuePack,piecesPack,addSummon(n){S.eventTickets+=n;return save()},settleTickets,
   eventInfo,eventPull,eventClaim,eventPacks,eventTaste,eventPortrait,abyssInfo,abyssRecord,ranking,
   inviteInfo,inviteAccept,inviteRedeem,
   growInfo,growCook,growJourney,growMul:()=>growMul(),growKnife:()=>S.grow.k.knife*GROW.kitchen.knife.per,kitchenUp,masteryLv,GROW,

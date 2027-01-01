@@ -192,7 +192,19 @@
   };
   const go=h('button','sysBtn primary','출전');go.type='button';go.dataset.sys='go';
   go.onclick=()=>{S.select(info.w,info.l,info.d);hub.close();window.nyamSysBattle?.start(info)};
-  row.append(back,rec,go);box.append(row);body.append(box);
+  row.append(back,rec);
+  // 소탕: 별 3개로 깬 스테이지만. 무료분을 먼저 쓰고, 다 쓰면 소탕권 상품으로 이어진다.
+  if(S.canSweep(info)){
+   const i=S.sweepInfo(),sweepBtn=h('button','sysBtn','소탕 · '+(i.free?'무료 '+i.free:i.n?i.n+'장':'충전'));sweepBtn.type='button';sweepBtn.dataset.sys='sweep';
+   sweepBtn.onclick=()=>{
+    const r=S.sweep(info);
+    if(r.empty){if(window.nyamOffers?.sheet('sweep10'))addEventListener('nyam-bought',()=>{if(hub.open)stageSheet(info)},{once:true});else toast('소탕은 내일 다시 할 수 있어요',true);return}
+    if(r.why){toast(r.why,true);return}
+    window.rewardShow?.({parts:['골드 '+fmt(r.reward.gold),'손맛 +1'],tier:1,count:2,target:'소탕 +',type:'once'})||toast('소탕 완료 · 골드 '+fmt(r.reward.gold));
+    stageSheet(info);
+   };guard(sweepBtn);row.append(sweepBtn);
+  }
+  row.append(go);box.append(row);body.append(box);
  }
 
  // ── 편성: 10칸 3/3/3/1 · 코스트 · 영웅 · 덱 추천 · 사거리 커버율 ───
@@ -587,8 +599,8 @@
   const hero=h('div','sysShopHero');hero.innerHTML='<img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><img src="art/ui3/card_back2.webp" alt="" loading="lazy"><b>요리몬 카드 뽑기권</b><small>뽑기권으로 새 요리몬 카드를 모아요</small>';if(innerHeight>=430)body.append(hero);
   // 상품과 가격은 offers.js 한 곳에서 가져온다
   const O=window.nyamOffers,grid=h('div','sysShopGrid');body.append(grid);
-  for(const id of ['first','sub','event10','event40','tickets10','tickets100']){
-   const it=O?.ITEMS[id];if(!it||id==='first'&&O.sold(id))continue;
+  for(const id of ['first','world','sub','sweep10','pieces20','event10','event40','tickets10','tickets100']){
+   const it=O?.ITEMS[id];if(!it||id==='first'&&O.sold(id)||id==='world'&&!S.worldPack().open)continue;
    const tag=it.tag||(id==='tickets100'?'10장 더':'');
    const b=h('button','sysShopItem sysShopTile',(tag?'<em>'+tag+'</em>':'')+'<img src="'+it.art+'" alt="" loading="lazy"><b>'+it.name+'</b><small>'+O.label(id)+'</small>');b.type='button';b.dataset.offer=id;
    if(id==='tickets100'||id==='event40'){const icon=b.querySelector('img'),stack=h('span','packPile');stack.style.setProperty('--total',4);for(let i=0;i<4;i++){const layer=h('span','');layer.style.setProperty('--i',i);layer.append(icon.cloneNode());stack.append(layer)}icon.replaceWith(stack)}

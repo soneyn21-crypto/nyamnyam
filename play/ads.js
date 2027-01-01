@@ -240,8 +240,8 @@
  function idleState(){const now=nyamClock.now(),s=read('idle',null)||{last:now,max:now};
   if(now<s.max-CFG.idle.rollbackMs){s.last=now;s.max=now;s.rollback=true}else s.max=Math.max(s.max,now);
   write('idle',s);return s}
- function idleReward(ms){const h=Math.min(CFG.idle.maxH,ms/36e5),r=CFG.idle.perH;
-  return {h,gold:Math.floor(r.gold*h),basket:Math.floor(r.basket*h),tokens:Math.floor(r.tokens*h),pieces:Math.floor(r.pieces*h)}}
+ function idleReward(ms){const h=Math.min(CFG.idle.maxH,ms/36e5),r0=CFG.idle.perH,sub=window.nyamSys?.subInfo?.().on?1.5:1,r={gold:r0.gold*sub,basket:r0.basket*sub,tokens:r0.tokens*sub,pieces:r0.pieces*sub};
+  return {h,sub:sub>1,gold:Math.floor(r.gold*h),basket:Math.floor(r.basket*h),tokens:Math.floor(r.tokens*h),pieces:Math.floor(r.pieces*h)}}
  function grantIdle(r,k=1){addGold(r.gold*k);if(r.basket)window.stdInv?.add('startcoin',r.basket*k);if(r.tokens)addTokens(r.tokens*k);if(r.pieces)addPieces(r.pieces*k)}
  // A fresh session has no offline time, even if the wall clock jumps forward.
  let idleOpen=false,returned=!!read('idle',null);
@@ -258,7 +258,7 @@
   const d=document.createElement('dialog');d.className='adIdle';
   const hh=Math.floor(r.h),mm=Math.floor((r.h-hh)*60);
   d.innerHTML='<b>방치 보상</b><button type="button" class="adIdleX" aria-label="닫기"><img src="art/kitchen/exit.webp" alt=""></button><p class="adIdleTime"></p><ul></ul><div></div>';d.querySelector('.adIdleX').onclick=()=>claim(1);
-  d.querySelector('.adIdleTime').textContent=(hh?hh+'시간 ':'')+mm+'분 적립 · 최대 '+CFG.idle.maxH+'시간';
+  d.querySelector('.adIdleTime').textContent=(hh?hh+'시간 ':'')+mm+'분 적립 · 최대 '+CFG.idle.maxH+'시간'+(r.sub?' · 도시락 +50%':'');
   const ul=d.querySelector('ul');
   for(const [n,v] of [['골드',r.gold],['재료 바구니',r.basket],['뽑기권',r.tokens],['카드 조각',r.pieces]])if(v){const li=document.createElement('li');li.dataset.k=n;const ic={'골드':'art/ui/icon-coin.webp','재료 바구니':'art/kitchen/basket.webp','뽑기권':'art/ui/icon-ticket.webp','카드 조각':'art/ui/icon-cards.webp'}[n];li.innerHTML=(ic?'<img src="'+ic+'" alt="">':'')+'<span></span><b></b>';li.querySelector('span').textContent=n;li.querySelector('b').textContent='+'+v.toLocaleString('ko-KR')+(n==='뽑기권'?'장':'');ul.append(li)}
   const claim=k=>{const cur=idleState();cur.last=nyamClock.now();write('idle',cur);grantIdle(r,k);d.close()};

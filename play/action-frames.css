@@ -212,6 +212,7 @@
  #sysHub .sysStageSheet .sysGoals{list-style:none!important;padding:4px 7px!important;background:#fffaf0;border:1px solid #c49b60;border-radius:10px}
  #sysHub .sysStageSheet .sysGoals li::before{content:"★";color:#ae6707;margin-right:6px}
  #sysHub .sysStageSheet .sysRow{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1.28fr 1.6fr;gap:6px;margin:0!important}
+ #sysHub .sysStageSheet .sysRow:has([data-sys=sweep]){grid-template-columns:.8fr 1.1fr 1.2fr 1.4fr}
  #sysHub .sysStageSheet .sysBtn{--face:url(art/ui3/btn_teal.webp);display:flex!important;position:relative!important;align-items:center!important;justify-content:center!important;padding:0!important;min-width:0!important;width:100%!important;height:clamp(44px,11dvh,76px)!important;background:transparent var(--face) center/100% 100% no-repeat!important;font:clamp(15px,4dvh,24px) Kitchen!important;color:#fff7db!important;text-shadow:0 2px #46211b!important;border:none!important;box-shadow:none!important}
  #sysHub .sysStageSheet .sysBtn::before{position:absolute!important;left:9%!important;top:50%!important;translate:0 -50%!important;--sz:clamp(18px,5dvh,36px)}
  #sysHub .sysStageSheet [data-sys=recommend]{--face:url(art/ui3/btn_green.webp)}

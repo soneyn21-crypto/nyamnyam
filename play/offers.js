@@ -1,11 +1,12 @@
 // 상품 안내 한 곳: 상품 목록, 구매 창, 권하는 때를 모두 여기서 정한다.
 // 돈을 받는 자리는 till.js 하나다. 그쪽이 NYAM_BILLING_READY 를 켜지 않으면 살 수 없고, 권하는 창도 뜨지 않는다.
-// 권하는 규칙: 이긴 뒤 로비에서만, 하루 한 번, 살 수 있을 때만. 진 뒤에는 띄우지 않는다.
+// 권하는 규칙: 로비에서만, 하루 한 번, 살 수 있을 때만. 진 뒤에는 그 스테이지의 구조 꾸러미만, 스테이지마다 한 번(2027-01-02 대표 지시. 그 전에는 진 뒤에 띄우지 않았다).
 (()=>{
  const S=window.nyamSys;if(!S)return;
  const canSell=()=>window.NYAM_BILLING_READY===true;
  const won=n=>'₩'+n.toLocaleString('ko-KR');
- const I={t:'art/ui/icon-ticket.webp',e:'art/ui/icon-summon.webp',g:'art/ui/icon-coin.webp'};
+ const I={t:'art/ui/icon-ticket.webp',e:'art/ui/icon-summon.webp',g:'art/ui/icon-coin.webp',s:'art/kitchen/speed.webp',c:'art/ui/icon-cards.webp'};
+ const n3=n=>n.toLocaleString('ko-KR');
  const state=()=>S.state.offer;
  const season=()=>window.nyamPass?.info();
  const serial=()=>Math.floor((S.now()+324e5)/864e5);
@@ -16,7 +17,7 @@
    note:()=>'계정당 한 번만 살 수 있어요',
    sold:()=>state().first?'구매 완료':'',open:()=>S.unlocked('gacha')},
   sub:{name:'매일 도시락',art:'art/kitchen/calendar.webp',won:4900,tag:'30일',
-   goods:()=>[[I.t,'바로 뽑기권','10장'],[I.e,'바로 소환권','5장'],['art/kitchen/gift.webp','매일','뽑기권 1 · 소환권 1']],
+   goods:()=>[[I.t,'바로','뽑기권 10 · 소환권 5'],['art/kitchen/gift.webp','매일','뽑기권 1 · 소환권 1'],[I.s,'30일 동안','소탕 +3회 · 방치 +50%']],
    note:()=>'30일치를 모두 받아요 · 못 받은 날도 쌓여요 · 자동 결제 없음',
    sold:()=>S.subInfo().on?'이용 중':'',open:()=>S.unlocked('pass')},
   season:{name:'시즌 패스 프리미엄',art:'art/kitchen/season.webp',won:9900,tag:'이번 시즌',
@@ -31,6 +32,18 @@
   adfree:{name:'광고 제거',art:'art/kitchen/gift.webp',won:7900,goods:()=>[['art/kitchen/gift.webp','광고 보상','바로 받기']],
    note:()=>'광고 없이 바로 보상 · 계정당 한 번',
    sold:()=>window.nyamAds?.adFree()?'보유 중':''},
+  sweep10:{name:'소탕권 10장',art:I.s,won:1200,goods:()=>[[I.s,'소탕권','10장']],
+   note:()=>'별 3개로 깬 스테이지를 바로 끝내요 · 매일 무료 '+S.sweepInfo().daily+'회',open:()=>S.unlocked('shop')},
+  world:{name:'월드 돌파 꾸러미',art:'art/kitchen/chest.webp',won:3300,tag:'월드마다 한 번',
+   goods:()=>{const p=S.worldPack();return [[I.g,'골드',n3(p.gold)],[I.t,'뽑기권',p.tickets+'장'],[I.s,'소탕권',p.sweep+'장']]},
+   note:()=>S.worldPack().w+'월드를 깬 기념 · 다음 월드를 깨면 새 꾸러미가 열려요',
+   sold:()=>S.worldPack().open?'':S.worldPack().w?'다음 월드에서':'1월드를 깨면 열려요'},
+  rescue:{name:'다시 도전 꾸러미',art:'art/kitchen/gift.webp',won:1900,tag:'이 스테이지 한 번',
+   goods:()=>{const p=S.rescuePack();return [[I.g,'골드',n3(p.gold)],[I.t,'뽑기권',p.tickets+'장'],[I.s,'소탕권',p.sweep+'장']]},
+   note:()=>'주방을 올리고 새 요리몬을 뽑아 다시 도전해요',sold:()=>S.rescuePack().open?'':'구매 완료'},
+  pieces20:{name:'카드 조각 20개',art:I.c,won:2500,tag:'주 3회',goods:()=>[[I.c,'카드 조각','20개']],
+   note:()=>'조각 20개로 원하는 카드 1장을 골라 받아요 · 이번 주 '+S.piecesPack().left+'회 남음',
+   sold:()=>S.piecesPack().left>0?'':'다음 주에 다시',open:()=>S.unlocked('gacha')},
   tickets10:{name:'뽑기권 10장',art:I.t,won:1200,goods:()=>[[I.t,'뽑기권','10장']],odds:true},
   tickets100:{name:'뽑기권 100+10장',art:I.t,won:11000,goods:()=>[[I.t,'뽑기권','110장']],odds:true}
  };
@@ -48,6 +61,7 @@
   if(id==='season'&&!await window.nyamPass.unlock())return false;
   if(id==='speed')buySpeed3();
   else if(id==='adfree')window.nyamAds.grantAdFree();
+  else if(id==='pieces20'){if(!S.fakeBuy(id))return false;try{const c=collectionLab.state;c.mileage=(c.mileage||0)+20;c.rev++;collectionLab.setTrialGrowth(c.trialGrowth)}catch{return false}}
   else if(!S.fakeBuy(id))return false;
   const parts=id==='season'?['시즌 패스 프리미엄']:id==='sub'?['뽑기권 10장','소환권 5장']:ITEMS[id].goods().map(g=>g[1]+' '+g[2]);
   dispatchEvent(new CustomEvent('nyam-bought',{detail:id}));
@@ -115,7 +129,7 @@
   q('.art img').src=it.art;
   for(const [src,name,n] of it.goods()){const g=document.createElement('div');g.className='good';const p=new Image();p.alt='';p.src=src;const a=document.createElement('span'),b=document.createElement('b');a.textContent=name;b.textContent=n;g.append(p,a,b);q('.goods').append(g)}
   q('.note').textContent=it.note?.()||'';
-  const odds=document.createElement('button');odds.type='button';odds.textContent='확률 보기';odds.onclick=()=>window.nyamSysUI?.odds?.();if(!['speed','adfree'].includes(id))q('.note').append(odds);
+  const odds=document.createElement('button');odds.type='button';odds.textContent='확률 보기';odds.onclick=()=>window.nyamSysUI?.odds?.();if(!['speed','adfree','sweep10','pieces20'].includes(id))q('.note').append(odds);
   const yes=q('.yes');yes.textContent=label(id);yes.disabled=!buyable(id);
   yes.onclick=async()=>{yes.disabled=true;d.close();await buy(id)};
   q('.no').onclick=q('.x').onclick=()=>d.close();
@@ -129,6 +143,7 @@
   if(!canSell()||state().day===S.dayKey())return null;
   const o=state(),day=serial();
   if(buyable('first')&&(o.seen.first||0)<3)return 'first';
+  if(buyable('world')&&o.seen.world!==S.worldPack().w)return 'world';
   const s=season();
   if(buyable('season')&&s.level>=10&&s.left>3&&!seen('season',s.key))return 'season';
   if(buyable('sub')&&day-Math.floor((S.state.created+324e5)/864e5)>=3&&day-(o.seen.sub||0)>=14)return 'sub';
@@ -136,13 +151,14 @@
  }
  function mark(id){
   const o=state();o.day=S.dayKey();
-  o.seen[id]=id==='first'?(o.seen.first||0)+1:id==='season'?season().key:serial();
+  o.seen[id]=id==='first'?(o.seen.first||0)+1:id==='season'?season().key:id==='world'?S.worldPack().w:id==='rescue'?S.rescuePack().key:serial();
   return S.save();
  }
- let won1=false;
- addEventListener('stdmatchend',e=>{won1=e.detail?.status==='won'});
+ let won1=false,lost1=false;
+ addEventListener('stdmatchend',e=>{won1=e.detail?.status==='won';lost1=e.detail?.status==='lost'});
  const quiet=()=>document.body.dataset.lobby&&!document.hidden&&!document.querySelector('dialog[open]')&&(typeof tutorialActive==='undefined'||!tutorialActive)&&S.state.tut.step==='done';
  function visit(){
+  if(lost1&&quiet()){setTimeout(()=>{if(!lost1||!quiet())return;lost1=false;if(canSell()&&state().day!==S.dayKey()&&buyable('rescue')&&!seen('rescue',S.rescuePack().key)&&mark('rescue'))sheet('rescue')},900);return}
   if(!won1||!quiet())return;
   setTimeout(()=>{if(!won1||!quiet())return;won1=false;const id=due();if(id&&mark(id))sheet(id)},900);
  }
