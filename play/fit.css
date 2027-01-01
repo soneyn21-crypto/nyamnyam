@@ -149,4 +149,10 @@
  #playMenu .lobNav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
  #leagueOpen:before{background-image:url(art/kitchen/league.webp)!important}
  #leagueOpen .menuArt{background:url(art/kitchen/league.webp) center/contain no-repeat!important}
+ /* 전장의 작은 글씨(2027-01-02 가독성): 별 등급과 족보 보너스가 8~9px 이던 것 */
+ html body .wrap .layout #field #grid .cell .unitbonus{font-size:clamp(10px,19cqh,12px)!important;transform:none!important;letter-spacing:-.03em!important;padding:1px 3px!important;border-radius:5px!important}
+ html body .wrap .layout #field #grid .cell .rank{font-size:clamp(10.5px,23cqh,14px)!important}
+ html body #slots .slot>.tagWord b{font-size:max(11px,1em)!important}
+ html body :is(#reroll,#exchange) :is(.stdCost,small,em){font-size:max(12px,.74em)!important}
+ @media(max-width:700px){html body .wrap .layout #field #grid .cell .unitbonus{font-size:9.5px!important;transform:scaleX(.78)!important;padding:1px 1px!important}}
 }
