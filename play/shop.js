@@ -417,7 +417,7 @@
     grid.scrollTop=0;
    }
    for(const [key,label] of [['','사용'],['equip','스킨'],['once','소모품'],['hero','영웅'],['card','카드'],['permanent','영구'],['close','닫기']]){
-    const b=document.createElement('button');b.textContent=label;b.type='button';
+    const b=document.createElement('button');b.textContent=label;b.type='button';const mark={equip:'art/ui2/eq_helmet.webp',card:'art/kitchen/cards.webp',permanent:'art/ui2/ic_star.webp'}[key];if(mark){const m=new Image();m.src=mark;m.alt='';m.className='bagTabIcon';b.prepend(m)}
     if(key!=='close'){b.dataset.filter=key;b.style.setProperty('color','#462d21','important')}
     b.onclick=()=>key==='close'?d.close():draw(key);header.append(b);
    }
@@ -540,7 +540,7 @@
    if(bundles[i.id]){
     // Each component has a gold price. Never convert this sum to diamonds.
     const sum=bundles[i.id].reduce((v,[id,n])=>v+n*(id==='gold'?1:find(id).price),0);
-    const line=document.createElement('span');line.className='sumPrice';line.textContent='낱개 합계 '+sum.toLocaleString('ko-KR')+' 골드 · 패키지 '+money(i.price,i.currency);list.append(line);
+    const line=document.createElement('span');line.className='sumPrice';line.textContent='낱개 합계 '+sum.toLocaleString('ko-KR')+' 골드\u00a0· 패키지 '+money(i.price,i.currency);list.append(line);
    }
    for(const [label,art] of parts(i)){
     const part=document.createElement('span');part.className='goodsPart';part.innerHTML='<span>'+art+'</span>';

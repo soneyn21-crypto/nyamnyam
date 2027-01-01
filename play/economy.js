@@ -276,11 +276,11 @@
     const mt=String(name).match(/^(.*?)\s*([+×x]?\s*[\d,]+\s*(?:장|개|회)?)$/);
     const lab=document.createElement('span');lab.className='rwName';lab.textContent=mt?mt[1]:name;
     const amt=document.createElement('b');amt.className='rwAmt';amt.textContent=mt?'+'+mt[2].replace(/^[+×x]\s*/,''):'';
-    if(icons?.[i]){const icon=document.createElement('div');icon.className='rewardArt';icon.innerHTML=icons[i];tile.append(icon)}
+    if(icons?.[i]){const icon=document.createElement('div');icon.className='rewardArt';icon.innerHTML=icons[i];const pics=icon.querySelectorAll('img');if(pics.length>1)icon.replaceChildren(pics[0]);/* 수량은 +5 로 적는다. 그림을 겹쳐 쌓으면 이름을 덮는다 */tile.append(icon)}
     else{const ic=/소환권/.test(name)?'art/ui/icon-summon.webp':/뽑기권|티켓/.test(name)?'art/ui/icon-ticket.webp':/마일리지/.test(name)?'art/ui/icon-medal-purple.webp':/골드|코인/.test(name)?'art/ui/icon-coin.webp':/경험치/.test(name)?'art/ui2/ic_star.webp':/카드|조각/.test(name)?'art/ui3/card_back2.webp':'art/ui2/ic_gift.webp';
      const icon=document.createElement('div');icon.className='rewardArt rwIco';icon.innerHTML='<img src="'+ic+'" alt="">';tile.append(icon)}
     tile.append(lab);if(amt.textContent)tile.append(amt);
-    itemMark(tile,type)}
+    if(type==='equip')itemMark(tile,type)}
    line.append(tile);
   }
   document.body.append(dlg);dlg.showModal();skip.focus();

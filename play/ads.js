@@ -192,7 +192,7 @@
    const tile=document.createElement('article');tile.className='stdCard';
    const count=Math.max(0,left('freeDraw'));
    tile.innerHTML='<div class="stdArt" style="grid-row:1!important;height:100%!important;background:transparent url(art/ui/icon-ticket.webp) center / auto 72% no-repeat!important"></div><b class="stdName" style="grid-row:2!important">뽑기권 '+CFG.drawTokens+'장</b><span style="position:absolute;top:2px;right:3px;padding:1px 5px;background:#166248;color:white!important;border-radius:7px;font:clamp(10px,3dvh,15px) Kitchen">'+count+'회</span>';
-   draw.disabled=!count;draw.className='stdPrice';draw.dataset.glyph='gift';draw.textContent=!count?'오늘 완료':adFree()?'바로 받기':'광고 보고 받기';
+   draw.disabled=!count;draw.className='stdPrice';draw.dataset.glyph='gift';draw.textContent=!count?'오늘 완료':adFree()?'바로 받기':'광고 보기';
    draw.style.setProperty('grid-row','3','important');tile.append(draw);box.append(tile);
   }
   if(box.children.length){tile41(box,shelf)}return}

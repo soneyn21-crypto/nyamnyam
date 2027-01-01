@@ -10,7 +10,7 @@
  const IMG={};
  function preload(){
  if(IMG.field)return;
- for(const [k,src] of [['field','field-orchard.webp'],['food','ingredients-r02.webp'],['light','impacts.webp'],['market','actions.webp'],['smoke','art/fx/kn/smoke-07.webp'],['mob','enemy-sprites.webp'],['hero','guardian-actions.webp']]){const i=new Image();i.src=src;IMG[k]=i}
+ for(const [k,src] of [['field','field-orchard.webp'],['food','art/raw/market.webp?v=1'],['light','impacts.webp'],['market','actions.webp'],['smoke','art/fx/kn/smoke-07.webp'],['mob','enemy-sprites.webp'],['hero','guardian-actions.webp']]){const i=new Image();i.src=src;IMG[k]=i}
  IMG.mob.onload=()=>{
   if(IMG.flee)return;
   IMG.flee=tintAtlas('#29f7a956');IMG.chase=tintAtlas('#ff301658');
@@ -56,7 +56,7 @@
       !G.food.some(f=>Math.hypot(f.x-x,f.y-y)<1.35*U())&&
       !G.baskets.some(b=>Math.hypot(b.x-x,b.y-y)<1.5*U()))break;
   }
-  G.food.push({x,y,n:Math.floor(Math.random()*12),bob:Math.random()*6});
+  G.food.push({x,y,n:Math.floor(Math.random()*54),bob:Math.random()*6});
  }
  function spawnMob(type){
   const side=Math.floor(Math.random()*4),x=side===0?14:side===1?W-14:rand(14,W-14),y=side===2?14:side===3?H-14:rand(14,H-14);
@@ -266,7 +266,7 @@
   return canvas;
  }
 
- function food(it,x,y,z){sprite(IMG.food,4,3,it.n%4,Math.floor(it.n/4),x,y,z,z)}
+ function food(it,x,y,z){sprite(IMG.food,8,7,it.n%8,Math.floor(it.n/8),x,y,z,z)}
  function drawHero(u,giant){
   const motion=!reduced(),z=radius()*2.42;
   const run=motion?Math.min(1,Math.hypot(G.vx,G.vy)/(6*u)):0;

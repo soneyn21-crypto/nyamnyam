@@ -533,7 +533,7 @@
   const sec=Math.max(186,150+info.l*6);
   const want=info.gimmicks.flatMap(g=>COUNTER[g]||[])[0]||'single';
   return [
-   {id:'clean',text:'동시 적 수를 한도의 30% 미만으로 유지',test:s=>s.leaked===0},
+   {id:'clean',text:'적 30% 미만 유지',test:s=>s.leaked===0},
    {id:'time',text:'연장 '+(sec-180)+'초 이내 승리',test:s=>s.time>0&&s.time<=sec},
    {id:'form',text:(D.skillKo[want]||D.rangeKo[want]||'대응')+' 요리몬 편성',test:()=>S.form.slots.some(id=>id&&(byId[id]?.skill===want||byId[id]?.range===want))}
   ];

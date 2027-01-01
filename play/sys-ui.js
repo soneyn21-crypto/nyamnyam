@@ -348,7 +348,7 @@
    const u=S.byId[id],c=card(id,bestRar(id));
    const b=h('button','sysPickBtn');b.type='button';if(c)b.append(c);else b.append(h('span','sysEmpty',esc(u.name)));
    const beast=window.divinity41?.skill(id);
-   b.append(h('small','',beast?esc(beast[0])+'<br>전투력 '+S.formatPower(S.unitPower(id)):RANGE_ICON[u.range]+' '+D.rangeKo[u.range]+' · '+D.skillKo[u.skill]+' · '+S.formatPower(S.unitPower(id))));
+   b.append(h('small','',beast?esc(beast[0])+'<br>전투력 '+S.formatPower(S.unitPower(id)):RANGE_ICON[u.range]+' '+D.rangeKo[u.range]+(D.rangeKo[u.range]===D.skillKo[u.skill]?'':'\u00a0· '+D.skillKo[u.skill])+'<br>전투력 '+S.formatPower(S.unitPower(id))));
    b.classList.toggle('on',st.form.slots[pickSlot]===id);
    const at=st.form.slots.indexOf(id);
    b.prepend(h('b','',esc(summonRoutes.get(id)||u.foodName||u.name)));
@@ -563,7 +563,7 @@
   d.querySelector('h3').after(row);
   if(art53.available(id)){
    const forms=evolution(u.art,id,true)
-   d.querySelector('h3').after(forms)
+   d.querySelector('h3').after(forms);row.remove() /* 같은 그림이 위에 이미 있어 카드가 능력치를 화면 밖으로 밀어냈다 */
   }
   if(art53.available(id)&&!S.owned(id)){
    row.remove();
