@@ -72,7 +72,7 @@ h4{margin:14px 0 8px;font-size:14px;color:var(--sub);text-align:center}
 /* 요리몬 카드: 냠냠디펜스 카드 다섯 장 */
 .g0{--g:#a06a3c;--g2:#e9d6b4}.g1{--g:#7f8790;--g2:#dfe5ea}.g2{--g:#2f66d6;--g2:#c5dcff}.g3{--g:#d98a10;--g2:#ffe9a8}.g4{--g:#c03fae;--g2:#ffd6f2}
 .q0{--g:#8d6b45;--g2:#e8dcc6}.q1{--g:#3f8a2c;--g2:#d6f2c2}.q2{--g:#2f6fd0;--g2:#c4e2ff}.q3{--g:#55697c;--g2:#dde6ee}.q4{--g:#8a3fd0;--g2:#ecd0ff}.q5{--g:#d9680c;--g2:#ffe2a0}.q6{--g:#d0305e;--g2:#ffd3dc}.q7{--g:#0c857b;--g2:#bff3ea}.q8{--g:#2f86cf;--g2:#d5f0ff}.q9{--g:#5b7f14;--g2:#e2f3b4}.q10{--g:#453ab0;--g2:#d6d2ff}.q11{--g:#c42fa6;--g2:#ffd6f7}
-.face{display:block;aspect-ratio:1;width:100%;background-size:1200% auto}.face.dark,.no .face{filter:brightness(0) opacity(.5)}.hif{display:block;aspect-ratio:1;background-size:300% 100%}
+.face{display:block;aspect-ratio:1;width:100%;background-size:1200% auto}.face.dark{filter:brightness(0) opacity(.5)}.no .face{filter:brightness(0) invert(.5) sepia(.45) opacity(.85)}.hif{display:block;aspect-ratio:1;background-size:300% 100%}
 .card,.slot{position:relative;display:block;width:100%;aspect-ratio:540/840;background:url(ui/c0.webp) 50% 50%/100% 100%}.c1{background-image:url(ui/c1.webp)}.c2{background-image:url(ui/c2.webp)}.c3{background-image:url(ui/c3.webp)}.c4{background-image:url(ui/c4.webp)}
 .card .face,.slot .face{position:absolute;left:7%;width:86%;top:15.5%;z-index:1}.card .rb,.slot .rb{position:absolute;z-index:2;left:14%;right:14%;top:65.4%;height:8.6%;display:grid;place-items:center;font-size:12px;color:#fff;text-shadow:0 1px 0 #000a,0 0 2px #000a;white-space:nowrap}
 .card .pn,.slot .pn{position:absolute;z-index:2;left:9%;right:9%;top:75%;bottom:6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:1.08;text-align:center;color:#3e2012}.c0 .pn{color:#ffe9c8}.pn .l2{white-space:normal;text-wrap:balance;font-size:11px}.pn .l1{font-size:11px;letter-spacing:-.3px}.pn span{white-space:nowrap}.pn .mini{width:86%;margin:0;height:6px}
@@ -195,7 +195,7 @@ textarea{width:100%;height:86px;border:2px solid #c98d4e;border-radius:12px;back
 .dry{font-size:14px;margin-top:6px}.dry b{color:#c2410c}.kpi{display:flex;justify-content:center;height:120px}.kpi>*{height:120px!important;width:120px!important}#pop .sty{margin:6px 0}
 .sty.kp h3{color:#ffcf6a}.sty.kp h3 b{color:#ffe9b8}
 @media(max-height:700px){.gp2 .gph>:first-child{height:74px!important}.gp2 .gph{grid-template-columns:30% minmax(0,1fr)}.gp2 .rid{padding:7px 12px}.gp2 .rid h3{margin-bottom:2px}.gp2 .rid p{font-size:14px}.gp2 .sty{padding:6px 11px;font-size:13px}.gp2 .tds{padding:7px 8px 8px}.gp2 .tds>p{display:none}.gp2 .ord>div{padding:5px 4px!important}.gp2{gap:5px!important}}
-.sty{text-wrap:balance;word-break:keep-all}
+.gph>div>p{text-wrap:balance;word-break:keep-all}.sty{text-wrap:balance;word-break:keep-all}
 
 .sets{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.sets .set{font-size:13.5px;min-height:44px;white-space:nowrap;letter-spacing:-.3px}.sets .tg{transform:scale(.8);transform-origin:100% 50%;flex:none;margin-left:-8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;margin:14px 0 4px}.two .btn{width:100%;height:48px;font-size:15px}

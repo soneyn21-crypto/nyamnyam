@@ -71,7 +71,7 @@ const task=(i,n=1)=>{const d=S.day,m=TASK[i][1];if(d.t[i]<m){d.t[i]=Math.min(m,d
 const farmGain=sec=>{const s=Math.max(1,N.isBoss(S.stage)?S.stage-1:S.stage),st=N.stats(S),r=N.killRate(S,s)*sec,m=Math.pow(10,Math.min(4,st.mat));return{gold:N.mobGold(s)+N.goldMul(S,st)+lg(r),ing:r*N.ingPer(s)*st.ingm,iron:r*N.ironPer(s)*m}};
 function give(x){S.gold=ladd(S.gold,x.gold??NO);for(const k of['ing','spice','iron','pc','dia','tk','key','tm5','tm60','tm480'])S[k]=(S[k]||0)+(x[k]||0);dirty=true;sfx('get');vib([20,30,40]);save()}
 const gainH=x=>`<div class="gain">${[['icon-coin',x.gold!==undefined&&x.gold>NO?big(x.gold):''],['ing',x.ing>=1?num(x.ing):''],['iron',x.iron>=1?num(x.iron):''],['piece',x.pc?num(x.pc):''],['icon-diamond',x.dia||''],['icon-ticket',x.tk||''],['key',x.key||''],['tm0',x.tm5||''],['tm1',x.tm60||''],['tm2',x.tm480||'']].filter(a=>a[1]!=='').map(a=>`<span>${ico(a[0])}${a[1]}</span>`).join('')}</div>`;
-const gainS=x=>`<div class="sg">${[['icon-coin',x.gold>NO?big(x.gold):0],['ing',x.ing],['iron',x.iron],['piece',x.pc],['icon-diamond',x.dia],['icon-ticket',x.tk],['tm0',x.tm5],['tm1',x.tm60],['tm2',x.tm480]].filter(a=>a[1]).map(a=>`<span>${ico(a[0])}${typeof a[1]==='number'?num(a[1]):a[1]}</span>`).join('')}</div>`;
+const gainS=x=>`<div class="sg">${[['icon-coin',x.gold>NO?big(x.gold):0],['ing',x.ing],['iron',x.iron>=1?x.iron:0],['piece',x.pc],['icon-diamond',x.dia],['icon-ticket',x.tk],['tm0',x.tm5],['tm1',x.tm60],['tm2',x.tm480]].filter(a=>a[1]).map(a=>`<span>${ico(a[0])}${typeof a[1]==='number'?num(a[1]):a[1]}</span>`).join('')}</div>`;
 /* 창 */
 let popQ=[];const pop=$('pop');
 function show(o){popQ.push(o);if(pop.hidden)nextPop()}
