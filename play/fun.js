@@ -54,6 +54,7 @@
  // must also retain a legal recommendation so the lesson can advance.
  let granted=false;
  function opening(s){
+  if(window.nyamLessonDeal?.(s))return false;   // 첫 판 배우기는 정해 둔 쉬운 짝으로 시작한다
   if(granted||!solo()||s!==player||s.floor||s.ingredientDeck||s.stageNo!==1||s.levelNo!==1||
      !s.hand||s.totalRolls!==1||s.time>=180)return false;
   try{if(localStorage.getItem(FIRST))return false}catch{}
