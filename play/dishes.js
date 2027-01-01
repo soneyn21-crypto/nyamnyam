@@ -70,13 +70,15 @@ function battleDishArt(recipe){
   if(row<0)return dishArt(recipe);
   return '<span class="piece guardianPortrait guardianActor" aria-hidden="true" style="--actor-row:'+(row*100/3)+'%"></span>';
 }
+// 때리는 그림을 서 있는 그림과 같은 얼굴 크기, 같은 자리로 맞추는 transform. 기준점은 50% 85%
+const guardianLunge=actor=>{const [k,x,y]=([[1.38,5.9,23.7],[1.15,9.5,4.4],[1.26,4.2,12.5],[1.21,8.1,6.4]])[Math.round((parseFloat(actor.style.getPropertyValue('--actor-row'))||0)*3/100)];return ` translate(${x}%,${y}%) scale3d(${k},${k},1)`};
 function strikeGuardian(cell,left){
   const actor=cell?.querySelector('.guardianActor');
   if(!actor?.animate)return;
   actor.strike?.cancel();
   // The attack is a distinct painted frame, held briefly without panning
   // across the atlas. On finish the idle frame resumes automatically.
-  const pose={backgroundPositionX:'100%',transform:left?'scaleX(-1)':'none'};
+  const pose={backgroundPositionX:'100%',transformOrigin:'50% 85%',transform:(left?'scaleX(-1)':'scaleX(1)')+guardianLunge(actor)};
   actor.strike=actor.animate([pose,pose],{duration:135});
   return actor.strike;
 }

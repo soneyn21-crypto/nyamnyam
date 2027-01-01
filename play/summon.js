@@ -240,10 +240,12 @@ window.summonCine=(()=>{
   warm(id,grade);
   const frames=(Object.hasOwn(POSE_ART,id)&&grade>=POSE_ART[id]&&poses.get(id))||{},side=dx<0?-1:1,guardian=sprite.classList.contains('guardianActor');
   const hold=impactPrefs.hold ? .58 : .46;
+  // 수호 요리몬 넷의 때리는 그림은 몸이 작게 그려져 있다. 서 있을 때와 얼굴 크기가 같게(대표 2027-01-01 "흑룡 공격할때 작아졌다 커졌다 한다")
+  const big=guardian?guardianLunge(sprite):'';
   const keys=[[0,'ready',0],[.24,'ready',5],[.32,'slash',-6],[hold,'slash',-6],[.72,'finish',-2],[.96,'finish',0],[1,'idle',0]];
-  const body=sprite.animate(deWiggle(keys.map(([offset,key,lean])=>({
-   offset,transformOrigin:'50% 80%',transform:'scaleX('+side+') skewX('+lean+'deg)'
-  }))),duration);
+  // 그림이 바뀌는 바로 그 순간(.32, .72)에 배율도 함께 바뀐다. 사이를 이어 그리면 커졌다 작아졌다 한다
+  const turn=(offset,lean,fix='')=>({offset,transformOrigin:'50% 80%',transform:'scaleX('+side+') skewX('+lean+'deg)'+fix});
+  const body=sprite.animate(deWiggle(guardian?[turn(0,0),turn(.24,5),turn(.32,5),turn(.32,-6,big),turn(hold,-6,big),turn(.72,-2,big),turn(.72,-2),turn(.96,0),turn(1,0)]:keys.map(([offset,key,lean])=>turn(offset,lean))),duration);
   // Step the atlas independently so a partial pose set can never pan between rows.
   let art;
   if(guardian||Object.keys(frames).length){

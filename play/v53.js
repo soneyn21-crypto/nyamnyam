@@ -34,7 +34,7 @@
  const cache=new Map()
  const clean=new Set(['0502','0503','0323','0492','0433','0392'])
  const drawn62=new Set(['0292','0302','0333','0381','0382','0383','0442','0491','0492','0493','0532','0533'])
- const odd=new Set(['0771','0772','0773','0712','0713','0272','0273']);const mv53=(k,s)=>odd.has(look(String(k))+s)?'?v=odd1':+s===3&&grand.has(look(String(k)))?'?v=s3':look(String(k))==='077'?'?v=g3':gloss.has(look(String(k)))?'?v=g2':redrawn.has(String(k)+s)?'?v=cook3':cooked.has(String(k)+s)?'?v=cook2':cutM66.has(String(k)+s)?'?v=cut66':drawn62.has(String(k)+s)?'?v=62':+k>100?'?v=codex1':clean.has(String(k)+s)?'?v=clean60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
+ const odd=new Set(['0771','0772','0773','0712','0713','0272','0273']);const mv53=(k,s)=>look(String(k))==='121'&&+s===3?'?v=even1':odd.has(look(String(k))+s)?'?v=odd1':+s===3&&grand.has(look(String(k)))?'?v=s3':look(String(k))==='077'?'?v=g3':gloss.has(look(String(k)))?'?v=g2':redrawn.has(String(k)+s)?'?v=cook3':cooked.has(String(k)+s)?'?v=cook2':cutM66.has(String(k)+s)?'?v=cut66':drawn62.has(String(k)+s)?'?v=62':+k>100?'?v=codex1':clean.has(String(k)+s)?'?v=clean60':+k>=91&&+s===3?'?v=21':+s<3&&evo32.has(+k)?'?v=polish39':''
  function warm(sprite){
   const k=sprite.dataset.y53,s=sprite.dataset.stage,info=catalog[k]?.motion[s]
   if(!info)return
