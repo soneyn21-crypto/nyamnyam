@@ -33,6 +33,8 @@ function clearRankStamp(){
   rankStamp?.remove();
   rankStamp=null;
 }
+// 도는 카드를 바로 결과로 세운다. 누른 것을 기다리게 하지 않는다
+globalThis.stopReels=()=>{for(const slot of [...strips.keys()])settleStrip(slot)};
 function silenceReels(){
   clearRankCelebration();
   clearRankStamp();
@@ -609,7 +611,7 @@ function revealHand(original,rerolling=false,automatic=false){
     },s);
   });
   const hit=end+40+level*14;
-  reelLockUntil=performance.now()+end+250;
+  reelLockUntil=performance.now()+end+40;reelSince=performance.now();
   if(automatic){
     at(end,()=>{if(!feast())window.stdRankFx?.sound?.(key)});
     if(!still)try{scoreReels(stops,0,hit)}catch{}

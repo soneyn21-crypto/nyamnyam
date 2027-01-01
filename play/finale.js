@@ -137,7 +137,11 @@ window.finale=(()=>{
  const sheets=new Map();
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=8';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=8';sheets.set(n,im);
+  // 첫 스킬 순간에 그림을 풀면 화면이 멎는다. 뒤에서 풀어 그 결과를 들고 있는다
+  im.decode?.().then(()=>window.createImageBitmap?createImageBitmap(im):null).then(b=>{if(!b)return;if(sheets.get(n)!==im){b.close();return}b.naturalWidth=b.width;b.naturalHeight=b.height;sheets.set(n,b);
+   if(sheets.size>18){const on=new Set((typeof player==='undefined'?[]:player?.board||[]).map(u=>u&&Number(globalThis.art53?.resolve(u.id)?.slice(1))));for(const [k,v] of sheets)if(sheets.size>14&&!on.has(k)&&k!==n){sheets.delete(k);v.close?.()}}
+  }).catch(()=>{});
  }
  // 판에 오른 요리몬의 그림은 첫 스킬을 쓰기 전에 받아 둔다. 늦으면 첫 스킬이 옛 효과로 나갔다(2027-01-01)
  setInterval(()=>{

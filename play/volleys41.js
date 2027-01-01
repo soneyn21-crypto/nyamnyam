@@ -36,7 +36,9 @@ window.nyamVolley=(()=>{
  hammer:ffb915 feather:ff3600 tide:814bff rose:f41246 lance:ffce33 bolt:58edbb gold:ff461f flame:ff1d04 claw:10d7b2 bolt:18cbff`.trim().split(/\s+/).map(s=>s.split(':'))
  // Every yorimon has its own painted blow: art/fx/shots.webp, 128 px each, 12 to a row, head to the right.
  const T=128,sheet=new Image();sheet.decoding='async';sheet.src='art/fx/shots.webp?v=8'
- let ready=false;sheet.decode().then(()=>{ready=true;cache.clear()}).catch(()=>{})
+ let ready=false,bits=null
+ // 첫 공격 때 큰 그림을 풀다가 화면이 멎었다(느린 폰에서 0.3초). 뒤에서 미리 풀어 둔다
+ sheet.decode().then(()=>window.createImageBitmap?createImageBitmap(sheet):null).then(b=>{bits=b;ready=true;cache.clear()}).catch(()=>{ready=sheet.naturalWidth>0;cache.clear()})
  // Which picture a guest without a row of its own throws.
  const kin={sword:22,twin:77,claw:44,spear:1,bow:14,cannon:69,dart:47,spirit:80,magic:80,breath:26,fist:21,charge:58,blunt:15,gust:43,frost:101,food:6}
  // The colour of its skill follows the figure on the board, not the recipe it was cooked from.
@@ -48,7 +50,7 @@ window.nyamVolley=(()=>{
  function painted(n){
   const x=(n-1)%12*T,y=Math.floor((n-1)/12)*T,tile=canvas(),back=canvas()
   if(y>=sheet.naturalHeight)return
-  tile.getContext('2d').drawImage(sheet,x,y,T,T,0,0,T,T)
+  tile.getContext('2d').drawImage(bits||sheet,x,y,T,T,0,0,T,T)
   const c=back.getContext('2d');c.translate(0,T);c.scale(1,-1);c.drawImage(tile,0,0)
   return {tile,back}
  }

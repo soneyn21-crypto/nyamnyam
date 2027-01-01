@@ -64,8 +64,9 @@
   const step=LESSON[L.i];if(!step){stopLesson();hide();return}
   const next=()=>{if(lesson!==L)return;L.i++;L.on=false;hide()};
   if(step.done?.(player)){next();return}
-  if(covered()){if(L.on){L.on=false;hide()}return}
-  if(L.on)return;
+  if(covered()){L.calm=0;if(L.on){L.on=false;hide()}return}
+  // 장면이 막 바뀔 때 안내가 떴다가 사라지지 않게 0.3초 조용한 뒤에 띄운다
+  if(L.on||(L.calm=(L.calm||0)+1)<3)return;
   if(step.skip?.(player,L)){next();return}
   if(performance.now()<(typeof reelLockUntil==='number'?reelLockUntil:0)||step.ready&&!step.ready(player))return;
   if(light(step.at(player),step.say,{act:!!step.act,soft:!!step.soft,then:step.act?null:next})){L.on=true;if(step.time)setTimeout(()=>{if(lesson===L&&LESSON[L.i]===step)next()},step.time)}
