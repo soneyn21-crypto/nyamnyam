@@ -1934,8 +1934,9 @@
    finale.warm(no);
    let live=0;for(const c of casts)if(c.area.kind==='finale'&&!c.area.jab)live++;
    globalThis.crownRig?.pulse(i,area);
-   if(live<(globalThis.stdPower?.low||dense?4:6)){globalThis.regalia?.accent(no);enqueue({...area,kind:'finale',kind0:area.kind,finale:no,great:rank>=3,small:rank<2},[],1e6)}
-   else focus(area.element,area.kind,area.cx*W/100,area.cy*H/100,Math.min(area.w*W,area.h*H)/100*1.62,true);
+   if(live<(globalThis.stdPower?.low||dense?2:3)){globalThis.regalia?.accent(no);enqueue({...area,kind:'finale',kind0:area.kind,finale:no,great:rank>=3,small:rank<2},[],1e6)}
+   // 셋이 이미 떠 있으면 맞은 자리의 작은 빛만 낸다
+   else{const hits=area.chart.hits.slice(0,5);if(hits.length)enqueue({...area,kind:'finale',kind0:'strike',finale:no,small:true,jab:true,chart:{lead:0,runs:[],hits,end:area.chart.end}},[],1e6)}
    return;
   }
   // 평타는 자기 무기로 맞은 적만 짧게 찌른다. 화면을 덮는 도형을 쓰지 않는다(대표 2026-12-31)

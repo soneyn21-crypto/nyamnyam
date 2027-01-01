@@ -35,7 +35,7 @@ window.nyamVolley=(()=>{
  claw:ed2c0e feather:ff3028 fang:ef3113 lance:29cafa star:ffb30e lance:ff9e18 flame:ff5516 hammer:ffb533 ring:6571ff leaf:38ee93
  hammer:ffb915 feather:ff3600 tide:814bff rose:f41246 lance:ffce33 bolt:58edbb gold:ff461f flame:ff1d04 claw:10d7b2 bolt:18cbff`.trim().split(/\s+/).map(s=>s.split(':'))
  // Every yorimon has its own painted blow: art/fx/shots.webp, 128 px each, 12 to a row, head to the right.
- const T=128,sheet=new Image();sheet.decoding='async';sheet.src='art/fx/shots.webp?v=7'
+ const T=128,sheet=new Image();sheet.decoding='async';sheet.src='art/fx/shots.webp?v=8'
  let ready=false;sheet.decode().then(()=>{ready=true;cache.clear()}).catch(()=>{})
  // Which picture a guest without a row of its own throws.
  const kin={sword:22,twin:77,claw:44,spear:1,bow:14,cannon:69,dart:47,spirit:80,magic:80,breath:26,fist:21,charge:58,blunt:15,gust:43,frost:101,food:6}

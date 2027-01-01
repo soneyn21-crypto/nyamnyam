@@ -137,7 +137,7 @@ window.finale=(()=>{
  const sheets=new Map();
  function warm(n){
   if(!rows[n]||sheets.has(n))return;
-  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=7';im.decode?.().catch(()=>{});sheets.set(n,im);
+  const im=new Image();im.decoding='async';im.src='art/fx/road/'+(window.yoriSkin?yoriSkin.key(n):n)+'.webp?v=8';im.decode?.().catch(()=>{});sheets.set(n,im);
  }
  // 판에 오른 요리몬의 그림은 첫 스킬을 쓰기 전에 받아 둔다. 늦으면 첫 스킬이 옛 효과로 나갔다(2027-01-01)
  setInterval(()=>{
@@ -150,8 +150,8 @@ window.finale=(()=>{
  const tone=n=>tones[n]||(tones[n]=(()=>{const v=parseInt((rows[n]?.[1]||'#ffb84a').slice(1),16),r=v>>16,g=v>>8&255,b=v&255,hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo||1,h=(hi===r?(g-b)/d+6:hi===g?(b-r)/d+2:(r-g)/d+4)*60%360;return h<28||h>335?'fire':h<42?'earth':h<62?'holy':h<165?'nature':h<205?'water':h<235?'ice':'magic'})());
  const ease=u=>1-(1-u)**3,clip=u=>u<0?0:u>1?1:u;
  // 배속이 빨라도 터지고 부서지는 장면은 눈에 남을 만큼 둔다
- const tail=a=>a.tail||(a.tail=.6*Math.max(1,Math.min(2.4,typeof speed==='number'?speed:1)));
- const length=a=>a.chart.end+(a.kind0==='zone'?1.6:0)+tail(a)+.42;
+ const tail=a=>a.tail||(a.tail=.42*Math.max(1,Math.min(2,typeof speed==='number'?speed:1)));
+ const length=a=>a.chart.end+(a.kind0==='zone'?1.6:0)+tail(a)+.24;
  // 그림은 8칸(가로 4, 세로 2)이다. 솟는 것: 0~2 솟음, 3 때림, 4~5 다시 준비, 6~7 부서짐. 가는 것: 0~3 되풀이, 4 덮침, 5 터짐, 6~7 잔해.
  // 한 장짜리 옛 그림(가로세로가 같다)도 같은 시간표로 움직인다. 떴다 사라지기를 되풀이하지 않는다(대표 2026-12-31 "그냥 깜빡대기만하고").
  // t: 스킬이 나간 뒤 흐른 게임 시간(초). spark(x,y,각도,0~1): 맞은 자리
@@ -162,8 +162,8 @@ window.finale=(()=>{
   const im=sheets.get(a.finale);if(!im?.naturalWidth)return;
   const reel=im.naturalWidth>im.naturalHeight*1.5,cw=reel?im.naturalWidth/4:im.naturalWidth,ch=reel?im.naturalHeight/2:im.naturalHeight;
   const BREAK=tail(a);let [mode,tip]=how[a.finale]||['b',0];if(reel)tip=0;
-  // 스킬은 평타의 네 배쯤으로 크게(대표 2027-01-01 "눈에 너무 안띄어 잘안보여")
-  const S=H*(a.great?.66:a.jab?.2:a.small?.45:.55)*(a.chart.runs.length>1?.88:1),{runs,hits,lead}=a.chart,sx=a.x*W/100,sy=a.y*H/100;
+  // 크기는 두 말씀의 사이다(2027-01-01 아침 "눈에 너무 안띄어", 낮 "너무 과해졌어 적당히"). 아침 전 .5/.4/.3, 아침 .66/.55/.45
+  const S=H*(a.great?.5:a.jab?.19:a.small?.32:.41)*(a.chart.runs.length>1?.88:1),{runs,hits,lead}=a.chart,sx=a.x*W/100,sy=a.y*H/100;
   const at=l=>{const [x,y]=skillRange.roadPoint(a.d,l);return [x*W/100,y*H/100]};
   const pad=.43,keep=(x,y,s)=>[Math.max(s*pad,Math.min(W-s*pad,x)),Math.max(s*pad,Math.min(H-s*pad,y))];
   // f: 몇 번째 칸, show: 아래에서부터 얼마나 솟았나(한 장짜리만)
@@ -189,7 +189,7 @@ window.finale=(()=>{
   // 맞은 자리의 빛은 그림보다 먼저. 위에 덮으면 그림이 하얗게 묻힌다
   for(const h of hits){const v=(t-h.at)/.3;if(v>=0&&v<1)spark(h,v)}
   // 바닥과 적 무리에서 떠 보이게 그림 뒤를 어둡게 받친다
-  const shade=(x,y,s,alpha)=>{if(a.jab||low||alpha<=0)return;c.globalAlpha=alpha*.46;c.drawImage(dusk(),x-s*.68,y-s*.68,s*1.36,s*1.36);c.globalAlpha=1};
+  const shade=(x,y,s,alpha)=>{if(a.jab||low||alpha<=0)return;c.globalAlpha=alpha*.22;c.drawImage(dusk(),x-s*.68,y-s*.68,s*1.36,s*1.36);c.globalAlpha=1};
   c.save();c.imageSmoothingQuality='low';
   for(const r of runs){
    const zone=a.kind0==='zone',stay=zone?PULSE*4:0;
@@ -198,7 +198,7 @@ window.finale=(()=>{
     // 평타마다 나무가 돋았다 사라지면 깜빡임이 된다. 평타는 맞은 자리의 빛만 낸다
     if(a.jab)continue;
     // 길을 따라 차례로 솟아 끝까지 서서 때리고, 다 같이 부서진다
-    const n=Math.max(1,Math.min(a.kind0==='world'?9:5,Math.round((r.from-r.to)/2.4))),land=k=>r.at+(zone?0:n>1?r.dur*(k+.5)/n:r.dur*.5),end=land(n-1)+stay+.4;
+    const n=Math.max(1,Math.min(a.kind0==='world'?5:3,Math.round((r.from-r.to)/2.4))),land=k=>r.at+(zone?0:n>1?r.dur*(k+.5)/n:r.dur*.5),end=land(n-1)+stay+.24;
     for(let k=0;k<n;k++){
      const hit=land(k),grow=Math.min(.34,hit),v=t-hit,s=S*(n>2?.74:1);if(v<-grow||t>end+BREAK)continue;
      let [x,y]=at(n>1?r.from+(r.to-r.from)*(k+.5)/n:(r.from+r.to)/2);[x,y]=keep(x,y-s*.24,s);
@@ -222,14 +222,15 @@ window.finale=(()=>{
    const place=v=>{const q=w(v),q2=w(Math.min(1,v+.012)),d=q2>=q?-.25:.25,l=r.from+(r.to-r.from)*q,[x,y]=at(l),[x2,y2]=at(l+d);return [x,y,x2-x,y2-y]};
    const u=run/span,[x,y,dx,dy]=place(Math.min(.985,u));
    if(u>=1){smash(x,y,dx,dy,S,(u-1)*span/BREAK);continue}
-   if(!low&&!reel)for(let g=2;g;g--){const v=u-g*.03/span;if(v>0){const [px,py,pdx,pdy]=place(v);face(px,py,pdx,pdy,S*(1-.05*g),[0,.3,.15][g])}}
+   // 지나온 길에 기운이 남는다
+   if(!low&&!a.jab)for(let g=3;g;g--){const v=u-g*.055/span;if(v>0){const [px,py,pdx,pdy]=place(v);face(px,py,pdx,pdy,S*(1-.07*g),[0,.34,.2,.1][g])}}
    face(x,y,dx,dy,S,1);
   }
   c.restore();
   // 누가 무엇을 썼는지는 쓴 요리몬 머리 위에
-  if(t<1.4&&!a.jab){
-   const [name,color]=rows[a.finale],f=Math.max(11,H*(a.great?.08:a.small?.05:.062)),y=Math.max(f*.8,sy-H*.115);
-   c.save();c.globalAlpha=Math.min(1,t*9)*Math.min(1,(1.4-t)*5);c.font='900 '+f+'px Kitchen,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  if(t<1&&!a.jab&&!a.small){
+   const [name,color]=rows[a.finale],f=Math.max(11,H*(a.great?.056:.044)),y=Math.max(f*.8,sy-H*.115);
+   c.save();c.globalAlpha=Math.min(1,t*9)*Math.min(1,(1-t)*5);c.font='900 '+f+'px Kitchen,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
    const w=c.measureText(name).width/2+6,x=Math.max(w,Math.min(W-w,sx));
    c.lineWidth=f*.28;c.strokeStyle='#1c1030';c.strokeText(name,x,y);c.fillStyle=color;c.fillText(name,x,y);c.restore();
   }
