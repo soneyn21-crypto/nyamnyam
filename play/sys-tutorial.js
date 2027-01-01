@@ -160,7 +160,7 @@
  }
 
  // ── 단계별 메뉴 잠금(새 플레이어만) ───────────────────────
- const LOCKS={shopOpen:'shop',portraitStore:'shop',heroOpen:'hero',collectionOpen:'codex',homeBook:'codex',dailyAtt:'attend',dailyMission:'missions'};
+ const LOCKS={shopOpen:'shop',portraitStore:'shop',heroOpen:'hero',collectionOpen:'codex',homeBook:'codex',dailyAtt:'attend',dailyMission:'missions',leagueOpen:'rank'};
  function paintLocks(){
   for(const [id,f] of Object.entries(LOCKS)){
    const b=$(id);if(!b)continue;

@@ -47,7 +47,9 @@ export function findDuel({root,btn,card,render,menu,ranked=false,invite='',match
     const result=({clear:'협동 성공',lost:'협동 실패',left:'상대가 나갔습니다',draw:'무승부'})[game.end]||(game.end===(seat===1?'one':'two')?'승리':'패배')
     $('header').innerHTML='<b>경기 종료</b>'+btn('close','','닫기')
     $('main').innerHTML=card('<h2>'+result+'</h2>',game.tick+'초 · 내 체력 '+game.players[seat].hp,btn('cancel','','대기실'))
-    $('footer').textContent=invite?'친구 경기 · 랭킹 제외':ranked?'랭킹전 · 시즌 순위에서 결과를 확인하세요.':'공개 일반전 · 랭킹과 보상에 반영되지 않아요.'
+    $('footer').textContent=invite?'친구 경기 · 랭킹 제외':ranked?'랭킹전 · 시즌 순위에서 결과를 확인하세요.':'공개 일반전 · 랭킹에 반영되지 않아요.'
+    // 하루 첫 온라인 경기(20초 넘게 한 것)에 뽑기권 2장. 기기에서만 세므로 작게 준다.
+    try{const S=window.nyamSys,day=S.dayKey();if(game.end!=='left'&&game.tick>=20&&S.state.leagueDay!==day){S.state.leagueDay=day;S.grant({tickets:2});if(S.save())$('footer').textContent='오늘의 첫 온라인 경기 · 뽑기권 2장을 받았어요'}}catch{}
     return
    }
    if(data.waiting){

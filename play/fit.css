@@ -145,4 +145,8 @@
  html body #field #enemies .enemy>.hp{position:absolute}
  html body #field #grid::after{content:"";position:absolute;inset:-26% -20%;z-index:5;pointer-events:none;border-radius:inherit;
   background:radial-gradient(120% 95% at 16% 4%,#fff3c24d 0%,#ffe79a1f 34%,#ffe79a00 58%),radial-gradient(130% 110% at 50% 46%,#16203a00 54%,#1620384d 84%,#14193080 100%)}
+ /* 온라인 입구(2027-01-02) */
+ #playMenu .lobNav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #leagueOpen:before{background-image:url(art/kitchen/league.webp)!important}
+ #leagueOpen .menuArt{background:url(art/kitchen/league.webp) center/contain no-repeat!important}
 }

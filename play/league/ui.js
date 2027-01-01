@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=one41'
+import {rooms} from './rooms.js?v=one42'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -275,7 +275,7 @@ export function openLeague(name){
   return row('<b>'+modes[g.mode]+' · '+Math.min(12,1+Math.floor(t/5))+' / 12</b>','<span>'+(60-t)+'초</span>', '<span><img alt="골드" style="height:1.2em;width:1.2em" src="art/kitchen/gold.webp"> '+a.gold+'</span>',btn('leave','','포기'))+
     '<div class="grid">'+Object.entries(g.players).map(panel).join('')+(g.mode==='boss'?card('월드 보스 · '+fmt(state.hp),bar(state.hp,100000),'누적 피해 '+fmt(me.damage)):'')+'</div>'+
     row(...['소환 +1','폭발 −40','회복 +14',g.mode==='coop'?'동료 보호':'적 25 전송'].slice(0,g.mode==='boss'?3:4).map((v,k)=>btn('play',k===3?'send':k,'<img alt="" src="art/ui/icon-'+['chefhat','swords','gift','boot'][k]+'.webp">'+v+'<br>'+[14,9,12,18][k]+'G',a.gold<[14,9,12,18][k]||a.ready>state.now)))+
-    (staticHost?'':'<small>초당 3G · 적이 12마리를 넘으면 피해를 받아요. 15초 이상, 행동 3회부터 보상</small>')
+    (staticHost?'<small>골드는 초마다 쌓여요 · 적이 12마리를 넘으면 체력이 깎여요 · 체력이 먼저 바닥나면 져요</small>':'<small>초당 3G · 적이 12마리를 넘으면 피해를 받아요. 15초 이상, 행동 3회부터 보상</small>')
  }
  function page(){
   const {me:p,players:P,guilds:G,game,queue,hp,rank,prize,left,now}=state
@@ -353,7 +353,7 @@ export function openLeague(name){
   return rooms({root,btn,row,card,close,render(game,id,online=false,ranked=false){
    state={me:{id:String(id)},players:online?{1:{name:'셰프 1'},2:{name:'셰프 2'}}:{1:{name:'방장'},2:{name:'참가자'}},game,now:game.tick}
    $('header').innerHTML=online?(ranked?'<b>셰프 리그 · 균등 랭킹전</b>':'<b>셰프 리그 · 공개 일반전</b>'):'<b>셰프 리그</b>친구 경기 · '+(id===1?'방장':'참가자')
-   const html=fight(game)
+   const html=online?fight(game).replace('친선전',ranked?'랭킹전':'일반전'):fight(game)
    if(html!==last||!$('[data-op=play]'))$('main').innerHTML=last=html
    const a=game.players[id],next=cardAt(a.atk+1);
    const guide=a.foes>12?'폭발로 적을 줄이세요':a.hp<65?'회복으로 방어를 보충하세요':'적 12마리 초과 시 피해';

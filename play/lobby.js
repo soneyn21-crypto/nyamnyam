@@ -61,6 +61,15 @@
   const move = (id, to) => { const n = $(id); if (n) to.append(n); return n; };
   // 하단 탭: 자주 쓰는 순서
   for (const id of ['shopOpen', 'collectionOpen', 'heroOpen', 'homeBook', 'homeRanks']) move(id, nav);
+  // 온라인(셰프 리그): 공개 대전, 친구 방, 시즌, 월드 보스. 2026-12-21 에 입구만 빠져 있던 것을 2027-01-02 대표 지시로 되살렸다.
+  {
+    const league = make('button', ''); league.type = 'button'; league.id = 'leagueOpen'; league.setAttribute('aria-label', '온라인'); league.title = '온라인';
+    league.append(make('span', 'menuArt'), make('strong', '', { textContent: '온라인' }));
+    let opening = false;
+    league.onclick = () => { if (opening) return; opening = true;
+      import('./league/ui.js?v=one42').then(m => m.openLeague(nick())).catch(() => window.nyamSysUI?.toast?.('온라인에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.', true)).finally(() => { opening = false; }); };
+    nav.append(league);
+  }
 
   const portraitShop = $('portraitStore');
   if (portraitShop) { portraitShop.innerHTML = nav.querySelector('#shopOpen').innerHTML; portraitShop.setAttribute('aria-label', '상점'); nav.prepend(portraitShop); }
