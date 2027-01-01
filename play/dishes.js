@@ -72,6 +72,21 @@ function battleDishArt(recipe){
 }
 // 때리는 그림을 서 있는 그림과 같은 얼굴 크기, 같은 자리로 맞추는 transform. 기준점은 50% 85%
 const guardianLunge=actor=>{const [k,x,y]=([[1.38,5.9,23.7],[1.15,9.5,4.4],[1.26,4.2,12.5],[1.21,8.1,6.4]])[Math.round((parseFloat(actor.style.getPropertyValue('--actor-row'))||0)*3/100)];return ` translate(${x}%,${y}%) scale3d(${k},${k},1)`};
+// 수호 요리몬 넷의 여덟 칸 공격 그림(대표 2027-01-01 "둘 다 해"). [배율, x%, y%]는 첫 칸을 서 있는 그림과 똑같은 크기와 발자리에 맞춘다
+const guardianFit={gJelly:[1.465,-25,-24.2],gTiger:[1.353,-20,-17],gDragon:[1.515,-25.4,-27.3],gCloud:[1.381,-20.2,-21.1]},guardianSheets=new Map();
+function guardianSheet(id){
+ let q=guardianSheets.get(id);
+ if(!q){q={img:new Image(),ready:false};guardianSheets.set(id,q);q.img.src='art/v53/'+id+'-m.webp?v=1';q.img.decode().then(()=>{q.ready=true}).catch(()=>guardianSheets.delete(id))}
+ return q;
+}
+// 당긴 칸을 가장 길게, 내딛는 칸은 스치듯, 때린 칸은 잠깐 멈춘다. 맞는 순간은 windup 그대로다
+function guardianAttack(sprite,id,windup,aim){
+ const q=guardianSheet(id);if(!q.ready||!sprite?.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return null;
+ const [k,x,y]=guardianFit[id],wait=[.16,.2,.48,.16,.3,.24,.26,.2],face=(aim[0]<0?'scaleX(-1) ':'')+'translate('+(x+50*(k-1)).toFixed(1)+'%,'+(y+85*(k-1)).toFixed(1)+'%) scale3d('+k+','+k+',1)',out=[];
+ let t=0;wait.forEach((w,i)=>{const a=t/2;t+=w;out.push({offset:a,backgroundPosition:100*i/7+'% 0%'},{offset:Math.min(1,t/2),backgroundPosition:100*i/7+'% 0%'})});
+ for(const f of [out[0],out.at(-1)])Object.assign(f,{backgroundImage:'url('+q.img.src+')',backgroundSize:'800% 100%',transformOrigin:'50% 85%',transform:face});
+ return sprite.animate(out,{duration:windup*2});
+}
 function strikeGuardian(cell,left){
   const actor=cell?.querySelector('.guardianActor');
   if(!actor?.animate)return;

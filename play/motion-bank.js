@@ -196,14 +196,15 @@ globalThis.motionBank=(()=>{
   }
   for(let i=0;i<s.board.length;i++){
    const u=s.board[i]
-   if(!u||!window.art53?.hasMotion(u.id,u.grade))continue
+   const guard=u&&typeof guardianFit==='object'&&Object.hasOwn(guardianFit,u.id)&&guardianSheet(u.id)
+   if(!u||(guard?!guard.ready:!window.art53?.hasMotion(u.id,u.grade)))continue
    const p=pending?.get(i)
    const hit=p&&p.uid===u.uid&&p.grade===u.grade
    const lead=Math.min(.26,(dish(u.id).profile?.interval??.7)*.38)
-   if(u.grade>=6&&globalThis.crownRig?.sync(grids[i],u,hit,p,lead))continue
+   if(!guard&&u.grade>=6&&globalThis.crownRig?.sync(grids[i],u,hit,p,lead))continue
    let o=sheets53.get(i)
    if(!o&&!hit&&(limited||u.cd>=lead||u.cd<=0&&s.nextSpawn-s.time>lead))continue
-   const sprite=grids[i].querySelector('.food .y53,.food .yoriActor')
+   const sprite=grids[i].querySelector(guard?'.food .guardianActor':'.food .y53,.food .yoriActor')
    if(!sprite)continue
    let prep=null,due=u.cd
    if(!hit&&!limited&&u.cd<lead&&!strategyFrozen(s,u)){
@@ -222,7 +223,7 @@ globalThis.motionBank=(()=>{
     const dx=(tx-x)*(laneWidth||1),dy=(ty-y)*(laneHeight||1)
     const d=Math.hypot(dx,dy),aim=d?[dx/d,dy/d]:[1,0]
     if(!o||o.at!=null||Math.sign(aim[0])!==Math.sign(o.aim[0])||aim[0]*o.aim[0]+aim[1]*o.aim[1]<.94){
-     const anim=(art53.tileStrike?.(s,i,u,sprite,lead*1000,aim))||(globalThis.stdPower?.low&&art53.sampledStrike?.(sprite,lead*1000,aim))||art53.attack(sprite,lead*1000,1,aim)
+     const anim=guard?guardianAttack(sprite,u.id,lead*1000,aim):(art53.tileStrike?.(s,i,u,sprite,lead*1000,aim))||(globalThis.stdPower?.low&&art53.sampledStrike?.(sprite,lead*1000,aim))||art53.attack(sprite,lead*1000,1,aim)
      if(!anim)continue
      if(o)retire53(o)
      if(!anim.tile){
