@@ -332,7 +332,7 @@
   if(globalThis.nyamVolley){
    const mark=nyamVolley.get(no,spec.kind,unitFx.profile(u.id,u.grade).edge)
    streaks.set(i,{i,u,target,mark,sx,sy,bx,by,lead:leadMs,size:mark.scale*Math.max(20,Math.min(46,h*(simple?1.03:1.3))),
-    simple:true,start:performance.now(),shown:false})
+    el:looks(u)||spec.element||'fire',simple,start:performance.now(),shown:false})
    stat.batched=(stat.batched||0)+1
    startSparks();return
   }
@@ -514,6 +514,70 @@
   if(!battleScene.composite(small||img,x,y,angle,w,h,alpha,'shots'))
    pen.drawImage(small||img,-w/2,-h/2,w,h);
  }
+ // 평타도 스킬처럼 보이게: 그림 한 장을 날리지 않고 속성 시트(art/fx/skill)의 칸을 돌린다
+ const reels=new Map(),bursts=[],glows=new Map()
+ const HUE={fire:'#ff6a1f',ice:'#5cc8ff',water:'#2fa8ff',nature:'#8dff3c',earth:'#ff9a3c',holy:'#ffe070',magic:'#d04bff',lightning:'#ffe65a'}
+ function reel(el,phase){
+  if(phase==='projectile'&&el==='holy')el='lightning'
+  const key=el+phase,hit=reels.get(key);if(hit)return hit
+  const s=globalThis.stdBattleFx?.phase?.(el)?.[phase];if(!s?.image)return
+  const side=phase==='impact'?160:128,list=[]
+  for(let k=0;k<s.frames;k++){
+   const c=document.createElement('canvas');c.width=c.height=side
+   const g=c.getContext('2d');g.imageSmoothingQuality='high'
+   g.drawImage(s.image,k%s.cols*s.sw,Math.floor(k/s.cols)*s.sh,s.sw,s.sh,0,0,side,side)
+   // 밝은 잔디 위에서도 타오르게 속을 한 번 더 밝힌다
+   g.globalCompositeOperation='lighter';g.globalAlpha=.32;g.drawImage(c,0,0);list.push(c)
+  }
+  reels.set(key,list);return list
+ }
+ function glow(el){
+  if(glows.has(el))return glows.get(el)
+  const c=document.createElement('canvas');c.width=c.height=96
+  const g=c.getContext('2d'),r=g.createRadialGradient(48,48,2,48,48,48),h=HUE[el]||HUE.fire
+  r.addColorStop(0,'#fffbe6e6');r.addColorStop(.22,h+'b8');r.addColorStop(.55,h+'4a');r.addColorStop(1,h+'00')
+  g.fillStyle=r;g.fillRect(0,0,96,96);glows.set(el,c);return c
+ }
+ function dab(img,x,y,a,w,h,alpha,kind='shots'){
+  if(alpha<=0||battleScene.composite(img,x,y,a,w,h,alpha,kind))return
+  const c=Math.cos(a)*sparkRatio,s=Math.sin(a)*sparkRatio
+  pen.setTransform(c,s,-s,c,x*sparkRatio,y*sparkRatio);pen.globalAlpha=Math.min(1,alpha)
+  pen.drawImage(img,-w/2,-h/2,w,h)
+ }
+ function bolt(f,now,age,dx,dy){
+  const run=reel(f.el,'projectile');if(!run)return false
+  const {sx,sy,lead,i}=f,p=Math.min(1,age/lead),bend=f.mark.arc*.6*Math.min(90,Math.hypot(dx,dy))
+  const at=q=>[sx+q*dx,sy+q*dy-4*q*(1-q)*bend,Math.atan2(dy-4*bend*(1-2*q),dx)]
+  const z=f.size*1.22,[x,y,a]=at(p),k=Math.floor(now/38)+i
+  // 손끝에서 터지는 빛
+  if(p<.42){const m=p/.42;dab(glow(f.el),sx,sy,0,z*(.7+m*.7),z*(.7+m*.7),.85*(1-m))}
+  for(let j=globalThis.stdPower?.low?1:3;j;j--){const q=p-j*.085;if(q>0){const [u,v,b]=at(q);dab(run[(k+j)%run.length],u,v,b,z*(1-j*.13),z*(1-j*.13),.55-.13*j)}}
+  dab(glow(f.el),x,y,0,z*.95,z*.95,.7)
+  dab(run[k%run.length],x,y,a,z,z,1)
+  if(p>=1){
+   if(bursts.length>=(globalThis.stdPower?.low?6:12))bursts.shift()
+   bursts.push({el:f.el,e:f.target,x,y,z:z*(f.simple?1.25:1.55),a:(i*1.7)%6.28,start:now})
+  }
+  return true
+ }
+ // 판정이 난 순간 바로 터뜨린다. 곧이어 다음 탄이 같은 자리를 덮어써도 명중이 빠지지 않는다
+ function land(f){
+  const p=globalThis.enemyPaintPoint?.(f.target);if(!p||!reel(f.el,'impact'))return
+  if(bursts.length>=(globalThis.stdPower?.low?6:12))bursts.shift()
+  bursts.push({el:f.el,e:f.target,x:p[0],y:p[1],z:f.size*(f.simple?1.6:2),a:(f.i*1.7)%6.28,start:performance.now()})
+  streaks.delete(f.i);startSparks()
+ }
+ function drawBursts(now){
+  for(let n=bursts.length-1;n>=0;n--){
+   const b=bursts[n],t=(now-b.start)/330,run=reel(b.el,'impact')
+   if(t>=1||!run){bursts.splice(n,1);continue}
+   const spot=globalThis.enemyPaintPoint?.(b.e);if(spot&&t<.35){b.x=spot[0];b.y=spot[1]}
+   // 바닥에 번지는 빛, 터짐, 사그라드는 불씨
+   dab(glow(b.el),b.x,b.y+b.z*.24,0,b.z*(1.1+t*.5),b.z*(.46+t*.2),.75*(1-t),'particles')
+   dab(run[Math.min(run.length-1,2+Math.floor(t*(run.length-2)))],b.x,b.y,b.a,b.z*(.86+.3*t),b.z*(.86+.3*t),1,'particles')
+  }
+  pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1
+ }
  function drawStreaks(now){
   for(const f of streaks.values()){
    const {i,u,target,img,sx,sy,size,lead,ms,shot,thrust,slam,beam}=f;
@@ -523,6 +587,7 @@
    const end=globalThis.enemyPaintPoint?.(target);
    if(end){f.bx=end[0];f.by=end[1]}
    const dx=(end?.[0]??f.bx)-sx,dy=(end?.[1]??f.by)-sy;
+   if(f.mark&&bolt(f,now,age,dx,dy)){if(age>=lead)streaks.delete(i);continue}
    if(f.mark){
     const {arc,spin}=f.mark,tile=dx<0?f.mark.back:f.mark.tile
     const p=Math.min(1,age/lead),bend=arc*Math.min(106,Math.hypot(dx,dy)),swing=4*p*(1-p)*bend
@@ -749,9 +814,10 @@
   }
   pen.clearRect(0,0,W,H);
   // 이번에 그린 것이 있으면 다음 한 번을 더 돌아 지운다. 안 그러면 마지막 탄이 허공에 남는다
-  const inked=streaks.size||sparks.size||sweeps.size||decals.size;
-  if(!ok(player)||!impactPrefs.sprites){resetChips();sparks.clear();streaks.clear();decals.clear();sweeps.clear()}
+  const inked=bursts.length||streaks.size||sparks.size||sweeps.size||decals.size;
+  if(!ok(player)||!impactPrefs.sprites){resetChips();sparks.clear();streaks.clear();decals.clear();sweeps.clear();bursts.length=0}
   if(streaks.size)drawStreaks(now);
+  if(bursts.length)drawBursts(now);
   if(sweeps.size)drawSweeps(now);
   if(decals.size)drawDecals(now);
   let imprints=globalThis.stdPower?.low?2:5;
@@ -1176,7 +1242,7 @@
    if(ok(s)&&inUnitRange(i,u,target)&&ready()){
     retire(flights.get(i),true);
     const flight=streaks.get(i);
-    if(flight&&flight.u===u){flight.landed=true;flight.target=target}
+    if(flight&&flight.u===u){flight.landed=true;flight.target=target;if(flight.mark)land(flight)}
     // A full projectile pool must not discard the recipe or its secondary hits.
     if(performance.now()-(last.get(u)||0)>LEAD*1000/sp()+260){
      last.set(u,performance.now());shoot(i,u,target,75,true);
@@ -1326,6 +1392,7 @@
   }catch{worker?.terminate();worker=null}
  }
  fx.compactArt=compactArt
+ fx.phase=el=>sheets.get(el)
  addEventListener('nyampower',prepareArt)
  prepareArt()
  const clamp=t=>Math.max(0,Math.min(1,t)),out=t=>1-(1-clamp(t))**3;
@@ -1765,10 +1832,16 @@
    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
    regalia.trail(ctx,n,r,t,key,c.area.skill);ctx.restore();return;
   }
+  if(c.area.kind==='finale'&&!c.area.jab&&c.clock>=0&&c.clock<.42){
+   const cast=sheets.get(finale.tone(c.area.finale))?.cast;
+   if(cast)cell(cast,c.clock/.42,c.area.x*W/100,c.area.y*H/100-H*.01,H*(c.area.great?.4:.3),1);
+  }
   if(c.area.kind==='finale')return finale.draw(ctx,c.area,c.clock,W,H,c.dense||globalThis.stdPower?.low,(h,v)=>{
    const p=h.e&&globalThis.enemyPaintPoint?.(h.e);if(p&&(p[0]||p[1]))h.spot=[p[0],p[1]];else if(!h.spot)h.spot=pos(h.e.d).map((q,k)=>q*(k?H:W)/100);
    const [x,y]=h.spot,d=H*(c.area.jab?.1:.15);
-   stamp(IMPACT[finale.tone(c.area.finale)],x,y,d,d,Math.min(1,(1-v)*2.6),0,v,true);
+   const tone=finale.tone(c.area.finale),hit=sheets.get(tone)?.impact;
+   if(hit){cell(hit,.1+.9*v,x,y,d*2,1);return}
+   stamp(IMPACT[tone],x,y,d,d,Math.min(1,(1-v)*2.6),0,v,true);
   });
   if(c.area.kind==='focus')return drawFocus(c.area,t);
   if(c.area.kind==='charged')return charged(c.area,t);

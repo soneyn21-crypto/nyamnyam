@@ -205,7 +205,11 @@ function paintEnemyMotion(s,fraction){
    }
    placed.push(n);
   }
-  if(e.type==='boss'){const r=(n.height||60)*.5;n.screenX=Math.max(r*.8,Math.min(laneWidth-r*.8,n.screenX));n.screenY=Math.max(r*.98,Math.min(laneHeight-r*1.04,n.screenY))}
+  if(e.type==='boss'){
+   // 발이 길 한가운데를 밟는다. 키는 길 바깥쪽(위쪽)으로만 자라 요리몬 칸을 덮지 않는다
+   const r=(n.height||60)*.5,foot=y*laneHeight/100+Math.min(laneHeight*.062,24);
+   n.screenX=Math.max(r*.74,Math.min(laneWidth-r*.74,n.screenX));n.screenY=Math.min(laneHeight-r*1.02,foot-r);
+  }
   n.point[0]=n.screenX;n.point[1]=n.screenY;n.point[2]=(n.height||32)*packScale(e);
   n.el.style.translate=n.screenX+'px '+n.screenY+'px';
   const art=n.sprite;

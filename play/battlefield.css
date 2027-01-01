@@ -123,7 +123,7 @@
    width:var(--extent);
    height:var(--extent);
  }
- #field .enemy.boss {--extent:min(300px,37cqmin)}
+ #field .enemy.boss {--extent:min(260px,28cqmin)}
  #field .enemy .piece {
    display:block;
    width:var(--sprite);

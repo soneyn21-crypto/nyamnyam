@@ -161,6 +161,8 @@ window.finale=(()=>{
  // t: 스킬이 나간 뒤 흐른 게임 시간(초). spark(x,y,각도,0~1): 맞은 자리
  let duskArt;
  const dusk=()=>{if(duskArt)return duskArt;const k=duskArt=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),r=g.createRadialGradient(64,64,8,64,64,64);r.addColorStop(0,'#12061e');r.addColorStop(.55,'#12061ed0');r.addColorStop(1,'#12061e00');g.fillStyle=r;g.fillRect(0,0,128,128);return k};
+ // 기운: 그 요리몬 색의 빛 무리
+ const auras=new Map(),aura=h=>{if(auras.has(h))return auras.get(h);const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'#ffffffcc');r.addColorStop(.3,h+'aa');r.addColorStop(.65,h+'38');r.addColorStop(1,h+'00');g.fillStyle=r;g.fillRect(0,0,128,128);auras.set(h,k);return k};
  const PULSE=.4,GAIT=new Set([25,52,59,60,83,89,92,96,105,111,112]);
  function draw(c,a,t,W,H,low,spark){
   const im=sheets.get(a.finale);if(!im?.naturalWidth)return;
@@ -173,7 +175,7 @@ window.finale=(()=>{
   // f: 몇 번째 칸, show: 아래에서부터 얼마나 솟았나(한 장짜리만)
   const put=(x,y,s,rot,flip,alpha,f=0,wide=1,tall=1,show=1)=>{
    if(alpha<=.01||show<=.01)return;c.save();c.globalAlpha=Math.min(1,alpha);c.translate(x,y);if(rot)c.rotate(rot);c.scale(flip?-wide:wide,tall);
-   if(!reel)f=0;c.drawImage(im,f%4*cw,(f>>2)*ch,cw,ch*show,-s/2,-s/2+s*(1-show),s,s*show);c.restore()};
+   if(!reel)f=0;const cut=[f%4*cw,(f>>2)*ch,cw,ch*show,-s/2,-s/2+s*(1-show),s,s*show];c.drawImage(im,...cut);if(!low){c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,alpha)*.42;c.drawImage(im,...cut)}c.restore()};
   // 네 발로 달리는 짐승은 0~3을 그대로 돌린다. 물결과 이빨처럼 자라는 그림은 튀어나올 때 자라고 그 뒤로는 넘실거린다
   const beat4=Math.floor(t*13),loop=!reel||mode==='s'?0:!GAIT.has(a.finale)?(t<lead?Math.min(1,Math.floor(t/lead*2)):[1,2,3,2][beat4%4]):beat4%4;
   // 가는 쪽으로 맞춰 놓는다
@@ -193,7 +195,7 @@ window.finale=(()=>{
   // 맞은 자리의 빛은 그림보다 먼저. 위에 덮으면 그림이 하얗게 묻힌다
   for(const h of hits){const v=(t-h.at)/.3;if(v>=0&&v<1)spark(h,v)}
   // 바닥과 적 무리에서 떠 보이게 그림 뒤를 어둡게 받친다
-  const shade=(x,y,s,alpha)=>{if(a.jab||low||alpha<=0)return;c.globalAlpha=alpha*.22;c.drawImage(dusk(),x-s*.68,y-s*.68,s*1.36,s*1.36);c.globalAlpha=1};
+  const shade=(x,y,s,alpha)=>{if(a.jab||low||alpha<=0)return;c.globalAlpha=alpha*.5;c.drawImage(aura(rows[a.finale][1]),x-s*.72,y-s*.6,s*1.44,s*1.2);c.globalAlpha=alpha*.22;c.drawImage(dusk(),x-s*.68,y-s*.68,s*1.36,s*1.36);c.globalAlpha=1};
   c.save();c.imageSmoothingQuality='low';
   for(const r of runs){
    const zone=a.kind0==='zone',stay=zone?PULSE*4:0;

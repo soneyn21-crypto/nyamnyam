@@ -134,4 +134,15 @@
  /* 진 뒤 '강해지는 방법' 단추: 설명 글이 아래 금테에 걸쳤다 */
  html body .growGuide .growSteps button{padding:max(15px,4.4dvh) 12px max(19px,5.4dvh)!important;gap:max(3px,.8dvh)!important}
  html body .growGuide .growSteps small{white-space:nowrap!important;font-size:clamp(9.5px,1.28vw,16px)!important;letter-spacing:-.3px}
+ /* 스티커처럼 떠 보이던 것: 발밑 그림자(또렷한 심 + 오른쪽 아래로 눕는 그늘)와 화면 전체에 드는 빛 */
+ html body #field #grid .idleLife .idleShadow{display:block!important;left:6%!important;width:96%!important;bottom:-5%!important;height:30%!important;border-radius:0!important;opacity:1!important;
+  background:radial-gradient(closest-side,#1d0d08c9 0%,#1d0d0899 38%,#1d0d0800 100%) 12% 46%/62% 52% no-repeat,radial-gradient(closest-side,#2a140c80 0%,#2a140c4a 55%,#2a140c00 100%) 100% 88%/86% 78% no-repeat!important}
+ html body #field #grid.breathOnly .idleLife .idleShadow{animation:none!important}
+ html body #field #enemies .enemy{isolation:auto}
+ html body #field #enemies .enemy::before{content:"";position:absolute;left:4%;width:104%;bottom:-3%;height:28%;pointer-events:none;
+  background:radial-gradient(closest-side,#1a0a10cc 0%,#1a0a1090 42%,#1a0a1000 100%) 14% 42%/72% 56% no-repeat,radial-gradient(closest-side,#1a0a1078,#1a0a1000) 100% 90%/86% 76% no-repeat}
+ html body #field #enemies .enemy>*{position:relative}
+ html body #field #enemies .enemy>.hp{position:absolute}
+ html body #field #grid::after{content:"";position:absolute;inset:-26% -20%;z-index:5;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(120% 95% at 16% 4%,#fff3c24d 0%,#ffe79a1f 34%,#ffe79a00 58%),radial-gradient(130% 110% at 50% 46%,#16203a00 54%,#1620384d 84%,#14193080 100%)}
 }
