@@ -1,0 +1,261 @@
+diff --git a/games/soul-legion/render.js b/games/soul-legion/render.js
+index 1bb6464..f6111f4 100644
+--- a/games/soul-legion/render.js
++++ b/games/soul-legion/render.js
+@@ -1,4 +1,4 @@
+-function world(){
++function world(patient=G.cd[3]<=.001&&veteranCrisis()){
+  const zoom=cam.zoom*(1+pulse*.034), w=W/zoom,h=B/zoom,X=cam.x-w/2,Y=cam.y-h/2
+  c.save();c.scale(zoom,zoom);c.translate(-X+(fxRoll()-.5)*shake-cos(recoil)*rumble*pulse*8,-Y+(fxRoll()-.5)*shake-sin(recoil)*rumble*pulse*8)
+  ground(X,Y,w,h)
+@@ -179,7 +179,6 @@ function world(){
+   glow(b.x,b.y-23,24,co+'ae')
+   withAt(b.x,b.y-23,1,b.a,()=>{p('M-31 0 L0 -6 6 0 0 6Z',co,ink,2);dot(0,0,4,light)})
+  }
+- const patient=G.cd[3]<=.001&&veteranCrisis()
+  for(let u of actors){
+   if(u.rear||u.alpha&&!u.good)continue
+   let x=u.x,y=u.y-(u===H?122:(u.k===8||u.k===16||u.k===24||u.k===32||u.k===40||u.k===48)&&u.boss?110:u.k===0&&u.boss?105:u.k===1?60:u.k===10?75:83)*(u.boss?(u.good?1.35:1.74):1)
+diff --git a/games/soul-legion/roster.js b/games/soul-legion/roster.js
+index cda11fe..feb5c9b 100644
+--- a/games/soul-legion/roster.js
++++ b/games/soul-legion/roster.js
+@@ -224,12 +224,19 @@ function comradeHud(){
+  const x=portrait?200:W/2,y=portrait?min(B*.67,B-(underFire?470:320)):mobile?B-(underFire?236:132):B-(underFire?342:236)
+  const s=portrait?.94:1
+  const title=types[r.k]+(a.count>1?' 외 '+(a.count-1)+'명':'')+(fallen?' 전사':danger?' 위기':' 구조')
+- const info=fallen?(r.bound?'각인 해제  ·  ':'')+'전우록에서 확인':danger?'집결로 동료를 회복하세요':'천검 −20%  ·  보호막 3초'
++ const cause=r.by&&r.by!=='전투 중'?r.by:'전투 중'
++ const info=fallen?cause+(r.bound?' · 각인 해제':' · 영구 소멸'):danger?(G.cd[3]>.001?'집결 대기 '+G.cd[3].toFixed(1)+'초':'집결로 동료를 회복하세요'):'천검 −20%  ·  보호막 3초'
+  withAt(x,y,s,0,()=>{
+   frame(-188,-43,376,86,19,grad(-42,42,fallen?'#633249':'#35375e','#201c36'),co)
+   veteranPortrait(r,-141,25,.78)
+   txt(title,-91,-14,title.length>12?18:21,co,null,0,'left')
+-  txt(info,-91,17,17,light,null,0,'left')
++  if(fallen){
++   // Fracture the medallion rim, keeping the individual and the record readable.
++   p('M-171 -31 L-161 -23 -168 -16 -156 -9 M-122 15 L-113 22 -120 28 -110 37',null,ink,5)
++   p('M-171 -31 L-161 -23 -168 -16 -156 -9 M-122 15 L-113 22 -120 28 -110 37',null,'#ffe0d5',2)
++  }
++  c.font='17px Jua, sans-serif'
++  txt(info,-91,17,min(17,17*234/c.measureText(info).width),light,null,0,'left')
+   txt('›',164,0,32,co,null)
+  })
+  add(x-188*s,y-43*s,376*s,86*s,()=>openComrades(a.id))
+diff --git a/hud.js b/hud.js
+index 20c3e8e..293804b 100644
+--- a/hud.js
++++ b/hud.js
+@@ -56,10 +56,10 @@ function keycap(x,y,label,size=15){
+  txt(label,x,y-1,size,'#332639',null)
+ }
+ // Attached to the existing control so the alarm never takes a touch target.
+-function rallySignal(y){
++function rallySignal(y,patient=veteranCrisis()){
+  const active=G.recall>0
+  if(!active&&G.cd[3]>.001)return
+- const n=active?0:dangerCount(),patient=!active&&veteranCrisis()
++ const n=active?0:dangerCount()
+  if(!n&&!active&&!patient)return
+  const co=active?'#96fff2':'#ffe086'
+  withAt(0,y,mobile?1:.87,0,()=>{
+@@ -76,7 +76,7 @@ function rallySignal(y){
+   txt(active?'엄호 중':n?'위험 '+n:'전우 위기',active?0:10,1,patient&&!n?17:19,light,ink,2)
+  })
+ }
+-function skill(i,x,y,s=1){
++function skill(i,x,y,s=1,patient){
+  let [name,key]=ability[i],left=G.cd[i],co=['#74caff','#5cf4ff','#da8aff','#65ffc1'][i]
+  withAt(x,y,s,0,()=>{
+   sprite('ability'+i,0,0,100,96,46,()=>{
+@@ -90,7 +90,7 @@ function skill(i,x,y,s=1){
+    let path=new Path2D();path.roundRect(-33,-33,66,66,13);c.save();c.clip(path);c.beginPath();c.moveTo(0,0);c.arc(0,0,60,-PI/2,-PI/2+TAU*left/G.cool[i]);c.closePath();c.fillStyle='#15142fce';c.fill();c.restore()
+    if(i)txt(left<1?left.toFixed(1):Math.ceil(left),0,1,29)
+   }
+-  if(i===3)rallySignal(-49)
++  if(i===3)rallySignal(-49,patient)
+   if(!mobile)keycap(0,35,key,i===1?13:16)
+   txt(name,0,mobile?55:63,18,light,ink,4.5)
+  })
+@@ -205,7 +205,7 @@ function utility(x,y,s,type){
+  add(x-s*25,y-s*25,s*50,s*50,()=>type?toggleSound():pause())
+ }
+ let paintedMode,paintedRoster
+-function drawHud(){
++function drawHud(patient=veteranCrisis()||null){
+  paintedMode=mode;paintedRoster=rosterAfter
+  targets=[]
+  if(mode==='pass'||mode==='victory'||mode==='defeat'||mode==='nextCycle'){overlay();return}
+@@ -225,7 +225,7 @@ function drawHud(){
+  miniMap(W-109*z,107*z,z)
+  if(portrait){utility(W-117,184,1.12,0);utility(W-46,184,1.12,1)}else{utility(W-225*z,47*z,z,0);utility(W-224*z,105*z,z,1)}
+  if(!mobile){
+-  for(let i=0;i<4;i++)skill(i,W/2+(i-1.5)*97,B-97)
++  for(let i=0;i<4;i++)skill(i,W/2+(i-1.5)*97,B-97,1,patient)
+   if(G.guide){
+    withAt(32,B-51,1,0,()=>{
+     box(-8,-24,306,47,14,'#231f36ca')
+@@ -236,7 +236,7 @@ function drawHud(){
+    })
+   }
+  }else{
+-  touchHud()
++  touchHud(patient)
+  }
+  const special=G.sky||G.reef||G.tide||G.eclipse||G.ore||G.mirage||(!featured&&(skyNotice()||reefNotice()||tideNotice()||chainNotice()||oreNotice()||moonResult()))
+  if(!featured&&!special&&!armed&&mode==='play'&&G.time>0&&!G.guide){
+diff --git a/hunting.js b/hunting.js
+index 061861d..d418def 100644
+--- a/hunting.js
++++ b/hunting.js
+@@ -25,19 +25,28 @@ function scoutCard(x,y,s){
+  add(x+60*s,y-41*s,100*s,82*s,()=>{ignoreScout();if(mode==='command')command(-1)})
+  add(x+161*s,y-41*s,102*s,82*s,takeScout)
+ }
++// Preview only after the last seal. Never cover a cast or imply a free capture.
++function soulPreview(u){
++ return !!(u&&!u.good&&u.hp>0&&!u.seals&&u.hp<=u.max*.2&&!channel(u))
++}
+ function huntHud(){
+  let u=rareEnemy(),prize=G.prize,banner=prize&&G.time-prize.at<3.1
+  let y=portrait?min(344,B*.322):(G.mirage||G.ore||G.eclipse||G.tide||G.reef||G.sky)?244:G.camps[targetCamp()].awake?163:137,x=W/2
+  if((G.reef||G.sky)&&!portrait&&W>=1540){x+=242;y=100}
+  if(G.hunt.lead){scoutCard(x,y,portrait?.98:.95);return}
+  if(!u&&!banner){let t=trailPrompt();if(t)retryHud(t,x,y,portrait?.97:.92);return}
++ const preview=soulPreview(u)
+  let a=u||prize,co=gradeColors[a.grade],s=portrait?.97:.92
+  withAt(x,y,s,0,()=>{
+   frame(-246,-44,492,92,21,grad(-45,45,'#462f57','#201c37'),co)
+   glow(-198,2,54,co+'78')
+   withAt(-195,30,.89,0,()=>{
+    withAt(0,-17,.43,0,()=>regaliaSprite(riteFamily(a),a.grade))
+-   minion(a.k,!u,false,0,0,0)
++   if(preview){
++    dot(0,-30,43,'#194061',cyan,3)
++    star(-37,-54,10);star(36,-12,8)
++   }
++   minion(a.k,!u||preview,false,0,0,0)
+   })
+   if(u){
+    txt((u.retry?'재전  ':'')+rareTitle(u),-138,-20,u.retry?21:23,co,null,0,'left')
+@@ -50,8 +59,9 @@ function huntHud(){
+    let line=u.open>G.time?'약점 '+(u.open-G.time).toFixed(1)+'초  ·  '+(u.seals?'봉인 '+u.seals+'개 남음':'봉인 해제! 총공격'):u.seals?'봉인 '+u.seals+'개  ·  돌진으로 뚫으세요!':u.escape<6?'도주 중!  돌진으로 따라붙으세요':'봉인 해제  ·  처치 시 합류'
+    const risk=sealRisk(u)
+    if(risk)line=(G.time-u.reboundAt<1.1?'봉인 +1  ·  잠시 대기':'돌진 시 재봉인  ·  검격')+'  '+(u.open-G.time).toFixed(1)+'초'
++   if(preview)line='처치하면 이 모습으로 합류!'
+    if(!armed&&G.time>0&&mode==='play')line='이동하거나 추적을 눌러 전투 재개'
+-   txt(line,-137,29,18,risk?'#ffb6a7':u.open>G.time?cyan:cream,null,0,'left')
++   txt(line,-137,29,18,risk?'#ffb6a7':preview||u.open>G.time?cyan:cream,null,0,'left')
+   }else{
+    txt(rareTitle(a)+' 합류!',-138,-12,26,co,null,0,'left')
+    txt((prize.secret?'비전  '+riteNames[riteFamily(a)]:gifts[(a.k-128)>>3])+'   ·   제련석 +'+prize.ore+(prize.learned?duelBlock(riteFamily(prize))?'   ·   수집록 ›':'   ·   전설 지명 ›':'   ·   각인 보기 ›'),-138,21,19,cream,null,0,'left')
+@@ -171,6 +181,14 @@ function legendGate(u){
+ function alphaAura(u){
+  const co=gradeColors[u.grade],r=u.good?53:93+u.grade*9
+  if(!u.good&&u.grade===2)legendGate(u)
++ if(soulPreview(u)){
++  const lift=quiet?0:4*sin(clock*6)
++  for(const sign of [-1,1])withAt(0,lift,sign,0,()=>{
++   p('M36 -14 Q78 -37 65 -91 L82 -70 79 -95 99 -121 Q103 -52 66 -30 L68 -46Z','#58ffedb0','#163c60',3)
++   p('M54 -24 L81 -52 78 -43 93 -73',null,'#e5ffff',3)
++   star(87,-101,10,cyan)
++  },1)
++ }
+  glow(0,-r*.58,r*1.26,co+'a2')
+  el(0,0,r,r*.36,'#41235e85',ink,6);el(0,0,r,r*.36,null,co,3)
+  for(let j=0;j<6;j++){
+diff --git a/main.js b/main.js
+index 29ea875..3fed7ec 100644
+--- a/main.js
++++ b/main.js
+@@ -195,7 +195,11 @@ function step(dt){
+   }
+  }
+ }
+-function draw(){world();feedback();drawHud()}
++function draw(){
++ // One search for both the unit marker and the rally control, even with large armies.
++ const patient=mode==='play'&&(mobile||G.cd[3]<=.001)?veteranCrisis()||null:null
++ world(patient);feedback();drawHud(patient)
++}
+ // A stopped battle should not redraw hundreds of actors behind a static menu.
+ let dirty=true,displayedMode=''
+ function invalidate(){dirty=true}
+diff --git a/mobile.js b/mobile.js
+index e6cde32..404034d 100644
+--- a/mobile.js
++++ b/mobile.js
+@@ -1,4 +1,23 @@
+-function thumb(i,x,y,r){
++// A single injured veteran takes the face of the existing rally control.
++// Do not create a second touch target over a hazard or a direction indicator.
++function rescueDial(u,r){
++ const low=u.hp<=u.max*.30,co=low?'#ff6a76':'#ffca68',w=r-15
++ const off=abs(u.x-cam.x)*cam.zoom>W/2||abs(u.y-cam.y)*cam.zoom>B/2
++ dot(0,0,r-7,'#251e38',ink,2)
++ dot(0,0,w,grad(-w,w,low?'#92294c':'#6f4364','#261c3e'),'#695673',6)
++ c.save()
++ c.beginPath();c.arc(0,0,w-3,0,TAU);c.clip()
++ withAt(0,u.k===10?26:20,u.boss?.70:.87,0,()=>minion(u.k,true,u.boss,u.t,0,0))
++ c.restore()
++ let hp=new Path2D()
++ hp.arc(0,0,w,-PI/2,-PI/2+TAU*u.hp/u.max)
++ paint(hp,null,co,6)
++ if(off)withAt(0,0,1,ang(H,u),()=>{
++  p('M36 -11 L55 0 36 11 40 0Z','#ffe285',ink,3)
++  star(46,0,4)
++ })
++}
++function thumb(i,x,y,r,wounded){
+  let hot=i===4,ready=G.charge>=99.99
+  let color=['#62dcff','#39e3ff','#df98ff','#88ffb4',gold][i]
+  let label=['검격','돌진','폭풍','집결','천검'][i],down=!i&&(held||H.atk>.1)
+@@ -20,12 +39,15 @@ function thumb(i,x,y,r){
+     withAt(-3,6,1,-.56,()=>blade(2));star(17,-13,11)
+    }else icon(i,0,-5,r/39)
+   })
++  const patient=i===3&&!G.recall?wounded:null
++  if(patient)rescueDial(patient,r)
+   if(ratio>.01){
+    let arc=new Path2D()
+    arc.moveTo(0,0);arc.arc(0,0,r-7,-PI/2,-PI/2+ratio*TAU)
+    paint(arc,null,null)
+-   c.fillStyle='#120f2dad';c.fill(arc)
+-   if(i!==0)txt(hot?floor(G.charge)+'%':G.cd[i].toFixed(1),0,-4,hot?25:28,light)
++   c.fillStyle=patient?'#120f2d52':'#120f2dad';c.fill(arc)
++   if(patient)txt(G.cd[3].toFixed(1),0,21,21,light,ink,5)
++   else if(i!==0)txt(hot?floor(G.charge)+'%':G.cd[i].toFixed(1),0,-4,hot?25:28,light)
+   }
+   if(prey&&sealRisk(prey)){
+    dot(0,0,r+4,null,'#ff7584',5)
+@@ -44,14 +66,19 @@ function thumb(i,x,y,r){
+     Orefolk.shard(0,11,.78,0,cyan)
+    })
+   }
+-  if(i===3)rallySignal(-r+1)
++  if(i===3){
++   if(patient&&G.cd[3]>.001){
++    box(-49,-r-14,98,31,12,'#482b49',ink,3)
++    txt('회복 대기',0,-r+1,18,'#ffdaaf')
++   }else rallySignal(-r+1,patient)
++  }
+   txt(label,0,r-9,21,cream,ink,5)
+  })
+  // The entire warning above the heart activates rally, including its top edge.
+  const extra=i===3?12:0
+  add(x-r-5,y-r-5-extra,2*r+10,2*r+10+extra,hot?ultimate:()=>use(i),i)
+ }
+-function touchHud(){
++function touchHud(patient){
+  let x=stick?.x||127,y=stick?.y||B-181
+  withAt(x,y,1,0,()=>{
+   dot(0,0,92,'#221b3f68','#251e397d',5)
+@@ -63,7 +90,7 @@ function touchHud(){
+   dot(a,b,30,null,'#fffbdbbf',3)
+  })
+  thumb(0,W-105,B-120,78);thumb(1,W-253,B-93,55)
+- thumb(2,W-225,B-236,57);thumb(3,W-88,B-278,54);thumb(4,W-91,B-408,51)
++ thumb(2,W-225,B-236,57);thumb(3,W-88,B-278,54,patient);thumb(4,W-91,B-408,51)
+  box(49,B-62,154,48,22,'#242136dd',G.auto?cyan:light,2.4)
+  txt('자동 검격  '+(G.auto?'ON':'OFF'),126,B-36,21,G.auto?cyan:light,null)
+  add(37,B-73,178,72,()=>{G.auto=!G.auto;msg(G.auto?'자동 검격 켜짐':'검격 버튼을 누르고 공격하세요')})
