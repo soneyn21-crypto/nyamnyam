@@ -67,7 +67,7 @@
     league.append(make('span', 'menuArt'), make('strong', '', { textContent: '온라인' }));
     let opening = false;
     league.onclick = () => { if (opening) return; opening = true;
-      import('./league/ui.js?v=one42').then(m => m.openLeague(nick())).catch(() => window.nyamSysUI?.toast?.('온라인에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.', true)).finally(() => { opening = false; }); };
+      import('./league/ui.js?v=one43').then(m => m.openLeague(nick())).catch(() => window.nyamSysUI?.toast?.('온라인에 연결하지 못했어요. 잠시 후 다시 눌러 주세요.', true)).finally(() => { opening = false; }); };
     nav.append(league);
   }
 

@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=one42'
+import {rooms} from './rooms.js?v=one43'
 const staticHost=location.hostname.endsWith('.github.io')
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -275,7 +275,7 @@ export function openLeague(name){
   return row('<b>'+modes[g.mode]+' · '+Math.min(12,1+Math.floor(t/5))+' / 12</b>','<span>'+(60-t)+'초</span>', '<span><img alt="골드" style="height:1.2em;width:1.2em" src="art/kitchen/gold.webp"> '+a.gold+'</span>',btn('leave','','포기'))+
     '<div class="grid">'+Object.entries(g.players).map(panel).join('')+(g.mode==='boss'?card('월드 보스 · '+fmt(state.hp),bar(state.hp,100000),'누적 피해 '+fmt(me.damage)):'')+'</div>'+
     row(...['소환 +1','폭발 −40','회복 +14',g.mode==='coop'?'동료 보호':'적 25 전송'].slice(0,g.mode==='boss'?3:4).map((v,k)=>btn('play',k===3?'send':k,'<img alt="" src="art/ui/icon-'+['chefhat','swords','gift','boot'][k]+'.webp">'+v+'<br>'+[14,9,12,18][k]+'G',a.gold<[14,9,12,18][k]||a.ready>state.now)))+
-    (staticHost?'<small>골드는 초마다 쌓여요 · 적이 12마리를 넘으면 체력이 깎여요 · 체력이 먼저 바닥나면 져요</small>':'<small>초당 3G · 적이 12마리를 넘으면 피해를 받아요. 15초 이상, 행동 3회부터 보상</small>')
+    (staticHost?'':'<small>초당 3G · 적이 12마리를 넘으면 피해를 받아요. 15초 이상, 행동 3회부터 보상</small>')
  }
  function page(){
   const {me:p,players:P,guilds:G,game,queue,hp,rank,prize,left,now}=state

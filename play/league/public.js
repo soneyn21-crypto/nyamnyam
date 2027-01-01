@@ -24,7 +24,7 @@ export function findDuel({root,btn,card,render,menu,ranked=false,invite='',match
  }
  function wait(label){
   $('main').innerHTML=card('<b>'+label+'</b>',btn('cancel','','취소'))
-  $('footer').textContent=ranked?'균등 랭킹전 · 포기하면 패배합니다.':'공개 일반전 · 실제 유저끼리만 매칭됩니다.'
+  $('footer').textContent=ranked?'균등 랭킹전 · 포기하면 패배합니다.':'공개 일반전 · 실제 유저끼리만 매칭돼요 · 상대가 없으면 잠시 뒤 다시 찾아 주세요'
  }
  async function poll(){
   clearTimeout(timer)
