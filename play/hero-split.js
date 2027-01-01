@@ -16,9 +16,12 @@
  const p=panel();if(p&&!p.dataset.view)p.dataset.view='hero';
  const css=document.createElement('style');
  css.textContent=`
+html body #heroPanel>small.featureGuideHint{text-align:center!important}
+/* 아래 안내 띠가 창 모서리 장식을 반쯤 가려 지저분했다 */
+#heroPanel{--ui-svg-corner-bl:none;--ui-svg-corner-br:none}
 #heroPanel[data-view="hero"] .heroLayout>nav,#heroPanel[data-view="hero"] .heroEquipGrid{display:none!important}
 #heroPanel[data-view="hero"] .heroLayout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}
-#heroPanel[data-view="chara"] .heroLayout>nav>button:first-child,#heroPanel[data-view="chara"] .heroPaging,#heroPanel[data-view="chara"] .stdGrade,#heroPanel[data-view="chara"] .heroRoleCard,#heroPanel[data-view="chara"] .heroPortrait>strong,#heroPanel[data-view="chara"] .heroPortrait>small,#heroPanel[data-view="chara"] .heroPortrait>progress,#heroPanel[data-view="chara"] .featureGuideHint{display:none!important}
+#heroPanel[data-view="chara"] .heroLayout>nav>button:first-child,#heroPanel[data-view="chara"] .heroPaging,#heroPanel[data-view="chara"] .heroTurn,#heroPanel[data-view="chara"] .stdGrade,#heroPanel[data-view="chara"] .heroRoleCard,#heroPanel[data-view="chara"] .heroPortrait>strong,#heroPanel[data-view="chara"] .heroPortrait>small,#heroPanel[data-view="chara"] .heroPortrait>progress,#heroPanel[data-view="chara"] .featureGuideHint{display:none!important}
 /* 2026-12-26 장비를 없앤 뒤: 탭이 하나뿐이라 숨기고, 영웅 그림을 칸 가득 키운다. */
 html body #heroPanel[data-view="chara"] .heroLayout>nav{display:none!important}
 html body #heroPanel[data-view="chara"] .heroLayout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important}

@@ -273,7 +273,7 @@
    [q('#collectionLab .packSlot .packDetails'),'확률 보기','카드별 뽑기 확률을 확인해요.']]],
   ['hero',()=>document.querySelector('#heroPanel[open]'),[
    [q('#heroPanel .heroPortrait>strong'),'영웅','영웅마다 전투 기술이 달라요.'],
-   [q('#heroPanel .heroPaging'),'영웅 고르기','화살표로 다른 영웅을 살펴봐요.'],
+   [q('#heroPanel .heroPortrait'),'영웅 고르기','화살표로 다른 영웅을 살펴봐요.'],
    [q('#heroPanel .stdGrade'),'영웅 등급','별을 누르면 등급 혜택이 보여요.'],
    [()=>[...document.querySelectorAll('#heroPanel button')].find(b=>/출전/.test(b.textContent)),'출전','출전한 영웅은 다음 전투에 참여해요.']]],
   ['settings',()=>document.querySelector('#settingsSheet[open]'),[
