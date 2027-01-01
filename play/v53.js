@@ -19,13 +19,15 @@
   return tag(id)?draw(id,sys.byId[id].star):''
  }
  const phase=g=>g>=6?3:g>=3?2:1
+ // 단계가 오를수록 확실히 커 보이게: 그림마다 잰 배율(size53, tools/nyam-size/size.py)
+ const sizes=(k,s)=>{const v=window.size53?.[look(String(k))]||window.size53?.[k];return v?'--vs:'+v[s-1]+';--vp:'+v[s+2]+';--vy:'+v[s+5]+'%;':''}
  function draw(id,grade,large=false){
   const k=tag(id),s=phase(grade),meta=catalog[k]
   const original=window.YORIMON_ART?.[k]
-  if(original)return '<span class="piece dishArt cookedActor evoActor" data-unit53="'+id+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url('+original.pt+') center '+(s-1)*50+'%/100% 300% no-repeat"></span>'
+  if(original)return '<span class="piece dishArt cookedActor evoActor" data-unit53="'+id+'" data-stage="'+s+'" style="'+sizes(k,s)+'display:inline-block;aspect-ratio:1;background:url('+original.pt+') center '+(s-1)*50+'%/100% 300% no-repeat"></span>'
   if(!k)return ''
   const size=large&&meta?.static?.[s-1]||160
-  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="display:inline-block;aspect-ratio:1;background:url(art/v53/'+look(k)+'-'+s+'-'+size+'.webp'+sv53(k,s)+') center/contain no-repeat"></span>'
+  return '<span aria-hidden="true" class="piece dishArt cookedActor evoActor y53" data-unit53="'+id+'" data-y53="'+k+'" data-stage="'+s+'" style="'+sizes(k,s)+'display:inline-block;aspect-ratio:1;background:url(art/v53/'+look(k)+'-'+s+'-'+size+'.webp'+sv53(k,s)+') center/contain no-repeat"></span>'
  }
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const cache=new Map()
