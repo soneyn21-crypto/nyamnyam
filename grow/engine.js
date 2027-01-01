@@ -47,6 +47,8 @@ const pin=(p,i)=>{const t=window.NKT?.[p.slice(3)],W=i.naturalWidth,Hh=i.natural
 // 그리라고 시킨 일은 처음 화면에 나올 때 몰아서 처리된다. 한 점을 읽어 그 자리에서 끝낸다
 const wet=c=>{if(!c)return;wx.drawImage(c,0,0,1,1);wx.getImageData(0,0,1,1)},wx=pc(1,1).getContext('2d',{willReadFrequently:true});
 // 요리몬은 지금 모습의 서 있기와 움직임 칸만 떼어 쥔다
+// 당긴 자세를 가장 오래 붙들고 내딛는 칸은 스치듯, 때린 칸은 잠깐 멈춘 뒤 푼다. 맞는 순간(가운데 칸의 시작)은 고른 시간표와 같다
+const BEAT={8:[.08,.18,.42,.5,.65,.77,.9],6:[.1,.22,.5,.65,.83],4:[.16,.5,.72]},cellAt=(n,t)=>{const b=BEAT[n];if(!b)return Math.min(n-1,Math.floor(t*n));let i=0;while(i<b.length&&t>=b[i])i++;return i};
 const SP={},spr=G.spr=(id,f)=>{const key=id+'_'+f;let c=SP[key];if(!c){const i=im('u/'+id);if(!ok(i))return null;const M=A.m[id],q=U.m[f-1],n=M.x&&M.x[f-1]?0:M.m[f-1][0];c=SP[key]=pc(320+n*q[2],320);const x=c.getContext('2d');x.drawImage(i,(f-1)*320,0,320,320,0,0,320,320);if(n)x.drawImage(i,q[0],q[1],n*q[2],q[2],320,0,n*q[2],q[2])}c.at=G.T;return c};
 /* 주인공: 맨몸 위에 낀 장비를 부위별로 겹쳐 한 판으로 만든다. 유료 스킨을 켜면 장비와 상관없이 통그림 */
 const HK=NKH[0],HS=NKH[1],HC={},ELB=[408,436]; // ELB: 칼 든 팔꿈치
@@ -300,7 +302,7 @@ function foe(o,y,vd){const K=cv.width/W,w=im(o.img);if(!ok(w))return;o.b+=vd;con
  if(o.hp<=0&&o.dead>.24&&!o.pp){o.pp=1;add('sheet',{p:'fx/pop',n:6,cw:128,ch:128,x:o.x,y:y-o.z-o.h*.5,w:o.boss?210:96,d:.34})}
  if(!o.boss&&o.hp>0&&o.hp<1){g.fillStyle='#2a130ac0';g.fillRect(o.x-19,yy-o.h-9,38,6);g.fillStyle='#ff6a4a';g.fillRect(o.x-18,yy-o.h-8,36*Math.max(0,o.hp),4)}}
 function unit(u,y){const p=at(u),s=S().units[u.id],f=s.f,z=SZ[f]*q0(),M=A.m[u.id],i=spr(u.id,f),x=p.x+u.px,h=(u.hop>0?Math.sin(u.hop/.5*Math.PI)*18:0)+u.z,b=Math.sin(G.T*3.2+u.i)*.018,sq=u.sq>0?Math.sin(u.sq*14)*.16:0;shadow(x,y,z,h);if(!i)return;
- const one=(X,Y,al)=>{g.save();g.globalAlpha=al;g.translate(X,Y-h+z*(M.b[f-1]+.022));if(u.face<0)g.scale(-1,1);g.scale(1+sq-b,1-sq+b);if(u.t>=0&&M.x&&M.x[f-1]){const k=u.t/u.d,w=k<.35?-k/.35:k<.55?-1+(k-.35)/.2*2.3:1.3*(1-(k-.55)/.45);g.translate(w*z*.13,0);g.rotate(w*.13);g.scale(1+w*.07,1-w*.05);g.drawImage(i,0,0,320,320,-z/2,-z,z,z)}else if(u.t>=0){const c=U.m[f-1],n=M.m[f-1][0],k=Math.min(n-1,Math.floor(u.t/u.d*n)),q=M.f[f-1];// 뒤집어 담은 칸은 맞춤 값도 좌우를 바꾼다
+ const one=(X,Y,al)=>{g.save();g.globalAlpha=al;g.translate(X,Y-h+z*(M.b[f-1]+.022));if(u.face<0)g.scale(-1,1);g.scale(1+sq-b,1-sq+b);if(u.t>=0&&M.x&&M.x[f-1]){const k=u.t/u.d,w=k<.35?-k/.35:k<.55?-1+(k-.35)/.2*2.3:1.3*(1-(k-.55)/.45);g.translate(w*z*.13,0);g.rotate(w*.13);g.scale(1+w*.07,1-w*.05);g.drawImage(i,0,0,320,320,-z/2,-z,z,z)}else if(u.t>=0){const c=U.m[f-1],n=M.m[f-1][0],k=cellAt(n,u.t/u.d),q=M.f[f-1];// 뒤집어 담은 칸은 맞춤 값도 좌우를 바꾼다
    const mir=q[3]===1||(Array.isArray(q[3])&&q[3].includes(k)),X0=mir?z/2-q[1]/100*z-z*q[0]:-z/2+q[1]/100*z;g.drawImage(i,320+k*c[2],0,c[2],c[2],X0,-z+q[2]/100*z,z*q[0],z*q[0])}else g.drawImage(i,0,0,320,320,-z/2,-z,z,z);g.restore()};
  if(u.ghost>0){u.gh.push([x,y]);if(u.gh.length>5)u.gh.shift();u.gh.forEach((q,j)=>one(q[0],q[1],.1+j*.07))}else if(u.gh.length)u.gh.shift();one(x,y,1)}
 G.speed=()=>S().opt.spd;

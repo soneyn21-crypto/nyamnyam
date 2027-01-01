@@ -521,7 +521,7 @@
   }
   body.append(four);
  }
- function evolution(art,id){
+ function evolution(art,id,brief){
   const wrap=h('section','evolution');
   const track=h('div','evoTrack');
   for(const [i,g] of [1,3,6].entries()){
@@ -531,6 +531,7 @@
     h('div','evoView',(id&&art53.draw(id,g,true))||art53.preview(art,g,true)||summonedArt({id:art},g)),h('span','',esc(label||'')));
    track.append(view);
   }
+  if(brief){wrap.append(track,h('p','','★3에서 2단계, ★6에서 3단계로 진화해요 · ★6부터 2×2칸'));return wrap}
   wrap.append(track,h('p','','소환 등급은 패와 레시피로 정해져요. 같은 별 두 기를 합성하면 ★가 하나 올라요.<br>★3에서 2단계, ★6에서 3단계로 진화해요. ★6부터 2×2칸을 차지해요.'),
    h('small','','일반 요리는 더블 페어링 ★3 · 정찬 ★4 · 사대진미 ★5 · 한상차림 ★6부터 시작해요.<br>합성하면 다른 요리가 될 수 있어요. 자동 합성은 잠금이 없고 초당 피해가 줄지 않을 때 발동해요.'));
   return wrap;
@@ -561,7 +562,7 @@
   }
   d.querySelector('h3').after(row);
   if(art53.available(id)){
-   const forms=evolution(u.art,id)
+   const forms=evolution(u.art,id,true)
    d.querySelector('h3').after(forms)
   }
   if(art53.available(id)&&!S.owned(id)){
@@ -709,5 +710,5 @@
  mo.observe(document.body,{attributes:true,attributeFilter:['data-lobby']});
  mountTile();
 
- window.nyamSysUI={open,odds:oddsSheet,pool:poolSheet,poolLeft:()=>poolUnits().filter(u=>!S.owned(u.id)).length,showEvolution,close:()=>hub.close(),reveal,card,toast,paintTile,paintBanner,stageSheet,hub,rangePreview};
+ window.nyamSysUI={open,unitSheet,odds:oddsSheet,pool:poolSheet,poolLeft:()=>poolUnits().filter(u=>!S.owned(u.id)).length,showEvolution,close:()=>hub.close(),reveal,card,toast,paintTile,paintBanner,stageSheet,hub,rangePreview};
 })();

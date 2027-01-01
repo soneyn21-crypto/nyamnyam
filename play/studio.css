@@ -502,6 +502,7 @@
  .deckPicker .sysPickBtn small:last-child{color:#126253}
  .deckPicker .sysPickBtn.on{background:#d3f4dd;border-color:#21866a}
  .deckPicker .sysHint{color:#572f1f!important;font:14px Kitchen;margin:10px}
+ .unitGallery:has(.evolution){overflow-y:auto!important;scrollbar-width:none}.unitGallery .evolution>p{color:#754730;font-size:clamp(12px,3.4dvh,16px)!important}
  .evoTrack{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw}
  .evoStep{display:grid;justify-items:center;align-content:center;gap:4px;background:radial-gradient(#376963,#142939);border:2px solid #dba552;border-radius:14px;padding:7px 0;color:#fff3ca;font:clamp(12px,3.3dvh,19px) Kitchen}
  .evoStep b{color:#ffda75;font-weight:400}

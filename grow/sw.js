@@ -6,6 +6,7 @@ const STORE='nyamgrow-files-1',PAGE='nyamgrow-page-1',DAY=864e5,SEEN='x-nyam-at'
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const k of await caches.keys())if(k.startsWith('nyamgrow-')&&k!==STORE&&k!==PAGE)await caches.delete(k);
+{const c=await caches.open(STORE);for(const f of ["f/3.webp", "f/2.webp", "u/019.webp", "u/043.webp", "u/012.webp", "u/072.webp", "u/067.webp", "u/026.webp", "u/117.webp", "u/027.webp", "u/034.webp", "u/015.webp", "u/030.webp", "u/037.webp"])await c.delete(new URL(f,self.registration.scope).href,{ignoreSearch:true}).catch(()=>{})}
  await self.clients.claim();
 })()));
 const keep=async(cache,request,response)=>{
