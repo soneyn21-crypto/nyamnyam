@@ -282,7 +282,7 @@
  function moveShot(f,now=performance.now()){
   const {el,i,u,e,sx,sy,start,ms}=f;
   if(player.board[i]!==u||!inUnitRange(i,u,e)||!el.isConnected){retire(f);return}
-  const [x,y]=globalThis.enemyPaintPoint?.(e)||f.end;
+  const [x,y]=f.end=globalThis.enemyPaintPoint?.(e)||f.end;
   const t=Math.min(1,Math.max(0,(now-start)/ms));
   const dx=x-sx,dy=y-sy,angle=Math.atan2(dy-4*f.arc*(1-2*t),dx);
   const px=sx+dx*t,py=sy+dy*t-4*f.arc*t*(1-t);
@@ -521,6 +521,7 @@
    if(f.landed)streaks.delete(i);
    if(player.board[i]!==u||(f.shown&&age>lead+(shot?0:92))){streaks.delete(i);continue}
    const end=globalThis.enemyPaintPoint?.(target);
+   if(end){f.bx=end[0];f.by=end[1]}
    const dx=(end?.[0]??f.bx)-sx,dy=(end?.[1]??f.by)-sy;
    if(f.mark){
     const {arc,spin}=f.mark,tile=dx<0?f.mark.back:f.mark.tile
@@ -747,6 +748,8 @@
    }
   }
   pen.clearRect(0,0,W,H);
+  // 이번에 그린 것이 있으면 다음 한 번을 더 돌아 지운다. 안 그러면 마지막 탄이 허공에 남는다
+  const inked=streaks.size||sparks.size||sweeps.size||decals.size;
   if(!ok(player)||!impactPrefs.sprites){resetChips();sparks.clear();streaks.clear();decals.clear();sweeps.clear()}
   if(streaks.size)drawStreaks(now);
   if(sweeps.size)drawSweeps(now);
@@ -812,7 +815,7 @@
   }
   pen.setTransform(sparkRatio,0,0,sparkRatio,0,0);pen.globalAlpha=1;
   aftershock(now);
-  if(now<liveUntil||sparks.size||streaks.size||sweeps.size||decals.size)sparkFrame=battleScene.request(drawSparks);
+  if(inked||now<liveUntil||sparks.size||streaks.size||sweeps.size||decals.size)sparkFrame=battleScene.request(drawSparks);
   else if(!globalThis.stdTurn?.on())sparkRelease=setTimeout(()=>sparkLayer.remove(),1500);
   // Keep the transparent canvas mounted until clear() between battles.
  }

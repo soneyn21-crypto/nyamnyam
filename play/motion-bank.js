@@ -182,9 +182,27 @@ globalThis.motionBank=(()=>{
   o.sprite.classList.remove('swinging')
   o.sprite.closest('.idleLife')?.classList.remove('striking')
  }
- function sample53(s,delta){
-  for(const o of sheets53.values()){
+ // 적이 먼저 쓰러지면 들었던 무기를 순간에 놓지 않고 되감아 내린다. 전투가 멎으면 남은 동작을 실제 시간으로 끝낸다.
+ let settled=0
+ function lower53(i,o,ms){
+  const t=o.time-ms*1.6
+  if(t>0)seek53(o,t)
+  else{retire53(o);sheets53.delete(i)}
+ }
+ function settle53(now){
+  const ms=settled&&now-settled<250?now-settled:16;settled=sheets53.size?now:0
+  for(const [i,o] of sheets53){
+   if(!o.sprite.isConnected){retire53(o);sheets53.delete(i)}
+   else if(o.at==null)lower53(i,o,ms)
+   else if(o.time+ms>=o.duration){retire53(o);sheets53.delete(i)}
+   else seek53(o,o.time+ms)
+  }
+ }
+ function sample53(s,delta,now=performance.now()){
+  const ms=settled&&now-settled<250?now-settled:16;settled=now
+  for(const [i,o] of sheets53){
    if(o.owner!==s||!o.sprite.isConnected)continue
+   if(o.back){lower53(i,o,ms);continue}
    const stamp=o.at==null?Math.min(o.lead-.0001,o.lead-o.due+delta):o.lead+s.time-o.at+delta
    const t=Math.min(o.duration-.1,Math.max(0,stamp*1000)+.01)
    if(Math.abs(o.time-t)>2)seek53(o,t)
@@ -215,7 +233,8 @@ globalThis.motionBank=(()=>{
      if(rangeBox(i,unitRange(u),u.largeAt).onPath(d)){prep={d};due=wait}
     }
    }
-   if(o&&!hit&&!prep&&o.at==null){retire53(o);sheets53.delete(i);continue}
+   if(o&&!hit&&!prep&&o.at==null){o.back=true;continue}
+   if(o)o.back=false
    // A target can die during anticipation. Face the actual victim on contact.
    if((!o&&prep)||hit){
     const [x,y]=unitCenter(i)
@@ -587,5 +606,5 @@ globalThis.motionBank=(()=>{
   anim.addEventListener('cancel',()=>layer.remove());
  }
  function posing(i){return sheets53.has(i)||windups.has(i)||owners.get(i)?.c.component==='body'}
- return {sample53,posing,ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
+ return {sample53,settle53,posing,ready,get,clear,sync,summon,curves,curvesReady,attack,contactTrail,family,markContact:(cell,p)=>contactByCell.set(cell,p),get visible(){return visible}};
 })();

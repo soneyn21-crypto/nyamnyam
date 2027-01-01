@@ -169,8 +169,13 @@
    const img=pose?t.sheet:t.idle,cols=t.solo?1:pose||st?t.count:1
    const raster=bitmaps.get(img.getAttribute('src'))||img
    const w=(raster.naturalWidth||raster.width)/cols,h=raster.naturalHeight||raster.height
-   const [x,y,angle,sx,sy,skew]=pose||breathe(t,now)
-   const index=t.solo?0:pose?frame:st?st.idle[Math.floor((now+t.phase)/450)%st.idle.length]:0
+   if(pose)t.eased=now
+   let turn=pose||breathe(t,now)
+   // 공격이 끝난 자리에서 0.3초에 걸쳐 숨쉬기로 이어 준다
+   const mix=(now-(t.eased||-1e9))/300
+   if(!pose&&mix<1)turn=[0,0,0,1,1,0].map((v,k)=>v+((turn[k]??v)-v)*mix)
+   const [x,y,angle,sx,sy,skew]=turn
+   const index=t.solo?0:pose?frame:st?st.idle[0]:0
    ctx.setTransform(1,0,0,1,0,0)
    if(!t.direct)ctx.clearRect(0,0,canvas.width,canvas.height)
    ctx.translate(80+x,115+y)

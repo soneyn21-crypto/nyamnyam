@@ -124,21 +124,22 @@ svg.rangeToken{
  #grid .idleLife[data-gait=soar] .idleBody{animation-name:idleHover}
  #grid .idleLife[data-gait=steel] .idleBody{animation-name:idleGuard}
  #grid .idleLife[data-gait=heavy] .idleBody{animation-name:idleHeave}
- #grid .idleLife.takingAction .idleBody,#grid .idleLife.takingAction .idleWeight,
- #grid .idleLife.takingAction .idleAim,#grid.unitDragging .idleBody,
- #grid .idleBody.pauseBreath{animation:none!important;transform:none!important}
- :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging){
+ /* 공격 때마다 숨쉬기를 처음으로 되돌리면 서 있는 몸이 툭툭 튄다. 그 자세에서 멈췄다가 이어서 쉰다. */
+ #grid .idleLife.takingAction .idlePart{animation-play-state:paused!important}
+ #grid.unitDragging .idleBody{animation:none!important;transform:none!important}
+ :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleRig:not(.swinging){
   background-size:0 0!important;
  }
- :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.idlePart{
+ :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleRig>.idlePart{
   position:absolute;display:block;inset:0;background-image:inherit;background-repeat:no-repeat;
   background-position:inherit;background-size:var(--boardStripSize,var(--idleSize));pointer-events:none;
   clip-path:inset(47% 0 0);
  }
- :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleLife:not(.takingAction) .idleRig:not(.swinging)>.idlePart:first-child{
+ :where(html:not(.lowPower)) #grid:not(.breathOnly):not(.unitDragging) .idleRig>.idlePart:first-child{
   clip-path:inset(0 0 52%);transform-origin:50% 48%;
   animation:idleNeck var(--breath) ease-in-out calc(var(--phase) + .15s) infinite
  }
+ #grid .idleRig.swinging>.idlePart{visibility:hidden;animation-play-state:paused!important}
 }
 .idlePart{display:none}
 @keyframes idleInhale{0%,100%{transform:scale(1,.986)}43%{transform:scale(1.012,1.046)}68%{transform:scale(1,1.012)}}
@@ -146,7 +147,7 @@ svg.rangeToken{
 @keyframes idleGuard{0%,100%{transform:translateY(1%)}44%,58%{transform:translateY(-2.6%)}}
 @keyframes idleHover{0%,100%{transform:translateY(1%)}47%{transform:translateY(-8%)}}
 @keyframes idleNeck{0%,100%{transform:skewX(-1deg) scaleY(.99)}49%{transform:skewX(1.8deg) scaleY(1.034)}}
-#grid .idleLife.striking :is(.idleBody,.idleAim,.idleWeight){animation:none!important;transition:none!important;transform:none!important}
+#grid .idleLife.striking :is(.idleBody,.idleAim,.idleWeight){animation-play-state:paused!important}
 @media (prefers-reduced-motion:no-preference){
  #grid .idleLife[data-gait=coil] .idleBody{animation-name:idleCoil}
  #grid .idleLife[data-gait=stalk] .idleBody{animation-name:idleStalk}

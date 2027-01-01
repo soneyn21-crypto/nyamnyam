@@ -399,7 +399,10 @@ globalThis.crownRig=(()=>{
  function tick(now){
   for(const [cell,a] of byCell){
    if(!a.canvas.isConnected){measureAfterLayout?.unobserve(a.canvas);battleScene.unregister(a);byCell.delete(cell);continue}
-   if(!battleClockActive()){a.prev=now;continue}
+   // 전투가 멎어도 내리치던 동작은 마저 끝낸다
+   if(battleClockActive())a.still=0
+   else if(modal||now-(a.still||=now)>1100){a.prev=now;continue}
+   else a.wind=0
    // pulse/sync may have painted this strike with a newer timestamp.
    if(now>a.last)renderActor(a,now)
   }

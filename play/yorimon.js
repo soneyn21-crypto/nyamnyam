@@ -25,9 +25,7 @@
 .yoriActor{background-position:0% var(--yrow,0%)}
 /* The board and both breathing layers sample one frame of the same horizontal sheet. */
 #grid .yoriActor{--boardStripSize:var(--yn) 100%;background-image:var(--ys)!important;background-size:var(--boardStripSize)!important;background-position:0% 0%;image-rendering:auto}
-#grid .yoriActor[data-yidle="2"]{animation:yoriIdle2 .9s steps(1,end) infinite var(--yd,0s)}
 #grid .yoriActor[data-yidle="1"]{animation:yoriBreath 1.6s ease-in-out infinite var(--yd,0s)}
-@keyframes yoriIdle2{0%{background-position:0% 0%}50%{background-position:var(--y1) 0%}}
 @keyframes yoriBreath{50%{scale:1 1.035}}
 body[data-power-low] #grid .yoriActor,.battleSleeping #grid .yoriActor{animation:none!important}
 @media (prefers-reduced-motion:reduce){#grid .yoriActor{animation:none!important}}`;
