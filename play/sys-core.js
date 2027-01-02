@@ -584,7 +584,7 @@
  }
  // ── 소탕 · 월드 꾸러미 · 구조 꾸러미 · 카드 조각 (2027-01-02 대표 "이거 다 진행시켜") ──────────
  // 성장의 스테이지 잠금은 그대로 두고, 그 안에서 재료가 빨리 모이게 하는 길만 연다. 값과 수량은 SWEEP·PACK 한 곳.
- const SWEEP={free:3,sub:3},PACK={world:{gold:w=>3000+500*w,tickets:10,sweep:5},rescue:{gold:w=>2000+300*w,tickets:5,sweep:3},pieces:{n:20,max:3}};
+ const SWEEP={free:3,sub:3},PACK={world:{gold:w=>6000+1000*w,tickets:20,sweep:10},rescue:{gold:w=>3000+450*w,tickets:10,sweep:5},pieces:{n:20,max:3}};
  const sw=()=>{const o=S.sweep||(S.sweep={n:0,day:'',used:0});if(o.day!==dayKey()){o.day=dayKey();o.used=0}return o};
  function sweepInfo(){const o=sw(),daily=SWEEP.free+(subInfo().on?SWEEP.sub:0);return {free:Math.max(0,daily-o.used),daily,n:o.n,left:Math.max(0,daily-o.used)+o.n}}
  const sweepKey=info=>info.key;
