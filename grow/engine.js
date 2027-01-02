@@ -79,8 +79,8 @@ const tnKey=i=>G.heroKey(S(),{s:i}),tnFx=on=>{if(!see())return;const x=W*HP[0],y
 const turn=()=>{hr.ts=tnNext();hr.tn=TT;hr.tw=0;tnFx(1)};
 function turnStep(dt){const on=tnOn();if(on)hr.tw=(hr.tw||0)+dt;if(hr.tn>0&&(hr.tn-=dt)<=0)hr.tn=0;if(hr.on&&!tnOn()){hr.off=.12;hr.tw=0;tnFx(0)}if(hr.off>0)hr.off-=dt;hr.on=tnOn();
  // 게이지가 반을 넘으면 다음 의상을 한 장면에 하나씩 미리 손질해 둔다
- if(!on&&S().gauge>.5&&see()&&!later.busy){const k=tnKey(tnNext());if(G.heroPic(k))G.poseWarm(k)}}
-function heroD(y){const s=S(),k1=(hr.on&&hr.tw>.12)||hr.off>0?tnKey(hr.ts??1):0,tn=k1&&G.heroPic(k1)?k1:0,k=tn||G.heroKey(s),h=(tn?tall()?158:148:118)*q0()*(tn&&hr.tw<.4?1+Math.sin(Math.max(0,hr.tw-.12)/.28*Math.PI)*.12:1),x0=W*HP[0],b=Math.sin(G.T*3)*.014,q=hr.t>=0?hr.t/hr.d:-1;let dx=0,dz=0,ps='',sx=1-b,sy=1+b,tl=0;
+ }
+function heroD(y){const s=S(),k1=0,tn=0,k=tn||G.heroKey(s),h=(tn?tall()?158:148:118)*q0()*(tn&&hr.tw<.4?1+Math.sin(Math.max(0,hr.tw-.12)/.28*Math.PI)*.12:1),x0=W*HP[0],b=Math.sin(G.T*3)*.014,q=hr.t>=0?hr.t/hr.d:-1;let dx=0,dz=0,ps='',sx=1-b,sy=1+b,tl=0;
  if(hr.full>=0){const v=hr.full;ps='C';dz=v<.25?Math.sin(v/.25*Math.PI)*22:0;const w=v<.12?1-v/.12:0;sy=1+w*.14;sx=1-w*.1}
  else if(q>=0){const tx=hr.f&&hr.f.hp>0?Math.max(20,Math.min(96,hr.f.x-hr.f.w*.4-x0-58)):60;if(q<.36){const v=q/.36;ps=hr.pan?'B1':'A1';dx=-12*Math.sin(v*1.57);sy=1-.05*v;sx=1+.04*v}else if(q<.78){const v=(q-.36)/.42,e=1-Math.pow(1-Math.min(1,v*3.2),3);ps=hr.pan?'B2':'A2';dx=-12+(tx+12)*e;dz=hr.pan?Math.sin(Math.min(1,v*1.4)*Math.PI)*20:0;const w=Math.max(0,1-v*5);sx=1+w*.16;sy=1-w*.1;tl=v<.3?1:0}else{const v=(q-.78)/.22;dx=tx*(1-v)*(1-v);dz=Math.sin(v*Math.PI)*10}}
  const x=x0+dx;shadow(x,y,h*.62,dz);if(tl)for(const g0 of[.3,.16]){g.save();g.globalAlpha=g0;G.heroDraw(g,k,x-(g0>.2?14:28)*(hr.pan?1:1.2),y-dz,h,{ps});g.restore()}
@@ -195,7 +195,7 @@ function status(f,el,L){if(f.hp<=0)return;const s=f.el;
 /* 효과 그림 넣기 */
 const add=(k,o)=>{o.k=k;o.t=0;fx.push(o);return o},mark=(p,x,y,w)=>{if(dec.length>14)dec.shift();dec.push({p,x,y,w,t:0,d:2.6})};
 // 기술이 닿는 자리를 바닥에 잠깐 비춘다. 두께는 원근에 맞춰 눌러 그린 고리 그림이고, 판정에는 끼어들지 않는다
-const zone=(x,y,w,d,row=1)=>{if(see())dec.push({p:'fx/aura',ar:1,row,x,y,w,t:0,d})};
+const zone=(x,y,w,d,row=1)=>{const yi=row===1?skI(who):null;if(see()&&!(yi&&ok(yi)))dec.push({p:'fx/aura',ar:1,row,x,y,w,t:0,d})}; // 자기 기술 그림이 있는 요리몬은 흐린 바닥 고리를 깔지 않는다
 const have=(e,k)=>ok(im('fx/'+e+k));
 // 때리는 순간(초). 그림의 부딪히는 칸과 맞춘다.
 const HIT={lightning:.2,fire:.3,water:.34,ice:.22,earth:.14,nature:.28,magic:.42,holy:.26},PRE={lightning:.5,fire:.4,water:.35,ice:.4,earth:.35,nature:.4,magic:.45,holy:.45};
@@ -207,7 +207,7 @@ const skI=id=>{if(!SKH[+id])return null;const i=im('sk/'+id);if(!i.dq&&i.complet
 function storm(el,x,y,z,o){ // 한 곳에서 벌어지는 맛의 사건. o.do(적) 이 피해를 준다
  const q=o.q||1,pre=o.pre===false?0:PRE[el]*q,w=230*z*q0(),hz=w/384*640;
  const yi=see()&&pre?skI(who):null,yo=yi&&ok(yi);
- if(yo){const u0=ups.find(a=>a&&a.id===who),p0=u0?at(u0):{x:x-W*.3,y};add('yori',{i:yi,kd:SKH[+who][0],ra:SKH[+who][1],x0:p0.x+26,y0:p0.y-SZ[1]*q0()*.45,x,y,w:Math.min(w*.86,196*q0()),T:pre+HIT[el],d:pre+HIT[el]+.66})}
+ if(yo){const u0=ups.find(a=>a&&a.id===who),p0=u0?at(u0):{x:x-W*.3,y};add('yori',{i:yi,kd:SKH[+who][0],ra:SKH[+who][1],x0:p0.x+26,y0:p0.y-SZ[1]*q0()*.45,x,y,w:Math.min(w*.7,150*q0()),T:pre+HIT[el],d:pre+HIT[el]+.6})}
  if(see()){if(pre){if(!yo&&have(el,'_pre'))add('sheet',{p:'fx/'+el+'_pre',n:8,cw:512,ch:384,x,y:SKY[el]&&el!=='fire'?H*.30:y+8,w:w*1.25,d:pre+.18,an:SKY[el]&&el!=='fire'?.5:1,fade:.2});if(el==='lightning'||el==='holy'||el==='magic')darkTo=Math.max(darkTo,.42);emit('el',el,0);if(el==='lightning'||el==='earth')shake=Math.max(shake,pre*.5)}
   after(pre,()=>{if(yo)return;if(have(el,'_hit')){const top=SKY[el]?Math.max(hz,y+10):hz;add('sheet',{p:'fx/'+el+'_hit',n:10,cw:384,ch:640,x,y:y+10,w,h:top,d:.62,an:1})}else add('old',{el,x,y:y-40*z,d:.45,z:150*z})})}
  after(pre+HIT[el],()=>{if(see()){emit('el',el,1);shake=Math.max(shake,.16+.16*z);if(el==='lightning'){flash=.34;after(.09,()=>flash=.2)}stop=Math.max(stop,.035*z);if(!yo&&have(el,'_mark'))mark('fx/'+el+'_mark',x,y+6,w*.9);if(!yo&&(el==='earth'||el==='fire'))add('sheet',{p:'fx/shock',n:8,cw:768,ch:256,x,y:y+14,w:w*1.3,d:.42,an:1})}
@@ -292,19 +292,16 @@ function paint(dt){const r=box||(box=cv.getBoundingClientRect()),d=Math.min(G.dp
  dunOver();for(const p of parts){p.t+=vd;if(p.t<0)continue;p.vz-=900*vd;p.x+=p.vx*vd;p.z+=p.vz*vd;if(p.z<0){p.z=0;p.vz=p.vz<-90?-p.vz*.45:0;p.vx*=.6}const q=Math.max(0,(p.t-p.l*.62)/(p.l*.38)),x=p.x+(44-p.x)*q*q,yy=(p.y-p.z)*(1-q*q)-10*q*q,c=im('fx/coins');ok(c)?frame9(c,8,128,128,Math.floor(p.t*18+p.l*9)%8,x,yy-8,19,19):frame9(im('fx/coin'),8,128,128,3,x,yy-8,22,22)}parts=parts.filter(p=>p.t<p.l);
  for(const f of fx){f.t+=vd;if(f.t<0)continue;const q=Math.min(.999,f.t/f.d);
   if(f.k==='sheet'){const i=im(f.p);if(ok(i)){const h=f.h||f.w*f.ch/f.cw;if(f.lit){g.save();g.globalCompositeOperation='lighter'}frame9(i,f.n,f.cw,f.ch,(f.from||0)+Math.floor(q*(f.n-(f.from||0))),f.x,f.y,f.w,h,{rot:f.rot,flip:f.flip,an:f.an,a:f.fade&&q>1-f.fade?(1-q)/f.fade:1});if(f.lit)g.restore()}else if(f.fb==='hit')frame9(im('fx/fire'),32,256,256,8+Math.floor(q*11),f.x,f.y,f.w*.6,f.w*.6)}
-  else if(f.k==='yori'){ // 요리몬 기술 그림. 날아갈 때는 잔상과 늘어짐, 닿는 순간에는 번쩍임과 튕김으로 '그림'이 아니라 '타격'으로 보이게 한다
-    const t=f.t,T=f.T,a=t-T,w=f.w,fade=q>.84?(1-q)/.16:1,F=(k,x,y,sx,sy,o)=>frame9(f.i,8,432,432,k,x,y,w*sx,w*sy,{c:4,...o}),lit=(fn)=>{g.save();g.globalCompositeOperation='lighter';fn();g.restore()};
+  else if(f.k==='yori'){ // 요리몬 기술 그림. 크게 늘려 그리면 흐려지므로 작게 또렷하게 그리고, 움직임으로 힘을 준다:
+    // 제자리에서 기를 모으다가(짧게 커졌다 줄며) 마지막 순간에 확 날아가 꽂히고, 닿으면 한 번 튕긴 뒤 잔해가 흩어진다. 잔상이나 겹쳐 밝히기는 쓰지 않는다(번져 보였다, 대표 2027-01-02)
+    const t=f.t,T=f.T,a=t-T,w=f.w,fade=q>.86?(1-q)/.14:1,F=(k,x,y,sx,sy,o)=>frame9(f.i,8,432,432,k,x,y,w*sx,w*sy,{c:4,...o});
     if(f.kd==='f'){
-     if(a<0){const p=t/T,k=Math.min(2,Math.floor(p*3)),r=p*3-k,pop=r<.3?Math.sin(r/.3*Math.PI)*.12:0;F(k,f.x,f.y,1+pop*.5,.8+.2*Math.min(1,r*3)+pop,{an:.93})}
-     else{const e1=a<.18?Math.sin(a/.18*Math.PI):0,k=a<.18?3:a<.38?4+Math.floor((a-.18)/.1)%2:6+Math.min(1,Math.floor((a-.38)/.12)),up=k>=6?(a-.38)*40:0;
-      if(a<.11)lit(()=>F(3,f.x,f.y,1.16+e1*.3,1.16-e1*.1,{an:.93,a:.6*(1-a/.11)}));
-      F(k,f.x,f.y-up,1+e1*.3,1-e1*.16,{an:.93,a:fade})}}
-    else if(a<0){const p=t/T,ty=f.y-w*.3,at2=u=>{const e2=u*u*(3-2*u)*.45+u*u*.55;return[f.x0+(f.x-f.x0)*e2,f.y0+(ty-f.y0)*e2-Math.sin(u*Math.PI)*(f.kd==='b'?0:22)]},k=Math.floor(t*14)%4,rot=f.kd==='d'?Math.atan2(ty-f.y0,f.x-f.x0)-f.ra:0,grow=.62+.16*Math.min(1,p*2.5);
-     lit(()=>{for(let n=3;n>0;n--){const[u,v]=at2(Math.max(0,p-n*.055));F((k+4-n)%4,u,v,grow*1.1,grow*.9,{rot,a:.2-n*.045})}});
-     const[x,y]=at2(p);F(k,x,y,grow*1.12,grow*.9,{rot})}
-    else{const ty=f.y-w*.3,e1=a<.2?Math.sin(a/.2*Math.PI):0,k=a<.06?4:a<.27?5:6+Math.min(1,Math.floor((a-.27)/.15)),up=k>=6?(a-.27)*34:0,s=k===4?.8:.86+e1*.32;
-     if(a>=.06&&a<.16)lit(()=>F(5,f.x,ty,s*1.22,s*1.22,{a:.65*(1-(a-.06)/.1)}));
-     F(k,f.x,ty-up,s,s,{a:fade})}}
+     if(a<0){const p=t/T,k=Math.min(2,Math.floor(p*3)),r=p*3-k,pop=r<.28?Math.sin(r/.28*Math.PI)*.14:0;F(k,f.x,f.y,1+pop*.4,.78+.22*Math.min(1,r*3.2)+pop,{an:.93})}
+     else{const e1=a<.16?Math.sin(a/.16*Math.PI):0,k=a<.16?3:a<.36?4+Math.floor((a-.16)/.1)%2:6+Math.min(1,Math.floor((a-.36)/.11)),up=k>=6?(a-.36)*46:0;F(k,f.x,f.y-up,1+e1*.22,1-e1*.14,{an:.93,a:fade})}}
+    else if(a<0){const D=f.kd==='b'?.3:.17,ty=f.y-w*.3,k=Math.floor(t*15)%4;
+     if(a<-D){const c=(t/(T-D)),pu=1+.1*Math.sin(t*22)*c;F(k,f.x0,f.y0-c*6,.7*pu*(.6+.4*Math.min(1,c*4)),.7*pu*(.6+.4*Math.min(1,c*4)),{rot:f.kd==='s'?0:0})}
+     else{const p=(a+D)/D,e2=p*p,x=f.x0+(f.x-f.x0)*e2,y=f.y0-6+(ty-f.y0+6)*e2,rot=f.kd==='d'?Math.atan2(ty-f.y0,f.x-f.x0)-f.ra:0;F(k,x,y,.7+.24*p,.7-.06*p,{rot})}}
+    else{const ty=f.y-w*.3,e1=a<.16?Math.sin(a/.16*Math.PI):0,k=a<.05?4:a<.25?5:6+Math.min(1,Math.floor((a-.25)/.13)),up=k>=6?(a-.25)*40:0,s=k===4?.82:.9+e1*.2;F(k,f.x,ty-up,s,s,{a:fade})}}
    else if(f.k==='old')frame9(im('fx/'+f.el),32,256,256,8+Math.floor(q*13),f.x,f.y,f.z,f.z);
   else if(f.k==='bolt'){const a=f.a,b=f.b,ax=a.x,ay=a.y-a.z-a.h*.5,bx=b.x,by=b.y-b.z-b.h*.5,dd=Math.hypot(bx-ax,by-ay),i=im('fx/lightning');frame9(i,32,256,256,Math.floor(q*8),(ax+bx)/2,(ay+by)/2,dd+40,56,{rot:Math.atan2(by-ay,bx-ax)})}
   else if(f.k==='toss'){const i=im('u/'+f.id),x=f.x0+(f.x-f.x0)*q,y=f.y0+(f.y-f.y0)*q-Math.sin(q*Math.PI)*92;if(ok(i)){g.save();g.translate(x,y);g.rotate(q*9);g.drawImage(i,...U.sig,-42,-42,84,84);g.restore()}}}
