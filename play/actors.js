@@ -259,8 +259,8 @@ globalThis.unitIdle=(()=>{
   }
   if(u.grade<6&&(no===87||no===98))globalThis.imperial?.warmFire()
   if(u.grade<6&&no>=91&&no<=100)globalThis.regalia?.tex('sigil')
-  // 077 은 관절 조각이 옛 일본 갑옷이라 쓰지 않고, 새로 그린 동작 그림(077-m3)으로 싸운다
-  if(u.grade>=6&&no!==77&&(no>=71&&no<=100||globalThis.puppet?.has(no)))globalThis.crownRig?.mount(cell,piece,no,i)
+  // flat53(puppet.js)은 관절 조각이 옛 그림이라 쓰지 않고, 새로 그린 동작 그림(NNN-m3)으로 싸운다
+  if(u.grade>=6&&!globalThis.flat53?.has(no)&&(no>=71&&no<=100||globalThis.puppet?.has(no)))globalThis.crownRig?.mount(cell,piece,no,i)
   cells.set(cell,{root,aim,body,i,shine,next:next(performance.now()),until:0,angle:0,side:i%2?1:-1});
  }
  function hold(cell,ms){

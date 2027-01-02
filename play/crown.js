@@ -21,7 +21,7 @@ globalThis.regalia=(()=>{
   if(!cache[name]){let a=new Image();a.src='art/v53/'+name+'.webp?v=21';cache[name]=a}
   return cache[name]
  }
- const sheet=n=>'0'+n+'-m3',plate=n=>'0'+n+'-3-'+(n<91?imperial.sizes[n-71]:n===99?462:512)
+ const sheet=n=>'0'+n+'-m3',plate=n=>'0'+n+'-3-'+(window.yori53?.['0'+n]?.static?.[2]||512)
  function warm(n){globalThis.finale?.warm(n);
   const files=['sigil']
   if(n===92)files.push('wing')
