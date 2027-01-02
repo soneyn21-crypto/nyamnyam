@@ -207,7 +207,7 @@ const skI=id=>{if(!SKH[+id])return null;const i=im('sk/'+id);if(!i.dq&&i.complet
 function storm(el,x,y,z,o){ // 한 곳에서 벌어지는 맛의 사건. o.do(적) 이 피해를 준다
  const q=o.q||1,pre=o.pre===false?0:PRE[el]*q,w=230*z*q0(),hz=w/384*640;
  const yi=see()&&pre?skI(who):null,yo=yi&&ok(yi);
- if(yo){const u0=ups.find(a=>a&&a.id===who),p0=u0?at(u0):{x:x-W*.3,y};add('yori',{i:yi,kd:SKH[+who][0],ra:SKH[+who][1],x0:p0.x+26,y0:p0.y-SZ[1]*q0()*.45,x,y,w:Math.min(w*.7,150*q0()),T:pre+HIT[el],d:pre+HIT[el]+.6})}
+ if(yo){const u0=ups.find(a=>a&&a.id===who),p0=u0?at(u0):{x:x-W*.3,y};add('yori',{i:yi,kd:SKH[+who][0],ra:SKH[+who][1],x0:p0.x+26,y0:p0.y-SZ[1]*q0()*.45,x,y,w:Math.min(w*.7,150*q0()),T:pre+HIT[el],d:pre+HIT[el]+.34})}
  if(see()){if(pre){if(!yo&&have(el,'_pre'))add('sheet',{p:'fx/'+el+'_pre',n:8,cw:512,ch:384,x,y:SKY[el]&&el!=='fire'?H*.30:y+8,w:w*1.25,d:pre+.18,an:SKY[el]&&el!=='fire'?.5:1,fade:.2});if(el==='lightning'||el==='holy'||el==='magic')darkTo=Math.max(darkTo,.42);emit('el',el,0);if(el==='lightning'||el==='earth')shake=Math.max(shake,pre*.5)}
   after(pre,()=>{if(yo)return;if(have(el,'_hit')){const top=SKY[el]?Math.max(hz,y+10):hz;add('sheet',{p:'fx/'+el+'_hit',n:10,cw:384,ch:640,x,y:y+10,w,h:top,d:.62,an:1})}else add('old',{el,x,y:y-40*z,d:.45,z:150*z})})}
  after(pre+HIT[el],()=>{if(see()){emit('el',el,1);shake=Math.max(shake,.16+.16*z);if(yo){stop=Math.max(stop,Math.min(.11,.075*z));shake=Math.max(shake,.36+.2*z);flash=Math.max(flash,.1);foes.forEach(f=>{if(f.hp>0&&Math.abs(f.x-x)<96*z){f.vx+=80/f.m;f.hit=Math.max(f.hit||0,.24)}})}if(el==='lightning'){flash=.34;after(.09,()=>flash=.2)}stop=Math.max(stop,.035*z);if(!yo&&have(el,'_mark'))mark('fx/'+el+'_mark',x,y+6,w*.9);if(!yo&&(el==='earth'||el==='fire'))add('sheet',{p:'fx/shock',n:8,cw:768,ch:256,x,y:y+14,w:w*1.3,d:.42,an:1})}
@@ -292,16 +292,17 @@ function paint(dt){const r=box||(box=cv.getBoundingClientRect()),d=Math.min(G.dp
  dunOver();for(const p of parts){p.t+=vd;if(p.t<0)continue;p.vz-=900*vd;p.x+=p.vx*vd;p.z+=p.vz*vd;if(p.z<0){p.z=0;p.vz=p.vz<-90?-p.vz*.45:0;p.vx*=.6}const q=Math.max(0,(p.t-p.l*.62)/(p.l*.38)),x=p.x+(44-p.x)*q*q,yy=(p.y-p.z)*(1-q*q)-10*q*q,c=im('fx/coins');ok(c)?frame9(c,8,128,128,Math.floor(p.t*18+p.l*9)%8,x,yy-8,19,19):frame9(im('fx/coin'),8,128,128,3,x,yy-8,22,22)}parts=parts.filter(p=>p.t<p.l);
  for(const f of fx){f.t+=vd;if(f.t<0)continue;const q=Math.min(.999,f.t/f.d);
   if(f.k==='sheet'){const i=im(f.p);if(ok(i)){const h=f.h||f.w*f.ch/f.cw;if(f.lit){g.save();g.globalCompositeOperation='lighter'}frame9(i,f.n,f.cw,f.ch,(f.from||0)+Math.floor(q*(f.n-(f.from||0))),f.x,f.y,f.w,h,{rot:f.rot,flip:f.flip,an:f.an,a:f.fade&&q>1-f.fade?(1-q)/f.fade:1});if(f.lit)g.restore()}else if(f.fb==='hit')frame9(im('fx/fire'),32,256,256,8+Math.floor(q*11),f.x,f.y,f.w*.6,f.w*.6)}
-  else if(f.k==='yori'){ // 요리몬 기술 그림. 크게 늘려 그리면 흐려지므로 작게 또렷하게 그리고, 움직임으로 힘을 준다:
-    // 제자리에서 기를 모으다가(짧게 커졌다 줄며) 마지막 순간에 확 날아가 꽂히고, 닿으면 한 번 튕긴 뒤 잔해가 흩어진다. 잔상이나 겹쳐 밝히기는 쓰지 않는다(번져 보였다, 대표 2027-01-02)
-    const t=f.t,T=f.T,a=t-T,w=f.w,fade=q>.86?(1-q)/.14:1,F=(k,x,y,sx,sy,o)=>frame9(f.i,8,432,432,k,x,y,w*sx,w*sy,{c:4,...o});
-    if(f.kd==='f'){
-     if(a<0){const p=t/T,k=Math.min(2,Math.floor(p*3)),r=p*3-k,pop=r<.28?Math.sin(r/.28*Math.PI)*.14:0;F(k,f.x,f.y,1+pop*.4,.78+.22*Math.min(1,r*3.2)+pop,{an:.93})}
-     else{const e1=a<.16?Math.sin(a/.16*Math.PI):0,k=a<.16?3:a<.36?4+Math.floor((a-.16)/.1)%2:6+Math.min(1,Math.floor((a-.36)/.11)),up=k>=6?(a-.36)*46:0;F(k,f.x,f.y-up,1+e1*.22,1-e1*.14,{an:.93,a:fade})}}
-    else if(a<0){const D=f.kd==='b'?.3:.17,ty=f.y-w*.3,k=Math.floor(t*15)%4;
-     if(a<-D){const c=(t/(T-D)),z=.7*(.6+.4*Math.min(1,c*4)),rot=f.kd==='d'?Math.atan2(ty-f.y0,f.x-f.x0)-f.ra:0;F(k,f.x0-c*10*Math.cos(rot+f.ra||0),f.y0,z,z,{rot})}
-     else{const p=(a+D)/D,e2=p*p,x=f.x0+(f.x-f.x0)*e2,y=f.y0+(ty-f.y0)*e2,rot=f.kd==='d'?Math.atan2(ty-f.y0,f.x-f.x0)-f.ra:0;F(k,x,y,.7+.24*p,.7-.06*p,{rot})}}
-    else{const ty=f.y-w*.3,e1=a<.16?Math.sin(a/.16*Math.PI):0,k=a<.05?4:a<.25?5:6+Math.min(1,Math.floor((a-.25)/.13)),up=k>=6?(a-.25)*40:0,s=1+.34*Math.max(0,1-a/.13);F(k,f.x,ty-up,s,s,{a:fade})}}
+  else if(f.k==='yori'){ // 요리몬 기술 그림. 작게 또렷하게, 짧게: 날아가기 직전에 나타나 곧게 꽂히고, 터진 뒤 0.3초 안에 사라진다(대표 2027-01-02 "머무르는 시간이 너무 길어")
+    const t=f.t,T=f.T,a=t-T,w=f.w,fade=a>.24?Math.max(0,1-(a-.24)/.1):1,F=(k,x,y,sx,sy,o)=>frame9(f.i,8,432,432,k,x,y,w*sx,w*sy,{c:4,...o});
+    if(f.kd==='f'){const U=Math.min(T,.24);
+     if(a<-U);
+     else if(a<0){const p=(a+U)/U,k=Math.min(2,Math.floor(p*3)),r=p*3-k;F(k,f.x,f.y,1,.8+.2*Math.min(1,r*3),{an:.93})}
+     else{const e1=a<.1?Math.sin(a/.1*Math.PI):0,k=a<.1?3:a<.2?4+Math.floor((a-.1)/.05)%2:6+Math.min(1,Math.floor((a-.2)/.07)),up=k>=6?(a-.2)*60:0;F(k,f.x,f.y-up,1+e1*.26,1-e1*.16,{an:.93,a:fade})}}
+    else if(a<0){const D=f.kd==='b'?.24:.15,ty=f.y-w*.3,k=Math.floor(t*18)%4,rot=f.kd==='d'?Math.atan2(ty-f.y0,f.x-f.x0)-f.ra:0;
+     if(a<-D-.08);
+     else if(a<-D){const c=(a+D+.08)/.08;F(k,f.x0,f.y0,.45+.3*c,.45+.3*c,{rot})}
+     else{const p=(a+D)/D,e2=p*p,x=f.x0+(f.x-f.x0)*e2,y=f.y0+(ty-f.y0)*e2;F(k,x,y,.75+.22*p,.75-.07*p,{rot})}}
+    else{const ty=f.y-w*.3,k=a<.04?4:a<.16?5:6+Math.min(1,Math.floor((a-.16)/.08)),up=k>=6?(a-.16)*60:0,s=1+.36*Math.max(0,1-a/.1);F(k,f.x,ty-up,s,s,{a:fade})}}
    else if(f.k==='old')frame9(im('fx/'+f.el),32,256,256,8+Math.floor(q*13),f.x,f.y,f.z,f.z);
   else if(f.k==='bolt'){const a=f.a,b=f.b,ax=a.x,ay=a.y-a.z-a.h*.5,bx=b.x,by=b.y-b.z-b.h*.5,dd=Math.hypot(bx-ax,by-ay),i=im('fx/lightning');frame9(i,32,256,256,Math.floor(q*8),(ax+bx)/2,(ay+by)/2,dd+40,56,{rot:Math.atan2(by-ay,bx-ax)})}
   else if(f.k==='toss'){const i=im('u/'+f.id),x=f.x0+(f.x-f.x0)*q,y=f.y0+(f.y-f.y0)*q-Math.sin(q*Math.PI)*92;if(ok(i)){g.save();g.translate(x,y);g.rotate(q*9);g.drawImage(i,...U.sig,-42,-42,84,84);g.restore()}}}
