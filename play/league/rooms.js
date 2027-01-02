@@ -1,6 +1,7 @@
 import {raid} from './raid.js?v=one41'
 import {compete,rank,rankTop} from './cloud.js?v=rank1'
 import {findDuel} from './public.js?v=wave24'
+import {race,raceReady} from './race.js?v=race1'
 const encode=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 export function rooms({root,btn,row,card,close,render,name=''}){
@@ -23,6 +24,7 @@ export function rooms({root,btn,row,card,close,render,name=''}){
    '<span class="deck">'+(known&&Array.isArray(l.deck)?l.deck.slice(0,5).map(x=>typeof x==='string'?face(x):'').join(''):'')+'</span>'+
    '<u>'+(Number(l.points)||0)+'점</u></div>'
  }
+ let raceOn=null // 본게임 대결: 서버에 함수가 있을 때만 단추를 보인다
  let hallOn=null // null 모름, false 서버에 없음, 배열이면 마지막으로 받은 순위
  async function hall(){
   dispose()
@@ -47,12 +49,14 @@ export function rooms({root,btn,row,card,close,render,name=''}){
  }
  function menu(msg=''){
   dispose()
+  if(raceOn===null){raceOn=false;raceReady().then(ok=>{if(ok){raceOn=true;if(!room)menu(msg)}})}
   if(hallOn===null){hallOn=false;rankTop().then(l=>{if(l){hallOn=l;if(!room)menu(msg)}})}
   $('header').innerHTML='<b>셰프 리그 · 온라인</b>'+btn('form','','덱 편성')+btn('close','','닫기')
   $('main').innerHTML=card(btn('find','','<img src="art/kitchen/battle.webp" alt=""> 공개 대전 찾기'),'60초 일반전 · 초대 없이 자동 매칭 · 랭킹 제외',hallOn?btn('hall','','<img src="art/kitchen/ladder.webp" alt=""> 랭킹 보기'):'')+
    row(btn('board','','<img src="art/kitchen/trophy.webp" alt=""> 시즌 · 길드전'),btn('boss','','<img src="art/v53/boss40.webp" alt=""> 월드 보스'),btn('account','','계정'))+
    card('<b>친구와 플레이</b>',
-   row(btn('host','duel','<img src="art/kitchen/battle.webp" alt=""> 친선전 만들기'),btn('host','coop','<img src="art/kitchen/friends.webp" alt=""> 협동전 만들기')))+
+   row(btn('host','duel','<img src="art/kitchen/battle.webp" alt=""> 친선전 만들기'),btn('host','coop','<img src="art/kitchen/friends.webp" alt=""> 협동전 만들기')),
+   raceOn?btn('race','','<img src="art/kitchen/flag.webp" alt=""> 본게임 대결 만들기'):'')+
    row('<input placeholder="받은 방 코드" aria-label="방 코드" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="40">',btn('join','','입장'))+
    (window.perf53?btn('report','','측정 결과'):'')+
    '<small>덱 순서대로 소환 · 대전 능력치는 모두 동일해요.</small>'
@@ -114,6 +118,10 @@ export function rooms({root,btn,row,card,close,render,name=''}){
   let match=null
   if(!mode){
    const code=$('input').value.trim()
+   if(/^R[\w-]{22}$/.test(code)&&encode(decode(code.slice(1)))===code.slice(1)){
+    const m=Array.from(decode(code.slice(1)),x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.*)$/, '$1-$2-$3-$4-$5')
+    dispose();room=race({root,btn,card,menu,close,encode,match:m});return
+   }
    if(!/^[\w-]{22}$/.test(code)||encode(decode(code))!==code){$('footer').textContent='22자리 코드를 확인하세요.';return}
    match=Array.from(decode(code),x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.*)$/, '$1-$2-$3-$4-$5')
   }
@@ -137,6 +145,7 @@ export function rooms({root,btn,row,card,close,render,name=''}){
   if(op==='soup'||op==='burst')return room?.powerMove?.(op==='soup')
   if(op==='guard')return room?.block?.()
   if(op==='hall')return hall()
+  if(op==='race'){dispose();room=race({root,btn,card,menu,close,encode});return}
   if(['clan','board','boss'].includes(op))return season(op,x)
   if(op==='find'||op==='rank'){dispose();room=findDuel({root,btn,card,render,menu,ranked:op==='rank'});return}
   if(op==='cancel')return menu()

@@ -155,4 +155,6 @@
  html body #slots .slot>.tagWord b{font-size:max(11px,1em)!important}
  html body :is(#reroll,#exchange) :is(.stdCost,small,em){font-size:max(12px,.74em)!important}
  @media(max-width:700px){html body .wrap .layout #field #grid .cell .unitbonus{font-size:9.5px!important;transform:scaleX(.78)!important;padding:1px 1px!important}}
+#raceChip{position:fixed!important;z-index:60!important;left:32.5%!important;bottom:calc(env(safe-area-inset-bottom,0px) + 1px)!important;translate:-50% 0;padding:1px 12px!important;border-radius:12px 12px 0 0!important;background:#1b1430e6!important;border:1.5px solid #e3b45e!important;border-bottom:0!important;color:#fff4d9!important;font:700 12px/1.5 Kitchen,sans-serif!important;white-space:nowrap!important;pointer-events:none!important}
+#raceChip[data-hot="1"]{color:#ffd54a!important;border-color:#ff8a3d!important}
 }

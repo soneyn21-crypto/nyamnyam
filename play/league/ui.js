@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=rank1'
+import {rooms} from './rooms.js?v=race1'
 const staticHost=!/^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname)
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -158,7 +158,7 @@ main .commands button:is([data-op=deploy],[data-op=guard]:enabled){border-image-
 .hall em{display:block;font-style:normal;font-size:.74em;color:#ffd98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hall .deck{display:flex;gap:2px}.hall .deck i{display:block;width:1.9em;height:1.9em;border-radius:6px;background:#00000040;overflow:hidden}
 .hall .deck i>span,.hall .deck i>img{display:block!important;width:100%!important;height:100%!important;object-fit:contain}
-article>button[data-op=hall]{flex:0 0 auto!important;height:auto!important;min-height:0!important;align-self:center}
+article>button[data-op=hall],article>button[data-op=race]{flex:0 0 auto!important;height:auto!important;min-height:0!important;align-self:center}
 .hall>u{text-decoration:none;font-weight:700;color:#fff;white-space:nowrap;text-align:right}
 @media (max-width:520px){.hall .deck i:nth-child(n+4){display:none}}`
 const modes={rank:'랭킹 아레나',fair:'균등 아레나',coop:'협동 방어',war:'길드전',boss:'월드 보스',duel:'친선전'}

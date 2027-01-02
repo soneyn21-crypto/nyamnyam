@@ -25,7 +25,7 @@ window.pageStory=(()=>{
  // 전투 앞뒤: 게임 공통 창을 잡아 두어 그동안 전투가 멈춘다
  function battle(s,w,part,done){
   const k=(part==='end'?'e':'s')+w;
-  if(!drawn.has(w)||s.floor||(typeof tutorialActive!=='undefined'&&tutorialActive)||seen().includes(k))return false;
+  if(!drawn.has(w)||s.floor||(typeof tutorialActive!=='undefined'&&tutorialActive)||window.nyamSysBattle?.active?.race||seen().includes(k))return false;
   const finish=()=>{mark(k);if(player===s)done?.()};
   dialog('이야기','<div class="storyAnchor"></div>',[['건너뛰기',finish,'filmSkip']]);
   play(w,part==='end'?[2]:w?[0,1]:[0,1,2],finish,document.querySelector('#dialog .storyAnchor'));

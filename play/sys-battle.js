@@ -76,6 +76,13 @@
  const settled=new WeakMap();
  function sysResult(s){
   const info=active,won=s.status==='won';
+  // 본게임 대결: 기록과 보상을 건드리지 않고 승패만 알린다
+  if(info.race){
+   const v=window.nyamRace?.settle(won)||{win:won,text:''};
+   dialog(v.win?'대결 성공!':v.win===false?'대결 패배':'대결 종료','<div class="sysResult"><b>'+info.name+' 본게임 대결</b><p class="sysHint">'+v.text+'</p><p class="sysHint">친구 대결은 기록과 보상에 들어가지 않아요</p></div>',
+    [['로비',()=>{active=null;tint(false);window.nyamRace?.done();if(typeof selectMode==='function')selectMode();else{close();showHome()}},'primary']]);
+   return;
+  }
   // 월드 마지막 단계를 이기면 세 번째 칸이 채워진 뒤 결과를 보여 준다
   if(won&&!info.floor&&info.l===10&&!s.page60){s.page60=true;if(window.pageStory?.battle(s,info.w,'end',()=>sysResult(s)))return}
   const st=stat&&stat.won===won?stat:{won,time:Math.round(s.time||0),leaked:1};
@@ -126,5 +133,5 @@
  const obs=new MutationObserver(()=>{const home=$e('homeScreen');if(home&&!home.hidden&&active&&(typeof ended==='undefined'||ended)){tint(false)}});
  if($e('homeScreen'))obs.observe($e('homeScreen'),{attributes:true,attributeFilter:['hidden']});
  hook();
- window.nyamSysBattle={start,get active(){return active},get mods(){return mods},stop(){active=null;tint(false);delete document.body.dataset.sysMap}};
+ window.nyamSysBattle={start,raceEnd(){try{if(active?.race&&player.sysKey===active.key)sysResult(player)}catch(e){console.warn('race end',e)}},get active(){return active},get mods(){return mods},stop(){active=null;tint(false);delete document.body.dataset.sysMap}};
 })();
