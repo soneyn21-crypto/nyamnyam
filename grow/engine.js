@@ -104,7 +104,7 @@ const hostOf=G.hostOf=N.hostOf,mapOf=G.mapOf=s=>(Math.floor((s-1)/10)%20)+1;
 const FOE=A.mobs.map((m,i)=>m[0].startsWith('v_')?i:-1).filter(i=>i>=0);
 const mobsOf=s=>{const k=Math.floor((s-1)/10),n=FOE.length;return[0,1,2,3].map(i=>FOE[(k*3+i*7)%n])};
 const deckNow=G.deckNow=()=>{const s=S();return G.phase==='boss'&&s.opt.sw&&s.deck[1].some(Boolean)?1:0};
-let warmAll=0;function warm(){const s=S();G.heroPic(G.heroKey(s));if(!warmAll){warmAll=1;setTimeout(()=>{warmAll=2;warm()},5000)}for(const d of warmAll<2?[s.deck[deckNow()]]:G.sd?[...s.deck,G.sd]:s.deck)for(const id of d)if(id){spr(id,s.units[id]?.f||1);const e=BY[id].el;for(const k of ['_pre','_hit','_body','_mark'])im('fx/'+e+k);im('fx/'+e)}
+let warmAll=0;function warm(){const s=S();G.heroPic(G.heroKey(s));if(!warmAll){warmAll=1;setTimeout(()=>{warmAll=2;warm()},5000)}for(const d of warmAll<2?[s.deck[deckNow()]]:G.sd?[...s.deck,G.sd]:s.deck)for(const id of d)if(id){spr(id,s.units[id]?.f||1);const e=BY[id].el;for(const k of ['_pre','_hit','_body','_mark'])im('fx/'+e+k);im('fx/'+e);skI(id)}
  for(const k of ['dust','shock','crack','slash','claw','spark','coins','pop'])im('fx/'+k);im('mob/all');im('map/'+mapOf(s.stage));im('map/'+mapOf(s.stage+3));im('b/'+hostOf(s.stage));for(const k in N.DUN)if(s.best>=N.DOPEN)im('b/'+N.DUN[k].b)}
 G.deck=()=>G.dun?.deck||(G.phase==='boss'&&G.sd)||S().deck[deckNow()];
 function line(){const d=G.deck();ups=d.map((id,i)=>{if(!id)return null;const o=ups[i];return o&&o.id===id?o:{id,i,cd:.3+i*.13,sk:G.sk?.[id]??3+i*1.2,t:-1,d:.4,hop:.4,px:0,py:0,z:0,gh:[]}});G.ups=ups}
@@ -200,10 +200,16 @@ const have=(e,k)=>ok(im('fx/'+e+k));
 // 때리는 순간(초). 그림의 부딪히는 칸과 맞춘다.
 const HIT={lightning:.2,fire:.3,water:.34,ice:.22,earth:.14,nature:.28,magic:.42,holy:.26},PRE={lightning:.5,fire:.4,water:.35,ice:.4,earth:.35,nature:.4,magic:.45,holy:.45};
 const SKY={lightning:1,fire:1,holy:1};
+// 요리몬마다 자기 기술 그림(sk/<번호>.webp, 8칸 4×2). 냠냠디펜스와 같은 그림, 같은 분류다.
+//  d: 쏘고 던지는 것(숫자는 그림 속 날 끝의 각도)  s: 구르고 도는 것  b: 달리는 짐승과 물결  f: 내리찍거나 솟는 것
+const SKH={};for(const[k,v]of Object.entries({d:'1:-22 2 47 48 4:-30 6:-8 7:-14 8 9:-48 10:-38 11 14:-28 17:-24 18:-35 19 21:-4 22:-22 23:42 24:42 26:-14 27:-14 31 33 35 36 38 39:-26 41:46 42:-20 45:42 46 49:-20 54 5 61:-34 62:22 64:-22 69 70:36 71 72:-20 74 75:-16 86:-24 102 108:24 116 117 119:-34 120 121',s:'3 40 56 65 77 80 85 88 97 99 107 67',b:'13 16 20 25 29 30 34 37 43 50 51 52 53 57 58 59 60 63 66 73 76 81 82 83 89 92 93 94 95 96 98 100 103 104 105 109 111 112 113 114 115 118',f:'12 15 28 32 44 55 68 78 79 84 87 90 91 101 106 110'}))for(const t of v.split(' ')){if(!t)continue;const[n,a]=t.split(':');SKH[+n]=[k,(+a||0)*Math.PI/180]}
+const skI=id=>{if(!SKH[+id])return null;const i=im('sk/'+id);if(!i.dq&&i.complete&&i.naturalWidth){i.dq=1;i.decode?.().catch(()=>{})}return i};
 function storm(el,x,y,z,o){ // 한 곳에서 벌어지는 맛의 사건. o.do(적) 이 피해를 준다
  const q=o.q||1,pre=o.pre===false?0:PRE[el]*q,w=230*z*q0(),hz=w/384*640;
- if(see()){if(pre){if(have(el,'_pre'))add('sheet',{p:'fx/'+el+'_pre',n:8,cw:512,ch:384,x,y:SKY[el]&&el!=='fire'?H*.30:y+8,w:w*1.25,d:pre+.18,an:SKY[el]&&el!=='fire'?.5:1,fade:.2});if(el==='lightning'||el==='holy'||el==='magic')darkTo=Math.max(darkTo,.42);emit('el',el,0);if(el==='lightning'||el==='earth')shake=Math.max(shake,pre*.5)}
-  after(pre,()=>{if(have(el,'_hit')){const top=SKY[el]?Math.max(hz,y+10):hz;add('sheet',{p:'fx/'+el+'_hit',n:10,cw:384,ch:640,x,y:y+10,w,h:top,d:.62,an:1})}else add('old',{el,x,y:y-40*z,d:.45,z:150*z})})}
+ const yi=see()&&pre?skI(who):null,yo=yi&&ok(yi);
+ if(yo){const u0=ups.find(a=>a&&a.id===who),p0=u0?at(u0):{x:x-W*.3,y};add('yori',{i:yi,kd:SKH[+who][0],ra:SKH[+who][1],x0:p0.x+26,y0:p0.y-SZ[1]*q0()*.45,x,y,w:w*.92,T:pre+HIT[el],d:pre+HIT[el]+.62})}
+ if(see()){if(pre){if(!yo&&have(el,'_pre'))add('sheet',{p:'fx/'+el+'_pre',n:8,cw:512,ch:384,x,y:SKY[el]&&el!=='fire'?H*.30:y+8,w:w*1.25,d:pre+.18,an:SKY[el]&&el!=='fire'?.5:1,fade:.2});if(el==='lightning'||el==='holy'||el==='magic')darkTo=Math.max(darkTo,.42);emit('el',el,0);if(el==='lightning'||el==='earth')shake=Math.max(shake,pre*.5)}
+  after(pre,()=>{if(yo)return;if(have(el,'_hit')){const top=SKY[el]?Math.max(hz,y+10):hz;add('sheet',{p:'fx/'+el+'_hit',n:10,cw:384,ch:640,x,y:y+10,w,h:top,d:.62,an:1})}else add('old',{el,x,y:y-40*z,d:.45,z:150*z})})}
  after(pre+HIT[el],()=>{if(see()){emit('el',el,1);shake=Math.max(shake,.16+.16*z);if(el==='lightning'){flash=.34;after(.09,()=>flash=.2)}stop=Math.max(stop,.035*z);if(have(el,'_mark'))mark('fx/'+el+'_mark',x,y+6,w*.9);if(el==='earth'||el==='fire')add('sheet',{p:'fx/shock',n:8,cw:768,ch:256,x,y:y+14,w:w*1.3,d:.42,an:1})}
   if(el==='magic')foes.forEach(f=>{if(f.hp>0&&Math.abs(f.x-x)<120)f.vx+=(x-f.x)*2/f.m});o.do()});
  if(see()&&pre)after(pre+.5,()=>{darkTo=0})}
@@ -286,7 +292,12 @@ function paint(dt){const r=box||(box=cv.getBoundingClientRect()),d=Math.min(G.dp
  dunOver();for(const p of parts){p.t+=vd;if(p.t<0)continue;p.vz-=900*vd;p.x+=p.vx*vd;p.z+=p.vz*vd;if(p.z<0){p.z=0;p.vz=p.vz<-90?-p.vz*.45:0;p.vx*=.6}const q=Math.max(0,(p.t-p.l*.62)/(p.l*.38)),x=p.x+(44-p.x)*q*q,yy=(p.y-p.z)*(1-q*q)-10*q*q,c=im('fx/coins');ok(c)?frame9(c,8,128,128,Math.floor(p.t*18+p.l*9)%8,x,yy-8,19,19):frame9(im('fx/coin'),8,128,128,3,x,yy-8,22,22)}parts=parts.filter(p=>p.t<p.l);
  for(const f of fx){f.t+=vd;if(f.t<0)continue;const q=Math.min(.999,f.t/f.d);
   if(f.k==='sheet'){const i=im(f.p);if(ok(i)){const h=f.h||f.w*f.ch/f.cw;if(f.lit){g.save();g.globalCompositeOperation='lighter'}frame9(i,f.n,f.cw,f.ch,(f.from||0)+Math.floor(q*(f.n-(f.from||0))),f.x,f.y,f.w,h,{rot:f.rot,flip:f.flip,an:f.an,a:f.fade&&q>1-f.fade?(1-q)/f.fade:1});if(f.lit)g.restore()}else if(f.fb==='hit')frame9(im('fx/fire'),32,256,256,8+Math.floor(q*11),f.x,f.y,f.w*.6,f.w*.6)}
-  else if(f.k==='old')frame9(im('fx/'+f.el),32,256,256,8+Math.floor(q*13),f.x,f.y,f.z,f.z);
+  else if(f.k==='yori'){const t=f.t,T=f.T,a=t-T;let k,x=f.x,y=f.y,w=f.w,rot=0,an=.5;
+    if(f.kd==='f'){k=a<0?Math.min(2,Math.floor(t/T*3)):a<.14?3:a<.34?4+Math.floor((a-.14)/.1)%2:6+Math.min(1,Math.floor((a-.34)/.14));an=.93}
+    else if(a<0){const p=t/T,e2=p*p*(3-2*p);k=Math.floor(t*13)%4;x=f.x0+(f.x-f.x0)*e2;y=f.y0+(f.y-w*.3-f.y0)*e2-Math.sin(p*Math.PI)*(f.kd==='b'?0:26);w*=.8;if(f.kd==='d')rot=Math.atan2(f.y-w*.3-f.y0,f.x-f.x0)-f.ra}
+    else{k=a<.09?4:a<.26?5:6+Math.min(1,Math.floor((a-.26)/.18));y=f.y-w*.3}
+    frame9(f.i,8,320,320,k,x,y,w,w,{c:4,rot,an,a:q>.86?(1-q)/.14:1})}
+   else if(f.k==='old')frame9(im('fx/'+f.el),32,256,256,8+Math.floor(q*13),f.x,f.y,f.z,f.z);
   else if(f.k==='bolt'){const a=f.a,b=f.b,ax=a.x,ay=a.y-a.z-a.h*.5,bx=b.x,by=b.y-b.z-b.h*.5,dd=Math.hypot(bx-ax,by-ay),i=im('fx/lightning');frame9(i,32,256,256,Math.floor(q*8),(ax+bx)/2,(ay+by)/2,dd+40,56,{rot:Math.atan2(by-ay,bx-ax)})}
   else if(f.k==='toss'){const i=im('u/'+f.id),x=f.x0+(f.x-f.x0)*q,y=f.y0+(f.y-f.y0)*q-Math.sin(q*Math.PI)*92;if(ok(i)){g.save();g.translate(x,y);g.rotate(q*9);g.drawImage(i,...U.sig,-42,-42,84,84);g.restore()}}}
  fx=fx.filter(f=>f.t<f.d);

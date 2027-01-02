@@ -64,10 +64,12 @@ html body #cinemaTheater .thumb60 img{z-index:0!important;filter:none!important;
 html body #cinemaTheater .thumb60 img.lock60{width:17%!important;height:auto!important;object-fit:contain!important;opacity:.85}
 
 /* ── 빈 화면: 큰 그림이 화면을 채움 ── */
-html body #collectionLab .rewardMail.empty60,html body .stdEmpty.scene60{position:relative!important;box-sizing:border-box!important;width:auto!important;max-width:none!important;height:auto!important;flex:1 1 auto!important;align-self:stretch!important;min-height:81dvh!important;margin:0!important;padding:0 0 4dvh!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:1.4dvh!important;border:0!important;border-radius:14px!important;overflow:hidden!important;background:#f3e4c2 url(art/story/empty-mail.webp?v=1) center 42%/cover no-repeat!important}
-html body .stdEmpty.scene60{background-image:url(art/story/empty-shelf.webp?v=1)!important}
-html body #collectionLab .rewardMail.empty60>:is(h3,p),html body .stdEmpty.scene60>:is(strong,p){margin:0!important;padding:.32em 1.1em!important;border-radius:99px!important;background:#fff8e6e8!important;color:#5a2f17!important;font:clamp(17px,5dvh,30px)/1.2 Kitchen,sans-serif!important;text-shadow:none!important;box-shadow:0 2px 0 #c98d4555!important}
-html body #collectionLab .rewardMail.empty60>p,html body .stdEmpty.scene60>p{font-size:clamp(13px,3.6dvh,20px)!important}
+html body #collectionLab .rewardMail.empty60,html body .stdEmpty.scene60{position:relative!important;box-sizing:border-box!important;width:auto!important;max-width:none!important;height:auto!important;flex:1 1 auto!important;align-self:stretch!important;min-height:81dvh!important;margin:0!important;padding:0 0 4dvh!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1.6dvh!important;border:0!important;border-radius:14px!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 40%,#fff7e0,#f1dfb8 72%)!important}
+/* 2027-01-02 대표 지적: 동화풍 큰 그림이 게임 그림체와 안 맞고 글과 단추가 그림 위에 떠 있었다. 게임 아이콘 하나와 글, 단추를 가운데에 세로로 놓는다. */
+html body #collectionLab .rewardMail.empty60::before,html body .stdEmpty.scene60::before{content:""!important;display:block!important;flex:none!important;width:min(24dvh,140px)!important;aspect-ratio:1!important;background:url(art/kitchen/mail.webp) center/contain no-repeat!important;filter:drop-shadow(0 4px 0 #c98d4540)!important}
+html body .stdEmpty.scene60::before{background-image:url(art/kitchen/cards.webp)!important}
+html body #collectionLab .rewardMail.empty60>:is(h3,p),html body .stdEmpty.scene60>:is(strong,p){margin:0!important;padding:0!important;border-radius:0!important;background:none!important;color:#5a2f17!important;font:clamp(17px,5dvh,28px)/1.2 Kitchen,sans-serif!important;text-shadow:none!important;box-shadow:none!important}
+html body #collectionLab .rewardMail.empty60>p,html body .stdEmpty.scene60>p{font-size:clamp(13px,3.4dvh,18px)!important;color:#8a6240!important}
 html body #collectionLab .rewardMail.empty60>button,html body .stdEmpty.scene60>button{margin:0!important;min-width:clamp(150px,22vw,260px)!important}
 
 /* ── 패스: 옆으로 넘기는 보상 길 ── */
