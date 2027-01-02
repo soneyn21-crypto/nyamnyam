@@ -16,11 +16,11 @@
    goods:()=>[[I.t,'뽑기권','20장'],[I.e,'소환권','10장'],[I.g,'골드','5,000']],
    note:()=>'계정당 한 번만 살 수 있어요',
    sold:()=>state().first?'구매 완료':'',open:()=>S.unlocked('gacha')},
-  sub:{name:'매일 도시락',art:'art/kitchen/calendar.webp',won:4900,tag:'30일',
+  sub:{name:'매일 도시락',art:'art/kitchen/calendar.webp',won:6600,tag:'30일',
    goods:()=>[[I.t,'바로','뽑기권 10 · 소환권 5'],['art/kitchen/gift.webp','매일','뽑기권 1 · 소환권 1'],[I.s,'30일 동안','소탕 +3회 · 방치 +50%']],
    note:()=>'30일치를 모두 받아요 · 못 받은 날도 쌓여요 · 자동 결제 없음',
    sold:()=>S.subInfo().on?'이용 중':'',open:()=>S.unlocked('pass')},
-  season:{name:'시즌 패스 프리미엄',art:'art/kitchen/season.webp',won:9900,tag:'이번 시즌',
+  season:{name:'시즌 패스 프리미엄',art:'art/kitchen/season.webp',won:12000,tag:'이번 시즌',
    goods:()=>{const s=season();return s&&s.wait.steps?
     [[I.t,'바로 뽑기권',s.wait.t+'장'],...(s.wait.e?[[I.e,'바로 소환권',s.wait.e+'장']]:[]),['art/kitchen/gift.webp','30단계까지','뽑기권 '+s.all.t+' · 소환권 '+s.all.e]]:
     [[I.t,'뽑기권 모두',s?.all.t+'장'],[I.e,'소환권 모두',s?.all.e+'장']]},
