@@ -83,6 +83,23 @@ export async function compete(cmd,mid=null,choice=null){
  sameUser(s.name)
  return data
 }
+// 순위표 명함. 서버에 함수가 아직 없으면 null 을 돌려주고, 부르는 쪽은 예전 순위표를 그대로 쓴다.
+export async function rank(card){
+ const s=await session()
+ const r=await fetch(base+'/rest/v1/rpc/nyam_rank',{method:'POST',headers:{apikey,'Content-Type':'application/json',Authorization:'Bearer '+s.access},body:JSON.stringify({card}),signal:AbortSignal.timeout(8000)})
+ if(!r.ok)return null
+ const d=await r.json().catch(()=>null)
+ sameUser(s.name)
+ return d&&Array.isArray(d.leaders)?d:null
+}
+export async function rankTop(){
+ try{
+  const r=await fetch(base+'/rest/v1/rpc/nyam_rank_top',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(6000)})
+  if(!r.ok)return null
+  const d=await r.json()
+  return Array.isArray(d)?d:null
+ }catch{return null}
+}
 export async function account({op,name,password,snapshot,rev}){
  if(op==='logout'){
   const old=readSession()

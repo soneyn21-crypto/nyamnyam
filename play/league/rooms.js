@@ -1,11 +1,41 @@
 import {raid} from './raid.js?v=one41'
-import {compete} from './cloud.js?v=wave22'
+import {compete,rank,rankTop} from './cloud.js?v=rank1'
 import {findDuel} from './public.js?v=wave24'
 const encode=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
-export function rooms({root,btn,row,card,close,render}){
+export function rooms({root,btn,row,card,close,render,name=''}){
  const $=s=>root.querySelector(s)
  let room
+ // 순위표: 이름·칭호·대표 요리몬·기록. 서버가 준 글자는 그대로 넣지 않고 다듬어 쓴다.
+ const S=window.nyamSys
+ const safe=(t,n=12)=>String(t??'').replace(/[^가-힣a-zA-Z0-9_ ]/g,'').trim().slice(0,n)
+ const title=p=>p>=100?'왕실 총주방장':p>=30?'황금 셰프':p>=5?'별빛 셰프':''
+ const myCard=()=>{
+  const slots=(S.state.form?.slots||[]).filter(id=>id&&S.owned(id)).slice(0,5)
+  return {name:safe(name)||'셰프',hero:safe(S.heroes().find(h=>h.id===window.chefDeck?.current)?.name),deck:slots,stage:Math.max(0,...Object.values(S.state.camp?.prog||{}).map(Number).filter(Number.isFinite))}
+ }
+ const face=id=>{const u=S.byId[id];if(!u)return '';const e=S.eventPortrait(id);const a=window.art53?.draw(id,1)||(e?'<img src="'+e+'" alt="">':'');return a?'<i title="'+safe(u.name,20)+'">'+a+'</i>':''}
+ const who=(l,i)=>{
+  const n=Number(l.number)||0,known=typeof l.name==='string'
+  return '<div class="hall'+(i<3?' top'+(i+1):'')+'"><b>'+(i+1)+'</b><span>'+
+   '<strong>'+(known?safe(l.name)||'셰프':'셰프')+' <small>#'+n+'</small></strong>'+
+   '<em>'+[title(Number(l.previous)||0),known&&l.hero?safe(l.hero)+' 셰프':'',known&&l.stage>0?'모험 '+Math.min(9999,l.stage|0)+'판':'',known&&l.games>0?(l.games|0)+'전':''].filter(Boolean).join(' · ')+'</em></span>'+
+   '<span class="deck">'+(known&&Array.isArray(l.deck)?l.deck.slice(0,5).map(x=>typeof x==='string'?face(x):'').join(''):'')+'</span>'+
+   '<u>'+(Number(l.points)||0)+'점</u></div>'
+ }
+ let hallOn=null // null 모름, false 서버에 없음, 배열이면 마지막으로 받은 순위
+ async function hall(){
+  dispose()
+  const r=room={}
+  $('header').innerHTML='<b>시즌 랭킹</b>'+btn('cancel','','돌아가기')
+  $('main').innerHTML=card('<b>순위를 불러와요</b>')
+  const list=await rankTop()
+  if(room!==r)return
+  if(!list){hallOn=false;return menu('랭킹을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.')}
+  hallOn=list
+  $('main').innerHTML=list.length?card('<b>상위 '+list.length+'명</b>',list.map(who).join('')):card('<b>아직 순위가 없어요</b>','랭킹전을 한 판 하면 첫 줄에 이름이 올라가요.')
+  $('footer').textContent='최근 28일 접속 기준 · 랭킹전은 계정 로그인 뒤 참여해요'
+ }
  $('nav').hidden=true
  function dispose(){
   const old=room
@@ -17,8 +47,9 @@ export function rooms({root,btn,row,card,close,render}){
  }
  function menu(msg=''){
   dispose()
+  if(hallOn===null){hallOn=false;rankTop().then(l=>{if(l){hallOn=l;if(!room)menu(msg)}})}
   $('header').innerHTML='<b>셰프 리그 · 온라인</b>'+btn('form','','덱 편성')+btn('close','','닫기')
-  $('main').innerHTML=card(btn('find','','<img src="art/kitchen/battle.webp" alt=""> 공개 대전 찾기'),'60초 일반전 · 초대 없이 자동 매칭 · 랭킹 제외')+
+  $('main').innerHTML=card(btn('find','','<img src="art/kitchen/battle.webp" alt=""> 공개 대전 찾기'),'60초 일반전 · 초대 없이 자동 매칭 · 랭킹 제외',hallOn?btn('hall','','<img src="art/kitchen/ladder.webp" alt=""> 랭킹 보기'):'')+
    row(btn('board','','<img src="art/kitchen/trophy.webp" alt=""> 시즌 · 길드전'),btn('boss','','<img src="art/v53/boss40.webp" alt=""> 월드 보스'),btn('account','','계정'))+
    card('<b>친구와 플레이</b>',
    row(btn('host','duel','<img src="art/kitchen/battle.webp" alt=""> 친선전 만들기'),btn('host','coop','<img src="art/kitchen/friends.webp" alt=""> 협동전 만들기')))+
@@ -49,7 +80,9 @@ export function rooms({root,btn,row,card,close,render}){
    if(room!==r||r.busy)return
    r.busy=true
    try{
-    const d=await compete(cmd,null,Number(choice)||null)
+    let d=null
+    if(!boss&&cmd==='board'&&!r.carded){r.carded=1;d=await rank(myCard()).catch(()=>null);if(d)r.cards=d.leaders}
+    if(!d)d=await compete(cmd,null,Number(choice)||null)
     if(room!==r)return
     if(boss){
      if(!d||![d.mine,d.total,d.weak,d.wait].every(Number.isFinite)||d.wait<0||d.wait>3||d.mine<0||d.total<d.mine||![1,2,3].includes(d.weak))throw Error('토벌 기록을 확인할 수 없어요.')
@@ -57,7 +90,8 @@ export function rooms({root,btn,row,card,close,render}){
      failures=0;uncertain=false
     }else{
      const badge=d.previous>=100?'왕실 총주방장':d.previous>=30?'황금 셰프':d.previous>=5?'별빛 셰프':''
-     const leaders=(d.leaders||[]).map((l,i)=>'<div>'+(i+1)+'위　셰프 #'+l.number+'　'+l.points+'점</div>').join('')
+     const known=new Map((r.cards||[]).map(l=>[l.number,l]))
+     const leaders=(d.leaders||[]).map((l,i)=>who({...known.get(l.number),...l,name:l.name??known.get(l.number)?.name},i)).join('')
      $('main').innerHTML=card('<b>'+(badge?'★ '+badge+' · ':'')+'셰프 #'+d.number+' · '+d.points+'점 · '+d.games+'전 · 명예 '+d.honor+'</b>',
       btn('rank','','<img src="art/kitchen/battle.webp" alt=""> 랭킹 대전 찾기'),'승리 +20 · 패배 −20 · 동일 능력치')+
       card('<b>길드전 · '+(clans[d.clan]||'시즌 길드 선택')+'</b>',row(...[1,2,3].map(i=>btn('clan',i,clans[i]+' '+(d.clans?.[i]||0),!!d.clan))),
@@ -102,6 +136,7 @@ export function rooms({root,btn,row,card,close,render}){
   if(op==='deploy')return room?.start?.()
   if(op==='soup'||op==='burst')return room?.powerMove?.(op==='soup')
   if(op==='guard')return room?.block?.()
+  if(op==='hall')return hall()
   if(['clan','board','boss'].includes(op))return season(op,x)
   if(op==='find'||op==='rank'){dispose();room=findDuel({root,btn,card,render,menu,ranked:op==='rank'});return}
   if(op==='cancel')return menu()

@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=one43'
+import {rooms} from './rooms.js?v=rank1'
 const staticHost=!/^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname)
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}
@@ -149,7 +149,18 @@ main .commands button:is([data-op=deploy],[data-op=guard]:enabled){border-image-
  @keyframes breath{to{translate:0 -5%}}
 }
 
-`
+
+.hall{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 4.6em;align-items:center;gap:8px;width:min(100%,640px);margin-inline:auto;padding:5px 6px;text-align:left;border-bottom:1px solid #ffffff1f}
+.hall:last-child{border-bottom:0}
+.hall>b{display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:#2c2947;color:#fff4d9;font-size:.9em}
+.hall.top1>b{background:linear-gradient(#ffe48a,#e2a11d);color:#4a2b00}.hall.top2>b{background:linear-gradient(#f1f4f8,#a9b3c2);color:#2b3340}.hall.top3>b{background:linear-gradient(#f0b98a,#b9692f);color:#3d1c05}
+.hall strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hall strong small{opacity:.6;font-size:.75em}
+.hall em{display:block;font-style:normal;font-size:.74em;color:#ffd98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hall .deck{display:flex;gap:2px}.hall .deck i{display:block;width:1.9em;height:1.9em;border-radius:6px;background:#00000040;overflow:hidden}
+.hall .deck i>span,.hall .deck i>img{display:block!important;width:100%!important;height:100%!important;object-fit:contain}
+article>button[data-op=hall]{flex:0 0 auto!important;height:auto!important;min-height:0!important;align-self:center}
+.hall>u{text-decoration:none;font-weight:700;color:#fff;white-space:nowrap;text-align:right}
+@media (max-width:520px){.hall .deck i:nth-child(n+4){display:none}}`
 const modes={rank:'랭킹 아레나',fair:'균등 아레나',coop:'협동 방어',war:'길드전',boss:'월드 보스',duel:'친선전'}
 const tabs=['아레나','랭킹','월드 보스','길드','친구','명예 상점']
 const icons=['swords','trophy','badge-fork','chefhat','gift','chest']
@@ -350,7 +361,7 @@ export function openLeague(name){
   }
  }
  if(staticHost){
-  return rooms({root,btn,row,card,close,render(game,id,online=false,ranked=false){
+  return rooms({root,btn,row,card,close,name,render(game,id,online=false,ranked=false){
    state={me:{id:String(id)},players:online?{1:{name:'셰프 1'},2:{name:'셰프 2'}}:{1:{name:'방장'},2:{name:'참가자'}},game,now:game.tick}
    $('header').innerHTML=online?(ranked?'<b>셰프 리그 · 균등 랭킹전</b>':'<b>셰프 리그 · 공개 일반전</b>'):'<b>셰프 리그</b>친구 경기 · '+(id===1?'방장':'참가자')
    const html=online?fight(game).replace('친선전',ranked?'랭킹전':'일반전'):fight(game)
