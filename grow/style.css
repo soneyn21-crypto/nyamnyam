@@ -198,7 +198,7 @@ textarea{width:100%;height:86px;border:2px solid #c98d4e;border-radius:12px;back
 .gph>div>p{text-wrap:balance;word-break:keep-all}.sty{text-wrap:balance;word-break:keep-all}
 
 .sets{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.sets .set{font-size:13.5px;min-height:44px;white-space:nowrap;letter-spacing:-.3px}.sets .tg{transform:scale(.8);transform-origin:100% 50%;flex:none;margin-left:-8px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;margin:14px 0 4px}.two .btn{width:100%;height:48px;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;margin:14px 0 4px}.two .btn{width:100%;height:48px;font-size:15px}.two>.btn:last-child:nth-child(odd){grid-column:1/-1}
 .sets .tg{margin-left:-14px}
 
 /* 새 장비 소식: 솥 위에 잠깐. 누를 수 없고 손을 막지 않는다 */
