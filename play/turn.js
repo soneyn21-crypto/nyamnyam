@@ -150,7 +150,7 @@ body[data-turn="fight"] .pairSpark{display:none}
  const locked=(s,n)=>n!==7&&!OPEN.has(n)&&s===player&&on()&&(s.intro46?(s.intro46===1?1:4):unlocked)<n;
  function controls(){
   const active=on();
-  for(const [n,ids] of [[2,['reroll','rerollRankRisk']],[4,['wild','jokerstatus','lotteryOpen']],[5,['heroOpen','heroJob','chefBar','chefCast']],[6,['exchange','pokerChaseActions']],[1,['guardianGoal']]]){
+  for(const [n,ids] of [[2,['reroll','rerollRankRisk']],[4,['wild','jokerstatus','lotteryOpen']],[5,['heroJob','chefBar','chefCast']],[6,['exchange','pokerChaseActions']],[1,['guardianGoal']]]){
    for(const id of ids){
     const el=document.getElementById(id);
     if(!el)continue;

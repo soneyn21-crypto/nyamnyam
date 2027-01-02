@@ -90,7 +90,7 @@
  html body #sysHub .sysPullRow .sysBtn.sysBtn small{display:inline-flex!important;align-items:center!important;gap:3px!important;margin:0!important;font-size:12px!important;line-height:1.05!important;opacity:1!important}
  html body #sysHub .sysPullRow .sysBtn.sysBtn small img{width:16px!important;height:16px!important;margin:0!important}
  /* 카드 고르기 창: 카드가 적으면 창도 작게, 그림과 글은 한 줄로 */
- html body dialog.sysHub.deckPicker[open]{height:fit-content!important;margin:auto!important;padding-bottom:16px!important;min-height:0!important;max-height:94dvh!important}
+ html body dialog.sysHub.deckPicker:not(.plans41)[open]{height:fit-content!important;margin:auto!important;padding-bottom:16px!important;min-height:0!important;max-height:94dvh!important}
  html body .deckPicker .sysBtn.sysBtn[data-glyph]{flex-direction:row!important;gap:8px!important;align-items:center!important;justify-content:center!important;line-height:1.1!important}
  html body .deckPicker .sysBtn.sysBtn[data-glyph]::before{margin:0!important;position:static!important;translate:none!important;flex:none!important}
  html body .deckPicker .sysPickBtn small{line-height:1.3!important}
@@ -146,7 +146,8 @@
  html body #field #grid::after{content:"";position:absolute;inset:-26% -20%;z-index:5;pointer-events:none;border-radius:inherit;
   background:radial-gradient(120% 95% at 16% 4%,#fff3c24d 0%,#ffe79a1f 34%,#ffe79a00 58%),radial-gradient(130% 110% at 50% 46%,#16203a00 54%,#1620384d 84%,#14193080 100%)}
  /* 온라인 입구(2027-01-02) */
- #playMenu .lobNav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ /* 보이는 단추 수만큼만 칸을 나눈다. 여섯 칸으로 못 박았더니 하나가 숨으면 끝이 비었다(대표 2027-01-02) */
+ #playMenu .lobNav{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}
  #leagueOpen:before{background-image:url(art/kitchen/league.webp)!important}
  #leagueOpen .menuArt{background:url(art/kitchen/league.webp) center/contain no-repeat!important}
  /* 전장의 작은 글씨(2027-01-02 가독성): 별 등급과 족보 보너스가 8~9px 이던 것 */
