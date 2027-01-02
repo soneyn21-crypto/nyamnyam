@@ -1,7 +1,7 @@
 // 관절 요리몬. 합격한 그림을 머리·턱·팔·다리·날개·꼬리로 나눈 부품판을 뼈대로 조립한다.
 // 부품은 부모의 자세를 물려받고, 발은 땅에 붙어 있으며, 늦게 따라오는 부위가 무게를 만든다.
 // 새로 그린 동작 그림으로 싸우는 요리몬. 옛 그림을 조각낸 부품판은 쓰지 않는다(actors.js, sovereign.js 도 이 목록을 본다)
-globalThis.flat53=new Set([72,77,112])
+globalThis.flat53=new Set([60,72,77,112])
 for(const n of flat53)if(globalThis.puppetData)delete puppetData[n]
 globalThis.puppet=(()=>{
  const D=Math.PI/180,{sin,cos,atan2,hypot,max,min}=Math,bank={},data=globalThis.puppetData||{}

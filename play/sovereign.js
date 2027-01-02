@@ -124,7 +124,7 @@ window.sovereign=(()=>{
   const theatre=!short&&(no===94||no===96||no===98)
   // Keep contact and idle on the same close-up atlas, including power saver.
   const stage=!short&&no>=71&&no<=90?new Image():!short&&!flat&&no>=93&&no<=99?load('stage'+no):null
-  if(stage&&no<=90)stage.src='stage28/'+no+'.webp?v='+(flat?'calm2':'g6')
+  if(stage&&no<=90)stage.src='stage28/'+no+'.webp?v='+(flat?'calm3':'g6')
   const effect=theatre&&!reduced&&impactPrefs.sprites?new Image():null
   if(effect)effect.src='art/imperial/'+(no===94?'briar':'eruption')+'.webp?v=21'
   const low=!!globalThis.stdPower?.low
