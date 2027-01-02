@@ -1,4 +1,4 @@
-import {rooms} from './rooms.js?v=race1'
+import {rooms} from './rooms.js?v=race2'
 const staticHost=!/^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname)
 const leagueStyle=`:host{display:flex;flex-direction:column;font:clamp(13px,3.6dvh,19px)/1.25 Kitchen,sans-serif;text-align:center}
 *{box-sizing:border-box}

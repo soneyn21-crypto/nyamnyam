@@ -53,7 +53,7 @@ export function rooms({root,btn,row,card,close,render,name=''}){
   if(hallOn===null){hallOn=false;rankTop().then(l=>{if(l){hallOn=l;if(!room)menu(msg)}})}
   $('header').innerHTML='<b>셰프 리그 · 온라인</b>'+btn('form','','덱 편성')+btn('close','','닫기')
   $('main').innerHTML=card(btn('find','','<img src="art/kitchen/battle.webp" alt=""> 공개 대전 찾기'),'60초 일반전 · 초대 없이 자동 매칭 · 랭킹 제외',hallOn?btn('hall','','<img src="art/kitchen/ladder.webp" alt=""> 랭킹 보기'):'')+
-   row(btn('board','','<img src="art/kitchen/trophy.webp" alt=""> 시즌 · 길드전'),btn('boss','','<img src="art/v53/boss40.webp" alt=""> 월드 보스'),btn('account','','계정'))+
+   row(btn('board','','<img src="art/kitchen/trophy.webp" alt=""> 시즌 · 길드전'),btn('account','','계정'))+
    card('<b>친구와 플레이</b>',
    row(btn('host','duel','<img src="art/kitchen/battle.webp" alt=""> 친선전 만들기'),btn('host','coop','<img src="art/kitchen/friends.webp" alt=""> 협동전 만들기')),
    raceOn?btn('race','','<img src="art/kitchen/flag.webp" alt=""> 본게임 대결 만들기'):'')+
@@ -64,7 +64,7 @@ export function rooms({root,btn,row,card,close,render,name=''}){
  }
  const clans=['','불꽃','파도','숲']
  async function season(op,x){
-  if(!window.chefCloud?.user){$('footer').textContent='시즌과 월드 보스는 계정 로그인 후 참여할 수 있어요.';return}
+  if(!window.chefCloud?.user){$('footer').textContent='시즌은 계정 로그인 후 참여할 수 있어요.';return}
   if(op==='clan'&&!confirm(clans[x]+' 길드에 시즌 종료까지 소속됩니다. 가입할까요?'))return
   dispose()
   const r=room={}
@@ -146,7 +146,8 @@ export function rooms({root,btn,row,card,close,render,name=''}){
   if(op==='guard')return room?.block?.()
   if(op==='hall')return hall()
   if(op==='race'){dispose();room=race({root,btn,card,menu,close,encode});return}
-  if(['clan','board','boss'].includes(op))return season(op,x)
+  // 월드 보스는 2027-01-02 대표 지시로 입구를 뺐다(품질 미달). 다시 열려면 그림과 연출부터 새로.
+  if(['clan','board'].includes(op))return season(op,x)
   if(op==='find'||op==='rank'){dispose();room=findDuel({root,btn,card,render,menu,ranked:op==='rank'});return}
   if(op==='cancel')return menu()
   if(op==='play')return room?.move(x)
